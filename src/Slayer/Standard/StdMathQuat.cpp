@@ -18,7 +18,7 @@ enum
 };
 extern const int quat_nxt[3] = { 1, 2, 0 }; // GLOBAL: SHH 0x115ecaf4
 float MSin(float x);
-
+// Subtracts component by component; this is not the difference between two rotations.
 inline TQuat TQuat::operator-(const TQuat& q) const
 {
 	return TQuat(x - q.x, y - q.y, z - q.z, w - q.w);
@@ -49,7 +49,7 @@ inline TQuat TQuat::operator-(const TQuat& q) const
 
 
 
-
+// Scales the quaternion to length 1. A quaternion of all zeros becomes the identity.
 void TQuat::Normalize() // FUNCTION: SHH 0x10085cf0
 {
 	float l = x * x + y * y + z * z + w * w;
@@ -86,8 +86,8 @@ void TQuat::Normalize() // FUNCTION: SHH 0x10085cf0
 
 
 
-
-
+// Sets the rotation from an axis of length 1 and an angle in radians. A negative angle turns the other way, and
+// whole extra turns are dropped.
 void TQuat::Set(const TAxisAngle& aa) // FUNCTION: SHH 0x100870a0
 {
 	float angle = aa.w;
@@ -132,9 +132,9 @@ void TQuat::Set(const TAxisAngle& aa) // FUNCTION: SHH 0x100870a0
 
 
 
-
-
-
+// Builds the rotation matrix of this quaternion, with no translation. The quaternion need not have length 1,
+// but w = 1 always gives the identity, whatever x, y and z are. Vectors transformed by this matrix turn the
+// opposite way from MQuatRotate() with the same quaternion.
 void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 {
 	if (w == 1.0f)
@@ -171,8 +171,8 @@ void TQuat::MakeMatrix(TMatrix4& mat) const // FUNCTION: SHH 0x10085e30
 
 
 
-
-
+// Splits the rotation into an axis of length 1 and an angle in radians, from 0 to 2 pi. The quaternion must
+// have length 1. Without any rotation the axis is zero.
 void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // FUNCTION: SHH 0x10087300
 {
 	TVector axis(x, y, z);
@@ -188,8 +188,8 @@ void TQuat::MakeAxisAngle(TAxisAngle& axisAng) const // FUNCTION: SHH 0x10087300
 
 
 
-
-
+// Combines two rotations. With MQuatRotate(), the result applies q first and then this one. As a matrix from
+// MakeMatrix(), it applies this one first and then q.
 TQuat TQuat::operator*(const TQuat& q) const // FUNCTION: SHH 0x10087450
 {
 	TQuat out;
@@ -203,8 +203,8 @@ TQuat TQuat::operator*(const TQuat& q) const // FUNCTION: SHH 0x10087450
 
 
 
-
-
+// Returns the inverse of q multiplied by this quaternion: the rotation that is left over between q and this
+// one, so that q * (p / q) gives p again.
 TQuat TQuat::operator/(const TQuat& q) const // FUNCTION: SHH 0x10087600
 {
 
@@ -223,7 +223,7 @@ TQuat TQuat::operator/(const TQuat& q) const // FUNCTION: SHH 0x10087600
 
 
 
-
+// Sets the rotation from the axes of a matrix, which must not contain scale. The translation is ignored.
 void TQuat::Set(const TMatrix4& mat) // FUNCTION: SHH 0x100878c0
 {
 	Set(*mat.Get_Matrix3());
@@ -231,7 +231,7 @@ void TQuat::Set(const TMatrix4& mat) // FUNCTION: SHH 0x100878c0
 
 
 
-
+// Sets the rotation from a matrix, which must not contain scale. It is the reverse of MakeMatrix().
 void TQuat::Set(const TMatrix3& mat) // FUNCTION: SHH 0x100861a0
 {
 	float tr, s;
@@ -279,7 +279,7 @@ void TQuat::Set(const TMatrix3& mat) // FUNCTION: SHH 0x100861a0
 
 
 
-
+// Returns the opposite rotation, also for a quaternion whose length is not 1. All zeros stay all zeros.
 TQuat MQuatInverse(const TQuat& q) // FUNCTION: SHH 0x100878d0
 {
 	float len = q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w;
@@ -304,8 +304,8 @@ TQuat MQuatInverse(const TQuat& q) // FUNCTION: SHH 0x100878d0
 
 
 
-
-
+// Returns the quaternion with its axis reversed. For a quaternion of length 1 this is the opposite rotation,
+// and cheaper than MQuatInverse().
 TQuat MQuatConjugate(const TQuat& q) // FUNCTION: SHH 0x10087a10
 {
 	TQuat conjugate;
@@ -322,9 +322,9 @@ TQuat MQuatConjugate(const TQuat& q) // FUNCTION: SHH 0x10087a10
 
 
 
-
-
-
+// Meant to return the logarithm of a quaternion of length 1: the rotation axis times half the angle in radians.
+// The arguments of MATan() are swapped, so for turns of up to 180 degrees the length of the result is pi/2
+// minus half the angle instead.
 TQuat MQuatLogN(const TQuat& q) // FUNCTION: SHH 0x10087a60
 {
 	TQuat qq;
@@ -363,8 +363,8 @@ TQuat MQuatExp(const TQuat& q) // FUNCTION: SHH 0x10087bc0
 
 
 
-
-
+// Looks up an arc cosine in the table and interpolates between two entries. The input must be from 0 to 1: a
+// negative input gives pi/2 - acos(-input), where pi - acos(-input) would be right.
 inline float Tbl_ACos(const float* tbl, float input) // FUNCTION: SHH 0x100864e0
 {
 	bool negate = false;
@@ -396,7 +396,7 @@ inline float Tbl_ACos(const float* tbl, float input) // FUNCTION: SHH 0x100864e0
 
 
 
-
+// Looks up a sine in the table and interpolates between two entries. The table only covers angles from 0 to pi.
 inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 {
 	const float samplesPerRadian = (TABLE_LEN_SIN - 2) / QUAT_PI;
@@ -572,7 +572,7 @@ inline float Tbl_Sin(const float* tbl, float input) // FUNCTION: SHH 0x10086610
 // The aligned frame copies the return address into [esp+4] for stack walking.
 // VC8 emits that prologue with debug information (/Z7 or /Zi).
 // FUNCTION: SHH 0x10087d00 // ORIGINAL-ASM: original PC inline __asm SSE/x87 slerp inside disabled if(false) (no #pragma optimize; checked C/intrinsics: __asm jump to C labels disables /O2 across the function and emits dead push ebx/ecx, rcpss, x87 fld/fsqrt/fdivrp/fstp under /arch:SSE2, and original xmm3 overwrite bug; X360 skips straight to scalar path at lines 599-605); needs owner ruling on counting ORIGINAL-ASM functions
-
+// Blends two rotations along the shorter arc, whatever bMakeClosest says. t: 0 gives quat_p, 1 gives quat_q.
 TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeClosest)
 {
 	static float* pvec_neg1;
@@ -1120,7 +1120,7 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 
 
 
-
+// Returns MQuatLogN() of the rotation that leads from p to q.
 TQuat MQuatLnDif(const TQuat& p, const TQuat& q) // FUNCTION: SHH 0x10088730
 {
 	TQuat r;
@@ -1130,8 +1130,8 @@ TQuat MQuatLnDif(const TQuat& p, const TQuat& q) // FUNCTION: SHH 0x10088730
 
 
 
-
-
+// Calculates the inner control point at key q for MQuatSquad(), from the keys before and after it. The wrong
+// angles from MQuatLogN() go into the result.
 TQuat MQuatCompA(const TQuat& qprev, const TQuat& q, const TQuat& qnext) // FUNCTION: SHH 0x10088a20
 {
 	TQuat qm, qp, r;
@@ -1144,8 +1144,8 @@ TQuat MQuatCompA(const TQuat& qprev, const TQuat& q, const TQuat& qnext) // FUNC
 }
 
 
-
-
+// Blends from p to q along a smooth curve (spherical cubic). a and b are the inner control points of p and q,
+// as MQuatCompA() returns them; t runs from 0 to 1.
 TQuat MQuatSquad(const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // FUNCTION: SHH 0x10088d40
 {
 	return MQuatSlerp(MQuatSlerp(p, q, t, true), MQuatSlerp(a, b, t, true), 2.0 * (1.0 - t) * t, true);
@@ -1153,13 +1153,13 @@ TQuat MQuatSquad(const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q,
 
 
 
-
-
+// Returns p combined with a half turn about the axis, which must have length 1. MQuatSquadrev() uses it as an
+// extra key for long turns.
 TQuat MQuatOrthog(const TQuat& p, const TVector& axis) // FUNCTION: SHH 0x10088df0
 {
 	return p * TQuat(axis.x, axis.y, axis.z, 0.0f);
 }
-
+// Spline blend from p to q for a turn of more than 360 degrees about the axis; otherwise plain MQuatSquad().
 TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // FUNCTION: SHH 0x10088f90
 {
 	float omega = angle * 0.5f;
@@ -1206,7 +1206,7 @@ TQuat MQuatFromAxisAng(float ang, const TVector& axis) // FUNCTION: SHH 0x100866
 	float scale = sinf(ang);
 	return TQuat(axis.x * scale, axis.y * scale, axis.z * scale, cosf(ang));
 }
-
+// Converts an axis of length 1 and an angle in radians to a quaternion.
 TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 {
 	float halfAngle = aa.w * 0.5f;
@@ -1217,8 +1217,8 @@ TQuat MQuatFromAxisAng(const TAxisAngle& aa) // FUNCTION: SHH 0x10086700
 
 
 
-
-
+// Converts a quaternion to a rotation axis and an angle in radians, from 0 to 2 pi. The input is normalized
+// first. If there is no visible rotation, the axis is zero.
 TAxisAngle MAxisAngFromQuat(const TQuat& q) // FUNCTION: SHH 0x100896d0
 {
 	TQuat qn(q);
@@ -1248,13 +1248,13 @@ TAxisAngle MAxisAngFromQuat(const TQuat& q) // FUNCTION: SHH 0x100896d0
 
 
 
-
+// Returns the axis and angle of the rotation that is left over between p and q.
 TAxisAngle MAxisAngFromQuatToQuat(const TQuat& p, const TQuat& q) // FUNCTION: SHH 0x10089980
 {
 	return MAxisAngFromQuat(q / p);
 }
 
-
+// Returns the rotation of a matrix that contains no scale.
 TQuat MQuatFromMatrix(const TMatrix4& mat) // FUNCTION: SHH 0x10089c60
 {
 	TQuat q;
@@ -1264,14 +1264,14 @@ TQuat MQuatFromMatrix(const TMatrix4& mat) // FUNCTION: SHH 0x10089c60
 
 
 
-
+// Returns the rotation matrix of a quaternion, without translation.
 TMatrix4 MMatrixFromQuat(const TQuat& q) // FUNCTION: SHH 0x10089c80
 {
 	TMatrix4 mat;
 	q.MakeMatrix(mat);
 	return mat;
 }
-
+// Returns the rotation of a 3x3 matrix that contains no scale.
 TQuat MQuatFromMatrix3(const TMatrix3& mat) // FUNCTION: SHH 0x10089ca0
 {
 	TMatrix4 mat4;
@@ -1281,12 +1281,12 @@ TQuat MQuatFromMatrix3(const TMatrix3& mat) // FUNCTION: SHH 0x10089ca0
 	// RULE-EXCEPTION: R36, retail leaves translation unset because quaternion conversion reads the basis only.
 	return MQuatFromMatrix(TMatrix4(mat4));
 }
-
+// Returns the matrix of the opposite rotation. The quaternion need not have length 1.
 TMatrix4 MMatrixFromQuatConjugate(const TQuat& q) // FUNCTION: SHH 0x10089dd0
 {
 	return MMatrixFromQuat(TQuat(-q.x, -q.y, -q.z, q.w));
 }
-
+// Returns the 3x3 rotation matrix of a quaternion.
 TMatrix3 MMatrix3FromQuat(const TQuat& q) // FUNCTION: SHH 0x10086780
 {
 	TMatrix4 tmp;
@@ -1306,13 +1306,13 @@ TMatrix3 MMatrix3FromQuat(const TQuat& q) // FUNCTION: SHH 0x10086780
 
 
 
-
+// Returns the matrix of a rotation about an axis of length 1, by an angle in radians, without translation.
 TMatrix4 MMatrixFromAxisAng(float ang, const TVector& axis) // FUNCTION: SHH 0x10089e40
 {
 	TQuat q = MQuatFromAxisAng(ang, axis);
 	return MMatrixFromQuat(q);
 }
-
+// Builds the matrix that rotates by q and then moves by r.
 void MMatrixFromRotTrans(TMatrix4& mat, const TQuat& q, const TVector& r) // FUNCTION: SHH 0x10086800
 {
 
@@ -1349,8 +1349,8 @@ void MMatrixFromRotTrans(TMatrix4& mat, const TQuat& q, const TVector& r) // FUN
 	mat.rl.Set(r);
 }
 
-
-
+// Puts a rotation and a translation in front of the transform in out: the result rotates by q, moves by r, and
+// then applies the old value of out.
 void MMatrixFromRotTransMultiply(TMatrix4& out, const TQuat& q, const TVector& r) // FUNCTION: SHH 0x10089e90
 {
 	TMatrix4 in(out), tmp;
@@ -1358,7 +1358,7 @@ void MMatrixFromRotTransMultiply(TMatrix4& out, const TQuat& q, const TVector& r
 	Matrix4Mul(&out, &tmp, &in);
 }
 
-
+// Meant to scale the angle of q, but unless scale is 1 the result is wrong: x, y, z use 1 - cos, not sin.
 void MQuatScale(TQuat& out, const TQuat& q, float scale) // FUNCTION: SHH 0x10086b90
 {
 	if (scale == 1.0f)
@@ -1400,7 +1400,7 @@ void MQuatScale(TQuat& out, const TQuat& q, float scale) // FUNCTION: SHH 0x1008
 
 
 
-
+// Returns true if no component is infinite or not a number.
 bool MQuatValid(TQuat& q) // FUNCTION: SHH 0x10086d70
 {
 	if (!MValidFloat(q.x) || !MValidFloat(q.y) || !MValidFloat(q.z) || !MValidFloat(q.w))
@@ -1408,8 +1408,8 @@ bool MQuatValid(TQuat& q) // FUNCTION: SHH 0x10086d70
 	return true;
 }
 
-
-
+// Returns the largest difference between matching components. q and -q count as different, although they are
+// the same rotation.
 float MQuatError(TQuat& q1, TQuat& q2) // FUNCTION: SHH 0x10089f80
 {
 	float worstError = 0.0f;
@@ -1431,7 +1431,7 @@ void MVectMAXToSlayer(TVector& Vect) // FUNCTION: SHH 0x1008a0e0
 		TVector(0.0f, 1.0f, 0.0f), TVector(0.0f, 0.0f, 0.0f));
 	Vect = MaxToSlayerTM * Vect;
 }
-
+// Converts a rotation from the axes of 3ds Max, where Z points up, to those of the engine, where Y does.
 void MQuatMAXToSlayer(TQuat& Quat) // FUNCTION: SHH 0x1008a1e0
 {
 	TMatrix4 Rot;

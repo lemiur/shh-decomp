@@ -145,7 +145,7 @@ static StdAudioLock s_MemoryLock;
 
 
 
-
+// Creates the 32 MB memory pool that all audio objects are allocated from.
 void StdAudio::StdAudioMemory::Initialize() // FUNCTION: SHH 0x10c7dab0
 {
 	Mem_PushCategory("StdAudio generic memory pool", MEMORYGROUP_AUDIO);
@@ -184,7 +184,7 @@ void StdAudio::StdAudioMemory::Initialize() // FUNCTION: SHH 0x10c7dab0
 
 
 }
-
+// Throws away everything in the audio pool and sets the pool up again in the same block of memory.
 void StdAudio::StdAudioMemory::ResetHeap() // FUNCTION: SHH 0x10c7db00
 {
 	s_bAudioSoftHeapReset = 1;
@@ -193,12 +193,12 @@ void StdAudio::StdAudioMemory::ResetHeap() // FUNCTION: SHH 0x10c7db00
 
 
 }
-
+// Prints the usage statistics of the audio memory pool.
 void StdAudio::StdAudioMemory::DisplayMemoryUsage() // FUNCTION: SHH 0x10c7db30
 {
 	dl_mspace_malloc_stats(s_mspGenericAudio);
 }
-
+// Destroys the audio memory pool, if it was ever created.
 void StdAudio::StdAudioMemory::Shutdown() // FUNCTION: SHH 0x10c7db50
 {
 	if (s_mspGenericAudio)
@@ -207,8 +207,8 @@ void StdAudio::StdAudioMemory::Shutdown() // FUNCTION: SHH 0x10c7db50
 
 
 
-
-
+// Allocates a block from the audio memory pool and waits while another thread is using the pool. If the
+// allocation fails, writes a debug message and usage statistics and returns 0.
 void* StdAudio::StdAudioMemory::Malloc(unsigned int size) // FUNCTION: SHH 0x10c7db70
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
@@ -235,7 +235,7 @@ void* StdAudio::StdAudioMemory::Malloc(unsigned int size) // FUNCTION: SHH 0x10c
 
 
 }
-
+// Like Malloc(), but the block starts at a multiple of the given alignment.
 void* StdAudio::StdAudioMemory::Memalign(unsigned int alignment, unsigned int size) // FUNCTION: SHH 0x10c7dc10
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
@@ -257,7 +257,7 @@ void* StdAudio::StdAudioMemory::Memalign(unsigned int alignment, unsigned int si
 
 
 }
-
+// Returns a block to the audio memory pool. Always reports success.
 StdAudio::SA_ERROR StdAudio::StdAudioMemory::Free(void* p) // FUNCTION: SHH 0x10c7dcb0
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
@@ -266,7 +266,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioMemory::Free(void* p) // FUNCTION: SHH 0x10
 	s_MemoryLock.Unlock();
 	return SA_ERROR_OK;
 }
-
+// Returns whether the pointer lies within the audio pool's memory; it need not be the start of a block.
 bool StdAudio::StdAudioMemory::IsValid(void* p) // FUNCTION: SHH 0x10c7dd00
 {
 	char* pBase = static_cast<char*>(StdAudioGetMemoryBase());
@@ -283,7 +283,7 @@ bool StdAudio::StdAudioMemory::IsValid(void* p) // FUNCTION: SHH 0x10c7dd00
 	STDAUDIO_DEBUG("Invalid pointer discovered");
 	return false;
 }
-
+// Allocates an audio object from the audio memory pool; returns 0 if the allocation fails.
 void* StdAudio::StdAudioObject::operator new(unsigned int size) // FUNCTION: SHH 0x10c7dd70
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
@@ -304,7 +304,7 @@ void* StdAudio::StdAudioObject::operator new(unsigned int size) // FUNCTION: SHH
 	return p;
 
 }
-
+// The form of new that takes a file and line: allocates from the audio pool and ignores both.
 void* StdAudio::StdAudioObject::operator new(unsigned int size, const char* file, int line) // FUNCTION: SHH 0x10c7de10
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
@@ -325,7 +325,7 @@ void* StdAudio::StdAudioObject::operator new(unsigned int size, const char* file
 	return p;
 
 }
-
+// Returns the object's memory to the audio memory pool.
 void StdAudio::StdAudioObject::operator delete(void* p) // FUNCTION: SHH 0x10c7deb0
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
@@ -338,7 +338,7 @@ void StdAudio::StdAudioObject::operator delete(void* p) // FUNCTION: SHH 0x10c7d
 
 
 }
-
+// Counterpart of the new operator with file and line; both are ignored.
 void StdAudio::StdAudioObject::operator delete(void* p, const char* file, int line) // FUNCTION: SHH 0x10c7def0
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)

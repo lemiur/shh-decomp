@@ -111,8 +111,8 @@ struct ITeleportTarget;
 
 
 
-
-
+// The per-character XML file that names the footstep rules, event files, capsule files and bone info file to
+// load for a character.
 struct TCharacterLoadInfo {
 	// vfptr /* +0x000 */, 3-slot vtable
 	static const char* XML_GetRootName() { return "CharacterLoadInfo"; } // icharacter.h:117
@@ -126,7 +126,7 @@ struct TCharacterLoadInfo {
 	TString m_customBoneInfoFile; /* +0x048 */
 }; // sizeof 0x4C
 
-
+// The names of a character's head, chest and aim-target bones, and of the attachment for each hand's weapon.
 struct TCharacterBoneInfo {
 	// vfptr /* +0x000 */, 3-slot vtable
 	static const char* XML_GetRootName() { return "CharacterBoneInfo"; } // icharacter.h:131
@@ -140,7 +140,7 @@ struct TCharacterBoneInfo {
 	TIDString m_rightWeaponAttachment; /* +0x028 */
 	TIDString m_leftWeaponAttachment; /* +0x034 */
 }; // sizeof 0x40
-
+// Splits the body height into low, middle and high hit zones, and keeps debug counters for recent hits.
 struct TDynamicHeightData {
 	float p1;
 	float p2;
@@ -152,8 +152,8 @@ struct TDynamicHeightData {
 	}
 };
 
-
-
+// The gravity scale and environment collision setting that a character had before a cinematic, to be put back
+// after it. Whether animations moved it is saved too, but never read.
 struct TCinematicsSaveInfo {
 	bool bInitialized;
 	bool bAnimTranslate;
@@ -168,7 +168,7 @@ enum EDialogHitZone {
 	HZ_Middle = 2,
 	HZ_Low = 3,
 };
-
+// What the dialogue system remembers about a character: recent hits, items, enemies and spoken lines.
 struct TDialogueData {
 	bool m_bDisabled;
 	float OldHealth;
@@ -220,7 +220,7 @@ struct TDialogueData {
 		m_lastVelocity.Set(0.0f, 0.0f, 0.0f);
 	}
 };
-
+// Scales the damage and momentum of hits up to a power level, optionally only for some ranks or one attacker.
 struct TImmunityEntry
 {
 	TImmunityEntry();
@@ -247,7 +247,7 @@ struct TImmunityEntry
 	const char* m_pScript;
 };
 
-
+// A script waiting to run on a character, and the seconds left until it does.
 struct TDelayedScript {
 	TDelayedScript(const TIDString& ScriptName, float delayTime) : m_ScriptName(ScriptName), m_delayTime(delayTime)
 	{
@@ -258,7 +258,7 @@ struct TDelayedScript {
 };
 
 
-
+// Trigger object that turns mesh parts on or off, on the characters chosen in the editor or else on the player.
 struct IModifyCharacter : public IEntity {
 	INSTANCE_DECLARE(IModifyCharacter, IEntity, true) // FUNCTION: SHH 0x10539af0 // FUNCTION: SHH 0x10539b20 // FUNCTION: SHH 0x10539bb0 // FUNCTION: SHH 0x10539be0 // FUNCTION: SHH 0x10539c00
 	struct TCharacterModification {
@@ -288,8 +288,8 @@ struct IModifyCharacter : public IEntity {
 
 
 
-
-
+// Singleton that reads the character variation XML files: which mesh parts each variation shows, plus bone name
+// mappings and foot IK tuning values. It also turns single mesh parts of a character on and off.
 struct ICharacterVariationManager : public IObject {
 	INSTANCE_DECLARE(ICharacterVariationManager, IObject, false) // FUNCTION: SHH 0x10539ca0 // FUNCTION: SHH 0x10539cd0 // FUNCTION: SHH 0x10539d50 // FUNCTION: SHH 0x10539d80 // FUNCTION: SHH 0x10539da0
 	struct TXML {
@@ -783,8 +783,8 @@ struct ICharacter : public IEntity {
 
 
 
-
-
+	// Returns false while a script or a swarm has marked the character as not to be targeted; attack target
+	// tests then skip it.
 	virtual bool CanBeATarget() const { return m_canBeATarget; } // FUNCTION: SHH 0x1053a1e0
 	ICharacterCapsules* pCapsules;
 	struct TPhysicsData {
@@ -924,8 +924,8 @@ protected:
 
 
 
-
-
+	// Creates the empty load info record that the character's XML file is read into. A game class can return
+	// its own type.
 	virtual TCharacterLoadInfo* CreateLoadInfo() { return new TCharacterLoadInfo; } // FUNCTION: SHH 0x1053a200
 	virtual void DestroyLoadInfo(TCharacterLoadInfo* pInfo) { delete pInfo; } // FUNCTION: SHH 0x1053a290
 	virtual TCharacterBoneInfo* CreateBoneInfo() { return new TCharacterBoneInfo; } // FUNCTION: SHH 0x1053a2e0
@@ -946,8 +946,8 @@ public:
 
 
 
-
-
+	// Hook for switching foot placement on or off, for example during an interactive mesh. The base character
+	// has no foot IK, so nothing happens here.
 	virtual void EnableFootIK(bool bEnable) {} // FUNCTION: SHH 0x1053a3c0
 	virtual void EnableAllIK(bool bEnable); // vtbl slot 139, icharacter.cpp:7958
 	IInteractiveMesh* m_pLastInteractiveMesh;
@@ -990,7 +990,7 @@ public:
 	TAI* GetAI() { return ai; } // icharacter.h:990
 	const TAI* GetAI() const;
 	const TAI* GetConstAI() const;
-
+	// Per-tick hook for inverse kinematics. The base class does nothing, and the caller ignores the result.
 	virtual bool DoIK_Tick(const TGTickParams& params) { return true; } // FUNCTION: SHH 0x1053a3d0
 	virtual void SetAccuracy(float accuracy) { m_accuracy = accuracy; } // FUNCTION: SHH 0x1053a3f0
 	void GetAnimTime(float& time) const; // icharacter.cpp:7553
@@ -1022,7 +1022,7 @@ public:
 
 
 
-
+	// Always returns false; nothing in the game calls or overrides it.
 	virtual bool HandleFallingDeath() { return false; } // FUNCTION: SHH 0x1053a420
 	localization::TText GetSpeakerName(); // icharacter.cpp:7535
 	const TIDString& GetSpeakerID() const;
@@ -1036,13 +1036,13 @@ public:
 	void UpdateLayerRule(); // icharacter.cpp:3518
 
 	const ITriggerSequence* GetTriggerSequence() { return m_pTriggerSequence; } // icharacter.h:1038
-
+	// Lets a game class run an AI transition itself by returning true; the base class never does.
 	virtual bool SpecialHandleTrans(const TAITrans& trans) { return false; } // FUNCTION: SHH 0x1053a430
 	void HandleRumble(IObject* pAttackObject, ICharacter* pAttackerCharacter, float damage); // icharacter.cpp:6391
 	bool InventoryValid();
 
 
-
+	// Returns the character's inventory, or a null pointer if none has been spawned.
 	virtual TCharacterInventory* Inventory() { return m_pInventory; } // FUNCTION: SHH 0x1053a450
 	virtual IPickup* LoadInventoryItem(TTypeInfoPrim, unsigned int, bool); // vtbl slot 155, icharacter.cpp:3246
 	virtual bool GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin); // override, icharacter.cpp:1660
@@ -1074,8 +1074,8 @@ public:
 
 
 
-
-
+	// A character is always the owner of its own attacks. Items and projectiles return their holder or shooter
+	// instead.
 	virtual ICharacter* GetAttackOwningCharacter() const { return const_cast<ICharacter*>(this); } // FUNCTION: SHH 0x1053a480
 	bool Condition_IsValid(const char* val) const; // icharacter.cpp:6967
 	virtual ICharacter* GetEnemy(bool bIncludeSearchEnemy); // vtbl slot 161, icharacter.cpp:7232
@@ -1123,8 +1123,8 @@ public:
 	virtual bool Reaction_Handle(const TEventParams_Bump* params, const TReactionExt& reaction, unsigned int hitLocation, const TAttackCollision* pAttackCollision, TImmunityEntry* pImmunity, int damageType); // vtbl slot 166, icharacter.cpp:5922
 
 
-
-
+	// Hook for a game class to change the damage of a hit before it is applied. The base class leaves it
+	// unchanged.
 	virtual void ModifyDamage(float& damage, IObject* pAttackObject, ICharacter* pAttackOwnerCharacter, int damageType, unsigned int hitLocation) {} // FUNCTION: SHH 0x1053a4a0
 	virtual unsigned int Reaction_QueryHitLocation(ICharacter* attacker, const TVector& defenderLocalHitPos, const TVector& defenderLocalHitVelocity, const TRegisterCapsule* pCapsule); // vtbl slot 168, icharacter.cpp:6478
 	virtual bool QueryReactionClassify(TArray<TString>& dList) const; // override, icharacter.cpp:6557
@@ -1173,8 +1173,8 @@ public:
 
 
 
-
-
+	// Returns the input stream that drives this character. Values of INPUT_STREAM_COUNT or more mean that no
+	// controller does.
 	virtual int QueryInputStreamId() { return inputId; } // FUNCTION: SHH 0x1053a4b0
 	bool IsInputDebugMode() const; // icharactertranslation.cpp:76
 	virtual void ApplyAnimationDelta(TVector& translation, float& rotationAngle, float t); // vtbl slot 171, icharactertranslation.cpp:80
@@ -1299,11 +1299,11 @@ public:
 
 
 
-
+	// Returns the animation preview that cinematic events use to play animations on this character.
 	virtual TAnimPreview* GetAnimPreview() { return &m_animPreview; } // FUNCTION: SHH 0x1053a4d0
 	void Event_ScriptFrame(int frame); // icharacter.cpp:3759
 
-
+	// Called after a script on this character spawns a projectile. The base class does nothing.
 	virtual void Event_ScriptSpawnedProjectile(TWeaponProjectile* pProjectile) {} // FUNCTION: SHH 0x1053a4f0
 	virtual void Event_PlayStreamedCinematic(); // vtbl slot 192, icharacter.cpp:7831
 	virtual void Event_HitByProjectile(IScriptProjectile* pProjectile, TImmunityEntry* pImmunity); // vtbl slot 193, icharacter.cpp:6436
@@ -1355,7 +1355,7 @@ public:
 
 
 
-
+	// Sets how strongly the character's velocity is slowed over time. Entering a new sequence resets it to 0.
 	virtual void SetLinearDamping(float damping) { m_linearDamping = damping; } // FUNCTION: SHH 0x1053a590
 	virtual float GetLinearDamping() const { return m_linearDamping; } // FUNCTION: SHH 0x1053a5c0
 	virtual void SnapFriction(); // vtbl slot 220, icharacterphysics.cpp:265
@@ -1397,8 +1397,8 @@ public:
 
 
 
-
-
+	// Returns the ammo the character carries in a shared pool. Always 0: no character class implements ammo
+	// pools.
 	virtual int GetCurrentAmmoPoolAmount(int ammoPoolID) { return 0; } // FUNCTION: SHH 0x1053a5e0
 	virtual int GetMaxAmmoPoolAmount(int ammoPoolID) { return 0; } // FUNCTION: SHH 0x1053a600
 	virtual void ChangeCurrentAmmoPoolAmount(int ammoPoolID, int amountToChange) {} // FUNCTION: SHH 0x1053a620
@@ -1422,7 +1422,7 @@ public:
 
 
 
-
+	// Hook to add more objects that the head may look at. Nothing calls it, and the base class adds nothing.
 	virtual void GetSecondaryHeadTrackingTargets(TArray<IObject *>& dList, float maxRange) {} // FUNCTION: SHH 0x1053a630
 	virtual void AnimateHead(float elapsed); // vtbl slot 232, icharacteranimai.cpp:269
 	void EnableFootstepsHACK(); // icharacter.cpp:7837
@@ -1447,7 +1447,7 @@ public:
 
 
 
-
+	// Hook for a game class to add its own lines to the character debug window. The base class adds none.
 	virtual void GetDebugInfo(TArray<TString>& dExtraInfo) {} // FUNCTION: SHH 0x1053a640
 	virtual void QueryAdditionalSimpleDebugInfo(TArray<TString>& dInfo); // vtbl slot 234, icharacter.cpp:5879
 	static void SetPlayerHealth(void* lpvData); // icharacter.cpp:3201
@@ -1497,8 +1497,8 @@ protected:
 
 
 
-
-
+	// Tells whether the body of a dead character may be deleted; always true for the base character. Nothing
+	// asks for it.
 	virtual bool DestroyDeadInstances() { return true; } // FUNCTION: SHH 0x1053a650
 	void TickDelayedScripts(float deltaTime); // icharactertick.cpp:922
 	TAnimPreview m_animPreview;
@@ -1563,7 +1563,7 @@ protected:
 public:
 	virtual void Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags); // override, icharacter.cpp:7964
 };
-
+// Tests a reaction rule's extra conditions with the script of the character that was hit.
 struct TGCharConditionChecker : public TGReactionConditionChecker
 {
 	ICharacter* pChar;

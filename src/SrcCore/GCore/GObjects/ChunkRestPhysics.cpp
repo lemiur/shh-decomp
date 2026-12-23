@@ -27,12 +27,12 @@ namespace ChunkSystem
 
 
 
-
+// Starts without a motion, so Update has nothing to do.
 ChunkSystem::TRestPhysics::TRestPhysics() // FUNCTION: SHH 0x10507300
 {
 	Reset();
 }
-
+// Clears the motion; Update then returns false.
 void ChunkSystem::TRestPhysics::Reset() // FUNCTION: SHH 0x105073b0
 {
 	m_elapsed = 0.0f;
@@ -42,7 +42,7 @@ void ChunkSystem::TRestPhysics::Reset() // FUNCTION: SHH 0x105073b0
 	m_sourceOrientation.Identity();
 	m_targetOrientation.Identity();
 }
-
+// Prepares the motion that lays a chunk flat on restPlane within time seconds. Nothing calls it.
 void ChunkSystem::TRestPhysics::Start(const TMatrix4& world, const TBoundBox& localBound, const TPlane& restPlane, float time) // FUNCTION: SHH 0x105074e0
 {
 	m_elapsed = 0.0f;
@@ -52,7 +52,7 @@ void ChunkSystem::TRestPhysics::Start(const TMatrix4& world, const TBoundBox& lo
 	CalcRestOrientation(world, localBound, restPlane);
 	CalcRestPosition(world, localBound, restPlane);
 }
-
+// Moves the chunk along its way to the rest position. Returns false once the time is over.
 bool ChunkSystem::TRestPhysics::Update(TVector& currentPosition, TQuat& currentOrientation, float elapsed) // FUNCTION: SHH 0x10507560
 {
 	if (m_elapsed >= m_lerpTime)
@@ -75,9 +75,9 @@ bool ChunkSystem::TRestPhysics::Update(TVector& currentPosition, TQuat& currentO
 
 
 
-
-
-
+// Works out the rotation that lays the chunk on the plane with the side that FindRestOrientationSide picked.
+// This only works for the X sides: for Y and Z the table of normals has the opposite sign, so the opposite side
+// ends up on the plane.
 void ChunkSystem::TRestPhysics::CalcRestOrientation(const TMatrix4& world, const TBoundBox& localBound, const TPlane& restPlane) // FUNCTION: SHH 0x105076b0
 {
 	FindRestOrientationSide(world, localBound);
@@ -101,7 +101,7 @@ void ChunkSystem::TRestPhysics::CalcRestOrientation(const TMatrix4& world, const
 	TMatrix4 res(orig * rot, world.rl);
 	m_targetOrientation.Set(res);
 }
-
+// Picks the thinnest axis of the bounding box, and of its two sides the one that faces down more.
 void ChunkSystem::TRestPhysics::FindRestOrientationSide(const TMatrix4& world, const TBoundBox& localBound) // FUNCTION: SHH 0x10507cd0
 {
 	float dx = localBound.GetXLength();
@@ -172,7 +172,7 @@ void ChunkSystem::TRestPhysics::FindRestOrientationSide(const TMatrix4& world, c
 		}
 	}
 }
-
+// Finds the place straight above or below the chunk where its chosen resting side touches the plane.
 void ChunkSystem::TRestPhysics::CalcRestPosition(const TMatrix4& world, const TBoundBox& localBound, const TPlane& restPlane) // FUNCTION: SHH 0x105081d0
 {
 	float offset = 0.0f;

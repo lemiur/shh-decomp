@@ -51,8 +51,8 @@ static TRndImmVertexShaderBatch s_immVertexShaders[1];
 
 
 
-
-
+// Starts with a white diffuse multiplier and takes a reference to the immediate-mode shaders, loading them if
+// needed.
 TRndMaterial_IMM::TRndMaterial_IMM() // FUNCTION: SHH 0x1109e130
 {
 	m_type = RND_MATERIAL_IMM;
@@ -66,14 +66,14 @@ TRndMaterial_IMM::TRndMaterial_IMM() // FUNCTION: SHH 0x1109e130
 
 
 
-
+// Gives up the reference to the shaders that the constructor took.
 TRndMaterial_IMM::~TRndMaterial_IMM() // FUNCTION: SHH 0x1109e220
 {
 	UnloadShaders();
 }
 
 
-
+// Loads the textured and the untextured shader pair on the first call; later calls only add a reference.
 void TRndMaterial_IMM::LoadShaders() // FUNCTION: SHH 0x1109e270
 {
 	if (refCount == 0)
@@ -96,7 +96,7 @@ void TRndMaterial_IMM::LoadShaders() // FUNCTION: SHH 0x1109e270
 
 
 
-
+// Drops one reference to the shaders and releases both shader pairs with the last one.
 void TRndMaterial_IMM::UnloadShaders() // FUNCTION: SHH 0x1109e2f0
 {
 	if (--refCount == 0)
@@ -115,7 +115,7 @@ void TRndMaterial_IMM::UnloadShaders() // FUNCTION: SHH 0x1109e2f0
 
 
 
-
+// Loads the common settings and the diffuse color, whose alpha is forced to 1.
 void TRndMaterial_IMM::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x1109e370
 {
 
@@ -173,7 +173,7 @@ void TRndMaterial_IMM::Enable() // FUNCTION: SHH 0x1109e440
 
 
 
-
+// Sets the geometry's opaque and depth pre-pass flags to suit this material.
 void TRndMaterial_IMM::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109e690
 {
 	AttachCommonToRenderable(pRenderable);
@@ -181,7 +181,7 @@ void TRndMaterial_IMM::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTI
 
 
 
-
+// Does nothing; the geometry keeps the flags from AttachToRenderable().
 void TRndMaterial_IMM::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109e6b0
 {
 }
@@ -196,12 +196,12 @@ void TRndMaterial_IMM::DetachFromRenderable(TRndRenderable* pRenderable) // FUNC
 #include "../VisualHints/RndVisualHint_UVMod.h"
 #include "Scene/RndCamera.hpp"
 #include "System/RndDisplayManager.h"
-
+// Applies the hints of the geometry; the light counts it returns do not matter, as this material is unlit.
 inline void TRndMaterial_IMM::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x1109ea50
 {
 #include "RndVisualHintProcess.hpp"
 }
-
+// Draws immediate-mode geometry with the textured shaders, or the untextured ones if no texture is set.
 void TRndMaterial_IMM::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109e6c0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

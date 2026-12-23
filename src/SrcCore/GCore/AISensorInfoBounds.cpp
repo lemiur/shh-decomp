@@ -31,8 +31,8 @@
 
 
 
-
-
+// Remembers the info bounds near the AI, either of the type named in the sensor's settings or, without a name,
+// of any type. Bounds that are already known are left alone, and none are forgotten here. Always returns true.
 bool TAISensorInfoBounds::UpdateSensor() // FUNCTION: SHH 0x10690fb0
 {
 	static TArray<IObject*> dInfoBounds;

@@ -27,8 +27,8 @@
 
 
 
-
-
+// Remembers the current tables as the ones to return to, then goes on with a copy of them in the level heap.
+// Paths added from now on last only until the next heap reset.
 void TCrcPathList::OnHeapSwitch() // FUNCTION: SHH 0x100a7f60
 {
 	TCrc32::OnHeapSwitch();
@@ -48,7 +48,7 @@ void TCrcPathList::OnHeapSwitch() // FUNCTION: SHH 0x100a7f60
 
 }
 
-
+// Frees the paths and tables that were made for the level, and goes back to those from before it.
 void TCrcPathList::OnHeapReset() // FUNCTION: SHH 0x100a7fa0
 {
 	TCrc32::OnHeapReset();
@@ -67,14 +67,14 @@ void TCrcPathList::OnHeapReset() // FUNCTION: SHH 0x100a7fa0
 		pathMemSaved = pathMemSaved_Persistent;
 	}
 }
-
+// Copies the tables to the level heap again, now that it has been reset.
 void TCrcPathList::OnHeapResetComplete() // FUNCTION: SHH 0x100a8000
 {
 	ExpandTable(0);
 
 }
 
-
+// Registers for heap callbacks and allocates empty tables for 1280 paths. Always returns true.
 bool TCrcPathList::Init() // FUNCTION: SHH 0x100a7950
 {
 	Managed_Register();
@@ -96,7 +96,7 @@ bool TCrcPathList::Init() // FUNCTION: SHH 0x100a7950
 
 	return true;
 }
-
+// Empties the list. Frees the paths and tables, except those in the global heap.
 void TCrcPathList::CleanUp() // FUNCTION: SHH 0x100a79f0
 {
 	if (pathList)
@@ -143,7 +143,7 @@ void TCrcPathList::CleanUp() // FUNCTION: SHH 0x100a79f0
 	numElements = 0; tableSize = 0; pathMemUsed = 0;
 
 }
-
+// Moves the tables to new memory with room for addSize more paths. Without tables it only calls Init().
 void TCrcPathList::ExpandTable(int addSize) // FUNCTION: SHH 0x100a7af0
 {
 
@@ -189,7 +189,7 @@ void TCrcPathList::ExpandTable(int addSize) // FUNCTION: SHH 0x100a7af0
 
 
 
-
+// Returns the index of a path, after adding a copy of it when it is not in the list yet.
 short TCrcPathList::AddString(char* string) // FUNCTION: SHH 0x100a8010
 {
 	unsigned int sum = generateCrcForString(string, CRC32_POLYNOMIAL);
@@ -197,7 +197,7 @@ short TCrcPathList::AddString(char* string) // FUNCTION: SHH 0x100a8010
 	return InsertList(sum, string);
 }
 
-
+// Returns the index of a path, or the place to insert it with the top bit set when it is not found.
 int TCrcPathList::ScanList(unsigned int sum, char* path) // FUNCTION: SHH 0x100a7c00
 {
 	int low, mid, high;
@@ -246,7 +246,7 @@ int TCrcPathList::ScanList(unsigned int sum, char* path) // FUNCTION: SHH 0x100a
 
 	return mid | PATHLIST_NOT_FOUND;
 }
-
+// Returns the index of the path with this checksum. A new path is copied and sorted in by its checksum.
 short TCrcPathList::InsertList(unsigned int sum, char* path) // FUNCTION: SHH 0x100a7d80
 {
 	Managed_Register();
@@ -322,8 +322,8 @@ short TCrcPathList::InsertList(unsigned int sum, char* path) // FUNCTION: SHH 0x
 
 
 
-
-
+// Returns the path with this index, or an empty string when the index is out of range. The check lets an index
+// equal to the number of paths through.
 char* TCrcPathList::GetString(short index) // FUNCTION: SHH 0x100a7ea0
 {
 
@@ -331,7 +331,7 @@ char* TCrcPathList::GetString(short index) // FUNCTION: SHH 0x100a7ea0
 
 	return pathList[index].string;
 }
-
+// Returns the checksum of the path with this index, or 0 if it is negative or above the number of paths.
 unsigned int TCrcPathList::GetCrc32(short index) // FUNCTION: SHH 0x100a7ed0
 {
 

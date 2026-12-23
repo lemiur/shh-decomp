@@ -3,16 +3,16 @@
 #include "../../../Standard/StdMem_Track.h"
 #include <math.h>
 #include "../../../Standard/StdMathTrig.h"
-
+// Base class of the devices that are read through XInput; it adds nothing to TInputDevice.
 TInputDevice_Xbox::TInputDevice_Xbox(INPUT_DEVICE device, unsigned char bDevID, TIF_Input_Implement* lpInput) : TInputDevice(device, bDevID, lpInput) // FUNCTION: SHH 0x10f46560
 {
 }
-
+// Forgets the device handle; there is nothing to close.
 TInputDevice_Xbox::~TInputDevice_Xbox() // FUNCTION: SHH 0x10f46590
 {
 	m_hDevice = 0;
 }
-
+// Creates a controller with its motors off. Poll() uses its own dead zone, not the one set here.
 TInputDeviceXboxController::TInputDeviceXboxController(unsigned char bDevID, unsigned long dwPort, TIF_Input_Implement* lpInput) : TInputDevice_Xbox(INPUT_DEVICE_CONTROLLER, bDevID, lpInput), m_dwSubType(0) // FUNCTION: SHH 0x10f465c0
 {
 
@@ -24,7 +24,7 @@ TInputDeviceXboxController::TInputDeviceXboxController(unsigned char bDevID, uns
 	TObjectState state;
 	m_dStates.SetLength(CONTROLLER_AXES + CONTROLLER_BUTTONS, state);
 }
-
+// Reuses this object for a newly connected controller. A null lpInput disables it instead.
 void TInputDeviceXboxController::Set(unsigned char bDevID, unsigned long dwPort, TIF_Input_Implement* lpInput) // FUNCTION: SHH 0x10f46690
 {
 	m_device = INPUT_DEVICE_CONTROLLER;
@@ -34,7 +34,7 @@ void TInputDeviceXboxController::Set(unsigned char bDevID, unsigned long dwPort,
 	ClearEvents();
 	MemSet(m_rgEvents, 0, sizeof(m_rgEvents));
 }
-
+// Updates the state of the 6 axes and 32 buttons from the first frame, unless the controller is disabled.
 void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 0x10f466f0
 {
 	if (!IsEnabled())
@@ -56,7 +56,7 @@ void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // FUNCTION: 
 		m_dStates[i].Update(data.GetControllerButtonValue(i - CONTROLLER_AXES));
 	}
 }
-
+// Returns the state of an axis (0 to 5) or a button (0 to 31), or null if the number is out of range.
 TObjectState* TInputDeviceXboxController::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier) // FUNCTION: SHH 0x10f46b90
 {
 	if (object >= INPUT_OBJECT_COUNT)
@@ -87,7 +87,7 @@ TObjectState* TInputDeviceXboxController::GetObjectState(INPUT_OBJECT object, un
 static const float kThumbstickScale = 1.0f / 32767.0f;
 static const float kThumbstickDeadZone = 0.24f;
 static const float kThumbstickSaturation = 0.98f;
-
+// Returns value, but at least -1.
 static inline float LimitThumbstickLower(float value)
 {
 	if (value > -1.0f)
@@ -95,7 +95,7 @@ static inline float LimitThumbstickLower(float value)
 	else
 		return -1.0f;
 }
-
+// Returns value, but at most 1.
 static inline float LimitThumbstickUpper(float value)
 {
 	if (value < 1.0f)
@@ -103,12 +103,12 @@ static inline float LimitThumbstickUpper(float value)
 	else
 		return 1.0f;
 }
-
+// Limits value to the range from -1 to 1.
 static inline float ClampThumbstickAxis(float value)
 {
 	return LimitThumbstickUpper(LimitThumbstickLower(value));
 }
-
+// Returns true once no button or trigger is held down; the sticks do not count.
 bool TInputDeviceXboxController::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f46c10 // The inline controller-button accessor contributes a larger frame in the PC object.
 {
 	for (int i = 0; i < CONTROLLER_BUTTONS; i++)
@@ -126,8 +126,8 @@ bool TInputDeviceXboxController::CanUnblock(TInputData& data) // FUNCTION: SHH 0
 
 
 
-
-
+// Converts a raw stick position to the range from -1 to 1. The direction is kept; the distance from the center
+// is 0 up to 24 percent of the way and reaches 1 at 98 percent.
 inline void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sThumbstickValueY, float& thumbstickValueXOut, float& thumbstickValueYOut) // FUNCTION: SHH 0x10f47e20
 {
 
@@ -177,7 +177,7 @@ inline void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sT
 	thumbstickValueXOut = ClampThumbstickAxis(thumbstickValueXOut);
 	thumbstickValueYOut = ClampThumbstickAxis(thumbstickValueYOut);
 }
-
+// Reads one frame. Shoulder buttons, triggers and stick clicks count only for a standard gamepad.
 bool TInputDeviceXboxController::Poll() // FUNCTION: SHH 0x10f46c60
 {
 	if (!IsEnabled())
@@ -240,18 +240,18 @@ bool TInputDeviceXboxController::Poll() // FUNCTION: SHH 0x10f46c60
 
 	return true;
 }
-
+// Watches four ports and starts with none of them connected.
 TXNAControllerManager::TXNAControllerManager() // FUNCTION: SHH 0x10f47030
 	: m_ulPortCount(XUSER_MAX_COUNT), m_ulControllerState(0), m_ulControllerInsertions(0), m_ulControllerRemovals(0)
 {
 	for (unsigned int port = 0; port < XUSER_MAX_COUNT; port++)
 		m_ulControllerStatus[port] = 0;
 }
-
+// Nothing to release; the input system owns the controllers.
 TXNAControllerManager::~TXNAControllerManager() // FUNCTION: SHH 0x10f470a0
 {
 }
-
+// Creates a device for each connected controller. Returns false and empties the list if there is none.
 bool TXNAControllerManager::Init(TArray<TInputDevice*>& devices, TIF_Input* lpInput) // FUNCTION: SHH 0x10f470c0
 {
 	devices.SetLength(m_ulPortCount, 0);
@@ -287,7 +287,7 @@ bool TXNAControllerManager::Init(TArray<TInputDevice*>& devices, TIF_Input* lpIn
 	devices.SetLength(0, 0);
 	return false;
 }
-
+// Fills the empty places with disabled controllers, which HandleDeviceChanges() can reuse.
 void TXNAControllerManager::PreAllocateDevices(TArray<TInputDevice *>& devices) // FUNCTION: SHH 0x10f47280
 {
 	for (unsigned int i = 0; i < unsigned(devices.Length()); i++)
@@ -336,8 +336,8 @@ void TXNAControllerManager::PreAllocateDevices(TArray<TInputDevice *>& devices) 
 
 
 
-
-
+// Checks which controllers were plugged in or removed since the last call, enables or disables their devices,
+// and tells pCallback about each change.
 void TXNAControllerManager::HandleDeviceChanges(TArray<TInputDevice*>& devices, TIF_Input* lpInput, void (*pCallback)(INPUT_DEVICE, unsigned char, bool)) // FUNCTION: SHH 0x10f47350
 {
 	m_ulControllerRemovals = 0;

@@ -72,7 +72,7 @@ bool g_ShuttingDown;
 
 
 
-
+// Creates the input system and connects it to the game window.
 void GAMEMODULES::GameInitInput(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f66d80
 {
 	IStandard->base.pIF->pInput = Input_ConstructInterface();
@@ -91,20 +91,20 @@ void GAMEMODULES::GameInitInput(float& elapse, unsigned int& flags) // FUNCTION:
 
 
 
-
+// Would start the network layer, but TNetwork::Allocate() is empty here.
 void GAMEMODULES::GameInitNetwork(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f66e10
 {
 	TNetwork::Allocate();
 }
 
-
+// Would shut the network layer down, but TNetwork::Deallocate() is empty here.
 void GAMEMODULES::GameUnInitNetwork(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f66e20
 {
 	TNetwork::Deallocate();
 }
 
-
-
+// Starts the loading screen from the XML file, if one is given; otherwise turns on the text load log, unless
+// "loadparams" names a picture. That picture is made of six tiles and is drawn once, in the center.
 void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f66e30
 {
 	TRndVisualHintManager::BeginFrame();
@@ -225,8 +225,8 @@ void GAMEMODULES::GameInitLoadingScreen(float& elapse, unsigned int& flags) // F
 
 
 
-
-
+// Creates the resource manager, registers how each type of asset is loaded and released, and starts loading the
+// global resources.
 void GAMEMODULES::GameInitResourceManager(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f676c0
 {
 	Mem_PushCategory("ResourceManagerAlloc", MEMORYGROUP_PROGRAMMING);
@@ -303,7 +303,7 @@ void GAMEMODULES::GameInitResourceManager(float& elapse, unsigned int& flags) //
 
 
 
-
+// Deletes the resource manager.
 void GAMEMODULES::GameUnInitResourceManager(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f67970
 {
 	if (IStandard->base.pIF->pRes)
@@ -312,15 +312,15 @@ void GAMEMODULES::GameUnInitResourceManager(float& elapse, unsigned int& flags) 
 		IStandard->base.pIF->pRes = 0;
 	}
 }
-
+// Does nothing; pack files need no setup here.
 void GAMEMODULES::GameInitPackMode(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f679d0
 {
 
 
 }
 
-
-
+// Creates the stream manager, applies the streaming settings, and registers how textures, models and sectors
+// are loaded and released while streaming.
 void GAMEMODULES::GameInitStreamManager(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f679e0
 {
 	if (!IStandard->base.pIF->pStreamMgr)
@@ -347,7 +347,7 @@ void GAMEMODULES::GameInitStreamManager(float& elapse, unsigned int& flags) // F
 
 
 
-
+// Stops the thread that reads files and all streaming, then deletes the stream manager.
 void GAMEMODULES::GameUnInitStreamManager(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f67c10
 {
 	if (IStandard->base.pIF->pStreamMgr)
@@ -362,7 +362,7 @@ void GAMEMODULES::GameUnInitStreamManager(float& elapse, unsigned int& flags) //
 
 
 
-
+// Does nothing; the file system needs no setup here.
 void GAMEMODULES::GameInitFileSystem(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f67c90
 {
 
@@ -371,7 +371,7 @@ void GAMEMODULES::GameInitFileSystem(float& elapse, unsigned int& flags) // FUNC
 
 }
 
-
+// Starts the renderer at the configured resolution and assigns the scene lists for world, UI and effects.
 void GAMEMODULES::GameInitResolution(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f67ca0
 {
 	Mem_PushCategory("GraphicsAgents", MEMORYGROUP_PROGRAMMING);
@@ -669,7 +669,7 @@ void GAMEMODULES::GameInitResolution(float& elapse, unsigned int& flags) // FUNC
 
 
 
-
+// Marks the game as shutting down and shuts the renderer down.
 void GAMEMODULES::GameUnInitResolution(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f67fb0
 {
 	g_ShuttingDown = true;
@@ -679,7 +679,7 @@ void GAMEMODULES::GameUnInitResolution(float& elapse, unsigned int& flags) // FU
 }
 
 
-
+// Does nothing; the console is created earlier, before the modules start.
 void GAMEMODULES::GameInitConsole(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f67fd0
 {
 
@@ -691,7 +691,7 @@ void GAMEMODULES::GameInitConsole(float& elapse, unsigned int& flags) // FUNCTIO
 
 }
 
-
+// Creates the particle system, prepares the Havok data loader and reads the script binds.
 void GAMEMODULES::GameInitSystemComponent(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f67fe0
 {
 
@@ -714,7 +714,7 @@ void GAMEMODULES::GameInitSystemComponent(float& elapse, unsigned int& flags) //
 	TScriptBindSystem::GetSingleton()->Deserialize();
 }
 
-
+// Deletes the particle system.
 void GAMEMODULES::GameUnInitSystemComponent(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f68080
 {
 
@@ -733,7 +733,7 @@ void GAMEMODULES::GameUnInitSystemComponent(float& elapse, unsigned int& flags) 
 
 }
 
-
+// Loads the first map of the game.
 void GAMEMODULES::GameInitFirstMap(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f680d0
 {
 	gGame->LoadFirstMap();
@@ -743,13 +743,13 @@ void GAMEMODULES::GameInitFirstMap(float& elapse, unsigned int& flags) // FUNCTI
 
 
 
-
+// Gives the resource manager its time slice for this frame, if it exists.
 void GAMEMODULES::GameUpdateResourceManager(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f680e0
 {
 	if (IStandard->base.pIF->pRes)
 		IStandard->base.pIF->pRes->Tick(elapse, flags);
 }
-
+// Gives the stream manager its time slice for this frame, if it exists.
 void GAMEMODULES::GameUpdateStreaming(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f68110
 {
 	if (IStandard->base.pIF->pStreamMgr)
@@ -797,7 +797,7 @@ void GAMEMODULES::GameUpdateInput(float& elapse, unsigned int& flags) // FUNCTIO
 
 
 
-
+// Does nothing; the console is updated elsewhere.
 void GAMEMODULES::GameUpdateConsole(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f681e0
 {
 
@@ -806,7 +806,7 @@ void GAMEMODULES::GameUpdateConsole(float& elapse, unsigned int& flags) // FUNCT
 
 }
 
-
+// Renders and shows a frame, then waits so that the game runs at no more than 30 frames per second.
 void GAMEMODULES::GameUpdateDisplay(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f681f0
 {
 	static unsigned __int64 previousClocks;
@@ -826,7 +826,7 @@ void GAMEMODULES::GameUpdateDisplay(float& elapse, unsigned int& flags) // FUNCT
 	}
 	previousClocks = TTimerManager::GetClocks();
 }
-
+// Reads a pack file into memory and checks it. Resource_Unload() frees it.
 inline void* TPackFile::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10f68820
 {
 	TPackFile* pPack = reinterpret_cast<TPackFile*>(new unsigned char[archiveLength]);
@@ -834,7 +834,7 @@ inline void* TPackFile::Resource_Load(TArchive& archive, int archiveLength, cons
 	pPack->VerifyData();
 	return pPack;
 }
-
+// Frees a pack file that Resource_Load() read.
 inline void TPackFile::Resource_Unload(void* pData) // FUNCTION: SHH 0x10f68880
 {
 	delete[] static_cast<unsigned char*>(pData);

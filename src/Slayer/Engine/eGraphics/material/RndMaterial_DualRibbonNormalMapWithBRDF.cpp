@@ -17,8 +17,8 @@
 
 
 
-
-
+// Starts with white color multipliers and all scales at 1. The specular color, parallax scale and blend scale
+// exist for the first layer only.
 TRndMaterial_DualRibbonNormalMapWithBRDF::TRndMaterial_DualRibbonNormalMapWithBRDF() // FUNCTION: SHH 0x11088f70
 {
 	m_type = RND_MATERIAL_DUALRIBBONNORMALMAPWITHBRDF;
@@ -42,13 +42,13 @@ TRndMaterial_DualRibbonNormalMapWithBRDF::TRndMaterial_DualRibbonNormalMapWithBR
 
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_DualRibbonNormalMapWithBRDF::~TRndMaterial_DualRibbonNormalMapWithBRDF() // FUNCTION: SHH 0x11089160
 {
 }
 
 
-
+// Loads the "M_DRNMWBRDF" shader variants on the first call; later calls only add a reference.
 void TRndMaterial_DualRibbonNormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x11089180
 {
 	LoadMaterialShaders("M_DRNMWBRDF");
@@ -56,14 +56,14 @@ void TRndMaterial_DualRibbonNormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x
 
 
 
-
+// Drops one reference to the dual ribbon shaders and releases them with the last one.
 void TRndMaterial_DualRibbonNormalMapWithBRDF::UnloadShaders() // FUNCTION: SHH 0x11089d30
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common settings, then the color and normal map strength of both layers. Specular color, parallax
+// scale and blend scale are read for the first layer only.
 void TRndMaterial_DualRibbonNormalMapWithBRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x11089f30
 {
 
@@ -93,7 +93,7 @@ void TRndMaterial_DualRibbonNormalMapWithBRDF::LoadFromArchive(TArchive& archive
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Makes this the active material; the normal pass binds ten textures, for two layers and two ribbons.
 void TRndMaterial_DualRibbonNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x1108a140
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -178,7 +178,7 @@ void TRndMaterial_DualRibbonNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x1108a
 
 
 
-
+// Sets the object's opaque flag and always keeps it out of the depth pre-pass, whatever the blend mode.
 void TRndMaterial_DualRibbonNormalMapWithBRDF::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1108a820
 {
 	AttachCommonToRenderable(pRenderable);
@@ -187,12 +187,12 @@ void TRndMaterial_DualRibbonNormalMapWithBRDF::AttachToRenderable(TRndRenderable
 
 
 
-
+// Does nothing; the object stays out of the depth pre-pass.
 void TRndMaterial_DualRibbonNormalMapWithBRDF::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1108a860
 {
 }
 
-
+// Applies the object's ambient light, tint, UV and texture hints and returns the light counts to use.
 inline void TRndMaterial_DualRibbonNormalMapWithBRDF::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x1108b150
 {
 #include "RndVisualHintProcess.hpp"
@@ -200,8 +200,8 @@ inline void TRndMaterial_DualRibbonNormalMapWithBRDF::ProcessVisualHints(TRndRen
 
 
 
-
-
+// Draws an object with both ribbon layers in the current render pass. The normal pass applies its visual hints
+// first. The shaders of this material do not support lightmaps.
 void TRndMaterial_DualRibbonNormalMapWithBRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1108a870
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

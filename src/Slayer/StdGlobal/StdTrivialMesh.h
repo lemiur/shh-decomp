@@ -61,7 +61,7 @@ public:
 	virtual void SetLighting_PerMatrixAmbient(TRGBA* dAmbient); // override, stdtrivialmesh.cpp:233
 	virtual void SetLighting_StaticLightingHandles(int* dStaticLightingHandles); // override, stdtrivialmesh.cpp:242
 }; // sizeof 0x44
-
+// Starts empty: no instances, no lighting and no lights.
 inline TTrivialMeshRenderList::TTrivialMeshRenderList() // FUNCTION: SHH 0x10f43b10
 {
 	m_nMatrix = 0;
@@ -76,7 +76,7 @@ inline TTrivialMeshRenderList::TTrivialMeshRenderList() // FUNCTION: SHH 0x10f43
 	m_nStandardLight = 0;
 	m_dStandardLight = 0;
 }
-
+// Frees nothing; the arrays belong to whoever set them.
 inline TTrivialMeshRenderList::~TTrivialMeshRenderList() // FUNCTION: SHH 0x10f43bc0
 {
 }

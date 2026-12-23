@@ -18,8 +18,8 @@
 
 
 
-
-
+// Starts with white color multipliers and both normal maps at full strength. The specular power is only set by
+// loading.
 TRndMaterial_DualNormalMap::TRndMaterial_DualNormalMap() // FUNCTION: SHH 0x11085ed0
 {
 	m_type = RND_MATERIAL_DUALNORMALMAP;
@@ -35,14 +35,14 @@ TRndMaterial_DualNormalMap::TRndMaterial_DualNormalMap() // FUNCTION: SHH 0x1108
 
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_DualNormalMap::~TRndMaterial_DualNormalMap() // FUNCTION: SHH 0x11086040
 {
 }
 
 
 
-
+// Loads the "M_DNM" shader variants on the first call; later calls only add a reference.
 void TRndMaterial_DualNormalMap::LoadShaders() // FUNCTION: SHH 0x11086060
 {
 	LoadMaterialShaders("M_DNM");
@@ -50,14 +50,14 @@ void TRndMaterial_DualNormalMap::LoadShaders() // FUNCTION: SHH 0x11086060
 
 
 
-
+// Drops one reference to the dual normal map shaders and releases them with the last one.
 void TRndMaterial_DualNormalMap::UnloadShaders() // FUNCTION: SHH 0x11086c10
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common settings, the two color multipliers, the strength of each normal map, the parallax scale and
+// the specular power.
 void TRndMaterial_DualNormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x11086e10
 {
 
@@ -81,8 +81,8 @@ void TRndMaterial_DualNormalMap::LoadFromArchive(TArchive& archive, bool ignoreT
 }
 
 
-
-
+// Makes this the active material. The normal pass gets the diffuse map, the specular map and both normal maps;
+// the specular power is raised to at least 1.
 void TRndMaterial_DualNormalMap::Enable() // FUNCTION: SHH 0x11086fd0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -143,7 +143,7 @@ void TRndMaterial_DualNormalMap::Enable() // FUNCTION: SHH 0x11086fd0
 
 
 
-
+// Sets the object's opaque and depth pre-pass flags to suit this material.
 void TRndMaterial_DualNormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110873e0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -151,12 +151,12 @@ void TRndMaterial_DualNormalMap::AttachToRenderable(TRndRenderable* pRenderable)
 
 
 
-
+// Does nothing; the object keeps the flags from AttachToRenderable().
 void TRndMaterial_DualNormalMap::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11087400
 {
 }
 
-
+// Applies the object's ambient light, tint, UV and texture hints and returns the light counts to use.
 inline void TRndMaterial_DualNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x11087c00
 {
 #include "RndVisualHintProcess.hpp"
@@ -164,8 +164,8 @@ inline void TRndMaterial_DualNormalMap::ProcessVisualHints(TRndRenderable* pRend
 
 
 
-
-
+// Draws an object with both normal maps in the current render pass. Visual hints and the lightmap are only
+// applied in the normal pass.
 void TRndMaterial_DualNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11087410
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

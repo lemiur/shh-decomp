@@ -51,7 +51,7 @@ enum ETableEntry {
 	TABLEENTRY_WOUNDDAMAGETYPE = 22,
 	TABLEENTRY_number_of_enums = 23,
 };
-
+// Converts degrees to a byte angle with 256 steps per turn; negative angles and full turns wrap around.
 static inline Byte DegreesToByte(int angle)
 {
 	angle <<= 8;
@@ -118,14 +118,14 @@ char* tableEntry_Names[TABLEENTRY_number_of_enums] = {
 
 
 
-
+// Starts without table data and without a lock record; loading and caching the table supply them.
 TReactionTable::TReactionTable() // FUNCTION: SHH 0x10704ad0
 {
 	m_pTableData = 0;
 	pLockInfo = 0;
 }
 
-
+// Frees the table data and the lock record; the caller must take the table off the global list first.
 TReactionTable::~TReactionTable() // FUNCTION: SHH 0x10704b70
 {
 	if (m_pTableData)
@@ -140,7 +140,7 @@ TReactionTable::~TReactionTable() // FUNCTION: SHH 0x10704b70
 	}
 }
 
-
+// Fills dSound with the sound cue names from the string block of the loaded table.
 void TReactionTable::InitAfterLoad() // FUNCTION: SHH 0x10704c80
 {
 	dSound.Clear();
@@ -166,10 +166,10 @@ void TReactionTable::InitAfterLoad() // FUNCTION: SHH 0x10704c80
 #include "../../../Slayer/Standard/StdMathPlane.h"
 #include <math.h>
 
-
-
-
-
+// Finds the first rule that fits the attack and puts its results into dst; returns false if none fits. Table
+// type 0 compares move name and both classes, type 1 (body tables) power level, rank and attacker class, type 2
+// both classes. All types check hit location, category, range, angle and conditions. Reactions, damage and
+// effects already set in dst are kept; the defender's momentum, timing, tween and skip are not.
 bool TReactionTable::Detect(const TAttackCollision& attackData, TReaction& dst, unsigned int& testHitLocation, const TBitField<96>& testCategory, const TBitField<96>* pAttackerCategory, TArray<TString>& dAttackerClass, const TArray<TString>& dDefenderClass, const TAttackInfo* attackInfo, const TGReactionConditionChecker& aCondChecker) // FUNCTION: SHH 0x10704d80
 {
 	int i;
@@ -697,7 +697,7 @@ bool TReactionTable::Detect(const TAttackCollision& attackData, TReaction& dst, 
 
 	return false;
 }
-
+// Finds a string by binary search in the sorted string table, ignoring case; returns 0 if it is missing.
 short TReactionTable::Find_StringIndex(const TString& compare) const // FUNCTION: SHH 0x10706ef0
 {
 	const char* pCompare = compare.GetBufPtr();
@@ -735,7 +735,7 @@ short TReactionTable::Find_StringIndex(const TString& compare) const // FUNCTION
 		}
 	}
 }
-
+// Reloads a cached table from its .csv file in place, but not its sound names (dSound); false on failure.
 bool TReactionTable::ReCache(const char* baseFilename) // FUNCTION: SHH 0x107070c0
 {
 	TReactionTable* pTable = NULL;
@@ -785,7 +785,7 @@ bool TReactionTable::ReCache(const char* baseFilename) // FUNCTION: SHH 0x107070
 	delete pData;
 	return true;
 }
-
+// Returns a table from Meshes\Chars\Common, loading it on first use, and adds a reference; null on failure.
 TReactionTable* TReactionTable::Cache(const char* baseFilename, int tableType) // FUNCTION: SHH 0x10707530
 {
 	if (!baseFilename)
@@ -827,7 +827,7 @@ TReactionTable* TReactionTable::Cache(const char* baseFilename, int tableType) /
 	g_pReactionTableList = pTable;
 	return pTable;
 }
-
+// Drops one reference to the table; with bDeleteIfNoRefs, deletes the table when none is left.
 void TReactionTable::Uncache(TReactionTable* pTable, bool bDeleteIfNoRefs) // FUNCTION: SHH 0x107078b0
 {
 	if (!pTable)
@@ -968,7 +968,7 @@ void TReactionTable::Uncache(TReactionTable* pTable, bool bDeleteIfNoRefs) // FU
 
 
 
-
+// Starts empty, without a string table of its own. MustOwnData makes one before the strings are changed.
 inline reaction::TStringArray::TStringArray() : pStrTable(0) // FUNCTION: SHH 0x1070f3d0
 {
 }
@@ -1028,7 +1028,7 @@ inline void reaction::TStringArray::RemoveChar(char ch, int index) // FUNCTION: 
 			*write = *read;
 	}
 }
-
+// Starts a rule with no damage, momentum or homing, normal pitch, and no limits on range or angle.
 inline TSubtable_Rule::TSubtable_Rule() // FUNCTION: SHH 0x1070f9b0
 {
 	attackPowerLevel = 0;
@@ -1048,7 +1048,7 @@ inline TSubtable_Rule::TSubtable_Rule() // FUNCTION: SHH 0x1070f9b0
 }
 inline TSubtable::TSubtable() : defaultHandler(false) {} // FUNCTION: SHH 0x1070feb0
 inline TSubtable::~TSubtable() { ClearAndDelete(dMove); ClearAndDelete(dRule); } // FUNCTION: SHH 0x1070ff20
-
+// Parses up to two comma-separated numbers; a number that is missing becomes LONG_UNSET.
 static void GetIntPair(int* p1, int* p2, const char* sourceIn) // FUNCTION: SHH 0x1070c870 static GetIntPair
 {
 	*p1 = *p2 = LONG_UNSET;
@@ -1146,7 +1146,7 @@ static void GetIntTriplet(int* x, int* y, int* z, const char* sourceIn) // FUNCT
 		}
 	}
 }
-
+// Stores the rule's sound, volume and pitch. "None" and "NULL" become 0xffff, which clears the sound.
 void TReactionTable::GetSoundEntry(TSubtable_Rule* pRule, TReactionRule& rule, const TString& baseFileName, TCSVTable& csv, TCSVStringTable& soundTable) // FUNCTION: SHH 0x10707990
 {
 	if (StrICmp(*pRule->sound, "None") == 0)
@@ -1159,7 +1159,7 @@ void TReactionTable::GetSoundEntry(TSubtable_Rule* pRule, TReactionRule& rule, c
 	rule.tbl_pitch = pRule->pitch;
 	rule.tbl_pitchVariation = pRule->pitchVariation;
 }
-
+// Builds a reaction table from a .csv file; if the file can't be read, shows a message and returns null.
 TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int tableType) // FUNCTION: SHH 0x10707a70
 {
 
@@ -2308,7 +2308,7 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 	return pDst;
 }
-
+// Clamps a table value to a range and shows an on-screen error if it was outside; LONG_UNSET is let through.
 int TReactionTable::Constrain(int value, int min, int max, const char* desc) // FUNCTION: SHH 0x1070cb80
 {
 	if (value >= min && value <= max)
@@ -2527,7 +2527,7 @@ int TReactionTable::Constrain(int value, int min, int max, const char* desc) // 
 
 // FUNCTION: SHH 0x10713780 ??$Add@PBUTReactionSubtable@@@?$TArray@UTReactionSubtable@@@@QAEXPBUTReactionSubtable@@0@Z
 
-
+// Forgets the list of cached tables without deleting them.
 void TReactionTable::Term() // FUNCTION: SHH 0x1070cc40
 {
 	g_pReactionTableList = 0;

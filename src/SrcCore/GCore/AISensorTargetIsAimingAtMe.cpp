@@ -26,17 +26,17 @@
 
 
 
-
+// Starts with no target and a last check time of 0.
 TAISensorTargetIsAimingAtMe::TAISensorTargetIsAimingAtMe() : m_fTimeAtLastCheck(0.0f), m_hTarget(0) // FUNCTION: SHH 0x10695a60
 {
 
 }
-
+// Has nothing to release beyond the members.
 TAISensorTargetIsAimingAtMe::~TAISensorTargetIsAimingAtMe() // FUNCTION: SHH 0x10695aa0
 {
 
 }
-
+// Records whether the target looks and aims at the AI, and for how long it has been aiming.
 bool TAISensorTargetIsAimingAtMe::UpdateSensor() // FUNCTION: SHH 0x10695ac0
 {
 	float fTimeDelta = TAITools::GetElapsedTime() - m_fTimeAtLastCheck;
@@ -83,7 +83,7 @@ bool TAISensorTargetIsAimingAtMe::UpdateSensor() // FUNCTION: SHH 0x10695ac0
 
 	return false;
 }
-
+// Returns true if the target sees this AI as its own target, or looks within 20 degrees of the way to this AI.
 bool TAISensorTargetIsAimingAtMe::TargetIsLookingAtMe(ICharacter* pTargetChar) // FUNCTION: SHH 0x10695d20
 {
 	// A target already looking at me as its own visible target counts at once.
@@ -113,7 +113,7 @@ bool TAISensorTargetIsAimingAtMe::TargetIsLookingAtMe(ICharacter* pTargetChar) /
 
 	return false;
 }
-
+// Returns true if the target has a ranged weapon in hand; the direction it points in is not checked here.
 bool TAISensorTargetIsAimingAtMe::TargetIsAimingAtMe(ICharacter* pTargetChar) // FUNCTION: SHH 0x10695e50
 {
 	return TAIWeaponTools::HasRangedWeaponDrawn(pTargetChar->GetAI(), false);

@@ -185,8 +185,8 @@ void L_RemapControllers(TIF_Input_Implement* lpInput) // FUNCTION: SHH 0x10f48cf
 
 
 
-
-
+// Timer callback that Windows calls about every 16 ms. It no longer polls any device; it only checks its input
+// pointer, and not even that while the game is minimized.
 void CALLBACK InputTimerProc(UINT uTimer, UINT, DWORD_PTR dwUser, DWORD_PTR, DWORD_PTR) // FUNCTION: SHH 0x10f48f90 // Verify the timer and window referents.
 {
 	if (uTimer != s_state.m_uTimer || IsIconic(s_state.m_hWnd))
@@ -203,8 +203,8 @@ void CALLBACK InputTimerProc(UINT uTimer, UINT, DWORD_PTR dwUser, DWORD_PTR, DWO
 
 
 
-
-
+// DirectInput calls this for each connected game controller, and it opens the controller. Returning false ends
+// the search.
 BOOL CALLBACK CreateControllers(const DIDEVICEINSTANCEA* lpddi, void* lpv) // FUNCTION: SHH 0x10f48ff0 // Verify the controller enumeration callback's assertion referent.
 {
 	TIF_Input_Implement* lpInput = static_cast<TIF_Input_Implement*>(lpv);
@@ -212,15 +212,15 @@ BOOL CALLBACK CreateControllers(const DIDEVICEINSTANCEA* lpddi, void* lpv) // FU
 	return lpInput->CreateController(lpddi);
 }
 
-
-
+// DirectInput calls this for each axis of a controller, and it sets the axis up. Returning false ends the
+// search.
 BOOL CALLBACK EnumAxesCallback(const DIDEVICEOBJECTINSTANCEA* lpddoi, void* lpv) // FUNCTION: SHH 0x10f49040 // Verify the axis callback's assertion referent.
 {
 	TInputDeviceController* lpidc = static_cast<TInputDeviceController*>(lpv);
 	ASSERT(lpidc);
 	return lpidc->EnumAxes(lpddoi);
 }
-
+// Ends the search at the first force feedback effect. Nothing uses the result.
 BOOL CALLBACK EnumEffectsCallback(const DIEFFECTINFOA*, void* lpv) // FUNCTION: SHH 0x10f49090 // Verify the effect callback's assertion referent.
 {
 	IDirectInputDevice8A* device = static_cast<IDirectInputDevice8A*>(lpv);
@@ -230,7 +230,7 @@ BOOL CALLBACK EnumEffectsCallback(const DIEFFECTINFOA*, void* lpv) // FUNCTION: 
 
 
 
-
+// Sets up an axis, like EnumAxesCallback(). Nothing passes this version to DirectInput.
 BOOL CALLBACK EnumEffectsCallback(const DIDEVICEOBJECTINSTANCEA* lpddoi, void* lpv) // FUNCTION: SHH 0x10f490e0 // Verify the effect-object callback's assertion referent.
 {
 	TInputDeviceController* lpidc = static_cast<TInputDeviceController*>(lpv);
@@ -238,17 +238,17 @@ BOOL CALLBACK EnumEffectsCallback(const DIDEVICEOBJECTINSTANCEA* lpddoi, void* l
 	// The original effect-object callback delegates to the axis enumerator.
 	return lpidc->EnumAxes(lpddoi);
 }
-
+// Creates the input system for Windows, which reads the devices through DirectInput and XInput.
 TIF_Input* Input_ConstructInterface() // FUNCTION: SHH 0x10f49130 // Verify the engine allocator expansion.
 {
 	return new TIF_Input_Implement;
 }
-
+// Starts without any controllers; Init() finds the devices.
 TIF_Input_Implement::TIF_Input_Implement() // FUNCTION: SHH 0x10f491b0 // Verify the XInput manager member offset.
 {
 	m_nControllers = 0;
 }
-
+// Stops the timer and releases DirectInput. The base class deletes the devices.
 TIF_Input_Implement::~TIF_Input_Implement() // FUNCTION: SHH 0x10f49220 // Verify the unit-local DirectInput and timer referents.
 {
 	if (s_state.m_uTimer)
@@ -275,8 +275,8 @@ TIF_Input_Implement::~TIF_Input_Implement() // FUNCTION: SHH 0x10f49220 // Verif
 
 
 
-
-
+// Opens a game controller through DirectInput. Returns false once there are four, which ends the search. A
+// controller that cannot be opened is skipped.
 bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // FUNCTION: SHH 0x10f492d0
 {
 	if (m_nControllers < XUSER_MAX_COUNT)
@@ -312,7 +312,7 @@ bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // FU
 	}
 	return false;
 }
-
+// Opens the keyboard. It is read only while the game window has the focus. Returns false on failure.
 bool TIF_Input_Implement::InitKeyboard() // FUNCTION: SHH 0x10f494e0
 {
 	IDirectInputDevice8A* lpdid;
@@ -341,7 +341,7 @@ bool TIF_Input_Implement::InitKeyboard() // FUNCTION: SHH 0x10f494e0
 	m_rgdlpDevices[INPUT_DEVICE_KEYBOARD].Add(new TInputDeviceKeyboard(0, this, lpdid));
 	return true;
 }
-
+// Opens the mouse. It is read only while the game window has the focus. Returns false on failure.
 bool TIF_Input_Implement::InitMouse() // FUNCTION: SHH 0x10f497c0
 {
 	IDirectInputDevice8A* lpdid;
@@ -370,7 +370,7 @@ bool TIF_Input_Implement::InitMouse() // FUNCTION: SHH 0x10f497c0
 	m_rgdlpDevices[INPUT_DEVICE_MOUSE].Add(new TInputDeviceMouse(0, this, lpdid));
 	return true;
 }
-
+// Finds the game controllers through DirectInput. Does nothing if XInput is in use.
 bool TIF_Input_Implement::InitControllers() // FUNCTION: SHH 0x10f49aa0
 {
 	if (IStandard->base.pIF->pStaticParams->useDirectInputAPI)
@@ -409,7 +409,7 @@ bool TIF_Input_Implement::InitControllers() // FUNCTION: SHH 0x10f49aa0
 	}
 	return true;
 }
-
+// Opens keyboard, mouse and controllers. Uses DirectInput for controllers if XInput finds none.
 bool TIF_Input_Implement::Init(void* lpvWindowHandle) // FUNCTION: SHH 0x10f49c90
 {
 	s_state.m_hWnd = static_cast<HWND>(lpvWindowHandle);
@@ -434,7 +434,7 @@ bool TIF_Input_Implement::Init(void* lpvWindowHandle) // FUNCTION: SHH 0x10f49c9
 		Warning(WARNING_Programming, TString("Input could not initialize polling timer for keyboard"));
 	return TIF_Input::Init(lpvWindowHandle);
 }
-
+// Hands the keys that were typed since the last update to GetDebugKeys().
 void TIF_Input_Implement::UpdateDebugKeys() // FUNCTION: SHH 0x10f49ed0 // Verify the debug queue and its inlined reset.
 {
 	s_state.m_nDebugKeys = s_state.m_debugKeyQueue.GetItemCount();
@@ -442,7 +442,7 @@ void TIF_Input_Implement::UpdateDebugKeys() // FUNCTION: SHH 0x10f49ed0 // Verif
 		s_state.m_debugKeys[i] = s_state.m_debugKeyQueue[i];
 	s_state.m_debugKeyQueue.Clear(false);
 }
-
+// Reads all devices for this frame and checks whether an XInput controller was plugged in or removed.
 void TIF_Input_Implement::Update(int lMinFrames) // FUNCTION: SHH 0x10f49f60
 {
 	s_state.m_fUpdating = 1;
@@ -483,8 +483,8 @@ void TIF_Input_Implement::Update(int lMinFrames) // FUNCTION: SHH 0x10f49f60
 
 
 
-
-
+// Returns how many keys were typed for the console in this frame, and points lplpcKeys to their DIK_* codes, or
+// to null if there are none.
 unsigned int TIF_Input_Implement::GetDebugKeys(unsigned char** lplpcKeys) // FUNCTION: SHH 0x10f49fe0 // Verify the debug buffer and count referents.
 {
 	ASSERT(lplpcKeys);
@@ -494,7 +494,7 @@ unsigned int TIF_Input_Implement::GetDebugKeys(unsigned char** lplpcKeys) // FUN
 		*lplpcKeys = 0;
 	return s_state.m_nDebugKeys;
 }
-
+// Sets the left and right rumble motor of an XInput controller, each from 0 to 1. False on failure.
 bool TIF_Input_Implement::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevID, float rMotor1, float rMotor2) // FUNCTION: SHH 0x10f4a040
 {
 	if (device != INPUT_DEVICE_CONTROLLER || bDevID == INPUT_DEVICE_INVALID ||
@@ -526,12 +526,12 @@ bool TIF_Input_Implement::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevI
 		return false;
 	return true;
 }
-
+// Wraps a DirectInput device that is already open; the destructor releases it.
 TInputDevice_DI::TInputDevice_DI(INPUT_DEVICE device, unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid) // FUNCTION: SHH 0x10f4a1d0 // Verify the DirectInput device layout and base constructor.
 	: TInputDevice(device, bDevID, lpInput), m_lpdid(lpdid)
 {
 }
-
+// Gives the device back to Windows and releases it.
 TInputDevice_DI::~TInputDevice_DI() // FUNCTION: SHH 0x10f4a210 // Verify the COM calls and unwind state.
 {
 	if (m_lpdid)
@@ -561,8 +561,8 @@ TInputDevice_DI::~TInputDevice_DI() // FUNCTION: SHH 0x10f4a210 // Verify the CO
 
 
 
-
-
+// Gets fresh data from the device. If it was lost, for example to another window, it is acquired again first.
+// Returns false if that fails.
 bool TInputDevice_DI::Poll() // FUNCTION: SHH 0x10f4a2b0 // Verify the poll assertion at the documented PC source line.
 {
 	ASSERT(m_lpdid);
@@ -576,13 +576,13 @@ bool TInputDevice_DI::Poll() // FUNCTION: SHH 0x10f4a2b0 // Verify the poll asse
 	}
 	return true;
 }
-
+// Keeps one state per key, 256 in total.
 TInputDeviceKeyboard::TInputDeviceKeyboard(unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid) // FUNCTION: SHH 0x10f4a370 // Verify the default object-state construction.
 	: TInputDevice_DI(INPUT_DEVICE_KEYBOARD, bDevID, lpInput, lpdid)
 {
 	m_dStates.SetLength(MAX_NUM_KEYS, TObjectState());
 }
-
+// Updates for each key how many frames it has been held down or released.
 void TInputDeviceKeyboard::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 0x10f4a400
 {
 	for (int i = 0; i < m_dStates.Length(); ++i)
@@ -590,7 +590,7 @@ void TInputDeviceKeyboard::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 0x
 		m_dStates[i].Update(lpFrame->m_rgdEvents[m_device][m_bDevID].IsKeyDown(static_cast<unsigned char>(i)) != 0);
 	}
 }
-
+// Returns the state of the key with the given DIK_* code, or null if the code is out of range.
 TObjectState* TInputDeviceKeyboard::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier) // FUNCTION: SHH 0x10f4a520 // Verify the array accessor expansion.
 {
 	if (object >= INPUT_OBJECT_COUNT)
@@ -599,7 +599,7 @@ TObjectState* TInputDeviceKeyboard::GetObjectState(INPUT_OBJECT object, unsigned
 		return 0;
 	return &m_dStates[ulIdentifier];
 }
-
+// Returns true once no key is held down. Caps Lock does not count, because it reports its toggle state.
 bool TInputDeviceKeyboard::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f4a560 // Verify the inline key test and loop frame.
 {
 	for (int i = 0; i < MAX_NUM_KEYS; ++i)
@@ -609,7 +609,7 @@ bool TInputDeviceKeyboard::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f4a
 	}
 	return true;
 }
-
+// Reads the keyboard for one frame and queues newly pressed or repeated keys for the console.
 bool TInputDeviceKeyboard::Poll() // FUNCTION: SHH 0x10f4a5e0
 {
 	if (!TInputDevice_DI::Poll())
@@ -663,13 +663,13 @@ bool TInputDeviceKeyboard::Poll() // FUNCTION: SHH 0x10f4a5e0
 	}
 	return true;
 }
-
+// Keeps one state for each of the three axes and four buttons.
 TInputDeviceMouse::TInputDeviceMouse(unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid) // FUNCTION: SHH 0x10f4a870 // Verify the default object-state construction.
 	: TInputDevice_DI(INPUT_DEVICE_MOUSE, bDevID, lpInput, lpdid)
 {
 	m_dStates.SetLength(MOUSE_AXES + MOUSE_BUTTONS, TObjectState());
 }
-
+// Updates the state of the three axes and four buttons from the first frame.
 void TInputDeviceMouse::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 0x10f4a900
 {
 	TInputData& data = lpFrame->m_rgdEvents[m_device][m_bDevID];
@@ -683,7 +683,7 @@ void TInputDeviceMouse::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 0x10f
 
 	}
 }
-
+// Returns the state of an axis (0 to 2) or a button, or null if the number is out of range.
 TObjectState* TInputDeviceMouse::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier) // FUNCTION: SHH 0x10f4ab40 // Verify the array accessor expansion.
 {
 	if (object >= INPUT_OBJECT_COUNT)
@@ -699,14 +699,14 @@ TObjectState* TInputDeviceMouse::GetObjectState(INPUT_OBJECT object, unsigned in
 		return 0;
 	return &m_dStates[ulIdentifier + MOUSE_AXES];
 }
-
+// Returns true once no mouse button is held down.
 bool TInputDeviceMouse::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f4abb0 // Verify the boolean return branch.
 {
 	if (data.MOUSE.ulButtons)
 		return false;
 	return true;
 }
-
+// Reads mouse movement, wheel and buttons for one frame. Returns false if the mouse is not available.
 bool TInputDeviceMouse::Poll() // FUNCTION: SHH 0x10f4abd0
 {
 	DIMOUSESTATE diMouseState;
@@ -730,7 +730,7 @@ bool TInputDeviceMouse::Poll() // FUNCTION: SHH 0x10f4abd0
 	}
 	return true;
 }
-
+// Starts with a dead zone of 10 percent; the full value is reached at 85 percent of the way.
 TInputDeviceController::TInputDeviceController(unsigned char bDevID, TIF_Input_Implement* lpInput, IDirectInputDevice8A* lpdid) // FUNCTION: SHH 0x10f4ace0 // Verify the zone setters and default object-state construction.
 	: TInputDevice_DI(INPUT_DEVICE_CONTROLLER, bDevID, lpInput, lpdid)
 {
@@ -738,7 +738,7 @@ TInputDeviceController::TInputDeviceController(unsigned char bDevID, TIF_Input_I
 	SetSaturationZone(0.85f);
 	m_dStates.SetLength(CONTROLLER_AXES + CONTROLLER_BUTTONS, TObjectState());
 }
-
+// Sets an axis to a range of -1000 to 1000 with a dead zone of 10 percent. Returns false on failure.
 bool TInputDeviceController::EnumAxes(const DIDEVICEOBJECTINSTANCEA* lpddoi) // FUNCTION: SHH 0x10f4ada0 // Verify the DirectInput property frames.
 {
 	DIPROPRANGE range;
@@ -761,7 +761,7 @@ bool TInputDeviceController::EnumAxes(const DIDEVICEOBJECTINSTANCEA* lpddoi) // 
 		return false;
 	return true;
 }
-
+// Updates the state of the 6 axes and 32 buttons from the first frame.
 void TInputDeviceController::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 0x10f4ae60
 {
 	const TInputData& data = lpFrame->m_rgdEvents[m_device][m_bDevID];
@@ -775,7 +775,7 @@ void TInputDeviceController::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 
 	for (int i = CONTROLLER_AXES; i < m_dStates.Length(); ++i)
 		m_dStates[i].Update(data.GetControllerButtonValue(i - CONTROLLER_AXES));
 }
-
+// Returns the state of an axis (0 to 5) or a button (0 to 31), or null if the number is out of range.
 TObjectState* TInputDeviceController::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier) // FUNCTION: SHH 0x10f4b2d0 // Verify the array accessor expansion.
 {
 	if (object >= INPUT_OBJECT_COUNT)
@@ -790,7 +790,7 @@ TObjectState* TInputDeviceController::GetObjectState(INPUT_OBJECT object, unsign
 		return 0;
 	return &m_dStates[ulIdentifier + CONTROLLER_AXES];
 }
-
+// Returns true once no button is held down; the sticks do not count.
 bool TInputDeviceController::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f4b340
 {
 	for (int i = 0; i < CONTROLLER_BUTTONS; ++i)
@@ -800,7 +800,7 @@ bool TInputDeviceController::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f
 	}
 	return true;
 }
-
+// Reads sticks and buttons for one frame. The direction pad becomes buttons 28 to 31.
 bool TInputDeviceController::Poll() // FUNCTION: SHH 0x10f4b390
 {
 	DIJOYSTATE dijs;

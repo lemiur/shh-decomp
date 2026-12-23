@@ -27,7 +27,7 @@ namespace socket
 {
 	void Close(TSocket* socket);
 }
-
+// A network socket on any platform. socket::Open() creates one and socket::Close() deletes it.
 struct TSocket
 {
 	enum ESelectMode
@@ -60,7 +60,7 @@ struct TSocket
 	virtual bool IsValid() const = 0;
 	virtual int GetAvailable() const = 0;
 	virtual int GetOSHandle() const;
-
+	// Returns true once the socket is connected. It stays true when the other side hangs up.
 	bool IsConnected() const { return m_connected; } // FUNCTION: SHH 0x111b8550
 	bool IsListening() const { return m_listening; }
 	bool IsBlocking() const { return m_blocking; }
@@ -83,14 +83,14 @@ protected:
 
 	virtual void PopulateLocalEndPoint() = 0;
 };
-
+// Starts unconnected and in blocking mode, without a local or remote end point.
 inline TSocket::TSocket(EAddressFamily domain, ESocketType socketType, EProtocolType protocolType)
 	: m_connected(false), m_listening(false), m_blocking(true),
 	  m_domain(domain), m_socketType(socketType), m_protocolType(protocolType),
 	  m_localEndPoint(TIPEndPoint::None()), m_remoteEndPoint(TIPEndPoint::None()) // FUNCTION: SHH 0x111babb0
 {
 }
-
+// Nothing to release here; the platform's own class closes the socket.
 inline TSocket::~TSocket() {} // FUNCTION: SHH 0x111bac70
 inline int TSocket::GetOSHandle() const { return 0; } // FUNCTION: SHH 0x111bac60
 

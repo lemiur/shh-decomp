@@ -36,12 +36,12 @@
 
 
 
-
+// Writes the path's nodes to the log.
 void TAIPath::Output() // FUNCTION: SHH 0x106a8010
 {
 	Log(ToString().GetBufPtr());
 }
-
+// Lists the nav mesh area and edge number of every node on the path, for debug output.
 TString TAIPath::ToString() const // FUNCTION: SHH 0x106a80b0
 {
 	TString str("Path: ");
@@ -65,12 +65,12 @@ TString TAIPath::ToString() const // FUNCTION: SHH 0x106a80b0
 
 
 
-
+// Leaves all the work to the constructors of its A* members.
 TAIPathFinder::TAIPathFinder() // FUNCTION: SHH 0x106a81a0
 {
 	// Every A* component is a member; their constructors do the work.
 }
-
+// Has nothing to release beyond the A* members.
 TAIPathFinder::~TAIPathFinder() // FUNCTION: SHH 0x106a82e0
 {
 }
@@ -82,7 +82,7 @@ TAIPathFinder::~TAIPathFinder() // FUNCTION: SHH 0x106a82e0
 
 
 
-
+// Connects the parts of the A* search to each other and rebuilds the path node data from the current nav mesh.
 void TAIPathFinder::Initialize() // FUNCTION: SHH 0x106a83c0
 {
 	m_AStarGoal.Initialize(&m_AStarMap);
@@ -102,7 +102,7 @@ void TAIPathFinder::Initialize() // FUNCTION: SHH 0x106a83c0
 
 
 
-
+// Empties the node data and search lists of the normal and the straight-path search.
 void TAIPathFinder::Reset() // FUNCTION: SHH 0x106a8440
 {
 	m_AStarStorage.ResetAStarStorage();
@@ -119,8 +119,8 @@ void TAIPathFinder::Reset() // FUNCTION: SHH 0x106a8440
 
 
 
-
-
+// Unfinished: returns false without a nav mesh or a face near both ends; otherwise it asserts, sets both node
+// IDs to -1 and returns true.
 bool TAIPathFinder::GetClosestNodes(TAI* pAI, const TVector& vStart, const TVector& vEnd, int& nStartID, int& nEndID) // FUNCTION: SHH 0x106a8490
 {
 	if (!TNavMesh::GetInstance())
@@ -160,8 +160,8 @@ bool TAIPathFinder::GetClosestNodes(TAI* pAI, const TVector& vStart, const TVect
 
 
 
-
-
+// Finds the nav mesh face nearest to vPos. Returns false if there is none, or if it is further above or below
+// vPos than the AI tolerates; in that last case faceLocator is still set.
 bool TAIPathFinder::GetClosestFace(TAI* pAI, const TVector& vPos, TNMFaceLocater& faceLocator, bool bStrict) // FUNCTION: SHH 0x106a8640
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
@@ -206,9 +206,9 @@ bool TAIPathFinder::GetClosestFace(TAI* pAI, const TVector& vPos, TNMFaceLocater
 
 
 
-
-
-
+// Finds the path node (the middle of a face edge) on this face that is closest to vClosestTo. Edges on the
+// border of the mesh are skipped, and so are nodes that can't be reached from vFrom because an object blocks
+// the face. Returns false if no node is left, or if the face is disabled and the AI isn't standing on it.
 bool TAIPathFinder::GetClosestNodeOnFace(TAI* pAI, const TVector& vFrom, const TVector& vClosestTo, const TNMFaceLocater& face, int& nID) // FUNCTION: SHH 0x106a8820
 {
 	if (!face.IsValid())
@@ -312,7 +312,7 @@ bool TAIPathFinder::GetClosestNodeOnFace(TAI* pAI, const TVector& vFrom, const T
 
 
 
-
+// Returns true if the AI can reach vDestPos over the nav mesh. Looks up the destination face itself.
 bool TAIPathFinder::HasPath(TAI* pAI, const TVector& vDestPos, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a9040
 {
 	TNMFaceLocater endFace;
@@ -328,8 +328,8 @@ bool TAIPathFinder::HasPath(TAI* pAI, const TVector& vDestPos, EAIPathType ePath
 
 
 
-
-
+// Returns true if the AI can reach the given destination face. Uses the answer remembered by the AI if there is
+// one, otherwise runs a full path search. PATHTYPE_INVALID means the path type set in the AI's brain.
 bool TAIPathFinder::HasPath(TAI* pAI, const TVector& vDestPos, const TNMFaceLocater& destPoly, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a9090
 {
 
@@ -368,8 +368,8 @@ bool TAIPathFinder::HasPath(TAI* pAI, const TVector& vDestPos, const TNMFaceLoca
 
 
 
-
-
+// Returns true if the AI can reach vDestPos without passing close to its target. Looks up the destination face
+// itself.
 bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos) // FUNCTION: SHH 0x106a91a0
 {
 	TNMFaceLocater endFace;
@@ -384,8 +384,8 @@ bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos) // FUNCTION: 
 
 
 
-
-
+// Returns true if the AI can reach the destination face without passing close to its target. The answer is
+// remembered by the AI; a safe path also counts as proof that the less strict path types work.
 bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos, const TNMFaceLocater& destPoly) // FUNCTION: SHH 0x106a91f0
 {
 	if (!TNavMesh::GetInstance())
@@ -453,7 +453,7 @@ bool TAIPathFinder::HasSafePath(TAI* pAI, const TVector& vDestPos, const TNMFace
 
 
 
-
+// Finds a path from the AI's position to vDest. Looks up the destination face itself.
 bool TAIPathFinder::FindPath(TAI* pAI, const TVector& vDest, TAIPath& path, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a94e0
 {
 	TNMFaceLocater endFace;
@@ -467,8 +467,8 @@ bool TAIPathFinder::FindPath(TAI* pAI, const TVector& vDest, TAIPath& path, EAIP
 
 
 
-
-
+// Finds a path between two free positions, not necessarily starting where the AI stands. Returns false if
+// either end has no usable nav mesh node.
 bool TAIPathFinder::FindPath(TAI* pAI, const TVector& vStart, const TVector& vDest, TAIPath& path, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a9530
 {
 	if (!TNavMesh::GetInstance())
@@ -504,7 +504,7 @@ bool TAIPathFinder::FindPath(TAI* pAI, const TVector& vStart, const TVector& vDe
 
 
 
-
+// Finds a path from the face the AI stands on to a destination face that the caller already knows.
 bool TAIPathFinder::FindPath(TAI* pAI, const TVector& vDest, const TNMFaceLocater& destFace, TAIPath& path, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a9600
 {
 
@@ -528,9 +528,9 @@ bool TAIPathFinder::FindPath(TAI* pAI, const TVector& vDest, const TNMFaceLocate
 
 
 
-
-
-
+// Runs the A* search between two path nodes and fills in the path; all other FindPath() versions end up here. A
+// failure that the AI remembers returns false at once, and the AI's cached path is reused if it has the same
+// two ends. PATHTYPE_INVALID means the path type set in the AI's brain.
 bool TAIPathFinder::FindPath(TAI* pAI, const TNMFaceLocater& endFace, int nStartID, int nEndID, TAIPath& path, EAIPathType ePathTypeOverride) // FUNCTION: SHH 0x106a96b0
 {
 	if (!TNavMesh::GetInstance())
@@ -625,8 +625,8 @@ bool TAIPathFinder::FindPath(TAI* pAI, const TNMFaceLocater& endFace, int nStart
 }
 
 
-
-
+// Returns true if the AI can walk in a straight line over the nav mesh to vEndPos, from pvStartPos or from its
+// own position. pEndPoly saves looking up the destination face. The AI remembers the answer for the next call.
 bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const TVector* pvStartPos, const TNMFaceLocater* pEndPoly) // FUNCTION: SHH 0x106a9950
 {
 
@@ -740,8 +740,8 @@ bool TAIPathFinder::StraightPathExists(TAI* pAI, const TVector& vEndPos, const T
 
 
 
-
-
+// Turns the result of an A* search into a path by following the parent links back from its last node. The path
+// starts at step -1, before the first node. Returns false and an empty path if there is no last node.
 bool TAIPathFinder::BuildPath(TAIAStarNodeNavMesh* pStartNode, TAIPath& path) // FUNCTION: SHH 0x106a9e60
 {
 
@@ -781,7 +781,7 @@ bool TAIPathFinder::BuildPath(TAIAStarNodeNavMesh* pStartNode, TAIPath& path) //
 
 
 
-
+// Sets up a search between two path nodes; it also ends when it reaches an edge of endFace.
 void TAIPathFinder::PrepareForAStar(const TNMFaceLocater& endFace, int nodeStart, int nodeEnd, EAIPathType ePathType) // FUNCTION: SHH 0x106a9f00
 {
 	m_AStarMap.ResetVisited();
@@ -793,7 +793,7 @@ void TAIPathFinder::PrepareForAStar(const TNMFaceLocater& endFace, int nodeStart
 	m_AStar.SetAStarDest(nodeEnd);
 	m_AStarGoal.SetCachedGoalFace(endFace);
 }
-
+// Sets up the straight-path search, which works on nav mesh faces instead of path nodes.
 void TAIPathFinder::PrepareForAStarStraightPath(const TVector& vStart, const TVector& vEnd, int nodeStart, int nodeEnd) // FUNCTION: SHH 0x106a9f80
 {
 

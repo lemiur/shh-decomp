@@ -80,14 +80,14 @@ static D3DDECLTYPE gpTypeTranslationLookupTable[RND_VTXATTRIBUTESIZE_NUMTYPES] =
 
 
 
-
+// Starts without a Direct3D vertex declaration; ConvertToPlatformSpecific creates it.
 void TRndVtxFormat::InitPlatformSpecific() // FUNCTION: SHH 0x11167820
 {
 	m_platformSpecificHandle = 0;
 }
 
 
-
+// Releases the Direct3D vertex declaration, if there is one, and clears the handle.
 void TRndVtxFormat::ShutdownPlatformSpecific() // FUNCTION: SHH 0x11167840
 {
 	if (m_platformSpecificHandle)
@@ -97,8 +97,8 @@ void TRndVtxFormat::ShutdownPlatformSpecific() // FUNCTION: SHH 0x11167840
 	}
 }
 
-
-
+// Builds the Direct3D vertex declaration from the attribute list. Attributes of the same kind, such as several
+// sets of texture coordinates, are numbered in the order they appear.
 void TRndVtxFormat::ConvertToPlatformSpecific() // FUNCTION: SHH 0x11167880
 {
 	unsigned short numD3DVtxElements = 1;
@@ -286,7 +286,7 @@ void TRndVtxFormat::ConvertToPlatformSpecific() // FUNCTION: SHH 0x11167880
 }
 
 
-
+// Releases the Direct3D vertex declaration but keeps the old handle, unlike ShutdownPlatformSpecific.
 void TRndVtxFormat::DeletePlatformSpecific() // FUNCTION: SHH 0x11167bc0
 {
 	if (m_platformSpecificHandle)
@@ -295,7 +295,7 @@ void TRndVtxFormat::DeletePlatformSpecific() // FUNCTION: SHH 0x11167bc0
 
 
 
-
+// Reverses the byte order of a four-byte value in place.
 static inline void SwapVertexDwordEndian(unsigned char* p)
 {
 	unsigned char byte = p[0];
@@ -305,7 +305,7 @@ static inline void SwapVertexDwordEndian(unsigned char* p)
 	p[1] = p[2];
 	p[2] = byte;
 }
-
+// Swaps the byte order of one vertex in place and returns its size; normalised types are left out of both.
 unsigned int TRndVtxFormat::SwapVertexStreamEndian(void* streamVx) // FUNCTION: SHH 0x11167bf0
 {
 	unsigned char* pData = static_cast<unsigned char*>(streamVx);

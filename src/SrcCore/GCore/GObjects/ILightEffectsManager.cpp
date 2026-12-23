@@ -31,7 +31,7 @@ void TLightEffectTemplate::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x1
 	pDef->Prop_AddGrp_("Light Effect", m_aLightEffect, 0, __FILE__, __LINE__)->SetHelpText("Light effect properties.");
 	pDef->Prop_AddMesh("MeshName", m_meshSpec.m_pOverridePath ? m_meshSpec.m_pOverridePath : m_meshSpec.m_file.GetPath(), m_meshSpec, 0)->nSlayEdPropType = 2;
 }
-
+// Returns the light fan and lens flare settings of this template.
 TLightFanFlare* TLightEffectTemplate::GetLightEffect() // FUNCTION: SHH 0x107ba610
 {
 	return &m_aLightEffect;
@@ -63,7 +63,7 @@ void TLightEffectTemplate::PreCache() // FUNCTION: SHH 0x107ba630
 
 
 
-
+// Starts enabled at full brightness, with no template, parent object or manager and no valid ID.
 TLightEffectInstance::TLightEffectInstance() // FUNCTION: SHH 0x107ba710
 	: m_instanceID(INVALID_LIGHT_EFFECT_ID), m_pLightManager(0), m_pObject(0), m_pTemplate(0),
 	  m_pAttachment(0), m_boneIndex(-1), m_bUseOffset(false), m_matOffset(true), m_bEnabled(true),
@@ -72,7 +72,7 @@ TLightEffectInstance::TLightEffectInstance() // FUNCTION: SHH 0x107ba710
 {
 }
 
-
+// Frees the lens flare and mesh, and marks the projector light for deletion.
 TLightEffectInstance::~TLightEffectInstance() // FUNCTION: SHH 0x107ba930
 {
 	delete m_pLensFlare;
@@ -87,7 +87,7 @@ TLightEffectInstance::~TLightEffectInstance() // FUNCTION: SHH 0x107ba930
 }
 
 
-
+// Exposes the parent object, manager, template name, attachment point or bone, and whether it starts enabled.
 void TLightEffectInstance::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107baa60
 {
 	pDef->Prop_AddInstPtr("Parent Object", m_pObject, 0)->SetHelpText("Object to attach a light effect to.");
@@ -98,7 +98,7 @@ void TLightEffectInstance::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x1
 	pDef->Prop_AddBool("Enabled", m_bEnabled, 0)->SetHelpText("Should this effect be enabled on init.");
 }
 
-
+// Switches the effect fully on or off and ends any fade or pulse. The last faded colour stays.
 void TLightEffectInstance::Enable(const bool& enable) // FUNCTION: SHH 0x107bab80
 {
 	m_bEnabled = enable;
@@ -114,12 +114,12 @@ void TLightEffectInstance::Ghost() // FUNCTION: SHH 0x107babd0
 		m_pProjectorLight->SetActive(false);
 }
 
-
+// Lets the effect be drawn again. Its projector light comes back on the next time it is drawn.
 void TLightEffectInstance::UnGhost() // FUNCTION: SHH 0x107bac10
 {
 	m_bGhosted = false;
 }
-
+// Finds a manager with the named template if none is set, then loads the effect. Always uses ID 888888.
 bool TLightEffectInstance::Init() // FUNCTION: SHH 0x107bac30
 {
 	if (m_templateName.IsEmpty())
@@ -163,7 +163,7 @@ bool TLightEffectInstance::Init() // FUNCTION: SHH 0x107bac30
 
 
 
-
+// Switches off the projector light and marks it for deletion. The mesh and lens flare stay.
 void TLightEffectInstance::Event_Delete() // FUNCTION: SHH 0x107bafc0
 {
 	if (m_pProjectorLight)
@@ -174,12 +174,12 @@ void TLightEffectInstance::Event_Delete() // FUNCTION: SHH 0x107bafc0
 	}
 }
 
-
+// Switches to the template that the other instance uses. Returns false if it can't be found.
 bool TLightEffectInstance::ChangeTemplate(const TLightEffectInstance& inst) // FUNCTION: SHH 0x107bb020
 {
 	return ChangeTemplate(inst.m_templateName);
 }
-
+// Switches to the named template: takes its colour and rebuilds the projector light, mesh and lens flare.
 bool TLightEffectInstance::ChangeTemplate(const TString& TemplateName) // FUNCTION: SHH 0x107bb040
 {
 	if (!m_pLightManager)
@@ -261,34 +261,34 @@ bool TLightEffectInstance::ChangeTemplate(const TString& TemplateName) // FUNCTI
 
 
 
-
+// Sets whether the offset is applied on top of the parent's position.
 void TLightEffectInstance::EnableOffset(const bool& enable) // FUNCTION: SHH 0x107bb7c0
 {
 	m_bUseOffset = enable;
 }
-
+// Returns the offset from the parent, whether or not it is in use.
 void TLightEffectInstance::GetOffset(TMatrix4& mat) // FUNCTION: SHH 0x107bb7e0
 {
 	mat = m_matOffset;
 }
-
+// Sets the offset from the parent and starts using it.
 void TLightEffectInstance::SetOffset(const TMatrix4& mat) // FUNCTION: SHH 0x107bb810
 {
 	m_matOffset = mat;
 	EnableOffset(true);
 }
-
+// Returns the full-brightness colour, not the one dimmed by a fade or pulse.
 void TLightEffectInstance::GetColor(TRGB& color) // FUNCTION: SHH 0x107bb850
 {
 	color = m_color;
 }
-
+// Sets the full-brightness colour and shows it at once.
 void TLightEffectInstance::SetColor(const TRGB& color) // FUNCTION: SHH 0x107bb880
 {
 	m_color = color;
 	m_currentColor = color;
 }
-
+// Fades in from off or from a pulse, or turns a running fade-out around. Also enables the effect.
 void TLightEffectInstance::FadeIn(const float& fadeInTime) // FUNCTION: SHH 0x107bb8d0
 {
 	if (m_state == LIGHT_EFFECT_FADE_IN || m_state == LIGHT_EFFECT_ON)
@@ -303,7 +303,7 @@ void TLightEffectInstance::FadeIn(const float& fadeInTime) // FUNCTION: SHH 0x10
 	m_bEnabled = true;
 }
 
-
+// Fades to black over the given seconds, then disables the effect; a pulsing one stays enabled but black.
 void TLightEffectInstance::FadeOut(const float& fadeOutTime) // FUNCTION: SHH 0x107bb940
 {
 	m_timer = fadeOutTime;
@@ -324,8 +324,8 @@ void TLightEffectInstance::FadeOut(const float& fadeOutTime) // FUNCTION: SHH 0x
 
 
 
-
-
+// Starts pulsing between minAlpha and maxAlpha of the full colour, once every cycleTime seconds, and enables
+// the effect. The test for a pulse that is already running is always true, so each call restarts the pulse.
 void TLightEffectInstance::Pulse(const float& cycleTime, const float& minAlpha, const float& maxAlpha) // FUNCTION: SHH 0x107bb9e0
 {
 	// BUG: original restarts the pulse even when a pulse is already active.
@@ -349,7 +349,7 @@ void TLightEffectInstance::Pulse(const float& cycleTime, const float& minAlpha, 
 
 
 
-
+// Starts with no manager, no instance and no offset.
 TLightEffectInfo::TLightEffectInfo() // FUNCTION: SHH 0x107bba70
 	: m_pLightManager(0), m_instanceID(INVALID_LIGHT_EFFECT_ID), m_pObject(0), m_offset(0.0f, 0.0f, 0.0f),
 	  m_offsetRot(0.0f, 0.0f, 0.0f), m_bUseOffset(false)
@@ -382,7 +382,7 @@ void TLightEffectInfo::Enable(const bool& enable) // FUNCTION: SHH 0x107bbdc0
 }
 
 
-
+// Returns true when this effect has an instance in the manager and that instance is enabled.
 bool TLightEffectInfo::IsEnabled() // FUNCTION: SHH 0x107bbe40
 {
 	if (!m_pLightManager || m_instanceID == INVALID_LIGHT_EFFECT_ID)
@@ -395,8 +395,8 @@ bool TLightEffectInfo::IsEnabled() // FUNCTION: SHH 0x107bbe40
 	return pInstance->m_bEnabled;
 }
 
-
-
+// Hides the effect's instance and switches its projector light off. Does nothing before Init() has created the
+// instance.
 void TLightEffectInfo::Ghost() // FUNCTION: SHH 0x107bbec0
 {
 	if (!m_pLightManager || m_instanceID == INVALID_LIGHT_EFFECT_ID)
@@ -410,7 +410,7 @@ void TLightEffectInfo::Ghost() // FUNCTION: SHH 0x107bbec0
 }
 
 
-
+// Lets a hidden instance be drawn again. Does nothing before Init() has created the instance.
 void TLightEffectInfo::UnGhost() // FUNCTION: SHH 0x107bbf40
 {
 	if (!m_pLightManager || m_instanceID == INVALID_LIGHT_EFFECT_ID)
@@ -422,7 +422,7 @@ void TLightEffectInfo::UnGhost() // FUNCTION: SHH 0x107bbf40
 
 	pInstance->UnGhost();
 }
-
+// Adds this effect to a manager that knows its template, on a bone, attachment or object. False on failure.
 bool TLightEffectInfo::Init() // FUNCTION: SHH 0x107bbfc0
 {
 	if (m_templateName.IsEmpty())
@@ -484,7 +484,7 @@ bool TLightEffectInfo::Init() // FUNCTION: SHH 0x107bbfc0
 
 
 
-
+// Sets whether the instance applies its offset. Expects the light manager to be set.
 void TLightEffectInfo::EnableOffset(const bool& enable) // FUNCTION: SHH 0x107bc4e0
 {
 	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
@@ -503,12 +503,12 @@ void TLightEffectInfo::Event_Delete() // FUNCTION: SHH 0x107bc530
 }
 
 
-
+// Switches to the template that the given instance uses.
 bool TLightEffectInfo::ChangeTemplate(const TLightEffectInstance& inst) // FUNCTION: SHH 0x107bc5c0
 {
 	return ChangeTemplate(inst.m_templateName);
 }
-
+// Switches the instance to the named template. False if the instance or template is missing.
 bool TLightEffectInfo::ChangeTemplate(const TString& TemplateName) // FUNCTION: SHH 0x107bc5e0
 {
 	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
@@ -525,7 +525,7 @@ void TLightEffectInfo::GetInstanceWorld(TMatrix4& mat) // FUNCTION: SHH 0x107bc6
 	if (pManagerInstance && pManagerInstance->m_bUseOffset)
 		Matrix4Mul(&mat, &pManagerInstance->m_matOffset, &mat);
 }
-
+// Returns the world transform of the attachment, bone or object that the effect is fixed to.
 void TLightEffectInfo::GetParentWorld(TMatrix4& mat) // FUNCTION: SHH 0x107bc6b0
 {
 	TLightEffectInstance* pInstance = m_pLightManager->GetInstance(m_instanceID);
@@ -549,7 +549,7 @@ void TLightEffectInfo::GetParentWorld(TMatrix4& mat) // FUNCTION: SHH 0x107bc6b0
 	}
 }
 
-
+// Moves the effect to a world transform by storing the matching offset from its parent.
 void TLightEffectInfo::SetInstanceWorld(TMatrix4& mat) // FUNCTION: SHH 0x107bc7e0 // Verify the inverse and multiplication result lifetimes.
 {
 	TMatrix4 ParentMtx;
@@ -579,7 +579,7 @@ void TLightEffectInfo::SetInstanceWorld(TMatrix4& mat) // FUNCTION: SHH 0x107bc7
 	EnableOffset(true);
 }
 
-
+// Returns the instance's offset from its parent. Leaves mat alone when there is no instance.
 void TLightEffectInfo::GetOffset(TMatrix4& mat) // FUNCTION: SHH 0x107bc860
 {
 	if (!m_pLightManager)
@@ -592,7 +592,7 @@ void TLightEffectInfo::GetOffset(TMatrix4& mat) // FUNCTION: SHH 0x107bc860
 	pInstance->GetOffset(mat);
 }
 
-
+// Sets the instance's offset from its parent and starts using it.
 void TLightEffectInfo::SetOffset(const TMatrix4& mat) // FUNCTION: SHH 0x107bc8d0
 {
 	if (!m_pLightManager)
@@ -605,7 +605,7 @@ void TLightEffectInfo::SetOffset(const TMatrix4& mat) // FUNCTION: SHH 0x107bc8d
 	pInstance->SetOffset(mat);
 }
 
-
+// Sets the instance's full-brightness colour.
 void TLightEffectInfo::SetColor(const TRGB& color) // FUNCTION: SHH 0x107bc940
 {
 	if (!m_pLightManager)
@@ -618,7 +618,7 @@ void TLightEffectInfo::SetColor(const TRGB& color) // FUNCTION: SHH 0x107bc940
 	pInstance->SetColor(color);
 }
 
-
+// Returns the instance's full-brightness colour. Leaves color alone when there is no instance.
 void TLightEffectInfo::GetColor(TRGB& color) // FUNCTION: SHH 0x107bc9b0
 {
 	if (!m_pLightManager)
@@ -631,7 +631,7 @@ void TLightEffectInfo::GetColor(TRGB& color) // FUNCTION: SHH 0x107bc9b0
 	pInstance->GetColor(color);
 }
 
-
+// Fades the instance in and enables it. An instance that is already on or fading in is left alone.
 void TLightEffectInfo::FadeIn(const float& fadeInTime) // FUNCTION: SHH 0x107bca20
 {
 	if (!m_pLightManager)
@@ -644,7 +644,7 @@ void TLightEffectInfo::FadeIn(const float& fadeInTime) // FUNCTION: SHH 0x107bca
 	pInstance->FadeIn(fadeInTime);
 }
 
-
+// Fades the instance to black over the given seconds, then disables it unless it was pulsing.
 void TLightEffectInfo::FadeOut(const float& fadeOutTime) // FUNCTION: SHH 0x107bca90
 {
 	if (!m_pLightManager)
@@ -657,7 +657,7 @@ void TLightEffectInfo::FadeOut(const float& fadeOutTime) // FUNCTION: SHH 0x107b
 	pInstance->FadeOut(fadeOutTime);
 }
 
-
+// Makes the instance pulse between two brightness levels, once every cycleTime seconds.
 void TLightEffectInfo::Pulse(const float& cycleTime, const float& minAlpha, const float& maxAlpha) // FUNCTION: SHH 0x107bcb00
 {
 	if (!m_pLightManager)
@@ -684,8 +684,8 @@ void TLightEffectInfo::GetTemplateColor(TRGB& color) // FUNCTION: SHH 0x107bcb80
 		color = pTemplate->m_aLightEffect.m_aFan.m_rgbColor;
 }
 
-
-
+// Returns the instance behind this effect, or null when it has none. Don't keep the pointer: the manager's
+// array can move.
 TLightEffectInstance* TLightEffectInfo::GetManagerInstance() // FUNCTION: SHH 0x107bcc10
 {
 	if (!m_pLightManager)
@@ -693,7 +693,7 @@ TLightEffectInstance* TLightEffectInfo::GetManagerInstance() // FUNCTION: SHH 0x
 
 	return m_pLightManager->GetInstance(m_instanceID);
 }
-
+// Returns the template that the instance uses, or null when there is no instance.
 TLightEffectTemplate* TLightEffectInfo::GetManagerTemplate() // FUNCTION: SHH 0x107bcc70
 {
 	if (!m_pLightManager)
@@ -714,8 +714,8 @@ TLightEffectTemplate* TLightEffectInfo::GetManagerTemplate() // FUNCTION: SHH 0x
 
 INSTANCE_IMPLEMENT(ILightEffectsManager, IEntity) // FUNCTION: SHH 0x107bcce0 // FUNCTION: SHH 0x107bccf0 // FUNCTION: SHH 0x107bcd00 // FUNCTION: SHH 0x107bcd10 // FUNCTION: SHH 0x107bcd20
 
-
-
+// Starts with no template previewed in the editor. The manager ticks from the start and is not allowed to
+// sleep.
 ILightEffectsManager::ILightEffectsManager() // FUNCTION: SHH 0x107bcd60
 	: m_nRenderTemplateIndex(-1), m_nextInstanceID(0)
 {
@@ -748,7 +748,7 @@ void ILightEffectsManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 
 
 
-
+// Sets up the templates and looks up the template of each placed instance by name.
 void ILightEffectsManager::SlayEd_Init() // FUNCTION: SHH 0x107bd320
 {
 	for (TLightEffectTemplate* iter = m_dLightEffectTemplates.Begin(), *last = m_dLightEffectTemplates.End(); iter != last; iter++)
@@ -766,8 +766,8 @@ void ILightEffectsManager::SlayEd_Init() // FUNCTION: SHH 0x107bd320
 
 
 
-
-
+// Keeps the lens flare of the previewed template at this object's position and updates it for the current
+// camera.
 int ILightEffectsManager::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x107bd3f0
 {
 	int result = IInstance::SlayEd_Tick(fElapsed);
@@ -790,7 +790,7 @@ int ILightEffectsManager::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x107bd3f
 
 
 
-
+// Sets up every light effect template, then the entity itself.
 bool ILightEffectsManager::Init() // FUNCTION: SHH 0x107bd4e0 // The original-unit byte and referent check is pending.
 {
 	for (TLightEffectTemplate* iter = m_dLightEffectTemplates.Begin(), *last = m_dLightEffectTemplates.End(); iter != last; iter++)
@@ -800,7 +800,7 @@ bool ILightEffectsManager::Init() // FUNCTION: SHH 0x107bd4e0 // The original-un
 
 	return IEntity::Init();
 }
-
+// Preloads the textures and model of every template. It goes through the list twice.
 void ILightEffectsManager::PreCache() // FUNCTION: SHH 0x107bd550
 {
 
@@ -875,7 +875,7 @@ void ILightEffectsManager::Prop_Serialize() // FUNCTION: SHH 0x107bd730
 
 
 
-
+// Removes the instances that were marked as deleted.
 void ILightEffectsManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107bd880
 {
 	TScopeTimer st_ILightEffectsManager(__FILE__, __LINE__, "ILightEffectsManager");
@@ -897,7 +897,7 @@ void ILightEffectsManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1
 	}
 
 }
-
+// Draws the enabled effects in view and the borrowed flares. Fades and pulses only advance while in view.
 void ILightEffectsManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x107bd9b0
 {
 	TMatrix4 cam(*sm_pCameraTransform);
@@ -1100,7 +1100,7 @@ void ILightEffectsManager::RenderSetup(const TGTickParams& params) // FUNCTION: 
 
 
 
-
+// Returns the template with this name, ignoring case, or null when there is none.
 TLightEffectTemplate* ILightEffectsManager::GetTemplate(const char* pszTemplateName) // FUNCTION: SHH 0x107bec20
 {
 	if (!pszTemplateName) return 0;
@@ -1130,7 +1130,7 @@ TLightEffectInstance* ILightEffectsManager::GetInstance(const unsigned int& inst
 	return 0;
 }
 
-
+// Disables the instance and marks it as deleted. The next Tick() removes it.
 void ILightEffectsManager::DeleteInstance(const unsigned int& instanceID) // FUNCTION: SHH 0x107beda0
 {
 	if (instanceID == INVALID_LIGHT_EFFECT_ID)
@@ -1255,8 +1255,8 @@ void ILightEffectsManager::DeleteInstance(const unsigned int& instanceID) // FUN
 
 
 
-
-
+// Adds an instance of the template to an attachment point of the object. Returns the new ID in instanceID, or
+// false and an invalid ID when the object has no mesh or the template or attachment does not exist.
 bool ILightEffectsManager::AddInstanceToAttachment(IObject* pObject, const TIDString& AttachmentName, const TString& TemplateName, unsigned int& instanceID) // FUNCTION: SHH 0x107bee50
 {
 	if (!pObject || !pObject->Mesh() || AttachmentName.IsEmpty() || TemplateName.IsEmpty())
@@ -1286,7 +1286,7 @@ bool ILightEffectsManager::AddInstanceToAttachment(IObject* pObject, const TIDSt
 	inst.m_pAttachment = pAttachment;
 	return inst.ChangeTemplate(TemplateName);
 }
-
+// Adds an instance of the template to a bone and returns its ID in instanceID. Fails for bone 0 as well.
 bool ILightEffectsManager::AddInstanceToBone(IObject* pObject, const TIDString& BoneName, const TString& TemplateName, unsigned int& instanceID) // FUNCTION: SHH 0x107bf130
 {
 	if (!pObject || !pObject->Mesh() || BoneName.IsEmpty() || TemplateName.IsEmpty())
@@ -1314,7 +1314,7 @@ bool ILightEffectsManager::AddInstanceToBone(IObject* pObject, const TIDString& 
 	inst.m_boneIndex = boneIndex;
 	return inst.ChangeTemplate(TemplateName);
 }
-
+// Adds an instance of the template at the object's own position and returns its ID in instanceID.
 bool ILightEffectsManager::AddInstance(IObject* pObject, const TString& TemplateName, unsigned int& instanceID) // FUNCTION: SHH 0x107bf430
 {
 	if (TemplateName.IsEmpty())
@@ -1336,7 +1336,7 @@ bool ILightEffectsManager::AddInstance(IObject* pObject, const TString& Template
 	m_nextInstanceID++;
 	return inst.ChangeTemplate(TemplateName);
 }
-
+// Hides the manager itself and switches off the projector lights of all its instances.
 void ILightEffectsManager::Ghost() // FUNCTION: SHH 0x107bf660
 {
 	IObject::Ghost();
@@ -1359,7 +1359,7 @@ void ILightEffectsManager::Ghost() // FUNCTION: SHH 0x107bf660
 
 
 
-
+// Fades out every light effect instance over the given number of seconds.
 void ILightEffectsManager::FadeOut(const float& time) // FUNCTION: SHH 0x107bf6f0
 {
 	unsigned int num;
@@ -1370,9 +1370,9 @@ void ILightEffectsManager::FadeOut(const float& time) // FUNCTION: SHH 0x107bf6f
 }
 
 
-
-
-
+// Copies the light effects or lens flares of a level object into the manager. Returns false for other objects,
+// for one with a parent, when its removal option is off, or when a template is unknown. The template search
+// uses the effect's index instead of the template's, so it compares only one template for each effect.
 bool ILightEffectsManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION: SHH 0x107bf750
 {
 	ILightEffect* pLightEffect = rtti_cast<ILightEffect>(pObject);
@@ -1429,19 +1429,19 @@ bool ILightEffectsManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION: SHH 
 
 
 INSTANCE_IMPLEMENT(ILightEffect, IEntity) // FUNCTION: SHH 0x107bfcb0 // FUNCTION: SHH 0x107bfcc0 // FUNCTION: SHH 0x107bfcd0 // FUNCTION: SHH 0x107bfce0 // FUNCTION: SHH 0x107bfcf0
-
+// Exposes the option to remove this object from the world because its light effects don't move.
 void ILightEffect::Prop_Serialize() // FUNCTION: SHH 0x107bfd30
 {
 	IEntity::Prop_Serialize();
 	GetScriptDef()->Prop_AddBool("Remove This Instance", m_bSerializeOutLightFX, 0)->SetHelpText("Should this light fx be removed from the world because it doesn\'t move, if this instance is parented it will not be removed");
 }
 
-
+// Starts with the option to be removed from the world switched on.
 ILightEffect::ILightEffect() // FUNCTION: SHH 0x107bfd80
 {
 	m_bSerializeOutLightFX = true;
 }
-
+// Exposes the washout colour and all the settings of the flare.
 void TLensFlareStripped::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107bfdb0
 {
 	pDef->Prop_AddFlt("R", m_color.r, 0, -1e38f, 1e38f);

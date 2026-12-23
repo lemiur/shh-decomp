@@ -41,17 +41,17 @@ TAIAStarStorageNavMeshFace* TAINavMeshFaceFloodFiller::s_pAStarStorage = 0;
 
 
 
-
+// Does nothing; the A* objects are shared by all instances and come from Create().
 TAINavMeshFloodFiller::TAINavMeshFloodFiller() // FUNCTION: SHH 0x106a4af0
 {
 
 }
-
+// Leaves the shared A* objects alive; OnMapUnload() deletes them.
 TAINavMeshFloodFiller::~TAINavMeshFloodFiller() // FUNCTION: SHH 0x106a4b00
 {
 
 }
-
+// Deletes the shared A* objects, so that no node data of the old map is left.
 void TAINavMeshFloodFiller::OnMapUnload() // FUNCTION: SHH 0x106a4b10
 {
 	delete s_pAStarStorage;
@@ -64,7 +64,7 @@ void TAINavMeshFloodFiller::OnMapUnload() // FUNCTION: SHH 0x106a4b10
 	s_pAStarGoal = 0;
 	s_pAStar = 0;
 }
-
+// Creates the shared A* objects if they don't exist yet.
 void TAINavMeshFloodFiller::Create() // FUNCTION: SHH 0x106a4c00
 {
 	if (!s_pAStar)
@@ -84,8 +84,8 @@ void TAINavMeshFloodFiller::Create() // FUNCTION: SHH 0x106a4c00
 
 
 
-
-
+// Starts a search at the path node nearest to vStartPos and returns the list of nodes it reached, or NULL if
+// there is no node nearby. No neighbor callback is set for it, so it never gets past the start node.
 TAIAStarNodeNavMesh* TAINavMeshFloodFiller::FloodFill(const TVector& vStartPos, float fRadius) // FUNCTION: SHH 0x106a4db0
 {
 	int startNode = GetClosestNode(vStartPos);
@@ -111,7 +111,7 @@ TAIAStarNodeNavMesh* TAINavMeshFloodFiller::FloodFill(const TVector& vStartPos, 
 
 
 
-
+// Sets up the shared A* objects for a flood fill from startNode. The radius is stored, but nothing uses it.
 void TAINavMeshFloodFiller::PrepareForAStar(int startNode, float fRadius) // FUNCTION: SHH 0x106a4e20
 {
 
@@ -149,8 +149,8 @@ void TAINavMeshFloodFiller::PrepareForAStar(int startNode, float fRadius) // FUN
 
 
 
-
-
+// Returns the index of the path node closest to vPos, or -1. Only the edges of the nearest nav mesh face are
+// considered.
 int TAINavMeshFloodFiller::GetClosestNode(const TVector& vPos) // FUNCTION: SHH 0x106a4f00
 {
 	unsigned int i = 0;
@@ -205,7 +205,7 @@ int TAINavMeshFloodFiller::GetClosestNode(const TVector& vPos) // FUNCTION: SHH 
 
 
 
-
+// Creates the shared A* objects for face searches when the first flood filler is constructed.
 TAINavMeshFaceFloodFiller::TAINavMeshFaceFloodFiller() // FUNCTION: SHH 0x106a5140
 {
 	if (!s_pAStar)
@@ -216,12 +216,12 @@ TAINavMeshFaceFloodFiller::TAINavMeshFaceFloodFiller() // FUNCTION: SHH 0x106a51
 		s_pAStarStorage = new TAIAStarStorageNavMeshFace;
 	}
 }
-
+// Leaves the shared A* objects alive for the next flood filler.
 TAINavMeshFaceFloodFiller::~TAINavMeshFaceFloodFiller() // FUNCTION: SHH 0x106a52c0
 {
 
 }
-
+// Clears the shared A* objects but keeps them allocated. They must exist: there is no NULL check.
 void TAINavMeshFaceFloodFiller::OnMapUnload() // FUNCTION: SHH 0x106a52d0
 {
 	s_pAStar->Reset();
@@ -229,7 +229,7 @@ void TAINavMeshFaceFloodFiller::OnMapUnload() // FUNCTION: SHH 0x106a52d0
 	s_pAStarStorage->ResetAStarStorage();
 	s_pAStarMap->Reset();
 }
-
+// Creates whichever of the shared A* objects are missing.
 void TAINavMeshFaceFloodFiller::Create() // FUNCTION: SHH 0x106a5310
 {
 	if (!s_pAStar)
@@ -244,17 +244,17 @@ void TAINavMeshFaceFloodFiller::Create() // FUNCTION: SHH 0x106a5310
 	if (!s_pAStarStorage)
 		s_pAStarStorage = new TAIAStarStorageNavMeshFace;
 }
-
+// Sets a function that is called with pData for each nav mesh face the search visits; NULL turns it off.
 void TAINavMeshFaceFloodFiller::MapSetCallback(void (*pCallback)(TAIAStarNodeNavMeshFace*, void*), void* pData) // FUNCTION: SHH 0x106a54a0
 {
 	s_pAStarMap->SetNodeCallback(pCallback, pData);
 }
-
+// Sets the object on whose behalf the faces are searched.
 void TAINavMeshFaceFloodFiller::MapSetObject(IObject* pObj) // FUNCTION: SHH 0x106a54d0
 {
 	s_pAStarMap->SetObj(pObj);
 }
-
+// Sets the callback that decides which neighboring faces the flood may enter; without one it can't spread.
 void TAINavMeshFaceFloodFiller::MapSetNeighborCallback(TAIAStarGetNeighborCallback* pCallback) // FUNCTION: SHH 0x106a54f0
 {
 	s_pAStarMap->SetNeighborCallback(pCallback);
@@ -267,9 +267,9 @@ void TAINavMeshFaceFloodFiller::MapSetNeighborCallback(TAIAStarGetNeighborCallba
 
 
 
-
-
-
+// Floods the nav mesh from the face nearest to vStartPos and returns the list of faces it reached. Returns NULL
+// if there is no face nearby or the neighbor callback rejects the start face. How far it spreads, and whether
+// fRadius counts, is up to the neighbor callback.
 TAIAStarNodeNavMeshFace* TAINavMeshFaceFloodFiller::FloodFill(const TVector& vStartPos, float fRadius) // FUNCTION: SHH 0x106a5510
 {
 	Create();
@@ -298,8 +298,8 @@ TAIAStarNodeNavMeshFace* TAINavMeshFaceFloodFiller::FloodFill(const TVector& vSt
 
 
 
-
-
+// Floods the nav mesh from the given face and returns the list of faces it reached, or NULL if the face is
+// invalid or rejected as a start by the neighbor callback.
 TAIAStarNodeNavMeshFace* TAINavMeshFaceFloodFiller::FloodFill(const TNMFaceLocater& areaface, float fRadius) // FUNCTION: SHH 0x106a55b0
 {
 	int startNode = s_pAStarMap->FaceLocaterToNodeID(areaface);
@@ -328,8 +328,8 @@ TAIAStarNodeNavMeshFace* TAINavMeshFaceFloodFiller::FloodFill(const TNMFaceLocat
 
 
 
-
-
+// Sets up the shared A* objects for a flood fill from startNode. The neighbor callback may reject the start,
+// which leaves the map without a start node.
 void TAINavMeshFaceFloodFiller::PrepareForAStar(int startNode, float fRadius) // FUNCTION: SHH 0x106a5650
 {
 
@@ -368,7 +368,7 @@ void TAINavMeshFaceFloodFiller::PrepareForAStar(int startNode, float fRadius) //
 
 
 
-
+// Returns the node ID of the nav mesh face nearest to vPos, or -1 if there is none.
 int TAINavMeshFaceFloodFiller::GetClosestNode(const TVector& vPos) // FUNCTION: SHH 0x106a5740
 {
 	unsigned int i = 0; // original unused local (copy-pasted from TAINavMeshFloodFiller::GetClosestNode)

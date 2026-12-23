@@ -47,7 +47,7 @@ void TFXParticleCollisionSim::BindCollisionProps(int& nCollisionAngle, float& fR
 	fRebound = m_fReboundEnergy;
 	nSampleRate = m_nSampleRate;
 }
-
+// Returns whether the particle has collision enabled. The world query is off, so no particle ever bounces.
 bool TFXParticleCollisionSim::Simulate(TParticle* pParticle) // FUNCTION: SHH 0x11025e70
 {
 	bool bSuccess = true;

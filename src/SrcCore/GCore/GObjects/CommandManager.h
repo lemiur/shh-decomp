@@ -5,7 +5,7 @@
 #include "IEntity.h"
 #include "input.h"
 #include "GO.h"
-
+// State of one game command: its value, how long it has been on or off, key repeat and the device behind it.
 struct TCommandState
 {
 	union
@@ -28,7 +28,7 @@ struct TCommandState
 	void Pressed(float Elapsed, float RepeatDelay);
 	void Released(float Elapsed);
 };
-
+// One entry of a control configuration: the command, the input it is bound to, the accepted range and a scale.
 struct TCommandConfigRecord
 {
 	TCommandConfigRecord();
@@ -43,7 +43,7 @@ struct TCommandConfigRecord
 	float m_maxRange;
 	float m_scalar;
 };
-
+// Binds one button, key or axis of a device to a command, and holds the resulting live and buffered states.
 struct TCommandBinding
 {
 	struct _input
@@ -66,12 +66,12 @@ struct TCommandBinding
 	TCommandBinding();
 	bool IsValid(float test) const;
 };
-
+// Starts released, with no device assigned.
 inline TCommandState::TCommandState()
 {
 	Clear();
 }
-
+// Resets the command to released, with no value, no timers and no device.
 inline void TCommandState::Clear() // FUNCTION: SHH 0x101134f0
 {
 	m_Info.m_value = 0.0f;
@@ -82,7 +82,7 @@ inline void TCommandState::Clear() // FUNCTION: SHH 0x101134f0
 	m_Info.m_FirstOn = 0;
 	m_Info.m_device = 3;
 }
-
+// Marks the command as held and times it. Sets the repeat flag each time RepeatDelay seconds have passed.
 inline void TCommandState::Pressed(float Elapsed, float RepeatDelay) // FUNCTION: SHH 0x10113d50
 {
 	m_Info.m_FirstOn = 0;
@@ -101,7 +101,7 @@ inline void TCommandState::Pressed(float Elapsed, float RepeatDelay) // FUNCTION
 		m_Info.m_repeated = 1;
 	}
 }
-
+// Marks the command as released. The timer restarts on release and then counts the time since.
 inline void TCommandState::Released(float Elapsed) // FUNCTION: SHH 0x10113e60
 {
 	if (m_Info.m_on)
@@ -123,7 +123,7 @@ inline TCommandConfigRecord::TCommandConfigRecord(unsigned char cmd, unsigned ch
 	  m_minRange(minRange), m_maxRange(maxRange), m_scalar(scalar)
 {
 }
-
+// Starts bound to no device, with a scale of 1.
 inline TCommandBinding::TCommandBinding() // FUNCTION: SHH 0x10113960
 	: minrange(0.0f), maxrange(0.0f), scaler(1.0f), unk10(0), unk10_1(0)
 {
@@ -132,19 +132,19 @@ inline TCommandBinding::TCommandBinding() // FUNCTION: SHH 0x10113960
 	input.object = 3;
 	input.binding = 0;
 }
-
+// Returns true if the input value is not practically zero and lies inside the binding's range.
 inline bool TCommandBinding::IsValid(float test) const // FUNCTION: SHH 0x10113f30
 {
 	return test != 0.0f && MAbs(test) > 0.0001f && test >= minrange && test <= maxrange;
 }
 
 enum { COMMAND_COUNT = 93 };
-
+// State of a command in one frame of the input history.
 struct TCommandFrame
 {
 	TCommandState m_CommandState;
 };
-
+// Current state of a command, its frame-by-frame history and the indices of up to four bindings that drive it.
 struct TCommandStateContainer
 {
 	enum { MAX_BINDINGS = 4 };
@@ -153,7 +153,7 @@ struct TCommandStateContainer
 	TCommandState m_CommandState;
 	TCommandFrame m_CommandFrame[MAX_INPUT_FRAMES];
 };
-
+// Input of one player: the device in use, the object that receives it, all bindings, command states and locks.
 struct TInputStream
 {
 	bool m_fBufferedTriggerThisFrame;
@@ -179,7 +179,7 @@ struct TInputStream
 
 	TInputStream();
 };
-
+// Starts with no device and no receiver, and with every command unlocked and unbound.
 inline TInputStream::TInputStream() // FUNCTION: SHH 0x10113a30
 	: m_fBufferedTriggerThisFrame(false), m_fUnbufferedTriggerThisFrame(false), m_fRumbling(false),
 	  m_bDevID(0xFF), m_rLastUnbufferedTriggerTime(0.0f), m_rLastBufferedTriggerTime(0.0f),
@@ -193,7 +193,7 @@ inline TInputStream::TInputStream() // FUNCTION: SHH 0x10113a30
 			m_CommandBindsIndex[i].m_CommandStateIndex[j] = 0xFF;
 	}
 }
-
+// Base of all controller vibration effects: a force with a duration, a fade in and out and a left/right pan.
 struct TRumble
 {
 	friend struct TCommandManager; // PlayRumble binds an effect to its stream and device.
@@ -229,7 +229,7 @@ public:
 	virtual void ApplyEnvelope();
 	virtual void ComputeForce() = 0;
 };
-
+// Starts without force, duration or fades, and tied to no device or input stream.
 inline TRumble::TRumble() // FUNCTION: SHH 0x10114000 // Verify PC member initializers and constructor emission.
 	: m_device(INPUT_DEVICE_COUNT), m_stream(INPUT_STREAM_COUNT),
 	  m_rForce(0.0f), m_rMag(0.0f), m_rMotor1(0.0f), m_rMotor2(0.0f),
@@ -238,12 +238,12 @@ inline TRumble::TRumble() // FUNCTION: SHH 0x10114000 // Verify PC member initia
 	  m_rFadeLevel(0.0f), m_ulFadeTime(0), m_bPaused(false)
 {
 }
-
+// Vibration of constant strength, shaped only by its fade in and fade out.
 struct TRumbleConstant : public TRumble
 {
 	virtual void ComputeForce();
 };
-
+// Vibration whose strength moves in even steps from a start value to an end value.
 struct TRumbleRamp : public TRumble
 {
 protected:
@@ -258,7 +258,7 @@ public:
 	virtual void Init();
 	virtual void ComputeForce();
 };
-
+// Plays back a recorded vibration, optionally looped, that weakens with the player's distance from its source.
 struct TRumbleRecorded : public TRumble
 {
 	TRumbleRecorded(const char* pName, int index, float time, float fadeUpTime, float fadeDownTime,
@@ -279,7 +279,7 @@ private:
 	bool m_bLoop;
 	float m_range;
 };
-
+// Base of the vibrations that repeat a waveform; keeps track of the phase within the period.
 struct TRumblePeriodic : public TRumble
 {
 protected:
@@ -294,32 +294,32 @@ public:
 	virtual void Init();
 	virtual bool Tick();
 };
-
+// Vibration that is at full strength for the first half of each period and off for the second.
 struct TRumbleSquare : public TRumblePeriodic
 {
 	virtual void ComputeForce();
 };
-
+// Vibration that falls evenly from full strength to zero and rises again within each period.
 struct TRumbleTriangle : public TRumblePeriodic
 {
 	virtual void ComputeForce();
 };
-
+// Vibration that climbs from zero to full strength in each period and then drops back.
 struct TRumbleSawToothUp : public TRumblePeriodic
 {
 	virtual void ComputeForce();
 };
-
+// Vibration that starts each period at full strength and fades to zero.
 struct TRumbleSawToothDown : public TRumblePeriodic
 {
 	virtual void ComputeForce();
 };
-
+// Vibration that swings around half strength within each period; straight lines stand in for the sine curve.
 struct TRumbleSine : public TRumblePeriodic
 {
 	virtual void ComputeForce();
 };
-
+// Turns device input into game commands for up to four players, and plays controller vibration.
 struct TCommandManager : public IObject
 {
 	INSTANCE_DECLARE(TCommandManager, IObject, false) // commandmanager.h:443

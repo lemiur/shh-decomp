@@ -53,8 +53,8 @@ TAssetTree::TAssetTree()
 		m_dGroup[i].m_pHash = &m_groupHashes[i];
 }
 
-
-
+// Releases the built-in name hashes, the directory hashes, the directory list and the hash allocator. The file
+// names of a binary load and the name hashes created by an XML load are not freed.
 TAssetTree::~TAssetTree() // FUNCTION: SHH 0x10bcee20
 {
 	for (int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
@@ -69,7 +69,7 @@ TAssetTree::~TAssetTree() // FUNCTION: SHH 0x10bcee20
 	delete m_pHashAllocator;
 	m_pHashAllocator = 0;
 }
-
+// Returns true if the tree lists an asset with this name and resource type.
 bool TAssetTree::QueryAssetExists(const char* pName, unsigned int type) const // FUNCTION: SHH 0x10bcefc0
 {
 	ASSERTMSG(type<RESOURCETYPE_COUNT_SAFETYMARGIN, "Resource type out of range!");
@@ -82,7 +82,7 @@ bool TAssetTree::QueryAssetExists(const char* pName, unsigned int type) const //
 		return true;
 	return false;
 }
-
+// Fills output with the asset's directory, name and extension. Returns false if the tree has no such asset.
 bool TAssetTree::QueryAssetPath(const char* pName, unsigned int type, TFileName& output) const // FUNCTION: SHH 0x10bcf0a0
 {
 	ASSERTMSG(type<RESOURCETYPE_COUNT_SAFETYMARGIN, "Resource type out of range!");
@@ -106,7 +106,7 @@ bool TAssetTree::QueryAssetPath(const char* pName, unsigned int type, TFileName&
 	}
 	return false;
 }
-
+// Finds assets of a type by exact name or, if pName ends in '*', by the start of their path, sorted by path.
 void TAssetTree::QueryWildcards(const char* pName, unsigned int type, TArray<TFileName>& dName) const // FUNCTION: SHH 0x10bcf1e0
 {
 	dName.Clear();
@@ -160,12 +160,12 @@ void TAssetTree::QueryWildcards(const char* pName, unsigned int type, TArray<TFi
 			dName.Add(filename);
 	}
 }
-
+// Appends the names of all assets of the given type to dOutput, in no particular order.
 void TAssetTree::QueryAll(TArray<const char*>& dOutput, unsigned int type) const // FUNCTION: SHH 0x10bcf760
 {
 	m_dGroup[type].m_pHash->AccumulateNames(dOutput);
 }
-
+// Lists the root directories that hold assets of a type, with their files and subdirectories, for the editor.
 void TAssetTree::SlayEd_QueryTypeTree(TAssetSubtree& output, unsigned int type) const // FUNCTION: SHH 0x10bcf790
 {
 	for (unsigned int i = 0; i < static_cast<unsigned int>(m_nSubdirectory); ++i)
@@ -180,7 +180,7 @@ void TAssetTree::SlayEd_QueryTypeTree(TAssetSubtree& output, unsigned int type) 
 		}
 	}
 }
-
+// Collects a directory's files of one type and its subdirectories. Returns false if none of them has any.
 bool TAssetTree::SlayEd_QueryTypeSubtree(unsigned int type, TAssetSubtree::TSubEntry& entry) const // FUNCTION: SHH 0x10bcf880
 {
 	bool bFound = false;
@@ -229,8 +229,8 @@ bool TAssetTree::SlayEd_QueryTypeSubtree(unsigned int type, TAssetSubtree::TSubE
 
 
 
-
-
+// Returns a file timestamp from the asset's group, or 0 if the asset does not exist. The index comes from the
+// name hash, which holds the asset's directory and not its file, so the result can belong to another file.
 unsigned int TAssetTree::QueryAssetTimestamp(const char* pName, unsigned int type) const // FUNCTION: SHH 0x10bcfa90
 {
 	ASSERTMSG(type<RESOURCETYPE_COUNT_SAFETYMARGIN, "Resource type out of range!");
@@ -242,19 +242,19 @@ unsigned int TAssetTree::QueryAssetTimestamp(const char* pName, unsigned int typ
 	return 0;
 }
 
-
+// Returns the description of a resource type from the asset configuration, for use in reports.
 const char* TAssetTree::QueryAssetDesc(unsigned int type) const // FUNCTION: SHH 0x10bcfc00
 {
 	ASSERTMSG(type<RESOURCETYPE_COUNT_SAFETYMARGIN, "Resource type out of range!");
 	return m_dGroup[type].m_typeDescription;
 }
-
+// Returns the file extension of a resource type; empty if the type is not configured.
 const char* TAssetTree::QueryAssetExt(unsigned int type) const // FUNCTION: SHH 0x10bcfcb0
 {
 	ASSERTMSG(type<RESOURCETYPE_COUNT_SAFETYMARGIN, "Resource type out of range!");
 	return m_dGroup[type].m_typeExtension;
 }
-
+// Finds the first resource type with this file extension, ignoring case. Returns false if there is none.
 bool TAssetTree::QueryTypeExt(const char* pszExt, unsigned int& outResType) const // FUNCTION: SHH 0x10bcfd60
 {
 	for (int i = 0; i < RESOURCETYPE_COUNT_SAFETYMARGIN; ++i)
@@ -268,7 +268,7 @@ bool TAssetTree::QueryTypeExt(const char* pszExt, unsigned int& outResType) cons
 	return false;
 }
 
-
+// Builds the path of a directory, ending in '/', with strLength spare characters. The caller deletes it.
 char* TAssetTree::BuildSubPath(const short index, const unsigned int strLength) const // FUNCTION: SHH 0x10bcfdc0
 {
 
@@ -292,9 +292,9 @@ char* TAssetTree::BuildSubPath(const short index, const unsigned int strLength) 
 
 
 
-
-
-
+// Reads or writes the whole tree in binary form: the directories, one shared block of file names, and the files
+// of each resource type. When writing, the total file count is filled in afterwards, because it is needed near
+// the start of the file.
 void TAssetTree::SerializeBinary(TArchive& archive) // FUNCTION: SHH 0x10bcfeb0
 {
 	unsigned int nTotalFilesPos;
@@ -389,7 +389,7 @@ void TAssetTree::SerializeBinary(TArchive& archive) // FUNCTION: SHH 0x10bcfeb0
 		ASSERTMSG(magicNum == ASSET_TREE_FOOTER_MAGICNUM, "Invalid footer for asset tree!");
 }
 
-
+// Reads or writes one resource type and its files, and returns the file count. Reading builds the hashes.
 int TAssetTree::TAssetGroup::SerializeBinary(TArchive& archive, TAssetTree* pParentTree, THashAllocator<unsigned short>* pAllocator) // FUNCTION: SHH 0x10bd0510
 {
 	int numFiles = 0;
@@ -463,7 +463,7 @@ int TAssetTree::TAssetGroup::SerializeBinary(TArchive& archive, TAssetTree* pPar
 
 	return numFiles;
 }
-
+// Reads or writes one file: its name as an offset into the shared name block, its timestamp and its directory.
 void TAssetTree::TFileDirPair::SerializeBinary(TArchive& archive, TAssetTree* pParentTree, unsigned short iFileIdx) // FUNCTION: SHH 0x10bd09f0
 {
 	unsigned int magicNum = ASSET_TREE_FILEDIR_MAGICNUM;
@@ -488,7 +488,7 @@ void TAssetTree::TFileDirPair::SerializeBinary(TArchive& archive, TAssetTree* pP
 
 
 
-
+// Reads or writes one directory: its name and the index of its parent.
 void TAssetTree::TSubdirectory::SerializeBinary(TArchive& archive, TAssetTree* pParentTree) // FUNCTION: SHH 0x10bd0ba0
 {
 	unsigned int magicNum = ASSET_TREE_DIRECTORY_MAGICNUM;
@@ -502,7 +502,7 @@ void TAssetTree::TSubdirectory::SerializeBinary(TArchive& archive, TAssetTree* p
 	archive << m_idxParent;
 }
 
-
+// Reads or writes the tree as XML: a timestamp, the directories and the files of each resource type.
 void TAssetTree::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd0ca0
 {
 	if (formatter.XML_IsReading())
@@ -527,9 +527,9 @@ void TAssetTree::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SH
 }
 
 
-
-
-
+// Reads or writes one resource type as XML: its extension, description and files. Reading also builds the
+// hashes that find a file's directory by name and a directory's files by index. Types without an extension have
+// no file list.
 void TAssetTree::TAssetGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd0ee0
 {
 
@@ -596,7 +596,7 @@ void TAssetTree::TAssetGroup::XML_Serialize(TXMLPropertyFormatter& formatter) //
 
 	}
 }
-
+// Reads or writes a directory's name and the index of its parent as XML.
 void TAssetTree::TSubdirectory::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd1490 // The XML branches agree in length but still differ in this and condition temporary offsets.
 {
 	if (formatter.XML_IsReading())
@@ -614,7 +614,7 @@ void TAssetTree::TSubdirectory::XML_Serialize(TXMLPropertyFormatter& formatter) 
 }
 
 
-
+// Reads or writes a file's name, timestamp and directory index as XML.
 void TAssetTree::TFileDirPair::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bd1580 // The attribute calls agree, but the stack reservation and this offset differ.
 {
 	formatter.XML_Attr("Name", m_Filename);
@@ -658,9 +658,9 @@ void TAssetTree::TFileDirPair::XML_Serialize(TXMLPropertyFormatter& formatter) /
 
 
 
-
-
-
+// Fills the tree with the asset files found on disk below the context's base path. That path is the file root
+// during the scan; the old root is restored afterwards. Returns false if the configuration can't be read or
+// nothing is found.
 bool TAssetTree::Scan(TScanContext& context) // FUNCTION: SHH 0x10bd15d0
 {
 	bool success = false;
@@ -690,9 +690,9 @@ bool TAssetTree::Scan(TScanContext& context) // FUNCTION: SHH 0x10bd15d0
 
 
 
-
-
-
+// Reads from "Resource.cfg" which resource types the target platform uses, and copies their descriptions and
+// extensions into the context. Reports an error and returns false if the file is missing or invalid, or lists
+// no types.
 bool TAssetTree::ReadConfiguration(TScanContext& context) const // FUNCTION: SHH 0x10bd1750
 {
 	TAssetConfiguration config(context.m_Platform);
@@ -725,9 +725,9 @@ bool TAssetTree::ReadConfiguration(TScanContext& context) const // FUNCTION: SHH
 
 
 
-
-
-
+// Searches the directory tree for the files of every configured resource type and stores them in the context.
+// Reports duplicate names, names that are too long or contain spaces, and empty files. Returns false if no
+// directory with assets is found.
 bool TAssetTree::ScanTree(TScanContext& context) const // FUNCTION: SHH 0x10bd1a40 // MATCH-PENDING: R17, bare block scoping nFiles (PC-only code; the frame puts the first sort loop's j above nFiles)
 {
 	unsigned int dirCount = 0;
@@ -858,8 +858,8 @@ bool TAssetTree::ScanTree(TScanContext& context) const // FUNCTION: SHH 0x10bd1a
 
 
 
-
-
+// Compares the first copy of a duplicated file with each other copy, in blocks of 1 MB. Returns true as soon as
+// one of them differs in length or content.
 bool PackageSystem::AreFilesDifferent(TDuplicateTracker* pEntry) // FUNCTION: SHH 0x10bd2330
 {
 	if (!memoryBuffer1)
@@ -903,8 +903,8 @@ bool PackageSystem::AreFilesDifferent(TDuplicateTracker* pEntry) // FUNCTION: SH
 
 
 
-
-
+// Finds files of one resource type that have the same name in more than one place. Writes them to the
+// duplicates report, with their locations and whether their contents differ, and returns true if there are any.
 bool TAssetTree::FindDuplicates(TScanContext& context, int typeIndex, TArray<TPathFilePair>& allFilesOfType) const // FUNCTION: SHH 0x10bd2610
 {
 	THashString<TDuplicateTracker*, 317> hFile;
@@ -961,7 +961,7 @@ bool TAssetTree::FindDuplicates(TScanContext& context, int typeIndex, TArray<TPa
 	}
 	return false;
 }
-
+// Builds the directory list and file tables from the scan results. File names with a '#' are left out.
 bool TAssetTree::ConvertContext(TScanContext& context) // FUNCTION: SHH 0x10bd2d70
 {
 
@@ -1136,13 +1136,13 @@ bool TAssetTree::ConvertContext(TScanContext& context) // FUNCTION: SHH 0x10bd2d
 
 
 
-
+// Starts as an unused resource type, with no extension, description or files.
 inline TAssetTree::TAssetGroup::TAssetGroup() : m_pHash(0), m_stringTable(256, 64), m_pDirectoryHash(0) // FUNCTION: SHH 0x10bd4bc0
 {
 	m_typeDescription[0] = 0;
 	m_typeExtension[0] = 0;
 }
-
+// Only clears the pointer to the name hash. The hash itself is not deleted here.
 inline TAssetTree::TAssetGroup::~TAssetGroup() // FUNCTION: SHH 0x10bd4c90
 {
 	m_pHash = 0;
@@ -1150,12 +1150,12 @@ inline TAssetTree::TAssetGroup::~TAssetGroup() // FUNCTION: SHH 0x10bd4c90
 
 
 
-
+// Returns the table with the names, without extension, of all files found by a scan.
 inline TStrTable& TAssetTree::GetFileStringTable()
 {
 	return m_fileStringTable;
 }
-
+// Returns the block of file names that a binary load has read.
 inline char* TAssetTree::GetStringData()
 {
 	return m_pStringData;

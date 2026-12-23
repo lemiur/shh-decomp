@@ -79,8 +79,8 @@ INSTANCE_IMPLEMENT(IMovingProp, IMesh) // FUNCTION: SHH 0x10429a30 // FUNCTION: 
 
 
 
-
-
+// Starts as a keyframed prop with collision and without gravity. By default a trigger plays its motion forwards
+// from the start, and an untrigger stops it.
 IMovingProp::IMovingProp() // FUNCTION: SHH 0x10429ab0
 	: m_bInitiallyLooping(false), m_bLoopsBackAndForth(false), m_bSplineOverridesToggleDirection(true), m_nTriggerAction(7), m_nUnTriggerAction(8), m_bLooping(false)
 {
@@ -114,12 +114,12 @@ IMovingProp::IMovingProp() // FUNCTION: SHH 0x10429ab0
 
 
 }
-
+// Nothing to release beyond the members.
 IMovingProp::~IMovingProp() // FUNCTION: SHH 0x10429c50
 {
 
 }
-
+// Saves or restores the prop's world transform, so that it stays where it was moved to.
 bool IMovingProp::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10429cd0
 {
 	IObject::SerializePersistentData(aArchive);
@@ -140,7 +140,7 @@ bool IMovingProp::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0
 
 	return aArchive.errorMessage == 0;
 }
-
+// Sets up the sounds, makes all bodies keyframed and starts the motion if the prop moves from the beginning.
 bool IMovingProp::Init() // FUNCTION: SHH 0x10429dd0
 {
 	bool bSuccess = false;
@@ -210,13 +210,13 @@ bool IMovingProp::Init() // FUNCTION: SHH 0x10429dd0
 
 
 }
-
+// Creates the normal mesh collision; nothing is added for moving props.
 void IMovingProp::InitBounds() // FUNCTION: SHH 0x1042a290
 {
 	IMesh::InitBounds();
 }
 
-
+// Reverses back-and-forth motion at its ends. Detaches riders unless they stand on it and its class is dynamic.
 void IMovingProp::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1042a2b0
 {
 	IMesh::Tick(params);
@@ -293,7 +293,7 @@ void IMovingProp::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1042a2b0
 
 
 }
-
+// Exposes the start options, looping, the three movement sounds and what a trigger or untrigger does.
 void IMovingProp::Prop_Serialize() // FUNCTION: SHH 0x1042a730
 {
 	IMesh::Prop_Serialize();
@@ -330,7 +330,7 @@ void IMovingProp::Prop_Serialize() // FUNCTION: SHH 0x1042a730
 
 
 }
-
+// Carries out the actions chosen for a trigger, such as start, stop or change direction.
 void IMovingProp::Trigger() // FUNCTION: SHH 0x1042aa90
 {
 	DoAction(m_nTriggerAction);
@@ -339,7 +339,7 @@ void IMovingProp::UnTrigger() // FUNCTION: SHH 0x1042aab0
 {
 	DoAction(m_nUnTriggerAction);
 }
-
+// Plays the start sound and the looping sound when the prop begins to move.
 void IMovingProp::Event_CineStart(IStreamedCinematicManager* cine) // FUNCTION: SHH 0x1042aad0
 {
 	IMesh::Event_CineStart(cine);
@@ -348,14 +348,14 @@ void IMovingProp::Event_CineStart(IStreamedCinematicManager* cine) // FUNCTION: 
 	if (mMovingSoundLoop.IsValid())
 		mMovingSoundLoop.Play();
 }
-
+// Plays the end sound when the motion ends. The looping sound is not stopped here.
 void IMovingProp::Event_CineEnd() // FUNCTION: SHH 0x1042ab30
 {
 	IMesh::Event_CineEnd();
 	if (mMovingSoundEnd.IsValid())
 		mMovingSoundEnd.Play();
 }
-
+// Lets a character standing on the prop ride along, but the test for that only finds props of the scene class.
 void IMovingProp::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1042ab70
 {
 	ICharacter* c = rtti_cast<ICharacter>(params.m_pTouched);
@@ -378,12 +378,12 @@ void IMovingProp::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump&
 
 
 }
-
+// Moves the prop like any other mesh.
 void IMovingProp::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1042acc0
 {
 	IMesh::Mtx_SetWorld(input, bUpdateRigidBodies);
 }
-
+// Fills bound with the size and centre of the mesh's local bounding box.
 void IMovingProp::GenerateBound(TMeshBoundInfo::TBox& bound, TGMMesh* mesh) // FUNCTION: SHH 0x1042ace0
 {
 	TBoundBox boundBox;
@@ -392,7 +392,7 @@ void IMovingProp::GenerateBound(TMeshBoundInfo::TBox& bound, TGMMesh* mesh) // F
 	bound.m_offset.Set((boundBox.m_vMax.x + boundBox.m_vMin.x) * 0.5, (boundBox.m_vMax.y + boundBox.m_vMin.y) * 0.5, (boundBox.m_vMax.z + boundBox.m_vMin.z) * 0.5);
 	bound.m_transform.Identity();
 }
-
+// Carries out a set of action flags on the prop's motion: reset, start, stop, reverse, loop or one-way.
 void IMovingProp::DoAction(unsigned int nAction) // FUNCTION: SHH 0x1042aee0
 {
 	if (!m_pCinematics)

@@ -18,14 +18,14 @@ struct TFXParticleCommonParams
 	int m_PrecalcTicks;
 	TFXParticleCommonParams();
 };
-
+// Defaults to camera-facing particles, a system life of 5 seconds and no precalculated ticks.
 inline TFXParticleCommonParams::TFXParticleCommonParams()
 {
 	m_OrientMode = 0;
 	m_SystemLifespan = 5.0f;
 	m_PrecalcTicks = 0;
 }
-
+// Settings that a particle receives once, when it is emitted.
 struct TFXParticleCreationParams
 {
 	void GetOptionsList(TOptionsList&);
@@ -70,7 +70,7 @@ struct TFXParticleLivingParams
 	float m_refractionScale;
 	static TArray<TString> m_strBlendModes;
 };
-
+// Counters and times for ticking, rendering and emitting one template, with smoothed averages.
 struct TFXParticleTemplateProfile
 {
 	short m_framesInactive;
@@ -159,7 +159,7 @@ struct TFXParticleTemplate : public TFXTemplate
 	static void Setup();
 	static TArray<TString> m_strOrientMode;
 };
-
+// A particle in a fixed shared pool, linked to the next one by its index.
 struct TFXParticleBasic : public TParticle
 {
 	virtual TFXParticleBasic* Next();
@@ -167,14 +167,14 @@ struct TFXParticleBasic : public TParticle
 	static TFXParticleBasic* s_pFixedParticlePool;
 	static int s_nFixedParticleCount;
 };
-
+// Returns the next particle in the chain, or null when the index is past the end of the pool.
 inline TFXParticleBasic* TFXParticleBasic::Next() // FUNCTION: SHH 0x1021c640
 {
 	if (indexNext > s_nFixedParticleCount - 1)
 		return 0;
 	return &s_pFixedParticlePool[indexNext];
 }
-
+// Returns the start of the shared particle pool.
 inline TFXParticleBasic* TFXParticleBasic::GetPoolPointer() const // FUNCTION: SHH 0x1021c680
 {
 	return s_pFixedParticlePool;

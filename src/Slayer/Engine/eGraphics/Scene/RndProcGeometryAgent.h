@@ -11,7 +11,7 @@ struct TProcessedSkinnedRenderable;
 struct TRndVertexBufferResource;
 
 enum { MAX_NUM_PROC_GEOMETRY_VTX_BANKS = 32 };
-
+// A set of vertex buffers, one per frame in turn, with the number of bytes already used in this frame.
 struct TRndProcGeometryVtxBank
 {
 	struct TProcVtxBuffer
@@ -166,7 +166,7 @@ public:
 
 
 
-
+// Adds a list of meshes for the next Execute(), as a copy. Empty lists are skipped.
 inline void TRndProcGeometryAgent::AddList(TRndSceneList* pList) // FUNCTION: SHH 0x111382f0
 {
 	if (pList->m_renderableList.GetHead())

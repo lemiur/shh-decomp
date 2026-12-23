@@ -3,7 +3,7 @@
 #include "TSplineCubic.h"
 #include "StdDynArray.hpp"
 #include <exception>
-
+// Blends from v1 to v2 as x goes from 0 to 1. The outer values v0 and v3 bend the curve.
 inline float CubicInterpolate(float x, float v0, float v1, float v2, float v3) // FUNCTION: SHH 0x10cae700
 {
 	float fP = (v3 - v2) - (v0 - v1);
@@ -17,16 +17,16 @@ inline float CubicInterpolate(float x, float v0, float v1, float v2, float v3) /
 
 
 
-
+// Starts with linear interpolation on all axes, until InterpolationAxis() selects some for cubic.
 TSplineCubic::TSplineCubic() // FUNCTION: SHH 0x10cae7d0
 {
 	m_eAxisMode = 0;
 }
-
+// Nothing to release beyond the knot list.
 TSplineCubic::~TSplineCubic() // FUNCTION: SHH 0x10cae800
 {
 }
-
+// Like TSplineCos, but smooth through four knots; the first and last segment use their end knot twice.
 TVector TSplineCubic::Interpolate(float fPortion, int nStartKnot) // FUNCTION: SHH 0x10cae840
 {
 	TVector newVector;

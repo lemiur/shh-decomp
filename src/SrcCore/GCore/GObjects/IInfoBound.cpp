@@ -66,14 +66,14 @@ const char* g_dInfoBoundDesc[] =
 
 
 
-
+// Starts with an undefined type, which the level designer has to set.
 IInfoBound::IInfoBound() // FUNCTION: SHH 0x1035b340
 {
 	m_bShowFacing = false;
 	m_type = 0;
 	managerFlags |= MANAGERFLAG_UNK80;
 }
-
+// Exposes the type of the bound and whether the editor shows its facing.
 void IInfoBound::Prop_Serialize() // FUNCTION: SHH 0x1035b390
 {
 	Parent::Prop_Serialize();
@@ -81,7 +81,7 @@ void IInfoBound::Prop_Serialize() // FUNCTION: SHH 0x1035b390
 	GetClassScriptDef()->Prop_AddDrp("Type", m_type, 0, g_dInfoBoundDesc, INFOBOUND_TYPE_COUNT)->SetHelpText("You must select a type.");
 	GetClassScriptDef()->Prop_AddBool("Show Facing", m_bShowFacing, 0)->SetHelpText("If True, facing direction will be displayed.")->nSlayEdPropType = 2; // the name of SlayEd property type 2 is not recorded
 }
-
+// Returns true if the object touches an info bound of this type, and fills in its facing, ID and name.
 bool IInfoBound::IsInInfoBound(IObject* pObject, unsigned int type, TVector* pvGrabBoundFacing, int* pBoundID, TString* pBoundName) // FUNCTION: SHH 0x1035b420
 {
 	if (type >= INFOBOUND_TYPE_COUNT)
@@ -116,7 +116,7 @@ bool IInfoBound::IsInInfoBound(IObject* pObject, unsigned int type, TVector* pvG
 
 	return false;
 }
-
+// Returns the first info bound of any of the given types that the object touches, or null.
 IObject* IInfoBound::GetTouchingInfoBound(IObject* pObject, int nTypes, unsigned int* types) // FUNCTION: SHH 0x1035b5f0
 {
 
@@ -148,7 +148,7 @@ IObject* IInfoBound::GetTouchingInfoBound(IObject* pObject, int nTypes, unsigned
 
 	return 0;
 }
-
+// Adds a marker for the bound's facing in the editor, if that option is on.
 void IInfoBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1035b790
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -161,7 +161,7 @@ void IInfoBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCT
 
 
 
-
+// Adds the name of the bound's type to its debug text. Always returns true.
 bool IInfoBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1035b890
 {
 	Parent::GetDebugWatchInfo(dList, mode, worldOrigin);

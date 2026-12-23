@@ -130,8 +130,8 @@ struct TIF_BaseGlobal {
 
 
 
-
-
+	// Starts without any functions, so that StdInterfaceAssign() takes over only those that the caller fills
+	// in. The counter pointers refer to the global counters of the memory system.
 	TIF_BaseGlobal() // FUNCTION: SHH 0x10097c00
 	{
 		pIF = 0;
@@ -225,7 +225,7 @@ struct TIF_BaseGlobal {
 	TProfilerDescription* unk8B8[eTotalProfilerTreeSize]; /* +0x8B8 */
 	TProfilerDescription* unk10B8; /* +0x10B8, the profiler's current parent description */
 }; // sizeof 0x10BC
-
+// The shared functions and data of the engine (log, strings, crash stack, root folder), with a version.
 struct TIF_Standard {
 	int version; /* +0x004 */
 	unsigned int flags; /* +0x008 */
@@ -240,12 +240,12 @@ struct TIF_Standard {
 }; // sizeof 0x10F4
 
 extern TIF_Standard* IStandard;
-
+// Puts a description of the current work on the crash stack for as long as this object exists.
 inline TCrashDescriptionHelper::TCrashDescriptionHelper(const char* pszDesc, bool bTrace)
 {
 	IStandard->base.PushCrashDescription(this, pszDesc, bTrace);
 }
-
+// Takes the description off the crash stack again.
 inline TCrashDescriptionHelper::~TCrashDescriptionHelper()
 {
 	IStandard->base.PopCrashDescription(this);
@@ -281,18 +281,18 @@ inline void Log(const TErrorString& msg)
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
 	IStandard->base.pLog(msg.GetBuffer());
 }
-
+// Sends a message to the trace output; only one thread at a time can do so.
 inline void Trace(const TErrorString& msg)
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
 	IStandard->base.pTrace(msg.GetBuffer());
 }
-
+// Passes a fatal error to the installed handler. The default handler ends the program.
 inline bool Abort(const TErrorString& msg) // FUNCTION: SHH 0x10094cc0
 {
 	return IStandard->base.pAbort(msg.GetBuffer());
 }
-
+// Counts a warning and passes it to the installed handler with the area of the game that it concerns.
 inline void Warning(TWarningCategory category, const TErrorString& msg) // FUNCTION: SHH 0x100b6ae0
 {
 	g_numEngineWarnings++;
@@ -322,7 +322,7 @@ extern const char* WARNING_CATEGORY_NAMES[WARNING_Count]; // StdSimple.cpp
 
 
 
-
+// Rectangle stored as one corner with a width and a height.
 struct TRectangle
 {
 	float x; /* +0x000 */

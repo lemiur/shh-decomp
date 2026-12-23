@@ -7,7 +7,7 @@ struct TMatrix3;
 struct TMatrix4;
 struct TQuat;
 struct TQuatU;
-
+// A rotation as an axis in x, y, z and an angle in radians in w.
 struct TAxisAngle : public TVector4
 {
 	TAxisAngle() {}
@@ -20,7 +20,7 @@ struct TAxisAngle : public TVector4
 	void SetAngle(float angle) { w = angle; }
 	void SetAxis(const TVector& axis) { x = axis.x; y = axis.y; z = axis.z; }
 };
-
+// A rotation stored as a quaternion: the vector part in x, y, z and the scalar part in w.
 struct TQuat : public TVector4
 {
 	TQuat(bool identity = false) { if (identity) Identity(); }
@@ -60,7 +60,7 @@ struct TQuat : public TVector4
 	void MakeAxisAngle(TAxisAngle& axisAng) const;
 	TQuat& MakeClosest(const TQuat& qto);
 };
-
+// A quaternion that starts as the identity; the type of the constant identQuat.
 struct TIdentityQuat : public TQuat
 {
 	TIdentityQuat() : TQuat(true) {}
@@ -97,7 +97,7 @@ float MQuatError(TQuat& q1, TQuat& q2);
 bool MQuatValid(TQuat& q);
 void MVectMAXToSlayer(TVector& Vect);
 void MQuatMAXToSlayer(TQuat& Quat);
-
+// Passes the four components through the archive.
 inline TArchive& operator<<(TArchive& archive, TQuat& quat) { archive.LabelBegin("TQuat"); archive << quat.x << quat.y << quat.z << quat.w; archive.LabelEnd(); return archive; } // FUNCTION: SHH 0x10134ff0
 
 #include "StdMathQuat.hpp"

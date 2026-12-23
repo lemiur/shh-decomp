@@ -5,7 +5,7 @@
 #include "StdGlobalResource.h"
 
 struct TRndMaterial;
-
+// Makes a visible renderable use the texture of another procedure, in the pixel or the vertex shader.
 struct TRndTextureProcedure_TextureHint : public TRndTextureProcedure
 {
 	TRndTextureProcedure_TextureHint();
@@ -53,7 +53,7 @@ private:
 
 
 
-
+// Returns 1; the only output is the texture of the connected procedure.
 inline unsigned int TRndTextureProcedure_TextureHint::GetOutputTextureSlotCount() { return 1; } // FUNCTION: SHH 0x1107e330
 
 #endif

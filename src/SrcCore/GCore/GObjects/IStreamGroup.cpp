@@ -9,7 +9,7 @@ INSTANCE_IMPLEMENT(IStreamGroup, IEntity) // FUNCTION: SHH 0x102b7460 // FUNCTIO
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 
-
+// Starts without an index or a bucket, and is not loaded with the level.
 IStreamGroup::IStreamGroup() // FUNCTION: SHH 0x102b74e0
 {
 	m_index = -1;
@@ -18,13 +18,13 @@ IStreamGroup::IStreamGroup() // FUNCTION: SHH 0x102b74e0
 }
 
 
-
+// Nothing to release beyond the members.
 IStreamGroup::~IStreamGroup() // FUNCTION: SHH 0x102b75e0
 {
 }
 
-
-
+// Triggers and untriggers the objects listed for the end of loading. Called for every group that finishes
+// loading, but only acts on its own.
 void IStreamGroup::StreamGroupLoadCallback(int groupIndex, void* pData) // FUNCTION: SHH 0x102b7670
 {
 	IStreamGroup* pGroup = static_cast<IStreamGroup*>(pData);
@@ -50,8 +50,8 @@ void IStreamGroup::StreamGroupLoadCallback(int groupIndex, void* pData) // FUNCT
 	}
 }
 
-
-
+// Looks up the group's index by its name and asks to be told when a group has loaded. Fails if no group has
+// this name.
 bool IStreamGroup::Init() // FUNCTION: SHH 0x102b77a0
 {
 	if (!Parent::Init())
@@ -68,7 +68,7 @@ bool IStreamGroup::Init() // FUNCTION: SHH 0x102b77a0
 }
 
 
-
+// Starts loading the group's assets.
 void IStreamGroup::Trigger() // FUNCTION: SHH 0x102b7830
 {
 	Parent::Trigger();
@@ -76,8 +76,8 @@ void IStreamGroup::Trigger() // FUNCTION: SHH 0x102b7830
 	IStandard->base.pIF->pStreamMgr->LoadStreamGroup(m_index);
 }
 
-
-
+// Returns whether to load the group together with the level: if its old load option is set, which causes a
+// warning, or if the player starts at one of its spawn points.
 bool IStreamGroup::ShouldLoadAtLevelLoad() const // FUNCTION: SHH 0x102b7860
 {
 	if (m_bLoadAtLevelLoad)
@@ -101,8 +101,8 @@ bool IStreamGroup::ShouldLoadAtLevelLoad() const // FUNCTION: SHH 0x102b7860
 	return false;
 }
 
-
-
+// Exposes the bucket, the spawn points that load the group with the level, and the objects to trigger or
+// untrigger once it has loaded.
 void IStreamGroup::Prop_Serialize() // FUNCTION: SHH 0x102b7a70
 {
 	Parent::Prop_Serialize();
@@ -117,7 +117,7 @@ void IStreamGroup::Prop_Serialize() // FUNCTION: SHH 0x102b7a70
 
 
 
-
+// Draws the group's icon in the editor, with lines to its bucket and its spawn points.
 void IStreamGroup::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x102b7bb0
 {
 	dList.Add(new TInstRenderDataSprite("StreamGroup", 32.0f));

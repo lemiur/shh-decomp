@@ -100,7 +100,7 @@ bool TPropertySystem::Prop_StandardPropertyAdd(TProperty*& pProperty, void* aPro
 	return Prop_StandardPropertyAddData(pProperty, 0);
 }
 
-
+// Adds the property to the open group, or to the top level. Returns false when an equal one is shared instead.
 bool TPropertySystem::Prop_StandardPropertyAddData(TProperty*& pProperty, void* pItemData) // FUNCTION: SHH 0x100e0390 // Verify property ownership, parent dispatch and duplicate-name assertions.
 {	pProperty->pPropertySystemOwner = this;
 	pProperty = DuplicateProperty(pProperty);
@@ -189,7 +189,7 @@ short TPropertySystem::Prop_GetOffset(void* aPropertyDataPtr) // FUNCTION: SHH 0
 	return static_cast<short>(Offset);
 }
 // TPropertySystem::ConvertStringList
-
+// Copies a C array of string pointers into a TArray. The strings themselves are not copied.
 void TPropertySystem::ConvertStringList(const char* const* const pszList, unsigned int nListCount, TArray<const char*>& aList) // FUNCTION: SHH 0x100e09c0
 {
 	aList.SetLength(nListCount, 0);
@@ -199,7 +199,7 @@ void TPropertySystem::ConvertStringList(const char* const* const pszList, unsign
 	}
 }
 
-
+// Shifts the offset of the property and of all properties below it by delta bytes.
 void TPropertySystem::Prop_CorrectListOffset(TProperty* pProperty, short delta) // FUNCTION: SHH 0x100d3d80 // Verify the controller check and recursive offset update.
 {	if (pProperty)
 	{
@@ -381,7 +381,7 @@ void TPropertySystem::BuildCurrentNamespace() // FUNCTION: SHH 0x100d3e90
 	}
 }
 
-
+// Puts the current namespace, if any, in front of the name. The combined name is kept alive in a static list.
 const char* TPropertySystem::GetDescription(const char* pszDesc) // FUNCTION: SHH 0x100d9fc0
 {
 	const char* pszReturn = pszDesc;
@@ -403,7 +403,7 @@ const char* TPropertySystem::GetDescription(const char* pszDesc) // FUNCTION: SH
 	return pszReturn;
 }
 
-
+// Adds a true/false property for the field.
 TProperty* TPropertySystem::Prop_AddBool(const char* pFieldName, bool& field, unsigned short flags) // FUNCTION: SHH 0x100e0a60
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -413,7 +413,7 @@ TProperty* TPropertySystem::Prop_AddBool(const char* pFieldName, bool& field, un
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of true/false values, limited to nMaxItems entries.
 TProperty* TPropertySystem::Prop_AddBoolList(const char* pFieldName, TArray<bool>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e0bd0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -423,7 +423,7 @@ TProperty* TPropertySystem::Prop_AddBoolList(const char* pFieldName, TArray<bool
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-
+// Adds an integer property. Values outside min and max are clamped with a warning.
 TProperty* TPropertySystem::Prop_AddInt(const char* pFieldName, int& field, unsigned short flags, int min, int max) // FUNCTION: SHH 0x100e0d50
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -434,7 +434,7 @@ TProperty* TPropertySystem::Prop_AddInt(const char* pFieldName, int& field, unsi
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of integers, each of them limited to the range from min to max.
 TProperty* TPropertySystem::Prop_AddIntList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags, int min, int max) // FUNCTION: SHH 0x100e0ed0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -445,7 +445,7 @@ TProperty* TPropertySystem::Prop_AddIntList(const char* pFieldName, TArray<int>&
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-
+// Adds a 16-bit integer property with a minimum and maximum value.
 TProperty* TPropertySystem::Prop_AddShrtInt(const char* pFieldName, short& field, unsigned short flags, short min, short max) // FUNCTION: SHH 0x100e1060
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -456,7 +456,7 @@ TProperty* TPropertySystem::Prop_AddShrtInt(const char* pFieldName, short& field
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of 16-bit integers, each of them limited to the range from min to max.
 TProperty* TPropertySystem::Prop_AddShrtIntList(const char* pFieldName, TArray<short>& field, short nMaxItems, unsigned short flags, short min, short max) // FUNCTION: SHH 0x100e11e0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -467,7 +467,7 @@ TProperty* TPropertySystem::Prop_AddShrtIntList(const char* pFieldName, TArray<s
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-
+// Adds a floating point property with a minimum and maximum value.
 TProperty* TPropertySystem::Prop_AddFlt(const char* pFieldName, float& field, unsigned short flags, float min, float max) // FUNCTION: SHH 0x100e1370
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -478,7 +478,7 @@ TProperty* TPropertySystem::Prop_AddFlt(const char* pFieldName, float& field, un
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of floating point values, each of them limited to the range from min to max.
 TProperty* TPropertySystem::Prop_AddFltList(const char* pFieldName, TArray<float>& field, short nMaxItems, unsigned short flags, float min, float max) // FUNCTION: SHH 0x100e1500
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -489,7 +489,7 @@ TProperty* TPropertySystem::Prop_AddFltList(const char* pFieldName, TArray<float
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-
+// Adds a color property without an alpha channel.
 TProperty* TPropertySystem::Prop_AddClr(const char* pFieldName, TRGB& field, unsigned short flags) // FUNCTION: SHH 0x100e1690
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -499,7 +499,7 @@ TProperty* TPropertySystem::Prop_AddClr(const char* pFieldName, TRGB& field, uns
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of colors without alpha channels.
 TProperty* TPropertySystem::Prop_AddClrList(const char* pFieldName, TArray<TRGB>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e1800
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -509,7 +509,7 @@ TProperty* TPropertySystem::Prop_AddClrList(const char* pFieldName, TArray<TRGB>
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-
+// Adds a property for a color model.
 TProperty* TPropertySystem::Prop_AddClrMdl(const char* pFieldName, TColorModel& field, unsigned short flags) // FUNCTION: SHH 0x100e1980
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -519,7 +519,7 @@ TProperty* TPropertySystem::Prop_AddClrMdl(const char* pFieldName, TColorModel& 
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of color models.
 TProperty* TPropertySystem::Prop_AddClrMdlList(const char* pFieldName, TArray<TColorModel>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e1af0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -529,7 +529,7 @@ TProperty* TPropertySystem::Prop_AddClrMdlList(const char* pFieldName, TArray<TC
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-
+// Adds a string property.
 TProperty* TPropertySystem::Prop_AddStr(const char* pFieldName, TString& field, unsigned short flags) // FUNCTION: SHH 0x100e1c70
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -539,7 +539,7 @@ TProperty* TPropertySystem::Prop_AddStr(const char* pFieldName, TString& field, 
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of strings.
 TProperty* TPropertySystem::Prop_AddStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e1de0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -549,7 +549,7 @@ TProperty* TPropertySystem::Prop_AddStrList(const char* pFieldName, TArray<TStri
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-
+// Adds a property of the long string type, which behaves the same as the normal string property.
 TProperty* TPropertySystem::Prop_AddLngStr(const char* pFieldName, TString& field, unsigned short flags) // FUNCTION: SHH 0x100e1f50
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -559,7 +559,7 @@ TProperty* TPropertySystem::Prop_AddLngStr(const char* pFieldName, TString& fiel
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of strings of the long string type, which behaves the same as the normal one.
 TProperty* TPropertySystem::Prop_AddLngStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e20c0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -569,7 +569,7 @@ TProperty* TPropertySystem::Prop_AddLngStrList(const char* pFieldName, TArray<TS
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-
+// Adds a property for an ID string.
 TProperty* TPropertySystem::Prop_AddIDStr(const char* pFieldName, TIDString& field, unsigned short flags) // FUNCTION: SHH 0x100e2230
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -579,7 +579,7 @@ TProperty* TPropertySystem::Prop_AddIDStr(const char* pFieldName, TIDString& fie
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of ID strings.
 TProperty* TPropertySystem::Prop_AddIDStrList(const char* pFieldName, TArray<TIDString>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e23a0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -589,7 +589,7 @@ TProperty* TPropertySystem::Prop_AddIDStrList(const char* pFieldName, TArray<TID
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-
+// Adds a property of the long ID string type, which behaves the same as the normal ID string property.
 TProperty* TPropertySystem::Prop_AddLngIDStr(const char* pFieldName, TIDString& field, unsigned short flags) // FUNCTION: SHH 0x100e2510
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -599,7 +599,7 @@ TProperty* TPropertySystem::Prop_AddLngIDStr(const char* pFieldName, TIDString& 
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &field, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of ID strings of the long type, which behaves the same as the normal one.
 TProperty* TPropertySystem::Prop_AddLngIDStrList(const char* pFieldName, TArray<TIDString>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e2680
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -618,7 +618,7 @@ TProperty* TPropertySystem::Prop_AddDrp(const char* pFieldName, unsigned int& fi
 
 }
 
-
+// Adds a drop list. The field holds the index of the chosen entry, but archives store its name.
 TProperty* TPropertySystem::Prop_AddDrp(const char* pFieldName, unsigned int& field, unsigned short flags, const TArray<const char*>& aDropList) // FUNCTION: SHH 0x100e28d0 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -639,7 +639,7 @@ TProperty* TPropertySystem::Prop_AddDrpList(const char* pFieldName, TArray<unsig
 
 }
 
-
+// Adds a list whose items are drop list choices, each stored as an index into aDropList.
 TProperty* TPropertySystem::Prop_AddDrpList(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const TArray<const char*>& aDropList) // FUNCTION: SHH 0x100e2c10 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -660,7 +660,7 @@ TProperty* TPropertySystem::Prop_AddDrpStr(const char* pFieldName, TString& fiel
 
 }
 
-
+// Adds a drop list for a string field. A string that is not in the list is replaced by the first entry.
 TProperty* TPropertySystem::Prop_AddDrpStr(const char* pFieldName, TString& field, unsigned short flags, const TArray<const char*>& aDropList) // FUNCTION: SHH 0x100e2f60 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -681,7 +681,7 @@ TProperty* TPropertySystem::Prop_AddDrpStrList(const char* pFieldName, TArray<TS
 
 }
 
-
+// Adds a list of strings that must each be one of the entries of aDropList.
 TProperty* TPropertySystem::Prop_AddDrpStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, const TArray<const char*>& aDropList) // FUNCTION: SHH 0x100e32a0 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -693,7 +693,7 @@ TProperty* TPropertySystem::Prop_AddDrpStrList(const char* pFieldName, TArray<TS
 	return pProperty;
 }
 
-
+// Adds a drop list with ID strings as choices. The field holds the index of the chosen entry.
 TProperty* TPropertySystem::Prop_AddDrpID(const char* pFieldName, unsigned int& field, unsigned short flags, const TArray<TIDString>& aDropIDList) // FUNCTION: SHH 0x100e3510 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropIDList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -705,7 +705,7 @@ TProperty* TPropertySystem::Prop_AddDrpID(const char* pFieldName, unsigned int& 
 	return pProperty;
 }
 
-
+// Adds a list whose items are indices into the given ID strings.
 TProperty* TPropertySystem::Prop_AddDrpIDList(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, TArray<TIDString>& aDropIDList) // FUNCTION: SHH 0x100e3770 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropIDList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -717,7 +717,7 @@ TProperty* TPropertySystem::Prop_AddDrpIDList(const char* pFieldName, TArray<uns
 	return pProperty;
 }
 
-
+// Adds a drop list for an ID string field. The choices are copied, so later changes to the array don't count.
 TProperty* TPropertySystem::Prop_AddDrpIDStr(const char* pFieldName, TIDString& field, unsigned short flags, const TArray<TIDString>& aDropIDList) // FUNCTION: SHH 0x100e39e0 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropIDList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -729,7 +729,7 @@ TProperty* TPropertySystem::Prop_AddDrpIDStr(const char* pFieldName, TIDString& 
 	return pProperty;
 }
 
-
+// Adds a list of ID strings that must each be one of the given choices.
 TProperty* TPropertySystem::Prop_AddDrpIDStrList(const char* pFieldName, TArray<TIDString>& field, short nMaxItems, unsigned short flags, TArray<TIDString>& aDropIDList) // FUNCTION: SHH 0x100e3c40 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropIDList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -741,7 +741,7 @@ TProperty* TPropertySystem::Prop_AddDrpIDStrList(const char* pFieldName, TArray<
 	return pProperty;
 }
 
-
+// Adds a drop list whose choices can change later: it keeps a pointer to aDropList, which has to stay alive.
 TProperty* TPropertySystem::Prop_AddDynDrpStr(const char* pFieldName, TString& field, unsigned short flags, TArray<TString>& aDropList) // FUNCTION: SHH 0x100e3eb0 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -753,7 +753,7 @@ TProperty* TPropertySystem::Prop_AddDynDrpStr(const char* pFieldName, TString& f
 	return pProperty;
 }
 
-
+// Adds a list of strings chosen from aDropList. It keeps a pointer to that array, which has to stay alive.
 TProperty* TPropertySystem::Prop_AddDynDrpStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, TArray<TString>& aDropList) // FUNCTION: SHH 0x100e4120 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -765,7 +765,7 @@ TProperty* TPropertySystem::Prop_AddDynDrpStrList(const char* pFieldName, TArray
 	return pProperty;
 }
 
-
+// Adds a drop list whose choices come from another field of the same object, so each object has its own.
 TProperty* TPropertySystem::Prop_AddDataDrpStr(const char* pFieldName, TString& field, unsigned short flags, TArray<TString>& aDropList) // FUNCTION: SHH 0x100e4390 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -777,7 +777,7 @@ TProperty* TPropertySystem::Prop_AddDataDrpStr(const char* pFieldName, TString& 
 	return pProperty;
 }
 
-
+// Adds a list of strings chosen from aDropList, which must be a field of the same object.
 TProperty* TPropertySystem::Prop_AddDataDrpStrList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, TArray<TString>& aDropList) // FUNCTION: SHH 0x100e4610 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -796,8 +796,8 @@ TProperty* TPropertySystem::Prop_AddDataDrpStrList(const char* pFieldName, TArra
 
 
 
-
-
+// Adds a drop list for an ID string field. The choices can change later: it keeps a pointer to aDropList, which
+// has to stay alive.
 TProperty* TPropertySystem::Prop_AddDynDrpIDStr(const char* pFieldName, TIDString& field, unsigned short flags, TArray<TIDString>& aDropList) // FUNCTION: SHH 0x100e4890 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -809,7 +809,7 @@ TProperty* TPropertySystem::Prop_AddDynDrpIDStr(const char* pFieldName, TIDStrin
 	return pProperty;
 }
 
-
+// Adds a list of ID strings chosen from aDropList. It keeps a pointer to that array, which has to stay alive.
 TProperty* TPropertySystem::Prop_AddDynDrpIDStrList(const char* pFieldName, TArray<TIDString>& field, short nMaxItems, unsigned short flags, TArray<TIDString>& aDropList) // FUNCTION: SHH 0x100e4b00 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -821,7 +821,7 @@ TProperty* TPropertySystem::Prop_AddDynDrpIDStrList(const char* pFieldName, TArr
 	return pProperty;
 }
 
-
+// Adds a drop list for an ID string field, with choices that come from another field of the same object.
 TProperty* TPropertySystem::Prop_AddDataDrpIDStr(const char* pFieldName, TIDString& field, unsigned short flags, TArray<TIDString>& aDropList) // FUNCTION: SHH 0x100e4d70 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -834,7 +834,7 @@ TProperty* TPropertySystem::Prop_AddDataDrpIDStr(const char* pFieldName, TIDStri
 }
 
 
-
+// Adds a list of ID strings chosen from aDropList, which must be a field of the same object.
 TProperty* TPropertySystem::Prop_AddDataDrpIDStrList(const char* pFieldName, TArray<TIDString>& field, short nMaxItems, unsigned short flags, TArray<TIDString>& aDropList) // FUNCTION: SHH 0x100e4ff0 // Verify property construction and the drop-list assertion.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 	ASSERTMSG(IgnoreDropListAsserts() || !aDropList.IsEmpty(), TString("Class %s was passed an invalid parameter when defining property: %s", GetScriptName(), pFieldName));
@@ -855,7 +855,7 @@ TProperty* TPropertySystem::Prop_AddDataDrpIDStrList(const char* pFieldName, TAr
 
 
 
-
+// Adds a transform property for a 4x4 matrix.
 TProperty* TPropertySystem::Prop_AddTfm(const char* pFieldName, TMatrix4& matrix, unsigned short flags) // FUNCTION: SHH 0x100e5270
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -865,7 +865,7 @@ TProperty* TPropertySystem::Prop_AddTfm(const char* pFieldName, TMatrix4& matrix
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &matrix, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of transforms, each a 4x4 matrix.
 TProperty* TPropertySystem::Prop_AddTfmList(const char* pFieldName, TArray<TMatrix4>& matrix, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e53e0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -875,7 +875,7 @@ TProperty* TPropertySystem::Prop_AddTfmList(const char* pFieldName, TArray<TMatr
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &matrix, pFieldName, flags, nMaxItems);
 	return pProperty;
 }
-
+// Adds a vector property.
 TProperty* TPropertySystem::Prop_AddVec(const char* pFieldName, TVector& vector, unsigned short flags) // FUNCTION: SHH 0x100e5560
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -885,7 +885,7 @@ TProperty* TPropertySystem::Prop_AddVec(const char* pFieldName, TVector& vector,
 	Prop_StandardPropertyAdd(reinterpret_cast<TProperty*&>(pProperty), &vector, pFieldName, flags, 0);
 	return pProperty;
 }
-
+// Adds a list of vectors.
 TProperty* TPropertySystem::Prop_AddVecList(const char* pFieldName, TArray<TVector>& vector, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e56d0
 { ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -907,7 +907,7 @@ TProperty* TPropertySystem::Prop_AddRes(const char* pFieldName, const char* pszP
 	return pProperty;
 }
 
-
+// Adds a list of resource file names, with a base path, a start folder and a file extension to choose from.
 TProperty* TPropertySystem::Prop_AddResList(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, const char* pszExt, TArray<TString>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e59e0 // Verify resource constraint assignment and constructor inlining.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -920,7 +920,7 @@ TProperty* TPropertySystem::Prop_AddResList(const char* pFieldName, const char* 
 	return pProperty;
 }
 
-
+// Adds a property for the file name of an image. The base path is empty; only the start folder can be given.
 TProperty* TPropertySystem::Prop_AddImg(const char* pFieldName, const char* pszInitialFolder, TString& field, unsigned short flags) // FUNCTION: SHH 0x100e97f0 // Verify resource constraint assignment and constructor inlining.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -932,7 +932,7 @@ TProperty* TPropertySystem::Prop_AddImg(const char* pFieldName, const char* pszI
 	return pProperty;
 }
 
-
+// Adds a list of image file names that share one start folder.
 TProperty* TPropertySystem::Prop_AddImgList(const char* pFieldName, const char* pszInitialFolder, TArray<TString>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e9980 // Verify resource constraint assignment and constructor inlining.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -944,7 +944,7 @@ TProperty* TPropertySystem::Prop_AddImgList(const char* pFieldName, const char* 
 	return pProperty;
 }
 
-
+// Adds a property for the file name of a material. The base path is empty; only the start folder can be given.
 TProperty* TPropertySystem::Prop_AddMat(const char* pFieldName, const char* pszInitialFolder, TString& field, unsigned short flags) // FUNCTION: SHH 0x100e82c0 // Verify material path fields and property registration.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -956,7 +956,7 @@ TProperty* TPropertySystem::Prop_AddMat(const char* pFieldName, const char* pszI
 	return pProperty;
 }
 
-
+// Adds a list of material file names that share one start folder.
 TProperty* TPropertySystem::Prop_AddMatList(const char* pFieldName, const char* pszInitialFolder, TArray<TString>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x100e8450 // Verify material path fields and property registration.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -968,7 +968,7 @@ TProperty* TPropertySystem::Prop_AddMatList(const char* pFieldName, const char* 
 	return pProperty;
 }
 
-
+// Adds an on/off property for the bits in nMask. Between Prop_AddFlg_Begin_() and _End() it joins that set.
 TProperty* TPropertySystem::Prop_AddFlgBit(const char* pFieldName, unsigned int& field, unsigned short flags, unsigned int nMask) // FUNCTION: SHH 0x100cae20 // Verify the flag mask constraint and registration.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -979,7 +979,7 @@ TProperty* TPropertySystem::Prop_AddFlgBit(const char* pFieldName, unsigned int&
 	return pProperty;
 }
 
-
+// Opens a set of flag bits stored in one integer. Prop_AddFlgBit() adds the bits, Prop_AddFlg_End() closes it.
 TProperty* TPropertySystem::Prop_AddFlg_Begin_(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100e9b10 // Verify flag property registration and stack entry.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -990,7 +990,7 @@ TProperty* TPropertySystem::Prop_AddFlg_Begin_(const char* pFieldName, unsigned 
 	return pProperty;
 }
 
-
+// Same as above, for a list of integers that each hold a set of flag bits.
 TProperty* TPropertySystem::Prop_AddFlgList_Begin_(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100e9cd0 // Verify flag property registration and stack entry.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -1005,7 +1005,7 @@ void TPropertySystem::Prop_AddFlg_End() // FUNCTION: SHH 0x100da120
 {
 	GetPropertyStack().Pop();
 }
-
+// Adds a struct as a group. The struct adds its own children, unless an equal group is shared instead.
 TProperty* TPropertySystem::Prop_AddIGrp_(const char* pFieldName, TPropertyGroupInterface& field, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100e9ea0
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1058,7 +1058,7 @@ TProperty* TPropertySystem::Prop_AddGrpBegin_(void* aPropertyDataPtr, const char
 
 }
 
-
+// Adds an empty group. bShared is set when an existing group is reused, which already has its children.
 TProperty* TPropertySystem::Prop_Group_Init__(void* aPropertyDataPtr, const char* pFieldName, unsigned short flags, const char* pFile, int line, bool& bShared) // FUNCTION: SHH 0x100da150 // Verify group construction and shared-state output.
 {	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
 
@@ -1073,11 +1073,11 @@ void TPropertySystem::Prop_Group_Begin__(TProperty* pProperty) // FUNCTION: SHH 
 	GetPropertyStack().Push(TPropertyInstanceInfo(pProperty, Prop_GetBeginOffset()));
 }
 
-
+// Starts adding children to a group list. The list needs an item, whose address the offsets are based on.
 void TPropertySystem::Prop_GroupList_Begin__(TProperty* pProperty) // FUNCTION: SHH 0x100ea3c0 // Verify the checked group cast and first-item address.
 {	GetPropertyStack().Push(TPropertyInstanceInfo(pProperty, verify_cast<TProperty_GroupInterface>(pProperty)->GetPropertyDataPtrForItem(Prop_GetBeginOffset(), 0)));
 }
-
+// Closes the innermost open group. Asserts when something other than a group is open.
 void TPropertySystem::Prop_Group_End__() // FUNCTION: SHH 0x100da2f0
 {
 	TPropertyInstanceInfo aPropertyInstanceInfo = GetPropertyStack().Back();
@@ -1087,7 +1087,7 @@ void TPropertySystem::Prop_Group_End__() // FUNCTION: SHH 0x100da2f0
 	GetPropertyStack().Pop();
 }
 
-
+// Opens a controller, a field whose data object is one of several types. The calls that follow add those types.
 TProperty* TPropertySystem::Prop_Controller_Begin_(const char* pFieldName, TControllerInterface<int, void>& field, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100ea430 // Verify the new and shared controller paths.
 {
 	TProperty_Controller aProperty(pFile, line);
@@ -1107,7 +1107,7 @@ TProperty* TPropertySystem::Prop_Controller_Begin_(const char* pFieldName, TCont
 	return pProperty;
 }
 
-
+// Same as above, for a list of controllers.
 TProperty* TPropertySystem::Prop_ControllerList_Begin_(const char* pFieldName, TArray<TControllerInterface<int, void> >& field, short nMaxItems, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100ea550 // Verify the new and shared controller paths.
 {
 	TProperty_Controller aProperty(pFile, line);
@@ -1126,13 +1126,13 @@ TProperty* TPropertySystem::Prop_ControllerList_Begin_(const char* pFieldName, T
 	}
 	return pProperty;
 }
-
+// Returns the next choice of a shared controller. Not reached today, because controllers are never shared.
 TProperty* TPropertySystem::Prop_Controller_Add_NextRef__() // FUNCTION: SHH 0x100d3ff0 // Verify the checked casts and child index increment.
 {	ASSERT(m_pPropertyControllerIterator);
 	return verify_cast<TProperty_Group>(verify_cast<TProperty_Controller>(m_pPropertyControllerIterator)->dChild[m_nPropertyControlChildIndex++]);
 }
 
-
+// Adds a choice to the open controller. Opens its group, unless an equal one is reused, which sets bShared.
 TProperty* TPropertySystem::Prop_Controller_Add_Init__(void* aPropertyDataPtr, TControllerItemData& aControllerItemData, const char* pFile, int line, bool& bShared) // FUNCTION: SHH 0x100ea670 // Verify child property registration and shared-state output.
 {	ASSERTMSG(GetPropertyStack().Back().pParent->GetPropType() == eptController, TString("Controller_Add must be between a Controller_Begin and Controller_End"));
 
@@ -1151,13 +1151,13 @@ TProperty* TPropertySystem::Prop_Controller_Add_Init__(void* aPropertyDataPtr, T
 	return pProperty;
 }
 
-
+// Closes the group of a controller choice, which leaves the controller itself open.
 void TPropertySystem::Prop_Controller_Add_End__() // FUNCTION: SHH 0x100da460 // Verify the controller cast checked after popping the child.
 {	GetPropertyStack().Pop();
 	ASSERTMSG(rtti_cast<TProperty_Controller>( GetPropertyStack().Back().pParent ), TString("Invalid type!"));
 }
 
-
+// Adds a choice that has neither a data object nor properties, such as "none".
 void TPropertySystem::Prop_Controller_AddNull(const char* pszDesc) // FUNCTION: SHH 0x100d4070 // Verify the null child and its controller handler.
 {	if (!m_bIgnoreControllerAdds)
 	{
@@ -1168,7 +1168,7 @@ void TPropertySystem::Prop_Controller_AddNull(const char* pszDesc) // FUNCTION: 
 	}
 }
 
-
+// Closes the controller. A new controller list that is still empty gets its first item here.
 void TPropertySystem::Prop_Controller_End() // FUNCTION: SHH 0x100da5b0 // Verify the default item added for an empty controller list.
 {	if (!m_bIgnoreControllerAdds)
 	{
@@ -1182,7 +1182,7 @@ void TPropertySystem::Prop_Controller_End() // FUNCTION: SHH 0x100da5b0 // Verif
 		}
 	}
 }
-
+// Opens a group that shows other children for each value of the field. Returns null when the group is shared.
 TProperty* TPropertySystem::Prop_AddFltrGrpBegin_(const char* pFieldName, int& field, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x100da660
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -3306,7 +3306,7 @@ template void TArray<char const *>::Push(char const * const &);
 
 // FUNCTION: SHH 0x100eac10 ?SerializeList@?$TPropertySerializeTemplate@UTProperty_ColorModel@@UTColorModel@@U?$TPropertyTemplateBase@UTProperty_ColorModel@@UTColorModel@@UTProperty@@U2@@@@@MAEXAAUTArchive@@AAU?$TArray@UTColorModel@@@@@Z
 
-
+// Starts without labels; the file and line say where the group was defined.
 inline TProperty_FilterGroupInterface::TProperty_FilterGroupInterface(const char* _file, int _line)
 	: TProperty_Group(_file, _line)
 {

@@ -35,7 +35,7 @@ TArray<TThreadManagerNotifyCallback> TThreadManager::s_callbacks; // GLOBAL: SHH
 
 
 
-
+// Sets up the list of threads and enters the calling thread as "Main Thread" in slot 0.
 void TThreadManager::Init() // FUNCTION: SHH 0x10cbbbc0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -61,8 +61,8 @@ void TThreadManager::Init() // FUNCTION: SHH 0x10cbbbc0
 
 }
 
-
-
+// Deletes the thread objects that the manager made itself (for the main thread and unnamed threads) and empties
+// the list. Other threads are not stopped.
 void TThreadManager::Shutdown() // FUNCTION: SHH 0x10cbbcd0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -93,7 +93,7 @@ void TThreadManager::Shutdown() // FUNCTION: SHH 0x10cbbcd0
 }
 
 
-
+// Sets the thread counts to 0 and drops all callbacks. The slots themselves are not cleared.
 void TThreadManager::Reset() // FUNCTION: SHH 0x10cbbde0 // Open. The counter updates and array reset agree, but the retail wrapper has a stack frame.
 {
 	s_numActiveThreads = 0;
@@ -105,7 +105,7 @@ void TThreadManager::Reset() // FUNCTION: SHH 0x10cbbde0 // Open. The counter up
 }
 
 
-
+// Adds a function that is called when a thread leaves the list. Adding the same function twice has no effect.
 void TThreadManager::RegisterNotifyCallback(void (*callback)(const TThreadInfo&, eThreadManagerNotifyType)) // FUNCTION: SHH 0x10cbbe10
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -123,7 +123,7 @@ void TThreadManager::RegisterNotifyCallback(void (*callback)(const TThreadInfo&,
 }
 
 
-
+// Takes a thread off the list and tells all callbacks that it is gone.
 void TThreadManager::Remove(TThread* pThread) // FUNCTION: SHH 0x10cbbef0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -164,8 +164,8 @@ void TThreadManager::Remove(TThread* pThread) // FUNCTION: SHH 0x10cbbef0
 
 }
 
-
-
+// Enters the calling thread in the list and returns its index; a thread that is already there keeps its index.
+// If pThread is null, the manager makes an object named "Unnamed Thread" for it.
 int TThreadManager::Add(TThread* pThread) // FUNCTION: SHH 0x10cbc010
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -226,14 +226,14 @@ int TThreadManager::Add(TThread* pThread) // FUNCTION: SHH 0x10cbc010
 
 
 }
-
+// Returns the number of threads in the list, including the main thread.
 int TThreadManager::GetNumActiveThreads() // FUNCTION: SHH 0x10cbc230
 {
 	return s_numActiveThreads;
 }
 
 
-
+// Returns the name of a thread, or "UNKNOWN THREAD (DELETED?)" if the slot is empty or does not exist.
 const char* TThreadManager::GetThreadNameByIndex(int threadIndex) // FUNCTION: SHH 0x10cbc240
 {
 	ASSERTMSG(0 <= threadIndex && threadIndex < s_numThreadSlots, TErrorString("StdOS ThreadManager does not know about any thread with index %d. Perhaps somebody created a thread directly through the OS.", threadIndex));

@@ -32,7 +32,7 @@ void TMatrix4::WriteToLog(const char* prefix) // FUNCTION: SHH 0x1007fd30
 	Log(str);
 }
 
-
+// Rotates pCount vectors by the matrix. srcPitch is the byte distance between them; pDst may equal pVector.
 void Matrix3TransformList(TVector* pDst, const TMatrix3* pMat, const TVector* pVector, int pCount, int srcPitch) // FUNCTION: SHH 0x100810f0
 {
 	if (pDst == pVector)
@@ -56,7 +56,7 @@ void Matrix3TransformList(TVector* pDst, const TMatrix3* pMat, const TVector* pV
 	}
 }
 
-
+// Transforms pCount points by the matrix. srcPitch is the byte distance between them; pDst may equal pVector.
 void Matrix4TransformList(TVector* pDst, const TMatrix4* pMat, const TVector* pVector, int pCount, int srcPitch) // FUNCTION: SHH 0x100811a0
 {
 	if (pDst == pVector)
@@ -80,7 +80,7 @@ void Matrix4TransformList(TVector* pDst, const TMatrix4* pMat, const TVector* pV
 	}
 }
 
-
+// Copies the three axis vectors.
 void Matrix3Copy(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION: SHH 0x1007fee0
 {
 	pDst->rx = pSrc->rx;
@@ -90,7 +90,7 @@ void Matrix3Copy(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION: SHH 0x1007fe
 
 }
 
-
+// Copies the three axis vectors and the translation.
 void Matrix4Copy(TMatrix4* pDst, const TMatrix4* pSrc) // FUNCTION: SHH 0x1007ff40
 {
 	pDst->rx = pSrc->rx;
@@ -102,19 +102,19 @@ void Matrix4Copy(TMatrix4* pDst, const TMatrix4* pSrc) // FUNCTION: SHH 0x1007ff
 
 }
 
-
+// Compares the raw bytes, so a difference in the unused fourth float of a row also makes it return false.
 bool Matrix3Equals(const TMatrix3& mat1, const TMatrix3& mat2) // FUNCTION: SHH 0x1007ffc0
 {
 	return MemCmp(&mat1, &mat2, sizeof(TMatrix3)) == 0;
 }
 
-
+// Compares the raw bytes like Matrix3Equals(); use Matrix4Compare() to allow for rounding errors.
 bool Matrix4Equals(const TMatrix4& mat1, const TMatrix4& mat2) // FUNCTION: SHH 0x1007fff0
 {
 	return MemCmp(&mat1, &mat2, sizeof(TMatrix4)) == 0;
 }
 
-
+// Returns true if no element of the two matrices differs by more than fEpsilon.
 bool Matrix4Compare(const TMatrix4& mat1, const TMatrix4& mat2, float fEpsilon) // FUNCTION: SHH 0x10080020
 {
 	if (!mat1.rx.Compare(mat2.rx, fEpsilon))
@@ -130,8 +130,8 @@ bool Matrix4Compare(const TMatrix4& mat1, const TMatrix4& mat2, float fEpsilon) 
 
 }
 
-
-
+// Calculates the inverse of any 3x3 matrix, not only of a rotation. Returns false and leaves tmInverse
+// unchanged when the determinant is 0 or nearly 0.
 bool TMatrix3Methods::BuildInverse(const TMatrix3& in, TMatrix3& tmInverse) // FUNCTION: SHH 0x10081250
 {
 	struct TInline
@@ -188,8 +188,8 @@ bool TMatrix3Methods::BuildInverse(const TMatrix3& in, TMatrix3& tmInverse) // F
 
 
 
-
-
+// Finds the vector that tm1 transforms into v1, and returns that vector transformed by tm2. The result is
+// meaningless if tm1 has no inverse, because that case is not checked.
 TVector TMatrix3Methods::SolveLinearEquation(const TVector& v1, const TMatrix3& tm1, const TMatrix3& tm2) // FUNCTION: SHH 0x10081260
 {
 	TMatrix3 inverse;
@@ -200,7 +200,7 @@ TVector TMatrix3Methods::SolveLinearEquation(const TVector& v1, const TMatrix3& 
 
 }
 
-
+// Inverts a rotation with scale. An uneven scale must have been applied after the rotation.
 void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION: SHH 0x100812c0
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
@@ -227,7 +227,7 @@ void Matrix3InverseAffineScale(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION
 	pDst->rz *= scaleRcp.z;
 }
 
-
+// Inverts a rotation with translation and scale (scale as in the 3x3 version). pDst must not be pSrc.
 void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // FUNCTION: SHH 0x10081600
 {
 	TVector r1(pSrc->rx.x, pSrc->ry.x, pSrc->rz.x);
@@ -268,7 +268,7 @@ void Matrix4InverseAffineScale(TMatrix4* pDst, const TMatrix4* pSrc) // FUNCTION
 
 }
 
-
+// Blends two matrices without scale. Returns true only if their rotations match and dst lies near the origin.
 bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to, float t) // FUNCTION: SHH 0x10081a90
 {
 	TVector pos = from.rl * (1.0f - t) + to.rl * t;
@@ -286,9 +286,9 @@ bool Matrix4Interpolate(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to,
 }
 
 
-
-
-
+// Blends two matrices including their scale: position and scale move in a straight line, the rotation follows
+// the shorter arc. t runs from 0 (_from) to 1 (_to). Returns true only if the two rotations nearly match and
+// the blended position is within 0.1 units of the origin.
 bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatrix4& _to, float t) // FUNCTION: SHH 0x10081e80
 {
 	TMatrix4 to(_to);
@@ -316,9 +316,9 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& _from, const TMatri
 }
 
 
-
-
-
+// Places something at vEyeLoc so that its Z axis points at vAtLoc and its Y axis leans towards vUp. If both
+// points are the same, the matrix has no rotation. vUp must not be parallel to the view direction, or the X and
+// Y axes become zero.
 void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp) // FUNCTION: SHH 0x10082b70
 {
 	TVector dir, right, up;
@@ -340,7 +340,7 @@ void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc
 	mOut.Set(right, up, dir, vEyeLoc);
 }
 
-
+// Builds a rotation from three angles in radians. It turns about X first, then Y, then Z.
 void Matrix3Construct(TMatrix3& dst, const float xRot, const float yRot, const float zRot) // FUNCTION: SHH 0x100807b0
 {
 	float sx, cx, sy, cy, sz, cz;
@@ -366,7 +366,7 @@ void Matrix3Construct(TMatrix3& dst, const float xRot, const float yRot, const f
 }
 
 
-
+// Builds a rotation from three angles in radians, about X first, then Y, then Z, and adds a translation.
 void Matrix4Construct(TMatrix4& dst, const float xRot, const float yRot, const float zRot, const TVector& translation) // FUNCTION: SHH 0x100809b0
 {
 	float sx, cx, sy, cy, sz, cz;
@@ -403,7 +403,7 @@ void Matrix4Construct(TMatrix4& dst, const float xRot, const float yRot, const f
 
 
 
-
+// Returns true if no element of the two matrices differs by more than the threshold.
 bool TMatrix4::IsEqualTo(const TMatrix4& other, float threshold) // FUNCTION: SHH 0x10080bd0
 {
 

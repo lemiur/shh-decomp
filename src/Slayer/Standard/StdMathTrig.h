@@ -9,19 +9,19 @@
 
 
 
-
+// Returns the smaller of two integers.
 inline int MMin(const int x, const int y) // FUNCTION: SHH 0x100f6d90
 {
 	if (x < y) return x;
 	else return y;
 }
-
+// Returns the larger of two integers.
 inline int MMax(const int x, const int y) // FUNCTION: SHH 0x100f6db0
 {
 	if (x > y) return x;
 	else return y;
 }
-
+// Limits an integer to the range from min to max.
 inline int MClamp(const int value, const int min, const int max) // FUNCTION: SHH 0x100f6dd0
 {
 	return MMin(MMax(value, min), max);
@@ -33,18 +33,18 @@ inline unsigned char MMin(const unsigned char x, const unsigned char y)
 	if (x < y) return x;
 	else return y;
 }
-
+// Returns the larger of two bytes.
 inline unsigned char MMax(const unsigned char x, const unsigned char y)
 {
 	if (x > y) return x;
 	else return y;
 }
-
+// Limits a byte to the range from min to max.
 inline unsigned char MClamp(const unsigned char value, const unsigned char min, const unsigned char max)
 {
 	return MMin(MMax(value, min), max);
 }
-
+// Returns the smaller of two floats.
 inline float MMin(float x, float y)
 {
 	if (x < y) return x;
@@ -55,12 +55,12 @@ inline float MMax(float x, float y)
 	if (x > y) return x;
 	else return y;
 }
-
+// Limits a float to the range from min to max.
 inline float MClamp(const float value, const float min, const float max)
 {
 	return MMin(MMax(value, min), max);
 }
-
+// Returns the value without its sign.
 inline float MAbs(float value) { return value < 0.0f ? -value : value; }
 inline double MAbs(double value) { return value < 0.0 ? -value : value; }
 inline int MAbs(const int value)
@@ -84,12 +84,12 @@ inline void MSinCos(const float radAngle, float* pSin, float* pCos)
 	*pSin = MSin(radAngle);
 	*pCos = MCos(radAngle);
 }
-
+// Returns true if the two values differ by at most e3.
 inline bool MathIsEqual(float t1, float u2, float e3)
 {
 	return MAbs(t1 - u2) <= e3;
 }
-
+// Returns the value without its sign, for any numeric type.
 template <class T>
 inline T MathAbs(const T t1)
 {
@@ -97,7 +97,7 @@ inline T MathAbs(const T t1)
 }
 
 bool MValidFloat(float value);
-
+// Returns the arc cosine in radians. Input just outside -1..1 is limited to that range first.
 inline float MACos(const float value)
 {
 	return acosf(MClamp(value, -1.0f, 1.0f));
@@ -116,12 +116,12 @@ inline float MATan(const float pX, const float pY)
 }
 inline int MathWrap(int nValue, int nTotal) { return nValue % nTotal + (nValue < 0 ? nTotal : 0); }
 inline float MathWrapFloat(float fValue, float fTotal) { return fmodf(fValue, fTotal) + (fValue < 0.0f ? fTotal : 0.0f); } // FUNCTION: SHH 0x10261180
-
+// Wraps a value into the range from fBegin to fEnd, as for an angle that has passed a full turn.
 inline float MathWrapRangeFloat(float fValue, float fBegin, float fEnd)
 {
 	return MathWrapFloat(fValue - fBegin, fEnd - fBegin) + fBegin;
 }
-
+// Rounds down to an integer, also for negative values.
 inline int Floor(const float value)
 {
 	int r = (int)value;
@@ -129,7 +129,7 @@ inline int Floor(const float value)
 		return r - 1;
 	return r;
 }
-
+// Rounds up to an integer, also for negative values.
 inline int Ceil(const float value)
 {
 	int r = (int)value;
@@ -214,7 +214,7 @@ inline int Ceil(const float value)
 
 
 
-
+// Returns false if the value is infinite or not a number.
 inline bool MValidFloat(const float value) // FUNCTION: SHH 0x100858f0
 {
 
@@ -263,12 +263,12 @@ inline bool MValidFloat(const float value) // FUNCTION: SHH 0x100858f0
 
 	return false;
 }
-
+// Rounds down to an integer; the same as Floor().
 inline int MFloor(float f)
 {
 	return Floor(f);
 }
-
+// Rounds up to an integer; the same as Ceil().
 inline int MCeiling(float f)
 {
 	return Ceil(f);

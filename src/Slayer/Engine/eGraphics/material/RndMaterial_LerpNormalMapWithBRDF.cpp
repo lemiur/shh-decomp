@@ -21,8 +21,8 @@
 
 
 
-
-
+// Starts with white tints and full normal map and parallax scales for both layers. The blend starts at 0, which
+// shows only the first layer.
 TRndMaterial_LerpNormalMapWithBRDF::TRndMaterial_LerpNormalMapWithBRDF() // FUNCTION: SHH 0x110b3820
 {
 	m_type = RND_MATERIAL_LERPNORMALMAPWITHBRDF;
@@ -43,14 +43,14 @@ TRndMaterial_LerpNormalMapWithBRDF::TRndMaterial_LerpNormalMapWithBRDF() // FUNC
 }
 
 
-
+// The textures are released by the base class; there is nothing else to free.
 TRndMaterial_LerpNormalMapWithBRDF::~TRndMaterial_LerpNormalMapWithBRDF() // FUNCTION: SHH 0x110b3a00
 {
 
 }
 
 
-
+// Loads the M_LNMWBRDF shaders the first time it is called; later calls only count another user.
 void TRndMaterial_LerpNormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x110b3a20
 {
 	LoadMaterialShaders("M_LNMWBRDF");
@@ -58,14 +58,14 @@ void TRndMaterial_LerpNormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x110b3a
 
 
 
-
+// Gives up one use of the M_LNMWBRDF shaders; the last one releases them.
 void TRndMaterial_LerpNormalMapWithBRDF::UnloadShaders() // FUNCTION: SHH 0x110b45d0
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common material settings, then the tints, normal map scale and parallax scale of each of the two
+// layers.
 void TRndMaterial_LerpNormalMapWithBRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110b47d0
 {
 
@@ -88,7 +88,7 @@ void TRndMaterial_LerpNormalMapWithBRDF::LoadFromArchive(TArchive& archive, bool
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Binds all textures except the second layer's two BRDF maps, or sets up a depth or shadow map pass.
 void TRndMaterial_LerpNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110b49b0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -166,7 +166,7 @@ void TRndMaterial_LerpNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110b49b0
 
 
 
-
+// Sets the material's render flags on the renderable and keeps it out of the depth pre-pass.
 void TRndMaterial_LerpNormalMapWithBRDF::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b4f30
 {
 	AttachCommonToRenderable(pRenderable);
@@ -175,7 +175,7 @@ void TRndMaterial_LerpNormalMapWithBRDF::AttachToRenderable(TRndRenderable* pRen
 }
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_LerpNormalMapWithBRDF::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b4f70
 {
 
@@ -195,15 +195,15 @@ void TRndMaterial_LerpNormalMapWithBRDF::DetachFromRenderable(TRndRenderable* pR
 
 
 
-
-
+// Uploads the tints, UV transforms and light counts for one renderable, taking its visual hints into account. A
+// lerp hint replaces the initial blend between the two layers.
 inline void TRndMaterial_LerpNormalMapWithBRDF::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110b57f0
 {
 #define RND_VISUALHINT_PROCESS_LERP
 #include "RndVisualHintProcess.hpp"
 #undef RND_VISUALHINT_PROCESS_LERP
 }
-
+// Draws one renderable with the shaders that fit its geometry type and the lights that reach it.
 void TRndMaterial_LerpNormalMapWithBRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b4f80
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

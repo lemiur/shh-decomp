@@ -18,7 +18,7 @@ inline void SwapEndian2(void* pData) // FUNCTION: SHH 0x100a80c0
 	data[0] = data[1];
 	data[1] = first;
 }
-
+// Reverses the byte order of a 4-byte value in place.
 inline void SwapEndian4(void* pData) // FUNCTION: SHH 0x100a80e0
 {
 	unsigned char* data = static_cast<unsigned char*>(pData);
@@ -29,12 +29,12 @@ inline void SwapEndian4(void* pData) // FUNCTION: SHH 0x100a80e0
 	data[1] = data[2];
 	data[2] = second;
 }
-
+// Reverses the byte order of an unsigned integer in place.
 inline void SwapEndian(unsigned int& data) // FUNCTION: SHH 0x100a8110
 {
 	SwapEndian4(&data);
 }
-
+// Reverses the byte order of a signed integer in place.
 inline void SwapEndian(int& data) // FUNCTION: SHH 0x100a8140
 {
 	SwapEndian4(&data);

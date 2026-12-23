@@ -7,18 +7,18 @@
 
 
 
-
+// Starts with two points that give a value of 1 from time 0 to time 1. The table is not filled yet.
 TModulatorCubic::TModulatorCubic() // FUNCTION: SHH 0x100f6e30
 {
 	spline.AppendKnot(0, 0.0f, 1.0f, 0.0f);
 	spline.AppendKnot(1000, 1.0f, 1.0f, 0.0f);
 }
-
+// Nothing to release; the spline frees its own points.
 TModulatorCubic::~TModulatorCubic() // FUNCTION: SHH 0x100f6f10
 {
 
 }
-
+// Samples the curve, smoothed by a cubic spline, into the table that GetValue() reads.
 void TModulatorCubic::GenerateTable() // FUNCTION: SHH 0x100f72b0
 {
 	spline.InterpolationAxis(2);
@@ -35,18 +35,18 @@ void TModulatorCubic::GenerateTable() // FUNCTION: SHH 0x100f72b0
 
 
 }
-
+// Adds a point at the end of the spline. Points must come in order of x; GenerateTable() applies them.
 void TModulatorCubic::AppendKnot(int nKnot, float x, float y) // FUNCTION: SHH 0x100f6f80
 {
 	spline.AppendKnot(nKnot, x, y, 0.0f);
 }
 
-
+// Removes all points of the spline; the table keeps its values.
 void TModulatorCubic::ClearKnots() // FUNCTION: SHH 0x100f7350
 {
 	spline.ClearKnotList();
 }
-
+// Returns the spline at a time, or 1 if it has no points. The time must not be before the first point.
 float TModulatorCubic::GetSplineValue(float aTime) // FUNCTION: SHH 0x100f7110
 {
 	float y = 1.0f;
@@ -91,12 +91,12 @@ float TModulatorCubic::GetSplineValue(float aTime) // FUNCTION: SHH 0x100f7110
 
 
 }
-
+// Returns the number of points on the cubic spline.
 int TModulatorCubic::GetKnotCount() // FUNCTION: SHH 0x100f7080
 {
 	return spline.GetKnotListSize();
 }
-
+// Reads the position of a point on the cubic spline. Returns false if there is no such point.
 bool TModulatorCubic::GetKnotPos(int index, TVector& vPos) // FUNCTION: SHH 0x100f7090
 {
 	bool bSuccess = false;
@@ -117,7 +117,7 @@ bool TModulatorCubic::GetKnotPos(int index, TVector& vPos) // FUNCTION: SHH 0x10
 
 
 }
-
+// Reads or writes the table and then the points of the cubic spline.
 bool TModulatorCubic::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x100f6fc0
 {
 	bool bSuccess = TModulatorTable::Serialize(aArchive);

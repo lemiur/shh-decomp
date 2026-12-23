@@ -33,7 +33,7 @@ struct TAIDB_AttributeSetRecord;
 
 
 
-
+// An extra named value that designers can attach to an AI record in XML: a number, a yes/no value or a string.
 struct TXMLCustomField
 {
 	enum EFieldType
@@ -73,8 +73,8 @@ struct TXMLCustomField
 
 	const TString& GetAsString() const { ASSERT(m_eFieldType == FIELDTYPE_String); return m_sFieldValue; }
 
-
-
+	// Reads or writes the field's name, type and value. The "Type" text decides which kind of value is stored;
+	// an unknown type asserts.
 	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x106524f0 // The calls and branches agree, but the XML attribute calls leave different inline frame slots.
 	{
 		f.XML_Attr("Type", fieldType);
@@ -119,7 +119,7 @@ struct TXMLCustomField
 
 
 
-
+// Base for AI records that accept custom fields. After loading, a field can be looked up by name.
 struct TXMLCustomFieldContainer
 {
 	TArray<TXMLCustomField> dFields;
@@ -162,7 +162,7 @@ struct TXMLCustomFieldContainer
 
 
 
-
+// Name of one navigation mesh face flag.
 struct TXMLNavmeshFacePropFlag
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -172,7 +172,7 @@ struct TXMLNavmeshFacePropFlag
 
 	TIDString flagName;
 };
-
+// A named group of navigation mesh face flags.
 struct TXMLNavmeshFacePropGroup
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -184,7 +184,7 @@ struct TXMLNavmeshFacePropGroup
 	TString name;
 	TArray<TXMLNavmeshFacePropFlag> dFaceFlags;
 };
-
+// Name of one navigation mesh edge flag.
 struct TXMLNavmeshEdgePropFlag
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -194,7 +194,7 @@ struct TXMLNavmeshEdgePropFlag
 
 	TIDString flagName;
 };
-
+// The list of navigation mesh edge flags.
 struct TXMLNavmeshEdgePropGroup
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -216,7 +216,7 @@ struct TXMLNavmeshEdgePropGroup
 
 
 
-
+// A pair of numbers in XML attributes X and Y, used for a minimum and a maximum.
 struct TAIXMLVector2
 {
 	TAIXMLVector2() : x(0.0f), y(0.0f)
@@ -250,7 +250,7 @@ struct TAIXMLVector2
 
 
 
-
+// XML form of a stimulus type: what an AI can see, hear or otherwise sense, and how strongly it reacts.
 struct TAIXMLStimulusType : public TXMLCustomFieldContainer
 {
 	TAIXMLStimulusType() // FUNCTION: SHH 0x10665b90
@@ -263,7 +263,7 @@ struct TAIXMLStimulusType : public TXMLCustomFieldContainer
 		stimulusType = "";
 		senseType = "";
 	}
-
+	// Reads or writes the stimulus: sense, range, alarm level, build-up and fade rates, and reaction delay.
 	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10664fb0
 	{
 		TXMLCustomFieldContainer::XML_Serialize(f);
@@ -328,7 +328,7 @@ struct TAIXMLStimulusType : public TXMLCustomFieldContainer
 
 
 
-
+// XML list of every stimulus type.
 struct TAIXMLStimulusList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -354,7 +354,7 @@ struct TAIXMLStimulusList
 
 
 
-
+// The stance an AI takes towards one character class, both given by name.
 struct TAIXMLAttributeSetStanceData
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -366,7 +366,7 @@ struct TAIXMLAttributeSetStanceData
 	TString charClass;
 	TString stanceValue;
 };
-
+// The stances of an attribute set towards the character classes.
 struct TAIXMLAttributeSetStanceList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -406,7 +406,7 @@ struct TAIXMLAttributeSetStanceList
 
 
 
-
+// Interface to the attribute sets loaded from XML, so that each game can use its own record type.
 struct TAIXMLAttributeSetList
 {
 	virtual ~TAIXMLAttributeSetList() {}
@@ -415,7 +415,7 @@ struct TAIXMLAttributeSetList
 	virtual int GetNumAttribSets() { return 0; }
 	virtual TAIDB_AttributeSetRecord* GetRecordByIndex(int) = 0;
 };
-
+// Attribute set list that stores its records as type T.
 template <class T>
 struct TAIXMLAttributeSetListBase : public TAIXMLAttributeSetList
 {
@@ -452,7 +452,7 @@ struct TAIXMLAttributeSetListBase : public TAIXMLAttributeSetList
 
 
 
-
+// One action in an action set, given by name.
 struct TAIXMLActionSetEntry
 {
 	TAIXMLActionSetEntry()
@@ -476,7 +476,7 @@ struct TAIXMLActionSetEntry
 
 
 
-
+// The actions that belong to an action set.
 struct TAIXMLActionSetActionList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -493,7 +493,7 @@ struct TAIXMLActionSetActionList
 
 
 
-
+// A named set of AI actions.
 struct TAIXMLActionSet
 {
 	TAIXMLActionSet()
@@ -523,7 +523,7 @@ struct TAIXMLActionSet
 
 
 
-
+// XML list of every action set.
 struct TAIXMLActionSetList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -549,7 +549,7 @@ struct TAIXMLActionSetList
 
 
 
-
+// One goal in a goal set, given by name.
 struct TAIXMLGoalSetEntry
 {
 	TAIXMLGoalSetEntry()
@@ -575,7 +575,7 @@ struct TAIXMLGoalSetEntry
 
 
 
-
+// The goals that belong to a goal set.
 struct TAIXMLGoalSetGoalList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -594,7 +594,7 @@ struct TAIXMLGoalSetGoalList
 
 
 
-
+// A named set of AI goals.
 struct TAIXMLGoalSet
 {
 	TAIXMLGoalSet()
@@ -625,7 +625,7 @@ struct TAIXMLGoalSet
 
 
 
-
+// XML list of every goal set.
 struct TAIXMLGoalSetList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -655,7 +655,7 @@ struct TAIXMLGoalSetList
 
 
 
-
+// XML form of an AI action: its planning cost, when it may be used, and how the character behaves meanwhile.
 struct TAIXMLAction : public TXMLCustomFieldContainer
 {
 	TAIXMLAction() // FUNCTION: SHH 0x10664340
@@ -663,7 +663,7 @@ struct TAIXMLAction : public TXMLCustomFieldContainer
 		  fActionProbability(1.0f), fUpdateRate(0.0f), bHeadTrackTarget(false), bFaceTarget(false), bRequired(false)
 	{
 	}
-
+	// Reads or writes the action: type, class, cost, probability, and awareness and aggression limits.
 	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10663fd0
 	{
 		TXMLCustomFieldContainer::XML_Serialize(f);
@@ -709,7 +709,7 @@ struct TAIXMLAction : public TXMLCustomFieldContainer
 
 
 
-
+// XML list of every AI action.
 struct TAIXMLActionList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -736,7 +736,7 @@ struct TAIXMLActionList
 
 
 
-
+// Name of one sensor to use.
 struct TAIXMLUseSensor
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -757,7 +757,7 @@ struct TAIXMLUseSensor
 
 
 
-
+// List of sensors to use, for a goal or for an attribute set's default sensors.
 struct TAIXMLUseSensorsList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -781,7 +781,7 @@ struct TAIXMLUseSensorsList
 
 
 
-
+// XML form of an AI goal: how relevant it is, when it may activate, and which sensors it uses.
 struct TAIXMLGoal : public TXMLCustomFieldContainer
 {
 	TAIXMLGoal() // FUNCTION: SHH 0x10663150
@@ -790,7 +790,7 @@ struct TAIXMLGoal : public TXMLCustomFieldContainer
 	{
 	}
 
-
+	// Reads or writes the goal: relevance, chance and timing, awareness and aggression limits, and sensors.
 	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10662290
 	{
 		TXMLCustomFieldContainer::XML_Serialize(f);
@@ -842,7 +842,7 @@ struct TAIXMLGoal : public TXMLCustomFieldContainer
 
 
 
-
+// XML list of every AI goal.
 struct TAIXMLGoalList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -868,7 +868,7 @@ struct TAIXMLGoalList
 
 
 
-
+// Name of one stimulus type that a sensor reacts to.
 struct TAIXMLSensorStimulusType
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -889,7 +889,7 @@ struct TAIXMLSensorStimulusType
 
 
 
-
+// The stimulus types a sensor reacts to.
 struct TAIXMLSensorStimulusTypeList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -907,7 +907,7 @@ struct TAIXMLSensorStimulusTypeList
 
 
 
-
+// XML form of an AI sensor: how often it updates and which stimuli it picks up.
 struct TAIXMLSensor : public TXMLCustomFieldContainer
 {
 	TAIXMLSensor() // FUNCTION: SHH 0x10667550
@@ -915,7 +915,7 @@ struct TAIXMLSensor : public TXMLCustomFieldContainer
 	{
 	}
 
-
+	// Reads or writes the sensor: type and class, update rate, hint type, info bound type and stimuli.
 	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x106667b0
 	{
 		TXMLCustomFieldContainer::XML_Serialize(f);
@@ -945,7 +945,7 @@ struct TAIXMLSensor : public TXMLCustomFieldContainer
 
 
 
-
+// XML list of every AI sensor.
 struct TAIXMLSensorList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -972,7 +972,7 @@ struct TAIXMLSensorList
 
 
 
-
+// One activity in an activity set, given by name.
 struct TAIXMLActivitySetEntry
 {
 	TAIXMLActivitySetEntry()
@@ -998,7 +998,7 @@ struct TAIXMLActivitySetEntry
 
 
 
-
+// The activities that belong to an activity set.
 struct TAIXMLActivitySetActivityList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -1017,7 +1017,7 @@ struct TAIXMLActivitySetActivityList
 
 
 
-
+// A named set of AI activities.
 struct TAIXMLActivitySet
 {
 	TAIXMLActivitySet()
@@ -1048,7 +1048,7 @@ struct TAIXMLActivitySet
 
 
 
-
+// XML list of every activity set.
 struct TAIXMLActivitySetList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)
@@ -1077,7 +1077,7 @@ struct TAIXMLActivitySetList
 
 
 
-
+// XML form of an AI activity: its type, priority, update rate and timeout.
 struct TAIXMLActivity : public TXMLCustomFieldContainer
 {
 	TAIXMLActivity() // FUNCTION: SHH 0x10661840
@@ -1117,7 +1117,7 @@ struct TAIXMLActivity : public TXMLCustomFieldContainer
 
 
 
-
+// XML list of every AI activity.
 struct TAIXMLActivityList
 {
 	void XML_Serialize(TXMLPropertyFormatter& f)

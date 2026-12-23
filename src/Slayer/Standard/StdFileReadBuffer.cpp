@@ -35,7 +35,7 @@ TDiscAccessBufferBlock TDiscAccessBufferPool::m_pool[BUFFER_NUM_BLOCKS];
 
 
 
-
+// Starts as a free block that is not in the free list yet.
 TDiscAccessBufferBlock::TDiscAccessBufferBlock() // FUNCTION: SHH 0x10c9e870
 	: m_pNextFree(0), m_id(-1)
 {
@@ -44,7 +44,7 @@ TDiscAccessBufferBlock::TDiscAccessBufferBlock() // FUNCTION: SHH 0x10c9e870
 
 
 
-
+// Marks the block as in use, under an id that was not used before.
 void TDiscAccessBufferBlock::Reserve(unsigned int id) // FUNCTION: SHH 0x10c9e8a0
 {
 	m_id = id;
@@ -53,7 +53,7 @@ void TDiscAccessBufferBlock::Reserve(unsigned int id) // FUNCTION: SHH 0x10c9e8a
 
 
 
-
+// Marks the block as free; putting it back in the free list is up to the pool.
 void TDiscAccessBufferBlock::Release() // FUNCTION: SHH 0x10c9e8c0
 {
 	m_id = -1;
@@ -63,7 +63,7 @@ void TDiscAccessBufferBlock::Release() // FUNCTION: SHH 0x10c9e8c0
 
 
 
-
+// Puts all 32 blocks of 64 KB into the free list.
 TDiscAccessBufferPool::TDiscAccessBufferPool() // FUNCTION: SHH 0x10c9e8e0
 {
 	m_pFreeList = m_pool;
@@ -81,8 +81,8 @@ TDiscAccessBufferPool::TDiscAccessBufferPool() // FUNCTION: SHH 0x10c9e8e0
 
 
 
-
-
+// Takes a block from the pool and returns its memory; id receives the number that ReleaseBlock() needs. There
+// is no recovery when the pool is empty: it asserts, prints a message and then uses a null pointer.
 unsigned char* TDiscAccessBufferPool::RequestBlock(int& id) // FUNCTION: SHH 0x10c9e960
 {
 
@@ -99,8 +99,8 @@ unsigned char* TDiscAccessBufferPool::RequestBlock(int& id) // FUNCTION: SHH 0x1
 }
 
 
-
-
+// Gives a block back to the pool, at the end of the free list. An id of -1 means that there is no block to give
+// back.
 void TDiscAccessBufferPool::ReleaseBlock(int id) // FUNCTION: SHH 0x10c9ea60
 {
 	if (id == -1)

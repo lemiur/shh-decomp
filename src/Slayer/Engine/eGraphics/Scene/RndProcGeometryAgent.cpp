@@ -29,13 +29,13 @@ static const unsigned int RND_GEOMETRY_BLEND_SHAPES = 0x400;
 static const unsigned int RND_GEOMETRY_CLOTH = 0x800;
 #include "RndClothMesh.h"
 #include "System/RndDisplayManager.h"
-
+// One entry in the list of models whose capsules cloth can collide with.
 struct TRndCapsuleContainer
 {
 	TRndModel* m_pModel;
 	TRndCapsuleContainer* m_pNext;
 };
-
+// One cloth mesh that waits for its simulation step in this frame.
 struct TRndClothDeferredJob
 {
 	TRndClothMesh* m_pMesh;
@@ -70,21 +70,21 @@ static TRndClothDeferredJob** s_ppClothJobs = &s_pClothBatch;
 
 
 
-
+// Takes the nodes of the "already processed" hash tables from the per-frame stack pool.
 static void* AllocHashNode(int nSize) // static: not in the PC map
 {
 	return TRndStackPool::Alloc(nSize, RND_MEM_ALIGN_4);
 }
 
 
-
+// Does nothing: hash nodes live in the stack pool and go away with it.
 static void DeleteHashNode(void* pDeallocate, int nSize) // static: not in the PC map
 {
 
 }
 
-
-
+// Reserves 48 input lists and room for 16 copied lists. The first agent also creates the shared hash tables and
+// the first bank of scratch vertex buffers.
 TRndProcGeometryAgent::TRndProcGeometryAgent() // FUNCTION: SHH 0x11120790
 {
 	if (s_numInstances == 0)
@@ -135,7 +135,7 @@ TRndProcGeometryAgent::TRndProcGeometryAgent() // FUNCTION: SHH 0x11120790
 }
 
 
-
+// Frees the copied input lists. The last agent also frees the shared hash tables and all vertex buffer banks.
 TRndProcGeometryAgent::~TRndProcGeometryAgent() // FUNCTION: SHH 0x111209f0
 {
 	if (--s_numInstances == 0)
@@ -173,8 +173,8 @@ TRndProcGeometryAgent::~TRndProcGeometryAgent() // FUNCTION: SHH 0x111209f0
 
 }
 
-
-
+// Empties all scratch banks and switches to the next of the two buffers in each bank, so that the buffers of
+// the previous frame are left alone. Also forgets which meshes were already processed.
 void TRndProcGeometryAgent::BeginFrame() // FUNCTION: SHH 0x11120c00
 {
 	for (unsigned int i = 0; i < s_numBanks; ++i)
@@ -225,8 +225,8 @@ void TRndProcGeometryAgent::BeginFrame() // FUNCTION: SHH 0x11120c00
 
 
 
-
-
+// Stores a sync fence for each bank used in this frame. The fence is always 0 here, so nothing ever waits for
+// the graphics card.
 void TRndProcGeometryAgent::EndFrame() // FUNCTION: SHH 0x11120c70
 {
 	unsigned int syncFence = 0;
@@ -243,7 +243,7 @@ void TRndProcGeometryAgent::EndFrame() // FUNCTION: SHH 0x11120c70
 
 }
 
-
+// Releases the vertex buffer through the resource manager.
 TRndProcGeometryVtxBank::TProcVtxBuffer::~TProcVtxBuffer() // FUNCTION: SHH 0x11120cd0
 {
 	if (m_pBuffer)
@@ -272,7 +272,7 @@ void TRndProcGeometryAgent::OnMapUnload() // FUNCTION: SHH 0x11120d00
 
 }
 
-
+// Adds a bank of scratch vertex buffers; returns false if the limit is reached or a buffer can't be made.
 bool TRndProcGeometryAgent::AddBank() // FUNCTION: SHH 0x11120db0
 {
 	ASSERTMSG(s_numBanks < MAX_NUM_PROC_GEOMETRY_VTX_BANKS, TString("Run out of proc geometry vtx banks"));
@@ -301,8 +301,8 @@ bool TRndProcGeometryAgent::AddBank() // FUNCTION: SHH 0x11120db0
 
 }
 
-
-
+// Reserves space for vertices in one of this frame's scratch buffers and adds a bank if all are full. Returns
+// false if there is no room; the caller gets the buffer and the offset, and never frees them.
 bool TRndProcGeometryAgent::AllocateScratchSpace(unsigned int sizeToAllocate, TRndVertexBufferResource** resultHandle, unsigned int& resultOffset) // FUNCTION: SHH 0x11121000
 {
 	for (unsigned int bankIdx = 0; bankIdx < s_numBanks; ++bankIdx)
@@ -360,8 +360,8 @@ bool TRndProcGeometryAgent::AllocateScratchSpace(unsigned int sizeToAllocate, TR
 	return false;
 }
 
-
-
+// Gives the geometry a place in a scratch vertex buffer for this frame, so that its vertices can be rewritten.
+// Returns false if there is no room.
 bool TRndProcGeometryAgent::PrepareGeometryBuffers(TRndGeometry* pGeometry) // FUNCTION: SHH 0x111212f0
 {
 	unsigned int sizeToAllocate = pGeometry->m_pVtxStreams[0].m_vtxSize * pGeometry->m_numVtx;
@@ -369,8 +369,8 @@ bool TRndProcGeometryAgent::PrepareGeometryBuffers(TRndGeometry* pGeometry) // F
 	return bSuccess;
 }
 
-
-
+// Applies the active blend shapes (such as facial expressions) to the mesh's geometries, in scratch buffers.
+// Returns true if at least one geometry was changed.
 bool TRndProcGeometryAgent::ProcessMeshBlendShapes(TRndMesh* pMesh) // FUNCTION: SHH 0x11121340
 {
 	bool applied = false;
@@ -412,7 +412,7 @@ bool TRndProcGeometryAgent::ProcessMeshBlendShapes(TRndMesh* pMesh) // FUNCTION:
 }
 
 
-
+// Points geometries with blend shapes or cloth back at their original, unmodified vertex buffers.
 void TRndProcGeometryAgent::ResetMeshVertexBuffers(TRndMesh* pMesh) // FUNCTION: SHH 0x111213d0
 {
 	for (unsigned int i = 0; i < pMesh->m_numGeometries; ++i)
@@ -434,8 +434,8 @@ void TRndProcGeometryAgent::ResetMeshVertexBuffers(TRndMesh* pMesh) // FUNCTION:
 
 }
 
-
-
+// Queues a cloth mesh for simulation and moves its attachment points along with the parent. If the parent moved
+// more than 8 units on any axis since last time, the cloth is reset and teleported, not dragged.
 void TRndProcGeometryAgent::ProcessClothMesh(TRndMeshStatic* pMesh) // FUNCTION: SHH 0x11121450
 {
 	TRndGeometry* pGeometry = pMesh->m_pGeometries;
@@ -552,7 +552,7 @@ void TRndProcGeometryAgent::ProcessClothMesh(TRndMeshStatic* pMesh) // FUNCTION:
 
 
 
-
+// Does nothing.
 void TRndProcGeometryAgent::ProcessDeferredSkinning() // FUNCTION: SHH 0x11121700
 {
 
@@ -610,7 +610,7 @@ void TRndProcGeometryAgent::ProcessDeferredSkinning() // FUNCTION: SHH 0x1112170
 }
 
 
-
+// Does nothing; meshes are not skinned here.
 void TRndProcGeometryAgent::ProcessSkinning(TRndMeshStatic* pMesh) // FUNCTION: SHH 0x11121710
 {
 	const TRndDynamicRenderable* pTransformParent = pMesh->m_pTransformParent; // NOTE: The PC build reads the parent even though the skinning code is compiled out.
@@ -699,7 +699,7 @@ void TRndProcGeometryAgent::ProcessSkinning(TRndMeshStatic* pMesh) // FUNCTION: 
 }
 
 
-
+// Queues the capsules of the mesh's parent model, once per frame, so that cloth can collide with them.
 void TRndProcGeometryAgent::ProcessCapsules(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11121730
 {
 	const TRndDynamicRenderable* pParent = pRenderable->m_pTransformParent;
@@ -731,7 +731,7 @@ void TRndProcGeometryAgent::ProcessCapsules(TRndRenderable* pRenderable) // FUNC
 
 }
 
-
+// Writes the vertices of all queued cloth meshes to scratch vertex buffers, ready for drawing.
 void TRndProcGeometryAgent::UpdateClothRenderableData() // FUNCTION: SHH 0x11121810
 {
 	TRndClothDeferredJob* pJob = s_pClothBatch;
@@ -872,14 +872,14 @@ void TRndProcGeometryAgent::UpdateClothRenderableData() // FUNCTION: SHH 0x11121
 
 
 
-
+// Returns true if this object's blend shapes or cloth were already updated in this frame.
 bool TRndProcGeometryAgent::CheckProcessed(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11121a00
 {
 	return s_pRenderablesProcessed->Contains(reinterpret_cast<unsigned int>(pRenderable) >> 4, pRenderable);
 }
 
-
-
+// Updates the blend shapes and cloth of all meshes in the input lists, each mesh once per frame. The cloth
+// meshes are queued first and then simulated together. Clears the input lists at the end.
 void TRndProcGeometryAgent::Execute() // FUNCTION: SHH 0x11121a40
 {
 	TRndSceneList* pFirstList = m_pInputLists[0];

@@ -45,12 +45,12 @@
 
 
 
-
+// Starts without a destination; the action allows attacks on the way, the state itself doesn't yet.
 TAIStateGoto::TAIStateGoto() // FUNCTION: SHH 0x106d56d0
 	: m_hDestHint(0), m_hDestObject(0), m_bStateAllowAttacking(false), m_bActionAllowAttacking(true), m_fNextTacticsCheckTime(0.0f) {
 
 }
-
+// Has nothing to release beyond the members.
 TAIStateGoto::~TAIStateGoto() // FUNCTION: SHH 0x106d5730
 {
 }
@@ -62,7 +62,7 @@ TAIStateGoto::~TAIStateGoto() // FUNCTION: SHH 0x106d5730
 
 
 
-
+// Attaches the state to an AI and clears any old destination.
 bool TAIStateGoto::Initialize(TAI* pAI) // FUNCTION: SHH 0x106d5790
 {
 	if (!Parent::Initialize(pAI))
@@ -85,7 +85,7 @@ bool TAIStateGoto::Initialize(TAI* pAI) // FUNCTION: SHH 0x106d5790
 
 
 
-
+// Cancels the move and clears the AI's destination hint.
 void TAIStateGoto::Uninitialize() // FUNCTION: SHH 0x106d5820
 {
 	m_pAI->GetBrain()->Set_NavStatus(NAV_Unset);
@@ -101,9 +101,9 @@ void TAIStateGoto::Uninitialize() // FUNCTION: SHH 0x106d5820
 
 
 
-
-
-
+// Follows the progress of the move. On arrival the state is complete and the destination hint is told; if the
+// move fails or is cancelled, the state fails. On the way it keeps up with a destination object or hint that
+// moves, and fails if the hint no longer makes tactical sense, which is checked every 2 seconds.
 void TAIStateGoto::Update() // FUNCTION: SHH 0x106d58b0
 {
 
@@ -224,14 +224,14 @@ void TAIStateGoto::Update() // FUNCTION: SHH 0x106d58b0
 
 
 
-
+// Creates a new goto state; the destination of this one is not copied.
 TAIStateBase* TAIStateGoto::Clone() // FUNCTION: SHH 0x106d5de0
 {
 
 	TAIStateGoto* pState = new TAIStateGoto;
 	return pState;
 }
-
+// Sends the AI to a hint and claims it. Complete at once if already there; fails if the hint is refused.
 void TAIStateGoto::SetDestHint(unsigned int hHint) // FUNCTION: SHH 0x106d5e60
 {
 
@@ -290,7 +290,7 @@ void TAIStateGoto::SetDestHint(unsigned int hHint) // FUNCTION: SHH 0x106d5e60
 			m_eStateStatus = STATESTATUS_Failed;
 		}
 	} }
-
+// Lets the action allow or forbid attacks on the way; the state's own rules are checked again too.
 void TAIStateGoto::SetAllowAttacking(bool bAllow) // FUNCTION: SHH 0x106d60e0
 {
 	m_bActionAllowAttacking = bAllow;
@@ -300,7 +300,7 @@ void TAIStateGoto::SetAllowAttacking(bool bAllow) // FUNCTION: SHH 0x106d60e0
 	IAIHint* pHint = static_cast<IAIHint*>(TGO::GetObject(m_hDestHint, false));
 	m_bStateAllowAttacking = AllowAttackMovement(pHint);
 }
-
+// Like SetDestHint(), but asks for a place that fits the cover flags and the AI's current target.
 void TAIStateGoto::SetDestHintCombat(unsigned int hCover, unsigned int coverFlags, bool bStillInHint) // FUNCTION: SHH 0x106d6120
 {
 
@@ -408,12 +408,12 @@ void TAIStateGoto::SetDestHintCombat(unsigned int hCover, unsigned int coverFlag
 			m_eStateStatus = STATESTATUS_Failed;
 		}
 	} }
-
+// Sets how fast the AI should move on its way.
 void TAIStateGoto::SetUrgency(EAIMoveUrgency eUrgency) // FUNCTION: SHH 0x106d64f0
 {
 	m_pAI->GetBrain()->Set_MovementUrgency(eUrgency);
 }
-
+// Makes the AI face in the direction set by its destination hint, or in no special direction.
 void TAIStateGoto::SetEnforceFacing(bool bEnforceFacing) // FUNCTION: SHH 0x106d6520
 {
 	if (bEnforceFacing)
@@ -428,7 +428,7 @@ void TAIStateGoto::SetEnforceFacing(bool bEnforceFacing) // FUNCTION: SHH 0x106d
 		m_pAI->GetBrain()->Set_FaceObject(0);
 	}
 }
-
+// Starts the move to vDest plus vOffset. The AI leaves its current hint, unless bStillInHint is set.
 void TAIStateGoto::SetDestPosition(const TVector& vDest, const TVector& vOffset, bool bStillInHint) // FUNCTION: SHH 0x106d65b0
 {
 
@@ -457,7 +457,7 @@ void TAIStateGoto::SetDestPosition(const TVector& vDest, const TVector& vOffset,
 
 	m_bStateAllowAttacking = AllowAttackMovement(0);
 }
-
+// Starts the move to an object, leaving the hint the AI stands at. Does nothing if the object is gone.
 void TAIStateGoto::SetDestObject(unsigned int hObject, const TVector& vOffset) // FUNCTION: SHH 0x106d6680
 {
 
@@ -486,7 +486,7 @@ void TAIStateGoto::SetDestObject(unsigned int hObject, const TVector& vOffset) /
 		SetDestPosition(m_vDestPos, vOffset, false);
 	}
 }
-
+// Tells the destination hint, if there is one, that the AI has arrived.
 void TAIStateGoto::NotifyHintOfArrival() // FUNCTION: SHH 0x106d6750
 {
 
@@ -512,12 +512,12 @@ void TAIStateGoto::NotifyHintOfArrival() // FUNCTION: SHH 0x106d6750
 
 
 
-
+// Sets how far a moving destination may move before the path is calculated again.
 void TAIStateGoto::SetDynamicRepathThreshold(float fThreshold) // FUNCTION: SHH 0x106d67a0
 {
 	m_pAI->GetBrain()->Set_DynamicRepathThreshold(fThreshold);
 }
-
+// Sets how close the AI must get for the move to count as finished.
 void TAIStateGoto::SetDistanceThreshold(float fThreshold) // FUNCTION: SHH 0x106d67d0
 {
 	m_pAI->GetBrain()->Set_DestDistanceThreshold(fThreshold);
@@ -531,12 +531,12 @@ void TAIStateGoto::SetDistanceThreshold(float fThreshold) // FUNCTION: SHH 0x106
 
 
 
-
+// Returns true if the AI is within fThreshold of the position.
 bool TAIStateGoto::IsAtDest(const TVector& vDest, float fThreshold) // FUNCTION: SHH 0x106d6800
 {
 	return TAITools::DistanceWithinThreshold(m_pAI, m_pAI->GetPosition(), vDest, fThreshold);
 }
-
+// Does nothing: a move ends when the AI arrives or fails, not when a script says so.
 void TAIStateGoto::NotifyActionComplete() // FUNCTION: SHH 0x106d6840
 {
 
@@ -550,8 +550,8 @@ void TAIStateGoto::NotifyActionComplete() // FUNCTION: SHH 0x106d6840
 
 
 
-
-
+// Returns false if the enemy is too close for ranged attacks, or if a script sent the AI to this hint and the
+// hint forbids attacks on the way there.
 bool TAIStateGoto::AllowAttackMovement(IAIHint* pHint) const // FUNCTION: SHH 0x106d6850
 {
 

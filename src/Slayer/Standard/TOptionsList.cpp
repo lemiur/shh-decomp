@@ -7,14 +7,14 @@
 #include "StdMem_Track.h"
 #include "StdSimple.h"
 
-
+// Starts with an empty list.
 TOptionsList::TOptionsList() // FUNCTION: SHH 0x100bf010
 {
 	m_nUserData = 0;
 }
 
-
-
+// Copies every option of the other list. The copies hold their own values and no longer point at the variables
+// that the originals edit.
 TOptionsList::TOptionsList(const TOptionsList& list) // FUNCTION: SHH 0x100bf080
 {
 	m_nUserData = list.m_nUserData;
@@ -28,21 +28,21 @@ TOptionsList::TOptionsList(const TOptionsList& list) // FUNCTION: SHH 0x100bf080
 	}
 }
 
-
+// Deletes all options in the list.
 TOptionsList::~TOptionsList() // FUNCTION: SHH 0x100bf1a0
 {
 	CRASH_TRACE();
 	CleanUp();
 }
 
-
+// Deletes all options and leaves the list empty.
 void TOptionsList::CleanUp() // FUNCTION: SHH 0x100bf240
 {
 	CRASH_TRACE();
 	ClearAndDelete(*this);
 }
 
-
+// Loads the options from an XML tree or saves them to it. Groups become branches; saving clears the tree first.
 void TOptionsList::Serialize(CXMLTree* pTree, bool bLoad) // FUNCTION: SHH 0x100bf2c0
 {
 	CRASH_TRACE();
@@ -82,7 +82,7 @@ void TOptionsList::Serialize(CXMLTree* pTree, bool bLoad) // FUNCTION: SHH 0x100
 		}
 	}
 }
-
+// Reads name and value lines and skips unknown names. An empty value shifts all the pairs that follow it.
 void TOptionsList::LoadFromString(const TString& str) // FUNCTION: SHH 0x100bf650
 {
 	CRASH_TRACE();
@@ -104,8 +104,8 @@ void TOptionsList::LoadFromString(const TString& str) // FUNCTION: SHH 0x100bf65
 
 
 
-
-
+// Appends each option to the string as a name line and a value line. Options that still have the value they
+// have in the defaults list are left out unless bSaveDefaults is set. Both lists must have the same order.
 void TOptionsList::StoreToString(TString& result, TOptionsList& defaults, bool bSaveDefaults) // FUNCTION: SHH 0x100bf7b0
 {
 	CRASH_TRACE();
@@ -124,7 +124,7 @@ void TOptionsList::StoreToString(TString& result, TOptionsList& defaults, bool b
 	}
 }
 
-
+// Restores option values from the hex text that StoreToHexDump() produces.
 void TOptionsList::LoadFromHexDump(const TString& hexDump) // FUNCTION: SHH 0x100bfa00
 {
 	CRASH_TRACE();
@@ -132,7 +132,7 @@ void TOptionsList::LoadFromHexDump(const TString& hexDump) // FUNCTION: SHH 0x10
 	LoadFromString(strDecoded);
 }
 
-
+// Like StoreToString(), but encodes the string as hex digits. The options argument is the list of defaults.
 void TOptionsList::StoreToHexDump(TString& result, TOptionsList& options, bool bSaveDefaults) // FUNCTION: SHH 0x100bfaa0
 {
 	CRASH_TRACE();
@@ -140,7 +140,7 @@ void TOptionsList::StoreToHexDump(TString& result, TOptionsList& options, bool b
 	result = result.ToHexDump();
 }
 
-
+// Finds an option by name, trying the given index first. Returns null when there is no such option.
 TOption* TOptionsList::FindOption(const TString& name, bool bCaseSensitive, int index) // FUNCTION: SHH 0x100bfb60
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
@@ -186,8 +186,8 @@ TOption* TOptionsList::FindOption(const TString& name, bool bCaseSensitive, int 
 
 
 
-
-
+// Merges another list into this one. An option in both lists keeps only the flags they share, and is marked as
+// having multiple values when the values differ. Options that exist only in the other list are added as copies.
 void TOptionsList::MergeList(TOptionsList& list) // FUNCTION: SHH 0x100bfdb0
 {
 	CRASH_TRACE();
@@ -211,7 +211,7 @@ void TOptionsList::MergeList(TOptionsList& list) // FUNCTION: SHH 0x100bfdb0
 	}
 }
 
-
+// Opens a group: the options added from here to the matching Opt_AddGroupPop() belong to it.
 TOption_GroupPush* TOptionsList::Opt_AddGroupPush(TString name, int flags) // FUNCTION: SHH 0x100bff60
 {
 	CRASH_TRACE();
@@ -224,7 +224,7 @@ TOption_GroupPush* TOptionsList::Opt_AddGroupPush(TString name, int flags) // FU
 	return pGroupOption;
 }
 
-
+// Closes a group. The marker's name is the group name with a dot in front, which Serialize() checks.
 TOption_GroupPop* TOptionsList::Opt_AddGroupPop(TString name, int flags) // FUNCTION: SHH 0x100c00a0
 {
 	CRASH_TRACE();
@@ -237,7 +237,7 @@ TOption_GroupPop* TOptionsList::Opt_AddGroupPop(TString name, int flags) // FUNC
 	return pGroupPopOpt;
 }
 
-
+// Opens a group that is itself a drop list: the chosen string is stored in the given variable.
 TOption_FilterGroupPush* TOptionsList::Opt_AddFilterGroupPush(TString name, TString& data, TArray<TString>& aDropStringArray, int flags) // FUNCTION: SHH 0x100c0210
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
@@ -490,7 +490,7 @@ TOption_IntDropList* TOptionsList::Opt_AddIntDropList(TString name, int& data, T
 	Add(pIntDropListOpt);
 	return pIntDropListOpt;
 }
-
+// Same as above, for a C array of names that ends with a null pointer.
 TOption_IntDropList* TOptionsList::Opt_AddIntDropList(TString name, int& data, const char* const* names, int flags) // FUNCTION: SHH 0x100c1c10
 {
 	TArray<TString> aDropStringArray;
@@ -501,7 +501,7 @@ TOption_IntDropList* TOptionsList::Opt_AddIntDropList(TString name, int& data, c
 	return Opt_AddIntDropList(name, data, aDropStringArray, flags);
 }
 
-
+// Adds a drop list that shows names but stores the value that belongs to the chosen name.
 TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name, unsigned int& data, const TArray<TString>& aDropStringArray, const TArray<unsigned int>& aValueArray, int flags) // FUNCTION: SHH 0x100c1d00
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
@@ -516,7 +516,7 @@ TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name
 	Add(pNewOption);
 	return pNewOption;
 }
-
+// Same as above, for C arrays; the array of names ends with a null pointer and sets the length of both.
 TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name, unsigned int& data, const char* const* names, const unsigned int* values, int flags) // FUNCTION: SHH 0x100c1e60
 {
 	TArray<TString> aDropStringArray;
@@ -530,7 +530,7 @@ TOption_NamedValueDropList* TOptionsList::Opt_AddNamedValueDropList(TString name
 }
 
 
-
+// Adds a file name option. The extension, filter and start path are meant for the file dialog that edits it.
 TOption_File* TOptionsList::Opt_AddFile(TString name, TString& data, TString extension, TString filter, TString path, int flags) // FUNCTION: SHH 0x100c1f90
 {
 	CRASH_TRACE(); CRASH_TRACE_LABEL(*name);
@@ -590,7 +590,7 @@ TOption* TOptionsList::Opt_AddMod(TString name, TMinMax& data, float minValue, f
 
 
 
-
+// Adds an on/off option for the bits of an integer that are set in the mask. The other bits stay untouched.
 TOption_FlagBit* TOptionsList::Opt_AddFlagBit(TString name, unsigned int& data, unsigned int mask, int flags) // FUNCTION: SHH 0x100c26a0
 {
 	CRASH_TRACE();
@@ -606,7 +606,7 @@ TOption_FlagBit* TOptionsList::Opt_AddFlagBit(TString name, unsigned int& data, 
 	return pOption;
 }
 
-
+// Adds an option that edits a minimum and maximum aspect ratio as one value.
 TOption_AspectRatio* TOptionsList::Opt_AddAspectRatioMod(TString name, TMinMax& data, int flags) // FUNCTION: SHH 0x100c2800
 {
 	TOption_AspectRatio* pAspectRatio = new TOption_AspectRatio;
@@ -633,7 +633,7 @@ TOption_SpinOffset* TOptionsList::Opt_AddSpinOffset(TString name, TVector& data,
 	Add(pOption);
 	return pOption;
 }
-
+// Adds a color gradient editor for an array of colors. It works on the caller's variables directly.
 TOption_ColorGradient* TOptionsList::Opt_AddColorGradient(TString name, TColor* pColors, int* pColorCount, bool* pEnabled, TColor* pDefaults, int flags) // FUNCTION: SHH 0x100c29e0
 {
 	TOption_ColorGradient* pOption = new TOption_ColorGradient;

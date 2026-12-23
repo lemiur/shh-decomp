@@ -43,8 +43,8 @@ int g_memAllocs = 0;
 int g_memFrees = 0;
 
 
-
-
+// Memory accounting state of one thread: the current category, which all its new memory is counted under, the
+// stack of earlier categories, and the refinement number (which resource is being loaded).
 struct TThreadMemCategoryStat
 {
 	TThreadMemCategoryStat* pNext;
@@ -65,7 +65,7 @@ struct TThreadMemCategoryStat
 	short currentCategoryLocked;
 	void Init(TMemoryCategory* pCategory);
 };
-
+// All memory accounting: up to 256 categories, the state of up to 8 threads, and the totals and peaks.
 struct TMemCategoryStats
 {
 	TThreadMemCategoryStat ThreadMemStats[8];
@@ -83,7 +83,7 @@ struct TMemCategoryStats
 	bool bTooManyThreads;
 	TMemCategoryStats();
 };
-
+// Resets the record for a new thread, with pCategory as the current category.
 inline void TThreadMemCategoryStat::Init(TMemoryCategory* pCategory) // FUNCTION: SHH 0x100fce50
 {
 	pMemCategoryCur = pCategory;
@@ -119,7 +119,7 @@ TMemCategoryStats s_MemCategoryStats; // GLOBAL: SHH 0x11a651c8
 
 float g_timeDiskSerialize = 0.0f;
 TMemCategoryNode* pMemList = 0; // GLOBAL: SHH 0x11a651b8
-
+// Starts with "Uncategorized" as the only category and with no known threads.
 inline TMemCategoryStats::TMemCategoryStats() // FUNCTION: SHH 0x100fced0
 {
 	pThreadMemStatList = 0;
@@ -164,8 +164,8 @@ inline TMemCategoryStats::TMemCategoryStats() // FUNCTION: SHH 0x100fced0
 
 
 
-
-
+// Forgets the memory accounting state of a thread that has ended, so that its slot becomes free. The records
+// after it move down one place and the list is linked again. Other thread events are ignored.
 void ThreadNotifyCallback(const TThreadInfo& info, eThreadManagerNotifyType type) // FUNCTION: SHH 0x100fcfe0
 {
 	if (type == ThreadManager_NotifyThreadExit)
@@ -200,8 +200,8 @@ void ThreadNotifyCallback(const TThreadInfo& info, eThreadManagerNotifyType type
 
 
 
-
-
+// Returns the memory accounting state of the calling thread and creates it on first use. The record moves to
+// the front of the list, so the next search is short. Returns null if 8 other threads are already known.
 static TThreadMemCategoryStat* GetThreadMemCategoryStatsPtr() // FUNCTION: SHH 0x100fd170 static GetThreadMemCategoryStatsPtr
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
@@ -266,8 +266,8 @@ static TThreadMemCategoryStat* GetThreadMemCategoryStatsPtr() // FUNCTION: SHH 0
 }
 
 
-
-
+// With true, counts the thread's new memory under "Strings" until the call with false, which restores the
+// previous category. Only one earlier category is remembered, so the calls must not be nested.
 void Mem_Cat_SetStrings(bool status) // FUNCTION: SHH 0x100fede0
 {
 	TThreadMemCategoryStat* pThreadStats = GetThreadMemCategoryStatsPtr();
@@ -300,9 +300,9 @@ void Mem_Cat_SetStrings(bool status) // FUNCTION: SHH 0x100fede0
 
 
 
-
-
-
+// With true, counts the thread's new memory under "Strings(ID)" until the call with false, which restores the
+// previous category. It shares the remembered category with Mem_Cat_SetStrings(), so the two must not be nested
+// in each other.
 void Mem_Cat_SetIdStrings(bool status) // FUNCTION: SHH 0x100feeb0
 {
 	TThreadMemCategoryStat* pThreadStats = GetThreadMemCategoryStatsPtr();
@@ -354,22 +354,22 @@ void Mem_Cat_SetIdStrings(bool status) // FUNCTION: SHH 0x100feeb0
 
 
 
-
-
+// Returns the budget group (art, audio, code and so on) of the category with this index. The index is not
+// checked.
 TMemoryGroup Mem_GetCategoryGroup(short CategoryIndex) // FUNCTION: SHH 0x100fd2d0
 {
 	return s_MemCategoryStats.dMemCategory_Buffer[CategoryIndex].group;
 }
 
 
-
+// Returns the name of the category with this index. The index is not checked.
 const char* Mem_GetCategoryName(short CategoryIndex) // FUNCTION: SHH 0x100fd2f0
 {
 	return s_MemCategoryStats.dMemCategory_Buffer[CategoryIndex].pName;
 }
 
-
-
+// Returns the category that the calling thread's memory is now counted under, or "Uncategorized" if the thread
+// could not be registered.
 TMemoryCategory* Mem_GetCurrentCategory() // FUNCTION: SHH 0x100fd310
 {
 	TThreadMemCategoryStat* pThread = GetThreadMemCategoryStatsPtr();
@@ -382,8 +382,8 @@ TMemoryCategory* Mem_GetCurrentCategory() // FUNCTION: SHH 0x100fd310
 
 }
 
-
-
+// Returns the calling thread's refinement number, which tells the memory of one loaded resource from that of
+// another. 0 means none.
 short Mem_GetCurrentRefinementCategory() // FUNCTION: SHH 0x100fd330
 {
 	TThreadMemCategoryStat* pThread = GetThreadMemCategoryStatsPtr();
@@ -414,36 +414,36 @@ static int s_numHeapTrackNodes = 0;
 
 
 
-
-
+// Makes a failed allocation return null instead of aborting the game. This is a simple switch, not a stack, so
+// nested calls are not counted.
 void Mem_PushIgnoreOutOfMemory() // FUNCTION: SHH 0x100fd880
 {
 	bIgnoreOutOfMemory = true;
 }
 
 
-
+// Makes a failed allocation abort the game again.
 void Mem_PopIgnoreOutOfMemory() // FUNCTION: SHH 0x100fd890
 {
 	bIgnoreOutOfMemory = false;
 }
 
 
-
+// Sets a flag that nothing reads, so it has no effect.
 void Mem_PushAssertOnFreeingMemoryFromOtherHeap() // FUNCTION: SHH 0x100fd8a0
 {
 	bAssertOnFreeingMemoryFromOtherHeap = true;
 }
 
 
-
+// Clears a flag that nothing reads, so it has no effect.
 void Mem_PopAssertOnFreeingMemoryFromOtherHeap() // FUNCTION: SHH 0x100fd8b0
 {
 	bAssertOnFreeingMemoryFromOtherHeap = false;
 }
 
-
-
+// Starts the level part of the heap: memory allocated from now on counts as level memory, and everything that
+// is already allocated as global.
 void Mem_ActivateLevelHeap() // FUNCTION: SHH 0x100fefd0
 {
 	s_bAllocatingFromLevelHeap = true;
@@ -452,8 +452,8 @@ void Mem_ActivateLevelHeap() // FUNCTION: SHH 0x100fefd0
 
 
 
-
-
+// Returns true if new memory now counts as level memory. Without the split into global and level memory this is
+// always true.
 bool Mem_IsInLevelHeap() // FUNCTION: SHH 0x100fd8c0
 {
 	bool bLevelHeap = true;
@@ -466,22 +466,22 @@ bool Mem_IsInLevelHeap() // FUNCTION: SHH 0x100fd8c0
 }
 
 
-
+// Stores the limits of the heap. Nothing reads them.
 void Mem_SetHeapBounds(unsigned int lowHeapBound, unsigned int highHeapBound) // FUNCTION: SHH 0x100fd8e0
 {
 	s_lowHeapBound = lowHeapBound;
 	s_highHeapBound = highHeapBound;
 }
 
-
-
+// Frees the shared list of file paths, except for the parts that are in the global heap. The argument is
+// ignored.
 void Mem_ForceMemoryCleanup(bool disableMemoryRelease) // FUNCTION: SHH 0x100fd900
 {
 	IStandard->base.GetPathList()->CleanUp();
 }
 
-
-
+// Logs the category stack of every known thread, newest entry first. The category that is current now is not on
+// the stack, so it is missing from the list.
 void Mem_LogCategoryStack() // FUNCTION: SHH 0x100fd920
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
@@ -545,8 +545,8 @@ void Mem_SetArtificialCategory(const char* pBuffer, const char* pDisplayMessage,
 	s_MemCategoryStats.pMemCategoryTail = pCategory;
 }
 
-
-
+// Returns the category with this name and group, and creates it if needed. Logs an error and returns null when
+// all 256 categories are in use.
 static TMemoryCategory* Mem_FindAMemoryCategory(const char* pBuffer, TMemoryGroup group) // FUNCTION: SHH 0x100fde10 static Mem_FindAMemoryCategory
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
@@ -587,8 +587,8 @@ static TMemoryCategory* Mem_FindAMemoryCategory(const char* pBuffer, TMemoryGrou
 	return pScan;
 }
 
-
-
+// Returns the number of entries on the calling thread's category stack; it starts at 1. Returns 0 if the thread
+// could not be registered.
 int Mem_GetThreadMemStackDepth() // FUNCTION: SHH 0x100fe040
 {
 	TThreadMemCategoryStat* pThread = GetThreadMemCategoryStatsPtr();
@@ -600,8 +600,8 @@ int Mem_GetThreadMemStackDepth() // FUNCTION: SHH 0x100fe040
 }
 
 
-
-
+// Returns the budget group that the calling thread's memory is now counted under, or the uncategorized group if
+// there is none.
 TMemoryGroup Mem_GetCategory() // FUNCTION: SHH 0x100fe060
 {
 	TThreadMemCategoryStat* pThread = GetThreadMemCategoryStatsPtr();
@@ -661,9 +661,9 @@ void Mem_PushCategory(const char* pBuffer, TMemoryGroup group) // FUNCTION: SHH 
 
 
 
-
-
-
+// Ends the thread's current memory category and goes back to the one before it. pBuffer must be the name given
+// to the matching push: a wrong name or an empty stack is logged and asserted, and changes nothing. While
+// categories are locked, a wrong name only lowers the stack.
 void Mem_PopCategory(const char* pBuffer) // FUNCTION: SHH 0x100fe230
 {
 	TThreadMemCategoryStat* pThreadStats = GetThreadMemCategoryStatsPtr();
@@ -738,7 +738,7 @@ void Mem_PopCategory(const char* pBuffer) // FUNCTION: SHH 0x100fe230
 
 
 
-
+// Does nothing. Hidden categories are not available in this build.
 void Mem_BeginHiddenCategory(const char* pBuffer) // FUNCTION: SHH 0x100fe530
 {
 
@@ -754,7 +754,7 @@ void Mem_BeginHiddenCategory(const char* pBuffer) // FUNCTION: SHH 0x100fe530
 }
 
 
-
+// Does nothing, like Mem_BeginHiddenCategory().
 void Mem_EndHiddenCategory() // FUNCTION: SHH 0x100fe540
 {
 
@@ -844,7 +844,7 @@ void Mem_EndHiddenCategory() // FUNCTION: SHH 0x100fe540
 
 
 
-
+// Does nothing. The console commands that list memory call it, but this build has no such report.
 void Mem_LogCategory(const TMemoryCategory* pCat, bool bShowStacks) // FUNCTION: SHH 0x100fe550
 {
 
@@ -876,7 +876,7 @@ void Mem_LogCategory(const TMemoryCategory* pCat, bool bShowStacks) // FUNCTION:
 
 }
 
-
+// Does nothing. The memory console command calls it for each group, but nothing is logged.
 void Mem_LogGroup(TMemoryGroup group, const char* pDisplayName) // FUNCTION: SHH 0x100fe560
 {
 
@@ -936,7 +936,7 @@ void Mem_LogGroup(TMemoryGroup group, const char* pDisplayName) // FUNCTION: SHH
 
 
 
-
+// Does nothing; no allocations are logged.
 void Mem_LogSequenceGroup(int seqNumber) // FUNCTION: SHH 0x100fe570
 {
 
@@ -1043,7 +1043,7 @@ void Mem_LogSequenceGroup(int seqNumber) // FUNCTION: SHH 0x100fe570
 
 
 const unsigned int MaxMemCategoryNum = 256;
-
+// Sorts categories by group and, within a group, the largest first.
 static int CompareCategories(const TMemoryCategory* pA, const TMemoryCategory* pB)
 {
 	if (pA->group < pB->group) return -1;
@@ -1081,8 +1081,8 @@ static int CompareCategories(const TMemoryCategory* pA, const TMemoryCategory* p
 
 
 
-
-
+// Fills in a report on the memory in use: the totals, all categories sorted by group and size, and the sum for
+// each group. The heap total includes the tracking header of every block; the sums per group do not add it.
 void Mem_GetAllocationStats(MemReport& ReportInfo) // FUNCTION: SHH 0x100fe580
 {
 	ReportInfo.DebugBytesPerAlloc = sizeof(TMemCategoryNode);
@@ -1150,12 +1150,12 @@ void Mem_GetAllocationStats(MemReport& ReportInfo) // FUNCTION: SHH 0x100fe580
 
 
 
-
+// Stores a size that only Mem_GetBaseMemory() returns.
 void Mem_SetBaseMemory(unsigned int Size) // FUNCTION: SHH 0x100fe750
 {
 	s_baseMemorySize = Size;
 }
-
+// Returns the size stored by Mem_SetBaseMemory().
 unsigned int Mem_GetBaseMemory() // FUNCTION: SHH 0x100fe760
 {
 	return s_baseMemorySize;
@@ -1194,8 +1194,8 @@ struct TRefinementTracker
 
 
 
-
-
+// Sets the calling thread's refinement number. The resource manager gives each resource its own while loading,
+// so that its memory can be reported separately.
 void Mem_SetRefinementCategory(short index) // FUNCTION: SHH 0x100fe770
 {
 	TThreadMemCategoryStat* pThread = GetThreadMemCategoryStatsPtr();
@@ -1206,7 +1206,7 @@ void Mem_SetRefinementCategory(short index) // FUNCTION: SHH 0x100fe770
 
 }
 
-
+// Returns the calling thread's refinement number, or 0 if there is none.
 short Mem_GetRefinementCategory() // FUNCTION: SHH 0x100fe790
 {
 	TThreadMemCategoryStat* pThread = GetThreadMemCategoryStatsPtr();
@@ -1217,7 +1217,7 @@ short Mem_GetRefinementCategory() // FUNCTION: SHH 0x100fe790
 
 }
 
-
+// Does nothing; no memory is logged.
 void Mem_LogRefinementGroup(int seqNumber) // FUNCTION: SHH 0x100fe7b0
 {
 
@@ -1241,7 +1241,7 @@ void Mem_LogRefinementGroup(int seqNumber) // FUNCTION: SHH 0x100fe7b0
 
 }
 
-
+// Locks the thread's category, so that pushes are ignored, or unlocks it. Locks are counted.
 void Mem_LockCategory(bool status) // FUNCTION: SHH 0x100fe7c0
 {
 	TThreadMemCategoryStat* pThread = GetThreadMemCategoryStatsPtr();
@@ -1255,28 +1255,28 @@ void Mem_LockCategory(bool status) // FUNCTION: SHH 0x100fe7c0
 
 }
 
-
+// Returns the number of bytes in use now and the highest number so far.
 void Mem_QueryTotal(unsigned int* pCurrent, unsigned int* pPeak) // FUNCTION: SHH 0x100fe7f0
 {
 	*pCurrent = s_MemCategoryStats.curMemory;
 	*pPeak = s_MemCategoryStats.peakMemory;
 }
 
-
+// Returns the number of blocks in use now and the highest number so far.
 void Mem_QueryCount(unsigned int* pCurrent, unsigned int* pPeak) // FUNCTION: SHH 0x100fe810
 {
 	*pCurrent = s_MemCategoryStats.curMemoryCount;
 	*pPeak = s_MemCategoryStats.peakMemoryCount;
 }
 
-
+// Returns how many blocks have been allocated and how many have been freed since the start.
 void Mem_QueryAllocations(unsigned int* pNews, unsigned int* pDeletes) // FUNCTION: SHH 0x100fe830
 {
 	*pNews = s_MemCategoryStats.nSequence;
 	*pDeletes = s_MemCategoryStats.nDeletes;
 }
 
-
+// Lists the earlier categories on the thread's stack, newest first. The current one is not included.
 bool G_GetMemoryStack(const char** dDesc, int& count, int maxCount) // FUNCTION: SHH 0x100fe850
 {
 	TThreadMemCategoryStat* pThread = GetThreadMemCategoryStatsPtr();
@@ -1300,8 +1300,8 @@ bool G_GetMemoryStack(const char** dDesc, int& count, int maxCount) // FUNCTION:
 
 
 
-
-
+// Allocates ordinary memory with 16-byte alignment. There is no special physical memory in this version: the
+// type, file and line are ignored.
 void* Mem_PhysicalMem_Allocate(int size, char* pFile, int line, EPhysicalMemoryType type) // FUNCTION: SHH 0x100ff820
 {
 	return __Mem_Allocate(size, 16, "Unknown", 0);
@@ -1315,12 +1315,12 @@ void* Mem_PhysicalMem_Allocate(int size, char* pFile, int line, EPhysicalMemoryT
 
 
 
-
+// Does nothing. Memory cannot be write-protected here.
 void Mem_PhysicalMem_Protect(int size, void* pData) // FUNCTION: SHH 0x100fe8c0
 {
 }
 
-
+// Frees a block from Mem_PhysicalMem_Allocate().
 void Mem_PhysicalMem_Free(void* pData) // FUNCTION: SHH 0x100feff0
 {
 	Mem_Free(pData);
@@ -1344,7 +1344,7 @@ void Mem_PhysicalMem_Free(void* pData) // FUNCTION: SHH 0x100feff0
 
 
 
-
+// Returns the name of a budget group in angle brackets, or "?" for an unknown value.
 inline const char* G_GetMemoryGroupName(TMemoryGroup group) // FUNCTION: SHH 0x100fcbd0
 {
 	switch (group)
@@ -1363,19 +1363,19 @@ inline const char* G_GetMemoryGroupName(TMemoryGroup group) // FUNCTION: SHH 0x1
 	default: return "?";
 	}
 }
-
+// Runs at the first allocation: selects the low-fragmentation heap and sets the default alignment to 16.
 void Mem_DebugInit() // FUNCTION: SHH 0x100fd350
 {
 	TStdOSMemory::SetHeapFeatures(TStdOSMemory::LowFragmentationHeap, true);
 	g_DefaultAlignment = 16;
 }
-
+// Turns on the split into global and level memory. New memory counts as global at first.
 void Mem_EnableDualHeapScheme() // FUNCTION: SHH 0x100fd370
 {
 	s_bAllocatingFromLevelHeap = false;
 	s_bUseDualHeapScheme = true;
 }
-
+// Does nothing; the heap is not checked.
 void Mem_Verify(const char*, int) {} // FUNCTION: SHH 0x100fd5e0
 void Mem_Verify_Ext(const char*, int, const char*, int) {} // FUNCTION: SHH 0x100fd5f0
 void Mem_SetTrackMemoryState(bool, bool) {} // FUNCTION: SHH 0x100fd600
@@ -1383,14 +1383,14 @@ void Mem_LogMemory(int) {} // FUNCTION: SHH 0x100fd610
 void Mem_LogFragReport(TFragReport&) {} // FUNCTION: SHH 0x100fd620
 void LogMemoryLeaks(int) {} // FUNCTION: SHH 0x100fd630
 void Mem_ReportAndClearLevelHeapAllocations() {} // FUNCTION: SHH 0x100fd640
-
+// Returns the first category of the linked list. count receives the tracking bytes per block, always 20.
 const TMemoryCategory* Mem_QueryCategory(int& count) // FUNCTION: SHH 0x100fd830
 {
 	const int visibleCategoryCount = 20;
 	count = visibleCategoryCount;
 	return s_MemCategoryStats.dMemCategory_Buffer;
 }
-
+// Returns the category that the thread's memory is now counted under, or null if it is not registered.
 const TMemoryCategory* Mem_QueryCurrentCategory() // FUNCTION: SHH 0x100fd850
 {
 	TThreadMemCategoryStat* pThread = GetThreadMemCategoryStatsPtr();
@@ -1398,17 +1398,17 @@ const TMemoryCategory* Mem_QueryCurrentCategory() // FUNCTION: SHH 0x100fd850
 		return pThread->pMemCategoryCur;
 	return 0;
 }
-
+// Always returns false: the file and line of an allocation are not recorded.
 bool Mem_GetMemoryAllocInfo(void*, char*&, int&) // FUNCTION: SHH 0x100fd870
 {
 	return false;
 }
-
+// Counterpart of the operator new that takes a file and a line. The two are ignored.
 void operator delete(void* pMem, const char*, int) // FUNCTION: SHH 0x100feda0
 {
 	Mem_Free(pMem);
 }
-
+// Sends every ordinary delete to Mem_Free().
 void operator delete(void* pMem) // FUNCTION: SHH 0x100fedb0
 {
 	Mem_Free(pMem);
@@ -1422,14 +1422,14 @@ void operator delete(void* pMem) // FUNCTION: SHH 0x100fedb0
 
 
 // This PC build disables the optional tracking reports.
-
+// Returns the size that was requested for a block, or 0 for null. Not valid for blocks from a memory pool.
 unsigned int Mem_GetAllocationSize(void* pData) // FUNCTION: SHH 0x100fd5d0
 {
 	if (!pData)
 		return 0;
 	return (static_cast<TMemCategoryNode*>(pData) - 1)->size;
 }
-
+// Calls cbfn for each block with a refinement number in the range, until it returns false.
 void Mem_QueryRefinementCategory(short minIndex, short maxIndex, bool (*cbfn)(int, short, short)) // FUNCTION: SHH 0x100fd650
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
@@ -1444,7 +1444,7 @@ void Mem_QueryRefinementCategory(short minIndex, short maxIndex, bool (*cbfn)(in
 	}
 	StdSystemMemTracker::QueryRefinementCategory(minIndex, maxIndex, cbfn, 0);
 }
-
+// Like Mem_QueryRefinementCategory(), without system memory. File and line are always "?" and 0.
 void Mem_QueryRefinementCategory_Extended(short minIndex, short maxIndex, bool (*cbfn)(int, short, short, const char*, int)) // FUNCTION: SHH 0x100fd740
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
@@ -1460,7 +1460,7 @@ void Mem_QueryRefinementCategory_Extended(short minIndex, short maxIndex, bool (
 }
 
 MemHeapTracker g_MemHeapTracker; // GLOBAL: SHH 0x11a6fb94
-
+// Returns true if the data was allocated before the level heap started, so that it outlives the level.
 bool Mem_DataIsInGlobalHeap(const void* ptr) // FUNCTION: SHH 0x100fef80
 {
 	if (!s_bUseDualHeapScheme)
@@ -1469,7 +1469,7 @@ bool Mem_DataIsInGlobalHeap(const void* ptr) // FUNCTION: SHH 0x100fef80
 		return true;
 	return g_MemHeapTracker.IsInGlobalHeap(ptr);
 }
-
+// Frees the list of global memory ranges and the copy saved when the level heap started.
 MemHeapTracker::~MemHeapTracker() // FUNCTION: SHH 0x100fe8d0
 {
 	TMemHeapTrackerNode* n = m_list;
@@ -1492,7 +1492,7 @@ MemHeapTracker::~MemHeapTracker() // FUNCTION: SHH 0x100fe8d0
 	m_savedList = 0;
 	m_list = 0;
 }
-
+// Adds a freed block back to the global range that ends where the block starts.
 void MemHeapTracker::RemoveAllocation(unsigned int start, unsigned int size) // FUNCTION: SHH 0x100ff240
 {
 	TMemHeapTrackerNode* prev = 0;
@@ -1537,7 +1537,7 @@ void MemHeapTracker::RemoveAllocation(unsigned int start, unsigned int size) // 
 		}
 	}
 }
-
+// Returns the global range that overlaps the block, or null. pPrev receives the range before it.
 MemHeapTracker::TMemHeapTrackerNode* MemHeapTracker::GetPersistentNode(unsigned int start, unsigned int size, TMemHeapTrackerNode** pPrev) // FUNCTION: SHH 0x100fe940
 {
 	unsigned int end = start + size;
@@ -1583,7 +1583,7 @@ MemHeapTracker::TMemHeapTrackerNode* MemHeapTracker::GetPersistentNode(unsigned 
 		*pPrev = prev;
 	return n;
 }
-
+// Saves the global ranges at the start of the level heap. May be called only once.
 void MemHeapTracker::ActivateLevelHeap() // FUNCTION: SHH 0x100feb10
 {
 
@@ -1610,7 +1610,7 @@ void MemHeapTracker::ActivateLevelHeap() // FUNCTION: SHH 0x100feb10
 		}
 	}
 }
-
+// Restores the global ranges as they were when the level heap started, for the next level.
 void MemHeapTracker::ResetLevelHeap() // FUNCTION: SHH 0x100fec50
 {
 
@@ -1638,7 +1638,7 @@ void MemHeapTracker::ResetLevelHeap() // FUNCTION: SHH 0x100fec50
 		}
 	}
 }
-
+// Before the level heap starts, adds the block to the global ranges; after that, cuts it out of them.
 void MemHeapTracker::AddAllocation(unsigned int start, unsigned int size) // FUNCTION: SHH 0x100ff000
 {
 	unsigned int end = start + size;
@@ -1723,7 +1723,7 @@ void MemHeapTracker::AddAllocation(unsigned int start, unsigned int size) // FUN
 	}
 }
 
-
+// Frees a block and updates the statistics. A block from a memory pool goes back to its pool; null is ignored.
 void Mem_Free(void* pData) // FUNCTION: SHH 0x100fd390
 {
 	if (!pData)
@@ -1772,7 +1772,7 @@ void Mem_Free(void* pData) // FUNCTION: SHH 0x100fd390
 	if (!TStdOSMemory::IsBadReadPtr(pAllocation, reinterpret_cast<unsigned char*>(16)))
 		free(pAllocation);
 }
-
+// Allocates a tracked block, or one from the active memory pool. Size 0 gives null; a failure normally aborts.
 void* __Mem_Allocate(unsigned int size, unsigned int alignment, const char* pFileSource, int lineSource) // FUNCTION: SHH 0x100ff3b0
 {
 	if (size == 0)

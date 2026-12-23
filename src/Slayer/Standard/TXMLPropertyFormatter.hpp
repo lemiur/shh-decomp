@@ -74,8 +74,8 @@ void XML_SerializationDelegate(T& data, TXMLPropertyFormatter& f);
 
 
 
-
-
+// Reads or writes one attribute of the current element. Returns false only when text is read and the attribute
+// is missing; the value then stays as it was.
 template <class T>
 inline bool TXMLPropertyFormatter::XML_Attr(const char* name, T& value)
 {
@@ -84,7 +84,7 @@ inline bool TXMLPropertyFormatter::XML_Attr(const char* name, T& value)
 	return false;
 }
 
-
+// Like XML_Attr(), but in text the enum value appears as a name from enumList, which a null pointer ends.
 template <class T>
 inline bool TXMLPropertyFormatter::XML_EnumAttr(const char* attrName, T& data, const char* const* enumList)
 {
@@ -101,8 +101,8 @@ inline bool TXMLPropertyFormatter::XML_EnumAttr(const char* attrName, T& data, c
 
 
 
-
-
+// Reads or writes a value that is the text of a child element. When text is read and the element is missing,
+// the value stays as it was.
 template <class T>
 inline void TXMLPropertyFormatter::XML_ChildValue(const char* elementName, T& data)
 {
@@ -124,7 +124,7 @@ inline void TXMLPropertyFormatter::XML_ChildValue(const char* elementName, T& da
 	XML_FORMATTER_DISPATCH(XML_ChildValue(*this, elementName, data))
 }
 
-
+// Reads or writes a list of values, one child element each. Reading adds to the list; binary needs it empty.
 template <class T>
 inline void TXMLPropertyFormatter::XML_ChildValueList(const char* elementName, TArray<T>& list)
 {
@@ -132,7 +132,7 @@ inline void TXMLPropertyFormatter::XML_ChildValueList(const char* elementName, T
 	XML_FORMATTER_DISPATCH(XML_ChildValueList(*this, elementName, list))
 }
 
-
+// Reads or writes an object as a child element, on request one marked by a certain attribute value.
 template <class T>
 inline void TXMLPropertyFormatter::XML_Element(const char* name, T& data, const char* selectAttrValue, const char* selectAttrName)
 {
@@ -140,7 +140,7 @@ inline void TXMLPropertyFormatter::XML_Element(const char* name, T& data, const 
 	XML_FORMATTER_DISPATCH(XML_Element(*this, name, data, selectAttrValue, selectAttrName))
 }
 
-
+// Reads or writes a list of objects as child elements. Reading appends up to max; binary needs an empty list.
 template <class T>
 inline void TXMLPropertyFormatter::XML_ElementList(const char* name, TArray<T>& list, int max)
 {
@@ -148,7 +148,7 @@ inline void TXMLPropertyFormatter::XML_ElementList(const char* name, TArray<T>& 
 	XML_FORMATTER_DISPATCH(XML_ElementList(*this, name, list, max))
 }
 
-
+// Same as above, but each object that reading adds starts out as a copy of value.
 template <class T>
 inline void TXMLPropertyFormatter::XML_ElementList(const char* name, TArray<T>& list, const T& value, const int max)
 {
@@ -156,7 +156,7 @@ inline void TXMLPropertyFormatter::XML_ElementList(const char* name, TArray<T>& 
 	XML_FORMATTER_DISPATCH(XML_ElementList(*this, name, list, value, max))
 }
 
-
+// Same for an array of max objects, arrayLength of them in use. Reading overwrites it. A max of 0 does nothing.
 template <class T>
 inline void TXMLPropertyFormatter::XML_ElementList(const char* name, T* array, int& arrayLength, const int max)
 {
@@ -178,9 +178,9 @@ inline void TXMLPropertyFormatter::XML_ElementList(const char* name, T* array, i
 
 
 
-
-
-
+// Reads or writes a list of objects of different types, one child element each. Reading passes each element
+// name to the factory, which creates the object and reads its data. If it returns null, nothing is added to the
+// list.
 template <class T, class Factory>
 inline void TXMLPropertyFormatter::XML_ElementInstanceList(const Factory& factory, TArray<T*>& items, int limit)
 {
@@ -196,8 +196,8 @@ inline void TXMLPropertyFormatter::XML_ElementInstanceList(const Factory& factor
 
 
 
-
-
+// Returns true if the current element has a child with this name. Only reading text really checks this; in the
+// other modes the answer is always true.
 inline bool TXMLPropertyFormatter::XML_ChildValueExists(const char* elementName) // FUNCTION: SHH 0x10347ef0
 {
 	int Test = 0;
@@ -205,7 +205,7 @@ inline bool TXMLPropertyFormatter::XML_ChildValueExists(const char* elementName)
 	return false;
 }
 
-
+// Writes data to the archive, or reads it in the binary reading mode. Reading text needs Deserialize().
 template <class T>
 inline void TXMLPropertyFormatter::Serialize(const char* rootName, T& data, TArchive& archive)
 {
@@ -213,7 +213,7 @@ inline void TXMLPropertyFormatter::Serialize(const char* rootName, T& data, TArc
 	XML_FORMATTER_DISPATCH(Serialize(*this, rootName, data, archive))
 }
 
-
+// Fills data from a parsed XML tree if its top element is called rootName. Only works for reading text.
 template <class T>
 inline void TXMLPropertyFormatter::Deserialize(const char* rootName, T& data, const TXMLPropNodeLink* pRoot)
 {

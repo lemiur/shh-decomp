@@ -68,9 +68,9 @@ TDialogueInputFuncTable TDialogueEngine::TypeFuncTable[] = // GLOBAL: SHH 0x118e
 
 
 
-
-
-
+// Rates how well a character and the player are placed for a conversation. The score is the distance plus two
+// points for each degree that either of them faces away from the other, so lower is better. The player itself
+// scores 0.
 TTalker::TTalker(ICharacter* p, ICharacter* player) // FUNCTION: SHH 0x10145230
 {
 	m_pCharacter = p;
@@ -92,7 +92,7 @@ TTalker::TTalker(ICharacter* p, ICharacter* player) // FUNCTION: SHH 0x10145230
 		m_score = 0.0f;
 	}
 }
-
+// Returns true if the character is alive, not ghosted, has an active AI and a three-letter speaker tag.
 bool TTalker::Valid(ICharacter* p, ICharacter* player) // FUNCTION: SHH 0x10145440
 {
 	return p && !p->Ghosted() && p->GetAI() && p->GetAI()->Enabled() && p->m_SpeakerTag.Length() == 3 && !p->m_health.isDead && !p->IsDeathInitiated();
@@ -171,8 +171,8 @@ bool TTalker::Valid(ICharacter* p, ICharacter* player) // FUNCTION: SHH 0x101454
 
 
 
-
-
+// Links each automatic dialogue type to its index in the loaded database. Logs a warning for every type that
+// the database does not have.
 void TDialogueEngine::FixUpTypeJumpTable() // FUNCTION: SHH 0x101454f0
 {
 	for (int i = 0; i < sizeof(TypeFuncTable) / sizeof(TypeFuncTable[0]); i++)
@@ -189,8 +189,8 @@ void TDialogueEngine::FixUpTypeJumpTable() // FUNCTION: SHH 0x101454f0
 
 
 
-
-
+// Fills dTalkerList with the characters that can speak within 1000 units of the player, best placed for a
+// conversation first. dList receives every character that can speak, at any distance.
 void L_GetSortedTalkerList(ICharacter* player, TArray<IObject*>& dList, TArray<TTalker>& dTalkerList) // FUNCTION: SHH 0x101455f0
 {
 	TGO::List_GetNearObject(dList, TProximity(), 0x800000);
@@ -220,8 +220,8 @@ void L_GetSortedTalkerList(ICharacter* player, TArray<IObject*>& dList, TArray<T
 	}
 }
 
-
-
+// Returns the character the player can talk to now, or null. The two must be close, face each other and usually
+// see each other, and the character must have no enemy.
 ICharacter* TDialogueEngine::GetTalkToCharacter(ICharacter* player) // FUNCTION: SHH 0x10145760
 {
 	TArray<TTalker> dTalkerList;
@@ -260,8 +260,8 @@ ICharacter* TDialogueEngine::GetTalkToCharacter(ICharacter* player) // FUNCTION:
 	return 0;
 }
 
-
-
+// Lets the player and nearby characters speak by themselves, except in cutscenes. In a level without action,
+// while the letterbox is closed, it only checks if the player wants to skip.
 void TDialogueEngine::DialogueInputTick(float deltaTime) // FUNCTION: SHH 0x10145990
 {
 	if (!m_bEnabled)
@@ -317,8 +317,8 @@ void TDialogueEngine::DialogueInputTick(float deltaTime) // FUNCTION: SHH 0x1014
 	}
 }
 
-
-
+// Finds the first automatic dialogue type that fits the character's situation and tries to play a line of it. A
+// type without any lines for this character is blocked for good.
 void TDialogueEngine::TickCharacterDialogue(float deltaTime, ICharacter* p) // FUNCTION: SHH 0x10145cf0
 {
 	if (!VerifyCharacterTypeTableExists(p))
@@ -502,9 +502,9 @@ void TDialogueEngine::TickCharacterDialogue(float deltaTime, ICharacter* p) // F
 
 
 
-
-
-
+// Starts a conversation ("TTP") line between the talker and the player. In a level without action it also
+// closes the letterbox, takes over the camera and moves the player to 60 units from the talker. With
+// testIfAvailable set, it only reports whether there is a line to play.
 bool TDialogueEngine::InitiateCinematicTTP(ICharacter* pTalker, bool testIfAvailable) // FUNCTION: SHH 0x101463e0
 {
 	ASSERTMSG(pTalker, TErrorString("Invalid ptr InitiateCinematicTTP()"));
@@ -567,7 +567,7 @@ bool TDialogueEngine::InitiateCinematicTTP(ICharacter* pTalker, bool testIfAvail
 }
 
 
-
+// Returns true if at least one line for this type, speaker, listener, tag and ID could be played now.
 bool TDialogueEngine::IsDialogueLineValid(IObject* Actor, const TString& Type, const TString& Tag, const TString& ListenerTag, const TString& SpeakerTag, const TString& LineID) // FUNCTION: SHH 0x10146ad0
 {
 	TString LineSpec;
@@ -611,7 +611,7 @@ bool TDialogueEngine::IsDialogueLineValid(IObject* Actor, const TString& Type, c
 
 
 
-
+// Tells the camera adaptor that a dialogue begins. Always returns true.
 bool TDialogueEngine::PostInitiateCinematicTTP() // FUNCTION: SHH 0x10146bd0 // The virtual camera adaptor call needs byte verification.
 {
 
@@ -619,7 +619,7 @@ bool TDialogueEngine::PostInitiateCinematicTTP() // FUNCTION: SHH 0x10146bd0 // 
 	m_cameraAdaptor->OnBeginDialogue();
 	return true;
 }
-
+// Never lets a dialogue type start by itself.
 bool TDialogueEngine::NoDialog(ICharacter* p) // FUNCTION: SHH 0x10146c00
 {
 	return false;
@@ -627,49 +627,49 @@ bool TDialogueEngine::NoDialog(ICharacter* p) // FUNCTION: SHH 0x10146c00
 
 
 
-
+// Always returns false: the "DWN" type never starts by itself.
 bool TDialogueEngine::DWN(ICharacter* p) // FUNCTION: SHH 0x10146c10
 {
 	return false;
 }
 
 
-
+// Returns true after a heavy hit (35 damage or more) to the middle or lower body.
 bool TDialogueEngine::PGH(ICharacter* p) // FUNCTION: SHH 0x10146c20
 {
 	return p->DLG.m_lastHitDamage >= DIALOGUE_HEAVY_HIT_DAMAGE && (p->DLG.m_lastHitZone == HZ_Middle || p->DLG.m_lastHitZone == HZ_Low);
 }
 
 
-
+// Returns true after a light hit (less than 35 damage) to the middle or lower body.
 bool TDialogueEngine::PGR(ICharacter* p) // FUNCTION: SHH 0x10146c70
 {
 	return p->DLG.m_lastHitDamage > 0.0 && p->DLG.m_lastHitDamage < DIALOGUE_HEAVY_HIT_DAMAGE && (p->DLG.m_lastHitZone == HZ_Middle || p->DLG.m_lastHitZone == HZ_Low);
 }
 
 
-
+// Returns true after a heavy hit (35 damage or more) to the head.
 bool TDialogueEngine::PHH(ICharacter* p) // FUNCTION: SHH 0x10146ce0
 {
 	return p->DLG.m_lastHitDamage >= DIALOGUE_HEAVY_HIT_DAMAGE && p->DLG.m_lastHitZone == HZ_Head;
 }
 
 
-
+// Returns true after a light hit (less than 35 damage) to the head.
 bool TDialogueEngine::PHR(ICharacter* p) // FUNCTION: SHH 0x10146d20
 {
 	return p->DLG.m_lastHitDamage > 0.0 && p->DLG.m_lastHitDamage < DIALOGUE_HEAVY_HIT_DAMAGE && p->DLG.m_lastHitZone == HZ_Head;
 }
 
 
-
+// Always returns false: the "DIE" type never starts by itself.
 bool TDialogueEngine::DIE(ICharacter* p) // FUNCTION: SHH 0x10146d80
 {
 	return false;
 }
 
-
-
+// Returns true, in one of five cases, when the enemy of a character friendly to the player has just ended an
+// attack. The type table does not use this test.
 bool TDialogueEngine::VCM(ICharacter* p) // FUNCTION: SHH 0x10146d90
 {
 	ICharacter* pEnemy = p->GetEnemy(false);
@@ -677,7 +677,7 @@ bool TDialogueEngine::VCM(ICharacter* p) // FUNCTION: SHH 0x10146d90
 }
 
 
-
+// Returns true at random, 5 times in 100, if the character may make ambient remarks and no cutscene is running.
 bool TDialogueEngine::AMB(ICharacter* p) // FUNCTION: SHH 0x10146e60
 {
 	if (TGO::Rand(100.0f) <= 5.0 && !TGO::Cine_IsCutsceneRunning())
@@ -691,21 +691,21 @@ bool TDialogueEngine::AMB(ICharacter* p) // FUNCTION: SHH 0x10146e60
 
 
 
-
+// Always returns false: the "REP" type never starts by itself.
 bool TDialogueEngine::REP(ICharacter* p) // FUNCTION: SHH 0x10146eb0
 {
 	return false;
 }
 
-
-
+// Returns true when the character has just got a new enemy that is still alive. The type table does not use
+// this test.
 bool TDialogueEngine::ANE(ICharacter* p) // FUNCTION: SHH 0x10146ec0
 {
 	return p->GetEnemy(true) && p->DLG.OldEnemy != p->GetEnemy(true) && !p->GetEnemy(true)->m_health.isDead && !p->GetEnemy(true)->IsDeathInitiated();
 }
 
 
-
+// Always returns false: the "FSE" type never starts by itself.
 bool TDialogueEngine::FSE(ICharacter* p) // FUNCTION: SHH 0x10146f60
 {
 	return false;
@@ -716,7 +716,7 @@ bool TDialogueEngine::FSE(ICharacter* p) // FUNCTION: SHH 0x10146f60
 
 
 
-
+// Always returns false: the "FHE" type never starts by itself.
 bool TDialogueEngine::FHE(ICharacter* p) // FUNCTION: SHH 0x10146f70
 {
 	return false;
@@ -727,22 +727,22 @@ bool TDialogueEngine::FHE(ICharacter* p) // FUNCTION: SHH 0x10146f70
 
 
 
-
-
+// Returns true when the character has just started an attack and has an enemy. The type table does not use this
+// test.
 bool TDialogueEngine::BAT(ICharacter* p) // FUNCTION: SHH 0x10146f80
 {
 	// The flag name is inferred from the battle dialogue transition.
 	enum { BATTLE_CATEGORY = 7 };
 	return p->GetEnemy(false) && p->pState->IsCurCategory(BATTLE_CATEGORY) && !p->DLG.m_lastCategory.IsSet(BATTLE_CATEGORY);
 }
-
+// Returns true when an alert character has just lost the living player as its enemy. Not in the type table.
 bool TDialogueEngine::LSE(ICharacter* p) // FUNCTION: SHH 0x10146ff0
 {
 	return !p->GetEnemy(true) && p->DLG.OldEnemy == gPlayer && !gPlayer->m_health.isDead && !gPlayer->IsDeathInitiated() && p->GetAI()->GetBrain()->Get_Awareness() == AWARE_Alert;
 }
 
 
-
+// Always returns false: the "TNT" type never starts by itself.
 bool TDialogueEngine::TNT(ICharacter* p) // FUNCTION: SHH 0x10147080
 {
 	return false;
@@ -765,7 +765,7 @@ bool TDialogueEngine::TNT(ICharacter* p) // FUNCTION: SHH 0x10147080
 
 
 
-
+// Always returns false: a "TTP" conversation is never started by this test.
 bool TDialogueEngine::TTP(ICharacter* p) // FUNCTION: SHH 0x10147090
 {
 	return false;
@@ -784,15 +784,15 @@ bool TDialogueEngine::TTP(ICharacter* p) // FUNCTION: SHH 0x10147090
 
 
 
-
+// Always returns false: the "GPI" type never starts by itself.
 bool TDialogueEngine::GPI(ICharacter* p) // FUNCTION: SHH 0x101470a0
 {
 	return false;
 }
 
 
-
-
+// Returns true once when the player is dead and this character was the player's enemy. The type table does not
+// use this test.
 bool TDialogueEngine::KIL(ICharacter* p) // FUNCTION: SHH 0x101470b0
 {
 	if (p->DLG.OldCommand != "KIL" && (gPlayer->m_health.isDead || gPlayer->IsDeathInitiated()) && p == gPlayer->GetEnemy(false))
@@ -803,8 +803,8 @@ bool TDialogueEngine::KIL(ICharacter* p) // FUNCTION: SHH 0x101470b0
 	return false;
 }
 
-
-
+// Returns true when the character is suddenly thrown upwards while in the air. It ignores 4 cases in 10 at
+// random. The type table does not use this test.
 bool TDialogueEngine::EJP(ICharacter* p) // FUNCTION: SHH 0x10147130
 {
 	if (TGO::Rand(1.0f) < 0.4f)
@@ -812,8 +812,8 @@ bool TDialogueEngine::EJP(ICharacter* p) // FUNCTION: SHH 0x10147130
 	return p->pState->IsCurCategory(9) && p->GetVelocity().y > 0.0 && p->GetVelocity().y - p->DLG.m_lastVelocity.y > 50.0;
 }
 
-
-
+// Returns true when a fast character has suddenly almost stopped. It ignores 4 cases in 10 at random. The type
+// table does not use this test.
 bool TDialogueEngine::EHG(ICharacter* p) // FUNCTION: SHH 0x101471d0
 {
 	if (TGO::Rand(1.0f) < 0.4f)
@@ -823,7 +823,7 @@ bool TDialogueEngine::EHG(ICharacter* p) // FUNCTION: SHH 0x101471d0
 }
 
 
-
+// Always returns false: the "EBL" type never starts by itself.
 bool TDialogueEngine::EBL(ICharacter* p) // FUNCTION: SHH 0x10147240
 {
 	return false;
@@ -846,8 +846,8 @@ bool TDialogueEngine::EBL(ICharacter* p) // FUNCTION: SHH 0x10147240
 
 
 
-
-
+// Returns true when the character has just been knocked down or suspended, is suddenly thrown upwards, or stops
+// abruptly from high speed. It ignores 2 cases in 10 at random. The type table does not use this test.
 bool TDialogueEngine::EBH(ICharacter* p) // FUNCTION: SHH 0x10147250
 {
 	if (TGO::Rand(1.0f) < 0.2f)
@@ -861,7 +861,7 @@ bool TDialogueEngine::EBH(ICharacter* p) // FUNCTION: SHH 0x10147250
 }
 
 
-
+// Returns true if nothing blocks the straight line between the character's eyes and the player's eyes.
 bool TDialogueEngine::PawnSeesPlayer(ICharacter* p) // FUNCTION: SHH 0x101473d0
 {
 	TCollision first;

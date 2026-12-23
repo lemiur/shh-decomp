@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Two normal-mapped layers that are blended evenly over the whole object, by an amount from a lerp hint.
 struct TRndMaterial_LerpNormalMap : public TRndMaterial
 {
 private:
@@ -34,7 +34,7 @@ public:
 
 
 
-
+// Returns the version of the lerped normal map material class, 1.
 inline unsigned int TRndMaterial_LerpNormalMap::GetVersion() { return 1; } // FUNCTION: SHH 0x110b2380
 
 #endif

@@ -7,7 +7,7 @@
 struct ICharacter;
 struct TReactionExt;
 struct TCommit_GrappleFollow;
-
+// Starts, updates and ends the grapples of one character, who is either the attacker (driver) or a victim.
 struct TGrappleManager
 {
 
@@ -59,7 +59,7 @@ private:
 }; // sizeof 0x3C
 
 
-
+// Physics controller for a grabbed character: keeps it at the attacker's grapple bone while the grapple lasts.
 struct TCommit_GrappleFollow : public TCommitCharacterPhysics /* +0x0 */
 {
 	friend struct TGrappleManager;
@@ -69,7 +69,7 @@ struct TCommit_GrappleFollow : public TCommitCharacterPhysics /* +0x0 */
 protected:
 	virtual ~TCommit_GrappleFollow();
 	virtual bool Tick(float elapsed);
-
+	// Returns false so that the controller survives its removal; the grapple manager owns it.
 	virtual bool Removed() { return false; } // FUNCTION: SHH 0x106e9cf0
 	virtual const char* Desc() { return "Grapple Follow"; } // FUNCTION: SHH 0x106e9d00
 	virtual TGCommitCharacterPhysicsType GetType() const { return GCOMMIT_GRAPPLEDEFEND; } // FUNCTION: SHH 0x106e9d20

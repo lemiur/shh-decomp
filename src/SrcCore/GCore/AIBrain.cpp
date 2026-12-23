@@ -33,8 +33,8 @@
 
 
 
-
-
+// Starts as a relaxed, hostile AI with its senses on and with no target, destination, plan, goal or containment
+// region. Every attack zone starts empty.
 TAIBrain::TAIBrain() // FUNCTION: SHH 0x105f49d0
 	: m_pAI(0)
 	, m_iDestNode(0)
@@ -152,7 +152,7 @@ TAIBrain::TAIBrain() // FUNCTION: SHH 0x105f49d0
 	for (int i = 0; i < QUADRANT_Count; ++i)
 		m_AttackZones[i] = 0;
 }
-
+// Nothing to release beyond the members.
 TAIBrain::~TAIBrain() // FUNCTION: SHH 0x105f5170
 {
 
@@ -165,7 +165,7 @@ TAIBrain::~TAIBrain() // FUNCTION: SHH 0x105f5170
 
 
 
-
+// Remembers the AI that this brain belongs to.
 void TAIBrain::Initialize(TAI* pAI) // FUNCTION: SHH 0x105f51a0
 {
 	m_pAI = pAI;
@@ -177,8 +177,8 @@ void TAIBrain::Initialize(TAI* pAI) // FUNCTION: SHH 0x105f51a0
 
 
 
-
-
+// Returns the name of the current aggression level from the AI constants, or an empty name if the level is not
+// in that list.
 TIDString TAIBrain::Get_AggressionLevelName() // FUNCTION: SHH 0x105f51c0
 {
 	TAIDB_ConstantsRecord* pConstants = TAIDatabaseMgr::GetInstance()->GetConstantsRecord();
@@ -204,8 +204,8 @@ TIDString TAIBrain::Get_AggressionLevelName() // FUNCTION: SHH 0x105f51c0
 
 
 
-
-
+// Forgets the target, hint, containment region, patrol path, plan, action and goal, since they may point into
+// the map that is being unloaded.
 void TAIBrain::OnMapUnload() // FUNCTION: SHH 0x105f5310
 {
 
@@ -234,7 +234,7 @@ void TAIBrain::OnMapUnload() // FUNCTION: SHH 0x105f5310
 
 
 
-
+// Does nothing: the brain has no script functions to register.
 void TAIBrain::Script_Setup() // FUNCTION: SHH 0x105f5430
 {
 

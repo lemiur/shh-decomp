@@ -17,7 +17,7 @@ struct StdAudioHierarchy
 	void XML_Serialize(TXMLPropertyFormatter& f);
 };
 
-
+// Serializes one node of the sound hierarchy (name, id and group flag) and all nodes below it.
 inline void StdAudioHierarchy::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c89a60
 {
 	f.XML_Attr("Name", m_Name);

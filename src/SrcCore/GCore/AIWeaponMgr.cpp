@@ -37,12 +37,12 @@
 
 
 
-
+// Starts without an owner; Initialize() supplies the AI.
 TAIWeaponMgr::TAIWeaponMgr() // FUNCTION: SHH 0x10618ea0
 {
 	m_pAI = 0;
 }
-
+// Nothing to release: the AI is not owned.
 TAIWeaponMgr::~TAIWeaponMgr() // FUNCTION: SHH 0x10618ec0
 {
 
@@ -55,7 +55,7 @@ TAIWeaponMgr::~TAIWeaponMgr() // FUNCTION: SHH 0x10618ec0
 
 
 
-
+// Remembers which AI this manager works for. Asserts and returns false if the pointer is null.
 bool TAIWeaponMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x10618ed0
 {
 	if (!pAI)
@@ -76,7 +76,7 @@ bool TAIWeaponMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x10618ed0
 
 
 
-
+// Refreshes the AI's "weapon armed" and "weapon loaded" world state.
 void TAIWeaponMgr::Update() // FUNCTION: SHH 0x10618f80
 {
 	float fElapsed = TAITools::GetElapsedTime(); // R36: The original reads the clock even though this build only refreshes weapon status.
@@ -94,8 +94,8 @@ void TAIWeaponMgr::Update() // FUNCTION: SHH 0x10618f80
 
 
 
-
-
+// Records in the AI's world state whether it holds a melee or ranged weapon, and whether the held item has
+// ammo.
 void TAIWeaponMgr::UpdateArmAndLoadStatus(TAI* pAI) // FUNCTION: SHH 0x10618fb0
 {
 

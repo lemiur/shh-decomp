@@ -11,26 +11,26 @@
 
 // GLOBAL: SHH 0x11aa5050
 TNavMesh* TNavMesh::s_navmesh;
-
+// Returns the area with this index, or 0 when there is none.
 TNMArea* TNavMesh::GetArea(unsigned char areaidx) // FUNCTION: SHH 0x108a65d0
 {
 	return areaidx < m_AreaList.Length() && areaidx != static_cast<unsigned char>(-1) ? &m_AreaList.At(areaidx) : 0;
 }
-
+// Returns the area that a face belongs to, or 0 when there is none.
 TNMArea* TNavMesh::GetArea(const TNMFaceLocater& areaface) // FUNCTION: SHH 0x108a6620
 {
 	return GetArea(areaface.GetAreaIndex());
 }
 
 
-
+// Returns the area that an edge belongs to, or 0 when there is none.
 TNMArea* TNavMesh::GetArea(const TNMEdgeLocater& areaedge) // FUNCTION: SHH 0x108a6650
 {
 	return GetArea(areaedge.GetAreaIndex());
 }
 
 
-
+// Returns the face that a locater refers to, or 0 when the locater is invalid or its area does not exist.
 TNMFace* TNavMesh::GetFace(const TNMFaceLocater& areaface) // FUNCTION: SHH 0x108a6680
 {
 	if (!areaface.IsValid())
@@ -41,7 +41,7 @@ TNMFace* TNavMesh::GetFace(const TNMFaceLocater& areaface) // FUNCTION: SHH 0x10
 	return 0;
 }
 
-
+// Returns the settings of a face, such as its flags, or 0 when it has none or the locater is invalid.
 TNMFaceAtr* TNavMesh::GetFaceAttribute(const TNMFaceLocater& areaface) // FUNCTION: SHH 0x108a6720
 {
 	if (!areaface.IsValid())
@@ -50,7 +50,7 @@ TNMFaceAtr* TNavMesh::GetFaceAttribute(const TNMFaceLocater& areaface) // FUNCTI
 	return pArea->GetFaceAttribute(areaface.GetFaceIndex());
 }
 
-
+// Appends both ends of each of the face's edges: six positions, so every corner comes up twice.
 void TNavMesh::GetFaceVerts(const TNMFaceLocater& areaface, TArray<TVector>& dVerts) // FUNCTION: SHH 0x108a6790
 {
 	if (!areaface.IsValid())
@@ -68,7 +68,7 @@ void TNavMesh::GetFaceVerts(const TNMFaceLocater& areaface, TArray<TVector>& dVe
 	}
 }
 
-
+// Appends the positions of the face's three corners. The locater must be valid.
 void TNavMesh::GetUniqueFaceVerts(const TNMFaceLocater& areaface, TArray<TVector>& dVerts) // FUNCTION: SHH 0x108a69d0
 {
 	unsigned int vertidxs[TNMFace::EDGE_COUNT];
@@ -81,8 +81,8 @@ void TNavMesh::GetUniqueFaceVerts(const TNMFaceLocater& areaface, TArray<TVector
 
 
 
-
-
+// Returns the vertex indexes of the face's three corners in pVerts, which stays unchanged for an invalid
+// locater.
 void TNavMesh::GetUniqueFaceVerts(const TNMFaceLocater& areaface, unsigned int* pVerts) // FUNCTION: SHH 0x108a6a70
 {
 	if (!areaface.IsValid())
@@ -93,7 +93,7 @@ void TNavMesh::GetUniqueFaceVerts(const TNMFaceLocater& areaface, unsigned int* 
 }
 
 
-
+// Returns true when any object blocks the face. An invalid locater counts as blocked.
 bool TNavMesh::IsFaceBlocked(const TNMFaceLocater& areaface) // FUNCTION: SHH 0x108a6af0
 {
 	if (!areaface.IsValid())
@@ -105,7 +105,7 @@ bool TNavMesh::IsFaceBlocked(const TNMFaceLocater& areaface) // FUNCTION: SHH 0x
 }
 
 
-
+// Returns true when this particular object blocks the face, and also when the locater is invalid.
 bool TNavMesh::IsBlocker(const TNMFaceLocater& areaface, unsigned int objid) // FUNCTION: SHH 0x108a6b60
 {
 	if (!areaface.IsValid())
@@ -117,7 +117,7 @@ bool TNavMesh::IsBlocker(const TNMFaceLocater& areaface, unsigned int objid) // 
 }
 
 
-
+// Returns the i-th object that blocks the face, or 0 when there are fewer.
 IObject* TNavMesh::GetBlocker(const TNMFaceLocater& areaface, unsigned char i) // FUNCTION: SHH 0x108a6be0
 {
 	if (!areaface.IsValid())
@@ -129,7 +129,7 @@ IObject* TNavMesh::GetBlocker(const TNMFaceLocater& areaface, unsigned char i) /
 }
 
 
-
+// Marks the face as blocked by an object, which lasts until UnBlockFace() is called with the same ID.
 void TNavMesh::BlockFace(const TNMFaceLocater& areaface, unsigned int objid) // FUNCTION: SHH 0x108a6c60
 {
 	if (!areaface.IsValid())
@@ -140,7 +140,7 @@ void TNavMesh::BlockFace(const TNMFaceLocater& areaface, unsigned int objid) // 
 }
 
 
-
+// Ends the blocking of a face by one object. The face stays blocked while other objects block it.
 void TNavMesh::UnBlockFace(const TNMFaceLocater& areaface, unsigned int objid) // FUNCTION: SHH 0x108a6cd0
 {
 	if (!areaface.IsValid())
@@ -152,7 +152,7 @@ void TNavMesh::UnBlockFace(const TNMFaceLocater& areaface, unsigned int objid) /
 
 
 
-
+// Returns the bounding box of a face. boundbox stays unchanged for an invalid locater.
 void TNavMesh::GetFaceBoundBox(const TNMFaceLocater& areaface, TBoundBox& boundbox) // FUNCTION: SHH 0x108a6d40
 {
 	if (!areaface.IsValid())
@@ -161,7 +161,7 @@ void TNavMesh::GetFaceBoundBox(const TNMFaceLocater& areaface, TBoundBox& boundb
 	pArea->GetFaceBoundBox(areaface.GetFaceIndex(), boundbox);
 }
 
-
+// Returns the middle of a face. center stays unchanged for an invalid locater.
 void TNavMesh::GetFaceCenter(const TNMFaceLocater& areaface, TVector& center) // FUNCTION: SHH 0x108a6db0
 {
 	if (!areaface.IsValid())
@@ -170,7 +170,7 @@ void TNavMesh::GetFaceCenter(const TNMFaceLocater& areaface, TVector& center) //
 	pArea->GetFaceCenter(areaface.GetFaceIndex(), center);
 }
 
-
+// Returns how many neighbors a face has across its three edges. The locater must be valid.
 unsigned char TNavMesh::GetNumConnectedFaces(const TNMFaceLocater& areaface) // FUNCTION: SHH 0x108a6e20
 {
 	unsigned char numConnectedFaces;
@@ -195,7 +195,7 @@ unsigned char TNavMesh::GetNumConnectedFaces(const TNMFaceLocater& areaface) // 
 
 
 
-
+// Appends the neighbors of a face across its three edges. The locater must be valid.
 void TNavMesh::GetConnectedFaces(const TNMFaceLocater& areaface, TArray<TNMFaceLocater>& dFaceList) // FUNCTION: SHH 0x108a6fc0
 {
 	TNMFace* pFace = GetFace(areaface);
@@ -217,8 +217,8 @@ void TNavMesh::GetConnectedFaces(const TNMFaceLocater& areaface, TArray<TNMFaceL
 
 
 
-
-
+// Finds the neighbor of a face across one of its edges (0 to 2). The result stays unchanged when there is no
+// neighbor.
 void TNavMesh::GetConnectedFace(const TNMFaceLocater& areaface, unsigned char iFaceEdge, TNMFaceLocater& face) // FUNCTION: SHH 0x108a7160
 {
 	TNMFace* pFace = GetFace(areaface);
@@ -240,8 +240,8 @@ void TNavMesh::GetConnectedFace(const TNMFaceLocater& areaface, unsigned char iF
 
 
 
-
-
+// Returns true when the point lies above or below the face; TNMArea::PointInFace() explains dist. For an
+// invalid locater it returns false and leaves dist unchanged.
 bool TNavMesh::PointInFace(const TNMFaceLocater& areaface, const TVector& point, float& dist) // FUNCTION: SHH 0x108a72e0
 {
 	if (!areaface.IsValid())
@@ -250,7 +250,7 @@ bool TNavMesh::PointInFace(const TNMFaceLocater& areaface, const TVector& point,
 	return pArea->PointInFace(point, areaface.GetFaceIndex(), dist);
 }
 
-
+// Returns the edge that a locater refers to, or 0 when the locater is invalid or its area does not exist.
 TNMEdge* TNavMesh::GetEdge(const TNMEdgeLocater& areaedge) // FUNCTION: SHH 0x108a7360
 {
 	if (!areaedge.IsValid())
@@ -261,7 +261,7 @@ TNMEdge* TNavMesh::GetEdge(const TNMEdgeLocater& areaedge) // FUNCTION: SHH 0x10
 	return 0;
 }
 
-
+// Returns the settings of an edge, such as its path cost, or 0 when it has none.
 TNMEdgeAtr* TNavMesh::GetEdgeAttribute(const TNMEdgeLocater& areaedge) // FUNCTION: SHH 0x108a7400
 {
 	if (!areaedge.IsValid())
@@ -272,7 +272,7 @@ TNMEdgeAtr* TNavMesh::GetEdgeAttribute(const TNMEdgeLocater& areaedge) // FUNCTI
 	return 0;
 }
 
-
+// Always returns false: edges can't be blocked, only faces.
 bool TNavMesh::IsEdgeBlocked(const TNMEdgeLocater& areaedge) // FUNCTION: SHH 0x108a7480
 {
 	return false;
@@ -280,8 +280,8 @@ bool TNavMesh::IsEdgeBlocked(const TNMEdgeLocater& areaedge) // FUNCTION: SHH 0x
 
 
 
-
-
+// Loads a nav mesh into the one shared instance and generates its path nodes. If the instance already exists,
+// the loaded areas are added to it.
 void* TNavMesh::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x108a7490
 {
 	Mem_PushCategory("NavMesh", MEMORYGROUP_LEVEL_DESIGN);
@@ -305,14 +305,14 @@ void* TNavMesh::Resource_Load(TArchive& archive, int archiveLength, const TFileN
 
 
 
-
+// Does nothing; Resource_Load() leaves the nav mesh ready.
 void TNavMesh::Resource_Init(void* pData) // FUNCTION: SHH 0x108a7560
 {
 	TNavMesh* pNavMesh = GetInstance(); // NOTE: Resource initialization only reads the singleton in retail.
 }
 
 
-
+// Deletes the given nav mesh and forgets the shared instance.
 void TNavMesh::Resource_Unload(void* pData) // FUNCTION: SHH 0x108a7570
 {
 	TNavMesh* pNavMesh = static_cast<TNavMesh*>(pData);
@@ -326,7 +326,7 @@ void TNavMesh::Resource_Unload(void* pData) // FUNCTION: SHH 0x108a7570
 
 
 
-
+// Creates an empty nav mesh as the shared instance. An older one is not deleted.
 TNavMesh* TNavMesh::New() // FUNCTION: SHH 0x108a75e0
 {
 	s_navmesh = new TNavMesh;
@@ -334,7 +334,7 @@ TNavMesh* TNavMesh::New() // FUNCTION: SHH 0x108a75e0
 }
 
 
-
+// Deletes the shared nav mesh, if there is one.
 void TNavMesh::Delete() // FUNCTION: SHH 0x108a7660
 {
 	if (s_navmesh)
@@ -359,8 +359,8 @@ bool TNavMesh::EdgesMatch(TVector& Va1, TVector& Va2, TVector& Vb1, TVector& Vb2
 
 
 
-
-
+// Connects the areas to each other. Where border edges of two areas lie in the same place, within about 0.01
+// units, each edge gets the face on the other side as its second face.
 void TNavMesh::LinkNavAreas() // FUNCTION: SHH 0x108a7750
 {
 	for (unsigned char AreaA = 0; AreaA < m_AreaList.Length(); ++AreaA)
@@ -407,7 +407,7 @@ void TNavMesh::LinkNavAreas() // FUNCTION: SHH 0x108a7750
 
 
 
-
+// Merges equal face and edge attributes in every area.
 void TNavMesh::CondenseAttributes() // FUNCTION: SHH 0x108a7c10
 {
 	CondenseFaceAttributes();
@@ -415,8 +415,8 @@ void TNavMesh::CondenseAttributes() // FUNCTION: SHH 0x108a7c10
 }
 
 
-
-
+// Lets faces with equal attributes share one entry. Areas that do not have exactly one attribute for each face
+// are left alone.
 void TNavMesh::CondenseFaceAttributes() // FUNCTION: SHH 0x108a7c30
 {
 	for (unsigned char areaidx = 0; areaidx < m_AreaList.Length(); ++areaidx)
@@ -457,8 +457,8 @@ void TNavMesh::CondenseFaceAttributes() // FUNCTION: SHH 0x108a7c30
 
 
 
-
-
+// Lets edges with equal attributes share one entry. Areas that do not have exactly one attribute for each edge
+// are left alone.
 void TNavMesh::CondenseEdgeAttributes() // FUNCTION: SHH 0x108a8050
 {
 	for (unsigned char areaidx = 0; areaidx < m_AreaList.Length(); ++areaidx)
@@ -499,15 +499,15 @@ void TNavMesh::CondenseEdgeAttributes() // FUNCTION: SHH 0x108a8050
 
 
 
-
+// Works out the face bounds and the sectors of every area. The searches for the nearest face depend on them.
 void TNavMesh::CacheBounds() // FUNCTION: SHH 0x108a83e0
 {
 	for (unsigned char i = 0; i < m_AreaList.Length(); ++i)
 		m_AreaList.At(i).CacheFaceBounds();
 }
 
-
-
+// Loads a nav mesh file into the shared instance, which must exist. The extension of the name is replaced with
+// .nvm, and a file that can't be opened is not noticed.
 void TNavMesh::LoadFromFile(const char* name) // FUNCTION: SHH 0x108a8430
 {
 	TString strPath(name);
@@ -525,7 +525,7 @@ void TNavMesh::LoadFromFile(const char* name) // FUNCTION: SHH 0x108a8430
 
 
 
-
+// Reads the NAVM chunk of a nav mesh file into the shared instance.
 void TNavMesh::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x108a8540
 {
 	archive.BeginEIFFMode();
@@ -538,8 +538,8 @@ void TNavMesh::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x108a8540
 
 
 
-
-
+// Adds every loaded area that has faces to the shared nav mesh, under its new index. The names of the edge and
+// face flags follow, if the file version has them.
 void TNavMesh::LoadFromArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x108a85a0
 {
 	TArray<TNMArea> dAreaList;
@@ -569,8 +569,8 @@ void TNavMesh::LoadFromArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 
 
 
 
-
-
+// Returns the edges of a face and the neighbor across each edge, which is invalid at the border of the mesh.
+// For an invalid face only the neighbors are set, all to invalid.
 void TNavMesh::GetFaceEdgesAndConnectedFaces(const TNMFaceLocater& areaface, TLineSegment* pEdges, unsigned short* pEdgeIdxs, TNMFaceLocater* pFacesIdxs) // FUNCTION: SHH 0x108a86e0
 {
 	ASSERT(pEdges);
@@ -603,10 +603,10 @@ void TNavMesh::GetFaceEdgesAndConnectedFaces(const TNMFaceLocater& areaface, TLi
 
 
 
-
-
-
-
+// Walks from the given face across the edges that lead towards the location, and returns the face it reaches.
+// After more than one step, fnearestdist is only the squared distance to the center of the first neighbor. An
+// invalid start face means a search of the whole mesh. When no edge leads on, nearestface stays as it was,
+// although fnearestdist then comes from a search of the whole mesh.
 void TNavMesh::FindNearestFace(const TVector& location, TNMFaceLocater& nearestface, float& fnearestdist) // FUNCTION: SHH 0x108a88a0
 {
 	fnearestdist = FLT_MAX;
@@ -656,9 +656,9 @@ void TNavMesh::FindNearestFace(const TVector& location, TNMFaceLocater& nearestf
 
 
 
-
-
-
+// Searches all areas for the face nearest to a location, looking along vUpVector. With bStrict, only faces
+// above or below the location count; without it, fnearestdist can be a squared distance to a face center.
+// nearestface is invalid when nothing is found.
 void TNavMesh::GetNearestFace(const TVector& location, TNMFaceLocater& nearestface, float& fnearestdist, const TVector& vUpVector, bool bStrict) // FUNCTION: SHH 0x108a8c70
 {
 	fnearestdist = FLT_MAX;
@@ -683,8 +683,8 @@ void TNavMesh::GetNearestFace(const TVector& location, TNMFaceLocater& nearestfa
 	}
 }
 
-
-
+// Searches all areas for the edge nearest to a location. fnearestdist is the squared distance; nearestedge is
+// invalid when nothing is found.
 void TNavMesh::GetNearestEdge(const TVector& location, TNMEdgeLocater& nearestedge, float& fnearestdist) // FUNCTION: SHH 0x108a8e10
 {
 	fnearestdist = FLT_MAX;
@@ -705,8 +705,8 @@ void TNavMesh::GetNearestEdge(const TVector& location, TNMEdgeLocater& nearested
 	}
 }
 
-
-
+// Finds the first area with a sector that contains the position. The sector itself is not returned: the output
+// is always INVALID_INDEX.
 bool TNavMesh::FindAreaAndSector(TVector& pos, unsigned char& areaidx, unsigned short& sector) // FUNCTION: SHH 0x108a8f30 // RULE-EXCEPTION: R17, retail assigns the shadowing local sector to itself (the original's bug, kept as the bytes show it)
 {
 	areaidx = static_cast<unsigned char>(-1);
@@ -726,7 +726,7 @@ bool TNavMesh::FindAreaAndSector(TVector& pos, unsigned char& areaidx, unsigned 
 
 
 
-
+// Returns the number of faces in all areas together.
 unsigned int TNavMesh::GetTotalFaces() // FUNCTION: SHH 0x108a8fc0
 {
 	unsigned int total = 0;
@@ -737,7 +737,7 @@ unsigned int TNavMesh::GetTotalFaces() // FUNCTION: SHH 0x108a8fc0
 
 
 
-
+// Returns the number of edges in all areas together. An edge between two areas counts once for each.
 unsigned int TNavMesh::GetTotalEdges() // FUNCTION: SHH 0x108a9020
 {
 	unsigned int total = 0;
@@ -745,7 +745,7 @@ unsigned int TNavMesh::GetTotalEdges() // FUNCTION: SHH 0x108a9020
 		total += GetArea(i)->m_EdgeList.Length();
 	return total;
 }
-
+// Stores the names of the face and edge flags, as given by the first entry of each list.
 void TNavMesh::SetFlagNames(TArray<TSurfaceOptions>& surfaceOptions, TArray<TEdgeOptions>& edgeOptions) // FUNCTION: SHH 0x108a9080
 {
 	TSurfaceOptions* pSurface = &surfaceOptions.At(0);
@@ -754,14 +754,14 @@ void TNavMesh::SetFlagNames(TArray<TSurfaceOptions>& surfaceOptions, TArray<TEdg
 	pSurface->GetNavMeshSurfaceFlagNames(m_faceFlagNames.m_dFlagName);
 	pEdge->GetNavMeshEdgeFlagNames(m_edgeFlagNames.m_dFlagName);
 }
-
+// Adds a new area made from the triangles and options of one scene sector.
 void TNavMesh::AddSceneSectorForExport(const TArray<TVector>& vertices, TArray<TSurfaceOptions>& surfaceOptions, TArray<TEdgeOptions>& edgeOptions) // FUNCTION: SHH 0x108a90d0
 {
 	TNMArea area;
 	unsigned char areaIdx = static_cast<unsigned char>(m_AreaList.Add(area));
 	m_AreaList.At(areaIdx).BuildArea(areaIdx, vertices, surfaceOptions, edgeOptions);
 }
-
+// Returns true when at least one area has faces.
 bool TNavMesh::HasValidData() // FUNCTION: SHH 0x108a9170
 {
 	for (int i = 0, nAreas = m_AreaList.Length(); i < nAreas; ++i)
@@ -771,7 +771,7 @@ bool TNavMesh::HasValidData() // FUNCTION: SHH 0x108a9170
 	}
 	return false;
 }
-
+// Writes the nav mesh to a .nvm file. Returns false when it has no faces or the file can't be created.
 bool TNavMesh::SaveToFile(const char* name) // FUNCTION: SHH 0x108a91d0
 {
 	if (!HasValidData())
@@ -791,7 +791,7 @@ bool TNavMesh::SaveToFile(const char* name) // FUNCTION: SHH 0x108a91d0
 	}
 	return false;
 }
-
+// Writes the nav mesh as the NAVM chunk that LoadFromArchive() reads.
 void TNavMesh::SaveToArchive(TArchive& archive) // FUNCTION: SHH 0x108a9470
 {
 	archive.BeginEIFFMode();
@@ -800,7 +800,7 @@ void TNavMesh::SaveToArchive(TArchive& archive) // FUNCTION: SHH 0x108a9470
 	archive.ChunkEnd("NAVM");
 	archive.EndEIFFMode();
 }
-
+// Writes all areas and, if the file version has them, the names of the edge and face flags.
 void TNavMesh::SaveToArchiveLatestVersion(TArchive& archive) // FUNCTION: SHH 0x108a94d0
 {
 	archive << m_AreaList;

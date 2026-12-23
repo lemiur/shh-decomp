@@ -29,7 +29,7 @@
 
 
 
-
+// Starts without a remembered target.
 TAISensorAttackOpportunities::TAISensorAttackOpportunities() : m_hTargetWhenUpdated(0) // FUNCTION: SHH 0x1068c2a0
 {
 
@@ -40,9 +40,9 @@ TAISensorAttackOpportunities::TAISensorAttackOpportunities() : m_hTargetWhenUpda
 
 
 
-
-
-
+// Replaces the AI's remembered attack opportunities by all those in the level that it can use now and that make
+// tactical sense. Returns true if any of those looked at needs a line-of-sight test, which makes the update
+// expensive.
 bool TAISensorAttackOpportunities::UpdateSensor() // FUNCTION: SHH 0x1068c2d0
 {
 

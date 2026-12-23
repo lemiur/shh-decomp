@@ -32,7 +32,7 @@
 
 
 
-
+// Has no state of its own to set up.
 TAISensorHearCharacter::TAISensorHearCharacter() // FUNCTION: SHH 0x1068fa90
 {
 
@@ -45,12 +45,12 @@ TAISensorHearCharacter::TAISensorHearCharacter() // FUNCTION: SHH 0x1068fa90
 
 
 
-
+// Does nothing: there is no hearing data to save.
 void TAISensorHearCharacter::Save() // FUNCTION: SHH 0x1068fab0
 {
 
 }
-
+// Does nothing: there is no hearing data to load.
 void TAISensorHearCharacter::Load() // FUNCTION: SHH 0x1068fac0
 {
 
@@ -64,7 +64,7 @@ void TAISensorHearCharacter::Load() // FUNCTION: SHH 0x1068fac0
 
 
 
-
+// Returns the squared distance at which the AI hears a noise: its hearing range plus the noise's own radius.
 float TAISensorHearCharacter::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x1068fad0
 {
 	float fSenseDist = m_pAI->GetHearingRange() + fStimRadius;
@@ -76,9 +76,9 @@ float TAISensorHearCharacter::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH
 
 
 
-
-
-
+// Finds or creates the "disturbance" fact for the character that made the noise. Raises a "heard noise" event
+// for every new noise. For a character not heard before it also marks the disturbance in the world state, and
+// reports a new threat if the AI should attack that character.
 TAIWMFact* TAISensorHearCharacter::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x1068fb10
 {
 
@@ -138,8 +138,8 @@ TAIWMFact* TAISensorHearCharacter::CreateWorkingMemoryFact(TAIStimulusRecord* pS
 
 
 
-
-
+// Adds a reaction to the normal rise in confidence: when a noise made by an enemy reaches full confidence, the
+// AI becomes at least suspicious and chooses a new target and action.
 float TAISensorHearCharacter::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x1068fd90
 {
 
@@ -183,7 +183,7 @@ float TAISensorHearCharacter::IncreaseStimulation(float fCurrentStim, float fRat
 
 
 
-
+// Collects the disturbances that were not heard again in the current pass over the stimuli.
 void TAISensorHearCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // FUNCTION: SHH 0x1068fef0
 {
 	if (!pFactList)
@@ -205,8 +205,8 @@ void TAISensorHearCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact
 
 
 
-
-
+// Accepts only noises made by characters the AI should attack. If the stimulus asks for it, the AI must also be
+// able to see the place the noise came from.
 bool TAISensorHearCharacter::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // FUNCTION: SHH 0x1068ff60
 {
 

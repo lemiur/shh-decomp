@@ -190,7 +190,7 @@ TRndSector::~TRndSector() // FUNCTION: SHH 0x110f5c80
 }
 #include "../Geometry/RndGeometry.h"
 #include "../system/RndDirectory.h"
-
+// Adds the sector to a scene list and has all cached sector data rebuilt. Always returns false.
 bool TRndSector::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // FUNCTION: SHH 0x110f64a0
 {
 	TRndSceneList* pList = TRndScene::GetSceneList(groupBitVector);
@@ -992,7 +992,7 @@ void TRndSector::Render() // FUNCTION: SHH 0x110f9c20
 {
 }
 
-
+// Resource manager callback: creates a sector and loads it from its level file.
 void* TRndSector::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x110f9c30
 {
 	Mem_PushCategory("Sectors", MEMORYGROUP_ENVIRONMENT_ART);
@@ -1006,7 +1006,7 @@ void* TRndSector::Resource_Load(TArchive& archive, int archiveLength, const TFil
 
 }
 
-
+// Resource manager callback: queues the sector for deletion by the renderer.
 void TRndSector::Resource_Unload(void* pData) // FUNCTION: SHH 0x110f9c80
 {
 	TRndSector* pSector = static_cast<TRndSector*>(pData);
@@ -1014,15 +1014,15 @@ void TRndSector::Resource_Unload(void* pData) // FUNCTION: SHH 0x110f9c80
 }
 
 
-
+// Streaming callback: queues a sector that was streamed out for deletion by the renderer.
 void TRndSector::Resource_UnloadStreaming(void* pData) // FUNCTION: SHH 0x110f9ca0
 {
 	TRndSector* pSector = static_cast<TRndSector*>(pData);
 	pSector->MarkForDeletion();
 }
 
-
-
+// Streaming callback for a sector that has finished loading: registers its projector lights, which were left
+// out while loading, and makes the sector visible in the world.
 void TRndSector::Resource_InitStreaming(void* pData) // FUNCTION: SHH 0x110f9cc0
 {
 	TRndSector* pSector = static_cast<TRndSector*>(pData);
@@ -1110,7 +1110,7 @@ void TRndSector::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFil
 
 }
 
-
+// Turns debug wireframe drawing on or off for all models of the sector.
 void TRndSector::VisualHint_SetDebugWireFrame(bool w) // FUNCTION: SHH 0x110fa220 // The model wireframe update loop still has a smaller frame around resource access.
 {
 	for (unsigned int i = 0; i < m_numModels; ++i)
@@ -1120,7 +1120,7 @@ void TRndSector::VisualHint_SetDebugWireFrame(bool w) // FUNCTION: SHH 0x110fa22
 }
 
 
-
+// Turns debug drawing without textures on or off for all models of the sector.
 void TRndSector::VisualHint_SetDebugNoTexture(bool t) // FUNCTION: SHH 0x110fa280 // The model texture-disable loop still has a smaller frame around resource access.
 {
 	for (unsigned int i = 0; i < m_numModels; ++i)
@@ -1129,8 +1129,8 @@ void TRndSector::VisualHint_SetDebugNoTexture(bool t) // FUNCTION: SHH 0x110fa28
 	}
 }
 
-
-
+// Turns debug drawing without lighting on or off for all models. It also keeps the sector's static lights from
+// being gathered while it is on.
 void TRndSector::VisualHint_SetDebugNoLight(bool l) // FUNCTION: SHH 0x110fa2e0 // The effect or render-list state propagation path is incomplete.
 {
 	m_bDisableLights = l;
@@ -1141,21 +1141,21 @@ void TRndSector::VisualHint_SetDebugNoLight(bool l) // FUNCTION: SHH 0x110fa2e0 
 }
 
 
-
+// Returns the number of models in the sector, instanced ones included.
 unsigned int TRndSector::GetModelCount() // FUNCTION: SHH 0x110fa350
 {
 	return m_numModels;
 }
 
 
-
+// Returns one of the sector's models. Asserts if the index is out of range.
 TResource<TRndModel>& TRndSector::GetModel(unsigned int nIndex) // FUNCTION: SHH 0x110fa370
 {
 	ASSERT(nIndex < m_numModels);
 	return m_pModels[nIndex];
 }
 
-
+// Returns a projector light by its index in the sector.
 TRndProjectorLight* TRndSector::GetProjectorLight(const int index) // FUNCTION: SHH 0x110fa3d0
 {
 	ASSERT(index < m_numProjectorLights);
@@ -1163,7 +1163,7 @@ TRndProjectorLight* TRndSector::GetProjectorLight(const int index) // FUNCTION: 
 
 }
 
-
+// Finds a projector light by name; null if the sector has none with that name.
 TRndProjectorLight* TRndSector::GetProjectorLight(const TIDString& name) // FUNCTION: SHH 0x110fa430
 {
 	for (unsigned int i = 0; i < m_numProjectorLights; ++i)
@@ -1177,7 +1177,7 @@ TRndProjectorLight* TRndSector::GetProjectorLight(const TIDString& name) // FUNC
 	return 0;
 }
 
-
+// Returns a per-vertex light by its index in the sector.
 TRndVertexLight* TRndSector::GetVertexLight(const int index) // FUNCTION: SHH 0x110fa4a0
 {
 	ASSERT(index < m_numVertexLights);
@@ -1185,7 +1185,7 @@ TRndVertexLight* TRndSector::GetVertexLight(const int index) // FUNCTION: SHH 0x
 
 }
 
-
+// Finds a per-vertex light by name; null if the sector has none with that name.
 TRndVertexLight* TRndSector::GetVertexLight(const TIDString& name) // FUNCTION: SHH 0x110fa500
 {
 	for (unsigned int i = 0; i < m_numVertexLights; ++i)
@@ -1198,7 +1198,7 @@ TRndVertexLight* TRndSector::GetVertexLight(const TIDString& name) // FUNCTION: 
 	}
 	return 0;
 }
-
+// Returns a per-pixel light by its index in the sector.
 TRndPixelLight* TRndSector::GetPixelLight(const int index) // FUNCTION: SHH 0x110fa570
 {
 	ASSERT(index < m_numPixelLights);
@@ -1206,7 +1206,7 @@ TRndPixelLight* TRndSector::GetPixelLight(const int index) // FUNCTION: SHH 0x11
 
 }
 
-
+// Finds a per-pixel light by name; null if the sector has none with that name.
 TRndPixelLight* TRndSector::GetPixelLight(const TIDString& name) // FUNCTION: SHH 0x110fa5d0
 {
 	for (unsigned int i = 0; i < m_numPixelLights; ++i)
@@ -1220,8 +1220,8 @@ TRndPixelLight* TRndSector::GetPixelLight(const TIDString& name) // FUNCTION: SH
 	return 0;
 }
 
-
-
+// Returns the reflection cubemap of the probe nearest to a position, or a null texture if there are no probes.
+// The search starts at the second probe, so the first one is only used when no other is in reach.
 const TResource<TRndTexture>& TRndSector::GetClosestCubemap(const TVector& position) // FUNCTION: SHH 0x110fa640
 {
 	if (m_numCubemapProbes > 0)
@@ -1249,8 +1249,8 @@ const TResource<TRndTexture>& TRndSector::GetClosestCubemap(const TVector& posit
 
 }
 
-
-
+// Returns one of the hulls that define the sector's space. Hull 0 encloses the whole sector, the others are its
+// parts.
 TRndConvexHull* TRndSector::GetVisibilityHull(const int index) // FUNCTION: SHH 0x110fa710
 {
 	ASSERT(index < m_numSectorHulls);
@@ -1258,7 +1258,7 @@ TRndConvexHull* TRndSector::GetVisibilityHull(const int index) // FUNCTION: SHH 
 
 }
 
-
+// Finds one of the hulls that define the sector's space by name; null if there is none.
 TRndConvexHull* TRndSector::GetVisibilityHull(const TIDString& name) // FUNCTION: SHH 0x110fa770
 {
 	for (unsigned int i = 0; i < m_numSectorHulls; ++i)
@@ -1272,7 +1272,7 @@ TRndConvexHull* TRndSector::GetVisibilityHull(const TIDString& name) // FUNCTION
 	return 0;
 }
 
-
+// Returns a reflection plane by its index in the sector.
 TRndReflectionPlane* TRndSector::GetReflectionPlane(const int index) // FUNCTION: SHH 0x110fa860
 {
 	ASSERT(index < m_numReflectionPlanes);
@@ -1280,7 +1280,7 @@ TRndReflectionPlane* TRndSector::GetReflectionPlane(const int index) // FUNCTION
 
 }
 
-
+// Finds a reflection plane by name; null if the sector has none with that name.
 TRndReflectionPlane* TRndSector::GetReflectionPlane(const TIDString& name) // FUNCTION: SHH 0x110fa8c0
 {
 	for (unsigned int i = 0; i < m_numReflectionPlanes; ++i)
@@ -1293,7 +1293,7 @@ TRndReflectionPlane* TRndSector::GetReflectionPlane(const TIDString& name) // FU
 	}
 	return 0;
 }
-
+// Returns a general-purpose hull by index; these hulls play no part in the visibility tests.
 TRndConvexHull* TRndSector::GetGeneralHull(const int index) // FUNCTION: SHH 0x110fa9b0
 {
 	ASSERT(index < m_numGeneralHulls);
@@ -1301,7 +1301,7 @@ TRndConvexHull* TRndSector::GetGeneralHull(const int index) // FUNCTION: SHH 0x1
 
 }
 
-
+// Finds a general-purpose hull by name; null if the sector has none with that name.
 TRndConvexHull* TRndSector::GetGeneralHull(const TIDString& name) // FUNCTION: SHH 0x110faa10
 {
 	for (unsigned int i = 0; i < m_numGeneralHulls; ++i)
@@ -1317,7 +1317,7 @@ TRndConvexHull* TRndSector::GetGeneralHull(const TIDString& name) // FUNCTION: S
 
 
 
-
+// Returns one of the portals that lead to neighbouring sectors.
 TRndPortal* TRndSector::GetPortal(const int index) const // FUNCTION: SHH 0x110fab00
 {
 	ASSERT(index < m_numPortals);
@@ -1325,7 +1325,7 @@ TRndPortal* TRndSector::GetPortal(const int index) const // FUNCTION: SHH 0x110f
 
 }
 
-
+// Finds a portal by name; null if the sector has none with that name.
 TRndPortal* TRndSector::GetPortal(const TIDString& name) const // FUNCTION: SHH 0x110fab60
 {
 	for (unsigned int i = 0; i < m_numPortals; ++i)
@@ -1339,7 +1339,7 @@ TRndPortal* TRndSector::GetPortal(const TIDString& name) const // FUNCTION: SHH 
 	return 0;
 }
 
-
+// Returns one of the sector's anti-portals, which hide what is behind them.
 TRndPortal* TRndSector::GetAntiPortal(const int index) // FUNCTION: SHH 0x110fac50
 {
 	ASSERT(index < m_numAntiPortals);
@@ -1347,7 +1347,7 @@ TRndPortal* TRndSector::GetAntiPortal(const int index) // FUNCTION: SHH 0x110fac
 
 }
 
-
+// Finds an anti-portal by name; null if the sector has none with that name.
 TRndPortal* TRndSector::GetAntiPortal(const TIDString& name) // FUNCTION: SHH 0x110facb0
 {
 	for (unsigned int i = 0; i < m_numAntiPortals; ++i)
@@ -1361,7 +1361,7 @@ TRndPortal* TRndSector::GetAntiPortal(const TIDString& name) // FUNCTION: SHH 0x
 	return 0;
 }
 
-
+// Switches the sector off in the world, then takes it off all scene lists.
 bool TRndSector::RemoveFromAllRenderLists() // FUNCTION: SHH 0x110fada0
 {
 	SetEnabled(false);
@@ -1370,7 +1370,7 @@ bool TRndSector::RemoveFromAllRenderLists() // FUNCTION: SHH 0x110fada0
 
 }
 
-
+// Shows or hides the sector in the world. Hiding also frees its light links and unregisters its projectors.
 void TRndSector::SetEnabled(bool isEnabled) // FUNCTION: SHH 0x110fadc0 // The world resource checks and registry lock reserve a different inline frame.
 {
 	if (isEnabled)
@@ -1403,7 +1403,7 @@ void TRndSector::SetEnabled(bool isEnabled) // FUNCTION: SHH 0x110fadc0 // The w
 	}
 }
 
-
+// Unregisters the sector's projector lights and queues the sector to be deleted later by the renderer.
 void TRndSector::MarkForDeletion() // FUNCTION: SHH 0x110faf60
 {
 	for (unsigned int i = 0; i < m_numProjectorLights; ++i)
@@ -1416,8 +1416,8 @@ void TRndSector::MarkForDeletion() // FUNCTION: SHH 0x110faf60
 
 }
 
-
-
+// Tints the ambient light of everything in the sector: multiplied by ambTint, plus ambAdd. White and black (the
+// neutral values) switch the tint off.
 void TRndSector::AdjustAmbientLight(const TRGB& ambTint, const TRGB& ambAdd) // FUNCTION: SHH 0x110fafc0
 {
 	if (ambTint != TRGB(1.0f, 1.0f, 1.0f) || ambAdd != TRGB(0.0f, 0.0f, 0.0f))
@@ -1430,7 +1430,7 @@ void TRndSector::AdjustAmbientLight(const TRGB& ambTint, const TRGB& ambAdd) // 
 		m_bApplyAmbientTint = false;
 }
 
-
+// Meant to update the level of detail of every model, but only ever updates the first one.
 void TRndSector::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float verticalScale) // FUNCTION: SHH 0x110fb130
 {
 	// Flag name inferred from the sector LOD traversal.
@@ -1448,7 +1448,7 @@ void TRndSector::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float v
 	}
 }
 
-
+// Does nothing.
 void TRndSector::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110fb1c0
 {
 
@@ -1531,7 +1531,7 @@ void TRndSector::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110fb1c0
 
 }
 
-
+// Clears the temporary state flags of all models in the sector.
 void TRndSector::ClearTemporaryFlags() // FUNCTION: SHH 0x110fb1d0 // The model flag update loop still has a smaller frame around resource access.
 {
 	for (unsigned int i = 0; i < m_numModels; ++i)
@@ -1540,7 +1540,7 @@ void TRndSector::ClearTemporaryFlags() // FUNCTION: SHH 0x110fb1d0 // The model 
 	}
 }
 
-
+// Resets what the last frame found out: visibility flags, movable lights and the objects in the sector.
 void TRndSector::ClearSceneManagementFlags() // FUNCTION: SHH 0x110fb230
 {
 	unsigned int numModels = m_numModels;
@@ -1572,7 +1572,7 @@ void TRndSector::ClearSceneManagementFlags() // FUNCTION: SHH 0x110fb230
 
 
 
-
+// Does nothing: a sector is not drawn itself, only its models are.
 inline void TRndSector::PrepareRender() // FUNCTION: SHH 0x110fca80
 {
 }

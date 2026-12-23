@@ -33,7 +33,7 @@ void TLens_GlowElement::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNC
 	pPropertySystem->Prop_AddInt("Frame", m_nFrame, 0, 0, 64)->SetHelpText("Texture Frame")->nSlayEdPropType = 3;
 	pPropertySystem->Prop_AddFlt("Size", m_fSize, 0, 0.0f, 1000.0f)->SetHelpText("Size")->nSlayEdPropType = 3;
 }
-
+// Reads or writes the look of one glow: size, aspect, angle, texture frame, alpha and tint. Always succeeds.
 bool TLens_GlowElement::Serialize(TArchive& aArchive, TString& strError) // FUNCTION: SHH 0x1072e390
 {
 	aArchive << m_fSize;
@@ -47,7 +47,7 @@ bool TLens_GlowElement::Serialize(TArchive& aArchive, TString& strError) // FUNC
 }
 
 
-
+// Streams one glow element through its Serialize() and ignores the result.
 TArchive& operator<<(TArchive& aArchive, TLens_GlowElement& aElement) // FUNCTION: SHH 0x1072e420
 {
 	TString strError;
@@ -57,13 +57,13 @@ TArchive& operator<<(TArchive& aArchive, TLens_GlowElement& aElement) // FUNCTIO
 
 
 
-
+// Adds the position along the line across the screen to the settings of a normal glow.
 void TLens_ReflectElement::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1072e480
 {
 	TLens_GlowElement::Prop_Serialize(pPropertySystem);
 	pPropertySystem->Prop_AddFlt("Position", m_fPosition, 0, -10.0f, 10.0f)->SetHelpText("Position across screen")->nSlayEdPropType = 3;
 }
-
+// Reads or writes the glow settings followed by the reflection's position across the screen.
 bool TLens_ReflectElement::Serialize(TArchive& aArchive, TString& strError) // FUNCTION: SHH 0x1072e4e0
 {
 	TLens_GlowElement::Serialize(aArchive, strError);
@@ -72,7 +72,7 @@ bool TLens_ReflectElement::Serialize(TArchive& aArchive, TString& strError) // F
 }
 
 
-
+// Streams one reflection element through its Serialize() and ignores the result.
 TArchive& operator<<(TArchive& aArchive, TLens_ReflectElement& aElement) // FUNCTION: SHH 0x1072e520
 {
 	TString strError;
@@ -82,8 +82,8 @@ TArchive& operator<<(TArchive& aArchive, TLens_ReflectElement& aElement) // FUNC
 
 
 
-
-
+// Exposes the glow texture, the distance settings for fading the glow and pulling it towards the camera, and
+// the list of up to 16 glows.
 void TLensGlow::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1072e580
 {
 	TArray<const char*> aTextureList;
@@ -100,7 +100,7 @@ void TLensGlow::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SH
 
 
 
-
+// Exposes the reflection texture and the list of up to 32 reflections spread across the screen.
 void TLensReflect::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1072e720
 {
 	TArray<const char*> aTextureList;
@@ -113,8 +113,8 @@ void TLensReflect::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION:
 
 
 
-
-
+// Precomputes the reciprocal fade times, the reciprocal washout angle in radians and the squared fade
+// distances. A reciprocal that comes out as zero is replaced by a tiny value.
 void TLensFlare_RenderOpts::Init() // FUNCTION: SHH 0x1072e850
 {
 	m_fFadeInTimeInv = 1.0 / m_fFadeInTime;
@@ -128,8 +128,8 @@ void TLensFlare_RenderOpts::Init() // FUNCTION: SHH 0x1072e850
 	if (m_fWashoutAngleInv == 0.0) m_fWashoutAngleInv = 1e-6f;
 }
 
-
-
+// Exposes how the flare fades in and out, by time, angle, distance and screen edge, plus the washout and the
+// occlusion options.
 void TLensFlare_RenderOpts::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1072e980
 {
 	pPropertySystem->Prop_AddFlt("Visibility-test Time", m_fVisibilityTestTime, 0, 0.0f, 10.0f)->nSlayEdPropType = 1;
@@ -184,7 +184,7 @@ TLensFlare::~TLensFlare() // FUNCTION: SHH 0x1072ee80
 {
 	Cleanup();
 }
-
+// Copies only the settings and position. The copy has no particles or textures until Init() is called.
 TLensFlare& TLensFlare::operator=(const TLensFlare& aSrc) // FUNCTION: SHH 0x1072ef30
 {
 	m_strLensFlareName = aSrc.m_strLensFlareName;
@@ -237,13 +237,13 @@ TLensFlare& TLensFlare::operator=(const TLensFlare& aSrc) // FUNCTION: SHH 0x107
 
 
 
-
+// Copies the settings of another flare; the copy still needs Init() before it can be drawn.
 TLensFlare::TLensFlare(const TLensFlare& aSrc) // FUNCTION: SHH 0x1072f110
 {
 	if (this != &aSrc)
 		*this = aSrc;
 }
-
+// Returns the particles to the shared pool and marks the glow and reflection geometry for deletion.
 void TLensFlare::Cleanup() // FUNCTION: SHH 0x1072f200
 {
 	if (m_pGlowList)
@@ -340,7 +340,7 @@ bool TLensFlare::Init() // FUNCTION: SHH 0x1072f2d0
 
 
 
-
+// Preloads the glow and reflection textures, if they are set.
 void TLensFlare::PreCache() // FUNCTION: SHH 0x1072f6c0
 {
 	if (!m_aGlow.m_strGlowTxr.IsEmpty())
@@ -352,7 +352,7 @@ void TLensFlare::PreCache() // FUNCTION: SHH 0x1072f6c0
 		StdGetInterface()->base.pIF->pRes->PreCache(*m_aReflect.m_strReflectionsTxr, RESOURCETYPE_TEXTURE, 0);
 	}
 }
-
+// Allocates the particles and geometry for the glows and reflections. Always returns true, even on failure.
 bool TLensFlare::Init_LensFlare() // FUNCTION: SHH 0x1072f830
 {
 	if (!ILensFlare::Init_Pool(m_pGlowList, m_aGlow.m_dGlowElements.Length()))
@@ -384,8 +384,8 @@ bool TLensFlare::Init_LensFlare() // FUNCTION: SHH 0x1072f830
 
 
 
-
-
+// Copies the angle, aspect, tint, alpha, frame and size of every glow and reflection element into its particle.
+// Logs a message when the number of particles differs from the number of elements. Always returns true.
 bool TLensFlare::Init_PoolProperties() // FUNCTION: SHH 0x1072fad0
 {
 	const float finvSpinConv = 65535.0f / 360.0f;
@@ -450,8 +450,8 @@ bool TLensFlare::Init_PoolProperties() // FUNCTION: SHH 0x1072fad0
 
 
 
-
-
+// Reads the number of animation frames from the texture names: the number after "_fc", or 1 when the name has
+// none.
 void TLensFlare::CalculateTextureFrameCounts() // FUNCTION: SHH 0x1072fe60
 {
 	if (!m_aGlow.m_strGlowTxr.IsEmpty())
@@ -492,7 +492,7 @@ void TLensFlare::CalculateTextureFrameCounts() // FUNCTION: SHH 0x1072fe60
 
 
 
-
+// Does nothing.
 void TLensFlare::CalculateOffsets() // FUNCTION: SHH 0x10730070
 {
 }
@@ -509,9 +509,9 @@ void TLensFlare::CalculateOffsets() // FUNCTION: SHH 0x10730070
 
 
 
-
-
-
+// Resets the fade value and dims the flare when its source is close to a screen edge. Returns false when the
+// flare should not be drawn: its position is outside the view or, with a negative edge distance, its bounding
+// sphere is.
 bool TLensFlare::Apply_ScreenEdgeFade() // FUNCTION: SHH 0x10730080
 {
 	m_fFadeValue = 1.0f;
@@ -620,10 +620,10 @@ bool TLensFlare::Apply_ScreenEdgeFade() // FUNCTION: SHH 0x10730080
 
 
 
-
-
-
-
+// Works out how bright the flare is this frame and where its particles go. Distance, viewing angle and a line
+// test from the camera (repeated at intervals, with a timed fade) can dim or hide it. The reflections are laid
+// out on the line from the light through the screen centre; the glows sit at the light, or on the lens if set
+// so.
 void TLensFlare::UpdateLens(float fTimeElapsed, const TMatrix4& tmCamera) // FUNCTION: SHH 0x10730400
 {
 
@@ -870,7 +870,7 @@ void TLensFlare::UpdateLens(float fTimeElapsed, const TMatrix4& tmCamera) // FUN
 	m_bIsPositionDirty = false;
 }
 
-
+// Moves the flare to a new transform and marks its position as changed, but only if it really differs.
 void TLensFlare::UpdatePosition(const TMatrix4& tmMatrix) // FUNCTION: SHH 0x10731310
 {
 	if (m_tmMatrix != tmMatrix)
@@ -880,7 +880,7 @@ void TLensFlare::UpdatePosition(const TMatrix4& tmMatrix) // FUNCTION: SHH 0x107
 	}
 }
 
-
+// Moves the flare without changing its rotation, and marks its position as changed if it really differs.
 void TLensFlare::UpdatePosition(const TVector& vPosition) // FUNCTION: SHH 0x10731360
 {
 	if (m_tmMatrix.GetTranslation() != vPosition)
@@ -890,7 +890,7 @@ void TLensFlare::UpdatePosition(const TVector& vPosition) // FUNCTION: SHH 0x107
 	}
 }
 
-
+// Counts the particles that were really allocated for the glows and the reflections.
 void TLensFlare::CountElements() // FUNCTION: SHH 0x10731410
 {
 	TFXParticleBasic* pGlow = m_pGlowList;
@@ -909,7 +909,7 @@ void TLensFlare::CountElements() // FUNCTION: SHH 0x10731410
 		pRef = pRef->Next();
 	}
 }
-
+// Fills in the render settings for the glows: texture and frame count, particle count, geometry and fade.
 void TLensFlare::GetRenderAttributes_Glow(TParticleRenderAttributes& aRenderAttribs) // FUNCTION: SHH 0x107314b0
 {
 	aRenderAttribs.m_AlignMode = 0;
@@ -926,7 +926,7 @@ void TLensFlare::GetRenderAttributes_Glow(TParticleRenderAttributes& aRenderAttr
 }
 
 
-
+// Fills in the render settings for the reflections: texture and frame count, particle count, geometry and fade.
 void TLensFlare::GetRenderAttributes_Reflections(TParticleRenderAttributes& aRenderAttribs) // FUNCTION: SHH 0x10731580
 {
 	aRenderAttribs.m_AlignMode = 0;
@@ -943,7 +943,7 @@ void TLensFlare::GetRenderAttributes_Reflections(TParticleRenderAttributes& aRen
 }
 
 
-
+// Draws the glows and reflections unless the flare is off or fully faded. This version has no washout effect.
 void TLensFlare::Render(const TMatrix4& tmCamera) // FUNCTION: SHH 0x10731650
 {
 	if (m_aState != EOff)
@@ -964,7 +964,7 @@ void TLensFlare::Render(const TMatrix4& tmCamera) // FUNCTION: SHH 0x10731650
 		}
 	}
 }
-
+// Draws the flare if it is ahead of the camera, with optional screen washout. Ignores the given washout colour.
 void TLensFlare::Render(const TMatrix4& tmCamera, const TRGBA& washOutColor) // FUNCTION: SHH 0x107317a0
 {
 	if (m_aState != EOff)
@@ -1057,8 +1057,8 @@ void TLensFlare::Render(const TMatrix4& tmCamera, const TRGBA& washOutColor) // 
 
 
 
-
-
+// Returns true and the begin and end angles, in degrees, when the flare fades by viewing angle. Otherwise
+// returns false and leaves both values alone.
 bool TLensFlare::GetFadeAngleData(float& fFadeBegin, float& fFadeEnd) // FUNCTION: SHH 0x10731b50
 {
 	if (m_aRenderOptions.m_flgOptions & RENDEROPT_VIEW_ANGLE_FADE)
@@ -1070,7 +1070,7 @@ bool TLensFlare::GetFadeAngleData(float& fFadeBegin, float& fFadeEnd) // FUNCTIO
 
 	return false;
 }
-
+// Exposes the flare's name, its glow, reflection and render settings, and its world transform.
 void TLensFlare::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x10731b90
 {
 	pPropertySystem->Prop_AddStr("Lensflare Name", m_strLensFlareName, 0)->SetHelpText("Name of the Lensflare");
@@ -1082,7 +1082,7 @@ void TLensFlare::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: S
 
 
 
-
+// Creates an empty flare for the resource system. Nothing is read from the archive.
 void* TLensFlare::ResourceSerialize(TArchive& aArchive) // FUNCTION: SHH 0x10731c60
 {
 	Mem_PushCategory("Lensflare", MEMORYGROUP_PROGRAMMING);
@@ -1102,12 +1102,12 @@ void* TLensFlare::ResourceSerialize(TArchive& aArchive) // FUNCTION: SHH 0x10731
 
 
 
-
+// Deletes a flare that was created by ResourceSerialize().
 void TLensFlare::ResourceFree(void* pData) // FUNCTION: SHH 0x10731d50
 {
 	delete static_cast<TLensFlare*>(pData);
 }
-
+// Does nothing.
 void TLensFlare::Setup() // FUNCTION: SHH 0x10731d90
 {
 }
@@ -1116,7 +1116,7 @@ void TLensFlare::Setup() // FUNCTION: SHH 0x10731d90
 
 INSTANCE_IMPLEMENT(ILensFlare, IEntity) // FUNCTION: SHH 0x10731da0 // FUNCTION: SHH 0x10731db0 // FUNCTION: SHH 0x10731dc0 // FUNCTION: SHH 0x10731dd0 // FUNCTION: SHH 0x10731de0
 
-
+// Starts with a single flare of its own, a white washout colour and zero length.
 ILensFlare::ILensFlare() // FUNCTION: SHH 0x10731e20
 	: m_fLength(0.0f), m_nQuantity(1), m_bLockToWorld(true), m_washOutColor(1.0f, 1.0f, 1.0f, 1.0f), m_bSerializeOut(true)
 {
@@ -1133,12 +1133,12 @@ ILensFlare::ILensFlare() // FUNCTION: SHH 0x10731e20
 
 
 
-
+// Releases the flare's particles and geometry.
 ILensFlare::~ILensFlare() // FUNCTION: SHH 0x10731fa0
 {
 	Cleanup();
 }
-
+// Releases the flare's particles and geometry; the object itself and its settings stay.
 void ILensFlare::Cleanup() // FUNCTION: SHH 0x10732020
 {
 	if (m_pLensFlare)
@@ -1148,7 +1148,7 @@ void ILensFlare::Cleanup() // FUNCTION: SHH 0x10732020
 
 
 
-
+// Restarts the object's own built-in flare. The flare passed in is ignored.
 void ILensFlare::SetLensFlare(TLensFlare* pLensFlare) // FUNCTION: SHH 0x10732050
 {
 	m_pLensFlare = pLensFlare; // NOTE: original overwrites this assignment.
@@ -1159,8 +1159,8 @@ void ILensFlare::SetLensFlare(TLensFlare* pLensFlare) // FUNCTION: SHH 0x1073205
 		Cleanup();
 }
 
-
-
+// Replaces the particle list with nCount new particles from the shared pool. If the pool runs out, it frees
+// them all, leaves the list empty and returns false.
 bool ILensFlare::Init_Pool(TFXParticleBasic*& pPool, int nCount) // FUNCTION: SHH 0x107320a0
 {
 	bool bSuccess = false;
@@ -1202,7 +1202,7 @@ bool ILensFlare::Init_Pool(TFXParticleBasic*& pPool, int nCount) // FUNCTION: SH
 	return bSuccess;
 }
 
-
+// Does nothing.
 void ILensFlare::SlayEd_Init() // FUNCTION: SHH 0x10732170
 {
 }
@@ -1213,7 +1213,7 @@ void ILensFlare::SlayEd_Init() // FUNCTION: SHH 0x10732170
 
 
 
-
+// Draws the lens flare icon and the bounding sphere in the level editor.
 void ILensFlare::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10732180
 {
 	dList.Add(new TInstRenderDataSprite("Lensflare", 32.0f));
@@ -1227,7 +1227,7 @@ void ILensFlare::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTI
 
 
 
-
+// Does nothing in the editor except return flag 2, which asks for the editor drawing to be updated.
 int ILensFlare::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x107323d0
 {
 	return 2;
@@ -1244,12 +1244,12 @@ int ILensFlare::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x107323d0
 
 
 
-
+// Does nothing.
 void ILensFlare::SlayEd_Trigger() // FUNCTION: SHH 0x107323f0
 {
 }
 
-
+// Returns the transform of copy number ii when the copies are spread evenly along the object's forward axis.
 TMatrix4 ILensFlare::GetInterpolatedMatrix(int ii) // FUNCTION: SHH 0x10732400
 {
 	TMatrix4 tm(Mtx_GetWorld());
@@ -1266,7 +1266,7 @@ TMatrix4 ILensFlare::GetInterpolatedMatrix(int ii) // FUNCTION: SHH 0x10732400
 
 
 
-
+// Sets up the entity and its flare. Returns false if either one fails.
 bool ILensFlare::Init() // FUNCTION: SHH 0x107325b0
 {
 	if (!IEntity::Init())
@@ -1295,7 +1295,7 @@ bool ILensFlare::Init() // FUNCTION: SHH 0x107325b0
 
 
 
-
+// Moves the flare to the object and updates and draws it for the current camera, unless it is out of view.
 void ILensFlare::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x107325f0
 {
 
@@ -1321,7 +1321,7 @@ void ILensFlare::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x1073
 
 }
 
-
+// Sets the bounding sphere from the object's position and the flare's radius setting.
 bool ILensFlare::Render_Init() // FUNCTION: SHH 0x107326a0
 {
 	m_boundSphere.m_center = Mtx_GetPosition();
@@ -1352,8 +1352,8 @@ bool ILensFlare::Render_Init() // FUNCTION: SHH 0x107326a0
 
 
 
-
-
+// Exposes the flare settings, length, number of copies, world lock and washout colour. The washout alpha is
+// always reset to 1.
 void ILensFlare::Prop_Serialize() // FUNCTION: SHH 0x10732720
 {
 	IObject::Prop_Serialize(); GetScriptDef()->Prop_AddIGrp_("LensFlare", m_aLensFlare, 0, __FILE__, __LINE__);

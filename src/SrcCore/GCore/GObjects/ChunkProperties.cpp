@@ -16,7 +16,7 @@
 
 
 static const char* RESPONSE_TYPES[] = { "No Collision", "Stick", "Bounce", 0 };
-
+// Defaults to full gravity and chunks that bounce, with a bounciness of 0.25.
 ChunkSystem::TSharedPhysicsProperties::TSharedPhysicsProperties() // FUNCTION: SHH 0x105050f0
 	: m_gravityScale(1.0f), m_frictionFactor(0.25f), m_class(PHYSICS_CLASS_PLAYER), m_responseType(RESP_Bounce)
 {}
@@ -27,8 +27,8 @@ ChunkSystem::TSharedPhysicsProperties::TSharedPhysicsProperties() // FUNCTION: S
 
 
 
-
-
+// Exposes the gravity scale, the bounciness, the collision class and the response type. "Friction Factor" is in
+// fact the bounciness.
 void ChunkSystem::TSharedPhysicsProperties::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10505140
 {
 	pScriptDef->Prop_AddFlt("Gravity Scale", m_gravityScale, 0, 0.0f, 1.0f);
@@ -36,7 +36,7 @@ void ChunkSystem::TSharedPhysicsProperties::Prop_Serialize(TScriptDef* pScriptDe
 	CollisionClass::Prop_Serialize(pScriptDef, m_class);
 	pScriptDef->Prop_AddDrp("Response Type", reinterpret_cast<unsigned int&>(m_responseType), 0, RESPONSE_TYPES, 3);
 }
-
+// Reads or writes gravity, bounciness and response type (by name); the collision class is not stored.
 void ChunkSystem::TSharedPhysicsProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105051e0
 {
 	f.XML_Attr("GravityScale", m_gravityScale);
@@ -56,22 +56,22 @@ void ChunkSystem::TSharedPhysicsProperties::XML_Serialize(TXMLPropertyFormatter&
 			m_responseType = RESP_Bounce;
 	}
 }
-
+// Starts with the default mass.
 ChunkSystem::TPhysicsProperties::TPhysicsProperties() // FUNCTION: SHH 0x105054a0
 {
 	Reset();
 }
-
+// Sets the default mass of 10.
 void ChunkSystem::TPhysicsProperties::Reset() // FUNCTION: SHH 0x105054c0
 {
 	m_mass = 10.0f;
 }
-
+// Exposes the mass of a chunk.
 void ChunkSystem::TPhysicsProperties::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105054e0
 {
 	pScriptDef->Prop_AddFlt("Mass", m_mass, 0, 0.0f, 1.0e38f);
 }
-
+// Reads or writes the mass; a negative value becomes 0 when reading.
 void ChunkSystem::TPhysicsProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10505520
 {
 	f.XML_Attr("Mass", m_mass);
@@ -84,7 +84,7 @@ void ChunkSystem::TChunkEffectProperties::Prop_Serialize(TScriptDef* pScriptDef)
 	pScriptDef->Prop_AddFlt("Lifetime", m_lifetime, 0, 0.0f, 1.0e38f)->SetHelpText("Time the effect will last. 0 = until the chunk dies");
 }
 
-
+// Preloads the effect. Outside the editor, a missing effect gives a warning and is then left out.
 void ChunkSystem::TChunkEffectProperties::PreCache() // FUNCTION: SHH 0x10505620
 {
 	if (!m_fxId.IsEmpty())
@@ -99,7 +99,7 @@ void ChunkSystem::TChunkEffectProperties::PreCache() // FUNCTION: SHH 0x10505620
 		}
 	}
 }
-
+// Reads or writes the effect id and how long the effect lasts.
 void ChunkSystem::TChunkEffectProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10505770
 {
 	f.XML_Attr("FX", m_fxId);
@@ -116,16 +116,16 @@ void ChunkSystem::TChunkEffectProperties::XML_Serialize(TXMLPropertyFormatter& f
 
 
 
-
+// Defaults to a chunk that lives for 1.2 seconds, fades out in 1.2 seconds, spins, and has no speed of its own.
 ChunkSystem::TChunkSetupProperties::TChunkSetupProperties() // FUNCTION: SHH 0x105057b0
 	: m_angularVelocity(180.0f), m_angularVelocityDeviation(180.0f), m_speed(0.0f), m_speedDeviation(0.0f), m_lifespan(1.2f), m_lifespanDeviation(0.0f), m_fadeTime(1.2f), m_fadeDeviation(0.0f), m_velocitySource(0), m_chunkFlags(1), bLandBeforeFade(false), bRandomOrientation(false), bAddBlendMode(false), bOverrideColor(false), bAutoVelocity(false), bFrozen(false)
 {}
-
+// Has nothing to prepare; always returns true.
 bool ChunkSystem::TChunkSetupProperties::Init() // FUNCTION: SHH 0x10505940
 {
 	return true;
 }
-
+// Exposes the lifespan, speed, spin, fade, colour and flags of a chunk, and its two effects.
 void ChunkSystem::TChunkSetupProperties::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10505950
 {
 	pScriptDef->Prop_AddFlt("Lifespan", m_lifespan, 0, 0.0f, 1.0e38f);
@@ -149,7 +149,7 @@ void ChunkSystem::TChunkSetupProperties::Prop_Serialize(TScriptDef* pScriptDef) 
 	pScriptDef->Prop_AddGrp_("Collide effect properties", m_collideEffectProps, 0, __FILE__, __LINE__)->nSlayEdPropType = 2;
 
 }
-
+// Gives a new chunk its random speed, spin and lifetime, its flags and colour, and its effects.
 void ChunkSystem::TChunkSetupProperties::SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const // FUNCTION: SHH 0x10505cc0
 {
 	if (!(m_chunkFlags & 0x20))
@@ -198,13 +198,13 @@ void ChunkSystem::TChunkSetupProperties::SetupChunk(ChunkSystem::TChunk* chunk, 
 	if (!m_collideEffectProps.m_fxId.IsEmpty())
 		chunk->m_collideChunkEffect = new TChunkEffect(m_collideEffectProps);
 }
-
+// Preloads the chunk's own effect and its collision effect.
 void ChunkSystem::TChunkSetupProperties::PreCache() // FUNCTION: SHH 0x10506580
 {
 	m_effectProps.PreCache();
 	m_collideEffectProps.PreCache();
 }
-
+// Reads or writes the settings and flags. Reading only turns flags on, so the defaults stay set.
 void ChunkSystem::TChunkSetupProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105065b0
 {
 	f.XML_Attr("AngularVelocity", m_angularVelocity);

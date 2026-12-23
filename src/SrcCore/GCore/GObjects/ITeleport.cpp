@@ -22,7 +22,7 @@
 
 INSTANCE_IMPLEMENT(ITeleportTarget, IEntity) // FUNCTION: SHH 0x10380ba0 // FUNCTION: SHH 0x10380bb0 // FUNCTION: SHH 0x10380bc0 // FUNCTION: SHH 0x10380bd0 // FUNCTION: SHH 0x10380be0
 
-
+// Starts with every option on: turn the character, move the camera, snap to ground, reset sequence.
 ITeleportTarget::ITeleportTarget() // FUNCTION: SHH 0x10380c20
 {
 	m_affectRotation = true;
@@ -53,7 +53,7 @@ bool ITeleportTarget::Init() // FUNCTION: SHH 0x10380d20
 	}
 	return Parent::Init();
 }
-
+// Teleports the linked character here, or the player if none is linked.
 void ITeleportTarget::Trigger() // FUNCTION: SHH 0x10380f80
 {
 	m_triggeredCount++;
@@ -66,7 +66,7 @@ void ITeleportTarget::Trigger() // FUNCTION: SHH 0x10380f80
 		pCharacter->m_fTeleportedDuringCinematic = true;
 	TeleportCharacter(pCharacter, m_bResetSequence);
 }
-
+// Stops the character and moves it here, onto ground within 50 units if set. Skips disabled ones.
 void ITeleportTarget::TeleportCharacter(ICharacter* pCharacter, bool bResetSequence) // FUNCTION: SHH 0x10381000
 {
 	TMatrix4 m(Mtx_GetWorld());
@@ -91,8 +91,8 @@ void ITeleportTarget::TeleportCharacter(ICharacter* pCharacter, bool bResetSeque
 
 
 
-
-
+// Exposes the character to teleport and whether to turn it, move the camera, snap it to the ground and reset
+// its animation sequence.
 void ITeleportTarget::Prop_Serialize() // FUNCTION: SHH 0x103811d0
 {
 	Parent::Prop_Serialize();
@@ -111,8 +111,8 @@ void ITeleportTarget::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // F
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
 
-
-
+// Returns the character to teleport: the linked one, the player if none is linked, or the player placed by the
+// linked spawn point (null if that point was not used).
 ICharacter* ITeleportTarget::GetCharacter() const // FUNCTION: SHH 0x103816a0
 {
 	IPointSpawnPlayer* pSpawnPlayer = rtti_cast<IPointSpawnPlayer>(m_pCharacter);

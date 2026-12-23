@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Blends two normal-mapped layers, each lit through its own pair of BRDF lookup textures.
 struct TRndMaterial_LerpNormalMapWithBRDF : public TRndMaterial
 {
 private:
@@ -33,7 +33,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_LerpNormalMapWithBRDF::GetVersion() { return 1; } // FUNCTION: SHH 0x110b5790
 
 #endif

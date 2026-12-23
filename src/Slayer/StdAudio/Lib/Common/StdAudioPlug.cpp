@@ -15,7 +15,7 @@
 
 
 
-
+// Moves the plug to another audio context and renumbers the ids of its process and patch to match.
 int StdAudio::StdAudioPlug::MoveToContext(StdAudio::StdAudioContext& context, THashMulti<int>& idHash) // FUNCTION: SHH 0x10c50710
 {
 
@@ -35,7 +35,7 @@ int StdAudio::StdAudioPlug::MoveToContext(StdAudio::StdAudioContext& context, TH
 	}
 	return m_Id;
 }
-
+// Checks that the plugs are an input and an output of the same major type. Speakers also need the same format.
 StdAudio::SA_ERROR StdAudio::StdAudioPlug::CanConnectTo(const StdAudio::StdAudioPlug* otherPlug) const // FUNCTION: SHH 0x10c50780
 {
 
@@ -67,7 +67,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPlug::CanConnectTo(const StdAudio::StdAudio
 	}
 	return SA_ERROR_OK;
 }
-
+// Connects two plugs so that the output writes to the input's patch, after adapting the sample format.
 StdAudio::SA_ERROR StdAudio::StdAudioPlug::ConnectTo(StdAudio::StdAudioPlug* otherPlug) // FUNCTION: SHH 0x10c50860
 {
 	SA_ERROR result = CanConnectTo(otherPlug);

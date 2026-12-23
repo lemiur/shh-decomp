@@ -43,7 +43,7 @@ static const char* s_pCommandNames[] =
 };
 
 INSTANCE_IMPLEMENT(ITriggerActivate, ITriggerBound) // FUNCTION: SHH 0x104ee110 // FUNCTION: SHH 0x104ee120 // FUNCTION: SHH 0x104ee130 // FUNCTION: SHH 0x104ee140 // FUNCTION: SHH 0x104ee150
-
+// By default needs a command from the player, moves the character into place and locks input meanwhile.
 ITriggerActivate::ITriggerActivate() // FUNCTION: SHH 0x104ee190
 	: m_bTriggeredFromScript(false)
 	, m_LockInput(true)
@@ -81,12 +81,12 @@ ITriggerActivate::ITriggerActivate() // FUNCTION: SHH 0x104ee190
 	Sleep_Allow(false);
 }
 
-
+// Nothing to release; Event_Delete() has already deleted the mesh.
 ITriggerActivate::~ITriggerActivate() // FUNCTION: SHH 0x104ee5a0
 {
 }
 
-
+// Returns true if the base class has debug text or mode is 0. Adds no text of its own.
 bool ITriggerActivate::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x104ee730
 {
 	if (!IObject::GetDebugWatchInfo(dList, mode, worldOrigin) && mode)
@@ -120,7 +120,7 @@ bool ITriggerActivate::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int
 
 
 
-
+// Deletes the trigger's own mesh before the object goes away.
 void ITriggerActivate::Event_Delete() // FUNCTION: SHH 0x104ee770
 {
 	if (m_pMesh)
@@ -130,19 +130,19 @@ void ITriggerActivate::Event_Delete() // FUNCTION: SHH 0x104ee770
 	}
 	IObject::Event_Delete();
 }
-
+// Sets where the mesh sits relative to the trigger. The mesh follows at its next update.
 void ITriggerActivate::SetMeshToTriggerMat(const TMatrix4& input) // FUNCTION: SHH 0x104ee7e0
 {
 	m_meshToTriggerMat = input;
 }
-
+// Returns the mesh and its description. The mesh is null if none is loaded. Always returns true.
 bool ITriggerActivate::Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh) // FUNCTION: SHH 0x104ee810
 {
 	spec = &m_meshSpec;
 	mesh = m_pMesh;
 	return true;
 }
-
+// Creates the trigger volume, looks up the activate command and loads the mesh, if one is set.
 bool ITriggerActivate::Init() // FUNCTION: SHH 0x104ee840
 {
 	TMatrix4 world = Mtx_GetWorld();
@@ -175,7 +175,7 @@ bool ITriggerActivate::Init() // FUNCTION: SHH 0x104ee840
 
 
 
-
+// Keeps the mesh at the trigger and advances its animation by the elapsed time.
 void ITriggerActivate::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x104eeae0
 {
 	if (!m_pMesh)
@@ -187,7 +187,7 @@ void ITriggerActivate::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 
 
 
 
-
+// Moves the trigger and, if it has one, its mesh, which keeps its place relative to the trigger.
 void ITriggerActivate::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x104eeb90
 {
 	IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
@@ -199,7 +199,7 @@ void ITriggerActivate::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodi
 }
 
 
-
+// Refreshes the names of the activate and deactivate sequences before the properties are read or written.
 void ITriggerActivate::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x104eec50
 {
 	controller.Serialize();
@@ -207,7 +207,7 @@ void ITriggerActivate::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 	IObject::SerializeProperties(aArchive);
 }
 
-
+// Also shows magenta lines to the specific items, white lines to the touch targets, and the direction.
 void ITriggerActivate::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104eec90
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -220,8 +220,8 @@ void ITriggerActivate::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) //
 }
 
 
-
-
+// Refuses to fire while there is no player, or while the player is dead, in a fully committed sequence or in
+// the "stalk" script state (the one with score 8), whatever object set off the trigger.
 bool ITriggerActivate::ShouldObjectRespondToTrigger() // FUNCTION: SHH 0x104ef1e0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -240,7 +240,7 @@ bool ITriggerActivate::ShouldObjectRespondToTrigger() // FUNCTION: SHH 0x104ef1e
 
 	return ITrigger::ShouldObjectRespondToTrigger();
 }
-
+// Fires, unless blocked. If a swap item and a required held item are set, first exchanges the held item.
 void ITriggerActivate::Trigger() // FUNCTION: SHH 0x104ef2b0
 {
 	if (!ShouldObjectRespondToTrigger())
@@ -272,7 +272,7 @@ void ITriggerActivate::Trigger() // FUNCTION: SHH 0x104ef2b0
 	}
 	ITrigger::Trigger();
 }
-
+// Exposes the mesh, required items, animations, timing, dialogue, command and message of the trigger.
 void ITriggerActivate::Prop_Serialize() // FUNCTION: SHH 0x104ef4a0
 {
 	Parent::Prop_Serialize();
@@ -306,7 +306,7 @@ void ITriggerActivate::Prop_Serialize() // FUNCTION: SHH 0x104ef4a0
 }
 
 
-
+// Ghosts the trigger. While its delay is running, it is ghosted only after it has fired.
 void ITriggerActivate::Ghost() // FUNCTION: SHH 0x104efbc0
 {
 	if (m_waitTime > 0.0)
@@ -314,7 +314,7 @@ void ITriggerActivate::Ghost() // FUNCTION: SHH 0x104efbc0
 	else
 		IObject::Ghost();
 }
-
+// Checks the held item, else the specific items, else the item classes. Remembers the item that fits.
 bool ITriggerActivate::SatisfyInventoryRequirements(ICharacter* pCharacter) // FUNCTION: SHH 0x104efc00
 {
 	m_pLastUsedItem = (IPickup*)0;
@@ -374,9 +374,9 @@ bool ITriggerActivate::SatisfyInventoryRequirements(ICharacter* pCharacter) // F
 
 
 
-
-
-
+// Returns the item to equip from those the character carries: the first match in the list of specific items or,
+// if none are listed, in the list of required classes (exact class only). Returns null if there is no match.
+// The required held item is not considered.
 IPickup* ITriggerActivate::ItemToEquip(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0070
 {
 	const TArray<IPickup*>& items = pCharacter->Inventory()->Items();
@@ -405,8 +405,8 @@ IPickup* ITriggerActivate::ItemToEquip(ICharacter* pCharacter) // FUNCTION: SHH 
 
 
 
-
-
+// Equips the item that the trigger asks for. Returns false if there is none, it can't be equipped or it is
+// already held.
 bool ITriggerActivate::EquipItem(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0210
 {
 	IPickup* pItemToEquip = ItemToEquip(pCharacter);
@@ -420,15 +420,15 @@ bool ITriggerActivate::EquipItem(ICharacter* pCharacter) // FUNCTION: SHH 0x104f
 
 
 
-
-
+// Remembers the item that should be taken out again after the activation. Completed() only does so if
+// m_bRestoreOriginalItem is set, and nothing sets it.
 void ITriggerActivate::RestoreItem(IPickup* pPickup) // FUNCTION: SHH 0x104f02b0
 {
 	m_restoreItemID = pPickup->GetID();
 }
 
 
-
+// Returns true if pRequiredMatch is touching the trigger and may set it off.
 bool ITriggerActivate::ValidTouch(IObject* pRequiredMatch) // FUNCTION: SHH 0x104f02e0
 {
 	for (int i = 0; i < m_dTouching.Length(); ++i)
@@ -441,7 +441,7 @@ bool ITriggerActivate::ValidTouch(IObject* pRequiredMatch) // FUNCTION: SHH 0x10
 	}
 	return false;
 }
-
+// Takes one step and turn towards the trigger. Calls Execute() when in place or unable to get closer.
 void ITriggerActivate::SlideCharacter(float deltaTime) // FUNCTION: SHH 0x104f0390
 {
 	m_pSlideCharacter->pScriptData->nav.fScriptSpeed = 0.0f;
@@ -514,8 +514,8 @@ void ITriggerActivate::SlideCharacter(float deltaTime) // FUNCTION: SHH 0x104f03
 
 
 
-
-
+// Returns true if the trigger can fire, the character carries what is required, and it is not in a fully
+// committed sequence.
 bool ITriggerActivate::CanApplyTo(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0b60
 {
 	if (CanTrigger(false) && !pCharacter->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted)
@@ -525,8 +525,8 @@ bool ITriggerActivate::CanApplyTo(ICharacter* pCharacter) // FUNCTION: SHH 0x104
 }
 
 
-
-
+// Returns true if the character's held item has to go before the activation: the trigger's sequence is an
+// interaction (or missing) and the item is not the one that the trigger needs.
 bool ITriggerActivate::FadeHeldItem(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0be0
 {
 	scripting::TSequence* pSequence = GetSequence(pCharacter);
@@ -539,7 +539,7 @@ bool ITriggerActivate::FadeHeldItem(ICharacter* pCharacter) // FUNCTION: SHH 0x1
 
 
 
-
+// Returns true if the character already holds the item that the trigger wants equipped.
 bool ITriggerActivate::ItemReady(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0c50
 {
 	IPickup* pItemToEquip = ItemToEquip(pCharacter);
@@ -548,8 +548,8 @@ bool ITriggerActivate::ItemReady(ICharacter* pCharacter) // FUNCTION: SHH 0x104f
 	return false;
 }
 
-
-
+// Returns the item that the character has to take out first. Returns null if there is none, equipping is turned
+// off, or the item is already held or can't be equipped.
 IPickup* ITriggerActivate::RequireTakeOut(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0cb0
 {
 	if (!m_bEquipItem)
@@ -565,7 +565,7 @@ IPickup* ITriggerActivate::RequireTakeOut(ICharacter* pCharacter) // FUNCTION: S
 	return pItemToEquip;
 }
 
-
+// Begins the activation: locks input, equips the item and moves the character, or executes at once.
 void ITriggerActivate::Start(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0d30
 {
 	pCharacter->Event_TriggerActivate(this);
@@ -620,9 +620,9 @@ void ITriggerActivate::Start(ICharacter* pCharacter) // FUNCTION: SHH 0x104f0d30
 
 
 
-
-
-
+// Starts the activation if the character may use the trigger and the command is pressed or not needed. An AI
+// character must also have last seen its target inside the bound. Triggers the "Trigger When Touched" objects
+// and shows the text message as well.
 void ITriggerActivate::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104f1010
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
@@ -654,8 +654,8 @@ void ITriggerActivate::Event_Touch(const TEventParams_Touch& params) // FUNCTION
 
 
 
-
-
+// Stops ticking, untriggers the "Trigger When Touched" objects and hides the text message, besides the usual
+// exit actions.
 void ITriggerActivate::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x104f12b0
 {
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
@@ -670,8 +670,8 @@ void ITriggerActivate::Event_UnTouch(const TEventParams_UnTouch& params) // FUNC
 	ITriggerBound::Event_UnTouch(params);
 }
 
-
-
+// Fires when the delay after the activation is over, and keeps moving a character that is on its way into
+// place.
 void ITriggerActivate::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104f13b0
 {
 	m_waitTriggerDelay -= params.elapsed;
@@ -710,8 +710,8 @@ void ITriggerActivate::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104f1
 
 
 
-
-
+// Offers the trigger as a target to a character that touches it and can use it. Does nothing while the trigger
+// is disabled, in use or waiting.
 void ITriggerActivate::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x104f1520
 {
 	if (!EnablerEnabled())
@@ -741,8 +741,8 @@ void ITriggerActivate::GetAsTarget(TGTargetProspect& aProspect, const IObject* p
 
 
 
-
-
+// Returns the deactivate sequence if the trigger is activated, unless it always activates. Otherwise, or if
+// that name is empty, returns the activate sequence, and the default name as the last choice.
 TString ITriggerActivate::GetSequenceName() // FUNCTION: SHH 0x104f1670
 {
 	TString sequence;
@@ -759,8 +759,8 @@ TString ITriggerActivate::GetSequenceName() // FUNCTION: SHH 0x104f1670
 
 
 
-
-
+// Finds the sequence for the next use of the trigger among the character's own; null if it has none of that
+// name.
 scripting::TSequence* ITriggerActivate::GetSequence(ICharacter* pCharacter) // FUNCTION: SHH 0x104f17f0
 {
 	TString sequence = GetSequenceName();
@@ -769,7 +769,7 @@ scripting::TSequence* ITriggerActivate::GetSequence(ICharacter* pCharacter) // F
 }
 
 
-
+// Reports the activate and deactivate sequences as used by the player.
 void ITriggerActivate::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x104f1870
 {
 	IObject::GatherSequences(pSequences);
@@ -794,8 +794,8 @@ void ITriggerActivate::GatherSequences(TSequenceUsageTracker* pSequences) // FUN
 
 
 
-
-
+// Plays the sequence (unless Start() does so itself), toggles the activated state and fires, either at once or
+// after the delay time.
 void ITriggerActivate::Execute(ICharacter* pCharacter) // FUNCTION: SHH 0x104f1950
 {
 	if (!m_bImediateSequenceTrans && GetSequence(pCharacter))
@@ -819,8 +819,8 @@ void ITriggerActivate::Execute(ICharacter* pCharacter) // FUNCTION: SHH 0x104f19
 
 
 
-
-
+// Ends the activation: plays the success dialogue, deletes the used item if it is to be used up, and unlocks
+// input.
 void ITriggerActivate::Completed() // FUNCTION: SHH 0x104f1ab0
 {
 	TString empty;
@@ -846,7 +846,7 @@ void ITriggerActivate::Completed() // FUNCTION: SHH 0x104f1ab0
 
 
 
-
+// Also saves or loads whether the trigger is activated, a pending ghosting and what happens to the items.
 bool ITriggerActivate::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x104f1cd0
 {
 	if (!ITrigger::SerializeSaveGame(aArchive))
@@ -859,7 +859,7 @@ bool ITriggerActivate::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x
 	aArchive << m_bUseUpItem;
 	return true;
 }
-
+// Returns the name of the sprite that marks this kind of trigger in the editor.
 const char* ITriggerActivate::GetIconName() // FUNCTION: SHH 0x104f1d90
 {
 	return "TriggerActivate";

@@ -43,11 +43,11 @@ INSTANCE_IMPLEMENT(IHealthQuery, IEntity) // FUNCTION: SHH 0x10845040 // FUNCTIO
 
 
 
-
+// Starts by testing whether the target's health equals 50 percent of its maximum, once per trigger.
 IHealthQuery::IHealthQuery() : m_healthQueryType(0), m_testAgainstType(0), m_testAgainstNumber(50.0f), m_bUsePlayerAsTarget(false), m_bKeepTestingUntilTrue(false) // FUNCTION: SHH 0x108450c0
 {
 }
-
+// Makes the player the target, if the query is set to use the player.
 bool IHealthQuery::Init() // FUNCTION: SHH 0x10845190
 {
 	if (!Parent::Init())
@@ -58,17 +58,17 @@ bool IHealthQuery::Init() // FUNCTION: SHH 0x10845190
 
 	return true;
 }
-
+// Makes the query test the target on each tick.
 void IHealthQuery::EnableTick() // FUNCTION: SHH 0x10845210
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 }
-
+// Stops the query from testing on each tick.
 void IHealthQuery::DisableTick() // FUNCTION: SHH 0x10845230
 {
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
-
+// Tests the target on each tick until the test is true, then fires. Gives up if the target is gone or dead.
 void IHealthQuery::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10845250
 {
 	Parent::Tick(params);
@@ -91,7 +91,7 @@ void IHealthQuery::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10845250
 		DisableTick();
 	}
 }
-
+// Tests the target and fires the list for true or false. After a false result it can go on testing.
 void IHealthQuery::Trigger() // FUNCTION: SHH 0x108452e0
 {
 	Parent::Trigger();
@@ -109,7 +109,7 @@ void IHealthQuery::Trigger() // FUNCTION: SHH 0x108452e0
 		}
 	}
 }
-
+// Returns true if the target's health passes the chosen comparison. Warns if there is no target.
 bool IHealthQuery::TestHealth() // FUNCTION: SHH 0x10845330
 {
 	if (m_pTarget.GetPtr() == 0)
@@ -162,7 +162,7 @@ bool IHealthQuery::TestHealth() // FUNCTION: SHH 0x10845330
 
 	return false;
 }
-
+// Triggers every object in the "Trigger when true" list.
 void IHealthQuery::TriggerOnTrue() // FUNCTION: SHH 0x108456f0
 {
 	for (int i = 0; i < m_dTriggerListOnTrue.Length(); i++)
@@ -170,7 +170,7 @@ void IHealthQuery::TriggerOnTrue() // FUNCTION: SHH 0x108456f0
 		SendTrigger(m_dTriggerListOnTrue.At(i), false);
 	}
 }
-
+// Triggers every object in the "Trigger when false" list.
 void IHealthQuery::TriggerOnFalse() // FUNCTION: SHH 0x10845770
 {
 	for (int i = 0; i < m_dTriggerListOnFalse.Length(); i++)
@@ -178,7 +178,7 @@ void IHealthQuery::TriggerOnFalse() // FUNCTION: SHH 0x10845770
 		SendTrigger(m_dTriggerListOnFalse.At(i), false);
 	}
 }
-
+// Exposes the comparison, the target, the option to keep testing and the two trigger lists.
 void IHealthQuery::Prop_Serialize() // FUNCTION: SHH 0x108457f0
 {
 	Parent::Prop_Serialize();
@@ -212,7 +212,7 @@ void IHealthQuery::Prop_Serialize() // FUNCTION: SHH 0x108457f0
 	pProp->nSlayEdPropType = 2;
 	pProp->SetHelpText("This list gets triggered if the test is FALSE.");
 }
-
+// Draws lines in the editor: red to the target, green to the true list and blue to the false list.
 void IHealthQuery::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10845ab0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -225,7 +225,7 @@ void IHealthQuery::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUN
 	for (int i = 0, Count = m_dTriggerListOnFalse.Length(); i < Count; i++)
 		dList.Add(new TInstRenderDataLink(this, m_dTriggerListOnFalse[i], TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
 }
-
+// Names the icon that marks a health query in the editor.
 const char* IHealthQuery::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10845f40
 {
 	return "health_query";
@@ -241,11 +241,11 @@ INSTANCE_IMPLEMENT(IHealthChange, IEntity) // FUNCTION: SHH 0x10845f50 // FUNCTI
 
 
 
-
+// Starts by setting the target to 50 percent of its maximum health when triggered.
 IHealthChange::IHealthChange() : m_changeType(0), m_changeNumber(50.0f), m_bUsePlayerAsTarget(false), m_bSilent(false) // FUNCTION: SHH 0x10845fd0
 {
 }
-
+// Makes the player the target, if the health change is set to use the player.
 bool IHealthChange::Init() // FUNCTION: SHH 0x10846040
 {
 	if (!Parent::Init())
@@ -256,13 +256,13 @@ bool IHealthChange::Init() // FUNCTION: SHH 0x10846040
 
 	return true;
 }
-
+// Sets the target's health.
 void IHealthChange::Trigger() // FUNCTION: SHH 0x108460c0
 {
 	Parent::Trigger();
 	ChangeTargetHealth();
 }
-
+// Sets the target's health to a percentage or a value. "Silent" keeps the player's health bar from showing.
 void IHealthChange::ChangeTargetHealth() // FUNCTION: SHH 0x108460e0
 {
 	if (m_pTarget.GetPtr() == 0)
@@ -288,7 +288,7 @@ void IHealthChange::ChangeTargetHealth() // FUNCTION: SHH 0x108460e0
 	if (m_bSilent && TGO::GetPlayer() == m_pTarget)
 		m_sbDontTriggerHealthBar = true;
 }
-
+// Exposes the new health, its unit, the target and the option to keep the health bar from showing.
 void IHealthChange::Prop_Serialize() // FUNCTION: SHH 0x108462a0
 {
 	Parent::Prop_Serialize();
@@ -311,13 +311,13 @@ void IHealthChange::Prop_Serialize() // FUNCTION: SHH 0x108462a0
 	pProp = GetScriptDef()->Prop_AddBool("Silent", m_bSilent, 0);
 	pProp->SetHelpText("If TRUE, the health bar won't activate.");
 }
-
+// Draws a red line in the editor to the object whose health is set.
 void IHealthChange::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10846410
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
 	dList.Add(new TInstRenderDataLink(this, m_pTarget, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 }
-
+// Names the icon that marks a health change in the editor, which is the same as for a health query.
 const char* IHealthChange::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10846570
 {
 	return "health_query";
@@ -329,11 +329,11 @@ const char* IHealthChange::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1084657
 INSTANCE_IMPLEMENT(IToggleCharacterInvincible, IEntity) // FUNCTION: SHH 0x10846580 // FUNCTION: SHH 0x10846590 // FUNCTION: SHH 0x108465a0 // FUNCTION: SHH 0x108465b0 // FUNCTION: SHH 0x108465c0
 
 
-
+// Starts so that the first trigger makes the target invincible.
 IToggleCharacterInvincible::IToggleCharacterInvincible() : m_bUsePlayerAsTarget(false), m_bSetInvincible(true) // FUNCTION: SHH 0x10846600
 {
 }
-
+// Makes the player the target, if the invincibility switch is set to use the player.
 bool IToggleCharacterInvincible::Init() // FUNCTION: SHH 0x10846650
 {
 	if (!Parent::Init())
@@ -344,13 +344,13 @@ bool IToggleCharacterInvincible::Init() // FUNCTION: SHH 0x10846650
 
 	return true;
 }
-
+// Switches the target's invincibility on or off.
 void IToggleCharacterInvincible::Trigger() // FUNCTION: SHH 0x108466d0
 {
 	Parent::Trigger();
 	ToggleTargetInvincible();
 }
-
+// Makes the target invincible or vulnerable, and does the opposite the next time.
 void IToggleCharacterInvincible::ToggleTargetInvincible() // FUNCTION: SHH 0x108466f0
 {
 	if (m_pTarget.GetPtr() == 0)
@@ -373,7 +373,7 @@ void IToggleCharacterInvincible::ToggleTargetInvincible() // FUNCTION: SHH 0x108
 	else
 		m_bSetInvincible = true;
 }
-
+// Exposes the target, and whether the first trigger switches its invincibility on or off.
 void IToggleCharacterInvincible::Prop_Serialize() // FUNCTION: SHH 0x108468d0
 {
 	Parent::Prop_Serialize();
@@ -390,13 +390,13 @@ void IToggleCharacterInvincible::Prop_Serialize() // FUNCTION: SHH 0x108468d0
 	pProp = GetScriptDef()->Prop_AddBool("Use Player as Target", m_bUsePlayerAsTarget, 0);
 	pProp->SetHelpText("Should the player be the target of this toggle.");
 }
-
+// Draws a red line in the editor to the character whose invincibility is switched.
 void IToggleCharacterInvincible::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x108469b0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
 	dList.Add(new TInstRenderDataLink(this, m_pTarget, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 }
-
+// Names the icon that marks an invincibility switch in the editor.
 const char* IToggleCharacterInvincible::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10846b10
 {
 	return "invincible";

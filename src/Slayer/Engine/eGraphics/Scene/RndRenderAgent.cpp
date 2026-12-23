@@ -22,7 +22,7 @@ static const char* s_renderPassNames[] =
 	"Render_GPU_Transparent",
 	"Render_GPU_ZPP_Fading",
 	"Render_GPU_Fading"
-
+// Reserves one input list per render pass, all in normal render mode.
 };TRndRenderAgent::TRndRenderAgent() // FUNCTION: SHH 0x11127980
 {
 	InitLists(RND_NUM_RENDERAGENTLISTS, 0, 1);
@@ -40,13 +40,13 @@ static const char* s_renderPassNames[] =
 
 
 
-
+// Nothing to release beyond the members.
 TRndRenderAgent::~TRndRenderAgent() // FUNCTION: SHH 0x11127a50
 {
 }
 
-
-
+// Sets what one render pass draws, and in which mode. bSkyBoxFudge pushes the pass to the far end of the depth
+// range, behind the rest of the scene.
 void TRndRenderAgent::SetRenderableInputList(const unsigned int idx, TRndSceneList* pList, const TRndMode mode, const bool bSkyBoxFudge) // FUNCTION: SHH 0x11127a70
 {
 	SetInputList(static_cast<unsigned short>(idx), pList);
@@ -55,8 +55,8 @@ void TRndRenderAgent::SetRenderableInputList(const unsigned int idx, TRndSceneLi
 }
 
 
-
-
+// Sets the render states for one pass. A depth-only pass draws into the depth texture if there is one, except
+// for fading objects, which only write depth. The old render target is saved for PopRenderingMode().
 void TRndRenderAgent::PushRenderingMode(const TRenderHint& listRenderHint, unsigned int zprePassValidityFlag) // FUNCTION: SHH 0x11127ab0
 {
 	unsigned int depthWrite = 1;
@@ -172,8 +172,8 @@ void TRndRenderAgent::PushRenderingMode(const TRenderHint& listRenderHint, unsig
 
 
 
-
-
+// Restores the render target and viewport if PushRenderingMode() switched to the depth texture, and makes the
+// next material set its lights again.
 void TRndRenderAgent::PopRenderingMode(const TRenderHint& listRenderHint, unsigned int zprePassValidityFlag) // FUNCTION: SHH 0x11127c80
 {
 	if (m_pSavedRenderTarget)
@@ -199,9 +199,9 @@ void TRndRenderAgent::PopRenderingMode(const TRenderHint& listRenderHint, unsign
 
 
 
-
-
-
+// Draws all input lists in order, each with its own mode, and runs the camera's visual effects before and after
+// them unless the execution hints turn that off. All lists, modes and hints are cleared afterwards, so they
+// must be set again for every call.
 void TRndRenderAgent::Execute() // FUNCTION: SHH 0x11127d30
 {
 	if (!(m_executionHintFlags & RND_EXEC_ZPREPASS))

@@ -32,12 +32,12 @@
 
 
 
-
+// Creates the action that takes over an enemy from a squad member. It does not record the first threat.
 TAIActionTargetSquadEnemy::TAIActionTargetSquadEnemy() : m_bRecordFirstThreat(false) // FUNCTION: SHH 0x10682b60
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionTargetSquadEnemy::~TAIActionTargetSquadEnemy() // FUNCTION: SHH 0x10682b90
 {
 
@@ -50,7 +50,7 @@ TAIActionTargetSquadEnemy::~TAIActionTargetSquadEnemy() // FUNCTION: SHH 0x10682
 
 
 
-
+// Allows the action if someone in the AI's squad has recently seen an enemy that this AI would attack.
 bool TAIActionTargetSquadEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10682bb0
 {
 
@@ -78,7 +78,7 @@ bool TAIActionTargetSquadEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldS
 
 
 
-
+// Makes an enemy known to the squad the AI's target, unless it is the target already.
 void TAIActionTargetSquadEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10682bf0
 {
 
@@ -120,8 +120,8 @@ void TAIActionTargetSquadEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldSta
 
 
 
-
-
+// Looks for the first squad member that has recently seen an enemy this AI would attack. Returns that member's
+// own memory of the enemy, or null if there is no such member or the AI has no squad.
 TAIWMFact* TAIActionTargetSquadEnemy::FindSquadTarget(TAI* pAI) // FUNCTION: SHH 0x10682c90
 {
 
@@ -174,9 +174,9 @@ TAIWMFact* TAIActionTargetSquadEnemy::FindSquadTarget(TAI* pAI) // FUNCTION: SHH
 
 
 
-
-
-
+// Makes the enemy the AI's target at its real current position, as one that the squad tracks. A new target also
+// puts the AI on alert. If the AI did not know the enemy, the squad member's knowledge is copied into its
+// memory.
 void TAIActionTargetSquadEnemy::TargetCharacter(TAI* pAI, TAIWMFact* pFact) // FUNCTION: SHH 0x10682f00
 {
 
@@ -254,7 +254,7 @@ void TAIActionTargetSquadEnemy::TargetCharacter(TAI* pAI, TAIWMFact* pFact) // F
 
 
 
-
+// Keeps the target until it is dead.
 bool TAIActionTargetSquadEnemy::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10683300
 {
 

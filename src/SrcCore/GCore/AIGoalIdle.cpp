@@ -27,12 +27,12 @@
 
 
 
-
+// Starts with the plain goal defaults.
 TAIGoalIdle::TAIGoalIdle() // FUNCTION: SHH 0x10687590
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalIdle::~TAIGoalIdle() // FUNCTION: SHH 0x106875b0
 {
 
@@ -44,8 +44,8 @@ TAIGoalIdle::~TAIGoalIdle() // FUNCTION: SHH 0x106875b0
 
 
 
-
-
+// Always relevant, at the fixed value from the database, so the AI falls back on it when nothing else matters
+// more.
 void TAIGoalIdle::CalculateGoalRelevance() // FUNCTION: SHH 0x106875d0
 {
 	m_fGoalRelevance = m_pGoalRecord->fIntrinsicRelevance;
@@ -62,7 +62,7 @@ void TAIGoalIdle::CalculateGoalRelevance() // FUNCTION: SHH 0x106875d0
 
 
 
-
+// The goal is simply to be idling.
 void TAIGoalIdle::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x106875f0
 {
 	TAI* pAI = m_pAI;
@@ -75,7 +75,7 @@ void TAIGoalIdle::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 
 
 
 
-
+// Never satisfied: the AI can idle for as long as it likes.
 bool TAIGoalIdle::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x10687630
 {
 

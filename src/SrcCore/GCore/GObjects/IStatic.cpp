@@ -16,7 +16,7 @@
 
 
 INSTANCE_IMPLEMENT(IStatic, IMesh) // FUNCTION: SHH 0x1042bec0 // FUNCTION: SHH 0x1042bed0 // FUNCTION: SHH 0x1042bee0 // FUNCTION: SHH 0x1042bef0 // FUNCTION: SHH 0x1042bf00
-
+// Starts as scenery with collision but no mesh file, and does not fade when a character is near.
 IStatic::IStatic() // FUNCTION: SHH 0x1042bf40
 {
 	mesh.m_file.SetPath("");
@@ -31,12 +31,12 @@ IStatic::IStatic() // FUNCTION: SHH 0x1042bf40
 	m_myClass = PHYSICS_CLASS_SCENE;
 }
 
-
+// Nothing to release beyond the members.
 IStatic::~IStatic() // FUNCTION: SHH 0x1042bfe0
 {
 }
 
-
+// Adds the object's scale to the debug text. Returns true if it has a mesh.
 bool IStatic::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1042c000
 {
 
@@ -53,7 +53,7 @@ bool IStatic::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TV
 
 }
 
-
+// Sets up the mesh and requests a single update of the nav mesh faces that it blocks.
 bool IStatic::Init() // FUNCTION: SHH 0x1042c110
 {
 	Mem_PushCategory("Static", MEMORYGROUP_ENVIRONMENT_ART);
@@ -72,7 +72,7 @@ bool IStatic::Init() // FUNCTION: SHH 0x1042c110
 
 	return true;
 }
-
+// Exposes a second sector to draw the mesh with, and whether it has any collision.
 void IStatic::Prop_Serialize() // FUNCTION: SHH 0x1042c180
 {
 	Parent::Prop_Serialize();

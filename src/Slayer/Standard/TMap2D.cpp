@@ -6,7 +6,7 @@
 // flags: /O2 /Ob2
 
 
-
+// Starts without a grid; Init() allocates one.
 TMap2DBit::TMap2DBit() // FUNCTION: SHH 0x10c9b780
 {
 	m_nWidth = 0;
@@ -14,7 +14,7 @@ TMap2DBit::TMap2DBit() // FUNCTION: SHH 0x10c9b780
 	m_nCells = 0;
 	m_pData = 0;
 }
-
+// Allocates a grid of the given size. The bits have no defined value until Zero() or Set() is called.
 TMap2DBit::TMap2DBit(int nWidth, int nHeight) // FUNCTION: SHH 0x10c9ba80
 {
 	m_nCells = 0;
@@ -22,7 +22,7 @@ TMap2DBit::TMap2DBit(int nWidth, int nHeight) // FUNCTION: SHH 0x10c9ba80
 
 	Init(nWidth, nHeight, false);
 }
-
+// Frees the bits of the grid.
 TMap2DBit::~TMap2DBit() // FUNCTION: SHH 0x10c9b7a0
 {
 	if (m_pData)
@@ -30,7 +30,7 @@ TMap2DBit::~TMap2DBit() // FUNCTION: SHH 0x10c9b7a0
 		Mem_Free(m_pData);
 	}
 }
-
+// Sets or clears one bit. The position must be inside the grid.
 void TMap2DBit::Set(int nX, int nY, bool bSet) // FUNCTION: SHH 0x10c9b7c0
 {
 	int nIndex = Index(nX, nY);
@@ -92,7 +92,7 @@ bool TMap2DBit::Init(int nWidth, int nHeight, bool bClear) // FUNCTION: SHH 0x10
 
 	return m_pData ? true : false;
 }
-
+// Reads or writes the size of the grid and its bits. Reading replaces the grid with a new one.
 void TMap2DBit::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10c9ba10
 {
 	aArchive << m_nWidth;

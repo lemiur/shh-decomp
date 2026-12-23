@@ -11,7 +11,7 @@ bool TRndDynamicTextureManager::m_bInitialized = false;
 bool TRndDynamicTextureManager::m_bPoolsInitialized = false;
 // GLOBAL: SHH 0x11dfee14
 THash<TRndDynamicTexture*>* TRndDynamicTextureManager::m_pExternalTextureHash = 0;
-
+// Turns a pointer into a key for the table of external textures.
 inline unsigned int TRndDynamicTextureManager::GetHashKey(const void* pData)
 {
 	return reinterpret_cast<unsigned int>(pData) >> 2;
@@ -33,7 +33,7 @@ enum { EXTERNAL_TEXTURE_HASH_DIVISOR = 1001 };
 
 
 
-
+// Creates the table of external textures and one pool per dynamic texture format. The pools start out empty.
 void TRndDynamicTextureManager::Initialize() // FUNCTION: SHH 0x1106ae40
 {
 
@@ -51,8 +51,8 @@ void TRndDynamicTextureManager::Initialize() // FUNCTION: SHH 0x1106ae40
 
 
 
-
-
+// Deletes the pools and the wrappers of all external textures. The external textures themselves are not freed
+// here.
 void TRndDynamicTextureManager::Deinitialize() // FUNCTION: SHH 0x1106af20
 {
 
@@ -80,8 +80,8 @@ void TRndDynamicTextureManager::Deinitialize() // FUNCTION: SHH 0x1106af20
 
 
 
-
-
+// Creates one empty pool per dynamic texture format; a pool allocates its textures when they are first asked
+// for.
 void TRndDynamicTextureManager::AllocatePools() // FUNCTION: SHH 0x1106b080
 {
 
@@ -101,7 +101,7 @@ void TRndDynamicTextureManager::AllocatePools() // FUNCTION: SHH 0x1106b080
 
 
 
-
+// Deletes all pools with their textures, including the ones that are still in use.
 void TRndDynamicTextureManager::DeallocatePools() // FUNCTION: SHH 0x1106b180
 {
 
@@ -118,8 +118,8 @@ void TRndDynamicTextureManager::DeallocatePools() // FUNCTION: SHH 0x1106b180
 
 
 
-
-
+// Returns the dynamic texture for a texture asset and loads the asset when it is not in the table yet. The
+// table owns the result, and ReleaseTexture() does not free it.
 TRndDynamicTexture* TRndDynamicTextureManager::LoadExternalTexture(const char* pFilename) // FUNCTION: SHH 0x1106b220
 {
 
@@ -154,8 +154,8 @@ TRndDynamicTexture* TRndDynamicTextureManager::LoadExternalTexture(const char* p
 
 
 
-
-
+// Removes an external texture from the table and deletes its wrapper; the texture that it wraps is not freed.
+// Asserts if the texture is not in the table.
 void TRndDynamicTextureManager::DeleteExternalTexture(TRndDynamicTexture* pExternalTexture) // FUNCTION: SHH 0x1106b410
 {
 
@@ -182,8 +182,8 @@ void TRndDynamicTextureManager::DeleteExternalTexture(TRndDynamicTexture* pExter
 
 
 
-
-
+// Adds a reference to a dynamic texture that is already in use, so that it needs one more ReleaseTexture() call
+// before it returns to its pool.
 TRndDynamicTexture* TRndDynamicTextureManager::AcquireTexture(TRndDynamicTexture* pExistingProcTexture) // FUNCTION: SHH 0x1106b580
 {
 
@@ -196,8 +196,8 @@ TRndDynamicTexture* TRndDynamicTextureManager::AcquireTexture(TRndDynamicTexture
 
 
 
-
-
+// Takes a free texture of the given format from its pool, which creates one when none is free. Its contents are
+// whatever the last user left. Give it back with ReleaseTexture().
 TRndDynamicTexture* TRndDynamicTextureManager::AcquireTexture(TRndDynamicTextureFormat format) // FUNCTION: SHH 0x1106b5e0
 {
 	TRndDynamicTexturePool* pPool = m_pTexturePool[format];
@@ -213,8 +213,8 @@ TRndDynamicTexture* TRndDynamicTextureManager::AcquireTexture(TRndDynamicTexture
 
 
 
-
-
+// Returns the dynamic texture that wraps an existing texture, and creates the wrapper on first use. No
+// reference is added when the wrapper already exists.
 TRndDynamicTexture* TRndDynamicTextureManager::AcquireTexture(TRndTexture* pInternalTexture) // FUNCTION: SHH 0x1106b620
 {
 	unsigned int key = GetHashKey(pInternalTexture);
@@ -240,9 +240,9 @@ TRndDynamicTexture* TRndDynamicTextureManager::AcquireTexture(TRndTexture* pInte
 
 
 
-
-
-
+// Takes a texture from the pool that is meant not to share its real texture with pInternalTextureToExclude.
+// This is only certain when the pool has to create a new one: if any free texture qualifies, the pool still
+// hands out the first free one, which may be another.
 TRndDynamicTexture* TRndDynamicTextureManager::AcquireTextureExclusive(TRndDynamicTextureFormat format, TRndDynamicTexture* pInternalTextureToExclude) // FUNCTION: SHH 0x1106b710
 {
 	TRndDynamicTexturePool* pPool = m_pTexturePool[format];
@@ -261,8 +261,8 @@ TRndDynamicTexture* TRndDynamicTextureManager::AcquireTextureExclusive(TRndDynam
 
 
 
-
-
+// Drops one reference to a dynamic texture and returns it to its pool when none is left. External textures are
+// ignored; they stay in the table until DeleteExternalTexture() or Deinitialize().
 void TRndDynamicTextureManager::ReleaseTexture(TRndDynamicTexture* pProcTexture) // FUNCTION: SHH 0x1106b760
 {
 
@@ -282,8 +282,8 @@ void TRndDynamicTextureManager::ReleaseTexture(TRndDynamicTexture* pProcTexture)
 
 
 
-
-
+// Makes each pool delete the textures that were allocated for the map, used or not; those in the global heap
+// are kept.
 void TRndDynamicTextureManager::OnMapUnload() // FUNCTION: SHH 0x1106b7e0
 {
 	for (int i = 0; i < RND_PROCTEXTURE_FORMAT_NUMTYPES; ++i)

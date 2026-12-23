@@ -55,11 +55,11 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-
-
+// By default an effect doesn't move and has no offset and no direction of its own. An override direction is
+// taken relative to the character unless m_relativeTo names something else.
 IWoundManager::TWoundXML::TBase::TBase() : m_bInited(false), m_bDontUpdateRelative(false), m_startVelocity(0.0f), m_acceleration(0.0f), m_overrideDistanceFromCapsuleCenter(-1.0f), m_overrideDirection(0.0f, 0.0f, 0.0f), m_offset(true), m_bConstantOverrideDirection(false), m_relativeTo(TIDStringLiteral("Character")) // FUNCTION: SHH 0x102be4b0
 {}
-
+// Reads or writes what all effects have: the name, orientation, distance, direction, offset and movement.
 void IWoundManager::TWoundXML::TBase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102be5e0
 {
 	f.XML_Attr("Name", m_idsName);
@@ -97,12 +97,12 @@ void IWoundManager::TWoundXML::TBase::PreCache() // FUNCTION: SHH 0x102be790
 
 
 
-
-
+// By default leaves the physics of the severed part alone. Only the bone name has a use: nothing reads the
+// mass, friction, damping and velocity settings.
 IWoundManager::TWoundXML::TSeverConstraint::TSeverConstraint() : m_bOverridePhysics(false), m_mass(30.0f), m_friction(150.0f), m_angularDamping(5.0f), m_linearDamping(1.0f), m_restitution(0.4f), m_bUseBoneLinearVelocity(false), m_linearVelocity(0.0f, 0.0f, 0.0f), m_angularVelocity(0.0f, 0.0f, 0.0f) // FUNCTION: SHH 0x102be7a0
 {}
 
-
+// Also reads or writes the bone, the rigid body and the physics of the severed part.
 void IWoundManager::TWoundXML::TSeverConstraint::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102be900 // XML helper expansion and temporary layout still differ.
 {
 	TBase::XML_Serialize(f);
@@ -129,13 +129,13 @@ void IWoundManager::TWoundXML::TSeverConstraint::XML_Serialize(TXMLPropertyForma
 
 
 
-
-
-
+// By default the chunk starts without velocity and suits every player costume. The default type,
+// "RandomMeshIndex", is not one that TChunkInstance::Tick() knows, so it spawns sub-mesh 0 once for each mesh
+// of the chunk.
 IWoundManager::TWoundXML::TChunk::TChunk() : m_idsChunkType(TIDStringLiteral("RandomMeshIndex")), m_subMeshIndex(0), m_bUseBoneLinearVelocity(false), m_linearVelocity(0.0f, 0.0f, 0.0f), m_impactForce(0.0f), m_randomVelocityVerticalBias(0.0f), m_randomVelocityHorizontal(0.0f), m_randomVelocityHorizontalDeviation(0.0f), m_playerCostumeIndex(-1) // FUNCTION: SHH 0x102bea30
 {}
 
-
+// Also reads or writes the chunk definition, sub-mesh choice, start velocity and player costume.
 void IWoundManager::TWoundXML::TChunk::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102beb90
 {
 	TBase::XML_Serialize(f);
@@ -151,13 +151,13 @@ void IWoundManager::TWoundXML::TChunk::XML_Serialize(TXMLPropertyFormatter& f) /
 	f.XML_Attr("UseBoneLinearVelocity", m_bUseBoneLinearVelocity);
 	f.XML_Attr("PlayerCostumeIndex", m_playerCostumeIndex);
 }
-
+// Precaches what the chunk definition needs.
 void IWoundManager::TWoundXML::TChunk::PreCache() // FUNCTION: SHH 0x102becc0
 {
 	TBase::PreCache();
 	m_chunkDef.PreCache();
 }
-
+// Prepares the chunk. The first call returns false if it fails or the chunk is for another player costume.
 bool IWoundManager::TWoundXML::TChunk::Init() // FUNCTION: SHH 0x102becf0
 {
 	if (m_bInited)
@@ -172,7 +172,7 @@ bool IWoundManager::TWoundXML::TChunk::Init() // FUNCTION: SHH 0x102becf0
 	return result;
 }
 
-
+// Cleans up the chunk's mesh template when the map is unloaded, so that Init() prepares it again.
 void IWoundManager::TWoundXML::TChunk::OnMapUnload() // FUNCTION: SHH 0x102bed60
 {
 	m_chunkDef.OnMapUnload();
@@ -184,11 +184,11 @@ void IWoundManager::TWoundXML::TChunk::OnMapUnload() // FUNCTION: SHH 0x102bed60
 
 
 
-
+// By default casts one decal, within a spread of 60 degrees and up to 300 units away.
 IWoundManager::TWoundXML::TWorldDecal::TWorldDecal() : m_numDecals(1), m_spreadAngle(60.0f), m_rayLength(300.0f) // FUNCTION: SHH 0x102bed80
 {}
 
-
+// Also reads or writes the decal template, the number of decals (at least 1), their spread and reach.
 void IWoundManager::TWoundXML::TWorldDecal::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102bee10
 {
 	TBase::XML_Serialize(f);
@@ -220,11 +220,11 @@ void IWoundManager::TWoundXML::TWorldDecal::XML_Serialize(TXMLPropertyFormatter&
 
 
 
-
+// By default the group spawns once and without delay.
 IWoundManager::TWoundXML::TSpawnGroup::TSpawnGroup() : m_numRespawns(0), m_respawnTime(0.0f), m_respawnTimeVariance(0.0f), m_delayTime(0.0f), m_delayTimeVariance(0.0f), m_bSpawnOnWorldImpact(false), m_bSpawnOnCharacterImpact(false), m_bNoWorldDecalTrace(false), m_numPickRandom(0) // FUNCTION: SHH 0x102beed0
 {}
 
-
+// Also reads or writes the timing, the spawn conditions and the names of all effects in the group.
 void IWoundManager::TWoundXML::TSpawnGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102bf080
 {
 	TBase::XML_Serialize(f);
@@ -252,7 +252,7 @@ void IWoundManager::TWoundXML::TSpawnGroup::XML_Serialize(TXMLPropertyFormatter&
 	f.XML_ChildValueList("SpawnGroupInstance", m_dSpawnGroupInstance);
 	f.XML_ChildValueList("KillGroupInstance", m_dKillGroupInstance);
 }
-
+// Precaches the group's chunks, particle effects, billboards, character decals and nested groups.
 void IWoundManager::TWoundXML::TSpawnGroup::PreCache() // FUNCTION: SHH 0x102bf2d0
 {
 	for (unsigned int i = 0, max = m_dChunkInstance.Length(); i < max; i++)
@@ -310,7 +310,7 @@ void IWoundManager::TWoundXML::TSpawnGroup::PreCache() // FUNCTION: SHH 0x102bf2
 	}
 }
 
-
+// Prepares most effects of the group. Warns and returns false if a name is empty or not defined.
 bool IWoundManager::TWoundXML::TSpawnGroup::Init() // FUNCTION: SHH 0x102bf720
 {
 	bool ret = true;
@@ -473,12 +473,12 @@ bool IWoundManager::TWoundXML::TSpawnGroup::Init() // FUNCTION: SHH 0x102bf720
 
 
 
-
-
+// By default ends effects once and without delay: only those on the same character and bone, and only the first
+// match for each name.
 IWoundManager::TWoundXML::TKillGroup::TKillGroup() : m_numRekills(0), m_rekillTime(0.0f), m_rekillTimeVariance(0.0f), m_delayTime(0.0f), m_delayTimeVariance(0.0f), m_numPickRandom(0), m_bAllCharacters(false), m_bAllBones(false), m_bAllMatches(false) // FUNCTION: SHH 0x102c0710
 {}
 
-
+// Also reads or writes the timing, the names of the effects to end and how widely to look for them.
 void IWoundManager::TWoundXML::TKillGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c0880
 {
 	TBase::XML_Serialize(f);
@@ -513,11 +513,11 @@ void IWoundManager::TWoundXML::TKillGroup::XML_Serialize(TXMLPropertyFormatter& 
 
 
 
-
+// By default the effect lives for 1 second plus a further delay of 1 second, without a start delay or fades.
 IWoundManager::TWoundXML::TLimitedLife::TLimitedLife() : m_delayTime(0.0f), m_delayTimeVariance(0.0f), m_fadeInTime(0.0f), m_fadeInTimeVariance(0.0f), m_lifeTime(1.0f), m_lifeTimeVariance(0.0f), m_delayLifeTime(1.0f), m_delayLifeTimeVariance(0.0f), m_fadeOutTime(0.0f), m_fadeOutTimeVariance(0.0f) // FUNCTION: SHH 0x102c0a50
 {}
 
-
+// Also reads or writes the delays, the life time and the fade times, each with a random variance.
 void IWoundManager::TWoundXML::TLimitedLife::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c0b30 // XML helper expansion and temporary layout still differ.
 {
 	TBase::XML_Serialize(f);
@@ -539,12 +539,12 @@ void IWoundManager::TWoundXML::TLimitedLife::XML_Serialize(TXMLPropertyFormatter
 
 
 
-
+// By default the sound starts at once and is not 3D.
 IWoundManager::TWoundXML::TSound::TSound() : m_delayTime(0.0f), m_delayTimeVariance(0.0f), m_bIs3D(false), m_updatePositionTime(1.0f) // FUNCTION: SHH 0x102c0c30
 {}
 
 
-
+// Also reads or writes the sound cue, its delay, whether it is 3D and how often its position is updated.
 void IWoundManager::TWoundXML::TSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c0cd0
 {
 	TBase::XML_Serialize(f);
@@ -554,7 +554,7 @@ void IWoundManager::TWoundXML::TSound::XML_Serialize(TXMLPropertyFormatter& f) /
 	f.XML_Attr("Is3D", m_bIs3D);
 	f.XML_Attr("UpdatePositionTime", m_updatePositionTime);
 }
-
+// Checks that the sound cue exists. Only the first call can return false; later calls return true.
 bool IWoundManager::TWoundXML::TSound::Init() // FUNCTION: SHH 0x102c0d60
 {
 	if (m_bInited)
@@ -580,18 +580,18 @@ bool IWoundManager::TWoundXML::TSound::Init() // FUNCTION: SHH 0x102c0d60
 
 
 
-
+// By default the particle effect is not spawned again.
 IWoundManager::TWoundXML::TFX::TFX() : m_numRespawn(0) // FUNCTION: SHH 0x102c0ed0
 {}
 
-
+// Also reads or writes the times, the particle effect and how often it is spawned again.
 void IWoundManager::TWoundXML::TFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c0f40 // XML helper expansion and temporary layout still differ.
 {
 	TLimitedLife::XML_Serialize(f);
 	f.XML_Attr("ImpactParticleFXID", m_idsParticleFX);
 	f.XML_Attr("NumRespawn", m_numRespawn);
 }
-
+// Precaches the particle effect, if one is set.
 void IWoundManager::TWoundXML::TFX::PreCache() // FUNCTION: SHH 0x102c0f90
 {
 	TBase::PreCache();
@@ -614,12 +614,12 @@ void IWoundManager::TWoundXML::TFX::PreCache() // FUNCTION: SHH 0x102c0f90
 
 
 
-
-
+// By default shows a single white spurt that plays the frames of its texture once, without a separate center
+// image.
 IWoundManager::TWoundXML::TBillboard::TBillboard() : m_color(255, 255, 255, 255), m_NumberOfStrips(1), m_HalfHeight(5), m_HalfWidth(10), m_CenterHalfHeight(10), m_CenterHalfWidth(10), m_fUseCenterTexOrMat(0.0f), m_fUse360Angle(0.0f), m_fSquashStretchPercentage(0.0f), m_fCenterSpread(20.0f), m_fSpread(20.0f), m_fTimesThrough(1.0f), m_bUseCenterAndRectangles(false) // FUNCTION: SHH 0x102c0ff0
 {}
 
-
+// Also reads or writes the look of a blood spurt. Percentages are undefined when written or left out.
 void IWoundManager::TWoundXML::TBillboard::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c1170
 {
 	TBase::XML_Serialize(f);
@@ -650,7 +650,7 @@ void IWoundManager::TWoundXML::TBillboard::XML_Serialize(TXMLPropertyFormatter& 
 		m_fCenterSpread = fCenterSpread / 100.0;
 	}
 }
-
+// Precaches the materials of the spurt and of its center.
 void IWoundManager::TWoundXML::TBillboard::PreCache() // FUNCTION: SHH 0x102c1340
 {
 	TBase::PreCache();
@@ -732,11 +732,11 @@ bool IWoundManager::TWoundXML::TBillboard::Init() // FUNCTION: SHH 0x102c1480
 
 
 
-
+// By default the decal is projected onto the character, with a field of view of 10 degrees.
 IWoundManager::TWoundXML::TCharacterDecal::TCharacterDecal() : m_scale(10.0f), m_idsType(TIDStringLiteral("Projected")), m_destinationRect(0.0f, 0.0f, 1.0f, 1.0f) // FUNCTION: SHH 0x102c1a10
 {}
 
-
+// Also reads or writes the decal's meshes, texture, type, scale and target rectangle.
 void IWoundManager::TWoundXML::TCharacterDecal::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c1b10
 {
 	TBase::XML_Serialize(f);
@@ -746,7 +746,7 @@ void IWoundManager::TWoundXML::TCharacterDecal::XML_Serialize(TXMLPropertyFormat
 	f.XML_Attr("Scale", m_scale);
 	f.XML_Element("DestinationRect", m_destinationRect, 0, "id");
 }
-
+// Precaches the decal's texture.
 void IWoundManager::TWoundXML::TCharacterDecal::PreCache() // FUNCTION: SHH 0x102c1bb0
 {
 	TBase::PreCache();
@@ -774,11 +774,11 @@ bool IWoundManager::TWoundXML::TCharacterDecal::Init() // FUNCTION: SHH 0x102c1c
 
 
 
-
+// By default the damaged spot has a radius of 2 units and no offset.
 IWoundManager::TWoundXML::TDamageLocation::TDamageLocation() : m_offset(0.0f, 0.0f, 0.0f), m_radius(2.0f) // FUNCTION: SHH 0x102c1d80
 {}
 
-
+// Reads or writes where the damaged spot is: the bone, the offset from it and the radius.
 void IWoundManager::TWoundXML::TDamageLocation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c1de0
 {
 	f.XML_Attr("BoneName", m_idsBoneName);
@@ -788,11 +788,11 @@ void IWoundManager::TWoundXML::TDamageLocation::XML_Serialize(TXMLPropertyFormat
 
 
 
-
+// Starts without any effects.
 IWoundManager::TWoundXML::TDamage::TDamage() // FUNCTION: SHH 0x102c1e40
 {}
 
-
+// Reads or writes the damage type, the damaged spot, the names of its effects and the damage nested in it.
 void IWoundManager::TWoundXML::TDamage::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c1f80
 {
 	f.XML_Attr("Type", m_idsType);
@@ -811,7 +811,7 @@ void IWoundManager::TWoundXML::TDamage::XML_Serialize(TXMLPropertyFormatter& f) 
 	f.XML_ChildValueList("KillGroupInstance", m_dKillGroupInstance);
 	f.XML_ElementList("Damage", m_dDamage, INT_MAX);
 }
-
+// Precaches the effects of this damage and of the damage nested in it.
 void IWoundManager::TWoundXML::TDamage::PreCache() // FUNCTION: SHH 0x102c20f0
 {
 	for (unsigned int i = 0, max = m_dChunkInstance.Length(); i < max; i++)
@@ -873,7 +873,7 @@ void IWoundManager::TWoundXML::TDamage::PreCache() // FUNCTION: SHH 0x102c20f0
 		m_dDamage[i].PreCache();
 }
 
-
+// Prepares most effects, nested damage included. Warns and returns false if a name is empty or not defined.
 bool IWoundManager::TWoundXML::TDamage::Init() // FUNCTION: SHH 0x102c2590
 {
 	bool ret = true;
@@ -1033,11 +1033,11 @@ bool IWoundManager::TWoundXML::TDamage::Init() // FUNCTION: SHH 0x102c2590
 
 
 
-
+// Starts without a mesh name or any damage.
 IWoundManager::TWoundXML::TMeshPart::TMeshPart() // FUNCTION: SHH 0x102c3600
 {}
 
-
+// Reads or writes the mesh name, which becomes "Any" if it is missing, and the damage for that mesh.
 void IWoundManager::TWoundXML::TMeshPart::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c3650
 {
 	f.XML_Attr("MeshName", m_idsMeshName);
@@ -1051,7 +1051,7 @@ void IWoundManager::TWoundXML::TMeshPart::PreCache() // FUNCTION: SHH 0x102c3780
 	for (unsigned int i = 0, damageCount = m_dDamage.Length(); i < damageCount; ++i)
 		m_dDamage.At(i).PreCache();
 }
-
+// Prepares the effects of all damage to this mesh. Returns false if any of it fails.
 bool IWoundManager::TWoundXML::TMeshPart::Init() // FUNCTION: SHH 0x102c37d0
 {
 	bool bResult = true;
@@ -1066,11 +1066,11 @@ bool IWoundManager::TWoundXML::TMeshPart::Init() // FUNCTION: SHH 0x102c37d0
 
 
 
-
+// Starts without any hit locations.
 IWoundManager::TWoundXML::TDamagablePart::TDamagablePart() : m_hitLocation(0) // FUNCTION: SHH 0x102c3840
 {}
 
-
+// Reads or writes the hit locations, which it combines into flags, and the mesh parts they affect.
 void IWoundManager::TWoundXML::TDamagablePart::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c38a0
 {
 	f.XML_ChildValueList("HitLocation", dHitLocation);
@@ -1085,13 +1085,13 @@ void IWoundManager::TWoundXML::TDamagablePart::XML_Serialize(TXMLPropertyFormatt
 
 
 
-
+// Precaches the effects of all mesh parts.
 void IWoundManager::TWoundXML::TDamagablePart::PreCache() // FUNCTION: SHH 0x102c3980
 {
 	for (unsigned int i = 0, nMeshParts = m_dMeshPart.Length(); i < nMeshParts; ++i)
 		m_dMeshPart.At(i).PreCache();
 }
-
+// Prepares the effects of all mesh parts. Returns false if any of them fails.
 bool IWoundManager::TWoundXML::TDamagablePart::Init() // FUNCTION: SHH 0x102c39d0
 {
 	bool bResult = true;
@@ -1105,11 +1105,11 @@ bool IWoundManager::TWoundXML::TDamagablePart::Init() // FUNCTION: SHH 0x102c39d
 
 
 
-
+// Leaves the texture format unset until it is read.
 IWoundManager::TWoundXML::TCharacter::TRenderTarget::TRenderTarget() // FUNCTION: SHH 0x102c3a40
 {}
 
-
+// Reads or writes the meshes that use a render target and the texture format for it.
 void IWoundManager::TWoundXML::TCharacter::TRenderTarget::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c3a90
 {
 	f.XML_ChildValueList("MeshName", m_dMeshName);
@@ -1124,24 +1124,24 @@ void IWoundManager::TWoundXML::TCharacter::TRenderTarget::XML_Serialize(TXMLProp
 
 
 
-
+// Starts without a name, damageable parts or render targets.
 IWoundManager::TWoundXML::TCharacter::TCharacter() // FUNCTION: SHH 0x102c3b10
 {}
 
-
+// Reads or writes the character's name, its damageable parts and its render targets.
 void IWoundManager::TWoundXML::TCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c3b70
 {
 	f.XML_Attr("Name", m_strName);
 	f.XML_ElementList("DamagablePart", m_dDamagablePart, INT_MAX);
 	f.XML_ElementList("RenderTarget", m_dRenderTarget, INT_MAX);
 }
-
+// Precaches the effects of all damageable parts.
 void IWoundManager::TWoundXML::TCharacter::PreCache() // FUNCTION: SHH 0x102c3be0
 {
 	for (unsigned int i = 0, nDamagableParts = m_dDamagablePart.Length(); i < nDamagableParts; ++i)
 		m_dDamagablePart.At(i).PreCache();
 }
-
+// Prepares the effects of all damageable parts. Returns false if any of them fails.
 bool IWoundManager::TWoundXML::TCharacter::Init() // FUNCTION: SHH 0x102c3c30
 {
 	bool bResult = true;
@@ -1156,11 +1156,11 @@ bool IWoundManager::TWoundXML::TCharacter::Init() // FUNCTION: SHH 0x102c3c30
 
 
 
-
+// Starts empty; Load() reads the definitions.
 IWoundManager::TWoundXML::TWoundXML() : m_bLoaded(false) // FUNCTION: SHH 0x102c3ca0
 {}
 
-
+// Drops all wound definitions, so that they are loaded again when they are next needed.
 void IWoundManager::TWoundXML::Reset() // FUNCTION: SHH 0x102c3d90
 {
 	m_bLoaded = false;
@@ -1175,7 +1175,7 @@ void IWoundManager::TWoundXML::Reset() // FUNCTION: SHH 0x102c3d90
 	m_dKillGroup.Reset();
 	m_dCharacter.Reset();
 }
-
+// Loads the wound definitions from the binary file if that may be used, or else from the XML files.
 bool IWoundManager::TWoundXML::Load() // FUNCTION: SHH 0x102c3e50
 {
 	m_bLoaded = true;
@@ -1272,7 +1272,7 @@ bool IWoundManager::TWoundXML::Load() // FUNCTION: SHH 0x102c3e50
 
 
 
-
+// Reads or writes the definitions of all effects and groups, and the characters with their damageable parts.
 void IWoundManager::TWoundXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102c4580
 {
 	f.XML_ElementList("WorldDecal", m_dWorldDecal, INT_MAX);
@@ -1295,16 +1295,16 @@ void IWoundManager::TWoundXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-
+// Starts without a character, which marks the effect as ended until Init() is called.
 IWoundManager::TInstance::TInstance() : m_charID(0), m_pBase(0), m_matWorldImpact(true), m_matBoneLocal(true), m_boneIndex(0), m_velocity(0.0f) // FUNCTION: SHH 0x102c46a0
 {}
 
-
+// Marks the effect as ended.
 IWoundManager::TInstance::~TInstance() // FUNCTION: SHH 0x102c4760
 {
 	Kill();
 }
-
+// Places the effect at the impact and ties it to the bone. Returns false if pChar or pBase is null.
 bool IWoundManager::TInstance::Init(ICharacter* pChar, TWoundXML::TBase* pBase, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102c47c0
 {
 	if (!pChar || !pBase)
@@ -1477,17 +1477,17 @@ bool IWoundManager::TInstance::Init(ICharacter* pChar, TWoundXML::TBase* pBase, 
 	return true;
 }
 
-
+// Marks the effect as ended by clearing its character ID. The wound manager then deletes it.
 void IWoundManager::TInstance::Kill() // FUNCTION: SHH 0x102c7350
 {
 	m_charID = 0;
 }
-
+// Does nothing; called for every effect before the effects are updated.
 void IWoundManager::TInstance::PreTick() // FUNCTION: SHH 0x102c7370
 {
 }
 
-
+// Keeps the effect on its bone or moves it by its velocity. Ends it when the character is gone.
 void IWoundManager::TInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c7380
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID, false));
@@ -1562,16 +1562,16 @@ void IWoundManager::TInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c7380
 
 
 
-
+// Starts without a definition. The chunks are not spawned before the first tick.
 IWoundManager::TChunkInstance::TChunkInstance() : m_bChunked(false), m_pXMLChunk(0), m_lastBoneWorldMatrix(true), m_overrideBoneIndex(0) // FUNCTION: SHH 0x102c7fa0
 {}
 
-
+// Ends the effect and removes the chunks that are still active.
 IWoundManager::TChunkInstance::~TChunkInstance() // FUNCTION: SHH 0x102c8040
 {
 	Kill();
 }
-
+// Finds the chunk definition and places the effect. Returns false and ends it if either fails.
 bool IWoundManager::TChunkInstance::Init(ICharacter* pChar, TIDString idsChunkName, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102c80b0
 {
 	m_pXMLChunk = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindChunk(idsChunkName);
@@ -1601,7 +1601,7 @@ bool IWoundManager::TChunkInstance::Init(ICharacter* pChar, TIDString idsChunkNa
 
 	return true;
 }
-
+// Spawns the chunks in the first tick with elapsed time, and ends once none of them is active any more.
 void IWoundManager::TChunkInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c82c0
 {
 	TInstance::Tick(elapsed);
@@ -1707,7 +1707,7 @@ void IWoundManager::TChunkInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c8
 
 
 
-
+// Removes the chunks that are still active and ends the effect.
 void IWoundManager::TChunkInstance::Kill() // FUNCTION: SHH 0x102c9030
 {
 	const TArray<ChunkSystem::TChunk *>& dActiveChunks = ChunkSystem::IChunkSystemManager::Instance()->GetActiveChunkList();
@@ -1726,11 +1726,11 @@ void IWoundManager::TChunkInstance::Kill() // FUNCTION: SHH 0x102c9030
 
 
 
-
+// Starts without a definition or a bone.
 IWoundManager::TSeverConstraintInstance::TSeverConstraintInstance() : m_pXMLSeverConstraint(0), m_lastBoneWorldMatrix(true), m_linearVelocity(0.0f, 0.0f, 0.0f), m_overrideBoneIndex(0) // FUNCTION: SHH 0x102c90f0
 {}
 
-
+// Finds the definition and places the effect. Returns false and ends it if either fails.
 bool IWoundManager::TSeverConstraintInstance::Init(ICharacter* pChar, TIDString idsSeverConstraintName, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102c91b0
 {
 	m_pXMLSeverConstraint = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSeverConstraint(idsSeverConstraintName);
@@ -1760,7 +1760,7 @@ bool IWoundManager::TSeverConstraintInstance::Init(ICharacter* pChar, TIDString 
 
 	return true;
 }
-
+// Ends the effect at once. Nothing is severed here, so this kind of effect has no visible result.
 void IWoundManager::TSeverConstraintInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c9420
 {
 	TInstance::Tick(elapsed);
@@ -1881,11 +1881,11 @@ void IWoundManager::TSeverConstraintInstance::Tick(float elapsed) // FUNCTION: S
 
 
 
-
+// Starts with all times at 0; Init() takes them from the definition.
 IWoundManager::TLimitedLifeInstance::TLimitedLifeInstance() : m_delayTime(0.0f), m_fadeInTime(0.0f), m_lifeTime(0.0f), m_delayLifeTime(0.0f), m_fadeOutTime(0.0f), m_delayTimer(0.0f), m_lifeTimer(0.0f), m_delayLifeTimer(0.0f), m_fadeInTimer(0.0f), m_fadeOutTimer(0.0f) // FUNCTION: SHH 0x102c9450
 {}
 
-
+// Sets the delay, fade and life times, each varied at random. Returns false and ends if that isn't possible.
 bool IWoundManager::TLimitedLifeInstance::Init(ICharacter* pChar, IWoundManager::TWoundXML::TLimitedLife* pLimitedLife, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102c9530
 {
 	if (!pLimitedLife)
@@ -1927,7 +1927,7 @@ bool IWoundManager::TLimitedLifeInstance::Init(ICharacter* pChar, IWoundManager:
 
 	return true;
 }
-
+// Goes through the delay, fade-in, life, delay after life and fade-out in turn, and then ends.
 void IWoundManager::TLimitedLifeInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c97c0
 {
 	TInstance::Tick(elapsed);
@@ -1978,11 +1978,11 @@ void IWoundManager::TLimitedLifeInstance::Tick(float elapsed) // FUNCTION: SHH 0
 
 
 
-
+// Starts without a group; Init() finds it by name.
 IWoundManager::TSpawnGroupInstance::TSpawnGroupInstance() : m_pSpawnGroup(0), m_numRespawns(0), m_delayTime(0.0f), m_respawnTime(0.0f), m_delayTimer(0.0f), m_respawnTimer(0.0f), m_lastWorldMatrix(true), m_surfaceMaterialId(0) // FUNCTION: SHH 0x102c99f0
 {}
 
-
+// Finds the group and sets its timing and number of timed spawns: NumberOfRespawns + 1, or 0 for -1.
 bool IWoundManager::TSpawnGroupInstance::Init(ICharacter* pChar, TIDString idsSpawnGroup, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102c9ad0
 {
 	m_pSpawnGroup = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSpawnGroup(idsSpawnGroup);
@@ -2015,7 +2015,7 @@ bool IWoundManager::TSpawnGroupInstance::Init(ICharacter* pChar, TIDString idsSp
 	return true;
 }
 
-
+// Spawns the group at intervals after the delay. A moving one set to spawn on impact does so at its first hit.
 void IWoundManager::TSpawnGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x102c9d40
 {
 	TInstance::Tick(elapsed);
@@ -2069,9 +2069,9 @@ void IWoundManager::TSpawnGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x
 	m_lastWorldMatrix = m_matWorldImpact;
 }
 
-
-
-
+// Starts the group's entries on the character: chunks, decals, particle effects, sounds, billboards, nested
+// spawn and kill groups, joint cuts (which have no effect) and parts to turn on or off. When the group has a
+// pick limit, a random selection of that many entries is used. Ends the instance if the character is gone.
 void IWoundManager::TSpawnGroupInstance::SpawnGroup() // FUNCTION: SHH 0x102ca2d0
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
@@ -2312,11 +2312,11 @@ void IWoundManager::TSpawnGroupInstance::SpawnGroup() // FUNCTION: SHH 0x102ca2d
 
 
 
-
+// Starts without a kill group and with all timers at zero.
 IWoundManager::TKillGroupInstance::TKillGroupInstance() : m_pKillGroup(0), m_numRekills(0), m_delayTime(0.0f), m_rekillTime(0.0f), m_delayTimer(0.0f), m_rekillTimer(0.0f) // FUNCTION: SHH 0x102cbaf0
 {}
 
-
+// Finds the kill group by name and picks a random start delay and rekill time; returns false if it is unknown.
 bool IWoundManager::TKillGroupInstance::Init(ICharacter* pChar, TIDString idsKillGroup, short boneIndex) // FUNCTION: SHH 0x102cbb80
 {
 	m_pKillGroup = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindKillGroup(idsKillGroup);
@@ -2348,7 +2348,7 @@ bool IWoundManager::TKillGroupInstance::Init(ICharacter* pChar, TIDString idsKil
 
 	return true;
 }
-
+// Waits out the start delay and the rekill time, then kills the group once; KillGroup ends this instance too.
 void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x102cbe20
 {
 	TInstance::Tick(elapsed);
@@ -2378,10 +2378,10 @@ void IWoundManager::TKillGroupInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 
 
-
-
-
-
+// Ends the running wound instances whose names the group lists, then ends itself. "*" matches any name;
+// otherwise only the newest match goes, unless the group asks for all matches. The group can also cover all
+// bones or all characters, or pick entries at random. An empty group ends everything on the character. World
+// decals in the list are counted but never removed.
 void IWoundManager::TKillGroupInstance::KillGroup() // FUNCTION: SHH 0x102cbfb0
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetObject(m_charID));
@@ -2624,11 +2624,11 @@ void IWoundManager::TKillGroupInstance::KillGroup() // FUNCTION: SHH 0x102cbfb0
 
 
 
-
+// Starts unplayed, with 10 seconds to live once the sound has been started.
 IWoundManager::TSoundInstance::TSoundInstance() : m_pSound(0), m_soundHandle(0), m_bPlayed(false), m_delayTime(0), m_updatePositionTimer(0.5f), m_checkTimer(10.0f) // FUNCTION: SHH 0x102ce390
 {}
 
-
+// Prepares the cue of the named wound sound; fails if the sound is unknown or its cue cannot be prepared.
 bool IWoundManager::TSoundInstance::Init(ICharacter* pChar, TIDString idsSound, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102ce410
 {
 	m_pSound = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindSound(idsSound);
@@ -2660,7 +2660,7 @@ bool IWoundManager::TSoundInstance::Init(ICharacter* pChar, TIDString idsSound, 
 	return true;
 }
 
-
+// Plays the cue on the first tick (its delay has no effect), moves 3D sounds, and ends after 10 seconds.
 void IWoundManager::TSoundInstance::Tick(float elapsed) // FUNCTION: SHH 0x102ce610
 {
 	TInstance::Tick(elapsed);
@@ -2696,7 +2696,7 @@ void IWoundManager::TSoundInstance::Tick(float elapsed) // FUNCTION: SHH 0x102ce
 
 
 
-
+// Stops the sound if its handle is still valid and ends the instance.
 void IWoundManager::TSoundInstance::Kill() // FUNCTION: SHH 0x102ce7e0
 {
 	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
@@ -2712,16 +2712,16 @@ void IWoundManager::TSoundInstance::Kill() // FUNCTION: SHH 0x102ce7e0
 
 
 
-
+// Starts with no effect definition and no particle effect spawned.
 IWoundManager::TFXInstance::TFXInstance() : m_pFX(0), m_timer(0.0f), m_numTimes(0), m_fxID(0) // FUNCTION: SHH 0x102ce840
 {}
 
-
+// Switches off and releases the particle effect if it is still there.
 IWoundManager::TFXInstance::~TFXInstance() // FUNCTION: SHH 0x102ce8a0
 {
 	Kill();
 }
-
+// Sets up the timers and respawn count of the named effect; returns false if the effect is unknown.
 bool IWoundManager::TFXInstance::Init(ICharacter* pChar, TIDString idsFX, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102ce900
 {
 	m_pFX = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindFX(idsFX);
@@ -2744,8 +2744,8 @@ bool IWoundManager::TFXInstance::Init(ICharacter* pChar, TIDString idsFX, const 
 	return true;
 }
 
-
-
+// Spawns the particle effect after the delay, keeps it at the wound, switches it off when its life time is over
+// and restarts it while respawns remain. With a life time of 0 it lasts as long as the effect is active.
 void IWoundManager::TFXInstance::Tick(float elapsed) // FUNCTION: SHH 0x102cea40
 {
 	TLimitedLifeInstance::Tick(elapsed);
@@ -2883,7 +2883,7 @@ void IWoundManager::TFXInstance::Tick(float elapsed) // FUNCTION: SHH 0x102cea40
 
 
 
-
+// Switches off and releases the particle effect, then ends the instance.
 void IWoundManager::TFXInstance::Kill() // FUNCTION: SHH 0x102cf080
 {
 	if (m_fxID)
@@ -2902,11 +2902,11 @@ void IWoundManager::TFXInstance::Kill() // FUNCTION: SHH 0x102cf080
 
 
 
-
+// Starts at frame 0; Init fills in the rest.
 IWoundManager::TBillboardInstance::TBillboardInstance() : m_FramesElapsed(0) // FUNCTION: SHH 0x102cf100
 {}
 
-
+// Picks centre or strip art by impact distance, with random strip sizes and angles; fails without a camera.
 bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsBillboard, const TMatrix4& impactMatrix, short boneIndex) // FUNCTION: SHH 0x102cf190
 {
 	m_pInitData = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindBillboard(idsBillboard);
@@ -3020,10 +3020,10 @@ bool IWoundManager::TBillboardInstance::Init(ICharacter* charHit, TIDString idsB
 
 
 
-
-
-
-
+// Draws the wound's animated sprites for this frame, turned to the camera: a centre quad, a set of strips at
+// random angles, or both. The centre quad uses the strip size; the centre size settings have no effect. Steps
+// the texture frames at the texture's own rate. Ends the instance after the last frame, or when the character
+// or the camera is gone.
 void IWoundManager::TBillboardInstance::Tick(float elapsed) // FUNCTION: SHH 0x102d0830
 {
 	TInstance::Tick(elapsed);
@@ -3207,10 +3207,10 @@ void IWoundManager::TBillboardInstance::Tick(float elapsed) // FUNCTION: SHH 0x1
 
 
 
-
+// Starts without a decal definition, with an identity projection and a 10-second timer.
 IWoundManager::TCharacterDecalInstance::TCharacterDecalInstance() : m_pCharacterDecal(0), m_matProjection(true), m_timer(10.0f) // FUNCTION: SHH 0x102d2500
 {}
-
+// Returns the given type, or the mesh's lerp mask type if that is NONE; warns when the mesh has another one.
 TRndMaterialType FilterMaterial(TRndMeshStatic* pRndMesh, TRndMaterialType materialType) // FUNCTION: SHH 0x102d2590 // Verify the material validity check and warning's unwind layout.
 {
 	for (int i = 0; i < pRndMesh->GetNumGeometries(); ++i)
@@ -3230,7 +3230,7 @@ TRndMaterialType FilterMaterial(TRndMeshStatic* pRndMesh, TRndMaterialType mater
 	}
 	return materialType;
 }
-
+// Creates the step that binds the damage texture: sampler 6 for normal map lerp masks, 8 for anything else.
 TRndTextureProcedure_TextureHint* CreateTextureHintProcedure(TRndMeshStatic* pRndMesh, TRndModel* model) // FUNCTION: SHH 0x102d26c0
 {
 	TResource<TRndMaterial> noMaterial;
@@ -3261,9 +3261,9 @@ TRndTextureProcedure_TextureHint* CreateTextureHintProcedure(TRndMeshStatic* pRn
 	return procedure;
 }
 
-
-
-
+// Paints the decal into the damage texture of the character's listed meshes, or of the whole model when none
+// are listed. A "Projected" decal is cast from the impact point; a "Rectangle" decal fills a fixed area of the
+// texture. The instance ends at once unless the wound debug display is on.
 bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString idsCharacterDecal, const TMatrix4& matWorldImpact, short boneIndex) // FUNCTION: SHH 0x102d2820
 {
 	m_pCharacterDecal = static_cast<IWoundManager*>(IWoundManager::GetSingleton())->FindCharacterDecal(idsCharacterDecal);
@@ -3462,12 +3462,12 @@ bool IWoundManager::TCharacterDecalInstance::Init(ICharacter* pChar, TIDString i
 
 
 
-
+// Ends the instance; the decal already painted on the character stays.
 void IWoundManager::TCharacterDecalInstance::Kill() // FUNCTION: SHH 0x102d3cc0
 {
 	TInstance::Kill();
 }
-
+// Ends the instance after 10 seconds, counted only while the wound debug display is on.
 void IWoundManager::TCharacterDecalInstance::Tick(float elapsed) // FUNCTION: SHH 0x102d3ce0
 {
 	TInstance::Tick(elapsed);
@@ -3489,7 +3489,7 @@ void IWoundManager::TCharacterDecalInstance::Tick(float elapsed) // FUNCTION: SH
 
 
 
-
+// Starts with no character, no texture format and no texture.
 IWoundManager::TWoundRenderTarget::TWoundRenderTarget() : m_charID(0), m_renderTargetFormat(-1), m_pRenderTarget(0) // FUNCTION: SHH 0x102d3d60
 {}
 
@@ -3500,13 +3500,13 @@ INSTANCE_IMPLEMENT(IWoundManager, IObject) // FUNCTION: SHH 0x102d3da0 // FUNCTI
 
 
 
-
+// Returns the wound manager singleton, already cast to its own type.
 IWoundManager* GetWoundManager() // FUNCTION: SHH 0x102d3e20
 {
 	return static_cast<IWoundManager*>(IWoundManager::GetSingleton());
 }
 
-
+// Registers as a singleton and creates the camera that projects decals onto characters.
 IWoundManager::IWoundManager() : m_bTest(false) // FUNCTION: SHH 0x102d3e30
 {
 	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8;
@@ -3515,14 +3515,14 @@ IWoundManager::IWoundManager() : m_bTest(false) // FUNCTION: SHH 0x102d3e30
 }
 
 
-
+// Ends every wound instance and marks the decal projection camera for deletion.
 IWoundManager::~IWoundManager() // FUNCTION: SHH 0x102d3f40
 {
 	KillAll(-1);
 	s_pTmpCam->MarkForDeletion();
 	s_pTmpCam = 0;
 }
-
+// Preloads FinalWounds.xmb, or the wound XML files when it is missing, disabled or about to be regenerated.
 void IWoundManager::PreCache() // FUNCTION: SHH 0x102d4010
 {
 	TFileName finalFile("gameinfo\\FinalWounds.xmb", LOWERCASE);
@@ -3553,7 +3553,7 @@ void IWoundManager::PreCache() // FUNCTION: SHH 0x102d4010
 
 
 
-
+// Loads the wound definitions. A failed load only prints a warning; the result is that of the base class.
 bool IWoundManager::Init() // FUNCTION: SHH 0x102d41f0
 {
 	bool bResult = IEntity::Init();
@@ -3563,7 +3563,7 @@ bool IWoundManager::Init() // FUNCTION: SHH 0x102d41f0
 
 	return bResult;
 }
-
+// Reads the wound definitions unless they are loaded already; returns false if they contain no characters.
 bool IWoundManager::Load() // FUNCTION: SHH 0x102d42e0
 {
 	bool bResult = true;
@@ -3582,13 +3582,13 @@ bool IWoundManager::Load() // FUNCTION: SHH 0x102d42e0
 
 
 
-
+// Throws away the wound definitions and reads them again, for the "wound reload" console command.
 bool IWoundManager::Reload() // FUNCTION: SHH 0x102d4480
 {
 	m_woundXML.Reset();
 	return Load();
 }
-
+// Returns the damage texture for a character's mesh, acquired on first use, or null if none is registered.
 TRndDynamicTexture* IWoundManager::FindRenderTarget(int CharID, TIDString idsSubMeshName, bool& bAllocated) // FUNCTION: SHH 0x102d44b0
 {
 	bAllocated = false;
@@ -3620,7 +3620,7 @@ TRndDynamicTexture* IWoundManager::FindRenderTarget(int CharID, TIDString idsSub
 	}
 	return 0;
 }
-
+// Meant to release a character's damage textures (-1 for all), but the loop never runs: it does nothing.
 void IWoundManager::DumpAllRenderTargets(int CharID) // FUNCTION: SHH 0x102d46c0
 {
 	// BUG: The original unsigned loop index can never be greater than unsigned -1.
@@ -3648,7 +3648,7 @@ void IWoundManager::DumpAllRenderTargets(int CharID) // FUNCTION: SHH 0x102d46c0
 
 
 
-
+// Preloads the assets of the wound definitions that match the character's script class or its parent classes.
 void IWoundManager::PreCacheCharacterWounds(scripting::TScriptCharacter* pScriptChar) // FUNCTION: SHH 0x102d4750
 {
 	if (!pScriptChar)
@@ -3683,9 +3683,9 @@ void IWoundManager::PreCacheCharacterWounds(scripting::TScriptCharacter* pScript
 
 
 
-
-
-
+// Initialises the wound definitions that match the character's script class or its parent classes. Returns
+// false only for a null character or when the definitions cannot be loaded; a definition that fails to
+// initialise is not reported.
 bool IWoundManager::InitCharacterWounds(ICharacter* pChar) // FUNCTION: SHH 0x102d4870
 {
 	if (!pChar)
@@ -3722,9 +3722,9 @@ bool IWoundManager::InitCharacterWounds(ICharacter* pChar) // FUNCTION: SHH 0x10
 
 
 
-
-
-
+// Clears the character's wound state and, unless bResetOnly is set, builds it again from the wound definitions
+// of its script classes. Damage already painted on the character stays, because DumpAllRenderTargets does
+// nothing.
 bool IWoundManager::ResetCharacterWounds(ICharacter* pChar, bool bResetOnly) // FUNCTION: SHH 0x102d49a0
 {
 	if (!pChar)
@@ -3792,8 +3792,8 @@ bool IWoundManager::ResetCharacterWounds(ICharacter* pChar, bool bResetOnly) // 
 
 
 
-
-
+// Stores a damage name to test, or switches test mode off for an empty string. Nothing reads these values, so
+// the "wound test" console command has no effect.
 void IWoundManager::Test(TString str) // FUNCTION: SHH 0x102d4b20
 {
 	if (str.IsEmpty())
@@ -3805,7 +3805,7 @@ void IWoundManager::Test(TString str) // FUNCTION: SHH 0x102d4b20
 	m_strTestName = str;
 }
 
-
+// Ends all wound instances of one character, or of everyone for -1; the next Tick deletes them.
 void IWoundManager::KillAll(int CharID) // FUNCTION: SHH 0x102d4bd0
 {
 	for (int i = m_dpInstance.Length() - 1; i > -1; i--)
@@ -3826,8 +3826,8 @@ void IWoundManager::KillAll(int CharID) // FUNCTION: SHH 0x102d4bd0
 
 
 
-
-
+// Deletes the wound instances that have ended, releases the damage textures of characters that no longer exist,
+// and then updates the remaining instances.
 void IWoundManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102d4c80
 {
 	IObject::Tick(params);
@@ -3864,9 +3864,9 @@ void IWoundManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102d4c80
 	}
 }
 
-
-
-
+// Sprays decals onto the world: casts rays in a narrow cone and places a decal where each one lands. Does
+// nothing unless the centre ray hits something that is not a game object. A count of -1 means a random number
+// around 15. The spread angle is ignored.
 void IWoundManager::SpawnWorldDecals(TIDString idsDecal, const TVector& startPos, const TVector& dir, int numDecals, float spreadAngle, float rayLength) // FUNCTION: SHH 0x102d4e70
 {
 	TCollision col;
@@ -3907,7 +3907,7 @@ void IWoundManager::SpawnWorldDecals(TIDString idsDecal, const TVector& startPos
 
 
 
-
+// Ends and deletes every wound instance and tells the chunk definitions that the map is being unloaded.
 void IWoundManager::CleanupSingleton() // FUNCTION: SHH 0x102d5590
 {
 	KillAll(-1);
@@ -3937,7 +3937,7 @@ void IWoundManager::CleanupSingleton() // FUNCTION: SHH 0x102d5590
 
 
 
-
+// Turns the named parts of a character on or off through the character variation manager.
 void IWoundManager::EnableParts(ICharacter* pChar, TArray<TIDString>& dPartName, bool bEnable) // FUNCTION: SHH 0x102d56d0
 {
 	if (!pChar)
@@ -3952,7 +3952,7 @@ void IWoundManager::EnableParts(ICharacter* pChar, TArray<TIDString>& dPartName,
 			pVariationManager->TurnPartOff(pChar, dPartName[i]);
 	}
 }
-
+// Empty: the wound system neither cuts nor restores constraints.
 void IWoundManager::ReattachConstraint(ICharacter* pChar, TArray<TString>& dConstraintName) // FUNCTION: SHH 0x102d5790
 {
 
@@ -3986,7 +3986,7 @@ void IWoundManager::ReattachConstraint(ICharacter* pChar, TArray<TString>& dCons
 
 }
 
-
+// Wounds the character at a named bone, with the bone's own position and direction as the impact.
 void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, TIDString idsDamageType, TIDString idsBoneName) // FUNCTION: SHH 0x102d57a0
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4007,8 +4007,8 @@ void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, 
 	}
 }
 
-
-
+// Picks one of the damage entries closest to the impact for this hit location and damage type, moves that body
+// part on to its next damage stage, and starts the chunks, decals, effects and sounds the entry lists.
 void IWoundManager::WoundCharacter(ICharacter* pChar, unsigned int hitLocation, TIDString DamageType, const short boneIndex, const TVector& impactPos, const TVector& impactNormal) // FUNCTION: SHH 0x102d5910
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4231,7 +4231,7 @@ IWoundManager::TWoundXML::TCharacter* IWoundManager::FindCharacter(const char* n
 
 
 
-
+// Returns the world decal definition with this name, or null. Loads the wound definitions first if needed.
 IWoundManager::TWoundXML::TWorldDecal* IWoundManager::FindWorldDecal(TIDString name) // FUNCTION: SHH 0x102d7110
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4245,7 +4245,7 @@ IWoundManager::TWoundXML::TWorldDecal* IWoundManager::FindWorldDecal(TIDString n
 	return 0;
 }
 
-
+// Returns the wound sound definition with this name, or null if there is none.
 IWoundManager::TWoundXML::TSound* IWoundManager::FindSound(TIDString name) // FUNCTION: SHH 0x102d72a0
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4259,7 +4259,7 @@ IWoundManager::TWoundXML::TSound* IWoundManager::FindSound(TIDString name) // FU
 	return 0;
 }
 
-
+// Returns the particle effect definition with this name, or null if there is none.
 IWoundManager::TWoundXML::TFX* IWoundManager::FindFX(TIDString name) // FUNCTION: SHH 0x102d7430
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4273,7 +4273,7 @@ IWoundManager::TWoundXML::TFX* IWoundManager::FindFX(TIDString name) // FUNCTION
 	return 0;
 }
 
-
+// Returns the definition of a joint to sever by its name, or null if there is none.
 IWoundManager::TWoundXML::TSeverConstraint* IWoundManager::FindSeverConstraint(TIDString name) // FUNCTION: SHH 0x102d75c0
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4287,7 +4287,7 @@ IWoundManager::TWoundXML::TSeverConstraint* IWoundManager::FindSeverConstraint(T
 	return 0;
 }
 
-
+// Returns the definition of a body chunk by its name, or null if there is none.
 IWoundManager::TWoundXML::TChunk* IWoundManager::FindChunk(TIDString name) // FUNCTION: SHH 0x102d7750
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4301,7 +4301,7 @@ IWoundManager::TWoundXML::TChunk* IWoundManager::FindChunk(TIDString name) // FU
 	return 0;
 }
 
-
+// Returns the billboard definition with this name, or null if there is none.
 IWoundManager::TWoundXML::TBillboard* IWoundManager::FindBillboard(TIDString name) // FUNCTION: SHH 0x102d78e0
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4315,7 +4315,7 @@ IWoundManager::TWoundXML::TBillboard* IWoundManager::FindBillboard(TIDString nam
 	return 0;
 }
 
-
+// Returns the definition of a decal painted on characters by its name, or null if there is none.
 IWoundManager::TWoundXML::TCharacterDecal* IWoundManager::FindCharacterDecal(TIDString name) // FUNCTION: SHH 0x102d7a70
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4329,7 +4329,7 @@ IWoundManager::TWoundXML::TCharacterDecal* IWoundManager::FindCharacterDecal(TID
 	return 0;
 }
 
-
+// Returns the spawn group with this name, or null if there is none.
 IWoundManager::TWoundXML::TSpawnGroup* IWoundManager::FindSpawnGroup(TIDString name) // FUNCTION: SHH 0x102d7c00
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4343,7 +4343,7 @@ IWoundManager::TWoundXML::TSpawnGroup* IWoundManager::FindSpawnGroup(TIDString n
 	return 0;
 }
 
-
+// Returns the kill group with this name, or null if there is none.
 IWoundManager::TWoundXML::TKillGroup* IWoundManager::FindKillGroup(TIDString name) // FUNCTION: SHH 0x102d7d90
 {
 	if (!m_woundXML.m_bLoaded && !m_woundXML.Load())
@@ -4364,7 +4364,7 @@ IWoundManager::TWoundXML::TKillGroup* IWoundManager::FindKillGroup(TIDString nam
 
 
 
-
+// Pairs a damage entry with the part it belongs to. A bone index of -1 stands for the bone that was hit.
 IWoundManager::TDamageChoice::TDamageChoice(IWoundManager::TPart* pPart, IWoundManager::TWoundXML::TDamage* pDamage) : m_pPart(pPart), m_pDamage(pDamage), m_boneIndex(-1), m_distance(0.0f) // FUNCTION: SHH 0x102d7f20
 {}
 
@@ -4373,11 +4373,11 @@ IWoundManager::TDamageChoice::TDamageChoice(IWoundManager::TPart* pPart, IWoundM
 
 
 
-
+// Starts without a part definition and with no damage entries.
 IWoundManager::TPart::TPart() : m_pDamagablePart(0), m_pMeshPart(0) // FUNCTION: SHH 0x102d7f60
 {}
 
-
+// Appends one choice for each of the part's current damage entries of the given type.
 void IWoundManager::TPart::FindDamageChoices(TIDString idsType, TArray<IWoundManager::TDamageChoice>& dChoices) // FUNCTION: SHH 0x102d7fd0
 {
 	for (unsigned int i = 0, damageCount = m_dpDamage.Length(); i < damageCount; i++)
@@ -4387,7 +4387,7 @@ void IWoundManager::TPart::FindDamageChoices(TIDString idsType, TArray<IWoundMan
 			dChoices.Add(TDamageChoice(this, pDamage));
 	}
 }
-
+// Replaces the used damage entry by one of its follow-ups at random; one without follow-ups stays in use.
 void IWoundManager::TPart::UseDamage(IWoundManager::TWoundXML::TDamage* pDamage) // FUNCTION: SHH 0x102d80f0
 {
 	for (unsigned int i = 0, damageCount = m_dpDamage.Length(); i < damageCount; i++)
@@ -4407,10 +4407,10 @@ void IWoundManager::TPart::UseDamage(IWoundManager::TWoundXML::TDamage* pDamage)
 
 
 
-
+// Starts without a character. WoundCharacter ignores the character until AddWoundCharacterWounds has run.
 IWoundManager::TWounds::TWounds() : m_pICharacter(0), m_bInited(false) // FUNCTION: SHH 0x102d81a0
 {}
-
+// Appends the parts at these hit locations whose mesh is turned on; 0 selects parts without a location.
 void IWoundManager::TWounds::GetActiveParts(ICharacter* pChar, unsigned int HitLocation, TArray<IWoundManager::TPart *>& dParts) // FUNCTION: SHH 0x102d8200
 {
 	for (unsigned int i = 0, partCount = m_parts.Length(); i < partCount; i++)
@@ -4429,7 +4429,7 @@ void IWoundManager::TWounds::GetActiveParts(ICharacter* pChar, unsigned int HitL
 		}
 	}
 }
-
+// Returns the first damageable part that has this mesh name, or null if there is none.
 IWoundManager::TPart* IWoundManager::TWounds::FindMeshPart(TIDString idsMeshName) // FUNCTION: SHH 0x102d83f0
 {
 	for (unsigned int i = 0, partCount = m_parts.Length(); i < partCount; i++)
@@ -4440,7 +4440,7 @@ IWoundManager::TPart* IWoundManager::TWounds::FindMeshPart(TIDString idsMeshName
 	}
 	return 0;
 }
-
+// Drops all parts and wound definitions, but leaves the character and the initialised flag as they are.
 void IWoundManager::TWounds::Reset() // FUNCTION: SHH 0x102d8520
 {
 	m_dpTCharacter.Reset();
@@ -4451,7 +4451,7 @@ void IWoundManager::TWounds::Reset() // FUNCTION: SHH 0x102d8520
 	m_parts.Reset();
 }
 
-
+// Adds the damage textures and parts of the definitions, skipping parts the model lacks; false if none given.
 bool IWoundManager::TWounds::AddWoundCharacterWounds(ICharacter* pICharacter, TArray<IWoundManager::TWoundXML::TCharacter*>& dpTCharacter) // FUNCTION: SHH 0x102d8590
 {
 	if (!pICharacter || dpTCharacter.Length() == 0)

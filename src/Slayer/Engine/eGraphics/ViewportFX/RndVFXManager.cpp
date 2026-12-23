@@ -28,7 +28,7 @@ TRndVFXLink* TRndVFXLink::s_pNextFX = 0;
 
 
 
-
+// Appends the effect to the global list of effects.
 void TRndVFX::Register() // FUNCTION: SHH 0x111603f0
 {
 	TCriticalSectionLocker lock(s_vfxListCriticalSection);
@@ -39,7 +39,7 @@ void TRndVFX::Register() // FUNCTION: SHH 0x111603f0
 
 }
 
-
+// Takes the effect out of the global list; does nothing if it is not in the list.
 void TRndVFX::UnRegister() // FUNCTION: SHH 0x11160440
 {
 	TCriticalSectionLocker lock(s_vfxListCriticalSection);
@@ -61,7 +61,7 @@ void TRndVFX::UnRegister() // FUNCTION: SHH 0x11160440
 
 }
 
-
+// Adds the effect to the global list. It starts disabled.
 TRndVFX::TRndVFX() // FUNCTION: SHH 0x111604c0
 {
 	Register();
@@ -71,13 +71,13 @@ TRndVFX::TRndVFX() // FUNCTION: SHH 0x111604c0
 	m_bIsEnabled = false;
 }
 
-
+// Takes the effect out of the global list.
 TRndVFX::~TRndVFX() // FUNCTION: SHH 0x11160500
 {
 	UnRegister();
 }
 
-
+// Creates the pool of effect links and the resources that all effects share.
 void TRndVFX::Init() // FUNCTION: SHH 0x11160520
 {
 	TRndVFXLink::Init();
@@ -85,7 +85,7 @@ void TRndVFX::Init() // FUNCTION: SHH 0x11160520
 	InitCommon();
 }
 
-
+// Releases every effect in the global list and the shared resources, then empties the list.
 void TRndVFX::ShutDown() // FUNCTION: SHH 0x11160530
 {
 	TRndVFX* pFX = s_pFXList;
@@ -112,7 +112,7 @@ void TRndVFX::ShutDown() // FUNCTION: SHH 0x11160530
 	TRndVFXLink::ShutDown();
 }
 
-
+// Updates the enabled effects for a new frame; does nothing if the full-screen effects are switched off.
 void TRndVFX::PrepareAllForRendering() // FUNCTION: SHH 0x11160590
 {
 	if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOFULLSCREENFX))
@@ -137,7 +137,7 @@ void TRndVFX::PrepareAllForRendering() // FUNCTION: SHH 0x11160590
 }
 
 
-
+// Creates the pool of 32 effect links. The links cannot be used before this call.
 void TRndVFXLink::Init() // FUNCTION: SHH 0x11160600
 {
 	ASSERT(s_pFXList==NULL);
@@ -153,7 +153,7 @@ void TRndVFXLink::Init() // FUNCTION: SHH 0x11160600
 	s_pNextFX = s_pFXList;
 }
 
-
+// Frees the whole pool, including links that are still in use.
 void TRndVFXLink::ShutDown() // FUNCTION: SHH 0x11160700
 {
 	if (s_pFXList)
@@ -165,7 +165,7 @@ void TRndVFXLink::ShutDown() // FUNCTION: SHH 0x11160700
 
 }
 
-
+// Takes a link from the pool and points it at pFX; the pool must not be empty.
 TRndVFXLink* TRndVFXLink::Alloc(TRndVFX* pFX) // FUNCTION: SHH 0x11160740
 {
 	TCriticalSectionLocker lock(s_vfxListCriticalSection);
@@ -182,7 +182,7 @@ TRndVFXLink* TRndVFXLink::Alloc(TRndVFX* pFX) // FUNCTION: SHH 0x11160740
 	return pLink;
 }
 
-
+// Clears the link and returns it to the pool.
 void TRndVFXLink::Free() // FUNCTION: SHH 0x111607f0
 {
 	m_pFX = NULL;

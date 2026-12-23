@@ -19,7 +19,7 @@ private:
 	TIPAddress m_addr;
 	int m_port;
 };
-
+// Returns the end point that stands for "no address", with port 0.
 inline TIPEndPoint TIPEndPoint::None() { return TIPEndPoint(ip::None(), 0); } // FUNCTION: SHH 0x111bac30
 }
 

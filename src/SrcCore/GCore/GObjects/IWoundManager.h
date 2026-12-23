@@ -36,9 +36,9 @@ namespace scripting { struct TScriptCharacter; }
 
 
 
-
-
-
+// Runs the wound system: what happens to a character's body, and to the world around it, when it is hit. The
+// definitions come from XML (TWoundXML). Every wound effect in progress is a TInstance, which the manager ticks
+// and deletes when it has ended.
 struct IWoundManager : public IEntity
 {
 	INSTANCE_DECLARE(IWoundManager, IEntity, false) // FUNCTION: SHH 0x102e2570 // FUNCTION: SHH 0x102e25a0 // FUNCTION: SHH 0x102e2630 // FUNCTION: SHH 0x102e2660 // FUNCTION: SHH 0x102e2680
@@ -55,8 +55,8 @@ struct IWoundManager : public IEntity
 
 
 
-
-
+			// Settings shared by all wound effect definitions: the name, the orientation and offset relative to
+			// the impact, and how the effect moves.
 			RTTI_DECLARE_NO_ID(TBase, TRTTI) // FUNCTION: SHH 0x102df740 // FUNCTION: SHH 0x102df770 // FUNCTION: SHH 0x102df810 // FUNCTION: SHH 0x102df840
 			bool m_bInited;
 			TIDString m_idsName;
@@ -80,8 +80,8 @@ struct IWoundManager : public IEntity
 
 
 
-
-
+			// Definition of a joint to cut on the character. TSeverConstraintInstance ends without cutting
+			// anything, so these settings have no effect.
 			RTTI_DECLARE(TSeverConstraint, TBase) // FUNCTION: SHH 0x102df930 // FUNCTION: SHH 0x102df960 // FUNCTION: SHH 0x102df9e0 // FUNCTION: SHH 0x102dfa10
 			TString m_strBoneName;
 			TString m_strRigidBodyName;
@@ -104,7 +104,7 @@ struct IWoundManager : public IEntity
 
 
 
-
+			// Definition of body pieces that fly off: which sub-mesh, from which bone, and with which velocity.
 			RTTI_DECLARE(TChunk, TBase) // FUNCTION: SHH 0x102dfad0 // FUNCTION: SHH 0x102dfb00 // FUNCTION: SHH 0x102dfb80 // FUNCTION: SHH 0x102dfbb0
 			ChunkSystem::TXMLChunk m_chunkDef;
 			TIDString m_idsChunkType;
@@ -134,8 +134,8 @@ struct IWoundManager : public IEntity
 
 
 
-
-
+			// Definition of decals sprayed onto the world around the impact. The spread angle is passed on but
+			// not used.
 			RTTI_DECLARE(TWorldDecal, TBase) // FUNCTION: SHH 0x102dfeb0 // FUNCTION: SHH 0x102dfee0 // FUNCTION: SHH 0x102dff60 // FUNCTION: SHH 0x102dff90
 			TIDString m_idsDecalTemplateName;
 			unsigned int m_numDecals;
@@ -150,8 +150,8 @@ struct IWoundManager : public IEntity
 
 
 
-
-
+			// Definition of an effect with a timed life: start delay, fade in, life, delay after the life, and
+			// fade out. Each time has a random variance.
 			RTTI_DECLARE(TLimitedLife, TBase) // FUNCTION: SHH 0x102e05c0 // FUNCTION: SHH 0x102e05f0 // FUNCTION: SHH 0x102e0670 // FUNCTION: SHH 0x102e06a0
 			float m_delayTime;
 			float m_delayTimeVariance;
@@ -172,8 +172,8 @@ struct IWoundManager : public IEntity
 
 
 
-
-
+			// Definition of a sound cue played at the wound. The delay settings have no effect.
+			// m_updatePositionTime is the time in seconds between position updates of a 3D sound.
 			RTTI_DECLARE(TSound, TBase) // FUNCTION: SHH 0x102e0700 // FUNCTION: SHH 0x102e0730 // FUNCTION: SHH 0x102e07b0 // FUNCTION: SHH 0x102e07e0
 			TString m_strSoundCueName;
 			float m_delayTime;
@@ -190,8 +190,8 @@ struct IWoundManager : public IEntity
 
 
 
-
-
+			// A named list of wound effects to start together. It can be delayed, repeated, cut down to a
+			// random pick, or held back until the moving wound hits a character or the world.
 			RTTI_DECLARE(TSpawnGroup, TBase) // FUNCTION: SHH 0x102e0030 // FUNCTION: SHH 0x102e0060 // FUNCTION: SHH 0x102e00e0 // FUNCTION: SHH 0x102e0110
 			int m_numRespawns;
 			float m_respawnTime;
@@ -226,8 +226,8 @@ struct IWoundManager : public IEntity
 
 
 
-
-
+			// A named list of wound effects to end. By default it covers one character and the bone that was
+			// hit.
 			RTTI_DECLARE(TKillGroup, TBase) // FUNCTION: SHH 0x102e0320 // FUNCTION: SHH 0x102e0350 // FUNCTION: SHH 0x102e03d0 // FUNCTION: SHH 0x102e0400
 			int m_numRekills;
 			float m_rekillTime;
@@ -257,8 +257,8 @@ struct IWoundManager : public IEntity
 
 
 
-
-
+			// Definition of a particle effect that follows the wound, with a life time and a number of
+			// restarts.
 			RTTI_DECLARE(TFX, TLimitedLife) // FUNCTION: SHH 0x102e0880 // FUNCTION: SHH 0x102e08b0 // FUNCTION: SHH 0x102e0930 // FUNCTION: SHH 0x102e0960
 			TIDString m_idsParticleFX;
 			unsigned int m_numRespawn;
@@ -274,8 +274,8 @@ struct IWoundManager : public IEntity
 
 
 
-
-
+			// Definition of animated sprites drawn at the impact point: centre art, strips at random angles, or
+			// both.
 			RTTI_DECLARE(TBillboard, TBase) // FUNCTION: SHH 0x102e0a20 // FUNCTION: SHH 0x102e0a50 // FUNCTION: SHH 0x102e0ad0 // FUNCTION: SHH 0x102e0b00
 			TArray<TString> m_dMaterialNames;
 			TArray<TString> m_dCenterMaterialNames;
@@ -313,8 +313,8 @@ struct IWoundManager : public IEntity
 
 
 
-
-
+			// Definition of a decal painted into a character's damage texture, either projected from the impact
+			// or placed in a fixed rectangle.
 			RTTI_DECLARE(TCharacterDecal, TBase) // FUNCTION: SHH 0x102e0c10 // FUNCTION: SHH 0x102e0c40 // FUNCTION: SHH 0x102e0cc0 // FUNCTION: SHH 0x102e0cf0
 			TArray<TIDString> m_dMeshName;
 			TString m_strTextureName;
@@ -459,7 +459,7 @@ struct IWoundManager : public IEntity
 
 
 
-
+		// A wound effect in progress on one character. A character ID of 0 marks it as ended.
 		RTTI_DECLARE_NO_ID(TInstance, TRTTI) // FUNCTION: SHH 0x102e0e10 // FUNCTION: SHH 0x102e0e40 // FUNCTION: SHH 0x102e0ee0 // FUNCTION: SHH 0x102e0f10
 		int m_charID;
 		IWoundManager::TWoundXML::TBase* m_pBase;
@@ -481,7 +481,7 @@ struct IWoundManager : public IEntity
 
 
 
-
+		// Throws off its body pieces on the first tick and lasts until none of them is active any more.
 		RTTI_DECLARE_NO_ID(TChunkInstance, TInstance) // FUNCTION: SHH 0x102e11e0 // FUNCTION: SHH 0x102e1210 // FUNCTION: SHH 0x102e1290 // FUNCTION: SHH 0x102e12c0
 		bool m_bChunked;
 		IWoundManager::TWoundXML::TChunk* m_pXMLChunk;
@@ -502,7 +502,7 @@ struct IWoundManager : public IEntity
 
 
 
-
+		// Meant to cut a joint of the character, but its Tick only ends the instance.
 		RTTI_DECLARE_NO_ID(TSeverConstraintInstance, TInstance) // FUNCTION: SHH 0x102e1490 // FUNCTION: SHH 0x102e14c0 // FUNCTION: SHH 0x102e1540 // FUNCTION: SHH 0x102e1570
 		IWoundManager::TWoundXML::TSeverConstraint* m_pXMLSeverConstraint;
 		TMatrix4 m_lastBoneWorldMatrix;
@@ -521,7 +521,7 @@ struct IWoundManager : public IEntity
 	{
 
 
-
+		// Counts through the phases of a timed life (delay, fade in, life, delay, fade out) and then ends.
 		RTTI_DECLARE_NO_ID(TLimitedLifeInstance, TInstance) // FUNCTION: SHH 0x102e15e0 // FUNCTION: SHH 0x102e1610 // FUNCTION: SHH 0x102e1690 // FUNCTION: SHH 0x102e16c0
 		float m_delayTime;
 		float m_fadeInTime;
@@ -536,7 +536,7 @@ struct IWoundManager : public IEntity
 		TLimitedLifeInstance();
 
 
-
+		// Nothing to release beyond the members.
 		virtual ~TLimitedLifeInstance() {} // FUNCTION: SHH 0x102e1c60
 		virtual bool Init(ICharacter* pChar, IWoundManager::TWoundXML::TLimitedLife* pLimitedLife, const TMatrix4& matWorldImpact, short boneIndex);
 		virtual void Tick(float elapsed);
@@ -546,7 +546,7 @@ struct IWoundManager : public IEntity
 	{
 
 
-
+		// Waits for the group's delay, its respawn time or an impact, and then starts the effects of the group.
 		RTTI_DECLARE_NO_ID(TSpawnGroupInstance, TInstance) // FUNCTION: SHH 0x102e1730 // FUNCTION: SHH 0x102e1760 // FUNCTION: SHH 0x102e17e0 // FUNCTION: SHH 0x102e1810
 		IWoundManager::TWoundXML::TSpawnGroup* m_pSpawnGroup;
 		unsigned int m_numRespawns;
@@ -571,7 +571,7 @@ struct IWoundManager : public IEntity
 	{
 
 
-
+		// Waits for the group's delay and rekill time, and then ends the wound effects that the group names.
 		RTTI_DECLARE_NO_ID(TKillGroupInstance, TInstance) // FUNCTION: SHH 0x102e1880 // FUNCTION: SHH 0x102e18b0 // FUNCTION: SHH 0x102e1930 // FUNCTION: SHH 0x102e1960
 		IWoundManager::TWoundXML::TKillGroup* m_pKillGroup;
 		unsigned int m_numRekills;
@@ -594,7 +594,7 @@ struct IWoundManager : public IEntity
 	{
 
 
-
+		// A wound sound that is playing; it is stopped after 10 seconds.
 		RTTI_DECLARE(TSoundInstance, TInstance) // FUNCTION: SHH 0x102e19d0 // FUNCTION: SHH 0x102e1a00 // FUNCTION: SHH 0x102e1a80 // FUNCTION: SHH 0x102e1ab0
 		IWoundManager::TWoundXML::TSound* m_pSound;
 		unsigned int m_soundHandle;
@@ -615,8 +615,8 @@ struct IWoundManager : public IEntity
 	struct TFXInstance : public TLimitedLifeInstance
 	{
 
-
-
+		// A particle effect kept at the wound. It is referred to by handle ID, because the effect can end by
+		// itself.
 		RTTI_DECLARE(TFXInstance, TLimitedLifeInstance) // FUNCTION: SHH 0x102e1b20 // FUNCTION: SHH 0x102e1b50 // FUNCTION: SHH 0x102e1bd0 // FUNCTION: SHH 0x102e1c00
 		IWoundManager::TWoundXML::TFX* m_pFX;
 		float m_timer;
@@ -636,7 +636,7 @@ struct IWoundManager : public IEntity
 
 
 
-
+		// Animated sprites at one impact point, drawn every tick until their frames have run out.
 		RTTI_DECLARE(TBillboardInstance, TInstance) // FUNCTION: SHH 0x102e1c90 // FUNCTION: SHH 0x102e1cc0 // FUNCTION: SHH 0x102e1d40 // FUNCTION: SHH 0x102e1d70
 		IWoundManager::TWoundXML::TBillboard* m_pInitData;
 		TArray<float> m_dWidth;
@@ -655,7 +655,7 @@ struct IWoundManager : public IEntity
 		TMatrix4 m_impactMatrix;
 		TBillboardInstance();
 
-
+		// Nothing to release beyond the arrays of strip sizes and angles.
 		virtual ~TBillboardInstance() {} // FUNCTION: SHH 0x102e1dd0
 		virtual bool Init(ICharacter* charHit, TIDString, const TMatrix4&, short);
 		virtual void Tick(float elapsed);
@@ -667,7 +667,7 @@ struct IWoundManager : public IEntity
 
 
 
-
+		// Paints its decal once, in Init. After that it stays alive only for the wound debug display.
 		RTTI_DECLARE(TCharacterDecalInstance, TInstance) // FUNCTION: SHH 0x102e2420 // FUNCTION: SHH 0x102e2450 // FUNCTION: SHH 0x102e24d0 // FUNCTION: SHH 0x102e2500
 		IWoundManager::TWoundXML::TCharacterDecal* m_pCharacterDecal;
 		TMatrix4x4 m_matProjection;

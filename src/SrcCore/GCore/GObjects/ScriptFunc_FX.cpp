@@ -54,13 +54,13 @@ namespace scripting { TFXHandle* GetFXHandle(unsigned int& fx); }
 
 
 
-
+// Shakes the screen without a preferred direction. The type is not used.
 void scripting::TScriptCharacter::FX_ScreenShake(int type, float duration, float strength, float radius, float fallOff) // FUNCTION: SHH 0x105b5eb0
 {
 	TVector zero(0.0f, 0.0f, 0.0f);
 	FX_ScreenShake_common(duration, strength, radius, fallOff, false, zero, zero);
 }
-
+// Spawns and starts a screen shake at the character. Radius is in feet (0 = any distance), strength in inches.
 void scripting::TScriptCharacter::FX_ScreenShake_common(float duration, float strength, float radius, float fallOff, bool useDirectionalBias, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude) // FUNCTION: SHH 0x105b5f20
 {
 	if (ScriptFunc_GetStreamMode())
@@ -94,33 +94,33 @@ void scripting::TScriptCharacter::FX_ScreenShake_common(float duration, float st
 
 
 
-
+// Shakes the screen with a preferred direction, given in the character's own space.
 void scripting::TScriptCharacter::FX_ScreenShake_directional(float duration, float strength, float radius, float fallOff, const TVector& characterRelativeDirectionalBias, const TVector& characterRelativeDirectionalMagnitude) // FUNCTION: SHH 0x105b6110
 {
 	FX_ScreenShake_common(duration, strength, radius, fallOff, true, characterRelativeDirectionalBias, characterRelativeDirectionalMagnitude);
 }
-
+// Has no effect: motion blur is not implemented here.
 void scripting::TScriptCharacter::FX_ScreenMotionBlur(float mag, bool instant) // FUNCTION: SHH 0x105b6150 ?FX_ScreenMotionBlur@TScriptCharacter@scripting@@QAEXM_N@Z
 {
 	ScriptFunc_GetStreamMode(); // the retail body only makes this call; mag and instant are unused
 }
 
 
-
+// Has no effect: focus blur is not implemented here.
 void scripting::TScriptCharacter::FX_ScreenFocusBlur(float mag, bool instant) // FUNCTION: SHH 0x105b6170 ?FX_ScreenFocusBlur@TScriptCharacter@scripting@@QAEXM_N@Z
 {
 	ScriptFunc_GetStreamMode(); // the retail body only makes this call; mag and instant are unused
 }
 
 
-
+// Has no effect: light bloom is not implemented here, and all settings are ignored.
 void scripting::TScriptCharacter::FX_PushScreenLightBloom(float r, float g, float b, bool applyFullScreenBlooming, bool applyHighScaleBlooming, bool applyLuminosityCutoff, float luminosityCutoff, float tweenTime, float lifetime) // FUNCTION: SHH 0x105b6190 ?FX_PushScreenLightBloom@TScriptCharacter@scripting@@QAEXMMM_N00MMM@Z
 {
 	ScriptFunc_GetStreamMode(); // the retail body only makes this call; the parameters are unused
 }
 
 
-
+// Has no effect, like FX_PushScreenLightBloom().
 void scripting::TScriptCharacter::FX_PopScreenLightBloom(float tweenTime) // FUNCTION: SHH 0x105b61b0 ?FX_PopScreenLightBloom@TScriptCharacter@scripting@@QAEXM@Z
 {
 	ScriptFunc_GetStreamMode(); // the retail body only makes this call; tweenTime is unused
@@ -128,7 +128,7 @@ void scripting::TScriptCharacter::FX_PopScreenLightBloom(float tweenTime) // FUN
 
 
 
-
+// Looks up a running effect by its ID. Sets the ID to 0 and returns NULL if the effect no longer exists.
 TFXHandle* scripting::GetFXHandle(unsigned int& fx) // FUNCTION: SHH 0x105b61d0
 {
 	if (!fx)
@@ -151,7 +151,7 @@ bool scripting::TScriptCharacter::FX_PreCache(const TIDString& fxId) // FUNCTION
 	}
 	return true;
 }
-
+// Starts an effect that ends by itself, and ends the one fx refers to. Returns false if it cannot start.
 bool scripting::TScriptCharacter::FX_SpawnTransient(unsigned int& fx, const TIDString& fxId) // FUNCTION: SHH 0x105b6310
 {
 	TFXHandle* pOldHandle = GetFXHandle(fx);
@@ -167,8 +167,8 @@ bool scripting::TScriptCharacter::FX_SpawnTransient(unsigned int& fx, const TIDS
 	return false;
 }
 
-
-
+// Starts an effect that belongs to the character and plays until it is released. The effect that fx refers to
+// is ended first. Returns false if the new one cannot start.
 bool scripting::TScriptCharacter::FX_SpawnOwned(unsigned int& fx, const TIDString& fxId) // FUNCTION: SHH 0x105b6380
 {
 	TFXHandle* pOldHandle = GetFXHandle(fx);
@@ -185,7 +185,7 @@ bool scripting::TScriptCharacter::FX_SpawnOwned(unsigned int& fx, const TIDStrin
 }
 
 
-
+// Tells an effect to finish and clears its ID.
 void scripting::TScriptCharacter::FX_Destroy(unsigned int& fx) // FUNCTION: SHH 0x105b6400
 {
 	TFXHandle* pHandle = GetFXHandle(fx);
@@ -204,7 +204,7 @@ void scripting::TScriptCharacter::FX_Destroy(unsigned int& fx) // FUNCTION: SHH 
 
 
 
-
+// Scales a running effect.
 void scripting::TScriptCharacter::FX_Scale(unsigned int& fx, float scale) // FUNCTION: SHH 0x105b6440
 {
 	if (ScriptFunc_GetStreamMode())
@@ -212,7 +212,7 @@ void scripting::TScriptCharacter::FX_Scale(unsigned int& fx, float scale) // FUN
 	if (TFXHandle* handle = GetFXHandle(fx))
 		handle->GetFXGroup()->Scale(scale);
 }
-
+// Sends an event, such as start or finish, to a running effect.
 void scripting::TScriptCharacter::FX_SendEvent(unsigned int& fx, EParticleEventMsg event) // FUNCTION: SHH 0x105b6490
 {
 	if (ScriptFunc_GetStreamMode())
@@ -220,7 +220,7 @@ void scripting::TScriptCharacter::FX_SendEvent(unsigned int& fx, EParticleEventM
 	if (TFXHandle* handle = GetFXHandle(fx))
 		handle->ProcEvent(TFXEvent(event));
 }
-
+// Makes an effect's particles emit from an object's mesh. An object ID of -1 means this character.
 void scripting::TScriptCharacter::FX_AttachMesh(unsigned int& fx, int objectId, const TIDString& meshName) // FUNCTION: SHH 0x105b64e0
 {
 
@@ -232,7 +232,7 @@ void scripting::TScriptCharacter::FX_AttachMesh(unsigned int& fx, int objectId, 
 			group->Attach_Mesh(objectId, meshName, NULL, false);
 		}
 }
-
+// Makes an effect follow a bone of this character, or of the character given by relativeChar.
 void scripting::TScriptCharacter::FX_AttachBone(unsigned int& fx, const TIDString& boneName, bool boneOrientation, int relativeChar) // FUNCTION: SHH 0x105b6550
 {
 
@@ -261,7 +261,7 @@ void scripting::TScriptCharacter::FX_AttachBone(unsigned int& fx, const TIDStrin
 	}
 
 }
-
+// Makes an effect follow a named attachment point of an object. An object ID of -1 means this character.
 void scripting::TScriptCharacter::FX_AttachAttachment(unsigned int& fx, int objectId, const TIDString& attachmentName) // FUNCTION: SHH 0x105b6690
 {
 
@@ -273,19 +273,19 @@ void scripting::TScriptCharacter::FX_AttachAttachment(unsigned int& fx, int obje
 			group->Attach_Attachment(objectId, attachmentName);
 		}
 }
-
+// Does nothing.
 void scripting::TScriptCharacter::FX_AttachStripAttachment(unsigned int& fx, const char* stripName, const TIDString& attachmentName, const char* bindingName) // FUNCTION: SHH 0x105b6700
 {
 }
 
 
-
+// Does nothing, like FX_AttachStripAttachment().
 void scripting::TScriptCharacter::FX_AttachStripBone(unsigned int& fx, const char* stripName, const TIDString& boneName, const char* bindingName) // FUNCTION: SHH 0x105b6710
 {
 }
 
-
-
+// Moves and turns an effect relative to what it is attached to; the angles are in degrees. Because of a mistake
+// in the test, every axis except 2 adds a turn of 90 degrees around Z.
 void scripting::TScriptCharacter::FX_SetOffset(unsigned int& fx, float offsetX, float offsetY, float offsetZ, float yaw, float pitch, float roll, int axis) // FUNCTION: SHH 0x105b6720
 {
 	if (TFXHandle* handle = GetFXHandle(fx))
@@ -313,7 +313,7 @@ void scripting::TScriptCharacter::FX_SetOffset(unsigned int& fx, float offsetX, 
 
 
 
-
+// Removes all living particles of an effect at once.
 void scripting::TScriptCharacter::FX_KillParticles(unsigned int& fx) // FUNCTION: SHH 0x105b6cb0
 {
 
@@ -321,7 +321,7 @@ void scripting::TScriptCharacter::FX_KillParticles(unsigned int& fx) // FUNCTION
 		if (handle->GetFXGroup())
 			handle->GetFXGroup()->KillParticles();
 }
-
+// Sets the value of one of an effect's programmable modulators.
 void scripting::TScriptCharacter::FX_SetProgram(unsigned int& fx, int programIndex, float value) // FUNCTION: SHH 0x105b6d00
 {
 	TFXHandle* pHandle = GetFXHandle(fx);
@@ -329,7 +329,7 @@ void scripting::TScriptCharacter::FX_SetProgram(unsigned int& fx, int programInd
 		pHandle->SetProgrammableModulator(programIndex, value);
 }
 
-
+// Kills the character unless it is invincible or dead. The body disappears after the given number of ticks.
 void scripting::TScriptCharacter::Death_Play(int delayTicks) // FUNCTION: SHH 0x105b6d40
 {
 	if (ScriptFunc_GetStreamMode())
@@ -354,7 +354,7 @@ void scripting::TScriptCharacter::Death_Play(int delayTicks) // FUNCTION: SHH 0x
 
 	m_scriptData->pCharacter->InstantKill(NULL);
 }
-
+// Has no effect: IStripFX::PreCache() loads nothing and always succeeds.
 void scripting::TScriptCharacter::StripFX_PreCache(const char* texture) // FUNCTION: SHH 0x105b6e00
 {
 	if (!IStripFX::PreCache(texture, 0))
@@ -362,7 +362,7 @@ void scripting::TScriptCharacter::StripFX_PreCache(const char* texture) // FUNCT
 		m_scriptData->pCharacter->ObjWarning(WARNING_Scripting, TString("[TScriptCharacter::StripFX_PreCache] Could not PreCache StripFX texture '%s'", texture));
 	}
 }
-
+// Starts a strip effect, given the object ID of its IStripFX.
 void scripting::TScriptCharacter::StripFX_Trigger(int stripID) // FUNCTION: SHH 0x105b6e90
 {
 	if (ScriptFunc_GetStreamMode())
@@ -373,7 +373,7 @@ void scripting::TScriptCharacter::StripFX_Trigger(int stripID) // FUNCTION: SHH 
 	if (pStrip)
 		pStrip->Trigger();
 }
-
+// Stops a strip effect, given the object ID of its IStripFX.
 void scripting::TScriptCharacter::StripFX_UnTrigger(int stripID) // FUNCTION: SHH 0x105b6ee0
 {
 	if (ScriptFunc_GetStreamMode())
@@ -384,7 +384,7 @@ void scripting::TScriptCharacter::StripFX_UnTrigger(int stripID) // FUNCTION: SH
 	if (pStrip)
 		pStrip->UnTrigger();
 }
-
+// Fades a strip effect to a new colour over the given time, or changes it at once if the time is 0.
 void scripting::TScriptCharacter::StripFX_ShiftColor(int stripID, float a, float r, float g, float b, float time) // FUNCTION: SHH 0x105b6f30
 {
 	if (ScriptFunc_GetStreamMode())
@@ -576,14 +576,14 @@ void scripting::TScriptCharacter::StripFX_ShiftColor(int stripID, float a, float
 
 
 
-
+// Triggers an object when a sequence reaches a tick or starts, and untriggers it at another tick or at its end.
 void scripting::TScriptCharacter::BindTriggerObjectToSequence(int objectID, scripting::TSequence* seq, int triggerAnimTick, int unTriggerAnimTick, bool triggerOnEnter, bool unTriggerOnExit) // FUNCTION: SHH 0x105b6fc0
 {
 	m_scriptData->pCharacter->BindSequenceTrigger(objectID, seq, triggerAnimTick, unTriggerAnimTick, triggerOnEnter, unTriggerOnExit);
 }
 
-
-
+// Traces a line from an attachment point and puts a decal on whatever it hits. Returns false if it hits nothing
+// or the attachment point is not bound to anything.
 bool scripting::TScriptCharacter::FX_CreateDecal(const char* templateName, const TAttachmentInfo& srcInfo, TXYZ projDir, float rayLength) // FUNCTION: SHH 0x105b7000
 {
 	TGObjectBind src(srcInfo);

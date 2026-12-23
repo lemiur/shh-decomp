@@ -2,7 +2,7 @@
 #define AIDEBUGCOMMANDS_H
 
 #include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
-
+// The console command "aidebugcmd": draws debug shapes, moves the camera and triggers AI hints.
 struct TConsoleCommandAIDebug : public TConsoleCommand
 {
 	typedef bool (*AIDebugCommandHandler)(const TArray<TString>&);
@@ -26,7 +26,7 @@ struct TConsoleCommandAIDebug : public TConsoleCommand
 #include "StdColor.h"
 #include "StdMathVector.h"
 #include "StdString.h"
-
+// Keeps up to 32 debug spheres and lines that are drawn in the world until they are removed.
 struct TAIDebugCommandMgr
 {
 	enum EAIDebugPrimType { INVALID = -1, Sphere = 0, Line = 1 };
@@ -39,7 +39,7 @@ struct TAIDebugCommandMgr
 		TString m_label;
 		TVector m_pos;
 		int m_hAttachedTo;
-
+		// Starts as a white shape without a type or an ID, at the origin and attached to nothing.
 		TAIDebugPrim() : m_ePrimType(INVALID), m_id(-1), m_hAttachedTo(0) // FUNCTION: SHH 0x10672790
 		{
 			m_color = TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f));

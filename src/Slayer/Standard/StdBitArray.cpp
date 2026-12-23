@@ -68,8 +68,8 @@ unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // 
 	return value;
 }
 
-
-
+// Writes the bits as a text of 0s and 1s, with the lowest bit of the first byte at the right end. SetBits()
+// counts the bits of a byte from the other end.
 void PrintBits(const unsigned char* pBits, int numBits, TString& str) // FUNCTION: SHH 0x10c9b3f0
 {
 	str = "";
@@ -89,9 +89,9 @@ void PrintBits(const unsigned char* pBits, int numBits, TString& str) // FUNCTIO
 }
 
 
-
-
-
+// Writes a number of 1 to 32 bits into a bit stream, starting at bit bitOffs. The bits of a byte are counted
+// from its highest bit, and the highest bit of the number comes first. The value must fit into bitLength bits.
+// GetBits() reads it back.
 void SetBits(unsigned char* pBits, int bitOffs, int bitLength, unsigned int value) // FUNCTION: SHH 0x10c9b540
 {
 	unsigned char* pBitsOrig = pBits;

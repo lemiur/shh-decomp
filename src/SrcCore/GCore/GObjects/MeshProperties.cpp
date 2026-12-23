@@ -140,8 +140,8 @@ static char pReadingFile[256] = { 0 };
 
 
 
-
-
+// Converts text to a float. It always returns true, even for text that is not a number, so callers never notice
+// bad input.
 bool TGPropertyReader::L_ToFloat(float& out, const char* pString) // FUNCTION: SHH 0x103078d0
 {
 	ASSERTMSG(pString, TErrorString("L_ToFloat() pString is NULL!"));
@@ -150,7 +150,7 @@ bool TGPropertyReader::L_ToFloat(float& out, const char* pString) // FUNCTION: S
 
 	return true;
 }
-
+// Skips the expected string, ignoring case; aborts with an error if the next string is a different one.
 bool TGPropertyReader::L_Read(TTextReader& reader, unsigned int& stringIndex, const char* pCompare) // FUNCTION: SHH 0x103079b0
 {
 	ASSERTMSG(pCompare, TErrorString("L_Read pCompare() NULL!"));
@@ -164,7 +164,7 @@ bool TGPropertyReader::L_Read(TTextReader& reader, unsigned int& stringIndex, co
 	Abort(TErrorString("Couldn't find string '%s', instead found '%s'", pCompare, reader.GetString(stringIndex)));
 	return false;
 }
-
+// Skips the next string and returns true if it matches, ignoring case; otherwise stays where it is.
 bool TGPropertyReader::L_Get(TTextReader& reader, unsigned int& stringIndex, const char* pCompare) // FUNCTION: SHH 0x10307b40
 {
 	ASSERTMSG(pCompare, TErrorString("L_Get pCompare() NULL!"));
@@ -177,7 +177,7 @@ bool TGPropertyReader::L_Get(TTextReader& reader, unsigned int& stringIndex, con
 	}
 	return false;
 }
-
+// Reads the next string as a float. Text that is not a number is not detected.
 float TGPropertyReader::L_ReadFloat(TTextReader& reader, unsigned int& stringIndex) // FUNCTION: SHH 0x10307c70
 {
 	if (stringIndex == stringCount) Abort(TErrorString("Unexpected end-of-file (%s)!", pReadingFile));
@@ -190,7 +190,7 @@ float TGPropertyReader::L_ReadFloat(TTextReader& reader, unsigned int& stringInd
 	Abort(TErrorString("Was expecting a float, but instead found a string '%s'", reader.GetString(stringIndex)));
 	return 0.0f;
 }
-
+// Reads "( quat x y z w )" and converts the rotation from 3ds Max axes to engine axes.
 TQuat TGPropertyReader::L_ReadQuat(TTextReader& reader, unsigned int& stringIndex) // FUNCTION: SHH 0x10307d90
 {
 	TQuat q;
@@ -207,7 +207,7 @@ TQuat TGPropertyReader::L_ReadQuat(TTextReader& reader, unsigned int& stringInde
 
 	return q;
 }
-
+// Reads "( quat x y z w )" for a rotation that is in engine axes already.
 TQuat TGPropertyReader::L_ReadSlayerQuat(TTextReader& reader, unsigned int& stringIndex) // FUNCTION: SHH 0x10307ec0
 {
 	TQuat q;
@@ -222,7 +222,7 @@ TQuat TGPropertyReader::L_ReadSlayerQuat(TTextReader& reader, unsigned int& stri
 
 	return q;
 }
-
+// Reads a string between single quotes, which are separate tokens; aborts if a quote is missing.
 TString TGPropertyReader::L_ReadString(TTextReader& reader, unsigned int& stringIndex) // FUNCTION: SHH 0x10307fe0
 {
 	if (stringIndex == stringCount) Abort(TErrorString("Unexpected end-of-file (%s)!", pReadingFile));
@@ -232,7 +232,7 @@ TString TGPropertyReader::L_ReadString(TTextReader& reader, unsigned int& string
 	L_Read(reader, stringIndex, "'");
 	return str;
 }
-
+// Reads TRUE or FALSE, ignoring case; aborts on any other string.
 bool TGPropertyReader::L_ReadBool(TTextReader& reader, unsigned int& stringIndex) // FUNCTION: SHH 0x10308100
 {
 	if (stringIndex == stringCount) Abort(TErrorString("Unexpected end-of-file (%s)!", pReadingFile));
@@ -273,47 +273,47 @@ bool TGPropertyReader::L_ReadBool(TTextReader& reader, unsigned int& stringIndex
 
 
 
-
-
+// Factory for the entries of a TPropertyList: creates and reads a container for a "MeshInfo" element. Returns
+// null for any other element name.
 inline mesh::TPropertiesBaseContainer* mesh::TPropertyController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10308d60
 {
 	if (StrICmp(name, TPropertiesBaseContainer::XML_GetName()) == 0) { TPropertiesBaseContainer* pContainer = new TPropertiesBaseContainer; pContainer->XML_Serialize(f); return pContainer; }
 	return NULL;
 }
 
-
+// Starts with an empty mesh path.
 mesh::TPropertiesBase::TPropertiesBase() // FUNCTION: SHH 0x10308290
 {
 }
-
+// Serializes the mesh path as the "Path" attribute.
 void mesh::TPropertiesBase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103082b0
 {	f.XML_Attr("Path", m_path);
 }
 
-
+// Empty: the mesh path is not exposed to the editor.
 void mesh::TPropertiesBase::Prop_Serialize(TScriptDef* scriptDef) // FUNCTION: SHH 0x103082e0
 {
 }
-
+// Serializes the entry's name, the name of the entry it inherits from, and the mesh properties.
 void mesh::TPropertiesBaseContainer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103082f0
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_Attr("Inherits", m_inherits);
 	m_props.XML_Serialize(f);
 }
-
+// Shows the entry's name and the entry it inherits from as read-only properties.
 void mesh::TPropertiesBaseContainer::Prop_Serialize(TScriptDef* scriptDef) // FUNCTION: SHH 0x10308340
 {
 	scriptDef->Prop_AddStr("Name", m_name, 1);
 	scriptDef->Prop_AddStr("Inherits", m_inherits, 1);
 	m_props.Prop_Serialize(scriptDef);
 }
-
+// Serializes the list of mesh property entries, using TPropertyController to create them on reading.
 void mesh::TPropertyList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103083a0
 {
 	f.XML_ElementInstanceList(TPropertyController(), m_propList, INT_MAX);
 }
-
+// Links entries to the earlier entry they inherit from, then replaces their properties with the parent's.
 void mesh::TPropertyList::PostSerialize() // FUNCTION: SHH 0x103083e0
 {
 	for (int i = 0; i < m_propList.Length(); i++)

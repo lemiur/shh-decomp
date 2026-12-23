@@ -19,25 +19,25 @@ namespace TRnd3DPrim
 	static inline void SwapFloat(float& a, float& b);
 }
 
-
-
+// Chooses the render list that 3D shapes go to when the caller passes -1. The list must be one of the active
+// scene lists.
 void TRnd3DPrim::SetDefaultRenderList(const int listID) // FUNCTION: SHH 0x10fd5030
 {
 	ASSERTMSG((listID > -1) && (listID < Int(TRndScene::GetNumActiveLists())), TString("Invalid render list!"));
 
 	s_defaultRenderList = listID;
 }
-
+// Returns the render list used when the caller passes -1, or -1 if none has been chosen yet.
 int TRnd3DPrim::GetDefaultRenderList() // FUNCTION: SHH 0x10fd5110
 {
 	return s_defaultRenderList;
 }
-
+// When true, 3D shapes ignore the depth buffer even if the caller did not ask; textured ones are unaffected.
 void TRnd3DPrim::SetIgnoreZBuffer(bool bIgnoreZBuffer) // FUNCTION: SHH 0x10fd5120
 {
 	s_bIgnoreZBuffer = bIgnoreZBuffer;
 }
-
+// Returns true if all 3D shapes currently ignore the depth buffer.
 bool TRnd3DPrim::GetIgnoreZBuffer() // FUNCTION: SHH 0x10fd5130
 {
 	return s_bIgnoreZBuffer;
@@ -45,8 +45,8 @@ bool TRnd3DPrim::GetIgnoreZBuffer() // FUNCTION: SHH 0x10fd5130
 
 
 
-
-
+// Converts spherical coordinates to a point. theta is the angle down from the +Y axis and phi the angle around
+// it, both in radians.
 void TRnd3DPrim::SphereCoord(float radius, float theta, float phi, TVector& coord) // FUNCTION: SHH 0x10fdc3e0
 {
 	float r = radius * sinf(theta);
@@ -57,7 +57,7 @@ void TRnd3DPrim::SphereCoord(float radius, float theta, float phi, TVector& coor
 
 }
 
-
+// Draws a sphere from about nCross rings of nRadial segments, placed and scaled by the matrix.
 void TRnd3DPrim::Sphere(const TMatrix4& matrix, float radius, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd5140
 {
 	unsigned int nMaterialType = 0;
@@ -137,12 +137,12 @@ void TRnd3DPrim::Sphere(const TMatrix4& matrix, float radius, const TRGBA& color
 
 }
 
-
+// Draws a sphere centred on the world origin.
 void TRnd3DPrim::Sphere(float radius, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd59e0
 {
 	Sphere(TMatrix4::IDENTITY, radius, color, nCross, nRadial, wireframe, ignoreZbuffer, renderList);
 }
-
+// Draws a sphere centred on the given world position.
 void TRnd3DPrim::Sphere(const TVector& position, float radius, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd5a20
 {
 	TMatrix4 mtx(true);
@@ -151,20 +151,20 @@ void TRnd3DPrim::Sphere(const TVector& position, float radius, const TRGBA& colo
 }
 
 
-
+// Blends linearly from a (amount 0) to b (amount 1).
 float TRnd3DPrim::LerpFloat(float a, float b, float amount) // static: not in the PC map
 {
 	float inv = static_cast<float>(1.0 - amount);
 	return a * inv + b * amount;
 }
-
+// Exchanges two floats.
 void TRnd3DPrim::SwapFloat(float& a, float& b) // static: not in the PC map
 {
 	float t = a;
 	a = b;
 	b = t;
 }
-
+// Draws a capsule between two points, each end with its own radius, so that it can taper.
 void TRnd3DPrim::Capsule(const TVector& position0, const TVector& position1, float radius0, float radius1, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd5a90
 {
 	unsigned int nMaterialType = 0;
@@ -347,7 +347,7 @@ void TRnd3DPrim::Capsule(const TVector& position0, const TVector& position1, flo
 
 }
 
-
+// Draws a solid or wireframe box, in world space when pMtx is null and in the matrix's space otherwise.
 void TRnd3DPrim::Box(const TMatrix4* pMtx, const TBoundBox& bound, const TRGBA& color, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd6ed0
 {
 	TVector boxCorner[8];
@@ -474,7 +474,7 @@ void TRnd3DPrim::Box(const TMatrix4* pMtx, const TBoundBox& bound, const TRGBA& 
 
 }
 
-
+// Draws a box with the full side lengths dx, dy and dz, centred on the matrix.
 void TRnd3DPrim::Box(const TMatrix4& matrix, float dx, float dy, float dz, const TRGBA& color, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd7750
 {
 	TBoundBox bound;
@@ -494,7 +494,7 @@ void TRnd3DPrim::Box(const TMatrix4& matrix, float dx, float dy, float dz, const
 
 }
 
-
+// Draws a world-aligned box with the full side lengths dx, dy and dz, centred on the origin.
 void TRnd3DPrim::Box(float dx, float dy, float dz, const TRGBA& color, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd7820
 {
 	TBoundBox bound;
@@ -514,7 +514,7 @@ void TRnd3DPrim::Box(float dx, float dy, float dz, const TRGBA& color, bool wire
 
 }
 
-
+// Draws a cone from its base at the matrix origin up to +Y. nCross must be above 0 but adds no detail.
 void TRnd3DPrim::Cone(const TMatrix4& matrix, float radius, float height, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd78f0
 {
 	if (nCross <= 0)
@@ -573,14 +573,14 @@ void TRnd3DPrim::Cone(const TMatrix4& matrix, float radius, float height, const 
 
 }
 
-
+// Draws a cone that stands on the world origin and points along +Y.
 void TRnd3DPrim::Cone(float radius, float height, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd7fa0
 {
 	Cone(TMatrix4::IDENTITY, radius, height, color, nCross, nRadial, wireframe, ignoreZbuffer, renderList);
 }
 
-
-
+// Draws a closed cylinder that runs from the matrix origin along +Y, with its side split into nCross bands.
+// Draws nothing if nCross is not positive.
 void TRnd3DPrim::Cylinder(const TMatrix4& matrix, float radius, float height, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd7fe0
 {
 	if (nCross <= 0)
@@ -668,13 +668,13 @@ void TRnd3DPrim::Cylinder(const TMatrix4& matrix, float radius, float height, co
 
 }
 
-
+// Draws a cylinder that stands on the world origin and runs along +Y.
 void TRnd3DPrim::Cylinder(float radius, float height, const TRGBA& color, int nCross, int nRadial, bool wireframe, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd8960
 {
 	Cylinder(TMatrix4::IDENTITY, radius, height, color, nCross, nRadial, wireframe, ignoreZbuffer, renderList);
 }
 
-
+// Draws a thick line between two points as a three-sided solid cylinder; thickness is its radius.
 void TRnd3DPrim::Tube(const TMatrix4& matrix, const TVector& p1, const TVector& p2, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd89a0
 {
 	TMatrix4 mat;
@@ -726,25 +726,25 @@ void TRnd3DPrim::Tube(const TMatrix4& matrix, const TVector& p1, const TVector& 
 	tmp = mat * matrix;
 	Cylinder(tmp, thickness, Dist.Length(), color, 1, 3, false, ignoreZbuffer, renderList);
 }
-
+// Draws a thick line between two world positions; thickness is its radius.
 void TRnd3DPrim::Tube(const TVector& p1, const TVector& p2, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd8dc0
 {
 	Tube(TMatrix4::IDENTITY, p1, p2, thickness, color, ignoreZbuffer, renderList);
 }
 
-
+// Draws a thick line between two points in the matrix's space. The same as Tube.
 void TRnd3DPrim::Line(const TMatrix4& matrix, const TVector& p1, const TVector& p2, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd8df0
 {
 	Tube(matrix, p1, p2, thickness, color, ignoreZbuffer, renderList);
 }
 
-
+// Draws a thick line between two world positions. The same as Tube.
 void TRnd3DPrim::Line(const TVector& p1, const TVector& p2, float thickness, const TRGBA& color, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd8e20
 {
 	Tube(TMatrix4::IDENTITY, p1, p2, thickness, color, ignoreZbuffer, renderList);
 }
 
-
+// Draws a one-pixel line between two points in the matrix's space.
 void TRnd3DPrim::RealLine(const TMatrix4& matrix, const TVector& p1, const TVector& p2, const TRGBA& color, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd8e50
 {
 
@@ -777,13 +777,13 @@ void TRnd3DPrim::RealLine(const TMatrix4& matrix, const TVector& p1, const TVect
 
 }
 
-
+// Draws a one-pixel line between two world positions.
 void TRnd3DPrim::RealLine(const TVector& p1, const TVector& p2, const TRGBA& color, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd8f80
 {
 	RealLine(TMatrix4::IDENTITY, p1, p2, color, ignoreZbuffer, renderList);
 }
 
-
+// Draws lines from an array of points: tubes if width is above 1, one-pixel lines otherwise.
 void TRnd3DPrim::List(const TMatrix4& matrix, TArray<TVector>& dPoint, eHelperPrimType type, const TRGBA& color, float width, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd8fb0
 {
 	if (dPoint.Length() <= 0)
@@ -846,13 +846,13 @@ void TRnd3DPrim::List(const TMatrix4& matrix, TArray<TVector>& dPoint, eHelperPr
 	}
 }
 
-
+// Draws lines from an array of world positions: tubes if width is above 1, one-pixel lines otherwise.
 void TRnd3DPrim::List(TArray<TVector>& dPoint, eHelperPrimType type, const TRGBA& color, float width, bool ignoreZbuffer, int renderList) // FUNCTION: SHH 0x10fd94c0
 {
 	List(TMatrix4::IDENTITY, dPoint, type, color, width, ignoreZbuffer, renderList);
 }
 
-
+// Draws the axes of a matrix from its origin: X in red, Y in green and Z in blue, each lineLen long.
 void TRnd3DPrim::Matrix(const TMatrix4& mat, float lineLen, float thickness) // FUNCTION: SHH 0x10fd94f0
 {
 	static TMatrix4 identity(true);
@@ -862,7 +862,7 @@ void TRnd3DPrim::Matrix(const TMatrix4& mat, float lineLen, float thickness) // 
 	Tube(identity, mat.rl, mat.rl + (mat.rz * lineLen), thickness, TRGBA(1.0f, 0.0f, 0.0f, 1.0f), false, -1);
 }
 
-
+// Draws the three axes of a coordinate system, each with its own colour and its own length in both directions.
 void TRnd3DPrim::CoordinateSystem(const TMatrix4& csToRender, const TVector& lengths, const TVector& negLengths, float width, bool ignoreZbuffer, const TRGBA& colorX, const TRGBA& colorY, const TRGBA& colorZ, int renderList) // FUNCTION: SHH 0x10fd9a20
 {
 	TArray<TVector> dPoint;
@@ -883,7 +883,7 @@ void TRnd3DPrim::CoordinateSystem(const TMatrix4& csToRender, const TVector& len
 
 
 }
-
+// Fills a convex polygon as a fan of triangles around its first point. backfaceCull is ignored.
 void TRnd3DPrim::Polygon(const TMatrix4& matrix, TArray<TVector>& dPoint, const TRGBA& color, bool ignoreZbuffer, int renderList, bool backfaceCull) // FUNCTION: SHH 0x10fd9d00
 {
 	if (dPoint.Length() < 3)
@@ -916,13 +916,13 @@ void TRnd3DPrim::Polygon(const TMatrix4& matrix, TArray<TVector>& dPoint, const 
 		TRndImm::End();
 	}
 }
-
+// Fills a convex polygon given in world positions. backfaceCull is ignored.
 void TRnd3DPrim::Polygon(TArray<TVector>& dPoint, const TRGBA& color, bool ignoreZbuffer, int renderList, bool backfaceCull) // FUNCTION: SHH 0x10fd9ef0
 {
 	Polygon(TMatrix4::IDENTITY, dPoint, color, ignoreZbuffer, renderList, backfaceCull);
 }
 
-
+// Draws a textured quad in world space with the material that the caller has already set.
 void TRnd3DPrim::QuadTextured(const TRndQuadPrim& aRndQuad, const TRGBA& color, int renderList) // FUNCTION: SHH 0x10fd9f20
 {
 	struct TInline

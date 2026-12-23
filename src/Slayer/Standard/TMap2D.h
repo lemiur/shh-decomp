@@ -244,7 +244,7 @@ struct TArchive;
 
 
 
-
+// A two-dimensional grid of single bits, packed eight to a byte.
 struct TMap2DBit
 {
 	unsigned char* m_pData;
@@ -272,14 +272,14 @@ struct TMap2DBit
 
 
 
-
+// Returns true if the position is inside the grid.
 inline bool TMap2DBit::Contains(int nX, int nY) // FUNCTION: SHH 0x10c9b6d0
 {
 	return (unsigned int)nX < (unsigned int)m_nWidth && (unsigned int)nY < (unsigned int)m_nHeight;
 }
 
 
-
+// Returns the number of a bit in the packed data, where the bits of one column (nX) follow each other.
 inline int TMap2DBit::Index(int nX, int nY) // FUNCTION: SHH 0x10c9b700
 {
 	ASSERT(Contains( nX, nY ));
@@ -289,7 +289,7 @@ inline int TMap2DBit::Index(int nX, int nY) // FUNCTION: SHH 0x10c9b700
 
 
 
-
+// Returns the packed bits, or null if the grid is empty.
 inline unsigned char* TMap2DBit::GetData() // FUNCTION: SHH 0x10c9b760
 {
 	return m_pData;
@@ -306,7 +306,7 @@ inline unsigned char* TMap2DBit::GetData() // FUNCTION: SHH 0x10c9b760
 
 
 
-
+// Returns the size of the packed bits in bytes.
 inline int TMap2DBit::GetBytes() // FUNCTION: SHH 0x10c9b770
 {
 	return m_nCells;

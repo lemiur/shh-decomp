@@ -2,7 +2,7 @@
 #define STDMATHPLANE_H
 
 #include "StdMathVector.h"
-
+// A plane: the points p with n * p = d. The functions below assume that the normal n has length 1.
 __declspec(align(16)) struct TPlane
 {
 	TVectorP n;
@@ -32,19 +32,19 @@ __declspec(align(16)) struct TPlane
 	bool IntersectLineSegment(TVector* pIntersect, const TVector& pA, const TVector& pB);
 	void IntersectLine(TVector& pResult, const TVector& pDir, const TVector& pOrigin);
 };
-
+// Sets the plane from its normal and any point on it.
 inline void TPlane::Set(const TVector& pNormal, const TVector& pPoint)
 {
 	n = TVectorP(pNormal);
 	d = pNormal ^ pPoint;
 }
-
+// Sets the plane from its normal and its distance from the origin along that normal.
 inline void TPlane::Set(const TVector& pN, float pD) // FUNCTION: SHH 0x10c8b260
 {
 	n = pN;
 	d = pD;
 }
-
+// Fits the plane through three points. With an epsilon, points nearly on one line give an all-zero plane.
 inline void TPlane::Compute(const TVector& v1, const TVector& v2, const TVector& v3, float epsilon) // FUNCTION: SHH 0x10509440
 {
 	TVector d1 = v2 - v1;
@@ -70,7 +70,7 @@ inline void TPlane::Compute(const TVector& v1, const TVector& v2, const TVector&
 		d = TVector(n.x, n.y, n.z) ^ v1;
 	}
 }
-
+// Returns the distance of a point from the plane; it is negative behind the plane.
 inline float TPlane::operator*(const TVector& pVec) const // FUNCTION: SHH 0x10509390
 {
 	TVector normal(n);
@@ -83,17 +83,17 @@ inline bool TPlane::IsPointInside(const TVector& v, float fEpsilon) const // FUN
 	float dot = v.x * normal.x + v.y * normal.y + v.z * normal.z;
 	return dot < d + fEpsilon;
 }
-
+// Moves a point to the nearest position on the plane.
 inline void TPlane::ProjectPoint(TVector& vPoint) const // FUNCTION: SHH 0x105092d0
 {
 	vPoint -= TVector(n * (*this * vPoint));
 }
-
+// Stores the position on the plane that is nearest to pPoint in pResult.
 inline void TPlane::PointOnPlane(TVector& pResult, const TVector& pPoint) const // FUNCTION: SHH 0x103324b0
 {
 	pResult = pPoint - n * DistanceToPlane(pPoint);
 }
-
+// Finds where the segment crosses the plane. Returns false if it misses, is parallel or starts on the plane.
 inline bool TPlane::IntersectLineSegment(TVector* pIntersect, const TVector& pA, const TVector& pB) // FUNCTION: SHH 0x10332590
 {
 	TVector dir = pB - pA;
@@ -109,7 +109,7 @@ inline bool TPlane::IntersectLineSegment(TVector* pIntersect, const TVector& pA,
 	*pIntersect = pA + dir * (num / denom);
 	return true;
 }
-
+// Finds where an endless line crosses the plane. A line parallel to the plane divides by zero.
 inline void TPlane::IntersectLine(TVector& pResult, const TVector& pDir, const TVector& pOrigin)
 {
 	float t = -((-d + (pOrigin ^ TVector(n))) / (pDir ^ TVector(n)));
@@ -118,7 +118,7 @@ inline void TPlane::IntersectLine(TVector& pResult, const TVector& pDir, const T
 
 struct TMatrix4;
 void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
-
+// Transforms a plane by moving three of its points and fitting a new plane through them.
 inline void Matrix4Transform(TPlane* pDst, const TMatrix4* pMatrix, const TPlane* pSrc) // FUNCTION: SHH 0x10508950
 {
 	TVectorP absNormal(pSrc->n);
@@ -177,7 +177,7 @@ inline void Matrix4Transform(TPlane* pDst, const TMatrix4* pMatrix, const TPlane
 	Matrix4Transform(&w3, pMatrix, &v3);
 	pDst->Compute(w1, w2, w3, 0.0f);
 }
-
+// Passes the normal and the distance through the archive.
 inline TArchive& operator<<(TArchive& archive, TPlane& plane) // FUNCTION: SHH 0x110fd120
 {
 	archive.LabelBegin("TPlane");

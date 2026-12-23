@@ -25,13 +25,13 @@
 
 
 
-
-
+// Starts unattached, as a controller that runs after the normal movement, and registers for AI database
+// refreshes.
 TAIMovementControllerBase::TAIMovementControllerBase() : m_eControllerBehavior(CONTROLLERBEHAVIOR_Post), m_pAI(0), m_pMovement(0), m_eController(MOVEMENTCONTROLLER_INVALID) // FUNCTION: SHH 0x1069e770
 {
 	TAIDatabaseMgr::GetInstance()->RegisterNotifyOnRefresh(this);
 }
-
+// Stops listening for AI database refreshes.
 TAIMovementControllerBase::~TAIMovementControllerBase() // FUNCTION: SHH 0x1069e810
 {
 	TAIDatabaseMgr::GetInstance()->UnRegisterNotifyOnRefresh(this);
@@ -44,7 +44,7 @@ TAIMovementControllerBase::~TAIMovementControllerBase() // FUNCTION: SHH 0x1069e
 
 
 
-
+// Attaches the controller to its AI and movement and keeps a copy of its settings. Always returns true.
 bool TAIMovementControllerBase::Initialize(TAI* pAI, const TMovementControllerEntry& xmlData, TAIMovement* pMovement) // FUNCTION: SHH 0x1069e880
 {
 	ASSERT(pAI);
@@ -64,7 +64,7 @@ bool TAIMovementControllerBase::Initialize(TAI* pAI, const TMovementControllerEn
 
 
 
-
+// Serializes the list of movement controllers, one "Controller" element each.
 void TMovementControllerEntryList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1069e910
 {
 	// Resolve the serializer frame around the XML_ElementList instantiation.

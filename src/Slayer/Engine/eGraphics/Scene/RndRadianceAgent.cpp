@@ -99,7 +99,7 @@ static TRndStructPool<TRndTexture> s_radianceTexturePool; // GLOBAL: SHH 0x11e56
 
 
 
-
+// Reserves two input lists (only the second is read) and counts the agents that exist.
 TRndRadianceAgent::TRndRadianceAgent() // FUNCTION: SHH 0x111231c0
 {
 	InitLists(2, 0, 1);
@@ -130,7 +130,7 @@ TRndRadianceAgent::TRndRadianceAgent() // FUNCTION: SHH 0x111231c0
 
 
 
-
+// Only lowers the agent count; there is nothing to free.
 TRndRadianceAgent::~TRndRadianceAgent() // FUNCTION: SHH 0x11123230
 {
 	--s_refCounter;
@@ -142,7 +142,7 @@ TRndRadianceAgent::~TRndRadianceAgent() // FUNCTION: SHH 0x11123230
 
 
 
-
+// Does nothing; no shaders are needed.
 void TRndRadianceAgent::LoadShaders() // FUNCTION: SHH 0x11123260
 {
 }
@@ -159,7 +159,7 @@ void TRndRadianceAgent::LoadShaders() // FUNCTION: SHH 0x11123260
 
 
 
-
+// Does nothing; no shaders were loaded.
 void TRndRadianceAgent::UnloadShaders() // FUNCTION: SHH 0x11123270
 {
 }
@@ -185,7 +185,7 @@ void TRndRadianceAgent::UnloadShaders() // FUNCTION: SHH 0x11123270
 
 
 
-
+// Does nothing.
 void TRndRadianceAgent::Init() // FUNCTION: SHH 0x11123280
 {
 }
@@ -334,7 +334,7 @@ void TRndRadianceAgent::Init() // FUNCTION: SHH 0x11123280
 
 
 
-
+// Does nothing; no cube map is made from the colours.
 void TRndRadianceAgent::CreateCubeMap(TRndTexture* pRadianceTexture, TRndColor* pColors) // FUNCTION: SHH 0x11123290
 {
 }
@@ -415,13 +415,13 @@ void TRndRadianceAgent::CreateCubeMap(TRndTexture* pRadianceTexture, TRndColor* 
 
 
 
-
+// Does nothing; beautyLightCol is left as it was.
 void TRndRadianceAgent::FactorInBeautyLightTint(TRndRenderable* pRenderable, TRGB& beautyLightCol) // FUNCTION: SHH 0x111232a0
 {
 }
 
-
-
+// Gives each visible dynamic object that asks for new lighting, unless its radiance grid is turned off, the
+// ambient light and sun strength at its centre, from the first of its sectors that has a grid.
 void TRndRadianceAgent::Execute() // FUNCTION: SHH 0x111232b0
 {
 	TRndSceneList* pList = m_pInputLists[1];

@@ -54,7 +54,7 @@ const char* s_AIEventNamesCore[] =
 
 
 
-
+// Gives each of the 15 core AI events its name. The events do not belong to an AI until Initialize().
 TAIEvents::TAIEvents() : m_pAI(0) // FUNCTION: SHH 0x105f6ad0
 {
 	ASSERTMSG(AIEVENT_MAX_CORE == _AI_NAME_ARRAY_LENGTH(s_AIEventNamesCore), "Events enumeration and events name array are out of sync!");
@@ -72,8 +72,8 @@ TAIEvents::TAIEvents() : m_pAI(0) // FUNCTION: SHH 0x105f6ad0
 
 
 
-
-
+// Sets the AI that the events belong to, and has the first detected threat offer the dialog line "FSE". Always
+// returns true.
 bool TAIEvents::Initialize(TAI* pAI) // FUNCTION: SHH 0x105f6c20
 {
 	ASSERTMSG(pAI, "Invalid AI ptr sent to AI events.");
@@ -91,8 +91,8 @@ bool TAIEvents::Initialize(TAI* pAI) // FUNCTION: SHH 0x105f6c20
 
 
 
-
-
+// Exposes one list of event handlers for each AI event, so that designers can react to it with conditions and
+// triggers.
 void TAIEvents::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105f6cd0
 {
 
@@ -109,9 +109,9 @@ void TAIEvents::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105f6c
 
 
 
-
-
-
+// Reacts to an AI event: applies its confidence effects, triggers its object, runs its script, offers its
+// dialog line and runs the handlers from the editor. Threats, damage and a squad member's death can also end
+// the use of a hint.
 void TAIEvents::HandleEvent(int eEvent, void* pScriptData) // FUNCTION: SHH 0x105f6d40
 {
 
@@ -148,7 +148,7 @@ void TAIEvents::HandleEvent(int eEvent, void* pScriptData) // FUNCTION: SHH 0x10
 
 
 
-
+// Applies the confidence effects that the AI's attribute set lists for this event.
 void TAIEvents::ApplyConfidenceEffects(const TAIEventDef& eventDef) // FUNCTION: SHH 0x105f6ec0
 {
 
@@ -173,8 +173,8 @@ void TAIEvents::ApplyConfidenceEffects(const TAIEventDef& eventDef) // FUNCTION:
 
 
 
-
-
+// Sets the script to run whenever the event occurs, in place of any earlier one. Events outside the core list
+// are ignored.
 void TAIEvents::AttachScript(int eEvent, const TIDString& scriptName) // FUNCTION: SHH 0x105f6f50
 {
 	ASSERTMSG(eEvent >= 0, "TAIEvents::AttachScript(): Invalid event.");
@@ -190,8 +190,8 @@ void TAIEvents::AttachScript(int eEvent, const TIDString& scriptName) // FUNCTIO
 
 
 
-
-
+// Built-in reactions. Drops the hint the AI is heading for if that hint is set to be canceled by the event, and
+// passes a heard noise on to the character, always at volume 1.
 void TAIEvents::HandleEventSpecial(int eEvent, void* pScriptData) // FUNCTION: SHH 0x105f7010
 {
 	IAIHint* pHint = GetDestinationHint();
@@ -271,7 +271,7 @@ void TAIEvents::HandleEventSpecial(int eEvent, void* pScriptData) // FUNCTION: S
 
 
 
-
+// Runs a script of the AI's character, if there is a name.
 void TAIEvents::TriggerScript(const TIDString& scriptName, void* pScriptData) // FUNCTION: SHH 0x105f7230
 {
 	if (!scriptName.IsEmpty())
@@ -287,7 +287,7 @@ void TAIEvents::TriggerScript(const TIDString& scriptName, void* pScriptData) //
 
 
 
-
+// Triggers an object on behalf of the AI's character. NULL is ignored.
 void TAIEvents::TriggerObject(IObject* pObject) // FUNCTION: SHH 0x105f7290
 {
 	if (pObject)
@@ -302,8 +302,8 @@ void TAIEvents::TriggerObject(IObject* pObject) // FUNCTION: SHH 0x105f7290
 
 
 
-
-
+// Offers a dialog line of the given type to the AI's character; NULL is ignored. The character only speaks it
+// while it has stun points left, that is, while it is not stunned.
 void TAIEvents::TriggerDialog(char* dlgType) // FUNCTION: SHH 0x105f72d0
 {
 	if (dlgType)
@@ -319,7 +319,7 @@ void TAIEvents::TriggerDialog(char* dlgType) // FUNCTION: SHH 0x105f72d0
 
 
 
-
+// Makes the AI forget its orders to use a hint.
 void TAIEvents::ClearHintTasks() // FUNCTION: SHH 0x105f7300
 {
 	TAIWMFact factQuery;
@@ -335,7 +335,7 @@ void TAIEvents::ClearHintTasks() // FUNCTION: SHH 0x105f7300
 
 
 
-
+// Returns the hint that the AI is heading for, or NULL.
 IAIHint* TAIEvents::GetDestinationHint() // FUNCTION: SHH 0x105f73b0
 {
 	IAIHint* pHint = m_pAI->GetBrain()->Get_DestinationHint();
@@ -349,12 +349,12 @@ IAIHint* TAIEvents::GetDestinationHint() // FUNCTION: SHH 0x105f73b0
 
 
 
-
+// Returns the hint that the AI is at, whether or not it is using it, or NULL.
 IAIHint* TAIEvents::GetCurrentHint() // FUNCTION: SHH 0x105f73f0
 {
 	return m_pAI->GetCurrentHint(false);
 }
-
+// Refreshes the triggers of every event handler after an edit.
 void TAIEvents::UpdateProperties() // FUNCTION: SHH 0x105f7410
 {
 
@@ -378,19 +378,19 @@ void TAIEvents::UpdateProperties() // FUNCTION: SHH 0x105f7410
 
 
 
-
+// Starts without conditions or triggers, as a handler that can run many times.
 TAIEventHandler::TAIEventHandler() : m_bExecuteOnce(false), m_bExecuted(false) // FUNCTION: SHH 0x105f7490
 {
 
 }
-
+// Exposes the conditions, the triggers to fire when all of them are met, and whether to run only once.
 void TAIEventHandler::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105f7500
 {
 	pScriptDef->Prop_AddGrpList_("Conditions", m_dConditionProps, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Conditions that must be TRUE for this trigger to fire.");
 	pScriptDef->Prop_AddGrpList_("Triggers", m_dTriggers, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Triggers to fire when all conditions are met.");
 	pScriptDef->Prop_AddBool("Execute Only Once", m_bExecuteOnce, 0)->SetHelpText("If true, the event handlers will only execute once.");
 }
-
+// Refreshes the triggers of this handler after an edit. The conditions are not refreshed.
 void TAIEventHandler::UpdateProperties() // FUNCTION: SHH 0x105f75b0
 {
 
@@ -400,7 +400,7 @@ void TAIEventHandler::UpdateProperties() // FUNCTION: SHH 0x105f75b0
 		m_dTriggers.At(i).UpdateProperties();
 	}
 }
-
+// Refreshes the settings of the chosen condition, if there is one.
 inline void TAIConditionProps::UpdateProps() // FUNCTION: SHH 0x105f9110
 {
 	if (GetData())
@@ -408,7 +408,7 @@ inline void TAIConditionProps::UpdateProps() // FUNCTION: SHH 0x105f9110
 		GetData()->UpdateProps();
 	}
 }
-
+// Fires the triggers if all conditions are met, unless it may run only once and already has.
 void TAIEventHandler::ExecuteIfValid(TAI* pAI) // FUNCTION: SHH 0x105f7610
 {
 

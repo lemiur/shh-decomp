@@ -28,11 +28,11 @@ IUVScrollControl::IUVScrollControl() // FUNCTION: SHH 0x102b88b0
 
 
 
-
+// Nothing to release beyond the members.
 IUVScrollControl::~IUVScrollControl() // FUNCTION: SHH 0x102b8920
 {
 }
-
+// Shows lines to the meshes and refreshes the list of sub-mesh names that each entry can choose from.
 void IUVScrollControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x102b8980
 {
 	for (int i = 0, Count = m_dUVScrollMesh.Length(); i < Count; ++i)
@@ -81,7 +81,7 @@ void IUVScrollControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) //
 
 
 
-
+// Returns the name of the sprite that marks this object in the editor.
 const char* IUVScrollControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x102b8d20
 {
 	return "uvscroll";
@@ -89,7 +89,7 @@ const char* IUVScrollControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x102b
 
 
 
-
+// Exposes the list of up to 256 meshes whose textures this object moves.
 void IUVScrollControl::Prop_Serialize() // FUNCTION: SHH 0x102b8d30
 {
 	IEntity::Prop_Serialize();
@@ -100,12 +100,12 @@ void IUVScrollControl::Prop_Serialize() // FUNCTION: SHH 0x102b8d30
 
 
 
-
+// Always succeeds, without calling the base class. The meshes are looked up later, in InitInLevel().
 bool IUVScrollControl::Init() // FUNCTION: SHH 0x102b8da0
 {
 	return true;
 }
-
+// Finds the entry's sub-meshes by name in its object's model, and its scene mesh in the world's sectors.
 static void InitScrollMesh(TUVScrollMesh* mesh) // FUNCTION: SHH 0x102b8e00 static InitScrollMesh
 {
 	TUVScrollMesh& Mesh = *mesh;
@@ -176,7 +176,7 @@ static void InitScrollMesh(TUVScrollMesh* mesh) // FUNCTION: SHH 0x102b8e00 stat
 		}
 	}
 }
-
+// Looks up the meshes of all entries, once the level is there to search.
 void IUVScrollControl::InitInLevel() // FUNCTION: SHH 0x102b8db0
 {
 	for (int i = 0; i < m_dUVScrollMesh.Length(); ++i)
@@ -200,8 +200,8 @@ void IUVScrollControl::InitInLevel() // FUNCTION: SHH 0x102b8db0
 
 
 
-
-
+// Applies the texture movement of the first cinematic to every mesh that is scrolling and advances the timer.
+// At the end, a looping cinematic starts over; any other holds its last state.
 void IUVScrollControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102b93a0
 {
 	if (m_pCinematics)
@@ -237,7 +237,7 @@ void IUVScrollControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102b9
 		}
 	}
 }
-
+// Moves, turns and scales one texture of a mesh. TextureIndex: 0 diffuse, 1 normal, 2 specular, 3 alpha.
 void IUVScrollControl::ControlTexture(TUVScrollMesh& UVScrollMesh, int TextureIndex, TCineList& PositionList, TCineList& RotationList, TCineList& ScaleList) // FUNCTION: SHH 0x102b9590
 {
 	bool bModified = false;
@@ -300,7 +300,7 @@ void IUVScrollControl::ControlTexture(TUVScrollMesh& UVScrollMesh, int TextureIn
 
 
 
-
+// Starts moving the textures.
 void IUVScrollControl::Trigger() // FUNCTION: SHH 0x102b98b0
 {
 	StartScroll();
@@ -309,7 +309,7 @@ void IUVScrollControl::Trigger() // FUNCTION: SHH 0x102b98b0
 
 
 
-
+// Stops moving the textures and leaves them as they are.
 void IUVScrollControl::UnTrigger() // FUNCTION: SHH 0x102b98d0
 {
 	EndScroll();
@@ -317,8 +317,8 @@ void IUVScrollControl::UnTrigger() // FUNCTION: SHH 0x102b98d0
 
 
 
-
-
+// Accepts the events that move, turn and scale the diffuse, specular, normal and alpha textures, besides those
+// of any object.
 bool IUVScrollControl::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x102b98f0 // The original-unit byte and referent check is pending.
 {
 	switch (nType)
@@ -347,7 +347,7 @@ bool IUVScrollControl::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1
 
 
 
-
+// Turns on ticking and marks every mesh that was found as scrolling. The timer goes on from where it stopped.
 void IUVScrollControl::StartScroll() // FUNCTION: SHH 0x102b9930
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
@@ -366,7 +366,7 @@ void IUVScrollControl::StartScroll() // FUNCTION: SHH 0x102b9930
 
 
 
-
+// Turns off ticking and marks every mesh as no longer scrolling.
 void IUVScrollControl::EndScroll() // FUNCTION: SHH 0x102b9a50 // The revised loop needs comparison in the original unit.
 {
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
@@ -380,9 +380,9 @@ void IUVScrollControl::EndScroll() // FUNCTION: SHH 0x102b9a50 // The revised lo
 
 
 
-
-
-
+// Finds the two events around the current time and passes them to ProcessEventFunction with the blend between
+// them (0 to 1). The blend eases in and out as far as the events' m_fTimeInterp asks for. Does nothing before
+// the first event or after the last.
 void IUVScrollControl::ProcessEvents(TCineList& List, TMatrix3& Matrix, void (*ProcessEventFunction)(float, TCine_Event*, TCine_Event*, TMatrix3&)) // FUNCTION: SHH 0x102b9ac0
 {
 	TCineList::TEventIterator i = List.Begin();
@@ -423,8 +423,8 @@ void IUVScrollControl::ProcessEvents(TCineList& List, TMatrix3& Matrix, void (*P
 
 
 
-
-
+// Adds a texture offset to the matrix, interpolated between those of the two events. Scale is the blend from
+// the first event (0) to the second (1).
 void IUVScrollControl::ProcessPositionEvent(float Scale, TCine_Event* pPrevEvent, TCine_Event* pEvent, TMatrix3& Matrix) // FUNCTION: SHH 0x102b9cf0
 {
 	ASSERT( ( cineDiffusePosition == pEvent->GetEventType() ) || ( cineSpecularPosition == pEvent->GetEventType() ) || ( cineNormalPosition == pEvent->GetEventType() ) || ( cineAlphaPosition == pEvent->GetEventType() ) );
@@ -440,8 +440,8 @@ void IUVScrollControl::ProcessPositionEvent(float Scale, TCine_Event* pPrevEvent
 
 
 
-
-
+// Turns the matrix by an angle interpolated between those of the two events, which hold degrees. Scale is the
+// blend from the first event (0) to the second (1). Replaces any rotation that is already in the matrix.
 void IUVScrollControl::ProcessRotationEvent(float Scale, TCine_Event* pPrevEvent, TCine_Event* pEvent, TMatrix3& Matrix) // FUNCTION: SHH 0x102b9ec0
 {
 	ASSERT( ( cineDiffuseRotation == pEvent->GetEventType() ) || ( cineSpecularRotation == pEvent->GetEventType() ) || ( cineNormalRotation == pEvent->GetEventType() ) || ( cineAlphaRotation == pEvent->GetEventType() ) );
@@ -470,8 +470,8 @@ void IUVScrollControl::ProcessRotationEvent(float Scale, TCine_Event* pPrevEvent
 
 
 
-
-
+// Scales the matrix, including its offset, by factors interpolated between those of the two events. Scale is
+// the blend from the first event (0) to the second (1).
 void IUVScrollControl::ProcessScaleEvent(float Scale, TCine_Event* pPrevEvent, TCine_Event* pEvent, TMatrix3& Matrix) // FUNCTION: SHH 0x102ba120
 {
 	ASSERT( ( cineDiffuseScale == pEvent->GetEventType() ) || ( cineSpecularScale == pEvent->GetEventType() ) || ( cineNormalScale == pEvent->GetEventType() ) || ( cineAlphaScale == pEvent->GetEventType() ) );
@@ -507,8 +507,8 @@ void IUVScrollControl::ProcessScaleEvent(float Scale, TCine_Event* pPrevEvent, T
 
 
 
-
-
+// Starts without an object, not scrolling, and with the center of the texture as the point to turn and scale
+// around.
 TUVScrollMesh::TUVScrollMesh() : m_pObject(0), m_CenterPoint(0.5f, 0.5f) // FUNCTION: SHH 0x102ba380
 {
 	m_IsScrolling = false;
@@ -518,7 +518,7 @@ TUVScrollMesh::TUVScrollMesh() : m_pObject(0), m_CenterPoint(0.5f, 0.5f) // FUNC
 	}
 }
 
-
+// Exposes the object or scene mesh, the names of its sub-meshes and the center for turning and scaling.
 void TUVScrollMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102ba480
 {
 

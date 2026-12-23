@@ -15,7 +15,7 @@ void TXMLPropertyTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 	m_instance->XML_Serialize(*this);
 	m_formatter = 0;
 }
-
+// Writes the template's values into the object at dataPtr, after those of the templates it inherits from.
 void TXMLPropertyTemplate::SetData(void* const dataPtr) const // FUNCTION: SHH 0x102b1170
 {
 	if (m_parent)
@@ -23,7 +23,7 @@ void TXMLPropertyTemplate::SetData(void* const dataPtr) const // FUNCTION: SHH 0
 	for (int i = 0; i < m_props.Length(); ++i)
 		m_props[i]->SetData(dataPtr);
 }
-
+// Copies the fields that this template and its parents cover from defaultPtr to the object at dataPtr.
 void TXMLPropertyTemplate::SetDefault(void* const dataPtr, void* const defaultPtr) const // FUNCTION: SHH 0x102b11f0
 {
 	if (m_parent)
@@ -31,7 +31,7 @@ void TXMLPropertyTemplate::SetDefault(void* const dataPtr, void* const defaultPt
 	for (int i = 0; i < m_props.Length(); ++i)
 		m_props[i]->SetDefault(dataPtr, defaultPtr);
 }
-
+// True if this template (parents not included) covers the property and the object still has its value.
 bool TXMLPropertyTemplate::IsDefaultProperty(const TProperty* prop, void* const dataPtr) const // FUNCTION: SHH 0x102b1270
 {
 	short offset = prop->offset;
@@ -41,18 +41,18 @@ bool TXMLPropertyTemplate::IsDefaultProperty(const TProperty* prop, void* const 
 
 	return false;
 }
-
+// Resets every field that one of the class's templates covers to the value in defaultPtr.
 void TXMLPropertyTemplateContainer::SetDefaults(void* const dataPtr, void* const defaultPtr) const // FUNCTION: SHH 0x102b1310
 {
 	for (int i = 0; i < m_templates.Length(); ++i)
 		m_templates.At(i).SetDefault(dataPtr, defaultPtr);
 }
-
+// Serializes the class's named property templates as "Template" elements.
 void TXMLPropertyTemplateContainer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102b1370
 {
 	f.XML_ElementList("Template", m_templates, TXMLPropertyTemplate(m_instance));
 }
-
+// Links each template to the one it inherits from, searching this class and then its parent classes.
 void TXMLPropertyTemplateContainer::XML_PostSerialize() // FUNCTION: SHH 0x102b1450
 {
 	TScriptDef* scriptDef = m_instance->GetScriptDef();

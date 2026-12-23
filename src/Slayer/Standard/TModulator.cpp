@@ -12,20 +12,20 @@
 
 
 
-
+// Nothing to set up; the base class has no data of its own.
 TModulator::TModulator() // FUNCTION: SHH 0x100f6990
 {
 }
-
+// Nothing to release in the base class.
 TModulator::~TModulator() // FUNCTION: SHH 0x100f6a50
 {
 }
 
 
 
-
-
-
+// Reads or writes a modulator with its type number in front. Reading creates a function, cosine, cubic or
+// linear modulator, which the caller owns; any other type gives null and an assert. Function modulators always
+// assert here, because they cannot be stored.
 TArchive& operator<<(TArchive& aArchive, TModulator*& pMod) // FUNCTION: SHH 0x100f6a60
 {
 	int nType;

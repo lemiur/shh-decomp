@@ -11,7 +11,7 @@ struct TDebugDrawOptions;
 
 
 
-
+// A value between 0 and 1 that moves back and forth along a cosine curve, so that it starts and stops gently.
 struct TCosAccel
 {
 	TCosAccel() {}
@@ -25,7 +25,7 @@ struct TCosAccel
 	float durRecip;
 };
 
-
+// One character that the camera keeps in view during combat, with how strongly it pulls on the camera.
 struct TEnemyFocus
 {
 	int charId;
@@ -47,7 +47,7 @@ struct TEnemyFocus
 	bool InLOS(const TVector& target);
 	bool ShouldCameraTrack(ICharacter* pPlayer, const TProximity& range, const TProximity& bossRange, bool bCombatArena);
 };
-
+// All characters that the camera keeps in view during combat, and a sphere around them.
 struct TEnemyArray : public TArray<TEnemyFocus>
 {
 	float trackTimer;
@@ -57,7 +57,7 @@ struct TEnemyArray : public TArray<TEnemyFocus>
 	TArray<IInstancePtr<ICharacter> > dTempList;
 
 
-
+	// Starts empty. Call Init() before use, since the timers are not set here.
 	TEnemyArray() {} // FUNCTION: SHH 0x10835f00
 	void Init(float initSpeed, float _trackSpeed);
 	int GetActiveEnemies();
@@ -78,8 +78,8 @@ struct TEnemyArray : public TArray<TEnemyFocus>
 
 
 
-
-
+// Third-person camera that follows the player, turns with the player's input, stays out of walls and shifts its
+// view toward enemies in combat.
 struct TCamComOmniNavigation : public TCameraControlComponentBase, public TControllerItemInterface<TCamComOmniNavigation>
 {
 	RTTI_DECLARE(TCamComOmniNavigation, TCameraControlComponentBase) // FUNCTION: SHH 0x10836060 // FUNCTION: SHH 0x10836090 // FUNCTION: SHH 0x10836110 // FUNCTION: SHH 0x10836140
@@ -141,7 +141,7 @@ struct TCamComOmniNavigation : public TCameraControlComponentBase, public TContr
 	bool IsRotating() { return rotRate.x != 0.0f || rotRate.y != 0.0f; }
 	bool InDebugMode();
 	ICharacter* GetCharTarget();
-
+	// Draws no debug graphics.
 	virtual void Render_Debug(const TDebugDrawOptions&) {} // FUNCTION: SHH 0x10836180
 	TVector GetFocus();
 	TVector GetViewVector();
@@ -179,7 +179,7 @@ struct TCamComOmniNavigation : public TCameraControlComponentBase, public TContr
 	virtual void Init(ICameraControl* pOwner);
 	virtual void Prop_Serialize(TScriptDef* pScriptDef);
 	virtual void XML_Serialize(TXMLPropertyFormatter& formatter);
-
+	// Returns the number by which cameras identify this kind of component.
 	virtual int GetComponentId() const { return 17; } // FUNCTION: SHH 0x108361c0
 	virtual void Trigger();
 	virtual void Reset(TCamData& camData);

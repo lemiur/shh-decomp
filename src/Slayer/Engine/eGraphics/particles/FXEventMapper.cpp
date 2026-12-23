@@ -5,7 +5,7 @@
 #include "StdArchive.h"
 #include "StdMathQuat.h"
 #include "../../../StdGlobal/EGInterface.h"
-
+// Returns the engine interface.
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
@@ -142,7 +142,7 @@ void TFXEventMapper::Clear() // FUNCTION: SHH 0x1101f350
 	m_strParentMesh.Empty();
 	m_pszEventLayerName[0] = 0;
 }
-
+// Rebuilds the offset matrix from the rotation in degrees. Returns false if offset and rotation are zero.
 bool TFXEventMapper::UpdateOffset() // FUNCTION: SHH 0x1101f410
 {
 	m_bHasOffset = true;
@@ -198,7 +198,7 @@ bool TFXEventMapper::IsEventLayerNamed(const char* pszName) // FUNCTION: SHH 0x1
 {
 	return static_cast<bool>(StrICmp(m_pszEventLayerName, pszName) == 0);
 }
-
+// Reads or writes the mapping. A file without a version tag aborts the program. Always returns true.
 bool TFXEventMapper::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1101f800
 {
 	bool bResult = false;

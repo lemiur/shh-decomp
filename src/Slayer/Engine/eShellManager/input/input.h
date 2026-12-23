@@ -33,7 +33,7 @@ enum
 	CONTROLLER_AXES = 6,
 	CONTROLLER_BUTTONS = 32
 };
-
+// The data of one device in one frame: axes and buttons, mouse movement, or one bit for each of 256 keys.
 struct __declspec(align(16)) TInputData
 { static const unsigned char ANALOG_LOW_MAPPING = 0; static const unsigned char ANALOG_ZERO_MAPPING = 127; static const unsigned char ANALOG_HIGH_MAPPING = 254;
 	union
@@ -82,7 +82,7 @@ struct __declspec(align(16)) TInputData
 		CONTROLLER.m_rgrButtons[index] = static_cast<unsigned char>(value * 255.0f);
 	}
 };
-
+// The state of a key, button or axis: for how many frames it has been on or off, and its value.
 struct TObjectState
 {
 	int m_lOn;
@@ -93,7 +93,7 @@ struct TObjectState
 	void Update(float rValue);
 	void Update(bool fOn);
 };
-
+// The data of all devices from one poll, by device type and device number.
 struct TInputFrame
 {
 	TArray<TInputData> m_rgdEvents[INPUT_DEVICE_COUNT];
@@ -101,7 +101,7 @@ struct TInputFrame
 
 // Device code uses the input interface's base and its device implementations.
 struct TInputDevice;
-
+// The input system: polls keyboards, mice and controllers and keeps the frames for the game to read.
 struct TIF_Input : public TIF_Standard
 {
 	int m_lFrames;
@@ -168,7 +168,7 @@ public:
 	void SetDeadZone(float value) { m_fDeadZone = value; }
 	void SetSaturationZone(float value) { m_fSaturationZone = value; }
 };
-
+// Resets the data to centered sticks and released buttons. All zeros would mean sticks pushed to -1.
 inline void TInputData::ClearController() // FUNCTION: SHH 0x10f450b0
 {
 	MemSet(this, 0, sizeof(*this));
@@ -179,17 +179,17 @@ inline void TInputData::ClearController() // FUNCTION: SHH 0x10f450b0
 	CONTROLLER.m_rJoyRY = 127;
 	CONTROLLER.m_rJoyRZ = 127;
 }
-
+// Returns false for a controller object that stands for a port without a controller.
 inline bool TInputDevice::IsEnabled() // FUNCTION: SHH 0x10f45110
 {
 	return m_lpInput != 0;
 }
-
+// Sets everything to 0; use ClearController() for controllers, whose sticks rest at 127.
 inline void TInputData::Clear()
 {
 	MemSet(this, 0, sizeof(*this));
 }
-
+// Counts one more frame as held down or released, and sets the value to 1 or 0.
 inline void TObjectState::Update(bool fOn)
 {
 	if (fOn)
@@ -207,7 +207,7 @@ inline void TObjectState::Update(bool fOn)
 }
 
 TIF_Input* Input_ConstructInterface();
-
+// Stores an axis value and counts one more frame as on (not 0) or off (0).
 inline void TObjectState::Update(float rValue)
 {
 	if (rValue != 0.0)
@@ -225,7 +225,7 @@ inline void TObjectState::Update(float rValue)
 
 
 
-
+// Returns whether a mouse button is held down; 0 is the left button.
 inline bool TInputData::IsMouseButtonDown(int index) const
 {
 	return (MOUSE.ulButtons & (1 << index));
@@ -327,7 +327,7 @@ inline bool TInputData::IsMouseButtonDown(int index) const
 
 
 
-
+// Packs an axis value from the range -1 to 1 into a byte from 0 to 254; the center is 127.
 inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 {
 	ASSERTMSG(f >= -1.0f && f <= 1.0f, TString("Joystick mapping (%.3f) out of range!", f));
@@ -335,7 +335,7 @@ inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 	static const float half = 254.0f / 2; // R36: retail maps to 0..254 (127.0f), as MapChar divides by 254
 	return static_cast<unsigned char>(f * half + half);
 }
-
+// Unpacks a byte that MapFloat() made into the range from -1 to 1.
 inline float TInputData::MapChar(unsigned char c)
 {
 	static const float DIV_255 = 1.0f / 254.0f; // R36: retail divides by 254 despite the name (0x3b810204)
@@ -366,7 +366,7 @@ inline float TInputData::MapChar(unsigned char c)
 
 
 
-
+// Returns how far a controller button (0 to 31) is pressed, from 0 to 1.
 inline float TInputData::GetControllerButtonValue(int index) const // FUNCTION: SHH 0x10113c10
 {
 	enum { INPUT_BUTTON_COUNT = CONTROLLER_BUTTONS };
@@ -393,8 +393,8 @@ inline float TInputData::GetControllerButtonValue(int index) const // FUNCTION: 
 
 
 
-
-
+// Returns for how many frames in a row a key (DIK_* code) has been held down, or 0 if it is up. A result of 1
+// means that it was pressed in this frame.
 inline int TIF_Input::DebugKeyState(unsigned int key)
 {
 	TInputDevice* pDevice = GetDevice(INPUT_DEVICE_KEYBOARD, 0);
@@ -405,7 +405,7 @@ inline int TIF_Input::DebugKeyState(unsigned int key)
 		return pState->m_lOn;
 	return 0;
 }
-
+// Marks a key (DIK_* code) as held down or released.
 inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff) // FUNCTION: SHH 0x10f4c3b0
 {
 	unsigned short byteIndex = keyID >> 3;
@@ -418,8 +418,8 @@ inline void TInputData::SetKeyState(const unsigned char keyID, const bool onOff)
 		KEYBOARD.m_rgcKeys[byteIndex] &= ~(1 << bitIndex);
 }
 
-
-
+// Returns a device by its type and number, or null if there is none. The place of a controller that was never
+// connected is null, too.
 inline TInputDevice* TIF_Input::GetDevice(INPUT_DEVICE device, unsigned char bDevID) // FUNCTION: SHH 0x101138f0
 {
 	if (device >= INPUT_DEVICE_COUNT)

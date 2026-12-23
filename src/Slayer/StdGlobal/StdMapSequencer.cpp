@@ -17,12 +17,12 @@
 
 
 
-
+// Returns true for the keywords that start a new entry in the map list: Exec, Special and Shell, in any case.
 static bool IsNewItem(const char* pBuffer) // FUNCTION: SHH 0x10f40230 static IsNewItem
 {
 	return StrICmp(pBuffer, "Exec") == 0 || StrICmp(pBuffer, "Special") == 0 || StrICmp(pBuffer, "Shell") == 0;
 }
-
+// Reads the mission list: one entry for each Exec, Special or Shell item, up to 100.
 TMapSequencer::TMapSequencer(TTextReader* pData) // FUNCTION: SHH 0x10f41280
 {
 
@@ -89,7 +89,7 @@ TMapSequencer::TMapSequencer(TTextReader* pData) // FUNCTION: SHH 0x10f41280
 	dEntry.Add(reserveList);
 	reserveList.Reset();
 }
-
+// Nothing to release beyond the entries; the text reader belongs to the caller.
 TMapSequencer::~TMapSequencer() // FUNCTION: SHH 0x10f41060
 {
 }
@@ -97,7 +97,7 @@ int TMapSequencer::GetIndexOfCurrentMap() // FUNCTION: SHH 0x10f40380
 {
 	return curMapIdx;
 }
-
+// Returns the index of a map by name, searching from the first standard entry on, or -1 when it is not there.
 int TMapSequencer::GetIndexOfMap(const TString& mapToFind) // FUNCTION: SHH 0x10f40c20
 {
 
@@ -112,7 +112,7 @@ int TMapSequencer::GetIndexOfMap(const TString& mapToFind) // FUNCTION: SHH 0x10
 	return -1;
 
 }
-
+// Makes the entry for a map and spawn point (-1: any) current. Returns false, with none current, if missing.
 bool TMapSequencer::SetCurrentMap(const TString& name, int spawnIndex) // FUNCTION: SHH 0x10f40910
 {
 	curMapIdx = -1;
@@ -155,7 +155,7 @@ int TMapSequencer::IndexNext(bool debugNextmap) // FUNCTION: SHH 0x10f40a20
 	}
 	return -1;
 }
-
+// Returns the next string of the map list and notes when it was the last one.
 const char* TMapSequencer::Next() // FUNCTION: SHH 0x10f40390
 {
 	ASSERT(!done);

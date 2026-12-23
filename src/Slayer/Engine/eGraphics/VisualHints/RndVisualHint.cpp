@@ -35,7 +35,7 @@ void TRndVisualHintManager::BeginFrame() // FUNCTION: SHH 0x11159ff0
 	++s_bIsValid[RndThreadBufferIndex()];
 }
 
-
+// Closes the hint frame that BeginFrame() opened; asserts when none is open.
 void TRndVisualHintManager::EndFrame() // FUNCTION: SHH 0x1115a010
 {
 	ASSERTMSG(s_bIsValid[RndThreadBufferIndex()] > 0, "EndFrame() called without BeginFrame()!!");
@@ -43,7 +43,7 @@ void TRndVisualHintManager::EndFrame() // FUNCTION: SHH 0x1115a010
 	--s_bIsValid[RndThreadBufferIndex()];
 }
 
-
+// Returns the first hint of the type, searching on into the parent object's hints, or null if there is none.
 TRndVisualHint* TRndVisualHintManager::GetFirstHintOfType(eRndVisualHintType visualHintType, eRndVisualHintLife hintLife) // FUNCTION: SHH 0x1115a0c0
 {
 	TRndVisualHint* pHint = GetQueue(hintLife).GetHead();
@@ -59,7 +59,7 @@ TRndVisualHint* TRndVisualHintManager::GetFirstHintOfType(eRndVisualHintType vis
 	return pHint;
 }
 
-
+// Puts the hint at the front of its queue; a first temporary hint also registers the queue for Clean().
 void TRndVisualHintManager::Add(TRndVisualHint* pHint) // FUNCTION: SHH 0x1115a110
 {
 	eRndVisualHintLife lifeSpan = pHint->GetLifespan();
@@ -82,7 +82,7 @@ void TRndVisualHintManager::Add(TRndVisualHint* pHint) // FUNCTION: SHH 0x1115a1
 	hintQueue.Add(pHint);
 }
 
-
+// Moves the hints from pSrcHint up to pParent into this manager, last one first, so they keep their order.
 void TRndVisualHintManager::CopyTemporaryHints(TRndVisualHint* pSrcHint, const TRndVisualHint* pParent) // FUNCTION: SHH 0x1115a1a0
 {
 	TRndVisualHint* pNext = pSrcHint->m_pNext;
@@ -94,7 +94,7 @@ void TRndVisualHintManager::CopyTemporaryHints(TRndVisualHint* pSrcHint, const T
 	Add(pSrcHint);
 }
 
-
+// Adds a temporary copy of each light, texture, debug and weather hint up to pParent, in the same order.
 void TRndVisualHintManager::CopyPersistentHints(TRndVisualHint* pSrcHint, const TRndVisualHint* pParent) // FUNCTION: SHH 0x1115a1e0
 {
 	TRndVisualHint* pNext = pSrcHint->m_pNext;
@@ -145,7 +145,7 @@ void TRndVisualHintManager::CopyPersistentHints(TRndVisualHint* pSrcHint, const 
 
 }
 
-
+// Does nothing; hints are not copied between threads in this build.
 void TRndVisualHintManager::SynchronizeForMultiThreading(TRndVisualHintManager& original) // FUNCTION: SHH 0x1115a510
 {
 
@@ -190,8 +190,8 @@ void TRndVisualHintManager::SynchronizeForMultiThreading(TRndVisualHintManager& 
 
 }
 
-
-
+// Unlinks and deletes every hint of the given type in this queue; RND_VISUALHINT_NUMTYPES deletes them all.
+// Hints inherited from the parent are left alone.
 void TRndVisualHintQueue::Remove(eRndVisualHintType hintType) // FUNCTION: SHH 0x1115a520
 {
 	TRndVisualHint* pPrev = this;
@@ -217,7 +217,7 @@ void TRndVisualHintQueue::Remove(eRndVisualHintType hintType) // FUNCTION: SHH 0
 }
 
 
-
+// Unlinks and deletes one hint. Does nothing if the hint is not in this queue.
 void TRndVisualHintQueue::Remove(TRndVisualHint* pDeadHint) // FUNCTION: SHH 0x1115a5c0
 {
 	TRndVisualHint* pPrev = this;
@@ -242,8 +242,8 @@ void TRndVisualHintQueue::Remove(TRndVisualHint* pDeadHint) // FUNCTION: SHH 0x1
 
 }
 
-
-
+// Deletes the persistent hints that were allocated for the map; hints in the global heap survive the map
+// change.
 void TRndVisualHintManager::OnMapUnload() // FUNCTION: SHH 0x1115a650
 {
 	TRndVisualHintQueue& queue = m_hintQueue[RND_VISUALHINTLIFE_PERSISTENT];
@@ -276,8 +276,8 @@ void TRndVisualHintManager::OnMapUnload() // FUNCTION: SHH 0x1115a650
 
 }
 
-
-
+// Turns wireframe drawing of this object on or off. Uses the first debug hint in reach, which may be a
+// parent's, or adds a temporary one.
 void TRndRenderable::VisualHint_SetDebugWireFrame(bool w) // FUNCTION: SHH 0x1115a710
 {
 	TRndVisualHintManager& hintManager = m_visualHints[RndThreadBufferIndex()];
@@ -291,8 +291,8 @@ void TRndRenderable::VisualHint_SetDebugWireFrame(bool w) // FUNCTION: SHH 0x111
 
 }
 
-
-
+// Turns the plain white debug texture on or off for this object. Uses the first debug hint in reach, which may
+// be a parent's, or adds a temporary one.
 void TRndRenderable::VisualHint_SetDebugNoTexture(bool t) // FUNCTION: SHH 0x1115a7d0
 {
 	TRndVisualHintManager& hintManager = m_visualHints[RndThreadBufferIndex()];
@@ -306,8 +306,8 @@ void TRndRenderable::VisualHint_SetDebugNoTexture(bool t) // FUNCTION: SHH 0x111
 
 }
 
-
-
+// Draws this object at full ambient brightness without sunlight, projector or per-pixel lights (true), or lit
+// as usual (false). Uses the first debug hint in reach or adds a temporary one.
 void TRndRenderable::VisualHint_SetDebugNoLight(bool l) // FUNCTION: SHH 0x1115a890
 {
 	TRndVisualHintManager& hintManager = m_visualHints[RndThreadBufferIndex()];
@@ -321,8 +321,8 @@ void TRndRenderable::VisualHint_SetDebugNoLight(bool l) // FUNCTION: SHH 0x1115a
 
 }
 
-
-
+// Adds a light to the batch that lights this object in the current frame. A batch holds up to 5 projector and 5
+// per-pixel lights, sorted by key; lights beyond that are only counted.
 void TRndRenderable::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants) // FUNCTION: SHH 0x1115a950
 {	TRndVisualHintManager& hintManager = m_visualHints[RndThreadBufferIndex()];
 	TRndVisualHint* pHint = hintManager.GetTemporaryHintHead();
@@ -451,13 +451,13 @@ inline void TRndVisualHintP_AddLight::SetLight(const TRndLight* pLight, TRndColo
 	m_sunStrength = sunStrength;
 	m_type = RND_VISUALHINT_ADDLIGHT;
 }
-
+// Creates a weather hint for the current frame only, with the given grid centre and offset.
 inline TRndVisualHintT_WeatherData::TRndVisualHintT_WeatherData(const TVector& gridCenter, const TVector2& offset) // FUNCTION: SHH 0x1115b3a0
 	: TRndVisualHintP_WeatherData(gridCenter, offset)
 {
 	m_lifespan = RND_VISUALHINTLIFE_TEMPORARY;
 }
-
+// Returns a new hint with the same grid centre and offset; the blockable flags are not copied.
 inline TRndVisualHint* TRndVisualHintT_WeatherData::Duplicate()
 {
 	TRndVisualHintT_WeatherData* pHint = new TRndVisualHintT_WeatherData(m_gridCenter, m_offset);

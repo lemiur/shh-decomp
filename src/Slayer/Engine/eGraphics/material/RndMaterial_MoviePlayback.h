@@ -4,7 +4,7 @@
 #include "Material/RndMaterial.h"
 
 struct TRndMoviePlayer;
-
+// Draws the full-screen movie when the quad that uses this material is rendered.
 struct TRndMaterial_MoviePlayback : public TRndMaterial
 {
 private:
@@ -34,9 +34,9 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_MoviePlayback::GetVersion() { return 1; } // FUNCTION: SHH 0x110b9f70
-
+// Sets the movie player whose frames are drawn, or 0 for none. The material does not take ownership.
 inline void TRndMaterial_MoviePlayback::SetMoviePlayer(TRndMoviePlayer* pMoviePlayer) { m_pMoviePlayer = pMoviePlayer; }
 
 #endif

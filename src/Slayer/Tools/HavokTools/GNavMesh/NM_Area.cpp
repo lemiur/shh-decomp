@@ -18,7 +18,7 @@ void TNMArea::FixEdgeListAreaIndexes() // FUNCTION: SHH 0x1089ca00
 			edge->m_areaface[1].SetAreaIndex(m_areaidx);
 	}
 }
-
+// Works out and stores the center of every face in the area.
 void TNMArea::CacheFaceCenters() // FUNCTION: SHH 0x1089cb10
 {
 
@@ -28,7 +28,7 @@ void TNMArea::CacheFaceCenters() // FUNCTION: SHH 0x1089cb10
 		GetFaceCenter(faceidx, tempcenter);
 }
 
-
+// Lists for every vertex the edges that use it, for GetConnectedEdgesAtVert().
 void TNMArea::CacheVertEdgeRelationships() // FUNCTION: SHH 0x1089cb70 // The edge incidence reserve path and branch layout differ.
 {
 
@@ -52,7 +52,7 @@ void TNMArea::CacheVertEdgeRelationships() // FUNCTION: SHH 0x1089cb70 // The ed
 	}
 }
 
-
+// Raises the top of the nearest sector below to this sector's top. Returns false when there is none below.
 bool TNMArea::ExpandSectorBelowThisOne(unsigned short sectoridx) // FUNCTION: SHH 0x1089cd80
 {
 	unsigned short below = FindNeighboringSector(sectoridx, -TVector::UNITY);
@@ -66,7 +66,7 @@ bool TNMArea::ExpandSectorBelowThisOne(unsigned short sectoridx) // FUNCTION: SH
 
 	return false;
 }
-
+// Moves the bottom of the nearest sector above to this sector's top. Returns false when there is none above.
 bool TNMArea::CompressSectorAboveThisOne(unsigned short sectoridx) // FUNCTION: SHH 0x1089ce60
 {
 
@@ -82,7 +82,7 @@ bool TNMArea::CompressSectorAboveThisOne(unsigned short sectoridx) // FUNCTION: 
 	return false;
 }
 
-
+// Cuts the area into 64 sectors and lists the faces in each. Empty ones are merged into the sector below.
 void TNMArea::CacheFaceBounds() // FUNCTION: SHH 0x1089ced0 // MATCH-PENDING: R17, two code-free statements (lines 159-160) at X360 _d lines 153-160 (no code there; owner ruling 2026-12-11)
 {
 	m_AreaBound.Reset();
@@ -178,7 +178,7 @@ void TNMArea::CacheFaceBounds() // FUNCTION: SHH 0x1089ced0 // MATCH-PENDING: R1
 
 
 
-
+// Returns the index of the first sector that contains the point, or INVALID_INDEX.
 unsigned short TNMArea::FindSector(const TVector& pos) // FUNCTION: SHH 0x1089da10
 {
 	for (unsigned short sectoridx = 0; sectoridx < m_AreaSectors.Length(); ++sectoridx)
@@ -191,7 +191,7 @@ unsigned short TNMArea::FindSector(const TVector& pos) // FUNCTION: SHH 0x1089da
 
 
 
-
+// Returns the bounding box of a face, which is worked out when it is first needed.
 void TNMArea::GetFaceBoundBox(unsigned short faceidx, TBoundBox& boundbox) // FUNCTION: SHH 0x1089da80
 {
 	TNMFace& face = m_FaceList.At(faceidx);
@@ -204,8 +204,8 @@ void TNMArea::GetFaceBoundBox(unsigned short faceidx, TBoundBox& boundbox) // FU
 }
 
 
-
-
+// Returns the middle of the face's three corners and stores it in the face. It is worked out again on every
+// call, even when the face already has a stored center.
 void TNMArea::GetFaceCenter(unsigned short faceidx, TVector& center) // FUNCTION: SHH 0x1089db50
 {
 	TNMFace& face = m_FaceList.At(faceidx);
@@ -232,7 +232,7 @@ void TNMArea::GetFaceCenter(unsigned short faceidx, TVector& center) // FUNCTION
 
 
 
-
+// Returns the signed distance from a point to the plane of a face, even when the point lies beside the face.
 void TNMArea::DistToFace(const TVector& point, unsigned short faceidx, float& dist) // FUNCTION: SHH 0x1089dcf0
 {
 
@@ -249,8 +249,8 @@ void TNMArea::DistToFace(const TVector& point, unsigned short faceidx, float& di
 	dist = faceplane.DistanceToPlane(point);
 }
 
-
-
+// Returns true when the point lies above or below the face, give or take 0.1 units at the edges. dist is then
+// the signed distance to its plane; otherwise it is the squared distance to its center.
 bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& dist) // FUNCTION: SHH 0x1089de40
 {
 
@@ -303,10 +303,10 @@ bool TNMArea::PointInFace(const TVector& point, unsigned short faceidx, float& d
 
 
 
-
-
-
-
+// Finds the nearest face that lies above or below a location, and lists all such faces it comes across. It
+// looks in the location's sector, the ones above and below, and then in all sectors further down if nothing was
+// found. Without bStrict it falls back on the face with the nearest center, and fNearestDist is then a squared
+// distance.
 void TNMArea::GetNearestFaces(const TVector& location, TArray<unsigned short>& dFaceIdxList, unsigned short& nearestface, float& fNearestDist, const TVector& vUpVector, bool bStrict) // FUNCTION: SHH 0x1089e320
 {
 
@@ -350,8 +350,8 @@ void TNMArea::GetNearestFaces(const TVector& location, TArray<unsigned short>& d
 
 
 
-
-
+// Returns the nearest sector in the direction vDir (a unit vector; centers may be off by about 18 degrees), or
+// INVALID_INDEX.
 unsigned short TNMArea::FindNeighboringSector(unsigned short nThisSector, const TVector& vDir) // FUNCTION: SHH 0x1089e5a0
 {
 	if (nThisSector == TNMEdge::INVALID_INDEX)
@@ -384,9 +384,9 @@ unsigned short TNMArea::FindNeighboringSector(unsigned short nThisSector, const 
 
 
 
-
-
-
+// Updates the search results of GetNearestFaces() with the faces of one sector. Faces above or below the
+// location compete for nearestFace and are added to dFaceIdxList; all others compete for nearestFaceOutside.
+// Does nothing for an invalid sector.
 void TNMArea::GetNearestFaceInSector(unsigned short nSector, const TVector& vLocation, unsigned short& nearestFace, unsigned short& nearestFaceOutside, float& fNearestDist, float& fNearestDistOutside, TArray<unsigned short>& dFaceIdxList) // FUNCTION: SHH 0x1089e710
 {
 	if (nSector == TNMEdge::INVALID_INDEX)
@@ -421,7 +421,7 @@ void TNMArea::GetNearestFaceInSector(unsigned short nSector, const TVector& vLoc
 
 
 
-
+// Returns the three edges of a face as line segments and as edge indexes. Either array may be 0.
 void TNMArea::GetFaceEdges(unsigned short faceidx, TLineSegment* pEdges, unsigned short* pEdgeIdxs) // FUNCTION: SHH 0x1089e8c0
 {
 	TNMFace* pFace = GetFace(faceidx);
@@ -441,8 +441,8 @@ void TNMArea::GetFaceEdges(unsigned short faceidx, TLineSegment* pEdges, unsigne
 
 
 
-
-
+// Finds the edge nearest to a location, counting only edges that the location lies alongside of, not beyond
+// their ends. fNearestDist is the squared distance; without a result, nearestedge is INVALID_INDEX.
 void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedge, float& fNearestDist) const // FUNCTION: SHH 0x1089ea00
 {
 
@@ -476,7 +476,7 @@ void TNMArea::GetNearestEdge(const TVector& location, unsigned short& nearestedg
 }
 
 
-
+// Appends all edges that use the vertex to EdgeList. Does nothing when the vertex does not exist.
 void TNMArea::GetConnectedEdgesAtVert(unsigned int vertidx, TArray<unsigned short>& EdgeList) const // FUNCTION: SHH 0x1089ec00
 {
 	if (vertidx < 0 || vertidx >= static_cast<unsigned int>(m_VertEdgeList.Length()))
@@ -486,8 +486,8 @@ void TNMArea::GetConnectedEdgesAtVert(unsigned int vertidx, TArray<unsigned shor
 }
 
 
-
-
+// Gives an edge its own copy of its attribute, so that it can be changed without affecting other edges. Returns
+// the copy, or 0 when the edge has no attribute.
 TNMEdgeAtr* TNMArea::CreateEdgeAttribute(unsigned short edgeidx) // FUNCTION: SHH 0x1089ec50
 {
 	TNMEdgeAtr* pOldEdgeAtr = GetEdgeAttribute(edgeidx);
@@ -503,8 +503,8 @@ TNMEdgeAtr* TNMArea::CreateEdgeAttribute(unsigned short edgeidx) // FUNCTION: SH
 }
 
 
-
-
+// Returns the index of the face attribute that matches these surface options, and adds one if there is none
+// yet.
 unsigned short TNMArea::FindOrAddFaceAttribute(TSurfaceOptions& faceopt) // FUNCTION: SHH 0x1089ece0
 {
 	TNMFaceAtr attrib(faceopt);
@@ -520,7 +520,7 @@ unsigned short TNMArea::FindOrAddFaceAttribute(TSurfaceOptions& faceopt) // FUNC
 
 
 
-
+// Returns the index of the edge attribute that matches these edge options. Edges with equal options share one.
 unsigned short TNMArea::FindOrAddEdgeAttribute(TEdgeOptions& edgeopt) // FUNCTION: SHH 0x1089ed80
 {
 	TNMEdgeAtr attrib(edgeopt);
@@ -535,7 +535,7 @@ unsigned short TNMArea::FindOrAddEdgeAttribute(TEdgeOptions& edgeopt) // FUNCTIO
 }
 
 
-
+// Returns the index of the vertex at exactly this position, and adds the vertex if it is new.
 unsigned int TNMArea::FindOrAddVertIndex(const TVector& v) // FUNCTION: SHH 0x1089ee60
 {
 
@@ -550,7 +550,7 @@ unsigned int TNMArea::FindOrAddVertIndex(const TVector& v) // FUNCTION: SHH 0x10
 	return vertidx;
 }
 
-
+// Adds an edge, or adds the new face to an equal edge that exists. Warns when that edge already has two faces.
 unsigned short TNMArea::FindOrAddEdgeIndex(const TNMEdge& e) // FUNCTION: SHH 0x1089ef50
 {
 	if (e.m_areaface[0].m_area == 0 && (e.m_areaface[0].m_face == 0 || e.m_areaface[1].m_face == 18))
@@ -583,9 +583,9 @@ unsigned short TNMArea::FindOrAddEdgeIndex(const TNMEdge& e) // FUNCTION: SHH 0x
 
 
 
-
-
-
+// Builds the area from a triangle list, leaving out triangles that are not marked as nav mesh. Vertices, edges
+// and attributes that are equal are shared, which is how neighboring triangles become connected. edgeopts has
+// one entry for each triangle side.
 void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVerts, TArray<TSurfaceOptions>& faceopts, TArray<TEdgeOptions>& edgeopts) // FUNCTION: SHH 0x1089f120
 {
 	TArray<TNMFace>& areaFaces = m_FaceList;
@@ -795,8 +795,8 @@ void TNMArea::BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVe
 
 
 
-
-
+// Copies the navigation flags and the character disallow flags from the surface options. The other members are
+// left uninitialized.
 inline TNMFaceAtr::TNMFaceAtr(TSurfaceOptions& surfaceopt)
 {
 	for (int i = 0; i < surfaceopt.m_NavFaceFlags.Length(); ++i)
@@ -810,7 +810,7 @@ inline TNMFaceAtr::TNMFaceAtr(TSurfaceOptions& surfaceopt)
 			m_DisallowCharFlags.Set(i);
 	}
 }
-
+// Copies the navigation flags, the path cost and the link name from the edge options.
 inline TNMEdgeAtr::TNMEdgeAtr(TEdgeOptions& edgeopt)
 {
 	for (int i = 0; i < edgeopt.m_NavEdgeFlags.Length(); ++i)
@@ -822,7 +822,7 @@ inline TNMEdgeAtr::TNMEdgeAtr(TEdgeOptions& edgeopt)
 }
 
 
-
+// Starts enabled, without edges or an attribute. FLT_MIN marks a center that has not been worked out yet.
 inline TNMFace::TNMFace()
 	: m_nFaceAtrIdx(TNMEdge::INVALID_INDEX), m_center(FLT_MIN, FLT_MIN, FLT_MIN),
 	  m_faceFlags(0), m_fBlockerStatusChangeTime(0.0f)
@@ -839,19 +839,19 @@ inline TNMFace::TNMFace()
 
 
 
-
+// Grows the box until it includes the other box.
 inline void TBoundBox::Add(const TBoundBox& bb)
 {
 	AddPoint(TVector(bb.m_vMin));
 	AddPoint(TVector(bb.m_vMax));
 }
-
+// Moves each side of the box outward by vInflate.
 inline void TBoundBox::Inflate(const TVector& vInflate)
 {
 	m_vMin -= TVectorP(vInflate);
 	m_vMax += TVectorP(vInflate);
 }
-
+// Returns true when the point is inside the box as seen from above. fExtend widens the box on all sides.
 inline bool TBoundBox::Contains2D_XZ(const TVector& vPoint, float fExtend) const
 {
 	return vPoint.x >= m_vMin.x - fExtend && vPoint.x <= m_vMax.x + fExtend
@@ -861,7 +861,7 @@ inline bool TBoundBox::Contains2D_XZ(const TVector& vPoint, float fExtend) const
 
 
 
-
+// Returns true when two face attributes have equal settings, so that faces can share one of them.
 inline bool operator==(const TNMFaceAtr& fa1, const TNMFaceAtr& fa2)
 {
 	bool bEqual = false;

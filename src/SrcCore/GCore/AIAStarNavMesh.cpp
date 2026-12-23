@@ -36,7 +36,7 @@
 
 
 
-
+// Clears the node's search costs, list links, ID and flags. The link to its path node is kept.
 void TAIAStarNodeNavMesh::Reset() // FUNCTION: SHH 0x105d91c0
 {
 	TAIAStarNodeBase::Reset();
@@ -44,7 +44,7 @@ void TAIAStarNodeNavMesh::Reset() // FUNCTION: SHH 0x105d91c0
 
 	m_Flags = 0;
 }
-
+// Returns the authored cost of the nav mesh edge plus its current heat penalty.
 float TAIAStarNodeNavMesh::GetCost() // FUNCTION: SHH 0x105d91f0
 {
 	ASSERT(m_pPathNode);
@@ -58,26 +58,26 @@ float TAIAStarNodeNavMesh::GetCost() // FUNCTION: SHH 0x105d91f0
 
 
 
-
+// Starts without a map and without a destination.
 TAIAStarGoalNavMesh::TAIAStarGoalNavMesh() // FUNCTION: SHH 0x105d9250
 {
 	m_pMap = 0;
 	m_destNodeID = (unsigned int)-1;
 }
-
+// Nothing to release: the goal does not own its map.
 TAIAStarGoalNavMesh::~TAIAStarGoalNavMesh() // FUNCTION: SHH 0x105d9280
 {
 }
 
 
-
+// Sets the path node that the search must reach.
 void TAIAStarGoalNavMesh::SetDestNode(unsigned int destNodeID) // FUNCTION: SHH 0x105d92a0
 {
 	m_destNodeID = destNodeID;
 }
 
 
-
+// Asks the map's neighbor callback for the estimated distance to the goal. Returns 0 if there is no callback.
 float TAIAStarGoalNavMesh::GetHeuristicDistance(TAIAStarNodeNavMesh* pNode) // FUNCTION: SHH 0x105d92c0
 {
 
@@ -91,9 +91,9 @@ float TAIAStarGoalNavMesh::GetHeuristicDistance(TAIAStarNodeNavMesh* pNode) // F
 	return fDist;
 }
 
-
-
-
+// Returns the cost of a step between two nodes: the cost of the node being left plus the distance, scaled by
+// 1/12 (inches to feet). With PATHTYPE_PenalizeUnsafe, a step that passes within 10 feet of the target
+// character costs 100 times as much, unless the AI is that close already.
 float TAIAStarGoalNavMesh::GetActualCost(TAI* pAI, TAIAStarNodeNavMesh* pNode, TAIAStarNodeNavMesh* pNeighbor) // FUNCTION: SHH 0x105d9320
 {
 
@@ -131,8 +131,8 @@ float TAIAStarGoalNavMesh::GetActualCost(TAI* pAI, TAIAStarNodeNavMesh* pNode, T
 	return fCost;
 }
 
-
-
+// Lets the neighbor callback decide whether the search is over; without one, it ends at the destination node.
+// It also ends when there are no open nodes left (null pNode).
 bool TAIAStarGoalNavMesh::IsSearchFinished(TAIAStarNodeNavMesh* pNode) // FUNCTION: SHH 0x105d9420
 {
 
@@ -171,20 +171,20 @@ bool TAIAStarGoalNavMesh::IsSearchFinished(TAIAStarNodeNavMesh* pNode) // FUNCTI
 
 
 
-
+// Starts without nodes, callbacks or start node. The nodes are created by UpdatePathData().
 TAIAStarMapNavMesh::TAIAStarMapNavMesh() // FUNCTION: SHH 0x105d9490
 	: m_pNeighborCallback(0), m_pCallbackData(0), m_pCallbackFn(0), m_ePathType(PATHTYPE_Standard), m_startNodeID((unsigned int)-1)
 {
 }
 
-
+// Frees the search nodes.
 TAIAStarMapNavMesh::~TAIAStarMapNavMesh() // FUNCTION: SHH 0x105d94f0
 {
 	Reset();
 
 
 }
-
+// Frees the search nodes, so that the next UpdatePathData() builds them again.
 void TAIAStarMapNavMesh::Reset() // FUNCTION: SHH 0x105d9550
 {
 	m_dNodes.Reset();
@@ -193,8 +193,8 @@ void TAIAStarMapNavMesh::Reset() // FUNCTION: SHH 0x105d9550
 }
 
 
-
-
+// Creates one search node for every nav mesh path node, if that has not been done yet. With bResetAll, the
+// global path node list is thrown away and generated again first.
 void TAIAStarMapNavMesh::UpdatePathData(bool bResetAll) // FUNCTION: SHH 0x105d9570
 {
 	if (bResetAll)
@@ -235,7 +235,7 @@ void TAIAStarMapNavMesh::UpdatePathData(bool bResetAll) // FUNCTION: SHH 0x105d9
 }
 
 
-
+// Returns how many other path nodes this one connects to, at most 4.
 int TAIAStarMapNavMesh::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodeNavMesh* pNode) // FUNCTION: SHH 0x105d9680
 {
 
@@ -244,8 +244,8 @@ int TAIAStarMapNavMesh::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodeNavMesh* pNod
 	return unk1->m_nNumConnections;
 }
 
-
-
+// Returns the ID of a neighbor as chosen by the neighbor callback, or -1 if it is refused or there is no
+// callback.
 unsigned int TAIAStarMapNavMesh::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMesh* pNode, int iNeighbor, TAIAStarStorageNavMesh* pStorage) // FUNCTION: SHH 0x105d96a0
 {
 	if (m_pNeighborCallback)
@@ -256,8 +256,8 @@ unsigned int TAIAStarMapNavMesh::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMesh*
 }
 
 
-
-
+// Clears the flags in dwMask on a node, then sets those in dwFlags. The search uses 1 for the open list and 2
+// for the closed list.
 void TAIAStarMapNavMesh::SetAStarFlags(unsigned int nodeID, unsigned int dwFlags, unsigned int dwMask) // FUNCTION: SHH 0x105d96e0
 {
 
@@ -271,7 +271,7 @@ void TAIAStarMapNavMesh::SetAStarFlags(unsigned int nodeID, unsigned int dwFlags
 }
 
 
-
+// Returns the open (1) and closed (2) list flags of a node, or 0 for the invalid ID -1.
 unsigned int TAIAStarMapNavMesh::GetAStarFlags(unsigned int nodeID) // FUNCTION: SHH 0x105d9730
 {
 
@@ -289,7 +289,7 @@ unsigned int TAIAStarMapNavMesh::GetAStarFlags(unsigned int nodeID) // FUNCTION:
 }
 
 
-
+// Returns the world position of a path node, which is the middle of its nav mesh edge.
 const TVector& TAIAStarMapNavMesh::GetNodePosition(unsigned int nodeID) const // FUNCTION: SHH 0x105d9770
 {
 
@@ -300,7 +300,7 @@ const TVector& TAIAStarMapNavMesh::GetNodePosition(unsigned int nodeID) const //
 }
 
 
-
+// Returns the search node with this ID. The ID is an index into the path node list and must be valid.
 TAIAStarNodeNavMesh* TAIAStarMapNavMesh::GetNodeByID(unsigned int nodeID) // FUNCTION: SHH 0x105d97a0
 {
 	return &m_dNodes[nodeID];
@@ -308,14 +308,14 @@ TAIAStarNodeNavMesh* TAIAStarMapNavMesh::GetNodeByID(unsigned int nodeID) // FUN
 }
 
 
-
-
+// Reports a neighbor that was just opened, or reached again by a cheaper path, to the node callback if one is
+// set.
 void TAIAStarMapNavMesh::FinalizeNeighbor(TAIAStarNodeNavMesh* pAStarNodeChild) // FUNCTION: SHH 0x105d97c0
 {
 	if (m_pCallbackFn) m_pCallbackFn(pAStarNodeChild, m_pCallbackData);
 }
 
-
+// Counts the nodes touched by the current search; the path finder gives up above a limit.
 void TAIAStarMapNavMesh::VisitedNode(TAIAStarNodeNavMesh* pAStarNode) // FUNCTION: SHH 0x105d97f0
 {
 
@@ -326,7 +326,7 @@ void TAIAStarMapNavMesh::VisitedNode(TAIAStarNodeNavMesh* pAStarNode) // FUNCTIO
 }
 
 
-
+// Remembers the search that this storage works for.
 void TAIAStarStorageNavMesh::InitAStarStoragePlanner(TAIAStarNavMesh* pAStarNM) // FUNCTION: SHH 0x105d9810
 {
 	m_pAIAStarNM = pAStarNM;
@@ -341,7 +341,7 @@ void TAIAStarStorageNavMesh::InitAStarStoragePlanner(TAIAStarNavMesh* pAStarNM) 
 
 
 
-
+// Returns the map's node for this ID, cleared for use in the current search. Nothing is allocated.
 TAIAStarNodeNavMesh* TAIAStarStorageNavMesh::CreateAStarNode(unsigned int AStarNodeID) // FUNCTION: SHH 0x105d9830
 {
 
@@ -364,7 +364,7 @@ TAIAStarNodeNavMesh* TAIAStarStorageNavMesh::CreateAStarNode(unsigned int AStarN
 
 
 
-
+// Clears the node. The map owns it, so it is not freed.
 void TAIAStarStorageNavMesh::DestroyAStarNode(TAIAStarNodeNavMesh* pAStarNode) // FUNCTION: SHH 0x105d9870
 {
 
@@ -378,8 +378,8 @@ void TAIAStarStorageNavMesh::DestroyAStarNode(TAIAStarNodeNavMesh* pAStarNode) /
 
 
 
-
-
+// Removes the open and closed marks from every node on the two search lists, without taking the nodes off the
+// lists.
 void TAIAStarStorageNavMesh::ClearVisitedNodeFlags() // FUNCTION: SHH 0x105d9890
 {
 	TAIAStarNodeNavMesh* pNode = m_pClosedListHead;
@@ -400,10 +400,10 @@ void TAIAStarStorageNavMesh::ClearVisitedNodeFlags() // FUNCTION: SHH 0x105d9890
 
 
 
-
-
-
-
+// Returns the ID of the neighbor if this AI can walk there, otherwise -1. Refused are border edges of the nav
+// mesh, edges that may not be climbed in that direction, faces closed to this character and faces blocked by an
+// object. PATHTYPE_DenyUnsafe also refuses steps close to the target, unless the AI is close to it already.
+// Once more than 800 nodes are visited, every neighbor is refused.
 unsigned int TAIAStarMapNavMeshPathFind::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMesh* pNode, int iNeighbor, TAIAStarStorageNavMesh* pStorage) // FUNCTION: SHH 0x105d98f0
 {
 
@@ -572,8 +572,8 @@ unsigned int TAIAStarMapNavMeshPathFind::GetAStarNeighbor(TAI* pAI, TAIAStarNode
 
 
 
-
-
+// Returns the distance to the destination node measured along the three axes and added up, scaled by 1/12
+// (inches to feet).
 float TAIAStarGoalNavMeshPathFind::GetHeuristicDistance(TAIAStarNodeNavMesh* pNode) // FUNCTION: SHH 0x105da160
 {
 
@@ -603,8 +603,8 @@ float TAIAStarGoalNavMeshPathFind::GetHeuristicDistance(TAIAStarNodeNavMesh* pNo
 
 
 
-
-
+// Ends the search at the destination node, or as soon as it reaches any edge of the face that contains the
+// goal. Also ends when there are no open nodes left (null pNode).
 bool TAIAStarGoalNavMeshPathFind::IsSearchFinished(TAIAStarNodeNavMesh* pNode) // FUNCTION: SHH 0x105da300
 {
 

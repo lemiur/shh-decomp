@@ -61,8 +61,8 @@ struct DecalWorkData
 
 
 
-
-
+// One triangle of level geometry while a decal is being cut out of it, with its three vertices unpacked to
+// floats.
 struct WorkFace
 {
 	struct Vertex
@@ -88,7 +88,7 @@ struct WorkFace
 	TVector m_binormal;
 	unsigned char m_decalSetIndex;
 };
-
+// A shared buffer of up to 3072 finished vertices, filled by the one decal that is being built at the moment.
 struct DecalVertexPool
 {
 	struct Vertex
@@ -168,19 +168,19 @@ static DecalVertexPool s_VertexScratchPool;
 
 
 #include "Geometry/RndImm.h"
-
+// Returns the largest of three values.
 float Max3(float a, float b, float c) // FUNCTION: SHH 0x111029e0
 {
 	return MathMax(MathMax(a, b), c);
 
 }
-
+// Returns the smallest of three values.
 float Min3(float a, float b, float c) // FUNCTION: SHH 0x11102a40
 {
 	return MathMin(MathMin(a, b), c);
 
 }
-
+// Returns true if two spheres overlap; spheres that only touch don't count.
 bool SpheresIntersect(const TVector& v1, const TVector& v2, float r1, float r2) // FUNCTION: SHH 0x11102aa0
 {
 	return (v1 - v2).LengthSquared() < r1 * r1 + 2.0 * r1 * r2 + r2 * r2;
@@ -224,7 +224,7 @@ bool SpheresIntersect(const TVector& v1, const TVector& v2, float r1, float r2) 
 
 
 
-
+// A fixed array of 512 bits that records which parts of a mesh a decal can touch.
 struct VisibilityArray
 {
 	static const int BankCount = 16;
@@ -244,14 +244,14 @@ private:
 
 
 
-
+// Sets all bits to false. The count of pushed values is kept, so a later Push goes on after the last one.
 inline void VisibilityArray::Clear() // FUNCTION: SHH 0x1110bb80
 {
 	for (int i = 0; i < BankCount; ++i)
 		m_Data[i] = 0;
 }
 
-
+// Appends a value; returns false if all 512 places are taken.
 inline bool VisibilityArray::Push(bool value)
 {
 	if (m_Used >= Capacity)
@@ -260,7 +260,7 @@ inline bool VisibilityArray::Push(bool value)
 	++m_Used;
 	return true;
 }
-
+// Sets one bit. An index beyond the last bit is ignored.
 inline void VisibilityArray::Set(unsigned int index, bool value) // FUNCTION: SHH 0x1110b4c0
 {
 
@@ -279,8 +279,8 @@ inline void VisibilityArray::Set(unsigned int index, bool value) // FUNCTION: SH
 
 
 
-
-
+// Returns one bit. An index beyond the last bit returns true, so that whatever the array has no room for still
+// counts as visible.
 inline bool VisibilityArray::Get(unsigned int index) // FUNCTION: SHH 0x1110bbd0
 {
 
@@ -290,7 +290,7 @@ inline bool VisibilityArray::Get(unsigned int index) // FUNCTION: SHH 0x1110bbd0
 	int remainder = index - bank * 32;
 	return (m_Data[bank] & (1U << remainder)) != 0;
 }
-
+// Checks Push, Set, Get and Clear, including an index that is out of range, with asserts.
 inline void VisibilityArray::UnitTest() // FUNCTION: SHH 0x1110ac80
 {
 	VisibilityArray a;
@@ -455,8 +455,8 @@ inline void VisibilityArray::UnitTest() // FUNCTION: SHH 0x1110ac80
 
 
 
-
-
+// Creates the agent with one input list and no output lists. Also logs how much memory decals take and runs the
+// unit test of VisibilityArray.
 TRndDecalAgent::TRndDecalAgent() // FUNCTION: SHH 0x11102b00
 {
 	InitLists(1, 0, 1);
@@ -475,7 +475,7 @@ TRndDecalAgent::TRndDecalAgent() // FUNCTION: SHH 0x11102b00
 
 
 }
-
+// Releases only the members. Decals that are still alive stay in the decal interface's shared array.
 TRndDecalAgent::~TRndDecalAgent() // FUNCTION: SHH 0x11102bd0
 {
 
@@ -484,9 +484,9 @@ TRndDecalAgent::~TRndDecalAgent() // FUNCTION: SHH 0x11102bd0
 
 }
 
-
-
-
+// Runs once per frame: builds the geometry of at most two new decals, ages all of them, and adds the live ones
+// to the input list for rendering. A decal fades out at the end of its life and is removed when its time is up
+// or its geometry can't be built.
 void TRndDecalAgent::Execute() // FUNCTION: SHH 0x11102c30
 {
 
@@ -654,7 +654,7 @@ void TRndDecalAgent::Execute() // FUNCTION: SHH 0x11102c30
 
 }
 
-
+// Returns the lightmap of the model that owns the geometry, or an empty resource if it isn't lightmapped.
 static inline TResource<TRndTexture> GetGeometryLightmap(TRndGeometry* pRenderable) // FUNCTION: SHH 0x11104ad0 static GetGeometryLightmap
 {
 	if (!pRenderable->GetLightmappedSortFlag())
@@ -675,12 +675,12 @@ static inline TResource<TRndTexture> GetGeometryLightmap(TRndGeometry* pRenderab
 
 
 }
-
+// Removes all decals.
 void TRndDecalAgent::OnMapUnload() // FUNCTION: SHH 0x11103370
 {
 	ClearDecals();
 }
-
+// Interpolates the clipped vertices over the triangle and fades those whose normal is near the angle limit.
 void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFace& face, WorkFace::Vertex* vertices, const int vertexCount) // FUNCTION: SHH 0x11103380
 {
 
@@ -837,8 +837,8 @@ void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFa
 
 
 
-
-
+// Finds out which of the mesh's small bounding boxes touch the decal's box and records it in visibilityCache.
+// Returns false if none does, so the mesh can be skipped. A mesh without such boxes counts as one visible box.
 bool CheckGeometryMiniBoundingBoxes(TTRndMiniBBox** miniBBoxes, unsigned int& numMiniBBoxes, TRndGeometry* geometry, TRndDecalInterface::TDecal& decal, TBoundBox& decalBoundingBox, VisibilityArray& visibilityCache) // FUNCTION: SHH 0x11104480
 {
 
@@ -878,8 +878,8 @@ bool CheckGeometryMiniBoundingBoxes(TTRndMiniBBox** miniBBoxes, unsigned int& nu
 	return true;
 }
 
-
-
+// Computes the directions on the triangle in which the decal's texture coordinates grow, for normal mapping.
+// Also sets the decal texture coordinates of the three corners.
 void CalculateTangentAndBinormal(const TRndDecalInterface::TDecal& decal, WorkFace& face) // FUNCTION: SHH 0x111046b0
 {
 
@@ -922,8 +922,8 @@ void CalculateTangentAndBinormal(const TRndDecalInterface::TDecal& decal, WorkFa
 }
 
 
-
-
+// Returns the decal's data set for the lightmap that this geometry uses, starting a new one if necessary.
+// Returns null if the decal has already used all five sets.
 TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRndDecalInterface::TDecal& decal) // FUNCTION: SHH 0x11104a40
 {
 	TResource<TRndTexture> pLightmapTexture = GetGeometryLightmap(geometry);
@@ -954,9 +954,9 @@ TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRnd
 }
 
 
-
-
-
+// Looks up where the mesh's vertex streams hold position, normal, ambient light and lightmap coordinates.
+// Returns false if the mesh has more than eight streams or lacks a position or normal. The last texture
+// coordinate set found is taken as the lightmap's.
 bool ReadVertexComponentOffsets(DecalWorkData& workData, const TRndGeometry* geometry) // FUNCTION: SHH 0x11104b50
 {
 	workData.numberOfStreams = geometry->GetNumVtxStreams();
@@ -1029,8 +1029,8 @@ bool ReadVertexComponentOffsets(DecalWorkData& workData, const TRndGeometry* geo
 
 
 
-
-
+// Reads the three corner positions of a triangle from the locked vertex buffers, computes the face normal, and
+// remembers where each vertex starts in every stream.
 void ReadFaceVertexPositionsAndBases(const DecalWorkData& workData, WorkFace& face, unsigned char** vertexBuffers) // FUNCTION: SHH 0x11104d80
 {
 	for (int i = 0; i < workData.numberOfStreams; ++i)
@@ -1055,8 +1055,8 @@ void ReadFaceVertexPositionsAndBases(const DecalWorkData& workData, WorkFace& fa
 	face.m_faceNormal.Normalize();
 }
 
-
-
+// Returns true if the triangle doesn't face the decal squarely enough to receive it. With
+// m_includeNegativeTolerance, triangles that face the opposite way are accepted as well.
 bool AngleCullTriangle(const TRndDecalInterface::TDecal& decal, const WorkFace& face) // FUNCTION: SHH 0x11104f50
 {
 	float faceDotNormal = face.m_faceNormal ^ -decal.m_decalMatrix.rz;
@@ -1068,8 +1068,8 @@ bool AngleCullTriangle(const TRndDecalInterface::TDecal& decal, const WorkFace& 
 }
 
 
-
-
+// Returns true if the triangle's bounding sphere doesn't reach the decal's bounding sphere, so the triangle can
+// be skipped.
 bool SphereCullTriangle(const DecalWorkData& workData, const WorkFace& face) // FUNCTION: SHH 0x11105060
 {
 	TVector min;
@@ -1105,8 +1105,8 @@ bool SphereCullTriangle(const DecalWorkData& workData, const WorkFace& face) // 
 
 
 
-
-
+// Unpacks the normals, ambient light and lightmap coordinates of a triangle's corners. The ambient colour
+// becomes white if the mesh has none; other missing components are left unset.
 void ReadFaceVertexComponents(const DecalWorkData& workData, WorkFace& face) // FUNCTION: SHH 0x11105270
 {
 
@@ -1204,8 +1204,8 @@ void ReadFaceVertexComponents(const DecalWorkData& workData, WorkFace& face) // 
 	}
 }
 
-
-
+// Cuts a triangle down to the part inside the decal's box. Only positions are written to targetBuffer.
+// finalNumberOfVertices is 0 if nothing is left.
 void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace::Vertex* targetBuffer, unsigned int& finalNumberOfVertices) // FUNCTION: SHH 0x11105620
 {
 	WorkFace::Vertex aBuffer[DecalWorkData::sizeOfClipedVertexBuffer * 3];
@@ -1306,8 +1306,8 @@ void ClipTriangles(const DecalWorkData& workData, const WorkFace& face, WorkFace
 	}
 }
 
-
-
+// Collects the static level triangles inside the decal's box and puts the clipped pieces into the shared vertex
+// pool. Returns false if the pool or the decal's lightmap sets run out.
 bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal) // FUNCTION: SHH 0x11105cb0
 {
 
@@ -1768,9 +1768,9 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 
 
 
-
-
-
+// Builds the renderable geometry for one data set of a decal from its vertices in the shared pool. It sends
+// only the components that the material's vertex format has. Returns null if the set is empty or the geometry
+// can't be created and filled.
 TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalDataSet& decalDataSet, TResource<TRndMaterial> rndMaterial) // FUNCTION: SHH 0x11108b20
 {
 	if (decalDataSet.m_TriangleCount == 0)
@@ -1916,7 +1916,7 @@ TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalData
 
 
 // Compiler-generated in this object:
-
+// Packs a vertex into the pool, with clamped texture coordinates; returns false if the pool is full.
 bool DecalVertexPool::AddVertex(WorkFace::Vertex& vertex) // FUNCTION: SHH 0x1110b760
 {
 	if (m_UsedVertexCount >= s_MaxVertices)
@@ -1951,7 +1951,7 @@ bool DecalVertexPool::AddVertex(WorkFace::Vertex& vertex) // FUNCTION: SHH 0x111
 
 	return true;
 }
-
+// Starts without vertex streams and with all vertex sizes at 0.
 DecalWorkData::DecalWorkData() : numberOfStreams(-1) // FUNCTION: SHH 0x1110bc30
 {
 	for (int i = 0; i < 8; ++i) { vertexSizes[i] = 0; }

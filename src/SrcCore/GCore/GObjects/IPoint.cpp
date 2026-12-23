@@ -21,19 +21,19 @@ IPoint::IPoint() // FUNCTION: SHH 0x1046b900
 IPoint::~IPoint() // FUNCTION: SHH 0x1046b930
 {
 }
-
+// Draws the point in the editor, with an arrow along its z axis if Use Direction is set.
 void IPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1046b950
 {
 	if (m_bShowDirection)
 		dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
-
+// Names the icon that the editor draws for a point.
 const char* IPoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1046ba50
 {
 	return "Point";
 }
-
+// Exposes whether to show the point's direction, and the settings shared by all objects.
 void IPoint::Prop_Serialize() // FUNCTION: SHH 0x1046ba60
 {
 	GetClassScriptDef()->Prop_AddBool("Use Direction", m_bShowDirection, 0)->SetHelpText("Show the Z Axis.")->nSlayEdPropType = 2;
@@ -43,27 +43,27 @@ void IPoint::Prop_Serialize() // FUNCTION: SHH 0x1046ba60
 INSTANCE_IMPLEMENT(IPointWarp, IPoint) // FUNCTION: SHH 0x1046bab0 // FUNCTION: SHH 0x1046bac0 // FUNCTION: SHH 0x1046bad0 // FUNCTION: SHH 0x1046bae0 // FUNCTION: SHH 0x1046baf0
 
 int IPointWarp::iMarker = 0;
-
+// Starts without a warp index, so that one is chosen at run time.
 IPointWarp::IPointWarp() // FUNCTION: SHH 0x1046bb30
 {
 	m_index = -1;
 }
-
+// Nothing to release beyond the members.
 IPointWarp::~IPointWarp() // FUNCTION: SHH 0x1046bbb0
 {
 }
-
+// Always draws the direction that the warp point faces in the editor.
 void IPointWarp::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1046bc20
 {
 	IPoint::SlayEd_QueryDrawInfo(dList);
 	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
 }
-
+// Gives warp points the same editor icon as ordinary points.
 const char* IPointWarp::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1046bd10
 {
 	return "Point";
 }
-
+// Exposes the warp point's description, index and the objects to trigger when it is used.
 void IPointWarp::Prop_Serialize() // FUNCTION: SHH 0x1046bd20
 {
 	IPoint::Prop_Serialize();
@@ -71,7 +71,7 @@ void IPointWarp::Prop_Serialize() // FUNCTION: SHH 0x1046bd20
 	GetClassScriptDef()->Prop_AddInt("Index", m_index, 0, -1, 10000)->SetHelpText("This is the warp index of this object.  -1 means it will be dynamically chosen at run-time");
 	GetClassScriptDef()->Prop_AddInstPtrList("Triggers", m_dTriggerList, 256, 0)->SetHelpText("The list to trigger when this warp point is used.");
 }
-
+// Lists the warp points that are not hidden, sorted by index. Those without an index get the lowest free ones.
 void IPointWarp::GetList(TArray<IPointWarp::TWarpData>& dList) // FUNCTION: SHH 0x1046bdd0
 {
 	dList.Clear();
@@ -121,7 +121,7 @@ void IPointWarp::GetList(TArray<IPointWarp::TWarpData>& dList) // FUNCTION: SHH 
 		dUnassigned.Remove(0);
 	}
 }
-
+// Returns the warp point with the lowest index and starts cycling from there, or null if none exist.
 IPointWarp* IPointWarp::First() // FUNCTION: SHH 0x1046c1a0 // Awaiting comparison of the warp list and its unwind handlers.
 {
 	TArray<TWarpData> dList;
@@ -133,7 +133,7 @@ IPointWarp* IPointWarp::First() // FUNCTION: SHH 0x1046c1a0 // Awaiting comparis
 	iMarker = dList[0].index;
 	return dList[0].pData;
 }
-
+// Moves on to the next warp point, going back to the first after the last. Returns null if none exist.
 IPointWarp* IPointWarp::Next() // FUNCTION: SHH 0x1046c280
 {
 	TArray<TWarpData> dList;
@@ -155,7 +155,7 @@ IPointWarp* IPointWarp::Next() // FUNCTION: SHH 0x1046c280
 	iMarker = dList[0].index;
 	return dList[0].pData;
 }
-
+// Moves back to the previous warp point, going from the first to the last. Returns null if none exist.
 IPointWarp* IPointWarp::Prev() // FUNCTION: SHH 0x1046c410
 {
 	TArray<TWarpData> dList;
@@ -177,7 +177,7 @@ IPointWarp* IPointWarp::Prev() // FUNCTION: SHH 0x1046c410
 	iMarker = dList[0].index;
 	return dList[0].pData;
 }
-
+// Returns the warp point with this index, or null if there is none.
 IPointWarp* IPointWarp::Get(int idx) // FUNCTION: SHH 0x1046c5b0
 {
 	TArray<TWarpData> dList;
@@ -192,7 +192,7 @@ IPointWarp* IPointWarp::Get(int idx) // FUNCTION: SHH 0x1046c5b0
 	}
 	return 0;
 }
-
+// Teleports the player to a warp point and fires that point's triggers.
 void IPointWarp::WarpTo(IPointWarp* pTarget) // FUNCTION: SHH 0x1046c6a0 // The trigger-loop locals occupy different stack slots.
 {
 	if (!pTarget)
@@ -214,7 +214,7 @@ void IPointWarp::WarpTo(IPointWarp* pTarget) // FUNCTION: SHH 0x1046c6a0 // The 
 }
 
 INSTANCE_IMPLEMENT(IPointSpawnPlayer, IPoint) // FUNCTION: SHH 0x1046c760 // FUNCTION: SHH 0x1046c770 // FUNCTION: SHH 0x1046c780 // FUNCTION: SHH 0x1046c790 // FUNCTION: SHH 0x1046c7a0
-
+// Starts without triggers or a player, and places the player on the ground below the point.
 IPointSpawnPlayer::IPointSpawnPlayer() // FUNCTION: SHH 0x1046c7e0
 	: m_bSnapToGround(true)
 {
@@ -222,7 +222,7 @@ IPointSpawnPlayer::IPointSpawnPlayer() // FUNCTION: SHH 0x1046c7e0
 	m_pPlayer = 0;
 	managerFlags |= MANAGERFLAG_UNK80;
 }
-
+// Shows itself if hidden, and claims the player if this is the point where the level should start.
 bool IPointSpawnPlayer::Init() // FUNCTION: SHH 0x1046c940
 {
 	if (!IObject::Init())
@@ -236,7 +236,7 @@ bool IPointSpawnPlayer::Init() // FUNCTION: SHH 0x1046c940
 
 	return true;
 }
-
+// If the player spawns here, moves him to this point, on the ground if set, and fires the triggers.
 void IPointSpawnPlayer::InitInLevel() // FUNCTION: SHH 0x1046c9b0
 {
 	if (m_pPlayer)
@@ -253,12 +253,12 @@ void IPointSpawnPlayer::InitInLevel() // FUNCTION: SHH 0x1046c9b0
 			SendTrigger(m_dInitialTriggerList[i], false);
 	}
 }
-
+// Returns the character to place here, which is the current player.
 ICharacter* IPointSpawnPlayer::GetPlayerToSpawn() const // FUNCTION: SHH 0x1046cbb0
 {
 	return rtti_cast<ICharacter>(TGO::GetPlayer());
 }
-
+// Names the game variable that holds the ID of the spawn point to use.
 TIDString IPointSpawnPlayer::GetSpawnVariableName() const // FUNCTION: SHH 0x1046cbd0
 {
 	return TIDStringLiteral("Checkpoint");
@@ -292,10 +292,10 @@ TIDString IPointSpawnPlayer::GetSpawnVariableName() const // FUNCTION: SHH 0x104
 
 
 
-
-
-
-
+// Returns whether the player should start here; never when default spawning is disabled. A spawn index from the
+// startup parameters comes first, then the Checkpoint variable, then the level's default point. If the level
+// has no default, the first point that is asked becomes it. One demo mode always uses a fixed point in
+// M07_Descent.
 bool IPointSpawnPlayer::ShouldSpawnPlayer() const // FUNCTION: SHH 0x1046cc10
 {
 	if (TGO::DisableDefaultPlayerSpawn())
@@ -356,7 +356,7 @@ bool IPointSpawnPlayer::ShouldSpawnPlayer() const // FUNCTION: SHH 0x1046cc10
 
 	return false;
 }
-
+// Marks the player for this point and hands over its triggers, light effects and character variation.
 void IPointSpawnPlayer::SpawnPlayer(ICharacter* pPlayer) // FUNCTION: SHH 0x1046d0f0
 {
 	ASSERTMSG(pPlayer, TErrorString("IPointSpawnPlayer %s attempt to spawn a null character", m_instanceName.ToCharPtr()));
@@ -396,7 +396,7 @@ void IPointSpawnPlayer::SpawnPlayer(ICharacter* pPlayer) // FUNCTION: SHH 0x1046
 	TGameLoadLog::Message(TString("Spawning player at ISpawnPointPlayer %d", GetID()).GetBufPtr());
 
 }
-
+// Draws the direction and lines to the triggers for level start and spawning in the editor.
 void IPointSpawnPlayer::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1046d350
 {
 	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
@@ -406,12 +406,12 @@ void IPointSpawnPlayer::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) /
 		dList.Add(new TInstRenderDataLink(this, m_pSpawnTrigger, TRGB(0.25f, 0.25f, 0.25f), true, 1.0f, false));
 	IPoint::SlayEd_QueryDrawInfo(dList);
 }
-
+// Names the icon that the editor draws for a player spawn point.
 const char* IPointSpawnPlayer::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1046d7f0
 {
 	return "Spawn";
 }
-
+// Exposes the death, spawn and start triggers, character variation and whether to snap to the ground.
 void IPointSpawnPlayer::Prop_Serialize() // FUNCTION: SHH 0x1046d800
 {
 	IPoint::Prop_Serialize();

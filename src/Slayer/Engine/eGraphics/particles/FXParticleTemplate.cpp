@@ -34,7 +34,7 @@ TFXParticleTemplate* TFXParticleTemplate::s_pTempPtr = 0;
 
 
 
-
+// Defaults to white particles that live for 2 seconds and start at a random angle.
 TFXParticleCreationParams::TFXParticleCreationParams() // FUNCTION: SHH 0x11013f00
 {
 	enum { MODULATE_RANGE = 2 };
@@ -49,7 +49,7 @@ TFXParticleCreationParams::TFXParticleCreationParams() // FUNCTION: SHH 0x11013f
 TFXParticleCreationParams::~TFXParticleCreationParams() // FUNCTION: SHH 0x11014090
 {
 }
-
+// Reads or writes the start settings. For old files the colour count is guessed from the colour table.
 void TFXParticleCreationParams::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x110140b0
 {
 	m_ParticleLifespan.Serialize(aArchive);
@@ -114,8 +114,8 @@ void TFXParticleCreationParams::Serialize(TArchive& aArchive) // FUNCTION: SHH 0
 
 
 
-
-
+// Defaults to additive blending, size 5, no weight, a random texture frame and an opacity that rises and falls
+// over the particle's life.
 TFXParticleLivingParams::TFXParticleLivingParams() // FUNCTION: SHH 0x110142f0
 {
 	m_bUseEndColor = false;
@@ -139,11 +139,11 @@ TFXParticleLivingParams::TFXParticleLivingParams() // FUNCTION: SHH 0x110142f0
 	m_specularTint = TRGB(0.0f, 0.0f, 0.0f);
 	m_refractionScale = 0.0f;
 }
-
+// Nothing to release beyond the members.
 TFXParticleLivingParams::~TFXParticleLivingParams() // FUNCTION: SHH 0x11014600
 {
 }
-
+// Reads or writes the living settings. Files before 0xB000F have no light settings and lose flag 0x2000.
 void TFXParticleLivingParams::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11014610
 {
 	m_Alpha.Serialize(aArchive);
@@ -206,8 +206,8 @@ void TFXParticleLivingParams::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1
 	}
 }
 
-
-
+// Reads or writes the system lifespan, orientation mode and number of precalculated ticks. Skips two obsolete
+// values in files up to version 0x90030.
 void TFXParticleCommonParams::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11014890
 {
 	if (aArchive.IsReading() && aArchive.version <= 0x90030)
@@ -232,12 +232,12 @@ void TFXParticleCommonParams::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1
 
 
 
-
+// Starts with all counters and averages at zero.
 TFXParticleTemplateProfile::TFXParticleTemplateProfile() // FUNCTION: SHH 0x11014920
 {
 	MemSet(this, 0, sizeof(*this));
 }
-
+// Clears this frame's counters and, if applyData is set, blends them into the running averages first.
 void TFXParticleTemplateProfile::TrackFrame(bool applyData) // FUNCTION: SHH 0x11014940
 {
 	if (!applyData)
@@ -279,37 +279,37 @@ void TFXParticleTemplateProfile::BeginTick() // FUNCTION: SHH 0x11014bf0
 {
 	s_particleProfileTimerStart = TTimerManager::GetClocks();
 }
-
+// Adds the time since BeginTick and the number of living particles to this frame's totals.
 void TFXParticleTemplateProfile::EndTick(int nParticle) // FUNCTION: SHH 0x11014c10
 {
 	m_nMillisecondTick += TTimerManager::GetClocksDeltaAndConvertMs(s_particleProfileTimerStart);
 	++m_nTickCall;
 	m_nTickParticle += nParticle;
 }
-
+// Starts the timer that EndRender reads. Ticking, rendering and emitting all share this one timer.
 void TFXParticleTemplateProfile::BeginRender() // FUNCTION: SHH 0x11014c70
 {
 	s_particleProfileTimerStart = TTimerManager::GetClocks();
 }
-
+// Adds the time since BeginRender and the number of rendered particles to this frame's totals.
 void TFXParticleTemplateProfile::EndRender(int nParticle) // FUNCTION: SHH 0x11014c90
 {
 	m_nMillisecondRender += TTimerManager::GetClocksDeltaAndConvertMs(s_particleProfileTimerStart);
 	++m_nRenderCall;
 	m_nRenderParticle += nParticle;
 }
-
+// Starts the shared timer before new particles are created.
 void TFXParticleTemplateProfile::BeginEmit() // FUNCTION: SHH 0x11014cf0
 {
 	s_particleProfileTimerStart = TTimerManager::GetClocks();
 }
-
+// Adds the time since BeginEmit and the number of created particles to this frame's totals.
 void TFXParticleTemplateProfile::EndEmit(int nParticle) // FUNCTION: SHH 0x11014d10
 {
 	m_nMillisecondEmit += TTimerManager::GetClocksDeltaAndConvertMs(s_particleProfileTimerStart);
 	m_nEmitParticle += nParticle;
 }
-
+// Ends the profile frame of every particle template. Without applyData the counters are only cleared.
 void TFXParticleTemplateProfile::TrackAll(bool applyData) // FUNCTION: SHH 0x11014d50
 {
 	for (TFXParticleTemplate* p = TFXParticleTemplate::s_pGlobalList; p; p = p->m_pNext)
@@ -330,8 +330,8 @@ void TFXParticleTemplateProfile::TrackAll(bool applyData) // FUNCTION: SHH 0x110
 
 
 
-
-
+// Adds the template to the global list used for profiling and sets the default normal and height maps. The
+// third template created is also stored in s_pTempPtr, which nothing reads.
 TFXParticleTemplate::TFXParticleTemplate() // FUNCTION: SHH 0x11014d90
 	: m_TextureFrameWidth(1), m_TextureFrameHeight(1)
 {
@@ -361,7 +361,7 @@ TFXParticleTemplate::TFXParticleTemplate() // FUNCTION: SHH 0x11014d90
 
 
 }
-
+// Removes the template from the global list. Its simulations are not deleted.
 TFXParticleTemplate::~TFXParticleTemplate() // FUNCTION: SHH 0x11014fd0
 {
 
@@ -383,12 +383,12 @@ TFXParticleTemplate::~TFXParticleTemplate() // FUNCTION: SHH 0x11014fd0
 
 
 }
-
+// Registers the load, free and dependency functions for particle templates with the resource manager.
 void TFXParticleTemplate::Setup() // FUNCTION: SHH 0x11015120
 {
 	TResourceManager::RegisterAssetType(RESOURCETYPE_PARTICLE_TEMPLATE, false, ResourceSerialize, 0, ResourceFree, 0, Resource_GetDependencies, 0);
 }
-
+// Loads the textures the template uses. Warns once about each missing texture but always returns true.
 bool TFXParticleTemplate::PreCache() // FUNCTION: SHH 0x11015150
 {
 	m_TextureName.Path_GetName();
@@ -468,7 +468,7 @@ bool TFXParticleTemplate::PreCache() // FUNCTION: SHH 0x11015150
 
 	return true;
 }
-
+// Copies the settings. The simulation chain is shared; loaded textures and frame layout are not copied.
 void TFXParticleTemplate::operator=(const TFXParticleTemplate& CopyFrom) // FUNCTION: SHH 0x11015b00
 {
 	TFXTemplate::Copy(CopyFrom);
@@ -483,7 +483,7 @@ void TFXParticleTemplate::operator=(const TFXParticleTemplate& CopyFrom) // FUNC
 	m_Simulation = CopyFrom.m_Simulation;
 	m_bEnableLightBlooming = CopyFrom.m_bEnableLightBlooming;
 }
-
+// Adds a simulation to the end of the template's chain. Always returns true.
 bool TFXParticleTemplate::AddSimulation(TFXParticleSim* pNewSim) // FUNCTION: SHH 0x11015c40
 {
 	ASSERT(pNewSim);
@@ -508,7 +508,7 @@ bool TFXParticleTemplate::AddSimulation(TFXParticleSim* pNewSim) // FUNCTION: SH
 
 
 
-
+// Removes a simulation from the template's chain and deletes it. Returns false if it is not in the chain.
 bool TFXParticleTemplate::DeleteSimulation(TFXParticleSim* pDeleteSim) // FUNCTION: SHH 0x11015cd0
 {
 	bool bSuccess = false;
@@ -547,12 +547,12 @@ bool TFXParticleTemplate::DeleteSimulation(TFXParticleSim* pDeleteSim) // FUNCTI
 
 
 
-
+// Returns the number of simulations in the template's chain.
 int TFXParticleTemplate::SimulationCount() // FUNCTION: SHH 0x11015d80
 {
 	return TFXParticleSim::CountSims(m_Simulation);
 }
-
+// Reads or writes the template and corrects values of old versions. Writing also lists the textures used.
 void TFXParticleTemplate::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11015da0
 {
 	if (aArchive.IsFileEIFF() || !aArchive.IsReading())
@@ -724,7 +724,7 @@ void TFXParticleTemplate::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11015
 
 
 }
-
+// Loads a template for the resource manager. Warns about an old format from 2500 bytes upwards.
 void* TFXParticleTemplate::ResourceSerialize(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pAppData) // FUNCTION: SHH 0x11016620
 {
 	Mem_PushCategory("Particles", MEMORYGROUP_FX_UI);
@@ -759,12 +759,12 @@ void* TFXParticleTemplate::ResourceSerialize(TArchive& aArchive, int archiveLeng
 
 	return pDst;
 }
-
+// Deletes a particle template for the resource manager.
 void TFXParticleTemplate::ResourceFree(void* pData) // FUNCTION: SHH 0x110167d0
 {
 	delete static_cast<TFXParticleTemplate*>(pData);
 }
-
+// Lists the textures a template file needs without loading it. Finds none before version 0xB0015.
 void TFXParticleTemplate::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x11016810
 {
 
@@ -808,7 +808,7 @@ void TFXParticleTemplate::Resource_GetDependencies(TArchiveReadFile& archive, TA
 
 
 }
-
+// Exposes lifespan, start angle, velocity, direction and intensity of new particles to the editor.
 void TFXParticleCreationParams::GetOptionsList(TOptionsList& options) // FUNCTION: SHH 0x11016a30
 {
 	options.Opt_AddMod("Particle Lifespan", m_ParticleLifespan, -1.0e38f, 1.0e38f, "%0.2f", 0)->SetHelpText(
@@ -829,7 +829,7 @@ void TFXParticleCreationParams::GetOptionsList(TOptionsList& options) // FUNCTIO
 
 	options.Opt_AddMod("Intensity", m_Intensity, -1.0e38f, 1.0e38f, "%0.2f", 0);
 }
-
+// Exposes size, blending, lighting, spin, weight and behaviour flags of living particles to the editor.
 void TFXParticleLivingParams::GetOptionsList(TOptionsList& options) // FUNCTION: SHH 0x11016f20
 {
 	if (m_strBlendModes.Length() == 0)
@@ -899,7 +899,7 @@ void TFXParticleLivingParams::GetOptionsList(TOptionsList& options) // FUNCTION:
 	options.Opt_AddFlagBit("Locally Sectored", m_Flags, 0x2000, 0);
 	options.Opt_AddGroupPop("Options", 0);
 }
-
+// Exposes most settings in one list, but not the colour gradient, refraction or texture frame height.
 void TFXParticleTemplate::GetOptionsList(TOptionsList& options) // FUNCTION: SHH 0x11017e20
 {
 	if (m_strOrientMode.Length() == 0)
@@ -946,7 +946,7 @@ void TFXParticleTemplate::GetOptionsList(TOptionsList& options) // FUNCTION: SHH
 		"The texture to use as the normal map.");
 	options.Opt_AddGroupPop("Textures", 0);
 }
-
+// Exposes system lifespan, precalculated ticks, depth sorting and orientation to the editor.
 void TFXParticleTemplate::GetTemplateOptions(TOptionsList& options) // FUNCTION: SHH 0x11018620
 {
 	if (m_strOrientMode.Length() == 0)
@@ -979,7 +979,7 @@ void TFXParticleTemplate::GetTemplateOptions(TOptionsList& options) // FUNCTION:
 		"When enabled, the particle's orientation is locked to what it was when it was emitted.");
 	options.Opt_AddGroupPop("Orientation", 0);
 }
-
+// Exposes the emitter settings; the start direction appears only when its flag is on.
 void TFXParticleTemplate::GetEmitterOptions(TOptionsList& options) // FUNCTION: SHH 0x11018b30
 {
 	m_Emitter.GetEmitterOptionsList(options);
@@ -1010,7 +1010,7 @@ void TFXParticleTemplate::GetEmitterOptions(TOptionsList& options) // FUNCTION: 
 		"???");
 	options.Opt_AddGroupPop("Options", 0);
 }
-
+// Exposes movement, textures, colour and lighting to the editor. Removes folders from the texture names.
 void TFXParticleTemplate::GetParticleOptions(TOptionsList& options) // FUNCTION: SHH 0x11018fb0
 {
 	if (m_ParticleParams.m_strBlendModes.Length() == 0)
@@ -1098,7 +1098,7 @@ void TFXParticleTemplate::GetParticleOptions(TOptionsList& options) // FUNCTION:
 	options.Opt_AddMod("Intensity", m_CreationParams.m_Intensity, -1.0e38f, 1.0e38f, "%0.2f", 0);
 	options.Opt_AddGroupPop("Lighting", 0);
 }
-
+// Copies the velocity to the setting that the "Directly Control Velocity" flag selects.
 void TFXParticleTemplate::SwapVelocity() // FUNCTION: SHH 0x1101a3c0
 {
 	enum { USE_CREATION_VELOCITY = 2 };
@@ -1111,7 +1111,7 @@ void TFXParticleTemplate::SwapVelocity() // FUNCTION: SHH 0x1101a3c0
 		m_CreationParams.m_Velocity = m_ParticleParams.m_Velocity;
 	}
 }
-
+// Works out the frames per texture row. The rounding can be wrong: 8 frames in 4 rows give 3, not 2.
 void TFXParticleTemplate::ResetTextureWidth() // FUNCTION: SHH 0x1101a410
 {
 	float frameCount = m_ParticleParams.m_TextureFrame.m_fMaximum;

@@ -87,8 +87,8 @@ const char* g_CollisionFilterMapName[PHYSICS_CLASS_MAX + 1] =
 
 
 
-
-
+// Returns the index of the physics class with the given name; upper and lower case are the same. An unknown
+// name gives PHYSICS_CLASS_ALL.
 int GetCollisionFilterIndex(const char* pName) // FUNCTION: SHH 0x10eeadb0
 {
 	for (int i = 0; g_CollisionFilterMapName[i]; i++)
@@ -106,7 +106,7 @@ int GetCollisionFilterIndex(const char* pName) // FUNCTION: SHH 0x10eeadb0
 
 
 
-
+// Returns the name of a physics class, such as "PHYSICS_CLASS_PLAYER".
 const char* GetCollisionFilterMapName(int i) // FUNCTION: SHH 0x10eeae00
 {
 	ASSERT(( i >= 0 ) && ( i < PHYSICS_CLASS_MAX ));
@@ -119,9 +119,9 @@ const char* GetCollisionFilterMapName(int i) // FUNCTION: SHH 0x10eeae00
 
 
 
-
-
-
+// Meant to append the names of all classes that class i collides with. The loop reuses the name i, however, so
+// it lists every class that collides with its own kind, whichever class was asked for. A class without any
+// collisions gives "PHYSICS_CLASS_NONE".
 void GetCollisionFilterMapCollisionNames(int i, TString* pString) // FUNCTION: SHH 0x10eeae50
 {
 	ASSERT(pString);

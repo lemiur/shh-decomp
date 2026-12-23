@@ -54,9 +54,9 @@ static const TVector2 g_Poisson[8] = { TVector2(0.0f, 0.0f), TVector2(0.527837f,
 
 
 
-
-
-
+// Creates four half-resolution reflection textures, their shared depth buffer and the scratch textures for
+// blurring. The number of mip levels (5 at most) depends on the size of the back buffer: every level except the
+// last must be at least 64 pixels wide and high and divisible by 4.
 void TRndReflectionAgent::PreAllocateTextures() // FUNCTION: SHH 0x11124c70
 {
 	unsigned int width = TRndDisplayManager::GetBackBufferRenderTarget()->Width();
@@ -143,7 +143,7 @@ void TRndReflectionAgent::PreAllocateTextures() // FUNCTION: SHH 0x11124c70
 
 
 
-
+// Reserves one input list and counts the agents that share the reflection textures.
 TRndReflectionAgent::TRndReflectionAgent() // FUNCTION: SHH 0x11125020
 {
 	InitLists(1, 0, 1);
@@ -152,7 +152,7 @@ TRndReflectionAgent::TRndReflectionAgent() // FUNCTION: SHH 0x11125020
 
 
 
-
+// Loads the pixel shaders that blur and copy the reflection.
 void TRndReflectionAgent::LoadShaders() // FUNCTION: SHH 0x11125090
 {
 	gpPShaderBlur = TRndShaderLib::GetPShaderByName("BFX_CinemaFilters", "PS_Blur8Tap");
@@ -163,7 +163,7 @@ void TRndReflectionAgent::LoadShaders() // FUNCTION: SHH 0x11125090
 
 
 
-
+// Releases the blur and copy shaders.
 void TRndReflectionAgent::UnloadShaders() // FUNCTION: SHH 0x111250d0
 {
 	TRndShaderLib::ReleasePShader(gpPShaderBlur);
@@ -176,7 +176,7 @@ void TRndReflectionAgent::UnloadShaders() // FUNCTION: SHH 0x111250d0
 
 
 
-
+// The last agent frees the reflection textures, the depth buffer and the scratch textures.
 TRndReflectionAgent::~TRndReflectionAgent() // FUNCTION: SHH 0x11125110
 {
 	if (--s_refCounter == 0)
@@ -199,11 +199,11 @@ TRndReflectionAgent::~TRndReflectionAgent() // FUNCTION: SHH 0x11125110
 		gpScratchTextureMIPS = 0;
 	}
 }
-
+// Does nothing.
 void TRndReflectionAgent::BeginFrame() // FUNCTION: SHH 0x111252c0
 {
 }
-
+// Reserves the next free reflection texture for a camera, or returns null once all four are taken.
 TRndTexture* GetReflectionTexture(TRndCamera* pCamera) // FUNCTION: SHH 0x111252d0
 {
 	if (gNumUsedReflectionTextures < MAX_REFLECTION_TEXTURES)
@@ -220,7 +220,7 @@ TRndTexture* GetReflectionTexture(TRndCamera* pCamera) // FUNCTION: SHH 0x111252
 		return 0;
 	}
 }
-
+// Adds a mirrored camera to the list, before each camera, per reflection plane it sees; returns the new head.
 TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // FUNCTION: SHH 0x111253a0
 {
 	TRndCameraCache* pCameraCacheRunner = pCameraCache;
@@ -631,8 +631,8 @@ TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* p
 
 
 
-
-
+// Deletes the mirrored cameras and the plane data that InsertReflectionCameras() created. The camera list
+// itself stays, with null in place of the deleted cameras.
 void TRndReflectionAgent::CleanupData(TRndCameraCache* pCameraCache, TRndReflectionPlaneSectorInfo** ppReflectionPlaneSectorInfo) // FUNCTION: SHH 0x11126460
 {
 	TRndCameraCache* pCameraCacheRunner = pCameraCache;
@@ -681,9 +681,9 @@ void TRndReflectionAgent::CleanupData(TRndCameraCache* pCameraCache, TRndReflect
 
 
 
-
-
-
+// Finishes the reflection that the current camera has just rendered: blurs it, a bit more for each mip level,
+// and copies the levels into that camera's reflection texture. Does nothing if the current camera owns no
+// unfinished reflection.
 void TRndReflectionAgent::Execute() // FUNCTION: SHH 0x11126520
 {
 	for (unsigned int i = 0; i < MAX_REFLECTION_TEXTURES; ++i)
@@ -866,8 +866,8 @@ void TRndReflectionAgent::Execute() // FUNCTION: SHH 0x11126520
 
 
 
-
-
+// Looks the object's replacement reflection plane up again by name in the current world. Does nothing if there
+// is no world or the object has no replacement name.
 void TRndRenderable::PatchReflectionPlanePointer() // FUNCTION: SHH 0x11126a30 // The resource and replacement-name predicates leave a different stack frame.
 {
 	if (!TRndWorld::GetWorld().IsPtrValid())

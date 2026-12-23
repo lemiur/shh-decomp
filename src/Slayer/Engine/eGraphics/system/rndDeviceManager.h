@@ -35,7 +35,7 @@ struct TRndDeviceManagerParams
 	unsigned int m_preAllocRndHeapHandles;
 	TRndDeviceManagerParams();
 };
-
+// Defaults to a 1280x720 screen with vertical sync, sunlight and blend shapes on.
 inline TRndDeviceManagerParams::TRndDeviceManagerParams() // FUNCTION: SHH 0x10f688a0
 {
 	m_screenWidth = 1280;
@@ -305,7 +305,7 @@ public:
 	static void LoadStartupShaders(); // rnddevicemanager.cpp:1755
 	static void UnloadStartupShaders(); // rnddevicemanager.cpp:1760
 }; // sizeof 0x1
-
+// A gamma table per color channel: 128 entries, each a 16-bit value and the step to the next entry.
 struct TRndGammaRamp
 {
 	struct TRndGammaRampEntry
@@ -323,17 +323,17 @@ struct TRndGammaRamp
 protected:
 	float m_generatedFromGamma;
 };
-
+// Returns the length of the current frame in milliseconds.
 inline float TRndDeviceManager::GetTimeDeltaMs()
 {
 	return s_currentTimeDeltaMs;
 }
-
+// Returns the length of the current frame in seconds.
 inline float TRndDeviceManager::GetTimeDeltaSecs()
 {
 	return s_currentTimeDeltaSecs;
 }
-
+// Returns true if the render targets were lost and recreated, so that their old contents are gone.
 inline bool TRndDeviceManager::RenderTargetsWereReset() { return s_renderTargetsWereReset; }
 
 extern unsigned int g_loadingThreadID;

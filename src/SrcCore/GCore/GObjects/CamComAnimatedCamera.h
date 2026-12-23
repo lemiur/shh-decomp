@@ -59,7 +59,7 @@ enum eCamComAnimatedCameraState
 
 
 
-
+// Camera component that moves the view along a camera animation, relative to a character.
 struct TCamComAnimatedCamera : public TCameraControlComponentBase, public TControllerItemInterface<TCamComAnimatedCamera>
 {
 	TCamComAnimatedCamera();
@@ -93,7 +93,7 @@ struct TCamComAnimatedCamera : public TCameraControlComponentBase, public TContr
 	const TCamComAnimatedCameraState& GetSharedState() const { return sm_sharedState; }
 	static const TCamComAnimatedCameraState& StaticGetSharedState();
 	bool IsPlaying() const;
-
+	// Marks the component as active or inactive when a blend between two cameras ends. Nothing reads the flag.
 	virtual void BlendFinal(bool BlendingIn) { m_bTickThisComponenet = BlendingIn; } // FUNCTION: SHH 0x10471a70
 
 	bool m_bTickThisComponenet;
@@ -110,7 +110,7 @@ public:
 
 	static void SetLooping(bool bLooping);
 };
-
+// The animated camera that is running and its progress. All cameras share a single one of these.
 struct TCamComAnimatedCameraState
 {
 	TCamComAnimatedCameraState()
@@ -141,22 +141,22 @@ struct TCamComAnimatedCameraState
 	float m_previousTime;
 	bool m_bKeepHackingTillThisWorks;
 };
-
+// Returns a copy of the data of the current animated camera, whether it is still running or not.
 inline TCameraPlaying TCamComAnimatedCamera::GetCurrentCameraPlaying() const
 {
 	return sm_sharedState.m_cameraPlaying;
 }
-
+// Turns looping on or off. A looping camera tweens in only once and never tweens out.
 inline void TCamComAnimatedCamera::SetLooping(bool bLooping)
 {
 	sm_sharedState.m_bLooping = bLooping;
 }
-
+// Returns true while an animated camera runs.
 inline bool TCamComAnimatedCamera::IsPlaying() const
 {
 	return sm_sharedState.m_cameraPlaying.m_isRunning;
 }
-
+// Returns the last computed view of the animated camera, tweens included.
 inline const TMatrix4& TCamComAnimatedCamera::GetAnimatedCameraMatrix()
 {
 	return sm_sharedState.m_animatedCameraMatrix;

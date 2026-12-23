@@ -98,7 +98,7 @@ void TRndDebug::DrawLightFrustum(TRndLight* pLight, const TRGBA& debugCol) // FU
 
 }
 
-
+// Writes a light's name and color values at its position, in the color that marks its kind of light.
 void TRndDebug::DrawLightName(TRndCamera* pCamera, TRndLight* pLight, const TRGBA& debugCol) // FUNCTION: SHH 0x11028450
 {
 	const TRndColor& lightCol = pLight->GetColor();
@@ -154,7 +154,7 @@ void TRndDebug::DrawLightName(TRndCamera* pCamera, TRndLight* pLight, const TRGB
 
 }
 
-
+// Draws the outline of a portal, visible through walls.
 void TRndDebug::DrawPortal(TRndPortal* pRndPortal, const TRGBA& debugCol) // FUNCTION: SHH 0x110289a0
 {
 	TArray<TVector> dPoint;
@@ -167,8 +167,8 @@ void TRndDebug::DrawPortal(TRndPortal* pRndPortal, const TRGBA& debugCol) // FUN
 }
 
 
-
-
+// Fills the convex hulls of a sector with a faint color: red for indoor and green for outdoor sectors, darker
+// for each further hull. Other sector types are not drawn.
 void TRndDebug::DrawSectorBoxes(TRndSector* pSector) // FUNCTION: SHH 0x11028a60
 {
 	bool bIgnore = false;
@@ -206,7 +206,7 @@ void TRndDebug::DrawSectorBoxes(TRndSector* pSector) // FUNCTION: SHH 0x11028a60
 
 }
 
-
+// Draws the hull's vertices as blended triangles in the 3D debug list.
 void TRndDebug::DrawConvexHull(TRndConvexHull* pRndConvexHull, const TRGBA& debugCol) // FUNCTION: SHH 0x11028b40
 {
 	TRndImm::SetMaterial(TResource<TRndTexture>::Null, 2, RND_FINALBLEND_ALPHA, RND_ALPHATEST_GREATER, 2.0f);
@@ -223,7 +223,7 @@ void TRndDebug::DrawConvexHull(TRndConvexHull* pRndConvexHull, const TRGBA& debu
 	}
 }
 
-
+// Draws a bounding sphere as a wireframe.
 void TRndDebug::DrawBoundSphere(const TBoundSphere& sphere, const TRGBA& debugCol) // FUNCTION: SHH 0x11028c10
 {
 	TMatrix4 tm(true);
@@ -233,14 +233,14 @@ void TRndDebug::DrawBoundSphere(const TBoundSphere& sphere, const TRGBA& debugCo
 
 
 
-
+// Draws a bounding box as a wireframe.
 void TRndDebug::DrawBoundBox(const TBoundBox& box, const TRGBA& debugCol) // FUNCTION: SHH 0x11028cd0
 {
 	TRnd3DPrim::Box(0, box, debugCol, true, false, -1);
 }
 
 
-
+// Draws the reach of an omni or spot vertex light; other light types are ignored.
 void TRndDebug::DrawVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCTION: SHH 0x11028cf0
 {
 	switch (pRndVertexLight->m_type)
@@ -253,12 +253,12 @@ void TRndDebug::DrawVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCT
 	    break;
 	}
 }
-
+// Returns the cross product of two vectors.
 static inline TVector CrossLookAtAxes(const TVector& lhs, const TVector& rhs)
 {
 	return lhs % rhs;
 }
-
+// Builds a matrix at vPos whose z axis is vDir. For a nearly vertical direction, world z serves as up.
 void TRndDebug::GetLookAtMatrix(const TVector& vPos, const TVector& vDir, TMatrix4& tmDst) // FUNCTION: SHH 0x11028d30
 {
 	TVector vY;
@@ -279,8 +279,8 @@ void TRndDebug::GetLookAtMatrix(const TVector& vPos, const TVector& vDir, TMatri
 
 #include "../../../Standard/StdMathTransform.h"
 
-
-
+// Draws two cones for a spot light: the inner angle in the light's color and the outer one at half brightness.
+// The angles are passed on in radians, not degrees, so the cones come out much too narrow.
 void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCTION: SHH 0x11028f30
 {
 	const TRndColor& rgbLight = pRndVertexLight->GetColor();
@@ -289,7 +289,7 @@ void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight) // F
 	DrawSpotVertexLight(pRndVertexLight, pRndVertexLight->m_innerAngle, rgbaInner);
 	DrawSpotVertexLight(pRndVertexLight, const_cast<TRndVertexLight*>(pRndVertexLight)->GetOuter(), rgbaOuter);
 }
-
+// Draws a wireframe cone for a spot light, with a full opening angle of fAngle degrees and a rounded end.
 void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight, float fAngle, const TRGBA& rgbaColor) // FUNCTION: SHH 0x11029050
 {
 	float fRange = pRndVertexLight->GetFarClip();
@@ -380,7 +380,7 @@ void TRndDebug::DrawSpotVertexLight(const TRndVertexLight* pRndVertexLight, floa
 
 	TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELIST, rgbaColor, 1.0f, false, -1);
 }
-
+// Draws three circles, one per axis plane, that show the reach of an omni light in the light's own color.
 void TRndDebug::DrawOmniVertexLight(const TRndVertexLight* pRndVertexLight) // FUNCTION: SHH 0x1102afb0
 {
 	TArray<TVector> dPoint;
@@ -441,7 +441,7 @@ void TRndDebug::DrawOmniVertexLight(const TRndVertexLight* pRndVertexLight) // F
 	TRnd3DPrim::List(dPoint, CONTEXTPRIM_LINELIST, rgbaColor, 1.0f, false, -1);
 }
 
-
+// Draws the 12 edges of a frustum box, given as 8 corners, in orange and visible through walls.
 void TRndDebug::DrawDebugSweep(TVector* frustumBox) // FUNCTION: SHH 0x1102bf50
 {
 	TArray<TVector> dPoint;
@@ -486,9 +486,9 @@ void TRndDebug::DrawDebugSweep(TVector* frustumBox) // FUNCTION: SHH 0x1102bf50
 
 
 
-
-
-
+// Draws the color legends for the debug render modes that are switched on, such as overdraw, light complexity,
+// portals and light frustums. Only one of the polygon coloring modes is explained at a time; notes about
+// disabled passes follow below it.
 void TRndDebug::DrawDebugKeys() // FUNCTION: SHH 0x1102c150
 {
 

@@ -15,7 +15,7 @@
 
 
 
-
+// Sets only the base instance state; age, colour, scale and model are set by Init.
 TFXMeshInstance::TFXMeshInstance() // FUNCTION: SHH 0x10ffc9b0
 {
 }
@@ -30,7 +30,7 @@ TFXMeshInstance::~TFXMeshInstance() // FUNCTION: SHH 0x10ffca00
 
 
 }
-
+// Releases any frozen matrix, frees the model made by SetTemplate and forgets the template's model.
 void TFXMeshInstance::FreeData() // FUNCTION: SHH 0x10ffca60
 {
 	Cleanup();
@@ -41,7 +41,7 @@ void TFXMeshInstance::FreeData() // FUNCTION: SHH 0x10ffca60
 	}
 	m_pModelTemplate = TResource<TRndModel>::Null;
 }
-
+// Resets age, colour, scale, transform and texture scroll, then attaches the effect template.
 bool TFXMeshInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffcaf0
 {
 	m_fAge = 0.0f;
@@ -51,7 +51,7 @@ bool TFXMeshInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0
 	m_vTextureCoordsCur.Set(0.0f, 0.0f);
 	return SetTemplate(pTemplate);
 }
-
+// Attaches a template and creates a model from it. A model that already exists is kept, not rebuilt.
 bool TFXMeshInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffcbe0
 {
 	if (!TFXInstance::SetTemplate(pTemplate))
@@ -66,18 +66,18 @@ bool TFXMeshInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTION
 	m_pModelTemplate = pMeshTemplate->m_pModelTemplate;
 	return true;
 }
-
+// Restarts the effect's age at 0 and moves it to the given parent matrix.
 void TFXMeshInstance::Reset(const TMatrix4& ptmParent) // FUNCTION: SHH 0x10ffccd0
 {
 	TFXInstance::Reset(ptmParent);
 
 	m_fAge = 0.0f;
 }
-
+// Does nothing; mesh effects have no render options.
 void TFXMeshInstance::SetRenderOptions(unsigned int flgOptions) // FUNCTION: SHH 0x10ffcd00
 {
 }
-
+// Frees the model at once. The time is ignored and the state does not change to finished.
 void TFXMeshInstance::Finish(float fTimeToFinish) // FUNCTION: SHH 0x10ffcd10
 {
 	FreeData();
@@ -91,12 +91,12 @@ bool TFXMeshInstance::IsFinished() const // FUNCTION: SHH 0x10ffcd30
 // TFXMeshInstance::ChangeState
 void TFXMeshInstance::ChangeState(unsigned char aState, float fTimeToChange) // FUNCTION: SHH 0x10ffcd50
 { TFXInstance::ChangeState(aState, fTimeToChange); }
-
+// Returns true while the effect is active or waiting for a delayed activation.
 bool TFXMeshInstance::IsActive() const // FUNCTION: SHH 0x10ffcd70
 {
 	return GetState() == FXACTIVE || m_aNextState == FXACTIVATE;
 }
-
+// Evaluates the template's modulators for the current age and switches off when the lifetime is over.
 int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // FUNCTION: SHH 0x10ffcdb0
 {
 	TFXInstance::Tick(fTimeElapsed, ptmParent);
@@ -199,7 +199,7 @@ int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // FUNC
 
 	return 0;
 }
-
+// Queues the model with its tint, opacity and UV scroll, unless hidden, inactive or transparent. Returns 1.
 int TFXMeshInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade) // FUNCTION: SHH 0x10ffd6b0
 {
 	TResource<TFXMeshTemplate> pTemplate = m_pTemplate.m_pResBase;
@@ -235,7 +235,7 @@ int TFXMeshInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, 
 
 
 
-
+// Describes the instance and its state for debugging. The address placeholder in the text is never filled in.
 TString TFXMeshInstance::toString() const // FUNCTION: SHH 0x10ffda90
 {
 	TString str("Instance = TFXMeshInstance (0x%x)\n");

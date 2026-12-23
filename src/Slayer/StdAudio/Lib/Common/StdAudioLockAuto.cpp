@@ -14,8 +14,8 @@
 
 
 
-
-
+// Takes the lock, waiting until it is free, and holds it until the end of the scope. A thread that already
+// holds the lock would wait forever.
 StdAudio::StdAudioLockAuto::StdAudioLockAuto(StdAudio::StdAudioLock& lock)
 	: m_pLock(&lock) // FUNCTION: SHH 0x10c48590
 {
@@ -29,7 +29,7 @@ StdAudio::StdAudioLockAuto::StdAudioLockAuto(StdAudio::StdAudioLock& lock)
 	if (IsError(error))
 		STDAUDIO_DEBUG("Auto-lock failed");
 }
-
+// Gives the lock back.
 StdAudio::StdAudioLockAuto::~StdAudioLockAuto() // FUNCTION: SHH 0x10c48650
 {
 	if (m_pLock)

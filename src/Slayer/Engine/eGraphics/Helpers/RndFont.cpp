@@ -75,7 +75,7 @@ inline bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) 
 	return count == m_map.Length();
 }
 
-
+// Returns the glyph index of a character, or 0 (the first glyph) if the font doesn't have it.
 inline int TRndFont::TUnicodeMap::Lookup(unsigned short c) const // FUNCTION: SHH 0x10fded20
 {
 	const TUnicodeMapRec* i = std::lower_bound(m_map.Begin(), m_map.End(), TUnicodeMapRec(c, 0));
@@ -88,8 +88,8 @@ inline int TRndFont::TUnicodeMap::Lookup(unsigned short c) const // FUNCTION: SH
 
 
 
-
-
+// Builds a map for numChars consecutive characters, starting at the space. Lower-case letters beyond that range
+// are then pointed at their upper-case glyphs.
 inline TRndFont::TUnicodeMap::TUnicodeMap(int numChars) // FUNCTION: SHH 0x10fdf110
 {
 	m_refCounter = 1;
@@ -105,9 +105,9 @@ inline TRndFont::TUnicodeMap::TUnicodeMap(int numChars) // FUNCTION: SHH 0x10fdf
 
 
 
-
-
-
+// Lets a font without lower-case or accented lower-case letters show the upper-case glyph instead. A curly
+// apostrophe (0x92) falls back to the straight one, and the degree sign to the masculine ordinal sign.
+// Characters that already have a glyph are left alone.
 inline void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // FUNCTION: SHH 0x10fdf220
 {
 	static const unsigned short s_pRemap[][2] =
@@ -161,9 +161,9 @@ inline void TRndFont::TUnicodeMap::RemapLowerToUpperCase() // FUNCTION: SHH 0x10
 
 
 
-
-
-
+// Returns a map for numChars consecutive characters from the space on. It is meant to share an equal map that
+// already exists, but the comparison looks at the same entry on every pass, so for more than one character a
+// new map is always created.
 inline const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int numChars) // FUNCTION: SHH 0x10fdef60
 {
 	for (int i = 0, end = m_maps.Length(); i != end; ++i)
@@ -191,8 +191,8 @@ inline const TRndFont::TUnicodeMap* TUnicodeMapFactory::CreateUnicodeMap(int num
 }
 
 
-
-
+// Releases one reference to a character map and deletes the map when none are left. Asserts if the map wasn't
+// made by this factory.
 inline void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* p) // FUNCTION: SHH 0x10fdf600
 {
 	for (TRndFont::TUnicodeMap** i = m_maps.Begin(), **end = m_maps.End(); i != end; ++i)
@@ -230,7 +230,7 @@ inline void TUnicodeMapFactory::DestroyUnicodeMap(const TRndFont::TUnicodeMap* p
 
 	ASSERT(0);
 }
-
+// Deletes all character maps, even those that are still referenced.
 inline TUnicodeMapFactory::~TUnicodeMapFactory() // FUNCTION: SHH 0x10fdf740
 {
 	for (TRndFont::TUnicodeMap** p = m_maps.Begin(), **end = m_maps.End(); p != end; ++p)
@@ -238,8 +238,8 @@ inline TUnicodeMapFactory::~TUnicodeMapFactory() // FUNCTION: SHH 0x10fdf740
 }
 
 
-
-
+// Converts a glyph's pixel rectangle (left, top, right, bottom, both ends included) to texture coordinates. The
+// half-pixel shift puts them on pixel centres.
 TRndFont::TNormalizedCharCoords::TNormalizedCharCoords(const TCharCoords& c, int imageWidth, int imageHeight) // FUNCTION: SHH 0x10fdc480
 {
 	coords[0] = (static_cast<float>(c[0]) + 0.5f) / static_cast<float>(imageWidth);
@@ -252,7 +252,7 @@ TRndFont::TNormalizedCharCoords::TNormalizedCharCoords(const TCharCoords& c, int
 	ASSERT(coords[3]>=0.0f && coords[3]<1.004f);
 }
 
-
+// Returns the glyph index of a character outside the ASCII table, or 0 if the font has no such glyph.
 int TRndFont::UnicodeCharLookup(unsigned short c) const // FUNCTION: SHH 0x10fdc6b0
 {
 	if (m_unicodeMap)
@@ -260,8 +260,8 @@ int TRndFont::UnicodeCharLookup(unsigned short c) const // FUNCTION: SHH 0x10fdc
 	return 0;
 }
 
-
-
+// Sets up a fixed-width font from a texture that holds its characters in a regular grid, starting at the space.
+// Does nothing if the texture isn't valid.
 void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float masterScale, unsigned int id, int numChars, int charWidth, int charHeight, int numCharsPerLine) // FUNCTION: SHH 0x10fdc6e0
 {
 	if (!pTexture.IsPtrValid())
@@ -296,8 +296,8 @@ void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float master
 	s_fonts.Add(this);
 }
 
-
-
+// Sets up a font from a list of glyph rectangles; characterMap is ignored and characters count up from the
+// space. Does nothing unless the font already has a valid texture (the new one isn't tested).
 void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float masterScale, unsigned int id, int numChars, int charWidth, int charHeight, TCharCoords* characterUV, const unsigned short* characterMap) // FUNCTION: SHH 0x10fdc970
 {
 	if (!m_pTexture.IsPtrValid()) // Retail tests the current texture before assigning the supplied one.
@@ -328,7 +328,7 @@ void TRndFont::Set(TResource<TRndTexture>& pTexture, float kerning, float master
 	}
 	s_fonts.Add(this);
 }
-
+// Releases the character map and takes the font off the list of loaded fonts.
 TRndFont::~TRndFont() // FUNCTION: SHH 0x10fdcbb0
 {
 	if (m_unicodeMap)
@@ -337,8 +337,8 @@ TRndFont::~TRndFont() // FUNCTION: SHH 0x10fdcbb0
 
 }
 
-
-
+// Creates the material that all fonts share: alpha blended, without depth testing or back-face culling. Does
+// nothing if it already exists.
 inline void TRndFont::CreateFontMaterial() // FUNCTION: SHH 0x10fdf830
 {
 	if (!s_pMaterial.IsPtrValid())
@@ -359,8 +359,8 @@ inline void TRndFont::CreateFontMaterial() // FUNCTION: SHH 0x10fdf830
 
 
 
-
-
+// Resets the font system, creates the character map factory and selects the default font, which loads it if
+// resources are available.
 void TRndFont::Init() // FUNCTION: SHH 0x10fdccd0
 {
 	gpUnicodeMapFactory = new TUnicodeMapFactory;
@@ -374,7 +374,7 @@ void TRndFont::Init() // FUNCTION: SHH 0x10fdccd0
 	SetFont(0);
 
 }
-
+// Frees the default font, the shared font material and the character maps.
 void TRndFont::ShutDown() // FUNCTION: SHH 0x10fdcdc0
 {
 	s_pMaterial.Free(false);
@@ -390,7 +390,7 @@ void TRndFont::ShutDown() // FUNCTION: SHH 0x10fdcdc0
 
 }
 
-
+// Creates a fixed-width font from a texture with the characters in a grid of numCharsPerLine columns.
 TRndFont::TRndFont(TResource<TRndTexture>& pTexture, float kerning, float masterScale, int numChars, int charWidth, int charHeight, int numCharsPerLine) // FUNCTION: SHH 0x10fdce90 // Font construction needs the retail material helper and initializer frame.
 {
 	CreateFontMaterial();
@@ -398,7 +398,7 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, float kerning, float master
 
 }
 
-
+// Reads a glyph layout from a text file, but Set then ignores it: the new font has no texture at that point.
 TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, float masterScale) // FUNCTION: SHH 0x10fdcf40
 {
 
@@ -472,7 +472,7 @@ TRndFont::TRndFont(TResource<TRndTexture>& pTexture, const char* pFilename, floa
 	IStandard->base.pIF->pRes->Unlock(pReader);
 }
 
-
+// Deletes the default font; the next SetFont(0) loads it again.
 void TRndFont::DestroyDefault() // FUNCTION: SHH 0x10fdd9e0
 {
 	if (s_defaultFont)
@@ -483,12 +483,12 @@ void TRndFont::DestroyDefault() // FUNCTION: SHH 0x10fdd9e0
 	}
 }
 
-
+// Creates the default font: 160 characters of 15 by 24 pixels, 16 to a row.
 TRndFont* TRndFont::CreateDefault(TResource<TRndTexture>& pTexture) // FUNCTION: SHH 0x10fdda50
 {
 	return new TRndFont(pTexture, 0.0f, 1.0f, DEFAULT_FONT_NUM_CHARS, DEFAULT_FONT_CHAR_WIDTH, DEFAULT_FONT_CHAR_HEIGHT, DEFAULT_FONT_CHARS_PER_LINE);
 }
-
+// Selects the default font, loading it first if necessary.
 void TRndFont::LoadSelectDefault() // FUNCTION: SHH 0x10fddae0
 {
 	SetFont(0);
@@ -511,8 +511,8 @@ void TRndFont::LoadSelectDefault() // FUNCTION: SHH 0x10fddae0
 
 
 
-
-
+// Selects the font that the Draw functions use. Null selects the default font, which is loaded from
+// Interface\stdfont the first time. Returns false if there is no font to use.
 bool TRndFont::SetFont(void* fontHandle) // FUNCTION: SHH 0x10fddaf0
 {
 	if (fontHandle)
@@ -541,8 +541,8 @@ bool TRndFont::SetFont(void* fontHandle) // FUNCTION: SHH 0x10fddaf0
 }
 
 
-
-
+// Makes the given font the default one. The font system deletes it at shutdown, but the previous default is not
+// deleted here. Always returns true.
 bool TRndFont::SetDefault(void* fontHandle) // FUNCTION: SHH 0x10fddd40
 {
 	s_defaultFont = static_cast<TRndFont*>(fontHandle);
@@ -550,7 +550,7 @@ bool TRndFont::SetDefault(void* fontHandle) // FUNCTION: SHH 0x10fddd40
 
 }
 
-
+// Returns the X scale that makes a character cell desiredCharWidth wide. Null means the default font.
 float TRndFont::GetDesiredScaleX(void* fontHandle, int desiredCharWidth) // FUNCTION: SHH 0x10fddd50
 {
 	if (!fontHandle)
@@ -567,7 +567,7 @@ float TRndFont::GetDesiredScaleX(void* fontHandle, int desiredCharWidth) // FUNC
 
 
 }
-
+// Returns the Y scale that makes a character cell desiredCharHeight high. Null means the default font.
 float TRndFont::GetDesiredScaleY(void* fontHandle, int desiredCharHeight) // FUNCTION: SHH 0x10fdddc0
 {
 	if (!fontHandle)
@@ -583,7 +583,7 @@ float TRndFont::GetDesiredScaleY(void* fontHandle, int desiredCharHeight) // FUN
 
 }
 
-
+// Returns the height of a line of text at the given scale. Null means the default font.
 float TRndFont::GetHeight(void* fontHandle, float scaleY) // FUNCTION: SHH 0x10fdde30
 {
 	if (!fontHandle)
@@ -598,7 +598,7 @@ float TRndFont::GetHeight(void* fontHandle, float scaleY) // FUNCTION: SHH 0x10f
 
 }
 
-
+// Returns the width of a Unicode string at the given scale, kerning included. Null means the default font.
 float TRndFont::GetStringWidth(void* fontHandle, const unsigned short* string, float scaleX) // FUNCTION: SHH 0x10fdde80
 {
 	if (!fontHandle)
@@ -624,7 +624,7 @@ float TRndFont::GetStringWidth(void* fontHandle, const unsigned short* string, f
 
 
 }
-
+// Returns the width of a char string at the given scale, kerning included. Null means the default font.
 float TRndFont::GetASCIIStringWidth(void* fontHandle, const char* string, float scaleX) // FUNCTION: SHH 0x10fddfa0
 {
 	if (!fontHandle)
@@ -664,7 +664,7 @@ namespace
 		return x;
 	}
 }
-
+// Draws up to nChars characters (-1 for all) as textured quads. Returns false if there is no font or no text.
 template <class T>
 inline bool TRndFont::RenderString(const TVector2& position, const T* string, const TColor& color, float scaleX, float scaleY, int nChars, eRndCoordSystem coordSystem, int renderList) // FUNCTION: SHH 0x10fe1300 // FUNCTION: SHH 0x10fe1b70
 {
@@ -757,14 +757,14 @@ inline bool TRndFont::RenderString(const TVector2& position, const T* string, co
 
 
 
-
-
+// Draws a Unicode string at a position in virtual canvas units with the current font. nChars limits the length
+// (-1 draws all of it), and renderList -1 means the current text list or else the debug 2D list.
 bool TRndFont::DrawString(float x, float y, const unsigned short* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde0c0
 {
 	return s_currentFont->RenderString(TVector2(x, y), string, color, scaleX, scaleY, nChars, RND2DCOORD_VIRTUAL, renderList);
 }
 
-
+// Draws nString Unicode strings below each other, yDelta virtual canvas units apart.
 bool TRndFont::DrawStringList(float x, float y, int yDelta, const unsigned short** string, int nString, TColor color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde110
 {
 	for (int i = 0; i < nString; ++i)
@@ -775,13 +775,13 @@ bool TRndFont::DrawStringList(float x, float y, int yDelta, const unsigned short
 	return true;
 }
 
-
+// Draws a char string at a position in virtual canvas units with the current font.
 bool TRndFont::DrawASCIIString(float x, float y, const char* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde190
 {
 	return s_currentFont->RenderString(TVector2(x, y), string, color, scaleX, scaleY, nChars, RND2DCOORD_VIRTUAL, renderList);
 }
 
-
+// Draws nString char strings below each other, yDelta virtual canvas units apart.
 bool TRndFont::DrawASCIIStringList(float x, float y, int yDelta, const char** string, int nString, TColor color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde1e0
 {
 	for (int i = 0; i < nString; ++i)
@@ -793,14 +793,14 @@ bool TRndFont::DrawASCIIStringList(float x, float y, int yDelta, const char** st
 }
 
 
-
-
+// Draws a Unicode string with the current font at a position in absolute screen coordinates, not virtual canvas
+// units.
 bool TRndFont::DrawStringAbsolute(float x, float y, const unsigned short* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde260
 {
 	return s_currentFont->RenderString(TVector2(x, y), string, color, scaleX, scaleY, nChars, RND2DCOORD_ABSOLUTE, renderList);
 }
 
-
+// Draws nString Unicode strings below each other in absolute screen coordinates.
 bool TRndFont::DrawStringAbsoluteList(float x, float y, int yDelta, const unsigned short** string, int nString, TColor color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde2b0
 {
 	for (int i = 0; i < nString; ++i)
@@ -811,13 +811,13 @@ bool TRndFont::DrawStringAbsoluteList(float x, float y, int yDelta, const unsign
 	return true;
 }
 
-
+// Draws a char string with the current font at a position in absolute screen coordinates.
 bool TRndFont::DrawASCIIStringAbsolute(float x, float y, const char* string, const TColor& color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde330
 {
 	return s_currentFont->RenderString(TVector2(x, y), string, color, scaleX, scaleY, nChars, RND2DCOORD_ABSOLUTE, renderList);
 }
 
-
+// Draws nString char strings below each other in absolute screen coordinates.
 bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const char** string, int nString, TColor color, float scaleX, float scaleY, int nChars, int renderList) // FUNCTION: SHH 0x10fde380
 {
 	for (int i = 0; i < nString; ++i)
@@ -829,8 +829,8 @@ bool TRndFont::DrawASCIIStringAbsoluteList(float x, float y, int yDelta, const c
 }
 
 
-
-
+// Draws lines of debug text centred on a world position, 12 units high and 14 apart in absolute screen
+// coordinates. Draws nothing if the position doesn't project onto the screen.
 void TRndFont::DebugText3D(TRndCamera* pCamera, int nMessages, const char** messages, const TVector& position, const TRGBA& color) // FUNCTION: SHH 0x10fde400
 {
 	TVector2 screenPos;

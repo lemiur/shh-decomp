@@ -12,7 +12,7 @@ enum
 	RND_MOVIE_BINK_DECODE_USAGE = 0x000C0009,
 	RND_MOVIE_BINK_RENDER_USAGE = 0x00000409
 };
-
+// Creates the movie's textures: two sets that Bink decodes into and one for drawing, with alpha if present.
 void TRndMoviePlayerPlatformSpecificData::AllocateTexturesForBink() // FUNCTION: SHH 0x111748f0
 {
 	unsigned int yaBufferWidth = m_BinkBuffers.YABufferWidth;
@@ -92,7 +92,7 @@ void TRndMoviePlayerPlatformSpecificData::AllocateTexturesForBink() // FUNCTION:
 		m_pDecodeTextures[3]->Allocate("_alpTex_", static_cast<unsigned short>(yaBufferWidth), static_cast<unsigned short>(yaBufferHeight), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_8BIT_INTEGER, RND_MOVIE_BINK_RENDER_USAGE, 1);
 	}
 }
-
+// Locks both sets of decode textures and gives Bink their addresses, so that it can decode a frame.
 void TRndMoviePlayerPlatformSpecificData::LockTexturesForBink() // FUNCTION: SHH 0x11175020
 {
 	IDirect3DTexture9* pTexture = 0;
@@ -120,7 +120,7 @@ void TRndMoviePlayerPlatformSpecificData::LockTexturesForBink() // FUNCTION: SHH
 		}
 	}
 }
-
+// Unlocks the decode textures after Bink has written a frame into them.
 void TRndMoviePlayerPlatformSpecificData::UnlockTexturesForBink() // FUNCTION: SHH 0x111751a0
 {
 	IDirect3DTexture9* pTexture = 0;
@@ -139,7 +139,7 @@ void TRndMoviePlayerPlatformSpecificData::UnlockTexturesForBink() // FUNCTION: S
 		}
 	}
 }
-
+// Copies the parts of the picture that changed in the last decoded frame to the textures used for drawing.
 void TRndMoviePlayerPlatformSpecificData::CopyDecompressedFrameToRenderableFrame() // FUNCTION: SHH 0x11175280
 {
 	int numRects = BinkGetRects(m_BinkHandle, 0);

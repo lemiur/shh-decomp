@@ -29,7 +29,7 @@ static const int SCRIPT_INTERP_DIFFUSE = 1;
 
 
 
-
+// Hides a named mesh part of the character's variation. Without a variation it does nothing.
 void scripting::TScriptCharacter::Mesh_Hide(const char* name) // FUNCTION: SHH 0x105c4d90
 {
 
@@ -46,7 +46,7 @@ void scripting::TScriptCharacter::Mesh_Hide(const char* name) // FUNCTION: SHH 0
 		pCharVarMan->TurnPartOff(m_owner, TIDStringLiteral(name));
 }
 
-
+// Shows a named part of the character's mesh that Mesh_Hide() has hidden.
 void scripting::TScriptCharacter::Mesh_Show(const char* name) // FUNCTION: SHH 0x105c4e30
 {
 
@@ -62,7 +62,7 @@ void scripting::TScriptCharacter::Mesh_Show(const char* name) // FUNCTION: SHH 0
 	if (ICharacterVariationManager* pCharVarMan = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton()))
 		pCharVarMan->TurnPartOn(m_owner, TIDStringLiteral(name));
 }
-
+// Scales the character, at once or gradually over the given number of ticks.
 void scripting::TScriptCharacter::Mesh_Scale(float scaleFactor, int ticksToInterp) // FUNCTION: SHH 0x105c4ed0
 {
 	if (ticksToInterp == 0)
@@ -73,17 +73,17 @@ void scripting::TScriptCharacter::Mesh_Scale(float scaleFactor, int ticksToInter
 		m_owner->m_timeToTargetScale = TTickTime::m_tickTime * ticksToInterp;
 	}
 }
-
+// Has no effect: TRndModel::SetMaterialVisibility() is empty.
 void scripting::TScriptCharacter::Mesh_HideMaterial(const char* name) // FUNCTION: SHH 0x105c4f40
 {
 	m_owner->m_pMesh->m_pModel->SetMaterialVisibility(TIDString(name), false);
 }
-
+// Has no effect, like Mesh_HideMaterial().
 void scripting::TScriptCharacter::Mesh_ShowMaterial(const char* name) // FUNCTION: SHH 0x105c4fc0
 {
 	m_owner->m_pMesh->m_pModel->SetMaterialVisibility(TIDString(name), true);
 }
-
+// Fades the character to an opacity, at once or over the given number of ticks. Always returns true.
 bool scripting::TScriptCharacter::Mesh_SetAlpha(float targetAlpha, int ticksToInterpolate) // FUNCTION: SHH 0x105c5040
 {
 	ICharacter* pChar = m_owner;
@@ -102,7 +102,7 @@ bool scripting::TScriptCharacter::Mesh_SetAlpha(float targetAlpha, int ticksToIn
 
 	return true;
 }
-
+// Sets a target for the character's script diffuse colour, which nothing uses for drawing. Always returns true.
 bool scripting::TScriptCharacter::Mesh_SetDiffuse(float r, float g, float b, int ticksToInterpolate) // FUNCTION: SHH 0x105c5120
 {
 	ICharacter* pChar = m_owner;
@@ -129,17 +129,17 @@ bool scripting::TScriptCharacter::Mesh_SetDiffuse(float r, float g, float b, int
 
 	return true;
 }
-
+// Returns true if the character uses the mesh with this name.
 bool scripting::TScriptCharacter::Mesh_Named(const char* name) // FUNCTION: SHH 0x105c5250
 {
 	return m_owner->IsMeshNamed(name);
 }
-
+// Returns the number of the mesh that was chosen for the character.
 int scripting::TScriptCharacter::Mesh_Index() // FUNCTION: SHH 0x105c52b0
 {
 	return m_owner->m_MeshIdentifier;
 }
-
+// Makes a named part of the character's mesh be drawn. Returns false if there is no such part.
 bool scripting::TScriptCharacter::Mesh_RenderLink(const TIDString& name) // FUNCTION: SHH 0x105c52d0
 {
 	TResource<TRndModel> pIF = m_owner->m_pMesh->m_pModel;
@@ -151,7 +151,7 @@ bool scripting::TScriptCharacter::Mesh_RenderLink(const TIDString& name) // FUNC
 	pIF->RenderMeshLink(m_owner->m_pMesh->m_baseMesh, idx);
 	return true;
 }
-
+// Stops a named part of the character's mesh from being drawn. Returns false if there is no such part.
 bool scripting::TScriptCharacter::Mesh_RenderUnlink(const TIDString& name) // FUNCTION: SHH 0x105c5340
 {
 	static TIDString id_shadow = TIDStringLiteral("shadow");
@@ -168,7 +168,7 @@ bool scripting::TScriptCharacter::Mesh_RenderUnlink(const TIDString& name) // FU
 
 
 
-
+// Returns the name of the character variation used by this character, or by the target if its ID is above 0.
 TIDString scripting::TScriptCharacter::GetCharacterVariationName(int targetID) // FUNCTION: SHH 0x105c5500
 {
 	ICharacter* pChar = m_owner;
@@ -178,7 +178,7 @@ TIDString scripting::TScriptCharacter::GetCharacterVariationName(int targetID) /
 
 	return pChar->m_idsVariationName;
 }
-
+// Applies a character variation by name to this character or the target. An empty name means "Default".
 bool scripting::TScriptCharacter::SetCharacterVariation(TIDString sCharacterVariationName, int targetID) // FUNCTION: SHH 0x105c5570
 {
 	ICharacter* pChar = m_owner;
@@ -219,9 +219,9 @@ bool scripting::TScriptCharacter::SetCharacterVariation(TIDString sCharacterVari
 
 
 
-
-
-
+// Finds the interactive mesh (IMS) that the character can use now. Of those it is touching, the one that needs
+// the smallest turn wins, and the outputs describe how to reach it. If there is none, the player's prompt text
+// is removed.
 bool scripting::TScriptCharacter::IMS_ReadyToUse(int& idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailedSeq, float FullSpeedDist, float FullSpeedAngle) // FUNCTION: SHH 0x105c5680
 {
 	idIMS = 0;
@@ -278,7 +278,7 @@ bool scripting::TScriptCharacter::IMS_ReadyToUse(int& idIMS, bool& bAutoStarting
 	return false;
 }
 
-
+// Checks whether the character can use the given interactive mesh now and outputs how to reach it.
 bool scripting::TScriptCharacter::IMS_AttemptNav(int idIMS, bool& bAutoStarting, bool& bAlign, float& HorizontalDistToIMS, float& AngleToIMS, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle) // FUNCTION: SHH 0x105c5a90
 {
 	bAutoStarting = false;
@@ -292,7 +292,7 @@ bool scripting::TScriptCharacter::IMS_AttemptNav(int idIMS, bool& bAutoStarting,
 
 	return pIMS->ReadyToUse(m_owner, bAutoStarting, bAlign, HorizontalDistToIMS, AngleToIMS, Controls, bHasReq, bHasFailSequence, FullSpeedDist, FullSpeedAngle);
 }
-
+// Hides the dynamic meshes close around the character that are not allowed to break.
 void scripting::TScriptCharacter::IMS_ClearPath() // FUNCTION: SHH 0x105c5b30
 {
 	TArray<IDynamicMesh*> dDynamicMesh;
@@ -304,7 +304,7 @@ void scripting::TScriptCharacter::IMS_ClearPath() // FUNCTION: SHH 0x105c5b30
 			dDynamicMesh[i]->Ghost();
 	}
 }
-
+// Starts using an interactive mesh, at the named attachment or, without a name, where the character touches it.
 bool scripting::TScriptCharacter::IMS_Use(int idIMS, const char* attachment) // FUNCTION: SHH 0x105c5cb0
 {
 	IInteractiveMesh* pIMS = rtti_cast<IInteractiveMesh>(TGO::GetObject(idIMS, false));
@@ -328,7 +328,7 @@ bool scripting::TScriptCharacter::IMS_Use(int idIMS, const char* attachment) // 
 
 	return false;
 }
-
+// Changes the state, and optionally the type, of the interactive mesh in use and rebuilds it.
 void scripting::TScriptCharacter::IMS_Change(const char* StateName, const char* TypeName, bool bSurpressTriggers) // FUNCTION: SHH 0x105c5e30
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
@@ -345,7 +345,7 @@ void scripting::TScriptCharacter::IMS_Change(const char* StateName, const char* 
 	pIMS->SetState(TIDStringLiteral(StateName), !bSurpressTriggers, false);
 	pIMS->ResetState();
 }
-
+// Changes the state of the interactive mesh in use and starts using it again at the given attachment.
 void scripting::TScriptCharacter::IMS_SwitchState(const char* StateName, const char* AttachmentName, bool bSurpressTriggers) // FUNCTION: SHH 0x105c5f70
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
@@ -357,7 +357,7 @@ void scripting::TScriptCharacter::IMS_SwitchState(const char* StateName, const c
 	pIMS->m_automaticStartAttachment = TIDStringLiteral(AttachmentName);
 	pIMS->AutomaticStartInteraction(bSurpressTriggers, false);
 }
-
+// Plays an animation on the interactive mesh that the character is using.
 void scripting::TScriptCharacter::IMS_MeshAnimation(const char* MeshAnimationName, bool bPlayBackward, int skip, int lowFrame, int highFrame, float speed, float tween, bool bSyncToCharacter, bool bLoopingIfNotSynced) // FUNCTION: SHH 0x105c6040
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
@@ -366,7 +366,7 @@ void scripting::TScriptCharacter::IMS_MeshAnimation(const char* MeshAnimationNam
 
 	pIMS->SetAnimation(TIDStringLiteral(MeshAnimationName), bPlayBackward, skip, lowFrame, highFrame, speed, tween, bSyncToCharacter, bLoopingIfNotSynced);
 }
-
+// Sets whether a linked mesh of the interactive mesh in use plays its animation backwards.
 void scripting::TScriptCharacter::IMS_LinkedMeshAnimation(const char* MountName, bool bPlayBackward) // FUNCTION: SHH 0x105c6100
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
@@ -383,7 +383,7 @@ void scripting::TScriptCharacter::IMS_LinkedMeshAnimation(const char* MountName,
 		}
 	}
 }
-
+// Ends the use of an interactive mesh, applies its item requirements and runs the "IMS_End" script.
 void scripting::TScriptCharacter::IMS_ClearIMS() // FUNCTION: SHH 0x105c6250 ?IMS_ClearIMS@TScriptCharacter@scripting@@QAEXXZ
 {
 	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
@@ -393,7 +393,7 @@ void scripting::TScriptCharacter::IMS_ClearIMS() // FUNCTION: SHH 0x105c6250 ?IM
 		m_owner->Event_IMSEnd();
 	}
 }
-
+// Returns true if the grapple partner is using an interactive mesh, and outputs that mesh's type name.
 bool scripting::TScriptCharacter::IMS_IsInGrappleOfCharacterInIMS(TIDString& idsIMSTypeName) // FUNCTION: SHH 0x105c62a0
 {
 	if (ICharacter* partner = m_scriptData->m_grappleManager->GetPartner(0))
@@ -408,7 +408,7 @@ bool scripting::TScriptCharacter::IMS_IsInGrappleOfCharacterInIMS(TIDString& ids
 
 	return false;
 }
-
+// Returns true if a character is using an interactive mesh: this one (0), its target (-1) or another by ID.
 bool scripting::TScriptCharacter::IMS_IsUsingIMS(int CharID) // FUNCTION: SHH 0x105c6300
 {
 	if (CharID == 0)
@@ -440,7 +440,7 @@ bool scripting::TScriptCharacter::IMS_IsUsingIMS(int CharID) // FUNCTION: SHH 0x
 
 	return false;
 }
-
+// Selects how the mesh in use reacts to an interruption: 0 rewinds its animation, 1 finishes it, 2 stops it.
 void scripting::TScriptCharacter::IMS_SetInterruptionMode(int mode) // FUNCTION: SHH 0x105c63a0
 {
 	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
@@ -449,7 +449,7 @@ void scripting::TScriptCharacter::IMS_SetInterruptionMode(int mode) // FUNCTION:
 
 }
 
-
+// Interrupts the character's use of an interactive mesh.
 void scripting::TScriptCharacter::IMS_Interrupt() // FUNCTION: SHH 0x105c63e0
 {
 	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
@@ -458,7 +458,7 @@ void scripting::TScriptCharacter::IMS_Interrupt() // FUNCTION: SHH 0x105c63e0
 
 }
 
-
+// Interrupts the character's use of an interactive mesh, with the given interruption mode.
 void scripting::TScriptCharacter::IMS_Interrupt(int mode) // FUNCTION: SHH 0x105c6410
 {
 	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
@@ -467,12 +467,12 @@ void scripting::TScriptCharacter::IMS_Interrupt(int mode) // FUNCTION: SHH 0x105
 
 }
 
-
+// Tells an interactive mesh that has just run a check script whether its condition was met.
 void scripting::TScriptCharacter::IMS_ScriptOverride(bool bEnable) // FUNCTION: SHH 0x105c6450
 {
 	m_owner->m_bScriptOverride = bEnable;
 }
-
+// Tells the interactive mesh in use that the character has changed to another sequence.
 void scripting::TScriptCharacter::IMS_NotifyCharacterTrans(const char* SequenceName) // FUNCTION: SHH 0x105c6470
 {
 	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
@@ -481,7 +481,7 @@ void scripting::TScriptCharacter::IMS_NotifyCharacterTrans(const char* SequenceN
 
 }
 
-
+// Makes the interactive mesh in use forget the character's sequence, so that it can finish.
 void scripting::TScriptCharacter::IMS_FinishIMS() // FUNCTION: SHH 0x105c64b0
 {
 	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
@@ -490,7 +490,7 @@ void scripting::TScriptCharacter::IMS_FinishIMS() // FUNCTION: SHH 0x105c64b0
 
 }
 
-
+// Sets how fast one texture channel of the interactive mesh in use scrolls.
 void scripting::TScriptCharacter::IMS_SetScrollingUVRate(float xRate, float yRate, int channel) // FUNCTION: SHH 0x105c64e0
 {
 	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
@@ -499,7 +499,7 @@ void scripting::TScriptCharacter::IMS_SetScrollingUVRate(float xRate, float yRat
 
 }
 
-
+// Sets the texture offset of one channel of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_SetScrollingUV(float x, float y, int channel) // FUNCTION: SHH 0x105c6520
 {
 	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
@@ -508,7 +508,7 @@ void scripting::TScriptCharacter::IMS_SetScrollingUV(float x, float y, int chann
 
 }
 
-
+// Stops the scrolling on all texture channels of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopAllScrollingUVs() // FUNCTION: SHH 0x105c6560
 {
 	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
@@ -517,7 +517,7 @@ void scripting::TScriptCharacter::IMS_StopAllScrollingUVs() // FUNCTION: SHH 0x1
 
 }
 
-
+// Sets the texture offsets of the interactive mesh in use back to 0 on all channels.
 void scripting::TScriptCharacter::IMS_ResetAllUVs() // FUNCTION: SHH 0x105c6590
 {
 	IInteractiveMesh* unk1 = m_owner->GetInteractiveMesh();
@@ -526,7 +526,7 @@ void scripting::TScriptCharacter::IMS_ResetAllUVs() // FUNCTION: SHH 0x105c6590
 
 }
 
-
+// Returns the mesh file name, without extension, of the interactive mesh in use, or an empty name.
 TIDString scripting::TScriptCharacter::IMS_MeshName() // FUNCTION: SHH 0x105c65c0
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
@@ -535,7 +535,7 @@ TIDString scripting::TScriptCharacter::IMS_MeshName() // FUNCTION: SHH 0x105c65c
 
 	return TIDString(pIMS->mesh.m_file.GetFile(REMOVE_EXT));
 }
-
+// Returns the type name of the interactive mesh in use, or an empty name.
 TIDString scripting::TScriptCharacter::IMS_TypeName() // FUNCTION: SHH 0x105c6630
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
@@ -544,7 +544,7 @@ TIDString scripting::TScriptCharacter::IMS_TypeName() // FUNCTION: SHH 0x105c663
 
 	return pIMS->m_pType->m_idsTypeName;
 }
-
+// Returns the state name of the interactive mesh in use, or an empty name.
 TIDString scripting::TScriptCharacter::IMS_StateName() // FUNCTION: SHH 0x105c66a0
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
@@ -553,7 +553,7 @@ TIDString scripting::TScriptCharacter::IMS_StateName() // FUNCTION: SHH 0x105c66
 
 	return pIMS->m_pState->m_idsStateName;
 }
-
+// Returns the name of the attachment at which the mesh is being used, or an empty name.
 TIDString scripting::TScriptCharacter::IMS_AttachmentName() // FUNCTION: SHH 0x105c6710
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
@@ -562,7 +562,7 @@ TIDString scripting::TScriptCharacter::IMS_AttachmentName() // FUNCTION: SHH 0x1
 
 	return pIMS->m_pMeshAttachment->GetName();
 }
-
+// Returns true if the interactive mesh in use has the given profile.
 bool scripting::TScriptCharacter::IMS_IsProfile(const char* profileName) // FUNCTION: SHH 0x105c6780
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
@@ -572,120 +572,120 @@ bool scripting::TScriptCharacter::IMS_IsProfile(const char* profileName) // FUNC
 	TIDString ProfileName = TIDStringLiteral(profileName);
 	return pIMS->IsProfile(ProfileName);
 }
-
+// Allows or forbids the character to use interactive meshes.
 void scripting::TScriptCharacter::IMS_EnableCharacter(bool bEnable) // FUNCTION: SHH 0x105c6820
 {
 	TInteractiveMeshManager::GetSingleton()->EnableCharacter(m_owner->GetID(), bEnable);
 }
-
+// Returns true if the character is not allowed to use interactive meshes.
 bool scripting::TScriptCharacter::IMS_IsCharacterDisabled() // FUNCTION: SHH 0x105c6860
 {
 	return TInteractiveMeshManager::GetSingleton()->IsCharacterDisabled(m_owner->GetID());
 }
-
+// Makes the interactive mesh in use active again after IMS_Deactivate().
 void scripting::TScriptCharacter::IMS_Activate() // FUNCTION: SHH 0x105c6890
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->Activate();
 }
 
-
+// Makes the interactive mesh in use inactive, which also stops its sounds.
 void scripting::TScriptCharacter::IMS_Deactivate() // FUNCTION: SHH 0x105c68d0
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->Deactivate();
 }
 
-
+// Stops the sounds that belong to the current state of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopStateSounds() // FUNCTION: SHH 0x105c6910
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopStateSounds();
 }
 
-
+// Stops the sounds that belong to the attachment of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopAttachmentSounds() // FUNCTION: SHH 0x105c6950
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAttachmentSounds();
 }
 
-
+// Stops the sounds that belong to the linked meshes of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopLinkedMeshSounds() // FUNCTION: SHH 0x105c6990
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopLinkedMeshSounds();
 }
 
-
+// Stops the sounds that the interactive mesh in use plays for a change of state.
 void scripting::TScriptCharacter::IMS_StopChangeStateSounds() // FUNCTION: SHH 0x105c69d0
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopChangeStateSounds();
 }
 
-
+// Stops every sound of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopAllSounds() // FUNCTION: SHH 0x105c6a10
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAllSounds();
 }
 
 
-
+// Stops the effects that belong to the current state of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopStateFX() // FUNCTION: SHH 0x105c6a50
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopStateFX();
 }
 
-
+// Stops the effects that belong to the attachment of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopAttachmentFX() // FUNCTION: SHH 0x105c6a90
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAttachmentFX();
 }
 
-
+// Stops the effects that belong to the linked meshes of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopLinkedMeshFX() // FUNCTION: SHH 0x105c6ad0
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopLinkedMeshFX();
 }
 
-
+// Stops the effects that the interactive mesh in use plays for a change of state.
 void scripting::TScriptCharacter::IMS_StopChangeStateFX() // FUNCTION: SHH 0x105c6b10
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopChangeStateFX();
 }
 
-
+// Stops every effect of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopAllFX() // FUNCTION: SHH 0x105c6b50
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAllFX();
 }
 
-
+// Removes the chunks that belong to the current state of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopStateChunks() // FUNCTION: SHH 0x105c6b90
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopStateChunks();
 }
 
-
+// Removes the chunks that belong to the attachment of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopAttachmentChunks() // FUNCTION: SHH 0x105c6bd0
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAttachmentChunks();
 }
 
-
+// Removes the chunks that belong to the linked meshes of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopLinkedMeshChunks() // FUNCTION: SHH 0x105c6c10
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopLinkedMeshChunks();
 }
 
-
+// Removes the chunks that the interactive mesh in use made for a change of state.
 void scripting::TScriptCharacter::IMS_StopChangeStateChunks() // FUNCTION: SHH 0x105c6c50
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopChangeStateChunks();
 }
 
-
+// Removes all chunks of the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_StopAllChunks() // FUNCTION: SHH 0x105c6c90
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->StopAllChunks();
 }
 
-
+// Returns the type ID of the item held for the interactive mesh in use, or the last one used, or -1.
 int scripting::TScriptCharacter::IMS_GetEquipEventPickupID() // FUNCTION: SHH 0x105c6cd0
 {
 	if (m_owner->GetInteractiveMesh())
@@ -695,13 +695,13 @@ int scripting::TScriptCharacter::IMS_GetEquipEventPickupID() // FUNCTION: SHH 0x
 
 	return -1;
 }
-
+// Lets physics move the interactive mesh in use, or returns it to its animation.
 void scripting::TScriptCharacter::IMS_EnablePhysics(bool bEnable) // FUNCTION: SHH 0x105c6d40
 {
 	if (m_owner->GetInteractiveMesh()) m_owner->GetInteractiveMesh()->ActivatePhysics(bEnable);
 }
 
-
+// Hides or shows the interactive mesh in use.
 void scripting::TScriptCharacter::IMS_Ghost(bool bEnable) // FUNCTION: SHH 0x105c6d80
 {
 	if (m_owner->GetInteractiveMesh())
@@ -712,7 +712,7 @@ void scripting::TScriptCharacter::IMS_Ghost(bool bEnable) // FUNCTION: SHH 0x105
 			m_owner->GetInteractiveMesh()->UnGhost();
 	}
 }
-
+// Hides or shows the mesh linked to the interactive mesh in use at the given mount.
 void scripting::TScriptCharacter::IMS_GhostLinkedMesh(const char* MountName, bool bGhost) // FUNCTION: SHH 0x105c6e00
 {
 	IInteractiveMesh* pIMS = m_owner->GetInteractiveMesh();
@@ -735,7 +735,7 @@ void scripting::TScriptCharacter::IMS_GhostLinkedMesh(const char* MountName, boo
 		}
 	}
 }
-
+// Stops moving the character into place with an animation helper object (AHO).
 void scripting::TScriptCharacter::AHO_StopAlignment() // FUNCTION: SHH 0x105c6ff0 ?AHO_StopAlignment@TScriptCharacter@scripting@@QAEXXZ
 {
 	if (m_owner->m_pMesh->IsAHOActive())

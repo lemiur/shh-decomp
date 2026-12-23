@@ -33,8 +33,8 @@ TArray<TString> IAnimatedMesh::m_dSequenceList; // GLOBAL: SHH 0x11a950fc
 
 
 
-
-
+// Starts as a keyframed mesh that animates at any distance and keeps ticking during cinematics. Also adds the
+// two built-in entries to the shared list of sequence names.
 IAnimatedMesh::IAnimatedMesh() // FUNCTION: SHH 0x1034b5d0
 	: m_bTickSkelWhenOutOfFrustrum(true)
 	, m_bTickSkelWhenOutOfDistance(true)
@@ -52,12 +52,12 @@ IAnimatedMesh::IAnimatedMesh() // FUNCTION: SHH 0x1034b5d0
 
 
 
-
+// Nothing to release beyond the members.
 IAnimatedMesh::~IAnimatedMesh() // FUNCTION: SHH 0x1034b710
 {
 }
 
-
+// Rebuilds the list of sequence names that the editor offers, using the sequences of this mesh.
 void IAnimatedMesh::RefreshSequenceList() // FUNCTION: SHH 0x1034b7a0
 {
 	m_dSequenceList.Clear();
@@ -67,7 +67,7 @@ void IAnimatedMesh::RefreshSequenceList() // FUNCTION: SHH 0x1034b7a0
 	m_SequenceManager.GetSequenceNames(m_dSequenceList);
 }
 
-
+// Draws the mesh in the editor and refreshes the sequence names in its drop-down lists.
 void IAnimatedMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1034b850
 {
 	IMesh::SlayEd_QueryDrawInfo(dList);
@@ -76,8 +76,8 @@ void IAnimatedMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUN
 
 
 
-
-
+// Exposes the hit reactions, the sequences, when the skeleton is updated (outside the view, beyond a distance),
+// and whether the physics follow the animation.
 void IAnimatedMesh::Prop_Serialize() // FUNCTION: SHH 0x1034b880
 {
 	IMesh::Prop_Serialize();
@@ -107,8 +107,8 @@ void IAnimatedMesh::Prop_Serialize() // FUNCTION: SHH 0x1034b880
 
 
 
-
-
+// Saves or loads the state of the sequences along with the object's own state. Returns false on an archive
+// error.
 bool IAnimatedMesh::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1034ba80
 {
 	IObject::SerializePersistentData(aArchive);
@@ -121,7 +121,7 @@ bool IAnimatedMesh::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH
 
 
 
-
+// Precaches the mesh and the animations of all its sequences.
 void IAnimatedMesh::PreCache() // FUNCTION: SHH 0x1034bac0
 {
 	IMesh::PreCache();
@@ -131,8 +131,8 @@ void IAnimatedMesh::PreCache() // FUNCTION: SHH 0x1034bac0
 
 
 
-
-
+// Loads the mesh and sets up its sequences, which may start playing at once. Also keeps the blend shapes at
+// full strength instead of fading them with the level of detail. Returns false if the mesh cannot be set up.
 bool IAnimatedMesh::Init() // FUNCTION: SHH 0x1034baf0
 {
 	Mem_PushCategory("AnimatedMesh", MEMORYGROUP_ENVIRONMENT_ART);
@@ -168,7 +168,7 @@ bool IAnimatedMesh::Init() // FUNCTION: SHH 0x1034baf0
 
 
 
-
+// Squares the distance limit for animation, because Tick compares it with a squared distance.
 void IAnimatedMesh::InitInLevel() // FUNCTION: SHH 0x1034bbc0
 {
 	IObject::InitInLevel();
@@ -181,7 +181,7 @@ void IAnimatedMesh::InitInLevel() // FUNCTION: SHH 0x1034bbc0
 
 
 
-
+// Returns the radius of the bounding box around the physics shape.
 float IAnimatedMesh::GetRadius() // FUNCTION: SHH 0x1034bc00
 {
 	TBoundBox bound;
@@ -194,7 +194,7 @@ float IAnimatedMesh::GetRadius() // FUNCTION: SHH 0x1034bc00
 
 
 
-
+// Adds nothing to the base class.
 void IAnimatedMesh::PostLoadMesh() // FUNCTION: SHH 0x1034bc50
 {
 	IMesh::PostLoadMesh();
@@ -205,7 +205,7 @@ void IAnimatedMesh::PostLoadMesh() // FUNCTION: SHH 0x1034bc50
 
 
 
-
+// Sets up the ragdoll if the mesh has one, otherwise the normal collision bounds.
 void IAnimatedMesh::InitBounds() // FUNCTION: SHH 0x1034bc70
 {
 	if (m_pMesh->GetRagdollMgr() && m_pMesh->GetRagdollMgr()->HasRagdoll())
@@ -220,8 +220,8 @@ void IAnimatedMesh::InitBounds() // FUNCTION: SHH 0x1034bc70
 
 
 
-
-
+// Advances the sequences and moves the object along with its animation. The skeleton is not updated outside the
+// view or beyond the distance limit, if so configured.
 void IAnimatedMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1034bd00
 {
 	m_SequenceManager.Tick(params.elapsed);
@@ -259,7 +259,7 @@ void IAnimatedMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1034bd00
 }
 
 
-
+// Moves the object and marks its skeleton for an update.
 void IAnimatedMesh::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1034bff0
 {
 	TGMAnimMesh* pAnimMesh = rtti_cast<TGMAnimMesh>(m_pMesh);
@@ -270,8 +270,8 @@ void IAnimatedMesh::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies)
 
 
 
-
-
+// Starts the first sequence, or the next one if the last sequence was waiting for a trigger. Does nothing
+// during an animation.
 void IAnimatedMesh::Trigger() // FUNCTION: SHH 0x1034c040
 {
 	m_SequenceManager.StartAnimation();
@@ -281,7 +281,7 @@ void IAnimatedMesh::Trigger() // FUNCTION: SHH 0x1034c040
 
 
 
-
+// Stops the animation where it is.
 void IAnimatedMesh::UnTrigger() // FUNCTION: SHH 0x1034c060
 {
 	m_SequenceManager.StopAnimation();
@@ -291,7 +291,7 @@ void IAnimatedMesh::UnTrigger() // FUNCTION: SHH 0x1034c060
 
 
 
-
+// Adds nothing to the base class.
 void IAnimatedMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) // FUNCTION: SHH 0x1034c080
 {
 	IMesh::GetAsTarget(aProspect, pTriggerer, aTransform);
@@ -302,7 +302,7 @@ void IAnimatedMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTri
 
 
 
-
+// Returns the facial animation of the mesh, or null if it is not a skeletal mesh.
 TGameFacialAnimation* IAnimatedMesh::GetFA() // FUNCTION: SHH 0x1034c0b0
 {
 	if (m_pMesh)
@@ -320,7 +320,7 @@ TGameFacialAnimation* IAnimatedMesh::GetFA() // FUNCTION: SHH 0x1034c0b0
 
 
 
-
+// Lists the playing animations with their time and length in ticks and their speed for the debug display.
 bool IAnimatedMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1034c0f0
 {
 	IMesh::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -354,7 +354,7 @@ bool IAnimatedMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mo
 
 
 
-
+// Starts or stops the animation on a "StartAnimation" or "StopAnimation" message.
 void IAnimatedMesh::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x1034c340
 {
 	static TIDString Message_StartAnimation = TIDStringLiteral("StartAnimation");
@@ -376,14 +376,14 @@ void IAnimatedMesh::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0
 
 
 
-
+// Lists the two messages that ReceiveMessage understands.
 void IAnimatedMesh::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SHH 0x1034c530
 {
 	dMessageList.Add("StartAnimation");
 	dMessageList.Add("StopAnimation");
 }
 
-
+// Plays the sequence with this name. If several share the name, the first one in the list plays.
 void IAnimatedMesh::PlaySequence(const TString& sequenceName) // FUNCTION: SHH 0x1034c5c0
 {
 	for (int i = 0, listLength = m_SequenceManager.m_dSequences.Length(); i < listLength; ++i)
@@ -397,8 +397,8 @@ void IAnimatedMesh::PlaySequence(const TString& sequenceName) // FUNCTION: SHH 0
 
 
 
-
-
+// Plays the first hit reaction that is set up for the attacker's name, unless the hit was fatal. If the
+// attacker is an item held by a character, that character must also be in the configured sequence.
 void IAnimatedMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1034c690
 {
 	IMesh::Event_TakeDamage(params);
@@ -437,26 +437,26 @@ void IAnimatedMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTIO
 	}
 }
 
-
+// Does nothing, so the mesh neither breaks nor sends its triggers when it dies.
 void IAnimatedMesh::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1034c890
 {
 }
 
-
+// Hides the "Glow" highlight when a cinematic starts.
 void IAnimatedMesh::Event_CineStart(IStreamedCinematicManager* pStrmCinMgr) // FUNCTION: SHH 0x1034c8a0
 {
 	RemoveHighlight();
 	IMesh::Event_CineStart(pStrmCinMgr);
 }
 
-
+// Adds nothing to the base class; the "Glow" highlight stays hidden.
 void IAnimatedMesh::Event_CineEnd() // FUNCTION: SHH 0x1034c8d0
 {
 	IMesh::Event_CineEnd();
 }
 
 
-
+// Hides the "Glow" sub-mesh, if the model has one.
 void IAnimatedMesh::RemoveHighlight() // FUNCTION: SHH 0x1034c8f0
 {
 	unsigned short meshIDX = 0xFFFF;
@@ -482,14 +482,14 @@ void IAnimatedMesh::RemoveHighlight() // FUNCTION: SHH 0x1034c8f0
 
 
 
-
+// Starts as a sequence that plays once at normal speed, with a blend time of 3 ticks.
 TMesh_Sequence::TMesh_Sequence() : m_Tween(3), m_Skip(0), m_LoopAmount(1), m_LoopCounter(0), m_AnimationIndex(-1), m_AnimationTime(0.0f), m_AnimationLength(0.0f), m_Speed(1.0f), m_pManager(NULL), m_pTriggerOnStart(NULL), m_pTriggerOnLoop(NULL), m_pTriggerOnStartOnce(NULL), m_pTriggerOnLoopOnce(NULL), m_RandomStartFrame(false) // FUNCTION: SHH 0x1034ca60
 {
 }
 
 
 
-
+// Exposes the animation, name, following sequence, blend, speed and loop settings, and the objects to trigger.
 void TMesh_Sequence::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034cb90
 {
 	TProperty* pProp = NULL;
@@ -527,7 +527,7 @@ void TMesh_Sequence::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1
 
 
 
-
+// Saves or loads the current time within the animation.
 void TMesh_Sequence::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x1034cdc0
 {
 	archive << m_AnimationTime;
@@ -536,7 +536,7 @@ void TMesh_Sequence::SerializePersistentData(TArchive& archive) // FUNCTION: SHH
 
 
 
-
+// Triggers the objects that are set up for the start of the sequence, one of them only the first time.
 void TMesh_Sequence::OnStart() // FUNCTION: SHH 0x1034cdf0
 {
 	if (m_pTriggerOnStart)
@@ -551,7 +551,7 @@ void TMesh_Sequence::OnStart() // FUNCTION: SHH 0x1034cdf0
 
 
 
-
+// Triggers the objects that are set up for a loop or the end of the sequence, one of them only the first time.
 void TMesh_Sequence::OnLoop() // FUNCTION: SHH 0x1034ced0
 {
 	if (m_pTriggerOnLoop)
@@ -566,15 +566,15 @@ void TMesh_Sequence::OnLoop() // FUNCTION: SHH 0x1034ced0
 
 
 
-
+// Precaches the animation.
 void TMesh_Sequence::PreCache() // FUNCTION: SHH 0x1034cfb0
 {
 	IEngine()->Res()->PreCache(m_AnimationName, RESOURCETYPE_SKELETON_ANIM, 0);
 }
 
 
-
-
+// Loads the animation and notes its length. The "missing animation" warning is inverted: it appears when the
+// animation was found.
 void TMesh_Sequence::Init(TMesh_SequenceManager* pManager) // FUNCTION: SHH 0x1034d020
 {
 	IEngine()->Res()->GetResource(m_AnimationHandle, m_AnimationName, RESOURCETYPE_SKELETON_ANIM);
@@ -602,7 +602,7 @@ void TMesh_Sequence::Init(TMesh_SequenceManager* pManager) // FUNCTION: SHH 0x10
 
 
 
-
+// Starts idle, set to begin animating as soon as it is initialized.
 TMesh_SequenceManager::TMesh_SequenceManager() : m_pOwner(0), m_pMesh(0), m_CurrentSequenceIndex(0), m_IsAnimating(false), m_StartAnimating(true) // FUNCTION: SHH 0x1034d240
 {
 }
@@ -610,7 +610,7 @@ TMesh_SequenceManager::TMesh_SequenceManager() : m_pOwner(0), m_pMesh(0), m_Curr
 
 
 
-
+// Exposes the list of sequences, which one comes first, and whether it starts right after loading.
 void TMesh_SequenceManager::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034d2c0
 {
 	TProperty* pProp = NULL;
@@ -627,7 +627,7 @@ void TMesh_SequenceManager::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: 
 
 
 
-
+// Saves or loads the current sequence, the sequence to start with, and the time within each sequence.
 void TMesh_SequenceManager::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x1034d380
 {
 	archive << m_CurrentSequenceIndex;
@@ -642,7 +642,7 @@ void TMesh_SequenceManager::SerializePersistentData(TArchive& archive) // FUNCTI
 
 
 
-
+// Precaches the animations of all sequences.
 void TMesh_SequenceManager::PreCache() // FUNCTION: SHH 0x1034d400
 {
 	for (int i = 0, nSequences = m_dSequences.Length(); i < nSequences; ++i)
@@ -651,8 +651,8 @@ void TMesh_SequenceManager::PreCache() // FUNCTION: SHH 0x1034d400
 	}
 }
 
-
-
+// Connects the sequences to the mesh and starts the first one if so configured. If a later sequence is already
+// the current one, first restores the pose in which the mesh was waiting.
 void TMesh_SequenceManager::Init(IAnimatedMesh* pOwner, TGMMesh* pMesh) // FUNCTION: SHH 0x1034d450
 {
 	ASSERT(pOwner && pMesh);
@@ -682,7 +682,7 @@ void TMesh_SequenceManager::Init(IAnimatedMesh* pOwner, TGMMesh* pMesh) // FUNCT
 	}
 }
 
-
+// If the previous sequence waits for a trigger at its end, puts the mesh in that sequence's last frame.
 void TMesh_SequenceManager::InitStartingPosition() // FUNCTION: SHH 0x1034d530
 {
 	TMesh_Sequence& LastSequence = m_dSequences[m_CurrentSequenceIndex - 1];
@@ -701,9 +701,9 @@ void TMesh_SequenceManager::InitStartingPosition() // FUNCTION: SHH 0x1034d530
 
 
 
-
-
-
+// Advances the current sequence. At its end it loops, goes on to the next one, or waits for a trigger before
+// the following list entry. A sequence without a successor is not stopped, so its loop triggers may be sent
+// again and again.
 void TMesh_SequenceManager::Tick(float elapsed) // FUNCTION: SHH 0x1034d620
 {
 	if (!m_IsAnimating)
@@ -761,9 +761,9 @@ void TMesh_SequenceManager::Tick(float elapsed) // FUNCTION: SHH 0x1034d620
 
 
 
-
-
-
+// Switches to a sequence by name, or stops if there is none. Blend, skip, loops and speed come from the
+// sequence itself; the other arguments are ignored. A random start frame is scaled wrongly and ends up at the
+// beginning of the animation.
 void TMesh_SequenceManager::Trans(const TString& sequenceName, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf) // FUNCTION: SHH 0x1034d980
 {
 	int sequenceIndex = GetIndexOfSequence(sequenceName);
@@ -804,7 +804,7 @@ void TMesh_SequenceManager::Trans(const TString& sequenceName, int tween, int sk
 
 
 
-
+// Plays the first sequence, unless an animation is already running or there are no sequences.
 void TMesh_SequenceManager::StartAnimation() // FUNCTION: SHH 0x1034db00
 {
 	if (m_IsAnimating)
@@ -819,14 +819,14 @@ void TMesh_SequenceManager::StartAnimation() // FUNCTION: SHH 0x1034db00
 
 
 
-
+// Stops the animation and the ticking of the object that owns it.
 void TMesh_SequenceManager::StopAnimation() // FUNCTION: SHH 0x1034db50
 {
 	m_IsAnimating = false;
 	m_pOwner->SetManagerFlags(m_pOwner->managerFlags & ~8);
 }
 
-
+// Appends the names of all sequences to the list.
 void TMesh_SequenceManager::GetSequenceNames(TArray<TString>& dSequenceNameList) // FUNCTION: SHH 0x1034db80
 {
 	for (int i = 0, nSequences = m_dSequences.Length(); i < nSequences; ++i)
@@ -838,7 +838,7 @@ void TMesh_SequenceManager::GetSequenceNames(TArray<TString>& dSequenceNameList)
 
 
 
-
+// Returns the index of the sequence with this name, or -1.
 int TMesh_SequenceManager::GetIndexOfSequence(const TString& sequenceName) // FUNCTION: SHH 0x1034dbd0
 {
 	for (int i = 0, nSequences = m_dSequences.Length(); i < nSequences; ++i)
@@ -857,12 +857,12 @@ int TMesh_SequenceManager::GetIndexOfSequence(const TString& sequenceName) // FU
 
 
 
-
+// Starts as a reaction that can play any number of times.
 TMesh_HitReaction::TMesh_HitReaction() // FUNCTION: SHH 0x1034dc70
 {
 	m_bRemoveWhenPlayed = false;
 }
-
+// Exposes the attacker's name, the sequence to play, its condition, and whether it is used up when played.
 void TMesh_HitReaction::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1034dce0
 {
 	TProperty* pProp = NULL;

@@ -14,8 +14,8 @@ TRndComponent* TRndComponentManager::m_component;
 
 
 
-
-
+// Takes a component off the list, so that it is no longer updated or drawn. Returns false only for NULL; a
+// component that is not in the list is ignored.
 bool TRndComponentManager::Remove(TRndComponent* component) // FUNCTION: SHH 0x1117cc00
 {
 	if (!component)
@@ -52,7 +52,7 @@ bool TRndComponentManager::Remove(TRndComponent* component) // FUNCTION: SHH 0x1
 
 
 }
-
+// Adds a component to the list, highest priority first. False if it is NULL or already registered.
 bool TRndComponentManager::Register(TRndComponent* component, int Priority) // FUNCTION: SHH 0x1117cca0
 {
 	if (!component)
@@ -110,7 +110,7 @@ bool TRndComponentManager::Register(TRndComponent* component, int Priority) // F
 
 }
 
-
+// Starts with an empty list. Components register themselves later. Always returns true.
 bool TRndComponentManager::Init() // FUNCTION: SHH 0x1117cdb0
 {
 	m_component = 0;
@@ -118,7 +118,7 @@ bool TRndComponentManager::Init() // FUNCTION: SHH 0x1117cdb0
 
 }
 
-
+// Updates every registered component, in order of priority. Failures are ignored.
 bool TRndComponentManager::Tick(const float elapseTime, TRndCamera* camera) // FUNCTION: SHH 0x1117cdd0
 {
 	TRndComponent* p = m_component;
@@ -131,7 +131,7 @@ bool TRndComponentManager::Tick(const float elapseTime, TRndCamera* camera) // F
 
 
 }
-
+// Shuts down every registered component and empties the list.
 bool TRndComponentManager::ShutDown() // FUNCTION: SHH 0x1117ce10
 {
 	TRndComponent* p = m_component;
@@ -146,7 +146,7 @@ bool TRndComponentManager::ShutDown() // FUNCTION: SHH 0x1117ce10
 
 
 }
-
+// Tells every registered component to release what belongs to the level that is being unloaded.
 void TRndComponentManager::OnMapUnload() // FUNCTION: SHH 0x1117ce50
 {
 	TRndComponent* p = m_component;
@@ -157,7 +157,7 @@ void TRndComponentManager::OnMapUnload() // FUNCTION: SHH 0x1117ce50
 	}
 
 }
-
+// Draws every registered component as seen by the camera, in order of priority.
 bool TRndComponentManager::Render(TRndCamera* camera) // FUNCTION: SHH 0x1117ce80
 {
 	TRndComponent* p = m_component;

@@ -4,13 +4,13 @@
 #include "TProperty.h"
 
 
-
+// Starts enabled, with collision events on, and takes over the physics interface of the owner if there is one.
 physics::TCollisionRep::TCollisionRep(IObject* owner) // FUNCTION: SHH 0x10261350
 	: m_enableCollisionEvents(true), m_pSurfaceMaterial(0), m_owner(owner), m_id(-1), m_enabled(true), m_physics(0)
 {
 	if (owner) m_physics = owner->GetPhysics();
 }
-
+// Exposes mass, damping, friction, bounciness, top speed and the initially-asleep option to the editor.
 void physics::TRigidBodyData::Prop_Serialize(TScriptDef* scriptDef) // FUNCTION: SHH 0x102613d0
 {
 	scriptDef->Prop_AddFlg_Begin_("Options", m_options, 0, __FILE__, __LINE__);

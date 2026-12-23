@@ -22,7 +22,7 @@ TSynchronizationEvent* TStreamManager::s_pStreamThreadSignal = 0;
 int s_cancelFrames;
 int StreamingLogEntryIndex;
 int s_tickFrame;
-
+// Counts how many extra copies of one resource the stream groups contain.
 struct TDuplicateResource
 {
 	TIDString filename;
@@ -199,7 +199,7 @@ TStreamManager::TStreamingTransactionTrail TStreamManager::StreamingTransactions
 
 
 
-
+// Appends a line to streaming.log if the streaming log is enabled.
 void TStreamManager::StreamingLog(TString logString) // FUNCTION: SHH 0x10f2a3e0
 {
 	if (m_bStreamLogEnabled)
@@ -214,7 +214,7 @@ void TStreamManager::StreamingLog(TString logString) // FUNCTION: SHH 0x10f2a3e0
 		}
 	}
 }
-
+// Returns true while files are opened or read and right after activation, false for all other states.
 bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResourceState eState) // FUNCTION: SHH 0x10f2a490
 {
 	switch (eState)
@@ -236,8 +236,8 @@ bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResour
 
 
 
-
-
+// Resets the stream manager to an empty state: no buckets, groups, sectors or callbacks, and streaming off. The
+// "white" texture becomes the placeholder for textures that are not loaded yet.
 void TStreamManager::Init() // FUNCTION: SHH 0x10f2a4c0
 {
 	m_bInitialLoadPhase = false;
@@ -313,7 +313,7 @@ void TStreamManager::Init() // FUNCTION: SHH 0x10f2a4c0
 
 
 
-
+// Frees the buckets and the external jobs and starts again from an empty state.
 void TStreamManager::ReInit() // FUNCTION: SHH 0x10f2a950 // Open. The calls agree, and the array-reset path reserves a different stack frame.
 {
 	m_StreamingResourceCatalog.Reset();
@@ -340,8 +340,8 @@ void TStreamManager::ReInit() // FUNCTION: SHH 0x10f2a950 // Open. The calls agr
 
 }
 
-
-
+// Frees the external jobs. The link to the next job is overwritten before it is followed, so only the first
+// waiting job is freed. If there are unused jobs as well, the loop never ends.
 void TStreamManager::CleanupExternalJobs() // FUNCTION: SHH 0x10f2a990
 {
 	TStreamingJob* pActiveJob = m_pStreamJobHead;
@@ -366,9 +366,9 @@ void TStreamManager::CleanupExternalJobs() // FUNCTION: SHH 0x10f2a990
 }
 
 
-
-
-
+// Allocates the memory pool of a stream bucket. It gets only 30 percent of the given size in megabytes, rounded
+// up to 4 KB; outBufferSize returns that size in bytes. When streaming is only emulated, no memory is allocated
+// and the result is NULL.
 TTrivialMemoryPool* TStreamManager::AllocateStreamingBuffer(TIDString bucketName, int IdBuffer, float Size, unsigned int& outBufferSize, TMemoryGroup category) // FUNCTION: SHH 0x10f2aa70
 {
 	TTrivialMemoryPool* pBuffer = NULL;
@@ -409,8 +409,8 @@ TTrivialMemoryPool* TStreamManager::AllocateStreamingBuffer(TIDString bucketName
 
 
 
-
-
+// Queues a job from outside the stream manager. Update() runs pExecCallback, and SynchronizeWithRender() then
+// runs pSyncCallback if there is one. Jobs run in the order they were added.
 void TStreamManager::AddExternalJob(TIDString& jobID, void (*pExecCallback)(const TIDString&, void*), void (*pSyncCallback)(const TIDString&, void*), void* pUserData) // FUNCTION: SHH 0x10f2ac50
 {
 	m_streamJobListCritSec.Enter();
@@ -457,9 +457,9 @@ void TStreamManager::AddExternalJob(TIDString& jobID, void (*pExecCallback)(cons
 
 
 
-
-
-
+// Adds a stream bucket, the memory that the groups assigned to it take turns to use. A bucket of that name that
+// has no memory yet gets it now. Returns its index, or -1 if streaming is off or the size is not between 0 and
+// 512 MB.
 signed char TStreamManager::RegisterStreamBucket(TIDString name, float Size, TMemoryGroup category) // FUNCTION: SHH 0x10f2ae10
 {
 	if (!m_bStreamingEnabled)
@@ -517,7 +517,7 @@ signed char TStreamManager::RegisterStreamBucket(TIDString name, float Size, TMe
 
 
 
-
+// Returns the memory pool of the bucket that a group loads into, or NULL for the global group.
 TTrivialMemoryPool* TStreamManager::GetStreamBucketFromGroup(int IdGroup) // FUNCTION: SHH 0x10f2b1c0
 {
 	ASSERT(IdGroup > GlobalStreamingGroup);
@@ -537,7 +537,7 @@ TTrivialMemoryPool* TStreamManager::GetStreamBucketFromGroup(int IdGroup) // FUN
 
 
 
-
+// Returns the index of the bucket that a group loads into, or -1 if it has none.
 int TStreamManager::GetStreamBucketIndexFromGroupIndex(int IdGroup) // FUNCTION: SHH 0x10f2b240
 {
 	int index = m_Groups[IdGroup].bucketIndex;
@@ -545,7 +545,7 @@ int TStreamManager::GetStreamBucketIndexFromGroupIndex(int IdGroup) // FUNCTION:
 }
 
 
-
+// Returns the size of a bucket in bytes, or 0 if it has no memory yet.
 float TStreamManager::GetStreamBucketSizeFromIndex(int IdBucket) // FUNCTION: SHH 0x10f2b270
 {
 	return m_Buckets[IdBucket].size;
@@ -553,15 +553,15 @@ float TStreamManager::GetStreamBucketSizeFromIndex(int IdBucket) // FUNCTION: SH
 
 
 
-
+// Returns the name of a bucket, for logs and reports.
 const char* TStreamManager::GetStreamBucketNameFromIndex(int IdBucket) // FUNCTION: SHH 0x10f2b2a0
 {
 	return m_Buckets[IdBucket].name.ToCharPtr();
 }
 
-
-
-
+// Adds a stream group, or updates the one with this name, and assigns it to a bucket if one is given. If two
+// groups in a bucket are set to load at level start, only the one registered last keeps that flag. Returns the
+// group's index, or -1 if streaming is off or the name is empty.
 signed char TStreamManager::RegisterStreamGroup(TIDString groupName, TIDString bucketName, unsigned int Flags) // FUNCTION: SHH 0x10f2b2d0
 {
 	if (!m_bStreamingEnabled)
@@ -655,8 +655,8 @@ signed char TStreamManager::RegisterStreamGroup(TIDString groupName, TIDString b
 
 
 
-
-
+// Returns the size in bytes counted for a group's textures so far. Goes back to 0 when the group is unloaded or
+// loaded again.
 float TStreamManager::GetStreamGroupSizeFromIndex(int IdGroup) // FUNCTION: SHH 0x10f2b850
 {
 
@@ -665,14 +665,14 @@ float TStreamManager::GetStreamGroupSizeFromIndex(int IdGroup) // FUNCTION: SHH 
 }
 
 
-
+// Returns whether a group is unloaded, triggered, loading or in memory.
 TStreamGroupState TStreamManager::GetStreamGroupStateByIndex(int groupIndex) // FUNCTION: SHH 0x10f2b880
 {
 	return m_Groups[groupIndex].status;
 }
 
 
-
+// Returns the total file size in bytes of a group's resources, as estimated when they were cataloged.
 float TStreamManager::GetStreamGroupEstimatedSizeFromIndex(int IdGroup) // FUNCTION: SHH 0x10f2b8b0
 {
 
@@ -681,14 +681,14 @@ float TStreamManager::GetStreamGroupEstimatedSizeFromIndex(int IdGroup) // FUNCT
 }
 
 
-
+// Returns the group that is being loaded or unloaded at the moment, or -1 if there is none.
 int TStreamManager::GetCurrentStreamGroup() // FUNCTION: SHH 0x10f2b8e0
 {
 	return m_CurrentStreamingGroup;
 }
 
 
-
+// Sets the group that is being loaded or unloaded; -1 means none.
 void TStreamManager::SetCurrentStreamGroup(int nGroup) // FUNCTION: SHH 0x10f2b900
 {
 	m_CurrentStreamingGroup = nGroup;
@@ -696,7 +696,7 @@ void TStreamManager::SetCurrentStreamGroup(int nGroup) // FUNCTION: SHH 0x10f2b9
 
 
 
-
+// Returns the name of a group, for logs and reports.
 const char* TStreamManager::GetStreamGroupNameFromIndex(int IdGroup) // FUNCTION: SHH 0x10f2b920
 {
 	return m_Groups[IdGroup].name.ToCharPtr();
@@ -704,8 +704,8 @@ const char* TStreamManager::GetStreamGroupNameFromIndex(int IdGroup) // FUNCTION
 
 
 
-
-
+// Sets the texture that stands in for a group's textures while they are not loaded. It must not be NULL. The
+// global group is ignored.
 void TStreamManager::SetStreamGroupDummyTexture(int groupIndex, void* pDummyTexture) // FUNCTION: SHH 0x10f2b950
 {
 	if (groupIndex > GlobalStreamingGroup)
@@ -723,8 +723,8 @@ void TStreamManager::SetStreamGroupDummyTexture(int groupIndex, void* pDummyText
 
 
 
-
-
+// Returns the texture that stands in for a group's textures while they are not loaded. For the global group or
+// an unknown one, this is the common "white" texture.
 void* TStreamManager::GetStreamGroupDummyTexture(int groupIndex) // FUNCTION: SHH 0x10f2ba10
 {
 	if (groupIndex > GlobalStreamingGroup && groupIndex < m_Groups.Length())
@@ -745,14 +745,14 @@ void* TStreamManager::GetStreamGroupDummyTexture(int groupIndex) // FUNCTION: SH
 
 
 
-
+// Returns a resource by its index in the list of all streaming resources. The index is not checked.
 TResource_Base* TStreamManager::GetStreamingResourceByIndex(int resourceIndex) // FUNCTION: SHH 0x10f2ba60
 {
 	return m_StreamingResources[resourceIndex];
 }
 
-
-
+// Adds a function that is called with the group's index each time a stream group has become active. Adding the
+// same function and data twice has no effect.
 void TStreamManager::RegisterStreamingCallback(void (*callback)(int, void*), void* pData) // FUNCTION: SHH 0x10f2ba90
 {
 	StreamingCallback handler = { callback, pData };
@@ -773,7 +773,7 @@ void TStreamManager::RegisterStreamingCallback(void (*callback)(int, void*), voi
 }
 
 
-
+// Finds a stream group by name. Returns its index, or -1 if there is no such group.
 signed char TStreamManager::GetStreamGroupIndexFromGroupName(TIDString groupName) // FUNCTION: SHH 0x10f2bb40
 {
 	int i = m_Groups.Length();
@@ -786,7 +786,7 @@ signed char TStreamManager::GetStreamGroupIndexFromGroupName(TIDString groupName
 	return GlobalStreamingGroup;
 }
 
-
+// Returns the index of the group that a sector is linked to, or -1 if the sector is not registered.
 signed char TStreamManager::GetStreamGroupIndexFromSectorName(const char* pSectorName) // FUNCTION: SHH 0x10f2bc50
 {
 	if (!StrLen(pSectorName))
@@ -816,8 +816,8 @@ signed char TStreamManager::GetStreamGroupIndexFromSectorName(const char* pSecto
 
 
 
-
-
+// Links a sector to a stream group, and adds the group if it does not exist yet. Warns and does nothing if
+// either name is missing.
 void TStreamManager::RegisterStreamSector(const char* sectorName, TIDString groupName) // FUNCTION: SHH 0x10f2bd50
 {
 	if (!m_bStreamingEnabled)
@@ -852,7 +852,7 @@ void TStreamManager::RegisterStreamSector(const char* sectorName, TIDString grou
 
 
 
-
+// Adds a resource to the list of streaming resources. Does nothing if streaming is off.
 void TStreamManager::RegisterStreamingResource(TResource_Base* pRes) // FUNCTION: SHH 0x10f2c040
 {
 	if (!m_bStreamingEnabled)
@@ -862,21 +862,21 @@ void TStreamManager::RegisterStreamingResource(TResource_Base* pRes) // FUNCTION
 }
 
 
-
+// Sets the function that loads streamed resources of a type.
 void TStreamManager::RegisterLoadCallback(void*(*callback)(TArchive&, int, const TFileName&, void*), RESOURCETYPE type) // FUNCTION: SHH 0x10f2c070
 {
 	m_LoadCallback[type] = callback;
 }
 
 
-
+// Sets the function that frees streamed resources of a type.
 void TStreamManager::RegisterUnloadCallback(void (*callback)(void*), RESOURCETYPE type) // FUNCTION: SHH 0x10f2c090
 {
 	m_UnloadCallback[type] = callback;
 }
 
 
-
+// Sets the function that prepares streamed resources of a type when their group is activated.
 void TStreamManager::RegisterInitCallback(void (*callback)(void*), RESOURCETYPE type) // FUNCTION: SHH 0x10f2c0b0
 {
 	m_InitCallback[type] = callback;
@@ -888,9 +888,9 @@ void TStreamManager::RegisterInitCallback(void (*callback)(void*), RESOURCETYPE 
 
 
 
-
-
-
+// Tells an object when the resource it uses is loaded, activated, deactivated or unloaded, through one function
+// for each event. An object is registered only once; a second call for it is ignored. Does nothing if streaming
+// is off or emulated.
 void TStreamManager::RegisterInstanceCallback(TResource_Base* pMaster, void* pThis, void* pData, void (*pCallbackLoad)(TResource_Base*, void*, void*), void (*pCallbackActivate)(TResource_Base*, void*, void*), void (*pCallbackDeactivate)(TResource_Base*, void*, void*), void (*pCallbackUnload)(TResource_Base*, void*, void*)) // FUNCTION: SHH 0x10f2c0d0
 {
 	if (!m_bStreamingEnabled || m_bEmulateStreaming)
@@ -930,7 +930,7 @@ void TStreamManager::RegisterInstanceCallback(TResource_Base* pMaster, void* pTh
 
 
 
-
+// Stops telling an object about streaming of one resource.
 void TStreamManager::RemoveInstanceCallback(TResource_Base* pMaster, void* pThis) // FUNCTION: SHH 0x10f2c190
 {
 	int i = m_StreamingInstanceData.Length();
@@ -950,7 +950,7 @@ void TStreamManager::RemoveInstanceCallback(TResource_Base* pMaster, void* pThis
 }
 
 
-
+// Stops telling an object about streaming of any resource. Call this before the object is deleted.
 void TStreamManager::RemoveInstanceCallbacks(void* pInstance) // FUNCTION: SHH 0x10f2c200
 {
 	int i = m_StreamingInstanceData.Length();
@@ -961,7 +961,7 @@ void TStreamManager::RemoveInstanceCallbacks(void* pInstance) // FUNCTION: SHH 0
 			m_StreamingInstanceData.Remove(i);
 	}
 }
-
+// Asks for a shutdown. Update() then unloads all groups; IsShutdownComplete() returns true when it is done.
 void TStreamManager::BeginShutDown() // FUNCTION: SHH 0x10f2c260
 {
 	ASSERTMSG(Threading_GetCurrentThreadIndex() == 0, "StreamMgr Shutdown() can only be called from the main thread!");
@@ -984,7 +984,7 @@ void TStreamManager::BeginShutDown() // FUNCTION: SHH 0x10f2c260
 
 
 
-
+// Frees the buckets, the external jobs and all lists of groups, sectors, resources and callbacks.
 void TStreamManager::CompleteShutDown() // FUNCTION: SHH 0x10f2c310
 {
 	delete [] m_pTempStreamBuffer;
@@ -1013,8 +1013,8 @@ void TStreamManager::CompleteShutDown() // FUNCTION: SHH 0x10f2c310
 
 
 
-
-
+// Frees the memory of all stream buckets that is not in the global heap and removes those buckets from the
+// list. Also frees the temporary buffer.
 void TStreamManager::FreeStreamBuckets() // FUNCTION: SHH 0x10f2c3e0
 {
 	int numBuffers = m_Buckets.Length();
@@ -1037,8 +1037,8 @@ void TStreamManager::FreeStreamBuckets() // FUNCTION: SHH 0x10f2c3e0
 
 
 
-
-
+// Creates the synchronization events and starts empty, with streaming off. The memory category pushed here is
+// never popped.
 TStreamManager::TStreamManager() // FUNCTION: SHH 0x10f2c4d0
 {
 	Mem_PushCategory("Streaming Compression Buffers", MEMORYGROUP_FIXED_OVERHEAD);
@@ -1065,7 +1065,7 @@ TStreamManager::TStreamManager() // FUNCTION: SHH 0x10f2c4d0
 
 
 
-
+// Frees everything the manager still holds. The shutdown must be complete by then.
 TStreamManager::~TStreamManager() // FUNCTION: SHH 0x10f2c6b0
 {
 	ASSERTMSG(IsShutdownComplete(), "Cannot delete the StreamMgr without first shutting it down!");
@@ -1102,9 +1102,9 @@ TStreamManager::~TStreamManager() // FUNCTION: SHH 0x10f2c6b0
 
 
 
-
-
-
+// Does the part of streaming that happens at the start of a frame, before anything is rendered: finishes an
+// external job, activates a group that has been loaded, deactivates and unloads the group it replaces, and
+// calls the functions registered for newly active groups. During the initial load, Update() calls it.
 void TStreamManager::SynchronizeWithRender() // FUNCTION: SHH 0x10f2c900
 {
 	if (!m_bStreamingEnabled)
@@ -1540,13 +1540,13 @@ bool TStreamManager::ValidateStreamingScheme() // FUNCTION: SHH 0x10f2d660
 
 
 
-
+// Returns true if the group is set to load before the level starts.
 bool TStreamManager::GroupIsInitiallyLoaded(int groupIndex) // FUNCTION: SHH 0x10f2ddb0
 {
 	return (bool)(m_Groups[groupIndex].flags & STREAMGROUP_INITIALLY_LOADED);
 }
 
-
+// Turns streaming on or off, real or emulated, from pak or loose files, and starts a new log if asked to.
 void TStreamManager::EnableStreaming(bool bEnable, bool bEmulate, bool bFromPak, bool bLogEnabled) // FUNCTION: SHH 0x10f2dde0
 {
 	m_bStreamingEnabled = bEnable;
@@ -1614,15 +1614,15 @@ void TStreamManager::EnableStreaming(bool bEnable, bool bEmulate, bool bFromPak,
 
 
 
-
+// Remembers the level's name, from which the names of its streaming pak files are made.
 void TStreamManager::SetMap(const char* szMapName) // FUNCTION: SHH 0x10f2e000
 {
 	m_PakFilename = szMapName;
 	m_PakFilename.SetExt(".pak");
 }
 
-
-
+// Returns 4096 while a resource is streaming in, otherwise the given setting or one saved by an earlier call.
+// The limit that is worked out from the size of all assets never reaches the result.
 int TStreamManager::GetAutoDownResSetting(int setting) // FUNCTION: SHH 0x10f2e050
 {
 	int downRes = setting;
@@ -1670,8 +1670,8 @@ int TStreamManager::GetAutoDownResSetting(int setting) // FUNCTION: SHH 0x10f2e0
 
 
 
-
-
+// Returns where a group's resources are in the list of streaming resources. Index is the first one. Count is
+// not a number of resources but the index after the last one.
 void TStreamManager::GetGroupOffsetAndCount(int group, int& Index, int& Count) // FUNCTION: SHH 0x10f2e160
 {
 	if (group < m_Groups.Length())
@@ -1712,7 +1712,7 @@ void TStreamManager::GetGroupOffsetAndCount(int group, int& Index, int& Count) /
 
 
 
-
+// Returns the total file size in bytes of the resources in all stream groups.
 int TStreamManager::GetTotalStreamGroupAssetSizes() // FUNCTION: SHH 0x10f2e2b0
 {
 	int TotalSize = 0;
@@ -1735,21 +1735,21 @@ int TStreamManager::GetTotalStreamGroupAssetSizes() // FUNCTION: SHH 0x10f2e2b0
 
 
 
-
+// Returns the number of registered stream groups.
 int TStreamManager::GetNumStreamGroups() // FUNCTION: SHH 0x10f2e350
 {
 	return m_Groups.Length();
 }
 
 
-
+// Returns the number of registered stream buckets.
 int TStreamManager::GetNumStreamBuckets() // FUNCTION: SHH 0x10f2e370
 {
 	return m_Buckets.Length();
 }
 
 
-
+// Returns the memory in bytes that the buckets of one memory group have allocated.
 int TStreamManager::GetBucketAllocationsForCategory(TMemoryGroup category) // FUNCTION: SHH 0x10f2e390
 {
 	int i = m_Buckets.Length();
@@ -1767,8 +1767,8 @@ int TStreamManager::GetBucketAllocationsForCategory(TMemoryGroup category) // FU
 
 
 
-
-
+// Sorts the resources by group and puts higher type numbers first, so textures come before models and sectors.
+// Does nothing with pak files.
 void TStreamManager::SortStreamingResources(TArray<TResource_Base *>& Resources) // FUNCTION: SHH 0x10f2e400
 {
 	if (m_bPackModeEnabled)
@@ -1796,9 +1796,9 @@ void TStreamManager::SortStreamingResources(TArray<TResource_Base *>& Resources)
 
 
 
-
-
-
+// Sorts the streaming resources and records where each group's part of the list starts and how long it is. Also
+// estimates the size of each group, marks the largest group of each bucket, and logs resources that occur in
+// several groups.
 void TStreamManager::CatalogStreamingResources(TArray<TResource_Base *>& Resources, TArray<TStreamManager::StreamingResourceCatalog>& Catalog) // FUNCTION: SHH 0x10f2e510
 {
 	SortStreamingResources(Resources);
@@ -1935,8 +1935,8 @@ void TStreamManager::CatalogStreamingResources(TArray<TResource_Base *>& Resourc
 
 
 
-
-
+// Catalogs the streaming resources of all groups and gives every streamed texture the placeholder of its group
+// until it is loaded.
 void TStreamManager::InitStreamGroups() // FUNCTION: SHH 0x10f2ea80
 {
 	CatalogStreamingResources(m_StreamingResources, m_StreamingResourceCatalog);
@@ -1997,7 +1997,7 @@ void TStreamManager::InitStreamGroups() // FUNCTION: SHH 0x10f2ea80
 
 
 
-
+// Reserves room for the groups that wait for activation. The started flag set here is not read anywhere.
 void TStreamManager::Start() // FUNCTION: SHH 0x10f2eb70
 {
 	m_dQueuedGroupsForActivation.Reserve(m_Groups.Length());
@@ -2012,7 +2012,7 @@ void TStreamManager::Start() // FUNCTION: SHH 0x10f2eb70
 }
 
 
-
+// Adds a resource's file size in bytes to the total that pAppData points to.
 void TStreamManager::TallyAssetSizesCallback(TResource_Base* pResource, void* pAppData) // FUNCTION: SHH 0x10f2ebb0
 {
 	int* pTotalSize = static_cast<int*>(pAppData);
@@ -2053,7 +2053,7 @@ void TStreamManager::TallyAssetSizesCallback(TResource_Base* pResource, void* pA
 
 
 
-
+// Calls the objects that use a resource and tells them that it was loaded, activated, deactivated or unloaded.
 void TStreamManager::NotifyInstances(TResource_Base* pResource, TStreamingCallbackType type) // FUNCTION: SHH 0x10f2ebe0
 {
 	int i = m_StreamingInstanceData.Length();
@@ -2127,8 +2127,8 @@ void TStreamManager::NotifyInstances(TResource_Base* pResource, TStreamingCallba
 
 
 
-
-
+// Unloads a resource and puts the placeholder texture in pAppData in place of a texture, or NULL for any other
+// type. When streaming is emulated, nothing is freed and the data is only hidden.
 void TStreamManager::RemoveGroupCallback(TResource_Base* pResource, void* pAppData) // FUNCTION: SHH 0x10f2ed40
 {
 	if (!m_bEmulateStreaming)
@@ -2159,8 +2159,8 @@ void TStreamManager::RemoveGroupCallback(TResource_Base* pResource, void* pAppDa
 
 
 
-
-
+// Clears the data pointer of anything but a texture, after the resource was unloaded. Does nothing when
+// streaming is emulated.
 void TStreamManager::ResetGroupCallback(TResource_Base* pResource, void* pAppData) // FUNCTION: SHH 0x10f2ee10
 {
 	if (!m_bEmulateStreaming && pResource->m_type != RESOURCETYPE_TEXTURE)
@@ -2177,8 +2177,8 @@ void TStreamManager::ResetGroupCallback(TResource_Base* pResource, void* pAppDat
 
 }
 
-
-
+// Stores the resource in pAppData if none has been found so far and this one is not in memory yet. Empty files
+// are skipped.
 void TStreamManager::GetNextAssetInGroupCallback(TResource_Base* pResource, void* pAppData) // FUNCTION: SHH 0x10f2ee50
 {
 	TResource_Base** pNext = static_cast<TResource_Base**>(pAppData);
@@ -2199,7 +2199,7 @@ void TStreamManager::GetNextAssetInGroupCallback(TResource_Base* pResource, void
 
 
 
-
+// Copies the result of an asynchronous file operation and marks it as complete.
 void StreamingAsyncCallback(StdFileCallbackResults& Result, void* pReturnData) // FUNCTION: SHH 0x10f2eea0
 {
 	StdFileAsyncCallbackResults* pResult = static_cast<StdFileAsyncCallbackResults*>(pReturnData);
@@ -2211,7 +2211,7 @@ void StreamingAsyncCallback(StdFileCallbackResults& Result, void* pReturnData) /
 
 }
 
-
+// Picks the next group to load or unload and sets its first state. Returns -1 if there is nothing to do.
 int TStreamManager::GetNextStreamGroup() // FUNCTION: SHH 0x10f2eed0
 {
 
@@ -2320,8 +2320,8 @@ int TStreamManager::GetNextStreamGroup() // FUNCTION: SHH 0x10f2eed0
 
 
 
-
-
+// Moves streaming forward: runs one external job and up to eight steps of the current group, and picks the next
+// group when none is active. During a shutdown, unloads all groups until none is left.
 void TStreamManager::Update(float& elapsedTime, unsigned int& flags) // FUNCTION: SHH 0x10f2f180
 {
 	if (m_bInitialLoadPhase && m_bAllowGroupActivation)
@@ -2383,7 +2383,7 @@ void TStreamManager::Update(float& elapsedTime, unsigned int& flags) // FUNCTION
 			m_ShutDownState = SD_Complete;
 	}
 }
-
+// Marks the shutdown as complete right away, without unloading any group.
 void TStreamManager::ForceShutDownImmediate() // FUNCTION: SHH 0x10f2f440
 {
 	m_ShutDownState = SD_Complete;
@@ -2473,8 +2473,8 @@ void TStreamManager::ForceShutDownImmediate() // FUNCTION: SHH 0x10f2f440
 
 
 
-
-
+// Returns true once the shutdown is complete. The part that waits for a streaming thread to end is never used,
+// because nothing sets that state.
 bool TStreamManager::StreamManagerThreadShouldExit() // FUNCTION: SHH 0x10f2f460
 {
 
@@ -2549,8 +2549,8 @@ bool TStreamManager::StreamManagerThreadShouldExit() // FUNCTION: SHH 0x10f2f460
 
 
 
-
-
+// Entry point of a streaming thread, but it ends at once: all streaming work is done in Update() and
+// SynchronizeWithRender().
 unsigned long TStreamManager::StreamManagerThread(void* pData) // FUNCTION: SHH 0x10f2f600
 {
 
@@ -2602,7 +2602,7 @@ unsigned long TStreamManager::StreamManagerThread(void* pData) // FUNCTION: SHH 
 
 
 
-
+// Advances streaming by one step, see Update().
 void TStreamManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION: SHH 0x10f2f610
 {
 	Update(elapsedTime, flags);
@@ -2610,8 +2610,8 @@ void TStreamManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION: 
 
 }
 
-
-
+// Opens the group's pak file, or the file of its next resource. When all files are loaded, activates the group
+// or queues it for later. When streaming is emulated, only waits until the simulated load time is over.
 void TStreamManager::ProcessStreamingStateResourceOpen(TStreamManager::StreamingGroup& group) // FUNCTION: SHH 0x10f2f630
 {
 	if (m_bEmulateStreaming)
@@ -2739,8 +2739,8 @@ void TStreamManager::ProcessStreamingStateResourceOpen(TStreamManager::Streaming
 
 
 
-
-
+// Finds the group's next resource in the open pak file and moves to its position. When there is none left,
+// closes the file and activates the group, or queues it if activation is not allowed yet.
 void TStreamManager::ProcessStreamingStateResourceSeek(TStreamManager::StreamingGroup& group) // FUNCTION: SHH 0x10f2fbf0
 {
 
@@ -2826,7 +2826,7 @@ void TStreamManager::ProcessStreamingStateResourceSeek(TStreamManager::Streaming
 		}
 	}
 }
-
+// Loads the current resource into the group's bucket. Stops the group if it was cancelled in the meantime.
 void TStreamManager::ProcessStreamingStateResourceSerialize(TStreamManager::StreamingGroup& group) // FUNCTION: SHH 0x10f2fee0
 {
 
@@ -3563,7 +3563,7 @@ void TStreamManager::ProcessStreamingState() // FUNCTION: SHH 0x10f30900
 		}
 	}
 }
-
+// Returns a group's load state, and its load time so far in seconds. A negative index counts as loaded.
 TStreamGroupState TStreamManager::QueryStreamGroupStatus(int groupIndex, float* pLoadTime) // FUNCTION: SHH 0x10f311f0
 {
 	if (groupIndex < 0)
@@ -3578,7 +3578,7 @@ TStreamGroupState TStreamManager::QueryStreamGroupStatus(int groupIndex, float* 
 
 
 
-
+// Adds Size bytes to a group's asset total. Ignored when streaming is off, and for the global group.
 void TStreamManager::AddSizeToStreamGroup(int GroupIndex, unsigned int Size) // FUNCTION: SHH 0x10f31270
 {
 	if (m_bStreamingEnabled && GroupIndex > GlobalStreamingGroup && GroupIndex < m_Groups.Length())
@@ -3590,8 +3590,8 @@ void TStreamManager::AddSizeToStreamGroup(int GroupIndex, unsigned int Size) // 
 
 
 
-
-
+// Returns true while the group is unloaded, which includes the time a load request for it still waits in the
+// queue. Always false for the global group.
 bool TStreamManager::IsStreamGroupUnloaded(int groupIndex) // FUNCTION: SHH 0x10f312e0
 {
 	if (groupIndex == GlobalStreamingGroup)
@@ -3604,8 +3604,8 @@ bool TStreamManager::IsStreamGroupUnloaded(int groupIndex) // FUNCTION: SHH 0x10
 }
 
 
-
-
+// Marks a group for unloading; the memory is freed later, when the stream manager picks the group up. Does
+// nothing when streaming is off, for the global group, or when the group is already unloaded.
 void TStreamManager::UnloadStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31320
 {
 	if (!m_bStreamingEnabled)
@@ -3626,9 +3626,9 @@ void TStreamManager::UnloadStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f313
 
 
 
-
-
-
+// Queues a group for loading unless one of the 8 slots already holds it. Does nothing when streaming is off,
+// for the global group, or while the manager shuts down. When all slots are taken, a warning is logged and the
+// waiting requests are dropped; asking again for a dropped group has no effect until its slot is reused.
 void TStreamManager::LoadStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31370
 {
 	if (!m_bStreamingEnabled)
@@ -3672,10 +3672,10 @@ void TStreamManager::LoadStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31370
 
 
 
-
-
-
-
+// Takes the first waiting load request that may start, throws out the other groups in its bucket (cancelling
+// one that is still loading), and marks the group as triggered. A request for a group that is not unloaded is
+// dropped. With bCheckCancellationOnly, it only looks for a request that needs the bucket of the group now
+// loading, and cancels that load.
 void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // FUNCTION: SHH 0x10f314c0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC));
@@ -3817,7 +3817,7 @@ void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // FUN
 
 
 
-
+// Does nothing, so a caller never actually waits for the group to load.
 void TStreamManager::WaitForStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31d50
 {
 
@@ -3830,7 +3830,7 @@ void TStreamManager::WaitForStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31
 }
 
 
-
+// Requests a group's load but returns at once, because WaitForStreamGroup() is empty.
 void TStreamManager::LoadAndWaitForStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31d60
 {
 	LoadStreamGroup(GroupIndex);
@@ -3838,7 +3838,7 @@ void TStreamManager::LoadAndWaitForStreamGroup(int GroupIndex) // FUNCTION: SHH 
 }
 
 
-
+// Returns true when the group is in memory and active; the global group always counts as loaded.
 bool TStreamManager::IsStreamGroupLoaded(int groupIndex) // FUNCTION: SHH 0x10f31d90
 {
 	if (groupIndex == GlobalStreamingGroup)
@@ -3914,8 +3914,8 @@ bool TStreamManager::IsStreamGroupLoaded(int groupIndex) // FUNCTION: SHH 0x10f3
 
 
 
-
-
+// Returns true once a group's data has been read, whether it still waits for activation or is already in
+// memory. Only allowed during initial loading, while group activation is switched off.
 bool TStreamManager::IsStreamGroupReadyForActivation(int groupIndex) // FUNCTION: SHH 0x10f31df0
 {
 
@@ -3941,7 +3941,7 @@ bool TStreamManager::IsStreamGroupReadyForActivation(int groupIndex) // FUNCTION
 
 
 
-
+// Returns true for the group with the largest estimated size in its bucket; always false for the global group.
 bool TStreamManager::IsStreamGroupLargest(int groupIndex) // FUNCTION: SHH 0x10f31f20
 {
 	if (groupIndex == GlobalStreamingGroup)
@@ -3953,8 +3953,8 @@ bool TStreamManager::IsStreamGroupLargest(int groupIndex) // FUNCTION: SHH 0x10f
 
 }
 
-
-
+// Builds the text of the debug streaming display: the memory total, then each bucket and how full it is. A
+// bucket's groups are listed too when it has the focus, is streaming, or bExpandAll is set.
 void TStreamManager::QueryStreamInfo(int bucketFocusIndex, bool bExpandAll, TArray<TString>& dString, TArray<StreamingStatusAttributes>& dAttributes, TArray<TString>& dWarningStrings) // FUNCTION: SHH 0x10f31f60
 {
 	StreamingStatusAttributes Attributes;
@@ -4199,7 +4199,7 @@ void TStreamManager::QueryStreamInfo(int bucketFocusIndex, bool bExpandAll, TArr
 
 
 
-
+// Does nothing; the stream manager keeps no player segment.
 void TStreamManager::UpdatePlayerSegment() // FUNCTION: SHH 0x10f331e0
 {
 
@@ -4218,7 +4218,7 @@ void TStreamManager::UpdatePlayerSegment() // FUNCTION: SHH 0x10f331e0
 }
 
 
-
+// Empty; there is no delay here to skip.
 void TStreamManager::Segment_SkipDebugDelay() // FUNCTION: SHH 0x10f331f0
 {
 
@@ -4235,8 +4235,8 @@ void TStreamManager::Segment_SkipDebugDelay() // FUNCTION: SHH 0x10f331f0
 
 }
 
-
-
+// Returns false only for the shared dummy texture that stands in for streamed textures, which must stay in
+// memory.
 bool TStreamManager::AllowDataDeletion(void* pData) // FUNCTION: SHH 0x10f33200
 {
 	if (pData == m_pDummyStreamTexture)

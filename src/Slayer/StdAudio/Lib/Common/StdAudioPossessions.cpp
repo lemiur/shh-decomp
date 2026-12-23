@@ -15,7 +15,7 @@
 
 
 
-
+// Starts an empty group of owned items. It is saved along with its owner, not separately with the context.
 StdAudio::StdAudioPossessions::StdAudioPossessions() // FUNCTION: SHH 0x10c533c0
 {
 	m_Type = SA_ITEM_POSSESSIONS;
@@ -23,7 +23,7 @@ StdAudio::StdAudioPossessions::StdAudioPossessions() // FUNCTION: SHH 0x10c533c0
 	m_bSerializeAsGroup = false;
 	m_Size = sizeof(StdAudioPossessions);
 }
-
+// Deletes all items that the process owned, such as its plugs, patches and event queue.
 StdAudio::StdAudioPossessions::~StdAudioPossessions() // FUNCTION: SHH 0x10c53410
 {
 	StdAudioArray<StdAudioItem*> items;
@@ -35,7 +35,7 @@ StdAudio::StdAudioPossessions::~StdAudioPossessions() // FUNCTION: SHH 0x10c5341
 
 
 }
-
+// Moves the group and all items in it to another audio context.
 int StdAudio::StdAudioPossessions::MoveToContext(StdAudio::StdAudioContext& context, THashMulti<int>& idHash) // FUNCTION: SHH 0x10c534f0
 {
 	StdAudioContext* pNewContext = &context;
@@ -72,7 +72,7 @@ int StdAudio::StdAudioPossessions::MoveToContext(StdAudio::StdAudioContext& cont
 
 
 
-
+// Serializes the group, followed by each owned item in full.
 void StdAudio::StdAudioPossessions::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c535e0
 {
 	StdAudioGroup::XML_Serialize(f);
@@ -100,7 +100,7 @@ void StdAudio::StdAudioPossessions::XML_Serialize(TXMLPropertyFormatter& f) // F
 
 
 
-
+// Collects pointers to the owned items and leaves the items unlocked. Items that cannot be locked are skipped.
 void StdAudio::StdAudioPossessions::FillPtrArray(StdAudio::StdAudioArray<StdAudio::StdAudioItem*>& itemList) // FUNCTION: SHH 0x10c53790
 {
 	int nNumItems = LengthLockless();
@@ -118,8 +118,8 @@ void StdAudio::StdAudioPossessions::FillPtrArray(StdAudio::StdAudioArray<StdAudi
 
 
 
-
-
+// Collects pointers to the owned items and keeps the items locked. While the context is shutting down, it gives
+// up on a locked item after 16384 tries instead of waiting forever.
 void StdAudio::StdAudioPossessions::FillLockedPtrArray(StdAudio::StdAudioArray<StdAudio::StdAudioItem*>& itemList) // FUNCTION: SHH 0x10c53830
 {
 	int nNumItems = LengthLockless();

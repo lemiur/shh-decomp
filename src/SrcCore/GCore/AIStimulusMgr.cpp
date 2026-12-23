@@ -37,11 +37,11 @@
 
 
 
-
+// Does nothing: stimulus descriptions are not saved.
 void TAIStimulusRecordCreateStruct::Save() // FUNCTION: SHH 0x1060bed0
 {
 }
-
+// Does nothing: stimulus descriptions are not loaded.
 void TAIStimulusRecordCreateStruct::Load() // FUNCTION: SHH 0x1060bee0
 {
 }
@@ -59,7 +59,7 @@ void TAIStimulusRecordCreateStruct::Load() // FUNCTION: SHH 0x1060bee0
 
 
 
-
+// Starts as an invalid stimulus that never expires, with room for 12 AIs that respond to it.
 TAIStimulusRecord::TAIStimulusRecord() // FUNCTION: SHH 0x1060bef0
 {
 	m_eStimulusType = STIMTYPE_INVALID;
@@ -82,7 +82,7 @@ TAIStimulusRecord::TAIStimulusRecord() // FUNCTION: SHH 0x1060bef0
 
 
 
-
+// Has nothing to release beyond the members.
 TAIStimulusRecord::~TAIStimulusRecord() // FUNCTION: SHH 0x1060c150
 {
 }
@@ -94,7 +94,7 @@ TAIStimulusRecord::~TAIStimulusRecord() // FUNCTION: SHH 0x1060c150
 
 
 
-
+// Returns true if this AI has already responded to the stimulus.
 bool TAIStimulusRecord::IsAIResponding(unsigned int hObject) const // FUNCTION: SHH 0x1060c1b0
 {
 	for (int iResponder = 0; iResponder < m_dCurResponders.Length(); ++iResponder)
@@ -115,8 +115,8 @@ bool TAIStimulusRecord::IsAIResponding(unsigned int hObject) const // FUNCTION: 
 
 
 
-
-
+// Takes an AI off the list of those that have responded, so that it can notice the stimulus again. If it is the
+// last entry of the list, the loop runs on past the end.
 void TAIStimulusRecord::ClearResponder(unsigned int hObject) // FUNCTION: SHH 0x1060c210
 {
 	unsigned int* itResponder;
@@ -136,11 +136,11 @@ void TAIStimulusRecord::ClearResponder(unsigned int hObject) // FUNCTION: SHH 0x
 
 
 
-
+// Does nothing: active stimuli are not saved.
 void TAIStimulusRecord::Save() // FUNCTION: SHH 0x1060c280
 {
 }
-
+// Does nothing: active stimuli are not loaded.
 void TAIStimulusRecord::Load() // FUNCTION: SHH 0x1060c290
 {
 }
@@ -153,7 +153,7 @@ void TAIStimulusRecord::Load() // FUNCTION: SHH 0x1060c290
 
 
 
-
+// Starts with an empty stimulus list and registers for AI database refreshes.
 TAIStimulusMgr::TAIStimulusMgr() // FUNCTION: SHH 0x1060c2a0
 {
 	m_nCycle = 0;
@@ -173,7 +173,7 @@ TAIStimulusMgr::TAIStimulusMgr() // FUNCTION: SHH 0x1060c2a0
 
 
 
-
+// Stops listening for AI database refreshes and frees all stimuli.
 TAIStimulusMgr::~TAIStimulusMgr() // FUNCTION: SHH 0x1060c360
 {
 	TAIDatabaseMgr::GetInstance()->UnRegisterNotifyOnRefresh(this);
@@ -188,11 +188,11 @@ TAIStimulusMgr::~TAIStimulusMgr() // FUNCTION: SHH 0x1060c360
 
 
 
-
+// Does nothing: the list of stimuli is not saved.
 void TAIStimulusMgr::Save() // FUNCTION: SHH 0x1060c410
 {
 }
-
+// Does nothing: the list of stimuli is not loaded.
 void TAIStimulusMgr::Load() // FUNCTION: SHH 0x1060c420
 {
 }
@@ -205,8 +205,8 @@ void TAIStimulusMgr::Load() // FUNCTION: SHH 0x1060c420
 
 
 
-
-
+// Empties the list of stimuli without freeing them. IDs go on from where they were, so that old IDs are not
+// used again.
 void TAIStimulusMgr::InitStimulusMgr() // FUNCTION: SHH 0x1060c430
 {
 	m_pStimuliListHead = 0;
@@ -236,7 +236,7 @@ void TAIStimulusMgr::InitStimulusMgr() // FUNCTION: SHH 0x1060c430
 
 
 
-
+// Frees all stimuli and forgets the AIs that sense them.
 void TAIStimulusMgr::TermStimulusMgr() // FUNCTION: SHH 0x1060c4b0
 {
 	ClearStimuli();
@@ -248,7 +248,7 @@ void TAIStimulusMgr::TermStimulusMgr() // FUNCTION: SHH 0x1060c4b0
 
 
 
-
+// Frees all active stimuli.
 void TAIStimulusMgr::ClearStimuli() // FUNCTION: SHH 0x1060c4d0
 {
 	TAIStimulusRecord* pNextRecord;
@@ -271,7 +271,7 @@ void TAIStimulusMgr::ClearStimuli() // FUNCTION: SHH 0x1060c4d0
 
 
 
-
+// Adds an AI to those that sense stimuli. It is not checked whether the AI is already in the list.
 void TAIStimulusMgr::AddSensingObject(TAI* pSensing) // FUNCTION: SHH 0x1060c530
 {
 	if (!pSensing)
@@ -282,7 +282,7 @@ void TAIStimulusMgr::AddSensingObject(TAI* pSensing) // FUNCTION: SHH 0x1060c530
 	m_dSensing.Add(pSensing);
 }
 
-
+// Stops an AI from sensing stimuli, for example before it is deleted.
 void TAIStimulusMgr::RemoveSensingObject(TAI* pSensing) // FUNCTION: SHH 0x1060c5e0
 {
 	if (!pSensing)
@@ -312,7 +312,7 @@ void TAIStimulusMgr::RemoveSensingObject(TAI* pSensing) // FUNCTION: SHH 0x1060c
 
 
 
-
+// Returns a new ID for a stimulus; each call gives the next higher number.
 unsigned int TAIStimulusMgr::GetNextStimulusID() // FUNCTION: SHH 0x1060c6e0
 {
 	return m_nNextStimulusID++;
@@ -326,7 +326,7 @@ unsigned int TAIStimulusMgr::GetNextStimulusID() // FUNCTION: SHH 0x1060c6e0
 
 
 
-
+// Takes a blank stimulus record from the pool; ClearStimuli(), RemoveStimulus() or its expiry gives it back.
 TAIStimulusRecord* TAIStimulusMgr::AllocateStimulusRecord() // FUNCTION: SHH 0x1060c710
 {
 	TAIStimulusRecord* pNewRec = 0;
@@ -350,9 +350,9 @@ TAIStimulusRecord* TAIStimulusMgr::AllocateStimulusRecord() // FUNCTION: SHH 0x1
 
 
 
-
-
-
+// Adds a new stimulus (a noise, the sight of a character, damage) that nearby AIs can sense from now on. Range
+// and duration come from the AI database, scaled by the description. Returns its ID, or -1 on failure or while
+// the AIs are sensing. The alarm level always ends up as 0, because the level in the database is not used.
 unsigned int TAIStimulusMgr::RegisterStimulus(const TAIStimulusRecordCreateStruct& desc) // FUNCTION: SHH 0x1060c760
 {
 
@@ -476,8 +476,8 @@ unsigned int TAIStimulusMgr::RegisterStimulus(const TAIStimulusRecordCreateStruc
 
 
 
-
-
+// Adds a stimulus to the list, which is sorted by alarm level with the highest first. The search never moves
+// on, so this hangs if the stimulus belongs behind the second entry.
 void TAIStimulusMgr::InsertStimulusRecord(TAIStimulusRecord* pStimulusRecord) // FUNCTION: SHH 0x1060d060
 {
 	if (!pStimulusRecord)
@@ -527,8 +527,8 @@ void TAIStimulusMgr::InsertStimulusRecord(TAIStimulusRecord* pStimulusRecord) //
 
 
 
-
-
+// Removes the stimulus with this ID before it expires. Not allowed while the AIs are sensing; an unknown ID is
+// ignored.
 void TAIStimulusMgr::RemoveStimulus(unsigned int stimulusID) // FUNCTION: SHH 0x1060d110
 {
 
@@ -578,7 +578,7 @@ void TAIStimulusMgr::RemoveStimulus(unsigned int stimulusID) // FUNCTION: SHH 0x
 
 
 
-
+// Returns true while the stimulus with this ID is still active.
 bool TAIStimulusMgr::StimulusExists(unsigned int stimulusID) // FUNCTION: SHH 0x1060d230
 {
 	return GetStimulusRecord(stimulusID) != 0;
@@ -591,7 +591,7 @@ bool TAIStimulusMgr::StimulusExists(unsigned int stimulusID) // FUNCTION: SHH 0x
 
 
 
-
+// Returns how many stimuli were handled for the last AI in the latest sensing pass, not how many are active.
 unsigned int TAIStimulusMgr::GetStimulusRecordCount() const // FUNCTION: SHH 0x1060d250
 {
 	return m_nNumStimuli;
@@ -607,7 +607,7 @@ unsigned int TAIStimulusMgr::GetStimulusRecordCount() const // FUNCTION: SHH 0x1
 
 
 
-
+// Returns the active stimulus with this ID, or NULL.
 TAIStimulusRecord* TAIStimulusMgr::GetStimulusRecord(unsigned int stimulusID) // FUNCTION: SHH 0x1060d270
 {
 	TAIStimulusRecord* pStim = m_pStimuliListHead;
@@ -636,7 +636,7 @@ TAIStimulusRecord* TAIStimulusMgr::GetStimulusRecord(unsigned int stimulusID) //
 
 
 
-
+// Returns the first active stimulus of this type that is aimed at hStimulusTarget, or NULL.
 TAIStimulusRecord* TAIStimulusMgr::GetStimulusRecord(EAIStimulusType eStimType, unsigned int hStimulusTarget) // FUNCTION: SHH 0x1060d2b0
 {
 	TAIStimulusRecord* pStim = m_pStimuliListHead;
@@ -664,8 +664,8 @@ TAIStimulusRecord* TAIStimulusMgr::GetStimulusRecord(EAIStimulusType eStimType, 
 
 
 
-
-
+// Returns the number of AIs that have responded to a stimulus. The ID check is the wrong way round, so it
+// asserts for every valid ID.
 unsigned int TAIStimulusMgr::GetNumResponders(unsigned int stimulusID) // FUNCTION: SHH 0x1060d300
 {
 	ASSERTMSG(stimulusID == (-1), "TAISTimulusMgr::GetNumResponders: Invalid stimulus ID"); // Original quirk: inverted condition and typo in class name.
@@ -686,7 +686,7 @@ unsigned int TAIStimulusMgr::GetNumResponders(unsigned int stimulusID) // FUNCTI
 
 
 
-
+// Lets an AI respond to a stimulus again, as if it had not noticed it yet.
 void TAIStimulusMgr::ClearResponder(unsigned int stimulusID, unsigned int hResponder) // FUNCTION: SHH 0x1060d430
 {
 	ASSERTMSG(stimulusID != (-1), "TAIStimulusMgr::ClearResponder(): Invalid stimulus ID.");
@@ -707,8 +707,8 @@ void TAIStimulusMgr::ClearResponder(unsigned int stimulusID, unsigned int hRespo
 
 
 
-
-
+// Makes an AI ignore the stimuli of this type that are aimed at hStimulusTarget. The loop never moves on to the
+// next stimulus, so this hangs as soon as there is any active stimulus.
 void TAIStimulusMgr::IgnoreStimulusByTarget(unsigned int hAI, EAIStimulusType eStimType, unsigned int hStimulusTarget) // FUNCTION: SHH 0x1060d4f0
 {
 	TAIStimulusRecord* pStimRec = m_pStimuliListHead;
@@ -732,8 +732,8 @@ void TAIStimulusMgr::IgnoreStimulusByTarget(unsigned int hAI, EAIStimulusType eS
 
 
 
-
-
+// Per-frame update: removes expired stimuli, moves those that follow an object, and then lets the AIs sense. A
+// stimulus that follows an object can be noticed again every frame.
 void TAIStimulusMgr::Update() // FUNCTION: SHH 0x1060d550
 {
 
@@ -838,9 +838,9 @@ void TAIStimulusMgr::Update() // FUNCTION: SHH 0x1060d550
 
 
 
-
-
-
+// Lets each AI process the active stimuli when its next sense update is due. An AI is stopped after about 5 ray
+// casts and goes on with the rest in the next frame. When it is through the list, the memories that were not
+// refreshed begin to fade.
 void TAIStimulusMgr::UpdateSensingList() // FUNCTION: SHH 0x1060d910
 {
 	TAI* pSensing = 0;
@@ -991,8 +991,8 @@ void TAIStimulusMgr::UpdateSensingList() // FUNCTION: SHH 0x1060d910
 
 
 
-
-
+// Returns true if the AI may sense the stimulus: it has the right sense, meets the rule about its own stimuli,
+// and has not responded to this one yet. Distance is checked later, by the sensor.
 bool TAIStimulusMgr::CanSense(TAI* pSensing, TAIStimulusRecord* pRecord) // FUNCTION: SHH 0x1060dc00
 {
 
@@ -1041,7 +1041,7 @@ bool TAIStimulusMgr::CanSense(TAI* pSensing, TAIStimulusRecord* pRecord) // FUNC
 
 
 
-
+// Does nothing: there is no debug drawing for stimuli.
 void TAIStimulusMgr::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x1060dda0
 {
 }
@@ -1053,7 +1053,7 @@ void TAIStimulusMgr::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x1060dda0
 
 
 
-
+// Writes the number of stimuli handled in the latest sensing pass.
 void TAIStimulusMgr::DebugText(TString& text, TAI* pAI) const // FUNCTION: SHH 0x1060ddb0
 {
 	text.Set("Stimuli: %d", m_nNumStimuli);
@@ -1061,7 +1061,7 @@ void TAIStimulusMgr::DebugText(TString& text, TAI* pAI) const // FUNCTION: SHH 0
 
 
 
-
+// Removes all active stimuli, because they point to settings of the old AI database.
 void TAIStimulusMgr::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x1060dde0
 {
 	ClearStimuli();

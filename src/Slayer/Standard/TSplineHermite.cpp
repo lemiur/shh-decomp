@@ -7,7 +7,7 @@
 
 
 
-
+// Starts as an open curve without knots. The amount of time between the knots does not influence its shape.
 TSplineHermite::TSplineHermite() // FUNCTION: SHH 0x100f8010
 {
 	m_bUseSplineTime = false;
@@ -20,12 +20,12 @@ TSplineHermite::TSplineHermite() // FUNCTION: SHH 0x100f8010
 
 
 }
-
+// Nothing to release beyond the knot list.
 TSplineHermite::~TSplineHermite() // FUNCTION: SHH 0x100f8070
 {
 
 }
-
+// Adds a knot with tension, continuity and bias. The segment that ends at it is straight if bLinear is set.
 int TSplineHermite::AppendKnot(int ntime, float x, float y, float z, float t, float c, float b, bool bLinear) // FUNCTION: SHH 0x100f8f50
 {
 	int nKnot = TSplineMaster::AppendKnot(ntime, x, y, z);
@@ -45,7 +45,7 @@ int TSplineHermite::AppendKnot(int ntime, float x, float y, float z, float t, fl
 	}
 	return nKnot;
 }
-
+// Computes the four Hermite blend factors for a portion from 0 to 1 of a segment.
 void TSplineHermite::PrepareHermite(float fTime) // FUNCTION: SHH 0x100f8080
 {
 	m_fTime = fTime;
@@ -57,7 +57,7 @@ void TSplineHermite::PrepareHermite(float fTime) // FUNCTION: SHH 0x100f8080
 	m_fHC3 = fTimeCubed - fTimeSquared - fTimeSquared + fTime;
 	m_fHC4 = fTimeCubed - fTimeSquared;
 }
-
+// Returns the point after a knot for the prepared time. With just two knots the segment runs backwards.
 TVector TSplineHermite::Interpolate(int nStartKnot) // FUNCTION: SHH 0x100f8250
 {
 	TVector ret;
@@ -164,13 +164,13 @@ TVector TSplineHermite::Interpolate(int nStartKnot) // FUNCTION: SHH 0x100f8250
 	}
 	return ret;
 }
-
+// Prepares the blend factors and returns the point at that portion of the segment.
 TVector TSplineHermite::Interpolate(float fPortion, int nStartKnot) // FUNCTION: SHH 0x100f8d10
 {
 	PrepareHermite(fPortion);
 	return Interpolate(nStartKnot);
 }
-
+// Sets tension, continuity and bias of a knot. Returns false when there is no such knot.
 bool TSplineHermite::SetKnotTCB(int nKnot, float t, float c, float b) // FUNCTION: SHH 0x100f8df0
 {
 
@@ -187,7 +187,7 @@ bool TSplineHermite::SetKnotTCB(int nKnot, float t, float c, float b) // FUNCTIO
 
 	return false;
 }
-
+// Makes the segment that ends at this knot straight or curved. Returns false when there is no such knot.
 bool TSplineHermite::SetKnotLinear(int nKnot, bool bLinear) // FUNCTION: SHH 0x100f8e60
 {
 
@@ -202,7 +202,7 @@ bool TSplineHermite::SetKnotLinear(int nKnot, bool bLinear) // FUNCTION: SHH 0x1
 
 	return false;
 }
-
+// Returns tension, continuity and bias as x, y and z, or zeros when there is no such knot.
 TVector TSplineHermite::GetKnotTCB(int nKnot) // FUNCTION: SHH 0x100f8e90
 {
 	TVector ret;
@@ -225,7 +225,7 @@ TVector TSplineHermite::GetKnotTCB(int nKnot) // FUNCTION: SHH 0x100f8e90
 
 	return ret;
 }
-
+// Returns true if the segment that ends at this knot is straight; false as well when there is no such knot.
 bool TSplineHermite::IsKnotLinear(int nKnot) // FUNCTION: SHH 0x100f8f20
 {
 

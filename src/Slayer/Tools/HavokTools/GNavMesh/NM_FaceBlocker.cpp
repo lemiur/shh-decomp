@@ -23,7 +23,7 @@ unsigned int TNMBlockerObjectMgr::RegisterBlocker(IObject* pObj) // FUNCTION: SH
 	return m_pObjectList.Add(pObj);
 }
 
-
+// Frees an object's blocker ID, so that another object can get it. Unknown IDs are ignored.
 void TNMBlockerObjectMgr::UnregisterBlocker(unsigned int id) // FUNCTION: SHH 0x100728a0
 {
 	if (id == InvalidBlocker)
@@ -36,7 +36,7 @@ void TNMBlockerObjectMgr::UnregisterBlocker(unsigned int id) // FUNCTION: SHH 0x
 	}
 }
 
-
+// Returns the blocker ID of an object, or -1 if it has none. Passing 0 looks for a freed ID.
 unsigned int TNMBlockerObjectMgr::GetBlockerID(IObject* pObj) // FUNCTION: SHH 0x100728f0
 {
 	for (int i = 0; i < m_pObjectList.Length(); ++i)
@@ -47,7 +47,7 @@ unsigned int TNMBlockerObjectMgr::GetBlockerID(IObject* pObj) // FUNCTION: SHH 0
 	return InvalidBlocker;
 }
 
-
+// Returns the object with this blocker ID, or 0 when the ID is free or out of range.
 IObject* TNMBlockerObjectMgr::GetIObject(unsigned int id) // FUNCTION: SHH 0x10072950
 {
 	if (id >= 0 && id < m_pObjectList.Length())
@@ -56,13 +56,13 @@ IObject* TNMBlockerObjectMgr::GetIObject(unsigned int id) // FUNCTION: SHH 0x100
 }
 
 
-
+// Starts empty, with room reserved for 8 blockers.
 TNMFaceBlockerIDSet::TNMFaceBlockerIDSet() // FUNCTION: SHH 0x10072990
 {
 	m_blockers.Reserve(8);
 }
 
-
+// Adds an object ID unless the set already has it, and returns its position in the set.
 unsigned short TNMFaceBlockerIDSet::AddBlocker(unsigned int nObjID) // FUNCTION: SHH 0x100729f0
 {
 	unsigned short i = GetIndex(nObjID);
@@ -72,7 +72,7 @@ unsigned short TNMFaceBlockerIDSet::AddBlocker(unsigned int nObjID) // FUNCTION:
 	return m_blockers.Add(nObjID);
 }
 
-
+// Returns the n-th blocker ID, or -1 when there are fewer.
 unsigned int TNMFaceBlockerIDSet::GetBlocker(unsigned char n) // FUNCTION: SHH 0x10072a30
 {
 	if (n < m_blockers.Length())
@@ -80,7 +80,7 @@ unsigned int TNMFaceBlockerIDSet::GetBlocker(unsigned char n) // FUNCTION: SHH 0
 	return InvalidBlocker;
 }
 
-
+// Returns the position of an object ID in the set, or 0xffff when it is not there.
 unsigned short TNMFaceBlockerIDSet::GetIndex(unsigned int nObjID) // FUNCTION: SHH 0x10072a70
 {
 	for (int i = 0; i < m_blockers.Length(); ++i)
@@ -90,7 +90,7 @@ unsigned short TNMFaceBlockerIDSet::GetIndex(unsigned int nObjID) // FUNCTION: S
 	}
 	return InvalidIndex;
 }
-
+// Returns true when the set contains this object ID.
 bool TNMFaceBlockerIDSet::IsBlocker(unsigned int nObjID) // FUNCTION: SHH 0x10072ad0
 {
 	unsigned short i = GetIndex(nObjID);
@@ -100,7 +100,7 @@ bool TNMFaceBlockerIDSet::IsBlocker(unsigned int nObjID) // FUNCTION: SHH 0x1007
 	return true;
 }
 
-
+// Removes the n-th blocker from the set. Does nothing when there are fewer.
 void TNMFaceBlockerIDSet::ClearBlocker(unsigned char n) // FUNCTION: SHH 0x10072b10
 {
 	// The original compares the byte index against the 16-bit sentinel.
@@ -111,18 +111,18 @@ void TNMFaceBlockerIDSet::ClearBlocker(unsigned char n) // FUNCTION: SHH 0x10072
 }
 
 
-
+// Starts unblocked; the blocker set is only created with the first blocker.
 TNMFaceBlockerList::TNMFaceBlockerList() : m_pBlockerSet(0) // FUNCTION: SHH 0x10072b50
 {
 }
-
+// Frees the blocker set, if one was ever created.
 TNMFaceBlockerList::~TNMFaceBlockerList() // FUNCTION: SHH 0x10072b70
 {
 	delete m_pBlockerSet;
 	m_pBlockerSet = 0;
 }
 
-
+// Marks the face as blocked by this object. The same object is only listed once.
 void TNMFaceBlockerList::AddBlocker(unsigned int nObjID) // FUNCTION: SHH 0x10072bd0
 {
 	if (!m_pBlockerSet)
@@ -134,7 +134,7 @@ void TNMFaceBlockerList::AddBlocker(unsigned int nObjID) // FUNCTION: SHH 0x1007
 }
 
 
-
+// Returns the ID of the n-th object that blocks the face, or -1.
 unsigned int TNMFaceBlockerList::GetBlocker(unsigned char n) // FUNCTION: SHH 0x10072c70
 {
 	if (!m_pBlockerSet)
@@ -143,7 +143,7 @@ unsigned int TNMFaceBlockerList::GetBlocker(unsigned char n) // FUNCTION: SHH 0x
 	return m_pBlockerSet->GetBlocker(n);
 }
 
-
+// Returns true when this object is one of those that block the face.
 bool TNMFaceBlockerList::IsBlocker(unsigned int nObjID) // FUNCTION: SHH 0x10072ca0
 {
 	if (!m_pBlockerSet)
@@ -156,7 +156,7 @@ bool TNMFaceBlockerList::IsBlocker(unsigned int nObjID) // FUNCTION: SHH 0x10072
 		return false;
 }
 
-
+// Takes an object off the list. Other objects may still block the face.
 void TNMFaceBlockerList::ClearBlocker(unsigned int nObjID) // FUNCTION: SHH 0x10072ce0
 {
 	if (!m_pBlockerSet)
@@ -169,7 +169,7 @@ void TNMFaceBlockerList::ClearBlocker(unsigned int nObjID) // FUNCTION: SHH 0x10
 
 
 
-
+// Returns true when at least one object blocks the face.
 bool TNMFaceBlockerList::IsBlocked() // FUNCTION: SHH 0x10072d30
 {
 	if (!m_pBlockerSet)

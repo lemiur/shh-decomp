@@ -33,17 +33,17 @@
 
 
 
-
+// Starts with a 60 degree facing limit and registers for AI database refreshes.
 TAIMovementControllerIMSInteract::TAIMovementControllerIMSInteract() : m_fIMSInteractAngle(60.0f) // FUNCTION: SHH 0x1069f6c0
 {
 	TAIDatabaseMgr::GetInstance()->RegisterNotifyOnRefresh(this);
 }
-
+// Stops listening for AI database refreshes.
 TAIMovementControllerIMSInteract::~TAIMovementControllerIMSInteract() // FUNCTION: SHH 0x1069f740
 {
 	TAIDatabaseMgr::GetInstance()->UnRegisterNotifyOnRefresh(this);
 }
-
+// Attaches to the AI and its movement, then reads the facing limit from the AI's attributes.
 bool TAIMovementControllerIMSInteract::Initialize(TAI* pAI, const TMovementControllerEntry& xmlData, TAIMovement* pMovement) // FUNCTION: SHH 0x1069f7a0
 {
 	if (!Parent::Initialize(pAI, xmlData, pMovement))
@@ -60,7 +60,7 @@ bool TAIMovementControllerIMSInteract::Initialize(TAI* pAI, const TMovementContr
 
 
 
-
+// Converts the AI's facing limit for interactive meshes from a dot product to an angle in degrees.
 void TAIMovementControllerIMSInteract::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x1069f7e0
 {
 	m_fIMSInteractAngle = MACos(m_pAI->GetAttributes()->Get_Nav_IMSInteractDotCompare()) * float(180.0 / 3.14159265358979323846);
@@ -73,8 +73,8 @@ void TAIMovementControllerIMSInteract::NotifyDatabaseRefreshed() // FUNCTION: SH
 
 
 
-
-
+// Stops the character's movement and returns BypassAll when it has just started to use an interactive mesh;
+// otherwise returns Pass.
 unsigned int TAIMovementControllerIMSInteract::Evaluate(bool bControllersBypassed) // FUNCTION: SHH 0x1069f830
 {
 	if (TestForIMSInteract())
@@ -92,9 +92,9 @@ unsigned int TAIMovementControllerIMSInteract::Evaluate(bool bControllersBypasse
 
 
 
-
-
-
+// Makes a moving character use the interactive mesh (such as a door) whose usable side it faces most directly.
+// Returns true if an interaction was started. After more than 15 frames with almost no progress the AI's own
+// facing limit is dropped; the stall counter and last position are shared by all AIs.
 bool TAIMovementControllerIMSInteract::TestForIMSInteract() // FUNCTION: SHH 0x1069f890
 {
 	if (m_pAI->GetCharacter()->m_pInteractiveMesh)
@@ -197,7 +197,7 @@ bool TAIMovementControllerIMSInteract::TestForIMSInteract() // FUNCTION: SHH 0x1
 
 	return false;
 }
-
+// Adds the ID of the interactive mesh in use to the AI debug text.
 void TAIMovementControllerIMSInteract::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x1069ff80
 {
 	if (pAI->m_pCharacter->m_script->IMS_IsUsingIMS(0))

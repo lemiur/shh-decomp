@@ -37,7 +37,7 @@ static TSplashParticleSystem* s_pSplashParticleSystem;
 
 
 
-
+// Allocates the splashes and puts all of them on the free list.
 TSplashParticleSystem::TSplashParticleSystem(const unsigned short availableParticles) // FUNCTION: SHH 0x11184da0
 {
 	m_numParticlesAllocated = availableParticles;
@@ -66,7 +66,7 @@ TSplashParticleSystem::TSplashParticleSystem(const unsigned short availableParti
 static TVectorP s_SplashPointsArray[MAX_SPLASH_PARTICLES];
 static TVector4 s_gridArea;
 static TVector4 s_prevGridArea;
-
+// Removes all splashes and returns them to the free list.
 void TSplashParticleSystem::Reset() // FUNCTION: SHH 0x11184ef0
 {
 	if (m_pMaterials)
@@ -82,7 +82,7 @@ void TSplashParticleSystem::Reset() // FUNCTION: SHH 0x11184ef0
 	}
 	pParticle->m_vNext = 0;
 }
-
+// Lets each splash grow and fade with age. Splashes whose time is up return to the free list.
 void TSplashParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x11184f90
 {
 	TSimpleParticleMaterial* pMaterialGroup = m_pMaterials;
@@ -138,13 +138,13 @@ void TSplashParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x1
 }
 
 
-
+// Queues all splashes for drawing, in one piece, with the splash texture.
 void TSplashParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // FUNCTION: SHH 0x11185270
 {
 	pMaterial->m_pRenderable->VisualHint_Texture(pMaterial->m_pTexture, TResource<TRndMaterial>::Null, 0, false);
 	pMaterial->m_pRenderable->AddToRenderList(pMaterial->m_renderList, -1);
 }
-
+// Sets the default look: 1.5 units growing to 4 to 7, for about 0.2 seconds; 2% land near characters.
 TRndRainSplash::TRndRainSplash() // FUNCTION: SHH 0x11185330
 {
 	m_texHandle.m_pResBase = TResource<TRndTexture>().GetResourceBase();
@@ -162,13 +162,13 @@ TRndRainSplash::TRndRainSplash() // FUNCTION: SHH 0x11185330
 
 
 }
-
+// Releases the splashes and unlocks their texture.
 TRndRainSplash::~TRndRainSplash() // FUNCTION: SHH 0x11185490
 {
 	Release();
 }
 
-
+// Frees the splashes, unlocks their texture and forgets the models that attract splashes.
 void TRndRainSplash::Release() // FUNCTION: SHH 0x11185530
 {
 	delete s_pSplashParticleSystem;
@@ -183,7 +183,7 @@ void TRndRainSplash::Release() // FUNCTION: SHH 0x11185530
 
 }
 
-
+// Gives up the geometry of the splashes when a level ends. OnMapLoad() creates it again.
 void TRndRainSplash::OnMapUnload() // FUNCTION: SHH 0x11185630
 {
 	if (m_pParticleMaterial->m_pRenderable)
@@ -196,7 +196,7 @@ void TRndRainSplash::OnMapUnload() // FUNCTION: SHH 0x11185630
 
 }
 
-
+// Creates the geometry for a new level, and all 1700 splashes far away, where they are not seen.
 void TRndRainSplash::OnMapLoad() // FUNCTION: SHH 0x11185690
 {
 	TRndImmGeometry* pRenderable = TRndImmGeometry::Create(4, MAX_SPLASH_PARTICLES, 2, 3, static_cast<eRndCoordSystem>(0));
@@ -228,7 +228,7 @@ void TRndRainSplash::OnMapLoad() // FUNCTION: SHH 0x11185690
 	m_pOcclusionHint = static_cast<TRndVisualHintP_WeatherData*>(pRenderable->m_visualHints[0].GetFirstHintOfType(RND_VISUALHINT_WEATHER_DATA, RND_VISUALHINTLIFE_PERSISTENT));
 }
 
-
+// Creates the splash material and room for 1700 splashes. Always returns true.
 bool TRndRainSplash::Init() // FUNCTION: SHH 0x11185900
 {
 	enum { SPLASH_BIAS_BUCKETS = 1024 };
@@ -242,7 +242,7 @@ bool TRndRainSplash::Init() // FUNCTION: SHH 0x11185900
 
 }
 
-
+// Moves all splashes out of sight and forgets the models that attract splashes.
 void TRndRainSplash::TurnOff() // FUNCTION: SHH 0x111859f0
 {
 	if (!s_pSplashParticleSystem)
@@ -272,14 +272,14 @@ void TRndRainSplash::TurnOff() // FUNCTION: SHH 0x111859f0
 	m_rainSplashBiasModels.Clear();
 
 }
-
+// Always returns true: every free splash is used again at once.
 bool TRndRainSplash::ShouldWeSpawn() const // FUNCTION: SHH 0x11185b90
 {
 	return true;
 
 }
 
-
+// Sets the splash image. Warns if Init() has not created the material yet.
 void TRndRainSplash::SetTexture(TResource<TRndTexture>& texture) // FUNCTION: SHH 0x11185ba0
 {
 	m_texHandle = texture;
@@ -289,18 +289,18 @@ void TRndRainSplash::SetTexture(TResource<TRndTexture>& texture) // FUNCTION: SH
 		Warning(WARNING_Programming, "Trying to set texture on rain splash without having initialised the material first");
 }
 
-
+// Returns how long a new splash lasts, in seconds, between the set minimum and maximum.
 float TRndRainSplash::GetRandomLifetime() const // FUNCTION: SHH 0x11185c90
 {
 	return TRndWeatherManager::RandInRange(m_rainSplashLifeSpanMin, m_rainSplashLifeSpanMax);
 }
-
+// Turns a pointer into a hash key. The low 4 bits are dropped because aligned pointers share them.
 static inline unsigned int GetKeyFromPointer(const void* ptr)
 {
 	return reinterpret_cast<unsigned int>(ptr) >> 4;
 }
 
-
+// Adds a model, such as a character, that attracts extra splashes. Adding it twice has no effect.
 void TRndRainSplash::AddRainSplashBiasModel(TRndModel* pModel) // FUNCTION: SHH 0x11185cc0
 {
 	unsigned int key = GetKeyFromPointer(pModel);
@@ -311,7 +311,7 @@ void TRndRainSplash::AddRainSplashBiasModel(TRndModel* pModel) // FUNCTION: SHH 
 
 }
 
-
+// Stops a model from attracting splashes. Ignored if it was never added.
 void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: SHH 0x11185d10
 {
 	unsigned int key = GetKeyFromPointer(pModel);
@@ -322,7 +322,7 @@ void TRndRainSplash::RemoveRainSplashBiasModel(TRndModel* pModel) // FUNCTION: S
 
 }
 
-
+// Picks a point at a random attracting model, more often near its center. False if there are none.
 bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // FUNCTION: SHH 0x11185d60
 {
 	if (!m_rainSplashBiasModels.Length())
@@ -357,7 +357,7 @@ bool TRndRainSplash::GetModelBiasedSpawnPoint(float& dx, float& dz) // FUNCTION:
 	return true;
 
 }
-
+// Starts a new splash within 500 units of the camera for each expired one; far ones are fainter.
 bool TRndRainSplash::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // FUNCTION: SHH 0x11186530
 {
 
@@ -491,7 +491,7 @@ bool TRndRainSplash::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // FU
 	return true;
 }
 
-
+// Shows one splash at the given point. Does nothing if all splashes are in use.
 void TRndRainSplash::AddSplash(const TVector& pos) // FUNCTION: SHH 0x11186b90
 {
 	TSplashParticle* pParticle = static_cast<TSplashParticle*>(m_pParticleMaterial->SpawnNewParticle());

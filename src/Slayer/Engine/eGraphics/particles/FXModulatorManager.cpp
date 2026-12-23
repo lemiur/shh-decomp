@@ -22,29 +22,29 @@ TFXModulatorManagerPersistent* TFXModulatorManager::sm_pData;
 
 
 
-
-
+// Creates the shared modulator list, with its built-in functions, on the first call and caches a pointer to it
+// for fast lookups.
 void TFXModulatorManager::Init() // FUNCTION: SHH 0x11022350
 {
 	TPersistentData<TFXModulatorManagerPersistent>::Init();
 	sm_pData = &TPersistentData<TFXModulatorManagerPersistent>::Get();
 }
-
+// Drops one user of the shared modulator list and deletes it when none are left.
 void TFXModulatorManager::Deinit() // FUNCTION: SHH 0x11022390
 {
 	TPersistentData<TFXModulatorManagerPersistent>::Deinit();
 }
-
+// Deletes every modulator, including the built-in functions, and empties their slots.
 void TFXModulatorManager::Clear() // FUNCTION: SHH 0x110223a0
 {
 	TPersistentData<TFXModulatorManagerPersistent>::Get().Clear();
 }
-
+// Returns the message left by the last ImportDir call.
 const char* TFXModulatorManager::GetLastError() // FUNCTION: SHH 0x110223e0
 {
 	return *TPersistentData<TFXModulatorManagerPersistent>::Get().m_strLastError;
 }
-
+// Loads the .mod files of a folder into the custom slots, as many as fit. Returns true if any file loaded.
 bool TFXModulatorManager::ImportDir(const char* dir) // FUNCTION: SHH 0x11022420
 {
 	TArray<TRefFile*> FileList;
@@ -126,7 +126,7 @@ bool TFXModulatorManager::ImportDir(const char* dir) // FUNCTION: SHH 0x11022420
 
 	return bSuccess;
 }
-
+// Writes each custom modulator not marked read-only to its own .mod file; stops at the first failure.
 bool TFXModulatorManager::ExportDir(const char* dir) // FUNCTION: SHH 0x110229a0
 {
 	bool bSuccess = true;
@@ -164,7 +164,7 @@ bool TFXModulatorManager::ExportDir(const char* dir) // FUNCTION: SHH 0x110229a0
 
 	return bSuccess;
 }
-
+// Writes all custom curve modulators as lookup tables to one .cmf file and creates the folder if needed.
 bool TFXModulatorManager::SaveCompiledTables(const char* dir, const char* fname) // FUNCTION: SHH 0x11022bf0
 {
 	bool bSuccess = false;
@@ -219,7 +219,7 @@ bool TFXModulatorManager::SaveCompiledTables(const char* dir, const char* fname)
 
 	return bSuccess;
 }
-
+// Writes the custom modulator tables, either one .cmf file each (bMulti) or all in tablemods.cmf.
 bool TFXModulatorManager::SaveCompiledTable(const char* pszPath, bool bMulti) // FUNCTION: SHH 0x11022f20
 {
 	bool bSuccess = false;
@@ -302,7 +302,7 @@ bool TFXModulatorManager::SaveCompiledTable(const char* pszPath, bool bMulti) //
 
 	return bSuccess;
 }
-
+// Adds the lookup tables of a .cmf file to the free modulator slots. Does not check for running out of slots.
 void* TFXModulatorManager::LoadCompiledTables(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pAppData) // FUNCTION: SHH 0x11023340
 {
 	TArray<TModulatorTableArchive> m_aModTableArray;
@@ -327,8 +327,8 @@ void* TFXModulatorManager::LoadCompiledTables(TArchive& aArchive, int archiveLen
 
 
 
-
-
+// Loads one .mod file into the first free slot. Returns false if there is no free slot or the file cannot be
+// read.
 bool TFXModulatorManager::LoadModulator(const char* filename) // FUNCTION: SHH 0x110234c0
 {
 	bool bResult = false;
@@ -356,7 +356,7 @@ bool TFXModulatorManager::LoadModulator(const char* filename) // FUNCTION: SHH 0
 
 	return bResult;
 }
-
+// Saves a custom modulator as a .mod file. The path is appended to a buffer that is never initialised.
 bool TFXModulatorManager::SaveModulator(int index, const char* dir) // FUNCTION: SHH 0x110235f0
 {
 	bool bResult = false;
@@ -385,7 +385,7 @@ bool TFXModulatorManager::SaveModulator(int index, const char* dir) // FUNCTION:
 
 	return bResult;
 }
-
+// Deletes a custom modulator and frees its slot. Returns false for built-in or empty slots.
 bool TFXModulatorManager::DeleteModulator(int index) // FUNCTION: SHH 0x11023790
 {
 	bool bResult = false;
@@ -404,7 +404,7 @@ bool TFXModulatorManager::DeleteModulator(int index) // FUNCTION: SHH 0x11023790
 
 
 }
-
+// Returns the first empty modulator slot, or -1 when all 256 are taken.
 int TFXModulatorManager::FindAvailableModulator() // FUNCTION: SHH 0x11023880
 {
 	int index;
@@ -424,7 +424,7 @@ int TFXModulatorManager::FindAvailableModulator() // FUNCTION: SHH 0x11023880
 
 
 
-
+// Returns the name of the modulator in a slot, or null if the slot is empty or the index is out of range.
 const char* TFXModulatorManager::GetModulatorName(int index) // FUNCTION: SHH 0x110238d0
 {
 	const char* pszName = 0;
@@ -438,8 +438,8 @@ const char* TFXModulatorManager::GetModulatorName(int index) // FUNCTION: SHH 0x
 
 
 
-
-
+// Finds a modulator by name. If the name is unknown, the game aborts when it has startup parameters; otherwise
+// the pass-through function (0) is returned. A null name returns -1.
 int TFXModulatorManager::GetModulatorIndex(const char* pszName) // FUNCTION: SHH 0x11023930
 {
 	int result = -1;
@@ -480,7 +480,7 @@ int TFXModulatorManager::GetModulatorIndex(const char* pszName) // FUNCTION: SHH
 	}
 	return result;
 }
-
+// Creates an empty cosine, cubic or linear modulator and returns its slot, or -1 for other types or no space.
 int TFXModulatorManager::AddModulator(EModType modType) // FUNCTION: SHH 0x11023ac0
 {
 	int result = -1;
@@ -512,12 +512,12 @@ int TFXModulatorManager::AddModulator(EModType modType) // FUNCTION: SHH 0x11023
 	}
 	return result;
 }
-
+// Returns the first slot after the built-in functions.
 int TFXModulatorManager::GetFirstCustomModulatorIndex() // FUNCTION: SHH 0x11023ce0
 {
 	return MF_LAST;
 }
-
+// Clears and then sets flag bits of a custom modulator; bit 0 marks it as read-only.
 void TFXModulatorManager::SetFlags(int nModIndex, unsigned int dwRemove, unsigned int dwAdd) // FUNCTION: SHH 0x11023cf0
 {
 	if (nModIndex >= GetFirstCustomModulatorIndex() && nModIndex < MODULATOR_MAX)
@@ -526,7 +526,7 @@ void TFXModulatorManager::SetFlags(int nModIndex, unsigned int dwRemove, unsigne
 		TPersistentData<TFXModulatorManagerPersistent>::Get().m_pFlags[nModIndex] |= dwAdd;
 	}
 }
-
+// Returns the flags of a custom modulator, or 0 for built-in functions and invalid indices.
 unsigned int TFXModulatorManager::GetFlags(int nModIndex) // FUNCTION: SHH 0x11023d90
 {
 	unsigned int dwFlags = 0;
@@ -538,7 +538,7 @@ unsigned int TFXModulatorManager::GetFlags(int nModIndex) // FUNCTION: SHH 0x110
 	return dwFlags;
 
 }
-
+// Rebuilds a custom cosine, cubic or linear modulator as another of these types, keeping its knots and name.
 bool TFXModulatorManager::ConvertModulator(int nModIndex, EModType typeConvertTo) // FUNCTION: SHH 0x11023df0
 {
 	bool bResult = false;
@@ -614,7 +614,7 @@ bool TFXModulatorManager::ConvertModulator(int nModIndex, EModType typeConvertTo
 
 	return bResult;
 }
-
+// Sets the output of one of the built-in programmable modulators, counted from 0.
 void TFXModulatorManager::SetProgrammableModulator(int nProgramModIndex, float fValue) // FUNCTION: SHH 0x11024180
 {
 	TModulator* pMod = TPersistentData<TFXModulatorManagerPersistent>::FastGet().m_pModulatorList[MF_PROGRAM1 + nProgramModIndex];
@@ -622,7 +622,7 @@ void TFXModulatorManager::SetProgrammableModulator(int nProgramModIndex, float f
 	pMod->SetProgramValue(fValue);
 
 }
-
+// Registers the loader for compiled modulator tables with the resource manager.
 void TFXModulatorManager::Setup() // FUNCTION: SHH 0x11024270
 {
 	TResourceManager::RegisterAssetType(RESOURCETYPE_PARTICLE_MODULATORTABLES, false, LoadCompiledTables, 0, 0, 0, 0, 0);
@@ -631,7 +631,7 @@ void TFXModulatorManager::Setup() // FUNCTION: SHH 0x11024270
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x11025220 ??_E?$TArray@UTModulatorTableArchive@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x11025980 ??4TModulatorTableArchive@@QAEAAU0@ABU0@@Z
-
+// Fills the first slots with the built-in functions and leaves the custom slots empty.
 inline TFXModulatorManagerPersistent::TFXModulatorManagerPersistent() // FUNCTION: SHH 0x11024be0
 {
 	m_nFuncCount = MF_LAST;
@@ -648,7 +648,7 @@ inline TFXModulatorManagerPersistent::TFXModulatorManagerPersistent() // FUNCTIO
 	m_nFuncCount = 0;
 	m_nModCount = 0;
 }
-
+// Deletes all modulators. The start index is 0 by then, so the built-in functions are deleted as well.
 inline void TFXModulatorManagerPersistent::Clear() // FUNCTION: SHH 0x11024a60
 {
 	for (int i = m_nFuncCount; i < MODULATOR_MAX; ++i)

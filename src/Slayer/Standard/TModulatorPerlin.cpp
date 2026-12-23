@@ -7,11 +7,11 @@
 
 
 
-
+// Starts as a plain table modulator. Despite the name, there is no code that generates noise.
 TModulatorPerlin::TModulatorPerlin() // FUNCTION: SHH 0x100f7820
 {
 }
-
+// Nothing to release beyond the base class.
 TModulatorPerlin::~TModulatorPerlin() // FUNCTION: SHH 0x100f78a0
 {
 }

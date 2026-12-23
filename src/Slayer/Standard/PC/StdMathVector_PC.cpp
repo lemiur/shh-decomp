@@ -21,7 +21,7 @@ const TVector TVector::ZERO(0.0f, 0.0f, 0.0f);
 
 
 
-
+// Returns a copy of the vector that is scaled to a length of 1. A zero vector stays zero.
 TVector2 TVector2::Normal() const { TVector2 v(*this); v.Normalize(); return v; } // FUNCTION: SHH 0x10091db0
 float TVector2::Normalize() { float length = sqrtf(x * x + y * y); if (length == 0.0f) return 0.0f; float inverseLength = 1.0f / length; x *= inverseLength; y *= inverseLength; return length; } // FUNCTION: SHH 0x10091e00
 float TVector2::Length() const { return sqrt(x * x + y * y); } // FUNCTION: SHH 0x10091ec0
@@ -40,7 +40,7 @@ float TVector2::Length() const { return sqrt(x * x + y * y); } // FUNCTION: SHH 
 
 
 
-
+// Returns a copy of the vector that is scaled to a length of 1. A zero vector stays zero.
 TVectorP TVectorP::Normal() const // FUNCTION: SHH 0x10091f10
 {
 
@@ -48,7 +48,7 @@ TVectorP TVectorP::Normal() const // FUNCTION: SHH 0x10091f10
 	v.Normalize(); return v;
 }
 
-
+// Scales the vector to a length of 1 and returns its old length. A zero vector stays zero.
 float TVectorP::Normalize() // FUNCTION: SHH 0x10091f80
 {
 
@@ -62,13 +62,13 @@ float TVectorP::Normalize() // FUNCTION: SHH 0x10091f80
 	x *= inverseLength; y *= inverseLength; z *= inverseLength; return length;
 }
 
-
+// Returns the length of the vector.
 float TVectorP::Length() const // FUNCTION: SHH 0x10092080
 {
 	return sqrt(x * x + y * y + z * z);
 }
 
-
+// Same as Normalize(), and no faster here. Also asserts that the vector is aligned to 16 bytes.
 void TVectorP::FastNormalize() // FUNCTION: SHH 0x100920f0
 {
 
@@ -83,7 +83,7 @@ void TVectorP::FastNormalize() // FUNCTION: SHH 0x100920f0
 
 
 
-
+// Returns a copy that is scaled to a length of 1, counting all four components. A zero vector stays zero.
 TVector4P TVector4P::Normal() const // FUNCTION: SHH 0x10092190
 {
 
@@ -91,7 +91,7 @@ TVector4P TVector4P::Normal() const // FUNCTION: SHH 0x10092190
 	v.Normalize(); return v;
 }
 
-
+// Scales all four components to a total length of 1 and returns the old length. Zero stays zero.
 float TVector4P::Normalize() // FUNCTION: SHH 0x10092220
 {
 
@@ -105,7 +105,7 @@ float TVector4P::Normalize() // FUNCTION: SHH 0x10092220
 	w *= inverseLength; return length;
 }
 
-
+// Returns the length of the vector, counting all four components.
 float TVector4P::Length() const // FUNCTION: SHH 0x10092350
 {
 	return sqrt(x * x + y * y + z * z + w * w);
@@ -113,7 +113,7 @@ float TVector4P::Length() const // FUNCTION: SHH 0x10092350
 
 
 
-
+// Blends from a (t is 0) to b (t is 1). A t outside that range goes beyond a or b; it is not clamped.
 void MVectorLerp(TVector& outvec, const TVector& a, const TVector& b, float t) // FUNCTION: SHH 0x100923d0
 {
 	float s = 1.0f - t;
@@ -131,7 +131,7 @@ void MVectorLerp(TVector& outvec, const TVector& a, const TVector& b, float t) /
 
 
 
-
+// Rotates the vector around the axis u, which may have any length but 0, and keeps its own length.
 void TVector::RotateAroundVector(const TVector& u, float angleInRadians) // FUNCTION: SHH 0x10092490
 {
 
@@ -158,7 +158,7 @@ void TVector::RotateAroundVector(const TVector& u, float angleInRadians) // FUNC
 	v_temp.Normalize(); v_temp *= length; *this = v_temp;
 }
 
-
+// Returns a copy of a 2D vector that is scaled to a length of 1. A zero vector stays zero.
 TVector2 Normal(const TVector2& source) // FUNCTION: SHH 0x10092620
 {
 

@@ -176,7 +176,7 @@ ICameraControlManager::ICameraControlManager() // FUNCTION: SHH 0x1048da50
 	m_dActiveCameras.SetManagedFlags(TStdContainerManaged::MANAGED_Ignore);
 }
 
-
+// Empties the camera lists and marks the render camera for deletion. Leaves the default cameras alive.
 ICameraControlManager::~ICameraControlManager() // FUNCTION: SHH 0x1048ddc0
 {
 	m_dActiveCameras.Clear();
@@ -192,7 +192,7 @@ ICameraControlManager::~ICameraControlManager() // FUNCTION: SHH 0x1048ddc0
 
 
 
-
+// Loads the default cameras from their XML files, unless the manager is being created in the level heap.
 bool ICameraControlManager::Init() // FUNCTION: SHH 0x1048df40
 {
 
@@ -203,7 +203,7 @@ bool ICameraControlManager::Init() // FUNCTION: SHH 0x1048df40
 
 	return IEntity::Init();
 }
-
+// Precaches every default camera file and what those cameras need.
 void ICameraControlManager::PreCache() // FUNCTION: SHH 0x1048df70
 {
 
@@ -211,9 +211,9 @@ void ICameraControlManager::PreCache() // FUNCTION: SHH 0x1048df70
 }
 
 
-
+// Returns the engine interface.
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
+// Works out the camera matrix for this frame from the active cameras, a camera animation and screen shakes.
 void ICameraControlManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1048df90
 {
 	if (mPendingUnTrigger)
@@ -339,8 +339,8 @@ void ICameraControlManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x
 
 
 
-
-
+// Flies a free camera matrix with the normal movement and look input. The game renders with it while no valid
+// map is loaded. Shift moves 10 times faster, Ctrl 10 times slower, and Caps Lock toggles a lasting slow mode.
 void ICameraControlManager::Debug_AdjustFrozenCamera(float time, TMatrix4& mat) // FUNCTION: SHH 0x1048e5a0
 {
 	float fScale = time * 150.0;
@@ -404,7 +404,7 @@ void ICameraControlManager::Debug_AdjustFrozenCamera(float time, TMatrix4& mat) 
 
 #include "../GameInfoManager.h"
 
-
+// While move up, move down, speed up and speed down are held, other commands switch or lock the debug camera.
 void ICameraControlManager::Debug_CameraCheck(float elapsed) // FUNCTION: SHH 0x1048eb40
 {
 	m_MovementScale = MClamp(m_MovementScale, 0.0f, 10.0f);
@@ -489,7 +489,7 @@ void ICameraControlManager::Debug_CameraCheck(float elapsed) // FUNCTION: SHH 0x
 
 #include "./PC/StdMathMatrix_pc.hpp"
 
-
+// Freezes or releases the view for debugging. In object camera mode it stays relative to the focus object.
 void ICameraControlManager::Debug_SetCameraLocked(bool Enable) // FUNCTION: SHH 0x1048efe0
 {
 	if (!m_Debug_IsCameraLocked && Enable)
@@ -520,9 +520,9 @@ void ICameraControlManager::Debug_SetCameraLocked(bool Enable) // FUNCTION: SHH 
 
 
 
-
-
-
+// Runs the debug camera that orbits one object: moves the focus point, turns, zooms, and steps to the next or
+// previous nearby object. Also toggles wireframe, lighting and sector bounds. Does nothing while debug camera
+// changes are locked or no time has passed.
 void ICameraControlManager::Debug_ObjectCameraUpdate(float elapsed, TMatrix4& CameraMatrix) // FUNCTION: SHH 0x1048f120
 {
 	if (elapsed <= 0.0f)
@@ -716,8 +716,8 @@ void ICameraControlManager::Debug_ObjectCameraUpdate(float elapsed, TMatrix4& Ca
 
 
 
-
-
+// Returns the name of the model that the debug object camera is focused on, or 0 if the object is gone or has
+// no model.
 const char* ICameraControlManager::Debug_ObjectCameraUpdate_GetFocusMeshName() // FUNCTION: SHH 0x10490ce0
 {
 	if (!m_Debug_ObjectCameraFocusId)
@@ -742,8 +742,8 @@ const char* ICameraControlManager::Debug_ObjectCameraUpdate_GetFocusMeshName() /
 
 
 
-
-
+// Frames the focus object of the debug object camera: centres on its model's bounding sphere from a distance of
+// one radius, level with it and looking at its front. Returns false if the object is gone or has no model.
 bool ICameraControlManager::Debug_ObjectCameraUpdate_UpdateFocus() // FUNCTION: SHH 0x10490da0
 {
 	if (!m_Debug_ObjectCameraFocusId)
@@ -775,8 +775,8 @@ bool ICameraControlManager::Debug_ObjectCameraUpdate_UpdateFocus() // FUNCTION: 
 
 
 
-
-
+// Runs the free-flying "SlayEd" debug camera with the speeds from the game info file. Does nothing while debug
+// camera changes are locked or no time has passed.
 void ICameraControlManager::Debug_CameraUpdate(float elapsed, TMatrix4& CameraMatrix) // FUNCTION: SHH 0x104910c0
 {
 	if (elapsed <= 0.0f)
@@ -940,8 +940,8 @@ void ICameraControlManager::Debug_CameraUpdate(float elapsed, TMatrix4& CameraMa
 
 
 
-
-
+// Returns the name of the current debug camera mode for the screen overlay, with the focused model in object
+// camera mode. Returns 0 for the normal game camera.
 const char* ICameraControlManager::Debug_GetCameraModeName() // FUNCTION: SHH 0x10492880
 {
 	static TString CameraModeName;
@@ -966,9 +966,9 @@ const char* ICameraControlManager::Debug_GetCameraModeName() // FUNCTION: SHH 0x
 
 
 
-
-
-
+// Switches between the game camera (0), the free SlayEd camera (1) and the object camera (2). The object camera
+// starts on the nearest object with a model within 500 units. The player's input is locked while a debug camera
+// is on.
 void ICameraControlManager::Debug_SetCameraMode(int mode) // FUNCTION: SHH 0x10492950
 {
 	if (mode == m_CameraMode)
@@ -1032,9 +1032,9 @@ void ICameraControlManager::Debug_SetCameraMode(int mode) // FUNCTION: SHH 0x104
 
 
 
-
-
-
+// Blocks or allows movement of the debug cameras. The camera cheat menu blocks it when it opens and allows it
+// when a camera mode is chosen. Debug_CameraCheck also lifts the block, in any frame in which none of its four
+// hold commands is pressed.
 void ICameraControlManager::Debug_SetLockDebugCameraChange(bool LockDebugCameraChange) // FUNCTION: SHH 0x10492c20
 {
 	m_LockDebugCameraChange = LockDebugCameraChange;
@@ -1043,8 +1043,8 @@ void ICameraControlManager::Debug_SetLockDebugCameraChange(bool LockDebugCameraC
 
 
 
-
-
+// Moves the debug object camera to the next (Increment) or previous object in the list, wrapping at the ends.
+// Does nothing if the current focus object is not in the list.
 void ICameraControlManager::Debug_UpdateObjectCameraTarget(bool Increment) // FUNCTION: SHH 0x10492c40
 {
 	if (Increment)
@@ -1087,8 +1087,8 @@ void ICameraControlManager::Debug_UpdateObjectCameraTarget(bool Increment) // FU
 
 
 
-
-
+// Moves the debug object camera to the object at Index in the focus list. Index is clamped to the list, and set
+// to 0 if the list is empty.
 void ICameraControlManager::Debug_UpdateObjectCameraTarget(int& Index) // FUNCTION: SHH 0x10492e40
 {	if (!m_dDebug_FocusObjects.Length())
 	{
@@ -1104,7 +1104,7 @@ void ICameraControlManager::Debug_UpdateObjectCameraTarget(int& Index) // FUNCTI
 
 
 
-
+// Returns the position of the debug object camera's focus in the list of focus objects, or 0 if it isn't there.
 int ICameraControlManager::Debug_GetObjectCameraTarget() const // FUNCTION: SHH 0x10492f10
 {
 	for (int i = 0, nFocusObjects = m_dDebug_FocusObjects.Length(); i < nFocusObjects; ++i)
@@ -1125,8 +1125,8 @@ int ICameraControlManager::Debug_GetObjectCameraTarget() const // FUNCTION: SHH 
 
 
 
-
-
+// Locks the game camera where it is now, together with its field of view, or releases it. Any call that doesn't
+// start a new lock first moves the camera to where the active cameras or a camera animation want it.
 void ICameraControlManager::SetCameraLocked(bool value) // FUNCTION: SHH 0x10492f90
 {
 	if (value && value != m_IsCameraLocked)
@@ -1156,8 +1156,8 @@ void ICameraControlManager::SetCameraLocked(bool value) // FUNCTION: SHH 0x10492
 }
 
 
-
-
+// Stores the matrix for the locked camera. The view moves there at once only if the camera is locked and no
+// debug camera or debug lock is in use.
 void ICameraControlManager::SetLockedCameraMatrix(const TMatrix4& LockedMatrix) // FUNCTION: SHH 0x104930d0
 {
 
@@ -1172,8 +1172,8 @@ void ICameraControlManager::SetLockedCameraMatrix(const TMatrix4& LockedMatrix) 
 }
 
 
-
-
+// Returns the field of view to render with, in degrees. A temporary one is used up by this call. The locked one
+// also applies in a cutscene while time is frozen.
 float ICameraControlManager::GetFOVForRenderer() // FUNCTION: SHH 0x10493160
 {
 	if (m_IsFOVTemp)
@@ -1194,8 +1194,8 @@ float ICameraControlManager::GetFOVForRenderer() // FUNCTION: SHH 0x10493160
 }
 
 
-
-
+// Returns the current field of view in degrees: the temporary or locked one if set, otherwise that of the
+// active cameras. Unlike GetFOVForRenderer, it leaves a temporary value in place.
 float ICameraControlManager::GetFOV() // FUNCTION: SHH 0x104931e0
 {
 	if (m_IsFOVTemp)
@@ -1209,7 +1209,7 @@ float ICameraControlManager::GetFOV() // FUNCTION: SHH 0x104931e0
 
 
 
-
+// Adds a screen shake that moves the camera every frame until it is removed. Ignores a null pointer.
 void ICameraControlManager::AddScreenShake(IScreenShake* pShake) // FUNCTION: SHH 0x10493240
 {
 
@@ -1221,7 +1221,7 @@ void ICameraControlManager::AddScreenShake(IScreenShake* pShake) // FUNCTION: SH
 
 
 
-
+// Stops a screen shake from moving the camera. Ignores a null pointer and a shake that isn't in the list.
 void ICameraControlManager::RemoveScreenShake(IScreenShake* pShake) // FUNCTION: SHH 0x104932d0
 {
 
@@ -1234,8 +1234,8 @@ void ICameraControlManager::RemoveScreenShake(IScreenShake* pShake) // FUNCTION:
 	}
 }
 
-
-
+// Sets the camera's world matrix, and asserts that it holds valid numbers. The check for abnormal scale can
+// never succeed, because it wants a length both below 0.96 and above 1.04.
 void ICameraControlManager::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x104933c0
 {
 	if (IStandard->base.pIF->pDynamicParams->debugTest)
@@ -1274,8 +1274,8 @@ void ICameraControlManager::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigi
 
 
 
-
-
+// Draws the debug shapes of the active cameras, or of the default camera if none is active, when the
+// drawCameras option is on.
 void ICameraControlManager::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x104937b0
 {
 
@@ -1295,8 +1295,8 @@ void ICameraControlManager::Render_Debug(const TDebugDrawOptions& options) // FU
 
 
 
-
-
+// Reads the player's camera input for this frame, smoothed. It is all zero while the camera or its input is
+// locked.
 void ICameraControlManager::GetControlInput() // FUNCTION: SHH 0x10493860
 {	if (m_IsCameraLocked || m_IsCameraInputLocked)
 	{
@@ -1311,9 +1311,9 @@ void ICameraControlManager::GetControlInput() // FUNCTION: SHH 0x10493860
 }
 
 
-
-
-
+// Updates every active camera, or the default one if none is active, and blends them into one result. A camera
+// that was turned off but is still being blended out is updated too. Also fades out characters and marked
+// meshes between the camera and the player, if that is enabled.
 void ICameraControlManager::GetCameraControlData(TCamData& newData) // FUNCTION: SHH 0x10493950
 {
 	GetControlInput();
@@ -1392,7 +1392,7 @@ void ICameraControlManager::GetCameraControlData(TCamData& newData) // FUNCTION:
 
 
 
-
+// Passes a script message on to every active camera, or to the default camera if none is active.
 void ICameraControlManager::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10493d20
 {
 	if (m_dActiveCameras.Length())
@@ -1408,9 +1408,9 @@ void ICameraControlManager::ReceiveMessage(int MessageId, TScriptMessage* pScrip
 	}
 }
 
-
-
-
+// Blends from oldPrimary to the new primary camera, with a fullscreen effect, if the two differ. Both are asked
+// for the best matching blend settings, and an instant blend ends at once. Without a match no blend starts, and
+// the final blend events go to the two cameras of the previous blend.
 void ICameraControlManager::SetBlending(ICameraControl* oldPrimary) // FUNCTION: SHH 0x10493db0
 {
 	ICameraControl* newPrimary = GetPrimaryCamera();
@@ -1452,7 +1452,7 @@ void ICameraControlManager::SetBlending(ICameraControl* oldPrimary) // FUNCTION:
 }
 
 
-
+// Takes the camera data of the primary camera, and mixes in the previous camera while a blend is running.
 void ICameraControlManager::ApplyBlending() // FUNCTION: SHH 0x10493f80
 {
 
@@ -1466,7 +1466,7 @@ void ICameraControlManager::ApplyBlending() // FUNCTION: SHH 0x10493f80
 }
 
 
-
+// Returns the active camera with the highest priority, or the default camera if none is active.
 ICameraControl* ICameraControlManager::GetPrimaryCamera() // FUNCTION: SHH 0x10493fe0
 {
 
@@ -1478,9 +1478,9 @@ ICameraControl* ICameraControlManager::GetPrimaryCamera() // FUNCTION: SHH 0x104
 }
 
 
-
-
-
+// Adds a camera to the active list, sorted by priority; among equals the newest comes last and wins. The
+// default camera is never put in the list. Blends to the new primary camera, or cuts to it when blending is
+// off. Always returns true.
 bool ICameraControlManager::AddCamera(ICameraControl* pCamera) // FUNCTION: SHH 0x10494040
 {
 
@@ -1538,7 +1538,7 @@ bool ICameraControlManager::AddCamera(ICameraControl* pCamera) // FUNCTION: SHH 
 }
 
 
-
+// Returns the position of a camera in the list of active cameras, or -1 if it isn't active.
 int ICameraControlManager::FindCamera(ICameraControl* pCamera) // FUNCTION: SHH 0x10494280
 {
 
@@ -1554,7 +1554,7 @@ int ICameraControlManager::FindCamera(ICameraControl* pCamera) // FUNCTION: SHH 
 	return index;
 }
 
-
+// Takes a camera off the active list, blends or cuts to the one that takes over, and resets that one.
 void ICameraControlManager::RemoveCamera(ICameraControl* pCamera) // FUNCTION: SHH 0x104942f0
 {
 	int i = FindCamera(pCamera);
@@ -1577,7 +1577,7 @@ void ICameraControlManager::RemoveCamera(ICameraControl* pCamera) // FUNCTION: S
 	}
 }
 
-
+// Resets the active cameras and the default camera, ends a running blend at once and drops all screen shakes.
 void ICameraControlManager::Reset(float resetTime) // FUNCTION: SHH 0x10494390
 {
 
@@ -1598,7 +1598,7 @@ void ICameraControlManager::Reset(float resetTime) // FUNCTION: SHH 0x10494390
 
 
 
-
+// Collects the debug text of every active camera, or of the default camera if none is active.
 void ICameraControlManager::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10494490
 {
 	if (!m_dActiveCameras.IsEmpty())
@@ -1612,9 +1612,9 @@ void ICameraControlManager::GetDebugStrings(TArray<TColorString>& dStrings) // F
 	}
 }
 
-
-
-
+// Reads the movement and look axes of one input stream; an eIS of 4 or more means the default stream. Applies
+// the player's options to invert the look axes. isMouse tells if the look input comes from the mouse.
+// bFirstPerson is ignored, and fovZoom is always zero.
 void ICameraControlManager::GetCameraInput(bool& isMouse, TVector& move, TVector2& rot, TVector2& fovZoom, bool bFirstPerson, bool bBuffered, unsigned char eIS) // FUNCTION: SHH 0x10494540
 {
 	isMouse = false;
@@ -1662,8 +1662,8 @@ void ICameraControlManager::GetCameraInput(bool& isMouse, TVector& move, TVector
 }
 
 
-
-
+// Precaches every camera file in gameinfo\camera. Binary files are used if they are enabled, and text XML files
+// only where there is no binary one of the same name.
 void ICameraControlManager::PrecacheDefaultCameras() // FUNCTION: SHH 0x10494870 -- TArray<TFileName> dSearchBinary ctor not inlined by VC8 /Ob1 with pRes
 {
 	TArray<TFileName> dSearchBinary;
@@ -1706,7 +1706,7 @@ void ICameraControlManager::PrecacheDefaultCameras() // FUNCTION: SHH 0x10494870
 }
 
 
-
+// Unlocks the camera and forgets all active cameras when a map is unloaded.
 void ICameraControlManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10494c50
 {
 	switch (eEvent)
@@ -1724,9 +1724,9 @@ void ICameraControlManager::Singleton_OnMapEvent(const char* szMapName, IObject:
 
 
 
-
-
-
+// Creates a camera for every file in gameinfo\camera; a binary file is preferred to a text one of the same
+// name. The one called "default" becomes the default camera. If there is none, builds a simple one that keeps
+// its distance, turns with the right stick and avoids geometry.
 void ICameraControlManager::AddDefaultCameras() // FUNCTION: SHH 0x10494c90 // MATCH-PENDING: R17, the code-free `if (0) {}` stands where X360 _d lines 1741-1743 have no code; without it the registers from the dSearchText query on rotate one step off
 {
 	bool bDefaultCameraFound = false;
@@ -1813,8 +1813,8 @@ void ICameraControlManager::AddDefaultCameras() // FUNCTION: SHH 0x10494c90 // M
 	InitCombatEffectCamera();
 }
 
-
-
+// Reads the default cameras again from their text XML files, for the reloadcameras console command. Does
+// nothing when binary XML is enabled. Afterwards only the first camera that was active is on again.
 void ICameraControlManager::ReloadDefaultCameras() // FUNCTION: SHH 0x10495130
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML)
@@ -1883,15 +1883,15 @@ void ICameraControlManager::ReloadDefaultCameras() // FUNCTION: SHH 0x10495130
 
 
 
-
+// Adds a camera to the list of cameras that can be triggered by name.
 void ICameraControlManager::AddDefaultCamera(ICameraControl* pCamera) // FUNCTION: SHH 0x104954a0
 {
 	m_dDefaultCameras.Add(pCamera);
 }
 
 
-
-
+// Destroys the old default camera and puts another in its place, with navigation priority. The old one must not
+// be newDefault itself. Ignores a null pointer.
 void ICameraControlManager::SetDefaultCamera(ICameraControl* newDefault) // FUNCTION: SHH 0x104954c0
 {
 
@@ -1919,7 +1919,7 @@ void ICameraControlManager::SetDefaultCamera(ICameraControl* newDefault) // FUNC
 }
 
 
-
+// Returns the default camera with this name, ignoring case, or 0 if there is none.
 ICameraControl* ICameraControlManager::FindDefaultCamera(const char* queryName) // FUNCTION: SHH 0x104955a0
 {
 	for (int i = 0, nCameras = m_dDefaultCameras.Length(); i < nCameras; ++i)
@@ -1934,8 +1934,8 @@ ICameraControl* ICameraControlManager::FindDefaultCamera(const char* queryName) 
 }
 
 
-
-
+// Turns on a default camera by name, with a smooth blend or a cut, and turns the others off if asked to. If the
+// same camera was only waiting to be turned off, cancels that and does nothing else.
 void ICameraControlManager::TriggerDefaultCamera(const char* queryName, bool shouldUntriggerAllOthers, bool bSmoothTransition) // FUNCTION: SHH 0x10495630
 {
 	if (mPendingUnTrigger && StrICmp(queryName, mPendingUnTriggerName) == 0)
@@ -1983,8 +1983,8 @@ void ICameraControlManager::TriggerDefaultCamera(const char* queryName, bool sho
 
 
 
-
-
+// Marks a default camera to be turned off at the next tick. Until then TriggerDefaultCamera can still cancel
+// it. Only one camera can wait at a time; a second call replaces the first.
 void ICameraControlManager::UnTriggerDefaultCamera(const char* queryName) // FUNCTION: SHH 0x104957a0
 {
 
@@ -2000,7 +2000,7 @@ void ICameraControlManager::UnTriggerDefaultCamera(const char* queryName) // FUN
 }
 
 
-
+// Remembers the default camera that is on now and changes to another. Asserts that exactly one is on.
 void ICameraControlManager::PushDefaultCamera(const char* queryName) // FUNCTION: SHH 0x104957e0
 {
 	int numActive = 0;
@@ -2022,7 +2022,7 @@ void ICameraControlManager::PushDefaultCamera(const char* queryName) // FUNCTION
 }
 
 
-
+// Returns to the default camera that was on before the last PushDefaultCamera. Asserts that there is one.
 void ICameraControlManager::PopDefaultCamera() // FUNCTION: SHH 0x104958f0
 {
 	ASSERT(!m_cameraStack.IsEmpty());
@@ -2033,15 +2033,15 @@ void ICameraControlManager::PopDefaultCamera() // FUNCTION: SHH 0x104958f0
 	}
 }
 
-
+// Returns true if there is a default camera with this name and it is turned on.
 bool ICameraControlManager::IsDefaultCameraActive(const char* queryName) // FUNCTION: SHH 0x10495980
 {
 	ICameraControl* pCamera = FindDefaultCamera(queryName);
 	return pCamera && pCamera->m_bTriggered;
 }
 
-
-
+// Offers the camera components to the editor, each with a help text: focus, positioning, constraints, controls,
+// collision, smoothing, framing and blending. Those marked "ignore" are not meant for designers.
 void ICameraControlManager::Prop_SerializeControllerItems(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104959d0
 {
 	pScriptDef->Prop_Controller_AddNull("None");
@@ -2166,7 +2166,7 @@ void ICameraControlManager::CopyTrait(const unsigned int Trait, const TCameraCon
 
 }
 #undef COPY_CAMERA_TRAIT
-
+// Sorts the active cameras again by priority, highest last, and starts a blend if the primary camera changes.
 void ICameraControlManager::SortCameras() // FUNCTION: SHH 0x10497500
 {
 	struct TInline
@@ -2191,8 +2191,8 @@ void ICameraControlManager::SortCameras() // FUNCTION: SHH 0x10497500
 
 
 
-
-
+// Gives the "combateffect" camera special priority, above the navigation and level-design cameras. Does nothing
+// if no such camera was loaded.
 void ICameraControlManager::InitCombatEffectCamera() // FUNCTION: SHH 0x10497580
 {
 	ICameraControl* pCamera = FindDefaultCamera("combateffect");
@@ -2201,9 +2201,9 @@ void ICameraControlManager::InitCombatEffectCamera() // FUNCTION: SHH 0x10497580
 }
 
 
-
-
-
+// Turns the "combateffect" camera on or off. It frames the player, an enemy, or both. With both, it does not
+// start if the current view is more than maxRelDegrees away from a side-on view of the pair. Does nothing if
+// the camera is missing or already in the wanted state.
 void ICameraControlManager::SetCombatEffectCamera(bool bOn, float zoomLevel, float distVsFOV, float interpTime, bool bIncludePlayer, float playerYOff, ICharacter* pEnemy, float enemyYOff, float maxRelDegrees) // FUNCTION: SHH 0x104975b0
 {
 	ICameraControl* pCamera = FindDefaultCamera("combateffect");
@@ -2277,7 +2277,7 @@ void ICameraControlManager::SetCombatEffectCamera(bool bOn, float zoomLevel, flo
 
 
 
-
+// Does nothing.
 void ICameraControlManager::TickCombatEffectCamera(float elapsed) // FUNCTION: SHH 0x10497d60
 {
 }
@@ -2342,7 +2342,7 @@ INSTANCE_IMPLEMENT(ICameraControl, IEntity) // FUNCTION: SHH 0x10498650 // FUNCT
 
 
 
-
+// Starts untriggered, with level-design priority and the custom preset.
 ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 {
 	managerFlags |= MANAGERFLAG_UNK80 | 0x80000;
@@ -2355,7 +2355,7 @@ ICameraControl::ICameraControl() // FUNCTION: SHH 0x104986d0
 
 	m_timerGroup = 25;
 }
-
+// Frees all camera components, those in use and those read from XML.
 ICameraControl::~ICameraControl() // FUNCTION: SHH 0x104987e0
 {
 	for (int i = m_dComponentList.Length() - 1; i >= 0; --i)
@@ -2374,7 +2374,7 @@ ICameraControl::~ICameraControl() // FUNCTION: SHH 0x104987e0
 	ClearAndDelete(dComponentList);
 
 }
-
+// Adds the component that supports camera animations if it is missing, and initializes all components.
 bool ICameraControl::Init() // FUNCTION: SHH 0x10498930
 {
 
@@ -2410,7 +2410,7 @@ bool ICameraControl::Init() // FUNCTION: SHH 0x10498930
 }
 
 // FUNCTION: SHH 0x1049f830 ??_EICameraControl@@UAEPAXI@Z
-
+// Precaches what each camera component needs.
 void ICameraControl::PreCache() // FUNCTION: SHH 0x10498a60
 {
 
@@ -2423,7 +2423,7 @@ void ICameraControl::PreCache() // FUNCTION: SHH 0x10498a60
 }
 
 
-
+// Counts how long the camera has been on. The view itself is worked out in GetCameraData.
 void ICameraControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10498af0
 {
 	if (m_bTriggered)
@@ -2435,8 +2435,8 @@ void ICameraControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10498af
 
 
 
-
-
+// Applies a newly chosen preset in the editor. If there was one, the result includes the flag (2) that tells
+// the editor to update how it draws the camera.
 int ICameraControl::SlayEd_Tick(float elapsed) // FUNCTION: SHH 0x10498b30
 {
 	int flags = 0;
@@ -2450,7 +2450,7 @@ bool ICameraControl::ValidTouch(IObject* pObject) // FUNCTION: SHH 0x10498b80
 	return pCharacter == TGO::GetPlayer();
 }
 
-
+// Turns the camera on: adds it to the camera manager's active list and starts its components.
 void ICameraControl::Trigger() // FUNCTION: SHH 0x10498bb0
 {
 	if (!m_bTriggered)
@@ -2470,7 +2470,7 @@ void ICameraControl::Trigger() // FUNCTION: SHH 0x10498bb0
 	}
 }
 
-
+// Tells every component that the camera was turned on.
 void ICameraControl::TriggerComponents() // FUNCTION: SHH 0x10498c20
 {
 	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
@@ -2480,7 +2480,7 @@ void ICameraControl::TriggerComponents() // FUNCTION: SHH 0x10498c20
 }
 
 
-
+// Turns the camera off: takes it off the camera manager's active list and stops its components.
 void ICameraControl::UnTrigger() // FUNCTION: SHH 0x10498c90
 {
 	if (m_bTriggered)
@@ -2495,7 +2495,7 @@ void ICameraControl::UnTrigger() // FUNCTION: SHH 0x10498c90
 }
 
 
-
+// Tells every component that the camera was turned off.
 void ICameraControl::UnTriggerComponents() // FUNCTION: SHH 0x10498ce0
 {
 	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
@@ -2505,7 +2505,7 @@ void ICameraControl::UnTriggerComponents() // FUNCTION: SHH 0x10498ce0
 }
 
 
-
+// Counts one more trigger bound that wants this camera, and turns the camera on for the first one.
 void ICameraControl::ControlledTrigger(ICameraControlTriggerBound* pCameraControlTriggerBound) // FUNCTION: SHH 0x10498d50
 {
 	++m_controlledTriggerCount;
@@ -2513,7 +2513,7 @@ void ICameraControl::ControlledTrigger(ICameraControlTriggerBound* pCameraContro
 		Trigger();
 }
 
-
+// Counts one trigger bound less, and turns the camera off when none is left.
 void ICameraControl::ControlledUnTrigger(ICameraControlTriggerBound* pCameraControlTriggerBound) // FUNCTION: SHH 0x10498d90
 {
 	--m_controlledTriggerCount;
@@ -2521,7 +2521,7 @@ void ICameraControl::ControlledUnTrigger(ICameraControlTriggerBound* pCameraCont
 		UnTrigger();
 }
 
-
+// Exposes the preset and the list of camera components to the editor.
 void ICameraControl::Prop_Serialize() // FUNCTION: SHH 0x10498dd0
 {
 
@@ -2550,7 +2550,7 @@ void ICameraControl::Prop_Serialize() // FUNCTION: SHH 0x10498dd0
 
 }
 
-
+// Creates the camera component for an XML element from the element's name.
 struct TCameraControlController
 {
 	TCameraControlComponentBase* operator()(TXMLPropertyFormatter& f, const char* name) const { return ICameraControlManager::GetCameraControlManager()->SetupInstanceController(f, name); }
@@ -2558,8 +2558,8 @@ struct TCameraControlController
 
 
 
-
-
+// Transfers the camera's name, priority and components to or from XML. After reading, it copies each component
+// into the list that the camera works with.
 void ICameraControl::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10498eb0
 {
 
@@ -2596,7 +2596,7 @@ void ICameraControl::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION
 
 
 
-
+// Passes a script message on to every component.
 void ICameraControl::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10499070
 {
 	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
@@ -2609,7 +2609,7 @@ void ICameraControl::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessag
 
 
 
-
+// Adds a focus component that looks at a point with a height offset of 60 units.
 void ICameraControl::AddDefaultPrimaryFocus() // FUNCTION: SHH 0x10499110
 {
 	TCamComPrimaryFocusList* pFocusList = rtti_cast<TCamComPrimaryFocusList>(AddComponent(1));
@@ -2620,7 +2620,7 @@ void ICameraControl::AddDefaultPrimaryFocus() // FUNCTION: SHH 0x10499110
 
 
 
-
+// Adds a positioning component of the given type. The type numbers are the same as those of the presets.
 void ICameraControl::AddDefaultPositioning(int type) // FUNCTION: SHH 0x104991b0
 {
 	TCamComPositioning* pPositioning = rtti_cast<TCamComPositioning>(AddComponent(2));
@@ -2628,8 +2628,8 @@ void ICameraControl::AddDefaultPositioning(int type) // FUNCTION: SHH 0x104991b0
 }
 
 
-
-
+// Replaces the components with the defaults of the chosen preset when the preset has changed. A camera that
+// comes with components keeps them the first time. Returns true if they were replaced.
 bool ICameraControl::CheckForPresetSwitch() // FUNCTION: SHH 0x104991f0
 {
 	bool bSwitched = false;
@@ -2698,7 +2698,7 @@ bool ICameraControl::CheckForPresetSwitch() // FUNCTION: SHH 0x104991f0
 	m_oldPreset = m_preset;
 	return bSwitched;
 }
-
+// Draws the camera in the editor as an icon with direction arrows, plus what its components want to show.
 void ICameraControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10499420
 {
 	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_all));
@@ -2714,7 +2714,7 @@ void ICameraControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FU
 
 
 
-
+// Adds nothing of its own to the debug text of the base class.
 bool ICameraControl::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10499700
 {
 	bool bResult = IEntity::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -2731,9 +2731,9 @@ bool ICameraControl::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int m
 
 
 
-
-
-
+// Works out the camera's position, focus and field of view for this frame by running its components in order.
+// While the game is frozen, player input is cleared and no time passes. The focus ends up one unit from the
+// camera.
 void ICameraControl::GetCameraData(TControlInput& input) // FUNCTION: SHH 0x10499730
 { ASSERT(m_camData.m_foc.ValidNumbers() && m_camData.m_pos.ValidNumbers());
 
@@ -2809,7 +2809,7 @@ void ICameraControl::GetCameraData(TControlInput& input) // FUNCTION: SHH 0x1049
 	m_bFirstTime = false;
 }
 
-
+// Shows every component the final camera data after blending.
 void ICameraControl::Event_PostBlendCamera(const TCamData& camData) // FUNCTION: SHH 0x10499d90
 {
 	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
@@ -2822,7 +2822,7 @@ void ICameraControl::Event_PostBlendCamera(const TCamData& camData) // FUNCTION:
 }
 
 
-
+// Tells every component that a blend to (BlendingIn) or away from this camera has finished.
 void ICameraControl::Event_BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10499e20
 {
 	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
@@ -2835,7 +2835,7 @@ void ICameraControl::Event_BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10499e
 }
 
 
-
+// Creates a component of the given type, adds it at the end of the list and returns it.
 TCameraControlComponentBase* ICameraControl::AddComponent(unsigned int trait) // FUNCTION: SHH 0x10499eb0
 {
 
@@ -2844,7 +2844,7 @@ TCameraControlComponentBase* ICameraControl::AddComponent(unsigned int trait) //
 	return m_dComponentList.Back().GetData();
 }
 
-
+// Adds an existing component to the end of the list; the camera then owns it.
 void ICameraControl::AddComponent(unsigned int Trait, TCameraControlComponentBase* pComponent) // FUNCTION: SHH 0x10499fa0
 {
 	m_dComponentList.Add(TCameraControlComponentController());
@@ -2852,7 +2852,7 @@ void ICameraControl::AddComponent(unsigned int Trait, TCameraControlComponentBas
 }
 
 
-
+// Adds all components of one type to dList. Returns false if dList is still empty afterwards.
 bool ICameraControl::GetComponents(unsigned int trait, TArray<TCameraControlComponentBase*>& dList) // FUNCTION: SHH 0x1049a040
 {
 	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
@@ -2862,7 +2862,7 @@ bool ICameraControl::GetComponents(unsigned int trait, TArray<TCameraControlComp
 }
 
 
-
+// Makes the camera start afresh, as if just turned on, and resets every component.
 void ICameraControl::Reset(float resetTime) // FUNCTION: SHH 0x1049a0f0
 {
 	m_bFirstTime = true;
@@ -2871,7 +2871,7 @@ void ICameraControl::Reset(float resetTime) // FUNCTION: SHH 0x1049a0f0
 		m_dComponentList[i].GetData()->Reset(m_camData, resetTime);
 }
 
-
+// Adds debug text: camera name, preset, offset from the player, camera data and component details.
 void ICameraControl::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x1049a180
 {
 
@@ -2900,7 +2900,7 @@ void ICameraControl::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION
 }
 
 
-
+// Draws the debug shapes of every component.
 void ICameraControl::RenderCameraDebug() // FUNCTION: SHH 0x1049a5c0
 {
 
@@ -2910,8 +2910,8 @@ void ICameraControl::RenderCameraDebug() // FUNCTION: SHH 0x1049a5c0
 }
 
 
-
-
+// Lets the blending components of this camera compete to provide the settings for a blend between two cameras.
+// A blend that scores at least bestScore replaces the best one so far.
 void ICameraControl::FindBestBlender(ICameraControl* from, ICameraControl* to, int& bestScore, TCameraControlBlenderData** bestBlender) // FUNCTION: SHH 0x1049a630
 {
 	TArray<TCameraControlComponentBase*> dList;
@@ -2924,7 +2924,7 @@ void ICameraControl::FindBestBlender(ICameraControl* from, ICameraControl* to, i
 }
 
 
-
+// Returns the first component of the given type, or 0 if the camera has none.
 TCameraControlComponentBase* ICameraControl::FindComponent(int CameraId) // FUNCTION: SHH 0x1049a6f0
 {
 	for (int i = 0, nComponents = m_dComponentList.Length(); i < nComponents; ++i)
@@ -2937,7 +2937,7 @@ TCameraControlComponentBase* ICameraControl::FindComponent(int CameraId) // FUNC
 }
 
 
-
+// Returns the camera's own name, or the name of the object if it has none.
 const char* ICameraControl::GetName() // FUNCTION: SHH 0x1049a790
 {
 
@@ -2952,7 +2952,7 @@ const char* ICameraControl::GetName() // FUNCTION: SHH 0x1049a790
 
 
 }
-
+// Converts a priority name from the XML file to its value, ignoring case. Unknown names mean navigation.
 ECameraPriority ICameraControl::GetPriorityByString(const char* priority) // FUNCTION: SHH 0x1049a800
 {
 
@@ -2981,7 +2981,7 @@ INSTANCE_IMPLEMENT(ICameraControlHelper, IEntity) // FUNCTION: SHH 0x1049a8d0 //
 
 
 
-
+// Starts without a linked camera.
 ICameraControlHelper::ICameraControlHelper() // FUNCTION: SHH 0x1049a950
 {
 	m_pCameraControl = 0;
@@ -2989,18 +2989,18 @@ ICameraControlHelper::ICameraControlHelper() // FUNCTION: SHH 0x1049a950
 }
 
 
-
+// Has nothing to release beyond the members.
 ICameraControlHelper::~ICameraControlHelper() // FUNCTION: SHH 0x1049a9d0
 {
 }
 
-
+// Makes this object the owner of its helper bound.
 bool ICameraControlHelper::Init() // FUNCTION: SHH 0x1049a9f0
 {
     m_helperBound.Init(this);
     return IObject::Init();
 }
-
+// Exposes the helper bound, which can limit where a camera moves, to the editor.
 void ICameraControlHelper::Prop_Serialize() // FUNCTION: SHH 0x1049aa20
 {
 	GetClassScriptDef()->Prop_AddGrp_("Helper Bound", m_helperBound, 0, __FILE__, __LINE__);
@@ -3009,12 +3009,12 @@ void ICameraControlHelper::Prop_Serialize() // FUNCTION: SHH 0x1049aa20
 }
 
 
-
+// Adds nothing to the debug text of the base class.
 bool ICameraControlHelper::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1049aab0
 {
     return IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
 }
-
+// Draws the helper in the editor as a target icon with its bound.
 void ICameraControlHelper::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1049aae0
 {
 	dList.Add(new TInstRenderDataSprite("target", 32.0f));
@@ -3031,7 +3031,7 @@ void ICameraControlHelper::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 
 
 
-
+// Returns a debug description of the helper bound.
 TString ICameraControlHelper::GetDebugString() // FUNCTION: SHH 0x1049ac10
 {
     return m_helperBound.GetDebugString();
@@ -3211,7 +3211,7 @@ TString ICameraControlHelper::GetDebugString() // FUNCTION: SHH 0x1049ac10
 // FUNCTION: SHH 0x104a3bf0 ??_G?$TStack@PBD@@UAEPAXI@Z
 
 INSTANCE_IMPLEMENT(ICameraControlTriggerBound, IEntity) // FUNCTION: SHH 0x1049ac50 // FUNCTION: SHH 0x1049ac60 // FUNCTION: SHH 0x1049ac70 // FUNCTION: SHH 0x1049ac80 // FUNCTION: SHH 0x1049ac90
-
+// Starts without a camera and can be triggered any number of times.
 ICameraControlTriggerBound::ICameraControlTriggerBound() // FUNCTION: SHH 0x1049acd0
 {
 	managerFlags |= MANAGERFLAG_UNK40;
@@ -3220,17 +3220,17 @@ ICameraControlTriggerBound::ICameraControlTriggerBound() // FUNCTION: SHH 0x1049
 	m_bTriggerOnceOnly = false;
 	m_triggerCount = 0;
 }
-
+// Has nothing to release beyond the members.
 ICameraControlTriggerBound::~ICameraControlTriggerBound() // FUNCTION: SHH 0x1049adc0
 {
 }
-
+// Creates the trigger volume, which reacts to the collision class of the player.
 bool ICameraControlTriggerBound::Init() // FUNCTION: SHH 0x1049ade0
 {
 	m_bound.Init(this, PHYSICS_CLASS_PLAYER, TVector(0.0f, 0.0f, 0.0f));
 	return IEntity::Init();
 }
-
+// Accepts only the player, and only if a camera is linked to the bound.
 bool ICameraControlTriggerBound::ValidTouch(IObject* pObject) // FUNCTION: SHH 0x1049ae40
 {
 	if (m_pCameraControl)
@@ -3241,7 +3241,7 @@ bool ICameraControlTriggerBound::ValidTouch(IObject* pObject) // FUNCTION: SHH 0
 	}
 	return false;
 }
-
+// Turns the linked camera on when the player enters, only once if so set, and grows the bound by 40 units.
 void ICameraControlTriggerBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1049ae90
 {
 	static bool bBlockReentry = false;
@@ -3254,7 +3254,7 @@ void ICameraControlTriggerBound::Event_Touch(const TEventParams_Touch& params) /
 		bBlockReentry = false;
 	}
 }
-
+// Releases the linked camera when the player leaves, even if entering did not count, and shrinks the bound.
 void ICameraControlTriggerBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x1049af50
 {
 	static bool bBlockReentry = false;
@@ -3266,7 +3266,7 @@ void ICameraControlTriggerBound::Event_UnTouch(const TEventParams_UnTouch& param
 		bBlockReentry = false;
 	}
 }
-
+// Exposes the linked camera, the trigger-once option and the bound to the editor.
 void ICameraControlTriggerBound::Prop_Serialize() // FUNCTION: SHH 0x1049afe0
 {
 	GetClassScriptDef()->Prop_AddInstPtr("Camera Control Object", m_pCameraControl, 0)->SetHelpText("Link this to a Camera Control Object");
@@ -3274,12 +3274,12 @@ void ICameraControlTriggerBound::Prop_Serialize() // FUNCTION: SHH 0x1049afe0
 	m_bound.Prop_Serialize(GetClassScriptDef());
 	IObject::Prop_Serialize();
 }
-
+// Adds nothing to the debug text of the base class.
 bool ICameraControlTriggerBound::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1049b070
 {
 	return IEntity::GetDebugWatchInfo(dList, mode, worldOrigin);
 }
-
+// Draws a trigger icon, the bound and a link to the camera in the editor.
 void ICameraControlTriggerBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1049b0a0
 {
 	dList.Add(new TInstRenderDataSprite("triggercamera", 32.0f));
@@ -3288,7 +3288,7 @@ void ICameraControlTriggerBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& 
 		dList.Add(new TInstRenderDataLink(this, m_pCameraControl, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
-
+// Grows the trigger bound by a number of units, or shrinks it if units is negative.
 void ICameraControlTriggerBound::Resize(float units) // FUNCTION: SHH 0x1049b300
 {
 	m_bound.Resize(units);

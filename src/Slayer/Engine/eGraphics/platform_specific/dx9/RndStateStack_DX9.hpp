@@ -4,7 +4,7 @@
 #include "RndStateStack.hpp"
 #include "../../RndColor.h"
 #include "../../../../Standard/StdColor.h"
-
+// Lets the alpha channel use its own blend function, or makes it follow the colour blend again.
 inline void TRndDriver::SeparateAlphaBlendEnable_Set(unsigned int isEnabled) // FUNCTION: SHH 0x1114ed00
 {
 	if (InternalSet(RND_STID_SEPARATEALPHABLENDENABLE, isEnabled))
@@ -12,7 +12,7 @@ inline void TRndDriver::SeparateAlphaBlendEnable_Set(unsigned int isEnabled) // 
 		gpD3DDevice->SetRenderState(D3DRS_SEPARATEALPHABLENDENABLE, isEnabled);
 	}
 }
-
+// Sets the stencil comparison, its reference value and the mask applied to both sides.
 inline void TRndDriver::StencilFunc_Set(unsigned int testFunc, unsigned int ref, unsigned int refMask) // FUNCTION: SHH 0x1114ee60
 {
 	if (InternalSet(RND_STID_STENCILFUNC, testFunc))
@@ -28,7 +28,7 @@ inline void TRndDriver::StencilFunc_Set(unsigned int testFunc, unsigned int ref,
 		gpD3DDevice->SetRenderState(D3DRS_STENCILMASK, refMask);
 	}
 }
-
+// Sets how the stencil value changes when the stencil test fails, the depth test fails, or both pass.
 inline void TRndDriver::StencilOp_Set(unsigned int stencilFail, unsigned int stencilPassZFail, unsigned int zPass) // FUNCTION: SHH 0x1114efb0
 {
 	if (InternalSet(RND_STID_STENCILFAIL, stencilFail))
@@ -44,7 +44,7 @@ inline void TRndDriver::StencilOp_Set(unsigned int stencilFail, unsigned int ste
 		gpD3DDevice->SetRenderState(D3DRS_STENCILPASS, zPass);
 	}
 }
-
+// Saves the depth test and depth write settings until DepthTest_Pop restores them.
 inline void TRndDriver::DepthTest_Push() // FUNCTION: SHH 0x1114f100
 {
 	InternalPush(RND_STID_ZTESTENABLE);
@@ -52,7 +52,7 @@ inline void TRndDriver::DepthTest_Push() // FUNCTION: SHH 0x1114f100
 	InternalPush(RND_STID_REQUESTED_ZTESTENABLE);
 	InternalPush(RND_STID_REQUESTED_ZWRITEENABLE);
 }
-
+// Saves the colour and alpha blend functions until BlendFunc_Pop restores them.
 inline void TRndDriver::BlendFunc_Push() // FUNCTION: SHH 0x1114f140
 {
 	InternalPush(RND_STID_SRCBLEND);
@@ -62,7 +62,7 @@ inline void TRndDriver::BlendFunc_Push() // FUNCTION: SHH 0x1114f140
 	InternalPush(RND_STID_ALPHABLENDOP);
 	InternalPush(RND_STID_ALPHADESTBLEND);
 }
-
+// Restores the depth comparison that was saved last.
 inline void TRndDriver::DepthFunc_Pop() // FUNCTION: SHH 0x1114f1a0
 {
 	if (InternalPop(RND_STID_ZFUNC))
@@ -70,7 +70,7 @@ inline void TRndDriver::DepthFunc_Pop() // FUNCTION: SHH 0x1114f1a0
 		gpD3DDevice->SetRenderState(D3DRS_ZFUNC, Current(RND_STID_ZFUNC).iValue);
 	}
 }
-
+// Restores whether the alpha channel uses its own blend function.
 inline void TRndDriver::SeparateAlphaBlendEnable_Pop() // FUNCTION: SHH 0x1114f5a0
 {
 	if (InternalPop(RND_STID_SEPARATEALPHABLENDENABLE))
@@ -78,7 +78,7 @@ inline void TRndDriver::SeparateAlphaBlendEnable_Pop() // FUNCTION: SHH 0x1114f5
 		gpD3DDevice->SetRenderState(D3DRS_SEPARATEALPHABLENDENABLE, Current(RND_STID_SEPARATEALPHABLENDENABLE).iValue);
 	}
 }
-
+// Restores which colour channels are written; only render target 0 has this state on PC.
 inline void TRndDriver::ColorWrite_Pop() // FUNCTION: SHH 0x1114f6d0
 {
 	if (InternalPop(RND_STID_COLORWRITEENABLE0))
@@ -97,7 +97,7 @@ inline void TRndDriver::ColorWrite_Pop() // FUNCTION: SHH 0x1114f6d0
 	TRndPlatformDriver::m_frameBufferWriteable |= disabledTargets & 0xF;
 	InternalPop(RND_STID_REQUESTED_COLORWRITEENABLE0);
 }
-
+// Restores which side of the triangles is hidden.
 inline void TRndDriver::CullMode_Pop() // FUNCTION: SHH 0x1114f7d0
 {
 	if (InternalPop(RND_STID_CULLMODE))
@@ -105,7 +105,7 @@ inline void TRndDriver::CullMode_Pop() // FUNCTION: SHH 0x1114f7d0
 		gpD3DDevice->SetRenderState(D3DRS_CULLMODE, Current(RND_STID_CULLMODE).iValue);
 	}
 }
-
+// Restores the constant blend colour that was saved last.
 inline void TRndDriver::BlendColor_Pop() // FUNCTION: SHH 0x1114f900
 {
 	if (InternalPop(RND_STID_BLENDFACTOR))
@@ -113,7 +113,7 @@ inline void TRndDriver::BlendColor_Pop() // FUNCTION: SHH 0x1114f900
 		gpD3DDevice->SetRenderState(D3DRS_BLENDFACTOR, Current(RND_STID_BLENDFACTOR).iValue);
 	}
 }
-
+// Restores which stencil bits may be written.
 inline void TRndDriver::StencilWriteMask_Pop() // FUNCTION: SHH 0x1114fb90
 {
 	if (InternalPop(RND_STID_STENCILWRITEMASK))
@@ -121,7 +121,7 @@ inline void TRndDriver::StencilWriteMask_Pop() // FUNCTION: SHH 0x1114fb90
 		gpD3DDevice->SetRenderState(D3DRS_STENCILWRITEMASK, Current(RND_STID_STENCILWRITEMASK).iValue);
 	}
 }
-
+// Restores the constant and the slope-dependent depth bias.
 inline void TRndDriver::ZBias_Pop() // FUNCTION: SHH 0x1114f840
 {
 	if (InternalPop(RND_STID_ZBIAS))
@@ -133,7 +133,7 @@ inline void TRndDriver::ZBias_Pop() // FUNCTION: SHH 0x1114f840
 		gpD3DDevice->SetRenderState(D3DRS_SLOPESCALEDEPTHBIAS, Current(RND_STID_ZSLOPE).iValue);
 	}
 }
-
+// Restores the saved stencil comparison, reference value and mask.
 inline void TRndDriver::StencilFunc_Pop() // FUNCTION: SHH 0x1114f970
 {
 	if (InternalPop(RND_STID_STENCILFUNC))
@@ -149,7 +149,7 @@ inline void TRndDriver::StencilFunc_Pop() // FUNCTION: SHH 0x1114f970
 		gpD3DDevice->SetRenderState(D3DRS_STENCILMASK, Current(RND_STID_STENCILMASK).iValue);
 	}
 }
-
+// Restores the saved stencil operations, but sends them to the function, reference and mask states instead.
 inline void TRndDriver::StencilOp_Pop() // FUNCTION: SHH 0x1114fa80
 {
 	if (InternalPop(RND_STID_STENCILFAIL))
@@ -165,7 +165,7 @@ inline void TRndDriver::StencilOp_Pop() // FUNCTION: SHH 0x1114fa80
 		gpD3DDevice->SetRenderState(D3DRS_STENCILMASK, Current(RND_STID_STENCILZPASS).iValue);
 	}
 }
-
+// Restores whether the stencil test is on, and marks the depth buffer as writable if it is.
 inline void TRndDriver::StencilTestEnable_Pop() // FUNCTION: SHH 0x1114fc00
 {
 	if (InternalPop(RND_STID_STENCILENABLE))
@@ -178,7 +178,7 @@ inline void TRndDriver::StencilTestEnable_Pop() // FUNCTION: SHH 0x1114fc00
 	}
 	InternalPop(RND_STID_REQUESTED_STENCILENABLE);
 }
-
+// Restores the depth test and depth write settings, and whether the depth buffer counts as writable.
 inline void TRndDriver::DepthTest_Pop() // FUNCTION: SHH 0x1114f210
 {
 	if (InternalPop(RND_STID_ZTESTENABLE))
@@ -201,7 +201,7 @@ inline void TRndDriver::DepthTest_Pop() // FUNCTION: SHH 0x1114f210
 	InternalPop(RND_STID_REQUESTED_ZTESTENABLE);
 	InternalPop(RND_STID_REQUESTED_ZWRITEENABLE);
 }
-
+// Restores the comparison and reference value of the alpha test.
 inline void TRndDriver::AlphaFunc_Pop() // FUNCTION: SHH 0x1114f610
 {
 	if (InternalPop(RND_STID_ALPHAFUNC) | InternalPop(RND_STID_ALPHAREF))
@@ -210,7 +210,7 @@ inline void TRndDriver::AlphaFunc_Pop() // FUNCTION: SHH 0x1114f610
 		gpD3DDevice->SetRenderState(D3DRS_ALPHAREF, Current(RND_STID_ALPHAREF).iValue);
 	}
 }
-
+// Restores the colour and alpha blend functions saved by BlendFunc_Push.
 inline void TRndDriver::BlendFunc_Pop() // FUNCTION: SHH 0x1114f350
 {
 	if (InternalPop(RND_STID_BLENDOP))
@@ -236,7 +236,7 @@ inline void TRndDriver::BlendFunc_Pop() // FUNCTION: SHH 0x1114f350
 		gpD3DDevice->SetRenderState(D3DRS_DESTBLENDALPHA, destBlend);
 	}
 }
-
+// Sets the constant blend colour. The 0 to 1 channels are not scaled to 255, so they end up as 0 or 1.
 inline void TRndDriver::BlendColor_Set(const TRndColor& color) // FUNCTION: SHH 0x1114ed80
 {
 	TColor packedColor(static_cast<unsigned char>(color.a), static_cast<unsigned char>(color.r),
@@ -247,7 +247,7 @@ inline void TRndDriver::BlendColor_Set(const TRndColor& color) // FUNCTION: SHH 
 		gpD3DDevice->SetRenderState(D3DRS_BLENDFACTOR, packedColor.GetUlong());
 	}
 }
-
+// Switches blending with the picture behind on or off.
 inline void TRndDriver::BlendEnable_Set(const unsigned int isEnabled) // FUNCTION: SHH 0x11067220
 {
 	if (InternalSet(RND_STID_ALPHABLENDENABLE, isEnabled))
@@ -255,7 +255,7 @@ inline void TRndDriver::BlendEnable_Set(const unsigned int isEnabled) // FUNCTIO
 		gpD3DDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, isEnabled);
 	}
 }
-
+// Switches the alpha test, which drops pixels by their alpha value, on or off.
 inline void TRndDriver::AlphaTestEnable_Set(const unsigned int isEnabled)
 {
 	if (InternalSet(RND_STID_ALPHATESTENABLE, isEnabled))
@@ -263,7 +263,7 @@ inline void TRndDriver::AlphaTestEnable_Set(const unsigned int isEnabled)
 		gpD3DDevice->SetRenderState(D3DRS_ALPHATESTENABLE, isEnabled);
 	}
 }
-
+// Sets the comparison that decides whether a pixel passes the depth test.
 inline void TRndDriver::DepthFunc_Set(const unsigned int val) // FUNCTION: SHH 0x11075bb0
 {
 	if (InternalSet(RND_STID_ZFUNC, val))
@@ -271,7 +271,7 @@ inline void TRndDriver::DepthFunc_Set(const unsigned int val) // FUNCTION: SHH 0
 		gpD3DDevice->SetRenderState(D3DRS_ZFUNC, val);
 	}
 }
-
+// Restores the fill mode: solid, wireframe or points.
 inline void TRndDriver::FillMode_Pop() // FUNCTION: SHH 0x11067510
 {
 	if (InternalPop(RND_STID_FILLMODE))
@@ -279,7 +279,7 @@ inline void TRndDriver::FillMode_Pop() // FUNCTION: SHH 0x11067510
 		gpD3DDevice->SetRenderState(D3DRS_FILLMODE, Current(RND_STID_FILLMODE).iValue);
 	}
 }
-
+// Restores whether blending is on.
 inline void TRndDriver::BlendEnable_Pop() // FUNCTION: SHH 0x11067690
 {
 	if (InternalPop(RND_STID_ALPHABLENDENABLE))
@@ -287,7 +287,7 @@ inline void TRndDriver::BlendEnable_Pop() // FUNCTION: SHH 0x11067690
 		gpD3DDevice->SetRenderState(D3DRS_ALPHABLENDENABLE, Current(RND_STID_ALPHABLENDENABLE).iValue);
 	}
 }
-
+// Restores whether the alpha test is on.
 inline void TRndDriver::AlphaTestEnable_Pop() // FUNCTION: SHH 0x11067700
 {
 	if (InternalPop(RND_STID_ALPHATESTENABLE))
@@ -295,7 +295,7 @@ inline void TRndDriver::AlphaTestEnable_Pop() // FUNCTION: SHH 0x11067700
 		gpD3DDevice->SetRenderState(D3DRS_ALPHATESTENABLE, Current(RND_STID_ALPHATESTENABLE).iValue);
 	}
 }
-
+// Switches depth testing (enable) and depth writing (compare); both stay off without a depth buffer.
 inline void TRndDriver::DepthTest_Set(const unsigned int enable, const unsigned int compare) // FUNCTION: SHH 0x11067a40
 {
 	unsigned int testEnable = enable & TRndPlatformDriver::m_depthEnableMask;
@@ -320,7 +320,7 @@ inline void TRndDriver::DepthTest_Set(const unsigned int enable, const unsigned 
 	InternalSet(RND_STID_REQUESTED_ZTESTENABLE, enable);
 	InternalSet(RND_STID_REQUESTED_ZWRITEENABLE, compare);
 }
-
+// Sets which colour channels are written, none if no target is bound. Ignores render targets 1 to 3.
 inline void TRndDriver::ColorWrite_Set(unsigned int rtidx, unsigned int mask) // FUNCTION: SHH 0x11075230
 {
 	if (rtidx != 0)
@@ -355,7 +355,7 @@ inline void TRndDriver::ColorWrite_Set(unsigned int rtidx, unsigned int mask) //
 	}
 	InternalSet(RND_STID_REQUESTED_COLORWRITEENABLE0 + rtidx, mask);
 }
-
+// Switches the stencil test on or off; it stays off when no depth buffer is bound.
 inline void TRndDriver::StencilTestEnable_Set(unsigned int isEnabled)
 {
 	unsigned int masked = isEnabled & TRndPlatformDriver::m_depthEnableMask;
@@ -386,7 +386,7 @@ inline void TRndDriver::CullMode_Set(const unsigned int mode) // FUNCTION: SHH 0
 		gpD3DDevice->SetRenderState(D3DRS_CULLMODE, cullMode);
 	}
 }
-
+// Selects whether triangles are drawn solid, as wireframe or as points.
 inline void TRndDriver::FillMode_Set(unsigned int mode) // FUNCTION: SHH 0x110671a0
 {
 	if (InternalSet(RND_STID_FILLMODE, mode))
@@ -394,7 +394,7 @@ inline void TRndDriver::FillMode_Set(unsigned int mode) // FUNCTION: SHH 0x11067
 		gpD3DDevice->SetRenderState(D3DRS_FILLMODE, mode);
 	}
 }
-
+// Sets how new pixels blend with the picture, separately for colour and alpha.
 inline void TRndDriver::BlendFunc_Set(unsigned int srcColEquation, unsigned int colOp, unsigned int destColEquation, unsigned int srcAlphaEquation, unsigned int alphaOp, unsigned int destAlphaEquation) // FUNCTION: SHH 0x11067bf0
 {
 	if (InternalSet(RND_STID_BLENDOP, colOp))
@@ -584,7 +584,7 @@ inline void TRndDriver::ZBias_Set(float offset, float slope) // FUNCTION: SHH 0x
 
 
 
-
+// Switches point sprites on or off. When on, each point is drawn as a textured square.
 inline void TRndDriver::PointSpriteEnable_Set(const unsigned int isEnabled) // FUNCTION: SHH 0x110c7760
 {
 	if (InternalSet(RND_STID_POINTSPRITEENABLE, isEnabled))

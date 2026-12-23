@@ -31,12 +31,12 @@
 
 
 
-
+// Creates the action that walks to a hint; its effects are set in InitAction().
 TAIActionGotoHint::TAIActionGotoHint() // FUNCTION: SHH 0x1067bdc0
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionGotoHint::~TAIActionGotoHint() // FUNCTION: SHH 0x1067bde0
 {
 
@@ -50,7 +50,7 @@ TAIActionGotoHint::~TAIActionGotoHint() // FUNCTION: SHH 0x1067bde0
 
 
 
-
+// Offers this action to the planner as the way to get to whichever hint the goal asks for.
 void TAIActionGotoHint::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067be00
 {
 	Parent::InitAction(pActionRecord);
@@ -78,8 +78,8 @@ void TAIActionGotoHint::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTIO
 
 
 
-
-
+// Moves the AI to the hint that the plan names. The remembered task to use this hint can forbid attacking on
+// the way (task flag 2).
 void TAIActionGotoHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067be40
 {
 	TAIWorldStateProperty* pProp = worldState.GetWSProp(WSK_AtNode);
@@ -129,7 +129,7 @@ void TAIActionGotoHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) // F
 
 
 
-
+// Does nothing: the hint itself is told about the AI's arrival by the movement state.
 void TAIActionGotoHint::ApplyContextEffect(TAI* pAI, TAIWorldState* pWorldStateCur, TAIWorldState* pWorldStateGoal) // FUNCTION: SHH 0x1067c050
 {
 
@@ -141,8 +141,8 @@ void TAIActionGotoHint::ApplyContextEffect(TAI* pAI, TAIWorldState* pWorldStateC
 
 
 
-
-
+// Allows the action if the goal names a hint of the right type that this character may use, that is tactically
+// valid and that it can reach. A containment region or a hint already in use can keep the AI from going.
 bool TAIActionGotoHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067c060
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -253,7 +253,7 @@ bool TAIActionGotoHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& wo
 
 
 
-
+// Stops the action if the movement fails.
 bool TAIActionGotoHint::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067c210
 {
 
@@ -279,7 +279,7 @@ bool TAIActionGotoHint::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067c210
 
 
 
-
+// Returns true once the AI has arrived at the hint.
 bool TAIActionGotoHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067c250
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
@@ -302,8 +302,8 @@ bool TAIActionGotoHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067c250
 
 
 
-
-
+// Clears the brain's flag for sliding into the exact final position, which ActivateAction() set. No code reads
+// this flag.
 void TAIActionGotoHint::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067c290
 {
 	Parent::DeactivateAction(pAI);
@@ -323,7 +323,7 @@ void TAIActionGotoHint::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067c290
 	pAI->GetBrain()->Set_SlideToFinalDest(false);
 
 }
-
+// Returns the hint that the goal wants to be used or reached, or null if it names none.
 IAIHint* TAIActionGotoHint::GetWorldStateHint(TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067c2d0
 {
 	TAIWorldStateProperty* pPropNode = worldStateGoal.GetWSProp((EAIWorldStatePropKey)2);
@@ -369,7 +369,7 @@ IAIHint* TAIActionGotoHint::GetWorldStateHint(TAIWorldState& worldStateGoal) // 
 
 
 }
-
+// Adds nothing to the standard debug text of name and running time.
 void TAIActionGotoHint::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x1067c360
 {
 	Parent::DebugText(debugText, pAI);

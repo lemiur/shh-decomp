@@ -34,7 +34,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-
+// Empties the shader tables, sets the default shader folder and gives the fog constants default values.
 void TRndShaderLib::Init() // FUNCTION: SHH 0x1116fd10
 {
 	m_maxDynamicVShaderIdx = 0;
@@ -174,8 +174,8 @@ void TRndShaderLib::ReleaseVShader(TRndVShader* pVShader) // FUNCTION: SHH 0x111
 	--pVShader->m_numRefs;
 }
 
-
-
+// Returns the pixel shader of that file and entry point, loading it on first use, and adds a reference to it.
+// Slots of unused shaders are never filled again: each newly loaded shader takes the next slot.
 TRndPShader* TRndShaderLib::GetPShaderByName(const char* pFilename, const char* pFunctionName) // FUNCTION: SHH 0x111706d0
 {
 	unsigned short firstUnusedShaderSlot = 0;
@@ -243,7 +243,7 @@ TRndPShader* TRndShaderLib::GetPShaderByName(const char* pFilename, const char* 
 
 
 }
-
+// Loads a compiled pixel shader, from the shader pack or a .pso file, into the slot; aborts if that fails.
 void TRndShaderLib::LoadPixelShaderIntoSlot(int slot, const char* pFilename, const char* pFunctionName) // FUNCTION: SHH 0x111708f0
 {
 	m_pPShaders[slot].m_pFilename = pFilename;
@@ -328,8 +328,8 @@ void TRndShaderLib::LoadPixelShaderIntoSlot(int slot, const char* pFilename, con
 
 
 
-
-
+// Loads a compiled vertex shader into the slot, from the shader pack or from a .vso file on disk. The low
+// quality setting picks the folder for files on disk. Aborts when Direct3D can't create the shader.
 void TRndShaderLib::LoadVertexShaderIntoSlot(int slot, const char* pFilename, const char* pFunctionName) // FUNCTION: SHH 0x11170f80
 {
 	m_pVShaders[slot].m_pFilename = pFilename;
@@ -425,7 +425,7 @@ void TRndShaderLib::LoadVertexShaderIntoSlot(int slot, const char* pFilename, co
 
 
 
-
+// Gives back one reference to a pixel shader. The shader stays loaded until CleanupUnusedPShaders runs.
 void TRndShaderLib::ReleasePShader(TRndPShader* pPShader) // FUNCTION: SHH 0x11171610
 {
 	ASSERTMSG(pPShader, TString("Trying to release NULL pixel shader"));
@@ -433,8 +433,8 @@ void TRndShaderLib::ReleasePShader(TRndPShader* pPShader) // FUNCTION: SHH 0x111
 	--pPShader->m_numRefs;
 }
 
-
-
+// Frees unused shaders and loads the shaders in use again from disk or the pack, so that changed files take
+// effect. The old Direct3D objects of the reloaded shaders are not released.
 void TRndShaderLib::Reload() // FUNCTION: SHH 0x111717a0
 {
 	CleanupUnusedVShaders();

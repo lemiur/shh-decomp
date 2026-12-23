@@ -117,8 +117,8 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-
-
+// Adds a timestamped message to the dialogue debug log: white for information, yellow for warnings, red for
+// errors. Only about the last 200 messages are kept.
 void TFeedbackEngine::Add(TFeedbackEngine::E_FEEDBACK_LEVEL level, const char* prefix, const TString& string) // FUNCTION: SHH 0x10121670
 {
 	TString _temp("%s%s", prefix, string.GetBufPtr());
@@ -152,12 +152,12 @@ void TFeedbackEngine::Add(TFeedbackEngine::E_FEEDBACK_LEVEL level, const char* p
 
 
 
-
+// Returns the value, but never less than the minimum.
 template <class T> inline T ClampMinimum(T value, T minimum)
 {
 	return value <= minimum ? minimum : value;
 }
-
+// Collects the last max messages that are newer than maxElapsed seconds. A zero turns off that limit.
 void TFeedbackEngine::GetColorStrings(TArray<TColorString>& dStrings, const int max, const float maxElapsed) // FUNCTION: SHH 0x10121850
 {
 	float currentTime = TGO::GetTotalElapsedGameTime();
@@ -192,8 +192,8 @@ void TFeedbackEngine::GetColorStrings(TArray<TColorString>& dStrings, const int 
 
 
 
-
-
+// Tells the tracker which animations the dialogue lines may play on the characters in the world, including the
+// player.
 void TDialogueEngine::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x10121910
 {
 	// Every character in the world, and the player, may speak a line.
@@ -232,8 +232,8 @@ void TDialogueEngine::GatherSequences(TSequenceUsageTracker* pSequences) // FUNC
 
 
 
-
-
+// Moves the locked master camera to the current camera direction, if dialogue controls the camera now. Also
+// remembers the direction and its target for the next update.
 void TDialogueCameraFuncAdaptor_Default::UpdateAdaptor() // FUNCTION: SHH 0x10121a50
 {
 	if (DoUpdateCamera())
@@ -257,9 +257,9 @@ void TDialogueCameraFuncAdaptor_Default::UpdateAdaptor() // FUNCTION: SHH 0x1012
 
 
 
-
-
-
+// Computes the camera position and field of view for the current camera direction, including zoom and dolly
+// over time. With bUsedCachedFocus it keeps the talker's last head position, so the camera does not follow a
+// moving head. Returns false if the direction does not place the camera.
 bool TDialogueCameraFuncAdaptor_Default::GetCameraData(TMatrix4& m, float& FOV, bool bUsedCachedFocus) // FUNCTION: SHH 0x10121c50
 {
 	enum { CAMERA_ABSOLUTE = 1, CAMERA_RELATIVE = 2, CAMERA_RELATIVE_DISTANCE = 4, CAMERA_TRACK_FOCUS = 8, CAMERA_LOOK_AT = 0x100 };
@@ -400,8 +400,8 @@ bool TDialogueCameraFuncAdaptor_Default::GetCameraData(TMatrix4& m, float& FOV, 
 	return (pDirection->Flags & (CAMERA_ABSOLUTE | CAMERA_RELATIVE | CAMERA_TRACK_FOCUS)) != 0;
 }
 
-
-
+// Returns true if a line is being spoken by someone other than the camera and its camera direction may move the
+// camera.
 bool TDialogueCameraFuncAdaptor_Default::DoUpdateCamera() // FUNCTION: SHH 0x10122ea0
 {
 	IObject* pTalker = TGO::GetObject(Dialogue()->m_talker, false);
@@ -419,7 +419,7 @@ bool TDialogueCameraFuncAdaptor_Default::DoUpdateCamera() // FUNCTION: SHH 0x101
 
 
 
-
+// Locks the master camera if dialogue may control it, and moves it to the first shot.
 void TDialogueCameraFuncAdaptor_Default::OnBeginDialogue() // FUNCTION: SHH 0x10122fd0
 {
 	if (DoUpdateCamera())
@@ -435,7 +435,7 @@ void TDialogueCameraFuncAdaptor_Default::OnBeginDialogue() // FUNCTION: SHH 0x10
 }
 
 
-
+// Unlocks the master camera and returns it to its normal behavior at once, if it was locked.
 void TDialogueCameraFuncAdaptor_Default::OnEndDialogue() // FUNCTION: SHH 0x10123020
 {
 	ICameraControlManager* pCamera = TGO::Interface_MasterCamera();
@@ -447,14 +447,14 @@ void TDialogueCameraFuncAdaptor_Default::OnEndDialogue() // FUNCTION: SHH 0x1012
 }
 
 
-
+// Returns the dialogue clock in seconds, either including or excluding paused time.
 float TDialogueCameraFuncAdaptor_Default::GetDialogueTime(bool bUsePauseTime) // FUNCTION: SHH 0x10123070
 {
 	return Dialogue()->GetDialogueTime(bUsePauseTime);
 }
 
 
-
+// Returns true if the thread plays a HUD line.
 bool TDialogueCameraFuncAdaptor_Default::IsHudType(int thread) // FUNCTION: SHH 0x101230a0
 {
 	return Dialogue()->IsHudType(thread);
@@ -469,7 +469,7 @@ bool TDialogueCameraFuncAdaptor_Default::IsHudType(int thread) // FUNCTION: SHH 
 
 
 
-
+// Returns the text of the line in the current language, looked up by its sound name.
 localization::TText TDialogueLine::GetLocalizedText() // FUNCTION: SHH 0x101230d0
 {
 	localization::TText text = IStandard->base.pIF->pStringTable->GetLocalText(TIDString(*SoundName), 3);
@@ -479,7 +479,7 @@ localization::TText TDialogueLine::GetLocalizedText() // FUNCTION: SHH 0x101230d
 
 
 static unsigned int GetTagCompareValue(const char* tag);
-
+// Tells the tracker which animations this line's events may play on each mesh that has the right speaker tag.
 void TDialogueLine::GatherSequences(TSequenceUsageTracker* pSequences, TArray<ICharacter *>& dList, TDialogueEngine& engine) // FUNCTION: SHH 0x101231b0
 {
 	TArray<TTagList> dTags;
@@ -581,8 +581,8 @@ static unsigned int GetTagCompareValue(const char* tag) // FUNCTION: SHH 0x10123
 
 
 
-
-
+// Returns the current time for dialogue in seconds, either including or excluding paused time. While dialogue
+// is being skipped, this is the skip's own fast clock.
 float TDialogueEngine::GetDialogueTime(bool bUsePauseTime) // FUNCTION: SHH 0x101237f0
 {
 	if (m_bSkipping)
@@ -594,9 +594,9 @@ float TDialogueEngine::GetDialogueTime(bool bUsePauseTime) // FUNCTION: SHH 0x10
 }
 
 
-
-
-
+// Runs all playing and queued dialogue to its end at once, in steps of 0.2 seconds. With bTriggerEvents set,
+// animations and events still happen; sounds and cameras are left out. The call blocks until everything is
+// finished.
 void TDialogueEngine::SkipDialog(bool bTriggerEvents) // FUNCTION: SHH 0x10123830
 {
 	if (m_bSkipping)
@@ -668,8 +668,8 @@ void TDialogueEngine::SkipDialog(bool bTriggerEvents) // FUNCTION: SHH 0x1012383
 
 
 
-
-
+// Releases the locks held by a playing line: paused cinematics, camera and letterbox. The caller removes the
+// line.
 void TDialogueEngine::StopThread(int index) // FUNCTION: SHH 0x10123a90
 {
 
@@ -677,7 +677,7 @@ void TDialogueEngine::StopThread(int index) // FUNCTION: SHH 0x10123a90
 	CheckThreadFlags(Playing[index].Thread, -1);
 }
 
-
+// Starts disabled and empty. PreCache() enables the engine and loads the dialogue.
 TDialogueEngine::TDialogueEngine() // FUNCTION: SHH 0x10123ad0
 : m_forceTickTime(-1.0f), m_forceQueue(false), m_bEnabled(false), bInitialized(false), m_bIsPrecached(false)
 {
@@ -699,7 +699,7 @@ TDialogueEngine::TDialogueEngine() // FUNCTION: SHH 0x10123ad0
 	Reset();
 }
 
-
+// Stops all lines, and releases the phoneme data and the camera adaptor.
 TDialogueEngine::~TDialogueEngine() // FUNCTION: SHH 0x10124130
 {
 	for (int i = 0; i < Playing.Length(); ++i)
@@ -721,9 +721,9 @@ TDialogueEngine::~TDialogueEngine() // FUNCTION: SHH 0x10124130
 
 
 
-
-
-
+// Picks the best line for a three-letter type, speaker, listener and optional tag, and starts or queues it.
+// Returns the thread number of the line, or 0 if nothing can be played. A dead character can only play "DIE"
+// lines.
 int TDialogueEngine::PlayDialog(IObject* Actor, const TString& Type, const TString& Tag, const TString& ListenerTag, const TString& SpeakerTag, const TString& LineID) // FUNCTION: SHH 0x101244a0
 {
 	if (!m_bEnabled || !Lines.Length())
@@ -796,7 +796,7 @@ int TDialogueEngine::PlayDialog(IObject* Actor, const TString& Type, const TStri
 
 
 
-
+// Returns the playing slot of a line, or -1 if the line is not playing.
 int TDialogueEngine::FindPlayingIndex(int index) // FUNCTION: SHH 0x10124780
 {
 	for (int i = 0; i < Playing.Length(); ++i)
@@ -805,8 +805,8 @@ int TDialogueEngine::FindPlayingIndex(int index) // FUNCTION: SHH 0x10124780
 	return -1;
 }
 
-
-
+// Returns the playing slot of a thread, or -1 if it is not playing. The number must come without flag bits: a
+// HUD line's number, which carries the HUD flag, is never found.
 int TDialogueEngine::FindPlayingThread(int thread) // FUNCTION: SHH 0x101247e0
 {
 	for (int i = 0; i < Playing.Length(); ++i)
@@ -816,7 +816,7 @@ int TDialogueEngine::FindPlayingThread(int thread) // FUNCTION: SHH 0x101247e0
 }
 
 
-
+// Forgets the current talker, listener, line and directions.
 void TDialogueEngine::ClearTalkerData() // FUNCTION: SHH 0x10124850
 {
 	CurrentSoundDirection = 0;
@@ -830,8 +830,8 @@ void TDialogueEngine::ClearTalkerData() // FUNCTION: SHH 0x10124850
 	CurrentEvent.Empty();
 }
 
-
-
+// Must be called when an object is destroyed. Its playing line loses its speaker, and its queued lines are
+// dropped.
 void TDialogueEngine::NoteActorDestroyed(IObject* Actor) // FUNCTION: SHH 0x101248c0
 {
 
@@ -872,7 +872,7 @@ void TDialogueEngine::QueueStoppedLine(int Index, float deltaTime) // FUNCTION: 
 	if (maxTime >= GetDialogueTime(IsHudType(Playing[Index].Thread)) - deltaTime)
 		Stopped.Add(TDialogueStopped(Playing[Index].Thread, Playing[Index].Index, Playing[Index].StartTime, maxTime));
 }
-
+// Stops a line's lip sync and hands its sound over for deletion, cutting the sound off if forced or skipping.
 void TDialogueEngine::StopLine(int Index, bool bForceStopSound) // FUNCTION: SHH 0x10124c10
 {
 	if (Playing[Index].Actor && Playing[Index].Index == CurrentLineIndex)
@@ -927,9 +927,9 @@ void TDialogueEngine::StopLine(int Index, bool bForceStopSound) // FUNCTION: SHH
 
 
 
-
-
-
+// Adds flags to a playing or queued thread: pause cinematics, take over the camera, or show the letterbox. On a
+// playing line, the old flags' locks are released, but the old flags stay set and are released again when the
+// line stops.
 void TDialogueEngine::SetThreadFlags(int _Thread, int _Flags) // FUNCTION: SHH 0x10124db0
 {
 	int Thread = _Thread & 0x00ffffff;
@@ -975,8 +975,8 @@ void TDialogueEngine::SetThreadFlags(int _Thread, int _Flags) // FUNCTION: SHH 0
 
 
 
-
-
+// Replaces the object that moves the camera during dialogue and takes ownership of it. A null pointer is
+// ignored.
 void TDialogueEngine::SetCameraAdaptor(TDialogueCameraFuncAdaptor* newAdaptor) // FUNCTION: SHH 0x10124fc0
 {
 
@@ -990,9 +990,9 @@ void TDialogueEngine::SetCameraAdaptor(TDialogueCameraFuncAdaptor* newAdaptor) /
 	}
 }
 
-
-
-
+// Takes (incdec 1) or releases (-1) the locks that the flags ask for: pause cinematics, control the camera and
+// lock the player's input, and close the letterbox. The first lock turns each one on, the last release turns it
+// off. With 0 it only selects the default camera if none is set.
 void TDialogueEngine::CheckThreadFlags(int flags, int incdec) // FUNCTION: SHH 0x10125010
 {
 	if ((flags & 0x01000000) && incdec)
@@ -1080,8 +1080,8 @@ void TDialogueEngine::CheckThreadFlags(int flags, int incdec) // FUNCTION: SHH 0
 
 
 
-
-
+// Announces the length of the next tick. It has no effect on the dialogue: TickDialog() only records the
+// difference, and nothing uses that.
 void TDialogueEngine::ForceNextTickTime(float DeltaTime) // FUNCTION: SHH 0x101252a0
 {
 	m_forceTickTime = DeltaTime;
@@ -1089,8 +1089,8 @@ void TDialogueEngine::ForceNextTickTime(float DeltaTime) // FUNCTION: SHH 0x1012
 
 
 
-
-
+// Returns true if the streamed cinematic has reached the given time, allowing for the audio delay. Also returns
+// true if none is playing or dialogue is being skipped.
 bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c0
 {
 	IStreamedCinematicManager* pCinematic = IStreamedCinematicManager::IsStreamingCinePlaying();
@@ -1102,9 +1102,9 @@ bool TDialogueEngine::HasCinematicElapsed(float time) // FUNCTION: SHH 0x101252c
 	}
 	return true;
 }
-
+// Returns true if a line's pause is not a delay but 1000 plus the cinematic time at which the line starts.
 inline bool TDialogueEngine::IsPauseTimeAbsolute(float pause) { return pause >= 1000.0f; }
-
+// Updates the playing lines and their events, starts queued and follow-up lines, and updates the camera.
 void TDialogueEngine::TickDialog(float DeltaTime) // FUNCTION: SHH 0x10125350
 {
 	if (!m_bEnabled)
@@ -1337,7 +1337,7 @@ void TDialogueEngine::TickDialog(float DeltaTime) // FUNCTION: SHH 0x10125350
 
 	m_linePlayingLastTick = isLinePlaying;
 }
-
+// Builds a search name from type, speaker, listener and ID, with question marks for gaps. Returns its length.
 int TDialogueEngine::CreateLineSpec(TString& LineSpec, IObject* Actor, const TString& Type, const TString& ListenerTag, const TString& m_SpeakerTag, const TString& LineID) // FUNCTION: SHH 0x101264d0
 {
 	TString speakerTag = (m_SpeakerTag == "") ? ((Actor && Actor->m_SpeakerTag != "") ? *Actor->m_SpeakerTag : "") : *m_SpeakerTag;
@@ -1367,10 +1367,10 @@ int TDialogueEngine::CreateLineSpec(TString& LineSpec, IObject* Actor, const TSt
 
 
 
-
-
-
-
+// Finds the best line to play among those that match LineSpec, and stores its index, or -1, in Index. Lines are
+// ruled out by a wrong tag, a missing listener, a failed condition or a recent use. Matching tags and
+// conditions raise the score; earlier plays, generic lines and high line numbers lower it. Returns the number
+// of matches.
 int TDialogueEngine::FindBestDialogLine(int& Index, IObject* Actor, const TString& LineSpec, const TString& Tag, short ExcludeFlags, bool* pbTimersBlocked, bool* pbCannotFindListener) // FUNCTION: SHH 0x10126750
 {
 	TArray<TDialogueLine*> Matches;
@@ -1539,7 +1539,7 @@ bool TDialogueEngine::IsCGCPlaying() const // FUNCTION: SHH 0x10127060
 	}
 	return false;
 }
-
+// Returns true if any line is playing or queued. If not, it also ends the lowered volume of other sounds.
 bool TDialogueEngine::IsDialoguePlaying() // FUNCTION: SHH 0x101270c0
 {
 
@@ -1554,7 +1554,7 @@ bool TDialogueEngine::IsDialoguePlaying() // FUNCTION: SHH 0x101270c0
 	return bPlaying;
 }
 
-
+// Returns true if a line of the given three-letter type is playing.
 bool TDialogueEngine::IsTypePlaying(const char* Type) // FUNCTION: SHH 0x10127130
 {
 	for (int i = 0; i < Playing.Length(); ++i)
@@ -1564,7 +1564,7 @@ bool TDialogueEngine::IsTypePlaying(const char* Type) // FUNCTION: SHH 0x1012713
 	}
 	return false;
 }
-
+// Returns true for an unplayed line below number 800 with a condition or a tag that is not 3 letters long.
 bool TDialogueEngine::IsLineSpecial(int Index) // FUNCTION: SHH 0x101271c0
 {
 
@@ -1578,7 +1578,7 @@ bool TDialogueEngine::IsLineSpecial(int Index) // FUNCTION: SHH 0x101271c0
 	}
 	return false;
 }
-
+// Returns the slot of the line the object is speaking, or -1 if it is silent.
 int TDialogueEngine::IsObjectTalking(IObject* pObject) // FUNCTION: SHH 0x10127350
 {
 	for (int i = 0; i < Playing.Length(); ++i)
@@ -1590,8 +1590,8 @@ int TDialogueEngine::IsObjectTalking(IObject* pObject) // FUNCTION: SHH 0x101273
 }
 
 
-
-
+// Finds the best line that matches and starts it, or logs why none can be played. While a dialogue tree is
+// active, only the tag counts. Returns the thread number, or 0.
 int TDialogueEngine::PlayDialogLine(IObject* Actor, const TString& LineSpec, const TString& Tag, short ExcludeFlags, int ExistingSlot) // FUNCTION: SHH 0x101273b0
 {
 	if (!m_bEnabled)
@@ -1660,8 +1660,8 @@ int TDialogueEngine::PlayDialogLine(IObject* Actor, const TString& LineSpec, con
 
 
 
-
-
+// Stops every playing line whose priority number is killPriority or higher. A higher number means a less
+// important line.
 void TDialogueEngine::StopTrivialDialogLines(unsigned int killPriority) // FUNCTION: SHH 0x10127740
 {
 	for (int i = Playing.Length() - 1; i >= 0; --i)
@@ -1675,8 +1675,8 @@ void TDialogueEngine::StopTrivialDialogLines(unsigned int killPriority) // FUNCT
 	}
 }
 
-
-
+// Stops the line that plays on the given thread, unless the number carries flag bits, as a HUD line's does.
+// Without bImmediatelyStopAudio, its sound plays on to the end.
 void TDialogueEngine::StopDialogLine(int thread, bool bImmediatelyStopAudio) // FUNCTION: SHH 0x101277f0
 {
 	int index = FindPlayingThread(thread);
@@ -1687,7 +1687,7 @@ void TDialogueEngine::StopDialogLine(int thread, bool bImmediatelyStopAudio) // 
 		Playing.Remove(index);
 	}
 }
-
+// Stops the lines the object is speaking, except those whose thread number carries flags, such as HUD lines.
 void TDialogueEngine::StopActorThreads(IObject* actor) // FUNCTION: SHH 0x10127850
 {
 	for (int i = Playing.Length() - 1; i >= 0; --i)
@@ -1700,8 +1700,8 @@ void TDialogueEngine::StopActorThreads(IObject* actor) // FUNCTION: SHH 0x101278
 
 
 
-
-
+// Returns the object with the given speaker tag. An empty tag means the speaker of the current line. Returns
+// the master camera if nobody matches.
 IObject* TDialogueEngine::GetActorFromTag(const TString& tag) // FUNCTION: SHH 0x101278d0
 {
 
@@ -1768,8 +1768,8 @@ IObject* TDialogueEngine::GetSpeakerActor(const TString& SpeakerTag, const TStri
 
 
 
-
-
+// Returns the object the talker speaks to: one with the listener tag, or else the nearest object within 800
+// units, with a preference for the player. Returns null if there is none.
 IObject* TDialogueEngine::GetListenerActor(IObject* Talker, const TString& ListenerTag) // FUNCTION: SHH 0x10127d90
 {
 	IObject* bestObj = 0;
@@ -1810,8 +1810,8 @@ IObject* TDialogueEngine::GetListenerActor(IObject* Talker, const TString& Liste
 
 
 
-
-
+// Starts the line with the given sound name, whatever its type or conditions. Returns its thread number, 0 if
+// it was blocked, or -1 if the name is unknown. The last line in the database is never found.
 int TDialogueEngine::StartExplicitLine(IObject* Actor, TString ID) // FUNCTION: SHH 0x101282a0
 {
 	if (!m_bEnabled)
@@ -1856,8 +1856,8 @@ int TDialogueEngine::StartExplicitLine(IObject* Actor, TString ID) // FUNCTION: 
 
 
 
-
-
+// Plays a dialogue recording as a plain 2D sound, without text, lip sync or events. Does nothing while the
+// previous one is still playing.
 void TDialogueEngine::PlayDialogAsUnmanagedSound(const char* nameID) // FUNCTION: SHH 0x10128410
 {
 	static GSound sound;
@@ -1873,7 +1873,7 @@ void TDialogueEngine::PlayDialogAsUnmanagedSound(const char* nameID) // FUNCTION
 
 
 
-
+// Returns a new thread number for a line. HUD lines also get the HUD flag in it.
 int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 {
 	enum { THREAD_ID_MASK = 0x00ffffff, THREAD_HUD = 0x08000000 }; // Names inferred from the thread allocation and HUD test.
@@ -1886,7 +1886,7 @@ int TDialogueEngine::GetNextThread(int idx) // FUNCTION: SHH 0x101284c0
 
 	return thread;
 }
-
+// Starts or queues a line, depending on priorities. Returns its thread number, or 0 if it is blocked.
 int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int ExistingThread, bool bForceOverride) // FUNCTION: SHH 0x10128550
 {
 	lastLocalizedText = Lines[Index].GetLocalizedText();
@@ -2321,7 +2321,7 @@ int TDialogueEngine::StartLine(IObject* Actor, int Index, int ExistingSlot, int 
 
 
 
-
+// Always returns the given line. Nothing is checked, and no alternative line is searched.
 int TDialogueEngine::CheckMissionType(int Index, bool FindAlternative) // FUNCTION: SHH 0x1012ac20
 {
 	return Index;
@@ -2386,8 +2386,8 @@ int TDialogueEngine::CheckMissionType(int Index, bool FindAlternative) // FUNCTI
 
 
 
-
-
+// Compares two line names in which '?' in A and '_' in B match any character. Returns how many characters match
+// before the first difference, or Count if all do.
 int StrNCmpWild(const char* A, const char* B, int Count) // FUNCTION: SHH 0x1012ac30
 {
 
@@ -2403,8 +2403,8 @@ int StrNCmpWild(const char* A, const char* B, int Count) // FUNCTION: SHH 0x1012
 
 
 
-
-
+// Collects the lines whose name matches LineSpec and which have none of the excluded flags. The lines are
+// sorted by name, so the search starts at the first possible match. Returns the index of the last match, or -1.
 int TDialogueEngine::FindMatchingLines(const TString& LineSpec, TArray<TDialogueLine *>& Matches, short ExcludeFlags) // FUNCTION: SHH 0x1012ac90
 {
 	int i = 0;
@@ -2477,7 +2477,7 @@ int TDialogueEngine::FindMatchingLines(const TString& LineSpec, TArray<TDialogue
 
 
 
-
+// Stops all dialogue and unloads the whole dialogue database, including its text table and the camera adaptor.
 void TDialogueEngine::Reset() // FUNCTION: SHH 0x1012aed0
 {
 	for (int i = 0; i < Playing.Length(); i++)
@@ -2527,14 +2527,14 @@ void TDialogueEngine::Reset() // FUNCTION: SHH 0x1012aed0
 
 
 
-
+// Does nothing when a map is unloaded.
 void TDialogueEngine::OnMapUnload() // FUNCTION: SHH 0x1012b1c0
 {
 }
 
 
-
-
+// Prepares dialogue for a map: collects the condition objects that have a description and restarts the thread
+// numbers. After construction or a Reset(), it also creates the default camera adaptor.
 void TDialogueEngine::InitDialog() // FUNCTION: SHH 0x1012b1d0
 {
 	m_dDialogCondition.Clear();
@@ -2569,8 +2569,8 @@ void TDialogueEngine::InitDialog() // FUNCTION: SHH 0x1012b1d0
 
 
 
-
-
+// Records that a line was just played, for the timers that keep the line, its type and its speaker from
+// repeating too soon.
 void TDialogueEngine::SetPlayedTimers(IObject* pObject, int index) // FUNCTION: SHH 0x1012b400
 {
 	float time = GetDialogueTime(false);
@@ -2596,7 +2596,7 @@ void TDialogueEngine::SetPlayedTimers(IObject* pObject, int index) // FUNCTION: 
 		}
 	}
 }
-
+// Returns true if a line that is playing now would keep a new line of type t from being spoken by the object.
 bool TDialogueEngine::WillPlayingLineBlock(const IObject* pObject, const TDialogueType& t) // FUNCTION: SHH 0x1012b500
 {
 	unsigned int queuedCount = Queued.Length();
@@ -2630,8 +2630,8 @@ bool TDialogueEngine::WillPlayingLineBlock(const IObject* pObject, const TDialog
 
 
 
-
-
+// Returns the index of a dialogue type by its three-letter name, or -1 if it is unknown. The line number is not
+// used.
 int TDialogueEngine::GetTypeIndex(const TString& type, int lineNumber) // FUNCTION: SHH 0x1012b810
 {
 
@@ -2648,8 +2648,8 @@ int TDialogueEngine::GetTypeIndex(const TString& type, int lineNumber) // FUNCTI
 
 
 
-
-
+// Returns true if the character may speak a line of this type now. The dead can only play "DIE" lines, and
+// timers and lines that are already playing can block the type.
 bool TDialogueEngine::CanCharacterPlayType(ICharacter* pCharacter, const TString& type) // FUNCTION: SHH 0x1012b8b0
 {
 	if (pCharacter->m_health.isDead && type != "DIE")
@@ -2665,8 +2665,8 @@ bool TDialogueEngine::CanCharacterPlayType(ICharacter* pCharacter, const TString
 }
 
 
-
-
+// Creates the character's table of dialogue timers if it has none yet, with random starting times so that
+// characters do not all speak at once. Returns false if no dialogue types are loaded.
 bool TDialogueEngine::VerifyCharacterTypeTableExists(ICharacter* pCharacter) // FUNCTION: SHH 0x1012b930
 {
 
@@ -2685,7 +2685,7 @@ bool TDialogueEngine::VerifyCharacterTypeTableExists(ICharacter* pCharacter) // 
 	return pCharacter->DLG.m_charTable != 0;
 }
 
-
+// Returns true if no timer, permanent block or playing line stops the character from using the type.
 bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int index, bool bReportErrors) // FUNCTION: SHH 0x1012bab0
 {
 	if (index >= 0)
@@ -2732,8 +2732,8 @@ bool TDialogueEngine::CanCharacterPlayTypeIndex(ICharacter* pCharacter, int inde
 
 
 
-
-
+// Resets the timers of a dialogue type, both for everyone and for this character, so it can be used again at
+// once.
 void TDialogueEngine::ClearTypeTimer(ICharacter* pCharacter, const TString& type) // FUNCTION: SHH 0x1012bd70
 {
 	int index = GetTypeIndex(type, -1);
@@ -2752,7 +2752,7 @@ void TDialogueEngine::ClearTypeTimer(ICharacter* pCharacter, const TString& type
 	}
 }
 
-
+// Makes sure the character has a known speaker tag, taking its default tag if not. Returns false if that fails.
 bool TDialogueEngine::InitializeSpeakerTag(ICharacter* pCharacter) // FUNCTION: SHH 0x1012be10
 {
 	for (int i = 0; i < Speakers.Length(); ++i)
@@ -2772,8 +2772,8 @@ bool TDialogueEngine::InitializeSpeakerTag(ICharacter* pCharacter) // FUNCTION: 
 }
 
 
-
-
+// Finds the dialogue file for a map: the one named in the level properties, or one named after the map number,
+// such as "m01_Dialogue". Leaves the name empty if neither exists.
 void TDialogueEngine::GetDialogueName(const TString& mapName, TString& DialogueName) // FUNCTION: SHH 0x1012c0d0
 {
 	if (!ILevelProperties::GetGlobalInstance()->dialogueFile.IsEmpty())
@@ -2799,7 +2799,7 @@ void TDialogueEngine::GetDialogueName(const TString& mapName, TString& DialogueN
 	}
 }
 
-
+// Loads the dialogue, text and phoneme data for a map. Without a file for the map, only the generic dialogue.
 void TDialogueEngine::PreCache(const TString& mapName) // FUNCTION: SHH 0x1012c4d0
 {
 	m_bEnabled = IEngine()->pStaticParams->dialogueEnabled;
@@ -2873,9 +2873,9 @@ void TDialogueEngine::PreCache(const TString& mapName) // FUNCTION: SHH 0x1012c4
 
 
 
-
-
-
+// Loads the dialogue, text and phoneme data for a map, or only the generic dialogue if the map has no file of
+// its own, and keeps it locked in memory. Then prepares the engine for play. Does nothing if dialogue is
+// disabled in the startup parameters.
 void TDialogueEngine::LoadDialogueDatabase(const TString& mapName) // FUNCTION: SHH 0x1012cb40
 {
 
@@ -2964,8 +2964,8 @@ void TDialogueEngine::LoadDialogueDatabase(const TString& mapName) // FUNCTION: 
 
 
 
-
-
+// Returns the lip-sync data for a sound name, or null if there is none. Searches the generic pack first, then
+// the map's own pack.
 TPhonemeData* TDialogueEngine::GetPhonemeData(const char* name) // FUNCTION: SHH 0x1012d150
 {
 
@@ -3035,7 +3035,7 @@ TPhonemeData* TDialogueEngine::PlayPhonemeData(IObject* talker, const char* name
 }
 
 
-
+// Replaces the list with the names of all facial expressions. The strings stay owned by the engine.
 void TDialogueEngine::GetExpressionList(TArray<const char*>& names) // FUNCTION: SHH 0x1012d2e0
 {
 	names.Clear();
@@ -3053,7 +3053,7 @@ const char* TDialogueEngine::GetExpressionName(unsigned int index) // FUNCTION: 
 }
 
 
-
+// Returns the index of the first facial expression whose name contains the given text, ignoring case, or -1.
 int TDialogueEngine::GetExpressionIndex(const char* name) // FUNCTION: SHH 0x1012d3c0
 {
 
@@ -3063,8 +3063,8 @@ int TDialogueEngine::GetExpressionIndex(const char* name) // FUNCTION: SHH 0x101
 	return -1;
 }
 
-
-
+// Reads the morph frames of an expression for the parts of the face. An index past the end wraps around;
+// without expression data every frame is 0.
 void TDialogueEngine::GetExpressionData(unsigned int index, unsigned char& eyebrows, unsigned char& eyeballs, unsigned char& eyelids, unsigned char& mouth) // FUNCTION: SHH 0x1012d440
 {
 	eyebrows = eyeballs = eyelids = mouth = 0;
@@ -3081,7 +3081,7 @@ void TDialogueEngine::GetExpressionData(unsigned int index, unsigned char& eyebr
 	}
 }
 
-
+// Reads the morph frames of the first expression whose name contains the text. All are 0 if there is none.
 void TDialogueEngine::GetExpressionData(const char* name, unsigned char& eyebrows, unsigned char& eyeballs, unsigned char& eyelids, unsigned char& mouth) // FUNCTION: SHH 0x1012d4d0
 {
 	eyebrows = eyeballs = eyelids = mouth = 0;
@@ -3092,8 +3092,8 @@ void TDialogueEngine::GetExpressionData(const char* name, unsigned char& eyebrow
 
 
 
-
-
+// Finds the next entry after index whose name starts with the speaker's three-letter tag. At the end of the
+// pack it sets index to -1 and returns null, so the next call starts over.
 const char* L_FindPhonemeMatch(TResource<TPackFile>& pPackFile, const char* pSpeakerName, int& index) // FUNCTION: SHH 0x1012d530
 {
 	if (pPackFile.IsPtrValid())
@@ -3117,8 +3117,8 @@ const char* L_FindPhonemeMatch(TResource<TPackFile>& pPackFile, const char* pSpe
 
 
 
-
-
+// Debug aid: plays the next recorded line for the character's speaker tag, one line per call. It goes through
+// the generic pack first, then through the map's pack, and then starts again.
 void TDialogueEngine::DebugPlayPhonemeLine(ICharacter* pCharacter) // FUNCTION: SHH 0x1012d5f0
 {
 	// Alternate between the generic and the speaker's own phoneme packs, one line per call.
@@ -3154,8 +3154,8 @@ void TDialogueEngine::DebugPlayPhonemeLine(ICharacter* pCharacter) // FUNCTION: 
 }
 
 
-
-
+// Sets a named condition that dialogue lines can test. Returns false and logs an error if the condition is not
+// in the database.
 bool TDialogueEngine::SetConditionValue(const char* condition, bool value) // FUNCTION: SHH 0x1012d6e0
 {
 	for (int i = 0; i < Conditions.Length(); ++i)
@@ -3172,7 +3172,7 @@ bool TDialogueEngine::SetConditionValue(const char* condition, bool value) // FU
 
 
 
-
+// Returns the value of a named condition (0 or 1), or -1 if the condition is not in the database.
 int TDialogueEngine::GetConditionValue(const char* condition, bool bReportError) // FUNCTION: SHH 0x1012d7d0
 {
 	for (int i = 0; i < Conditions.Length(); ++i)
@@ -3186,8 +3186,8 @@ int TDialogueEngine::GetConditionValue(const char* condition, bool bReportError)
 
 
 
-
-
+// Triggers every object with the event's name, or untriggers it if the name starts with '~'. Warns if there is
+// no such object. Does nothing while dialogue is skipped without its events.
 void TDialogueEngine::ProcessEvent(const char* pEvent) // FUNCTION: SHH 0x1012d8d0
 {
 	if (m_bSkipping && !m_bTriggerSkipEvents)
@@ -3236,9 +3236,9 @@ void TDialogueEngine::ProcessEvent(const char* pEvent) // FUNCTION: SHH 0x1012d8
 
 
 
-
-
-
+// Evaluates a line's condition text. "and" and "or" are taken from left to right without precedence: a false
+// value before "and" and a true value before "or" end the test. Returns 1 or 0, or -1 if a condition is
+// malformed.
 int TDialogueEngine::Conditional(IObject* pObject, const char* pCondition, TDialogueType* pType) // FUNCTION: SHH 0x1012dc50
 {
 	if (StrCmp(pCondition, "false") == 0)
@@ -3314,8 +3314,8 @@ int TDialogueEngine::Conditional(IObject* pObject, const char* pCondition, TDial
 
 
 
-
-
+// Tests a single condition and reverses the result if bInvert is set or the condition starts with '!'. Returns
+// 1 or 0, or -1 if the condition is malformed.
 int TDialogueEngine::EventConditional(IObject* pObject, TArray<char const*>& dCondition, bool bInvert, TDialogueType* pType) // FUNCTION: SHH 0x1012e010
 {
 	if (!dCondition.Length())
@@ -3343,8 +3343,8 @@ int TDialogueEngine::EventConditional(IObject* pObject, TArray<char const*>& dCo
 
 
 
-
-
+// Returns 1 if the object is of the named class or derives from it, otherwise 0. The name is given without the
+// leading "I".
 int TDialogueEngine::IsObjectTypeOf(IObject* pObject, char* pName) // FUNCTION: SHH 0x1012e0b0
 {
 	if (!pObject)
@@ -3367,8 +3367,8 @@ int TDialogueEngine::IsObjectTypeOf(IObject* pObject, char* pName) // FUNCTION: 
 
 
 
-
-
+// Returns 1 if the object with this ID is of the named class, given without the leading "I". Returns 0 if not,
+// or if there is no such object.
 int TDialogueEngine::IsObjectTypeOf(unsigned int id, char* pName) // FUNCTION: SHH 0x1012e1c0
 {
 	return IsObjectTypeOf(TGO::GetObject(id, false), pName);
@@ -3376,9 +3376,9 @@ int TDialogueEngine::IsObjectTypeOf(unsigned int id, char* pName) // FUNCTION: S
 
 
 
-
-
-
+// Tests one keyword condition for an object, such as ENEMYISA, PICKEDUP, HASITEM, PLAYERIS or IDLING. CONDITION
+// looks up a named condition from the database. Returns 1 if it holds, 0 if it does not or the keyword is
+// unknown, and -1 if the number of arguments is wrong or the named condition does not exist.
 int TDialogueEngine::TestCondition(IObject* pObject, TArray<const char*>& dCondition, TDialogueType* pType) // FUNCTION: SHH 0x1012e1f0
 {
 
@@ -3718,22 +3718,22 @@ int TDialogueEngine::TestCondition(IObject* pObject, TArray<const char*>& dCondi
 }
 
 
-
-
+// Makes every new line count as a HUD line, whatever its name, or turns that off again. HUD lines run on the
+// clock that includes paused time.
 void TDialogueEngine::OverideHudType(const bool& bEnable) // FUNCTION: SHH 0x1012f6a0
 {
 	m_bOverideHudType = bEnable;
 }
 
 
-
+// Returns true if the thread number carries the HUD flag.
 bool TDialogueEngine::IsHudType(int thread) // FUNCTION: SHH 0x1012f6c0
 {
 	return (thread & 0x08000000) != 0;
 }
 
-
-
+// Reads or writes the whole dialogue database, directly in the global dialogue engine. Asserts if the file has
+// another version. Always returns null.
 void* TDialogueEngine::SerializeBinary(TArchive& aArchive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x1012f6e0
 {
 	unsigned int ver = DIALOGUE_DATABASE_FILEVERSION;

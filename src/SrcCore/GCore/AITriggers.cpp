@@ -27,7 +27,7 @@
 
 
 
-
+// Deletes the settings object of the selected trigger type.
 TAITriggerBase::~TAITriggerBase() // FUNCTION: SHH 0x106291f0
 {
 	delete m_pData;
@@ -36,7 +36,7 @@ TAITriggerBase::~TAITriggerBase() // FUNCTION: SHH 0x106291f0
 
 
 }
-
+// Lets the designer pick a registered trigger type, and choose whether the trigger fires only once.
 void TAITriggerBase::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10629290
 {
 	pScriptDef->Prop_Controller_Begin_("Trigger Type", *GetController(), 0, __FILE__, __LINE__);
@@ -48,7 +48,7 @@ void TAITriggerBase::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1
 	pScriptDef->Prop_Controller_End();
 	pScriptDef->Prop_AddBool("Trigger Only Once", m_bTriggerOnce, 0)->SetHelpText("If True, trigger can only fire once.");
 }
-
+// Passes the property update on to the selected trigger type, if there is one.
 void TAITriggerBase::UpdateProperties() // FUNCTION: SHH 0x10629330
 {
 
@@ -56,7 +56,7 @@ void TAITriggerBase::UpdateProperties() // FUNCTION: SHH 0x10629330
 	if (GetData())
 		GetData()->UpdateProperties();
 }
-
+// Marks the trigger as fired. Returns false if it may fire only once and already has.
 bool TAITriggerBase::Execute(TAI* pAI) // FUNCTION: SHH 0x10629370
 {
 	if (m_bTriggered && m_bTriggerOnce)
@@ -74,7 +74,7 @@ void TAITrigger_Standard::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 	pScriptDef->Prop_AddInstPtrList<IObject>("Trigger objects", m_dTriggerObjects, 0x100, 0)->SetHelpText("Objects to Trigger.");
 	pScriptDef->Prop_AddInstPtrList<IObject>("UnTrigger objects", m_dUnTriggerObjects, 0x100, 0)->SetHelpText("Objects to UnTrigger.");
 }
-
+// Triggers and untriggers the listed objects. Returns false if a one-shot trigger has already fired.
 bool TAITrigger_Standard::Execute(TAI* pAI) // FUNCTION: SHH 0x10629410
 {
 	if (!TAITriggerBase::Execute(pAI))
@@ -94,13 +94,13 @@ bool TAITrigger_Standard::Execute(TAI* pAI) // FUNCTION: SHH 0x10629410
 
 	return true;
 }
-
+// Exposes the list of objects to ghost and the list to unghost.
 void TAITrigger_Ghosting::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10629540
 {
 	pScriptDef->Prop_AddInstPtrList<IObject>("Ghost objects", m_dGhostObjects, 0x100, 0)->SetHelpText("Objects to Ghost.");
 	pScriptDef->Prop_AddInstPtrList<IObject>("UnGhost objects", m_dUnGhostObjects, 0x100, 0)->SetHelpText("Objects to UnGhost.");
 }
-
+// Ghosts and unghosts the listed objects. Returns false if a one-shot trigger has already fired.
 bool TAITrigger_Ghosting::Execute(TAI* pAI) // FUNCTION: SHH 0x106295b0
 {
 	if (!TAITriggerBase::Execute(pAI))
@@ -120,12 +120,12 @@ bool TAITrigger_Ghosting::Execute(TAI* pAI) // FUNCTION: SHH 0x106295b0
 
 	return true;
 }
-
+// Exposes which script variable to change, and how.
 void TAITrigger_UpdateVariable::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106296e0
 {
 	m_varUpdate.Prop_Serialize(pScriptDef);
 }
-
+// Applies the configured variable change with the AI's own character as the subject.
 bool TAITrigger_UpdateVariable::Execute(TAI* pAI) // FUNCTION: SHH 0x10629700
 {
 	if (!TAITriggerBase::Execute(pAI))
@@ -135,22 +135,22 @@ bool TAITrigger_UpdateVariable::Execute(TAI* pAI) // FUNCTION: SHH 0x10629700
 
 	return true;
 }
-
+// Refreshes the stored name of the variable from the variable definition list.
 void TAITrigger_UpdateVariable::UpdateProperties() // FUNCTION: SHH 0x10629740
 {
 	m_varUpdate.UpdateProps();
 }
-
+// Exposes nothing: the command trigger has no settings.
 void TAITrigger_Command::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10629760
 {
 
 }
-
+// Does nothing: the command trigger has no settings to refresh.
 void TAITrigger_Command::UpdateProperties() // FUNCTION: SHH 0x10629770
 {
 
 }
-
+// Only records that the trigger fired; no command is given.
 bool TAITrigger_Command::Execute(TAI* pAI) // FUNCTION: SHH 0x10629780
 {
 	if (!TAITriggerBase::Execute(pAI))
@@ -159,12 +159,12 @@ bool TAITrigger_Command::Execute(TAI* pAI) // FUNCTION: SHH 0x10629780
 	return true;
 
 }
-
+// Exposes how the trigger changes the AI's confidence.
 void TAITrigger_Confidence::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106297b0
 {
 	m_effect.Prop_Serialize(pScriptDef);
 }
-
+// Adds to, subtracts from or multiplies the AI's confidence, as configured.
 bool TAITrigger_Confidence::Execute(TAI* pAI) // FUNCTION: SHH 0x106297d0
 {
 	if (!TAITriggerBase::Execute(pAI))
@@ -174,7 +174,7 @@ bool TAITrigger_Confidence::Execute(TAI* pAI) // FUNCTION: SHH 0x106297d0
 
 	return true;
 }
-
+// Exposes the candidate hints, how to choose among them, and whether the NPC then forgets its enemy.
 void TAITrigger_HintList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10629810
 {
 	const char* szModes[5] = { "Farthest From Enemy", "Farthest from NPC", "Closest To Enemy", "Closest To NPC", "Random" };
@@ -183,7 +183,7 @@ void TAITrigger_HintList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 	pScriptDef->Prop_AddDrp("Hint Selection Mode", m_eListMode, 0, szModes, 5)->SetHelpText("Method for selecting hint to trigger.");
 	pScriptDef->Prop_AddBool("Forget Enemy", m_bClearKnowledgeOfEnemy, 0)->SetHelpText("If TRUE, the NPC will clear knowledge of the enemy.");
 }
-
+// Sends the AI to a hint from the list. The two "closest" modes never pick one: the best distance starts at 0.
 bool TAITrigger_HintList::Execute(TAI* pAI) // FUNCTION: SHH 0x106298c0
 {
 	if (!TAITriggerBase::Execute(pAI))
@@ -270,12 +270,12 @@ bool TAITrigger_HintList::Execute(TAI* pAI) // FUNCTION: SHH 0x106298c0
 
 	return true;
 }
-
+// Exposes the name of the script function to call.
 void TAITrigger_Script::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1062a250
 {
 	pScriptDef->Prop_AddStr("Function Name", m_functionName, 0)->SetHelpText("The script function to be called when event is fired.");
 }
-
+// Only records that the trigger fired; the named script function is not called here.
 bool TAITrigger_Script::Execute(TAI* pAI) // FUNCTION: SHH 0x1062a290
 {
 	if (!TAITriggerBase::Execute(pAI))

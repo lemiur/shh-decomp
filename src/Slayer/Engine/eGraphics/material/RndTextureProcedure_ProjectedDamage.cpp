@@ -17,7 +17,7 @@
 
 
 
-
+// Starts without a model or target texture. ExecuteUpdate() asserts and draws nothing in this state.
 TRndTextureProcedure_ProjectedDamage::TRndTextureProcedure_ProjectedDamage() // FUNCTION: SHH 0x1107bc60
 	: TRndTextureProcedure(TYPE_PROJECTEDDAMAGE, 1, TIDString("UnNamed")), m_ResultRenderTarget(0), m_RenderInstructionsIndex(0)
 {
@@ -25,7 +25,7 @@ TRndTextureProcedure_ProjectedDamage::TRndTextureProcedure_ProjectedDamage() // 
 
 
 
-
+// Prepares to draw damage for all meshes of a model into the given texture.
 TRndTextureProcedure_ProjectedDamage::TRndTextureProcedure_ProjectedDamage(TResource<TRndModel> model, TRndDynamicTexture* renderTarget) // FUNCTION: SHH 0x1107bd70
 	: TRndTextureProcedure(TYPE_PROJECTEDDAMAGE, 1, TIDString("UnNamed")), m_Model(model), m_ResultRenderTarget(renderTarget), m_RenderInstructionsIndex(0)
 {
@@ -34,19 +34,19 @@ TRndTextureProcedure_ProjectedDamage::TRndTextureProcedure_ProjectedDamage(TReso
 
 
 
-
-
+// Prepares to draw damage for the chosen meshes and materials of a model into the given texture. An empty mesh
+// list selects the whole model, whatever the material list holds.
 TRndTextureProcedure_ProjectedDamage::TRndTextureProcedure_ProjectedDamage(TResource<TRndModel> model, TArray<int> meshIndices, TArray<int> materialIndices, TRndDynamicTexture* renderTarget) // FUNCTION: SHH 0x1107be70
 	: TRndTextureProcedure(TYPE_PROJECTEDDAMAGE, 1, TIDString("UnNamed")), m_Model(model), m_MeshIndices(meshIndices), m_MaterialIndices(materialIndices), m_ResultRenderTarget(renderTarget), m_RenderInstructionsIndex(0)
 {
 }
-
+// Nothing to release beyond the members. The target texture is not given back.
 TRndTextureProcedure_ProjectedDamage::~TRndTextureProcedure_ProjectedDamage() // FUNCTION: SHH 0x1107bf90
 {
 }
 
 
-
+// Does nothing.
 void TRndTextureProcedure_ProjectedDamage::SynchronizeForMultithreadingInternal() // FUNCTION: SHH 0x1107c030
 {
 
@@ -55,7 +55,7 @@ void TRndTextureProcedure_ProjectedDamage::SynchronizeForMultithreadingInternal(
 }
 
 
-
+// Fills the damage texture with the instruction's color.
 void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionClear(const TRndTextureProcedure_ProjectedDamage::Instruction& instruction) // FUNCTION: SHH 0x1107c040
 {
 	static TRndCamera camera2D(0xC);
@@ -68,8 +68,8 @@ void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionClear(const TRndTex
 	TRndCameraState::PopCurrent();
 }
 
-
-
+// Draws the instruction's texture into a rectangle of the damage texture. It is always added with alpha; the
+// instruction's own blend type is ignored.
 void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionRectangle(TRndTextureProcedure_ProjectedDamage::Instruction& instruction) // FUNCTION: SHH 0x1107c140
 {
 	static TRndCamera camera2D(0xC);
@@ -111,8 +111,8 @@ void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionRectangle(TRndTextu
 
 
 
-
-
+// Projects the instruction's texture onto the model and draws the result into the damage texture, using the
+// model's third UV set. The near and far distances of the instruction are ignored.
 void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionProjection(TRndTextureProcedure_ProjectedDamage::Instruction& instruction) // FUNCTION: SHH 0x1107c560
 {
 	ASSERTMSG(m_Model.IsPtrValid(), "Attempted to execute a TRndTextureProcedure_ProjectedDamage Projection instruction without a valid model");
@@ -127,8 +127,8 @@ void TRndTextureProcedure_ProjectedDamage::ExecuteInstructionProjection(TRndText
 	m_ModelRenderer.Execute(m_MeshIndices, m_MaterialIndices);
 }
 
-
-
+// Runs the queued instructions in order and empties the queue. Asserts and does nothing without a target
+// texture.
 void TRndTextureProcedure_ProjectedDamage::ExecuteUpdate() // FUNCTION: SHH 0x1107c770
 {
 	ASSERTMSG(m_ResultRenderTarget != NULL, "TRndTextureProcedure_ProjectedDamage asked to execute without a valid render target");
@@ -159,7 +159,7 @@ void TRndTextureProcedure_ProjectedDamage::ExecuteUpdate() // FUNCTION: SHH 0x11
 
 }
 
-
+// Queues a drawing instruction for the next update; warns when more than 128 are already waiting.
 void TRndTextureProcedure_ProjectedDamage::PushInstruction(const TRndTextureProcedure_ProjectedDamage::Instruction& instruction) // FUNCTION: SHH 0x1107c8e0
 {
 	int index = m_RenderInstructionsIndex;

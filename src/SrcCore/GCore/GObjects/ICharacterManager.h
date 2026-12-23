@@ -64,8 +64,8 @@ enum ETriggerType {
 
 
 
-
-
+// A character spawned by an ICharacterManager, with the engine, template and location it came from and its
+// shutdown score.
 struct TManagedCharacter
 {
 	TManagedCharacter();
@@ -80,7 +80,7 @@ struct TManagedCharacter
 
 
 
-
+// A debug text color that jumps to a brighter color and slowly fades back to a darker one.
 struct TColorFlash
 {
 	TColorFlash() { m_lastColor = g_colorBlack; }
@@ -92,8 +92,8 @@ struct TColorFlash
 };
 
 
-
-
+// A named list of time-stamped text lines, used for the errors and events on the character manager's debug
+// display.
 struct TLogEngine
 {
 	TLogEngine() {}
@@ -117,7 +117,7 @@ struct TLogEngine
 
 
 
-
+// Picks an ID at random, with a chance in proportion to its weight.
 struct TOddsEngine
 {
 	TOddsEngine() {}
@@ -136,8 +136,8 @@ struct TOddsEngine
 	TArray<TOddsEngine::TOddsEntry> m_dOdds;
 };
 
-
-
+// What a character does right after it spawns: a sequence, cinematic, hint, containment region or forced
+// target.
 struct TPostSpawnSettings
 {
 	TPostSpawnSettings();
@@ -175,7 +175,7 @@ struct TPostSpawnSettings
 
 
 
-
+// A command that the character manager runs when a certain object triggers or untriggers it.
 struct TReceiveTriggerEvent
 {
 	TReceiveTriggerEvent();
@@ -193,7 +193,7 @@ struct TReceiveTriggerEvent
 
 
 
-
+// Triggers an object when a spawn or kill condition is met, such as "all killed" or "5 spawned".
 struct TTriggerEvent
 {
 	TTriggerEvent();
@@ -229,8 +229,8 @@ struct TTriggerEvent
 
 
 
-
-
+// Limits how many characters may spawn, live at once and how quickly they follow each other, and sends triggers
+// as the counts change.
 struct TTriggerThrottle
 {
 	TTriggerThrottle();
@@ -246,8 +246,8 @@ struct TTriggerThrottle
 
 
 
-
-
+	// Returns true if no spawn is allowed now: the total is used up, too many are alive, or the last spawn is
+	// too recent.
 	bool Blocked() { return Exhausted() || MaxAlive() || TimeLocked(); } // FUNCTION: SHH 0x1026cda0
 	bool Exhausted() { return m_maxToSpawn > 0 && m_spawned == m_maxToSpawn; }
 	bool TimeLocked();
@@ -277,7 +277,7 @@ struct TTriggerThrottle
 
 
 
-
+// A place where characters can appear, with its own rules, spawn limits and post-spawn settings.
 struct TSpawnLocation
 {
 	TSpawnLocation();
@@ -331,8 +331,8 @@ struct TSpawnLocation
 
 
 
-
-
+// A character to make copies of. It keeps that character's saved properties, so that each new one starts with
+// the same settings.
 struct TCharacterTemplate
 {
 	TCharacterTemplate();
@@ -375,8 +375,8 @@ struct TCharacterTemplate
 
 
 
-
-
+// Decides when to spawn, how many, and which template and location to use. A manager can run several engines
+// side by side.
 struct TSpawnEngine
 {
 	TSpawnEngine();
@@ -463,9 +463,9 @@ struct TSpawnEngine
 
 
 
-
-
-
+// Spawns and looks after groups of enemies or other characters. Its engines choose from its templates and
+// locations; it tracks who is alive, sends triggers on the way and shuts down surplus characters to limit how
+// many are active.
 struct ICharacterManager : public IEntity
 {
 	INSTANCE_DECLARE(ICharacterManager, IEntity, true) // FUNCTION: SHH 0x1026d310 // FUNCTION: SHH 0x1026d340 // FUNCTION: SHH 0x1026d3d0 // FUNCTION: SHH 0x1026d400 // FUNCTION: SHH 0x1026d420
@@ -567,8 +567,8 @@ protected:
 
 
 
-
-
+// The editor object that marks a spawn location. AddDataToManager() copies its data into the linked
+// ICharacterManager; the object itself should be stripped at export, and its Init() fails.
 struct ICharacterSpawnLocation : public IEntity
 {
 	INSTANCE_DECLARE(ICharacterSpawnLocation, IEntity, true) // FUNCTION: SHH 0x1026ced0 // FUNCTION: SHH 0x1026cf00 // FUNCTION: SHH 0x1026cf90 // FUNCTION: SHH 0x1026cfc0 // FUNCTION: SHH 0x1026cfe0

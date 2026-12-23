@@ -109,7 +109,7 @@ enum eRndCubeFaceID
 	RND_CUBEFACE_NEGATIVE_Z = 5,
 	RND_CUBEFACE_ALIGN = -1
 };
-
+// The surfaces drawn to: up to four colour targets (slots 0 to 3) and a depth buffer (slot 4).
 struct TRndFrameBuffer
 {
 	friend struct TRndPlatformDriver; friend struct TRndDriver; friend struct TRndCameraState;
@@ -276,7 +276,7 @@ public:
 
 
 
-
+// Makes the texture colour target 0, together with its bound depth buffer when bUseBoundDepth is set.
 inline TRndFrameBuffer::TRndFrameBuffer(TRndTexture* pTexture, const bool bUseBoundDepth) // FUNCTION: SHH 0x11076410
 {
 	Clear();
@@ -339,7 +339,7 @@ inline TRndXBoxCopyStates::TRndXBoxCopyStates() // FUNCTION: SHH 0x11160dc0
 
 struct IDirect3DDevice9;
 struct TRndGammaRamp;
-
+// The driver's copy of the Direct3D device state: shaders, samplers, frame buffer, viewport and clip planes.
 struct TRndPlatformDriver
 {
 	friend struct TRndDriver; friend struct TRndCameraState;

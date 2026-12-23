@@ -35,7 +35,7 @@ static void* Hash_Allocate(int nSize) // FUNCTION: SHH 0x10c29680 static StdAudi
 }
 
 
-
+// Gives a hash table's memory back to the audio heap. The size is not needed.
 static void Hash_Deallocate(void* pData, int nSize) // FUNCTION: SHH 0x10c296a0 static StdAudio::Hash_Deallocate
 {
 	StdAudioMemory::Free(pData);
@@ -45,7 +45,7 @@ static void Hash_Deallocate(void* pData, int nSize) // FUNCTION: SHH 0x10c296a0 
 #include "../PC-Win32/StdAudioSpeakerPCWin32.h"
 #include "StdAudioRest.h"
 
-
+// Creates the speaker and starts the audio thread. The new context becomes the default one.
 StdAudioContext::StdAudioContext() // FUNCTION: SHH 0x10c29090
 	: m_Benchmarks(0), m_ItemHash(Hash_Allocate, Hash_Deallocate, false),
 	m_NameHash(Hash_Allocate, Hash_Deallocate, false), m_pgPendingRemovals(0)
@@ -151,7 +151,7 @@ StdAudioContext::StdAudioContext() // FUNCTION: SHH 0x10c29090
 
 #include "../../StdAudioCoder.h"
 
-
+// Stops the audio thread and deletes the speaker and all items that are still in the context.
 StdAudioContext::~StdAudioContext() // FUNCTION: SHH 0x10c296c0
 {
 	if (m_pHeart)
@@ -279,14 +279,14 @@ StdAudioContext::~StdAudioContext() // FUNCTION: SHH 0x10c296c0
 }
 
 
-
-
+// Turns precaching mode on or off. While it is on, audio streams refuse to attach, so they can't start playing.
+// Always returns OK.
 SA_ERROR StdAudioContext::SetPreCaching(bool bIsPreCaching) // FUNCTION: SHH 0x10c29c70
 {
 	m_bIsPreCaching.Set(bIsPreCaching);
 	return SA_ERROR_OK;
 }
-
+// Returns true while precaching mode is on and audio streams must not start.
 bool StdAudioContext::GetPreCaching() // FUNCTION: SHH 0x10c29ca0
 {
 	return m_bIsPreCaching.Get();
@@ -299,7 +299,7 @@ SA_ERROR StdAudioContext::EnqueueEvent(StdAudioEvent& theEvent) // FUNCTION: SHH
 	return SA_ERROR_CANNOT_ATTACH;
 }
 
-
+// Adds an item, so that it can be found by its ID and, unless the name is a generic one, by its name.
 SA_ERROR StdAudioContext::Insert(StdAudioItem* itemToInsert) // FUNCTION: SHH 0x10c29d40
 {
 	SA_ERROR status;
@@ -348,8 +348,8 @@ SA_ERROR StdAudioContext::Insert(StdAudioItem* itemToInsert) // FUNCTION: SHH 0x
 
 
 
-
-
+// Takes an item out of the context at once, so that it can no longer be found by ID or name. The item is not
+// deleted. Returns an error if it was not in the context.
 SA_ERROR StdAudioContext::Remove(StdAudioItem* itemToRemove) // FUNCTION: SHH 0x10c29f70
 {
 	SA_ERROR status;
@@ -400,8 +400,8 @@ SA_ERROR StdAudioContext::Remove(StdAudioItem* itemToRemove) // FUNCTION: SHH 0x
 
 
 
-
-
+// Removes an item from the lookup by ID and by name, but not from the item list. The caller must hold the hash
+// lock. Always returns OK.
 SA_ERROR StdAudioContext::RemoveFromHashLockless(int id) // FUNCTION: SHH 0x10c2a2a0
 {
 	StdAudioItem* pItem = 0;
@@ -421,8 +421,8 @@ SA_ERROR StdAudioContext::RemoveFromHashLockless(int id) // FUNCTION: SHH 0x10c2
 
 
 
-
-
+// Removes an item from the lookup by ID and by name at once, and notes its ID so that ExecutePendingRemovals()
+// takes it off the item list later. Fails if the context is starting up or shutting down.
 SA_ERROR StdAudioContext::ScheduleIDForRemoval(int id) // FUNCTION: SHH 0x10c2a3e0
 {
 	if (!m_pgPendingRemovals)
@@ -464,9 +464,9 @@ SA_ERROR StdAudioContext::ScheduleIDForRemoval(int id) // FUNCTION: SHH 0x10c2a3
 
 
 
-
-
-
+// Takes all items noted by ScheduleIDForRemoval() off the item list in one pass, which leaves the list sorted
+// by ID. Called by the reaper. If the list of pending removals can't be locked, it returns with the hash lock
+// still held.
 SA_ERROR StdAudioContext::ExecutePendingRemovals() // FUNCTION: SHH 0x10c2a720 // MATCH-PENDING: R17, one code-free statement (line 569) at X360 _d lines 561-565 (no code there; owner ruling 2026-12-11)
 {
 	if (!m_pgPendingRemovals)
@@ -611,8 +611,8 @@ SA_ERROR StdAudioContext::ExecutePendingRemovals() // FUNCTION: SHH 0x10c2a720 /
 
 
 
-
-
+// Takes an item that is being deleted out of the context. While the context is running, only the lookup entries
+// go at once and the item list is cleaned up later; during start-up and shutdown everything happens at once.
 SA_ERROR StdAudioContext::HandleRemoval(StdAudioItem* pItem) // FUNCTION: SHH 0x10c2ac70
 {
 	if (m_pgPendingRemovals)
@@ -665,8 +665,8 @@ int StdAudioContext::Find(const StdAudioString& nameToFind) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Appends the IDs of all items with the given name to idList. Returns an error if the name is empty or no item
+// has it.
 SA_ERROR StdAudioContext::FindAll(const StdAudioString& nameToFind, StdAudioArray<int>& idList) // FUNCTION: SHH 0x10c2aeb0
 {
 	if (nameToFind.IsEmpty())
@@ -712,9 +712,9 @@ SA_ERROR StdAudioContext::FindAll(const StdAudioString& nameToFind, StdAudioArra
 
 
 
-
-
-
+// Returns an ID that no item in the context has. The IDs count up. The check for the range of the error codes
+// is made only when an ID is already taken; the count then goes back to the first dynamic ID. A free ID from
+// that range is returned as it is.
 int StdAudioContext::FindUnusedID() // FUNCTION: SHH 0x10c2b030
 {
 	StdAudioLockAuto lock(m_IdLock);
@@ -734,7 +734,7 @@ int StdAudioContext::FindUnusedID() // FUNCTION: SHH 0x10c2b030
 
 
 
-
+// Returns the number of channels that the speaker wants to play, or 2 if there is no speaker.
 unsigned int StdAudioContext::GetPreferredChannels() const // FUNCTION: SHH 0x10c2b0f0
 {
 	if (m_pDefaultOutput)
@@ -742,8 +742,8 @@ unsigned int StdAudioContext::GetPreferredChannels() const // FUNCTION: SHH 0x10
 	return 2;
 }
 
-
-
+// Gives an item that moves here from another context a free ID if its own is taken. idHash remembers the
+// change, so that all references to the old ID are changed in the same way.
 void StdAudioContext::MapUniqueId(int& id, THashMulti<int>& idHash) // FUNCTION: SHH 0x10c2b130
 {
 	SA_ERROR status;
@@ -774,14 +774,14 @@ void StdAudioContext::MapUniqueId(int& id, THashMulti<int>& idHash) // FUNCTION:
 
 
 
-
+// Takes an unused event from the event pool. Returns an error code instead of a pointer if there is no pool.
 StdAudioEvent* StdAudioContext::GetFreeEvent() // FUNCTION: SHH 0x10c2b210
 {
 	if (!m_pEventPool)
 		return reinterpret_cast<StdAudioEvent*>(SA_ERROR_OUT_OF_EVENTS);
 	return m_pEventPool->Acquire();
 }
-
+// Gives an event back to the event pool.
 SA_ERROR StdAudioContext::ReleaseEvent(StdAudioEvent* pEvent) // FUNCTION: SHH 0x10c2b240
 {
 	if (m_pEventPool)
@@ -789,8 +789,8 @@ SA_ERROR StdAudioContext::ReleaseEvent(StdAudioEvent* pEvent) // FUNCTION: SHH 0
 	return SA_ERROR_OUT_OF_EVENTS;
 }
 
-
-
+// Notes that a process has events waiting, so that the next Heartbeat() delivers them. Adding a process twice
+// has no effect.
 SA_ERROR StdAudioContext::InsertToEventsPending(int id) // FUNCTION: SHH 0x10c2b280
 {
 	{
@@ -801,7 +801,7 @@ SA_ERROR StdAudioContext::InsertToEventsPending(int id) // FUNCTION: SHH 0x10c2b
 	}
 	return SA_ERROR_OK;
 }
-
+// Takes a process off the list of those with waiting events. Always returns OK.
 SA_ERROR StdAudioContext::RemoveFromEventsPending(int id) // FUNCTION: SHH 0x10c2b330
 {
 	SA_ERROR eResult; // NOTE: The original declares this result and never uses it.
@@ -814,8 +814,8 @@ SA_ERROR StdAudioContext::RemoveFromEventsPending(int id) // FUNCTION: SHH 0x10c
 	return SA_ERROR_OK;
 }
 
-
-
+// Runs one audio update: delivers the waiting events, then gives every process that is playing its turn to
+// work. The audio thread calls this over and over.
 SA_ERROR StdAudioContext::Heartbeat() // FUNCTION: SHH 0x10c2b3e0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "StdAudioEventsProcessing");
@@ -996,8 +996,8 @@ SA_ERROR StdAudioContext::Heartbeat() // FUNCTION: SHH 0x10c2b3e0
 }
 
 
-
-
+// Finds a process by its ID and locks it; the caller must unlock it. Returns an error code instead of a pointer
+// if there is no such item or it is not a process. In the latter case the item stays locked.
 StdAudioProcess* StdAudioContext::ValidateProcess(const int id) // FUNCTION: SHH 0x10c2b7e0
 {
 	if (IsError(id))
@@ -1010,7 +1010,7 @@ StdAudioProcess* StdAudioContext::ValidateProcess(const int id) // FUNCTION: SHH
 	return static_cast<StdAudioProcess*>(pItem);
 }
 
-
+// Starts a process. Returns an error if the ID is unknown or belongs to something else.
 SA_ERROR StdAudioContext::Play(const int id) // FUNCTION: SHH 0x10c2b870
 {
 	StdAudioProcess* pProcess = ValidateProcess(id);
@@ -1042,12 +1042,12 @@ SA_ERROR StdAudioContext::Pause(const int id) // FUNCTION: SHH 0x10c2b9c0
 
 
 
-
+// Pauses the process with this name. Returns an error if there is none.
 SA_ERROR StdAudioContext::Pause(const StdAudioString name) // FUNCTION: SHH 0x10c2ba10
 {
 	return Pause(Find(name));
 }
-
+// Stops a process. Returns an error if the ID is unknown or belongs to something else.
 SA_ERROR StdAudioContext::Stop(const int id) // FUNCTION: SHH 0x10c2ba80
 {
 	StdAudioProcess* pProcess = ValidateProcess(id);
@@ -1060,12 +1060,12 @@ SA_ERROR StdAudioContext::Stop(const int id) // FUNCTION: SHH 0x10c2ba80
 
 
 
-
+// Stops the process with this name. Returns an error if there is none.
 SA_ERROR StdAudioContext::Stop(const StdAudioString name) // FUNCTION: SHH 0x10c2bad0
 {
 	return Stop(Find(name));
 }
-
+// Asks the reaper to delete an item on the audio thread. Fails if there is no reaper or no free event.
 SA_ERROR StdAudioContext::Destroy(int idItemToDestroy) // FUNCTION: SHH 0x10c2bb40
 {
 	if (m_pReaper)
@@ -1073,12 +1073,12 @@ SA_ERROR StdAudioContext::Destroy(int idItemToDestroy) // FUNCTION: SHH 0x10c2bb
 	return SA_ERROR_NOT_FOUND;
 }
 
-
+// Returns the speaker that all sounds of this context are played on.
 StdAudioSpeaker* StdAudioContext::GetDefaultOutput() // FUNCTION: SHH 0x10c2bb80
 {
 	return m_pDefaultOutput;
 }
-
+// Tells how to open sound files: through the resource manager if there is one, else as plain files.
 SA_FILE_ACCESS_METHOD StdAudioContext::GetFileAccessMethod() // FUNCTION: SHH 0x10c2bba0
 {
 	if (IStandard->base.pIF && IStandard->base.pIF->pRes)
@@ -1098,7 +1098,7 @@ SA_FILE_ACCESS_METHOD StdAudioContext::GetFileAccessMethod() // FUNCTION: SHH 0x
 
 
 
-
+// Appends all items that are marked for saving with the context to the list.
 void StdAudioContext::FillPtrArray(StdAudioArray<StdAudioItem*>& itemList) // FUNCTION: SHH 0x10c2bbd0
 {
 	unsigned int nItems = LengthLockless();
@@ -1115,7 +1115,7 @@ void StdAudioContext::FillPtrArray(StdAudioArray<StdAudioItem*>& itemList) // FU
 	}
 }
 
-
+// Detaches the context, then reads or writes the next free ID and all items that are marked for saving.
 void StdAudioContext::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c2bc80
 {
 	Halt();
@@ -1170,29 +1170,29 @@ void StdAudioContext::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0
 
 
 
-
-
+// Sets whether a process's private items, such as its plugs, are written along with it when it is saved as XML.
+// Always returns OK.
 SA_ERROR StdAudioContext::SetSerializePossessions(bool bSerializePossessions) // FUNCTION: SHH 0x10c2bdf0
 {
 	m_bSerializePossessions = bSerializePossessions;
 	return SA_ERROR_OK;
 }
-
+// Returns true if the private items of processes are to be saved with them.
 bool StdAudioContext::GetSerializePossessions() // FUNCTION: SHH 0x10c2be10
 {
 	return m_bSerializePossessions;
 }
-
+// Makes this the context that new items and cues are created in.
 void StdAudioContext::SetAsDefaultContext() // FUNCTION: SHH 0x10c2be30
 {
 	g_pDefaultStdAudioContext = this;
 }
-
+// Returns the context that new items and cues are created in, or null if there is none.
 StdAudioContext* StdAudioContext::GetDefaultContext() // FUNCTION: SHH 0x10c2be50
 {
 	return g_pDefaultStdAudioContext;
 }
-
+// Not implemented; always returns the error for failed serialization.
 SA_ERROR StdAudioContext::Load(StdAudioString name) // FUNCTION: SHH 0x10c2be60
 {
 	return SA_ERROR_SERIALIZATION_FAILED;
@@ -1222,7 +1222,7 @@ SA_ERROR StdAudioContext::Load(StdAudioString name) // FUNCTION: SHH 0x10c2be60
 
 
 
-
+// Not implemented; saves nothing and always returns the error for failed serialization.
 SA_ERROR StdAudioContext::Save(StdAudioString name) // FUNCTION: SHH 0x10c2be90
 {
 	return SA_ERROR_SERIALIZATION_FAILED;

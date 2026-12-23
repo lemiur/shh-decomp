@@ -33,12 +33,12 @@
 
 
 
-
+// Starts without an AI, a goal set or any goals.
 TAIGoalMgr::TAIGoalMgr() : m_pAI(0) // FUNCTION: SHH 0x105fdfd0
 {
 	Initialize(0);
 }
-
+// Deletes all goals.
 TAIGoalMgr::~TAIGoalMgr() // FUNCTION: SHH 0x105fe040
 {
 	Terminate(true);
@@ -51,12 +51,12 @@ TAIGoalMgr::~TAIGoalMgr() // FUNCTION: SHH 0x105fe040
 
 
 
-
+// Does nothing: the goals are not saved.
 void TAIGoalMgr::Save() // FUNCTION: SHH 0x105fe0b0
 {
 
 }
-
+// Does nothing: there are no saved goals to load.
 void TAIGoalMgr::Load() // FUNCTION: SHH 0x105fe0c0
 {
 
@@ -68,8 +68,8 @@ void TAIGoalMgr::Load() // FUNCTION: SHH 0x105fe0c0
 
 
 
-
-
+// Sets the AI whose goals are managed and forgets the current goal and goal set. Goals that were already added
+// stay.
 void TAIGoalMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x105fe0d0
 {
 	m_pAI = pAI;
@@ -85,8 +85,8 @@ void TAIGoalMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x105fe0d0
 
 
 
-
-
+// Removes the goals of the AI, except permanent ones unless bDestroyAll is set. In practice this removes all of
+// them, since no goal counts as permanent.
 void TAIGoalMgr::Terminate(bool bDestroyAll) // FUNCTION: SHH 0x105fe110
 {
 	TAIGoalBase* pGoal;
@@ -115,9 +115,9 @@ void TAIGoalMgr::Terminate(bool bDestroyAll) // FUNCTION: SHH 0x105fe110
 
 
 
-
-
-
+// Gives the AI the goals of its attribute set, plus the ones that the database marks as required. With
+// bClearGoals it first removes the old goals and makes the AI forget the characters and disturbances it knows
+// about. nGoalSetID itself is only remembered.
 void TAIGoalMgr::SetGoalSet(unsigned int nGoalSetID, bool bClearGoals) // FUNCTION: SHH 0x105fe290
 {
 
@@ -192,8 +192,8 @@ void TAIGoalMgr::SetGoalSet(unsigned int nGoalSetID, bool bClearGoals) // FUNCTI
 
 
 
-
-
+// Has the game's core interface create a goal object of this type. Asserts and returns NULL if the type is
+// unknown.
 TAIGoalBase* TAIGoalMgr::AllocateGoal(EAIGoalType eGoalType) // FUNCTION: SHH 0x105fe650
 {
 	TAIGoalBase* pGoal = TGCoreInterface::GetGCoreInterface()->AI_AllocateGoal(eGoalType);
@@ -214,8 +214,8 @@ TAIGoalBase* TAIGoalMgr::AllocateGoal(EAIGoalType eGoalType) // FUNCTION: SHH 0x
 
 
 
-
-
+// Adds a goal of this type to the AI and returns it. If the AI already has one, that one is returned. NULL if
+// the database has no usable record for the type. fTime is not used.
 TAIGoalBase* TAIGoalMgr::AddGoal(EAIGoalType eGoalType, float fTime) // FUNCTION: SHH 0x105fe760
 {
 
@@ -274,7 +274,7 @@ TAIGoalBase* TAIGoalMgr::AddGoal(EAIGoalType eGoalType, float fTime) // FUNCTION
 
 
 
-
+// Deletes the AI's goal of this type. If it is the current goal, the AI has to make a new plan.
 void TAIGoalMgr::RemoveGoal(EAIGoalType eGoalType) // FUNCTION: SHH 0x105fea50
 {
 	ASSERTMSG(eGoalType != GOALTYPE_INVALID, "TAIGoalMgr::RemoveGoal(): Invalid goal type specified.");
@@ -315,7 +315,7 @@ void TAIGoalMgr::RemoveGoal(EAIGoalType eGoalType) // FUNCTION: SHH 0x105fea50
 
 
 
-
+// Returns the AI's goal of this type, or NULL if it does not have one.
 TAIGoalBase* TAIGoalMgr::FindGoalByType(EAIGoalType eGoalType) // FUNCTION: SHH 0x105febf0
 {
 	ASSERTMSG(eGoalType != GOALTYPE_INVALID, "TAIGoalMgr::FindGoalbyType(): Invalid goal type.");
@@ -340,9 +340,9 @@ TAIGoalBase* TAIGoalMgr::FindGoalByType(EAIGoalType eGoalType) // FUNCTION: SHH 
 
 
 
-
-
-
+// Recalculates how relevant each goal is, then activates the most relevant one for which a plan can be made.
+// The current goal wins a tie. While its plan may not be interrupted, only a goal with a higher interrupt
+// priority can replace it. bReplan forces a new plan even if the goal stays the same.
 void TAIGoalMgr::UpdateGoalRelevances(bool bReplan) // FUNCTION: SHH 0x105fecf0
 {
 	bool bGoalChanged = false;
@@ -484,9 +484,9 @@ void TAIGoalMgr::UpdateGoalRelevances(bool bReplan) // FUNCTION: SHH 0x105fecf0
 
 
 
-
-
-
+// Returns the goal with the highest relevance, or NULL if none is above 0. With bRecalculate, the relevances
+// are updated first: they become 0 for goals that are waiting for their next check, already satisfied or not
+// allowed at the current awareness or aggression.
 TAIGoalBase* TAIGoalMgr::FindMostRelevantGoal(bool bRecalculate) // FUNCTION: SHH 0x105ff0b0
 {
 	float fRelevance = 0.0f;
@@ -574,9 +574,9 @@ TAIGoalBase* TAIGoalMgr::FindMostRelevantGoal(bool bRecalculate) // FUNCTION: SH
 
 
 
-
-
-
+// Checks whether the AI needs another goal or a new plan, and if so chooses one. The reasons are a missing
+// goal, an invalid plan, a satisfied goal or a request from the goal or the brain. Does nothing while planning
+// is disabled.
 void TAIGoalMgr::SelectRelevantGoal() // FUNCTION: SHH 0x105ff280
 {
 
@@ -686,8 +686,8 @@ void TAIGoalMgr::SelectRelevantGoal() // FUNCTION: SHH 0x105ff280
 
 
 
-
-
+// Runs the plan of the current goal. If the plan cannot go on, it is dropped and a new goal is chosen at the
+// next selection. Also lets the goal update its task, if one is set.
 void TAIGoalMgr::UpdateGoal() // FUNCTION: SHH 0x105ff5d0
 {
 	if (m_pCurrentGoal)
@@ -714,7 +714,7 @@ void TAIGoalMgr::UpdateGoal() // FUNCTION: SHH 0x105ff5d0
 
 
 
-
+// Lets every goal drop what belongs to the map that is being unloaded.
 void TAIGoalMgr::OnMapUnload() // FUNCTION: SHH 0x105ff650
 {
 	for (unsigned int i = 0; i < m_dGoals.Length(); i++)

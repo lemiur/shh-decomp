@@ -64,8 +64,8 @@ INSTANCE_IMPLEMENT(TCommandManager, IObject) // FUNCTION: SHH 0x10108970 // FUNC
 
 
 
-
-
+// Starts as a singleton without any input streams. The repeat delay of 500 is compared with a time in seconds,
+// so a held command practically never auto-repeats.
 TCommandManager::TCommandManager() // FUNCTION: SHH 0x101089f0
 	: m_lastRumbleState(false), m_ulFrame(0), m_rgFrames(0), m_rRepeatDelay(500.0f),
 	  m_rRepeatRate(125.0f), m_lastGameSpeed(-1.0f)
@@ -75,7 +75,7 @@ TCommandManager::TCommandManager() // FUNCTION: SHH 0x101089f0
 	for (int i = 0; i < static_cast<int>(sizeof(m_TicksElapsed) / sizeof(m_TicksElapsed[0])); i++)
 		m_TicksElapsed[i] = 1.0f;
 }
-
+// Deletes the input streams.
 TCommandManager::~TCommandManager() // FUNCTION: SHH 0x10108b40 // Verify input-stream destruction before member teardown.
 {
 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
@@ -85,7 +85,7 @@ TCommandManager::~TCommandManager() // FUNCTION: SHH 0x10108b40 // Verify input-
 	}
 }
 
-
+// Updates the controller rumble, and adds a frame to the command history unless no game time has passed.
 void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 {
 	TickRumble();
@@ -99,9 +99,9 @@ void TCommandManager::Tick(float elapsed) // FUNCTION: SHH 0x10108c40
 
 
 
-
-
-
+// Reads this frame's input and updates the state of every command. On stream 1 it also builds the camera axes
+// from the separate turn and look commands when those are bound, and scales the camera vector so that diagonal
+// movement is not faster than movement along one axis.
 void TCommandManager::Update(float elapsed) // FUNCTION: SHH 0x10108c80
 {
 	unsigned int frames = IEngine()->Input()->GetInput(&m_rgFrames);
@@ -132,7 +132,7 @@ void TCommandManager::Update(float elapsed) // FUNCTION: SHH 0x10108c80
 		rCamX.m_Info.m_value *= fScale; rY.m_Info.m_value *= fScale;
 	}
 }
-
+// Updates the current state of every command on every stream from the first of its bindings that is in use.
 void TCommandManager::UpdateCommands(float elapsed) // FUNCTION: SHH 0x10109060
 {
 	for (unsigned int ulStream = 0; ulStream < INPUT_STREAM_COUNT; ++ulStream)
@@ -201,7 +201,7 @@ void TCommandManager::UpdateCommands(float elapsed) // FUNCTION: SHH 0x10109060
 		}
 	}
 }
-
+// Stores this frame's command states and stick direction in the history ring. Skips streams of dead players.
 void TCommandManager::UpdateBufferedCommands(float elapsed) // FUNCTION: SHH 0x101092c0
 {
 	unsigned int ulFrameLast = m_ulFrame;
@@ -325,7 +325,7 @@ void TCommandManager::UpdateBufferedCommands(float elapsed) // FUNCTION: SHH 0x1
 		UpdateStickAngle(pStream);
 	}
 }
-
+// Turns the stick input into a world direction with the camera, and stores angle and deflection in the history.
 void TCommandManager::UpdateStickAngle(TInputStream* pStream) // FUNCTION: SHH 0x10109aa0
 {
 	if (!pStream->m_pConsumer)
@@ -380,7 +380,7 @@ void TCommandManager::UpdateStickAngle(TInputStream* pStream) // FUNCTION: SHH 0
 	pStick->m_StickAngle = fAngle;
 	pStick->m_StickSpeed = fSpeed;
 }
-
+// Returns true if the character that uses the stream has its commands locked.
 bool TCommandManager::IsInputStreamLocked(unsigned char stream) // FUNCTION: SHH 0x10109e70
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(m_InputStream[stream]->m_pConsumer);
@@ -393,7 +393,7 @@ bool TCommandManager::IsInputStreamLocked(unsigned char stream) // FUNCTION: SHH
 
 	return false;
 }
-
+// Adds or removes one command lock on the stream's character. Unlocking can also block all held buttons.
 void TCommandManager::LockInputStream(unsigned char stream, bool fLock, bool fFlushDevice) // FUNCTION: SHH 0x10109ec0
 {
 	if (stream >= 0 && stream < INPUT_STREAM_COUNT && m_InputStream[stream] && m_InputStream[stream]->m_pConsumer)
@@ -416,7 +416,7 @@ void TCommandManager::LockInputStream(unsigned char stream, bool fLock, bool fFl
 		}
 	}
 }
-
+// Removes every command lock from the characters that use the input streams.
 void TCommandManager::ClearLockedInputStream() // FUNCTION: SHH 0x10109fe0
 {
 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
@@ -430,7 +430,7 @@ void TCommandManager::ClearLockedInputStream() // FUNCTION: SHH 0x10109fe0
 			pCharacter->pScriptData->lCommandLockCount = 0;
 	}
 }
-
+// Detaches the character or object from every input stream. The bindings stay.
 void TCommandManager::Reset() // FUNCTION: SHH 0x1010a060 // Verify the stream reset loop.
 {
 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
@@ -439,7 +439,7 @@ void TCommandManager::Reset() // FUNCTION: SHH 0x1010a060 // Verify the stream r
 			m_InputStream[i]->m_pConsumer = 0;
 	}
 }
-
+// Returns true if the stream has an input device and that device is enabled.
 bool TCommandManager::GetActive(unsigned char stream) // FUNCTION: SHH 0x1010a0b0 // Verify the device guards and enabled query.
 {
 	if (stream >= INPUT_STREAM_COUNT || !m_InputStream[stream] ||
@@ -635,9 +635,9 @@ bool TCommandManager::GetActive(unsigned char stream) // FUNCTION: SHH 0x1010a0b
 
 
 
-
-
-
+// Adds a key, button or axis to a command, creating the stream if needed. Earlier bindings of the command stay;
+// it warns when all 4 slots are taken. On the first stream, the inventory and stalk commands also stay on after
+// a short tap.
 void TCommandManager::SetBinding(unsigned char stream, unsigned char command, unsigned char device, unsigned char bDevID, unsigned char object, unsigned char bBinding, float rMinRange, float rMaxRange, float rScaler) // FUNCTION: SHH 0x1010a190
 {
 	ASSERT(stream < INPUT_STREAM_INVALID);
@@ -697,8 +697,8 @@ void TCommandManager::SetBinding(unsigned char stream, unsigned char command, un
 
 
 
-
-
+// Adds a key, button or axis to a command, creating the stream if needed. Unlike SetBinding(), it never makes
+// the inventory and stalk commands stay on after a short tap.
 void TCommandManager::AddBinding(unsigned char stream, unsigned char command, unsigned char device, unsigned char bDevID, unsigned char object, unsigned char bBinding, float rMinRange, float rMaxRange, float rScaler) // FUNCTION: SHH 0x1010a4c0
 {
 	ASSERT(stream < INPUT_STREAM_INVALID);
@@ -745,7 +745,7 @@ void TCommandManager::AddBinding(unsigned char stream, unsigned char command, un
 		Warning(WARNING_Scripting, TString("Too many command bindings for command %s, max bindings is %i", CommandToString(command), TCommandStateContainer::MAX_BINDINGS));
 }
 
-
+// Moves an existing binding to another key, button or axis. Does nothing if the binding number is the same.
 void TCommandManager::ModifyBinding(unsigned char stream, unsigned char command, unsigned char oldDevice, unsigned char newDevice, unsigned char oldDevID, unsigned char newDevID, unsigned char oldObject, unsigned char newObject, unsigned char bOldBinding, unsigned char bNewBinding) // FUNCTION: SHH 0x1010a7b0
 {
 	ASSERT(stream < INPUT_STREAM_INVALID);
@@ -798,8 +798,8 @@ void TCommandManager::ModifyBinding(unsigned char stream, unsigned char command,
 
 
 
-
-
+// Adds one binding to a controller layout, identified by device type and layout number. It has no effect on a
+// stream until ActivateConfig() is called.
 void TCommandManager::SetConfigBinding(int deviceUID, int configID, unsigned char cmd, unsigned char device, unsigned char inputObj, unsigned char binding, float minRange, float maxRange, float scalar) // FUNCTION: SHH 0x1010a930
 {
 
@@ -808,7 +808,7 @@ void TCommandManager::SetConfigBinding(int deviceUID, int configID, unsigned cha
 	m_bindConfigs[deviceUID][configID].Add(TCommandConfigRecord(cmd, device, inputObj, binding, minRange, maxRange, scalar));
 
 }
-
+// Applies a stored layout to a stream. Each command in the layout loses its old bindings and gets the new one.
 void TCommandManager::ActivateConfig(unsigned char inputStream, int deviceUID, int configID) // FUNCTION: SHH 0x1010aaa0
 {	ASSERTMSG(deviceUID >= 0 && deviceUID < MaxDeviceUIDs, TErrorString("%d device id's are not supported, only %d", deviceUID, MaxDeviceUIDs)); ASSERTMSG(configID >= 0 && configID < MaxConfigs, TErrorString("%d configurations are not supported, only %d", configID, MaxConfigs));
 	if (m_bindConfigs[deviceUID][configID].IsEmpty())
@@ -844,7 +844,7 @@ void TCommandManager::ActivateConfig(unsigned char inputStream, int deviceUID, i
 
 
 
-
+// Assigns a device to the stream, and redirects the stream's bindings for that type of device to it.
 void TCommandManager::SetStreamDeviceID(unsigned char stream, unsigned char device, unsigned char bDevID) // FUNCTION: SHH 0x1010ade0
 {
 	ASSERT(stream < INPUT_STREAM_INVALID);
@@ -880,7 +880,7 @@ bool TCommandManager::IsAnyMouseButtonDown() // FUNCTION: SHH 0x1010af30
 
 	return false;
 }
-
+// Returns the first mouse button that is down, or 0xFF if none is; without a mouse it returns 0, like button 0.
 unsigned char TCommandManager::GetMouseButtonDown(unsigned char& bDevID) // FUNCTION: SHH 0x1010b010
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_MOUSE);
@@ -907,7 +907,7 @@ unsigned char TCommandManager::GetMouseButtonDown(unsigned char& bDevID) // FUNC
 
 	return 0xFF;
 }
-
+// Returns true if any button is down on any connected controller.
 bool TCommandManager::IsAnyControllerButtonDown() // FUNCTION: SHH 0x1010b140
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
@@ -962,7 +962,7 @@ unsigned char TCommandManager::GetControllerButtonDown(unsigned char& bDevID) //
 	return 0xFF;
 }
 
-
+// Returns true if any controller axis moved by more than 10 units since the previous input frame.
 bool TCommandManager::IsAnyControllerAxisMoving() // FUNCTION: SHH 0x1010b3d0
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
@@ -1000,7 +1000,7 @@ bool TCommandManager::IsAnyControllerAxisMoving() // FUNCTION: SHH 0x1010b3d0
 
 	return false;
 }
-
+// Returns the index (0-5) of a controller axis that moved, CONTROLLER_AXES if none, or 0 without a controller.
 unsigned char TCommandManager::GetControllerAxisMoving(unsigned char& bDevID) // FUNCTION: SHH 0x1010b6f0
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_CONTROLLER);
@@ -1048,7 +1048,7 @@ unsigned char TCommandManager::GetControllerAxisMoving(unsigned char& bDevID) //
 
 
 
-
+// Returns true if any mouse is moving left in this input frame.
 bool TCommandManager::IsMouseMovingLeft() // FUNCTION: SHH 0x1010ba40
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_MOUSE);
@@ -1075,7 +1075,7 @@ bool TCommandManager::IsMouseMovingLeft() // FUNCTION: SHH 0x1010ba40
 
 	return false;
 }
-
+// Returns true if any mouse is moving right in this input frame.
 bool TCommandManager::IsMouseMovingRight() // FUNCTION: SHH 0x1010bb70
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_MOUSE);
@@ -1102,7 +1102,7 @@ bool TCommandManager::IsMouseMovingRight() // FUNCTION: SHH 0x1010bb70
 
 	return false;
 }
-
+// Returns true if the given key is down on any keyboard.
 bool TCommandManager::IsKeyBoardKeyDown(unsigned char key) // FUNCTION: SHH 0x1010bca0
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_KEYBOARD);
@@ -1125,7 +1125,7 @@ bool TCommandManager::IsKeyBoardKeyDown(unsigned char key) // FUNCTION: SHH 0x10
 
 	return false;
 }
-
+// Returns true if any key is down on any keyboard.
 bool TCommandManager::IsAnyKeyboardKeyDown() // FUNCTION: SHH 0x1010bdc0
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_KEYBOARD);
@@ -1151,7 +1151,7 @@ bool TCommandManager::IsAnyKeyboardKeyDown() // FUNCTION: SHH 0x1010bdc0
 
 	return false;
 }
-
+// Returns the first key that is down. Never returns if no key is down, so check IsAnyKeyboardKeyDown() first.
 unsigned char TCommandManager::GetKeyboardKeyDown(unsigned char& bDevID) // FUNCTION: SHH 0x1010bec0
 {
 	unsigned char numDevices = IEngine()->Input()->GetPortCount(INPUT_DEVICE_KEYBOARD);
@@ -1268,10 +1268,10 @@ unsigned char TCommandManager::GetKeyboardKeyDown(unsigned char& bDevID) // FUNC
 
 
 
-
-
-
-
+// Tests one binding against this frame's input and sets the command state to pressed or released. Returns true
+// if the binding is active. A binding for any device is tied to the device that triggered it. After a tap
+// shorter than half a second, inventory and stalk on the first stream stay pressed until the button is pressed
+// and released again.
 bool TCommandManager::GenericTrigger(TInputStream* pStream, TCommandBinding& CommandBinding, TCommandState* pCommandState, float elapsed) // FUNCTION: SHH 0x1010c010
 {
 	ASSERT(pCommandState);
@@ -1595,8 +1595,8 @@ bool TCommandManager::GenericTrigger(TInputStream* pStream, TCommandBinding& Com
 
 
 
-
-
+// Makes a command read as off until its button is released, or cancels that. It also affects every other
+// command with the same binding number, except the movement, camera and mouse axes.
 void TCommandManager::IgnoreCommandUntilRelease(unsigned char stream, unsigned char command, bool ignore) // FUNCTION: SHH 0x1010c8c0
 {
 	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT)
@@ -1655,8 +1655,8 @@ void TCommandManager::IgnoreCommandUntilRelease(unsigned char stream, unsigned c
 
 
 
-
-
+// Starts a rumble effect on the stream's device and takes ownership of it. Returns false, without taking it, if
+// rumble is switched off or the stream number is too high.
 bool TCommandManager::PlayRumble(unsigned char stream, TRumble* pRumble) // FUNCTION: SHH 0x1010ca90
 {
 	if (!IStandard->base.pIF->pDynamicParams->rumble || IStandard->base.pIF->pDynamicParams->rumbleScale == 0.0f || stream >= INPUT_STREAM_COUNT)
@@ -1676,7 +1676,7 @@ bool TCommandManager::PlayRumble(unsigned char stream, TRumble* pRumble) // FUNC
 	m_dEffects.Add(pRumble);
 	return true;
 }
-
+// Deletes every rumble effect with this name, on all streams. Always returns true.
 bool TCommandManager::StopRumble(unsigned char stream, const char* pName) // FUNCTION: SHH 0x1010cb80
 {
 	for (int i = m_dEffects.Length() - 1; i >= 0; --i)
@@ -1690,7 +1690,7 @@ bool TCommandManager::StopRumble(unsigned char stream, const char* pName) // FUN
 
 	return true;
 }
-
+// Deletes every rumble effect and stops the motors of all streams.
 void TCommandManager::StopAllRumble() // FUNCTION: SHH 0x1010cc60
 {
 	ClearAndDelete(m_dEffects);
@@ -1707,8 +1707,8 @@ void TCommandManager::StopAllRumble() // FUNCTION: SHH 0x1010cc60
 
 
 
-
-
+// Makes the character the receiver of an input stream, releasing its previous one. An invalid stream number
+// only detaches the character.
 void TCommandManager::BindToStream(ICharacter* pPlayer, unsigned char stream) // FUNCTION: SHH 0x1010cd00
 {
 	if (stream >= INPUT_STREAM_COUNT)
@@ -1741,8 +1741,8 @@ void TCommandManager::BindToStream(ICharacter* pPlayer, unsigned char stream) //
 
 
 
-
-
+// Makes any object the receiver of an input stream, releasing its previous one. An invalid stream number only
+// detaches the object; a null object leaves the stream without a receiver.
 void TCommandManager::BindToStream(IObject* pChar, unsigned char stream) // FUNCTION: SHH 0x1010ceb0
 {
 	if (stream >= INPUT_STREAM_COUNT && pChar)
@@ -1777,8 +1777,8 @@ void TCommandManager::BindToStream(IObject* pChar, unsigned char stream) // FUNC
 
 
 
-
-
+// Clears the state and the history of every command on the stream. With fBlock set, input on all devices is
+// also blocked until the buttons are released.
 void TCommandManager::FlushStream(unsigned char stream, bool fBlock) // FUNCTION: SHH 0x1010d090
 {
 	if (stream >= INPUT_STREAM_COUNT)
@@ -1810,7 +1810,7 @@ void TCommandManager::FlushStream(unsigned char stream, bool fBlock) // FUNCTION
 	if (fBlock)
 		IEngine()->Input()->BlockAllDevicesUntilRelease(INPUT_DEVICE_COUNT);
 }
-
+// Clears the current state and the history of one command. The fBlock argument is ignored.
 void TCommandManager::FlushCommand(unsigned char stream, unsigned char command, bool fBlock) // FUNCTION: SHH 0x1010d1d0
 {
 	if (stream >= INPUT_STREAM_COUNT)
@@ -1827,7 +1827,7 @@ void TCommandManager::FlushCommand(unsigned char stream, unsigned char command, 
 	for (int i = 0; i < MAX_INPUT_FRAMES; ++i, ++pFrame)
 		pFrame->m_CommandState.Clear();
 }
-
+// Sets or clears a command's lock flag. Nothing reads the flag, so the command keeps working.
 void TCommandManager::LockCommand(unsigned char stream, unsigned char command, bool fLock) // FUNCTION: SHH 0x1010d260 // Verify bounds and the stream's command lock flag.
 {
 	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT)
@@ -1836,7 +1836,7 @@ void TCommandManager::LockCommand(unsigned char stream, unsigned char command, b
 		return;
 	m_InputStream[stream]->m_CommandLocks[command] = fLock;
 }
-
+// Sorts rumble effects by force, strongest first.
 int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // FUNCTION: SHH 0x1010d2b0
 {
 	if ((*pOne)->GetForce() > (*pTwo)->GetForce())
@@ -1845,7 +1845,7 @@ int SortEffectsByForce(TRumble* const* pOne, TRumble* const* pTwo) // FUNCTION: 
 		return 1;
 	return 0;
 }
-
+// Sets both motor speeds of the stream's controller directly, unless rumble is switched off.
 void TCommandManager::SetRumbleDirect(unsigned char stream, float motor1, float motor2) // FUNCTION: SHH 0x1010d320
 {
 	if (!IStandard->base.pIF->pDynamicParams->rumble || IStandard->base.pIF->pDynamicParams->rumbleScale <= 0.0)
@@ -1881,8 +1881,8 @@ void TCommandManager::SetRumbleDirect(unsigned char stream, float motor1, float 
 
 
 
-
-
+// Advances the rumble effects and plays the strongest one on each stream. Effects pause while the game is
+// frozen, and finished ones are deleted. The motors stop when rumble is switched off or nothing is playing.
 void TCommandManager::TickRumble() // FUNCTION: SHH 0x1010d3d0
 {
 	bool rumbleState = IStandard->base.pIF->pDynamicParams->rumble;
@@ -2039,9 +2039,9 @@ void TCommandManager::TickRumble() // FUNCTION: SHH 0x1010d3d0
 
 
 
-
-
-
+// Finds the part of the input history that covers the last BackTicks ticks of 1/60 second. InputFrame receives
+// the oldest entry and NumberOfFrames the length. FrameOffset moves the end of that window back, also in 1/60
+// second.
 void TCommandManager::OffsetPosition(int BackTicks, int FrameOffset, int& NumberOfFrames, int& InputFrame) // FUNCTION: SHH 0x1010de70
 {
 	ASSERT(( BackTicks < MAX_BUFFERED_EVENTS ) && ( BackTicks >= 0.0f ));
@@ -2091,8 +2091,8 @@ void TCommandManager::OffsetPosition(int BackTicks, int FrameOffset, int& Number
 
 
 
-
-
+// Returns a command's state even while the command is being ignored. For the buffered state, ulBackTicks counts
+// recorded frames back, not units of time.
 const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e0b0
 {
 	ASSERT(( stream < INPUT_STREAM_INVALID ) && ( command < COMMAND_INVALID ) && m_InputStream[stream] && ( ulBackTicks < MAX_BUFFERED_EVENTS ));
@@ -2113,8 +2113,8 @@ const TCommandState& TCommandManager::GetCommandStateDirect(unsigned char stream
 	return commandState.m_CommandState;
 }
 
-
-
+// Returns a command's state, or a blank one while it is ignored until release. For the buffered state,
+// ulBackTicks is a time in 1/60 second.
 const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e190
 {
 	ASSERT(( stream < INPUT_STREAM_INVALID ) && ( command < COMMAND_INVALID ) && m_InputStream[stream] && ( ulBackTicks < MAX_BUFFERED_EVENTS ));
@@ -2135,7 +2135,7 @@ const TCommandState& TCommandManager::GetCommandState(unsigned char stream, unsi
 	}
 	return commandState.m_CommandState;
 }
-
+// Returns 1 if the command is on. Returns 0 if it is off or ignored, or if the arguments are invalid.
 unsigned int TCommandManager::CommandOn(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e270 // Verify the query bounds and on-bit return.
 {
 	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
@@ -2146,7 +2146,7 @@ unsigned int TCommandManager::CommandOn(unsigned char stream, unsigned char comm
 		return 1;
 	return 0;
 }
-
+// Returns 1 if the command is off or ignored. Returns 0 if it is on or the arguments are invalid.
 unsigned int TCommandManager::CommandOff(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e2e0 // Verify the query bounds and off-bit return.
 {
 	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
@@ -2157,7 +2157,7 @@ unsigned int TCommandManager::CommandOff(unsigned char stream, unsigned char com
 		return 0;
 	return 1;
 }
-
+// Returns how long the command has been on, or has been off, in units of 1/60 second.
 unsigned int TCommandManager::CommandRepeats(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e350 // Verify the tick conversion.
 {
 	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
@@ -2166,7 +2166,7 @@ unsigned int TCommandManager::CommandRepeats(unsigned char stream, unsigned char
 	const TCommandState& state = GetCommandState(stream, command, fBuffered, ulBackTicks);
 	return static_cast<unsigned int>(state.m_Info.m_Time * 60.0);
 }
-
+// Returns true in the frame in which a held command auto-repeats.
 bool TCommandManager::CommandRepeated(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e3d0 // Verify the repeat flag return.
 {
 	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
@@ -2175,7 +2175,7 @@ bool TCommandManager::CommandRepeated(unsigned char stream, unsigned char comman
 	const TCommandState& state = GetCommandState(stream, command, fBuffered, ulBackTicks);
 	return state.m_Info.m_repeated != 0;
 }
-
+// Returns the command's analog value: 1 times the binding's scale for a key, or the scaled axis position.
 float TCommandManager::CommandAmount(unsigned char stream, unsigned char command, bool fBuffered, unsigned int ulBackTicks) // FUNCTION: SHH 0x1010e440 // Verify the bounded analog value query.
 {
 	if (stream >= INPUT_STREAM_COUNT || command >= COMMAND_COUNT || !m_InputStream[stream] || ulBackTicks > MAX_INPUT_FRAMES)
@@ -2191,9 +2191,9 @@ float TCommandManager::CommandAmount(unsigned char stream, unsigned char command
 
 
 
-
-
-
+// Returns the longest run of quick taps of a command within the last ulTickBegin ticks of 1/60 second. A press
+// or a pause of ulTapTicks or longer ends a run. The end of the window is always now: ulTickEnd is only
+// checked, not used.
 unsigned int TCommandManager::CommandTaps(unsigned char stream, unsigned char command, unsigned int ulTapTicks, unsigned int ulTickBegin, unsigned int ulTickEnd) // FUNCTION: SHH 0x1010e4a0
 {
 	ASSERT(ulTickBegin <= MAX_BUFFERED_EVENTS);
@@ -2279,8 +2279,8 @@ unsigned int TCommandManager::CommandTaps(unsigned char stream, unsigned char co
 
 
 
-
-
+// Returns true if the command was newly pressed, now or, when buffered, within the last BackTicks ticks of 1/60
+// second. Returns false if it is on but being ignored until release.
 bool TCommandManager::CommandWasOn(unsigned char stream, unsigned char Command, bool Buffered, unsigned int BackTicks) // FUNCTION: SHH 0x1010e6e0
 {
 	if (stream >= INPUT_STREAM_COUNT || Command >= COMMAND_COUNT)
@@ -2384,9 +2384,9 @@ bool TCommandManager::CommandWasOn(unsigned char stream, unsigned char Command, 
 
 
 
-
-
-
+// Counts how often the stick was flicked in a direction relative to the way the character faces, in degrees. A
+// flick must last between HoldTicks and MaxHoldTicks. A pause of MaxReleaseTicks or longer restarts the count.
+// All ticks are 1/60 second.
 unsigned int TCommandManager::StickTaps(unsigned char stream, float Angle, float AngleRange, int HoldTicks, int MaxHoldTicks, int MaxReleaseTicks, int TickBegin, bool CountHeldButtonAtBegin, bool CountHeldButtonAtEnd, int FrameOffset) // FUNCTION: SHH 0x1010e8b0
 {
 	ASSERT(TickBegin < MAX_BUFFERED_EVENTS);
@@ -2512,7 +2512,7 @@ unsigned int TCommandManager::StickTaps(unsigned char stream, float Angle, float
 
 	return NumberOfTaps;
 }
-
+// Returns true if the stick was flicked in the given direction exactly TapAmount times.
 bool TCommandManager::StickTaps(unsigned char stream, int TapAmount, float Angle, float AngleRange, int HoldTicks, int MaxHoldTicks, int MaxReleaseTicks, int BackTicks, bool CountHeldButtonAtBegin, bool CountHeldButtonAtEnd, int FrameOffset) // FUNCTION: SHH 0x1010ef10 // Verify the count overload and argument order.
 {
 	return TapAmount == StickTaps(stream, Angle, AngleRange, HoldTicks, MaxHoldTicks, MaxReleaseTicks, BackTicks, CountHeldButtonAtBegin, CountHeldButtonAtEnd, FrameOffset);
@@ -2602,9 +2602,9 @@ bool TCommandManager::StickTaps(unsigned char stream, int TapAmount, float Angle
 
 
 
-
-
-
+// Counts the presses of a command within the last TickBegin ticks of 1/60 second. A press counts when it was
+// held for at least HoldTicks and then released for at least ReleaseTicks. A button that was already down when
+// the window begins is ignored; one still held at the end counts only with CountHeldButton.
 unsigned int TCommandManager::CommandTaps(unsigned char stream, unsigned char command, int HoldTicks, int ReleaseTicks, int TickBegin, bool CountHeldButton, int FrameOffset) // FUNCTION: SHH 0x1010ef60
 {
 	ASSERT(TickBegin <= MAX_BUFFERED_EVENTS);
@@ -2686,7 +2686,7 @@ static TSector g_rgSectorTable[8] =
 	{ 337.5f, 22.5f }, { 22.5f, 67.5f }, { 67.5f, 112.5f }, { 112.5f, 157.5f },
 	{ 157.5f, 202.5f }, { 202.5f, 247.5f }, { 247.5f, 292.5f }, { 292.5f, 337.5f },
 };
-
+// Reads which device the stream uses. Returns false and leaves the outputs alone if the stream does not exist.
 bool TCommandManager::GetStreamDeviceInfo(unsigned char stream, unsigned char* pDevice, unsigned char* pbDevID) // FUNCTION: SHH 0x1010f150
 {
 	ASSERT(pDevice);
@@ -2701,7 +2701,7 @@ bool TCommandManager::GetStreamDeviceInfo(unsigned char stream, unsigned char* p
 
 	return true;
 }
-
+// Returns which of eight 45-degree sectors an angle falls in. Sector 0 is centered on 0 degrees.
 unsigned int TCommandManager::GetSector(float rAngle) // FUNCTION: SHH 0x1010f240
 {
 
@@ -2722,7 +2722,7 @@ unsigned int TCommandManager::GetSector(float rAngle) // FUNCTION: SHH 0x1010f24
 
 
 
-
+// Looks up an input device by name, ignoring case. Returns false if the name is unknown.
 bool TCommandManager::StringToInputDevice(unsigned char* pid, const char* pszBuf) // FUNCTION: SHH 0x1010f2d0 // Verify the PC string-table search.
 {
 	int count = GetSizeOfInpuDevicesStringArray() / sizeof(const char*);
@@ -2736,14 +2736,14 @@ bool TCommandManager::StringToInputDevice(unsigned char* pid, const char* pszBuf
 	}
 	return false;
 }
-
+// Returns the device's name, or null if the device number is invalid.
 const char* TCommandManager::InputDeviceToString(unsigned char eDevice) // FUNCTION: SHH 0x1010f330 // Verify the PC input-device bound.
 {
 	if (eDevice < INPUT_DEVICE_COUNT)
 		return GetInpuDevicesStringArray()[eDevice];
 	return 0;
 }
-
+// Looks up a command by name, ignoring case. Returns false if the name is unknown.
 bool TCommandManager::StringToCommand(unsigned char* pcmd, const char* pszBuf) // FUNCTION: SHH 0x1010f360 // Verify the PC string-table search.
 {
 	int count = GetSizeOfInpuCommandsStringArray() / sizeof(const char*);
@@ -2757,7 +2757,7 @@ bool TCommandManager::StringToCommand(unsigned char* pcmd, const char* pszBuf) /
 	}
 	return false;
 }
-
+// Always returns null: no command number can pass the range check, so the name is never looked up.
 const char* TCommandManager::CommandToString(unsigned char cmd) // FUNCTION: SHH 0x1010f3c0 // Verify the two retail bounds checks.
 {
 	// Retail checks both strict bounds against COMMAND_COUNT, so no command enters this branch.
@@ -2789,7 +2789,7 @@ const char* TCommandManager::GetObjectBindString(unsigned char eObject, unsigned
 
 	return 0;
 }
-
+// Returns the display name of a key, axis or button. A number out of range gives the table's "invalid" entry.
 const char* TCommandManager::GetPrettyObjectBindString(unsigned char eObject, unsigned char bBinding) // FUNCTION: SHH 0x1010f490
 {
 	if (eObject == INPUT_OBJECT_KEY)
@@ -2813,7 +2813,7 @@ const char* TCommandManager::GetPrettyObjectBindString(unsigned char eObject, un
 
 	return 0;
 }
-
+// Finds the key, axis or button with this name on the given type of device. Returns false if there is none.
 bool TCommandManager::StringToBindTarget(unsigned char* pbBind, unsigned char* pObject, unsigned char device, const char* pszBuf) // FUNCTION: SHH 0x1010f530
 {
 	int count;
@@ -2857,7 +2857,7 @@ bool TCommandManager::StringToBindTarget(unsigned char* pbBind, unsigned char* p
 	}
 	return false;
 }
-
+// Returns the config name of a key, axis or button, or null for an invalid axis or button.
 const char* TCommandManager::BindTargetToString(unsigned char eObject, unsigned char bBind) // FUNCTION: SHH 0x1010f680 // Verify the switch and per-device bounds.
 {
 	switch (eObject)
@@ -2875,7 +2875,7 @@ const char* TCommandManager::BindTargetToString(unsigned char eObject, unsigned 
 	}
 	return 0;
 }
-
+// Starts the effect at its full magnitude and applies the player's rumble strength setting to the motors.
 void TRumble::Init() // FUNCTION: SHH 0x1010f6f0 // Verify the motor-scale setter expansion.
 {
 	m_rMag = m_rMagnitude;
@@ -2883,7 +2883,7 @@ void TRumble::Init() // FUNCTION: SHH 0x1010f6f0 // Verify the motor-scale sette
 	TEInterface* pInterface = IStandard->base.pIF;
 	pInterface->Input()->SetMotorScale(IStandard->base.pIF->pDynamicParams->rumbleScale);
 }
-
+// Counts down the remaining duration, one step per tick. Returns false when the effect is over.
 bool TRumble::Tick() // FUNCTION: SHH 0x1010f760 // Verify the duration decrement and return paths.
 {
 	if (!m_ulDuration)
@@ -2894,12 +2894,12 @@ bool TRumble::Tick() // FUNCTION: SHH 0x1010f760 // Verify the duration decremen
 		return false;
 	return true;
 }
-
+// Keeps a steady force: the magnitude after fading.
 void TRumbleConstant::ComputeForce() // FUNCTION: SHH 0x1010f7a0 // Verify the force assignment.
 {
 	m_rForce = m_rMag;
 }
-
+// Blends the magnitude from the attack level at the start, and towards the fade level at the end.
 void TRumble::ApplyEnvelope() // FUNCTION: SHH 0x1010f7c0 // Verify the attack and fade interpolation.
 {
 
@@ -2918,7 +2918,7 @@ void TRumble::ApplyEnvelope() // FUNCTION: SHH 0x1010f7c0 // Verify the attack a
 		m_rMag += (static_cast<float>(m_ulFadeStep) / m_ulFadeTime) * (m_rFadeLevel - m_rMagnitude);
 	}
 }
-
+// Sends the force to both motors. A positive pan weakens the first motor, a negative one the second.
 void TRumble::Play() // FUNCTION: SHH 0x1010f8b0
 {
 	float rMotor1 = m_rForce;
@@ -2974,7 +2974,7 @@ void TRumble::Play() // FUNCTION: SHH 0x1010f8b0
 
 
 
-
+// Prepares a force that changes evenly from the start value to the end value over the whole duration.
 void TRumbleRamp::Init() // FUNCTION: SHH 0x1010f990
 {
 	ASSERT(m_ulDuration);
@@ -3128,7 +3128,7 @@ void TRumbleRamp::Init() // FUNCTION: SHH 0x1010f990
 
 
 
-
+// Moves the force one step towards the end value each time a sample period has passed, and stops there.
 void TRumbleRamp::ComputeForce() // FUNCTION: SHH 0x1010fa60 // Verify the clamp branches.
 {
 	++m_ulSampleTick;
@@ -3171,11 +3171,11 @@ TRumbleRecorded::TRumbleRecorded(const char* pName, int index, float time, float
 	m_fadeUpTime = fadeUpTime;
 	m_fadeDownTime = fadeDownTime;
 }
-
+// Does nothing: Tick() already sets the force of a recorded rumble.
 void TRumbleRecorded::ComputeForce() // FUNCTION: SHH 0x1010fc10 // Verify the recorded effect's no-op force callback.
 {
 }
-
+// Sends the recorded left and right motor speeds to the device, and logs them if rumble logging is on.
 void TRumbleRecorded::Play() // FUNCTION: SHH 0x1010fc20
 {
 	IEngine()->Input()->SetMotorSpeed(m_device, m_bDevID, m_readLeft, m_readRight);
@@ -3185,7 +3185,7 @@ void TRumbleRecorded::Play() // FUNCTION: SHH 0x1010fc20
 			m_readLeft, m_readRight, m_fadeUpTime, m_fadeDownTime, m_timeElapsed, m_timeToPlay));
 	}
 }
-
+// Reads the recorded speeds, scaled by distance and fades (the fade-out is reversed). Returns false at the end.
 bool TRumbleRecorded::Tick() // FUNCTION: SHH 0x1010fd90
 {
 	m_timeElapsed += TTickTime::m_tickTime;
@@ -3275,14 +3275,14 @@ bool TRumbleRecorded::Tick() // FUNCTION: SHH 0x1010fd90
 
 
 
-
+// Uses the whole duration as one period if no period was set.
 void TRumblePeriodic::Init() // FUNCTION: SHH 0x10110350 // Verify the period fallback.
 {
 
 	TRumble::Init();
 	if (!m_ulPeriod) m_ulPeriod = m_ulDuration;
 }
-
+// Counts down the duration and moves on in the wave. Returns false when the effect is over.
 bool TRumblePeriodic::Tick() // FUNCTION: SHH 0x10110380 // Verify phase conversion and return paths.
 {
 	if (TRumble::Tick())
@@ -3298,12 +3298,12 @@ bool TRumblePeriodic::Tick() // FUNCTION: SHH 0x10110380 // Verify phase convers
 	}
 	return false;
 }
-
+// Switches between full force in the first half of each period and none in the second half.
 void TRumbleSquare::ComputeForce() // FUNCTION: SHH 0x10110400 // Verify the half-period comparison.
 {
 	m_rForce = m_rAngle < 180.0 ? m_rMag : 0.0f;
 }
-
+// Lets the force fall evenly from full to zero and rise back to full in each period.
 void TRumbleTriangle::ComputeForce() // FUNCTION: SHH 0x10110450
 {
 
@@ -3333,18 +3333,18 @@ void TRumbleTriangle::ComputeForce() // FUNCTION: SHH 0x10110450
 		break;
 	}
 }
-
+// Lets the force rise evenly from zero to full in each period, then drop back to zero.
 void TRumbleSawToothUp::ComputeForce() // FUNCTION: SHH 0x10110580 // Verify the rising phase expression.
 {
 	m_rForce = (static_cast<float>(m_ulPeriodStep) / m_ulPeriod) * m_rMag;
 }
-
+// Lets the force fall evenly from full to zero in each period, then jump back to full.
 void TRumbleSawToothDown::ComputeForce() // FUNCTION: SHH 0x101105d0 // Verify the falling phase expression.
 {
 
 	m_rForce = m_rMag - (static_cast<float>(m_ulPeriodStep) / m_ulPeriod) * m_rMag;
 }
-
+// Swings the force around half its magnitude: up to full, down to zero and back, in straight lines.
 void TRumbleSine::ComputeForce() // FUNCTION: SHH 0x10110620
 {
 
@@ -3387,7 +3387,7 @@ void TCommandManager::SetSaturationZone(float SaturationZone) // FUNCTION: SHH 0
 		}
 	}
 }
-
+// Sets the stick dead zone of the device on every input stream.
 void TCommandManager::SetDeadZone(float DeadZone) // FUNCTION: SHH 0x10110830 // Verify input accessor expansion and the guarded setter.
 {
 	for (int i = 0; i < INPUT_STREAM_COUNT; ++i)
@@ -3410,7 +3410,7 @@ void TCommandManager::SetSaturationZone(void* pFloat) // FUNCTION: SHH 0x1011091
 	static_cast<TCommandManager*>(GetSingleton())->SetSaturationZone(SaturationZone);
 }
 
-
+// Applies a new value of the console variable "InputDeadZone".
 void TCommandManager::SetDeadZone(void* pFloat) // FUNCTION: SHH 0x10110940
 {
 	if (!pFloat)
@@ -3443,13 +3443,13 @@ bool IToggleCharacterInputDisable::Init() // FUNCTION: SHH 0x10110a40
 
 	return true;
 }
-
+// Locks or unlocks the target character's input each time the entity is triggered.
 void IToggleCharacterInputDisable::Trigger() // FUNCTION: SHH 0x10110ac0
 {
 	Parent::Trigger();
 	ToggleCharacterInput();
 }
-
+// Locks or unlocks the target character's input, then flips the setting for the next call.
 void IToggleCharacterInputDisable::ToggleCharacterInput() // FUNCTION: SHH 0x10110ae0
 {
 	if (m_pTarget.GetPtr() == 0)
@@ -3492,7 +3492,7 @@ void IToggleCharacterInputDisable::Prop_Serialize() // FUNCTION: SHH 0x10110ce0
 	pProp->SetHelpText("Should the player be the target of this toggle.");
 
 }
-
+// Draws a red link from the entity to its target in the editor.
 void IToggleCharacterInputDisable::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10110dc0
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);

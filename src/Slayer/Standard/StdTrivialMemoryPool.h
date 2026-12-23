@@ -129,7 +129,7 @@ protected:
 	void MoveToFreeList(TTrivialMemoryPool::TAllocationNode* pNode); // stdtrivialmemorypool.cpp:606
 	TTrivialMemoryPool::TAllocationNode* FindFreeListPeg(TTrivialMemoryPool::TAllocationNode* pNode); // stdtrivialmemorypool.cpp:613
 }; // sizeof 0x1864
-
+// Sets the counters to 0 and clears the names. The limits and the address of the pool stay.
 inline void TTrivialMemoryPool::TOverview::Reset() // FUNCTION: SHH 0x101034c0
 {
 	m_nodeCount = 0;
@@ -143,7 +143,7 @@ inline void TTrivialMemoryPool::TOverview::Reset() // FUNCTION: SHH 0x101034c0
 	m_allocations = 0;
 	m_measurePeakUsed = 0;
 }
-
+// Starts counting for the named asset. The name is not copied.
 inline void TTrivialMemoryPool::TAssetReference::Reset(const char* pName)
 {
 	m_pName = pName;
@@ -151,7 +151,7 @@ inline void TTrivialMemoryPool::TAssetReference::Reset(const char* pName)
 	m_totalAllocations = 0;
 	m_totalBytes = 0;
 }
-
+// Starts without a pool and with pools disabled.
 inline TTrivialMemoryPool::TPoolThreadLink::TPoolThreadLink()
 {
 	MemSet(pPool, 0, sizeof(pPool));
@@ -283,9 +283,9 @@ inline TTrivialMemoryPool::TPoolThreadLink::TPoolThreadLink()
 
 
 
-
-
-
+// Creates an object in the current memory pool of the thread, even if pools are disabled otherwise. Without a
+// pool, the object goes on the normal heap. So it does when the pool is full, unless that pool has a monitored
+// limit: then the game aborts.
 template <class T>
 inline T* pool_new()
 {
@@ -295,7 +295,7 @@ inline T* pool_new()
 	return pAllocation;
 }
 
-
+// Creates an array in the current memory pool of the thread, or on the normal heap if there is no pool.
 template <class T>
 inline T* array_pool_new(unsigned int num)
 {
@@ -304,7 +304,7 @@ inline T* array_pool_new(unsigned int num)
 	TTrivialMemoryPool::Disable();
 	return pArray;
 }
-
+// Returns true if an address lies in a pool and tells which one. It also counts as a free for that pool.
 inline bool TTrivialMemoryPool::IsAllocationManaged(unsigned int address, TTrivialMemoryPool** ppOwner)
 {
 	for (unsigned int i = 0; i < s_nBoundedMemory; i++)

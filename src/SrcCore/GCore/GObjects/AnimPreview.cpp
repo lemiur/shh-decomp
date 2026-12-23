@@ -10,12 +10,12 @@
 
 
 
-
+// Starts with the idle animation, not playing.
 TAnimPreviewData::TAnimPreviewData() // FUNCTION: SHH 0x10260c20
 {
 	Clear();
 }
-
+// Goes back to the first frame of the idle animation, at normal speed and not playing.
 void TAnimPreviewData::Clear() // FUNCTION: SHH 0x10260c70
 {
 	m_strAnimPreview = "--idle--";
@@ -25,7 +25,7 @@ void TAnimPreviewData::Clear() // FUNCTION: SHH 0x10260c70
 	m_fAnimScaleSpeed = 1.0f;
 	m_nAnimPreviewMode = 0;
 }
-
+// Moves the preview on by the elapsed time and starts over at the end of the animation.
 void TAnimPreviewData::Tick(float fElapsed) // FUNCTION: SHH 0x10260cd0
 {
 
@@ -39,13 +39,13 @@ void TAnimPreviewData::Tick(float fElapsed) // FUNCTION: SHH 0x10260cd0
 
 
 
-
+// Starts with animation allowed but the preview mode on static.
 TAnimPreview::TAnimPreview() // FUNCTION: SHH 0x10260d90
 {
 	m_nPreviewMode = 0;
 	m_bEnableAnimation = true;
 }
-
+// Plays the preview if animation is allowed and either preview mode is set to animate.
 void TAnimPreview::Tick(float fElapsed) // FUNCTION: SHH 0x10260df0
 {
 	if (m_bEnableAnimation)
@@ -57,8 +57,8 @@ void TAnimPreview::Tick(float fElapsed) // FUNCTION: SHH 0x10260df0
 }
 
 
-
-
+// Exposes the preview settings to the editor: the animation from a sorted list, its length and frame in ticks
+// (1/60 of a second), whether it plays, and its speed.
 void TAnimPreview::Prop_Serialize(TScriptDef* pDef, const TString& scriptName) // FUNCTION: SHH 0x10260e40
 {
 	struct TInline

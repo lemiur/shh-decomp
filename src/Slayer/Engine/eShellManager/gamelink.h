@@ -11,7 +11,7 @@ enum
 };
 
 const unsigned int GAME_NAME_LENGTH = 32;
-
+// One module in a list: its name, the function to call and the timer group in which it is measured.
 struct TGameLink
 {
 	char m_name[GAME_NAME_LENGTH];
@@ -44,7 +44,7 @@ struct TGameLink
 
 
 
-
+// Sets the name, callback and type of the module. The name must be shorter than 32 characters.
 inline void TGameLink::Set(char* name, void (*callback)(float&, unsigned int&), unsigned int type) // FUNCTION: SHH 0x10f69060
 {
 	unsigned int length = StrLen(name);
@@ -56,7 +56,7 @@ inline void TGameLink::Set(char* name, void (*callback)(float&, unsigned int&), 
 	m_type = type;
 	m_callback = callback;
 }
-
+// An ordered list of named modules for starting, stopping or updating the game; Exec() calls them all.
 struct TGameLinkManager
 {
 private:

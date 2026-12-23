@@ -15,9 +15,9 @@
 
 
 
-
-
-
+// Lets a flood fill spread to a neighboring face that is enabled and whose center is within the flood distance
+// of the object. Returns the neighbor's node ID, or -1 to stop there. Without a face across this edge, it tries
+// the next edge.
 unsigned int TFaceNode_FloodFill_ObjectCenterToFaceCenter_GoalDistance::GetNeighbor(TAI* pAI, TAIAStarNodeBase* pNode, int iNeighbor) // FUNCTION: SHH 0x105e2b90
 {
 	TAINavMeshFaceFloodFiller* pFloodFiller = (TAINavMeshFaceFloodFiller*)m_pAStarBase;
@@ -73,8 +73,8 @@ unsigned int TFaceNode_FloodFill_ObjectCenterToFaceCenter_GoalDistance::GetNeigh
 
 
 
-
-
+// Lets a flood fill spread to a neighboring face if the bounding boxes of the face and the object overlap as
+// seen from above. Returns the neighbor's node ID, or -1 to stop there.
 unsigned int TFaceNode_FloodFill_FaceAABBToObjectAABB_Overlap::GetNeighbor(TAI* pAI, TAIAStarNodeBase* pNode, int iNeighbor) // FUNCTION: SHH 0x105e2d90
 {
 	TAINavMeshFaceFloodFiller* pFloodFiller = (TAINavMeshFaceFloodFiller*)m_pAStarBase;
@@ -109,7 +109,7 @@ unsigned int TFaceNode_FloodFill_FaceAABBToObjectAABB_Overlap::GetNeighbor(TAI* 
 
 	return TestFace(pAStarFace, pNavMesh, NeighborFaceNode);
 }
-
+// Returns the node ID of a face if its bounds overlap the object's as seen from above, or else -1.
 unsigned int TFaceNode_FloodFill_FaceAABBToObjectAABB_Overlap::TestFace(TAIAStarNavMeshFace* pAStar, TNavMesh* pNavMesh, TNMFaceLocater& face) // FUNCTION: SHH 0x105e2ea0
 {
 	TBoundBox facebound;
@@ -134,8 +134,8 @@ unsigned int TFaceNode_FloodFill_FaceAABBToObjectAABB_Overlap::TestFace(TAIAStar
 
 
 
-
-
+// Lets a flood fill spread only to neighboring faces that an object blocks, no matter which one. Returns the
+// neighbor's node ID, or -1 to stop there.
 unsigned int TFaceNode_FloodFill_FaceBlockedByObject::GetNeighbor(TAI* pAI, TAIAStarNodeBase* pNode, int iNeighbor) // FUNCTION: SHH 0x105e2fa0
 {
 	TAINavMeshFaceFloodFiller* pFloodFiller = (TAINavMeshFaceFloodFiller*)m_pAStarBase;
@@ -179,8 +179,8 @@ unsigned int TFaceNode_FloodFill_FaceBlockedByObject::GetNeighbor(TAI* pAI, TAIA
 
 
 
-
-
+// Lets a flood fill spread to every neighboring face, blocked or not. Returns the neighbor's node ID, or -1
+// when there is no face across this edge or the next.
 unsigned int TFaceNode_FloodFill_AcceptEveryNeighbor::GetNeighbor(TAI* pAI, TAIAStarNodeBase* pNode, int iNeighbor) // FUNCTION: SHH 0x105e30b0
 {
 	TAINavMeshFaceFloodFiller* pFloodFiller = (TAINavMeshFaceFloodFiller*)m_pAStarBase;
@@ -220,8 +220,8 @@ unsigned int TFaceNode_FloodFill_AcceptEveryNeighbor::GetNeighbor(TAI* pAI, TAIA
 
 
 
-
-
+// Lets a flood fill spread to a neighboring face that reaches into the AI region set with SetRegion(). Returns
+// the neighbor's node ID, or -1 to stop there or when no region is set.
 unsigned int TFaceNode_FloodFill_FaceInAIRegion::GetNeighbor(TAI* pAI, TAIAStarNodeBase* pNode, int iNeighbor) // FUNCTION: SHH 0x105e31b0
 {
 	if (!m_pRegion)
@@ -261,7 +261,7 @@ unsigned int TFaceNode_FloodFill_FaceInAIRegion::GetNeighbor(TAI* pAI, TAIAStarN
 
 	return TestFace(pAStarFace, pNavMesh, regionBound, NeighborFaceNode);
 }
-
+// Returns the node ID of a face if its bounds enclose the region or its edges reach into it, or else -1.
 unsigned int TFaceNode_FloodFill_FaceInAIRegion::TestFace(TAIAStarNavMeshFace* pAStar, TNavMesh* pNavMesh, const TBoundBox& regionBound, const TNMFaceLocater& face) // FUNCTION: SHH 0x105e32d0
 {
 	TBoundBox faceBound;

@@ -34,12 +34,12 @@ struct TRndPortal
 	void SetAdjacentSector(TResource<TRndSector> sector);
 	TResource<TRndSector> GetAdjacentSector();
 };
-
+// Returns the portal's name as a hashed ID.
 inline TIDString TRndPortal::Name() // FUNCTION: SHH 0x110fd990
 {
 	return TIDString(m_pName);
 }
-
+// Frees the portal's name and its volume hull.
 inline TRndPortal::~TRndPortal()
 {
 	if (m_pName)
@@ -50,7 +50,7 @@ inline TRndPortal::~TRndPortal()
 	delete m_pVolumeHull;
 	m_pVolumeHull = 0;
 }
-
+// Starts as an enabled portal with no name, no vertices and no neighbouring sector.
 inline TRndPortal::TRndPortal() // FUNCTION: SHH 0x110fdf70
 {
 	m_pName = 0;
@@ -66,7 +66,7 @@ inline TRndPortal::TRndPortal() // FUNCTION: SHH 0x110fdf70
 	for (int i = 0; i < 1; ++i)
 		m_bIsEnabled[i] = true;
 }
-
+// Reads the portal from a level file and estimates its bounding sphere from the centre and lowest corner.
 inline void TRndPortal::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110fd430
 {
 	if (archive.version > 0xb0001)

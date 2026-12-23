@@ -32,7 +32,7 @@ namespace
 
 
 
-
+// Reverses the order of nByte bytes in place. The count must be even and at least 2.
 void SwapEndian(void* pAddress, int nByte) // FUNCTION: SHH 0x100a8170
 {
 	ASSERT(nByte > 1 && ((nByte & 1) == 0));
@@ -49,8 +49,8 @@ void SwapEndian(void* pAddress, int nByte) // FUNCTION: SHH 0x100a8170
 
 
 
-
-
+// Reads from an open file, which the archive does not close. bReset starts at the beginning of the file instead
+// of the current position.
 TArchiveReadFile::TArchiveReadFile(const TStdFileHandle* const& fileHandle, bool bReset) // FUNCTION: SHH 0x100aae50
 {
 	m_fileHandle = fileHandle;
@@ -81,7 +81,7 @@ TArchiveReadFile::TArchiveReadFile(const TStdFileHandle* const& fileHandle, bool
 
 
 
-
+// Leaves the file open. If a sized block is still open, moves to the end of that block.
 TArchiveReadFile::~TArchiveReadFile() // FUNCTION: SHH 0x100ac290
 {
 	if (aPosList.Length())
@@ -94,14 +94,14 @@ TArchiveReadFile::~TArchiveReadFile() // FUNCTION: SHH 0x100ac290
 
 
 
-
+// Returns the name set with SetFakeName(), or the path of the file when no name was set.
 const char* TArchiveReadFile::GetName() // FUNCTION: SHH 0x100a81e0
 {
 	if (m_fakeName.IsEmpty())
 		return StdFile::GetFilePath(m_fileHandle);
 	return m_fakeName.GetBufPtr();
 }
-
+// Returns true: operator<< fills its argument with data from the file.
 bool TArchiveReadFile::IsReading() // FUNCTION: SHH 0x100a8220
 {
 	return true;
@@ -187,7 +187,7 @@ TArchive& TArchiveReadFile::operator<<(unsigned __int64& v) // FUNCTION: SHH 0x1
 
 	return *this;
 }
-
+// Reads over an existing string, exactly as many characters as it has now; no length is stored in the file.
 TArchive& TArchiveReadFile::operator<<(char*& v) // FUNCTION: SHH 0x100a84c0
 {
 	Serialize(v, StrLen(v));
@@ -195,7 +195,7 @@ TArchive& TArchiveReadFile::operator<<(char*& v) // FUNCTION: SHH 0x100a84c0
 	return *this;
 }
 
-
+// Makes long loads give way: when more than Duration seconds have passed, the next read sleeps for 1 ms first.
 void TArchiveReadFile::SetSerializeTimeConstraint(float Duration, TConstraintTime* pConstraintTime) // FUNCTION: SHH 0x100a8500
 {
 	m_pConstraintTime = pConstraintTime;
@@ -204,8 +204,8 @@ void TArchiveReadFile::SetSerializeTimeConstraint(float Duration, TConstraintTim
 	m_pConstraintTime->startMark = TTimerManager::GetClocks();
 }
 
-
-
+// Makes Serialize() read through the caller's buffer, which is filled BufferSize bytes at a time. FileSize is
+// the number of bytes that may be read in total. MarkSkip() does not use it.
 void TArchiveReadFile::SetSerializeBufferConstraint(void* pBuffer, unsigned int FileSize, unsigned int BufferSize, TConstraintBuffer* pConstraintFixedBuffer) // FUNCTION: SHH 0x100a8540
 {
 	m_pConstraintBuffer = pConstraintFixedBuffer;
@@ -218,7 +218,7 @@ void TArchiveReadFile::SetSerializeBufferConstraint(void* pBuffer, unsigned int 
 	m_pConstraintBuffer->numSerializeOps = 0;
 }
 
-
+// Copies bytes out of the read buffer, and refills it from the file whenever it runs empty.
 void TArchiveReadFile::ConstrainSerializeToBuffer(void* pOutputBuffer, int bytesToRead, TConstraintBuffer& Stream) // FUNCTION: SHH 0x100a9c70
 {
 	if (bytesToRead <= 0)
@@ -281,7 +281,7 @@ void TArchiveReadFile::ConstrainSerializeToBuffer(void* pOutputBuffer, int bytes
 
 	}
 }
-
+// Sleeps for 1 ms when more than the allowed time has passed since the last pause.
 void TArchiveReadFile::ConstrainSerializeToTime(TConstraintTime& Time) // FUNCTION: SHH 0x100a85b0
 {
 	const float elapsed = TTimerManager::GetClocksDeltaAndConvertMs(Time.startMark) / 1000.0;
@@ -293,8 +293,8 @@ void TArchiveReadFile::ConstrainSerializeToTime(TConstraintTime& Time) // FUNCTI
 }
 
 
-
-
+// Reads len bytes as they are, without swapping them, through the read buffer and with the pauses if these were
+// set up.
 void TArchiveReadFile::Serialize(void* pBuffer, int len) // FUNCTION: SHH 0x100a9eb0
 {
 	if (m_pConstraintBuffer)
@@ -379,9 +379,9 @@ void TArchiveReadFile::Serialize(void* pBuffer, int len) // FUNCTION: SHH 0x100a
 
 
 
-
-
-
+// Checks that the given text comes next in the file (at most its first 128 characters) and skips it. If
+// something else is there, returns false and stays in place; files of version 0x0002004A or older, or whose
+// version is not known yet, raise an assert instead.
 bool TArchiveReadFile::Tag(const char* value) // FUNCTION: SHH 0x100a8610
 {
 	bool bResult = false;
@@ -429,7 +429,7 @@ bool TArchiveReadFile::Tag(const char* value) // FUNCTION: SHH 0x100a8610
 	return bResult;
 }
 
-
+// Does nothing; labels are not stored in the file.
 void TArchiveReadFile::LabelBegin(const char* value) // FUNCTION: SHH 0x100a87e0
 {
 }
@@ -450,12 +450,12 @@ unsigned int TArchiveReadFile::Pos() // FUNCTION: SHH 0x100a8810
 
 
 
-
+// Returns the size set with SetFakeSize(), which is the file size unless it was changed.
 unsigned int TArchiveReadFile::Length() // FUNCTION: SHH 0x100a8850
 {
 	return m_fakeSize != -1 ? m_fakeSize : StdFile::Length(m_fileHandle);
 }
-
+// Returns true at the end of the file. Without a read buffer this is the real end, not that of SetFakeSize().
 bool TArchiveReadFile::Eof() // FUNCTION: SHH 0x100a8870
 {
 	if (m_pConstraintBuffer)
@@ -467,8 +467,8 @@ bool TArchiveReadFile::Eof() // FUNCTION: SHH 0x100a8870
 
 
 
-
-
+// Moves to a position counted from the start of the data. With a read buffer, it can go back only within the
+// part of the file that is in the buffer now; a jump to an earlier position does not work.
 bool TArchiveReadFile::SeekPosition(int offset) // FUNCTION: SHH 0x100a88c0
 {
 	if (m_pConstraintBuffer)
@@ -549,7 +549,7 @@ bool TArchiveReadFile::SeekPosition(int offset) // FUNCTION: SHH 0x100a88c0
 
 
 
-
+// Opens a sized block: reads its size and remembers where it ends. Returns the position of that end.
 int TArchiveReadFile::SizePush() // FUNCTION: SHH 0x100ac340
 {
 	unsigned int pos = Pos();
@@ -559,8 +559,8 @@ int TArchiveReadFile::SizePush() // FUNCTION: SHH 0x100ac340
 	return pos + nSize;
 }
 
-
-
+// Closes the innermost sized block and moves to its end if reading stopped somewhere else. Returns 0 if it was
+// read exactly, a negative number if some was left.
 int TArchiveReadFile::SizePop() // FUNCTION: SHH 0x100ab6e0
 {
 	ASSERTMSG(aPosList.Length(), TErrorString("Write archive pop does not have a push."));
@@ -577,8 +577,8 @@ int TArchiveReadFile::SizePop() // FUNCTION: SHH 0x100ab6e0
 
 
 
-
-
+// Reads the "DPND" chunk, which lists the resources that this file needs. The array is allocated here and
+// belongs to the caller.
 void TArchiveReadFile::FileDependencies(int& nFileDependency, TEIFFFileDependency*& dFileDependency) // FUNCTION: SHH 0x100a9f10
 {
 	ASSERTMSG(m_ChunkHeadersPositionStack.Length() == 1, TErrorString("Dependencies should be written as a top-level chunk within the file!"));
@@ -594,7 +594,7 @@ void TArchiveReadFile::FileDependencies(int& nFileDependency, TEIFFFileDependenc
 	}
 	ChunkEnd("DPND");
 }
-
+// Returns true when the file is in the chunked EIFF format. At position 0 it looks at the first 4 bytes.
 bool TArchiveReadFile::IsFileEIFF() // FUNCTION: SHH 0x100a8b50
 {
 	bool isEIFF = m_iffMode;
@@ -619,7 +619,7 @@ bool TArchiveReadFile::IsFileEIFF() // FUNCTION: SHH 0x100a8b50
 
 
 
-
+// Switches to the chunked EIFF format and enters the chunk that encloses the whole file.
 void TArchiveReadFile::BeginEIFFMode() // FUNCTION: SHH 0x100a8bc0
 {
 
@@ -629,7 +629,7 @@ void TArchiveReadFile::BeginEIFFMode() // FUNCTION: SHH 0x100a8bc0
 	ChunkBegin("EIFF", 0, 0xff, false);
 }
 
-
+// Leaves the chunk that encloses the whole file.
 void TArchiveReadFile::EndEIFFMode() // FUNCTION: SHH 0x100a8ce0
 {
 	ChunkEnd("EIFF");
@@ -667,7 +667,7 @@ void TArchiveReadFile::ChunkBegin(const char* pachId, unsigned int engineVersion
 	TTrivialMemoryPool::PopMemoryPool();
 }
 
-
+// Leaves the innermost chunk and moves to its end, whether or not all of it was read.
 void TArchiveReadFile::ChunkEnd(const char* pachId) // FUNCTION: SHH 0x100ab810
 {
 	ASSERTMSG(m_iffMode, TString("Er, this isn't an IFF file (%s)", GetName()));
@@ -685,21 +685,21 @@ void TArchiveReadFile::ChunkEnd(const char* pachId) // FUNCTION: SHH 0x100ab810
 
 
 
-
+// Returns the number of data bytes in the innermost open chunk, without its header.
 unsigned int TArchiveReadFile::GetCurrentChunkSize() // FUNCTION: SHH 0x100aa740
 {
 	ASSERTMSG(m_ChunkHeadersStack.Length(), TErrorString("There is no current chunk."));
 	return m_ChunkHeadersStack.At(m_ChunkHeadersStack.Length() - 1).sizeOfData;
 }
 
-
+// Treats part of a larger file as a file of its own, `size` bytes long, with the current position as `pos`.
 void TArchiveReadFile::SetFakeSize(int size, int pos) // FUNCTION: SHH 0x100a8cf0
 {
 	m_fakeSize = size;
 	m_fakeOffset = Pos() - pos;
 }
 
-
+// Writes to an open file, which the archive does not close. bReset starts at the beginning of the file.
 TArchiveWriteFile::TArchiveWriteFile(const TStdFileHandle* const& fileHandle, bool bReset) // FUNCTION: SHH 0x100ab030
 {
 	m_fileHandle = fileHandle;
@@ -711,19 +711,19 @@ TArchiveWriteFile::TArchiveWriteFile(const TStdFileHandle* const& fileHandle, bo
 		StdFile::Seek(m_fileHandle, SeekPosStart, 0);
 	}
 }
-
+// Leaves the file open. If a sized block is still open, fills in its size.
 TArchiveWriteFile::~TArchiveWriteFile() // FUNCTION: SHH 0x100ac3a0
 {
 	if (aPosList.Length())
 		SizePop();
 }
 
-
+// Returns the path of the file.
 const char* TArchiveWriteFile::GetName() // FUNCTION: SHH 0x100a8d20
 {
 	return StdFile::GetFilePath(m_fileHandle);
 }
-
+// Returns false: operator<< writes its argument to the file.
 bool TArchiveWriteFile::IsReading() // FUNCTION: SHH 0x100a8d30
 {
 	return false;
@@ -741,7 +741,7 @@ TArchive& TArchiveWriteFile::operator<<(bool& v) // FUNCTION: SHH 0x100a8d40
 	}
 	return *this;
 }
-
+// Writes a 32-bit integer, with its bytes swapped if that is switched on.
 TArchive& TArchiveWriteFile::operator<<(int& v) // FUNCTION: SHH 0x100a8db0
 {
 	if (m_requiresEndianSwap)
@@ -766,7 +766,7 @@ TArchive& TArchiveWriteFile::operator<<(unsigned int& v) // FUNCTION: SHH 0x100a
 		StdFile::Serialize(m_fileHandle, sizeof(v), &v);
 	return *this;
 }
-
+// Writes a single character.
 TArchive& TArchiveWriteFile::operator<<(char& v) // FUNCTION: SHH 0x100a8eb0
 {
 	StdFile::Serialize(m_fileHandle, sizeof(v), &v);
@@ -789,7 +789,7 @@ TArchive& TArchiveWriteFile::operator<<(short& v) // FUNCTION: SHH 0x100a8f10
 		StdFile::Serialize(m_fileHandle, sizeof(v), &v);
 	return *this;
 }
-
+// Writes an unsigned 16-bit integer, with its bytes swapped if that is switched on.
 TArchive& TArchiveWriteFile::operator<<(unsigned short& v) // FUNCTION: SHH 0x100a8f80
 {
 	if (m_requiresEndianSwap)
@@ -802,7 +802,7 @@ TArchive& TArchiveWriteFile::operator<<(unsigned short& v) // FUNCTION: SHH 0x10
 		StdFile::Serialize(m_fileHandle, sizeof(v), &v);
 	return *this;
 }
-
+// Writes a float, with its bytes swapped if that is switched on.
 TArchive& TArchiveWriteFile::operator<<(float& v) // FUNCTION: SHH 0x100a8ff0
 {
 	if (m_requiresEndianSwap)
@@ -815,7 +815,7 @@ TArchive& TArchiveWriteFile::operator<<(float& v) // FUNCTION: SHH 0x100a8ff0
 		StdFile::Serialize(m_fileHandle, sizeof(v), &v);
 	return *this;
 }
-
+// Writes a double, with its eight bytes in reverse order if swapping is switched on.
 TArchive& TArchiveWriteFile::operator<<(double& v) // FUNCTION: SHH 0x100a9080
 {
 	if (m_requiresEndianSwap)
@@ -828,7 +828,7 @@ TArchive& TArchiveWriteFile::operator<<(double& v) // FUNCTION: SHH 0x100a9080
 		StdFile::Serialize(m_fileHandle, sizeof(v), &v);
 	return *this;
 }
-
+// Writes an unsigned 64-bit integer. Unlike the other numbers, its bytes are never swapped.
 TArchive& TArchiveWriteFile::operator<<(unsigned __int64& v) // FUNCTION: SHH 0x100a9110
 {
 	StdFile::Serialize(m_fileHandle, sizeof(v), &v);
@@ -844,7 +844,7 @@ TArchive& TArchiveWriteFile::operator<<(const char* v) // FUNCTION: SHH 0x100a91
 	StdFile::Serialize(m_fileHandle, StrLen(v), const_cast<char*>(v));
 	return *this;
 }
-
+// Writes len bytes as they are, without swapping them.
 void TArchiveWriteFile::Serialize(void* pBuffer, int len) // FUNCTION: SHH 0x100a91a0
 {
 	StdFile::Serialize(m_fileHandle, len, pBuffer);
@@ -868,7 +868,7 @@ bool TArchiveWriteFile::Tag(const char* value) // FUNCTION: SHH 0x100a91c0
 
 
 
-
+// Does nothing; labels are not stored in the file.
 void TArchiveWriteFile::LabelBegin(const char* value) // FUNCTION: SHH 0x100a92a0
 {
 }
@@ -902,8 +902,8 @@ int TArchiveWriteFile::SizePush() // FUNCTION: SHH 0x100ac440
 
 
 
-
-
+// Closes the innermost sized block: goes back to fill in its size and returns to the end. Returns the number of
+// bytes written after the size field.
 int TArchiveWriteFile::SizePop() // FUNCTION: SHH 0x100abba0
 {
 	ASSERTMSG(aPosList.Length(), TString("Read archive pop does not have a push."));
@@ -922,8 +922,8 @@ int TArchiveWriteFile::SizePop() // FUNCTION: SHH 0x100abba0
 
 
 
-
-
+// Writes the "DPND" chunk, which lists the resources that this file needs. The caller's array is not changed,
+// even when bytes are swapped.
 void TArchiveWriteFile::FileDependencies(int& nFileDependency, TEIFFFileDependency*& dFileDependency) // FUNCTION: SHH 0x100aa0c0
 {
 	ASSERTMSG(m_ChunkHeadersPositionStack.Length() == 1, TString("Dependencies should be written as a top-level chunk within the file!"));
@@ -946,7 +946,7 @@ void TArchiveWriteFile::FileDependencies(int& nFileDependency, TEIFFFileDependen
 	ChunkEnd("DPND");
 }
 
-
+// Returns true between BeginEIFFMode() and EndEIFFMode().
 bool TArchiveWriteFile::IsFileEIFF() // FUNCTION: SHH 0x100a9310
 {
 	return m_iffMode;
@@ -967,8 +967,8 @@ void TArchiveWriteFile::EndEIFFMode() // FUNCTION: SHH 0x100aa2f0
 	m_iffMode = false;
 }
 
-
-
+// Starts a chunk: writes its header with the size still 0, for ChunkEnd() to fill in. An engineVersion of -1
+// means the current version; pachId is a four-letter name.
 void TArchiveWriteFile::ChunkBegin(const char* pachId, unsigned int engineVersion, unsigned char uiPlatform, bool bWillContainChunks) // FUNCTION: SHH 0x100accd0
 {
 	if (engineVersion == static_cast<unsigned int>(-1))
@@ -1008,8 +1008,8 @@ void TArchiveWriteFile::ChunkBegin(const char* pachId, unsigned int engineVersio
 }
 
 
-
-
+// Ends the innermost chunk: goes back to fill in the size in its header and returns to the end. The name must
+// be the one given to ChunkBegin().
 void TArchiveWriteFile::ChunkEnd(const char* padhId) // FUNCTION: SHH 0x100abd30
 {
 
@@ -1044,16 +1044,16 @@ void TArchiveWriteFile::ChunkEnd(const char* padhId) // FUNCTION: SHH 0x100abd30
 	m_ChunkHeadersPositionStack.Pop();
 }
 
-
+// Creates a mark without a target; MarkPopLocation() fills in the offset later.
 inline TArchiveMark::TArchiveMark() : m_mark(MARK), m_offset(0) // FUNCTION: SHH 0x100a9510
 {
 }
-
+// Creates a mark that points at the given position in the file.
 inline TArchiveMark::TArchiveMark(unsigned int offset) : m_mark(MARK), m_offset(offset) // FUNCTION: SHH 0x100a9530
 {
 }
 
-
+// Reads a mark and jumps to the position it points at; with `ignore` set, reading goes on after the mark.
 void TArchiveReadFile::MarkSkip(bool ignore) // FUNCTION: SHH 0x100a9550
 {
 	ASSERT(IsReading( ));
@@ -1064,8 +1064,8 @@ void TArchiveReadFile::MarkSkip(bool ignore) // FUNCTION: SHH 0x100a9550
 		StdFile::Seek(m_fileHandle, SeekPosStart, mark.m_offset + m_fakeOffset);
 }
 
-
-
+// Writes an empty mark here and remembers where it is, so that MarkPopLocation() can point it at a later
+// position.
 void TArchiveWriteFile::MarkPushLocation() // FUNCTION: SHH 0x100ac490
 {
 	unsigned int currentFilePos = Pos();
@@ -1073,7 +1073,7 @@ void TArchiveWriteFile::MarkPushLocation() // FUNCTION: SHH 0x100ac490
 	StdFile::Serialize(m_fileHandle, sizeof(mark), &mark);
 	m_markStack.Add(currentFilePos);
 }
-
+// Points the most recent open mark at the current position, so that a reader can skip what lies between.
 void TArchiveWriteFile::MarkPopLocation() // FUNCTION: SHH 0x100ac030
 {
 	ASSERT(m_markStack.Length( ) > 0);
@@ -1087,7 +1087,7 @@ void TArchiveWriteFile::MarkPopLocation() // FUNCTION: SHH 0x100ac030
 }
 
 
-
+// Does nothing and returns false: this archive only counts bytes, so there is no position to move to.
 bool TArchiveGetSize::SeekPosition(int offset) // FUNCTION: SHH 0x100a9630
 {
 	return false;
@@ -1125,8 +1125,8 @@ bool TArchiveGetSize::SeekPosition(int offset) // FUNCTION: SHH 0x100a9630
 
 
 
-
-
+// Returns true when numbers are byte-swapped after reading, because the file was made for a platform with the
+// other byte order.
 inline bool TArchiveReadFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100aafc0
 {
 	return m_requiresEndianSwap;
@@ -1146,12 +1146,12 @@ inline bool TArchiveReadFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x1
 
 
 
-
+// Returns true when numbers are byte-swapped before writing, for a platform with the other byte order.
 inline bool TArchiveWriteFile::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100ab170
 {
 	return m_requiresEndianSwap;
 }
-
+// Starts the chunked EIFF format with the current engine version.
 inline void TArchiveWriteFile::BeginEIFFMode() // FUNCTION: SHH 0x100ab180
 {
 	BeginEIFFMode(Version_GetTech());

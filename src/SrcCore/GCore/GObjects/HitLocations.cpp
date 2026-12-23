@@ -28,7 +28,7 @@ bool THitLocations::MatchTableFlags(unsigned int hitFlags, unsigned int tableFla
 	}
 	return true;
 }
-
+// Returns the flags for a hit location name such as "LEG" or "fhigh", or 0 if the name is unknown.
 unsigned int THitLocations::NameToFlag(const char* pName) // FUNCTION: SHH 0x107037d0
 {
 	if (!*pName)
@@ -58,8 +58,8 @@ unsigned int THitLocations::NameToFlag(const char* pName) // FUNCTION: SHH 0x107
 	return 0;
 }
 
-
-
+// Returns the name that stands for exactly these flags, or null if there is none. Plain locations take
+// precedence over combined ones.
 const char* THitLocations::FlagToName(unsigned int location) // FUNCTION: SHH 0x10703980
 {
 	for (int i = 0; m_hitLocationMember[i].pDesc; ++i)
@@ -76,7 +76,7 @@ const char* THitLocations::FlagToName(unsigned int location) // FUNCTION: SHH 0x
 	return 0;
 }
 
-
+// Lists the plain hit locations that share a flag with the given ones, each name followed by a space.
 TString THitLocations::FlagToNames(unsigned int location) // FUNCTION: SHH 0x10703a10
 {
 	TString names;

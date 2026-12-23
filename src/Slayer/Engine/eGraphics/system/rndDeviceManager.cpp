@@ -132,7 +132,7 @@ bool DummyCollisionCallback(const TVector& srcPos, const TVector& destPos) // FU
 }
 #include "../Geometry/RndGeometry.h"
 
-
+// Asserts that types stored in memory images still have the sizes that existing images rely on.
 void VerifyStructSizesCorrect() // FUNCTION: SHH 0x11145d80
 {
 
@@ -473,14 +473,14 @@ bool TRndDeviceManager::Init(const TRndDeviceManagerParams& params, TRndWindowMa
 	return true;
 }
 
-
+// Queues a renderable for deletion; it is freed once every scene list has let go of it.
 void TRndDeviceManager::AddDeadRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x111476d0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
 	s_pendingDeadList.Add(pRenderable);
 
 }
-
+// Takes queued renderables off their scene lists. EndFrame() frees those that are then on no list.
 void TRndDeviceManager::DeleteDeadRenderables() // FUNCTION: SHH 0x11147740
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
@@ -514,7 +514,7 @@ void TRndDeviceManager::DeleteDeadRenderables() // FUNCTION: SHH 0x11147740
 		s_pendingDeadList.Clear();
 }
 
-
+// Frees the renderables that DeleteDeadRenderables() has taken out of the scene lists.
 static void DeleteDeferredDeadRenderables() // FUNCTION: SHH 0x11147d70 static DeleteDeferredDeadRenderables
 {
 
@@ -536,7 +536,7 @@ static void DeleteDeferredDeadRenderables() // FUNCTION: SHH 0x11147d70 static D
 	deadList.Clear();
 }
 
-
+// Lets the calling thread render. Streaming is synchronized with rendering only when it is the main thread.
 void TRndDeviceManager::SetOwnerThread() // FUNCTION: SHH 0x11147870
 {
 	s_renderThreadID = Threading_GetCurrentThreadId();
@@ -577,7 +577,7 @@ void TRndDeviceManager::SetOwnerThread() // FUNCTION: SHH 0x11147870
 
 }
 
-
+// Opens a frame: frees dead lights and cameras, detaches dead renderables, syncs streaming and movies.
 bool TRndDeviceManager::BeginFrame() // FUNCTION: SHH 0x111478b0
 {
 
@@ -724,7 +724,7 @@ bool TRndDeviceManager::BeginFrame() // FUNCTION: SHH 0x111478b0
 
 }
 
-
+// Sets the length of this frame and advances the renderer's clock by it. The clock restarts on map unload.
 void TRndDeviceManager::SetTimeDeltaMs(float currentTimeDeltaMs) // FUNCTION: SHH 0x11147a90
 {
 	s_currentTimeDeltaMs = currentTimeDeltaMs;
@@ -733,7 +733,7 @@ void TRndDeviceManager::SetTimeDeltaMs(float currentTimeDeltaMs) // FUNCTION: SH
 	s_currentTimeSecs = s_currentTimeMs * 0.001f;
 }
 
-
+// Adds a function that EndFrame() calls. There is room for 3, and a function may be added only once.
 void TRndDeviceManager::AddEndFrameCallback(void (*pCallback)()) // FUNCTION: SHH 0x11147b00
 {
 
@@ -753,7 +753,7 @@ void TRndDeviceManager::AddEndFrameCallback(void (*pCallback)()) // FUNCTION: SH
 	s_EndFrameCallbacks[s_numEndFrameCallbacks] = pCallback;
 	++s_numEndFrameCallbacks;
 }
-
+// Removes an end-of-frame function and closes the gap, but does not lower the callback count.
 void TRndDeviceManager::RemoveEndFrameCallback(void (*pCallback)()) // FUNCTION: SHH 0x11147be0
 {
 
@@ -781,7 +781,7 @@ void TRndDeviceManager::RemoveEndFrameCallback(void (*pCallback)()) // FUNCTION:
 		s_EndFrameCallbacks[i] = (i == RND_MAXENDFRAMECALLBACKS - 1) ? NULL : s_EndFrameCallbacks[i + 1];
 	}
 }
-
+// Frees dead renderables and this frame's temporary memory, then calls the end-of-frame functions.
 bool TRndDeviceManager::EndFrame() // FUNCTION: SHH 0x11147cd0
 {
 	Mem_PushCategory("UNKNOWN", MEMORYGROUP_RENDERER_SYSTEM);
@@ -829,7 +829,7 @@ bool TRndDeviceManager::EndFrame() // FUNCTION: SHH 0x11147cd0
 
 
 
-
+// Does nothing, because there is no separate render thread to wait for.
 static void SyncRenderThreads() // FUNCTION: SHH 0x11147fe0 static SyncRenderThreads
 {
 	// The PC build renders on the calling thread, so there is nothing to synchronise.
@@ -855,7 +855,7 @@ static void SyncRenderThreads() // FUNCTION: SHH 0x11147fe0 static SyncRenderThr
 
 }
 
-
+// Returns true while any renderable still waits for deletion. OnMapUnload() runs frames until there is none.
 bool RenderablesPendingDeletion() // FUNCTION: SHH 0x11147e20
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
@@ -872,14 +872,14 @@ bool RenderablesPendingDeletion() // FUNCTION: SHH 0x11147e20
 	return false;
 }
 
-
+// Tells the movie player that a map was loaded. The movie player ignores that, so this has no effect.
 void TRndDeviceManager::OnMapLoad() // FUNCTION: SHH 0x11147ef0
 {
 	TRndMoviePlayer::OnMapLoad();
 }
 
-
-
+// Releases everything the renderer holds for the current map. It runs empty frames until all queued renderables
+// are deleted, then clears the per-map caches and resets the renderer's clock to 0.
 void TRndDeviceManager::OnMapUnload() // FUNCTION: SHH 0x11147f00
 {
 
@@ -953,7 +953,7 @@ void TRndDeviceManager::OnMapUnload() // FUNCTION: SHH 0x11147f00
 
 }
 
-
+// Entry point of the render thread, which is not used here: it only signals that it ran, and ends.
 unsigned long XboxRenderThread(void* pData) // FUNCTION: SHH 0x11147ff0
 {
 	s_pThreadSync->Set();
@@ -1075,7 +1075,7 @@ unsigned long XboxRenderThread(void* pData) // FUNCTION: SHH 0x11147ff0
 }
 
 
-
+// Entry point of the movie decoding thread, which is not used here: it ends at once.
 unsigned long BinkVideoThread(void* pData) // FUNCTION: SHH 0x11148010
 {
 	return 1;
@@ -1187,8 +1187,8 @@ unsigned long BinkVideoThread(void* pData) // FUNCTION: SHH 0x11148010
 
 }
 
-
-
+// Lets the movie thread finish its current work, then asks it to stop and waits for that. Does nothing here,
+// because no movie thread is ever created.
 void TRndDeviceManager::ShutdownMovieThread() // FUNCTION: SHH 0x11148020
 {
 	if (s_pMovieThreadHandle)
@@ -1261,14 +1261,14 @@ void TRndDeviceManager::ShutdownMovieThread() // FUNCTION: SHH 0x11148020
 
 
 
-
+// Shuts down movie playback and the movie player. The movie thread must have stopped before this.
 void TRndDeviceManager::ShutdownMovieSystem() // FUNCTION: SHH 0x11148080
 {
 	ASSERT(s_bMovieThreadActive == FALSE);
 	TRndPlaybackInterface::Shutdown();
 	TRndMoviePlayer::Shutdown();
 }
-
+// Shuts down all renderer systems and unloads their shaders. Returns false if Init() has not run.
 bool TRndDeviceManager::ShutDown() // FUNCTION: SHH 0x111480d0
 {
 
@@ -1356,9 +1356,9 @@ bool TRndDeviceManager::ShutDown() // FUNCTION: SHH 0x111480d0
 
 
 
-
-
-
+// Returns false from the time OnDeactivate() has released the render targets until OnActivate() is called.
+// BeginFrame() must not run then. The renderer deactivates itself when the Direct3D device was lost or a render
+// target is missing.
 bool TRndDeviceManager::IsActivated() // FUNCTION: SHH 0x11148300
 {
 	return s_bActivated;
@@ -1368,7 +1368,7 @@ bool TRndDeviceManager::IsActivated() // FUNCTION: SHH 0x11148300
 
 }
 
-
+// Returns the size in real pixels of the camera's viewport, or of the screen if it has no viewport.
 void TRndDeviceManager::GetDisplayResolution(float& width, float& height, TRndCamera* pCamera) // FUNCTION: SHH 0x11148310
 {
 	TRectangle viewport;
@@ -1387,7 +1387,7 @@ void TRndDeviceManager::GetDisplayResolution(float& width, float& height, TRndCa
 
 }
 
-
+// Same as GetDisplayResolution(), but in the virtual units that 2D drawing uses at every screen size.
 void TRndDeviceManager::GetCanvasResolution(float& width, float& height, TRndCamera* pCamera) // FUNCTION: SHH 0x111483b0
 {
 	TRectangle viewport;
@@ -1407,7 +1407,7 @@ void TRndDeviceManager::GetCanvasResolution(float& width, float& height, TRndCam
 
 }
 
-
+// Installs the test for whether something blocks the line between two points; no renderer code calls it.
 void TRndDeviceManager::SetRayTraceCallback(bool (*pCallback)(const TVector&, const TVector&)) // FUNCTION: SHH 0x11148470
 {
 	RayTrace = pCallback;
@@ -1420,9 +1420,9 @@ void TRndDeviceManager::SetRayTraceCallback(bool (*pCallback)(const TVector&, co
 
 
 
-
-
-
+// Sets the screen gamma from a slider value between -1 (darkest, gamma 0.7) and 1 (brightest, gamma 4), where 0
+// means gamma 1. Values outside that range are clamped. The new gamma ramp is only queued here; the driver
+// applies it later.
 void TRndDeviceManager::SetGammaAdjustment(float adjNeg1To1) // FUNCTION: SHH 0x11148480
 {
 	if (adjNeg1To1 < -1.0)
@@ -1447,7 +1447,7 @@ void TRndDeviceManager::SetGammaAdjustment(float adjNeg1To1) // FUNCTION: SHH 0x
 	TRndPlatformDriver::m_gammaRampChanged = true;
 	s_lastGammaAdjNeg1To1 = adjNeg1To1;
 }
-
+// Returns the gamma ramp that was set last, even if the driver has not applied it yet.
 void TRndDeviceManager::GetGammaRamp(TRndGammaRamp& output) // FUNCTION: SHH 0x11148570
 {
 	output = TRndPlatformDriver::m_lastGammaRamp;
@@ -1664,8 +1664,8 @@ void TRndDeviceManager::GetGammaRamp(TRndGammaRamp& output) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Loads the shaders of the viewport effects, weather, texture operations, movies, scene agents and all
+// materials except the single texture material, which LoadStartupShaders() has loaded before.
 void TRndDeviceManager::LoadShaders() // FUNCTION: SHH 0x11148590
 {
 	TRndDisplayManager::LoadShaders();
@@ -1714,7 +1714,7 @@ void TRndDeviceManager::LoadShaders() // FUNCTION: SHH 0x11148590
 
 
 }
-
+// Releases all shaders that LoadShaders() loaded.
 void TRndDeviceManager::UnloadShaders() // FUNCTION: SHH 0x11148670
 {
 	TRndDisplayManager::UnloadShaders();
@@ -1763,19 +1763,19 @@ void TRndDeviceManager::UnloadShaders() // FUNCTION: SHH 0x11148670
 
 
 }
-
+// Loads the single texture material's shaders; Init() does this before it loads all others.
 void TRndDeviceManager::LoadStartupShaders() // FUNCTION: SHH 0x11148750
 {
 	TRndMaterial_SingleTexture::LoadShaders();
 }
 
-
+// Releases the shaders that LoadStartupShaders() loaded.
 void TRndDeviceManager::UnloadStartupShaders() // FUNCTION: SHH 0x11148760
 {
 	TRndMaterial_SingleTexture::UnloadShaders();
 }
 
-
+// Does nothing and reports success; shader packs are not built here.
 bool TRndDeviceManager::CreateShaderPak() // FUNCTION: SHH 0x11148770
 {
 	return true;

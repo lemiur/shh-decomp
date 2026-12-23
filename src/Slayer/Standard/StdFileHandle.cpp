@@ -36,7 +36,7 @@ TStdFileHandle TFileHandleMgr::m_pool[32];
 
 
 
-
+// Starts as an unused handle that is in no list.
 TStdFileHandle::TStdFileHandle() // FUNCTION: SHH 0x100b4ac0
 {
 
@@ -49,8 +49,8 @@ TStdFileHandle::TStdFileHandle() // FUNCTION: SHH 0x100b4ac0
 
 
 
-
-
+// Returns true for a handle from AsyncOpen(). Synchronous and memory files have neither id, so for them it is
+// always false.
 bool TStdFileHandle::IsValid() // FUNCTION: SHH 0x100b4b40
 {
 	return m_fileReferenceId != -1 && m_requestId != -1;
@@ -58,8 +58,8 @@ bool TStdFileHandle::IsValid() // FUNCTION: SHH 0x100b4b40
 
 
 
-
-
+// Clears the handle for its next use and gives its unpacking buffer back to the pool. An open file is not
+// closed.
 void TStdFileHandle::Reset() // FUNCTION: SHH 0x100b4b80 // The field stores agree, but the retail frame reserves twenty additional bytes.
 {
 	m_syncFullPath[0] = 0;
@@ -103,14 +103,14 @@ void TStdFileHandle::Reset() // FUNCTION: SHH 0x100b4b80 // The field stores agr
 
 
 
-
+// Does nothing but mark the pool as not set up; the first RequestHandle() sets it up.
 TFileHandleMgr::TFileHandleMgr() : m_bInitialized(false) // FUNCTION: SHH 0x100b4ce0
 {
 
 }
 
-
-
+// Puts all 32 handles of the pool into the free list. By mistake, the loop also writes the back link of one
+// entry past the end of the pool.
 void TFileHandleMgr::InitializePool() // FUNCTION: SHH 0x100b4d00
 {
 	ASSERT(!m_bInitialized);
@@ -132,8 +132,8 @@ void TFileHandleMgr::InitializePool() // FUNCTION: SHH 0x100b4d00
 
 
 
-
-
+// Takes a handle from the pool. When all 32 are in use, logs the paths of the open files, asserts and returns
+// null.
 const TStdFileHandle* TFileHandleMgr::RequestHandle() // FUNCTION: SHH 0x100b4dd0
 {
 	if (!m_bInitialized)
@@ -169,7 +169,7 @@ const TStdFileHandle* TFileHandleMgr::RequestHandle() // FUNCTION: SHH 0x100b4dd
 
 
 
-
+// Clears a handle and puts it back into the pool. The caller must have closed the file already.
 void TFileHandleMgr::ReleaseHandle(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b4f00
 {
 	TStdFileHandle* pHandle = const_cast<TStdFileHandle*>(fileHandle);
@@ -177,7 +177,7 @@ void TFileHandleMgr::ReleaseHandle(const TStdFileHandle* fileHandle) // FUNCTION
 	MoveToFreeList(pHandle);
 
 }
-
+// Returns a free 64 KB buffer for unpacked data. Asserts when more than eight are needed at the same time.
 unsigned char* TFileHandleMgr::AllocUncompressedBlock() // FUNCTION: SHH 0x100b4f30
 {
 
@@ -203,7 +203,7 @@ unsigned char* TFileHandleMgr::AllocUncompressedBlock() // FUNCTION: SHH 0x100b4
 	block->m_inUse = true;
 	return block->m_data;
 }
-
+// Marks a buffer as free for the next compressed file; its memory is kept.
 void TFileHandleMgr::FreeUncompressedBlock(unsigned char* data) // FUNCTION: SHH 0x100b5080
 {
 	for (int i = 0; i < m_uncompressedBlocks.Length(); ++i)
@@ -218,7 +218,7 @@ void TFileHandleMgr::FreeUncompressedBlock(unsigned char* data) // FUNCTION: SHH
 
 	ASSERTMSG(FALSE, TString("Block not found in uncompressed list."));
 }
-
+// Takes the handle off the front of the free list and puts it at the front of the active list.
 void TFileHandleMgr::MoveToActiveList(TStdFileHandle* pHandle) // FUNCTION: SHH 0x100b5210
 {
 	if (m_pFreeList == pHandle)
@@ -232,7 +232,7 @@ void TFileHandleMgr::MoveToActiveList(TStdFileHandle* pHandle) // FUNCTION: SHH 
 
 
 }
-
+// Takes the handle out of the active list and puts it at the front of the free list.
 void TFileHandleMgr::MoveToFreeList(TStdFileHandle* pHandle) // FUNCTION: SHH 0x100b5270
 {
 	if (pHandle->m_pPrev)

@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// A normal-mapped surface that looks up its diffuse and specular light response in two BRDF textures.
 struct TRndMaterial_NormalMapWithBRDF : public TRndMaterial
 {
 private:
@@ -32,7 +32,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_NormalMapWithBRDF::GetVersion() { return 1; } // FUNCTION: SHH 0x110bec30
 
 #endif

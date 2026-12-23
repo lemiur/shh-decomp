@@ -57,21 +57,21 @@ struct TMatrix4 {
 void Matrix4Transform(TVector* pDst, const TMatrix4* pMtx, const TVector* pSrc);
 void Matrix4Mul(TMatrix4* pResult, const TMatrix4* pLeft, const TMatrix4* pRight);
 void Matrix4Inverse(TMatrix4* pResult, const TMatrix4* pMatrix);
-
+// Combines two transforms: the result applies this one first and then mat.
 inline TMatrix4 TMatrix4::operator*(const TMatrix4& mat) const
 {
 	TMatrix4 result;
 	Matrix4Mul(&result, this, &mat);
 	return result;
 }
-
+// Appends another transform: the result applies the old value first and then p.
 __forceinline TMatrix4& TMatrix4::operator*=(const TMatrix4& p)
 {
 	TMatrix4 tmp(*this);
 	Matrix4Mul(this, &tmp, &p);
 	return *this;
 }
-
+// Transforms a point, including the translation.
 inline TVector TMatrix4::operator*(const TVector& vec) const
 {
 	TVector result;
@@ -111,7 +111,7 @@ inline void TMatrix4::Set(const TMatrix3& pMat, const TVector& pLoc)
 	rz = pMat.rz;
 	rl = pLoc;
 }
-
+// Resets the matrix to no rotation, no scale and no translation.
 inline void TMatrix4::Identity()
 {
 	rx.Set(1.0f, 0.0f, 0.0f);
@@ -119,14 +119,14 @@ inline void TMatrix4::Identity()
 	rz.Set(0.0f, 0.0f, 1.0f);
 	rl.Set(0.0f, 0.0f, 0.0f);
 }
-
+// Resets the matrix to no rotation and no scale.
 inline void TMatrix3::Identity() // FUNCTION: SHH 0x1021bed0
 {
 	rx.Set(1.0f, 0.0f, 0.0f);
 	ry.Set(0.0f, 1.0f, 0.0f);
 	rz.Set(0.0f, 0.0f, 1.0f);
 }
-
+// Makes the axes perpendicular and of length 1 again. X keeps its direction; the translation is unchanged.
 inline void TMatrix4::Normalize()
 {
 	rx.Normalize();
@@ -136,7 +136,7 @@ inline void TMatrix4::Normalize()
 	TVector yAxis = rz % rx;
 	ry = yAxis;
 }
-
+// Passes the three axis vectors through the archive.
 inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // FUNCTION: SHH 0x110201f0
 {
 	archive.LabelBegin("TMatrix3");
@@ -144,7 +144,7 @@ inline TArchive& operator<<(TArchive& archive, TMatrix3& matrix) // FUNCTION: SH
 	archive.LabelEnd();
 	return archive;
 }
-
+// General inverse and equation solver for 3x3 matrices that are not pure rotations.
 struct TMatrix3Methods
 {
 	static bool BuildInverse(const TMatrix3& in, TMatrix3& tmInverse);
@@ -170,7 +170,7 @@ bool Matrix4InterpolateScaled(TMatrix4& dst, const TMatrix4& from, const TMatrix
 void Matrix4LookAt(TMatrix4& mOut, const TVector& vEyeLoc, const TVector& vAtLoc, const TVector& vUp);
 void Matrix3Construct(TMatrix3& dst, float xRot, float yRot, float zRot);
 void Matrix4Construct(TMatrix4& dst, float xRot, float yRot, float zRot, const TVector& translation);
-
+// Passes the three axis vectors and the translation through the archive.
 inline TArchive& TMatrix4::Serialize(TArchive& archive) // FUNCTION: SHH 0x100d0dd0
 {
 	archive.LabelBegin("TMatrix4");
@@ -181,7 +181,7 @@ inline TArchive& TMatrix4::Serialize(TArchive& archive) // FUNCTION: SHH 0x100d0
 	archive.LabelEnd();
 	return archive;
 }
-
+// Lets a matrix be used with the archive's << operator; see Serialize().
 inline TArchive& operator<<(TArchive& archive, TMatrix4& matrix) // FUNCTION: SHH 0x100d0ed0
 {
 	return matrix.Serialize(archive);
@@ -191,7 +191,7 @@ namespace opt
 {
 	template <> struct IsPOD<TMatrix4> : public detail::IsPODTrue {};
 }
-
+// Returns true only if all elements are exactly equal. Unlike Matrix4Equals(), it ignores the padding.
 inline bool TMatrix4::operator==(const TMatrix4& src) const
 {
 	if (rx != src.rx)
@@ -204,14 +204,14 @@ inline bool TMatrix4::operator==(const TMatrix4& src) const
 		return false;
 	return true;
 }
-
+// Multiplies the length of each axis by the matching component of vSrc.
 inline void TMatrix3::InsertScale(const TVector& vSrc) // FUNCTION: SHH 0x107af350
 {
 	rx *= vSrc.x;
 	ry *= vSrc.y;
 	rz *= vSrc.z;
 }
-
+// Multiplies the length of each axis by the matching component of vSrc. The translation is not scaled.
 inline void TMatrix4::InsertScale(const TVector& vSrc)
 {
 	Get_Matrix3()->InsertScale(vSrc);

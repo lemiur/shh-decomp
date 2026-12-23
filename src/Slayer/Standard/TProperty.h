@@ -67,7 +67,7 @@ protected:
 	virtual TProperty* GetFirstProperty(); // vtbl slot 36, tproperty.cpp:41
 	virtual void SetFirstProperty(TProperty* pProperty); // vtbl slot 37, tproperty.cpp:49
 }; // sizeof 0x28
-
+// A property that contains other properties, such as a struct shown as an expandable group.
 struct TProperty_GroupInterface : public TProperty
 {
 	RTTI_DECLARE_NO_ID(TProperty_GroupInterface, TProperty)
@@ -76,7 +76,7 @@ struct TProperty_GroupInterface : public TProperty
 	int nCreatedLine;
 	TArray<TProperty*> dChild;
 	bool m_bDestroyChildren;
-
+	// Starts as an empty group that will not delete its children.
 	TProperty_GroupInterface() { pCreatedFile = 0; nCreatedLine = 0; m_bDestroyChildren = false; } // FUNCTION: SHH 0x100f51e0 // The original-unit byte and referent check is pending.
 	TProperty_GroupInterface(const char* _file, int _line) { pCreatedFile = _file; nCreatedLine = _line; m_bDestroyChildren = false; }
 	virtual ~TProperty_GroupInterface() { if (m_bDestroyChildren) ClearAndDelete(dChild); }
@@ -108,12 +108,12 @@ struct TPropertyInstanceInfo {
 	TPropertyInstanceInfo(TProperty* _pParent, void* _aPropertyDataPtr); // tproperty.h:610
 	TPropertyInstanceInfo();
 }; // sizeof 0x8
-
+// Remembers a parent property and the start address of the data that its children describe.
 inline TPropertyInstanceInfo::TPropertyInstanceInfo(TProperty* _pParent, void* _aPropertyDataPtr)
 	: pParent(_pParent), aPropertyDataPtr(_aPropertyDataPtr)
 {
 }
-
+// Creates and destroys the data object behind one of the choices of a controller property.
 struct TControllerHandler
 {
 	void* (*aConstructor)();
@@ -125,7 +125,7 @@ struct TControllerHandler
 	TControllerHandler(const TControllerHandler& aControllerHandler)
 		: aConstructor(aControllerHandler.aConstructor), aDestructor(aControllerHandler.aDestructor) {}
 };
-
+// Name and handler of one choice of a controller property.
 struct TControllerItemData
 {
 	const char* pszDesc;
@@ -148,42 +148,42 @@ protected: friend struct TProperty_Controller;
 	TTrait m_nTrait; /* +0x000 */
 	TData* m_pData; /* +0x004 */
 }; // sizeof 0x8
-
+// Starts with no choice made: trait -1 and no data.
 template <class TTrait, class TData>
 inline TControllerInterface<TTrait, TData>::TControllerInterface()
 	: m_nTrait(static_cast<TTrait>(-1)), m_pData(0)
 {
 }
-
+// Does not delete the data; TProperty_Controller does that when the choice changes.
 template <class TTrait, class TData>
 inline TControllerInterface<TTrait, TData>::~TControllerInterface()
 {
 }
-
+// Returns the index of the current choice, or -1 when nothing has been chosen.
 template <class TTrait, class TData>
 inline TTrait TControllerInterface<TTrait, TData>::GetTrait()
 {
 	return m_nTrait;
 }
-
+// Const version of the accessor above.
 template <class TTrait, class TData>
 inline TTrait TControllerInterface<TTrait, TData>::GetTrait() const
 {
 	return m_nTrait;
 }
-
+// Returns the data object of the current choice, which may be null.
 template <class TTrait, class TData>
 inline TData* TControllerInterface<TTrait, TData>::GetData()
 {
 	return m_pData;
 }
-
+// Const version of the accessor above.
 template <class TTrait, class TData>
 inline TData* TControllerInterface<TTrait, TData>::GetData() const
 {
 	return m_pData;
 }
-
+// Base for data that can refer to other objects. By default it holds no references.
 struct TRefLinkBase
 {
 
@@ -261,7 +261,7 @@ inline void TProperty_GroupInterface::SetString(const TString&, void* const, sho
 
 
 
-
+// Asserts and returns -1: a plain property is not a list. List properties override this.
 inline int TProperty::AddItem(void* const, void* const) // FUNCTION: SHH 0x100c79b0
 {
 	ASSERTMSG(false, TString("TProperty - not a list!"));
@@ -317,7 +317,7 @@ protected:
 
 
 
-
+// Appends an item to the list, gives it the default value for that position and returns its index.
 template <class TClass, class TData, class TBase, class TValue>
 inline int TPropertyTemplateBase<TClass, TData, TBase, TValue>::AddItem(void* const aPropertyDataPtr, void* const aPropertyDataPtrDefault)
 {
@@ -344,7 +344,7 @@ inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::SetToDefault(vo
 }
 
 
-
+// Reads or writes the whole list when the property is a list and the index is -1, otherwise a single item.
 template <class TClass, class TData, class TBase, class TValue>
 inline void TPropertyTemplateBase<TClass, TData, TBase, TValue>::Serialize(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex)
 {
@@ -379,7 +379,7 @@ inline TArray<TData>& TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetLi
 	ASSERT(aPropertyDataPtr);
 	return *static_cast<TDataArray*>(this->GetPropertyDataPtr(aPropertyDataPtr));
 }
-
+// Returns the field itself, or the item at the given index when the property is a list.
 template <class TClass, class TData, class TBase, class TValue>
 inline TData& TPropertyTemplateBase<TClass, TData, TBase, TValue>::GetData(void* const aPropertyDataPtr, short nArrayIndex) const {
 	ASSERT(aPropertyDataPtr);
@@ -415,7 +415,7 @@ inline bool TPropertyTemplateBase<TClass, TData, TBase, TValue>::IsEqualItem(voi
 
 
 
-
+// Asserts and returns 0: a plain group is not a list. TProperty_GroupList overrides this.
 inline int TProperty_GroupInterface::GetListLength(void* const aPropertyDataPtr) const // FUNCTION: SHH 0x100d6400
 {
 	ASSERTMSG(false, TString("TPropertyGroup - not a list!"));
@@ -479,7 +479,7 @@ protected:
 		TProperty_GroupInterface::ConstrainItem(GetPropertyDataPtrForItem(aPropertyDataPtr, nArrayIndex));
 	}
 };
-
+// Supplies the create and delete callbacks for a controller choice of type T.
 template <class T>
 struct TControllerItemInterface
 {
@@ -513,14 +513,14 @@ struct TControllerItemInterface
 
 
 
-
+// Common base of the properties for data that has its own serialization and can't be edited as text.
 struct TProperty_DataInterface : public TProperty {
 	RTTI_DECLARE_NO_ID(TProperty_DataInterface, TProperty)
 };
 
 
-
-
+// Property for a T stored inside the object. It saves the data through T::Serialize() and passes reference
+// queries on to it.
 template <class T>
 struct TProperty_Data : public TProperty_DataInterface {
 	RTTI_DECLARE_NO_ID(TProperty_Data, TProperty_DataInterface)
@@ -533,7 +533,7 @@ struct TProperty_Data : public TProperty_DataInterface {
 
 	virtual unsigned int GetPropType() const { return eptData; }
 	virtual const char* GetPropTypeName() const { return "Data"; }
-
+	// Only warns: this kind of data has no text form to set it from.
 	virtual void SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) { Warning(WARNING_LevelDesign, TString("Unable to set property %s because it is a Generic Data", pszDesc)); } // FUNCTION: SHH 0x107670a0
 	virtual TString GetString(void* const aPropertyDataPtr, short nArrayIndex) const { return "{ Data! }"; }
 
@@ -558,7 +558,7 @@ protected:
 
 
 
-
+// Property for a T that the object points to. A null pointer simply holds no references.
 template <class T>
 struct TProperty_DataPtr : public TProperty_DataInterface {
 	RTTI_DECLARE_NO_ID(TProperty_DataPtr, TProperty_DataInterface)

@@ -22,8 +22,8 @@ inline TRndColor& TRndVisualHintP_Texture::GetTextureReadMask()
 
 
 
-
-
+// Starts with white multipliers, black subsurface and bruise colors, and no rim light. The specular powers are
+// only set by loading.
 TRndMaterial_LerpMaskSkin::TRndMaterial_LerpMaskSkin() // FUNCTION: SHH 0x110aaed0
 {
 	m_type = RND_MATERIAL_LERPMASKSKIN;
@@ -68,11 +68,11 @@ TRndMaterial_LerpMaskSkin::TRndMaterial_LerpMaskSkin() // FUNCTION: SHH 0x110aae
 
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_LerpMaskSkin::~TRndMaterial_LerpMaskSkin() // FUNCTION: SHH 0x110ab2f0
 {
 }
-
+// Loads the "M_LMASKSKIN" shaders, with separate ones for the alpha-tested shadow and depth passes.
 void TRndMaterial_LerpMaskSkin::LoadShaders() // FUNCTION: SHH 0x110ab310
 {
 	LOAD_MASK_MATERIAL_SHADERS("M_LMASKSKIN", "M_LMASKSKIN_S", "M_LMASKSKIN_ZPP");
@@ -86,14 +86,14 @@ void TRndMaterial_LerpMaskSkin::LoadShaders() // FUNCTION: SHH 0x110ab310
 
 
 
-
+// Drops one reference to the skin shaders and releases them with the last one.
 void TRndMaterial_LerpMaskSkin::UnloadShaders() // FUNCTION: SHH 0x110ac140
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the skin settings of both layers. Most of layer 2 is turned into differences from layer 1; the shader
+// adds them back for all but the transmission color. The shadow bias and fade in the file are overruled.
 void TRndMaterial_LerpMaskSkin::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110ac340
 {
 
@@ -319,10 +319,10 @@ void TRndMaterial_LerpMaskSkin::LoadFromArchive(TArchive& archive, bool ignoreTe
 
 
 
-
-
-
-
+// Makes this the active material and passes the skin settings to the shader: bruise, subsurface, rim and
+// transmission colors, and a fixed shadow bias and fade. The second specular power is already a difference from
+// the first here, but is still raised to at least 1. Shadow and depth passes keep only the textures that supply
+// their alpha.
 void TRndMaterial_LerpMaskSkin::Enable() // FUNCTION: SHH 0x110ad0a0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -401,7 +401,7 @@ void TRndMaterial_LerpMaskSkin::Enable() // FUNCTION: SHH 0x110ad0a0
 		}
 	}
 }
-
+// Sets the object's opaque and depth pre-pass flags to suit this material.
 void TRndMaterial_LerpMaskSkin::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110adad0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -409,7 +409,7 @@ void TRndMaterial_LerpMaskSkin::AttachToRenderable(TRndRenderable* pRenderable) 
 
 
 
-
+// Does nothing; the object keeps the flags from AttachToRenderable().
 void TRndMaterial_LerpMaskSkin::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110adaf0
 {
 }
@@ -478,9 +478,9 @@ void TRndMaterial_LerpMaskSkin::DetachFromRenderable(TRndRenderable* pRenderable
 
 
 
-
-
-
+// Applies the object's hints and returns the light counts to use. The material's own mask is bound first, so a
+// mask that a texture hint gave to the last object does not carry over. Also passes on the shadow fade values
+// of the active projectors; a hint's choice of mask channel is overruled.
 inline void TRndMaterial_LerpMaskSkin::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110ae910
 {
 	if (m_pTextures)
@@ -500,7 +500,7 @@ inline void TRndMaterial_LerpMaskSkin::ProcessVisualHints(TRndRenderable* pRende
 		shadowAttenuationParams[i] = TRndMaterial::s_lightShadowAttenuationFactors[i];
 	TRndDriver::SetPixelShaderConstant(124, &shadowAttenuationParams[0].x, 0, 5, 1);
 }
-
+// Binds the material's mask, or the textures from the object's hints, for alpha-tested shadow and depth passes.
 inline void TRndMaterial_LerpMaskSkin::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b0030
 {
 	if (m_pTextures)
@@ -529,7 +529,7 @@ inline void TRndMaterial_LerpMaskSkin::ProcessVisualHintsShadowPass(TRndRenderab
 
 	TRndDriver::SetPixelShaderConstant(110, &m_textureReadMask.r, 0, 1, 1);
 }
-
+// Draws skin in the current render pass; texture hints also apply in the alpha-tested shadow and depth passes.
 void TRndMaterial_LerpMaskSkin::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110adb00
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

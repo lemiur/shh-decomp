@@ -26,7 +26,7 @@ struct TRndRadianceColour
 	const TRndColor GetRGB();
 	void operator*=(const float);
 };
-
+// Whole-number position of a sample in the radiance grid.
 struct TRndNodeCoord
 {
 	int m_x;
@@ -102,14 +102,14 @@ struct TRndRadiance
 	~TRndRadiance();
 	void LoadFromArchive(TArchive& archive);
 };
-
+// Packs a colour into 5 bits per channel; values above 1 are cut to 1, negative ones are not caught.
 inline void TRndRadianceColour::SetColor(float r, float g, float b) // FUNCTION: SHH 0x110f2da0
 {
 	m_r = static_cast<unsigned char>(r >= 1.0 ? 31.0 : r * 31.0);
 	m_g = static_cast<unsigned char>(g >= 1.0 ? 31.0 : g * 31.0);
 	m_b = static_cast<unsigned char>(b >= 1.0 ? 31.0 : b * 31.0);
 }
-
+// Gives all six directions the same colour.
 inline TRndRadianceNode::TRndRadianceNode(const TRndColor& col) // FUNCTION: SHH 0x110f3050
 {
 	for (unsigned int i = 0; i < 6; ++i)
@@ -131,7 +131,7 @@ inline TRndRadianceNode::TRndRadianceNode(const TRndColor& col) // FUNCTION: SHH
 
 
 
-
+// Leaves the colour unset.
 inline TRndRadianceColourHiRes::TRndRadianceColourHiRes() // FUNCTION: SHH 0x110f25b0
 {
 }
@@ -139,14 +139,14 @@ inline TRndRadianceColourHiRes::TRndRadianceColourHiRes() // FUNCTION: SHH 0x110
 
 
 
-
+// Unpacks a 5-bit colour to floats between 0 and 1.
 inline TRndRadianceColourHiRes::TRndRadianceColourHiRes(const TRndRadianceColour& col) // FUNCTION: SHH 0x110f2a30
 {
 	m_r = static_cast<float>(col.m_r) / 31.0;
 	m_g = static_cast<float>(col.m_g) / 31.0;
 	m_b = static_cast<float>(col.m_b) / 31.0;
 }
-
+// Blends two colours: a weight of 0 gives col1, a weight of 1 gives col2.
 inline TRndRadianceColourHiRes::TRndRadianceColourHiRes(const TRndRadianceColourHiRes& col1, const TRndRadianceColourHiRes& col2, const float weight) // FUNCTION: SHH 0x110f2be0
 {
 	m_r = (col2.m_r - col1.m_r) * weight + col1.m_r;
@@ -156,14 +156,14 @@ inline TRndRadianceColourHiRes::TRndRadianceColourHiRes(const TRndRadianceColour
 
 
 
-
+// Scales all three colour channels.
 inline void TRndRadianceColourHiRes::operator*=(const float scale) // FUNCTION: SHH 0x110f2870
 {
 	m_r *= scale;
 	m_g *= scale;
 	m_b *= scale;
 }
-
+// Adds another colour, without an upper limit.
 inline void TRndRadianceColourHiRes::operator+=(const TRndRadianceColourHiRes& col) // FUNCTION: SHH 0x110f2740
 {
 	m_r += col.m_r;
@@ -183,7 +183,7 @@ inline void TRndRadianceColourHiRes::operator+=(const TRndRadianceColourHiRes& c
 
 
 
-
+// Gives all six directions the same colour and no sunlight.
 inline TRndRadianceNodeHiRes::TRndRadianceNodeHiRes(const TRndColor& col) // FUNCTION: SHH 0x110f25d0
 {
 	m_sunLightAmount = 0.0f;
@@ -232,7 +232,7 @@ inline TRndRadianceNodeHiRes::TRndRadianceNodeHiRes(const TRndColor& col) // FUN
 
 
 
-
+// Adds the light of another sample, direction by direction, and its sunlight amount.
 inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator+=(const TRndRadianceNodeHiRes& node) // FUNCTION: SHH 0x110f26c0
 {
 	m_sunLightAmount += node.m_sunLightAmount;
@@ -244,7 +244,7 @@ inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator+=(const TRndRadian
 
 
 
-
+// Divides the light and the sunlight amount by val, to turn a sum of samples into an average.
 inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator/=(const float val) // FUNCTION: SHH 0x110f27d0
 {
 	float scale = 1.0 / val;
@@ -258,7 +258,7 @@ inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator/=(const float val)
 
 
 
-
+// Unpacks a stored sample. The sunlight amount (0 to 1) is spread over the spare bits of the last five colours.
 inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator=(const TRndRadianceNode& node) // FUNCTION: SHH 0x110f28f0
 {
 	unsigned char sunlight = node.m_light[1].m_bit;
@@ -277,14 +277,14 @@ inline TRndRadianceNodeHiRes& TRndRadianceNodeHiRes::operator=(const TRndRadianc
 
 
 
-
+// Blends two samples, sunlight included: a weight of 0 gives node1, a weight of 1 gives node2.
 inline TRndRadianceNodeHiRes::TRndRadianceNodeHiRes(const TRndRadianceNodeHiRes& node1, const TRndRadianceNodeHiRes& node2, const float weight) // FUNCTION: SHH 0x110f2af0
 {
 	m_sunLightAmount = (node2.m_sunLightAmount - node1.m_sunLightAmount) * weight + node1.m_sunLightAmount;
 	for (unsigned int i = 0; i < 6; ++i)
 		m_light[i] = TRndRadianceColourHiRes(node1.m_light[i], node2.m_light[i], weight);
 }
-
+// Converts to an engine colour with full alpha.
 inline const TRndColor TRndRadianceColourHiRes::GetRGB()
 {
 	return TRndColorConvert(m_r, m_g, m_b, 1.0f);

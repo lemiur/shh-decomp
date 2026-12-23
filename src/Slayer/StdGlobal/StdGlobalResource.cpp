@@ -50,7 +50,7 @@ enum { PACKED_ASSET_PAD_BYTES = 2048, RESOURCE_KEY_GROUP_SHIFT = 24, MAX_SEGMENT
 
 
 
-
+// Start of a .pak file. The entry table follows it.
 struct TPakFileHeader
 {
 	char header[4]; unsigned int version; unsigned int numFiles; unsigned int pad;
@@ -115,7 +115,7 @@ static const char* s_pakFlagNames[] = { "PreCached", "PC", "X360", "PS3", "Compr
 
 
 static TArray<TString> s_looseAssetOnlyFiles; // GLOBAL: SHH 0x11df3a10
-
+// Drops the mips of a texture that exceed the size limit, in the header only. Returns the smaller file size.
 int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // FUNCTION: SHH 0x10f11d20
 {
 	bool bAutoDownRes = IStandard->base.pIF->pDynamicParams->AutoDownResTextures > 0;
@@ -201,7 +201,7 @@ int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // FUNCTI
 	return nSize;
 }
 
-
+// Returns true for a texture that is not compressed. Flag 0x4000 marks files compressed for the Xbox 360.
 bool ShouldApplyDownRes(TResource_Base& resource) // FUNCTION: SHH 0x10f120a0
 {
 	if (resource.GetType() == RESOURCETYPE_TEXTURE &&
@@ -324,8 +324,8 @@ bool ShouldApplyDownRes(TResource_Base& resource) // FUNCTION: SHH 0x10f120a0
 
 
 
-
-
+// Returns the memory report category for a resource type. Only animations, Havok collision, Havok data and
+// skinned models have one of their own.
 EUntrackedMemCat TResourceManager::GetUntrackedCategory(unsigned int resType) // FUNCTION: SHH 0x10f120e0
 {
 	switch (resType)
@@ -342,7 +342,7 @@ EUntrackedMemCat TResourceManager::GetUntrackedCategory(unsigned int resType) //
 		return UNTRACKED_Uncategorized;
 	}
 }
-
+// Names a resource type for the memory report, which passes a category instead and so always gets "Unknown".
 const char* TResourceManager::GetUntrackedCategoryName(unsigned int resType) // FUNCTION: SHH 0x10f12150
 {
 	switch (resType)
@@ -362,7 +362,7 @@ const char* TResourceManager::GetUntrackedCategoryName(unsigned int resType) // 
 
 
 
-
+// Reads the header of a texture from its own file on disk. Returns false if the file can't be opened or read.
 bool Report_LoadTextureHeader(const TResource_Base& res, TSYTImageHeader& header) // FUNCTION: SHH 0x10f121c0
 {
 	TFileName path;
@@ -379,8 +379,8 @@ bool Report_LoadTextureHeader(const TResource_Base& res, TSYTImageHeader& header
 	return bSuccess;
 }
 
-
-
+// Requests every asset listed in global_resources.cfg. A line holds a file name, which may contain '*', and
+// optional flags such as "resourceflag_streaming". Does nothing when the game runs from pak files.
 void TResourceManager::PreCacheGlobalResources() // FUNCTION: SHH 0x10f122b0
 {
 	if (IsPackMode())
@@ -481,12 +481,12 @@ void TResourceManager::PreCacheGlobalResources() // FUNCTION: SHH 0x10f122b0
 
 
 
-
+// Starts the phase in which resources can be requested; DonePreCaching() ends it.
 void TResourceManager::BeginPreCaching() // FUNCTION: SHH 0x10f12940
 {
 	m_isPrecaching = true;
 }
-
+// Ends the precache phase: sets up streaming, writes pak files if asked to, and loads the requested resources.
 void TResourceManager::DonePreCaching() // FUNCTION: SHH 0x10f12960
 {
 
@@ -545,7 +545,7 @@ void TResourceManager::DonePreCaching() // FUNCTION: SHH 0x10f12960
 	LoadAllResources(false);
 
 }
-
+// Turns a missing streaming material or texture into a global resource. Aborts for any other type.
 void TResourceManager::HandleMissingStreamingResource(const TIDString filename, unsigned int type, unsigned int& flags, int& streamGroup) // FUNCTION: SHH 0x10f12b00
 {
 
@@ -576,7 +576,7 @@ void TResourceManager::HandleMissingStreamingResource(const TIDString filename, 
 
 }
 
-
+// Requests every file a resource depends on and warns about missing ones. Skips resources from a pak file.
 void TResourceManager::PreCacheDependencies(TResource_Base& resource) // FUNCTION: SHH 0x10f12db0
 {
 	if (resource.m_pakFilePos)
@@ -660,8 +660,8 @@ void TResourceManager::PreCacheDependencies(TResource_Base& resource) // FUNCTIO
 
 
 
-
-
+// Looks up a registered resource by name and type: first the global one, then, with streaming enabled, the one
+// in the current stream group. Returns NULL if there is none; nothing is loaded.
 TResource_Base* TResourceManager::FindResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f13230
 {
 	TResource_Base* pResult = 0;
@@ -713,8 +713,8 @@ TResource_Base* TResourceManager::FindResource(const TIDString& filename, unsign
 
 
 
-
-
+// Appends a batch of resources to the table and enters them in the lookup. The lookup points at the caller's
+// array, not at the copies in the table, so that array has to stay alive.
 void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources) // FUNCTION: SHH 0x10f13350
 {
 	if (m_numResources + dBatchResources.Length() >= MAX_RESOURCES)
@@ -743,8 +743,8 @@ void TResourceManager::AddResourceBatch(TArray<TResource_Base>& dBatchResources)
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
-
+// Registers a new resource without loading it. With streaming enabled, a sector, model, material or texture
+// inside a stream group is marked for streaming. Aborts when the table of 10000 is full.
 TResource_Base* TResourceManager::AddResource(const TIDString& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f13530
 {
 	if (m_numResources >= MAX_RESOURCES)
@@ -965,9 +965,9 @@ TResource_Base* TResourceManager::AddResource(const TIDString& filename, unsigne
 
 
 
-
-
-
+// Returns the table entry of a resource and registers it if it is not known yet. The data is not loaded by this
+// call. Returns NULL for an empty name, or for a resource missing from the pak files when the game runs from
+// them.
 TResource_Base* TResourceManager::GetResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f14030
 {
 	if (filename.IsEmpty())
@@ -1055,7 +1055,7 @@ TResource_Base* TResourceManager::GetResource(const TIDString& filename, unsigne
 
 
 
-
+// Marks a resource as disabled, so Lock() no longer loads it. Unknown names are ignored.
 void TResourceManager::DisableResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f14430
 {
 	TResource_Base* pResource = FindResource(filename, type);
@@ -1064,7 +1064,7 @@ void TResourceManager::DisableResource(const TIDString& filename, unsigned int t
 }
 
 
-
+// Marks a resource as disabled, so Lock() no longer loads it. Data already in memory stays.
 void TResourceManager::DisableResource(TResource_Base* pResource) // FUNCTION: SHH 0x10f14470
 {
 	ASSERT(pResource);
@@ -1078,7 +1078,7 @@ void TResourceManager::DisableResource(TResource_Base* pResource) // FUNCTION: S
 
 
 
-
+// Disables every resource whose loaded data is at this address. A NULL address matches nothing.
 void TResourceManager::DisableResource(void* pData) // FUNCTION: SHH 0x10f144c0
 {
 	for (unsigned int i = 0; i < m_numResources; ++i)
@@ -1088,13 +1088,13 @@ void TResourceManager::DisableResource(void* pData) // FUNCTION: SHH 0x10f144c0
 	}
 }
 
-
-
+// Registers a resource for loading by its file name, ignoring the path and the extension. Returns NULL if it is
+// missing from the pak files.
 TResource_Base* TResourceManager::PreCache(const TFileName& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f14530
 {
 	return PreCache(TIDString(filename.GetFile(REMOVE_EXT)), type, flags);
 }
-
+// Reports a resource and its dependencies to SlayEd's cache: sectors, models, materials and textures only.
 void TResourceManager::RecursiveSendDependenciesToSlayEd(const TIDString& filename, unsigned int type, int nDepth) // FUNCTION: SHH 0x10f145b0
 {
 	if (type == RESOURCETYPE_SECTOR || type == RESOURCETYPE_MODEL || type == RESOURCETYPE_MATERIAL || type == RESOURCETYPE_TEXTURE)
@@ -1124,17 +1124,17 @@ void TResourceManager::RecursiveSendDependenciesToSlayEd(const TIDString& filena
 
 
 
-
+// Sets the editor's streaming cache. While one is set, PreCache() reports every resource to it.
 void TResourceManager::SetSlayEdStreamingCacheManager(TSlayEdStreamingCacheManager* pStreamingCacheManager) // FUNCTION: SHH 0x10f14730
 {
 	m_pSlayEdStreamingCacheManager = pStreamingCacheManager;
 }
-
+// Returns the streaming cache of the SlayEd editor, or NULL if none is set.
 TSlayEdStreamingCacheManager* TResourceManager::GetSlayEdStreamingCacheManager() // FUNCTION: SHH 0x10f14750
 {
 	return m_pSlayEdStreamingCacheManager;
 }
-
+// Registers a resource and what it depends on for loading. Returns NULL if it is missing from the pak files.
 TResource_Base* TResourceManager::PreCache(const TIDString& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f14770
 {
 	if (0 == filename.ToUlong())
@@ -1301,8 +1301,8 @@ TResource_Base* TResourceManager::PreCache(const TIDString& filename, unsigned i
 
 
 
-
-
+// Loads a resource from the current position in a pak file by calling the load function of its type. The data
+// is unpacked with LZO if the resource is marked as compressed.
 void TResourceManager::LoadFromPakFile(const TStdFileHandle* pakHandle, TResource_Base* resource, TTextReaderParams* textReaderParams) // FUNCTION: SHH 0x10f14d80
 {
 	TArchiveReadFile readArchive(pakHandle, false);
@@ -1534,9 +1534,9 @@ void TResourceManager::LoadFromPakFile(const TStdFileHandle* pakHandle, TResourc
 
 
 
-
-
-
+// Loads a resource from the global pak file. When one load triggers another, the inner one puts the file
+// position back for the outer one. A gap of up to 2048 bytes is read over instead of seeking. Returns true if
+// the resource has data.
 bool TResourceManager::LoadFromGlobalPakFile(const TStdFileHandle* pakHandle, TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // FUNCTION: SHH 0x10f150d0
 {
 	if (resource->m_pData)
@@ -1580,8 +1580,8 @@ bool TResourceManager::LoadFromGlobalPakFile(const TStdFileHandle* pakHandle, TR
 
 
 
-
-
+// Same as LoadFromGlobalPakFile(), but for the pak file of the current level. It counts its nested loads
+// separately.
 bool TResourceManager::LoadFromLevelPakFile(const TStdFileHandle* pakHandle, TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // FUNCTION: SHH 0x10f151e0
 {
 	if (resource->m_pData)
@@ -1622,8 +1622,8 @@ bool TResourceManager::LoadFromLevelPakFile(const TStdFileHandle* pakHandle, TRe
 
 
 
-
-
+// Returns true if the resource is on the list of files that are loaded from disk even when the game runs from
+// pak files.
 bool ForceLooseAssetMode(TResourceManager* pResMgr, TResource_Base* pResource) // FUNCTION: SHH 0x10f152f0
 {
 	if (!pResource)
@@ -1641,9 +1641,9 @@ bool ForceLooseAssetMode(TResourceManager* pResMgr, TResource_Base* pResource) /
 
 
 
-
-
-
+// Loads a resource from its own file on disk. When the game runs from pak files, this aborts unless the file is
+// on the loose file list. While pak files are being created, textures are skipped, apart from a few basic ones.
+// Returns true if the resource has data.
 bool TResourceManager::LoadFromLooseAsset(TResource_Base* resource, TTextReaderParams* textReaderParams, int& bytesRead) // FUNCTION: SHH 0x10f15390
 {
 	if (!resource)
@@ -1759,9 +1759,9 @@ bool TResourceManager::LoadFromLooseAsset(TResource_Base* resource, TTextReaderP
 
 
 
-
-
-
+// Loads a resource if it has no data yet and adds one to its lock count. Returns true if the data is available.
+// A streaming resource that is not in memory is left to the streaming system, and a disabled one is not loaded;
+// both return false without a lock.
 bool TResourceManager::Lock(TResource_Base* resource, TTextReaderParams* textReaderParams) // FUNCTION: SHH 0x10f159b0
 {
 	if (m_eResourceManagerMode == eToolDebug)
@@ -2074,9 +2074,9 @@ static unsigned int s_loadOrderCount = sizeof(s_loadOrder) / sizeof(s_loadOrder[
 
 
 
-
-
-
+// Removes one lock, or all of them, and frees the data when no lock is left. Data in the global heap is kept
+// unless unloadEvenIfPersistent is set. While a map unloads, only resources marked for it are unlocked. Returns
+// false only for a NULL resource.
 bool TResourceManager::Unlock(TResource_Base* resource, bool unlockAll, bool unloadEvenIfPersistent) // FUNCTION: SHH 0x10f16350
 {
 	if (s_bUnloadingMap && resource && !(resource->m_flags & RESOURCEFLAG_UNLOCK_DURING_MAP_UNLOAD))
@@ -2123,12 +2123,12 @@ bool TResourceManager::Unlock(TResource_Base* resource, bool unlockAll, bool unl
 
 
 
-
+// Returns true if the game runs from pak files instead of loose files.
 bool TResourceManager::IsPackMode() // FUNCTION: SHH 0x10f16460
 {
 	return IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode;
 }
-
+// Lists the files a resource needs, read from its own file. A model also gets its Havok data or collision file.
 void TResourceManager::GetDependencies(TResource_Base* resource, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x10f164b0
 {
 	if (resource && m_callbackDep[resource->m_type])
@@ -2260,9 +2260,9 @@ void TResourceManager::GetDependencies(TResource_Base* resource, TArray<TFileDep
 
 
 
-
-
-
+// Lists all resources in the order the pak files store them: by stream group and then by the load order of the
+// types. Within a group, resources that are not loaded automatically come near the end, and disabled ones last.
+// Asserts if a resource is missing from the list.
 void TResourceManager::SortResourcesForPakFile(TArray<TResource_Base*>& sortedResources) // FUNCTION: SHH 0x10f16880
 {
 	sortedResources.SetLength(m_numResources, 0);
@@ -2400,8 +2400,8 @@ void TResourceManager::SortResourcesForPakFile(TArray<TResource_Base*>& sortedRe
 
 
 
-
-
+// Disables every streaming resource that also exists as a global resource, because the global copy is used
+// instead. Does nothing without streaming or when the game runs from pak files.
 void TResourceManager::ConsolidateStreamingResources() // FUNCTION: SHH 0x10f16f10
 {
 	if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->setPackMode && IStandard->base.pIF->pStaticParams->enableStreaming)
@@ -2444,8 +2444,8 @@ void TResourceManager::ConsolidateStreamingResources() // FUNCTION: SHH 0x10f16f
 
 
 
-
-
+// Hands every streaming resource over to the stream manager. Materials are the exception: they lose the
+// streaming flag and load normally. Does nothing if streaming is disabled.
 void TResourceManager::RegisterStreamingResources() // FUNCTION: SHH 0x10f170d0
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStreamMgr && IStandard->base.pIF->pStaticParams->enableStreaming)
@@ -2473,7 +2473,7 @@ void TResourceManager::RegisterStreamingResources() // FUNCTION: SHH 0x10f170d0
 
 
 
-
+// Loads the resources that stay in memory for the whole game, and logs the memory use if XML logging is on.
 void TResourceManager::LoadGlobalResources() // FUNCTION: SHH 0x10f171a0
 {
 	LoadAllResources(true);
@@ -2481,9 +2481,9 @@ void TResourceManager::LoadGlobalResources() // FUNCTION: SHH 0x10f171a0
 		LogMemoryStats();
 }
 
-
-
-
+// Loads and locks every registered resource whose type is in the first half of the load order. Skips resources
+// that are loaded, streamed, disabled or marked as not loaded automatically. With bGlobalOnly, only the global
+// ones are loaded.
 void TResourceManager::LoadAllResources(bool bGlobalOnly) // FUNCTION: SHH 0x10f171f0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "Load_All_Resources");
@@ -2575,7 +2575,7 @@ long __stdcall XMemCreateCompressionContext(int CodecType, const void* pCodecPar
 void __stdcall XMemDestroyCompressionContext(void* Context);
 long __stdcall XMemCompress(void* Context, void* pDestination, unsigned long* pDestSize, const void* pSource, unsigned long SrcSize);
 }
-
+// Compresses a file with the Xbox 360 LZX compressor. The output starts with the original and compressed sizes.
 bool CreateXBox360CompressedFile(unsigned short, TString& strInFile, TString& strOutFile) // FUNCTION: SHH 0x10f173d0
 {
 	int fileSize = StdFile::Length(strInFile.GetBufPtr());
@@ -2634,7 +2634,7 @@ bool CreateXBox360CompressedFile(unsigned short, TString& strInFile, TString& st
 	return true;
 }
 
-
+// Writes the level pak file, one per stream group and, if asked to, the global one. Aborts on a bad platform.
 void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 0x10f17670
 {
 	unsigned int resCount = m_numResources;
@@ -2772,9 +2772,9 @@ void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 
 
 
 
-
-
-
+// Writes one pak file and its .csv file list. Animations and skeletons are first converted to the platform's
+// native Havok format, and textures are reduced to the size limit. The header of a level pak also describes the
+// files in its streaming paks, which have no header of their own.
 void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const char* filename, EPakFileType pakFileType, int streamGroup) // FUNCTION: SHH 0x10f17c90
 {
 	bool bIsGlobalPak = false;
@@ -3585,7 +3585,7 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 #include "../StdAssetManagement/PackageUtilities.h"
 #undef FindResource
 
-
+// In pak creation mode, writes the pak files, unless exitBeforePaks is set, and exits. Else does nothing.
 void TResourceManager::HandlePakCreation() // FUNCTION: SHH 0x10f1a810
 {
 	if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
@@ -3661,9 +3661,9 @@ void TResourceManager::HandlePakCreation() // FUNCTION: SHH 0x10f1a810
 
 
 
-
-
-
+// Registers every file in a pak file's table as a resource; the data is loaded later. Entries that were missing
+// when the pak was written are skipped. Streaming textures show a dummy texture for now. Aborts if the pak
+// can't be opened.
 bool TResourceManager::ReadPakFile(TFileName filename, EPakFileType pakType) // FUNCTION: SHH 0x10f1abd0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, TString("Pak_%s", filename.GetFullFilePath()).GetBufPtr());
@@ -3774,7 +3774,7 @@ bool TResourceManager::ReadPakFile(TFileName filename, EPakFileType pakType) // 
 
 
 
-
+// Does nothing; the resource listing is empty.
 void TResourceManager::PrintResources() // FUNCTION: SHH 0x10f1b430
 {
 }
@@ -3787,8 +3787,8 @@ void TResourceManager::PrintResources() // FUNCTION: SHH 0x10f1b430
 
 
 
-
-
+// Frees the resource's data right away instead of putting it in a queue. The resource itself still points to
+// the freed data.
 void TResourceManager::AddAssetForDelete(TResource_Base* pBase) // FUNCTION: SHH 0x10f1b440
 {
 	if (pBase && pBase->m_pData)
@@ -3797,7 +3797,7 @@ void TResourceManager::AddAssetForDelete(TResource_Base* pBase) // FUNCTION: SHH
 
 
 
-
+// Does nothing, because AddAssetForDelete() already frees the data itself.
 void TResourceManager::DeleteDeferredAssets() // FUNCTION: SHH 0x10f1b470
 {
 }
@@ -3813,33 +3813,33 @@ void TResourceManager::DeleteDeferredAssets() // FUNCTION: SHH 0x10f1b470
 
 
 
-
-
+// Marks a resource type as one whose files need their byte order swapped when they are read. Always returns
+// true.
 bool TResourceManager::FlagAssetForEndianSwap(unsigned int type) // FUNCTION: SHH 0x10f1b480
 {
 	m_assetRequiresEndianSwap[type] = true;
 	return true;
 }
-
+// Returns true if files of this type need their byte order swapped when they are read.
 bool TResourceManager::QueryAssetEndianSwap(unsigned int type) // FUNCTION: SHH 0x10f1b4a0
 {
 	return m_assetRequiresEndianSwap[type];
 }
-
+// Registers a resource type that is read as text and split into words by a TTextReader.
 bool TResourceManager::RegisterAssetTypeAsStandardText(unsigned int type) // FUNCTION: SHH 0x10f1b4b0
 {
 	m_assetIsStandardText[type] = true;
 	m_assetIsRawData[type] = false;
 	return RegisterAssetType(type, false, _StdText_Load, 0, _StdText_Unload, 0, 0, 0);
 }
-
+// Registers a resource type that is loaded as one unchanged block of memory.
 bool TResourceManager::RegisterAssetTypeAsRawData(unsigned int type) // FUNCTION: SHH 0x10f1b4f0
 {
 	m_assetIsStandardText[type] = false;
 	m_assetIsRawData[type] = true;
 	return RegisterAssetType(type, false, _RawData_Load, 0, _RawData_Unload, 0, 0, 0);
 }
-
+// Replaces the asset tree with the file list of a platform, in binary form if there is one, else from XML.
 void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // FUNCTION: SHH 0x10f1b530
 {
 	PackageSystem::TAssetTree* pTree = static_cast<PackageSystem::TAssetTree*>(pData);
@@ -3942,8 +3942,8 @@ void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // FUN
 
 
 
-
-
+// Registers the functions that load, initialize, unload and describe a resource type. A later call for the same
+// type replaces them. Returns false if the type number is out of range.
 bool TResourceManager::RegisterAssetType(unsigned int type, bool canBeImmediatelyLoaded, void*(*_load)(TArchive&, int, const TFileName&, void*), void (*_init)(void*), void (*_unload)(void*), const char*(*_stat64i32)(void*, int, int, char*), void (*_dep)(TArchiveReadFile&, TArray<TFileDependency>&), void (*_mapUnload)(void*)) // FUNCTION: SHH 0x10f1b980
 {
 	if (!m_callbackSystemInitialized)
@@ -3974,7 +3974,7 @@ bool TResourceManager::RegisterAssetType(unsigned int type, bool canBeImmediatel
 	return true;
 }
 
-
+// Returns the load, init and unload functions of a resource type, or false if it is not registered.
 bool TResourceManager::QueryRegisterAssetType(unsigned int type, bool& canBeImmediatelyLoaded, void*(*& _load)(TArchive&, int, const TFileName&, void*), void (*& _init)(void*), void (*& _unload)(void*)) // FUNCTION: SHH 0x10f1bad0
 {
 	canBeImmediatelyLoaded = false;
@@ -4005,8 +4005,8 @@ bool TResourceManager::QueryRegisterAssetType(unsigned int type, bool& canBeImme
 
 
 
-
-
+// Starts with no resources and loads the asset tree of the platform, which is PC by default. When the game runs
+// from pak files, also registers everything in the global pak and loads its XML files.
 TResourceManager::TResourceManager(TResourceManager::EResourceManagerMode eResourceManagerMode, unsigned int platform) // FUNCTION: SHH 0x10f1bb40
 	: m_numResources(0), m_isPrecaching(true), m_bIsGlobalPreCachePhase(true), m_levelPakHandle(0)
 	, m_refinementCategory(0), m_pTree(0), m_bGameReinitializing(true), m_pSlayEdStreamingCacheManager(0)
@@ -4136,7 +4136,7 @@ TResourceManager::TResourceManager(TResourceManager::EResourceManagerMode eResou
 
 
 
-
+// Frees the asset tree and the read buffer. Loaded resources are not freed and the pak files are not closed.
 TResourceManager::~TResourceManager() // FUNCTION: SHH 0x10f1c210
 {
 	DestroyCompressionBuffers();
@@ -4188,8 +4188,8 @@ TResourceManager::~TResourceManager() // FUNCTION: SHH 0x10f1c210
 
 
 
-
-
+// Registers the files of a level's pak and keeps the pak open for loading. Does nothing when the game runs from
+// loose files.
 void TResourceManager::InitPackMode(const char* szMapName) // FUNCTION: SHH 0x10f1c3d0
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
@@ -4211,7 +4211,7 @@ void TResourceManager::InitPackMode(const char* szMapName) // FUNCTION: SHH 0x10
 
 
 
-
+// Reads the asset tree again, so files added since the start are found. Loaded resources stay as they are.
 void TResourceManager::Reset() // FUNCTION: SHH 0x10f1c4e0
 {
 
@@ -4229,8 +4229,8 @@ void TResourceManager::Reset() // FUNCTION: SHH 0x10f1c4e0
 
 
 
-
-
+// Suspends (true) or resumes (false) streaming by changing a counter. Nothing reads the counter, so this has no
+// effect.
 void TResourceManager::SuspendStreamGroup(bool suspended) // FUNCTION: SHH 0x10f1c690
 {
 	if (suspended)
@@ -4239,7 +4239,7 @@ void TResourceManager::SuspendStreamGroup(bool suspended) // FUNCTION: SHH 0x10f
 		++m_suspendStreamingCount;
 	ASSERT(m_suspendStreamingCount <= 1);
 }
-
+// Makes a stream group current until EndStreamGroup(). Without streaming, the global group is used instead.
 void TResourceManager::BeginStreamGroup(int idxGroup) // FUNCTION: SHH 0x10f1c710
 {
 	if (!IStandard->base.pIF->pStaticParams || !IStandard->base.pIF->pStaticParams->enableStreaming)
@@ -4257,7 +4257,7 @@ void TResourceManager::BeginStreamGroup(int idxGroup) // FUNCTION: SHH 0x10f1c71
 	m_dStackSegment[iThreadContext][m_nStackSegment[iThreadContext]] = idxGroup;
 	m_nStackSegment[iThreadContext]++;
 }
-
+// Goes back to the stream group that was current before the last BeginStreamGroup().
 void TResourceManager::EndStreamGroup() // FUNCTION: SHH 0x10f1c950
 {
 	unsigned short iThreadContext = Threading_GetCurrentThreadIndex() != 0;
@@ -4270,7 +4270,7 @@ void TResourceManager::EndStreamGroup() // FUNCTION: SHH 0x10f1c950
 }
 
 
-
+// Starts the phase in which resources for the whole game are requested.
 void TResourceManager::BeginGlobalPreCachePhase() // FUNCTION: SHH 0x10f1ca80
 {
 	m_bIsGlobalPreCachePhase = true;
@@ -4278,7 +4278,7 @@ void TResourceManager::BeginGlobalPreCachePhase() // FUNCTION: SHH 0x10f1ca80
 }
 
 
-
+// Ends the global phase and remembers where the resources of the level start. Precaching itself goes on.
 void TResourceManager::EndGlobalPreCachePhase() // FUNCTION: SHH 0x10f1caa0
 {
 	m_bIsGlobalPreCachePhase = false;
@@ -4286,7 +4286,7 @@ void TResourceManager::EndGlobalPreCachePhase() // FUNCTION: SHH 0x10f1caa0
 }
 
 
-
+// Looks up a resource by file name, loads and locks it, and returns its data, or NULL. The flags are not used.
 void* TResourceManager::Lock(const TFileName& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1cad0
 {
 	TResource_Base* pResource = GetResource(filename, type);
@@ -4298,7 +4298,7 @@ void* TResourceManager::Lock(const TFileName& filename, unsigned int type, unsig
 
 
 
-
+// Looks up a resource by id string, loads and locks it, and returns its data, or NULL. The flags are not used.
 void* TResourceManager::Lock(const TIDString& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1cb70
 {
 	TResource_Base* pResource = GetResource(filename, type);
@@ -4309,8 +4309,8 @@ void* TResourceManager::Lock(const TIDString& filename, unsigned int type, unsig
 }
 
 
-
-
+// Locks a text file by file name and returns its reader, or NULL. The parameters say how to split the text;
+// they only matter if the file is not loaded yet.
 TTextReader* TResourceManager::Lock_Ext(const TFileName& filename, unsigned int type, unsigned int flags, TTextReaderParams& params) // FUNCTION: SHH 0x10f1cbb0
 {
 	TResource_Base* pResource = GetResource(filename, type);
@@ -4321,8 +4321,8 @@ TTextReader* TResourceManager::Lock_Ext(const TFileName& filename, unsigned int 
 }
 
 
-
-
+// Locks a text file by id string and returns its reader, or NULL. The parameters say how to split the text;
+// they only matter if the file is not loaded yet.
 TTextReader* TResourceManager::Lock_Ext(const TIDString& filename, unsigned int type, unsigned int flags, TTextReaderParams& params) // FUNCTION: SHH 0x10f1cc50
 {
 	TResource_Base* pResource = GetResource(filename, type);
@@ -4368,7 +4368,7 @@ static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 }
 
 void Mem_QueryRefinementCategory(short minIndex, short maxIndex, bool (*cbfn)(int, short, short)); // defined in StdMemory.cpp
-
+// Removes one lock from the resource that owns this data. Always returns true, even if none owns it.
 bool TResourceManager::Unlock(void* pData) // FUNCTION: SHH 0x10f1cca0
 {
 	m_unlocking = true;
@@ -4384,7 +4384,7 @@ bool TResourceManager::Unlock(void* pData) // FUNCTION: SHH 0x10f1cca0
 	m_unlocking = false;
 	return true;
 }
-
+// Opens a file and returns what the callback makes of it. Aborts if the file can't be opened.
 void* TResourceManager::_Legacy_FileManualArchive(const TFileName& filename, void*(*callback)(const TFileName&, TArchive&)) // FUNCTION: SHH 0x10f1cd30
 {
 	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, filename.GetFilePath(KEEP_EXT), false);
@@ -4396,7 +4396,7 @@ void* TResourceManager::_Legacy_FileManualArchive(const TFileName& filename, voi
 	StdFile::Close(fileHandle);
 	return pData;
 }
-
+// Lists the full paths of all assets of a type that match a name with wildcards. Returns false if none do.
 bool TResourceManager::_Legacy_QueryResourceLocations(const TFileName& filenameOnly, unsigned int type, TArray<TFileName>& dFullPaths) // FUNCTION: SHH 0x10f1ce60
 {
 	dFullPaths.Clear();
@@ -4411,24 +4411,24 @@ bool TResourceManager::_Legacy_QueryResourceLocations(const TFileName& filenameO
 		return false;
 	}
 }
-
+// Stores a default resource for a type, for GetDefaultResource(). A type number out of range is ignored.
 void TResourceManager::SetDefaultResource(unsigned int type, void* pData) // FUNCTION: SHH 0x10f1cf30
 {
 	if (type < 0 || type >= RESOURCETYPE_COUNT) return;
 	m_pDefaultResource[type] = pData;
 }
-
+// Returns the resource that SetDefaultResource() stored for a type, or NULL if none is set.
 void* TResourceManager::GetDefaultResource(unsigned int type) // FUNCTION: SHH 0x10f1cf60
 {
 	if (type < 0 || type >= RESOURCETYPE_COUNT) return 0;
 	return m_pDefaultResource[type];
 }
-
+// Returns true once SetLoadComplete() has been called.
 bool TResourceManager::IsLoadComplete() const // FUNCTION: SHH 0x10f1cf90
 {
 	return m_loadComplete;
 }
-
+// Ends loading: stops precaching, closes the debug file and, if enabled, logs memory use and load times.
 void TResourceManager::SetLoadComplete() // FUNCTION: SHH 0x10f1cfb0
 {
 	m_isPrecaching = false;
@@ -4471,7 +4471,7 @@ void TResourceManager::SetLoadComplete() // FUNCTION: SHH 0x10f1cfb0
 void TResourceManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION: SHH 0x10f1d600
 {
 }
-
+// Returns the stream group that is current on this thread, or -1 (global) without one or without streaming.
 int TResourceManager::QueryStreamingGroup() // FUNCTION: SHH 0x10f1d610
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableStreaming)
@@ -4484,14 +4484,14 @@ int TResourceManager::QueryStreamingGroup() // FUNCTION: SHH 0x10f1d610
 
 	return -1;
 }
-
+// Does nothing; object tracking is empty.
 void TResourceManager::TrackObject(const char* className, int ID, const TIDString& instanceName, TRACKING_STAGE stage) // FUNCTION: SHH 0x10f1d690
 {
 
 
 
 }
-
+// Calls a function for each asset of a type with the folder's path, the folder's name and the asset's name.
 void TResourceManager::ForEachResourceOfType_DirAndNameOnly(unsigned int type, void (*callback)(const char*, const char*, const char*, void*), void* pAppData) // FUNCTION: SHH 0x10f1d6a0
 {
 
@@ -4516,20 +4516,20 @@ void TResourceManager::ForEachResourceOfType_DirAndNameOnly(unsigned int type, v
 	else
 		Abort("NYI");
 }
-
+// Returns the number of registered resources, loaded or not.
 int TResourceManager::GetNumResources() // FUNCTION: SHH 0x10f1d8a0
 {
 
 	return m_numResources;
 }
-
+// Returns the resource at an index in the table. The index is not checked.
 TResource_Base* TResourceManager::GetResourceNum(int iResource) // FUNCTION: SHH 0x10f1d8c0
 {
 
 	return &m_resources[iResource];
 }
 
-
+// Finds an asset's full path in the asset tree, or else by the loose file lookup. Returns false if not found.
 bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileName& filename) // FUNCTION: SHH 0x10f1d8e0
 {
 	if (!m_pTree && !m_fnQueryLooseAssetPath)
@@ -4551,7 +4551,7 @@ bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileN
 
 
 
-
+// Same as above, but looks in the asset tree given as pData, and only there.
 bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileName& filename, void* pData) // FUNCTION: SHH 0x10f1d9e0
 {
 	ASSERT(pData != NULL);
@@ -4561,7 +4561,7 @@ bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileN
 
 
 
-
+// Returns true if this address is the loaded data of a resource of the given type.
 bool TResourceManager::QueryIsResourceAddress(const void* pData, unsigned int type) // FUNCTION: SHH 0x10f1da40
 {
 	for (unsigned int i = 0; i < m_numResources; ++i)
@@ -4573,7 +4573,7 @@ bool TResourceManager::QueryIsResourceAddress(const void* pData, unsigned int ty
 }
 
 
-
+// Returns the file extension that belongs to a resource type. Aborts if there is no asset tree.
 const char* TResourceManager::QueryResourceTypeExtension(unsigned int type) // FUNCTION: SHH 0x10f1dab0
 {
 	if (m_pTree)
@@ -4586,7 +4586,7 @@ const char* TResourceManager::QueryResourceTypeExtension(unsigned int type) // F
 
 
 
-
+// Same as above, but uses the asset tree given as pData.
 const char* TResourceManager::QueryResourceTypeExtension(unsigned int type, void* pData) // FUNCTION: SHH 0x10f1db60
 {
 	ASSERT(pData != NULL);
@@ -4594,7 +4594,7 @@ const char* TResourceManager::QueryResourceTypeExtension(unsigned int type, void
 	return pTree->QueryAssetExt(type);
 }
 
-
+// Finds the resource type that belongs to a file extension. Returns false if there is none.
 bool TResourceManager::QueryTypeFromExtension(const char* pszExt, unsigned int& type) // FUNCTION: SHH 0x10f1dbb0
 {
 	if (m_pTree)
@@ -4603,7 +4603,7 @@ bool TResourceManager::QueryTypeFromExtension(const char* pszExt, unsigned int& 
 }
 
 
-
+// Returns true if the asset tree, or else the function set by RegisterQueryLooseAssetPath(), knows this file.
 bool TResourceManager::QueryResourceExists(const TFileName& fullName, unsigned int type) // FUNCTION: SHH 0x10f1dbf0
 {
 	if (!m_pTree && !m_fnQueryLooseAssetPath)
@@ -4622,7 +4622,7 @@ bool TResourceManager::QueryResourceExists(const TFileName& fullName, unsigned i
 
 
 
-
+// Finds the file name of the resource that owns this data. Returns false if no resource of the type does.
 bool TResourceManager::QueryResourceNameFromData(TFileName& output, void* pData, unsigned int type) // FUNCTION: SHH 0x10f1dcf0
 {
 	for (unsigned int i = 0; i < m_numResources; ++i)
@@ -4639,14 +4639,14 @@ bool TResourceManager::QueryResourceNameFromData(TFileName& output, void* pData,
 
 
 
-
+// Returns the file name, with path, that was stored when the resource was registered.
 void TResourceManager::GetResourceFilename(TResource_Base* pResource, TFileName& outFilename) // FUNCTION: SHH 0x10f1dd80
 {
 	outFilename = pResource->m_resourceManagerFilename;
 }
 
-
-
+// Guesses the memory budget group from the folder names in a file path. Characters and weapons, or effects and
+// interface, are recognized; all the rest counts as environment art.
 TMemoryGroup TResourceManager::QueryMemoryCategoryFromResourcePath(const char* pPath) // FUNCTION: SHH 0x10f1dda0
 {
 	TMemoryGroup group = MEMORYGROUP_UNCATEGORIZED;
@@ -4668,8 +4668,8 @@ TMemoryGroup TResourceManager::QueryMemoryCategoryFromResourcePath(const char* p
 
 
 
-
-
+// Finds the memory group for a file's path. Returns true if it, or the category name, differs from the current
+// memory category, which tells the caller to push a new one.
 bool TResourceManager::QueryResourceMemCategory(const char* pPath, char* pCategoryName, TMemoryGroup& MemGroup) // FUNCTION: SHH 0x10f1de50
 {
 	MemGroup = MEMORYGROUP_UNCATEGORIZED;
@@ -4690,35 +4690,35 @@ bool TResourceManager::QueryResourceMemCategory(const char* pPath, char* pCatego
 
 
 
-
-
+// Starts a section in which resources may be requested after the precache phase without an assert. Such
+// sections can't be nested.
 void TResourceManager::BeginDebugLock() // FUNCTION: SHH 0x10f1dec0
 {
 	ASSERT(!m_debugLock);
 	m_debugLock = true;
 }
 
-
+// Ends the section started by BeginDebugLock().
 void TResourceManager::EndDebugLock() // FUNCTION: SHH 0x10f1df10
 {
 	ASSERT(m_debugLock);
 	m_debugLock = false;
 }
 
-
+// Sets the department that warnings about missing resources go to, until the matching Pop call.
 void TResourceManager::Push_DepartmentWarningCategory(TWarningCategory category) // FUNCTION: SHH 0x10f1df60
 {
 	m_dWarningCategory.Add(category);
 	ASSERT(m_dWarningCategory.Length() < 8);
 }
 
-
+// Goes back to the previous department for warnings about missing resources.
 void TResourceManager::Pop_DepartmentWarningCategory() // FUNCTION: SHH 0x10f1dfc0
 {
 	m_dWarningCategory.Pop();
 }
 
-
+// Returns the department that missing resources are reported to, or the given default if none is set.
 TWarningCategory TResourceManager::GetCurrentDeparthmentWarningCategory(TWarningCategory defaultCat) // FUNCTION: SHH 0x10f1dfe0
 {
 	if (m_dWarningCategory.Length())
@@ -4726,7 +4726,7 @@ TWarningCategory TResourceManager::GetCurrentDeparthmentWarningCategory(TWarning
 	return defaultCat;
 }
 
-
+// Warns the current department that a resource could not be loaded, unless its flags ask for silence.
 void TResourceManager::_MissingAsset(const TIDString& name, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1e030
 {
 	if (flags & RESOURCEFLAG_SILENT)
@@ -4739,7 +4739,7 @@ void TResourceManager::_MissingAsset(const TIDString& name, unsigned int type, u
 }
 
 
-
+// Load function for text types. pExtendedData must hold the text reader's parameters.
 void* TResourceManager::_StdText_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10f1e160
 {
 	ASSERTMSG(pExtendedData, TString("No extended data!  Unknown text processing method"));
@@ -4749,7 +4749,7 @@ void* TResourceManager::_StdText_Load(TArchive& archive, int archiveLength, cons
 	return pReader;
 }
 
-
+// Unload function for text types. The shared empty reader is never deleted.
 void TResourceManager::_StdText_Unload(void* pData) // FUNCTION: SHH 0x10f1e2b0
 {
 	if (pData != &TTextReader::s_NullReader)
@@ -4757,8 +4757,8 @@ void TResourceManager::_StdText_Unload(void* pData) // FUNCTION: SHH 0x10f1e2b0
 }
 
 
-
-
+// Load function for raw types: reads the whole file into one block that starts with its size and a pointer to
+// the data.
 void* TResourceManager::_RawData_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10f1e2f0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "LockRawFile");
@@ -4778,18 +4778,18 @@ void* TResourceManager::_RawData_Load(TArchive& archive, int archiveLength, cons
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 	return pData;
 }
-
+// Unload function for raw types: frees the block.
 void TResourceManager::_RawData_Unload(void* pData) // FUNCTION: SHH 0x10f1e390
 {
 	if (pData)
 		Mem_Free(pData);
 }
-
+// Sets a function that looks up files which are not in the asset tree.
 void TResourceManager::RegisterQueryLooseAssetPath(bool (*fnQueryLooseAssetPath)(const char*, unsigned int, TFileName*)) // FUNCTION: SHH 0x10f1e3b0
 {
 	m_fnQueryLooseAssetPath = fnQueryLooseAssetPath;
 }
-
+// Copies the memory budget of each memory group, in megabytes, for the memory report.
 void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION: SHH 0x10f1e3d0
 {
 	MemCpy(s_gameTitleMemoryBudget, pBudget, sizeof(s_gameTitleMemoryBudget));
@@ -4803,13 +4803,13 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 
 
 
-
+// Returns the memory budget of a group in megabytes.
 static float QueryMemoryBudget(TMemoryGroup GroupIndex) // FUNCTION: SHH 0x10f22320 static QueryMemoryBudget
 {
 	ASSERT(GroupIndex < MEMORYGROUP_MAX);
 	return s_gameTitleMemoryBudget[GroupIndex];
 }
-
+// Adds one memory block to the totals of the resource it was allocated for. Returns true to go on.
 bool TResourceManager::QueryRefinementCallback(int size, short refinement, short category) // FUNCTION: SHH 0x10f1e3f0
 {
 	TResourceManager* pResMgr = IStandard->base.pIF->pRes;
@@ -4825,7 +4825,7 @@ bool TResourceManager::QueryRefinementCallback(int size, short refinement, short
 	++pResMgr->m_dRefinement[refinement].allocs;
 	return true;
 }
-
+// Returns the name that the memory report prints for an asset subcategory.
 char* GetAssetSubcategoryString(int subcategory) // FUNCTION: SHH 0x10f1e510
 {
 	switch (subcategory)
@@ -4846,7 +4846,7 @@ char* GetAssetSubcategoryString(int subcategory) // FUNCTION: SHH 0x10f1e510
 		return "Uncategorized elements";
 	}
 }
-
+// Adds up the file sizes of the loaded textures that don't stream, for level, character and effects art.
 void TResourceManager::ApproximateAggregateAssetTotals(TResourceManager::TApproximatedAggregates& approxAggregates) // FUNCTION: SHH 0x10f1e580
 {
 	for (unsigned int i = 0; i < m_numResources; ++i)
@@ -4890,8 +4890,8 @@ void TResourceManager::ApproximateAggregateAssetTotals(TResourceManager::TApprox
 
 }
 
-
-
+// Writes a memory report to a .csv file named after the level: usage by asset type, by asset and by memory
+// group, next to each group's budget. If textures are reduced in size, the texture figures are estimates.
 void TResourceManager::LogMemoryStats() // FUNCTION: SHH 0x10f1e6e0
 {
 	char platform[] = "PC";
@@ -5683,7 +5683,7 @@ void TResourceManager::LogMemoryStats() // FUNCTION: SHH 0x10f1e6e0
 
 
 
-
+// Does nothing; the file is not written.
 void TResourceManager::GenerateDummyLoadedFile() const // FUNCTION: SHH 0x10f22360
 {
 
@@ -5706,8 +5706,8 @@ void TResourceManager::GenerateDummyLoadedFile() const // FUNCTION: SHH 0x10f223
 
 
 
-
-
+// Frees what the old level loaded and forgets its resources, so only the global ones remain. Closes the level's
+// pak file. Also clears the list of loose files, so later levels take every file from the paks.
 void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& newMapName) // FUNCTION: SHH 0x10f22370
 {
 	s_looseAssetOnlyFiles.Reset();
@@ -5853,7 +5853,7 @@ void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& ne
 
 
 // Compiler-generated in this object:
-
+// Writes a .csv file that lists each stream bucket with its groups, their sizes and their assets.
 void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f22650
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStreamMgr && IStandard->base.pIF->pStaticParams->enableStreaming && IStandard->base.pIF->pStreamMgr->GetNumStreamGroups())
@@ -5920,74 +5920,74 @@ void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f
 	}
 }
 
-
+// Returns 2048: assets in a pak file start at a multiple of this many bytes.
 unsigned int TResourceManager::GetPackedAssetPadBytes() // FUNCTION: SHH 0x10f22be0
 {
 	return PACKED_ASSET_PAD_BYTES;
 }
 
-
+// Always returns 0, because there is no compression buffer.
 unsigned int TResourceManager::GetCompressionBufferSize() // FUNCTION: SHH 0x10f22bf0
 {
 	return 0;
 }
 
-
+// Always returns 0, because there is no buffer for unpacking compressed data.
 unsigned int TResourceManager::GetDecompressionBufferSize() // FUNCTION: SHH 0x10f22c00
 {
 	return 0;
 }
 
-
+// Always returns 0, because there is no temporary buffer.
 unsigned int TResourceManager::GetTemporaryBufferSize() // FUNCTION: SHH 0x10f22c10
 {
 	return 0;
 }
 
-
+// Always returns false and leaves both outputs unchanged: there is no compression buffer.
 bool TResourceManager::LockCompressionBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c20
 {
 	return false;
 }
 
-
+// Always returns false and leaves both outputs unchanged: there is no buffer for unpacking.
 bool TResourceManager::LockDecompressionBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c30
 {
 	return false;
 }
 
-
+// Always returns false and leaves both outputs unchanged: there is no temporary buffer.
 bool TResourceManager::LockTemporaryBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c40
 {
 	return false;
 }
 
-
+// Does nothing; there is no compression buffer to release.
 void TResourceManager::ReleaseCompressionBuffer() // FUNCTION: SHH 0x10f22c50
 {
 // FUNCTION: SHH 0x10f299f0 ?Clear@?$THash@PAUTResource_Base@@@@QAEXXZ
 }
 
-
+// Does nothing; there is no buffer for unpacking to release.
 void TResourceManager::ReleaseDecompressionBuffer() // FUNCTION: SHH 0x10f22c60
 {
 // FUNCTION: SHH 0x10f29cd0 ?SetAllocLength@?$TArray@W4TWarningCategory@@@@QAEXH@Z
 }
 
-
+// Does nothing; there is no temporary buffer to release.
 void TResourceManager::ReleaseTemporaryBuffer() // FUNCTION: SHH 0x10f22c70
 {
 // FUNCTION: SHH 0x10f29f40 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
 }
 
-
+// Creates no buffers; only opens and closes their memory category.
 void TResourceManager::CreateCompressionBuffers() // FUNCTION: SHH 0x10f22c80
 {
 	Mem_PushCategory("Streaming Compression Buffers", MEMORYGROUP_FIXED_OVERHEAD);
 	Mem_PopCategory("Streaming Compression Buffers");
 }
 
-
+// Does nothing, because no compression buffers are created.
 void TResourceManager::DestroyCompressionBuffers() // FUNCTION: SHH 0x10f22cb0
 {
 // FUNCTION: SHH 0x10f2a280 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.

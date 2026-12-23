@@ -12,7 +12,7 @@ struct TAITimeMgr;
 struct TAIActionMgr;
 struct TAIPathFinder;
 struct TNavMeshRenderer;
-
+// Holds the managers that all AIs share, and the list of active AIs.
 struct TAIMgr
 {
 	static void InitializeAI();
@@ -52,7 +52,7 @@ protected:
 	static TArray<TAI*>* s_pdRegisteredAIs;
 	static int s_iNextAIToProcess;
 };
-
+// The clock of the AI. It only advances when the AI manager is updated.
 struct TAITimeMgr
 {
 protected: friend struct TAIMgr;
@@ -135,7 +135,7 @@ protected:
 
 
 // GetElapsedTime and GetLastDelta keep their asserts on lines 139 and 140, as retail's __LINE__ shows.
-
+// Returns the time on the AI clock, in seconds. The AI manager must have been initialized.
 inline float TAIMgr::GetElapsedTime() { ASSERT(s_pTimeMgr); return s_pTimeMgr->GetElapsedTime(); } // FUNCTION: SHH 0x105f6a70
 inline float TAIMgr::GetLastDelta() { ASSERT(s_pTimeMgr); return s_pTimeMgr->GetLastDelta(); } // FUNCTION: SHH 0x105ed3b0
 

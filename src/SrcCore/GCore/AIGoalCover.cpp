@@ -22,9 +22,9 @@
 
 
 
-
-
-
+// Relevant if the AI wants cover, for instance because it is under fire, and knows a suitable cover hint. It
+// never is while the AI is at a combat hint, has an order, is too aggressive for cover or is heading for
+// another hint.
 void TAIGoalCover::CalculateGoalRelevance() // FUNCTION: SHH 0x106864a0
 {
 
@@ -121,7 +121,7 @@ void TAIGoalCover::CalculateGoalRelevance() // FUNCTION: SHH 0x106864a0
 
 
 
-
+// Forgets the wish for cover once the AI is using the cover hint.
 void TAIGoalCover::UpdateTaskStatus() // FUNCTION: SHH 0x10686980
 {
 
@@ -133,7 +133,7 @@ void TAIGoalCover::UpdateTaskStatus() // FUNCTION: SHH 0x10686980
 
 
 }
-
+// Makes the AI forget its wish for cover.
 void TAIGoalCover::ClearCoverDesire() // FUNCTION: SHH 0x106869c0
 {
 	TAIWMFact factDesire;
@@ -141,7 +141,7 @@ void TAIGoalCover::ClearCoverDesire() // FUNCTION: SHH 0x106869c0
 	factDesire.SetDesireType(DESIRE_Cover, 1.0f);
 	m_pAI->GetWorkingMemory()->ClearWMFacts(factDesire);
 }
-
+// Returns the ID of the best cover point the AI knows, else of the best cover region, or 0 if there is none.
 unsigned int TAIGoalCover::FindValidCoverHint() // FUNCTION: SHH 0x10686a70
 {
 

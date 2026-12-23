@@ -5,7 +5,7 @@
 
 template <class T> struct TArray;
 struct TString;
-
+// Shapes of the volume that particles start in; eoRectangle is the box.
 enum TFXParticleEmitterObjectType
 {
 	eoSphere = 0,
@@ -14,7 +14,7 @@ enum TFXParticleEmitterObjectType
 	eoCylinder = 3,
 	eoCone = 4
 };
-
+// Emits particles from a sphere, plane, box, cylinder or cone.
 class TFXParticleEmitterObject : public TFXParticleEmitter
 {
 	unsigned int m_iObjectType;
@@ -56,14 +56,14 @@ public:
 
 
 };
-
+// Sets the size of the emitting volume; it takes effect at the next UpdateEmitter.
 inline void TFXParticleEmitterObject::SetDimensions(TFXModAttribute Width, TFXModAttribute Height, TFXModAttribute Depth) // FUNCTION: SHH 0x10ff70c0
 {
 	m_Width = Width;
 	m_Height = Height;
 	m_Depth = Depth;
 }
-
+// Copies out the size settings of the emitting volume, with their modulators.
 inline void TFXParticleEmitterObject::GetDimensions(TFXModAttribute& Width, TFXModAttribute& Height, TFXModAttribute& Depth) // FUNCTION: SHH 0x10ff7280
 {
 	Width = m_Width;

@@ -142,7 +142,7 @@ inline TRGB::TRGB(const TColor& tcColor)
 {
 	Set(tcColor);
 }
-
+// Takes the red, green and blue of a color and drops its alpha.
 inline TRGB::TRGB(const TRGBA& source) // FUNCTION: SHH 0x10eba7e0
 {
 	r = source.r;
@@ -162,14 +162,14 @@ extern const TRGBA g_colorYellow;
 extern const TRGBA g_colorCyan;
 extern const TRGBA g_colorMagenta;
 
-
+// Sets the three channels as they are, without limiting them to the range 0 to 1.
 inline void TRGB::Set(float _r, float _g, float _b) // FUNCTION: SHH 0x10c944e0
 {
 	r = _r;
 	g = _g;
 	b = _b;
 }
-
+// Unpacks a 16-bit 5-6-5 color. The mask for green drops one of its six bits, so some greens come out darker.
 inline void TRGB::Set(unsigned short nColor) // FUNCTION: SHH 0x10c94510
 {
 	r = (nColor >> 11) / 31.0f;
@@ -177,14 +177,14 @@ inline void TRGB::Set(unsigned short nColor) // FUNCTION: SHH 0x10c94510
 	g = ((nColor >> 5) & 0x2f) / 63.0f;
 	b = (nColor & 0x1f) / 31.0f;
 }
-
+// Unpacks a 0x00RRGGBB color. The top byte must be 0, because it is not masked out of red.
 inline void TRGB::Set(unsigned int nColor) // FUNCTION: SHH 0x10c94580
 {
 	r = (nColor >> 16) / 255.0f;
 	g = ((nColor >> 8) & 0xff) / 255.0f;
 	b = (nColor & 0xff) / 255.0f;
 }
-
+// Converts an 8-bit color to floats from 0 to 1 and drops its alpha.
 inline void TRGB::Set(const TColor& tcColor) // FUNCTION: SHH 0x102887f0
 {
 	const float scale = 1.0f / 255.0f;
@@ -192,22 +192,22 @@ inline void TRGB::Set(const TColor& tcColor) // FUNCTION: SHH 0x102887f0
 	g = tcColor.g * scale;
 	b = tcColor.b * scale;
 }
-
+// Adds two colors channel by channel; the sum may exceed 1.
 inline TRGB TRGB::operator+(const TRGB& rgbColor) const
 {
 	return TRGB(r + rgbColor.r, g + rgbColor.g, b + rgbColor.b);
 }
-
+// Subtracts a color channel by channel; the result may be negative.
 inline TRGB TRGB::operator-(const TRGB& rgbColor) const
 {
 	return TRGB(r - rgbColor.r, g - rgbColor.g, b - rgbColor.b);
 }
-
+// Returns the color with all three channels scaled by the same factor.
 inline TRGB TRGB::operator*(float fMul) const // FUNCTION: SHH 0x10297710
 {
 	return TRGB(r * fMul, g * fMul, b * fMul);
 }
-
+// Packs the color into 16 bits as 5-6-5. The channels must be in the range 0 to 1, as nothing is clamped.
 inline unsigned short TRGB::ConvertToShort() const // FUNCTION: SHH 0x10c945f0
 {
 	unsigned short nRed = static_cast<unsigned short>(r * 31.0f);
@@ -215,7 +215,7 @@ inline unsigned short TRGB::ConvertToShort() const // FUNCTION: SHH 0x10c945f0
 	unsigned short nBlue = static_cast<unsigned short>(b * 31.0f);
 	return ((nRed * 64 + nGreen) * 32) + nBlue;
 }
-
+// Packs the color as 0xFFRRGGBB, fully opaque. The channels must be from 0 to 1, as nothing is clamped.
 inline unsigned int TRGB::ConvertToLong() const // FUNCTION: SHH 0x10c94650
 {
 	return ((((0xff00 + static_cast<unsigned int>(r * 255.0f)) << 8)
@@ -224,47 +224,47 @@ inline unsigned int TRGB::ConvertToLong() const // FUNCTION: SHH 0x10c94650
 }
 
 void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount);
-
+// Returns black with an alpha of 0, so it is fully transparent.
 inline const TColor TColor::Black()
 {
 	return TColor(TRGBA(0.0f, 0.0f, 0.0f, 0.0f));
 }
-
+// Returns opaque white.
 inline const TColor TColor::White()
 {
 	return TColor(255, 255, 255, 255);
 }
-
+// Returns the color as one packed value, 0xAARRGGBB.
 inline unsigned int TColor::GetUlong() const
 {
 	return reinterpret_cast<const unsigned int&>(*this);
 }
-
+// Sets all four channels from one packed value, 0xAARRGGBB.
 inline void TColor::Set(unsigned int col)
 {
 	reinterpret_cast<unsigned int&>(*this) = col;
 }
-
+// Creates the color from one packed value, 0xAARRGGBB.
 inline TColor::TColor(unsigned int color)
 {
 	Set(color);
 }
-
+// Returns true when all four channels are equal, alpha included.
 inline bool TColor::operator==(const TColor& pSrc) const
 {
 	return pSrc.GetUlong() == GetUlong();
 }
-
+// Returns true when any of the four channels differs, alpha included.
 inline bool TColor::operator!=(const TColor& pSrc) const
 {
 	return pSrc.GetUlong() != GetUlong();
 }
-
+// Creates an opaque 8-bit color from a float color.
 inline TColor::TColor(const TRGB& pSrc)
 {
 	Set(pSrc);
 }
-
+// Converts a float color to 8 bits per channel, with 255 as the upper limit, and makes it opaque.
 inline void TColor::Set(const TRGB& pSrc) // FUNCTION: SHH 0x100beb70
 {
 	unsigned int conv;
@@ -280,7 +280,7 @@ inline void TColor::Set(const TRGB& pSrc) // FUNCTION: SHH 0x100beb70
 	else b = (unsigned char)conv;
 	a = 255;
 }
-
+// Converts a float color with alpha to 8 bits per channel, with 255 as the upper limit.
 inline void TColor::Set(const TRGBA& pSrc) // FUNCTION: SHH 0x100bec90
 {
 	unsigned int conv;
@@ -298,13 +298,13 @@ inline void TColor::Set(const TRGBA& pSrc) // FUNCTION: SHH 0x100bec90
 	if (conv > 255) b = 255;
 	else b = (unsigned char)conv;
 }
-
+// Converts an 8-bit color to floats from 0 to 1, alpha included.
 inline TRGBA::TRGBA(const TColor& pSrc) // FUNCTION: SHH 0x100bee00
 	: a(pSrc.a * (1.0f / 255.0f)), r(pSrc.r * (1.0f / 255.0f)),
 	  g(pSrc.g * (1.0f / 255.0f)), b(pSrc.b * (1.0f / 255.0f))
 {
 }
-
+// Replaces this color with an 8-bit color, converted to floats from 0 to 1, alpha included.
 inline void TRGBA::Set(const TColor& pSrc) // FUNCTION: SHH 0x100beec0
 {
 	a = pSrc.a * (1.0f / 255.0f);
@@ -312,7 +312,7 @@ inline void TRGBA::Set(const TColor& pSrc) // FUNCTION: SHH 0x100beec0
 	g = pSrc.g * (1.0f / 255.0f);
 	b = pSrc.b * (1.0f / 255.0f);
 }
-
+// Reads or writes an 8-bit color as one packed 32-bit value with the label "TColor".
 inline TArchive& operator<<(TArchive& aArchive, TColor& aColor) // FUNCTION: SHH 0x100bef80
 {
 	unsigned int tmp = aColor.GetUlong();
@@ -324,7 +324,7 @@ inline TArchive& operator<<(TArchive& aArchive, TColor& aColor) // FUNCTION: SHH
 		aColor.Set(tmp);
 	return aArchive;
 }
-
+// Copies all four channels.
 inline TRGBA::TRGBA(const TRGBA& pSrc)
 {
 	r = pSrc.r;
@@ -333,7 +333,7 @@ inline TRGBA::TRGBA(const TRGBA& pSrc)
 	a = pSrc.a;
 }
 
-
+// Limits each channel to the range 0 to 1.
 inline void TRGB::Clamp() // FUNCTION: SHH 0x100f4c10
 {
 	if (r > 1.0)
@@ -351,7 +351,7 @@ inline void TRGB::Clamp() // FUNCTION: SHH 0x100f4c10
 	else if (b < 0.0)
 		b = 0.0f;
 }
-
+// Scales the three channels in place by the same factor.
 inline TRGB& TRGB::operator*=(float fMul) // FUNCTION: SHH 0x10e5bd30
 {
 	r *= fMul;
@@ -359,7 +359,7 @@ inline TRGB& TRGB::operator*=(float fMul) // FUNCTION: SHH 0x10e5bd30
 	b *= fMul;
 	return *this;
 }
-
+// Limits each channel, alpha included, to the range 0 to 1.
 inline void TRGBA::Clamp()
 {
 	if (a > 1.0)
@@ -382,7 +382,7 @@ inline void TRGBA::Clamp()
 	else if (b < 0.0)
 		b = 0.0f;
 }
-
+// Scales all four channels in place, alpha included.
 inline TRGBA& TRGBA::operator*=(float fMul)
 {
 	a *= fMul;
@@ -391,7 +391,7 @@ inline TRGBA& TRGBA::operator*=(float fMul)
 	b *= fMul;
 	return *this;
 }
-
+// Reads or writes the color as three floats: red, green, blue.
 inline TArchive& operator<<(TArchive& archive, TRGB& rgb) { archive << rgb.r << rgb.g << rgb.b; return archive; }
 TArchive& operator<<(TArchive& aArchive, TRGBA& rgbaColor);
 
@@ -400,12 +400,12 @@ inline unsigned int& TColor::Data()
 {
 	return *reinterpret_cast<unsigned int*>(&b);
 }
-
+// Returns the four channels as one packed value, 0xAARRGGBB.
 inline unsigned int TColor::Data() const
 {
 	return *reinterpret_cast<const unsigned int*>(&b);
 }
-
+// Copies all four channels at once as one packed value.
 inline TColor::TColor(const TColor& pSrc)
 {
 	Data() = pSrc.Data();
@@ -424,22 +424,22 @@ inline TRGBA& TRGBA::operator+=(const TRGBA& rgbColor) // FUNCTION: SHH 0x1026c9
 	b += rgbColor.b;
 	return *this;
 }
-
+// Subtracts a color channel by channel, alpha included; the result may be negative.
 inline TRGBA TRGBA::operator-(const TRGBA& rgbColor) const // FUNCTION: SHH 0x1026ca50
 {
 	return TRGBA(a - rgbColor.a, r - rgbColor.r, g - rgbColor.g, b - rgbColor.b);
 }
-
+// Adds two colors channel by channel, alpha included; the sum may exceed 1.
 inline TRGBA TRGBA::operator+(const TRGBA& rgbColor) const // FUNCTION: SHH 0x1075af90
 {
 	return TRGBA(a + rgbColor.a, r + rgbColor.r, g + rgbColor.g, b + rgbColor.b);
 }
-
+// Returns the color with all four channels scaled by the same factor, alpha included.
 inline TRGBA TRGBA::operator*(float fMul) const // FUNCTION: SHH 0x1026cb40
 {
 	return TRGBA(a * fMul, r * fMul, g * fMul, b * fMul);
 }
-
+// Returns the color with all four channels divided by the same number, alpha included.
 inline TRGBA TRGBA::operator/(float fDiv) const // FUNCTION: SHH 0x10ced820
 {
 	return TRGBA(a / fDiv, r / fDiv, g / fDiv, b / fDiv);
@@ -453,7 +453,7 @@ struct TRGBAI
 	float b;
 	float i;
 };
-
+// Reads or writes the color as four floats in the order alpha, red, green, blue, with the label "TRGBA".
 inline TArchive& operator<<(TArchive& aArchive, TRGBA& rgbaColor) // FUNCTION: SHH 0x1077f200
 {
 	aArchive.LabelBegin("TRGBA");

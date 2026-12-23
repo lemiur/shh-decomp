@@ -23,7 +23,7 @@
 
 
 
-
+// Starts with an empty dialog queue that belongs to no AI.
 TAIDialogMgr::TAIDialogMgr() // FUNCTION: SHH 0x105f67e0
 {
 	m_iEmptySlot = 0;
@@ -33,7 +33,7 @@ TAIDialogMgr::~TAIDialogMgr() // FUNCTION: SHH 0x105f6840
 {
 
 }
-
+// Sets the AI whose dialog this is. Returns false if it is NULL.
 bool TAIDialogMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x105f6850
 {
 	m_pAI = pAI;
@@ -45,13 +45,13 @@ bool TAIDialogMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x105f6850
 	return false;
 
 }
-
+// Queues a dialog, but Update() never plays it. If the queue of 4 is now full, the oldest request is dropped.
 void TAIDialogMgr::QueueDialogRequest(const char* dialogName, float fDelay) // FUNCTION: SHH 0x105f6880
 {
 	m_dDialogQueue[m_iEmptySlot].Set(dialogName, fDelay, TAIMgr::GetElapsedTime());
 	m_iEmptySlot = FindEmptySlot();
 }
-
+// Does nothing: queued dialogs are never played. Always returns true.
 bool TAIDialogMgr::Update() // FUNCTION: SHH 0x105f6910
 {
 
@@ -119,7 +119,7 @@ bool TAIDialogMgr::Update() // FUNCTION: SHH 0x105f6910
 
 
 
-
+// Returns the index of a free queue slot. If all are in use, it frees the oldest request and returns that slot.
 unsigned int TAIDialogMgr::FindEmptySlot() // FUNCTION: SHH 0x105f6950
 {
 	unsigned int iOldest = -1;

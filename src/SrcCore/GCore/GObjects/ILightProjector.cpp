@@ -15,7 +15,7 @@
 #include "StdDynArray.hpp"
 #include "GO.h"
 #include "../../GMesh/GMAttachment.h"
-
+// Asks the level editor to draw a light projector with the given settings.
 struct TInstRenderDataLightProjector : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataLightProjector, TInstRenderData) // FUNCTION: SHH 0x104afc00 // FUNCTION: SHH 0x104afc30 // FUNCTION: SHH 0x104afcb0 // FUNCTION: SHH 0x104afce0
@@ -51,8 +51,8 @@ struct TInstRenderDataLightProjector : public TInstRenderData
 
 
 
-
-
+// Default settings: a shadow-casting spot light with a 90 degree field of view, no attenuation and a range of 1
+// to 200, without a custom texture or flicker.
 TLightProjector::TLightProjector() // FUNCTION: SHH 0x104ad370
 	: m_nType(RND_LIGHT_SPOT), m_nAttenuation(RND_LIGHT_ATTENUATION_NONE),
 	  m_bIsShadowCaster(true), m_fFOV(90.0f), m_fNearDistance(1.0f), m_fFarDistance(200.0f),
@@ -63,7 +63,7 @@ TLightProjector::TLightProjector() // FUNCTION: SHH 0x104ad370
 }
 
 INSTANCE_IMPLEMENT(ILightProjector, IEntity) // FUNCTION: SHH 0x104ad510 // FUNCTION: SHH 0x104ad520 // FUNCTION: SHH 0x104ad530 // FUNCTION: SHH 0x104ad540 // FUNCTION: SHH 0x104ad550
-
+// Starts switched off. The light it creates is always an omni light, whatever type is chosen.
 ILightProjector::ILightProjector() // FUNCTION: SHH 0x104ad590
 {
 
@@ -72,7 +72,7 @@ ILightProjector::ILightProjector() // FUNCTION: SHH 0x104ad590
 	m_bDisabled = true;
 	ASSERT(m_pLight);
 }
-
+// Preloads the custom texture if one is in use.
 void ILightProjector::PreCache() // FUNCTION: SHH 0x104ad690
 {
 
@@ -97,7 +97,7 @@ bool ILightProjector::Init() // FUNCTION: SHH 0x104ad720
 	Mem_PopCategory("LightProjector");
 	return bResult;
 }
-
+// Marks the light for deletion.
 ILightProjector::~ILightProjector() // FUNCTION: SHH 0x104ad7d0
 {
 	if (m_pLight)
@@ -106,12 +106,12 @@ ILightProjector::~ILightProjector() // FUNCTION: SHH 0x104ad7d0
 		m_pLight = 0;
 	}
 }
-
+// Applies the settings to the light, which also loads the custom texture.
 void ILightProjector::Texture_Precache() // FUNCTION: SHH 0x104ad880
 {
 	UpdateLightFromProps();
 }
-
+// Copies colour, FOV, range and aspect to the light and aims it. Type, shadow, bias and texture have no effect.
 void ILightProjector::UpdateLightFromProps() // FUNCTION: SHH 0x104ad8a0
 {
 	m_pLight->SetAttenuationType((TRndLightAttenuationType)m_aProjProps.m_nAttenuation, 1.0f);
@@ -168,17 +168,17 @@ void ILightProjector::UpdateLightFromProps() // FUNCTION: SHH 0x104ad8a0
 
 
 
-
+// Returns the projector's own settings. Changes to them reach the light at the next update.
 TLightProjector* ILightProjector::GetProperties() // FUNCTION: SHH 0x104ae430
 {
 	return &m_aProjProps;
 }
-
+// Copies a whole set of projector settings. They reach the light at the next update.
 void ILightProjector::SetProperties(TLightProjector* pProps) // FUNCTION: SHH 0x104ae450
 {
 	m_aProjProps = *pProps;
 }
-
+// Updates and draws the light while it is on, with random flicker if set. "Flash once" then turns it off.
 void ILightProjector::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x104ae480
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "ProjectorLight");
@@ -207,17 +207,17 @@ void ILightProjector::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Switches the light on.
 void ILightProjector::Trigger() // FUNCTION: SHH 0x104ae6e0
 {
 	m_bDisabled = false;
 }
-
+// Switches the light off.
 void ILightProjector::UnTrigger() // FUNCTION: SHH 0x104ae700
 {
 	m_bDisabled = true;
 }
-
+// Exposes the light type, range, colour, texture, offset, attachment, flicker and "flash once" settings.
 void ILightProjector::Prop_Serialize() // FUNCTION: SHH 0x104ae720
 {
 	IObject::Prop_Serialize();
@@ -257,7 +257,7 @@ void ILightProjector::Prop_Serialize() // FUNCTION: SHH 0x104ae720
 	GetClassScriptDef()->Prop_AddBool("Flash once on trigger", m_aProjProps.m_bFlashOnce, 0);
 }
 
-
+// Draws the light icon, a downward direction marker and the projector itself in the level editor.
 void ILightProjector::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104aeb30
 {
 	dList.Add(new TInstRenderDataSprite("Light", 32.0f));
@@ -280,7 +280,7 @@ void ILightProjector::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // F
 
 
 
-
+// Does nothing.
 void ILightProjector::SlayEd_Init() // FUNCTION: SHH 0x104aef40 // The retail editor hook is empty. Compile verification pending.
 {
 }

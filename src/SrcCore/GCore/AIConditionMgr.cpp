@@ -31,8 +31,8 @@ TAIConditionMgr* TAIConditionMgr::s_pConditionMgr = 0;
 
 
 
-
-
+// Registers the built-in conditions that AI hints and AI event handlers can test: target type, distance and
+// visibility, a script variable, a random percentage, an inventory item and the distance to an object.
 void TAIConditionMgr::InitializeConditions() // FUNCTION: SHH 0x10620e40
 {
 
@@ -50,7 +50,7 @@ void TAIConditionMgr::InitializeConditions() // FUNCTION: SHH 0x10620e40
 	TAIConditionMgr::GetInstance()->RegisterCondition(TAICondition_Obj_GetProximityToObject::GetInstance());
 
 }
-
+// Lists the built-in conditions in the editor's condition menu, each with its description as help text.
 void TAIConditionMgr::SerializeConditionControllers(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10620ee0
 {
 
@@ -71,7 +71,7 @@ void TAIConditionMgr::SerializeConditionControllers(TScriptDef* pScriptDef) // F
 	REGISTER_CONDITION_CONTROLLER(pScriptDef, Obj_GetProximityToObject);
 
 }
-
+// Lists the actions of an AI trigger in the editor: trigger, ghost, run a script, change confidence, use hints.
 void TAIConditionMgr::SerializeTriggers(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106211f0
 {
 
@@ -111,12 +111,12 @@ void TAIConditionMgr::SerializeTriggers(TScriptDef* pScriptDef) // FUNCTION: SHH
 
 
 
-
+// Starts with no registered conditions.
 TAIConditionMgr::TAIConditionMgr() // FUNCTION: SHH 0x10621420
 {
 
 }
-
+// Deletes the registered conditions. Their map entries mostly stay, as ClearAt() gets an index, not a key.
 TAIConditionMgr::~TAIConditionMgr() // FUNCTION: SHH 0x10621490
 {
 
@@ -141,7 +141,7 @@ TAIConditionMgr::~TAIConditionMgr() // FUNCTION: SHH 0x10621490
 
 
 
-
+// Adds a condition under the hash of its name. A condition with the same name is replaced, but not deleted.
 void TAIConditionMgr::RegisterCondition(TAIConditionBase* pCondition) // FUNCTION: SHH 0x106215f0
 {
 	ASSERT(pCondition);
@@ -155,9 +155,9 @@ void TAIConditionMgr::RegisterCondition(TAIConditionBase* pCondition) // FUNCTIO
 
 
 
-
-
-
+// Tests a condition for an AI, with the arguments and the comparison set in the editor. Returns false if the
+// condition is not registered. A variable test has no expected answer of its own, but is compared as if it had
+// one.
 bool TAIConditionMgr::EvaluateCondition(TAI* pAI, const TAIConditionProps* pConditionProps) // FUNCTION: SHH 0x10621670
 {
 	ASSERT(pConditionProps);
@@ -184,7 +184,7 @@ bool TAIConditionMgr::EvaluateCondition(TAI* pAI, const TAIConditionProps* pCond
 
 	return false;
 }
-
+// Runs a yes/no condition and returns true if its answer equals the value chosen in the editor.
 bool TAIConditionMgr::EvaluateCondition_Bool(TAI* pAI, const TAIConditionProps* pProps, TAIConditionBase* pCondition) // FUNCTION: SHH 0x106217e0
 {
 	ASSERT(pAI);
@@ -216,7 +216,7 @@ bool TAIConditionMgr::EvaluateCondition_Bool(TAI* pAI, const TAIConditionProps* 
 
 	return (bValue == pBoolProps->m_bValue);
 }
-
+// Runs a numeric condition and compares the result with the editor's value: >=, <=, equal or not equal.
 bool TAIConditionMgr::EvaluateCondition_Float(TAI* pAI, const TAIConditionProps* pProps, TAIConditionBase* pCondition) // FUNCTION: SHH 0x106219b0
 {
 	ASSERT(pAI);
@@ -272,14 +272,14 @@ bool TAIConditionMgr::EvaluateCondition_Float(TAI* pAI, const TAIConditionProps*
 
 
 
-
+// Finds a registered condition by name. Returns NULL if there is none.
 TAIConditionBase* TAIConditionMgr::FindCondition(const TIDString& conditionName) // FUNCTION: SHH 0x10621d00
 {
 	TAIConditionBase* pCondition = 0;
 	m_dRegisteredConditions.Get((unsigned int)conditionName.ToUlong(), pCondition);
 	return pCondition;
 }
-
+// Finds a registered condition by the hash of its name. Returns NULL if there is none.
 TAIConditionBase* TAIConditionMgr::FindCondition(unsigned int conditionID) // FUNCTION: SHH 0x10621d60
 {
 	TAIConditionBase* pCondition = 0;

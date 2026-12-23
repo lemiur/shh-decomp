@@ -22,7 +22,7 @@
 
 
 
-
+// Starts with white color multipliers and both normal maps at full strength.
 TRndMaterial_LerpMaskNormalMapWithBRDF::TRndMaterial_LerpMaskNormalMapWithBRDF() // FUNCTION: SHH 0x110a73a0
 {
 	m_type = RND_MATERIAL_LERPMASKNORMALMAPWITHBRDF;
@@ -53,14 +53,14 @@ TRndMaterial_LerpMaskNormalMapWithBRDF::TRndMaterial_LerpMaskNormalMapWithBRDF()
 }
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_LerpMaskNormalMapWithBRDF::~TRndMaterial_LerpMaskNormalMapWithBRDF() // FUNCTION: SHH 0x110a7600
 {
 
 }
 
-
-
+// Loads the "M_LMASKNMWBRDF" shaders, with separate ones for the alpha-tested shadow and depth passes, whose
+// alpha the mask blends from two textures.
 void TRndMaterial_LerpMaskNormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x110a7620
 {
 	LOAD_MASK_MATERIAL_SHADERS("M_LMASKNMWBRDF", "M_LMASKNMWBRDF_S", "M_LMASKNMWBRDF_ZPP");
@@ -72,14 +72,14 @@ void TRndMaterial_LerpMaskNormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x11
 
 
 
-
+// Drops one reference to the masked BRDF normal map shaders and releases them with the last one.
 void TRndMaterial_LerpMaskNormalMapWithBRDF::UnloadShaders() // FUNCTION: SHH 0x110a8450
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common settings, then two color multipliers, normal map strength and parallax scale for each layer.
+// Class version 2 added a mask channel, but the shaders always read the red one.
 void TRndMaterial_LerpMaskNormalMapWithBRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110a8650
 {
 
@@ -108,7 +108,7 @@ void TRndMaterial_LerpMaskNormalMapWithBRDF::LoadFromArchive(TArchive& archive, 
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Makes this the active material; the normal pass uses the mask's U address mode for both of its axes.
 void TRndMaterial_LerpMaskNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110a88a0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -210,7 +210,7 @@ void TRndMaterial_LerpMaskNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110a88a
 
 
 
-
+// Sets the object's opaque and depth pre-pass flags to suit this material.
 void TRndMaterial_LerpMaskNormalMapWithBRDF::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a90c0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -218,7 +218,7 @@ void TRndMaterial_LerpMaskNormalMapWithBRDF::AttachToRenderable(TRndRenderable* 
 
 
 
-
+// Does nothing; the object keeps the flags from AttachToRenderable().
 void TRndMaterial_LerpMaskNormalMapWithBRDF::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a90e0
 {
 
@@ -233,15 +233,15 @@ void TRndMaterial_LerpMaskNormalMapWithBRDF::DetachFromRenderable(TRndRenderable
 
 
 
-
-
+// Applies the object's ambient light, tint, UV and texture hints and returns the light counts to use. A texture
+// hint for slot 8 replaces the mask that blends the layers.
 inline void TRndMaterial_LerpMaskNormalMapWithBRDF::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110a9af0
 {
 #define RND_VISUALHINT_PROCESS_TEXTUREREADMASK
 #include "RndVisualHintProcess.hpp"
 #undef RND_VISUALHINT_PROCESS_TEXTUREREADMASK
 }
-
+// Draws an object with both masked layers in the current render pass; only the normal pass applies its hints.
 void TRndMaterial_LerpMaskNormalMapWithBRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a90f0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

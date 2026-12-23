@@ -71,7 +71,7 @@ static TIDString s_name;
 
 
 
-
+// Empties the vertex format database and the table that Begin and AddVtxAttribute fill.
 void TRndVtxFormat::Init() // FUNCTION: SHH 0x1105bb90
 {
 	s_vtxFormatCnt = 0;
@@ -80,7 +80,7 @@ void TRndVtxFormat::Init() // FUNCTION: SHH 0x1105bb90
 }
 
 
-
+// Deletes every registered vertex format and empties the database.
 void TRndVtxFormat::ShutDown() // FUNCTION: SHH 0x1105bbc0
 {
 	for (unsigned int i = 0; i < s_vtxFormatCnt; ++i)
@@ -95,7 +95,7 @@ void TRndVtxFormat::ShutDown() // FUNCTION: SHH 0x1105bbc0
 
 
 
-
+// Creates an empty format with no attributes, no references and no Direct3D declaration.
 TRndVtxFormat::TRndVtxFormat() // FUNCTION: SHH 0x1105bc60
 {
 	m_refCount = 0;
@@ -106,7 +106,7 @@ TRndVtxFormat::TRndVtxFormat() // FUNCTION: SHH 0x1105bc60
 }
 
 
-
+// Creates a format with room for numAttributes attributes; the caller fills them in.
 TRndVtxFormat::TRndVtxFormat(unsigned short numAttributes) // FUNCTION: SHH 0x1105bce0
 {
 	m_refCount = 0;
@@ -116,8 +116,8 @@ TRndVtxFormat::TRndVtxFormat(unsigned short numAttributes) // FUNCTION: SHH 0x11
 	InitPlatformSpecific();
 }
 
-
-
+// Removes the format from the database, frees its attributes and Direct3D declaration, and releases the format
+// made for its first stream only.
 TRndVtxFormat::~TRndVtxFormat() // FUNCTION: SHH 0x1105bd90
 {
 	UnRegister(this);
@@ -175,7 +175,7 @@ static TIDString MakeVtxFormatName(const TRndVtxAttribute* pAttributes, int numA
 	}
 	return TIDString(name);
 }
-
+// Registers a format that came from a memory image; the caller must use the shared format it returns.
 TRndVtxFormat* TRndVtxFormat::MemoryImagePostLoad() // FUNCTION: SHH 0x1105be20
 {
 	s_name = MakeVtxFormatName(m_pVtxAttributes, m_numVtxAttributes);
@@ -188,15 +188,15 @@ TRndVtxFormat* TRndVtxFormat::MemoryImagePostLoad() // FUNCTION: SHH 0x1105be20
 
 
 
-
-
-
+// Starts the definition of a vertex format with exactly numAttributes entries, stream delimiters included. Add
+// the entries with AddVtxAttribute and AddStreamDelimiter, then call EndAndRegister. Only one format can be
+// under construction at a time.
 void TRndVtxFormat::Begin(unsigned short numAttributes) // FUNCTION: SHH 0x1105bf70
 {
 	s_numVtxAttributes = numAttributes;
 	s_currentAttributeID = 0;
 }
-
+// Finishes the format started by Begin and returns the shared registered copy, with a reference added.
 TRndVtxFormat* TRndVtxFormat::EndAndRegister(bool createPlatformData, bool streamOffsets) // FUNCTION: SHH 0x1105bf90
 {
 	Mem_PushCategory("VtxFormat", MEMORYGROUP_RENDERER_SYSTEM);
@@ -210,8 +210,8 @@ TRndVtxFormat* TRndVtxFormat::EndAndRegister(bool createPlatformData, bool strea
 
 
 
-
-
+// Releases one reference to a format and deletes it when none are left. Null is ignored, and so are formats
+// that live in the global heap.
 void TRndVtxFormat::Destroy(TRndVtxFormat* pVtxFormat) // FUNCTION: SHH 0x1105c040
 {
 	if (!pVtxFormat)
@@ -229,7 +229,7 @@ void TRndVtxFormat::Destroy(TRndVtxFormat* pVtxFormat) // FUNCTION: SHH 0x1105c0
 	}
 }
 
-
+// Takes a format out of the sorted database without deleting it; does nothing if it isn't there.
 void TRndVtxFormat::UnRegister(TRndVtxFormat* pVtxFormat) // FUNCTION: SHH 0x1105c0d0
 {
 	for (unsigned int i = 0; i < MAX_REGISTERED_FORMATS; ++i)
@@ -246,7 +246,7 @@ void TRndVtxFormat::UnRegister(TRndVtxFormat* pVtxFormat) // FUNCTION: SHH 0x110
 		}
 	}
 }
-
+// Returns the format named s_name with a reference added, creating it in the name-sorted database if needed.
 TRndVtxFormat* TRndVtxFormat::Register(bool createPlatformData, const TRndVtxAttribute* pAttributes, int numAttributes, bool streamOffsets) // FUNCTION: SHH 0x1105c160
 {
 	unsigned int lower = 0;
@@ -333,9 +333,9 @@ TRndVtxFormat* TRndVtxFormat::Register(bool createPlatformData, const TRndVtxAtt
 
 
 
-
-
-
+// Reads a vertex format from the archive: a count, then a usage and a size (or stream index) per attribute.
+// Returns the shared registered format, or null when addToDB is false; the attributes then stay in the
+// construction table.
 TRndVtxFormat* TRndVtxFormat::LoadFromArchive(TArchive& archive, bool addToDB) // FUNCTION: SHH 0x1105c610
 {
 	unsigned short numAttributes;
@@ -384,7 +384,7 @@ TRndVtxFormat* TRndVtxFormat::LoadFromArchive(TArchive& archive, bool addToDB) /
 
 
 
-
+// Appends one attribute to the format being built. Begin must have reserved the room for it.
 void TRndVtxFormat::AddVtxAttribute(TRndVtxAttributeUsage usage, TRndVtxAttributeSize size) // FUNCTION: SHH 0x1105c750
 {
 	ASSERTMSG(s_numVtxAttributes, TString("Cannot set vertex attribute - attributes not allocated"));
@@ -395,7 +395,7 @@ void TRndVtxFormat::AddVtxAttribute(TRndVtxAttributeUsage usage, TRndVtxAttribut
 }
 
 
-
+// Starts a new vertex stream in the format being built; the attributes added after this belong to it.
 void TRndVtxFormat::AddStreamDelimiter(unsigned short streamIdx) // FUNCTION: SHH 0x1105c910
 {
 	ASSERTMSG(s_numVtxAttributes, TString("Cannot set vertex attribute - attributes not allocated"));
@@ -440,8 +440,8 @@ void TRndVtxFormat::AddStreamDelimiter(unsigned short streamIdx) // FUNCTION: SH
 
 
 
-
-
+// Returns the size in bytes of one vertex in the given stream, and also stores it in the stream's delimiter.
+// The format must contain that stream: a missing one returns 0 but writes past the end of the attributes.
 unsigned short TRndVtxFormat::CalculateVtxSizeForStream(unsigned short streamIdx) // FUNCTION: SHH 0x1105cae0
 {
 	unsigned short vtxSize = 0;
@@ -475,8 +475,8 @@ unsigned short TRndVtxFormat::CalculateVtxSizeForStream(unsigned short streamIdx
 
 
 
-
-
+// Returns true if the given stream, counted by delimiters, starts with skinning matrices. Only the first
+// attribute of the stream is checked.
 bool TRndVtxFormat::StreamContainsSkinningMatrices(unsigned short streamIdx) // FUNCTION: SHH 0x1105cbc0
 {
 	unsigned short currentStream = 0;
@@ -499,9 +499,9 @@ bool TRndVtxFormat::StreamContainsSkinningMatrices(unsigned short streamIdx) // 
 
 
 
-
-
-
+// Returns the byte offset within a stream's vertex of the given attribute, or 0xffffffff if the stream doesn't
+// have it. ordinal picks among attributes of the same usage and counts them from the start of the format, so
+// uses in earlier streams are included.
 unsigned int TRndVtxFormat::GetByteOffsetForUsage(TRndVtxAttributeUsage usage, unsigned short streamID, unsigned short ordinal) const // FUNCTION: SHH 0x1105cc40
 {
 	unsigned int i = 0;
@@ -544,9 +544,9 @@ unsigned int TRndVtxFormat::GetByteOffsetForUsage(TRndVtxAttributeUsage usage, u
 
 
 
-
-
-
+// Returns the byte offset of the last attribute with the given usage in a stream, or 0xffffffff if there is
+// none. On success lastOrdinalCount receives its ordinal, counted from the start of the format; otherwise it is
+// left alone.
 unsigned int TRndVtxFormat::GetByteOffsetForUsageLastOrdinal(TRndVtxAttributeUsage usage, unsigned int& lastOrdinalCount, unsigned short streamID) const // FUNCTION: SHH 0x1105cd50
 {
 	unsigned int i = 0;
@@ -593,8 +593,8 @@ unsigned int TRndVtxFormat::GetByteOffsetForUsageLastOrdinal(TRndVtxAttributeUsa
 
 
 
-
-
+// Registers a copy of a format for static meshes. The colour and the direction (a packed normal) of the baked
+// ambient light are appended to its last stream.
 TRndVtxFormat* TRndVtxFormat::CreateStaticVtxFormat(const TRndVtxFormat* pSrcVtxFormat) // FUNCTION: SHH 0x1105ce70
 {
 	s_numVtxAttributes = static_cast<unsigned short>(pSrcVtxFormat->m_numVtxAttributes + 2);
@@ -649,8 +649,8 @@ TRndVtxFormat* TRndVtxFormat::CreateStaticVtxFormat(const TRndVtxFormat* pSrcVtx
 
 
 
-
-
+// Registers a copy of a format for lightmapped static meshes, with a second set of texture coordinates (two
+// floats) appended to its last stream.
 TRndVtxFormat* TRndVtxFormat::CreateStaticLightmappedVtxFormat(const TRndVtxFormat* pSrcVtxFormat) // FUNCTION: SHH 0x1105cfe0
 {
 	s_numVtxAttributes = static_cast<unsigned short>(pSrcVtxFormat->m_numVtxAttributes + 1);
@@ -701,8 +701,8 @@ TRndVtxFormat* TRndVtxFormat::CreateStaticLightmappedVtxFormat(const TRndVtxForm
 
 
 
-
-
+// Registers a copy of a format for skinned meshes, with four bone indices and four bone weights appended as
+// floats to its last stream.
 TRndVtxFormat* TRndVtxFormat::CreateSkinnedVtxFormat(const TRndVtxFormat* pSrcVtxFormat) // FUNCTION: SHH 0x1105d130
 {
 	s_numVtxAttributes = static_cast<unsigned short>(pSrcVtxFormat->m_numVtxAttributes + 2);

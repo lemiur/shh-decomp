@@ -10,7 +10,7 @@ enum TCrashArea {
 	CRASH_USER = 5,
 	CRASH_FIXEDTICK = 6,
 }; // sizeof 0x4
-
+// Notes what the engine is working on, so that the crash log can name it.
 struct TCrashDataContext {
 	TCrashArea m_crashArea; /* +0x000 */
 	int m_crashId; /* +0x004 */
@@ -101,21 +101,21 @@ struct TEInterface {
 	TConsoleInterface* Console() { return lpConsole; } // eginterface.h:321
 	THavokUtilInterface* HavokUtil() { return pHavokUtilInterface; }
 }; // sizeof 0x19C
-
+// Lets the resource system convert Havok files without depending on the physics code.
 struct THavokUtilInterface
 {
 	virtual void CreateHavokNativeFile(int type, TString, TString, bool, bool);
 };
-
+// Leaves all fields unset.
 inline TCrashDataContext::TCrashDataContext() // FUNCTION: SHH 0x1118bda0
 {
 }
-
+// Describes what the engine is working on: the area, a number (usually an object's id) and a text.
 inline TCrashDataContext::TCrashDataContext(TCrashArea crashArea, int crashId, const char* pCrashData) // FUNCTION: SHH 0x1118bdb0
 	: m_crashArea(crashArea), m_crashId(crashId), m_pCrashData(pCrashData)
 {
 }
-
+// Notes what the engine is working on for the crash log, and keeps a second copy in saveContext.
 inline void TEInterface::SetCrashInfo(TCrashArea area, const char* pIdentifier, int id) // FUNCTION: SHH 0x1118bdd0
 {
 	context.m_crashArea = area;
@@ -123,19 +123,19 @@ inline void TEInterface::SetCrashInfo(TCrashArea area, const char* pIdentifier, 
 	context.m_pCrashData = pIdentifier;
 	saveContext = context;
 }
-
+// Replaces the crash log's note for a while; pass the returned old one to PopCrashDataContext().
 inline TCrashDataContext TEInterface::PushCrashDataContext(const TCrashDataContext& _context) // FUNCTION: SHH 0x1118be20
 {
 	TCrashDataContext oldContext = context;
 	context = _context;
 	return oldContext;
 }
-
+// Brings back the crash log's note that PushCrashDataContext() returned.
 inline void TEInterface::PopCrashDataContext(const TCrashDataContext& _context) // FUNCTION: SHH 0x1118be70
 {
 	context = _context;
 }
-
+// Clears the flags and the interface pointers, except pParticleSynth, pSessionInterface and pLoadingProfiler.
 inline TEInterface::TEInterface() // FUNCTION: SHH 0x1118bea0
 {
 	pHavokUtilInterface = 0;
@@ -170,7 +170,7 @@ inline TEInterface::TEInterface() // FUNCTION: SHH 0x1118bea0
 	context.m_pCrashData = 0;
 	pTickCrashName = 0;
 }
-
+// Deletes none of the interfaces; whoever created them must do that.
 inline TEInterface::~TEInterface() // FUNCTION: SHH 0x1118bf40
 {
 }

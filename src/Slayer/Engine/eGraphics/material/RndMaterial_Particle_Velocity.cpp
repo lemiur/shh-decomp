@@ -11,7 +11,7 @@
 
 
 
-
+// Sets the material type to velocity particles, which selects the M_PART_V shaders.
 TRndMaterial_Particle_Velocity::TRndMaterial_Particle_Velocity() // FUNCTION: SHH 0x110c8070
 {
 	m_type = RND_MATERIAL_PARTICLE_VELOCITY;
@@ -21,7 +21,7 @@ TRndMaterial_Particle_Velocity::TRndMaterial_Particle_Velocity() // FUNCTION: SH
 }
 
 
-
+// Nothing to release beyond what the base class frees.
 TRndMaterial_Particle_Velocity::~TRndMaterial_Particle_Velocity() // FUNCTION: SHH 0x110c8110
 {
 }

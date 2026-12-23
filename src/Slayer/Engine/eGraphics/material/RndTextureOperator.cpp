@@ -22,16 +22,16 @@ static const char* g_OperatorTypeStrings[] = // GLOBAL: SHH 0x11900bac
 };
 
 
-
-
+// Returns the name of an operator type. Only the first two types, Base and BlendBlit, have an entry in the name
+// table; the other two read past its end.
 const char* TRndTextureOperator::GetStringFromType(TRndTextureOperatorType type) // FUNCTION: SHH 0x1106d590
 {
 	ASSERT(type < RND_TEXTUREOPERATOR_NUMTYPES);
 	return g_OperatorTypeStrings[type];
 }
 
-
-
+// Returns the operator type with the given name, "Base" or "BlendBlit". Any other name makes the search read
+// past the end of the name table.
 TRndTextureOperatorType TRndTextureOperator::GetTypeFromString(const char* strType) // FUNCTION: SHH 0x1106d5d0
 {
 	TString temp(strType);
@@ -47,8 +47,8 @@ TRndTextureOperatorType TRndTextureOperator::GetTypeFromString(const char* strTy
 	return RND_TEXTUREOPERATOR_NUMTYPES;
 }
 
-
-
+// Creates an operator of the given type, which the caller owns. Only the blend blit type is supported; any
+// other type asserts and then writes through a null pointer.
 TRndTextureOperator* TRndTextureOperator::CreateOperator(TRndTextureOperatorType type) // FUNCTION: SHH 0x1106d6e0
 {
 	TRndTextureOperator* pOperator = 0;

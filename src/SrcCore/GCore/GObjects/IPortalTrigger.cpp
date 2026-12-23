@@ -19,7 +19,7 @@ TSectorPortalEntry::TSectorPortalEntry() : m_IsEnabled(true), m_SectorIndex(-1) 
 {
 }
 
-
+// Exposes the portal's name, as a drop-down list of the level's portals when the editor is running.
 void TSectorPortalEntry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102b3af0
 {
 	if (s_dLevelSectorPortalList.Length() == 0)
@@ -34,14 +34,14 @@ void TSectorPortalEntry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH
 
 
 
-
+// Empties the list of portals that the editor offers to choose from.
 void TSectorPortalEntry::ClearLevelSectorPortalList() // FUNCTION: SHH 0x102b3bc0 // Retail reserves additional stack space around the clear call.
 {
 	s_dLevelSectorPortalList.Clear();
 }
 
 
-
+// Adds a portal, named as "sector:portal", to the list that the editor offers to choose from.
 void TSectorPortalEntry::AddLevelSectorPortal(const TString& sectorPortalIDString) // FUNCTION: SHH 0x102b3be0
 {
 	s_dLevelSectorPortalList.Add(sectorPortalIDString);
@@ -50,23 +50,23 @@ void TSectorPortalEntry::AddLevelSectorPortal(const TString& sectorPortalIDStrin
 
 INSTANCE_IMPLEMENT(IPortalTrigger, IEntity) // FUNCTION: SHH 0x102b3c00 // FUNCTION: SHH 0x102b3c10 // FUNCTION: SHH 0x102b3c20 // FUNCTION: SHH 0x102b3c30 // FUNCTION: SHH 0x102b3c40
 
-
+// Starts with an empty portal list.
 IPortalTrigger::IPortalTrigger() // FUNCTION: SHH 0x102b3c80
 {
 }
 
-
+// Nothing to release beyond the members.
 IPortalTrigger::~IPortalTrigger() // FUNCTION: SHH 0x102b3ce0
 {
 }
 
-
+// Names the icon that the editor draws for a portal trigger.
 const char* IPortalTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x102b3d40
 {
 	return "PortalTrigger";
 }
 
-
+// Exposes the list of portals to switch on and off.
 void IPortalTrigger::Prop_Serialize() // FUNCTION: SHH 0x102b3d50
 {
 	Parent::Prop_Serialize();
@@ -77,7 +77,7 @@ void IPortalTrigger::Prop_Serialize() // FUNCTION: SHH 0x102b3d50
 }
 
 
-
+// Finds the listed portals in the level and switches them to their starting state, which is on.
 void IPortalTrigger::InitInLevel() // FUNCTION: SHH 0x102b3dc0
 {
 	Parent::InitInLevel();
@@ -86,8 +86,8 @@ void IPortalTrigger::InitInLevel() // FUNCTION: SHH 0x102b3dc0
 	UpdatePortals();
 }
 
-
-
+// Finds the sector of each listed portal by the name before the colon, and asks for callbacks when a streamed
+// sector is loaded or released. Badly named portals only cause a warning.
 void IPortalTrigger::LinkSectors() // FUNCTION: SHH 0x102b3df0
 {
 	TResource<TRndWorld>& World = TRndWorld::GetWorld();
@@ -161,7 +161,7 @@ void IPortalTrigger::LinkSectors() // FUNCTION: SHH 0x102b3df0
 }
 
 
-
+// Switches each listed portal on or off according to its entry. Portals whose sector is not loaded are skipped.
 void IPortalTrigger::UpdatePortals() // FUNCTION: SHH 0x102b43b0
 {
 
@@ -196,7 +196,7 @@ void IPortalTrigger::UpdatePortals() // FUNCTION: SHH 0x102b43b0
 }
 
 
-
+// Switches on all portals in the list.
 void IPortalTrigger::Trigger() // FUNCTION: SHH 0x102b44f0
 {
 
@@ -209,7 +209,7 @@ void IPortalTrigger::Trigger() // FUNCTION: SHH 0x102b44f0
 	UpdatePortals();
 }
 
-
+// Switches off all portals in the list.
 void IPortalTrigger::UnTrigger() // FUNCTION: SHH 0x102b4550
 {
 
@@ -223,13 +223,13 @@ void IPortalTrigger::UnTrigger() // FUNCTION: SHH 0x102b4550
 }
 
 
-
+// Does nothing when a sector's data has been loaded; the portals are updated on activation.
 void IPortalTrigger::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x102b45b0
 {
 }
 
 
-
+// Applies the on or off state again when a sector with listed portals becomes active.
 void IPortalTrigger::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x102b45c0
 {
 	IPortalTrigger* pPortalTrigger = static_cast<IPortalTrigger*>(pThisInstance);
@@ -239,13 +239,13 @@ void IPortalTrigger::StreamingCallbackActivate(TResource_Base* pMasterResource, 
 }
 
 
-
+// Does nothing when a sector is deactivated.
 void IPortalTrigger::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x102b4610
 {
 }
 
 
-
+// Does nothing when a sector is unloaded.
 void IPortalTrigger::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x102b4620
 {
 }

@@ -57,7 +57,7 @@ TArray<int> TAIAttackMgr::TDecisionGroup::s_dRetreat;
 
 
 
-
+// Starts without an AI, a planned attack or a block. Initialize() must be called before use.
 TAIAttackMgr::TAIAttackMgr() // FUNCTION: SHH 0x105e6130
 	: m_pAI(0),
 	  m_pCharacter(0),
@@ -88,7 +88,7 @@ TAIAttackMgr::TAIAttackMgr() // FUNCTION: SHH 0x105e6130
 
 }
 
-
+// Nothing to release beyond the members.
 TAIAttackMgr::~TAIAttackMgr() // FUNCTION: SHH 0x105e6290
 {
 }
@@ -99,8 +99,8 @@ TAIAttackMgr::~TAIAttackMgr() // FUNCTION: SHH 0x105e6290
 
 
 
-
-
+// Connects the manager to its AI and chooses the first random hit counts for blocking. Returns false and
+// asserts if the AI or its character is missing.
 bool TAIAttackMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x105e62f0 // Verify the two assert sites and the character setup call.
 {
 	if (!pAI)
@@ -132,20 +132,20 @@ bool TAIAttackMgr::IsEnemyInRange(float fRange) // FUNCTION: SHH 0x105e6430
 
 	return false;
 }
-
+// Returns the character that the AI has as its target, or null if the target is not a character.
 ICharacter* TAIAttackMgr::GetCurrentEnemy() // FUNCTION: SHH 0x105e6470
 {
 	ICharacter* pEnemy = TAITools::GetCharacterObject(m_pAI->GetBrain()->Get_TargetObject());
 	return pEnemy;
 }
-
+// Returns the character that was the AI's target before the current one, or null if there was none.
 ICharacter* TAIAttackMgr::GetPreviousEnemy() // FUNCTION: SHH 0x105e64b0
 {
 	ICharacter* pEnemy = TAITools::GetCharacterObject(m_pAI->GetBrain()->Get_PreviousTargetObject());
 	return pEnemy;
 }
 
-
+// Turns a planned block into a real one, and ends it if the enemy is out of block range. True while blocking.
 bool TAIAttackMgr::UpdateBlock(float fElapsed) // FUNCTION: SHH 0x105e64f0
 {
 	if (m_bPlanningBlock)
@@ -182,13 +182,13 @@ bool TAIAttackMgr::UpdateBlock(float fElapsed) // FUNCTION: SHH 0x105e64f0
 
 	return false;
 }
-
+// Stops the AI from blocking the move that the enemy is making now.
 void TAIAttackMgr::FailBlock() // FUNCTION: SHH 0x105e66b0
 {
 	m_bFailBlock = true;
 }
 
-
+// Takes the chosen branch move once it is in range. True while there is one, which holds back other attacks.
 bool TAIAttackMgr::UpdateBranch(float fElapsed) // FUNCTION: SHH 0x105e66d0
 {
 
@@ -226,7 +226,7 @@ bool TAIAttackMgr::UpdateBranch(float fElapsed) // FUNCTION: SHH 0x105e66d0
 	return true;
 }
 
-
+// Records that an attack was started: its time, and whether the next one may be made on a helpless enemy.
 void TAIAttackMgr::InformTransAccepted(const TAITrans& trans) // FUNCTION: SHH 0x105e6940
 {
 
@@ -296,8 +296,8 @@ void TAIAttackMgr::UpdateCurrentAttack(float fElapsed) // FUNCTION: SHH 0x105e6a
 
 }
 
-
-
+// Starts the planned attack if it is safe, on offer and in range, and equips its weapon; otherwise cancels it.
+// Returns false if the target was not seen for 2 seconds, or the attack is out of range or not on offer.
 bool TAIAttackMgr::UpdateAttack(float fElapsed) // FUNCTION: SHH 0x105e6c90
 {
 	if (TAITools::GetElapsedTime() - 2.0 > m_pAI->GetBrain()->Get_TargetLastVisibleTime())
@@ -500,33 +500,33 @@ bool TAIAttackMgr::UpdateAttack(float fElapsed) // FUNCTION: SHH 0x105e6c90
 
 
 
-
+// Forgets the planned attack, so that a new one can be chosen.
 void TAIAttackMgr::CancelPlannedAttack() // FUNCTION: SHH 0x105e72a0
 {
 	m_bDoingHelplessAttack = false;
 	m_pPlannedAttack = 0;
 }
-
+// Fetches the attack table entry for a sequence. Returns false if there is none.
 bool TAIAttackMgr::GetInfo(const scripting::TSequence* pSequence, TAttackInfo& info) // FUNCTION: SHH 0x105e72c0
 {
 	return m_pAI->GetInfo(pSequence, info);
 }
-
+// Returns the moves that the character's current sequence can lead to.
 const TArray<TAITrans>& TAIAttackMgr::GetTransList() // FUNCTION: SHH 0x105e72e0 // Compare the inlined selection of the character transition list.
 {
 	return m_pAI->m_pCharacter->pState->GetTransList();
 }
-
+// Lets the character continue with this move of the list instead of any other.
 void TAIAttackMgr::AcceptTrans(int iTrans) // FUNCTION: SHH 0x105e7340 // Verify the call to TCharState::AcceptTrans.
 {
 	m_pAI->m_pCharacter->pState->AcceptTrans(iTrans);
 }
-
+// Returns true while the character plays a sequence that is marked as fully committed.
 bool TAIAttackMgr::IsFullyCommitted() // FUNCTION: SHH 0x105e7370 // Compare the inlined category test.
 {
 	return m_pAI->m_pCharacter->pState->IsCurCategory(_sqcat_fullycommitted);
 }
-
+// Returns whether the attack may be chosen now. A move that is not on offer at the moment counts as valid.
 bool TAIAttackMgr::IsAttackValid(scripting::TSequence* pSequence) // FUNCTION: SHH 0x105e73b0
 {
 	const TArray<TAITrans>& dTransList = GetTransList();
@@ -546,7 +546,7 @@ bool TAIAttackMgr::IsAttackValid(scripting::TSequence* pSequence) // FUNCTION: S
 	return true;
 }
 
-
+// Returns true if the move may be chosen now. Tests its delay, chance, range and flags, and the enemy's state.
 bool TAIAttackMgr::ValidateTrans(const TAITrans& trans) // FUNCTION: SHH 0x105e7420
 {
 	const scripting::TSequence* pSequence = trans.pSequence;
@@ -717,8 +717,8 @@ bool TAIAttackMgr::ValidateTrans(const TAITrans& trans) // FUNCTION: SHH 0x105e7
 
 
 
-
-
+// Returns true if the enemy cannot defend itself because it is reacting to a hit or lies on the ground. Always
+// false for an enemy who is targeting this AI, and for a planned attack with the "NoMercy" flag.
 bool TAIAttackMgr::EnemyIsHelpless() // FUNCTION: SHH 0x105e8af0
 {
 
@@ -789,7 +789,7 @@ bool TAIAttackMgr::EnemyIsHelpless() // FUNCTION: SHH 0x105e8af0
 	return false;
 }
 
-
+// Returns false without melee permission, when busy or leaving, just after first sight, or on helpless enemies.
 bool TAIAttackMgr::AttackAllowed() // FUNCTION: SHH 0x105e8cc0
 {
 
@@ -856,7 +856,7 @@ bool TAIAttackMgr::AttackAllowed() // FUNCTION: SHH 0x105e8cc0
 
 	return true;
 }
-
+// Resets the guard counters; picks at random after how many hits the AI blocks or plays its blowback move.
 void TAIAttackMgr::ResetAutoBlockVars() // FUNCTION: SHH 0x105e8ed0
 {
 	m_pAI->GetBrain()->Set_HitsBlocked(0);
@@ -874,7 +874,7 @@ void TAIAttackMgr::ResetAutoBlockVars() // FUNCTION: SHH 0x105e8ed0
 	m_pAI->GetBrain()->Set_HitCountBeforeBlowback(TGO::RandInt(deltaBlowback) + blowbackMin);
 	m_pAI->GetBrain()->Set_GuardErosionTimer(0.0f);
 }
-
+// Runs blocking, attacking and countering for this frame, and then plans the next block or attack.
 void TAIAttackMgr::Update() // FUNCTION: SHH 0x105e9010
 {
 	if (!m_pAI->m_pCharacter)
@@ -1113,8 +1113,8 @@ void TAIAttackMgr::Update() // FUNCTION: SHH 0x105e9010
 
 
 
-
-
+// Makes the character equip the named weapon from its inventory. Returns false if the name is empty or the
+// character does not carry the weapon.
 bool TAIAttackMgr::PrepareWeapon(const TString& weaponName) // FUNCTION: SHH 0x105e9490
 {
 
@@ -1148,33 +1148,33 @@ bool TAIAttackMgr::IsMySequence(unsigned int seq, unsigned int seq2) // FUNCTION
 {
 	return m_pAI->m_pCharacter->pState->IsCurCategory(seq, seq2);
 }
-
+// Returns true if the AI's current sequence belongs to at least one of the three categories.
 bool TAIAttackMgr::IsMySequence(unsigned int seq, unsigned int seq2, unsigned int seq3) // FUNCTION: SHH 0x105e9650 // Verify the three-category call.
 {
 	return m_pAI->m_pCharacter->pState->IsCurCategory(seq, seq2, seq3);
 }
-
+// Returns true if the enemy's current sequence belongs to the category; false without an enemy.
 bool TAIAttackMgr::IsEnemySequence(unsigned int seq) // FUNCTION: SHH 0x105e9680 // Compare the conditional category test.
 {
 	ICharacter* pEnemy = m_pAI->Enemy();
 
 	return pEnemy ? pEnemy->pState->IsCurCategory(seq) : 0;
 }
-
+// Returns true if the enemy's current sequence belongs to one of the two categories; false without an enemy.
 bool TAIAttackMgr::IsEnemySequence(unsigned int seq, unsigned int seq2) // FUNCTION: SHH 0x105e96e0 // Compare the two-category inline accessor.
 {
 	ICharacter* pEnemy = m_pAI->Enemy();
 
 	return pEnemy ? pEnemy->pState->IsCurCategory(seq, seq2) : 0;
 }
-
+// Returns true if the enemy's current sequence belongs to one of the categories; false without an enemy.
 bool TAIAttackMgr::IsEnemySequence(unsigned int seq, unsigned int seq2, unsigned int seq3) // FUNCTION: SHH 0x105e9770 // Compare the conditional three-category call.
 {
 	ICharacter* pEnemy = m_pAI->Enemy();
 
 	return pEnemy ? pEnemy->pState->IsCurCategory(seq, seq2, seq3) : 0;
 }
-
+// Returns the attack with this index, or what the character overrides it with; null if that is not an attack.
 scripting::TSequence* TAIAttackMgr::GetAttackSequence(short index, short& outIndex) // FUNCTION: SHH 0x105e97c0
 {
 
@@ -1200,7 +1200,7 @@ scripting::TSequence* TAIAttackMgr::GetAttackSequence(short index, short& outInd
 	}
 	return 0;
 }
-
+// Returns true if the AI's aggression level and confidence fit. An empty level always fits; -128 is no limit.
 bool TAIAttackMgr::TestConfidence(TIDString confidence, short minLevel, short maxLevel) // FUNCTION: SHH 0x105e9860
 {
 	if (confidence != TIDStringLiteral("") && m_pAI->m_pCharacter->IsAIControlled())
@@ -1231,8 +1231,8 @@ bool TAIAttackMgr::TestConfidence(TIDString confidence, short minLevel, short ma
 
 
 
-
-
+// Returns the factor for the chance that an attack is chosen. "Kill" attacks get a boost from the AI's
+// attributes while the enemy is badly hurt; all others get 1.
 float TAIAttackMgr::GetBiasAdjustments(scripting::TSequence* pAttack) // FUNCTION: SHH 0x105e9b50
 {
 
@@ -1275,7 +1275,7 @@ bool TAIAttackMgr::IsEnemyDown() // FUNCTION: SHH 0x105e9ca0
 {
 	return m_pAI->IsEnemyDown();
 }
-
+// Plans a block if the enemy's attack calls for one, otherwise an attack if none is planned yet.
 void TAIAttackMgr::ChooseBlockOrAttack() // FUNCTION: SHH 0x105e9cc0
 {
 
@@ -1299,7 +1299,7 @@ void TAIAttackMgr::ChooseBlockOrAttack() // FUNCTION: SHH 0x105e9cc0
 		SelectAttack();
 
 }
-
+// Stores the distance range of the planned attack, or else of the last one chosen; 0 if it is not on offer.
 void TAIAttackMgr::SetStalkAndGetAttackRange() // FUNCTION: SHH 0x105e9d20
 {
 
@@ -1356,14 +1356,14 @@ void TAIAttackMgr::SetStalkAndGetAttackRange() // FUNCTION: SHH 0x105e9d20
 	m_fPendingAttackRangeMax = 0.0f;
 	m_bAttackIsInRange = false;
 }
-
+// Stops blocking, and also forgets a planned block and the order to miss the next one.
 void TAIAttackMgr::ClearBlock() // FUNCTION: SHH 0x105e9f70
 {
 	m_bPlanningBlock = false;
 	m_bFailBlock = false;
 	m_pAI->GetBrain()->Set_IsBlocking(false);
 }
-
+// Forgets the last attack that was started, unless another one is already planned.
 void TAIAttackMgr::ClearAttack() // FUNCTION: SHH 0x105e9fa0
 {
 
@@ -1373,7 +1373,7 @@ void TAIAttackMgr::ClearAttack() // FUNCTION: SHH 0x105e9fa0
 		m_pSelectedAttack = 0;
 	}
 }
-
+// Always returns true: the AI is never kept from grabbing.
 bool TAIAttackMgr::DoGrabs(bool bLog) // FUNCTION: SHH 0x105e9fd0
 {
 
@@ -1407,7 +1407,7 @@ bool TAIAttackMgr::DoGrabs(bool bLog) // FUNCTION: SHH 0x105e9fd0
 	return true;
 
 }
-
+// Returns false if attacks are disabled, there is no enemy, the AI is not alert or another grapples the enemy.
 bool TAIAttackMgr::AllowedToBlockOrAttack() // FUNCTION: SHH 0x105ea090
 {
 	ICharacter* pEnemy = GetCurrentEnemy();
@@ -1515,8 +1515,8 @@ bool TAIAttackMgr::AllowedToBlockOrAttack() // FUNCTION: SHH 0x105ea090
 
 
 
-
-
+// Returns true if the enemy is at the right distance and height for the move and inside the outer attack zone.
+// A move that is already marked as in range is always accepted.
 bool TAIAttackMgr::IsRangeOK(const TAITrans& trans, const TAttackInfo& attackInfo) // FUNCTION: SHH 0x105ea520
 {
 	ICharacter* pEnemy = GetCurrentEnemy();
@@ -1576,7 +1576,7 @@ void TAIAttackMgr::ClearCounterStatus() // FUNCTION: SHH 0x105ea700
 	m_bPlanningCounter = false;
 }
 
-
+// Cancels attacks while a counter is planned. Nothing here ever plans one, so this has no effect.
 void TAIAttackMgr::UpdateCounterStatus(float fElapsed) // FUNCTION: SHH 0x105ea730
 {
 
@@ -1605,12 +1605,12 @@ void TAIAttackMgr::UpdateCounterStatus(float fElapsed) // FUNCTION: SHH 0x105ea7
 	}
 }
 
-
+// Returns true if the AI is blocking or about to block.
 bool TAIAttackMgr::IsBlocking() // FUNCTION: SHH 0x105ea7b0
 {
 	return m_bPlanningBlock || m_pAI->GetBrain()->Get_IsBlocking();
 }
-
+// Picks a random attack from the moves on offer, weighted by their bias. There may be none that is possible.
 void TAIAttackMgr::SelectAttack() // FUNCTION: SHH 0x105ea800
 {
 	ICharacter* pEnemy = GetCurrentEnemy();
@@ -1798,8 +1798,8 @@ void TAIAttackMgr::SelectAttack() // FUNCTION: SHH 0x105ea800
 
 
 
-
-
+// Returns true if the AI could start to block now: the enemy is making an attack that can be blocked, is within
+// block range, and the AI is not already blocking or countering.
 bool TAIAttackMgr::CanSelectBlock() // FUNCTION: SHH 0x105eb150
 {
 
@@ -1850,7 +1850,7 @@ bool TAIAttackMgr::CanSelectBlock() // FUNCTION: SHH 0x105eb150
 
 	return true;
 }
-
+// Decides by chance, once per enemy attack, whether to block it. Returns true if a block is planned.
 bool TAIAttackMgr::SelectBlock() // FUNCTION: SHH 0x105eb3c0
 {
 	ICharacter* pEnemy = GetCurrentEnemy();
@@ -1903,7 +1903,7 @@ bool TAIAttackMgr::SelectBlock() // FUNCTION: SHH 0x105eb3c0
 	m_fBlockChargeTime = 0.0f;
 	return true;
 }
-
+// Picks one of the character's branch moves at random, by weight. This is done only once.
 void TAIAttackMgr::UpdateBranchSequence(float fElapsed) // FUNCTION: SHH 0x105eb500
 {
 
@@ -1951,7 +1951,7 @@ void TAIAttackMgr::UpdateBranchSequence(float fElapsed) // FUNCTION: SHH 0x105eb
 		}
 	}
 }
-
+// Returns true while the enemy makes the move that FailBlock() told the AI not to block.
 bool TAIAttackMgr::ShouldFailNextBlock() // FUNCTION: SHH 0x105eb690
 {
 	ICharacter* pEnemy = GetCurrentEnemy();
@@ -1964,14 +1964,14 @@ bool TAIAttackMgr::ShouldFailNextBlock() // FUNCTION: SHH 0x105eb690
 
 
 
-
+// Frees the two index lists that all decision groups share.
 TAIAttackMgr::TDecisionGroup::~TDecisionGroup() // FUNCTION: SHH 0x105eb6f0
 {
 	s_dApproach.Reset();
 	s_dRetreat.Reset();
 }
 
-
+// Adds a move with its weight to the choice. The lists grow by four entries at a time.
 void TAIAttackMgr::TDecisionGroup::AddGroupItem(const TAITrans* pTrans, float bias) // FUNCTION: SHH 0x105eb760
 {
 
@@ -1991,7 +1991,7 @@ void TAIAttackMgr::TDecisionGroup::AddGroupItem(const TAITrans* pTrans, float bi
 
 	++m_nItems;
 }
-
+// Picks a move at random by weight. Moves that need more distance come second, unless they rank equally.
 scripting::TSequence* TAIAttackMgr::TDecisionGroup::Select(float enemyRange, bool bRetreatMovesEqualRank) // FUNCTION: SHH 0x105eb820
 {
 	s_dApproach.Clear();

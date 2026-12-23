@@ -31,24 +31,24 @@
 
 
 
-
+// Starts with an empty current and goal world state.
 TAIAStarNodePlanner::TAIAStarNodePlanner() // FUNCTION: SHH 0x105df560
 	: m_pAStar(0)
 {
 	m_worldStateCur.ResetWS();
 	m_worldStateGoal.ResetWS();
 }
-
+// Nothing to release beyond the members.
 TAIAStarNodePlanner::~TAIAStarNodePlanner() // FUNCTION: SHH 0x105df660
 {
 
 }
-
+// Draws nothing for planner nodes.
 void TAIAStarNodePlanner::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x105df6d0
 {
 
 }
-
+// Names the action that the planner is expanding, or says that it is expanding the goal itself.
 void TAIAStarNodePlanner::DebugText(TString& text, TAI* pAI) const // FUNCTION: SHH 0x105df6e0
 {
 	TAIAStarMapPlanner* pMap = m_pAStar->GetAStarMap();
@@ -80,14 +80,14 @@ void TAIAStarNodePlanner::DebugText(TString& text, TAI* pAI) const // FUNCTION: 
 
 
 
-
+// Starts without a goal, a map or a destination node.
 TAIAStarGoalPlanner::TAIAStarGoalPlanner() // FUNCTION: SHH 0x105df760
 {
 	m_AStarNodeDestID = (unsigned int)-1;
 	m_pAStarMapPlanner = 0;
 	m_pAIGoal = 0;
 }
-
+// Nothing to release: the AI, map and goal belong to others.
 TAIAStarGoalPlanner::~TAIAStarGoalPlanner() // FUNCTION: SHH 0x105df790
 {
 }
@@ -99,7 +99,7 @@ TAIAStarGoalPlanner::~TAIAStarGoalPlanner() // FUNCTION: SHH 0x105df790
 
 
 
-
+// Sets the AI that needs a plan, the map of actions to choose from and the goal to be satisfied.
 void TAIAStarGoalPlanner::InitAStarGoalPlanner(TAI* pAI, TAIAStarMapPlanner* pAStarMapPlanner, TAIGoalBase* pGoal) // FUNCTION: SHH 0x105df7a0
 {
 	m_pAI = pAI;
@@ -113,9 +113,9 @@ void TAIAStarGoalPlanner::InitAStarGoalPlanner(TAI* pAI, TAIAStarMapPlanner* pAS
 
 
 
-
-
-
+// Works the node's action into its planned world state and adds the action's preconditions to what must be
+// achieved. The node without an action takes the conditions of the AI goal instead. Returns how many world
+// state properties still differ between the two states.
 float TAIAStarGoalPlanner::GetHeuristicDistance(TAIAStarNodePlanner* pAStarNode) // FUNCTION: SHH 0x105df7d0
 {
 
@@ -172,8 +172,8 @@ float TAIAStarGoalPlanner::GetHeuristicDistance(TAIAStarNodePlanner* pAStarNode)
 
 
 
-
-
+// Copies the world states of node A to node B as its starting point, and returns the cost of B's action, or 1
+// if B has no action.
 float TAIAStarGoalPlanner::GetActualCost(TAI* pAI, TAIAStarNodePlanner* pAStarNodeA, TAIAStarNodePlanner* pAStarNodeB) // FUNCTION: SHH 0x105df8e0
 {
 
@@ -201,8 +201,8 @@ float TAIAStarGoalPlanner::GetActualCost(TAI* pAI, TAIAStarNodePlanner* pAStarNo
 
 
 
-
-
+// Ends the search when the actions up to this node form a valid plan, or when there are no open nodes left
+// (null pAStarNode).
 bool TAIAStarGoalPlanner::IsSearchFinished(TAIAStarNodePlanner* pAStarNode) // FUNCTION: SHH 0x105df950
 {
 
@@ -228,9 +228,9 @@ bool TAIAStarGoalPlanner::IsSearchFinished(TAIAStarNodePlanner* pAStarNode) // F
 
 
 
-
-
-
+// Plays the plan forward from this node to the goal, starting with the AI's real world state. Each action must
+// change something, have its preconditions met, be possible right now and pass its random probability roll.
+// Returns true if all the conditions of the goal hold at the end; false for a node without an action.
 bool TAIAStarGoalPlanner::IsPlanValid(TAIAStarNodePlanner* pAStarNode) // FUNCTION: SHH 0x105df990
 {
 
@@ -334,8 +334,8 @@ bool TAIAStarGoalPlanner::IsPlanValid(TAIAStarNodePlanner* pAStarNode) // FUNCTI
 
 
 
-
-
+// Remembers the planner that owns this storage and reserves room for one node per action, plus one for the
+// goal.
 void TAIAStarStoragePlanner::InitAStarStoragePlanner(TAIAStarPlanner* pAStarMachine) // FUNCTION: SHH 0x105dff10
 {
 	m_pAIAStarMachine = pAStarMachine;
@@ -349,7 +349,7 @@ void TAIAStarStoragePlanner::InitAStarStoragePlanner(TAIAStarPlanner* pAStarMach
 
 
 
-
+// Takes a node from the pool and gives it the action or goal ID. Return it with DestroyAStarNode().
 TAIAStarNodePlanner* TAIAStarStoragePlanner::CreateAStarNode(unsigned int AStarNodeID) // FUNCTION: SHH 0x105dff40
 {
 
@@ -374,7 +374,7 @@ TAIAStarNodePlanner* TAIAStarStoragePlanner::CreateAStarNode(unsigned int AStarN
 
 
 
-
+// Puts the node back into the pool.
 void TAIAStarStoragePlanner::DestroyAStarNode(TAIAStarNodePlanner* pAStarNode) // FUNCTION: SHH 0x105dffa0
 {
 	m_NodePool.Free(pAStarNode);
@@ -395,7 +395,7 @@ void TAIAStarStoragePlanner::DestroyAStarNode(TAIAStarNodePlanner* pAStarNode) /
 
 
 
-
+// Starts without an AI. The table of actions by effect is built later.
 TAIAStarMapPlanner::TAIAStarMapPlanner() // FUNCTION: SHH 0x105dffc0
 {
 	m_pAI = 0;
@@ -403,7 +403,7 @@ TAIAStarMapPlanner::TAIAStarMapPlanner() // FUNCTION: SHH 0x105dffc0
 
 
 }
-
+// Nothing to release beyond the members.
 TAIAStarMapPlanner::~TAIAStarMapPlanner() // FUNCTION: SHH 0x105e0030
 {
 }
@@ -414,8 +414,8 @@ TAIAStarMapPlanner::~TAIAStarMapPlanner() // FUNCTION: SHH 0x105e0030
 
 
 
-
-
+// Builds a table that lists, for every world state property, the actions that change it. The planner looks up
+// its candidates there. Does nothing if the table exists already.
 void TAIAStarMapPlanner::BuildEffectActionsTable() // FUNCTION: SHH 0x105e0080
 {
 	if (m_bEffectTableBuilt)
@@ -494,7 +494,7 @@ void TAIAStarMapPlanner::BuildEffectActionsTable() // FUNCTION: SHH 0x105e0080
 
 
 
-
+// Sets the AI whose actions are being planned.
 void TAIAStarMapPlanner::InitAStarMapPlanner(TAI* pAI) // FUNCTION: SHH 0x105e01d0
 {
 	if (m_pAI == pAI)
@@ -510,7 +510,7 @@ void TAIAStarMapPlanner::InitAStarMapPlanner(TAI* pAI) // FUNCTION: SHH 0x105e01
 
 
 
-
+// Sort callback that puts actions with a lower precedence first. Unknown actions compare as equal.
 int CompareActions(const EAIActionType* arg1, const EAIActionType* arg2) // FUNCTION: SHH 0x105e0200
 {
 	if (!arg1 || !arg2)
@@ -546,10 +546,10 @@ int CompareActions(const EAIActionType* arg1, const EAIActionType* arg2) // FUNC
 
 
 
-
-
-
-
+// Collects the actions that could fix a property whose planned value differs from the wanted one, and returns
+// their number. An action counts only if it is in the AI's action set (or required for all), fits its
+// aggression level and is possible right now. The list is sorted by precedence, lowest first, and is read with
+// GetAStarNeighbor().
 int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pAStarNode) // FUNCTION: SHH 0x105e02c0
 {
 
@@ -688,7 +688,7 @@ int TAIAStarMapPlanner::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodePlanner* pASt
 
 
 
-
+// Returns one of the actions that the last GetNumAStarNeighbors() call collected.
 unsigned int TAIAStarMapPlanner::GetAStarNeighbor(TAI* pAI, TAIAStarNodePlanner* pAStarNode, int iNeighbor, TAIAStarStoragePlanner* pAStarStorage) // FUNCTION: SHH 0x105e0830
 {
 	return m_dNeighborActions[iNeighbor];
@@ -701,7 +701,7 @@ unsigned int TAIAStarMapPlanner::GetAStarNeighbor(TAI* pAI, TAIAStarNodePlanner*
 
 
 
-
+// Does nothing: planner nodes keep no open or closed marks.
 void TAIAStarMapPlanner::SetAStarFlags(unsigned int AStarNodeID, unsigned int dwFlags, unsigned int dwMask) // FUNCTION: SHH 0x105e0850
 {
 
@@ -716,7 +716,7 @@ void TAIAStarMapPlanner::SetAStarFlags(unsigned int AStarNodeID, unsigned int dw
 
 
 
-
+// Always returns 0, so that the search creates a new node each time it considers an action.
 unsigned int TAIAStarMapPlanner::GetAStarFlags(unsigned int AStarNodeID) // FUNCTION: SHH 0x105e0860
 {
 	return 0;
@@ -729,7 +729,7 @@ unsigned int TAIAStarMapPlanner::GetAStarFlags(unsigned int AStarNodeID) // FUNC
 
 
 
-
+// Returns the action that a node stands for, or null for the goal node.
 TAIActionBase* TAIAStarMapPlanner::GetAIAction(unsigned int AStarNodeID) // FUNCTION: SHH 0x105e0870
 {
 	return TAIMgr::GetActionMgr()->GetAIAction((EAIActionType)AStarNodeID);

@@ -19,13 +19,13 @@
 
 
 
-
+// Starts as an ordinary effect, not as a bus that several sounds are mixed on.
 StdAudio::StdAudioEffect::StdAudioEffect() // FUNCTION: SHH 0x10c36af0
 {
 	m_bIsBusProcess = false;
 	m_bOutputSizeForced = false;
 }
-
+// Returns the buffer of the named input, creating it if the plug has none; an error code if there is no plug.
 StdAudio::StdAudioPatchFloat* StdAudio::StdAudioEffect::ProvideInputPatch(StdAudio::StdAudioString sPatchName) // FUNCTION: SHH 0x10c36b20
 {
 	StdAudioPatchFloat* ppfInput = CacheInputPatch<StdAudioPatchFloat>(sPatchName);
@@ -79,8 +79,8 @@ StdAudio::StdAudioPatchFloat* StdAudio::StdAudioEffect::ProvideInputPatch(StdAud
 
 
 
-
-
+// Returns the plug for a named control input, such as "Volume", and creates it if the effect has no such input
+// with a buffer. Returns an error code instead of a pointer on failure.
 StdAudio::StdAudioPlug* StdAudio::StdAudioEffect::ProvideInputPlug(StdAudio::StdAudioString sPatchName) // FUNCTION: SHH 0x10c36d90
 {
 	StdAudioPatchFloat* ppfInput = CacheInputPatch<StdAudioPatchFloat>(sPatchName);
@@ -125,8 +125,8 @@ StdAudio::StdAudioPlug* StdAudio::StdAudioEffect::ProvideInputPlug(StdAudio::Std
 
 
 
-
-
+// Reads the newest value from a control input and drops the older ones. Returns true if the value has changed.
+// Otherwise fControlValue stays as it is.
 bool StdAudio::StdAudioEffect::PollControlPatch(StdAudio::StdAudioPatchFloat* ppfControlPatch, float& fControlValue) // FUNCTION: SHH 0x10c37070
 {
 	if (ppfControlPatch)
@@ -155,24 +155,24 @@ bool StdAudio::StdAudioEffect::PollControlPatch(StdAudio::StdAudioPatchFloat* pp
 	}
 	return false;
 }
-
+// Returns how many samples to render per update: 15/16 of the usual amount, or 5/8 of it for a bus.
 unsigned int StdAudio::StdAudioEffect::CalculateRequestedOutputSamples(const double& timeToWork) // FUNCTION: SHH 0x10c37170
 {
 	if (!m_bIsBusProcess)
 		return DetermineFramesToProcess(timeToWork) * m_MinorType.m_NumChannels * 15 / 16;
 	return DetermineFramesToProcess(timeToWork) * m_MinorType.m_NumChannels * 5 / 8;
 }
-
+// Returns how many input samples are needed for that much output: just as many, unless overridden.
 unsigned int StdAudio::StdAudioEffect::CalculateRequestedInputSamples(unsigned int nActualOutputSamples) // FUNCTION: SHH 0x10c371e0
 {
 	return nActualOutputSamples;
 }
-
+// Does nothing; effects with control inputs override it to read their newest values.
 StdAudio::SA_ERROR StdAudio::StdAudioEffect::PollControlPatches() // FUNCTION: SHH 0x10c371f0
 {
 	return SA_ERROR_OK;
 }
-
+// Stops the input buffer along with the effect, then leaves the event to the base class.
 StdAudio::SA_ERROR StdAudio::StdAudioEffect::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c37200
 {
 	switch (pCurrentEvent->m_EventType)
@@ -192,7 +192,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::ProcessEvent(StdAudio::StdAudioEven
 	}
 	return StdAudioProcess::ProcessEvent(pCurrentEvent);
 }
-
+// Returns the ratio between input and output samples: 1 to 1, unless an effect overrides it.
 StdAudio::SA_ERROR StdAudio::StdAudioEffect::GetEffectRatio(unsigned int& nDividend, unsigned int& nDivisor) // FUNCTION: SHH 0x10c372a0
 {
 	nDividend = 1;
@@ -218,8 +218,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::GetEffectRatio(unsigned int& nDivid
 
 
 
-
-
+// Takes samples from the input buffer, runs them through Render() and puts the result in the output buffer.
+// Does nothing while paused. Returns an error if there is no input to read, or if the output buffer is full.
 StdAudio::SA_ERROR StdAudio::StdAudioEffect::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c372d0
 {
 	if (!m_ppOutput || !m_ppfInput)
@@ -361,7 +361,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::Heartbeat(const double& timeToWork)
 	return StdAudioProcess::Heartbeat(timeToWork);
 }
 
-
+// Adds the input to the output unchanged. Effects override it with their own processing.
 void StdAudio::StdAudioEffect::Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c37950
 {
 	// The input count wraps when the final decrement tests zero.
@@ -388,8 +388,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::KickInputPatch() // FUNCTION: SHH 0
 	return SA_ERROR_CANNOT_LOCK;
 }
 
-
-
+// Switches the effect to another sample format and passes the change on to its output. Fails for a bus, whose
+// format is fixed.
 StdAudio::SA_ERROR StdAudio::StdAudioEffect::ChangeImpedance(StdAudio::SA_PATCH_MAJOR_TYPE* pMajorType, StdAudio::StdAudioPatchMinorType* pMinorType) // FUNCTION: SHH 0x10c37a80
 {
 	if (m_bIsBusProcess)
@@ -424,7 +424,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioEffect::ChangeImpedance(StdAudio::SA_PATCH_
 
 	return SA_INFORMATION_IMPEDANCE_CHANGED;
 }
-
+// Turns the effect into a bus with as many channels as the speaker, and fixes its format from then on.
 StdAudio::SA_ERROR StdAudio::StdAudioEffect::BecomeBusProcess() // FUNCTION: SHH 0x10c37c60
 {
 	if (!m_bIsBusProcess)

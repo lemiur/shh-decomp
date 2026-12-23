@@ -15,8 +15,8 @@
 #include "System/RndDisplayManager.h"
 
 
-
-
+// Starts with white tints and a full parallax scale. The specular power is not set here; it comes from the
+// material file.
 TRndMaterial_Specular::TRndMaterial_Specular() // FUNCTION: SHH 0x110d45e0
 {
 	m_type = RND_MATERIAL_SPECULAR;
@@ -30,14 +30,14 @@ TRndMaterial_Specular::TRndMaterial_Specular() // FUNCTION: SHH 0x110d45e0
 }
 
 
-
+// The textures are released by the base class; there is nothing else to free.
 TRndMaterial_Specular::~TRndMaterial_Specular() // FUNCTION: SHH 0x110d4730
 {
 
 }
 
 
-
+// Loads the M_S shaders the first time it is called; later calls only count another user.
 void TRndMaterial_Specular::LoadShaders() // FUNCTION: SHH 0x110d4750
 {
 	LoadMaterialShaders("M_S");
@@ -45,14 +45,14 @@ void TRndMaterial_Specular::LoadShaders() // FUNCTION: SHH 0x110d4750
 
 
 
-
+// Gives up one use of the M_S shaders; the last one releases them.
 void TRndMaterial_Specular::UnloadShaders() // FUNCTION: SHH 0x110d5300
 {
 	UnloadMaterialShaders();
 }
 
 
-
+// Loads the common material settings, then the diffuse and specular tints, parallax scale and specular power.
 void TRndMaterial_Specular::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110d5500
 {
 
@@ -72,7 +72,7 @@ void TRndMaterial_Specular::LoadFromArchive(TArchive& archive, bool ignoreTextur
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Binds the diffuse and specular maps for the color pass, or sets up a depth or shadow map pass.
 void TRndMaterial_Specular::Enable() // FUNCTION: SHH 0x110d5680
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -128,7 +128,7 @@ void TRndMaterial_Specular::Enable() // FUNCTION: SHH 0x110d5680
 
 
 
-
+// Sets the material's render flags on the renderable.
 void TRndMaterial_Specular::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d59f0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -136,21 +136,21 @@ void TRndMaterial_Specular::AttachToRenderable(TRndRenderable* pRenderable) // F
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_Specular::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d5a10
 {
 
 }
 
 
-
+// Uploads the tints, UV transforms and light counts for one renderable, taking its visual hints into account.
 inline void TRndMaterial_Specular::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110d61d0
 {
 #include "RndVisualHintProcess.hpp"
 }
 
 
-
+// Draws one renderable with the shaders that fit its geometry type, its lightmap and the lights that reach it.
 void TRndMaterial_Specular::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d5a20
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

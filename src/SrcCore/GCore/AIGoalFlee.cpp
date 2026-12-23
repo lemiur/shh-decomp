@@ -25,17 +25,17 @@
 
 
 
-
+// Starts without a place to flee to.
 TAIGoalFlee::TAIGoalFlee() : m_pFleeHint(0) // FUNCTION: SHH 0x10687140
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalFlee::~TAIGoalFlee() // FUNCTION: SHH 0x10687170
 {
 
 }
-
+// Relevant if the AI wants to flee and knows a region that it can flee to.
 void TAIGoalFlee::CalculateGoalRelevance() // FUNCTION: SHH 0x10687190
 {
 
@@ -73,7 +73,7 @@ void TAIGoalFlee::CalculateGoalRelevance() // FUNCTION: SHH 0x10687190
 
 	ClearGoalRelevance();
 }
-
+// Moves at the speed that the flee region asks for, on a path that avoids the enemy where possible.
 void TAIGoalFlee::ActivateGoal() // FUNCTION: SHH 0x106872f0
 {
 	Parent::ActivateGoal();
@@ -84,12 +84,12 @@ void TAIGoalFlee::ActivateGoal() // FUNCTION: SHH 0x106872f0
 		m_pAI->GetBrain()->Set_PathType(PATHTYPE_PenalizeUnsafe);
 	}
 }
-
+// Ends the goal without any extra cleanup.
 void TAIGoalFlee::DeactivateGoal() // FUNCTION: SHH 0x10687350
 {
 	Parent::DeactivateGoal();
 }
-
+// The goal is reached when the AI is using the flee region.
 void TAIGoalFlee::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10687370
 {
 	TAI* pAI = m_pAI;
@@ -109,7 +109,7 @@ bool TAIGoalFlee::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x10
 
 
 }
-
+// Returns the best flee region that the AI knows, or NULL if there is none.
 IAIHint* TAIGoalFlee::FindValidFleeHint() // FUNCTION: SHH 0x10687410
 {
 	TAIWMFact* pHintFact = m_pAI->GetWorkingMemory()->FindFactHintMax(m_pAI, HINTTYPE_FleeToRegion, 0, TACTICS_Standard, 0);

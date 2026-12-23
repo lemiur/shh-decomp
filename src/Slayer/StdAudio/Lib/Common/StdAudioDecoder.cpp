@@ -16,7 +16,7 @@ enum { SA_DEFAULT_DECODER_INPUT_PATCH_LENGTH = 32768 };
 }
 
 
-
+// Starts without buffers and without a player; position and length are unknown.
 StdAudio::StdAudioDecoder::StdAudioDecoder() // FUNCTION: SHH 0x10c31b80
 {
 	m_pbInput = 0;
@@ -36,7 +36,7 @@ StdAudio::StdAudioDecoder::~StdAudioDecoder() // FUNCTION: SHH 0x10c31c50
 		DumpToDebug();
 	}
 }
-
+// Creates the input plug, which takes raw bytes, unless the decoder already has one.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePlugs() // FUNCTION: SHH 0x10c31d20
 { // The input plug construction path has an unresolved stack slot.
 	if (m_InputPlugs == 0)
@@ -72,8 +72,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePlugs() // FUNCTION: SHH 0x1
 
 
 
-
-
+// Creates the input buffer for the encoded data, with the sample type that the input plug asks for. A byte
+// buffer gets room for 32768 bytes. Fails if there is no input plug or its sample type is unknown.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePatches() // FUNCTION: SHH 0x10c31ec0
 {
 	StdAudioPlug* ppInput = GetInputPlug();
@@ -155,14 +155,14 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoder::CreatePatches() // FUNCTION: SHH 0
 
 
 
-
+// Always returns true, so a decoder counts as a source of sound for its timeline.
 bool StdAudio::StdAudioDecoder::DoesProduceSound() // FUNCTION: SHH 0x10c32220
 {
 	return true;
 }
 
 
-
+// Leaves the event to the base class; starting and stopping need nothing extra here.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoder::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c32230 // MATCH-PENDING: R17, four code-free statements (lines 171-173 in the stop case, 179) at X360 _d lines 161-166 and 170-178 (no code there; owner ruling 2026-12-11)
 {
 	switch (pCurrentEvent->m_EventType)
@@ -188,7 +188,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoder::ProcessEvent(StdAudio::StdAudioEve
 }
 
 
-
+// Returns the size of the encoded data as known to the parent player, or an error code if there is no player.
 unsigned int StdAudio::StdAudioDecoder::GetSourceLength() // FUNCTION: SHH 0x10c32290
 {
 	if (m_pParentPlayer)
@@ -198,37 +198,37 @@ unsigned int StdAudio::StdAudioDecoder::GetSourceLength() // FUNCTION: SHH 0x10c
 
 
 
-
+// Always returns "time unknown"; a decoder that knows its position overrides this.
 double StdAudio::StdAudioDecoder::GetOffset() // FUNCTION: SHH 0x10c322d0
 {
 	return SA_TIME_UNKNOWN;
 }
-
+// Always returns "time unknown"; a decoder that knows the length of its source overrides this.
 double StdAudio::StdAudioDecoder::GetLength() // FUNCTION: SHH 0x10c322f0
 {
 	return SA_TIME_UNKNOWN;
 }
-
+// Always returns false, even while the decoder works, unless a subclass overrides it.
 bool StdAudio::StdAudioDecoder::IsPlaying() // FUNCTION: SHH 0x10c32310
 {
 	return false;
 }
-
+// Always returns false; a decoder that can tell when its first data arrives overrides this.
 bool StdAudio::StdAudioDecoder::IsPrerolling() // FUNCTION: SHH 0x10c32320
 {
 	return false;
 }
-
+// Always returns false; a decoder that can be paused overrides this.
 bool StdAudio::StdAudioDecoder::IsPaused() // FUNCTION: SHH 0x10c32330
 {
 	return false;
 }
-
+// Always returns true, to go with IsPlaying(), which always returns false here.
 bool StdAudio::StdAudioDecoder::IsStopped() // FUNCTION: SHH 0x10c32340
 {
 	return true;
 }
-
+// Attaches the decoder, by default to the output plugs of its player. Fails if it has no player.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoder::Attach() // FUNCTION: SHH 0x10c32350
 {
 
@@ -245,7 +245,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoder::Attach() // FUNCTION: SHH 0x10c323
 
 }
 
-
+// Forgets the buffers and the player, and detaches the decoder.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoder::Detach() // FUNCTION: SHH 0x10c32390
 {
 	m_pbInput = 0;
@@ -254,7 +254,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoder::Detach() // FUNCTION: SHH 0x10c323
 	return StdAudioPipe::Detach();
 }
 
-
+// Marks the decoder as dead and stops it and its player, for example because the data is damaged.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoder::GiveUp() // FUNCTION: SHH 0x10c323d0
 {
 

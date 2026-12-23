@@ -57,9 +57,9 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-
-
-
+// Loads one AI data file. Its folder decides what it holds: constants, sensors, action sets, goal sets,
+// actions, goals, stimuli, attributes, activities or activity sets. In any other folder, only a file with
+// "NavProps" in its name is loaded, for the nav mesh flags. pAppData is the database.
 void TAIDatabaseMgr::ResourceCallback(const char* pRootDir, const char* pDirectory, const char* pName, void* pAppData) // FUNCTION: SHH 0x1062a700
 {
 	m_bResourceCallbackCalled = true;
@@ -164,14 +164,14 @@ void TAIDatabaseMgr::ResourceCallback(const char* pRootDir, const char* pDirecto
 
 
 
-
+// Makes this object the global database. The tables stay empty until LoadAIData().
 TAIDatabaseMgr::TAIDatabaseMgr() // FUNCTION: SHH 0x1062adb0
 	: m_bTablesInitialized(false), m_pConstantsRecord(0), m_pNavMeshFlagsRecord(0)
 {
 	s_pDBMGR = this;
 
 }
-
+// Deletes all records, forgets who wanted refresh notices and clears the global pointer.
 TAIDatabaseMgr::~TAIDatabaseMgr() // FUNCTION: SHH 0x1062b0a0
 {
 
@@ -184,7 +184,7 @@ TAIDatabaseMgr::~TAIDatabaseMgr() // FUNCTION: SHH 0x1062b0a0
 
 
 }
-
+// Reloads all AI data, updates all AIs. False if a table is empty; action sets, goals, goal sets unchecked.
 bool TAIDatabaseMgr::LoadAIData() // FUNCTION: SHH 0x1062b370 // The shared PC static-parameter layout still places the binary XML flags at the X360 offsets.
 {
 
@@ -265,7 +265,7 @@ bool TAIDatabaseMgr::LoadAIData() // FUNCTION: SHH 0x1062b370 // The shared PC s
 
 	return true;
 }
-
+// Deletes every record of the database, including the constants and the nav mesh flags. Always succeeds.
 bool TAIDatabaseMgr::DeleteAllData() // FUNCTION: SHH 0x1062b7c0
 {
 
@@ -311,7 +311,7 @@ bool TAIDatabaseMgr::DeleteAllData() // FUNCTION: SHH 0x1062b7c0
 
 	return bSuccess;
 }
-
+// Deletes the activity sets. Always returns true.
 bool TAIDatabaseMgr::DeleteAllActivitySetData() // FUNCTION: SHH 0x1062b980
 {
 	for (THash<TAIDB_ActivitySetRecord*>::iterator it = m_dActivitySetRecords.begin(); it != m_dActivitySetRecords.end(); it++)
@@ -330,7 +330,7 @@ bool TAIDatabaseMgr::DeleteAllActivitySetData() // FUNCTION: SHH 0x1062b980
 
 	return true;
 }
-
+// Deletes the records with the priority, update rate and timeout of each activity. Always returns true.
 bool TAIDatabaseMgr::DeleteAllActivityData() // FUNCTION: SHH 0x1062bab0
 {
 	for (THash<TAIDB_ActivityRecord*>::iterator it = m_dActivityRecords.begin(); it != m_dActivityRecords.end(); it++)
@@ -349,7 +349,7 @@ bool TAIDatabaseMgr::DeleteAllActivityData() // FUNCTION: SHH 0x1062bab0
 
 	return true;
 }
-
+// Deletes the settings of the AI actions. Always returns true.
 bool TAIDatabaseMgr::DeleteAllActionData() // FUNCTION: SHH 0x1062bba0
 {
 	for (THash<TAIDB_ActionRecord*>::iterator it = m_dActionRecords.begin(); it != m_dActionRecords.end(); it++)
@@ -368,7 +368,7 @@ bool TAIDatabaseMgr::DeleteAllActionData() // FUNCTION: SHH 0x1062bba0
 
 	return true;
 }
-
+// Deletes the stimulus types that AIs can sense. Always returns true.
 bool TAIDatabaseMgr::DeleteAllStimulusData() // FUNCTION: SHH 0x1062bc90
 {
 	for (THash<TAIDB_StimulusRecord*>::iterator it = m_dStimulusRecords.begin(); it != m_dStimulusRecords.end(); it++)
@@ -387,7 +387,7 @@ bool TAIDatabaseMgr::DeleteAllStimulusData() // FUNCTION: SHH 0x1062bc90
 
 	return true;
 }
-
+// Deletes the sensor records. Always returns true.
 bool TAIDatabaseMgr::DeleteAllSensorData() // FUNCTION: SHH 0x1062bd70
 {
 	for (THash<TAIDB_SensorRecord*>::iterator it = m_dSensorRecords.begin(); it != m_dSensorRecords.end(); it++)
@@ -406,7 +406,7 @@ bool TAIDatabaseMgr::DeleteAllSensorData() // FUNCTION: SHH 0x1062bd70
 
 	return true;
 }
-
+// Deletes the action sets, the named lists of actions. Always returns true.
 bool TAIDatabaseMgr::DeleteAllActionSetData() // FUNCTION: SHH 0x1062be60
 {
 	for (THash<TAIDB_ActionSetRecord*>::iterator it = m_dActionSetRecords.begin(); it != m_dActionSetRecords.end(); it++)
@@ -461,7 +461,7 @@ bool TAIDatabaseMgr::DeleteAllGoalData() // FUNCTION: SHH 0x1062c0c0
 
 	return true;
 }
-
+// Deletes the attribute sets. Characters keep their own copy of the values. Always returns true.
 bool TAIDatabaseMgr::DeleteAllAttributeSetData() // FUNCTION: SHH 0x1062c1b0
 {
 	for (THash<TAIDB_AttributeSetRecord*>::iterator it = m_dAttributeSetRecords.begin(); it != m_dAttributeSetRecords.end(); it++)
@@ -481,7 +481,7 @@ bool TAIDatabaseMgr::DeleteAllAttributeSetData() // FUNCTION: SHH 0x1062c1b0
 	return true;
 }
 
-
+// Loads the activity sets of a file from ai\activitysets. A set whose name is already known is dropped.
 bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // FUNCTION: SHH 0x1062c2a0
 {
 	TAIXMLActivitySetList activitySetList;
@@ -532,7 +532,7 @@ bool TAIDatabaseMgr::LoadActivitySetData(const char* filename) // FUNCTION: SHH 
 
 }
 
-
+// Loads the action sets of a file from ai\actionsets. A set whose name is already known is dropped.
 bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // FUNCTION: SHH 0x1062c5c0
 {
 	TAIXMLActionSetList actionSetList;
@@ -585,7 +585,7 @@ bool TAIDatabaseMgr::LoadActionSetData(const char* filename) // FUNCTION: SHH 0x
 
 
 }
-
+// Loads the goal sets of a file from ai\goalsets. A set whose name is already known is silently dropped.
 bool TAIDatabaseMgr::LoadGoalSetData(const char* filename) // FUNCTION: SHH 0x1062c8f0
 {
 	TAIXMLGoalSetList goalSetList;
@@ -632,7 +632,7 @@ bool TAIDatabaseMgr::LoadGoalSetData(const char* filename) // FUNCTION: SHH 0x10
 
 }
 
-
+// Loads activity settings from ai\activities. The first record for an activity type wins.
 bool TAIDatabaseMgr::LoadActivityData(const char* filename) // FUNCTION: SHH 0x1062cb50
 {
 
@@ -674,7 +674,7 @@ bool TAIDatabaseMgr::LoadActivityData(const char* filename) // FUNCTION: SHH 0x1
 
 	return bSuccess;
 }
-
+// Loads goal settings from ai\goals. The first record for a goal type wins.
 bool TAIDatabaseMgr::LoadGoalData(const char* filename) // FUNCTION: SHH 0x1062cdc0
 {
 	TAIXMLGoalList goalList;
@@ -715,7 +715,7 @@ bool TAIDatabaseMgr::LoadGoalData(const char* filename) // FUNCTION: SHH 0x1062c
 
 
 }
-
+// Loads the AI constants, such as the aggression levels, from ai\constants. Only one such file is expected.
 bool TAIDatabaseMgr::LoadConstantsData(const char* filename) // FUNCTION: SHH 0x1062d000
 {
 
@@ -731,7 +731,7 @@ bool TAIDatabaseMgr::LoadConstantsData(const char* filename) // FUNCTION: SHH 0x
 
 	return bSuccess;
 }
-
+// Loads action settings from ai\actions. The first record for an action type wins.
 bool TAIDatabaseMgr::LoadActionData(const char* filename) // FUNCTION: SHH 0x1062d160
 {
 	TAIXMLActionList actionList;
@@ -772,7 +772,7 @@ bool TAIDatabaseMgr::LoadActionData(const char* filename) // FUNCTION: SHH 0x106
 
 
 }
-
+// Loads character attribute sets from ai\attributes. A set whose name is already known is dropped.
 bool TAIDatabaseMgr::LoadAttributeSetData(const char* filename) // FUNCTION: SHH 0x1062d390
 {
 
@@ -832,7 +832,7 @@ bool TAIDatabaseMgr::LoadAttributeSetData(const char* filename) // FUNCTION: SHH
 	delete pAttribSetList;
 	return bSuccess;
 }
-
+// Loads stimulus settings from ai\stimuli. The first record for a stimulus type wins.
 bool TAIDatabaseMgr::LoadStimulusData(const char* filename) // FUNCTION: SHH 0x1062d6a0
 {
 	TAIXMLStimulusList stimulusList;
@@ -873,7 +873,7 @@ bool TAIDatabaseMgr::LoadStimulusData(const char* filename) // FUNCTION: SHH 0x1
 
 
 }
-
+// Loads sensor settings from ai\sensors. The first record for a sensor type wins.
 bool TAIDatabaseMgr::LoadSensorData(const char* filename) // FUNCTION: SHH 0x1062d8c0
 {
 	TAIXMLSensorList sensorList;
@@ -914,7 +914,7 @@ bool TAIDatabaseMgr::LoadSensorData(const char* filename) // FUNCTION: SHH 0x106
 
 
 }
-
+// Loads the nav mesh flags from the surface property manager, or from the gameinfo file if there is none.
 bool TAIDatabaseMgr::LoadNavMeshFlagData(const char* filename) // FUNCTION: SHH 0x1062db00
 {
 
@@ -941,7 +941,7 @@ bool TAIDatabaseMgr::LoadNavMeshFlagData(const char* filename) // FUNCTION: SHH 
 
 	return bSuccess;
 }
-
+// Takes over the face and edge flags and the barred character classes. Barring any class also bars class 0.
 bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // FUNCTION: SHH 0x1062dcc0
 {
 	TXMLNavmeshFacePropGroup propGroupFaces;
@@ -1010,7 +1010,7 @@ bool TAIDB_NavMeshFlagsRecord::LoadFromGroupList(const TSurfaceEdgePropertyManag
 
 	return true;
 }
-
+// Returns the settings of a stimulus type, or NULL if none were loaded.
 TAIDB_StimulusRecord* TAIDatabaseMgr::GetStimulusRecord(EAIStimulusType eStimType) // FUNCTION: SHH 0x1062e560
 {
 
@@ -1025,7 +1025,7 @@ TAIDB_StimulusRecord* TAIDatabaseMgr::GetStimulusRecord(EAIStimulusType eStimTyp
 
 	return 0;
 }
-
+// Returns the settings of an action type, or NULL if none were loaded.
 TAIDB_ActionRecord* TAIDatabaseMgr::GetActionRecord(EAIActionType eAction) // FUNCTION: SHH 0x1062e590
 {
 
@@ -1041,7 +1041,7 @@ TAIDB_ActionRecord* TAIDatabaseMgr::GetActionRecord(EAIActionType eAction) // FU
 	return 0;
 }
 
-
+// Returns the settings of a sensor type, or NULL if none were loaded.
 TAIDB_SensorRecord* TAIDatabaseMgr::GetSensorRecord(EAISensorType eSensorType) // FUNCTION: SHH 0x1062e5c0
 {
 
@@ -1056,7 +1056,7 @@ TAIDB_SensorRecord* TAIDatabaseMgr::GetSensorRecord(EAISensorType eSensorType) /
 
 	return 0;
 }
-
+// Returns the action set with this name hash, or NULL if there is none.
 TAIDB_ActionSetRecord* TAIDatabaseMgr::GetActionSetRecord(unsigned int actionSetID) // FUNCTION: SHH 0x1062e5f0
 {
 
@@ -1071,7 +1071,7 @@ TAIDB_ActionSetRecord* TAIDatabaseMgr::GetActionSetRecord(unsigned int actionSet
 
 	return 0;
 }
-
+// Returns the activity set with this name hash, or NULL if there is none.
 TAIDB_ActivitySetRecord* TAIDatabaseMgr::GetActivitySetRecord(unsigned int activitySetID) // FUNCTION: SHH 0x1062e620
 {
 
@@ -1087,7 +1087,7 @@ TAIDB_ActivitySetRecord* TAIDatabaseMgr::GetActivitySetRecord(unsigned int activ
 	return 0;
 }
 
-
+// Returns the settings of a goal type, or NULL if none were loaded.
 TAIDB_GoalRecord* TAIDatabaseMgr::GetGoalRecord(EAIGoalType eGoalType) // FUNCTION: SHH 0x1062e660
 {
 
@@ -1102,7 +1102,7 @@ TAIDB_GoalRecord* TAIDatabaseMgr::GetGoalRecord(EAIGoalType eGoalType) // FUNCTI
 
 	return 0;
 }
-
+// Returns the settings of an activity type, or NULL if none were loaded.
 TAIDB_ActivityRecord* TAIDatabaseMgr::GetActivityRecord(EAIActivityType eActivityType) // FUNCTION: SHH 0x1062e6a0
 {
 
@@ -1118,7 +1118,7 @@ TAIDB_ActivityRecord* TAIDatabaseMgr::GetActivityRecord(EAIActivityType eActivit
 	return 0;
 }
 
-
+// Returns the goal set with this name hash, or NULL if there is none.
 TAIDB_GoalSetRecord* TAIDatabaseMgr::GetGoalSetRecord(unsigned int goalSetID) // FUNCTION: SHH 0x1062e6e0
 {
 
@@ -1133,7 +1133,7 @@ TAIDB_GoalSetRecord* TAIDatabaseMgr::GetGoalSetRecord(unsigned int goalSetID) //
 
 	return 0;
 }
-
+// Returns the attribute set with this name hash, or NULL if there is none.
 TAIDB_AttributeSetRecord* TAIDatabaseMgr::GetAttributeSetRecord(unsigned int attribSetID) // FUNCTION: SHH 0x1062e720
 {
 
@@ -1148,35 +1148,35 @@ TAIDB_AttributeSetRecord* TAIDatabaseMgr::GetAttributeSetRecord(unsigned int att
 
 	return 0;
 }
-
+// Returns the attribute set with this name, or NULL if there is none.
 TAIDB_AttributeSetRecord* TAIDatabaseMgr::GetAttributeSetRecord(const char* attribSetName) // FUNCTION: SHH 0x1062e760
 {
 	return GetAttributeSetRecord(TAITools::GetStringHash(attribSetName));
 
 
 }
-
+// Returns the action set with this name, or NULL if there is none.
 TAIDB_ActionSetRecord* TAIDatabaseMgr::GetActionSetRecord(const char* actionSetName) // FUNCTION: SHH 0x1062e790
 {
 	return GetActionSetRecord(TAITools::GetStringHash(actionSetName));
 
 
 }
-
+// Returns the goal set with this name, or NULL if there is none.
 TAIDB_GoalSetRecord* TAIDatabaseMgr::GetGoalSetRecord(const char* goalSetName) // FUNCTION: SHH 0x1062e7c0
 {
 	return GetGoalSetRecord(TAITools::GetStringHash(goalSetName));
 
 
 }
-
+// Returns the activity set with this name, or NULL if there is none.
 TAIDB_ActivitySetRecord* TAIDatabaseMgr::GetActivitySetRecord(const char* activitySetName) // FUNCTION: SHH 0x1062e7f0
 {
 	return GetActivitySetRecord(TAITools::GetStringHash(activitySetName));
 
 
 }
-
+// Adds an object to tell when the AI data has been reloaded. Adding it twice has no effect.
 void TAIDatabaseMgr::RegisterNotifyOnRefresh(TAIObjectBase* pObjectBase) // FUNCTION: SHH 0x1062e820
 {
 
@@ -1186,7 +1186,7 @@ void TAIDatabaseMgr::RegisterNotifyOnRefresh(TAIObjectBase* pObjectBase) // FUNC
 	}
 
 }
-
+// Stops telling an object about reloads of the AI data. An object that is not on the list is ignored.
 void TAIDatabaseMgr::UnRegisterNotifyOnRefresh(TAIObjectBase* pObjectBase) // FUNCTION: SHH 0x1062e850
 {
 
@@ -1197,7 +1197,7 @@ void TAIDatabaseMgr::UnRegisterNotifyOnRefresh(TAIObjectBase* pObjectBase) // FU
 		s_dNotifyOnRefresh.Erase(s_dNotifyOnRefresh.Begin() + iIndex);
 	}
 }
-
+// After a reload: gives each AI the new values of its attribute set, then notifies the registered objects.
 void TAIDatabaseMgr::SendRefreshNotifications() // FUNCTION: SHH 0x1062e8a0
 {
 
@@ -1237,8 +1237,8 @@ void TAIDatabaseMgr::SendRefreshNotifications() // FUNCTION: SHH 0x1062e8a0
 
 
 
-
-
+// Reads one XML file of the AI database into xmlData. Uses the binary version if binary XML is enabled and the
+// file exists. Returns false if there is no such file or it cannot be parsed.
 template <class T>
 bool TAIDatabaseMgr::DeserializeRecords(const char* szFilename, const char* szDirName, const char* szRootName, T& xmlData)
 {
@@ -2615,7 +2615,7 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLNavmeshEdgePropF
 
 // FUNCTION: SHH 0x106660f0 ??$SerializeValue@E@TXMLPropNodeLink@@QAEXABE@Z
 
-
+// Reads or writes the type, priority, update rate and timeout of an activity. Reading also sets eActivity.
 inline void TAIXMLActivity::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x106520e0
 {
 	TXMLCustomFieldContainer::XML_Serialize(f);

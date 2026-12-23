@@ -31,7 +31,7 @@ void TEmotionSystem::Init() // FUNCTION: SHH 0x10cb86f0
 	}
 	m_bInitialized = true;
 }
-
+// Looks up the facial sequence of one expression again by its name; it becomes null when the name is unknown.
 void TEmotionSystem::ReMapExpression(unsigned short iMood, unsigned short iExpression) // FUNCTION: SHH 0x10cb8960
 {
 	unsigned short index = 0;
@@ -45,7 +45,7 @@ void TEmotionSystem::ReMapExpression(unsigned short iMood, unsigned short iExpre
 
 
 
-
+// Works out which of the five face channels the sequence uses, from the channels of its poses.
 void TEmotionSystem_FacialSequence::Init() // FUNCTION: SHH 0x10cb8a30
 {
 	m_iChannels = 0;
@@ -55,7 +55,7 @@ void TEmotionSystem_FacialSequence::Init() // FUNCTION: SHH 0x10cb8a30
 	}
 }
 
-
+// Starts the mood: each face channel that is still free gets a randomly chosen expression.
 void TEmotionSystem_FacialMood::Init() // FUNCTION: SHH 0x10cb8aa0
 {
 	for (int i = 0; i < 5; i++)
@@ -71,8 +71,8 @@ void TEmotionSystem_FacialMood::Init() // FUNCTION: SHH 0x10cb8aa0
 
 
 
-
-
+// Plays a sequence on top of the mood, at iSpeed percent of its normal speed, and gives it the face channels it
+// uses. At most four can play at once; when all four slots are busy, the request is ignored.
 void TEmotionSystem_FacialMood::PlaySequence(TEmotionSystem_FacialSequence* pSequence, unsigned short iSpeed) // FUNCTION: SHH 0x10cb8b20
 {
 	unsigned char iDirection;
@@ -105,7 +105,7 @@ void TEmotionSystem_FacialMood::PlaySequence(TEmotionSystem_FacialSequence* pSeq
 		pExpression->Tick(0.001f);
 	}
 }
-
+// Advances all playing sequences and expressions, then picks a new expression for each channel that is free.
 void TEmotionSystem_FacialMood::Tick(float elapsed) // FUNCTION: SHH 0x10cb8c50
 {
 	if (elapsed == 0.0) return;
@@ -130,7 +130,7 @@ void TEmotionSystem_FacialMood::Tick(float elapsed) // FUNCTION: SHH 0x10cb8c50
 			SelectExpression(i);
 	}
 }
-
+// Advances the playing expression, or counts down its repeat delay. Returns the channels that got a new pose.
 unsigned char TEmotionSystem_Expression::Tick(float elapsed) // FUNCTION: SHH 0x10cb8e10
 {
 	unsigned char iNewPoses = 0;
@@ -172,7 +172,7 @@ unsigned char TEmotionSystem_Expression::Tick(float elapsed) // FUNCTION: SHH 0x
 		m_bIsPlaying = false;
 	return iNewPoses;
 }
-
+// Starts a random expression for a channel, weighted by chance; it also takes the other free channels it uses.
 void TEmotionSystem_FacialMood::SelectExpression(unsigned char iChannel) // FUNCTION: SHH 0x10cb9120
 {
 	unsigned short iTotalChance = CalculateTotalChance(iChannel);
@@ -203,7 +203,7 @@ void TEmotionSystem_FacialMood::SelectExpression(unsigned char iChannel) // FUNC
 		}
 	}
 }
-
+// Marks the expressions that may play on a channel now, and returns the sum of their chances.
 unsigned short TEmotionSystem_FacialMood::CalculateTotalChance(unsigned char iChannel) // FUNCTION: SHH 0x10cb92d0
 {
 	unsigned short iTotalChance = 0;
@@ -304,8 +304,8 @@ unsigned short TEmotionSystem_FacialMood::CalculateTotalChance(unsigned char iCh
 
 
 
-
-
+// Starts the expression from its beginning and sets the delay that must pass, once it has ended, before it can
+// be chosen again.
 void TEmotionSystem_Expression::Play() // FUNCTION: SHH 0x10cb94b0
 {
 	m_iTimeSinceLastPlayed = m_iMinimumRepeat;
@@ -317,8 +317,8 @@ void TEmotionSystem_Expression::Play() // FUNCTION: SHH 0x10cb94b0
 }
 
 
-
-
+// Returns the blend time of the channel's current pose in seconds, adjusted for the playing speed, or 0 when
+// the channel has no pose.
 float TEmotionSystem_Expression::GetCurrentTween(unsigned char iChannel) // FUNCTION: SHH 0x10cb9510
 {
 	if (m_pPoses[iChannel])
@@ -330,7 +330,7 @@ float TEmotionSystem_Expression::GetCurrentTween(unsigned char iChannel) // FUNC
 		return 0.0f;
 	}
 }
-
+// Returns the animation frame of the channel's current pose, or 0 when the channel has no pose.
 float TEmotionSystem_Expression::GetCurrentFrame(unsigned char iChannel) // FUNCTION: SHH 0x10cb9570
 {
 	if (m_pPoses[iChannel])
@@ -340,7 +340,7 @@ float TEmotionSystem_Expression::GetCurrentFrame(unsigned char iChannel) // FUNC
 
 
 }
-
+// Returns the weight of the channel's current pose, from 0 to just under 1, or 0 when it has no pose.
 float TEmotionSystem_Expression::GetCurrentWeight(unsigned char iChannel) // FUNCTION: SHH 0x10cb95b0
 {
 	if (m_pPoses[iChannel])
@@ -350,7 +350,7 @@ float TEmotionSystem_Expression::GetCurrentWeight(unsigned char iChannel) // FUN
 
 
 }
-
+// Finds a facial sequence by its name; returns null when there is none.
 TEmotionSystem_FacialSequence* TEmotionSystem::GetSequenceByName(TIDString strSequence) // FUNCTION: SHH 0x10cb9600 // Open. The lookup and return calls agree, but the retail stack frame is larger.
 {
 	unsigned short i = static_cast<unsigned short>(-1);
@@ -363,7 +363,7 @@ TEmotionSystem_FacialSequence* TEmotionSystem::GetSequenceByName(TIDString strSe
 
 
 }
-
+// Returns the animation frame that a face channel shows now, from an expression or a played sequence.
 float TEmotionSystem_FacialMood::GetPoseFrame(short iChannel) // FUNCTION: SHH 0x10cb96b0
 {
 	if (m_iCurrentExpressionIndex[iChannel] >= 0)
@@ -394,7 +394,7 @@ float TEmotionSystem_FacialMood::GetPoseFrame(short iChannel) // FUNCTION: SHH 0
 
 
 
-
+// Returns the weight of the pose that a face channel shows now, from an expression or a played sequence.
 float TEmotionSystem_FacialMood::GetPoseWeight(short iChannel) // FUNCTION: SHH 0x10cb9850
 {
 	if (m_iCurrentExpressionIndex[iChannel] >= 0)
@@ -425,8 +425,8 @@ float TEmotionSystem_FacialMood::GetPoseWeight(short iChannel) // FUNCTION: SHH 
 
 
 
-
-
+// Returns how long, in seconds, a face channel takes to blend into its current pose, from an expression or a
+// played sequence.
 float TEmotionSystem_FacialMood::GetPoseTweenTime(short iChannel) // FUNCTION: SHH 0x10cb99f0
 {
 	ASSERT(iChannel < CHANNEL_COUNT);

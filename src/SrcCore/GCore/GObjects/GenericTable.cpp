@@ -5,9 +5,9 @@
 
 
 
-
-
-
+// Reads damage values from up to two strings such as "10(5)": first the damage to the defender with its
+// duration in ticks, then the same for the attacker. Values that are not given stay unchanged. Returns false,
+// with an error text, if a value is not a number.
 bool TGenericTable::ReadDamage(TArray<char const *>& dList, short& damage, short& damageTicks, short& damageAttacker, short& damageAttackerTicks, TString& error) // FUNCTION: SHH 0x107032d0
 {
 	if (dList.Length() > 0)
@@ -78,7 +78,7 @@ bool TGenericTable::ReadDamage(TArray<char const *>& dList, short& damage, short
 
 	return true;
 }
-
+// Returns the name under which the table was loaded.
 const char* TGenericTable::GetName() const // FUNCTION: SHH 0x10703660
 {
 	return *pLockInfo->lockName;

@@ -122,7 +122,7 @@ inline int TString::InStr(const char* pSrc) const
 	else
 		return -1;
 }
-
+// Compares pointers, because equal strings share one copy. Two empty strings are equal at any address.
 inline bool TString::operator==(const TString& str) const
 {
 	const char* pBuf = GetBufPtr();
@@ -133,7 +133,7 @@ inline bool TString::operator==(const TString& str) const
 		return true;
 	return false;
 }
-
+// Returns true if the two strings have different text; case matters.
 inline bool TString::operator!=(const TString& str) const
 {
 	return !(*this == str);
@@ -160,7 +160,7 @@ struct TOpCharArray {
 	static unsigned int SimpleHash(const char* buffer); // stdstring.cpp:1883
 	static unsigned int SimpleHashI(const char* buffer); // stdstring.cpp:1900
 };
-
+// A temporary message for asserts and logs, in a shared static buffer of 2048 bytes. A format can overrun it.
 class TErrorString {
 	char* m_pBuffer; /* +0x000 */
 	void PushStringMemory(); // stdstring.cpp:1964
@@ -177,17 +177,17 @@ public:
 	~TErrorString() { PopStringMemory(); }
 	const char* GetBuffer() const { return m_pBuffer; }
 }; // sizeof 0x4
-
+// Compares two strings, ignoring upper and lower case.
 inline bool EqualsI(const TString& str1, const TString& str2) // FUNCTION: SHH 0x10f40200
 {
 	return StrICmp(str1.GetBufPtr(), str2.GetBufPtr()) == 0;
 }
-
+// Compares two plain character strings, ignoring upper and lower case; neither may be null.
 inline bool EqualsI(const char* str1, const char* str2)
 {
 	return StrICmp(str1, str2) == 0;
 }
-
+// Returns the last character. The string must not be empty.
 inline char TString::GetLastChar() const
 {
 	return GetBufPtr()[Length() - 1];

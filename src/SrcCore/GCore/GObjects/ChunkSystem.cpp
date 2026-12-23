@@ -27,7 +27,7 @@ namespace ChunkSystem
 TCachedChunkMesh::TCachedChunkMesh(const TGMMeshSpec& meshSpec, TGMMesh* pMesh, unsigned short meshIndex, int iSegment, bool bOwnMesh) // FUNCTION: SHH 0x105096d0
 	: m_refCount(0), m_meshIndex(meshIndex), m_pMesh(pMesh), m_meshSpec(meshSpec), m_iSegment(iSegment), m_bOwnMesh(bOwnMesh)
 {}
-
+// Deletes the mesh if this entry owns it and it isn't in the global heap.
 TCachedChunkMesh::~TCachedChunkMesh() // FUNCTION: SHH 0x10509720
 {
 	if (m_bOwnMesh && m_pMesh && !Mem_DataIsInGlobalHeap(m_pMesh))
@@ -35,12 +35,12 @@ TCachedChunkMesh::~TCachedChunkMesh() // FUNCTION: SHH 0x10509720
 		delete m_pMesh;
 	}
 }
-
+// Always returns null.
 TMeshModelInterface* TCachedChunkMesh::GetMeshIF() const // FUNCTION: SHH 0x105097e0
 {
 	return 0;
 }
-
+// Drops a reference; the last one deletes a non-global entry and clears the mesh of others that share it.
 void TChunkMeshCache::Release(int handle) // FUNCTION: SHH 0x105097f0
 {
 	int idx = handle;
@@ -67,7 +67,7 @@ void TChunkMeshCache::Release(int handle) // FUNCTION: SHH 0x105097f0
 		}
 	}
 }
-
+// Loads a chunk mesh or adds a reference; returns its handle or -1. A new entry fills every free slot.
 int TChunkMeshCache::Cache(const TGMMesh* pMesh, const TGMMeshSpec& meshSpec, int iSegment, bool bOwnMesh) // FUNCTION: SHH 0x105099b0
 {
 	int handle = -1;
@@ -130,7 +130,7 @@ int TChunkMeshCache::Cache(const TGMMesh* pMesh, const TGMMeshSpec& meshSpec, in
 	}
 	return handle;
 }
-
+// Looks for a cached mesh with the same file, mesh name and segment; sets outHandle when found.
 bool TChunkMeshCache::Find(int& outHandle, const TGMMeshSpec& meshSpec, int iSegment) const // FUNCTION: SHH 0x10509c30
 {
 	for (int i = 0, end = Length(); i < end; ++i)
@@ -146,7 +146,7 @@ bool TChunkMeshCache::Find(int& outHandle, const TGMMeshSpec& meshSpec, int iSeg
 }
 
 INSTANCE_IMPLEMENT(IChunkSystemManager, IEntity) // FUNCTION: SHH 0x10509cb0 // FUNCTION: SHH 0x10509cc0 // FUNCTION: SHH 0x10509cd0 // FUNCTION: SHH 0x10509ce0 // FUNCTION: SHH 0x10509cf0 // The original-unit byte and referent check is pending.
-
+// Sets up the single manager of all chunks, with room for as many active chunks as the pool holds.
 IChunkSystemManager::IChunkSystemManager() // FUNCTION: SHH 0x10509d30 // Verify the PC manager flags, timer group, and constructor unwind.
 {
 	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8;
@@ -158,12 +158,12 @@ IChunkSystemManager::IChunkSystemManager() // FUNCTION: SHH 0x10509d30 // Verify
 
 	m_chunkCount = 0;
 }
-
+// Releases the chunks that are still active.
 IChunkSystemManager::~IChunkSystemManager() // FUNCTION: SHH 0x10509e20 // The original-unit byte and referent check is pending.
 {
 	CleanupSingleton();
 }
-
+// Removes all chunks when the map unloads.
 void IChunkSystemManager::Singleton_OnMapEvent(const char* szMapName, EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10509ea0 // The original-unit byte and referent check is pending.
 {
 	if (eEvent == MAPEVENT_Unload)
@@ -171,7 +171,7 @@ void IChunkSystemManager::Singleton_OnMapEvent(const char* szMapName, EMapEvent 
 		CleanupSingleton();
 	}
 }
-
+// Deletes all active chunks and returns them to the pool.
 void IChunkSystemManager::CleanupSingleton() // FUNCTION: SHH 0x10509ed0 // The original-unit byte and referent check is pending.
 {
 	for (int i = m_activeChunks.Length() - 1; i >= 0; --i)
@@ -182,7 +182,7 @@ void IChunkSystemManager::CleanupSingleton() // FUNCTION: SHH 0x10509ed0 // The 
 		m_chunkPool.Free(pChunk);
 	}
 }
-
+// Sets up physics for the chunks and lets them collide with each other.
 bool IChunkSystemManager::Init() // FUNCTION: SHH 0x10509f50
 {
 	if (!IEntity::Init())
@@ -197,7 +197,7 @@ bool IChunkSystemManager::Init() // FUNCTION: SHH 0x10509f50
 	GetPhysics()->AllowInterEntityCollision(true);
 	return true;
 }
-
+// Updates all active chunks, returns the expired ones to the pool, and queues the rest for rendering.
 void IChunkSystemManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10509fa0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "T_ChunkSystem");
@@ -224,7 +224,7 @@ void IChunkSystemManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10
 	}
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Passes a collision on to the chunk whose physics body was hit.
 void IChunkSystemManager::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1050a0b0
 {
 	for (int i = 0; i < m_activeChunks.Length(); i++)
@@ -240,7 +240,7 @@ void IChunkSystemManager::Event_Bump(const TEventParams_Bump& params, TEventOutp
 	}
 }
 
-
+// Keeps damage from destroying the manager. No chunk owner is told, as Event_Spawned clears all owners.
 void IChunkSystemManager::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1050a140
 {
 	params.m_bDestroyObject = false;
@@ -259,7 +259,7 @@ void IChunkSystemManager::Event_TakeDamage(TEventParams_TakeDamage& params) // F
 		}
 	}
 }
-
+// Draws the chunks' boxes (drawChunkBounds) and spheres (drawPhysics) when those options are on.
 void IChunkSystemManager::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1050a210
 {
 
@@ -273,18 +273,18 @@ void IChunkSystemManager::Render_Debug(const TDebugDrawOptions& options) // FUNC
 			m_activeChunks[i]->Render_Bounds();
 }
 
-
-
+// Returns a handle for a chunk mesh, or -1 when it can't be loaded. Each call needs a matching
+// ReleaseChunkMesh.
 int IChunkSystemManager::CacheChunkMesh(const TGMMesh* pMesh, const TGMMeshSpec& meshSpec, int iSegment, bool bOwnMesh) // FUNCTION: SHH 0x1050a2e0 // The original-unit byte and referent check is pending.
 {
 	return m_meshCache.Cache(pMesh, meshSpec, iSegment, bOwnMesh);
 }
-
+// Gives up a handle from CacheChunkMesh.
 void IChunkSystemManager::ReleaseChunkMesh(int handle) // FUNCTION: SHH 0x1050a310 // The original-unit byte and referent check is pending.
 {
 	m_meshCache.Release(handle);
 }
-
+// Returns a chunk to fill in; recycles the oldest active one if none is free. End with ChunkSpawnEnd.
 TSpawningChunk IChunkSystemManager::ChunkSpawnBegin() // FUNCTION: SHH 0x1050a330 // The allocation and recycling paths still need the retail temporary layout.
 {
 	TChunk* pSpawnedChunk = 0;
@@ -331,7 +331,7 @@ void IChunkSystemManager::StreamingCallbackLoad(TResource_Base* pMasterResource,
 	IStandard->base.pIF->pRes->EndStreamGroup();
 	Mem_PopCategory("Stream_ChunkLoad");
 }
-
+// Registers the streamed model's meshes as chunks, unless the template already has chunk meshes.
 void IChunkSystemManager::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1050a610
 {
 	Mem_PushCategory("Stream_ChunkAct", MEMORYGROUP_PROGRAMMING);
@@ -371,8 +371,8 @@ void IChunkSystemManager::StreamingCallbackActivate(TResource_Base* pMasterResou
 
 
 
-
-
+// Drops the template's chunk meshes and its link to the model data when a streamed model is deactivated. Meshes
+// in the global heap stay registered.
 void IChunkSystemManager::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1050a8d0
 {
 	Mem_PushCategory("Stream_ChunkDeact", MEMORYGROUP_PROGRAMMING);
@@ -401,7 +401,7 @@ void IChunkSystemManager::StreamingCallbackDeactivate(TResource_Base* pMasterRes
 }
 
 
-
+// Releases the streamed instance of the model when it is unloaded.
 void IChunkSystemManager::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1050ab40
 {
 	Mem_PushCategory("Stream_ChunkUnload", MEMORYGROUP_PROGRAMMING);
@@ -416,24 +416,24 @@ void IChunkSystemManager::StreamingCallbackUnload(TResource_Base* pMasterResourc
 	static_cast<TRndModel*>(pResBase->m_pData)->ReleaseStreamingInstance();
 	Mem_PopCategory("Stream_ChunkUnload");
 }
-
+// Reads or writes the mesh, the mass and the shared physics settings of a kind of chunk.
 void TXMLChunk::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1050ac90
 {
 	f.XML_Element("chunk:ChunkMeshTemplate", m_template, 0, "id");
 	f.XML_Element("chunk:ChunkPhysicsProperties", m_physicsProps, 0, "id");
 	f.XML_Element("chunk:ChunkSharedPhysicsProperties", m_sharedPhysicsProps, 0, "id");
 }
-
+// Loads the mesh for this kind of chunk; returns false if that fails.
 bool TXMLChunk::Init() // FUNCTION: SHH 0x1050ad10
 {
 	return m_template.Init();
 }
-
+// Preloads the mesh and the effects for this kind of chunk.
 void TXMLChunk::PreCache() // FUNCTION: SHH 0x1050ad30
 {
 	m_template.PreCache();
 }
-
+// Releases the meshes that were loaded for the level.
 void TXMLChunk::OnMapUnload() // FUNCTION: SHH 0x1050ad50
 {
 	m_template.Cleanup();

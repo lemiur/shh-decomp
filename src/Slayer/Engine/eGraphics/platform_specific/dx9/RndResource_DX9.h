@@ -34,14 +34,14 @@ public:
 	static void RestoreManaged();
 	static void Delete(TRndResource* pResource);
 };
-
+// Copies the locked part of the main memory copy into the Direct3D buffer; a lock size of 0 means all of it.
 inline void TRndResource::UnlockCommon() // FUNCTION: SHH 0x1116fbb0
 {
 	if (m_pLocalCopy && m_pLockedData)
 		MemCpy(m_pLockedData, m_pLocalCopy + m_lockOffset, m_lockSize ? m_lockSize : m_length);
 	m_pLockedData = 0;
 }
-
+// A vertex buffer that survives a lost device.
 struct TRndVertexBufferResource : public TRndResource
 {
 	int Create(unsigned int length, unsigned int usage, unsigned int pool, bool bMapLocal);
@@ -56,7 +56,7 @@ protected:
 
 	IDirect3DVertexBuffer9* m_pBuffer;
 };
-
+// An index buffer that survives a lost device.
 struct TRndIndexBufferResource : public TRndResource
 {
 	int Create(unsigned int length, unsigned int usage, unsigned int format, unsigned int pool, bool bMapLocal);

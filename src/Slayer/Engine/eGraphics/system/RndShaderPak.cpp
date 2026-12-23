@@ -40,14 +40,14 @@ int CompareRefList(const TRefFile** ppFile1, const TRefFile** ppFile2) // FUNCTI
 	return -1;
 }
 
-
+// Finds the files in a folder that match the extension mask, without looking in subfolders.
 void TRndShaderPak::GetFileList(TString folder, TString extension, TFileRefList& files) // FUNCTION: SHH 0x11155110
 {
 	TString extensionMask = folder + "/*" + extension;
 	Dir_Find(files, extensionMask, true, false, false);
 }
 
-
+// Loads the pixel and vertex shaders of the pak and holds a reference to each. pakPath is not used.
 void TRndShaderPak::Load(const char* pakPath) // FUNCTION: SHH 0x111551f0
 {
 	if (m_initialized)
@@ -156,7 +156,7 @@ bool TRndShaderPak::Open(const char* pakPath) // FUNCTION: SHH 0x11155700
 	return true;
 }
 
-
+// Copies one shader from the open pak into buffer. An unknown name leaves the buffer unchanged.
 void TRndShaderPak::ReadEntry(const char* filename, char* buffer) // FUNCTION: SHH 0x11155b80
 {
 	StrCpy(szConvertBuffer, filename);
@@ -202,7 +202,7 @@ void TRndShaderPak::ReadEntry(const char* filename, char* buffer) // FUNCTION: S
 
 
 }
-
+// Closes the pak file and forgets its entries; shaders that were already loaded stay.
 void TRndShaderPak::Close() // FUNCTION: SHH 0x11155d20
 {
 	StdFile::Close(m_pakHandle);
@@ -210,7 +210,7 @@ void TRndShaderPak::Close() // FUNCTION: SHH 0x11155d20
 	m_entries.Clear();
 }
 
-
+// Releases the pak's shaders and name tables. Entries that Load skipped have uninitialised name pointers.
 void TRndShaderPak::ShutDown() // FUNCTION: SHH 0x11155d50
 {
 	for (int i = 0; i < m_vertexShaders.Length(); ++i)
@@ -242,7 +242,7 @@ void TRndShaderPak::ShutDown() // FUNCTION: SHH 0x11155d50
 // Name invented. The pak data is aligned to PAK_ALIGNMENT bytes; on PC that is 1, so the alignment folds to a copy.
 #define PAK_ALIGNMENT 1
 #define PAK_ALIGN(pos) (((pos) + (PAK_ALIGNMENT - 1)) & ~(PAK_ALIGNMENT - 1))
-
+// Packs the compiled shaders of a folder into SHADERS.PAK and lists them in Shaders.csv.
 void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, bool bRequiresEndianSwap) // FUNCTION: SHH 0x11155ea0
 {
 	TFileRefList vsoFiles;
@@ -441,8 +441,8 @@ void TRndShaderPak::WriteShaderPak(const char* sourcePath, const char* pakPath, 
 
 
 
-
-
+// Returns the size in bytes of a shader in the open pak, or 0 when it is not there. Upper and lower case make
+// no difference.
 unsigned int TRndShaderPak::GetEntrySize(const char* filename) // FUNCTION: SHH 0x11156f40
 {
 	if (!filename)

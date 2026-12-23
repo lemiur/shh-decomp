@@ -32,7 +32,7 @@ bool IMapTrigger::s_mapWasFailed;
 
 
 INSTANCE_IMPLEMENT(IMapTrigger, IEntity) // FUNCTION: SHH 0x104d9820 // FUNCTION: SHH 0x104d9830 // FUNCTION: SHH 0x104d9840 // FUNCTION: SHH 0x104d9850 // FUNCTION: SHH 0x104d9860
-
+// Starts with a one second fade, no target spawn point and the inventory not saved.
 IMapTrigger::IMapTrigger() // FUNCTION: SHH 0x104d98a0
 {
 	m_fFadeTime = 1.0f;
@@ -47,7 +47,7 @@ IMapTrigger::IMapTrigger() // FUNCTION: SHH 0x104d98a0
 
 
 }
-
+// Creates a map change with the given fade time, target map and spawn index. The inventory is not saved.
 IMapTrigger::IMapTrigger(float fadeTime, bool mustComplete, int spawnIndex, TString mapName) // FUNCTION: SHH 0x104d9960
 {
 	m_fFadeTime = fadeTime;
@@ -60,11 +60,11 @@ IMapTrigger::IMapTrigger(float fadeTime, bool mustComplete, int spawnIndex, TStr
 
 	Sleep_Allow(false);
 }
-
+// Nothing to release beyond the members.
 IMapTrigger::~IMapTrigger() // FUNCTION: SHH 0x104d9a40
 {
 }
-
+// Returns true once a map trigger or console command has ended the map, until the next map trigger is set up.
 bool IMapTrigger::MapWasCompleted() // FUNCTION: SHH 0x104d9aa0
 {
 	return s_mapWasCompleted;
@@ -77,7 +77,7 @@ bool IMapTrigger::SaveInventory() // FUNCTION: SHH 0x104d9ac0
 {
 	return s_saveInventory;
 }
-
+// Clears the shared "map completed" flag when the level starts.
 bool IMapTrigger::Init() // FUNCTION: SHH 0x104d9ad0
 {
 	if (!Parent::Init())
@@ -88,7 +88,7 @@ bool IMapTrigger::Init() // FUNCTION: SHH 0x104d9ad0
 
 	return true;
 }
-
+// Exposes the trigger's fade time, target map, spawn index, objectives requirement and inventory option.
 void IMapTrigger::Prop_Serialize() // FUNCTION: SHH 0x104d9b00
 {
 	Parent::Prop_Serialize();
@@ -101,7 +101,7 @@ void IMapTrigger::Prop_Serialize() // FUNCTION: SHH 0x104d9b00
 	GetClassScriptDef()->Prop_AddBool("Require Objectives To Be Completed?", m_bObjectivesMustBeDone, 0)->SetHelpText("If this is set to TRUE, then this indexer will not trigger when all objectives are not complete.");
 	GetScriptDef()->Prop_AddBool("Save Inventory", m_bSaveInventory, 0)->SetHelpText("If this is set to TRUE, the player's inventory will be saved to the start of the next map");
 }
-
+// Draws the map trigger icon in the level editor.
 void IMapTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104d9c50
 {
 	dList.Add(new TInstRenderDataSprite("MapTrigger", 32.0f));
@@ -111,9 +111,9 @@ void IMapTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNC
 
 
 
-
-
-
+// Starts the change to the target map and turns on god mode. The screen, HUD and sound fade out first, unless
+// the fade time is 0. Does nothing when the player is dead. A trigger that requires finished objectives never
+// works, because it always returns here.
 void IMapTrigger::Trigger() // FUNCTION: SHH 0x104d9d70
 {
 

@@ -35,12 +35,12 @@
 
 
 
-
+// Creates the action that circles the enemy; its precondition is set in InitAction().
 TAIActionStalkEnemy::TAIActionStalkEnemy() // FUNCTION: SHH 0x10680200
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionStalkEnemy::~TAIActionStalkEnemy() // FUNCTION: SHH 0x10680220
 {
 
@@ -53,8 +53,8 @@ TAIActionStalkEnemy::~TAIActionStalkEnemy() // FUNCTION: SHH 0x10680220
 
 
 
-
-
+// Requires a target that is still alive. It declares no effects, so the planner never finds it as a way to
+// reach a goal.
 void TAIActionStalkEnemy::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10680240
 {
 
@@ -81,8 +81,8 @@ void TAIActionStalkEnemy::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCT
 
 
 
-
-
+// Circles the target and announces it as the one this AI is stalking. The distance comes from the AI's attack
+// zone if it may attack in melee, otherwise from its waiting zone.
 void TAIActionStalkEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10680270
 {
 
@@ -119,9 +119,9 @@ void TAIActionStalkEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) //
 
 
 
-
-
-
+// Allows stalking if the AI has seen the target recently, is within its outer waiting distance and may move to
+// the target. If the target cannot be walked to directly, a path must exist; otherwise an event reports that
+// the enemy cannot be reached. Never allowed in a cutscene that forbids combat.
 bool TAIActionStalkEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x106803a0
 {
 
@@ -202,7 +202,7 @@ bool TAIActionStalkEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& 
 
 
 
-
+// Keeps the AI stalking while it has seen the target recently and is within its outer waiting distance.
 bool TAIActionStalkEnemy::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10680580
 {
 
@@ -244,7 +244,7 @@ bool TAIActionStalkEnemy::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10680580
 
 
 
-
+// Returns true once the stalk state reports that it is complete.
 bool TAIActionStalkEnemy::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10680600
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Stalk);
@@ -267,7 +267,7 @@ bool TAIActionStalkEnemy::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10680600
 
 
 
-
+// Leaves the stalk state and announces that this AI is no longer stalking anyone.
 void TAIActionStalkEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680640
 {
 
@@ -281,7 +281,7 @@ void TAIActionStalkEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680640
 	pAI->UpdateStalkTarget(0);
 	pAI->ClearState(STATE_Stalk);
 }
-
+// Also shows the side of the target this AI has claimed and its angle off the target's line of sight.
 void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10680680
 {
 	Parent::DebugText(debugText, pAI);
@@ -309,7 +309,7 @@ void TAIActionStalkEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const 
 		debugText.Add(TString("Quadrant= %s", TAITools::QuadrantTypeFromEnum(TAITools::GetOccupiedQuadrant(TAITools::GetAIObjectID(pAI), pAI->GetBrain()->Get_TargetObject()))));
 	}
 }
-
+// Returns true if the target is within the AI's outer waiting distance, which is not the melee range itself.
 bool TAIActionStalkEnemy::TargetInMeleeRange(TAI* pAI) // FUNCTION: SHH 0x10680ab0
 {
 

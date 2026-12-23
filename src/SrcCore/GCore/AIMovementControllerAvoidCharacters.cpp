@@ -31,20 +31,20 @@
 
 
 
-
+// Starts with nobody to avoid and registers for AI database refreshes, which can change the avoidance angle.
 TAIMovementControllerAvoidCharacters::TAIMovementControllerAvoidCharacters() : m_fAvoidanceDot(0.0f), m_bControllerActive(false), m_bQueueing(false) // FUNCTION: SHH 0x1069b8c0
 {
 	TAIDatabaseMgr::GetInstance()->RegisterNotifyOnRefresh(this);
 	m_dCharacters.Reserve(5);
 	m_dIgnoreList.SetLength(1, 0);
 }
-
+// Stops listening for AI database refreshes.
 TAIMovementControllerAvoidCharacters::~TAIMovementControllerAvoidCharacters() // FUNCTION: SHH 0x1069b9b0
 {
 	TAIDatabaseMgr::GetInstance()->UnRegisterNotifyOnRefresh(this);
 }
 
-
+// Attaches to the AI and its movement, then reads the avoidance angle from the AI's attributes.
 bool TAIMovementControllerAvoidCharacters::Initialize(TAI* pAI, const TMovementControllerEntry& xmlData, TAIMovement* pMovement) // FUNCTION: SHH 0x1069ba30
 {
 	if (!Parent::Initialize(pAI, xmlData, pMovement))
@@ -61,7 +61,7 @@ bool TAIMovementControllerAvoidCharacters::Initialize(TAI* pAI, const TMovementC
 
 
 
-
+// Reloads the cone (as a dot product) in which a character ahead counts as being in the way.
 void TAIMovementControllerAvoidCharacters::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x1069ba70
 {
 
@@ -76,7 +76,7 @@ void TAIMovementControllerAvoidCharacters::NotifyDatabaseRefreshed() // FUNCTION
 
 
 
-
+// Steers around characters in the way; returns BypassAll while it does so, otherwise Pass.
 unsigned int TAIMovementControllerAvoidCharacters::Evaluate(bool bControllersBypassed) // FUNCTION: SHH 0x1069bab0
 {
 	return TestForCharacterAvoidance(bControllersBypassed);
@@ -88,10 +88,10 @@ unsigned int TAIMovementControllerAvoidCharacters::Evaluate(bool bControllersByp
 
 
 
-
-
-
-
+// Looks for touching characters between the AI and its destination, and twice a second picks a way around them.
+// It tries one side, then the other; if both are blocked it queues, which means it stops the AI unless another
+// controller has already taken over. Characters that are dead, ghosted, moving the same way or the goal itself
+// are ignored.
 unsigned int TAIMovementControllerAvoidCharacters::TestForCharacterAvoidance(bool bControllersBypassed) // FUNCTION: SHH 0x1069bad0
 {
 	ICharacter* pCharacter = NULL;
@@ -353,7 +353,7 @@ unsigned int TAIMovementControllerAvoidCharacters::TestForCharacterAvoidance(boo
 	return CONTROLLERFLAG_Pass;
 }
 
-
+// Adds a line to the AI debug text while the AI is avoiding someone.
 void TAIMovementControllerAvoidCharacters::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x1069dcb0
 {
 	if (m_bControllerActive)

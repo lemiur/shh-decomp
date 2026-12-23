@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// The simplest lit surface: one tinted texture with baked or ambient light and no dynamic lights.
 struct TRndMaterial_SingleTexture : public TRndMaterial
 {
 private:
@@ -29,7 +29,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_SingleTexture::GetVersion() { return 1; } // FUNCTION: SHH 0x110cff50
 
 #endif

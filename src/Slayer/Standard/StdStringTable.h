@@ -4,7 +4,7 @@
 #include "StdDynArray.h"
 #include "StdMemory.h"
 #include "StdMem_Helper.h"
-
+// A growing buffer full of strings, each of which is found by a 16-bit index.
 struct TStrTable : public TStdContainerManaged
 {
 	TStrTable(int defaultSize = 2048, int numReserveStrings = 64);
@@ -69,8 +69,8 @@ protected:
 
 
 
-
-
+// Sets how the table and its index array take part in heap switches. A table that is registered for them is
+// taken off the list first.
 inline void TStrTable::SetManagedFlags(unsigned short flags)
 {
 	if (m_eManagedFlags & (MANAGED_Registered | MANAGED_Ignore))
@@ -78,7 +78,7 @@ inline void TStrTable::SetManagedFlags(unsigned short flags)
 	m_eManagedFlags = flags;
 	m_dString.SetManagedFlags(flags);
 }
-
+// Remembers the state of a table in the global heap, so that OnHeapReset() can return to it.
 inline void TStrTable::OnHeapSwitch()
 {
 	if (m_pBuffer && Mem_DataIsInGlobalHeap(m_pBuffer))
@@ -92,8 +92,8 @@ inline void TStrTable::OnHeapSwitch()
 	}
 }
 
-
-
+// Frees a buffer that lies in the level heap and returns to the state that OnHeapSwitch() saved. A table that
+// is still in the global heap keeps its contents.
 inline void TStrTable::OnHeapReset()
 {
 	if (m_pBuffer && !Mem_DataIsInGlobalHeap(m_pBuffer))
@@ -110,7 +110,7 @@ inline void TStrTable::OnHeapReset()
 
 
 
-
+// Starts empty. The buffer of defaultSize bytes is only allocated when the first string is added.
 inline TStrTable::TStrTable(int defaultSize, int numReserveStrings)
 {
 	Managed_Register();
@@ -120,7 +120,7 @@ inline TStrTable::TStrTable(int defaultSize, int numReserveStrings)
 	Reset();
 }
 
-
+// Copies all strings of another table. The old buffer of this table is not freed, so it leaks.
 inline TStrTable& TStrTable::operator=(const TStrTable& other)
 {
 	m_bytesTotal = other.m_bytesTotal;
@@ -134,7 +134,7 @@ inline TStrTable& TStrTable::operator=(const TStrTable& other)
 	m_trackNullString = other.m_trackNullString;
 	return *this;
 }
-
+// Empties the table. Its buffer is freed, unless it is in the global heap while a level heap is active.
 inline void TStrTable::Reset()
 {
 	if (!m_pBuffer || !Mem_IsInLevelHeap() || !Mem_DataIsInGlobalHeap(m_pBuffer))
@@ -169,7 +169,7 @@ inline void TStrTable::Reset()
 
 
 
-
+// Frees the buffer, except when it lies in the global heap while the level heap is active.
 inline TStrTable::~TStrTable()
 {
 	Managed_UnRegister();
@@ -177,8 +177,8 @@ inline TStrTable::~TStrTable()
 		delete[] m_pBuffer;
 }
 
-
-
+// Gives the empty string index 0, so that Insert("") returns 0 instead of 65535. Only allowed while the table
+// is empty.
 inline void TStrTable::TrackNullString() // FUNCTION: SHH 0x107010c0
 {
 	ASSERT(m_dString.Length() == 0);
@@ -186,7 +186,7 @@ inline void TStrTable::TrackNullString() // FUNCTION: SHH 0x107010c0
 	InsertRawString("", false);
 }
 
-
+// Adds a string and returns its index. An empty string gives 65535, or 0 after TrackNullString().
 inline unsigned short TStrTable::Insert(const char* pData, bool useDuplicateIfAvail)
 {
 	ASSERT(pData);
@@ -200,8 +200,8 @@ inline unsigned short TStrTable::Insert(const char* pData, bool useDuplicateIfAv
 	return InsertRawString(pData, useDuplicateIfAvail);
 }
 
-
-
+// Adds a string and returns its index. With useDuplicateIfAvail, a text that is already in the buffer is not
+// stored again, but the string still gets an index of its own.
 inline unsigned short TStrTable::InsertRawString(const char* pData, bool useDuplicateIfAvail)
 {
 	if (useDuplicateIfAvail)
@@ -226,7 +226,7 @@ inline unsigned short TStrTable::InsertRawString(const char* pData, bool useDupl
 	return idx;
 }
 
-
+// Looks for a text, minding upper and lower case, and sets idx only if it is found.
 inline bool TStrTable::Find(const char* pData, unsigned short& idx) const
 {
 	for (int i = 0; i < m_dString.Length(); i++)
@@ -265,8 +265,8 @@ inline bool TStrTable::Find(const char* pData, unsigned short& idx) const
 
 
 
-
-
+// Doubles the buffer, or allocates it with the base size on the first call. An old buffer in the global heap is
+// not freed while the level heap is active.
 inline void TStrTable::Resize()
 {
 	if (!m_bytesTotal)

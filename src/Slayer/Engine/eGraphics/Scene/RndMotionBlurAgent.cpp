@@ -62,7 +62,7 @@ static unsigned int gRefCounter = 0;
 
 
 
-
+// Does nothing: motion blur needs no textures of its own here.
 void TRndMotionBlurAgent::PreAllocateTextures() // FUNCTION: SHH 0x1110daa0
 {
 }
@@ -104,7 +104,7 @@ void TRndMotionBlurAgent::PreAllocateTextures() // FUNCTION: SHH 0x1110daa0
 
 
 
-
+// Reserves one input list and no output lists; motion blur itself is not implemented here.
 TRndMotionBlurAgent::TRndMotionBlurAgent() // FUNCTION: SHH 0x1110dab0
 {
 	InitLists(1, 0, 1);
@@ -131,7 +131,7 @@ TRndMotionBlurAgent::TRndMotionBlurAgent() // FUNCTION: SHH 0x1110dab0
 
 
 
-
+// Nothing to release beyond the members.
 TRndMotionBlurAgent::~TRndMotionBlurAgent() // FUNCTION: SHH 0x1110db10
 {
 }
@@ -188,7 +188,7 @@ TRndMotionBlurAgent::~TRndMotionBlurAgent() // FUNCTION: SHH 0x1110db10
 
 
 
-
+// Does nothing.
 void TRndMotionBlurAgent::ReadCameraData() // FUNCTION: SHH 0x1110db30
 {
 }
@@ -245,7 +245,7 @@ void TRndMotionBlurAgent::ReadCameraData() // FUNCTION: SHH 0x1110db30
 
 
 
-
+// Does nothing, so no motion blur is ever drawn.
 void TRndMotionBlurAgent::Execute() // FUNCTION: SHH 0x1110db40
 {
 }
@@ -292,7 +292,7 @@ void TRndMotionBlurAgent::Execute() // FUNCTION: SHH 0x1110db40
 
 
 
-
+// Does nothing; no velocity buffer is built.
 void TRndMotionBlurAgent::ExecuteVelocityBufferConstruction() // FUNCTION: SHH 0x1110db50
 {
 }
@@ -495,7 +495,7 @@ void TRndMotionBlurAgent::ExecuteVelocityBufferConstruction() // FUNCTION: SHH 0
 
 
 
-
+// Does nothing.
 void TRndMotionBlurAgent::ExecuteMatrixCopy() // FUNCTION: SHH 0x1110db60
 {
 }
@@ -564,7 +564,7 @@ void TRndMotionBlurAgent::ExecuteMatrixCopy() // FUNCTION: SHH 0x1110db60
 
 
 
-
+// Does nothing; the full-screen blur pass is missing.
 void TRndMotionBlurAgent::ExecuteFullScreenPass() // FUNCTION: SHH 0x1110db70
 {
 }
@@ -732,7 +732,7 @@ void TRndMotionBlurAgent::ExecuteFullScreenPass() // FUNCTION: SHH 0x1110db70
 
 
 
-
+// Always returns null; there is no matrix cache.
 TRndMotionBlurAgent::MatrixCacheEntry* TRndMotionBlurAgent::GetNewEntry() // FUNCTION: SHH 0x1110db80
 {
 	return 0;
@@ -748,7 +748,7 @@ TRndMotionBlurAgent::MatrixCacheEntry* TRndMotionBlurAgent::GetNewEntry() // FUN
 
 
 
-
+// Does nothing; the matrices are not stored.
 void TRndMotionBlurAgent::PushMatrixOntoCache(const TMatrix4* data, const int count) // FUNCTION: SHH 0x1110db90
 {
 }
@@ -760,7 +760,7 @@ void TRndMotionBlurAgent::PushMatrixOntoCache(const TMatrix4* data, const int co
 
 
 
-
+// Always returns null, because no object's matrices are ever cached.
 TRndMotionBlurAgent::MatrixCacheEntry* TRndMotionBlurAgent::GetEntryByRenderable(const TRndRenderable* renderable) // FUNCTION: SHH 0x1110dba0
 {
 	return 0;

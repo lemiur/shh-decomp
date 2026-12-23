@@ -30,7 +30,7 @@
 
 
 
-
+// Clears the node's search costs, list links, ID and flags. It still stands for the same nav mesh face.
 void TAIAStarNodeNavMeshFace::Reset() // FUNCTION: SHH 0x105db910
 {
 	TAIAStarNodeBase::Reset();
@@ -44,17 +44,17 @@ void TAIAStarNodeNavMeshFace::Reset() // FUNCTION: SHH 0x105db910
 
 
 
-
+// Starts without a map and without a destination.
 TAIAStarGoalNavMeshFace::TAIAStarGoalNavMeshFace() // FUNCTION: SHH 0x105db940
 {
 	m_pMap = 0; m_destNodeID = (unsigned int)-1;
 }
 
-
+// Nothing to release: the goal does not own its map.
 TAIAStarGoalNavMeshFace::~TAIAStarGoalNavMeshFace() // FUNCTION: SHH 0x105db980
 {
 }
-
+// Forgets the destination and the map.
 void TAIAStarGoalNavMeshFace::Reset() // FUNCTION: SHH 0x105db9a0
 {
 	m_destNodeID = (unsigned int)-1;
@@ -62,14 +62,14 @@ void TAIAStarGoalNavMeshFace::Reset() // FUNCTION: SHH 0x105db9a0
 }
 
 
-
+// Sets the face, by node ID, that the search must reach.
 void TAIAStarGoalNavMeshFace::SetDestNode(unsigned int destNodeID) // FUNCTION: SHH 0x105db9c0
 {
 	m_destNodeID = destNodeID;
 }
 
-
-
+// Returns the straight distance from the center of the node's face to that of the destination face. A neighbor
+// callback on the map overrides this with its own estimate.
 float TAIAStarGoalNavMeshFace::GetHeuristicDistance(TAIAStarNodeNavMeshFace* pNode) // FUNCTION: SHH 0x105db9e0
 {
 
@@ -101,7 +101,7 @@ float TAIAStarGoalNavMeshFace::GetHeuristicDistance(TAIAStarNodeNavMeshFace* pNo
 }
 
 
-
+// Returns the distance between the centers of the two faces. Danger and blockers do not affect the cost.
 float TAIAStarGoalNavMeshFace::GetActualCost(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, TAIAStarNodeNavMeshFace* pNeighbor) // FUNCTION: SHH 0x105dbac0
 {
 
@@ -127,8 +127,8 @@ float TAIAStarGoalNavMeshFace::GetActualCost(TAI* pAI, TAIAStarNodeNavMeshFace* 
 
 }
 
-
-
+// Lets the neighbor callback decide whether the search is over; without one, it ends at the destination face.
+// It also ends when there are no open nodes left (null pNode).
 bool TAIAStarGoalNavMeshFace::IsSearchFinished(TAIAStarNodeNavMeshFace* pNode) // FUNCTION: SHH 0x105dbb60
 {
 
@@ -161,25 +161,25 @@ bool TAIAStarGoalNavMeshFace::IsSearchFinished(TAIAStarNodeNavMeshFace* pNode) /
 
 
 
-
+// Starts without nodes, callbacks or object. The nodes are created by UpdatePathData().
 TAIAStarMapNavMeshFace::TAIAStarMapNavMeshFace() // FUNCTION: SHH 0x105dbbc0
 	: m_pNeighborCallback(0), m_pCallbackData(0), m_pCallbackFn(0), m_ePathType(PATHTYPE_Standard), m_pObject(0)
 {
 }
 
-
+// Frees the search nodes.
 TAIAStarMapNavMeshFace::~TAIAStarMapNavMeshFace() // FUNCTION: SHH 0x105dbc20
 {
 	Reset();
 }
 
-
+// Frees the search nodes and forgets the object that the search is about.
 void TAIAStarMapNavMeshFace::Reset() // FUNCTION: SHH 0x105dbc80
 {
 	m_dNodes.Reset();
 	m_pObject = 0;
 }
-
+// Sets the face where the search starts, or none (-1) if the neighbor callback rejects that face.
 void TAIAStarMapNavMeshFace::SetStartNode(unsigned int nodeID) // FUNCTION: SHH 0x105dbcb0
 {
 	if (m_pNeighborCallback)
@@ -194,8 +194,8 @@ void TAIAStarMapNavMeshFace::SetStartNode(unsigned int nodeID) // FUNCTION: SHH 
 	m_startNodeID = nodeID;
 }
 
-
-
+// Creates one search node for every face of the nav mesh, if that has not been done yet. With bResetAll,
+// existing nodes are thrown away first. Does nothing in a level without a nav mesh.
 void TAIAStarMapNavMeshFace::UpdatePathData(bool bResetAll) // FUNCTION: SHH 0x105dbd10
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
@@ -227,7 +227,7 @@ void TAIAStarMapNavMeshFace::UpdatePathData(bool bResetAll) // FUNCTION: SHH 0x1
 }
 
 
-
+// Returns how many faces share an edge with this one.
 int TAIAStarMapNavMeshFace::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodeNavMeshFace* pNode) // FUNCTION: SHH 0x105dbe60
 {
 
@@ -238,8 +238,8 @@ int TAIAStarMapNavMeshFace::GetNumAStarNeighbors(TAI* pAI, TAIAStarNodeNavMeshFa
 
 
 
-
-
+// Returns the ID of a neighboring face as chosen by the neighbor callback, or -1 if it is refused or there is
+// no callback.
 unsigned int TAIAStarMapNavMeshFace::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, int iNeighbor, TAIAStarStorageNavMeshFace* pStorage) // FUNCTION: SHH 0x105dbe90
 {
 	if (m_pNeighborCallback)
@@ -251,8 +251,8 @@ unsigned int TAIAStarMapNavMeshFace::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavM
 
 
 
-
-
+// Clears the flags in dwMask on a face node, then sets those in dwFlags. The search uses 1 for the open list
+// and 2 for the closed list.
 void TAIAStarMapNavMeshFace::SetAStarFlags(unsigned int nodeID, unsigned int dwFlags, unsigned int dwMask) // FUNCTION: SHH 0x105dbed0
 {
 
@@ -266,7 +266,7 @@ void TAIAStarMapNavMeshFace::SetAStarFlags(unsigned int nodeID, unsigned int dwF
 }
 
 
-
+// Returns the open (1) and closed (2) list flags of a face node, or 0 for the invalid ID -1.
 unsigned int TAIAStarMapNavMeshFace::GetAStarFlags(unsigned int nodeID) // FUNCTION: SHH 0x105dbf20
 {
 
@@ -284,7 +284,7 @@ unsigned int TAIAStarMapNavMeshFace::GetAStarFlags(unsigned int nodeID) // FUNCT
 }
 
 
-
+// Stores the center of the node's face in pos.
 void TAIAStarMapNavMeshFace::GetNodePosition(unsigned int nodeID, TVector& pos) const // FUNCTION: SHH 0x105dbf60
 {
 
@@ -295,15 +295,15 @@ void TAIAStarMapNavMeshFace::GetNodePosition(unsigned int nodeID, TVector& pos) 
 }
 
 
-
+// Returns the search node with this ID, which must be valid.
 TAIAStarNodeNavMeshFace* TAIAStarMapNavMeshFace::GetNodeByID(unsigned int nodeID) // FUNCTION: SHH 0x105dbfa0
 {
 	return &m_dNodes[nodeID];
 }
 
 
-
-
+// Converts a nav mesh location (area and face) to a node ID by counting the faces of all areas before it.
+// Returns -1 if the location is not valid.
 unsigned int TAIAStarMapNavMeshFace::FaceLocaterToNodeID(const TNMFaceLocater& areaface) // FUNCTION: SHH 0x105dbfc0
 {
 
@@ -327,20 +327,20 @@ unsigned int TAIAStarMapNavMeshFace::FaceLocaterToNodeID(const TNMFaceLocater& a
 }
 
 
-
+// Does nothing. In a face search the node callback runs from VisitedNode() instead.
 void TAIAStarMapNavMeshFace::FinalizeNeighbor(TAIAStarNodeNavMeshFace* pAStarNodeChild) // FUNCTION: SHH 0x105dc090
 {
 }
 
 
-
+// Remembers the face search that this storage works for.
 void TAIAStarStorageNavMeshFace::InitAStarStoragePlanner(TAIAStarNavMeshFace* pAStarNM) // FUNCTION: SHH 0x105dc0a0
 {
 	m_pAIAStarNM = pAStarNM;
 }
 
 
-
+// Reports a face that the search reaches for the first time to the node callback, if one is set.
 void TAIAStarMapNavMeshFace::VisitedNode(TAIAStarNodeNavMeshFace* pAStarNode) // FUNCTION: SHH 0x105dc0c0
 {
 	if (m_pCallbackFn)
@@ -354,15 +354,15 @@ void TAIAStarMapNavMeshFace::VisitedNode(TAIAStarNodeNavMeshFace* pAStarNode) //
 
 
 
-
-
+// Sets the size of the node cache to nAddRecords; added places are filled with blank nodes. CreateAStarNode()
+// does not use this cache.
 void TAIAStarStorageNavMeshFace::ReserveCache(unsigned int nAddRecords) // FUNCTION: SHH 0x105dc0f0
 {
 	m_dNodeCache.SetLength(nAddRecords, TAIAStarNodeNavMeshFace());
 }
 
 
-
+// Returns the map's node for this face, cleared for use in the current search. Nothing is allocated.
 TAIAStarNodeNavMeshFace* TAIAStarStorageNavMeshFace::CreateAStarNode(unsigned int AStarNodeID) // FUNCTION: SHH 0x105dc170
 {
 
@@ -384,7 +384,7 @@ TAIAStarNodeNavMeshFace* TAIAStarStorageNavMeshFace::CreateAStarNode(unsigned in
 
 
 
-
+// Clears the node. The map owns it, so it is not freed.
 void TAIAStarStorageNavMeshFace::DestroyAStarNode(TAIAStarNodeNavMeshFace* pAStarNode) // FUNCTION: SHH 0x105dc1b0
 {
 
@@ -398,8 +398,8 @@ void TAIAStarStorageNavMeshFace::DestroyAStarNode(TAIAStarNodeNavMeshFace* pASta
 
 
 
-
-
+// Removes the open and closed marks from every face node on the two search lists, without taking the nodes off
+// the lists.
 void TAIAStarStorageNavMeshFace::ClearVisitedNodeFlags() // FUNCTION: SHH 0x105dc1d0
 {
 	TAIAStarNodeNavMeshFace* pNode = m_pClosedListHead;
@@ -426,10 +426,10 @@ void TAIAStarStorageNavMeshFace::ClearVisitedNodeFlags() // FUNCTION: SHH 0x105d
 
 
 
-
-
-
-
+// Returns the ID of the neighboring face if the straight line from start to end leads into it, otherwise -1.
+// The line must cross the shared edge, which is shortened by 80% of the character's radius at ends that touch
+// the border of the mesh. Also refused are faces closed to this character, faces that are blocked by an object,
+// and faces that stand almost at a right angle to each other.
 unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIAStarNodeNavMeshFace* pNode, int iNeighbor, TAIAStarStorageNavMeshFace* pStorage) // FUNCTION: SHH 0x105dc230
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
@@ -654,12 +654,12 @@ unsigned int TAIAStarMapNavMeshFaceStraightPath::GetAStarNeighbor(TAI* pAI, TAIA
 
 	return (unsigned int)-1;
 }
-
+// Does nothing.
 void TAIAStarNavMeshFace::Reset() // FUNCTION: SHH 0x105ddab0
 {
 
 }
-
+// Does nothing.
 void TAIAStarNavMeshFaceStraightPath::Reset() // FUNCTION: SHH 0x105ddac0
 {
 

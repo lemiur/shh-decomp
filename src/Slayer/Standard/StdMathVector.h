@@ -62,7 +62,7 @@ inline TVector TVector::operator-() const
 {
 	return TVector(-x, -y, -z);
 }
-
+// Adds the same number to every component.
 inline TVector TVector::operator+(float pAdd) const // FUNCTION: SHH 0x10cd8b40
 {
 	return TVector(x + pAdd, y + pAdd, z + pAdd);
@@ -73,7 +73,7 @@ inline TVector TVector::operator*(float pMul) const
 {
 	return TVector(x * pMul, y * pMul, z * pMul);
 }
-
+// Divides every component by pDiv, which must not be 0.
 inline TVector& TVector::operator/=(float pDiv) // stdmathvector_x360.hpp:97 // FUNCTION: SHH 0x102e1320
 {
 	float inverse = 1.0 / pDiv;
@@ -82,7 +82,7 @@ inline TVector& TVector::operator/=(float pDiv) // stdmathvector_x360.hpp:97 // 
 	z *= inverse;
 	return *this;
 }
-
+// Multiplies component by component; the dot product is operator^.
 inline TVector TVector::operator*(const TVector& pSrc) const
 {
 	return TVector(x * pSrc.x, y * pSrc.y, z * pSrc.z);
@@ -96,7 +96,7 @@ inline TVector& TVector::operator-=(const TVector& pSrc)
 	z -= pSrc.z;
 	return *this;
 }
-
+// Subtracts the same number from every component.
 inline TVector& TVector::operator-=(float pSub) // FUNCTION: SHH 0x1110b6e0
 {
 	x -= pSub;
@@ -118,7 +118,7 @@ inline float TVector::LengthSquared() const // FUNCTION: SHH 0x1007eba0
 {
 	return x * x + y * y + z * z;
 }
-
+// Returns the dot product.
 inline float TVector::operator^(const TVector& pSrc) const // FUNCTION: SHH 0x1007ebf0
 {
 	return pSrc.x * x + pSrc.y * y + pSrc.z * z;
@@ -148,7 +148,7 @@ struct TVector2Int
 };
 
 TVector2Int Normal(const TVector2Int& source);
-
+// Vector of three floats without padding or alignment, for compact storage.
 struct TVectorP
 {
 	TVectorP() {}
@@ -185,17 +185,17 @@ inline TVectorP TVectorP::operator*(float pMul) const // FUNCTION: SHH 0x1009296
 {
 	return TVectorP(x * pMul, y * pMul, z * pMul);
 }
-
+// Subtracts component by component.
 inline TVectorP TVectorP::operator-(const TVectorP& pSrc) const
 {
 	return TVectorP(x - pSrc.x, y - pSrc.y, z - pSrc.z);
 }
-
+// Returns the cross product.
 inline TVectorP TVectorP::operator%(const TVectorP& pSrc) const // FUNCTION: SHH 0x10508840
 {
 	return TVectorP(y * pSrc.z - z * pSrc.y, z * pSrc.x - x * pSrc.z, x * pSrc.y - y * pSrc.x);
 }
-
+// Adds component by component.
 inline TVectorP& TVectorP::operator+=(const TVectorP& pSrc) // FUNCTION: SHH 0x10331700
 {
 	x += pSrc.x;
@@ -203,7 +203,7 @@ inline TVectorP& TVectorP::operator+=(const TVectorP& pSrc) // FUNCTION: SHH 0x1
 	z += pSrc.z;
 	return *this;
 }
-
+// Subtracts component by component.
 inline TVectorP& TVectorP::operator-=(const TVectorP& pSrc) // FUNCTION: SHH 0x10331830
 {
 	x -= pSrc.x;
@@ -211,7 +211,7 @@ inline TVectorP& TVectorP::operator-=(const TVectorP& pSrc) // FUNCTION: SHH 0x1
 	z -= pSrc.z;
 	return *this;
 }
-
+// Multiplies component by component.
 inline TVectorP& TVectorP::operator*=(const TVectorP& pSrc) // FUNCTION: SHH 0x103315d0
 {
 	x *= pSrc.x;
@@ -226,12 +226,12 @@ inline TVectorP& TVectorP::operator*=(float pMul) // FUNCTION: SHH 0x11026980
 	z *= pMul;
 	return *this;
 }
-
+// Returns the dot product.
 inline float TVectorP::operator^(const TVectorP& pSrc) const // FUNCTION: SHH 0x10332790
 {
 	return pSrc.x * x + pSrc.y * y + pSrc.z * z;
 }
-
+// Scales the vector to length 1 and returns its old length. A zero vector is left alone and returns 0.
 inline float TVector::Normalize() // FUNCTION: SHH 0x1007b5c0
 {
 	float length = x * x + y * y + z * z;
@@ -244,7 +244,7 @@ inline float TVector::Normalize() // FUNCTION: SHH 0x1007b5c0
 	z *= inverseLength;
 	return (length);
 }
-
+// Adds component by component.
 inline TVector& TVector::operator+=(const TVector& pSrc) // FUNCTION: SHH 0x100928a0
 {
 	x += pSrc.x;
@@ -261,7 +261,7 @@ void MVectorLerp(TVector& out, const TVector& from, const TVector& to, float t);
 
 struct TArchive;
 TArchive& operator<<(TArchive& aArchive, TVector& aVector);
-
+// Passes the three components through the archive; the padding is left out.
 inline TArchive& operator<<(TArchive& aArchive, TVector& aVector) // FUNCTION: SHH 0x100d0c20
 {
 	aArchive << aVector.x;
@@ -269,7 +269,7 @@ inline TArchive& operator<<(TArchive& aArchive, TVector& aVector) // FUNCTION: S
 	aArchive << aVector.z;
 	return aArchive;
 }
-
+// Passes the three components through the archive.
 inline TArchive& operator<<(TArchive& archive, TVectorP& vector) // FUNCTION: SHH 0x110fd190
 {
 	archive << vector.x;
@@ -313,7 +313,7 @@ __declspec(align(16)) struct TVector4
 	TVector4 operator*(float pMul) const; TVector4 operator/(float pDiv) const;
 	TVector4 operator+(const TVector4& pSrc) const; void SetZeroed(const TVector& pSrc) { x = pSrc.x; y = pSrc.y; z = pSrc.z; w = 0.0f; } float operator^(const TVector4& pSrc) const; bool IsZero() const;
 };
-
+// Multiplies all four components by the same number.
 inline TVector4& TVector4::operator*=(float pMul) // FUNCTION: SHH 0x1007b700
 {
 	x *= pMul;
@@ -322,38 +322,38 @@ inline TVector4& TVector4::operator*=(float pMul) // FUNCTION: SHH 0x1007b700
 	w *= pMul;
 	return *this;
 }
-
+// Returns all four components multiplied by the same number.
 inline TVector4 TVector4::operator*(float pMul) const
 {
 	return TVector4(x * pMul, y * pMul, z * pMul, w * pMul);
 }
-
+// Adds component by component.
 inline TVector4 TVector4::operator+(const TVector4& pSrc) const
 {
 	return TVector4(x + pSrc.x, y + pSrc.y, z + pSrc.z, w + pSrc.w);
 }
-
+// Divides all four components by pDiv, which must not be 0.
 inline TVector4 TVector4::operator/(float pDiv) const // stdmathvector_x360.hpp:335
 {
 	float reciprocal = 1.0f / pDiv;
 	return TVector4(x * reciprocal, y * reciprocal, z * reciprocal, w * reciprocal);
 }
-
+// Returns true only if all four components are exactly 0.
 inline bool TVector4::IsZero() const // FUNCTION: SHH 0x102e87f0
 {
 	return x == 0.0 && y == 0.0 && z == 0.0 && w == 0.0;
 }
-
+// Returns the dot product over all four components.
 inline float TVector4::operator^(const TVector4& pSrc) const // FUNCTION: SHH 0x108cc0c0
 {
 	return pSrc.x * x + pSrc.y * y + pSrc.z * z + pSrc.w * w;
 }
-
+// Converts the packed vector type to the aligned one. The padding is not set.
 inline TVector::TVector(const TVectorP& pSrc)
 {
 	Set(pSrc.x, pSrc.y, pSrc.z);
 }
-
+// Vector of two floats.
 struct TVector2
 {
 	float x;
@@ -378,17 +378,17 @@ inline TVector2 TVector2::operator+(const TVector2& source) const
 {
 	return TVector2(x + source.x, y + source.y);
 }
-
+// Subtracts component by component.
 inline TVector2 TVector2::operator-(const TVector2& source) const
 {
 	return TVector2(x - source.x, y - source.y);
 }
-
+// Returns both components multiplied by the same number.
 inline TVector2 TVector2::operator*(float pMul) const
 {
 	return TVector2(x * pMul, y * pMul);
 }
-
+// Multiplies both components by the same number.
 inline TVector2& TVector2::operator*=(float pMul)
 {
 	x *= pMul;
@@ -398,18 +398,18 @@ inline TVector2& TVector2::operator*=(float pMul)
 
 TVector2 Normal(const TVector2& source);
 
-
+// Divides both components by pDiv, which must not be 0.
 inline TVector2 TVector2::operator/(float pDiv) const // FUNCTION: SHH 0x10085750
 {
 	float reciprocal = 1.0f / pDiv;
 	return TVector2(x * reciprocal, y * reciprocal);
 }
-
+// Adds component by component.
 inline TVector TVector::operator+(const TVector& pSrc) const
 {
 	return TVector(x + pSrc.x, y + pSrc.y, z + pSrc.z);
 }
-
+// Returns the cross product.
 inline TVector TVector::operator%(const TVector& p2) const
 {
 	return TVector(y * p2.z - z * p2.y, z * p2.x - x * p2.z, x * p2.y - y * p2.x);
@@ -471,14 +471,14 @@ namespace opt
 	template <> struct IsPOD<TVector> : public detail::IsPODTrue {};
 	template <> struct IsPOD<TVector2> : public detail::IsPODTrue {}; template <> struct IsPOD<TVector4> : public detail::IsPODTrue {};
 }
-
+// Passes both components through the archive.
 inline TArchive& operator<<(TArchive& aArchive, TVector2& aVector)
 {
 	aArchive << aVector.x;
 	aArchive << aVector.y;
 	return aArchive;
 }
-
+// Copies the four components.
 inline TVector4P::TVector4P(const TVector4P& pSrc)
 {
 	x = pSrc.x;
@@ -486,7 +486,7 @@ inline TVector4P::TVector4P(const TVector4P& pSrc)
 	z = pSrc.z;
 	w = pSrc.w;
 }
-
+// Scales all four components to a total length of 1 and returns the old length, or 0 for a zero vector.
 inline float TVector4::Normalize() // FUNCTION: SHH 0x107b3a40
 {
 	float length = (float)sqrt(x * x + y * y + z * z + w * w);
@@ -514,7 +514,7 @@ inline TVector TVector::operator|(const TVector& v) const // FUNCTION: SHH 0x105
 	TVector n = v.Normal();
 	return n * (*this ^ n);
 }
-
+// Returns the part of this vector that is perpendicular to v; operator| returns the part along v.
 inline TVector TVector::operator&(const TVector& v) const // FUNCTION: SHH 0x1053c270
 {
 	TVector n = v.Normal();

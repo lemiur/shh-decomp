@@ -61,8 +61,8 @@ static TFileDiscAccess* sg_pDFA = 0;
 
 
 
-
-
+// Creates the object that carries out all file requests. Must be called once, before FileSystemDiscAccess() is
+// used.
 void FileSystemDiscAccessInit() // FUNCTION: SHH 0x100ace30
 {
 	ASSERTMSG(sg_pDFA == NULL, "FileSystemDiscAccessInit called multiple times!");
@@ -117,7 +117,7 @@ void TFileSystem::DoAsyncWork() // FUNCTION: SHH 0x100ad060
 
 }
 
-
+// Asks the file thread to end and wakes it up; does not wait until it has ended.
 void TDiscAccessThread::Shutdown() // FUNCTION: SHH 0x100ad140
 {
 	m_shutdownThread = true;
@@ -127,8 +127,8 @@ void TDiscAccessThread::Shutdown() // FUNCTION: SHH 0x100ad140
 
 
 
-
-
+// Entry point of the file thread: sleeps until a request arrives, then works until the queue is empty. Ends
+// once Shutdown() has been called.
 unsigned long TDiscAccessThread::AsyncDiscAccessThread(void* pData) // FUNCTION: SHH 0x100ad160
 {
 
@@ -170,8 +170,8 @@ unsigned long TDiscAccessThread::AsyncDiscAccessThread(void* pData) // FUNCTION:
 
 
 
-
-
+// Creates the argument for the file thread and an empty request queue. The thread itself is started by
+// StdFile::Init().
 TFileDiscAccess::TFileDiscAccess() // FUNCTION: SHH 0x100ad1e0
 {
 
@@ -180,8 +180,8 @@ TFileDiscAccess::TFileDiscAccess() // FUNCTION: SHH 0x100ad1e0
 	m_bResetting = false;
 }
 
-
-
+// Frees the thread's argument and the request queue. The thread must have ended before this, because it is not
+// stopped here.
 TFileDiscAccess::~TFileDiscAccess() // FUNCTION: SHH 0x100ad290
 {
 	if (m_pThread)
@@ -193,9 +193,9 @@ TFileDiscAccess::~TFileDiscAccess() // FUNCTION: SHH 0x100ad290
 }
 
 
-
-
-
+// Empties the list of waiting file requests before a level is unloaded: waits until the file thread pauses,
+// then starts the remaining requests on the calling thread. Requests that are still in progress are not waited
+// for. The caller must set m_pDiscAccessThreadResumeWork afterwards to let the file thread go on.
 void TFileDiscAccess::OnMapUnload() // FUNCTION: SHH 0x100ad310
 {
 	SlayerFileSystem().m_pDiscAccessThreadResumeWork->Reset();
@@ -213,7 +213,7 @@ void TFileDiscAccess::OnMapUnload() // FUNCTION: SHH 0x100ad310
 	SlayerFileSystem().m_platformDataFactory.Clean();
 	m_bResetting = false;
 }
-
+// Returns the entry point for the thread that does the file work in the background.
 unsigned long (*TFileDiscAccess::GetThreadProc())(void*) // FUNCTION: SHH 0x100ad3d0
 {
 	return TDiscAccessThread::AsyncDiscAccessThread;
@@ -222,7 +222,7 @@ unsigned long (*TFileDiscAccess::GetThreadProc())(void*) // FUNCTION: SHH 0x100a
 
 
 
-
+// Returns the argument that the thread's entry point expects.
 void* TFileDiscAccess::GetThreadClass() // FUNCTION: SHH 0x100ad3e0
 {
 	return m_pThread;
@@ -230,8 +230,8 @@ void* TFileDiscAccess::GetThreadClass() // FUNCTION: SHH 0x100ad3e0
 
 
 
-
-
+// Copies a request into the queue of the file thread and turns its file name into a full path. The request goes
+// to the front, unless the one there has a higher priority. If the file has no state entry yet, one is added.
 void TFileDiscAccess::InsertRequest(TFileRequest& newEntry) // FUNCTION: SHH 0x100ad400
 {
 	int fileStateIdx;
@@ -261,7 +261,7 @@ void TFileDiscAccess::InsertRequest(TFileRequest& newEntry) // FUNCTION: SHH 0x1
 
 
 
-
+// Removes the request with id 0. Request ids start at 1, so nothing is ever removed.
 void TFileDiscAccess::RemoveRequest() // FUNCTION: SHH 0x100ad4d0
 {
 
@@ -270,8 +270,8 @@ void TFileDiscAccess::RemoveRequest() // FUNCTION: SHH 0x100ad4d0
 
 
 
-
-
+// Returns true when the request that is being worked on, at the front of the queue, has this id. Requests that
+// wait behind it are not found.
 bool TFileDiscAccess::HaveQueuedRequest(int requestId) // FUNCTION: SHH 0x100ad4f0
 {
 	return m_sortedRequestTable.EntryExists(requestId);
@@ -279,8 +279,8 @@ bool TFileDiscAccess::HaveQueuedRequest(int requestId) // FUNCTION: SHH 0x100ad4
 
 
 
-
-
+// Takes one new request, if there is any, over from the list that the rest of the game fills. The two sleep
+// flags tell the worker loop whether it can stop.
 void TFileDiscAccess::ParseRequestTable() // FUNCTION: SHH 0x100ad510
 {
 	if (!SlayerFileSystem().m_requestTable.HaveEntries())
@@ -299,8 +299,8 @@ void TFileDiscAccess::ParseRequestTable() // FUNCTION: SHH 0x100ad510
 
 
 
-
-
+// Returns the state (position, buffers, last error) of the file that the request at the front of the queue is
+// about. Asserts when the file has none.
 TFileState& TFileDiscAccess::GetCurrentRequestFileState() // FUNCTION: SHH 0x100ad590
 {
 
@@ -341,7 +341,7 @@ TFileState& TFileDiscAccess::GetCurrentRequestFileState() // FUNCTION: SHH 0x100
 
 
 
-
+// Returns true while the request at the front of the queue has been started but is not finished yet.
 bool TFileDiscAccess::HaveRegisteredProcess() // FUNCTION: SHH 0x100ad670
 {
 	if (!m_sortedRequestTable.HaveEntries())
@@ -369,9 +369,9 @@ bool TFileDiscAccess::HaveRegisteredProcess() // FUNCTION: SHH 0x100ad670
 
 
 
-
-
-
+// Finishes the request at the front of the queue once its work is done: removes it, forgets the file's state
+// unless it is still needed, and calls the request's callback with the error code and the time spent. A request
+// that drops the state, such as a close, must not have a callback, because the results are gone by then.
 void TFileDiscAccess::UpdateCurrentProcess() // FUNCTION: SHH 0x100ad6e0
 {
 	if (!m_sortedRequestTable.HaveEntries())
@@ -421,9 +421,9 @@ void TFileDiscAccess::UpdateCurrentProcess() // FUNCTION: SHH 0x100ad6e0
 }
 
 
-
-
-
+// Starts the request at the front of the queue. Most operations are complete when this returns; a write goes on
+// in the background and UpdateCurrentProcess() finishes it. A relative seek with a negative offset ends up at
+// the end of the file, because the offset is treated as unsigned.
 void TFileDiscAccess::RegisterNextOp() // FUNCTION: SHH 0x100ad7e0
 {
 	if (!m_sortedRequestTable.HaveEntries())
@@ -702,8 +702,8 @@ void TFileDiscAccess::RegisterNextOp() // FUNCTION: SHH 0x100ad7e0
 
 
 
-
-
+// Adds time to the age of the request at the front of the queue. Nothing reads that age, and it grows too fast,
+// because the time of the last call is never stored.
 void TFileDiscAccess::UpdateLifetimes() // FUNCTION: SHH 0x100adf90
 {
 
@@ -725,7 +725,7 @@ void TFileDiscAccess::UpdateLifetimes() // FUNCTION: SHH 0x100adf90
 
 
 
-
+// Moves the current file to a position counted from its start, but not beyond its end.
 void TFileDiscAccess::SeekStart(unsigned int offset) // FUNCTION: SHH 0x100ae010
 {
 	TFileState& fileState = GetCurrentRequestFileState();
@@ -840,9 +840,9 @@ void TFileDiscAccess::RewindBlocks(TFileState& fileState) // FUNCTION: SHH 0x100
 
 }
 
-
-
-
+// Loads the block with the current read position into the front buffer; if that block was already read ahead,
+// only swaps the buffers. With double buffering, also starts reading the next block. Returns 0, FILE_BLOCK_EOF
+// at the end of the file, or a read error.
 int TFileDiscAccess::LoadBlock() // FUNCTION: SHH 0x100ae4a0
 {
 	TFileState& currState = GetCurrentRequestFileState();
@@ -993,8 +993,8 @@ int TFileDiscAccess::LoadBlock() // FUNCTION: SHH 0x100ae4a0
 
 
 
-
-
+// Reads or writes at the current position of the current file, depending on how it was opened; compressed files
+// are unpacked. Returns 0 or an error code.
 int TFileDiscAccess::Serialize(unsigned int numBytes, unsigned char* pBuffer) // FUNCTION: SHH 0x100ae900
 {
 	TFileState& fileState = GetCurrentRequestFileState();
@@ -1029,9 +1029,9 @@ int TFileDiscAccess::Serialize(unsigned int numBytes, unsigned char* pBuffer) //
 }
 
 
-
-
-
+// Copies the next bytes of a file to pBuffer and loads further blocks as needed. Returns 0 or an error code. A
+// read that ends exactly at the end of the file can return FILE_BLOCK_EOF although all bytes were copied; a
+// read past the end can copy stale bytes and still return 0.
 int TFileDiscAccess::SerializeRead(TFileState& fileState, unsigned int bytesToRead, unsigned char* pBuffer) // FUNCTION: SHH 0x100aea20
 {
 	if (bytesToRead <= fileState.m_currBlockAvailBytes)
@@ -1121,8 +1121,8 @@ int TFileDiscAccess::SerializeRead(TFileState& fileState, unsigned int bytesToRe
 
 
 
-
-
+// Reads from a compressed file and unpacks it block by block; without a pBuffer the bytes are only skipped. The
+// unpacked block is kept in one buffer that all files share. Returns 0, or FILE_COMPRESSED_EOF at the end.
 int TFileDiscAccess::SerializeCompressedRead(TFileState& fileState, unsigned int bytesToRead, unsigned char* pBuffer) // FUNCTION: SHH 0x100aec10
 {
 	ASSERTMSG(bytesToRead <= fileState.m_ucFileSize, "Tried to read past the end of the file!");
@@ -1220,8 +1220,8 @@ int TFileDiscAccess::SerializeCompressedRead(TFileState& fileState, unsigned int
 
 
 
-
-
+// Starts writing to the current file in the background and returns at once, so pBuffer must stay valid until
+// the write is done. Uses the file of the current request and ignores the fileState argument.
 int TFileDiscAccess::SerializeWrite(TFileState& fileState, unsigned int bytesToWrite, unsigned char* pBuffer) // FUNCTION: SHH 0x100aef50
 {
 	TFileState& currentFileState = GetCurrentRequestFileState();

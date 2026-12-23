@@ -103,8 +103,8 @@ float TRndCameraState::s_vpDepthOffset = 0.0f;
 
 
 
-
-
+// Sets the world, camera, view and projection matrices to identity, the viewport to 640 by 480 with a depth
+// range of 0 to 1, and empties the camera stack.
 void TRndCameraState::Init() // FUNCTION: SHH 0x11143ab0
 {
 	s_worldMtx.Identity();
@@ -174,7 +174,7 @@ void TRndCameraState::Init() // FUNCTION: SHH 0x11143ab0
 
 }
 
-
+// Forgets the current camera and empties the camera stack.
 void TRndCameraState::Clean() // FUNCTION: SHH 0x11143cd0
 {
 	s_pCurrentCamera = 0;
@@ -182,12 +182,12 @@ void TRndCameraState::Clean() // FUNCTION: SHH 0x11143cd0
 
 }
 
-
+// Nothing to release: all state is static.
 void TRndCameraState::ShutDown() // FUNCTION: SHH 0x11143cf0
 {
 }
 
-
+// Recalculates the combined world, view and projection matrices and their transposed copies for the shaders.
 void TRndCameraState::Update() // FUNCTION: SHH 0x11143d00
 {
 	// The precedence groups the view flag alone, so the 4 always passes: the original's quirk.
@@ -250,7 +250,7 @@ void TRndCameraState::Update() // FUNCTION: SHH 0x11143d00
 
 }
 
-
+// Opens a scene for the current camera: sets target, viewport, matrices and clip planes, clears if asked.
 void TRndCameraState::BeginContext(unsigned int defaultClearFlags, bool bEnableAntiAliasing) // FUNCTION: SHH 0x11143ff0
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_GPUPROFILER))
@@ -431,7 +431,7 @@ void TRndCameraState::BeginContext(unsigned int defaultClearFlags, bool bEnableA
 
 }
 
-
+// Restores the render states that BeginContext saved and closes the scene.
 void TRndCameraState::EndContext() // FUNCTION: SHH 0x11144a90
 {
 	TRndDriver::SetStreamSource(0, 0, 0, 0);
@@ -511,9 +511,9 @@ void TRndCameraState::EndContext() // FUNCTION: SHH 0x11144a90
 
 
 
-
-
-
+// Clips a viewport to the render target and builds the matrix that corrects the projection, so that the picture
+// keeps its place and size. With bScissoredViewport the picture spans the whole target and the viewport only
+// shows a part of it. Returns the dirty flags to set, or 0 when nothing had to be clipped.
 unsigned int TRndCameraState::GetViewportProjectionFudgeMatrix(TMatrix4x4& fudgeMtx, TRectangle& correctedViewport, const TRectangle& scissorBound, const TRectangle& viewport, const bool bScissoredViewport) // FUNCTION: SHH 0x11144b20
 {
 	float vpx, vpy, vpw, vph;
@@ -731,7 +731,7 @@ unsigned int TRndCameraState::GetViewportProjectionFudgeMatrix(TMatrix4x4& fudge
 
 }
 
-
+// Sends a changed viewport or render target to the device, and updates the projection to match.
 void TRndCameraState::UpdateInternal() // FUNCTION: SHH 0x11144f40
 {
 	if (s_hwDirty & 0x23)
@@ -842,7 +842,7 @@ void TRndCameraState::UpdateInternal() // FUNCTION: SHH 0x11144f40
 
 }
 
-
+// Sets the part of the depth buffer range (0 to 1) to draw into and sends it with the current viewport.
 void TRndCameraState::SetDepthMinMax(const float minz, const float maxz) // FUNCTION: SHH 0x11145340
 {
 	s_zMin = minz;
@@ -868,7 +868,7 @@ void TRndCameraState::SetDepthMinMax(const float minz, const float maxz) // FUNC
 
 }
 
-
+// Returns the depth range, and the projection's depth scale and offset with that range applied.
 void TRndCameraState::GetDepthCoefficients(float& zMul, float& zAdd, float& minz, float& maxz) // FUNCTION: SHH 0x11145410
 {
 	minz = s_zMin;
@@ -883,7 +883,7 @@ void TRndCameraState::GetDepthCoefficients(float& zMul, float& zAdd, float& minz
 
 }
 
-
+// Returns the scale and offset of the depth range alone, without the projection; minz is always 0.1.
 void TRndCameraState::GetDepthCoefficientsForDepthTextureRendering(float& zMul, float& zAdd, float& minz, float& maxz) // FUNCTION: SHH 0x11145460
 {
 	static float s_zMinForDepthTextureRendering = 0.1f; minz = s_zMin;

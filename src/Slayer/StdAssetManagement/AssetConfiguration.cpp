@@ -16,8 +16,8 @@ namespace PackageSystem
 }
 
 
-
-
+// Starts without entries and prepares the global scan settings for the platform: file names may have 255
+// characters on the PS3 and 42 on all others.
 PackageSystem::TAssetConfiguration::TAssetConfiguration(PackageSystem::TTargetPlatform platform) // FUNCTION: SHH 0x10bccfe0
 {
 	MemSet(s_dIsMultiPlatformType, 0, sizeof(s_dIsMultiPlatformType));
@@ -46,13 +46,13 @@ PackageSystem::TAssetConfiguration::TAssetConfiguration(PackageSystem::TTargetPl
 
 
 }
-
+// Nothing to release beyond the entries.
 PackageSystem::TAssetConfiguration::~TAssetConfiguration() // FUNCTION: SHH 0x10bcd080
 {
 }
 
-
-
+// Reads the asset types from a text file. Each entry has an extension, a type number, a list of platforms and a
+// description in double quotes. Returns false and prints a message if something is wrong.
 bool PackageSystem::TAssetConfiguration::Read(const char* configFile) // FUNCTION: SHH 0x10bcd0a0
 {
 	TTextReaderParams params(" 	", "'\"", " 	", "#");
@@ -111,7 +111,7 @@ bool PackageSystem::TAssetConfiguration::Read(const char* configFile) // FUNCTIO
 
 
 }
-
+// Adds the entries for the platform to outList and marks the types of all others as multi-platform.
 bool PackageSystem::TAssetConfiguration::EnumerateEntries(const TTargetPlatform platform, TAssetTypeList& outList) // FUNCTION: SHH 0x10bcd440
 {
 	for (TEntryList::iterator it = m_ConfigEntries.Begin(); it != m_ConfigEntries.End(); ++it)

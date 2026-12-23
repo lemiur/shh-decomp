@@ -20,7 +20,7 @@ inline void TRndMaterial::SetBlendMode(const TRndFinalBlendType blendMode) // FU
 
 #include <math.h>
 
-
+// Computes how far the four UV sets have scrolled at the current time, from the material's UV velocities.
 inline void TRndMaterial::ProcessUVModMapper() // FUNCTION: SHH 0x110677d0
 {
 	float time = TRndDeviceManager::s_currentTimeMs * 0.001f;
@@ -49,7 +49,7 @@ inline void TRndMaterial::ProcessUVModMapper() // FUNCTION: SHH 0x110677d0
 
 #include "Scene/RndCamera.hpp"
 #include "System/RndCameraState.hpp"
-
+// Sets up the shadow and depth passes: shadow bias, static shadow map, and texture and limit for alpha testing.
 inline void TRndMaterial::PrepareForShadowMappingRender(const unsigned int mode, const unsigned int const_shadowScale, const unsigned int const_shadowBias, const unsigned int const_shadowPixTest, const unsigned int const_uvBias) // FUNCTION: SHH 0x1107ff80
 {
 	TRndDriver::DisableTexture(14);
@@ -111,8 +111,8 @@ inline void TRndMaterial::PrepareForShadowMappingRender(const unsigned int mode,
 
 
 
-
-
+// Passes the current camera's depth coefficients to the pixel shader, for passes that render depth into a
+// texture.
 inline void TRndMaterial::SetCommonDepthCoefficients(const unsigned int commonDepthCoefficientsReg) // FUNCTION: SHH 0x110806a0
 {
 	float depthCoefficients[4];
@@ -121,8 +121,8 @@ inline void TRndMaterial::SetCommonDepthCoefficients(const unsigned int commonDe
 }
 
 
-
-
+// Returns which shader variant draws the object: skinned, static or plain dynamic. Immediate-mode geometry
+// counts as static when it asks to be lit that way.
 inline TRndMaterialGeomHint TRndMaterial::ObjectMode(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110807d0
 {
 	// Name inferred from the flag's precedence over geometry type.
@@ -211,7 +211,7 @@ inline void TRndMaterial::ApplyDebugLighting(const bool bDisableLighting, const 
 
 // The Direct3D address mode of each TRndUVAddressType; RND_UVADDRESS_NONE clamps. Defined in RndMaterial.cpp.
 extern unsigned int gpUVAddressConversionTable[RND_UVADDRESS_NUMTYPES];
-
+// Binds a 2D texture with the given address modes. The sampler override can replace its own filter settings.
 inline void TRndMaterial::SetTexture2D(unsigned int textureID, TRndTexture* pTexture, TRndUVAddressType uAddressType, TRndUVAddressType vAddressType)
 {
 	TRndDriver::SetTexture(textureID, pTexture);
@@ -330,8 +330,8 @@ inline void TRndMaterial::SetTexture2D(unsigned int textureID, TRndTexture* pTex
 
 
 
-
-
+// Binds a cube map, or the black one when the texture is not a cube map. The address mode arguments are
+// ignored; cube maps are always clamped. pTexture must not be null.
 inline void TRndMaterial::SetTextureCube(unsigned int textureID, TRndTexture* pTexture, TRndUVAddressType uAddressType, TRndUVAddressType vAddressType, TRndUVAddressType wAddressType)
 {
 	TRndTexture* pCubeTexture = (pTexture->m_dimensionType == ST_TEXTUREDIMENSION_CUBE) ? pTexture : TRndDisplayManager::m_pBlackCubeMap.GetPtr();
@@ -360,7 +360,7 @@ inline void TRndMaterial::SetTextureCube(unsigned int textureID, TRndTexture* pT
 
 #include "../Scene/RndPortalAgent.h"
 #include "../Scene/RndSector.h"
-
+// Binds the cube map closest to a moving object, from the first of its sectors that has one.
 inline void TRndMaterial::SetTextureDynamicCubemap(unsigned int textureID, TRndRenderable* pRenderable) // FUNCTION: SHH 0x11094700
 {
 	TRndDynamicRenderable* pParent = const_cast<TRndDynamicRenderable*>(pRenderable->GetTransformParent());

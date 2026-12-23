@@ -4,8 +4,8 @@
 #include "StdMathPlane.h"
 #include "./PC/StdMathMatrix_pc.hpp"
 
-
-
+// Writes the six planes of the box's sides to pDst, with their normals pointing outward, in the order -x, +x,
+// -y, +y, -z, +z.
 void TBoundBox::GeneratePlanes(TPlane* pDst) const // FUNCTION: SHH 0x10c8b370
 {
 	pDst[0].Set(TVector(-1.0f, 0.0f, 0.0f), -m_vMin.x);
@@ -15,7 +15,7 @@ void TBoundBox::GeneratePlanes(TPlane* pDst) const // FUNCTION: SHH 0x10c8b370
 	pDst[4].Set(TVector(0.0f, 0.0f, -1.0f), -m_vMin.z);
 	pDst[5].Set(TVector(0.0f, 0.0f, 1.0f), m_vMax.z);
 }
-
+// Returns the distance from a point outside the box to its surface, or 1.0e38 for a point inside or on it.
 float TBoundBox::ClosestDistanceToPoint(const TVector& vPoint) const // FUNCTION: SHH 0x10c8b510
 {
 	float fDistance = 1.0e38f;

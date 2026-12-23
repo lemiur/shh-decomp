@@ -33,7 +33,7 @@ TAIConditionProps::~TAIConditionProps() // FUNCTION: SHH 0x10626c80
 	m_pData = 0;
 	m_nTrait = 0;
 }
-
+// Shows a menu of the available conditions, or "None", with the settings of the chosen one below it.
 void TAIConditionProps::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626d40
 {
 	pScriptDef->Prop_Controller_Begin_("Condition Type", *GetController(), 0, __FILE__, __LINE__);
@@ -44,13 +44,13 @@ void TAIConditionProps::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 
 
 	pScriptDef->Prop_Controller_End();
 }
-
+// Exposes the list of arguments to pass to the condition.
 void TAIConditionControllerBase::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626dc0
 {
 
 	pScriptDef->Prop_AddGrpList_("Arguments", m_dArguments, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Arguments to pass to AICondition.");
 }
-
+// Exposes one argument: its type (boolean, float, integer, string or object) and a value of that type.
 void TAIConditionControllerBase::TAIConditionArg::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626e10
 {
 	if (pScriptDef->Prop_AddFltrGrpBegin_("Variable Type", m_eArgumentType, 0, __FILE__, __LINE__))
@@ -79,7 +79,7 @@ void TAIConditionControllerBase::TAIConditionArg::Prop_Serialize(TScriptDef* pSc
 
 
 
-
+// Exposes the arguments and the answer, true or false, that the condition has to give.
 void TAIConditionController_Bool::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626f80
 {
 	Parent::Prop_Serialize(pScriptDef);
@@ -95,7 +95,7 @@ void TAIConditionController_Bool::Prop_Serialize(TScriptDef* pScriptDef) // FUNC
 
 
 
-
+// Exposes the arguments, the comparison to make and the number to compare the condition's result with.
 void TAIConditionController_Float::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10626fc0
 {
 	Parent::Prop_Serialize(pScriptDef);
@@ -112,14 +112,14 @@ void TAIConditionController_Float::Prop_Serialize(TScriptDef* pScriptDef) // FUN
 
 
 
-
+// Exposes the arguments and the variable test.
 void TAIConditionController_Var::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10627030
 {
 	Parent::Prop_Serialize(pScriptDef);
 
 	m_variable.Prop_Serialize(pScriptDef);
 }
-
+// Refreshes the name of the tested variable after the editor has changed the selection.
 void TAIConditionController_Var::UpdateProps() // FUNCTION: SHH 0x10627060
 {
 	m_variable.UpdateProps();

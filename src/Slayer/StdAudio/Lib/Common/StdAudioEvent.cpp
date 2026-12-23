@@ -37,7 +37,7 @@ const char* g_EventTypeMap[] = {
 
 
 
-
+// Starts as an inactive event without a type or a target process. Events are not saved with the context.
 StdAudio::StdAudioEvent::StdAudioEvent() // FUNCTION: SHH 0x10c39300
 {
 	m_DispatchTime = 0.0;
@@ -54,11 +54,11 @@ void StdAudio::StdAudioEvent::Reset() // FUNCTION: SHH 0x10c39390
 	m_CallbackParameter = 0;
 	m_bActive = false;
 }
-
+// Nothing to release beyond the members.
 StdAudio::StdAudioEvent::~StdAudioEvent() // FUNCTION: SHH 0x10c393c0
 {
 }
-
+// Reads or writes the event's type, the ID of its process and whether it is active.
 void StdAudio::StdAudioEvent::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c393e0
 {
 	StdAudioItem::XML_Serialize(f);

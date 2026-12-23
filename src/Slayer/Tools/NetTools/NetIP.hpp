@@ -18,14 +18,14 @@ struct TIPAddress
 private:
 	unsigned int m_addr;
 };
-
+// Returns the address in the usual form, such as "192.168.0.1".
 inline TString TIPAddress::GenerateIPString(const TIPAddress& addr) // FUNCTION: SHH 0x111b7e50
 {
 	TString str;
 	str.Set("%d.%d.%d.%d", (addr.m_addr >> 24) & 0xff, (addr.m_addr >> 16) & 0xff, (addr.m_addr >> 8) & 0xff, addr.m_addr & 0xff);
 	return str;
 }
-
+// Reads an address such as "192.168.0.1". Returns address 0 when the text does not have four parts.
 inline TIPAddress TIPAddress::Parse(const char* addr) // FUNCTION: SHH 0x111b86f0
 {
 	short nDecimals = 0;

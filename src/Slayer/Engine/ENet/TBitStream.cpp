@@ -11,7 +11,7 @@
 
 
 
-
+// Writes nothing: bit streams carry no data in a build without networking.
 void WriteMatrix(TBitStream* bitStream, TMatrix4* mat) // FUNCTION: SHH 0x10f6bc20
 {
 

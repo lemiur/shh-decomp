@@ -87,7 +87,7 @@ TRGBA g_spawnDebugColors[6] =
 
 
 
-
+// Starts as an empty entry, without a character and with an ID of -1.
 TManagedCharacter::TManagedCharacter() // FUNCTION: SHH 0x102617a0
 {
 	m_pCharacter = static_cast<ICharacter*>(0);
@@ -101,8 +101,8 @@ TManagedCharacter::TManagedCharacter() // FUNCTION: SHH 0x102617a0
 
 
 
-
-
+// Switches to a brighter color at once, but moves toward a darker one by only 1 percent per call, so that a
+// change of state shows as a flash that fades.
 void TColorFlash::Set(TRGBA& color) // FUNCTION: SHH 0x10261850
 {
 	float n = color.r + color.g + color.b;
@@ -117,7 +117,7 @@ void TColorFlash::Set(TRGBA& color) // FUNCTION: SHH 0x10261850
 
 
 
-
+// Adds a line with the current game time to this log, and also prints it as a level design warning if asked.
 void TLogEngine::Add(TString string, bool bDumpToLogFile, IObject* pObject) // FUNCTION: SHH 0x10261910
 {
 	TLogEntry newEntry(string, TGO::GetTotalElapsedGameTime());
@@ -126,8 +126,8 @@ void TLogEngine::Add(TString string, bool bDumpToLogFile, IObject* pObject) // F
 		Warning(WARNING_LevelDesign, TString("[%s] [%s] %s", pObject ? pObject->m_instanceName.ToCharPtr() : "NULL", m_name.GetBufPtr(), string.GetBufPtr()));
 }
 
-
-
+// Adds the log's lines to dStrings in one color. A max above 0 limits this to the newest lines, and a
+// maxElapsed above 0 to those from the last maxElapsed seconds.
 void TLogEngine::GetColorStrings(TArray<TColorString>& dStrings, const TRGBA color, const int max, const float maxElapsed) // FUNCTION: SHH 0x10261a70
 {
 	float time = TGO::GetTotalElapsedGameTime();
@@ -144,15 +144,15 @@ void TLogEngine::GetColorStrings(TArray<TColorString>& dStrings, const TRGBA col
 
 
 
-
+// Adds a choice with its weight. Call Init() after the last one and before the first pick.
 void TOddsEngine::RegisterOdds(float weight, int id) // FUNCTION: SHH 0x10261bc0
 {
 	TOddsEntry entry(weight, id);
 	m_dOdds.Add(entry);
 }
 
-
-
+// Picks one of the registered choices at random, by weight, and returns its ID. Returns -1 if no choice has any
+// weight.
 int TOddsEngine::GetRandomOddsId() // FUNCTION: SHH 0x10261bf0
 {
 	float rand = TGO::Rand(0.999f);
@@ -163,7 +163,7 @@ int TOddsEngine::GetRandomOddsId() // FUNCTION: SHH 0x10261bf0
 	}
 	return -1;
 }
-
+// Turns the weights into running shares of 1. Fails only for a negative total; a total of 0 is not caught.
 bool TOddsEngine::Init() // FUNCTION: SHH 0x10261c80
 {
 	float totalWeight = 0.0f;
@@ -196,7 +196,7 @@ bool TOddsEngine::Init() // FUNCTION: SHH 0x10261c80
 
 
 
-
+// Starts as a command that pauses the engines on a trigger, with no sender chosen yet.
 TReceiveTriggerEvent::TReceiveTriggerEvent() // FUNCTION: SHH 0x10261dd0
 {
 	m_triggerType = TT_TRIGGER;
@@ -206,8 +206,8 @@ TReceiveTriggerEvent::TReceiveTriggerEvent() // FUNCTION: SHH 0x10261dd0
 	m_maxActiveCount = 10;
 }
 
-
-
+// Exposes the sender to listen to, the kind of trigger, the command to run, and the limits used by the "Adjust
+// 'Shutdown' Counts" command.
 void TReceiveTriggerEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10261e80
 {
 	pScriptDef->Prop_AddDrp("When Receiving...", reinterpret_cast<unsigned int&>(m_triggerType), 0, g_strTriggerType, sizeof(g_strTriggerType) / sizeof(g_strTriggerType[0]) - 1)->SetHelpText("Trigger type");
@@ -222,8 +222,8 @@ void TReceiveTriggerEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: S
 	}
 }
 
-
-
+// Runs the command on the manager if the event comes from the chosen sender and is of the chosen kind. Returns
+// true if it did.
 bool TReceiveTriggerEvent::TestEvent(ICharacterManager* pManager, IObject* pEventSender, bool bTrigger) // FUNCTION: SHH 0x10261fb0
 {
 	if (pEventSender == m_pEventSender)
@@ -252,7 +252,7 @@ bool TReceiveTriggerEvent::TestEvent(ICharacterManager* pManager, IObject* pEven
 
 
 
-
+// Starts as an event that triggers its target on each spawn, with no target chosen yet.
 TTriggerEvent::TTriggerEvent() // FUNCTION: SHH 0x10262030
 {
 	m_eventType = ET_SPAWN;
@@ -262,8 +262,8 @@ TTriggerEvent::TTriggerEvent() // FUNCTION: SHH 0x10262030
 	m_bTriggered = false;
 }
 
-
-
+// Exposes the object to trigger, whether to trigger or untrigger it, the event to wait for and the count that
+// some events need.
 void TTriggerEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102620d0
 {
 	pScriptDef->Prop_AddInstPtr("Trigger Object", m_pTriggerTarget, 0)->SetHelpText("The object to trigger on this event")->nSlayEdPropType = 2;
@@ -273,7 +273,7 @@ void TTriggerEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10
 }
 
 
-
+// Reports a missing target, or a count of 0 for an event that needs one, to the current error log.
 void TTriggerEvent::Validate(IObject* pObject) // FUNCTION: SHH 0x102621a0
 {
 	if (!m_pTriggerTarget)
@@ -283,9 +283,9 @@ void TTriggerEvent::Validate(IObject* pObject) // FUNCTION: SHH 0x102621a0
 }
 
 
-
-
-
+// Fires the event if its condition is met; called after each spawn (bSpawned is true) and each kill (false).
+// The "On Each" events can fire again and again, the others only once until they are reset. Returns true if a
+// trigger was sent.
 bool TTriggerEvent::TestTrigger(TTriggerThrottle& tt, bool bSpawned) // FUNCTION: SHH 0x10262230
 {
 	bool bTriggered = false;
@@ -329,7 +329,7 @@ bool TTriggerEvent::TestTrigger(TTriggerThrottle& tt, bool bSpawned) // FUNCTION
 }
 
 
-
+// Triggers or untriggers the target and notes it in the event log. Returns false if no target is set.
 bool TTriggerEvent::Trigger() // FUNCTION: SHH 0x10262380
 {
 	m_bTriggered = true;
@@ -345,7 +345,7 @@ bool TTriggerEvent::Trigger() // FUNCTION: SHH 0x10262380
 	}
 	return false;
 }
-
+// Draws an editor link from the given object to the target of this event.
 void TTriggerEvent::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x102624b0
 {
 	dList.Add(new TInstRenderDataLink(pObject, m_pTriggerTarget, TRGB(0.7f, 0.7f, 0.0f), true, 1.0f, false));
@@ -361,7 +361,7 @@ void TTriggerEvent::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObjec
 
 
 
-
+// Starts with no limits on the number or the timing of spawns.
 TTriggerThrottle::TTriggerThrottle() // FUNCTION: SHH 0x10262600
 {
 	m_maxToSpawn = 0;
@@ -370,8 +370,8 @@ TTriggerThrottle::TTriggerThrottle() // FUNCTION: SHH 0x10262600
 	Reset();
 }
 
-
-
+// Exposes the spawn limits (total, alive at once, minimum time between spawns) and the list of triggers to
+// send.
 void TTriggerThrottle::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10262680
 {
 	if (pScriptDef->Prop_AddGrpBegin_(this, "Throttle", 0, __FILE__, __LINE__))
@@ -385,7 +385,7 @@ void TTriggerThrottle::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0
 }
 
 
-
+// Checks the settings of every trigger to send. Does nothing without a current error log.
 void TTriggerThrottle::Validate(IObject* pObject) // FUNCTION: SHH 0x102627a0
 {
 	if (g_logErrorEngine)
@@ -398,7 +398,7 @@ void TTriggerThrottle::Validate(IObject* pObject) // FUNCTION: SHH 0x102627a0
 
 
 
-
+// Tests every trigger to send after a spawn (true) or a kill (false), and counts the ones that fire.
 void TTriggerThrottle::TestTriggers(bool bSpawned) // FUNCTION: SHH 0x10262800
 {
 	for (unsigned int i = 0, max = m_dEvents.Length(); i < max; ++i)
@@ -407,7 +407,7 @@ void TTriggerThrottle::TestTriggers(bool bSpawned) // FUNCTION: SHH 0x10262800
 			++m_triggersSent;
 	}
 }
-
+// Counts a spawn, restarts the wait before the next one and fires the triggers that are now due.
 void TTriggerThrottle::IncSpawned() // FUNCTION: SHH 0x10262880
 {
 	m_lastSpawnTime = TGO::GetTotalElapsedGameTime();
@@ -416,7 +416,7 @@ void TTriggerThrottle::IncSpawned() // FUNCTION: SHH 0x10262880
 }
 
 
-
+// Counts a kill and fires the triggers that are now due.
 void TTriggerThrottle::IncKilled() // FUNCTION: SHH 0x102628b0
 {
 	++m_killed;
@@ -424,7 +424,7 @@ void TTriggerThrottle::IncKilled() // FUNCTION: SHH 0x102628b0
 }
 
 
-
+// Clears the counts, the spawn timer and the fired triggers, so that everything can happen again.
 void TTriggerThrottle::Reset() // FUNCTION: SHH 0x102628e0
 {
 	m_lastSpawnTime = -1.0e38f;
@@ -436,20 +436,20 @@ void TTriggerThrottle::Reset() // FUNCTION: SHH 0x102628e0
 }
 
 
-
+// Returns true while the minimum time since the last spawn has not passed yet.
 bool TTriggerThrottle::TimeLocked() // FUNCTION: SHH 0x10262960
 {
 	return m_lastSpawnTime + m_minSpawnTime > TGO::GetTotalElapsedGameTime();
 }
 
-
-
+// Returns the counts of spawned, living and killed characters and of sent triggers, with their limits, as one
+// line of debug text.
 TString TTriggerThrottle::GetDebugString() // FUNCTION: SHH 0x102629a0
 {
 	return TString("<SPWN:%d:%d ALVE:%d:%d KILL:%d> <TRIG:%d:%d>", m_spawned, m_maxToSpawn, NumAlive(),
 		m_maxAliveAtOnce, m_killed, m_triggersSent, m_dEvents.Length());
 }
-
+// Draws an editor link to the target of every trigger to send.
 void TTriggerThrottle::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x10262a20
 {
 	for (unsigned int i = 0, max = m_dEvents.Length(); i < max; ++i)
@@ -466,8 +466,8 @@ void TTriggerThrottle::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IOb
 
 
 
-
-
+// Starts with nothing for a new character to do. The previous-choice counters start at -1, so that the first
+// pick is entry 0.
 TPostSpawnSettings::TPostSpawnSettings() // FUNCTION: SHH 0x10262a80
 {
 	m_iPrevHint = -1;
@@ -495,7 +495,7 @@ void TPostSpawnSettings::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH
 
 
 
-
+// Returns false, with a warning, if both hints and containment regions are listed. Only one kind is allowed.
 bool TPostSpawnSettings::ValidSettings() // FUNCTION: SHH 0x10262d30
 {
 	if (m_dRandomHints.Length() > 0 && m_dRandomContainRegions.Length() > 0)
@@ -511,15 +511,15 @@ bool TPostSpawnSettings::ValidSettings() // FUNCTION: SHH 0x10262d30
 
 
 
-
+// Registers the initial animation sequence as used by the tracker's current mesh.
 void TPostSpawnSettings::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x10262de0
 {
 	if (m_initialSequenceName.Length())
 		pSequences->Mesh_InsertSequence(*m_initialSequenceName);
 }
 
-
-
+// Puts a new character into the initial animation sequence. Returns false if none is set or the character
+// cannot play it; the second case is also logged as an error.
 bool TPostSpawnSettings::InitSequence(ICharacter* pCharacter) // FUNCTION: SHH 0x10262e10
 {
 
@@ -541,7 +541,7 @@ bool TPostSpawnSettings::InitSequence(ICharacter* pCharacter) // FUNCTION: SHH 0
 	}
 	return false;
 }
-
+// Gives a new character the next forced target from the list, in order. Returns false if there is none.
 bool TPostSpawnSettings::InitTriggerForcedTarget(ICharacter* pCharacter) // FUNCTION: SHH 0x10262f30
 {
 	if (!m_dRandomForceTargetTriggers.Length())
@@ -565,8 +565,8 @@ bool TPostSpawnSettings::InitTriggerForcedTarget(ICharacter* pCharacter) // FUNC
 
 
 
-
-
+// Sends a new character to a randomly chosen hint that is valid for it. Returns false if no hint in the list
+// is.
 bool TPostSpawnSettings::InitGoto(ICharacter* pCharacter) // FUNCTION: SHH 0x10262fd0
 {
 	if (!m_dRandomHints.Length())
@@ -607,7 +607,7 @@ bool TPostSpawnSettings::InitGoto(ICharacter* pCharacter) // FUNCTION: SHH 0x102
 
 
 
-
+// Plays the initial cinematic on a new character. Returns false if none is set.
 bool TPostSpawnSettings::InitCinematic(ICharacter* pCharacter) // FUNCTION: SHH 0x10263170
 {
 	if (m_initialCinematic.Length())
@@ -620,7 +620,7 @@ bool TPostSpawnSettings::InitCinematic(ICharacter* pCharacter) // FUNCTION: SHH 
 	return false;
 }
 
-
+// Assigns a new character to the next containment region in the list, in order. Returns false if there is none.
 bool TPostSpawnSettings::InitContainToRegion(ICharacter* pCharacter) // FUNCTION: SHH 0x10263200
 {
 	if (!m_dRandomContainRegions.Length())
@@ -638,7 +638,7 @@ bool TPostSpawnSettings::InitContainToRegion(ICharacter* pCharacter) // FUNCTION
 	}
 	return false;
 }
-
+// Draws editor links to the hints and containment regions. The force-target triggers are not shown.
 void TPostSpawnSettings::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x102632d0
 {
 	dList.Add(new TInstRenderDataLink(pObject, m_pGoto, TRGB(0.0f, 0.7f, 0.7f), true, 1.0f, false));
@@ -674,7 +674,7 @@ void TPostSpawnSettings::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, I
 
 
 
-
+// Starts at the world origin, open to every template and usable only while it is out of the camera's view.
 TSpawnLocation::TSpawnLocation() // FUNCTION: SHH 0x10263900
 {
 	m_canSpawnOnscreen = false;
@@ -691,13 +691,13 @@ TSpawnLocation::TSpawnLocation() // FUNCTION: SHH 0x10263900
 }
 
 
-
+// Nothing to release beyond the members.
 TSpawnLocation::~TSpawnLocation() // FUNCTION: SHH 0x10263a90
 {
 }
 
-
-
+// Finds the manager's template for the exclusive character, if one is set. Without a match the location logs an
+// error and is disabled.
 void TSpawnLocation::Init(ICharacterManager* pManager, int index) // FUNCTION: SHH 0x10263b30
 {
 	m_manager = pManager;
@@ -726,8 +726,8 @@ void TSpawnLocation::Init(ICharacterManager* pManager, int index) // FUNCTION: S
 
 
 
-
-
+// Exposes the exclusive character, the on-screen, "Specific" and player distance rules, the spawn limits, the
+// post-spawn settings and the object to trigger on a spawn.
 void TSpawnLocation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10263cd0
 {
 	pScriptDef->Prop_AddInstPtr("Exclusive character template", m_exclusiveCharacter, 0)->SetHelpText("The *only* character you want to spawn from this location. Link to a character that is linked to by one of the creature templates owend by the manager. None means any character will be used.");
@@ -743,9 +743,9 @@ void TSpawnLocation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1
 
 
 
-
-
-
+// Returns true if a character of this template may appear here now. The location must be enabled, accept the
+// template and be far enough from the player. Unless on-screen spawning is allowed here or by the caller, it
+// must also be out of the camera's view.
 bool TSpawnLocation::TestTemplate(TCharacterTemplate* pTemplate, bool bOnlyUseExclusiveCharacter, bool bSpawnOnscreenOK) // FUNCTION: SHH 0x10263e30
 {
 	if (m_bDisabled)
@@ -783,7 +783,7 @@ bool TSpawnLocation::TestTemplate(TCharacterTemplate* pTemplate, bool bOnlyUseEx
 	return true;
 }
 
-
+// Stores and returns the distance to pos, stretched at random by up to double so that the order varies.
 float TSpawnLocation::CalcDistanceToPoint(TVector& pos) // FUNCTION: SHH 0x10264020
 {
 	m_distanceToPoint = (pos - m_mat.GetTranslation()).Length();
@@ -792,8 +792,8 @@ float TSpawnLocation::CalcDistanceToPoint(TVector& pos) // FUNCTION: SHH 0x10264
 }
 
 
-
-
+// Adds a status line, colored by the last state, and the location's errors to the debug display. Then sets the
+// state back to normal, unless the location is disabled.
 void TSpawnLocation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10264090
 {
 	m_colorFlash.Set(g_spawnDebugColors[m_lastState]);
@@ -803,7 +803,7 @@ void TSpawnLocation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION
 	if (!m_bDisabled)
 		m_lastState = STE_NORMAL;
 }
-
+// Draws editor links to the exclusive character and to the objects used by the limits and post-spawn settings.
 void TSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x10264260
 {
 	dList.Add(new TInstRenderDataLink(pObject, m_exclusiveCharacter, TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
@@ -821,7 +821,7 @@ void TSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObje
 
 
 
-
+// Starts without a character or saved character data.
 TCharacterTemplate::TCharacterTemplate() // FUNCTION: SHH 0x102643d0
 {
 	m_pCharacter = static_cast<ICharacter*>(0);
@@ -835,7 +835,7 @@ TCharacterTemplate::TCharacterTemplate() // FUNCTION: SHH 0x102643d0
 
 
 
-
+// Frees the saved character data.
 TCharacterTemplate::~TCharacterTemplate() // FUNCTION: SHH 0x10264530
 {
 	if (m_pTemplateData)
@@ -846,7 +846,7 @@ TCharacterTemplate::~TCharacterTemplate() // FUNCTION: SHH 0x10264530
 }
 
 
-
+// Exposes the character to copy, the spawn limits and the post-spawn settings.
 void TCharacterTemplate::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10264610
 {
 	pScriptDef->Prop_AddInstPtr("Character", m_pCharacter, 0)->SetHelpText("Link with the character you want to use as a template")->nSlayEdPropType = 2;
@@ -854,8 +854,8 @@ void TCharacterTemplate::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH
 	m_postSpawnSettings.Prop_Serialize(pScriptDef);
 }
 
-
-
+// Reads or writes the saved property data of the template character, from which new copies are made. Older
+// archives do not have it.
 void TCharacterTemplate::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10264670
 {
 	// Character template data was added in archive version 0x90037.
@@ -889,8 +889,8 @@ void TCharacterTemplate::SerializeProperties(TArchive& aArchive) // FUNCTION: SH
 
 
 
-
-
+// Saves the character's property data, unless it was loaded already, and its type for later spawns. Without a
+// usable character the template logs an error, is disabled and returns false.
 bool TCharacterTemplate::Init(ICharacterManager* pManager, int index) // FUNCTION: SHH 0x102647d0
 {
 	m_manager = pManager;
@@ -918,15 +918,15 @@ bool TCharacterTemplate::Init(ICharacterManager* pManager, int index) // FUNCTIO
 
 
 
-
+// Loads the resources of the template character ahead of time.
 void TCharacterTemplate::PreCache() // FUNCTION: SHH 0x102649d0
 {
 	if (m_pCharacter)
 		m_pCharacter->PreCache();
 }
 
-
-
+// Creates a new character from the saved data at the given location, with an ID of its own, and triggers it.
+// Its resources load in the manager's stream group.
 ICharacter* TCharacterTemplate::Spawn(TSpawnLocation* pLocation) // FUNCTION: SHH 0x10264a10
 {
 	int iStreamGroup = IObject::GetStreamGroupIndexForObject(m_manager);
@@ -951,8 +951,8 @@ ICharacter* TCharacterTemplate::Spawn(TSpawnLocation* pLocation) // FUNCTION: SH
 
 
 
-
-
+// Adds a status line, colored by the last state, and the template's errors to the debug display. Then sets the
+// state back to normal, unless the template is disabled.
 void TCharacterTemplate::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10264b60
 {
 	m_colorFlash.Set(g_spawnDebugColors[m_lastState]);
@@ -962,7 +962,7 @@ void TCharacterTemplate::GetDebugStrings(TArray<TColorString>& dStrings) // FUNC
 	if (!m_bDisabled)
 		m_lastState = STE_NORMAL;
 }
-
+// Draws an editor link to the template character, plus the links of the spawn limits and post-spawn settings.
 void TCharacterTemplate::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x10264d60
 {
 	dList.Add(new TInstRenderDataLink(pObject, m_pCharacter, TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
@@ -982,8 +982,8 @@ void TCharacterTemplate::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, I
 
 
 
-
-
+// Starts with one character per spawn, up to 2 seconds between spawns, random templates, and an even chance of
+// a random location or the one closest to the player.
 TSpawnEngine::TSpawnEngine() // FUNCTION: SHH 0x10264f00
 {
 	m_startDelay = 0.0f;
@@ -1009,13 +1009,13 @@ TSpawnEngine::TSpawnEngine() // FUNCTION: SHH 0x10264f00
 
 
 
-
+// Nothing to release beyond the members.
 TSpawnEngine::~TSpawnEngine() // FUNCTION: SHH 0x10265100
 {
 }
 
-
-
+// Exposes the timing, quantity, trigger senders, location and template choices, spawn limits and post-spawn
+// settings.
 void TSpawnEngine::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10265240
 {
 
@@ -1067,7 +1067,7 @@ void TSpawnEngine::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102
 	pScriptDef->Prop_AddInt("Specific Location Count", m_specificLocationCount, 2, INT_MIN, INT_MAX);
 }
 
-
+// Finds the templates of the specific characters and prepares the odds for picking locations and templates.
 void TSpawnEngine::Init(ICharacterManager* pManager, int index) // FUNCTION: SHH 0x10265820
 {
 
@@ -1124,7 +1124,7 @@ void TSpawnEngine::Init(ICharacterManager* pManager, int index) // FUNCTION: SHH
 
 }
 
-
+// Notes the manager's index for a spawn location if the engine names it among its specific locations.
 void TSpawnEngine::ConvertLocationPointersToIndices(ICharacterSpawnLocation* object, int index) // FUNCTION: SHH 0x10265b50
 {
 	unsigned int count = m_dSpecificCharacterLocations.Length();
@@ -1139,7 +1139,7 @@ void TSpawnEngine::ConvertLocationPointersToIndices(ICharacterSpawnLocation* obj
 	}
 }
 
-
+// Goes back to the untriggered state: start delay, counts, waiting spawns and last choices all start over.
 void TSpawnEngine::Reset() // FUNCTION: SHH 0x10265be0
 {
 	m_nextSpawnTime = m_startDelay;
@@ -1152,8 +1152,8 @@ void TSpawnEngine::Reset() // FUNCTION: SHH 0x10265be0
 	m_bTriggered = false;
 }
 
-
-
+// Spawns characters once the engine is triggered, its timer has run out and its limits allow it. Those that
+// found no place are tried again 0.1 to 0.2 seconds later. bJustUpdateState refreshes only the debug state.
 void TSpawnEngine::Tick(float totalElapsed, bool bJustUpdateState) // FUNCTION: SHH 0x10265c60
 {
 	m_lastState = m_bDisabled ? STE_DISABLED : (!m_bTriggered ? STE_UNTRIGGERED : (m_deferred ? STE_DEFERRING : STE_NORMAL));
@@ -1189,7 +1189,7 @@ void TSpawnEngine::Tick(float totalElapsed, bool bJustUpdateState) // FUNCTION: 
 
 
 
-
+// Returns true if the engine listens to this sender. Without a list of specific senders it listens to everyone.
 bool TSpawnEngine::IsTriggerValid(IObject* pSender) // FUNCTION: SHH 0x10265e90
 {
 	unsigned int count = m_dSpecificTriggerSenders.Length();
@@ -1202,7 +1202,7 @@ bool TSpawnEngine::IsTriggerValid(IObject* pSender) // FUNCTION: SHH 0x10265e90
 	}
 	return false;
 }
-
+// Switches the engine on and counts the trigger. Returns true only if the sender is on its specific list.
 bool TSpawnEngine::Trigger(IObject* pSender) // FUNCTION: SHH 0x10265f10
 {
 	if (IsTriggerValid(pSender))
@@ -1215,7 +1215,7 @@ bool TSpawnEngine::Trigger(IObject* pSender) // FUNCTION: SHH 0x10265f10
 }
 
 
-
+// Switches the engine off. Returns true only if the sender is on its specific list; the manager then stays on.
 bool TSpawnEngine::UnTrigger(IObject* pSender) // FUNCTION: SHH 0x10265f80
 {
 	if (IsTriggerValid(pSender))
@@ -1227,7 +1227,7 @@ bool TSpawnEngine::UnTrigger(IObject* pSender) // FUNCTION: SHH 0x10265f80
 }
 
 
-
+// Returns how many locations the engine can choose from: its specific ones, or all of the manager's.
 int TSpawnEngine::NumLocations() // FUNCTION: SHH 0x10265fd0
 {
 	if (m_dSpecificLocationIndices.IsEmpty())
@@ -1237,7 +1237,7 @@ int TSpawnEngine::NumLocations() // FUNCTION: SHH 0x10265fd0
 }
 
 
-
+// Returns a location by its index in the engine's specific list, or in the manager's list if it has none.
 TSpawnLocation* TSpawnEngine::GetLocationUsingIndex(int index) // FUNCTION: SHH 0x10266030
 {
 	if (!m_dSpecificLocationIndices.IsEmpty())
@@ -1246,7 +1246,7 @@ TSpawnLocation* TSpawnEngine::GetLocationUsingIndex(int index) // FUNCTION: SHH 
 }
 
 
-
+// Returns how many templates the engine can choose from: its specific ones, or all of the manager's.
 int TSpawnEngine::NumTemplates() // FUNCTION: SHH 0x10266090
 {
 	if (m_dSpecificTemplateIndices.IsEmpty())
@@ -1256,7 +1256,7 @@ int TSpawnEngine::NumTemplates() // FUNCTION: SHH 0x10266090
 }
 
 
-
+// Returns a template by its index in the engine's specific list, or in the manager's list if it has none.
 TCharacterTemplate* TSpawnEngine::GetTemplateUsingIndex(int index) // FUNCTION: SHH 0x102660f0
 {
 	if (!m_dSpecificTemplateIndices.IsEmpty())
@@ -1264,8 +1264,8 @@ TCharacterTemplate* TSpawnEngine::GetTemplateUsingIndex(int index) // FUNCTION: 
 	return m_manager->GetTemplateUsingIndex(index);
 }
 
-
-
+// Follows the manager's near-to-far order from the given location until it meets one from the specific list.
+// Returns its index in that list.
 int TSpawnEngine::FindClosest(int closest) // FUNCTION: SHH 0x10266150
 {
 	while (true)
@@ -1279,7 +1279,7 @@ int TSpawnEngine::FindClosest(int closest) // FUNCTION: SHH 0x10266150
 	}
 	return -1;
 }
-
+// Returns the index of the location closest to the player, out of the specific ones if the engine has any.
 int TSpawnEngine::SortLocationsByDistanceToPlayer() // FUNCTION: SHH 0x10266200
 {
 	int closest = m_manager->SortLocationsByDistanceToPlayer();
@@ -1288,8 +1288,8 @@ int TSpawnEngine::SortLocationsByDistanceToPlayer() // FUNCTION: SHH 0x10266200
 	return closest;
 }
 
-
-
+// Returns the location that is next farther from the player than currentIndex, starting over after the farthest
+// one. Both are indices into the engine's own choice of locations.
 int TSpawnEngine::GetNextClosestLocationIndex(int currentIndex) // FUNCTION: SHH 0x10266250
 {
 	if (m_dSpecificLocationIndices.IsEmpty())
@@ -1298,13 +1298,13 @@ int TSpawnEngine::GetNextClosestLocationIndex(int currentIndex) // FUNCTION: SHH
 	return FindClosest(closest);
 }
 
-
-
+// Wraps an index into the range 0 to total - 1, so that counting past the end starts over. A negative multiple
+// of total gives total itself.
 static inline int WrapIndex(int value, int total)
 {
 	return (value % total) + (((value >= 0) - 1) & total);
 }
-
+// Tries to spawn the given number of characters. Returns how many found no free template and location.
 int TSpawnEngine::Spawn(bool bFirstTime, unsigned int numToSpawn) // FUNCTION: SHH 0x10266310
 {
 	int deferred = 0;
@@ -1427,7 +1427,7 @@ spawned:;
 
 
 
-
+// Adds a status line with the time to the next spawn, and the engine's errors, to the debug display.
 void TSpawnEngine::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x102667b0
 {
 
@@ -1437,7 +1437,7 @@ void TSpawnEngine::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: 
 	m_errors.GetColorStrings(dStrings, g_colorRed, 0, 0.0f);
 
 }
-
+// Draws editor links to the specific trigger senders, locations and characters, and to other linked objects.
 void TSpawnEngine::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject, int count, int index) // FUNCTION: SHH 0x102669e0
 {
 	for (unsigned int i = 0, max = m_dSpecificTriggerSenders.Length(); i < max; ++i)
@@ -1471,8 +1471,8 @@ void TSpawnEngine::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject
 INSTANCE_IMPLEMENT(ICharacterSpawnLocation, IEntity) // FUNCTION: SHH 0x10266f40 // FUNCTION: SHH 0x10266f50 // FUNCTION: SHH 0x10266f60 // FUNCTION: SHH 0x10266f70 // FUNCTION: SHH 0x10266f80
 
 
-
-
+// Starts without a manager. Clears m_sectorLocked, which every other object starts with set; nothing in the
+// game reads that flag.
 ICharacterSpawnLocation::ICharacterSpawnLocation() // FUNCTION: SHH 0x10266fc0
 {
 	m_manager = static_cast<ICharacterManager*>(0);
@@ -1483,13 +1483,13 @@ ICharacterSpawnLocation::ICharacterSpawnLocation() // FUNCTION: SHH 0x10266fc0
 
 
 
-
+// Nothing to release beyond the members.
 ICharacterSpawnLocation::~ICharacterSpawnLocation() // FUNCTION: SHH 0x10267080
 {
 }
 
-
-
+// Asserts and fails. Spawn locations are only for the editor and must be stripped at export; the manager keeps
+// their data.
 bool ICharacterSpawnLocation::Init() // FUNCTION: SHH 0x102670e0
 {
 
@@ -1499,7 +1499,7 @@ bool ICharacterSpawnLocation::Init() // FUNCTION: SHH 0x102670e0
 	ASSERTMSG(NULL, TString("A ICharacterSpawnLocation is attempting to initialize. This should have been stripped at export. See Gary."));
 	return false;
 }
-
+// Exposes the manager that this location belongs to, and the location's own settings.
 void ICharacterSpawnLocation::Prop_Serialize() // FUNCTION: SHH 0x102671b0
 {
 	TScriptDef* pScriptDef = GetClassScriptDef();
@@ -1507,7 +1507,7 @@ void ICharacterSpawnLocation::Prop_Serialize() // FUNCTION: SHH 0x102671b0
 	m_data.Prop_Serialize(pScriptDef);
 	IEntity::Prop_Serialize();
 }
-
+// Draws the spawner icon, the axes, a 60-unit high cylinder and the location's links in the editor.
 void ICharacterSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10267210
 {
 	dList.Add(new TInstRenderDataSprite("Spawner", 32.0f));
@@ -1521,7 +1521,7 @@ void ICharacterSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dLi
 
 
 
-
+// Copies this location's settings, position and ID into its manager's list. Asserts if it has no manager.
 void ICharacterSpawnLocation::AddDataToManager() // FUNCTION: SHH 0x10267730
 {
 	ICharacterManager* pManager = rtti_cast<ICharacterManager>(m_manager.GetPtr());
@@ -1541,8 +1541,8 @@ void ICharacterSpawnLocation::AddDataToManager() // FUNCTION: SHH 0x10267730
 
 INSTANCE_IMPLEMENT(ICharacterManager, IEntity) // FUNCTION: SHH 0x10267880 // FUNCTION: SHH 0x10267890 // FUNCTION: SHH 0x102678a0 // FUNCTION: SHH 0x102678b0 // FUNCTION: SHH 0x102678c0
 
-
-
+// Starts switched off, with 6 to 10 characters kept active and characters set free, not deleted, on an
+// untrigger.
 ICharacterManager::ICharacterManager() // FUNCTION: SHH 0x10267900
 {
 	m_bCanSleep = false;
@@ -1566,13 +1566,13 @@ ICharacterManager::ICharacterManager() // FUNCTION: SHH 0x10267900
 
 
 
-
+// Nothing to release beyond the members. Characters it spawned are not deleted.
 ICharacterManager::~ICharacterManager() // FUNCTION: SHH 0x10267ab0
 {
 }
 
-
-
+// Registers the initial sequences for each template's mesh: the template's own, and those of all locations and
+// engines, since any of them can apply to it.
 void ICharacterManager::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x10267bf0
 {
 	IEntity::GatherSequences(pSequences);
@@ -1594,8 +1594,8 @@ void ICharacterManager::GatherSequences(TSequenceUsageTracker* pSequences) // FU
 	}
 }
 
-
-
+// Marks the template characters as templates. Fails if an engine or a template lists both hints and containment
+// regions.
 bool ICharacterManager::Init() // FUNCTION: SHH 0x10267d60
 {
 	m_errors.SetName("Manager");
@@ -1637,7 +1637,7 @@ bool ICharacterManager::Init() // FUNCTION: SHH 0x10267d60
 
 
 
-
+// Reads or writes the saved character data of each template after the usual properties.
 void ICharacterManager::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10267f60
 {
 	IEntity::SerializeProperties(aArchive);
@@ -1645,8 +1645,8 @@ void ICharacterManager::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH
 		m_dCharacterTemplates[i].SerializeProperties(aArchive);
 }
 
-
-
+// Obeys the four "... Managed Characters" messages: pause, reset, destroy and restart. Ignores any other
+// message.
 void ICharacterManager::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10267fc0
 {
 	TIDString pauseMessage("Pause Managed Characters");
@@ -1674,7 +1674,7 @@ void ICharacterManager::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: S
 	}
 }
 
-
+// Lists the messages that ReceiveMessage() understands.
 void ICharacterManager::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SHH 0x10268320
 {
 	dMessageList.Add("Pause Managed Characters");
@@ -1683,7 +1683,7 @@ void ICharacterManager::QueryMessages(TArray<TString>& dMessageList) // FUNCTION
 	dMessageList.Add("Restart Managed Characters");
 }
 
-
+// Ends a pause, or starts from scratch if off and the enabler allows it. Ignored while already running.
 void ICharacterManager::OnMessageRestart() // FUNCTION: SHH 0x10268410
 {
 	m_bPaused = false;
@@ -1713,14 +1713,14 @@ void ICharacterManager::OnMessageRestart() // FUNCTION: SHH 0x10268410
 	m_messageRecieved = 3;
 }
 
-
+// Stops spawning and the updates of the character list until a restart message or a trigger arrives.
 void ICharacterManager::OnMessagePause() // FUNCTION: SHH 0x102685b0
 {
 	m_messageRecieved = 0;
 	m_bPaused = true;
 }
 
-
+// Switches the manager off and sets its characters free, unless an engine or a command took the untrigger.
 void ICharacterManager::OnMessageReset() // FUNCTION: SHH 0x102685e0
 {
 	if (m_bTriggered)
@@ -1764,7 +1764,7 @@ void ICharacterManager::OnMessageReset() // FUNCTION: SHH 0x102685e0
 	m_messageRecieved = 1;
 }
 
-
+// Switches the manager off and deletes its characters, unless an engine or a command took the untrigger.
 void ICharacterManager::OnMessageDestroy() // FUNCTION: SHH 0x102687e0
 {
 	if (m_bTriggered)
@@ -1809,7 +1809,7 @@ void ICharacterManager::OnMessageDestroy() // FUNCTION: SHH 0x102687e0
 	m_messageRecieved = 2;
 }
 
-
+// Sets up the templates, locations and engines, and logs an error for each of these lists that is empty.
 void ICharacterManager::InitInLevel() // FUNCTION: SHH 0x102689e0
 {
 	g_logEventEngine = &m_events;
@@ -1851,7 +1851,7 @@ void ICharacterManager::InitInLevel() // FUNCTION: SHH 0x102689e0
 
 
 
-
+// Loads the resources of all template characters ahead of time.
 void ICharacterManager::PreCache() // FUNCTION: SHH 0x10268c10
 {
 	for (int i = 0; i < m_dCharacterTemplates.Length(); ++i)
@@ -1860,8 +1860,8 @@ void ICharacterManager::PreCache() // FUNCTION: SHH 0x10268c10
 
 
 
-
-
+// Resets the counters and timers of all engines, templates and locations and its own limits, and forgets the
+// managed characters without deleting them.
 void ICharacterManager::Reset() // FUNCTION: SHH 0x10268c60
 {
 	for (unsigned int i = 0, max = m_dSpawnEngines.Length(); i < max; ++i)
@@ -1881,8 +1881,8 @@ void ICharacterManager::Reset() // FUNCTION: SHH 0x10268c60
 
 
 
-
-
+// Exposes what an untrigger does, how many characters stay active, the templates, the spawn engines, the
+// overall spawn limits and the commands to run on triggers.
 void ICharacterManager::Prop_Serialize() // FUNCTION: SHH 0x10268d70
 {
 	TScriptDef* pScriptDef = GetClassScriptDef();
@@ -1912,7 +1912,7 @@ void ICharacterManager::Prop_Serialize() // FUNCTION: SHH 0x10268d70
 	pScriptDef->Prop_AddGrpList_("Spawn Locations", m_dSpawnLocations, 50, 6, __FILE__, __LINE__);
 	Parent::Prop_Serialize();
 }
-
+// Draws the manager's icon in the editor and the links of its engines and templates.
 void ICharacterManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10268f30
 {
 	dList.Add(new TInstRenderDataSprite("CharacterManager", 32.0f));
@@ -1925,9 +1925,9 @@ void ICharacterManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) //
 
 
 
-
-
-
+// While the manager is on and not paused, lets the engines spawn, updates the character list and shuts down
+// surplus characters. Engines wait while the overall limits block them or they are paused. An untrigger during
+// the tick takes effect at its end.
 void ICharacterManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10269100
 {
 	if (m_bTriggered && !m_bPaused)
@@ -1956,7 +1956,7 @@ void ICharacterManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1026
 
 
 
-
+// Returns the position of the character with this ID in the managed list, or -1 if it is not managed.
 int ICharacterManager::FindCharacter(int id) // FUNCTION: SHH 0x10269250
 {
 	for (unsigned int i = 0, max = m_dManagedCharacters.Length(); i < max; ++i)
@@ -1966,7 +1966,7 @@ int ICharacterManager::FindCharacter(int id) // FUNCTION: SHH 0x10269250
 	}
 	return -1;
 }
-
+// Adds a new character to the managed list and counts the spawn for its engine, template and location.
 void ICharacterManager::AddCharacter(ICharacter* pCharacter, TCharacterTemplate* pTemplate, TSpawnLocation* pLocation, TSpawnEngine* pEngine) // FUNCTION: SHH 0x102692c0
 {
 	int id = pCharacter->GetID();
@@ -1993,8 +1993,8 @@ void ICharacterManager::AddCharacter(ICharacter* pCharacter, TCharacterTemplate*
 	}
 }
 
-
-
+// Drops a character from the managed list and counts it as killed for its engine, template and location and for
+// the manager.
 void ICharacterManager::RemoveCharacter(unsigned int index) // FUNCTION: SHH 0x10269460
 {
 	TManagedCharacter& c = m_dManagedCharacters[index];
@@ -2007,7 +2007,7 @@ void ICharacterManager::RemoveCharacter(unsigned int index) // FUNCTION: SHH 0x1
 
 
 
-
+// Adds the IDs of all managed characters to dChars.
 void ICharacterManager::GetSpawnedCharacters(TArray<unsigned int>& dChars) // FUNCTION: SHH 0x102694f0
 {
 	for (unsigned int i = 0, max = m_dManagedCharacters.Length(); i < max; ++i)
@@ -2016,7 +2016,7 @@ void ICharacterManager::GetSpawnedCharacters(TArray<unsigned int>& dChars) // FU
 
 
 
-
+// Removes all spawn locations, and with them the engines' lists of specific locations.
 void ICharacterManager::ClearSpawnLocations() // FUNCTION: SHH 0x10269560
 {
 	m_dSpawnLocations.Clear();
@@ -2025,8 +2025,8 @@ void ICharacterManager::ClearSpawnLocations() // FUNCTION: SHH 0x10269560
 }
 
 
-
-
+// Adds a copy of a location's settings, and tells the engines its index in case they name it as a specific
+// location.
 void ICharacterManager::AddSpawnLocation(ICharacterSpawnLocation* object, TSpawnLocation& location) // FUNCTION: SHH 0x102695d0
 {
 	int index = m_dSpawnLocations.Add(location);
@@ -2036,14 +2036,14 @@ void ICharacterManager::AddSpawnLocation(ICharacterSpawnLocation* object, TSpawn
 
 
 
-
+// Returns the spawn location at this index, which must be valid.
 TSpawnLocation* ICharacterManager::GetLocationUsingIndex(int index) // FUNCTION: SHH 0x10269650
 {
 	return &m_dSpawnLocations[index];
 }
 
-
-
+// Returns the index of the location closest to the player and links each location to the next farther one.
+// Works once per tick at most; the distances are varied at random.
 int ICharacterManager::SortLocationsByDistanceToPlayer() // FUNCTION: SHH 0x10269680
 {
 	if (!m_bSortedLocationsThisTick)
@@ -2089,7 +2089,7 @@ int ICharacterManager::SortLocationsByDistanceToPlayer() // FUNCTION: SHH 0x1026
 
 
 
-
+// Returns the index of the template that copies this character, or -1 if there is none.
 int ICharacterManager::FindTemplateIndexUsingCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x102698c0
 {
 	for (unsigned int i = 0, max = m_dCharacterTemplates.Length(); i < max; ++i)
@@ -2100,14 +2100,14 @@ int ICharacterManager::FindTemplateIndexUsingCharacter(ICharacter* pCharacter) /
 	return -1;
 }
 
-
+// Returns the character template at this index, which must be valid.
 TCharacterTemplate* ICharacterManager::GetTemplateUsingIndex(int index) // FUNCTION: SHH 0x10269940
 {
 	return &m_dCharacterTemplates[index];
 }
 
-
-
+// Returns the index of this template in the manager's list, or -1. The event log uses it as the template's
+// number.
 int ICharacterManager::FindTemplateIndex(TCharacterTemplate* pTemplate) // FUNCTION: SHH 0x10269970
 {
 	for (unsigned int i = 0, max = m_dCharacterTemplates.Length(); i < max; ++i)
@@ -2117,7 +2117,7 @@ int ICharacterManager::FindTemplateIndex(TCharacterTemplate* pTemplate) // FUNCT
 	}
 	return -1;
 }
-
+// Returns the index of this location in the manager's list, or -1 if it is not in it.
 int ICharacterManager::FindLocationIndex(TSpawnLocation* pLocation) // FUNCTION: SHH 0x102699d0
 {
 	for (unsigned int i = 0, max = m_dSpawnLocations.Length(); i < max; ++i)
@@ -2127,7 +2127,7 @@ int ICharacterManager::FindLocationIndex(TSpawnLocation* pLocation) // FUNCTION:
 	}
 	return -1;
 }
-
+// Returns the index of this engine in the manager's list, or -1 if it is not in it.
 int ICharacterManager::FindEngineIndex(TSpawnEngine* pEngine) // FUNCTION: SHH 0x10269a30
 {
 	for (unsigned int i = 0, max = m_dSpawnEngines.Length(); i < max; ++i)
@@ -2137,14 +2137,14 @@ int ICharacterManager::FindEngineIndex(TSpawnEngine* pEngine) // FUNCTION: SHH 0
 	}
 	return -1;
 }
-
+// Starts spawning or ends a pause, just like the "Restart Managed Characters" message.
 void ICharacterManager::Trigger() // FUNCTION: SHH 0x10269a90
 {
 	OnMessageRestart();
 }
 
 
-
+// Switches the manager off. The untrigger setting decides whether its characters are deleted or set free.
 void ICharacterManager::UnTrigger() // FUNCTION: SHH 0x10269ab0
 {
 	if (m_UnTriggerType == UTT_DESTROY_RESET)
@@ -2153,8 +2153,8 @@ void ICharacterManager::UnTrigger() // FUNCTION: SHH 0x10269ab0
 		OnMessageReset();
 }
 
-
-
+// Pauses or resumes all spawn engines, or sets how many characters may stay active. minActive and maxActive
+// count only for the last one.
 void ICharacterManager::ReceiveCommand(ECharManCommand command, float minActive, float maxActive) // FUNCTION: SHH 0x10269ae0
 {
 	switch (command)
@@ -2173,8 +2173,8 @@ void ICharacterManager::ReceiveCommand(ECharManCommand command, float minActive,
 }
 
 
-
-
+// Drops dead or missing characters and scores the rest. When a score has changed by more than 5 percent, the
+// list is sorted again with the lowest score first; those are the last to be shut down.
 void ICharacterManager::UpdateList() // FUNCTION: SHH 0x10269b40
 {
 	bool bResort = false;
@@ -2220,7 +2220,7 @@ void ICharacterManager::UpdateList() // FUNCTION: SHH 0x10269b40
 	}
 }
 
-
+// Rates how safely a character can be shut down: 0 if busy or near the player, else more if far or not drawn.
 float ICharacterManager::ScoreCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x10269e60
 {
 	float score = 0.0f;
@@ -2257,7 +2257,7 @@ float ICharacterManager::ScoreCharacter(ICharacter* pCharacter) // FUNCTION: SHH
 
 
 
-
+// Ghosts every character this manager has spawned and still manages. The manager itself is not ghosted.
 void ICharacterManager::Ghost() // FUNCTION: SHH 0x1026a020
 {
 	for (unsigned int i = 0, n = m_dManagedCharacters.Length(); i < n; ++i)
@@ -2275,7 +2275,7 @@ void ICharacterManager::Ghost() // FUNCTION: SHH 0x1026a020
 
 
 
-
+// Brings every managed character back from being ghosted.
 void ICharacterManager::UnGhost() // FUNCTION: SHH 0x1026a0a0
 {
 	for (unsigned int i = 0, n = m_dManagedCharacters.Length(); i < n; ++i)
@@ -2292,9 +2292,9 @@ void ICharacterManager::UnGhost() // FUNCTION: SHH 0x1026a0a0
 
 
 
-
-
-
+// Decides which managed characters stop ticking. The list is sorted with the lowest score first: those up to
+// the minimum count stay active, those past the maximum are shut down, and those in between are shut down only
+// if their score is above 0.
 void ICharacterManager::ShutdownList() // FUNCTION: SHH 0x1026a120
 {
 	for (int i = 0, num = m_dManagedCharacters.Length(); i < num; ++i)
@@ -2316,8 +2316,8 @@ void ICharacterManager::ShutdownList() // FUNCTION: SHH 0x1026a120
 	}
 }
 
-
-
+// Collects the manager's debug display: its errors, the state of every engine, template and location, and up to
+// 8 events from the last 20 seconds.
 void ICharacterManager::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x1026a1e0
 {
 

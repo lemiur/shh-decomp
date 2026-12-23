@@ -23,7 +23,7 @@ TVector* TPerlinNoise::g3 = 0;
 int TPerlinNoise::m_instanceCount = 0;
 
 const char* noiseTypeList[] = { "Normal", "Turbulence", "Phase Turbulence", 0 };
-
+// Frees the random tables that all noise objects share. Any object still alive is unusable afterwards.
 void TPerlinNoise::ForceCleanup() // FUNCTION: SHH 0x100830f0
 {
 	delete[] p;
@@ -50,7 +50,7 @@ TPerlinNoise::TPerlinNoise(int dims) // FUNCTION: SHH 0x10083180
 
 	Init();
 }
-
+// Frees the shared random tables when the last noise object goes away.
 TPerlinNoise::~TPerlinNoise() // FUNCTION: SHH 0x100831f0
 {
 	--m_instanceCount;
@@ -59,8 +59,8 @@ TPerlinNoise::~TPerlinNoise() // FUNCTION: SHH 0x100831f0
 
 }
 
-
-
+// Returns one octave of smooth 1D noise, roughly between -0.5 and 0.5. It is 0 at whole numbers, and the
+// pattern repeats every 256 units.
 float TPerlinNoise::Noise1(float loc) // FUNCTION: SHH 0x10083220
 {
 	int bx0, bx1;
@@ -75,7 +75,7 @@ float TPerlinNoise::Noise1(float loc) // FUNCTION: SHH 0x10083220
 	float v = rx1 * g1[p[bx1]];
 	return Lerp(sx, u, v);
 }
-
+// Returns one octave of smooth 2D noise around 0. The pattern repeats every 256 units on both axes.
 float TPerlinNoise::Noise2(const TVector2& noiseLoc) // FUNCTION: SHH 0x10083330
 {
 	int bx0, bx1, by0, by1, i, j, b00, b10, b01, b11;
@@ -136,7 +136,7 @@ float TPerlinNoise::Noise2(const TVector2& noiseLoc) // FUNCTION: SHH 0x10083330
 
 
 }
-
+// Returns one octave of smooth 3D noise around 0. The pattern repeats every 256 units on every axis.
 float TPerlinNoise::Noise3(const TVector& noiseLoc) // FUNCTION: SHH 0x10083760
 {
 	int bx0, bx1, by0, by1, bz0, bz1;
@@ -342,7 +342,7 @@ void TPerlinNoise::Init() // FUNCTION: SHH 0x10083f10
 
 
 }
-
+// Adds up the octaves set in m_noiseSpec at _loc, clamps the sum to 0..1 and maps it to the output range.
 float TPerlinNoise::PerlinNoise1D(float _loc) // FUNCTION: SHH 0x100843b0
 {
 	float sum = 0.0f;
@@ -433,7 +433,7 @@ float TPerlinNoise::PerlinNoise1D(float _loc) // FUNCTION: SHH 0x100843b0
 
 
 }
-
+// Works like PerlinNoise1D() for a 2D point. Of the spec's matrix it uses only the X and Y translation.
 float TPerlinNoise::PerlinNoise2D(const TVector2& noiseLoc) // FUNCTION: SHH 0x10084620
 {
 	float sum = 0.0f;
@@ -530,7 +530,7 @@ float TPerlinNoise::PerlinNoise2D(const TVector2& noiseLoc) // FUNCTION: SHH 0x1
 
 
 }
-
+// Works like PerlinNoise1D() for a 3D point, placed by the spec's matrix. Adds the phase turbulence type.
 float TPerlinNoise::PerlinNoise3D(const TVector& noiseLoc) // FUNCTION: SHH 0x10084930
 {
 	float sum = 0.0f;

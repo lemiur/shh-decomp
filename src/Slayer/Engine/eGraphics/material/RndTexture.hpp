@@ -13,8 +13,8 @@
 
 
 
-
-
+// Chooses the frame of an animated texture from the current time and its frame rate, so that it loops forever.
+// Does nothing for a texture with one frame or when autoplay is off.
 inline void TRndTexture::CalculateCurrentFrame() // FUNCTION: SHH 0x11067450
 {
 	if (NumFrames() > 1 && m_bAutoplayAnimation)

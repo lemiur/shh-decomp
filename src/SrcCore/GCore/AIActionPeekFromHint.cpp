@@ -30,12 +30,12 @@
 
 
 
-
+// Creates the action that peeks out from a hint; its effect is set in InitAction().
 TAIActionPeekFromHint::TAIActionPeekFromHint() // FUNCTION: SHH 0x1067e230
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionPeekFromHint::~TAIActionPeekFromHint() // FUNCTION: SHH 0x1067e250
 {
 
@@ -48,7 +48,7 @@ TAIActionPeekFromHint::~TAIActionPeekFromHint() // FUNCTION: SHH 0x1067e250
 
 
 
-
+// Offers this action to the planner as a way to survey the area.
 void TAIActionPeekFromHint::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067e270
 {
 	Parent::InitAction(pActionRecord);
@@ -71,9 +71,9 @@ void TAIActionPeekFromHint::InitAction(TAIDB_ActionRecord* pActionRecord) // FUN
 
 
 
-
-
-
+// Allows peeking if the AI is using a hint of the type in the action's record, the hint is still tactically
+// valid, and the brain holds cover flags for it, which say for example whether to look out to the left, to the
+// right or over the top.
 bool TAIActionPeekFromHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067e2a0
 {
 
@@ -130,7 +130,7 @@ bool TAIActionPeekFromHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState
 
 
 
-
+// Keeps the action going while the hint in use stays tactically valid.
 bool TAIActionPeekFromHint::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067e390
 {
 
@@ -157,7 +157,7 @@ bool TAIActionPeekFromHint::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067e390
 
 
 
-
+// Returns true once the peek sequence is complete.
 bool TAIActionPeekFromHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067e3f0
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);
@@ -177,8 +177,8 @@ bool TAIActionPeekFromHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067e3
 
 
 
-
-
+// Works out how to look out from the hint and starts the peek sequence. While it runs, the visibility of the
+// target is not taken from the cache, so the AI notices the target at once.
 void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067e430
 {
 
@@ -208,7 +208,7 @@ void TAIActionPeekFromHint::ActivateAction(TAI* pAI, TAIWorldState& worldState) 
 
 
 
-
+// Lets the sight sensor use cached visibility results again.
 void TAIActionPeekFromHint::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067e4a0
 {
 	Parent::DeactivateAction(pAI);

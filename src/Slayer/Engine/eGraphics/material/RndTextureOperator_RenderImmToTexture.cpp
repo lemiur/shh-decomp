@@ -20,7 +20,7 @@ TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderMask = 0; // GLOB
 
 
 
-
+// Loads this operator's own shaders and those of the blend blit operator, whose masked copy it uses.
 TRndTextureOperator_RenderImmToTexture::TRndTextureOperator_RenderImmToTexture() // FUNCTION: SHH 0x11075c50
 {
 	LoadShaders();
@@ -28,8 +28,8 @@ TRndTextureOperator_RenderImmToTexture::TRndTextureOperator_RenderImmToTexture()
 	m_Type = RND_TEXTUREOPERATOR_RENDERIMMTOTEXTURE;
 }
 
-
-
+// Releases the shared shaders of this operator and of the blend blit operator, even when other operators still
+// use them.
 TRndTextureOperator_RenderImmToTexture::~TRndTextureOperator_RenderImmToTexture() // FUNCTION: SHH 0x11075d30
 {
 	UnloadShaders();
@@ -37,7 +37,7 @@ TRndTextureOperator_RenderImmToTexture::~TRndTextureOperator_RenderImmToTexture(
 }
 
 
-
+// Looks up the vertex shader and the three pixel shaders: textured, plain color and single-channel mask.
 void TRndTextureOperator_RenderImmToTexture::LoadShaders() // FUNCTION: SHH 0x11075d90
 {
 	m_pVShader = TRndShaderLib::GetVShaderByName("MPT_BlendBlit", "VS_PassThru");
@@ -47,7 +47,7 @@ void TRndTextureOperator_RenderImmToTexture::LoadShaders() // FUNCTION: SHH 0x11
 }
 
 
-
+// Releases the shaders and clears the pointers, so that a second call does nothing.
 void TRndTextureOperator_RenderImmToTexture::UnloadShaders() // FUNCTION: SHH 0x11075e00
 {
 	if (m_pVShader)
@@ -76,21 +76,21 @@ void TRndTextureOperator_RenderImmToTexture::UnloadShaders() // FUNCTION: SHH 0x
 }
 
 
-
+// Stores a copy of the geometry, camera, textures and blend settings for the next Execute().
 void TRndTextureOperator_RenderImmToTexture::SetupBlit(const TRndTextureOperator_RenderImmToTexture::RenderImmToTextureBlitInfo& input) // FUNCTION: SHH 0x11075e90
 {
 	m_blitInfo = input;
 }
 
 
-
+// Not supported; always returns 0.
 TRndTextureOperator* TRndTextureOperator_RenderImmToTexture::CreateInstance() const // FUNCTION: SHH 0x11075ec0
 {
 	return 0;
 }
 
-
-
+// Copies the source texture to the result texture and draws the immediate-mode geometry over it, blended with a
+// texture or a plain color. In mask mode only one color channel is changed.
 void TRndTextureOperator_RenderImmToTexture::Execute() // FUNCTION: SHH 0x11075ed0
 {
 

@@ -24,7 +24,7 @@ int TSpline::UserFrameId(int id) // FUNCTION: SHH 0x1008bdd0
 	return id;
 }
 
-
+// Returns the key at the given index, or null if there is no such key.
 TKBPosKeyframe* TKBPosSpline::GetKeyframe(int slot) // FUNCTION: SHH 0x1008c180
 {
 	TArray<T_Keyframe*>& frames = userFrames;
@@ -37,7 +37,7 @@ TKBPosKeyframe* TKBPosSpline::GetKeyframe(int slot) // FUNCTION: SHH 0x1008c180
 	return static_cast<TKBPosKeyframe*>(frames[slot]);
 }
 
-
+// Returns the key at the given index, or null if there is no such key.
 const TKBPosKeyframe* TKBPosSpline::GetKeyframe(int slot) const // FUNCTION: SHH 0x1008c1b0
 {
 	const TArray<T_Keyframe*>& frames = userFrames;
@@ -50,8 +50,8 @@ const TKBPosKeyframe* TKBPosSpline::GetKeyframe(int slot) const // FUNCTION: SHH
 	return static_cast<const TKBPosKeyframe*>(frames[slot]);
 }
 
-
-
+// Adds a key in time order and recalculates the curve. Without allowDuplicates it replaces a key at the same
+// time. With frames, the key only goes into that list.
 void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParameters* parameters, bool allowDuplicates, TArray<T_Keyframe*>* frames) // FUNCTION: SHH 0x1008f380
 {
 	if (!frames)
@@ -90,8 +90,8 @@ void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParame
 
 
 
-
-
+// Takes the first key at the given time out of the spline and recalculates the curve. Does nothing if there is
+// no such key. The memory of the removed key is not freed.
 void TKBPosSpline::RemoveKeyframe(float time) // FUNCTION: SHH 0x1008ee60
 {
 	TArray<T_Keyframe*>& frames = userFrames;
@@ -121,8 +121,8 @@ void TKBPosSpline::RemoveKeyframe(float time) // FUNCTION: SHH 0x1008ee60
 
 
 
-
-
+// Returns true if the spline has exactly one key and that key is at the origin. A spline without any keys does
+// not count as empty.
 bool TKBPosSpline::IsEmpty() // FUNCTION: SHH 0x1008c1e0
 {
 	if (userFrames.Length() == 1)
@@ -132,7 +132,7 @@ bool TKBPosSpline::IsEmpty() // FUNCTION: SHH 0x1008c1e0
 	}
 	return false;
 }
-
+// Calculates the position at a time, which wraps around if looped and else stops at the first or last key.
 void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnoreLoop) const // FUNCTION: SHH 0x1008c250
 {
 	if (userFrames.Length() == 1)
@@ -200,9 +200,9 @@ void TKBPosSpline::Interpolate(float fTime, TVector& interpolation, bool bIgnore
 
 
 
-
-
-
+// Calculates the tangent at a time, per segment rather than per second: 1 unit of the curve parameter is one
+// whole segment. With a single key it returns the position of that key, not zero. See the version below for an
+// error in the cubic term.
 void TKBPosSpline::FirstDerivative(float fTime, TVector& interpolation, bool bIgnoreLoop) const // FUNCTION: SHH 0x1008c680
 {
 	if (userFrames.Length() == 1)
@@ -272,8 +272,8 @@ void TKBPosSpline::FirstDerivative(float fTime, TVector& interpolation, bool bIg
 
 
 
-
-
+// Calculates the second derivative at a time, with respect to the curve parameter, which runs from 0 to 1 in
+// each segment. With a single key it returns the position of that key, not zero.
 void TKBPosSpline::SecondDerivative(float fTime, TVector& interpolation, bool bIgnoreLoop) const // FUNCTION: SHH 0x1008ca70
 {
 	if (userFrames.Length() == 1)
@@ -342,9 +342,9 @@ void TKBPosSpline::SecondDerivative(float fTime, TVector& interpolation, bool bI
 
 
 
-
-
-
+// Calculates the position at a fraction t of the total length, so that equal steps of t move roughly equal
+// distances. t wraps around if the spline is looped and is limited to 0..1 otherwise. The spline needs at least
+// two keys.
 void TKBPosSpline::InterpolateByArcLength(float t, TVector& interpolation) // FUNCTION: SHH 0x1008e920
 {
 	if (posSplineInfo->numSegments == 0)
@@ -419,7 +419,7 @@ void TKBPosSpline::InterpolateByArcLength(float t, TVector& interpolation) // FU
 
 
 #include "StdMathPlane.h"
-
+// Estimates when the spline is nearest to pos. Unreliable if one of the first two keys is the nearest.
 float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: SHH 0x1008ce20
 {
 	TKBPosKeyframe* key;
@@ -515,9 +515,9 @@ float TKBPosSpline::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: 
 
 
 
-
-
-
+// Returns the time at which the spline comes nearest to inputLocation. It picks a segment next to the nearest
+// key and then halves the search range SearchPasses times, so more passes give a more exact result. The spline
+// needs at least two keys.
 float TKBPosSpline::GetTimeFromClosestPosition(const TVector& inputLocation, int SearchPasses) // FUNCTION: SHH 0x1008d920
 {
 	if (SearchPasses <= 0)
@@ -603,9 +603,9 @@ float TKBPosSpline::GetTimeFromClosestPosition(const TVector& inputLocation, int
 	return interpolationSegment->segmentInfo.min + intervalExtent_mid * interpolationSegment->segmentInfo.range;
 }
 
-
-
-
+// Recalculates the curve from the keys: one cubic segment between each pair of neighbours, shaped by their
+// tension, continuity and bias, and the running length of the segments. Does nothing if there are fewer than
+// two keys.
 void TKBPosSpline::Initialize() // FUNCTION: SHH 0x1008f4e0
 {
 	if (userFrames.Length() < 2)
@@ -784,7 +784,7 @@ void TKBPosSpline::Terminate() // FUNCTION: SHH 0x1008b1a0
 	posSplineInfo = 0;
 }
 
-
+// Returns the spline's length up to the end of the segment that contains time t; 0 from the last key on.
 float TKBPosSpline::GetArcLength(float t) // FUNCTION: SHH 0x1008b1d0
 {
 	const TPosSplineInfo* info = posSplineInfo;
@@ -799,14 +799,14 @@ float TKBPosSpline::GetArcLength(float t) // FUNCTION: SHH 0x1008b1d0
 }
 
 
-
+// Calculates the position within one segment; u runs from 0 at its start to 1 at its end.
 void TKBPosSpline::Interpolation(float u, TPosSegment* segment, TVector& interpolation) const // FUNCTION: SHH 0x1008b230
 {
 	interpolation.x = ((segment->cvs[3].x * u + segment->cvs[2].x) * u + segment->cvs[1].x) * u + segment->cvs[0].x;
 	interpolation.y = ((segment->cvs[3].y * u + segment->cvs[2].y) * u + segment->cvs[1].y) * u + segment->cvs[0].y;
 	interpolation.z = ((segment->cvs[3].z * u + segment->cvs[2].z) * u + segment->cvs[1].z) * u + segment->cvs[0].z;
 }
-
+// Calculates the tangent within one segment. The cubic term is twice as large as it should be.
 void TKBPosSpline::FirstDerivative(float u, TPosSegment* segment, TVector& firstDerivative) const // FUNCTION: SHH 0x1008b360
 {
 	// Retail multiplies the whole quadratic term by 2u.
@@ -820,7 +820,7 @@ void TKBPosSpline::SecondDerivative(float u, TPosSegment* segment, TVector& seco
 	secondDerivative.y = segment->cvs[3].y * (6.0 * u) + segment->cvs[2].y * 2.0;
 	secondDerivative.z = segment->cvs[3].z * (6.0 * u) + segment->cvs[2].z * 2.0;
 }
-
+// Returns the approximate length of a segment from its start up to u (numeric integration, 5 samples).
 float TKBPosSpline::Length(float u, TPosSegment* segment) // FUNCTION: SHH 0x1008e1a0
 {
 	static float weights[5] =
@@ -857,14 +857,14 @@ float TKBPosSpline::Length(float u, TPosSegment* segment) // FUNCTION: SHH 0x100
 
 
 
-
+// Returns the length of the tangent at u: the speed along the curve per unit of u, not per second.
 float TKBPosSpline::Velocity(float u, TPosSegment* segment) // FUNCTION: SHH 0x1008be40
 {
 	TVector firstDerivative;
 	FirstDerivative(u, segment, firstDerivative);
 	return sqrtf(firstDerivative.LengthSquared());
 }
-
+// Returns the length of the second derivative at u.
 float TKBPosSpline::Acceleration(float u, TPosSegment* segment) // FUNCTION: SHH 0x1008bf80
 {
 	TVector secondDerivative;
@@ -873,7 +873,7 @@ float TKBPosSpline::Acceleration(float u, TPosSegment* segment) // FUNCTION: SHH
 }
 
 
-
+// Returns the rotation key at the given index, or null if there is no such key.
 TKBRotKeyframe* TKBRotSpline::GetKeyframe(int slot) // FUNCTION: SHH 0x1008e390
 {
 	TArray<T_Keyframe*>& frames = userFrames;
@@ -885,7 +885,7 @@ TKBRotKeyframe* TKBRotSpline::GetKeyframe(int slot) // FUNCTION: SHH 0x1008e390
 	return static_cast<TKBRotKeyframe*>(frames[slot]);
 }
 
-
+// Adds a key in time order and recalculates the curve; the options work as in the position spline.
 void TKBRotSpline::InsertKeyframe(float time, const TQuat& orientation, TKBParameters* parameters, bool allowDuplicates, TArray<T_Keyframe*>* frames) // FUNCTION: SHH 0x100907f0
 {
 	if (!frames)
@@ -927,13 +927,13 @@ void TKBRotSpline::InsertKeyframe(float time, const TQuat& orientation, TKBParam
 
 
 
-
+// Adds a key given as an axis and an angle in radians. It works like the quaternion version above.
 void TKBRotSpline::InsertKeyframe(float time, const TAxisAngle& rotation, TKBParameters* parameters, bool allowDuplicates, TArray<T_Keyframe*>* frames) // FUNCTION: SHH 0x10090950
 {
 	TQuat orientation(rotation);
 	InsertKeyframe(time, orientation, parameters, allowDuplicates, frames);
 }
-
+// Takes the key at the given time out and recalculates the curve. The removed key is not freed.
 void TKBRotSpline::RemoveKeyframe(float time) // FUNCTION: SHH 0x1008ef10
 {
 	TArray<T_Keyframe*>& frames = userFrames;
@@ -960,8 +960,8 @@ void TKBRotSpline::RemoveKeyframe(float time) // FUNCTION: SHH 0x1008ef10
 
 
 
-
-
+// Calculates the rotation at a time, which wraps around if the spline is looped and stops at the first or last
+// key otherwise. Unlike the position spline, it crashes if there are no keys.
 void TKBRotSpline::Interpolate(float t, TQuat& interpolation) // FUNCTION: SHH 0x1008e3c0
 {
 	if (userFrames.Length() == 1)
@@ -1034,7 +1034,7 @@ void TKBRotSpline::Interpolate(float t, TQuat& interpolation) // FUNCTION: SHH 0
 
 
 
-
+// Subtracts two quaternions component by component; used for the logarithms in Initialize().
 static inline TQuat QuatDifference(const TQuat& a, const TQuat& b)
 {
 	return TQuat(a.x - b.x, a.y - b.y, a.z - b.z, a.w - b.w);
@@ -1219,13 +1219,13 @@ void TKBRotSpline::Initialize() // FUNCTION: SHH 0x100909a0
 }
 
 
-
+// Frees the calculated segments. The keys stay.
 void TKBRotSpline::Terminate() // FUNCTION: SHH 0x1008b580
 {
 	delete rotSplineInfo;
 	rotSplineInfo = 0;
 }
-
+// Calculates the rotation at u: a direct blend near the ends of the segment, the curve in the middle.
 void TKBRotSpline::Interpolation(float u, TRotSegment* segment, TQuat& interpolation) // FUNCTION: SHH 0x1008b5b0
 {
 	float blend = 4.0 * (1.0 - u) * u;
@@ -1379,8 +1379,8 @@ void TKBRotSpline::Interpolation(float u, TRotSegment* segment, TQuat& interpola
 
 // FUNCTION: SHH 0x1008f290 ?InsertAtIndex@?$TArray@PAUT_Keyframe@@@@QAEXHABQAUT_Keyframe@@@Z
 
-
-
+// Converts a quaternion to an axis of length 1 and an angle in radians. The quaternion is normalized first. If
+// there is no visible rotation, the axis is zero.
 inline TAxisAngle::TAxisAngle(const TQuat& q) // FUNCTION: SHH 0x1008a6e0
 {
 	TQuat qn;

@@ -33,12 +33,12 @@ TIDString TAIActionSearchFromCover::PASSIVE_ID = TIDStringLiteral("Passive");
 
 
 
-
+// Creates the action that looks for the target from a cover point; its effect is set in InitAction().
 TAIActionSearchFromCover::TAIActionSearchFromCover() // FUNCTION: SHH 0x1067fc20
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionSearchFromCover::~TAIActionSearchFromCover() // FUNCTION: SHH 0x1067fc40
 {
 
@@ -51,7 +51,7 @@ TAIActionSearchFromCover::~TAIActionSearchFromCover() // FUNCTION: SHH 0x1067fc4
 
 
 
-
+// Offers this action to the planner as a way to find the target again.
 void TAIActionSearchFromCover::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067fc60
 {
 	Parent::InitAction(pActionRecord);
@@ -74,9 +74,9 @@ void TAIActionSearchFromCover::InitAction(TAIDB_ActionRecord* pActionRecord) // 
 
 
 
-
-
-
+// Allows the search if the AI is using a valid cover point. Unless its aggression level is "Passive", the AI is
+// refused when it has not seen the target for a while, last finished using a hint more than 2 seconds ago and
+// could move to the target.
 bool TAIActionSearchFromCover::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067fc90
 {
 
@@ -109,7 +109,7 @@ bool TAIActionSearchFromCover::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 }
-
+// Stops the search under the same conditions that would keep it from starting.
 bool TAIActionSearchFromCover::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067fe10
 {
 
@@ -141,7 +141,7 @@ bool TAIActionSearchFromCover::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067f
 
 
 }
-
+// Returns true once the search animation is complete.
 bool TAIActionSearchFromCover::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067ff80
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);
@@ -154,7 +154,7 @@ bool TAIActionSearchFromCover::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 }
-
+// Starts the search animation. The target's visibility is no longer taken from the cache while it runs.
 void TAIActionSearchFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067ffc0
 {
 
@@ -178,7 +178,7 @@ void TAIActionSearchFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-
+// Stops the head tracking and lets the sight sensor use cached visibility results again.
 void TAIActionSearchFromCover::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10680020
 {
 	Parent::DeactivateAction(pAI);
@@ -198,8 +198,8 @@ void TAIActionSearchFromCover::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-
-
+// Makes the sight sensor check this object's visibility anew each time instead of using the cached result; 0
+// turns that off.
 void TAIActionSearchFromCover::SetSearchTarget(TAI* pAI, unsigned int hTarget) // FUNCTION: SHH 0x10680070
 {
 

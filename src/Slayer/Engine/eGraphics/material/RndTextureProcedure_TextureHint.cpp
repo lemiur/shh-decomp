@@ -16,8 +16,8 @@
 
 
 
-
-
+// Starts with pixel shader sampler 0 and no material, which means that the texture is replaced on the whole
+// renderable.
 TRndTextureProcedure_TextureHint::TRndTextureProcedure_TextureHint(): // FUNCTION: SHH 0x1107de10
 	TRndTextureProcedure(TYPE_TEXTUREHINT, 1, TIDString("UnNamed")),
 	m_SamplerIndex(0),
@@ -25,7 +25,7 @@ TRndTextureProcedure_TextureHint::TRndTextureProcedure_TextureHint(): // FUNCTIO
 {
 	SetFlag(EXECUTE_ONLY_WHEN_VISIBLE, true);
 }
-
+// Prepares to replace the texture that the given material uses in the given pixel shader sampler.
 TRndTextureProcedure_TextureHint::TRndTextureProcedure_TextureHint(TResource<TRndMaterial>& material, unsigned int samplerIndex): // FUNCTION: SHH 0x1107ded0
 	TRndTextureProcedure(TYPE_TEXTUREHINT, 1, TIDString("UnNamed")),
 	m_SamplerIndex(samplerIndex),
@@ -33,20 +33,20 @@ TRndTextureProcedure_TextureHint::TRndTextureProcedure_TextureHint(TResource<TRn
 {
 	m_Material = material;
 }
-
+// Nothing to release beyond the members.
 TRndTextureProcedure_TextureHint::~TRndTextureProcedure_TextureHint() // FUNCTION: SHH 0x1107df90
 {
 }
-
+// Has no settings of its own; the base class does not read or write any either.
 void TRndTextureProcedure_TextureHint::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1107dfb0
 {
 	TRndTextureProcedure::XML_Serialize(formatter);
 }
-
+// Does nothing.
 void TRndTextureProcedure_TextureHint::SynchronizeForMultithreadingInternal() // FUNCTION: SHH 0x1107dfd0
 {
 }
-
+// Does nothing; the work is done per renderable in ExecuteVisible().
 void TRndTextureProcedure_TextureHint::ExecuteUpdate() // FUNCTION: SHH 0x1107dfe0
 {
 }
@@ -61,12 +61,12 @@ TRndTextureProcedure* TRndTextureProcedure_TextureHint::CreateInstance() const {
 	ASSERTMSG(FALSE, "These cannot be instanced!");
 	return 0;
 }
-
+// Passes on the texture of the connected procedure, or 0 when nothing is connected.
 TRndDynamicTexture* TRndTextureProcedure_TextureHint::GetOutputTextureInternal(int slotIndex) // FUNCTION: SHH 0x1107e1b0
 {
 	return GetInputMapping(0).GetTexture();
 }
-
+// Chooses the sampler to override, in the vertex shader if vertexSampler is set, else in the pixel shader.
 void TRndTextureProcedure_TextureHint::SetSamplerIndex(unsigned int samplerIndex, bool vertexSampler) // FUNCTION: SHH 0x1107e200
 {
 	m_SamplerIndex = samplerIndex;

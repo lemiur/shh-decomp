@@ -20,7 +20,7 @@ TControllerCheatDisplay* TControllerCheatDisplay::ms_pInstance;
 #include "VariableOperationNames.h"
 
 
-
+// Starts hidden, with no cheats. Init() adds them.
 TControllerCheatDisplay::TControllerCheatDisplay() // FUNCTION: SHH 0x10118380
 	: m_displayCommand(0), m_cheatModeFlags(0), m_bIsMutualyExclusiveCheat(false), m_inputTimer(-1),
 	  m_pJustExecutedCheat(0), m_bCanDisplay(false), m_visibilityLockCount(0), m_bDoDisplay(false), m_bPhysicsCheatActive(false)
@@ -35,7 +35,7 @@ TControllerCheatDisplay::~TControllerCheatDisplay() // FUNCTION: SHH 0x10118470
 		delete m_dCheats.At(i).m_pCheat;
 	}
 }
-
+// Watches for the button combination that opens the cheat menu, and updates active cheats while it is closed.
 void TControllerCheatDisplay::Tick() // FUNCTION: SHH 0x10118550
 {
 	if (!Instance()->CanDisplay())
@@ -91,7 +91,7 @@ void TControllerCheatDisplay::Tick() // FUNCTION: SHH 0x10118550
 		}
 	}
 }
-
+// Sets the buttons that open the menu, all held together, and adds the built-in cheats.
 bool TControllerCheatDisplay::Init() // FUNCTION: SHH 0x10118810
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
@@ -117,7 +117,7 @@ bool TControllerCheatDisplay::Init() // FUNCTION: SHH 0x10118810
 
 	return true;
 }
-
+// Returns the cheat menu, creating it on first use.
 TControllerCheatDisplay* TControllerCheatDisplay::Instance() // FUNCTION: SHH 0x10118b10
 {
 	if (!ms_pInstance)
@@ -130,8 +130,8 @@ TControllerCheatDisplay* TControllerCheatDisplay::Instance() // FUNCTION: SHH 0x
 
 
 
-
-
+// Adds a cheat to the menu as a new on/off entry and takes ownership of it. Not allowed while a cheat's own
+// display is open.
 void TControllerCheatDisplay::AddCheat(TCheatDisplayEntry* pCheat) // FUNCTION: SHH 0x10118bb0
 {
 	ASSERT(!m_pJustExecutedCheat);
@@ -158,7 +158,7 @@ void TControllerCheatDisplay::AddCheat(TCheatDisplayEntry* pCheat) // FUNCTION: 
 
 	pFlags->AddFlag(pCheat->m_name);
 }
-
+// Creates the menu's root group with one list of toggles, "In Game Cheats".
 void TControllerCheatDisplay::CreateMainGroup(TI_C_D_D_ElementGroup* pMainGroup) // FUNCTION: SHH 0x10118cc0
 {
 	TInteractiveConsoleDebugDisplay::CreateMainGroup(pMainGroup);
@@ -167,7 +167,7 @@ void TControllerCheatDisplay::CreateMainGroup(TI_C_D_D_ElementGroup* pMainGroup)
 	TI_C_D_D_ElementToggleFlags::SetStandardControllerInput(pFlags);
 	m_pMainGroup->AddElement(pFlags);
 }
-
+// Draws the open menu, starts and stops the cheats the player toggles, and closes it on the button combination.
 void TControllerCheatDisplay::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x10118dd0
 {
 	ASSERT(m_visibilityLockCount >=0);
@@ -332,7 +332,7 @@ void TControllerCheatDisplay::DrawDebugInfo(const TRectangle& rectangle, const T
 
 
 
-
+// Deletes every cheat and empties the list. The toggles in the menu are not removed.
 void TControllerCheatDisplay::DeleteCheats() // FUNCTION: SHH 0x101196c0
 {
 	for (int i = m_dCheats.Length() - 1; i >= 0; i--)
@@ -361,7 +361,7 @@ void TCheatDisplayEntry::Tick() // FUNCTION: SHH 0x10119790
 {
 
 }
-
+// Starts as a cheat without its own display that is not updated each tick and can run beside other cheats.
 TCheatDisplayEntry::TCheatDisplayEntry() // FUNCTION: SHH 0x101197a0
 	: m_pCheatDisplay(0), m_bMutualyExclusive(false), m_bLockVisibility(false), m_bTick(false)
 {
@@ -378,7 +378,7 @@ void TCheatDisplayEntry::EndDisplay() // FUNCTION: SHH 0x10119800
 
 
 }
-
+// Deletes the cheat's own display, if it has one.
 TCheatDisplayEntry::~TCheatDisplayEntry() // FUNCTION: SHH 0x10119810
 {
 	if (m_pCheatDisplay)
@@ -403,7 +403,7 @@ bool TCameraCheatDisplay::Init() // FUNCTION: SHH 0x101198a0
 	}
 	return true;
 }
-
+// Builds the camera menu: camera mode, pause, light complexity and toggles for the rendering debug views.
 TCameraCheatDisplay::TCameraCheatDisplay() // FUNCTION: SHH 0x10119a80
 	: m_eDebugMode(CAMERA_DEBUG_MODE_NORMAL), m_flags(1), m_bDrawCameraMenu(false), m_pCameraMenu(0),
 	  m_bPauseGame(false), m_bIncrementLightComplexity(false), m_pInitEdit(0), m_cameraObjectIndex(0)
@@ -475,7 +475,7 @@ TCameraCheatDisplay::TCameraCheatDisplay() // FUNCTION: SHH 0x10119a80
 	m_bLockVisibility = true;
 	m_bMutualyExclusive = true;
 }
-
+// Runs the camera menu and applies changes to the camera mode, the followed object, pause and light complexity.
 void TCameraCheatDisplay::Tick() // FUNCTION: SHH 0x1011a7c0
 {
 	int oldCameraIndex = m_cameraObjectIndex;
@@ -528,13 +528,13 @@ void TCameraCheatDisplay::Tick() // FUNCTION: SHH 0x1011a7c0
 	gGame->m_pManagerTime->SetFrozen(m_bPauseGame);
 	IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity = MClamp((int)IStandard->base.pIF->pDynamicParams->conRenderOptions.lightComplexity, 0, 2);
 }
-
+// Deletes the camera menu with everything in it.
 TCameraCheatDisplay::~TCameraCheatDisplay() // FUNCTION: SHH 0x1011aa60
 {
 	m_pCameraMenu->DeleteAllElements();
 	delete m_pCameraMenu;
 }
-
+// Uses the punch command to raise a value and the kick command to lower it.
 TCameraCheatDisplay::TCameraCheatDisplayEditElement::TCameraCheatDisplayEditElement(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1011aaf0
 	: TI_C_D_D_ElementEdit(pMaster), m_valueTickUpCommands(pMaster), m_valueTickDownCommands(pMaster)
 {
@@ -542,7 +542,7 @@ TCameraCheatDisplay::TCameraCheatDisplayEditElement::TCameraCheatDisplayEditElem
 	m_valueTickDownCommands.AddCommand(5);
 	m_valueTickUpCommands.AddCommand(4);
 }
-
+// Raises or lowers the selected value each time punch or kick is pressed while the element has the focus.
 void TCameraCheatDisplay::TCameraCheatDisplayEditElement::Tick() // FUNCTION: SHH 0x1011ac00
 {
 	TI_C_D_D_ElementEdit::Tick();
@@ -558,7 +558,7 @@ void TCameraCheatDisplay::TCameraCheatDisplayEditElement::Tick() // FUNCTION: SH
 	}
 }
 
-
+// Puts the player in physics debug mode and locks the player's normal input.
 bool TPhysicsCheatDisplay::Init() // FUNCTION: SHH 0x1011ac80
 {
 	ICharacter* unk1 = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -570,7 +570,7 @@ bool TPhysicsCheatDisplay::Init() // FUNCTION: SHH 0x1011ac80
 	}
 	return true;
 }
-
+// Takes the player out of physics debug mode and unlocks the input.
 void TPhysicsCheatDisplay::EndDisplay() // FUNCTION: SHH 0x1011ace0
 {
 	ICharacter* unk1 = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -581,72 +581,72 @@ void TPhysicsCheatDisplay::EndDisplay() // FUNCTION: SHH 0x1011ace0
 		TControllerCheatDisplay::Instance()->m_bPhysicsCheatActive = false;
 	}
 }
-
+// Names the cheat "Physics Cheat".
 TPhysicsCheatDisplay::TPhysicsCheatDisplay() // FUNCTION: SHH 0x1011ad40
 {
 	m_name.Set("Physics Cheat");
 }
-
+// Kills the active enemies after 2 seconds (allies too if debugKillAllies is set). Returns false to stay off.
 bool TKillAllCheatDisplay::Init() // FUNCTION: SHH 0x1011ada0
 {
 	gGame->KillAllVisibleCharacters();
 	return false;
 }
-
+// Names the cheat "Kill All".
 TKillAllCheatDisplay::TKillAllCheatDisplay() // FUNCTION: SHH 0x1011adc0
 {
 	m_name.Set("Kill All");
 }
-
+// Names the cheat "Kill Nearest Character".
 TKillNearestCheatDisplay::TKillNearestCheatDisplay() // FUNCTION: SHH 0x1011ae20
 {
 	m_name.Set("Kill Nearest Character");
 }
-
+// Removes the enemy nearest to the camera. Returns false, so the cheat does not stay switched on.
 bool TKillNearestCheatDisplay::Init() // FUNCTION: SHH 0x1011ae80
 {
 	gGame->KillNearestCharacterToCamera(true);
 	return false;
 }
-
+// Names the cheat "Kill All But Nearest".
 TKillAllButNearestCheatDisplay::TKillAllButNearestCheatDisplay() // FUNCTION: SHH 0x1011aea0
 {
 	m_name.Set("Kill All But Nearest");
 }
-
+// Kills everyone except the player and the nearest enemy. Returns false, so the cheat does not stay on.
 bool TKillAllButNearestCheatDisplay::Init() // FUNCTION: SHH 0x1011af00
 {
 	gGame->KillAllButNearestCharacterToPlayer();
 	return false;
 }
-
+// Names the cheat "God Mode".
 TGodModeCheatDisplay::TGodModeCheatDisplay() // FUNCTION: SHH 0x1011af20
 {
 	m_name.Set("God Mode");
 }
-
+// Turns on god mode.
 bool TGodModeCheatDisplay::Init() // FUNCTION: SHH 0x1011af80
 {
 	IStandard->base.pIF->pDynamicParams->godMode = true;
 	return true;
 }
-
+// Turns off god mode.
 void TGodModeCheatDisplay::EndDisplay() // FUNCTION: SHH 0x1011afa0
 {
 	IStandard->base.pIF->pDynamicParams->godMode = false;
 }
-
+// Names the cheat "Pause Game".
 TPauseCheatDisplay::TPauseCheatDisplay() // FUNCTION: SHH 0x1011afc0
 {
 	m_name.Set("Pause Game");
 }
-
+// Freezes the game time.
 bool TPauseCheatDisplay::Init() // FUNCTION: SHH 0x1011b020
 {
 	gGame->m_pManagerTime->SetFrozen(true);
 	return true;
 }
-
+// Lets the game time run again.
 void TPauseCheatDisplay::EndDisplay() // FUNCTION: SHH 0x1011b040
 {
 	gGame->m_pManagerTime->SetFrozen(false);

@@ -4,7 +4,7 @@
 #include "StdColor.h"
 #include "StdMathVector.h"
 #include "StdNormal.h"
-
+// One particle: position, velocity, colour, size, rotation, texture frame and age.
 struct TParticle
 {
 	TVectorP wsPt;
@@ -21,14 +21,14 @@ struct TParticle
 	unsigned char wsFrame;
 	unsigned char flags;
 	unsigned short indexNext;
-
+	// Starts without a link to a next particle; the other values are not set.
 	TParticle() : indexNext(0xffff) {} // FUNCTION: SHH 0x11009270
 	void SetNextIndex(unsigned short next) { indexNext = next; }
 	unsigned short GetNextIndex();
 	virtual TParticle* Next() { return 0; } // FUNCTION: SHH 0x1021c620
 	virtual TParticle* GetPoolPointer() const { return 0; } // FUNCTION: SHH 0x1021c630
 };
-
+// Block of 32 particles, linked into the particle list of one effect or into the free list.
 struct TParticlePage
 {
 	enum { PARTICLES_PER_PAGE = 32 }; // Inferred name for the number of particles in a page.
@@ -64,7 +64,7 @@ struct TParticleStream
 
 	void Set(const TParticle& p); // rndparticle.h:173
 };
-
+// Packs a particle into the vertex format. Only the direction of the velocity is kept, not the speed.
 inline void TParticleStream::Set(const TParticle& p)
 {
 	TVectorP v(p.wsVel);
@@ -83,7 +83,7 @@ inline void TParticleStream::Set(const TParticle& p)
 
 struct TRndTexture;
 struct TRndParticleGeom;
-
+// Settings for drawing one batch of particles: textures, blending, tints, flags and geometry.
 struct TParticleRenderAttributes
 {
 	unsigned int m_AlignMode;

@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// A normal-mapped surface with three diffuse textures, each laid over the one before by its own alpha.
 struct TRndMaterial_TripleTexturedNormalMap : public TRndMaterial
 {
 private:
@@ -34,7 +34,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_TripleTexturedNormalMap::GetVersion() { return 1; } // FUNCTION: SHH 0x110d9260
 
 #endif

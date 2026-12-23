@@ -31,12 +31,12 @@
 
 
 
-
+// Creates the action that waits for a turn in a melee; its planner conditions are set in InitAction().
 TAIActionAttackMeleeWait::TAIActionAttackMeleeWait() // FUNCTION: SHH 0x10678120
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionAttackMeleeWait::~TAIActionAttackMeleeWait() // FUNCTION: SHH 0x10678140
 {
 
@@ -50,7 +50,7 @@ TAIActionAttackMeleeWait::~TAIActionAttackMeleeWait() // FUNCTION: SHH 0x1067814
 
 
 
-
+// Offers waiting for a turn in a melee fight to the planner as a way to kill a target that is still alive.
 void TAIActionAttackMeleeWait::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10678160
 {
 	Parent::InitAction(pActionRecord);
@@ -76,8 +76,8 @@ void TAIActionAttackMeleeWait::InitAction(TAIDB_ActionRecord* pActionRecord) // 
 
 
 
-
-
+// Circles the target between the AI's inner and outer waiting distance. Unlike the attack, it announces that
+// this AI is stalking nobody. Also informs the containment region.
 void TAIActionAttackMeleeWait::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x106781a0
 {
 	TAITools::HandleAIInCombat(pAI);
@@ -106,9 +106,9 @@ void TAIActionAttackMeleeWait::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-
-
-
+// Allows waiting if the AI has a character target that it can walk to, has no permission to attack in melee at
+// the moment, and is within 1.2 times its outer waiting distance. Never allowed in a cutscene that forbids
+// combat.
 bool TAIActionAttackMeleeWait::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10678250
 {
 
@@ -170,8 +170,8 @@ bool TAIActionAttackMeleeWait::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-
-
+// Keeps the AI waiting until it gets permission to attack in melee, loses its target, can no longer walk to it,
+// or is farther away than 1.2 times the outer waiting distance.
 bool TAIActionAttackMeleeWait::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10678380
 {
 	if (!Parent::ValidateAction(pAI))
@@ -220,7 +220,7 @@ bool TAIActionAttackMeleeWait::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10678
 
 
 
-
+// Returns true once the stalk state reports that it is complete.
 bool TAIActionAttackMeleeWait::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10678460
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Stalk);
@@ -241,7 +241,7 @@ bool TAIActionAttackMeleeWait::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-
+// Leaves the stalk state and announces that this AI is not stalking anyone.
 void TAIActionAttackMeleeWait::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106784a0
 {
 	Parent::DeactivateAction(pAI);
@@ -263,14 +263,14 @@ void TAIActionAttackMeleeWait::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-
+// Offers a "TNT" dialog line at every update while the AI waits.
 bool TAIActionAttackMeleeWait::UpdateAction(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x106784e0
 {
 	Parent::UpdateAction(pAI, fElapsed);
 	TAITools::OfferDialog(pAI, "TNT");
 	return true;
 }
-
+// Shows the standard action text and which side of the target this AI has claimed.
 void TAIActionAttackMeleeWait::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10678520
 {
 	Parent::DebugText(debugText, pAI);

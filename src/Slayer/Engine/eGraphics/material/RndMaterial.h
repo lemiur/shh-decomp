@@ -8,7 +8,7 @@
 #include "../../../Standard/StdIDString.hpp"
 #include "StdGlobalResource.h"
 #include "Scene/RndScene.h"
-
+// The material classes; gpMaterialTypeStrings holds the name of each one as used in material files.
 enum TRndMaterialType {
 	RND_MATERIAL_NONE = 0,
 	RND_MATERIAL_IMM = 1,
@@ -50,7 +50,7 @@ enum TRndMaterialType {
 	RND_MATERIAL_NUMTYPES = 37,
 }; // sizeof 0x4
 extern const char* gpMaterialTypeStrings[RND_MATERIAL_NUMTYPES];
-
+// How texture coordinates outside the range 0 to 1 are treated.
 enum TRndUVAddressType {
 	RND_UVADDRESS_WRAP = 0,
 	RND_UVADDRESS_CLAMP = 1,
@@ -342,7 +342,7 @@ private: friend struct TRndImm;
 	virtual void Render(TRndRenderable*) = 0; // vtbl slot 6
 	virtual void Enable() = 0; // vtbl slot 7
 }; // sizeof 0x94
-
+// Returns the texture in the given slot; asserts if the material has no such slot.
 inline TResource<TRndTexture>& TRndMaterial::GetTexture(unsigned short textureIdx) const // FUNCTION: SHH 0x102e1e70
 {
 	ASSERTMSG(textureIdx < m_numTextures, TString("Out of range texture slot while trying to get texture"));
@@ -350,13 +350,13 @@ inline TResource<TRndTexture>& TRndMaterial::GetTexture(unsigned short textureId
 }
 
 
-
+// Replaces the texture in the given slot; asserts if the material has no such slot.
 inline void TRndMaterial::SetTexture(unsigned short textureIdx, TResource<TRndTexture> pTexture) // FUNCTION: SHH 0x103835d0
 {
 	ASSERTMSG(textureIdx < m_numTextures, TString("Out of range texture slot while trying to set texture"));
 	m_pTextures[textureIdx] = pTexture;
 }
-
+// Allocates empty texture slots with wrapping address modes. Does nothing for 0; old slots are not freed.
 inline void TRndMaterial::SetNumTextures(unsigned short numTextures)
 {
 	if (numTextures)

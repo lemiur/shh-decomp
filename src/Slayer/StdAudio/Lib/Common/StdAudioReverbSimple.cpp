@@ -25,7 +25,7 @@ const float s_DefaultWetness = 0.2f;
 
 
 
-
+// Starts with a wetness of 0.2 and a delay line of 593 samples.
 StdAudio::StdAudioReverbSimple::StdAudioReverbSimple() // FUNCTION: SHH 0x10c5a110
 {
 	m_fWetness = s_DefaultWetness;
@@ -49,7 +49,7 @@ StdAudio::StdAudioReverbSimple::StdAudioReverbSimple() // FUNCTION: SHH 0x10c5a1
 
 
 
-
+// Frees the delay line.
 StdAudio::StdAudioReverbSimple::~StdAudioReverbSimple() // FUNCTION: SHH 0x10c5a200
 {
 	if (m_pbfDelayLine)
@@ -58,8 +58,8 @@ StdAudio::StdAudioReverbSimple::~StdAudioReverbSimple() // FUNCTION: SHH 0x10c5a
 
 
 
-
-
+// Sets the length of the echo in samples; a different length also clears the delay line. Locks the reverb and
+// never unlocks it.
 StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::SetDelayLineLength(int nDelayLineLength) // FUNCTION: SHH 0x10c5a2e0
 {
 	// BUG: the original leaves the item locked after resizing its delay line.
@@ -71,12 +71,12 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::SetDelayLineLength(int nDelay
 
 
 }
-
+// Returns the length of the echo in samples.
 int StdAudio::StdAudioReverbSimple::GetDelayLineLength() // FUNCTION: SHH 0x10c5a320
 {
 	return m_nDelayLineLength;
 }
-
+// Caches the input patch and the wetness control patch. Fails without an input patch.
 StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::Attach() // FUNCTION: SHH 0x10c5a340
 {
 	m_ppfInput = CacheInputPatch<StdAudioPatchFloat>("Input");
@@ -92,14 +92,14 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::Attach() // FUNCTION: SHH 0x1
 
 
 
-
+// Forgets the input and wetness patches and detaches the pipe.
 StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::Detach() // FUNCTION: SHH 0x10c5a3c0
 {
 	m_ppfWetness = 0;
 	m_ppfInput = 0;
 	return StdAudioPipe::Detach();
 }
-
+// Adds the input and its echo to the output. Wetness sets how much of the echo is fed back to repeat.
 StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c5a3f0
 {
 	unsigned int nRequestedSamples = DetermineFramesToProcess(timeToWork);
@@ -298,8 +298,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::Heartbeat(const double& timeT
 
 
 
-
-
+// Creates the input patch and the wetness control patch. If the wetness patch cannot be created, it still
+// returns SA_ERROR_OK.
 StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::CreatePatches() // FUNCTION: SHH 0x10c5a830
 {
 	SA_ERROR error = StdAudioPipe::CreatePatches();
@@ -322,7 +322,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::CreatePatches() // FUNCTION: 
 
 
 
-
+// Creates the usual plugs and a control plug for the wetness.
 StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::CreatePlugs() // FUNCTION: SHH 0x10c5a8b0
 {
 	SA_ERROR error = StdAudioPipe::CreatePlugs();
@@ -342,7 +342,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbSimple::CreatePlugs() // FUNCTION: SH
 
 
 
-
+// Serializes the delay length and the wetness, and resizes the delay line after reading.
 void StdAudio::StdAudioReverbSimple::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5a920 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
@@ -352,8 +352,8 @@ void StdAudio::StdAudioReverbSimple::XML_Serialize(TXMLPropertyFormatter& f) // 
 		SetDelayLineLength(m_nDelayLineLength);
 }
 
-
-
+// Serializes the delay length and the wetness, and resizes the delay line after reading. Text output leaves out
+// settings that still have their default.
 void StdAudio::StdAudioReverbSimple::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5a9b0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
@@ -366,8 +366,8 @@ void StdAudio::StdAudioReverbSimple::SerializeProperties(TXMLPropertyFormatter& 
 }
 
 
-
-
+// Loads the delay length and the wetness from packed data and resizes the delay line. Returns the number of
+// bytes read.
 long StdAudio::StdAudioReverbSimple::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c5aad0
 {
 	const unsigned int* pDelayLineLength = reinterpret_cast<const unsigned int*>(pProperties);
@@ -387,8 +387,8 @@ long StdAudio::StdAudioReverbSimple::SetProperties(const char* pProperties) // F
 
 
 
-
-
+// Writes the delay length and the wetness as packed data, byte-swapped if asked, and returns the number of
+// bytes written.
 long StdAudio::StdAudioReverbSimple::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c5ab20
 {
 	unsigned long* pDelayLength = reinterpret_cast<unsigned long*>(pProperties);

@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// A normal-mapped surface with a cube map reflection, lit through two BRDF lookup textures.
 struct TRndMaterial_ReflCubeNormalMapWithBRDF : public TRndMaterial
 {
 private:
@@ -34,7 +34,7 @@ public:
 
 
 
-
+// Returns 2, the version number of this material class. Version 2 added the dynamic cube map setting.
 inline unsigned int TRndMaterial_ReflCubeNormalMapWithBRDF::GetVersion() { return 2; } // FUNCTION: SHH 0x110cd2b0
 
 #endif

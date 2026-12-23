@@ -33,12 +33,12 @@
 
 
 
-
+// Creates the action that walks to a disturbance; its effect is set in InitAction().
 TAIActionGotoDisturbance::TAIActionGotoDisturbance() // FUNCTION: SHH 0x1067b410
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionGotoDisturbance::~TAIActionGotoDisturbance() // FUNCTION: SHH 0x1067b430
 {
 
@@ -51,7 +51,7 @@ TAIActionGotoDisturbance::~TAIActionGotoDisturbance() // FUNCTION: SHH 0x1067b43
 
 
 
-
+// Offers this action to the planner as a way to survey the area.
 void TAIActionGotoDisturbance::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067b450
 {
 	Parent::InitAction(pActionRecord);
@@ -77,7 +77,7 @@ void TAIActionGotoDisturbance::InitAction(TAIDB_ActionRecord* pActionRecord) // 
 
 
 
-
+// Asks for a loaded weapon first if the AI has a ranged weapon in hand and the target is one to attack.
 void TAIActionGotoDisturbance::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067b480
 {
 	Parent::SetDynPlanWSPreconditions(pAI, worldStateGoal);
@@ -96,14 +96,14 @@ void TAIActionGotoDisturbance::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState
 
 
 
-
+// Returns how close the AI must get to a disturbance: four times its bounding radius, but at least 48 units.
 float GetDisturbanceDistanceThreshold(TAI* pAI) // FUNCTION: SHH 0x1067b500
 {
 	float fThreshold = (MMax((float)(pAI->m_pCharacter->GetPrimaryBoundRadius() * 4.0), 48.0f));
 	return fThreshold;
 
 }
-
+// Jogs to the remembered position of the disturbance, or else to its source. Runs the standard start twice.
 void TAIActionGotoDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067b570
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -136,7 +136,7 @@ void TAIActionGotoDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 	Parent::ActivateAction(pAI, worldState);
 }
-
+// Stops the movement, even if the AI has not arrived yet.
 void TAIActionGotoDisturbance::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067b720
 {
 
@@ -156,8 +156,8 @@ void TAIActionGotoDisturbance::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-
-
+// Allows the action if the AI's target is a disturbance that is not close by yet and can be reached inside any
+// containment region. An AI that waits at an ambush point stays there.
 bool TAIActionGotoDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067b760
 {
 
@@ -228,7 +228,7 @@ bool TAIActionGotoDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-
+// Stops the action if the movement fails or the AI's target is no longer a disturbance.
 bool TAIActionGotoDisturbance::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067ba30
 {
 	if (!Parent::ValidateAction(pAI))
@@ -261,8 +261,8 @@ bool TAIActionGotoDisturbance::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067b
 
 
 
-
-
+// Returns true once the AI has arrived or is no longer moving there. The disturbance is then forgotten, so that
+// it is not investigated again.
 bool TAIActionGotoDisturbance::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067ba90
 {
 	if (StateComplete(pAI, STATE_Goto))

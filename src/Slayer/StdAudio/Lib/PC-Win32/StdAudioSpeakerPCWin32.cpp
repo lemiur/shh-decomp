@@ -23,17 +23,17 @@ StdAudioSpeakerPCWin32::StdAudioSpeakerPCWin32() // FUNCTION: SHH 0x10c7e080
 	SetupPatches();
 	SetupXAudio();
 }
-
+// Shuts down the XAudio2 engine.
 StdAudioSpeakerPCWin32::~StdAudioSpeakerPCWin32() // FUNCTION: SHH 0x10c7e160
 {
 	TeardownXAudio();
 }
-
+// Always returns 6, for 5.1 sound, whatever the audio device can play.
 unsigned int StdAudioSpeakerPCWin32::GetPreferredChannels() const // FUNCTION: SHH 0x10c7e1f0
 {
 	return 6;
 }
-
+// Opens the default game audio device and starts one voice each for mono, stereo and 5.1 sound.
 SA_ERROR StdAudioSpeakerPCWin32::SetupXAudio() // FUNCTION: SHH 0x10c7e200
 {
 	m_pXAudio2 = 0;
@@ -240,7 +240,7 @@ SA_ERROR StdAudioSpeakerPCWin32::SetupXAudio() // FUNCTION: SHH 0x10c7e200
 
 	return SA_ERROR_OK;
 }
-
+// Returns how full the queue of 5.1 buffers is: 0 is empty and 127 is full, despite the function's name.
 unsigned int StdAudioSpeakerPCWin32::GetHunger() // FUNCTION: SHH 0x10c7e710
 {
 	unsigned int nChannels = GetPreferredChannels();
@@ -248,7 +248,7 @@ unsigned int StdAudioSpeakerPCWin32::GetHunger() // FUNCTION: SHH 0x10c7e710
 	unsigned int nHunger = (nPending * 127) / m_nOutstandingBuffers;
 	return nHunger;
 }
-
+// Returns true if the 5.1 queue is nearly empty. If that keeps happening, allows more buffers, up to 64.
 bool StdAudioSpeakerPCWin32::HandleXAudioSkip() // FUNCTION: SHH 0x10c7e760
 {
 	if (!m_pXAudio2)
@@ -291,7 +291,7 @@ bool StdAudioSpeakerPCWin32::HandleXAudioSkip() // FUNCTION: SHH 0x10c7e760
 	m_nLastGlitchCount = m_PerformanceData.GlitchesSinceEngineStarted;
 	return true;
 }
-
+// Forgets all voices and releases the XAudio2 engine.
 SA_ERROR StdAudioSpeakerPCWin32::TeardownXAudio() // FUNCTION: SHH 0x10c7e920
 {
 	const unsigned int* pChannels = saiLegalChannels;
@@ -309,7 +309,7 @@ SA_ERROR StdAudioSpeakerPCWin32::TeardownXAudio() // FUNCTION: SHH 0x10c7e920
 	m_pXAudio2 = 0;
 	return SA_ERROR_OK;
 }
-
+// Sends waiting mono, stereo and 5.1 sound to the device. Returns the last error of the three, if any.
 SA_ERROR StdAudioSpeakerPCWin32::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c7e9c0
 {
 	const unsigned int* pnChannel = saiLegalChannels;
@@ -325,7 +325,7 @@ SA_ERROR StdAudioSpeakerPCWin32::Heartbeat(const double& timeToWork) // FUNCTION
 
 	return eLastError;
 }
-
+// Copies the next block of one input to its voice, unless enough buffers are already queued there.
 SA_ERROR StdAudioSpeakerPCWin32::HeartbeatPatch(const double& timeToWork, StdAudioPatchFloat* pPatch, unsigned int nChannels) // FUNCTION: SHH 0x10c7ea40
 {
 	if (!pPatch)

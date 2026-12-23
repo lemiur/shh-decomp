@@ -19,7 +19,7 @@
 
 
 
-
+// Starts with white diffuse and specular multipliers.
 TRndMaterial_BRDF::TRndMaterial_BRDF() // FUNCTION: SHH 0x1107e390
 {
 	m_type = RND_MATERIAL_BRDF;
@@ -33,14 +33,14 @@ TRndMaterial_BRDF::TRndMaterial_BRDF() // FUNCTION: SHH 0x1107e390
 
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_BRDF::~TRndMaterial_BRDF() // FUNCTION: SHH 0x1107e4e0
 {
 }
 
 
 
-
+// Loads the "M_BRDF" shader variants on the first call; later calls only add a reference.
 void TRndMaterial_BRDF::LoadShaders() // FUNCTION: SHH 0x1107e500
 {
 	LoadMaterialShaders("M_BRDF");
@@ -48,14 +48,14 @@ void TRndMaterial_BRDF::LoadShaders() // FUNCTION: SHH 0x1107e500
 
 
 
-
+// Drops one reference to the BRDF shaders and releases them with the last one.
 void TRndMaterial_BRDF::UnloadShaders() // FUNCTION: SHH 0x1107f0b0
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common settings and then the diffuse color, specular color and parallax scale. The alpha of both
+// colors is forced to 1.
 void TRndMaterial_BRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x1107f2b0
 {
 
@@ -75,9 +75,9 @@ void TRndMaterial_BRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) 
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-
-
-
+// Makes this the active material. The normal pass gets the diffuse and specular maps, the two BRDF lookup
+// textures and the color multipliers; other passes get the shadow and depth constants, plus the diffuse map if
+// they alpha test.
 void TRndMaterial_BRDF::Enable() // FUNCTION: SHH 0x1107f410
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -131,18 +131,18 @@ void TRndMaterial_BRDF::Enable() // FUNCTION: SHH 0x1107f410
 
 
 
-
+// Sets the object's opaque and depth pre-pass flags to suit this material.
 void TRndMaterial_BRDF::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1107f7a0
 {
 	AttachCommonToRenderable(pRenderable);
 }
 
 
-
+// Does nothing; the flags that AttachToRenderable() set stay on the object.
 void TRndMaterial_BRDF::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1107f7c0
 {
 }
-
+// Applies the object's hints (ambient light, tint, UV changes, texture) and returns the light counts to use.
 inline void TRndMaterial_BRDF::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x11080a50
 {
 #include "RndVisualHintProcess.hpp"
@@ -151,8 +151,8 @@ inline void TRndMaterial_BRDF::ProcessVisualHints(TRndRenderable* pRenderable, b
 
 
 
-
-
+// Draws an object with this material in the current render pass. In the normal pass, the object's visual hints
+// and its lightmap are applied first; debug settings can cancel the drawing.
 void TRndMaterial_BRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1107f7d0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();
@@ -238,8 +238,8 @@ void TRndMaterial_BRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Binds the shadow map of the static objects without filtering, so that a dynamic shadow pass can compare
+// against it. Binds nothing in the null shadow map debug mode.
 inline void TRndMaterial::SetStaticShadowmap(unsigned int textureID, TRndTexture* pTexture) // FUNCTION: SHH 0x11080720
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NULLSHADOWMAPS))

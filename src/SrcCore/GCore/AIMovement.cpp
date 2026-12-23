@@ -95,7 +95,7 @@ const char* s_moveStateValues[] = { "Unset", "Set", "Done", 0 }; const char* s_f
 
 
 
-
+// Starts without a destination and registers to be told when the AI database is reloaded.
 TAIMovement::TAIMovement() : m_pAI(0), m_eState(MOVESTATE_Unset), m_bTrackNodePassing(false), m_bIsOverriden(false), m_bIsDestBypassed(false), m_bInvalidateMovement(false), m_bUsingSpline(false), m_fSpline_DotCompareForTBoost(0.0f), m_fSpline_TBoostBySampleFactor(0.0f), m_fSpline_SampleSizeInchesPerFoot(0.0f), m_fSpline_TanOffsetPerFootPerSecond(0.0f), m_fSpline_EndTangentLengthFraction(0.0f), m_fSpline_StartTangentLengthFraction(0.0f), m_fSpline_MaxTangentDistance(0.0f), m_fStuckTime(0.0f), m_nFramesAboveSplineMax(0) // FUNCTION: SHH 0x10696540
 {
 
@@ -109,7 +109,7 @@ TAIMovement::TAIMovement() : m_pAI(0), m_eState(MOVESTATE_Unset), m_bTrackNodePa
 	TAIDatabaseMgr::GetInstance()->RegisterNotifyOnRefresh(this);
 
 }
-
+// Stops listening for reloads of the AI database and deletes the movement controllers.
 TAIMovement::~TAIMovement() // FUNCTION: SHH 0x10696800
 {
 	TAIDatabaseMgr::GetInstance()->UnRegisterNotifyOnRefresh(this);
@@ -124,7 +124,7 @@ TAIMovement::~TAIMovement() // FUNCTION: SHH 0x10696800
 
 
 
-
+// Deletes the movement controllers that run before and after the normal movement.
 void TAIMovement::DeleteMovementControllers() // FUNCTION: SHH 0x10696890
 {
 	TAIMovementControllerBase** ppController;
@@ -147,7 +147,7 @@ void TAIMovement::DeleteMovementControllers() // FUNCTION: SHH 0x10696890
 
 
 
-
+// Sets the AI to move, reads its movement settings and creates its movement controllers. Always returns true.
 bool TAIMovement::Initialize(TAI* pAI) // FUNCTION: SHH 0x106969a0
 {
 	m_pAI = pAI;
@@ -157,7 +157,7 @@ bool TAIMovement::Initialize(TAI* pAI) // FUNCTION: SHH 0x106969a0
 	SetupControllers();
 	return true;
 }
-
+// Does nothing: the destructor does the cleanup.
 void TAIMovement::Terminate() // FUNCTION: SHH 0x106969d0
 {
 
@@ -170,7 +170,7 @@ void TAIMovement::Terminate() // FUNCTION: SHH 0x106969d0
 
 
 
-
+// Copies the settings for curved paths from the AI's attributes.
 void TAIMovement::UpdateConstants() // FUNCTION: SHH 0x106969e0
 {
 	m_fSpline_DotCompareForTBoost = m_pAI->GetAttributes()->Get_SplineNav_DotCompareForTBoost();
@@ -182,7 +182,7 @@ void TAIMovement::UpdateConstants() // FUNCTION: SHH 0x106969e0
 	m_fSpline_StartTangentLengthFraction = m_pAI->GetAttributes()->Get_SplineGen_StartTangentLengthFraction();
 	m_fSpline_MaxTangentDistance = m_pAI->GetAttributes()->Get_SplineGen_MaxTanDistance();
 }
-
+// Reads the settings again and creates new movement controllers after the AI database has been reloaded.
 void TAIMovement::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10696b30
 {
 	UpdateConstants();
@@ -195,8 +195,8 @@ void TAIMovement::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10696b30
 
 
 
-
-
+// Starts moving to a position, along a curve if that is allowed here and in the AI's attributes. If the
+// position differs from the current destination, the old movement is dropped first.
 void TAIMovement::SetMovementDest(const TVector& vDest, bool bAllowSplines) // FUNCTION: SHH 0x10696b50
 {
 	if (vDest != m_vDest)
@@ -229,8 +229,8 @@ void TAIMovement::SetMovementDest(const TVector& vDest, bool bAllowSplines) // F
 
 
 
-
-
+// Forgets the destination and how long the AI has been stuck. The movement counts as unset until a new
+// destination is given.
 void TAIMovement::ClearMovement() // FUNCTION: SHH 0x10696c50
 {
 	m_vDest.Set(0.0f, 0.0f, 0.0f);
@@ -249,7 +249,7 @@ void TAIMovement::ClearMovement() // FUNCTION: SHH 0x10696c50
 
 
 
-
+// Marks the destination as reached and asks for the next step of the path.
 void TAIMovement::SetMovementDone() // FUNCTION: SHH 0x10696ce0
 {
 	ClearMovement();
@@ -265,7 +265,7 @@ void TAIMovement::SetMovementDone() // FUNCTION: SHH 0x10696ce0
 
 
 
-
+// Returns true if the AI is within fUnitsThreshold of a position. A small height difference does not count.
 bool TAIMovement::IsAtDest(const TVector& vDest, float fUnitsThreshold) // FUNCTION: SHH 0x10696d20
 {
 	if (TAITools::DistanceWithinThreshold(m_pAI, m_pAI->GetPosition(), vDest, fUnitsThreshold))
@@ -280,10 +280,10 @@ bool TAIMovement::IsAtDest(const TVector& vDest, float fUnitsThreshold) // FUNCT
 
 
 
-
-
-
-
+// Works out which way the AI moves and faces in this frame. Bypass controllers run first and can replace the
+// normal movement and the other controllers; post controllers run after it. When one has taken over, only a
+// bypass controller with a higher weight can still act. Once the destination is no longer overridden, the AI
+// looks for a new path.
 void TAIMovement::CalculateMovement() // FUNCTION: SHH 0x10696d60
 {
 	if (TAITools::GetLastDelta() > m_pAI->GetAttributes()->Get_Nav_AllowSplineElapsedMax())
@@ -430,7 +430,7 @@ void TAIMovement::CalculateMovement() // FUNCTION: SHH 0x10696d60
 
 
 
-
+// Returns the average of the AI's last four movement directions, as a vector of length 1.
 void TAIMovement::CalculateDirectionAverage(TVector& vDir) // FUNCTION: SHH 0x10697240
 {
 	TVector vAvg(TVector::ZERO);
@@ -447,9 +447,9 @@ void TAIMovement::CalculateDirectionAverage(TVector& vDir) // FUNCTION: SHH 0x10
 
 
 
-
-
-
+// Sets the movement direction toward the destination. Returns false if there is nowhere to go, or if the
+// destination is within 24 units along the ground but too far above or below. An AI that has hardly moved for 2
+// seconds drops the movement and looks for a new path.
 bool TAIMovement::ConductMovement() // FUNCTION: SHH 0x106972e0
 {
 	m_pAI->GetBrain()->Set_MovementDir(TVector(0.0f, 0.0f, 0.0f));
@@ -515,7 +515,7 @@ bool TAIMovement::ConductMovement() // FUNCTION: SHH 0x106972e0
 
 
 
-
+// Does nothing.
 void TAIMovement::UpdateMovementStatus() // FUNCTION: SHH 0x10697660
 {
 
@@ -551,7 +551,7 @@ void TAIMovement::UpdateMovementStatus() // FUNCTION: SHH 0x10697660
 
 
 
-
+// Moves the AI in a straight line toward its destination.
 void TAIMovement::CalculateStickInput_Standard() // FUNCTION: SHH 0x10697670
 {
 	const TVector& vDest = m_vDest;
@@ -569,9 +569,9 @@ void TAIMovement::CalculateStickInput_Standard() // FUNCTION: SHH 0x10697670
 
 
 
-
-
-
+// Moves the AI along its curve by aiming at a point a little ahead of it. If the AI is not facing that way, the
+// point is moved further ahead. The movement ends once the AI is up to 10 percent further from the start than
+// the end point is.
 void TAIMovement::CalculateStickInput_Spline() // FUNCTION: SHH 0x106977a0
 {
 
@@ -659,8 +659,8 @@ void TAIMovement::CalculateStickInput_Spline() // FUNCTION: SHH 0x106977a0
 
 
 
-
-
+// Sets the direction that the AI should face: a direction, a position, an object or the facing of a hint.
+// Returns false if the AI has nothing to face.
 bool TAIMovement::ConductFacing() // FUNCTION: SHH 0x106982b0
 {
 	m_vFaceDir.Zero();
@@ -689,7 +689,7 @@ bool TAIMovement::ConductFacing() // FUNCTION: SHH 0x106982b0
 
 
 
-
+// Turns the AI toward a position. Always returns true.
 bool TAIMovement::FacePos(const TVector& vTargetPos) // FUNCTION: SHH 0x106983d0 // Compare the aligned direction temporary and call.
 {
 
@@ -708,7 +708,7 @@ bool TAIMovement::FacePos(const TVector& vTargetPos) // FUNCTION: SHH 0x106983d0
 
 
 
-
+// Turns the AI toward a direction, flattened onto its ground plane. Always returns true.
 bool TAIMovement::FaceDir(const TVector& vDir) // FUNCTION: SHH 0x10698410 // Compare the projection and normalization sequence.
 {
 	m_vFaceDir = vDir;
@@ -725,7 +725,7 @@ bool TAIMovement::FaceDir(const TVector& vDir) // FUNCTION: SHH 0x10698410 // Co
 
 
 
-
+// Turns the AI toward an object. Returns false if the object does not exist.
 bool TAIMovement::FaceObject(unsigned int hObj) // FUNCTION: SHH 0x10698470 // Compare the aligned position local and failure branch.
 {
 	TVector vPos;
@@ -746,7 +746,7 @@ bool TAIMovement::FaceObject(unsigned int hObj) // FUNCTION: SHH 0x10698470 // C
 
 
 
-
+// Turns the AI in the direction that a hint faces. Always returns false, even if it worked.
 bool TAIMovement::FaceHintFacing(unsigned int hHint) // FUNCTION: SHH 0x106984b0
 {
 	IAIHint* pHint = (IAIHint*)TGO::GetObject(hHint, false);
@@ -771,8 +771,8 @@ bool TAIMovement::FaceHintFacing(unsigned int hHint) // FUNCTION: SHH 0x106984b0
 
 
 
-
-
+// Looks up the position of an object by its ID. Returns false, and leaves vPos alone, if there is no such
+// object.
 bool TAIMovement::GetObjectPosition(unsigned int hObject, TVector& vPos) // FUNCTION: SHH 0x10698580 // Verify the lookup and inlined position copy.
 {
 	IObject* pObject = TGO::GetObject(hObject, false);
@@ -791,8 +791,8 @@ bool TAIMovement::GetObjectPosition(unsigned int hObject, TVector& vPos) // FUNC
 
 
 
-
-
+// Returns true if the AI has a destination and its navigation status is not unset. A failed or completed
+// navigation counts too.
 bool TAIMovement::IsMoving() // FUNCTION: SHH 0x106985d0
 {
 
@@ -828,9 +828,9 @@ bool TAIMovement::IsMoving() // FUNCTION: SHH 0x106985d0
 
 
 
-
-
-
+// Builds the curve from the AI to its destination. It starts in the direction in which the AI has been moving
+// and, if the path goes on, ends heading for the next path node. Faster movement makes wider curves. A control
+// point that would leave its nav mesh face is usually pulled back to the edge.
 void TAIMovement::GenerateSpline() // FUNCTION: SHH 0x10698610
 {
 
@@ -1002,8 +1002,8 @@ void TAIMovement::GenerateSpline() // FUNCTION: SHH 0x10698610
 
 
 
-
-
+// Finds where a line crosses an edge of a nav mesh face, not counting pIgnoreEdge. Returns false if it crosses
+// none; otherwise vIntersectPos is the crossing point.
 bool TAIMovement::FaceUtils_IntersectFaceEdges(const TVector& vStart, const TVector& vEnd, TNMFaceLocater face, TNMEdge* pIgnoreEdge, TVector& vIntersectPos) // FUNCTION: SHH 0x106994d0
 {
 	if (!face.IsValid())
@@ -1062,8 +1062,8 @@ bool TAIMovement::FaceUtils_IntersectFaceEdges(const TVector& vStart, const TVec
 
 
 
-
-
+// Returns the nav mesh face that the edges of two path nodes have in common, or an invalid face if there is
+// none.
 TNMFaceLocater TAIMovement::GetSharedFace(TNM_PathNode* pNode1, TNM_PathNode* pNode2) // FUNCTION: SHH 0x10699810
 {
 	ASSERT(pNode1);
@@ -1082,7 +1082,7 @@ TNMFaceLocater TAIMovement::GetSharedFace(TNM_PathNode* pNode1, TNM_PathNode* pN
 	else if (EdgeAFace2 == EdgeBFace2 && EdgeAFace2.IsValid() && EdgeBFace2.IsValid()) result = EdgeAFace2;
 	return result;
 }
-
+// Creates the movement controllers listed in the AI's attributes, in place of the old ones.
 void TAIMovement::SetupControllers() // FUNCTION: SHH 0x10699ae0
 {
 	DeleteMovementControllers();
@@ -1138,7 +1138,7 @@ void TAIMovement::SetupControllers() // FUNCTION: SHH 0x10699ae0
 
 
 
-
+// Returns the AI's movement controller of this type, or NULL if it does not have one.
 TAIMovementControllerBase* TAIMovement::GetMovementController(EAIMovementController eController) // FUNCTION: SHH 0x10699c30
 {
 	TAIMovementControllerBase* pController = 0;
@@ -1172,7 +1172,7 @@ TAIMovementControllerBase* TAIMovement::GetMovementController(EAIMovementControl
 
 
 
-
+// Lets every movement controller draw its debug shapes.
 void TAIMovement::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x10699d10
 {
 	TAIMovementControllerBase* pController = 0;
@@ -1201,8 +1201,8 @@ void TAIMovement::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x10699d10
 
 
 
-
-
+// Adds to the debug display whether controllers override the movement or its destination, and the text of every
+// controller.
 void TAIMovement::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x10699df0
 {
 	text.Add(TString("Controller is Running: %s", IsOverriden() ? "Yes" : "No"));

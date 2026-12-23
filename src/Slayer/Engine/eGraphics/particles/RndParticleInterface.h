@@ -51,30 +51,30 @@ struct TParticleSynthInterface
 	virtual const char* QueryBlendShapeName(TResource<TRndModel>&, int) const = 0;
 	static const char* GetTypeName(TFXType anFXType);
 };
-
+// Returns the particle interface that is registered with the engine.
 inline TParticleSynthInterface* TParticleSynthInterface::GetInterface()
 {
 	return IStandard->base.pIF->pParticleSynth;
 }
-
+// Registers the particle interface that the engine uses from now on.
 inline void TParticleSynthInterface::SetInterface(TParticleSynthInterface* pInterface)
 {
 	IStandard->base.pIF->pParticleSynth = pInterface;
 }
-
+// Nothing to release. The engine's pointer to the interface is not cleared.
 inline TParticleSynthInterface::~TParticleSynthInterface() // FUNCTION: SHH 0x10fe8b00
 {
 }
-
+// Does nothing by default; an interface that can draw several copies overrides it.
 inline void TParticleSynthInterface::SetMatrixSeries(TMatrix4*, int) // FUNCTION: SHH 0x10fe8b20
 {
 }
-
+// Always returns false, whether the template exists or not.
 inline bool TParticleSynthInterface::Template_Exists(const char*) // FUNCTION: SHH 0x10fe8b30
 {
 	return false;
 }
-
+// Returns the name of an effect type as text, or null for an unknown type.
 inline const char* TParticleSynthInterface::GetTypeName(TFXType anFXType) // FUNCTION: SHH 0x10ff7060 // The original caller that emits the inline particle type lookup is unrecovered.
 {
 	switch (anFXType)

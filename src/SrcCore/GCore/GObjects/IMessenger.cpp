@@ -13,7 +13,7 @@
 
 INSTANCE_IMPLEMENT(IMessenger, IEntity) // FUNCTION: SHH 0x103723e0 // FUNCTION: SHH 0x103723f0 // FUNCTION: SHH 0x10372400 // FUNCTION: SHH 0x10372410 // FUNCTION: SHH 0x10372420
 
-
+// Starts with "None" as the only message to choose from in the editor.
 IMessenger::IMessenger() // FUNCTION: SHH 0x10372460
 {
 	m_dMessageTags.Add("None");
@@ -21,11 +21,11 @@ IMessenger::IMessenger() // FUNCTION: SHH 0x10372460
 
 }
 
-
+// Nothing to release beyond the members.
 IMessenger::~IMessenger() // FUNCTION: SHH 0x10372530
 {
 }
-
+// Draws a link to each receiver, drops empty ones and collects the messages the receivers understand.
 void IMessenger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x103725c0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -110,8 +110,8 @@ void IMessenger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCT
 
 
 
-
-
+// Exposes the message to send, chosen from the receivers' own messages or typed in freely, and up to 16
+// receivers. A typed message takes precedence.
 void IMessenger::Prop_Serialize() // FUNCTION: SHH 0x103729f0 // The property serializer differs in setup and property registrations.
 {
 	IObject::Prop_Serialize();
@@ -132,7 +132,7 @@ void IMessenger::Prop_Serialize() // FUNCTION: SHH 0x103729f0 // The property se
 
 }
 
-
+// Uses the typed message, if there is one, in place of the one chosen from the list.
 bool IMessenger::Init() // FUNCTION: SHH 0x10372aa0
 {
 	if (!IEntity::Init()) return false;
@@ -144,7 +144,7 @@ bool IMessenger::Init() // FUNCTION: SHH 0x10372aa0
 
 }
 
-
+// Sends the message with the value true to all receivers or, without any, to the object that triggered this.
 void IMessenger::Trigger() // FUNCTION: SHH 0x10372b20
 {
 	TTriggerMessageBoolean msg(TIDString(m_tag), true);
@@ -163,7 +163,7 @@ void IMessenger::Trigger() // FUNCTION: SHH 0x10372b20
 	}
 }
 
-
+// Sends the message with the value false to all receivers or, without any, to the last triggering object.
 void IMessenger::UnTrigger() // FUNCTION: SHH 0x10372c90
 {
 	TTriggerMessageBoolean msg(TIDString(m_tag), false);

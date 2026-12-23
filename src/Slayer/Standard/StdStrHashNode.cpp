@@ -99,9 +99,9 @@ namespace StringsManager
 
 
 
-
-
-
+// Reports the memory use of the string system. The "BlockCount" values count all blocks of a size, free or
+// used; the "BlocksAllocated" values count those in use. bytesWasted is the room in used blocks minus all
+// string bytes; long strings live outside the blocks but are subtracted too, so it can wrap around.
 void StringsManager::GetDebugInfo(unsigned int& numBytesInUse, unsigned int& numStringsInUse, unsigned int& lgBlockCount, unsigned int& medBlockCount, unsigned int& smBlockCount, unsigned int& lgBlocksAllocated, unsigned int& medBlocksAllocated, unsigned int& smBlocksAllocated, unsigned int& bytesWasted, unsigned int& largeStringBytes) // FUNCTION: SHH 0x10c96f30
 {
 	numBytesInUse = s_nStringBytesInUse;
@@ -153,7 +153,7 @@ namespace StringsManager
 			g_pLargeStringPool->Init();
 			Mem_Cat_SetStrings(false);
 		}
-
+		// Allocates memory for a node of the given text length, setting up the string pools on the first call.
 		void* AllocateRawMemoryForStrHashNode(int length) // FUNCTION: SHH 0x10c97140
 		{
 			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STRINGHASHNODEMODIFY));
@@ -167,7 +167,7 @@ namespace StringsManager
 			Mem_Cat_SetStrings(false);
 			return p;
 		}
-
+		// Returns a node's memory to its pool; length must be the text length it was allocated with.
 		void FreeRawMemoryForStrHashNode(void* p, int length) // FUNCTION: SHH 0x10c971f0
 		{
 			TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STRINGHASHNODEMODIFY));
@@ -213,8 +213,8 @@ namespace StringsManager
 
 
 
-
-
+// Returns the smallest block size that holds s bytes: small up to 12, medium up to 28, large up to 60. BLK_None
+// means it is too big for a block and goes into the pool for long strings.
 StringsManager::EBlockSize StringsManager::DetermineAllocationBlockSize(unsigned int s) // FUNCTION: SHH 0x10c97270
 {
 	if (s > LARGE_BLOCK_PAYLOAD)
@@ -227,7 +227,7 @@ StringsManager::EBlockSize StringsManager::DetermineAllocationBlockSize(unsigned
 
 }
 
-
+// Turns one free large block into two medium ones; does nothing when no large block is free.
 void StringsManager::SplitLargeBlock() // FUNCTION: SHH 0x10c972a0
 {
 
@@ -259,7 +259,7 @@ void StringsManager::SplitLargeBlock() // FUNCTION: SHH 0x10c972a0
 
 
 }
-
+// Turns one free medium block into two small ones, splitting a large block first if it has to.
 void StringsManager::SplitMediumBlock() // FUNCTION: SHH 0x10c97400
 {
 	ASSERTMSG(!s_pFreeBlocksSm, "Shouldn't split medium blocks when smalls are available!");
@@ -311,7 +311,7 @@ void* StringsManager::AllocateLargeBlock(unsigned int s) // FUNCTION: SHH 0x10c9
 
 }
 
-
+// Takes a free medium block, splitting a large one if needed; returns null when the pool is used up.
 void* StringsManager::AllocateMediumBlock(unsigned int s) // FUNCTION: SHH 0x10c97600
 {
 	if (!s_pFreeBlocksMed)
@@ -335,7 +335,7 @@ void* StringsManager::AllocateMediumBlock(unsigned int s) // FUNCTION: SHH 0x10c
 
 }
 
-
+// Takes a free small block, splitting a medium one if needed; returns null when the pool is used up.
 void* StringsManager::AllocateSmallBlock(unsigned int s) // FUNCTION: SHH 0x10c976a0
 {
 	if (!s_pFreeBlocksSm)
@@ -360,7 +360,7 @@ void* StringsManager::AllocateSmallBlock(unsigned int s) // FUNCTION: SHH 0x10c9
 
 
 
-
+// Puts a large block back into the list of free blocks, which is kept in order of address.
 void StringsManager::AddLargeBlockToFreeList(StringsManager::TDynBlock<60>* pBlock) // FUNCTION: SHH 0x10c97740
 {
 	TDynBlock<LARGE_BLOCK_PAYLOAD>* pRunner = s_pFreeBlocksLg;
@@ -386,7 +386,7 @@ void StringsManager::AddLargeBlockToFreeList(StringsManager::TDynBlock<60>* pBlo
 	}
 }
 
-
+// Puts a medium block into its free list in address order, so that neighbours can be merged later.
 void StringsManager::AddMediumBlockToFreeList(StringsManager::TDynBlock<28>* pBlock) // FUNCTION: SHH 0x10c977b0
 {
 	TDynBlock<MEDIUM_BLOCK_PAYLOAD>* pRunner = s_pFreeBlocksMed;
@@ -412,7 +412,7 @@ void StringsManager::AddMediumBlockToFreeList(StringsManager::TDynBlock<28>* pBl
 	}
 }
 
-
+// Puts a small block into its free list in address order, so that neighbours can be merged later.
 void StringsManager::AddSmallBlockToFreeList(StringsManager::TDynBlock<12>* pBlock) // FUNCTION: SHH 0x10c97820
 {
 	TDynBlock<SMALL_BLOCK_PAYLOAD>* pRunner = s_pFreeBlocksSm;
@@ -446,7 +446,7 @@ void StringsManager::FreeLargeBlock(void* p) // FUNCTION: SHH 0x10c97890
 
 }
 
-
+// Frees a medium block. After more than 128 of these, free neighbours are merged into large blocks.
 void StringsManager::FreeMediumBlock(void* p) // FUNCTION: SHH 0x10c97910
 {
 	TDynBlock<MEDIUM_BLOCK_PAYLOAD>* pBlock = static_cast<TDynBlock<MEDIUM_BLOCK_PAYLOAD>*>(p);
@@ -461,7 +461,7 @@ void StringsManager::FreeMediumBlock(void* p) // FUNCTION: SHH 0x10c97910
 	}
 }
 
-
+// Frees a small block. After more than 128 of these, free neighbours are merged into bigger blocks.
 void StringsManager::FreeSmallBlock(void* p) // FUNCTION: SHH 0x10c979b0
 {
 	TDynBlock<SMALL_BLOCK_PAYLOAD>* pBlock = static_cast<TDynBlock<SMALL_BLOCK_PAYLOAD>*>(p);
@@ -477,7 +477,7 @@ void StringsManager::FreeSmallBlock(void* p) // FUNCTION: SHH 0x10c979b0
 	}
 }
 
-
+// Joins pairs of free medium blocks that came from the same large block back into large blocks.
 void StringsManager::ConsolidateMediumBlocks() // FUNCTION: SHH 0x10c97a50
 {
 	TDynBlock<MEDIUM_BLOCK_PAYLOAD>* pBlock = s_pFreeBlocksMed;
@@ -512,7 +512,7 @@ void StringsManager::ConsolidateMediumBlocks() // FUNCTION: SHH 0x10c97a50
 
 
 }
-
+// Joins pairs of free small blocks that came from the same medium block back into medium blocks.
 void StringsManager::ConsolidateSmallBlocks() // FUNCTION: SHH 0x10c97b30
 {
 	TDynBlock<SMALL_BLOCK_PAYLOAD>* pBlock = s_pFreeBlocksSm;
@@ -547,7 +547,7 @@ void StringsManager::ConsolidateSmallBlocks() // FUNCTION: SHH 0x10c97b30
 
 
 }
-
+// Allocates s bytes from the block size that fits, or from the long string pool, and updates the counters.
 void* StringsManager::Allocate(unsigned int s) // FUNCTION: SHH 0x10c97c10
 {
 	void* pBlock = 0;
@@ -623,7 +623,7 @@ void* StringsManager::Allocate(unsigned int s) // FUNCTION: SHH 0x10c97c10
 
 
 }
-
+// Frees memory from Allocate(); size must be the same as then, because it decides which pool p belongs to.
 void StringsManager::Deallocate(void* p, unsigned int size) // FUNCTION: SHH 0x10c97cf0
 {
 	switch (DetermineAllocationBlockSize(size))
@@ -656,7 +656,7 @@ void StringsManager::Deallocate(void* p, unsigned int size) // FUNCTION: SHH 0x1
 
 
 }
-
+// Copies the text with its terminator. The first reference belongs to the string table.
 inline StringsManager::TStrHashNode::TStrHashNode(const char* value, int length)
 {
 	m_Next = 0;
@@ -664,7 +664,7 @@ inline StringsManager::TStrHashNode::TStrHashNode(const char* value, int length)
 	m_Length = (unsigned short)length;
 	MemCpy(m_Value, value, length + 1);
 }
-
+// Expects that the node has already been taken out of its hash chain.
 inline StringsManager::TStrHashNode::~TStrHashNode()
 {
 
@@ -689,7 +689,7 @@ inline StringsManager::TStrHashNode::~TStrHashNode()
 
 
 
-
+// Returns the bytes needed for a node with a text of the given length, including its terminator.
 unsigned int StringsManager::TStrHashNode::ComputeRawMemorySize(int length) // FUNCTION: SHH 0x10c97d90
 {
 	return sizeof(TStrHashNode) + length;
@@ -697,7 +697,7 @@ unsigned int StringsManager::TStrHashNode::ComputeRawMemorySize(int length) // F
 
 
 
-
+// Takes the node that *p points to out of its hash chain, so that *p becomes the next node, and frees it.
 void StringsManager::DestroyStrHashNode(StringsManager::TStrHashNode** p) // FUNCTION: SHH 0x10c97da0
 {
 	TStrHashNode* s = *p;
@@ -717,7 +717,7 @@ void StringsManager::DestroyStrHashNode(StringsManager::TStrHashNode** p) // FUN
 
 
 
-
+// Makes the static empty string. Its reference count of 0 marks it as not registered in the string table.
 StringsManager::TStrHashNode::TStrHashNode(StringsManager::TStrHashNode::empty_ctor_helper) // FUNCTION: SHH 0x10c97e30
 {
 	m_Next = 0;
@@ -726,14 +726,14 @@ StringsManager::TStrHashNode::TStrHashNode(StringsManager::TStrHashNode::empty_c
 	m_Value[0] = 0;
 }
 
-
+// Returns the one shared empty node, which is created on the first call.
 StringsManager::TStrHashNode& StringsManager::TStrHashNode::MSVC_BugWorkaround() // FUNCTION: SHH 0x10c97e70
 {
 	static TStrHashNode n((empty_ctor_helper()));
 	return n;
 }
 
-
+// Returns the static empty string. It is separate from the "" in the string table and is never freed.
 StringsManager::TStrHashNode& StringsManager::EmptyStrHashNode() // FUNCTION: SHH 0x10c97ef0
 {
 	return TStrHashNode::MSVC_BugWorkaround();
@@ -741,7 +741,7 @@ StringsManager::TStrHashNode& StringsManager::EmptyStrHashNode() // FUNCTION: SH
 
 
 
-
+// Allocates a node with a copy of the text and stores it in *p. The table's reference is already counted.
 void StringsManager::CreateStrHashNode(StringsManager::TStrHashNode** p, const char* value, int length) // FUNCTION: SHH 0x10c97f00
 {
 	void* rawMemory = AllocateRawMemoryForStrHashNode(length);

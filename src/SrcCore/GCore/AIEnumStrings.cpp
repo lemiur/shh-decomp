@@ -3,8 +3,8 @@
 #include "AIEnumValues.h"
 
 
-
-
+// How many hint types, stimulus types and cover flags the core engine defines. The names below must match these
+// counts.
 enum
 {
     HINTTYPEBASE_MAX_CORE = 12,
@@ -383,7 +383,7 @@ const char* s_charClassNames[] =
 #include "AIPathKnowledgeMgr.h"
 #include "StdAssert.h"
 
-
+// Asserts for most of the AI enumerations that their size matches the length of their array of names.
 void _AI_DEBUG_ValidateSizes() // FUNCTION: SHH 0x105e4e40
 {
 	ASSERTMSG(ACTIONTYPE_MAX_CORE == _AI_NAME_ARRAY_LENGTH(s_actionTypeNames), "Actions enumeration and actions name array are out of sync!");

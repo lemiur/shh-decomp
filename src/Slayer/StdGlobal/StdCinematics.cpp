@@ -15,8 +15,8 @@ int TAnimatedCinematicData::s_iLoadStack;
 
 
 
-
-
+// Tests whether the next token of the cinematic file is the given word, ignoring case. Skips the token and
+// returns true if it is; otherwise the position stays where it was.
 static bool S_IsNext(const TFileName& filename, const char* pValue, TTextReader& reader, int& index) // FUNCTION: SHH 0x10eec980 static S_IsNext
 {
 	if (static_cast<unsigned int>(index) >= reader.nStrings)
@@ -47,14 +47,14 @@ static int S_GetNext_Int(const TFileName& filename, TTextReader& reader, int& in
 		Abort(TErrorString("Cinematic '%s', was expecting an int, but found end of file!", filename.GetFilePath(KEEP_EXT)));
 	return atoi(reader.GetString(index++));
 }
-
+// Returns the next token as a float and moves past it. Aborts at the end of the file.
 static float S_GetNext_Float(const TFileName& filename, TTextReader& reader, int& index) // FUNCTION: SHH 0x10eecc40 static S_GetNext_Float
 {
 	if (static_cast<unsigned int>(index) >= reader.nStrings)
 		Abort(TErrorString("Cinematic '%s', was expecting a float, but found end of file!", filename.GetFilePath(KEEP_EXT)));
 	return TOpCharArray::ToFloat(reader.GetString(index++));
 }
-
+// Returns the next token as text and moves past it. Aborts at the end of the file.
 static const char* S_GetNext_String(const TFileName& filename, TTextReader& reader, int& index) // FUNCTION: SHH 0x10eecd00 static S_GetNext_String
 {
 	if (static_cast<unsigned int>(index) >= reader.nStrings)
@@ -65,8 +65,8 @@ static const char* S_GetNext_String(const TFileName& filename, TTextReader& read
 
 
 
-
-
+// Loads and locks this object's animation for every shot. Shots without a file name get an empty entry. Returns
+// false if any file could not be loaded; the others stay loaded.
 bool TAnimatedCinematicData::TCinematicObject::LoadAnims() // FUNCTION: SHH 0x10eeb040
 {
 	ASSERT(m_dAnimationFilename.Length());
@@ -95,7 +95,7 @@ bool TAnimatedCinematicData::TCinematicObject::LoadAnims() // FUNCTION: SHH 0x10
 
 }
 
-
+// Unlocks this object's animations and empties the list, so LoadAnims() can load them again.
 void TAnimatedCinematicData::TCinematicObject::FreeAnims() // FUNCTION: SHH 0x10eeb340
 {
 	for (int i = 0; i < m_dAnimationData.Length(); ++i)
@@ -106,7 +106,7 @@ void TAnimatedCinematicData::TCinematicObject::FreeAnims() // FUNCTION: SHH 0x10
 
 	m_dAnimationData.Reset();
 }
-
+// Returns the memory in bytes that this object's animations need: each file's size plus 16.
 int TAnimatedCinematicData::TCinematicObject::GetAnimSize() // FUNCTION: SHH 0x10eeb3f0
 {
 	int fileSize = 0;
@@ -142,7 +142,7 @@ int TAnimatedCinematicData::TCinematicObject::GetAnimSize() // FUNCTION: SHH 0x1
 
 
 
-
+// Unlocks the animations that are still loaded.
 TAnimatedCinematicData::TCinematicObject::~TCinematicObject() // FUNCTION: SHH 0x10eeb640
 {
 	for (int i = 0; i < m_dAnimationData.Length(); ++i)
@@ -158,19 +158,19 @@ TAnimatedCinematicData::TCinematicObject::~TCinematicObject() // FUNCTION: SHH 0
 
 
 
-
+// Starts as a cinematic of zero length with no camera, no objects and no loaded animations.
 TAnimatedCinematicData::TAnimatedCinematicData() // FUNCTION: SHH 0x10eeb760
 	: m_duration(0.0f), m_pCamera(0), m_IsAnimationLoaded(false)
 {
 }
-
+// Deletes the camera and all objects, which unlocks their animations.
 TAnimatedCinematicData::~TAnimatedCinematicData() // FUNCTION: SHH 0x10eeb830
 {
 	delete m_pCamera;
 	ClearAndDelete(m_dObject);
 }
 
-
+// Returns where an object stands at the start of a shot. Always returns true; the indices are not checked.
 bool TAnimatedCinematicData::GetObjectShotStartingPos(int objectIndex, int shotIndex, TVector& position, TQuat& rotation) // FUNCTION: SHH 0x10eeb900
 {
 	position = m_dObject[objectIndex]->m_dStartingTransform[shotIndex].m_translation;
@@ -178,7 +178,7 @@ bool TAnimatedCinematicData::GetObjectShotStartingPos(int objectIndex, int shotI
 	return true;
 }
 
-
+// Same as above, but returns the object's start position and rotation as one matrix.
 bool TAnimatedCinematicData::GetObjectShotStartingPos(int objectIndex, int shotIndex, TMatrix4& transform) // FUNCTION: SHH 0x10eeb9b0
 {
 	transform = MMatrixFromQuat(m_dObject[objectIndex]->m_dStartingTransform[shotIndex].m_rotation);
@@ -187,13 +187,13 @@ bool TAnimatedCinematicData::GetObjectShotStartingPos(int objectIndex, int shotI
 }
 
 
-
+// Always returns true: objects are never hidden at any time of the cinematic.
 bool TAnimatedCinematicData::IsObjectVisible(int index, float time) const // FUNCTION: SHH 0x10eeba80
 {
 	return true;
 }
 
-
+// Returns the shot that is playing at the given time in ticks, or the last shot if no shot covers it.
 int TAnimatedCinematicData::GetShotIndex(float time) const // FUNCTION: SHH 0x10eeba90
 {
 	for (int i = 0; i < m_dShot.Length(); ++i)
@@ -206,7 +206,7 @@ int TAnimatedCinematicData::GetShotIndex(float time) const // FUNCTION: SHH 0x10
 
 }
 
-
+// Loads the animations of the camera and of every object that has none yet. Returns false if any failed.
 bool TAnimatedCinematicData::LoadAnims() // FUNCTION: SHH 0x10eebb30
 {
 
@@ -222,7 +222,7 @@ bool TAnimatedCinematicData::LoadAnims() // FUNCTION: SHH 0x10eebb30
 
 	return bResult;
 }
-
+// Unlocks the animations of the camera and of all objects.
 void TAnimatedCinematicData::FreeAnims() // FUNCTION: SHH 0x10eebc10
 {
 	if (m_pCamera)
@@ -233,7 +233,7 @@ void TAnimatedCinematicData::FreeAnims() // FUNCTION: SHH 0x10eebc10
 
 	m_IsAnimationLoaded = false;
 }
-
+// Returns the memory in bytes that the animations of the camera and all objects need.
 int TAnimatedCinematicData::GetAnimSize() const // FUNCTION: SHH 0x10eebc90
 {
 
@@ -247,7 +247,7 @@ int TAnimatedCinematicData::GetAnimSize() const // FUNCTION: SHH 0x10eebc90
 	return nSize;
 }
 
-
+// Parses a cinematic text file: duration, next segment, camera, and the objects with their start poses.
 void* TAnimatedCinematicData::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10eebd20
 {
 	TAnimatedCinematicData* pDst = new TAnimatedCinematicData;
@@ -361,9 +361,9 @@ void* TAnimatedCinematicData::Resource_Load(TArchive& archive, int archiveLength
 }
 
 
-
-
-
+// Joins a chain of cinematics into one: loads the file named as the next segment, which loads its own next
+// segment in turn, and appends its shots to this one. Asserts and stops at 200 nested files, which would mean
+// that the files refer to each other in a circle.
 void TAnimatedCinematicData::Resource_Init(void* pData) // FUNCTION: SHH 0x10eecdb0
 {
 	TAnimatedCinematicData* pCin = static_cast<TAnimatedCinematicData*>(pData);
@@ -393,13 +393,13 @@ void TAnimatedCinematicData::Resource_Init(void* pData) // FUNCTION: SHH 0x10eec
 
 
 
-
+// Deletes the cinematic with its camera and objects.
 void TAnimatedCinematicData::Resource_Unload(void* pData) // FUNCTION: SHH 0x10eecf90
 {
 	TAnimatedCinematicData* pCinematic = static_cast<TAnimatedCinematicData*>(pData);
 	delete pCinematic;
 }
-
+// Lists the files a cinematic needs: the next segment and every animation. The models are not listed.
 void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x10eecfe0
 {
 	TTextReader reader(archive, archive.Length(), TTextReaderParams(" ", "'\"", " \t", "#"));
@@ -486,9 +486,9 @@ void TAnimatedCinematicData::Resource_GetDependencies(TArchiveReadFile& archive,
 
 
 
-
-
-
+// Appends the shots of the next cinematic to this one and adds the durations. Objects are matched by name,
+// ignoring case; an object that is missing from some shots gets empty animation names for them. Either both
+// cinematics have a camera or neither has one.
 void TAnimatedCinematicData::IntegrateSequentialShot(TAnimatedCinematicData* pNextShot) // FUNCTION: SHH 0x10eed7d0
 {
 	ASSERTMSG((m_pCamera == NULL) == (pNextShot->m_pCamera == NULL), TErrorString("You have a chain of cinematics (%s), but some have cameras while others don't.  They must either all have cameras or none have cameras.", m_filename.GetFilePath(KEEP_EXT)));

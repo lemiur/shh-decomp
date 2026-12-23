@@ -34,7 +34,7 @@ enum { MAX_STATES = 32 };
 
 
 
-
+// Starts as a free entry that does not belong to a file.
 TFileState::TFileState() // FUNCTION: SHH 0x100baab0
 {
 	Reset();
@@ -43,7 +43,7 @@ TFileState::TFileState() // FUNCTION: SHH 0x100baab0
 
 
 
-
+// Makes the entry free again and clears its data. Read buffers are not given back to their pool here.
 void TFileState::Reset() // FUNCTION: SHH 0x100baad0
 {
 	m_filename[0] = 0;
@@ -89,8 +89,8 @@ void TFileState::Reset() // FUNCTION: SHH 0x100baad0
 
 
 
-
-
+// Takes the entry into use for a file that has yet to be opened. The file counts as busy until its first
+// request is finished.
 void TFileState::Initialize(unsigned int referenceId, const char* pFilename, TAsyncFileData* pAsyncFileData) // FUNCTION: SHH 0x100bac80
 {
 
@@ -130,8 +130,8 @@ void TFileState::Initialize(unsigned int referenceId, const char* pFilename, TAs
 }
 
 
-
-
+// Sets the block size and the one or two read buffers, and starts again at the first block. The second buffer
+// is null when nothing is read ahead.
 void TFileState::SetReadParams(unsigned int buffSize, unsigned char* pBuff1, unsigned char* pBuff2) // FUNCTION: SHH 0x100bae70
 {
 	m_nextBlockFileOffset = 0;
@@ -151,8 +151,8 @@ void TFileState::SetReadParams(unsigned int buffSize, unsigned char* pBuff1, uns
 
 
 
-
-
+// Returns the position in the file. When reading, that is the position inside the current block, not the end of
+// what was loaded from disk. When writing it is always 0, because nothing moves m_fileOffset then.
 unsigned int TFileState::VirtualOffset() // FUNCTION: SHH 0x100baf10
 {
 	if (m_Access == ReadAccess)
@@ -168,7 +168,7 @@ unsigned int TFileState::VirtualOffset() // FUNCTION: SHH 0x100baf10
 
 
 
-
+// Returns the buffer with the block that is being read now; the caller may change the pointer.
 unsigned char*& TFileState::FrontSerializeBuffer() // FUNCTION: SHH 0x100baf50
 {
 	return m_pCurrBuffer;
@@ -177,7 +177,7 @@ unsigned char*& TFileState::FrontSerializeBuffer() // FUNCTION: SHH 0x100baf50
 
 
 
-
+// Returns the buffer that the next block is read into ahead of time.
 unsigned char*& TFileState::BackSerializeBuffer() // FUNCTION: SHH 0x100baf70
 {
 	return m_pBuffers[m_backBufferIdx];
@@ -186,7 +186,7 @@ unsigned char*& TFileState::BackSerializeBuffer() // FUNCTION: SHH 0x100baf70
 
 
 
-
+// Makes the block that was read ahead the current one; the old buffer becomes free for the next block.
 void TFileState::SwapBuffers() // FUNCTION: SHH 0x100baf90
 {
 	m_pCurrBuffer = m_pBuffers[m_backBufferIdx];
@@ -196,7 +196,7 @@ void TFileState::SwapBuffers() // FUNCTION: SHH 0x100baf90
 
 
 
-
+// Returns the buffer pool's id for the current read buffer, or -1 when there is none.
 int& TFileState::FrontSerializeBufferId() // FUNCTION: SHH 0x100bafd0
 {
 	return m_bufferId[!m_backBufferIdx];
@@ -205,7 +205,7 @@ int& TFileState::FrontSerializeBufferId() // FUNCTION: SHH 0x100bafd0
 
 
 
-
+// Returns the buffer pool's id for the buffer used to read ahead, or -1 when there is none.
 int& TFileState::BackSerializeBufferId() // FUNCTION: SHH 0x100bb000
 {
 	return m_bufferId[m_backBufferIdx];
@@ -215,7 +215,7 @@ int& TFileState::BackSerializeBufferId() // FUNCTION: SHH 0x100bb000
 
 
 
-
+// Marks all 32 entries as free, so at most 32 asynchronous files can be in use at the same time.
 TFileStateTable::TFileStateTable() // FUNCTION: SHH 0x100bb020
 {
 
@@ -229,7 +229,7 @@ TFileStateTable::TFileStateTable() // FUNCTION: SHH 0x100bb020
 
 
 
-
+// Returns the entry with this index, whether or not it is in use. FindEntry() gives the index of a file.
 TFileState& TFileStateTable::operator[](unsigned int idx) // FUNCTION: SHH 0x100bb0a0
 {
 	ASSERTMSG(idx<MAX_STATES, "Invalid index passed to TFileStateTable::operator[]!");
@@ -238,8 +238,8 @@ TFileState& TFileStateTable::operator[](unsigned int idx) // FUNCTION: SHH 0x100
 
 
 
-
-
+// Takes a free entry into use for the file with this reference id. Asserts when the file has an entry already
+// or when all entries are in use.
 void TFileStateTable::Insert(unsigned int referenceId, const char* pFilename, TAsyncFileData* pAsyncFileData) // FUNCTION: SHH 0x100bb150
 {
 	ASSERTMSG(FindEntry(referenceId)==-1, "Entry passed to TFileStateTable::Insert() already exists in state table!");
@@ -254,7 +254,7 @@ void TFileStateTable::Insert(unsigned int referenceId, const char* pFilename, TA
 
 
 
-
+// Frees the entry of the file with this reference id; the file must have one.
 void TFileStateTable::Remove(unsigned int referenceId) // FUNCTION: SHH 0x100bb2d0
 {
 	int idx = FindEntry(referenceId);
@@ -266,7 +266,7 @@ void TFileStateTable::Remove(unsigned int referenceId) // FUNCTION: SHH 0x100bb2
 
 
 
-
+// Frees the entries of all files that could not be opened.
 void TFileStateTable::CleanDanglingStates() // FUNCTION: SHH 0x100bb3d0
 {
 	TFileState* pState = m_entries;
@@ -281,8 +281,8 @@ void TFileStateTable::CleanDanglingStates() // FUNCTION: SHH 0x100bb3d0
 
 
 
-
-
+// Returns true while the file's current request is not finished. Returns false for a file that is not in the
+// table.
 bool TFileStateTable::IsBusy(unsigned int referenceId) // FUNCTION: SHH 0x100bb420
 {
 	int idx = FindEntry(referenceId);
@@ -292,7 +292,7 @@ bool TFileStateTable::IsBusy(unsigned int referenceId) // FUNCTION: SHH 0x100bb4
 
 
 
-
+// Returns the index of the file with this reference id, or -1 when it has no entry.
 int TFileStateTable::FindEntry(unsigned int referenceId) // FUNCTION: SHH 0x100bb470
 {
 	TFileState* pState = m_entries;
@@ -312,7 +312,7 @@ int TFileStateTable::FindEntry(unsigned int referenceId) // FUNCTION: SHH 0x100b
 
 
 
-
+// Returns the index of the first free entry, or -1 when all are in use.
 inline int TFileStateTable::FindNextFreeSlot()
 {
 	TFileState* pState = m_entries;

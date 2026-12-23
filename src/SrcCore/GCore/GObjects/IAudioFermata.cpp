@@ -30,17 +30,17 @@
 INSTANCE_IMPLEMENT(IAudioFermata, IAudio) // FUNCTION: SHH 0x104b5b40 // FUNCTION: SHH 0x104b5b50 // FUNCTION: SHH 0x104b5b60 // FUNCTION: SHH 0x104b5b70 // FUNCTION: SHH 0x104b5b80
 
 
-
+// Starts with a fade speed of 0.001.
 IAudioFermata::IAudioFermata() : m_fVelocity(0.001f) // FUNCTION: SHH 0x104b5bc0
 {
 }
 
-
+// Nothing to release beyond what IAudio releases.
 IAudioFermata::~IAudioFermata() // FUNCTION: SHH 0x104b5c00
 {
 }
 
-
+// Registers the object and collects its bounds. Unlike IAudio, there is no sound to prepare.
 bool IAudioFermata::Init() // FUNCTION: SHH 0x104b5c20
 {
 	if (IObject::Init())
@@ -63,7 +63,7 @@ bool IAudioFermata::Init() // FUNCTION: SHH 0x104b5c20
 
 }
 
-
+// Initializes the object in the editor and looks up the sound category, which selects the icon.
 void IAudioFermata::SlayEd_Init() // FUNCTION: SHH 0x104b5d40
 {
 	Init();
@@ -74,7 +74,7 @@ void IAudioFermata::SlayEd_Init() // FUNCTION: SHH 0x104b5d40
 
 }
 
-
+// Exposes the fade speed, in addition to the IAudio settings.
 void IAudioFermata::Prop_Serialize() // FUNCTION: SHH 0x104b5d80
 {
 	TScriptDef* pDef = GetClassScriptDef();
@@ -85,7 +85,7 @@ void IAudioFermata::Prop_Serialize() // FUNCTION: SHH 0x104b5d80
 
 }
 
-
+// Fades music, sound effects and ambience to silence until UnTrigger is called.
 void IAudioFermata::Trigger() // FUNCTION: SHH 0x104b5de0
 {
 	if (!m_bIsTriggered)
@@ -96,7 +96,7 @@ void IAudioFermata::Trigger() // FUNCTION: SHH 0x104b5de0
 
 }
 
-
+// Brings music, sound effects and ambience back to their earlier volume.
 void IAudioFermata::UnTrigger() // FUNCTION: SHH 0x104b5e20
 {
 	if (m_bIsTriggered)
@@ -107,19 +107,19 @@ void IAudioFermata::UnTrigger() // FUNCTION: SHH 0x104b5e20
 
 }
 
-
+// Stops the bounds from triggering the fermata. Does not hide the object, nor end a running fermata.
 void IAudioFermata::Ghost() // FUNCTION: SHH 0x104b5e50
 {
 	m_bDisabled = true;
 }
 
-
+// Lets the bounds trigger the fermata again.
 void IAudioFermata::UnGhost() // FUNCTION: SHH 0x104b5e70
 {
 	m_bDisabled = false;
 }
 
-
+// Draws the same icon and links as IAudio.
 void IAudioFermata::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104b5e90
 {
 	IAudio::SlayEd_QueryDrawInfo(dList);
@@ -127,7 +127,7 @@ void IAudioFermata::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FU
 
 }
 
-
+// Starts the fermata when the listener enters one of its bounds and ends it when he has left them all.
 void IAudioFermata::UpdateTriggers(float fElapsed) // FUNCTION: SHH 0x104b5eb0
 {
 	if (m_triggerType != ATT_EVENT_TRIGGERED && !m_bDisabled)
@@ -166,7 +166,7 @@ void IAudioFermata::UpdateTriggers(float fElapsed) // FUNCTION: SHH 0x104b5eb0
 
 	}
 }
-
+// Draws the bounds that trigger the fermata; does nothing if it is triggered by events.
 void IAudioFermata::DisplayDebugInfo() // FUNCTION: SHH 0x104b5fb0
 {
 	switch (m_triggerType)
@@ -187,7 +187,7 @@ void IAudioFermata::DisplayDebugInfo() // FUNCTION: SHH 0x104b5fb0
 	}
 }
 
-
+// Adds an audio bound that was linked in the editor. Other objects and duplicates are ignored.
 void IAudioFermata::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104b6080
 {
 	IAudioBound* pAudioBound = rtti_cast<IAudioBound>(pInstance);
@@ -201,7 +201,7 @@ void IAudioFermata::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104b608
 
 }
 
-
+// Does nothing; a fermata has no volume of its own.
 void IAudioFermata::SetVolume(float fVolume) // FUNCTION: SHH 0x104b6180
 {
 

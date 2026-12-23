@@ -217,7 +217,7 @@ private:
 
 
 
-
+// Adds a property for a pointer to an instance of T or of a class derived from it.
 template <class T> inline
 TProperty* TScriptDef::Prop_AddInstPtr(const char* pFieldName, IInstancePtr<T>& field, unsigned short flags) // FUNCTION: SHH 0x102b83d0 // FUNCTION: SHH 0x102b0ca0 // FUNCTION: SHH 0x1084bff0
 {
@@ -226,7 +226,7 @@ TProperty* TScriptDef::Prop_AddInstPtr(const char* pFieldName, IInstancePtr<T>& 
 	return Prop_AddInst__(pFieldName, (int&)field, false, flags, aRuntimeIDList);
 }
 
-
+// Adds a property for a list of pointers to instances of T, with nMaxItems as the item limit.
 template <class T> inline
 TProperty* TScriptDef::Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x1044e7f0
 {
@@ -234,13 +234,13 @@ TProperty* TScriptDef::Prop_AddInstPtrList(const char* pFieldName, TArray<IInsta
 	aRuntimeIDList.Add(T::GetRTTI());
 	return Prop_AddInstList__(pFieldName, (TArray<int>&)field, false, nMaxItems, flags, aRuntimeIDList);
 }
-
+// Adds a property for a list of instance pointers, limited to the given types instead of T.
 template <class T> inline
 TProperty* TScriptDef::Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList)
 {
 	return Prop_AddInstList__(pFieldName, reinterpret_cast<TArray<int>&>(field), false, nMaxItems, flags, aRuntimeIDList);
 }
-
+// Adds a property for a list of instance pointers, limited to one given type instead of T.
 template <class T> inline
 TProperty* TScriptDef::Prop_AddInstPtrList(const char* pFieldName, TArray<IInstancePtr<T> >& field, short nMaxItems, unsigned short flags, TTypeInfoPrim nID)
 {
@@ -392,7 +392,7 @@ struct TScriptDefTemplate : public TScriptDef
 	virtual ~TScriptDefTemplate()
 	{
 	}
-
+	// Creates a new instance, calls its OnNew and counts it; asserts if the class is a singleton.
 	virtual IInstance* CreateInstance() // FUNCTION: SHH 0x104da7f0 // FUNCTION: SHH 0x103344a0 // FUNCTION: SHH 0x107ba080 // FUNCTION: SHH 0x104d9480 // FUNCTION: SHH 0x104f5f10 // FUNCTION: SHH 0x10381c20 // FUNCTION: SHH 0x1035bf10 // FUNCTION: SHH 0x1042c4a0 // FUNCTION: SHH 0x104b0d90 // FUNCTION: SHH 0x104bb110 // FUNCTION: SHH 0x104d4900 // FUNCTION: SHH 0x104d84f0 // FUNCTION: SHH 0x10383700 // FUNCTION: SHH 0x102b8490 // FUNCTION: SHH 0x102b70c0 // FUNCTION: SHH 0x102b0d60 // FUNCTION: SHH 0x1044e9e0 // FUNCTION: SHH 0x106d4630 // FUNCTION: SHH 0x1084c0b0 // FUNCTION: SHH 0x106d2730
 	{
 		ASSERTMSG(!(m_pInstanceDefault && (MANAGERFLAG_SINGLETON & m_pInstanceDefault->managerFlags)), TString("CreateInstance called for a IInstance type (%s) which is a Singleton.", T::GetRTTIName()));
@@ -405,7 +405,7 @@ struct TScriptDefTemplate : public TScriptDef
 
 		return pInstance;
 	}
-
+	// Returns the runtime type of the class that this definition describes.
 	virtual TTypeInfoPrim GetTypeInfo() // FUNCTION: SHH 0x104da970 // FUNCTION: SHH 0x10334620 // FUNCTION: SHH 0x107ba200 // FUNCTION: SHH 0x104d9600 // FUNCTION: SHH 0x104f6090 // FUNCTION: SHH 0x10381da0 // FUNCTION: SHH 0x1035c090 // FUNCTION: SHH 0x1042c620 // FUNCTION: SHH 0x104b0f10 // FUNCTION: SHH 0x104bb290 // FUNCTION: SHH 0x104d4a80 // FUNCTION: SHH 0x104d8670 // FUNCTION: SHH 0x10383880 // FUNCTION: SHH 0x102b8610 // FUNCTION: SHH 0x102b7240 // FUNCTION: SHH 0x102b0ee0 // FUNCTION: SHH 0x1044eb60 // FUNCTION: SHH 0x106d47b0 // FUNCTION: SHH 0x1084c230 // FUNCTION: SHH 0x106d28b0
 	{
 		return T::GetRTTI();

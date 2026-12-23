@@ -11,18 +11,18 @@
 
 
 
-
-
+// Returns the camera used for drawing, or null when there is none. Asserts when the current entry is a point
+// light.
 inline TRndCamera* TRndCameraState::GetCurrent()
 {
 	if (s_pCurrentCamera)
 		{ ASSERTMSG(!s_pCurrentCamera->IsPointLight(), "This is not a valid camera!"); }
 	return (TRndCamera*)s_pCurrentCamera;
 }
-
+// Returns the texture bound as the given colour target (slot 4 is the depth buffer), or null.
 inline const TRndTexture* TRndCameraState::GetRenderTarget(const int rtIdx) { return TRndDriver::GetRenderTarget(rtIdx); }
 
-
+// Makes a camera current and remembers the previous one for PopCurrent; null means drawing without a camera.
 inline void TRndCameraState::PushCurrent(TRndCameraBase* pCamera)
 {
 	ASSERT(s_ppCurrentCamera < (s_ppCameraStack+RND_CAMERA_STACK));
@@ -33,7 +33,7 @@ inline void TRndCameraState::PushCurrent(TRndCameraBase* pCamera)
 	s_pCurrentCamera = pCamera;
 }
 
-
+// Goes back to the camera that was current before the last PushCurrent.
 inline void TRndCameraState::PopCurrent()
 {
 	ASSERT(s_ppCurrentCamera > s_ppCameraStack);
@@ -41,7 +41,7 @@ inline void TRndCameraState::PopCurrent()
 	s_ppCurrentCamera--;
 	s_pCurrentCamera = *s_ppCurrentCamera;
 }
-
+// Sets the screen area and depth range. A scissored area shows a cut-out of the full-size picture.
 inline void TRndCameraState::SetViewport(const TRectangle& vp, const bool bIsScissored, const float minz, const float maxz)
 {
 	unsigned int hwFlags;
@@ -63,7 +63,7 @@ inline void TRndCameraState::SetViewport(const TRectangle& vp, const bool bIsSci
 	s_widthScale = (float)(1.0 / s_viewport.width);
 	s_heightScale = (float)(1.0 / s_viewport.height);
 }
-
+// Switches to new render targets if any slot differs; bSetViewport also makes the viewport cover the target.
 inline void TRndCameraState::SetRenderTarget(const TRndFrameBuffer& newFrameBuffer, const bool bSetViewport)
 {
 	for (unsigned int i = 0; i < 5; ++i)
@@ -88,7 +88,7 @@ inline void TRndCameraState::SetRenderTarget(const TRndFrameBuffer& newFrameBuff
 		}
 	}
 }
-
+// Sets the matrix from object to world space; null means the identity matrix.
 inline void TRndCameraState::SetWorldMtx(const TMatrix4* pMatrix) // FUNCTION: SHH 0x11160380
 {
 	if (pMatrix)
@@ -104,7 +104,7 @@ inline void TRndCameraState::SetWorldMtx(const TMatrix4* pMatrix) // FUNCTION: S
 		s_bWorldMtxIsIdentity = true;
 	}
 }
-
+// Recalculates the depth scale and offset after the projection or the depth range has changed.
 inline void TRndCameraState::CalcDepthRangeCoeffs()
 {
 	float minz = s_zMin;
@@ -124,14 +124,14 @@ inline void TRndCameraState::CalcDepthRangeCoeffs()
 	s_vpDepthScale = zScale;
 	s_vpDepthOffset = zOffset;
 }
-
+// Uses one matrix as both camera and view matrix. That only fits the identity, which the callers pass.
 inline void TRndCameraState::SetCameraMtx(const TMatrix4& matrix)
 {
 	s_cameraMtx = matrix;
 	s_viewMtx = matrix;
 	s_mtxDirty |= 2;
 }
-
+// Sets the projection matrix, adjusted when the viewport is clipped by the target's edge or scissored.
 inline void TRndCameraState::SetProjectionMtx(const TMatrix4x4& matrix)
 {
 	s_mtxDirty |= 4;
@@ -146,7 +146,7 @@ inline void TRndCameraState::SetProjectionMtx(const TMatrix4x4& matrix)
 		CalcDepthRangeCoeffs();
 	}
 }
-
+// Sets the camera's matrix in the world and its inverse, the view matrix.
 inline void TRndCameraState::SetCameraMtx(const TMatrix4& camMatrix, const TMatrix4& viewMatrix)
 {
 	s_cameraMtx = camMatrix;

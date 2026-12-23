@@ -24,8 +24,8 @@ TRndWeatherManager* g_pRndWeatherMgr;
 
 
 
-
-
+// Sets the default weather strength: at least 0.1, changing every 3 to 9 seconds. The maximum is not set here;
+// it only gets a value with SetIntensity().
 void TRndWeathrIntensityMgr::Init() // FUNCTION: SHH 0x1117d520
 {
 	m_intensityMin = 0.1f;
@@ -42,8 +42,8 @@ void TRndWeathrIntensityMgr::Init() // FUNCTION: SHH 0x1117d520
 
 
 
-
-
+// Lets the weather get stronger and weaker over time, and returns its current strength. Each cycle starts at
+// the minimum and moves to a random strength, so the strength drops suddenly when a new cycle begins.
 float TRndWeathrIntensityMgr::Tick(const float elapseTime) // FUNCTION: SHH 0x1117d5d0
 {
 	m_timer -= elapseTime;
@@ -76,7 +76,7 @@ float TRndWeathrIntensityMgr::Tick(const float elapseTime) // FUNCTION: SHH 0x11
 
 
 
-
+// Clears the global pointer to the weather manager. The rain, snow and fog release themselves.
 TRndWeatherManager::~TRndWeatherManager() // FUNCTION: SHH 0x1117d750
 {
 	g_pRndWeatherMgr = 0;
@@ -86,7 +86,7 @@ TRndWeatherManager::~TRndWeatherManager() // FUNCTION: SHH 0x1117d750
 
 
 
-
+// Starts disabled and without wind, and makes itself the global weather manager.
 TRndWeatherManager::TRndWeatherManager() // FUNCTION: SHH 0x1117d7f0
 	: m_enable(false), m_elapsedTime(0.0f), m_intensity(1.0f),
 	  m_vWind(0.0f, 0.0f, 0.0f), m_vWindSmooth(0.0f, 0.0f, 0.0f)
@@ -94,7 +94,7 @@ TRndWeatherManager::TRndWeatherManager() // FUNCTION: SHH 0x1117d7f0
 	g_pRndWeatherMgr = this;
 }
 
-
+// Sets up rain, snow and fog and registers for updates and drawing. False if that was already done.
 bool TRndWeatherManager::Init() // FUNCTION: SHH 0x1117d960
 {
 	if (m_enable)
@@ -113,7 +113,7 @@ bool TRndWeatherManager::Init() // FUNCTION: SHH 0x1117d960
 
 
 
-
+// Loads the fog's resources ahead of time. Returns false and does nothing once the weather is running.
 bool TRndWeatherManager::PreCache() // FUNCTION: SHH 0x1117da00
 {
 	if (m_enable)
@@ -125,7 +125,7 @@ bool TRndWeatherManager::PreCache() // FUNCTION: SHH 0x1117da00
 }
 
 
-
+// Switches off the particle fog, the rain and the snow. Always returns true.
 bool TRndWeatherManager::ShutDown() // FUNCTION: SHH 0x1117da30
 {
 	m_particleFog.Enable(false);
@@ -142,7 +142,7 @@ bool TRndWeatherManager::ShutDown() // FUNCTION: SHH 0x1117da30
 
 
 
-
+// Tells rain, snow and particle fog to give up their geometry for the level that is being unloaded.
 void TRndWeatherManager::OnMapUnload() // FUNCTION: SHH 0x1117dab0
 {
 	m_RainMgr.OnMapUnload();
@@ -153,7 +153,7 @@ void TRndWeatherManager::OnMapUnload() // FUNCTION: SHH 0x1117dab0
 
 
 
-
+// Lets rain, snow and particle fog create their geometry for the new level.
 void TRndWeatherManager::OnMapLoad() // FUNCTION: SHH 0x1117db00
 {
 	m_RainMgr.OnMapLoad();
@@ -161,13 +161,13 @@ void TRndWeatherManager::OnMapLoad() // FUNCTION: SHH 0x1117db00
 	m_particleFog.OnMapLoad();
 }
 
-
+// Always returns true: every place counts as outdoors, even inside buildings.
 bool TRndWeatherManager::AffectedByWeather(const TVector& pos) // FUNCTION: SHH 0x1117db50
 {
 	return true;
 }
 
-
+// Updates the strength of the weather, the wind, rain, snow and fog, and the statistics for debugging.
 bool TRndWeatherManager::Tick(const float elapseTime, TRndCamera* camera) // FUNCTION: SHH 0x1117db60
 {
 	if (!camera)
@@ -210,8 +210,8 @@ bool TRndWeatherManager::Tick(const float elapseTime, TRndCamera* camera) // FUN
 
 
 
-
-
+// Draws the weather particles. Returns false if the weather is disabled or there is no camera. The test for
+// having something to draw never fails, because the particle fog always says yes.
 bool TRndWeatherManager::Render(TRndCamera* camera) // FUNCTION: SHH 0x1117de00
 {
 	if (!m_enable)
@@ -232,7 +232,7 @@ bool TRndWeatherManager::Render(TRndCamera* camera) // FUNCTION: SHH 0x1117de00
 }
 
 
-
+// Shows a splash where rain hits a surface, but only if the surface faces the wind. nrm is the surface normal.
 void TRndWeatherManager::SetSplashPoint(const TVector& pos, const TVector& nrm) // FUNCTION: SHH 0x1117deb0
 {
 	const TVector wind(m_vWind);
@@ -247,7 +247,7 @@ void TRndWeatherManager::SetSplashPoint(const TVector& pos, const TVector& nrm) 
 
 
 
-
+// Does nothing: the weather keeps no separate copy of its state for a render thread.
 void TRndWeatherManager::SynchronizeForMultithreading() // FUNCTION: SHH 0x1117df40
 {
 
@@ -258,17 +258,17 @@ void TRndWeatherManager::SynchronizeForMultithreading() // FUNCTION: SHH 0x1117d
 
 
 
-
+// Sets the image of the snowflakes.
 void TRndWeatherManager::SetSnowTextures(TResource<TRndTexture> texture) // FUNCTION: SHH 0x1117df50
 {
 	m_SnowMgr.SetSnowTexture(texture);
 }
-
+// Sets the images for the raindrops (color and surface normals) and for the splashes.
 void TRndWeatherManager::SetRainTextures(TResource<TRndTexture> diffuse, TResource<TRndTexture> normal, TResource<TRndTexture> splash) // FUNCTION: SHH 0x1117df70
 {
 	m_RainMgr.SetTextures(diffuse, normal, splash);
 }
-
+// Does nothing: the texture name is ignored.
 void TRndWeatherManager::SetFogTexture(const char* textureRootName) // FUNCTION: SHH 0x1117dfa0
 {
 

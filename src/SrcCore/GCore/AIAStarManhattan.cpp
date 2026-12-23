@@ -25,26 +25,26 @@
 
 
 
-
-
+// Starts without a map and without a destination. Initialize() and SetDestNode() must be called before a
+// search.
 TAIAStarGoalManhattan::TAIAStarGoalManhattan() // FUNCTION: SHH 0x105d78e0
 {
 	m_pMap = 0;
 	m_destNodeID = (unsigned int)(-1);
 }
 
-
+// Nothing to release; the goal does not own the map.
 TAIAStarGoalManhattan::~TAIAStarGoalManhattan() // FUNCTION: SHH 0x105d7910
 {
 }
 
-
+// Sets the node that the search has to reach.
 void TAIAStarGoalManhattan::SetDestNode(unsigned int destNodeID) // FUNCTION: SHH 0x105d7920
 {
 	m_destNodeID = destNodeID;
 }
 
-
+// Estimates the way that is left: the Manhattan distance from a node to the destination.
 float TAIAStarGoalManhattan::GetHeuristicDistance(TAIAStarNode2D* pNode) // FUNCTION: SHH 0x105d7940
 {
 	TAIAStarNode2D* pDest = m_pMap->GetNodeByID(m_destNodeID);
@@ -57,7 +57,7 @@ float TAIAStarGoalManhattan::GetHeuristicDistance(TAIAStarNode2D* pNode) // FUNC
 
 
 
-
+// Returns the cost of a step to a neighbor: half the straight distance plus the neighbor's own cost.
 float TAIAStarGoalManhattan::GetActualCost(TAI* pAI, TAIAStarNode2D* pNode, TAIAStarNode2D* pNeighbor) // FUNCTION: SHH 0x105d7a00
 {
 	TAIAStarNode2D* pCur = m_pMap->GetNodeByID(pNode->m_AStarNodeID);
@@ -68,7 +68,7 @@ float TAIAStarGoalManhattan::GetActualCost(TAI* pAI, TAIAStarNode2D* pNode, TAIA
 
 
 
-
+// Returns true when the search has reached the destination, or when pNode is 0.
 bool TAIAStarGoalManhattan::IsSearchFinished(TAIAStarNode2D* pNode) // FUNCTION: SHH 0x105d7b10
 {
 	if (!pNode)
@@ -88,18 +88,18 @@ bool TAIAStarGoalManhattan::IsSearchFinished(TAIAStarNode2D* pNode) // FUNCTION:
 
 
 
-
+// Starts without nodes; AddNode() fills the map.
 TAIAStarMap2D::TAIAStarMap2D() // FUNCTION: SHH 0x105d7b40
 {
 }
 
-
+// Deletes all nodes along with the map.
 TAIAStarMap2D::~TAIAStarMap2D() // FUNCTION: SHH 0x105d7b90
 {
 	ClearNodes();
 }
 
-
+// Returns how many neighbors a node has, or 0 when the map does not contain it.
 int TAIAStarMap2D::GetNumAStarNeighbors(TAI* pAI, TAIAStarNode2D* pNode) // FUNCTION: SHH 0x105d7bf0
 {
 	TAIAStarNode2D* pMapNode = GetNodeByID(pNode->m_AStarNodeID);
@@ -110,7 +110,7 @@ int TAIAStarMap2D::GetNumAStarNeighbors(TAI* pAI, TAIAStarNode2D* pNode) // FUNC
 	return 0;
 }
 
-
+// Returns the ID of one of a node's neighbors, or -1 when there are not that many.
 unsigned int TAIAStarMap2D::GetAStarNeighbor(TAI* pAI, TAIAStarNode2D* pNode, int iNeighbor, TAIAStarStorageManhattan* pStorage) // FUNCTION: SHH 0x105d7c30
 {
 	TAIAStarNode2D* pMapNode = GetNodeByID(pNode->m_AStarNodeID);
@@ -121,7 +121,7 @@ unsigned int TAIAStarMap2D::GetAStarNeighbor(TAI* pAI, TAIAStarNode2D* pNode, in
 	return (unsigned int)(-1);
 }
 
-
+// Clears the flags in dwMask and then sets those in dwFlags. Ignores a node that is not in the map.
 void TAIAStarMap2D::SetAStarFlags(unsigned int nodeID, unsigned int dwFlags, unsigned int dwMask) // FUNCTION: SHH 0x105d7c80
 {
 	TAIAStarNode2D* pMapNode = GetNodeByID(nodeID);
@@ -132,7 +132,7 @@ void TAIAStarMap2D::SetAStarFlags(unsigned int nodeID, unsigned int dwFlags, uns
 	}
 }
 
-
+// Returns the search flags of a node, or 0 when it is not in the map.
 unsigned int TAIAStarMap2D::GetAStarFlags(unsigned int nodeID) // FUNCTION: SHH 0x105d7cd0
 {
 	if (nodeID != (unsigned int)(-1))
@@ -148,7 +148,7 @@ unsigned int TAIAStarMap2D::GetAStarFlags(unsigned int nodeID) // FUNCTION: SHH 
 
 
 
-
+// Returns the node with this ID, or 0 when it is not in the map.
 TAIAStarNode2D* TAIAStarMap2D::GetNodeByID(unsigned int nodeID) // FUNCTION: SHH 0x105d7d10
 {
 	TNode* pNodeDescriptor;
@@ -161,7 +161,7 @@ TAIAStarNode2D* TAIAStarMap2D::GetNodeByID(unsigned int nodeID) // FUNCTION: SHH
 
 
 
-
+// Adds a node with its position, its cost and the IDs of its neighbors. The name is not used.
 void TAIAStarMap2D::AddNode(unsigned int nodeID, float fX, float fY, float fCost, char* nodeName, TArray<unsigned int>& neighbors) // FUNCTION: SHH 0x105d7d40
 {
 	Mem_PushCategory("AI_AI_MEMCAT_ASTAR", MEMORYGROUP_PROGRAMMING);
@@ -181,7 +181,7 @@ void TAIAStarMap2D::AddNode(unsigned int nodeID, float fX, float fY, float fCost
 }
 
 
-
+// Deletes all nodes, which leaves the map empty.
 void TAIAStarMap2D::ClearNodes() // FUNCTION: SHH 0x105d7e60
 {
 	TArray<TNode*> dNodes = m_dNodes.EnumerateData();

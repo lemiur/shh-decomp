@@ -44,14 +44,14 @@ unsigned int strcrc32(const char* s) // FUNCTION: SHH 0x10cb4cd0
 	while (*s) { crc = crc32_table[(*s ^ crc) & 0xff] ^ (crc >> 8); ++s; }
 	return crc;
 }
-
+// Like strcrc32(), but ignores case. It clears one bit, so a few other characters also count as equal.
 unsigned int stricrc32(const char* s) // FUNCTION: SHH 0x10cb4d20
 {
 	unsigned int crc = 0;
 	while (*s) { crc = crc32_table[((*s & ~ASCII_CASE_BIT) ^ crc) & 0xff] ^ (crc >> 8); ++s; }
 	return crc;
 }
-
+// Returns a CRC-32 of a block of memory. It starts at 0 and isn't inverted, unlike the usual CRC-32.
 unsigned int memcrc32(const void* p, unsigned int l) // FUNCTION: SHH 0x10cb4d70
 {
 	const unsigned char* b = p;
@@ -59,7 +59,7 @@ unsigned int memcrc32(const void* p, unsigned int l) // FUNCTION: SHH 0x10cb4d70
 	while (l--) { crc32 = crc32_table[(*b ^ crc32) & 0xff] ^ (crc32 >> 8); ++b; }
 	return crc32;
 }
-
+// Like memcrc32(), but ignores the case of letters by clearing bit 5 of every byte.
 unsigned int memicrc32(const void* p, unsigned int l) // FUNCTION: SHH 0x10cb4dd0
 {
 	const unsigned char* b = p;
@@ -226,7 +226,7 @@ const unsigned __int64 crc64_table[256] =
 
 
 
-
+// Returns a 64-bit CRC of a string, starting at 0. The terminating zero is not included.
 unsigned __int64 strcrc64(const char* s) // FUNCTION: SHH 0x10cb4e30
 {
 	unsigned __int64 crc = 0;
@@ -234,14 +234,14 @@ unsigned __int64 strcrc64(const char* s) // FUNCTION: SHH 0x10cb4e30
 	return crc;
 }
 
-
+// Like strcrc64(), but ignores the case of letters by clearing bit 5 of every character.
 unsigned __int64 stricrc64(const char* s) // FUNCTION: SHH 0x10cb4eb0
 {
 	unsigned __int64 crc = 0;
 	while (*s) { crc = crc64_table[((unsigned int)(crc >> 56) ^ (*s & ~ASCII_CASE_BIT)) & 0xff] ^ (crc << 8); ++s; }
 	return crc;
 }
-
+// Returns a 64-bit CRC of a block of memory, starting at 0.
 unsigned __int64 memcrc64(const void* p, unsigned int l) // FUNCTION: SHH 0x10cb4f30
 {
 	const unsigned char* s = p;
@@ -249,7 +249,7 @@ unsigned __int64 memcrc64(const void* p, unsigned int l) // FUNCTION: SHH 0x10cb
 	while (l--) { crc = crc64_table[((unsigned int)(crc >> 56) ^ *s) & 0xff] ^ (crc << 8); ++s; }
 	return crc;
 }
-
+// Like memcrc64(), but ignores the case of letters by clearing bit 5 of every byte.
 unsigned __int64 memicrc64(const void* p, unsigned int l) // FUNCTION: SHH 0x10cb4fb0
 {
 	const unsigned char* s = p;

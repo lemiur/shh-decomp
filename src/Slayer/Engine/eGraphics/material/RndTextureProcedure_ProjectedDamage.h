@@ -6,7 +6,7 @@
 #include "StdGlobalResource.h"
 #include "../../../Standard/StdSimple.h"
 struct TRndModel;
-
+// Draws damage such as wound decals into a texture of a model, as a list of queued instructions.
 class TRndTextureProcedure_ProjectedDamage : public TRndTextureProcedure
 {
 public:
@@ -59,17 +59,17 @@ private:
 	void ExecuteInstructionProjection(TRndTextureProcedure_ProjectedDamage::Instruction& instruction);
 	TRndTextureOperator_OverrideModelRenderToTexture m_ModelRenderer;
 };
-
+// Returns 1; the only output is the damage texture.
 inline unsigned int TRndTextureProcedure_ProjectedDamage::GetOutputTextureSlotCount() // FUNCTION: SHH 0x1107cdc0
 {
 	return 1;
 }
-
+// Returns the damage texture for every slot.
 inline TRndDynamicTexture* TRndTextureProcedure_ProjectedDamage::GetOutputTextureInternal(int slotIndex) // FUNCTION: SHH 0x1107cde0
 {
 	return m_ResultRenderTarget;
 }
-
+// Does nothing; all drawing is done in ExecuteUpdate().
 inline void TRndTextureProcedure_ProjectedDamage::ExecuteVisible(TRndRenderable* renderable) // FUNCTION: SHH 0x1107ce00
 {
 }
@@ -78,7 +78,7 @@ inline void TRndTextureProcedure_ProjectedDamage::ExecuteVisible(TRndRenderable*
 
 
 
-
+// Copies an instruction; the texture is shared with the original.
 inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(const Instruction& copySource) // FUNCTION: SHH 0x1107db70
 
 {
@@ -91,13 +91,13 @@ inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(const Inst
 	m_ProjectionFar = copySource.m_ProjectionFar;
 	m_ClearColor = copySource.m_ClearColor;
 }
-
+// An instruction that fills the whole damage texture with one color.
 inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(const TColor& clearColor)
 {
 	m_InstructionType = Clear;
 	m_ClearColor = clearColor;
 }
-
+// An instruction that projects a texture onto the model with the given projection matrix.
 inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(TResource<TRndTexture> tex, const TMatrix4x4& mat, float nearVal, float farVal, TRndFinalBlendType blend)
 {
 	m_InstructionType = Projection;
@@ -107,7 +107,7 @@ inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(TResource<
 	m_BlendType = blend;
 	m_Texture = tex;
 }
-
+// An instruction that draws a texture into a rectangle of the damage texture.
 inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(TResource<TRndTexture> tex, TRectangle rect, TRndFinalBlendType blend)
 {
 	m_InstructionType = Rectangle;
@@ -131,14 +131,14 @@ inline TRndTextureProcedure_ProjectedDamage::Instruction::Instruction(TResource<
 
 
 
-
+// Not supported: asserts and reads or writes nothing.
 inline void TRndTextureProcedure_ProjectedDamage::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1107cd00
 {
 	ASSERTMSG(FALSE, "XML Serialisation of TRndTextureProcedure_ProjectedDamage");
 
 }
 
-
+// Not supported: asserts and returns 0.
 inline TRndTextureProcedure* TRndTextureProcedure_ProjectedDamage::CreateInstance() const // FUNCTION: SHH 0x1107ce10
 {
 

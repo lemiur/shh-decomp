@@ -18,8 +18,8 @@ static const double kControlInputRange = 0.8f;
 
 
 
-
-
+// Returns the shortest signed angle from B to A in radians, between -pi and pi. Wraps only once, so both angles
+// must lie in the same turn.
 float TCameraTools::RadianDiff(const float& A, const float& B) // FUNCTION: SHH 0x10487cc0
 {
 
@@ -33,7 +33,7 @@ float TCameraTools::RadianDiff(const float& A, const float& B) // FUNCTION: SHH 
 
 
 
-
+// Adds two angles in radians and wraps the sum once into the range 0 to 2 pi.
 float TCameraTools::RadianAdd(const float& A, const float& B) // FUNCTION: SHH 0x10487d40
 {
 
@@ -47,8 +47,8 @@ float TCameraTools::RadianAdd(const float& A, const float& B) // FUNCTION: SHH 0
 
 
 
-
-
+// Wraps an angle in radians into the range 0 to 2 pi. It adds or subtracts only one turn, so larger angles stay
+// out of range.
 float TCameraTools::RadianClamp(float A) // FUNCTION: SHH 0x10487dc0
 {
 	if (A > kTwoPi)
@@ -61,7 +61,7 @@ float TCameraTools::RadianClamp(float A) // FUNCTION: SHH 0x10487dc0
 
 
 
-
+// Moves Src by AddValue, but by no more than Rate in either direction. Rate must be positive.
 float TCameraTools::AddRate(float Src, float AddValue, float Rate) // FUNCTION: SHH 0x10487e20
 {
 	float change = 0.0f;
@@ -83,7 +83,7 @@ float TCameraTools::AddRate(float Src, float AddValue, float Rate) // FUNCTION: 
 
 
 
-
+// Moves each axis of Src by AddValue, limited by the rate of that axis.
 void TCameraTools::AddRate(TVector& Result, const TVector& Src, const TVector& AddValue, const TVector& Rate) // FUNCTION: SHH 0x10487ec0
 {
 	Result.x = AddRate(Src.x, AddValue.x, Rate.x);
@@ -94,7 +94,7 @@ void TCameraTools::AddRate(TVector& Result, const TVector& Src, const TVector& A
 
 
 
-
+// Returns in Dest the part of Delta that runs along Normal, which must have unit length.
 void TCameraTools::Parallel(TVector& Dest, const TVector& Delta, const TVector& Normal) // FUNCTION: SHH 0x10487f50
 {
 	Dest = Normal * (Delta ^ Normal);
@@ -140,8 +140,8 @@ void TCameraTools::Parallel(TVector& Dest, const TVector& Delta, const TVector& 
 
 
 
-
-
+// Computes the turn from vec to camVec in radians: yaw around the vertical axis (0 to 2 pi), the difference in
+// pitch, and the full angle between the two. Oddly, a yaw between 180 and 270 degrees comes out as 0.
 void TCameraTools::GetYawPitchFromVector(TVector& camVec, TVector& vec, float* yaw, float* pitch, float* angle, float epsilon) // FUNCTION: SHH 0x10487fa0
 {
 	TVector y1;
@@ -171,7 +171,7 @@ void TCameraTools::GetYawPitchFromVector(TVector& camVec, TVector& vec, float* y
 	*angle = MATan(vec ^ camVec, vXcv ^ vXcv.Normal());
 }
 
-
+// Applies a dead zone of 0.1 and a steep curve to a stick value, so small inputs have less effect.
 float TCameraTools::CameraControlValue(float oldVal) // FUNCTION: SHH 0x10488290
 {
 	float sign = oldVal < 0.0 ? -1.0f : 1.0f;
@@ -197,11 +197,11 @@ float TCameraTools::CameraControlValue(float oldVal) // FUNCTION: SHH 0x10488290
 }
 
 
-
+// Sets the vector to zero; used to clear the velocity of a TSmoother.
 template <> void TemplateZero<TVector>(TVector& vel) { vel.x = 0.0f; vel.y = 0.0f; vel.z = 0.0f; } // FUNCTION: SHH 0x10488400
 template <> void TemplateZero<TVector2>(TVector2& vel) { vel.x = 0.0f; vel.y = 0.0f; } // FUNCTION: SHH 0x10488440
 template <> void TemplateZero<float>(float& vel) { vel = 0.0f; } // FUNCTION: SHH 0x10488470
-
+// Converts a horizontal field of view for a 16:9 screen into the vertical one, both in degrees.
 float ConvertFOV(float horizAngle) // FUNCTION: SHH 0x10488490
 {
 	float radians = horizAngle * 0.5f * (3.14159265358979323846f / 180.0f);
@@ -220,14 +220,14 @@ float ConvertFOV(float horizAngle) // FUNCTION: SHH 0x10488490
 
 
 }
-
+// Drops the collected debug messages.
 void TCameraDebugLogger::Clear() // FUNCTION: SHH 0x10488550
 {
 	m_msgs.Clear();
 }
 
 
-
+// Stores a coloured message for the next call to Output.
 void TCameraDebugLogger::Add(const TString& str, const TRGBA& color) // FUNCTION: SHH 0x10488570
 {
 
@@ -297,8 +297,8 @@ void TCameraDebugLogger::Output(TArray<TColorString>& dStrings, int indentLevel)
 
 
 
-
-
+// Builds a camera matrix at orig that looks at target. The up direction comes from the old matrix or from the
+// world. When the two points are the same, it keeps the forward direction of the old matrix.
 TMatrix4 ConstructLookatMatrix(const TVector& orig, const TVector& target, const TMatrix4& oldMatrix, bool useOldMtxForRoll) // FUNCTION: SHH 0x10488790
 {
 	TVector z;
@@ -326,7 +326,7 @@ TMatrix4 ConstructLookatMatrix(const TVector& orig, const TVector& target, const
 
 	return TMatrix4(x, y, z, orig);
 }
-
+// Rotates a vector around the X axis; the angle is in radians.
 void SpinViewAroundX(const float radians, TVector& v) // FUNCTION: SHH 0x104889c0
 {
 	float sine, cosine;
@@ -339,7 +339,7 @@ void SpinViewAroundX(const float radians, TVector& v) // FUNCTION: SHH 0x104889c
 
 
 
-
+// Rotates a vector around the vertical (Y) axis; the angle is in radians.
 void SpinViewAroundY(const float radians, TVector& v) // FUNCTION: SHH 0x10488a90
 {
 	float sine, cosine;
@@ -349,8 +349,8 @@ void SpinViewAroundY(const float radians, TVector& v) // FUNCTION: SHH 0x10488a9
 }
 
 
-
-
+// Returns the signed angle in radians between two vectors, after projecting both onto the plane with normal n.
+// Returns 0 when a vector has no length in that plane.
 float GetVectorAngleOnPlane(const TVector& _v1, const TVector& _v2, const TVector& n) // FUNCTION: SHH 0x10488b60
 {
 	TVector v1(_v1);
@@ -397,7 +397,7 @@ float GetVectorAngleOnPlane(const TVector& _v1, const TVector& _v2, const TVecto
 
 
 
-
+// Rotates a matrix by an angle in radians around an axis, which must have unit length.
 void ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fRadians) // FUNCTION: SHH 0x10488cb0
 {
 	float S = MSin(fRadians);

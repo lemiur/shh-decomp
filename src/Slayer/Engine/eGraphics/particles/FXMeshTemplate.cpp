@@ -66,8 +66,8 @@ bool TFXMeshTemplate::PreCache() // FUNCTION: SHH 0x11011b60
 
 
 
-
-
+// Reads or writes the mesh name, lifetime and all modulated attributes except distortion. When writing, it also
+// adds a dependency list that names the model and bone animation files.
 void TFXMeshTemplate::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11011d10
 {
 	if (aArchive.IsFileEIFF() || !aArchive.IsReading())
@@ -188,8 +188,8 @@ void* TFXMeshTemplate::ResourceSerialize(TArchive& aArchive, int archiveLength, 
 void TFXMeshTemplate::ResourceFree(void* pData) // FUNCTION: SHH 0x11012330
 { delete static_cast<TFXMeshTemplate*>(pData); }
 
-
-
+// Lists the files a mesh effect needs from its stored dependency chunk, without loading the effect. Adds
+// nothing for archives older than version 0xb0015.
 void TFXMeshTemplate::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x11012370
 {
 	if (archive.IsFileEIFF())
@@ -226,8 +226,8 @@ void TFXMeshTemplate::Resource_GetDependencies(TArchiveReadFile& archive, TArray
 
 
 
-
-
+// Exposes the model file, lifetime, opacity, colour, scale, offset, rotation and texture scrolling to the
+// effects editor.
 void TFXMeshTemplate::GetTemplateOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x11012590
 {
 	aOptionsList.Opt_AddFile("Mesh Filename", m_strMeshName, "mdl", "Model Files (*.mdl)|*.mdl|All Files (*.*)|*.*||", "C:\\slayer\\assets\\shv\\engine\\Effects\\Mesh\\Resources\\", 0)->SetHelpText(

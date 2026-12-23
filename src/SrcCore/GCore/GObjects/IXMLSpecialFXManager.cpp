@@ -20,7 +20,7 @@
 INSTANCE_IMPLEMENT(IXMLSpecialFXTrigger, IEntity) // FUNCTION: SHH 0x1073c530 // FUNCTION: SHH 0x1073c540 // FUNCTION: SHH 0x1073c550 // FUNCTION: SHH 0x1073c560 // FUNCTION: SHH 0x1073c570
 
 
-
+// Lets the editor pick up to four special effects from the list of the level's effects XML file.
 void IXMLSpecialFXTrigger::Prop_Serialize() // FUNCTION: SHH 0x1073c5b0
 {
 	Parent::Prop_Serialize();
@@ -38,7 +38,7 @@ void IXMLSpecialFXTrigger::Prop_Serialize() // FUNCTION: SHH 0x1073c5b0
 	GetClassScriptDef()->Prop_AddDynDrpStr("SpecialFX Name 4", m_xmlEffectName[3], 0, effectsList);
 }
 
-
+// Pushes each chosen effect, stored as "type:name", onto the special effects manager's default channel (2).
 void IXMLSpecialFXTrigger::Trigger() // FUNCTION: SHH 0x1073c6f0
 {
 	Parent::Trigger();
@@ -61,8 +61,8 @@ void IXMLSpecialFXTrigger::Trigger() // FUNCTION: SHH 0x1073c6f0
 
 
 
-
-
+// Returns the type of each chosen effect to the global setting. This clears the whole effect type, not only the
+// effect that this trigger started.
 void IXMLSpecialFXTrigger::UnTrigger() // FUNCTION: SHH 0x1073c810
 {
 	Parent::UnTrigger();
@@ -87,7 +87,7 @@ void IXMLSpecialFXTrigger::UnTrigger() // FUNCTION: SHH 0x1073c810
 
 
 
-
+// Draws the trigger as a "Glow" sprite in the editor.
 void IXMLSpecialFXTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& list) // FUNCTION: SHH 0x1073c930
 {
 	list.Add(new TInstRenderDataSprite("Glow", 32.0f));

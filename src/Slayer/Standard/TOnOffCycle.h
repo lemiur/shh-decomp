@@ -1,6 +1,6 @@
 #ifndef TONOFFCYCLE_H
 #define TONOFFCYCLE_H
-
+// Switches between on and off in a fixed or random rhythm, for example to make an effect pulse.
 struct TOnOffCycle
 {
 	enum ECYCLE_STATE { STATE_ON, STATE_OFF };
@@ -47,7 +47,7 @@ inline TOnOffCycle::TOnOffCycle()
 	m_fCurrentRatio = 0.0f;
 	m_fRampRatio = 0.0f;
 }
-
+// Returns true while the cycle is in its on time, as of the last Tick() or reset.
 inline bool TOnOffCycle::IsOn() { return m_eState == STATE_ON; }
 inline bool TOnOffCycle::IsOff() { return m_eState == STATE_OFF; }
 inline bool TOnOffCycle::IsRunning() { return m_fRemainingOffTime > 0.0; }
@@ -58,7 +58,7 @@ inline bool TOnOffCycle::IsRunning() { return m_fRemainingOffTime > 0.0; }
 
 
 
-
+// Copies the settings and also the current position in the cycle.
 inline TOnOffCycle& TOnOffCycle::operator=(const TOnOffCycle& src) // FUNCTION: SHH 0x10e75b40
 {
 	m_eState = src.m_eState; m_bRandomize = src.m_bRandomize;

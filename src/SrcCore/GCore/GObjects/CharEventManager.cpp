@@ -33,7 +33,7 @@ TCharEventTree::~TCharEventTree() // FUNCTION: SHH 0x10715110
 }
 
 
-
+// Preloads what the events need, such as particle effects.
 void TCharEventTree::PreCache() // FUNCTION: SHH 0x107151e0
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -42,8 +42,8 @@ void TCharEventTree::PreCache() // FUNCTION: SHH 0x107151e0
 
 
 
-
-
+// Creates what each event needs for the character of pParent and registers it there. Sounds are loaded only the
+// first time; later characters with the same event file get them from the cache.
 void TCharEventTree::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10715240
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -63,7 +63,7 @@ void TCharEventTree::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x1071524
 
 
 
-
+// Lets each event finish its setup once the character is in the level, such as attaching effects.
 void TCharEventTree::InitInLevel(TCharEventManager* pParent) // FUNCTION: SHH 0x10715310
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -71,7 +71,7 @@ void TCharEventTree::InitInLevel(TCharEventManager* pParent) // FUNCTION: SHH 0x
 }
 
 
-
+// Passes an animation frame on to all top-level events.
 void TCharEventTree::FrameTick(int tick, TCharEventManager* pParent) // FUNCTION: SHH 0x10715370
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -91,17 +91,17 @@ void TCharEventTree::FrameTick(int tick, TCharEventManager* pParent) // FUNCTION
 
 
 
-
+// Reads or writes the list of events; TCharEventController creates the right type for each entry.
 void TCharEventTree::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x107153e0
 {
 	formatter.XML_ElementInstanceList(TCharEventController(), m_events, INT_MAX);
 }
-
+// Returns the path of the XML file that the events came from.
 TString TCharEventTree::GetSourceName() const // FUNCTION: SHH 0x10715420
 {
 	return m_name;
 }
-
+// Saves the events to their XML file if the editor changed them. False means the file could not be written.
 bool TCharEventTree::SerializeToXML() // FUNCTION: SHH 0x10715460
 {
 	if (!m_bUpdated)
@@ -128,7 +128,7 @@ void TCharEventTree::AddEvent(TCharEventNode* pNode) // FUNCTION: SHH 0x10715500
 
 
 
-
+// Deletes the event trees that were loaded for the level. Trees in the global heap stay in the cache.
 void TCharEventTreeSerializer::OnMapUnload() // FUNCTION: SHH 0x10715530
 {
 	int i = m_treeCache.Length();
@@ -143,8 +143,8 @@ void TCharEventTreeSerializer::OnMapUnload() // FUNCTION: SHH 0x10715530
 	}
 }
 
-
-
+// Returns the event tree for a file, loading and preloading it on first use. Returns null when the file can't
+// be read. The cache keeps ownership of the tree.
 TCharEventTree* TCharEventTreeSerializer::Lock(const TFileName& resource) // FUNCTION: SHH 0x107155c0
 {
 	TString fullName(resource.GetFullFilePath());
@@ -169,7 +169,7 @@ TCharEventTree* TCharEventTreeSerializer::Lock(const TFileName& resource) // FUN
 	return pTree;
 }
 
-
+// Saves all changed event trees; returns true only when every one was written.
 bool TCharEventTreeSerializer::SerializeTreesToXML() // FUNCTION: SHH 0x107157c0
 {
 	bool bSuccess = true;
@@ -178,7 +178,7 @@ bool TCharEventTreeSerializer::SerializeTreesToXML() // FUNCTION: SHH 0x107157c0
 
 	return bSuccess;
 }
-
+// Lists the files whose events were changed in the editor and are not saved yet.
 void TCharEventTreeSerializer::GetFileNameList(TArray<TString>& dFileNames) // FUNCTION: SHH 0x10715820
 {
 	dFileNames.Clear();
@@ -190,7 +190,7 @@ void TCharEventTreeSerializer::GetFileNameList(TArray<TString>& dFileNames) // F
 		}
 	}
 }
-
+// Saves one event tree by its file name. Returns false for an unknown file or a failed write.
 bool TCharEventTreeSerializer::SerializeTreeToXML(const TString& fileName) // FUNCTION: SHH 0x107158f0
 {
 	for (int i = m_treeCache.Length() - 1; i >= 0; --i)
@@ -205,7 +205,7 @@ bool TCharEventTreeSerializer::SerializeTreeToXML(const TString& fileName) // FU
 
 
 
-
+// Loads an event file into the cache, so that Create later finds it there instead of reading the file.
 void TCharEventManager::PreCache(const TFileName& resource) // FUNCTION: SHH 0x107159c0
 {
 	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
@@ -215,7 +215,7 @@ void TCharEventManager::PreCache(const TFileName& resource) // FUNCTION: SHH 0x1
 	Mem_PopCategory("CharEventSystem");
 }
 
-
+// Creates the event manager of a character from an event file, or returns null when the file fails to load.
 TCharEventManager* TCharEventManager::Create(const TFileName& resource, ICharacter* pParent) // FUNCTION: SHH 0x10715a10
 {
 	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
@@ -234,8 +234,8 @@ TCharEventManager* TCharEventManager::Create(const TFileName& resource, ICharact
 
 
 
-
-
+// Sets up the events, sounds and effects of a character and builds the look-up tables by name. No sequence is
+// active in any of the 33 slots at first.
 TCharEventManager::TCharEventManager(TCharEventTree* pEventTree, ICharacter* pParent) // FUNCTION: SHH 0x10715ae0
 	: m_elapsed(0.0f)
 	, m_pParent(pParent)
@@ -259,7 +259,7 @@ TCharEventManager::TCharEventManager(TCharEventTree* pEventTree, ICharacter* pPa
 	Mem_PopCategory("CharEventSystem");
 }
 
-
+// Releases an effect handle when the table of effects is cleared.
 struct TFreeFXHandle
 {
 	void operator()(TFXHandle* pHandle) const
@@ -267,7 +267,7 @@ struct TFreeFXHandle
 		IFXHandleManager::ReleaseHandle(pHandle, false);
 	}
 };
-
+// Releases the character's effect handles. The sounds stay, because other characters share them.
 TCharEventManager::~TCharEventManager() // FUNCTION: SHH 0x10715c90
 {
 	TArray<TFXHandle**> dpHandles;
@@ -283,7 +283,7 @@ TCharEventManager::~TCharEventManager() // FUNCTION: SHH 0x10715c90
 	m_soundByNameTable.m_table.Clear();
 }
 
-
+// Deletes the shared sounds and sound tables that were loaded for the level; keeps the global ones.
 void TCharEventManager::OnMapUnload() // FUNCTION: SHH 0x10715e80
 {
 	TArray<TSoundSetTable*> dSoundDeleteItems;
@@ -340,7 +340,7 @@ void TCharEventManager::OnMapUnload() // FUNCTION: SHH 0x10715e80
 }
 
 
-
+// Finishes the setup of the events once the character is in the level.
 void TCharEventManager::InitInLevel() // FUNCTION: SHH 0x107161f0
 {
 	m_pEventTree->InitInLevel(this);
@@ -353,8 +353,8 @@ void TCharEventManager::InitInLevel() // FUNCTION: SHH 0x107161f0
 
 
 
-
-
+// Makes the events of a sequence and of its animation current in a slot, and fires the sequence's "enter"
+// events. The "enter" events of the animation are not fired.
 void TCharEventManager::EnterSequence(const char* strSequence, const char* strAnimation, int slot) // FUNCTION: SHH 0x10716210
 {
 	m_pCurrentSeqEvent[slot] = m_sequenceTable.GetHash().Find(strSequence);
@@ -370,14 +370,14 @@ void TCharEventManager::EnterSequence(const char* strSequence, const char* strAn
 }
 
 
-
+// Starts the events for a script sequence and the animation it plays.
 void TCharEventManager::EnterSequence(const scripting::TSequence* pSequence, int slot) // FUNCTION: SHH 0x107162c0
 {
 	EnterSequence(pSequence->GetName(), pSequence->GetAnimName(), slot);
 }
 
-
-
+// Fires the "exit" events and clears the slot. The animation's "exit" events only fire when the slot has no
+// sequence events.
 void TCharEventManager::ExitSequence(int slot) // FUNCTION: SHH 0x10716300
 {
 	if (m_pCurrentSeqEvent[slot])
@@ -410,7 +410,7 @@ void TCharEventManager::ExecuteFrame(int frame, const int slot) // FUNCTION: SHH
 
 
 
-
+// Registers a sound under its cue name. GetSound finds it only after the sound table is rebuilt.
 void TCharEventManager::AddSound(GSound* pSound) // FUNCTION: SHH 0x10716420
 {
 	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
@@ -426,7 +426,7 @@ void TCharEventManager::AddFX(const char* refID, TFXHandle* pFX) // FUNCTION: SH
 
 
 
-
+// Registers the events of a sequence under the sequence's name, for EnterSequence to find.
 void TCharEventManager::AddSequenceLink(const char* seqName, TCharEvent_Sequence* pSeqEvent) // FUNCTION: SHH 0x107164d0
 {
 	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
@@ -440,7 +440,7 @@ void TCharEventManager::AddSequenceLink(const char* seqName, TCharEvent_Sequence
 
 
 
-
+// Registers the events of an animation, which apply to every sequence that plays it.
 void TCharEventManager::AddAnimLink(const char* animName, TCharEvent_Sequence* pAnimEvent) // FUNCTION: SHH 0x10716530
 {
 	Mem_PushCategory("CharEventSystem", MEMORYGROUP_PROGRAMMING);
@@ -452,7 +452,7 @@ void TCharEventManager::AddAnimLink(const char* animName, TCharEvent_Sequence* p
 
 
 
-
+// Finds a loaded sound by its cue name; returns null when it is unknown or name is null.
 GSound* TCharEventManager::GetSound(const char* name) const // FUNCTION: SHH 0x10716590
 {
 	if (name)
@@ -462,7 +462,7 @@ GSound* TCharEventManager::GetSound(const char* name) const // FUNCTION: SHH 0x1
 
 
 
-
+// Finds one of the character's effects by its reference name, or returns null.
 TFXHandle* TCharEventManager::GetFX(const char* refID) const // FUNCTION: SHH 0x107165c0
 {
 	return m_fxTable.GetHash().Find(refID);
@@ -472,8 +472,8 @@ TFXHandle* TCharEventManager::GetFX(const char* refID) const // FUNCTION: SHH 0x
 
 
 
-
-
+// Sets up the events and collects their sounds. The first character with an event file fills a cache of its
+// sounds; later characters take the sounds from that cache.
 void TCharEventManager::LoadResources(TCharEventTree* pTree) // FUNCTION: SHH 0x107165f0
 {
 	if (!s_pCachedSoundByNameEvents)
@@ -503,7 +503,7 @@ void TCharEventManager::LoadResources(TCharEventTree* pTree) // FUNCTION: SHH 0x
 	}
 }
 
-
+// Adds an event that was created in the sequence editor, and marks the file as changed.
 void TCharEventManager::AddEventToEventTree(TCharEventNode* pNode) // FUNCTION: SHH 0x10716850
 {
 	if (!m_pEventTree)
@@ -518,7 +518,7 @@ void TCharEventManager::AddEventToEventTree(TCharEventNode* pNode) // FUNCTION: 
 
 
 
-
+// Rebuilds the table of sequences by name after the editor added one. Animation events are left out.
 void TCharEventManager::ReCreateSequenceHashTable() // FUNCTION: SHH 0x107168b0
 {
 	for (int i = m_pEventTree->m_events.Length() - 1; i >= 0; --i)
@@ -531,7 +531,7 @@ void TCharEventManager::ReCreateSequenceHashTable() // FUNCTION: SHH 0x107168b0
 	}
 	m_sequenceTable.CreateHash();
 }
-
+// Lists the loaded sounds for the editor and shows an error for each sound that failed to load.
 void TCharEventManager::GetLoadedSoundInfo(TArray<TLoadedSoundInfo>& dLoadedSoundInfo) // FUNCTION: SHH 0x10716980
 {
 	dLoadedSoundInfo.Clear();
@@ -553,7 +553,7 @@ void TCharEventManager::GetLoadedSoundInfo(TArray<TLoadedSoundInfo>& dLoadedSoun
 		}
 	}
 }
-
+// Rebuilds the table of sounds by cue name after the editor added a sound.
 void TCharEventManager::ReCreateSoundHashTable() // FUNCTION: SHH 0x10716ad0
 {
 	for (int i = m_pEventTree->m_events.Length() - 1; i >= 0; --i)
@@ -838,7 +838,7 @@ struct TLoadedSoundInfo;
 
 // FUNCTION: SHH 0x1071bbf0 ??$rtti_cast@UTCharEvent_Sequence@@@@YAPAUTCharEvent_Sequence@@PAUTRTTI@@@Z
 
-
+// Creates a sequence, sound or effect entry from its XML element; returns null for an unknown name.
 inline TCharEventNode* TCharEventController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x1071dca0
 {
 	if (StrICmp(name, "CharEvent_Sequence") == 0)

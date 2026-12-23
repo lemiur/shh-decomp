@@ -49,7 +49,7 @@ char physics::exporter::errorString[256];
 struct TPhysicsMeshMaterial : public hkpMeshMaterial { const TBaseProperty* m_pMaterial; };
 inline void Error(const TErrorString& msg) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(msg.GetBuffer()); } // FUNCTION: SHH 0x108b3a70
 
-
+// Returns the physics class for a class name from a face, or PHYSICS_CLASS_SCENE for any other name.
 PHYSICS_CLASS GetPhysClassFromFaceString(const char* physClassStr) // FUNCTION: SHH 0x108b02d0
 {
 	int i = 0;
@@ -63,7 +63,7 @@ PHYSICS_CLASS GetPhysClassFromFaceString(const char* physClassStr) // FUNCTION: 
 	return PHYSICS_CLASS_SCENE;
 }
 
-
+// Returns the first special physics class among a face's material names, or else PHYSICS_CLASS_SCENE.
 PHYSICS_CLASS GetPhysClassFromFaceList(const TArray<TString>& physClassList) // FUNCTION: SHH 0x108b0330
 {
 	for (int i = 0, num = physClassList.Length(); i < num; ++i)
@@ -151,9 +151,9 @@ namespace physics
 
 
 
-
-
-
+// Builds a Havok triangle mesh and gives every face its surface properties and its physics class. The faces
+// come from pFaceContainer, or from pCollisionData when that is 0. The mesh keeps pointing to the two buffers,
+// so they must outlive it.
 namespace physics {
 hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<unsigned short>& dIndexBuffer, const TMeshBoundInfo::TMesh* pCollisionData, TFaceContainer* pFaceContainer) // FUNCTION: SHH 0x108b03a0
 {	ASSERT(pCollisionData || pFaceContainer);
@@ -293,12 +293,12 @@ hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<un
 	return pMeshShape;
 }
 }
-
+// Returns the reason why the last export failed to open its archive.
 const char* physics::exporter::GetErrorString() // FUNCTION: SHH 0x108b08a0
 {
 	return errorString;
 }
-
+// Obsolete: only warns, writes nothing and returns false.
 bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMeshBoundInfo& collisionData) // FUNCTION: SHH 0x108b08b0
 {
 	Warning(WARNING_MiscArt, "HCL collision for meshes is obsolete!");
@@ -307,8 +307,8 @@ bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMesh
 
 
 
-
-
+// Writes the collision of a scene sector to an .hcl file: vertices in meters, indexes, the MOPP search tree and
+// the material names of each face. Returns false when there is no collision or the file can't be opened.
 bool physics::exporter::ExportSceneSector(const TString& outputFilename, const TMeshBoundInfo::TMesh& collisionData) // FUNCTION: SHH 0x108b0940
 {
 	TString filename(outputFilename);
@@ -396,9 +396,9 @@ bool physics::exporter::ExportSceneSector(const TString& outputFilename, const T
 
 
 
-
-
-
+// Reads the collision of a scene sector from an .hcl file and builds the Havok shapes for it. Files from an
+// older exporter still load, with a warning; the oldest have no materials. Returns 0 when the archive can't be
+// read, or else data that the caller must delete.
 TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // FUNCTION: SHH 0x108b1430
 {	memory::TScopeMemTracker catScope("Havok Scene Collision", MEMORYGROUP_LEVEL_DESIGN);
 
@@ -477,7 +477,7 @@ TSectorCollisionData* physics::import::ImportSceneSector(TArchive& a) // FUNCTIO
 		return pSectorCollisionData;
 	} return 0; }
 
-
+// Loads a model's physics systems, ragdoll and skeleton mappers from a Havok file. Returns 0 on failure.
 TMeshCollisionData* physics::import::ImportHavokCollision(TArchive& archive, int archiveLength) // FUNCTION: SHH 0x108b1c20
 { memory::TScopeMemTracker catScope("Havok Prop Collision", MEMORYGROUP_LEVEL_DESIGN);
 
@@ -587,7 +587,7 @@ TMeshCollisionData* physics::import::ImportHavokCollision(TArchive& archive, int
 
 
 
-
+// Registers this loader for both collision resource types, with no load in progress.
 void physics::import::THavokDataLoader::Init() // FUNCTION: SHH 0x108b21a0
 {
 	for (unsigned short i = 0; i < TC_Count; ++i)
@@ -597,7 +597,7 @@ void physics::import::THavokDataLoader::Init() // FUNCTION: SHH 0x108b21a0
 	TResourceManager::RegisterAssetType(RESOURCETYPE_HAVOK_DATA, false, ResourceSerialize, 0, ResourceFree, 0, 0, 0);
 }
 
-
+// Locks a collision file, loading it if needed. Notes the type per thread, for ResourceSerialize().
 TResource<void> physics::import::THavokDataLoader::Lock(const TString& filename, TResType type, unsigned int flags) // FUNCTION: SHH 0x108b2220
 {
 	unsigned short iThreadContext = Threading_GetCurrentThreadIndex() != 0;
@@ -624,13 +624,13 @@ void physics::import::THavokDataLoader::Free(TResource<void>& data) // FUNCTION:
 		IStandard->base.pIF->Res()->Unlock(data.m_pResBase, false, false);
 }
 
-
+// Clears the notes about which type each thread is loading.
 void physics::import::THavokDataLoader::Cleanup() // FUNCTION: SHH 0x108b2440
 {
 	for (unsigned short i = 0; i < TC_Count; ++i)
 		m_currentType[i] = RES_Count;
 }
-
+// Loads a file as sector or as model collision, whichever type Lock() noted for this thread.
 void* physics::import::THavokDataLoader::ResourceSerialize(TArchive& archive, int archiveLen, const TFileName& filename, void* extendedData) // FUNCTION: SHH 0x108b2480
 {
 	void* pData = 0;
@@ -652,7 +652,7 @@ void* physics::import::THavokDataLoader::ResourceSerialize(TArchive& archive, in
 	return pData;
 }
 
-
+// Deletes sector or model collision data. Data of an unknown type raises an assert.
 void physics::import::THavokDataLoader::ResourceFree(void* data) // FUNCTION: SHH 0x108b25b0
 {
 	bool bDeleted = false;
@@ -678,58 +678,58 @@ void physics::import::THavokDataLoader::ResourceFree(void* data) // FUNCTION: SH
 	}
 }
 
-
+// Returns the collision of a scene sector, locked in the resource system.
 const TResource<TSectorCollisionData> physics::import::ImportSceneSector(const TString& filepath) // FUNCTION: SHH 0x108b26b0
 {
 	return reinterpret_cast<const TResource<TSectorCollisionData>&>(THavokDataLoader::Lock(filepath, RES_SectorCollision, 0));
 }
-
+// Returns the collision and ragdoll data of a model, locked in the resource system.
 const TResource<TMeshCollisionData> physics::import::ImportHavokCollision(const TString& filepath) // FUNCTION: SHH 0x108b26e0
 {
 	return reinterpret_cast<const TResource<TMeshCollisionData>&>(THavokDataLoader::Lock(filepath, RES_HavokCollision, 0));
 }
-
+// Registers the collision loader with the resource system.
 void physics::import::Init() // FUNCTION: SHH 0x108b2710
 {
 	THavokDataLoader::Init();
 }
-
+// Resets the collision loader. It does not free any loaded data.
 void physics::import::Cleanup() // FUNCTION: SHH 0x108b2720
 {
 	THavokDataLoader::Cleanup();
 }
-
+// Does nothing.
 void physics::import::Shutdown() // FUNCTION: SHH 0x108b2730
 {
 }
-
+// Creates the file for writing. When that fails, isOk() returns false.
 TFileStreamWriter::TFileStreamWriter(const TString& path) // FUNCTION: SHH 0x108b2740
 {
 	m_file = 0;
 	m_file = fopen(*path, "wb");
 }
-
+// Closes the file, if it was opened.
 TFileStreamWriter::~TFileStreamWriter() // FUNCTION: SHH 0x108b27b0
 {
 	if (m_file)
 		fclose(m_file);
 }
-
+// Returns true when the file could be opened.
 hkBool TFileStreamWriter::isOk() const // FUNCTION: SHH 0x108b27f0
 {
 	return m_file && !feof(m_file);
 }
-
+// Writes a block of bytes. Returns 1 on success or 0, not the number of bytes written.
 int TFileStreamWriter::write(const void* buf, int bytes) // FUNCTION: SHH 0x108b2840
 {
 	return fwrite(buf, bytes, 1, m_file);
 }
-
+// Sends all buffered output to the file.
 void TFileStreamWriter::flush() // FUNCTION: SHH 0x108b2870
 {
 	fflush(m_file);
 }
-
+// Moves the write position, counted from the start, from the current position or from the end.
 hkResult TFileStreamWriter::seek(int offset, SeekWhence whence) // FUNCTION: SHH 0x108b2890
 {
 	int origin = SEEK_CUR;
@@ -740,7 +740,7 @@ hkResult TFileStreamWriter::seek(int offset, SeekWhence whence) // FUNCTION: SHH
 
 	return static_cast<hkResult>(fseek(m_file, offset, origin) != 0);
 }
-
+// Returns the write position in bytes from the start.
 int TFileStreamWriter::tell() const // FUNCTION: SHH 0x108b28e0
 {
 	return ftell(m_file);
@@ -766,36 +766,36 @@ int TFileStreamWriter::tell() const // FUNCTION: SHH 0x108b28e0
 
 
 
-
+// Lets Havok read from an engine archive. The archive must outlive the reader.
 TFileStreamReader::TFileStreamReader(TArchive& archive) : m_archive(archive) // FUNCTION: SHH 0x108b2900
 {
 }
-
+// Returns true when the archive was opened for reading. Reaching the end does not change that.
 hkBool TFileStreamReader::isOk() const // FUNCTION: SHH 0x108b2950
 {
 	return m_archive.IsReading();
 }
-
+// Reads from the archive and always reports the full number of bytes as read.
 int TFileStreamReader::read(void* buf, int bytes) // FUNCTION: SHH 0x108b2980
 {
 	m_archive.Serialize(buf, bytes);
 	return bytes;
 }
-
+// Meant to skip bytes, but moves to that position counted from the start. Returns how far it moved.
 int TFileStreamReader::skip(int bytes) // FUNCTION: SHH 0x108b29b0
 {
 	int start = m_archive.Pos();
 	m_archive.SeekPosition(bytes);
 	return m_archive.Pos() - start;
 }
-
+// Returns the read position in the archive.
 int TFileStreamReader::tell() const // FUNCTION: SHH 0x108b2a10
 {
 	return m_archive.Pos();
 }
 
 
-
+// Releases the Havok shapes and frees the material arrays that CreateMeshShape() allocated for them.
 TSectorCollisionData::~TSectorCollisionData() // FUNCTION: SHH 0x108b2a30
 {
 	if (m_moppShape)
@@ -830,7 +830,7 @@ TSectorCollisionData::~TSectorCollisionData() // FUNCTION: SHH 0x108b2a30
 
 
 
-
+// Starts without any physics data; ImportHavokCollision() fills it in.
 TMeshCollisionData::TMeshCollisionData() // FUNCTION: SHH 0x108b2b60
 {
 	m_ragdollInstance = 0;
@@ -863,18 +863,18 @@ void physics::ResetLoader() // FUNCTION: SHH 0x108b2cc0
 
 
 
-
+// Starts without shapes; ImportSceneSector() builds them.
 inline TSectorCollisionData::TSectorCollisionData() // FUNCTION: SHH 0x108b38b0
 {
 	m_moppShape = 0;
 	m_pMeshShape = 0;
 }
-
+// Always fails, because the reader does not support seeking.
 inline hkResult TFileStreamReader::seek(int offset, SeekWhence whence) // FUNCTION: SHH 0x108b3cc0
 {
 	return HK_FAILURE;
 }
-
+// Tells Havok that this stream can only be read from front to back.
 inline hkBool TFileStreamReader::seekTellSupported() const // FUNCTION: SHH 0x108b3ce0
 {
 	return false;
@@ -940,7 +940,7 @@ inline hkBool TFileStreamReader::seekTellSupported() const // FUNCTION: SHH 0x10
 
 
 
-
+// Tells Havok that the write position of this file can be moved.
 inline hkBool TFileStreamWriter::seekTellSupported() const // FUNCTION: SHH 0x108b3bc0
 {
 	return true;

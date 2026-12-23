@@ -31,8 +31,8 @@ enum
 		RND_LIGHT_AFFECTSPROPS | RND_LIGHT_AFFECTS_PARTICLES
 };
 
-
-
+// Gives the static and dynamic shadow maps back to the resource they came from. Maps nobody else uses are
+// deleted if bDeleteTextures is set, otherwise they return to the texture pool.
 void TRndShadowMapCache::Free(const bool bDeleteTextures) // FUNCTION: SHH 0x110e8a20
 {
 	if (m_pResource)
@@ -42,8 +42,8 @@ void TRndShadowMapCache::Free(const bool bDeleteTextures) // FUNCTION: SHH 0x110
 	}
 }
 
-
-
+// Allocates the pools for cloned lights and reserves room in the deferred lists, 32 entries each. Projector
+// registration is off meanwhile, so the pooled lights are not registered as real ones.
 void TRndLight::Init() // FUNCTION: SHH 0x110e8a50
 {
 	TRndShadowMapAgent::EnableProjectorRegistry(false);
@@ -66,7 +66,7 @@ void TRndLight::Init() // FUNCTION: SHH 0x110e8a50
 
 }
 
-
+// Applies the queued links between lights and the single objects they light: removals first, then additions.
 void TRndLight::SychronizeRenderableAssociation() // FUNCTION: SHH 0x110e8b00
 {
 	for (unsigned int i = 0; i < static_cast<unsigned int>(s_deferredLightAssociationRemoveList.Length()); ++i)
@@ -136,7 +136,7 @@ void TRndLight::SychronizeRenderableAssociation() // FUNCTION: SHH 0x110e8b00
 
 
 }
-
+// Deletes the queued lights and returns the clones of destroyed lights to their pools.
 void TRndLight::DeleteDeferredLights() // FUNCTION: SHH 0x110e8d10
 {
 	for (unsigned int i = 0; i < static_cast<unsigned int>(s_deferredLightList.Length()); ++i)
@@ -162,7 +162,7 @@ void TRndLight::DeleteDeferredLights() // FUNCTION: SHH 0x110e8d10
 
 }
 
-
+// Releases the pools of cloned lights, with projector registration off while they are torn down.
 void TRndLight::Shutdown() // FUNCTION: SHH 0x110e8e30 // The pool shutdown and array reset calls agree, but the attempted inline expansions reserve a different frame.
 {
 	TRndShadowMapAgent::EnableProjectorRegistry(false);
@@ -179,9 +179,9 @@ void TRndLight::Shutdown() // FUNCTION: SHH 0x110e8e30 // The pool shutdown and 
 
 
 
-
-
-
+// Adds the light to the scene list for the given group and marks it, and any cube face sub-lights, as movable.
+// A persistent light stays in the list from frame to frame; any other is added for one pass. Returns false if
+// there is no such scene list, or if a persistent light is already in it.
 bool TRndLight::_AddToRenderList(unsigned int groupBitVector, bool bPersistent) // FUNCTION: SHH 0x110e8e80
 {
 	TRndSceneList* pSceneList = TRndScene::GetSceneList(groupBitVector);
@@ -212,7 +212,7 @@ bool TRndLight::_AddToRenderList(unsigned int groupBitVector, bool bPersistent) 
 	return false;
 }
 
-
+// Queues this light to light one specific object, and cancels any queued removal of the same pair.
 void TRndLight::AddToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110e8f30
 {
 	ASSERTMSG((m_flags & RND_LIGHT_FLAG_LIMITED_ACCESS)==0, "Can not add a static sector light to a renderable!");
@@ -233,7 +233,7 @@ void TRndLight::AddToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x
 
 }
 
-
+// Queues the end of this light's link to one object, and cancels any queued addition of the same pair.
 void TRndLight::RemoveFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110e9050
 {
 	for (unsigned int i = 0; i < static_cast<unsigned int>(s_deferredLightAssociationAddList.Length()); ++i)
@@ -252,7 +252,7 @@ void TRndLight::RemoveFromRenderable(TRndRenderable* pRenderable) // FUNCTION: S
 
 }
 
-
+// Starts as an enabled, static, unnamed spot light that affects all geometry, characters and particles.
 TRndLight::TRndLight() // FUNCTION: SHH 0x110e90e0
 {
 	m_affectsSector = RND_LIGHT_AFFECTSSECTOR_AUTOMATIC;
@@ -273,7 +273,7 @@ TRndLight::TRndLight() // FUNCTION: SHH 0x110e90e0
 	m_pName[0] = '\0';
 }
 
-
+// Reads the settings all light types share: name, type, what the light affects, colour and attenuation.
 void TRndLight::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110e91e0
 {
 	archive.Serialize(m_pName, 32);
@@ -444,7 +444,7 @@ void TRndLight::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110e91e0
 }
 
 
-
+// Sets up a per-vertex light with linear attenuation, a 180 degree cone and a single far clip plane.
 void TRndVertexLight::Constructor(TRndLightType ltype) // FUNCTION: SHH 0x110e96a0
 {
 	m_technique = RND_LIGHT_TECHNIQUE_PERVERTEX;
@@ -461,19 +461,19 @@ void TRndVertexLight::Constructor(TRndLightType ltype) // FUNCTION: SHH 0x110e96
 
 }
 
-
+// Creates a parallel light by default.
 TRndVertexLight::TRndVertexLight() // FUNCTION: SHH 0x110e9760
 {
 	Constructor(RND_LIGHT_PARALLEL);
 }
 
-
+// Creates a light of the given type.
 TRndVertexLight::TRndVertexLight(TRndLightType ltype) // FUNCTION: SHH 0x110e97e0
 {
 	Constructor(ltype);
 }
 
-
+// Reads the light from a level file; the stored cone angles are in degrees and are converted to radians.
 void TRndVertexLight::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110e9860
 {
 	TRndLight::LoadFromArchive(archive);
@@ -496,7 +496,7 @@ void TRndVertexLight::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110e
 	SetDirection(direction);
 	Update();
 }
-
+// Rebuilds the view matrix and the bounding sphere, whose radius is the light's range.
 void TRndVertexLight::Update() // FUNCTION: SHH 0x110e9980
 {
 	m_bIsDirty = false;
@@ -507,7 +507,7 @@ void TRndVertexLight::Update() // FUNCTION: SHH 0x110e9980
 
 
 }
-
+// Queues the light's clone for release and frees its lists of lit objects.
 TRndPixelLight::~TRndPixelLight() // FUNCTION: SHH 0x110e9a20
 {
 	if (GetCloneRef() && !(m_flags & RND_LIGHT_FLAG_CLONE))
@@ -527,7 +527,7 @@ TRndPixelLight::~TRndPixelLight() // FUNCTION: SHH 0x110e9a20
 
 }
 
-
+// Sets up a per-pixel light: linear attenuation, a 180 degree cone and empty lists of lit objects.
 void TRndPixelLight::Constructor(TRndLightType ltype) // FUNCTION: SHH 0x110e9bd0
 {
 	m_technique = RND_LIGHT_TECHNIQUE_PERPIXEL;
@@ -549,7 +549,7 @@ void TRndPixelLight::Constructor(TRndLightType ltype) // FUNCTION: SHH 0x110e9bd
 
 }
 
-
+// Reads the light from a level file; the stored cone angles are in degrees and are converted to radians.
 void TRndPixelLight::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110e9cb0
 {
 	TRndLight::LoadFromArchive(archive);
@@ -572,19 +572,19 @@ void TRndPixelLight::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110e9
 	SetDirection(direction);
 	Update();
 }
-
+// Creates an omni light by default.
 TRndPixelLight::TRndPixelLight() // FUNCTION: SHH 0x110e9dd0
 {
 	Constructor(RND_LIGHT_OMNI);
 }
 
-
+// Creates a light of the given type.
 TRndPixelLight::TRndPixelLight(TRndLightType ltype) // FUNCTION: SHH 0x110e9e70
 {
 	Constructor(ltype);
 }
 
-
+// Rebuilds the view matrix, bounds and clip planes; omni lights and cones over 90 degrees use a box shape.
 void TRndPixelLight::Update() // FUNCTION: SHH 0x110e9f20
 {
 	m_bIsDirty = false;
@@ -636,7 +636,7 @@ void TRndPixelLight::Update() // FUNCTION: SHH 0x110e9f20
 }
 
 
-
+// Does nothing.
 void TRndPixelLight::SyncFromRenderer() // FUNCTION: SHH 0x110ea110
 {
 
@@ -650,7 +650,7 @@ void TRndPixelLight::SyncFromRenderer() // FUNCTION: SHH 0x110ea110
 }
 
 
-
+// Does nothing; pOriginalBase is ignored.
 void TRndPixelLight::SyncToRenderer(TRndCameraBase* pOriginalBase) // FUNCTION: SHH 0x110ea120
 {
 
@@ -670,7 +670,7 @@ void TRndPixelLight::SyncToRenderer(TRndCameraBase* pOriginalBase) // FUNCTION: 
 
 }
 
-
+// Does nothing.
 void TRndPixelLight::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110ea130
 {
 
@@ -679,7 +679,7 @@ void TRndPixelLight::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110ea130
 
 }
 
-
+// Returns the light itself; no clone is made.
 TRndLight* TRndPixelLight::CloneAndSynchronize() // FUNCTION: SHH 0x110ea140
 {
 	return this;
@@ -706,7 +706,7 @@ TRndLight* TRndPixelLight::CloneAndSynchronize() // FUNCTION: SHH 0x110ea140
 }
 
 
-
+// Deletes the light at once, despite the name.
 void TRndPixelLight::MarkForDeletion() // FUNCTION: SHH 0x110ea150
 {
 	delete this;
@@ -716,8 +716,8 @@ void TRndPixelLight::MarkForDeletion() // FUNCTION: SHH 0x110ea150
 
 }
 
-
-
+// Precomputes the shader values for the frame: cone falloff scale and offset (no falloff for an omni light),
+// range, attenuation, and whether the light affects subsurface and rim shading.
 void TRndPixelLight::InitializeShaderConstants() // FUNCTION: SHH 0x110ea190
 {
 	if (m_type == RND_LIGHT_OMNI)
@@ -764,16 +764,16 @@ void TRndPixelLight::InitializeShaderConstants() // FUNCTION: SHH 0x110ea190
 }
 
 
-
-
+// Restarts the counter that numbers projector shader constant blocks. Called at the start of each shadow map
+// pass.
 void TRndProjectorLight::ClearShaderConstantsList() // FUNCTION: SHH 0x110ea340
 {
 	s_shaderConstantKey = 0;
 }
 
-
-
-
+// Sets up what all projector lights share: a white texture as colour source, both static and dynamic shadow
+// casters, a 1024x1024 shadow viewport, no particle lighting and no sub-lights. Slot 0 of the sub-light list is
+// the light itself.
 void TRndProjectorLight::DefaultConstructor() // FUNCTION: SHH 0x110ea350
 {
 	m_flags |= RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC;
@@ -825,8 +825,8 @@ TRndProjectorLight::TRndProjectorLight(bool bRequiresColorAtlas) : TRndCamera(RN
 
 }
 
-
-
+// Creates a movable projector light from code, named "UserDefined", and registers it with the shadow map agent.
+// Without bAllowPersonalizeProjector it starts flagged as already personalized.
 TRndProjectorLight::TRndProjectorLight(TRndLightType lightType, TRndLightAttenuationType attnType, bool bShadowmapContainsStatic, bool bShadowmapContainsDynamic, bool bAllowPersonalizeProjector) : TRndCamera(RND_CAMUSAGE_PROJECTOR) // FUNCTION: SHH 0x110ea690
 {
 	DefaultConstructor();
@@ -847,8 +847,8 @@ TRndProjectorLight::TRndProjectorLight(TRndLightType lightType, TRndLightAttenua
 
 }
 
-
-
+// Unregisters the light and frees its texture, shadow maps, cached sector data, the five extra cube face lights
+// and the lists of lit objects. A clone is only queued for release.
 void TRndProjectorLight::DefaultDestructor() // FUNCTION: SHH 0x110ea860
 {
 	TRndShadowMapAgent::UnregisterProjector(this);
@@ -888,8 +888,8 @@ void TRndProjectorLight::DefaultDestructor() // FUNCTION: SHH 0x110ea860
 
 }
 
-
-
+// Reads a projector light from a level file. An omni projector gets five extra spot lights, one for each
+// remaining cube face, each with its own texture or material. bSkipTextureLoading keeps the white texture.
 void TRndProjectorLight::LoadFromArchive(TArchive& archive, bool bSkipTextureLoading) // FUNCTION: SHH 0x110eaab0
 {
 	TRndLight::LoadFromArchive(archive);
@@ -1030,8 +1030,8 @@ void TRndProjectorLight::LoadFromArchive(TArchive& archive, bool bSkipTextureLoa
 
 }
 
-
-
+// Changes the projected texture. If it is a new one, the atlas that holds all projector textures must be
+// rebuilt.
 void TRndProjectorLight::_SetTexture(TResource<TRndTexture>& pTexture) // FUNCTION: SHH 0x110eb1a0
 {
 	if (m_pTexture != pTexture)
@@ -1043,14 +1043,14 @@ void TRndProjectorLight::_SetTexture(TResource<TRndTexture>& pTexture) // FUNCTI
 
 
 
-
+// Forces the atlas of projector textures to be rebuilt, for example after a texture or material was reloaded.
 void TRndProjectorLight::ResetProjectors() // FUNCTION: SHH 0x110eb1f0
 {
 	TRndShadowMapAgent::InvalidateProjectorTextureAtlas(0);
 }
 
 
-
+// Does nothing.
 void TRndProjectorLight::SyncFromRenderer() // FUNCTION: SHH 0x110eb200
 {
 
@@ -1070,7 +1070,7 @@ void TRndProjectorLight::SyncFromRenderer() // FUNCTION: SHH 0x110eb200
 }
 
 
-
+// Does nothing; pOriginalBase is ignored.
 void TRndProjectorLight::SyncToRenderer(TRndCameraBase* pOriginalBase) // FUNCTION: SHH 0x110eb210
 {
 
@@ -1116,7 +1116,7 @@ void TRndProjectorLight::SyncToRenderer(TRndCameraBase* pOriginalBase) // FUNCTI
 
 }
 
-
+// Does nothing.
 void TRndProjectorLight::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110eb220
 {
 
@@ -1125,7 +1125,7 @@ void TRndProjectorLight::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110eb
 
 }
 
-
+// Returns the light itself; no clone is made.
 TRndLight* TRndProjectorLight::CloneAndSynchronize() // FUNCTION: SHH 0x110eb230
 {
 	return this;
@@ -1291,9 +1291,9 @@ TRndLight* TRndProjectorLight::CloneAndSynchronize() // FUNCTION: SHH 0x110eb230
 
 
 
-
-
-
+// Fills one block of shader constants with the light's colour, position, direction, attenuation and shadow
+// atlas mapping. bIsStatic selects the version for static geometry, where a lightmapped light only subtracts
+// its shadow. bRefresh keeps the sort key of a block that is already in use.
 void TRndProjectorLight::SetShaderConstants(TRndProjectorLightShaderConstants* pShaderConstants, unsigned int bIsStatic, bool bRefresh) // FUNCTION: SHH 0x110eb240
 {
 	TRndTexture* pShadowMap;
@@ -1423,7 +1423,7 @@ void TRndProjectorLight::SetShaderConstants(TRndProjectorLightShaderConstants* p
 	pShaderConstants->m_pLight = this;
 }
 
-
+// Allocates and fills this frame's constant blocks: slot 0 for dynamic objects, slot 1 for static geometry.
 void TRndProjectorLight::InitializeShaderConstants() // FUNCTION: SHH 0x110ebbb0
 {
 	for (unsigned int i = 0; i < sizeof(m_pShaderConstants) / sizeof(m_pShaderConstants[0]); ++i)
@@ -1442,8 +1442,8 @@ void TRndProjectorLight::InitializeShaderConstants() // FUNCTION: SHH 0x110ebbb0
 
 }
 
-
-
+// Recomputes all of the light's constant blocks after a change in mid-frame, such as turning its shadows off.
+// Each block keeps its sort key.
 void TRndProjectorLight::RefreshShaderConstants() // FUNCTION: SHH 0x110ebc50
 {
 	for (unsigned int i = 0; i < sizeof(m_pShaderConstants) / sizeof(m_pShaderConstants[0]); ++i)
@@ -1460,8 +1460,8 @@ void TRndProjectorLight::RefreshShaderConstants() // FUNCTION: SHH 0x110ebc50
 
 }
 
-
-
+// Returns the shader constants for static geometry, or those for dynamic objects at the given sun strength. A
+// new sun strength gets its own copy, which is kept in a list for later calls.
 TRndProjectorLightShaderConstants* TRndProjectorLight::GetShaderConstants(bool bIsStatic, float sunStrength) // FUNCTION: SHH 0x110ebcb0
 {
 	if (bIsStatic)
@@ -1497,7 +1497,7 @@ TRndProjectorLightShaderConstants* TRndProjectorLight::GetShaderConstants(bool b
 }
 
 
-
+// Unregisters the light from the shadow map agent and deletes it at once, despite the name.
 void TRndProjectorLight::MarkForDeletion() // FUNCTION: SHH 0x110ebda0
 {
 	TRndShadowMapAgent::UnregisterProjector(this);
@@ -1509,8 +1509,8 @@ void TRndProjectorLight::MarkForDeletion() // FUNCTION: SHH 0x110ebda0
 
 }
 
-
-
+// Returns true if the light's frustum and the eye camera's view overlap. With a stream given, it also writes
+// the visible parts of the frustum faces to it as white triangles.
 bool TRndProjectorLight::GenerateVisibleFrustumGeometry(TRndConvexHull& cameraHull, TRndCamera* pEyeCamera, TRndImmStreamAPI* pVtxStream) // FUNCTION: SHH 0x110ebdf0
 {
 	bool bLightIsVisible = false;

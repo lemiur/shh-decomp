@@ -5,7 +5,7 @@
 #include "StdString.h"
 #include <math.h>
 #include <stdlib.h>
-
+// A modulator that applies one of the fixed ModFunction formulas to its input.
 struct TModulatorFunction : public TModulator
 {
 private:
@@ -33,7 +33,7 @@ public:
 	virtual void GetValueList(int count, float* list);
 	virtual bool Serialize(TArchive&) { return false; } // FUNCTION: SHH 0x10cad2c0
 };
-
+// Applies the function to one input. Sine squared gives the plain sine here, and root cube the fourth root.
 inline float TModulatorFunction::GetValue(float input) // FUNCTION: SHH 0x10cad120
 {
 	switch (m_Function)

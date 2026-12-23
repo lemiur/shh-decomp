@@ -75,26 +75,26 @@ static inline void SetLine(const TVector2& p0, const TVector2& p1, float Width, 
 
 
 
-
-
+// Chooses the render list that 2D shapes go to when the caller passes -1. The list must be one of the active
+// scene lists.
 void TRnd2DPrim::SetDefaultRenderList(const int listID) // FUNCTION: SHH 0x10fd3760
 {
 	ASSERTMSG((listID > -1) && (listID < Int(TRndScene::GetNumActiveLists())), TString("Invalid render list!"));
 	s_defaultRenderList = listID;
 
 }
-
+// When true, 2D shapes ignore the depth buffer even if the caller did not ask; textured ones are unaffected.
 void TRnd2DPrim::SetIgnoreZBuffer(bool bIgnoreZBuffer) // FUNCTION: SHH 0x10fd3840
 {
 	s_bIgnoreZBuffer = bIgnoreZBuffer;
 }
-
+// Returns true if all 2D shapes currently ignore the depth buffer.
 bool TRnd2DPrim::GetIgnoreZBuffer() // FUNCTION: SHH 0x10fd3850
 {
 	return s_bIgnoreZBuffer;
 }
 
-
+// Fills the whole virtual canvas with one colour. Without fAlphaBlend the colour is made opaque.
 void TRnd2DPrim::FullScreenRectangle(TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead, int renderList) // FUNCTION: SHH 0x10fd3860 // The rectangle temporary is evaluated in a different order at the draw call.
 {
 	float w = 0.0f;
@@ -103,7 +103,7 @@ void TRnd2DPrim::FullScreenRectangle(TColor color, bool fAlphaBlend, float depth
 	Rectangle(TRectangle(0.0f, 0.0f, w, h), true, color, fAlphaBlend, depth, ignoreDepthRead, renderList);
 }
 
-
+// Draws a filled rectangle or its one-pixel outline in virtual canvas units; opaque without fAlphaBlend.
 void TRnd2DPrim::Rectangle(const TRectangle& rect, bool bFill, TColor color, bool fAlphaBlend, float depth, bool ignoreDepthRead, int renderList) // FUNCTION: SHH 0x10fd3910
 {
 	if (!fAlphaBlend)
@@ -184,7 +184,7 @@ void TRnd2DPrim::Rectangle(const TRectangle& rect, bool bFill, TColor color, boo
 	}
 }
 
-
+// Draws a textured quad in virtual canvas units with the material that the caller has already set.
 void TRnd2DPrim::RectangleTextured(const TRndRectanglePrim& aVertexInfo, const TColor& color, int renderList, float depth) // FUNCTION: SHH 0x10fd3d60
 {
 	unsigned int stripOrder[4] = { 0, 3, 1, 2 };
@@ -205,8 +205,8 @@ void TRnd2DPrim::RectangleTextured(const TRndRectanglePrim& aVertexInfo, const T
 }
 
 
-
-
+// Returns the part of the virtual canvas that every television shows. For text the margin is 7.5% on all sides;
+// for other content it is 7.5% left and right but only 3.5% top and bottom.
 void TRnd2DPrim::GetSafeRect(TRectangle& safeRect, bool isText) // FUNCTION: SHH 0x10fd3e50
 {
 	float w, h;
@@ -236,7 +236,7 @@ void TRnd2DPrim::GetSafeRect(TRectangle& safeRect, bool isText) // FUNCTION: SHH
 
 
 
-
+// Draws a line as a flat quad that is Width units wide, in the chosen 2D coordinate system.
 void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColor color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd3f40
 {
 	unsigned int nMaterialType = 6;
@@ -258,9 +258,9 @@ void TRnd2DPrim::Line(const TVector2& p0, const TVector2& p1, float Width, TColo
 }
 
 
-
-
-
+// Draws several lines from an array of points. The vertex types join each point to the next, the line types
+// take the points in pairs, and the loop types also join the last point to the first. All segments share one
+// triangle strip, so separate lines come out joined as well.
 void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const TColor& color, float depth, float Width, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd4420
 {
 	if (dPoint.Length() < 2)
@@ -302,7 +302,7 @@ void TRnd2DPrim::LineList(TArray<TVector2>& dPoint, eHelperPrimType type, const 
 		TRndImm::End();
 	}
 }
-
+// Draws the outline of an ellipse; width and height are its radii. Uses lineSegsTimes4 * 4 points.
 void TRnd2DPrim::Ellipse(const TVector2& center, float width, float height, int lineSegsTimes4, const TRGBA& color, float depth, bool ignoreZBuffer, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd47b0
 {
 	TArray<TVector2> points;
@@ -327,13 +327,13 @@ void TRnd2DPrim::Ellipse(const TVector2& center, float width, float height, int 
 
 
 }
-
+// Draws the outline of a circle from lineSegsTimes4 * 4 points.
 void TRnd2DPrim::Circle(const TVector2& center, float radius, int lineSegsTimes4, const TRGBA& color, float depth, bool ignoreZBuffer, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd4930
 {
 	Ellipse(center, radius, radius, lineSegsTimes4, color, depth, ignoreZBuffer, renderList, CoordSys);
 }
 
-
+// Fills a convex polygon as a fan of triangles around its first point.
 void TRnd2DPrim::Polygon(TArray<TVector2>& dPoint, const TColor& color, float depth, bool ignoreDepthRead, int renderList, eRndCoordSystem CoordSys) // FUNCTION: SHH 0x10fd4970
 {
 	if (dPoint.Length() < 2)

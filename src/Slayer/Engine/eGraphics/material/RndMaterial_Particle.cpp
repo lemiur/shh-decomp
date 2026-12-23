@@ -58,12 +58,12 @@ inline void TRndMaterial_Particle::ProcessVisualHints(TRndRenderable* pRenderabl
 
 
 
-
+// Starts without a material; TRndParticleMaterialGroup::Create() fills it in.
 inline TRndParticleMaterial::TRndParticleMaterial() // FUNCTION: SHH 0x110c6a70
 {
 }
 
-
+// Drops the material's references to its textures, then frees the material itself.
 inline void TRndParticleMaterial::Destroy() // FUNCTION: SHH 0x110c4df0
 {
 	if (m_pMaterial.IsPtrValid())
@@ -85,7 +85,7 @@ inline void TRndParticleMaterial::Destroy() // FUNCTION: SHH 0x110c4df0
 
 
 
-
+// Frees the shared particle materials for every combination of depth test, blend mode and shader.
 inline void TRndParticleMaterialGroup::Destroy() // FUNCTION: SHH 0x110c4d50
 {
 	for (unsigned int depth = 0; depth < RND_PARTICLE_DEPTH_NUM_CASES; ++depth)
@@ -110,7 +110,7 @@ inline void TRndParticleMaterialGroup::Destroy() // FUNCTION: SHH 0x110c4d50
 
 
 
-
+// Clears all shader pointers and lookup tables.
 inline TRndParticleShader::TRndParticleShader() // FUNCTION: SHH 0x110c6a90
 {
 	for (int i = 0; i < 2; ++i)
@@ -130,7 +130,7 @@ inline TRndParticleShader::TRndParticleShader() // FUNCTION: SHH 0x110c6a90
 		}
 	}
 }
-
+// Looks up a file's 2 vertex and 12 pixel shaders and sorts them by shader case and lighting mode.
 inline void TRndParticleShader::Create(const char* name) // FUNCTION: SHH 0x110c4ed0
 {
 	m_pVShader[0] = TRndShaderLib::GetVShaderByName(name, "VS_Particle");
@@ -177,7 +177,7 @@ inline void TRndParticleShader::Create(const char* name) // FUNCTION: SHH 0x110c
 }
 
 
-
+// Releases the shaders. The lookup tables keep their old pointers until the next Create().
 inline void TRndParticleShader::Destroy() // FUNCTION: SHH 0x110c51f0
 {
 	for (int i = 0; i < 2; ++i)
@@ -212,8 +212,8 @@ static bool s_depthCase[RND_PARTICLE_DEPTH_NUM_CASES];
 static TRndFinalBlendType s_blendCase[RND_PARTICLE_BLEND_NUM_CASES]; static float s_screenScale[4];
 static unsigned int gNumTimesRun = 0;
 
-
-
+// Creates one shared material of the given type for each combination of depth test, blend mode and shader. They
+// are drawn from both sides, never write depth and cast no shadows.
 void TRndParticleMaterialGroup::Create(const TRndMaterialType matType) // FUNCTION: SHH 0x110c3200
 {
 	for (unsigned int iDepth = 0; iDepth < RND_PARTICLE_DEPTH_NUM_CASES; ++iDepth)
@@ -254,7 +254,7 @@ void TRndParticleMaterialGroup::Create(const TRndMaterialType matType) // FUNCTI
 }
 
 
-
+// Frees the shared particle materials of every type.
 void TRndMaterial_Particle::ShutDown() // FUNCTION: SHH 0x110c3370
 {
 	for (unsigned int i = 0; i < RND_MATERIAL_NUMTYPES; ++i)
@@ -265,8 +265,8 @@ void TRndMaterial_Particle::ShutDown() // FUNCTION: SHH 0x110c3370
 
 
 
-
-
+// Creates the shared materials of the seven particle types, with and without depth test, and with alpha or
+// additive blending.
 void TRndMaterial_Particle::Init() // FUNCTION: SHH 0x110c33b0
 {
 	s_depthCase[RND_PARTICLE_DEPTH_DISABLED] = false;
@@ -291,7 +291,7 @@ void TRndMaterial_Particle::Init() // FUNCTION: SHH 0x110c33b0
 	}
 }
 
-
+// Returns the shared material for a particle type and its depth, blend and shader settings.
 TResource<TRndMaterial>& TRndMaterial_Particle::GetMaterial(TRndMaterialType type, TRndParticleDepthCase depth, TRndParticleBlendCase blend, TRndParticleShaderCase shader) // FUNCTION: SHH 0x110c3420
 {
 	TRndParticleMaterialGroup* pGroup = &s_materialGroup[type];
@@ -308,8 +308,8 @@ TResource<TRndMaterial>& TRndMaterial_Particle::GetMaterial(TRndMaterialType typ
 
 
 
-
-
+// Loads the shaders of all seven particle types the first time it is called; later calls only count another
+// user.
 void TRndMaterial_Particle::LoadShaders() // FUNCTION: SHH 0x110c3510
 {
 	if (gNumTimesRun)
@@ -330,7 +330,7 @@ void TRndMaterial_Particle::LoadShaders() // FUNCTION: SHH 0x110c3510
 }
 
 
-
+// Gives up one use of the particle shaders; the last one releases them all.
 void TRndMaterial_Particle::UnloadShaders() // FUNCTION: SHH 0x110c35b0
 {
 	if (--gNumTimesRun != 0)
@@ -347,21 +347,21 @@ void TRndMaterial_Particle::UnloadShaders() // FUNCTION: SHH 0x110c35b0
 }
 
 
-
-
+// Selects the vertex and pixel shader for this material's shader case. Despite its name, bIsLit has three
+// values: 0 for unlit, 1 for ambient light plus one directional light, 2 for those plus point lights.
 void TRndMaterial_Particle::SetShaders(unsigned int bIsLit) // FUNCTION: SHH 0x110c3620
 {
 	TRndDriver::SetVertexShader(s_shaders[m_type].m_pVShaderTable[m_shaderMode][bIsLit]);
 	TRndDriver::SetPixelShader(s_shaders[m_type].m_pPShaderTable[m_shaderMode][bIsLit]);
 }
 
-
+// Selects the shaders of a point sprite material; bIsLit is 0 to 2, but every value gives the same look.
 void TRndMaterial_Particle_PointSprite::SetShaders(unsigned int bIsLit) // FUNCTION: SHH 0x110c3690
 {
 	TRndDriver::SetVertexShader(s_shaders[m_type].m_pVShaderTable[m_shaderMode][bIsLit]);
 	TRndDriver::SetPixelShader(s_shaders[m_type].m_pPShaderTable[m_shaderMode][bIsLit]);
 }
-
+// Describes the vertex data: the quad corners in stream 0 and one entry per particle in stream 1.
 TRndMaterial_Particle::TRndMaterial_Particle() // FUNCTION: SHH 0x110c3700
 {
 	m_shaderMode = RND_PARTICLE_SHADER_NORMAL;
@@ -381,12 +381,12 @@ TRndMaterial_Particle::TRndMaterial_Particle() // FUNCTION: SHH 0x110c3700
 
 
 
-
+// Nothing to release beyond what the base class frees.
 TRndMaterial_Particle::~TRndMaterial_Particle() // FUNCTION: SHH 0x110c37e0
 {
 }
 
-
+// Loads the common material settings. The parameter block is read and ignored, and its memory is never freed.
 void TRndMaterial_Particle::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110c3800
 {
 	TRndMaterial::LoadFromArchive(archive, ignoreTextures);
@@ -396,8 +396,8 @@ void TRndMaterial_Particle::LoadFromArchive(TArchive& archive, bool ignoreTextur
 
 
 
-
-
+// Prepares the color pass; particles are not drawn in any other pass. Binds the scene depth so that soft
+// particles can fade out where they meet solid surfaces.
 void TRndMaterial_Particle::Enable() // FUNCTION: SHH 0x110c3830
 {
 
@@ -432,8 +432,8 @@ void TRndMaterial_Particle::Enable() // FUNCTION: SHH 0x110c3830
 
 
 
-
-
+// Sets the material's render flags on the renderable and, for an immediate-mode batch, the particle vertex
+// format.
 void TRndMaterial_Particle::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c3950
 {
 	AttachCommonToRenderable(pRenderable);
@@ -446,13 +446,13 @@ void TRndMaterial_Particle::AttachToRenderable(TRndRenderable* pRenderable) // F
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_Particle::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c3990
 {
 }
 
 
-
+// Does nothing.
 void TRndMaterial_Particle_SetConstant() // FUNCTION: SHH 0x110c39a0
 {
 }
@@ -462,9 +462,9 @@ void TRndMaterial_Particle_SetConstant() // FUNCTION: SHH 0x110c39a0
 
 
 
-
-
-
+// Draws one batch of particles, in the color pass only. Particles with a normal map get ambient light and one
+// directional light, which can be the sun; lights near them are added only when the effect allows it.
+// Refracting particles also get a blurred copy of the back buffer to distort.
 void TRndMaterial_Particle::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c39b0
 {
 	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)

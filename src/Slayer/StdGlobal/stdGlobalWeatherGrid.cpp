@@ -23,14 +23,14 @@
 
 
 
-
+// Holds one point that is not linked into a list yet.
 inline WVectorList::WVectorList(TVector& p) { m_p = p; m_next = 0; m_end = 0; }
 
 
 
 
 
-
+// Returns true when the points are within 0.3 units of each other on every axis.
 inline bool WVectorList::Equal(TVector& p1, TVector& p2) // FUNCTION: SHH 0x10f3f530
 {
 	float tolerance = 0.3f;
@@ -55,7 +55,7 @@ inline bool WVectorList::Equal(TVector& p1, TVector& p2) // FUNCTION: SHH 0x10f3
 	return true;
 
 }
-
+// Removes points that lie within 0.3 units of an earlier point, looking at most 300 points ahead.
 inline void WVectorList::RemoveSamePositionFromList(unsigned int* nVectors) // FUNCTION: SHH 0x10f3f3d0
 {
 	WVectorList* tail = m_next;
@@ -97,11 +97,11 @@ inline void WVectorList::RemoveSamePositionFromList(unsigned int* nVectors) // F
 
 }
 
-
+// Deletes every node of the list, including the first.
 inline void WVectorList::Clear(WVectorList* list) { WVectorList* pPrev; WVectorList* pCurr = list; while (pCurr) { pPrev = pCurr; pCurr = pCurr->m_next; delete pPrev; } }
 
 
-
+// A linked list of ceiling surfaces, which holds them until ProcessAll() moves them into the grid.
 struct TWeatherGridCeilingSurfaceList
 {
 	TWeatherGridCeilingSurface m_surface;
@@ -147,7 +147,7 @@ struct TWeatherGridCeilingSurfaceList
 
 
 
-
+// Makes a list node from the outline points of an exclusion surface.
 inline TWeatherGridExclusionSurfaceList::TWeatherGridExclusionSurfaceList(TVector* list, unsigned int nPoints) // FUNCTION: SHH 0x10f3fa90
 {
 	m_surface.Construct(list, nPoints);
@@ -155,7 +155,7 @@ inline TWeatherGridExclusionSurfaceList::TWeatherGridExclusionSurfaceList(TVecto
 	m_end = 0;
 
 }
-
+// Makes a list node that shares its outline points with an existing exclusion surface.
 inline TWeatherGridExclusionSurfaceList::TWeatherGridExclusionSurfaceList(TWeatherGridExclusionSurface& s) { m_surface = s; m_next = 0; m_end = 0; }
 inline void TWeatherGridExclusionSurfaceList::Clear(TWeatherGridExclusionSurfaceList* list) { TWeatherGridExclusionSurfaceList* pPrev; TWeatherGridExclusionSurfaceList* pCurr = list; while (pCurr) { pPrev = pCurr; pCurr = pCurr->m_next; delete pPrev; } }
 
@@ -185,8 +185,8 @@ static bool gFirst = true;
 
 
 
-
-
+// Copies the outline points and works out the bounds, the center and the bounding radius. Returns false when
+// there are no points.
 bool TWeatherGridExclusionSurface::Construct(TVector* pList, unsigned int nPoints) // FUNCTION: SHH 0x10f3ae00
 {
 	if (!nPoints)
@@ -236,7 +236,7 @@ bool TWeatherGridExclusionSurface::Construct(TVector* pList, unsigned int nPoint
 	return true;
 }
 
-
+// Turns the temporary linked lists of this node and all nodes below it into arrays, and frees the lists.
 void TWeatherGridTreeNodes::ProcessFromRawList() // FUNCTION: SHH 0x10f3b200
 {
 	WVectorList* pointList = reinterpret_cast<WVectorList*>(m_points);
@@ -361,9 +361,9 @@ void TWeatherGridTreeNodes::ProcessFromRawList() // FUNCTION: SHH 0x10f3b200
 
 
 
-
-
-
+// Builds the quad tree from everything AddSurface() collected: merges splash points that coincide, sorts the
+// points, ceilings and exclusion surfaces into cells, removes empty cells and clears the collected data.
+// Returns false when there are no splash points.
 bool TWeatherGrid::ProcessAll() // FUNCTION: SHH 0x10f3b9f0
 {
 	if (!gTotalPoints)
@@ -528,8 +528,8 @@ bool TWeatherGrid::ProcessAll() // FUNCTION: SHH 0x10f3b9f0
 
 
 
-
-
+// Collects a surface for the next ProcessAll(). Type 1 is a triangle list on which splash points are placed,
+// type 2 a ceiling and type 3 an exclusion surface. Any other type but 0 only widens the bounds of the grid.
 void TWeatherGrid::AddSurface(TVector* vertexList, unsigned int numVerts, unsigned int surfaceType) // FUNCTION: SHH 0x10f3c220
 {
 	if (!vertexList)
@@ -632,9 +632,9 @@ void TWeatherGrid::AddSurface(TVector* vertexList, unsigned int numVerts, unsign
 
 
 
-
-
-
+// Adds splash points to a triangle, whose corners are the first three nodes of vList. They lie on lines from
+// its shortest edge to the opposite corner, in steps of 15 units with every second step left out. A triangle
+// with no side over 15 units gets none. Returns the last node of the list.
 void* TWeatherGrid::TessilateTri(void* vList, unsigned int* nVectors) // FUNCTION: SHH 0x10f3c9e0
 {
 	WVectorList* list = reinterpret_cast<WVectorList*>(vList);
@@ -772,8 +772,8 @@ void* TWeatherGrid::TessilateTri(void* vList, unsigned int* nVectors) // FUNCTIO
 
 
 
-
-
+// Stores a ceiling from a triangle list: its bounds, its lowest height, and the triangles relative to the
+// center. Returns false for fewer than 3 points.
 inline bool TWeatherGridCeilingSurface::Construct(TVector* pList, unsigned int nPoints) // FUNCTION: SHH 0x10f3f6a0
 {
 	if (!pList || nPoints < 3)

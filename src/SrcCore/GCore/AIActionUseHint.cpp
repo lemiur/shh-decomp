@@ -27,17 +27,17 @@
 
 
 
-
+// Creates the action that uses a hint; its planner conditions are set in InitAction().
 TAIActionUseHint::TAIActionUseHint() // FUNCTION: SHH 0x10683580
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionUseHint::~TAIActionUseHint() // FUNCTION: SHH 0x106835a0
 {
 
 }
-
+// Offers this action as the way to use the hint the goal names. The AI must be at the hint first.
 void TAIActionUseHint::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x106835c0
 {
 	Parent::InitAction(pActionRecord);
@@ -51,7 +51,7 @@ void TAIActionUseHint::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION
 
 	m_worldStateEffects.SetWSProp(WSK_UsingNode, 0, WST_Variable, WSK_UsingNode);
 }
-
+// Also asks for a weapon in hand if the hint that the goal wants the AI to be at requires one.
 void TAIActionUseHint::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10683620
 {
 	Parent::SetDynPlanWSPreconditions(pAI, worldStateGoal);
@@ -74,7 +74,7 @@ void TAIActionUseHint::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldS
 	}
 
 }
-
+// Allows the action if the goal names an existing hint of the type in the action's record.
 bool TAIActionUseHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x106836c0
 {
 
@@ -111,7 +111,7 @@ bool TAIActionUseHint::ValidateContextPreconditions(TAI* pAI, TAIWorldState& wor
 	return true;
 
 }
-
+// Also fails if the hint requires a weapon in hand and there is none, but only if pFailedWSK is given.
 bool TAIActionUseHint::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal, EAIWorldStatePropKey* pFailedWSK) // FUNCTION: SHH 0x10683760
 {
 	if (!Parent::ValidateWSPreconditions(pAI, worldStateCur, worldStateGoal, pFailedWSK))
@@ -156,7 +156,7 @@ bool TAIActionUseHint::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldSta
 
 	return true;
 }
-
+// Starts using the hint and turns the AI the way it demands. Stops early if the character may not use it.
 void TAIActionUseHint::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10683810
 {
 
@@ -210,7 +210,7 @@ void TAIActionUseHint::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) /
 	Parent::ActivateAction(pAI, worldStateGoal);
 
 }
-
+// Ends the action and the facing that the hint demanded.
 void TAIActionUseHint::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10683940
 {
 	Parent::DeactivateAction(pAI);
@@ -218,7 +218,7 @@ void TAIActionUseHint::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10683940
 	pAI->GetBrain()->Set_FaceType(FACETYPE_None);
 	pAI->GetBrain()->Set_FaceObject(0);
 }
-
+// Returns true once the AI has finished using the hint or the state is no longer active.
 bool TAIActionUseHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10683990
 {
 	if (StateComplete(pAI, STATE_UseHint))
@@ -230,7 +230,7 @@ bool TAIActionUseHint::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10683990
 
 
 }
-
+// Stops the action if the use fails, or the AI is no longer at a hint that is tactically valid.
 bool TAIActionUseHint::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106839c0
 {
 	if (!Parent::ValidateAction(pAI))
@@ -254,7 +254,7 @@ bool TAIActionUseHint::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106839c0
 
 	return true;
 }
-
+// Adds nothing to the standard debug text of name and running time.
 void TAIActionUseHint::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10683a40
 {
 	Parent::DebugText(debugText, pAI);

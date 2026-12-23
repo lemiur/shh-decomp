@@ -9,7 +9,7 @@
 #include "rndWeatherSnow.h"
 #include "rndWeatherParticleFog.h"
 #include "rndWeatherFog.h"
-
+// Varies the strength of the weather over time between a minimum and a maximum.
 struct TRndWeathrIntensityMgr
 {
 private:
@@ -29,7 +29,7 @@ public:
 	void SetIntensity(float intensityMin, float changeTimeMin, float changeTimeMax, float intensity);
 	float Tick(float elapseTime);
 };
-
+// State of the weather for the debug display. The type is 0 for none, 1 for rain and 2 for snow.
 struct TRndWeatherStats
 {
 	float m_Intensity;
@@ -97,7 +97,7 @@ public:
 };
 
 extern TRndWeatherManager* g_pRndWeatherMgr;
-
+// Returns a random number between two limits, which may be given in either order.
 inline float TRndWeatherManager::RandInRange(float min, float max) // FUNCTION: SHH 0x1117e250
 {
 	if (min == max)
@@ -112,7 +112,7 @@ inline float TRndWeatherManager::RandInRange(float min, float max) // FUNCTION: 
 	}
 	return (rand() & RAND_MAX) * double(1.0f / RAND_MAX) * (max - min) + min;
 }
-
+// Returns a random point in a circle of radius 1. Tries again until a point lies inside.
 inline TVector2 TRndWeatherManager::RandInUnitCircle() // FUNCTION: SHH 0x1118ba00
 {
 	TVector2 ret;
@@ -128,7 +128,7 @@ inline TVector2 TRndWeatherManager::RandInUnitCircle() // FUNCTION: SHH 0x1118ba
 			return ret;
 	}
 }
-
+// Sets the range of the weather's strength (up to 1) and how often it changes (1 to 120 seconds).
 inline void TRndWeathrIntensityMgr::SetIntensity(float intensityMin, float changeTimeMin, float changeTimeMax, float intensity) // FUNCTION: SHH 0x10809b80
 {
 	m_intensityScalar = intensity;
@@ -153,7 +153,7 @@ inline void TRndWeathrIntensityMgr::SetIntensity(float intensityMin, float chang
 	if (m_changeTimeMax > 120.0)
 		m_changeTimeMax = 120.0f;
 }
-
+// Switches rain (type 1) or snow (2) on in place of the other, or off. Without force, the last drops fall.
 inline void TRndWeatherManager::Enable(unsigned int type, bool enable, bool fog_on, bool force) // FUNCTION: SHH 0x10809a20
 {
 	if (type < 3)

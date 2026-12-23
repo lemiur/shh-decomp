@@ -15,7 +15,7 @@ struct TDllInfo
 	TDllInfo(char* name) : Name(name) {}
 	TString Name;
 };
-
+// One function from a map file: its decorated name, its address, and its section and offset in the module.
 struct TFunctionInfo
 {
 	TFunctionInfo(const char* name, unsigned int address, unsigned int dllIndex, unsigned int section, unsigned int offset)
@@ -53,7 +53,7 @@ void LoadMapFile(char* filename);
 void ImagehlpStackWalk(CONTEXT* context);
 extern "C" void* _ReturnAddress(); // <intrin.h>
 #pragma intrinsic(_ReturnAddress)
-
+// Returns the constant name of a Windows exception code, or "Unknown exception".
 char* GetExceptionName(unsigned int Code) // FUNCTION: SHH 0x10c0c820
 {
 	switch (Code)
@@ -92,7 +92,7 @@ char* GetExceptionName(unsigned int Code) // FUNCTION: SHH 0x10c0c820
 
 
 
-
+// Returns the readable C++ form of a decorated function name, or the name itself when it can't be decoded.
 TString LogFunctionName(TString MingleName) // FUNCTION: SHH 0x10c0ca70
 {
 
@@ -131,7 +131,7 @@ TString LogFunctionName(TString MingleName) // FUNCTION: SHH 0x10c0ca70
 
 
 }
-
+// Returns the index of the module with this name among those with a loaded map file, or -1.
 long GetDllModuleIndex(char* moduleName) // FUNCTION: SHH 0x10c0cb90
 {
 	for (int i = 0; i < MapFileModules.Length(); ++i)
@@ -141,7 +141,7 @@ long GetDllModuleIndex(char* moduleName) // FUNCTION: SHH 0x10c0cb90
 	}
 	return -1;
 }
-
+// Returns the index of the function at this section and offset of a module, or -1. Misses a section's last one.
 long GetFuncIndex(unsigned int section, unsigned int offset, unsigned int dllIndex) // FUNCTION: SHH 0x10c0cbf0
 {
 	int i;
@@ -161,7 +161,7 @@ long GetFuncIndex(unsigned int section, unsigned int offset, unsigned int dllInd
 	}
 	return -1;
 }
-
+// Returns the function that contains an address, or -1. Never finds the last function of a map file.
 long GetFuncIndex(unsigned long address) // FUNCTION: SHH 0x10c0ccf0
 {
 	int i;
@@ -181,7 +181,7 @@ long GetFuncIndex(unsigned long address) // FUNCTION: SHH 0x10c0ccf0
 	}
 	return -1;
 }
-
+// Adds the functions of a map file, if it belongs to a loaded module or to the exception module itself.
 void LoadMapFile(char* filename) // FUNCTION: SHH 0x10c0cdb0
 {
 	unsigned int moduleBase = 0;
@@ -321,7 +321,7 @@ void LoadMapFile(char* filename) // FUNCTION: SHH 0x10c0cdb0
 	MapFileFunctions.Add(TFunctionInfo("***", -1, MapFileModules.Length() - 1, -1, -1));
 	fclose(file);
 }
-
+// Loads all map files next to the exception module (by default the program), on the first call only.
 void LoadAllMapFiles() // FUNCTION: SHH 0x10c0de50
 {
 	static bool loaded = false;
@@ -1324,9 +1324,9 @@ void LoadAllMapFiles() // FUNCTION: SHH 0x10c0de50
 
 
 
-
-
-
+// Searches the raw stack from here up to ESP_MAX for addresses in known functions, and logs up to 5 of them. It
+// starts to log where the crashed function turns up for the second time, or at once when CrashPtr is in no
+// known function. Stops after WinMain. ExceptionCode is not used.
 void LogCallStack(unsigned long CrashPtr, void* ESP_MAX, unsigned int ExceptionCode) // FUNCTION: SHH 0x10c0e230 // ORIGINAL-ASM: original PC inline __asm reading esp (checked _alloca(0), _AddressOfReturnAddress and VC8 intrin.h under /Od /Ob1: none emits mov [ebp-1ch],esp; X360 Exceptions.cpp:1330-1364 captures PPC r1 for PPC frame walk); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	unsigned long* stack_ptr;
@@ -1372,7 +1372,7 @@ void LogCallStack(unsigned long CrashPtr, void* ESP_MAX, unsigned int ExceptionC
 		stack_ptr++;
 	}
 }
-
+// Shows the text of the last Windows error in a message box, unless exception messages are switched off.
 void ShowLastError(char* title) // FUNCTION: SHH 0x10c0e5b0
 {
 	char* message;
@@ -1382,7 +1382,7 @@ void ShowLastError(char* title) // FUNCTION: SHH 0x10c0e5b0
 		MessageBoxA(0, message, title, MB_ICONINFORMATION);
 	LocalFree(message);
 }
-
+// Shows the text of the last Windows error in an "Error" box, unless exception messages are switched off.
 void FailInfo() // FUNCTION: SHH 0x10c0e630
 {
 	char* message;
@@ -1392,7 +1392,7 @@ void FailInfo() // FUNCTION: SHH 0x10c0e630
 		MessageBoxA(0, message, "Error", MB_ICONINFORMATION);
 	LocalFree(message);
 }
-
+// Loads the ImageHlp functions that walk the stack. Logs what is missing and returns false on failure.
 bool InitImagehlpFunctions() // FUNCTION: SHH 0x10c0e6b0
 {
 	HMODULE imageHelp = LoadLibraryA("IMAGEHLP.DLL");
@@ -1446,7 +1446,7 @@ bool InitImagehlpFunctions() // FUNCTION: SHH 0x10c0e6b0
 	}
 	return true;
 }
-
+// Finds which module file holds an address, and turns the address into a section number and an offset.
 BOOL GetLogicalAddress(void* address, char* moduleName, DWORD length, DWORD& section, DWORD& offset) // FUNCTION: SHH 0x10c0ea20
 {
 	MEMORY_BASIC_INFORMATION mbi;
@@ -1495,7 +1495,7 @@ BOOL GetLogicalAddress(void* address, char* moduleName, DWORD length, DWORD& sec
 	}
 	return FALSE;
 }
-
+// Logs the call stack of a thread context, with function names from ImageHlp or else from the map files.
 void ImagehlpStackWalk(CONTEXT* context) // FUNCTION: SHH 0x10c0ece0 // Follows the ImagehlpStackWalk of Matt Pietrek's MSJEXHND sample (MSJ, April 1997).
 {
 	if (!InitImagehlpFunctions())
@@ -1559,7 +1559,7 @@ void ImagehlpStackWalk(CONTEXT* context) // FUNCTION: SHH 0x10c0ece0 // Follows 
 	Log(TErrorString("---------------------------------------------------------"));
 	s_symCleanup(GetCurrentProcess());
 }
-
+// Logs the exception and its call stack, tells the user to send in message.log, and ends the program.
 EXCEPTION_DISPOSITION __cdecl _except_handler(EXCEPTION_RECORD* record, void*, CONTEXT* context, void*) // FUNCTION: SHH 0x10c0f550
 {
 	LoadAllMapFiles();
@@ -1573,7 +1573,7 @@ EXCEPTION_DISPOSITION __cdecl _except_handler(EXCEPTION_RECORD* record, void*, C
 	exit(1);
 	return ExceptionContinueSearch;
 }
-
+// Reports most kinds of crash and ends the program, unless a debugger is attached or handling is off.
 long WINAPI SlayerExceptionHandler(EXCEPTION_POINTERS* ExceptionInfo) // FUNCTION: SHH 0x10c0f680
 {
 	static bool active = false;
@@ -1620,7 +1620,7 @@ long WINAPI SlayerExceptionHandler(EXCEPTION_POINTERS* ExceptionInfo) // FUNCTIO
 	}
 	return EXCEPTION_CONTINUE_SEARCH;
 }
-
+// Logs the current call stack and carries on.
 void ReportCallStack() // FUNCTION: SHH 0x10c0f900
 {
 	CONTEXT context;
@@ -1630,7 +1630,7 @@ void ReportCallStack() // FUNCTION: SHH 0x10c0f900
 	ImagehlpStackWalk(&context);
 	Log(TErrorString("---------------------------------------------------------"));
 }
-
+// Fakes an access violation in the caller to try out the crash report. Its context pointer is never set.
 void TestExceptionHandler() // FUNCTION: SHH 0x10c0fa10 // ORIGINAL-ASM: original PC inline __asm reading esp/ebp with uninitialized ctx bug (checked _alloca(0), _AddressOfReturnAddress and VC8 intrin.h under /Od /Ob1: none emits mov [ebp-18h],esp or mov [ebp-8],ebp; X360 Exceptions.cpp:1508-1537 uses GetThreadContext); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	EXCEPTION_RECORD* record = new EXCEPTION_RECORD;
@@ -1650,12 +1650,12 @@ void TestExceptionHandler() // FUNCTION: SHH 0x10c0fa10 // ORIGINAL-ASM: origina
 	_except_handler(record, record->ExceptionAddress, ctx, 0);
 	delete record;
 }
-
+// Returns the address of the handler that logs a crash and ends the program.
 unsigned char* TExceptionHandler::GetExceptionHandler() // FUNCTION: SHH 0x10c0fac0
 {
 	return reinterpret_cast<unsigned char*>(_except_handler);
 }
-
+// Returns true while the program runs under a debugger.
 bool TExceptionHandler::IsDebuggerPresent() // FUNCTION: SHH 0x10c0fad0
 {
 	return ::IsDebuggerPresent();
@@ -1663,12 +1663,12 @@ bool TExceptionHandler::IsDebuggerPresent() // FUNCTION: SHH 0x10c0fad0
 
 
 }
-
+// Installs the crash handler for the whole process and remembers the handler it replaces.
 void TSlayerDefaultExceptionHandler::InitDefaultExceptionHandler() // FUNCTION: SHH 0x10c0fae0
 {
 	s_previousFilter = SetUnhandledExceptionFilter(SlayerExceptionHandler);
 }
-
+// Puts back the previous crash handler; when there was none, the current one stays installed.
 void TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler() // FUNCTION: SHH 0x10c0fb00
 {
 	if (s_previousFilter)

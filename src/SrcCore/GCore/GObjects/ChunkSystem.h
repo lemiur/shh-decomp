@@ -10,10 +10,10 @@ struct TGMMesh;
 struct TMeshModelInterface;
 struct TResource_Base;
 
-
+// Small loose pieces, such as debris and body parts, that are thrown off, fall and fade out.
 namespace ChunkSystem
 {
-
+// A fixed pool of 1200 chunks, so that the chunks themselves are never allocated one by one.
 struct TChunkPool
 {
 	enum
@@ -22,7 +22,7 @@ struct TChunkPool
 	};
 
 
-
+	// Marks every chunk in the pool as free.
 	TChunkPool() : m_numFree(0) // FUNCTION: SHH 0x1050b380 // Verify the pool constructor and the original free-list initialization.
 	{
 		m_numFree = MaxChunks;
@@ -50,7 +50,7 @@ private:
 	TChunk* m_freeList[MaxChunks];
 	int m_numFree;
 };
-
+// A mesh used by chunks, with a reference count. Several entries can share one loaded model file.
 struct TCachedChunkMesh
 {
 	TCachedChunkMesh(const TGMMeshSpec& meshSpec, TGMMesh* pMesh, unsigned short meshIndex, int iSegment, bool bOwnMesh);
@@ -70,7 +70,7 @@ private:
 	int m_iSegment;
 	bool m_bOwnMesh;
 };
-
+// The cached chunk meshes; a handle is an index into this list, and released entries leave a gap.
 struct TChunkMeshCache : public TArray<TCachedChunkMesh*>
 {
 	int Cache(const TGMMesh* pMesh, const TGMMeshSpec& meshSpec, int iSegment, bool bOwnMesh);
@@ -79,7 +79,7 @@ struct TChunkMeshCache : public TArray<TCachedChunkMesh*>
 private:
 	bool Find(int& outHandle, const TGMMeshSpec& meshSpec, int iSegment) const;
 };
-
+// A chunk between ChunkSpawnBegin and ChunkSpawnEnd; asserts if it is never finished.
 struct TSpawningChunk
 {
 	TSpawningChunk(TChunk* inst) : m_inst(inst) {}
@@ -97,7 +97,7 @@ private:
 	void OnSpawned() { m_inst = 0; }
 	TSpawningChunk& operator=(const TSpawningChunk&);
 };
-
+// The single manager that spawns, updates and renders all chunks and keeps their mesh cache.
 struct IChunkSystemManager : public IEntity
 {
 	INSTANCE_DECLARE(IChunkSystemManager, IEntity, false) // FUNCTION: SHH 0x1050b440 // FUNCTION: SHH 0x1050b470 // FUNCTION: SHH 0x1050b500 // FUNCTION: SHH 0x1050b530 // FUNCTION: SHH 0x1050b550 // The original-unit byte and referent check is pending.
@@ -132,7 +132,7 @@ private:
 	TChunkPool m_chunkPool;
 	int m_chunkCount;
 };
-
+// The definition of a kind of chunk as read from XML: mesh, mass and shared physics settings.
 struct TXMLChunk
 {
 	ChunkSystem::TChunkMeshTemplate m_template;

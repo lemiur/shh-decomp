@@ -17,20 +17,20 @@ enum { INVALID_HASHID = -1 };
 
 
 
-
+// Starts without any profilers; each one is created when its name is first used.
 TCharScriptProfiler::TCharScriptProfiler() : m_entryIDHash(101) // FUNCTION: SHH 0x10593040
 {
 }
 
 
-
+// Deletes the profilers that were created for the names.
 TCharScriptProfiler::~TCharScriptProfiler() // FUNCTION: SHH 0x105930a0
 {
 	ClearAndDelete(m_profilers);
 }
 
-
-
+// Starts timing under a name and returns the index for EndProfiler. The first use of a name creates its
+// profiler.
 int TCharScriptProfiler::BeginProfiler(const char* name) // FUNCTION: SHH 0x10593130
 {
 
@@ -44,8 +44,8 @@ int TCharScriptProfiler::BeginProfiler(const char* name) // FUNCTION: SHH 0x1059
 }
 
 
-
-
+// Stops timing under a name; does nothing when no profiler exists for it. It needs a look-up, so the version
+// with an index is cheaper.
 void TCharScriptProfiler::EndProfiler(const char* name) // FUNCTION: SHH 0x105931a0
 {
 
@@ -58,7 +58,7 @@ void TCharScriptProfiler::EndProfiler(const char* name) // FUNCTION: SHH 0x10593
 
 
 
-
+// Stops timing for the index that BeginProfiler returned.
 void TCharScriptProfiler::EndProfiler(int idx) // FUNCTION: SHH 0x105931f0
 {
 
@@ -68,8 +68,8 @@ void TCharScriptProfiler::EndProfiler(int idx) // FUNCTION: SHH 0x105931f0
 }
 
 
-
-
+// Returns the index of the profiler for a name, or -1 if there is none and none may be created. Compares the
+// pointer and not the text, so every call must use the same string constant.
 int TCharScriptProfiler::Find(const char* key, bool insertIfNotFound) // FUNCTION: SHH 0x10593220
 {
 	int id = INVALID_HASHID;

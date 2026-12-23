@@ -5,7 +5,7 @@
 #include "StdGlobalResource.h"
 
 struct TRndMaterial;
-
+// Shows the texture of another procedure on a renderable, in place of one of its material's textures.
 struct TRndTextureProcedure_DynamicTextureSource : public TRndTextureProcedure
 {
 	TRndTextureProcedure_DynamicTextureSource();
@@ -49,7 +49,7 @@ private:
 
 
 
-
+// Returns 1; the only output is the texture of the connected procedure.
 inline unsigned int TRndTextureProcedure_DynamicTextureSource::GetOutputTextureSlotCount() { return 1; } // FUNCTION: SHH 0x110797e0
 
 #endif

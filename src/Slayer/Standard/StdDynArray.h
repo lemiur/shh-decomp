@@ -40,19 +40,19 @@ protected:
 
 
 
-
+// Tells TArray whether its elements are pointers and whether an element is in the global heap.
 template <class T>
 struct type_utils
 {
-
+	// Returns false: the elements are not pointers.
 	static bool IsPtrType() { return false; } // FUNCTION: SHH 0x10097430 // FUNCTION: SHH 0x1009b200
-
+	// Returns true when the element itself is stored in the global heap.
 	static bool IsInGlobalHeap(const T& obj) // FUNCTION: SHH 0x10097440 // FUNCTION: SHH 0x1009b210
 	{
 		return Mem_DataIsInGlobalHeap(&obj);
 	}
 };
-
+// The version for pointers: IsInGlobalHeap() tests the object pointed to, not the pointer.
 template <class T>
 struct type_utils<T*>
 {

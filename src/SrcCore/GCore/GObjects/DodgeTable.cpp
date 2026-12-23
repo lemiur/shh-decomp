@@ -73,7 +73,7 @@ enum
 
 
 
-
+// Returns the column that a header name stands for, ignoring case, or -1 if the name is unknown.
 static int GetHeaderIndex(const char* name) // static: not in the PC map
 {
 	for (int i = 0; DODGETABLE_STRINGS[i]; ++i)
@@ -106,8 +106,8 @@ static int GetHeaderIndex(const char* name) // static: not in the PC map
 
 
 
-
-
+// Reads a cell with a name. An empty cell leaves the output unchanged, and returns false if the value is
+// required.
 static bool ProcessIDString(const char* string, bool required, TIDString& output) // static: not in the PC map
 {
 	if (string && string[0])
@@ -138,8 +138,8 @@ static bool ProcessIDString(const char* string, bool required, TIDString& output
 
 
 
-
-
+// Reads a cell with two numbers, such as "0,500". Returns false if there is no comma, even when the value is
+// optional; the defaults are used only if nothing follows the comma.
 static bool ProcessShortPair(const char* string, bool required, short& output1, short& output2, short optionalDefault1, short optionalDefault2) // static: not in the PC map
 {
 	int length = StrLen(string);
@@ -189,9 +189,9 @@ static bool ProcessShortPair(const char* string, bool required, short& output1, 
 }
 
 
-
-
-
+// Reads a cell with a direction and an arc in degrees, such as "Front,360". The direction becomes an angle in
+// 256ths of a turn. Returns false for an unknown direction or without a comma; the defaults are used only if
+// nothing follows the comma.
 static bool ProcessFacing(const char* string, bool required, unsigned char& angle, short& arc, unsigned char defaultAngle, short defaultArc) // static: not in the PC map
 {
 	int length = StrLen(string);
@@ -270,8 +270,8 @@ static bool ProcessFacing(const char* string, bool required, unsigned char& angl
 }
 
 
-
-
+// Reads a cell with a number from 0 to 255. An empty cell gives the default, or returns false if the value is
+// required.
 static bool ProcessByte(const char* string, bool required, unsigned char& output, unsigned char optionalDefault) // static: not in the PC map
 {
 	if (string && string[0])
@@ -320,9 +320,9 @@ static bool ProcessByte(const char* string, bool required, unsigned char& output
 
 
 
-
-
-
+// Reads a cell with a blend time, a skip value and a blend weight. Missing numbers get their defaults, or
+// return false if they are required. An empty cell leaves all three outputs unset instead of using the
+// defaults.
 static bool ProcessBlendSkip(const char* string, bool required, unsigned char& tween, unsigned char& skip, float& blendWeight, unsigned char defaultTween, unsigned char defaultSkip, float defaultWeight) // static: not in the PC map
 {
 	if (string[0])
@@ -371,8 +371,8 @@ static bool ProcessBlendSkip(const char* string, bool required, unsigned char& t
 
 
 
-
-
+// Reads a cell with the name of a move condition. The default is used only if the output is zero afterwards, so
+// an empty cell keeps the value that was there before.
 static bool ProcessMoveCondition(const char* string, bool required, unsigned int& output, unsigned int optionalDefault) // static: not in the PC map
 {
 	if (string && string[0])
@@ -393,8 +393,8 @@ static bool ProcessMoveCondition(const char* string, bool required, unsigned int
 	return true;
 }
 
-
-
+// Stores one table cell in this entry; index is its column. Returns false if the cell is invalid. The attack
+// type, range, facing, and the first defense's percentage and dodge sequence must not be empty.
 bool TDodgeEntry::Process(const char* string, int index) // FUNCTION: SHH 0x10701370
 {
 	ASSERT(index < LAST_DODGETABLE_INDEX);
@@ -475,8 +475,8 @@ bool TDodgeEntry::Process(const char* string, int index) // FUNCTION: SHH 0x1070
 
 
 
-
-
+// Returns the dodge table with this name and adds a reference to it. Loads the table from the common character
+// folder on first use; returns null if the file is missing or invalid.
 TDodgeTable* TDodgeTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type) // FUNCTION: SHH 0x10701ca0
 {
 	if (!szTableName)
@@ -525,8 +525,8 @@ TDodgeTable* TDodgeTable::Cache(const char* szTableName, const scripting::TScrip
 
 
 
-
-
+// Drops one reference to the table. Deletes the table once no references are left, but only if the caller asks
+// for that.
 void TDodgeTable::Uncache(TDodgeTable* pTable, bool bDeleteIfNoRefs) // FUNCTION: SHH 0x10702010
 {
 	if (!pTable)
@@ -556,7 +556,7 @@ void TDodgeTable::Uncache(TDodgeTable* pTable, bool bDeleteIfNoRefs) // FUNCTION
 		delete pTable;
 	}
 }
-
+// Reads a dodge table from a CSV file, up to the row that starts with "END". Returns null on any error.
 TDodgeTable* TDodgeTable::LoadTable(const TString& fullPath) // FUNCTION: SHH 0x10702120
 {
 	TCSVTable csv;

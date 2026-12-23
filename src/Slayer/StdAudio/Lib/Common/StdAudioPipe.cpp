@@ -24,7 +24,7 @@
 
 
 
-
+// Starts without an output patch and with the standard format: one channel of 32-bit float samples at 44100 Hz.
 StdAudio::StdAudioPipe::StdAudioPipe() // FUNCTION: SHH 0x10c490a0
 {
 	m_MinorType.m_Format = SA_PATCH_RAW;
@@ -37,7 +37,7 @@ StdAudio::StdAudioPipe::StdAudioPipe() // FUNCTION: SHH 0x10c490a0
 
 
 }
-
+// Creates the plugs and the input patch that connect the pipe to its neighbours.
 StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreatePossessions() // FUNCTION: SHH 0x10c49140
 {
 	CreatePlugs();
@@ -45,20 +45,20 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreatePossessions() // FUNCTION: SHH 
 	return StdAudioProcess::CreatePossessions();
 
 }
-
+// Returns the plug named "Input", locked, or 0 if there is none. The caller must unlock it.
 StdAudio::StdAudioPlug* StdAudio::StdAudioPipe::GetInputPlug() // FUNCTION: SHH 0x10c49180
 {
 	StdAudioPlug* pPlug = GetNamedPlug("Input", m_InputPlugs);
 	return pPlug;
 
 }
-
+// Returns the plug named "Output", locked, or 0 if there is none. The caller must unlock it.
 StdAudio::StdAudioPlug* StdAudio::StdAudioPipe::GetOutputPlug() // FUNCTION: SHH 0x10c491f0
 {
 	StdAudioPlug* pPlug = GetNamedPlug("Output", m_OutputPlugs);
 	return pPlug;
 }
-
+// Checks the input and output plugs and caches the output patch that the pipe writes its samples to.
 StdAudio::SA_ERROR StdAudio::StdAudioPipe::Attach() // FUNCTION: SHH 0x10c49260
 {
 	StdAudioGroup* pInputPlugs;
@@ -176,7 +176,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::Attach() // FUNCTION: SHH 0x10c49260
 
 
 
-
+// Forgets the output patch and detaches the process.
 StdAudio::SA_ERROR StdAudio::StdAudioPipe::Detach() // FUNCTION: SHH 0x10c49510
 {
 	m_ppOutput = 0;
@@ -189,8 +189,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::Detach() // FUNCTION: SHH 0x10c49510
 }
 
 
-
-
+// Takes over a new sample format and passes it on to the output patch. Does nothing if no format is given or if
+// it is the one already in use.
 StdAudio::SA_ERROR StdAudio::StdAudioPipe::ChangeImpedance(StdAudio::SA_PATCH_MAJOR_TYPE* pMajorType, StdAudio::StdAudioPatchMinorType* pMinorType) // FUNCTION: SHH 0x10c49530
 {
 	if (pMinorType && *pMinorType != m_MinorType)
@@ -205,7 +205,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::ChangeImpedance(StdAudio::SA_PATCH_MA
 
 }
 
-
+// Creates the input and the output plug. Always reports success.
 StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreatePlugs() // FUNCTION: SHH 0x10c495a0
 {
 	CreateInputPlug();
@@ -213,7 +213,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreatePlugs() // FUNCTION: SHH 0x10c4
 	return SA_ERROR_OK;
 
 }
-
+// Creates the plug named "Input" and the group that holds it, unless the pipe already has input plugs.
 StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateInputPlug() // FUNCTION: SHH 0x10c495d0
 { // The plug and group construction still differs in its exception frame.
 	if (!m_InputPlugs)
@@ -269,8 +269,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateInputPlug() // FUNCTION: SHH 0x
 
 
 
-
-
+// Connects the pipe to the default speaker, which also creates the output plug, unless it already has output
+// plugs.
 StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateOutputPlug() // FUNCTION: SHH 0x10c49740
 {
 	if (!m_OutputPlugs)
@@ -278,7 +278,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateOutputPlug() // FUNCTION: SHH 0
 	return SA_ERROR_OK;
 
 }
-
+// Creates the sample buffer for the "Input" plug, which upstream processes write into, unless it exists.
 StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateInputPatch() // FUNCTION: SHH 0x10c49770
 {
 	StdAudioPatchFloat* ppfInput = CacheInputPatch<StdAudioPatchFloat>("Input");
@@ -313,7 +313,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreateInputPatch() // FUNCTION: SHH 0
 
 
 
-
+// Creates the input patch. The output patch belongs to the process downstream.
 StdAudio::SA_ERROR StdAudio::StdAudioPipe::CreatePatches() // FUNCTION: SHH 0x10c49920
 {
 	return CreateInputPatch();

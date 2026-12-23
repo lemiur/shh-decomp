@@ -47,12 +47,12 @@ INSTANCE_IMPLEMENT(IAudio, IEntity) // FUNCTION: SHH 0x104b2fa0 // FUNCTION: SHH
 
 
 
-
+// Starts as an event-triggered sound at full volume, without fades.
 IAudio::IAudio() // FUNCTION: SHH 0x104b3020
 	: m_triggerType(ATT_EVENT_TRIGGERED), m_bLastTriggerState(false), m_bDisabled(false), m_bSelected(false), m_bIsTriggered(false), m_fFadeInTime(0.0f), m_FadeInType(TSoundFadeCtrl::FT_EQUALPOWER), m_fFadeOutTime(0.0f), m_FadeOutType(TSoundFadeCtrl::FT_EQUALPOWER), m_fVolume(1.0f)
 {
 }
-
+// Removes the sound from the audio manager.
 IAudio::~IAudio() // FUNCTION: SHH 0x104b3160
 {
 	if (IAudioManager::GetSingleton()->IsRegistered(this))
@@ -60,7 +60,7 @@ IAudio::~IAudio() // FUNCTION: SHH 0x104b3160
 		IAudioManager::GetSingleton()->UnRegister(this);
 	}
 }
-
+// Prepares the sound, its fades and its bounds, and registers it. Returns false if the sound is unusable.
 bool IAudio::Init() // FUNCTION: SHH 0x104b3230
 {
 
@@ -97,7 +97,7 @@ bool IAudio::Init() // FUNCTION: SHH 0x104b3230
 	}
 	return false;
 }
-
+// Initializes the sound in the editor and looks up its category, which selects the icon.
 void IAudio::SlayEd_Init() // FUNCTION: SHH 0x104b33e0
 {
 
@@ -107,7 +107,7 @@ void IAudio::SlayEd_Init() // FUNCTION: SHH 0x104b33e0
 
 }
 
-
+// Exposes the sound, its trigger type and bounds, the fades and the volume to the editor.
 void IAudio::Prop_Serialize() // FUNCTION: SHH 0x104b3420
 {
 	TScriptDef* pScriptDef = GetClassScriptDef();
@@ -128,7 +128,7 @@ void IAudio::Prop_Serialize() // FUNCTION: SHH 0x104b3420
 	IObject::Prop_Serialize();
 }
 
-
+// Starts the sound, with a fade-in if one is set. If it was already triggered, the sound starts over.
 void IAudio::Trigger() // FUNCTION: SHH 0x104b3590
 {
 	if (!m_bIsTriggered)
@@ -162,7 +162,7 @@ void IAudio::Trigger() // FUNCTION: SHH 0x104b3590
 	else { mSound.Restart(m_fVolume); }
 }
 
-
+// Stops the sound, with a fade-out if one is set.
 void IAudio::UnTrigger() // FUNCTION: SHH 0x104b3680
 {
 
@@ -190,7 +190,7 @@ void IAudio::Ghost() // FUNCTION: SHH 0x104b3710
 }
 
 
-
+// Shows the object again and lets its bounds trigger the sound.
 void IAudio::UnGhost() // FUNCTION: SHH 0x104b3730
 {
 	IObject::UnGhost();
@@ -198,7 +198,7 @@ void IAudio::UnGhost() // FUNCTION: SHH 0x104b3730
 }
 
 
-
+// Draws the sound's icon in the editor, with magenta links to its bounds if they trigger it.
 void IAudio::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104b3750
 {
 	dList.Add(new TInstRenderDataSprite(m_soundCategory, 32.0f));
@@ -222,8 +222,8 @@ void IAudio::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: 
 
 
 
-
-
+// Untriggers the sound once it has stopped. If the sound is triggered by bounds, starts it when the listener
+// enters one of them and stops it when he has left them all.
 void IAudio::UpdateTriggers(float fElapsed) // FUNCTION: SHH 0x104b39f0
 {
 	if (m_bIsTriggered && mSound.IsStopped())
@@ -267,7 +267,7 @@ void IAudio::UpdateTriggers(float fElapsed) // FUNCTION: SHH 0x104b39f0
 
 
 
-
+// Draws the bounds that trigger the sound; does nothing for a sound that is triggered by events.
 void IAudio::DisplayDebugInfo() // FUNCTION: SHH 0x104b3b40
 {
 	if (mSound.IsValid())
@@ -292,7 +292,7 @@ void IAudio::DisplayDebugInfo() // FUNCTION: SHH 0x104b3b40
 }
 
 
-
+// Adds an audio bound that was linked in the editor. Other objects and duplicates are ignored.
 void IAudio::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104b3c20
 {
 	IAudioBound* pAudioBound = rtti_cast<IAudioBound>(pInstance);
@@ -307,7 +307,7 @@ void IAudio::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104b3c20
 
 
 
-
+// Changes the volume of the sound itself. The volume setting used by Trigger stays the same.
 void IAudio::SetVolume(float fVolume) // FUNCTION: SHH 0x104b3d20
 {
 	if (mSound.IsValid())

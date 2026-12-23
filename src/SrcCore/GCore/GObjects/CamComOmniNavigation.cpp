@@ -107,7 +107,7 @@
 
 
 
-
+// Starts inactive. Most values are set by ResetVars() when the camera is switched on.
 TCamComOmniNavigation::TCamComOmniNavigation() // FUNCTION: SHH 0x10826b90
 	: m_weight(0.0f), m_isActive(false), m_inFirstPersonMode(false), m_bOrigLocked(false),
 	  location(0.0f, 0.0f, 0.0f), m_bUsingMouse(false)
@@ -115,7 +115,7 @@ TCamComOmniNavigation::TCamComOmniNavigation() // FUNCTION: SHH 0x10826b90
 }
 
 
-
+// Nothing to release beyond the members.
 TCamComOmniNavigation::~TCamComOmniNavigation() // FUNCTION: SHH 0x10826c60
 {
 }
@@ -123,7 +123,7 @@ TCamComOmniNavigation::~TCamComOmniNavigation() // FUNCTION: SHH 0x10826c60
 
 
 
-
+// Has no settings of its own for the editor.
 void TCamComOmniNavigation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10826ce0
 {
 	Parent::Prop_Serialize(pScriptDef);
@@ -132,7 +132,7 @@ void TCamComOmniNavigation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: 
 
 
 
-
+// Has no settings to read.
 void TCamComOmniNavigation::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10826d00
 {
 }
@@ -141,7 +141,7 @@ void TCamComOmniNavigation::XML_Serialize(TXMLPropertyFormatter& formatter) // F
 
 
 
-
+// Remembers the camera that this component belongs to.
 void TCamComOmniNavigation::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10826d10
 {
 	Parent::Init(pOwner);
@@ -149,8 +149,8 @@ void TCamComOmniNavigation::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x1082
 
 
 
-
-
+// Runs the camera for this frame and hands over its position and focus. The input argument is ignored;
+// ControlCamera() asks for the input itself.
 void TCamComOmniNavigation::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10826d30
 {
 	Tick(modified.m_elapsed);
@@ -162,7 +162,7 @@ void TCamComOmniNavigation::ModifyCameraData(TCamData& modified, TControlInput& 
 
 
 
-
+// Switches the camera on. It then starts right behind the player.
 void TCamComOmniNavigation::Trigger() // FUNCTION: SHH 0x10826da0
 {
 	Activate(true);
@@ -170,8 +170,8 @@ void TCamComOmniNavigation::Trigger() // FUNCTION: SHH 0x10826da0
 
 
 
-
-
+// Puts the camera right behind the player. This is not the Reset() with a reset time that cameras call on their
+// components, so it does not take part in a normal camera reset.
 void TCamComOmniNavigation::Reset(TCamData& camData) // FUNCTION: SHH 0x10826dc0
 {
 	ResetCamera(0, true, false, 0.0f);
@@ -182,7 +182,7 @@ void TCamComOmniNavigation::Reset(TCamData& camData) // FUNCTION: SHH 0x10826dc0
 
 
 
-
+// Adds the component's name to the camera debug text.
 void TCamComOmniNavigation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10826e30
 {
 
@@ -194,14 +194,14 @@ void TCamComOmniNavigation::GetDebugStrings(TArray<TColorString>& dStrings) // F
 
 
 
-
+// Returns the character that the camera follows, which is the player, or null if there is none.
 ICharacter* TCamComOmniNavigation::GetCharTarget() // FUNCTION: SHH 0x10826ee0
 {
 	return rtti_cast<ICharacter>(TGO::GetPlayer());
 }
 
 
-
+// Returns the point at head height on the player that the camera looks at.
 TVector TCamComOmniNavigation::GetFocus() // FUNCTION: SHH 0x10826f00
 {
 	UpdatePlayerMat();
@@ -209,8 +209,8 @@ TVector TCamComOmniNavigation::GetFocus() // FUNCTION: SHH 0x10826f00
 }
 
 
-
-
+// Returns the horizontal direction from the camera to the player. If the two are above each other, returns the
+// player's facing direction.
 TVector TCamComOmniNavigation::GetViewVector() // FUNCTION: SHH 0x10826f30 // Verify the normalized vector and camera-axis fallback.
 {
 
@@ -222,8 +222,8 @@ TVector TCamComOmniNavigation::GetViewVector() // FUNCTION: SHH 0x10826f30 // Ve
 	return view;
 }
 
-
-
+// Puts the camera at once where it sees the player in the direction _dir. A zero direction means behind the
+// player. An obstacle in between brings the camera closer.
 void TCamComOmniNavigation::SnapCamera(const TVector& _dir) // FUNCTION: SHH 0x10826fe0
 {
 	TVector dir(_dir);
@@ -253,7 +253,7 @@ void TCamComOmniNavigation::SnapCamera(const TVector& _dir) // FUNCTION: SHH 0x1
 }
 
 
-
+// Always returns false: there is no debug mode.
 bool TCamComOmniNavigation::InDebugMode() // FUNCTION: SHH 0x10827850
 {
 	return false;
@@ -261,8 +261,8 @@ bool TCamComOmniNavigation::InDebugMode() // FUNCTION: SHH 0x10827850
 
 
 
-
-
+// Sets the values for tracking, rotation, distance and pitch back to their start and puts the focus on the
+// player's head. Any reset in progress ends.
 void TCamComOmniNavigation::ResetVars() // FUNCTION: SHH 0x10827860
 {
 	enemyArray.Init(0.5f, 1.0f);
@@ -303,7 +303,7 @@ void TCamComOmniNavigation::ResetVars() // FUNCTION: SHH 0x10827860
 	camDistance = combatDistance = GetCameraDistance();
 	ResetReset();
 }
-
+// Switches the camera on or off. Switching it on places it right behind the player.
 void TCamComOmniNavigation::Activate(bool status) // FUNCTION: SHH 0x10827d80
 {
 
@@ -323,9 +323,9 @@ void TCamComOmniNavigation::Activate(bool status) // FUNCTION: SHH 0x10827d80
 	m_isActive = status;
 }
 
-
-
-
+// Makes the camera look along dir, or the way the player faces if dir is null. With bSnap this happens at once.
+// Otherwise the camera swings around at the given rate, where 0 means 0.03. bFacePlayer turns the player the
+// same way.
 void TCamComOmniNavigation::ResetCamera(TVector* dir, bool bSnap, bool bFacePlayer, float rate) // FUNCTION: SHH 0x10827ee0
 {
 	ICharacter* pPlayer = GetCharTarget();
@@ -392,7 +392,7 @@ void TCamComOmniNavigation::ResetCamera(TVector* dir, bool bSnap, bool bFacePlay
 
 
 
-
+// Starts to swing the camera around until it looks along dir, or the way the player faces if dir is null.
 void TCamComOmniNavigation::SetReset(float rate, TVector* dir) // FUNCTION: SHH 0x108282d0
 {
 	ResetCamera(dir, false, false, rate);
@@ -400,7 +400,7 @@ void TCamComOmniNavigation::SetReset(float rate, TVector* dir) // FUNCTION: SHH 
 
 
 
-
+// Stops the camera's swing toward its reset direction, if there is one.
 void TCamComOmniNavigation::ResetReset() // FUNCTION: SHH 0x10828300
 {
 	timeSinceInput = 0.0f;
@@ -408,8 +408,8 @@ void TCamComOmniNavigation::ResetReset() // FUNCTION: SHH 0x10828300
 }
 
 
-
-
+// Continues the swing toward the reset direction and the standard pitch, picking up speed as it goes. Ends it
+// when the camera is close enough or gets no nearer.
 void TCamComOmniNavigation::TickReset() // FUNCTION: SHH 0x10828340
 {
 	if (resetRate != 0.0f)
@@ -441,10 +441,10 @@ void TCamComOmniNavigation::TickReset() // FUNCTION: SHH 0x10828340
 }
 
 
-
-
-
-
+// Restarts the camera from a new position, looking at the player. The usual distance limits still apply. The
+// tilt is taken from the angle to the world's z axis instead of the horizontal plane, so the camera often ends
+// up at a different height than newLocation. Unless bForceUpdate is set, nothing happens while the camera is
+// resetting or rotating.
 void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bForceUpdate) // FUNCTION: SHH 0x10828930 // PC materializes the dot product before MACos, as in TickReset.
 {
 	if (bForceUpdate || (!InDebugMode() && !IsResetting() && !IsRotating()))
@@ -464,8 +464,8 @@ void TCamComOmniNavigation::AdjustLocation(const TVector& newLocation, bool bFor
 
 
 
-
-
+// Restarts the camera with the position and direction of newMatrix. The focus is placed in front of it, as far
+// away as the player is. Unless bForceUpdate is set, nothing happens while the camera is resetting or rotating.
 void TCamComOmniNavigation::AdjustMatrix(const TMatrix4& newMatrix, bool bForceUpdate) // FUNCTION: SHH 0x10828dc0
 {	ASSERTMSG((newMatrix.rl).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", newMatrix.rl.x, newMatrix.rl.y, newMatrix.rl.z, __LINE__, __FILE__));
 	if (bForceUpdate || (!InDebugMode() && !IsResetting() && !IsRotating()))
@@ -485,8 +485,8 @@ void TCamComOmniNavigation::AdjustMatrix(const TMatrix4& newMatrix, bool bForceU
 }
 
 
-
-
+// Reads the player's transform for this frame, with the position at which the player is drawn. Uses the
+// identity matrix if there is no player.
 void TCamComOmniNavigation::UpdatePlayerMat() // FUNCTION: SHH 0x10829590
 {
 	ICharacter* pCharacter = GetCharTarget();
@@ -502,7 +502,7 @@ void TCamComOmniNavigation::UpdatePlayerMat() // FUNCTION: SHH 0x10829590
 	}
 }
 
-
+// Sets the camera distance to that between newLocation and the player, kept from 4 to the wanted distance.
 void TCamComOmniNavigation::UpdateCameraDistance(const TVector& newLocation) // FUNCTION: SHH 0x10829620
 {
 	ASSERTMSG((location).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", location.x, location.y, location.z, __LINE__, __FILE__));
@@ -513,8 +513,8 @@ void TCamComOmniNavigation::UpdateCameraDistance(const TVector& newLocation) // 
 	ASSERTMSG(MValidFloat(camDistance), TString("Cam distance %.2f invalid:  (%.4f) <%8.5f, %8.5f, %8.5f> <%8.5f, %8.5f, %8.5f>", camDistance, GetCameraDistance(), newLocation.x, newLocation.y, newLocation.z, playerFocus.x, playerFocus.y, playerFocus.z));
 }
 
-
-
+// Returns the camera distance outside of combat: the current one, kept between 85 and 120 percent of the
+// "cameraDistance" setting. Looking down allows a larger distance, looking up a smaller one.
 float TCamComOmniNavigation::GetStandardCameraDistance() // FUNCTION: SHH 0x10829a50
 {
 
@@ -530,7 +530,7 @@ float TCamComOmniNavigation::GetStandardCameraDistance() // FUNCTION: SHH 0x1082
 }
 
 
-
+// Returns the standard distance. Combat has no base distance of its own.
 float TCamComOmniNavigation::GetCombatCameraDistance() // FUNCTION: SHH 0x10829bb0 // Verify the original unused combat-distance default.
 {
 	float combatCameraDistance = 70.0f; // RULE-EXCEPTION: R17, retail initializes this default before returning the standard camera distance.
@@ -539,8 +539,8 @@ float TCamComOmniNavigation::GetCombatCameraDistance() // FUNCTION: SHH 0x10829b
 
 
 
-
-
+// Returns the wanted distance from the player, at least 4. It blends from the standard to the combat distance
+// as enemies come into play, and makes up for the focus being shifted toward them.
 float TCamComOmniNavigation::GetCameraDistance() // FUNCTION: SHH 0x10829be0
 {
 	float scalar = MMin(combatRatio, cameraModifier);
@@ -561,8 +561,8 @@ float TCamComOmniNavigation::GetCameraDistance() // FUNCTION: SHH 0x10829be0
 
 
 
-
-
+// Returns the camera position that belongs to a focus point at the current distance and pitch, on the side
+// where oldLocation is. If oldLocation is directly above or below the focus, the position is behind the player.
 TVector TCamComOmniNavigation::CalcNewLocation(const TVector& newFocus, const TVector& oldLocation) // FUNCTION: SHH 0x1082a180
 {	ASSERTMSG((newFocus).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", newFocus.x, newFocus.y, newFocus.z, __LINE__, __FILE__));
 	ASSERTMSG((oldLocation).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", oldLocation.x, oldLocation.y, oldLocation.z, __LINE__, __FILE__));
@@ -590,8 +590,8 @@ TVector TCamComOmniNavigation::CalcNewLocation(const TVector& newFocus, const TV
 
 
 
-
-
+// Moves the camera for one frame and switches it on if needed. Without a player nothing moves. Always returns
+// true.
 bool TCamComOmniNavigation::Tick(float _elapsedTime) // FUNCTION: SHH 0x1082aa00 // Verify the elapsed-time helper expansion.
 {
 
@@ -643,15 +643,15 @@ bool TCamComOmniNavigation::Tick(float _elapsedTime) // FUNCTION: SHH 0x1082aa00
 
 
 
-
+// Returns the name of this camera mode.
 TString TCamComOmniNavigation::Description() // FUNCTION: SHH 0x1082aaf0
 {
 	return TString("OmniNavigationMode");
 }
 
 
-
-
+// Updates how much the combat framing may shift the view. The value drops toward 0 when the camera is very
+// close to the player or doesn't face the player, and rises toward 1 otherwise.
 void TCamComOmniNavigation::CalcPlayerToCameraModifier() // FUNCTION: SHH 0x1082ab20
 {
 	float modifier = 0.0f;
@@ -666,8 +666,8 @@ void TCamComOmniNavigation::CalcPlayerToCameraModifier() // FUNCTION: SHH 0x1082
 	cameraModifier += (modifier - cameraModifier) * 0.2f;
 }
 
-
-
+// Returns how far the view may tilt, in degrees. The range is wider in the swimming state, which no character
+// has. While enemies are tracked, it depends on the camera's distance and is at most 40 either way.
 void TCamComOmniNavigation::GetMinMaxPitch(float& minPitch, float& maxPitch) // FUNCTION: SHH 0x1082ad10
 {
 
@@ -694,8 +694,8 @@ void TCamComOmniNavigation::GetMinMaxPitch(float& minPitch, float& maxPitch) // 
 }
 
 
-
-
+// Moves the focus height smoothly to 85 percent of the player's height, or 35 units below that while the player
+// is knocked down. The first call after a reset sets it at once. bForceUseCylinder is ignored.
 void TCamComOmniNavigation::CalcHeadFocusOffset(bool bForceUseCylinder) // FUNCTION: SHH 0x1082af80
 {
 	ICharacter* pCharacter = GetCharTarget();
@@ -740,7 +740,7 @@ void TCamComOmniNavigation::CalcHeadFocusOffset(bool bForceUseCylinder) // FUNCT
 
 
 
-
+// Returns the point on the player that the camera should look at, without any smoothing.
 TVector TCamComOmniNavigation::GetAbsolutePlayerFocus() // FUNCTION: SHH 0x1082b100
 {
 	TVector position = playerMat.rl;
@@ -749,7 +749,7 @@ TVector TCamComOmniNavigation::GetAbsolutePlayerFocus() // FUNCTION: SHH 0x1082b
 }
 
 
-
+// Changes the field of view at once instead of blending to it.
 void TCamComOmniNavigation::SetFOV(float rFOV) // FUNCTION: SHH 0x1082b1a0 // Verify the dynamic FOV and desired FOV stores.
 {
 	IStandard->base.pIF->pDynamicParams->fov = rFOV;
@@ -758,7 +758,7 @@ void TCamComOmniNavigation::SetFOV(float rFOV) // FUNCTION: SHH 0x1082b1a0 // Ve
 
 
 
-
+// Blends the field of view toward the wanted one.
 void TCamComOmniNavigation::AdjustFOV() // FUNCTION: SHH 0x1082b1e0
 {
 
@@ -768,7 +768,7 @@ void TCamComOmniNavigation::AdjustFOV() // FUNCTION: SHH 0x1082b1e0
 
 
 
-
+// Does nothing.
 void TCamComOmniNavigation::DumpDebug(unsigned int stage, float v) // FUNCTION: SHH 0x1082b290
 {
 }
@@ -781,8 +781,8 @@ void TCamComOmniNavigation::DumpDebug(unsigned int stage, float v) // FUNCTION: 
 
 
 
-
-
+// Updates the enemies that the camera tracks, and takes the focus shift, the distance and the field of view
+// from them. The more spread out they are, the wider the view gets, by up to 30 degrees.
 void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 {
 	ICharacter* pPlayer = GetCharTarget();
@@ -828,9 +828,9 @@ void TCamComOmniNavigation::CombatAdjust() // FUNCTION: SHH 0x1082b2a0
 
 
 
-
-
-
+// Computes where the camera should be in this frame. It follows the player and whatever the player stands on,
+// and applies the combat framing, the player's input and a running reset. If something blocks the view, the
+// camera moves in front of it or swings to the side with more room. bForceMoveFocus is ignored.
 void TCamComOmniNavigation::AdjustCamera(bool bForceMoveFocus) // FUNCTION: SHH 0x1082b500
 {
 
@@ -1254,8 +1254,8 @@ void TCamComOmniNavigation::AdjustCamera(bool bForceMoveFocus) // FUNCTION: SHH 
 
 
 
-
-
+// Moves the real camera toward loc and foc and builds its matrix. Without bSnap the position is smoothed, and
+// the focus only follows once it is more than 10 units off. A low camera looks at a slightly higher point.
 void TCamComOmniNavigation::SetCamera(TVector& loc, TVector& foc, bool bSnap) // FUNCTION: SHH 0x1082e8f0 -- blocked by TVector::Normal() inlined in StdMathVector.h (retail calls Normal())
 {
 	TVector l = loc;
@@ -1376,9 +1376,9 @@ void TCamComOmniNavigation::SetCamera(TVector& loc, TVector& foc, bool bSnap) //
 
 
 
-
-
-
+// Meant to swing the camera toward open space when a wall presses it against the player in combat, using eight
+// test lines around the player. It never gets that far: bBossFight is set whenever enemies are tracked, and
+// that ends the function early.
 void TCamComOmniNavigation::FindValidVantagePoint() // FUNCTION: SHH 0x1082ef90 -- exact when TVector::Normal's body is not visible (retail calls it; StdMathVector.h's body expands)
 {
 
@@ -1438,8 +1438,8 @@ void TCamComOmniNavigation::FindValidVantagePoint() // FUNCTION: SHH 0x1082ef90 
 	SetReset(0.03f, &ave);
 }
 
-
-
+// Turns and tilts the camera with the player's stick or mouse input, within the pitch limits. The sliding
+// state, which no character has, would swing the camera behind the player unless the player turns it.
 void TCamComOmniNavigation::ControlCamera() // FUNCTION: SHH 0x1082f760
 {
 	TVector moveInput;
@@ -1682,7 +1682,7 @@ void TCamComOmniNavigation::ControlCamera() // FUNCTION: SHH 0x1082f760
 
 
 
-
+// Not implemented: always returns false.
 bool TCamComOmniNavigation::IsTargetInvisible(IObject* pObj) // FUNCTION: SHH 0x10831200
 {
 	return false;
@@ -1700,14 +1700,14 @@ bool TCamComOmniNavigation::IsTargetInvisible(IObject* pObj) // FUNCTION: SHH 0x
 
 
 
-
+// Starts at 0 and takes duration seconds to go all the way to 1.
 TCosAccel::TCosAccel(float duration) // FUNCTION: SHH 0x10831210
 {
 	Init(duration);
 }
 
 
-
+// Goes back to 0 and sets how many seconds the way to 1 takes.
 void TCosAccel::Init(float duration) // FUNCTION: SHH 0x10831230
 {
 	t = 0.0f;
@@ -1715,14 +1715,14 @@ void TCosAccel::Init(float duration) // FUNCTION: SHH 0x10831230
 }
 
 
-
+// Returns the eased value from 0 to 1, which changes slowly at both ends.
 float TCosAccel::GetValue() // FUNCTION: SHH 0x10831270
 {
 	return (MCos(t * 3.14159265f) - 1.0f) * -0.5f;
 }
 
 
-
+// Moves toward 1. Returns true once the end is reached.
 bool TCosAccel::TweenIn(float elapsed) // FUNCTION: SHH 0x108312c0
 {
 	t = MMin(1.0f, t + elapsed * durRecip);
@@ -1730,16 +1730,16 @@ bool TCosAccel::TweenIn(float elapsed) // FUNCTION: SHH 0x108312c0
 }
 
 
-
+// Moves back toward 0. Returns true once it is there.
 bool TCosAccel::TweenOut(float elapsed) // FUNCTION: SHH 0x10831360
 {
 	t = MMax(0.0f, t - elapsed * durRecip);
 	return t == 0.0;
 }
 
-
-
-
+// Starts to track a character. Its pull on the camera begins at 0 and takes about trackSpeed seconds to grow.
+// Update() speeds this up while the character comes closer to the player, and slows or reverses it while the
+// character moves away.
 TEnemyFocus::TEnemyFocus(ICharacter* pCharacter, const TVector& hub, float trackSpeed) // FUNCTION: SHH 0x10831400
 	: charId(pCharacter->GetID()), bTracking(true)
 {
@@ -1752,20 +1752,20 @@ TEnemyFocus::TEnemyFocus(ICharacter* pCharacter, const TVector& hub, float track
 }
 
 
-
+// Returns the distance between the tracked character and hub.
 float TEnemyFocus::GetRelDistance(const TVector& hub) // FUNCTION: SHH 0x108314c0
 {
 	return (location - hub).Length();
 }
 
-
+// Writes the tracking state of this character to the log.
 void TEnemyFocus::DumpDebug() // FUNCTION: SHH 0x108314f0
 {
 	Log(TString("%d T:%.2f  V:%.2f  OD:%.2f  Foc[%.2f %.2f %.2f] ID:%d", bTracking, accel.t, accel.GetValue(), oldDistance, focus.x, focus.y, focus.z, charId));
 }
 
-
-
+// Reads the character's position and moves the focus toward its eyes by the fraction latency. 1 jumps there at
+// once.
 void TEnemyFocus::UpdateLocation(ICharacter* pCharacter, float latency) // FUNCTION: SHH 0x10831610
 {
 	TVector offset(g_vZero);
@@ -1779,13 +1779,13 @@ void TEnemyFocus::UpdateLocation(ICharacter* pCharacter, float latency) // FUNCT
 
 
 
-
+// Lets the character's pull on the camera grow again.
 void TEnemyFocus::TurnOnTracking() // FUNCTION: SHH 0x108316e0
 {
 	bTracking = true;
 }
 
-
+// Fades the character's pull in, or out if it is dropped or moves away fast. False once a dropped one is gone.
 bool TEnemyFocus::Update(float elapsed, const TVector& hub, bool bTrack, bool bBossFight, bool bCombatArena) // FUNCTION: SHH 0x10831700
 {
 	if (elapsed > 0.0f)
@@ -1827,20 +1827,20 @@ bool TEnemyFocus::Update(float elapsed, const TVector& hub, bool bTrack, bool bB
 
 
 
-
+// Returns the tracked character, or null if it is gone or disabled.
 ICharacter* TEnemyFocus::GetChar() // FUNCTION: SHH 0x108318f0
 {
 	return static_cast<ICharacter*>(TGO::GetObject(charId, false));
 }
 
 
-
+// Returns the way from center to the character's eyes, scaled by how far its pull has faded in.
 TVector TEnemyFocus::GetFocusOffset(const TVector& center) // FUNCTION: SHH 0x10831910
 {
 	return (focus - center) * accel.GetValue();
 }
 
-
+// Always returns true: the line of sight is not tested.
 bool TEnemyFocus::InLOS(const TVector& target) // FUNCTION: SHH 0x10831960
 {
 	TCollision collision; // constructed but unused: retail keeps no line-of-sight trace here
@@ -1853,8 +1853,8 @@ bool TEnemyFocus::InLOS(const TVector& target) // FUNCTION: SHH 0x10831960
 
 }
 
-
-
+// Returns whether the character is close enough to track, using bossRange in a combat arena. False if it is
+// gone or the player is dead.
 bool TEnemyFocus::ShouldCameraTrack(ICharacter* pPlayer, const TProximity& range, const TProximity& bossRange, bool bCombatArena) // FUNCTION: SHH 0x10831b10
 {
 	ICharacter* pCharacter = GetChar();
@@ -1874,8 +1874,8 @@ bool TEnemyFocus::ShouldCameraTrack(ICharacter* pPlayer, const TProximity& range
 
 
 
-
-
+// Empties the list. The combat framing as a whole fades in over initSpeed seconds, and each new character over
+// about _trackSpeed seconds, depending on how it moves.
 void TEnemyArray::Init(float initSpeed, float _trackSpeed) // FUNCTION: SHH 0x10831b80
 {
 	trackTimer = 0.0f;
@@ -1885,7 +1885,7 @@ void TEnemyArray::Init(float initSpeed, float _trackSpeed) // FUNCTION: SHH 0x10
 }
 
 
-
+// Returns how many characters are being tracked, without those that are fading out.
 int TEnemyArray::GetActiveEnemies() // FUNCTION: SHH 0x10831bd0
 {
 	int count = 0;
@@ -1898,7 +1898,7 @@ int TEnemyArray::GetActiveEnemies() // FUNCTION: SHH 0x10831bd0
 	return count;
 }
 
-
+// Writes the list, its fade state and its bounding sphere to the log.
 void TEnemyArray::DumpDebug() // FUNCTION: SHH 0x10831c30
 {
 	Log(TString("------------------------------------------------"));
@@ -1911,9 +1911,9 @@ void TEnemyArray::DumpDebug() // FUNCTION: SHH 0x10831c30
 	}
 }
 
-
-
-
+// Updates the tracked characters and every 0.2 seconds looks for others near the player, friends included.
+// Returns true while any is tracked. Levels marked as "no action" track nobody. A character that is fading out
+// is not picked up again until it has left the list, because only a copy is changed.
 bool TEnemyArray::Tick(float elapsed, ICharacter* pPlayer, const TVector& focus, const TVector& viewLocation) // FUNCTION: SHH 0x10831e80
 {
 	ILevelProperties* pProps = ILevelProperties::GetGlobalInstance();
@@ -2015,8 +2015,8 @@ bool TEnemyArray::Tick(float elapsed, ICharacter* pPlayer, const TVector& focus,
 
 
 
-
-
+// Computes a sphere that starts at center and grows to take in the tracked characters, each as far as it has
+// faded in. bBossesOnly has no real effect: it only leaves out characters that no longer exist.
 void TEnemyArray::UpdateSphere(TSphere& _sphere, const TVector& center, bool bBossesOnly) // FUNCTION: SHH 0x10832540
 {
 	_sphere.center = center;
@@ -2048,8 +2048,8 @@ void TEnemyArray::UpdateSphere(TSphere& _sphere, const TVector& center, bool bBo
 
 
 
-
-
+// Returns how far to shift the focus sideways so that the player and all tracked characters are centered in the
+// view.
 TVector TEnemyArray::GetFocusOffset(const TVector& focus, const TVector& viewLocation) // FUNCTION: SHH 0x10832750
 {
 	float minAngle = 0.0f;
@@ -2086,7 +2086,7 @@ TVector TEnemyArray::GetFocusOffset(const TVector& focus, const TVector& viewLoc
 
 
 
-
+// Does nothing: objects that block the view are not faded.
 void TEnemyArray::FadeLOSBrushes(float elapsed, const TVector& viewLocation, bool bCombatArena) // FUNCTION: SHH 0x10832bf0
 {
 }
@@ -2110,9 +2110,9 @@ void TEnemyArray::FadeLOSBrushes(float elapsed, const TVector& viewLocation, boo
 
 
 
-
-
-
+// Checks if the tracked characters can see a camera position. Returns 1 if one of them can. Otherwise returns
+// the largest part of the way that is free, with the point of the obstacle in outVector, or 0 if nobody is
+// tracked.
 float TEnemyArray::TestCameraLOS(const TVector& viewLocation, TVector& outVector) // FUNCTION: SHH 0x10832c00
 {
 	float maxT = 0.0f;
@@ -2140,7 +2140,7 @@ float TEnemyArray::TestCameraLOS(const TVector& viewLocation, TVector& outVector
 
 
 
-
+// Returns the character's index in the list, or -1 if it is not there.
 int TEnemyArray::FindChar(ICharacter* pCharacter) // FUNCTION: SHH 0x10832de0 // Verify the array accessor and character ID temporaries.
 {
 	int charId = pCharacter->GetID();

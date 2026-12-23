@@ -3,7 +3,7 @@
 #include "StdMathBound.h"
 #include <math.h>
 
-
+// Returns the nearest point on the endless line through vStart and vEnd, so it can lie beyond either end.
 TVector ClosestPointOnLineToPosition(const TVector& vStart, const TVector& vEnd, const TVector& vPos) // FUNCTION: SHH 0x1007d940
 {
 	float fLineLengthSq = (vEnd - vStart).LengthSquared();
@@ -29,16 +29,16 @@ TVector ClosestPointOnLineToPosition(const TVector& vStart, const TVector& vEnd,
 
 
 
-
-
+// Copies the position and direction, but not the stored squared length, which stays unset. The distance
+// functions need that value, so they do not work on the copy.
 TLineSegment::TLineSegment(const TLineSegment& other) // FUNCTION: SHH 0x1007dad0
 	: m_vEnd(other.m_vEnd), m_vDir(other.m_vDir)
 {
 	// RULE-EXCEPTION: R36, retail leaves the cached squared length untouched.
 }
 
-
-
+// Copies the position and direction, but keeps the old squared length. The distance functions are then wrong
+// unless both segments have the same length.
 TLineSegment& TLineSegment::operator=(const TLineSegment& other) // FUNCTION: SHH 0x1007db40
 {
 
@@ -55,7 +55,7 @@ TLineSegment& TLineSegment::operator=(const TLineSegment& other) // FUNCTION: SH
 
 }
 
-
+// Returns true when the closest points are inside both segments and at most otherseg's length apart.
 bool TLineSegment::Intersect(TLineSegment& otherseg, TVector& vIntersectPos) // FUNCTION: SHH 0x1007dba0
 {
 
@@ -86,8 +86,8 @@ bool TLineSegment::Intersect(TLineSegment& otherseg, TVector& vIntersectPos) // 
 
 }
 
-
-
+// Returns the squared distance between two segments. fOriginDist and fEndDist receive where the closest points
+// are on this and on the other segment, from 0 (start) to 1 (end).
 float TLineSegment::DistanceSquared(const TLineSegment& otherseg, float& fOriginDist, float& fEndDist) // FUNCTION: SHH 0x1007dca0
 {
 	TVector w0 = m_vEnd - otherseg.m_vEnd;
@@ -185,7 +185,7 @@ float TLineSegment::DistanceSquared(const TLineSegment& otherseg, float& fOrigin
 	return wc ^ wc;
 }
 
-
+// Returns the squared distance to a point; SegmentRatio tells where on the segment, from 0 to 1, it is nearest.
 float TLineSegment::DistanceSquared(const TVector& point, float& SegmentRatio) // FUNCTION: SHH 0x1007e0e0
 {
 	TVector vOffset = point - m_vEnd;
@@ -213,7 +213,7 @@ float TLineSegment::DistanceSquared(const TVector& point, float& SegmentRatio) /
 
 }
 
-
+// Returns the point of the segment that is nearest to vPos; it never lies beyond the ends.
 TVector TLineSegment::ClosestPoint(TVector& vPos) // FUNCTION: SHH 0x1007e1f0
 {
 	TVector vOffset = vPos - m_vEnd;
@@ -238,7 +238,7 @@ TVector TLineSegment::ClosestPoint(TVector& vPos) // FUNCTION: SHH 0x1007e1f0
 
 }
 
-
+// Finds the point on this segment and the one on the other segment that are closest to each other.
 void TLineSegment::ClosestPoints(TLineSegment& otherseg, TVector& point1, TVector& point2) // FUNCTION: SHH 0x1007e2e0
 {
 	float fOriginDist, fEndDist;
@@ -336,7 +336,7 @@ void TLineSegment::ClosestPoints(TLineSegment& otherseg, TVector& point1, TVecto
 	point2 = otherseg.m_vEnd + otherseg.m_vDir * fEndDist;
 }
 
-
+// Sets the box to the smallest one that contains the segment.
 void TLineSegment::GetAABB(TBoundBox& bBoundBox) // FUNCTION: SHH 0x1007e740
 {
 	bBoundBox.Reset();

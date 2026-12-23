@@ -5,11 +5,11 @@
 TLoadFileParser::TLoadFileParser() // FUNCTION: SHH 0x10f3fb20
 {
 }
-
+// Nothing to release.
 TLoadFileParser::~TLoadFileParser() // FUNCTION: SHH 0x10f3fb40
 {
 }
-
+// Reads a load list and reports its entries to OnResource(); throws if the closing ENDING line is missing.
 void TLoadFileParser::Parse(const TString& name) // FUNCTION: SHH 0x10f3fb60
 {
 

@@ -16,7 +16,7 @@
 
 
 
-
+// Starts without a speaker, with an unknown channel count and with every channel at full volume.
 StdAudio::StdAudioPositionerBase::StdAudioPositionerBase() // FUNCTION: SHH 0x10c519d0
 {
 	m_ppfInput = 0;
@@ -29,7 +29,7 @@ StdAudio::StdAudioPositionerBase::StdAudioPositionerBase() // FUNCTION: SHH 0x10
 	for (unsigned int i = 0; i < sizeof(m_fScale) / sizeof(m_fScale[0]); i++)
 		m_fScale[i] = 1.0f;
 }
-
+// Finds the default speaker and takes over the number of channels that it prefers.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::DetermineOutputChannels() // FUNCTION: SHH 0x10c51a70
 {
 	int idSpeaker = m_pContext->Find(SA_DEFAULT_OUTPUT_NAME);
@@ -50,8 +50,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::DetermineOutputChannels() /
 }
 
 
-
-
+// Looks up the speaker and the input patch and registers as the reader of the input. Fails if either of them is
+// missing.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::Attach() // FUNCTION: SHH 0x10c51ba0
 {
 	SA_ERROR error = DetermineOutputChannels();
@@ -72,8 +72,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::Attach() // FUNCTION: SHH 0
 
 
 
-
-
+// Gives the output plug as many channels as the speaker. If that changes the plug, it is connected to the
+// default output again and SA_INFORMATION_IMPEDANCE_CHANGED is returned.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::CheckImpedance() // FUNCTION: SHH 0x10c51c60
 {
 	StdAudioPlug* pOutput = GetOutputPlug();
@@ -101,7 +101,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::CheckImpedance() // FUNCTIO
 
 
 
-
+// Forgets the input patch and detaches the pipe.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::Detach() // FUNCTION: SHH 0x10c51ce0
 {
 	if (m_ppfInput)
@@ -111,7 +111,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::Detach() // FUNCTION: SHH 0
 
 
 }
-
+// Finds out the speaker's channel count if it is still unknown, then creates the input patch.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::CreatePatches() // FUNCTION: SHH 0x10c51d30
 {
 	if (m_nChannels == 0)
@@ -122,7 +122,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::CreatePatches() // FUNCTION
 	}
 	return StdAudioPipe::CreatePatches();
 }
-
+// Creates the plugs, gives the output as many channels as the speaker, and connects it to the speaker.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::CreatePlugs() // FUNCTION: SHH 0x10c51d80
 {
 
@@ -151,7 +151,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::CreatePlugs() // FUNCTION: 
 
 
 }
-
+// Asks for three quarters of a standard block per output channel, or 0 while the channel count is unknown.
 unsigned int StdAudio::StdAudioPositionerBase::CalculateRequestedOutputSamples(const double& timeToWork) // FUNCTION: SHH 0x10c51e30
 {
 	if (!m_nChannels)
@@ -167,7 +167,7 @@ unsigned int StdAudio::StdAudioPositionerBase::CalculateRequestedOutputSamples(c
 
 
 }
-
+// Converts a number of output samples to input samples, based on the two channel counts.
 unsigned int StdAudio::StdAudioPositionerBase::CalculateRequestedInputSamples(unsigned int nActualOutputSamples) // FUNCTION: SHH 0x10c51e80
 {
 	if (!m_nChannels)
@@ -175,7 +175,7 @@ unsigned int StdAudio::StdAudioPositionerBase::CalculateRequestedInputSamples(un
 	return m_MinorType.m_NumChannels * nActualOutputSamples / m_nChannels;
 
 }
-
+// Returns the ratio of input channels to output channels; fails while either count is 0.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::GetEffectRatio(unsigned int& nDividend, unsigned int& nDivisor) // FUNCTION: SHH 0x10c51ec0
 {
 	nDividend = m_MinorType.m_NumChannels;
@@ -186,7 +186,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::GetEffectRatio(unsigned int
 
 
 }
-
+// Mixes mono sound into the first two output channels whose volume is not 0.
 void StdAudio::StdAudioPositionerBase::RenderMono(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c51f00
 {
 	unsigned int iFirstIndex = 0;
@@ -229,7 +229,7 @@ void StdAudio::StdAudioPositionerBase::RenderMono(unsigned int& nActualInputSamp
 
 
 
-
+// Mixes mono sound into output channel 5, the subwoofer, at full volume.
 void StdAudio::StdAudioPositionerBase::RenderLowFrequencyEffect(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c52090
 {
 	unsigned int nChannels = m_nChannels;
@@ -242,8 +242,8 @@ void StdAudio::StdAudioPositionerBase::RenderLowFrequencyEffect(unsigned int& nA
 	}
 }
 
-
-
+// Mixes each input channel into the output channel with the same number. The channel volumes, and with them the
+// position, have no effect.
 void StdAudio::StdAudioPositionerBase::RenderGeneric(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c52120
 {
 	unsigned int nIncomingMultiSamples = nActualInputSamples / m_MinorType.m_NumChannels;
@@ -292,7 +292,7 @@ void StdAudio::StdAudioPositionerBase::RenderGeneric(unsigned int& nActualInputS
 
 
 
-
+// Mixes stereo sound into output channels 0 and 2, front left and front right, at full volume.
 void StdAudio::StdAudioPositionerBase::RenderStereo(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c52360
 {
 	unsigned int nInputFrames = nActualInputSamples / m_MinorType.m_NumChannels;
@@ -310,8 +310,8 @@ void StdAudio::StdAudioPositionerBase::RenderStereo(unsigned int& nActualInputSa
 }
 
 
-
-
+// Chooses how to mix the input into the output. Only mono sound is positioned; stereo goes to the front
+// speakers of a surround setup, and any other layout is mixed channel by channel.
 void StdAudio::StdAudioPositionerBase::Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c52460
 {
 	if (m_MinorType.m_NumChannels == 1)
@@ -346,12 +346,12 @@ void StdAudio::StdAudioPositionerBase::Render(unsigned int& nActualInputSamples,
 
 
 
-
+// Returns whether mono sound goes to the subwoofer channel instead of being positioned.
 bool StdAudio::StdAudioPositionerBase::GetLowFrequencyEffectChannel() // FUNCTION: SHH 0x10c52540
 {
 	return m_bLowFrequencyEffectChannel;
 }
-
+// Turns sending mono sound to the subwoofer on or off; it needs an output with more than two channels.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::SetLowFrequencyEffectChannel(bool bIsLowFrequencyEffectChannel) // FUNCTION: SHH 0x10c52560
 {
 	m_bLowFrequencyEffectChannel = bIsLowFrequencyEffectChannel;

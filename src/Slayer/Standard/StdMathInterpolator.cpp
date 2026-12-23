@@ -16,8 +16,8 @@ TQuat m_rotFrom; // GLOBAL: SHH 0x119f3560
 
 
 
-
-
+// Starts at the identity transform without a target; tickTime is how long a move takes. Reset() must be called
+// before the first move, because the elapsed time is not set here.
 TInterpolator::TInterpolator(float tickTime) // FUNCTION: SHH 0x1007c6b0
 {
 	m_anyDelta = false;
@@ -26,7 +26,7 @@ TInterpolator::TInterpolator(float tickTime) // FUNCTION: SHH 0x1007c6b0
 	m_tEndRcp = 1.0 / m_tEnd;
 }
 
-
+// Starts again at the given transform, with no time elapsed and no target.
 void TInterpolator::Reset(const TMatrix4& matrix) // FUNCTION: SHH 0x1007bb60
 {
 	m_matrix = matrix;
@@ -37,7 +37,7 @@ void TInterpolator::Reset(const TMatrix4& matrix) // FUNCTION: SHH 0x1007bb60
 	m_quatFrom = m_quatTo = MQuatFromMatrix(m_matrix);
 }
 
-
+// Starts again at the given transform and sets how long the next move takes.
 void TInterpolator::Reset(float tickTime, const TMatrix4& matrix) // FUNCTION: SHH 0x1007bc20
 {
 	Reset(matrix);
@@ -45,7 +45,7 @@ void TInterpolator::Reset(float tickTime, const TMatrix4& matrix) // FUNCTION: S
 	m_tEndRcp = 1.0 / m_tEnd;
 }
 
-
+// Sets the transform to move to. The elapsed time and the start rotation still come from the last Reset().
 void TInterpolator::SetTarget(const TMatrix4& to) // FUNCTION: SHH 0x1007bc70
 {
 	m_anyDelta = true;
@@ -55,7 +55,7 @@ void TInterpolator::SetTarget(const TMatrix4& to) // FUNCTION: SHH 0x1007bc70
 	m_quatTo.MakeClosest(m_quatFrom);
 }
 
-
+// Sets the rotation and position to move to; the current rotation goes back to that of the last Reset().
 void TInterpolator::SetTarget(const TQuat& to_orient, const TVector& to_pos) // FUNCTION: SHH 0x1007bdc0
 {
 	m_anyDelta = true;
@@ -69,7 +69,7 @@ void TInterpolator::SetTarget(const TQuat& to_orient, const TVector& to_pos) // 
 
 
 
-
+// Changes only the position to move to. The start position, the rotations and the elapsed time stay the same.
 void TInterpolator::SetTargetPos(const TVector& vector) // FUNCTION: SHH 0x1007bf80
 {
 	m_posTo = vector;
@@ -79,7 +79,7 @@ void TInterpolator::GetFullTarget(TMatrix4& target) const // FUNCTION: SHH 0x100
 {
 	*reinterpret_cast<TMatrix3*>(&target) = MMatrix3FromQuat(m_quatTo);
 	target.rl = m_posTo; }
-
+// Moves on by the given time and returns the new transform; stays at the target once it is reached.
 const TMatrix4& TInterpolator::Elapse(float time) // FUNCTION: SHH 0x1007c760
 {
 	if (!m_anyDelta)
@@ -108,7 +108,7 @@ const TMatrix4& TInterpolator::Elapse(float time) // FUNCTION: SHH 0x1007c760
 
 
 
-
+// Goes to the target at once and ends the move. Does nothing when there is no move in progress.
 void TInterpolator::ElapseToTarget() // FUNCTION: SHH 0x1007c9e0
 {
 	if (!m_anyDelta)
@@ -131,7 +131,7 @@ void TInterpolator::ElapseToTarget() // FUNCTION: SHH 0x1007c9e0
 
 
 
-
+// Returns the current transform, the start and target position, and the time elapsed since the last Reset().
 void TInterpolator::GetDebugInfo(TMatrix4& curmat, TVector& from, TVector& to, float& t) // FUNCTION: SHH 0x1007c050
 {
 	curmat = m_matrix;
@@ -143,7 +143,7 @@ void TInterpolator::GetDebugInfo(TMatrix4& curmat, TVector& from, TVector& to, f
 
 
 
-
+// Starts at the origin without a target; tickTime is how long each move takes.
 TInterpolateVector::TInterpolateVector(float tickTime) // FUNCTION: SHH 0x1007c0c0
 {
 	m_anyDelta = false;
@@ -154,7 +154,7 @@ TInterpolateVector::TInterpolateVector(float tickTime) // FUNCTION: SHH 0x1007c0
 	m_from.Zero();
 	m_to.Zero();
 }
-
+// Jumps to the given position and drops the target.
 void TInterpolateVector::Reset(const TVector& startat) // FUNCTION: SHH 0x1007c140
 {
 	m_current = startat;
@@ -169,11 +169,11 @@ void TInterpolateVector::SetTarget(const TVector& to) // FUNCTION: SHH 0x1007c19
 	m_from = m_current;
 	m_to = to;
 }
-
+// Returns the position that the current move leads to.
 void TInterpolateVector::GetFullTarget(TVector& target) const // FUNCTION: SHH 0x1007c1e0
 {
 	target = m_to; }
-
+// Moves on by the given time and returns the new position; stays at the target once it is reached.
 const TVector& TInterpolateVector::Elapse(float time) // FUNCTION: SHH 0x1007cc00
 {
 	if (!m_anyDelta)
@@ -204,7 +204,7 @@ const TVector& TInterpolateVector::Elapse(float time) // FUNCTION: SHH 0x1007cc0
 
 
 
-
+// Starts with no rotation, no offset and no time left.
 TInterpolator_RotTrans::TInterpolator_RotTrans() // FUNCTION: SHH 0x1007cdc0
 {
 	m_rotFrom.Identity();
@@ -214,7 +214,7 @@ TInterpolator_RotTrans::TInterpolator_RotTrans() // FUNCTION: SHH 0x1007cdc0
 	m_tEnd = 0.0f;
 }
 
-
+// Sets the rotation and position to start from, and how long the move takes.
 void TInterpolator_RotTrans::Reset(const TQuat& rotFrom, const TVector& transFrom, float time) // FUNCTION: SHH 0x1007c200
 {
 	m_tEnd = time;
@@ -222,13 +222,13 @@ void TInterpolator_RotTrans::Reset(const TQuat& rotFrom, const TVector& transFro
 	m_transFrom = transFrom;
 }
 
-
+// Sets the rotation and position to move to.
 void TInterpolator_RotTrans::SetTarget(const TQuat& rotTo, const TVector& transTo) // FUNCTION: SHH 0x1007c250
 {
 	m_rotTo = rotTo;
 	m_transTo = transTo; }
 
-
+// Moves on by `elapsed`. By mistake, the result is undefined until the time is up; then it is the target.
 void TInterpolator_RotTrans::Elapse(TQuat& rotOut, TVector& transOut, float elapsed) // FUNCTION: SHH 0x1007c290
 {
 	float t; // BUG: the retail countdown branch leaves the interpolation fraction uninitialized.
@@ -247,16 +247,16 @@ void TInterpolator_RotTrans::Elapse(TQuat& rotOut, TVector& transOut, float elap
 
 
 
-
+// Starts inactive and without a path.
 TTrajectory::TTrajectory() // FUNCTION: SHH 0x1007d1e0
 {
 	m_active = false; }
-
+// Empties the list of steps.
 TTrajectory::~TTrajectory() // FUNCTION: SHH 0x1007d280
 {
 	m_dDeltas.Clear();
 }
-
+// Computes a path under gravity as tickCount steps of 1/60 second; `points` receives its line segments.
 void TTrajectory::GenerateQuadraticTrajectory(const TVector& initialPosition, const TVector& velocity, int tickCount, float gravity) // FUNCTION: SHH 0x1007d5e0
 {
 	TArray<TVector> deltas;
@@ -287,7 +287,7 @@ void TTrajectory::GenerateQuadraticTrajectory(const TVector& initialPosition, co
 		} while (--deltaLength);
 	}
 }
-
+// Returns the next step of the path in delta. At the end, returns false with a delta of zero.
 bool TTrajectory::Tick(TVector& delta) // FUNCTION: SHH 0x1007d3d0
 {
 	if (m_dDeltas.Length())

@@ -33,12 +33,12 @@ inline void TAIBrain::Set_PatrolPath(IPatrolPath* pPath) { m_pPatrolPath = pPath
 
 
 
-
+// Starts at the first node of a patrol, without a path.
 TAIGoalPatrol::TAIGoalPatrol() // FUNCTION: SHH 0x10688340
 {
 	m_iPatrolNode = 0; m_bReverse = false; m_pCurrentPath = 0;
 }
-
+// Nothing to release beyond the members.
 TAIGoalPatrol::~TAIGoalPatrol() // FUNCTION: SHH 0x10688380
 {
 
@@ -49,9 +49,9 @@ TAIGoalPatrol::~TAIGoalPatrol() // FUNCTION: SHH 0x10688380
 
 
 
-
-
-
+// Relevant while the AI has a patrol path that nobody else is walking and can claim a node on it. A patrol
+// order comes before the path stored in the brain. At the end of the path, the path decides whether the patrol
+// ends, starts over or turns back.
 void TAIGoalPatrol::CalculateGoalRelevance() // FUNCTION: SHH 0x106883a0
 {
 	TAIWMFact factQuery;
@@ -218,7 +218,7 @@ void TAIGoalPatrol::CalculateGoalRelevance() // FUNCTION: SHH 0x106883a0
 
 
 
-
+// Never asks for a new plan by itself.
 bool TAIGoalPatrol::ReplanRequired() // FUNCTION: SHH 0x10688950
 {
 	return false;
@@ -231,7 +231,7 @@ bool TAIGoalPatrol::ReplanRequired() // FUNCTION: SHH 0x10688950
 
 
 
-
+// Marks the path as being walked by this character, starting at the chosen node.
 void TAIGoalPatrol::ActivateGoal() // FUNCTION: SHH 0x10688960
 {
 	Parent::ActivateGoal();
@@ -249,7 +249,7 @@ void TAIGoalPatrol::ActivateGoal() // FUNCTION: SHH 0x10688960
 
 
 
-
+// Marks the path as free for another character.
 void TAIGoalPatrol::DeactivateGoal() // FUNCTION: SHH 0x106889e0
 {
 	Parent::DeactivateGoal();
@@ -267,7 +267,7 @@ void TAIGoalPatrol::DeactivateGoal() // FUNCTION: SHH 0x106889e0
 
 
 
-
+// Gives up on the patrol for now and releases the node that the AI could not get to.
 void TAIGoalPatrol::HandleBuildPlanFailure() // FUNCTION: SHH 0x10688a60
 {
 	Parent::HandleBuildPlanFailure();
@@ -286,8 +286,8 @@ void TAIGoalPatrol::HandleBuildPlanFailure() // FUNCTION: SHH 0x10688a60
 
 
 
-
-
+// Returns true once the AI has finished using the current patrol node, and then also moves the patrol on to the
+// next node it can claim.
 bool TAIGoalPatrol::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x10688ab0
 {
 	TAIStateBase* pState = m_pAI->GetActiveState(STATE_UseHint);
@@ -346,7 +346,7 @@ bool TAIGoalPatrol::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x
 
 
 
-
+// Makes the AI forget its patrol orders. A scripted order is only dropped if bForceClear is set.
 void TAIGoalPatrol::ClearPatrolTasks(bool bForceClear) // FUNCTION: SHH 0x10688c60
 {
 
@@ -368,8 +368,8 @@ void TAIGoalPatrol::ClearPatrolTasks(bool bForceClear) // FUNCTION: SHH 0x10688c
 
 
 
-
-
+// Claims a node of the path for this AI. Returns false if there is no such node or this character may not use
+// it.
 bool TAIGoalPatrol::ClaimNode(IPatrolPath* pPath, int iNode) // FUNCTION: SHH 0x10688d20
 {
 
@@ -388,8 +388,8 @@ bool TAIGoalPatrol::ClaimNode(IPatrolPath* pPath, int iNode) // FUNCTION: SHH 0x
 
 
 
-
-
+// Gives up the claim on a node of the path. If the node has a waiting time, the AI avoids it for that long. A
+// node that does not exist is ignored.
 void TAIGoalPatrol::ReleaseNode(IPatrolPath* pPath, int iNode) // FUNCTION: SHH 0x10688d90
 {
 

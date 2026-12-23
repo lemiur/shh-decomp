@@ -31,8 +31,8 @@ void TRndDirectory::Init() // FUNCTION: SHH 0x11149200
 
 }
 
-
-
+// Frees the scan results, the working path and the asset tree. The tree is deleted through a void pointer, so
+// its destructor does not run.
 void TRndDirectory::Shutdown() // FUNCTION: SHH 0x111493f0
 {
 	delete m_pDirectoryHash;
@@ -52,13 +52,13 @@ void TRndDirectory::Shutdown() // FUNCTION: SHH 0x111493f0
 }
 
 
-
+// Does nothing; the class only has static members.
 TRndDirectory::TRndDirectory() // FUNCTION: SHH 0x111494e0
 {
 }
 
 
-
+// Does nothing; the class only has static members.
 TRndDirectory::~TRndDirectory() // FUNCTION: SHH 0x11149500
 {
 }
@@ -66,8 +66,8 @@ TRndDirectory::~TRndDirectory() // FUNCTION: SHH 0x11149500
 
 
 
-
-
+// Chooses how files are found: through the asset tree's XML file, by scanning the folders on disk, or both. The
+// folders are always scanned when the XML file is not used or no asset tree is loaded.
 void TRndDirectory::SetScanningMethod(bool useXMLFile, bool actuallyScanDirectories) // FUNCTION: SHH 0x11149520
 {
 	gUseXMLFile = useXMLFile;
@@ -75,7 +75,7 @@ void TRndDirectory::SetScanningMethod(bool useXMLFile, bool actuallyScanDirector
 }
 
 
-
+// Returns whether time stamp a is later than b, down to the millisecond; false when both are equal.
 bool AMostRecentThanB(SystemTimestamp& a, SystemTimestamp& b) // FUNCTION: SHH 0x11149540
 {
 	if (a.Year < b.Year)
@@ -137,8 +137,8 @@ bool AMostRecentThanB(SystemTimestamp& a, SystemTimestamp& b) // FUNCTION: SHH 0
 	return false;
 }
 
-
-
+// Sets the root folder of the assets and loads the newest asset tree file found there (PC, Xenon or PS3). With
+// no such file there is no asset tree.
 void TRndDirectory::SetWorkingPath(const TString& workingPath) // FUNCTION: SHH 0x11149690
 {
 	char workingPathBuf[1024];
@@ -226,7 +226,7 @@ void TRndDirectory::SetWorkingPath(const TString& workingPath) // FUNCTION: SHH 
 }
 
 
-
+// Forgets all scanned folders and file names, so that the next search reads the disk again.
 void TRndDirectory::InvalidateDirectories() // FUNCTION: SHH 0x11149fc0
 {
 	m_numAddedDirectories = 0;
@@ -237,8 +237,8 @@ void TRndDirectory::InvalidateDirectories() // FUNCTION: SHH 0x11149fc0
 }
 
 
-
-
+// Checks that a file is still in the folder where it was found earlier. If not, it scans again from the
+// original folder and stores the new place in foundDirectoryPath. Returns false when the file is gone.
 bool TRndDirectory::FindIfFileExistsAndRescan(const TString& originalDirectoryPath, TString& foundDirectoryPath, const TString& filename) // FUNCTION: SHH 0x1114a000
 {
 	TString fullPath = foundDirectoryPath + filename;
@@ -264,8 +264,8 @@ bool TRndDirectory::FindIfFileExistsAndRescan(const TString& originalDirectoryPa
 	return true;
 }
 
-
-
+// Searches a folder and its subfolders for a file and remembers the folder of every file it passes. Returns
+// true if this scan finds it. A folder that was completely scanned before is skipped and gives false.
 bool TRndDirectory::ScanDirectoryForFilename(const TString& directoryPath, const TString& filename) // FUNCTION: SHH 0x1114a100
 {
 	TString modifiedPath;
@@ -320,8 +320,8 @@ bool TRndDirectory::ScanDirectoryForFilename(const TString& directoryPath, const
 	return false;
 }
 
-
-
+// Finds the folder of a file from its name: first in the asset tree (textures, materials, models and the like),
+// then by scanning the working path. Returns false when the file is not found.
 bool TRndDirectory::GetPathOfFilename(TString& returnedPath, const TString& filenameWithoutPath) // FUNCTION: SHH 0x1114a580
 {
 	if (m_pTree && gUseXMLFile)

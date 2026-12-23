@@ -26,8 +26,8 @@
 
 
 
-
-
+// Starts with white diffuse and specular tints, full normal map and parallax scales, and the material's own
+// cube map. The specular power is not set here; it comes from the material file.
 TRndMaterial_ReflCubeNormalMap::TRndMaterial_ReflCubeNormalMap() // FUNCTION: SHH 0x110c81c0
 {
 	m_type = RND_MATERIAL_REFLCUBENORMALMAP;
@@ -44,14 +44,14 @@ TRndMaterial_ReflCubeNormalMap::TRndMaterial_ReflCubeNormalMap() // FUNCTION: SH
 
 
 
-
+// The textures are released by the base class; there is nothing else to free.
 TRndMaterial_ReflCubeNormalMap::~TRndMaterial_ReflCubeNormalMap() // FUNCTION: SHH 0x110c8330
 {
 }
 
 
 
-
+// Loads the M_RCNM shaders the first time it is called; later calls only count another user.
 void TRndMaterial_ReflCubeNormalMap::LoadShaders() // FUNCTION: SHH 0x110c8350
 {
 	LoadMaterialShaders("M_RCNM");
@@ -59,14 +59,14 @@ void TRndMaterial_ReflCubeNormalMap::LoadShaders() // FUNCTION: SHH 0x110c8350
 
 
 
-
+// Gives up one use of the M_RCNM shaders; the last one releases them.
 void TRndMaterial_ReflCubeNormalMap::UnloadShaders() // FUNCTION: SHH 0x110c8f00
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common material settings, then the tints, bump scales and specular power. Files of version 2 and up
+// also say whether moving objects reflect the nearest cube map of their sector.
 void TRndMaterial_ReflCubeNormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110c9100
 {
 
@@ -92,7 +92,7 @@ void TRndMaterial_ReflCubeNormalMap::LoadFromArchive(TArchive& archive, bool ign
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Binds the surface maps, the cube map and their settings, or sets up a depth or shadow map pass.
 void TRndMaterial_ReflCubeNormalMap::Enable() // FUNCTION: SHH 0x110c9330
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -156,7 +156,7 @@ void TRndMaterial_ReflCubeNormalMap::Enable() // FUNCTION: SHH 0x110c9330
 
 
 
-
+// Sets the material's render flags on the renderable.
 void TRndMaterial_ReflCubeNormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c9740
 {
 	AttachCommonToRenderable(pRenderable);
@@ -164,17 +164,17 @@ void TRndMaterial_ReflCubeNormalMap::AttachToRenderable(TRndRenderable* pRendera
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_ReflCubeNormalMap::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c9760
 {
 }
 
-
+// Uploads the tints, UV transforms and light counts for one renderable, using its visual hints.
 inline void TRndMaterial_ReflCubeNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110ca050
 {
 #include "RndVisualHintProcess.hpp"
 }
-
+// Draws one renderable. With dynamic cube maps on, moving objects reflect a cube map of their sector.
 void TRndMaterial_ReflCubeNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c9770
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

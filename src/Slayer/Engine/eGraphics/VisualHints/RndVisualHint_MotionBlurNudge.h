@@ -5,7 +5,7 @@
 #include "System/RndMemory.h"
 #include "Geometry/rndRenderable.h"
 #include "../../../Standard/StdMathVector.h"
-
+// Temporary hint with an extra motion blur offset; no material reads it, so it has no effect.
 struct TRndVisualHint_MotionBlurNudge : public TRndVisualHint
 {
 RND_PRIVATE:
@@ -29,7 +29,7 @@ RND_PROTECTED:
 		return pHint;
 	}
 };
-
+// Adds a motion blur offset to the material for one frame; it has no effect, as no material reads the hint.
 inline void TRndRenderable::VisualHint_MotionBlurNudge(const TVector& nudge, const TResource<TRndMaterial>& pMaterial) // FUNCTION: SHH 0x10de3660
 {
 	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_MotionBlurNudge(nudge));

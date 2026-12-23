@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// The standard lit surface: a diffuse, a specular and a normal map with an adjustable specular power.
 struct TRndMaterial_NormalMap : public TRndMaterial
 {
 private:
@@ -33,7 +33,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_NormalMap::GetVersion() { return 1; } // FUNCTION: SHH 0x110bbbf0
 
 #endif

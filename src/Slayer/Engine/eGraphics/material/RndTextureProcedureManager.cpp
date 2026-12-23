@@ -25,18 +25,18 @@ enum { INITIAL_PROCEDURE_CAPACITY = 128 };
 
 
 
-
+// Starts uninitialized; Initialize() must be called before the manager can be used.
 TRndTextureProcedureManager::TRndTextureProcedureManager() : m_bInitialized(false) // FUNCTION: SHH 0x11070a10
 {
 
 }
-
+// Frees only the arrays; the procedures and lists in them are not deleted here.
 TRndTextureProcedureManager::~TRndTextureProcedureManager() // FUNCTION: SHH 0x11070a90
 {
 
 }
 
-
+// Reserves room for 128 entries in each table and makes the manager ready for use.
 void TRndTextureProcedureManager::Initialize() // FUNCTION: SHH 0x11070b00
 {
 	ASSERT(s_Instance.m_bInitialized == FALSE);
@@ -58,7 +58,7 @@ void TRndTextureProcedureManager::Initialize() // FUNCTION: SHH 0x11070b00
 
 	s_Instance.m_bInitialized = true;
 }
-
+// Marks the manager as no longer usable. It frees nothing.
 void TRndTextureProcedureManager::Deinitialize() // FUNCTION: SHH 0x11070bc0
 {
 	ASSERT(s_Instance.m_bInitialized == TRUE);
@@ -69,8 +69,8 @@ void TRndTextureProcedureManager::Deinitialize() // FUNCTION: SHH 0x11070bc0
 }
 
 
-
-
+// Creates an empty procedure list and attaches it to a renderable. The manager owns the list and deletes it
+// when no renderable uses it any more.
 TRndTextureProcedureList* TRndTextureProcedureManager::AddNewTextureProcedureList(TRndRenderable* renderable) // FUNCTION: SHH 0x11070c10
 {
 	TRndTextureProcedureList* newList = new TRndTextureProcedureList;
@@ -109,7 +109,7 @@ void TRndTextureProcedureManager::AttachSharedTextureProcedureList(TRndTexturePr
 
 	++list->m_ReferenceCount;
 }
-
+// Detaches a list from a renderable, or all of its lists when list is NULL.
 void TRndTextureProcedureManager::RemoveTextureProcedureList(TRndRenderable* renderable, TRndTextureProcedureList* list) // FUNCTION: SHH 0x11070d40
 {
 	if (!s_Instance.m_bInitialized)
@@ -142,7 +142,7 @@ void TRndTextureProcedureManager::RemoveTextureProcedureList(TRndRenderable* ren
 
 
 }
-
+// Adds a procedure to those the manager runs. The manager also deletes it when it is no longer used.
 void TRndTextureProcedureManager::RegisterTextureProcedure(TRndTextureProcedure* procedure) // FUNCTION: SHH 0x11070e00
 {
 
@@ -151,7 +151,7 @@ void TRndTextureProcedureManager::RegisterTextureProcedure(TRndTextureProcedure*
 
 
 }
-
+// Returns the renderable's first list, or NULL. The search begins with searchStart when one is given.
 TRndTextureProcedureList* TRndTextureProcedureManager::GetTextureProcedureList(const TRndRenderable* renderable, TRndTextureProcedureList* searchStart) // FUNCTION: SHH 0x11070e20
 {
 	if (!renderable)
@@ -179,7 +179,7 @@ TRndTextureProcedureList* TRndTextureProcedureManager::GetTextureProcedureList(c
 
 	return NULL;
 }
-
+// Deletes unused lists and procedures, then runs the rest: once a frame, unless flagged EXECUTE_PER_CAMERA.
 void TRndTextureProcedureManager::UpdateInternal() // FUNCTION: SHH 0x11070ec0
 {
 	ASSERT(s_Instance.m_bInitialized);
@@ -274,7 +274,7 @@ void TRndTextureProcedureManager::UpdateInternal() // FUNCTION: SHH 0x11070ec0
 	for (TRndTextureProcedure** it = s_Instance.m_Procedures.Begin(); it != s_Instance.m_Procedures.End(); ++it)
 		(*it)->SetFlag(TRndTextureProcedure::EXECUTED_THIS_FRAME, true);
 }
-
+// Forgets the templates that belong to a material. Their procedure lists are not freed.
 void TRndTextureProcedureManager::ReleaseTextureProcedureXMLTemplate(TRndMaterial* ownerMaterial) // FUNCTION: SHH 0x110712a0
 {
 	ASSERT(ownerMaterial != NULL);
@@ -285,7 +285,7 @@ void TRndTextureProcedureManager::ReleaseTextureProcedureXMLTemplate(TRndMateria
 			GetInstance().m_TemplateLists.Remove(i);
 	}
 }
-
+// Loads a procedure list from an XML file as a template for a material, unless the file is already loaded.
 void TRndTextureProcedureManager::LoadTextureProcedureXMLTemplate(const char* filename, TRndMaterial* ownerMaterial) // FUNCTION: SHH 0x11071340
 {
 	TIDString fileID(filename);
@@ -303,7 +303,7 @@ void TRndTextureProcedureManager::LoadTextureProcedureXMLTemplate(const char* fi
 	GetInstance().m_TemplateLists.Add(newTemplate);
 }
 
-
+// Has no effect: it finds the templates for the model's materials but does nothing with them.
 void TRndTextureProcedureManager::InstantiateTemplatesForModel(TRndModel* renderable) // FUNCTION: SHH 0x11071560
 {
 	for (int meshIndex = 0; meshIndex < renderable->GetNumMeshes(); ++meshIndex)
@@ -335,7 +335,7 @@ void TRndTextureProcedureManager::InstantiateTemplatesForModel(TRndModel* render
 
 
 
-
+// Does nothing.
 void TRndTextureProcedureManager::SynchronizeForMultithreadingInternal() // FUNCTION: SHH 0x11071670
 {
 }
@@ -407,14 +407,14 @@ void TRndTextureProcedureManager::SynchronizeForMultithreadingInternal() // FUNC
 
 
 
-
+// Allows every procedure to run again in the new frame.
 void TRndTextureProcedureManager::BeginFrameInternal() // FUNCTION: SHH 0x11071680
 {
 
 	for (TRndTextureProcedure** it = s_Instance.m_Procedures.Begin(); it != s_Instance.m_Procedures.End(); ++it)
 		(*it)->SetFlag(TRndTextureProcedure::EXECUTED_THIS_FRAME, false);
 }
-
+// Deletes all lists and procedures. The templates stay, but the procedures they point to are deleted too.
 void TRndTextureProcedureManager::OnMapUnload() // FUNCTION: SHH 0x110716d0
 {
 	s_Instance.m_Associations.Clear();
@@ -425,7 +425,7 @@ void TRndTextureProcedureManager::OnMapUnload() // FUNCTION: SHH 0x110716d0
 		delete s_Instance.m_Procedures[i];
 	s_Instance.m_Procedures.Clear();
 }
-
+// Starts empty and without users.
 inline TRndTextureProcedureList::TRndTextureProcedureList() : m_ReferenceCount(0) // FUNCTION: SHH 0x11071b40
 {
 }

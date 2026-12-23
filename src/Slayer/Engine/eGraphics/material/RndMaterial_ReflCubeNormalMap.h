@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// A normal-mapped surface that also reflects its surroundings from a cube map.
 struct TRndMaterial_ReflCubeNormalMap : public TRndMaterial
 {
 private:
@@ -35,7 +35,7 @@ public:
 
 
 
-
+// Returns 2, the version number of this material class. Version 2 added the dynamic cube map setting.
 inline unsigned int TRndMaterial_ReflCubeNormalMap::GetVersion() { return 2; } // FUNCTION: SHH 0x110c9ff0
 
 #endif

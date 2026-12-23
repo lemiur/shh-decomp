@@ -279,8 +279,8 @@ void TRndVFXCinemaFilters::PreAllocateTextures() // FUNCTION: SHH 0x1115b830
 
 
 
-
-
+// Counts a user of the cinema filters. The first one also shuffles the 64 texture offsets that make the film
+// grain jump around from frame to frame.
 void TRndVFXCinemaFilters::Init() // FUNCTION: SHH 0x1115bc60
 {
 	if (!gRefCounter)
@@ -308,7 +308,7 @@ void TRndVFXCinemaFilters::Init() // FUNCTION: SHH 0x1115bc60
 	++gRefCounter;
 
 }
-
+// Looks up the shaders for blur, bloom and tone mapping, and the 16 variants of the final combine shader.
 void TRndVFXCinemaFilters::LoadShaders() // FUNCTION: SHH 0x1115bdc0
 {
 	for (unsigned short i = 0; i < 1; ++i)
@@ -319,7 +319,7 @@ void TRndVFXCinemaFilters::LoadShaders() // FUNCTION: SHH 0x1115bdc0
 		gpCinemaFilterPShaders[k] = TRndShaderLib::GetPShaderByName("BFX_CinemaFiltersMain", s_mainShaderNames[k]);
 
 }
-
+// Releases all cinema filter shaders; it is safe to call this when they are not loaded.
 void TRndVFXCinemaFilters::UnloadShaders() // FUNCTION: SHH 0x1115bea0
 {
 	for (unsigned short i = 0; i < 1; ++i)
@@ -349,8 +349,8 @@ void TRndVFXCinemaFilters::UnloadShaders() // FUNCTION: SHH 0x1115bea0
 
 }
 
-
-
+// Starts with every filter off and with default settings, such as bloom from bands 4 and 5 and film grain that
+// changes 24 times per second.
 TRndVFXCinemaFilters::TRndVFXCinemaFilters() // FUNCTION: SHH 0x1115bfa0
 {
 	m_type = RND_VFX_CINEMAFILTERS;
@@ -390,8 +390,8 @@ TRndVFXCinemaFilters::TRndVFXCinemaFilters() // FUNCTION: SHH 0x1115bfa0
 
 }
 
-
-
+// Moves the film grain on to the next of its 64 offsets when the current grain frame has been shown long
+// enough.
 void TRndVFXCinemaFilters::PreRenderUpdateState() // FUNCTION: SHH 0x1115c1b0
 {
 	m_grainTimer += TRndDeviceManager::GetTimeDeltaSecs();
@@ -405,8 +405,8 @@ void TRndVFXCinemaFilters::PreRenderUpdateState() // FUNCTION: SHH 0x1115c1b0
 
 }
 
-
-
+// Gives up one use of the cinema filters. The last user frees the render targets, except those that live in the
+// global heap.
 void TRndVFXCinemaFilters::Release() // FUNCTION: SHH 0x1115c240
 {
 	if (gRefCounter)
@@ -487,8 +487,8 @@ void TRndVFXCinemaFilters::Release() // FUNCTION: SHH 0x1115c240
 
 
 
-
-
+// Sets the noise texture and strength of the film grain. Larger scales make the grain coarser, and frameRate is
+// how often per second it changes; none of these three may be 0.
 void TRndVFXCinemaFilters::SetFilmGrainParams(TResource<TRndTexture>& noiseTexture, float intensity, float xScale, float yScale, float frameRate) // FUNCTION: SHH 0x1115c440
 {
 	m_grainIntensity = intensity;
@@ -498,8 +498,8 @@ void TRndVFXCinemaFilters::SetFilmGrainParams(TResource<TRndTexture>& noiseTextu
 	m_grainFrameTime = 1.0 / frameRate;
 }
 
-
-
+// Adds bloom to the back buffer: extracts the bright parts of the image, blurs them down through smaller and
+// smaller textures, and adds the two chosen sizes back on top.
 void TRndVFXCinemaFilters::CalculateBloomTexturesAndCombine() // FUNCTION: SHH 0x1115c4d0
 {
 	if (m_enableBloom)
@@ -595,9 +595,9 @@ void TRndVFXCinemaFilters::CalculateBloomTexturesAndCombine() // FUNCTION: SHH 0
 
 
 
-
-
-
+// Measures how bright the image is, for tone mapping: averages it down to a tiny texture, blends that slowly
+// with the previous frames so that brightness adapts over time, and turns the result into the tone mapping
+// scale.
 void TRndVFXCinemaFilters::CalculateAverageLuminanceTexture() // FUNCTION: SHH 0x1115c910
 {
 	unsigned int firstBandID = 3;
@@ -728,9 +728,9 @@ void TRndVFXCinemaFilters::CalculateAverageLuminanceTexture() // FUNCTION: SHH 0
 
 
 
-
-
-
+// Applies the enabled filters to the finished image: first bloom, then tone mapping, tint, brightness and
+// contrast, and film grain in a single pass. Runs at most once per frame, and not at all when the debug modes
+// switch off both HDR and color control.
 void TRndVFXCinemaFilters::Render() // FUNCTION: SHH 0x1115cd80
 {
 	float params[4];

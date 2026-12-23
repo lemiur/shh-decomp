@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Skin that light shines through: two layers blended by a mask, bruised where it is just above one half.
 struct TRndMaterial_LerpMaskSkin : public TRndMaterial
 {
 private:
@@ -49,7 +49,7 @@ public:
 
 
 
-
+// Returns the version of the skin material class; 2 added the rim colors and 3 the shadow bias and fade.
 inline unsigned int TRndMaterial_LerpMaskSkin::GetVersion() { return 3; } // FUNCTION: SHH 0x110ae8b0
 
 #endif

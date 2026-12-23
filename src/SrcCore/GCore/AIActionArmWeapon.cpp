@@ -27,12 +27,12 @@
 
 
 
-
+// Creates the action that draws a weapon; its effect is set in InitAction().
 TAIActionArmWeapon::TAIActionArmWeapon() // FUNCTION: SHH 0x10676770
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionArmWeapon::~TAIActionArmWeapon() // FUNCTION: SHH 0x10676790
 {
 
@@ -46,7 +46,7 @@ TAIActionArmWeapon::~TAIActionArmWeapon() // FUNCTION: SHH 0x10676790
 
 
 
-
+// Offers this action to the planner as the way to get a weapon in hand. It has no preconditions there.
 void TAIActionArmWeapon::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x106767b0
 {
 	Parent::InitAction(pActionRecord);
@@ -73,7 +73,7 @@ void TAIActionArmWeapon::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTI
 
 
 
-
+// Tells the character's script that the action starts, then enters the sequence state for the animation.
 void TAIActionArmWeapon::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x106767e0
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -91,7 +91,7 @@ void TAIActionArmWeapon::ActivateAction(TAI* pAI, TAIWorldState& worldState) // 
 
 
 
-
+// Allows the action only if the character has a ranged or melee weapon.
 bool TAIActionArmWeapon::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10676810
 {
 
@@ -118,7 +118,7 @@ bool TAIActionArmWeapon::ValidateContextPreconditions(TAI* pAI, TAIWorldState& w
 
 
 
-
+// Always returns true: the action sets no condition that would stop it once it has started.
 bool TAIActionArmWeapon::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10676860
 {
 
@@ -134,7 +134,7 @@ bool TAIActionArmWeapon::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10676860
 
 
 
-
+// Returns true once the sequence state reports that it is complete. The world state is looked up, but ignored.
 bool TAIActionArmWeapon::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10676870
 {
 
@@ -151,13 +151,13 @@ bool TAIActionArmWeapon::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10676870
 
 }
 
-
+// Adds nothing to the standard debug text of name and running time.
 void TAIActionArmWeapon::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x106768c0
 {
 	Parent::DebugText(debugText, pAI);
 }
 
-
+// Does nothing: the armed state is not written into the world state here.
 void TAIActionArmWeapon::ApplyContextEffect(TAI* pAI, TAIWorldState* pWorldStateCur, TAIWorldState* pWorldStateGoal) // FUNCTION: SHH 0x106768e0
 {
 

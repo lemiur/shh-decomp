@@ -37,8 +37,8 @@
 
 
 
-
-
+// Returns the world matrix of the character with the given ID, or of this character when no ID is passed. The
+// result is the identity matrix if the ID does not belong to a character.
 const TMatrix4& scripting::TScriptCharacter::AI_GetCharMtx(int* pOptionalID) // FUNCTION: SHH 0x1059c140
 {
 	ICharacter* pCharacter = pOptionalID ? TAITools::FastCharacterCast(*pOptionalID) : m_owner;
@@ -56,8 +56,8 @@ bool scripting::TScriptCharacter::AI_IsMovementOverriden() // FUNCTION: SHH 0x10
 	return false;
 }
 
-
-
+// Registers a sound that other AI characters can hear, unless one of this type is already registered for the
+// same source. A volume of 100 gives the stimulus its normal radius.
 void scripting::TScriptCharacter::AI_NotifySound(int eStimType, float volume, bool bTrackNoisemaker, int* pOptionalID, TVector* pOptionalLocation, bool bRequireLOS) // FUNCTION: SHH 0x1059c1e0
 {
 	unsigned int hSource = GetMyID();
@@ -97,7 +97,7 @@ void scripting::TScriptCharacter::AI_NotifySound(int eStimType, float volume, bo
 
 
 
-
+// Does nothing and always returns 0.
 int scripting::TScriptCharacter::AI_ExecuteInterpretedScript(const char* szScript) // FUNCTION: SHH 0x1059c3b0
 {
 	return 0;
@@ -105,9 +105,9 @@ int scripting::TScriptCharacter::AI_ExecuteInterpretedScript(const char* szScrip
 
 
 
-
-
-
+// Decides whether the character may attack while it moves. The target must be a character. During a goto state
+// that allows attacks, the answer is no if the destination is more than 180 units away and the character is
+// moving away from its target.
 bool scripting::TScriptCharacter::AI_AllowAttackMovement() // FUNCTION: SHH 0x1059c3c0
 {
 	TAI* pAI = m_owner->GetAI();
@@ -140,7 +140,7 @@ bool scripting::TScriptCharacter::AI_AllowAttackMovement() // FUNCTION: SHH 0x10
 	}
 	return true;
 }
-
+// Returns the ID of the enemy this character's working memory rates highest, or 0 if it knows none.
 int scripting::TScriptCharacter::AI_GetBestKnownEnemy() // FUNCTION: SHH 0x1059c500
 {
 
@@ -152,14 +152,14 @@ int scripting::TScriptCharacter::AI_GetBestKnownEnemy() // FUNCTION: SHH 0x1059c
 	}
 	return 0;
 }
-
+// Returns the squad this character belongs to, or NULL if it has none.
 TAISquad* scripting::AI_GetSquad(scripting::TScriptCharacter* pChar) // FUNCTION: SHH 0x1059c570
 {
 	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(pChar->GetOwner()->GetAI());
 	TAISquad* pSquad = TAIMgr::GetSquadMgr()->FindSquad(squadID);
 	return pSquad;
 }
-
+// Returns the size of the character's squad, or 0 if it is not in one.
 int scripting::TScriptCharacter::AI_GetNumSquadMembers() // FUNCTION: SHH 0x1059c5d0
 {
 	TAISquad* pSquad = AI_GetSquad(this);
@@ -169,7 +169,7 @@ int scripting::TScriptCharacter::AI_GetNumSquadMembers() // FUNCTION: SHH 0x1059
 	}
 	return 0;
 }
-
+// Always sets nPartnerID to 0: the ID of the squad member is looked up and then overwritten.
 void scripting::TScriptCharacter::AI_GetSquadPartnerID(int iPartnerIndex, int& nPartnerID) // FUNCTION: SHH 0x1059c610
 {
 	TAISquad* pSquad = AI_GetSquad(this);
@@ -181,7 +181,7 @@ void scripting::TScriptCharacter::AI_GetSquadPartnerID(int iPartnerIndex, int& n
 
 	nPartnerID = 0; // BUG: original clears the ID it has just found
 }
-
+// Returns true if this character leads its squad.
 bool scripting::TScriptCharacter::AI_IsSquadLeader() // FUNCTION: SHH 0x1059c680
 {
 
@@ -196,7 +196,7 @@ bool scripting::TScriptCharacter::AI_IsSquadLeader() // FUNCTION: SHH 0x1059c680
 
 	return false;
 }
-
+// Outputs the object ID and character class of the squad's leader. Returns false if there is no leader.
 bool scripting::TScriptCharacter::AI_GetSquadLeaderInfo(int* id, int* charClass) // FUNCTION: SHH 0x1059c6d0
 {
 	TAISquad* pSquad = AI_GetSquad(this);
@@ -216,7 +216,7 @@ bool scripting::TScriptCharacter::AI_GetSquadLeaderInfo(int* id, int* charClass)
 
 	return false;
 }
-
+// Returns the target's eyes if they are in view, else its last visible point, else its known position.
 TVector scripting::TScriptCharacter::AI_GetTargetAimPosition() // FUNCTION: SHH 0x1059c740
 {
 	TAIBrain* pBrain = m_owner->GetAI()->GetBrain();
@@ -252,7 +252,7 @@ TVector scripting::TScriptCharacter::AI_GetTargetAimPosition() // FUNCTION: SHH 
 
 
 
-
+// Adds the given amount to the confidence of every member of the character's squad, itself included.
 void scripting::TScriptCharacter::AI_AddSquadConfidence(float change) // FUNCTION: SHH 0x1059c8f0
 {
 	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(m_owner->GetAI());
@@ -275,7 +275,7 @@ void scripting::TScriptCharacter::AI_AddSquadConfidence(float change) // FUNCTIO
 		}
 	}
 }
-
+// Multiplies the confidence of every member of the character's squad, itself included, by the given factor.
 void scripting::TScriptCharacter::AI_MultSquadConfidence(float change) // FUNCTION: SHH 0x1059c9b0
 {
 	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(m_owner->GetAI());
@@ -298,12 +298,12 @@ void scripting::TScriptCharacter::AI_MultSquadConfidence(float change) // FUNCTI
 		}
 	}
 }
-
+// Asks the character to speak a dialog line of the given type. Most lines are refused during cutscenes.
 void scripting::TScriptCharacter::AI_OfferDialog(char* szType) // FUNCTION: SHH 0x1059ca70
 {
 	m_owner->PlayDialogLine(szType, 0, false, false, 0);
 }
-
+// Returns true and outputs the ID if this character leads a follower within the radius (FLT_MAX = any).
 bool scripting::TScriptCharacter::AI_HasPartner(float fWithinRadius, int* pID) // FUNCTION: SHH 0x1059caa0
 {
 	const TArray<IPartnerManager*>& dManagers = IPartnerManager::s_dPartnerManagers;
@@ -336,7 +336,7 @@ bool scripting::TScriptCharacter::AI_HasPartner(float fWithinRadius, int* pID) /
 	}
 	return false;
 }
-
+// Outputs the facing of the hint the character is heading for, or else of its current hint.
 bool scripting::TScriptCharacter::AI_GetDestinationHintFacing(TVector& hintFacing) // FUNCTION: SHH 0x1059cc50
 {
 	TAIStateGoto* pStateGoto = static_cast<TAIStateGoto*>(m_owner->GetAI()->GetActiveState(STATE_Goto));
@@ -365,12 +365,12 @@ bool scripting::TScriptCharacter::AI_GetDestinationHintFacing(TVector& hintFacin
 
 	return false;
 }
-
+// Writes a string to the log.
 void scripting::TScriptCharacter::AI_Log(const TString& str) // FUNCTION: SHH 0x1059cd30
 {
 	Log(str.GetBufPtr());
 }
-
+// Returns true while the character is moving to a combat hint, such as a cover point.
 bool scripting::TScriptCharacter::AI_IsRunningToCover() // FUNCTION: SHH 0x1059cdb0
 {
 	TAIStateGoto* pStateGoto = static_cast<TAIStateGoto*>(m_owner->GetAI()->GetActiveState(STATE_Goto));
@@ -388,7 +388,7 @@ bool scripting::TScriptCharacter::AI_IsRunningToCover() // FUNCTION: SHH 0x1059c
 	}
 	return false;
 }
-
+// Returns the type of the AI action in progress, for this or another character, or -1 if there is none.
 int scripting::TScriptCharacter::AI_GetCurrentActionID(int optionalID) // FUNCTION: SHH 0x1059ce20
 {
 	ICharacter* pOwner = m_owner;
@@ -402,8 +402,8 @@ int scripting::TScriptCharacter::AI_GetCurrentActionID(int optionalID) // FUNCTI
 }
 
 
-
-
+// Returns the type of the AI goal being pursued by this character, or by another one if an ID above 0 is given.
+// Returns -1 when there is no goal.
 int scripting::TScriptCharacter::AI_GetCurrentGoalID(int optionalID) // FUNCTION: SHH 0x1059cea0
 {
 	ICharacter* pOwner = m_owner;
@@ -417,12 +417,12 @@ int scripting::TScriptCharacter::AI_GetCurrentGoalID(int optionalID) // FUNCTION
 
 
 
-
+// Returns the character's aggression level as an index into the AI database's list of level names.
 int scripting::TScriptCharacter::AI_GetAggressionLevelIndex() // FUNCTION: SHH 0x1059cf30
 {
 	return m_owner->GetAI()->GetBrain()->Get_AggressionLevel();
 }
-
+// Returns the name of the character's aggression level, or an empty name if the index is out of range.
 const TIDString& scripting::TScriptCharacter::AI_GetAggressionLevel() // FUNCTION: SHH 0x1059cf70
 {
 
@@ -436,12 +436,12 @@ const TIDString& scripting::TScriptCharacter::AI_GetAggressionLevel() // FUNCTIO
 	static TIDString invalidAggression("");
 	return invalidAggression;
 }
-
+// Sets the character's open level, which a transition or an attack also sets.
 void scripting::TScriptCharacter::SetCharOpenLevel(int openness) // FUNCTION: SHH 0x1059d030
 {
 	m_owner->m_openLevel = openness;
 }
-
+// Returns true if this character should attack the given one and, on request, the reverse holds as well.
 bool scripting::TScriptCharacter::AI_ShouldAttack(int id, bool bAlsoCheckTheirStance) // FUNCTION: SHH 0x1059d050
 {
 	if (TAITools::ShouldAttack(m_owner->GetAI(), id, true))
@@ -467,7 +467,7 @@ bool scripting::TScriptCharacter::AI_ShouldAttack(int id, bool bAlsoCheckTheirSt
 
 	return false;
 }
-
+// Looks up an object by name and returns its ID, or 0 if no such object exists.
 int scripting::TScriptCharacter::AI_GetObjectIDByName(const TIDString& name) // FUNCTION: SHH 0x1059d0f0
 {
 	IObject* pObject = TGO::GetObjectByName(name);
@@ -477,7 +477,7 @@ int scripting::TScriptCharacter::AI_GetObjectIDByName(const TIDString& name) // 
 	}
 	return 0;
 }
-
+// Sends the given character to use an AI hint, or triggers the hint for its own list of characters.
 void scripting::TScriptCharacter::AI_TriggerHint(int id, int pOptionalCharacter) // FUNCTION: SHH 0x1059d130
 {
 
@@ -507,15 +507,15 @@ void scripting::TScriptCharacter::AI_TriggerHint(int id, int pOptionalCharacter)
 
 }
 
-
+// Triggers whichever of two AI hints lies more in the direction away from vAvoidPos.
 void scripting::TScriptCharacter::AI_TriggerBestHint(int id1, int id2, const TVector& vAvoidPos, int* pOptionalCharacter) // FUNCTION: SHH 0x1059d1a0
 {
 	int ids[] = { id1, id2 };
 	AI_TriggerBestHint(ids, 2, vAvoidPos, pOptionalCharacter);
 }
 
-
-
+// Triggers the hint that lies most nearly in the opposite direction to vAvoidPos, seen from this character.
+// pOptionalCharacter must not be NULL, despite its name.
 void scripting::TScriptCharacter::AI_TriggerBestHint(int* hintIDArray, int numHints, const TVector& vAvoidPos, int* pOptionalCharacter) // FUNCTION: SHH 0x1059d1e0
 {
 	TVector vToAvoidPosNM = (vAvoidPos - m_owner->Mtx_GetPosition()).Normal();
@@ -555,7 +555,7 @@ void scripting::TScriptCharacter::AI_TriggerBestHint(int* hintIDArray, int numHi
 		AI_TriggerHint(bestID, *pOptionalCharacter);
 	}
 }
-
+// Returns true when the hint in use has no tasks left, or when the character is not using a hint.
 bool scripting::TScriptCharacter::AI_HintTasksComplete() // FUNCTION: SHH 0x1059d340
 {
 	ICharacter* pChar = m_scriptData->pCharacter;
@@ -569,12 +569,12 @@ bool scripting::TScriptCharacter::AI_HintTasksComplete() // FUNCTION: SHH 0x1059
 
 
 
-
+// Returns the time in seconds that the last AI update covered.
 float scripting::TScriptCharacter::AI_GetElapsed() // FUNCTION: SHH 0x1059d390
 {
 	return TAITools::GetLastDelta();
 }
-
+// Returns true if the hint the character is heading for is a combat hint, such as a cover point.
 bool scripting::TScriptCharacter::AI_EnRouteToCover() // FUNCTION: SHH 0x1059d3a0
 {
 	ICharacter* pChar = m_scriptData->pCharacter;
@@ -586,7 +586,7 @@ bool scripting::TScriptCharacter::AI_EnRouteToCover() // FUNCTION: SHH 0x1059d3a
 }
 
 
-
+// Returns the ID of the AI hint the character is at, or 0 if there is none.
 int scripting::TScriptCharacter::AI_GetCurrentHint() // FUNCTION: SHH 0x1059d400
 {
 	ICharacter* pCharacter = m_scriptData->pCharacter;
@@ -597,7 +597,7 @@ int scripting::TScriptCharacter::AI_GetCurrentHint() // FUNCTION: SHH 0x1059d400
 }
 
 
-
+// Returns the type of the AI hint the character is at, or HINTTYPE_INVALID if there is none.
 EAIHintType scripting::TScriptCharacter::AI_GetCurrentHintType() // FUNCTION: SHH 0x1059d450
 {
 	ICharacter* pCharacter = m_scriptData->pCharacter;
@@ -609,7 +609,7 @@ EAIHintType scripting::TScriptCharacter::AI_GetCurrentHintType() // FUNCTION: SH
 
 
 
-
+// Returns the ID of the hint the character is walking to, or 0 if it is not on its way to one.
 int scripting::TScriptCharacter::AI_GetDestinationHint() // FUNCTION: SHH 0x1059d4a0
 {
 	TAIStateGoto* pStateGoto = static_cast<TAIStateGoto*>(m_owner->GetAI()->GetActiveState(STATE_Goto));
@@ -623,17 +623,17 @@ int scripting::TScriptCharacter::AI_GetDestinationHint() // FUNCTION: SHH 0x1059
 	}
 	return 0;
 }
-
+// Returns true if the character has a current AI hint.
 bool scripting::TScriptCharacter::AI_AtHint() // FUNCTION: SHH 0x1059d4f0
 {
 	return AI_GetCurrentHint() != 0;
 }
-
+// Returns true while an AI hint task plays its own animation in place of the default ones.
 bool scripting::TScriptCharacter::AI_DisableDefaultAnim() // FUNCTION: SHH 0x1059d510
 {
 	return AI_GetBrain().Get_OverrideAnims();
 }
-
+// Tells the current hint that the character has left it and clears the "at node" facts of its AI.
 void scripting::TScriptCharacter::AI_NotifyDisengageHint() // FUNCTION: SHH 0x1059d540
 {
 	ICharacter* pChar = m_scriptData->pCharacter;
@@ -652,7 +652,7 @@ void scripting::TScriptCharacter::AI_NotifyDisengageHint() // FUNCTION: SHH 0x10
 		}
 	}
 }
-
+// Outputs the direction the AI wants to face, and the turn needed in degrees (positive to the right).
 bool scripting::TScriptCharacter::AI_GetFacingDirWorld(TVector& dir, float* pfTurnAngleDeg) // FUNCTION: SHH 0x1059d620
 {
 	ICharacter* pChar = m_scriptData->pCharacter;
@@ -686,8 +686,8 @@ bool scripting::TScriptCharacter::AI_GetFacingDirWorld(TVector& dir, float* pfTu
 
 
 
-
-
+// Outputs the direction the AI wants to move in. Returns false if the AI is not in control or has no direction
+// to move in.
 bool scripting::TScriptCharacter::AI_GetMovementDirection(TVector& dir) // FUNCTION: SHH 0x1059d7e0
 {
 	ICharacter* pChar = m_owner;
@@ -701,12 +701,12 @@ bool scripting::TScriptCharacter::AI_GetMovementDirection(TVector& dir) // FUNCT
 
 	return false;
 }
-
+// Always returns false and leaves the urgency unset.
 bool scripting::TScriptCharacter::AI_GetNavMessage(const TVector& position, const TVector& destination, float& urgency) // FUNCTION: SHH 0x1059d8e0
 {
 	return false;
 }
-
+// Tells the active sequence, use-hint and goto states of the AI that the current action has finished.
 void scripting::TScriptCharacter::AI_NotifyActionComplete() // FUNCTION: SHH 0x1059d8f0
 {
 	ICharacter* pCharacter = m_scriptData->pCharacter;
@@ -727,7 +727,7 @@ void scripting::TScriptCharacter::AI_NotifyActionComplete() // FUNCTION: SHH 0x1
 		}
 	}
 }
-
+// Returns the brain of the character's AI. The character must have an AI.
 TAIBrain& scripting::TScriptCharacter::AI_GetBrain() // FUNCTION: SHH 0x1059d990
 {
 	ICharacter* pChar = m_scriptData->pCharacter;
@@ -735,7 +735,7 @@ TAIBrain& scripting::TScriptCharacter::AI_GetBrain() // FUNCTION: SHH 0x1059d990
 	ASSERTMSG(pChar->GetAI(), "TScriptCharacter::AI_GetBrain(): FATAL - unable to find ICharacter's AI.  See BillM");
 	return *pChar->GetAI()->GetBrain();
 }
-
+// Returns the attributes of the character's AI. The character must have an AI.
 TAIAttributes& scripting::TScriptCharacter::AI_GetAttributes() // FUNCTION: SHH 0x1059dad0
 {
 	ICharacter* pChar = m_scriptData->pCharacter;
@@ -743,7 +743,7 @@ TAIAttributes& scripting::TScriptCharacter::AI_GetAttributes() // FUNCTION: SHH 
 	ASSERTMSG(pChar->GetAI(), "TScriptCharacter::AI_GetAttributes(): FATAL - unable to find ICharacter's AI.  See BillM");
 	return *pChar->GetAI()->GetAttributes();
 }
-
+// Returns the event records of the character's AI. The character must have an AI.
 TAIEvents& scripting::TScriptCharacter::AI_GetEvents() // FUNCTION: SHH 0x1059dc10
 {
 	ICharacter* pChar = m_scriptData->pCharacter;
@@ -751,7 +751,7 @@ TAIEvents& scripting::TScriptCharacter::AI_GetEvents() // FUNCTION: SHH 0x1059dc
 	ASSERTMSG(pChar->GetAI(), "TScriptCharacter::AI_GetEvents(): FATAL - unable to find ICharacter's AI.  See BillM");
 	return *pChar->GetAI()->GetEvents();
 }
-
+// Rotates a world-space direction into the character's own space.
 void scripting::TScriptCharacter::AI_DirWorldToCharRel(TVector& dir) // FUNCTION: SHH 0x1059dd80
 {
 	TMatrix4 mWorld = m_owner->Mtx_GetWorld();
@@ -761,14 +761,14 @@ void scripting::TScriptCharacter::AI_DirWorldToCharRel(TVector& dir) // FUNCTION
 
 	dir = mWorldRotInv * dir;
 }
-
+// Rotates a direction from the character's own space into world space.
 void scripting::TScriptCharacter::AI_DirCharRelToWorld(TVector& dir) // FUNCTION: SHH 0x1059dea0
 {
 	const TMatrix4& mWorld = m_owner->Mtx_GetWorld();
 	TMatrix3 mWorldRot(*mWorld.Get_Matrix3());
 	dir = mWorldRot * dir;
 }
-
+// Moves the AI's virtual left stick towards a world-space direction. A zero direction is ignored.
 void scripting::TScriptCharacter::AI_PressMovementWorld(const TVector& dir, float magnitude, bool noBackwards) // FUNCTION: SHH 0x1059df80
 {
 	if (dir.IsZero())
@@ -783,7 +783,7 @@ void scripting::TScriptCharacter::AI_PressMovementWorld(const TVector& dir, floa
 
 	AI_PressMovementLocal(vDir, magnitude, noBackwards);
 }
-
+// Pushes the AI's movement stick in a character-relative direction, optionally never backwards.
 void scripting::TScriptCharacter::AI_PressMovementLocal(const TVector& dir, float magnitude, bool noBackwards) // FUNCTION: SHH 0x1059e040
 {
 	if (dir.IsZero())
@@ -812,7 +812,7 @@ void scripting::TScriptCharacter::AI_PressMovementLocal(const TVector& dir, floa
 
 	m_owner->GetAI()->PressStick(v.x, v.z);
 }
-
+// Moves the AI's virtual right stick towards a world-space direction. A zero direction is ignored.
 void scripting::TScriptCharacter::AI_PressRightStickWorld(const TVector& dir, float magnitude, bool noBackwards) // FUNCTION: SHH 0x1059e1e0
 {
 	if (dir.IsZero())
@@ -827,7 +827,7 @@ void scripting::TScriptCharacter::AI_PressRightStickWorld(const TVector& dir, fl
 
 	AI_PressRightStickLocal(vDirLoc, magnitude, noBackwards);
 }
-
+// Pushes the AI's right stick in a character-relative direction, optionally never backwards.
 void scripting::TScriptCharacter::AI_PressRightStickLocal(const TVector& dir, float magnitude, bool noBackwards) // FUNCTION: SHH 0x1059e2a0
 {
 	if (dir.IsZero())
@@ -852,7 +852,7 @@ void scripting::TScriptCharacter::AI_PressRightStickLocal(const TVector& dir, fl
 
 	m_owner->GetAI()->PressStickSecondary(v.x, v.z);
 }
-
+// Returns the type name of the interest point the character is at, or an empty name if it is not at one.
 const TIDString& scripting::TScriptCharacter::AI_GetInterestPointType() // FUNCTION: SHH 0x1059e3d0
 {
 
@@ -873,7 +873,7 @@ const TIDString& scripting::TScriptCharacter::AI_GetInterestPointType() // FUNCT
 	static TIDString dummyString;
 	return dummyString;
 }
-
+// Returns the character's AI class, or -1 if there is no character.
 int scripting::TScriptCharacter::AI_GetCharClass() // FUNCTION: SHH 0x1059e4a0
 {
 	if (m_owner)
@@ -890,7 +890,7 @@ int scripting::TScriptCharacter::AI_GetTargetCharClass() // FUNCTION: SHH 0x1059
 	return -1;
 }
 
-
+// Outputs the horizontal direction to the target. Leaves it unchanged if the AI is not in control.
 void scripting::TScriptCharacter::AI_GetFacingToTarget(TVector& facing) // FUNCTION: SHH 0x1059e540
 {
 	TAI* pAI = m_owner->AI();
@@ -903,7 +903,7 @@ void scripting::TScriptCharacter::AI_GetFacingToTarget(TVector& facing) // FUNCT
 		facing = vDelta.Normal();
 	}
 }
-
+// Outputs the horizontal direction to the point to aim at. Leaves it unchanged if the AI is not in control.
 void scripting::TScriptCharacter::AI_GetFacingToAimPosition(TVector& facing) // FUNCTION: SHH 0x1059e5f0
 {
 	TAI* pAI = m_owner->AI();
@@ -916,7 +916,7 @@ void scripting::TScriptCharacter::AI_GetFacingToAimPosition(TVector& facing) // 
 		facing = delta.Normal();
 	}
 }
-
+// Outputs an object's position. Returns false and a zero vector if the object does not exist.
 bool scripting::TScriptCharacter::AI_GetPositionOfObjectByID(int id, TVector& position) // FUNCTION: SHH 0x1059e690
 {
 	IObject* pObj = TGO::GetObject(id, false);
@@ -929,7 +929,7 @@ bool scripting::TScriptCharacter::AI_GetPositionOfObjectByID(int id, TVector& po
 	position.Zero();
 	return false;
 }
-
+// Outputs the horizontal direction to an object, or to the origin if it is missing. Needs AI control.
 void scripting::TScriptCharacter::AI_GetFacingToObjectByID(int id, TVector& facing) // FUNCTION: SHH 0x1059e710
 {
 	if (!m_owner->AI())
@@ -949,7 +949,7 @@ void scripting::TScriptCharacter::AI_GetFacingToObjectByID(int id, TVector& faci
 }
 
 
-
+// Outputs the place where the target was last seen, or a zero vector if the AI is not in control.
 void scripting::TScriptCharacter::AI_GetPositionOfTarget(TVector& position) // FUNCTION: SHH 0x1059e8e0
 {
 	TAI* pAI = m_owner->AI();
@@ -965,7 +965,7 @@ void scripting::TScriptCharacter::AI_GetPositionOfTarget(TVector& position) // F
 		position.z = 0.0f;
 	}
 }
-
+// Outputs the turn towards the target in degrees, positive to the right, or 0 without AI control.
 void scripting::TScriptCharacter::AI_GetAngleToTarget(float& angleDegs) // FUNCTION: SHH 0x1059e980
 {
 	TAI* pAI = m_owner->AI();
@@ -979,7 +979,7 @@ void scripting::TScriptCharacter::AI_GetAngleToTarget(float& angleDegs) // FUNCT
 		angleDegs = 0.0f;
 }
 
-
+// Returns the turn from the character's look direction to the given one, in degrees, positive to the right.
 float scripting::TScriptCharacter::AI_GetAngleToFacing(const TVector& facing) // FUNCTION: SHH 0x1059e9f0
 {
 	ASSERT(m_owner);
@@ -990,7 +990,7 @@ float scripting::TScriptCharacter::AI_GetAngleToFacing(const TVector& facing) //
 		return 0.0f;
 	return AI_GetAngleBetweenFacings(vLook, vFace);
 }
-
+// Returns the signed angle in degrees from one horizontal unit direction to another, positive to the right.
 float scripting::TScriptCharacter::AI_GetAngleBetweenFacings(const TVector& facing1, const TVector& facing2) // FUNCTION: SHH 0x1059eab0
 {
 	float angleDegs = 0.0f;
@@ -1000,12 +1000,12 @@ float scripting::TScriptCharacter::AI_GetAngleBetweenFacings(const TVector& faci
 	angleDegs = sign < 0.0f ? angleError : -angleError;
 	return angleDegs;
 }
-
+// For a squad member, returns false if a squad mate or a friendly player blocks the line to the target.
 bool scripting::TScriptCharacter::AI_SafeToShoot() // FUNCTION: SHH 0x1059eb70
 {
 	return TAIActionAttack::SafeToAttack(m_owner->GetAI(), 0);
 }
-
+// Bars the character from being chosen as fight owner in a brawl for the given number of seconds.
 void scripting::TScriptCharacter::AI_DisallowFightOwnership(float fSeconds) // FUNCTION: SHH 0x1059eba0
 {
 	TAI* pAI = m_owner->AI();
@@ -1014,7 +1014,7 @@ void scripting::TScriptCharacter::AI_DisallowFightOwnership(float fSeconds) // F
 		pAI->GetBrain()->Set_DisallowBrawlOwnerUntil(TAITools::GetElapsedTime() + fSeconds);
 	}
 }
-
+// Restarts the AI's block counters and rolls new hit counts before it next blocks or is blown back.
 void scripting::TScriptCharacter::AI_ResetGuardVars() // FUNCTION: SHH 0x1059ec00 ?AI_ResetGuardVars@TScriptCharacter@scripting@@QAEXXZ
 {
 	TAI* unk1 = m_owner->GetAI();
@@ -1023,8 +1023,8 @@ void scripting::TScriptCharacter::AI_ResetGuardVars() // FUNCTION: SHH 0x1059ec0
 
 }
 
-
-
+// Describes the cover point or ambush point the character is at or heading for: wall height, whether it stands
+// within 18 units of either edge, and to which side it may move. Returns false for any other hint.
 bool scripting::TScriptCharacter::AI_GetCoverInfo(TAICoverWallInfo& coverInfo) // FUNCTION: SHH 0x1059ec40
 {
 	ICharacter* pChar = m_owner;
@@ -1088,8 +1088,8 @@ bool scripting::TScriptCharacter::AI_GetCoverInfo(TAICoverWallInfo& coverInfo) /
 
 
 
-
-
+// Returns true if the character can be suppressed and was suppressed within its suppression time. A positive
+// argument replaces the suppression time from its attributes.
 bool scripting::TScriptCharacter::AI_IsSuppressed(float fSuppressionTimeOverride) // FUNCTION: SHH 0x1059f0a0
 {
 	if (!AI_GetAttributes().Get_CanBeSuppressed())
@@ -1108,7 +1108,7 @@ bool scripting::TScriptCharacter::AI_IsSuppressed(float fSuppressionTimeOverride
 
 	return false;
 }
-
+// Returns true while the character is waiting in a pause task of the AI hint it is using.
 bool scripting::TScriptCharacter::AI_IsPausedAtHint() // FUNCTION: SHH 0x1059f180
 {
 	ICharacter* pChar = m_owner;
@@ -1123,7 +1123,7 @@ bool scripting::TScriptCharacter::AI_IsPausedAtHint() // FUNCTION: SHH 0x1059f18
 
 	return false;
 }
-
+// Counts the known living enemies within the given range.
 int scripting::TScriptCharacter::AI_GetNumEnemiesInRange(float range) // FUNCTION: SHH 0x1059f1e0
 {
 	ICharacter* pChar = m_owner;
@@ -1149,15 +1149,15 @@ int scripting::TScriptCharacter::AI_GetNumEnemiesInRange(float range) // FUNCTIO
 	}
 	return 0;
 }
-
+// Returns true if the navigation mesh has a straight path to a point, from the character or another start.
 bool scripting::TScriptCharacter::AI_StraightPathExistsTo(const TVector& vWorldPos, const TVector* pOptionalFrom) // FUNCTION: SHH 0x1059f310
 {
 	ICharacter* pChar = m_owner;
 	return TAIMgr::GetPathFinder()->StraightPathExists(m_owner->GetAI(), vWorldPos, pOptionalFrom, NULL);
 }
 
-
-
+// Returns true if the character can walk the given distance in a straight line in a direction relative to
+// itself.
 bool scripting::TScriptCharacter::AI_CanMoveInDirectionCharRel(const TVector& vDirCharRel, float fDist) // FUNCTION: SHH 0x1059f360
 {
 
@@ -1168,13 +1168,13 @@ bool scripting::TScriptCharacter::AI_CanMoveInDirectionCharRel(const TVector& vD
 	TVector vWorldPos = m_owner->Mtx_GetPosition() + vDirWorld.Normal() * fDist;
 	return AI_StraightPathExistsTo(vWorldPos, 0);
 }
-
+// Returns true if the character can walk the given distance in a straight line in a world-space direction.
 bool scripting::TScriptCharacter::AI_CanMoveInDirectionWorld(const TVector& vDirWorld, float fDist) // FUNCTION: SHH 0x1059f400
 {
 	TVector vWorldPos = m_owner->Mtx_GetPosition() + vDirWorld.Normal() * fDist;
 	return AI_StraightPathExistsTo(vWorldPos, 0);
 }
-
+// Outputs the minimum and maximum turn speed; they differ for movement along a spline and without one.
 void scripting::TScriptCharacter::AI_GetTurnSpeedRange(float& fMin, float& fMax) // FUNCTION: SHH 0x1059f470
 {
 
@@ -1198,28 +1198,28 @@ void scripting::TScriptCharacter::AI_GetTurnSpeedRange(float& fMin, float& fMax)
 
 
 
-
-
+// Returns true if the AI is in control of the character. This includes a player character that is carrying out
+// a scripted goto.
 bool scripting::TScriptCharacter::AI_Controlled() // FUNCTION: SHH 0x1059f590
 {
 	return m_owner->IsAIControlled();
 }
-
+// Adds a sequence to the pool from which the AI picks a branch at random, in proportion to the weights.
 void scripting::TScriptCharacter::AI_Declare_Branch(scripting::TSequence* pSequence, float weight) // FUNCTION: SHH 0x1059f5b0
 {
 	m_scriptData->m_dAIBranches.Add(new TAIBranch(pSequence, weight));
 }
-
+// Turns the character's AI on or off.
 void scripting::TScriptCharacter::AI_Enable(bool bEnabled) // FUNCTION: SHH 0x1059f620
 {
 	m_owner->EnableAI(bEnabled);
 }
-
+// Returns true if AI is switched off for the whole game.
 bool scripting::TScriptCharacter::AI_IsGloballyDisabled() // FUNCTION: SHH 0x1059f640
 {
 	return TGO::AIDisabled();
 }
-
+// Returns true if AI is off for the whole game or for this character.
 bool scripting::TScriptCharacter::AI_IsDisabled() // FUNCTION: SHH 0x1059f650
 {
 	if (AI_IsGloballyDisabled())
@@ -1231,7 +1231,7 @@ bool scripting::TScriptCharacter::AI_IsDisabled() // FUNCTION: SHH 0x1059f650
 	return false;
 }
 
-
+// Returns true while the character has an accepted offer to counter another character's attack.
 bool scripting::TScriptCharacter::AI_Counter_Valid() // FUNCTION: SHH 0x1059f6a0
 {
 	if (m_owner->GetAI() && m_owner->GetAI()->m_counterCharacterID)
@@ -1239,7 +1239,7 @@ bool scripting::TScriptCharacter::AI_Counter_Valid() // FUNCTION: SHH 0x1059f6a0
 
 	return false;
 }
-
+// Opens or closes the target's chance to counter this attack. A chance above 0 overrides the target's own.
 void scripting::TScriptCharacter::AI_Counter_Offer(const char* key, bool bActivate, float overrideCounterRuleChance) // FUNCTION: SHH 0x1059f6f0
 {
 
@@ -1249,8 +1249,8 @@ void scripting::TScriptCharacter::AI_Counter_Offer(const char* key, bool bActiva
 
 }
 
-
-
+// Opens or closes the chance to counter this attack for every living enemy within the radius. With check360
+// set, only the enemies in front of the character count, despite the name.
 void scripting::TScriptCharacter::AI_Counter_Offer_Group(const char* key, bool bActive, float Radius, bool check360, int coolDownTicks, float overrideCounterRuleChance) // FUNCTION: SHH 0x1059f740
 {
 
@@ -1258,7 +1258,7 @@ void scripting::TScriptCharacter::AI_Counter_Offer_Group(const char* key, bool b
 	m_owner->OfferCounterToGroup(key, bActive, Radius, check360, coolDownTicks, overrideCounterRuleChance, overrideCounterRuleChance > 0.0f);
 }
 
-
+// Teaches the character to answer attacks offered under this key with a counter sequence, at a given chance.
 void scripting::TScriptCharacter::AI_Counter_Rule(const char* key, short counterAttack, float chanceUse) // FUNCTION: SHH 0x1059f7a0
 {
 
@@ -1275,8 +1275,8 @@ void scripting::TScriptCharacter::AI_Counter_Rule(const char* key, short counter
 
 
 
-
-
+// Opens or closes one step of the target's chance to dodge this attack. A player without a target offers it to
+// the friendly characters close in front instead.
 void scripting::TScriptCharacter::AI_Offer_Dodge(const char* key, int index, bool bActivate) // FUNCTION: SHH 0x1059f8a0
 {
 	m_owner->OfferDodgeToTarget(key, bActivate, index);
@@ -1284,8 +1284,8 @@ void scripting::TScriptCharacter::AI_Offer_Dodge(const char* key, int index, boo
 
 
 
-
-
+// Makes the character play the dodge sequence that is currently on offer, and the attacker its matching
+// sequence if there is one.
 void scripting::TScriptCharacter::AI_Accept_Dodge() // FUNCTION: SHH 0x1059f8d0
 {
 	if (m_owner->GetAI())
@@ -1295,14 +1295,14 @@ void scripting::TScriptCharacter::AI_Accept_Dodge() // FUNCTION: SHH 0x1059f8d0
 }
 
 
-
+// Returns true while the character has a dodge selected and the attacker's offer is still open.
 bool scripting::TScriptCharacter::AI_IsDodgeActive() // FUNCTION: SHH 0x1059f910
 {
 	if (m_owner->GetAI())
 		return m_owner->GetAI()->IsDodgeActive();
 	return false;
 }
-
+// Makes the squad's brawl pick a new fight owner for this character's target. False if it can't.
 bool scripting::TScriptCharacter::AI_InvalidateFightOwner() // FUNCTION: SHH 0x1059f970
 {
 
@@ -1323,7 +1323,7 @@ bool scripting::TScriptCharacter::AI_InvalidateFightOwner() // FUNCTION: SHH 0x1
 
 	return false;
 }
-
+// Makes this character the fight owner against its target in the squad's brawl. Returns false if refused.
 bool scripting::TScriptCharacter::AI_ForceFightOwner() // FUNCTION: SHH 0x1059fa40
 {
 
@@ -1349,19 +1349,19 @@ bool scripting::TScriptCharacter::AI_ForceFightOwner() // FUNCTION: SHH 0x1059fa
 
 
 
-
+// Sets whether other characters may choose this one as a target.
 void scripting::TScriptCharacter::AI_SetCanBeATarget(bool canBeATarget) // FUNCTION: SHH 0x1059fb30
 {
 	m_owner->m_canBeATarget = canBeATarget;
 }
 
-
+// Returns whether other characters may choose this one as a target.
 bool scripting::TScriptCharacter::AI_CanIBeATarget() // FUNCTION: SHH 0x1059fb50
 {
 	return m_owner->m_canBeATarget;
 }
 
-
+// Returns true if a squad member is nearer than the target and within the given angle of the line to it.
 bool scripting::TScriptCharacter::AI_FriendlyInWayOfTarget(int targetID, float fAngleThreshold) // FUNCTION: SHH 0x1059fb70
 {
 	if (!m_owner->GetAI()->GetBrain()->Get_TargetObject())

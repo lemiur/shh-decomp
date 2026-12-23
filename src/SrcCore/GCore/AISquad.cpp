@@ -40,8 +40,8 @@
 
 
 
-
-
+// Creates every type of squad activity that has settings in the AI database, sorted from high to low priority.
+// The squad has no members or ID yet.
 TAISquad::TAISquad() // FUNCTION: SHH 0x106e1d30
 	: m_pCurrentActivity(0), m_squadID(~0u), m_eCharClass(CHARCLASS_INVALID), m_pSquadLeader(0), m_bTestedAllActivities(true), m_iNextActivityToTest(0)
 {
@@ -67,7 +67,7 @@ TAISquad::TAISquad() // FUNCTION: SHH 0x106e1d30
 
 	m_dActivityList.Sort((int (*)(TAIActivity* const*, TAIActivity* const*))CompareActivities);
 }
-
+// Deletes the activities; the members are not owned by the squad.
 TAISquad::~TAISquad() // FUNCTION: SHH 0x106e1f80
 {
 
@@ -83,7 +83,7 @@ TAISquad::~TAISquad() // FUNCTION: SHH 0x106e1f80
 
 
 }
-
+// Sorts activities from high to low priority. Never returns 0, not even for equal priorities.
 int TAISquad::CompareActivities(const TAIActivity** ppActivity1, const TAIActivity** ppActivity2) // FUNCTION: SHH 0x106e2060
 {
 	int iPriority1 = (*ppActivity1)->GetPriority();
@@ -100,8 +100,8 @@ int TAISquad::CompareActivities(const TAIActivity** ppActivity1, const TAIActivi
 
 
 
-
-
+// Empties the squad and gives it a new ID and character class, which makes the object usable for a new group.
+// The bounding box of the old group is kept. Always returns true.
 bool TAISquad::Initialize(unsigned int squadID, EAICharClass eCharClass) // FUNCTION: SHH 0x106e20a0
 {
 	m_squadID = squadID;
@@ -121,12 +121,12 @@ bool TAISquad::Initialize(unsigned int squadID, EAICharClass eCharClass) // FUNC
 
 
 
-
+// Sets the ID by which the squad manager finds this squad.
 void TAISquad::SetSquadID(unsigned int squadID) // FUNCTION: SHH 0x106e2130
 {
 	m_squadID = squadID;
 }
-
+// Sets the character class that new members must like in order to join.
 void TAISquad::SetCharClass(EAICharClass eCharClass) // FUNCTION: SHH 0x106e2150
 {
 	m_eCharClass = eCharClass;
@@ -139,7 +139,7 @@ void TAISquad::SetCharClass(EAICharClass eCharClass) // FUNCTION: SHH 0x106e2150
 
 
 
-
+// Adds a member, extends the squad's bounding box by bbox and picks a leader if there is none.
 void TAISquad::AddSquadMember(TAI* pAI, TBoundBox& bbox) // FUNCTION: SHH 0x106e2170
 {
 
@@ -168,8 +168,8 @@ void TAISquad::AddSquadMember(TAI* pAI, TBoundBox& bbox) // FUNCTION: SHH 0x106e
 
 
 
-
-
+// Takes a dead member out of the squad and its activities, and picks a new leader if it was the leader. The
+// "squad member died" event goes to the dead AI, once for each member that is left, and not to the members.
 void TAISquad::HandleDeath(TAI* pAI) // FUNCTION: SHH 0x106e21f0
 {
 	int iAt = -1;
@@ -218,7 +218,7 @@ void TAISquad::HandleDeath(TAI* pAI) // FUNCTION: SHH 0x106e21f0
 
 
 
-
+// Removes all members and the leader; the bounding box and the activities are not changed.
 void TAISquad::ClearMembers() // FUNCTION: SHH 0x106e2340
 {
 	ClearSquadLeader();
@@ -232,7 +232,7 @@ void TAISquad::ClearMembers() // FUNCTION: SHH 0x106e2340
 
 
 
-
+// Takes over all members and the area of another squad, which is left empty and with an invalid ID.
 void TAISquad::MergeSquad(TAISquad* pSquad) // FUNCTION: SHH 0x106e2370
 {
 	if (!pSquad)
@@ -271,7 +271,7 @@ void TAISquad::MergeSquad(TAISquad* pSquad) // FUNCTION: SHH 0x106e2370
 
 
 
-
+// Lets every activity work out which of the current members could take part in it.
 void TAISquad::InitActivities() // FUNCTION: SHH 0x106e2410
 {
 	for (int unk1 = 0; unk1 < m_dActivityList.Length(); unk1++)
@@ -285,7 +285,7 @@ void TAISquad::InitActivities() // FUNCTION: SHH 0x106e2410
 }
 
 
-
+// Removes all members and marks the squad's ID as invalid.
 void TAISquad::Reset() // FUNCTION: SHH 0x106e2470
 {
 	m_squadID = ~0u;
@@ -295,8 +295,8 @@ void TAISquad::Reset() // FUNCTION: SHH 0x106e2470
 
 
 
-
-
+// Removes dead members from the squad and its activities; returns true if there were any. The leader is not
+// replaced here, even if it is one of them.
 bool TAISquad::ClearDeadMembers() // FUNCTION: SHH 0x106e2490
 {
 	bool bRemovedMember = false;
@@ -348,9 +348,9 @@ bool TAISquad::ClearDeadMembers() // FUNCTION: SHH 0x106e2490
 
 
 
-
-
-
+// Runs the current activity, or tests whether the next one in line can start. At most one activity is really
+// tested per call, which spreads the cost over several frames. Returns true if it ran or rejected an activity;
+// false if members had died, nothing was due or a new activity has just started.
 bool TAISquad::Update() // FUNCTION: SHH 0x106e25a0
 {
 	float fElapsedTime = TAITools::GetElapsedTime();
@@ -433,7 +433,7 @@ bool TAISquad::Update() // FUNCTION: SHH 0x106e25a0
 
 
 
-
+// Returns true if at least one member has a target of this type.
 bool TAISquad::HasTarget(EAITargetType eTargetType) // FUNCTION: SHH 0x106e2790
 {
 	for (unsigned int unk1 = 0; unk1 < m_dSquadMembers.Length(); unk1++)
@@ -464,7 +464,7 @@ bool TAISquad::SquadCanSeeTarget(EAITargetType eTargetType, unsigned int hTarget
 
 
 
-
+// Returns true if a member saw its target of this type a short while ago; hTarget 0 stands for any target.
 bool TAISquad::SquadRecentlySawTarget(EAITargetType eTargetType, unsigned int hTarget) // FUNCTION: SHH 0x106e28d0
 {
 	for (unsigned int unk1 = 0; unk1 < m_dSquadMembers.Length(); unk1++)
@@ -488,7 +488,7 @@ bool TAISquad::SquadRecentlySawTarget(EAITargetType eTargetType, unsigned int hT
 
 
 
-
+// Returns true while the squad is carrying out an activity.
 bool TAISquad::IsSquadEngaged() // FUNCTION: SHH 0x106e2980
 {
 	return m_pCurrentActivity != 0;
@@ -501,7 +501,7 @@ bool TAISquad::IsSquadEngaged() // FUNCTION: SHH 0x106e2980
 
 
 
-
+// Returns true if the box touches the area that the squad covers; false while the squad has no area.
 bool TAISquad::OverlapsSquad(TBoundBox& boundBox) // FUNCTION: SHH 0x106e29a0
 {
 	if (!m_squadBound.IsValid())
@@ -518,8 +518,8 @@ bool TAISquad::OverlapsSquad(TBoundBox& boundBox) // FUNCTION: SHH 0x106e29a0
 
 
 
-
-
+// Makes the first member that is allowed to lead squads the leader, unless the squad still has a valid one.
+// Without such a member there is no leader.
 void TAISquad::UpdateSquadLeader() // FUNCTION: SHH 0x106e29e0
 {
 	if (!m_pSquadLeader || !m_dSquadMembers.Contains(m_pSquadLeader))
@@ -547,8 +547,8 @@ void TAISquad::UpdateSquadLeader() // FUNCTION: SHH 0x106e29e0
 
 
 
-
-
+// Removes members that no longer like the squad's character class. A leader that leaves can be chosen again,
+// because the new leader is picked before the old one is taken off the list.
 void TAISquad::MonitorStanceChanges() // FUNCTION: SHH 0x106e2a80
 {
 

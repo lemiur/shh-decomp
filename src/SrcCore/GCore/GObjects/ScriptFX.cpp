@@ -33,8 +33,8 @@ static const char* pError[2] = { "Couldn't find effect name", 0 };
 
 
 
-
-
+// Builds a matrix at the contact point with the Y axis along the surface normal and a random turn around it.
+// Without a normal, only the position is set.
 void TScriptFX::GetReactionMatrix(TMatrix4& wmOut, const TScriptFX::TCollisionInfo& info) // FUNCTION: SHH 0x105d00c0
 {
 	if (info.collisionNormal.IsNonZero())
@@ -50,9 +50,9 @@ void TScriptFX::GetReactionMatrix(TMatrix4& wmOut, const TScriptFX::TCollisionIn
 }
 
 
-
-
-
+// Spawns the reaction's particle effect and attaches it to the defender's bone that was hit; the contact point
+// is not used to place it. Returns true if there is nothing to spawn (no effect, or "NULL"). Returns false if
+// the effect cannot be created, or if the defender's skeleton or the bone data is missing.
 bool TScriptFX::SpawnParticleFX(const TReactionExt& data, const TAttackCollisionBoneData* pBoneData, const TScriptFX::TCollisionInfo& info) // FUNCTION: SHH 0x105d0350
 {
 	errorIndex = 0;
@@ -97,7 +97,7 @@ bool TScriptFX::SpawnParticleFX(const TReactionExt& data, const TAttackCollision
 
 	return bRet;
 }
-
+// Gives "Couldn't find effect name" after any SpawnParticleFX call, even one that worked; false before that.
 bool TScriptFX::GetErrorMessage(TString& dst) // FUNCTION: SHH 0x105d06d0
 {
 	if (errorIndex == -1)

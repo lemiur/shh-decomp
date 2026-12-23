@@ -13,9 +13,9 @@
 
 
 
-
-
-
+// Appends a named module to the list, which Exec() calls in order. A null callback reserves the place until
+// Modify() fills it in. pTimerName creates a timer in the group, but Exec() measures the module under its own
+// name. Always returns true.
 bool TGameLinkManager::Add(char* name, void (*callback)(float&, unsigned int&), unsigned int type, const char* pTimerName, ETimerGroup group) // FUNCTION: SHH 0x10f689b0
 {
 	TGameLink* link = new TGameLink;
@@ -90,7 +90,7 @@ bool TGameLinkManager::Insert(char* name, void (*callback)(float&, unsigned int&
 	return true;
 }
 
-
+// Takes a module out of the list, without freeing it. System modules cannot be removed.
 void TGameLinkManager::Remove(char* name) // FUNCTION: SHH 0x10f68c30
 {
 	TGameLink* link = Find(name);
@@ -115,7 +115,7 @@ void TGameLinkManager::Remove(char* name) // FUNCTION: SHH 0x10f68c30
 		}
 	}
 }
-
+// Calls all modules of the list in order and measures the time that each one takes.
 void TGameLinkManager::Exec(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f68d80
 {
 	TGameLink* link = m_head;
@@ -152,7 +152,7 @@ void TGameLinkManager::Exec(float& elapse, unsigned int& flags) // FUNCTION: SHH
 	TTimerManager::PopGroup(TIMERCAT_SYSTEM);
 }
 
-
+// Replaces the callback of a module. An unknown name is ignored.
 void TGameLinkManager::Modify(char* name, void (*callback)(float&, unsigned int&)) // FUNCTION: SHH 0x10f68eb0
 {
 	TGameLink* link = Find(name);

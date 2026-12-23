@@ -13,7 +13,7 @@
 
 
 
-
+// Turns this matrix into a reflection across the plane. The normal of the plane must have a length of 1.
 void TMatrix4::GenerateReflectionMatrix(const TPlane& plane) // FUNCTION: SHH 0x10c8bca0
 {
 	typedef float* TVecArray[4];
@@ -33,8 +33,8 @@ void TMatrix4::GenerateReflectionMatrix(const TPlane& plane) // FUNCTION: SHH 0x
 	}
 }
 
-
-
+// Sets pDst to p1 * p2, which applies the rotation p1 first and then p2. pDst must be a different matrix from
+// p1 and p2.
 void Matrix3Mul(TMatrix3* pDst, const TMatrix3* p1, const TMatrix3* p2) // FUNCTION: SHH 0x10c8be00
 {
 	float* vd[3] = { &pDst->rx.x, &pDst->ry.x, &pDst->rz.x };
@@ -221,8 +221,8 @@ void Matrix4Mul(TMatrix4* pDst, const TMatrix4* p1, const TMatrix3* p2) // FUNCT
 	}
 }
 
-
-
+// Inverts a rotation by swapping rows and columns. The result is wrong for a matrix that also scales. pDst must
+// be a different matrix from pSrc.
 void Matrix3Inverse(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION: SHH 0x10c8c690
 {
 	pDst->rx.x = pSrc->rx.x;
@@ -238,7 +238,7 @@ void Matrix3Inverse(TMatrix3* pDst, const TMatrix3* pSrc) // FUNCTION: SHH 0x10c
 
 }
 
-
+// Inverts a matrix that only rotates and moves, but does not scale. pDst must not be pSrc.
 void Matrix4Inverse(TMatrix4* pDst, const TMatrix4* pSrc) // FUNCTION: SHH 0x10c8c700
 {
 	pDst->rx.x = pSrc->rx.x;

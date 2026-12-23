@@ -159,8 +159,8 @@ INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 
 
 
 
-
-
+// Starts as a visible scene mesh with 20 hit points and collision, using the default material, texture and mesh
+// variation. No model is loaded yet.
 IMesh::IMesh() // FUNCTION: SHH 0x10418640
 	: m_IsCameraFacing(false)
 	, m_IsVisible(true)
@@ -210,8 +210,8 @@ IMesh::IMesh() // FUNCTION: SHH 0x10418640
 
 
 
-
-
+// Exposes the mesh and how it looks (visibility, ambient light, texture and part variations, fading, shadows),
+// how it breaks and what it then triggers, and its collision and physics settings.
 void IMesh::Prop_Serialize() // FUNCTION: SHH 0x10418960
 {
 	IObject::Prop_Serialize();
@@ -308,8 +308,8 @@ void IMesh::Prop_Serialize() // FUNCTION: SHH 0x10418960
 
 
 
-
-
+// Fills in the collision filter name from the physics class before the properties are read or written. In the
+// game this always replaces the name; in the editor only when it is empty.
 void IMesh::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10419070
 {
 	if (TGO::RunningEngine())
@@ -326,9 +326,9 @@ void IMesh::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10419070
 
 
 
-
-
-
+// Loads the mesh, sets up its collision and variation and adds it to the world's render list. Returns false
+// when no mesh file is set or the file is not found. An interactive mesh with "marker" in its file name stays
+// hidden.
 bool IMesh::Init() // FUNCTION: SHH 0x10419120
 {
 	if (!IObject::Init())
@@ -387,7 +387,7 @@ bool IMesh::Init() // FUNCTION: SHH 0x10419120
 
 
 
-
+// Creates the collision for this mesh, unless collision is switched off or the mesh already has a ragdoll.
 void IMesh::InitBounds() // FUNCTION: SHH 0x10419400
 {
 	if (m_bHasCollision)
@@ -398,7 +398,7 @@ void IMesh::InitBounds() // FUNCTION: SHH 0x10419400
 		}
 	}
 }
-
+// Creates the physics from the collision file, or from the mesh's box if allowed. Returns only the box's body.
 physics::TRigidBody* IMesh::InitBounds(IObject* inst, TGMMesh* mesh, PHYSICS_CLASS physicsFlags, unsigned int collisionMode, bool alwaysAllowResize, bool autoGenBounds) // FUNCTION: SHH 0x10419490
 {
 	if (!inst || !mesh)
@@ -474,12 +474,12 @@ physics::TRigidBody* IMesh::InitBounds(IObject* inst, TGMMesh* mesh, PHYSICS_CLA
 }
 
 
-
+// Returns true when the property template is of the plain mesh kind, not one for a derived class.
 bool IMesh::UsesPropertyType(mesh::TPropertiesBaseContainer* container) const // FUNCTION: SHH 0x1041a0c0
 {
 	return StrICmp(container->GetTypeName(), "TPropertiesBaseContainer") == 0;
 }
-
+// Creates an empty property template of the plain mesh kind, or returns null for any other type name.
 mesh::TPropertiesBaseContainer* IMesh::ConstructContainer(const char* name) // FUNCTION: SHH 0x1041a0f0
 {
 	if (StrICmp(name, "TPropertiesBaseContainer") == 0)
@@ -487,7 +487,7 @@ mesh::TPropertiesBaseContainer* IMesh::ConstructContainer(const char* name) // F
 	return 0;
 }
 
-
+// Stops the streaming callbacks and frees the mesh, its separate parts and the load error text.
 IMesh::~IMesh() // FUNCTION: SHH 0x1041a180
 {
 	if (IStandard->base.pIF->pStreamMgr)
@@ -501,12 +501,12 @@ IMesh::~IMesh() // FUNCTION: SHH 0x1041a180
 	m_pInitFailMessage = 0;
 }
 
-
+// Returns the loaded mesh, or null when none is loaded.
 TGMMesh* IMesh::Mesh() // FUNCTION: SHH 0x1041a340
 {
 	return m_pMesh;
 }
-
+// Returns true when the mesh file has this name. Ignores case, the path and the extension.
 bool IMesh::IsMeshNamed(const char* pName) // FUNCTION: SHH 0x1041a360 // Awaiting byte verification of the boolean return branches.
 {
 	if (StrICmp(mesh.m_file.GetFile(REMOVE_EXT), pName) == 0)
@@ -515,7 +515,7 @@ bool IMesh::IsMeshNamed(const char* pName) // FUNCTION: SHH 0x1041a360 // Awaiti
 }
 
 
-
+// Stops the streaming callbacks before the object is deleted, so that they can't reach it afterwards.
 void IMesh::Event_Delete() // FUNCTION: SHH 0x1041a3a0
 {
 	if (IStandard->base.pIF->pStreamMgr)
@@ -524,7 +524,7 @@ void IMesh::Event_Delete() // FUNCTION: SHH 0x1041a3a0
 	}
 	IObject::Event_Delete();
 }
-
+// Stops the streaming callbacks. With the dump-data option on, also frees the mesh (later if in a cutscene).
 void IMesh::Object_Remove() // FUNCTION: SHH 0x1041a3e0
 {
 	if (IStandard->base.pIF->pStreamMgr)
@@ -545,7 +545,7 @@ void IMesh::Object_Remove() // FUNCTION: SHH 0x1041a3e0
 		m_pMesh = 0;
 	}
 }
-
+// Applies the chosen mesh property template, unless this mesh has its own property settings.
 void IMesh::InitProperties() // FUNCTION: SHH 0x1041a4b0
 {
 	if (!m_overrideMeshProperties)
@@ -553,12 +553,12 @@ void IMesh::InitProperties() // FUNCTION: SHH 0x1041a4b0
 		SetMeshProperties(m_meshPropertiesIndex - 1);
 	}
 }
-
+// Returns the maximum hit points.
 float IMesh::GetInitialHealth() // FUNCTION: SHH 0x1041a4f0
 {
 	return m_health.max;
 }
-
+// Moves the mesh. The extra scale step multiplies by the identity matrix and so changes nothing.
 void IMesh::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1041a510
 {
 	TMatrix4 temp(input);
@@ -571,7 +571,7 @@ void IMesh::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNC
 
 	IObject::Mtx_SetWorld(temp, bUpdateRigidBodies);
 }
-
+// Records the suffix of the chosen texture variation. Nothing reads it, so it has no effect.
 void IMesh::SetTextureSuffix() // FUNCTION: SHH 0x1041a650
 {
 	if (!m_textureVariationOverride.IsEmpty())
@@ -585,9 +585,9 @@ void IMesh::SetTextureSuffix() // FUNCTION: SHH 0x1041a650
 }
 
 
-
-
-
+// Loads the model, as an animated mesh if a skeleton exists for it, and sets up its properties, collision and
+// separate parts. Returns false and records an error text when the file is not found. A mesh that is already
+// loaded is deleted and loaded again, unless it lies in the global heap: then it is kept as it is.
 bool IMesh::LoadMesh() // FUNCTION: SHH 0x1041a6e0
 {
 	if (m_pMesh && Mem_DataIsInGlobalHeap(m_pMesh))
@@ -638,12 +638,12 @@ bool IMesh::LoadMesh() // FUNCTION: SHH 0x1041a6e0
 
 
 
-
+// Does nothing. Despite the name, it is called before the mesh is loaded.
 void IMesh::PostLoadMesh() // FUNCTION: SHH 0x1041aae0
 {
 }
 
-
+// Fills in the target data and marks the mesh as a breakable target while it can be broken.
 void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x1041aaf0
 {
 	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
@@ -654,7 +654,7 @@ void IMesh::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, 
 	}
 }
 
-
+// Lists the variations of this mesh for the editor and falls back to "Default" if the chosen one is unknown.
 void IMesh::SlayEd_Init() // FUNCTION: SHH 0x1041ab50
 {
 	static_cast<IMeshVariationManager*>(IMeshVariationManager::GetSingleton())->GetVariationNamesForMesh(this, m_dVariationNames);
@@ -670,7 +670,7 @@ void IMesh::SlayEd_Init() // FUNCTION: SHH 0x1041ab50
 		m_idsVariationName = TIDStringLiteral("Default");
 	}
 }
-
+// Preloads the model, its attachment points, its skeleton if it has one and its break data.
 void IMesh::PreCache() // FUNCTION: SHH 0x1041ac90
 {
 	IStandard->base.pIF->pRes->PreCache(mesh.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
@@ -692,7 +692,7 @@ void IMesh::PreCache() // FUNCTION: SHH 0x1041ac90
 
 	m_breakController.PreCache();
 }
-
+// Streaming callback: loads the mesh of the instance once its model data has been read.
 void IMesh::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1041ae80
 {
 	Mem_PushCategory("Stream_MeshLoad", MEMORYGROUP_PROGRAMMING);
@@ -708,8 +708,8 @@ void IMesh::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisIn
 
 
 
-
-
+// Streaming callback: shows the streamed-in mesh. Rebuilds its parts, applies its variation and adds it to the
+// render list, but keeps a ghosted mesh hidden.
 void IMesh::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1041b000
 {
 	Mem_PushCategory("Stream_MeshActivate", MEMORYGROUP_PROGRAMMING);
@@ -777,7 +777,7 @@ void IMesh::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pTh
 
 
 
-
+// Streaming callback: takes the mesh out of rendering and drops its model data before the memory is reused.
 void IMesh::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1041b340
 {
 	Mem_PushCategory("Stream_MeshDeactivate", MEMORYGROUP_PROGRAMMING);
@@ -815,7 +815,7 @@ void IMesh::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* p
 
 
 
-
+// Streaming callback: releases the model's streamed instance data.
 void IMesh::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1041b510
 {
 	Mem_PushCategory("Stream_MeshUnload", MEMORYGROUP_PROGRAMMING);
@@ -832,7 +832,7 @@ void IMesh::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThis
 
 
 struct TGMMesh;
-
+// Asks the streaming system to call this mesh when its model streams in or out, if the model can be streamed.
 void IMesh::RegisterStreamingMesh() // FUNCTION: SHH 0x1041b660
 {
 	TResource<TRndModel> pTemplate;
@@ -851,7 +851,7 @@ void IMesh::RegisterStreamingMesh() // FUNCTION: SHH 0x1041b660
 
 
 
-
+// Shows or hides the whole model or, when its parts are drawn separately, each part.
 void IMesh::SetVisible(bool Enable) // FUNCTION: SHH 0x1041b7c0
 {
 	if (!m_meshLinks.Length())
@@ -874,14 +874,14 @@ void IMesh::SetVisible(bool Enable) // FUNCTION: SHH 0x1041b7c0
 
 
 
-
+// Ghosts the object and hides its mesh.
 void IMesh::Ghost() // FUNCTION: SHH 0x1041b920
 {
 	IObject::Ghost();
 	SetVisible(false);
 }
 
-
+// Brings the object back, shows its mesh again and moves it to the current position.
 void IMesh::UnGhost() // FUNCTION: SHH 0x1041b940
 {
 	IObject::UnGhost();
@@ -892,7 +892,7 @@ void IMesh::UnGhost() // FUNCTION: SHH 0x1041b940
 		m_pMesh->Update_Base(Mtx_GetWorld(), TGO::GetElapsedTimeThisFrame(), Render_GetScale(), m_vRndBoundOffset);
 	}
 }
-
+// Adds mesh file, tick state, physics and material to the debug text. Returns true if the text is to be shown.
 bool IMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1041b9c0
 {
 	bool status = IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -1004,7 +1004,7 @@ bool IMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVec
 
 	return status;
 }
-
+// Splits a rigid mesh with several parts into separately drawn parts that follow the bodies of the same name.
 void IMesh::SetupMeshes() // FUNCTION: SHH 0x1041c4d0
 {
 	if (!m_meshLinks.IsEmpty())
@@ -1056,7 +1056,7 @@ void IMesh::SetupMeshes() // FUNCTION: SHH 0x1041c4d0
 		}
 	}
 }
-
+// Removes the separately drawn parts.
 void IMesh::DeleteMeshes() // FUNCTION: SHH 0x1041c820 // Awaiting comparison of the reverse traversal and render-mesh deletion call.
 {
 	for (int i = m_meshLinks.Length() - 1; i >= 0; --i)
@@ -1066,7 +1066,7 @@ void IMesh::DeleteMeshes() // FUNCTION: SHH 0x1041c820 // Awaiting comparison of
 		m_meshLinks.Remove(i);
 	}
 }
-
+// Moves each separately drawn part to its rigid body or, if it has none, to the object's position.
 void IMesh::UpdateMeshes() // FUNCTION: SHH 0x1041c890
 {
 	for (int i = 0; i < m_meshLinks.Length(); ++i)
@@ -1085,7 +1085,7 @@ void IMesh::UpdateMeshes() // FUNCTION: SHH 0x1041c890
 		}
 	}
 }
-
+// Copies the mesh properties from the given template. An index below 0 restores the defaults.
 void IMesh::SetMeshProperties(int index) // FUNCTION: SHH 0x1041c940
 {
 	m_props = mesh::TPropertiesBase();
@@ -1100,7 +1100,7 @@ void IMesh::SetMeshProperties(int index) // FUNCTION: SHH 0x1041c940
 		}
 	}
 }
-
+// Returns the number of the property template made for this mesh file, counted from 1, or 0 if there is none.
 int IMesh::FindMeshPropertiesIndex() // FUNCTION: SHH 0x1041ca00
 {
 	TString meshName(mesh.m_file.GetFilePath(KEEP_EXT));
@@ -1118,12 +1118,12 @@ int IMesh::FindMeshPropertiesIndex() // FUNCTION: SHH 0x1041ca00
 	}
 	return 0;
 }
-
+// Adds nothing to the template settings of the base class.
 void IMesh::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x1041cba0
 {
 	IObject::XML_Serialize(t);
 }
-
+// Updates the property template in the editor, applies the texture variation and draws the break settings.
 void IMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1041cbc0
 {
 	if (m_meshPropertyMode == MESHPROP_UseDefault)
@@ -1150,7 +1150,7 @@ void IMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: S
 	m_breakController.SlayEd_QueryDrawInfo(this, dList);
 }
 
-
+// Always returns true, but leaves the three flip values as they are.
 bool IMesh::SlayEd_GetFlipState(bool& bFlipX, bool& bFlipY, bool& bFlipZ) // FUNCTION: SHH 0x1041ccd0
 {
 	return true;
@@ -1159,12 +1159,12 @@ bool IMesh::SlayEd_GetFlipState(bool& bFlipX, bool& bFlipY, bool& bFlipZ) // FUN
 
 
 
-
+// Does nothing: a mesh does not store a flip state.
 void IMesh::SlayEd_SetFlipState(bool bFlipX, bool bFlipY, bool bFlipZ) // FUNCTION: SHH 0x1041cce0
 {
 }
 
-
+// Loads the mesh's physics in the editor if there is no mesh yet. Always returns true.
 bool IMesh::SlayEd_InitPhysics() // FUNCTION: SHH 0x1041ccf0
 {
 	if (!m_pMesh)
@@ -1174,7 +1174,7 @@ bool IMesh::SlayEd_InitPhysics() // FUNCTION: SHH 0x1041ccf0
 	}
 	return true;
 }
-
+// Removes the physics and the mesh in the editor. Returns false when there was no physics to remove.
 bool IMesh::SlayEd_DeInitPhysics() // FUNCTION: SHH 0x1041cda0
 {
 	if (m_physicsRep)
@@ -1206,8 +1206,8 @@ bool IMesh::SlayEd_DeInitPhysics() // FUNCTION: SHH 0x1041cda0
 
 
 
-
-
+// Draws the debug view of the mesh and, depending on the options, its axes and the size of its bounding box.
+// The x, y and z axes are red, green and blue.
 void IMesh::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1041ce80
 {
 	if (!m_pMesh)
@@ -1248,17 +1248,17 @@ void IMesh::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x10
 	}
 }
 
-
+// Returns a translucent light blue.
 TRGBA IMesh::Render_QueryDebugColor() const // FUNCTION: SHH 0x1041d550
 {
 	return TRGBA(0.3f, 0.25f, 0.75f, 1.0f);
 }
-
+// Returns light grey, the colour of the mesh in wireframe mode.
 TRGB IMesh::QueryWireColor() const // FUNCTION: SHH 0x1041d5a0
 {
 	return TRGB(0.8f, 0.8f, 0.8f);
 }
-
+// Updates the fade and moves the model to the object. A camera-facing mesh is turned around its up axis.
 void IMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1041d5e0
 {
 	IObject::Tick(params);
@@ -1314,8 +1314,8 @@ void IMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1041d5e0
 
 
 
-
-
+// Ignores damage below the break threshold, and all damage to a mesh that can't break. For a stronger hit it
+// gives back the threshold amount, and the mesh survives if that leaves it above 0 hit points.
 void IMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1041db50
 {
 	if (m_bAllowBreak && m_breakController.Breakable() && params.m_pDamage->damage >= m_breakController.GetDamageThreshold())
@@ -1335,8 +1335,8 @@ void IMesh::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0
 	}
 }
 
-
-
+// Gives the mesh a sun shadow map of its own, and so sharper shadows, for the length of a cutscene, if it is
+// set to use high resolution shadows.
 void IMesh::Event_CineStart(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1041dc50
 {
 	IObject::Event_CineStart(pCine);
@@ -1354,7 +1354,7 @@ void IMesh::Event_CineStart(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0
 
 
 
-
+// Puts the mesh back on the shared sun shadow map after a cutscene.
 void IMesh::Event_CineEnd() // FUNCTION: SHH 0x1041dcf0
 {
 	IObject::Event_CineEnd();
@@ -1372,7 +1372,7 @@ void IMesh::Event_CineEnd() // FUNCTION: SHH 0x1041dcf0
 
 
 
-
+// Starts ticking the mesh, but only if it plays a cutscene animation or its parent moves with one.
 void IMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x1041dd90
 {
 	if (m_pCinematics || (Hier_GetParent() && Hier_GetParent()->m_bTransformCinematics))
@@ -1380,7 +1380,7 @@ void IMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x1041dd90
 		SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 	}
 }
-
+// Stops ticking the mesh, but only if it or its parent plays a cutscene animation.
 void IMesh::Event_DeactivatedByPhysics() // FUNCTION: SHH 0x1041de00
 {
 	if (m_pCinematics || (Hier_GetParent() && Hier_GetParent()->m_pCinematics))
@@ -1388,14 +1388,14 @@ void IMesh::Event_DeactivatedByPhysics() // FUNCTION: SHH 0x1041de00
 		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 	}
 }
-
+// Passes damage to one of the mesh's chunks on to the break settings, which ignore it once it is broken.
 void IMesh::Event_ChunkDamage(ChunkSystem::TChunk* chunk, TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1041de70
 {
 	if (params.m_pDamage)
 		m_breakController.TakeDamage(*params.m_pDamage);
 }
 
-
+// Breaks the mesh, acts on the linked objects, turns its collision off unless set to keep it, and may explode.
 void IMesh::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1041dea0
 {
 	if (m_bAllowBreak && params.m_pDamage)
@@ -1442,7 +1442,7 @@ void IMesh::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1041dea0
 
 
 
-
+// Spawns the mesh's explosion, if one is set.
 void IMesh::HandleExplosion() // FUNCTION: SHH 0x1041e140
 {
 	if (m_eExplosion != -1)
@@ -1450,12 +1450,12 @@ void IMesh::HandleExplosion() // FUNCTION: SHH 0x1041e140
 		SpawnExplosion(m_eExplosion);
 	}
 }
-
+// Returns true for alpha events and for the events that every object supports.
 bool IMesh::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1041e180
 {
 	return IObject::Cine_IsEventTypeSupported(nType) || nType == 0x3ef;
 }
-
+// Spawns the given explosion at this mesh.
 void IMesh::SpawnExplosion(unsigned int eExplosion) // FUNCTION: SHH 0x1041e1c0
 {
 	if (TProjectileManager::GetInstance())
@@ -1464,12 +1464,12 @@ void IMesh::SpawnExplosion(unsigned int eExplosion) // FUNCTION: SHH 0x1041e1c0
 	}
 }
 
-
+// Returns true when the mesh has a break type and breaking is allowed.
 bool IMesh::Breakable() // FUNCTION: SHH 0x1041e2f0
 {
 	return m_breakController.Breakable() && m_bAllowBreak;
 }
-
+// Hits a breakable mesh with its own trigger damage. Any other mesh triggers like a normal object.
 void IMesh::Trigger() // FUNCTION: SHH 0x1041e340
 {
 	if (m_breakController.Breakable())
@@ -1483,7 +1483,7 @@ void IMesh::Trigger() // FUNCTION: SHH 0x1041e340
 	}
 }
 
-
+// Returns true if the mesh blocks the walk from v1 to v2. Only nearly level ground close to it is tested.
 bool IMesh::ModifiesPath(const unsigned char& flags, const TVector& v1, const TVector& v2) // FUNCTION: SHH 0x1041e3a0
 {
 	TCollision coll;
@@ -1547,7 +1547,7 @@ float CalculateMeshMass(TGMMesh* pMesh) // FUNCTION: SHH 0x1041ed80
 	pMesh->m_pModel->GetLocalBoundSphere(pMesh->m_baseMesh, sphere);
 	return (sphere.m_radius * 2.0f / 12.0 * 10.0) * 0.45f;
 }
-
+// Returns the centre of the mesh's bounding sphere as a stand-in for its centre of mass.
 TVector CalculateCenterOfMass(TGMMesh* pMesh) // FUNCTION: SHH 0x1041ee50
 {
 	// Original fetches the bounding box into a local and never uses it.
@@ -1573,7 +1573,7 @@ INSTANCE_IMPLEMENT(IMeshVariationManager, IObject) // FUNCTION: SHH 0x1041efb0 /
 
 
 template void TXMLPropertyTextStreamReader::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
-
+// Starts as a singleton whose variation files are not loaded yet.
 IMeshVariationManager::IMeshVariationManager() // FUNCTION: SHH 0x1041f030
 {
 	m_bInited = false;
@@ -1584,11 +1584,11 @@ IMeshVariationManager::IMeshVariationManager() // FUNCTION: SHH 0x1041f030
 template void TXMLPropertyBinaryStreamReader::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
 
 template void TXMLPropertyTextStreamWriter::XML_ElementList<IMeshVariationManager::TXML::TMesh>(TXMLPropertyFormatter&, char const*, TArray<IMeshVariationManager::TXML::TMesh>&, int);
-
+// Nothing to release beyond the members.
 IMeshVariationManager::~IMeshVariationManager() // FUNCTION: SHH 0x1041f0c0
 {
 }
-
+// Loads the variation files, unless they were already loaded on demand.
 bool IMeshVariationManager::Init() // FUNCTION: SHH 0x1041f120
 {
 	if (!m_bInited && !InitXML())
@@ -1597,7 +1597,7 @@ bool IMeshVariationManager::Init() // FUNCTION: SHH 0x1041f120
 	}
 	return IObject::Init();
 }
-
+// Preloads the compiled variation file. If it is missing or may be rebuilt, preloads the XML files as well.
 void IMeshVariationManager::PreCache() // FUNCTION: SHH 0x1041f160
 {
 	TFileName finalFile("gameinfo\\FinalMeshVariation.xmb", LOWERCASE);
@@ -1654,7 +1654,7 @@ void IMeshVariationManager::PreCache() // FUNCTION: SHH 0x1041f160
 
 
 #include "XMLDataLoader.hpp"
-
+// Loads the compiled variation file, or the XML files if it is missing or to be rebuilt. Always returns true.
 bool IMeshVariationManager::InitXML() // FUNCTION: SHH 0x1041f340
 {
 	m_bInited = true;
@@ -1732,11 +1732,11 @@ bool IMeshVariationManager::InitXML() // FUNCTION: SHH 0x1041f340
 
 	return true;
 }
-
+// Does nothing.
 void IMeshVariationManager::SlayEd_SetVariation(IMesh* pIMesh, TInstRenderDataMesh* pMesh, TIDString variationName) // FUNCTION: SHH 0x1041fa50
 {
 }
-
+// Shows and hides the model's parts as the chosen variation says. Random parts are in fact always hidden.
 void IMeshVariationManager::InitMeshVariation(IMesh* pIMesh) // FUNCTION: SHH 0x1041fa70
 {
 	if (!m_bInited && !InitXML())
@@ -1798,7 +1798,7 @@ void IMeshVariationManager::InitMeshVariation(IMesh* pIMesh) // FUNCTION: SHH 0x
 		}
 	}
 }
-
+// Lists the variation names for this mesh, or only "Default" when the files don't mention the mesh.
 void IMeshVariationManager::GetVariationNamesForMesh(IMesh* pIMesh, TArray<TIDString>& dVariationNames) // FUNCTION: SHH 0x1041ff50
 {
 	if (!m_bInited && !InitXML())
@@ -1824,7 +1824,7 @@ void IMeshVariationManager::GetVariationNamesForMesh(IMesh* pIMesh, TArray<TIDSt
 
 	dVariationNames.Add(g_idsDefault);
 }
-
+// Moves the mesh and its rigid bodies straight to the new transform.
 void IMesh::Teleport(const TMatrix4& mWorld) // FUNCTION: SHH 0x10420110
 {
 	Mtx_SetWorld(mWorld, true);

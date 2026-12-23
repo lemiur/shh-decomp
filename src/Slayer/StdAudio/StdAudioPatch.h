@@ -84,7 +84,7 @@ public:
 };
 
 enum { SA_MAX_PATCH_READERS = 16 };
-
+// Gets samples to read. Later calls in the same heartbeat return the write position, not the read position.
 template <class T>
 inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int requestedSize, T** outputBuffer, unsigned int& actualSize) // FUNCTION: SHH 0x10c384f0 // MATCH-PENDING: R17, one code-free statement (line 91) at X360 _d lines 506-509 (no code there; owner ruling 2026-12-11)
 {
@@ -270,8 +270,8 @@ inline SA_ERROR StdAudioPatchBase<T>::AcquireOutputBuffer(const unsigned int req
 
 
 
-
-
+// Gets room to write samples. All writers in the same heartbeat get the same room, so they must add their sound
+// to what is there. Returns SA_INFORMATION_PATCH_FULL, with a size of 0, if there is no room.
 template <class T>
 inline SA_ERROR StdAudioPatchBase<T>::AcquireInputBuffer(unsigned int requestedSize, T** inputBuffer, unsigned int& actualSize)
 {
@@ -467,8 +467,8 @@ inline SA_ERROR StdAudioPatchBase<T>::AcquireInputBuffer(unsigned int requestedS
 
 
 
-
-
+// Ends a write that AcquireInputBuffer() started. Once no writer is left, the next Heartbeat() makes the
+// samples available for reading.
 template <class T>
 inline SA_ERROR StdAudioPatchBase<T>::ReleaseInputBuffer()
 {
@@ -658,8 +658,8 @@ inline SA_ERROR StdAudioPatchBase<T>::ReleaseInputBuffer()
 
 
 
-
-
+// Ends a read that AcquireOutputBuffer() started; a call without a matching read is ignored. Once no reader is
+// left, the next Heartbeat() clears the samples that were read and moves on.
 template <class T>
 inline SA_ERROR StdAudioPatchBase<T>::ReleaseOutputBuffer() // FUNCTION: SHH 0x10c386e0
 {
@@ -678,7 +678,7 @@ inline SA_ERROR StdAudioPatchBase<T>::ReleaseOutputBuffer() // FUNCTION: SHH 0x1
 	return SA_ERROR_OK;
 }
 
-
+// A buffer of 32-bit float samples that connects two audio processes.
 struct StdAudioPatchFloat : public StdAudioPatchBase<float>
 {
 	StdAudioPatchFloat()
@@ -709,7 +709,7 @@ struct StdAudioPatchByte : public StdAudioPatchBase<char>
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName() { return "StdAudioPatchByte"; }
 };
-
+// A buffer of 16-bit integer samples that connects two audio processes.
 struct StdAudioPatchInt16 : public StdAudioPatchBase<short>
 {
 	StdAudioPatchInt16()
@@ -723,13 +723,13 @@ struct StdAudioPatchInt16 : public StdAudioPatchBase<short>
 	virtual const char* XML_GetInstName() const;
 	static const char* XML_GetName() { return "StdAudioPatchInt16"; }
 };
-
+// Returns true while a writer holds the input buffer.
 template <class T>
 inline bool StdAudioPatchBase<T>::IsReceivingInput()
 {
 	return m_nWriters > 0;
 }
-
+// Returns true while a reader holds the output buffer.
 template <class T>
 inline bool StdAudioPatchBase<T>::IsSendingOutput()
 {
@@ -745,7 +745,7 @@ inline bool StdAudioPatchBase<T>::HasWriters()
 {
 	return m_InputRangeBegin != m_InputRangeEnd || m_nWriters != 0;
 }
-
+// Starts as an empty mono patch without a buffer, which is allocated on first use.
 template <class T>
 inline StdAudioPatchBase<T>::StdAudioPatchBase()
 {
@@ -761,7 +761,7 @@ inline StdAudioPatchBase<T>::StdAudioPatchBase()
 	unk5C.Set(false);
 	Reset();
 }
-
+// Clears all samples and puts the read and write positions back to the start of the buffer.
 template <class T>
 inline SA_ERROR StdAudioPatchBase<T>::Reset()
 {
@@ -782,7 +782,7 @@ inline SA_ERROR StdAudioPatchBase<T>::Reset()
 	}
 	return StdAudioProcess::Reset();
 }
-
+// Registers the process that reads the patch. Fails if another process is registered already.
 template <class T>
 SA_ERROR StdAudioPatchBase<T>::AddReader(int idReader)
 {
@@ -793,7 +793,7 @@ SA_ERROR StdAudioPatchBase<T>::AddReader(int idReader)
 	}
 	return SA_WARNING_NOT_IMPLEMENTED;
 }
-
+// Switches to a new sample format, which drops all samples, and passes the format on to the reader.
 template <class T>
 SA_ERROR StdAudioPatchBase<T>::ChangeImpedance(SA_PATCH_MAJOR_TYPE* pMajorType, StdAudioPatchMinorType* pMinorType)
 {
@@ -834,7 +834,7 @@ SA_ERROR StdAudioPatchBase<T>::ChangeImpedance(SA_PATCH_MAJOR_TYPE* pMajorType, 
 		Resize(pMinorType->m_NumChannels * nLengthPerChannel);
 	return result;
 }
-
+// Starts a new cycle: makes the written samples readable and frees the space of those already read.
 template <class T>
 SA_ERROR StdAudioPatchBase<T>::Heartbeat(const double& timeToWork)
 {
@@ -873,19 +873,19 @@ SA_ERROR StdAudioPatchBase<T>::Heartbeat(const double& timeToWork)
 	}
 	return StdAudioProcess::Heartbeat(timeToWork);
 }
-
+// Not implemented: the reader stays registered until the patch is detached.
 template <class T>
 SA_ERROR StdAudioPatchBase<T>::RemoveReader(int)
 {
 	return SA_WARNING_NOT_IMPLEMENTED;
 }
-
+// Returns the length of the buffer in samples, even while its memory is not allocated.
 template <class T>
 unsigned int StdAudioPatchBase<T>::GetSize()
 {
 	return m_nActualBufferLength;
 }
-
+// Sets the length of the buffer in samples. Its memory is only resized now if the patch is playing.
 template <class T>
 SA_ERROR StdAudioPatchBase<T>::Resize(unsigned int newSize)
 {
@@ -897,7 +897,7 @@ SA_ERROR StdAudioPatchBase<T>::Resize(unsigned int newSize)
 	Reset();
 	return SA_ERROR_OK;
 }
-
+// Allocates the memory of the buffer, so that samples can be written and read.
 template <class T>
 SA_ERROR StdAudioPatchBase<T>::EnableBuffer()
 {
@@ -922,7 +922,7 @@ SA_ERROR StdAudioPatchBase<T>::EnableBuffer()
 	m_LockBufferResize.Unlock();
 	return SA_ERROR_OK;
 }
-
+// Frees the memory of the buffer. Its length is kept for the next EnableBuffer().
 template <class T>
 SA_ERROR StdAudioPatchBase<T>::DisableBuffer()
 {
@@ -936,26 +936,26 @@ SA_ERROR StdAudioPatchBase<T>::DisableBuffer()
 	m_LockBufferResize.Unlock();
 	return SA_ERROR_OK;
 }
-
+// Returns true while the memory of the buffer is allocated.
 template <class T>
 bool StdAudioPatchBase<T>::IsBufferEnabled()
 {
 	return m_bBufferEnabled.Get();
 }
-
+// Returns the length of the buffer in samples, the same as GetSize().
 template <class T>
 unsigned int StdAudioPatchBase<T>::Length()
 {
 	return m_nActualBufferLength;
 }
-
+// Drops all samples, the same as Reset().
 template <class T>
 SA_ERROR StdAudioPatchBase<T>::Purge()
 {
 	Reset();
 	return SA_ERROR_OK;
 }
-
+// Allocates the buffer on a start and frees it on a stop, unless an I/O operation is still using it.
 template <class T>
 SA_ERROR StdAudioPatchBase<T>::ProcessEvent(StdAudioEvent* pCurrentEvent)
 {
@@ -976,7 +976,7 @@ SA_ERROR StdAudioPatchBase<T>::ProcessEvent(StdAudioEvent* pCurrentEvent)
 	}
 	return StdAudioProcess::ProcessEvent(pCurrentEvent);
 }
-
+// Frees the buffer, forgets the reader and detaches the patch.
 template <class T>
 SA_ERROR StdAudioPatchBase<T>::Detach()
 {
@@ -985,7 +985,7 @@ SA_ERROR StdAudioPatchBase<T>::Detach()
 	m_idReader = 0;
 	return StdAudioProcess::Detach();
 }
-
+// Serializes the sample format and the alignments, but not the samples themselves.
 template <class T>
 void StdAudioPatchBase<T>::XML_Serialize(TXMLPropertyFormatter& f)
 {

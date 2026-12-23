@@ -3,13 +3,13 @@
 #include <string.h>
 
 
-
+// Starts without any devices or queued frames; the platform's own class adds the devices.
 TIF_Input::TIF_Input() : TIF_Standard(0x10000, "Input interface", 0, sizeof(TIF_Input)), m_lFrames(0), m_lQueued(0), m_pCallback(0) // FUNCTION: SHH 0x10f43c60
 {
 
 
 }
-
+// Deletes all devices.
 TIF_Input::~TIF_Input() // FUNCTION: SHH 0x10f43d50
 {
 	for (int device = 0; device < INPUT_DEVICE_COUNT; ++device)
@@ -17,7 +17,7 @@ TIF_Input::~TIF_Input() // FUNCTION: SHH 0x10f43d50
 
 
 }
-
+// Makes room for the data of every device in all 60 queued frames. Call it after adding the devices.
 bool TIF_Input::Init(void* lpvWindowHandle) // FUNCTION: SHH 0x10f43e30
 {
 
@@ -77,7 +77,7 @@ void TIF_Input::UnBlockAllDevices() // FUNCTION: SHH 0x10f440b0
 		}
 	}
 }
-
+// Resets all controllers to centered sticks and released buttons in every queued frame.
 void TIF_Input::ClearControllers() // FUNCTION: SHH 0x10f44160
 {
 	for (int device = 0; device < INPUT_DEVICE_COUNT; ++device)
@@ -92,7 +92,7 @@ void TIF_Input::ClearControllers() // FUNCTION: SHH 0x10f44160
 		}
 	}
 }
-
+// Polls until at least lMinFrames frames (1 to 60) are queued and makes them this frame's input.
 void TIF_Input::Update(int lMinFrames) // FUNCTION: SHH 0x10f44210
 {
 	m_previousFrame = m_rgFrames[0];
@@ -133,7 +133,7 @@ void TIF_Input::Update(int lMinFrames) // FUNCTION: SHH 0x10f44210
 	m_lFrames = m_lQueued;
 	m_lQueued = 0;
 }
-
+// Points lplpFrame to the frames that Update() read and returns how many there are.
 unsigned int TIF_Input::GetInput(TInputFrame** lplpFrame) // FUNCTION: SHH 0x10f44450
 {
 
@@ -143,7 +143,7 @@ unsigned int TIF_Input::GetInput(TInputFrame** lplpFrame) // FUNCTION: SHH 0x10f
 	*lplpFrame = m_rgFrames;
 	return m_lFrames;
 }
-
+// Returns the number of connected devices of this type; empty places do not count.
 unsigned char TIF_Input::GetDeviceCount(INPUT_DEVICE device) // FUNCTION: SHH 0x10f444b0
 {
 	unsigned char count = 0;
@@ -154,17 +154,17 @@ unsigned char TIF_Input::GetDeviceCount(INPUT_DEVICE device) // FUNCTION: SHH 0x
 	}
 	return count;
 }
-
+// Always returns 0; only the platform's own class reads keys for the console.
 unsigned int TIF_Input::GetDebugKeys(unsigned char** __formal) // FUNCTION: SHH 0x10f44530
 {
 	return 0;
 }
-
+// Does nothing and returns false; only the platform's own class can drive the motors.
 bool TIF_Input::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevID, float rMotor1, float rMotor2) // FUNCTION: SHH 0x10f44540
 {
 	return false;
 }
-
+// Reads all devices once and queues the result, unless 60 frames are waiting already.
 void TIF_Input::Poll() // FUNCTION: SHH 0x10f44550
 {
 	if (m_lQueued < MAX_INPUT_FRAMES)
@@ -182,15 +182,15 @@ void TIF_Input::Poll() // FUNCTION: SHH 0x10f44550
 	}
 
 }
-
+// Does nothing; the output values are not set.
 void TIF_Input::GetControllerChanges(unsigned int* lpulInsertions, unsigned int* lpulRemovals) // FUNCTION: SHH 0x10f44630
 {
 }
-
+// Does nothing; the output value is not set.
 void TIF_Input::GetControllerState(unsigned int* lpulState) // FUNCTION: SHH 0x10f44640
 {
 }
-
+// Sets the function to call when a controller is connected or removed.
 void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned char, bool)) // FUNCTION: SHH 0x10f44650
 {
 	m_pCallback = pCallback;
@@ -205,7 +205,7 @@ void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned
 
 
 
-
+// Creates a device with an empty queue, no dead zone and the full range up to 1.
 TInputDevice::TInputDevice(INPUT_DEVICE device, unsigned char bDevID, TIF_Input* lpInput) // FUNCTION: SHH 0x10f44670
 	: m_lpInput(lpInput), m_device(device), m_bDevID(bDevID), m_lEvents(0), m_fDeadZone(0.0f), m_fSaturationZone(1.0f)
 {
@@ -232,7 +232,7 @@ void TInputDevice::ClearEvents() // FUNCTION: SHH 0x10f447a0
 		MemSet(m_rgEvents, 0, sizeof(m_rgEvents));
 	}
 }
-
+// Clears one queued frame. Controller sticks go back to their center rather than to 0.
 void TInputDevice::ClearEvent(unsigned int event) // FUNCTION: SHH 0x10f44800
 {
 	if (m_device == INPUT_DEVICE_CONTROLLER)
@@ -240,12 +240,12 @@ void TInputDevice::ClearEvent(unsigned int event) // FUNCTION: SHH 0x10f44800
 	else
 		MemSet(&m_rgEvents[event], 0, sizeof(m_rgEvents[event]));
 }
-
+// Returns true, so by default a block ends with the next frame.
 bool TInputDevice::CanUnblock(TInputData& data) // FUNCTION: SHH 0x10f44850
 {
 	return true;
 }
-
+// Moves the polled frames to the input system. A blocked device reports nothing until it is released.
 void TInputDevice::Update() // FUNCTION: SHH 0x10f44860
 {
 
@@ -310,7 +310,7 @@ void TInputDevice::Update() // FUNCTION: SHH 0x10f44860
 
 	m_lEvents = 0;
 }
-
+// Applies the dead zone and the saturation zone to an axis value: 0 inside the first, 1 beyond the second.
 void TInputDevice::AdjustValueToZones(float& value) // FUNCTION: SHH 0x10f44b10
 {
 	if (!m_lpInput)

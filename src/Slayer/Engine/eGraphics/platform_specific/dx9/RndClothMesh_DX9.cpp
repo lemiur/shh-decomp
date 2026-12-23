@@ -726,9 +726,9 @@
 
 
 
-
-
-
+// Moves all cloth vertices one time step on, using their previous movement, damping, gravity and wind. Wind
+// acts most on parts that face it or turn their back to it. Vertices with weight 0, which rest on a collision
+// shape, get no gravity.
 void TRndClothMesh::Integrate() // FUNCTION: SHH 0x11160ec0
 {
 	for (unsigned int i = 0; i < m_numOfVertices; ++i)
@@ -1017,9 +1017,9 @@ static void PushPointOutOfSphere(TRndClothMeshVector* pPos, const TRndClothMeshV
 
 
 
-
-
-
+// Moves a cloth vertex that is inside a sphere towards the surface. With the exit correction, a vertex whose
+// normal points to the centre is put on the surface of the other side, where its normal points. If gravity
+// would pull a vertex back into the sphere, its weight is set to 0 so that the next step skips gravity.
 static void PushPointOutOfSphere(TRndClothMeshVector* pPos, const TRndClothMeshVector& normal, const TVector& center, float radius, const TVector& gravity, bool bCapsuleExitingCorrection) // FUNCTION: SHH 0x11161890 static PushPointOutOfSphere
 {
 	TRndClothMeshVector delta = *pPos - center;
@@ -1335,8 +1335,8 @@ static void PushPointOutOfPlane(TRndClothMeshVector* pPos, const TVector& normal
 
 
 
-
-
+// Moves the second and third vertex of a triangle out from behind a plane. The plane touches the sphere at the
+// point nearest to the first vertex, which is not moved itself.
 static inline void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius) // FUNCTION: SHH 0x111621d0 static PushTriangleOutOfSphere
 {
 	TRndClothMeshVector normal = *pPos0 - center;
@@ -1350,7 +1350,7 @@ static inline void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndCloth
 		PushPointOutOfPlane(pPos2, normal, planeDist);
 	}
 }
-
+// Moves a point that is behind a plane onto the plane.
 static void PushPointOutOfPlane(TRndClothMeshVector* pPos, const TVector& normal, float planeDist) // FUNCTION: SHH 0x111622f0 static PushPointOutOfPlane
 {
 	float dist = (*pPos ^ normal) - planeDist;
@@ -1367,7 +1367,7 @@ static void PushPointOutOfPlane(TRndClothMeshVector* pPos, const TVector& normal
 
 
 
-
+// Does nothing; the cloth does not collide with its sphere constraints.
 void TRndClothMesh::ApplySphereConstraints() // FUNCTION: SHH 0x11161360
 {
 
@@ -1388,7 +1388,7 @@ void TRndClothMesh::ApplySphereConstraints() // FUNCTION: SHH 0x11161360
 
 
 }
-
+// Does nothing; collision with a plain capsule is not implemented.
 void TRndClothMesh::ApplyCapsuleConstraintPrivate(const TRndClothMeshCapsule* pConstraint) // FUNCTION: SHH 0x11161370
 {
 
@@ -1661,7 +1661,7 @@ void TRndClothMesh::ApplyCapsuleConstraintPrivate(const TRndClothMeshCapsule* pC
 
 
 }
-
+// Does nothing, so the cloth ignores its plain capsules. Tapered capsules do work.
 void TRndClothMesh::ApplyCapsuleConstraints() // FUNCTION: SHH 0x11161380
 {
 
@@ -1682,7 +1682,7 @@ void TRndClothMesh::ApplyCapsuleConstraints() // FUNCTION: SHH 0x11161380
 
 
 }
-
+// Pushes each cloth vertex out of a capsule whose radius changes evenly from one end to the other.
 void TRndClothMesh::ApplyTaperedCapsuleConstraintPrivate(const TRndClothMeshTaperedCapsule* pConstraint, bool bCapsuleExitingCorrection) // FUNCTION: SHH 0x11161390
 {
 	float radius0 = pConstraint->m_radius0;
@@ -1710,7 +1710,7 @@ void TRndClothMesh::ApplyTaperedCapsuleConstraintPrivate(const TRndClothMeshTape
 		PushPointOutOfSphere(pPos, vNormal, vClosest, radius, vGravity, bCapsuleExitingCorrection);
 	}
 }
-
+// Pushes the cloth vertices out of the cloth's own tapered capsules, with the exit correction on.
 void TRndClothMesh::ApplyTaperedCapsuleConstraints() // FUNCTION: SHH 0x11161c90
 {
 	for (unsigned int i = 0; i < m_numOfTaperedCapsuleConstraints; ++i)
@@ -1729,7 +1729,7 @@ void TRndClothMesh::ApplyTaperedCapsuleConstraints() // FUNCTION: SHH 0x11161c90
 
 
 }
-
+// Pushes collision triangles out of a tapered capsule by moving their second and third vertices.
 void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraintPrivate(const TRndClothMeshTaperedCapsule* pConstraint) // FUNCTION: SHH 0x11161ce0 // MATCH-PENDING: R17, inline on the PC-only PushTriangleOutOfSphere restores the Set call but lacks independent declaration evidence.
 {
 	float radius0 = pConstraint->m_radius0;
@@ -1758,7 +1758,7 @@ void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraintPrivate(const TRndCloth
 		PushTriangleOutOfSphere(pPos0, pPos1, pPos2, vClosest, radius);
 	}
 }
-
+// Pushes the collision triangles out of the cloth's own capsules that are meant for triangle tests.
 void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraints() // FUNCTION: SHH 0x11162350
 {
 	for (unsigned int i = 0; i < m_numOfTriangleTaperedCapsuleConstraints; ++i)
@@ -1777,7 +1777,7 @@ void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraints() // FUNCTION: SHH 0x
 
 
 }
-
+// Pushes the collision triangles out of capsules that were added from outside, at their current positions.
 void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // FUNCTION: SHH 0x111623a0
 {
 	for (unsigned int i = 0; i < m_numOfExternalTaperedCapsules; ++i)
@@ -1816,7 +1816,7 @@ void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // FUNCTION: SHH 0x
 
 
 }
-
+// Moves each linked pair of vertices closer together or further apart, towards their rest distance.
 void TRndClothMesh::ApplyEdgeConstraints() // FUNCTION: SHH 0x11162480
 {
 	for (unsigned int i = 0; i < m_numOfEdgeConstraints; ++i)
@@ -1961,7 +1961,7 @@ void TRndClothMesh::ApplyEdgeConstraints() // FUNCTION: SHH 0x11162480
 
 
 }
-
+// Pushes linked vertices apart when they are closer than their rest distance; never pulls them together.
 void TRndClothMesh::ApplyStiffConstraints() // FUNCTION: SHH 0x11162680
 {
 	for (unsigned int i = 0; i < m_numOfStiffConstraints; ++i)
@@ -2183,8 +2183,8 @@ static unsigned int PackNormal(const TRndClothMeshVector* pVec);
 
 
 
-
-
+// Joins pairs of vertices by giving both the average of their positions, normals, tangents and bitangents. The
+// averaged tangents and bitangents are stored the wrong way round.
 void TRndClothMesh::ApplyBoundConstraints() // FUNCTION: SHH 0x111628a0
 {
 	for (unsigned int i = 0; i < m_numOfBoundConstraints; ++i)
@@ -2247,7 +2247,7 @@ void TRndClothMesh::ApplyBoundConstraints() // FUNCTION: SHH 0x111628a0
 
 
 }
-
+// Rebuilds normals, tangents and bitangents from the simulated positions. bNormalizeNormals is ignored.
 void TRndClothMesh::UpdateRenderData(bool bNormalizeNormals) // FUNCTION: SHH 0x11162c20
 {
 	MemSet(m_pNormals, 0, m_numOfVertices * sizeof(TRndClothMeshVector));
@@ -2310,7 +2310,7 @@ void TRndClothMesh::UpdateRenderData(bool bNormalizeNormals) // FUNCTION: SHH 0x
 		++pSimVertBuffer;
 	}
 }
-
+// Packs a unit vector into three bytes, with x in the lowest one; -1 to 1 becomes 0 to 255.
 static unsigned int PackNormal(const TRndClothMeshVector* pVec) // FUNCTION: SHH 0x111634d0 static PackNormal
 {
 	unsigned char x = static_cast<unsigned char>((pVec->x + 1.0) * 127.5);
@@ -2319,8 +2319,8 @@ static unsigned int PackNormal(const TRndClothMeshVector* pVec) // FUNCTION: SHH
 	return ((z & 0xFF) << 16) | ((y & 0xFF) << 8) | (x & 0xFF);
 }
 
-
-
+// Writes the simulated positions, normals, tangents and bitangents to a vertex buffer and updates the position
+// bounds. The top byte of each packed normal is kept, but the normal itself can lose precision.
 void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndVtxFormat* pVtxFormat, void* pVtxBuffer) // FUNCTION: SHH 0x11163560
 {
 	const unsigned int posOffset = pVtxFormat->GetByteOffsetForUsage(RND_VTXATTRIBUTEUSAGE_POSITION, 0, 0);

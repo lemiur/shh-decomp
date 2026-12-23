@@ -48,12 +48,12 @@
 
 
 
-
+// Starts without a hint.
 TAIGoalUseHint::TAIGoalUseHint() : m_pTaskHint(0), m_pCurrentHint(0), m_pPrimaryHint(0), m_bScripted(false) // FUNCTION: SHH 0x1068b030
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalUseHint::~TAIGoalUseHint() // FUNCTION: SHH 0x1068b090
 {
 
@@ -66,12 +66,12 @@ TAIGoalUseHint::~TAIGoalUseHint() // FUNCTION: SHH 0x1068b090
 
 
 
-
+// Does nothing: there is no state to save.
 void TAIGoalUseHint::Save() // FUNCTION: SHH 0x1068b0b0
 {
 
 }
-
+// Does nothing: there is no state to load.
 void TAIGoalUseHint::Load() // FUNCTION: SHH 0x1068b0c0
 {
 
@@ -82,9 +82,9 @@ void TAIGoalUseHint::Load() // FUNCTION: SHH 0x1068b0c0
 
 
 
-
-
-
+// Relevant if the AI has an order to use a hint of this goal's type and can get there. An order that is done,
+// that leads outside the AI's containment region or whose hint is gone is dropped. So is one whose hint is not
+// tactically valid, unless the order that this goal last accepted was scripted.
 void TAIGoalUseHint::CalculateGoalRelevance() // FUNCTION: SHH 0x1068b0d0
 {
 
@@ -187,7 +187,7 @@ void TAIGoalUseHint::CalculateGoalRelevance() // FUNCTION: SHH 0x1068b0d0
 
 
 }
-
+// Returns true if the hint exists and is tactically valid for the AI.
 bool TAIGoalUseHint::IsHintValid(IAIHint* pHint) // FUNCTION: SHH 0x1068b6e0
 {
 	if (pHint)
@@ -203,7 +203,7 @@ bool TAIGoalUseHint::IsHintValid(IAIHint* pHint) // FUNCTION: SHH 0x1068b6e0
 
 
 
-
+// Asks for a new plan if the AI should use another hint or if the current one is no longer valid.
 bool TAIGoalUseHint::ReplanRequired() // FUNCTION: SHH 0x1068b720
 {
 
@@ -232,8 +232,8 @@ bool TAIGoalUseHint::ReplanRequired() // FUNCTION: SHH 0x1068b720
 
 
 
-
-
+// Sends the AI to the hint: takes over the hint's movement speed and prefers paths that keep away from the
+// enemy.
 void TAIGoalUseHint::ActivateGoal() // FUNCTION: SHH 0x1068b7a0
 {
 	Parent::ActivateGoal();
@@ -270,7 +270,7 @@ void TAIGoalUseHint::ActivateGoal() // FUNCTION: SHH 0x1068b7a0
 
 
 
-
+// Stops using the hint and clears the AI's destination. The order is dropped if its hint is no longer valid.
 void TAIGoalUseHint::DeactivateGoal() // FUNCTION: SHH 0x1068b890
 {
 	Parent::DeactivateGoal();
@@ -303,7 +303,7 @@ void TAIGoalUseHint::DeactivateGoal() // FUNCTION: SHH 0x1068b890
 
 
 
-
+// Resets the relevance and forgets the hint to use, but not the one that the order named (m_pPrimaryHint).
 void TAIGoalUseHint::OnMapUnload() // FUNCTION: SHH 0x1068b9d0
 {
 	Parent::OnMapUnload();
@@ -319,7 +319,7 @@ void TAIGoalUseHint::OnMapUnload() // FUNCTION: SHH 0x1068b9d0
 
 
 
-
+// The goal is reached when the AI is using the hint.
 void TAIGoalUseHint::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x1068ba60
 {
 	IAIHint* pNode = m_pTaskHint.GetPtr();
@@ -332,7 +332,7 @@ void TAIGoalUseHint::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: S
 
 
 
-
+// Returns true once the AI has finished using the hint.
 bool TAIGoalUseHint::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x1068bab0
 {
 
@@ -350,7 +350,7 @@ bool TAIGoalUseHint::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0
 
 	return false;
 }
-
+// Drops the order to use the hint once that is done, unless the order is scripted.
 void TAIGoalUseHint::UpdateTaskStatus() // FUNCTION: SHH 0x1068bb50
 {
 	if (IsWSSatisfied(*m_pAI->GetWorldState()))
@@ -360,7 +360,7 @@ void TAIGoalUseHint::UpdateTaskStatus() // FUNCTION: SHH 0x1068bb50
 		ClearTasks(false);
 	}
 }
-
+// Warns that the character cannot get to the hint, and drops the order, even a scripted one.
 void TAIGoalUseHint::HandleBuildPlanFailure() // FUNCTION: SHH 0x1068bb90
 {
 
@@ -375,7 +375,7 @@ void TAIGoalUseHint::HandleBuildPlanFailure() // FUNCTION: SHH 0x1068bb90
 
 	ClearTasks(true);
 }
-
+// Releases the hint and drops the orders to use it or take cover. If scripted, only if bForceClear is set.
 void TAIGoalUseHint::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x1068bd00
 {
 

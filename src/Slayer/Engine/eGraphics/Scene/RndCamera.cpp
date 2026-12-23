@@ -34,7 +34,7 @@ static TArray<TRndCamera*> s_deferredCameraDeleteList; // GLOBAL: SHH 0x11e06b9c
 
 
 
-
+// Creates the pools for 128 camera IDs and 8 cloned cameras.
 void TRndCamID::Init() // FUNCTION: SHH 0x110de3a0
 {
 	s_id = 0;
@@ -45,20 +45,20 @@ void TRndCamID::Init() // FUNCTION: SHH 0x110de3a0
 
 }
 
-
+// Frees the pools of camera IDs and cloned cameras.
 void TRndCamID::Shutdown() // FUNCTION: SHH 0x110de3e0
 {
 	s_IDPool.Shutdown();
 	s_clonedCameras.Shutdown();
 }
 
-
+// Returns the camera that uses the given ID.
 TRndCameraBase* TRndCamID::GetCameraFromID(int id) // FUNCTION: SHH 0x110de400
 {
 	return s_IDPool[id].m_pCamera;
 }
 
-
+// Starts at the world origin with clip planes at 1 and 65536 units, using depths from 0 to 0.9.
 TRndCameraBase::TRndCameraBase() // FUNCTION: SHH 0x110de420
 {
 	m_matrix.Identity();
@@ -77,7 +77,7 @@ TRndCameraBase::TRndCameraBase() // FUNCTION: SHH 0x110de420
 
 }
 
-
+// Creates a camera that draws to the back buffer, clears nothing and has no effects or extra clip planes.
 TRndCamera::TRndCamera(unsigned short camUsageFlags) // FUNCTION: SHH 0x110de590
 {
 	SetCamUsage(camUsageFlags);
@@ -110,18 +110,18 @@ TRndCamera::TRndCamera(unsigned short camUsageFlags) // FUNCTION: SHH 0x110de590
 	SetDepthRange(m_projection.m_minz, m_projection.m_maxz);
 }
 
-
+// Gives the camera's ID back to the pool.
 TRndCameraBase::~TRndCameraBase() // FUNCTION: SHH 0x110de830
 {
 	ReleaseID();
 }
 
-
+// Releases only the camera ID, through the base class. Effects still attached keep their list entries.
 TRndCamera::~TRndCamera() // FUNCTION: SHH 0x110de890
 {
 }
 
-
+// Queues the camera for deletion at the next synchronisation. Must not be used for the cameras of lights.
 void TRndCamera::MarkForDeletion() // FUNCTION: SHH 0x110de8b0
 {
 	ASSERTMSG(((m_usageFlags & RND_CAMUSAGE_PROJECTOR)==0) && ((m_usageFlags & RND_CAMUSAGE_POINTLIGHT)==0), "Cannot call this Delete for lights!");
@@ -129,8 +129,8 @@ void TRndCamera::MarkForDeletion() // FUNCTION: SHH 0x110de8b0
 	s_deferredCameraDeleteList.Add(this);
 }
 
-
-
+// Deletes the cameras queued by MarkForDeletion, together with their clones, after taking them out of this
+// thread's scene lists.
 void TRndCamera::DeleteDeferredCameras() // FUNCTION: SHH 0x110de980
 {
 	for (unsigned int i = 0; i < s_deferredCameraDeleteList.Length(); ++i)
@@ -168,7 +168,7 @@ void TRndCamera::DeleteDeferredCameras() // FUNCTION: SHH 0x110de980
 
 }
 
-
+// Sets the usage flags and resets the view: 2 units high for a 2D camera, 90 degrees at 4:3 otherwise.
 void TRndCamera::SetCamUsage(unsigned short camUsageFlags) // FUNCTION: SHH 0x110deaa0
 {
 	if (camUsageFlags & RND_CAMERA_2D)
@@ -186,7 +186,7 @@ void TRndCamera::SetCamUsage(unsigned short camUsageFlags) // FUNCTION: SHH 0x11
 
 }
 
-
+// Sets the vertical field of view in radians; for a 2D camera it is the height of the view in units.
 void TRndCameraBase::_SetFOV(const float fov) // FUNCTION: SHH 0x110deb20
 {
 	if (m_projection.m_fov != fov)
@@ -196,7 +196,7 @@ void TRndCameraBase::_SetFOV(const float fov) // FUNCTION: SHH 0x110deb20
 	}
 }
 
-
+// Sets the screen rectangle. Only the first one also sets the aspect ratio, and only if none was set before.
 void TRndCamera::SetViewport(const TRectangle& dimensions) // FUNCTION: SHH 0x110deb70
 {
 	m_viewport = dimensions;
@@ -209,7 +209,7 @@ void TRndCamera::SetViewport(const TRectangle& dimensions) // FUNCTION: SHH 0x11
 
 }
 
-
+// Sets the part of the texture (0 to 1) that the projected texture coordinates cover.
 void TRndCamera::SetTextureViewport(const TRectangle& dimensions) // FUNCTION: SHH 0x110debf0
 {
 	m_textureViewport = dimensions;
@@ -217,7 +217,7 @@ void TRndCamera::SetTextureViewport(const TRectangle& dimensions) // FUNCTION: S
 
 }
 
-
+// Sets the aspect ratio as height divided by width. Later viewports no longer change it.
 void TRndCameraBase::_SetAspectRatio(const float aspectRatio) // FUNCTION: SHH 0x110dec30
 {
 	if (m_projection.m_aspect != aspectRatio)
@@ -229,7 +229,7 @@ void TRndCameraBase::_SetAspectRatio(const float aspectRatio) // FUNCTION: SHH 0
 
 }
 
-
+// Sets the distance to the near clip plane. Asserts if it is less than 1 unit.
 void TRndCameraBase::_SetNearClip(const float innear) // FUNCTION: SHH 0x110dec90
 {
 	if (m_projection.m_near != innear)
@@ -241,7 +241,7 @@ void TRndCameraBase::_SetNearClip(const float innear) // FUNCTION: SHH 0x110dec9
 	ASSERT(m_projection.m_near >= 1.0f);
 }
 
-
+// Sets the range of the depth buffer that this camera writes, between 0 and 1.
 void TRndCamera::SetDepthRange(const float minz, const float maxz) // FUNCTION: SHH 0x110ded10
 {
 	m_projection.m_minz = minz;
@@ -269,7 +269,7 @@ void TRndCamera::SetDepthRange(const float minz, const float maxz) // FUNCTION: 
 
 }
 
-
+// Sets which buffers the camera clears before it draws, and the colour, depth and stencil values to use.
 void TRndCamera::SetClearFunction(const unsigned char flags, const TColor colour, const float depth, const unsigned int stencil) // FUNCTION: SHH 0x110ded80
 {
 	m_clearFlags = flags;
@@ -278,13 +278,13 @@ void TRndCamera::SetClearFunction(const unsigned char flags, const TColor colour
 	m_clearStencil = stencil;
 }
 
-
+// Changes the clear colour and leaves the other clear settings alone.
 void TRndCamera::SetClearColor(const TColor colour) // FUNCTION: SHH 0x110dedd0
 {
 	m_clearColour = colour;
 }
 
-
+// Places the camera at orig, looking at target with +Y up, or with +Z up when it looks straight up or down.
 void TRndCameraBase::_SetLookAtMatrix(const TVector& orig, const TVector& target) // FUNCTION: SHH 0x110dedf0
 {
 	m_bIsDirty = true;
@@ -305,7 +305,7 @@ void TRndCameraBase::_SetLookAtMatrix(const TVector& orig, const TVector& target
 	viewMtx = TMatrix4(x, y, z, orig);
 }
 
-
+// Sets the distance to the far clip plane.
 void TRndCameraBase::_SetFarClip(const float infar) // FUNCTION: SHH 0x110df060
 {
 	if (m_projection.m_far != infar)
@@ -316,7 +316,7 @@ void TRndCameraBase::_SetFarClip(const float infar) // FUNCTION: SHH 0x110df060
 
 }
 
-
+// Takes a camera ID from the pool and shares it with the owner, if any. Asserts when the pool is empty.
 void TRndCameraBase::AllocID() // FUNCTION: SHH 0x110df0b0
 {
 	m_pCamID = s_IDPool.Alloc();
@@ -336,7 +336,7 @@ void TRndCameraBase::AllocID() // FUNCTION: SHH 0x110df0b0
 	}
 }
 
-
+// Returns the camera's ID to the pool and also clears the owner's copy of it.
 void TRndCameraBase::ReleaseID() // FUNCTION: SHH 0x110df210
 {
 	TRndCameraBase* pOwner = m_pOwner;
@@ -352,20 +352,20 @@ void TRndCameraBase::ReleaseID() // FUNCTION: SHH 0x110df210
 
 }
 
-
+// Turns on one of the extra clip planes that the graphics card applies, and sets its plane.
 void TRndCamera::EnableGPUClipPlane(unsigned char clipPlaneID, const TPlane& plane) // FUNCTION: SHH 0x110df290
 {
 	m_gpuClipPlaneMask |= (1U << clipPlaneID);
 	m_gpuClipPlanes[clipPlaneID] = plane;
 }
 
-
+// Turns off one of the extra clip planes.
 void TRndCamera::DisableGPUClipPlane(unsigned char clipPlaneID) // FUNCTION: SHH 0x110df2f0
 {
 	m_gpuClipPlaneMask &= ~(1U << clipPlaneID);
 }
 
-
+// Copies an extra clip plane into plane. Returns false, and leaves plane alone, if it is turned off.
 bool TRndCamera::GetGPUClipPlane(unsigned char clipPlaneID, TPlane& plane) // FUNCTION: SHH 0x110df320
 {
 	if (m_gpuClipPlaneMask & (1U << clipPlaneID))
@@ -494,8 +494,8 @@ void TRndCamera::Update() // FUNCTION: SHH 0x110df380
 	BuildClipPlanesAndFrustumBox(xScale, yScale);
 }
 
-
-
+// Builds the projection matrix from the field of view, aspect ratio and clip planes. xScale and yScale receive
+// half the width and height of the view (at distance 1 for a perspective camera).
 void TRndCamera::BuildProjectionMatrix(float& xScale, float& yScale) // FUNCTION: SHH 0x110dfae0
 {
 	float Q1 = 1.0f;
@@ -555,8 +555,8 @@ void TRndCamera::BuildProjectionMatrix(float& xScale, float& yScale) // FUNCTION
 }
 
 
-
-
+// Builds the six frustum planes in world space, facing outwards, in the order left, right, top, bottom, far,
+// near. The side planes are flipped for reflection cameras, whose matrix is mirrored.
 void TRndCameraBase::BuildClipPlanes(TPlane* pClipPlanes, const float xScale, const float yScale, const float nearScale, const float farScale) // FUNCTION: SHH 0x110dfd00
 {
 	TMatrix4 tmpMtxNoTrans(m_matrix);
@@ -655,7 +655,7 @@ void TRndCameraBase::BuildClipPlanes(TPlane* pClipPlanes, const float xScale, co
 
 }
 
-
+// Rebuilds the culling planes and frustum corners, with the near plane moved out by 0.05 units.
 void TRndCamera::BuildClipPlanesAndFrustumBox(const float xScale, const float yScale) // FUNCTION: SHH 0x110e0910
 {
 	BuildClipPlanes(m_clipPlanes, xScale, yScale, m_projection.m_near + 0.05f, m_projection.m_far);
@@ -670,8 +670,8 @@ void TRndCamera::BuildClipPlanesAndFrustumBox(const float xScale, const float yS
 
 }
 
-
-
+// Computes the eight world-space corners of the view between two distances: four on the near side, then four on
+// the far side, each in the order bottom left, top left, top right, bottom right.
 void TRndCamera::BuildFrustumBox(const float nearPlane, const float farPlane, TVector* pBox) // FUNCTION: SHH 0x110e09b0
 {
 	if (m_bIsDirty)
@@ -720,8 +720,8 @@ void TRndCamera::BuildFrustumBox(const float nearPlane, const float farPlane, TV
 
 }
 
-
-
+// Converts a world position to pixels in the viewport. Returns false, and leaves screenPoint alone, if the
+// position is outside the view, unless ignoreFrustrum is set.
 bool TRndCamera::ProjectWorld2Screen(TVector2& screenPoint, const TVector& worldPoint, const bool ignoreFrustrum) // FUNCTION: SHH 0x110e1080
 {
 	if (m_bIsDirty)
@@ -762,8 +762,8 @@ bool TRndCamera::ProjectWorld2Screen(TVector2& screenPoint, const TVector& world
 	return false;
 }
 
-
-
+// Converts a pixel position to a world position at the given distance in front of the camera, or on the near
+// clip plane if clipNearDepth is set.
 void TRndCamera::ProjectScreen2World(TVector& worldPoint, const TVector2& screenPoint, const bool clipNearDepth, const float depth) // FUNCTION: SHH 0x110e1330
 {
 	if (m_bIsDirty)
@@ -806,7 +806,7 @@ void TRndCamera::ProjectScreen2World(TVector& worldPoint, const TVector2& screen
 	camPos.z = z;
 	worldPoint = m_matrix * camPos;
 }
-
+// Returns true if the first effect has to be drawn after the second; the effect type sets the order.
 static bool CompareVFXLinks(TRndVFXLink* pLink0, TRndVFXLink* pLink1) // FUNCTION: SHH 0x110e16e0 static CompareVFXLinks
 {
 
@@ -819,7 +819,7 @@ static bool CompareVFXLinks(TRndVFXLink* pLink0, TRndVFXLink* pLink1) // FUNCTIO
 		return false;
 }
 
-
+// Adds an effect in drawing order, sorted by its type. Does nothing if the effect is already in the list.
 void TRndCameraVFX::AddVisualFX(TRndVFX* pFX) // FUNCTION: SHH 0x110e15d0
 {
 	TRndVFXLink* pLink = m_pVFX;
@@ -890,7 +890,7 @@ void TRndCameraVFX::AddVisualFX(TRndVFX* pFX) // FUNCTION: SHH 0x110e15d0
 
 
 
-
+// Returns the first effect of the given type in a pass, or null if there is none.
 TRndVFX* TRndCamera::GetVisualFX(TRndVFXType vfxType, const eFXPassType pass) // FUNCTION: SHH 0x110e1760
 {
 	TRndCameraVFX* pFXQueue = &m_vfx[pass];
@@ -908,7 +908,7 @@ TRndVFX* TRndCamera::GetVisualFX(TRndVFXType vfxType, const eFXPassType pass) //
 }
 
 
-
+// Takes an effect out of both passes. The effect itself is not deleted.
 void TRndCamera::RemoveVisualFX(const TRndVFX* pFX) // FUNCTION: SHH 0x110e17c0
 {
 	TRndCameraVFX* pPass = m_vfx;
@@ -944,7 +944,7 @@ void TRndCamera::RemoveVisualFX(const TRndVFX* pFX) // FUNCTION: SHH 0x110e17c0
 
 }
 
-
+// Renders the enabled effects of a pass, unless full-screen effects are switched off for debugging.
 void TRndCamera::ActivateVisualFX(const eFXPassType pass) // FUNCTION: SHH 0x110e1860
 {
 	if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOFULLSCREENFX))
@@ -969,7 +969,7 @@ void TRndCamera::ActivateVisualFX(const eFXPassType pass) // FUNCTION: SHH 0x110
 }
 
 
-
+// Adds the camera to a scene list. An invalid list ID is ignored.
 void TRndCamera::AddToRenderList(unsigned int group) const // FUNCTION: SHH 0x110e18d0
 {
 	if (group != RND_INVALID_LISTID)
@@ -978,7 +978,7 @@ void TRndCamera::AddToRenderList(unsigned int group) const // FUNCTION: SHH 0x11
 	}
 }
 
-
+// Does nothing; the camera takes nothing back from the renderer.
 void TRndCamera::SyncFromRenderer() // FUNCTION: SHH 0x110e1900
 {
 
@@ -1004,7 +1004,7 @@ void TRndCamera::SyncFromRenderer() // FUNCTION: SHH 0x110e1900
 }
 
 
-
+// Copies an effect into memory that lasts for one frame. The copy is not registered with the effect manager.
 template <class T> inline TRndVFX* DuplicateFX(T* pOriginal) // FUNCTION: SHH 0x110e3c50
 {
 	T* pDup = new (TRndStackPool::Alloc(sizeof(T), RND_MEM_ALIGN_16)) T;
@@ -1018,7 +1018,7 @@ template <class T> inline TRndVFX* DuplicateFX(T* pOriginal) // FUNCTION: SHH 0x
 
 }
 
-
+// Rebuilds this list from one-frame copies of the enabled effects in the original list.
 void TRndCameraVFX::SynchronizeForMultithreading(TRndCameraVFX& original) // FUNCTION: SHH 0x110e1910
 {
 	Reset();
@@ -1087,7 +1087,7 @@ void TRndCameraVFX::SynchronizeForMultithreading(TRndCameraVFX& original) // FUN
 
 }
 
-
+// Does nothing; the renderer uses the original camera directly.
 void TRndCamera::SyncToRenderer(TRndCameraBase* pOriginalBase) // FUNCTION: SHH 0x110e1a70
 {
 
@@ -1138,7 +1138,7 @@ void TRndCamera::SyncToRenderer(TRndCameraBase* pOriginalBase) // FUNCTION: SHH 
 
 }
 
-
+// Returns the camera itself: no clone is needed, because the renderer uses the original.
 TRndCamera* TRndCamera::CloneAndSynchronize() // FUNCTION: SHH 0x110e1a80
 {
 	return this;

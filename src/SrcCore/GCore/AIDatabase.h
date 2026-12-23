@@ -32,7 +32,7 @@ struct TAIDB_AttributeSetRecord : public TXMLCustomFieldContainer
 	}
 	virtual void XML_Serialize(TXMLPropertyFormatter& f); // aidatabase.h:454
 }; // sizeof 0x2AC
-
+// AI values that hold for the whole game: thresholds, squad size, path heat, interest and aggression names.
 struct TAIDB_ConstantsRecord : public TXMLCustomFieldContainer
 {
 	struct TDBInterestPointType
@@ -62,7 +62,7 @@ struct TAIDB_ConstantsRecord : public TXMLCustomFieldContainer
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 	const TArray<TIDString>& GetInterestPointTypes();
 };
-
+// Settings of one AI action type: cost, probability, required awareness and hint type, aggression range.
 struct TAIDB_ActionRecord : public TXMLCustomFieldContainer
 {
 	EAIActionType eActionType;
@@ -82,7 +82,7 @@ struct TAIDB_ActionRecord : public TXMLCustomFieldContainer
 	TString sequenceName;
 	TAIDB_ActionRecord(TAIXMLAction& data);
 };
-
+// Settings of one stimulus type: the sense it uses, its reach and duration, and how fast it builds up or fades.
 struct TAIDB_StimulusRecord : public TXMLCustomFieldContainer
 {
 	EAIStimulusType eStimulusType;
@@ -104,7 +104,7 @@ struct TAIDB_StimulusRecord : public TXMLCustomFieldContainer
 	bool bRequireSourceIsSelf;
 	TAIDB_StimulusRecord(TAIXMLStimulusType& data);
 };
-
+// Settings of one sensor type: how often it updates and which stimuli and hints it looks for.
 struct TAIDB_SensorRecord : public TXMLCustomFieldContainer
 {
 	EAISensorType eSensorType;
@@ -115,7 +115,7 @@ struct TAIDB_SensorRecord : public TXMLCustomFieldContainer
 	unsigned int dwStimulusTypes;
 	TAIDB_SensorRecord(TAIXMLSensor& data);
 };
-
+// Settings of one AI goal type: relevance, recalculation rate, awareness and aggression range, sensors.
 struct TAIDB_GoalRecord : public TXMLCustomFieldContainer
 {
 	EAIGoalType eGoalType;
@@ -136,7 +136,7 @@ struct TAIDB_GoalRecord : public TXMLCustomFieldContainer
 	TIDString maxAggression;
 	TAIDB_GoalRecord(TAIXMLGoal& data);
 };
-
+// A named list of AI actions.
 struct TAIDB_ActionSetRecord
 {
 	TAIDB_ActionSetRecord();
@@ -145,7 +145,7 @@ struct TAIDB_ActionSetRecord
 	unsigned int actionSetID;
 	TArray<EAIActionType> dActions;
 };
-
+// A named list of AI goals.
 struct TAIDB_GoalSetRecord
 {
 	TAIDB_GoalSetRecord();
@@ -154,7 +154,7 @@ struct TAIDB_GoalSetRecord
 	TArray<EAIGoalType> dGoalTypes;
 	TString goalSetName;
 };
-
+// Settings of one AI activity type: priority, update rate and timeout.
 struct TAIDB_ActivityRecord : public TXMLCustomFieldContainer
 {
 	TAIDB_ActivityRecord();
@@ -165,7 +165,7 @@ struct TAIDB_ActivityRecord : public TXMLCustomFieldContainer
 	float fTimeout;
 	virtual void InitFromXmlData(TAIXMLActivity& data);
 };
-
+// A named list of AI activities.
 struct TAIDB_ActivitySetRecord
 {
 	TAIDB_ActivitySetRecord();
@@ -175,7 +175,7 @@ struct TAIDB_ActivitySetRecord
 	TArray<EAIActivityType> dActivities;
 	virtual void InitFromXmlData(TAIXMLActivitySet& data);
 };
-
+// Names of the nav mesh face and edge flags, and the character classes that some faces keep out.
 struct TAIDB_NavMeshFlagsRecord : public TXMLCustomFieldContainer
 {
 	TAIDB_NavMeshFlagsRecord();
@@ -188,7 +188,7 @@ struct TAIDB_NavMeshFlagsRecord : public TXMLCustomFieldContainer
 	void XML_Serialize(TXMLPropertyFormatter& f);
 	bool LoadFromGroupList(const TSurfaceEdgePropertyManager::TPropertyGroupList& groupList);
 };
-
+// Loads the AI data files of the game and finds their records by type or by name hash.
 struct TAIDatabaseMgr
 {
 protected:
@@ -285,22 +285,22 @@ protected:
 	template <class T>
 	static bool DeserializeRecords(const char* szFilename, const char* szDirName, const char* szRootName, T& xmlData);
 };
-
+// Reads or writes the name of an interest point type.
 inline void TAIDB_ConstantsRecord::TDBInterestPointType::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x106539b0 // The compiler-generated special member still differs from retail.
 {
 	f.XML_Attr("Type", typeName);
 }
-
+// Reads or writes the name of an aggression level.
 inline void TAIDB_ConstantsRecord::TDBAggressionLevel::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10653fc0 // The compiler-generated special member still differs from retail.
 {
 	f.XML_Attr("Name", aggressionLevelName);
 }
-
+// Builds the activity set from its XML form.
 inline TAIDB_ActivitySetRecord::TAIDB_ActivitySetRecord(TAIXMLActivitySet& data) // FUNCTION: SHH 0x106303d0
 {
 	InitFromXmlData(data);
 }
-
+// Builds the action's settings from their XML form, turning the names into enum values.
 inline TAIDB_ActionRecord::TAIDB_ActionRecord(TAIXMLAction& data) // FUNCTION: SHH 0x10630b70 // Verify the string-to-enum call arguments and frame.
 {
 	eActionType = TAITools::ActionNameToEnum(*data.typeName);
@@ -319,7 +319,7 @@ inline TAIDB_ActionRecord::TAIDB_ActionRecord(TAIXMLAction& data) // FUNCTION: S
 	bRequired = data.bRequired;
 	m_dCustomFields = data.m_dCustomFields;
 }
-
+// Builds the stimulus settings from their XML form, turning the names into enum values.
 inline TAIDB_StimulusRecord::TAIDB_StimulusRecord(TAIXMLStimulusType& data) // FUNCTION: SHH 0x10630da0 // Verify the string-to-enum call arguments and frame.
 {
 	eStimulusType = TAITools::StimulusNameToEnum(*data.stimulusName);
@@ -341,7 +341,7 @@ inline TAIDB_StimulusRecord::TAIDB_StimulusRecord(TAIXMLStimulusType& data) // F
 	bRequireSourceIsSelf = data.bRequireSourceIsSelf;
 	m_dCustomFields = data.m_dCustomFields;
 }
-
+// Builds the sensor settings from their XML form. Unknown stimulus names are skipped.
 inline TAIDB_SensorRecord::TAIDB_SensorRecord(TAIXMLSensor& data) // FUNCTION: SHH 0x10630fa0
 {
 	eSensorType = TAITools::SensorTypeNameToEnum(*data.sensorType);
@@ -359,7 +359,7 @@ inline TAIDB_SensorRecord::TAIDB_SensorRecord(TAIXMLSensor& data) // FUNCTION: S
 			dwStimulusTypes |= eStim;
 	}
 }
-
+// Builds the goal's settings from their XML form. Unknown sensor names are skipped.
 inline TAIDB_GoalRecord::TAIDB_GoalRecord(TAIXMLGoal& data) // FUNCTION: SHH 0x10630800
 {
 	eGoalType = TAITools::GoalTypeNameToEnum(*data.goalTypeName);
@@ -386,7 +386,7 @@ inline TAIDB_GoalRecord::TAIDB_GoalRecord(TAIXMLGoal& data) // FUNCTION: SHH 0x1
 			dSensorTypes.Add(eSensor);
 	}
 }
-
+// Builds the action set from its XML form. Unknown action names are skipped. The ID is left unset.
 inline TAIDB_ActionSetRecord::TAIDB_ActionSetRecord(TAIXMLActionSet& data) // FUNCTION: SHH 0x10630530
 {
 	actionSetName = data.setName;
@@ -398,7 +398,7 @@ inline TAIDB_ActionSetRecord::TAIDB_ActionSetRecord(TAIXMLActionSet& data) // FU
 			dActions.Add(eAction);
 	}
 }
-
+// Builds the goal set from its XML form. Unknown goal names are skipped. The ID is left unset.
 inline TAIDB_GoalSetRecord::TAIDB_GoalSetRecord(TAIXMLGoalSet& data) // FUNCTION: SHH 0x10630650
 {
 	goalSetName = data.setName;
@@ -410,7 +410,7 @@ inline TAIDB_GoalSetRecord::TAIDB_GoalSetRecord(TAIXMLGoalSet& data) // FUNCTION
 			dGoalTypes.Add(eGoal);
 	}
 }
-
+// Takes over the set's name and its activities. Unknown activity names are skipped. The ID is left unset.
 inline void TAIDB_ActivitySetRecord::InitFromXmlData(TAIXMLActivitySet& data) // FUNCTION: SHH 0x10630460
 {
 	activitySetName = data.setName;
@@ -422,7 +422,7 @@ inline void TAIDB_ActivitySetRecord::InitFromXmlData(TAIXMLActivitySet& data) //
 			dActivities.Add(eActivity);
 	}
 }
-
+// Takes over the activity's type, priority, update rate, timeout and custom fields.
 inline void TAIDB_ActivityRecord::InitFromXmlData(TAIXMLActivity& data) // FUNCTION: SHH 0x10630770
 {
 	eActivity = data.eActivity;
@@ -431,19 +431,19 @@ inline void TAIDB_ActivityRecord::InitFromXmlData(TAIXMLActivity& data) // FUNCT
 	fTimeout = data.fTimeout;
 	m_dCustomFields = data.m_dCustomFields;
 }
-
+// Starts without any flag names or barred character classes.
 inline TAIDB_NavMeshFlagsRecord::TAIDB_NavMeshFlagsRecord() // FUNCTION: SHH 0x10631160
 {
 }
 
-
+// Starts with default thresholds, squad size and path heat values, for anything the XML file leaves out.
 inline TAIDB_ConstantsRecord::TAIDB_ConstantsRecord()
 	: fPathNodeDistThreshold(30.0f), fTargetWalkableOptimizeTime(8.0f), fEasyAIBlockDelayMultiplier(1.0f),
 	  fMoveInCoverArrivalThreshold(6.0f), fSquadBoundWidth(240.0f), fSquadBoundHeight(120.0f),
 	  fPathHeatInitial(5.0f), fPathHeatDecayRate(1.0f), fDynBlocking_NodeShiftBuffer(20.0f)
 {
 }
-
+// Reads or writes an attribute set. After reading, the stance toward any class that is not listed is neutral.
 inline void TAIDB_AttributeSetRecord::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	TXMLCustomFieldContainer::XML_Serialize(f);
@@ -545,7 +545,7 @@ inline void TAIDB_AttributeSetRecord::XML_Serialize(TXMLPropertyFormatter& f)
 		}
 	}
 }
-
+// Reads or writes the constants. Reading also rebuilds the lists of interest point and aggression names.
 inline void TAIDB_ConstantsRecord::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	TXMLCustomFieldContainer::XML_Serialize(f);
@@ -570,17 +570,17 @@ inline void TAIDB_ConstantsRecord::XML_Serialize(TXMLPropertyFormatter& f)
 			m_dAggressionLevels.Add(dAggrList.At(i).aggressionLevelName);
 	}
 }
-
+// Returns the names of the interest point types.
 inline const TArray<TIDString>& TAIDB_ConstantsRecord::GetInterestPointTypes()
 {
 	return m_dInterestPointTypes;
 }
-
+// Builds the activity's settings from their XML form.
 inline TAIDB_ActivityRecord::TAIDB_ActivityRecord(TAIXMLActivity& data)
 {
 	InitFromXmlData(data);
 }
-
+// Returns the AI database. The first call creates it, still without any data.
 inline TAIDatabaseMgr* TAIDatabaseMgr::GetInstance() // FUNCTION: SHH 0x101587e0
 {
 	if (!s_pDBMGR)
@@ -591,13 +591,13 @@ inline TAIDatabaseMgr* TAIDatabaseMgr::GetInstance() // FUNCTION: SHH 0x101587e0
 	}
 	return s_pDBMGR;
 }
-
+// Deletes the AI database, if there is one.
 inline void TAIDatabaseMgr::Destroy() // FUNCTION: SHH 0x10606960
 {
 	if (s_pDBMGR)
 		delete s_pDBMGR;
 }
-
+// These return how many types of each kind the game had at the last LoadAIData(); unset before that.
 inline int TAIDatabaseMgr::GetNumActions() { return m_nNumActions; }
 inline int TAIDatabaseMgr::GetNumSensors() { return m_nNumSensors; }
 inline int TAIDatabaseMgr::GetNumGoals() { return m_nNumGoals; }
@@ -668,9 +668,9 @@ inline int TAIDatabaseMgr::GetNumActivities() { return m_nNumActivities; }
 
 
 
-
-
-
+// Reads or writes the face flags, the edge flags and the barred character classes. Reading adds the flag names
+// to the existing lists. Barring any class also bars class 0, because Set() takes its second argument as
+// another bit to set.
 inline void TAIDB_NavMeshFlagsRecord::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10667ea0
 {
 	TXMLCustomFieldContainer::XML_Serialize(f);
@@ -900,7 +900,7 @@ inline void TAIDB_NavMeshFlagsRecord::XML_Serialize(TXMLPropertyFormatter& f) //
 
 
 
-
+// Returns the AI constants. They must have been loaded: a missing record asserts and gives NULL.
 inline TAIDB_ConstantsRecord* TAIDatabaseMgr::GetConstantsRecord() { ASSERTMSG(m_pConstantsRecord, "AIDatabase constants record has not been loaded or found."); return m_pConstantsRecord; } // FUNCTION: SHH 0x101978a0
 inline TAIDB_NavMeshFlagsRecord* TAIDatabaseMgr::GetNavMeshFlagsRecord() { ASSERTMSG(m_pNavMeshFlagsRecord, "AIDatabase navmesh record has not been loaded or found."); return m_pNavMeshFlagsRecord; } // FUNCTION: SHH 0x106c68f0
 

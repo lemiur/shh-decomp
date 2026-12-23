@@ -3,7 +3,7 @@
 #include "StdFile.h"
 #include "StdFileName.h"
 #include <string.h>
-
+// Returns the first position that holds one of the given characters, or the end of the text.
 const char* FindNextOf(const char* pszData, const char* pszSearchFor) // FUNCTION: SHH 0x100bc150
 {
 	const unsigned int nSearch = strlen(pszSearchFor) + 1;
@@ -45,7 +45,7 @@ TTextReaderParams::TTextReaderParams(const char* pszSeparators, const char* pszD
 
 	strFullSet = strSeparators + strDelimiters + strWhitespace + strCommentors + TString("\n\r");
 }
-
+// Nothing to release beyond the members.
 TTextReaderParams::~TTextReaderParams() // FUNCTION: SHH 0x100bc3a0
 {
 }
@@ -53,15 +53,15 @@ TTextReaderParams::~TTextReaderParams() // FUNCTION: SHH 0x100bc3a0
 
 
 
-
+// Starts as a line without any strings.
 TTextReader::TTextLine::TTextLine() // FUNCTION: SHH 0x100bc440
 {
 	indexFirstString = 0;
 	indexStringCount = 0;
 }
 
-
-
+// Reads a whole file and splits it into lines and strings. If the file is missing or empty, the reader stays
+// empty and m_dErrors says why.
 TTextReader::TTextReader(const TFileName& strFilename, const TTextReaderParams& aParams) // FUNCTION: SHH 0x100bdc60
 {
 	Zero();
@@ -107,7 +107,7 @@ TTextReader::TTextReader(const TFileName& strFilename, const TTextReaderParams& 
 
 
 
-
+// Reads length bytes from an archive and splits them into lines and strings.
 TTextReader::TTextReader(TArchive& archive, unsigned int length, const TTextReaderParams& aParams) // FUNCTION: SHH 0x100bde50
 {
 	Zero();
@@ -135,8 +135,8 @@ TTextReader::TTextReader(TArchive& archive, unsigned int length, const TTextRead
 
 
 
-
-
+// Splits a text that is already in memory. The text must end with a 0; nBytes only sets the size of the work
+// buffer.
 TTextReader::TTextReader(const char* pszBuffer, unsigned int nBytes, const TTextReaderParams& aParams) // FUNCTION: SHH 0x100bdf60
 {
 	Zero();
@@ -149,12 +149,12 @@ TTextReader::TTextReader(const char* pszBuffer, unsigned int nBytes, const TText
 
 
 
-
+// Frees the lines and strings.
 TTextReader::~TTextReader() // FUNCTION: SHH 0x100bd260
 {
 	UnInit();
 }
-
+// Frees the lines and strings and leaves the reader empty.
 void TTextReader::UnInit() // FUNCTION: SHH 0x100bd0f0
 {
 	if (dLine)
@@ -168,7 +168,7 @@ void TTextReader::UnInit() // FUNCTION: SHH 0x100bd0f0
 
 
 
-
+// Puts all members into the empty state without freeing the buffers they point to.
 void TTextReader::Zero() // FUNCTION: SHH 0x100bcf80
 {
 	nLines = 0;
@@ -186,7 +186,7 @@ void TTextReader::Zero() // FUNCTION: SHH 0x100bcf80
 	m_pTextLineArray = 0;
 }
 
-
+// Splits the text and copies the lines and strings into arrays of the right size. False if there were errors.
 bool TTextReader::Init(const char* pszBuffer, unsigned int nBytes) // FUNCTION: SHH 0x100bd8b0
 {
 	delete pBuffer; // The original releases the previous buffer with scalar delete.
@@ -283,8 +283,8 @@ bool TTextReader::Init(const char* pszBuffer, unsigned int nBytes) // FUNCTION: 
 
 
 
-
-
+// Takes the next piece from the text: a line end, a separator, a comment (which is skipped), a quoted string or
+// a word. Moves the position behind it and returns false at the end of the text.
 bool TTextReader::MainSearch(const char*& pszCurrentPos) // FUNCTION: SHH 0x100bd640
 {
 	bool bContinue = true;
@@ -392,8 +392,8 @@ bool TTextReader::MainSearch(const char*& pszCurrentPos) // FUNCTION: SHH 0x100b
 
 
 
-
-
+// Adds the text up to the closing delimiter as one string, even if it contains separators. If the line ends
+// first, it reports an error and keeps what it has.
 void TTextReader::DelimiterSearch(char cDelimiter, const char*& pszCurrentPos) // FUNCTION: SHH 0x100bd500
 {
 	char pszSearchFor[] = " \n\r";
@@ -428,14 +428,14 @@ void TTextReader::DelimiterSearch(char cDelimiter, const char*& pszCurrentPos) /
 
 
 
-
+// Starts a new line; the strings that follow belong to it.
 void TTextReader::NewLine() // FUNCTION: SHH 0x100bd440
 {
 	TTextLine dummy;
 	m_pTextLineArray->Push(dummy);
 }
 
-
+// Adds a string to the current line, in lower case if the settings ask for that.
 void TTextReader::AddString(const char* pszNewString, unsigned int nBytes) // FUNCTION: SHH 0x100bd2d0
 {
 	if (m_pParams->bConvertToLowerCase)
@@ -471,20 +471,20 @@ void TTextReader::AddString(const char* pszNewString, unsigned int nBytes) // FU
 
 
 
-
+// Stores an error message with the prefix "TTextReader : ".
 void TTextReader::AddError(const TString& strError) // FUNCTION: SHH 0x100bd470
 {
 	TString str("TTextReader : ");
 	str += strError;
 	m_dErrors.Push(str);
 }
-
+// Returns a string by its position in the whole text. The index must be valid.
 const char* TTextReader::GetString(unsigned int nIndex) const // FUNCTION: SHH 0x100bc460
 {
 	ASSERTMSG(nIndex < nStrings, TString((char*)"TTextReader::GetString being passed an index %d, and this is out of bounds (%d strings)", nIndex, nStrings));
 	return pBuffer + dIndexArray[nIndex];
 }
-
+// Returns one string of a line, or null if there is no such line or no such string in it.
 const char* TTextReader::GetLineString(unsigned int nLine, unsigned int nString) const // FUNCTION: SHH 0x100bc570
 {
 	const char* pString = 0;
@@ -500,7 +500,7 @@ const char* TTextReader::GetLineString(unsigned int nLine, unsigned int nString)
 
 
 
-
+// Returns the number of strings in a line, or 0 if there is no such line.
 int TTextReader::GetLineStringCount(unsigned int nLine) // FUNCTION: SHH 0x100bc5b0
 {
 	if (nLine >= nLines)
@@ -508,7 +508,7 @@ int TTextReader::GetLineStringCount(unsigned int nLine) // FUNCTION: SHH 0x100bc
 	return dLine[nLine].indexStringCount;
 }
 
-
+// Writes all strings, in quotes, and then the errors to a file. There are no line breaks between them.
 void TTextReader::Dump(const TFileName& pfnFileOut) const // FUNCTION: SHH 0x100bc9f0
 {
 	if (StdFile::Exists(pfnFileOut.GetFilePath(KEEP_EXT), false))

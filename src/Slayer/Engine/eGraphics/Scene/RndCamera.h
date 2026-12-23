@@ -3,7 +3,7 @@
 
 #include "scene/RndConvexHull.h"
 #include "../../../Standard/StdMathMatrix.h"
-
+// A set of 128 bits, one per camera ID, that records which cameras or agents have accepted an object.
 struct TRndSMData
 {
 private:
@@ -40,16 +40,16 @@ public:
 		m_current[index] |= 1U << shift;
 	}
 };
-
+// Leaves the bits uninitialised.
 inline TRndSMData::TRndSMData()
 {
 }
-
+// Sets all four words to the given flag value.
 inline TRndSMData::TRndSMData(unsigned int flag)
 {
 	SetBits(flag);
 }
-
+// Adds all bits of the mask.
 inline TRndSMData& TRndSMData::operator|=(const TRndSMData& mask) // FUNCTION: SHH 0x110de330
 {
 	m_current[0] |= mask.m_current[0];
@@ -58,13 +58,13 @@ inline TRndSMData& TRndSMData::operator|=(const TRndSMData& mask) // FUNCTION: S
 	m_current[3] |= mask.m_current[3];
 	return *this;
 }
-
+// Returns nonzero if the two sets share at least one bit.
 inline unsigned int TRndSMData::operator&(const TRndSMData& mask) const // FUNCTION: SHH 0x1110d9c0
 {
 	return (m_current[0] & mask.m_current[0]) | (m_current[1] & mask.m_current[1]) |
 		(m_current[2] & mask.m_current[2]) | (m_current[3] & mask.m_current[3]);
 }
-
+// Removes the bits of the mask, unlike a normal &=, which would keep them.
 inline TRndSMData& TRndSMData::operator&=(const TRndSMData& mask) // FUNCTION: SHH 0x1110da20
 {
 	// This overload clears the mask's bits.
@@ -74,7 +74,7 @@ inline TRndSMData& TRndSMData::operator&=(const TRndSMData& mask) // FUNCTION: S
 	m_current[3] &= ~mask.m_current[3];
 	return *this;
 }
-
+// A camera's lens settings: field of view in radians, height over width, clip distances and depth range.
 struct TRndProjection
 {
 	float m_fov;
@@ -202,18 +202,18 @@ public:
 	ePlaneClipTest GetLocalBoxVisibility(const TMatrix4&, const TBoundBox&);
 	ePlaneClipTest GetLocalBoxVisibility(const TMatrix4&, const TBoundBox&, unsigned char&);
 };
-
+// Adds bits to the first word only, that is for the first 32 cameras.
 inline TRndSMData& TRndSMData::operator|=(unsigned int flag)
 {
 	m_current[0] |= flag;
 	return *this;
 }
-
+// Tests bits of the first word only.
 inline unsigned int TRndSMData::operator&(unsigned int flag) const
 {
 	return m_current[0] & flag;
 }
-
+// Keeps only the given bits of the first word. The overload that takes a mask removes bits instead.
 inline TRndSMData& TRndSMData::operator&=(unsigned int flag)
 {
 	m_current[0] &= flag;

@@ -9,7 +9,7 @@ INSTANCE_IMPLEMENT(IPhysicsEnabler, IEntity) // FUNCTION: SHH 0x10309b10 // FUNC
 IPhysicsEnabler::IPhysicsEnabler() : m_initiallyEnabled(true) // FUNCTION: SHH 0x10309b90
 {
 }
-
+// Exposes the entities whose collision this object switches, and whether it is on when the level starts.
 void IPhysicsEnabler::Prop_Serialize() // FUNCTION: SHH 0x10309c00
 {
 	Parent::Prop_Serialize();
@@ -52,7 +52,7 @@ IRigidBodyRadialImpulse::IRigidBodyRadialImpulse() : m_strength(4000.0f), m_radi
 
 	m_CollisionFlags = 0x6001c;
 }
-
+// Exposes strength, radius and what blocks the push; neither of the two yes/no options has any effect.
 void IRigidBodyRadialImpulse::Prop_Serialize() // FUNCTION: SHH 0x1030a1d0
 {
 	Parent::Prop_Serialize();
@@ -76,13 +76,13 @@ void IRigidBodyRadialImpulse::Prop_Serialize() // FUNCTION: SHH 0x1030a1d0
 
 	GetClassScriptDef()->Prop_AddFlg_End();
 }
-
+// Draws the impulse icon and a red sphere with the impulse radius in the editor.
 void IRigidBodyRadialImpulse::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& renderList) // FUNCTION: SHH 0x1030a4a0
 {
 	renderList.Add(new TInstRenderDataSprite("p_radialimpulse", 32.0f));
 	renderList.Add(new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_radius, TRGB(1.0f, 0.0f, 0.0f)));
 }
-
+// Creates a sphere that pushes the objects it touches if nothing is in the way; the next Tick removes it.
 void IRigidBodyRadialImpulse::Trigger() // FUNCTION: SHH 0x1030a710
 {
 	physics::InitPhysics(this);
@@ -92,7 +92,7 @@ void IRigidBodyRadialImpulse::Trigger() // FUNCTION: SHH 0x1030a710
 	m_sphere->Enable();
 	m_triggered = true;
 }
-
+// Pushes the touched object away from the centre unless something else blocks the line between them.
 void IRigidBodyRadialImpulse::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1030a830
 {
 
@@ -115,7 +115,7 @@ void IRigidBodyRadialImpulse::Event_Touch(const TEventParams_Touch& params) // F
 	TVector impulseVec = Normal(p2 - p1) * m_strength;
 	physics::sim::ApplyPointImpulse(params.m_pObject, impulseVec, p2);
 }
-
+// Removes the sphere on the first Tick after Trigger.
 void IRigidBodyRadialImpulse::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1030aad0
 {
 	if (m_triggered)
@@ -131,7 +131,7 @@ IRigidBodyLineImpulse::IRigidBodyLineImpulse() : m_strength(4000.0f), m_range(25
 {
 
 }
-
+// Exposes strength, range, where the push is applied, and which types of collision the line can hit.
 void IRigidBodyLineImpulse::Prop_Serialize() // FUNCTION: SHH 0x1030ac00
 {
 	Parent::Prop_Serialize();
@@ -154,13 +154,13 @@ void IRigidBodyLineImpulse::Prop_Serialize() // FUNCTION: SHH 0x1030ac00
 
 	GetClassScriptDef()->Prop_AddFlg_End();
 }
-
+// Draws the impulse icon and a line along the Z axis, as long as the range, in the editor.
 void IRigidBodyLineImpulse::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& renderList) // FUNCTION: SHH 0x1030aeb0
 {
 	renderList.Add(new TInstRenderDataSprite("p_lineimpulse", 32.0f));
 	renderList.Add(new TInstRenderDataLine(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, 0.0f, m_range)));
 }
-
+// Traces a line along the Z axis and pushes the object it hits, at the hit point or at its origin.
 void IRigidBodyLineImpulse::Trigger() // FUNCTION: SHH 0x1030b100
 {
 
@@ -179,19 +179,19 @@ void IRigidBodyLineImpulse::Trigger() // FUNCTION: SHH 0x1030b100
 }
 
 INSTANCE_IMPLEMENT(IRigidBodyObjectImpulse, IEntity) // FUNCTION: SHH 0x1030b280 // FUNCTION: SHH 0x1030b290 // FUNCTION: SHH 0x1030b2a0 // FUNCTION: SHH 0x1030b2b0 // FUNCTION: SHH 0x1030b2c0
-
+// Starts with strength 0 and no objects, so it pushes nothing until the level sets both.
 IRigidBodyObjectImpulse::IRigidBodyObjectImpulse() : m_strength(0.0f) // FUNCTION: SHH 0x1030b300
 {
 	m_dpObjects.Clear();
 }
-
+// Exposes the objects to push and the strength; a negative strength pulls them towards this entity.
 void IRigidBodyObjectImpulse::Prop_Serialize() // FUNCTION: SHH 0x1030b390
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddInstPtrList("Hit Object", m_dpObjects, 256, 0)->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddFlt("Strength", m_strength, 0, -1.0e38f, 1.0e38f);
 }
-
+// Draws the impulse icon and a red link to each object to push in the editor.
 void IRigidBodyObjectImpulse::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& renderList) // FUNCTION: SHH 0x1030b410
 {
 	renderList.Add(new TInstRenderDataSprite("p_lineimpulse", 32.0f));
@@ -201,7 +201,7 @@ void IRigidBodyObjectImpulse::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& re
 	}
 	Parent::SlayEd_QueryDrawInfo(renderList);
 }
-
+// Pushes each listed object straight away from this entity, equally hard at any distance.
 void IRigidBodyObjectImpulse::Trigger() // FUNCTION: SHH 0x1030b680
 {
 	Parent::Trigger();

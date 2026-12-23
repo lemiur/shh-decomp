@@ -44,7 +44,7 @@ struct XAUDIO2_DEVICE_DETAILS
 	XAUDIO2_DEVICE_ROLE Role;
 	WAVEFORMATEXTENSIBLE OutputFormat;
 };
-
+// Describes one block of sound that is queued on a source voice.
 struct XAUDIO2_BUFFER
 {
 	UINT32 Flags;
@@ -57,7 +57,7 @@ struct XAUDIO2_BUFFER
 	UINT32 LoopCount;
 	void* pContext;
 };
-
+// Load, latency and glitch counters that the audio engine reports.
 struct XAUDIO2_PERFORMANCE_DATA
 {
 	UINT64 AudioCyclesSinceLastQuery;
@@ -87,7 +87,7 @@ struct XAUDIO2_DEBUG_CONFIGURATION;
 struct IXAudio2EngineCallback;
 struct IXAudio2SubmixVoice;
 struct IXAudio2MasteringVoice;
-
+// What all XAudio2 voices have in common: volume, output routing, effects and filter.
 struct __declspec(novtable) IXAudio2Voice
 {
 	virtual void STDMETHODCALLTYPE GetVoiceDetails(XAUDIO2_VOICE_DETAILS* details) = 0;
@@ -108,7 +108,7 @@ struct __declspec(novtable) IXAudio2Voice
 	virtual void STDMETHODCALLTYPE GetOutputMatrix(IXAudio2Voice* destination, UINT32 sourceChannels, UINT32 destinationChannels, float* matrix) = 0;
 	virtual void STDMETHODCALLTYPE DestroyVoice() = 0;
 };
-
+// A voice that plays the buffers of sound that the program submits to it.
 struct __declspec(novtable) IXAudio2SourceVoice : public IXAudio2Voice
 {
 	virtual HRESULT STDMETHODCALLTYPE Start(UINT32 flags, UINT32 operationSet) = 0;
@@ -121,7 +121,7 @@ struct __declspec(novtable) IXAudio2SourceVoice : public IXAudio2Voice
 	virtual HRESULT STDMETHODCALLTYPE SetFrequencyRatio(float ratio, UINT32 operationSet) = 0;
 	virtual void STDMETHODCALLTYPE GetFrequencyRatio(float* ratio) = 0;
 };
-
+// Notifications from a voice, such as the end of a buffer; the program implements this interface.
 struct __declspec(novtable) IXAudio2VoiceCallback
 {
 	virtual void STDMETHODCALLTYPE OnVoiceProcessingPassStart(UINT32 bytesRequired) = 0;
@@ -132,7 +132,7 @@ struct __declspec(novtable) IXAudio2VoiceCallback
 	virtual void STDMETHODCALLTYPE OnLoopEnd(void* context) = 0;
 	virtual void STDMETHODCALLTYPE OnVoiceError(void* context, HRESULT error) = 0;
 };
-
+// The XAudio2 engine: lists the audio devices and creates voices.
 struct __declspec(novtable) IXAudio2 : public IUnknown
 {
 	virtual HRESULT STDMETHODCALLTYPE GetDeviceCount(UINT32* count) = 0;
@@ -149,7 +149,7 @@ struct __declspec(novtable) IXAudio2 : public IUnknown
 	virtual void STDMETHODCALLTYPE GetPerformanceData(XAUDIO2_PERFORMANCE_DATA* data) = 0;
 	virtual void STDMETHODCALLTYPE SetDebugConfiguration(const XAUDIO2_DEBUG_CONFIGURATION* config, void* reserved) = 0;
 };
-
+// Creates and initializes the XAudio2 engine through COM; the debug flag selects the debug version.
 inline HRESULT XAudio2Create(IXAudio2** ppXAudio2, UINT32 flags, XAUDIO2_PROCESSOR processor) // FUNCTION: SHH 0x10c7f270
 {
 	IXAudio2* audio;

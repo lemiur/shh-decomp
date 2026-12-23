@@ -9,7 +9,7 @@
 
 
 
-
+// Fills pLen bytes with a value. Null pointers assert, unless pLen is 0.
 void MemSet(void* pDst, int pData, unsigned int pLen) // FUNCTION: SHH 0x100fac80
 {
 	if (!pLen)
@@ -69,7 +69,7 @@ void MemSet(void* pDst, int pData, unsigned int pLen) // FUNCTION: SHH 0x100fac8
 
 
 }
-
+// Fills numShorts 16-bit values. Its alignment test is the wrong way round, which only costs speed.
 void MemSet2(void* pDst, unsigned short sData, unsigned int numShorts) // FUNCTION: SHH 0x100face0 // ORIGINAL-ASM: original PC inline __asm paired-short fill loop (checked __stosw and C under /Od /Ob1: __stosw emits rep stosw; retail manually pushes/pops ecx/eax/edx, emits redundant xor eax,eax, test edx,2/jnz bug, and 1-byte dec ecx loop; X360 skips lines 84-128 to a C loop); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	if (!numShorts)
@@ -133,7 +133,7 @@ Done:
 
 
 
-
+// Fills numLongs 32-bit values, counted in values and not in bytes. A null pointer asserts and is left alone.
 void MemSet4(void* pDst, unsigned int data, unsigned int numLongs) // FUNCTION: SHH 0x100fae00 // ORIGINAL-ASM: original PC inline __asm dword fill loop (checked __stosd and C under /Od /Ob1: __stosd emits rep stosd; retail manually pushes/pops eax/ecx/edx and runs a 1-byte dec ecx register loop; X360 skips lines 147-166 to a C loop); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	if (!numLongs)
@@ -170,7 +170,7 @@ FillLongs:
 
 
 
-
+// Version for a signed value; pLen also counts 32-bit values, not bytes.
 void MemSet4(void* pDst, int pData, unsigned int pLen) // FUNCTION: SHH 0x100faef0
 {
 	if (!pLen)
@@ -181,7 +181,7 @@ void MemSet4(void* pDst, int pData, unsigned int pLen) // FUNCTION: SHH 0x100fae
 }
 
 
-
+// Copies pLen bytes between blocks that don't overlap. Null pointers assert and nothing is copied.
 void MemCpy(void* pDst, const void* pSrc, unsigned int pLen) // FUNCTION: SHH 0x100faf50
 {
 
@@ -223,7 +223,7 @@ void MemCpy(void* pDst, const void* pSrc, unsigned int pLen) // FUNCTION: SHH 0x
 }
 
 
-
+// Copies pLen bytes between blocks that may overlap. Null pointers assert and nothing is copied.
 void MemMove(void* pDst, const void* pSrc, unsigned int pLen) // FUNCTION: SHH 0x100fafc0
 {
 	if (pLen > 1000000) {
@@ -274,7 +274,7 @@ void StrNCpy(char* pDst, const char* pSrc, unsigned int len) // FUNCTION: SHH 0x
 		strncpy(pDst, pSrc, len);
 }
 
-
+// Appends a string; pDst must have room for it. Null pointers assert and nothing is copied.
 void StrCat(char* pDst, const char* pSrc) // FUNCTION: SHH 0x100fb310
 {
 	ASSERT(pSrc && pDst);
@@ -325,7 +325,7 @@ char* StrStr(const char* fullString, const char* containedString) // FUNCTION: S
 	ASSERT(fullString && containedString);
 	return const_cast<char*>(strstr(fullString, containedString));
 }
-
+// Finds a string within another one, ignoring case. Returns null when it is not there.
 char* StrIStr(const char* fullString, const char* containedString) // FUNCTION: SHH 0x100fb630
 {
 	ASSERT(fullString && containedString);
@@ -341,34 +341,34 @@ char* StrIStr(const char* fullString, const char* containedString) // FUNCTION: 
 	return 0;
 
 }
-
+// Returns the first occurrence of a character, or null. Searching for 0 finds the end of the string.
 char* StrChr(const char* ps1, int ch) // FUNCTION: SHH 0x100fb710
 {
 	ASSERT(ps1);
 	return const_cast<char*>(strchr(ps1, ch));
 }
-
+// Returns the last occurrence of a character, or null.
 char* StrRChr(const char* ps1, int ch) // FUNCTION: SHH 0x100fb760
 {
 	ASSERT(ps1);
 	return const_cast<char*>(strrchr(ps1, ch));
 }
-
+// Returns true for the digits 0 to 9.
 bool IsDigit(char c) // FUNCTION: SHH 0x100fb7b0
 {
 	return c >= '0' && c <= '9';
 }
-
+// Returns true for the letters a to z and A to Z; accented letters don't count.
 bool IsAlpha(char c) // FUNCTION: SHH 0x100fb7e0
 {
 	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
 }
-
+// Returns true for the letters a to z and A to Z and the digits 0 to 9.
 bool IsAlphaNumeric(char c) // FUNCTION: SHH 0x100fb820
 {
 	return IsDigit(c) || IsAlpha(c);
 }
-
+// Returns a pointer to the first character that is not a space. Tabs are kept, and nothing is copied.
 char* StripLeadingSpaces(const char* pSrc) // FUNCTION: SHH 0x100fb870
 {
 	ASSERT(pSrc);

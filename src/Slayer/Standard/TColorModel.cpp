@@ -1,58 +1,58 @@
 #include "TColorModel.h"
 #include "StdArchive.h"
 #include <exception>
-
+// Starts as plain white.
 TColorModel::TColorModel() // FUNCTION: SHH 0x100be030
 {
 	Clear(TColor::White());
 }
-
+// Nothing to release beyond the members.
 TColorModel::~TColorModel() // FUNCTION: SHH 0x100be080
 {
 }
-
+// Starts with a single color, given as red, green and blue from 0 to 1.
 TColorModel::TColorModel(float fRed, float fGreen, float fBlue) // FUNCTION: SHH 0x100be090
 {
 	Set(fRed, fGreen, fBlue);
 }
-
+// Starts with a single color; its alpha is ignored.
 TColorModel::TColorModel(const TColor& aColor) // FUNCTION: SHH 0x100be0f0
 {
 	Clear(aColor);
 }
 
-
+// Starts with a single color, given as floating point red, green and blue.
 TColorModel::TColorModel(const TRGB& aColor) // FUNCTION: SHH 0x100be140
 {
 	Set(aColor);
 }
-
+// Starts with a single color, given as floating point values; its alpha is ignored.
 TColorModel::TColorModel(const TRGBA& aColor) // FUNCTION: SHH 0x100be190
 {
 	Set(aColor);
 }
-
+// Replaces the whole gradient with a single color; its alpha is ignored.
 void TColorModel::Set(const TColor& aColor) // FUNCTION: SHH 0x100be1e0
 {
 	Clear(aColor);
 }
 
-
+// Replaces the whole gradient with a single color, given as red, green and blue from 0 to 1.
 void TColorModel::Set(float fRed, float fGreen, float fBlue) // FUNCTION: SHH 0x100be200
 {
 	Clear(TColor(TRGB(fRed, fGreen, fBlue)));
 }
-
+// Replaces the whole gradient with a single color in floating point form.
 void TColorModel::Set(const TRGB& aColor) // FUNCTION: SHH 0x100be250
 {
 	Clear(TColor(aColor));
 }
-
+// Replaces the whole gradient with a single color in floating point form, without its alpha.
 void TColorModel::Set(const TRGBA& aColor) // FUNCTION: SHH 0x100be280
 {
 	Clear(TColor(aColor));
 }
-
+// Replaces the gradient with one color at position 255 and sets the unused entries to white.
 void TColorModel::Clear(const TColor& aColor) // FUNCTION: SHH 0x100be2b0
 {
 	m_nCount = 1;
@@ -63,7 +63,7 @@ void TColorModel::Clear(const TColor& aColor) // FUNCTION: SHH 0x100be2b0
 		m_aColorList[i] = TColor::White();
 
 }
-
+// Inserts a color at position aPos (0 to 255) if fewer than 6 are there. Always returns false.
 bool TColorModel::Add(const TColor& rgbColor, const unsigned char aPos) // FUNCTION: SHH 0x100be310
 {
 	// The original reports failure even after inserting the color.
@@ -98,7 +98,7 @@ bool TColorModel::Add(const TColor& rgbColor, const unsigned char aPos) // FUNCT
 
 
 }
-
+// Removes a color and moves later ones up. The count stays the same, so an unused white entry joins the end.
 bool TColorModel::Delete(int nIndex) // FUNCTION: SHH 0x100be3e0
 {
 	// The original leaves m_nCount unchanged after shifting the colors.
@@ -113,7 +113,7 @@ bool TColorModel::Delete(int nIndex) // FUNCTION: SHH 0x100be3e0
 	return bSuccess;
 
 }
-
+// Reads color number nIndex, with its position as alpha. Returns false if there is no such color.
 bool TColorModel::Get(int nIndex, TColor& aColor) const // FUNCTION: SHH 0x100be450
 {
 	bool bSuccess = false;
@@ -124,7 +124,7 @@ bool TColorModel::Get(int nIndex, TColor& aColor) const // FUNCTION: SHH 0x100be
 	}
 	return bSuccess;
 }
-
+// Reads the color that lies exactly at position aPos (0 to 255). Returns false if there is none.
 bool TColorModel::GetAt(unsigned char aPos, TColor& aColor) const // FUNCTION: SHH 0x100be490
 {
 	bool bSuccess = false;
@@ -139,7 +139,7 @@ bool TColorModel::GetAt(unsigned char aPos, TColor& aColor) const // FUNCTION: S
 	}
 	return bSuccess;
 }
-
+// Returns true if no color lies at this position yet. It does not check whether there is room for another.
 bool TColorModel::CanAdd(unsigned char nIndex) // FUNCTION: SHH 0x100be4f0
 {
 	bool bSuccess = true;
@@ -153,7 +153,7 @@ bool TColorModel::CanAdd(unsigned char nIndex) // FUNCTION: SHH 0x100be4f0
 
 }
 
-
+// Mixes the color at a position from 0 to 1. Outside the first and last color, the nearest one is used.
 bool TColorModel::GetColorAt(float fPosition, TRGBA& rgbColor) // FUNCTION: SHH 0x100be540
 {
 	struct TInline
@@ -211,7 +211,7 @@ bool TColorModel::GetColorAt(float fPosition, TRGBA& rgbColor) // FUNCTION: SHH 
 
 
 
-
+// Returns true if both gradients have the same colors at the same positions.
 bool TColorModel::operator==(const TColorModel& aColorModel) // FUNCTION: SHH 0x100be850
 {
 	bool bEqual = m_nCount == aColorModel.m_nCount;
@@ -230,7 +230,7 @@ bool TColorModel::operator==(const TColorModel& aColorModel) // FUNCTION: SHH 0x
 
 
 }
-
+// Reads or writes the number of colors and then the colors in use.
 TArchive& operator<<(TArchive& aArchive, TColorModel& aColorModel) // FUNCTION: SHH 0x100be8d0
 {
 	aArchive << aColorModel.m_nCount;

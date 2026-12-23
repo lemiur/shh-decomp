@@ -75,7 +75,7 @@ struct TRndSortingGroupMask
 	}
 };
 static TRndSortingGroupMask s_sortGroupMask; // GLOBAL: SHH 0x11e57de8
-
+// Starts the band empty; a band with a higher bias is drawn earlier.
 inline void TRndSortBand::Init(unsigned int bias)
 {
 	m_bias = bias;
@@ -94,7 +94,7 @@ inline void TRndSortNodeBias::operator+=(unsigned char group)
 }
 
 static unsigned int s_lightingFlags; // GLOBAL: SHH 0x11e57c88
-
+// Geometry pieces of one model with consecutive index ranges, drawn in one call in a depth or shadow pass.
 struct TRndConcatenatedGeometry : public TRndGeometry
 {
 	TRndConcatenatedGeometry(TRndRenderable* pRenderable, TRndGeometry* pGeometry) // FUNCTION: SHH 0x1113e820
@@ -144,7 +144,7 @@ struct TRndConcatenatedGeometry : public TRndGeometry
 
 
 static TRndSMData s_globalVisibility; // GLOBAL: SHH 0x11e57cb0
-
+// Starts an empty group for one material; its list link comes from the frame's stack memory.
 inline void TRndSortNodeCategorized::Init(TRndMaterial* pMaterial) // FUNCTION: SHH 0x1113e780
 {
 	TRndSceneLink* pLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
@@ -323,7 +323,7 @@ TRndSortingAgent::TRndSortingAgent() // FUNCTION: SHH 0x111393f0
 
 
 
-
+// The last agent frees the sorting buffers that all agents share.
 TRndSortingAgent::~TRndSortingAgent() // FUNCTION: SHH 0x111397b0
 {
 	if (--s_refCounter == 0)
@@ -336,7 +336,7 @@ TRndSortingAgent::~TRndSortingAgent() // FUNCTION: SHH 0x111397b0
 
 }
 
-
+// Fills the render lists with the translucent objects, back to front in a color pass; skips light passes.
 void TRndSortingAgent::SortTransparencies() // FUNCTION: SHH 0x11139840
 {
 	if (!m_pCurrentLight)
@@ -524,7 +524,7 @@ void TRndSortingAgent::SortTransparencies() // FUNCTION: SHH 0x11139840
 
 }
 
-
+// Moves each light batch's opaque objects to the render lists, grouped by material if hint flag 8 is set.
 void TRndSortingAgent::SortOpaques() // FUNCTION: SHH 0x11139c20
 {
 	if (m_executionHintFlags & 8)
@@ -681,9 +681,9 @@ void TRndSortingAgent::SortOpaques() // FUNCTION: SHH 0x11139c20
 
 
 
-
-
-
+// Turns the collected pieces of geometry into draw entries for the depth pre-pass or shadow map. Pieces with
+// the same vertex offset whose index ranges follow each other are merged into one draw call; skinned pieces,
+// and pieces with state flag 0x200, always stay separate.
 void TRndSortingAgent::AddPreviousBatchToRenderList() // FUNCTION: SHH 0x11139fa0
 {
 	struct TTmpBatchStuff
@@ -829,7 +829,7 @@ void TRndSortingAgent::AddPreviousBatchToRenderList() // FUNCTION: SHH 0x11139fa
 
 }
 
-
+// Adds a piece to the triangle list or triangle strip batch, ordered by where its index range starts.
 inline void TRndConcatBatch::AddMaterialAndGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry) // FUNCTION: SHH 0x1113f360
 {
 	TRndGeometryBatch** ppBatch = pGeometry->m_primitiveType == D3DPT_TRIANGLELIST ? &m_pTriListGeomBatch : &m_pTriStrippedGeomBatch;
@@ -862,7 +862,7 @@ inline void TRndConcatBatch::AddMaterialAndGeometry(TRndMaterial* pMaterial, TRn
 
 }
 
-
+// Adds a piece to the current batch, which is closed first if the model or the vertex buffer changes.
 inline void TRndSortingAgent::AddConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry) // FUNCTION: SHH 0x1113f2d0
 {
 	const TRndDynamicRenderable* pTransformParent = pRenderable->m_pTransformParent;
@@ -879,7 +879,7 @@ inline void TRndSortingAgent::AddConcatenatedGeometry(TRndMaterial* pMaterial, T
 
 }
 
-
+// Adds a piece to the depth or shadow pass: merged if its material is opaque, separately if alpha-tested.
 inline void TRndSortingAgent::ProcessConcatenatedGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndGeometry* pGeometry, TRndSceneList* pRenderListTranslucent) // FUNCTION: SHH 0x1113f1a0
 {
 	if ((m_executionHintFlags & 0x8000) && !pMaterial->PreProcessVisualHints(pRenderable))
@@ -1035,7 +1035,7 @@ inline void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRende
 	}
 }
 #include "Geometry/RndImm.h"
-
+// Sorts a mesh that was built at run time into the render lists, and lights it if it receives light.
 void TRndSortingAgent::ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // FUNCTION: SHH 0x1113a2b0
 {
 	TRndImmGeometry* pGeometry = static_cast<TRndImmGeometry*>(pRenderable);
@@ -1066,7 +1066,7 @@ void TRndSortingAgent::ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSce
 
 }
 
-
+// Sorts an instance of a run-time mesh into the render lists; only per-pixel lights are applied to it.
 void TRndSortingAgent::ProcessIMMInstanceMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // FUNCTION: SHH 0x1113a660
 {
 	TRndInstancedImmGeometry* pInstance = static_cast<TRndInstancedImmGeometry*>(pRenderable);
@@ -1137,7 +1137,7 @@ void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, T
 	}
 }
 
-
+// Lights the mesh if it can; returns false in a light pass if the mesh must not go into the shadow map.
 bool TRndSortingAgent::ProcessMeshLightAndLOD(TRndStaticRenderable* pRenderable, const unsigned int meshFlags, const unsigned int lodBitMask, TRndLight* pCurrentLight, const unsigned int shadowExclusion, const float sunStrength) // FUNCTION: SHH 0x1113acf0
 {
 	if ((pRenderable->m_stateFlags & s_lightingFlags) && (meshFlags & 0x10) &&
@@ -1164,7 +1164,7 @@ bool TRndSortingAgent::ProcessMeshLightAndLOD(TRndStaticRenderable* pRenderable,
 	return true;
 }
 
-
+// Sorts a copy of a shared template mesh into the render lists, if the template is valid for the camera.
 void TRndSortingAgent::ProcessMeshRef(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // FUNCTION: SHH 0x1113adb0
 {
 	TRndMeshRef* pRefMesh = static_cast<TRndMeshRef*>(pRenderable);
@@ -1201,7 +1201,7 @@ void TRndSortingAgent::ProcessMeshRef(TRndStaticRenderable* pRenderable, TRndSce
 
 }
 
-
+// Sorts every part of a mesh into the render lists, the depth pass, or both, as the hint flags ask.
 void TRndSortingAgent::ProcessMesh(TRndMeshStatic* pMesh, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint, const unsigned int shadowExclusion) // FUNCTION: SHH 0x1113b120
 {
 	bool bVisible = pMesh->IsStatic() ? pMesh->IsValidForCurrentCamera(TRndCameraState::GetCurrentBase()) : 1;
@@ -1250,7 +1250,7 @@ void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRe
 
 		TMeshGeomIdx* m_pNodes;
 		TMeshGeomIdx** m_ppNodes;
-
+		// Starts with no geometry in the bone group.
 		void Init() // FUNCTION: SHH 0x1113bda0
 		{
 			m_pNodes = 0;
@@ -1362,7 +1362,7 @@ void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRe
 
 }
 
-
+// Finds the batch for this set of lights, or adds a new one, and counts the use.
 TRndLightBatchMeshAssociation* TRndSortingAgent::GetLightBatch(unsigned __int64 projectorKey, unsigned __int64 perPixelKey) // FUNCTION: SHH 0x1113bdc0
 {
 	TRndLightBatchMeshAssociation* pBatch = m_pLightBatches->m_pNext;
@@ -1386,7 +1386,7 @@ TRndLightBatchMeshAssociation* TRndSortingAgent::GetLightBatch(unsigned __int64 
 
 }
 
-
+// Zeroes the use counts, so that a batch kept by an object is added to the list again when next used.
 void TRndSortingAgent::InvalidateLightBatches() // FUNCTION: SHH 0x1113beb0
 {
 	TRndLightBatchMeshAssociation* pBatch = m_pLightBatches;
@@ -1399,7 +1399,7 @@ void TRndSortingAgent::InvalidateLightBatches() // FUNCTION: SHH 0x1113beb0
 
 }
 
-
+// Selects the light batch for an object, so that objects lit by the same lights are drawn together.
 void TRndSortingAgent::AssignLightBatch(TRndStaticRenderable* pRenderable) // FUNCTION: SHH 0x1113bef0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "\"AssignLightBatch\"");
@@ -1480,7 +1480,7 @@ void TRndSortingAgent::AssignLightBatch(TRndStaticRenderable* pRenderable) // FU
 	}
 }
 
-
+// Returns the light if it may reach the model, else 0; outputs the sun strength and shadow exclusion too.
 inline TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRenderable* pParent, TRndLight* pValidLight, TRndLight* pDefaultCurrentLight, unsigned int lightExclusionFlags, const TRndSMData& zeroMask, float& sunStrength, unsigned int& shadowCasterExclusion) // FUNCTION: SHH 0x1113f5e0
 {
 	const TRndSMData* pLightReceiverExclusionFlags = pParent->GetLightReceiverExclusionFlags();
@@ -1528,7 +1528,7 @@ inline TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRende
 	return pDefaultCurrentLight;
 }
 
-
+// The shape drawn for an occlusion query, and the first mesh that depends on its result.
 struct TRndOcclusionGeometry
 {
 	unsigned int m_id;
@@ -1540,9 +1540,9 @@ struct TRndOcclusionGeometry
 #include "platform_specific\dx9\RndDriver_DX9.hpp"
 #include "System/RndDisplayManager.h"
 
-
-
-
+// Splits the input objects into render lists: opaque ones by light batch and material, translucent ones from
+// back to front, and separate lists for fading objects and the skybox. In a light pass, it also adds the
+// current light to the objects, and lists only what casts a shadow.
 void TRndSortingAgent::Execute() // FUNCTION: SHH 0x1113c220
 {
 	ClearOutputLists();
@@ -2052,8 +2052,8 @@ void TRndSortingAgent::Execute() // FUNCTION: SHH 0x1113c220
 
 
 
-
-
+// Adds an object and its material to the part of this batch that belongs to pRenderList, which is created on
+// first use. The object is dropped if the frame's stack memory is full.
 void TRndLightBatchMeshAssociation::AddRenderable(TRndSceneList* pRenderList, TRndMaterial* pMaterial, TRndRenderable* pRenderable) // FUNCTION: SHH 0x1113f080
 {
 	TRndRenderableBatchPass* pRenderableList = m_pRenderableList;

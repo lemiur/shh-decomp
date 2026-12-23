@@ -40,12 +40,12 @@ float TRandom::RandPlusMinus(float baseline, float percent) // FUNCTION: SHH 0x1
 	// RULE-EXCEPTION: R36, retail uses || and accepts every finite percentage.
 	return ((float)((rand() & RAND_MAX) * (2.0f / RAND_MAX) - 1.0f)) * percent * baseline + baseline;
 }
-
+// Returns a random point in the box between min and max; each axis is chosen separately.
 TVector TRandom::RandInRange(const TVector& min, const TVector& max) // FUNCTION: SHH 0x10c96990
 {
 	return TVector(RandInRange(min.x, max.x), RandInRange(min.y, max.y), RandInRange(min.z, max.z));
 }
-
+// Returns a random 2D direction of length 1. All directions are equally likely.
 TVector2 TRandom::RandNormal2() // FUNCTION: SHH 0x10c96a20
 {
 	for (;;)
@@ -58,7 +58,7 @@ TVector2 TRandom::RandNormal2() // FUNCTION: SHH 0x10c96a20
 		}
 	}
 }
-
+// Returns a random 3D direction of length 1. All directions are equally likely.
 TVector TRandom::RandNormal() // FUNCTION: SHH 0x10c96ae0
 {
 	for (;;)
@@ -71,7 +71,7 @@ TVector TRandom::RandNormal() // FUNCTION: SHH 0x10c96ae0
 		}
 	}
 }
-
+// Returns a random point inside the circle of radius 1, evenly spread over its area.
 TVector2 TRandom::RandInUnitCircle() // FUNCTION: SHH 0x10c96bb0
 {
 	for (;;)
@@ -83,7 +83,7 @@ TVector2 TRandom::RandInUnitCircle() // FUNCTION: SHH 0x10c96bb0
 		}
 	}
 }
-
+// Returns a random point on the surface of the sphere of radius 1, not inside it as the name suggests.
 TVector TRandom::RandInUnitSphere() // FUNCTION: SHH 0x10c96c60
 {
 	static TVector vOut;

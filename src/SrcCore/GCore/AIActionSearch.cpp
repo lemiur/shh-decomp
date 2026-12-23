@@ -38,12 +38,12 @@ TIDString TAIActionSearch::PASSIVE_ID = TIDStringLiteral("Passive");
 
 
 
-
+// Creates the action that walks to where the target may be; its effect is set in InitAction().
 TAIActionSearch::TAIActionSearch() // FUNCTION: SHH 0x1067f100
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionSearch::~TAIActionSearch() // FUNCTION: SHH 0x1067f120
 {
 
@@ -57,7 +57,7 @@ TAIActionSearch::~TAIActionSearch() // FUNCTION: SHH 0x1067f120
 
 
 
-
+// Offers this action to the planner as a way to find the target again.
 void TAIActionSearch::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067f140
 {
 	Parent::InitAction(pActionRecord);
@@ -78,8 +78,8 @@ void TAIActionSearch::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION:
 
 
 
-
-
+// If the target is one to attack, asks for a weapon in hand first when the AI owns one. A ranged weapon must
+// also be loaded.
 void TAIActionSearch::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067f170
 {
 	Parent::SetDynPlanWSPreconditions(pAI, worldStateGoal);
@@ -100,9 +100,9 @@ void TAIActionSearch::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldSt
 
 
 
-
-
-
+// Moves to the place named by the AI's search task, at the speed that the task asks for. Without a task, it
+// goes to the last known target position, running if the AI is alert. The head follows the target, and its
+// visibility is no longer taken from the cache.
 void TAIActionSearch::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067f210
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -160,9 +160,9 @@ void TAIActionSearch::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUN
 
 
 
-
-
-
+// Allows the search if the place to look at can be reached and is more than 24 units away. A search task that
+// is done or impossible is forgotten. Without a task, an AI with the "Passive" aggression level that is using a
+// hint stays there.
 bool TAIActionSearch::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067f460
 {
 
@@ -232,7 +232,7 @@ bool TAIActionSearch::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worl
 
 
 
-
+// Stops the search if the movement fails.
 bool TAIActionSearch::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067f7e0
 {
 	if (!Parent::ValidateAction(pAI))
@@ -260,7 +260,7 @@ bool TAIActionSearch::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067f7e0
 
 
 
-
+// Returns true once the AI has arrived at the place to look at.
 bool TAIActionSearch::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067f830
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
@@ -283,7 +283,7 @@ bool TAIActionSearch::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067f830
 
 
 
-
+// Stops the movement and the head tracking, and lets the sight sensor use cached visibility results again.
 void TAIActionSearch::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067f870
 {
 	Parent::DeactivateAction(pAI);
@@ -305,8 +305,8 @@ void TAIActionSearch::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067f870
 
 
 
-
-
+// Removes the given search task from the AI's memory. Without a fact, removes the search task that is found
+// there.
 void TAIActionSearch::ClearSearchTask(TAI* pAI, TAIWMFact* pFact) // FUNCTION: SHH 0x1067f8c0
 {
 	if (pFact)
@@ -328,8 +328,8 @@ void TAIActionSearch::ClearSearchTask(TAI* pAI, TAIWMFact* pFact) // FUNCTION: S
 
 
 
-
-
+// Makes the sight sensor check this object's visibility anew each time instead of using the cached result; 0
+// turns that off.
 void TAIActionSearch::SetSearchTarget(TAI* pAI, unsigned int hTarget) // FUNCTION: SHH 0x1067f980
 {
 

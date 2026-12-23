@@ -4,13 +4,13 @@
 #include "TInstRenderData.h"
 #include "VariableOperationNames.h"
 INSTANCE_IMPLEMENT(IWeaponGlowControl, IEntity) // FUNCTION: SHH 0x1044da00 // FUNCTION: SHH 0x1044da10 // FUNCTION: SHH 0x1044da20 // FUNCTION: SHH 0x1044da30 // FUNCTION: SHH 0x1044da40
-
+// Starts without any weapons to control.
 IWeaponGlowControl::IWeaponGlowControl() // FUNCTION: SHH 0x1044da80
 {
 	m_dPickups.Clear();
 }
 
-
+// Shows the "InterestPoints" sprite and blue lines to the weapons whose glow it controls.
 void IWeaponGlowControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1044db00
 {
 	dList.Add(new TInstRenderDataSprite("InterestPoints", 32.0f));
@@ -23,7 +23,7 @@ void IWeaponGlowControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) /
 	}
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Exposes the list of up to 50 weapons whose glow this object controls.
 void IWeaponGlowControl::Prop_Serialize() // FUNCTION: SHH 0x1044dd80
 {
 	Parent::Prop_Serialize();
@@ -34,7 +34,7 @@ void IWeaponGlowControl::Prop_Serialize() // FUNCTION: SHH 0x1044dd80
 	pProp->SetHelpText("The IWeapon (pickup) object(s) that you want to control. Max of 50 objects.\n Trigger = toggle the glow state\n Untrigger = restore to previous glow state.");
 }
 
-
+// Turns on the glow of each weapon that supports it and remembers whether the glow had been disabled.
 void IWeaponGlowControl::Trigger() // FUNCTION: SHH 0x1044ddd0
 {
 	if (m_dPickups.Length())
@@ -52,7 +52,7 @@ void IWeaponGlowControl::Trigger() // FUNCTION: SHH 0x1044ddd0
 	}
 }
 
-
+// Turns the glow off and restores what Trigger() remembered. Must not be called before Trigger().
 void IWeaponGlowControl::UnTrigger() // FUNCTION: SHH 0x1044df30
 {
 	if (m_dPickups.Length())

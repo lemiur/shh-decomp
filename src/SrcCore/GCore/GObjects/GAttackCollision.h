@@ -10,7 +10,7 @@ struct ICharacter;
 struct TReactionGenericTable;
 struct TRegisterCapsule;
 namespace scripting { struct TSequence; }
-
+// The pair of capsules that touched in a hit: one of the attacker, one of the defender.
 struct TAttackCollisionBoneData
 {
 	TRegisterCapsule* m_pAttackerCapsule;
@@ -28,7 +28,7 @@ struct TAttackCollisionBoneData
 		m_pDefenderCapsule = pDefender;
 	}
 };
-
+// Everything known about one hit: who hit whom, where and how fast, the damage, and the reaction tables to use.
 struct TAttackCollision // FUNCTION: SHH 0x1021b920
 {
 	IObject* m_pAttacker;
@@ -50,7 +50,7 @@ struct TAttackCollision // FUNCTION: SHH 0x1021b920
 	float m_damageOverride;
 	bool m_haltTargetVelocity;
 	unsigned int m_reactionPosition;
-
+	// Starts with no attacker, defender or reaction tables. By default the hit stops the target's movement.
 	TAttackCollision() // FUNCTION: SHH 0x1021b7e0
 	{
 		m_pSpecialReactionTable = 0;

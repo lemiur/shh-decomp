@@ -100,7 +100,7 @@ struct TEmotionSystem {
 	TArray<TEmotionSystem_FacialMood> m_aFacialMoods;
 	bool m_bInitialized;
 }; // sizeof 0xC4
-
+// Starts idle, with a chance of 100, normal speed and no repeat delay.
 inline TEmotionSystem_Expression::TEmotionSystem_Expression() // FUNCTION: SHH 0x10879520
 {
 	m_iCurrentTime = 0;
@@ -122,7 +122,7 @@ inline TEmotionSystem_Expression::TEmotionSystem_Expression() // FUNCTION: SHH 0
 	}
 	m_strSequenceName = TIDString("Untitled");
 }
-
+// Clears the pointers to the sequence and its poses; the expression does not own them.
 inline TEmotionSystem_Expression::~TEmotionSystem_Expression() // FUNCTION: SHH 0x10879680
 {
 	for (int i = 0; i < CHANNEL_COUNT; ++i)
@@ -132,7 +132,7 @@ inline TEmotionSystem_Expression::~TEmotionSystem_Expression() // FUNCTION: SHH 
 	}
 	m_pSequence = 0;
 }
-
+// Reads the sequence to play, its chance, speed and repeat delay, and whether it is off during dialogue.
 inline void TEmotionSystem_Expression::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1087f6f0 // Open. The six attribute calls agree. The inline formatter uses different scratch slots.
 {
 	f.XML_Attr("SequenceName", m_strSequenceName);
@@ -142,7 +142,7 @@ inline void TEmotionSystem_Expression::XML_Serialize(TXMLPropertyFormatter& f) /
 	f.XML_Attr("AllOrNone", m_bAllOrNone);
 	f.XML_Attr("Speed", m_iSpeed);
 }
-
+// Reads the face channel, frame and weight of the pose, and its start, length and blend time in milliseconds.
 inline void TEmotionSystem_Pose::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1087e8d0 // Open. The six attribute calls agree. The inline formatter uses different scratch slots.
 {
 	f.XML_Attr("Channel", m_iChannel);
@@ -152,7 +152,7 @@ inline void TEmotionSystem_Pose::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 	f.XML_Attr("TweenTime", m_iTween);
 	f.XML_Attr("StartTime", m_iStart);
 }
-
+// Starts outside dialogue, with all face channels free.
 inline TEmotionSystem_FacialMood::TEmotionSystem_FacialMood() // FUNCTION: SHH 0x108793e0
 {
 	for (int i = 0; i < CHANNEL_COUNT; ++i)
@@ -169,18 +169,18 @@ inline bool TEmotionSystem_FacialMood::IsAnimationImportant(unsigned short i) { 
 	ASSERT(i < CHANNEL_COUNT);
 	return m_iCurrentExpressionIndex[i] < 0;
 }
-
+// Starts without poses; Init() works out the channels once the poses are loaded.
 inline TEmotionSystem_FacialSequence::TEmotionSystem_FacialSequence() // FUNCTION: SHH 0x1087e5a0
 {
 	m_iChannels = 0;
 	m_strName = TIDString("Untitled Sequence");
 }
-
+// Starts empty; Init() must be called after the sequences and moods have been read.
 inline TEmotionSystem::TEmotionSystem() // FUNCTION: SHH 0x10882220
 {
 	m_bInitialized = false;
 }
-
+// Starts as frame 0 on channel 0 at almost full weight, held for 250 milliseconds.
 inline TEmotionSystem_Pose::TEmotionSystem_Pose()
 {
 	m_iChannel = 0;
@@ -190,19 +190,19 @@ inline TEmotionSystem_Pose::TEmotionSystem_Pose()
 	m_iStart = 0;
 	m_iLength = 250;
 }
-
+// Reads the sequence's name and its list of poses.
 inline void TEmotionSystem_FacialSequence::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_Attr("Name", m_strName);
 	f.XML_ElementList(TEmotionSystem_Pose::XML_GetName(), m_Poses, INT_MAX);
 }
-
+// Reads the mood's name and the list of expressions it chooses from.
 inline void TEmotionSystem_FacialMood::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_Attr("Name", m_strMoodName);
 	f.XML_ElementList(TEmotionSystem_Expression::XML_GetName(), m_aExpressions, INT_MAX);
 }
-
+// Reads the facial sequences and the moods that use them.
 inline void TEmotionSystem::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_ElementList(TEmotionSystem_FacialSequence::XML_GetName(), m_aFacialSequences, INT_MAX);

@@ -56,7 +56,7 @@ TVector TAI::m_vTestTo;
 
 
 
-
+// Does nothing: this AI has no extra data to refresh when a new round of sensing starts.
 void TAI::UpdateSensingMembers() // FUNCTION: SHH 0x106005f0
 {
 
@@ -68,8 +68,8 @@ void TAI::UpdateSensingMembers() // FUNCTION: SHH 0x106005f0
 
 
 
-
-
+// Returns true if the AI can notice anything at all: it is not disabled and its character is neither ghosted
+// nor dead.
 bool TAI::IsSensing() // FUNCTION: SHH 0x10600600
 {
 
@@ -100,8 +100,8 @@ bool TAI::IsSensing() // FUNCTION: SHH 0x10600600
 
 
 
-
-
+// Returns true if the AI has already looked at all stimuli in this round of sensing. False without a sensor
+// manager.
 bool TAI::GetDoneProcessingStimuli() // FUNCTION: SHH 0x10600660
 {
 	if (m_pSensorMgr)
@@ -119,7 +119,7 @@ bool TAI::GetDoneProcessingStimuli() // FUNCTION: SHH 0x10600660
 
 
 
-
+// Marks the current round of sensing as finished or not finished.
 void TAI::SetDoneProcessingStimuli(bool bDone) // FUNCTION: SHH 0x10600690
 {
 	if (m_pSensorMgr)
@@ -135,7 +135,7 @@ void TAI::SetDoneProcessingStimuli(bool bDone) // FUNCTION: SHH 0x10600690
 
 
 
-
+// Forgets which stimuli the AI has already looked at, so that a new round of sensing can start.
 void TAI::ClearProcessedStimuli() // FUNCTION: SHH 0x106006c0
 {
 	if (m_pSensorMgr)
@@ -150,8 +150,8 @@ void TAI::ClearProcessedStimuli() // FUNCTION: SHH 0x106006c0
 
 
 
-
-
+// Marks a stimulus as looked at. Returns false if the AI has already looked at it in this round, or has no
+// sensor manager.
 bool TAI::ProcessStimulus(TAIStimulusRecord* pRecord) // FUNCTION: SHH 0x106006e0
 {
 	if (m_pSensorMgr)
@@ -168,8 +168,8 @@ bool TAI::ProcessStimulus(TAIStimulusRecord* pRecord) // FUNCTION: SHH 0x106006e
 
 
 
-
-
+// Returns the ray cast count of this AI, or 0 without a sensor manager. The count stays at 0, because nothing
+// calls IncrementRayCastCount().
 int TAI::GetRayCastCount() // FUNCTION: SHH 0x10600710
 {
 	if (m_pSensorMgr)
@@ -179,7 +179,7 @@ int TAI::GetRayCastCount() // FUNCTION: SHH 0x10600710
 
 	return 0;
 }
-
+// Resets the ray cast count of this AI to 0.
 void TAI::ClearRayCastCount() // FUNCTION: SHH 0x10600740
 {
 	if (m_pSensorMgr)
@@ -188,7 +188,7 @@ void TAI::ClearRayCastCount() // FUNCTION: SHH 0x10600740
 	}
 }
 
-
+// Adds one to the ray cast count of this AI. Nothing calls it, so the count stays at 0.
 void TAI::IncrementRayCastCount() // FUNCTION: SHH 0x10600760
 {
 	if (m_pSensorMgr)
@@ -204,7 +204,7 @@ void TAI::IncrementRayCastCount() // FUNCTION: SHH 0x10600760
 
 
 
-
+// Shows a stimulus to all sensors of the AI. Returns true if at least one of them reacted. nCycle is not used.
 bool TAI::HandleSenseRecord(TAIStimulusRecord* pStimRecord, unsigned int nCycle) // FUNCTION: SHH 0x10600780
 {
 	if (m_pSensorMgr)
@@ -214,7 +214,7 @@ bool TAI::HandleSenseRecord(TAIStimulusRecord* pStimRecord, unsigned int nCycle)
 
 	return false;
 }
-
+// Lets the sensors lose stimulation that is no longer being renewed. nCycle has no effect.
 void TAI::HandleSenses(unsigned int nCycle) // FUNCTION: SHH 0x106007b0
 {
 	if (m_pSensorMgr)
@@ -229,8 +229,8 @@ void TAI::HandleSenses(unsigned int nCycle) // FUNCTION: SHH 0x106007b0
 
 
 
-
-
+// Prepares the AI for a new level: clears its memory and its nav mesh face, and asks for a new plan, path and
+// target.
 void TAI::InitInLevel() // FUNCTION: SHH 0x106007e0
 {
 	GetBrain()->Set_NavMeshFace(TNMFaceLocater());
@@ -246,8 +246,8 @@ void TAI::InitInLevel() // FUNCTION: SHH 0x106007e0
 
 
 
-
-
+// Clears everything that refers to the map being unloaded: the brain's targets and plan, the states, the goals
+// and the working memory.
 void TAI::OnMapUnload() // FUNCTION: SHH 0x10600850
 {
 
@@ -286,8 +286,8 @@ void TAI::OnMapUnload() // FUNCTION: SHH 0x10600850
 
 
 
-
-
+// Deletes the plan and the states that were allocated from the level's heap, then does the same cleanup as when
+// a map is unloaded.
 void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 {
 
@@ -322,7 +322,7 @@ void TAI::CleanupLevelData() // FUNCTION: SHH 0x10600990
 
 
 
-
+// Tells the brain which nav mesh face the character is on, or an invalid face if it is not on the nav mesh.
 void TAI::UpdateNavMeshPoly() // FUNCTION: SHH 0x10600b20
 {
 	const TNMFaceLocater& faceLocator = m_pCharacter->GetNearestFace();
@@ -342,8 +342,8 @@ void TAI::UpdateNavMeshPoly() // FUNCTION: SHH 0x10600b20
 
 
 
-
-
+// Runs one frame of the AI: confidence, navigation, active states, choice of goal, movement, target, weapon and
+// the current plan. A dead AI is cleaned up once and then skipped. A disabled AI only has its controls cleared.
 void TAI::TickGoap(float fElapsed) // FUNCTION: SHH 0x10600bd0
 {
 
@@ -506,8 +506,8 @@ void TAI::TickGoap(float fElapsed) // FUNCTION: SHH 0x10600bd0
 
 
 
-
-
+// Sets the AI's ground plane to go through the character's position, at right angles to its up axis. The
+// distance is only exact if the character stands upright along a world axis.
 void TAI::UpdateOrientationPlane() // FUNCTION: SHH 0x10600ee0
 {
 
@@ -526,9 +526,9 @@ void TAI::UpdateOrientationPlane() // FUNCTION: SHH 0x10600ee0
 
 
 
-
-
-
+// Moves the AI to the next lower aggression level when its confidence has dropped to 0, or to the next higher
+// one when it has reached 200. The confidence then starts again at 100. At the lowest or highest level nothing
+// changes.
 void TAI::UpdateConfidence(float fElapsed) // FUNCTION: SHH 0x10600fd0
 {
 	int nAggression = GetBrain()->Get_AggressionLevel();
@@ -571,9 +571,9 @@ void TAI::UpdateConfidence(float fElapsed) // FUNCTION: SHH 0x10600fd0
 
 
 
-
-
-
+// Sets the starting values that depend on the character: aggression level, confidence, drives and the height
+// difference that navigation ignores, at least a third of the character's height. An unknown aggression level
+// is replaced by the middle one.
 void TAI::PostInitValidate(ICharacter* pCharacter) // FUNCTION: SHH 0x106011b0
 {
 	m_pCharacter = pCharacter;
@@ -654,7 +654,7 @@ void TAI::PostInitValidate(ICharacter* pCharacter) // FUNCTION: SHH 0x106011b0
 
 
 
-
+// Doubles the delay between sense updates for an AI without a target, to save time.
 void TAI::DetermineOptimizationDelayFactor() // FUNCTION: SHH 0x10601650
 {
 
@@ -683,7 +683,7 @@ void TAI::DetermineOptimizationDelayFactor() // FUNCTION: SHH 0x10601650
 
 	GetBrain()->Set_OptimizationDelayFactor(unk1);
 }
-
+// Returns the active state of this type, or NULL if that state is not running.
 TAIStateBase* TAI::GetActiveState(EAIState eState) const // FUNCTION: SHH 0x106016c0
 {
 	if (m_dActiveStates.Length() <= eState)
@@ -698,12 +698,12 @@ TAIStateBase* TAI::GetActiveState(EAIState eState) const // FUNCTION: SHH 0x1060
 
 	return 0;
 }
-
+// Returns true if the AI already has a state object of this type, active or not. The type is not checked.
 bool TAI::FindState(EAIState eState) const // FUNCTION: SHH 0x10601710
 {
 	return m_dActiveStates[eState] || m_dInactiveStates[eState];
 }
-
+// Chooses by name which version of a state the AI uses. Returns false if that state already exists.
 bool TAI::NameState(EAIState eState, TIDString unk1) // FUNCTION: SHH 0x10601770
 {
 	if (eState < m_dStateNames.Length() && eState != STATE_INVALID)
@@ -725,7 +725,7 @@ bool TAI::NameState(EAIState eState, TIDString unk1) // FUNCTION: SHH 0x10601770
 
 	return false;
 }
-
+// Returns the name of the version chosen for a state, or an empty name if none was chosen.
 TIDString TAI::GetStateName(EAIState eState) // FUNCTION: SHH 0x10601820
 {
 	if (eState < m_dStateNames.Length() && eState != STATE_INVALID)
@@ -735,7 +735,7 @@ TIDString TAI::GetStateName(EAIState eState) // FUNCTION: SHH 0x10601820
 
 	return TIDStringLiteral("");
 }
-
+// Returns the AI's inactive state of this type for reuse, or creates one. NULL if type or name is unknown.
 TAIStateBase* TAI::AllocateState(EAIState eState) // FUNCTION: SHH 0x106018b0
 {
 	if (eState < m_dInactiveStates.Length() && eState != STATE_INVALID)
@@ -757,7 +757,7 @@ TAIStateBase* TAI::AllocateState(EAIState eState) // FUNCTION: SHH 0x106018b0
 	return 0;
 }
 
-
+// Deletes a state. NULL is allowed.
 void TAI::DestroyState(TAIStateBase* pState) // FUNCTION: SHH 0x106019d0
 {
 	if (pState)
@@ -773,7 +773,7 @@ void TAI::DestroyState(TAIStateBase* pState) // FUNCTION: SHH 0x106019d0
 
 
 
-
+// Starts a state next to those that are already running. If that state itself is running, it starts over.
 void TAI::LayerState(EAIState eState) // FUNCTION: SHH 0x10601a20
 {
 	if (eState < 0 || eState >= TAITools::GetNumStates())
@@ -805,7 +805,7 @@ void TAI::LayerState(EAIState eState) // FUNCTION: SHH 0x10601a20
 	AI_DEBUG_MSG(8, this, "Planner", TString("State changed to %s [%s]", TAITools::StateNameFromEnum(eState), pState->m_sStateName.ToCharPtr()));
 
 }
-
+// Ends all running states and starts this one. Does nothing if the state is invalid.
 void TAI::SetState(EAIState eState) // FUNCTION: SHH 0x10601c30
 {
 	if (eState < 0 || eState >= TAITools::GetNumStates())
@@ -854,8 +854,8 @@ void TAI::SetState(EAIState eState) // FUNCTION: SHH 0x10601c30
 
 
 
-
-
+// Lists the characters that the AI remembers and may attack. Dead ones are forgotten on the way. The list stays
+// empty unless the lowest bit of nGCharType is set.
 void TAI::GetTargetProspects(unsigned int nGCharType, TArray<unsigned int>& dList) // FUNCTION: SHH 0x10601e60
 {
 
@@ -917,8 +917,8 @@ void TAI::GetTargetProspects(unsigned int nGCharType, TArray<unsigned int>& dLis
 
 
 
-
-
+// Creates the parts of the AI: memory, sensors, goals, movement, targeting, attacks, weapons, dialog and
+// navigation. They are connected to the AI in InitObjects().
 void TAI::CreateObjects() // FUNCTION: SHH 0x10601f90
 {
 	m_pPathKnowledgeMgr = new TAIPathKnowledgeMgr;
@@ -952,7 +952,7 @@ void TAI::CreateObjects() // FUNCTION: SHH 0x10601f90
 
 
 
-
+// Connects the parts of the AI to it and loads the AI's data. Always returns true.
 bool TAI::InitObjects() // FUNCTION: SHH 0x10602360
 {
 	m_pPathKnowledgeMgr->Initialize(this);
@@ -989,8 +989,8 @@ bool TAI::InitObjects() // FUNCTION: SHH 0x10602360
 
 
 
-
-
+// Looks up the goal, action, target selection and activity sets named in the attributes, adds the default
+// sensors and starts with empty states. A set that cannot be found asserts.
 void TAI::InitData() // FUNCTION: SHH 0x10602420
 {
 
@@ -1112,7 +1112,7 @@ void TAI::InitData() // FUNCTION: SHH 0x10602420
 
 
 
-
+// Unregisters the AI and deletes its parts, its plan and all of its states.
 void TAI::DestroyObjects() // FUNCTION: SHH 0x10602a30
 {
 	if (m_bRegistered)
@@ -1194,7 +1194,7 @@ void TAI::DestroyObjects() // FUNCTION: SHH 0x10602a30
 
 
 }
-
+// Ends the running state of this type, or all states for STATE_INVALID. They are kept for later use.
 void TAI::ClearState(EAIState eState) // FUNCTION: SHH 0x10602e40
 {
 	for (unsigned int i = 0; i < m_dActiveStates.Length(); i++)
@@ -1208,7 +1208,7 @@ void TAI::ClearState(EAIState eState) // FUNCTION: SHH 0x10602e40
 		}
 	}
 }
-
+// Ends and deletes all states, including the inactive ones that were kept for reuse.
 void TAI::FlushStates() // FUNCTION: SHH 0x10602ef0
 {
 	for (unsigned int i = 0; i < m_dActiveStates.Length(); i++)
@@ -1230,27 +1230,27 @@ void TAI::FlushStates() // FUNCTION: SHH 0x10602ef0
 		}
 	}
 }
-
+// Returns the position of the AI's character in the world.
 const TVector& TAI::GetPosition() // FUNCTION: SHH 0x10603030
 {
 	return m_pCharacter->Mtx_GetWorld().rl;
 }
-
+// Returns the position that the AI senses from, which is simply the character's position.
 const TVector& TAI::GetSensingPosition() // FUNCTION: SHH 0x10603050
 {
 	return GetPosition();
 }
-
+// Returns how far the AI can see.
 float TAI::GetSightRange() const // FUNCTION: SHH 0x10603070
 {
 	return GetAttributes()->Get_SightRadius();
 }
-
+// Returns how far the AI can hear.
 float TAI::GetHearingRange() const // FUNCTION: SHH 0x106030a0
 {
 	return GetAttributes()->Get_HearingRadius();
 }
-
+// Makes the AI forget all of its orders.
 void TAI::ProcOrder_ClearTasks() // FUNCTION: SHH 0x106030d0
 {
 
@@ -1259,7 +1259,7 @@ void TAI::ProcOrder_ClearTasks() // FUNCTION: SHH 0x106030d0
 	factQuery.SetFactType(FACT_Task, 1.0f);
 	GetWorkingMemory()->ClearWMFacts(factQuery);
 }
-
+// Orders the AI to walk a patrol path, in place of any earlier patrol order.
 void TAI::ProcOrder_Patrol(IPatrolPath* pPatrolPath, bool bScripted) // FUNCTION: SHH 0x10603160
 {
 	ASSERT(pPatrolPath);
@@ -1288,7 +1288,7 @@ void TAI::ProcOrder_Patrol(IPatrolPath* pPatrolPath, bool bScripted) // FUNCTION
 
 	GetBrain()->Set_SelectAction(true);
 }
-
+// Orders the AI to go to an entity, in place of any earlier order of that kind. NULL is ignored.
 void TAI::ProcOrder_GotoEntity(IEntity* pEntity, EAINodeType eNodeType, bool bScripted) // FUNCTION: SHH 0x106032d0
 {
 
@@ -1326,9 +1326,9 @@ void TAI::ProcOrder_GotoEntity(IEntity* pEntity, EAINodeType eNodeType, bool bSc
 }
 
 
-
-
-
+// Orders the AI to use the hint with the ID nHintSpecifier, which must be of the given type. The order replaces
+// earlier ones of the same kind. Does nothing if the AI is already using that hint. bForceSquadTarget has no
+// effect: the squad's target is looked up, but not used.
 void TAI::ProcOrder_UseHint(EAIHintType eHintType, EAIMemoryFactTask eTaskType, bool bForceSquadTarget, EAIMemoryFactFlag eTaskFlags, unsigned int nHintSpecifier) // FUNCTION: SHH 0x10603440
 {
 
@@ -1446,7 +1446,7 @@ void TAI::ProcOrder_UseHint(EAIHintType eHintType, EAIMemoryFactTask eTaskType, 
 	}
 
 }
-
+// Replaces the AI's plan and deletes the old one. The AI owns the new plan. NULL removes the plan.
 void TAI::SetPlan(TAIPlan* pPlan) // FUNCTION: SHH 0x10603a70
 {
 	if (m_pBrain->Get_CurrentPlan())
@@ -1456,7 +1456,7 @@ void TAI::SetPlan(TAIPlan* pPlan) // FUNCTION: SHH 0x10603a70
 
 	m_pBrain->Set_CurrentPlan(pPlan);
 }
-
+// Records in the memory shared by all AIs whom this AI is stalking; 0 stands for nobody.
 void TAI::UpdateStalkTarget(unsigned int hTarget) // FUNCTION: SHH 0x10603ae0
 {
 	TAIWMFact factAttackerQuery;
@@ -1474,7 +1474,7 @@ void TAI::UpdateStalkTarget(unsigned int hTarget) // FUNCTION: SHH 0x10603ae0
 	pFact->SetTargetObject(hTarget, 1.0f);
 
 }
-
+// Returns true if the AI has a goal for cover points or cover regions, and the activity to take cover.
 bool TAI::CanUseCover() // FUNCTION: SHH 0x10603c10
 {
 
@@ -1493,7 +1493,7 @@ bool TAI::CanUseCover() // FUNCTION: SHH 0x10603c10
 
 
 
-
+// Returns the hint that the AI is at, or with bMustBeUsing the one that it is using. NULL if there is none.
 IAIHint* TAI::GetCurrentHint(bool bMustBeUsing) // FUNCTION: SHH 0x10603c90
 {
 
@@ -1521,7 +1521,7 @@ IAIHint* TAI::GetCurrentHint(bool bMustBeUsing) // FUNCTION: SHH 0x10603c90
 
 
 
-
+// Returns true while the AI is busy using a hint.
 bool TAI::HintUsageInProgress() // FUNCTION: SHH 0x10603d30
 {
 
@@ -1542,7 +1542,7 @@ bool TAI::HintUsageInProgress() // FUNCTION: SHH 0x10603d30
 
 
 
-
+// Returns the squad that the AI belongs to, or NULL.
 TAISquad* TAI::GetCurrentSquad() // FUNCTION: SHH 0x10603d70
 {
 
@@ -1566,7 +1566,7 @@ TAISquad* TAI::GetCurrentSquad() // FUNCTION: SHH 0x10603d70
 
 
 
-
+// Does nothing: the AI has no script functions to register.
 void TAI::Script_Setup() // FUNCTION: SHH 0x10603dc0
 {
 

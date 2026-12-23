@@ -52,12 +52,12 @@
 
 
 
-
+// Starts without a hint and without a task.
 TAIStateUseHint::TAIStateUseHint() // FUNCTION: SHH 0x106da470
 	: m_pSeq(0), m_pFullyCommittedSeq(0), m_iCurrentDependency(-1), m_nNumDependencies(0), m_bTaskInProgress(false), m_bScriptTaskComplete(false), m_bHandledFacing(false), m_bNeedToShiftZAfterInteract(false), m_bIgnoreFacing(false), m_pUseHint(0)
 {
 }
-
+// Has nothing to release beyond the members; the hint belongs to the level.
 TAIStateUseHint::~TAIStateUseHint() // FUNCTION: SHH 0x106da530
 {
 }
@@ -69,7 +69,7 @@ TAIStateUseHint::~TAIStateUseHint() // FUNCTION: SHH 0x106da530
 
 
 
-
+// Attaches the state to an AI and clears what is left of the last hint. SetHint() must follow.
 bool TAIStateUseHint::Initialize(TAI* pAI) // FUNCTION: SHH 0x106da5b0
 {
 	if (!Parent::Initialize(pAI))
@@ -95,8 +95,8 @@ bool TAIStateUseHint::Initialize(TAI* pAI) // FUNCTION: SHH 0x106da5b0
 
 
 
-
-
+// Gives facing and animation control back to the AI. If the hint's animation is still playing, a script is run
+// to get the character out of it.
 void TAIStateUseHint::Uninitialize() // FUNCTION: SHH 0x106da650
 {
 	m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Unset);
@@ -126,9 +126,9 @@ void TAIStateUseHint::Uninitialize() // FUNCTION: SHH 0x106da650
 
 
 
-
-
-
+// Carries out the use of a hint. The AI first turns to the hint's direction, then works through the hint's
+// tasks one by one. The hint is done when all tasks are finished and a script has reported completion. Fails if
+// no hint was set.
 void TAIStateUseHint::Update() // FUNCTION: SHH 0x106da7a0
 {
 
@@ -219,7 +219,7 @@ void TAIStateUseHint::Update() // FUNCTION: SHH 0x106da7a0
 
 
 
-
+// Creates a new state without a hint; nothing is copied from this one.
 TAIStateBase* TAIStateUseHint::Clone() // FUNCTION: SHH 0x106da910
 {
 	TAIStateUseHint* pState = new TAIStateUseHint;
@@ -234,7 +234,7 @@ TAIStateBase* TAIStateUseHint::Clone() // FUNCTION: SHH 0x106da910
 
 
 
-
+// Returns true when all of the hint's tasks are done. A script may still have to end the use of the hint.
 bool TAIStateUseHint::TasksComplete() const // FUNCTION: SHH 0x106da990
 {
 
@@ -253,8 +253,8 @@ bool TAIStateUseHint::TasksComplete() const // FUNCTION: SHH 0x106da990
 
 
 
-
-
+// Returns true if the character looks in the hint's direction (within about 11 degrees), or if its direction
+// doesn't matter: no hint, a hint that doesn't ask for it, or an interaction already under way.
 bool TAIStateUseHint::IsFacingComplete() const // FUNCTION: SHH 0x106da9c0
 {
 	if (!m_pUseHint)
@@ -297,8 +297,8 @@ bool TAIStateUseHint::IsFacingComplete() const // FUNCTION: SHH 0x106da9c0
 
 
 
-
-
+// Sets the hint to use and starts with its first task. If the AI is already using this hint, the state is
+// complete at once.
 void TAIStateUseHint::SetHint(IAIHint* pHint) // FUNCTION: SHH 0x106dab20
 {
 	ASSERT(pHint != NULL);
@@ -325,7 +325,7 @@ void TAIStateUseHint::SetHint(IAIHint* pHint) // FUNCTION: SHH 0x106dab20
 
 
 
-
+// Returns true while the character plays a sequence that can't be broken off ("fully committed").
 bool TAIStateUseHint::IsCommitted() // FUNCTION: SHH 0x106dac10
 {
 	return m_pAI->m_pCharacter->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted);
@@ -337,8 +337,8 @@ bool TAIStateUseHint::IsCommitted() // FUNCTION: SHH 0x106dac10
 
 
 
-
-
+// Called when a script reports that the use of the hint is finished. A hint without tasks is completed at once
+// if the character faces the right way; one with tasks still finishes those first.
 void TAIStateUseHint::NotifyActionComplete() // FUNCTION: SHH 0x106dac50
 {
 	m_bScriptTaskComplete = true;
@@ -360,8 +360,8 @@ void TAIStateUseHint::NotifyActionComplete() // FUNCTION: SHH 0x106dac50
 
 
 
-
-
+// Runs the current task: play an animation, pause, or use an interactive mesh. Returns true when it is
+// finished, when one of its conditions isn't met, or when there is no task left.
 bool TAIStateUseHint::UpdateCurrentTask() // FUNCTION: SHH 0x106dacb0
 {
 
@@ -421,7 +421,7 @@ bool TAIStateUseHint::UpdateCurrentTask() // FUNCTION: SHH 0x106dacb0
 
 
 
-
+// Marks the state as complete, tells the hint, and notes the time in the AI's brain.
 void TAIStateUseHint::SetUseHintComplete() // FUNCTION: SHH 0x106dae20
 {
 	m_eStateStatus = STATESTATUS_Complete;
@@ -440,7 +440,7 @@ void TAIStateUseHint::SetUseHintComplete() // FUNCTION: SHH 0x106dae20
 
 
 
-
+// Tells the hint that the AI has begun to use it.
 void TAIStateUseHint::SetUseHintBegun() // FUNCTION: SHH 0x106daea0
 {
 	if (m_pUseHint)
@@ -456,7 +456,7 @@ void TAIStateUseHint::SetUseHintBegun() // FUNCTION: SHH 0x106daea0
 
 
 
-
+// Returns true while the AI waits in a "pause" task.
 bool TAIStateUseHint::IsPaused() // FUNCTION: SHH 0x106daef0
 {
 
@@ -480,9 +480,9 @@ bool TAIStateUseHint::IsPaused() // FUNCTION: SHH 0x106daef0
 
 
 
-
-
-
+// Plays the animation sequence of the task. In play mode 0 the task is finished when the character has left the
+// sequence. Mode 1 is meant to last until a script ends it, but it never finishes here, not even then. A
+// sequence that is already playing when the task starts counts as finished.
 bool TAIStateUseHint::UpdateCurrentTask_PlaySequence(const TAIHintDependency& hintDep) // FUNCTION: SHH 0x106dafa0
 {
 
@@ -573,8 +573,8 @@ bool TAIStateUseHint::UpdateCurrentTask_PlaySequence(const TAIHintDependency& hi
 
 
 
-
-
+// Waits for a random time between the task's minimum and maximum, in seconds. Returns true when the time is
+// over.
 bool TAIStateUseHint::UpdateCurrentTask_Pause(const TAIHintDependency& hintDep) // FUNCTION: SHH 0x106db200
 {
 
@@ -620,9 +620,9 @@ bool TAIStateUseHint::UpdateCurrentTask_Pause(const TAIHintDependency& hintDep) 
 
 
 
-
-
-
+// Makes the AI use the task's interactive mesh until that reaches its success state. The state fails if the
+// mesh reaches the failure state, isn't ready, can't be started, or if the interaction ends early. Depending on
+// the task, a failure also makes the AI forget that it was told to use the hint.
 bool TAIStateUseHint::UpdateCurrentTask_Interact(const TAIHintDependency& hintDep) // FUNCTION: SHH 0x106db330
 {
 	TAIHintDependency::TAIHintDependencyInfo_Interact* pTask = (TAIHintDependency::TAIHintDependencyInfo_Interact*)hintDep.GetData();
@@ -768,7 +768,7 @@ bool TAIStateUseHint::UpdateCurrentTask_Interact(const TAIHintDependency& hintDe
 
 
 
-
+// Removes the task to use this hint from the AI's memory, so that it won't be tried again.
 void TAIStateUseHint::ClearHintTask() // FUNCTION: SHH 0x106dbcc0
 {
 	if (m_pUseHint)
@@ -787,7 +787,7 @@ void TAIStateUseHint::ClearHintTask() // FUNCTION: SHH 0x106dbcc0
 
 
 
-
+// Moves the hint itself, not the AI, along its facing by the distance set in the task.
 void TAIStateUseHint::Interact_ShiftZ(const TAIHintDependency::TAIHintDependencyInfo_Interact* pTask) // FUNCTION: SHH 0x106dbdb0
 {
 	if (pTask && m_pUseHint && MAbs(pTask->m_fShiftOnZAfterIMSUse) > 0.0f)
@@ -808,7 +808,7 @@ void TAIStateUseHint::Interact_ShiftZ(const TAIHintDependency::TAIHintDependency
 
 
 
-
+// Ends the state and lets go of the hint, which is deleted with the map.
 void TAIStateUseHint::OnMapUnload() // FUNCTION: SHH 0x106dbf10
 {
 	Parent::OnMapUnload();
@@ -822,8 +822,8 @@ void TAIStateUseHint::OnMapUnload() // FUNCTION: SHH 0x106dbf10
 
 
 
-
-
+// Adds the task in progress to the AI debug text: the animation, the time left to pause, or the interactive
+// mesh's current state and the ones it should reach or avoid.
 void TAIStateUseHint::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x106dbf60
 {
 	if (!m_pUseHint || m_pUseHint->GetDependencies().Length() <= m_iCurrentDependency || m_iCurrentDependency < 0)

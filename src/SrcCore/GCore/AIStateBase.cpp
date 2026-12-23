@@ -33,7 +33,7 @@
 
 
 
-
+// Starts as a state that is not ready and belongs to no AI.
 TAIStateBase::TAIStateBase() // FUNCTION: SHH 0x106d5340
 	: m_eStateStatus(STATESTATUS_NotReady), m_pAI(0), m_fActivationTime(0.0f), m_eStateType(STATE_INVALID) {
 
@@ -46,7 +46,7 @@ TAIStateBase::TAIStateBase() // FUNCTION: SHH 0x106d5340
 
 
 
-
+// Attaches the state to an AI, marks it as ready and notes the start time. Always returns true.
 bool TAIStateBase::Initialize(TAI* pAI) // FUNCTION: SHH 0x106d53d0
 {
 	ASSERTMSG(pAI != 0, "TAIStateBase::Initialize(): Invalid AI ptr.");
@@ -69,7 +69,7 @@ bool TAIStateBase::Initialize(TAI* pAI) // FUNCTION: SHH 0x106d53d0
 
 
 
-
+// Detaches the state from its AI; it can't be used again until the next Initialize().
 void TAIStateBase::Uninitialize() // FUNCTION: SHH 0x106d54a0
 {
 	m_pAI = 0;
@@ -85,7 +85,7 @@ void TAIStateBase::Uninitialize() // FUNCTION: SHH 0x106d54a0
 
 
 
-
+// Marks the state as complete. Scripts can call this to end the current AI state.
 void TAIStateBase::NotifyActionComplete() // FUNCTION: SHH 0x106d54d0
 {
 
@@ -99,8 +99,8 @@ void TAIStateBase::NotifyActionComplete() // FUNCTION: SHH 0x106d54d0
 
 
 
-
-
+// Tells the hint that the AI is using, or else the one it stands at, that the AI is leaving, so the hint gives
+// up the AI's claim.
 void TAIStateBase::NotifyHintOfDeparture() // FUNCTION: SHH 0x106d54f0
 {
 	TAIWorldStateProperty* pProp = m_pAI->GetWorldState()->GetWSProp(WSK_UsingNode);
@@ -126,7 +126,7 @@ void TAIStateBase::NotifyHintOfDeparture() // FUNCTION: SHH 0x106d54f0
 
 
 
-
+// Marks the state as complete when the map is unloaded.
 void TAIStateBase::OnMapUnload() // FUNCTION: SHH 0x106d5590
 {
 	m_eStateStatus = STATESTATUS_Complete;

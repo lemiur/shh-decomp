@@ -3,7 +3,7 @@
 #include "TSplineCos.h"
 #include "StdDynArray.hpp"
 
-
+// Blends from min to max along half a cosine wave as value goes from 0 to 1, so it starts and ends gently.
 inline float CosInterpolate(float value, float min, float max) // FUNCTION: SHH 0x10cae3c0
 {
 	float ft = value * 3.14159265f;
@@ -16,16 +16,16 @@ inline float CosInterpolate(float value, float min, float max) // FUNCTION: SHH 
 
 
 
-
+// Starts with cosine interpolation for the y axis only; x and z are linear.
 TSplineCos::TSplineCos() // FUNCTION: SHH 0x10cae430
 {
 	m_eAxisMode = 2;
 }
-
+// Nothing to release beyond the knot list.
 TSplineCos::~TSplineCos() // FUNCTION: SHH 0x10cae460
 {
 }
-
+// Returns the point between a knot and the next one. The result is undefined if there is no next knot.
 TVector TSplineCos::Interpolate(float fPortion, int nStartKnot) // FUNCTION: SHH 0x10cae4a0
 {
 	TVector newVector;

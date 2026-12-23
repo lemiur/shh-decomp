@@ -17,12 +17,12 @@
 
 
 
-
+// Sort callback that orders strings from A to Z, ignoring case.
 static int L_StringSort(const TString* p1, const TString* p2) // FUNCTION: SHH 0x10f5fda0 static L_StringSort
 {
 	return StrICmp(**p1, **p2);
 }
-
+// Prints all commands with their descriptions to the console and the log, from A to Z.
 bool TConsoleCommandHelp::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f5fbb0
 {
 	g_lpConsole->printf("");
@@ -44,7 +44,7 @@ bool TConsoleCommandHelp::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 }
-
+// Prints all variables with their types to the console and the log, from A to Z.
 bool TConsoleCommandListVars::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10f5fdd0
 {
 	TArray<TString> varList;
@@ -66,12 +66,12 @@ bool TConsoleCommandListVars::Execute(const TArray<TString>& args) // FUNCTION: 
 
 
 
-
+// Sets the usage text that the help command shows for "set".
 TConsoleCommandSet::TConsoleCommandSet() // FUNCTION: SHH 0x10f5ff30
 {
 	m_strUsage.Set("set <variable> <value>");
 }
-
+// Sets a variable, prints it if no value is given, or prints all variables without any argument.
 bool TConsoleCommandSet::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f5ffa0
 {
 	if (dArgs.Length() > 1)
@@ -123,7 +123,7 @@ bool TConsoleCommandSet::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 
 
 
 }
-
+// Offers the names of the variables that begin with lpszCmd when TAB is pressed after "set".
 void TConsoleCommandSet::GetCompletions(char* lpszCmd, TArray<TString>* lpdMatches) // FUNCTION: SHH 0x10f60280
 {
 	lpdMatches->Clear();
@@ -139,12 +139,12 @@ void TConsoleCommandSet::GetCompletions(char* lpszCmd, TArray<TString>* lpdMatch
 
 
 
-
+// Sets the usage text of "show". The console does not register this command.
 TConsoleCommandShow::TConsoleCommandShow() // FUNCTION: SHH 0x10f602e0
 {
 	m_strUsage.Set("show <variable>");
 }
-
+// Prints the value of the named variable, or those of all variables if none is named.
 bool TConsoleCommandShow::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f60350
 {
 	if (dArgs.Length() > 1)
@@ -177,7 +177,7 @@ bool TConsoleCommandShow::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 }
-
+// Offers the names of the variables that begin with lpszCmd, from A to Z.
 void TConsoleCommandShow::GetCompletions(char* lpszCmd, TArray<TString>* lpdMatches) // FUNCTION: SHH 0x10f60590
 {
 	lpdMatches->Clear();
@@ -194,12 +194,12 @@ void TConsoleCommandShow::GetCompletions(char* lpszCmd, TArray<TString>* lpdMatc
 
 
 
-
+// Sets the usage text that the help command shows for "move_window".
 TConsoleCommandMoveWindow::TConsoleCommandMoveWindow() // FUNCTION: SHH 0x10f605f0
 {
 	m_strUsage.Set("move_window <window name> <x> <y>");
 }
-
+// Moves a window to x, y; a sign makes that relative. Without numbers the arrow keys move it.
 bool TConsoleCommandMoveWindow::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f60660
 {
 	if (dArgs.Length() < 2)
@@ -292,12 +292,12 @@ bool TConsoleCommandMoveWindow::Execute(const TArray<TString>& dArgs) // FUNCTIO
 
 
 
-
+// Sets the usage text that the help command shows for "size_window".
 TConsoleCommandSizeWindow::TConsoleCommandSizeWindow() // FUNCTION: SHH 0x10f60a10
 {
 	m_strUsage.Set("size_window <window name> <x> <y>");
 }
-
+// Resizes a window to x, y; a sign makes that relative. Without numbers the arrow keys resize it.
 bool TConsoleCommandSizeWindow::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f60a80
 {
 	if (dArgs.Length() < 2)
@@ -382,14 +382,14 @@ bool TConsoleCommandSizeWindow::Execute(const TArray<TString>& dArgs) // FUNCTIO
 
 
 
-
+// Saves the position, size and visibility of the console windows to disk.
 bool TConsoleCommandSavePrefs::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f60d80
 {
 	g_lpConsole->SavePreferences();
 	g_lpConsole->printf("Preferences saved");
 	return true;
 }
-
+// Saves the variables that are marked for saving to disk.
 bool TConsoleCommandSaveVars::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10f60dc0
 {
 	g_lpConsole->SaveVariables();

@@ -27,8 +27,8 @@
 
 
 
-
-
+// Starts with white color multipliers for both layers and with the mask's alpha channel as the one that blends
+// them.
 TRndMaterial_LerpMaskBRDF::TRndMaterial_LerpMaskBRDF() // FUNCTION: SHH 0x1109fdc0
 {
 	m_type = RND_MATERIAL_LERPMASKBRDF;
@@ -54,14 +54,14 @@ TRndMaterial_LerpMaskBRDF::TRndMaterial_LerpMaskBRDF() // FUNCTION: SHH 0x1109fd
 }
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_LerpMaskBRDF::~TRndMaterial_LerpMaskBRDF() // FUNCTION: SHH 0x1109fff0
 {
 
 }
 
-
-
+// Loads the "M_LMASKBRDF" shaders. The alpha-tested shadow and depth passes get shaders of their own, because
+// the mask blends the alpha of two textures.
 void TRndMaterial_LerpMaskBRDF::LoadShaders() // FUNCTION: SHH 0x110a0010
 {
 	LOAD_MASK_MATERIAL_SHADERS("M_LMASKBRDF", "M_LMASKBRDF_S", "M_LMASKBRDF_ZPP");
@@ -73,14 +73,14 @@ void TRndMaterial_LerpMaskBRDF::LoadShaders() // FUNCTION: SHH 0x110a0010
 
 
 
-
+// Drops one reference to the masked BRDF shaders and releases them with the last one.
 void TRndMaterial_LerpMaskBRDF::UnloadShaders() // FUNCTION: SHH 0x110a0e40
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common settings, then two color multipliers and a parallax scale for each layer. Files newer than
+// class version 1 also choose the mask channel for the normal pass; other passes always read the red one.
 void TRndMaterial_LerpMaskBRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110a1040
 {
 
@@ -108,7 +108,7 @@ void TRndMaterial_LerpMaskBRDF::LoadFromArchive(TArchive& archive, bool ignoreTe
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Makes this the active material; in the normal pass, maps 4 and 5 use the address modes of maps 2 and 3.
 void TRndMaterial_LerpMaskBRDF::Enable() // FUNCTION: SHH 0x110a1230
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -207,7 +207,7 @@ void TRndMaterial_LerpMaskBRDF::Enable() // FUNCTION: SHH 0x110a1230
 
 
 
-
+// Sets the object's opaque and depth pre-pass flags to suit this material.
 void TRndMaterial_LerpMaskBRDF::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a19a0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -215,7 +215,7 @@ void TRndMaterial_LerpMaskBRDF::AttachToRenderable(TRndRenderable* pRenderable) 
 
 
 
-
+// Does nothing; the object keeps the flags from AttachToRenderable().
 void TRndMaterial_LerpMaskBRDF::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a19c0
 {
 
@@ -228,15 +228,15 @@ void TRndMaterial_LerpMaskBRDF::DetachFromRenderable(TRndRenderable* pRenderable
 
 
 
-
-
+// Applies the object's hints and returns the light counts to use. A texture hint also chooses the mask channel,
+// and that choice stays in effect for the following objects until the next Enable().
 inline void TRndMaterial_LerpMaskBRDF::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110a2380
 {
 #define RND_VISUALHINT_PROCESS_TEXTUREREADMASK
 #include "RndVisualHintProcess.hpp"
 #undef RND_VISUALHINT_PROCESS_TEXTUREREADMASK
 }
-
+// Draws an object with both masked layers in the current render pass; only the normal pass applies its hints.
 void TRndMaterial_LerpMaskBRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a19d0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

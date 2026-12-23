@@ -31,9 +31,9 @@ using namespace StdAudio;
 
 
 
-
-
-
+// Returns the type number that a configuration file uses for an item, or -1 if there is none. The class is
+// recognized by its XML name. Classes that share a name, such as "StdAudioProcess", all get the first type with
+// that name.
 int StdAudioConfiguration::GetConfigItemType(const StdAudioItem* pItem) // FUNCTION: SHH 0x10c20900
 {
 	if (pItem)
@@ -47,7 +47,7 @@ int StdAudioConfiguration::GetConfigItemType(const StdAudioItem* pItem) // FUNCT
 
 
 
-
+// Creates an audio item from the type number in a configuration file. Returns null for an unknown type.
 StdAudioItem* StdAudioConfiguration::InstanceConfigItem(int nType) // FUNCTION: SHH 0x10c21010
 {
 	switch (nType)
@@ -59,26 +59,26 @@ StdAudioItem* StdAudioConfiguration::InstanceConfigItem(int nType) // FUNCTION: 
 	return 0;
 }
 
-
+// Starts without any configuration data.
 StdAudioConfiguration::StdAudioConfiguration() // FUNCTION: SHH 0x10c221b0
 	: m_pConfigFileData(0)
 {
 }
 
-
+// Takes over the memory block of a loaded configuration file and makes it ready for use.
 StdAudioConfiguration::StdAudioConfiguration(StdAudioConfigFile* pConfigFileData) // FUNCTION: SHH 0x10c221e0
 {
 	InitializeFileData(pConfigFileData);
 }
 
-
+// Frees the file data. The global items are not deleted here; Shutdown() does that.
 StdAudioConfiguration::~StdAudioConfiguration() // FUNCTION: SHH 0x10c22240
 {
 	if (m_pConfigFileData)
 		Mem_Free(m_pConfigFileData);
 }
 
-
+// Turns the offsets in the file data into pointers. Must run only once per file. False if there is no data.
 bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileData) // FUNCTION: SHH 0x10c222a0
 {
 	m_pConfigFileData = pConfigFileData;
@@ -162,7 +162,7 @@ bool StdAudioConfiguration::InitializeFileData(StdAudioConfigFile* pConfigFileDa
 	return false;
 }
 
-
+// Locks the sound files that are kept in memory and creates the global items. Missing files are skipped.
 void StdAudioConfiguration::Init() // FUNCTION: SHH 0x10c22540
 {
 	if (m_pConfigFileData)
@@ -194,7 +194,7 @@ void StdAudioConfiguration::Init() // FUNCTION: SHH 0x10c22540
 
 
 
-
+// Deletes the global items and unlocks the sound files that Init() has locked.
 void StdAudioConfiguration::Shutdown() // FUNCTION: SHH 0x10c22740
 {
 
@@ -216,7 +216,7 @@ void StdAudioConfiguration::Shutdown() // FUNCTION: SHH 0x10c22740
 }
 
 
-
+// Returns the number of cues in this configuration, or 0 if there is no data.
 unsigned long StdAudioConfiguration::GetNumCues() const // FUNCTION: SHH 0x10c22830
 {
 	if (m_pConfigFileData)
@@ -225,7 +225,7 @@ unsigned long StdAudioConfiguration::GetNumCues() const // FUNCTION: SHH 0x10c22
 }
 
 
-
+// Returns the name of a cue, or null if the index is out of range or there is no data.
 const char* StdAudioConfiguration::GetCueName(unsigned long nIndex) const // FUNCTION: SHH 0x10c22850
 {
 	if (m_pConfigFileData && nIndex < m_pConfigFileData->m_nNumCues)
@@ -234,7 +234,7 @@ const char* StdAudioConfiguration::GetCueName(unsigned long nIndex) const // FUN
 }
 
 
-
+// Appends the names of all cues in this configuration, in the order of their indices.
 void StdAudioConfiguration::GetCueNames(StdAudioArray<TString>& nameList) const // FUNCTION: SHH 0x10c22890
 {
 	if (m_pConfigFileData)
@@ -249,7 +249,7 @@ void StdAudioConfiguration::GetCueNames(StdAudioArray<TString>& nameList) const 
 
 
 
-
+// Returns the reverb presets of this configuration, or null if it has none.
 StdAudioConfigReverbPresets* StdAudioConfiguration::GetReverbPresets() const // FUNCTION: SHH 0x10c22920
 {
 	if (m_pConfigFileData)
@@ -257,20 +257,20 @@ StdAudioConfigReverbPresets* StdAudioConfiguration::GetReverbPresets() const // 
 	return 0;
 }
 
-
-
+// Sets the output buffer level below which every cue with a priority of 32 or higher is dropped. lpvData points
+// to an int.
 void StdAudioConfiguration::SetLowHungerChoke(void* lpvData) // FUNCTION: SHH 0x10c22940
 {
 	int nHunger = *static_cast<int*>(lpvData);
 	s_nLowHungerChokePoint = nHunger;
 }
-
+// Sets the output buffer level above which no cue is dropped. lpvData points to an int.
 void StdAudioConfiguration::SetHighHungerChoke(void* lpvData) // FUNCTION: SHH 0x10c22960
 {
 	int nHunger = *static_cast<int*>(lpvData);
 	s_nHighHungerChokePoint = nHunger;
 }
-
+// Returns true if a cue must not start while the output is short of data. Priorities below 32 always start.
 bool StdAudioConfiguration::ShouldDropCueAtPriority(unsigned int nPriority) const // FUNCTION: SHH 0x10c22980
 {
 	enum { MIN_CHOKED_PRIORITY = 32 };
@@ -297,9 +297,9 @@ struct StdAudioConfigPlayerParams { char nLoopCount; char IsStreaming; unsigned 
 
 
 
-
-
-
+// Builds a playable instance of a cue: creates its items, sets their properties, groups and connects them, and
+// links the cue to its output process. Returns null if the index is out of range, there is no default context,
+// or the cue is dropped because of its priority.
 StdAudioCue* StdAudioConfiguration::CreateCueInstance(unsigned long nIndex) const // FUNCTION: SHH 0x10c22a10
 {
 	StdAudioCue* pCue = 0;
@@ -457,15 +457,15 @@ StdAudioCue* StdAudioConfiguration::CreateCueInstance(unsigned long nIndex) cons
 
 
 
-
-
+// Copies the priority, pitch, volume and other parameters of a cue. Leaves params unchanged if the index is out
+// of range.
 void StdAudioConfiguration::GetCueParams(unsigned long nIndex, StdAudioConfigCueParams& params) const // FUNCTION: SHH 0x10c23140
 {
 	if (nIndex < m_pConfigFileData->m_nNumCues)
 		params = m_pConfigFileData->m_pCues[nIndex].m_Params;
 }
 
-
+// Replaces the parameters that new instances of a cue start with. Existing instances don't change.
 void StdAudioConfiguration::SetCueParams(unsigned long nIndex, StdAudioConfigCueParams& params) // FUNCTION: SHH 0x10c23180
 {
 	if (nIndex < m_pConfigFileData->m_nNumCues)
@@ -473,7 +473,7 @@ void StdAudioConfiguration::SetCueParams(unsigned long nIndex, StdAudioConfigCue
 }
 
 
-
+// Gives a new cue instance the name and the parameters of its configuration entry.
 void StdAudioConfiguration::SetCueProperties(const StdAudioConfigCue* pConfigCue, StdAudioCue* pCue) const // FUNCTION: SHH 0x10c231c0
 {
 	if (pConfigCue->m_pName)
@@ -483,8 +483,8 @@ void StdAudioConfiguration::SetCueProperties(const StdAudioConfigCue* pConfigCue
 
 
 
-
-
+// Creates the items that all cues share, such as "Dialog Gain" and "Global Reverb", gives them their fixed IDs,
+// connects them and starts the processes among them. Does nothing without a default context.
 void StdAudioConfiguration::CreateGlobalItems() // FUNCTION: SHH 0x10c23210
 {
 	StdAudioContext* pContext = StdAudioContext::GetDefaultContext();
@@ -541,7 +541,7 @@ void StdAudioConfiguration::CreateGlobalItems() // FUNCTION: SHH 0x10c23210
 
 
 
-
+// Sends the output of "Dialog Gain" into "Global Reverb", if the default context has both.
 void StdAudioConfiguration::ConnectDialogToReverb() // FUNCTION: SHH 0x10c23420
 {
 	StdAudioContext* pContext = StdAudioContext::GetDefaultContext();
@@ -577,7 +577,7 @@ void StdAudioConfiguration::ConnectDialogToReverb() // FUNCTION: SHH 0x10c23420
 
 }
 
-
+// Connects an output of one global process to an input of another, or attaches it to a speaker.
 void StdAudioConfiguration::CreateGlobalLink(const StdAudioConfigGlobalLink* pLink, StdAudioContext* pContext) const // FUNCTION: SHH 0x10c23610
 {
 	StdAudioProcess* pOutputProcess = pContext->LockTurn<StdAudioProcess>(pLink->m_OutputProcessId);
@@ -614,12 +614,12 @@ void StdAudioConfiguration::CreateGlobalLink(const StdAudioConfigGlobalLink* pLi
 }
 
 
-
+// Does nothing; item types that own other items override it.
 inline SA_ERROR StdAudioItem::DeleteDependents() { return SA_ERROR_OK; }
 inline void StdAudioItem::SerializeProperties(TXMLPropertyFormatter&) {}
 inline long StdAudioItem::SetProperties(const char*) { return 0; }
 inline long StdAudioItem::GetProperties(char*, bool) const { return 0; }
-
+// Gives plain processes the XML name "StdAudioProcess"; subclasses without a name of their own share it.
 inline const char* StdAudioProcess::XML_GetInstName() const { return "StdAudioProcess"; }
 
 
@@ -637,7 +637,7 @@ inline const char* StdAudioProcess::XML_GetInstName() const { return "StdAudioPr
 
 
 
-
+// Gives plugs their own XML name.
 inline const char* StdAudioPlug::XML_GetInstName() const { return "StdAudioPlug"; }
 inline void StdAudioPlug::XML_Serialize(TXMLPropertyFormatter& f)
 {
@@ -653,7 +653,7 @@ inline void StdAudioPlug::XML_Serialize(TXMLPropertyFormatter& f)
 	f.XML_Attr("NumChannels", m_MinorType.m_NumChannels);
 	f.XML_Attr("SampleRate", m_MinorType.m_SampleRate);
 }
-
+// Gives integer knobs their own XML name.
 inline const char* StdAudioKnobInt::XML_GetInstName() const { return "StdAudioKnobInt"; }
 inline void StdAudioKnobInt::XML_Serialize(TXMLPropertyFormatter& f)
 {
@@ -663,11 +663,11 @@ inline void StdAudioKnobInt::XML_Serialize(TXMLPropertyFormatter& f)
 	f.XML_Attr("Current", m_Current);
 	f.XML_Attr("Step", m_Step);
 }
-
+// Gives float patches their own XML name.
 inline const char* StdAudioPatchFloat::XML_GetInstName() const { return "StdAudioPatchFloat"; }
 inline const char* StdAudioPatchInt16::XML_GetInstName() const { return "StdAudioPatchInt16"; }
 inline const char* StdAudioPatchByte::XML_GetInstName() const { return "StdAudioPatchByte"; }
-
+// Starts with a frequency of 0, a step of 0.03 and a maximum level of 0.9.
 inline StdAudioOscillator::StdAudioOscillator()
 {
 	m_kFrequency = 0;
@@ -684,7 +684,7 @@ inline const char* StdAudioDecoderXMA::XML_GetInstName() const { return "StdAudi
 inline const char* StdAudioListener::XML_GetInstName() const { return "StdAudioListener"; }
 inline SA_ERROR StdAudioListener::Set(TMatrix4*) { return SA_ERROR_OK; }
 inline const char* StdAudioPositionerStripped::XML_GetInstName() const { return "StdAudioPositionerStripped"; }
-
+// Returns the position of the sound in the world.
 inline TVector StdAudioPositioner::GetPosition() const
 {
 	return *m_pPosition;

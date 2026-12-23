@@ -28,7 +28,7 @@
 
 
 
-
+// Offers shooting to the planner as the way to destroy an object. It needs a weapon that is drawn and loaded.
 void TAIActionAttackObject::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10678740
 {
 	Parent::InitAction(pActionRecord);
@@ -57,8 +57,8 @@ void TAIActionAttackObject::InitAction(TAIDB_ActionRecord* pActionRecord) // FUN
 
 
 
-
-
+// Starts the attack sequence without ending the AI's other states. Also records the time of the attack and
+// informs the AI's containment region.
 void TAIActionAttackObject::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x106787a0
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -78,7 +78,7 @@ void TAIActionAttackObject::ActivateAction(TAI* pAI, TAIWorldState& worldState) 
 
 
 
-
+// Only does the standard end of an action.
 void TAIActionAttackObject::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10678800
 {
 	Parent::DeactivateAction(pAI);
@@ -90,8 +90,8 @@ void TAIActionAttackObject::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106788
 
 
 
-
-
+// Allows the attack if the goal names an object to destroy, the AI has a current target and is able to shoot,
+// and its enemy is not closer than the minimum distance for ranged attacks.
 bool TAIActionAttackObject::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10678820
 {
 
@@ -133,8 +133,8 @@ bool TAIActionAttackObject::ValidateContextPreconditions(TAI* pAI, TAIWorldState
 
 
 
-
-
+// Keeps the attack going while the AI is able to shoot and its enemy stays beyond the minimum distance for
+// ranged attacks.
 bool TAIActionAttackObject::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106788d0
 {
 	if (!Parent::ValidateAction(pAI))
@@ -169,7 +169,7 @@ bool TAIActionAttackObject::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106788d0
 
 
 
-
+// Returns true once the attack sequence is complete or no longer active.
 bool TAIActionAttackObject::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10678960
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);

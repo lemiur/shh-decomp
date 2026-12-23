@@ -32,7 +32,7 @@
 
 
 
-
+// Sets up nothing; the base class holds all the state.
 TAISensorHearDisturbance::TAISensorHearDisturbance() // FUNCTION: SHH 0x10690190
 {
 
@@ -45,8 +45,8 @@ TAISensorHearDisturbance::TAISensorHearDisturbance() // FUNCTION: SHH 0x10690190
 
 
 
-
-
+// Returns the squared distance at which a disturbance is heard: the AI's hearing range plus the noise's own
+// radius.
 float TAISensorHearDisturbance::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x106901b0
 {
 	float fSenseDist = m_pAI->GetHearingRange() + fStimRadius;
@@ -59,8 +59,8 @@ float TAISensorHearDisturbance::GetSenseDistSq(float fStimRadius) // FUNCTION: S
 
 
 
-
-
+// Finds or creates the "disturbance" fact for whatever made the noise. Raises a "heard noise" event for every
+// new noise, and marks the disturbance in the world state when the source was not heard before.
 TAIWMFact* TAISensorHearDisturbance::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x106901f0
 {
 
@@ -111,8 +111,8 @@ TAIWMFact* TAISensorHearDisturbance::CreateWorkingMemoryFact(TAIStimulusRecord* 
 
 
 
-
-
+// Adds a reaction to the normal rise in confidence: when a noise reaches full confidence, the AI goes from calm
+// to suspicious, or from suspicious to alert. If the source is an enemy it also looks for a new target.
 float TAISensorHearDisturbance::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x106903d0
 {
 
@@ -160,7 +160,7 @@ float TAISensorHearDisturbance::IncreaseStimulation(float fCurrentStim, float fR
 
 
 
-
+// Collects the disturbances that have made no noise in the current pass over the stimuli.
 void TAISensorHearDisturbance::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // FUNCTION: SHH 0x10690520
 {
 	if (!pFactList)
@@ -183,7 +183,7 @@ void TAISensorHearDisturbance::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFa
 
 
 
-
+// Accepts any noise, unless the stimulus asks for a line of sight and the AI can't see the place it came from.
 bool TAISensorHearDisturbance::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // FUNCTION: SHH 0x10690590
 {
 

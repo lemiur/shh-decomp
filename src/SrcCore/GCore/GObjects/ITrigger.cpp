@@ -34,20 +34,20 @@ struct TInstRenderDataTriggerBoundHandler : public TInstRenderDataHandler { TIns
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "ICharacterCapsules.h"
 
-
+// Adds the list of objects (16 at most) to the editor's properties under the given name.
 void TTriggerObjectList::Prop_Serialize(const char* pszName, TScriptDef* pScriptDef) // FUNCTION: SHH 0x104de2e0
 {
 	ASSERT(pszName);
 
 	pScriptDef->Prop_AddInstPtrList(pszName, m_dObjects, 16, 0)->nSlayEdPropType = 2;
 }
-
+// Sends a trigger or untrigger, optionally one that starts a cinematic, to every object in the list.
 void TTriggerObjectList::GlobalSendTrigger(IObject* pSource, bool bUntrigger, bool bCinematicsTrigger, const TString* pCinematic, bool bRelative) // FUNCTION: SHH 0x104de340
 {
 	for (int i = 0; i < m_dObjects.Length(); ++i)
 		IObject::GlobalSendTrigger(m_dObjects.At(i), bUntrigger, pSource, bCinematicsTrigger, pCinematic, bRelative);
 }
-
+// Makes pSource trigger (or untrigger) every object in the list, following its own trigger flags.
 void TTriggerObjectList::SendTrigger(IObject* pSource, bool bUntrigger) // FUNCTION: SHH 0x104de3c0
 {
 	ASSERT(pSource);
@@ -56,7 +56,7 @@ void TTriggerObjectList::SendTrigger(IObject* pSource, bool bUntrigger) // FUNCT
 		pSource->SendTrigger(m_dObjects.At(i), bUntrigger);
 }
 
-
+// Shows a magenta line from pObject to each object in the list in the editor.
 void TTriggerObjectList::SlayEd_QueryDrawInfo(IObject* pObject, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104de460
 {
 	for (int i = 0; i < m_dObjects.Length(); ++i)
@@ -87,16 +87,16 @@ INSTANCE_IMPLEMENT(ITrigger, IEntity) // FUNCTION: SHH 0x104de5f0 // FUNCTION: S
 
 
 
-
+// Starts as a standard trigger that fires once, sends a plain trigger to its objects and has no delay.
 ITrigger::ITrigger() : m_triggerOnlyOnce(true), m_TriggerBehavior(0), m_TriggerAction(0), m_MaxInterval(0.0f), m_MinInterval(0.0f), m_hasBeenTriggered(false), m_Time(0.0f), m_Elapsed(0.0f), m_waitTriggerDelay(0.0f), m_MinTime(0.0f), m_bTimedTriggerActive(false), m_bUnTrigger(false), m_numAttachedObjects(0), m_curAttachedObject(0), m_triggerDelay(0.0f), m_nDamageAmount(0) // FUNCTION: SHH 0x104de670
 {
 }
 
-
+// Nothing to release beyond the members.
 ITrigger::~ITrigger() // FUNCTION: SHH 0x104de820
 {
 }
-
+// Saves or loads whether the trigger has already fired. Returns false after an archive error.
 bool ITrigger::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x104de8b0
 {
 	Parent::SerializePersistentData(aArchive);
@@ -104,7 +104,7 @@ bool ITrigger::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10
 
 	return aArchive.errorMessage == 0;
 }
-
+// Turns on ticking for timed and delayed triggers and drops empty entries from the object list.
 bool ITrigger::Init() // FUNCTION: SHH 0x104de8f0
 {
 	if (m_TriggerBehavior == TRIGGER_BEHAVIOR_SPORADIC || m_TriggerBehavior == TRIGGER_BEHAVIOR_CONSTANT || m_triggerDelay > 0.0)
@@ -138,8 +138,8 @@ bool ITrigger::Init() // FUNCTION: SHH 0x104de8f0
 
 
 
-
-
+// Exposes the objects to act on, who may set off the trigger, its behavior and action, the intervals of timed
+// triggers, the delay before it can fire again and the damage amount.
 void ITrigger::Prop_Serialize() // FUNCTION: SHH 0x104dea00
 {
 	Parent::Prop_Serialize();
@@ -183,9 +183,9 @@ void ITrigger::Prop_Serialize() // FUNCTION: SHH 0x104dea00
 
 
 
-
-
-
+// Fires a running timed trigger again when its interval is over, and counts down the delay before the trigger
+// can fire again. A sporadic trigger may fire earlier: once the minimum time has passed, each tick has a 40%
+// chance.
 void ITrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104ded50
 {
 	if (m_bTimedTriggerActive)
@@ -245,8 +245,8 @@ void ITrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104ded50
 
 
 
-
-
+// Marks the trigger as fired and saves its "Triggered By" settings, leaving the defaults (player only) in their
+// place. The callers copy the saved settings back when they are done.
 void ITrigger::HandleEditorGrouping() // FUNCTION: SHH 0x104df060
 {
 
@@ -275,8 +275,8 @@ void ITrigger::HandleEditorGrouping() // FUNCTION: SHH 0x104df060
 
 
 
-
-
+// Starts the timer: from now on Tick() triggers every object in the list each time the interval has passed.
+// Always returns true.
 bool ITrigger::HandleConstantTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df0f0
 {
 
@@ -301,8 +301,8 @@ bool ITrigger::HandleConstantTrigger(TArray<IInstancePtr<IObject> >& dList) // F
 
 
 
-
-
+// Starts the timer: from now on Tick() triggers every object in the list at random times between the minimum
+// and the maximum interval. Always returns true.
 bool ITrigger::HandleSporadicTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df140
 {
 
@@ -327,8 +327,8 @@ bool ITrigger::HandleSporadicTrigger(TArray<IInstancePtr<IObject> >& dList) // F
 
 
 
-
-
+// Triggers (or untriggers) the next object in the list and starts over after the last one. Always returns true.
+// With an empty list it returns early and leaves the "Triggered By" settings at their defaults.
 bool ITrigger::HandleSequentialTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df190
 {
 	HandleEditorGrouping();
@@ -366,8 +366,8 @@ bool ITrigger::HandleSequentialTrigger(TArray<IInstancePtr<IObject> >& dList) //
 
 
 
-
-
+// Triggers (or untriggers) the next object in the list. Meant to go back and forth, but the index wraps to 0 at
+// the end before the direction can change, so it behaves like the sequential kind. Always returns true.
 bool ITrigger::HandlePingPongTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df2b0
 {
 	if (!m_hasBeenTriggered)
@@ -404,8 +404,8 @@ bool ITrigger::HandlePingPongTrigger(TArray<IInstancePtr<IObject> >& dList) // F
 
 
 
-
-
+// Triggers (or untriggers) one object of the list, picked at random. The list must not be empty. Always returns
+// true.
 bool ITrigger::HandleRandomTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df450
 {
 	HandleEditorGrouping();
@@ -424,8 +424,8 @@ bool ITrigger::HandleRandomTrigger(TArray<IInstancePtr<IObject> >& dList) // FUN
 
 
 
-
-
+// Triggers (or untriggers) every object in the list. Asserts if the trigger is about to trigger itself. Always
+// returns true.
 bool ITrigger::HandleStandardTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df520
 {
 	HandleEditorGrouping();
@@ -452,25 +452,25 @@ bool ITrigger::HandleStandardTrigger(TArray<IInstancePtr<IObject> >& dList) // F
 
 
 
-
+// Same as HandleSequentialTrigger(), which sends an untrigger when m_bUnTrigger is set.
 void ITrigger::HandleSequentialUnTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df6e0
 {
 	HandleSequentialTrigger(dList);
 }
 
-
+// Untriggers one random object, because HandleRandomTrigger() checks m_bUnTrigger.
 void ITrigger::HandleRandomUnTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df710
 {
 	HandleRandomTrigger(dList);
 }
 
-
+// Untriggers the next object, because HandlePingPongTrigger() checks m_bUnTrigger.
 void ITrigger::HandlePingPongUnTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df740
 {
 	HandlePingPongTrigger(dList);
 }
 
-
+// Stops the timer, so the objects are no longer triggered at random times. They get no untrigger.
 void ITrigger::HandleSporadicUnTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df770
 {
 
@@ -480,7 +480,7 @@ void ITrigger::HandleSporadicUnTrigger(TArray<IInstancePtr<IObject> >& dList) //
 
 	m_triggeredBy = saveGroup;
 }
-
+// Stops the timer, so the objects are no longer triggered at every interval. They get no untrigger.
 void ITrigger::HandleConstantUnTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df7c0
 {
 
@@ -490,13 +490,13 @@ void ITrigger::HandleConstantUnTrigger(TArray<IInstancePtr<IObject> >& dList) //
 
 	m_triggeredBy = saveGroup;
 }
-
+// Untriggers every object in the list, because HandleStandardTrigger() checks m_bUnTrigger.
 void ITrigger::HandleStandardUnTrigger(TArray<IInstancePtr<IObject> >& dList) // FUNCTION: SHH 0x104df810
 {
 	HandleStandardTrigger(dList);
 }
 
-
+// Returns false if ghosted, disabled by its enabler, or set off only by objects that may not cause it.
 bool ITrigger::ShouldObjectRespondToTrigger() // FUNCTION: SHH 0x104df840
 {
 	if (Ghosted())
@@ -515,12 +515,12 @@ bool ITrigger::ShouldObjectRespondToTrigger() // FUNCTION: SHH 0x104df840
 	}
 	return false;
 }
-
+// Lets any object set off the trigger; subclasses can be stricter.
 bool ITrigger::CanObjectCauseTrigger(IObject* pObject) // FUNCTION: SHH 0x104df900
 {
 	return true;
 }
-
+// Saves or loads the running state: already fired, untriggering, direction, and whether the timer runs.
 bool ITrigger::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x104df910
 {
 	if (!Parent::SerializeSaveGame(aArchive))
@@ -538,7 +538,7 @@ bool ITrigger::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x104df910
 
 
 
-
+// Returns false once a trigger that may fire only once has fired. calledFromNetCode is ignored.
 bool ITrigger::CanTrigger(bool calledFromNetCode) const // FUNCTION: SHH 0x104df9a0
 {
 	if (m_hasBeenTriggered && m_triggerOnlyOnce)
@@ -546,14 +546,14 @@ bool ITrigger::CanTrigger(bool calledFromNetCode) const // FUNCTION: SHH 0x104df
 
 	return true;
 }
-
+// Does nothing with the network call.
 void __cdecl ITrigger::NetTrigger(RPCParameters* rpcParms) // FUNCTION: SHH 0x104df9d0
 {
 }
 
-
-
-
+// Fires the trigger: acts on its objects in the way of the chosen behavior (all of them, one after another, at
+// random or on a timer). Ignored while ghosted or disabled by its enabler, during the delay after the last
+// time, after firing once if that is the limit, or if none of the objects that led to it may set it off.
 void ITrigger::Trigger() // FUNCTION: SHH 0x104df9e0
 {
 	if (!ShouldObjectRespondToTrigger())
@@ -585,8 +585,8 @@ void ITrigger::Trigger() // FUNCTION: SHH 0x104df9e0
 
 
 
-
-
+// Untriggers the objects in the way of the chosen behavior; a timed trigger only stops its timer. Unlike
+// Trigger(), it ignores the once-only setting and the delay.
 void ITrigger::UnTrigger() // FUNCTION: SHH 0x104dfb90
 {
 	if (!ShouldObjectRespondToTrigger())
@@ -613,13 +613,13 @@ void ITrigger::UnTrigger() // FUNCTION: SHH 0x104dfb90
 
 
 
-
+// Sends an untrigger to one object, whatever the trigger action is.
 void ITrigger::UnTriggerObject(IObject* pObj) // FUNCTION: SHH 0x104dfcc0
 {
 	SendTrigger(pObj, true);
 }
 
-
+// Carries out the trigger action on one object: triggers, destroys, ghosts, unghosts or damages it.
 void ITrigger::TriggerObject(IObject* pObj) // FUNCTION: SHH 0x104dfcf0
 {
 	TGDamage aDamage;
@@ -653,13 +653,13 @@ void ITrigger::TriggerObject(IObject* pObj) // FUNCTION: SHH 0x104dfcf0
 		break;
 	}
 }
-
+// Restores the saved "Triggered By" settings; unTrigger is ignored.
 void ITrigger::CallStatus(bool unTrigger) // FUNCTION: SHH 0x104dfe50
 {
 	m_triggeredBy = saveGroup;
 }
 
-
+// Passes a trigger given in the editor on to every object in the list.
 void ITrigger::SlayEd_Trigger() // FUNCTION: SHH 0x104dfe80
 {
 	for (int i = 0; i < dTriggerInstance.Length(); ++i)
@@ -673,7 +673,7 @@ void ITrigger::SlayEd_Trigger() // FUNCTION: SHH 0x104dfe80
 	}
 }
 
-
+// Shows magenta lines to the trigger's objects and cyan lines from the specific objects that set it off.
 void ITrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104dff30
 {
 	for (int i = 0; i < dTriggerInstance.Length(); ++i)
@@ -687,7 +687,7 @@ void ITrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION
 
 
 
-
+// Adds an object to the trigger's list when the two are linked in the editor, unless it is already there.
 void ITrigger::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104e0270
 {
 	IObject* pObject = rtti_cast<IObject>(pInstance);
@@ -707,7 +707,7 @@ void ITrigger::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104e0270
 
 INSTANCE_IMPLEMENT(ITriggerMulti, ITrigger) // FUNCTION: SHH 0x104e0370 // FUNCTION: SHH 0x104e0380 // FUNCTION: SHH 0x104e0390 // FUNCTION: SHH 0x104e03a0 // FUNCTION: SHH 0x104e03b0
 
-
+// Fires like any other trigger; this class adds nothing here.
 void ITriggerMulti::Trigger() // FUNCTION: SHH 0x104e03f0
 {
 	Parent::Trigger();
@@ -759,18 +759,18 @@ INSTANCE_IMPLEMENT(ITriggerBound, ITrigger) // FUNCTION: SHH 0x104e0a70 // FUNCT
 
 
 
-
+// Starts with all exit, facing and occupancy options off and a facing threshold of 90 degrees.
 ITriggerBound::ITriggerBound() : m_triggerUponExit(false), m_untriggerUponExit(false), m_bRetestAfterWait(false), m_NoTriggerWhenOccupied(false), m_OccupantId(0), m_bTriggerWhenFacing(false), m_fFacingDotCompare(90.0f) // FUNCTION: SHH 0x104e0af0
 {
 	managerFlags |= MANAGERFLAG_UNK40;
 }
 
-
+// Nothing to release beyond the members.
 ITriggerBound::~ITriggerBound() // FUNCTION: SHH 0x104e0bc0
 {
 }
 
-
+// Creates the trigger volume, turns gravity off and turns the facing threshold from degrees into a cosine.
 bool ITriggerBound::Init() // FUNCTION: SHH 0x104e0c20
 {
 	m_enableGravity = false;
@@ -786,9 +786,9 @@ bool ITriggerBound::Init() // FUNCTION: SHH 0x104e0c20
 	return true;
 }
 
-
-
-
+// Builds the physics volume (cylinder, sphere or box) and attaches it to the object. Bound type 0 makes a
+// phantom, which only detects touches; bound type 1 makes a fixed rigid body. Spheres and boxes are raised so
+// that they rest on the offset point.
 void BoundDescriptor::CreateBounds(IObject* pAttachedTo) // FUNCTION: SHH 0x104e0d30
 {
 	switch (m_boundShape)
@@ -1025,8 +1025,8 @@ void BoundDescriptor::CreateBounds(IObject* pAttachedTo) // FUNCTION: SHH 0x104e
 
 
 
-
-
+// Shows the trigger volume with handles for resizing it, the icon, and green lines to the objects that are
+// triggered on exit.
 void ITriggerBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e1520
 {
 	dList.Add(new TInstRenderDataTriggerBoundHandler(this));
@@ -1040,8 +1040,8 @@ void ITriggerBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUN
 
 
 
-
-
+// Exposes the shape and size of the trigger volume, what happens on exit, the facing and occupancy conditions
+// and the retest after a wait.
 void ITriggerBound::Prop_Serialize() // FUNCTION: SHH 0x104e1820
 {
 	Parent::Prop_Serialize();
@@ -1068,12 +1068,12 @@ void ITriggerBound::Prop_Serialize() // FUNCTION: SHH 0x104e1820
 	GetClassScriptDef()->Prop_AddInstPtrList("Objects to trigger on exit.", m_dTriggerUponExitList, 32, 0)->SetHelpText("This list of objects will receive a trigger when exiting a bound.")->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddDrp("Bound Type", m_boundproperties.m_boundShape, 0, pDescBounds, 4)->SetHelpText("Determines what geometry to use as the trigger area.")->nSlayEdPropType = 2;
 }
-
+// Passes the touching object on to HandleTouch().
 void ITriggerBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104e1b00
 {
 	HandleTouch(params.m_pObject);
 }
-
+// Fires if the object may set it off. Facing the trigger's way and an empty bound are optional conditions.
 void ITriggerBound::HandleTouch(IObject* pObject) // FUNCTION: SHH 0x104e1b30
 {
 	if (!CanObjectCauseTrigger(pObject))
@@ -1099,7 +1099,7 @@ void ITriggerBound::HandleTouch(IObject* pObject) // FUNCTION: SHH 0x104e1b30
 	}
 }
 
-
+// Runs the exit actions. If occupancy matters, it waits until the last touching object has left.
 void ITriggerBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x104e1c40
 {
 	if (!CanObjectCauseTrigger(params.m_pObject))
@@ -1157,8 +1157,8 @@ void ITriggerBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTIO
 
 
 
-
-
+// Fires again after the delay for objects that still touch the trigger, if retesting is on. A trigger that may
+// fire only once is not retested.
 void ITriggerBound::WaitTriggerDelayEnded() // FUNCTION: SHH 0x104e1ec0
 {
 	if (m_bRetestAfterWait && !m_triggerOnlyOnce && m_waitTriggerDelay <= 0.0)
@@ -1170,7 +1170,7 @@ void ITriggerBound::WaitTriggerDelayEnded() // FUNCTION: SHH 0x104e1ec0
 	}
 }
 
-
+// Returns true if pObject matches the "Triggered By" settings and was not set off by this trigger itself.
 bool ITriggerBound::CanObjectCauseTrigger(IObject* pObject) // FUNCTION: SHH 0x104e1f70
 {
 	if (ITrigger::L_TriggerSequenceContains(pObject, this))
@@ -1194,7 +1194,7 @@ bool ITriggerBound::CanObjectCauseTrigger(IObject* pObject) // FUNCTION: SHH 0x1
 	return false;
 }
 
-
+// Returns 1 at the bound's centre, 0 from its edge on. Ignores rotation, offset and the raising of spheres.
 float ITriggerBound::GetPointInBoundWeight(const TVector& point) // FUNCTION: SHH 0x104e20a0 // the parenthesised MathMax initialisers copy the result into each weight, as retail and the X360 _d build do
 {
 	TVector center(Mtx_GetPosition());
@@ -1227,7 +1227,7 @@ float ITriggerBound::GetPointInBoundWeight(const TVector& point) // FUNCTION: SH
 	return 0.0f;
 }
 
-
+// Returns the name of the sprite that marks the trigger in the editor.
 const char* ITriggerBound::GetIconName() // FUNCTION: SHH 0x104e2660
 {
 	return "TriggerBound";
@@ -1239,19 +1239,19 @@ const char* ITriggerBound::GetIconName() // FUNCTION: SHH 0x104e2660
 INSTANCE_IMPLEMENT(ITriggerVisible, ITrigger) // FUNCTION: SHH 0x104e2670 // FUNCTION: SHH 0x104e2680 // FUNCTION: SHH 0x104e2690 // FUNCTION: SHH 0x104e26a0 // FUNCTION: SHH 0x104e26b0
 
 
-
-
+// Turns on ticking and starts with no delays, no action on leaving the view and one ray cast every second tick.
+// The maximum viewable distance starts at 0, so the trigger can't fire until it is set.
 ITriggerVisible::ITriggerVisible() : m_radius(0.0f), m_inViewportTimer(0.0f), m_outViewportTimer(0.0f), m_maxViewableDistance(0.0f), m_numberOfRayCasts(1), m_numberOfFramesBetweenRayCasts(1), m_bContinuous(false), m_bUnTriggerOnExit(false), m_bTriggerOnExit(false), m_timer(0.0f), m_bInView(false), m_bUseingTimer(false), m_numberOfFramesSinceRayCast(0) // FUNCTION: SHH 0x104e26f0
 {
 	managerFlags |= MANAGERFLAG_UNK8;
 }
-
+// Nothing to release beyond the members.
 ITriggerVisible::~ITriggerVisible() // FUNCTION: SHH 0x104e27e0
 {
 }
 
-
-
+// Fires when the object comes into view: in the frustum, within the maximum distance and with a clear line to
+// the camera. Can also act when it leaves the view, keep firing while seen, or delay either.
 void ITriggerVisible::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104e2800
 {
 	ITrigger::Tick(params);
@@ -1419,8 +1419,8 @@ void ITriggerVisible::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104e28
 
 
 
-
-
+// Exposes the radius and distance of the view test, its ray casts, the enter and exit delays, continuous firing
+// and what happens on leaving the view.
 void ITriggerVisible::Prop_Serialize() // FUNCTION: SHH 0x104e3430
 {
 	Parent::Prop_Serialize();
@@ -1435,7 +1435,7 @@ void ITriggerVisible::Prop_Serialize() // FUNCTION: SHH 0x104e3430
 	GetClassScriptDef()->Prop_AddInt("Number Of Frames  Between Ray Casts", m_numberOfFramesBetweenRayCasts, 0, 1, INT_MAX);
 }
 
-
+// Shows a red sphere with the trigger's radius and the icon, besides the usual trigger lines.
 void ITriggerVisible::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e35f0
 {
 	dList.Add(new TInstRenderDataSphere(TVector::ZERO, m_radius, TRGB(TRGBA(1.0f, 1.0f, 0.0f, 0.0f))));
@@ -1443,12 +1443,12 @@ void ITriggerVisible::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // F
 	ITrigger::SlayEd_QueryDrawInfo(dList);
 }
 
-
+// Uses the same editor sprite as the bound trigger.
 const char* ITriggerVisible::GetIconName() // FUNCTION: SHH 0x104e3840
 {
 	return "TriggerBound";
 }
-
+// Draws the radius as a half-transparent red sphere for debugging, or a sphere of radius 1 if none is set.
 void ITriggerVisible::RenderBoundsDebug() // FUNCTION: SHH 0x104e3850
 {
 	if (m_radius <= 0.0)
@@ -1467,7 +1467,7 @@ void ITriggerVisible::RenderBoundsDebug() // FUNCTION: SHH 0x104e3850
 
 
 INSTANCE_IMPLEMENT(ITriggerAnimChanger, ITrigger) // FUNCTION: SHH 0x104e3960 // FUNCTION: SHH 0x104e3970 // FUNCTION: SHH 0x104e3980 // FUNCTION: SHH 0x104e3990 // FUNCTION: SHH 0x104e39a0
-
+// Starts with the "Idle" sequence as the target and no tween time.
 ITriggerAnimChanger::ITriggerAnimChanger() // FUNCTION: SHH 0x104e39e0
 {
 	sequenceToSwitchTo = "Idle";
@@ -1476,13 +1476,13 @@ ITriggerAnimChanger::ITriggerAnimChanger() // FUNCTION: SHH 0x104e39e0
 ITriggerAnimChanger::~ITriggerAnimChanger() // FUNCTION: SHH 0x104e3a70
 {
 }
-
+// Shows the "AnimChanger" sprite besides the usual trigger lines.
 void ITriggerAnimChanger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e3ad0
 {
 	dList.Add(new TInstRenderDataSprite("AnimChanger", 32.0f));
 	ITrigger::SlayEd_QueryDrawInfo(dList);
 }
-
+// Reports the target sequence as used by each character in the object list.
 void ITriggerAnimChanger::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x104e3bf0
 {
 	Parent::GatherSequences(pSequences);
@@ -1497,7 +1497,7 @@ void ITriggerAnimChanger::GatherSequences(TSequenceUsageTracker* pSequences) // 
 		}
 	}
 }
-
+// Exposes the sequence to switch to and the tween time.
 void ITriggerAnimChanger::Prop_Serialize() // FUNCTION: SHH 0x104e3ca0
 {
 	Parent::Prop_Serialize();
@@ -1505,7 +1505,7 @@ void ITriggerAnimChanger::Prop_Serialize() // FUNCTION: SHH 0x104e3ca0
 	GetClassScriptDef()->Prop_AddStr("Target Sequence", sequenceToSwitchTo, 0);
 	GetClassScriptDef()->Prop_AddFlt("Tween Seconds", tweenTime, 0, 0.0f, 1.0e38f);
 }
-
+// Applies the trigger action and, if the object is a character, switches it to the target sequence.
 void ITriggerAnimChanger::TriggerObject(IObject* pObj) // FUNCTION: SHH 0x104e3d20
 {
 	Parent::TriggerObject(pObj);
@@ -1536,7 +1536,7 @@ void ITriggerAnimChanger::TriggerObject(IObject* pObj) // FUNCTION: SHH 0x104e3d
 
 
 INSTANCE_IMPLEMENT(IFilterCounter, ITrigger) // FUNCTION: SHH 0x104e3da0 // FUNCTION: SHH 0x104e3db0 // FUNCTION: SHH 0x104e3dc0 // FUNCTION: SHH 0x104e3dd0 // FUNCTION: SHH 0x104e3de0
-
+// Starts in numeric mode with a count of 2 and without logging.
 IFilterCounter::IFilterCounter() // FUNCTION: SHH 0x104e3e20
 {
 	managerFlags |= MANAGERFLAG_UNK80;
@@ -1557,7 +1557,7 @@ void IFilterCounter::Prop_Serialize() // FUNCTION: SHH 0x104e3f20
 	GetClassScriptDef()->Prop_AddBool("Numeric Mode", m_bNumericMode, 0)->SetHelpText("When true, 'Allow repeated sources?' will be TRUE and also untriggering will be able to increase the filter count above the value set in SlayEd.");
 }
 
-
+// Counts down and fires at 0; outside numeric mode, fires when enough sources have triggered it.
 void IFilterCounter::Trigger() // FUNCTION: SHH 0x104e4010
 {
 	IObject* pObject = m_pPreviousTrigger;
@@ -1593,7 +1593,7 @@ void IFilterCounter::Trigger() // FUNCTION: SHH 0x104e4010
 		}
 	}
 }
-
+// Undoes one count: adds 1 in numeric mode, otherwise forgets the last source. Targets get no untrigger.
 void IFilterCounter::UnTrigger() // FUNCTION: SHH 0x104e4320
 {
 	if (m_bNumericMode)
@@ -1627,14 +1627,14 @@ void IFilterCounter::UnTrigger() // FUNCTION: SHH 0x104e4320
 
 
 
-
+// Shows the "Filter_Counter" sprite besides the usual trigger lines.
 void IFilterCounter::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e4580
 {
 	dList.Add(new TInstRenderDataSprite("Filter_Counter", 32.0f));
 	ITrigger::SlayEd_QueryDrawInfo(dList);
 }
 
-
+// Adds the filter count to the object's debug text in one of the watch modes.
 bool IFilterCounter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x104e46a0
 {
 	bool bReturn = Parent::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -1656,7 +1656,7 @@ bool IFilterCounter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int m
 
 
 
-
+// Also saves or loads the filter count and the ids of the sources counted so far.
 bool IFilterCounter::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x104e4750
 {
 	if (!Parent::SerializeSaveGame(aArchive))
@@ -1666,7 +1666,7 @@ bool IFilterCounter::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x10
 
 	return true;
 }
-
+// Also saves or loads the filter count, but not the counted sources. Returns false after an archive error.
 bool IFilterCounter::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x104e47b0
 {
 	Parent::SerializePersistentData(aArchive);
@@ -1678,7 +1678,7 @@ bool IFilterCounter::SerializePersistentData(TArchive& aArchive) // FUNCTION: SH
 
 
 INSTANCE_IMPLEMENT(ITriggerMessage, ITrigger) // FUNCTION: SHH 0x104e47f0 // FUNCTION: SHH 0x104e4800 // FUNCTION: SHH 0x104e4810 // FUNCTION: SHH 0x104e4820 // FUNCTION: SHH 0x104e4830
-
+// Starts with no extra display time.
 ITriggerMessage::ITriggerMessage() // FUNCTION: SHH 0x104e4870
 {
 	m_additionalDisplayTime = 0.0f;
@@ -1705,7 +1705,7 @@ void ITriggerMessage::UnTrigger() // FUNCTION: SHH 0x104e4a20
 	TString display("(* Trigger Event *)%s, UN-TRIGGER, triggered by object of type '%s', id 0x%08X", *special, pTOS->GetScriptName(), pTOS->id);
 	TGO::UIMessage(*display, false, m_additionalDisplayTime + 10.0, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 }
-
+// Exposes the tag shown in the message and the extra display time.
 void ITriggerMessage::Prop_Serialize() // FUNCTION: SHH 0x104e4b60
 {
 	Parent::Prop_Serialize();
@@ -1715,7 +1715,7 @@ void ITriggerMessage::Prop_Serialize() // FUNCTION: SHH 0x104e4b60
 }
 
 
-
+// Exposes who may set off a trigger: the player, other characters, pickups and a list of specific objects.
 void TTriggerGroup::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104e4be0
 {
 	pScriptDef->Prop_AddBool("Characters?", m_bCharacters, 0)->SetHelpText("If true, any character other than the player can trigger.");
@@ -1730,7 +1730,7 @@ void TTriggerGroup::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10
 
 
 
-
+// By default, starts the cinematic from time 0 at normal speed and leaves its looping alone.
 TCinematicTriggerData::TCinematicTriggerData() // FUNCTION: SHH 0x104e4c90
 {
 	m_pObject = 0;
@@ -1740,7 +1740,7 @@ TCinematicTriggerData::TCinematicTriggerData() // FUNCTION: SHH 0x104e4c90
 	m_fCineTimeScale = 1.0f;
 	m_bLoop = false;
 }
-
+// Exposes the target objects, the actions to take, and the cinematic's name, start time, speed and looping.
 void TCinematicTriggerData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104e4d60
 {
 	pScriptDef->Prop_AddInstPtr("Object", m_pObject, 2);
@@ -1765,16 +1765,16 @@ void TCinematicTriggerData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: 
 
 
 INSTANCE_IMPLEMENT(ITriggerCinematics, IEntity) // FUNCTION: SHH 0x104e4f90 // FUNCTION: SHH 0x104e4fa0 // FUNCTION: SHH 0x104e4fb0 // FUNCTION: SHH 0x104e4fc0 // FUNCTION: SHH 0x104e4fd0
-
+// Starts with no items.
 ITriggerCinematics::ITriggerCinematics() // FUNCTION: SHH 0x104e5010
 {
 }
 
-
+// Nothing to release beyond the members.
 ITriggerCinematics::~ITriggerCinematics() // FUNCTION: SHH 0x104e5070
 {
 }
-
+// Exposes a list of up to 16 items, each with its objects, cinematic and actions.
 void ITriggerCinematics::Prop_Serialize() // FUNCTION: SHH 0x104e50d0
 {
 	Parent::Prop_Serialize();
@@ -1782,7 +1782,7 @@ void ITriggerCinematics::Prop_Serialize() // FUNCTION: SHH 0x104e50d0
 	GetClassScriptDef()->Prop_AddGrpList_("Items", m_dData, 16, 0, __FILE__, __LINE__);
 }
 
-
+// After loading, moves each item's single object to its object list and sets the old field to -1.
 void ITriggerCinematics::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x104e5130
 {
 	IObject::Serialize(aArchive);
@@ -1824,7 +1824,7 @@ void ITriggerCinematics::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) /
 
 
 
-
+// Starts or stops the cinematics of every item on each of its objects.
 void ITriggerCinematics::Trigger() // FUNCTION: SHH 0x104e5570
 {
 	for (int i = 0; i < m_dData.Length(); ++i)
@@ -1836,7 +1836,7 @@ void ITriggerCinematics::Trigger() // FUNCTION: SHH 0x104e5570
 	}
 }
 
-
+// Starts or stops the cinematic on one object, unless a director controls it. Ignores CINETRIGGER_RELATIVE.
 void ITriggerCinematics::DoTrigger(const TCinematicTriggerData& aData, int nObjectIndex) // FUNCTION: SHH 0x104e5600
 {
 	IObject* pObject = aData.m_dObject[nObjectIndex];
@@ -1896,7 +1896,7 @@ IInventoryTrigger::IInventoryTrigger() // FUNCTION: SHH 0x104e5810
 {
 	m_triggerFlags |= TRIGGERFLAG_UNK40;
 }
-
+// Adds itself to its target list, so that the inventory item is triggered even if no objects are listed.
 bool IInventoryTrigger::Init() // FUNCTION: SHH 0x104e5880
 {
 	if (!Parent::Init())
@@ -1904,13 +1904,13 @@ bool IInventoryTrigger::Init() // FUNCTION: SHH 0x104e5880
 	dTriggerInstance.Add(this);
 	return true;
 }
-
+// Exposes the class of the inventory item that receives the trigger.
 void IInventoryTrigger::Prop_Serialize() // FUNCTION: SHH 0x104e5910
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddClass("Item to be triggered", m_inventoryItem, 0, IPickup::GetRTTI())->SetHelpText("This is the inventory item which will receive the trigger");
 }
-
+// Untriggers the inventory item instead of pObj, if the object that set off this trigger carries one.
 void IInventoryTrigger::UnTriggerObject(IObject* pObj) // FUNCTION: SHH 0x104e5980
 {
 	IObject* pTrigger = m_pPreviousTrigger;
@@ -1925,7 +1925,7 @@ void IInventoryTrigger::TriggerObject(IObject* pObj) // FUNCTION: SHH 0x104e59d0
 	if (pItem)
 		Parent::TriggerObject(pItem);
 }
-
+// Returns the item of the configured class that pObj carries, or null if it has none or is no character.
 IPickup* IInventoryTrigger::GetInventoryItem(IObject* pObj) // FUNCTION: SHH 0x104e5a20
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(pObj);
@@ -2224,7 +2224,7 @@ inline TInstRenderDataTriggerBoundHandler::TInstRenderDataTriggerBoundHandler(IT
 	if (m_piTriggerBound->m_bTriggerWhenFacing)
 		m_aInstRenderDataArray.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
 }
-
+// Applies a dragged editor handle to the bound's size (at least 1) and its outline. Always returns true.
 inline bool TInstRenderDataTriggerBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x104e8fe0
 {
 	switch (m_piTriggerBound->m_boundproperties.m_boundShape)

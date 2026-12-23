@@ -7,7 +7,7 @@
 #include "StdTimer.h"
 #define LETTERBOX_DEFAULT_SIZE 0.217f
 INSTANCE_IMPLEMENT(ILetterBox, IEntity) // FUNCTION: SHH 0x104b00e0 // FUNCTION: SHH 0x104b00f0 // FUNCTION: SHH 0x104b0100 // FUNCTION: SHH 0x104b0110 // FUNCTION: SHH 0x104b0120
-
+// Starts with the black bars fully off the screen, as a singleton.
 ILetterBox::ILetterBox() // FUNCTION: SHH 0x104b0160
 {
 
@@ -18,12 +18,12 @@ ILetterBox::ILetterBox() // FUNCTION: SHH 0x104b0160
 	m_nState = LETTERBOX_OPEN;
 	m_fTweenTimeLeft = 0.0f;
 }
-
+// Removes the bars: opens the letterbox with zero tween time, which completes at the next tick.
 void ILetterBox::CleanupSingleton() // FUNCTION: SHH 0x104b01e0
 {
 	Activate(false, 0.0f, LETTERBOX_DEFAULT_SIZE);
 }
-
+// Slides the bars in or out over fTween seconds. fSize is one bar's share of the screen height, 0.5 at most.
 void ILetterBox::Activate(bool bActivate, float fTween, float fSize) // FUNCTION: SHH 0x104b0210
 {
 	if (fSize > 0.5f)
@@ -110,7 +110,7 @@ void ILetterBox::Activate(bool bActivate, float fTween, float fSize) // FUNCTION
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 
 }
-
+// Marks the bars as gone at once, without sliding them out, and stops ticking.
 void ILetterBox::InstantOpen() // FUNCTION: SHH 0x104b0560
 {
 	m_nState = LETTERBOX_OPEN;
@@ -182,7 +182,7 @@ void ILetterBox::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104b05a0
 
 
 }
-
+// Returns true while the bars are sliding in or are fully in place.
 bool ILetterBox::IsClosed() const // FUNCTION: SHH 0x104b09b0
 {
 	return m_nState == LETTERBOX_CLOSING || m_nState == LETTERBOX_CLOSED;

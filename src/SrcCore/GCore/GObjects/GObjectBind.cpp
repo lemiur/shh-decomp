@@ -20,13 +20,13 @@
 
 
 
-
+// Starts bound to nothing.
 TGObjectBind::TGObjectBind() // FUNCTION: SHH 0x1030ede0
 	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
 {}
 
 
-
+// Binds to a fixed point in the world.
 TGObjectBind::TGObjectBind(const TVector& position) // FUNCTION: SHH 0x1030ee60
 	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
 {
@@ -34,7 +34,7 @@ TGObjectBind::TGObjectBind(const TVector& position) // FUNCTION: SHH 0x1030ee60
 }
 
 
-
+// Binds to an object, with an offset in the object's own space. Stays unbound if the object does not exist.
 TGObjectBind::TGObjectBind(int objectID, const TVector& offset) // FUNCTION: SHH 0x1030ef10
 	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
 {
@@ -48,8 +48,8 @@ TGObjectBind::TGObjectBind(int objectID, const TVector& offset) // FUNCTION: SHH
 	else Warning(WARNING_Programming, TString("[TGObjectBind] Invalid object ID '%d'!", objectID));
 }
 
-
-
+// Binds to a named bone of an object, with an offset in bone space. Stays unbound, with a warning, if the
+// object, its skeleton or the bone is missing.
 TGObjectBind::TGObjectBind(int objectID, const TIDString& boneName, const TVector& boneOffset) // FUNCTION: SHH 0x1030f090
 	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
 {
@@ -83,7 +83,7 @@ TGObjectBind::TGObjectBind(int objectID, const TIDString& boneName, const TVecto
 		Warning(WARNING_Programming, TString("[TGObjectBind] Invalid object ID '%d'!", objectID));
 	}
 }
-
+// Binds to a bone of an object by its index. The index itself is not checked.
 TGObjectBind::TGObjectBind(int objectID, short bone, const TVector& boneOffset) // FUNCTION: SHH 0x1030f3e0
 	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
 {
@@ -108,7 +108,7 @@ TGObjectBind::TGObjectBind(int objectID, short bone, const TVector& boneOffset) 
 		Warning(WARNING_Programming, TString("[TGObjectBind] Invalid object ID '%d'!", objectID));
 	}
 }
-
+// Binds to a named bone of a mesh. Broken: searches for the bone through m_pMesh, which is still null.
 TGObjectBind::TGObjectBind(const TGMMesh* pMesh, const TIDString& boneName, const TVector& boneOffset) // FUNCTION: SHH 0x1030f650
 	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
 {
@@ -132,7 +132,7 @@ TGObjectBind::TGObjectBind(const TGMMesh* pMesh, const TIDString& boneName, cons
 		Warning(WARNING_Programming, "[TGObjectBind] No bone anim mesh found!");
 	}
 }
-
+// Binds to a bone of a mesh by its index. The index itself is not checked.
 TGObjectBind::TGObjectBind(const TGMMesh* pMesh, short bone, const TVector& boneOffset) // FUNCTION: SHH 0x1030f880
 	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
 {
@@ -148,7 +148,7 @@ TGObjectBind::TGObjectBind(const TGMMesh* pMesh, short bone, const TVector& bone
 		Warning(WARNING_Programming, "[TGObjectBind] No bone anim mesh found!");
 	}
 }
-
+// Binds to a named attachment point of an object; stays unbound if there is none.
 TGObjectBind::TGObjectBind(int objectID, const TIDString& attachmentName) // FUNCTION: SHH 0x1030f9d0
 	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
 {
@@ -171,7 +171,7 @@ TGObjectBind::TGObjectBind(int objectID, const TIDString& attachmentName) // FUN
 		Warning(WARNING_Programming, TString("[TGObjectBind] Invalid object ID '%d'!", objectID));
 	}
 }
-
+// Binds to the object, bone or attachment point that a script asks for.
 TGObjectBind::TGObjectBind(const TAttachmentInfo& scriptInfo) // FUNCTION: SHH 0x1030fc00
 	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
 {
@@ -190,14 +190,14 @@ TGObjectBind::TGObjectBind(const TAttachmentInfo& scriptInfo) // FUNCTION: SHH 0
 }
 
 
-
+// Starts as a copy of another binding.
 TGObjectBind::TGObjectBind(const TGObjectBind& copy) // FUNCTION: SHH 0x1030fe30
 	: m_bindType(BT_None), m_objectID(0), m_pMesh(0), m_boneIndex(-1), m_offset(0.0f, 0.0f, 0.0f), m_pAttachment(0)
 { *this = copy;
 }
 
 
-
+// Replaces this binding with a copy of another one.
 TGObjectBind& TGObjectBind::operator=(const TGObjectBind& copy) // FUNCTION: SHH 0x1030fec0
 {
 	Copy(copy);
@@ -205,7 +205,7 @@ TGObjectBind& TGObjectBind::operator=(const TGObjectBind& copy) // FUNCTION: SHH
 }
 
 
-
+// Copies every field of the other binding. The mesh and attachment pointers are shared, not owned.
 void TGObjectBind::Copy(const TGObjectBind& copy) // FUNCTION: SHH 0x1030fee0
 {
 	m_bindType = copy.m_bindType;
@@ -215,7 +215,7 @@ void TGObjectBind::Copy(const TGObjectBind& copy) // FUNCTION: SHH 0x1030fee0
 	m_pAttachment = copy.m_pAttachment;
 	m_offset = copy.m_offset;
 }
-
+// Returns true if the object exists and has an attachment point with this name.
 bool TGObjectBind::HasAttachment(int objectId, const TIDString& attachmentName) // FUNCTION: SHH 0x1030ff50
 {
 	IObject* pObject = TGO::GetObject(objectId, false);
@@ -233,7 +233,7 @@ bool TGObjectBind::HasBone(int objectId, const TIDString& boneName) // FUNCTION:
 	}
 	return false;
 }
-
+// Gets the world position of the bound point. Returns false if it is unbound or the object is gone.
 bool TGObjectBind::GetBindPosition(TVector& output) const // FUNCTION: SHH 0x10310010
 {
 	bool bResult = false;
@@ -267,8 +267,8 @@ bool TGObjectBind::GetBindPosition(TVector& output) const // FUNCTION: SHH 0x103
 }
 
 
-
-
+// Gets the world transform of the bound point. Returns false if it is unbound, or if the object is gone or
+// about to be deleted. For a fixed point only the translation is filled in.
 bool TGObjectBind::GetBindPosition(TMatrix4& output) const // FUNCTION: SHH 0x103101b0
 {
 	if (m_objectID)
@@ -290,7 +290,7 @@ bool TGObjectBind::GetBindPosition(TMatrix4& output) const // FUNCTION: SHH 0x10
 	}
 	return false;
 }
-
+// Gets the world position of the place that a script asks for, without keeping a binding.
 bool TGObjectBind::GetBindPosition(const TAttachmentInfo& scriptInfo, TVector& output) // FUNCTION: SHH 0x103102d0
 {
 	TGObjectBind bind(scriptInfo);
@@ -298,7 +298,7 @@ bool TGObjectBind::GetBindPosition(const TAttachmentInfo& scriptInfo, TVector& o
 }
 
 
-
+// Gets the world transform of the place that a script asks for, without keeping a binding.
 bool TGObjectBind::GetBindPosition(const TAttachmentInfo& scriptInfo, TMatrix4& output) // FUNCTION: SHH 0x10310300
 {
 	TGObjectBind bind(scriptInfo);
@@ -314,7 +314,7 @@ bool TGObjectBind::GetBindPosition(const TAttachmentInfo& scriptInfo, TMatrix4& 
 
 
 
-
+// Gives the object's world transform, moved by the offset in object space. Returns false if the object is gone.
 inline bool TGObjectBind::GetObjectPos(TMatrix4& output) const // FUNCTION: SHH 0x103109a0
 {
 	const IObject* pObject = TGO::GetObject(m_objectID, false);
@@ -328,7 +328,7 @@ inline bool TGObjectBind::GetObjectPos(TMatrix4& output) const // FUNCTION: SHH 
 }
 
 
-
+// Gives the bone's world transform, moved by the offset in bone space. Returns false without a skeleton.
 inline bool TGObjectBind::GetBonePos(TMatrix4& output) const // FUNCTION: SHH 0x10310a20
 {
 	if (m_pMesh && m_pMesh->GetSkelInst())
@@ -346,7 +346,7 @@ inline bool TGObjectBind::GetBonePos(TMatrix4& output) const // FUNCTION: SHH 0x
 }
 
 
-
+// Gives the world transform of the attachment point. The offset is not used.
 inline bool TGObjectBind::GetAttachmentPos(TMatrix4& output) const
 {
 	if (m_pAttachment)
@@ -356,7 +356,7 @@ inline bool TGObjectBind::GetAttachmentPos(TMatrix4& output) const
 	}
 	return false;
 }
-
+// Returns what this is bound to: nothing, a fixed point, an object, a bone or an attachment point.
 TGObjectBind::EBindType TGObjectBind::GetType() const // FUNCTION: SHH 0x10310330
 { return m_bindType; }
 int TGObjectBind::GetObjectID() const // FUNCTION: SHH 0x10310340
@@ -372,8 +372,8 @@ const TVector& TGObjectBind::GetOffset() const // FUNCTION: SHH 0x103103c0
 
 
 
-
-
+// Changes the offset from the bound object or bone. For a fixed point this is the position itself; attachment
+// points ignore it.
 void TGObjectBind::SetOffset(const TVector& offset) // FUNCTION: SHH 0x103103e0
 {
 	m_offset = offset;

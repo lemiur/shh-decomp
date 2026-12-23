@@ -8,7 +8,7 @@
 struct TAI;
 struct TIDString;
 struct TScriptDef;
-
+// Registry of the conditions that designers can attach to AI hints and events, keyed by a hash of the name.
 struct TAIConditionMgr {
 	// vfptr /* +0x000 */, 3-slot vtable
 	TAIConditionMgr(); // aiconditionmgr.cpp:116
@@ -35,8 +35,8 @@ protected:
 
 
 
-
-
+// Returns the one condition manager. The first call has the game's core interface create it, so a game can
+// supply its own subclass.
 inline TAIConditionMgr* TAIConditionMgr::GetInstance()
 {
 	if (!s_pConditionMgr)
@@ -46,7 +46,7 @@ inline TAIConditionMgr* TAIConditionMgr::GetInstance()
 	}
 	return s_pConditionMgr;
 }
-
+// Deletes the condition manager. The next GetInstance() call creates a new, empty one.
 inline void TAIConditionMgr::Destroy() // FUNCTION: SHH 0x106069d0
 {
 	if (s_pConditionMgr)

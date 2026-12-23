@@ -32,12 +32,12 @@ bool ITextureSwap::Init() // FUNCTION: SHH 0x10382200
 	}
 	return true;
 }
-
+// Requests the replacement texture.
 void ITextureSwap::PreCache() // FUNCTION: SHH 0x10382370
 {
 	StdGetInterface()->base.pIF->pRes->PreCache(m_TextureName, RESOURCETYPE_TEXTURE, 0);
 }
-
+// Exposes the object, the new texture, and which mesh, material and texture slot to replace.
 void ITextureSwap::Prop_Serialize() // FUNCTION: SHH 0x103823e0
 {
 	Parent::Prop_Serialize();
@@ -67,12 +67,12 @@ void ITextureSwap::Prop_Serialize() // FUNCTION: SHH 0x103823e0
 	pProp = pScriptDef->Prop_AddShrtInt("Texture Index", m_TextureNdx, 0, 0, SHRT_MAX);
 	pProp->SetHelpText("Index of texture that is currently on the object. This one will be swapped out when triggered.");
 }
-
+// Names the icon that the editor draws for a texture swap.
 const char* ITextureSwap::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10382560
 {
 	return "textureswap";
 }
-
+// Adds an editor line to the object whose texture will be swapped.
 void ITextureSwap::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10382570
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -96,8 +96,8 @@ void ITextureSwap::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNC
 
 
 
-
-
+// Puts the new texture into the chosen slot of the object's material. The mesh and material are found by name
+// if one is given, or by index. If either is missing, it only gives a warning.
 void ITextureSwap::Trigger() // FUNCTION: SHH 0x10382700
 {
 	if (!m_TextureHandle.IsPtrValid() || m_pObject.GetPtr() == 0)

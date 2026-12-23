@@ -36,7 +36,7 @@ StdAudio::StdAudioSafeBool StdAudio::StdAudioHeart::m_bForceThreadContinuation; 
 
 
 
-
+// Gives a thread a name that a debugger can show, by raising the exception that Visual C++ expects for this.
 void StdAudio::SetThreadName(unsigned long dwThreadID, const char* szThreadName) // FUNCTION: SHH 0x10c406b0
 {
 
@@ -54,7 +54,7 @@ void StdAudio::SetThreadName(unsigned long dwThreadID, const char* szThreadName)
 	{
 	}
 }
-
+// Starts without a thread, a timer or an output; Start() sets them up.
 StdAudio::StdAudioHeart::StdAudioHeart() // FUNCTION: SHH 0x10c40740
 {
 	m_bIsDying.Set(false);
@@ -66,13 +66,13 @@ StdAudio::StdAudioHeart::StdAudioHeart() // FUNCTION: SHH 0x10c40740
 	m_Timer = 0;
 	m_pDefaultOutput = 0;
 }
-
+// Stops the audio thread before the object goes away.
 StdAudio::StdAudioHeart::~StdAudioHeart() // FUNCTION: SHH 0x10c40830
 {
 	Stop();
 	m_bIsDying.Set(true);
 }
-
+// The audio thread: updates the context until the output is filled, then destroys the items that are due.
 unsigned long StdAudio::StdAudioHeartbeat(void* pData) // FUNCTION: SHH 0x10c408c0
 {
 	StdAudioHeart* pHeart = reinterpret_cast<StdAudioHeart*>(pData);
@@ -189,8 +189,8 @@ unsigned long StdAudio::StdAudioHeartbeat(void* pData) // FUNCTION: SHH 0x10c408
 
 
 
-
-
+// Creates the audio thread and a timer, and lets the thread run. Returns the system error code if one of them
+// can't be created. Errors when assigning the thread to its CPU or resuming it are never noticed.
 StdAudio::SA_ERROR StdAudio::StdAudioHeart::Start() // FUNCTION: SHH 0x10c40c20
 {
 	m_pDefaultOutput = LockTurn<StdAudioSpeaker>(SA_DEFAULT_OUTPUT_ID);
@@ -264,8 +264,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioHeart::Start() // FUNCTION: SHH 0x10c40c20
 
 
 
-
-
+// Asks the audio thread to end and waits for it. After 1024 short waits it gives up and leaves the thread
+// object and the timer as they are; that also happens if the thread was never started. Always returns OK.
 StdAudio::SA_ERROR StdAudio::StdAudioHeart::Stop() // FUNCTION: SHH 0x10c40e50
 {
 	Lock();
@@ -304,13 +304,13 @@ StdAudio::SA_ERROR StdAudio::StdAudioHeart::Stop() // FUNCTION: SHH 0x10c40e50
 
 
 
-
+// Limits the audio thread to one update per pass, instead of as many as it takes to fill the output buffers.
 StdAudio::SA_ERROR StdAudio::StdAudioHeart::FreezeHeartbeat() // FUNCTION: SHH 0x10c40fd0
 {
 	m_bForceThreadContinuation.Set(true);
 	return SA_ERROR_OK;
 }
-
+// Lets the audio thread fill the output buffers again after FreezeHeartbeat().
 StdAudio::SA_ERROR StdAudio::StdAudioHeart::ThawHeartbeat() // FUNCTION: SHH 0x10c40ff0
 {
 	m_bForceThreadContinuation.Set(false);

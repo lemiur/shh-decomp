@@ -9,17 +9,17 @@
 
 
 
-
+// Starts without knots. The axis mode is left unset, so derived classes or the user must choose it.
 TSplineMaster::TSplineMaster() // FUNCTION: SHH 0x100f9c50
 {
 
 }
-
+// Nothing to release beyond the knot list.
 TSplineMaster::~TSplineMaster() // FUNCTION: SHH 0x100f9c90
 {
 
 }
-
+// Returns a point on the straight line to the next knot. The result is undefined if there is no next knot.
 TVector TSplineMaster::Interpolate(float fPortion, int nStartKnot) // FUNCTION: SHH 0x100f9640
 {
 	TVector newVector;
@@ -33,7 +33,7 @@ TVector TSplineMaster::Interpolate(float fPortion, int nStartKnot) // FUNCTION: 
 	}
 	return newVector;
 }
-
+// Adds a knot at the end and returns its index. It does not sort the knots by time.
 int TSplineMaster::AppendKnot(int ntime, float x, float y, float z) // FUNCTION: SHH 0x100fa2b0
 {
 	TTCBKnot newKnot;
@@ -44,7 +44,7 @@ int TSplineMaster::AppendKnot(int ntime, float x, float y, float z) // FUNCTION:
 	m_vKnotList.Push(newKnot);
 	return m_vKnotList.Length() - 1;
 }
-
+// Removes a knot. Returns false when there is no such knot.
 bool TSplineMaster::DeleteKnot(int nKnot) // FUNCTION: SHH 0x100f9e70
 {
 	if (nKnot >= 0 && nKnot < m_vKnotList.Length())
@@ -58,7 +58,7 @@ bool TSplineMaster::DeleteKnot(int nKnot) // FUNCTION: SHH 0x100f9e70
 
 
 }
-
+// Returns a knot for direct access, or null when there is no such knot.
 TTCBKnot* TSplineMaster::GetKnot(int nKnot) // FUNCTION: SHH 0x100f9750
 {
 	if (nKnot >= 0 && nKnot < m_vKnotList.Length())
@@ -69,8 +69,8 @@ TTCBKnot* TSplineMaster::GetKnot(int nKnot) // FUNCTION: SHH 0x100f9750
 
 }
 
-
-
+// Meant to sort the knots by time. Each pass swaps in the last knot with an earlier time instead of the
+// earliest one, so the result can still be out of order.
 void TSplineMaster::SortKnots() // FUNCTION: SHH 0x100f9780
 {
 	int nKnots = m_vKnotList.Length();
@@ -94,7 +94,7 @@ void TSplineMaster::SortKnots() // FUNCTION: SHH 0x100f9780
 
 
 }
-
+// Derives the time of each knot from its x position, as 100,000 units per unit of x.
 void TSplineMaster::SetTimeToX() // FUNCTION: SHH 0x100f98d0
 {
 	if (m_vKnotList.Length() > 0)
@@ -106,7 +106,7 @@ void TSplineMaster::SetTimeToX() // FUNCTION: SHH 0x100f98d0
 
 
 }
-
+// Moves a knot without changing its time. Returns false when there is no such knot.
 bool TSplineMaster::SetKnotPosition(int nKnot, float x, float y, float z) // FUNCTION: SHH 0x100f9930
 {
 	if (nKnot >= 0 && nKnot < m_vKnotList.Length())
@@ -122,7 +122,7 @@ bool TSplineMaster::SetKnotPosition(int nKnot, float x, float y, float z) // FUN
 
 
 }
-
+// Returns the position of a knot, or the origin when there is no such knot.
 TVector TSplineMaster::GetKnotPosition(int nKnot) // FUNCTION: SHH 0x100f99a0
 {
 	TVector newVector;
@@ -140,7 +140,7 @@ TVector TSplineMaster::GetKnotPosition(int nKnot) // FUNCTION: SHH 0x100f99a0
 	return newVector;
 
 }
-
+// Adds four sample knots: a curve that rises from 0 to 0.8 and falls back to 0.
 void TSplineMaster::SampleKnots() // FUNCTION: SHH 0x100fa310
 {
 	AppendKnot(0, 0.0f, 0.0f, 0.0f);
@@ -148,7 +148,7 @@ void TSplineMaster::SampleKnots() // FUNCTION: SHH 0x100fa310
 	AppendKnot(0, 0.66f, 0.8f, 0.0f);
 	AppendKnot(0, 1.0f, 0.0f, 0.0f);
 }
-
+// Reads or writes the knots and the axis mode. Reading replaces the current knots. Always returns true.
 bool TSplineMaster::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x100fa410
 {
 	if (aArchive.IsReading())
@@ -162,8 +162,8 @@ bool TSplineMaster::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x100fa410
 
 
 
-
-
+// Reads or writes a spline together with its type. Reading creates a cosine or cubic spline. Any other type
+// asserts and leaves the pointer as it was, but the function still reads into it.
 TArchive& operator<<(TArchive& aArchive, TSplineMaster*& pSpline) // FUNCTION: SHH 0x100f90c0
 {
 	int type;

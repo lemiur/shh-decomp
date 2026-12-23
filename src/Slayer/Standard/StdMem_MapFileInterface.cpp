@@ -43,9 +43,9 @@ int s_dummy; // GLOBAL: SHH 0x11a7248c
 
 
 
-
-
-
+// Reads the public symbols of a linker map file. Without addresses it keeps all of them in a list. With
+// addresses it keeps no list, but stores for each address the function that contains it in pDestEntries;
+// m_addressOffset is then the distance to the start of the next function.
 void TStdMem_MapFileInterface::ProcessMapFile(const char* szMapFile, unsigned int* pForAddresses, unsigned int nNumAddress, TStackEntry* pDestEntries) // FUNCTION: SHH 0x10103780
 {
 	TStackEntry* pEntry = m_pEntryHead;
@@ -221,7 +221,7 @@ void TStdMem_MapFileInterface::ProcessMapFile(const char* szMapFile, unsigned in
 
 
 
-
+// Returns true if the character is a hexadecimal digit, in upper or lower case.
 bool IsHex(char c) // FUNCTION: SHH 0x10103f00
 {
 	if ((c >= '0' && c <= '9')
@@ -233,8 +233,8 @@ bool IsHex(char c) // FUNCTION: SHH 0x10103f00
 	return false;
 }
 
-
-
+// Reads one line of a map file. Returns true if it describes a symbol, and then fills in its address, module
+// and readable name. Also picks up the preferred load address.
 bool TStdMem_MapFileInterface::ProcessLine(const char* szLine, unsigned int nLineLen, TStackEntry& entry) // FUNCTION: SHH 0x10103f50
 {
 	if (nLineLen == 0)
@@ -601,8 +601,8 @@ bool TStdMem_MapFileInterface::ProcessLine(const char* szLine, unsigned int nLin
 
 
 
-
-
+// Finds the function and module of each address in the map file and stores them in pDestEntries. Addresses that
+// are not found leave their entry unchanged.
 void TStdMem_MapFileInterface::GetCallstackInfoForAddresses(const char* szMapFile, unsigned int* pAddresses, unsigned int nNumAddresses, TStackEntry* pDestEntries) // FUNCTION: SHH 0x10104570
 {
 	ProcessMapFile(szMapFile, pAddresses, nNumAddresses, pDestEntries);

@@ -19,13 +19,13 @@ bool TPackage::m_InToolMode;
 
 
 
-
-
+// Turns on tool mode, in which packages may be edited. It can't be turned off again: SetEngineMode() asserts
+// from then on.
 void PackageSystem::TPackage::SetToolMode() // FUNCTION: SHH 0x10be4310
 {
 	m_InToolMode = true;
 }
-
+// Selects engine mode, in which packages can't be edited. Asserts if tool mode was turned on before.
 void PackageSystem::TPackage::SetEngineMode() // FUNCTION: SHH 0x10be4320
 {
 	ASSERTMSG(!m_InToolMode, "No setting engine mode once we've entered tool mode!");
@@ -34,9 +34,9 @@ void PackageSystem::TPackage::SetEngineMode() // FUNCTION: SHH 0x10be4320
 
 
 
-
-
-
+// Saves a package as XML. With serializeChildren, its child packages are saved first, each in a file
+// "<name>.apk"; children that are missing from the asset tree are skipped. Returns false as soon as one file
+// can't be saved.
 bool TPackage::XML_Serialize(const char* filename, TPackage& package, const TAssetTree* tree, bool serializeChildren) // FUNCTION: SHH 0x10be43c0
 {
 	ASSERTMSG(serializeChildren ? tree!=NULL : TRUE, "Can't serialize children without a valid AssetTree!");
@@ -59,7 +59,7 @@ bool TPackage::XML_Serialize(const char* filename, TPackage& package, const TAss
 	}
 	return Serialize(filename, "AssetPackage", package, false);
 }
-
+// Loads a package from XML, with its children if asked. The caller owns it; on failure pPackage is null.
 bool TPackage::XML_Deserialize(const char* filename, TPackage*& pPackage, const TAssetTree* tree, bool serializeChildren) // FUNCTION: SHH 0x10be4610
 {
 	ASSERTMSG(serializeChildren ? tree!=NULL : TRUE, "Can't serialize children without a valid AssetTree!");
@@ -99,7 +99,7 @@ bool TPackage::XML_Deserialize(const char* filename, TPackage*& pPackage, const 
 	return false;
 }
 
-
+// Reads or writes the package's name, string table, asset references by type and child package names.
 void TPackage::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10be49b0
 {
 	if (formatter.XML_IsReading())
@@ -160,13 +160,13 @@ void TPackage::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 
 
 
 
-
+// Starts as an unnamed package with no assets, children, parent or asset tree.
 TPackage::TPackage() : m_pParent(0), m_packageName(static_cast<unsigned short>(-1)), m_pAssetTree(0) // FUNCTION: SHH 0x10be4f90
 {
 	MemSet(m_dAsset, 0, sizeof(m_dAsset));
 }
 
-
+// Deletes the asset reference lists. The child packages are not deleted.
 PackageSystem::TPackage::~TPackage() // FUNCTION: SHH 0x10be5040
 {
 
@@ -175,7 +175,7 @@ PackageSystem::TPackage::~TPackage() // FUNCTION: SHH 0x10be5040
 		delete m_dAsset[i];
 }
 
-
+// Returns the package's name. Only valid after the package has been created or loaded.
 const char* TPackage::Name() const // FUNCTION: SHH 0x10be5100
 {
 
@@ -185,8 +185,8 @@ const char* TPackage::Name() const // FUNCTION: SHH 0x10be5100
 	return m_stringTable[m_packageName];
 }
 
-
-
+// Returns the number of asset references of all types. With includeChildren, the packages below this one are
+// counted too.
 int PackageSystem::TPackage::QueryAssetCountB(bool includeChildren) const // FUNCTION: SHH 0x10be52e0
 {
 
@@ -201,7 +201,7 @@ int PackageSystem::TPackage::QueryAssetCountB(bool includeChildren) const // FUN
 		count += QueryAssetCount(type, includeChildren);
 	return count;
 }
-
+// Returns the number of this package's references to assets of one type. includeChildren has no effect.
 int PackageSystem::TPackage::QueryAssetCount(unsigned int type, bool includeChildren) const // FUNCTION: SHH 0x10be5390
 {
 	if (m_dAsset[type])
@@ -209,7 +209,7 @@ int PackageSystem::TPackage::QueryAssetCount(unsigned int type, bool includeChil
 	return 0;
 }
 
-
+// Appends the references to assets of one type, with those of the children if asked. Can remove duplicates.
 void PackageSystem::TPackage::QueryAssetList(TArray<PackageSystem::TPackage::TAssetReference>& dList, unsigned int type, bool includeChildren, bool removeDuplicates) const // FUNCTION: SHH 0x10be53d0
 {
 	if (includeChildren)
@@ -248,13 +248,13 @@ void PackageSystem::TPackage::QueryAssetList(TArray<PackageSystem::TPackage::TAs
 		}
 	}
 }
-
+// Returns the number of direct child packages.
 int PackageSystem::TPackage::QueryChildPackageCount() const // FUNCTION: SHH 0x10be5620
 {
 	return m_dChildren.Length();
 }
 
-
+// Returns the name of a direct child package. The range check wrongly rejects index 0, the first child.
 const char* PackageSystem::TPackage::QueryChildPackageName(const int idx) const // FUNCTION: SHH 0x10be5640
 {
 	ASSERTMSG(idx>0 && idx<m_dChildren.Length(), "Package index out of range!");
@@ -266,8 +266,8 @@ const char* PackageSystem::TPackage::QueryChildPackageName(const int idx) const 
 
 
 
-
-
+// Names a new package and sets the asset tree that its assets and children are looked up in. Only allowed in
+// tool mode. Returns false if there is no asset tree.
 bool PackageSystem::TPackage::Create(const PackageSystem::TAssetTree* tree, const char* name) // FUNCTION: SHH 0x10be5790
 {
 	ASSERTMSG(m_InToolMode, "No editing in non-tool mode!");
@@ -277,7 +277,7 @@ bool PackageSystem::TPackage::Create(const PackageSystem::TAssetTree* tree, cons
 	return m_pAssetTree != 0;
 }
 
-
+// Loads a package and adds it as a child. False if it can't be loaded or is already a child here or higher up.
 bool TPackage::AddPackage(const char* name, TPackage* parent) // FUNCTION: SHH 0x10be5870
 {
 	ASSERTMSG(m_InToolMode, "No editing in non-tool mode!");
@@ -313,7 +313,7 @@ bool TPackage::AddPackage(const char* name, TPackage* parent) // FUNCTION: SHH 0
 
 
 
-
+// Deletes the direct child package with this name. Returns false if there is none. Only allowed in tool mode.
 bool TPackage::RemovePackage(const char* name) // FUNCTION: SHH 0x10be5af0
 {
 	ASSERTMSG(m_InToolMode, "No editing in non-tool mode!");
@@ -331,7 +331,7 @@ bool TPackage::RemovePackage(const char* name) // FUNCTION: SHH 0x10be5af0
 	return false;
 }
 
-
+// Returns true if this package or any package below it refers to the asset.
 bool PackageSystem::TPackage::IsAssetInTree(const char* name, unsigned int type) const // FUNCTION: SHH 0x10be5cc0
 {
 	if (m_dAsset[type])
@@ -353,7 +353,7 @@ bool PackageSystem::TPackage::IsAssetInTree(const char* name, unsigned int type)
 }
 
 
-
+// Returns true if the package has a direct child with this name. Packages further down are not searched.
 bool PackageSystem::TPackage::IsChild(const char* name) const // FUNCTION: SHH 0x10be5df0
 {
 	ASSERTMSG(m_InToolMode, "No editing in non-tool mode!");
@@ -366,7 +366,7 @@ bool PackageSystem::TPackage::IsChild(const char* name) const // FUNCTION: SHH 0
 	return false;
 }
 
-
+// Returns true if any package above this one has a direct child with this name.
 bool PackageSystem::TPackage::IsInParentTree(const char* name) const // FUNCTION: SHH 0x10be5ef0
 {
 	ASSERTMSG(m_InToolMode, "No editing in non-tool mode!");
@@ -381,7 +381,7 @@ bool PackageSystem::TPackage::IsInParentTree(const char* name) const // FUNCTION
 
 	return false;
 }
-
+// Adds a reference to an asset. False if the asset tree lacks it; a repeated reference is not detected.
 bool TPackage::AddAsset(const char* name, const RESOURCETYPE type, const short streamSegment) // FUNCTION: SHH 0x10be5fc0
 {
 	ASSERTMSG(m_InToolMode, "No editing in non-tool mode!");
@@ -402,8 +402,8 @@ bool TPackage::AddAsset(const char* name, const RESOURCETYPE type, const short s
 	return false;
 }
 
-
-
+// Removes the first reference to the asset in this stream segment and returns true, or returns false if there
+// is none. The name stays in the string table.
 bool TPackage::RemoveAsset(const char* name, const RESOURCETYPE type, const short streamSegment) // FUNCTION: SHH 0x10be6190
 {
 	ASSERTMSG(m_InToolMode, "No editing in non-tool mode!");
@@ -429,8 +429,8 @@ bool TPackage::RemoveAsset(const char* name, const RESOURCETYPE type, const shor
 
 
 
-
-
+// Rebuilds the string table with only the package's own name and the names of its current assets, and updates
+// the references to match. A name that is used twice is stored twice.
 void TPackage::OptimizeStrings() // FUNCTION: SHH 0x10be6380
 {
 	ASSERTMSG(m_stringTable.StringCount()>0, "Don't know what we're doing here!  Internal logic error!");
@@ -580,13 +580,13 @@ void TPackage::OptimizeStrings() // FUNCTION: SHH 0x10be6380
 
 
 
-
+// Reads or writes the asset's stream segment and the index of its name in the package's string table.
 inline void TPackage::TAssetReference_Internal::XML_Serialize(TXMLPropertyFormatter& formatter)
 {
 	formatter.XML_Attr("NameIndex", m_nameIndex);
 	formatter.XML_Attr("Stream", m_streamSegment);
 }
-
+// Reads or writes the asset references of one resource type. The type itself is not stored.
 inline void TPackage::TAssetRefSerializer::XML_Serialize(TXMLPropertyFormatter& formatter)
 {
 	formatter.XML_ElementList("AssetRefList", m_List, INT_MAX);

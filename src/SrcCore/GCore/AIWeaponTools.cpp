@@ -28,8 +28,8 @@
 
 
 
-
-
+// Returns true if the AI carries a ranged weapon. With bHasAmmo set, only the first ranged weapon found counts,
+// and it must have ammo or be able to reload.
 bool TAIWeaponTools::HasRangedWeapon(TAI* pAI, bool bHasAmmo) // FUNCTION: SHH 0x10619160
 {
 
@@ -65,8 +65,8 @@ bool TAIWeaponTools::HasRangedWeapon(TAI* pAI, bool bHasAmmo) // FUNCTION: SHH 0
 
 
 
-
-
+// Returns true if the AI holds a ranged weapon in its hands. With bHasAmmo set, that weapon must also have ammo
+// or be able to reload.
 bool TAIWeaponTools::HasRangedWeaponDrawn(TAI* pAI, bool bHasAmmo) // FUNCTION: SHH 0x10619260
 {
 
@@ -99,7 +99,7 @@ bool TAIWeaponTools::HasRangedWeaponDrawn(TAI* pAI, bool bHasAmmo) // FUNCTION: 
 
 
 
-
+// Returns true if any item in the AI's inventory can be used as a melee weapon.
 bool TAIWeaponTools::HasMeleeWeapon(TAI* pAI) // FUNCTION: SHH 0x10619320
 {
 
@@ -132,7 +132,7 @@ bool TAIWeaponTools::HasMeleeWeapon(TAI* pAI) // FUNCTION: SHH 0x10619320
 
 
 
-
+// Returns true if the item the AI holds can be used as a melee weapon.
 bool TAIWeaponTools::HasMeleeWeaponDrawn(TAI* pAI) // FUNCTION: SHH 0x106193e0
 {
 
@@ -160,12 +160,12 @@ bool TAIWeaponTools::HasMeleeWeaponDrawn(TAI* pAI) // FUNCTION: SHH 0x106193e0
 
 
 
-
+// Returns true if the AI carries a ranged or a melee weapon, with or without ammo.
 bool TAIWeaponTools::HasAnyWeapon(TAI* pAI) // FUNCTION: SHH 0x10619470
 {
 	return HasRangedWeapon(pAI, false) || HasMeleeWeapon(pAI);
 }
-
+// Returns true if the AI holds a ranged or a melee weapon, with or without ammo.
 bool TAIWeaponTools::HasAnyWeaponDrawn(TAI* pAI) // FUNCTION: SHH 0x106194c0
 {
 	return HasRangedWeaponDrawn(pAI, false) || HasMeleeWeaponDrawn(pAI);
@@ -177,8 +177,8 @@ bool TAIWeaponTools::HasAnyWeaponDrawn(TAI* pAI) // FUNCTION: SHH 0x106194c0
 
 
 
-
-
+// Asks the held ranged weapon for its ammo, its maximum ammo and its ammo per shot. Returns true if its
+// components gave at least two answers; an output without an answer is left unchanged.
 bool TAIWeaponTools::GetWeaponAmmo(TAI* pAI, int& nAmmo, int& nMaxAmmo, int& nAmmoPerShot) // FUNCTION: SHH 0x10619510
 {
 	if (!pAI)
@@ -224,7 +224,7 @@ bool TAIWeaponTools::GetWeaponAmmo(TAI* pAI, int& nAmmo, int& nMaxAmmo, int& nAm
 
 
 
-
+// Always returns false: weapon fire is not detected.
 bool TAIWeaponTools::IsWeaponFiring(TAI* pAI) // FUNCTION: SHH 0x106196c0
 {
 	if (!pAI)
@@ -243,8 +243,8 @@ bool TAIWeaponTools::IsWeaponFiring(TAI* pAI) // FUNCTION: SHH 0x106196c0
 
 
 
-
-
+// Returns true if the AI may use ranged attacks and carries a ranged weapon, even an empty one. Returns false
+// during a cutscene that does not allow combat.
 bool TAIWeaponTools::CanShoot(TAI* pAI) // FUNCTION: SHH 0x106196e0
 {
 	if (!pAI)
@@ -290,7 +290,7 @@ bool TAIWeaponTools::CanShoot(TAI* pAI) // FUNCTION: SHH 0x106196e0
 
 
 
-
+// Returns true if the item the AI's character holds has ammo.
 bool TAIWeaponTools::CurrentWeaponHasAmmo(TAI* pAI) // FUNCTION: SHH 0x10619770
 {
 	return pAI->m_pCharacter->m_script->Weapon_HasAmmo();
@@ -304,7 +304,7 @@ bool TAIWeaponTools::CurrentWeaponHasAmmo(TAI* pAI) // FUNCTION: SHH 0x10619770
 
 
 
-
+// Returns true if any item in the AI's inventory has ammo or can be reloaded.
 bool TAIWeaponTools::AnyWeaponHasAmmo(TAI* pAI) // FUNCTION: SHH 0x106197a0
 {
 	ICharacter* pChar = pAI->m_pCharacter;
@@ -327,7 +327,7 @@ bool TAIWeaponTools::AnyWeaponHasAmmo(TAI* pAI) // FUNCTION: SHH 0x106197a0
 
 
 
-
+// Returns true if the AI already carries an item with the same name as the given weapon.
 bool TAIWeaponTools::HasWeaponOfSameType(TAI* pAI, unsigned int hWeapon) // FUNCTION: SHH 0x10619860
 {
 	IWeapon* pWeapon = static_cast<IWeapon*>(TGO::GetObject(hWeapon, false));
@@ -349,7 +349,7 @@ bool TAIWeaponTools::HasWeaponOfSameType(TAI* pAI, unsigned int hWeapon) // FUNC
 
 
 
-
+// Returns the sum of the weapon's ranged and melee rankings, or 0 if the object does not exist.
 float TAIWeaponTools::GetWeaponRank(TAI* pAI, unsigned int hWeapon) // FUNCTION: SHH 0x10619910
 {
 	float fRank = 0.0f;
@@ -365,7 +365,7 @@ float TAIWeaponTools::GetWeaponRank(TAI* pAI, unsigned int hWeapon) // FUNCTION:
 
 	return fRank;
 }
-
+// Returns the combined ranking of the held item, or 0 when the hands are empty.
 float TAIWeaponTools::GetCurrentWeaponRank(TAI* pAI) // FUNCTION: SHH 0x10619990
 {
 
@@ -389,7 +389,7 @@ float TAIWeaponTools::GetCurrentWeaponRank(TAI* pAI) // FUNCTION: SHH 0x10619990
 
 
 
-
+// Returns the chest position of the AI's character, which stands in for the weapon in line-of-sight tests.
 TVector TAIWeaponTools::GetWeaponVisiblityPosition(TAI* pAI) // FUNCTION: SHH 0x106199f0
 {
 	TVector vResult;
@@ -405,8 +405,8 @@ TVector TAIWeaponTools::GetWeaponVisiblityPosition(TAI* pAI) // FUNCTION: SHH 0x
 
 
 
-
-
+// Compares two weapons by rank for sorting, best first: -1 if the first is better, 1 if the second is, 0 if
+// they are equal.
 int TAIWeaponTools::CompareWeapons(TAI* pAI, unsigned int hWeapon1, unsigned int hWeapon2) // FUNCTION: SHH 0x10619a20
 {
 	float fRank1 = GetWeaponRank(pAI, hWeapon1);

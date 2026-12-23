@@ -21,7 +21,7 @@ enum
 	FX_STATE_ACTIVE = 1,
 	FX_STATE_FREE = 2,
 };
-
+// A running particle effect as the game sees it: its FX group, its owner and how long it lives.
 struct TFXHandle {
 	void ProcEvent(const TFXEvent& event); // ifxhandlemanager.cpp:389
 	void UpdatePosition(const TVector& pos); // ifxhandlemanager.cpp:399
@@ -62,12 +62,12 @@ private:
 	TObjectVerificationNode* m_pVerificationNode; /* +0x018 */
 	TString m_lastFXGroupName; /* +0x01C */
 }; // sizeof 0x20
-
+// Returns the ID to pass to IFXHandleManager::GetHandle(), or 0 once the handle was released.
 inline unsigned int TFXHandle::GetID() const
 {
 	return m_id;
 }
-
+// Finds the particle group file for an effect ID, from the "fx_strings" table.
 struct TFXIDStringTable
 {
 	TFXIDStringTable();
@@ -79,7 +79,7 @@ private:
 	int m_stringTableID;
 	TArray<TIDString> m_fxIDList;
 };
-
+// Fixed pool of effect handles, which limits how many effects can run at the same time.
 struct TFXHandlePool
 {
 	enum { MaxHandles = 700 };
@@ -89,7 +89,7 @@ struct TFXHandlePool
 	{
 		Reset();
 	}
-
+	// Nothing to release here: each handle releases its own effect.
 	~TFXHandlePool() {} // FUNCTION: SHH 0x1072d500
 	TFXHandle* Alloc()
 	{
@@ -109,7 +109,7 @@ private:
 };
 
 struct TObjectVerificationList;
-
+// Remembers whether one object still exists, shared by all effect handles that the object owns.
 struct TObjectVerificationNode
 {
 	TObjectVerificationNode(int id) : m_validated(false), m_objectID(id), m_refCount(1), m_pPrev(0), m_pNext(0) {}
@@ -125,7 +125,7 @@ private:
 	TObjectVerificationNode* m_pPrev;
 	TObjectVerificationNode* m_pNext;
 };
-
+// The objects that own effect handles, checked on each tick of the manager.
 struct TObjectVerificationList
 {
 	TObjectVerificationList() : m_pList(0) {}
@@ -142,8 +142,8 @@ struct TObjectVerificationList
 };
 
 
-
-
+// Returns a handle to the pool and clears the pointer passed in. The effect must have been released before,
+// because this does not do it.
 inline void TFXHandlePool::Free(TFXHandle*& p) // FUNCTION: SHH 0x1072d6f0
 {
 	ASSERT(p);
@@ -153,7 +153,7 @@ inline void TFXHandlePool::Free(TFXHandle*& p) // FUNCTION: SHH 0x1072d6f0
 	m_freeList[m_numFree++] = p;
 	p = 0;
 }
-
+// Starts, tracks and frees the particle effects of the game.
 struct IFXHandleManager : public IEntity
 {
 	INSTANCE_DECLARE(IFXHandleManager, IEntity, false) // FUNCTION: SHH 0x1072d530 // FUNCTION: SHH 0x1072d560 // FUNCTION: SHH 0x1072d5f0 // FUNCTION: SHH 0x1072d620 // FUNCTION: SHH 0x1072d640

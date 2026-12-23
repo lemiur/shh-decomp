@@ -15,8 +15,8 @@
 
 
 
-
-
+// Converts a pack that was written with the other byte order: the header, the file table and, in a phoneme pack
+// ("PHN"), the data of each file.
 void TPackFile::SwapEndian() // FUNCTION: SHH 0x10c9eca0
 {
 	TPackHeader* pHeader = GetHeader();
@@ -42,8 +42,8 @@ void TPackFile::SwapEndian() // FUNCTION: SHH 0x10c9eca0
 
 
 
-
-
+// Returns the index of a file, or -1 if it is not in the pack. Upper and lower case are the same. The search
+// relies on the names being sorted.
 int TPackFile::GetIndex(const char* fileName) // FUNCTION: SHH 0x10c9edc0
 {
 	int low = 0;
@@ -64,7 +64,7 @@ int TPackFile::GetIndex(const char* fileName) // FUNCTION: SHH 0x10c9edc0
 
 
 
-
+// Returns the data of the file with this name, or null if it is not in the pack.
 void* TPackFile::GetData(const char* fileName) // FUNCTION: SHH 0x10c9ee30
 {
 	int index = GetIndex(fileName);
@@ -75,7 +75,7 @@ void* TPackFile::GetData(const char* fileName) // FUNCTION: SHH 0x10c9ee30
 }
 
 
-
+// Asserts that the pack contains at least one file.
 void TPackFile::VerifyData() // FUNCTION: SHH 0x10c9ee70
 {
 	TPackHeader* pHeader = GetHeader();

@@ -14,8 +14,8 @@
 
 
 
-
-
+// Describes the vertex data of a sprite: position, color and two extra floats, the first of which is the
+// sprite's size. Point sprites cast no shadows.
 TRndMaterial_Particle_PointSprite::TRndMaterial_Particle_PointSprite() // FUNCTION: SHH 0x110c6e30
 {
 	m_type = RND_MATERIAL_PARTICLE_POINTSPRITE;
@@ -36,13 +36,13 @@ TRndMaterial_Particle_PointSprite::TRndMaterial_Particle_PointSprite() // FUNCTI
 }
 
 
-
+// Nothing to release beyond what the base class frees.
 TRndMaterial_Particle_PointSprite::~TRndMaterial_Particle_PointSprite() // FUNCTION: SHH 0x110c6f30
 {
 }
 
 
-
+// Loads the common material settings. The parameter block is read and ignored, and its memory is never freed.
 void TRndMaterial_Particle_PointSprite::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110c6f50
 {
 
@@ -53,7 +53,7 @@ void TRndMaterial_Particle_PointSprite::LoadFromArchive(TArchive& archive, bool 
 }
 
 
-
+// Binds the sprite texture and the scene depth for the color pass; does nothing in any other pass.
 void TRndMaterial_Particle_PointSprite::Enable() // FUNCTION: SHH 0x110c6f80
 {
 	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
@@ -88,8 +88,8 @@ void TRndMaterial_Particle_PointSprite::Enable() // FUNCTION: SHH 0x110c6f80
 
 
 
-
-
+// Sets the material's render flags on the renderable and, for an immediate-mode batch, the sprite vertex
+// format.
 void TRndMaterial_Particle_PointSprite::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c7160
 {
 	AttachCommonToRenderable(pRenderable);
@@ -103,7 +103,7 @@ void TRndMaterial_Particle_PointSprite::AttachToRenderable(TRndRenderable* pRend
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_Particle_PointSprite::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c71a0
 {
 
@@ -117,14 +117,14 @@ void TRndMaterial_Particle_PointSprite::DetachFromRenderable(TRndRenderable* pRe
 
 
 
-
+// Does nothing.
 void TRndMaterial_PSprt_SetConstant() // FUNCTION: SHH 0x110c71b0
 {
 
 }
 
-
-
+// Draws one batch of point sprites, in the color pass only. The shaders size the sprites by the viewport height
+// and hide those closer than the near clip plane.
 void TRndMaterial_Particle_PointSprite::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110c71c0
 {
 	if (TRndDriver::GetRenderMode() == RND_MODE_NORMAL)
@@ -241,7 +241,7 @@ void TRndMaterial_Particle_PointSprite::Render(TRndRenderable* pRenderable) // F
 
 
 // FUNCTION: SHH 0x110c7720 ??_GTRndMaterial_Particle_PointSprite@@UAEPAXI@Z
-
+// Applies the texture and weather hints of one renderable. The two lighting modes are never changed.
 inline void TRndMaterial_Particle_PointSprite::ProcessVisualHints(TRndRenderable* pRenderable, unsigned int& pixLightingMode, unsigned int& vtxLightingMode) // FUNCTION: SHH 0x110c77e0
 {
 	enum { VS_WEATHER_OFFSETS = 243, VS_WEATHER_PROJECTION = 244, VS_WEATHER_DEPTH_TO_WORLD = 248, WEATHER_TEXTURE_STAGE = 0 };

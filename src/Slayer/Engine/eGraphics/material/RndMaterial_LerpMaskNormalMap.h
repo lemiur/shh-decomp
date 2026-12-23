@@ -5,7 +5,7 @@
 #include "../RndColor.h"
 
 struct TRndVisualHint;
-
+// Two normal-mapped layers blended by a mask; a lerp hint makes the second layer spread over the first.
 struct TRndMaterial_LerpMaskNormalMap : public TRndMaterial
 {
 private:
@@ -47,7 +47,7 @@ public:
 
 
 
-
+// Returns the version of the masked normal map material class, 1.
 inline unsigned int TRndMaterial_LerpMaskNormalMap::GetVersion() { return 1; } // FUNCTION: SHH 0x110a5d30
 
 #endif

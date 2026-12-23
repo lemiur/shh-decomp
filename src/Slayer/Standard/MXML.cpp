@@ -9,28 +9,28 @@
 
 
 
-
+// Starts as a root node named "CollectiveSlayEd", with no value and no children.
 CXMLTree::CXMLTree() : m_pParent(0), m_nChildID(0), m_nLevel(0), m_bConvertToSpaces(true) // FUNCTION: SHH 0x10cb7140
 {
 	m_data.tag = "CollectiveSlayEd"; m_data.value = "";
 }
-
+// Deletes all nodes below this one.
 CXMLTree::~CXMLTree() // FUNCTION: SHH 0x10cb75e0
 {
 	RemoveChildren();
 }
-
+// Copies a node with everything below it.
 CXMLTree::CXMLTree(const CXMLTree& xmltree) // FUNCTION: SHH 0x10cb85b0
 {
 	CopyTree(xmltree);
 }
-
+// Replaces this node and everything below it by a copy of the other one.
 CXMLTree& CXMLTree::operator=(const CXMLTree& aXMLTree) // FUNCTION: SHH 0x10cb53c0
 {
 	CopyTree(aXMLTree);
 	return *this;
 }
-
+// Copies the other node, its children and its schemas over this one. It also takes over the other's parent.
 void CXMLTree::CopyTree(const CXMLTree& aXMLTree) // FUNCTION: SHH 0x10cb84f0
 {
 	m_data.tag = aXMLTree.m_data.tag;
@@ -54,13 +54,13 @@ bool CXMLTree::IsConvertToSpacesEnabled() // FUNCTION: SHH 0x10cb53e0
 {
 	return m_pParent ? m_pParent->IsConvertToSpacesEnabled() : m_bConvertToSpaces;
 }
-
+// Turns on or off, for the whole tree, that GetKey() returns spaces for underscores. For the root only.
 void CXMLTree::EnableConvertToSpaces(bool bEnable) // FUNCTION: SHH 0x10cb5400
 {
 	ASSERT(!m_pParent);
 	m_bConvertToSpaces = bEnable;
 }
-
+// Replaces the underscores in the string by spaces, unless that is switched off for the tree.
 void CXMLTree::ToSpaces(char* pszString) // FUNCTION: SHH 0x10cb5460
 {
 	ASSERT(pszString);
@@ -76,7 +76,7 @@ void CXMLTree::ToSpaces(char* pszString) // FUNCTION: SHH 0x10cb5460
 		} while (*p);
 	}
 }
-
+// Replaces the spaces in the string by underscores, because XML tags cannot contain spaces.
 void CXMLTree::ToUnderscores(char* pszString) // FUNCTION: SHH 0x10cb54e0
 {
 	ASSERT(pszString);
@@ -107,7 +107,7 @@ void CXMLTree::SetKey(const char* pszKey) // FUNCTION: SHH 0x10cb5540
 		m_data.tag = "New_Key";
 	}
 }
-
+// Returns the name of the node, with spaces instead of underscores unless that is switched off.
 TString CXMLTree::GetKey() // FUNCTION: SHH 0x10cb5da0
 {
 	TString sKey;
@@ -122,8 +122,8 @@ TString CXMLTree::GetKey() // FUNCTION: SHH 0x10cb5da0
 
 
 
-
-
+// Returns whether the node has this name. The name may be given with underscores or with spaces, but upper and
+// lower case must match.
 bool CXMLTree::IsKey(const char* pszCompareKey) // FUNCTION: SHH 0x10cb5e90
 {
 	bool bReturn = false;
@@ -137,15 +137,15 @@ bool CXMLTree::IsKey(const char* pszCompareKey) // FUNCTION: SHH 0x10cb5e90
 
 
 
-
+// Deletes all nodes below this one.
 void CXMLTree::RemoveChildren() // FUNCTION: SHH 0x10cb7250
 {
 	if (m_node.Length() > 0)
 		m_node.Clear();
 }
 
-
-
+// Deletes the child at this index. Returns false for a negative index or if there are no children, but true for
+// an index past the last child, which deletes nothing.
 bool CXMLTree::RemoveChild(int nChild) // FUNCTION: SHH 0x10cb7690
 {
 	if (nChild >= 0 && m_node.Length())
@@ -160,7 +160,7 @@ CXMLTree* CXMLTree::FindChildKey(const char* pszKey) // FUNCTION: SHH 0x10cb7270
 {
 	return GetChild(HasChildKey(pszKey));
 }
-
+// Finds a node by name anywhere below. bDepthFirst searches each child's subtree before the next child.
 CXMLTree* CXMLTree::FindDescendentKey(const char* pszKey, bool bDepthFirst) // FUNCTION: SHH 0x10cb72b0
 {
 	CXMLTree* pNode = 0;
@@ -198,12 +198,12 @@ CXMLTree* CXMLTree::FindDescendentKey(const char* pszKey, bool bDepthFirst) // F
 
 	return pNode;
 }
-
+// Finds a node by name, starting with this node itself. Returns null if there is none.
 CXMLTree* CXMLTree::FindKey(const char* pszKey, bool bDepthFirst) // FUNCTION: SHH 0x10cb73a0
 {
 	return IsKey(pszKey) ? this : FindDescendentKey(pszKey, bDepthFirst);
 }
-
+// Follows a path of names separated by "/" from this node down. Returns null if a part is missing.
 CXMLTree* CXMLTree::FindKeyPath(const char* pszKeyPath) // FUNCTION: SHH 0x10cb76d0
 {
 	CXMLTree* pParent = this;
@@ -230,7 +230,7 @@ CXMLTree* CXMLTree::FindKeyPath(const char* pszKeyPath) // FUNCTION: SHH 0x10cb7
 
 
 
-
+// Returns the child with this name. If there is none, an empty one is added.
 CXMLTree* CXMLTree::Add(const char* pszKey) // FUNCTION: SHH 0x10cb8430
 {
 	CXMLTree* pNode = FindChildKey(pszKey);
@@ -241,8 +241,8 @@ CXMLTree* CXMLTree::Add(const char* pszKey) // FUNCTION: SHH 0x10cb8430
 
 
 
-
-
+// Appends a child, even if there is one with the same name already. Without a name it is called "New_Key";
+// without a value it stays empty. The returned pointer is valid only until another child is added.
 CXMLTree* CXMLTree::Push(const char* pszKey, const char* pszValue) // FUNCTION: SHH 0x10cb7c70
 {
 	CXMLTree node;
@@ -267,9 +267,9 @@ CXMLTree* CXMLTree::Push(const char* pszKey, const char* pszValue) // FUNCTION: 
 
 
 
-
-
-
+// Deletes this node from its parent and returns the parent, or null if its index is no longer valid. The index
+// is not updated when an earlier sibling is deleted, so a later Pop() can hit the wrong node. Must not be
+// called on the root.
 CXMLTree* CXMLTree::Pop() // FUNCTION: SHH 0x10cb7800
 {
 	CXMLTree* pParent = m_pParent;
@@ -283,17 +283,17 @@ CXMLTree* CXMLTree::Pop() // FUNCTION: SHH 0x10cb7800
 
 
 
-
+// Returns the number of direct children.
 int CXMLTree::ChildCount() // FUNCTION: SHH 0x10cb5f40
 {
 	return m_node.Length();
 }
-
+// Returns the child at this index, or null if the index is out of range.
 CXMLTree* CXMLTree::GetChild(int nIndex) // FUNCTION: SHH 0x10cb61c0
 {
 	return nIndex >= 0 && nIndex < m_node.Length() ? &m_node.At(nIndex) : 0;
 }
-
+// Returns whether the parent of this node has the given name; false for the root.
 bool CXMLTree::IsParentKey(const char* pszParentKey) // FUNCTION: SHH 0x10cb5f50
 {
 	bool bReturn = false;
@@ -308,8 +308,8 @@ bool CXMLTree::IsParentKey(const char* pszParentKey) // FUNCTION: SHH 0x10cb5f50
 
 
 
-
-
+// Returns the index of the first child with this name, or -1 if there is none. The result is not a bool: 0 is
+// the first child.
 int CXMLTree::HasChildKey(const char* pszChildKey) // FUNCTION: SHH 0x10cb61f0
 {
 	int result = -1;
@@ -325,12 +325,12 @@ int CXMLTree::HasChildKey(const char* pszChildKey) // FUNCTION: SHH 0x10cb61f0
 
 	return result;
 }
-
+// Adds a schema (XSD file) that SaveNode() names in this node's opening tag.
 void CXMLTree::BindToSchema(const char* pszURI, const char* pszXSDFile, const char* pszNamespaceQualifier) // FUNCTION: SHH 0x10cb7d50
 {
 	m_Schemas.Add(MXMLSchemaSpecifier(pszURI, pszXSDFile, pszNamespaceQualifier));
 }
-
+// Builds the attributes for the opening tag that name the schemas of this node.
 TString CXMLTree::CreateSchemasString() // FUNCTION: SHH 0x10cb6250
 {
 	TString strThis;
@@ -354,8 +354,8 @@ TString CXMLTree::CreateSchemasString() // FUNCTION: SHH 0x10cb6250
 	return strThis;
 }
 
-
-
+// Writes this node and everything below it to the file as XML, indented by nLevel tabs. Returns false as soon
+// as writing fails. The value of a node that has children is not written.
 bool CXMLTree::SaveNode(const TStdFileHandle*& fileHandle, int nLevel) // FUNCTION: SHH 0x10cb6510
 {
 
@@ -446,18 +446,18 @@ bool CXMLTree::SaveNode(const TStdFileHandle*& fileHandle, int nLevel) // FUNCTI
 
 
 
-
+// Starts with an empty tree and no file.
 MXML::MXML() : m_pNode(0), m_pFile(0), m_nFilePos(0), m_nTextLength(0), m_nFileSize(0) // FUNCTION: SHH 0x10cb7840
 {
 }
-
+// Frees the text of the file, if it is still in memory.
 MXML::~MXML() // FUNCTION: SHH 0x10cb7870
 {
 	if (m_pFile)
 		delete[] m_pFile;
 	m_pFile = 0;
 }
-
+// Returns the position of the next such character in the file text, or -1 if there is none.
 unsigned int MXML::SeekChar(char aCharacter, unsigned int startPos) // FUNCTION: SHH 0x10cb55d0
 {
 	bool bFound = false;
@@ -473,7 +473,7 @@ unsigned int MXML::SeekChar(char aCharacter, unsigned int startPos) // FUNCTION:
 	if (!bFound) return -1;
 	return nPos;
 }
-
+// Finds the next character between ! and z, skipping all others. Returns -1 at a tag or the end of text.
 int MXML::SeekAlphaChar(unsigned int startPos) // FUNCTION: SHH 0x10cb5600
 {
 	for (unsigned int nPos = startPos; nPos < m_nFileSize; ++nPos)
@@ -492,9 +492,9 @@ int MXML::SeekAlphaChar(unsigned int startPos) // FUNCTION: SHH 0x10cb5600
 
 
 
-
-
-
+// Finds the next tag, moves the read position to its name and returns what kind of tag it is. Comments and
+// self-closing tags both count as comments, so the parser skips them. Returns TokenError when there is no
+// further tag.
 ETokenType MXML::ReadToken() // FUNCTION: SHH 0x10cb5650
 {
 
@@ -548,8 +548,8 @@ ETokenType MXML::ReadToken() // FUNCTION: SHH 0x10cb5650
 
 
 
-
-
+// Finds the text between the given position and the next tag. Returns where it starts and leaves its length in
+// m_nTextLength, or returns -1 if there is no text.
 int MXML::ReadValue(unsigned int startPos) // FUNCTION: SHH 0x10cb5710
 {
 	int endPos = static_cast<int>(SeekChar('<', startPos));
@@ -566,7 +566,7 @@ int MXML::ReadValue(unsigned int startPos) // FUNCTION: SHH 0x10cb5710
 	}
 	return -1;
 }
-
+// Builds the tree from the file text. Returns false if opening and closing tags do not add up.
 bool MXML::ReadNodes() // FUNCTION: SHH 0x10cb7dd0
 {
 
@@ -694,8 +694,8 @@ bool MXML::Load(const char* pszFilename) // FUNCTION: SHH 0x10cb8280
 
 
 
-
-
+// Writes the tree to an XML file, with pszFileComment as a comment at the top. Returns false without a file
+// name, if the file cannot be opened, or if writing the tree fails.
 bool MXML::Save(const char* pszFilename, const char* pszFileComment) // FUNCTION: SHH 0x10cb6870
 {
 	bool bReturn = false;
@@ -739,7 +739,7 @@ bool MXML::Save(const char* pszFilename, const char* pszFileComment) // FUNCTION
 
 
 
-
+// Replaces all line breaks in the file text by 0, so that each value ends at the end of its line.
 void MXML::MakeString() // FUNCTION: SHH 0x10cb5780
 {
 	if (m_pFile)

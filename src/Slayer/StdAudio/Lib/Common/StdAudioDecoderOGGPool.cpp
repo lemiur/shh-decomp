@@ -22,8 +22,8 @@ struct __declspec(align(16)) StdAudioPoolBlock
 
 
 
-
-
+// Selects the pool that the functions below allocate from; null selects none. Use of memory pools is also
+// switched on for this thread while one is selected.
 StdAudio::SA_ERROR StdAudioPoolSet(TTrivialMemoryPool* pCurrentPool) // FUNCTION: SHH 0x10c35430
 {
 	if (s_pCurrentPool && pCurrentPool != s_pCurrentPool)
@@ -34,7 +34,7 @@ StdAudio::SA_ERROR StdAudioPoolSet(TTrivialMemoryPool* pCurrentPool) // FUNCTION
 	return SA_ERROR_OK;
 }
 
-
+// Returns an error if no memory pool is selected.
 StdAudio::SA_ERROR StdAudioPoolCheck() // FUNCTION: SHH 0x10c35470
 {
 	if (!s_pCurrentPool)
@@ -43,7 +43,7 @@ StdAudio::SA_ERROR StdAudioPoolCheck() // FUNCTION: SHH 0x10c35470
 	}
 	return SA_ERROR_OK;
 }
-
+// Allocates memory from the selected pool. Returns null if size is 0, no pool is selected or the pool is full.
 void* StdAudioPoolMalloc(unsigned int size) // FUNCTION: SHH 0x10c354d0
 {
 	if (StdAudioPoolCheck() != SA_ERROR_OK)
@@ -66,7 +66,7 @@ void* StdAudioPoolMalloc(unsigned int size) // FUNCTION: SHH 0x10c354d0
 	}
 }
 
-
+// Frees a block, but only if the pool supports it. The decoders' pools don't and are reset as a whole instead.
 void StdAudioPoolFree(void* ptr) // FUNCTION: SHH 0x10c35520
 {
 	if (StdAudioPoolCheck() != SA_ERROR_OK)
@@ -79,8 +79,8 @@ void StdAudioPoolFree(void* ptr) // FUNCTION: SHH 0x10c35520
 }
 
 
-
-
+// Copies a block into a new one of another size in the selected pool. Returns null, and keeps the old block, if
+// that fails. By mistake the old block is not freed: the address passed on for that is wrong.
 void* StdAudioPoolRealloc(void* ptr, unsigned int size) // FUNCTION: SHH 0x10c35550
 {
 	if (StdAudioPoolCheck() != SA_ERROR_OK)
@@ -105,7 +105,7 @@ void* StdAudioPoolRealloc(void* ptr, unsigned int size) // FUNCTION: SHH 0x10c35
 
 
 }
-
+// Allocates memory filled with zeros from the selected pool. Such a block can't be freed on its own.
 void* StdAudioPoolCalloc(unsigned int numel, unsigned int elsize) // FUNCTION: SHH 0x10c355e0
 {
 	if (StdAudioPoolCheck() != SA_ERROR_OK)

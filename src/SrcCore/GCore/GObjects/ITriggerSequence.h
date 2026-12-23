@@ -12,7 +12,7 @@ struct TSequenceUsageTracker;
 namespace scripting { struct TSequence; }
 
 
-
+// One choice in a TSequenceController: a character and one of its sequences.
 struct TSequenceControllerItem : public TRTTI, public TControllerItemInterface<TSequenceControllerItem>
 {
 	RTTI_DECLARE(TSequenceControllerItem, TRTTI) // FUNCTION: SHH 0x104f9f30 // FUNCTION: SHH 0x104f9f60 // FUNCTION: SHH 0x104fa000 // FUNCTION: SHH 0x104fa030
@@ -23,14 +23,14 @@ struct TSequenceControllerItem : public TRTTI, public TControllerItemInterface<T
 
 	TSequenceControllerItem(const TString& name);
 	TSequenceControllerItem(const TString& name, const TString& limitToSeq);
-
+	// Leaves the character and the sequence empty.
 	TSequenceControllerItem() {} // FUNCTION: SHH 0x104fa540
 	virtual ~TSequenceControllerItem() {} // FUNCTION: SHH 0x104f9ea0
 	void Prop_Serialize(TScriptDef* pScriptDef);
 	void Update();
 };
 
-
+// Property that lets a designer choose a character and one of its sequences.
 struct TSequenceController : public TControllerInterface<unsigned int, TSequenceControllerItem>
 {
 	TSequenceController() { m_nTrait = 0; m_LimitToSpecificCharacter.Set(""); m_LimitToSpecificAnimations.Set(""); }
@@ -46,7 +46,7 @@ struct TSequenceController : public TControllerInterface<unsigned int, TSequence
 	TString m_LimitToSpecificCharacter;
 	TString m_LimitToSpecificAnimations;
 };
-
+// One animation in the list of an ITriggerSequence, with its timing and the object it triggers.
 struct TAnimationEvent
 {
 	TAnimationEvent();
@@ -68,7 +68,7 @@ struct TAnimationEvent
 
 
 
-
+// Trigger that plays a list of animations on a character, in order or at random, for a number of cycles.
 struct ITriggerSequence : public IEntity
 {
 	INSTANCE_DECLARE(ITriggerSequence, IEntity, true) // FUNCTION: SHH 0x104f9ca0 // FUNCTION: SHH 0x104f9cd0 // FUNCTION: SHH 0x104f9d60 // FUNCTION: SHH 0x104f9d90 // FUNCTION: SHH 0x104f9db0

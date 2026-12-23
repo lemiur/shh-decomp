@@ -8,7 +8,7 @@
 #include <windows.h>
 
 struct _iobuf;
-
+// The console without windows or output: commands, variables and config files. TConsole adds the rest.
 struct TConsoleBase : public TConsoleInterface
 {
 	static const unsigned int THashSize = 37;
@@ -79,7 +79,7 @@ struct TConsoleBase : public TConsoleInterface
 
 
 
-
+		// Does nothing, like the two functions below; the console with a window implements them.
 		virtual void GetList(TArray<TString>& outList) const {} // FUNCTION: SHH 0x10f58810
 		virtual void GetByPattern(const char* const pattern, TArray<TString>& outList) {} // FUNCTION: SHH 0x10f58820
 		virtual bool SetOrPrint(const char* const name, const char* const value) { return false; } // FUNCTION: SHH 0x10f58830
@@ -114,7 +114,7 @@ struct TConsoleBase : public TConsoleInterface
 
 
 
-
+		// Leaves the list empty; the console with a window lists its commands with their usage here.
 		virtual void GetCommandStrings(TArray<TString>& outStrings) const {} // FUNCTION: SHH 0x10f58740
 	protected:
 		THashString<TConsoleCommand *,37> m_Commands;
@@ -141,20 +141,20 @@ struct TConsoleBase : public TConsoleInterface
 
 
 
-
+	// Ignores the keyboard; only the console with a window has a command line to type into.
 	virtual void ProcessInput() {} // FUNCTION: SHH 0x10f59580
-
+	// Must not be called: without a window there is nothing to draw.
 	virtual void Render() { ASSERTMSG(FALSE, "Don't want this to hit!"); } // FUNCTION: SHH 0x10f59590
 	virtual void RenderWindows() { ASSERTMSG(FALSE, "Don't want this to hit!"); } // FUNCTION: SHH 0x10f59650
-
+	// Does nothing; there is no window layout to restore.
 	virtual void ScriptStartup() {} // FUNCTION: SHH 0x10f59710
 	virtual void ScriptShutdown();
 	virtual void ReportUnprocessed();
 
-
+	// Must not be called: the base console has no debug windows.
 	virtual TConsoleWindow* GetDebugWindow(const char*) { ASSERTMSG(FALSE, "Don't want this to hit!"); return 0; } // FUNCTION: SHH 0x10f59720
 	virtual TConsoleDebugDisplay* GetDebugWindowDisplay(const char* pWindowName) { ASSERTMSG(FALSE, "Don't want this to hit!"); return 0; } // FUNCTION: SHH 0x10f597e0
-
+	// Must not be called, like the window functions below: the base console has no debug windows.
 	virtual void* AddDebugDisplay(char* lpszName, TConsoleDebugDisplay* lpDisplay, unsigned int ulFlags, unsigned int ulKey1, bool fCtrl, bool fAlt) { ASSERTMSG(FALSE, "Don't want this to hit!"); return 0; } // FUNCTION: SHH 0x10f598a0
 	virtual void RemoveDebugDisplayAndFreeMemoryAndFreeMemory(TConsoleDebugDisplay* lpDisplay) { ASSERTMSG(FALSE, "Don't want this to hit!"); } // FUNCTION: SHH 0x10f59960
 	virtual bool VisibleDebugDisplay(void*) { ASSERTMSG(FALSE, "Don't want this to hit!"); return false; } // FUNCTION: SHH 0x10f59a20
@@ -166,10 +166,10 @@ struct TConsoleBase : public TConsoleInterface
 	virtual bool DrawRectangle(const TRectangle* pRect, bool fill, TColor& color, bool alphaBlend, float depth, bool ignoreDepthRead) { ASSERTMSG(FALSE, "Don't want this to hit!"); return false; } // FUNCTION: SHH 0x10f59ea0
 	virtual bool DrawRectangles(TRectangle* pRects, TColor* rgColors, int nRects) { ASSERTMSG(FALSE, "Don't want this to hit!"); return false; } // FUNCTION: SHH 0x10f59f60
 	virtual void SetStyle(void*, unsigned int) { ASSERTMSG(FALSE, "Don't want this to hit!"); } // FUNCTION: SHH 0x10f5a020
-
+	// Discards the text, because there is no window to show it in.
 	virtual void printf(const char*) {} // FUNCTION: SHH 0x10f5a0e0
 	virtual void printf(const TString& str) {} // FUNCTION: SHH 0x10f5a0f0
-
+	// Always returns false; a console without a window is never open.
 	virtual bool GetActive() { return false; } // FUNCTION: SHH 0x10f5a100
 	virtual bool GetMini() { return false; } // FUNCTION: SHH 0x10f5a110
 	virtual TVector2 GetTextExtents() const { return TVector2(0.0f, 0.0f); } // FUNCTION: SHH 0x10f5a120
@@ -179,17 +179,17 @@ struct TConsoleBase : public TConsoleInterface
 	virtual void LoadVariables();
 	virtual void ReloadVariables();
 
-
+	// Does nothing; there is no command line.
 	virtual void SetCommandLine(const char* commandLine) {} // FUNCTION: SHH 0x10f5a170
 	virtual void ParseCommandLine(const TArray<TString>& dArg);
 	virtual void OnVariableChange(cvar* lpcv);
 
-
+	// Must not be called, like the three functions below: there are no windows to move or size.
 	virtual TConsoleWindow* GetMovingWindow() const { ASSERTMSG(FALSE, "Don't want this to hit!"); return 0; } // FUNCTION: SHH 0x10f5a180
 	virtual void SetMovingWindow(TConsoleWindow* lpControl) { ASSERTMSG(FALSE, "Don't want this to hit!"); } // FUNCTION: SHH 0x10f5a240
 	virtual TConsoleWindow* GetSizingWindow() const { ASSERTMSG(FALSE, "Don't want this to hit!"); return 0; } // FUNCTION: SHH 0x10f5a300
 	virtual void SetSizingWindow(TConsoleWindow* lpControl) { ASSERTMSG(FALSE, "Don't want this to hit!"); } // FUNCTION: SHH 0x10f5a3c0
-
+	// Returns null, because there is no window.
 	virtual TConsoleWindow* GetConsoleWindow() { return 0; } // FUNCTION: SHH 0x10f5a480
 	void Initialize();
 protected:
@@ -197,7 +197,7 @@ protected:
 
 
 
-
+	// Writes nothing; there is no window whose settings could be saved.
 	virtual void SaveWindowSettings(_iobuf*, TConsoleWindow*) {} // FUNCTION: SHH 0x10f5a490
 	int m_iStepping;
 	bool m_fInFile;

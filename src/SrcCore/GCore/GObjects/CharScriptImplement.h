@@ -136,8 +136,8 @@ private:
 
 
 
-
-
+// One animation of a layer rule, with the group of bones that it is meant for and the sequence categories that
+// allow or prevent it.
 struct TRule_LayerRuleData
 {
 	TRule_LayerRuleData();
@@ -159,7 +159,7 @@ struct TRule_LayerRuleData
 	float m_speed;
 	int m_startFrame;
 };
-
+// A set of layer animations for one slot. UpdateLayerRule finds the first allowed one but doesn't play it.
 struct TRule_LayerRule
 {
 	TRule_LayerRule();
@@ -211,7 +211,7 @@ struct TIKRule
 	short m_boneIndexSecondary;
 	unsigned int m_optionalFlags;
 };
-
+// The IK rules for one class of pickup.
 struct TRule_PickupRule
 {
 	TRule_PickupRule();
@@ -236,7 +236,7 @@ struct TRule_Magnet
 	float hOffset;
 	float vOffset;
 };
-
+// A sequence for using an item, chosen by class name or hand, with ranges for the angle and distance.
 struct TGCharInteraction
 {
 	scripting::TSequence* pSeq;
@@ -252,7 +252,7 @@ struct TGCharInteraction
 	int special;
 	TBitField<96> categoryRequirement;
 };
-
+// Groups of materials, bones and body parts of a character that can be hidden or broken off.
 struct TCharScript_Render
 {
 	struct TGroup
@@ -303,7 +303,7 @@ private:
 
 struct TCharScript_LocalHealth_EventHandler;
 struct IPickup;
-
+// Hit points for groups of a character's capsules, separate from its overall health.
 struct TCharScript_LocalHealth
 {
 	struct HPGroup
@@ -344,7 +344,7 @@ private:
 	TCharScript_LocalHealth_EventHandler* m_pEventHandler;
 	void NotifyEventHandler(const TIDString& groupName, const TIDString& boneName);
 };
-
+// A character's rules for walls, pickups, layers and item animations, and its scripted turning.
 struct TCharScript_Navigation
 {
 	struct TRule_WallNav
@@ -487,7 +487,7 @@ struct TCharScript_Navigation
 	TCharScript_Navigation::TRule_WallNav* Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height); // charscriptimplement.cpp:72
 	void Tick(float elapsed, ICharacter* pCharacter); // charscriptimplement.cpp:117
 };
-
+// Movement that is queued for the character's next physics step, and its ground state.
 struct TCharScript_Physical
 {
 	TVector queuedMotion;
@@ -511,7 +511,7 @@ struct TCharScript_Physical
 		queuedDeltas.Set(0.0f, 0.0f, 0.0f);
 	}
 };
-
+// The reaction, grapple, attack and dodge tables that a character uses at the moment.
 struct TCharScript_Interact
 {
 	TReactionTable* pBodyTable;
@@ -526,7 +526,7 @@ struct TCharScript_Interact
 	}
 	~TCharScript_Interact() {}
 };
-
+// Per-character data shared by the scripts, AI and physics. All instances are linked in one list.
 struct TCharScriptData
 {
 	unsigned int flags;
@@ -585,7 +585,7 @@ protected:
 	TCharScriptData* pNext;
 	static TCharScriptData* pScriptDataList;
 };
-
+// Defines the animation for hitting a wall: its direction, speed and category limits, and a script.
 inline TCharScript_Navigation::TRule_WallSplat::TRule_WallSplat(scripting::TSequence* pSequence, int tween, int skip, bool bUpperBody, bool bLowerBody, float angle, float fov, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory, float minVelocity, unsigned int fallMode, bool bTempRule, const char* pScript) // FUNCTION: SHH 0x105c8fb0
 {
 	m_pSequence = pSequence;
@@ -602,7 +602,7 @@ inline TCharScript_Navigation::TRule_WallSplat::TRule_WallSplat(scripting::TSequ
 	m_bTempRule = bTempRule;
 	m_script = pScript;
 }
-
+// Receives a call when the hit points of one of the character's groups change or run out.
 struct TCharScript_LocalHealth_EventHandler
 {
 protected:

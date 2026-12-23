@@ -55,8 +55,8 @@ const char* SA_STRINGS_SCALE[8] =
 
 
 
-
-
+// Starts at the zero position without a falloff curve. The position is allocated separately so that it is
+// 16-byte aligned; if that fails, Attach() reports it.
 StdAudio::StdAudioPositioner::StdAudioPositioner() // FUNCTION: SHH 0x10c50ac0
 {
 	m_Size = sizeof(StdAudioPositioner);
@@ -75,7 +75,7 @@ StdAudio::StdAudioPositioner::StdAudioPositioner() // FUNCTION: SHH 0x10c50ac0
 
 
 
-
+// Frees the separately allocated position.
 StdAudio::StdAudioPositioner::~StdAudioPositioner() // FUNCTION: SHH 0x10c50b90
 {
 	if (m_pPosition)
@@ -86,7 +86,7 @@ StdAudio::StdAudioPositioner::~StdAudioPositioner() // FUNCTION: SHH 0x10c50b90
 
 
 
-
+// Serializes the number of channels and the volume of each channel. The falloff curve is not included.
 void StdAudio::StdAudioPositioner::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c50c30 // Positioner serialization still differs in the function-pointer dispatch and frame.
 {
 	StdAudioProcess::XML_Serialize(f);
@@ -108,13 +108,13 @@ void StdAudio::StdAudioPositioner::XML_Serialize(TXMLPropertyFormatter& f) // FU
 
 
 
-
+// Loads the id of the falloff curve from packed data and returns its size in bytes.
 long StdAudio::StdAudioPositioner::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c50d00
 {
 	m_FalloffCurve = *reinterpret_cast<const int*>(pProperties);
 	return sizeof(m_FalloffCurve);
 }
-
+// Writes the id of the falloff curve, byte-swapped if asked, and returns its size in bytes.
 long StdAudio::StdAudioPositioner::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c50d20
 {
 	*reinterpret_cast<int*>(pProperties) = m_FalloffCurve;
@@ -157,8 +157,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositioner::Attach() // FUNCTION: SHH 0x10c
 
 
 
-
-
+// Adapts the input plug to a new sample format. The output keeps the channel count of the speaker. Always
+// returns SA_INFORMATION_IMPEDANCE_CHANGED.
 StdAudio::SA_ERROR StdAudio::StdAudioPositioner::ChangeImpedance(StdAudio::SA_PATCH_MAJOR_TYPE* pMajorType, StdAudio::StdAudioPatchMinorType* pMinorType) // FUNCTION: SHH 0x10c50e30
 {
 	if (pMinorType && *pMinorType != m_MinorType)
@@ -194,7 +194,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositioner::ChangeImpedance(StdAudio::SA_PA
 
 
 
-
+// Forgets the falloff curve pointer, which Attach() looks up again, and detaches the positioner.
 StdAudio::SA_ERROR StdAudio::StdAudioPositioner::Detach() // FUNCTION: SHH 0x10c50ee0
 {
 	m_pFalloffCurve = 0;
@@ -203,7 +203,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositioner::Detach() // FUNCTION: SHH 0x10c
 
 
 
-
+// Fast approximation of 1 / sqrt(x) that starts from the bit pattern of the float.
 float StdAudio::StdAudioPositioner::InvSqrt(float x) // FUNCTION: SHH 0x10c50f00
 {
 	float xhalf = x * 0.5;
@@ -226,7 +226,7 @@ float StdAudio::StdAudioPositioner::InvSqrt(float x) // FUNCTION: SHH 0x10c50f00
 
 
 
-
+// Fast approximation of atan2(y, x), in radians.
 float StdAudio::StdAudioPositioner::arctan2(float y, float x) // FUNCTION: SHH 0x10c50f80
 {
 	const float ONEQTR_PI = 0.7853981633974483f;
@@ -271,9 +271,9 @@ float StdAudio::StdAudioPositioner::arctan2(float y, float x) // FUNCTION: SHH 0
 
 
 
-
-
-
+// Works out the volume of every speaker channel from the sound's direction and distance to the listener. The
+// falloff curve is looked up with the squared distance and gives decibels; without a curve, sounds fade only
+// when they are more than about 224 units away. A position of zero plays from straight ahead.
 StdAudio::SA_ERROR StdAudio::StdAudioPositioner::PollControlPatches() // FUNCTION: SHH 0x10c510b0
 {
 	TVector vLocation;
@@ -314,8 +314,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositioner::PollControlPatches() // FUNCTIO
 }
 
 
-
-
+// Sets the world position of the sound. A position that contains invalid numbers is replaced by zero, which
+// plays from straight ahead.
 StdAudio::SA_ERROR StdAudio::StdAudioPositioner::SetPosition(const TVector& position) // FUNCTION: SHH 0x10c51340
 { // The retail validation path reserves additional stack space whose source is unresolved.
 	if (!m_pPosition)
@@ -339,8 +339,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositioner::SetPosition(const TVector& posi
 
 
 
-
-
+// Chooses the curve that turns distance into volume; 0 returns to the default falloff. Detaches the positioner,
+// so the curve takes effect at the next Attach().
 StdAudio::SA_ERROR StdAudio::StdAudioPositioner::SetFalloffCurve(StdAudio::StdAudioCurve* pFallofCurve) // FUNCTION: SHH 0x10c513e0
 {
 	if (IsError(LockTurn<StdAudioPositioner>(m_Id)))
@@ -364,8 +364,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositioner::SetFalloffCurve(StdAudio::StdAu
 
 
 
-
-
+// Chooses the falloff curve by id; 0 returns to the default falloff. Detaches the positioner, so the curve
+// takes effect at the next Attach().
 StdAudio::SA_ERROR StdAudio::StdAudioPositioner::SetFalloffCurve(int falloffCurveId) // FUNCTION: SHH 0x10c51470
 {
 	if (IsError(LockTurn<StdAudioPositioner>(m_Id)))

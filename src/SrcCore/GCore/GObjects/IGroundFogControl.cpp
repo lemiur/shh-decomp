@@ -42,8 +42,8 @@ INSTANCE_IMPLEMENT(IGroundFogControl, IEntity) // FUNCTION: SHH 0x1029c4d0 // FU
 
 
 
-
-
+// Starts with a fog hole that shrinks from size 1000 to 0 in 15 seconds, and with fog that fades in from fully
+// transparent. The time for the way back is also 15 seconds, and is not exposed in the editor.
 IGroundFogControl::IGroundFogControl() // FUNCTION: SHH 0x1029c550
 	: m_pRndMeshStatic(0), m_pFogObject(0), m_pObjectToCenterOn(0),
 	  m_FogHoleDelayTime(1.0f), m_FogHoleDelayTimer(0.0f), m_ForwardTime(15.0f), m_ReverseTime(15.0f),
@@ -51,7 +51,7 @@ IGroundFogControl::IGroundFogControl() // FUNCTION: SHH 0x1029c550
 	  m_FadeTimer(0.0f), m_FadeInTime(0.5f), m_StartAlpha(0.0f), m_EndAlpha(1.0f),
 	  m_IsReversed(false), m_IsFading(false), m_StartOff(false), m_EndOff(false)
 {}
-
+// Nothing to release beyond the members.
 IGroundFogControl::~IGroundFogControl() // FUNCTION: SHH 0x1029c730
 {
 }
@@ -59,7 +59,7 @@ IGroundFogControl::~IGroundFogControl() // FUNCTION: SHH 0x1029c730
 
 
 
-
+// Draws a line in the editor from this object to the fog object that it controls.
 void IGroundFogControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1029c790
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -69,8 +69,8 @@ void IGroundFogControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) /
 
 
 
-
-
+// Exposes the fog mesh, the start and end size and height of the hole, the delay and times, the fade of the
+// fog, and the object that the hole is centred on.
 void IGroundFogControl::Prop_Serialize() // FUNCTION: SHH 0x1029c910
 {
 	IObject::Prop_Serialize();
@@ -100,7 +100,7 @@ void IGroundFogControl::Prop_Serialize() // FUNCTION: SHH 0x1029c910
 
 
 
-
+// Centres the hole on the player, unless another object was chosen.
 bool IGroundFogControl::Init() // FUNCTION: SHH 0x1029cdf0
 {
 	if (!IEntity::Init())
@@ -114,8 +114,8 @@ bool IGroundFogControl::Init() // FUNCTION: SHH 0x1029cdf0
 
 
 
-
-
+// Finds the fog to control: the mesh of the linked object or, without one, the mesh with the given name in the
+// world's sectors. Hides the fog if it is set to start invisible.
 void IGroundFogControl::InitInLevel() // FUNCTION: SHH 0x1029ce80
 {
 	IObject::InitInLevel();
@@ -167,9 +167,9 @@ void IGroundFogControl::InitInLevel() // FUNCTION: SHH 0x1029ce80
 }
 
 
-
-
-
+// Moves the fog hole along with its centre object. After the delay the hole changes from its start size to its
+// end size, and the object to trigger when done is triggered. After an untrigger, the hole changes back first,
+// then jumps to the end size while the fog fades out. Stops ticking once finished.
 void IGroundFogControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1029d290
 {
 	IObject::Tick(params);
@@ -356,7 +356,7 @@ void IGroundFogControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1029
 
 
 
-
+// Shows the fog and starts to fade it in. The hole starts to change after the delay.
 void IGroundFogControl::Trigger() // FUNCTION: SHH 0x1029dac0
 {
 	IObject::Trigger();
@@ -408,7 +408,7 @@ void IGroundFogControl::Trigger() // FUNCTION: SHH 0x1029dac0
 
 
 
-
+// Starts the way back: the hole returns to its start size, and after the delay the fog fades out.
 void IGroundFogControl::UnTrigger() // FUNCTION: SHH 0x1029dc60
 {
 	IEntity::UnTrigger();

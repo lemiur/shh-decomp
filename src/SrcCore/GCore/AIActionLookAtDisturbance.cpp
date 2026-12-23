@@ -18,7 +18,7 @@
 
 
 
-
+// Offers this action to the planner as a way to survey the area without walking anywhere.
 void TAIActionLookAtDisturbance::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067cec0
 {
 	Parent::InitAction(pActionRecord);
@@ -36,7 +36,7 @@ void TAIActionLookAtDisturbance::InitAction(TAIDB_ActionRecord* pActionRecord) /
 	m_worldStateEffects.SetWSProp(WSK_SurveyedArea, 0, WST_Int, 1);
 
 }
-
+// Allows the action if the AI has a clear view of a known disturbance, unless that is a target it sees already.
 bool TAIActionLookAtDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067cef0
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -118,13 +118,13 @@ bool TAIActionLookAtDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorld
 
 
 }
-
+// Always returns true: the action sets no condition that would stop it once it has started.
 bool TAIActionLookAtDisturbance::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067d090
 {
 	return true;
 }
 
-
+// Turns the AI towards the disturbance and starts the animation sequence. Does nothing if it knows none.
 void TAIActionLookAtDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067d0a0
 {
 

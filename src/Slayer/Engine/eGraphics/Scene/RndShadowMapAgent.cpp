@@ -175,8 +175,8 @@ static TGridData s_gridData[9]; // GLOBAL: SHH 0x11e56610
 
 
 
-
-
+// Marks every block that is taken in initAtlas as taken in this atlas too. Blocks already taken here stay
+// taken.
 inline void TRndAtlasOverlay::Reserve(const TRndAtlasOverlay& initAtlas)
 {
 	for (int i = 0; i < 32; ++i)
@@ -184,7 +184,7 @@ inline void TRndAtlasOverlay::Reserve(const TRndAtlasOverlay& initAtlas)
 		m_allocFlag[i] |= initAtlas.m_allocFlag[i];
 	}
 }
-
+// Sets this frame's resolution; true if it differs from last frame's or the static cache was invalidated.
 inline bool TRndAtlas::SetResolution(int res)
 {
 	m_resolution = static_cast<unsigned char>(res);
@@ -202,12 +202,12 @@ inline bool TRndAtlas::SetResolution(int res)
 #include "../../../Standard/StdTimer.h"
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
 #include "Material/RndMaterial.h"
-
+// Returns the part of the atlas that the static or dynamic shadow map uses, or 0 if none was set.
 inline TRectangle* TRndShadowMapCache::GetAtlasArea(eRndShadowMapID id)
 {
 	return m_pAtlasArea[id];
 }
-
+// Copies one shadow map from another cache into this one; does nothing if either map is missing.
 inline void TRndShadowMapCache::CopyBuffer(eRndShadowMapID destID, eRndSurfaceUsage destUsage, TRndShadowMapCache& srcMap, eRndShadowMapID srcID, eRndSurfaceUsage srcUsage, TRectangle* pSrcArea, TRectangle* pDestArea)
 {
 	if (m_pShadowMap[destID] && srcMap.m_pShadowMap[srcID])
@@ -221,18 +221,18 @@ inline void TRndShadowMapCache::CopyBuffer(eRndShadowMapID destID, eRndSurfaceUs
 
 
 
-
+// Chooses where the list of visible static objects is cached between frames; 0 turns the cache off.
 inline void TRndPortalAgent::SetStaticObjectList(TRndSceneLinkManager** ppStaticCache, bool bIsStatic)
 {
 	m_ppStaticCache = ppStaticCache;
 	m_bUseStaticMemForCache = bIsStatic;
 }
-
+// Sets which clip test results (inside, partial) count as visible when the agent collects objects.
 inline void TRndPortalAgent::SetVisibilityThreshold(ePlaneClipTest visibilityThreshold)
 {
 	m_visibilityThreshold = visibilityThreshold;
 }
-
+// Always returns true, because the radiance bit is OR'ed into the result instead of being tested.
 inline bool TRndRenderable::IsRequiringShadowMapUpdate() const
 {
 	// Retail's bitwise OR makes the radiance bit unconditional.
@@ -269,9 +269,9 @@ inline bool TRndRenderable::IsRequiringShadowMapUpdate() const
 
 
 
-
-
-
+// Counts a visible light in the scene statistics, and draws its frustum and name when that debug mode is on. A
+// projector that only renders shadow maps and lights nothing itself (flag 0x40) is not counted while its maps
+// need no update. Every projector that is counted counts as shadow-mapped, even if it casts no shadow.
 static void OutputLightStatistics(TRndLight* pLight, TRndSceneLinkType lightType, TRndSceneLinkManager& cameraList) // FUNCTION: SHH 0x11133430 static OutputLightStatistics
 {
 	if (lightType == RND_SCENELINK_STATIC_LIGHT)
@@ -349,7 +349,7 @@ static void OutputLightStatistics(TRndLight* pLight, TRndSceneLinkType lightType
 		}
 	}
 }
-
+// Finds the projector's group of personalized shadow requests, or adds one; 0 if out of stack memory.
 static TRndPersonalizedProjectorGroup* GetPersonalizedProjectorGroup(TRndProjectorLight* pProjector) // FUNCTION: SHH 0x1112d8e0 static GetPersonalizedProjectorGroup
 {
 	TRndPersonalizedProjectorGroup* pGroup = s_pPersonalizedProjectorGroups;
@@ -426,7 +426,7 @@ bool TRndProjListGroup::Demote(unsigned int index) // FUNCTION: SHH 0x111283c0
 	return false;
 }
 
-
+// Adds a projector at the desired detail level, or a lower one if the budget is spent; false if none fits.
 bool TRndProjListGroup::Add(TRndProjectorLight* pProjector, unsigned int originalIndex, unsigned int desiredIndex) // FUNCTION: SHH 0x11128570
 {
 	if (originalIndex > 3) originalIndex = 3;
@@ -505,7 +505,7 @@ bool TRndProjListGroup::Add(TRndProjectorLight* pProjector, unsigned int origina
 
 
 
-
+// Does nothing: the shadow maps are created with the first agent instead.
 void TRndShadowMapAgent::PreAllocateTexturesAndShaders() // FUNCTION: SHH 0x11128780
 {
 
@@ -544,8 +544,8 @@ void TRndShadowMapAgent::PreAllocateTexturesAndShaders() // FUNCTION: SHH 0x1112
 
 }
 
-
-
+// Sets up the agent's lists. The first agent also creates the two character projectors, the color atlas and the
+// sunlight shadow maps that all agents share.
 TRndShadowMapAgent::TRndShadowMapAgent() // FUNCTION: SHH 0x11128790
 {
 
@@ -607,7 +607,7 @@ TRndShadowMapAgent::TRndShadowMapAgent() // FUNCTION: SHH 0x11128790
 	++s_refCounter;
 }
 
-
+// Frees the sunlight grid and buffers; the last agent also deletes the shared projectors and atlas textures.
 TRndShadowMapAgent::~TRndShadowMapAgent() // FUNCTION: SHH 0x11128a70
 {
 
@@ -635,13 +635,13 @@ TRndShadowMapAgent::~TRndShadowMapAgent() // FUNCTION: SHH 0x11128a70
 	}
 }
 
-
+// Turns projector registration on or off. While it is off, new and deleted projectors are not tracked.
 void TRndShadowMapAgent::EnableProjectorRegistry(bool bIsEnabled) // FUNCTION: SHH 0x11128c40
 {
 	s_bRegistryEnabled = bIsEnabled;
 }
 
-
+// Forces the list of registered projectors to be rebuilt at the next synchronization; ignores pProjector.
 void TRndShadowMapAgent::InvalidateProjectorTextureAtlas(TRndProjectorLight* pProjector) // FUNCTION: SHH 0x11128c50
 {
 	s_projectorRegistry[0].m_mergeStateFlags = 1;
@@ -668,7 +668,7 @@ void TRndShadowMapAgent::InvalidateProjectorTextureAtlas(TRndProjectorLight* pPr
 
 }
 
-
+// Adds a projector to a thread's list (-1 means list 0) unless it is already there or the registry is off.
 void TRndShadowMapAgent::RegisterProjector(TRndProjectorLight* pLight, bool bSynchronizeMe, int threadList, bool bJustLink) // FUNCTION: SHH 0x11128c60
 {
 	if (s_bRegistryEnabled)
@@ -714,7 +714,7 @@ void TRndShadowMapAgent::RegisterProjector(TRndProjectorLight* pLight, bool bSyn
 
 }
 
-
+// Removes a projector from the list it was registered in, and flags that list for rebuilding.
 void TRndShadowMapAgent::UnregisterProjector(TRndProjectorLight* pLight) // FUNCTION: SHH 0x11128d30
 {
 	if (s_bRegistryEnabled)
@@ -746,7 +746,7 @@ void TRndShadowMapAgent::UnregisterProjector(TRndProjectorLight* pLight) // FUNC
 
 }
 
-
+// Rebuilds the merged projector list if projectors came or went; if not, flags textures whose frame changed.
 void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // FUNCTION: SHH 0x11128e00
 {
 
@@ -900,7 +900,7 @@ void TRndShadowMapAgent::SynchronizeRegisteredProjectors() // FUNCTION: SHH 0x11
 
 }
 
-
+// Rebuilds the sunlight atlas layout and shadow maps, but only if the requested shadow map scale has changed.
 void TRndShadowMapAgent::ResetEverything() // FUNCTION: SHH 0x11129080
 {
 	if (s_shadowMapScaleRequested != s_shadowMapScale)
@@ -969,19 +969,19 @@ void TRndShadowMapAgent::ResetEverything() // FUNCTION: SHH 0x11129080
 	}
 }
 
-
+// Turns high-resolution shadow mapping on or off.
 void TRndShadowMapAgent::EnableHiResShadowMapping(const bool bIsActive) // FUNCTION: SHH 0x111294f0
 {
 	s_bDoHiResShadowMapping = bIsActive;
 }
 
-
+// Returns true if high-resolution shadow mapping is on; it is off by default.
 bool TRndShadowMapAgent::HiResShadowMappingEnabled() // FUNCTION: SHH 0x11129500
 {
 	return s_bDoHiResShadowMapping;
 }
 
-
+// Flags the sunlight grid, projector list and shadow maps for a reset, after render targets were lost.
 void TRndShadowMapAgent::ResetResources(const bool bDelete) // FUNCTION: SHH 0x11129510
 {
 	s_bResetShadowGrid = true;
@@ -989,7 +989,7 @@ void TRndShadowMapAgent::ResetResources(const bool bDelete) // FUNCTION: SHH 0x1
 	s_bClearSharedShadowmaps = true;
 }
 
-
+// Creates the cell's two sunlight projectors if needed, and points them at its areas in the shadow atlas.
 void TRndGridProj::Allocate(TGridData& gridData) // FUNCTION: SHH 0x11129530
 {
 	m_matrix.rl = TVector(gridData.m_xOffset, gridData.m_yOffset, 0.0f);
@@ -1036,7 +1036,7 @@ void TRndGridProj::Allocate(TGridData& gridData) // FUNCTION: SHH 0x11129530
 
 }
 
-
+// Creates the grid cells and their projectors; if they exist already, only refreshes their atlas areas.
 void TRndSunlightGrid::Allocate(const unsigned int numSegments) // FUNCTION: SHH 0x11129a50
 {
 	if (m_numSegments == 0)
@@ -1059,7 +1059,7 @@ void TRndSunlightGrid::Allocate(const unsigned int numSegments) // FUNCTION: SHH
 
 }
 
-
+// Deletes the two projectors of every grid cell, but keeps the cells.
 void TRndSunlightGrid::Free() // FUNCTION: SHH 0x11129bb0
 {
 	for (unsigned int i = 0; i < m_numSegments; ++i)
@@ -1073,7 +1073,7 @@ void TRndSunlightGrid::Free() // FUNCTION: SHH 0x11129bb0
 
 }
 
-
+// Flags the grid shadow maps due for a redraw; moves the projectors with the sun when s_gridUpdate is 0.
 void TRndSunlightGrid::Update(TRndCamera* pCamera, TRndProjectorLight* pMasterLight, unsigned int& numLights, TRndProjectorLight** ppLight) // FUNCTION: SHH 0x11129c80
 {
 	unsigned int numSegments = m_numSegments;
@@ -1147,7 +1147,7 @@ void TRndSunlightGrid::Update(TRndCamera* pCamera, TRndProjectorLight* pMasterLi
 
 
 }
-
+// Aligns the shared sun projectors with the sun and camera; returns how many lights it put in ppLight.
 unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndProjectorLight* pMasterLight, TRndProjectorLight** ppLight, bool sunLightStatusHasChanged) // FUNCTION: SHH 0x1112a0b0
 {
 
@@ -1410,7 +1410,7 @@ void TRndShadowMapAgent::UpdateGlobalProjector() // FUNCTION: SHH 0x1112a940
 
 }
 
-
+// Clears the shared sunlight shadow maps to white and full depth, once after each reset.
 void TRndShadowMapAgent::ClearSharedShadowMap() // FUNCTION: SHH 0x1112a950
 {
 
@@ -1487,14 +1487,14 @@ void TRndShadowMapAgent::ClearSharedShadowMap() // FUNCTION: SHH 0x1112a950
 }
 
 
-
+// Returns the shared sunlight shadow map, or 0 if it was not allocated.
 TRndTexture* TRndShadowMapAgent::GetShadowmapTexture() // FUNCTION: SHH 0x1112ab20
 {
 	TRndTexture* pTexture = s_gridProjCache[2].GetBuffer(RND_SHADOWMAP_STATIC);
 	return pTexture;
 }
 
-
+// Gives a sun projector the reserved sunlight area of the shadow atlas as its viewport and render target.
 void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProjector) // FUNCTION: SHH 0x1112ab60
 {
 
@@ -1687,7 +1687,7 @@ void TRndShadowMapAgent::CreateGridPool() // FUNCTION: SHH 0x1112add0
 
 }
 
-
+// Finds the area of the projector's view that covers the part of the bound the camera sees; 0 if none.
 unsigned int TRndShadowMapAgent::CalcClippedFrustumViewport(TRndCamera* pCamera, TRndProjectorLight* pProjector, const TBoundSphere& bound, TRectangle& viewport) // FUNCTION: SHH 0x1112b390
 {
 
@@ -1989,7 +1989,7 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 	return false;
 }
 
-
+// Narrows the original projector's view to focusBound for the personalized one; false if it is not in view.
 bool TRndShadowMapAgent::CalculateProjectionForPersonalizedProjector(TRndCamera* pCamera, TRndProjectorLight* pOriginalProjector, TRndProjectorLight* pPersonalizedProjector, const TBoundSphere& focusBound, const TRndAtlas& srcAtlas) // FUNCTION: SHH 0x1112d970
 {
 	TRectangle viewport;
@@ -2022,7 +2022,7 @@ bool TRndShadowMapAgent::CalculateProjectionForPersonalizedProjector(TRndCamera*
 	return false;
 }
 
-
+// Hands the two personalized projectors to the requested models, starting with the brightest lights.
 void TRndShadowMapAgent::ProcessPersonalizedProjectorRequests() // FUNCTION: SHH 0x1112dd50
 {
 	if (s_numPersonalizedProjectorGroups)
@@ -2141,7 +2141,7 @@ void TRndShadowMapAgent::ProcessPersonalizedProjectorRequests() // FUNCTION: SHH
 
 }
 
-
+// Fits a projector tightly around numCandidates models; returns the next candidate, or 0 if none or it failed.
 TRndPersonalizedProjectorGroup::TCandidateLink* TRndShadowMapAgent::AddPersonalizedProjector(TRndProjectorLight* pProjector, const TBoundSphere& concatBound, TRndPersonalizedProjectorGroup::TCandidateLink* pCandidate, unsigned int numCandidates) // FUNCTION: SHH 0x1112e490
 {
 	TRndProjectorLight* pPersonalizedProjector = s_pPersonalizedProjectors[s_numPersonalizedProjectors++];
@@ -2273,8 +2273,8 @@ TRndPersonalizedProjectorGroup::TCandidateLink* TRndShadowMapAgent::AddPersonali
 
 }
 
-
-
+// Records which personalized projectors light the model. The list holds up to 32 models and is emptied once the
+// exclusion flags have been set.
 void TRndShadowMapAgent::AddModelToPersonalizedList(TRndModel* pModel, TRndSMData& inclusionFlags) // FUNCTION: SHH 0x1112eca0
 {
 	unsigned char i;
@@ -2300,7 +2300,7 @@ void TRndShadowMapAgent::AddModelToPersonalizedList(TRndModel* pModel, TRndSMDat
 
 }
 
-
+// Keeps personalized projectors off other objects, but also off models that share one; empties the list.
 void TRndShadowMapAgent::SetExclusionFlagsForModelsThatHavePersonalizedProjectors() // FUNCTION: SHH 0x1112ee20
 {
 	TRndSMData globalLightingExcludeFlags(0);
@@ -2340,7 +2340,7 @@ void TRndShadowMapAgent::SetExclusionFlagsForModelsThatHavePersonalizedProjector
 	m_sortingAgent.SetExclusionFlags(globalLightingExcludeFlags);
 }
 
-
+// Does nothing: a projector's material is not turned into a texture.
 void TRndShadowMapAgent::CreateTextureFromMaterial(TRndProjectorLight* pLight) // FUNCTION: SHH 0x1112ef80
 {
 
@@ -2364,7 +2364,7 @@ void TRndShadowMapAgent::CreateTextureFromMaterial(TRndProjectorLight* pLight) /
 
 }
 
-
+// Copies a projected texture into the color atlas with a black border, shrinking it if the atlas is full.
 static inline void RenderTextureToColorAtlas(bool bAllocateFromAtlas, TArray<TRndAtlasCache>& atlasCache, TRndAtlas& projAtlas, TResource<TRndTexture>& pProjTexture, bool bAllocateFromTop) // FUNCTION: SHH 0x1112faa0 static RenderTextureToColorAtlas
 {
 	unsigned int xpos, ypos;
@@ -2503,7 +2503,7 @@ static inline void RenderTextureToColorAtlas(bool bAllocateFromAtlas, TArray<TRn
 	atlasCache.Add(TRndAtlasCache(&*pProjTexture, &projAtlas));
 }
 
-
+// Repacks the atlas of projected textures if projectors came or went, or just redraws changed textures.
 void TRndShadowMapAgent::PackProjectorTextures() // FUNCTION: SHH 0x1112ef90
 {
 	TRndProjectorRegistry& projectorRegistry = s_projectorRegistry[1];
@@ -2732,10 +2732,10 @@ void TRndShadowMapAgent::PackProjectorTextures() // FUNCTION: SHH 0x1112ef90
 
 }
 
-
-
-
-
+// Gives each shadow-casting projector its area in the shadow atlas, at a lower resolution when space is short.
+// Static lights whose resolution did not change keep last frame's area and are not redrawn. Projectors that do
+// not fit cast no shadow this frame, except that the first failure after such areas were kept only gives a
+// warning and leaves the light as it was.
 void TRndShadowMapAgent::PackShadowMaps() // FUNCTION: SHH 0x11130940
 {
 	if (s_numProjectorsToAllocate)
@@ -2903,7 +2903,7 @@ void TRndShadowMapAgent::PackShadowMaps() // FUNCTION: SHH 0x11130940
 	}
 }
 
-
+// Points a light that casts no shadow at a small dummy area in the corner of the shared shadow map.
 inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pLight) // FUNCTION: SHH 0x11137da0
 {
 	float xpos = 0.0f;
@@ -2954,7 +2954,7 @@ inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pL
 
 }
 
-
+// Queues a projector for shadow atlas space, or gives it the dummy area if it casts none; skips sunlight.
 void TRndShadowMapAgent::AssignShadowBuffer(TRndProjectorLight* pLight) // FUNCTION: SHH 0x11131410
 { static float s_parallelDepthBias = 1.0f; static float s_parallelSlopeBias = 4.5f; static float s_spotDepthBias = 1.0f; static float s_spotSlopeBias = 4.5f; // GLOBAL: SHH 0x11901070 // GLOBAL: SHH 0x11901074 // GLOBAL: SHH 0x11901078 // GLOBAL: SHH 0x1190107c
 	if (!(pLight->m_flags & RND_LIGHT_FLAG_SUNLIGHT))
@@ -3001,8 +3001,8 @@ void TRndShadowMapAgent::AssignShadowBuffer(TRndProjectorLight* pLight) // FUNCT
 
 
 
-
-
+// Returns the offset (xy) and scale (zw) that convert shadow map texture coordinates to the light's area in the
+// color atlas. The area is inset by half a texel, except for personalized projectors.
 TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace, const TRndTexture* pShadowMap, const TRectangle& colvp, const TRndTexture* pColorMap, bool bIsPersonalized) // FUNCTION: SHH 0x11131540
 {
 	float cxpos = colvp.x;
@@ -3043,7 +3043,7 @@ TVector4 GetShadowToColorAtlasScales(const TRectangle& shadowViewportTexelSpace,
 	return TVector4(offsetx - scalex * offsetTo0x, offsety - scaley * offsetTo0y, scalex, scaley);
 }
 
-
+// Computes how shadow map coordinates convert to the color atlas; sunlight always uses the white texture.
 inline void TRndShadowMapAgent::GenerateAtlasScales(TRndProjectorLight* pProjectorLight) // FUNCTION: SHH 0x111380e0
 {
 	TRndAtlas& atlasData = pProjectorLight->m_atlas;
@@ -3080,7 +3080,7 @@ inline void TRndShadowMapAgent::GenerateAtlasScales(TRndProjectorLight* pProject
 
 
 
-
+// Does nothing, for either the normal or the high-resolution pass.
 void TRndShadowMapAgent::DoFullScreenPass(TRndProjectorLight* pProjectorLight, bool bHiResPass) // FUNCTION: SHH 0x111317b0
 {
 
@@ -3294,7 +3294,7 @@ void TRndShadowMapAgent::DoFullScreenPass(TRndProjectorLight* pProjectorLight, b
 }
 
 
-
+// Does nothing: no light is drawn as a full-screen pass.
 void TRndShadowMapAgent::DoFullScreenPasses() // FUNCTION: SHH 0x111317c0
 {
 
@@ -3354,7 +3354,7 @@ void TRndShadowMapAgent::DoFullScreenPasses() // FUNCTION: SHH 0x111317c0
 
 }
 
-
+// Turns the projector's shadows off for this frame and refreshes its shader constants to match.
 void TRndShadowMapAgent::TemporarilyDisableShadowCasting(TRndProjectorLight* pProjector) // FUNCTION: SHH 0x111317d0
 {
 	pProjector->m_flags &= ~(RND_LIGHT_FLAG_ACTIVELYSHADOWCASTING | RND_LIGHT_FLAG_SM_UPDATESTATIC | RND_LIGHT_FLAG_SM_UPDATEDYNAMIC);
@@ -3365,8 +3365,8 @@ void TRndShadowMapAgent::TemporarilyDisableShadowCasting(TRndProjectorLight* pPr
 
 }
 
-
-
+// Adds a per-pixel light to the visible objects it affects. An exclusive light goes only to the objects that
+// were assigned to it.
 void TRndShadowMapAgent::ProcessPixelLight(TRndLight* pLight) // FUNCTION: SHH 0x11131820
 {
 	TRndPixelLight* pPixelLight = static_cast<TRndPixelLight*>(pLight);
@@ -3407,8 +3407,8 @@ void TRndShadowMapAgent::ProcessPixelLight(TRndLight* pLight) // FUNCTION: SHH 0
 
 }
 
-
-
+// Redraws the projector's static and dynamic shadow maps when they are due, then adds the light to the objects
+// it affects. If nothing was drawn into the static map, the light casts no shadow this frame.
 void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLight) // FUNCTION: SHH 0x11131930
 {
 
@@ -3646,8 +3646,8 @@ void TRndShadowMapAgent::ProcessProjectorLight(TRndProjectorLight* pProjectorLig
 
 
 
-
-
+// Adds the light directly to every object in its two visible lists, without sorting them first. For a
+// projector, static and dynamic objects each get their own set of shader constants.
 void TRndShadowMapAgent::AddExclusiveLightToObjects(TRndLight* pLight) // FUNCTION: SHH 0x11132400
 {
 	TRndProjectorLightShaderConstants* pProjectorShaderConstants[2];
@@ -3684,7 +3684,7 @@ void TRndShadowMapAgent::AddExclusiveLightToObjects(TRndLight* pLight) // FUNCTI
 
 }
 
-
+// Makes an exclusive projector light only its assigned objects, and forces its shadow map to be redrawn.
 void TRndShadowMapAgent::PrepPersistentObjectListForThisProjector(TRndProjectorLight* pProjectorLight) // FUNCTION: SHH 0x111324d0
 {
 
@@ -3717,7 +3717,7 @@ void TRndShadowMapAgent::PrepPersistentObjectListForThisProjector(TRndProjectorL
 
 }
 
-
+// Collects the objects that a light reaches, and requests a personalized projector for models that need one.
 void TRndShadowMapAgent::GatherVisibleObjects(TRndLight* pLight, const TRndSceneLinkType lightType) // FUNCTION: SHH 0x11132680
 {
 	if (lightType == RND_SCENELINK_STATIC_LIGHT)
@@ -3942,8 +3942,8 @@ void TRndShadowMapAgent::GatherVisibleObjects(TRndLight* pLight, const TRndScene
 
 }
 
-
-
+// Packs the projected textures and finds the objects that each active light reaches. Then sets up the
+// personalized projectors, and keeps their models out of the original light.
 void TRndShadowMapAgent::ExecuteSceneManagement() // FUNCTION: SHH 0x11133170
 {
 	TRndProjectorLight::ClearShaderConstantsList();
@@ -4006,7 +4006,7 @@ void TRndShadowMapAgent::ExecuteSceneManagement() // FUNCTION: SHH 0x11133170
 
 }
 
-
+// Draws the shadow maps, adds each active light to its objects, and releases the light IDs of the frame.
 void TRndShadowMapAgent::Execute() // FUNCTION: SHH 0x11133260
 {
 	ClearSharedShadowMap();

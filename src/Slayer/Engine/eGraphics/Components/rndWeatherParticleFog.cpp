@@ -108,8 +108,8 @@ TVector TRndWeatherParticleFog::sm_cameraCutPos(0.0f, 0.0f, 0.0f);
 
 
 
-
-
+// Default look of the fog: a single white particle of 10 to 100 units that fades in within 2 seconds, drifts
+// slowly and fades out 75 to 100 units from the camera.
 TRndWeatherParticleFog::TParams::TParams() // FUNCTION: SHH 0x1117e320
 	: m_color(255.0f, 255.0f, 255.0f),
 	  m_minSize(10.0f), m_maxSize(100.0f), m_fadeInTime(2.0f),
@@ -146,7 +146,7 @@ TRndWeatherParticleFog::TParams::TParams() // FUNCTION: SHH 0x1117e320
 
 
 
-
+// Starts disabled. The state is shared, so creating an object also disables the fog that already exists.
 TRndWeatherParticleFog::TRndWeatherParticleFog() // FUNCTION: SHH 0x1117e6d0
 {
 	m_enable = false;
@@ -154,21 +154,21 @@ TRndWeatherParticleFog::TRndWeatherParticleFog() // FUNCTION: SHH 0x1117e6d0
 }
 
 
-
+// Disables the fog and releases its shaders and geometry.
 TRndWeatherParticleFog::~TRndWeatherParticleFog() // FUNCTION: SHH 0x1117e710
 {
 	Release();
 }
 
 
-
+// Creates the two off-screen buffers and loads the shaders. Called once, when the graphics device is set up.
 void TRndWeatherParticleFog::PreAllocateTexturesAndShaders() // FUNCTION: SHH 0x1117e770
 {
 	CreateOffscreenBuffer();
 	LoadShaders();
 }
 
-
+// Disables the fog, hides its particles and releases its shaders and geometry.
 void TRndWeatherParticleFog::Release() // FUNCTION: SHH 0x1117e780
 {
 	m_enable = false;
@@ -192,7 +192,7 @@ void TRndWeatherParticleFog::Release() // FUNCTION: SHH 0x1117e780
 
 }
 
-
+// Gives up the geometry, and also the shaders if the off-screen buffer belongs to the level.
 void TRndWeatherParticleFog::OnMapUnload() // FUNCTION: SHH 0x1117e7d0
 {
 	if (m_pOffscreenBuffer && !Mem_DataIsInGlobalHeap(m_pOffscreenBuffer))
@@ -214,19 +214,19 @@ void TRndWeatherParticleFog::OnMapUnload() // FUNCTION: SHH 0x1117e7d0
 
 }
 
-
+// Hides all fog particles and gives up the geometry. The parameter is ignored.
 void TRndWeatherParticleFog::Reset(unsigned char a) // FUNCTION: SHH 0x1117e860
 {
 	m_theEffect.Reset();
 }
 
-
+// Sets the look of the fog. Particles that already exist keep their size, color and speed.
 void TRndWeatherParticleFog::TSubEffect::ApplyParams(const TRndWeatherParticleFog::TParams& p) // FUNCTION: SHH 0x1117e880
 {
 	m_params = p;
 }
 
-
+// Notes that the camera jumps to a new place, where the fog must appear at once without fading in.
 void TRndWeatherParticleFog::OnCameraCut(const TVector& cameraCutPos) // FUNCTION: SHH 0x1117e8b0
 {
 	sm_cameraCut = 1;
@@ -237,13 +237,13 @@ void TRndWeatherParticleFog::OnCameraCut(const TVector& cameraCutPos) // FUNCTIO
 }
 
 
-
+// Always returns true without doing anything. The particles are moved when they are drawn.
 bool TRndWeatherParticleFog::Tick(const TMatrix4& cameraMatrix, float elapsedTime, const bool bPausedRender) // FUNCTION: SHH 0x1117e8f0
 {
 	return true;
 }
 
-
+// Writes one particle as a quad turned by rotRadians. It looks square to the camera but is slanted in depth.
 void TRndWeatherParticleFog::TSubEffect::PushParticle(TRndImmStream& vtx, const TVector& pos, const TVector& normal, const TColor& color, float rotRadians, float particleSize) // FUNCTION: SHH 0x1117e900
 {
 	TVector crossX = sm_cameraMatrix.rz % sm_cameraMatrix.rx;
@@ -264,12 +264,12 @@ void TRndWeatherParticleFog::TSubEffect::PushParticle(TRndImmStream& vtx, const 
 	vtx.SetPosition(LL.x, LL.y, LL.z); vtx.SetColor(color); vtx.SetUV(0.0f, 1.0f); vtx.Next(); vtx.SetPosition(UR.x, UR.y, UR.z); vtx.SetColor(color); vtx.SetUV(1.0f, 0.0f); vtx.Next();
 	vtx.SetPosition(LL.x, LL.y, LL.z); vtx.SetColor(color); vtx.SetUV(0.0f, 1.0f); vtx.Next(); vtx.SetPosition(UR.x, UR.y, UR.z); vtx.SetColor(color); vtx.SetUV(1.0f, 0.0f); vtx.Next(); vtx.SetPosition(LR.x, LR.y, LR.z); vtx.SetColor(color); vtx.SetUV(1.0f, 1.0f); vtx.Next();
 }
-
+// Always returns true without drawing. DoAllRendering() draws the fog.
 bool TRndWeatherParticleFog::Render() // FUNCTION: SHH 0x1117ee10
 {
 	return true;
 }
-
+// Blends the light cone's settings between a view along the beam (1) and one from the side (0).
 void TRndWeatherParticleFog::TParams::InterpolateConeParams(float front0to1) // FUNCTION: SHH 0x1117ee20
 {
 	if (front0to1 < 0.0)
@@ -287,7 +287,7 @@ void TRndWeatherParticleFog::TParams::InterpolateConeParams(float front0to1) // 
 	m_interpCone.m_coneDensityPower = m_frontCone.m_coneDensityPower * front0to1 + m_sideCone.m_coneDensityPower * side0to1;
 	m_interpCone.m_coneDensityScale = m_frontCone.m_coneDensityScale * front0to1 + m_sideCone.m_coneDensityScale * side0to1;
 }
-
+// Draws the fog from the off-screen buffer over the picture, brighter inside the flashlight's light cone.
 void TRndWeatherParticleFog::ApplyToBackBuffer() // FUNCTION: SHH 0x1117efb0
 {
 	static bool s_bDrawColorTexture = false;
@@ -428,11 +428,11 @@ void TRndWeatherParticleFog::ApplyToBackBuffer() // FUNCTION: SHH 0x1117efb0
 
 
 
-
+// Does nothing.
 void TRndWeatherParticleFog::Refresh(const float elapsedTime) // FUNCTION: SHH 0x1117f8c0
 {
 }
-
+// Copies the flashlight's place, shape and color for its light cone. On and off show one frame late.
 void TRndWeatherParticleFog::PullLightParamsFromFlashlight(TRndPixelLight* pFlashLight, bool isOn, float intensity0to1) // FUNCTION: SHH 0x1117f8d0
 {
 
@@ -460,12 +460,12 @@ void TRndWeatherParticleFog::PullLightParamsFromFlashlight(TRndPixelLight* pFlas
 		sm_flashlight_delayThisFrame = true;
 	sm_flashlight_on = isOn;
 }
-
+// Starts without any fog particles.
 TRndWeatherParticleFog::TSubEffect::TSubEffect() // FUNCTION: SHH 0x1117fa60
 {
 	m_numFogParticles = 0;
 }
-
+// Lets go of the fog texture without unlocking it.
 TRndWeatherParticleFog::TSubEffect::~TSubEffect() // FUNCTION: SHH 0x1117fad0
 {
 	m_pTexture.m_pResBase = 0;
@@ -474,7 +474,7 @@ TRndWeatherParticleFog::TSubEffect::~TSubEffect() // FUNCTION: SHH 0x1117fad0
 
 
 }
-
+// Moves and fades the fog particles. Those out of view or too far away start again ahead of the camera.
 void TRndWeatherParticleFog::TSubEffect::TickSubEffect(float elapsedTime, bool hardReset) // FUNCTION: SHH 0x1117faf0
 {
 	m_numFogParticles = MMin(MAX_FOG_PARTICLES, m_params.m_numParticles);
@@ -631,7 +631,7 @@ void TRndWeatherParticleFog::TSubEffect::TickSubEffect(float elapsedTime, bool h
 		pThisPart->m_alpha = partAlpha;
 	}
 }
-
+// Writes all visible fog particles to the vertex buffer.
 void TRndWeatherParticleFog::TSubEffect::RenderSubEffect(TRndImmStream& vtx) // FUNCTION: SHH 0x11180750
 {
 	TParams& params = m_params;
@@ -650,7 +650,7 @@ void TRndWeatherParticleFog::TSubEffect::RenderSubEffect(TRndImmStream& vtx) // 
 
 
 }
-
+// Hides all fog particles and moves them far away, so that the next update places them anew.
 void TRndWeatherParticleFog::TSubEffect::ResetParticles() // FUNCTION: SHH 0x11180900
 {
 	for (TFogParticle* pThisPart = &m_particles[0]; pThisPart - 1 != &m_particles[MAX_FOG_PARTICLES - 1]; ++pThisPart)
@@ -686,8 +686,8 @@ void TRndWeatherParticleFog::TSubEffect::Reset() // FUNCTION: SHH 0x11180980
 
 
 
-
-
+// Creates the two textures that the fog is drawn to before it is put on the screen: 160 by 90 pixels for the
+// particles and 640 by 360 for the light cone.
 void TRndWeatherParticleFog::CreateOffscreenBuffer() // FUNCTION: SHH 0x111809e0
 {
 	ASSERTMSG(!s_pRenderTargetGroup, "We already have a texture group!");
@@ -710,7 +710,7 @@ void TRndWeatherParticleFog::CreateOffscreenBuffer() // FUNCTION: SHH 0x111809e0
 
 
 
-
+// Does nothing: the off-screen buffers are never released.
 void TRndWeatherParticleFog::DestroyOffscreenBuffer() // FUNCTION: SHH 0x11180af0
 {
 
@@ -729,7 +729,7 @@ void TRndWeatherParticleFog::DestroyOffscreenBuffer() // FUNCTION: SHH 0x11180af
 
 
 }
-
+// Loads the shaders that draw the particles and those that put the finished fog on the screen.
 void TRndWeatherParticleFog::LoadShaders() // FUNCTION: SHH 0x11180b00
 {
 	Mem_PushCategory("Shaders", MEMORYGROUP_RENDERER_SYSTEM);
@@ -740,7 +740,7 @@ void TRndWeatherParticleFog::LoadShaders() // FUNCTION: SHH 0x11180b00
 	Mem_PopCategory("Shaders");
 
 }
-
+// Releases the four fog shaders.
 void TRndWeatherParticleFog::UnloadShaders() // FUNCTION: SHH 0x11180b80
 {
 	if (g_pPartVShader)
@@ -765,7 +765,7 @@ void TRndWeatherParticleFog::UnloadShaders() // FUNCTION: SHH 0x11180b80
 	}
 }
 
-
+// Builds the flashlight's light cone: the tip at the origin, opening along +Z, with a closed end.
 void TRndWeatherParticleFog::GenerateConeIntoVertexStream(float radius, float height, const TRGBA& color, int numSections) // FUNCTION: SHH 0x11180c10
 {
 	unsigned int NumVerts = numSections * 6;
@@ -834,7 +834,7 @@ void TRndWeatherParticleFog::GenerateConeIntoVertexStream(float radius, float he
 	}
 
 }
-
+// Updates the fog, draws it and the light cone off-screen and then adds them to the picture.
 void TRndWeatherParticleFog::DoAllRendering(TRndCamera* pCamera) // FUNCTION: SHH 0x111812a0
 {
 	s_pRenderTargetGroup->Enable();
@@ -848,7 +848,7 @@ void TRndWeatherParticleFog::DoAllRendering(TRndCamera* pCamera) // FUNCTION: SH
 
 
 }
-
+// Moves the fog by a fixed 1/30 second and draws it and the light cone to the off-screen buffers.
 void TRndWeatherParticleFog::RenderParticleFogToOffscreenBuffer(TRndCamera* pCamera) // FUNCTION: SHH 0x111812d0
 {
 	if (!m_enable)

@@ -163,7 +163,7 @@ struct IInteractiveMesh;
 
 
 
-
+// Shortcut to the engine interface.
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
@@ -172,7 +172,7 @@ static inline TEInterface* IEngine()
 INSTANCE_IMPLEMENT(IInteractiveMesh, IMesh) // FUNCTION: SHH 0x10383aa0 // FUNCTION: SHH 0x10383ab0 // FUNCTION: SHH 0x10383ac0 // FUNCTION: SHH 0x10383ad0 // FUNCTION: SHH 0x10383ae0
 
 INSTANCE_IMPLEMENT(IInteractiveMeshTrigger, IEntity) // FUNCTION: SHH 0x10383b20 // FUNCTION: SHH 0x10383b30 // FUNCTION: SHH 0x10383b40 // FUNCTION: SHH 0x10383b50 // FUNCTION: SHH 0x10383b60
-
+// Adds the character class for each name in the list. Silently skips names that match no class.
 void GetCharacterClasses(TArray<EAICharClass>& dCharacterClass, TArray<TString>& dCharacterClassNames) // FUNCTION: SHH 0x10383ba0
 {
 	int nCharClasses = TGCoreInterface::GetGCoreInterface()->AI_GetNumberOfCharacterClasses();
@@ -192,7 +192,7 @@ void GetCharacterClasses(TArray<EAICharClass>& dCharacterClass, TArray<TString>&
 		}
 	}
 }
-
+// Shows and hides the mesh parts whose change is due between the two frames.
 void ModfiyMeshParts(IInteractiveMesh* pIMesh, TArray<TInteractiveMeshModify>& dMeshModify, float LowFrame, float HighFrame) // FUNCTION: SHH 0x10383c70
 {
 	for (unsigned int i = 0, numi = dMeshModify.Length(); i < numi; ++i)
@@ -227,7 +227,7 @@ void ModfiyMeshParts(IInteractiveMesh* pIMesh, TArray<TInteractiveMeshModify>& d
 		}
 	}
 }
-
+// Sets the mesh's animation to the given time, and moves the object by the movement in the animation.
 void UpdateObjectAnimation(IMesh* pIMesh, float time, float& animationTween, float tweenTicks, float elapsed) // FUNCTION: SHH 0x10383ea0
 {
 	float fTween = 1.0f;
@@ -253,15 +253,15 @@ void UpdateObjectAnimation(IMesh* pIMesh, float time, float& animationTween, flo
 }
 
 
-
+// Serializes the names of the mesh profiles that this element is meant for.
 void TProfiled::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10384190
 {
 	f.XML_ChildValueList("ProfileName", m_dProfileName);
 }
 
 
-
-
+// Serializes the character classes that may use this element and those that may not. On reading, the names are
+// also turned into class values.
 void TCharacterClassRestrictions::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103841c0
 {
 
@@ -278,12 +278,12 @@ void TCharacterClassRestrictions::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 
 
 
-
+// Starts without a bound, so there is nothing to draw.
 TInstRenderDataAttachmentHandler::TInstRenderDataAttachmentHandler() // FUNCTION: SHH 0x10384270
 	: m_pBound(0)
 {
 }
-
+// Sets up what the editor draws: the bound's volume, a white marker and the name of the attachment.
 TInstRenderDataAttachmentHandler::TInstRenderDataAttachmentHandler(TInteractiveMeshBound* pBound) // FUNCTION: SHH 0x103842a0
 	: m_pBound(pBound)
 {
@@ -335,11 +335,11 @@ TInstRenderDataAttachmentHandler::TInstRenderDataAttachmentHandler(TInteractiveM
 
 
 
-
+// By default the sound plays at frame 0 and is never skipped.
 TInteractiveSound::TInteractiveSound() : m_bInited(false), m_frame(0), m_bPlayOnlyOncePerState(true), m_randomness(1.0f) // FUNCTION: SHH 0x103850b0
 {
 }
-
+// Serializes the sound cue, the frame and mount where it plays, and the chance that it plays.
 void TInteractiveSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10385140 // XML attribute calls agree, but the inline attempts reserve 0xC more stack bytes.
 {
 	TProfiled::XML_Serialize(f);
@@ -349,7 +349,7 @@ void TInteractiveSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 	f.XML_Attr("MountName", m_idsMountName);
 	f.XML_Attr("Randomness", m_randomness);
 }
-
+// Adds a play state for one play of this sound, whatever the PlayOnlyOncePerState option says.
 void TInteractiveSound::SetPlayingState(TArray<TInteractivePlayState>& dlist, int index) // FUNCTION: SHH 0x103851c0
 {
 
@@ -365,7 +365,7 @@ void TInteractiveSound::SetPlayingState(TArray<TInteractivePlayState>& dlist, in
 
 	dlist.Add(PlayState);
 }
-
+// Warns and returns false if the sound has no cue name. Only the first call checks this.
 bool TInteractiveSound::Init(IInteractiveMesh* pMesh) // FUNCTION: SHH 0x10385200
 {
 	if (m_bInited) return true;
@@ -388,11 +388,11 @@ bool TInteractiveSound::Init(IInteractiveMesh* pMesh) // FUNCTION: SHH 0x1038520
 
 
 
-
+// By default the effect plays once per state, at frame 0, and is never skipped.
 TInteractiveFX::TInteractiveFX() : m_bInited(false), m_bPreCached(false), m_frame(0), m_bPlayOnlyOncePerState(true), m_randomness(1.0f) // FUNCTION: SHH 0x10385340
 {
 }
-
+// Serializes the effect's name, the frame and mount where it plays, and the chance that it plays.
 void TInteractiveFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103853d0 // XML attribute calls agree, but the inline attempts reserve 0xC more stack bytes.
 {
 	TProfiled::XML_Serialize(f);
@@ -402,7 +402,7 @@ void TInteractiveFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x
 	f.XML_Attr("MountName", m_idsMountName);
 	f.XML_Attr("Randomness", m_randomness);
 }
-
+// Adds a play state for this effect: once only, or again each time its frame is passed.
 void TInteractiveFX::SetPlayingState(TArray<TInteractivePlayState>& dlist, int index) // FUNCTION: SHH 0x10385450
 {
 	TInteractivePlayState PlayState;
@@ -417,7 +417,7 @@ void TInteractiveFX::SetPlayingState(TArray<TInteractivePlayState>& dlist, int i
 
 	dlist.Add(PlayState);
 }
-
+// Warns and returns false if the effect has no name. Only the first call checks this.
 bool TInteractiveFX::Init(IInteractiveMesh* pMesh) // FUNCTION: SHH 0x103854b0
 {
 	if (m_bInited) return true;
@@ -432,7 +432,7 @@ bool TInteractiveFX::Init(IInteractiveMesh* pMesh) // FUNCTION: SHH 0x103854b0
 
 	return true;
 }
-
+// Loads the effect in advance. Only the first call does anything.
 void TInteractiveFX::PreCache() // FUNCTION: SHH 0x103855f0
 {
 	if (m_bPreCached)
@@ -455,12 +455,12 @@ void TInteractiveFX::PreCache() // FUNCTION: SHH 0x103855f0
 
 
 
-
-
+// By default the chunk is thrown once per state, at frame 0, and is never skipped. It starts out marked as
+// preloaded, so PreCache() does nothing.
 TInteractiveChunk::TInteractiveChunk() : m_bInited(false), m_bPreCached(true), m_idsChunkType(TIDStringLiteral("RandomMeshIndex")), m_meshIndex(0), m_frame(0), m_bPlayOnlyOncePerState(true), m_randomness(1.0f), m_randomVelocityVerticalBias(0.0f), m_randomVelocityHorizontal(0.0f), m_randomVelocityHorizontalDeviation(0.0f) // FUNCTION: SHH 0x10385660
 {
 }
-
+// Serializes the chunk, the mesh part it uses, when and where it is thrown, and its random velocity.
 void TInteractiveChunk::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10385780
 {
 	TProfiled::XML_Serialize(f);
@@ -475,7 +475,7 @@ void TInteractiveChunk::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 	f.XML_Attr("RandomVelocityHorizontal", m_randomVelocityHorizontal);
 	f.XML_Attr("RandomVelocityHorizontalDeviation", m_randomVelocityHorizontalDeviation);
 }
-
+// Adds a play state for this chunk: once only, or again each time its frame is passed.
 void TInteractiveChunk::SetPlayingState(TArray<TInteractivePlayState>& dlist, int index) // FUNCTION: SHH 0x10385890
 {
 	TInteractivePlayState PlayState;
@@ -491,7 +491,7 @@ void TInteractiveChunk::SetPlayingState(TArray<TInteractivePlayState>& dlist, in
 
 	dlist.Add(PlayState);
 }
-
+// Sets up the chunk's definition. Warns and returns false if that fails. Only the first call does this.
 bool TInteractiveChunk::Init(IInteractiveMesh* pMesh) // FUNCTION: SHH 0x103858f0
 {
 	if (m_bInited) return true;
@@ -506,7 +506,7 @@ bool TInteractiveChunk::Init(IInteractiveMesh* pMesh) // FUNCTION: SHH 0x103858f
 
 	return true;
 }
-
+// Meant to load the chunk in advance, but has no effect: every chunk starts out marked as preloaded.
 void TInteractiveChunk::PreCache() // FUNCTION: SHH 0x10385a20
 {
 	if (m_bPreCached)
@@ -520,11 +520,11 @@ void TInteractiveChunk::PreCache() // FUNCTION: SHH 0x10385a20
 
 
 
-
+// Starts with the change at frame 0 and without any mesh parts.
 TInteractiveMeshModify::TInteractiveMeshModify() : m_frame(0) // FUNCTION: SHH 0x10385a50
 {
 }
-
+// Serializes the mesh parts to show and to hide, and the frame at which that happens.
 void TInteractiveMeshModify::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10385ac0
 {
 	TProfiled::XML_Serialize(f);
@@ -545,12 +545,12 @@ void TInteractiveMeshModify::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 
 
 
-
-
+// By default the linked mesh plays its whole animation forward at normal speed, independent of the character's
+// animation.
 TInteractiveLinkedMesh::TInteractiveLinkedMesh() : m_bInited(false), m_bPreCached(false), m_lowFrame(-1), m_highFrame(-1), m_objectSkip(0), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bPlayAfterFinished(false), m_bPlayBackward(false), m_bSyncAnimToCharacter(false) // FUNCTION: SHH 0x10385b40
 {
 }
-
+// Serializes the linked mesh's mount and animation, and the sounds, effects and chunks that go with it.
 void TInteractiveLinkedMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10385c60
 {
 	TProfiled::XML_Serialize(f);
@@ -569,7 +569,7 @@ void TInteractiveLinkedMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("HighFrame", m_highFrame);
 	f.XML_Attr("ObjectSkip", m_objectSkip);
 }
-
+// Starts the animation on the linked mesh, and returns the state that keeps track of it while it plays.
 TInternalLinkedMesh TInteractiveLinkedMesh::ToInternalLinkedMesh(IMesh* pIMesh) // FUNCTION: SHH 0x10385db0
 {
 	TInternalLinkedMesh result;
@@ -623,8 +623,8 @@ TInternalLinkedMesh TInteractiveLinkedMesh::ToInternalLinkedMesh(IMesh* pIMesh) 
 
 
 
-
-
+// Loads the animation in advance, along with the effects and chunks that apply to the mesh's profile. With
+// bForceLoad, those of all profiles are loaded. Only the first call does anything.
 void TInteractiveLinkedMesh::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10386240
 {
 	if (m_bPreCached)
@@ -647,7 +647,7 @@ void TInteractiveLinkedMesh::PreCache(IInteractiveMesh* pInteractiveMesh, bool b
 	}
 }
 
-
+// Gets the animation and sets up the sounds, effects and chunks. Returns false if any of them failed.
 bool TInteractiveLinkedMesh::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x103863b0
 {
 	if (m_bInited)
@@ -679,7 +679,7 @@ bool TInteractiveLinkedMesh::Init(IInteractiveMesh* pInteractiveMesh, bool bForc
 	return bRet;
 }
 
-
+// Lets go of the animation, and marks the linked mesh as not set up.
 void TInteractiveLinkedMesh::Cleanup() // FUNCTION: SHH 0x10386790
 {
 	ClearFlags();
@@ -696,7 +696,7 @@ void TInteractiveLinkedMesh::Cleanup() // FUNCTION: SHH 0x10386790
 
 
 
-
+// Marks the linked mesh as not set up and not preloaded, so that the next calls do the work again.
 void TInteractiveLinkedMesh::ClearFlags() // FUNCTION: SHH 0x103867b0
 {
 	m_bInited = false;
@@ -706,11 +706,11 @@ void TInteractiveLinkedMesh::ClearFlags() // FUNCTION: SHH 0x103867b0
 
 
 
-
+// By default the linked mesh is snapped to its mount once and does not keep following it.
 TInteractiveSnapLinkedMesh::TInteractiveSnapLinkedMesh() : m_bContinuousSnap(false) // FUNCTION: SHH 0x103867d0
 {
 }
-
+// Serializes the mount that the linked mesh is snapped to, and whether it keeps following it.
 void TInteractiveSnapLinkedMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10386830 // Retail initializes an extra formatter temporary before it writes the XML attributes.
 {
 	TProfiled::XML_Serialize(f);
@@ -722,11 +722,11 @@ void TInteractiveSnapLinkedMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 
 
 
-
+// Starts without a linked mesh.
 TLinkedMeshMapEntry::TLinkedMeshMapEntry() : m_pIMesh(0), m_bNeedsTick(true) // FUNCTION: SHH 0x10386880
 {
 }
-
+// Exposes the linked mesh and its mount. The only choice is "Origin" as long as no mounts are known.
 void TLinkedMeshMapEntry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x103868f0
 {
 	if (m_dMountNames.IsEmpty())
@@ -739,8 +739,8 @@ void TLinkedMeshMapEntry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 }
 
 
-
-
+// Refreshes the mount names that the editor offers, and draws a blue link to the linked mesh. A chosen mount
+// that no longer exists is replaced by "Origin".
 void TLinkedMeshMapEntry::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x103869d0
 {
 	m_dMountNames.Clear();
@@ -782,11 +782,11 @@ void TLinkedMeshMapEntry::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<T
 
 
 
-
+// By default the mesh animation plays forward at normal speed, in step with the character's sequence.
 TInteractionFailedSequence::TInteractionFailedSequence() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_objectSkip(0), m_lowFrame(-1), m_highFrame(-1), m_bSyncAnimToCharacter(true), m_bLoopIfNotSyncedToCharacter(true), m_skip(0), m_tween(10.0f), m_numAHOInterpFrames(12), m_animationTime(1.0f), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bPlayBackward(false), m_bAutomaticStartNextState(false), m_bAutomaticStartRewindState(false), m_bDoneOnAnimEnd(false), m_bDisableFootIK(false), m_bDisableAllIK(false) // FUNCTION: SHH 0x10386c40
 {
 }
-
+// Serializes what plays when the interaction fails, and which state or type follows a failure or a rewind.
 void TInteractionFailedSequence::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10386ed0
 {
 	TProfiled::XML_Serialize(f);
@@ -823,7 +823,7 @@ void TInteractionFailedSequence::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 	f.XML_Attr("DisableFootIK", m_bDisableFootIK);
 	f.XML_Attr("DisableAllIK", m_bDisableAllIK);
 }
-
+// Loads in advance the animation, the types that can follow, the linked meshes, effects and chunks.
 void TInteractionFailedSequence::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x103871d0
 {
 	if (m_bPreCached)
@@ -864,8 +864,8 @@ void TInteractionFailedSequence::PreCache(IInteractiveMesh* pInteractiveMesh, bo
 
 
 
-
-
+// Gets the animation, and sets up the interaction types that can follow, the linked meshes, sounds, effects and
+// chunks. Warns about each name that cannot be found. Always returns true, even if something failed.
 bool TInteractionFailedSequence::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x103874d0
 {
 	if (m_bInited)
@@ -969,7 +969,7 @@ bool TInteractionFailedSequence::Init(IInteractiveMesh* pInteractiveMesh, bool b
 	// R36: original tracks ret throughout but returns true unconditionally.
 	return true;
 }
-
+// Binds the scripts of the interaction types that can follow a failure or a rewind.
 void TInteractionFailedSequence::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x10388250
 {
 	if (m_bScriptBound)
@@ -991,7 +991,7 @@ void TInteractionFailedSequence::ScriptBind(IInteractiveMesh* pInteractiveMesh, 
 	}
 }
 
-
+// Lets go of the failed sequence's animation and of those of its linked meshes.
 void TInteractionFailedSequence::Cleanup() // FUNCTION: SHH 0x10388390
 {
 	ClearFlags();
@@ -999,7 +999,7 @@ void TInteractionFailedSequence::Cleanup() // FUNCTION: SHH 0x10388390
 	for (unsigned int i = 0, nLength = m_dLinkedMesh.Length(); i < nLength; ++i)
 		m_dLinkedMesh.At(i).Cleanup();
 }
-
+// Marks the failed sequence and its linked meshes as not set up, so that the next calls do the work again.
 void TInteractionFailedSequence::ClearFlags() // FUNCTION: SHH 0x10388400
 {
 	m_bInited = false;
@@ -1023,12 +1023,12 @@ void TInteractionFailedSequence::ClearFlags() // FUNCTION: SHH 0x10388400
 
 
 
-
-
+// By default the mesh animation plays forward at normal speed, in step with the character's sequence. There are
+// no requirements and no failed sequence.
 TInteractiveScriptOverride::TInteractiveScriptOverride() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_lowFrame(-1), m_highFrame(-1), m_objectSkip(0), m_bSyncAnimToCharacter(true), m_bLoopIfNotSyncedToCharacter(true), m_skip(0), m_tween(10.0f), m_numAHOInterpFrames(12), m_animationTime(1.0f), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bHasFailedSequence(false), m_pFailedSequence(0), m_bPlayBackward(false), m_bAutomaticStartNextState(false), m_bAutomaticStartRewindState(false), m_bDoneOnAnimEnd(false), m_bHasRequirements(false), m_pRequirements(0), m_bDisableFootIK(false), m_bDisableAllIK(false) // FUNCTION: SHH 0x10388480
 {
 }
-
+// Serializes the variant of an interaction that is used when its script asks for it.
 void TInteractiveScriptOverride::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10388750
 {
 	TProfiled::XML_Serialize(f);
@@ -1134,9 +1134,9 @@ void TInteractiveScriptOverride::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 
 
 
-
-
-
+// Loads in advance the animation, the interaction types that can follow a success or a rewind, the failed
+// sequence, the linked meshes, effects and chunks. The mesh briefly takes on each following type while that one
+// is loaded.
 void TInteractiveScriptOverride::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10388ea0
 {
 	if (m_bPreCached)
@@ -1200,9 +1200,9 @@ void TInteractiveScriptOverride::PreCache(IInteractiveMesh* pInteractiveMesh, bo
 
 
 
-
-
-
+// Gets the animation, and sets up the interaction types that can follow, the failed sequence, linked meshes,
+// sounds, effects and chunks. Returns false if one of them failed, but a missing animation only counts when no
+// other interaction type follows.
 bool TInteractiveScriptOverride::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10389220
 {
 	if (m_bInited)
@@ -1325,8 +1325,8 @@ bool TInteractiveScriptOverride::Init(IInteractiveMesh* pInteractiveMesh, bool b
 
 
 
-
-
+// Binds the scripts of the interaction types that can follow a success or a rewind, and those of the failed
+// sequence.
 void TInteractiveScriptOverride::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x1038a040
 {
 	if (m_bScriptBound)
@@ -1364,7 +1364,7 @@ void TInteractiveScriptOverride::ScriptBind(IInteractiveMesh* pInteractiveMesh, 
 	}
 }
 
-
+// Lets go of the override's animation, and of those of its failed sequence and linked meshes.
 void TInteractiveScriptOverride::Cleanup() // FUNCTION: SHH 0x1038a200
 {
 	ClearFlags();
@@ -1374,7 +1374,7 @@ void TInteractiveScriptOverride::Cleanup() // FUNCTION: SHH 0x1038a200
 	for (unsigned int i = 0, num = m_dLinkedMesh.Length(); i < num; ++i)
 		m_dLinkedMesh.At(i).Cleanup();
 }
-
+// Marks the override, its failed sequence and its linked meshes as not set up.
 void TInteractiveScriptOverride::ClearFlags() // FUNCTION: SHH 0x1038a290
 {
 	m_bInited = false;
@@ -1402,11 +1402,11 @@ void TInteractiveScriptOverride::ClearFlags() // FUNCTION: SHH 0x1038a290
 
 
 
-
+// Starts without a mode, so nothing causes the change of state until the mesh data sets one.
 TInteractiveChangeState::TInteractiveChangeState() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_lowFrame(-1), m_highFrame(-1), m_objectSkip(0), m_bPlayBackward(false), m_animationSpeed(1.0f), m_animationTween(0.0f), m_distance(0.0f), m_time(0.0f), m_bAutomaticStartNextState(false), m_bDoneOnAnimEnd(false), m_bAutomaticInteraction(false) // FUNCTION: SHH 0x1038a320
 {
 }
-
+// Serializes what makes the mesh change state (time, distance, a script), and what plays when it does.
 void TInteractiveChangeState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1038a500
 {
 	TProfiled::XML_Serialize(f);
@@ -1434,7 +1434,7 @@ void TInteractiveChangeState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 	f.XML_Attr("HighFrame", m_highFrame);
 	f.XML_Attr("ObjectSkip", m_objectSkip);
 }
-
+// Loads in advance the animation, the type to change to, the effects and chunks, but not the linked meshes.
 void TInteractiveChangeState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038a720
 {
 	if (m_bPreCached)
@@ -1463,7 +1463,7 @@ void TInteractiveChangeState::PreCache(IInteractiveMesh* pInteractiveMesh, bool 
 			m_dChunk.At(i).PreCache();
 	}
 }
-
+// Binds the scripts of the interaction type that the mesh changes to.
 void TInteractiveChangeState::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x1038a900
 {
 	if (m_bScriptBound)
@@ -1477,7 +1477,7 @@ void TInteractiveChangeState::ScriptBind(IInteractiveMesh* pInteractiveMesh, TSc
 			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
 	}
 }
-
+// Sets up what the change plays. Returns false if a part failed, but a new type hides a missing animation.
 bool TInteractiveChangeState::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038a9a0
 {
 	if (m_bInited) return true;
@@ -1550,7 +1550,7 @@ bool TInteractiveChangeState::Init(IInteractiveMesh* pInteractiveMesh, bool bFor
 	return ret;
 }
 
-
+// Lets go of the animation for the change of state and of those of the linked meshes.
 void TInteractiveChangeState::Cleanup() // FUNCTION: SHH 0x1038b280
 {
 	ClearFlags();
@@ -1558,7 +1558,7 @@ void TInteractiveChangeState::Cleanup() // FUNCTION: SHH 0x1038b280
 	for (unsigned int i = 0, nLength = m_dLinkedMesh.Length(); i < nLength; ++i)
 		m_dLinkedMesh.At(i).Cleanup();
 }
-
+// Marks the change of state and its linked meshes as not set up, so that the next calls do the work again.
 void TInteractiveChangeState::ClearFlags() // FUNCTION: SHH 0x1038b2f0
 {
 	m_bInited = false;
@@ -1584,8 +1584,8 @@ void TInteractiveChangeState::ClearFlags() // FUNCTION: SHH 0x1038b2f0
 
 
 
-
-
+// By default applies to any state and attachment, lets both the player and NPCs use the spot, and overrides
+// nothing else. Also fills the list of alignment modes that the editor offers.
 TInteractiveAttachmentOverrideBound::TInteractiveAttachmentOverrideBound() : m_bCanPlayerUse(true), m_bCanNPCUse(true), m_bAutomaticInteraction(false), m_bAlignment(false), m_bRadius(false), m_radius(0.1f), m_bWidth(false), m_width(0.1f), m_bLength(false), m_length(0.1f), m_bHeight(false), m_height(0.1f), m_bOffset(false), m_offset(0.0f, 0.0f, 0.0f), m_bDynamicBound(false), m_bEnableDynamicBound(false) // FUNCTION: SHH 0x1038b360
 {
 	m_idsStateName = TIDStringLiteral("Any");
@@ -1598,8 +1598,8 @@ TInteractiveAttachmentOverrideBound::TInteractiveAttachmentOverrideBound() : m_b
 	m_dAlignmentModes.Add(TIDString("None"));
 }
 
-
-
+// Exposes who can use the spot, and the overrides for the bound's size and offset, for how the character lines
+// up and for the dynamic bound.
 void TInteractiveAttachmentOverrideBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1038b690
 {
 	if (!m_dStateNames.Length())
@@ -1641,8 +1641,8 @@ void TInteractiveAttachmentOverrideBound::Prop_Serialize(TScriptDef* pScriptDef)
 
 
 
-
-
+// Refreshes the state and attachment names that the editor offers. A chosen name that no longer exists is
+// replaced by "Any". With both chosen, the values that are not overridden show those of the attachment itself.
 void TInteractiveAttachmentOverrideBound::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1038bbb0
 {
 	m_dStateNames.Clear();
@@ -1732,11 +1732,11 @@ void TInteractiveAttachmentOverrideBound::SlayEd_QueryDrawInfo(IInteractiveMesh*
 
 
 
-
+// By default applies to any state and attachment, and overrides none of the messages.
 TInteractiveAttachmentOverrideFeedback::TInteractiveAttachmentOverrideFeedback() : m_idsStateName(TIDStringLiteral("Any")), m_idsAttachmentName(TIDStringLiteral("Any")), m_bOnTouchText(false), m_bOnTouchHasRequirementText(false), m_bOnTouchNotEquipedText(false), m_bOnTouchMissingRequirementText(false), m_bOnSuccessText(false), m_bOnFailedText(false), m_bOnFailedNotEquipedText(false), m_bOnFailedMissingRequirementText(false) // FUNCTION: SHH 0x1038c4f0
 {
 }
-
+// Exposes the state and attachment this applies to, and an override for each kind of message.
 void TInteractiveAttachmentOverrideFeedback::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1038c5e0
 {
 	if (!m_dStateNames.Length())
@@ -1779,9 +1779,9 @@ void TInteractiveAttachmentOverrideFeedback::Prop_Serialize(TScriptDef* pScriptD
 
 
 
-
-
-
+// Refreshes the state and attachment names that the editor offers. A chosen name that no longer exists is
+// replaced by "Any". With both chosen, the messages that are not overridden show those of the attachment
+// itself, except for the two about failing without the required item.
 void TInteractiveAttachmentOverrideFeedback::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1038cbe0
 {
 	m_dStateNames.Clear();
@@ -1895,12 +1895,12 @@ void TInteractiveAttachmentOverrideFeedback::SlayEd_QueryDrawInfo(IInteractiveMe
 
 
 
-
-
+// By default the messages on touch appear without delay, and those after a success or a failure stay for 3
+// seconds. No message has been picked from the lists yet, which the index -1 stands for.
 TInteractiveFeedback::TInteractiveFeedback() : m_indexOnTouchText(-1), m_delayOnTouchText(0.0f), m_indexOnTouchNotEquipedText(-1), m_delayOnTouchNotEquipedText(0.0f), m_indexOnTouchMissingRequirementText(-1), m_delayOnTouchMissingRequirementText(0.0f), m_indexOnTouchHasRequirementText(-1), m_delayOnTouchHasRequirementText(0.0f), m_indexOnSuccessText(-1), m_onSuccessTextTime(3.0f), m_indexOnFailedText(-1), m_onFailedTextTime(3.0f), m_indexOnFailedMissingRequirementText(-1), m_onFailedMissingRequirementTextTime(3.0f), m_indexOnFailedNotEquipedText(-1), m_onFailedNotEquipedTextTime(3.0f) // FUNCTION: SHH 0x1038d480
 {
 }
-
+// Serializes the messages for touching, success and failure, with their delays and display times.
 void TInteractiveFeedback::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1038d630
 {
 
@@ -1960,13 +1960,13 @@ void TInteractiveFeedback::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-
-
+// By default the spot has no volume, has to be faced within 90 degrees by the player, and plays the mesh
+// animation in step with the character's sequence.
 TInteractiveAttachment::TInteractiveAttachment() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_lowFrame(-1), m_highFrame(-1), m_objectSkip(0), m_bSyncAnimToCharacter(true), m_bLoopIfNotSyncedToCharacter(true), m_skip(0), m_tween(10.0f), m_numAHOInterpFrames(12), m_animationTime(1.0f), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bHasFailedSequence(false), m_pFailedSequence(0), m_bPlayBackward(false), m_bAutomaticStartNextState(false), m_bAutomaticStartRewindState(false), m_bDoneOnAnimEnd(false), m_offset(0.0f, 0.0f, 0.0f), m_facingAngle(90.0f), m_bAutomaticInteraction(false), m_bHasRequirements(false), m_pRequirements(0), m_autoNavOffset(0.0f, 0.0f, 0.0f), m_bDisableFootIK(false), m_bDisableAllIK(false), m_bEnableDynamicBound(true) // FUNCTION: SHH 0x1038d7a0
 {
 	m_bound.m_idsType = TIDStringLiteral("None");
 }
-
+// Serializes an interaction spot: shape, sequences, animation, messages, script variants and results.
 void TInteractiveAttachment::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1038db90
 {
 	Parent::XML_Serialize(f);
@@ -2080,9 +2080,9 @@ void TInteractiveAttachment::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 
 
 
-
-
-
+// Loads in advance the animation, the failed sequence, the interaction types that can follow a success or a
+// rewind, the linked meshes, script variants, effects and chunks. With bForceLoad, parts for other mesh
+// profiles are loaded too.
 void TInteractiveAttachment::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038e3f0
 {
 	if (m_bPreCached)
@@ -2152,9 +2152,9 @@ void TInteractiveAttachment::PreCache(IInteractiveMesh* pInteractiveMesh, bool b
 
 
 
-
-
-
+// Gets the animation, and sets up the interaction types that can follow, the failed sequence, script variants,
+// linked meshes, sounds, effects and chunks. Returns false if one of them failed, but a missing animation only
+// counts when no other interaction type follows.
 bool TInteractiveAttachment::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038e850
 {
 	if (m_bInited)
@@ -2285,8 +2285,8 @@ bool TInteractiveAttachment::Init(IInteractiveMesh* pInteractiveMesh, bool bForc
 
 
 
-
-
+// Binds the scripts of the failed sequence, of the interaction types that can follow, and of the script
+// variants.
 void TInteractiveAttachment::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x1038f730
 {
 	if (m_bScriptBound)
@@ -2330,7 +2330,7 @@ void TInteractiveAttachment::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScr
 	}
 }
 
-
+// Lets go of the animations of the spot, its failed sequence, its script variants and its linked meshes.
 void TInteractiveAttachment::Cleanup() // FUNCTION: SHH 0x1038f970
 {
 	ClearFlags();
@@ -2342,7 +2342,7 @@ void TInteractiveAttachment::Cleanup() // FUNCTION: SHH 0x1038f970
 	for (unsigned int i = 0, num = m_dLinkedMesh.Length(); i < num; ++i)
 		m_dLinkedMesh.At(i).Cleanup();
 }
-
+// Marks the spot, its failed sequence, its script variants and its linked meshes as not set up.
 void TInteractiveAttachment::ClearFlags() // FUNCTION: SHH 0x1038fa40
 {
 	m_bInited = false;
@@ -2375,12 +2375,12 @@ void TInteractiveAttachment::ClearFlags() // FUNCTION: SHH 0x1038fa40
 
 
 
-
-
+// By default the sounds, effects and chunks of the state go on during an interaction. Sounds carry 500 units;
+// the range is a squared distance.
 TInteractiveMeshState::TInteractiveMeshState() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_lowFrame(-1), m_highFrame(-1), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bPlayBackward(false), m_bContinueStateSoundsDuringInteraction(true), m_bContinueStateFXDuringInteraction(true), m_bContinueStateChunksDuringInteraction(true), m_bPackHeldItem(false), m_bBlockNavmesh(false), m_bSelectableInEditor(true), m_bShouldAlwaysTick(false), m_bAutomaticInteraction(false), m_bHasRequirements(false), m_pRequirements(0), m_soundAttenuationRange(250000.0f) // FUNCTION: SHH 0x1038fb20
 {
 }
-
+// Serializes a state of the mesh: its interaction spots, its changes to other states, and what plays.
 void TInteractiveMeshState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1038fd30
 {
 	TProfiled::XML_Serialize(f);
@@ -2441,8 +2441,8 @@ void TInteractiveMeshState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 
 
 
-
-
+// Loads in advance the state's animation, interaction spots, state changes, effects and chunks. With
+// bForceLoad, parts for other mesh profiles are loaded too.
 void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390190
 {
 	if (m_bPreCached)
@@ -2477,8 +2477,8 @@ void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bF
 	}
 }
 
-
-
+// Gets the state's animation, and sets up its interaction spots, state changes, sounds, effects and chunks.
+// Always returns true, even if something failed.
 bool TInteractiveMeshState::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390410
 {
 	if (m_bInited)
@@ -2518,7 +2518,7 @@ bool TInteractiveMeshState::Init(IInteractiveMesh* pInteractiveMesh, bool bForce
 	// Original quirk (R36): tracks bRet above but returns true unconditionally.
 	return true;
 }
-
+// Binds the scripts of the state's interaction spots and state changes.
 void TInteractiveMeshState::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x10390970
 {
 	if (m_bScriptBound)
@@ -2537,7 +2537,7 @@ void TInteractiveMeshState::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScri
 			m_dChangeState.At(i).ScriptBind(pInteractiveMesh, pBind, bForceLoad);
 	}
 }
-
+// Lets go of the animations of the state, its interaction spots and its state changes.
 void TInteractiveMeshState::Cleanup() // FUNCTION: SHH 0x10390ab0
 {
 	ClearFlags();
@@ -2547,7 +2547,7 @@ void TInteractiveMeshState::Cleanup() // FUNCTION: SHH 0x10390ab0
 	for (unsigned int i = 0, num = m_dChangeState.Length(); i < num; ++i)
 		m_dChangeState.At(i).Cleanup();
 }
-
+// Marks the state, its interaction spots and its state changes as not set up.
 void TInteractiveMeshState::ClearFlags() // FUNCTION: SHH 0x10390b70
 {
 	m_bInited = false;
@@ -2560,12 +2560,12 @@ void TInteractiveMeshState::ClearFlags() // FUNCTION: SHH 0x10390b70
 	for (unsigned int i = 0, num = m_dChangeState.Length(); i < num; ++i)
 		m_dChangeState.At(i).ClearFlags();
 }
-
+// By default NPCs do not use the mesh by themselves when it blocks their path.
 TInteractiveMeshNPCSettings::TInteractiveMeshNPCSettings() : m_bUseIfBlockingPath(false), m_bMarkNavPolysUpwardOnly(false), m_bMarkNavPolysDownwardOnly(false) // FUNCTION: SHH 0x10390c30
 {
 	m_vPolyFlagEndLocalOffset.Set(0.0f, 0.0f, 0.0f);
 }
-
+// Serializes how NPCs use the mesh by themselves, and if the way over it may only be walked up or only down.
 void TInteractiveMeshNPCSettings::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10390ce0 // The XML attribute calls agree, but the compiler reserves a different frame.
 {
 	f.XML_Attr("NPC_AutoUseIfBlockingPath", m_bUseIfBlockingPath);
@@ -2576,11 +2576,11 @@ void TInteractiveMeshNPCSettings::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 	f.XML_Attr("NPC_AutoFlagPolys_MarkDownwardOnly", m_bMarkNavPolysDownwardOnly);
 	f.XML_Element("NPC_AutoFlagPolys_EndLocalOffset", m_vPolyFlagEndLocalOffset, 0, "id");
 }
-
+// Starts with an empty list of animations.
 TInteractiveMeshAnimation::TInteractiveMeshAnimation() : m_bInited(false), m_bPreCached(false) // FUNCTION: SHH 0x10390d80
 {
 }
-
+// Serializes the names of an interaction type's extra animations. Reading makes room for their handles.
 void TInteractiveMeshAnimation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10390df0
 {
 	TProfiled::XML_Serialize(f);
@@ -2588,7 +2588,7 @@ void TInteractiveMeshAnimation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 	if (f.XML_IsReading())
 		m_dMeshAnimationHandle.SetLength(m_dMeshAnimationName.Length(), TResource<HavokAnimationAPI::THavokAnimData>());
 }
-
+// Loads the listed animations in advance, if they apply to the mesh's profile or bForceLoad is set.
 void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390e70
 {
 	if (m_bPreCached)
@@ -2604,7 +2604,7 @@ void TInteractiveMeshAnimation::PreCache(IInteractiveMesh* pInteractiveMesh, boo
 		}
 	}
 }
-
+// Gets the listed animations. Warns and returns false if one of them cannot be found.
 bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390f60
 { if (m_bInited) return true;
 	m_bInited = true;
@@ -2621,7 +2621,7 @@ bool TInteractiveMeshAnimation::Init(IInteractiveMesh* pInteractiveMesh, bool bF
 	}
 	return ret;
 }
-
+// Lets go of the listed animations.
 void TInteractiveMeshAnimation::Cleanup() // FUNCTION: SHH 0x103911a0
 {
 	ClearFlags();
@@ -2630,23 +2630,23 @@ void TInteractiveMeshAnimation::Cleanup() // FUNCTION: SHH 0x103911a0
 		m_dMeshAnimationHandle.At(i) = TResource<HavokAnimationAPI::THavokAnimData>::Null;
 	}
 }
-
+// Marks the list of animations as not set up and not preloaded.
 void TInteractiveMeshAnimation::ClearFlags() // FUNCTION: SHH 0x10391200
 {
 	m_bPreCached = false;
 	m_bInited = false;
 }
-
+// Starts with an empty list of interaction types.
 TInteractiveScriptBind::TInteractiveScriptBind() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false) // FUNCTION: SHH 0x10391220
 {
 }
-
+// Serializes the names of further interaction types whose scripts have to be bound as well.
 void TInteractiveScriptBind::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10391290
 {
 	TProfiled::XML_Serialize(f);
 	f.XML_ChildValueList("TypeName", m_dTypeName);
 }
-
+// Loads the listed interaction types in advance. Warns if the mesh's group or profile or a type is missing.
 void TInteractiveScriptBind::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x103912e0
 {
 	if (m_bPreCached)
@@ -2678,7 +2678,7 @@ void TInteractiveScriptBind::PreCache(IInteractiveMesh* pInteractiveMesh, bool b
 		}
 	}
 }
-
+// Sets up the listed interaction types. Returns false if the group, the profile or a type is missing or fails.
 bool TInteractiveScriptBind::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10391740
 {
 	if (m_bInited)
@@ -2714,7 +2714,7 @@ bool TInteractiveScriptBind::Init(IInteractiveMesh* pInteractiveMesh, bool bForc
 	}
 	return bRet;
 }
-
+// Binds the scripts of the listed interaction types, and warns about each type that cannot be found.
 void TInteractiveScriptBind::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x10391bc0
 {
 	if (m_bScriptBound)
@@ -2744,22 +2744,22 @@ void TInteractiveScriptBind::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScr
 			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
 		}
 }
-
+// Marks the list as not set up. Leaves the listed interaction types themselves alone.
 void TInteractiveScriptBind::Cleanup() // FUNCTION: SHH 0x10392020
 {
 	ClearFlags();
 }
-
+// Marks the list as not set up. Unlike elsewhere, m_bScriptBound stays set, so scripts are bound only once.
 void TInteractiveScriptBind::ClearFlags() // FUNCTION: SHH 0x10392040
 {
 	m_bPreCached = false;
 	m_bInited = false;
 }
-
+// By default an interaction does not start by itself, and others are pushed out of the user's way.
 TInteractiveMeshType::TInteractiveMeshType() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_bAutomaticInteraction(false), m_bShouldAlwaysTick(false), m_bHasRequirements(false), m_pRequirements(0), m_bPushOthersOutOfTheWay(true) // FUNCTION: SHH 0x10392060
 {
 }
-
+// Serializes an interaction type: its states, NPC settings, extra animations and binds, and requirements.
 void TInteractiveMeshType::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10392170
 {
 	TProfiled::XML_Serialize(f);
@@ -2804,7 +2804,7 @@ void TInteractiveMeshType::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 	f.XML_ChildValueList("BindCharacterSequence", m_dBindCharacterSequence);
 	f.XML_Attr("PushOthersOutOfTheWay", m_bPushOthersOutOfTheWay);
 }
-
+// Loads in advance the type's extra animations, its list of further types, and its states.
 void TInteractiveMeshType::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10392490
 {
 	if (m_bPreCached)
@@ -2829,7 +2829,7 @@ void TInteractiveMeshType::PreCache(IInteractiveMesh* pInteractiveMesh, bool bFo
 			m_dMeshState.At(i).PreCache(pInteractiveMesh, bForceLoad);
 	}
 }
-
+// Warns if the profile's default type or state is missing. Returns false if a part cannot be set up.
 bool TInteractiveMeshType::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10392640
 {
 	if (m_bInited)
@@ -2863,7 +2863,7 @@ bool TInteractiveMeshType::Init(IInteractiveMesh* pInteractiveMesh, bool bForceL
 				bRet = false;
 	return bRet;
 }
-
+// Adds the type's name to the bind counter, and binds the scripts of its states and of its further types.
 void TInteractiveMeshType::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x10392ca0
 {
 	if (m_bScriptBound)
@@ -2884,7 +2884,7 @@ void TInteractiveMeshType::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScrip
 			m_dScriptBind.At(i).ScriptBind(pInteractiveMesh, pBind, bForceLoad);
 	}
 }
-
+// Lets go of the animations of the type and its states, and marks them all as not set up.
 void TInteractiveMeshType::Cleanup() // FUNCTION: SHH 0x10392df0
 {
 	ClearFlags();
@@ -2895,7 +2895,7 @@ void TInteractiveMeshType::Cleanup() // FUNCTION: SHH 0x10392df0
 	for (unsigned int i = 0, num = m_dMeshState.Length(); i < num; ++i)
 		m_dMeshState.At(i).Cleanup();
 }
-
+// Marks the type, its extra animations, its list of further types and its states as not set up.
 void TInteractiveMeshType::ClearFlags() // FUNCTION: SHH 0x10392ee0
 {
 	m_bInited = false;
@@ -2911,11 +2911,11 @@ void TInteractiveMeshType::ClearFlags() // FUNCTION: SHH 0x10392ee0
 	for (unsigned int i = 0, num = m_dMeshState.Length(); i < num; ++i)
 		m_dMeshState.At(i).ClearFlags();
 }
-
+// By default the mesh has the collision material "Default" and no requirements.
 TInteractiveMeshProfile::TInteractiveMeshProfile() : m_bInited(false), m_strDefaultCollisionMaterial("Default"), m_bHasRequirements(false), m_pRequirements(0) // FUNCTION: SHH 0x10392fe0
 {
 }
-
+// Serializes a profile: the meshes it covers, and their default type, state and collision material.
 void TInteractiveMeshProfile::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103930b0
 {
 	TProfiled::XML_Serialize(f);
@@ -2956,7 +2956,7 @@ void TInteractiveMeshProfile::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 	}
 	f.XML_ChildValueList("SelectableProfile", m_dSelectableProfile);
 }
-
+// Warns and returns false if the default type or state is not named. Only the first call checks this.
 bool TInteractiveMeshProfile::Init(IInteractiveMesh* pInteractiveMesh) // FUNCTION: SHH 0x10393370
 {
 	if (m_bInited) return true;
@@ -2977,7 +2977,7 @@ bool TInteractiveMeshProfile::Init(IInteractiveMesh* pInteractiveMesh) // FUNCTI
 
 	return bResult;
 }
-
+// Returns true if the profile goes by this name. An empty name fits every profile.
 bool TInteractiveMeshProfile::IsProfile(TIDString ProfileName) // FUNCTION: SHH 0x10393590
 {
 	if (ProfileName.IsEmpty())
@@ -2989,7 +2989,7 @@ bool TInteractiveMeshProfile::IsProfile(TIDString ProfileName) // FUNCTION: SHH 
 	}
 	return false;
 }
-
+// Returns true if the profile goes by one of these names. An empty list fits every profile.
 bool TInteractiveMeshProfile::IsProfile(TArray<TIDString>& dProfileName) // FUNCTION: SHH 0x10393650
 {
 	if (dProfileName.Length() == 0)
@@ -3001,11 +3001,11 @@ bool TInteractiveMeshProfile::IsProfile(TArray<TIDString>& dProfileName) // FUNC
 	}
 	return false;
 }
-
+// Starts with no offset between the mount and its parent.
 TInteractiveMeshMount::TInteractiveMeshMount() : m_offset(true) // FUNCTION: SHH 0x103936e0
 {
 }
-
+// Serializes the mount's name, the bone or attachment that it hangs on, and its offset from there.
 void TInteractiveMeshMount::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10393760
 {
 	TProfiled::XML_Serialize(f);
@@ -3013,11 +3013,11 @@ void TInteractiveMeshMount::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 	f.XML_Attr("ParentName", m_idsParentName);
 	f.XML_Element("Offset", m_offset, 0, "id");
 }
-
+// By default only the interaction types in use load their assets, not every type of the group.
 TInteractiveMeshGroup::TInteractiveMeshGroup() : m_bInited(false), m_bPreCached(false), m_bForceLoadAllTypeAssets(false), m_bAutomaticInteraction(false), m_bHasRequirements(false), m_pRequirements(0) // FUNCTION: SHH 0x103937d0
 {
 }
-
+// Serializes a group of meshes: its profiles, mounts, interaction types, proxy mesh and requirements.
 void TInteractiveMeshGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103938f0
 {
 	TCharacterClassRestrictions::XML_Serialize(f);
@@ -3061,7 +3061,7 @@ void TInteractiveMeshGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 	}
 	f.XML_ChildValueList("BindCharacterSequence", m_dBindCharacterSequence);
 }
-
+// Loads the proxy mesh's attachment file in advance, in its binary form if that is enabled and exists.
 void TInteractiveMeshGroup::PreCache() // FUNCTION: SHH 0x10393c10
 {
 	if (m_bPreCached)
@@ -3078,7 +3078,7 @@ void TInteractiveMeshGroup::PreCache() // FUNCTION: SHH 0x10393c10
 			IStandard->base.pIF->pRes->PreCache(GATFileName, RESOURCETYPE_GAT, 0);
 	}
 }
-
+// Sets up every interaction type of the group, for all profiles. Returns false if one of them failed.
 bool TInteractiveMeshGroup::Init(IInteractiveMesh* pInteractiveMesh) // FUNCTION: SHH 0x10393d60
 {
 	if (m_bInited)
@@ -3095,14 +3095,14 @@ bool TInteractiveMeshGroup::Init(IInteractiveMesh* pInteractiveMesh) // FUNCTION
 
 	return ret;
 }
-
+// Cleans up every interaction type of the group, which lets go of the animations.
 void TInteractiveMeshGroup::Cleanup() // FUNCTION: SHH 0x10393df0
 {
 	ClearFlags();
 	for (unsigned int i = 0, nLength = m_dMeshType.Length(); i < nLength; ++i)
 		m_dMeshType.At(i).Cleanup();
 }
-
+// Marks the group and every one of its interaction types as not set up.
 void TInteractiveMeshGroup::ClearFlags() // FUNCTION: SHH 0x10393e50
 {
 	m_bInited = false;
@@ -3115,16 +3115,16 @@ void TInteractiveMeshGroup::ClearFlags() // FUNCTION: SHH 0x10393e50
 #include "StdFile.h"
 #include "XMLDataLoader.hpp"
 
-
+// Starts without any mesh groups.
 TInteractiveMeshXML::TInteractiveMeshXML() // FUNCTION: SHH 0x10393ec0
 {
 }
-
+// Serializes the mesh groups, which hold all of the interaction data.
 void TInteractiveMeshXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10393ee0
 {
 	f.XML_ElementList("MeshGroup", m_dMeshGroup, INT_MAX);
 }
-
+// Reads all interaction data, from one binary file or from the XML files. Can also write the binary file.
 TInteractiveMeshManager::TInteractiveMeshManager() : m_pGuiManager(0), m_pIndexText(0), m_textTimer(-1.0f), m_delayText(-1.0f) // FUNCTION: SHH 0x10393f20 (inline-budget flip on 3rd TErrorString ctor and 2nd TArray<TFileName> ctor)
 {
 	bool bForceGen = false;
@@ -3283,14 +3283,14 @@ TInteractiveMeshManager* TInteractiveMeshManager::s_pInstance;
 
 
 
-
+// Returns the only manager. The first call creates it, which reads all of the interaction data.
 TInteractiveMeshManager* TInteractiveMeshManager::GetSingleton() // FUNCTION: SHH 0x103946b0
 {
 	if (!s_pInstance)
 		s_pInstance = new TInteractiveMeshManager;
 	return s_pInstance;
 }
-
+// Lets go of the animations of every mesh group, and lets barred characters use the meshes again.
 void TInteractiveMeshManager::Cleanup() // FUNCTION: SHH 0x10394740
 {
 	m_dDisabledCharacters.Clear();
@@ -3299,7 +3299,7 @@ void TInteractiveMeshManager::Cleanup() // FUNCTION: SHH 0x10394740
 		m_XML.m_dMeshGroup.At(i).Cleanup();
 	}
 }
-
+// Shows an interaction text once its delay is over, and takes a timed text down when its time is up.
 void TInteractiveMeshManager::Tick(float elapsed) // FUNCTION: SHH 0x103947a0
 {
 	if (m_delayText > 0.0)
@@ -3318,7 +3318,7 @@ void TInteractiveMeshManager::Tick(float elapsed) // FUNCTION: SHH 0x103947a0
 			UntriggerText(false);
 	}
 }
-
+// Shows an interaction text, after a delay if there is one. Ignored while a timed text is still up.
 void TInteractiveMeshManager::TriggerText(const TIDString& textTag, int* pIndex, float delay, float time) // FUNCTION: SHH 0x10394890
 {
 	if (!m_pGuiManager)
@@ -3352,7 +3352,7 @@ void TInteractiveMeshManager::TriggerText(const TIDString& textTag, int* pIndex,
 		m_textTimer = time;
 	}
 }
-
+// Takes down the interaction text and forgets it. Without bForce, timed text still running is left up.
 void TInteractiveMeshManager::UntriggerText(bool bForce) // FUNCTION: SHH 0x10394b40
 {
 	if (!bForce && m_textTimer > 0.0)
@@ -3369,7 +3369,7 @@ void TInteractiveMeshManager::UntriggerText(bool bForce) // FUNCTION: SHH 0x1039
 
 	m_idsText = TIDString();
 }
-
+// Lets a character use interactive meshes again, or bars it from using them.
 void TInteractiveMeshManager::EnableCharacter(int CharID, bool bEnable) // FUNCTION: SHH 0x10394c30
 {
 	if (bEnable)
@@ -3388,7 +3388,7 @@ void TInteractiveMeshManager::EnableCharacter(int CharID, bool bEnable) // FUNCT
 		m_dDisabledCharacters.PushBack(CharID);
 	}
 }
-
+// Returns true if the character has been barred from using interactive meshes.
 bool TInteractiveMeshManager::IsCharacterDisabled(int CharID) // FUNCTION: SHH 0x10394ca0
 {
 
@@ -3403,7 +3403,7 @@ bool TInteractiveMeshManager::IsCharacterDisabled(int CharID) // FUNCTION: SHH 0
 	}
 	return false;
 }
-
+// Fills info with the spots the character touches, split by whether it moves within their facing angle.
 void TInteractiveMeshManager::GetCharacterIMSInfo(ICharacter* pCharacter, TInteractiveMeshInfo& info) // FUNCTION: SHH 0x10394ce0
 {
 	if (!pCharacter)
@@ -3542,7 +3542,7 @@ void TInteractiveMeshManager::GetCharacterIMSInfo(ICharacter* pCharacter, TInter
 		}
 	}
 }
-
+// Returns the group that has a profile listing this mesh name, or 0 if there is none.
 TInteractiveMeshGroup* TInteractiveMeshManager::GetMeshGroup(const TIDString& meshName) // FUNCTION: SHH 0x103958c0
 {
 
@@ -3567,7 +3567,7 @@ TInteractiveMeshGroup* TInteractiveMeshManager::GetMeshGroup(const TIDString& me
 	}
 	return 0;
 }
-
+// Returns the first profile in any group that lists this mesh name, or 0 if there is none.
 TInteractiveMeshProfile* TInteractiveMeshManager::GetMeshProfile(const TIDString& meshName) // FUNCTION: SHH 0x103959c0
 {
 
@@ -3592,7 +3592,7 @@ TInteractiveMeshProfile* TInteractiveMeshManager::GetMeshProfile(const TIDString
 	}
 	return 0;
 }
-
+// Returns the group's interaction type of that name which is open to the profile, or 0.
 TInteractiveMeshType* TInteractiveMeshManager::GetMeshType(TInteractiveMeshProfile* pProfile, TInteractiveMeshGroup* pGroup, const TIDString& typeName) // FUNCTION: SHH 0x10395ac0
 {
 	if (!pGroup)
@@ -3606,12 +3606,12 @@ TInteractiveMeshType* TInteractiveMeshManager::GetMeshType(TInteractiveMeshProfi
 	}
 	return 0;
 }
-
+// Looks up an interaction type by mesh name and type name; returns 0 if there is none.
 TInteractiveMeshType* TInteractiveMeshManager::GetMeshType(const TIDString& meshName, const TIDString& typeName) // FUNCTION: SHH 0x10395b60
 {
 	return GetMeshType(GetMeshProfile(meshName), GetMeshGroup(meshName), typeName);
 }
-
+// Returns the type's state of that name which is open to the profile, or 0.
 TInteractiveMeshState* TInteractiveMeshManager::GetMeshState(TInteractiveMeshProfile* pProfile, TInteractiveMeshType* pType, const TIDString& stateName) // FUNCTION: SHH 0x10395ba0
 {
 	if (!pType)
@@ -3625,12 +3625,12 @@ TInteractiveMeshState* TInteractiveMeshManager::GetMeshState(TInteractiveMeshPro
 	}
 	return 0;
 }
-
+// Looks up a state by mesh, type and state name; returns 0 if there is none.
 TInteractiveMeshState* TInteractiveMeshManager::GetMeshState(const TIDString& meshName, const TIDString& typeName, const TIDString& stateName) // FUNCTION: SHH 0x10395c40
 {
 	return GetMeshState(GetMeshProfile(meshName), GetMeshType(meshName, typeName), stateName);
 }
-
+// Returns the state's interaction attachment of that name which is open to the profile, or 0.
 TInteractiveAttachment* TInteractiveMeshManager::GetMeshAttachment(TInteractiveMeshProfile* pProfile, TInteractiveMeshState* pState, const TIDString& attachmentName) // FUNCTION: SHH 0x10395c80
 {
 	if (!pState)
@@ -3652,7 +3652,7 @@ TInteractiveAttachment* TInteractiveMeshManager::GetMeshAttachment(TInteractiveM
 	}
 	return 0;
 }
-
+// Serializes the list of script binds under a versioned tag.
 inline void TInteractiveMeshBindSystem::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_Element("ScriptBindListVersion1", m_BindList, 0, "id");
@@ -3674,12 +3674,12 @@ inline void TInteractiveMeshBindSystem::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
-
+// Looks up an interaction attachment by mesh, type, state and attachment name; returns 0 if there is none.
 TInteractiveAttachment* TInteractiveMeshManager::GetMeshAttachment(const TIDString& meshName, const TIDString& typeName, const TIDString& stateName, const TIDString& attachmentName) // FUNCTION: SHH 0x10395d60
 {
 	return GetMeshAttachment(GetMeshProfile(meshName), GetMeshState(meshName, typeName, stateName), attachmentName);
 }
-
+// Returns the group's mount point of that name which is open to the profile, or 0.
 TInteractiveMeshMount* TInteractiveMeshManager::GetMeshMount(TInteractiveMeshProfile* pProfile, TInteractiveMeshGroup* pGroup, const TIDString& mountName) // FUNCTION: SHH 0x10395da0
 {
 	if (!pGroup)
@@ -3695,12 +3695,12 @@ TInteractiveMeshMount* TInteractiveMeshManager::GetMeshMount(TInteractiveMeshPro
 	}
 	return 0;
 }
-
+// Looks up a mount point by mesh name and mount name; returns 0 if there is none.
 TInteractiveMeshMount* TInteractiveMeshManager::GetMeshMount(const TIDString& meshName, const TIDString& mountName) // FUNCTION: SHH 0x10395e60
 {
 	return GetMeshMount(GetMeshProfile(meshName), GetMeshGroup(meshName), mountName);
 }
-
+// Expands each bind into one "bind & char<class>" per allowed class; an empty class list changes nothing.
 void ANDORStrings(TArray<TString>& dBinds, TArray<TString>& dAllows) // FUNCTION: SHH 0x10395ea0
 {
 	if (dAllows.IsEmpty())
@@ -3716,7 +3716,7 @@ void ANDORStrings(TArray<TString>& dBinds, TArray<TString>& dAllows) // FUNCTION
 		}
 	}
 }
-
+// Adds the binds a character sequence does not have yet, creating its entry if needed.
 void AddBinds(TInteractiveMeshScriptBindsXML& BindXML, TIDString& idsSequence, TArray<TString>& dBinds) // FUNCTION: SHH 0x10396080
 {
 	TInteractiveMeshScriptBind* pBind = BindXML.FindScriptBind(idsSequence);
@@ -3727,7 +3727,7 @@ void AddBinds(TInteractiveMeshScriptBindsXML& BindXML, TIDString& idsSequence, T
 			pBind->m_dBindName.Add(dBinds.At(i));
 
 }
-
+// Writes ScriptBindsIMS.xml and SequenceBindsIMS.xml from the mesh data, plus binary copies if enabled.
 void TInteractiveMeshManager::GenerateScriptBindInfoFile() // FUNCTION: SHH 0x10396110
 {
 
@@ -4044,7 +4044,7 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // FUNCTION: SHH 0x10
 
 
 
-
+// Starts with nothing playing. Sounds carry 500 units by default; the range is stored squared.
 TInteractivePlayState::TInteractivePlayState() : m_state(IMS_PLAY_ERROR), m_index(-1), m_hSound(0), m_soundAttenuationRange(250000.0f), m_pFX(0), m_pChunkTemplate(0), m_pChunk(0) // FUNCTION: SHH 0x10397530
 {
 }
@@ -4061,7 +4061,7 @@ TInteractivePlayState::TInteractivePlayState() : m_state(IMS_PLAY_ERROR), m_inde
 
 
 
-
+// Starts with no animation assigned, at normal speed and playing forward.
 TInternalLinkedMesh::TInternalLinkedMesh() : m_animationSpeed(1.0f), m_totalAnimTime(0.0f), m_currentAnimTime(0.0f), m_tweenTicks(0.0f), m_animationTween(0.0f), m_bPlayBackward(false), m_bPlayAfterFinished(false), m_bSyncAnimToCharacter(false), m_pLinkedMesh(0) // FUNCTION: SHH 0x10397590
 {
 }
@@ -4078,12 +4078,12 @@ TInternalLinkedMesh::TInternalLinkedMesh() : m_animationSpeed(1.0f), m_totalAnim
 
 
 
-
+// Starts with the shape "None", which has no volume, and lets both the player and NPCs use the spot.
 TInteractiveMeshBound::TInteractiveMeshBound() : m_offset(0.0f, 0.0f, 0.0f), m_pRigid(0), m_pPhantom(0), m_pInteractiveMesh(0), m_pMeshAttachment(0), m_pInteractiveAttachment(0), m_bCanPlayerUse(true), m_bCanNPCUse(true), m_bEnableDynamicBound(false), m_bAutomaticInteraction(false) // FUNCTION: SHH 0x103976a0
 {
 	m_bound.m_idsType = TIDStringLiteral("None");
 }
-
+// Returns the attachment's world transform, moved by the offset along the world axes (not rotated).
 TMatrix4 TInteractiveMeshBound::GetWorld() // FUNCTION: SHH 0x10397870
 {
 	TMatrix4 mat = m_pMeshAttachment->GetWorld();
@@ -4095,15 +4095,15 @@ TMatrix4 TInteractiveMeshBound::GetWorld() // FUNCTION: SHH 0x10397870
 	}
 	return mat;
 }
-
+// Leaves the physics objects alone; UnloadHavokObjects is what deletes them.
 TInteractiveMeshBound::~TInteractiveMeshBound() // FUNCTION: SHH 0x10397950
 {
 }
 
 
-
-
-
+// Copies the shape, alignment and messages from the attachment, then applies the overrides set on the mesh for
+// this state and attachment. The physics objects are created now, or once the mesh's stream group has loaded.
+// Of the touch messages, only the plain one takes its delay from the attachment.
 bool TInteractiveMeshBound::Init(TInteractiveAttachment* pInteractiveAttachment, TGMAttachment* pMeshAttachment, IInteractiveMesh* pInteractiveMesh, const TIDString& stateName, const TIDString& attName) // FUNCTION: SHH 0x10397a30
 {
 
@@ -4251,8 +4251,8 @@ bool TInteractiveMeshBound::Init(TInteractiveAttachment* pInteractiveAttachment,
 
 
 
-
-
+// Stream manager callback: creates the mesh's physics objects when its stream group loads and deletes them when
+// it unloads. After a load, the bounds of the current state are enabled unless the mesh is inactive.
 void IInteractiveMesh::StreamGroupLoadCallback(int nGroupIndex, void* pData) // FUNCTION: SHH 0x10398860
 {
 	IInteractiveMesh* pIMS = (IInteractiveMesh*)pData;
@@ -4278,9 +4278,9 @@ void IInteractiveMesh::StreamGroupLoadCallback(int nGroupIndex, void* pData) // 
 
 
 
-
-
-
+// Creates the trigger volume that detects characters at this spot, and a keyframed rigid body too if the
+// dynamic bound is on. That body is enlarged when it is small compared with the player. Returns false only for
+// an unknown shape name; does nothing if either object already exists.
 bool TInteractiveMeshBound::LoadHavokObjects() // FUNCTION: SHH 0x10398910
 {
 	if (m_pPhantom || m_pRigid)
@@ -4371,7 +4371,7 @@ bool TInteractiveMeshBound::LoadHavokObjects() // FUNCTION: SHH 0x10398910
 
 
 
-
+// Deletes the rigid body and the trigger volume through the mesh's physics object. Always returns true.
 bool TInteractiveMeshBound::UnloadHavokObjects() // FUNCTION: SHH 0x10399910
 {
 	if (m_pRigid && m_pInteractiveMesh && m_pInteractiveMesh->m_physicsRep)
@@ -4400,8 +4400,8 @@ bool TInteractiveMeshBound::UnloadHavokObjects() // FUNCTION: SHH 0x10399910
 
 
 
-
-
+// Editor version of Init: takes the attachment's transform from the mesh file data, applies the size and offset
+// overrides, and creates no physics objects. Always returns true.
 bool TInteractiveMeshBound::SlayEdInit(TInteractiveAttachment* pInteractiveAttachment, TMeshAttachmentInfo::TAttachment* pMeshAttachment, IInteractiveMesh* pInteractiveMesh, const TIDString& stateName, const TIDString& attName) // FUNCTION: SHH 0x103999d0
 {
 	m_idsStateName = stateName;
@@ -4447,7 +4447,7 @@ bool TInteractiveMeshBound::SlayEdInit(TInteractiveAttachment* pInteractiveAttac
 
 
 
-
+// Adds a draw handler for this spot to the editor's draw list.
 void TInteractiveMeshBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10399f50
 {
 	dList.Add(new TInstRenderDataAttachmentHandler(this));
@@ -4457,11 +4457,11 @@ void TInteractiveMeshBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dLis
 
 
 
-
+// Starts with empty lists, so it names no item yet.
 TInteractiveItem::TInteractiveItem() // FUNCTION: SHH 0x10399fe0
 {
 }
-
+// Exposes the item types, weapon names and items placed in the level that this entry stands for.
 void TInteractiveItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039a050
 {
 	pScriptDef->Prop_AddClassList("Item Type Requirement", m_dItemType, 16, 0, IPickup::GetRTTI())->SetHelpText("Type of IPickup Item");
@@ -4481,15 +4481,15 @@ void TInteractiveItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0
 		pScriptDef->Prop_AddStrList("Weapon Name Requirement", m_dWeaponName, 16, 0)->SetHelpText("The Name of the IWeapon");
 	pScriptDef->Prop_AddInstPtrList("Specific Item Requirement", m_dpSpecificItem, 16, 0)->SetHelpText("Specific IPickup or IWeapon placed in the level.");
 }
-
+// Draws a yellow editor link from the mesh to each specific item.
 void TInteractiveItem::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039a140
 {
 	for (unsigned int i = 0, num = m_dpSpecificItem.Length(); i < num; ++i)
 		dList.Add(new TInstRenderDataLink(pThis, m_dpSpecificItem[i], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
 }
 
-
-
+// Serializes the item types and weapon names. Type names are turned into type ids on reading; specific items
+// placed in a level are left out.
 void TInteractiveItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039a2d0
 {
 
@@ -4512,12 +4512,12 @@ void TInteractiveItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 
 
 
 
-
-
+// By default the item is optional and is not destroyed, and the requirement is dropped after a successful
+// attempt.
 TInteractiveRequiredItem::TInteractiveRequiredItem() : m_bRequiredForAttempt(false), m_bCheckIfReady(false), m_bDestroyAfterSuccessfullAttempt(false), m_bDestroyAfterFailedAttempt(false), m_bRemoveRequirementAfterSuccessfullAttempt(true), m_bRemoveRequirementAfterFailedAttempt(false) // FUNCTION: SHH 0x1039a3c0
 {
 }
-
+// Adds whether the item is mandatory, and what happens to it and the requirement after an attempt.
 void TInteractiveRequiredItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039a420
 {
 	Parent::Prop_Serialize(pScriptDef);
@@ -4528,7 +4528,7 @@ void TInteractiveRequiredItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 	pScriptDef->Prop_AddBool("Remove Requirement after Successful Attempt", m_bRemoveRequirementAfterSuccessfullAttempt, 0)->SetHelpText("If the item is destroyed after successful use and you no longer want this requirement set to true and this item will no longer be required.");
 	pScriptDef->Prop_AddBool("Remove Requirement after Failed Attempt", m_bRemoveRequirementAfterFailedAttempt, 0)->SetHelpText("If the item is destroyed after failed use and you no longer want this requirment set to true and this item will no longer be required.");
 }
-
+// Adds the flags for being mandatory, being ready, destroying the item and dropping the requirement.
 void TInteractiveRequiredItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039a540
 {
 	Parent::XML_Serialize(f);
@@ -4549,12 +4549,12 @@ void TInteractiveRequiredItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-
-
+// By default it applies to any state and attachment, equips the needed item by itself, and gives its items once
+// and only to the player.
 TInteractiveRequirements::TInteractiveRequirements() : m_idsStateName(TIDStringLiteral("Any")), m_idsAttachmentName(TIDStringLiteral("Any")), m_bAutoEquipNeededItem(true), m_bEquipLastHeldItem(true), m_bPackHeldItem(false), m_bOnlyGiveToPlayer(true), m_bOnlyGiveOnce(true) // FUNCTION: SHH 0x1039a5f0
 {
 }
-
+// Exposes the items needed, the items given on success or failure, and the equip options.
 void TInteractiveRequirements::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039a6f0
 {
 	if (!m_dStateNames.Length())
@@ -4576,7 +4576,7 @@ void TInteractiveRequirements::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 	pScriptDef->Prop_AddBool("Only Give to Player", m_bOnlyGiveToPlayer, 0)->SetHelpText("If set the interaction will only give the items in the sucess or failed items to the player and no one else.");
 	pScriptDef->Prop_AddBool("Only Give Once", m_bOnlyGiveOnce, 0)->SetHelpText("Only Give the Success/Failed items once, if set to False it will give as many times as it is used.");
 }
-
+// Refreshes the editor's name lists; with a state and attachment chosen, draws links to the items.
 void TInteractiveRequirements::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039aa90
 {
 	m_dStateNames.Clear();
@@ -4637,8 +4637,8 @@ void TInteractiveRequirements::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TAr
 
 
 
-
-
+// Serializes the state and attachment the requirements apply to, the needed items, the equip options and the
+// items given on success or failure.
 void TInteractiveRequirements::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039b1f0
 {
 	f.XML_Attr("StateName", m_idsStateName);
@@ -4663,13 +4663,13 @@ void TInteractiveRequirements::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-
+// Starts as a one-time trigger with no target object, valid for any state and attachment.
 TInteractiveTriggerList::TInteractiveTriggerList() : m_pObject(0), m_bUntrigger(false), m_bOnce(true), m_percentage(0.0f), m_bTriggered(false) // FUNCTION: SHH 0x1039b310
 {
 	m_idsStateName = TIDStringLiteral("Any");
 	m_idsAttachmentName = TIDStringLiteral("Any");
 }
-
+// Exposes the object to trigger or untrigger, and the state, attachment and progress that set it off.
 void TInteractiveTriggerList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039b430
 {
 	pScriptDef->Prop_AddInstPtr("Object", m_pObject, 0)->SetHelpText("Object to trigger or untrigger.");
@@ -4690,8 +4690,8 @@ void TInteractiveTriggerList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION
 
 
 
-
-
+// Refreshes the state and attachment names the editor offers, and draws a link to the target object: green to
+// trigger it, red to untrigger it. A chosen name that no longer exists falls back to "Any".
 void TInteractiveTriggerList::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039b5f0
 {
 	m_dStateNames.Clear();
@@ -4750,8 +4750,8 @@ void TInteractiveTriggerList::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArr
 
 
 
-
-
+// Saves whether the entry has no target object left, and clears the object again on load, so that a one-time
+// trigger that has fired stays spent. Returns false if the archive has an error.
 bool TInteractiveTriggerList::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1039bf40
 {
 	if (aArchive.IsReading())
@@ -4829,11 +4829,11 @@ IInteractiveMesh::IInteractiveMesh() : m_bShowProxy(true), m_timeSinceLastUsed(0
 	m_timerGroup = TIMERCAT_GAMEPLAY;
 	m_bDisallowBlocking = false;
 }
-
+// Does nothing itself; only the members and the base class clean up.
 IInteractiveMesh::~IInteractiveMesh() // FUNCTION: SHH 0x1039cd30
 {
 }
-
+// Switches all the mesh's rigid bodies to keyframed motion.
 void IInteractiveMesh::InitBounds() // FUNCTION: SHH 0x1039d0c0
 {
 	IMesh::InitBounds();
@@ -4853,7 +4853,7 @@ void IInteractiveMesh::InitBounds() // FUNCTION: SHH 0x1039d0c0
 
 
 
-
+// Turns on ticking for the mesh when something touches it.
 void IInteractiveMesh::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1039d130
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
@@ -4878,7 +4878,7 @@ void IInteractiveMesh::Event_Touch(const TEventParams_Touch& params) // FUNCTION
 
 
 #include "IMovingProp.h"
-
+// Loads the assets of the current type, or of all the group's types when that is forced.
 void IInteractiveMesh::PreCache() // FUNCTION: SHH 0x1039d150
 {
 	IMesh::PreCache();
@@ -4903,7 +4903,7 @@ void IInteractiveMesh::PreCache() // FUNCTION: SHH 0x1039d150
 	}
 
 }
-
+// Looks up the interaction data and sets up bounds and physics; without data the mesh goes inactive.
 bool IInteractiveMesh::Init() // FUNCTION: SHH 0x1039d250
 {
 	if (m_pNavMeshBlocker)
@@ -4949,7 +4949,7 @@ bool IInteractiveMesh::Init() // FUNCTION: SHH 0x1039d250
 
 
 
-
+// Stops the texture scrolling on all channels. The current offsets stay as they are.
 void IInteractiveMesh::StopAllScrollingUVs() // FUNCTION: SHH 0x1039d680
 {
 	for (unsigned int i = 0; i < MAX_UV_CHANNELS; ++i)
@@ -4958,7 +4958,7 @@ void IInteractiveMesh::StopAllScrollingUVs() // FUNCTION: SHH 0x1039d680
 		m_UVRates[i].y = 0.0f;
 	}
 }
-
+// Sets the texture offset of all channels back to zero. The scrolling rates stay as they are.
 void IInteractiveMesh::ResetAllUVs() // FUNCTION: SHH 0x1039d6e0
 {
 	for (unsigned int i = 0; i < MAX_UV_CHANNELS; ++i)
@@ -4967,7 +4967,7 @@ void IInteractiveMesh::ResetAllUVs() // FUNCTION: SHH 0x1039d6e0
 		m_UVS[i].y = 0.0f;
 	}
 }
-
+// Sets the texture offset of a channel. Channels above 7 are ignored; negative ones are not checked.
 void IInteractiveMesh::SetScrollingUV(float x, float y, int channel) // FUNCTION: SHH 0x1039d740
 {
 	if (channel < MAX_UV_CHANNELS)
@@ -4976,7 +4976,7 @@ void IInteractiveMesh::SetScrollingUV(float x, float y, int channel) // FUNCTION
 		m_UVS[channel].y = y;
 	}
 }
-
+// Sets how far a channel's texture scrolls per second. Channels above 7 are ignored.
 void IInteractiveMesh::SetScrollingUVRate(float xRate, float yRate, int channel) // FUNCTION: SHH 0x1039d780
 {
 	if (channel < MAX_UV_CHANNELS)
@@ -4985,7 +4985,7 @@ void IInteractiveMesh::SetScrollingUVRate(float xRate, float yRate, int channel)
 		m_UVRates[channel].y = yRate;
 	}
 }
-
+// Applies the start state. Set pieces used before are replayed to their end pose; opened doors are shut.
 void IInteractiveMesh::InitInLevel() // FUNCTION: SHH 0x1039d7c0
 {
 	IObject::InitInLevel();
@@ -5398,8 +5398,8 @@ void IInteractiveMesh::InitInLevel() // FUNCTION: SHH 0x1039d7c0
 
 
 
-
-
+// Finds an attachment point by name in a mesh file's attachment data. Returns 0 if it is missing or there is no
+// data.
 TMeshAttachmentInfo::TAttachment* GetAtt(TMeshAttachmentInfo* info, TIDString& name) // FUNCTION: SHH 0x103a1d60
 {
 	if (!info)
@@ -5414,7 +5414,7 @@ TMeshAttachmentInfo::TAttachment* GetAtt(TMeshAttachmentInfo* info, TIDString& n
 
 	return 0;
 }
-
+// Applies the mount's own offset to the transform; returns false if the mount has no offset.
 bool IInteractiveMesh::OffsetMatrixFromMount(TInteractiveMeshMount* pMeshMount, TMatrix4& mountTM) // FUNCTION: SHH 0x103a1dd0
 {
 	TMatrix4 matRes;
@@ -5427,8 +5427,8 @@ bool IInteractiveMesh::OffsetMatrixFromMount(TInteractiveMeshMount* pMeshMount, 
 	return false;
 }
 
-
-
+// Finds a mount point's world transform. Its parent may be a bone or attachment of the mesh, or of the
+// character using it. Returns false, and the mesh's own transform, for an unknown mount.
 bool IInteractiveMesh::GetMount(const TIDString& MountName, TMatrix4& mat) // FUNCTION: SHH 0x103a1e30
 {
 	TInteractiveMeshMount* pMount = TInteractiveMeshManager::GetSingleton()->GetMeshMount(m_pProfile, m_pGroup, MountName);
@@ -5508,8 +5508,8 @@ bool IInteractiveMesh::GetMount(const TIDString& MountName, TMatrix4& mat) // FU
 
 
 
-
-
+// Moves the linked meshes to the mount points that the current state names. With bJustContinous, only those
+// that the state keeps snapped all the time are moved.
 void IInteractiveMesh::SnapLinkedMeshes(bool bJustContinous) // FUNCTION: SHH 0x103a22b0
 {
 	for (unsigned int i = 0, num = m_pState->m_dSnapLinkedMesh.Length(); i < num; ++i)
@@ -5531,7 +5531,7 @@ void IInteractiveMesh::SnapLinkedMeshes(bool bJustContinous) // FUNCTION: SHH 0x
 		}
 	}
 }
-
+// Makes the mesh's rigid bodies move freely under physics, or be keyframed again if bEnable is false.
 void IInteractiveMesh::ActivatePhysics(bool bEnable) // FUNCTION: SHH 0x103a24c0
 {
 	if (m_physicsRep)
@@ -5567,7 +5567,7 @@ void IInteractiveMesh::ActivatePhysics(bool bEnable) // FUNCTION: SHH 0x103a24c0
 
 
 
-
+// Looks up the interaction data and builds the bounds the editor draws. Without valid data no bounds are built.
 void IInteractiveMesh::SlayEd_Init() // FUNCTION: SHH 0x103a25f0
 {
 	Parent::SlayEd_Init();
@@ -5581,9 +5581,9 @@ void IInteractiveMesh::SlayEd_Init() // FUNCTION: SHH 0x103a25f0
 
 
 
-
-
-
+// Rebuilds the bounds the editor draws, for every state and attachment open to this mesh's profiles. Positions
+// come from the mesh's own attachment file, or from the proxy mesh's file when the mesh has none. An attachment
+// that is not found there gets the default position.
 void IInteractiveMesh::CreateSlayEdBounds() // FUNCTION: SHH 0x103a2650
 {
 	for (unsigned int i = 0, numi = m_dStateBounds.Length(); i < numi; ++i)
@@ -5674,9 +5674,9 @@ void IInteractiveMesh::CreateSlayEdBounds() // FUNCTION: SHH 0x103a2650
 
 
 
-
-
-
+// Deletes the old bounds, with their physics objects and any message they show, and builds new ones for every
+// state and attachment open to this mesh's profiles. An attachment point the model lacks is added at the
+// position given by the proxy mesh, or at the mesh's origin with a warning.
 void IInteractiveMesh::CreateBounds() // FUNCTION: SHH 0x103a2ea0 (3287/3314: VC8 /Ob1 inline-budget flip on implicit TInteractiveStateBounds())
 {
 	physics::InitPhysics(this, physics::TObjectParams());
@@ -5770,8 +5770,8 @@ void IInteractiveMesh::CreateBounds() // FUNCTION: SHH 0x103a2ea0 (3287/3314: VC
 
 
 
-
-
+// Returns true if the name is one of the mesh's profiles, either from the interaction data or added in the
+// editor. An empty name always matches.
 bool IInteractiveMesh::IsProfile(TIDString ProfileName) // FUNCTION: SHH 0x103a3ba0
 {
 	if (m_pProfile->IsProfile(ProfileName))
@@ -5781,7 +5781,7 @@ bool IInteractiveMesh::IsProfile(TIDString ProfileName) // FUNCTION: SHH 0x103a3
 	return false;
 }
 
-
+// Returns true if the list is empty or names at least one of the mesh's profiles.
 bool IInteractiveMesh::IsProfile(TArray<TIDString>& dProfileName) // FUNCTION: SHH 0x103a3c70
 {
 	if (m_pProfile->IsProfile(dProfileName))
@@ -5796,7 +5796,7 @@ bool IInteractiveMesh::IsProfile(TArray<TIDString>& dProfileName) // FUNCTION: S
 	}
 	return false;
 }
-
+// Returns true if the profile, group, type and state all let the AI's character class use the mesh.
 bool IInteractiveMesh::CanNPCCurrentlyUseIMS(TAI* pAI) // FUNCTION: SHH 0x103a3d00
 {
 	if (pAI)
@@ -5827,8 +5827,8 @@ bool IInteractiveMesh::CanNPCCurrentlyUseIMS(TAI* pAI) // FUNCTION: SHH 0x103a3d
 
 
 
-
-
+// Saves or restores the type, the state, the uses left, who may use the mesh and whether it has been used.
+// Returns false if the archive has an error.
 bool IInteractiveMesh::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x103a3f50
 {
 	Parent::SerializePersistentData(aArchive);
@@ -5872,7 +5872,7 @@ bool IInteractiveMesh::SerializePersistentData(TArchive& aArchive) // FUNCTION: 
 
 	return aArchive.errorMessage == 0;
 }
-
+// Returns true while the player is using an interactive mesh.
 bool IInteractiveMesh::IsPlayerInInteractiveMesh() // FUNCTION: SHH 0x103a4010
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -5882,7 +5882,7 @@ bool IInteractiveMesh::IsPlayerInInteractiveMesh() // FUNCTION: SHH 0x103a4010
 		return false;
 	return pCharacter->m_pInteractiveMesh != 0;
 }
-
+// Looks up the group, profile, type and state by mesh file name, and refills the editor's name lists.
 void IInteractiveMesh::ResetMesh() // FUNCTION: SHH 0x103a4050
 {
 	m_dTypeNames.Clear();
@@ -5975,7 +5975,7 @@ void IInteractiveMesh::ResetMesh() // FUNCTION: SHH 0x103a4050
 
 
 
-
+// Switches off the trigger volumes of every state. Rigid bodies are left as they are.
 void IInteractiveMesh::DisableStateBounds() // FUNCTION: SHH 0x103a4a40
 {
 	for (unsigned int stateIndex = 0, numStates = m_dStateBounds.Length(); stateIndex < numStates; ++stateIndex)
@@ -5988,7 +5988,7 @@ void IInteractiveMesh::DisableStateBounds() // FUNCTION: SHH 0x103a4a40
 		}
 	}
 }
-
+// Switches on the trigger volumes of the current state. Returns false if the state has no bounds entry.
 bool IInteractiveMesh::EnableCurrentStateBounds() // FUNCTION: SHH 0x103a4b20
 {
 	int stateIndex = GetStateBoundIndex(m_idsState);
@@ -6004,7 +6004,7 @@ bool IInteractiveMesh::EnableCurrentStateBounds() // FUNCTION: SHH 0x103a4b20
 
 	return true;
 }
-
+// Returns the index of the state's bounds entry, or -1 if there is none.
 int IInteractiveMesh::GetStateBoundIndex(const TIDString& stateName) // FUNCTION: SHH 0x103a4bf0
 {
 	for (unsigned int i = 0, count = m_dStateBounds.Length(); i < count; ++i)
@@ -6014,7 +6014,7 @@ int IInteractiveMesh::GetStateBoundIndex(const TIDString& stateName) // FUNCTION
 	}
 	return -1;
 }
-
+// Tweens the mesh to an animation or a frame range of it. An invalid handle only clears m_bHasAnim.
 void IInteractiveMesh::SetAnimation(TResource<HavokAnimationAPI::THavokAnimData> AnimHandle, bool bPlayBackward, int skip, int lowFrame, int highFrame, float speed, float tween, bool bSyncToCharacter, bool bLoopIfNotSynced) // FUNCTION: SHH 0x103a4c70
 {
 	m_bHasAnim = false;
@@ -6051,7 +6051,7 @@ void IInteractiveMesh::SetAnimation(TResource<HavokAnimationAPI::THavokAnimData>
 
 
 
-
+// Plays the animation that the current type lists under this name. An unknown name changes nothing.
 void IInteractiveMesh::SetAnimation(TIDString idsAnimName, bool bPlayBackward, int skip, int lowFrame, int highFrame, float speed, float tween, bool bSyncToCharacter, bool bLoopIfNotSynced) // FUNCTION: SHH 0x103a4e80
 {
 	for (unsigned int i = 0, num = m_pType->m_dMeshAnimation.Length(); i < num; ++i)
@@ -6067,7 +6067,7 @@ void IInteractiveMesh::SetAnimation(TIDString idsAnimName, bool bPlayBackward, i
 		}
 	}
 }
-
+// Switches state: bounds, sounds, effects, animation, triggers. An unknown name restarts the current state.
 bool IInteractiveMesh::SetState(const TIDString& stateName, bool bSendTriggers, bool bSurpressSoundsFXChunks) { // FUNCTION: SHH 0x103a5070 (3120/3120, 95.0%: +4B unused TArray::operator[] temp at -0x11c)
 	if (!m_pGroup || !m_pType)
 		return false;
@@ -6204,7 +6204,7 @@ bool IInteractiveMesh::SetState(const TIDString& stateName, bool bSendTriggers, 
 	SetState(m_idsState, true, false);
 	return false;
 }
-
+// Draws the mesh or its proxy, the bounds of the current state, and links to all connected objects.
 void IInteractiveMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x103a5ca0
 {
 	IMesh::SlayEd_QueryDrawInfo(dList);
@@ -6299,12 +6299,12 @@ void IInteractiveMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // 
 
 
 
-
+// Names the editor icon for interactive meshes.
 const char* IInteractiveMesh::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x103a6730
 {
 	return "interactivemesh";
 }
-
+// Asks the editor to redraw the bounds and links when the mesh has been moved.
 int IInteractiveMesh::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x103a6740
 {
 	if (Mtx_GetWorld() != m_lastWorld)
@@ -6317,8 +6317,8 @@ int IInteractiveMesh::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x103a6740
 
 
 
-
-
+// When a character triggered the mesh, starts an interaction for that character at the nearest spot of the
+// current state. Any other trigger only runs the base class behaviour.
 void IInteractiveMesh::Trigger() // FUNCTION: SHH 0x103a67b0
 {
 	Parent::Trigger();
@@ -6349,21 +6349,21 @@ void IInteractiveMesh::Trigger() // FUNCTION: SHH 0x103a67b0
 
 
 
-
+// Hides the mesh, makes it unusable and updates the navigation mesh.
 void IInteractiveMesh::Ghost() // FUNCTION: SHH 0x103a6a40
 {
 	Parent::Ghost();
 	Deactivate();
 	UpdateNavmeshState(false);
 }
-
+// Shows the mesh, makes it usable again and updates the navigation mesh.
 void IInteractiveMesh::UnGhost() // FUNCTION: SHH 0x103a6a70
 {
 	Parent::UnGhost();
 	Activate();
 	UpdateNavmeshState(false);
 }
-
+// Creates the physics objects of the bounds of every state. Returns false if any of them failed.
 bool IInteractiveMesh::LoadHavokObjects() // FUNCTION: SHH 0x103a6aa0
 {
 
@@ -6377,7 +6377,7 @@ bool IInteractiveMesh::LoadHavokObjects() // FUNCTION: SHH 0x103a6aa0
 	}
 	return bSuccess;
 }
-
+// Deletes the physics objects of the bounds of every state. Always true: no bound reports a failure.
 bool IInteractiveMesh::UnloadHavokObjects() // FUNCTION: SHH 0x103a6b60
 {
 
@@ -6391,7 +6391,7 @@ bool IInteractiveMesh::UnloadHavokObjects() // FUNCTION: SHH 0x103a6b60
 	}
 	return bSuccess;
 }
-
+// Makes an inactive mesh usable again, in the interaction state it had before Deactivate.
 void IInteractiveMesh::Activate() // FUNCTION: SHH 0x103a6c20
 {
 	if (m_imsState != IMS_STATE_INACTIVE)
@@ -6404,8 +6404,8 @@ void IInteractiveMesh::Activate() // FUNCTION: SHH 0x103a6c20
 
 
 
-
-
+// Makes the mesh unusable: switches its trigger volumes off, stops its sounds and remembers the interaction
+// state for Activate.
 void IInteractiveMesh::Deactivate() // FUNCTION: SHH 0x103a6c60
 {
 	if (m_imsState == IMS_STATE_INACTIVE)
@@ -6479,7 +6479,7 @@ void IInteractiveMesh::Prop_Serialize() // FUNCTION: SHH 0x103a6cb0
 
 
 
-
+// Returns the mesh to the active state with no character, sequence, attachment or override in use.
 void IInteractiveMesh::ResetState() // FUNCTION: SHH 0x103a75c0
 {
 	m_imsState = IMS_STATE_ACTIVE;
@@ -6738,7 +6738,7 @@ void IInteractiveMesh::ResetState() // FUNCTION: SHH 0x103a75c0
 
 
 #include "CharacterInventory.h"
-
+// Returns true if pChar can use a spot it touches. Also gives steering to it and shows the player hints.
 bool IInteractiveMesh::ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& bAlign, float& HorizontalDist, float& Angle, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle) // FUNCTION: SHH 0x103a7620
 {
 	bHasReq = true;
@@ -7003,7 +7003,7 @@ bool IInteractiveMesh::ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& 
 // FUNCTION: SHH 0x10407980 ?Add@?$TArray@UTInteractiveScriptOverride@@@@QAEHABUTInteractiveScriptOverride@@@Z
 	return false;
 }
-
+// Returns true if the character has the items it needs; m_bShouldAttempt tells if it may try without.
 bool IInteractiveMesh::IsRequirementsSatisfied() // FUNCTION: SHH 0x103a9760
 {
 	m_bShouldAttempt = true;
@@ -7411,19 +7411,19 @@ bool IInteractiveMesh::IsRequirementsSatisfied() // FUNCTION: SHH 0x103a9760
 		return true;
 	return false;
 }
-
+// Marks every entry as already sent, so that ActivateTriggerList skips the whole list.
 void IInteractiveMesh::UnsetTriggerList(TArray<TInteractiveTriggerList>& dList) // FUNCTION: SHH 0x103aba00
 {
 	for (unsigned int i = 0, nLength = dList.Length(); i < nLength; ++i)
 		dList.At(i).m_bTriggered = true;
 }
-
+// Lets ActivateTriggerList send the entries again, except one-time entries that have already fired.
 void IInteractiveMesh::ResetTriggerList(TArray<TInteractiveTriggerList>& dList) // FUNCTION: SHH 0x103aba50
 {
 	for (unsigned int i = 0, nLength = dList.Length(); i < nLength; ++i)
 		dList.At(i).m_bTriggered = false;
 }
-
+// Sends the unsent triggers that match the state and attachment and are due at this progress (0 to 100).
 void IInteractiveMesh::ActivateTriggerList(TArray<TInteractiveTriggerList>& dList, float percentage) // FUNCTION: SHH 0x103abaa0
 {
 	for (unsigned int i = 0, num = dList.Length(); i < num; ++i)
@@ -7442,7 +7442,7 @@ void IInteractiveMesh::ActivateTriggerList(TArray<TInteractiveTriggerList>& dLis
 		}
 	}
 }
-
+// Starts an interaction for the last character at the spot named in m_automaticStartAttachment.
 bool IInteractiveMesh::AutomaticStartInteraction(bool bSurpressStartInteractionTriggers, bool bSurpressSoundsFXChunks) // FUNCTION: SHH 0x103abf50
 {
 	if (m_characterID == 0)
@@ -7465,7 +7465,7 @@ bool IInteractiveMesh::AutomaticStartInteraction(bool bSurpressStartInteractionT
 	}
 	return false;
 }
-
+// Starts the character's sequence and the mesh's animation, sounds, effects, chunks and linked meshes.
 void IInteractiveMesh::SetInteraction(ICharacter* pCharacter, TIDString& CharacterSequence, float tween, float skip, float animationTime, float animationSpeed, float animationTween, TResource<HavokAnimationAPI::THavokAnimData> AnimHandle, bool PlayBackward, int objectSkip, int lowFrame, int highFrame, bool SyncToCharacter, bool LoopIfNotSynced, TArray<TInteractiveSound>& dAttachmentSounds, TArray<TInteractiveFX>& dAttachmentFX, TArray<TInteractiveChunk>& dAttachmentChunks, TArray<TInteractiveLinkedMesh>& dLinkedMeshList, bool bDisableFootIK, bool bDisableAllIK, bool bSurpressSoundsFXChunks) // FUNCTION: SHH 0x103ac0e0
 {
 	if (!m_bTriggerMeshOnly)
@@ -7588,7 +7588,7 @@ void IInteractiveMesh::SetInteraction(ICharacter* pCharacter, TIDString& Charact
 	}
 	CheckLinkedMeshModifyMesh(0.0f, 0.0f);
 }
-
+// Sets up a failed attempt that has no sequence of its own: nothing is played on character or mesh.
 void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: SHH 0x103acb00
 {
 // FUNCTION: SHH 0x1040a460 ?Expand@?$TArray@UTInteractiveScriptBind@@@@AAEXH@Z
@@ -7755,7 +7755,7 @@ void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: S
 
 
 #include "StdMathLineSeg.h"
-
+// Starts a successful or failed interaction at a spot, given by trigger volume ID or, if that is -1, by index.
 bool IInteractiveMesh::StartInteraction(int CharacterID, int boundRepId, int StateIndex, int BoundIndex, bool bSurpressStartInteractionTriggers, bool bSurpressSoundsFXChunks) // FUNCTION: SHH 0x103acb90
 {
 	if (CharacterID == 0)
@@ -7956,7 +7956,7 @@ bool IInteractiveMesh::StartInteraction(int CharacterID, int boundRepId, int Sta
 	TickState(0.0f);
 	return true;
 }
-
+// Works out where the character must stand and face at the spot; mode "None" changes nothing.
 void IInteractiveMesh::CalculateAlignmentMatrix(TIDString& AlignmentMode) // FUNCTION: SHH 0x103ae3e0
 {
 	ICharacter* pCharacter = static_cast<ICharacter*>(TGO::GetObject(m_characterID, false));
@@ -8003,7 +8003,7 @@ void IInteractiveMesh::CalculateAlignmentMatrix(TIDString& AlignmentMode) // FUN
 // FUNCTION: SHH 0x104136f0 ?Erase@?$TArray@UTInteractiveMeshBound@@@@QAEXPAUTInteractiveMeshBound@@0@Z
 	m_targetMatrix.Normalize();
 }
-
+// Advances the linked meshes' animations, in reverse once interrupted; returns true when all have ended.
 bool IInteractiveMesh::TickLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103af1e0
 {
 	bool finished = true;
@@ -8093,7 +8093,7 @@ bool IInteractiveMesh::TickLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103af1
 // FUNCTION: SHH 0x10414a50 ?Erase@?$TArray@UTInteractiveMeshEntry@@@@QAEXPAUTInteractiveMeshEntry@@0@Z
 	return finished;
 }
-
+// Starts the current state's first change whose time, distance or script condition is met.
 void IInteractiveMesh::CheckChangeStates(float elapsed) // FUNCTION: SHH 0x103af740
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -8255,7 +8255,7 @@ void IInteractiveMesh::CheckChangeStates(float elapsed) // FUNCTION: SHH 0x103af
 		}
 	}
 }
-
+// Keeps linked meshes' animations in step with the character's sequence or with the mesh's animation.
 void IInteractiveMesh::SyncLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103b0c40
 {
 	if (m_dLinkedMeshMap.Length() && m_dInternalLinkedMesh.Length())
@@ -8410,7 +8410,7 @@ void IInteractiveMesh::SyncLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103b0c
 		}
 	}
 }
-
+// Plays the change of state for an interruption until the mesh's and character's animations have ended.
 void IInteractiveMesh::InterruptionChangeState(float elapsed) // FUNCTION: SHH 0x103b1620
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -8668,8 +8668,8 @@ void IInteractiveMesh::InterruptionChangeState(float elapsed) // FUNCTION: SHH 0
 
 
 
-
-
+// Plays the animation of a change of state, with its sounds, effects, part changes and linked meshes. Moves on
+// to the finishing step when the animation ends, or at once if there is none.
 void IInteractiveMesh::ChangeState(float elapsed) // FUNCTION: SHH 0x103b2c80
 {
 	bool bDone = true;
@@ -8739,9 +8739,9 @@ void IInteractiveMesh::ChangeState(float elapsed) // FUNCTION: SHH 0x103b2c80
 
 
 
-
-
-
+// Switches to the type and state that the change leads to, sends the finish triggers and starts the sounds and
+// effects due after the last frame. The mesh is then ready for use again, or starts its next interaction by
+// itself if the change asks for that.
 void IInteractiveMesh::FinishChangeState() // FUNCTION: SHH 0x103b30f0
 {
 	m_bTriggerMeshOnly = false;
@@ -8799,7 +8799,7 @@ void IInteractiveMesh::FinishChangeState() // FUNCTION: SHH 0x103b30f0
 #include "Scene/RndCamera.hpp"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
-
+// Plays the current state's animation in a loop while the mesh is idle.
 void IInteractiveMesh::Active(float elapsed) // FUNCTION: SHH 0x103b33a0
 {
 	if (m_bHasAnim)
@@ -8834,7 +8834,7 @@ void IInteractiveMesh::Active(float elapsed) // FUNCTION: SHH 0x103b33a0
 	}
 }
 
-
+// Runs the interaction, linked meshes and texture scrolling; stops ticking once nothing is left to do.
 void IInteractiveMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x103b3630
 {
 	if (!m_pMesh->m_pModel.IsResourceValid())
@@ -8902,9 +8902,9 @@ void IInteractiveMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x103b3
 
 
 
-
-
-
+// Draws the debug overlay when the "interactivemesh" console variable is on: type, state, profiles, interaction
+// spots and the character's alignment. Sounds, effects and chunks show in red after an error, yellow while
+// waiting and green once played. The first call ever made switches the variable off.
 void IInteractiveMesh::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x103b3ae0
 {
 	static bool firstframebug = true;
@@ -9572,9 +9572,9 @@ void IInteractiveMesh::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 
 
 
 
-
-
-
+// Runs one step of whatever the mesh is doing: idling, changing state, interacting, being interrupted or
+// finishing. The finishing steps wait until the linked meshes' animations have ended. An inactive mesh does
+// nothing.
 void IInteractiveMesh::TickState(float elapsed) // FUNCTION: SHH 0x103b8f70
 {
 	switch (m_imsState)
@@ -9631,13 +9631,13 @@ void IInteractiveMesh::TickState(float elapsed) // FUNCTION: SHH 0x103b8f70
 
 
 
-
+// Breaks off the interaction and sets what the mesh does next: 0 rewinds its animation, 1 plays it to the end.
 void IInteractiveMesh::Interrupt(int mode) // FUNCTION: SHH 0x103b9140
 {
 	SetInterruptionMode(mode);
 	Interrupt();
 }
-
+// Breaks off the interaction, tells the character and sends the triggers. Ignored if already interrupting.
 void IInteractiveMesh::Interrupt() // FUNCTION: SHH 0x103b9170
 {
 // FUNCTION: SHH 0x10401830 ??0TInteractiveSound@@QAE@ABU0@@Z
@@ -9662,13 +9662,13 @@ void IInteractiveMesh::Interrupt() // FUNCTION: SHH 0x103b9170
 	TickState(0.0f);
 }
 
-
-
+// Sets what an interruption does to the mesh: 0 rewinds its animation, 1 plays it on to the end, 2 stops it. In
+// mode 2 the mesh stays in the interrupted state.
 void IInteractiveMesh::SetInterruptionMode(int mode) // FUNCTION: SHH 0x103b9250
 {
 	m_interruptionMode = mode;
 }
-
+// Follows the character to another sequence. Ignored if the character has no sequence of that name.
 void IInteractiveMesh::NotifyCharacterTrans(const char* SequenceName) // FUNCTION: SHH 0x103b9270
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(m_characterID, false));
@@ -9681,26 +9681,26 @@ void IInteractiveMesh::NotifyCharacterTrans(const char* SequenceName) // FUNCTIO
 // FUNCTION: SHH 0x104024d0 ??0TInteractiveAttachment@@QAE@ABU0@@Z
 	m_pSequence = pSequence;
 }
-
+// Forgets the character's sequence, so the character no longer counts as being in the interaction.
 void IInteractiveMesh::Finish() // FUNCTION: SHH 0x103b92d0
 {
 	m_pSequence = 0;
 }
-
+// Stops the sounds that belong to the current state.
 void IInteractiveMesh::StopStateSounds() // FUNCTION: SHH 0x103b92f0
 {
 	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
 	for (unsigned int i = 0, numi = m_dMeshStateSoundState.Length(); i < numi; ++i)
 		pSoundAPI->StopSound(m_dMeshStateSoundState[i].m_hSound, 0);
 }
-
+// Stops the sounds that belong to the change of state.
 void IInteractiveMesh::StopChangeStateSounds() // FUNCTION: SHH 0x103b9360
 {
 	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
 	for (unsigned int i = 0, numi = m_dChangeStateSoundState.Length(); i < numi; ++i)
 		pSoundAPI->StopSound(m_dChangeStateSoundState[i].m_hSound, 0);
 }
-
+// Starts the state's sounds when the player comes into range and stops them when the player leaves it.
 void IInteractiveMesh::CheckMeshStateSounds() // FUNCTION: SHH 0x103b93d0
 {
 	if (!m_pState->m_bContinueStateSoundsDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
@@ -9752,15 +9752,15 @@ void IInteractiveMesh::CheckMeshStateSounds() // FUNCTION: SHH 0x103b93d0
 	}
 }
 
-
-
+// Stops the sounds of the interaction itself. Sounds of the state, of linked meshes and of a change of state go
+// on.
 void IInteractiveMesh::StopAttachmentSounds() // FUNCTION: SHH 0x103b9840
 {
 	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
 	for (unsigned int i = 0, numi = m_dAttachmentSoundState.Length(); i < numi; ++i)
 		pSoundAPI->StopSound(m_dAttachmentSoundState[i].m_hSound, 0);
 }
-
+// Plays the change of state's sounds that fall between the two frames, each at most once and by chance.
 void IInteractiveMesh::CheckChangeStateSounds(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103b98b0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -9802,7 +9802,7 @@ void IInteractiveMesh::CheckChangeStateSounds(float BeginingFrame, float Endfram
 		}
 	}
 }
-
+// Shows or hides the model parts that the change of state switches between the two frames.
 void IInteractiveMesh::CheckChangeStateModifyMesh(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103b9c00
 {
 	if (!m_pChangeState)
@@ -9813,7 +9813,7 @@ void IInteractiveMesh::CheckChangeStateModifyMesh(float BeginingFrame, float End
 // FUNCTION: SHH 0x10404010 ??0TInteractiveAttachmentOverrideFeedback@@QAE@ABU0@@Z
 	ModfiyMeshParts(this, m_pChangeState->m_dMeshModify, LowFrame, HighFrame);
 }
-
+// Stops the sounds that belong to the linked meshes.
 void IInteractiveMesh::StopLinkedMeshSounds() // FUNCTION: SHH 0x103b9cb0
 {
 	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
@@ -9823,7 +9823,7 @@ void IInteractiveMesh::StopLinkedMeshSounds() // FUNCTION: SHH 0x103b9cb0
 			pSoundAPI->StopSound(m_ddLinkedMeshSoundState[i][j].m_hSound, 0);
 	}
 }
-
+// Stops the sounds of the interaction, the linked meshes, the change of state and the state.
 void IInteractiveMesh::StopAllSounds() // FUNCTION: SHH 0x103b9d70
 {
 	StopAttachmentSounds();
@@ -9831,7 +9831,7 @@ void IInteractiveMesh::StopAllSounds() // FUNCTION: SHH 0x103b9d70
 	StopChangeStateSounds();
 	StopStateSounds();
 }
-
+// Plays the linked meshes' sounds that fall between the two frames, each at most once and by chance.
 void IInteractiveMesh::CheckLinkedMeshSounds(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103b9da0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -9877,8 +9877,8 @@ void IInteractiveMesh::CheckLinkedMeshSounds(float BeginingFrame, float Endframe
 
 
 
-
-
+// Shows or hides the parts that the linked meshes' animations switch between the two frames. The parts are
+// looked up on this mesh's model, not on the linked mesh.
 void IInteractiveMesh::CheckLinkedMeshModifyMesh(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103ba1c0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -9887,7 +9887,7 @@ void IInteractiveMesh::CheckLinkedMeshModifyMesh(float BeginingFrame, float Endf
 	for (unsigned int i = 0; i < m_dInternalLinkedMesh.Length(); ++i)
 		ModfiyMeshParts(this, m_dInternalLinkedMesh.At(i).m_dMeshModify, LowFrame, HighFrame);
 }
-
+// Plays the interaction's sounds (or its failure's) due between the frames, at most once and by chance.
 void IInteractiveMesh::CheckAttachmentSounds(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103ba290
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -9949,7 +9949,7 @@ void IInteractiveMesh::CheckAttachmentSounds(float BeginingFrame, float Endframe
 
 
 
-
+// Tells the effects that belong to the current state to stop.
 void IInteractiveMesh::StopStateFX() // FUNCTION: SHH 0x103ba750
 {
 	for (unsigned int i = 0, numi = m_dMeshStateFXState.Length(); i < numi; ++i)
@@ -9959,7 +9959,7 @@ void IInteractiveMesh::StopStateFX() // FUNCTION: SHH 0x103ba750
 			playState.m_pFX->ProcEvent(TFXEvent(PEM_UNTRIGGER));
 	}
 }
-
+// Tells the effects that belong to the change of state to stop.
 void IInteractiveMesh::StopChangeStateFX() // FUNCTION: SHH 0x103ba7e0
 {
 	for (unsigned int i = 0, numi = m_dChangeStateFXState.Length(); i < numi; ++i)
@@ -9969,7 +9969,7 @@ void IInteractiveMesh::StopChangeStateFX() // FUNCTION: SHH 0x103ba7e0
 			playState.m_pFX->ProcEvent(TFXEvent(PEM_UNTRIGGER));
 	}
 }
-
+// Keeps the state's effects running and at their mount points, restarting any that have ended.
 void IInteractiveMesh::CheckMeshStateFX() // FUNCTION: SHH 0x103ba870
 {
 	if (!m_pState->m_bContinueStateFXDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
@@ -10006,7 +10006,7 @@ void IInteractiveMesh::CheckMeshStateFX() // FUNCTION: SHH 0x103ba870
 }
 
 
-
+// Tells the effects of the interaction itself to stop.
 void IInteractiveMesh::StopAttachmentFX() // FUNCTION: SHH 0x103baab0
 {
 	for (unsigned int i = 0, numi = m_dAttachmentFXState.Length(); i < numi; ++i)
@@ -10016,7 +10016,7 @@ void IInteractiveMesh::StopAttachmentFX() // FUNCTION: SHH 0x103baab0
 			playState.m_pFX->ProcEvent(TFXEvent(PEM_UNTRIGGER));
 	}
 }
-
+// Starts the change of state's effects due between the two frames and keeps them at their mount points.
 void IInteractiveMesh::CheckChangeStateFX(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bab40
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -10064,7 +10064,7 @@ void IInteractiveMesh::CheckChangeStateFX(float BeginingFrame, float Endframe) /
 	}
 }
 
-
+// Tells the effects that belong to the linked meshes to stop.
 void IInteractiveMesh::StopLinkedMeshFX() // FUNCTION: SHH 0x103bae70
 {
 	for (unsigned int i = 0, numi = m_ddLinkedMeshFXState.Length(); i < numi; ++i)
@@ -10077,7 +10077,7 @@ void IInteractiveMesh::StopLinkedMeshFX() // FUNCTION: SHH 0x103bae70
 		}
 	}
 }
-
+// Tells the effects of the interaction, linked meshes, change of state and state to stop.
 void IInteractiveMesh::StopAllFX() // FUNCTION: SHH 0x103baf60
 {
 	if (m_dAttachmentFXState.Length())
@@ -10146,7 +10146,7 @@ void IInteractiveMesh::StopAllFX() // FUNCTION: SHH 0x103baf60
 
 
 #include "IWoundManager.h"
-
+// Starts the linked meshes' effects due between the two frames and keeps them at their mount points.
 void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bafe0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -10205,7 +10205,7 @@ void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) //
 		}
 	}
 }
-
+// Starts the interaction's effects (or its failure's) due between the frames and keeps them in place.
 void IInteractiveMesh::CheckAttachmentFX(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bb4c0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -10270,7 +10270,7 @@ void IInteractiveMesh::CheckAttachmentFX(float BeginingFrame, float Endframe) //
 		}
 	}
 }
-
+// Has no effect: it would kill the state's chunks, but spawned chunks are never recorded.
 void IInteractiveMesh::StopStateChunks() // FUNCTION: SHH 0x103bb930
 {
 	for (unsigned int i = 0, numChunks = m_dMeshStateChunkState.Length(); i < numChunks; ++i)
@@ -10283,7 +10283,7 @@ void IInteractiveMesh::StopStateChunks() // FUNCTION: SHH 0x103bb930
 		}
 	}
 }
-
+// Has no effect: it would kill the change of state's chunks, but spawned chunks are never recorded.
 void IInteractiveMesh::StopChangeStateChunks() // FUNCTION: SHH 0x103bb9c0
 {
 	for (unsigned int i = 0, numChunks = m_dChangeStateChunkState.Length(); i < numChunks; ++i)
@@ -10296,7 +10296,7 @@ void IInteractiveMesh::StopChangeStateChunks() // FUNCTION: SHH 0x103bb9c0
 		}
 	}
 }
-
+// Spawns the chunk's pieces at the world origin, not at the mount; only the mount's rotation is used.
 void IInteractiveMesh::SetupChunk(TInteractivePlayState& ChunkState) // FUNCTION: SHH 0x103bba50
 {
 	TInteractiveChunk* pChunkTemplate = ChunkState.m_pChunkTemplate;
@@ -10354,7 +10354,7 @@ void IInteractiveMesh::SetupChunk(TInteractivePlayState& ChunkState) // FUNCTION
 		ChunkSystem::IChunkSystemManager::Instance()->ChunkSpawnEnd(chunk);
 	}
 }
-
+// Spawns all the state's chunks on each call, ignoring frame and chance; an interaction may suspend this.
 void IInteractiveMesh::CheckMeshStateChunks() // FUNCTION: SHH 0x103bc1c0
 {
 	if (!m_pState->m_bContinueStateChunksDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
@@ -10379,7 +10379,7 @@ void IInteractiveMesh::CheckMeshStateChunks() // FUNCTION: SHH 0x103bc1c0
 		}
 	}
 }
-
+// Has no effect: it would kill the interaction's chunks, but spawned chunks are never recorded.
 void IInteractiveMesh::StopAttachmentChunks() // FUNCTION: SHH 0x103bc2d0
 {
 	for (unsigned int i = 0, numChunks = m_dAttachmentChunkState.Length(); i < numChunks; ++i)
@@ -10392,7 +10392,7 @@ void IInteractiveMesh::StopAttachmentChunks() // FUNCTION: SHH 0x103bc2d0
 		}
 	}
 }
-
+// Spawns the change of state's chunks that fall between the two frames.
 void IInteractiveMesh::CheckChangeStateChunks(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bc360
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -10430,7 +10430,7 @@ void IInteractiveMesh::CheckChangeStateChunks(float BeginingFrame, float Endfram
 		}
 	}
 }
-
+// Has no effect: it would kill the linked meshes' chunks, but spawned chunks are never recorded.
 void IInteractiveMesh::StopLinkedMeshChunks() // FUNCTION: SHH 0x103bc540
 {
 	for (unsigned int i = 0, numi = m_ddLinkedMeshChunkState.Length(); i < numi; ++i)
@@ -10446,7 +10446,7 @@ void IInteractiveMesh::StopLinkedMeshChunks() // FUNCTION: SHH 0x103bc540
 		}
 	}
 }
-
+// Has no effect, because the four functions it calls find no recorded chunks to kill.
 void IInteractiveMesh::StopAllChunks() // FUNCTION: SHH 0x103bc630
 {
 	if (m_dAttachmentChunkState.Length())
@@ -10458,7 +10458,7 @@ void IInteractiveMesh::StopAllChunks() // FUNCTION: SHH 0x103bc630
 	if (m_dMeshStateChunkState.Length())
 		StopStateChunks();
 }
-
+// Spawns the linked meshes' chunks that fall between the two frames.
 void IInteractiveMesh::CheckLinkedMeshChunks(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bc6b0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -10496,7 +10496,7 @@ void IInteractiveMesh::CheckLinkedMeshChunks(float BeginingFrame, float Endframe
 		}
 	}
 }
-
+// Spawns the interaction's chunks, or those of its failed sequence, that fall between the two frames.
 void IInteractiveMesh::CheckAttachmentChunks(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bc900
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -10550,7 +10550,7 @@ void IInteractiveMesh::CheckAttachmentChunks(float BeginingFrame, float Endframe
 		}
 	}
 }
-
+// Shows or hides the model parts that the interaction, or its failure, switches between the two frames.
 void IInteractiveMesh::CheckAttachmentModifyMesh(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bcbc0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -10583,7 +10583,7 @@ void IInteractiveMesh::CheckAttachmentModifyMesh(float BeginingFrame, float Endf
 		}
 	}
 }
-
+// Plays the mesh along with the character's sequence; ends in success or failure once both are finished.
 void IInteractiveMesh::Interaction(float elapsed) // FUNCTION: SHH 0x103bcdc0
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -10943,9 +10943,9 @@ void IInteractiveMesh::Interaction(float elapsed) // FUNCTION: SHH 0x103bcdc0
 
 
 
-
-
-
+// Plays the mesh's animation after an interruption: in reverse in mode 0, on to its end in mode 1. Sounds,
+// effects and chunks go with it. Then, or at once in mode 2 or without an animation, the mesh enters the
+// interrupted state.
 void IInteractiveMesh::Interruption(float elapsed) // FUNCTION: SHH 0x103be9b0
 {
 	bool bDone = true;
@@ -11039,10 +11039,10 @@ void IInteractiveMesh::Interruption(float elapsed) // FUNCTION: SHH 0x103be9b0
 
 
 
-
-
-
-
+// Ends a successful interaction: shows the player the success text, sends the finish triggers, uses up one of
+// the allowed uses and switches to the type and state that follow. The character is released. The mesh may then
+// start its next interaction by itself, and the character is handed to the next mesh in the chain if there is
+// one.
 void IInteractiveMesh::FinishSuccess() // FUNCTION: SHH 0x103beee0
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -11156,8 +11156,8 @@ void IInteractiveMesh::FinishSuccess() // FUNCTION: SHH 0x103beee0
 
 
 
-
-
+// Settles the item requirements after an attempt, as a success or as a failure. Does nothing if the interaction
+// was interrupted.
 void IInteractiveMesh::HandleRequirements() // FUNCTION: SHH 0x103bf4b0
 {
 	if (!m_bHasBeenInterrupted)
@@ -11168,7 +11168,7 @@ void IInteractiveMesh::HandleRequirements() // FUNCTION: SHH 0x103bf4b0
 			HandleFailedRequirements();
 	}
 }
-
+// Gives the reward items, takes away the items to be used up and drops requirements set to apply once.
 void IInteractiveMesh::HandleSuccessRequirements() // FUNCTION: SHH 0x103bf4f0
 {
 	ICharacter* pChar = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -11276,9 +11276,9 @@ void IInteractiveMesh::HandleSuccessRequirements() // FUNCTION: SHH 0x103bf4f0
 
 
 
-
-
-
+// Ends a failed attempt: tells the player what was missing, sends the finish triggers and releases the
+// character. The type and state change only if the failed sequence names a new type; a new state alone is
+// ignored. The mesh may start its next interaction by itself.
 void IInteractiveMesh::FinishFailed() // FUNCTION: SHH 0x103bff90
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -11403,9 +11403,9 @@ void IInteractiveMesh::FinishFailed() // FUNCTION: SHH 0x103bff90
 
 
 
-
-
-
+// Takes away items and drops requirements as set for a failed attempt, and re-equips the item held before if
+// asked to. The failed items are not given out: the loop counts them, but hands out the entries of the success
+// list.
 void IInteractiveMesh::HandleFailedRequirements() // FUNCTION: SHH 0x103c0840
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -11668,7 +11668,7 @@ void IInteractiveMesh::HandleFailedRequirements() // FUNCTION: SHH 0x103c0840
 
 
 #include "GWatchState.h"
-
+// Ends an interruption: releases the character, sends triggers, sets the state for a finish or a rewind.
 void IInteractiveMesh::FinishInterrupted() // FUNCTION: SHH 0x103c12f0
 {
 	m_bTriggerMeshOnly = false;
@@ -11880,7 +11880,7 @@ void IInteractiveMesh::FinishInterrupted() // FUNCTION: SHH 0x103c12f0
 // FUNCTION: SHH 0x103e1890 ??$XML_ElementList@UTInteractiveChangeState@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveChangeState@@@@H@Z
 	TickState(0.0f);
 }
-
+// Lists the interaction state for the debug watch. "PLAY FORWARD" really shows the play-backward flag.
 bool IInteractiveMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x103c2870
 {
 	IMesh::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -12059,12 +12059,12 @@ bool IInteractiveMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int
 // FUNCTION: SHH 0x103e41e0 ??$XML_Element@UTInteractiveRequiredItem@@@TXMLPropertyFormatter@@QAEXPBDAAUTInteractiveRequiredItem@@00@Z
 	return true;
 }
-
+// Returns the current type's settings for use by NPCs. The mesh must have a valid type.
 const TInteractiveMeshNPCSettings& IInteractiveMesh::GetNPCSettings() const // FUNCTION: SHH 0x103c3530
 {
 	return m_pType->m_NPCSettings;
 }
-
+// Blocks or frees the navigation mesh here; on first init, also marks path edges as up-only or down-only.
 void IInteractiveMesh::UpdateNavmeshState(bool bFirstInit) // FUNCTION: SHH 0x103c3550
 {
 	if (!TNavMesh::GetSingleton())
@@ -12133,13 +12133,13 @@ void IInteractiveMesh::UpdateNavmeshState(bool bFirstInit) // FUNCTION: SHH 0x10
 		}
 	}
 }
-
+// Starts with every action switched off, and with no mesh or character chosen.
 IInteractiveMeshTrigger::IInteractiveMeshTrigger() : m_pIMS(0), m_bActivateObject(false), m_bDeactivateObject(false), m_bActivatePhysics(false), m_bDeactivatePhysics(false), m_bAllowPlayerUse(false), m_bDisallowPlayerUse(false), m_bAllowNPCUse(false), m_bDisallowNPCUse(false), m_bInterrupt(false), m_bTriggerMeshOnly(false), m_pChar(0) // FUNCTION: SHH 0x103c3ae0
 {
 	m_idsChangeType = TIDStringLiteral("None");
 	m_idsChangeState = TIDStringLiteral("None");
 }
-
+// Exposes the mesh to control and the actions: enable, permit, interrupt, change state or force its use.
 void IInteractiveMeshTrigger::Prop_Serialize() // FUNCTION: SHH 0x103c3cb0
 {
 	Parent::Prop_Serialize();
@@ -12165,7 +12165,7 @@ void IInteractiveMeshTrigger::Prop_Serialize() // FUNCTION: SHH 0x103c3cb0
 	GetClassScriptDef()->Prop_AddDataDrpIDStr("AttachmentPoint", m_idsAttachmentName, 0, m_dAttachmentNames)->SetHelpText("Select the State Attachment")->SetHelpText("This is the name of the attachment point you want to use. This is how we distinguish which interaction is used. This is usually just attachmentPoint1 or 2. Ask the scripter which one to use.");
 	GetClassScriptDef()->Prop_AddBool("TriggerMeshOnly", m_bTriggerMeshOnly, 0)->SetHelpText("Set to true if you only want to trigger the mesh and not the player to use it.");
 }
-
+// Refills the type, state and attachment lists from the linked mesh; draws links to it and the character.
 void IInteractiveMeshTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x103c41f0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -12259,12 +12259,12 @@ void IInteractiveMeshTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dL
 	if (m_pChar)
 		dList.Add(new TInstRenderDataLink(this, m_pChar, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
 }
-
+// Names the icon the level editor draws for this trigger.
 const char* IInteractiveMeshTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x103c5210
 {
 	return "interactivemeshtrigger";
 }
-
+// Preloads the assets of the mesh type this trigger switches to, if a mesh is linked.
 void IInteractiveMeshTrigger::PreCache() // FUNCTION: SHH 0x103c5220
 {
 // FUNCTION: SHH 0x103dfb60 ?OnHeapSwitch@?$TArray@UTAIPathNode@@@@UAEXXZ
@@ -12285,13 +12285,13 @@ void IInteractiveMeshTrigger::PreCache() // FUNCTION: SHH 0x103c5220
 		pType->PreCache(m_pIMS, false);
 	}
 }
-
+// Does nothing beyond the base class setup.
 bool IInteractiveMeshTrigger::Init() // FUNCTION: SHH 0x103c53c0
 {
 	bool bRet = Parent::Init();
 	return bRet;
 }
-
+// Prepares the mesh type this trigger switches to. Warns when no mesh is linked or the type is unknown.
 void IInteractiveMeshTrigger::InitInLevel() // FUNCTION: SHH 0x103c53e0
 {
 	if (!m_pIMS)
@@ -12323,7 +12323,7 @@ void IInteractiveMeshTrigger::InitInLevel() // FUNCTION: SHH 0x103c53e0
 		pType->Init(m_pIMS, false);
 	}
 }
-
+// Applies the chosen changes to the linked mesh. A new type only takes effect if a new state is set as well.
 void IInteractiveMeshTrigger::Trigger() // FUNCTION: SHH 0x103c5a80
 {
 	IObject::Trigger();
@@ -12385,7 +12385,7 @@ void IInteractiveMeshTrigger::Trigger() // FUNCTION: SHH 0x103c5a80
 			pChar->ExecuteScript(TIDStringLiteral("CallBlendFromCommittedState"), 0.0f, 0);
 	}
 }
-
+// Registers the scripts this mesh's type needs, or those of all its group's types when set to load them all.
 void IInteractiveMesh::ScriptBind(TScriptBindInstanceCounter* pBind) // FUNCTION: SHH 0x103c65a0
 {
 	TInteractiveMeshManager* pMgr = TInteractiveMeshManager::GetSingleton();
@@ -12420,7 +12420,7 @@ void IInteractiveMesh::ScriptBind(TScriptBindInstanceCounter* pBind) // FUNCTION
 }
 
 
-
+// Loads or saves the object, then registers the scripts its mesh type needs if script use is being counted.
 void IInteractiveMesh::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x103c6a20
 {
 	IObject::Serialize(aArchive);
@@ -12431,7 +12431,7 @@ void IInteractiveMesh::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x103c6a20
 		ScriptBind(pCounter);
 }
 
-
+// Registers the scripts needed by the mesh type this trigger switches to, so that the level load includes them.
 void IInteractiveMeshTrigger::ScriptBind() // FUNCTION: SHH 0x103c6a60
 {
 	if (m_pIMS)
@@ -14387,7 +14387,7 @@ void IInteractiveMeshTrigger::ScriptBind() // FUNCTION: SHH 0x103c6a60
 
 
 
-
+// Creates an editor text label from a plain C string, placed at the object's origin plus a 2D offset.
 inline TInstRenderData3DText::TInstRenderData3DText(const char* strText, const TVector2& vOffset) // FUNCTION: SHH 0x103d80d0
 	: TInstRenderData(RENDER_DEFAULT), m_strText(strText), m_vPosition(0.0f, 0.0f, 0.0f), m_vOffset(vOffset)
 {

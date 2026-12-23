@@ -13,9 +13,9 @@ TRndUIAgent::~TRndUIAgent() // FUNCTION: SHH 0x1113f8a0
 {
 }
 
-
-
-
+// Draws the interface objects once for every camera in the input list, all of them in the translucent pass. The
+// debug modes that hide opaque or translucent objects are switched off meanwhile, so the interface stays
+// visible.
 void TRndUIAgent::Execute() // FUNCTION: SHH 0x1113f930
 {
 	TRndSceneLink* camera = m_pInputLists[0]->m_cameraList.GetHead();

@@ -46,7 +46,7 @@ void TFootstepManager::TFootstepRules::XML_Serialize(TXMLPropertyFormatter& f) /
 }
 
 
-
+// Loads the effects of all rule sets through the given manager. Does nothing after the first call.
 void TFootstepManager::TFootstepRules::Init(TFootstepManager* pManager) // FUNCTION: SHH 0x10593d50
 {
 	if (m_initialized)
@@ -58,7 +58,7 @@ void TFootstepManager::TFootstepRules::Init(TFootstepManager* pManager) // FUNCT
 
 }
 
-
+// Reads the rules and the materials they apply to, then drops rules made for another platform.
 void TFootstepManager::TFootstepRules::TRuleSet::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10593db0
 {
 
@@ -85,15 +85,15 @@ void TFootstepManager::TFootstepRules::TRuleSet::XML_Serialize(TXMLPropertyForma
 
 
 
-
+// Loads the effects of every rule in the set.
 void TFootstepManager::TFootstepRules::TRuleSet::Init(TFootstepManager* pManager) // FUNCTION: SHH 0x10593ec0
 {
 	for (int i = 0; i < m_rules.Length(); ++i)
 		m_rules.At(i).Init(pManager);
 }
 
-
-
+// Returns the first rule that fits the footstep type and option, or null. A rule without a type or option fits
+// any.
 TFootstepManager::TFootstepRules::TRuleSet::TRule* TFootstepManager::TFootstepRules::TRuleSet::FindMatch(const char* footstepType, const char* option) // FUNCTION: SHH 0x10593f10
 {
 	for (int i = 0; i < m_rules.Length(); ++i)
@@ -125,7 +125,7 @@ void TFootstepManager::TFootstepRules::TRuleSet::TRule::XML_Serialize(TXMLProper
 
 
 
-
+// Replaces the rule's effect ID with a loaded effect handle.
 void TFootstepManager::TFootstepRules::TRuleSet::TRule::Init(TFootstepManager* pManager) // FUNCTION: SHH 0x10594120
 {
 	if (!m_fxId.IsEmpty())
@@ -136,7 +136,7 @@ void TFootstepManager::TFootstepRules::TRuleSet::TRule::Init(TFootstepManager* p
 }
 
 
-
+// Reads the name of one surface material that the rule set applies to.
 void TFootstepManager::TFootstepRules::TRuleSet::TMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105941d0 // The XML attribute call is missing retail's formatter temporary.
 {
 	f.XML_Attr("Name", mName);
@@ -145,7 +145,7 @@ void TFootstepManager::TFootstepRules::TRuleSet::TMaterial::XML_Serialize(TXMLPr
 
 
 
-
+// Precaches the common footstep rules, in binary form if binary XML is enabled.
 void TFootstepManager::PreCache() // FUNCTION: SHH 0x10594200
 {
 	TFileName footstepFile(COMMON_FOOTSTEP_RULE_FILE, LOWERCASE);
@@ -154,7 +154,7 @@ void TFootstepManager::PreCache() // FUNCTION: SHH 0x10594200
 	else
 		IStandard->base.pIF->pRes->PreCache(footstepFile, RESOURCETYPE_FOOTSTEP_RULES, 0);
 }
-
+// Loads the common footstep rules, plus the custom rule file if one is named, and spawns their effects.
 TFootstepManager::TFootstepManager(IObject* pParent, const TString& customRuleSetFile) // FUNCTION: SHH 0x105942a0
 	: m_pParent(pParent)
 	, m_pRules(NULL)
@@ -199,7 +199,7 @@ TFootstepManager::TFootstepManager(IObject* pParent, const TString& customRuleSe
 	if (m_pRules.IsPtrValid())
 		m_pRules->Init(this);
 }
-
+// Releases the effects it spawned and unlocks the rule files.
 TFootstepManager::~TFootstepManager() // FUNCTION: SHH 0x10594880
 {
 	for (int i = 0; i < m_fxList.Length(); ++i)
@@ -213,7 +213,7 @@ TFootstepManager::~TFootstepManager() // FUNCTION: SHH 0x10594880
 	if (m_pCustomRules.IsPtrValid())
 		IEngine()->Res()->Unlock(m_pCustomRules.m_pResBase, false, false);
 }
-
+// Triggers the effect at the character's bone, or else at the parent object. Does nothing while disabled.
 void TFootstepManager::PlayEffect(TFXHandle* pHandle, const TIDString& boneName) // FUNCTION: SHH 0x10594a20
 {
 	if (m_bEnabledHACK)
@@ -332,8 +332,8 @@ void TFootstepManager::PlayEffect(TFXHandle* pHandle, const TIDString& boneName)
 
 
 
-
-
+// Returns the effect handle for this ID and spawns it on first use; returns null if that fails. The manager
+// releases the handle when it is destroyed.
 TFXHandle* TFootstepManager::CacheFX(TFootstepManager::TFootstepRules::TRuleSet::TRule* pRule, const TIDString& id) // FUNCTION: SHH 0x10594b90
 {
 	unsigned int key = static_cast<unsigned int>(id.ToUlong());
@@ -351,7 +351,7 @@ TFXHandle* TFootstepManager::CacheFX(TFootstepManager::TFootstepRules::TRuleSet:
 	return 0;
 }
 
-
+// Plays the sound and effect that the rules give for this surface. Volume, range and pitch are ignored.
 void TFootstepManager::Play(const TIDString& materialName, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range, const float pitch) // FUNCTION: SHH 0x10594c30 // The resource accessors reserve a different frame for the two lookups.
 {
 	if (m_bEnabledHACK)
@@ -373,8 +373,8 @@ void TFootstepManager::Play(const TIDString& materialName, const char* footstepT
 	}
 }
 
-
-
+// Triggers the effect that the rules give for this surface, once. Despite the name, nothing loops and no sound
+// is played; the ID, volume and range are ignored.
 void TFootstepManager::PlayLooping(const char* id, const TIDString& materialName, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range) // FUNCTION: SHH 0x10594de0 // The resource accessors reserve a different frame for the two lookups.
 {
 
@@ -403,7 +403,7 @@ void TFootstepManager::PlayLooping(const char* id, const TIDString& materialName
 		PlayEffect(effect.m_pFX, boneName);
 	}
 }
-
+// Does nothing; looping footsteps are never started.
 void TFootstepManager::StopLooping(const char* id) // FUNCTION: SHH 0x10594f20
 {
 }
@@ -413,8 +413,8 @@ void TFootstepManager::StopLooping(const char* id) // FUNCTION: SHH 0x10594f20
 
 
 
-
-
+// Finds the sound and effect for this surface, footstep type and option. Returns false if no rule fits; there
+// is no fallback to the "Default" rule set.
 bool TFootstepManager::TFootstepRules::FindMatch(TFootstepEffect& effect, const TIDString& materialName, const char* footstepType, const char* option) // FUNCTION: SHH 0x10594f30
 {
 	for (int i = 0; i < m_ruleSets.Length(); ++i)
@@ -474,8 +474,8 @@ bool TFootstepManager::TFootstepRules::FindMatch(TFootstepEffect& effect, const 
 
 
 
-
-
+// Resource loader for footstep rules in XML form. Returns null if the file cannot be read, and an empty set of
+// rules if it does not exist in that form.
 void* TFootstepManager::ResourceSerialize(TArchive& archive, int archiveLength, const TFileName& filename, void* pAppData) // FUNCTION: SHH 0x10594fc0
 {
 	TFootstepRules* pData = new TFootstepRules();
@@ -492,7 +492,7 @@ void* TFootstepManager::ResourceSerialize(TArchive& archive, int archiveLength, 
 
 	return pData;
 }
-
+// Loads footstep rules in binary form: null on error, no rules if there is no binary file.
 void* TFootstepManager::ResourceBinarySerialize(TArchive& archive, int archiveLength, const TFileName& filename, void* pAppData) // FUNCTION: SHH 0x10595180
 {
 	TFootstepRules* pData = new TFootstepRules();
@@ -510,7 +510,7 @@ void* TFootstepManager::ResourceBinarySerialize(TArchive& archive, int archiveLe
 
 	return pData;
 }
-
+// Frees footstep rules that one of the two resource loaders created.
 void TFootstepManager::ResourceFree(void* pData) // FUNCTION: SHH 0x10595370
 {
 	delete static_cast<TFootstepRules*>(pData);

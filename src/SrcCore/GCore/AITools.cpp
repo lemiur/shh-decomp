@@ -58,7 +58,7 @@ unsigned int TAITools::m_nNumWorldStateProps = 0;
 
 
 
-
+// Returns a 30-bit hash of a name, which serves as the ID of the sets in the AI database. Case matters.
 unsigned int TAITools::GetStringHash(const char* pString) // FUNCTION: SHH 0x106120c0
 {
 
@@ -101,7 +101,7 @@ unsigned int TAITools::GetStringHash(const char* pString) // FUNCTION: SHH 0x106
 
 
 
-
+// Returns the time on the AI clock in seconds, never less than 0.
 float TAITools::GetElapsedTime() // FUNCTION: SHH 0x10612130
 {
 
@@ -133,7 +133,7 @@ float TAITools::GetLastDelta() // FUNCTION: SHH 0x10612160
 
 
 
-
+// Finds an AI action by its name, ignoring case. The game is asked about names that the engine doesn't know.
 EAIActionType TAITools::ActionNameToEnum(const char* string) // FUNCTION: SHH 0x10612190
 {
 	int i = 0;
@@ -150,7 +150,7 @@ EAIActionType TAITools::ActionNameToEnum(const char* string) // FUNCTION: SHH 0x
 
 
 
-
+// Returns the name of an AI action; the game supplies the names of its own actions.
 const char* TAITools::ActionNameFromEnum(EAIActionType eAction) // FUNCTION: SHH 0x10612200
 {
 	if (eAction >= 0 && eAction < ACTIONTYPE_MAX_CORE) return s_actionTypeNames[eAction];
@@ -164,7 +164,7 @@ const char* TAITools::ActionNameFromEnum(EAIActionType eAction) // FUNCTION: SHH
 
 
 
-
+// Finds a goal type by its name, ignoring case. The game is asked about names that the engine doesn't know.
 EAIGoalType TAITools::GoalTypeNameToEnum(const char* string) // FUNCTION: SHH 0x10612240
 {
 	int i = 0;
@@ -181,7 +181,7 @@ EAIGoalType TAITools::GoalTypeNameToEnum(const char* string) // FUNCTION: SHH 0x
 
 
 
-
+// Returns the name of a goal type; the game supplies the names of its own goals.
 const char* TAITools::GoalTypeNameFromEnum(EAIGoalType eGoal) // FUNCTION: SHH 0x106122b0
 {
 	if (eGoal >= 0 && eGoal < GOALTYPE_MAX_CORE) return s_goalTypeNames[eGoal];
@@ -196,7 +196,7 @@ const char* TAITools::GoalTypeNameFromEnum(EAIGoalType eGoal) // FUNCTION: SHH 0
 
 
 
-
+// Finds an awareness level (such as "Suspicious") by its name, ignoring case; AWARE_INVALID if there is none.
 EAIAwareness TAITools::AwarenessNameToEnum(const char* string) // FUNCTION: SHH 0x106122f0
 {
 	int i = 0;
@@ -213,7 +213,7 @@ EAIAwareness TAITools::AwarenessNameToEnum(const char* string) // FUNCTION: SHH 
 
 
 
-
+// Returns the name of an awareness level, or an empty string for an invalid one.
 const char* TAITools::AwarenessNameFromEnum(EAIAwareness eAwareness) // FUNCTION: SHH 0x10612340
 {
 	if (eAwareness >= AWARE_None && eAwareness != AWARE_INVALID)
@@ -228,7 +228,7 @@ const char* TAITools::AwarenessNameFromEnum(EAIAwareness eAwareness) // FUNCTION
 
 
 
-
+// Finds a sensor type by its name, ignoring case. The game is asked about names that the engine doesn't know.
 EAISensorType TAITools::SensorTypeNameToEnum(const char* string) // FUNCTION: SHH 0x10612370
 {
 	int i = 0;
@@ -246,7 +246,7 @@ EAISensorType TAITools::SensorTypeNameToEnum(const char* string) // FUNCTION: SH
 
 
 
-
+// Returns the name of a sensor type; the game supplies the names of its own sensors.
 const char* TAITools::SensorTypeNameFromEnum(EAISensorType eSensor) // FUNCTION: SHH 0x106123e0
 {
 	if (eSensor >= 0 && eSensor < SENSORTYPE_MAX_CORE) return s_sensorTypeNames[eSensor];
@@ -261,7 +261,7 @@ const char* TAITools::SensorTypeNameFromEnum(EAISensorType eSensor) // FUNCTION:
 
 
 
-
+// Finds a state status by its name, ignoring case; STATESTATUS_INVALID if there is none.
 EAIStateStatus TAITools::StateStatusNameToEnum(const char* string) // FUNCTION: SHH 0x10612420
 {
 	int i = 0;
@@ -279,7 +279,7 @@ EAIStateStatus TAITools::StateStatusNameToEnum(const char* string) // FUNCTION: 
 
 
 
-
+// Returns the name of a state status, or an empty string if it is out of range.
 const char* TAITools::StateStatusNameFromEnum(EAIStateStatus eStateStatus) // FUNCTION: SHH 0x10612470
 {
 	if (eStateStatus >= STATESTATUS_Ready && eStateStatus < STATESTATUS_MAX_CORE)
@@ -293,8 +293,8 @@ const char* TAITools::StateStatusNameFromEnum(EAIStateStatus eStateStatus) // FU
 
 
 
-
-
+// Finds an AI state by its name, ignoring case; STATE_INVALID if there is none, as the game adds no states of
+// its own.
 EAIState TAITools::StateNameToEnum(const char* string) // FUNCTION: SHH 0x106124a0
 {
 	int i = 0;
@@ -312,7 +312,7 @@ EAIState TAITools::StateNameToEnum(const char* string) // FUNCTION: SHH 0x106124
 
 
 
-
+// Returns the name of an AI state, or an empty string for a number that the engine doesn't know.
 const char* TAITools::StateNameFromEnum(EAIState eState) // FUNCTION: SHH 0x10612510
 {
 	if (eState >= 0 && eState < STATE_MAX_CORE) return s_stateNames[eState];
@@ -326,7 +326,7 @@ const char* TAITools::StateNameFromEnum(EAIState eState) // FUNCTION: SHH 0x1061
 
 
 
-
+// Finds a hint type by its name, ignoring case, and returns its flag bit; HINTTYPE_INVALID if there is none.
 EAIHintType TAITools::HintTypeNameToEnum(const char* string) // FUNCTION: SHH 0x10612550
 {
 	int i = 0;
@@ -345,7 +345,7 @@ EAIHintType TAITools::HintTypeNameToEnum(const char* string) // FUNCTION: SHH 0x
 
 
 
-
+// Returns the name of a hint type. Only a single flag has a name; combinations give an empty string.
 const char* TAITools::HintTypeNameFromEnum(EAIHintType eHintType) // FUNCTION: SHH 0x106125b0
 {
 	int i = 0;
@@ -363,7 +363,7 @@ const char* TAITools::HintTypeNameFromEnum(EAIHintType eHintType) // FUNCTION: S
 
 
 
-
+// Finds a sense by its name, ignoring case, and returns its flag bit; SENSETYPE_INVALID if there is none.
 EAISenseType TAITools::SenseTypeToEnum(const char* string) // FUNCTION: SHH 0x10612600
 {
 	int i = 0;
@@ -380,7 +380,7 @@ EAISenseType TAITools::SenseTypeToEnum(const char* string) // FUNCTION: SHH 0x10
 
 
 
-
+// Returns the name of a single sense flag, or an empty string.
 const char* TAITools::SenseTypeFromEnum(EAISenseType eSenseType) // FUNCTION: SHH 0x10612660
 {
 	int i = 0;
@@ -397,8 +397,8 @@ const char* TAITools::SenseTypeFromEnum(EAISenseType eSenseType) // FUNCTION: SH
 
 
 
-
-
+// Finds a stimulus type by its name, ignoring case, and returns its flag bit. The game is asked about names
+// that the engine doesn't know.
 EAIStimulusType TAITools::StimulusNameToEnum(const char* string) // FUNCTION: SHH 0x106126b0
 {
 	int i = 0;
@@ -411,7 +411,7 @@ EAIStimulusType TAITools::StimulusNameToEnum(const char* string) // FUNCTION: SH
 
 	return TGCoreInterface::GetGCoreInterface()->AI_StimulusStringToEnum(string);
 }
-
+// Returns the name of a single stimulus flag; the game is asked about flags the engine doesn't know.
 const char* TAITools::StimulusNameFromEnum(EAIStimulusType eStimType) // FUNCTION: SHH 0x10612720
 {
 	int i = 0;
@@ -429,7 +429,7 @@ const char* TAITools::StimulusNameFromEnum(EAIStimulusType eStimType) // FUNCTIO
 
 
 
-
+// Finds a navigation status by its name, ignoring case; an unknown name counts as NAV_Unset.
 EAINavStatus TAITools::NavStatusNameToEnum(const char* string) // FUNCTION: SHH 0x10612790
 {
 	int i = 0;
@@ -446,7 +446,7 @@ EAINavStatus TAITools::NavStatusNameToEnum(const char* string) // FUNCTION: SHH 
 
 
 
-
+// Returns the name of a navigation status, or an empty string if it is out of range.
 const char* TAITools::NavStatusNameFromEnum(EAINavStatus eNavStatus) // FUNCTION: SHH 0x106127e0
 {
 	if (eNavStatus >= NAV_Unset && eNavStatus < NAV_Count)
@@ -461,7 +461,7 @@ const char* TAITools::NavStatusNameFromEnum(EAINavStatus eNavStatus) // FUNCTION
 
 
 
-
+// Finds a navigation mode by its name, ignoring case; an unknown name counts as NAVMODE_None.
 EAINavMode TAITools::NavModeNameToEnum(const char* string) // FUNCTION: SHH 0x10612810
 {
 	int i = 0;
@@ -477,8 +477,8 @@ EAINavMode TAITools::NavModeNameToEnum(const char* string) // FUNCTION: SHH 0x10
 
 
 
-
-
+// Returns the name of a navigation mode, or an empty string if it is out of range. The upper limit is taken
+// from the status list, so the value just past the last mode gives NULL.
 const char* TAITools::NavModeNameFromEnum(EAINavMode eNavMode) // FUNCTION: SHH 0x10612860
 {
 	if (eNavMode >= NAVMODE_None && eNavMode < NAV_Count)
@@ -493,7 +493,7 @@ const char* TAITools::NavModeNameFromEnum(EAINavMode eNavMode) // FUNCTION: SHH 
 
 
 
-
+// Finds a stance (like, neutral, hate) by its name, ignoring case; STANCE_INVALID if there is none.
 EAIStance TAITools::StanceNameToEnum(const char* string) // FUNCTION: SHH 0x10612890
 {
 	int i = 0;
@@ -510,7 +510,7 @@ EAIStance TAITools::StanceNameToEnum(const char* string) // FUNCTION: SHH 0x1061
 
 
 
-
+// Returns the name of a stance, or an empty string for an invalid one.
 const char* TAITools::StanceNameFromEnum(EAIStance eStance) // FUNCTION: SHH 0x106128e0
 {
 	if (eStance >= STANCE_Like && eStance != STANCE_INVALID)
@@ -524,8 +524,8 @@ const char* TAITools::StanceNameFromEnum(EAIStance eStance) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Finds a character class by its name, ignoring case. The game is asked about names that the engine doesn't
+// know.
 EAICharClass TAITools::CharClassNameToEnum(const char* characterClassName) // FUNCTION: SHH 0x10612910
 {
 
@@ -542,7 +542,7 @@ EAICharClass TAITools::CharClassNameToEnum(const char* characterClassName) // FU
 
 
 
-
+// Returns the name of a character class; the game supplies the names of its own classes.
 const char* TAITools::CharClassNameFromEnum(EAICharClass eCharClass) // FUNCTION: SHH 0x10612980
 {
 
@@ -559,7 +559,7 @@ const char* TAITools::CharClassNameFromEnum(EAICharClass eCharClass) // FUNCTION
 
 
 
-
+// Finds a squad activity by its name, ignoring case; ACTIVITYTYPE_INVALID if there is none.
 EAIActivityType TAITools::ActivityNameToEnum(const char* string) // FUNCTION: SHH 0x106129e0
 {
 	int i = 0;
@@ -576,7 +576,7 @@ EAIActivityType TAITools::ActivityNameToEnum(const char* string) // FUNCTION: SH
 
 
 
-
+// Returns the name of a squad activity, or an empty string for a number that the engine doesn't know.
 const char* TAITools::ActivityNameFromEnum(EAIActivityType eActivity) // FUNCTION: SHH 0x10612a50
 {
 	if (eActivity >= 0 && eActivity < ACTIVITYTYPE_MAX_CORE) return s_activityTypeNames[eActivity];
@@ -591,7 +591,7 @@ const char* TAITools::ActivityNameFromEnum(EAIActivityType eActivity) // FUNCTIO
 
 
 
-
+// Finds a cover flag by its name, ignoring case, and returns its bit; COVERFLAG_INVALID if there is none.
 EAICoverFlag TAITools::CoverFlagNameToEnum(const char* string) // FUNCTION: SHH 0x10612a90
 {
 	int i = 0;
@@ -606,7 +606,7 @@ EAICoverFlag TAITools::CoverFlagNameToEnum(const char* string) // FUNCTION: SHH 
 
 
 
-
+// Returns the name of a single cover flag, or an empty string.
 const char* TAITools::CoverFlagNameFromEnum(EAICoverFlag eCoverFlag) // FUNCTION: SHH 0x10612af0
 {
 
@@ -618,7 +618,7 @@ const char* TAITools::CoverFlagNameFromEnum(EAICoverFlag eCoverFlag) // FUNCTION
 
 	return "";
 }
-
+// Finds a path type by its name, ignoring case; an unknown name counts as PATHTYPE_Standard.
 EAIPathType TAITools::PathTypeNameToEnum(const char* string) // FUNCTION: SHH 0x10612b40
 {
 	int i = 0;
@@ -631,7 +631,7 @@ EAIPathType TAITools::PathTypeNameToEnum(const char* string) // FUNCTION: SHH 0x
 
 	return PATHTYPE_Standard;
 }
-
+// Returns the name of a path type, or an empty string if there is none.
 const char* TAITools::PathTypeNameFromEnum(EAIPathType ePathType) // FUNCTION: SHH 0x10612b90
 {
 	int i = 0;
@@ -644,7 +644,7 @@ const char* TAITools::PathTypeNameFromEnum(EAIPathType ePathType) // FUNCTION: S
 
 	return "";
 }
-
+// Finds an attack quadrant by its name, ignoring case; QUADRANT_INVALID if there is none.
 EAIAttackQuadrant TAITools::QuadrantNameToEnum(const char* string) // FUNCTION: SHH 0x10612be0
 {
 	int i = 0;
@@ -657,7 +657,7 @@ EAIAttackQuadrant TAITools::QuadrantNameToEnum(const char* string) // FUNCTION: 
 
 	return QUADRANT_INVALID;
 }
-
+// Returns the name of an attack quadrant, or an empty string if there is none.
 const char* TAITools::QuadrantTypeFromEnum(EAIAttackQuadrant eQuadrant) // FUNCTION: SHH 0x10612c30
 {
 	int i = 0;
@@ -670,7 +670,7 @@ const char* TAITools::QuadrantTypeFromEnum(EAIAttackQuadrant eQuadrant) // FUNCT
 
 	return "";
 }
-
+// Finds a movement controller by its name, ignoring case; the game is asked about unknown names.
 EAIMovementController TAITools::MovementControllerNameToEnum(const char* string) // FUNCTION: SHH 0x10612c80
 {
 	int i = 0;
@@ -683,7 +683,7 @@ EAIMovementController TAITools::MovementControllerNameToEnum(const char* string)
 
 	return TGCoreInterface::GetGCoreInterface()->AI_MovementControllerStringToEnum(string);
 }
-
+// Returns the name of a movement controller; the game supplies the names of its own ones.
 const char* TAITools::MovementControllerNameFromEnum(EAIMovementController eController) // FUNCTION: SHH 0x10612cf0
 {
 	int i = 0;
@@ -705,8 +705,8 @@ const char* TAITools::MovementControllerNameFromEnum(EAIMovementController eCont
 
 
 
-
-
+// Returns true if the object no longer exists, is a character without health, or is another kind of object that
+// is ghosted. A character that is waiting for deletion only counts once its health is gone.
 bool TAITools::ObjectIsDead(unsigned int hObject) // FUNCTION: SHH 0x10612d50
 {
 	if (!hObject)
@@ -740,7 +740,7 @@ bool TAITools::ObjectIsDead(unsigned int hObject) // FUNCTION: SHH 0x10612d50
 
 
 
-
+// Returns true if the character is NULL, no longer exists, has no health left or is waiting for deletion.
 bool TAITools::CharacterIsDead(const ICharacter* pCharacter) // FUNCTION: SHH 0x10612e10
 {
 	if (!pCharacter)
@@ -754,7 +754,7 @@ bool TAITools::CharacterIsDead(const ICharacter* pCharacter) // FUNCTION: SHH 0x
 
 	return false;
 }
-
+// Returns the AI of a character, or NULL if the object is not a character or is ghosted.
 TAI* TAITools::GetCharacterAI(unsigned int hObject) // FUNCTION: SHH 0x10612e90
 {
 	if (hObject)
@@ -773,13 +773,13 @@ TAI* TAITools::GetCharacterAI(unsigned int hObject) // FUNCTION: SHH 0x10612e90
 	return 0;
 }
 
-
+// Returns the object with this ID as a character, or NULL if it is something else or doesn't exist.
 ICharacter* TAITools::FastCharacterCast(unsigned int hObject) // FUNCTION: SHH 0x10612ef0
 {
 	IObject* pObject = TGO::GetObject(hObject, false);
 	return FastCharacterCast(pObject);
 }
-
+// Returns the object as a character, or NULL if it isn't one. Tests a flag instead of using RTTI.
 ICharacter* TAITools::FastCharacterCast(IObject* pObject) // FUNCTION: SHH 0x10612f20
 {
 
@@ -790,7 +790,7 @@ ICharacter* TAITools::FastCharacterCast(IObject* pObject) // FUNCTION: SHH 0x106
 
 	return 0;
 }
-
+// Moves the point to the AI's own height if the difference is small enough for the AI to ignore.
 void TAITools::ApplyVerticalDisregardToPoint(TAI* pAI, TVector& vPos) // FUNCTION: SHH 0x10612f40
 {
 
@@ -808,7 +808,7 @@ void TAITools::ApplyVerticalDisregardToPoint(TAI* pAI, TVector& vPos) // FUNCTIO
 			pAI->GetOrientationPlane().ProjectPoint(vPos);
 	}
 }
-
+// Returns the sector around the target (one of 12, seen from the target) in which source stands.
 EAIAttackQuadrant TAITools::GetNearestQuadrant(unsigned int source, unsigned int target) // FUNCTION: SHH 0x10613060
 {
 	EAIAttackQuadrant eQuad = QUADRANT_INVALID;
@@ -876,8 +876,8 @@ EAIAttackQuadrant TAITools::GetNearestQuadrant(unsigned int source, unsigned int
 
 
 
-
-
+// Returns the sector around the target, one of 12, that a world direction points to. facing must have length 1.
+// QUADRANT_INVALID if the target is gone.
 EAIAttackQuadrant TAITools::GetNearestQuadrant(const TVector& facing, unsigned int target) // FUNCTION: SHH 0x10613250
 {
 	EAIAttackQuadrant eQuad = QUADRANT_INVALID;
@@ -921,7 +921,7 @@ EAIAttackQuadrant TAITools::GetNearestQuadrant(const TVector& facing, unsigned i
 	}
 	return eQuad;
 }
-
+// Returns the attack zone around the target that source has claimed, or QUADRANT_INVALID.
 EAIAttackQuadrant TAITools::GetOccupiedQuadrant(unsigned int source, unsigned int target) // FUNCTION: SHH 0x106133d0
 {
 	TAI* pAI = GetCharacterAI(target);
@@ -939,7 +939,7 @@ EAIAttackQuadrant TAITools::GetOccupiedQuadrant(unsigned int source, unsigned in
 
 
 }
-
+// Returns the world direction from the target to one of its 12 sectors, or (0, 0, 1) if it is gone.
 TVector TAITools::GetQuadrantFacing(unsigned int target, EAIAttackQuadrant quadrant) // FUNCTION: SHH 0x10613440
 {
 	IObject* object = TGO::GetObject(target, false);
@@ -1024,7 +1024,7 @@ TVector TAITools::GetQuadrantFacing(unsigned int target, EAIAttackQuadrant quadr
 
 
 
-
+// Returns the character with this ID, or NULL if the object is gone or not a character.
 ICharacter* TAITools::GetCharacterObject(unsigned int hObject) // FUNCTION: SHH 0x10613cb0
 {
 	ICharacter* pChar;
@@ -1047,7 +1047,7 @@ ICharacter* TAITools::GetCharacterObject(unsigned int hObject) // FUNCTION: SHH 
 
 
 
-
+// Returns the object with this ID, or NULL if the ID is 0 or the object is gone.
 IObject* TAITools::GetObject(unsigned int hObject) // FUNCTION: SHH 0x10613cf0
 {
 	if (hObject == 0) return 0;
@@ -1070,7 +1070,7 @@ IObject* TAITools::GetObject(unsigned int hObject) // FUNCTION: SHH 0x10613cf0
 
 
 
-
+// Returns the script name of an object, or NULL if the object is gone.
 const char* TAITools::GetObjectName(unsigned int hObject) // FUNCTION: SHH 0x10613d20
 {
 
@@ -1094,7 +1094,7 @@ const char* TAITools::GetObjectName(unsigned int hObject) // FUNCTION: SHH 0x106
 
 
 
-
+// Gets the world position of an object. Returns false and leaves vPosition alone if the object is gone.
 bool TAITools::GetObjectPosition(unsigned int hObject, TVector& vPosition) // FUNCTION: SHH 0x10613d50
 {
 
@@ -1112,7 +1112,7 @@ bool TAITools::GetObjectPosition(unsigned int hObject, TVector& vPosition) // FU
 
 	return true;
 }
-
+// Gets the chest position of an object, for example to aim at. Returns false if the object is gone.
 bool TAITools::GetObjectChestPosition(unsigned int hObject, TVector& vPosition) // FUNCTION: SHH 0x10613da0
 {
 
@@ -1129,7 +1129,7 @@ bool TAITools::GetObjectChestPosition(unsigned int hObject, TVector& vPosition) 
 
 	return true;
 }
-
+// Gets the eye position of an object. Returns false if the object is gone.
 bool TAITools::GetObjectEyePosition(unsigned int hObject, TVector& vPosition) // FUNCTION: SHH 0x10613e00
 {
 
@@ -1155,7 +1155,7 @@ bool TAITools::GetObjectEyePosition(unsigned int hObject, TVector& vPosition) //
 
 
 
-
+// Gets the orientation of an object as a matrix without translation. Returns false if the object is gone.
 bool TAITools::GetObjectRotation(unsigned int hObject, TMatrix4& mRotation) // FUNCTION: SHH 0x10613e60
 {
 
@@ -1183,7 +1183,7 @@ bool TAITools::GetObjectRotation(unsigned int hObject, TMatrix4& mRotation) // F
 
 
 
-
+// Returns the object ID of the AI's character, or -1 without a character or once its death has been handled.
 int TAITools::GetAIObjectID(TAI* pAI) // FUNCTION: SHH 0x10613ee0
 {
 	if (pAI == 0) return -1;
@@ -1213,10 +1213,10 @@ int TAITools::GetAIObjectID(TAI* pAI) // FUNCTION: SHH 0x10613ee0
 
 
 
-
-
-
-
+// Decides whether the AI may attack an object. A target set by a script is always allowed. With
+// bCheckCinematic, nobody else is attacked during cutscenes without combat. In armageddon mode everybody is an
+// enemy. Otherwise it must be a hostile character that the AI hates or that has hurt the AI or its leader; for
+// the player's own AI, one that hates the player is enough.
 bool TAITools::ShouldAttack(TAI* pAI, unsigned int hObject, bool bCheckCinematic) // FUNCTION: SHH 0x10613f30
 {
 	IObject* pObj = TAITools::GetObject(hObject);
@@ -1333,10 +1333,10 @@ bool TAITools::ShouldAttack(TAI* pAI, unsigned int hObject, bool bCheckCinematic
 
 
 
-
-
-
-
+// Collects the hints of the given types near the AI and removes those that the validator rejects. By type, only
+// cover points, interest points, search hints (near the target), generic regions and flee regions (in the whole
+// level) can be found; HINTTYPE_INVALID finds every type near the AI. fMaxDist 0 means the distance set in the
+// AI's attributes.
 void TAITools::FindHints(TAI* pAI, EAIHintType eHintType, TArray<IInstancePtr<IAIHint> >& dHints, TAIHintValidatorStruct* pValidator, float fMaxDist) // FUNCTION: SHH 0x106143b0
 {
 
@@ -1432,37 +1432,37 @@ void TAITools::FindHints(TAI* pAI, EAIHintType eHintType, TArray<IInstancePtr<IA
 
 
 
-
+// Returns the number of AI actions in the AI database.
 int TAITools::GetNumActions() // FUNCTION: SHH 0x106149b0
 {
 	return TAIDatabaseMgr::GetInstance()->GetNumActions();
 }
-
+// Returns the number of sensors in the AI database.
 int TAITools::GetNumSensors() // FUNCTION: SHH 0x106149d0
 {
 	return TAIDatabaseMgr::GetInstance()->GetNumSensors();
 }
-
+// Returns the number of goals in the AI database.
 int TAITools::GetNumGoals() // FUNCTION: SHH 0x106149f0
 {
 	return TAIDatabaseMgr::GetInstance()->GetNumGoals();
 }
-
+// Returns the number of character classes in the AI database.
 int TAITools::GetNumCharacterClasses() // FUNCTION: SHH 0x10614a10
 {
 	return TAIDatabaseMgr::GetInstance()->GetNumCharClasses();
 }
-
+// Returns the number of AI states (such as goto, stalk or use hint).
 int TAITools::GetNumStates() // FUNCTION: SHH 0x10614a30
 {
 	return TGCoreInterface::GetGCoreInterface()->AI_GetNumberOfStates();
 }
-
+// Returns the number of squad activity types.
 int TAITools::GetNumActivities() // FUNCTION: SHH 0x10614a50
 {
 	return TGCoreInterface::GetGCoreInterface()->AI_GetNumberOfActivities();
 }
-
+// Returns the number of world state properties; the game is asked only once.
 int TAITools::GetNumWorldStateProps() // FUNCTION: SHH 0x10614a70
 {
 	if (m_nNumWorldStateProps == 0)
@@ -1481,7 +1481,7 @@ int TAITools::GetNumWorldStateProps() // FUNCTION: SHH 0x10614a70
 
 
 
-
+// Returns true if two points are within fThreshold of each other, by the AI's way of measuring distance.
 bool TAITools::DistanceWithinThreshold(TAI* pAI, const TVector& vA, const TVector& vB, float fThreshold) // FUNCTION: SHH 0x10614ab0
 {
 
@@ -1502,7 +1502,7 @@ bool TAITools::DistanceWithinThreshold(TAI* pAI, const TVector& vA, const TVecto
 
 
 
-
+// Returns the vector from vA to vB. A height difference that is small enough for the AI to ignore is left out.
 TVector TAITools::GetDistanceDelta(TAI* pAI, const TVector& vA, const TVector& vB) // FUNCTION: SHH 0x10614b00
 {
 	const TPlane& plane = pAI->GetOrientationPlane();
@@ -1534,7 +1534,7 @@ TVector TAITools::GetDistanceDelta(TAI* pAI, const TVector& vA, const TVector& v
 
 
 
-
+// Reserves a hint for the AI. Returns false if the hint is gone or not meant for this character.
 bool TAITools::ClaimHint(unsigned int hHint, TAI* pAI) // FUNCTION: SHH 0x10614c90
 {
 	IAIHint* pHint = static_cast<IAIHint*>(GetObject(hHint));
@@ -1549,12 +1549,12 @@ bool TAITools::ClaimHint(unsigned int hHint, TAI* pAI) // FUNCTION: SHH 0x10614c
 	return false;
 }
 
-
+// Tells the character's script that an AI action has started, ticked, ended or was interrupted.
 void TAITools::ScriptSendActionMsg(TAI* pAI, EAIActionType eActionType, EAIScriptEvent eEvent, float fTimeInAction, float fElapsedFrame, TAIBrain& brain, bool bInterrupted) // FUNCTION: SHH 0x10614cf0 // Verify the virtual action-handler call.
 {
 	pAI->m_pCharacter->m_script->HandleAction(eActionType, eEvent, fTimeInAction, fElapsedFrame, brain, bInterrupted);
 }
-
+// Tells the AI's containment region about the fight, which can release the AI from the region.
 void TAITools::HandleAIInCombat(TAI* pAI) // FUNCTION: SHH 0x10614d40
 {
 
@@ -1565,7 +1565,7 @@ void TAITools::HandleAIInCombat(TAI* pAI) // FUNCTION: SHH 0x10614d40
 		pRegion->NotifyAIInCombat(pAI);
 	}
 }
-
+// Cleans up after a dead AI: drops its items (not the player's), leaves the squad and clears its memory.
 void TAITools::HandleDeadAI(TAI* pAI, bool bCharacterDeleted) // FUNCTION: SHH 0x10614d90
 {
 	if (!pAI)
@@ -1637,8 +1637,8 @@ void TAITools::HandleDeadAI(TAI* pAI, bool bCharacterDeleted) // FUNCTION: SHH 0
 
 
 
-
-
+// Returns true if the AI has taken enough hits to start guarding. It needs a guard animation, and the guard
+// erosion timer must still be running.
 bool TAITools::CheckGuardLogic(TAI* pAI) // FUNCTION: SHH 0x10614fc0
 {
 	if (pAI && !pAI->GetAttributes()->Get_GuardSequence().IsEmpty() && pAI->GetBrain()->Get_GuardErosionTimer() > 0.0 &&
@@ -1653,7 +1653,7 @@ bool TAITools::CheckGuardLogic(TAI* pAI) // FUNCTION: SHH 0x10614fc0
 
 
 }
-
+// Like CheckGuardLogic(), but tells whether enough attacks were blocked to play the blowback animation.
 bool TAITools::CheckBlowbackLogic(TAI* pAI) // FUNCTION: SHH 0x10615090
 {
 	if (pAI && !pAI->GetAttributes()->Get_GuardSequence().IsEmpty() && pAI->GetBrain()->Get_GuardErosionTimer() > 0.0 &&
@@ -1668,7 +1668,7 @@ bool TAITools::CheckBlowbackLogic(TAI* pAI) // FUNCTION: SHH 0x10615090
 
 
 }
-
+// Returns the point nearest to vPos on the endless line through vStart and vEnd, not just between them.
 TVector TAITools::ClosestPointOnLineToPosition(const TVector& vStart, const TVector& vEnd, const TVector& vPos) // FUNCTION: SHH 0x10615160
 {
 	float fLenSq = (vEnd - vStart).LengthSquared();
@@ -1696,9 +1696,9 @@ TVector TAITools::ClosestPointOnLineToPosition(const TVector& vStart, const TVec
 
 
 
-
-
-
+// Collects the points to test when the AI wants to know if it can see an object. For a character these are the
+// eyes, chest and feet; for an object with physics, points around the center of each body; otherwise the center
+// and corners of the mesh. Returns false if there is neither physics nor a mesh.
 bool TAITools::GetObjectExtents(unsigned int hObject, TArray<TVector>& dExtents, const TVector& vFromPos) // FUNCTION: SHH 0x106152f0
 {
 	IObject* pObject = TGO::GetObject(hObject, false);
@@ -1808,7 +1808,7 @@ bool TAITools::GetObjectExtents(unsigned int hObject, TArray<TVector>& dExtents,
 
 
 }
-
+// Returns true if anyone in the AI's squad can see their own target of this type; false without a squad.
 bool TAITools::CanMySquadSeeTarget(TAI* pAI, EAITargetType eType) // FUNCTION: SHH 0x10615ed0
 {
 	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(pAI);
@@ -1823,7 +1823,7 @@ bool TAITools::CanMySquadSeeTarget(TAI* pAI, EAITargetType eType) // FUNCTION: S
 
 	return false;
 }
-
+// Returns the nearest squad member within range and inside a cone of angle degrees, or NULL.
 ICharacter* TAITools::GetClosestSquadMember(TAI* pAI, const TVector& direction, float angle, float range) // FUNCTION: SHH 0x10615f30
 {
 	unsigned int squadID = TAIMgr::GetSquadMgr()->GetSquadID(pAI);
@@ -1890,14 +1890,14 @@ ICharacter* TAITools::GetClosestSquadMember(TAI* pAI, const TVector& direction, 
 
 	return 0;
 }
-
+// Plays a dialogue line of the given type, but only while the character has stun points left.
 void TAITools::OfferDialog(TAI* pAI, char* dialogType) // FUNCTION: SHH 0x10616380
 {
 	TDialogueEngine* pDE = TGO::Interface_DialogueEngine();
 	if (pDE && pAI->m_pCharacter->Stun_GetCurrent() > 0.0f)
 		pAI->m_pCharacter->PlayDialogLine(dialogType, 0, false, false, 0);
 }
-
+// Returns true if a script ordered this hint, or if no pause and no containment region forbids it.
 bool TAITools::CanMoveToHint(TAI* pAI, IAIHint* pHint, float fRadius) // FUNCTION: SHH 0x106163f0
 {
 	if (!pHint)
@@ -1922,7 +1922,7 @@ bool TAITools::CanMoveToHint(TAI* pAI, IAIHint* pHint, float fRadius) // FUNCTIO
 
 	return true;
 }
-
+// Returns false while the AI pauses at a hint, or if the place is outside its containment region.
 bool TAITools::CanMoveTo(TAI* pAI, const TVector& vLocation, float fBloat) // FUNCTION: SHH 0x10616620
 {
 	TAIStateUseHint* pUseHint = (TAIStateUseHint*)pAI->GetActiveState(STATE_UseHint);
@@ -1969,8 +1969,8 @@ bool TAITools::CanMoveTo(TAI* pAI, const TVector& vLocation, float fBloat) // FU
 
 
 
-
-
+// Returns false while the AI pauses at a hint, or if its target is outside its containment region. It is not
+// checked whether there is a path.
 bool TAITools::CanMoveToTarget(TAI* pAI) // FUNCTION: SHH 0x106166a0
 {
 	if (pAI->GetBrain()->Get_ContainmentRegion() && !pAI->GetBrain()->Get_TargetInContainmentRegion())
@@ -1990,7 +1990,7 @@ bool TAITools::CanMoveToTarget(TAI* pAI) // FUNCTION: SHH 0x106166a0
 
 
 }
-
+// Returns false for an AI at level "Aggressive" with a confidence above 180; others may take cover.
 bool TAITools::AllowCover(TAI* pAI) // FUNCTION: SHH 0x10616710
 {
 	static const TIDString s_idAggressive = TIDStringLiteral("Aggressive");
@@ -2005,7 +2005,7 @@ bool TAITools::AllowCover(TAI* pAI) // FUNCTION: SHH 0x10616710
 
 
 
-
+// Returns false only during a cutscene that doesn't allow combat; the AI itself makes no difference.
 bool TAITools::CanAttackMelee(TAI* pAI) // FUNCTION: SHH 0x10616890
 {
 
@@ -2017,7 +2017,7 @@ bool TAITools::CanAttackMelee(TAI* pAI) // FUNCTION: SHH 0x10616890
 
 	return true;
 }
-
+// Meant to tell whether a place is too risky for the AI to go to, but nothing is tested: always returns false.
 bool TAITools::DestinationTooRisky(TAI* pAI, const TVector& vToPos) // FUNCTION: SHH 0x106168c0
 {
 
@@ -2050,7 +2050,7 @@ bool TAITools::DestinationTooRisky(TAI* pAI, const TVector& vToPos) // FUNCTION:
 
 	return false; // STUB: body not yet reconstructed
 }
-
+// Returns true if the line between two points (by default the eyes) is clear, or the AI always sees its enemy.
 bool TAITools::TargetVisibleFrom(TAI* pAI, const TVector* pvFromPos, const TVector* pvTargetPos, const TVector* pvContactPos, unsigned int hOverrideTarget) // FUNCTION: SHH 0x106168d0
 {
 	if (pAI->GetAttributes()->Get_AlwaysSeeEnemy())
@@ -2113,8 +2113,8 @@ bool TAITools::TargetVisibleFrom(TAI* pAI, const TVector* pvFromPos, const TVect
 
 
 
-
-
+// Returns the position of an aggression level in the database's list, or AGGRESSION_INVALID for an unknown
+// name.
 EAIAggressionLevel TAITools::GetAggressionIndex(const TIDString& aggrName) // FUNCTION: SHH 0x10616bb0
 {
 
@@ -2167,7 +2167,7 @@ EAIAggressionLevel TAITools::GetAggressionIndex(const TIDString& aggrName) // FU
 
 
 
-
+// Sets the start, the end and the two control points of the curve.
 void TBezierCurve::Initialize(const TVector& vStart, const TVector& vEnd, const TVector& vTan1, const TVector& vTan2) // FUNCTION: SHH 0x10616bf0
 {
 
@@ -2185,7 +2185,7 @@ void TBezierCurve::Initialize(const TVector& vStart, const TVector& vEnd, const 
 
 
 
-
+// Calculates the point on the curve at t, where 0 is the start and 1 is the end.
 void TBezierCurve::GetPointAtT(float t, TVector& vPoint) const // FUNCTION: SHH 0x10616c80
 {
 
@@ -2213,9 +2213,9 @@ void TBezierCurve::GetPointAtT(float t, TVector& vPoint) const // FUNCTION: SHH 
 
 
 
-
-
-
+// Returns the t of the sample point on the curve that is nearest to vP. The samples start at fStartAtT and are
+// 1 / nSamples apart. With a projection plane, the distance along the plane's normal is ignored. pfDistSq, if
+// not NULL, receives the squared distance.
 float TBezierCurve::GetClosestT(const TVector& vP, float* pfDistSq, const TPlane* pProjectionPlane, float fStartAtT, unsigned int nSamples) const // FUNCTION: SHH 0x106172a0
 {
 	float fStep = 1.0f / (float)nSamples;

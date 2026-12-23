@@ -73,9 +73,9 @@ namespace Helpers
 
 
 
-
-
-
+	// Appends a line to the duplicates report and also passes it on as a low-priority warning. Does nothing if
+	// no report file is set. The file is created on first use. Line ends become CR LF, and a tab becomes three
+	// spaces.
 	inline void TScanContext::LogDuplicate(const TString& duplicate) // FUNCTION: SHH 0x10bd4e60
 	{
 		if (m_DuplicateFile.IsEmpty())

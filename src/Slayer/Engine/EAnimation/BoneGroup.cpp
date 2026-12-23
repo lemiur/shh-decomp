@@ -17,26 +17,26 @@ TXMLIDSRef::TXMLIDSRef(const TXMLIDSRef& other) // FUNCTION: SHH 0x10fa5e80
 {
 	m_name = other.m_name;
 }
-
+// Reads or writes the name of a bone or of a referenced bone group.
 void TXMLIDSRef::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10fa5ee0 // Open. The XML attribute call agrees, but the retail frame retains initialization from the inlined formatter
 {
 	f.XML_Attr("Name", m_name);
 }
-
+// Starts with an empty name.
 TXMLStrRef::TXMLStrRef() // FUNCTION: SHH 0x10fa5f10
 {
 }
-
+// Copies the name of a referenced bone group file.
 TXMLStrRef::TXMLStrRef(const TXMLStrRef& other) // FUNCTION: SHH 0x10fa5f30
 {
 	m_idsName = other.m_idsName;
 }
-
+// Reads or writes the name of a bone group file to include.
 void TXMLStrRef::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10fa5f90 // Open. The XML attribute call agrees, but the retail frame retains initialization from the inlined formatter
 {
 	f.XML_Attr("Name", m_idsName);
 }
-
+// Starts as an unnamed group with no bones, no exclusions and no references to other groups.
 TXMLBoneGroup::TXMLBoneGroup() // FUNCTION: SHH 0x10fa5fc0
 {
 	m_bones.Clear();
@@ -45,7 +45,7 @@ TXMLBoneGroup::TXMLBoneGroup() // FUNCTION: SHH 0x10fa5fc0
 	m_excludedHierarchicalBones.Clear();
 	m_boneGroupRefs.Clear();
 }
-
+// Copies a bone group definition. Each list ends up in reverse order.
 TXMLBoneGroup::TXMLBoneGroup(const TXMLBoneGroup& other) : m_name(other.m_name) // FUNCTION: SHH 0x10fa60d0
 {
 	m_bones.Clear();
@@ -74,7 +74,7 @@ TXMLBoneGroup::TXMLBoneGroup(const TXMLBoneGroup& other) : m_name(other.m_name) 
 		m_boneGroupRefs.Add(other.m_boneGroupRefs.At(i));
 	}
 }
-
+// Reads or writes the group's name, its single and hierarchical bones, the exclusions and the group references.
 void TXMLBoneGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10fa6450
 {
 	f.XML_Attr("Name", m_name);
@@ -84,12 +84,12 @@ void TXMLBoneGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1
 	f.XML_ElementList("ExcludedHierarchicalBone", m_excludedHierarchicalBones, INT_MAX);
 	f.XML_ElementList("BoneGroupRef", m_boneGroupRefs, INT_MAX);
 }
-
+// Copies the group's name into a string.
 void TXMLBoneGroup::GetName(TString& name) const // FUNCTION: SHH 0x10fa6510
 {
 	name.Set(m_name.ToCharPtr());
 }
-
+// Appends the names of the bones that are listed one by one, last first.
 void TXMLBoneGroup::GetBoneNames(TArray<TString>& names) const // FUNCTION: SHH 0x10fa6540
 {
 	for (int i = m_bones.Length() - 1; i >= 0; --i)
@@ -97,7 +97,7 @@ void TXMLBoneGroup::GetBoneNames(TArray<TString>& names) const // FUNCTION: SHH 
 		names.Add(m_bones.At(i).GetName().ToString());
 	}
 }
-
+// Appends the names of the single bones that are left out of the group, last first.
 void TXMLBoneGroup::GetExcludedBoneNames(TArray<TString>& names) const // FUNCTION: SHH 0x10fa65e0
 {
 	for (int i = m_excludedBones.Length() - 1; i >= 0; --i)
@@ -105,7 +105,7 @@ void TXMLBoneGroup::GetExcludedBoneNames(TArray<TString>& names) const // FUNCTI
 		names.Add(m_excludedBones.At(i).GetName().ToString());
 	}
 }
-
+// Appends the names of the bones that bring in all their descendants, last first.
 void TXMLBoneGroup::GetHierarchicalBoneNames(TArray<TString>& names) const // FUNCTION: SHH 0x10fa6680
 {
 	for (int i = m_hierarchicalBones.Length() - 1; i >= 0; --i)
@@ -113,7 +113,7 @@ void TXMLBoneGroup::GetHierarchicalBoneNames(TArray<TString>& names) const // FU
 		names.Add(m_hierarchicalBones.At(i).GetName().ToString());
 	}
 }
-
+// Appends the names of the bones that are left out together with all their descendants, last first.
 void TXMLBoneGroup::GetExcludedHierarchicalBoneNames(TArray<TString>& names) const // FUNCTION: SHH 0x10fa6720
 {
 	for (int i = m_excludedHierarchicalBones.Length() - 1; i >= 0; --i)
@@ -121,7 +121,7 @@ void TXMLBoneGroup::GetExcludedHierarchicalBoneNames(TArray<TString>& names) con
 		names.Add(m_excludedHierarchicalBones.At(i).GetName().ToString());
 	}
 }
-
+// Appends the names of the other groups whose bones this group includes, last first.
 void TXMLBoneGroup::GetBoneGroupRefNames(TArray<TString>& names) const // FUNCTION: SHH 0x10fa67c0
 {
 	for (int i = m_boneGroupRefs.Length() - 1; i >= 0; --i)
@@ -129,7 +129,7 @@ void TXMLBoneGroup::GetBoneGroupRefNames(TArray<TString>& names) const // FUNCTI
 		names.Add(m_boneGroupRefs.At(i).GetName().ToString());
 	}
 }
-
+// Replaces this definition with a copy of another one. Each list ends up in reverse order.
 TXMLBoneGroup& TXMLBoneGroup::operator=(const TXMLBoneGroup& other) // FUNCTION: SHH 0x10fa6870
 {
 	m_name = other.m_name;
@@ -160,7 +160,7 @@ TXMLBoneGroup& TXMLBoneGroup::operator=(const TXMLBoneGroup& other) // FUNCTION:
 	}
 	return *this;
 }
-
+// Starts with no groups and one file to load, "<skeleton>_bonegroup", in lower case.
 TXMLBoneGroupSkeletonData::TXMLBoneGroupSkeletonData(const char* name) : m_name(name) // FUNCTION: SHH 0x10fa6a70
 {
 	m_dBoneGroups.Clear();
@@ -169,7 +169,7 @@ TXMLBoneGroupSkeletonData::TXMLBoneGroupSkeletonData(const char* name) : m_name(
 	fileName.ToLower();
 	m_dFileNames.Add(fileName);
 }
-
+// Same as above for a TString: no groups yet, and "<skeleton>_bonegroup" as the first file to load.
 TXMLBoneGroupSkeletonData::TXMLBoneGroupSkeletonData(const TString& name) : m_name(name) // FUNCTION: SHH 0x10fa6b30
 {
 	m_dBoneGroups.Clear();
@@ -178,7 +178,7 @@ TXMLBoneGroupSkeletonData::TXMLBoneGroupSkeletonData(const TString& name) : m_na
 	fileName.ToLower();
 	m_dFileNames.Add(fileName);
 }
-
+// Copies a skeleton's bone groups and file names. Both lists end up in reverse order.
 TXMLBoneGroupSkeletonData::TXMLBoneGroupSkeletonData(const TXMLBoneGroupSkeletonData& other) : m_name(other.m_name) // FUNCTION: SHH 0x10fa6c20
 {
 	m_dBoneGroups.Clear();
@@ -192,7 +192,7 @@ TXMLBoneGroupSkeletonData::TXMLBoneGroupSkeletonData(const TXMLBoneGroupSkeleton
 		m_dFileNames.Add(other.m_dFileNames.At(i));
 	}
 }
-
+// Replaces the skeleton's name, groups and file names with copies. Both lists end up in reverse order.
 TXMLBoneGroupSkeletonData& TXMLBoneGroupSkeletonData::operator=(const TXMLBoneGroupSkeletonData& other) // FUNCTION: SHH 0x10fa6d30
 {
 	m_name = other.m_name;
@@ -208,7 +208,7 @@ TXMLBoneGroupSkeletonData& TXMLBoneGroupSkeletonData::operator=(const TXMLBoneGr
 	}
 	return *this;
 }
-
+// Compares the skeleton name, the file names and the names of the groups; the bones are not compared.
 bool TXMLBoneGroupSkeletonData::operator==(const TXMLBoneGroupSkeletonData& other) // FUNCTION: SHH 0x10fa6df0
 {
 	if (m_name != other.m_name || m_dBoneGroups.Length() != other.m_dBoneGroups.Length() || m_dFileNames.Length() != other.m_dFileNames.Length())
@@ -231,7 +231,7 @@ bool TXMLBoneGroupSkeletonData::operator==(const TXMLBoneGroupSkeletonData& othe
 	}
 	return true;
 }
-
+// Returns true if the skeleton name, a file name or the name of a group differs.
 bool TXMLBoneGroupSkeletonData::operator!=(const TXMLBoneGroupSkeletonData& other) // FUNCTION: SHH 0x10fa6f70
 {
 	return !(*this == other);
@@ -292,17 +292,17 @@ bool TXMLBoneGroupSkeletonData::operator!=(const TXMLBoneGroupSkeletonData& othe
 
 
 
-
+// Adds a bone group definition to the skeleton. A second group with the same name is an error.
 void TXMLBoneGroupSkeletonData::AddBoneGroup(const TXMLBoneGroup& boneGroup) // FUNCTION: SHH 0x10fa6fa0
 {
 	ASSERTMSG(m_dBoneGroups.AddUnique(boneGroup) != -1, TString("Bone Group %s is not unique for skeleton %s", boneGroup.GetName().ToCharPtr(), m_name.ToCharPtr()));
 }
-
+// Same as below for a plain character string.
 void TXMLBoneGroupSkeletonData::AddFileName(const char* name) // FUNCTION: SHH 0x10fa70c0
 {
 	AddFileName(TString(name));
 }
-
+// Adds a bone group file to load, in lower case and without extension. Adding a file twice is an error.
 void TXMLBoneGroupSkeletonData::AddFileName(const TString& name) // FUNCTION: SHH 0x10fa7130
 {
 	TString file(name);
@@ -314,17 +314,17 @@ void TXMLBoneGroupSkeletonData::AddFileName(const TString& name) // FUNCTION: SH
 
 	ASSERTMSG(m_dFileNames.AddUnique(file)!=-1, TString("File name %s is not unique for skeleton %s", *name, m_name.ToCharPtr()));
 }
-
+// Returns the index of the bone group with this name, or -1 if the skeleton has none.
 const int TXMLBoneGroupSkeletonData::GetBoneGroupHandle(const char* name) const // FUNCTION: SHH 0x10fa7280
 {
 	return GetBoneGroupHandle(TIDString(name));
 }
-
+// Converts the name to an id string and looks up the index of that bone group; -1 if there is none.
 const int TXMLBoneGroupSkeletonData::GetBoneGroupHandle(const TString& name) const // FUNCTION: SHH 0x10fa72f0
 {
 	return GetBoneGroupHandle(TIDString(name));
 }
-
+// Finds a bone group definition by name. Returns its index, or -1 if the skeleton has no such group.
 const int TXMLBoneGroupSkeletonData::GetBoneGroupHandle(const TIDString& name) const // FUNCTION: SHH 0x10fa7360
 {
 	for (int i = m_dBoneGroups.Length() - 1; i >= 0; --i)
@@ -336,25 +336,25 @@ const int TXMLBoneGroupSkeletonData::GetBoneGroupHandle(const TIDString& name) c
 	}
 	return -1;
 }
-
+// Pairs a bone's name with its index in the skeleton.
 TBoneInstance::TBoneInstance(const TIDString& name, int index) : m_name(name), m_index(index) // FUNCTION: SHH 0x10fa73d0
 {
 }
-
+// Takes the name from a bone listed in the XML and pairs it with its index in the skeleton.
 TBoneInstance::TBoneInstance(const TXMLIDSRef& bone, int index) : m_index(index) // FUNCTION: SHH 0x10fa7400
 {
 	m_name = bone.m_name;
 }
-
+// Copies the bone's name and skeleton index.
 TBoneInstance::TBoneInstance(const TBoneInstance& other) : m_name(other.m_name), m_index(other.m_index) // FUNCTION: SHH 0x10fa7460
 {
 }
-
+// Starts with only the root bone's name. Init() finds its index and its descendants.
 THierarchicalBoneInstance::THierarchicalBoneInstance(const TIDString& name) : m_root(name, 0), m_bBonesFound(false) // FUNCTION: SHH 0x10fa74a0
 {
 	m_bones.Clear();
 }
-
+// Copies the root bone and its descendants. The descendants end up in reverse order.
 THierarchicalBoneInstance::THierarchicalBoneInstance(const THierarchicalBoneInstance& other)
 	: m_root(other.m_root), m_bBonesFound(other.m_bBonesFound) // FUNCTION: SHH 0x10fa7520
 {
@@ -365,7 +365,7 @@ THierarchicalBoneInstance::THierarchicalBoneInstance(const THierarchicalBoneInst
 
 	}
 }
-
+// Copies the root bone and its descendants, but not whether Init() has been called.
 THierarchicalBoneInstance& THierarchicalBoneInstance::operator=(const THierarchicalBoneInstance& other) // FUNCTION: SHH 0x10fa7610
 {
 	// Assignment preserves the destination's m_bBonesFound flag.
@@ -378,7 +378,7 @@ THierarchicalBoneInstance& THierarchicalBoneInstance::operator=(const THierarchi
 	}
 	return *this;
 }
-
+// Compares the root bone and the list of descendants, which must be in the same order.
 bool THierarchicalBoneInstance::operator==(const THierarchicalBoneInstance& other) const // FUNCTION: SHH 0x10fa76f0
 {
 	if (m_bones.Length() != other.m_bones.Length() || m_root != other.m_root)
@@ -394,7 +394,7 @@ bool THierarchicalBoneInstance::operator==(const THierarchicalBoneInstance& othe
 	}
 	return true;
 }
-
+// Returns true if the root bone or any descendant differs.
 bool THierarchicalBoneInstance::operator!=(const THierarchicalBoneInstance& other) const // FUNCTION: SHH 0x10fa7810
 {
 	return !(*this == other);
@@ -421,8 +421,8 @@ bool THierarchicalBoneInstance::operator!=(const THierarchicalBoneInstance& othe
 
 
 
-
-
+// Finds the root bone in the skeleton and collects every bone below it. Returns false if the skeleton has no
+// bone with the root's name.
 bool THierarchicalBoneInstance::Init(HavokAnimationAPI::THavokSkeletonData* skeleton) // FUNCTION: SHH 0x10fa7840
 {
 	ASSERTMSG(skeleton, TString("THavokSkeletonData pointer is NULL in heirarchical bone instance %s this is not allowed", m_root.GetName().ToCharPtr()));
@@ -462,8 +462,8 @@ bool THierarchicalBoneInstance::Init(HavokAnimationAPI::THavokSkeletonData* skel
 
 
 
-
-
+// Binds a bone group definition to one loaded skeleton. The bones are not looked up yet: a NULL entry in the
+// unfinished list marks the instance as incomplete until Init() is called.
 TBoneGroupInstance::TBoneGroupInstance(int boneGroup, HavokAnimationAPI::THavokSkeletonData* skeleton, int skeletonData)
 	: m_iBoneGroup(boneGroup), m_pAnimTarget(0), m_pSkeleton(skeleton), m_bBonesFound(false) // FUNCTION: SHH 0x10fa7b10
 {
@@ -476,8 +476,8 @@ TBoneGroupInstance::TBoneGroupInstance(int boneGroup, HavokAnimationAPI::THavokS
 }
 
 
-
-
+// Copies the bones and the state of another instance, and is meant to make its own copy of the animation
+// target. m_pAnimTarget is tested here before it has been given a value.
 TBoneGroupInstance::TBoneGroupInstance(const TBoneGroupInstance& other)
 	: m_iBoneGroup(other.m_iBoneGroup), m_pSkeleton(other.m_pSkeleton), m_bBonesFound(other.m_bBonesFound) // FUNCTION: SHH 0x10fa7d20
 {
@@ -512,7 +512,7 @@ TBoneGroupInstance::TBoneGroupInstance(const TBoneGroupInstance& other)
 	}
 	m_iSkeletonData = other.m_iSkeletonData;
 }
-
+// Frees the animation target. The skeleton belongs to someone else and is left alone.
 TBoneGroupInstance::~TBoneGroupInstance() // FUNCTION: SHH 0x10fa8130
 {
 	if (m_pAnimTarget)
@@ -521,7 +521,7 @@ TBoneGroupInstance::~TBoneGroupInstance() // FUNCTION: SHH 0x10fa8130
 		m_pAnimTarget = 0;
 	}
 }
-
+// Copies another instance. Both then point to the same animation target, and each will try to delete it.
 TBoneGroupInstance& TBoneGroupInstance::operator=(const TBoneGroupInstance& other) // FUNCTION: SHH 0x10fa81e0
 {
 	m_iSkeletonData = other.m_iSkeletonData;
@@ -587,8 +587,8 @@ TBoneGroupInstance& TBoneGroupInstance::operator=(const TBoneGroupInstance& othe
 
 
 
-
-
+// Builds the list of bone indices that lets an animation play on this group only. Called once, when all the
+// group's bones are known.
 void TBoneGroupInstance::CreateTCBoneAnimTarget() // FUNCTION: SHH 0x10fa8470
 {
 	ASSERTMSG(!m_pAnimTarget, TString("TCBoneAnimTarget already exists in bone group &s for skeleton", TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(m_iBoneGroup).GetName().ToCharPtr()));
@@ -603,8 +603,8 @@ void TBoneGroupInstance::CreateTCBoneAnimTarget() // FUNCTION: SHH 0x10fa8470
 }
 
 
-
-
+// Returns the skeleton index of a bone in this group, or -1 if the group does not contain it. Only valid once
+// the group is complete.
 int TBoneGroupInstance::GetBoneIndex(const TIDString& name) const // FUNCTION: SHH 0x10fa86e0
 {
 	ASSERTMSG(m_dUnfinishedGroups.Length()==0, TString("Illegal call to GetBoneIndex initialization is not complete"));
@@ -620,7 +620,7 @@ int TBoneGroupInstance::GetBoneIndex(const TIDString& name) const // FUNCTION: S
 }
 
 
-
+// Appends the skeleton index of every bone in the group. Only valid once the group is complete.
 void TBoneGroupInstance::GetBoneIndices(TArray<int>& indices) const // FUNCTION: SHH 0x10fa8940
 {
 	ASSERTMSG(m_dUnfinishedGroups.Length()==0, TString("Illegal call to GetBoneInstances initialization is not complete"));
@@ -631,7 +631,7 @@ void TBoneGroupInstance::GetBoneIndices(TArray<int>& indices) const // FUNCTION:
 	}
 }
 
-
+// Returns the position of a bone in this group's own list, not its skeleton index; -1 if it is missing.
 const int TBoneGroupInstance::GetBoneHandle(const TIDString& name) const // FUNCTION: SHH 0x10fa8b20
 {
 	ASSERTMSG(m_dUnfinishedGroups.Length()==0, TString("Illegal call to GetBoneHandle initialization is not complete"));
@@ -645,14 +645,14 @@ const int TBoneGroupInstance::GetBoneHandle(const TIDString& name) const // FUNC
 	}
 	return -1;
 }
-
+// Looks up the group's own bones in the skeleton. Must be called before Init().
 void TBoneGroupInstance::GetBonesFromSkeleton() // FUNCTION: SHH 0x10fa8d70
 {
 	m_bBonesFound = true;
 	m_dExcludedBones.Clear();
 	GetBonesFromSkeleton(m_iBoneGroup);
 }
-
+// Completes a group that is stuck in a circular reference, using the XML definitions of the other groups.
 void TBoneGroupInstance::RemoveReferences() // FUNCTION: SHH 0x10fa8db0
 {
 	for (int i = m_dUnfinishedGroups.Length() - 1; i >= 0; --i)
@@ -665,7 +665,7 @@ void TBoneGroupInstance::RemoveReferences() // FUNCTION: SHH 0x10fa8db0
 	m_dExcludedBones.Shrink();
 	CreateTCBoneAnimTarget();
 }
-
+// Adds a group definition's bones, minus its own and this group's exclusions. A listed bone 0 is unknown.
 void TBoneGroupInstance::GetBonesFromSkeleton(int group) // FUNCTION: SHH 0x10fa8e70
 {
 	bool isOwnGroup = (m_iBoneGroup == group);
@@ -788,8 +788,8 @@ void TBoneGroupInstance::GetBonesFromSkeleton(int group) // FUNCTION: SHH 0x10fa
 
 
 
-
-
+// Adds the bones of the groups this one refers to. Groups that are not complete themselves are remembered for
+// FinishInit(). Returns true if nothing is left to wait for, in which case the animation target is built.
 bool TBoneGroupInstance::Init() // FUNCTION: SHH 0x10fa9b40
 {
 	ASSERTMSG(m_bBonesFound, TString("Trying to initialize a bone group without calling GetBonesFromSkeleton this is not allowed"));
@@ -827,8 +827,8 @@ bool TBoneGroupInstance::Init() // FUNCTION: SHH 0x10fa9b40
 
 
 
-
-
+// Tries again to add the bones of the referenced groups that were not complete before. Returns true once none
+// are left, after building the animation target.
 bool TBoneGroupInstance::FinishInit() // FUNCTION: SHH 0x10fa9ee0
 {
 	for (int i = m_dUnfinishedGroups.Length() - 1; i >= 0; --i)
@@ -856,7 +856,7 @@ bool TBoneGroupInstance::FinishInit() // FUNCTION: SHH 0x10fa9ee0
 }
 
 
-
+// Releases the bone lists and the animation target, just before the instance itself is deleted.
 void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 {
 	m_dUnfinishedGroups.Reset();
@@ -876,9 +876,9 @@ void TBoneGroupInstance::CleanupLevelData() // FUNCTION: SHH 0x10faa100
 
 
 
-
-
-
+// Adds the bones of a group that waits in a circular reference, reading its XML definition and those it refers
+// to. Asserts if a group turns up twice. At the first completed group the inner loop counts with the outer
+// index, so some of its bones and all remaining references are skipped.
 void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) // FUNCTION: SHH 0x10faa170 // MATCH-PENDING: R17, explicit TBoneGroupManager qualification changes /Ob1 cost but is not established by the X360 calls.
 {
 	ASSERTMSG(boneGroup, TString("NULL pointer passes into ResolveReference tell Neal this should never happen"));
@@ -941,19 +941,19 @@ void TBoneGroupInstance::ResolveReference(const TBoneGroupInstance* boneGroup) /
 		}
 	}
 }
-
+// Starts with no bone groups and no included files.
 TBoneGroupManager::TBoneGroupXmlList::TBoneGroupXmlList() // FUNCTION: SHH 0x10faaa20
 {
 	m_dBoneGroups.Clear();
 	m_dFiles.Clear();
 }
-
+// Reads or writes a bone group file: the other files it includes and the groups it defines.
 void TBoneGroupManager::TBoneGroupXmlList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10faaa90
 {
 	f.XML_ElementList("File", m_dFiles, INT_MAX);
 	f.XML_ElementList("BoneGroup", m_dBoneGroups, INT_MAX);
 }
-
+// Loads a skeleton's bone group file and all files it includes. Does nothing if it is loaded or has no file.
 void TBoneGroupManager::AddSkeleton(const TString& name) // FUNCTION: SHH 0x10faaaf0
 {
 	TString skeletonFile = name + TString("_bonegroup");
@@ -1018,7 +1018,7 @@ void TBoneGroupManager::AddSkeleton(const TString& name) // FUNCTION: SHH 0x10fa
 
 
 TBoneGroupManager* TBoneGroupManager::ms_pInstance;
-
+// Returns the one bone group manager, which is created on first use.
 TBoneGroupManager* TBoneGroupManager::Instance() // FUNCTION: SHH 0x10fab150
 {
 	if (!ms_pInstance)
@@ -1027,7 +1027,7 @@ TBoneGroupManager* TBoneGroupManager::Instance() // FUNCTION: SHH 0x10fab150
 	}
 	return ms_pInstance;
 }
-
+// Finds a group by name among the given instance indices. Returns NULL if none of them has that name.
 TBoneGroupInstance* TBoneGroupManager::GetBoneGroupInstance(const TIDString& name, TArray<int>& indices) // FUNCTION: SHH 0x10fab1e0
 {
 	for (int i = indices.Length() - 1; i >= 0; --i)
@@ -1039,14 +1039,14 @@ TBoneGroupInstance* TBoneGroupManager::GetBoneGroupInstance(const TIDString& nam
 	}
 	return 0;
 }
-
+// Starts with no skeletons and no bone group instances.
 TBoneGroupManager::TBoneGroupManager() // FUNCTION: SHH 0x10fab270
 {
 	m_dBoneGroupSkeletonData.Clear();
 	m_dBoneGroupInstances.Clear();
 	m_dLevelInstances.Clear();
 }
-
+// Deletes every bone group instance.
 TBoneGroupManager::~TBoneGroupManager() // FUNCTION: SHH 0x10fab300
 {
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)
@@ -1054,7 +1054,7 @@ TBoneGroupManager::~TBoneGroupManager() // FUNCTION: SHH 0x10fab300
 		delete m_dBoneGroupInstances.At(i);
 	}
 }
-
+// Destroys the manager with all its instances. The next call to Instance() creates a new one.
 void TBoneGroupManager::DeleteInstance() // FUNCTION: SHH 0x10fab3f0
 {
 	if (ms_pInstance)
@@ -1071,13 +1071,13 @@ void TBoneGroupManager::DeleteInstance() // FUNCTION: SHH 0x10fab3f0
 
 
 
-
+// Adds bone group definitions that were built elsewhere. The skeleton must not be registered already.
 void TBoneGroupManager::AddBoneGroupSkeletonData(const TXMLBoneGroupSkeletonData& skeletonData) // FUNCTION: SHH 0x10fab440
 {
 	ASSERTMSG(GetBoneGroupSkeletonDataHandle(skeletonData.GetName())==INVALID_BONE_GROUP_SKELETON_DATA, TString("Trying to add non unique skeleton data %s to the bone group manager", skeletonData.GetName().ToCharPtr()));
 	m_dBoneGroupSkeletonData.Add(skeletonData);
 }
-
+// Returns the index of a skeleton's bone group definitions, or -1 if none are loaded.
 const int TBoneGroupManager::GetBoneGroupSkeletonDataHandle(const TIDString& name) const // FUNCTION: SHH 0x10fab540
 {
 	for (int i = m_dBoneGroupSkeletonData.Length() - 1; i >= 0; --i)
@@ -1089,7 +1089,7 @@ const int TBoneGroupManager::GetBoneGroupSkeletonDataHandle(const TIDString& nam
 	}
 	return -1;
 }
-
+// Returns the index of the named group on this particular skeleton, or -1 if it was not created.
 const int TBoneGroupManager::GetBoneGroupInstanceHandle(const TIDString& name, const HavokAnimationAPI::THavokSkeletonData* skeleton) const // FUNCTION: SHH 0x10fab5b0
 {
 	for (int i = m_dBoneGroupInstances.Length() - 1; i >= 0; --i)
@@ -1101,7 +1101,7 @@ const int TBoneGroupManager::GetBoneGroupInstanceHandle(const TIDString& name, c
 	}
 	return -1;
 }
-
+// Fills indices with every bone group instance that belongs to the skeleton.
 void TBoneGroupManager::GetAttachedBoneGroupInstances(HavokAnimationAPI::THavokSkeletonData* skeleton, TArray<int>& indices) // FUNCTION: SHH 0x10fab650 // Verify the array and skeleton accessor temporaries.
 {
 	indices.Clear();
@@ -1111,7 +1111,7 @@ void TBoneGroupManager::GetAttachedBoneGroupInstances(HavokAnimationAPI::THavokS
 			indices.Add(i);
 	}
 }
-
+// Adds the groups and the included file names of one loaded XML file to a skeleton's definitions.
 void TBoneGroupManager::InsertNewEntries(TBoneGroupXmlList& groups, int index) // FUNCTION: SHH 0x10fab6d0 // Verify the record and file-name array accessor temporaries.
 {
 	for (int i = groups.m_dBoneGroups.Length() - 1; i >= 0; --i)
@@ -1124,7 +1124,7 @@ void TBoneGroupManager::InsertNewEntries(TBoneGroupXmlList& groups, int index) /
 	}
 }
 
-
+// Returns the index of a skeleton's instance of a bone group, creating it if needed; -1 if not defined.
 const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, HavokAnimationAPI::THavokSkeletonData* skeleton, const TString& skeletonName) // FUNCTION: SHH 0x10fab780
 {
 	int handle = GetBoneGroupInstanceHandle(name, skeleton);
@@ -1167,7 +1167,7 @@ const int TBoneGroupManager::RegisterBoneGroupInstance(const TIDString& name, Ha
 
 
 
-
+// Lists all bone group instances by skeleton, with the name and index of each bone, for the debug display.
 void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // FUNCTION: SHH 0x10fab9b0 // MATCH-PENDING: R17, explicit TBoneGroupManager qualification changes /Ob1 cost but is not established by the X360 calls.
 {
 	debugInfo.Clear();
@@ -1204,8 +1204,8 @@ void TBoneGroupManager::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInf
 	}
 }
 
-
-
+// Deletes every bone group instance on the level heap, whichever skeleton it belongs to. Instances on the
+// global heap are kept.
 void TBoneGroupManager::HandleSkeletonDestruction(HavokAnimationAPI::THavokSkeletonData*) // FUNCTION: SHH 0x10fabe30 // Verify the level-heap guard and deleting-destructor dispatch.
 {
 	// The PC build clears all level-heap instances when a skeleton is destroyed.
@@ -1294,9 +1294,9 @@ const int TBoneGroupManager::CreateBoneGroupInstance(int group, HavokAnimationAP
 
 
 
-
-
-
+// Lists the skeleton's name and every bone group file it includes, for the resource dependencies, and precaches
+// its main file. The list stays empty if the skeleton has no bone group file. Files that are already listed are
+// queued again, so files that include each other keep the loop from ending.
 void TBoneGroupManager::GetAllBoneGroupFileNames(const char* skeletonName, TArray<TString>& dFileNames) // FUNCTION: SHH 0x10fac650
 {
 	dFileNames.Clear();
@@ -1362,12 +1362,12 @@ void TBoneGroupManager::GetAllBoneGroupFileNames(const char* skeletonName, TArra
 // FUNCTION: SHH 0x10facdc0 static ValidateName
 
 // FUNCTION: SHH 0x10faf3e0 ??1TBoneGroupXmlList@TBoneGroupManager@@QAE@XZ
-
+// Returns the name from the group's XML definition.
 inline const TIDString& TBoneGroupInstance::GetName() const // FUNCTION: SHH 0x10faecf0
 {
 	return TBoneGroupManager::Instance()->GetBoneGroupSkeletonData(m_iSkeletonData).GetBoneGroup(m_iBoneGroup).GetName();
 }
-
+// Returns true if the bone is in the given exclusions or in those of this group.
 bool TBoneGroupInstance::IsExcluded(const TIDString& name, const TArray<TIDString>& exclusions) const // FUNCTION: SHH 0x10faef80
 {
 	for (int i = exclusions.Length() - 1; i >= 0; --i)
@@ -1377,7 +1377,7 @@ bool TBoneGroupInstance::IsExcluded(const TIDString& name, const TArray<TIDStrin
 	}
 	return IsExcluded(name);
 }
-
+// Returns true if this group's own definition leaves the bone out.
 inline bool TBoneGroupInstance::IsExcluded(const TIDString& name) const // FUNCTION: SHH 0x10faf010
 {
 	for (int i = m_dExcludedBones.Length() - 1; i >= 0; --i)

@@ -35,7 +35,7 @@
 
 
 
-
+// Starts with an empty list of data to destroy, and creates the table of all data that was handed out.
 TPlatformDataFactory::TPlatformDataFactory() // FUNCTION: SHH 0x10c9dc30
 {
 	for (int i = 0; i < MAX_DESTROY_COUNT; ++i)
@@ -47,8 +47,8 @@ TPlatformDataFactory::TPlatformDataFactory() // FUNCTION: SHH 0x10c9dc30
 
 
 
-
-
+// Allocates the operating system's data for one asynchronous file or memory file, not yet initialized, and
+// keeps track of it. RegisterForDestroy() gives it back.
 void* TPlatformDataFactory::Create(PlatformDataType type) // FUNCTION: SHH 0x10c9dcf0
 {
 	switch (type)
@@ -100,7 +100,7 @@ void TPlatformDataFactory::RegisterForDestroy(void* pData, PlatformDataType type
 
 
 
-
+// Deletes all data that was registered with RegisterForDestroy(). The functions that open a file call it first.
 void TPlatformDataFactory::Clean() // FUNCTION: SHH 0x10c9dec0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -139,13 +139,13 @@ void TPlatformDataFactory::Clean() // FUNCTION: SHH 0x10c9dec0
 
 
 }
-
+// Creates the buckets of the table, unless they exist already.
 void TPlatformDataFactory::Initialize() // FUNCTION: SHH 0x10c9dfc0
 {
 	if (m_data.GetDivisor() == 0)
 		m_data.SetDivisor(101);
 }
-
+// Deletes all file data before the level heap is reset, also what was never given back; that is logged.
 void TPlatformDataFactory::OnMapUnload() // FUNCTION: SHH 0x10c9dff0
 {
 	Clean();

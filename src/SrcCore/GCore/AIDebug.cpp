@@ -44,7 +44,7 @@ void TAIDebugMgr::Cleanup() // FUNCTION: SHH 0x1066d710
 		m_pMessageStorage = 0;
 	}
 }
-
+// Drops all AI debug messages, which are filed under AIs of the map that is being unloaded.
 void TAIDebugMgr::OnMapUnload() // FUNCTION: SHH 0x1066d7b0
 { ClearMessages();
 }
@@ -58,7 +58,7 @@ void TAIDebugMgr::Initialize(unsigned int msgHashSize, char* logFileName) // FUN
 
 	m_logFilename = logFileName;
 }
-
+// Draws the AI hints if switched on, and the console's debug shapes. The nav mesh flag is never switched on.
 void TAIDebugMgr::Update() // FUNCTION: SHH 0x1066d860
 {
 	IObject* pCamera = TGO::GetCamera(); // original dead store: the camera is not used
@@ -103,8 +103,8 @@ void TAIDebugMgr::Update() // FUNCTION: SHH 0x1066d860
 
 
 
-
-
+// Files a debug message under an AI, or under NULL for a general one, with the current time. Does nothing if
+// messages of that debug level are switched off.
 void TAIDebugMgr::AddMessage(unsigned int debugLevel, TAI* pAI, char* category, const TString& msg, char* fileName, int lineNum) // FUNCTION: SHH 0x1066da30
 {
 	if (!(m_nDebugLevelFlags & debugLevel))
@@ -118,7 +118,7 @@ void TAIDebugMgr::AddMessage(unsigned int debugLevel, TAI* pAI, char* category, 
 
 
 }
-
+// Same as above for a plain character string.
 void TAIDebugMgr::AddMessage(unsigned int debugLevel, TAI* pAI, char* category, char* pMsg, char* fileName, int lineNum) // FUNCTION: SHH 0x1066db60
 {
 
@@ -134,7 +134,7 @@ void TAIDebugMgr::AddMessage(unsigned int debugLevel, TAI* pAI, char* category, 
 
 }
 
-
+// Puts a message at the front of its AI's list, so that the newest message comes first.
 void TAIDebugMgr::InsertMessage(TAIDebugMsg* pMsg) // FUNCTION: SHH 0x1066dc90
 {
 	if (pMsg)
@@ -164,7 +164,7 @@ void TAIDebugMgr::InsertMessage(TAIDebugMsg* pMsg) // FUNCTION: SHH 0x1066dc90
 
 
 
-
+// Deletes the debug messages of all AIs.
 void TAIDebugMgr::ClearMessages() // FUNCTION: SHH 0x1066dd20
 {
 
@@ -200,7 +200,7 @@ void TAIDebugMgr::ClearMessages() // FUNCTION: SHH 0x1066dd20
 
 
 
-
+// Deletes the debug messages of one AI. NULL stands for the general messages.
 void TAIDebugMgr::ClearMessages(TAI* pAI) // FUNCTION: SHH 0x1066de30
 {
 	unsigned int hAIObject = pAI ? pAI->GetHOBJECT() : 0; // original dead store: the handle is not used
@@ -244,7 +244,7 @@ void TAIDebugMgr::ClearMessages(TAI* pAI) // FUNCTION: SHH 0x1066de30
 
 
 
-
+// Counts the messages stored for an AI. NULL stands for the general messages.
 int TAIDebugMgr::GetNumMessages(TAI* pAI) // FUNCTION: SHH 0x1066df00
 {
 	int nCount = 0;
@@ -272,8 +272,8 @@ int TAIDebugMgr::GetNumMessages(TAI* pAI) // FUNCTION: SHH 0x1066df00
 
 
 
-
-
+// Returns the newest message of an AI, linked to the older ones, or NULL if it has none. A NULL AI stands for
+// the general messages.
 TAIDebugMsg* TAIDebugMgr::GetMessages(TAI* pAI) // FUNCTION: SHH 0x1066df50
 {
 	TAIDebugMsg* pMsg = 0;
@@ -295,8 +295,8 @@ TAIDebugMsg* TAIDebugMgr::GetMessages(TAI* pAI) // FUNCTION: SHH 0x1066df50
 
 
 
-
-
+// Deletes an AI's messages that are older than fSecondsOld or whose debug level is switched off, and keeps at
+// most nMaxNumMessages of the newest ones.
 void TAIDebugMgr::DeleteOldMessages(float fSecondsOld, TAI* pAI, unsigned int nMaxNumMessages) // FUNCTION: SHH 0x1066df90
 {
 	TAIDebugMsg* pMsg = 0;
@@ -360,8 +360,8 @@ void TAIDebugMgr::DeleteOldMessages(float fSecondsOld, TAI* pAI, unsigned int nM
 
 
 
-
-
+// Appends an AI's messages to the log file, oldest first, then deletes them. With a NULL AI it writes only the
+// general messages, but deletes those of every AI. If the file cannot be opened, it still tries to write.
 void TAIDebugMgr::DumpMessagesToFile(TAI* pAI) // FUNCTION: SHH 0x1066e120
 {
 	unsigned int hAIObject = pAI ? pAI->GetHOBJECT() : 0;
@@ -437,7 +437,7 @@ void TAIDebugMgr::RegisterDebugRenderObject(TAIObjectBase* pObject) // FUNCTION:
 		m_dDebugRenderObjects.Add(pObject, pObject);
 	}
 }
-
+// Adds an object to the debug text list. Its text is not shown, as GetAIDebugSummary() no longer asks for it.
 void TAIDebugMgr::RegisterDebugTextObject(TAIObjectBase* pObject) // FUNCTION: SHH 0x1066e5d0
 {
 	TAIObjectBase* pTmp;
@@ -446,7 +446,7 @@ void TAIDebugMgr::RegisterDebugTextObject(TAIObjectBase* pObject) // FUNCTION: S
 		m_dDebugTextObjects.Add(pObject, pObject);
 	}
 }
-
+// Removes an object from the debug drawing list, if it is on it.
 void TAIDebugMgr::UnregisterDebugRenderObject(TAIObjectBase* pObject) // FUNCTION: SHH 0x1066e620
 {
 	TAIObjectBase* pTmp;
@@ -455,7 +455,7 @@ void TAIDebugMgr::UnregisterDebugRenderObject(TAIObjectBase* pObject) // FUNCTIO
 		m_dDebugRenderObjects.ClearAt(pObject);
 	}
 }
-
+// Removes an object from the debug text list, if it is on it.
 void TAIDebugMgr::UnregisterDebugTextObject(TAIObjectBase* pObject) // FUNCTION: SHH 0x1066e660
 {
 	TAIObjectBase* pTmp;
@@ -464,7 +464,7 @@ void TAIDebugMgr::UnregisterDebugTextObject(TAIObjectBase* pObject) // FUNCTION:
 		m_dDebugTextObjects.ClearAt(pObject);
 	}
 }
-
+// Always returns an empty string: the registered objects are visited, but not asked for their text.
 TString TAIDebugMgr::GetAIDebugSummary() // FUNCTION: SHH 0x1066e6a0
 {
 
@@ -491,7 +491,7 @@ TString TAIDebugMgr::GetAIDebugSummary() // FUNCTION: SHH 0x1066e6a0
 
 	return summary;
 }
-
+// Has no effect: the registered objects are visited, but not drawn.
 void TAIDebugMgr::RenderDebug() // FUNCTION: SHH 0x1066e800
 {
 
@@ -505,7 +505,7 @@ void TAIDebugMgr::RenderDebug() // FUNCTION: SHH 0x1066e800
 
 }
 
-
+// Always returns "(Time N/A)". The time is formatted first, but the result is thrown away.
 TString TAIDebugMgr::TimeAsString(__int64 time, bool bIncludeDate) // FUNCTION: SHH 0x1066e880
 {
 
@@ -542,56 +542,56 @@ TString TAIDebugMgr::TimeAsString(__int64 time, bool bIncludeDate) // FUNCTION: 
 }
 
 
-
+// Counts a nav mesh path search for this AI.
 void TAIDebugMgr::IncrementPathCounter(TAI* pAI) // FUNCTION: SHH 0x1066e9b0
 {
 	unsigned int nExisting = 0;
 	m_dPathCounts.Get(pAI, nExisting);
 	m_dPathCounts.Set(pAI, nExisting + 1);
 }
-
+// Counts an attempt to build a plan for this AI.
 void TAIDebugMgr::IncrementPlanCounter(TAI* pAI) // FUNCTION: SHH 0x1066e9f0
 {
 	unsigned int nExisting = 0;
 	m_dPlanCounts.Get(pAI, nExisting);
 	m_dPlanCounts.Set(pAI, nExisting + 1);
 }
-
+// Counts a lookup of the path nodes nearest to a start and an end position for this AI.
 void TAIDebugMgr::IncrementClosestNodesCounter(TAI* pAI) // FUNCTION: SHH 0x1066ea30
 {
 	unsigned int nExisting = 0;
 	m_dCloseNodeCounts.Get(pAI, nExisting);
 	m_dCloseNodeCounts.Set(pAI, nExisting + 1);
 }
-
+// Counts a test of whether this AI can walk to a position.
 void TAIDebugMgr::IncrementWalkableCounter(TAI* pAI) // FUNCTION: SHH 0x1066ea70
 {
 	unsigned int nExisting = 0;
 	m_dWalkableCounts.Get(pAI, nExisting);
 	m_dWalkableCounts.Set(pAI, nExisting + 1);
 }
-
+// Returns how many times the AI has looked up its nearest path nodes.
 unsigned int TAIDebugMgr::GetNumClosestNodes(TAI* pAI) // FUNCTION: SHH 0x1066eab0
 {
 	unsigned int nExisting = 0;
 	m_dCloseNodeCounts.Get(pAI, nExisting);
 	return nExisting;
 }
-
+// Returns how many path searches the AI has made.
 unsigned int TAIDebugMgr::GetNumPaths(TAI* pAI) // FUNCTION: SHH 0x1066eae0
 {
 	unsigned int nExisting = 0;
 	m_dPathCounts.Get(pAI, nExisting);
 	return nExisting;
 }
-
+// Returns how many times the planner has tried to build a plan for the AI.
 unsigned int TAIDebugMgr::GetNumPlans(TAI* pAI) // FUNCTION: SHH 0x1066eb10
 {
 	unsigned int nExisting = 0;
 	m_dPlanCounts.Get(pAI, nExisting);
 	return nExisting;
 }
-
+// Returns how many walkability tests the AI has made.
 unsigned int TAIDebugMgr::GetNumWalkable(TAI* pAI) // FUNCTION: SHH 0x1066eb40
 {
 	unsigned int nExisting = 0;

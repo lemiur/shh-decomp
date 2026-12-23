@@ -28,11 +28,11 @@ namespace Helpers
 		TArray<TFileTimePair> m_FileList;
 	};
 }
-
+// Finds asset files on disk, and turns directory paths into an indexed list where each entry knows its parent.
 struct TDirectoryTree
 {
 	enum { TInvalidParent = -1 };
-
+	// Starts without any directories.
 	TDirectoryTree() : m_TopIndex(TInvalidParent) {} // FUNCTION: SHH 0x10bd52b0
 	~TDirectoryTree() {} // FUNCTION: SHH 0x10bd5340
 	static void CreateFileList(const char* path);

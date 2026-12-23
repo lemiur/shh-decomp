@@ -40,17 +40,17 @@
 
 
 
-
+// Starts without any fights. A brawl lets only one squad member at a time attack each target.
 TAIActivityBrawl::TAIActivityBrawl() : m_nBrawlTargets(0), m_fNewFightOwnerTime(0.0f) // FUNCTION: SHH 0x106dd6b0
 {
 	MemSet(m_aBrawlTargets, 0, sizeof(m_aBrawlTargets));
 }
-
+// Nothing to release beyond the members.
 TAIActivityBrawl::~TAIActivityBrawl() // FUNCTION: SHH 0x106dd740
 {
 
 }
-
+// Gives every current fight owner its permission to attack in melee, then forgets all fights.
 void TAIActivityBrawl::ResetBrawlInfo() // FUNCTION: SHH 0x106dd7a0
 {
 	for (unsigned int i = 0; i < sizeof(m_aBrawlTargets) / sizeof(m_aBrawlTargets[0]); ++i)
@@ -76,8 +76,8 @@ void TAIActivityBrawl::ResetBrawlInfo() // FUNCTION: SHH 0x106dd7a0
 
 
 
-
-
+// Collects the possible participants like any other activity, but always returns false. The squad ignores the
+// result.
 bool TAIActivityBrawl::InitializeSquad() // FUNCTION: SHH 0x106dd850
 {
 	// The retail override always returns false.
@@ -94,9 +94,9 @@ bool TAIActivityBrawl::InitializeSquad() // FUNCTION: SHH 0x106dd850
 
 
 
-
-
-
+// Collects the squad members who are ready to fight a character hand to hand, and makes the targets that they
+// could attack right now brawl targets, up to four at a time. Members with a scripted task are left out.
+// Returns false if nobody wants to fight.
 bool TAIActivityBrawl::FindActivityParticipants() // FUNCTION: SHH 0x106dd870
 {
 	ClearInvalidMembers();
@@ -186,7 +186,7 @@ bool TAIActivityBrawl::FindActivityParticipants() // FUNCTION: SHH 0x106dd870
 
 
 
-
+// Starts the brawl. Fails if no squad member takes part in it.
 bool TAIActivityBrawl::Activate() // FUNCTION: SHH 0x106ddbf0
 {
 	if (!Parent::Activate())
@@ -215,7 +215,7 @@ bool TAIActivityBrawl::Activate() // FUNCTION: SHH 0x106ddbf0
 
 
 
-
+// Only does the standard end of an activity.
 void TAIActivityBrawl::Deactivate() // FUNCTION: SHH 0x106ddc30
 {
 	Parent::Deactivate();
@@ -228,9 +228,9 @@ void TAIActivityBrawl::Deactivate() // FUNCTION: SHH 0x106ddc30
 
 
 
-
-
-
+// Checks that at least one target has a suitable attacker, and hands out the melee permissions again one update
+// later. The brawl then ends, but the squad may start it again. Returns false when it is over, or when no squad
+// member is left to fight.
 bool TAIActivityBrawl::Update() // FUNCTION: SHH 0x106ddc50
 {
 	if (!Parent::Update())
@@ -282,7 +282,7 @@ bool TAIActivityBrawl::Update() // FUNCTION: SHH 0x106ddc50
 
 
 }
-
+// Gives this AI the right to attack the target, if it may have it. Returns true if that worked.
 bool TAIActivityBrawl::ForceFightOwner(TAI* pOwner, IObject* pTarget) // FUNCTION: SHH 0x106ddd00
 {
 	unsigned int hTarget = pTarget->GetID();
@@ -304,7 +304,7 @@ bool TAIActivityBrawl::ForceFightOwner(TAI* pOwner, IObject* pTarget) // FUNCTIO
 	return false;
 
 }
-
+// Chooses anew who may attack this target; it can be the same AI. Returns false if it is no brawl target.
 bool TAIActivityBrawl::InvalidateFightOwner(IObject* pTarget) // FUNCTION: SHH 0x106ddd90
 {
 	unsigned int hTarget = pTarget->GetID();
@@ -329,7 +329,7 @@ bool TAIActivityBrawl::InvalidateFightOwner(IObject* pTarget) // FUNCTION: SHH 0
 
 
 
-
+// Returns true if at least one AI is still fighting.
 bool TAIActivityBrawl::ValidParticipantsRemain() // FUNCTION: SHH 0x106dddf0
 {
 	return m_dBrawlingAIs.Length() > 0;
@@ -340,8 +340,8 @@ bool TAIActivityBrawl::ValidParticipantsRemain() // FUNCTION: SHH 0x106dddf0
 
 
 
-
-
+// Removes dead AIs from the brawl and frees their targets. Hidden (ghosted) AIs leave the brawl too, but stay
+// the attacker of their target until another one is found.
 void TAIActivityBrawl::ClearDeadMembers() // FUNCTION: SHH 0x106dde10
 {
 
@@ -371,7 +371,7 @@ void TAIActivityBrawl::ClearDeadMembers() // FUNCTION: SHH 0x106dde10
 
 
 
-
+// Removes AIs that have left the squad from the brawl and frees their targets. Returns how many are left.
 unsigned int TAIActivityBrawl::ClearInvalidMembers() // FUNCTION: SHH 0x106ddef0
 {
 	for (TArray<TAI*>::iterator it = m_dBrawlingAIs.Begin(); it != m_dBrawlingAIs.End(); ++it)
@@ -395,7 +395,7 @@ unsigned int TAIActivityBrawl::ClearInvalidMembers() // FUNCTION: SHH 0x106ddef0
 
 
 
-
+// Takes a squad member out of the brawl completely and frees its target.
 void TAIActivityBrawl::IgnoreMember(TAI* pAI) // FUNCTION: SHH 0x106ddfa0
 {
 	Parent::IgnoreMember(pAI);
@@ -420,7 +420,7 @@ void TAIActivityBrawl::IgnoreMember(TAI* pAI) // FUNCTION: SHH 0x106ddfa0
 
 
 
-
+// Puts all possible participants on alert.
 void TAIActivityBrawl::SetAllMembersAlert() // FUNCTION: SHH 0x106de020
 {
 	for (int i = 0; i < m_dPotentialParticipants.Length(); ++i)
@@ -438,9 +438,9 @@ void TAIActivityBrawl::SetAllMembersAlert() // FUNCTION: SHH 0x106de020
 
 
 
-
-
-
+// Makes sure that each target has a valid attacker. A new one is chosen if the old one is no longer suitable,
+// and the choice is made again for all targets every 3 seconds. Returns true if at least one target has an
+// attacker.
 bool TAIActivityBrawl::VerifyFightOwners() // FUNCTION: SHH 0x106de080
 {
 	bool bValid = false;
@@ -486,8 +486,8 @@ bool TAIActivityBrawl::VerifyFightOwners() // FUNCTION: SHH 0x106de080
 
 
 
-
-
+// Takes the melee permission away from the whole squad and gives it back to the chosen attackers, who also
+// choose a new action. In "armageddon" mode everybody keeps the permission.
 void TAIActivityBrawl::NotifyFightOwners() // FUNCTION: SHH 0x106de170
 {
 	const TArray<TAI*>& dMembers = m_pSquad->GetSquadMembers();
@@ -531,9 +531,9 @@ void TAIActivityBrawl::NotifyFightOwners() // FUNCTION: SHH 0x106de170
 
 
 
-
-
-
+// Returns true if this AI may be the one to attack the target: it must target it, belong to the squad, be
+// within its outer waiting distance and not be hidden or barred from attacking for now. Unless told to ignore
+// this, it must also hold the side of the target that is nearest to it.
 bool TAIActivityBrawl::ValidateOwnership(TAI* pAI, IObject* pTarget) // FUNCTION: SHH 0x106de2b0
 {
 	if (!pTarget)
@@ -579,10 +579,10 @@ bool TAIActivityBrawl::ValidateOwnership(TAI* pAI, IObject* pTarget) // FUNCTION
 
 
 
-
-
-
-
+// Chooses who may attack the target next. An AI in front of the target is preferred, the closest one first,
+// with an advantage for one that is an attacker already. Otherwise it is the AI nearest to the target's line of
+// sight. Returns false if nobody is suitable; the old attacker then stays, unless the target is gone or nobody
+// is left in the brawl.
 bool TAIActivityBrawl::FindNewFightOwner(unsigned int iTargetIndex) // FUNCTION: SHH 0x106de4a0
 {
 	if (m_dBrawlingAIs.Length() == 0)
@@ -664,7 +664,7 @@ bool TAIActivityBrawl::FindNewFightOwner(unsigned int iTargetIndex) // FUNCTION:
 
 
 
-
+// Returns true if the object is one of the targets of the brawl.
 bool TAIActivityBrawl::IsBrawlTarget(unsigned int hObject) // FUNCTION: SHH 0x106de6f0
 {
 	for (unsigned int i = 0; i < sizeof(m_aBrawlTargets) / sizeof(m_aBrawlTargets[0]); ++i)
@@ -684,8 +684,8 @@ bool TAIActivityBrawl::IsBrawlTarget(unsigned int hObject) // FUNCTION: SHH 0x10
 
 
 
-
-
+// Takes the AI off the targets it attacks and removes those targets. The number of targets is set to 0 as well,
+// even if others remain.
 void TAIActivityBrawl::ClearOwner(TAI* pAI) // FUNCTION: SHH 0x106de730
 {
 	for (unsigned int i = 0; i < sizeof(m_aBrawlTargets) / sizeof(m_aBrawlTargets[0]); ++i)
@@ -707,7 +707,7 @@ void TAIActivityBrawl::ClearOwner(TAI* pAI) // FUNCTION: SHH 0x106de730
 
 
 
-
+// Returns the target that this AI is chosen to attack, or 0 if it is not a chosen attacker.
 unsigned int TAIActivityBrawl::IsOwner(TAI* pAI) // FUNCTION: SHH 0x106de7a0
 {
 	for (unsigned int i = 0; i < sizeof(m_aBrawlTargets) / sizeof(m_aBrawlTargets[0]); ++i)
@@ -728,7 +728,7 @@ unsigned int TAIActivityBrawl::IsOwner(TAI* pAI) // FUNCTION: SHH 0x106de7a0
 
 
 
-
+// Returns the AI that may attack this target, or null if there is none.
 TAI* TAIActivityBrawl::GetOwner(unsigned int hTarget) // FUNCTION: SHH 0x106de7f0
 {
 	for (unsigned int i = 0; i < sizeof(m_aBrawlTargets) / sizeof(m_aBrawlTargets[0]); ++i)

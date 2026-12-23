@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// A surface with a diffuse and a specular map but no normal map.
 struct TRndMaterial_Specular : public TRndMaterial
 {
 private:
@@ -32,7 +32,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_Specular::GetVersion() { return 1; } // FUNCTION: SHH 0x110d6170
 
 #endif

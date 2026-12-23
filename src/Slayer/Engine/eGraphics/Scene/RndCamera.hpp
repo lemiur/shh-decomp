@@ -20,7 +20,7 @@ inline void TRndCameraBase::SetFOV(const float fov)
 }
 
 enum eFXPassType { RND_CAMFXPASS_PRE = 0, RND_CAMFXPASS_POST = 1, RND_CAMFXPASS_NUMPASSES = 2, };
-
+// Sets the aspect ratio as height divided by width. Asserts for sector lights, which must not be edited.
 inline void TRndCameraBase::SetAspectRatio(const float aspectRatio)
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
@@ -36,13 +36,13 @@ inline void TRndCameraBase::SetNearClip(const float innear) // FUNCTION: SHH 0x1
 }
 
 
-
+// Sets the distance to the far clip plane. Asserts for sector lights, which must not be edited.
 inline void TRndCameraBase::SetFarClip(const float infar) // FUNCTION: SHH 0x10297a80
 {
 	ASSERTMSG((m_usageFlags & RND_CAMUSAGE_LIMITED_ACCESS)==0, "Can not edit a sector light!");
 	_SetFarClip(infar);
 }
-
+// The full-screen effects of one camera pass, linked in drawing order.
 struct TRndCameraVFX
 {
 	TRndVFXLink* m_pVFX;
@@ -55,7 +55,7 @@ struct TRndCameraVFX
 	void SynchronizeForMultithreading(TRndCameraVFX& original);
 	void AddVisualFX(TRndVFX* pFX);
 };
-
+// Returns the view frustum for culling, rebuilding it first if the camera has changed or forceUpdate is set.
 inline TRndConvexHull& TRndCameraBase::GetFrustumHull(const bool forceUpdate)
 {
 	if (m_bIsDirty || forceUpdate)
@@ -151,7 +151,7 @@ public:
 	static TRndCamera* GetCurrent() { return s_pCurrentCamera; }
 };
 
-
+// Returns whether a world-space sphere is fully, partly or not at all inside the view.
 inline ePlaneClipTest TRndCameraBase::GetSphereVisibility(const TBoundSphere& sphere) // FUNCTION: SHH 0x1021be10
 {
 	unsigned char coherency = RND_PLANECACHE_UNKNOWN_PLANE;
@@ -165,19 +165,19 @@ inline ePlaneClipTest TRndCameraBase::GetSphereVisibility(const TBoundSphere& sp
 
 
 
-
+// Returns whether a world-space box is fully, partly or not at all inside the view.
 inline ePlaneClipTest TRndCameraBase::GetBoxVisibility(const TBoundBox& box) // FUNCTION: SHH 0x1021be70
 {
 	unsigned char coherencyTest = RND_PLANECACHE_UNKNOWN_PLANE;
 
 	return GetFrustumHull(false).TestBox(box, coherencyTest);
 }
-
+// Returns the camera's position and orientation in the world.
 inline const TMatrix4& TRndCameraBase::GetMatrix() const
 {
 	return m_matrix;
 }
-
+// Returns the matrix from world space to camera space, up to date with the latest changes.
 inline const TMatrix4& TRndCameraBase::GetViewMatrix()
 {
 	if (m_bIsDirty)
@@ -186,7 +186,7 @@ inline const TMatrix4& TRndCameraBase::GetViewMatrix()
 	}
 	return m_viewMatrix;
 }
-
+// Returns the matrix from camera space to clip space, up to date with the latest changes.
 inline const TMatrix4x4& TRndCamera::GetProjMatrix()
 {
 	if (m_bIsDirty)
@@ -195,7 +195,7 @@ inline const TMatrix4x4& TRndCamera::GetProjMatrix()
 	}
 	return m_projMatrix;
 }
-
+// Returns the transposed matrix that shaders use to project a texture from this camera.
 inline const TMatrix4x4& TRndCamera::GetShaderTextureMatrix()
 {
 	if (m_bIsDirty)
@@ -210,7 +210,7 @@ inline void TRndCamera::AddVisualFX(TRndVFX* pFX, const eFXPassType fxPass)
 
 	m_vfx[fxPass].AddVisualFX(pFX);
 }
-
+// Returns the matrix from world space to clip space, up to date with the latest changes.
 inline const TMatrix4x4& TRndCamera::GetViewProjMatrix()
 {
 	if (m_bIsDirty)

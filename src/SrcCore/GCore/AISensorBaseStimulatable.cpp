@@ -36,13 +36,13 @@
 
 
 
-
+// Starts with a threshold and a maximum of 1, so only full confidence sets the AI's alarm level.
 TAISensorBaseStimulatable::TAISensorBaseStimulatable() // FUNCTION: SHH 0x1068cc60
 	: m_fLastSensorUpdate(0.0f), m_fStimulationThreshold(1.0f), m_fStimulationMax(1.0f)
 {
 
 }
-
+// Has nothing to release beyond the members.
 TAISensorBaseStimulatable::~TAISensorBaseStimulatable() // FUNCTION: SHH 0x1068cd00
 {
 
@@ -55,12 +55,12 @@ TAISensorBaseStimulatable::~TAISensorBaseStimulatable() // FUNCTION: SHH 0x1068c
 
 
 
-
+// Does nothing: pending stimuli and reaction delays are not saved.
 void TAISensorBaseStimulatable::Save() // FUNCTION: SHH 0x1068cd70
 {
 
 }
-
+// Does nothing: pending stimuli and reaction delays are not loaded.
 void TAISensorBaseStimulatable::Load() // FUNCTION: SHH 0x1068cd80
 {
 
@@ -74,8 +74,8 @@ void TAISensorBaseStimulatable::Load() // FUNCTION: SHH 0x1068cd80
 
 
 
-
-
+// Tells the brain to choose a new action and target when a reaction delay has run out, and sends off the
+// stimuli that this sensor queued. Returns false if there was neither.
 bool TAISensorBaseStimulatable::UpdateSensor() // FUNCTION: SHH 0x1068cd90
 {
 
@@ -139,10 +139,10 @@ bool TAISensorBaseStimulatable::UpdateSensor() // FUNCTION: SHH 0x1068cd90
 
 
 
-
-
-
-
+// Decides whether the AI notices a stimulus, and returns true if so. The stimulus must be of a type this sensor
+// senses, close enough, inside the AI's containment region if that limits its senses, and pass the subclass's
+// own check. It is then kept in working memory, and its confidence grows with every call. A random reaction
+// delay may apply.
 bool TAISensorBaseStimulatable::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // FUNCTION: SHH 0x1068cf00
 {
 	if (!m_pAI)
@@ -284,7 +284,7 @@ bool TAISensorBaseStimulatable::StimulateSensor(TAIStimulusRecord* pStimulusReco
 
 
 
-
+// Returns true if the AI is still waiting to react to this fact.
 bool TAISensorBaseStimulatable::ReactionDelayexists(TAIWMFact* pFact) // FUNCTION: SHH 0x1068d2c0
 {
 
@@ -319,7 +319,7 @@ bool TAISensorBaseStimulatable::ReactionDelayexists(TAIWMFact* pFact) // FUNCTIO
 
 
 
-
+// Queues a stimulus that is registered for all AIs at this sensor's next update.
 void TAISensorBaseStimulatable::DispatchStimulus(const TAIStimulusRecordCreateStruct& createStruct) // FUNCTION: SHH 0x1068d330
 {
 	m_dStimuli.Add(createStruct);
@@ -333,7 +333,7 @@ void TAISensorBaseStimulatable::DispatchStimulus(const TAIStimulusRecordCreateSt
 
 
 
-
+// Stores the type and ID of the stimulus in the fact, with the given confidence.
 void TAISensorBaseStimulatable::SetFactStimulus(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord, float fConfidence) // FUNCTION: SHH 0x1068d350
 {
 
@@ -354,7 +354,7 @@ void TAISensorBaseStimulatable::SetFactStimulus(TAIWMFact* pFact, TAIStimulusRec
 
 
 
-
+// Stores the place where the stimulus happened in the fact, with the given confidence.
 void TAISensorBaseStimulatable::SetFactStimulusPos(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord, float fConfidence) // FUNCTION: SHH 0x1068d390
 {
 
@@ -374,7 +374,7 @@ void TAISensorBaseStimulatable::SetFactStimulusPos(TAIWMFact* pFact, TAIStimulus
 
 
 
-
+// Stores the source of the stimulus as the object the fact is about.
 void TAISensorBaseStimulatable::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x1068d3d0
 {
 
@@ -393,8 +393,8 @@ void TAISensorBaseStimulatable::SetFactTargetObject(TAIWMFact* pFact, TAIStimulu
 
 
 
-
-
+// Lets the AI slowly forget what it no longer senses: lowers the confidence of those facts and removes a fact
+// when its confidence reaches 0.
 void TAISensorBaseStimulatable::DestimulateSensor() // FUNCTION: SHH 0x1068d400
 {
 
@@ -458,7 +458,7 @@ void TAISensorBaseStimulatable::DestimulateSensor() // FUNCTION: SHH 0x1068d400
 
 
 
-
+// Returns the database settings for the type of this stimulus, or NULL if there is no stimulus.
 TAIDB_StimulusRecord* TAISensorBaseStimulatable::GetStimulusDBRecord(TAIStimulusRecord* pStimulusRecord) // FUNCTION: SHH 0x1068d620
 {
 
@@ -481,8 +481,8 @@ TAIDB_StimulusRecord* TAISensorBaseStimulatable::GetStimulusDBRecord(TAIStimulus
 
 
 
-
-
+// Returns the confidence after another moment of sensing the stimulus. It grows at a rate that depends on how
+// alert the AI is, up to the sensor's maximum. Also makes the brain choose its target again.
 float TAISensorBaseStimulatable::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x1068d640
 {
 	if (!pStimulus)
@@ -535,8 +535,8 @@ float TAISensorBaseStimulatable::IncreaseStimulation(float fCurrentStim, float f
 
 
 
-
-
+// Returns the confidence after a moment without the stimulus. It falls at a rate that depends on how alert the
+// AI is, but not below 0.
 float TAISensorBaseStimulatable::DecreaseStimulation(float fCurrentStim, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x1068d850
 {
 

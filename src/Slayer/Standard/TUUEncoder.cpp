@@ -14,7 +14,7 @@ enum
 
 // Adapted from ATL's atlenc.h UUEncode and UUDecode; the local names follow it.
 
-
+// Returns a buffer size that is always enough for the encoded form of nSrcLen bytes.
 int TUUEncoder::UUEncodeGetRequiredLength(int nSrcLen) // FUNCTION: SHH 0x10108150
 {
 	int nDestLen = nSrcLen * 4 / 3;
@@ -25,13 +25,13 @@ int TUUEncoder::UUEncodeGetRequiredLength(int nSrcLen) // FUNCTION: SHH 0x101081
 	return nDestLen;
 }
 
-
+// Returns nSrcLen. Decoded data is shorter than its text, unless the text breaks off in the middle of a line.
 int TUUEncoder::UUDecodeGetRequiredLength(int nSrcLen) // FUNCTION: SHH 0x101081a0
 {
 	return nSrcLen;
 }
 
-
+// Encodes data in lines of up to 45 bytes, without begin and end lines or a terminating zero.
 bool TUUEncoder::UUEncode(const unsigned char* pbSrcData, int nSrcLen, char* pszDest, int* pnDestLen) // FUNCTION: SHH 0x101081b0
 {
 	bool bSuccess = false;
@@ -115,9 +115,9 @@ bool TUUEncoder::UUEncode(const unsigned char* pbSrcData, int nSrcLen, char* psz
 
 
 
-
-
-
+// Decodes uuencoded text and skips lines that start with "begin" or "end". Returns false when an argument is
+// null, or when a line break comes before the line has delivered the number of bytes it announced. If the text
+// itself stops too early, zeros fill the rest of the line.
 bool TUUEncoder::UUDecode(unsigned char* pbSrcData, int nSrcLen, unsigned char* pbDest, int* pnDestLen) // FUNCTION: SHH 0x10108420
 {
 	bool bSuccess = false;

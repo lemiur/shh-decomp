@@ -20,7 +20,7 @@ static inline TResourceManager* IResource() { return IStandard->base.pIF->pRes; 
 
 
 
-
+// Returns the first procedure of the given type, or 0 if the list has none.
 TRndTextureProcedure* TRndTextureProcedureList::FindProcedure(TRndTextureProcedure::ProcedureType type) // FUNCTION: SHH 0x1106ea10
 {
 	for (int i = 0; i < m_ProcedureList.Length(); ++i)
@@ -32,7 +32,7 @@ TRndTextureProcedure* TRndTextureProcedureList::FindProcedure(TRndTextureProcedu
 	return 0;
 }
 
-
+// Returns the first procedure with the given name, or 0 if the list has none.
 TRndTextureProcedure* TRndTextureProcedureList::FindProcedure(const TIDString& idsName) // FUNCTION: SHH 0x1106ea70
 {
 	for (int i = 0; i < m_ProcedureList.Length(); ++i)
@@ -45,7 +45,7 @@ TRndTextureProcedure* TRndTextureProcedureList::FindProcedure(const TIDString& i
 }
 
 
-
+// Adds a procedure and takes a reference to it. A procedure that is already in the list is not added again.
 void TRndTextureProcedureList::AddProcedure(TRndTextureProcedure* pProcedure) // FUNCTION: SHH 0x1106eb60
 {
 	ASSERT(!m_ProcedureList.Contains( pProcedure ));
@@ -59,8 +59,8 @@ void TRndTextureProcedureList::AddProcedure(TRndTextureProcedure* pProcedure) //
 
 
 
-
-
+// Takes a procedure out of the list and drops the list's reference to it. Does nothing if it is not in the
+// list.
 void TRndTextureProcedureList::RemoveProcedure(TRndTextureProcedure* pProcedure) // FUNCTION: SHH 0x1106ebf0
 {
 	ASSERT(m_ProcedureList.Contains( pProcedure ));
@@ -74,16 +74,16 @@ void TRndTextureProcedureList::RemoveProcedure(TRndTextureProcedure* pProcedure)
 
 
 
-
+// Removes all procedures from the list and drops the references to them.
 void TRndTextureProcedureList::ClearList() // FUNCTION: SHH 0x1106ec80
 {
 	for (int i = m_ProcedureList.Length() - 1; i >= 0; --i)
 		RemoveProcedure(m_ProcedureList[i]);
 }
 
-
-
-
+// Creates the procedure for an XML element and reads its settings; returns 0 for an unknown element. The
+// element "TRndTextureProcedure" always gives a texture hint: the two damage procedures are tested with the
+// same name, so they are never created.
 inline TRndTextureProcedure* TRndTextureProcedureConstructor::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x1106fe60
 {
 	if (StrICmp(name, "TRndTextureProcedure") == 0)
@@ -119,8 +119,8 @@ void TRndTextureProcedureList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 }
 
 
-
-
+// Reads procedures from an XML file and adds them to the list. Nothing is added when the file is missing or
+// cannot be parsed.
 void TRndTextureProcedureList::PopulateFromXML(const char* filename) // FUNCTION: SHH 0x1106ed80
 {
 
@@ -170,7 +170,7 @@ void TRndTextureProcedureList::SynchronizeForMultithreading() // FUNCTION: SHH 0
 
 
 
-
+// Drops the references to all procedures in the list; the manager deletes those that are no longer used.
 TRndTextureProcedureList::~TRndTextureProcedureList() // FUNCTION: SHH 0x1106f020
 {
 

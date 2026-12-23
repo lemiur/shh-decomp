@@ -28,8 +28,8 @@
 
 
 
-
-
+// Starts without splats or textures, set to the alpha method, which draws damage into one channel of a mask
+// texture.
 TRndTextureProcedure_Damage::TRndTextureProcedure_Damage()
 	: TRndTextureProcedure(TYPE_DAMAGE, 1, TIDString("UnNamed")), readUint(0), m_BlitMethod(ALPHA_DAMAGE_METHOD), m_pOriginalDestinationTexture(0), m_pResultRenderTarget(0), m_NumOfSplatsRendered(0), m_NumOfSplatTextures(0), m_ppSplatTexturePalette(0) // FUNCTION: SHH 0x11077bf0
 {
@@ -38,8 +38,8 @@ TRndTextureProcedure_Damage::TRndTextureProcedure_Damage()
 
 }
 
-
-
+// Frees the splat texture table and gives the result texture back to the texture manager. The output data
+// object is not freed.
 TRndTextureProcedure_Damage::~TRndTextureProcedure_Damage() // FUNCTION: SHH 0x11077da0
 {
 	if (m_ppSplatTexturePalette)
@@ -52,8 +52,8 @@ TRndTextureProcedure_Damage::~TRndTextureProcedure_Damage() // FUNCTION: SHH 0x1
 		TRndDynamicTextureManager::ReleaseTexture(m_pResultRenderTarget);
 }
 
-
-
+// Creates a copy with the same settings, textures and splats. The textures are shared with the original, not
+// duplicated.
 TRndTextureProcedure* TRndTextureProcedure_Damage::CreateInstance() const // FUNCTION: SHH 0x11077ea0
 {
 	TRndTextureProcedure_Damage* pNewProcedure = new TRndTextureProcedure_Damage;
@@ -90,8 +90,8 @@ TRndTextureProcedure* TRndTextureProcedure_Damage::CreateInstance() const // FUN
 
 
 
-
-
+// Returns the blit method for "ALPHA_DAMAGE_METHOD" or "DIFFUSE_DAMAGE_METHOD". Any other name asserts and
+// gives DAMAGE_PROCEDURE_NUM_BLIT_TYPES.
 TRndTextureProcedure_Damage::BlitMethod TRndTextureProcedure_Damage::GetBlitTypeFromString(const char* pString) const // FUNCTION: SHH 0x110780a0
 {
 
@@ -112,7 +112,7 @@ TRndTextureProcedure_Damage::BlitMethod TRndTextureProcedure_Damage::GetBlitType
 	return DAMAGE_PROCEDURE_NUM_BLIT_TYPES;
 }
 
-
+// Reads or writes the blit method, the splat textures, and the texture and channel to damage.
 void TRndTextureProcedure_Damage::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x110781b0
 {
 
@@ -173,7 +173,7 @@ void TRndTextureProcedure_Damage::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 
 
 
-
+// Does nothing.
 void TRndTextureProcedure_Damage::SynchronizeForMultithreadingInternal() // FUNCTION: SHH 0x11078460
 {
 
@@ -181,7 +181,7 @@ void TRndTextureProcedure_Damage::SynchronizeForMultithreadingInternal() // FUNC
 
 }
 
-
+// Returns the index of the texture that holds a splat; the alpha method packs four splats into each one.
 unsigned int TRndTextureProcedure_Damage::GetSplatTextureIndex(unsigned int index) const // FUNCTION: SHH 0x11078470
 {
 	if (m_BlitMethod == ALPHA_DAMAGE_METHOD)
@@ -195,7 +195,7 @@ unsigned int TRndTextureProcedure_Damage::GetSplatTextureIndex(unsigned int inde
 }
 
 
-
+// Queues a splat, which the next ExecuteUpdate() draws into the damage texture.
 void TRndTextureProcedure_Damage::AddSplat(const TRndTextureProcedure_Damage::SplatState& splat) // FUNCTION: SHH 0x110784a0
 {
 	ASSERTMSG(GetSplatTextureIndex( splat.SplatTextureIndex )< m_NumOfSplatTextures, "Invalid splat texture index!");
@@ -204,7 +204,7 @@ void TRndTextureProcedure_Damage::AddSplat(const TRndTextureProcedure_Damage::Sp
 }
 
 
-
+// Forgets all splats. The next ExecuteUpdate() starts again from the undamaged texture.
 void TRndTextureProcedure_Damage::ClearSplats() // FUNCTION: SHH 0x11078560
 {
 
@@ -214,9 +214,9 @@ void TRndTextureProcedure_Damage::ClearSplats() // FUNCTION: SHH 0x11078560
 	m_NumOfSplatsRendered = 0;
 }
 
-
-
-
+// Draws the splats added since the last update on top of the damage so far. Each one is drawn into another
+// 512x512 texture, which then replaces the previous result; the original texture is never changed. The result
+// cannot be fetched, because the procedure has no output slots.
 void TRndTextureProcedure_Damage::ExecuteUpdate() // FUNCTION: SHH 0x11078590
 {
 

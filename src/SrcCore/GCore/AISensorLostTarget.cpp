@@ -29,12 +29,12 @@
 
 
 
-
+// Starts with the target not lost.
 TAISensorLostTarget::TAISensorLostTarget() : m_bLostTarget(false) // FUNCTION: SHH 0x10691500
 {
 
 }
-
+// Has nothing to release beyond the members.
 TAISensorLostTarget::~TAISensorLostTarget() // FUNCTION: SHH 0x10691530
 {
 
@@ -48,12 +48,12 @@ TAISensorLostTarget::~TAISensorLostTarget() // FUNCTION: SHH 0x10691530
 
 
 
-
+// Does nothing: the lost state is not loaded.
 void TAISensorLostTarget::Load() // FUNCTION: SHH 0x10691550
 {
 
 }
-
+// Does nothing: the lost state is not saved.
 void TAISensorLostTarget::Save() // FUNCTION: SHH 0x10691560
 {
 
@@ -65,9 +65,9 @@ void TAISensorLostTarget::Save() // FUNCTION: SHH 0x10691560
 
 
 
-
-
-
+// Notices when the AI loses track of the character it targets. A target tracked by the squad is lost when no
+// member can see its own target, any other when it is neither seen nor heard with more than 50% confidence.
+// Returns true only at the moment a target of the second kind is lost.
 bool TAISensorLostTarget::UpdateSensor() // FUNCTION: SHH 0x10691570
 {
 
@@ -132,8 +132,8 @@ bool TAISensorLostTarget::UpdateSensor() // FUNCTION: SHH 0x10691570
 
 
 
-
-
+// Marks the target as lost or found. Losing it stores the last known position and the time, and stops normal
+// tracking; finding it again turns normal tracking back on.
 void TAISensorLostTarget::UpdateTargetStatus(bool bLost) // FUNCTION: SHH 0x106916c0
 {
 	if (!bLost)

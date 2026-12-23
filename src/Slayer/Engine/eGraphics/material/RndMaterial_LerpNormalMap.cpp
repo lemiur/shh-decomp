@@ -20,8 +20,8 @@
 
 
 
-
-
+// Starts with white color multipliers, both normal maps at full strength, and only the first layer visible. The
+// specular powers are only set by loading.
 TRndMaterial_LerpNormalMap::TRndMaterial_LerpNormalMap() // FUNCTION: SHH 0x110b02a0
 {
 	m_type = RND_MATERIAL_LERPNORMALMAP;
@@ -42,14 +42,14 @@ TRndMaterial_LerpNormalMap::TRndMaterial_LerpNormalMap() // FUNCTION: SHH 0x110b
 }
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_LerpNormalMap::~TRndMaterial_LerpNormalMap() // FUNCTION: SHH 0x110b0480
 {
 
 }
 
 
-
+// Loads the "M_LNM" shader variants on the first call; later calls only add a reference.
 void TRndMaterial_LerpNormalMap::LoadShaders() // FUNCTION: SHH 0x110b04a0
 {
 	LoadMaterialShaders("M_LNM");
@@ -57,14 +57,14 @@ void TRndMaterial_LerpNormalMap::LoadShaders() // FUNCTION: SHH 0x110b04a0
 
 
 
-
+// Drops one reference to the lerped normal map shaders and releases them with the last one.
 void TRndMaterial_LerpNormalMap::UnloadShaders() // FUNCTION: SHH 0x110b1050
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common settings, then colors, normal map strength, parallax scale and specular power for each of
+// the two layers.
 void TRndMaterial_LerpNormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110b1250
 {
 
@@ -88,7 +88,7 @@ void TRndMaterial_LerpNormalMap::LoadFromArchive(TArchive& archive, bool ignoreT
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Makes this the active material; the normal pass binds a diffuse, specular and normal map for each layer.
 void TRndMaterial_LerpNormalMap::Enable() // FUNCTION: SHH 0x110b1450
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -167,7 +167,7 @@ void TRndMaterial_LerpNormalMap::Enable() // FUNCTION: SHH 0x110b1450
 
 
 
-
+// Sets the object's opaque flag and always keeps it out of the depth pre-pass, whatever the blend mode.
 void TRndMaterial_LerpNormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b1ad0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -176,7 +176,7 @@ void TRndMaterial_LerpNormalMap::AttachToRenderable(TRndRenderable* pRenderable)
 }
 
 
-
+// Does nothing; the object stays out of the depth pre-pass.
 void TRndMaterial_LerpNormalMap::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b1b10
 {
 
@@ -197,15 +197,15 @@ void TRndMaterial_LerpNormalMap::DetachFromRenderable(TRndRenderable* pRenderabl
 
 
 
-
-
+// Applies the object's hints and returns the light counts to use. A lerp hint sets how far the first layer is
+// blended into the second; without one, m_initialLerp is used.
 inline void TRndMaterial_LerpNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110b23e0
 {
 #define RND_VISUALHINT_PROCESS_LERP
 #include "RndVisualHintProcess.hpp"
 #undef RND_VISUALHINT_PROCESS_LERP
 }
-
+// Draws an object with its two layers in the current render pass; only the normal pass applies its hints.
 void TRndMaterial_LerpNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b1b20
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

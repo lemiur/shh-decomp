@@ -274,7 +274,7 @@ inline void hkDeallocateChunk(T* p, int n, HK_MEMORY_CLASS cl)
 	hkThreadMemory& memory = hkThreadMemory::getInstance();
 	memory.deallocateChunk(p, n * static_cast<int>(sizeof(T)), cl);
 }
-
+// Returns a bone's transform relative to its parent, recalculating it first if it is out of date.
 inline const hkQsTransform& hkaPose::getBoneLocalSpace(int boneIdx) const // FUNCTION: SHH 0x10fca010
 {
 	if (!isFlagOn(boneIdx, F_BONE_LOCAL_DIRTY))
@@ -301,7 +301,7 @@ inline const hkQsTransform& hkaPose::getBoneLocalSpace(int boneIdx) const // FUN
 		return m_localPose[boneIdx];
 	}
 }
-
+// Fixes the local transforms of all bones below this one, so that they follow when it is moved.
 inline void hkaPose::makeAllChildrenLocalSpace(int boneIdx) const // FUNCTION: SHH 0x10fca1a0
 {
 	const int numBones = m_skeleton->m_numBones;
@@ -325,12 +325,12 @@ inline void hkaPose::makeAllChildrenLocalSpace(int boneIdx) const // FUNCTION: S
 		}
 	}
 }
-
+// Sets a bone's transform relative to its parent. All bones below it move along.
 inline void hkaPose::setBoneLocalSpace(int boneIdx, const hkQsTransform& transform) { makeAllChildrenLocalSpace(boneIdx); m_localPose[boneIdx] = transform; m_boneFlags[boneIdx] = F_BONE_MODEL_DIRTY; m_modelInSync = false; }
 namespace HavokAnimationAPI { bool g_bHackMakeAllTrackWeights1 = false; }
 
-
-
+// Blends the playing animations into a local-space pose. Normal ones are averaged by weight, with the reference
+// pose filling in for low ones; additive ones go on top. A first track that moves the head is ignored.
 void CustomAnimatedSkeleton::customSampleAndCombineAnimations(hkQsTransform* poseOut, hkaChunkCache* cache) const // FUNCTION: SHH 0x10fbaf70
 {
 	const unsigned short numBones = static_cast<unsigned short>(getSkeleton()->m_numBones);
@@ -691,7 +691,7 @@ void* TAnimationAPI::CreateNativeSkeletonData(TArchive& archive, int archiveLeng
 	return skelData;
 }
 
-
+// Loads a skeleton from a generic Havok file and upgrades it to the current version. NULL on failure.
 void* TAnimationAPI::CreateNonNativeSkeletonData(TArchive& archive, int archiveLength, const TFileName& file) // FUNCTION: SHH 0x10fbc460
 {
 	Mem_PushCategory("Skeleton Data", MEMORYGROUP_CHARACTER_ART);
@@ -743,7 +743,7 @@ void* TAnimationAPI::CreateNonNativeSkeletonData(TArchive& archive, int archiveL
 	return skelData;
 }
 
-
+// Loads a skeleton by file name and creates an instance that is animated by pState. NULL on failure.
 void* TAnimationAPI::CreateSkeletonInstance(const TFileName& filename, TAnimationAPI::TSkeletonState* pState) // FUNCTION: SHH 0x10fbc8a0
 {
 	TFileName fileName(filename, LOWERCASE);
@@ -765,7 +765,7 @@ void* TAnimationAPI::CreateSkeletonInstance(const TFileName& filename, TAnimatio
 
 	return myInst;
 }
-
+// Creates an instance of a loaded skeleton. The file name is only used to find its bone groups.
 void* TAnimationAPI::CreateSkeletonInstance(TResource<HavokAnimationAPI::THavokSkeletonData>& skelData, TAnimationAPI::TSkeletonState* pState, TFileName filename) // FUNCTION: SHH 0x10fbcaa0
 {
 	if (!skelData.IsPtrValid())
@@ -791,7 +791,7 @@ void* TAnimationAPI::CreateSkeletonInstance(TResource<HavokAnimationAPI::THavokS
 }
 
 
-
+// Deletes a skeleton instance made by CreateSkeletonInstance(). NULL is allowed.
 void TAnimationAPI::ReleaseSkeletonInstance(void* hAnim) // FUNCTION: SHH 0x10fbcc60
 {
 	if (hAnim)
@@ -802,47 +802,47 @@ void TAnimationAPI::ReleaseSkeletonInstance(void* hAnim) // FUNCTION: SHH 0x10fb
 		hAnim = 0;
 	}
 }
-
+// Returns the name of the skeleton, which is its file name without the extension.
 TString TAnimationAPI::Skel_GetSkelName(void* hAnim) // FUNCTION: SHH 0x10fbccc0 // Verify the const resource lookup and the return object's construction.
 {
 	const THavokSkeletonInst* instance = static_cast<const THavokSkeletonInst*>(hAnim);
 	return instance->GetModelName();
 }
-
+// Returns the name of the bone at this index as an id string.
 TIDString TAnimationAPI::Skel_GetBoneName(void* hAnim, int boneIndex) // FUNCTION: SHH 0x10fbcd00
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	return TIDString(hInst->GetBoneName(boneIndex));
 }
 
-
+// Finds a bone by name, ignoring case. Returns -1 if the skeleton has no such bone.
 int TAnimationAPI::Skel_GetBoneIndex(void* hAnim, const char* name) // FUNCTION: SHH 0x10fbcd40 // Open. The skeleton and resource calls agree. Retail reserves an additional temporary in the wrapper.
 {
 	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(hAnim);
 	return instance->GetBoneIndex(name);
 }
 
-
+// Finds a bone by its id string. Returns -1 if the skeleton has no such bone.
 int TAnimationAPI::Skel_GetBoneIndex(void* hAnim, const TIDString& name) // FUNCTION: SHH 0x10fbcd70 // Open. The skeleton and resource calls agree. Retail reserves an additional temporary in the wrapper.
 {
 	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(hAnim);
 	return instance->GetBoneIndex(name);
 }
 
-
+// Returns the number of bones in the skeleton.
 int TAnimationAPI::Skel_GetBoneCount(void* hAnim) // FUNCTION: SHH 0x10fbcda0 // Open. The const resource lookup and bone-count field agree. The inline temporaries occupy different stack slots.
 {
 	const THavokSkeletonInst* instance = static_cast<const THavokSkeletonInst*>(hAnim);
 	return instance->GetNumBones();
 }
 
-
+// Returns the index of a bone's parent, or -1 for a root bone.
 int TAnimationAPI::Skel_GetBoneParent(void* hAnim, int boneIndex) // FUNCTION: SHH 0x10fbcdd0
 {
 	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(hAnim);
 	return instance->GetBoneParentIndex(boneIndex);
 }
-
+// Returns the parent index of every bone. The data are really shorts, despite the int pointer.
 int* TAnimationAPI::Skel_GetParentIndices(void* hAnim) // FUNCTION: SHH 0x10fbcdf0
 {
 	const THavokSkeletonInst* hInst = static_cast<const THavokSkeletonInst*>(hAnim);
@@ -851,7 +851,7 @@ int* TAnimationAPI::Skel_GetParentIndices(void* hAnim) // FUNCTION: SHH 0x10fbcd
 
 namespace TAnimationAPI
 {
-
+// Creates a mask with one weight (0 to 1) for an animation on the named bones. Others keep full weight.
 void* Skel_DefineBoneGroup(void* hAnim, const TArray<TIDString>& boneNames, float weight) // FUNCTION: SHH 0x10fbce20
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -859,15 +859,15 @@ void* Skel_DefineBoneGroup(void* hAnim, const TArray<TIDString>& boneNames, floa
 	return hInst->CreateTrackMask(boneNames, weight);
 }
 
-
-
+// Creates a mask that gives an animation a separate weight, from 0 to 1, on each named bone. Bones that are not
+// listed keep full weight. The last parameter is ignored.
 void* Skel_DefineBoneGroup(void* hAnim, const TArray<TIDString>& boneNames, const TArray<float>& weights, float) // FUNCTION: SHH 0x10fbce70
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	return hInst->CreateTrackMask(boneNames, weights);
 }
-
+// Creates an animation mask from bone indices and their weights. Both lists must have the same length.
 void* Skel_DefineBoneGroup(void* hAnim, const TArray<int>& boneIndices, const TArray<float>& boneWeights) // FUNCTION: SHH 0x10fbcec0
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -881,7 +881,7 @@ void* Skel_DefineBoneGroup(void* hAnim, const TArray<int>& boneIndices, const TA
 }
 }
 
-
+// Creates an animation mask with one entry per skeleton bone. Free it with ReleaseBoneGroup().
 void* TAnimationAPI::Skel_DefineBoneGroup(void* hAnim, const int* boneIndices, const float* weights) // FUNCTION: SHH 0x10fbcf70 // Verify the retail assertion and track-mask call.
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -891,8 +891,8 @@ void* TAnimationAPI::Skel_DefineBoneGroup(void* hAnim, const int* boneIndices, c
 }
 
 
-
-
+// Replaces all weights of an animation mask. The weights must be in the order of the mask's entries, which are
+// sorted by bone index.
 void TAnimationAPI::Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, const float* weights) // FUNCTION: SHH 0x10fbcfc0 // Verify the retail assertion and track-mask call.
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -905,8 +905,8 @@ void TAnimationAPI::Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, const fl
 
 
 
-
-
+// Multiplies the weights of the listed bones by a factor. The bone index is used directly as the position in
+// the mask, so this only suits masks whose entries start at bone 0 and have no gaps.
 void TAnimationAPI::Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, int boneCount, const int* boneIndices, float weight) // FUNCTION: SHH 0x10fbd010
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -915,7 +915,7 @@ void TAnimationAPI::Skel_UpdateBoneGroup(void* hAnim, void* hBoneGroup, int bone
 	hInst->UpdateTrackMask(hBoneGroup, boneCount, boneIndices, weight);
 }
 
-
+// Links the skeleton to a skinned mesh's bones and blend shapes, once only unless the override is set.
 void TAnimationAPI::Skel_MapBones(void* instance, TResource<TRndModel>& meshModel, bool bOverrideShortcutExit) // FUNCTION: SHH 0x10fbd070
 {
 	ASSERTMSG(meshModel->IsSkinned(), TString("You are attepting to map bones on model %s, but this model isn't skinned!", meshModel->GetName()));
@@ -952,7 +952,7 @@ void TAnimationAPI::Skel_MapBones(void* instance, TResource<TRndModel>& meshMode
 }
 
 
-
+// Deletes an animation mask made by Skel_DefineBoneGroup(). NULL is allowed.
 void TAnimationAPI::ReleaseBoneGroup(void* hBoneGroup) // FUNCTION: SHH 0x10fbd420
 {
 	if (hBoneGroup)
@@ -969,8 +969,8 @@ void TAnimationAPI::ReleaseBoneGroup(void* hBoneGroup) // FUNCTION: SHH 0x10fbd4
 
 
 
-
-
+// Loads an animation from the archive and counts its memory as cinematic or script animation data. The last two
+// parameters are ignored.
 HavokAnimationAPI::THavokAnimData* TAnimationAPI::GetAnimation(TArchive& archive, int bytes, int, int) // FUNCTION: SHH 0x10fbd480
 {
 	if (Mem_GetCategory() == MEMORYGROUP_CINEMATIC)
@@ -1001,8 +1001,8 @@ HavokAnimationAPI::THavokAnimData* TAnimationAPI::GetAnimation(TArchive& archive
 
 
 
-
-
+// Deletes an animation. The memory category is switched as in GetAnimation(), so that the bookkeeping matches.
+// NULL is allowed.
 void TAnimationAPI::ReleaseAnimation(HavokAnimationAPI::THavokAnimData* pAnim) // FUNCTION: SHH 0x10fbd560
 {
 	if (Mem_GetCategory() == MEMORYGROUP_CINEMATIC)
@@ -1041,25 +1041,25 @@ const char* Anim_GetName(TResource<HavokAnimationAPI::THavokAnimData> animHandle
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->GetAnimationName();
 }
-
+// Returns the length of the animation in seconds.
 float Anim_GetLength(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd680 // Verify the asserted handle and length call.
 {
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->GetAnimationLength();
 }
-
+// Returns the number of tracks in the main animation. Each track animates one bone.
 int Anim_GetNumTracks(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd6f0 // Verify the asserted handle and track-count call.
 {
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->GetAnimationTrackCount();
 }
-
+// Returns the number of animations in the file. In a camera animation, each one is a camera path.
 int Anim_GetNumCameraPaths(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd760
 {
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->GetNumAnimations();
 }
-
+// Returns the name of the bone that a track animates. The next call overwrites the returned text.
 const char* Anim_GetTrackName(TResource<HavokAnimationAPI::THavokAnimData> animHandle, int trackIndex) // FUNCTION: SHH 0x10fbd7e0 // Verify the asserted handle and bone-name call.
 {
 	ASSERT(animHandle.IsPtrValid());
@@ -1078,13 +1078,13 @@ void Anim_GetAHOTransformTM(TResource<HavokAnimationAPI::THavokAnimData> animHan
 	animHandle->GetAHOTransformTM(transform);
 }
 }
-
+// Returns true if the file contains a separate animation for the face.
 bool TAnimationAPI::Anim_HasFacialAnimData(TResource<HavokAnimationAPI::THavokAnimData> animHandle) // FUNCTION: SHH 0x10fbd940 // Open. The handle assertion and lookup calls agree. The result of the inline facial-data test still uses different temporaries.
 {
 	ASSERT(animHandle.IsPtrValid());
 	return animHandle->HasFacialAnimData();
 }
-
+// Returns the name from the "hkCharacter_<name>" note at time 0, or an empty string if there is none.
 TString TAnimationAPI::Anim_GetDefaultCharacter(TResource<HavokAnimationAPI::THavokAnimData> handle) // FUNCTION: SHH 0x10fbd9c0
 {
 	ASSERT(handle.IsPtrValid());
@@ -1112,8 +1112,8 @@ TString TAnimationAPI::Anim_GetDefaultCharacter(TResource<HavokAnimationAPI::THa
 
 
 
-
-
+// Creates the animation state of a skeleton instance. If an animation is given, it starts at time 0 with this
+// weight and bone mask. Returns NULL without an instance.
 TAnimationAPI::TSkeletonState* TAnimationAPI::CreateSkeletonState(void* inst, TResource<HavokAnimationAPI::THavokAnimData> anim, float weight, void* group) // FUNCTION: SHH 0x10fbdb00
 {
 	if (!inst)
@@ -1134,8 +1134,8 @@ TAnimationAPI::TSkeletonState* TAnimationAPI::CreateSkeletonState(void* inst, TR
 }
 
 
-
-
+// Blends the state's animations into the skeleton's current pose and marks the state as clean. The bone
+// matrices are updated separately.
 void TAnimationAPI::Skel_Update(TSkeletonState& state) // FUNCTION: SHH 0x10fbdc50
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(state.GetInstanceData());
@@ -1159,7 +1159,7 @@ void TAnimationAPI::Skel_Update(TSkeletonState& state) // FUNCTION: SHH 0x10fbdc
 
 
 
-
+// Puts the eye bones back at their reference positions after the animations have been blended.
 void TAnimationAPI::Skel_PostAnimUpdate(TSkeletonState& state) // FUNCTION: SHH 0x10fbdcb0
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(state.GetInstanceData());
@@ -1167,21 +1167,21 @@ void TAnimationAPI::Skel_PostAnimUpdate(TSkeletonState& state) // FUNCTION: SHH 
 	hInst->PostAnimUpdate(state);
 }
 
-
+// Stores where the skeleton stands in the world. The bone matrices are not updated yet.
 void TAnimationAPI::Skel_SetModelToWorldMatrix(void* hAnim, const TMatrix4& transform) // FUNCTION: SHH 0x10fbdd00
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->SetModelToWorldTM(transform);
 }
-
+// Returns the skeleton's position and orientation in the world, as last set.
 void TAnimationAPI::Skel_GetModelToWorldMatrix(void* hAnim, TMatrix4& transform) // FUNCTION: SHH 0x10fbdd60
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	transform = hInst->GetModelToWorldTM();
 }
-
+// Moves the skeleton to a new place in the world and recalculates the world matrix of every bone.
 void TAnimationAPI::Skel_UpdateWorldMatrices(void* hAnim, const TMatrix4& transform) // FUNCTION: SHH 0x10fbddc0
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -1189,7 +1189,7 @@ void TAnimationAPI::Skel_UpdateWorldMatrices(void* hAnim, const TMatrix4& transf
 	hInst->SetModelToWorldTM(transform);
 	hInst->UpdateWorldMatrices();
 }
-
+// Returns the world matrices, one per bone, as of the last update.
 const TMatrix4* TAnimationAPI::Skel_GetWorldMatrices(void* hAnim) // FUNCTION: SHH 0x10fbde20
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -1198,7 +1198,7 @@ const TMatrix4* TAnimationAPI::Skel_GetWorldMatrices(void* hAnim) // FUNCTION: S
 	return hInst->GetGameplayMatrices();
 }
 
-
+// Moves the skeleton in the world and fills in the skinning matrices for the renderer.
 void TAnimationAPI::Skel_UpdateMatrixArray(void* hAnim, const TMatrix4& transform, TMatrix4* renderTransforms) // FUNCTION: SHH 0x10fbdeb0
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -1208,14 +1208,14 @@ void TAnimationAPI::Skel_UpdateMatrixArray(void* hAnim, const TMatrix4& transfor
 }
 
 
-
+// Overrides the world matrix of one bone, together with its skinning matrix if the mesh uses that bone.
 void TAnimationAPI::Skel_SetBoneRenderTransform(void* hAnim, int boneIndex, const TMatrix4& transform, TMatrix4* renderTransforms) // FUNCTION: SHH 0x10fbdf10
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->SetBoneRenderMatrix(boneIndex, transform, renderTransforms);
 }
-
+// Finds the skeleton bone that drives a bone of the render mesh. Returns -1 if there is none.
 int TAnimationAPI::Skel_GetBoneIndexFromRenderIndex(void* inst, int renderMatrixIndex) // FUNCTION: SHH 0x10fbdf70
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(inst);
@@ -1228,33 +1228,33 @@ int TAnimationAPI::Skel_GetBoneIndexFromRenderIndex(void* inst, int renderMatrix
 	}
 	return -1;
 }
-
+// Returns a bone's current transform relative to its parent.
 void TAnimationAPI::Skel_GetBoneTransformInLocalSpace(void* hAnim, int boneIndex, TMatrix4& transform) // FUNCTION: SHH 0x10fbe050
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->GetBoneLocalTM(boneIndex, transform);
 }
-
+// Returns a bone's current transform relative to the skeleton's origin.
 void TAnimationAPI::Skel_GetBoneTransformInModelSpace(void* hAnim, int boneIndex, TMatrix4& transform) // FUNCTION: SHH 0x10fbe0a0
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->GetBoneModelTM(boneIndex, transform);
 }
-
+// Returns a bone's world matrix as of the last update.
 void TAnimationAPI::Skel_GetBoneTransformInWorldSpace(void* hAnim, int boneIndex, TMatrix4& transform) // FUNCTION: SHH 0x10fbe0f0
 {
 	transform = Skel_GetWorldMatrices(hAnim)[boneIndex];
 }
-
+// Drops the current animation result and puts every bone in the reference pose.
 void TAnimationAPI::Skel_SetToRefPose(void* hAnim) // FUNCTION: SHH 0x10fbe120
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst);
 	hInst->GetCurrentPose()->setToReferencePose();
 }
-
+// Sets a bone's position and rotation relative to its parent. The scale is reset to 1.
 void TAnimationAPI::Skel_SetBoneTransformInLocalSpace(void* inst, int index, const TMatrix4& tm) // FUNCTION: SHH 0x10fbe170
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(inst);
@@ -1266,7 +1266,7 @@ void TAnimationAPI::Skel_SetBoneTransformInLocalSpace(void* inst, int index, con
 	transform.m_scale.set(1.0f, 1.0f, 1.0f);
 	hInst->GetCurrentPose()->setBoneLocalSpace(index, transform);
 }
-
+// Same in model space. With propagate, the bones below it move along; otherwise they stay in place.
 void TAnimationAPI::Skel_SetBoneTransformInModelSpace(void* inst, int index, const TMatrix4& tm, bool propagate) // FUNCTION: SHH 0x10fbe340
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(inst);
@@ -1278,7 +1278,7 @@ void TAnimationAPI::Skel_SetBoneTransformInModelSpace(void* inst, int index, con
 	transform.m_scale.set(1.0f, 1.0f, 1.0f);
 	hInst->GetCurrentPose()->setBoneModelSpace(index, transform, propagate ? hkaPose::PROPAGATE : hkaPose::DONT_PROPAGATE);
 }
-
+// Copies a bone's transform, relative to its parent, from one skeleton to another.
 void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* srcSkel, int srcIndex, void* dstSkel, int dstIndex) // FUNCTION: SHH 0x10fbe510
 {
 	THavokSkeletonInst* srcInst = static_cast<THavokSkeletonInst*>(srcSkel);
@@ -1287,7 +1287,7 @@ void TAnimationAPI::Skel_CopyBoneLocalSpaceTransform(void* srcSkel, int srcIndex
 	const hkQsTransform& tm = srcInst->GetCurrentPose()->getBoneLocalSpace(srcIndex);
 	dstInst->GetCurrentPose()->setBoneLocalSpace(dstIndex, tm);
 }
-
+// Copies a bone's model-space transform to another skeleton. The bones below it stay where they are.
 void TAnimationAPI::Skel_CopyBoneModelSpaceTransform(void* hAnimSrc, int boneIndexSrc, void* hAnimDst, int boneIndexDst) // FUNCTION: SHH 0x10fbe5c0
 {
 	THavokSkeletonInst* srcInst = static_cast<THavokSkeletonInst*>(hAnimSrc);
@@ -1296,14 +1296,14 @@ void TAnimationAPI::Skel_CopyBoneModelSpaceTransform(void* hAnimSrc, int boneInd
 	hkQsTransform srcTM = srcInst->GetCurrentPose()->getBoneModelSpace(boneIndexSrc);
 	dstInst->GetCurrentPose()->setBoneModelSpace(boneIndexDst, srcTM, hkaPose::DONT_PROPAGATE);
 }
-
+// Sets a bone's position, rotation and scale relative to its parent.
 void TAnimationAPI::Skel_SetBoneTRSInLocalSpace(void* hAnim, int boneIndex, const TVector& translation, const TQuat& rotation, const TVector& scale) // FUNCTION: SHH 0x10fbe690
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->SetBoneTRSLocalSpace(boneIndex, translation, rotation, scale);
 }
-
+// Sets a bone's position, rotation and scale in model space. The bones below it move along.
 void TAnimationAPI::Skel_SetBoneTRSInModelSpace(void* hAnim, int boneIndex, const TVector& translation, const TQuat& rotation, const TVector& scale) // FUNCTION: SHH 0x10fbe6f0
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -1311,35 +1311,35 @@ void TAnimationAPI::Skel_SetBoneTRSInModelSpace(void* hAnim, int boneIndex, cons
 	hInst->SetBoneTRSModelSpace(boneIndex, translation, rotation, scale);
 }
 
-
+// Returns a bone's scale in the reference pose.
 void TAnimationAPI::Skel_GetBoneRefPoseS(void* hAnim, int boneIndex, TVector& transform) // FUNCTION: SHH 0x10fbe750 // The compiled body has a different extent from retail.
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->GetBoneRefPoseS(boneIndex, transform);
 }
-
+// Returns a bone's rotation in the reference pose, relative to its parent.
 void TAnimationAPI::Skel_GetBoneRefPoseR(void* hAnim, int boneIndex, TQuat& transform) // FUNCTION: SHH 0x10fbe7b0 // The compiled body has a different extent from retail.
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->GetBoneRefPoseR(boneIndex, transform);
 }
-
+// Returns a bone's position in the reference pose, relative to its parent.
 void TAnimationAPI::Skel_GetBoneRefPoseT(void* hAnim, int boneIndex, TVector& transform) // FUNCTION: SHH 0x10fbe810 // The compiled body has a different extent from retail.
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->GetBoneRefPoseT(boneIndex, transform);
 }
-
+// Returns a bone's reference pose transform as a matrix, relative to its parent.
 void TAnimationAPI::Skel_GetBoneRefPoseM(void* hAnim, int boneIndex, TMatrix4& transform) // FUNCTION: SHH 0x10fbe870 // The compiled body has a different extent from retail.
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
 	ASSERT(hInst != NULL);
 	hInst->GetBoneRefPoseM(boneIndex, transform);
 }
-
+// Stops the game if an animation does not have exactly one track per bone, in the skeleton's order.
 void TAnimationAPI::Skel_VerifyAnimSet(void* instance, TResource<HavokAnimationAPI::THavokAnimData>* dAnimation, int nAnimation) // FUNCTION: SHH 0x10fbe8d0
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(instance);
@@ -1372,8 +1372,8 @@ void TAnimationAPI::Skel_VerifyAnimSet(void* instance, TResource<HavokAnimationA
 }
 
 
-
-
+// Returns the current weights, from 0 to 1, of the face mesh's blend shapes. They are read from the special
+// facial bones that the animation moves.
 void TAnimationAPI::Skel_GetFacialBlendWeights(void* hAnim, int numWeights, float* weights) // FUNCTION: SHH 0x10fbec50
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -1381,8 +1381,8 @@ void TAnimationAPI::Skel_GetFacialBlendWeights(void* hAnim, int numWeights, floa
 	hInst->GetFacialBlendWeights(numWeights, weights);
 }
 
-
-
+// Stores the current values of the driver bones in psdData. They control the pose space deformation of the
+// mesh.
 void TAnimationAPI::Skel_GetPSDDriverBoneEulerAngles(void* hAnim, const TRndBoneData* bones, TRndPSDData* psdData) // FUNCTION: SHH 0x10fbeca0
 {
 	THavokSkeletonInst* hInst = static_cast<THavokSkeletonInst*>(hAnim);
@@ -1390,8 +1390,8 @@ void TAnimationAPI::Skel_GetPSDDriverBoneEulerAngles(void* hAnim, const TRndBone
 	hInst->GetPSDDriverBoneEulerAngles(bones, psdData);
 }
 
-
-
+// Returns how far the animation has moved the character by the given time (its extracted motion). The outputs
+// are left unchanged if the animation has none.
 void TAnimationAPI::Skel_GetOriginTRForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TVector& trans, TQuat& rot) // FUNCTION: SHH 0x10fbecf0
 {
 	const hkaSkeletalAnimation* pAnim = animHandle->GetHKAnimation(0);
@@ -1414,7 +1414,7 @@ static void HavokMatrixToSlayer(const float* matrix, TMatrix4& transform) // FUN
 	transform.rz.Set(matrix[8], matrix[9], matrix[10]);
 	transform.rl.Set(matrix[12], matrix[13], matrix[14]);
 }
-
+// Converts a Havok transform to a rotation and a position. The two engines use opposite signs for w.
 static void HavokQsTransformToSlayerTR(TQuat& rot, TVector& trans, const hkQsTransform& qst) // FUNCTION: SHH 0x10fc47e0 static HavokQsTransformToSlayerTR
 {
 	hkVector4 t(qst.m_translation);
@@ -1422,7 +1422,7 @@ static void HavokQsTransformToSlayerTR(TQuat& rot, TVector& trans, const hkQsTra
 	rot.Set(q(0), q(1), q(2), -q(3));
 	trans.Set(t(0), t(1), t(2));
 }
-
+// Returns the animation's extracted motion at a time, optionally combined with the origin bone (track 0).
 void TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAnimationAPI::THavokAnimData> animHandle, float time, TMatrix4& transform, bool bIncludeOriginBone) // FUNCTION: SHH 0x10fbef10
 {
 	const hkaSkeletalAnimation* pAnim = animHandle->GetHKAnimation(0);
@@ -1452,7 +1452,7 @@ void TAnimationAPI::Skel_GetOriginTransformForAnimInModelSpace(TResource<HavokAn
 		transform = originTM * transform;
 	}
 }
-
+// Samples a camera animation: position, rotation and field of view (stored as scale). False if unusable.
 bool TAnimationAPI::Anim_GetCameraData(TResource<HavokAnimationAPI::THavokAnimData> anim, float time, TCineCameraNode& camNode, int path) // FUNCTION: SHH 0x10fbf3a0
 {
 	const hkaSkeletalAnimation* hkAnim = anim->GetHKAnimation(static_cast<unsigned char>(path));
@@ -1523,8 +1523,8 @@ bool TAnimationAPI::Anim_GetCameraData(TResource<HavokAnimationAPI::THavokAnimDa
 
 
 
-
-
+// Returns the number of game cameras in the animation and points *nodes at the list, which the animation owns.
+// Returns 0 and leaves *nodes alone if the handle is invalid.
 int TAnimationAPI::Anim_GetCameraInfoNodes(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const TAnimCameraInfo** nodes) // FUNCTION: SHH 0x10fbf810 // Open. The validity check and two camera-array accessors still differ in the returned temporaries.
 {
 	int count = 0;
@@ -1536,7 +1536,7 @@ int TAnimationAPI::Anim_GetCameraInfoNodes(TResource<HavokAnimationAPI::THavokAn
 	*nodes = animHandle->GetAnimCameraInfoNodes();
 	return count;
 }
-
+// Returns the path number of the named game camera, for Anim_GetCameraData(), or -1 if there is none.
 int TAnimationAPI::Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAnimData> animHandle, const char* name) // FUNCTION: SHH 0x10fbf890
 {
 	if (!animHandle.IsPtrValid())
@@ -1604,58 +1604,58 @@ int TAnimationAPI::Anim_GetCameraDataIndex(TResource<HavokAnimationAPI::THavokAn
 
 
 
-
+// Same as below for plain character strings.
 void TAnimationAPI::AttachBoneGroup(const char* name, void* skeleton, const char* skeletonName) // FUNCTION: SHH 0x10fbf990
 {
 	AttachBoneGroup(TIDString(name), skeleton, TString(skeletonName));
 }
-
+// Same as below, with the group name converted to an id string.
 void TAnimationAPI::AttachBoneGroup(const TString& name, void* skeleton, const TString& skeletonName) // FUNCTION: SHH 0x10fbfa20
 {
 	AttachBoneGroup(TIDString(name), skeleton, skeletonName);
 }
-
+// Makes a named bone group available on this skeleton. skeletonName selects the bone group file.
 void TAnimationAPI::AttachBoneGroup(const TIDString& name, void* skeleton, const TString& skeletonName) // FUNCTION: SHH 0x10fbfa90
 {
 	ASSERT(skeleton);
 	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(skeleton);
 	instance->GetSkeletonData()->AttachBoneGroup(name, skeletonName);
 }
-
+// Same as the id string version, for a plain character string.
 bool TAnimationAPI::GetBoneGroupTCBoneAnimTarget(const char* name, void* skeleton, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fbfaf0
 {
 	return GetBoneGroupTCBoneAnimTarget(TIDString(name), skeleton, target);
 }
-
+// Same as the id string version, for a TString.
 bool TAnimationAPI::GetBoneGroupTCBoneAnimTarget(const TString& name, void* skeleton, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fbfb60
 {
 	return GetBoneGroupTCBoneAnimTarget(TIDString(name), skeleton, target);
 }
-
+// Returns the list of bones in a group, to limit an animation to them. False if it was not attached.
 bool TAnimationAPI::GetBoneGroupTCBoneAnimTarget(const TIDString& name, void* skeleton, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fbfbd0
 {
 	ASSERT(skeleton);
 	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(skeleton);
 	return instance->GetSkeletonData()->GetBoneGroupTCBAnimTarget(name, target);
 }
-
+// Same as the id string version, for a plain character string.
 bool TAnimationAPI::BoneGroupExists(const char* name, void* skeleton) // FUNCTION: SHH 0x10fbfc30
 {
 	return BoneGroupExists(TIDString(name), skeleton);
 }
-
+// Same as the id string version, for a TString.
 bool TAnimationAPI::BoneGroupExists(const TString& name, void* skeleton) // FUNCTION: SHH 0x10fbfca0
 {
 	return BoneGroupExists(TIDString(name), skeleton);
 }
-
+// Returns true if the named bone group has been attached to this skeleton.
 bool TAnimationAPI::BoneGroupExists(const TIDString& name, void* skeleton) // FUNCTION: SHH 0x10fbfd10
 {
 	ASSERT(skeleton);
 	THavokSkeletonInst* instance = static_cast<THavokSkeletonInst*>(skeleton);
 	return TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(name, instance->GetSkeletonData().GetPtr()) != -1;
 }
-
+// Lists the bone group XML files that must be loaded together with a skeleton file.
 void TAnimationAPI::Resource_GetDependencies(TArchiveReadFile& file, TArray<TFileDependency>& deps) // FUNCTION: SHH 0x10fbfdb0
 {
 	TArray<TString> fileNames;
@@ -1679,7 +1679,7 @@ void TAnimationAPI::Resource_GetDependencies(TArchiveReadFile& file, TArray<TFil
 
 
 
-
+// Lists all bone groups in use, by skeleton, for the debug display.
 void TAnimationAPI::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& debugInfo) // FUNCTION: SHH 0x10fbffe0
 {
 	TBoneGroupManager::Instance()->GetBoneGroupDebugInfo(debugInfo);
@@ -1689,8 +1689,8 @@ void TAnimationAPI::GetBoneGroupDebugInfo(TArray<TSkeletonBoneGroupsDebugInfo>& 
 
 
 
-
-
+// Converts a rotation from the engine's axes to Maya's by mirroring it along the X axis. The position is left
+// unchanged.
 void HavokAnimationAPI::SlayerTM2MayaTM(TMatrix4& transform) // FUNCTION: SHH 0x10fc0000
 {
 	transform.rx.y *= -1.0;
@@ -1702,12 +1702,12 @@ void HavokAnimationAPI::SlayerTM2MayaTM(TMatrix4& transform) // FUNCTION: SHH 0x
 
 
 
-
+// Splits a rotation matrix into X, Y and Z angles, in radians, for the given rotation order.
 void HavokAnimationAPI::ExtractEulerFunc(TEulerRotationOrder eRotOrder, const TMatrix4& iM, TVector& E) // FUNCTION: SHH 0x10fc0080
 {
 	sExtractEulerFunc.At(eRotOrder)(iM, E);
 }
-
+// Same for a Havok rotation, which is first converted to Maya's axes.
 void HavokAnimationAPI::ExtractEulerFunc(TEulerRotationOrder eRotOrder, const hkQuaternion& q, TVector& E) // FUNCTION: SHH 0x10fc00b0
 {
 	hkVector4 zero(0.0f, 0.0f, 0.0f, 0.0f);
@@ -1719,49 +1719,49 @@ void HavokAnimationAPI::ExtractEulerFunc(TEulerRotationOrder eRotOrder, const hk
 	SlayerTM2MayaTM(slayerTM);
 	sExtractEulerFunc.At(eRotOrder)(slayerTM, E);
 }
-
+// Splits a rotation matrix into angles in radians, for the rotation order X, Y, Z.
 static void ExtractEuler_XYZ(const TMatrix4& iM, TVector& E) // FUNCTION: SHH 0x10fc0340 static ExtractEuler_XYZ
 {
 	E.x = atan2f(iM.ry.z, iM.rz.z);
 	E.y = asinf(-iM.rx.z);
 	E.z = atan2f(iM.rx.y, iM.rx.x);
 }
-
+// Splits a rotation matrix into angles in radians, for the rotation order Y, Z, X.
 static void ExtractEuler_YZX(const TMatrix4& iM, TVector& E) // FUNCTION: SHH 0x10fc03e0 static ExtractEuler_YZX
 {
 	E.x = atan2f(iM.ry.z, iM.ry.y);
 	E.y = atan2f(iM.rz.x, iM.rx.x);
 	E.z = asinf(-iM.ry.x);
 }
-
+// Splits a rotation matrix into angles in radians, for the rotation order Z, X, Y.
 static void ExtractEuler_ZXY(const TMatrix4& iM, TVector& E) // FUNCTION: SHH 0x10fc0480 static ExtractEuler_ZXY
 {
 	E.x = asinf(-iM.rz.y);
 	E.y = atan2f(iM.rz.x, iM.rz.z);
 	E.z = atan2f(iM.rx.y, iM.ry.y);
 }
-
+// Splits a rotation matrix into angles in radians, for the rotation order X, Z, Y.
 static void ExtractEuler_XZY(const TMatrix4& iM, TVector& E) // FUNCTION: SHH 0x10fc0520 static ExtractEuler_XZY
 {
 	E.x = atan2f(-iM.rz.y, iM.ry.y);
 	E.y = atan2f(-iM.rx.z, iM.rx.x);
 	E.z = asinf(iM.rx.y);
 }
-
+// Splits a rotation matrix into angles in radians, for the rotation order Y, X, Z.
 static void ExtractEuler_YXZ(const TMatrix4& iM, TVector& E) // FUNCTION: SHH 0x10fc05c0 static ExtractEuler_YXZ
 {
 	E.x = asinf(iM.ry.z);
 	E.y = atan2f(-iM.rx.z, iM.rz.z);
 	E.z = atan2f(-iM.ry.x, iM.ry.y);
 }
-
+// Splits a rotation matrix into angles in radians, for the rotation order Z, Y, X.
 static void ExtractEuler_ZYX(const TMatrix4& iM, TVector& E) // FUNCTION: SHH 0x10fc0660 static ExtractEuler_ZYX
 {
 	E.x = atan2f(-iM.rz.y, iM.rz.z);
 	E.y = asinf(iM.rz.x);
 	E.z = atan2f(-iM.ry.x, iM.rx.x);
 }
-
+// Creates the cache for animation data and fills the table of angle functions, one per rotation order.
 void HavokAnimationAPI::Init() // FUNCTION: SHH 0x10fc0170
 {
 	hkaChunkPoolCinfo cpCinfo[3];
@@ -1797,17 +1797,17 @@ void HavokAnimationAPI::Init() // FUNCTION: SHH 0x10fc0170
 	sExtractEulerFunc[kEulerRotationOrder_YXZ] = ExtractEuler_YXZ;
 	sExtractEulerFunc[kEulerRotationOrder_ZYX] = ExtractEuler_ZYX;
 }
-
+// Deletes the animation data cache.
 void HavokAnimationAPI::Shutdown() // FUNCTION: SHH 0x10fc0700
 {
 	operator_new::Delete(spHavokCache);
 	spHavokCache = NULL;
 }
-
+// Does nothing.
 void HavokAnimationAPI::OnMapUnload() // FUNCTION: SHH 0x10fc0720
 {
 }
-
+// Loads an animation: converted data in pack mode, otherwise a generic Havok file.
 HavokAnimationAPI::THavokAnimData::THavokAnimData(TArchive& archive, int size) // FUNCTION: SHH 0x10fc0730
 	: m_AnimationName(archive.GetName()),
 	  m_pHKAnimContainer(NULL),
@@ -1829,7 +1829,7 @@ HavokAnimationAPI::THavokAnimData::THavokAnimData(TArchive& archive, int size) /
 	}
 	Init();
 }
-
+// Frees the animation data. The resource entry of the same name is cleared, so that it cannot be used.
 HavokAnimationAPI::THavokAnimData::~THavokAnimData() // FUNCTION: SHH 0x10fc0890
 {
 	CleanupBindings();
@@ -1857,7 +1857,7 @@ HavokAnimationAPI::THavokAnimData::~THavokAnimData() // FUNCTION: SHH 0x10fc0890
 		m_ContainerBufferSize = 0;
 	}
 }
-
+// Loads an animation that is already in this platform's format. The memory counters are not used.
 void HavokAnimationAPI::THavokAnimData::GetNativeAnimation(TArchive& archive, int archiveLength) // FUNCTION: SHH 0x10fc0ae0
 {
 	const TMemoryCategory* memCategory = Mem_QueryCurrentCategory();
@@ -1905,8 +1905,8 @@ void HavokAnimationAPI::THavokAnimData::GetNativeAnimation(TArchive& archive, in
 
 
 
-
-
+// Loads an animation from a generic Havok file and upgrades it to the current version. Stops the game if the
+// file has no animation in it.
 void HavokAnimationAPI::THavokAnimData::GetNonNativeAnimation(TArchive& archive, int archiveLength) // FUNCTION: SHH 0x10fc0c00
 {
 
@@ -1961,7 +1961,7 @@ void HavokAnimationAPI::THavokAnimData::GetNonNativeAnimation(TArchive& archive,
 
 }
 
-
+// Lists the game cameras and finds the facial animation and the animation helper object (AHO), if any.
 void HavokAnimationAPI::THavokAnimData::Init() // FUNCTION: SHH 0x10fc0f90
 {
 	if (!m_pHKAnimContainer || m_pHKAnimContainer->m_numAnimations <= 0)
@@ -2034,7 +2034,7 @@ void HavokAnimationAPI::THavokAnimData::Init() // FUNCTION: SHH 0x10fc0f90
 		}
 	}
 }
-
+// Returns a track's bone name without its "name:" prefix and "_AnimationTrack" suffix, in a static buffer.
 const char* HavokAnimationAPI::THavokAnimData::GetBoneName(int iBone, const hkaSkeletalAnimation* hkAnim) const // FUNCTION: SHH 0x10fc12e0
 {
 	ASSERTMSG(hkAnim->m_annotationTracks && hkAnim->m_annotationTracks[0], TString("No annotation tracks in hkAnim %s!  We need this for bone names", m_AnimationName.GetBufPtr()));
@@ -2054,14 +2054,14 @@ const char* HavokAnimationAPI::THavokAnimData::GetBoneName(int iBone, const hkaS
 
 
 
-
-
+// Returns the name of the bone that a track of the main animation moves. The text is in a static buffer, which
+// the next call overwrites.
 const char* HavokAnimationAPI::THavokAnimData::GetBoneName(int boneIndex) const // FUNCTION: SHH 0x10fc1470
 {
 	return GetBoneName(boneIndex, m_pHKAnimContainer->m_animations[0]);
 }
 
-
+// Same for the facial animation. Returns NULL if the file has none.
 const char* HavokAnimationAPI::THavokAnimData::GetFacialBoneName(int boneIndex) const // FUNCTION: SHH 0x10fc14a0
 {
 	if (m_facialAnimIndex == -1)
@@ -2069,8 +2069,8 @@ const char* HavokAnimationAPI::THavokAnimData::GetFacialBoneName(int boneIndex) 
 	return GetBoneName(boneIndex, m_pHKAnimContainer->m_animations[m_facialAnimIndex]);
 }
 
-
-
+// Frees the tables that link the main animation's tracks to skeleton bones. The facial tables are only removed
+// from their list, not freed.
 void HavokAnimationAPI::THavokAnimData::CleanupBindings() // FUNCTION: SHH 0x10fc14e0
 {
 	for (int i = 0; i < m_dSkeletonBindingData.Length(); ++i)
@@ -2089,14 +2089,14 @@ void HavokAnimationAPI::THavokAnimData::CleanupBindings() // FUNCTION: SHH 0x10f
 	m_dSkeletonBindingDataFacial.Clear();
 	m_dSkeletonToBindFacial.Clear();
 }
-
+// Allocates an uninitialized array of n elements from Havok's own memory system.
 template <typename T>
 inline T* hkAllocateChunk(int n, HK_MEMORY_CLASS cl)
 {
 	hkThreadMemory& memory = hkThreadMemory::getInstance();
 	return static_cast<T*>(memory.allocateChunk(n * static_cast<int>(sizeof(T)), cl));
 }
-
+// Returns the link between tracks and bones. It is built on first use; tracks without a bone get -1.
 hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::BindToSkeletonForPlay(TResource<const HavokAnimationAPI::THavokSkeletonData>& skeleton) // FUNCTION: SHH 0x10fc15a0
 {
 	for (int i = 0; i < m_dMatchesSkeleton.Length(); ++i)
@@ -2152,7 +2152,7 @@ hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::BindToSkeletonForPlay(TR
 	m_dSkeletonBindingData.Add(pBinding);
 	return pBinding;
 }
-
+// Same for the facial animation, matched by bone name. Returns NULL if the file has none.
 hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::BindToSkeletonForPlayFacial(TResource<const HavokAnimationAPI::THavokSkeletonData>& skeleton) // FUNCTION: SHH 0x10fc1900
 {
 	if (m_facialAnimIndex == -1)
@@ -2192,14 +2192,14 @@ hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::BindToSkeletonForPlayFac
 
 
 
-
+// Returns the length of the main animation in seconds, or 0 if there is none.
 float HavokAnimationAPI::THavokAnimData::GetAnimationLength() const // FUNCTION: SHH 0x10fc1b30
 {
 	if (m_pHKAnimContainer->m_animations[0])
 		return m_pHKAnimContainer->m_animations[0]->m_duration;
 	return 0.0f;
 }
-
+// Returns the number of tracks in the main animation, or 0 if there is none.
 int HavokAnimationAPI::THavokAnimData::GetAnimationTrackCount() const // FUNCTION: SHH 0x10fc1b60
 {
 	if (m_pHKAnimContainer->m_animations[0])
@@ -2207,8 +2207,8 @@ int HavokAnimationAPI::THavokAnimData::GetAnimationTrackCount() const // FUNCTIO
 	return 0;
 }
 
-
-
+// Meant to return the name of the camera with this data index. In fact the index is ignored: it returns the
+// first camera whose data index is not 0, or NULL.
 const char* HavokAnimationAPI::THavokAnimData::GetAnimCameraName(int index) const // FUNCTION: SHH 0x10fc1b90
 {
 	int numCameras = m_dCameraInfoList.Length();
@@ -2222,7 +2222,7 @@ const char* HavokAnimationAPI::THavokAnimData::GetAnimCameraName(int index) cons
 	}
 	return 0;
 }
-
+// Returns the index of the animation that moves the named camera, or -1 if there is none.
 int HavokAnimationAPI::THavokAnimData::GetAnimCameraDataIndex(const char* name) const // FUNCTION: SHH 0x10fc1c10
 {
 	int result = -1;
@@ -2238,7 +2238,7 @@ int HavokAnimationAPI::THavokAnimData::GetAnimCameraDataIndex(const char* name) 
 	}
 	return result;
 }
-
+// Returns the reference transform of the animation helper object. Unchanged if the file has none.
 void HavokAnimationAPI::THavokAnimData::GetAHOTransformTM(TMatrix4& transform) // FUNCTION: SHH 0x10fc1d10
 {
 	if (m_ahoSkelIndex == -1)
@@ -2251,7 +2251,7 @@ void HavokAnimationAPI::THavokAnimData::GetAHOTransformTM(TMatrix4& transform) /
 		m_pHKAnimContainer->m_skeletons[m_ahoSkelIndex]->m_referencePose[0].get4x4ColumnMajor(matrix);
 	HavokMatrixToSlayer(matrix, transform);
 }
-
+// Starts with numTracks entries that name no bone yet, all with the same weight (255 is full).
 HavokAnimationAPI::THavokTrackMask::THavokTrackMask(int numTracks, unsigned char weight) // FUNCTION: SHH 0x10fc1d90
 {
 	m_NumTracks = numTracks;
@@ -2264,14 +2264,14 @@ HavokAnimationAPI::THavokTrackMask::THavokTrackMask(int numTracks, unsigned char
 	}
 }
 
-
+// Nothing to release beyond the two lists.
 HavokAnimationAPI::THavokTrackMask::~THavokTrackMask() // FUNCTION: SHH 0x10fc1e70
 {
 	m_BoneIndices.Clear();
 	m_TrackWeights.Clear();
 }
 
-
+// Creates an empty skeleton with no bones.
 HavokAnimationAPI::THavokSkeletonData::THavokSkeletonData() // FUNCTION: SHH 0x10fc1ee0
 	: m_pPackfileData(NULL), m_pSkeletonData(NULL)
 {
@@ -2287,7 +2287,7 @@ HavokAnimationAPI::THavokSkeletonData::THavokSkeletonData() // FUNCTION: SHH 0x1
 	m_pContainerBuffer = NULL;
 	m_ContainerBufferSize = 0;
 }
-
+// Wraps a loaded Havok skeleton and takes ownership of pContainerBuf. No mesh is linked to it yet.
 HavokAnimationAPI::THavokSkeletonData::THavokSkeletonData(const TString& name, hkaSkeleton* pSkel, char* pContainerBuf, int containerBufSize) // FUNCTION: SHH 0x10fc2050
 	: m_pPackfileData(NULL), m_pSkeletonData(NULL)
 {
@@ -2309,7 +2309,7 @@ HavokAnimationAPI::THavokSkeletonData::THavokSkeletonData(const TString& name, h
 	}
 	InitBindPoseInverseTMs();
 }
-
+// Deletes the bone groups of the level and frees the skeleton's data.
 HavokAnimationAPI::THavokSkeletonData::~THavokSkeletonData() // FUNCTION: SHH 0x10fc2210
 {
 	TBoneGroupManager::Instance()->HandleSkeletonDestruction(this);
@@ -2331,7 +2331,7 @@ HavokAnimationAPI::THavokSkeletonData::~THavokSkeletonData() // FUNCTION: SHH 0x
 		m_pSkeletonData = NULL;
 	}
 }
-
+// Finds a bone by name, ignoring case. Returns -1 if there is none.
 int HavokAnimationAPI::THavokSkeletonData::GetBoneIndex(const char* boneName) // FUNCTION: SHH 0x10fc23c0
 {
 	for (int boneIndex = 0; boneIndex < m_numBones; ++boneIndex)
@@ -2341,7 +2341,7 @@ int HavokAnimationAPI::THavokSkeletonData::GetBoneIndex(const char* boneName) //
 	}
 	return -1;
 }
-
+// Finds a bone by its id string, or returns -1. The list of names is built on the first call.
 int HavokAnimationAPI::THavokSkeletonData::GetBoneIndex(const TIDString& boneName) // FUNCTION: SHH 0x10fc2420
 {
 	if (m_didsBoneName.IsEmpty())
@@ -2359,32 +2359,32 @@ int HavokAnimationAPI::THavokSkeletonData::GetBoneIndex(const TIDString& boneNam
 	}
 	return -1;
 }
-
+// Same as the id string version, for plain character strings.
 void HavokAnimationAPI::THavokSkeletonData::AttachBoneGroup(const char* name, const char* skeletonName) // FUNCTION: SHH 0x10fc25f0
 {
 	AttachBoneGroup(TIDString(name), TString(skeletonName));
 }
-
+// Same as the id string version, for a TString.
 void HavokAnimationAPI::THavokSkeletonData::AttachBoneGroup(const TString& name, const TString& skeletonName) // FUNCTION: SHH 0x10fc2680
 {
 	AttachBoneGroup(TIDString(name), skeletonName);
 }
-
+// Creates the named bone group for this skeleton, unless it already exists.
 void HavokAnimationAPI::THavokSkeletonData::AttachBoneGroup(const TIDString& name, const TString& skeletonName) // FUNCTION: SHH 0x10fc26f0
 {
 	TBoneGroupManager::Instance()->RegisterBoneGroupInstance(name, this, skeletonName);
 }
-
+// Same as the id string version, for a plain character string.
 bool HavokAnimationAPI::THavokSkeletonData::GetBoneGroupTCBAnimTarget(const char* name, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fc2720
 {
 	return GetBoneGroupTCBAnimTarget(TIDString(name), target);
 }
-
+// Same as the id string version, for a TString.
 bool HavokAnimationAPI::THavokSkeletonData::GetBoneGroupTCBAnimTarget(const TString& name, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fc2790
 {
 	return GetBoneGroupTCBAnimTarget(TIDString(name), target);
 }
-
+// Copies the bone list of an attached group into target. Returns false if the group is not attached.
 bool HavokAnimationAPI::THavokSkeletonData::GetBoneGroupTCBAnimTarget(const TIDString& name, TCBoneAnimTarget& target) // FUNCTION: SHH 0x10fc2800
 {
 	const int handle = TBoneGroupManager::Instance()->GetBoneGroupInstanceHandle(name, this);
@@ -2406,17 +2406,17 @@ static const char* sEyeBonePrefix = "eye";
 
 
 
-
+// Same as below for a plain character string.
 void HavokAnimationAPI::THavokSkeletonData::RegisterSkeletonWithBoneGroupManager(const char* skeletonName) // FUNCTION: SHH 0x10fc2860
 {
 	RegisterSkeletonWithBoneGroupManager(TString(skeletonName));
 }
-
+// Loads the bone group definitions of this skeleton, if they have not been loaded yet.
 void HavokAnimationAPI::THavokSkeletonData::RegisterSkeletonWithBoneGroupManager(const TString& name) // FUNCTION: SHH 0x10fc28d0
 {
 	TBoneGroupManager::Instance()->AddSkeleton(name);
 }
-
+// Links bones and blend shapes to those of a mesh, and lists the eye bones and the facial weight bones.
 void HavokAnimationAPI::THavokSkeletonData::MapHavokBones(int nRenderableNames, const char** renderableBoneNames, int numBlendShapes, const char** blendShapeNames, const char* pMeshName) // FUNCTION: SHH 0x10fc28f0
 {
 	ASSERT(m_pHKSkeleton != NULL);
@@ -2487,7 +2487,7 @@ void HavokAnimationAPI::THavokSkeletonData::MapHavokBones(int nRenderableNames, 
 	if (m_mapIndices.Length() > 0)
 		m_mapped = true;
 }
-
+// Finds the skeleton bones that drive the mesh's pose space deformation. All of them must exist.
 void HavokAnimationAPI::THavokSkeletonData::MapPSDDriverBones(const TRndBoneData* boneData, TResource<TRndModel>& meshModel) // FUNCTION: SHH 0x10fc2e00
 {
 	ASSERT(boneData != NULL && meshModel != NULL && meshModel->GetPSDData() != NULL);
@@ -2526,25 +2526,25 @@ void HavokAnimationAPI::THavokSkeletonData::MapPSDDriverBones(const TRndBoneData
 
 
 
-
+// Returns the bone's scale in the reference pose.
 void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseS(int boneIndex, TVector& scale) // FUNCTION: SHH 0x10fc3020
 {
 	hkVector4& boneScale = m_pHKSkeleton->m_referencePose[boneIndex].m_scale;
 	scale.Set(boneScale(0), boneScale(1), boneScale(2));
 }
-
+// Returns the bone's rotation in the reference pose, relative to its parent.
 void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseR(int boneIndex, TQuat& rotation) // FUNCTION: SHH 0x10fc30b0
 {
 	hkVector4& boneRotation = m_pHKSkeleton->m_referencePose[boneIndex].m_rotation.m_vec;
 	rotation.Set(boneRotation(0), boneRotation(1), boneRotation(2), -boneRotation(3));
 }
-
+// Returns the bone's position in the reference pose, relative to its parent.
 void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseT(int boneIndex, TVector& translation) // FUNCTION: SHH 0x10fc3170
 {
 	hkVector4& boneTranslation = m_pHKSkeleton->m_referencePose[boneIndex].m_translation;
 	translation.Set(boneTranslation(0), boneTranslation(1), boneTranslation(2));
 }
-
+// Returns the bone's reference transform as a matrix, relative to its parent.
 void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseM(int boneIndex, TMatrix4& transform) // FUNCTION: SHH 0x10fc3200
 {
 	float matrix[16];
@@ -2572,8 +2572,8 @@ void HavokAnimationAPI::THavokSkeletonData::GetBoneRefPoseM(int boneIndex, TMatr
 
 
 
-
-
+// Calculates the inverse of each bone's matrix in the reference pose, which skinning needs. The pose comes from
+// a temporary skeleton that plays no animations.
 void HavokAnimationAPI::THavokSkeletonData::InitBindPoseInverseTMs() // FUNCTION: SHH 0x10fc3240
 {
 	hkaAnimatedSkeleton* pAnimSkel = operator_new::Instantiate<hkaAnimatedSkeleton>(m_pHKSkeleton);
@@ -2625,7 +2625,7 @@ void HavokAnimationAPI::THavokSkeletonData::InitBindPoseInverseTMs() // FUNCTION
 
 
 
-
+// Starts in the reference pose at the world origin, with no animations and no callbacks.
 HavokAnimationAPI::THavokSkeletonInst::THavokSkeletonInst(TResource<HavokAnimationAPI::THavokSkeletonData>& skelData) // FUNCTION: SHH 0x10fc3400
 	: m_pSkeletonState(NULL), m_pSkeletonData(skelData), m_pAnimationCallbackHead(NULL)
 {
@@ -2648,7 +2648,7 @@ HavokAnimationAPI::THavokSkeletonInst::THavokSkeletonInst(TResource<HavokAnimati
 
 
 
-
+// Releases the pose and the Havok skeleton, and deletes all callbacks that are still registered.
 HavokAnimationAPI::THavokSkeletonInst::~THavokSkeletonInst() // FUNCTION: SHH 0x10fc35b0
 {
 
@@ -2677,18 +2677,18 @@ HavokAnimationAPI::THavokSkeletonInst::~THavokSkeletonInst() // FUNCTION: SHH 0x
 	}
 
 }
-
+// Links the skeleton to a mesh, if that was not done yet or if forced. The "render" pair holds blend shapes.
 void HavokAnimationAPI::THavokSkeletonInst::MapHavokBones(int numBones, const char** boneNames, int numRenderBones, const char** renderBoneNames, const char* modelName, bool forceRemap) // FUNCTION: SHH 0x10fc3690
 {
 	if (forceRemap || !m_pSkeletonData->IsMapped())
 		m_pSkeletonData->MapHavokBones(numBones, boneNames, numRenderBones, renderBoneNames, modelName);
 }
-
+// Finds the skeleton bones that drive the mesh's pose space deformation.
 void HavokAnimationAPI::THavokSkeletonInst::MapPSDDriverBones(const TRndBoneData* bones, TResource<TRndModel>& model) // FUNCTION: SHH 0x10fc36f0 // Open. The PSD driver mapping call agrees. The resource access still produces a different stack frame.
 {
 	m_pSkeletonData->MapPSDDriverBones(bones, model);
 }
-
+// Blends the animations of the state into the current pose. Does nothing if the state has none.
 void HavokAnimationAPI::THavokSkeletonInst::Update(const TAnimationAPI::TSkeletonState& state) // FUNCTION: SHH 0x10fc3720
 {
 	const int numAnimations = state.GetNumAnimation();
@@ -2709,7 +2709,7 @@ void HavokAnimationAPI::THavokSkeletonInst::Update(const TAnimationAPI::TSkeleto
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 	TTimerManager::PopGroup(TIMERCAT_ANIMENGINE);
 }
-
+// Moves the eye bones back to their reference positions. Their rotation stays as animated.
 void HavokAnimationAPI::THavokSkeletonInst::PostAnimUpdate(const TAnimationAPI::TSkeletonState&) // FUNCTION: SHH 0x10fc37c0
 {
 	const int numEyes = m_pSkeletonData->GetNumEyeBones();
@@ -2731,9 +2731,9 @@ void HavokAnimationAPI::THavokSkeletonInst::PostAnimUpdate(const TAnimationAPI::
 
 
 
-
-
-
+// Makes Havok's list of playing animations match the state: updates the weight and time of those that go on,
+// removes the others and adds the new ones. At most 64 animations fit. The check compares with the size in
+// bytes, so it only fails above 256.
 void HavokAnimationAPI::THavokSkeletonInst::UpdateAnimControls(const TAnimationAPI::TSkeletonState& state) // FUNCTION: SHH 0x10fc3930
 {
 	int oldControls = m_pHKAnimatedSkeleton->getNumAnimationControls();
@@ -2816,7 +2816,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateAnimControls(const TAnimationA
 	m_pHKAnimatedSkeleton->stepDeltaTime(0.0001f);
 }
 
-
+// Starts playing one animation. A facial one without face data plays the main animation instead.
 void HavokAnimationAPI::THavokSkeletonInst::CreateAnimControl(const TAnimationAPI::TAnimationRep& animRep) // FUNCTION: SHH 0x10fc3dc0
 {
 	ASSERT(animRep.GetAnimation().IsPtrValid());
@@ -2877,7 +2877,7 @@ void HavokAnimationAPI::THavokSkeletonInst::CreateAnimControl(const TAnimationAP
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Copies the weights of a bone mask to the animation. Tracks of bones outside the mask are left as they are.
 void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(hkaDefaultAnimationControl* ctrl, void* group) // FUNCTION: SHH 0x10fc4030
 {
 	THavokTrackMask* mask = static_cast<THavokTrackMask*>(group);
@@ -2952,7 +2952,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(hkaDefaultAnimationC
 
 
 
-
+// Samples and blends the playing animations into the local-space pose.
 void HavokAnimationAPI::THavokSkeletonInst::UpdateAnimation() // FUNCTION: SHH 0x10fc4190
 {
 	hkArray<hkQsTransform>& poseArray = m_pHKPose->writeAccessPoseLocalSpace();
@@ -2972,17 +2972,17 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateAnimation() // FUNCTION: SHH 0
 
 
 
-
+// Recalculates the local transforms that are out of date after changes in model space.
 void HavokAnimationAPI::THavokSkeletonInst::UpdateLocalPose() // FUNCTION: SHH 0x10fc41d0
 {
 	m_pHKPose->syncLocalSpace();
 }
-
+// Recalculates the model-space transforms that are out of date after changes in local space.
 void HavokAnimationAPI::THavokSkeletonInst::UpdateModelPose() // FUNCTION: SHH 0x10fc41f0
 {
 	m_pHKPose->syncModelSpace();
 }
-
+// Overrides a bone's world matrix, and its skinning matrix if the mesh uses that bone.
 void HavokAnimationAPI::THavokSkeletonInst::SetBoneRenderMatrix(int boneIndex, const TMatrix4& tm, TMatrix4* renderTMs) // FUNCTION: SHH 0x10fc4210
 {
 	m_dGameplayTransforms[boneIndex] = tm;
@@ -2994,7 +2994,7 @@ void HavokAnimationAPI::THavokSkeletonInst::SetBoneRenderMatrix(int boneIndex, c
 }
 
 
-
+// Calculates the world matrix of every bone from the current pose and the skeleton's place in the world.
 void HavokAnimationAPI::THavokSkeletonInst::UpdateWorldMatrices() // FUNCTION: SHH 0x10fc4330
 {
 	hkQsTransform worldTM;
@@ -3013,8 +3013,8 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateWorldMatrices() // FUNCTION: S
 }
 
 
-
-
+// Calculates the world matrices and, for the bones that the mesh uses, the skinning matrices in outTMs. If the
+// skeleton is not linked to a mesh, neither of them is updated.
 void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* outTMs) // FUNCTION: SHH 0x10fc4460
 {
 	hkQsTransform worldFromModel;
@@ -3043,7 +3043,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateRenderMatrices(TMatrix4* outTM
 	}
 
 }
-
+// Returns the extracted motion of the first animation at its current time. It is no delta; dt is ignored.
 void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTRInModelSpace(float dt, TVector& outV, TQuat& outQ) // FUNCTION: SHH 0x10fc4720
 {
 	TAnimationAPI::TAnimationRep& rep = (*m_pSkeletonState)[0];
@@ -3052,7 +3052,7 @@ void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTRInModelSpace(float d
 	animData->GetHKAnimation(0)->getExtractedMotionReferenceFrame(rep.GetTime(), transform);
 	HavokQsTransformToSlayerTR(outQ, outV, transform);
 }
-
+// Returns how far the playing animations move the character within deltaTime seconds.
 void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTMInModelSpace(float deltaTime, TMatrix4& deltaTM) // FUNCTION: SHH 0x10fc4960
 {
 	hkQsTransform delta;
@@ -3063,7 +3063,7 @@ void HavokAnimationAPI::THavokSkeletonInst::GetOriginDeltaTMInModelSpace(float d
 	HavokMatrixToSlayer(matrix, deltaTM);
 }
 
-
+// Returns a bone's current transform relative to the skeleton's origin.
 void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelTM(int boneID, TMatrix4& transform) // FUNCTION: SHH 0x10fc49c0
 {
 	const hkArray<hkQsTransform>& poseArray = m_pHKPose->getPoseModelSpace();
@@ -3074,7 +3074,7 @@ void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelTM(int boneID, TMatrix4&
 	HavokMatrixToSlayer(transformMatrix, transform);
 }
 
-
+// Returns a bone's current transform relative to its parent.
 void HavokAnimationAPI::THavokSkeletonInst::GetBoneLocalTM(int boneID, TMatrix4& transform) // FUNCTION: SHH 0x10fc4a40
 {
 	const hkArray<hkQsTransform>& poseArray = m_pHKPose->getPoseLocalSpace();
@@ -3085,7 +3085,7 @@ void HavokAnimationAPI::THavokSkeletonInst::GetBoneLocalTM(int boneID, TMatrix4&
 	HavokMatrixToSlayer(transformMatrix, transform);
 }
 
-
+// Returns a bone's current position relative to its parent.
 void HavokAnimationAPI::THavokSkeletonInst::GetBoneLocalTranslation(int boneID, TVector& translation) // FUNCTION: SHH 0x10fc4ac0
 {
 	const hkArray<hkQsTransform>& poses = m_pHKPose->getPoseLocalSpace();
@@ -3150,7 +3150,7 @@ void HavokAnimationAPI::THavokSkeletonInst::GetBoneModelSpaceScale(int boneID, T
 
 
 
-
+// Updates every registered callback, such as foot IK, in the order of registration.
 void HavokAnimationAPI::THavokSkeletonInst::ProcessCallbacks(float elapsed) // FUNCTION: SHH 0x10fc5000
 {
 	TAnimationAPI::TAnimationCallback* callback = m_pAnimationCallbackHead;
@@ -3163,8 +3163,8 @@ void HavokAnimationAPI::THavokSkeletonInst::ProcessCallbacks(float elapsed) // F
 
 
 
-
-
+// Adds a callback that runs with every ProcessCallbacks(). The skeleton instance takes ownership and deletes it
+// in its destructor.
 void HavokAnimationAPI::THavokSkeletonInst::RegisterCallback(TAnimationAPI::TAnimationCallback* callback) // FUNCTION: SHH 0x10fc5040
 {
 	if (!m_pAnimationCallbackHead)
@@ -3183,8 +3183,8 @@ void HavokAnimationAPI::THavokSkeletonInst::RegisterCallback(TAnimationAPI::TAni
 }
 
 
-
-
+// Takes a callback off the list without deleting it. Only works if it is the first one in the list; any other
+// stays registered.
 void HavokAnimationAPI::THavokSkeletonInst::UnregisterCallback(TAnimationAPI::TAnimationCallback* callback) // FUNCTION: SHH 0x10fc5090
 {
 	if (m_pAnimationCallbackHead == callback)
@@ -3210,7 +3210,7 @@ void HavokAnimationAPI::THavokSkeletonInst::UnregisterCallback(TAnimationAPI::TA
 	}
 }
 
-
+// Reads the face's blend shape weights, nine per facial bone, from the bones' position, rotation and scale.
 void HavokAnimationAPI::THavokSkeletonInst::GetFacialBlendWeights(int numBlendShapes, float* weights) // FUNCTION: SHH 0x10fc5100
 {
 	const hkArray<hkQsTransform>& poses = m_pHKPose->getPoseLocalSpace();
@@ -3263,7 +3263,7 @@ void HavokAnimationAPI::THavokSkeletonInst::GetFacialBlendWeights(int numBlendSh
 			weights[i] = s_TempWeights.At(mappedId);
 	}
 }
-
+// Stores how each driver bone is rotated from its reference pose, scaled or moved, as the entry asks.
 void HavokAnimationAPI::THavokSkeletonInst::GetPSDDriverBoneEulerAngles(const TRndBoneData* boneData, TRndPSDData* psdData) // FUNCTION: SHH 0x10fc59f0
 {
 	ASSERT(boneData != NULL && psdData != NULL);
@@ -3373,7 +3373,7 @@ void HavokAnimationAPI::THavokSkeletonInst::GetPSDDriverBoneEulerAngles(const TR
 
 
 
-
+// Sets a bone's position, rotation and scale relative to its parent. The bones below it move along.
 void HavokAnimationAPI::THavokSkeletonInst::SetBoneTRSLocalSpace(int boneID, const TVector& T, const TQuat& R, const TVector& S) // FUNCTION: SHH 0x10fc5d40
 {
 	hkVector4 hkT(T.x, T.y, T.z, 0.0f);
@@ -3386,7 +3386,7 @@ void HavokAnimationAPI::THavokSkeletonInst::SetBoneTRSLocalSpace(int boneID, con
 	hkQsT.setScale(hkS);
 	m_pHKPose->setBoneLocalSpace(boneID, hkQsT);
 }
-
+// Sets a bone's position, rotation and scale in model space. The bones below it move along.
 void HavokAnimationAPI::THavokSkeletonInst::SetBoneTRSModelSpace(int boneID, const TVector& T, const TQuat& R, const TVector& S) // FUNCTION: SHH 0x10fc5fd0
 {
 	hkVector4 hkT(T.x, T.y, T.z, 0.0f);
@@ -3400,7 +3400,7 @@ void HavokAnimationAPI::THavokSkeletonInst::SetBoneTRSModelSpace(int boneID, con
 	m_pHKPose->setBoneModelSpace(boneID, hkQsT, hkaPose::PROPAGATE);
 }
 
-
+// Creates a mask with the named bones, all with the same weight from 0 to 1. The caller owns the mask.
 HavokAnimationAPI::THavokTrackMask* HavokAnimationAPI::THavokSkeletonInst::CreateTrackMask(const TArray<TIDString>& boneNames, float weight) // FUNCTION: SHH 0x10fc6280
 {
 	int nameCount = boneNames.Length();
@@ -3417,8 +3417,8 @@ HavokAnimationAPI::THavokTrackMask* HavokAnimationAPI::THavokSkeletonInst::Creat
 
 
 
-
-
+// Creates a mask with the named bones, each with its own weight. A weight is stored at the position of its bone
+// index, not of its entry, so this only works if the names follow the skeleton's order from bone 0 on.
 HavokAnimationAPI::THavokTrackMask* HavokAnimationAPI::THavokSkeletonInst::CreateTrackMask(const TArray<TIDString>& boneNames, const TArray<float>& boneWeights) // FUNCTION: SHH 0x10fc6380
 {
 	int nameCount = boneNames.Length();
@@ -3439,8 +3439,8 @@ HavokAnimationAPI::THavokTrackMask* HavokAnimationAPI::THavokSkeletonInst::Creat
 
 
 
-
-
+// Creates a mask from bone indices and their weights. As above, the weights are stored by bone index, so the
+// list should hold all bones in order.
 HavokAnimationAPI::THavokTrackMask* HavokAnimationAPI::THavokSkeletonInst::CreateTrackMask(int numTracks, const int* boneIndices, const float* blendWeights) // FUNCTION: SHH 0x10fc64f0
 {
 	THavokTrackMask* pTrackMask = new THavokTrackMask(numTracks, 0);
@@ -3456,8 +3456,8 @@ HavokAnimationAPI::THavokTrackMask* HavokAnimationAPI::THavokSkeletonInst::Creat
 
 
 
-
-
+// Creates a mask with one entry per bone of the skeleton. The weights are stored by bone index, so boneIndices
+// should be in order.
 HavokAnimationAPI::THavokTrackMask* HavokAnimationAPI::THavokSkeletonInst::CreateTrackMask(const int* boneIndices, const float* blendWeights) // FUNCTION: SHH 0x10fc65f0
 {
 	int numTracks = GetNumBones();
@@ -3472,8 +3472,8 @@ HavokAnimationAPI::THavokTrackMask* HavokAnimationAPI::THavokSkeletonInst::Creat
 }
 
 
-
-
+// Replaces all weights of a mask. They must be in the order of the mask's entries, which are sorted by bone
+// index.
 void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(void* hTrackMask, const float* blendWeights) // FUNCTION: SHH 0x10fc6710
 {
 	THavokTrackMask* mask = static_cast<THavokTrackMask*>(hTrackMask);
@@ -3485,8 +3485,8 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(void* hTrackMask, co
 
 
 
-
-
+// Multiplies the weights of the listed bones by a factor. The bone index is used directly as the position in
+// the mask.
 void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(void* hTrackMask, int numBones, const int* boneIndices, float weight) // FUNCTION: SHH 0x10fc67a0
 {
 	THavokTrackMask* mask = static_cast<THavokTrackMask*>(hTrackMask);
@@ -3501,17 +3501,17 @@ void HavokAnimationAPI::THavokSkeletonInst::UpdateTrackMask(void* hTrackMask, in
 
 
 
-
+// Returns a bone's current transform relative to its parent, for reading only.
 const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseLocalSpace(int boneIndex) const // FUNCTION: SHH 0x10fc6870
 {
 	return m_pHKPose->getBoneLocalSpace(boneIndex);
 }
-
+// Returns a bone's current transform in model space, for reading only.
 const hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::GetBonePoseModelSpace(int boneIndex) const // FUNCTION: SHH 0x10fc6890
 {
 	return m_pHKPose->getBoneModelSpace(boneIndex);
 }
-
+// Returns a bone's local transform for changing it in place. The bones below it move along.
 hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::AccessBonePoseLocalSpace(int boneIndex) // FUNCTION: SHH 0x10fc68f0
 {
 	return m_pHKPose->accessBoneLocalSpace(boneIndex);
@@ -3521,13 +3521,13 @@ hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::AccessBonePoseLocalSpace(i
 
 
 
-
-
+// Returns a bone's model-space transform for changing it in place. propagateOrNot decides whether the bones
+// below it move along.
 hkQsTransform& HavokAnimationAPI::THavokSkeletonInst::AccessBonePoseModelSpace(int boneIndex, int propagateOrNot) // FUNCTION: SHH 0x10fc6910
 {
 	return m_pHKPose->accessBoneModelSpace(boneIndex, static_cast<hkaPose::PropagateOrNot>(propagateOrNot));
 }
-
+// Replaces a bone's transform relative to its parent. The bones below it move along.
 void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseLocalSpace(int boneIndex, const hkQsTransform& transform) // FUNCTION: SHH 0x10fc6930
 {
 	m_pHKPose->setBoneLocalSpace(boneIndex, transform);
@@ -3537,7 +3537,7 @@ void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseLocalSpace(int boneIndex,
 
 
 
-
+// Replaces a bone's transform in model space. propagateOrNot decides whether the bones below it move along.
 void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseModelSpace(int boneIndex, const hkQsTransform& transform, int propagateOrNot) // FUNCTION: SHH 0x10fc6990
 {
 	m_pHKPose->setBoneModelSpace(boneIndex, transform, static_cast<hkaPose::PropagateOrNot>(propagateOrNot));
@@ -3565,7 +3565,7 @@ void HavokAnimationAPI::THavokSkeletonInst::SetBonePoseModelSpace(int boneIndex,
 
 
 
-
+// Fixes the model-space transforms of the direct children, so that they stay in place when this bone is moved.
 inline void hkaPose::makeFirstChildrenModelSpace(int boneIdx) const // FUNCTION: SHH 0x10fca4b0
 {
 	const int numBones = m_skeleton->m_numBones;
@@ -3599,8 +3599,8 @@ inline void hkaPose::makeFirstChildrenModelSpace(int boneIdx) const // FUNCTION:
 
 
 
-
-
+// Sets a bone's transform in model space. With PROPAGATE, all bones below it move along; with DONT_PROPAGATE,
+// they stay where they are.
 inline void hkaPose::setBoneModelSpace(int boneIdx, const hkQsTransform& transform, PropagateOrNot propagateOrNot) { if (propagateOrNot == DONT_PROPAGATE) makeFirstChildrenModelSpace(boneIdx); else makeAllChildrenLocalSpace(boneIdx); m_modelPose[boneIdx] = transform; m_boneFlags[boneIdx] = F_BONE_LOCAL_DIRTY; m_localInSync = false; } // FUNCTION: SHH 0x10fca430
 
 
@@ -3652,8 +3652,8 @@ class hkaAnimationControl;
 
 
 
-
-
+// Allocates a pose for the skeleton. The transforms are not set, and neither local nor model space counts as up
+// to date.
 inline hkaPose::hkaPose(const hkaSkeleton* skeleton) // FUNCTION: SHH 0x10fcc670
 	: m_skeleton(skeleton), m_modelInSync(false), m_localInSync(false)
 {
@@ -3662,7 +3662,7 @@ inline hkaPose::hkaPose(const hkaSkeleton* skeleton) // FUNCTION: SHH 0x10fcc670
 	m_localPose.setSize(numBones);
 	m_boneFlags.setSize(numBones);
 }
-
+// Sorts the entries of a mask by bone index. UpdateTrackMask() searches such a list faster.
 void HavokAnimationAPI::THavokSkeletonInst::BubbleUpSortTrackMask(THavokTrackMask* pTrackMask) // FUNCTION: SHH 0x10fc69c0
 {
 	for (int i = 0; i < pTrackMask->m_NumTracks - 1; ++i)

@@ -11,7 +11,7 @@
 
 
 
-
+// Sets the material type to falling rain, which selects the M_PART_RAIN shaders.
 TRndMaterial_Particle_Rain::TRndMaterial_Particle_Rain() // FUNCTION: SHH 0x110c7c60
 {
 	m_type = RND_MATERIAL_PARTICLE_RAIN;
@@ -21,7 +21,7 @@ TRndMaterial_Particle_Rain::TRndMaterial_Particle_Rain() // FUNCTION: SHH 0x110c
 }
 
 
-
+// Nothing to release beyond what the base class frees.
 TRndMaterial_Particle_Rain::~TRndMaterial_Particle_Rain() // FUNCTION: SHH 0x110c7d00
 {
 }

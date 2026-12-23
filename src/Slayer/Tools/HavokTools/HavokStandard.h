@@ -8,10 +8,10 @@ const float INCH_TO_METER = 0.0254f;
 const float METER_TO_INCH = 1.0f / 0.0254f;
 
 
-
+// Copies a Havok vector into an engine vector, and the reverse below. Neither converts the units.
 inline TVector CastVector(const hkVector4& v) { return TVector((v(0)), v(1), v(2)); }
 inline hkVector4 CastVector(const TVector& v) { return hkVector4(v.x, v.y, v.z, 0.0f); } // FUNCTION: SHH 0x10f76f40 ?CastVector@physics@@YA?AVhkVector4@@ABUTVector@@@Z
-
+// Converts inches to meters.
 inline float ToHavokUnits(float inch) { return inch * INCH_TO_METER; }
 
 
@@ -19,7 +19,7 @@ inline float ToHavokUnits(float inch) { return inch * INCH_TO_METER; }
 
 
 
-
+// Converts meters to inches.
 inline float ToSlayerUnits(float meter) { return meter * METER_TO_INCH; }
 
 
@@ -28,14 +28,14 @@ inline float ToSlayerUnits(float meter) { return meter * METER_TO_INCH; }
 
 
 
-
+// Converts a position or offset from inches to meters.
 inline hkVector4 ToHavokVector(const TVector& v) // FUNCTION: SHH 0x10465330 ?ToHavokVector@physics@@YA?AVhkVector4@@ABUTVector@@@Z
 {
 	hkVector4 newV = CastVector(v);
 	newV.mul4(INCH_TO_METER);
 	return newV;
 }
-
+// Converts a position or offset from meters to inches.
 inline TVector ToSlayerVector(const hkVector4& v)
 {
 	// Copy-initialised: retail reaches hkVector4::operator= through the copy constructor here.
@@ -95,8 +95,8 @@ inline TVector ToSlayerVector(const hkVector4& v)
 
 
 
-
-
+// Returns the rotation of a matrix. Axes that are not of unit length or not at right angles, as in a scaled
+// matrix, are corrected.
 inline hkRotation ToHavokRotation(const TMatrix4& tm) // FUNCTION: SHH 0x10618ac0 ?ToHavokRotation@physics@@YA?AVhkRotation@@ABUTMatrix4@@@Z
 {
 	hkRotation out;
@@ -156,7 +156,7 @@ inline hkRotation ToHavokRotation(const TMatrix4& tm) // FUNCTION: SHH 0x10618ac
 
 
 
-
+// Returns the rotation and position of a matrix as a Havok transform in meters. A scale in the matrix is lost.
 inline hkTransform ToHavokTransform(const TMatrix4& tm) // FUNCTION: SHH 0x106188f0 ?ToHavokTransform@physics@@YA?AVhkTransform@@ABUTMatrix4@@@Z
 {
 	hkTransform out;

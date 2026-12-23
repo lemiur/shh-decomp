@@ -32,7 +32,7 @@ TAIDebugCommandMgr* TAIDebugCommandMgr::s_pInstance = 0;
 
 
 
-
+// Starts with all slots for debug shapes empty.
 TAIDebugCommandMgr::TAIDebugCommandMgr() // FUNCTION: SHH 0x10670610
 {
 	for (unsigned int i = 0; i < sizeof(m_pPrims) / sizeof(m_pPrims[0]); ++i)
@@ -40,7 +40,7 @@ TAIDebugCommandMgr::TAIDebugCommandMgr() // FUNCTION: SHH 0x10670610
 
 
 }
-
+// Adds a labelled sphere that can follow an object. Returns its ID, or -1 if all 32 slots are in use.
 int TAIDebugCommandMgr::AddPrim_Sphere(const TVector& vPos, float fRadius, TRGBA& color, const TString& label, int hAttachedTo) // FUNCTION: SHH 0x10670650
 {
 	int id = GetNextAvailableID();
@@ -60,7 +60,7 @@ int TAIDebugCommandMgr::AddPrim_Sphere(const TVector& vPos, float fRadius, TRGBA
 
 
 }
-
+// Adds a labelled line whose start can follow an object. Returns its ID, or -1 if all 32 slots are in use.
 int TAIDebugCommandMgr::AddPrim_Line(const TVector& vStart, const TVector& vEnd, TRGBA& color, const TString& label, int hAttachedToStart) // FUNCTION: SHH 0x10670790
 {
 	int id = GetNextAvailableID();
@@ -80,7 +80,7 @@ int TAIDebugCommandMgr::AddPrim_Line(const TVector& vStart, const TVector& vEnd,
 
 
 }
-
+// Deletes the debug shape with this ID. ID 0 is not refused and reads in front of the array.
 void TAIDebugCommandMgr::RemovePrimitive(int id) // FUNCTION: SHH 0x106708b0
 {
 	// R36: The original accepts ID zero even though primitive IDs start at one.
@@ -105,7 +105,7 @@ void TAIDebugCommandMgr::ClearPrimitives() // FUNCTION: SHH 0x10670940
 		}
 	}
 }
-
+// Returns the lowest free shape ID, counted from 1, or -1 if all slots are in use.
 int TAIDebugCommandMgr::GetNextAvailableID() // FUNCTION: SHH 0x106709d0
 {
 	for (unsigned int i = 0; i < sizeof(m_pPrims) / sizeof(m_pPrims[0]); ++i)
@@ -116,7 +116,7 @@ int TAIDebugCommandMgr::GetNextAvailableID() // FUNCTION: SHH 0x106709d0
 	return -1;
 
 }
-
+// Draws all debug shapes.
 void TAIDebugCommandMgr::RenderPrimitives() // FUNCTION: SHH 0x10670a10
 {
 	for (unsigned int i = 0; i < sizeof(m_pPrims) / sizeof(m_pPrims[0]); ++i)
@@ -127,7 +127,7 @@ void TAIDebugCommandMgr::RenderPrimitives() // FUNCTION: SHH 0x10670a10
 
 
 }
-
+// Draws the sphere with its ID and label. If it is attached to an object, it moves there first.
 void TAIDebugCommandMgr::TAIDebugPrim_Sphere::RenderIMM() // FUNCTION: SHH 0x10670a60
 {
 	if (m_hAttachedTo)
@@ -140,7 +140,7 @@ void TAIDebugCommandMgr::TAIDebugPrim_Sphere::RenderIMM() // FUNCTION: SHH 0x106
 	rndText.Set("%d: %s", m_id, *m_label);
 	RenderText(m_pos, *rndText);
 }
-
+// Draws the line with its ID and label at both ends. An attached line first moves its start to the object.
 void TAIDebugCommandMgr::TAIDebugPrim_Line::RenderIMM() // FUNCTION: SHH 0x10670b80
 {
 	if (m_hAttachedTo)
@@ -154,7 +154,7 @@ void TAIDebugCommandMgr::TAIDebugPrim_Line::RenderIMM() // FUNCTION: SHH 0x10670
 	RenderText(m_pos, *rndText);
 	RenderText(m_end, *rndText);
 }
-
+// Draws white text at a position in the world.
 void TAIDebugCommandMgr::TAIDebugPrim::RenderText(const TVector& vPos, const char* szText) // FUNCTION: SHH 0x10670cb0
 {
 	ICameraControlManager* pCamMgr = rtti_cast<ICameraControlManager>(TGO::GetCamera());
@@ -186,12 +186,12 @@ TConsoleCommandAIDebug::TAIDebugCommandHandlerDef s_aCmdHandlers[4] =
 
 
 
-
+// Sets the usage text of the console command "aidebugcmd".
 TConsoleCommandAIDebug::TConsoleCommandAIDebug() // FUNCTION: SHH 0x10670d30
 {
 	m_strUsage.Set("For Help, type 'aidebugcmd help'");
 }
-
+// Prints an error message and the full usage of "aidebugcmd" to the console.
 void TConsoleCommandAIDebug::PrintUsage(const char* szMsg) // FUNCTION: SHH 0x10670da0
 {
 	static TArray<TString> dHelpMsgs;
@@ -217,7 +217,7 @@ void TConsoleCommandAIDebug::PrintUsage(const char* szMsg) // FUNCTION: SHH 0x10
 		g_lpConsole->printf(*dHelpMsgs[i]);
 	}
 }
-
+// Returns true if the argument is "def", which asks for the default value.
 bool TConsoleCommandAIDebug::UseDefaultArgValue(const TString& arg) // FUNCTION: SHH 0x10671230
 {
 	if (StrICmp(*arg, "def") == 0)
@@ -235,8 +235,8 @@ bool TConsoleCommandAIDebug::UseDefaultArgValue(const TString& arg) // FUNCTION:
 
 
 
-
-
+// Runs the subcommand named by the first argument: addprim, clearprim, warpcam or triggerhint. Prints the usage
+// and returns false if it is unknown or fails.
 bool TConsoleCommandAIDebug::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10671260
 {
 	if (dArgs.Length() == 1)
@@ -264,9 +264,9 @@ bool TConsoleCommandAIDebug::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 
 
-
-
-
+// Console "addprim": adds a debug sphere or line at a position, with an optional radius (sphere only), color
+// and label. The default color is blue. If the end of a line is given as "id,#", the start of the line is
+// attached to that object.
 bool TConsoleCommandAIDebug::ExecuteCommand_AddPrim(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10671370
 {
 	if (dArgs.Length() < 4)
@@ -386,8 +386,8 @@ bool TConsoleCommandAIDebug::ExecuteCommand_AddPrim(const TArray<TString>& dArgs
 
 
 
-
-
+// Console "clearprim": deletes the debug shape with the given ID, or all of them for "all". Returns true even
+// if there is no such shape.
 bool TConsoleCommandAIDebug::ExecuteCommand_ClearPrim(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10671ab0
 {
 	if (dArgs.Length() < 3)
@@ -413,8 +413,8 @@ bool TConsoleCommandAIDebug::ExecuteCommand_ClearPrim(const TArray<TString>& dAr
 
 
 
-
-
+// Console "warpcam": switches to the SlayEd debug camera and moves it to a position. The camera keeps its
+// direction.
 bool TConsoleCommandAIDebug::ExecuteCommand_WarpCam(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10671b40
 {
 	if (dArgs.Length() < 3)
@@ -445,8 +445,8 @@ bool TConsoleCommandAIDebug::ExecuteCommand_WarpCam(const TArray<TString>& dArgs
 
 
 
-
-
+// Console "triggerhint": orders a character to use an AI hint, both given by object ID. The AI forgets its
+// cached path knowledge first. Returns true even if one of the objects is not found.
 bool TConsoleCommandAIDebug::ExecuteCommand_TriggerHint(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10671c20
 {
 	if (dArgs.Length() < 4)
@@ -475,7 +475,7 @@ bool TConsoleCommandAIDebug::ExecuteCommand_TriggerHint(const TArray<TString>& d
 	return true;
 
 }
-
+// Reads a position given as x,y,z, "cam", "player" or "id,#". Only the last sets hAttachTo. False if invalid.
 bool TConsoleCommandAIDebug::ParsePosition(const TString& arg, TVector& vPos, int& hAttachTo) // FUNCTION: SHH 0x10671d10
 {
 

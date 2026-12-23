@@ -28,7 +28,7 @@ struct TVector2;
 struct TRGB;
 struct TRGBA;
 struct TMatrix3;
-
+// The passes a renderable can be drawn in, in order. Each one is a single bit in the sort flags.
 enum ERndRenderPass
 {
 	RND_RENDERPASS_DEFAULT = 0,
@@ -178,33 +178,33 @@ inline void TRndRenderable::ClearFlags(const unsigned int sortFlags, const unsig
 	m_sortFlags -= static_cast<unsigned short>(sortFlags);
 	m_stateFlags -= stateFlags;
 }
-
+// Keeps the renderable out of the depth pre-pass, for materials whose depth can't be laid down in advance.
 inline void TRndRenderable::DisableZPrePass()
 {
 	enum { NO_Z_PREPASS = 0x20000000 };
 	m_stateFlags += NO_Z_PREPASS;
 }
-
+// Returns true if the renderable is faded out below 1% opacity or is ghosted.
 inline bool TRndRenderable::IsInvisible() const
 {
 	enum { INVISIBLE_FLAGS = 0x6 };
 	return (m_stateFlags & INVISIBLE_FLAGS) != 0;
 }
-
+// Hides the renderable: ghosted ones count as invisible.
 inline void TRndRenderable::SetGhostingStateFlag()
 {
 	enum { GHOSTING = 0x4 };
 	m_stateFlags += GHOSTING;
 }
-
+// Lets a ghosted renderable be drawn again.
 inline void TRndRenderable::ClearGhostingStateFlag()
 {
 	enum { GHOSTING = 0x4 };
 	m_stateFlags -= GHOSTING;
 }
-
+// Returns which bone group of the skinned model this belongs to, or 0xffffffff when it has none.
 inline unsigned int TRndRenderable::GetBoneGroupID() const { return m_boneGroupID; }
-
+// Returns true if the static flag is set. SetAsStaticProp sets that flag; SetAsStatic clears it.
 inline bool TRndRenderable::IsStatic() const
 {
 	enum { STATIC_RENDERABLE = 0x10000 };
@@ -242,7 +242,7 @@ inline TRndRenderable::TRndRenderable() // FUNCTION: SHH 0x10fe9610
 		m_visualHints[iThread].m_threadIndex = iThread;
 	}
 }
-
+// Asserts that no temporary visual hints are left over from the last frame.
 inline void TRndRenderable::VisualHintSanityCheck() // FUNCTION: SHH 0x10fe9c50
 {
 	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
@@ -252,7 +252,7 @@ inline void TRndRenderable::VisualHintSanityCheck() // FUNCTION: SHH 0x10fe9c50
 		ASSERTMSG(tmpDestQueue.m_pNext == tmpDestQueue.m_pParent, TErrorString("Why were there temporary visual hints left (thread %d)???", iThread));
 	}
 }
-
+// Drops the texture procedures attached to this renderable. Asserts that deleting is safe at this point.
 inline TRndRenderable::~TRndRenderable() // FUNCTION: SHH 0x10fe9b20
 {
 	ASSERTMSG(TRndDeviceManager::CanSafelyDeleteRenderable()||!TRndDisplayManager::IsRendering(), "Cannot delete during rendering!");
@@ -264,10 +264,10 @@ inline TRndRenderable::~TRndRenderable() // FUNCTION: SHH 0x10fe9b20
 }
 
 
-
+// Overrides the renderable's type tag, which tells its kinds (such as particle groups) apart.
 inline void TRndRenderable::SetRenderableType(TRndRenderableType type) { m_type = type; }
 inline bool TRndRenderable::IsGroupedRender() const { return (m_stateFlags & 0x100) != 0; }
-
+// A renderable with bounds, level-of-detail state and scene management flags, so that it can be culled.
 struct TRndStaticRenderable : public TRndRenderable
 {
 	friend struct TRndModel; friend struct TRndSortingAgent;
@@ -299,7 +299,7 @@ public:
 	void SetBoundSphere(const TBoundSphere& bound) { const unsigned int threadIdx = 0; m_boundSphere[threadIdx] = bound; m_stateFlags[threadIdx] += 0x400000; AddStateFlag(0x80, threadIdx); } // FUNCTION: SHH 0x10bf9780
 	void SetBoundBox(const TBoundBox& bound) { const unsigned int threadIdx = 0; m_boundBox[threadIdx] = bound; m_stateFlags[threadIdx] += 0x400000; AddStateFlag(0x80, threadIdx); }
 };
-
+// Forgets which cameras and agents have accepted this renderable, ready for the next visibility pass.
 inline void TRndStaticRenderable::ClearSceneManagementFlags() // FUNCTION: SHH 0x10fe9110
 {
 	m_smFlags.SetBits(0);
@@ -316,7 +316,7 @@ inline TRndStaticRenderable::TRndStaticRenderable() // FUNCTION: SHH 0x10fe93b0
 	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
 		m_stateFlags[iThread] += 0x80;
 }
-
+// A packed list of up to eight sector indices, one byte each; 0xff marks an empty slot.
 struct TRndSectorList
 {
 	unsigned int m_mask[2];
@@ -326,7 +326,7 @@ struct TRndSectorList
 	unsigned int GetIndex(const unsigned int secIdx);
 	bool IsValid() { return m_mask[0] != 0xffffffff; }
 };
-
+// Returns the sector index stored in slot secIdx (0 to 7), or 0xff if the slot is empty.
 inline unsigned int TRndSectorList::GetIndex(const unsigned int secIdx)
 {
 	unsigned int dwordIdx = secIdx >> 2;
@@ -344,7 +344,7 @@ private: friend struct TRndModel; friend struct TRndDynamicRenderable;
 	float* m_pBlendShapeWeights[1]; // The PC renderer has one render thread.
 public: float* GetBlendShapeWeights() const { return m_pBlendShapeWeights[0]; } };
 struct TRndPSDData;
-
+// A renderable that can move: it adds a world transform, bones, blend shapes and the sectors it is in.
 struct TRndDynamicRenderable : public TRndStaticRenderable
 {
 protected:
@@ -366,7 +366,7 @@ public:
 };
 
 // State flags 0x8, 0x10 and 0x1000000 are set for every dynamic renderable; their names are not recorded.
-
+// Starts at the identity transform as its own transform parent, sectorable and flagged for lighting.
 inline TRndDynamicRenderable::TRndDynamicRenderable() // FUNCTION: SHH 0x10fe9180
 {
 	m_pBoneData = 0;
@@ -416,7 +416,7 @@ inline bool TRndRenderable::IsOpaque()
 	enum { OPAQUE_RENDERABLE = 0x10000000 };
 	return (m_stateFlags & OPAQUE_RENDERABLE) != 0;
 }
-
+// Returns true unless the renderable has been excluded from the depth pre-pass.
 inline bool TRndRenderable::IsZPrePassable()
 {
 	enum { NO_Z_PREPASS = 0x20000000 };
@@ -426,39 +426,39 @@ inline bool TRndRenderable::IsZPrePassable()
 // The base implementations of the renderable virtuals; X360 rndrenderable.h defines them in the class
 // (lines 218-586). Retail emits them with the vtables in rndParticleSynthImplement.obj.
 inline void TRndRenderable::Render() {} // FUNCTION: SHH 0x10fe9380
-
+// Deletes the persistent visual hints when the map unloads, except those in the global heap.
 inline void TRndRenderable::MapUnloadCleanup() // FUNCTION: SHH 0x10fe8d50
 {
 	for (int iThread = 0; iThread < TRndVisualHintManager::RND_VISUALHINT_THREAD_BUFFER_COUNT; iThread++)
 		m_visualHints[iThread].OnMapUnload();
 }
-
+// Does nothing here; renderables that need work before drawing override it.
 inline void TRndRenderable::PrepareRender() {} // FUNCTION: SHH 0x10fe9390
-
+// Adds a visual hint to the whole renderable. The base class ignores pMaterial.
 inline void TRndRenderable::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x10fe8da0
 {
 	enum { HAS_VISUAL_HINTS = 0x200000 };
 	m_visualHints[0].Add(pHint);
 	m_stateFlags += HAS_VISUAL_HINTS;
 }
-
+// Removes all hints of the given type from the renderable. The base class ignores pMaterial.
 inline void TRndRenderable::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x10fe8df0
 {
 	m_visualHints[0].Remove(hintType);
 }
-
+// Returns null: a plain renderable has no blend shapes.
 inline const TRndBlendShapeMapper* TRndRenderable::GetBlendShapeMapper() const { return 0; } // FUNCTION: SHH 0x10fe8f10
-
+// Does nothing here; renderables with per-thread data override it.
 inline void TRndRenderable::SynchronizeForMultiThreading() {} // FUNCTION: SHH 0x10fe93a0
-
+// Sets the reflection plane whose reflection this renderable shows.
 inline void TRndRenderable::SetReflectionPlane(TRndReflectionPlane* plane) { m_pReflectionPlane = plane; } // FUNCTION: SHH 0x10fe8f20
-
+// Clears removeFlag first and then sets addFlag, so a bit named in both ends up set.
 inline void TRndRenderable::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex) // FUNCTION: SHH 0x10fe8f40
 {
 	m_stateFlags[threadIndex] -= removeFlag;
 	m_stateFlags[threadIndex] += addFlag;
 }
-
+// Sets the given state bits for one render thread.
 inline void TRndRenderable::AddStateFlag(unsigned int flag, const unsigned int threadIndex) { m_stateFlags[threadIndex] += flag; } // FUNCTION: SHH 0x10fe8fa0
 inline void TRndRenderable::RemoveStateFlag(unsigned int flag, const unsigned int threadIndex) { m_stateFlags[threadIndex] -= flag; } // FUNCTION: SHH 0x10fe8fe0
 
@@ -474,30 +474,30 @@ inline void TRndRenderable::SetRenderPassHint_Particles()
 	m_sortFlags -= 0x3c0;
 	m_sortFlags += 0x80;
 }
-
+// Draws the renderable after the back buffer has been blurred, as refraction effects and raindrops need.
 inline void TRndRenderable::SetRenderPassHint_PostBackBufferBlur()
 {
 	m_sortFlags -= 0x3c0;
 	m_sortFlags += 0x200;
 }
-
+// Does nothing here; models and meshes override it to hide themselves from the normal cameras.
 inline void TRndRenderable::SetVisibilityForNormalCameras(bool bIsVisible) {} // FUNCTION: SHH 0x10fe9020
 inline void TRndRenderable::SetVisibilityForReflectionCameras(bool bIsVisible) {} // FUNCTION: SHH 0x10fe9030
 inline void TRndRenderable::Record() {} // FUNCTION: SHH 0x10fe9040
 
 // Visibility (0x1) and reflection visibility (0x2) are set again every frame.
 inline void TRndRenderable::ClearTemporaryFlags() { ClearFlags(0, 0x3); } // FUNCTION: SHH 0x10fe9050
-
+// Marks the renderable as a character, which clears its prop and static prop marks.
 inline void TRndRenderable::SetAsCharacter() { AddAndRemoveStateFlag(0x4000, 0x18000, 0); } // FUNCTION: SHH 0x10fe90b0
 inline bool TRndRenderable::IsCurrentlyVisibleToCamera() const { return true; } // FUNCTION: SHH 0x10fe90e0
 inline void TRndRenderable::MarkForDeletion() {} // FUNCTION: SHH 0x10fe90f0
-
+// Does nothing here; models override it to choose their level of detail for the camera.
 inline void TRndStaticRenderable::CalculateLODAndBlendScale(const TMatrix4& camMtx, float verticalScale) {} // FUNCTION: SHH 0x10fe9100
 inline const TRndSMData* TRndStaticRenderable::GetLightReceiverExclusionFlags() { return 0; } // FUNCTION: SHH 0x10fe9160
 inline const TRndSMData* TRndStaticRenderable::GetShadowCasterExclusionFlags() { return 0; } // FUNCTION: SHH 0x10fe9170
-
+// Switches the fading of blend shapes off (true) or back on (false) for this renderable.
 inline void TRndRenderable::VisualHint_SetDisableBlendShapeFade(bool disable) { if (disable) AddStateFlag(0x40, 0); else RemoveStateFlag(0x40, 0); } // X360 rndrenderable.h:514
-
+// Marks the renderable transparent below full opacity, and invisible as well below 0.01.
 inline void TRndRenderable::SetOpacityStateFlag(const float opacity, const unsigned int threadIndex)
 {
 	unsigned int transparentFlag = (opacity < 1.0) ? 1 : 0;
@@ -604,7 +604,7 @@ enum TRndEulerRotOrder
 	RND_EULER_ROT_ZYX = 5,
 	RND_EULER_ROT_NUMCASES = 6
 };
-
+// The bones of a skinned model: names, rotation orders, matrices, and the bones each mesh group uses.
 struct TRndBoneData
 {
 	unsigned short m_numBones;
@@ -819,9 +819,9 @@ struct TRndBoneData
 
 
 
-
-
-
+// Moves the renderable. A move of more than about 0.03 units marks it as moved and asks for new lighting. The
+// world bounding sphere is rebuilt from the template sphere, shifted by vRenderBoundOffset in model space and
+// scaled by the largest axis scale.
 inline void TRndDynamicRenderable::SetWorldTransform(const TMatrix4& worldTransform, const TVector& vRenderBoundOffset) // FUNCTION: SHH 0x1023bda0
 {
 	const unsigned int threadIndex = 0;
@@ -855,7 +855,7 @@ inline void TRndDynamicRenderable::SetWorldTransform(const TMatrix4& worldTransf
 
 
 
-
+// Returns the bone matrices that skin this renderable. It must have bone data.
 inline TMatrix4* TRndDynamicRenderable::GetBoneMatrices() const { ASSERT(m_pBoneData); return m_pBoneData->m_pBoneMatrices[0]; }
 #include "../VisualHints/RndVisualHint_RainSplash.h"
 inline void TRndRenderable::VisualHintPersist_WeatherData(const TVector& gridCenter, const TVector2& offset) // FUNCTION: SHH 0x11184c00
@@ -863,6 +863,6 @@ inline void TRndRenderable::VisualHintPersist_WeatherData(const TVector& gridCen
 	m_visualHints[0].Add(new TRndVisualHintP_WeatherData(gridCenter, offset));
 }
 
-
+// Returns the current blend shape weights, one per shape. The renderable must have blend shape data.
 inline float* TRndDynamicRenderable::GetBlendShapeWeights() { ASSERT(m_pBlendShapeData); return m_pBlendShapeData->m_pBlendShapeWeights[0]; }
 #endif

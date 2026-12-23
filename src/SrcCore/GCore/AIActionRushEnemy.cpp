@@ -35,12 +35,12 @@
 
 
 
-
+// Creates the action that runs at the enemy; its planner conditions are set in InitAction().
 TAIActionRushEnemy::TAIActionRushEnemy() : m_eApproachType(APPROACH_Target) // FUNCTION: SHH 0x1067e5d0
 {
 	m_vPositionToUse.Set(0.0f, 0.0f, 0.0f);
 }
-
+// Nothing to release beyond the members.
 TAIActionRushEnemy::~TAIActionRushEnemy() // FUNCTION: SHH 0x1067e640
 {
 
@@ -53,8 +53,8 @@ TAIActionRushEnemy::~TAIActionRushEnemy() // FUNCTION: SHH 0x1067e640
 
 
 
-
-
+// Offers this action to the planner as a step towards killing a target that is still alive, although it only
+// closes the distance.
 void TAIActionRushEnemy::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067e660
 {
 	Parent::InitAction(pActionRecord);
@@ -85,9 +85,9 @@ void TAIActionRushEnemy::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTI
 
 
 
-
-
-
+// Runs at the target until it is well inside the AI's attack distance, or inside the waiting distance if the AI
+// has no melee permission. If the target itself cannot be reached, it runs to the spot that
+// ValidateContextPreconditions() found. Also offers a "BAT" dialog line.
 void TAIActionRushEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067e6a0
 {
 	pAI->UpdateStalkTarget(pAI->GetBrain()->Get_TargetObject());
@@ -143,10 +143,10 @@ void TAIActionRushEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) // 
 
 
 
-
-
-
-
+// Allows the rush if the AI has a visible target that it may move to and that is not in range yet. If no path
+// leads to the target, a spot at the inner or outer attack distance on the near side is tried; if that fails
+// too, an event reports it. Lurkers may rush even without a path. The chosen spot is kept for ActivateAction().
+// Never allowed in a cutscene that forbids combat.
 bool TAIActionRushEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067e880
 {
 
@@ -253,8 +253,8 @@ bool TAIActionRushEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& w
 
 
 
-
-
+// Returns true if the target is within the AI's outer attack distance, or within its outer waiting distance
+// while the AI has no permission to attack in melee.
 bool TAIActionRushEnemy::TargetInMeleeRange(TAI* pAI) // FUNCTION: SHH 0x1067ecd0
 {
 
@@ -275,7 +275,7 @@ bool TAIActionRushEnemy::TargetInMeleeRange(TAI* pAI) // FUNCTION: SHH 0x1067ecd
 
 
 
-
+// Keeps the rush going until the movement fails or the target is lost.
 bool TAIActionRushEnemy::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067ed90
 {
 	if (!Parent::ValidateAction(pAI))
@@ -308,7 +308,7 @@ bool TAIActionRushEnemy::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067ed90
 
 
 
-
+// Returns true once the AI has arrived at its destination.
 bool TAIActionRushEnemy::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067ee00
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
@@ -333,7 +333,7 @@ bool TAIActionRushEnemy::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067ee00
 
 
 
-
+// Announces that this AI is no longer stalking anyone.
 void TAIActionRushEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067ee40
 {
 	Parent::DeactivateAction(pAI);
@@ -346,7 +346,7 @@ void TAIActionRushEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067ee40
 	pAI->UpdateStalkTarget(0);
 
 }
-
+// Adds nothing to the standard debug text of name and running time.
 void TAIActionRushEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x1067ee70
 {
 	Parent::DebugText(debugText, pAI);

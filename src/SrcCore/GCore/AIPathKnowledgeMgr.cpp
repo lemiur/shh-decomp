@@ -27,12 +27,12 @@
 
 
 
-
+// Starts with nothing remembered and no cached path.
 TAIPathKnowledgeMgr::TAIPathKnowledgeMgr() : m_pAI(0), m_nCachedPathStart(-1), m_nCachedPathEnd(-1) // FUNCTION: SHH 0x106acce0
 {
 
 }
-
+// Has nothing to release beyond the members.
 TAIPathKnowledgeMgr::~TAIPathKnowledgeMgr() // FUNCTION: SHH 0x106acd70
 {
 
@@ -45,7 +45,7 @@ TAIPathKnowledgeMgr::~TAIPathKnowledgeMgr() // FUNCTION: SHH 0x106acd70
 
 
 
-
+// Attaches to the AI whose path results are remembered. Returns false if pAI is NULL.
 bool TAIPathKnowledgeMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x106acdf0
 {
 	m_pAI = pAI;
@@ -65,7 +65,7 @@ bool TAIPathKnowledgeMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x106acdf0
 
 
 
-
+// Remembers whether a path of this type exists between two nodes, which saves later searches.
 void TAIPathKnowledgeMgr::RegisterPathKnowledge(int nStartNodeID, int nEndNodeID, EAIPathType ePathType, EAIPathResult ePathResult) // FUNCTION: SHH 0x106ace20
 {
 	unsigned int nHash = GetPairHash(nStartNodeID, nEndNodeID, ePathType);
@@ -85,7 +85,7 @@ void TAIPathKnowledgeMgr::RegisterPathKnowledge(int nStartNodeID, int nEndNodeID
 
 
 
-
+// Returns the remembered result of a path search between two nodes, or PATHRESULT_INVALID if it isn't known.
 EAIPathResult TAIPathKnowledgeMgr::GetPathKnowledge(int nStartNodeID, int nEndNodeID, EAIPathType ePathType) // FUNCTION: SHH 0x106ace60
 {
 	unsigned int nHash = GetPairHash(nStartNodeID, nEndNodeID, ePathType);
@@ -109,7 +109,7 @@ EAIPathResult TAIPathKnowledgeMgr::GetPathKnowledge(int nStartNodeID, int nEndNo
 
 
 
-
+// Forgets all remembered results and the cached path, so that changes in the level are noticed.
 void TAIPathKnowledgeMgr::ClearPathKnowledge() // FUNCTION: SHH 0x106aceb0
 {
 	m_dCacheMap.Clear();
@@ -122,8 +122,8 @@ void TAIPathKnowledgeMgr::ClearPathKnowledge() // FUNCTION: SHH 0x106aceb0
 
 
 
-
-
+// Packs both node IDs and the path type into one key. The order of the nodes matters, and start node IDs from
+// 8192 up lose their top bits.
 unsigned int TAIPathKnowledgeMgr::GetPairHash(int nStartNodeID, int nEndNodeID, EAIPathType ePathType) // FUNCTION: SHH 0x106acf00
 {
 

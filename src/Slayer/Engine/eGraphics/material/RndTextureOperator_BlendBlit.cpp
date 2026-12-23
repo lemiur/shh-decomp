@@ -23,15 +23,15 @@ TRndPShader* TRndTextureOperator_BlendBlit::m_pPxlShader_CopyColorWithMask = 0;
 
 
 
-
+// Loads the blend shaders if they are not loaded yet. SetupBlit() must be called before Execute().
 TRndTextureOperator_BlendBlit::TRndTextureOperator_BlendBlit() : m_blitInitialized(false) // FUNCTION: SHH 0x11073ec0
 {
 	m_Type = RND_TEXTUREOPERATOR_BLENDBLIT;
 	LoadShaders();
 }
 
-
-
+// Looks up the three pixel shaders that all blend blit operators share; shaders that are already loaded are
+// kept.
 void TRndTextureOperator_BlendBlit::LoadShaders() // FUNCTION: SHH 0x11073fa0
 {
 	if (!m_pPxlShader_TextureBlendDiffuse)
@@ -49,7 +49,7 @@ void TRndTextureOperator_BlendBlit::LoadShaders() // FUNCTION: SHH 0x11073fa0
 }
 
 
-
+// Releases the three shared pixel shaders and clears the pointers, so that a second call does nothing.
 void TRndTextureOperator_BlendBlit::UnloadShaders() // FUNCTION: SHH 0x11074010
 {
 	if (m_pPxlShader_TextureBlendDiffuse)
@@ -72,14 +72,14 @@ void TRndTextureOperator_BlendBlit::UnloadShaders() // FUNCTION: SHH 0x11074010
 }
 
 
-
+// Releases the shared shaders, even when other blend blit operators still exist.
 TRndTextureOperator_BlendBlit::~TRndTextureOperator_BlendBlit() // FUNCTION: SHH 0x11074080
 {
 	UnloadShaders();
 }
 
 
-
+// Stores a copy of the textures, rectangles and blend settings for the next Execute().
 void TRndTextureOperator_BlendBlit::SetupBlit(const TRndTextureOperator_BlendBlit::BlitInfo& blitInfo) // FUNCTION: SHH 0x110740d0
 {
 	m_BlitInfo = blitInfo;
@@ -87,14 +87,14 @@ void TRndTextureOperator_BlendBlit::SetupBlit(const TRndTextureOperator_BlendBli
 }
 
 
-
+// Not supported; always returns 0.
 TRndTextureOperator* TRndTextureOperator_BlendBlit::CreateInstance() const // FUNCTION: SHH 0x11074100
 {
 	return 0;
 }
 
-
-
+// Copies one color channel of a texture into one channel of another texture and leaves the other channels of
+// the target as they are.
 void TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(TRndTexture* pSrc, TRndTexture* pDest, TRndDynamicTextureMaskChannel colorReadMask, TRndDynamicTextureMaskChannel colorWriteMask) // FUNCTION: SHH 0x11074110
 {
 	TRndCameraState::PushCurrent(0);
@@ -139,7 +139,7 @@ void TRndTextureOperator_BlendBlit::CopyBufferAlphaMask(TRndTexture* pSrc, TRndT
 
 
 }
-
+// Copies the destination texture to the result texture and blends the source rectangle into it.
 void TRndTextureOperator_BlendBlit::Execute() // FUNCTION: SHH 0x11074320
 {
 	ASSERTMSG(m_blitInitialized == TRUE, "You need to setup the blit before calling execute!");

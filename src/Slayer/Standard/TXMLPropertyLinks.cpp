@@ -16,7 +16,7 @@ bool TXMLPropNodeLink::sm_bAttrsOnSeparateLines;
 
 
 
-
+// Deletes the value, the attributes and all nodes below this one.
 TXMLPropNodeLink::~TXMLPropNodeLink() // FUNCTION: SHH 0x10cb3320
 {
 	TXMLPropNodeLink* pChild = m_pChild;
@@ -31,7 +31,7 @@ TXMLPropNodeLink::~TXMLPropNodeLink() // FUNCTION: SHH 0x10cb3320
 		delete m_attrList[i];
 	m_attrList.Clear();
 }
-
+// Writes the characters of a string without a length or a terminating zero.
 static void L_WriteString(TArchive& archive, const char* str) // FUNCTION: SHH 0x10cb3890 static L_WriteString
 {
 	for (const char* p = str; *p; ++p)
@@ -39,7 +39,7 @@ static void L_WriteString(TArchive& archive, const char* str) // FUNCTION: SHH 0
 		archive << const_cast<char&>(*p);
 	}
 }
-
+// Writes the node and all nodes below it as indented XML text. Does nothing when the archive is reading.
 void TXMLPropNodeLink::Serialize(TArchive& archive, int indent) // FUNCTION: SHH 0x10cb34a0
 {
 	if (!archive.IsReading())
@@ -121,8 +121,8 @@ void TXMLPropNodeLink::Serialize(TArchive& archive, int indent) // FUNCTION: SHH
 	}
 }
 
-
-
+// Returns true if the node has the given name and, when both are given, an attribute with the given value. The
+// case of the name doesn't matter, that of the value does.
 bool TXMLPropNodeLink::MeetsCriteria(const char* name, const char* selectAttrValue, const char* selectAttrName) const // FUNCTION: SHH 0x10cb38d0
 {
 	if (StrICmp(name, *m_name) != 0)
@@ -141,7 +141,7 @@ bool TXMLPropNodeLink::MeetsCriteria(const char* name, const char* selectAttrVal
 
 
 
-
+// Finds an attribute by name, ignoring case. Returns null when the node doesn't have it.
 TXMLPropAttrLink* TXMLPropNodeLink::FindAttr(const char* name) const // FUNCTION: SHH 0x10cb3950
 {
 	for (TXMLPropAttrLink* const* it = m_attrList.Begin(); it != m_attrList.End(); ++it)
@@ -155,7 +155,7 @@ TXMLPropAttrLink* TXMLPropNodeLink::FindAttr(const char* name) const // FUNCTION
 
 
 
-
+// Returns the next sibling with the given name, ignoring case, or null when there is none.
 const TXMLPropNodeLink* TXMLPropNodeLink::GetSibling(const char* name) const // FUNCTION: SHH 0x10cb39d0
 {
 	for (const TXMLPropNodeLink* pSibling = m_pSibling; pSibling; pSibling = pSibling->m_pSibling)

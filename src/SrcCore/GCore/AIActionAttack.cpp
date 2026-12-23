@@ -30,12 +30,12 @@
 
 
 
-
+// Base of the armed attacks; its planner conditions are set in InitAction().
 TAIActionAttack::TAIActionAttack() // FUNCTION: SHH 0x10676990
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionAttack::~TAIActionAttack() // FUNCTION: SHH 0x106769b0
 {
 
@@ -49,7 +49,7 @@ TAIActionAttack::~TAIActionAttack() // FUNCTION: SHH 0x106769b0
 
 
 
-
+// Offers the attack to the planner as a way to kill the target. It needs a weapon that is drawn and loaded.
 void TAIActionAttack::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x106769d0
 {
 	Parent::InitAction(pActionRecord);
@@ -81,7 +81,7 @@ void TAIActionAttack::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION:
 
 
 
-
+// Only does the standard start of an action; the derived attacks add the actual shooting.
 void TAIActionAttack::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10676a30
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -97,7 +97,7 @@ void TAIActionAttack::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUN
 
 
 
-
+// Allows the attack only if the AI has a target.
 bool TAIActionAttack::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10676a50
 {
 
@@ -124,7 +124,7 @@ bool TAIActionAttack::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worl
 
 
 
-
+// Adds no conditions of its own that could stop a running attack.
 bool TAIActionAttack::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10676aa0
 {
 	if (!Parent::ValidateAction(pAI))
@@ -150,7 +150,7 @@ bool TAIActionAttack::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10676aa0
 
 
 
-
+// Always returns true. The derived attacks add their own condition.
 bool TAIActionAttack::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10676ad0
 {
 
@@ -166,7 +166,7 @@ bool TAIActionAttack::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10676ad0
 
 
 
-
+// Only does the standard end of an action.
 void TAIActionAttack::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10676ae0
 {
 	Parent::DeactivateAction(pAI);
@@ -176,13 +176,13 @@ void TAIActionAttack::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10676ae0
 
 
 
-
+// Adds nothing to the standard debug text of name and running time.
 void TAIActionAttack::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10676b00
 {
 	Parent::DebugText(debugText, pAI);
 }
 
-
+// Returns false if a squad member or a protected player blocks the shot. Always true for an AI without a squad.
 bool TAIActionAttack::SafeToAttack(TAI* pAI, const TVector* pvAltFromPos) // FUNCTION: SHH 0x10676b20
 {
 	TAISquadMgr* pSquadMgr = TAIMgr::GetSquadMgr();
@@ -275,7 +275,7 @@ bool TAIActionAttack::SafeToAttack(TAI* pAI, const TVector* pvAltFromPos) // FUN
 
 
 }
-
+// Returns true if the partner stands in the line of fire before the target, and makes the AI want to dodge.
 bool TAIActionAttack::PartnerInWay(TAI* pAI, TAI* pSquadPartner, const TVector& vMyPos, const TVector& vToTarget, float fDistToTargetSq) // FUNCTION: SHH 0x10676d10
 {
 	if (pSquadPartner)
@@ -367,7 +367,7 @@ bool TAIActionAttack::PartnerInWay(TAI* pAI, TAI* pSquadPartner, const TVector& 
 
 
 }
-
+// Adds the wish to dodge to the AI's working memory, unless it is already there.
 void TAIActionAttack::CreateDesireToMove(TAI* pAI) // FUNCTION: SHH 0x10676f70
 {
 	TAIWMFact factQuery;

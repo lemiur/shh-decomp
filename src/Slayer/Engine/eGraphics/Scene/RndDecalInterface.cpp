@@ -4,9 +4,9 @@
 TRndDecalInterface::TDecal TRndDecalInterface::m_Decals[s_MaxDecals]; // GLOBAL: SHH 0x11e06c10
 // path: Slayer\Engine\eGraphics\scene\RndDecalInterface.cpp
 
-
-
-
+// Adds a decal that is projected onto the static level geometry along normal, which must point into the
+// surface. The decal agent builds it later. Changes the material itself for use as a decal: alpha blended, in
+// front of the surface, clamped textures. Times are in milliseconds. Returns false if all 64 decals are in use.
 bool TRndDecalInterface::AddDecal(const TVector& position, const TVector& normal, const TVector& up, float depth, float width, float height, float surfaceNormalACosTolerance, bool includeNegativeTolerance, TResource<TRndMaterial> material, float lifetimeMS, float fadeTimeMS, bool allowMerge) // FUNCTION: SHH 0x110e7d50
 {
 	TDecal* pDecal = 0;
@@ -140,7 +140,7 @@ bool TRndDecalInterface::AddDecal(const TVector& position, const TVector& normal
 
 
 
-
+// Removes all decals at once, without fading them out.
 void TRndDecalInterface::ClearDecals() // FUNCTION: SHH 0x110e83c0
 {
 	for (unsigned int i = 0; i < s_MaxDecals; ++i)

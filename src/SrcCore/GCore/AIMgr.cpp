@@ -53,7 +53,7 @@ struct TAI;
 #include "AITools.h"
 #include "GO.h"
 #include "ICharacter.h"
-
+// Starts the AI clock at 0.
 TAITimeMgr::TAITimeMgr() // FUNCTION: SHH 0x10605510
 {
 	m_fAILastDelta = 0.0f;
@@ -71,7 +71,7 @@ TAITimeMgr::~TAITimeMgr() // FUNCTION: SHH 0x10605540
 
 
 
-
+// Advances the AI clock and remembers the length of this frame, in seconds.
 void TAITimeMgr::Tick(float fElapsed) // FUNCTION: SHH 0x10605550
 {
 	m_fAIElapsed += fElapsed;
@@ -108,8 +108,8 @@ static TArray<IObject*>* s_pCharacterCache = 0;
 
 
 
-
-
+// Creates the managers that all AIs share: planner, stimuli, clock, shared memory, actions, path finder and
+// squads. Also registers the AI conditions and sets up the debug tools. Managers that already exist are kept.
 void TAIMgr::InitializeAI() // FUNCTION: SHH 0x10605590
 {
 
@@ -176,7 +176,7 @@ void TAIMgr::InitializeAI() // FUNCTION: SHH 0x10605590
 	TAIDebugCommandMgr::GetInstance();
 
 }
-
+// Deletes all shared AI managers. The nav mesh renderer is deleted too, but its pointer is not cleared.
 void TAIMgr::TerminateAI() // FUNCTION: SHH 0x106059a0
 {
 
@@ -233,7 +233,7 @@ void TAIMgr::TerminateAI() // FUNCTION: SHH 0x106059a0
 
 
 
-
+// Clears what is left of the previous level: stimuli, shared memory, the list of AIs, paths, plans and squads.
 void TAIMgr::WorldPreStart() // FUNCTION: SHH 0x10605c40
 {
 
@@ -253,8 +253,8 @@ void TAIMgr::WorldPreStart() // FUNCTION: SHH 0x10605c40
 
 
 
-
-
+// Prepares the shared AI managers for the level that has just been loaded. Lets the player's AI sense stimuli
+// and creates the path nodes of the nav mesh if they do not exist yet.
 void TAIMgr::WorldPostStart() // FUNCTION: SHH 0x10605ca0
 {
 	s_pWorkingMemoryCentral->ResetWorkingMemory();
@@ -288,7 +288,7 @@ void TAIMgr::WorldPostStart() // FUNCTION: SHH 0x10605ca0
 
 
 
-
+// Clears the nav mesh searches, the debug messages and the debug shapes of the old map.
 void TAIMgr::OnMapUnload() // FUNCTION: SHH 0x10605d30
 {
 	TAINavMeshFaceFloodFiller::OnMapUnload();
@@ -306,17 +306,17 @@ void TAIMgr::OnMapUnload() // FUNCTION: SHH 0x10605d30
 
 
 
-
+// Does nothing: the shared AI data is not saved.
 void TAIMgr::Save() // FUNCTION: SHH 0x10605d60
 {
 
 }
-
+// Does nothing: there is no saved AI data to load.
 void TAIMgr::Load() // FUNCTION: SHH 0x10605d70
 {
 
 }
-
+// Applies the AI debug switches from the game's settings and draws the overlays that are on.
 void TAIMgr::UpdateDebugLevel() // FUNCTION: SHH 0x10605d80
 {
 
@@ -379,8 +379,8 @@ void TAIMgr::UpdateDebugLevel() // FUNCTION: SHH 0x10605d80
 
 
 
-
-
+// Runs one frame of the AI work that all characters share: clock, stimuli, sensors, squads and the freeing of
+// deleted memories. The AIs themselves are updated elsewhere.
 void TAIMgr::Tick(float fElapsed) // FUNCTION: SHH 0x10605ec0
 {
 
@@ -443,8 +443,8 @@ void TAIMgr::Tick(float fElapsed) // FUNCTION: SHH 0x10605ec0
 
 
 
-
-
+// Makes sure that every living character that is not ghosted can be seen by AIs, by giving it a stimulus that
+// follows it. The stimulus is removed when the character is dead or ghosted.
 void TAIMgr::UpdateAICharacterStimuli() // FUNCTION: SHH 0x10606010 // retail stores 1 into an unused dword local at the end of the if (!pRecord) block (X360 line 488); its name and type are not known
 {
 
@@ -505,8 +505,8 @@ void TAIMgr::UpdateAICharacterStimuli() // FUNCTION: SHH 0x10606010 // retail st
 
 
 
-
-
+// Updates the sensors of the AIs, each frame starting with the one after the AI that was served last. As soon
+// as one AI has run a sensor that takes turns, the AIs after it update no sensors at all in this frame.
 void TAIMgr::UpdateAISensors() // FUNCTION: SHH 0x10606200
 {
 
@@ -599,7 +599,7 @@ void TAIMgr::UpdateAISensors() // FUNCTION: SHH 0x10606200
 
 
 
-
+// Frees the facts that were marked as deleted, in the shared memory and in the memory of each active AI.
 void TAIMgr::CollectGarbage() // FUNCTION: SHH 0x10606320
 {
 	TAI* pAI = 0;
@@ -628,8 +628,8 @@ void TAIMgr::CollectGarbage() // FUNCTION: SHH 0x10606320
 
 
 
-
-
+// Adds an AI to the list of active AIs and lets it sense stimuli. Returns false if it has no character or is
+// already on the list.
 bool TAIMgr::RegisterAI(TAI* pAI) // FUNCTION: SHH 0x10606400
 {
 
@@ -656,7 +656,7 @@ bool TAIMgr::RegisterAI(TAI* pAI) // FUNCTION: SHH 0x10606400
 	return false;
 }
 
-
+// Removes an AI from the list of active AIs and from sensing. Returns false if it was not on the list.
 bool TAIMgr::UnregisterAI(TAI* pAI) // FUNCTION: SHH 0x10606460
 {
 	if (s_pdRegisteredAIs->Contains(pAI))

@@ -29,13 +29,13 @@ enum eRndVisualHintType
 };
 
 struct TRndVisualHintQueue;
-
+// Links together the hint queues that have received temporary hints, so that Clean() can empty them.
 struct TRndVisualHintManagerLink
 {
 	TRndVisualHintQueue* m_pQueue;
 	TRndVisualHintManagerLink* m_pNext;
 };
-
+// A request to draw one object differently, such as with another texture, a tint or an extra light.
 struct TRndVisualHint
 {
 protected:
@@ -76,7 +76,7 @@ private:
 
 
 
-
+// Empties the queue without deleting its hints: the list then continues directly with the parent's hints.
 inline void TRndVisualHintQueue::Clean() // FUNCTION: SHH 0x10fe8e40
 {
 	ASSERTMSG(m_type == RND_VISUALHINT_NONE, "Deleted!");
@@ -87,7 +87,7 @@ inline void TRndVisualHintQueue::Clean() // FUNCTION: SHH 0x10fe8e40
 
 
 
-
+// Puts a hint at the front of the queue, before the parent's hints.
 inline void TRndVisualHintQueue::Add(TRndVisualHint* pHint) // FUNCTION: SHH 0x1115b0c0
 {
 	ASSERT(pHint);
@@ -96,7 +96,7 @@ inline void TRndVisualHintQueue::Add(TRndVisualHint* pHint) // FUNCTION: SHH 0x1
 	pHint->m_pNext = m_pNext;
 	m_pNext = pHint;
 }
-
+// Holds the persistent and temporary hints of one object; searches run on into the parent object's hints.
 struct TRndVisualHintManager
 {
 	enum { RND_VISUALHINT_THREAD_BUFFER_COUNT = 1 };
@@ -124,7 +124,7 @@ public:
 	static void BeginFrame();
 	static void EndFrame();
 };
-
+// Deletes the persistent hints of one type, then empties both queues, so that all other hints are dropped too.
 inline void TRndVisualHintManager::Remove(eRndVisualHintType hintType)
 {
 	m_hintQueue[0].Remove(hintType);
@@ -140,33 +140,33 @@ inline TRndVisualHintManager::TRndVisualHintManager() // FUNCTION: SHH 0x10fe988
 	m_hintQueue[RND_VISUALHINTLIFE_PERSISTENT].Clean();
 	m_hintQueue[RND_VISUALHINTLIFE_TEMPORARY].Clean();
 }
-
+// Deletes all persistent hints; temporary ones are only unlinked, as they live in the frame's stack pool.
 inline TRndVisualHintManager::~TRndVisualHintManager() // FUNCTION: SHH 0x10fe9a50
 {
 	Remove(RND_VISUALHINT_NUMTYPES);
 	m_threadIndex = -1;
 }
-
+// Returns which kind of hint this is; it tells the caller which subclass to cast to.
 inline eRndVisualHintType TRndVisualHint::GetType()
 {
 	return m_type;
 }
-
+// Returns the first hint; when the queue is empty this is the parent queue, or null without a parent.
 inline TRndVisualHint* TRndVisualHintQueue::GetHead() const
 {
 	return m_pNext;
 }
-
+// Returns whether the hint is temporary (one frame) or persistent.
 inline eRndVisualHintLife TRndVisualHint::GetLifespan()
 {
 	return m_lifespan;
 }
-
+// Returns the queue of persistent or temporary hints; lifeSpan is not checked.
 inline TRndVisualHintQueue& TRndVisualHintManager::GetQueue(eRndVisualHintLife lifeSpan)
 {
 	return m_hintQueue[lifeSpan];
 }
-
+// Makes hint searches continue in the parent's hints, or end here if pParent is null. Empties both queues.
 inline void TRndVisualHintManager::SetParent(const TRndVisualHintManager* pParent)
 {
 	if (pParent)

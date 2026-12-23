@@ -23,7 +23,7 @@ static struct IDirect3DIndexBuffer9* s_pIndexBuffer = 0;
 static struct TRndHeap* s_pHeap = 0; static struct TRndPool* s_pPosPool = 0;
 static bool s_bIndicesInitialized = false; static unsigned int s_unknown_0x14 = 0;
 static TRndParticleGeom* s_pDummyParticleGeom = 0; static struct TMutex* s_pSyncMutex = 0; // GLOBAL: SHH 0x11dfe028
-
+// Creates the dummy geometry whose quad of four vertices all particle geometry shares; ignores the budget.
 void TRndParticleGeom::Init(unsigned int particleBudget) // FUNCTION: SHH 0x1105a210
 {
 	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
@@ -45,11 +45,11 @@ void TRndParticleGeom::Init(unsigned int particleBudget) // FUNCTION: SHH 0x1105
 		}
 	}
 }
-
+// Does nothing; particle geometry keeps no per-map data here.
 void TRndParticleGeom::OnMapUnload() // FUNCTION: SHH 0x1105a380
 {
 }
-
+// Queues the shared dummy geometry for deletion.
 void TRndParticleGeom::ShutDown() // FUNCTION: SHH 0x1105a390
 {
 	s_pDummyParticleGeom->MarkForDeletion();
@@ -71,7 +71,7 @@ void TRndParticleGeom::ShutDown() // FUNCTION: SHH 0x1105a390
 
 
 }
-
+// Sets up an untextured, unculled quad batch with a white diffuse tint. bAllocFromPool is ignored.
 TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION: SHH 0x1105a3b0
 {
 	unsigned int flags = 0;
@@ -106,7 +106,7 @@ TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION
 	DisableSectorable();
 	SetAsParticle();
 }
-
+// Creates particle geometry with the given material, borrowing its vertex stream from the shared dummy quad.
 TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // FUNCTION: SHH 0x1105a6e0
 {
 	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
@@ -121,12 +121,12 @@ TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, b
 	}
 	return geom;
 }
-
+// Queues the geometry on the device manager's dead list, which deletes it later when that is safe.
 void TRndParticleGeom::MarkForDeletion() // FUNCTION: SHH 0x1105a800
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }
-
+// Does nothing; particle geometry needs no copying between threads.
 void TRndParticleGeom::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1105a820
 {
 
@@ -158,7 +158,7 @@ void TRndParticleGeom::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1105a82
 
 
 }
-
+// Empties the particle list, but only while the group is on no render list.
 void TRndParticleGroup::Clear() // FUNCTION: SHH 0x1105a830
 {
 	if (m_renderListFlags == 0)
@@ -166,12 +166,12 @@ void TRndParticleGroup::Clear() // FUNCTION: SHH 0x1105a830
 		m_particle[0].Clear();
 	}
 }
-
+// Queues the group on the device manager's dead list, which deletes it later when that is safe.
 void TRndParticleGroup::MarkForDeletion() // FUNCTION: SHH 0x1105a860
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }
-
+// Does nothing; a particle group needs no copying between threads.
 void TRndParticleGroup::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1105a880
 {
 
@@ -392,9 +392,9 @@ void TRndParticleGroup::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1105a8
 
 
 
-
-
-
+// Adds the group to a scene list for this frame and recomputes its bounding sphere. The sphere is built from
+// the cubes that fit inside each particle geometry's sphere, so it can come out smaller than the true bound.
+// The group must hold at least one geometry.
 void TRndParticleGroup::AddToRenderList(const int renderList) // FUNCTION: SHH 0x1105a890
 {
 	bool succeeded = TRndScene::GetSceneList(renderList)->AddRenderable(this, 1);
@@ -458,7 +458,7 @@ void TRndParticleGroup::AddToRenderList(const int renderList) // FUNCTION: SHH 0
 	m_boundSphere[0] = TBoundSphere(avg, rad);
 }
 
-
+// Adds pGeom to the group and the list, unless the group is already on that list; keeps the latest render pass.
 void TRndParticleGroup::AddToGroup(TRndParticleGeom* pGeom, unsigned short renderList) // FUNCTION: SHH 0x1105b1f0
 {
 	if (pGeom)

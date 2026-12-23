@@ -42,12 +42,12 @@
 
 
 
-
+// Starts without targets. This activity sends squad members into cover, whether or not they are being shot at.
 TAIActivityCoverNow::TAIActivityCoverNow() : m_hKillTarget(0), m_hSuppressTarget(0), m_bOnlyCoverIfShotAt(false) // FUNCTION: SHH 0x106dece0
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActivityCoverNow::~TAIActivityCoverNow() // FUNCTION: SHH 0x106ded60
 {
 
@@ -59,8 +59,8 @@ TAIActivityCoverNow::~TAIActivityCoverNow() // FUNCTION: SHH 0x106ded60
 
 
 
-
-
+// Collects the possible participants and forgets the old targets, but always returns false. The squad ignores
+// the result.
 bool TAIActivityCoverNow::InitializeSquad() // FUNCTION: SHH 0x106dedc0
 {
 	// The retail override always returns false.
@@ -79,10 +79,10 @@ bool TAIActivityCoverNow::InitializeSquad() // FUNCTION: SHH 0x106dedc0
 
 
 
-
-
-
-
+// Collects the squad members who should run for cover and know a place to go to. The squad must have seen an
+// enemy recently. Members are left out if they are in valid cover or moving to it, busy with a scripted task or
+// a melee, unable to shoot, or too aggressive and confident to hide. The enemy is also noted as the target of
+// the whole squad.
 bool TAIActivityCoverNow::FindActivityParticipants() // FUNCTION: SHH 0x106dee00
 {
 	m_dCoveringAI.Clear();
@@ -223,7 +223,7 @@ bool TAIActivityCoverNow::FindActivityParticipants() // FUNCTION: SHH 0x106dee00
 
 
 
-
+// Starts the activity and offers the squad leader a "TCV" dialog line. Fails if nobody needs cover.
 bool TAIActivityCoverNow::Activate() // FUNCTION: SHH 0x106df380
 {
 	if (!Parent::Activate())
@@ -267,7 +267,7 @@ bool TAIActivityCoverNow::Activate() // FUNCTION: SHH 0x106df380
 
 
 
-
+// Ends the activity and forgets its targets.
 void TAIActivityCoverNow::Deactivate() // FUNCTION: SHH 0x106df3f0
 {
 	Parent::Deactivate();
@@ -282,9 +282,9 @@ void TAIActivityCoverNow::Deactivate() // FUNCTION: SHH 0x106df3f0
 
 
 
-
-
-
+// Sends everyone into cover on the first update, then waits for them to arrive. Returns false, which ends the
+// activity, when all have arrived or given up, when a place turns out not to be safe any more, or when a member
+// gets a scripted task.
 bool TAIActivityCoverNow::Update() // FUNCTION: SHH 0x106df420
 {
 	if (!Parent::Update())
@@ -353,8 +353,8 @@ bool TAIActivityCoverNow::Update() // FUNCTION: SHH 0x106df420
 
 
 
-
-
+// Claims a cover hint for each AI in the activity and orders the AI to use it; one that is on its way to valid
+// cover keeps its destination. AIs without a place to go to are dropped. Returns how many remain.
 unsigned int TAIActivityCoverNow::SendCoverOrders() // FUNCTION: SHH 0x106df560
 {
 
@@ -436,8 +436,8 @@ unsigned int TAIActivityCoverNow::SendCoverOrders() // FUNCTION: SHH 0x106df560
 
 
 
-
-
+// Drops the AIs that have reached valid cover, or that no longer have the task to go to a cover point. Returns
+// how many are still on their way.
 unsigned int TAIActivityCoverNow::ClearCompleted() // FUNCTION: SHH 0x106df780
 {
 
@@ -484,8 +484,8 @@ unsigned int TAIActivityCoverNow::ClearCompleted() // FUNCTION: SHH 0x106df780
 
 
 
-
-
+// Returns the combat hint at which the AI stands, or 0 if there is none. Unless bMustHaveArrived is set, an AI
+// that is not at any hint also counts with the hint to which it is moving.
 unsigned int TAIActivityCoverNow::GetCurrentCoverNode(TAI* pAI, bool bMustHaveArrived) // FUNCTION: SHH 0x106dfac0
 {
 	if (!pAI)
@@ -513,7 +513,7 @@ unsigned int TAIActivityCoverNow::GetCurrentCoverNode(TAI* pAI, bool bMustHaveAr
 
 
 
-
+// Makes the AI forget all its tasks to use a cover point.
 void TAIActivityCoverNow::ClearCoverTasks(TAI* pAI) // FUNCTION: SHH 0x106dfb40
 {
 	TAIWMFact factQuery;
@@ -529,9 +529,9 @@ void TAIActivityCoverNow::ClearCoverTasks(TAI* pAI) // FUNCTION: SHH 0x106dfb40
 
 
 
-
-
-
+// Returns false if any squad member able to join the activity has got a scripted task, or if the cover where it
+// is or to which it is going is no longer tactically valid. An invalid destination is also removed from its
+// tasks.
 bool TAIActivityCoverNow::DestinationsStillValid() // FUNCTION: SHH 0x106dfbf0
 {
 
@@ -584,7 +584,7 @@ bool TAIActivityCoverNow::DestinationsStillValid() // FUNCTION: SHH 0x106dfbf0
 
 
 
-
+// Returns true while at least one AI is still looking for cover.
 bool TAIActivityCoverNow::ValidParticipantsRemain() // FUNCTION: SHH 0x106dfe40
 {
 	return m_dCoveringAI.Length() > 0;
@@ -597,7 +597,7 @@ bool TAIActivityCoverNow::ValidParticipantsRemain() // FUNCTION: SHH 0x106dfe40
 
 
 
-
+// Forgets the target once it is dead, and drops AIs that are dead or hidden (ghosted) from the activity.
 void TAIActivityCoverNow::ClearDeadMembers() // FUNCTION: SHH 0x106dfe60
 {
 	if (m_hKillTarget && TAITools::ObjectIsDead(m_hKillTarget))
@@ -629,7 +629,7 @@ void TAIActivityCoverNow::ClearDeadMembers() // FUNCTION: SHH 0x106dfe60
 
 
 
-
+// Takes a squad member out of the activity completely.
 void TAIActivityCoverNow::IgnoreMember(TAI* pAI) // FUNCTION: SHH 0x106dff60
 {
 	Parent::IgnoreMember(pAI);
@@ -651,7 +651,7 @@ void TAIActivityCoverNow::IgnoreMember(TAI* pAI) // FUNCTION: SHH 0x106dff60
 
 
 
-
+// Puts all possible participants on alert.
 void TAIActivityCoverNow::SetAllMembersAlert() // FUNCTION: SHH 0x106dffd0
 {
 	for (int i = 0; i < m_dPotentialParticipants.Length(); ++i)
@@ -670,8 +670,8 @@ void TAIActivityCoverNow::SetAllMembersAlert() // FUNCTION: SHH 0x106dffd0
 
 
 
-
-
+// Returns the AI's memory of the best cover point it knows, or else of the best cover region, by the strict
+// tactical rules. Returns null if there is none. The target argument is ignored.
 TAIWMFact* TAIActivityCoverNow::FindValidCoverFact(TAI* pAI, unsigned int hTarget) // FUNCTION: SHH 0x106e0030
 {
 	// Needs the strict and fallback cover fact filters.
@@ -694,7 +694,7 @@ TAIWMFact* TAIActivityCoverNow::FindValidCoverFact(TAI* pAI, unsigned int hTarge
 
 
 
-
+// Returns the cover point that the AI has been told to use, or 0 if it has no such task.
 unsigned int TAIActivityCoverNow::EnRouteToCover(TAI* pAI) // FUNCTION: SHH 0x106e0090
 {
 	if (!pAI)
@@ -722,7 +722,7 @@ unsigned int TAIActivityCoverNow::EnRouteToCover(TAI* pAI) // FUNCTION: SHH 0x10
 
 
 
-
+// Returns true if the hint exists and is tactically valid for this AI. The target argument is ignored.
 bool TAIActivityCoverNow::IsCoverValid(TAI* pAI, unsigned int hNode, unsigned int hTarget) // FUNCTION: SHH 0x106e0180
 {
 	IAIHint* pHint = static_cast<IAIHint*>(TAITools::GetObject(hNode));

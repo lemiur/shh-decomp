@@ -61,7 +61,7 @@ const char* pSoundDesc[] =
 
 
 
-
+// Starts without a water surface, exit or teleport point, and does not destroy characters.
 TWaterProcess::TWaterProcess() : pWaterSurface(0), pSafeExit(0), pNPCTeleport(0), m_destroyNPCs(false) // FUNCTION: SHH 0x1037e660
 {
 }
@@ -81,8 +81,8 @@ void TWaterProcess::SlayEd_QueryDrawInfo(IObject* pObject, TArray<TInstRenderDat
 		dList.Add(new TInstRenderDataLink(pObject, pNPCTeleport, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
 }
 
-
-
+// Marks a character that enters the water to be destroyed or teleported half a second later, if either is set
+// up. The player and other objects are left alone.
 void TWaterProcess::ProcessEntry(IObject* pObject, int indexSector, const ISectorInfo* pOldSector) // FUNCTION: SHH 0x1037eba0
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(pObject);
@@ -108,11 +108,11 @@ void TWaterProcess::ProcessEntry(IObject* pObject, int indexSector, const ISecto
 
 
 }
-
+// Does nothing when an object leaves the water.
 void TWaterProcess::ProcessExit(IObject* pObject, const ISectorInfo* pNewSector) // FUNCTION: SHH 0x1037ec20
 {
 }
-
+// Does nothing for footsteps in the water.
 void TWaterProcess::ProcessFootstep(IObject* pObject, int indexSector) // FUNCTION: SHH 0x1037ec30
 {
 }
@@ -147,7 +147,7 @@ void TWaterProcess::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037ec40
 
 INSTANCE_IMPLEMENT(ISectorInfo, IEntity) // FUNCTION: SHH 0x1037ee00 // FUNCTION: SHH 0x1037ee10 // FUNCTION: SHH 0x1037ee20 // FUNCTION: SHH 0x1037ee30 // FUNCTION: SHH 0x1037ee40
 
-
+// Starts with automatic sector assignment, the main skybox, fog on and no room sound effect.
 ISectorInfo::ISectorInfo() // FUNCTION: SHH 0x1037ee80
 {
 	m_bUseAutomaticSectorAssignment = true;
@@ -168,7 +168,7 @@ ISectorInfo::ISectorInfo() // FUNCTION: SHH 0x1037ee80
 	m_EnableBloom = false;
 	Sleep_Allow(false);
 }
-
+// Nothing to release beyond the members.
 ISectorInfo::~ISectorInfo() // FUNCTION: SHH 0x1037eff0
 {
 }
@@ -188,7 +188,7 @@ void ISectorInfo::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCT
 }
 
 
-
+// Names the sector's environmental attack type, which a character hit by it uses to choose a reaction.
 bool ISectorInfo::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x1037f2e0
 {
 	dList.Add(TEnvironmentalAttackProperty::GetEnvAttackTypeName(m_aEnvAttack.m_nType));
@@ -198,8 +198,8 @@ bool ISectorInfo::QueryReactionClassify(TArray<TString>& dList) const // FUNCTIO
 
 
 
-
-
+// Exposes the sector assignment, skybox and its scrolling, environmental attack, triggers for the player's
+// arrival, room sound and bloom.
 void ISectorInfo::Prop_Serialize() // FUNCTION: SHH 0x1037f350
 {
 	Parent::Prop_Serialize();
@@ -233,9 +233,9 @@ void ISectorInfo::Prop_Serialize() // FUNCTION: SHH 0x1037f350
 
 
 
-
-
-
+// Fires the trigger list when the player enters, and applies the environmental attack, if any, to every
+// character that enters. The once-only option works backwards: the list fires every time when it is on, and
+// only once when it is off.
 void ISectorInfo::Event_ObjectEntered(IObject* pObject, const ISectorInfo* pOldSectorOfObject) // FUNCTION: SHH 0x1037f6a0
 {
 	if (TGO::GetPlayer() == pObject)

@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// How a displaced material is drawn when its blend amount is at the start or at the end.
 enum TRndLerpTransparencyType
 {
 	RND_LERPTRANSPARENCY_OPAQUE = 0,
@@ -15,7 +15,7 @@ enum TRndLerpTransparencyType
 };
 
 struct TRndVisualHint;
-
+// Normal-mapped material whose texture coordinates are moved by an animated displacement map.
 struct TRndMaterial_DisplacedNormalMap : public TRndMaterial
 {
 private:
@@ -43,7 +43,7 @@ public:
 	virtual bool PreProcessVisualHints(TRndRenderable* pRenderable);
 	virtual unsigned int GetVersion();
 };
-
+// Returns the version of the displaced material class; 2 added the transparency modes.
 inline unsigned int TRndMaterial_DisplacedNormalMap::GetVersion() { return 2; } // FUNCTION: SHH 0x11084210
 
 #endif

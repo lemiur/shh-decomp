@@ -26,12 +26,12 @@
 
 
 
-
+// Creates the action that reloads in cover, a stricter version of the normal reload action.
 TAIActionLoadWeaponCovered::TAIActionLoadWeaponCovered() // FUNCTION: SHH 0x1067cd70
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionLoadWeaponCovered::~TAIActionLoadWeaponCovered() // FUNCTION: SHH 0x1067cd90
 {
 
@@ -44,7 +44,7 @@ TAIActionLoadWeaponCovered::~TAIActionLoadWeaponCovered() // FUNCTION: SHH 0x106
 
 
 
-
+// Allows reloading only while the AI is using a cover point that is still tactically valid.
 bool TAIActionLoadWeaponCovered::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067cdb0
 {
 
@@ -71,7 +71,7 @@ bool TAIActionLoadWeaponCovered::ValidateContextPreconditions(TAI* pAI, TAIWorld
 
 
 
-
+// Stops the reload if the cover point is no longer tactically valid.
 bool TAIActionLoadWeaponCovered::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067ce00
 {
 

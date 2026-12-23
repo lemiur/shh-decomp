@@ -31,8 +31,8 @@ namespace
 
 
 
-
-
+// Returns the platform's name as used in the asset configuration: "pc", "xenon" or "ps3". The default platform
+// counts as "pc"; an unknown value gives a null pointer.
 const char* const PackageSystem::GetPlatformString(const TTargetPlatform platform) // FUNCTION: SHH 0x10bed3f0
 {
 	switch (platform)

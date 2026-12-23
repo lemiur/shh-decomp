@@ -6,15 +6,15 @@ bool TNMPathNodeManager::s_bGenerated = false;
 TArray<TNM_PathNode> TNMPathNodeManager::s_dNodeList;
 unsigned int TNMPathNodeManager::m_dPathNodeAreaBaseIdx[255];
 
-
+// Throws away all path nodes, so that the next nav mesh gets new ones.
 void TNMPathNodeManager::CleanupList() // FUNCTION: SHH 0x10073f90
 {
 	s_dNodeList.Clear();
 	s_bGenerated = false;
 }
 
-
-
+// Creates one path node in the middle of every nav mesh edge and connects it to the other edges of the faces it
+// belongs to. Edges with only one face, at the border of the mesh, get flag 2.
 void TNMPathNodeManager::GeneratePathNodeList() // FUNCTION: SHH 0x10073fb0
 {
 	TNavMesh* pNavmesh = TNavMesh::GetSingleton();
@@ -189,14 +189,14 @@ void TNMPathNodeManager::GeneratePathNodeList() // FUNCTION: SHH 0x10073fb0
 }
 
 
-
+// Returns the index of the path node that stands for a nav mesh edge.
 void TNMPathNodeManager::GetPathNodeIdx(TNMEdgeLocater areaedge, unsigned int& pathnodeidx) // FUNCTION: SHH 0x10074aa0
 {
 	pathnodeidx = m_dPathNodeAreaBaseIdx[areaedge.GetAreaIndex()] + areaedge.GetEdgeIndex();
 
 
 }
-
+// Appends the indexes of the path nodes on the face's three edges.
 void TNMPathNodeManager::GetPathNodeIdx(TNMFaceLocater areaface, TArray<unsigned int>& pathnodeidx) // FUNCTION: SHH 0x10074ad0
 {
 	unsigned short edgeidx[3];

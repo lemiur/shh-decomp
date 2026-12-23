@@ -18,7 +18,7 @@ TRndPShader* TRndTextureOperator_OverrideModelRenderToTexture::m_PixelShader = 0
 
 
 
-
+// Starts without a model, texture or target, with alpha blending, a white tint and the first UV set.
 TRndTextureOperator_OverrideModelRenderToTexture::TRndTextureOperator_OverrideModelRenderToTexture()
 	: m_Texture(0), m_ProjectionMatrix(true), m_Model(0), m_RenderTarget(0), m_BlendType(RND_FINALBLEND_ALPHA), m_MappingChannel(0) // FUNCTION: SHH 0x11076690
 {
@@ -28,12 +28,12 @@ TRndTextureOperator_OverrideModelRenderToTexture::TRndTextureOperator_OverrideMo
 
 	m_TintColor.r = m_TintColor.g = m_TintColor.b = m_TintColor.a = 1.0f;
 }
-
+// Gives up this operator's use of the shaders.
 TRndTextureOperator_OverrideModelRenderToTexture::~TRndTextureOperator_OverrideModelRenderToTexture() // FUNCTION: SHH 0x110767c0
 {
 	UnloadShaders();
 }
-
+// Looks up a vertex shader for each of the three UV sets, skinned and unskinned, and the pixel shader.
 void TRndTextureOperator_OverrideModelRenderToTexture::LoadShaders() // FUNCTION: SHH 0x11076810
 {
 	m_VertexShaderUnskinned[0] = TRndShaderLib::GetVShaderByName("ProjToUV", "VS_NSKUV0");
@@ -46,7 +46,7 @@ void TRndTextureOperator_OverrideModelRenderToTexture::LoadShaders() // FUNCTION
 
 	m_PixelShader = TRndShaderLib::GetPShaderByName("ProjToUV", "PS_");
 }
-
+// Releases the projection shaders; every call must be paired with a call of LoadShaders().
 void TRndTextureOperator_OverrideModelRenderToTexture::UnloadShaders() // FUNCTION: SHH 0x110768c0
 {
 	for (int i = 0; i < NumberOfPossibleMappingChannels; ++i)
@@ -56,7 +56,7 @@ void TRndTextureOperator_OverrideModelRenderToTexture::UnloadShaders() // FUNCTI
 	}
 	TRndShaderLib::ReleasePShader(m_PixelShader);
 }
-
+// Has no effect: it computes how the projection fades with distance but never passes the result on.
 void TRndTextureOperator_OverrideModelRenderToTexture::UploadProjectionAttenuation() // FUNCTION: SHH 0x11076920
 {
 	static TRndProjectorLight light(true);
@@ -75,7 +75,7 @@ void TRndTextureOperator_OverrideModelRenderToTexture::UploadProjectionAttenuati
 		matrix.rl.z * static_cast<double>(scale) + bias
 	};
 }
-
+// Projects the texture onto the whole model and draws the result into the render target.
 void TRndTextureOperator_OverrideModelRenderToTexture::Execute() // FUNCTION: SHH 0x11076a80
 {
 	BeginBatch();
@@ -83,14 +83,14 @@ void TRndTextureOperator_OverrideModelRenderToTexture::Execute() // FUNCTION: SH
 	EndBatch();
 }
 
-
+// Projects the texture onto the listed meshes and materials; an empty mesh list draws the whole model.
 void TRndTextureOperator_OverrideModelRenderToTexture::Execute(const TArray<int>& meshIndices, const TArray<int>& materialIndices) // FUNCTION: SHH 0x11076ab0
 {
 	BeginBatch();
 	ExecuteBatch(meshIndices, materialIndices);
 	EndBatch();
 }
-
+// Starts drawing into the render target, which may be a single color channel of a shared texture.
 void TRndTextureOperator_OverrideModelRenderToTexture::BeginBatch() // FUNCTION: SHH 0x11076ae0
 {
 	ASSERTMSG(m_RenderTarget != NULL, "Invalid call to BeginBatch without having setup a renderTarget");
@@ -120,13 +120,13 @@ void TRndTextureOperator_OverrideModelRenderToTexture::BeginBatch() // FUNCTION:
 	}
 	TRndDriver::SetPixelShader(m_PixelShader);
 }
-
+// Draws all meshes of the model with the projected texture. Call it between BeginBatch() and EndBatch().
 void TRndTextureOperator_OverrideModelRenderToTexture::ExecuteBatch() // FUNCTION: SHH 0x11076cc0
 {
 	static TArray<int> empty;
 	ExecuteBatch(empty, empty);
 }
-
+// Draws the listed meshes in their UV layout with the projected texture; an empty mesh list draws them all.
 void TRndTextureOperator_OverrideModelRenderToTexture::ExecuteBatch(const TArray<int>& meshIndices, const TArray<int>& materialIndices) // FUNCTION: SHH 0x11076d40
 {
 	ASSERTMSG(m_Model != NULL, "Invalid call to ExecuteBatch without having setup a model");
@@ -240,7 +240,7 @@ void TRndTextureOperator_OverrideModelRenderToTexture::ExecuteBatch(const TArray
 
 
 }
-
+// Ends the drawing and restores the camera that was current before BeginBatch().
 void TRndTextureOperator_OverrideModelRenderToTexture::EndBatch() // FUNCTION: SHH 0x11077480
 {
 	TRndCameraState::EndContext();

@@ -28,8 +28,8 @@ struct TDialogueEngine;
 
 
 
-
-
+// Message log of the dialogue system: information in white, warnings in yellow and errors in red. Keeps about
+// the last 200 entries.
 struct TFeedbackEngine
 {
 
@@ -135,8 +135,8 @@ extern TFeedbackEngine g_feedbackEngine;
 
 
 
-
-
+// Direction that sets a named condition to a value or, with the value -1, runs an event such as depth of field,
+// a facial expression, head tracking or a game event.
 struct TEventDirection
 {
 	TString m_event;
@@ -149,7 +149,7 @@ struct TEventDirection
 	void Activate(TString& tag, TDialogueEngine& engine) const; // dialoguedirection.cpp:388
 }; // sizeof 0x8
 
-
+// Reads or writes an event direction.
 inline TArchive& operator<<(TArchive& aArchive, TEventDirection& ED)
 {
 	aArchive << ED.m_event;
@@ -166,8 +166,8 @@ inline TArchive& operator<<(TArchive& aArchive, TEventDirection& ED)
 
 
 
-
-
+// Direction with the volume, range and centering for the sound of a line. The engine notes which one is
+// current, but applies none of the three values.
 struct TSoundDirection
 {
 	float m_volume;
@@ -197,8 +197,8 @@ inline TArchive& operator<<(TArchive& aArchive, TSoundDirection& SD) // FUNCTION
 
 
 
-
-
+// Direction for the dialogue camera: where it stands or how it frames the focus character, with field of view,
+// zoom and dolly. The tilt, pan and roll values are loaded but not used.
 struct TCameraDirection
 {
 	unsigned int Flags;
@@ -247,8 +247,8 @@ inline TArchive& operator<<(TArchive& aArchive, TCameraDirection& CD) // FUNCTIO
 
 
 
-
-
+// Setting of one facial morph channel: which morph frame to show and the blend-in time. The frame is shown if
+// the weight is not 0; the size of the weight and the blend-out time have no effect.
 struct TMorphDirection
 {
 	int m_frame;
@@ -258,7 +258,7 @@ struct TMorphDirection
 	TMorphDirection() : m_frame(0), m_tweenIn(0.5f), m_tweenOut(0.5f), m_weight(0.0f) {}
 	bool operator==(const TMorphDirection&) const;
 }; // sizeof 0x10
-
+// Reads or writes the setting of one facial morph channel.
 inline TArchive& operator<<(TArchive& aArchive, TMorphDirection& MD) // FUNCTION: SHH 0x10135440
 {
 	aArchive << MD.m_frame;
@@ -276,8 +276,8 @@ inline TArchive& operator<<(TArchive& aArchive, TMorphDirection& MD) // FUNCTION
 
 
 
-
-
+// Direction for an actor: the animation to play, a facial expression and facial morphs, with a blend-in time.
+// The action, head tracking and blend-out settings are loaded but not acted on.
 struct TAnimationDirection
 {
 	TString m_animName;
@@ -330,8 +330,8 @@ inline TArchive& operator<<(TArchive& aArchive, TAnimationDirection& AD) // FUNC
 
 
 
-
-
+// All camera, animation, event and sound directions of the loaded dialogue. Dialogue events refer to them by
+// index.
 struct TDialogueDirection
 {
 	TArray<TCameraDirection> m_cameraDirections;
@@ -342,7 +342,7 @@ struct TDialogueDirection
 }; // sizeof 0x80
 
 
-
+// Reads or writes all four lists of directions.
 inline TArchive& operator<<(TArchive& aArchive, TDialogueDirection& DD) // FUNCTION: SHH 0x101337c0
 {
 	aArchive << DD.m_cameraDirections;
@@ -361,8 +361,8 @@ enum DDType
 	DD_Sound = 3,
 }; // sizeof 0x4
 
-
-
+// Activates one camera, animation, event or sound direction at a set time, or after a set word, while a line
+// plays.
 struct TDialogueEvent
 {
 	DDType m_type;
@@ -384,7 +384,7 @@ struct TDialogueEvent
 
 
 
-
+// Reads or writes a dialogue event, including the time at which it was last triggered.
 inline TArchive& operator<<(TArchive& aArchive, TDialogueEvent& DE) // FUNCTION: SHH 0x1013a250
 {
 	unsigned int type = DE.m_type;
@@ -407,14 +407,14 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueEvent& DE) // FUNCTION:
 
 
 
-
-
+// A dialogue event that is stored under a short name. The engine loads the list of shortcuts but does not use
+// it.
 struct TDialogueEventShortcut : public TDialogueEvent
 {
 	TString m_shortCut;
 	TDialogueEventShortcut() {}
 }; // sizeof 0x24
-
+// Reads or writes only the short name; the event itself is not included.
 inline TArchive& operator<<(TArchive& aArchive, TDialogueEventShortcut& DES)
 {
 	aArchive << DES.m_shortCut;
@@ -430,8 +430,8 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueEventShortcut& DES)
 
 
 
-
-
+// One line of dialogue: its sound, tags, priority and condition, the lines that follow it, and the events that
+// run while it plays.
 struct TDialogueLine
 {
 	short Flags;
@@ -452,7 +452,7 @@ struct TDialogueLine
 	TString Conditional;
 	float LastTimePlayed;
 	TSList<TDialogueEvent> DialogueEvents;
-
+	// Initializes only the strings and the event list; the numbers stay undefined until the line is loaded.
 	TDialogueLine() {} // FUNCTION: SHH 0x10139e10
 	TDialogueLine(const void*);
 	void Clear();
@@ -495,7 +495,7 @@ struct TDialogueLine
 
 
 
-
+// Reads or writes a complete dialogue line, including how often and when it was last played.
 inline TArchive& operator<<(TArchive& aArchive, TDialogueLine& DL) // FUNCTION: SHH 0x10139f00
 {
 	aArchive << DL.Flags;
@@ -556,7 +556,7 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueLine& DL) // FUNCTION: 
 
 
 
-
+// A line that is playing now: its conversation thread, actor, sound, lip-sync data, and start and stop times.
 struct TDialoguePlaying
 {
 	int Thread;
@@ -607,7 +607,7 @@ struct TDialoguePlaying
 
 
 
-
+// A line that waits for its turn, with its actor and its conversation thread.
 struct TDialogueQueued
 {
 	int Thread;
@@ -636,8 +636,8 @@ struct TDialogueQueued
 
 
 
-
-
+// A line that has stopped but still has events to run. It is kept until the start time of its last event has
+// passed.
 struct TDialogueStopped
 {
 	int m_thread;
@@ -680,8 +680,8 @@ struct TDialogueStopped
 
 
 
-
-
+// A category of lines with common rules: minimum pauses, ranges and priority, and whether its lines may queue,
+// override others or play at the same time.
 struct TDialogueType
 {
 	TString m_name;
@@ -712,7 +712,7 @@ struct TDialogueType
 
 	TDialogueType() : m_lastSpokenTime(0.0f), m_expressionIndex(0) {}
 }; // sizeof 0x2C
-
+// Reads or writes a dialogue type with all its rules.
 inline TArchive& operator<<(TArchive& aArchive, TDialogueType& DT) // FUNCTION: SHH 0x10139ac0
 {
 	aArchive << DT.m_name;
@@ -757,8 +757,8 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueType& DT) // FUNCTION: 
 
 
 
-
-
+// What one character has done with one dialogue type: the last attempt, the last line spoken, and whether the
+// type is blocked for him.
 struct TDialogueCharTable
 {
 	bool m_bBlocked;
@@ -774,7 +774,7 @@ struct TDialogueCharTable
 
 
 
-
+// A name with a priority, as used for missions, expressions, actions and channels.
 struct TDialogueName
 {
 	short Priority;
@@ -784,7 +784,7 @@ struct TDialogueName
 	TDialogueName(short, const TString&);
 }; // sizeof 0x8
 
-
+// Reads or writes the priority and the name.
 inline TArchive& operator<<(TArchive& aArchive, TDialogueName& DN)
 {
 	aArchive << DN.Priority;
@@ -795,7 +795,7 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueName& DN)
 
 
 
-
+// A facial expression, given as one morph frame each for the eyebrows, eyeballs, eyelids and mouth.
 struct TDialogueExpression
 {
 	unsigned char m_eyebrowsFrame;
@@ -810,7 +810,7 @@ struct TDialogueExpression
 
 
 
-
+// Reads or writes the four morph frames of an expression.
 inline TArchive& operator<<(TArchive& aArchive, TDialogueExpression& DE) // FUNCTION: SHH 0x10139700
 {
 	aArchive << DE.m_eyebrowsFrame;
@@ -826,7 +826,7 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueExpression& DE) // FUNC
 
 
 
-
+// A speaker known to the dialogue: the short tag used in the data and the full name.
 struct TDialogueSpeaker
 {
 	TString Tag;
@@ -835,7 +835,7 @@ struct TDialogueSpeaker
 	TDialogueSpeaker() {}
 }; // sizeof 0x8
 
-
+// Reads or writes the tag and full name of a speaker.
 inline TArchive& operator<<(TArchive& aArchive, TDialogueSpeaker& DS)
 {
 	aArchive << DS.Tag;
@@ -849,7 +849,7 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueSpeaker& DS)
 
 
 
-
+// A named true/false condition of the dialogue system with its current value.
 struct TDialogueCondition
 {
 	TString m_name;
@@ -858,7 +858,7 @@ struct TDialogueCondition
 	TDialogueCondition() {}
 }; // sizeof 0x8
 
-
+// Reads or writes the name and value of a condition.
 inline TArchive& operator<<(TArchive& aArchive, TDialogueCondition& DC)
 {
 	aArchive << DC.m_name;
@@ -891,7 +891,7 @@ inline TArchive& operator<<(TArchive& aArchive, TDialogueCondition& DC)
 
 
 
-
+// Interface through which the dialogue engine controls the camera. It is told when a dialogue begins and ends.
 struct TDialogueCameraFuncAdaptor
 {
 	virtual void UpdateAdaptor() = 0;
@@ -907,7 +907,7 @@ struct TDialogueCameraFuncAdaptor
 
 
 
-
+// Standard camera control for dialogue: moves the master camera according to the current camera direction.
 struct TDialogueCameraFuncAdaptor_Default : public TDialogueCameraFuncAdaptor
 {
 	TDialogueCameraFuncAdaptor_Default(TDialogueEngine* dialogueEngine) : parent(dialogueEngine), forcingCamera(0) {}
@@ -925,8 +925,8 @@ struct TDialogueCameraFuncAdaptor_Default : public TDialogueCameraFuncAdaptor
 
 
 
-
-
+// Plays spoken dialogue. Picks a line by type, speaker and condition, runs its sound, lip sync and directions,
+// and queues or interrupts lines by priority.
 struct TDialogueEngine
 {
 	friend struct TDialogueCameraFuncAdaptor_Default; int m_talker;
@@ -1143,8 +1143,8 @@ private:
 
 
 
-
-
+// Tells the engine whether a dialogue tree is running. While one is, lines are found by their tag alone and
+// there is no default camera direction.
 inline void TDialogueEngine::SetDialogueTreeActive(bool bDialogueTreeActive) { m_bDialogueTreeActive = bDialogueTreeActive; }
 
 

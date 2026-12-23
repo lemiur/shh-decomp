@@ -80,8 +80,8 @@ static const char* gs_pPShaderNames[] =
 
 
 
-
-
+// Reserves the render targets for the blur: one with half the width and height of the back buffer, and two with
+// a quarter.
 void TRndVFXDepthOfField::PreAllocateTextures() // FUNCTION: SHH 0x1115ddc0
 {
 	ASSERTMSG(!s_pRenderTargetGroup, "We already have a texture group!");
@@ -116,7 +116,7 @@ void TRndVFXDepthOfField::PreAllocateTextures() // FUNCTION: SHH 0x1115ddc0
 
 }
 
-
+// Counts a user of the effect; the first one also loads the shaders.
 void TRndVFXDepthOfField::Init() // FUNCTION: SHH 0x1115dfa0
 {
 	if (gRefCounter == 0)
@@ -142,7 +142,7 @@ void TRndVFXDepthOfField::Init() // FUNCTION: SHH 0x1115dfa0
 
 
 }
-
+// Looks up the pass-through vertex shader and the four pixel shaders of the effect.
 void TRndVFXDepthOfField::LoadShaders() // FUNCTION: SHH 0x1115dfe0
 {
 	for (unsigned short i = 0; i < 1; ++i)
@@ -160,7 +160,7 @@ void TRndVFXDepthOfField::LoadShaders() // FUNCTION: SHH 0x1115dfe0
 
 
 }
-
+// Releases the shaders and clears the pointers, so that a second call does nothing.
 void TRndVFXDepthOfField::UnloadShaders() // FUNCTION: SHH 0x1115e070
 {
 	for (unsigned short i = 0; i < 1; ++i)
@@ -184,7 +184,7 @@ void TRndVFXDepthOfField::UnloadShaders() // FUNCTION: SHH 0x1115e070
 
 }
 
-
+// Starts disabled, with the focus at a distance of 200 and full blur before 10 and beyond 400.
 TRndVFXDepthOfField::TRndVFXDepthOfField() // FUNCTION: SHH 0x1115e120
 {
 	m_type = RND_VFX_DEPTHOFFIELD;
@@ -215,8 +215,8 @@ TRndVFXDepthOfField::TRndVFXDepthOfField() // FUNCTION: SHH 0x1115e120
 
 }
 
-
-
+// Blurs a small copy of the image and blends it over the parts that are out of focus. A higher power means more
+// blur passes; a power of 0 or less turns the effect off.
 void TRndVFXDepthOfField::Render() // FUNCTION: SHH 0x1115e190 // the four render targets are implicit TRndFrameBuffer conversions (X360 _d one line each); MCeiling copies its result through a temp (X360 _d line 300); needs the X360 `const unsigned int` setter parameters in RndStateStack_DX9.hpp
 {
 	if (m_DOFPower <= 0.0)
@@ -371,8 +371,8 @@ void TRndVFXDepthOfField::Render() // FUNCTION: SHH 0x1115e190 // the four rende
 
 }
 
-
-
+// Gives up one use of the effect. The last user frees the shaders and the render targets, except those that
+// live in the global heap.
 void TRndVFXDepthOfField::Release() // FUNCTION: SHH 0x1115eae0
 {
 	if (gRefCounter)
@@ -445,8 +445,8 @@ void TRndVFXDepthOfField::Release() // FUNCTION: SHH 0x1115eae0
 
 }
 
-
-
+// Sets the blur power and the near, focus and far distances. A power above 2 is replaced by 0.5, not limited to
+// 2.
 void TRndVFXDepthOfField::SetParams(float power, float _near, float focusPoint, float _far) // FUNCTION: SHH 0x1115eca0
 {
 	m_DOFPower = power <= 2.0 ? power : 0.5f;

@@ -24,8 +24,8 @@
 
 
 
-
-
+// Starts with white diffuse and specular multipliers and with the material's own cube map, not a dynamic one.
+// The specular power and the reflection color are only set by loading.
 TRndMaterial_DualTexturedReflCubeNormalMap::TRndMaterial_DualTexturedReflCubeNormalMap() // FUNCTION: SHH 0x11092600
 {
 	m_type = RND_MATERIAL_DUALTEXTUREDREFLCUBENORMALMAP;
@@ -41,14 +41,14 @@ TRndMaterial_DualTexturedReflCubeNormalMap::TRndMaterial_DualTexturedReflCubeNor
 
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_DualTexturedReflCubeNormalMap::~TRndMaterial_DualTexturedReflCubeNormalMap() // FUNCTION: SHH 0x11092770
 {
 }
 
 
 
-
+// Loads the "M_DTRCNM" shader variants on the first call; later calls only add a reference.
 void TRndMaterial_DualTexturedReflCubeNormalMap::LoadShaders() // FUNCTION: SHH 0x11092790
 {
 	LoadMaterialShaders("M_DTRCNM");
@@ -56,14 +56,14 @@ void TRndMaterial_DualTexturedReflCubeNormalMap::LoadShaders() // FUNCTION: SHH 
 
 
 
-
+// Drops one reference to the dual-textured reflection shaders and releases them with the last one.
 void TRndMaterial_DualTexturedReflCubeNormalMap::UnloadShaders() // FUNCTION: SHH 0x11093340
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common settings, the diffuse, specular and reflection colors, the normal map strength, the parallax
+// scale and the specular power. Files of class version 2 can also turn on dynamic cube maps.
 void TRndMaterial_DualTexturedReflCubeNormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x11093540
 {
 
@@ -89,7 +89,7 @@ void TRndMaterial_DualTexturedReflCubeNormalMap::LoadFromArchive(TArchive& archi
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Makes this the active material. Texture 1, not the specular map (texture 2), decides on self-illumination.
 void TRndMaterial_DualTexturedReflCubeNormalMap::Enable() // FUNCTION: SHH 0x11093730
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -157,7 +157,7 @@ void TRndMaterial_DualTexturedReflCubeNormalMap::Enable() // FUNCTION: SHH 0x110
 
 
 
-
+// Sets the object's opaque and depth pre-pass flags to suit this material.
 void TRndMaterial_DualTexturedReflCubeNormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11093bb0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -165,17 +165,17 @@ void TRndMaterial_DualTexturedReflCubeNormalMap::AttachToRenderable(TRndRenderab
 
 
 
-
+// Does nothing; the object keeps the flags from AttachToRenderable().
 void TRndMaterial_DualTexturedReflCubeNormalMap::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11093bd0
 {
 }
 
-
+// Applies the object's ambient light, tint, UV and texture hints and returns the light counts to use.
 inline void TRndMaterial_DualTexturedReflCubeNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110948e0
 {
 #include "RndVisualHintProcess.hpp"
 }
-
+// Draws an object that reflects the material's cube map or the closest one in the object's sector.
 void TRndMaterial_DualTexturedReflCubeNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11093be0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

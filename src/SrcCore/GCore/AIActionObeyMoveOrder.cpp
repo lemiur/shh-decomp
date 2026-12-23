@@ -29,7 +29,7 @@
 
 
 
-
+// Offers this action to the planner as the reaction to a move order.
 void TAIActionObeyMoveOrder::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067d5b0
 {
 	Parent::InitAction(pActionRecord);
@@ -51,10 +51,10 @@ void TAIActionObeyMoveOrder::InitAction(TAIDB_ActionRecord* pActionRecord) // FU
 
 
 
-
-
-
-
+// Allows the action if the AI remembers a move order and a straight, free path leads to the place. The order
+// names a position, or a direction with an optional distance (24 units by default). For a direction, the path
+// is tested to a point that lies 24 units off the destination on every axis. Refused while the AI is using a
+// hint, or if it is there already. The destination is kept for ActivateAction().
 bool TAIActionObeyMoveOrder::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067d5e0
 {
 
@@ -132,7 +132,7 @@ bool TAIActionObeyMoveOrder::ValidateContextPreconditions(TAI* pAI, TAIWorldStat
 
 
 
-
+// Moves to the ordered place at the speed that the order asks for, or at a jog if it names none.
 void TAIActionObeyMoveOrder::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067dcc0
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -171,7 +171,7 @@ void TAIActionObeyMoveOrder::ActivateAction(TAI* pAI, TAIWorldState& worldState)
 
 
 
-
+// Forgets the move order and resets the movement speed.
 void TAIActionObeyMoveOrder::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067de50
 {
 	Parent::DeactivateAction(pAI);
@@ -193,7 +193,7 @@ void TAIActionObeyMoveOrder::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067d
 
 
 
-
+// Stops the action if the movement fails or the straight path to the destination is no longer free.
 bool TAIActionObeyMoveOrder::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067df20
 {
 	if (StateFailed(pAI, STATE_Goto))
@@ -220,7 +220,7 @@ bool TAIActionObeyMoveOrder::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067df2
 
 
 
-
+// Returns true once the AI has arrived or is no longer moving there.
 bool TAIActionObeyMoveOrder::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067df80
 {
 	if (StateComplete(pAI, STATE_Goto))

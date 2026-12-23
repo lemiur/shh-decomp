@@ -116,7 +116,7 @@ TAIAttributes::TAIAttributes_Data::TAIAttributes_Data() // FUNCTION: SHH 0x105ed
 		m_dCharacterStances.Add(STANCE_Neutral);
 	}
 }
-
+// Nothing to release beyond the members.
 TAIAttributes::TAIAttributes_Data::~TAIAttributes_Data() // FUNCTION: SHH 0x105ee600
 {
 
@@ -137,14 +137,14 @@ TAIAttributes::TAIAttributes_Data::~TAIAttributes_Data() // FUNCTION: SHH 0x105e
 
 
 
-
-
+// Starts with the default attribute values, no attribute set and "Tick" as the script function to run each
+// tick.
 TAIAttributes::TAIAttributes() : m_nCharacterSetHash(0) // FUNCTION: SHH 0x105ee700
 {
 
 	m_tickFunctionName = "Tick";
 }
-
+// Nothing to release beyond the members.
 TAIAttributes::~TAIAttributes() // FUNCTION: SHH 0x105ee7d0
 {
 
@@ -156,8 +156,8 @@ TAIAttributes::~TAIAttributes() // FUNCTION: SHH 0x105ee7d0
 
 
 
-
-
+// Copies the attributes of a database record into this character. Returns false, with a warning, if there is no
+// record.
 bool TAIAttributes::SynchToAttribRecord(TAIDB_AttributeSetRecord* pRecord) // FUNCTION: SHH 0x105ee880
 {
 	if (!pRecord)
@@ -186,9 +186,9 @@ bool TAIAttributes::SynchToAttribRecord(TAIDB_AttributeSetRecord* pRecord) // FU
 
 
 
-
-
-
+// Exposes the AI tuning values to the editor: sight, hearing and hint ranges, squad and ranged attack
+// permissions, confidence, awareness decay, the initial drives, the aggression level and the script function
+// that runs each tick.
 void TAIAttributes::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105ee930
 {
 
@@ -253,8 +253,8 @@ void TAIAttributes::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10
 
 
 
-
-
+// Loads the named attribute set from the AI database and remembers its hash. An unknown name leaves the current
+// values alone. The character's action or goal set should already be named by then.
 void TAIAttributes::LoadSet(const char* attribSetName) // FUNCTION: SHH 0x105eef90
 {
 
@@ -289,8 +289,8 @@ void TAIAttributes::LoadSet(const char* attribSetName) // FUNCTION: SHH 0x105eef
 
 
 
-
-
+// Adds two spheres around the character to the editor view: the sight radius in blue, the hearing radius in
+// green.
 void TAIAttributes::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICharacter* pChar) // FUNCTION: SHH 0x105ef140
 {
 	TInstRenderDataSphere* pSightSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_Data.m_fSightRadius);

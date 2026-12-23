@@ -7,18 +7,18 @@
 
 
 
-
+// Starts with a flat curve: the value is 1 from time 0 to time 1. The table is not filled yet.
 TModulatorCos::TModulatorCos() // FUNCTION: SHH 0x10cacc40
 {
 	spline.AppendKnot(0, 0.0f, 1.0f, 0.0f);
 	spline.AppendKnot(1000, 1.0f, 1.0f, 0.0f);
 }
-
+// Nothing to release beyond the members.
 TModulatorCos::~TModulatorCos() // FUNCTION: SHH 0x10cacd00
 {
 
 }
-
+// Samples the curve, with cosine easing between its points, into the table that GetValue() reads.
 void TModulatorCos::GenerateTable() // FUNCTION: SHH 0x10cacfc0
 {
 
@@ -36,18 +36,18 @@ void TModulatorCos::GenerateTable() // FUNCTION: SHH 0x10cacfc0
 	}
 	m_LookupTable[sizeof(m_LookupTable) - 1] = m_LookupTable[sizeof(m_LookupTable) - 2];
 }
-
+// Adds a point at the end of the curve. Points must come in order of x; GenerateTable() applies them.
 void TModulatorCos::AppendKnot(int nKnot, float x, float y) // FUNCTION: SHH 0x10cacd70
 {
 	spline.AppendKnot(nKnot, x, y, 0.0f);
 }
 
-
+// Removes all points of the curve; the table keeps its values.
 void TModulatorCos::ClearKnots() // FUNCTION: SHH 0x10cad060
 {
 	spline.ClearKnotList();
 }
-
+// Returns the curve at a time, or 1 if it has no points. The time must not be before the first point.
 float TModulatorCos::GetSplineValue(float aTime) // FUNCTION: SHH 0x10cace80
 {
 	float y = 1.0f;
@@ -102,12 +102,12 @@ float TModulatorCos::GetSplineValue(float aTime) // FUNCTION: SHH 0x10cace80
 	return y;
 
 }
-
+// Returns the number of points on the cosine curve.
 int TModulatorCos::GetKnotCount() // FUNCTION: SHH 0x10cace20
 {
 	return spline.GetKnotListSize();
 }
-
+// Reads the position of a point on the cosine curve. Returns false if there is no such point.
 bool TModulatorCos::GetKnotPos(int index, TVector& vPos) // FUNCTION: SHH 0x10cace30
 {
 	bool bSuccess = false;
@@ -126,7 +126,7 @@ bool TModulatorCos::GetKnotPos(int index, TVector& vPos) // FUNCTION: SHH 0x10ca
 	}
 	return bSuccess;
 }
-
+// Reads or writes the table and then the points of the cosine curve.
 bool TModulatorCos::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10cacdb0
 {
 	bool bSuccess = TModulatorTable::Serialize(aArchive);

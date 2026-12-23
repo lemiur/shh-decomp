@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// A normal-mapped surface whose diffuse, specular and normal map each have their own UV coordinates.
 struct TRndMaterial_UVsOpacityNormalMap : public TRndMaterial
 {
 private:
@@ -33,7 +33,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_UVsOpacityNormalMap::GetVersion() { return 1; } // FUNCTION: SHH 0x110dc2b0
 
 #endif

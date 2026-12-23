@@ -20,7 +20,7 @@
 
 
 
-
+// Keeps a copy of the sphere, for a search that finds the nodes which it touches.
 SphereIntersectingBoundingSphere_Handler::SphereIntersectingBoundingSphere_Handler(const TBoundSphere& inpSphere) // FUNCTION: SHH 0x1009e490
 {
 
@@ -30,7 +30,7 @@ SphereIntersectingBoundingSphere_Handler::SphereIntersectingBoundingSphere_Handl
 
 
 
-
+// Nothing to release beyond the members.
 SphereIntersectingBoundingSphere_Handler::~SphereIntersectingBoundingSphere_Handler() // FUNCTION: SHH 0x1009e530
 {
 }
@@ -39,7 +39,7 @@ SphereIntersectingBoundingSphere_Handler::~SphereIntersectingBoundingSphere_Hand
 
 
 
-
+// Accepts a node if its bounding sphere overlaps the search sphere, and has its children tested as well.
 QuadTreeQueryFilter::FilterResult SphereIntersectingBoundingSphere_Handler::FilterNode(const TContainerQuadTree* inpNode) const // FUNCTION: SHH 0x1009e550
 {
 	if (!inpNode) return REJECT_NODE;
@@ -59,7 +59,7 @@ QuadTreeQueryFilter::FilterResult SphereIntersectingBoundingSphere_Handler::Filt
 
 
 
-
+// Keeps a copy of the circle, for a search that ignores height.
 CircleIntersectingBoundingSphere_Handler::CircleIntersectingBoundingSphere_Handler(const TBoundSphere& inpCircle) // FUNCTION: SHH 0x1009e690
 {
 	m_testCircle = inpCircle;
@@ -67,7 +67,7 @@ CircleIntersectingBoundingSphere_Handler::CircleIntersectingBoundingSphere_Handl
 
 
 
-
+// Nothing to release beyond the members.
 CircleIntersectingBoundingSphere_Handler::~CircleIntersectingBoundingSphere_Handler() // FUNCTION: SHH 0x1009e740
 {
 }
@@ -77,8 +77,8 @@ CircleIntersectingBoundingSphere_Handler::~CircleIntersectingBoundingSphere_Hand
 
 
 
-
-
+// Accepts a node if its bounding circle overlaps the search circle on the ground plane (x and z), and has its
+// children tested as well.
 QuadTreeQueryFilter::FilterResult CircleIntersectingBoundingSphere_Handler::FilterNode(const TContainerQuadTree* inpNode) const // FUNCTION: SHH 0x1009e760
 {
 	if (!inpNode) return REJECT_NODE;
@@ -103,7 +103,7 @@ QuadTreeQueryFilter::FilterResult CircleIntersectingBoundingSphere_Handler::Filt
 
 
 
-
+// Keeps the point, for a search that finds the nodes which contain it.
 PointInsideBoundingSphere_Handler::PointInsideBoundingSphere_Handler(const TVector& point) // FUNCTION: SHH 0x1009e850
 	: m_point(point)
 {
@@ -111,7 +111,7 @@ PointInsideBoundingSphere_Handler::PointInsideBoundingSphere_Handler(const TVect
 
 
 
-
+// Nothing to release beyond the members.
 PointInsideBoundingSphere_Handler::~PointInsideBoundingSphere_Handler() // FUNCTION: SHH 0x1009e8a0
 {
 }
@@ -119,7 +119,7 @@ PointInsideBoundingSphere_Handler::~PointInsideBoundingSphere_Handler() // FUNCT
 
 
 
-
+// Accepts a node if the point lies inside its bounding sphere, and has its children tested as well.
 QuadTreeQueryFilter::FilterResult PointInsideBoundingSphere_Handler::FilterNode(const TContainerQuadTree* inpNode) const // FUNCTION: SHH 0x1009e8c0
 {
 	if (!inpNode) return REJECT_NODE;

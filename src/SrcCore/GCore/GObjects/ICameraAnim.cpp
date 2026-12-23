@@ -37,8 +37,8 @@ bool IAnimCamManager::m_isCamLockedToCharAnimTimeScale = true;
 
 
 
-
-
+// Returns the character whose position the camera animation is relative to: the one with the stored ID, or the
+// player if no ID is set. Asserts if there is none.
 ICharacter* TCameraPlaying::GetCharacterYouAreRelativeTo() const // FUNCTION: SHH 0x10489650
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -153,36 +153,36 @@ INSTANCE_IMPLEMENT(IAnimCamManager, IEntity) // FUNCTION: SHH 0x104896d0 // FUNC
 
 
 
-
+// Starts without any camera animations and marks itself as a singleton.
 IAnimCamManager::IAnimCamManager() // FUNCTION: SHH 0x10489750
 	: m_lastPathSet(0), m_lastPotentialPathToPlay(0)
 {
 	managerFlags |= MANAGERFLAG_SINGLETON;
 }
 
-
+// Nothing to release: CleanupSingleton is empty, and the animations are dropped when a map unloads.
 IAnimCamManager::~IAnimCamManager() // FUNCTION: SHH 0x104897e0
 {
 	CleanupSingleton();
 }
-
+// Does nothing; each animation is precached on request by PreCacheAnim.
 void IAnimCamManager::PreCache() // FUNCTION: SHH 0x10489870
 {}
 
 
 
-
+// Adds nothing to the base class.
 bool IAnimCamManager::Init() // FUNCTION: SHH 0x10489880
 {
 	return IEntity::Init();
 }
 
 
-
+// Does nothing.
 void IAnimCamManager::CleanupSingleton() // FUNCTION: SHH 0x104898a0
 {}
 
-
+// When a map unloads, stops the animated camera and, if the level heap is in use, drops all animations.
 void IAnimCamManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x104898b0
 {
 	if (eEvent == MAPEVENT_Unload)
@@ -200,12 +200,12 @@ void IAnimCamManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapE
 
 
 
-
+// Precaches the animation file.
 void IAnimCamManager::TCamAnim::PreCache() // FUNCTION: SHH 0x10489940
 {
 	IStandard->base.pIF->Res()->PreCache(m_filename, RESOURCETYPE_SKELETON_ANIM, 0);
 }
-
+// Loads the animation and locks it in memory. Warns if the file is corrupt, but still counts as loaded.
 void IAnimCamManager::TCamAnim::Load() // FUNCTION: SHH 0x104899b0
 {
 	ASSERT(m_isLoaded == FALSE);
@@ -218,7 +218,7 @@ void IAnimCamManager::TCamAnim::Load() // FUNCTION: SHH 0x104899b0
 	m_isLoaded = true;
 }
 
-
+// Unlocks the animation and returns true if the level heap is in use; else does nothing and returns false.
 bool IAnimCamManager::TCamAnim::Unload() // FUNCTION: SHH 0x10489bb0
 {
 	if (!Mem_IsInLevelHeap())
@@ -228,7 +228,7 @@ bool IAnimCamManager::TCamAnim::Unload() // FUNCTION: SHH 0x10489bb0
 
 	return true;
 }
-
+// Precaches a camera animation; returns false if the file does not exist.
 bool IAnimCamManager::PreCacheAnim(const char* fileName) // FUNCTION: SHH 0x10489c00
 {
 	bool bRet = false;
@@ -241,8 +241,8 @@ bool IAnimCamManager::PreCacheAnim(const char* fileName) // FUNCTION: SHH 0x1048
 }
 
 
-
-
+// Loads a camera animation and returns its handle, or -1 if the file does not exist. Loading the same file
+// again gives a second handle.
 int IAnimCamManager::Load(const char* fileName) // FUNCTION: SHH 0x10489cd0
 {
 	int index = -1;
@@ -261,7 +261,7 @@ int IAnimCamManager::Load(const char* fileName) // FUNCTION: SHH 0x10489cd0
 	return index;
 }
 
-
+// Returns the handle of a camera animation that is already loaded, or -1. Ignores case.
 int IAnimCamManager::GetCameraIndex(const char* fileName) // FUNCTION: SHH 0x10489ec0
 {
 
@@ -278,8 +278,8 @@ int IAnimCamManager::GetCameraIndex(const char* fileName) // FUNCTION: SHH 0x104
 	return -1;
 }
 
-
-
+// Picks the path with the lowest priority number, at random among equals; it must have a clear view of the
+// character if it asks for one. Returns its index in the set or -1; the least obscured path may be a fallback.
 int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // FUNCTION: SHH 0x10489f50
 {
 	if (!ValidHandle(pathSet.GetAnimCamHandle()))
@@ -487,8 +487,8 @@ int IAnimCamManager::Choose(const TAnimatedCameraPotentialPathSet& pathSet) // F
 
 
 
-
-
+// Plays one path of a camera animation on the primary camera, with a blend in and out in seconds. Returns false
+// if that camera cannot play animations. The bMoveWhileTweening argument is ignored.
 bool IAnimCamManager::PlayPath(int animCamHandle, int pathNdx, float blendIn, float blendOut, bool bMoveWhileTweening, TINTERPTYPE interpType, int relativeToCharacterID, float startAtTime) // FUNCTION: SHH 0x1048aab0
 {
 	TCameraPlaying newCam;
@@ -530,8 +530,8 @@ bool IAnimCamManager::PlayPath(int animCamHandle, int pathNdx, float blendIn, fl
 
 
 
-
-
+// Chooses the best path of the set and plays it. Returns the index of the path, or -1 if none is suitable.
+// Remembers the choice for PlayLast.
 int IAnimCamManager::Play(const TAnimatedCameraPotentialPathSet& pathSet) // FUNCTION: SHH 0x1048aca0
 {
 	m_lastPathSet = pathSet;
@@ -543,7 +543,7 @@ int IAnimCamManager::Play(const TAnimatedCameraPotentialPathSet& pathSet) // FUN
 	PlayPath(pathSet.GetAnimCamHandle(), thePath.m_pathNdx, thePath.m_blendInSecs, thePath.m_blendOutSecs, thePath.m_bMoveWhileTweening, thePath.m_interpType, pathSet.GetRelativeToCharacterID(), 0.0f);
 	return potentialPathToPlay;
 }
-
+// Plays the path that was chosen last once more, without checking the view again. Returns its index.
 int IAnimCamManager::PlayLast() // FUNCTION: SHH 0x1048ada0
 {
 	const TAnimatedCameraPotentialPath& path = m_lastPathSet.GetPotentialPathConst(m_lastPotentialPathToPlay);
@@ -560,7 +560,7 @@ int IAnimCamManager::PlayLast() // FUNCTION: SHH 0x1048ada0
 
 
 
-
+// Stops the animated camera at once, without blending out. Warns if the primary camera cannot play animations.
 void IAnimCamManager::StopAll() // FUNCTION: SHH 0x1048ae80
 {
 	ICameraControlManager* pManager = TGO::GetCameraManager();
@@ -571,7 +571,7 @@ void IAnimCamManager::StopAll() // FUNCTION: SHH 0x1048ae80
 	else
 		Warning(WARNING_Scripting, "Attempting to stop an animated camera when the active camera does not have an animated camera component.");
 }
-
+// Returns the quadrant (0 to 3) around the character in which the camera is at the given time.
 int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) // FUNCTION: SHH 0x1048af70
 {
 	TMatrix4 outMtx;
@@ -579,7 +579,7 @@ int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) //
 	GetTimeData(cam, time, outMtx, dummy_fov, path);
 	return VectorToQuadrant(outMtx.GetTranslation());
 }
-
+// Gets the camera's transform and field of view at a time on a path; false for an invalid handle or animation.
 bool IAnimCamManager::GetTimeData(int cam, float time, TMatrix4& out, float& fov, int path) // FUNCTION: SHH 0x1048afd0
 {
 	if (ValidHandle(cam))
@@ -596,7 +596,7 @@ bool IAnimCamManager::GetTimeData(int cam, float time, TMatrix4& out, float& fov
 	}
 	return false;
 }
-
+// Returns the length of a camera animation in seconds, or 0 for an invalid handle.
 float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
 {
 	if (ValidHandle(cam))
@@ -625,7 +625,7 @@ float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
 
 
 
-
+// Returns true while the primary camera plays a camera animation.
 bool IAnimCamManager::IsPlaying() // FUNCTION: SHH 0x1048b2c0
 {
 	ICameraControlManager* pManager = TGO::GetCameraManager();
@@ -644,8 +644,8 @@ bool IAnimCamManager::IsObscured(int cam, int camAnimNdx, ICharacter* pCharacter
 
 
 
-
-
+// Estimates for how many seconds of the path something blocks the line from the character's eyes to the camera.
+// A grapple partner does not count as an obstacle. The rayLength argument is ignored.
 float IAnimCamManager::GetTotalObscuredTime(int cam, int camAnimNdx, ICharacter* pCharacter, float rayLength) // FUNCTION: SHH 0x1048b380
 {
 	if (camAnimNdx > GetNumPaths(cam))

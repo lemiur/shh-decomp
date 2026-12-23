@@ -17,7 +17,7 @@
 
 INSTANCE_IMPLEMENT(IStripFX, IEntity) // FUNCTION: SHH 0x1073b240 // FUNCTION: SHH 0x1073b250 // FUNCTION: SHH 0x1073b260 // FUNCTION: SHH 0x1073b270 // FUNCTION: SHH 0x1073b280
 
-
+// Starts without a strip; the template and instance must be set before Init. It never sleeps.
 IStripFX::IStripFX() // FUNCTION: SHH 0x1073b2c0
 {
 
@@ -32,14 +32,14 @@ IStripFX::IStripFX() // FUNCTION: SHH 0x1073b2c0
 }
 
 
-
+// Frees the strip and its template.
 IStripFX::~IStripFX() // FUNCTION: SHH 0x1073b360
 {
 	IStripFX::DumpData();
 }
 
 
-
+// Frees the strip and its template when the object is deleted.
 void IStripFX::Event_Delete() // FUNCTION: SHH 0x1073b3c0
 {
 	Parent::Event_Delete();
@@ -47,7 +47,7 @@ void IStripFX::Event_Delete() // FUNCTION: SHH 0x1073b3c0
 }
 
 
-
+// Frees the strip and its template when the object is taken out of the game.
 void IStripFX::Object_Remove() // FUNCTION: SHH 0x1073b3f0
 {
 	Parent::Object_Remove();
@@ -55,7 +55,7 @@ void IStripFX::Object_Remove() // FUNCTION: SHH 0x1073b3f0
 }
 
 
-
+// Releases the template and deletes the strip instance. Safe to call more than once.
 void IStripFX::DumpData() // FUNCTION: SHH 0x1073b420
 {
 	if (m_pTemplate.IsPtrValid())
@@ -65,7 +65,7 @@ void IStripFX::DumpData() // FUNCTION: SHH 0x1073b420
 }
 
 
-
+// Prepares the strip instance from its template. Both must have been set beforehand.
 bool IStripFX::Init() // FUNCTION: SHH 0x1073b4c0
 {
 	if (!Parent::Init())
@@ -78,7 +78,7 @@ bool IStripFX::Init() // FUNCTION: SHH 0x1073b4c0
 }
 
 
-
+// Advances the strip, using the object's current position.
 void IStripFX::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1073b6a0
 {
 	Parent::Tick(params);
@@ -87,7 +87,7 @@ void IStripFX::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1073b6a0
 }
 
 
-
+// Draws the strip while it is active, without any extra transform.
 void IStripFX::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x1073b6f0
 {
 	if (m_pInstance)
@@ -96,7 +96,7 @@ void IStripFX::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x1073b6
 
 
 
-
+// Triggers the strip effect.
 void IStripFX::Trigger() // FUNCTION: SHH 0x1073b740
 {
 	m_pInstance->Trigger();
@@ -104,7 +104,7 @@ void IStripFX::Trigger() // FUNCTION: SHH 0x1073b740
 
 
 
-
+// Untriggers the strip effect.
 void IStripFX::UnTrigger() // FUNCTION: SHH 0x1073b770
 {
 	m_pInstance->UnTrigger();
@@ -112,7 +112,7 @@ void IStripFX::UnTrigger() // FUNCTION: SHH 0x1073b770
 
 
 
-
+// Does nothing and returns true; the texture is not loaded ahead of time.
 bool IStripFX::PreCache(const char* texturePath, int frames) // FUNCTION: SHH 0x1073b7a0
 {
 	return true;
@@ -144,8 +144,8 @@ bool IStripFX::PreCache(const char* texturePath, int frames) // FUNCTION: SHH 0x
 
 }
 
-
-
+// Creates a strip effect from a template but does not add it to the game yet, so that the caller can change it
+// first.
 IStripFX* IStripFX::SpawnBegin(TResource<TFXStripTemplate>& pTemplate) // FUNCTION: SHH 0x1073b7b0
 {
 	IStripFX* pStrip = static_cast<IStripFX*>(TGO::Object_SpawnBegin(GetClassScriptDef()));
@@ -155,7 +155,7 @@ IStripFX* IStripFX::SpawnBegin(TResource<TFXStripTemplate>& pTemplate) // FUNCTI
 }
 
 
-
+// Creates a strip effect from a template and adds it to the game. Returns null if that fails.
 IStripFX* IStripFX::Spawn(TResource<TFXStripTemplate>& pTemplate) // FUNCTION: SHH 0x1073b810
 {
 	IStripFX* pStrip = static_cast<IStripFX*>(TGO::Object_SpawnBegin(GetClassScriptDef()));
@@ -166,8 +166,8 @@ IStripFX* IStripFX::Spawn(TResource<TFXStripTemplate>& pTemplate) // FUNCTION: S
 	return 0;
 }
 
-
-
+// Creates a strip effect around an instance that the caller made, and adds it to the game. Returns null if that
+// fails.
 IStripFX* IStripFX::SpawnCustom(TResource<TFXStripTemplate>& pTemplate, TFXStripInstance* pInstance) // FUNCTION: SHH 0x1073b890
 {
 	IStripFX* pStrip = static_cast<IStripFX*>(TGO::Object_SpawnBegin(GetClassScriptDef()));
@@ -177,7 +177,7 @@ IStripFX* IStripFX::SpawnCustom(TResource<TFXStripTemplate>& pTemplate, TFXStrip
 		return pStrip;
 	return 0;
 }
-
+// Moves a tracer strip to a new start and end point and restarts it. Asserts on other strips.
 void IStripFX::MoveToNewPositions(const TVector& startPos, const TVector& endPos) // FUNCTION: SHH 0x1073b8f0
 {
 	TFXStripTracer* pTracer = rtti_cast<TFXStripTracer>(m_pInstance);

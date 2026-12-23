@@ -30,7 +30,7 @@
 
 
 
-
+// Starts with the field-of-view check on and with cached visibility results allowed for every character.
 TAISensorSeeCharacter::TAISensorSeeCharacter() // FUNCTION: SHH 0x10692900
 	: m_bUseFOV(false)
 {
@@ -47,12 +47,12 @@ TAISensorSeeCharacter::TAISensorSeeCharacter() // FUNCTION: SHH 0x10692900
 
 
 
-
+// Does nothing: there is no sight data to save.
 void TAISensorSeeCharacter::Save() // FUNCTION: SHH 0x106929b0
 {
 
 }
-
+// Does nothing: there is no sight data to load.
 void TAISensorSeeCharacter::Load() // FUNCTION: SHH 0x106929c0
 {
 
@@ -65,8 +65,8 @@ void TAISensorSeeCharacter::Load() // FUNCTION: SHH 0x106929c0
 
 
 
-
-
+// Returns the squared distance at which the AI sees a character: its sight range plus the character's own
+// radius.
 float TAISensorSeeCharacter::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x106929d0
 {
 	float fSenseDist = m_pAI->GetSightRange() + fStimRadius;
@@ -81,7 +81,7 @@ float TAISensorSeeCharacter::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 
 
 
 
-
+// Finds or creates the "character" fact for the character that was seen.
 TAIWMFact* TAISensorSeeCharacter::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x10692a20
 {
 
@@ -110,8 +110,8 @@ TAIWMFact* TAISensorSeeCharacter::CreateWorkingMemoryFact(TAIStimulusRecord* pSt
 
 
 
-
-
+// Adds a reaction to the normal rise in confidence: when an enemy is seen with full confidence, the AI becomes
+// alert, raises a "new threat" event and chooses a new target and action.
 float TAISensorSeeCharacter::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x10692b20
 {
 
@@ -156,7 +156,7 @@ float TAISensorSeeCharacter::IncreaseStimulation(float fCurrentStim, float fRate
 
 
 
-
+// Makes the player's own AI forget a character at once when it is out of sight; other AIs forget slowly.
 float TAISensorSeeCharacter::DecreaseStimulation(float fCurrentStim, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x10692c40
 {
 
@@ -176,7 +176,7 @@ float TAISensorSeeCharacter::DecreaseStimulation(float fCurrentStim, TAIDB_Stimu
 
 
 
-
+// Collects the characters that were not seen again in the current pass over the stimuli.
 void TAISensorSeeCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // FUNCTION: SHH 0x10692c80
 {
 	if (!pFactList)
@@ -196,10 +196,10 @@ void TAISensorSeeCharacter::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact 
 
 
 
-
-
-
-
+// Returns true if the AI can see the character: not itself, alive, within the field of view and not hidden. The
+// line-of-sight result is cached for about 1 to 6 seconds, but only about 0.2 for a hostile target that is out
+// of sight. Characters within 600 units reach full confidence at once, and an enemy that is clearly closer than
+// the current target makes the AI choose again.
 bool TAISensorSeeCharacter::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // FUNCTION: SHH 0x10692cf0
 {
 
@@ -385,8 +385,8 @@ bool TAISensorSeeCharacter::DoComplexCheck(TAIStimulusRecord* pRecord, float& fR
 
 
 
-
-
+// Tests the line of sight to a character with ray casts: to the eyes, chest and feet of an enemy, but only to
+// the eyes of anyone else. One clear ray is enough. vMyPos and fSeeDistSq have no effect for characters.
 bool TAISensorSeeCharacter::CheckVisibility(const TVector& vMyPos, float fSeeDistSq, unsigned int hObject, bool bHostile) // FUNCTION: SHH 0x10693650
 {
 

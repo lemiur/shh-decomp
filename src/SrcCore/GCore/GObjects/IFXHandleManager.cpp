@@ -21,8 +21,8 @@ TFXIDStringTable* IFXHandleManager::m_pIDTable;
 
 
 
-
-
+// Warns that a released effect handle is still being used: its FX group no longer exists, or the handle is not
+// active. Despite the name, it only writes a warning.
 static void AssertFXGroup(const char* groupName, const char* ownerTypeName, int groupId, int state) // FUNCTION: SHH 0x1072b640 static AssertFXGroup
 {
 	bool ret1 = rtti_cast<IFXGroup>(TGO::GetObject(groupId, false)) != 0;
@@ -72,7 +72,7 @@ static void AssertFXGroup(const char* groupName, const char* ownerTypeName, int 
 
 
 
-
+// Checks whether the watched object still exists and is not waiting for deletion.
 inline void TObjectVerificationNode::Validate() // FUNCTION: SHH 0x1072d690
 {
 	m_validated = false;
@@ -80,7 +80,7 @@ inline void TObjectVerificationNode::Validate() // FUNCTION: SHH 0x1072d690
 	if (pObj)
 		m_validated = !pObj->WaitingForDeletion();
 }
-
+// Frees the nodes that live in the level's memory, and keeps those in the global heap.
 inline void TObjectVerificationList::OnMapUnload() // FUNCTION: SHH 0x1072da00
 {
 	TObjectVerificationNode* pNode = m_pList;
@@ -132,7 +132,7 @@ inline void TObjectVerificationList::OnMapUnload() // FUNCTION: SHH 0x1072da00
 
 
 
-
+// Frees every node of the list.
 inline TObjectVerificationList::~TObjectVerificationList()
 {
 	TObjectVerificationNode* pNode = m_pList;
@@ -144,7 +144,7 @@ inline TObjectVerificationList::~TObjectVerificationList()
 	}
 	m_pList = 0;
 }
-
+// Points the handle at the node that watches its owner, and creates that node for a new owner.
 inline void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072d820
 {
 	if (pHandle->m_ownerID)
@@ -163,7 +163,7 @@ inline void TObjectVerificationList::LinkHandle(TFXHandle* pHandle) // FUNCTION:
 		}
 	}
 }
-
+// Takes a node out of the list and deletes it.
 inline void TObjectVerificationList::Remove(TObjectVerificationNode* pNode) // FUNCTION: SHH 0x1072d980
 {
 	if (pNode->m_pPrev)
@@ -182,15 +182,15 @@ inline void TObjectVerificationList::Remove(TObjectVerificationNode* pNode) // F
 
 
 
-
+// Sort order for effect IDs: alphabetical, without regard to upper or lower case.
 static int L_CmpStr(const TIDString* p1, const TIDString* p2) // FUNCTION: SHH 0x1072af30 static L_CmpStr
 {
 	return StrICmp(p1->ToCharPtr(), p2->ToCharPtr());
 }
 
 
-
-
+// Loads the "fx_strings" table, which gives the particle group file for each effect ID. Aborts the game if the
+// table cannot be loaded. The list of IDs is sorted and contains an empty ID for "no effect".
 TFXIDStringTable::TFXIDStringTable() // FUNCTION: SHH 0x1072ade0
 	: m_stringTableID(1)
 {
@@ -214,14 +214,14 @@ TFXIDStringTable::TFXIDStringTable() // FUNCTION: SHH 0x1072ade0
 
 
 
-
+// Returns the particle group file that belongs to an effect ID.
 const char* TFXIDStringTable::GetGroupFilePath(const TIDString& fxID) const // FUNCTION: SHH 0x1072af50
 {
 	return IStandard->base.pIF->pStringTable->GetName(fxID, m_stringTableID);
 }
 
 
-
+// Empties the list of effect IDs, which is not filled again. File paths can still be looked up.
 void TFXIDStringTable::Reset() // FUNCTION: SHH 0x1072af90
 {
 	m_fxIDList.Reset();
@@ -231,7 +231,7 @@ void TFXIDStringTable::Reset() // FUNCTION: SHH 0x1072af90
 
 
 
-
+// Starts as an unused handle, with no effect and no owner.
 TFXHandle::TFXHandle() // FUNCTION: SHH 0x1072afb0
 	: m_ownerTypeName(0)
 {
@@ -244,7 +244,7 @@ TFXHandle::TFXHandle() // FUNCTION: SHH 0x1072afb0
 	m_state = 0;
 }
 
-
+// Releases the effect, if the handle still holds one.
 TFXHandle::~TFXHandle() // FUNCTION: SHH 0x1072b010
 {
 	Release();
@@ -287,7 +287,7 @@ bool TFXHandle::Init(const TIDString& fxID, const char* groupFile, IObject* pOwn
 	ProcEvent(createEvent);
 	return true;
 }
-
+// Takes over an existing FX group for the given owner and starts it. Always returns true.
 bool TFXHandle::Init(IFXGroup* pGroup, IObject* pOwner, bool persistent) // FUNCTION: SHH 0x1072b260
 {
 	ASSERTMSG(pGroup, TString("Attempted to spawn an FX handle with a NULL FX group."));
@@ -360,7 +360,7 @@ void TFXHandle::Release() // FUNCTION: SHH 0x1072b580
 	m_pVerificationNode = 0;
 	m_id = 0;
 }
-
+// Writes a warning if the handle was released or its FX group no longer exists.
 void TFXHandle::Validate() // FUNCTION: SHH 0x1072b600
 {
 	AssertFXGroup(*m_lastFXGroupName, m_ownerTypeName, m_fxGroupID, m_state);
@@ -371,7 +371,7 @@ void TFXHandle::Validate() // FUNCTION: SHH 0x1072b600
 
 
 
-
+// Hides or shows the effect. Hiding frees its particle instances, and showing brings them back.
 void TFXHandle::SetGhosted(bool ghosted) // FUNCTION: SHH 0x1072b760
 {
 	AssertFXGroup(*m_lastFXGroupName, m_ownerTypeName, m_fxGroupID, m_state);
@@ -385,7 +385,7 @@ void TFXHandle::SetGhosted(bool ghosted) // FUNCTION: SHH 0x1072b760
 	}
 }
 
-
+// Passes an event, such as creation or finish, to the effect. Warns if the handle was released.
 void TFXHandle::ProcEvent(const TFXEvent& event) // FUNCTION: SHH 0x1072b7f0
 {
 	AssertFXGroup(*m_lastFXGroupName, m_ownerTypeName, m_fxGroupID, m_state);
@@ -393,16 +393,16 @@ void TFXHandle::ProcEvent(const TFXEvent& event) // FUNCTION: SHH 0x1072b7f0
 		m_pFXGroup->SendEvent(event);
 }
 void TFXHandle::SetPosition(const TVector& pos) { if (m_pFXGroup) m_pFXGroup->SetAbsPosition(pos); } // FUNCTION: SHH 0x1072b850
-
+// Moves the effect to the given position and rotation.
 void TFXHandle::SetPosition(const TMatrix4& pos) { if (m_pFXGroup) m_pFXGroup->SetAbsPosition(pos); } // FUNCTION: SHH 0x1072b880
-
+// Moves the effect to a point and keeps its rotation. Same as SetPosition().
 void TFXHandle::UpdatePosition(const TVector& pos) { if (m_pFXGroup) m_pFXGroup->UpdatePosition(pos); } // FUNCTION: SHH 0x1072b8b0
-
+// Moves the effect to the given position and rotation. Same as SetPosition().
 void TFXHandle::UpdatePosition(const TMatrix4& pos) { if (m_pFXGroup) m_pFXGroup->UpdatePosition(pos); } // FUNCTION: SHH 0x1072b8e0
-
+// Sets one of the four numbers (index 0 to 3) through which the game can steer the effect while it plays.
 void TFXHandle::SetProgrammableModulator(int programIdx, float val) { if (m_pFXGroup) m_pFXGroup->SetProgrammableModulator(programIdx, val); } // FUNCTION: SHH 0x1072b910
 
-
+// Returns true while the effect is still playing. Warns if the handle was released.
 bool TFXHandle::IsEffectActive() const // FUNCTION: SHH 0x1072b940
 {
 	AssertFXGroup(*m_lastFXGroupName, m_ownerTypeName, m_fxGroupID, m_state);
@@ -421,7 +421,7 @@ bool TFXHandle::IsEffectActive() const // FUNCTION: SHH 0x1072b940
 
 INSTANCE_IMPLEMENT(IFXHandleManager, IEntity) // FUNCTION: SHH 0x1072b990 // FUNCTION: SHH 0x1072b9a0 // FUNCTION: SHH 0x1072b9b0 // FUNCTION: SHH 0x1072b9c0 // FUNCTION: SHH 0x1072b9d0
 
-
+// Starts as a singleton that ticks and never sleeps, with its time counted under the system timers.
 IFXHandleManager::IFXHandleManager() // FUNCTION: SHH 0x1072ba10
 	: m_activeFXTable(101), m_pVerificationList(0)
 {
@@ -433,12 +433,12 @@ IFXHandleManager::IFXHandleManager() // FUNCTION: SHH 0x1072ba10
 
 
 
-
+// Frees the table of effect IDs, but does not clear the static pointer to it.
 IFXHandleManager::~IFXHandleManager() // FUNCTION: SHH 0x1072bb00
 {
 	delete m_pIDTable;
 }
-
+// Loads the table of effect IDs, and creates the list that watches the owners of effects.
 bool IFXHandleManager::Init() // FUNCTION: SHH 0x1072bc10
 {
 	if (!IEntity::Init())
@@ -453,7 +453,7 @@ bool IFXHandleManager::Init() // FUNCTION: SHH 0x1072bc10
 
 	return true;
 }
-
+// Frees the handles whose effect has ended or, for persistent handles, whose owner no longer exists.
 void IFXHandleManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1072bcb0
 {
 	m_pVerificationList->Validate();
@@ -484,8 +484,8 @@ void IFXHandleManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1072b
 
 
 
-
-
+// Starts an effect that has no owner and frees itself once it has finished playing. Returns null if the ID is
+// empty or the effect cannot be loaded.
 TFXHandle* IFXHandleManager::SpawnTransientEffect(const TIDString& fxID) // FUNCTION: SHH 0x1072bd70
 {
 	if (fxID.IsEmpty())
@@ -500,8 +500,8 @@ TFXHandle* IFXHandleManager::SpawnTransientEffectByFile(const char* groupFile) /
 	return static_cast<IFXHandleManager*>(GetSingleton())->SpawnTransientEffectImpl(TIDString(), groupFile);
 }
 
-
-
+// Starts an effect whose handle stays valid until it is released or its owner disappears. Returns null if the
+// ID is empty or the effect cannot be loaded.
 TFXHandle* IFXHandleManager::SpawnHandle(const TIDString& fxID, IObject* pOwner) // FUNCTION: SHH 0x1072be40
 {
 	if (fxID.IsEmpty())
@@ -525,15 +525,15 @@ TFXHandle* IFXHandleManager::SpawnHandleByFile(const char* groupFile, IObject* p
 	return static_cast<IFXHandleManager*>(GetSingleton())->SpawnHandleImpl(TIDString(), groupFile, pOwner);
 }
 
-
-
+// Tells the effect to finish and clears the caller's pointer. The handle is freed once the effect has ended, or
+// right away if forceRelease is set or the game is shutting down.
 void IFXHandleManager::ReleaseHandle(TFXHandle*& pFX, bool forceRelease) // FUNCTION: SHH 0x1072bf40
 {
 	static_cast<IFXHandleManager*>(GetSingleton())->ReleaseHandleImpl(pFX, forceRelease);
 }
 
 
-
+// Frees every effect handle that belongs to the given object, even if its effect is still playing.
 void IFXHandleManager::ReleaseOwnedHandles(int ownerId) // FUNCTION: SHH 0x1072bf60
 {
 	static_cast<IFXHandleManager*>(GetSingleton())->ReleaseOwnedHandlesImpl(ownerId);
@@ -543,8 +543,8 @@ void IFXHandleManager::ReleaseOwnedHandles(int ownerId) // FUNCTION: SHH 0x1072b
 
 
 
-
-
+// Returns the effect handle with this ID, or null if it has been freed since. Safe for an ID that was stored
+// earlier.
 TFXHandle* IFXHandleManager::GetHandle(unsigned int id) // FUNCTION: SHH 0x1072bf80
 {
 	TFXHandle* handle = static_cast<IFXHandleManager*>(GetSingleton())->m_activeFXTable.Find(id);
@@ -552,7 +552,7 @@ TFXHandle* IFXHandleManager::GetHandle(unsigned int id) // FUNCTION: SHH 0x1072b
 		ASSERTMSG(handle->GetFXGroup(), TString("Handle does not have an FX group associated with it! Tell Dave. (%s)", handle->m_ownerTypeName, handle->m_id));
 	return handle;
 }
-
+// Starts an effect without an owner that ticks even when offscreen. Returns null if it cannot be loaded.
 TFXHandle* IFXHandleManager::SpawnTransientEffectImpl(const TIDString& fxID, const char* groupName) // FUNCTION: SHH 0x1072c090
 {
 	if (!groupName || !StrLen(groupName))
@@ -574,7 +574,7 @@ TFXHandle* IFXHandleManager::SpawnTransientEffectImpl(const TIDString& fxID, con
 	}
 	return 0;
 }
-
+// Starts an effect from a group file and watches its owner. Returns null if it cannot be loaded.
 TFXHandle* IFXHandleManager::SpawnHandleImpl(const TIDString& fxID, const char* groupName, IObject* pOwner) // FUNCTION: SHH 0x1072c210
 {
 	if (!groupName || !StrLen(groupName))
@@ -595,7 +595,7 @@ TFXHandle* IFXHandleManager::SpawnHandleImpl(const TIDString& fxID, const char* 
 	}
 	return 0;
 }
-
+// Wraps an existing FX group in a persistent handle and watches its owner.
 TFXHandle* IFXHandleManager::SpawnHandleImpl(IFXGroup* pGroup, IObject* pOwner) // FUNCTION: SHH 0x1072c380
 {
 	TFXHandle* pHandle = AllocateHandle();
@@ -613,7 +613,7 @@ TFXHandle* IFXHandleManager::SpawnHandleImpl(IFXGroup* pGroup, IObject* pOwner) 
 	}
 	return 0;
 }
-
+// Tells the effect to finish, and frees its handle at once if forced or if the game is shutting down.
 void IFXHandleManager::ReleaseHandleImpl(TFXHandle*& pFX, bool forceRelease) // FUNCTION: SHH 0x1072c4d0
 {
 	if (!pFX)
@@ -634,7 +634,7 @@ void IFXHandleManager::ReleaseHandleImpl(TFXHandle*& pFX, bool forceRelease) // 
 	}
 	pFX = 0;
 }
-
+// Frees every handle of one owner. Ignores owner ID 0, which marks effects without an owner.
 void IFXHandleManager::ReleaseOwnedHandlesImpl(int ownerId) // FUNCTION: SHH 0x1072c570
 {
 	if (!ownerId)
@@ -650,7 +650,7 @@ void IFXHandleManager::ReleaseOwnedHandlesImpl(int ownerId) // FUNCTION: SHH 0x1
 		}
 	}
 }
-
+// Takes a handle from the pool and gives it a new ID. Aborts the game if all 700 are in use.
 TFXHandle* IFXHandleManager::AllocateHandle() // FUNCTION: SHH 0x1072c5f0
 {
 	TFXHandle* pHandle = m_fxHandlePool.Alloc();
@@ -665,7 +665,7 @@ TFXHandle* IFXHandleManager::AllocateHandle() // FUNCTION: SHH 0x1072c5f0
 	m_activeFXTable.Insert(pHandle->m_id, pHandle);
 	return pHandle;
 }
-
+// Deletes the effect and returns its handle to the pool. Ignores a handle that is not active.
 void IFXHandleManager::FreeHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072c710
 {
 	if (pHandle->m_state == FX_STATE_ACTIVE)
@@ -676,7 +676,7 @@ void IFXHandleManager::FreeHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072c71
 		m_fxHandlePool.Free(pHandle);
 	}
 }
-
+// Loads an effect in advance. Returns false for an unknown ID, with a warning outside the editor.
 bool IFXHandleManager::PreCacheEffect(const TIDString& fxID) // FUNCTION: SHH 0x1072c7a0
 {
 	if (fxID.IsEmpty())
@@ -697,20 +697,20 @@ bool IFXHandleManager::PreCacheEffect(const TIDString& fxID) // FUNCTION: SHH 0x
 	IStandard->base.pIF->pRes->Pop_DepartmentWarningCategory();
 	return result;
 }
-
+// Loads an effect in advance from its group file. Returns false without a file name or if it fails.
 bool IFXHandleManager::PreCacheEffectByFile(const char* groupFile) // FUNCTION: SHH 0x1072c910
 {
 	if (!groupFile || !StrLen(groupFile))
 		return false;
 	return IFXGroup::PreCache(groupFile, TIDString(groupFile));
 }
-
+// Returns the table of effect IDs, and loads it first if needed.
 const TFXIDStringTable* IFXHandleManager::GetStringTable() // FUNCTION: SHH 0x1072c9a0
 {
 	LoadStringTable();
 	return m_pIDTable;
 }
-
+// Loads the table of effect IDs, unless that was done before.
 void IFXHandleManager::LoadStringTable() // FUNCTION: SHH 0x1072c9b0
 {
 	if (!m_pIDTable)
@@ -718,7 +718,7 @@ void IFXHandleManager::LoadStringTable() // FUNCTION: SHH 0x1072c9b0
 		m_pIDTable = new TFXIDStringTable;
 	}
 }
-
+// When a map unloads, logs the effects that were not released and resets every handle and pool.
 void IFXHandleManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x1072ca30
 {
 	if (eEvent != IObject::MAPEVENT_Unload)

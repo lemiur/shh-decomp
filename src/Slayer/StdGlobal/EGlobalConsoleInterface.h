@@ -107,7 +107,7 @@ enum DBGWFLAG
 extern TConsoleInterface* g_lpConsole;
 TConsoleInterface* CreateConsole();
 void DestroyConsole(TConsoleInterface* console);
-
+// A command that can be run from the console, with its usage text and description.
 struct TConsoleCommand
 {
 protected:
@@ -119,7 +119,7 @@ public:
 	virtual const char* GetDescription() const = 0;
 	virtual void GetCompletions(char* lpszCmd, TArray<TString>* lpdMatches) {}
 };
-
+// Base class of the debug readouts that are shown in their own window of the console.
 struct TConsoleDebugDisplay : public TRTTI
 {
 	typedef TRTTI Parent;
@@ -144,54 +144,54 @@ struct TConsoleDebugDisplay : public TRTTI
 	virtual void DrawDebugInfo(const TRectangle& rc, const TVector2& origin);
 	virtual void PostRender() {} // FUNCTION: SHH 0x1011bbc0
 };
-
+// Returns the type information of this class, for checked casts at run time.
 inline TTypeInfoPrim TConsoleDebugDisplay::GetRTTI()
 {
 	return TTypeInfoPrim("TConsoleDebugDisplay", sizeof("TConsoleDebugDisplay"), 0);
 }
-
+// Returns the type information of the object's actual class.
 inline TTypeInfoPrim TConsoleDebugDisplay::GetTypeInfo() const // FUNCTION: SHH 0x10197330
 {
 	return GetRTTI();
 }
-
+// Returns true if the object is of the given type or is derived from it.
 inline bool TConsoleDebugDisplay::IsTypeOf(TTypeInfoPrim aTypeInfo) const
 {
 	return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo);
 }
-
+// Returns the type information of the base class, TRTTI.
 inline TTypeInfoPrim TConsoleDebugDisplay::GetParentTypeInfo() const // FUNCTION: SHH 0x10197360
 {
 	return Parent::GetRTTI();
 }
-
+// Returns the name of this class.
 inline const char* TConsoleDebugDisplay::GetRTTIName()
 {
 	return "TConsoleDebugDisplay";
 }
-
+// Returns the name of the object's actual class.
 inline const char* TConsoleDebugDisplay::GetTypeName() // FUNCTION: SHH 0x10197390
 {
 	return GetRTTIName();
 }
-
+// Nothing to release beyond the members.
 inline TConsoleDebugDisplay::~TConsoleDebugDisplay() // FUNCTION: SHH 0x10197e10
 {
 }
-
+// Called when the readout's window is shown; does nothing unless a subclass overrides it.
 inline void TConsoleDebugDisplay::Show() // FUNCTION: SHH 0x101973b0
 {
 }
-
+// Called when the readout's window is hidden; does nothing unless a subclass overrides it.
 inline void TConsoleDebugDisplay::Hide() // FUNCTION: SHH 0x101973c0
 {
 }
-
+// Returns whether the visible window may be drawn right now; always true unless overridden.
 inline bool TConsoleDebugDisplay::CanDisplay() // FUNCTION: SHH 0x101973d0
 {
 	return true;
 }
-
+// Draws nothing; each readout overrides it to draw its text and graphics into the given rectangle.
 inline void TConsoleDebugDisplay::DrawDebugInfo(const TRectangle&, const TVector2&) // FUNCTION: SHH 0x101973e0
 {
 }

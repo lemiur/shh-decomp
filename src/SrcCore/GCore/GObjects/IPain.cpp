@@ -20,7 +20,7 @@ static const char* s_pDamageModeDesc[] =
 
 // macro expansion (lines 28-28): IPain::GetClassScriptDef, IPain::GetScriptDef, IPain::GetScriptSize, IPain::GetScriptName, IPain::GetSingleton
 INSTANCE_IMPLEMENT(IPain, IEntity) // FUNCTION: SHH 0x104d4ca0 // FUNCTION: SHH 0x104d4cb0 // FUNCTION: SHH 0x104d4cc0 // FUNCTION: SHH 0x104d4cd0 // FUNCTION: SHH 0x104d4ce0
-
+// Starts as an enabled box that steadily hurts the player, but not enemies, by 50 points per second.
 IPain::IPain() // FUNCTION: SHH 0x104d4d20
 	: m_AffectsTargetOnTrigger(false)
 	, m_pTargetOnTrigger(0)
@@ -45,11 +45,11 @@ IPain::IPain() // FUNCTION: SHH 0x104d4d20
 	m_alreadyTriggered = false;
 	m_bound.m_type = TCollisionBound::CB_BOX;
 }
-
+// Nothing to release beyond the members.
 IPain::~IPain() // FUNCTION: SHH 0x104d4f20
 {
 }
-
+// Creates the volume that detects characters. A player spawn point as target stands for the player.
 bool IPain::Init() // FUNCTION: SHH 0x104d4fa0
 {
 	m_bound.Init(this, PHYSICS_CLASS_ALL_CHARACTERS_TRIGGER, TVector(0.0f, 0.0f, 0.0f));
@@ -61,12 +61,12 @@ bool IPain::Init() // FUNCTION: SHH 0x104d4fa0
 
 	return true;
 }
-
+// Returns whether the zone is active, that is, enabled and not hidden.
 bool IPain::InitModifyNetworkOn() // FUNCTION: SHH 0x104d50d0
 {
 	return m_enabled && !Ghosted();
 }
-
+// Turns off the zone's collision if it starts out disabled.
 void IPain::InitInLevel() // FUNCTION: SHH 0x104d5120
 {
 	IObject::InitInLevel();
@@ -105,8 +105,8 @@ void IPain::InitInLevel() // FUNCTION: SHH 0x104d5120
 
 
 
-
-
+// Exposes the volume, who is affected, the damage mode and amount, the attack type, and what is triggered when
+// pain starts. It can also be set up to hurt one fixed target when triggered.
 void IPain::Prop_Serialize() // FUNCTION: SHH 0x104d5160
 {
 	Parent::Prop_Serialize();
@@ -127,13 +127,13 @@ void IPain::Prop_Serialize() // FUNCTION: SHH 0x104d5160
 	GetClassScriptDef()->Prop_AddBool("Affects Target On Trigger", m_AffectsTargetOnTrigger, 0)->SetHelpText("If true when the IPain is triggered it will start affecting the target.");
 	GetClassScriptDef()->Prop_AddInstPtr("Target On Trigger", m_pTargetOnTrigger, 0)->SetHelpText("When the IPain is triggered this target will be affected. Set to IPointSpawnPlayer for the player.");
 }
-
+// Names the environmental attack type, which characters use to choose their hit reaction.
 bool IPain::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x104d5530
 {
 	dList.Add(TEnvironmentalAttackProperty::GetEnvAttackTypeName(m_aAttackType.m_nType));
 	return true;
 }
-
+// Hurts the characters inside: steadily, by timed attacks, or once. Threat mode does no damage.
 void IPain::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104d55a0
 {
 	Parent::Tick(params);
@@ -223,7 +223,7 @@ void IPain::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104d55a0
 		}
 	}
 }
-
+// Starts hurting the fixed target if there is one; otherwise turns the zone on, or off if it toggles.
 void IPain::Trigger() // FUNCTION: SHH 0x104d5e80
 {
 	if (TGO::RunningEditor())
@@ -243,7 +243,7 @@ void IPain::Trigger() // FUNCTION: SHH 0x104d5e80
 	else if (!m_enabled || m_triggerToggles)
 		SetState(!m_enabled);
 }
-
+// Turns the zone off and stops hurting the fixed target, if there is one.
 void IPain::UnTrigger() // FUNCTION: SHH 0x104d5f60
 {
 	if (TGO::RunningEditor())
@@ -259,31 +259,31 @@ void IPain::UnTrigger() // FUNCTION: SHH 0x104d5f60
 	if (m_enabled)
 		SetState(false);
 }
-
+// Turns the zone on or off, along with its collision unless it is hidden.
 void IPain::SetState(bool bState) // FUNCTION: SHH 0x104d5ff0
 {
 	m_enabled = bState;
 	if (!Ghosted())
 		GetPhysics()->EnableAllCollision(m_enabled);
 }
-
+// Hides the zone and stops it from detecting characters.
 void IPain::Ghost() // FUNCTION: SHH 0x104d6040
 {
 	IObject::Ghost();
 	GetPhysics()->EnableAllCollision(false);
 }
-
+// Brings the zone back; it detects characters again only if it is enabled.
 void IPain::UnGhost() // FUNCTION: SHH 0x104d6070
 {
 	IObject::UnGhost();
 	SetState(m_enabled);
 }
-
+// Adds nothing to the base object's deletion.
 void IPain::Event_Delete() // FUNCTION: SHH 0x104d60a0
 {
 	IObject::Event_Delete();
 }
-
+// Starts hurting a character that enters, unless it is ignored or in a cinematic. May fire a trigger.
 void IPain::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104d60c0
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(params.m_pObject);
@@ -324,7 +324,7 @@ void IPain::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104
 	data.m_handle = params.m_handle;
 	m_dDamaging.Add(data);
 }
-
+// Stops hurting an object that leaves the zone. Does nothing in instant attack mode.
 void IPain::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x104d6300
 {
 	if (m_damageMode == DAMAGEMODE_INSTANTATTACK)
@@ -339,7 +339,7 @@ void IPain::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0
 		}
 	}
 }
-
+// Draws the zone's volume in the editor, with lines to the ignored characters and the fixed target.
 void IPain::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104d63b0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -348,7 +348,7 @@ void IPain::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: 
 		dList.Add(new TInstRenderDataLink(this, m_dpAllowedCharacters[i], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
 	dList.Add(new TInstRenderDataLink(this, m_pTargetOnTrigger, TRGB(0.8f, 0.8f, 0.0f), true, 1.0f, false));
 }
-
+// Returns whether the zone hurts this object, from the ignore list and the player and enemy settings.
 bool IPain::Affects(IObject* pObject) // FUNCTION: SHH 0x104d66c0
 {
 	for (int i = 0; i < m_dpAllowedCharacters.Length(); i++)
@@ -366,7 +366,7 @@ bool IPain::Affects(IObject* pObject) // FUNCTION: SHH 0x104d66c0
 		return m_affectsEnemies;
 	}
 }
-
+// Always returns 1, for full damage, even if the Multisample option is on.
 float IPain::Multisample(IObject* pObject, int handle) // FUNCTION: SHH 0x104d6770
 {
 	// Both retail paths use full damage.

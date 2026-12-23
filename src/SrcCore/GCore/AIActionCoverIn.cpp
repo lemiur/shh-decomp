@@ -27,17 +27,17 @@
 
 
 
-
+// Creates the action that takes cover at a hint; its effect is set in InitAction().
 TAIActionCoverIn::TAIActionCoverIn() // FUNCTION: SHH 0x1067a150
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionCoverIn::~TAIActionCoverIn() // FUNCTION: SHH 0x1067a170
 {
 
 }
-
+// Offers this action to the planner as the way to get into cover.
 void TAIActionCoverIn::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067a190
 {
 	Parent::InitAction(pActionRecord);
@@ -50,7 +50,7 @@ void TAIActionCoverIn::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION
 
 }
 
-
+// Allows taking cover only while the AI stands at a hint that is still tactically valid.
 bool TAIActionCoverIn::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067a1c0
 {
 
@@ -102,7 +102,7 @@ bool TAIActionCoverIn::ValidateContextPreconditions(TAI* pAI, TAIWorldState& wor
 	return true;
 
 }
-
+// Adds no preconditions of its own.
 bool TAIActionCoverIn::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal, EAIWorldStatePropKey* pFailedWSK) // FUNCTION: SHH 0x1067a210
 {
 	if (!Parent::ValidateWSPreconditions(pAI, worldStateCur, worldStateGoal, pFailedWSK))
@@ -116,7 +116,7 @@ bool TAIActionCoverIn::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldSta
 
 
 }
-
+// Tells the character's script that the action starts, then enters the sequence state for the animation.
 void TAIActionCoverIn::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067a250
 {
 	Parent::ActivateAction(pAI, worldStateGoal);
@@ -131,13 +131,13 @@ void TAIActionCoverIn::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) /
 
 
 }
-
+// Only does the standard end of an action.
 void TAIActionCoverIn::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067a280
 {
 	Parent::DeactivateAction(pAI);
 }
 
-
+// Returns true once the animation sequence is complete.
 bool TAIActionCoverIn::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067a2a0
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);
@@ -150,7 +150,7 @@ bool TAIActionCoverIn::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067a2a0
 
 
 }
-
+// Adds no conditions of its own that could stop a character on its way into cover.
 bool TAIActionCoverIn::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067a2e0
 {
 	if (!Parent::ValidateAction(pAI))
@@ -160,7 +160,7 @@ bool TAIActionCoverIn::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067a2e0
 
 
 }
-
+// Records in the AI's world state that it is now in cover.
 void TAIActionCoverIn::ApplyContextEffect(TAI* pAI, TAIWorldState* pWorldStateCur, TAIWorldState* pWorldStateGoal) // FUNCTION: SHH 0x1067a310
 {
 	ApplyWSEffect(pAI, pWorldStateCur, pWorldStateGoal);

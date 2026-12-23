@@ -27,15 +27,15 @@
 
 
 
-
-
+// Takes damage off the hit points, which may drop below 0. Ignored on a multiplayer client, where the server
+// decides.
 void TGHealth::Damage(const TGDamage& aGDamage) // FUNCTION: SHH 0x1021dfe0
 {
 	if (TGO::MPDedicatedClient())
 		return;
 	current -= aGDamage.damage;
 }
-
+// Same, for a plain amount of damage.
 void TGHealth::Damage(float rDamage) // FUNCTION: SHH 0x1021e020
 {
 	if (TGO::MPDedicatedClient())
@@ -43,7 +43,7 @@ void TGHealth::Damage(float rDamage) // FUNCTION: SHH 0x1021e020
 	current -= rDamage;
 }
 
-
+// Exposes the current hit points to the editor, from 0 to 100000.
 void TGHealth::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1021e060
 { pPropertySystem->Prop_AddFlt("Hit Points", current, 0, 0.0f, 100000.0f); }
 
@@ -78,30 +78,30 @@ void TGHealth::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH
 
 
 
-
+// Starts as an empty white text.
 TColorString::TColorString() // FUNCTION: SHH 0x1021e0a0
 {
 	m_color = g_colorWhite;
 }
-
+// Makes a white text from a plain string.
 TColorString::TColorString(const char* s) // FUNCTION: SHH 0x1021e0e0
 {
 	m_color = g_colorWhite;
 	m_string.Set(s);
 }
-
+// Makes a white text.
 TColorString::TColorString(const TString& s) // FUNCTION: SHH 0x1021e170
 {
 	m_color = g_colorWhite;
 	m_string = s;
 }
-
+// Makes a text in the given color.
 TColorString::TColorString(const TRGBA color, const TString& s) // FUNCTION: SHH 0x1021e1f0
 {
 	m_color = color;
 	m_string = s;
 }
-
+// Makes a text in the given color from a plain string.
 TColorString::TColorString(const TRGBA color, const char* s) // FUNCTION: SHH 0x1021e270
 {
 	m_color = color;
@@ -274,7 +274,7 @@ TColorString::TColorString(const TRGBA color, const char* s) // FUNCTION: SHH 0x
 
 
 
-
+// Starts with default sizes but no shape. Pick a type and call Init() before the bound can detect anything.
 TCollisionBound::TCollisionBound() // FUNCTION: SHH 0x1021e2f0
 {
 	m_radius = 16.0f;
@@ -315,8 +315,8 @@ void TCollisionBound::Init(IObject* owner, PHYSICS_CLASS myClass, const TVector&
 
 
 
-
-
+// Gives the bound's collision class to its physics phantom again. A changed size is not passed on. Returns
+// false if there is no phantom.
 bool TCollisionBound::Update() // FUNCTION: SHH 0x1021e720
 {
 	if (!m_handle)
@@ -330,7 +330,7 @@ bool TCollisionBound::Update() // FUNCTION: SHH 0x1021e720
 	}
 	return true;
 }
-
+// Exposes the shape of the bound (none, cylinder, sphere or box) and its sizes to the editor.
 void TCollisionBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1021e790 // Verify the bounds list and SlayEd property type.
 {	pScriptDef->Prop_AddFlt("Radius", m_radius, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
 	pScriptDef->Prop_AddFlt("Height", m_height, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
@@ -358,7 +358,7 @@ struct TInstRenderDataCollisionBoundHandler : public TInstRenderDataHandler
 
 	TCollisionBound* m_pCollisionBound;
 };
-
+// Gives the editor the outline of the bound and the handles that change its size.
 void TCollisionBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int nRenderFilter) // FUNCTION: SHH 0x1021e8c0
 {
 	dList.Add(new TInstRenderDataCollisionBoundHandler(this));
@@ -393,7 +393,7 @@ void TCollisionBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsi
 	}
 	}
 }
-
+// Returns whether a world position lies inside the bound. False before Init() has set the owner.
 bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // FUNCTION: SHH 0x1021edb0 // Verify the transformed-vector copy.
 {	if (m_pOwner)
 	{
@@ -405,8 +405,8 @@ bool TCollisionBound::ContainsWorldPoint(const TVector& v) const // FUNCTION: SH
 }
 
 
-
-
+// Returns whether a point in the owner's space lies inside the bound. A cylinder and a box stand on the origin,
+// a sphere is centered on it. A bound without a shape contains nothing.
 bool TCollisionBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1021ee40
 {	switch (m_type)
 	{
@@ -426,8 +426,8 @@ bool TCollisionBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1
 	return false;
 }
 
-
-
+// Grows the radius of a cylinder or sphere by units, or the length and width of a box by half of that. The
+// height stays the same. Negative units shrink the bound.
 void TCollisionBound::Resize(float units) // FUNCTION: SHH 0x1021f020 // Verify the switch and floating-point evaluation.
 {	switch (m_type)
 	{
@@ -447,8 +447,8 @@ void TCollisionBound::Resize(float units) // FUNCTION: SHH 0x1021f020 // Verify 
 
 
 
-
-
+// Exposes the kinds of things to collide with as check boxes: scene, static objects, moving brushes,
+// characters, pickups and the offensive and defensive character capsules.
 void CollisionClass::Prop_Serialize(TScriptDef* pScriptDef, unsigned int& flags) // FUNCTION: SHH 0x1021f0c0 // Verify the flag setters and property help text.
 {	pScriptDef->Prop_AddFlg_Begin_("Collision Flags", flags, 0, __FILE__, __LINE__);
 	pScriptDef->Prop_AddFlgBit("Scene", flags, 0, SCENE)->SetHelpText("Static scene geometry");
@@ -463,20 +463,20 @@ void CollisionClass::Prop_Serialize(TScriptDef* pScriptDef, unsigned int& flags)
 
 
 
-
+// Starts with nothing to ignore. maxItems limits the class list and the instance list separately.
 TIgnoreList::TIgnoreList(int maxItems) // FUNCTION: SHH 0x1021f210
 	: m_maxItems(maxItems) {}
 
-
+// Same, but limits the editor's choice to the types in runtimeIDList.
 TIgnoreList::TIgnoreList(const TArray<TTypeInfoPrim>& runtimeIDList, int maxItems) // FUNCTION: SHH 0x1021f280
 	: m_maxItems(maxItems), m_runtimeIDList(runtimeIDList) {}
-
+// Exposes the classes and the single objects to ignore to the editor.
 void TIgnoreList::Prop_Serialize(TScriptDef* scriptDef) // FUNCTION: SHH 0x1021f2f0 // Verify the list overload and max-item conversion.
 {	scriptDef->Prop_AddClassList("Ignore Classes", m_ignoreClasses, m_maxItems, 0, m_runtimeIDList);
 	scriptDef->Prop_AddInstPtrList("Ignore Instances", m_ignoreInstances, m_maxItems, 0, m_runtimeIDList);
 }
 
-
+// Returns true if the object is on the list or its class is. Derived classes are not covered.
 bool TIgnoreList::Ignores(IObject* obj) const // FUNCTION: SHH 0x1021f370
 {
 	for (int i = 0; i < m_ignoreInstances.Length(); ++i)
@@ -488,7 +488,7 @@ bool TIgnoreList::Ignores(IObject* obj) const // FUNCTION: SHH 0x1021f370
 }
 
 
-
+// Returns the number of entries, classes and single objects together.
 int TIgnoreList::Length() const // FUNCTION: SHH 0x1021f440
 {
 	return m_ignoreInstances.Length() + m_ignoreClasses.Length();
@@ -505,8 +505,8 @@ int TIgnoreList::Length() const // FUNCTION: SHH 0x1021f440
 
 
 
-
-
+// Builds the outline of a collision bound and the handles for dragging its size in the editor: radius and
+// height for a cylinder, radius for a sphere, and length, height and width for a box.
 inline TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandler(TCollisionBound* pCollisionBound) // FUNCTION: SHH 0x1021ff90
 	: m_pCollisionBound(pCollisionBound)
 {
@@ -560,7 +560,7 @@ inline TInstRenderDataCollisionBoundHandler::TInstRenderDataCollisionBoundHandle
 		break;
 	}
 }
-
+// Changes the bound's size to follow the handle that was dragged, with a minimum of 1. Always returns true.
 inline bool TInstRenderDataCollisionBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x102217f0
 {
 	switch (m_pCollisionBound->m_type)

@@ -8,14 +8,14 @@ TRndSimpleWorldAgent::TRndSimpleWorldAgent() // FUNCTION: SHH 0x11138eb0
 	InitLists(1, 0, 1);
 }
 // path: Slayer\Engine\eGraphics\scene\RndSimpleWorldAgent.cpp
-
+// Nothing to release beyond the agents it contains.
 TRndSimpleWorldAgent::~TRndSimpleWorldAgent() // FUNCTION: SHH 0x11138f50
 {
 }
 
 
-
-
+// Draws the objects of the input list once for every camera in that list. Unlike the full world agent, it only
+// considers the objects it was given, and sorts them into opaque, translucent and fading ones.
 void TRndSimpleWorldAgent::Execute() // FUNCTION: SHH 0x11138fe0
 {
 	TRndSceneLink* camera = m_pInputLists[0]->m_cameraList.GetHead();

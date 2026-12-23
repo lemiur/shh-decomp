@@ -50,7 +50,7 @@ enum { HAVOK_ALIGNMENT = 16, HAVOK_OUTPUT_BUFFER = 2048 };
 
 
 
-
+// Allocates memory for Havok from the engine's allocator. Installed as hkSystemMalloc.
 void* HavokSystemMallocOverride(int size, int align) // FUNCTION: SHH 0x108b5550
 {
 	void* p;
@@ -58,7 +58,7 @@ void* HavokSystemMallocOverride(int size, int align) // FUNCTION: SHH 0x108b5550
 	return p;
 }
 
-
+// Returns Havok's memory to the engine's allocator; 0 is ignored. Installed as hkSystemFree.
 void HavokSystemFreeOverride(void* p) // FUNCTION: SHH 0x108b5580
 {
 	if (p)
@@ -111,37 +111,37 @@ void HavokSystemFreeOverride(void* p) // FUNCTION: SHH 0x108b5580
 
 
 
-
+// Not supported: asserts and returns 0. Havok gets its memory through the chunk functions instead.
 inline void* THavokMemoryManager::allocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6f50
 {
 	ASSERT(0);
 	return 0;
 }
-
+// Asserts, because there can't be a runtime block to free.
 inline void THavokMemoryManager::deallocateRuntimeBlock(void* p, int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6fa0
 {
 	ASSERT(0);
 }
-
+// Asserts, because memory can't be reserved in advance.
 inline void THavokMemoryManager::preAllocateRuntimeBlock(int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6ff0
 {
 	ASSERT(0);
 }
-
+// Asserts, because the manager does not take memory from outside.
 inline void THavokMemoryManager::provideRuntimeBlock(void* p, int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b7040
 {
 	ASSERT(0);
 }
-
+// Asserts, because the manager has no runtime blocks.
 inline void THavokMemoryManager::freeRuntimeBlocks() // FUNCTION: SHH 0x108b7090
 {
 	ASSERT(0);
 }
-
+// Prints nothing.
 inline void THavokMemoryManager::printStatistics(hkOstream* stream) // FUNCTION: SHH 0x108b70e0
 {
 }
-
+// Does nothing: stats keeps the values it had, so Havok's memory use is never reported.
 inline void THavokMemoryManager::calculateStatistics(hkMemoryStatistics& stats) // FUNCTION: SHH 0x108b70f0
 {
 }
@@ -149,7 +149,7 @@ inline void THavokMemoryManager::calculateStatistics(hkMemoryStatistics& stats) 
 
 
 
-
+// Allocates nblocks separate blocks of nbytes each, all aligned to 16 bytes.
 inline void THavokMemoryManager::allocateChunkBatch(void** blocksOut, int nblocks, int nbytes) // FUNCTION: SHH 0x108b6e40
 {
 	for (int i = 0; i < nblocks; ++i)
@@ -164,7 +164,7 @@ inline void* THavokMemoryManager::allocateChunk(int nbytes, HK_MEMORY_CLASS cl) 
 	return HavokSystemMallocOverride(nbytes, HAVOK_ALIGNMENT);
 }
 
-
+// Returns one block to the engine's allocator.
 inline void THavokMemoryManager::deallocateChunk(void* p, int nbytes, HK_MEMORY_CLASS cl) // FUNCTION: SHH 0x108b6f30
 {
 	HavokSystemFreeOverride(p);
@@ -199,7 +199,7 @@ inline void THavokMemoryManager::deallocateChunk(void* p, int nbytes, HK_MEMORY_
 
 
 
-
+// Does nothing.
 void CheckMemoryHealth() // FUNCTION: SHH 0x108b55a0
 {
 }
@@ -209,7 +209,7 @@ void CheckMemoryHealth() // FUNCTION: SHH 0x108b55a0
 
 
 
-
+// Logs a message from Havok with the prefix "HAVOK: ". str is the format, and vargs its only argument.
 void HavokOutput(const char* str, void* vargs) // FUNCTION: SHH 0x108b55b0
 {
 	char buffer[HAVOK_OUTPUT_BUFFER];
@@ -222,13 +222,13 @@ void HavokOutput(const char* str, void* vargs) // FUNCTION: SHH 0x108b55b0
 	sprintf(buffer + StrLen(buffer), str, vargs);
 	LOG_HAVOK_MESSAGE(buffer)
 }
-
+// Has no effect, because the low memory listener that would keep the callback is never created.
 void SetLowMemoryCallback(void (*callback)()) // FUNCTION: SHH 0x108b56b0
 {
 	if (g_pHavokLowMemoryListener)
 		g_pHavokLowMemoryListener->m_pLowMemCallback = callback;
 }
-
+// Releases the memory that Havok keeps cached, when a map is unloaded.
 void OnMapUnload() // FUNCTION: SHH 0x108b56d0
 {
 	if (g_pHavokThreadMemory)
@@ -241,9 +241,9 @@ void OnMapUnload() // FUNCTION: SHH 0x108b56d0
 
 
 
-
-
-
+// Starts up Havok: sends its memory requests to the engine's allocator, gives the calling thread a stack area
+// of 768 KB for Havok's calculations, and installs the engine's error handler with two message IDs disabled.
+// Aborts the game on failure.
 void InitializeBaseSystem() // FUNCTION: SHH 0x108b5710
 {
 	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);
@@ -328,7 +328,7 @@ void InitializeBaseSystem() // FUNCTION: SHH 0x108b5710
 
 
 
-
+// Always returns 0, because calculateStatistics() of the memory manager is empty.
 unsigned int GetTotalMemInUse() // FUNCTION: SHH 0x108b5930
 {
 	if (g_pHavokMemoryManager)
@@ -356,8 +356,8 @@ unsigned int GetTotalMemInUse() // FUNCTION: SHH 0x108b5930
 
 
 
-
-
+// Fills in Havok's memory statistics and logs them if bLog is set. All numbers are 0, because
+// calculateStatistics() of the memory manager is empty and there is no fixed memory pool.
 void GetFixedMemoryStats(TPhysicsMemoryStats& memStats, bool bLog) // FUNCTION: SHH 0x108b5980
 {
 	if (g_pHavokMemoryManager)
@@ -454,7 +454,7 @@ void GetFixedMemoryStats(TPhysicsMemoryStats& memStats, bool bLog) // FUNCTION: 
 
 
 
-
+// Shuts Havok down and frees its stack area and memory objects.
 void ReleaseBaseSystem() // FUNCTION: SHH 0x108b5ac0
 {
 	hkThreadMemory::getInstancePtr()->setStackArea(0, 0);
@@ -495,8 +495,8 @@ void ReleaseBaseSystem() // FUNCTION: SHH 0x108b5ac0
 
 
 
-
-
+// Shows a coordinate system as three arrows in Havok's debug display: the first axis red, the second green, the
+// third blue.
 void DebugDisplayCoordSystem(const hkMatrix3& coordsys, const hkVector4& pos) // FUNCTION: SHH 0x108b5bd0
 {
 	hkVector4 right, up, dir;
@@ -506,7 +506,7 @@ void DebugDisplayCoordSystem(const hkMatrix3& coordsys, const hkVector4& pos) //
 	hkDebugDisplay::getInstance().displayArrow(pos, dir, 0xff0000ff, 0); }
 
 
-
+// Logs a message from Havok's error handling. str is the format, and vargs its only argument.
 void DebugOutput(const char* str, void* vargs) // FUNCTION: SHH 0x108b5c50
 {
 	char buffer[HAVOK_OUTPUT_BUFFER];
@@ -519,7 +519,7 @@ void DebugOutput(const char* str, void* vargs) // FUNCTION: SHH 0x108b5c50
 
 
 
-
+// Does nothing; the mark is not stored.
 void SetAllocationMark(int eMark) // FUNCTION: SHH 0x108b5ce0
 {
 }
@@ -531,7 +531,7 @@ void SetAllocationMark(int eMark) // FUNCTION: SHH 0x108b5ce0
 
 
 
-
+// Does nothing, as there is never a mark to clear.
 void ClearAllocationMark() // FUNCTION: SHH 0x108b5cf0
 {
 }
@@ -550,11 +550,11 @@ void ClearAllocationMark() // FUNCTION: SHH 0x108b5cf0
 
 
 
-
+// Starts as Havok's default error handler, with DebugOutput() for its text.
 TErrorHandler::TErrorHandler() : hkDefaultError(DebugOutput, 0) {} // FUNCTION: SHH 0x108b5d00
 
-
-
+// Passes Havok messages on to the engine, even for a disabled ID: warnings are logged, asserts raise an engine
+// assert and errors abort the game. The other kinds go to the default handler of Havok.
 int TErrorHandler::message(hkError::Message msg, int id, const char* description, const char* file, int line) // FUNCTION: SHH 0x108b5d30
 {
 	char hexId[12];
@@ -643,15 +643,15 @@ inline void hkMatrix3::getCols(hkVector4& r0, hkVector4& r1, hkVector4& r2) cons
 // FUNCTION: SHH 0x108b7200 ??$InstantiateHavokClass@UTErrorHandler@physics@@@factory@physics@@YAPAUTErrorHandler@1@XZ
 // FUNCTION: SHH 0x108b72b0 ?releaseMemory@?$hkArray@H@@IAEXXZ
 
-
+// Does nothing; hkDefaultError is the class that keeps track of sections.
 inline void hkError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x108b6410
 {
 }
-
+// Does nothing, like sectionBegin().
 inline void hkError::sectionEnd() // FUNCTION: SHH 0x108b6420
 {
 }
-
+// Switches messages with this ID on or off.
 inline void hkDefaultError::setEnabled(int id, hkBool enabled) // FUNCTION: SHH 0x108b6430
 {
 	if (enabled)
@@ -663,22 +663,22 @@ inline void hkDefaultError::setEnabled(int id, hkBool enabled) // FUNCTION: SHH 
 		m_disabledAssertIds.insert(id, 1);
 	}
 }
-
+// Returns true unless messages with this ID were switched off.
 inline hkBool hkDefaultError::isEnabled(int id) // FUNCTION: SHH 0x108b6480
 {
 	return m_disabledAssertIds.getWithDefault(id, 0) == 0;
 }
-
+// Switches all messages back on.
 inline void hkDefaultError::enableAll() // FUNCTION: SHH 0x108b64c0
 {
 	m_disabledAssertIds.clear();
 }
-
+// Begins a section. Messages without an ID of their own get the ID of the section.
 inline void hkDefaultError::sectionBegin(int id, const char* sectionName) // FUNCTION: SHH 0x108b68e0
 {
 	m_sectionIds.pushBack(id);
 }
-
+// Ends the section that was begun last.
 inline void hkDefaultError::sectionEnd() // FUNCTION: SHH 0x108b6910
 {
 	m_sectionIds.popBack();

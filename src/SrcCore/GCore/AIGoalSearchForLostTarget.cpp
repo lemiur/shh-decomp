@@ -33,12 +33,12 @@
 
 
 
-
+// Starts without a search point.
 TAIGoalSearchForLostTarget::TAIGoalSearchForLostTarget() // FUNCTION: SHH 0x1068a2a0
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalSearchForLostTarget::~TAIGoalSearchForLostTarget() // FUNCTION: SHH 0x1068a300
 {
 
@@ -50,8 +50,8 @@ TAIGoalSearchForLostTarget::~TAIGoalSearchForLostTarget() // FUNCTION: SHH 0x106
 
 
 
-
-
+// Relevant if the AI's weapon cannot see its target, the AI has no order, and there is a search hint to go to.
+// A search hint that the AI is already heading for is kept.
 void TAIGoalSearchForLostTarget::CalculateGoalRelevance() // FUNCTION: SHH 0x1068a360
 {
 
@@ -115,7 +115,7 @@ void TAIGoalSearchForLostTarget::CalculateGoalRelevance() // FUNCTION: SHH 0x106
 
 
 
-
+// Starts the goal without any setup beyond that of a hint goal.
 void TAIGoalSearchForLostTarget::ActivateGoal() // FUNCTION: SHH 0x1068a6d0
 {
 	Parent::ActivateGoal();
@@ -128,7 +128,7 @@ void TAIGoalSearchForLostTarget::ActivateGoal() // FUNCTION: SHH 0x1068a6d0
 
 
 
-
+// Ends the goal without any cleanup beyond that of a hint goal.
 void TAIGoalSearchForLostTarget::DeactivateGoal() // FUNCTION: SHH 0x1068a6f0
 {
 	Parent::DeactivateGoal();
@@ -140,8 +140,8 @@ void TAIGoalSearchForLostTarget::DeactivateGoal() // FUNCTION: SHH 0x1068a6f0
 
 
 
-
-
+// Returns the search hint closest to the target's known position that the AI can reach and may use, or NULL.
+// The hint used last is skipped.
 IAIHint* TAIGoalSearchForLostTarget::FindBestSearchHint() // FUNCTION: SHH 0x1068a710
 {
 
@@ -208,7 +208,7 @@ IAIHint* TAIGoalSearchForLostTarget::FindBestSearchHint() // FUNCTION: SHH 0x106
 
 
 
-
+// Asks for a new plan as soon as the AI's weapon can see the target.
 bool TAIGoalSearchForLostTarget::ReplanRequired() // FUNCTION: SHH 0x1068a930
 {
 	if (m_pAI->GetBrain()->Get_TargetVisibleFromWeapon())

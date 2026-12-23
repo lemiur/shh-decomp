@@ -21,8 +21,8 @@
 
 
 
-
-
+// Starts without a timeline, pitch gain and positioner; CreatePossessions() makes them. The cue ends by itself
+// when its last sound has finished.
 StdAudio::StdAudioCue::StdAudioCue() // FUNCTION: SHH 0x10c2ea60
 {
 	m_idPitchGain = 0;
@@ -39,7 +39,7 @@ StdAudio::StdAudioCue::~StdAudioCue() // FUNCTION: SHH 0x10c2eae0
 {
 	StdAudioCue::DeleteDependents();
 }
-
+// Creates the cue's timeline, pitch gain and positioner if missing, and sends the pitch gain to the positioner.
 StdAudio::SA_ERROR StdAudio::StdAudioCue::CreatePossessions() // FUNCTION: SHH 0x10c2eb40
 {
 	Mem_PushCategory("Cue possessions", MEMORYGROUP_AUDIO);
@@ -108,8 +108,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioCue::CreatePossessions() // FUNCTION: SHH 0
 
 
 
-
-
+// Turns the cue's use of the subwoofer (LFE) channel on or off. The positioner stores the setting, so the cue
+// is attached first if it has none; returns an error if that fails.
 StdAudio::SA_ERROR StdAudio::StdAudioCue::SetLowFrequencyEffectChannel(bool bIsLFE) // FUNCTION: SHH 0x10c2ee60
 {
 	if (!m_pPositioner && IsError(Attach()))
@@ -123,7 +123,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioCue::SetLowFrequencyEffectChannel(bool bIsL
 
 
 }
-
+// Returns true if the cue uses the subwoofer (LFE) channel. Attaches the cue first if it has no positioner.
 bool StdAudio::StdAudioCue::GetLowFrequencyEffectChannel() // FUNCTION: SHH 0x10c2eed0
 {
 	if (!m_pPositioner && IsError(Attach()))
@@ -138,7 +138,7 @@ bool StdAudio::StdAudioCue::GetLowFrequencyEffectChannel() // FUNCTION: SHH 0x10
 
 
 }
-
+// Deletes the items in the cue's timeline. The timeline, pitch gain and positioner themselves stay.
 StdAudio::SA_ERROR StdAudio::StdAudioCue::DeleteDependents() // FUNCTION: SHH 0x10c2ef30
 {
 	SA_ERROR error = SA_ERROR_CANNOT_LOCK;
@@ -161,8 +161,8 @@ void StdAudio::StdAudioCue::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 	f.XML_Attr("Positioner", m_idPositioner);
 }
 
-
-
+// Reads or writes the priority, the LFE channel and the properties of the pitch gain, positioner and timeline.
+// A default priority or LFE setting is left out when writing text.
 void StdAudio::StdAudioCue::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c2f010
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
@@ -199,8 +199,8 @@ void StdAudio::StdAudioCue::SerializeProperties(TXMLPropertyFormatter& f) // FUN
 
 
 
-
-
+// Applies the parameters from a configuration file: priority, LFE channel, pitch, volume and falloff curve.
+// Returns the size of the parameter block.
 long StdAudio::StdAudioCue::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c2f210
 {
 	const StdAudioConfigCueParams* pParams = reinterpret_cast<const StdAudioConfigCueParams*>(pProperties);
@@ -223,8 +223,8 @@ long StdAudio::StdAudioCue::SetProperties(const char* pProperties) // FUNCTION: 
 }
 
 
-
-
+// Fills in the parameters for a configuration file, with the byte order swapped if asked. Returns the size of
+// the parameter block.
 long StdAudio::StdAudioCue::GetProperties(char* pProperties, bool bSwapEndian) // FUNCTION: SHH 0x10c2f310
 {
 	StdAudioConfigCueParams* pParams = reinterpret_cast<StdAudioConfigCueParams*>(pProperties);
@@ -250,8 +250,8 @@ long StdAudio::StdAudioCue::GetProperties(char* pProperties, bool bSwapEndian) /
 
 
 
-
-
+// Looks up the cue's timeline, pitch gain and positioner by ID and attaches the cue, which it needs for
+// playing. Fails if one of them does not exist.
 StdAudio::SA_ERROR StdAudio::StdAudioCue::Attach() // FUNCTION: SHH 0x10c2f470
 {
 	m_pInternalTimeline = LockTurn<StdAudioTimeline>(m_idInternalTimeline);
@@ -278,8 +278,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioCue::Attach() // FUNCTION: SHH 0x10c2f470
 
 
 
-
-
+// Forgets the pointers to the cue's timeline, pitch gain and positioner and detaches the cue. The items
+// themselves stay alive.
 StdAudio::SA_ERROR StdAudio::StdAudioCue::Detach() // FUNCTION: SHH 0x10c2f5d0
 {
 	m_pInternalTimeline = 0;
@@ -288,32 +288,32 @@ StdAudio::SA_ERROR StdAudio::StdAudioCue::Detach() // FUNCTION: SHH 0x10c2f5d0
 	return StdAudioTimeline::Detach();
 }
 
-
+// Not implemented; changes nothing and returns a warning code.
 StdAudio::SA_ERROR StdAudio::StdAudioCue::Set3D(bool bIs3D) // FUNCTION: SHH 0x10c2f610
 {
 	return SA_WARNING_NOT_IMPLEMENTED;
 }
-
+// Always returns true; a cue can't be switched to 2D.
 bool StdAudio::StdAudioCue::Get3D() // FUNCTION: SHH 0x10c2f630
 {
 	return true;
 }
-
+// Returns the ID of the process that sets the cue's pitch and volume, or 0 if it does not exist yet.
 int StdAudio::StdAudioCue::GetPitchGain() // FUNCTION: SHH 0x10c2f640
 {
 	return m_idPitchGain;
 }
-
+// Returns the ID of the process that places the cue in the world, or 0 if it does not exist yet.
 int StdAudio::StdAudioCue::GetPositioner() // FUNCTION: SHH 0x10c2f660
 {
 	return m_idPositioner;
 }
-
+// Returns the ID of the timeline that holds the cue's sounds, or 0 if it does not exist yet.
 int StdAudio::StdAudioCue::GetInternalTimeline() // FUNCTION: SHH 0x10c2f680
 {
 	return m_idInternalTimeline;
 }
-
+// Moves the cue in the world. Returns an error if it has no positioner, for example after Detach().
 StdAudio::SA_ERROR StdAudio::StdAudioCue::SetPosition(const TVector& position) // FUNCTION: SHH 0x10c2f6a0
 {
 	if (!m_pPositioner)
@@ -321,7 +321,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioCue::SetPosition(const TVector& position) /
 	return m_pPositioner->SetPosition(position);
 }
 
-
+// Returns the cue's position in the world, or the origin if it has no positioner.
 TVector StdAudio::StdAudioCue::GetPosition() // FUNCTION: SHH 0x10c2f6e0
 {
 	if (!m_pPositioner)

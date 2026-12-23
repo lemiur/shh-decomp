@@ -26,14 +26,14 @@ void TRGB::SerializeShort(TArchive& aArchive) // FUNCTION: SHH 0x10c94710
 	aArchive << nColor;
 	Set(nColor);
 }
-
+// Reads or writes the color packed in 32 bits. Red comes out wrong, because the alpha byte is not masked out.
 void TRGB::SerializeLong(TArchive& aArchive) // FUNCTION: SHH 0x10c94800
 {
 	unsigned int nColor = ConvertToLong();
 	aArchive << nColor;
 	Set(nColor);
 }
-
+// Reads or writes the color as three bytes: red, green, blue. Values above 1 are written as 255.
 void TRGB::Serialize3Byte(TArchive& aArchive) // FUNCTION: SHH 0x10c94890
 {
 	unsigned char bR, bG, bB;
@@ -53,7 +53,7 @@ void TRGB::Serialize3Byte(TArchive& aArchive) // FUNCTION: SHH 0x10c94890
 		aArchive << bR << bG << bB;
 	}
 }
-
+// Converts an array of float colors to packed 8-bit colors, with SSE where the processor has it.
 // ORIGINAL-ASM: the SSE/MMX path is a hand-written __asm block (X360 skips lines 58-164); the C fallback beside it is compiled.
 void cvtColorSource(TColor* dstColors, TRGBA* srcColors, int ColorCount) // FUNCTION: SHH 0x10c94a30 // ORIGINAL-ASM: original PC inline __asm SSE/MMX color packer (checked <xmmintrin.h>/<mmintrin.h> under /O2 /Ob2: forces and esp,-16, allocates xmm0-xmm1, stores via movd reg+mov; retail keeps unaligned frame, xmm6-xmm7, direct movd/movq [mem],mm0, dec ecx, negative-offset loop; X360 skips lines 60-163); needs owner ruling on counting ORIGINAL-ASM functions
 {

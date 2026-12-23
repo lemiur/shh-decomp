@@ -2,7 +2,7 @@
 #define STDCONTAINERMANAGER_H
 
 #include "StdHash.h"
-
+// Base of containers that outlive a level and must let go of level heap memory when that heap is reset.
 struct TStdContainerManaged {
 	friend struct TStdContainerManager;
 	enum EManagedFlags {
@@ -82,7 +82,7 @@ protected:
 	void* AllocNode(); // stdcontainermanager.h:191
 	void FreeNode(THashNode* pNode); // stdcontainermanager.h:204
 }; // sizeof 0x18
-
+// Keeps the list of containers to call when the level heap comes into use and when it is reset.
 struct TStdContainerManager {
 	TStdContainerManager(); // stdcontainermanager.cpp:71
 	~TStdContainerManager(); // stdcontainermanager.cpp:76
@@ -184,29 +184,29 @@ public:
 
 
 
-
-
+// Replaces all flags of the container. A registered container is taken off the manager's list first, so it gets
+// no more heap callbacks until it registers again.
 inline void TStdContainerManaged::SetManagedFlags(unsigned short flags)
 {
 	if (m_eManagedFlags & (MANAGED_Registered | MANAGED_Ignore))
 		Managed_UnRegister();
 	m_eManagedFlags = flags;
 }
-
+// Returns the EManagedFlags bits of the container.
 inline unsigned short TStdContainerManaged::GetManagedFlags()
 {
 	return m_eManagedFlags;
 }
-
+// Does nothing; a container overrides it when it has to rebuild data after a reset of the level heap.
 inline void TStdContainerManaged::OnHeapResetComplete()
 {
 }
-
+// Returns the manager, or null as long as CreateInstance() has not run.
 inline TStdContainerManager* TStdContainerManager::GetInstance()
 {
 	return s_pInstance;
 }
-
+// Allocates the buckets, all empty. It can be called only once, unless Purge() has freed them.
 template <class T>
 inline void THashInternal<T>::SetDivisor(unsigned int _divisor)
 {
@@ -217,26 +217,26 @@ inline void THashInternal<T>::SetDivisor(unsigned int _divisor)
 	MemSet(ppNode, 0, divisor * sizeof(*ppNode));
 	nCount = 0;
 }
-
+// Copies the position of another iterator.
 template <class T>
 inline THashInternal<T>::iterator::iterator(const iterator& i)
 	: pHash(i.pHash), pNode(i.pNode), nIndex(i.nIndex)
 {
 }
-
+// Points at one known node in the given bucket.
 template <class T>
 inline THashInternal<T>::iterator::iterator(THashInternal<T>* _pHash, THashNode* _pNode, int _nIndex)
 	: pHash(_pHash), pNode(_pNode), nIndex(_nIndex)
 {
 }
-
+// Points at the first item of the table. With a null or empty table it equals end().
 template <class T>
 inline THashInternal<T>::iterator::iterator(THashInternal<T>* _pHash)
 	: pHash(_pHash), pNode(0), nIndex(-1)
 {
 	(*this)++;
 }
-
+// Moves on to the next item, in this bucket or a later one; after the last item it equals end().
 template <class T>
 inline typename THashInternal<T>::iterator& THashInternal<T>::iterator::operator++()
 {
@@ -267,7 +267,7 @@ inline typename THashInternal<T>::iterator& THashInternal<T>::iterator::operator
 
 	return *this;
 }
-
+// Moves on to the next item and returns the old position.
 template <class T>
 inline typename THashInternal<T>::iterator THashInternal<T>::iterator::operator++(int)
 {
@@ -275,19 +275,19 @@ inline typename THashInternal<T>::iterator THashInternal<T>::iterator::operator+
 	++(*this);
 	return old;
 }
-
+// Returns the item at this position; not valid for end().
 template <class T>
 inline T& THashInternal<T>::iterator::second() const
 {
 	return pNode->object;
 }
-
+// Returns true when the two iterators point at different nodes or tables.
 template <class T>
 inline bool THashInternal<T>::iterator::operator!=(iterator i) const
 {
 	return pHash != i.pHash || pNode != i.pNode;
 }
-
+// Starts without buckets. SetDivisor() must be called before an item is added or looked up.
 template <class T>
 inline THashInternal<T>::THashInternal()
 {
@@ -298,13 +298,13 @@ inline THashInternal<T>::THashInternal()
 	m_nNumPreAllocated = 0;
 	ppNode = 0;
 }
-
+// Frees the buckets. The nodes are not freed; they stay behind on the free list.
 template <class T>
 inline THashInternal<T>::~THashInternal()
 {
 	Purge();
 }
-
+// Removes all items and frees the buckets; the nodes stay on the free list for later use.
 template <class T>
 inline void THashInternal<T>::Purge()
 {
@@ -313,25 +313,25 @@ inline void THashInternal<T>::Purge()
 	ppNode = 0;
 	divisor = 0;
 }
-
+// Returns the number of buckets, or 0 as long as SetDivisor() has not been called.
 template <class T>
 inline unsigned int THashInternal<T>::GetDivisor() const
 {
 	return divisor;
 }
-
+// Returns an iterator to the first item, or end() when the table is empty.
 template <class T>
 inline typename THashInternal<T>::iterator THashInternal<T>::begin()
 {
 	return iterator(this);
 }
-
+// Returns the iterator that marks the end of the table.
 template <class T>
 inline typename THashInternal<T>::iterator THashInternal<T>::end()
 {
 	return iterator(0);
 }
-
+// Adds an item. A key that is already there gets a second entry. Always returns true.
 template <class T>
 bool THashInternal<T>::Insert(unsigned int key, T object)
 {
@@ -344,13 +344,13 @@ bool THashInternal<T>::Insert(unsigned int key, T object)
 	++nCount;
 	return true;
 }
-
+// Returns true when the table has an item with this key.
 template <class T>
 inline bool THashInternal<T>::Contains(unsigned int key)
 {
 	return FindItem(key) != end();
 }
-
+// Returns an iterator to the item with this key, or end(). Of several, it finds the one added first.
 template <class T>
 inline typename THashInternal<T>::iterator THashInternal<T>::FindItem(unsigned int key)
 {
@@ -364,7 +364,7 @@ inline typename THashInternal<T>::iterator THashInternal<T>::FindItem(unsigned i
 	}
 	return iReturn;
 }
-
+// Removes one item with this key, the newest if there are several. Returns false when there is none.
 template <class T>
 bool THashInternal<T>::Remove(unsigned int key)
 {
@@ -389,7 +389,7 @@ bool THashInternal<T>::Remove(unsigned int key)
 	}
 	return false;
 }
-
+// Fills the free list with a block of nodes, so that inserts need no allocation. Works only once per table.
 template <class T>
 void THashInternal<T>::PreAllocate(unsigned int nNodes)
 {
@@ -404,7 +404,7 @@ void THashInternal<T>::PreAllocate(unsigned int nNodes)
 		FreeNode(pNode);
 	}
 }
-
+// Deletes the items whose nodes are not in the global heap. The item count and free list are not corrected.
 template <class T>
 inline void THashInternal<T>::OnMapUnload()
 {
@@ -429,7 +429,7 @@ inline void THashInternal<T>::OnMapUnload()
 		}
 	}
 }
-
+// Takes a node from the free list, or allocates one when the list is empty.
 template <class T>
 inline void* THashInternal<T>::AllocNode()
 {
@@ -442,7 +442,7 @@ inline void* THashInternal<T>::AllocNode()
 	}
 	return new THashNode;
 }
-
+// Resets a node's item and key and puts the node on the free list.
 template <class T>
 inline void THashInternal<T>::FreeNode(THashNode* pNode)
 {
@@ -451,7 +451,7 @@ inline void THashInternal<T>::FreeNode(THashNode* pNode)
 	pNode->pNext = m_pFreeList;
 	m_pFreeList = pNode;
 }
-
+// Removes all items; their nodes go to the free list and the buckets stay.
 template <class T>
 inline void THashInternal<T>::Clear()
 {
@@ -472,8 +472,8 @@ inline void THashInternal<T>::Clear()
 	nCount = 0;
 }
 
-
-
+// Sorts numElements elements of elementSize bytes, from index `left` on, with a qsort-style compare function.
+// Leaves the data unsorted when there is no memory for its two scratch elements.
 inline void TStdContainerManager::QSort(void* pData, int left, int numElements, int (*proc)(const void*, const void*), const unsigned int elementSize) // FUNCTION: SHH 0x10096d50
 {
 	int right = left + numElements - 1;
@@ -496,7 +496,7 @@ inline void TStdContainerManager::QSort(void* pData, int left, int numElements, 
 	}
 }
 
-
+// Creates the manager if it does not exist yet.
 inline void TStdContainerManager::CreateInstance() // FUNCTION: SHH 0x1118bb40
 {
 	if (!s_pInstance)

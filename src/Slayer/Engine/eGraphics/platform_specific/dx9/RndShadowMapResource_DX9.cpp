@@ -13,7 +13,7 @@ struct TRndSunAtlasSegment
 	TVector4 m_segmentClamp;
 	TVector4 m_zScaleOffset;
 };
-
+// Lookup entry of the sun shadow atlas: where a segment's data lies and its filter scale.
 struct TRndSplat
 {
 	float m_atlasOffset;
@@ -49,7 +49,7 @@ static TRndTexture* s_pSharedDepthTexture;
 static TRndTexture* s_pRotatedNoiseKernel;
 // GLOBAL: SHH 0x11e89fb0
 static TRndSunAtlasSegment s_sunAtlasSegments[10];
-
+// Creates the pool, with room for twice numTextures maps, or resizes the maps if it already exists.
 void TRndShadowMapResource::Create(unsigned int numTextures, unsigned short width, unsigned short height) // FUNCTION: SHH 0x11171f50
 {
 	bool bReinit = false;
@@ -80,7 +80,7 @@ void TRndShadowMapResource::Create(unsigned int numTextures, unsigned short widt
 		}
 	}
 }
-
+// Creates the depth buffer that all shadow maps share while they are drawn; numAtlasGrids is not used.
 void TRndShadowMapResource::Init(unsigned int numAtlasGrids, unsigned int maxWidth, unsigned int maxHeight) // FUNCTION: SHH 0x11172060
 {
 	Mem_PushCategory("ShadowMapping", MEMORYGROUP_RENDERER_SYSTEM);
@@ -90,7 +90,7 @@ void TRndShadowMapResource::Init(unsigned int numAtlasGrids, unsigned int maxWid
 	s_pSharedDepthTexture->Allocate("SMRT_D", static_cast<unsigned short>(maxWidth), static_cast<unsigned short>(maxHeight), 0, ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_32BIT_D24S8, RND_TEXTUREUSAGE_DEPTHBUFFER, 1);
 	Mem_PopCategory("ShadowMapping");
 }
-
+// Stores the sun shadow atlas segments with a default depth scale. Nothing on PC reads them.
 void TRndShadowMapResource::CreateSunAtlasBufferData(unsigned int numSegments, TVector4* pSegments, TVector4* pSegmentsClamp) // FUNCTION: SHH 0x11172150
 {
 	for (unsigned int i = 0; i < numSegments; ++i)
@@ -100,7 +100,7 @@ void TRndShadowMapResource::CreateSunAtlasBufferData(unsigned int numSegments, T
 		s_sunAtlasSegments[i].m_zScaleOffset = TVector4(1.0f, 0.0f, 0.0f, -1.0f);
 	}
 }
-
+// Replaces the stored atlas segments and gives the first one its own scale and offset. Unused data on PC.
 void TRndShadowMapResource::UpdateStaticAtlasScaleAndOffset(unsigned int numSegments, TVector4* pSegments, TVector4* pSegmentsClamp, const TVector4& scaleAndOffset, const TVector4& zScaleOffsetCam, const TVector4& zScaleOffsetWorld) // FUNCTION: SHH 0x11172240
 {
 	for (unsigned int i = 0; i < numSegments; ++i)
@@ -112,13 +112,13 @@ void TRndShadowMapResource::UpdateStaticAtlasScaleAndOffset(unsigned int numSegm
 	s_sunAtlasSegments[0].m_segment = scaleAndOffset;
 	s_sunAtlasSegments[0].m_zScaleOffset = zScaleOffsetWorld;
 }
-
+// Frees the depth buffer that the shadow maps share.
 void TRndShadowMapResource::ShutDown() // FUNCTION: SHH 0x11172330
 {
 	delete s_pSharedDepthTexture;
 	s_pSharedDepthTexture = 0;
 }
-
+// Takes a shadow map from the pool and creates its texture on first use; null when the pool is empty.
 TRndShadowMap* TRndShadowMapResource::Allocate(bool bIsRenderTarget) // FUNCTION: SHH 0x11172380
 {
 	Mem_PushCategory("ShadowMapping", MEMORYGROUP_RENDERER_SYSTEM);
@@ -137,7 +137,7 @@ TRndShadowMap* TRndShadowMapResource::Allocate(bool bIsRenderTarget) // FUNCTION
 	Mem_PopCategory("ShadowMapping");
 	return pShadowMap;
 }
-
+// Gives a light the shadow maps named in updateFlags that it lacks; if the pool runs out, frees both.
 bool TRndShadowMapResource::Allocate(TRndShadowMapCache& shadowMapData, unsigned int updateFlags, bool bIsRenderTarget) // FUNCTION: SHH 0x111724d0
 {
 	Mem_PushCategory("ShadowMapping", MEMORYGROUP_RENDERER_SYSTEM);
@@ -172,7 +172,7 @@ bool TRndShadowMapResource::Allocate(TRndShadowMapCache& shadowMapData, unsigned
 	Mem_PopCategory("ShadowMapping");
 	return bSuccess;
 }
-
+// Deletes the textures of all shadow maps in the pool, and then the pool itself.
 void TRndShadowMapResource::Destroy() // FUNCTION: SHH 0x111725d0
 {
 	m_texturePool.Reset();
@@ -185,7 +185,7 @@ void TRndShadowMapResource::Destroy() // FUNCTION: SHH 0x111725d0
 	}
 	m_texturePool.Shutdown();
 }
-
+// Drops a light's static and dynamic maps; each returns to the pool once no other light borrows it.
 void TRndShadowMapResource::Free(TRndShadowMapCache& shadowMapData, const bool bDeleteTexture) // FUNCTION: SHH 0x11172650
 {
 	TRndShadowMap* pStatic = shadowMapData.m_pShadowMap[RND_SHADOWMAP_STATIC];
@@ -215,29 +215,29 @@ void TRndShadowMapResource::Free(TRndShadowMapCache& shadowMapData, const bool b
 	shadowMapData.m_pShadowMap[RND_SHADOWMAP_STATIC] = 0;
 	shadowMapData.m_pShadowMap[RND_SHADOWMAP_DYNAMIC] = 0;
 }
-
+// Always returns null: there is no sun shadow atlas texture on PC.
 TRndTexture* TRndShadowMapResource::GetSunAtlasBuffer() // FUNCTION: SHH 0x11172710
 {
 	return 0;
 }
-
+// Always returns null: the stored atlas segments are not turned into a texture on PC.
 TRndTexture* TRndShadowMapResource::GetSunAtlasBufferData() // FUNCTION: SHH 0x11172720
 {
 	return 0;
 }
-
+// Returns the rotated noise kernel texture, which is never created on PC, so the result is null.
 TRndTexture* TRndShadowMapResource::GetRotatedNoiseKernel() // FUNCTION: SHH 0x11172730
 {
 	return s_pRotatedNoiseKernel;
 }
-
+// Copies the picture of another shadow map; does nothing when the two usages are the same.
 void TRndShadowMap::CopyBuffer(TRndShadowMap* pBuffer, eRndSurfaceUsage destUsage, eRndSurfaceUsage srcUsage, TRectangle* pSrcArea, TRectangle* pDestArea) // FUNCTION: SHH 0x11172740
 {
 	// NOTE: The original checks for a null receiver.
 	if (this != pBuffer && this && pBuffer && destUsage != srcUsage && m_texture && pBuffer->m_texture)
 		m_texture->CopyBuffer(pBuffer->m_texture, pSrcArea, pDestArea);
 }
-
+// Turns a sun shadow grid number into the coordinate of its atlas segment's data and a filter scale.
 inline TRndSplat::TRndSplat(float val) // FUNCTION: SHH 0x11173020
 {
 	m_pad = 0.0f;

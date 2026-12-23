@@ -37,7 +37,7 @@ enum TRndRenderableType {
 	RND_RENDERABLE_ALIGN = 255,
 }; // sizeof 0x4
 
-
+// One entry of a TRndLinkManager list.
 struct TRndLink
 {
 	void* m_pData;
@@ -73,7 +73,7 @@ public:
 	TRndLinkManager& operator+=(TRndLinkManager&);
 	TRndLinkManager& operator-=(TRndLinkManager&);
 };
-
+// One entry of a scene list: an object, light, camera, material or marker, with its kind.
 struct TRndSceneLink
 {
 	void* m_pData;
@@ -82,7 +82,7 @@ struct TRndSceneLink
 
 	TRndSceneLink() { m_pNext = 0; }
 };
-
+// Adds a link at the end of the list.
 inline void TRndLinkManager::AddLink(TRndLink* link)
 {
 	ASSERTMSG(link, "There is no link!");
@@ -92,7 +92,7 @@ inline void TRndLinkManager::AddLink(TRndLink* link)
 	*m_ppTail = link;
 	m_ppTail = &link->m_pNext;
 }
-
+// A list of scene links. The iterator is static, so only one list can be iterated at a time.
 struct TRndSceneLinkManager {
 private: friend struct TRndScene;
 	static TRndSceneLink* s_pLink;
@@ -166,7 +166,7 @@ public:
 	}
 	TRndSceneLinkManager& operator-=(TRndSceneLinkManager&);
 }; // sizeof 0x8
-
+// A link with two targets, which can be removed without searching the list.
 struct TRndSceneLinkPair
 {
 	void* m_pData1;
@@ -176,7 +176,7 @@ struct TRndSceneLinkPair
 	TRndSceneLinkPair** m_ppThis;
 	TRndSceneLinkPair() { m_pNext = 0; m_ppThis = 0; m_pData2 = 0; }
 };
-
+// A list of link pairs. A light uses one to remember in which sectors' lists it was entered.
 struct TRndSceneLinkPairManager
 {
 private:
@@ -319,12 +319,12 @@ public:
 	static unsigned short GetDefaultScreenFXListID() { return m_defaultScreenFXID; } // rndscene.h:528
 	static unsigned short GetLoadingScreenListID() { return m_loadingScreenId; } // rndscene.h:529
 }; // sizeof 0x1
-
+// Returns the number of active scene lists, including the two debug lists that SetNumActiveLists() adds.
 inline unsigned short TRndScene::GetNumActiveLists()
 {
 	return m_numActiveLists;
 }
-
+// Takes a link pair out of the list. The pair is not freed.
 inline void TRndSceneLinkPairManager::RemoveLink(TRndSceneLinkPair* link)
 {
 	TRndSceneLinkPair* pNextLink = link->m_pNext;
@@ -439,7 +439,7 @@ inline void TRndSceneLinkPairManager::RemoveLink(TRndSceneLinkPair* link)
 
 
 
-
+// Returns true if the calling thread owns the list and may change it. An invalid list ID gives false.
 inline bool TRndScene::IsListOwnedByThisThread(unsigned int group) // FUNCTION: SHH 0x110e2af0
 {
 	ASSERT((group<RND_SCENE_MAX_LISTS) || (group==RND_INVALID_LISTID));
@@ -451,7 +451,7 @@ inline bool TRndScene::IsListOwnedByThisThread(unsigned int group) // FUNCTION: 
 }
 
 
-
+// Returns the scene list with the given number, where cameras, objects and lights are added for drawing.
 inline TRndSceneList* TRndScene::GetSceneList(unsigned int group) // FUNCTION: SHH 0x107d6080
 {
 	ASSERT(group<RND_SCENE_MAX_LISTS);
@@ -468,7 +468,7 @@ inline TRndSceneList* TRndScene::GetSceneList(unsigned int group) // FUNCTION: S
 
 
 
-
+// Returns the agent that draws the list, or null if none was assigned.
 inline TRndAgent* TRndScene::GetAgent(unsigned int group)
 {
 	ASSERT(group<RND_SCENE_MAX_LISTS);
@@ -490,7 +490,7 @@ inline TRndAgent* TRndScene::GetAgent(unsigned int group)
 
 
 
-
+// Turns drawing of a list on or off and remembers the previous state for RestoreAllActiveLists().
 inline void TRndScene::SetActive(unsigned short group, bool bIsActive) // FUNCTION: SHH 0x10197590
 {
 	ASSERT(group<RND_SCENE_MAX_LISTS);

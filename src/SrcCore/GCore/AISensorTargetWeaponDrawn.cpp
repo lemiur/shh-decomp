@@ -22,9 +22,9 @@
 
 
 
-
-
-
+// Remembers as a danger that the target has drawn a ranged weapon, and makes the AI want to flee once it has
+// been aimed at for more than 3 seconds. Only for AIs that have no ranged weapon themselves. Always returns
+// false.
 bool TAISensorTargetWeaponDrawn::UpdateSensor() // FUNCTION: SHH 0x10695fc0
 {
 

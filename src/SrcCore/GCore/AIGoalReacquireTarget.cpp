@@ -32,12 +32,12 @@
 
 
 
-
+// Starts without a target to find.
 TAIGoalReacquireTarget::TAIGoalReacquireTarget() : m_hReacquireTarget(0) // FUNCTION: SHH 0x106891e0
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalReacquireTarget::~TAIGoalReacquireTarget() // FUNCTION: SHH 0x10689210
 {
 
@@ -49,8 +49,8 @@ TAIGoalReacquireTarget::~TAIGoalReacquireTarget() // FUNCTION: SHH 0x10689210
 
 
 
-
-
+// Relevant if the AI has an order to search, or if its weapon has no clear view of the character it is after.
+// Without a search order, it must have no other order and not be on its way to a hint.
 void TAIGoalReacquireTarget::CalculateGoalRelevance() // FUNCTION: SHH 0x10689230
 {
 
@@ -112,7 +112,7 @@ void TAIGoalReacquireTarget::CalculateGoalRelevance() // FUNCTION: SHH 0x1068923
 
 
 
-
+// Makes the AI prefer paths that keep away from the enemy.
 void TAIGoalReacquireTarget::ActivateGoal() // FUNCTION: SHH 0x10689600
 {
 	Parent::ActivateGoal();
@@ -120,7 +120,7 @@ void TAIGoalReacquireTarget::ActivateGoal() // FUNCTION: SHH 0x10689600
 
 	m_pAI->GetBrain()->Set_PathType(PATHTYPE_PenalizeUnsafe);
 }
-
+// Goes back to standard paths and stops treating the search as an order.
 void TAIGoalReacquireTarget::DeactivateGoal() // FUNCTION: SHH 0x10689630
 {
 	Parent::DeactivateGoal();
@@ -129,13 +129,13 @@ void TAIGoalReacquireTarget::DeactivateGoal() // FUNCTION: SHH 0x10689630
 	m_pAI->GetBrain()->Set_PathType(PATHTYPE_Standard);
 	m_bTask = false;
 }
-
+// The goal is reached when the target has been found.
 void TAIGoalReacquireTarget::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10689670
 {
 	worldState.SetWSProp(WSK_TargetFound, TAITools::GetAIObjectID(m_pAI), WST_Int, 1);
 
 }
-
+// Asks for a new plan if the weapon can see the target, or if the target changed without a search order.
 bool TAIGoalReacquireTarget::ReplanRequired() // FUNCTION: SHH 0x106896a0
 {
 

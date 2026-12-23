@@ -65,7 +65,7 @@ static inline bool EqualsI(const TString& str1, const char* str2)
 
 
 
-
+// Creates the developer console with its built-in commands and variables. DestroyConsole() deletes it.
 TConsoleInterface* CreateConsole() // FUNCTION: SHH 0x10f4c990
 {
 	TConsoleBase* pConsole = 0;
@@ -77,7 +77,7 @@ TConsoleInterface* CreateConsole() // FUNCTION: SHH 0x10f4c990
 
 
 
-
+// Deletes a console that CreateConsole() returned.
 void DestroyConsole(TConsoleInterface* pConsole) // FUNCTION: SHH 0x10f4ca30
 {
 	delete static_cast<TConsole*>(pConsole);
@@ -88,7 +88,7 @@ void DestroyConsole(TConsoleInterface* pConsole) // FUNCTION: SHH 0x10f4ca30
 
 
 
-
+// Sort callback that orders strings from A to Z, ignoring case.
 int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2) // FUNCTION: SHH 0x10f4ca80
 {
 	return StrICmp(**lpString1, **lpString2);
@@ -99,16 +99,16 @@ int AlphaAscendingSortProc(const TString* lpString1, const TString* lpString2) /
 
 
 
-
+// Starts without any commands; CreateCommands() adds the built-in ones.
 TConsoleBase::CommandFinalImpl::CommandFinalImpl() // FUNCTION: SHH 0x10f4cab0
 {
 }
-
+// Deletes all registered commands.
 TConsoleBase::CommandFinalImpl::~CommandFinalImpl() // FUNCTION: SHH 0x10f4cb30
 {
 	m_Commands.ClearAndDelete();
 }
-
+// Registers a command. If the name is already taken, the old one stays and lpCommand is not deleted.
 void TConsoleBase::CommandFinalImpl::AddCommand(const char* const lpszName, TConsoleCommand* lpCommand) // FUNCTION: SHH 0x10f4cb90
 {
 	if (!m_Commands.Find(lpszName))
@@ -117,8 +117,8 @@ void TConsoleBase::CommandFinalImpl::AddCommand(const char* const lpszName, TCon
 	}
 }
 
-
-
+// Registers a command. If the name is taken, Overwrite decides whether the new command replaces the old one,
+// and DeleteOld whether the old one is then deleted.
 void TConsoleBase::CommandFinalImpl::AddCommand(const char* const lpszName, TConsoleCommand* lpCommand, const bool Overwrite, const bool DeleteOld) // FUNCTION: SHH 0x10f4cbd0
 {
 	if (Overwrite)
@@ -149,12 +149,12 @@ void TConsoleBase::CommandFinalImpl::AddCommand(const char* const lpszName, TCon
 
 
 
-
+// Finds a command by its name, ignoring case. Returns null if there is none.
 TConsoleCommand* TConsoleBase::CommandFinalImpl::Get(const char* const lpszName) // FUNCTION: SHH 0x10f4ccc0
 {
 	return m_Commands.Find(lpszName);
 }
-
+// Registers the built-in commands: help, listvars, set, the two window commands, save and AI debug.
 void TConsoleBase::CommandFinalImpl::CreateCommands() // FUNCTION: SHH 0x10f4cce0
 {
 	AddCommand("help", new TConsoleCommandHelp);
@@ -168,7 +168,7 @@ void TConsoleBase::CommandFinalImpl::CreateCommands() // FUNCTION: SHH 0x10f4cce
 }
 
 
-
+// Returns the number of hash buckets, not the number of commands. Callers use it to loop over the buckets.
 unsigned int TConsoleBase::CommandFinalImpl::Count() const // FUNCTION: SHH 0x10f4d040
 {
 	return m_Commands.m_iSize;
@@ -178,27 +178,27 @@ unsigned int TConsoleBase::CommandFinalImpl::Count() const // FUNCTION: SHH 0x10
 
 
 
-
+// Starts without any variables; Initialize() adds the built-in one.
 TConsoleBase::VariableFinalImpl::VariableFinalImpl() // FUNCTION: SHH 0x10f4d060
 {
 }
-
+// Deletes the variable objects, but not the game's own values that they refer to.
 TConsoleBase::VariableFinalImpl::~VariableFinalImpl() // FUNCTION: SHH 0x10f4d170
 {
 	m_Variables.ClearAndDelete();
 }
 
-
+// Returns the number of hash buckets, not the number of variables.
 unsigned int TConsoleBase::VariableFinalImpl::Count() const // FUNCTION: SHH 0x10f4d1f0
 {
 	return m_Variables.m_iSize;
 }
-
+// Finds a variable by its name, ignoring case. Returns null if there is none.
 const cvar* const TConsoleBase::VariableFinalImpl::Get(const char* const name) const // FUNCTION: SHH 0x10f4d210
 {
 	return m_Variables.Find(name);
 }
-
+// Writes a variable's value as text to outValue. Returns false if there is no such variable.
 bool TConsoleBase::VariableFinalImpl::GetValue(const TString& name, TString* outValue) const // FUNCTION: SHH 0x10f4d230
 {
 	const cvar* pVariable = m_Variables.Find(*name);
@@ -210,7 +210,7 @@ bool TConsoleBase::VariableFinalImpl::GetValue(const TString& name, TString* out
 	return false;
 }
 
-
+// Sets a variable, or keeps the value until a variable of that name is added. The flag is ignored.
 void TConsoleBase::VariableFinalImpl::SetDelayed(const char* const name, const char* const value, const bool addToUnprocessed) // FUNCTION: SHH 0x10f4d280
 {
 	cvar* variable = m_Variables.Find(name);
@@ -258,7 +258,7 @@ void TConsoleBase::VariableFinalImpl::ReportUnprocessed() // FUNCTION: SHH 0x10f
 		m_Unprocessed.Clear();
 	}
 }
-
+// Makes a bool of the game available as a console variable. Returns false if the name is taken.
 bool TConsoleBase::VariableFinalImpl::AddVariable(const char* const name, bool* varRef, const char* const description, void (*onchange)(void*), const bool pack) // FUNCTION: SHH 0x10f4d730
 {
 	if (Exists(name))
@@ -319,7 +319,7 @@ void TConsoleBase::VariableFinalImpl::Initialize() // FUNCTION: SHH 0x10f4dba0
 
 
 
-
+// Starts with a step of 1 for moving windows by keyboard and with no config file being read.
 TConsoleBase::TConsoleBase() // FUNCTION: SHH 0x10f4dbe0
 	: m_iStepping(1), m_fInFile(false)
 {
@@ -327,18 +327,18 @@ TConsoleBase::TConsoleBase() // FUNCTION: SHH 0x10f4dbe0
 TConsoleBase::~TConsoleBase() // FUNCTION: SHH 0x10f4dc20
 {
 }
-
+// Registers the built-in commands and variables.
 void TConsoleBase::Initialize() // FUNCTION: SHH 0x10f4dc40
 {
 	static_cast<CommandFinalImpl&>(Commands()).CreateCommands();
 	static_cast<VariableFinalImpl&>(Variables()).Initialize();
 }
 
-
+// Does nothing; the base console holds no windows that would have to be closed.
 void TConsoleBase::Shutdown() // FUNCTION: SHH 0x10f4dc80
 {
 }
-
+// Runs one line: the first word names the command, the rest are its arguments. fEcho also prints it.
 void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho) // FUNCTION: SHH 0x10f4dc90
 {
 	TString strCmd;
@@ -389,7 +389,7 @@ void TConsoleBase::ExecLine(const char* lpszLine, bool fEcho) // FUNCTION: SHH 0
 	lpCommand->Execute(dArgs);
 }
 
-
+// Runs every line of the file <name>.cfg as a console command. Always returns true.
 bool TConsoleBase::ExecFile(const char* lpszFile, const bool dvdErrorTest) // FUNCTION: SHH 0x10f4dfb0
 {
 	TString file("%s.cfg", lpszFile);
@@ -428,13 +428,13 @@ bool TConsoleBase::ExecFile(const char* lpszFile, const bool dvdErrorTest) // FU
 		}
 	}
 	m_fInFile = false; return true; }
-
+// Saves the window layout and the console variables when the game shuts its scripts down.
 void TConsoleBase::ScriptShutdown() // FUNCTION: SHH 0x10f4e270
 {
 	SavePreferences();
 	SaveVariables();
 }
-
+// Logs the settings that were given for constants and variables that do not exist, and forgets them.
 void TConsoleBase::ReportUnprocessed() // FUNCTION: SHH 0x10f4e2a0 // The original-unit byte and referent check is pending.
 {
 	TGameManager::Constants().ReportUnprocessed();
@@ -442,8 +442,8 @@ void TConsoleBase::ReportUnprocessed() // FUNCTION: SHH 0x10f4e2a0 // The origin
 }
 
 
-
-
+// Applies the constants given on the command line. If one of them names a file to execute (execParams), the
+// first line of that file is read as further arguments. Warns if the file cannot be opened.
 void TConsoleBase::ParseCommandLine(const TArray<TString>& dArg) // FUNCTION: SHH 0x10f4e2d0
 {
 	TGameManager::ParseConstantParams(dArg);
@@ -490,8 +490,8 @@ void TConsoleBase::ParseCommandLine(const TArray<TString>& dArg) // FUNCTION: SH
 
 
 
-
-
+// Writes all variables that are marked for saving to vars_pc.cfg, one name=value per line in alphabetical
+// order. Does nothing if the file cannot be opened.
 void TConsoleBase::SaveVariables() // FUNCTION: SHH 0x10f4e5b0
 {
 	TString strBuf;
@@ -630,8 +630,8 @@ void TConsoleBase::SaveVariables() // FUNCTION: SHH 0x10f4e5b0
 
 
 
-
-
+// Called when a variable is set. While a config file runs, it marks the variable for saving, so that values
+// from such files end up in vars_pc.cfg.
 void TConsoleBase::OnVariableChange(cvar* lpcv) // FUNCTION: SHH 0x10f4e820
 {
 	if (m_fInFile)
@@ -640,8 +640,8 @@ void TConsoleBase::OnVariableChange(cvar* lpcv) // FUNCTION: SHH 0x10f4e820
 	}
 }
 
-
-
+// Reads the saved values from vars_pc.cfg. A value whose variable does not exist yet is kept until the variable
+// is added.
 void TConsoleBase::LoadVariables() // FUNCTION: SHH 0x10f4e840
 {
 	TTextReaderParams params(" :=", "", " \t", "#");
@@ -752,7 +752,7 @@ void TConsoleBase::LoadVariables() // FUNCTION: SHH 0x10f4e840
 
 
 
-
+// Does nothing; only LoadVariables() reads the saved values.
 void TConsoleBase::ReloadVariables() // FUNCTION: SHH 0x10f4e9e0
 {
 }
@@ -795,12 +795,12 @@ void TConsoleBase::ReloadVariables() // FUNCTION: SHH 0x10f4e9e0
 
 // GLOBAL: SHH 0x11df4d68
 static bool done = false;
-
+// Sets a flag that nothing reads. The name suggests that it was to report the end of a file operation.
 void FileCallback() // FUNCTION: SHH 0x10f4e9f0
 {
 	done = true;
 }
-
+// Writes the position, size, visibility and docking of the console and its windows to windows_pc.cfg.
 void TConsoleBase::SavePreferences() // FUNCTION: SHH 0x10f4ea00
 {
 	TString strBuf;
@@ -829,7 +829,7 @@ void TConsoleBase::SavePreferences() // FUNCTION: SHH 0x10f4ea00
 
 
 
-
+// Does nothing; the file with the saved variables is not signed.
 void Vars_Sign() // FUNCTION: SHH 0x10f4ebc0
 {
 }
@@ -860,12 +860,12 @@ void Vars_Sign() // FUNCTION: SHH 0x10f4ebc0
 
 
 
-
+// Always returns true; the file with the saved variables is not checked.
 bool Vars_Verify() // FUNCTION: SHH 0x10f4ebd0
 {
 	return true;
 }
-
+// Appends the names of all variables to the list and sorts it from A to Z.
 void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariables) const // FUNCTION: SHH 0x10f4ebe0
 {
 	const TVariableNode* lpNode;
@@ -918,8 +918,8 @@ void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariable
 
 
 
-
-
+// Appends one line per command with its name, description and usage, as the help command prints it. The order
+// is that of the hash table, not alphabetical.
 void TConsole::CommandImpl::GetCommandStrings(TArray<TString>& outStrings) const // FUNCTION: SHH 0x10f4ece0
 {
 	for (unsigned int i = 0; i < Count(); ++i)
@@ -946,8 +946,8 @@ void TConsole::CommandImpl::GetCommandStrings(TArray<TString>& outStrings) const
 
 
 
-
-
+// Collects the names of all commands that begin with the text on the command line, from A to Z. TAB steps
+// through them.
 void TConsole::CommandImpl::GetCompletions(TArray<TString>& outArray) const // FUNCTION: SHH 0x10f4eea0
 {
 	outArray.Clear();
@@ -975,8 +975,8 @@ void TConsole::CommandImpl::GetCompletions(TArray<TString>& outArray) const // F
 
 
 
-
-
+// Appends one line per variable with its name and type, in the order of the hash table. The descriptions given
+// to AddVariable() are not stored, so they never appear.
 void TConsole::VariableImpl::GetList(TArray<TString>& outList) const // FUNCTION: SHH 0x10f4eff0
 {
 	outList.Reserve(Count());
@@ -994,7 +994,7 @@ void TConsole::VariableImpl::GetList(TArray<TString>& outList) const // FUNCTION
 		}
 	}
 }
-
+// Appends the names of all variables that begin with the pattern, ignoring case.
 void TConsole::VariableImpl::GetByPattern(const char* const pattern, TArray<TString>& outList) // FUNCTION: SHH 0x10f4f1b0
 {
 	for (unsigned int i = 0; i < Count(); ++i)
@@ -1012,7 +1012,7 @@ void TConsole::VariableImpl::GetByPattern(const char* const pattern, TArray<TStr
 	}
 }
 
-
+// Sets a variable, or prints its value if value is null. Returns false if there is no such variable.
 bool TConsole::VariableImpl::SetOrPrint(const char* const name, const char* const value) // FUNCTION: SHH 0x10f4f280
 {
 	cvar* lpVar = m_Variables.Find(name);
@@ -1034,7 +1034,7 @@ bool TConsole::VariableImpl::SetOrPrint(const char* const name, const char* cons
 	g_lpConsole->printf(TString("%s = %s", name, *strValue));
 	return true;
 }
-
+// Appends the names of all variables to the list and sorts it from A to Z.
 void TConsole::VariableImpl::GetSortedList(TArray<TString>* lpdVariables) const // FUNCTION: SHH 0x10f4f3f0
 {
 	const TVariableNode* lpNode;
@@ -1080,8 +1080,8 @@ void TConsole::VariableImpl::GetSortedList(TArray<TString>* lpdVariables) const 
 
 
 
-
-
+// Creates the console window at 1280x720 with an empty command line and makes it the global console,
+// g_lpConsole.
 TConsole::TConsole() // FUNCTION: SHH 0x10f4f4f0
 	: TConsoleWindow("Console", 0, DBGWFLAG_SIZE_INTERACTIVE, 0, false, false),
 	  m_lpszBuf(0), m_iBufLen(0), m_iCurMatch(0), m_lpszStart(0), m_iHiStart(0), m_iHiEnd(0),
@@ -1127,7 +1127,7 @@ TConsole::TConsole() // FUNCTION: SHH 0x10f4f4f0
 
 
 
-
+// Deletes all debug windows, along with their displays, and the print buffer.
 TConsole::~TConsole() // FUNCTION: SHH 0x10f4f920
 {
 	ClearAndDelete(m_dWindows);
@@ -1136,7 +1136,7 @@ TConsole::~TConsole() // FUNCTION: SHH 0x10f4f920
 
 
 
-
+// Closes all debug windows and deletes them together with their displays.
 void TConsole::Shutdown() // FUNCTION: SHH 0x10f4faa0
 {
 	ClearAndDelete(m_dWindows);
@@ -1144,8 +1144,8 @@ void TConsole::Shutdown() // FUNCTION: SHH 0x10f4faa0
 }
 
 
-
-
+// Shrinks a window to at most the given area. A window that sticks out of the area is moved to its left or top
+// edge.
 void TConsole::BestFitWindow(TConsoleWindow* lpWindow, const TVector2& vCanvasOffset, const TVector2& vCanvasExtent) // FUNCTION: SHH 0x10f4fad0
 {
 
@@ -1171,7 +1171,7 @@ void TConsole::BestFitWindow(TConsoleWindow* lpWindow, const TVector2& vCanvasOf
 	lpWindow->SetExtent(int(vExtent.x), int(vExtent.y));
 
 }
-
+// Puts the console at the bottom of the screen and makes it and every debug window fit on the screen.
 void TConsole::BestFitWindows() // FUNCTION: SHH 0x10f4fc20
 {
 
@@ -1200,7 +1200,7 @@ void TConsole::BestFitWindows() // FUNCTION: SHH 0x10f4fc20
 		BestFitWindow(m_dWindows[i], vCanvasOffset, vCanvasExtent);
 
 }
-
+// Tells all debug displays that the map goes away, and forgets the command history.
 void TConsole::OnMapUnload() // FUNCTION: SHH 0x10f4fd60
 {
 	TConsoleWindow* lpWindow;
@@ -1215,7 +1215,7 @@ void TConsole::OnMapUnload() // FUNCTION: SHH 0x10f4fd60
 	m_iCmdIndex = 0;
 	m_dHistory.Reset();
 }
-
+// Restores the saved window layout, then centers the console over 85 percent of the screen.
 void TConsole::ScriptStartup() // FUNCTION: SHH 0x10f4fdf0
 {
 	BestFitWindows();
@@ -1235,17 +1235,17 @@ void TConsole::ScriptStartup() // FUNCTION: SHH 0x10f4fdf0
 
 
 
-
+// Returns true while the console is on screen, either full or in mini mode.
 bool TConsole::GetActive() // FUNCTION: SHH 0x10f4fea0
 {
 	return GetVisible();
 }
-
+// Returns true if the console shows only its command line and the latest output.
 bool TConsole::GetMini() // FUNCTION: SHH 0x10f4fec0
 {
 	return m_fMini;
 }
-
+// Opens or closes the console, full or mini. Does nothing while a window is being moved or sized.
 void TConsole::SetActive(bool fActive, bool bMini) // FUNCTION: SHH 0x10f4fee0
 {
 	if (!m_lpSizing && !m_lpMoving)
@@ -1254,7 +1254,7 @@ void TConsole::SetActive(bool fActive, bool bMini) // FUNCTION: SHH 0x10f4fee0
 		SetVisible(fActive);
 	}
 }
-
+// Resizes the console, wraps its text again for the new width and scrolls back to the latest output.
 void TConsole::SetExtent(int w, int h) // FUNCTION: SHH 0x10f4ff30
 {
 	TConsoleWindow::SetExtent(w, h);
@@ -1274,8 +1274,8 @@ void TConsole::SetExtent(int w, int h) // FUNCTION: SHH 0x10f4ff30
 
 
 
-
-
+// Works out the size of a character, the number of wrapped text lines and how many of them fit on a page. Three
+// lines of the height are kept free.
 void TConsole::GetMeasures() // FUNCTION: SHH 0x10f50020
 {
 	TRectangle rc;
@@ -1296,8 +1296,8 @@ void TConsole::GetMeasures() // FUNCTION: SHH 0x10f50020
 
 
 
-
-
+// Applies one saved window entry: name, x, y, width, height, visible, docking. Entries that are too short or
+// name an unknown window are skipped. The console keeps its current visibility.
 void TConsole::SetPreferences(const TArray<TString>& dPrefs) // FUNCTION: SHH 0x10f50130
 {
 	TConsoleWindow* lpWindow = 0;
@@ -1347,8 +1347,8 @@ void TConsole::SetPreferences(const TArray<TString>& dPrefs) // FUNCTION: SHH 0x
 
 
 
-
-
+// Reads the saved window layout from windows_pc.cfg and applies it to the windows that exist. Entries that
+// start with "CollisionTrees" are skipped.
 void TConsole::LoadPreferences() // FUNCTION: SHH 0x10f50360
 {
 	TArray<TString> dPrefs;
@@ -1366,8 +1366,8 @@ void TConsole::LoadPreferences() // FUNCTION: SHH 0x10f50360
 
 
 
-
-
+// Writes one window's name, position, size, visibility and docking as a comma-separated line; SetPreferences()
+// reads the same format.
 void TConsole::SaveWindowSettings(_iobuf* fp, TConsoleWindow* lpCanvas) // FUNCTION: SHH 0x10f50510
 {
 
@@ -1400,8 +1400,8 @@ void TConsole::SaveWindowSettings(_iobuf* fp, TConsoleWindow* lpCanvas) // FUNCT
 }
 
 
-
-
+// Copies the selected part of the command line to the console's own clipboard, not to that of Windows. Does
+// nothing without a selection.
 void TConsole::DoCopy() // FUNCTION: SHH 0x10f505e0 // Verify the clipboard text selection and formatter call.
 {
 
@@ -1414,7 +1414,7 @@ void TConsole::DoCopy() // FUNCTION: SHH 0x10f505e0 // Verify the clipboard text
 		m_szCmd[m_iHiEnd] = cSaved;
 	}
 }
-
+// Pastes at the cursor or over the selection. Does nothing if the result would be too long.
 void TConsole::DoPaste() // FUNCTION: SHH 0x10f50660
 {
 	TString strCmd;
@@ -1455,7 +1455,7 @@ void TConsole::DoPaste() // FUNCTION: SHH 0x10f50660
 	}
 }
 
-
+// Handles this frame's keys: edits and runs the command line, scrolls, or moves and sizes a window.
 void TConsole::ProcessInput() // FUNCTION: SHH 0x10f50920
 {
 	unsigned char* lpcKeys;
@@ -2154,7 +2154,7 @@ void TConsole::ProcessInput() // FUNCTION: SHH 0x10f50920
 		}
 	}
 }
-
+// Draws the dark bar with a white frame behind the command line, and the prompt at its left end.
 void TConsole::RenderPrompt(TRectangle rcArea) // FUNCTION: SHH 0x10f53cf0
 {
 	TVector2 vPos(rcArea.x, rcArea.y + rcArea.height - m_vTextExtent.y);
@@ -2173,8 +2173,8 @@ void TConsole::RenderPrompt(TRectangle rcArea) // FUNCTION: SHH 0x10f53cf0
 
 
 
-
-
+// Draws the command line at the bottom of the area: prompt, visible part of the text, selection and the cursor,
+// which blinks every half second.
 void TConsole::RenderCommand(TRectangle rcArea) // FUNCTION: SHH 0x10f53f10
 {
 
@@ -2256,7 +2256,7 @@ void TConsole::RenderCommand(TRectangle rcArea) // FUNCTION: SHH 0x10f53f10
 	}
 	if (m_fDrawCursor) RenderCursor(rcArea);
 }
-
+// Draws the cursor, a thin vertical line, at the left edge of the area.
 void TConsole::RenderCursor(TRectangle rcArea) // FUNCTION: SHH 0x10f54530
 {
 
@@ -2271,7 +2271,7 @@ void TConsole::RenderCursor(TRectangle rcArea) // FUNCTION: SHH 0x10f54530
 	TRnd2DPrim::Rectangle(rect, true, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, 0.0f, false, -1);
 
 }
-
+// Draws the line above the command line. While the output is scrolled up, a row of ^ takes its place.
 void TConsole::RenderSeparator(TRectangle rcArea) // FUNCTION: SHH 0x10f545e0
 {
 	int iNumChars;
@@ -2315,7 +2315,7 @@ void TConsole::RenderSeparator(TRectangle rcArea) // FUNCTION: SHH 0x10f545e0
 		TRnd2DPrim::Rectangle(rect, true, TColor(TRGBA(1.0f, 1.0f, 1.0f, 1.0f)), false, 0.0f, false, -1);
 	}
 }
-
+// Draws the printed text upwards from the bottom of the area, starting at the scroll position.
 void TConsole::RenderHistory(TRectangle rcArea) // FUNCTION: SHH 0x10f54860
 {
 	TTextWrap::TWrapInfo* lpInfo;
@@ -2351,8 +2351,8 @@ void TConsole::RenderHistory(TRectangle rcArea) // FUNCTION: SHH 0x10f54860
 
 
 
-
-
+// Draws all visible debug windows with their contents, except one that is being moved or sized; Render() draws
+// that. Also shows or hides a window when its hotkey is pressed, unless Shift is down or controls are disabled.
 void TConsole::RenderWindows() // FUNCTION: SHH 0x10f54a20
 {
 	TRectangle rect;
@@ -2420,8 +2420,8 @@ void TConsole::RenderWindows() // FUNCTION: SHH 0x10f54a20
 
 
 
-
-
+// Draws the console. In mini mode that is only the command line, plus recent output until 3 seconds pass
+// without a new line. A window that is being moved or sized is drawn on top.
 void TConsole::Render() // FUNCTION: SHH 0x10f54ff0
 {
 	if (!m_fMini)
@@ -2480,8 +2480,8 @@ void TConsole::Render() // FUNCTION: SHH 0x10f54ff0
 
 
 
-
-
+// Appends text to the console's output, wrapped to the width of the window, and restarts the 3 seconds during
+// which mini mode shows it.
 void TConsole::printf(const char* buffer) // FUNCTION: SHH 0x10f553a0
 {
 
@@ -2537,7 +2537,7 @@ void TConsole::printf(const TString& str) // FUNCTION: SHH 0x10f555f0
 
 
 
-
+// Finds a window by its name, ignoring case; "console" is the console itself. Returns null if there is none.
 TConsoleWindow* TConsole::GetDebugWindow(const char* lpszName) // FUNCTION: SHH 0x10f55640
 {
 	ASSERT(lpszName);
@@ -2569,7 +2569,7 @@ void* TConsole::AddDebugDisplay(char* lpszName, TConsoleDebugDisplay* lpDisplay,
 
 
 
-
+// Returns whether the debug window with this handle is visible, or false if there is no such window.
 bool TConsole::VisibleDebugDisplay(void* wnd) // FUNCTION: SHH 0x10f55800
 {
 	for (int i = 0; i < m_dWindows.Length(); ++i)
@@ -2597,32 +2597,32 @@ bool TConsole::VisibleDebugDisplay(void* wnd) // FUNCTION: SHH 0x10f55800
 
 
 
-
+// Shows or hides a debug window. The handle is the one that AddDebugDisplay() returned.
 void TConsole::ShowDebugDisplay(void* hDbgWnd, bool fShow) // FUNCTION: SHH 0x10f55880
 {
 	ASSERT(hDbgWnd);
 	static_cast<TConsoleWindow*>(hDbgWnd)->SetVisible(fShow);
 }
-
+// Sets the size of a debug window, in canvas units.
 void TConsole::SizeDebugDisplay(void* hDbgWnd, int lSizeX, int lSizeY) // FUNCTION: SHH 0x10f558d0
 {
 	ASSERT(hDbgWnd);
 	static_cast<TConsoleWindow*>(hDbgWnd)->SetExtent(lSizeX, lSizeY);
 }
-
+// Moves the top left corner of a debug window to a position in canvas units.
 void TConsole::MoveDebugDisplay(void* hDbgWnd, int lPosX, int lPosY) // FUNCTION: SHH 0x10f55930
 {
 	ASSERT(hDbgWnd);
 	static_cast<TConsoleWindow*>(hDbgWnd)->SetOffset(lPosX, lPosY);
 }
-
+// Docks a debug window to the given screen edges only (DBGWFLAG_DOCK_*); 0 undocks it.
 void TConsole::DockDebugDisplay(void* hDbgWnd, unsigned int ulDocking) // FUNCTION: SHH 0x10f55990
 {
 	ASSERT(hDbgWnd);
 	static_cast<TConsoleWindow*>(hDbgWnd)->SetDocking(0);
 	static_cast<TConsoleWindow*>(hDbgWnd)->SetDocking(ulDocking);
 }
-
+// Sets the style bits of a debug window: draw a border, no background, or no frame at all.
 void TConsole::SetStyle(void* hDbgWnd, unsigned int style) // FUNCTION: SHH 0x10f559f0
 {
 	ASSERT(hDbgWnd);
@@ -2653,7 +2653,7 @@ void TConsole::SetRelativeVarsPath(const TString& relative) // FUNCTION: SHH 0x1
 {
 	m_relativeVarsPath = relative;
 }
-
+// Returns the commands that were typed since the last map was unloaded, oldest first.
 const TArray<TString>& TConsole::GetHistory() // FUNCTION: SHH 0x10f55c00
 {
 	return m_dHistory;
@@ -2661,8 +2661,8 @@ const TArray<TString>& TConsole::GetHistory() // FUNCTION: SHH 0x10f55c00
 
 
 
-
-
+// Queues a line of text for the debug window that is being drawn; RenderWindows() draws it on top of the
+// window. The text is cut after 127 characters. Also grows the measured size of the window's contents.
 void TConsole::DrawDebugString(void* hDbgWnd, const char* lpszBuf, const TVector2& vOffset, const TColor& color, DBGALIGN dbga) // FUNCTION: SHH 0x10f55c20
 {
 	TDebugString* lpdbs = &m_dDebugStrings[m_dDebugStrings.Add(TDebugString())];
@@ -2686,20 +2686,20 @@ void TConsole::DrawDebugString(void* hDbgWnd, const char* lpszBuf, const TVector
 
 
 
-
-
+// Replaces the text of the command line and puts the cursor at its end. The text must be shorter than 1024
+// characters.
 void TConsole::SetCommandLine(const char* commandLine) // FUNCTION: SHH 0x10f55e30
 {
 	strcpy(m_szCmd, commandLine);
 	int iLength = StrLen(commandLine);
 	m_lpszPos = m_szCmd + iLength;
 }
-
+// Returns the text that is on the command line now.
 const char* TConsole::GetCommandLine() // FUNCTION: SHH 0x10f55ea0
 {
 	return m_szCmd;
 }
-
+// Returns the number of characters on the command line.
 int TConsole::GetCommandLength() // FUNCTION: SHH 0x10f55ec0
 {
 	return strlen(m_szCmd);
@@ -2708,8 +2708,8 @@ int TConsole::GetCommandLength() // FUNCTION: SHH 0x10f55ec0
 
 
 
-
-
+// Splits the text into lines that fit the width. It breaks at the last space that fits, or inside a word if
+// there is none, and drops white space at the start of a line.
 void TConsole::TTextWrap::WrapText() // FUNCTION: SHH 0x10f55f00
 {
 	int iStart = 0;
@@ -2765,14 +2765,14 @@ void TConsole::TTextWrap::WrapText() // FUNCTION: SHH 0x10f55f00
 
 
 
-
+// Replaces the text and wraps it. Meant for a new object: lines of an earlier text are not removed.
 void TConsole::TTextWrap::SetText(char* lpszBuf) // FUNCTION: SHH 0x10f56060
 {
 	m_strText.Set(lpszBuf);
 	WrapText();
 }
 
-
+// Lets the arrow keys move this window, if it is visible. Enter or Escape ends that.
 void TConsole::SetMovingWindow(TConsoleWindow* lpControl) // FUNCTION: SHH 0x10f56090
 {
 	if (lpControl->GetVisible())
@@ -2781,7 +2781,7 @@ void TConsole::SetMovingWindow(TConsoleWindow* lpControl) // FUNCTION: SHH 0x10f
 		m_movingWindowTimer = TTimerManager::GetClocks();
 	}
 }
-
+// Removes a debug display from the console and deletes it together with its window.
 void TConsole::RemoveDebugDisplayAndFreeMemoryAndFreeMemory(TConsoleDebugDisplay* lpDisplay) // FUNCTION: SHH 0x10f560e0
 {
 	if (lpDisplay)

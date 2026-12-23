@@ -26,7 +26,7 @@ unsigned int L_IndexMapper(unsigned int xc, unsigned int yc, unsigned int zc);
 
 
 
-
+// Creates an empty root node with a new id. Its size and bounds are not set.
 TOctTreeNode::TOctTreeNode() // FUNCTION: SHH 0x1009ec70
 	: m_depth(0), m_id(s_nextNodeId++), m_numObjects(0), m_clipCoherency(0xff), m_rootedObjects(0), m_dObjects(0)
 {
@@ -40,8 +40,8 @@ TOctTreeNode::TOctTreeNode() // FUNCTION: SHH 0x1009ec70
 
 
 
-
-
+// Creates an empty node around centerOffset. worldSize is the edge length of the root node's cube before the
+// tree's fatness is applied; the allocator turns it and the depth into the size of this node.
 TOctTreeNode::TOctTreeNode(unsigned int depth, const TVector& centerOffset, float worldSize, TOctTreeObjectAllocator* pAllocator) // FUNCTION: SHH 0x1009eda0
 	: m_depth(depth), m_worldSize(worldSize), m_id(s_nextNodeId++), m_numObjects(0), m_clipCoherency(0xff), m_rootedObjects(0), m_dObjects(0)
 {
@@ -49,8 +49,8 @@ TOctTreeNode::TOctTreeNode(unsigned int depth, const TVector& centerOffset, floa
 	ComputeExplicitBoundingVolumes(centerOffset, pAllocator);
 }
 
-
-
+// Deletes all child nodes. The object pointer array of the node is not freed, and the objects belong to someone
+// else.
 TOctTreeNode::~TOctTreeNode() // FUNCTION: SHH 0x1009eef0
 {
 	for (unsigned int i = 0; i < 8; ++i)
@@ -63,8 +63,8 @@ TOctTreeNode::~TOctTreeNode() // FUNCTION: SHH 0x1009eef0
 
 
 
-
-
+// Returns the index (0 to 7) of the child in the lower (0) or upper (1) half along X, Y and Z. Any other
+// argument gives 0.
 unsigned int L_IndexMapper(unsigned int xc, unsigned int yc, unsigned int zc) // FUNCTION: SHH 0x1009ef70
 {
 	struct IndexMap { unsigned int x, y, z; };
@@ -81,8 +81,8 @@ unsigned int L_IndexMapper(unsigned int xc, unsigned int yc, unsigned int zc) //
 
 
 
-
-
+// Returns the child node in the lower (0) or upper (1) half along each axis, and creates it if it does not
+// exist yet.
 TOctTreeNode* TOctTreeNode::CreateChild(TOctTreeNode* pNode, unsigned int indxX, unsigned int indxY, unsigned int indxZ, TOctTreeObjectAllocator* pAllocator) // FUNCTION: SHH 0x1009f070
 {
 	float offset = pNode->m_worldSize / (float)(2 << pNode->m_depth) / 2.0;
@@ -107,7 +107,7 @@ TOctTreeNode* TOctTreeNode::CreateChild(TOctTreeNode* pNode, unsigned int indxX,
 
 
 
-
+// Creates all eight child nodes; those that exist are kept.
 void TOctTreeNode::CreateAllChildNodes(TOctTreeNode* pNode, TOctTreeObjectAllocator* pAllocator) // FUNCTION: SHH 0x1009f420
 {
 	for (unsigned int indxX = 0; indxX < 2; ++indxX)
@@ -121,8 +121,8 @@ void TOctTreeNode::CreateAllChildNodes(TOctTreeNode* pNode, TOctTreeObjectAlloca
 }
 
 
-
-
+// Sets the box and the sphere of the node to its nominal size, enlarged by the tree's fatness, around the given
+// center.
 void TOctTreeNode::ComputeExplicitBoundingVolumes(const TVector& cubeOffset, TOctTreeObjectAllocator* pAllocator) // FUNCTION: SHH 0x1009f4a0
 {
 	float halfWidth = pAllocator->LoosenedHalfWidth(this);
@@ -133,9 +133,9 @@ void TOctTreeNode::ComputeExplicitBoundingVolumes(const TVector& cubeOffset, TOc
 }
 
 
-
-
-
+// Stores an object in the smallest node that the allocator allows and whose enlarged box contains the whole
+// object. An object that fits in no child stays at this node. Creates child nodes on the way. Always returns
+// true.
 bool TOctTreeNode::InsertObjectIntoTree(TOctTreeNode* pNode, TOctTreeDataInterface* pObject, TOctTreeObjectAllocator* pAllocator) // FUNCTION: SHH 0x1009f5c0
 {
 	if (pAllocator->ObjectBelongsInChildNode(pNode, pObject))
@@ -178,8 +178,8 @@ bool TOctTreeNode::InsertObjectIntoTree(TOctTreeNode* pNode, TOctTreeDataInterfa
 
 
 
-
-
+// Builds a tree that holds all given objects, removes the empty branches and shrinks the bounds to fit. The
+// caller must delete the returned root; the objects themselves are only referenced.
 TOctTreeNode* TOctTreeNode::CreateFromObjectList(const TArray<TOctTreeDataInterface*>& dArray, TOctTreeObjectAllocator* pAllocator) // FUNCTION: SHH 0x1009f860
 {
 	TBoundBox box;
@@ -203,8 +203,8 @@ TOctTreeNode* TOctTreeNode::CreateFromObjectList(const TArray<TOctTreeDataInterf
 
 
 
-
-
+// Counts the objects in each branch and deletes the branches without any. Returns false, and deletes nothing,
+// if the whole tree is empty.
 bool TOctTreeNode::PostProcessTree(TOctTreeNode* pRoot) // FUNCTION: SHH 0x1009fbd0
 {
 	ComputeNumObjectsRootedAtNode(pRoot);
@@ -222,7 +222,7 @@ bool TOctTreeNode::PostProcessTree(TOctTreeNode* pRoot) // FUNCTION: SHH 0x1009f
 
 
 
-
+// Shrinks the box and the sphere of every node to what its own objects and its children need.
 void TOctTreeNode::TightenBounds(TOctTreeNode* pNode) // FUNCTION: SHH 0x1009fc00
 {
 	TBoundBox thisNodeBound;
@@ -248,7 +248,7 @@ void TOctTreeNode::TightenBounds(TOctTreeNode* pNode) // FUNCTION: SHH 0x1009fc0
 
 
 
-
+// Deletes every branch below this node that contains no objects. The counts must be up to date.
 void TOctTreeNode::PostProcessNode(TOctTreeNode* pNode) // FUNCTION: SHH 0x1009fe80
 {
 	for (unsigned int i = 0; i < 8; ++i)
@@ -268,7 +268,7 @@ void TOctTreeNode::PostProcessNode(TOctTreeNode* pNode) // FUNCTION: SHH 0x1009f
 
 
 
-
+// Counts the objects at this node and below, and stores the number in every node on the way.
 unsigned int TOctTreeNode::ComputeNumObjectsRootedAtNode(TOctTreeNode* pNode) // FUNCTION: SHH 0x1009ff40
 {
 	unsigned int count = pNode->m_numObjects;
@@ -285,8 +285,8 @@ unsigned int TOctTreeNode::ComputeNumObjectsRootedAtNode(TOctTreeNode* pNode) //
 
 
 
-
-
+// Adds this node and all nodes below it to the array, except those without objects of their own. Returns true
+// if the array is not empty.
 bool TOctTreeNode::GatherNodesRootedAtNode(const TOctTreeNode* pNode, TArray<const TOctTreeNode*>& dNodeArray) // FUNCTION: SHH 0x1009ffa0
 {
 	if (pNode->m_dObjects && pNode->m_dObjects->Length() > 0)
@@ -303,7 +303,7 @@ bool TOctTreeNode::GatherNodesRootedAtNode(const TOctTreeNode* pNode, TArray<con
 
 
 
-
+// Adds all objects at this node and below to the array. Returns true if the array is not empty.
 bool TOctTreeNode::GatherObjectsRootedAtNode(const TOctTreeNode* pNode, TArray<TOctTreeDataInterface*>& dObjectArray) // FUNCTION: SHH 0x100a0030
 {
 	if (pNode->m_dObjects && pNode->m_dObjects->Length() > 0)
@@ -322,8 +322,8 @@ bool TOctTreeNode::GatherObjectsRootedAtNode(const TOctTreeNode* pNode, TArray<T
 
 
 
-
-
+// Passes this node and all nodes below it to the filter's ProcessNode(), without testing them first. count goes
+// up for each node that returns true. Returns true if count is above 0.
 bool TOctTreeNode::ProcessAllNodesRootedAtNode(const TOctTreeNode* pNode, TOctTreeQueryFilter* pFilter, unsigned int& count) // FUNCTION: SHH 0x100a00c0
 {
 	if (!pNode)
@@ -342,8 +342,8 @@ bool TOctTreeNode::ProcessAllNodesRootedAtNode(const TOctTreeNode* pNode, TOctTr
 
 
 
-
-
+// Collects the nodes that the filter accepts and that hold objects. A rejected node is skipped with everything
+// below it; the filter can also accept a whole branch at once. Returns true if the array is not empty.
 bool TOctTreeNode::GetAllNodes_Filtered(const TOctTreeNode* pNode, const TOctTreeQueryFilter* pFilter, TArray<const TOctTreeNode*>& dNodeArray) // FUNCTION: SHH 0x100a0150
 {
 	if (!pNode)
@@ -380,9 +380,9 @@ bool TOctTreeNode::GetAllNodes_Filtered(const TOctTreeNode* pNode, const TOctTre
 
 
 
-
-
-
+// Collects the objects of all nodes that the filter accepts. Only the bounds of the nodes are tested, not those
+// of the objects, so the result can contain objects outside the searched area. Returns true if the array is not
+// empty.
 bool TOctTreeNode::GetAllObjects_Filtered(const TOctTreeNode* pNode, const TOctTreeQueryFilter* pFilter, TArray<TOctTreeDataInterface*>& dObjectArray) // FUNCTION: SHH 0x100a0230
 {
 	if (!pNode)
@@ -422,13 +422,13 @@ bool TOctTreeNode::GetAllObjects_Filtered(const TOctTreeNode* pNode, const TOctT
 
 
 
-
-
+// Passes every node that the filter accepts to the filter's ProcessNode(). Returns true if at least one of
+// these calls returned true.
 bool TOctTreeNode::ProcessNodes(const TOctTreeNode* pNode, TOctTreeQueryFilter* pFilter) // FUNCTION: SHH 0x100a0310
 {
 	unsigned int count = 0;
 	return ProcessNodes(pNode, pFilter, count); }
-
+// Recursive part of the function above; count is the number of calls that returned true so far.
 bool TOctTreeNode::ProcessNodes(const TOctTreeNode* pNode, TOctTreeQueryFilter* pFilter, unsigned int& count) // FUNCTION: SHH 0x100a0340
 {
 	if (!pNode)
@@ -463,7 +463,7 @@ bool TOctTreeNode::ProcessNodes(const TOctTreeNode* pNode, TOctTreeQueryFilter* 
 
 
 
-
+// Returns the largest number of objects held by any single node at or below this one.
 unsigned int TOctTreeNode::GetMaxNumObjectsContainedInSubtree(const TOctTreeNode* pNode) // FUNCTION: SHH 0x100a0420
 {
 	unsigned int count = 0;
@@ -485,7 +485,7 @@ unsigned int TOctTreeNode::GetMaxNumObjectsContainedInSubtree(const TOctTreeNode
 
 
 
-
+// Returns the number of nodes in this branch, including this node.
 unsigned int TOctTreeNode::GetNodeCount(const TOctTreeNode* pNode) // FUNCTION: SHH 0x100a04a0
 {
 	unsigned int count = 1;
@@ -500,7 +500,7 @@ unsigned int TOctTreeNode::GetNodeCount(const TOctTreeNode* pNode) // FUNCTION: 
 
 
 
-
+// Returns the depth of the deepest node in this branch. The root of the tree has depth 0.
 unsigned int TOctTreeNode::GetMaxDepth(const TOctTreeNode* pNode) // FUNCTION: SHH 0x100a0500
 {
 	unsigned int subtreeDepth;
@@ -522,8 +522,8 @@ unsigned int TOctTreeNode::GetMaxDepth(const TOctTreeNode* pNode) // FUNCTION: S
 
 
 
-
-
+// Returns half the edge length of the node's box: the nominal size at its depth, multiplied by the tree's
+// fatness, so that neighbouring boxes can overlap.
 float TOctTreeObjectAllocator::LoosenedHalfWidth(TOctTreeNode* pNode) const // FUNCTION: SHH 0x100a0570
 {
 	return m_treeFatness * pNode->m_worldSize / (2 << pNode->m_depth);
@@ -533,17 +533,17 @@ float TOctTreeObjectAllocator::LoosenedHalfWidth(TOctTreeNode* pNode) const // F
 
 
 
-
+// Allows children until the tree has m_maxDepth levels. The size of the object plays no part here.
 bool TOctTreeMaxDepthAllocator::ObjectBelongsInChildNode(TOctTreeNode* pNode, TOctTreeDataInterface* pObject) // FUNCTION: SHH 0x100a05b0
 {
 	return pNode->Depth() + 1 < m_maxDepth; }
 
 
 
-
+// Creates a filter that accepts the nodes whose bounding sphere overlaps the given sphere.
 TOctTreeSphereIntersectionFilter::TOctTreeSphereIntersectionFilter(const TBoundSphere& inpSphere) { Set(inpSphere); } // FUNCTION: SHH 0x100a05e0
 TOctTreeSphereIntersectionFilter::~TOctTreeSphereIntersectionFilter() {} // FUNCTION: SHH 0x100a0690
-
+// Changes the sphere to search with.
 void TOctTreeSphereIntersectionFilter::Set(const TBoundSphere& inpSphere) // FUNCTION: SHH 0x100a06b0
 {
 	m_testSphere = inpSphere;
@@ -552,7 +552,7 @@ void TOctTreeSphereIntersectionFilter::Set(const TBoundSphere& inpSphere) // FUN
 
 
 
-
+// Accepts a node, but not yet its children, if its bounding sphere overlaps the search sphere. Rejects null.
 TOctTreeQueryFilter::EOctFilterResult TOctTreeSphereIntersectionFilter::FilterNode(const TOctTreeNode* inpNode) const // FUNCTION: SHH 0x100a0700
 {
 	if (!inpNode)
@@ -567,7 +567,7 @@ TOctTreeQueryFilter::EOctFilterResult TOctTreeSphereIntersectionFilter::FilterNo
 
 
 
-
+// Creates a filter that accepts the nodes whose bounding sphere contains the given point.
 TOctTreePointFilter::TOctTreePointFilter(const TVector& inpPoint) { Set(inpPoint); } // FUNCTION: SHH 0x100a07a0
 TOctTreePointFilter::~TOctTreePointFilter() {} // FUNCTION: SHH 0x100a0800
 void TOctTreePointFilter::Set(const TVector& inpPoint) { m_point = inpPoint; } // FUNCTION: SHH 0x100a0820
@@ -576,7 +576,7 @@ void TOctTreePointFilter::Set(const TVector& inpPoint) { m_point = inpPoint; } /
 
 
 
-
+// Accepts a node, but not yet its children, if its bounding sphere contains the point. Rejects null.
 TOctTreeQueryFilter::EOctFilterResult TOctTreePointFilter::FilterNode(const TOctTreeNode* inpNode) const // FUNCTION: SHH 0x100a0850
 {
 	if (!inpNode)

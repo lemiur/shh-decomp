@@ -24,17 +24,17 @@ TCharScript_Navigation::TRule_PutAwayTakeOutRule* FindPutAwayTakeOutRule(ICharac
 
 
 
-
+// Starts empty, for the given character.
 TCharacterInventory::TCharacterInventory(ICharacter* pCharacter) : m_pCharacter(pCharacter), m_bIsLoading(false) // FUNCTION: SHH 0x1050df30
 {
 	Clear();
 }
-
+// Does not delete or drop the items that are still carried.
 TCharacterInventory::~TCharacterInventory() // FUNCTION: SHH 0x1050dfb0
 {
 }
 
-
+// Forgets all items and pending actions; the items themselves are neither dropped nor deleted.
 void TCharacterInventory::Clear() // FUNCTION: SHH 0x1050e010
 {
 	m_dItems.Clear();
@@ -53,7 +53,7 @@ void TCharacterInventory::Clear() // FUNCTION: SHH 0x1050e010
 	m_bDroppingAll = false;
 	m_bIsLoading = false;
 }
-
+// Returns the first carried item of exactly this class, or null.
 IPickup* TCharacterInventory::Find(TTypeInfoPrim nScriptID) // FUNCTION: SHH 0x1050e0b0
 {
 	for (int i = 0; i < m_dItems.Length(); ++i)
@@ -64,8 +64,8 @@ IPickup* TCharacterInventory::Find(TTypeInfoPrim nScriptID) // FUNCTION: SHH 0x1
 	return 0;
 }
 
-
-
+// Returns the first carried item with this pickup id, or null. When a mesh name is given, the item must also
+// use that mesh.
 IPickup* TCharacterInventory::Find(const int PickupID, const char* pMeshName) // FUNCTION: SHH 0x1050e140
 {
 	for (int i = 0; i < m_dItems.Length(); ++i)
@@ -78,7 +78,7 @@ IPickup* TCharacterInventory::Find(const int PickupID, const char* pMeshName) //
 	return 0;
 }
 
-
+// Returns the first carried item with this script name and, if one is given, mesh name; else null.
 IPickup* TCharacterInventory::Find(const TString& name, const char* pMeshName) // FUNCTION: SHH 0x1050e1f0
 {
 	for (int i = 0; i < m_dItems.Length(); ++i)
@@ -91,7 +91,7 @@ IPickup* TCharacterInventory::Find(const TString& name, const char* pMeshName) /
 	return 0;
 }
 
-
+// Returns the first other item with the same script name as pPickup, or null.
 IPickup* TCharacterInventory::FindNextOfSameType(IPickup* pPickup) // FUNCTION: SHH 0x1050e2c0
 {
 	TString objectTypeName(pPickup->GetScriptName());
@@ -110,7 +110,7 @@ IPickup* TCharacterInventory::FindNextOfSameType(IPickup* pPickup) // FUNCTION: 
 
 
 
-
+// Returns the first carried item with this name, or null.
 IPickup* TCharacterInventory::FindByName(const TString& name) // FUNCTION: SHH 0x1050e3e0
 {
 	for (int i = 0, nItems = m_dItems.Length(); i < nItems; i++)
@@ -124,7 +124,7 @@ IPickup* TCharacterInventory::FindByName(const TString& name) // FUNCTION: SHH 0
 
 
 
-
+// Counts the carried items with this name, such as the serums that the quick inventory shows.
 int TCharacterInventory::FindItemCountByName(const TString& name) // FUNCTION: SHH 0x1050e540
 {
 	int ItemCount = 0;
@@ -141,7 +141,7 @@ int TCharacterInventory::FindItemCountByName(const TString& name) // FUNCTION: S
 
 
 
-
+// Returns whether this very item is carried, in the hand or packed.
 bool TCharacterInventory::Contains(IPickup* pPickup) // FUNCTION: SHH 0x1050e6a0
 {
 	for (int i = 0, nItems = m_dItems.Length(); i < nItems; ++i)
@@ -153,20 +153,20 @@ bool TCharacterInventory::Contains(IPickup* pPickup) // FUNCTION: SHH 0x1050e6a0
 }
 
 
-
+// Ghosts every carried item along with the character.
 void TCharacterInventory::Ghost() // FUNCTION: SHH 0x1050e700
 {
 	for (int i = 0; i < m_dItems.Length(); ++i)
 		m_dItems[i]->Inventory_Ghost();
 }
-
+// Brings every carried item back after Ghost.
 void TCharacterInventory::UnGhost() // FUNCTION: SHH 0x1050e760
 {
 	for (int i = 0; i < m_dItems.Length(); ++i)
 		m_dItems[i]->Inventory_UnGhost();
 }
 
-
+// Adds an item to the list and tells it who picked it up. Does nothing if it is already carried.
 void TCharacterInventory::Add(IPickup* pPickup) // FUNCTION: SHH 0x1050e7c0
 {
 	if (m_dItems.Contains(pPickup))
@@ -176,7 +176,7 @@ void TCharacterInventory::Add(IPickup* pPickup) // FUNCTION: SHH 0x1050e7c0
 
 	ASSERTMSG(m_dItems.Length()< 100, TErrorString("It appears that the inventory is getting filled up with a huge amount of items ( more than 100 ). This is probably a bug."));
 }
-
+// Finds an item's put-away and take-out rule by hand or name, or null. After a hand match, any rule fits.
 TCharScript_Navigation::TRule_PutAwayTakeOutRule* FindPutAwayTakeOutRule(ICharacter* pCharacter, IPickup* pPickup) // FUNCTION: SHH 0x1050e8b0
 {
 	int numRules = pCharacter->pScriptData->nav.dRule_PutAwayTakeOutRule.Length();
@@ -201,7 +201,7 @@ TCharScript_Navigation::TRule_PutAwayTakeOutRule* FindPutAwayTakeOutRule(ICharac
 
 	return NULL;
 }
-
+// Takes an item out of the list and out of the hand, without dropping it into the world.
 void TCharacterInventory::Remove(IPickup* pPickup) // FUNCTION: SHH 0x1050ea60
 {
 	if (pPickup == m_pHeldItem)
@@ -218,7 +218,7 @@ void TCharacterInventory::Remove(IPickup* pPickup) // FUNCTION: SHH 0x1050ea60
 	m_dItems.Remove(m_dItems.Idx(pPickup));
 }
 
-
+// Returns whether an item is not carried yet and lets the character pick it up.
 bool TCharacterInventory::CanAdd(IPickup* pPickup) const // FUNCTION: SHH 0x1050eae0
 {
 	ASSERTMSG(pPickup, TErrorString("pPickup is NULL"));
@@ -231,7 +231,7 @@ bool TCharacterInventory::CanAdd(IPickup* pPickup) const // FUNCTION: SHH 0x1050
 
 	return true;
 }
-
+// Picks an item up, and equips it if it belongs in a free hand. False when it was not taken.
 bool TCharacterInventory::Grab(IPickup* pPickup, bool bMessages, bool UseSecondary) // FUNCTION: SHH 0x1050ebc0
 {
 	ASSERTMSG(pPickup, TErrorString("TCharacterInventory::Grab() - pPickup = NULL"));
@@ -258,7 +258,7 @@ bool TCharacterInventory::Grab(IPickup* pPickup, bool bMessages, bool UseSeconda
 	return true;
 }
 
-
+// Returns whether a picked-up item should go into the hand rather than straight into the pack.
 bool TCharacterInventory::ToHand(IPickup* pPickup) // FUNCTION: SHH 0x1050ed10
 {
 	if (!pPickup->CanPack(m_pCharacter)
@@ -266,7 +266,7 @@ bool TCharacterInventory::ToHand(IPickup* pPickup) // FUNCTION: SHH 0x1050ed10
 		return true;
 	return false;
 }
-
+// Counts the carried items with the same name as pPickup, including pPickup itself if it is carried.
 int TCharacterInventory::Count(const IPickup* pPickup) const // FUNCTION: SHH 0x1050ed80
 {
 	ASSERTMSG(pPickup, TErrorString("TCharacterInventory::Count() - pPickup is Null!"));
@@ -289,8 +289,8 @@ bool TCharacterInventory::IsHeld(IPickup* pPickup) const // FUNCTION: SHH 0x1050
 	return false;
 }
 
-
-
+// Drops an item into the world, at the character's position unless it was worn. The player keeps an item marked
+// as not droppable, except when it is in the hand while everything is being dropped.
 void TCharacterInventory::Drop(IPickup* pPickup) // FUNCTION: SHH 0x1050ef20
 {
 	if (!pPickup)
@@ -346,7 +346,7 @@ void TCharacterInventory::Drop(IPickup* pPickup) // FUNCTION: SHH 0x1050ef20
 	m_pCharacter->UpdateCarryRule(15, false);
 	m_pCharacter->Event_HeldItemPutAway(pPickup);
 }
-
+// Deletes all carried items from the game.
 void TCharacterInventory::DeleteAll() // FUNCTION: SHH 0x1050f150
 {
 	m_bDroppingAll = true;
@@ -357,7 +357,7 @@ void TCharacterInventory::DeleteAll() // FUNCTION: SHH 0x1050f150
 	}
 	m_bDroppingAll = false;
 }
-
+// Drops all carried items; items that the player may not drop can stay behind.
 void TCharacterInventory::DropAll() // FUNCTION: SHH 0x1050f1b0
 {
 	m_bDroppingAll = true;
@@ -370,7 +370,7 @@ void TCharacterInventory::DropAll() // FUNCTION: SHH 0x1050f1b0
 
 	m_bDroppingAll = false;
 }
-
+// Packs an item and shows it as an accessory that the character wears.
 void TCharacterInventory::Wear(IPickup* pPickup, bool bSnapped) // FUNCTION: SHH 0x1050f220
 {
 	if (!Pack(pPickup))
@@ -385,7 +385,7 @@ void TCharacterInventory::QuickPack() // FUNCTION: SHH 0x1050f280
 	IPickup* pPickup = m_pHeldItem; // RULE-EXCEPTION: R17, the PC routine stores the held item and returns.
 }
 
-
+// Forgets an item that is being deleted, and cancels a pending action that needed it.
 void TCharacterInventory::PickupDeleted(IPickup* pPickup) // FUNCTION: SHH 0x1050f2a0
 {
 	if (pPickup && m_pHeldItem == pPickup)
@@ -400,13 +400,13 @@ void TCharacterInventory::PickupDeleted(IPickup* pPickup) // FUNCTION: SHH 0x105
 		CancelInteraction();
 	if (m_dItems.Contains(pPickup)) Remove(pPickup);
 }
-
+// Cancels a waiting take-out or put-away and any pending interaction.
 void TCharacterInventory::StopPendingChanges() // FUNCTION: SHH 0x1050f330
 {
 	m_bufferItem = 0;
 	CancelInteraction();
 }
-
+// Returns whether an item is being taken out or put away.
 bool TCharacterInventory::IsPendingChanges() // FUNCTION: SHH 0x1050f350
 {
 	if (m_bActiveLayer || m_pPendingItem)
@@ -422,8 +422,8 @@ void TCharacterInventory::CancelInteraction() // FUNCTION: SHH 0x1050f380
 	m_bDoInteract = false;
 }
 
-
-
+// Puts the held item away, or takes the last held item out again. With bSnap the change is instant; without it,
+// PlayAnim only records the change.
 void TCharacterInventory::ToggleHeld(bool bSnap) // FUNCTION: SHH 0x1050f3c0
 {
 
@@ -452,7 +452,7 @@ void TCharacterInventory::ToggleHeld(bool bSnap) // FUNCTION: SHH 0x1050f3c0
 
 }
 
-
+// Packs the held item. If it can't be packed, it is dropped or kept, depending on bDropUnPackable.
 void TCharacterInventory::PackAll(bool bDropUnPackable) // FUNCTION: SHH 0x1050f4d0
 {
 	if (!HeldItem()) return;
@@ -462,7 +462,7 @@ void TCharacterInventory::PackAll(bool bDropUnPackable) // FUNCTION: SHH 0x1050f
 
 		Pack(HeldItem());
 }
-
+// Stows an item, and drops an item that can't be packed. Returns false when it was not stowed.
 bool TCharacterInventory::Pack(IPickup* pPickup) // FUNCTION: SHH 0x1050f550
 {
 	ASSERTMSG(pPickup, TErrorString("Null pickup."));
@@ -550,7 +550,7 @@ bool TCharacterInventory::Pack(IPickup* pPickup) // FUNCTION: SHH 0x1050f550
 	return true;
 }
 
-
+// Puts an item into the character's hand; packs or drops what was held, unless UseSecondary is set.
 void TCharacterInventory::Equip(IPickup* pPickup, bool bSnapTween, bool UseSecondary) // FUNCTION: SHH 0x1050f910
 {
 	ASSERTMSG(pPickup, TErrorString("Null pickup."));
@@ -585,8 +585,8 @@ void TCharacterInventory::Equip(IPickup* pPickup, bool bSnapTween, bool UseSecon
 }
 
 
-
-
+// Returns the item that ToggleHeld would put away or take out: the held one, or else the last held one if it is
+// still carried. Null if there is neither.
 IPickup* TCharacterInventory::ToggleableItem() const // FUNCTION: SHH 0x1050fb40
 {
 	if (IPickup* pHeld = m_pHeldItem)
@@ -608,14 +608,14 @@ IPickup* TCharacterInventory::ToggleableItem() const // FUNCTION: SHH 0x1050fb40
 }
 
 
-
+// Returns the hand of the held item (0 left, 1 right, 2 both), or -1 when nothing is held.
 int TCharacterInventory::HeldHand() const // FUNCTION: SHH 0x1050fba0
 {
 	if (HeldItem()) return HeldItem()->GetHand();
 	return -1;
 }
 
-
+// Attaches a carried upgrade to a carried weapon, both given by pickup id; false if one is missing.
 bool TCharacterInventory::AddUpgrade(int sourceID, int upgradeID) // FUNCTION: SHH 0x1050fbe0
 {
 	IPickup* pSource = Find(sourceID, NULL);
@@ -633,7 +633,7 @@ bool TCharacterInventory::AddUpgrade(int sourceID, int upgradeID) // FUNCTION: S
 	}
 	return false;
 }
-
+// Returns whether the current animation, such as an attack or a reaction, forbids changing items.
 bool TCharacterInventory::PreventEquip() // FUNCTION: SHH 0x1050fce0
 {
 	TCharState* unk1 = m_pCharacter->pState;
@@ -644,7 +644,7 @@ bool TCharacterInventory::PreventEquip() // FUNCTION: SHH 0x1050fce0
 	return false;
 
 }
-
+// Records the take-out animation for an item, after LayeredPutAway has dealt with the held item.
 void TCharacterInventory::LayeredTakeOut(IPickup* pPickup) // FUNCTION: SHH 0x1050fd40
 {
 	LayeredPutAway();
@@ -747,7 +747,7 @@ void TCharacterInventory::TakeOut(IPickup* pPickup, bool bInTransition, bool bSu
 
 
 
-
+// Equips the item that was being taken out, then starts the interaction that waited for it, if any.
 void TCharacterInventory::FinishTakeOut() // FUNCTION: SHH 0x1050fff0
 {
 	if (m_pPendingItem)
@@ -758,8 +758,8 @@ void TCharacterInventory::FinishTakeOut() // FUNCTION: SHH 0x1050fff0
 }
 
 
-
-
+// Returns a carried item that is worn at the same place on the body as pPickup, or null. Skips pPickup itself
+// and pIgnoreItem.
 IPickup* TCharacterInventory::ItemMatchesWearAttachmentOfWornItem(IPickup* pPickup, IPickup* pIgnoreItem) // FUNCTION: SHH 0x10510040
 {
 
@@ -773,7 +773,7 @@ IPickup* TCharacterInventory::ItemMatchesWearAttachmentOfWornItem(IPickup* pPick
 
 	return NULL;
 }
-
+// Puts the held item away or drops it; postpones this when the current animation forbids it.
 void TCharacterInventory::PutAway(IPickup* pPickup, bool bSuperFast, IPickup* pItemWeWillGrab) // FUNCTION: SHH 0x10510100
 {
 	if (HeldItem())
@@ -815,7 +815,7 @@ void TCharacterInventory::FinishPutAway(bool bInTransition) // FUNCTION: SHH 0x1
 	else if (m_bDoInteract)
 		ExecuteInteract();
 }
-
+// Starts using a trigger or pickup, after any change of the held item that this needs.
 void TCharacterInventory::InitiateInteract(const scripting::TSequence* pSequence, IObject* pTarget, IPickup* pPickup, ITriggerActivate* pTriggerActivate) // FUNCTION: SHH 0x10510330
 {
 	if (m_bActiveLayer)
@@ -921,15 +921,15 @@ void TCharacterInventory::InitiateInteract(const scripting::TSequence* pSequence
 
 
 
-
-
+// Turns outside control of the held item's fading on or off, for example during cutscenes. While it is on, the
+// inventory does not start a fade for an interaction or fade the item back in after it.
 void TCharacterInventory::FadeControlled(bool bState) // FUNCTION: SHH 0x10510780
 {
 	m_bFadeExternalControlled = bState;
 }
 
-
-
+// Fades the held item out for an interaction and remembers to bring it back. Does nothing while the fading is
+// controlled from outside.
 void TCharacterInventory::InitFadeDown() // FUNCTION: SHH 0x105107a0
 {
 	if (m_bFadeExternalControlled) return;
@@ -946,7 +946,7 @@ void TCharacterInventory::InitFadeDown() // FUNCTION: SHH 0x105107a0
 	if (HeldItem())
 		HeldItem()->LockPosition(true);
 }
-
+// Starts the pending interaction: the trigger, or without one the pickup sequence.
 void TCharacterInventory::ExecuteInteract() // FUNCTION: SHH 0x10510840
 {
 	m_bDoInteract = false;
@@ -982,7 +982,7 @@ void TCharacterInventory::ExecuteInteract() // FUNCTION: SHH 0x10510840
 
 
 
-
+// Hands the inventory and all its items over to another character.
 void TCharacterInventory::SetOwner(ICharacter* pCharacter) // FUNCTION: SHH 0x10510900
 {
 	ASSERT(pCharacter);
@@ -993,7 +993,7 @@ void TCharacterInventory::SetOwner(ICharacter* pCharacter) // FUNCTION: SHH 0x10
 	for (int i = 0; i < m_dItems.Length(); i++) m_dItems[i]->SetOwner(pCharacter);
 
 }
-
+// Carries out a take-out or put-away that was postponed because of the character's animation.
 void TCharacterInventory::Tick(float deltaTime) // FUNCTION: SHH 0x105109a0
 {
 	IPickup* pPickup = (IPickup*)TGO::GetObject(m_bufferItem, false);
@@ -1062,8 +1062,8 @@ void TCharacterInventory::InformLeavingSequence(const scripting::TSequence* pSeq
 
 
 
-
-
+// Completes an item change when its animation ends: puts the held item away (state 1), or takes out the pending
+// item (state 2). In state 2, an item that was hidden for an interaction comes back instead.
 void TCharacterInventory::ProcessAnimState() // FUNCTION: SHH 0x10510b70
 {
 	switch (m_animState)
@@ -1108,7 +1108,7 @@ void TCharacterInventory::ProcessAnimState() // FUNCTION: SHH 0x10510b70
 }
 
 
-
+// Equips the pending item at once, if it is still carried.
 void TCharacterInventory::Execute_TakeOut() // FUNCTION: SHH 0x10510d50
 {
 	if (!m_pPendingItem || !m_dItems.Contains(m_pPendingItem))
@@ -1123,7 +1123,7 @@ void TCharacterInventory::Execute_PutAway() // FUNCTION: SHH 0x10510db0
 		Pack(HeldItem());
 }
 
-
+// Records a take-out (type 2) or put-away (type 1), which nothing then completes. Always returns true.
 bool TCharacterInventory::PlayAnim(IPickup* pPickup, int type, bool bSuperFast, bool bLayer) // FUNCTION: SHH 0x10510df0
 {
 	ASSERTMSG(pPickup, TErrorString("Pickup is NULL."));
@@ -1188,7 +1188,7 @@ bool TCharacterInventory::PlayAnim(IPickup* pPickup, int type, bool bSuperFast, 
 
 
 
-
+// Returns the carried item whose instance name matches the key, or null.
 IPickup* TCharacterInventory::FindKey(const TIDString& strKey) // FUNCTION: SHH 0x10511010
 {
 
@@ -1204,7 +1204,7 @@ IPickup* TCharacterInventory::FindKey(const TIDString& strKey) // FUNCTION: SHH 
 
 	return NULL;
 }
-
+// Returns true when anything is held; the new item is not considered.
 bool TCharacterInventory::IsHeldItem_NeedRemove(IPickup* aboutToEquip) const // FUNCTION: SHH 0x105110b0
 {
 	return HeldItem() != 0;

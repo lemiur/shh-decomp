@@ -67,7 +67,7 @@ namespace
 
 
 
-
+// Must never be called, because CreateNode() makes all nodes; asserts and returns null.
 inline void* TIDStringsRegistry::_NodeAllocCallback(int nSize) // FUNCTION: SHH 0x10c95460
 {
 	ASSERT(0);
@@ -75,7 +75,7 @@ inline void* TIDStringsRegistry::_NodeAllocCallback(int nSize) // FUNCTION: SHH 
 }
 
 
-
+// Frees a node together with its text, which is stored in the same block.
 inline void TIDStringsRegistry::_NodeDeallocCallback(void* p, int nSize) // FUNCTION: SHH 0x10c954a0
 {
 	THashNode* pDestroyNode = static_cast<THashNode*>(p);
@@ -88,8 +88,8 @@ inline void TIDStringsRegistry::_NodeDeallocCallback(void* p, int nSize) // FUNC
 
 
 
-
-
+// Creates a table entry with a copy of the text in the same block of memory. Returns null when there is no
+// memory.
 inline TIDStringsRegistry::THashNode* TIDStringsRegistry::CreateNode(const char* value, unsigned int nStringLen) // FUNCTION: SHH 0x10c95b00
 {
 	typedef THashNode TStrHashNode;
@@ -111,8 +111,8 @@ inline TIDStringsRegistry::THashNode* TIDStringsRegistry::CreateNode(const char*
 	return pNewNode;
 }
 
-
-
+// Returns the table's own copy of a text, added now if it is new, and counts one more user. The copy may differ
+// in upper and lower case. Asserts when two different texts have the same checksum.
 inline const char* TIDStringsRegistry::Insert(const char* value) // FUNCTION: SHH 0x10c954f0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
@@ -260,7 +260,7 @@ inline void TIDStringsRegistry::OnMapUnload() // FUNCTION: SHH 0x10c95e90
 
 
 
-
+// TheRegistry() returns the table with the texts of all ID strings, and creates it the first time.
 namespace
 {
 TIDStringsRegistry& TheRegistry() // FUNCTION: SHH 0x10c94b60
@@ -276,7 +276,7 @@ TIDStringsRegistry& TheRegistry() // FUNCTION: SHH 0x10c94b60
 }
 
 
-
+// Forgets the table of texts without freeing it; the next ID string starts a new one.
 void ShutdownIDStringsDebugTable() // FUNCTION: SHH 0x10c94c20
 {
 	pRegistry = 0;
@@ -284,12 +284,12 @@ void ShutdownIDStringsDebugTable() // FUNCTION: SHH 0x10c94c20
 
 }
 
-
+// Creates an ID from a string literal. The text is not copied, so it must stay valid.
 TIDString TIDStringLiteral(const char* stringLiteral) // FUNCTION: SHH 0x10c94c30
 {
 	return TIDString(stringLiteral, TIDString::string_literal_initialization_helper());
 }
-
+// Creates an ID from a string literal. Despite the name, upper and lower case still count as the same.
 TIDString TIDStringLiteralCaseSensitive(const char* stringLiteral) // FUNCTION: SHH 0x10c94c70
 {
 	TIDString::case_sensitive_literal_helper helper; // The constructor takes the base helper by value.
@@ -303,12 +303,12 @@ TIDString TIDStringLiteralCaseSensitive(const char* stringLiteral) // FUNCTION: 
 
 
 
-
+// Returns the checksum of a text; upper and lower case give the same result.
 unsigned __int64 TIDString::string_literal_initialization_helper::operator()(const char* str) // FUNCTION: SHH 0x10c94ca0
 {
 	return stricrc64(str);
 }
-
+// Returns the checksum of a text with upper and lower case kept apart. TIDString never uses it.
 unsigned __int64 TIDString::case_sensitive_literal_helper::operator()(const char* str) // FUNCTION: SHH 0x10c94cc0
 {
 	return strcrc64(str);
@@ -333,8 +333,8 @@ unsigned __int64 TIDString::case_sensitive_literal_helper::operator()(const char
 
 
 
-
-
+// Creates an ID that points directly at a string literal. The text is not copied to the table, and a cleared
+// top bit in the checksum marks it as such.
 TIDString::TIDString(const char* stringLiteral, string_literal_initialization_helper helper) // FUNCTION: SHH 0x10c94ce0
 	: m_CRC_1(0), m_CRC_2(0), m_Str(stringLiteral)
 {
@@ -355,7 +355,7 @@ TIDString::TIDString(const char* stringLiteral, string_literal_initialization_he
 
 
 
-
+// Creates the empty ID, with a checksum of 0 and an empty text.
 TIDString::TIDString() // FUNCTION: SHH 0x10c94d80
 	: m_CRC_1(0), m_CRC_2(0), m_Str("")
 {
@@ -393,7 +393,7 @@ static inline void SplitIDStringCRC(unsigned __int64 crc, unsigned int& high, un
 	high = static_cast<unsigned int>(crc >> 32);
 	low = static_cast<unsigned int>(crc);
 }
-
+// Creates an ID from any text; the table of texts keeps a copy of it.
 TIDString::TIDString(const char* s) // FUNCTION: SHH 0x10c94db0
 	: m_CRC_1(0), m_CRC_2(0), m_Str(TheRegistry().Insert(s))
 {
@@ -430,7 +430,7 @@ TIDString::TIDString(const char* s) // FUNCTION: SHH 0x10c94db0
 
 
 
-
+// Creates an ID from the text of a string; the table of texts keeps a copy of it.
 TIDString::TIDString(const TString& s) // FUNCTION: SHH 0x10c94ea0
 	: m_CRC_1(0), m_CRC_2(0), m_Str(TheRegistry().Insert(s.GetBufPtr()))
 {
@@ -449,20 +449,20 @@ TIDString::~TIDString() // FUNCTION: SHH 0x10c94f70
 
 
 
-
+// Returns the text of the ID as a string.
 TString TIDString::ToString() const // FUNCTION: SHH 0x10c94fc0
 {
 	return TString(m_Str);
 }
 
-
+// Returns the text of the ID, which must not be changed or freed.
 const char* TIDString::ToCharPtr() const // FUNCTION: SHH 0x10c95000
 {
 	return m_Str;
 }
 
 
-
+// Deletes the table with the texts of all ID strings. IDs that still exist point at freed text afterwards.
 void TIDString::FreeStringRegistry() // FUNCTION: SHH 0x10c95020
 {
 	if (pRegistry)
@@ -473,7 +473,7 @@ void TIDString::FreeStringRegistry() // FUNCTION: SHH 0x10c95020
 }
 
 
-
+// Deletes the texts that no ID uses any more, before the next level is loaded.
 void TIDString::OnMapUnload() // FUNCTION: SHH 0x10c95070
 {
 
@@ -488,8 +488,8 @@ void TIDString::OnMapUnload() // FUNCTION: SHH 0x10c95070
 
 
 
-
-
+// Reads or writes only the checksum. The text is not stored, and after reading it does not fit the checksum any
+// more; operator<< stores the text instead.
 TArchive& TIDString::Serialize(TArchive& a) // FUNCTION: SHH 0x10c95090
 {
 	if (a.IsReading())
@@ -533,7 +533,7 @@ TArchive& TIDString::Serialize(TArchive& a) // FUNCTION: SHH 0x10c95090
 
 	return a;
 }
-
+// Becomes the same ID as the other; its text is added to the table even if it came from a literal.
 TIDString& TIDString::operator=(const TIDString& otherString) // FUNCTION: SHH 0x10c95100
 {
 
@@ -558,7 +558,7 @@ TIDString& TIDString::operator=(const TIDString& otherString) // FUNCTION: SHH 0
 
 	return *this;
 }
-
+// Reads or writes the ID as its text; the checksum is computed again after reading.
 TArchive& operator<<(TArchive& a, TIDString& id) // FUNCTION: SHH 0x10c951c0
 {
 	if (a.IsReading())

@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Material without a normal map whose diffuse and specular light come from two BRDF lookup textures.
 struct TRndMaterial_BRDF : public TRndMaterial
 {
 private:
@@ -31,7 +31,7 @@ public:
 
 
 
-
+// Returns the version of the BRDF material class, 1.
 inline unsigned int TRndMaterial_BRDF::GetVersion() { return 1; } // FUNCTION: SHH 0x1107ff20
 
 #endif

@@ -88,7 +88,7 @@ void TGlow::UpdateGlow(TFXParticleBasic* pGlow, const TMatrix4& tmCamera) // FUN
 
 
 
-
+// Sets the glow's world position. Its particle only moves at the next UpdateGlow().
 void TGlow::SetPosition(const TVector& vPosition) // FUNCTION: SHH 0x107389d0
 {
 	m_vPosition = vPosition;
@@ -152,7 +152,7 @@ void ILensGlow::ReleaseParticles() // FUNCTION: SHH 0x10738e30
 #include "../../../Slayer/Engine/eGraphics/material/RndMaterial_Particle.h"
 
 
-
+// Returns the glow particles to the shared pool on any map event.
 void ILensGlow::Singleton_OnMapEvent(const char*, EMapEvent, unsigned int) // FUNCTION: SHH 0x10738e70
 {
 	ReleaseParticles();
@@ -292,8 +292,8 @@ void ILensGlow::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10739750
 
 
 
-
-
+// Returns the world position of glow nIdx when nCount glows are spread evenly over fDistance along the object's
+// forward axis. A single glow sits at the object itself.
 TVector ILensGlow::GetInterpolatedPosition(int nIdx, int nCount, float fDistance, const TMatrix4& tmObject) // FUNCTION: SHH 0x10739df0
 {
 	ASSERT(nCount > 0);
@@ -306,7 +306,7 @@ TVector ILensGlow::GetInterpolatedPosition(int nIdx, int nCount, float fDistance
 	return vPosition;
 }
 
-
+// Draws this object's glows into the world, using the camera transform saved by the last Tick().
 void ILensGlow::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10739f30
 {
 	TParticleRenderAttributes aRenderAttribs;
@@ -328,8 +328,8 @@ void ILensGlow::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10739
 
 
 
-
-
+// Exposes the look of the glows, how many there are and over what distance, the optional size and alpha of the
+// last ones, and the editor display options.
 void ILensGlow::Prop_Serialize() // FUNCTION: SHH 0x1073a050
 {
 	IObject::Prop_Serialize();

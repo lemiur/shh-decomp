@@ -46,7 +46,7 @@ struct THavokTrackMask
 	TArray<int> m_BoneIndices;
 	TArray<unsigned char> m_TrackWeights;
 };
-
+// A skeleton as loaded from its file, shared by all characters that use it.
 struct THavokSkeletonData
 {
 	THavokSkeletonData();
@@ -105,7 +105,7 @@ private:
 	TArray<int> m_dBoneGroups;
 	TArray<TIDString> m_didsBoneName;
 };
-
+// One character's own copy of a skeleton: its current pose, place in the world and playing animations.
 struct THavokSkeletonInst
 {
 	THavokSkeletonInst();
@@ -191,10 +191,10 @@ private:
 
 
 
-
+// Returns the name of a bone as stored in the skeleton file.
 inline const char* THavokSkeletonData::GetBoneName(int boneId) const { ASSERT(boneId < m_numBones); return m_pHKSkeleton->m_bones[boneId]->m_name; }
 inline int THavokSkeletonData::GetBoneParentIndex(int boneId) const { ASSERT(boneId < m_numBones); return m_pHKSkeleton->m_parentIndices[boneId]; }
-
+// An animation file: the main animation, a facial one if present, and any game cameras.
 struct THavokAnimData
 {
 	THavokAnimData(TArchive&, int);
@@ -239,17 +239,17 @@ private:
 	char* m_pContainerBuffer; 
 	int m_ContainerBufferSize; 
 };
-
+// Returns the shared skeleton that this instance was created from.
 inline TResource<THavokSkeletonData> THavokSkeletonInst::GetSkeletonData() const
 {
 	return m_pSkeletonData;
 }
-
+// Returns the name of a bone as stored in the skeleton file.
 inline const char* THavokSkeletonInst::GetBoneName(int boneId) // FUNCTION: SHH 0x10fca3a0
 {
 	return m_pSkeletonData->GetBoneName(boneId);
 }
-
+// Returns the index of a bone's parent, or -1 for a root bone.
 inline int THavokSkeletonInst::GetBoneParentIndex(int boneId)
 {
 	return m_pSkeletonData->GetBoneParentIndex(boneId);
@@ -279,7 +279,7 @@ void ExtractEulerFunc(TEulerRotationOrder eRotOrder, const hkQuaternion& q, TVec
 class hkaBoneAttachment;
 class hkaMeshBinding;
 struct hkInternalClassMember;
-
+// The contents of a Havok animation file: skeletons, animations, bindings, attachments and skins.
 class hkaAnimationContainer
 {
 public:
@@ -308,12 +308,12 @@ public:
 	hkaSkeleton* findSkeletonByName(const char* name) const;
 	hkaBoneAttachment* findBoneAttachmentByName(const char* name) const;
 };
-
+// Returns the number of animations in the file: the main one, the facial one and any camera paths.
 inline int HavokAnimationAPI::THavokAnimData::GetNumAnimations() const
 {
 	return m_pHKAnimContainer->m_numAnimations;
 }
-
+// Returns an animation of the file, or NULL if the index is out of range. The main one has index 0.
 inline const hkaSkeletalAnimation* HavokAnimationAPI::THavokAnimData::GetHKAnimation(unsigned char index) const // FUNCTION: SHH 0x10fca570
 {
 	// The original checks both bounds even though the index is unsigned.
@@ -322,7 +322,7 @@ inline const hkaSkeletalAnimation* HavokAnimationAPI::THavokAnimData::GetHKAnima
 	else
 		return 0;
 }
-
+// Returns the file's own link between tracks and bones for an animation, or NULL if out of range.
 inline const hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::GetHKAnimationBinding(unsigned char index) const
 {
 	// Original quirk: checks m_numAnimations instead of m_numBindings.
@@ -331,7 +331,7 @@ inline const hkaAnimationBinding* HavokAnimationAPI::THavokAnimData::GetHKAnimat
 	else
 		return 0;
 }
-
+// Returns the facial animation, or NULL if the file has none.
 inline const hkaSkeletalAnimation* HavokAnimationAPI::THavokAnimData::GetHKAnimationFacial() const
 {
 	if (m_facialAnimIndex == -1)
@@ -369,7 +369,7 @@ public:
 	Annotation* m_annotations;
 	int m_numAnnotations;
 };
-
+// Base class of Havok's animations, which differ in how the tracks are compressed.
 class hkaSkeletalAnimation : public hkReferencedObject
 {
 public:
@@ -437,7 +437,7 @@ struct hkaDefaultChunkCacheCinfo
 	unsigned int m_numberOfCachePools;
 	hkArray<hkaChunkPoolCinfo> m_cachePools;
 };
-
+// Base class of the caches that keep unpacked pieces of animation data for reuse.
 class hkaChunkCache : public hkReferencedObject
 {
 public:
@@ -456,7 +456,7 @@ public:
 	hkArray<slotUnit*> m_cachePoolTables;
 	hkArray<hkaChunkPoolCinfo> m_cachePools;
 };
-
+// Links the tracks of an animation to the bones of a skeleton.
 class hkaAnimationBinding
 {
 public:
@@ -468,7 +468,7 @@ public:
 	int m_numAnimationTrackToBoneIndices;
 	hkEnum<int, signed char> m_blendHint;
 };
-
+// One playing animation: its time, its weight and a weight for each track.
 class hkaAnimationControl : public hkReferencedObject
 {
 public:
@@ -487,7 +487,7 @@ public:
 	hkArray<void*> m_listeners;
 	float m_motionTrackWeight;
 };
-
+// The usual animation control, with a playback speed and a gradual start and end.
 class hkaDefaultAnimationControl : public hkaAnimationControl
 {
 public:
@@ -510,7 +510,7 @@ protected:
 	float m_cropEndAmountLocalTime;
 	hkArray<void*> m_defaultListeners;
 };
-
+// A Havok skeleton together with the animations that are playing on it.
 class hkaAnimatedSkeleton : public hkReferencedObject
 {
 public:
@@ -534,7 +534,7 @@ protected:
 	float m_referencePoseWeightThreshold;
 	int m_pad24[3];
 };
-
+// Adds the engine's own blending of the playing animations to Havok's class. It has no data of its own.
 class CustomAnimatedSkeleton : public hkaAnimatedSkeleton
 {
 public:
@@ -550,7 +550,7 @@ class hkPackfileReader : public hkReferencedObject
 public:
 	virtual void* getContents(const char* className);
 };
-
+// Reads Havok's binary file format.
 class hkBinaryPackfileReader : public hkPackfileReader
 {
 public:
@@ -571,7 +571,7 @@ struct hkVariant
 	void* m_object;
 	const hkClass* m_class;
 };
-
+// The top object of a Havok file: a list of named objects that can be found by type or by name.
 class hkRootLevelContainer
 {
 public:

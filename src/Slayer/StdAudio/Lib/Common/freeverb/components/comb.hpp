@@ -23,7 +23,7 @@ private:
 	int bufsize;
 	int bufidx;
 };
-
+// Returns the delayed sample and stores the new one, together with a muffled, weaker repeat of the old one.
 inline float comb::process(float input) // FUNCTION: SHH 0x10c76e00
 {
 	float output = buffer[bufidx];

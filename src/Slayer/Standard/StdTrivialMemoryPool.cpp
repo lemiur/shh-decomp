@@ -86,8 +86,8 @@ unsigned int TTrivialMemoryPool::s_iBytesForSingleSegmentAtScale1 = 0; // GLOBAL
 
 
 
-
-
+// Switches the use of memory pools on or off for the calling thread. Calls nest, so each "on" needs an "off" of
+// its own. Returns whether pools were in use before the call.
 bool TTrivialMemoryPool::SetActive(bool bActive) // FUNCTION: SHH 0x100ff850
 {
 
@@ -113,8 +113,8 @@ bool TTrivialMemoryPool::SetActive(bool bActive) // FUNCTION: SHH 0x100ff850
 }
 
 
-
-
+// Lets the calling thread allocate from its current pool until the matching Disable(). Returns whether pools
+// were already in use.
 bool TTrivialMemoryPool::Enable() // FUNCTION: SHH 0x100ff9b0
 {
 
@@ -124,7 +124,7 @@ bool TTrivialMemoryPool::Enable() // FUNCTION: SHH 0x100ff9b0
 }
 
 
-
+// Returns true while the calling thread may allocate from pools; it need not have a current pool.
 bool TTrivialMemoryPool::IsEnabled() // FUNCTION: SHH 0x100ff9c0
 {
 	int threadId = Threading_GetCurrentThreadIndex();
@@ -133,8 +133,8 @@ bool TTrivialMemoryPool::IsEnabled() // FUNCTION: SHH 0x100ff9c0
 	return pLink->nActiveCount > 0;
 }
 
-
-
+// Ends one Enable() of the calling thread. Pools stay in use while an outer Enable() is open. Returns whether
+// they were in use before.
 bool TTrivialMemoryPool::Disable() // FUNCTION: SHH 0x100ff9f0
 {
 
@@ -145,8 +145,8 @@ bool TTrivialMemoryPool::Disable() // FUNCTION: SHH 0x100ff9f0
 }
 
 
-
-
+// Makes a pool the current one of the calling thread until PopMemoryPool(). It only takes effect while pools
+// are enabled. Push null to use the normal heap for a while.
 void TTrivialMemoryPool::PushMemoryPool(TTrivialMemoryPool* pPool) // FUNCTION: SHH 0x100ffa00
 {
 
@@ -161,7 +161,7 @@ void TTrivialMemoryPool::PushMemoryPool(TTrivialMemoryPool* pPool) // FUNCTION: 
 }
 
 
-
+// Goes back to the pool that was current before the last PushMemoryPool() of the calling thread.
 void TTrivialMemoryPool::PopMemoryPool() // FUNCTION: SHH 0x100ffa20
 {
 	int threadId = Threading_GetCurrentThreadIndex();
@@ -169,8 +169,8 @@ void TTrivialMemoryPool::PopMemoryPool() // FUNCTION: SHH 0x100ffa20
 	PopPoolThreadLink(threadId);
 }
 
-
-
+// Returns the pool that the calling thread allocates from now, or null if pools are disabled, none is set, or
+// more than 7 are pushed on top of each other.
 TTrivialMemoryPool* TTrivialMemoryPool::GetActiveMemoryPool() // FUNCTION: SHH 0x100ffa40
 {
 	int threadId = Threading_GetCurrentThreadIndex();
@@ -185,15 +185,15 @@ TTrivialMemoryPool* TTrivialMemoryPool::GetActiveMemoryPool() // FUNCTION: SHH 0
 
 
 }
-
+// Returns how many more pools can be initialized before the limit of 64 is reached.
 int TTrivialMemoryPool::Query_RemainingAllocatablePools() // FUNCTION: SHH 0x100ffa90
 {
 	return MAX_EXISTING_MEM_POOL - s_nBoundedMemory;
 }
 
 
-
-
+// Records the peak memory use of a pool for one streaming segment (0 to 31), to be reported by
+// MeasureMemory_Output(). The peak is only measured while s_measurePeak is set, and no code sets it.
 void TTrivialMemoryPool::MeasureMemory(TTrivialMemoryPool* pPool, int iSegment) // FUNCTION: SHH 0x100ffaa0
 {
 
@@ -210,7 +210,7 @@ void TTrivialMemoryPool::MeasureMemory(TTrivialMemoryPool* pPool, int iSegment) 
 		s_iMaxMeasureSegment = iSegment;
 }
 
-
+// Returns the first three decimals of a number, rounded up, as an integer from 0 to 999.
 static int S_Get3DigitFloat(float f) // FUNCTION: SHH 0x10100450 static S_Get3DigitFloat
 {
 	int ver_int = static_cast<int>(f * 1000);
@@ -219,7 +219,7 @@ static int S_Get3DigitFloat(float f) // FUNCTION: SHH 0x10100450 static S_Get3Di
 	return ver_int % 1000;
 }
 
-
+// Writes the streaming segment sizes to a file. The proposed scale is useless: its base size is never set.
 void TTrivialMemoryPool::MeasureMemory_Output(const TFileName& filename) // FUNCTION: SHH 0x100ffb00
 {
 
@@ -283,7 +283,7 @@ void TTrivialMemoryPool::MeasureMemory_Output(const TFileName& filename) // FUNC
 }
 
 
-
+// Takes the current pool off the stack of a thread. Asserts when more pools are popped than were pushed.
 void TTrivialMemoryPool::PopPoolThreadLink(unsigned int threadId) // FUNCTION: SHH 0x101004a0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -313,8 +313,8 @@ void TTrivialMemoryPool::PopPoolThreadLink(unsigned int threadId) // FUNCTION: S
 	}
 }
 
-
-
+// Puts a pool on the stack of a thread. The stack holds 7 pools; one that is pushed on top of those is not
+// stored, and no pool is used until it is popped.
 void TTrivialMemoryPool::PushPoolThreadLink(TTrivialMemoryPool* pPool, unsigned int threadId) // FUNCTION: SHH 0x10100620
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -330,8 +330,8 @@ void TTrivialMemoryPool::PushPoolThreadLink(TTrivialMemoryPool* pPool, unsigned 
 
 }
 
-
-
+// Allocates memory for a pool of absoluteLimit bytes; it is ready after Init(). A full pool returns null if
+// monitoredLimit is 0, and aborts the game otherwise.
 TTrivialMemoryPool::TTrivialMemoryPool(int uniqueIdentifierIndex, unsigned int absoluteLimit, unsigned int monitoredLimit, eTrivialMemoryPoolUse poolUsageType) // FUNCTION: SHH 0x10100690
 {
 	ASSERTMSG((absoluteLimit & 0xF) == 0, TErrorString("Limit must be 16-byte aligned (absolute=%d)", absoluteLimit));
@@ -386,7 +386,7 @@ TTrivialMemoryPool::TTrivialMemoryPool(int uniqueIdentifierIndex, unsigned int a
 
 }
 
-
+// Makes a pool in memory that belongs to the caller, from pBaseAddress up to pTopAddress.
 TTrivialMemoryPool::TTrivialMemoryPool(int uniqueIdentifierIndex, void* pBaseAddress, void* pTopAddress, unsigned int monitoredLimit, eTrivialMemoryPoolUse poolUsageType) // FUNCTION: SHH 0x10100830
 {
 	if (poolUsageType == PoolUse_LevelStreaming)
@@ -413,7 +413,7 @@ TTrivialMemoryPool::TTrivialMemoryPool(int uniqueIdentifierIndex, void* pBaseAdd
 
 }
 
-
+// Calls UnInit(), which frees the memory if the pool owns it. A pool that never saw Init() leaks its memory.
 TTrivialMemoryPool::~TTrivialMemoryPool() // FUNCTION: SHH 0x101009d0
 {
 	UnInit();
@@ -422,8 +422,8 @@ TTrivialMemoryPool::~TTrivialMemoryPool() // FUNCTION: SHH 0x101009d0
 
 
 
-
-
+// Makes the pool ready for use and registers its address range, so that Mem_Free() can tell to which pool a
+// block belongs. A second call does nothing.
 void TTrivialMemoryPool::Init() // FUNCTION: SHH 0x101009f0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -446,7 +446,7 @@ void TTrivialMemoryPool::Init() // FUNCTION: SHH 0x101009f0
 	++s_nBoundedMemory;
 }
 
-
+// Removes the pool from the list of pools and frees its memory if it owns that. Does nothing before Init().
 void TTrivialMemoryPool::UnInit() // FUNCTION: SHH 0x10100b50
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -476,8 +476,8 @@ void TTrivialMemoryPool::UnInit() // FUNCTION: SHH 0x10100b50
 		Mem_PhysicalMem_Free(m_pRawBlock);
 }
 
-
-
+// Books the allocations that follow under an asset name, until EndAsset(). With lookForRepeats, they are added
+// to an earlier entry of the same name. The name is not copied.
 void TTrivialMemoryPool::BeginAsset(const char* pName, bool lookForRepeats) // FUNCTION: SHH 0x10100ca0
 {
 	ASSERTMSG(m_initialized, TErrorString("Can't use memory pool (%d) without having initialized - trying to init asset %s", m_overview.m_uniqueIdentifier, pName));
@@ -503,22 +503,22 @@ void TTrivialMemoryPool::BeginAsset(const char* pName, bool lookForRepeats) // F
 		m_pCurrentAsset->Reset(pName);
 	}
 }
-
+// Stops booking allocations under the current asset.
 void TTrivialMemoryPool::EndAsset() // FUNCTION: SHH 0x10100ec0
 {
 	ASSERT(m_pCurrentAsset);
 	m_pCurrentAsset = 0;
 }
 
-
-
+// Sets the pool and group names for the message that appears when the pool runs out of memory. The names are
+// not copied.
 void TTrivialMemoryPool::BeginGroup(const char* pPoolName, const char* pGroupName) // FUNCTION: SHH 0x10100f10
 {
 
 	m_overview.m_pPoolName = pPoolName;
 	m_overview.m_pGroupName = pGroupName;
 }
-
+// Clears the pool and group names.
 void TTrivialMemoryPool::EndGroup() // FUNCTION: SHH 0x10100f30
 {
 	m_overview.m_pPoolName = 0;
@@ -528,7 +528,7 @@ void TTrivialMemoryPool::EndGroup() // FUNCTION: SHH 0x10100f30
 
 
 
-
+// Does nothing; there is no check of the block lists.
 void TTrivialMemoryPool::VerifyListHealth() // FUNCTION: SHH 0x10100f50
 {
 
@@ -573,7 +573,7 @@ void TTrivialMemoryPool::VerifyListHealth() // FUNCTION: SHH 0x10100f50
 }
 
 
-
+// Moves a block from the free list to the front of the list of blocks in use.
 void TTrivialMemoryPool::MoveToAllocList(TTrivialMemoryPool::TAllocationNode* pNode) // FUNCTION: SHH 0x10100f60
 {
 
@@ -601,14 +601,14 @@ void TTrivialMemoryPool::MoveToAllocList(TTrivialMemoryPool::TAllocationNode* pN
 }
 
 
-
+// Not usable: it only asserts. Freed blocks go through ConsolidateFreeNode() instead.
 void TTrivialMemoryPool::MoveToFreeList(TTrivialMemoryPool::TAllocationNode* pNode) // FUNCTION: SHH 0x10101030
 {
 	ASSERT(0);
 }
 
-
-
+// Returns the last free block that lies before pNode in memory, or null if there is none. The free list is
+// sorted by address.
 TTrivialMemoryPool::TAllocationNode* TTrivialMemoryPool::FindFreeListPeg(TTrivialMemoryPool::TAllocationNode* pNode) // FUNCTION: SHH 0x10101070
 {
 
@@ -628,8 +628,8 @@ TTrivialMemoryPool::TAllocationNode* TTrivialMemoryPool::FindFreeListPeg(TTrivia
 }
 
 
-
-
+// Moves a block from the list in use to its place in the free list, and joins it with the free blocks directly
+// before and after it.
 void TTrivialMemoryPool::ConsolidateFreeNode(TTrivialMemoryPool::TAllocationNode* pFreeNode) // FUNCTION: SHH 0x101010c0
 {
 	TAllocationNode* pPeg = FindFreeListPeg(pFreeNode);
@@ -731,8 +731,8 @@ void TTrivialMemoryPool::ConsolidateFreeNode(TTrivialMemoryPool::TAllocationNode
 
 }
 
-
-
+// Allocates a block. Pools that can free single blocks keep a header in front of each block; other pools do
+// without. Returns null if the pool is full, unless that aborts the game.
 void* TTrivialMemoryPool::AllocateFromPool(unsigned int size, int alignment) // FUNCTION: SHH 0x10101320
 {
 
@@ -916,9 +916,9 @@ void* TTrivialMemoryPool::AllocateFromPool_Tracked(unsigned int size, int alignm
 
 
 
-
-
-
+// Allocates from a pool that cannot free single blocks. The size is rounded up to the alignment, which must be
+// 16 or more. When nothing fits, a pool with a monitored limit aborts the game; any other pool returns null,
+// for this and every later request.
 void* TTrivialMemoryPool::AllocateFromPool_UnTracked(unsigned int size, int alignment) // FUNCTION: SHH 0x10101ad0
 {
 	ASSERTMSG(m_initialized, TErrorString("Can't use memory pool %d without having initialized it (allocation, size=%d)", m_overview.m_uniqueIdentifier, size));
@@ -1098,7 +1098,7 @@ void* TTrivialMemoryPool::AllocateFromPool_UnTracked(unsigned int size, int alig
 	}
 	return 0;
 }
-
+// Returns true for the types PoolUse_Strings, GenericPool and Other. The rest can only be emptied as a whole.
 bool TTrivialMemoryPool::PoolAllowsFree() // FUNCTION: SHH 0x101021b0
 {
 	switch (m_overview.m_poolUseType)
@@ -1114,8 +1114,8 @@ bool TTrivialMemoryPool::PoolAllowsFree() // FUNCTION: SHH 0x101021b0
 
 }
 
-
-
+// Gives a block back to the pool. Returns false if this type of pool cannot free single blocks, or if pData is
+// not a block in use in this pool.
 bool TTrivialMemoryPool::FreeFromPool(void* pData) // FUNCTION: SHH 0x101021e0
 {
 
@@ -1237,8 +1237,8 @@ void* TTrivialMemoryPool::Allocate(unsigned int size, int alignment) // FUNCTION
 	return 0;
 }
 
-
-
+// Frees a block in the current pool of the calling thread, even while pools are disabled. Returns true if there
+// is such a pool, whether or not the block was freed.
 bool TTrivialMemoryPool::Free(void* pData) // FUNCTION: SHH 0x101024c0
 {
 
@@ -1269,8 +1269,8 @@ bool TTrivialMemoryPool::Free(void* pData) // FUNCTION: SHH 0x101024c0
 
 }
 
-
-
+// Forgets all blocks at once, without touching their contents. A pool that ran out of memory before keeps
+// refusing requests.
 void TTrivialMemoryPool::Reset() // FUNCTION: SHH 0x101025b0
 {
 	m_overview.Reset();
@@ -1292,37 +1292,37 @@ void TTrivialMemoryPool::Reset() // FUNCTION: SHH 0x101025b0
 
 
 
-
+// Returns the number of bytes in use, including what is lost to alignment.
 unsigned int TTrivialMemoryPool::Query_BytesUsed() const // FUNCTION: SHH 0x10102600
 {
 	return m_overview.m_bytesUsed_IncludingAlignment;
 }
 
-
+// Returns the monitored limit in bytes; it equals the size of the pool if no limit was given.
 unsigned int TTrivialMemoryPool::Query_BytesBudget() const // FUNCTION: SHH 0x10102620
 {
 	return m_overview.m_monitoredLimit;
 }
 
-
+// Returns the total size of the pool in bytes.
 unsigned int TTrivialMemoryPool::Query_AllocatedSize() const // FUNCTION: SHH 0x10102640
 {
 	return m_overview.m_absoluteLimit;
 }
 
-
+// Returns the number of allocations since the last Reset(); freed blocks still count.
 unsigned int TTrivialMemoryPool::Query_Allocations() const // FUNCTION: SHH 0x10102660
 {
 	return m_overview.m_allocations;
 }
 
-
+// Returns the number of frees since the last Reset(). A block freed by Mem_Free() may count twice.
 unsigned int TTrivialMemoryPool::Query_Frees() const // FUNCTION: SHH 0x10102680
 {
 	return m_overview.m_frees;
 }
 
-
+// Returns the part of the used memory, from 0 to 1, that is not lost to alignment; 1 for an empty pool.
 float TTrivialMemoryPool::Query_Efficiency() const // FUNCTION: SHH 0x101026a0
 {
 	if (!m_overview.m_bytesUsed_IncludingAlignment)
@@ -1331,21 +1331,21 @@ float TTrivialMemoryPool::Query_Efficiency() const // FUNCTION: SHH 0x101026a0
 	return static_cast<float>(m_overview.m_bytesUsed) / static_cast<float>(m_overview.m_bytesUsed_IncludingAlignment);
 }
 
-
+// Returns the used memory as a part of the monitored limit. More than 1 means over budget.
 float TTrivialMemoryPool::Query_ToBudget() const // FUNCTION: SHH 0x101026f0
 {
 	return static_cast<float>(m_overview.m_bytesUsed_IncludingAlignment) / static_cast<float>(m_overview.m_monitoredLimit);
 }
 
-
-
+// Returns the highest number of bytes that were in use at once since the last Reset(). It is only measured
+// while s_measurePeak is set, and no code sets it.
 unsigned int TTrivialMemoryPool::Query_MinimumSize() const // FUNCTION: SHH 0x10102730
 {
 	return m_overview.m_measurePeakUsed;
 }
 
-
-
+// Returns true once an allocation did not fit. Only for pools without a monitored limit, because the others
+// abort the game instead.
 bool TTrivialMemoryPool::Query_FailedToAllocate() // FUNCTION: SHH 0x10102750
 {
 
@@ -1354,8 +1354,8 @@ bool TTrivialMemoryPool::Query_FailedToAllocate() // FUNCTION: SHH 0x10102750
 	return m_bFailed;
 }
 
-
-
+// Counts a new allocation for the pool and the current asset, notes whether it goes past the monitored limit,
+// and fills the block with the pattern 0xdeadcafe.
 void TTrivialMemoryPool::InitializeMemory(void* pData, int size, int sizeIncludingAlignment) // FUNCTION: SHH 0x101027a0
 {
 	unsigned int endOffset = static_cast<char*>(pData) - static_cast<char*>(m_pRawBlock) + size;

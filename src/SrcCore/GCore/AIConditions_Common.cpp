@@ -23,8 +23,8 @@ TAICondition_Obj_GetProximityToObject* TAICondition_Obj_GetProximityToObject::s_
 
 
 
-
-
+// Tests a level design variable, with the AI's character as the subject for variables that are kept per
+// character.
 bool TAICondition_Util_VarTest::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10628b90
 { ASSERT(pAI);
 
@@ -36,7 +36,7 @@ bool TAICondition_Util_VarTest::Evaluate(TAI* pAI, TAIConditionControllerBase* p
 
 
 
-
+// Returns a random number from 0 to 100, to be compared with the chance set in the editor.
 float TAICondition_Util_RandPercent::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10628be0
 { ASSERT(pAI);
 
@@ -48,7 +48,7 @@ float TAICondition_Util_RandPercent::Evaluate(TAI* pAI, TAIConditionControllerBa
 
 
 
-
+// Returns true if the AI's character carries the item named by the first argument.
 bool TAICondition_Inv_ItemInInventory::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10628c30
 { ASSERT(pAI);
 
@@ -69,8 +69,8 @@ bool TAICondition_Inv_ItemInInventory::Evaluate(TAI* pAI, TAIConditionController
 
 
 
-
-
+// Returns true if the AI is within a given distance of an object. The first argument is the object and the
+// second the distance; if either is missing, the answer is false. A small height difference does not count.
 bool TAICondition_Obj_CheckProximityToObject::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10628d40
 { ASSERT(pAI);
 
@@ -97,8 +97,8 @@ bool TAICondition_Obj_CheckProximityToObject::Evaluate(TAI* pAI, TAIConditionCon
 
 
 
-
-
+// Returns the distance between the AI and the object in the first argument. A missing object gives 0, as if the
+// AI were right next to it.
 float TAICondition_Obj_GetProximityToObject::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10628e90
 { ASSERT(pAI);
 

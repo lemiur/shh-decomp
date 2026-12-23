@@ -51,7 +51,7 @@ static TQuat s_quaternion[6];
 
 
 
-
+// Leaves the six light colours unset; the loader fills them in.
 TRndRadianceNode::TRndRadianceNode() // FUNCTION: SHH 0x110f00e0
 {
 }
@@ -62,9 +62,9 @@ TRndRadianceNode::TRndRadianceNode() // FUNCTION: SHH 0x110f00e0
 
 
 
-
-
-
+// Creates an empty grid of light samples for a box of the given size, with one sample per step in each
+// direction. The offset is the world position of the grid's first sample. The row sizes that lookups use are
+// not set here, only when a grid is loaded.
 void TRndRadiance::Init(float step, float width, float height, float length, TVector& offset) // FUNCTION: SHH 0x110f0120
 {
 	m_dimx = static_cast<unsigned int>(width / step);
@@ -196,7 +196,7 @@ void TRndRadiance::Init(float step, float width, float height, float length, TVe
 
 
 
-
+// Returns the array index of a grid sample. Coordinates outside the grid are moved to its edge.
 inline unsigned int TRndRadiance::GetNodeOffset(const TRndNodeCoord& pos) // FUNCTION: SHH 0x110f2cc0
 {
 	int x = pos.m_x;
@@ -216,7 +216,7 @@ inline unsigned int TRndRadiance::GetNodeOffset(const TRndNodeCoord& pos) // FUN
 		z = m_dimz;
 	return z * m_nodeDimy + y * m_nodeDimx + x;
 }
-
+// Blends the 8 samples around a position. Positions outside use the grid's edge. False if there is no grid.
 bool TRndRadiance::GetNode(const TVector& inpos, TRndRadianceNodeHiRes& radianceNode, float& sunlightIntensity, const unsigned int beautylit) // FUNCTION: SHH 0x110f0290
 {
 	if (m_pData)
@@ -465,8 +465,8 @@ bool TRndRadiance::GetNode(const TVector& inpos, TRndRadianceNodeHiRes& radiance
 
 
 
-
-
+// Starts without a grid and prepares the view rotations for the six sample directions (up, down, left, right,
+// forward, back).
 TRndRadiance::TRndRadiance() // FUNCTION: SHH 0x110f1510
 {
 	m_pData = 0;
@@ -529,13 +529,13 @@ TRndRadiance::TRndRadiance() // FUNCTION: SHH 0x110f1510
 
 
 
-
+// Frees the light samples.
 TRndRadiance::~TRndRadiance() // FUNCTION: SHH 0x110f1900
 {
 	delete[] m_pData;
 }
 
-
+// Reads a sector's light grid from a level file; older files store 8 bits per colour channel, newer ones 5.
 void TRndRadiance::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110f1930
 {
 	archive << m_dimx;

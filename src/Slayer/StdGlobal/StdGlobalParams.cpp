@@ -63,12 +63,12 @@ TConRenderOptions::TConRenderOptions() // FUNCTION: SHH 0x10f0b4f0
 
 
 }
-
+// Lets the next instance register its rnd_ console variables again. The existing ones stay registered.
 TConRenderOptions::~TConRenderOptions() // FUNCTION: SHH 0x10f0bd30
 {
 	s_bInitialized = false;
 }
-
+// Turns on normal rendering with fog, HDR and skybox, and turns the debug displays off.
 void TConRenderOptions::Defaults() // FUNCTION: SHH 0x10f0bd50
 {
 	MemSet(this, 0, sizeof(*this));
@@ -106,7 +106,7 @@ void TConRenderOptions::Defaults() // FUNCTION: SHH 0x10f0bd50
 	particleAxis = false;
 	particleBoundSphere = false;
 }
-
+// Registers the console variables for warnings, debug drawing, AI, camera, sound and screen settings.
 void TDynamicParams::InitConsole() // FUNCTION: SHH 0x10f0be70
 {
 	Mem_PushCategory("Console", MEMORYGROUP_PROGRAMMING);
@@ -303,7 +303,7 @@ void TDynamicParams::InitConsole() // FUNCTION: SHH 0x10f0be70
 
 
 
-
+// Turns off every debug drawing option: grid, bounding volumes, targets, bones, navigation and the rest.
 void TDebugDrawOptions::Defaults() // FUNCTION: SHH 0x10f0f330
 {
 	drawGrid = 0.0f;
@@ -332,7 +332,7 @@ void TDebugDrawOptions::Defaults() // FUNCTION: SHH 0x10f0f330
 	drawNetworking = false;
 }
 
-
+// Resets all run-time settings to their defaults, for example a limit of 30 frames per second.
 void TDynamicParams::Defaults() // FUNCTION: SHH 0x10f0f3f0
 {
 	fpsLimit = 30;

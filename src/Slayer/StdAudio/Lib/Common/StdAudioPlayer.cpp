@@ -46,11 +46,11 @@ StdAudioPlayer::StdAudioPlayer() // FUNCTION: SHH 0x10c4dd70
 	m_Size = sizeof(StdAudioPlayer);
 }
 
-
+// Nothing to release beyond the members; the player's source and decoder are owned as possessions.
 StdAudioPlayer::~StdAudioPlayer() // FUNCTION: SHH 0x10c4deb0
 {
 }
-
+// Moves the player to another audio context and renumbers the ids of its source, patch and decoder.
 int StdAudioPlayer::MoveToContext(StdAudioContext& context, THashMulti<int>& idHash) // FUNCTION: SHH 0x10c4df20
 {
 	StdAudioContext* pNewContext = &context;
@@ -73,14 +73,14 @@ int StdAudioPlayer::MoveToContext(StdAudioContext& context, THashMulti<int>& idH
 
 
 
-
+// Creates the output plug before the possessions that every process has.
 SA_ERROR StdAudioPlayer::CreatePossessions() // FUNCTION: SHH 0x10c4dfa0
 {
 	CreateOutputPlug();
 	return StdAudioProcess::CreatePossessions();
 }
 
-
+// Attaches the player and connects its decoder to the given process. Fails while there is no decoder.
 SA_ERROR StdAudioPlayer::AttachTo(int idDownstreamProcess) // FUNCTION: SHH 0x10c4dfd0
 {
 	Attach();
@@ -103,8 +103,8 @@ SA_ERROR StdAudioPlayer::AttachTo(int idDownstreamProcess) // FUNCTION: SHH 0x10
 
 
 
-
-
+// Creates the plug named "Output" for float samples and the group that holds it, unless the player already has
+// output plugs.
 SA_ERROR StdAudioPlayer::CreateOutputPlug() // FUNCTION: SHH 0x10c4e060
 {
 	if (!m_OutputPlugs)
@@ -137,7 +137,7 @@ SA_ERROR StdAudioPlayer::CreateOutputPlug() // FUNCTION: SHH 0x10c4e060
 
 
 
-
+// Sets the file format, such as Ogg, on the player and on its source. Fails when there is no source.
 SA_ERROR StdAudioPlayer::SetFormatType(SA_PATCH_FORMAT_TYPE pfType) // FUNCTION: SHH 0x10c4e1f0
 {
 	StdAudioPatchMinorType* pMinor;
@@ -164,7 +164,7 @@ SA_ERROR StdAudioPlayer::SetFormatType(SA_PATCH_FORMAT_TYPE pfType) // FUNCTION:
 
 
 
-
+// Always chooses Ogg Vorbis. The early return skips the check of the file extension below it.
 SA_ERROR StdAudioPlayer::DetermineFormatTypeFromFileName(StdAudioString fileName) // FUNCTION: SHH 0x10c4e2b0
 {
 	// NOTE: The PC build forces Ogg decoding before the extension checks.
@@ -216,8 +216,8 @@ SA_ERROR StdAudioPlayer::DetermineFormatTypeFromFileName(StdAudioString fileName
 
 
 
-
-
+// Creates the WAV or Ogg decoder for the current format, along with its plugs and input patch. Every other
+// format fails.
 SA_ERROR StdAudioPlayer::CreateDecoder() // FUNCTION: SHH 0x10c4e5c0
 {
 	StdAudioPatchByte* ppbInput;
@@ -281,8 +281,8 @@ SA_ERROR StdAudioPlayer::CreateDecoder() // FUNCTION: SHH 0x10c4e5c0
 
 
 
-
-
+// Makes the player ready to play its file: creates the source and the decoder if they are missing, and connects
+// them through the decoder's input patch. Fails without a file name.
 SA_ERROR StdAudioPlayer::Attach() // FUNCTION: SHH 0x10c4e7b0
 {
 	StdAudioSource* pSource;
@@ -387,7 +387,7 @@ SA_ERROR StdAudioPlayer::Attach() // FUNCTION: SHH 0x10c4e7b0
 
 
 
-
+// Queues an event for the player and writes a debug message if that fails.
 SA_ERROR StdAudioPlayer::EnqueueEvent(StdAudioEvent& theEvent) // FUNCTION: SHH 0x10c4eaf0
 {
 	SA_ERROR eResult = StdAudioProcess::EnqueueEvent(theEvent);
@@ -401,9 +401,9 @@ SA_ERROR StdAudioPlayer::EnqueueEvent(StdAudioEvent& theEvent) // FUNCTION: SHH 
 	return SA_ERROR_OK;
 }
 
-
-
-
+// On a start, rewinds the source and decoder, restarts the loop count and joins the parent's playlist. On a
+// stop, leaves the playlist, but drops the stop if more events are waiting. Every event that is not dropped
+// also goes to the children.
 SA_ERROR StdAudioPlayer::ProcessEvent(StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c4eb70
 {
 	SA_ERROR eResult;
@@ -498,8 +498,8 @@ SA_ERROR StdAudioPlayer::ProcessEvent(StdAudioEvent* pCurrentEvent) // FUNCTION:
 
 
 
-
-
+// Stops using the source and decoder. A player that is waiting for its deferred deletion also lets go of its
+// parent.
 SA_ERROR StdAudioPlayer::Detach() // FUNCTION: SHH 0x10c4eea0
 {
 	if (m_bIsAttached && m_pSource)
@@ -530,26 +530,26 @@ SA_ERROR StdAudioPlayer::Detach() // FUNCTION: SHH 0x10c4eea0
 	return eResult;
 }
 
-
-
+// Sets how often the sound repeats after its first pass; a negative count repeats forever. Also detaches the
+// player.
 SA_ERROR StdAudioPlayer::SetLoopCount(int nLoopCount) // FUNCTION: SHH 0x10c4efc0
 {
 	m_nLoopCount = nLoopCount;
 	return Detach();
 }
 
-
+// Returns true while there are repeats left, and always for a sound that repeats forever.
 bool StdAudioPlayer::WillLoop() // FUNCTION: SHH 0x10c4eff0
 {
 	return m_nLoopsLeft != 0;
 }
-
+// Counts off one repeat. A negative count, which repeats forever, stays as it is.
 void StdAudioPlayer::DecoderLooped() // FUNCTION: SHH 0x10c4f010
 {
 	if (m_nLoopsLeft > 0)
 		--m_nLoopsLeft;
 }
-
+// Turns streaming on or off and detaches the player. A change drops the old source and deletes it if attached.
 SA_ERROR StdAudioPlayer::SetStreaming(bool bIsStreaming) // FUNCTION: SHH 0x10c4f040
 {
 	Lock();
@@ -583,17 +583,17 @@ SA_ERROR StdAudioPlayer::SetStreaming(bool bIsStreaming) // FUNCTION: SHH 0x10c4
 
 
 
-
+// Returns true if the file is streamed from disk rather than loaded into memory.
 bool StdAudioPlayer::GetStreaming() // FUNCTION: SHH 0x10c4f130
 {
 	return m_bIsStreaming;
 }
-
+// Always returns true, since a player is a source of sound.
 bool StdAudioPlayer::DoesProduceSound() // FUNCTION: SHH 0x10c4f150
 {
 	return true;
 }
-
+// Returns the size of the source in bytes, or SA_ERROR_UNKNOWN_LENGTH without a source or before it is known.
 unsigned int StdAudioPlayer::GetSourceLength() // FUNCTION: SHH 0x10c4f160
 {
 	if (!m_pSource)
@@ -601,7 +601,7 @@ unsigned int StdAudioPlayer::GetSourceLength() // FUNCTION: SHH 0x10c4f160
 	return m_pSource->GetDataLength();
 }
 
-
+// Loads a sample's file into memory ahead of playback. Does nothing for a stream; fails without a source.
 SA_ERROR StdAudioPlayer::Prebuffer() // FUNCTION: SHH 0x10c4f1a0
 {
 	StdAudioSource* pSource = LockTurn<StdAudioSample>(m_Source);
@@ -614,13 +614,13 @@ SA_ERROR StdAudioPlayer::Prebuffer() // FUNCTION: SHH 0x10c4f1a0
 	return SA_ERROR_NOT_FOUND;
 }
 
-
+// Prebuffers after remembering the new file name, but does not pass that name on to the source.
 SA_ERROR StdAudioPlayer::Prebuffer(StdAudioString fileName) // FUNCTION: SHH 0x10c4f220
 {
 	m_FileName = fileName;
 	return Prebuffer();
 }
-
+// Sets the file to play and its format. Creates the source, streamed or in memory, if there is none yet.
 SA_ERROR StdAudioPlayer::SetFileName(StdAudioString fileName) // FUNCTION: SHH 0x10c4f290
 {
 	StdAudioPatchMinorType* pMinor;
@@ -678,12 +678,12 @@ SA_ERROR StdAudioPlayer::SetFileName(StdAudioString fileName) // FUNCTION: SHH 0
 
 
 
-
+// Returns the name of the file to play, or an empty string if none was set.
 StdAudioString StdAudioPlayer::GetFileName() // FUNCTION: SHH 0x10c4f530
 {
 	return m_FileName;
 }
-
+// Returns the playback position in seconds, or SA_TIME_UNKNOWN when there is no decoder.
 double StdAudioPlayer::GetOffset() // FUNCTION: SHH 0x10c4f570
 {
 	if (!m_pDecoder)
@@ -691,7 +691,7 @@ double StdAudioPlayer::GetOffset() // FUNCTION: SHH 0x10c4f570
 	return m_pDecoder->GetOffset();
 }
 
-
+// Returns the length of the sound in seconds, or SA_TIME_UNKNOWN when it or the decoder is missing.
 double StdAudioPlayer::GetLength() // FUNCTION: SHH 0x10c4f5b0
 {
 	if (!m_pDecoder)
@@ -699,12 +699,12 @@ double StdAudioPlayer::GetLength() // FUNCTION: SHH 0x10c4f5b0
 	return m_pDecoder->m_tLength;
 }
 
-
+// Returns true unless the player is stopped, so a paused player counts as playing.
 bool StdAudioPlayer::IsPlaying() // FUNCTION: SHH 0x10c4f5e0
 {
 	return StdAudioProcess::IsPlaying();
 }
-
+// Returns true while the decoder is playing but has not read any data yet; false when there is no decoder.
 bool StdAudioPlayer::IsPrerolling() // FUNCTION: SHH 0x10c4f600
 {
 	if (!m_pDecoder)
@@ -712,7 +712,7 @@ bool StdAudioPlayer::IsPrerolling() // FUNCTION: SHH 0x10c4f600
 	return m_pDecoder->IsPrerolling();
 }
 
-
+// Returns whether the decoder is paused, or false when there is no decoder.
 bool StdAudioPlayer::IsPaused() // FUNCTION: SHH 0x10c4f640
 {
 	if (!m_pDecoder)
@@ -720,7 +720,7 @@ bool StdAudioPlayer::IsPaused() // FUNCTION: SHH 0x10c4f640
 	return m_pDecoder->IsPaused();
 }
 
-
+// Returns true once the player is stopped and has no events waiting.
 bool StdAudioPlayer::IsStopped() // FUNCTION: SHH 0x10c4f680
 {
 	return StdAudioProcess::IsStopped();
@@ -730,8 +730,8 @@ SA_ERROR StdAudioPlayer::DestroyDependents() // FUNCTION: SHH 0x10c4f6a0
 	return StdAudioGroup::DeleteDependents();
 }
 
-
-
+// Detaches the player and deletes its dependent items. If a stream is still opening or reading its file, the
+// I/O thread deletes them later.
 SA_ERROR StdAudioPlayer::DeleteDependents() // FUNCTION: SHH 0x10c4f6c0
 {
 	StdAudioStream* pStream = static_cast<StdAudioStream*>(m_pSource);
@@ -826,7 +826,7 @@ void StdAudioPlayer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x
 	}
 	f.XML_EnumAttr("MinorFormatType", reinterpret_cast<unsigned int&>(m_FormatType), g_MinorPatchFormatTypeMap);
 }
-
+// Serializes the loop count and streaming flag. Text input may give an IsLooping flag instead of a count.
 void StdAudioPlayer::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c4fb60
 {
 	bool bSerializeDefaults = f.XML_IsReading() || f.XML_IsBinary();
@@ -838,7 +838,7 @@ void StdAudioPlayer::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: 
 	if (bSerializeDefaults || m_bIsStreaming)
 		f.XML_Attr("IsStreaming", m_bIsStreaming);
 }
-
+// Loads the loop count and the streaming flag from a packed structure and returns its size in bytes.
 long StdAudioPlayer::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c4fcb0
 {
 	const StdAudioConfigPlayerParams* pParams = reinterpret_cast<const StdAudioConfigPlayerParams*>(pProperties);
@@ -848,8 +848,8 @@ long StdAudioPlayer::SetProperties(const char* pProperties) // FUNCTION: SHH 0x1
 }
 
 
-
-
+// Writes the loop count and the streaming flag to a packed structure and returns its size in bytes. The file
+// index is not written, and bSwapEndian is ignored.
 long StdAudioPlayer::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c4fcf0
 {
 	StdAudioConfigPlayerParams* pParams = reinterpret_cast<StdAudioConfigPlayerParams*>(pProperties);

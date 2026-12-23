@@ -17,7 +17,7 @@ TSimpleParticleSystem* TSimpleParticleSystem::s_pSystems = 0;
 
 
 
-
+// Marks its geometry for deletion and drops the material and texture. The geometry must have been set.
 TSimpleParticleMaterial::~TSimpleParticleMaterial() // FUNCTION: SHH 0x10fea0d0
 {
 	m_pRenderable->MarkForDeletion();
@@ -25,7 +25,7 @@ TSimpleParticleMaterial::~TSimpleParticleMaterial() // FUNCTION: SHH 0x10fea0d0
 	Init(TResource<TRndMaterial>::Null, TResource<TRndTexture>::Null, 0, 0);
 }
 
-
+// Sets the geometry that draws the particles and, if it is not null, gives it this material.
 void TSimpleParticleMaterial::SetRenderable(TRndImmGeometry* pRenderable) // FUNCTION: SHH 0x10fea170
 {
 
@@ -104,7 +104,7 @@ TSimpleParticleSystem::~TSimpleParticleSystem() // FUNCTION: SHH 0x10fea1f0
 
 
 }
-
+// Adds a material to this system. An older entry for it is dropped from the global list but not deleted.
 TSimpleParticleMaterial* TSimpleParticleSystem::RegisterMaterial(TResource<TRndMaterial>& pMaterial, TRndImmGeometry* pGeometry, unsigned int renderList) // FUNCTION: SHH 0x10fea330
 {
 	TSimpleParticleMaterial* pMat = s_pMaterialList;
@@ -159,7 +159,7 @@ void TSimpleParticleSystem::ShutDown() // FUNCTION: SHH 0x10fea450
 	}
 	s_pMaterialList = 0;
 }
-
+// Moves a free particle of the system into this material's list. Returns null when none is free.
 TSimpleParticle* TSimpleParticleMaterial::SpawnNewParticle() // FUNCTION: SHH 0x10fea520
 {
 	TSimpleParticle* pParticle = m_pSystem->m_vFreeHead;
@@ -206,7 +206,7 @@ void TSimpleParticleSystem::UpdateParticles(const float elapsedTime) // FUNCTION
 
 }
 
-
+// Draws all enabled particle materials that have particles in use. Does nothing without a camera.
 void TSimpleParticleSystem::RenderParticles(TRndCamera* camera) // FUNCTION: SHH 0x10fea610
 {
 	if (!camera)
@@ -236,7 +236,7 @@ void TSimpleParticleSystem::RenderParticles(TRndCamera* camera) // FUNCTION: SHH
 
 
 
-
+// Adds the particle geometry to its render list with the material's current texture. The camera is not used.
 void TPointSpriteParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // FUNCTION: SHH 0x10fea680
 {
 	pMaterial->m_pRenderable->VisualHint_Texture(pMaterial->m_pTexture, TResource<TRndMaterial>::Null, 0, false);
@@ -245,7 +245,7 @@ void TPointSpriteParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, T
 
 
 
-
+// Does the same as the point sprite version; neither the velocity nor the camera is used.
 void TVelocitySpriteParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // FUNCTION: SHH 0x10fea740
 {
 	pMaterial->m_pRenderable->VisualHint_Texture(pMaterial->m_pTexture, TResource<TRndMaterial>::Null, 0, false);

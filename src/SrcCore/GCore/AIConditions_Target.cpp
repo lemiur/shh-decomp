@@ -20,7 +20,7 @@ TAICondition_Tgt_IsVisible* TAICondition_Tgt_IsVisible::s_pInstance = 0;
 
 
 
-
+// Returns true if the AI has a target and that target is a character.
 bool TAICondition_Tgt_IsCharacter::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10629070
 { ASSERT(pAI);
 
@@ -37,7 +37,7 @@ bool TAICondition_Tgt_IsCharacter::Evaluate(TAI* pAI, TAIConditionControllerBase
 
 
 
-
+// Returns the distance to the current enemy as the brain last measured it.
 float TAICondition_Tgt_Distance::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x106290f0
 { ASSERT(pAI);
 
@@ -49,7 +49,7 @@ float TAICondition_Tgt_Distance::Evaluate(TAI* pAI, TAIConditionControllerBase* 
 
 
 
-
+// Returns true if the AI can see its target from its eyes.
 bool TAICondition_Tgt_IsVisible::Evaluate(TAI* pAI, TAIConditionControllerBase* pCondition) // FUNCTION: SHH 0x10629150
 { ASSERT(pAI);
 

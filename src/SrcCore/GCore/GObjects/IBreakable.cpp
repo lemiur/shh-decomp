@@ -27,7 +27,7 @@
 
 
 
-
+// Exposes the two ways to name an item that may cause damage: a placed object or a weapon type.
 void TBreakableInclusionItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10352d50 // Verify the property helper and editor type store.
 {
 	pScriptDef->Prop_AddInstPtr("Linked Object", m_pObject, 0)->SetHelpText("Use this to link to a placed object in the world.");
@@ -35,7 +35,7 @@ void TBreakableInclusionItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION
 }
 
 
-
+// Returns true if the object is the linked one, or a weapon of the given type.
 bool TBreakableInclusionItem::Compare(IInstancePtr<IObject> pObject) // FUNCTION: SHH 0x10352dc0
 {
 	if (m_pObject == pObject)
@@ -63,7 +63,7 @@ INSTANCE_IMPLEMENT(IBreakable, IDynamicMesh) // FUNCTION: SHH 0x10352f00 // FUNC
 
 
 
-
+// Starts intact, with its explosion enabled and no restrictions on what can damage it.
 IBreakable::IBreakable() // FUNCTION: SHH 0x10352f80
 	: m_offsetToCenter(0.0f, 0.0f, 0.0f), m_pOriginalMesh(0), m_pDestroyedMesh(0), m_destroyedStatic(0), m_triggerWhenHit(0),
 	  m_damageFlags(0), m_useDestroyedMesh(true), m_dead(false), m_IsFixed(false), m_explosionOnlyDamageAttacker(false),
@@ -72,12 +72,12 @@ IBreakable::IBreakable() // FUNCTION: SHH 0x10352f80
 	managerFlags |= 0x200;
 	mesh.m_file.SetPath("");
 }
-
+// Does nothing; Object_Remove deletes the meshes.
 IBreakable::~IBreakable() // FUNCTION: SHH 0x10353140
 {
 }
 
-
+// Deletes the intact and destroyed meshes that are not in use; the base class takes care of the rest.
 void IBreakable::Object_Remove() // FUNCTION: SHH 0x10353230 // Verify the temporary mesh ownership and deleting destructor.
 {
 	if (m_pOriginalMesh != m_pMesh && m_pOriginalMesh != m_pDestroyedMesh)
@@ -98,7 +98,7 @@ void IBreakable::Object_Remove() // FUNCTION: SHH 0x10353230 // Verify the tempo
 
 
 
-
+// Precaches the intact mesh, the destroyed mesh and the explosion.
 void IBreakable::PreCache() // FUNCTION: SHH 0x10353310
 {
 	Parent::PreCache();
@@ -107,8 +107,8 @@ void IBreakable::PreCache() // FUNCTION: SHH 0x10353310
 }
 
 
-
-
+// Saves or loads whether the object is broken, along with the base class's state. Returns false on an archive
+// error.
 bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x103533a0
 {
 	Parent::SerializePersistentData(aArchive);
@@ -116,9 +116,9 @@ bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x
 	return aArchive.errorMessage == 0;
 }
 
-
-
-
+// Loads the intact and the destroyed mesh, prepares the explosion and hides the items that it will spawn. An
+// object that was already broken in the saved game appears broken at once. Returns false if a mesh cannot be
+// loaded.
 bool IBreakable::Init() // FUNCTION: SHH 0x103533e0
 {
 	Mem_PushCategory("Breakable", MEMORYGROUP_LEVEL_DESIGN);
@@ -190,8 +190,8 @@ bool IBreakable::Init() // FUNCTION: SHH 0x103533e0
 
 
 
-
-
+// Keeps the object in place. In the first tick after breaking, switches to the collision of the destroyed mesh,
+// unless the old collision is to be kept.
 void IBreakable::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10353a20
 {
 	TScopeTimer timer(__FILE__, __LINE__, "IBreakableTick");
@@ -213,8 +213,8 @@ void IBreakable::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10353a20
 
 
 
-
-
+// Exposes the damage threshold and restrictions, what is left after breaking, the explosion, the items to spawn
+// and the trigger that is sent when it is damaged.
 void IBreakable::Prop_Serialize() // FUNCTION: SHH 0x10353bc0
 {
 	IDynamicMesh::Prop_Serialize();
@@ -238,7 +238,7 @@ void IBreakable::Prop_Serialize() // FUNCTION: SHH 0x10353bc0
 
 	GetClassScriptDef()->Prop_AddGrpList_("Inclusion List", m_dInclusionList, 256, 0, __FILE__, __LINE__)->SetHelpText("A list of items that can damage the breakable.  Use this with the 'Damaged only by Inclusion List' Flag.");
 }
-
+// Breaks the object at once, regardless of its health and damage restrictions.
 void IBreakable::Trigger() // FUNCTION: SHH 0x10354020
 {
 	TGDamage damage = m_breakController.CreateBreakDamage(this, 0);
@@ -249,8 +249,8 @@ void IBreakable::Trigger() // FUNCTION: SHH 0x10354020
 	Event_Die(params);
 }
 
-
-
+// Breaks the object, unless it is broken already: sets off the explosion, shows the destroyed mesh or static
+// object and reveals the items inside. The object itself remains only if it has a destroyed mesh to show.
 void IBreakable::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10354080
 {
 	if (m_dead)
@@ -344,8 +344,8 @@ void IBreakable::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10354080
 
 
 
-
-
+// Returns true if the object matches an entry in the list of items that can cause damage. Always false for an
+// empty list.
 bool IBreakable::IsObjectInInclusionList(IInstancePtr<IObject> pObject) // FUNCTION: SHH 0x103545d0 // Verify by-value instance pointer copying and cleanup.
 {
 	for (int i = 0; i < m_dInclusionList.Length(); ++i)
@@ -357,8 +357,8 @@ bool IBreakable::IsObjectInInclusionList(IInstancePtr<IObject> pObject) // FUNCT
 	return false;
 }
 
-
-
+// Cancels damage that comes from the wrong kind of attacker, is below the threshold, or arrives while the
+// object is disabled. If damage remains, sends the trigger for being hit.
 void IBreakable::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x103546a0
 {
 	m_breakController.TakeDamage(*params.m_pDamage);
@@ -403,7 +403,7 @@ void IBreakable::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: 
 		SendTrigger(m_triggerWhenHit.GetPtr(), false);
 	}
 }
-
+// Draws the object in the editor, together with its explosion.
 // FUNCTION: SHH 0x10354920
 void IBreakable::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 {
@@ -427,7 +427,7 @@ void IBreakable::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 
 
 
-
+// Offers the object to the target finder as a breakable target.
 void IBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* triggerer, const TGTargeterTransform& transform) const // FUNCTION: SHH 0x10354950 // Verify delegation to the inherited mesh target implementation.
 {
 	Parent::GetAsTarget(prospect, triggerer, transform);
@@ -435,7 +435,7 @@ void IBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* triggere
 }
 
 
-
+// Registers the streaming callbacks below, if the mesh is one that can be streamed.
 void IBreakable::RegisterStreamingMesh() // FUNCTION: SHH 0x10354980
 {
 	TFileName meshName;
@@ -457,7 +457,7 @@ void IBreakable::RegisterStreamingMesh() // FUNCTION: SHH 0x10354980
 
 
 
-
+// Loads the streamed mesh and finds its center, where the explosion will be. Ignored once the object is broken.
 void IBreakable::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10354b10
 {
 	IBreakable* pThis = static_cast<IBreakable*>(pThisInstance);
@@ -479,7 +479,7 @@ void IBreakable::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pT
 	}
 	Mem_PopCategory("Stream_BreakableLoad");
 }
-
+// Shows the streamed-in intact mesh. Ignored once the object is broken.
 void IBreakable::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10354c10
 {
 
@@ -492,7 +492,7 @@ void IBreakable::StreamingCallbackActivate(TResource_Base* pMasterResource, void
 	IMesh::StreamingCallbackActivate(pMasterResource, pThisInstance, pData);
 	pThis->m_pMesh = pPrevMesh;
 }
-
+// Takes the intact mesh out of use before its data is unloaded, even if the destroyed mesh is shown now.
 void IBreakable::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10354ca0
 {
 
@@ -541,7 +541,7 @@ struct TProperty;
 struct TRTTI;
 
 struct TBreakableInclusionItem;
-
+// Releases the streamed data of the intact mesh. A broken object ignores all later unloads.
 void IBreakable::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10354d40
 {
 

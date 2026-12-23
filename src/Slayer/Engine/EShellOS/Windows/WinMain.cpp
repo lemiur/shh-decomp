@@ -24,7 +24,7 @@
 #include "../../../StdGlobal/StdGlobalParams.h"
 #include "../../ENet/networkimplement.h"
 #include <intrin.h>
-
+// The Windows version of the shell: the game's window, its log file and its warnings.
 struct TShellImplementation : public TShellInterface
 {
 	virtual void GetEngineWindowHandle(void* pwnd); // override, xmain.h:42
@@ -86,107 +86,107 @@ enum TGameManagerFlags
 };
 
 // FUNCTION: SHH 0x1118bf50 ??_GTEInterface@@UAEPAXI@Z
-
+// Default for shells without their own version: says that the platform reboots.
 inline bool TShellInterface::DoesPlatformReboot() // FUNCTION: SHH 0x1118bc10
 {
 	return true;
 }
-
+// By default, the amount of base memory is not known and reported as 0.
 inline int TShellInterface::QueryBaseMemory() // FUNCTION: SHH 0x1118bc20
 {
 	return 0;
 }
-
+// By default, copies nothing but still reports success.
 inline bool TShellInterface::PasteToClipboard(const TString& text) // FUNCTION: SHH 0x1118bc30
 {
 	return true;
 }
-
+// By default, a shell collects no warnings, so there are none to show.
 inline void TShellInterface::DisplayQueuedWarnings() // FUNCTION: SHH 0x1118bc40
 {
 }
-
+// By default, the floating point settings stay as they are.
 inline void TShellInterface::SetFloatingPointState() // FUNCTION: SHH 0x1118bc50
 {
 }
-
+// By default, returns true but leaves both amounts unset.
 inline bool TShellInterface::GetMemory(int& allocated, int& available) // FUNCTION: SHH 0x1118bc60
 {
 	return true;
 }
-
+// By default, there is no window title to change.
 inline void TShellInterface::SetTitle(const TString& title) // FUNCTION: SHH 0x1118bc70
 {
 }
-
+// By default, the game cannot be started again from here.
 inline void TShellInterface::Relaunch(const TString& parameters) // FUNCTION: SHH 0x1118bc80
 {
 }
-
+// By default, the shell keeps no log file of its own.
 inline void TShellInterface::SetLogName(const TString& name, bool clear, bool disable) // FUNCTION: SHH 0x1118bc90
 {
 }
-
+// By default, there is no window and the handle is NULL.
 inline void* TShellInterface::GetWindowHandle() // FUNCTION: SHH 0x1118bca0
 {
 	return 0;
 }
-
+// By default, leaves the rectangle unchanged.
 inline void TShellInterface::GetWindowRectangle(TRectangle& rectangle) // FUNCTION: SHH 0x1118bcb0
 {
 }
-
+// By default, there is no program instance and the handle is NULL.
 inline void* TShellInterface::GetInstanceHandle() // FUNCTION: SHH 0x1118bcc0
 {
 	return 0;
 }
-
+// By default, leaves the text in pDst unchanged.
 inline void TShellInterface::GetDirectory(char* pDst, unsigned int pDirType) // FUNCTION: SHH 0x1118bcd0
 {
 }
-
+// By default, returns an empty rectangle.
 inline TRectangle TShellInterface::GetWindowPlacement() // FUNCTION: SHH 0x1118bce0
 {
 	return TRectangle(0.0f, 0.0f, 0.0f, 0.0f);
 }
-
+// By default, the message is not shown anywhere.
 inline void TShellInterface::Message(const TString& name) // FUNCTION: SHH 0x1118bd10
 {
 }
-
+// By default, the window size is fixed and the request is ignored.
 inline void TShellInterface::SetWindowSize(int width, int height) // FUNCTION: SHH 0x1118bd20
 {
 }
-
+// By default, a change of resolution needs no reaction.
 inline void TShellInterface::ChangedResolution() // FUNCTION: SHH 0x1118bd30
 {
 }
-
+// By default, there is no input focus to restore.
 inline void TShellInterface::RestoreFocus() // FUNCTION: SHH 0x1118bd40
 {
 }
-
+// By default, a request to quit is ignored.
 inline void TShellInterface::Quit() // FUNCTION: SHH 0x1118bd50
 {
 }
-
+// By default, returns NULL: there is no movie to play while the game is idle.
 inline const char* TShellInterface::GetAttractModeMoviePath() // FUNCTION: SHH 0x1118bd60
 {
 	return 0;
 }
-
+// By default, the start parameters are ignored.
 inline void TShellInterface::SetLaunchParameterList(const TString& params) // FUNCTION: SHH 0x1118bd70
 {
 }
-
+// By default, the text is dropped.
 inline void TShellInterface::AddPanicCondition(const TString& string) // FUNCTION: SHH 0x1118bd80
 {
 }
-
+// By default, a lost graphics device needs no reaction.
 inline void TShellInterface::LostContext() // FUNCTION: SHH 0x1118bd90
 {
 }
-
+// Marks the game as active or inactive when its window gains or loses the focus. Always returns true.
 inline bool TGameManager::Activate(bool active) // FUNCTION: SHH 0x1118bf80
 {
 	if (active)
@@ -199,7 +199,7 @@ inline bool TGameManager::Activate(bool active) // FUNCTION: SHH 0x1118bf80
 	}
 	return true;
 }
-
+// Sets or clears the pause flag, for example while a window menu is open. Always returns true.
 inline bool TGameManager::Pause(bool pause) // FUNCTION: SHH 0x1118bfa0
 {
 	if (pause)
@@ -212,21 +212,21 @@ inline bool TGameManager::Pause(bool pause) // FUNCTION: SHH 0x1118bfa0
 	}
 	return true;
 }
-
+// Ignores the bug report and returns true.
 bool TGameManager::ReportBug(const char* description) // FUNCTION: SHH 0x1118bfc0
 {
 	return true;
 }
-
+// Notes in the log that the game is shutting down.
 void ShellUserMessageDone() // FUNCTION: SHH 0x1118caa0
 {
 	ShellUserMessage("Shutting down\n");
 }
-
+// Does nothing: network messages are not logged.
 void ShellNetLog(const char* category, const char* log) // FUNCTION: SHH 0x1118cab0
 {
 }
-
+// Writes a bug report to the log. With fTerminate, the game is also aborted with the bug's number and text.
 void ShellBug(const char* lpszBuf, int nID, bool fTerminate) // FUNCTION: SHH 0x1118cac0
 {
 	TString bug("ID[%d]: %s", nID, lpszBuf);
@@ -246,43 +246,43 @@ namespace
 		unsigned char unk10[16];
 	};
 }
-
+// Gives access to the program instance in the launcher's startup data.
 inline HINSTANCE& startup::win::HInstance(Data& data) // FUNCTION: SHH 0x1118c370
 {
 	return reinterpret_cast<TStartupData&>(data).hInstance;
 }
-
+// Gives access to the main window handle in the launcher's startup data.
 inline HWND& startup::win::HWndApp(Data& data) // FUNCTION: SHH 0x1118c380
 {
 	return reinterpret_cast<TStartupData&>(data).hWndApp;
 }
-
+// Gives access to the script interface pointer in the launcher's startup data.
 inline void*& startup::win::ScriptCreateFunc(Data& data) // FUNCTION: SHH 0x1118c390
 {
 	return reinterpret_cast<TStartupData&>(data).scriptCreateFunc;
 }
-
+// Nothing to do when Windows loads or unloads this library.
 extern "C" BOOL WINAPI DllMain(HINSTANCE, DWORD, LPVOID) // FUNCTION: SHH 0x1118c3a0
 {
 	return TRUE;
 }
-
+// Returns false: leaving the game does not restart a PC.
 bool TShellImplementation::DoesPlatformReboot() // FUNCTION: SHH 0x1118c670
 {
 	return false;
 }
-
+// Makes floating point calculations round down.
 void TShellImplementation::SetFloatingPointState() // FUNCTION: SHH 0x1118c680
 {
 	_control87(_RC_DOWN, _MCW_RC);
 	_control87(0, 0);
 }
-
+// Always returns 0: the base memory is not measured on the PC.
 int TShellImplementation::QueryBaseMemory() // FUNCTION: SHH 0x1118c6b0
 {
 	return 0;
 }
-
+// Copies text to the Windows clipboard. Always returns true; the memory is not freed if copying fails.
 bool TShellImplementation::PasteToClipboard(const TString& text) // FUNCTION: SHH 0x1118c720 // Verify the optimized clipboard cleanup path.
 {
 	HGLOBAL hMem = GlobalAlloc(GMEM_MOVEABLE | GMEM_ZEROINIT | GMEM_DDESHARE, text.Length() + 1);
@@ -309,23 +309,23 @@ bool TShellImplementation::PasteToClipboard(const TString& text) // FUNCTION: SH
 	}
 	return true;
 }
-
+// Returns false: memory use is not reported on the PC, and both outputs are left unchanged.
 bool TShellImplementation::GetMemory(int& allocated, int& available) // FUNCTION: SHH 0x1118c7c0
 {
 	return false;
 }
-
+// Shows a title behind the game's name in the window's title bar.
 void TShellImplementation::SetTitle(const TString& title) // FUNCTION: SHH 0x1118c7d0
 {
 	Log(TString("Game is set to '%s'", title.GetBufPtr()));
 	TString windowTitle("%s - %s", "Silent Hill: Homecoming", title.GetBufPtr());
 	SetWindowTextA(hwndApp, windowTitle.GetBufPtr());
 }
-
+// Does nothing. Use ShellRelaunch() to request a restart.
 void TShellImplementation::Relaunch(const TString& parameters) // FUNCTION: SHH 0x1118c8e0
 {
 }
-
+// Sets the log file and writes a header to it. clear empties the file first; disable turns the log off.
 void TShellImplementation::SetLogName(const TString& name, bool clear, bool disable) // FUNCTION: SHH 0x1118c8f0
 {
 	bLogDisabled = disable;
@@ -340,7 +340,7 @@ void TShellImplementation::SetLogName(const TString& name, bool clear, bool disa
 		fclose(pFile);
 	}
 }
-
+// Returns the position on the screen and the size of the window's inner area, in pixels.
 void TShellImplementation::GetWindowRectangle(TRectangle& rectangle) // FUNCTION: SHH 0x1118c980
 {
 	RECT rect;
@@ -352,17 +352,17 @@ void TShellImplementation::GetWindowRectangle(TRectangle& rectangle) // FUNCTION
 	rectangle.width = (float)rect.right;
 	rectangle.height = (float)rect.bottom;
 }
-
+// Returns the game's main window.
 void* TShellImplementation::GetWindowHandle() // FUNCTION: SHH 0x1118ca00
 {
 	return hwndApp;
 }
-
+// Returns the program instance that the window belongs to.
 void* TShellImplementation::GetInstanceHandle() // FUNCTION: SHH 0x1118ca10
 {
 	return hInstance;
 }
-
+// Writes a line to the log file, if one is in use, and to the debugger's output window.
 void ShellUserMessage(const char* lpszBuf) // FUNCTION: SHH 0x1118ca20
 {
 	if (szLogName[0] && !bLogDisabled)
@@ -379,12 +379,12 @@ void ShellUserMessage(const char* lpszBuf) // FUNCTION: SHH 0x1118ca20
 }
 
 
-
+// Requests that the game is started again after it quits. The parameters are ignored.
 void ShellRelaunch(const TString& parameters) // FUNCTION: SHH 0x1118ce80
 {
 	g_RelaunchGame = 1;
 }
-
+// Returns the position on the screen and the size of the window's inner area, in pixels.
 TRectangle TShellImplementation::GetWindowPlacement() // FUNCTION: SHH 0x1118ce90
 {
 	RECT rect;
@@ -393,39 +393,39 @@ TRectangle TShellImplementation::GetWindowPlacement() // FUNCTION: SHH 0x1118ce9
 	ClientToScreen(hwndApp, &origin);
 	return TRectangle((float)origin.x, (float)origin.y, (float)rect.right, (float)rect.bottom);
 }
-
+// Stores the wanted window size. The window that is already open is not resized.
 void TShellImplementation::SetWindowSize(int width, int height) // FUNCTION: SHH 0x1118cf60
 {
 	windowWidth = width;
 	windowHeight = height;
 }
-
+// Brings the game window to the front and gives it the keyboard focus.
 void TShellImplementation::RestoreFocus() // FUNCTION: SHH 0x1118cf80
 {
 	SetFocus(hwndApp);
 	SetForegroundWindow(hwndApp);
 }
-
+// Notes that the graphics device was lost. The game is then minimized when a frame fails, not ended.
 void TShellImplementation::LostContext() // FUNCTION: SHH 0x1118cfa0
 {
 	bLostContext = true;
 }
-
+// Asks the window to close, which ends the message loop and with it the game.
 void TShellImplementation::Quit() // FUNCTION: SHH 0x1118cfb0
 {
 	PostMessageA(hwndApp, WM_CLOSE, 0, 0);
 }
-
+// Stores the game's main window in the HWND that pwnd points to.
 void TShellImplementation::GetEngineWindowHandle(void* pwnd) // FUNCTION: SHH 0x1118cfd0
 {
 	*static_cast<HWND*>(pwnd) = hwndApp;
 }
-
+// Switches between normal play and menu editing, which leaves the mouse free and visible.
 void TShellImplementation::SetMode(ShellModeType mode) // FUNCTION: SHH 0x1118cff0
 {
 	shellMode = mode;
 }
-
+// Returns the screen position of the top left corner of the window's inner area.
 void TShellImplementation::GetEngineWindowPos(long& X, long& Y) // FUNCTION: SHH 0x1118d000
 {
 	POINT origin = { 0, 0 };
@@ -433,7 +433,7 @@ void TShellImplementation::GetEngineWindowPos(long& X, long& Y) // FUNCTION: SHH
 	X = origin.x;
 	Y = origin.y;
 }
-
+// Returns the size of the window's inner area. X and Y are always 0, as they are relative to the window.
 void TShellImplementation::GetEngineWindowRect(long& X, long& Y, long& width, long& height) // FUNCTION: SHH 0x1118d050
 {
 	RECT rect = { 0, 0, 0, 0 };
@@ -443,7 +443,7 @@ void TShellImplementation::GetEngineWindowRect(long& X, long& Y, long& width, lo
 	width = rect.right - rect.left;
 	height = rect.bottom - rect.top;
 }
-
+// Returns a folder with a closing backslash: 1 is the current folder, 2 the folder of the program.
 void ShellGetDirectory(char* lpszDir, unsigned int ulDirType) // FUNCTION: SHH 0x1118d400
 {
 	// Directory selectors inferred from the two PC paths.
@@ -466,14 +466,14 @@ void ShellGetDirectory(char* lpszDir, unsigned int ulDirType) // FUNCTION: SHH 0
 		break;
 	}
 }
-
+// Does nothing: the text is not kept.
 void ShellAddPanicCondition(const TString& string) // FUNCTION: SHH 0x1118d4b0
 {
 }
 
 // The style of the game's window when it does not run full screen.
 #define WINDOWED_STYLE (WS_POPUP | WS_CLIPSIBLINGS | WS_CLIPCHILDREN | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX)
-
+// Centers the window on one monitor and limits its size. right and bottom hold the width and height.
 RECT ComputeInitialRect(int width, int height) // FUNCTION: SHH 0x1118d4c0
 {
 	RECT rect = { 0, 0, width, height };
@@ -503,7 +503,7 @@ RECT ComputeInitialRect(int width, int height) // FUNCTION: SHH 0x1118d4c0
 	}
 	return rect;
 }
-
+// Aborts the game with the message, unless checkStandardFileCodes is set; then nothing happens.
 void ErrorToUser(TErrorToUser errorCode, bool checkStandardFileCodes, const TString& userMessage) // FUNCTION: SHH 0x1118d610
 {
 	if (!checkStandardFileCodes)
@@ -526,7 +526,7 @@ namespace
 		Dir_Change(szDirectory);
 
 	}
-
+	// Registers the game's window class, with its icon, its cursor and a black background.
 	void RegisterWindowClass(HINSTANCE hInst) // FUNCTION: SHH 0x1118d770
 	{
 		// Resource ids of the game's icon and cursor.
@@ -550,7 +550,7 @@ namespace
 		RegisterClassA(&wc);
 	}
 }
-
+// Always returns false: the map editor is not part of this program, so no map is being edited.
 bool Editor_GetMapName(TString& name) // FUNCTION: SHH 0x1118d870
 {
 	return false;
@@ -564,17 +564,17 @@ template TResource<TRndTexture>::TResource(TResource_Base* pData);
 
 // FUNCTION: SHH 0x1118d890 ??0?$TResource@UTRndMaterial@@@@QAE@PAUTResource_Base@@@Z
 template TResource<TRndMaterial>::TResource(TResource_Base* pData);
-
+// Replaces the parameters that were passed to the game with a new command line.
 void ShellSetLaunchParameterList(const TString& params) // FUNCTION: SHH 0x1118db70
 {
 	s_parameterList.Set(params.GetBufPtr());
 }
-
+// Shows a message box and waits until the player closes it.
 void TShellImplementation::Message(const TString& name) // FUNCTION: SHH 0x1118cf10
 {
 	MessageBoxA(0, name.GetBufPtr(), "Message", MB_OK);
 }
-
+// Describes what the game was doing (area, text and number), for the text of an abort message.
 void CrashLog_GetString(char* pBuffer) // FUNCTION: SHH 0x1118c600
 {
 	if (!IStandard->base.pIF->context.m_pCrashData)
@@ -585,7 +585,7 @@ void CrashLog_GetString(char* pBuffer) // FUNCTION: SHH 0x1118c600
 			IStandard->base.pIF->context.m_crashArea, IStandard->base.pIF->context.m_pCrashData, IStandard->base.pIF->context.m_crashId);
 	}
 }
-
+// Writes a warning to the log and, while queueing is on, keeps it for the summary.
 void ShellUserWarning(TWarningCategory category, const char* lpszBuf) // FUNCTION: SHH 0x1118eb40
 {
 	TString message("<WARNING: %s> %s", WARNING_CATEGORY_NAMES[category], lpszBuf);
@@ -610,7 +610,7 @@ namespace
 }
 
 int ExecuteGame(bool showTitleScreen, HINSTANCE hInst);
-
+// Sets up memory, threads and files, runs the game and shuts down. In practice always returns false.
 bool ExecuteImpl(bool showTitleScreen, startup::win::Data& data, char (&commandLine)[4096]) // FUNCTION: SHH 0x1118ec80
 {
 	bool result = true;
@@ -662,7 +662,7 @@ bool ExecuteImpl(bool showTitleScreen, startup::win::Data& data, char (&commandL
 // FUNCTION: SHH 0x1118d850 ??0TShellImplementation@@QAE@XZ
 // FUNCTION: SHH 0x1118d5f0 ??1TShellImplementation@@QAE@XZ
 // FUNCTION: SHH 0x1118db90 ??_GTShellImplementation@@QAEPAXI@Z
-
+// Runs game frames between window messages while the game is active. True if the window was closed.
 static bool MessageLoop()
 {
 	MSG msg;
@@ -690,7 +690,7 @@ static bool MessageLoop()
 	} while (msg.message != WM_QUIT);
 	return msg.message == WM_QUIT;
 }
-
+// Locks the mouse to the window and activates the game, or releases both when the focus is lost.
 static void ActivateApp(bool bActivate)
 {
 	if (bAborting)
@@ -731,7 +731,7 @@ static void ActivateApp(bool bActivate)
 		break;
 	}
 }
-
+// Shows a warning in a message box, unless the start options turn such messages off.
 void DisplayWarningMessage(const char* pMessage, const char* pTitle) // FUNCTION: SHH 0x1118c6c0
 {
 	if (IStandard->base.pIF)
@@ -742,7 +742,7 @@ void DisplayWarningMessage(const char* pMessage, const char* pTitle) // FUNCTION
 	ClipCursor(NULL);
 	MessageBoxA(GetActiveWindow(), pMessage, pTitle, MB_OK);
 }
-
+// Reports a fatal error; the user can quit, debug or ignore it (true). With ignoreAborts, the game just quits.
 bool ShellAbort(const char* lpszBuf) // FUNCTION: SHH 0x1118cbd0
 {
 	TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler();
@@ -811,14 +811,14 @@ bool ShellAbort(const char* lpszBuf) // FUNCTION: SHH 0x1118cbd0
 	TTrivialMemoryPool::PopMemoryPool();
 	return bReturn;
 }
-
+// Activates the game window again and shows it after the resolution has changed.
 void TShellImplementation::ChangedResolution() // FUNCTION: SHH 0x1118cf30
 {
 	ActivateApp(true);
 	gShell->RestoreFocus();
 	ShowWindow(hwndApp, SW_SHOWNORMAL);
 }
-
+// Window procedure: tracks the focus, closes the window and pauses the game while a menu is open.
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) // FUNCTION: SHH 0x1118d0c0
 {
 	switch (message)
@@ -938,8 +938,8 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 
 
 
-
-
+// Creates the engine and the game window, loads the game and runs it until the player quits. Returns 0 after a
+// normal run and -1 if the game could not be loaded.
 int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // FUNCTION: SHH 0x1118dbd0
 {
 	s_parameterList.Set(__argc, __argv);
@@ -1014,7 +1014,7 @@ int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // FUNCTION: SHH 0x1118db
 	DestroyWindow(hwndApp);
 	return -1;
 }
-
+// Shows the collected warnings by category, in message boxes and in the log, and then forgets them.
 void TShellImplementation::DisplayQueuedWarnings() // FUNCTION: SHH 0x1118e050
 {
 	int totalWarnings = 0;
@@ -1069,7 +1069,7 @@ void TShellImplementation::DisplayQueuedWarnings() // FUNCTION: SHH 0x1118e050
 		g_dPanic[i].Clear();
 }
 
-
+// Same as DisplayQueuedWarnings(), but warnings that come later are no longer collected.
 void ShellDisplayQueuedWarnings() // FUNCTION: SHH 0x1118e5d0
 {
 	bQueueWarnings = false;

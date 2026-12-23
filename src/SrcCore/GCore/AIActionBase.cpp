@@ -33,14 +33,14 @@
 
 
 
-
-
+// Starts without a type and asks to be told when the AI database is reloaded. InitAction() supplies the
+// settings.
 TAIActionBase::TAIActionBase() // FUNCTION: SHH 0x10678a30
 	: m_eActionType(ACTIONTYPE_INVALID), m_eActionClass(ACTIONTYPE_INVALID)
 {
 	TAIDatabaseMgr::GetInstance()->RegisterNotifyOnRefresh(this);
 }
-
+// Unregisters from the AI database and clears the planner conditions.
 TAIActionBase::~TAIActionBase() // FUNCTION: SHH 0x10678ae0
 {
 	TAIDatabaseMgr::GetInstance()->UnRegisterNotifyOnRefresh(this);
@@ -55,8 +55,8 @@ TAIActionBase::~TAIActionBase() // FUNCTION: SHH 0x10678ae0
 
 
 
-
-
+// Takes the action's type, class and settings from its database record. Derived actions add their preconditions
+// and effects here.
 void TAIActionBase::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10678bb0
 {
 	m_pActionRecord = pActionRecord;
@@ -73,8 +73,8 @@ void TAIActionBase::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: S
 
 
 
-
-
+// Adds this action's preconditions to the state that the plan must achieve. A precondition that refers to
+// another property takes that property's value from the goal.
 void TAIActionBase::SetPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10678c00
 {
 	TAIWorldStateProperty* pPrecondition;
@@ -127,8 +127,8 @@ void TAIActionBase::SetPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGo
 
 
 
-
-
+// Returns true if the given world state does not contradict any precondition. Properties that are missing from
+// it are accepted. On failure, the first property that does not fit is stored in pFailedWSK, if given.
 bool TAIActionBase::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal, EAIWorldStatePropKey* pFailedWSK) // FUNCTION: SHH 0x10678d00
 {
 	TAIWorldStateProperty* pPrecondition;
@@ -207,8 +207,8 @@ bool TAIActionBase::ValidateWSPreconditions(TAI* pAI, TAIWorldState& worldStateC
 
 
 
-
-
+// Returns true if the action would change something: at least one of its effects does not hold yet in the given
+// world state.
 bool TAIActionBase::ValidateWSEffects(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10678e60
 {
 	TAIWorldStateProperty* pEffect;
@@ -283,8 +283,8 @@ bool TAIActionBase::ValidateWSEffects(TAI* pAI, TAIWorldState& worldStateCur, TA
 
 
 
-
-
+// Asks the character's script whether the action is possible at the moment. Derived actions add their own
+// checks for things that the planner's world state does not cover.
 bool TAIActionBase::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10678fc0
 {
 	if (!pAI)
@@ -309,8 +309,8 @@ bool TAIActionBase::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldS
 
 
 
-
-
+// Returns true if the AI exists. Derived actions return false when the running action no longer makes sense,
+// which makes the plan invalid.
 bool TAIActionBase::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10679030
 {
 	if (!pAI)
@@ -341,7 +341,7 @@ bool TAIActionBase::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10679030
 
 
 
-
+// Returns true if one of the action's effects touches a property whose current and wanted values differ.
 bool TAIActionBase::CanSolvePlanWS(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10679050
 {
 	TAIWorldStateProperty* pEffect;
@@ -389,8 +389,8 @@ bool TAIActionBase::CanSolvePlanWS(TAI* pAI, TAIWorldState& worldStateCur, TAIWo
 
 
 
-
-
+// Fills in the planned state as if the action had produced what the goal asks for: every property that the
+// action affects takes its value from the goal.
 void TAIActionBase::SolvePlanWSVariable(TAI* pAI, TAIWorldState& worldStateCur, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10679120
 {
 	TAIWorldStateProperty* pEffect;
@@ -442,8 +442,8 @@ void TAIActionBase::SolvePlanWSVariable(TAI* pAI, TAIWorldState& worldStateCur, 
 
 
 
-
-
+// Writes the action's effects into the current world state. An effect that refers to another property takes
+// that property's value from the goal. Does nothing if either state is missing.
 void TAIActionBase::ApplyWSEffect(TAI* pAI, TAIWorldState* pWorldStateCur, TAIWorldState* pWorldStateGoal) // FUNCTION: SHH 0x10679270
 {
 	if (!pWorldStateCur || !pWorldStateGoal)
@@ -498,8 +498,8 @@ void TAIActionBase::ApplyWSEffect(TAI* pAI, TAIWorldState* pWorldStateCur, TAIWo
 
 
 
-
-
+// Returns whether another goal may interrupt this action, as set in its database record. If not, only a goal
+// with a higher interrupt priority can replace it.
 bool TAIActionBase::IsActionInterruptible(TAI* pAI) // FUNCTION: SHH 0x10679370
 {
 	return m_pActionRecord->bInterruptible;
@@ -512,7 +512,7 @@ bool TAIActionBase::IsActionInterruptible(TAI* pAI) // FUNCTION: SHH 0x10679370
 
 
 
-
+// Returns true if the AI's state has failed, or if the state is not active at all.
 bool TAIActionBase::StateFailed(TAI* pAI, EAIState eState) // FUNCTION: SHH 0x10679390
 {
 	TAIStateBase* pState = pAI->GetActiveState(eState);
@@ -531,7 +531,7 @@ bool TAIActionBase::StateFailed(TAI* pAI, EAIState eState) // FUNCTION: SHH 0x10
 
 
 
-
+// Returns true if the AI's state is complete, or if the state is not active at all.
 bool TAIActionBase::StateComplete(TAI* pAI, EAIState eState) // FUNCTION: SHH 0x106793d0
 {
 	TAIStateBase* pState = pAI->GetActiveState(eState);
@@ -548,9 +548,9 @@ bool TAIActionBase::StateComplete(TAI* pAI, EAIState eState) // FUNCTION: SHH 0x
 
 
 
-
-
-
+// Starts the action: remembers the start time, raises the AI's awareness to the level in the action's record
+// and tells the character's script. Depending on the record, the AI also tracks the target with its head or
+// turns to face it.
 void TAIActionBase::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10679410
 {
 	ASSERTMSG(pAI, "TAIActionBase::ActivateAction(): Invalid AI pointer.");
@@ -595,8 +595,8 @@ void TAIActionBase::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // F
 
 
 
-
-
+// Ends the action and tells the character's script, with an extra "interrupted" message if the animation
+// sequence was still running. Head tracking and facing are switched off if the action had switched them on.
 void TAIActionBase::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10679660
 {
 	bool bInterrupted = false;
@@ -654,7 +654,7 @@ void TAIActionBase::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10679660
 
 
 
-
+// Returns the planning cost from the action's record. The planner prefers plans with a low total cost.
 float TAIActionBase::GetActionCost() // FUNCTION: SHH 0x106797a0
 {
 	return m_pActionRecord->fActionCost;
@@ -667,7 +667,7 @@ float TAIActionBase::GetActionCost() // FUNCTION: SHH 0x106797a0
 
 
 
-
+// Returns the sort key from the action's record that decides which possible actions the planner looks at first.
 float TAIActionBase::GetActionPrecedence() // FUNCTION: SHH 0x106797c0
 {
 	return m_pActionRecord->fActionPrecedence;
@@ -680,7 +680,7 @@ float TAIActionBase::GetActionPrecedence() // FUNCTION: SHH 0x106797c0
 
 
 
-
+// Returns the chance, from 0 to 1, that the planner accepts the action when it checks a plan.
 float TAIActionBase::GetActionProbability(TAI* pAI) // FUNCTION: SHH 0x106797e0
 {
 	return m_pActionRecord->fActionProbability;
@@ -693,7 +693,7 @@ float TAIActionBase::GetActionProbability(TAI* pAI) // FUNCTION: SHH 0x106797e0
 
 
 
-
+// Adds a line with the action's name and how long it has been running, in seconds.
 void TAIActionBase::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10679800
 {
 	TString debugMsg;
@@ -719,8 +719,8 @@ void TAIActionBase::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUN
 
 
 
-
-
+// Returns the time between two UpdateAction() calls in seconds, or 0 if the action needs no updates or has no
+// record.
 float TAIActionBase::GetUpdateRate() // FUNCTION: SHH 0x106798a0
 {
 	if (m_pActionRecord)
@@ -744,7 +744,7 @@ float TAIActionBase::GetUpdateRate() // FUNCTION: SHH 0x106798a0
 
 
 
-
+// Remembers the time of this update. An override that returns false stops the plan.
 bool TAIActionBase::UpdateAction(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x106798d0
 {
 	pAI->GetBrain()->Set_LastActionUpdateTime(TAITools::GetElapsedTime());
@@ -757,8 +757,8 @@ bool TAIActionBase::UpdateAction(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x10
 
 
 
-
-
+// Clears the AI's control input and then lets the character's script run its tick for this action. Called every
+// time the plan is updated, regardless of the update rate.
 void TAIActionBase::UpdateScript(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x10679900
 {
 	pAI->ClearControls();
@@ -776,8 +776,8 @@ void TAIActionBase::UpdateScript(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x10
 
 
 
-
-
+// Asks the hint whether it is tactically usable for this AI. Pass 0 as coverFlags to ask for no particular kind
+// of cover.
 bool TAIActionBase::HintIsValid(TAI* pAI, IAIHint* pHint, unsigned int coverFlags, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x10679970
 {
 	THintUsageRequest request;
@@ -801,8 +801,8 @@ bool TAIActionBase::HintIsValid(TAI* pAI, IAIHint* pHint, unsigned int coverFlag
 
 
 
-
-
+// Returns true if the AI is at a hint of the wanted type that is still tactically valid. HINTTYPE_INVALID
+// accepts any type. With bMustBeUsing, the AI must be using the hint and not just stand at it.
 bool TAIActionBase::AtValidHint(TAI* pAI, unsigned int coverFlags, EAIHintType eHintType, bool bMustBeUsing, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106799f0
 {
 	IAIHint* pHint = pAI->GetCurrentHint(bMustBeUsing);
@@ -831,8 +831,8 @@ bool TAIActionBase::AtValidHint(TAI* pAI, unsigned int coverFlags, EAIHintType e
 
 
 
-
-
+// Returns true if the AI is at a combat hint, such as a cover point, that is still tactically valid. With
+// bMustBeUsing, the AI must be using the hint and not just stand at it.
 bool TAIActionBase::AtValidCoverHint(TAI* pAI, unsigned int coverFlags, bool bMustBeUsing, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x10679a60
 {
 	IAIHint* pHint = pAI->GetCurrentHint(bMustBeUsing);
@@ -857,9 +857,9 @@ bool TAIActionBase::AtValidCoverHint(TAI* pAI, unsigned int coverFlags, bool bMu
 
 
 
-
-
-
+// Works out again how the hint where the AI stands can be used against its current target, and stores the
+// result in the brain. Without a hint, the old information stays. For a cover point that is not tactically
+// valid, the stored cover flags become 0.
 void TAIActionBase::RefreshHintFlags(TAI* pAI) // FUNCTION: SHH 0x10679ac0
 {
 	IAIHint* pHint = pAI->GetCurrentHint(false);
@@ -886,7 +886,7 @@ void TAIActionBase::RefreshHintFlags(TAI* pAI) // FUNCTION: SHH 0x10679ac0
 
 
 
-
+// Fetches the action's record again after the AI database was reloaded, as the old one is no longer valid.
 void TAIActionBase::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10679bb0
 {
 	m_pActionRecord = TAIDatabaseMgr::GetInstance()->GetActionRecord(m_eActionType);
@@ -898,8 +898,8 @@ void TAIActionBase::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10679bb0
 
 
 
-
-
+// Returns true if the AI's aggression level lies within the limits of the action's record. A missing limit does
+// not restrict anything.
 bool TAIActionBase::IsAggressionValid(TAI* pAI) // FUNCTION: SHH 0x10679be0
 {
 	EAIAggressionLevel eCurrentAggression = pAI->GetBrain()->Get_AggressionLevel();

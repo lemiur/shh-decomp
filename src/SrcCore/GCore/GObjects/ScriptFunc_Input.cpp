@@ -10,7 +10,7 @@
 #include "VariableOperationNames.h"
 #include "CameraPriorityNames.h"
 #include "CameraDebugModes.h"
-
+// Converts a stick direction, which is relative to the camera, into the character's own space.
 void scripting::TScriptCharacter::L_CtrlToChar(const TVector& vCtrl, TVector& vChar) // FUNCTION: SHH 0x105bc7d0
 {
 	TVector vNormCtrl(vCtrl);
@@ -21,7 +21,7 @@ void scripting::TScriptCharacter::L_CtrlToChar(const TVector& vCtrl, TVector& vC
 	Matrix3Transform(&vChar, &m_scriptData->inverse_charMatrix, &vTemp);
 	vChar.Normalize();
 }
-
+// Converts a direction in the character's own space into a stick direction relative to the camera.
 void scripting::TScriptCharacter::L_CharToCtrl(const TVector& vChar, TVector& vCtrl) // FUNCTION: SHH 0x105bc860
 {
 	TVector vNormChar(vChar);
@@ -32,7 +32,7 @@ void scripting::TScriptCharacter::L_CharToCtrl(const TVector& vChar, TVector& vC
 	Matrix3Transform(&vCtrl, &m_scriptData->inverse_omniMatrix, &vTemp);
 	vCtrl.Normalize();
 }
-
+// Returns the world angle of the intended facing, 0 to 360 degrees counted from the X axis towards Z.
 float scripting::TScriptCharacter::IntendedFacingDirAngle() // FUNCTION: SHH 0x105bc8f0
 {
 
@@ -41,24 +41,24 @@ float scripting::TScriptCharacter::IntendedFacingDirAngle() // FUNCTION: SHH 0x1
 	float a = MATan(v.x, v.z) * 57.29578f;
 	return a;
 }
-
+// Returns the world direction the character means to face.
 const TVector& scripting::TScriptCharacter::IntendedFacingDir() // FUNCTION: SHH 0x105bc9d0
 {
 	return m_owner->m_intendedFacingDir;
 }
-
+// Sets the world direction the character means to face, made horizontal and of length 1.
 void scripting::TScriptCharacter::SetIntendedFacingDir(const TVector& v) // FUNCTION: SHH 0x105bc9f0
 {
 	m_owner->m_intendedFacingDir = v;
 	m_owner->m_intendedFacingDir.y = 0.0f;
 	m_owner->m_intendedFacingDir.Normalize();
 }
-
+// Makes the character's present facing its intended one.
 void scripting::TScriptCharacter::ResetIntendedFacingDir() // FUNCTION: SHH 0x105bca50
 {
 	m_owner->m_intendedFacingDir = grCharFacingDir(0);
 }
-
+// Rotates the intended facing around the vertical axis. The angle is in radians.
 void scripting::TScriptCharacter::RotateIntendedFacingDir(float radians) // FUNCTION: SHH 0x105bca90
 {
 	float cosT = MCos(radians);
@@ -67,7 +67,7 @@ void scripting::TScriptCharacter::RotateIntendedFacingDir(float radians) // FUNC
 	v.Set(v.x * cosT + v.z * sinT, v.y, v.x * -sinT + v.z * cosT);
 	m_owner->m_intendedFacingDir = v;
 }
-
+// Turns the character at once by an angle in degrees and makes the result its intended facing.
 void scripting::TScriptCharacter::RotateFacing(float rDegrees) // FUNCTION: SHH 0x105bcbd0
 {
 
@@ -78,7 +78,7 @@ void scripting::TScriptCharacter::RotateFacing(float rDegrees) // FUNCTION: SHH 
 
 	m_owner->m_intendedFacingDir = m_scriptData->nav.vScriptDir = m_owner->Mtx_GetWorld().rz;
 }
-
+// Returns the world angle of the character's facing, 0 to 360 degrees counted from the X axis towards Z.
 float scripting::TScriptCharacter::WorldFacingAngle() // FUNCTION: SHH 0x105bcc60
 {
 
@@ -89,7 +89,7 @@ float scripting::TScriptCharacter::WorldFacingAngle() // FUNCTION: SHH 0x105bcc6
 
 	return a;
 }
-
+// Returns the world angle of a direction, 0 to 360 degrees counted from the X axis towards Z.
 float scripting::TScriptCharacter::VectorWorldFacingAngle(const TVector& v) // FUNCTION: SHH 0x105bcd40
 {
 
@@ -98,7 +98,7 @@ float scripting::TScriptCharacter::VectorWorldFacingAngle(const TVector& v) // F
 
 	return a;
 }
-
+// Returns the shortest turn from angle a to angle b in degrees, from -180 to 180.
 float scripting::TScriptCharacter::AngleDifference(float a, float b) // FUNCTION: SHH 0x105bcdd0
 {
 	while (a > 180.0f) a -= 360.0f;
@@ -110,7 +110,7 @@ float scripting::TScriptCharacter::AngleDifference(float a, float b) // FUNCTION
 	while (diff < -180.0f) diff += 360.0f;
 	return diff;
 }
-
+// Returns the world facing of this character, or of the one whose ID is passed.
 const TVector& scripting::TScriptCharacter::grCharFacingDir(int* pOptionalID) // FUNCTION: SHH 0x105bcef0
 {
 	ICharacter* pOwner = m_owner;
@@ -120,7 +120,7 @@ const TVector& scripting::TScriptCharacter::grCharFacingDir(int* pOptionalID) //
 	}
 	return pOwner->Mtx_GetWorld().rz;
 }
-
+// Converts a stick position to a world direction relative to the character. A centred stick means forward.
 const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CharRel(float X, float Z) // FUNCTION: SHH 0x105bcf40
 {
 	static TVector ctrl;
@@ -132,7 +132,7 @@ const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CharRel(float X, flo
 	ctrl = m_scriptData->charMatrix * ctrl;
 	return ctrl;
 }
-
+// Converts a stick position to a world direction relative to the camera. A centred stick means forward.
 const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CamRel(float X, float Z) // FUNCTION: SHH 0x105bd060
 {
 	static TVector ctrl;
@@ -144,7 +144,7 @@ const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CamRel(float X, floa
 	ctrl = m_scriptData->omniMatrix * ctrl;
 	return ctrl;
 }
-
+// Same as grCtrlFacingDir_CamRel(): converts a stick position to a world direction seen from the camera.
 const TVector& scripting::TScriptCharacter::grCtrlFacingDir(float X, float Z) // FUNCTION: SHH 0x105bd180
 {
 	static TVector ctrl;
@@ -156,7 +156,7 @@ const TVector& scripting::TScriptCharacter::grCtrlFacingDir(float X, float Z) //
 	ctrl = m_scriptData->omniMatrix * ctrl;
 	return ctrl;
 }
-
+// Converts a direction with a vertical part from camera space to world space. Zero length means forward.
 const TVector& scripting::TScriptCharacter::grCtrlFacingDir2(float X, float Y, float Z) // FUNCTION: SHH 0x105bd2a0
 {
 	static TVector ctrl;
@@ -168,22 +168,22 @@ const TVector& scripting::TScriptCharacter::grCtrlFacingDir2(float X, float Y, f
 	ctrl = m_scriptData->omniMatrix * ctrl;
 	return ctrl;
 }
-
+// Forgets all recorded input of the character's player.
 void scripting::TScriptCharacter::Command_FlushStream() // FUNCTION: SHH 0x105bd3b0
 {
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->FlushStream(m_owner->inputId, true);
 }
-
+// Returns true if the mouse is moving to the left.
 bool scripting::TScriptCharacter::Command_MouseMovingLeft() // FUNCTION: SHH 0x105bd3e0
 {
 	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsMouseMovingLeft();
 }
-
+// Returns true if the mouse is moving to the right.
 bool scripting::TScriptCharacter::Command_MouseMovingRight() // FUNCTION: SHH 0x105bd400
 {
 	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsMouseMovingRight();
 }
-
+// Returns the angle of a stick position in degrees: 0 is forward, positive is to the right.
 float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // FUNCTION: SHH 0x105bd420
 {
 	TVector vCtrl(x, 0.0f, z);
@@ -238,8 +238,8 @@ float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // FUNCTION: SH
 
 
 
-
-
+// Returns the horizontal angle in degrees from A to B, from -180 to 180. It is positive if B lies to the right
+// of A.
 float scripting::TScriptCharacter::AngleBetween2d(const TVector& A, const TVector& B) // FUNCTION: SHH 0x105bd570
 {
 
@@ -254,7 +254,7 @@ float scripting::TScriptCharacter::AngleBetween2d(const TVector& A, const TVecto
 		angle += 6.2831855f;
 	return angle * 57.29578f;
 }
-
+// Returns the turn from the character's facing to a direction in degrees, positive to the left.
 float scripting::TScriptCharacter::grFacingAngle(const TVector& facing) // FUNCTION: SHH 0x105bd830
 {
 	if (facing.IsZero())
@@ -273,8 +273,8 @@ float scripting::TScriptCharacter::grFacingAngle(const TVector& facing) // FUNCT
 }
 
 
-
-
+// Returns 1 if a command was on the given number of ticks ago, and 0 while the controls are locked. For an
+// AI-controlled character it tells whether the AI is pressing the button now, locked or not.
 int scripting::TScriptCharacter::giCommand_On(unsigned int ulCommand, unsigned int ulBackTicks) // FUNCTION: SHH 0x105bd9a0
 {
 	if (m_owner->AI())
@@ -285,12 +285,12 @@ int scripting::TScriptCharacter::giCommand_On(unsigned int ulCommand, unsigned i
 }
 
 
-
+// Ignores a command until the player lets go of its button.
 void scripting::TScriptCharacter::Command_IgnoreUntilReleased(unsigned int Command) // FUNCTION: SHH 0x105bda30
 {
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(m_owner->inputId, Command, true);
 }
-
+// Like giCommand_On(), but also works while the character's controls are locked.
 int scripting::TScriptCharacter::giCommand_OnUnfiltered(unsigned int ulCommand, unsigned int ulBackTicks) // FUNCTION: SHH 0x105bda60
 {
 	if (m_owner->AI())
@@ -299,7 +299,7 @@ int scripting::TScriptCharacter::giCommand_OnUnfiltered(unsigned int ulCommand, 
 }
 
 
-
+// Returns 1 if a command was off the given number of ticks ago. Does not look at the AI or at locked controls.
 int scripting::TScriptCharacter::giCommand_Off(unsigned int ulCommand, unsigned int ulBackTicks) // FUNCTION: SHH 0x105bdad0
 {
 	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandOff(m_owner->inputId, ulCommand, true, ulBackTicks);
@@ -309,7 +309,7 @@ int scripting::TScriptCharacter::giCommand_Off(unsigned int ulCommand, unsigned 
 
 
 
-
+// Returns true if a command was on in each of the last heldTicks ticks.
 bool scripting::TScriptCharacter::gbCommand_IsHeld(int cmd, int heldTicks) // FUNCTION: SHH 0x105bdb00
 {
 	for (int i = 0; i < heldTicks; ++i)
@@ -319,7 +319,7 @@ bool scripting::TScriptCharacter::gbCommand_IsHeld(int cmd, int heldTicks) // FU
 	}
 	return true;
 }
-
+// Returns true if a command is off now but was on within backTicks ticks before. Always false for an AI.
 bool scripting::TScriptCharacter::gbCommand_WasTapped(int cmd, int backTicks) // FUNCTION: SHH 0x105bdb50
 {
 	if (!giCommand_On(cmd, 0))
@@ -342,8 +342,8 @@ void scripting::TScriptCharacter::PressButton(int cmd) // FUNCTION: SHH 0x105bdb
 }
 
 
-
-
+// Returns true if a command was pressed within the last lBackTicks ticks, but not while the controls are
+// locked. For an AI only its present buttons count, locked or not. lLow and lHigh are not used.
 bool scripting::TScriptCharacter::gbCommand_WasOn(int cmd, int lBackTicks, int lLow, int lHigh) // FUNCTION: SHH 0x105bdc10
 {
 	ICharacter* pOwner = m_owner;
@@ -363,7 +363,7 @@ bool scripting::TScriptCharacter::gbCommand_WasOn(int cmd, int lBackTicks, int l
 
 
 
-
+// Like gbCommand_WasOn(), but also works while the character's controls are locked.
 bool scripting::TScriptCharacter::gbCommand_WasOnUnfiltered(int cmd, int lBackTicks, int lLow, int lHigh) // FUNCTION: SHH 0x105bdca0
 {
 	ICharacter* pOwner = m_owner;
@@ -377,8 +377,8 @@ bool scripting::TScriptCharacter::gbCommand_WasOnUnfiltered(int cmd, int lBackTi
 
 
 
-
-
+// Returns the longest run of quick taps on a command, each shorter than ulTapTicks, in the last ulTickBegin
+// ticks. ulTickEnd is not used, and locked controls give 0.
 int scripting::TScriptCharacter::giCommand_Taps(unsigned int ulCommand, unsigned int ulTapTicks, unsigned int ulTickBegin, unsigned int ulTickEnd) // FUNCTION: SHH 0x105bdd20
 {
 
@@ -402,8 +402,8 @@ int scripting::TScriptCharacter::giCommand_Taps(unsigned int ulCommand, unsigned
 
 
 
-
-
+// Counts the taps on a command in the last TickBegin ticks: held for at least HoldTicks, then released for
+// ReleaseTicks. CountHeldButton also counts a press that is still held at the end. Locked controls give 0.
 int scripting::TScriptCharacter::giCommand_Taps(int Command, int HoldTicks, int ReleaseTicks, int TickBegin, bool CountHeldButton, int FrameOffset) // FUNCTION: SHH 0x105bdd70
 {
 
@@ -428,8 +428,8 @@ int scripting::TScriptCharacter::giCommand_Taps(int Command, int HoldTicks, int 
 
 
 
-
-
+// Counts how often the stick was tapped in a direction, given as an angle to the character's facing. A tap
+// lasts from HoldTicks to MaxHoldTicks, and a pause of ReleaseTicks restarts the count. Locked controls give 0.
 int scripting::TScriptCharacter::giStick_Taps(float Angle, float AngleSlop, int HoldTicks, int MaxHoldTicks, int ReleaseTicks, int TickBegin, bool CountHeldButton, int FrameOffset) // FUNCTION: SHH 0x105bddd0
 {
 
@@ -439,7 +439,7 @@ int scripting::TScriptCharacter::giStick_Taps(float Angle, float AngleSlop, int 
 	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StickTaps(m_owner->inputId, Angle, AngleSlop, HoldTicks, MaxHoldTicks, ReleaseTicks, TickBegin, true, CountHeldButton, FrameOffset);
 }
 
-
+// Returns true if the stick was tapped exactly TapAmount times in the given direction.
 bool scripting::TScriptCharacter::giStick_Taps(int TapAmount, float Angle, float AngleSlop, int HoldTicks, int MaxHoldTicks, int ReleaseTicks, int BackTicks, bool CountHeldButtonAtBegin, bool CountHeldButtonAtEnd, int FrameOffset) // FUNCTION: SHH 0x105bde40
 {
 
@@ -450,7 +450,7 @@ bool scripting::TScriptCharacter::giStick_Taps(int TapAmount, float Angle, float
 }
 
 
-
+// Returns true in the tick in which a command is first pressed, unless the controls are locked.
 bool scripting::TScriptCharacter::Command_FirstPressed(unsigned int Command) // FUNCTION: SHH 0x105bdeb0
 {
 
@@ -460,8 +460,8 @@ bool scripting::TScriptCharacter::Command_FirstPressed(unsigned int Command) // 
 	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetCommandStateDirect(m_owner->inputId, Command, true, 0).m_Info.m_FirstOn == 1;
 }
 
-
-
+// Returns how far a command was pressed the given number of ticks ago. An AI only gives 0 or 1, and locked
+// controls give 0.
 float scripting::TScriptCharacter::grCommand_Amount(unsigned int ulCommand, unsigned int ulBackTicks) // FUNCTION: SHH 0x105bdf10
 {
 	if (m_scriptData->lCommandLockCount != 0)
@@ -474,7 +474,7 @@ float scripting::TScriptCharacter::grCommand_Amount(unsigned int ulCommand, unsi
 
 
 
-
+// Converts a stick position into the character's own space and returns its sideways part.
 float scripting::TScriptCharacter::grCtrlToChar_X(float x, float z) // FUNCTION: SHH 0x105bdfa0
 {
 	TVector vCtrl(x, 0.0f, z);
@@ -496,7 +496,7 @@ float scripting::TScriptCharacter::grCharToCtrl_X(float x, float z) // FUNCTION:
 	L_CharToCtrl(vChar, vCtrl);
 	return vCtrl.x;
 }
-
+// Converts a direction in the character's own space to a stick position and returns its forward part.
 float scripting::TScriptCharacter::grCharToCtrl_Z(float x, float z) // FUNCTION: SHH 0x105be090
 {
 	TVector vChar(x, 0.0f, z);
@@ -534,21 +534,21 @@ float scripting::TScriptCharacter::grCharToCtrl_Angle(float x, float z) // FUNCT
 	}
 	return angle;
 }
-
+// Makes stick input relative to the character instead of the camera.
 void scripting::TScriptCharacter::StartUsingCharacterRelativeControls() // FUNCTION: SHH 0x105be230
 {
 	m_scriptData->m_bUsingCharacterRelativeControls = true;
 }
 
 
-
+// Makes stick input relative to the camera again.
 void scripting::TScriptCharacter::StopUsingCharacterRelativeControls() // FUNCTION: SHH 0x105be250
 {
 	m_scriptData->m_bUsingCharacterRelativeControls = false;
 }
 
 
-
+// Returns true if stick input is relative to the character instead of the camera.
 bool scripting::TScriptCharacter::IsUsingCharacterRelativeControls() // FUNCTION: SHH 0x105be270
 {
 	return m_scriptData->m_bUsingCharacterRelativeControls;
@@ -561,8 +561,8 @@ bool scripting::TScriptCharacter::IsUsingCharacterRelativeControls() // FUNCTION
 
 
 
-
-
+// Reads the character's controls as they were the given number of ticks ago, followed by the current ones for a
+// player.
 void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x105be290
 {
 	ICharacter* pOwner = m_owner;
@@ -585,9 +585,9 @@ void scripting::TScriptCharacter::UpdateInput(int backticks) // FUNCTION: SHH 0x
 
 
 
-
-
-
+// Reads the movement and camera sticks, from the player's input or from the AI, and works out the speed and
+// angle of each. Angles are in degrees from the character's facing, positive to the right. Both sticks read 0
+// while the controls are locked, except during a scripted goto.
 void scripting::TScriptCharacter::CalculateInput(int backticks) // FUNCTION: SHH 0x105be2e0
 {
 	ICharacter* pCharacter = m_owner;
@@ -818,7 +818,7 @@ void scripting::TScriptCharacter::CalculateInput(int backticks) // FUNCTION: SHH
 	}
 }
 
-
+// Returns the sideways stick position, positive to the right. The toggle-run command makes any push a half.
 float scripting::TScriptCharacter::grCtrl_X(int backtick) // FUNCTION: SHH 0x105bf210
 {
 
@@ -866,7 +866,7 @@ float scripting::TScriptCharacter::grCtrl_X(int backtick) // FUNCTION: SHH 0x105
 
 	return rValue;
 }
-
+// Returns the forward stick position, positive to the front. The toggle-run command makes any push a half.
 float scripting::TScriptCharacter::grCtrl_Z(int backtick) // FUNCTION: SHH 0x105bf460
 {
 
@@ -912,7 +912,7 @@ float scripting::TScriptCharacter::grCtrl_Z(int backtick) // FUNCTION: SHH 0x105
 }
 
 
-
+// Returns the sideways position of the camera stick, or 0 for an AI-controlled character.
 float scripting::TScriptCharacter::grCtrl_CameraX(int backtick) // FUNCTION: SHH 0x105bf6b0
 {
 
@@ -931,7 +931,7 @@ float scripting::TScriptCharacter::grCtrl_CameraX(int backtick) // FUNCTION: SHH
 	return CommandCamera.m_Info.m_value;
 }
 
-
+// Returns the forward position of the camera stick, or 0 for an AI-controlled character.
 float scripting::TScriptCharacter::grCtrl_CameraZ(int backtick) // FUNCTION: SHH 0x105bf710
 {
 
@@ -972,7 +972,7 @@ float scripting::TScriptCharacter::grCtrl_CameraZ(int backtick) // FUNCTION: SHH
 
 
 
-
+// Returns how far the movement stick is pushed, from 0 to 1.
 float scripting::TScriptCharacter::grCtrl_Speed(int backtick) // FUNCTION: SHH 0x105bf770
 {
 
@@ -991,7 +991,7 @@ float scripting::TScriptCharacter::grCtrl_Speed(int backtick) // FUNCTION: SHH 0
 
 
 }
-
+// Returns how far the camera stick is pushed, from 0 to 1.
 float scripting::TScriptCharacter::grCtrl_CameraSpeed(int backtick) // FUNCTION: SHH 0x105bf930
 {
 
@@ -1012,7 +1012,7 @@ float scripting::TScriptCharacter::grCtrl_CameraSpeed(int backtick) // FUNCTION:
 	return MathMin(1.0f, sqrtf(rX * rX + rZ * rZ));
 
 }
-
+// Plays a recorded rumble on the player's controller, with this character as the source.
 void scripting::TScriptCharacter::PlayRumble(const char* name, float time, float fadeUpTime, float fadeDownTime, bool bLoop, float range) // FUNCTION: SHH 0x105bfb50
 {
 
@@ -1024,7 +1024,7 @@ void scripting::TScriptCharacter::PlayRumble(const char* name, float time, float
 	if (pPlayer)
 		static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->PlayRumble(pPlayer->inputId, name, time, fadeUpTime, fadeDownTime, bLoop, m_owner->GetID(), range);
 }
-
+// Stops a recorded rumble on the player's controller.
 void scripting::TScriptCharacter::StopRumble(const char* name) // FUNCTION: SHH 0x105bfbe0
 {
 
@@ -1035,7 +1035,7 @@ void scripting::TScriptCharacter::StopRumble(const char* name) // FUNCTION: SHH 
 		pPlayer = m_owner;
 	static_cast<IRumbleRecorder*>(IRumbleRecorder::GetSingleton())->StopRumble(pPlayer->inputId, name);
 }
-
+// Plays a rumble of constant strength on this character's controller, with an attack and a fade phase.
 void scripting::TScriptCharacter::RumbleConstant(float rMagnitude, unsigned int ulDuration, float rAttackLevel, unsigned int ulAttackTime, float rFadeLevel, unsigned int ulFadeTime) // FUNCTION: SHH 0x105bfc30
 {
 	// Create a constant force effect.
@@ -1053,7 +1053,7 @@ void scripting::TScriptCharacter::RumbleConstant(float rMagnitude, unsigned int 
 	// Hand it to the command manager.
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->PlayRumble(m_owner->inputId, lpConstant);
 }
-
+// Plays a rumble on this character's controller that goes evenly from one strength to another.
 void scripting::TScriptCharacter::RumbleRamp(float rStart, float rEnd, unsigned int ulDuration, unsigned int ulSamplePeriod) // FUNCTION: SHH 0x105bfd50
 {
 	// Create a ramp force effect.
@@ -1069,7 +1069,7 @@ void scripting::TScriptCharacter::RumbleRamp(float rStart, float rEnd, unsigned 
 
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->PlayRumble(m_owner->inputId, lpRamp);
 }
-
+// Plays a wave-shaped rumble: 0 square, 1 triangle, 2 saw-tooth up, 3 saw-tooth down, 4 sine.
 void scripting::TScriptCharacter::RumblePeriodic(unsigned int ulType, float rMagnitude, unsigned int ulDuration, unsigned int ulPeriod, float rAttackLevel, unsigned int ulAttackTime, float rFadeLevel, unsigned int ulFadeTime) // FUNCTION: SHH 0x105bfe90
 {
 	TRumblePeriodic* lpPeriodic;
@@ -1111,7 +1111,7 @@ void scripting::TScriptCharacter::RumblePeriodic(unsigned int ulType, float rMag
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->PlayRumble(m_owner->inputId, lpPeriodic);
 }
 
-
+// Sets the speed of both rumble motors directly, unless rumble is switched off.
 void scripting::TScriptCharacter::SetRumbleDirect(float motor1, float motor2) // FUNCTION: SHH 0x105c0110
 {
 	if (m_owner)
@@ -1119,13 +1119,13 @@ void scripting::TScriptCharacter::SetRumbleDirect(float motor1, float motor2) //
 		static_cast<TCommandManager*>(TCommandManager::GetSingleton())->SetRumbleDirect(m_owner->inputId, motor1, motor2);
 	}
 }
-
+// Ignores a command until the player lets go of its button.
 void scripting::TScriptCharacter::EatButtonInput(int buttonToEat) // FUNCTION: SHH 0x105c0150
 {
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IgnoreCommandUntilRelease(m_owner->QueryInputStreamId(), buttonToEat, true);
 }
 
-
+// Moves a value smoothly towards the desired one, like a damped spring. The speed is kept in velocity.
 float scripting::TScriptCharacter::SmoothInput(float input, float desiredInput, float& velocity, float smoothing, float maxSpeed) // FUNCTION: SHH 0x105c0190
 {
 	float omega = 2.0f / smoothing;
@@ -1143,12 +1143,12 @@ float scripting::TScriptCharacter::SmoothInput(float input, float desiredInput, 
 
 	return desiredInput + (change + temp) * exponent;
 }
-
+// Returns true while the character is carrying out a scripted goto.
 bool scripting::TScriptCharacter::IsExecutingGoto() // FUNCTION: SHH 0x105c0340
 {
 	return m_owner->ExecutingGoto(0);
 }
-
+// Returns true while the character is part of a playing cinematic.
 bool scripting::TScriptCharacter::IsCinePlaying() // FUNCTION: SHH 0x105c0360
 {
 	return m_owner->Cine_IsPlaying();

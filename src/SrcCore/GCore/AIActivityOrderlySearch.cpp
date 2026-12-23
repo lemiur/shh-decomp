@@ -37,8 +37,8 @@
 
 
 
-
-
+// Collects the possible participants and forgets the old search, but always returns false. The squad ignores
+// the result.
 bool TAIActivityOrderlySearch::InitializeSquad() // FUNCTION: SHH 0x106e0740
 {
 	if (!Parent::InitializeSquad())
@@ -62,9 +62,9 @@ bool TAIActivityOrderlySearch::InitializeSquad() // FUNCTION: SHH 0x106e0740
 
 
 
-
-
-
+// Collects armed squad members to search together for one target, and picks the one nearest to it as the point
+// man. The place to search is where he last saw the target. Returns false if fewer than two can take part, if
+// nobody can reach that place, or if someone has a character target in sight of his weapon.
 bool TAIActivityOrderlySearch::FindActivityParticipants() // FUNCTION: SHH 0x106e07d0
 {
 	TAI* pAI = 0;
@@ -138,7 +138,7 @@ bool TAIActivityOrderlySearch::FindActivityParticipants() // FUNCTION: SHH 0x106
 
 
 
-
+// Starts the search. Fails if no searcher is left or one of them can already hit the target.
 bool TAIActivityOrderlySearch::Activate() // FUNCTION: SHH 0x106e0d40
 {
 	if (!Parent::Activate())
@@ -169,7 +169,7 @@ bool TAIActivityOrderlySearch::Activate() // FUNCTION: SHH 0x106e0d40
 
 
 
-
+// Ends the search, forgets its target and removes the search tasks of all possible participants.
 void TAIActivityOrderlySearch::Deactivate() // FUNCTION: SHH 0x106e0d80
 {
 	Parent::Deactivate();
@@ -191,9 +191,9 @@ void TAIActivityOrderlySearch::Deactivate() // FUNCTION: SHH 0x106e0d80
 
 
 
-
-
-
+// Gathers the searchers around the point man first, and sends them to the search place once none of them has a
+// move order left. Returns false, which ends the activity, when every searcher has found or lost the target or
+// when any of them can hit it.
 bool TAIActivityOrderlySearch::Update() // FUNCTION: SHH 0x106e0e40
 {
 	unsigned int nOrders = 0;
@@ -327,7 +327,7 @@ bool TAIActivityOrderlySearch::Update() // FUNCTION: SHH 0x106e0e40
 
 
 
-
+// Drops the searchers that can see a target from their weapon or have none any more. Returns how many are left.
 unsigned int TAIActivityOrderlySearch::ClearCompleted() // FUNCTION: SHH 0x106e1030
 {
 	for (TArray<TAI*>::iterator it = m_dSearchingAI.Begin(); it != m_dSearchingAI.End(); ++it)
@@ -349,8 +349,8 @@ unsigned int TAIActivityOrderlySearch::ClearCompleted() // FUNCTION: SHH 0x106e1
 
 
 
-
-
+// Puts all searchers on alert and orders them to run to the point man. Returns the number of new orders; AIs
+// that still have a move order get none.
 unsigned int TAIActivityOrderlySearch::SendRegroupOrders() // FUNCTION: SHH 0x106e1100
 {
 	SetAllMembersAlert();
@@ -384,8 +384,8 @@ unsigned int TAIActivityOrderlySearch::SendRegroupOrders() // FUNCTION: SHH 0x10
 
 
 
-
-
+// Gives all searchers the task to search the place where the target was last seen. Returns the number of new
+// orders; AIs that have a search task already get none.
 unsigned int TAIActivityOrderlySearch::SendSearchOrders() // FUNCTION: SHH 0x106e12a0
 {
 	TAIWMFact factQuery;
@@ -429,8 +429,8 @@ unsigned int TAIActivityOrderlySearch::SendSearchOrders() // FUNCTION: SHH 0x106
 
 
 
-
-
+// Returns true once no searcher has a move order left, or if nobody can search any more. A move order is
+// forgotten when the AI stops obeying it, so not everybody has to be there.
 bool TAIActivityOrderlySearch::AllCharactersReachedPoint() // FUNCTION: SHH 0x106e1430
 {
 	if (!m_pPointAI)
@@ -490,7 +490,7 @@ bool TAIActivityOrderlySearch::AllCharactersReachedPoint() // FUNCTION: SHH 0x10
 
 
 
-
+// Takes a squad member out of the search. If he was the point man, the first remaining searcher takes over.
 void TAIActivityOrderlySearch::IgnoreMember(TAI* pAI) // FUNCTION: SHH 0x106e15d0
 {
 	Parent::IgnoreMember(pAI);
@@ -523,7 +523,7 @@ void TAIActivityOrderlySearch::IgnoreMember(TAI* pAI) // FUNCTION: SHH 0x106e15d
 
 
 
-
+// Returns true while there are searchers and none of them can hit the search target from where he is.
 bool TAIActivityOrderlySearch::ValidParticipantsRemain() // FUNCTION: SHH 0x106e1680
 {
 	for (TArray<TAI*>::iterator it = m_dSearchingAI.Begin(); it != m_dSearchingAI.End(); ++it)
@@ -557,7 +557,7 @@ bool TAIActivityOrderlySearch::ValidParticipantsRemain() // FUNCTION: SHH 0x106e
 
 
 
-
+// Tells all searchers which hint a script wants them to use. In spite of the name, their target stays the same.
 void TAIActivityOrderlySearch::SetScriptedTarget(unsigned int hTarget) // FUNCTION: SHH 0x106e1730
 {
 
@@ -575,7 +575,7 @@ void TAIActivityOrderlySearch::SetScriptedTarget(unsigned int hTarget) // FUNCTI
 
 
 
-
+// Clears the scripted hint of all searchers.
 void TAIActivityOrderlySearch::ClearScriptedTarget() // FUNCTION: SHH 0x106e17a0
 {
 	SetScriptedTarget(0);
@@ -588,7 +588,7 @@ void TAIActivityOrderlySearch::ClearScriptedTarget() // FUNCTION: SHH 0x106e17a0
 
 
 
-
+// Puts all searchers on alert.
 void TAIActivityOrderlySearch::SetAllMembersAlert() // FUNCTION: SHH 0x106e17c0
 {
 
@@ -606,7 +606,7 @@ void TAIActivityOrderlySearch::SetAllMembersAlert() // FUNCTION: SHH 0x106e17c0
 
 
 
-
+// Makes the AI forget all its search tasks.
 void TAIActivityOrderlySearch::ClearSearchTasks(TAI* pAI) // FUNCTION: SHH 0x106e1830
 {
 	TAIWMFact factQuery;

@@ -8,7 +8,7 @@
 
 
 
-
+// Does nothing: there are no AI tests to run.
 void AITests() // FUNCTION: SHH 0x10672990
 {
 

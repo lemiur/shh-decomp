@@ -20,7 +20,7 @@
 
 
 
-
+// Does nothing; not even the pointers to the profilers are set.
 TFunctionProfilers::TFunctionProfilers(const TTimerManagerContext* pTimerMgr) // FUNCTION: SHH 0x10094eb0
 {
 
@@ -34,7 +34,7 @@ TFunctionProfilers::TFunctionProfilers(const TTimerManagerContext* pTimerMgr) //
 }
 
 
-
+// Does nothing; the profilers are not deleted here.
 TFunctionProfilers::~TFunctionProfilers() // FUNCTION: SHH 0x10094ec0
 {
 
@@ -46,7 +46,7 @@ TFunctionProfilers::~TFunctionProfilers() // FUNCTION: SHH 0x10094ec0
 }
 
 
-
+// Does nothing; the profilers are not advanced.
 void TFunctionProfilers::AdvanceFrame() // FUNCTION: SHH 0x10094ed0
 {
 
@@ -59,21 +59,21 @@ void TFunctionProfilers::AdvanceFrame() // FUNCTION: SHH 0x10094ed0
 
 
 
-
+// Starts inactive, and works out how to convert clock counts to milliseconds.
 TFunctionProfiler::TFunctionProfiler() : m_active(false), m_frozen(false), m_beginMs(0), m_totalTime(0.0f), m_curFrame(0), m_maxTimedFrames(0), m_nextEntry(0) // FUNCTION: SHH 0x10094ee0
 {
 	m_cpuClocksPerMillisecondRcp = 1.0f / TTimerManager::GetCPUClocksPerMillisecond();
 }
 
 
-
+// Stops the profiler and logs its results if it is still running.
 TFunctionProfiler::~TFunctionProfiler() // FUNCTION: SHH 0x10095070
 {
 	Stop(true);
 }
 
 
-
+// Does nothing, so the profiler never becomes active and no times are measured.
 void TFunctionProfiler::Start(int maxFrames) // FUNCTION: SHH 0x100950c0
 {
 
@@ -90,8 +90,8 @@ void TFunctionProfiler::Start(int maxFrames) // FUNCTION: SHH 0x100950c0
 
 }
 
-
-
+// Ends the measuring, and writes the results to the log if asked to. Does nothing when the profiler is not
+// running.
 void TFunctionProfiler::Stop(bool logOutput) // FUNCTION: SHH 0x100950d0
 {
 	if (!m_active)
@@ -102,8 +102,8 @@ void TFunctionProfiler::Stop(bool logOutput) // FUNCTION: SHH 0x100950d0
 }
 
 
-
-
+// Goes on to the next frame and clears the time of the current one. Stops and logs the results when the number
+// of frames to measure is reached.
 void TFunctionProfiler::AdvanceFrame() // FUNCTION: SHH 0x10095100
 {
 	if (!m_active)
@@ -116,7 +116,7 @@ void TFunctionProfiler::AdvanceFrame() // FUNCTION: SHH 0x10095100
 }
 
 
-
+// Starts timing one call of an entry. Returns false when nothing is measured now.
 bool TFunctionProfiler::BeginTimer(int id) // FUNCTION: SHH 0x10095170
 {
 	if (m_frozen)
@@ -144,8 +144,8 @@ bool TFunctionProfiler::BeginTimer(int id) // FUNCTION: SHH 0x10095170
 }
 
 
-
-
+// Ends the timing of one call and adds the time to the entry's totals. The profiler's total grows too fast,
+// because the entry's whole time so far is added to it with every call.
 void TFunctionProfiler::EndTimer(int uid) // FUNCTION: SHH 0x100952b0
 {
 	if (!m_active)
@@ -175,7 +175,7 @@ void TFunctionProfiler::EndTimer(int uid) // FUNCTION: SHH 0x100952b0
 }
 
 
-
+// Returns the number of the entry with this name, and creates it first if needed. A full table is not noticed.
 int TFunctionProfiler::Insert(const char* name) // FUNCTION: SHH 0x10095470
 {
 	int id = 0;
@@ -190,21 +190,21 @@ int TFunctionProfiler::Insert(const char* name) // FUNCTION: SHH 0x10095470
 }
 
 
-
+// Starts timing the function with this name. Returns false when nothing is measured now.
 bool TFunctionProfiler::BeginTimer(const char* name) // FUNCTION: SHH 0x10095500
 {
 	return BeginTimer(Insert(name));
 }
 
 
-
+// Ends the timing of the function with this name.
 void TFunctionProfiler::EndTimer(const char* name) // FUNCTION: SHH 0x10095530
 {
 	EndTimer(Insert(name));
 }
 
-
-
+// Sorts entries by their average time per call over the whole run, slowest first. Entries that were never
+// called go last.
 int TFunctionProfiler::SortEntries_ByTotal(TFunctionProfiler::TEntry* const* p1, TFunctionProfiler::TEntry* const* p2) // FUNCTION: SHH 0x10095560
 {
 	if ((*p1)->m_count == 0)
@@ -220,7 +220,7 @@ int TFunctionProfiler::SortEntries_ByTotal(TFunctionProfiler::TEntry* const* p1,
 		return 1;
 	return 0;
 }
-
+// Sorts by average time per call in the current frame, slowest first; entries without calls go last.
 int TFunctionProfiler::SortEntries_ByFrame(TFunctionProfiler::TEntry* const* p1, TFunctionProfiler::TEntry* const* p2) // FUNCTION: SHH 0x10095610
 {
 	if ((*p1)->m_frameCount == 0)
@@ -236,7 +236,7 @@ int TFunctionProfiler::SortEntries_ByFrame(TFunctionProfiler::TEntry* const* p1,
 		return 1;
 	return 0;
 }
-
+// Adds all entries to the list and sorts it, by the current frame or by the whole run.
 void TFunctionProfiler::GetSortedList(TArray<TFunctionProfiler::TEntry *>& sortedList, bool frameSort) // FUNCTION: SHH 0x100956c0
 {
 	sortedList.SetAllocLength(m_nextEntry);
@@ -248,8 +248,8 @@ void TFunctionProfiler::GetSortedList(TArray<TFunctionProfiler::TEntry *>& sorte
 	sortedList.Sort(frameSort ? SortEntries_ByFrame : SortEntries_ByTotal);
 }
 
-
-
+// Writes the times of all functions that were called to the log, slowest average first. Logs nothing when no
+// time was measured.
 void TFunctionProfiler::Output() // FUNCTION: SHH 0x10095750
 {
 	if (m_totalTime > 0.0f)

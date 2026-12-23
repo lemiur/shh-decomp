@@ -37,7 +37,7 @@ TRndCameraCache::~TRndCameraCache() // FUNCTION: SHH 0x110f31d0
 unsigned short TRndScene::m_defaultWorldId = 0xFFFF; unsigned short TRndScene::m_defaultUI2DId = 0xFFFF; unsigned short TRndScene::m_defaultUI3DId = 0xFFFF;
 unsigned short TRndScene::m_defaultUI2DPost3DId = 0xFFFF; unsigned short TRndScene::m_defaultScreenFXID = 0xFFFF; unsigned short TRndScene::m_loadingScreenId = 0xFFFF;
 static unsigned int s_numSynchronizeElements = 0; unsigned short TRndScene::m_numActiveLists = 0; // GLOBAL: SHH 0x11e0ceec
-
+// Starts as an enabled list with no agent and no owner thread.
 TRndScene::TRndAgentInput::TRndAgentInput() // FUNCTION: SHH 0x110f3280
 {
 	m_pAgent = 0;
@@ -51,12 +51,12 @@ TRndScene::TRndAgentInput::TRndAgentInput() // FUNCTION: SHH 0x110f3280
 }
 
 
-
+// Nothing to release beyond the members; TRndScene::Shutdown() deletes the agent.
 TRndScene::TRndAgentInput::~TRndAgentInput() // FUNCTION: SHH 0x110f3300
 { }
 
 
-
+// Starts empty, with no bit of its own yet; TRndScene::Init() gives each scene list its bit.
 TRndSceneList::TRndSceneList() // FUNCTION: SHH 0x110f3320
 {
 	m_listVectorBit = 0;
@@ -69,13 +69,13 @@ TRndSceneList::TRndSceneList() // FUNCTION: SHH 0x110f3320
 }
 
 
-
+// Nothing to release beyond the members; the links and objects in the lists are not deleted.
 TRndSceneList::~TRndSceneList() // FUNCTION: SHH 0x110f3430
 {
 
 }
 
-
+// Empties the per-frame lists. Persistent renderables and persistent lights stay.
 void TRndSceneList::Clear() // FUNCTION: SHH 0x110f3450
 {
 	m_renderableList.Clear();
@@ -85,7 +85,7 @@ void TRndSceneList::Clear() // FUNCTION: SHH 0x110f3450
 }
 
 
-
+// Forgets all links without freeing them; links added per frame live in the stack pool.
 void TRndSceneLinkManager::Clear() // FUNCTION: SHH 0x110f3490
 {
 
@@ -94,7 +94,7 @@ void TRndSceneLinkManager::Clear() // FUNCTION: SHH 0x110f3490
 }
 
 
-
+// Adds a camera for this frame. Does nothing if it is already in the list.
 void TRndSceneList::AddCamera(const TRndCamera* pCamera) // FUNCTION: SHH 0x110f34b0
 {
 
@@ -119,7 +119,7 @@ void TRndSceneList::AddCamera(const TRndCamera* pCamera) // FUNCTION: SHH 0x110f
 }
 
 
-
+// Takes a camera off this frame's list.
 void TRndSceneList::RemoveCamera(TRndCamera* pCamera) // FUNCTION: SHH 0x110f3600
 {
 	TRndSceneLink* pLink = m_cameraList.BeginIterator();
@@ -139,7 +139,7 @@ void TRndSceneList::RemoveCamera(TRndCamera* pCamera) // FUNCTION: SHH 0x110f360
 }
 
 
-
+// Adds a light that stays in the list from frame to frame. Returns false if it is already there.
 bool TRndSceneList::AddPersistentLight(const void* pLight) // FUNCTION: SHH 0x110f3710
 {
 	TRndSceneLink* pCurrent = m_persistentLightList.GetHead();
@@ -167,8 +167,8 @@ bool TRndSceneList::AddPersistentLight(const void* pLight) // FUNCTION: SHH 0x11
 
 }
 
-
-
+// Adds an object for this frame only, or for good if addPerFrame is 0. The object then looks up its sectors
+// again. Returns false if the object is already in this list.
 bool TRndSceneList::AddRenderable(TRndRenderable* pRenderable, unsigned int addPerFrame) // FUNCTION: SHH 0x110f37e0
 {
 	if (!(pRenderable->m_renderListFlags & m_listVectorBit))
@@ -219,7 +219,7 @@ bool TRndSceneList::AddRenderable(TRndRenderable* pRenderable, unsigned int addP
 }
 
 
-
+// Adds a marker that begins or ends an occlusion test (bSurvey) or the drawing that depends on its result.
 void TRndSceneList::AddConditionalNode(unsigned int nodeID, bool bSurvey, bool bBegin, TRndSceneLink* pOccludedLink) // FUNCTION: SHH 0x110f39e0
 {
 	TRndSceneLink* pLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
@@ -245,7 +245,7 @@ void TRndSceneList::AddConditionalNode(unsigned int nodeID, bool bSurvey, bool b
 }
 
 
-
+// Takes an object off the list, whether it was added for one frame or for good. The object is not deleted.
 void TRndSceneList::RemoveRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110f3a80
 {
 	unsigned int persistentRenderList = pRenderable->m_persistentListFlags.Flags();
@@ -283,8 +283,8 @@ void TRndSceneList::RemoveRenderable(TRndRenderable* pRenderable) // FUNCTION: S
 
 }
 
-
-
+// Takes all persistent objects of one type off the list. The objects are not deleted, and those that were added
+// for this frame only stay.
 void TRndSceneList::RemoveAllRenderables(TRndRenderableType renderableType) // FUNCTION: SHH 0x110f3c30
 {
 	TRndSceneLink* pRemoved;
@@ -316,7 +316,7 @@ void TRndSceneList::RemoveAllRenderables(TRndRenderableType renderableType) // F
 }
 
 
-
+// Adds a link that lasts for this frame only. If the stack pool is full, nothing is added.
 void TRndSceneLinkManager::CreateAndAddLink(const void* pData, const TRndSceneLinkType type) // FUNCTION: SHH 0x110f3d00
 {
 	TRndSceneLink* pLink = static_cast<TRndSceneLink*>(TRndStackPool::Alloc(sizeof(TRndSceneLink), RND_MEM_ALIGN_16));
@@ -332,7 +332,7 @@ void TRndSceneLinkManager::CreateAndAddLink(const void* pData, const TRndSceneLi
 }
 
 
-
+// Adds a link between two things that lasts for this frame only. If the stack pool is full, nothing is added.
 void TRndSceneLinkPairManager::CreateAndAddLink(const void* pData1, const void* pData2, const TRndSceneLinkType type) // FUNCTION: SHH 0x110f3d70
 {
 	TRndSceneLinkPair* pLink = static_cast<TRndSceneLinkPair*>(TRndStackPool::Alloc(sizeof(TRndSceneLinkPair), RND_MEM_ALIGN_16));
@@ -348,7 +348,7 @@ void TRndSceneLinkPairManager::CreateAndAddLink(const void* pData1, const void* 
 
 }
 
-
+// Makes this list show the same objects as the other one. The links are shared, not copied.
 TRndSceneList& TRndSceneList::operator=(TRndSceneList& other) // FUNCTION: SHH 0x110f3de0
 {
 	m_persistentRenderableList = other.m_persistentRenderableList;
@@ -362,7 +362,7 @@ TRndSceneList& TRndSceneList::operator=(TRndSceneList& other) // FUNCTION: SHH 0
 
 }
 
-
+// Appends the other list's objects to this one. The links are shared, not copied.
 TRndSceneList& TRndSceneList::operator+=(TRndSceneList& other) // FUNCTION: SHH 0x110f3fa0
 {
 	m_persistentRenderableList += other.m_persistentRenderableList;
@@ -376,7 +376,7 @@ TRndSceneList& TRndSceneList::operator+=(TRndSceneList& other) // FUNCTION: SHH 
 
 }
 
-
+// Takes a link out of the list and returns it to the caller to free; null if it is not in the list.
 TRndSceneLink* TRndSceneLinkManager::RemoveLink(TRndSceneLink* pDeleteLink) // FUNCTION: SHH 0x110f4100
 {
 	TRndSceneLink* pLink = m_pHead;
@@ -408,7 +408,7 @@ TRndSceneLink* TRndSceneLinkManager::RemoveLink(TRndSceneLink* pDeleteLink) // F
 
 }
 
-
+// Takes out the first link to the given object and returns it for the caller to free; null if none.
 TRndSceneLink* TRndSceneLinkManager::RemoveLink(void* pData) // FUNCTION: SHH 0x110f4190
 {
 	TRndSceneLink* pLink = m_pHead;
@@ -458,8 +458,8 @@ TRndSceneLink* TRndSceneLinkManager::RemoveLink(void* pData) // FUNCTION: SHH 0x
 
 
 
-
-
+// Resets all 32 scene lists: enabled, without an agent, no depth clear, and each with its own bit in the flags
+// that tell an object which lists it is in.
 void TRndScene::Init() // FUNCTION: SHH 0x110f4220
 {
 	m_numActiveLists = 0;
@@ -477,9 +477,9 @@ void TRndScene::Init() // FUNCTION: SHH 0x110f4220
 
 
 
-
-
-
+// Removes every persistent object and light that was allocated in the level heap from all lists before that
+// heap goes away. Models, meshes and particle groups that should have been freed by now are reported and
+// deleted; leftover sectors and worlds are only reported.
 void TRndScene::OnMapUnload() // FUNCTION: SHH 0x110f42d0
 {
 	for (unsigned short i = 0; i < RND_SCENE_MAX_LISTS; ++i)
@@ -568,7 +568,7 @@ void TRndScene::OnMapUnload() // FUNCTION: SHH 0x110f42d0
 }
 
 
-
+// Deletes the agents of all scene lists.
 void TRndScene::Shutdown() // FUNCTION: SHH 0x110f4790
 {
 	for (unsigned short i = 0; i < RND_SCENE_MAX_LISTS; ++i)
@@ -582,7 +582,7 @@ void TRndScene::Shutdown() // FUNCTION: SHH 0x110f4790
 }
 
 
-
+// Throws away everything that was added to the active lists for this frame, without drawing it.
 void TRndScene::CleanAll() // FUNCTION: SHH 0x110f4810
 {
 	for (unsigned short i = 0; i < m_numActiveLists; ++i)
@@ -593,7 +593,7 @@ void TRndScene::CleanAll() // FUNCTION: SHH 0x110f4810
 }
 
 
-
+// Draws all active scene lists in order and empties their per-frame content.
 void TRndScene::ExecuteAll() // FUNCTION: SHH 0x110f4850
 {
 	for (unsigned short i = 0; i < m_numActiveLists; ++i)
@@ -607,7 +607,7 @@ void TRndScene::ExecuteAll() // FUNCTION: SHH 0x110f4850
 
 }
 
-
+// Runs the list's agent on its per-frame and persistent objects, if enabled and owned by the render thread.
 void TRndScene::Execute(unsigned short idx, bool clearWhenDone) // FUNCTION: SHH 0x110f4890
 {
 	Mem_PushCategory("UNKNOWN", MEMORYGROUP_RENDERER_SYSTEM);
@@ -646,7 +646,7 @@ void TRndScene::Execute(unsigned short idx, bool clearWhenDone) // FUNCTION: SHH
 
 }
 
-
+// Creates the agent that draws a list: 0 is the world, 1 the simple world, 2 the UI. False for a bad index.
 bool TRndScene::AssignAgent(unsigned short listIdx, unsigned int agentId, bool bSetDefaultOwnerThread) // FUNCTION: SHH 0x110f4aa0
 {
 	if (listIdx >= RND_SCENE_MAX_LISTS)
@@ -680,7 +680,7 @@ bool TRndScene::AssignAgent(unsigned short listIdx, unsigned int agentId, bool b
 }
 
 
-
+// Makes the calling thread the owner of a list. Asserts if another thread already owns it.
 void TRndScene::SetThreadOwnership(unsigned short group) // FUNCTION: SHH 0x110f4d00
 {
 	ASSERT(group<RND_SCENE_MAX_LISTS);
@@ -690,7 +690,7 @@ void TRndScene::SetThreadOwnership(unsigned short group) // FUNCTION: SHH 0x110f
 
 }
 
-
+// Sets the number of scene lists and adds two more after them, for 3D and 2D debug drawing.
 void TRndScene::SetNumActiveLists(unsigned short numActiveLists) // FUNCTION: SHH 0x110f4e00
 {
 	m_numActiveLists = numActiveLists + 2;
@@ -703,7 +703,7 @@ void TRndScene::SetNumActiveLists(unsigned short numActiveLists) // FUNCTION: SH
 
 }
 
-
+// Takes the object off every scene list it is in. False if a list belongs to another thread and was skipped.
 bool TRndRenderable::RemoveFromAllRenderLists() // FUNCTION: SHH 0x110f4e50
 {
 	unsigned int persistentMask = m_persistentListFlags.Flags();
@@ -745,7 +745,7 @@ bool TRndRenderable::RemoveFromAllRenderLists() // FUNCTION: SHH 0x110f4e50
 
 }
 
-
+// Does nothing.
 void TRndSceneList::SyncFromRenderer() // FUNCTION: SHH 0x110f4f40
 {
 
@@ -804,7 +804,7 @@ void TRndSceneList::SyncFromRenderer() // FUNCTION: SHH 0x110f4f40
 
 }
 
-
+// Does nothing; inputList is not read.
 void TRndSceneList::SyncToRenderer(TRndSceneList& inputList) // FUNCTION: SHH 0x110f4f50
 {
 
@@ -907,7 +907,7 @@ void TRndSceneList::SyncToRenderer(TRndSceneList& inputList) // FUNCTION: SHH 0x
 
 }
 
-
+// Does nothing.
 void TRndScene::PreProcessRenderListsForMultiThreading() // FUNCTION: SHH 0x110f4f60
 {
 
@@ -939,7 +939,7 @@ void TRndScene::PreProcessRenderListsForMultiThreading() // FUNCTION: SHH 0x110f
 
 
 }
-
+// Makes every object in the active lists look up its replacement reflection plane again.
 void TRndScene::PatchReflectionPlanePointers() // FUNCTION: SHH 0x110f4f70
 {
 	for (unsigned short i = 0; i < m_numActiveLists; ++i)
@@ -970,7 +970,7 @@ void TRndScene::PatchReflectionPlanePointers() // FUNCTION: SHH 0x110f4f70
 
 }
 
-
+// Does nothing; the thread ID is ignored.
 void TRndScene::PostProcessRenderListsForMultiThreading(unsigned int optionalThreadID) // FUNCTION: SHH 0x110f5020
 {
 

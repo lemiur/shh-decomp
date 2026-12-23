@@ -26,12 +26,12 @@
 
 
 
-
+// Creates the action that walks to an object; its effect is set in InitAction().
 TAIActionGotoObject::TAIActionGotoObject() // FUNCTION: SHH 0x1067c530
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionGotoObject::~TAIActionGotoObject() // FUNCTION: SHH 0x1067c550
 {
 
@@ -44,7 +44,7 @@ TAIActionGotoObject::~TAIActionGotoObject() // FUNCTION: SHH 0x1067c550
 
 
 
-
+// Offers this action to the planner as the way to get to whichever object the goal asks for.
 void TAIActionGotoObject::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067c570
 {
 	Parent::InitAction(pActionRecord);
@@ -69,8 +69,8 @@ void TAIActionGotoObject::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCT
 
 
 
-
-
+// Allows the action if the goal names an existing object that the AI can reach by a safe path, and that lies
+// inside any containment region.
 bool TAIActionGotoObject::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067c5a0
 {
 
@@ -120,7 +120,7 @@ bool TAIActionGotoObject::ValidateContextPreconditions(TAI* pAI, TAIWorldState& 
 
 
 
-
+// Walks to the object that the plan names, and follows it if it moves.
 void TAIActionGotoObject::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067c660
 {
 
@@ -148,7 +148,7 @@ void TAIActionGotoObject::ActivateAction(TAI* pAI, TAIWorldState& worldState) //
 
 
 
-
+// Ends the action and stops treating the destination as a moving one.
 void TAIActionGotoObject::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067c6e0
 {
 	Parent::DeactivateAction(pAI);
@@ -163,7 +163,7 @@ void TAIActionGotoObject::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067c6e0
 
 
 
-
+// Stops the action if the movement fails.
 bool TAIActionGotoObject::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067c710
 {
 	if (!Parent::ValidateAction(pAI))
@@ -189,7 +189,7 @@ bool TAIActionGotoObject::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067c710
 
 
 
-
+// Returns true once the AI has arrived or is no longer moving there.
 bool TAIActionGotoObject::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067c750
 {
 	if (StateComplete(pAI, STATE_Goto))
@@ -207,7 +207,7 @@ bool TAIActionGotoObject::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067c750
 
 
 
-
+// Also shows the number of the weapon that the AI is walking to, if its goal is to get a weapon.
 void TAIActionGotoObject::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x1067c780
 {
 	Parent::DebugText(debugText, pAI);
@@ -227,7 +227,7 @@ void TAIActionGotoObject::DebugText(TArray<TString>& debugText, TAI* pAI) const 
 
 
 
-
+// Returns the handle of the object that the goal wants the AI to be at, or 0 if it names none.
 unsigned int TAIActionGotoObject::GetWorldStateObject(TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067c840
 {
 	TAIWorldStateProperty* pProp = worldStateGoal.GetWSProp(WSK_AtObjectPos);

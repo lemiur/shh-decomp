@@ -33,7 +33,7 @@
 
 
 
-
+// Describes the event's timing and the direction it plays, for debug output.
 TString TDialogueEvent::Desc() // FUNCTION: SHH 0x1011df90
 {
 	TDialogueEngine* engine = TGO::Interface_DialogueEngine();
@@ -67,8 +67,8 @@ TString TDialogueEvent::Desc() // FUNCTION: SHH 0x1011df90
 	}
 }
 
-
-
+// Returns true if newEvent should replace oldEvent: the old one was triggered before currentTime, or at the
+// same time with a lower count.
 bool TDialogueEvent::IsEventMoreRecent(const TDialogueEvent* newEvent, const TDialogueEvent* oldEvent, float currentTime) // FUNCTION: SHH 0x1011e280
 {
 	if (!newEvent)
@@ -79,12 +79,12 @@ bool TDialogueEvent::IsEventMoreRecent(const TDialogueEvent* newEvent, const TDi
 	return elapsed > 0.0 || (elapsed == 0.0 && newEvent->m_count > oldEvent->m_count);
 }
 
-
+// Limits a word number to the last word of the line.
 static inline int ClampStartWord(unsigned short startAfterWord, int lastWord)
 {
 	return startAfterWord <= lastWord ? startAfterWord : lastWord;
 }
-
+// Starts the event's camera, animation, trigger or sound direction once its time in the line has come.
 void TDialogueEvent::QueryEvent(int index, float startTime, float currentTime, float delta, TDialogueEngine& engine) // FUNCTION: SHH 0x1011e300
 {
 	float elapsed = currentTime - startTime;
@@ -219,7 +219,7 @@ void TDialogueEvent::QueryEvent(int index, float startTime, float currentTime, f
 
 
 
-
+// Checks every event of the line and starts the ones that are due.
 void TDialogueLine::TickDialogueLine(int index, float startTime, float currentTime, float delta, TDialogueEngine& engine) // FUNCTION: SHH 0x1011ecb0
 {
 	for (TSList<TDialogueEvent>::iterator iter = DialogueEvents.begin(); iter != DialogueEvents.end(); ++iter)
@@ -227,8 +227,8 @@ void TDialogueLine::TickDialogueLine(int index, float startTime, float currentTi
 }
 
 
-
-
+// Plays the animation, face morphs and expression on the actor with the given tag. Unless the actor may track
+// with its head during gestures, head tracking pauses meanwhile.
 void TAnimationDirection::Activate(TString& tag, TDialogueEngine& engine, float duration) const // FUNCTION: SHH 0x1011ed30
 {
 	float boneAnimDuration = 0.0f;
@@ -348,7 +348,7 @@ void TAnimationDirection::Activate(TString& tag, TDialogueEngine& engine, float 
 
 
 
-
+// Makes this the current camera direction. The dialogue engine moves the camera itself.
 void TCameraDirection::Activate(TString& tag, TDialogueEngine& engine) const // FUNCTION: SHH 0x1011f120
 {
 	engine.CurrentCameraDirection = const_cast<TCameraDirection*>(this);
@@ -356,14 +356,14 @@ void TCameraDirection::Activate(TString& tag, TDialogueEngine& engine) const // 
 }
 
 
-
+// Only records this as the current sound direction. Nothing plays it, so the direction makes no sound.
 void TSoundDirection::Activate(TString& tag, TDialogueEngine& engine) const // FUNCTION: SHH 0x1011f140
 {
 	engine.CurrentSoundDirection = const_cast<TSoundDirection*>(this);
 
 
 }
-
+// Reads the decimal number that follows the letter at position i, and moves i past it.
 float GetFloatValueFromDOFArg(const TString& DOF_args, int& i) // FUNCTION: SHH 0x1011f160
 {
 	++i; int startIndex = i;
@@ -372,7 +372,7 @@ float GetFloatValueFromDOFArg(const TString& DOF_args, int& i) // FUNCTION: SHH 
 	ASSERTMSG(i>startIndex, TErrorString("Malformed D.O.F. trigger command in dialogue engine"));
 	return DOF_args.Mid(startIndex, i - startIndex).ToFloat();
 }
-
+// Reads the whole number that follows the letter at position i, and moves i past it.
 int GetSlongValueFromDOFArg(const TString& DOF_args, int& i) // FUNCTION: SHH 0x1011f2d0
 {
 	++i; int startIndex = i;
@@ -382,8 +382,8 @@ int GetSlongValueFromDOFArg(const TString& DOF_args, int& i) // FUNCTION: SHH 0x
 	return DOF_args.Mid(startIndex, i - startIndex).ToInt();
 }
 
-
-
+// Runs an event: depth of field (SHV_DOF), expression (EMO), head tracking (HEADTRACK, TRACKTARGET), or a
+// trigger for the object of that name. If a value is set, it sets a dialogue condition instead.
 void TEventDirection::Activate(TString& tag, TDialogueEngine& engine) const // FUNCTION: SHH 0x1011f420
 {
 	if (m_value == -1)
@@ -563,28 +563,28 @@ void TEventDirection::Activate(TString& tag, TDialogueEngine& engine) const // F
 
 
 
-
+// Describes the event direction by the name of its event, for debug output.
 TString TEventDirection::Desc() // FUNCTION: SHH 0x101202c0
 {
 	return TString("Event Direction: %s", *m_event);
 }
 
 
-
+// Describes the sound direction by its volume, range and centering, for debug output.
 TString TSoundDirection::Desc() // FUNCTION: SHH 0x10120300
 {
 	return TString("Sound Direction:  volume:%.2f  range:%.2f  centered:%d", m_volume, m_range, m_bCentered);
 }
 
 
-
+// Describes the camera direction by its flags, placement and lens settings, for debug output.
 TString TCameraDirection::Desc() // FUNCTION: SHH 0x10120360
 {
 	enum { kCameraDirectionValid = 0x10 };
 	return TString("Camera Direction: %4X V:%d P:(%.2f,%.2f,%.2f) R:(%.2f,%.2f,%.2f,%.2f) F:%.2f Z:%.2f D:%.2f T:(%.2f,%.2f,%.2f)", Flags, Flags & kCameraDirectionValid, Pos.x, Pos.y, Pos.z, Rot.x, Rot.y, Rot.z, Rot.w, FOV, Zoom, Dolly, TiltPanRoll.x, TiltPanRoll.y, TiltPanRoll.z);
 }
 
-
+// Describes the animation direction by its animation, expression, morphs and head tracking, for debug output.
 TString TAnimationDirection::Desc() // FUNCTION: SHH 0x10120480
 {
 	return TString("Animation Direction: B:%s E:%d A:%d 1:%d 2:%d 3:%d 4:%d H:%s:%.2f", *m_animName, m_expression, m_action, m_morphs[0].m_frame, m_morphs[1].m_frame, m_morphs[2].m_frame, m_morphs[3].m_frame, *m_headTrackTag, m_headTrackTime);

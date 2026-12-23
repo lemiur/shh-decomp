@@ -10,7 +10,7 @@ struct TRndTextureProcedureList;
 class TRndTextureProcedure;
 struct TRndMaterial;
 struct TRndModel;
-
+// Owns and runs all texture procedures, and knows which renderables use which procedure list.
 class TRndTextureProcedureManager
 {
 public:
@@ -74,7 +74,7 @@ private:
 
 
 
-
+// Returns the only manager; asserts when Initialize() has not been called yet.
 inline TRndTextureProcedureManager& TRndTextureProcedureManager::GetInstance() // FUNCTION: SHH 0x11071bb0
 {
 	ASSERTMSG(s_Instance.m_bInitialized, "Accessing TRndTextureProcedureManager without it being initialised. Horrible things will happen now.");

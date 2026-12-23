@@ -11,7 +11,7 @@ namespace detail {
 	// invented. Retail only shows that the helpers know the element type of the positions they are given.
 	template <class Iter> struct ValueOf;
 	template <class T> struct ValueOf<T*> { typedef T Type; };
-
+	// Copies a range into unused memory with the copy constructor, for types that need one.
 	template <class In, class Out>
 	inline void UninitializedCopyOpt(In first, In last, Out where, IsPODTag<false>) // FUNCTION: SHH 0x100974d0 // FUNCTION: SHH 0x1009e070
 	{
@@ -39,8 +39,8 @@ namespace detail {
 
 
 
-
-
+	// Moves a range into unused memory: copy-constructs each element there and then destroys the original. The
+	// version below copies the bytes of plain types in one go.
 	template <class In, class Out>
 	inline void MoveOpt(In first, In last, Out where, IsPODTag<false>) // FUNCTION: SHH 0x10097510
 	{
@@ -112,8 +112,8 @@ namespace detail {
 
 
 
-
-
+	// Calls the destructor of every element in the range. The version below does nothing, for plain types that
+	// have no destructor to call.
 	template <class In>
 	inline void DestroyOpt(In first, In last, IsPODTag<false>) // FUNCTION: SHH 0x10097480 // FUNCTION: SHH 0x1009e040
 	{
@@ -133,8 +133,8 @@ namespace detail {
 
 
 
-
-
+	// Copies a range into unused memory. Uses the copy constructor, or plain assignment for types marked as
+	// plain data (IsPOD).
 	template <class In, class Out>
 	inline void UninitializedCopy(In first, In last, Out where) // FUNCTION: SHH 0x100976f0
 	{
@@ -146,8 +146,8 @@ namespace detail {
 		detail::UninitializedCopyOpt(first, last, where, detail::IsPODTag<IsPOD<typename detail::ValueOf<Out>::Type>::value>());
 	}
 
-
-
+	// Moves a range into unused memory, so that the source holds no live elements afterwards. The two must not
+	// overlap.
 	template <class In, class Out>
 	inline void Move(In first, In last, Out where) // FUNCTION: SHH 0x10097730 // FUNCTION: SHH 0x1009e100
 	{
@@ -172,8 +172,8 @@ namespace detail {
 
 
 
-
-
+	// Destroys the elements of a range but keeps the memory. Does nothing for types marked as plain data
+	// (IsPOD).
 	template <class In>
 	inline void Destroy(In first, In last) // FUNCTION: SHH 0x100974c0
 	{

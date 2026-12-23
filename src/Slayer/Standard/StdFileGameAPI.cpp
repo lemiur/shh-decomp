@@ -54,7 +54,7 @@ void StdFile::AsyncCallback(StdFileCallbackResults& Result, void* pReturnData) /
 	pResult->TimeSpent = Result.TimeSpent;
 	pResult->bOperationComplete = true;
 }
-
+// Starts the file system and its background thread if they are not running yet, and sets the root folder.
 void StdFile::Init(const char* pRoot) // FUNCTION: SHH 0x100af810
 {
 	if (!g_fileSystemInitialized)
@@ -87,12 +87,12 @@ void StdFile::Init(const char* pRoot) // FUNCTION: SHH 0x100af810
 
 	SetRoot(pRoot);
 }
-
+// Asks the background file thread to end; does not wait until it has ended.
 void StdFile::ShutdownAsyncDiscAccessThread() // FUNCTION: SHH 0x100af920
 {
 	TDiscAccessThread::Shutdown();
 }
-
+// Shuts the file system down. A file thread that is still running is ended by force.
 void StdFile::ShutDown() // FUNCTION: SHH 0x100af930
 {
 	ASSERTMSG(g_fileSystemInitialized, "Attempting to shut down before initializing!");
@@ -112,8 +112,8 @@ void StdFile::ShutDown() // FUNCTION: SHH 0x100af930
 
 
 
-
-
+// Sets the folder that relative paths start from, in lower case and with a backslash at the end. An empty path
+// means the default root, which is empty on PC.
 void StdFile::SetRoot(const char* pRoot) // FUNCTION: SHH 0x100afa40
 {
 
@@ -148,8 +148,8 @@ void StdFile::SetRoot(const char* pRoot) // FUNCTION: SHH 0x100afa40
 
 
 
-
-
+// Marks a file as a pack file, which holds many resources, or removes the mark. Each resource in a pack file
+// can be compressed or not, see SetFileCompressionType(). Returns -1 for a null handle.
 int StdFile::SetPackMode(const TStdFileHandle* fileHandle, bool bEnable) // FUNCTION: SHH 0x100afba0
 {
 	if (!fileHandle)
@@ -163,7 +163,7 @@ int StdFile::SetPackMode(const TStdFileHandle* fileHandle, bool bEnable) // FUNC
 	return 0;
 }
 
-
+// Marks a file as streamed or removes the mark; nothing reads it. Returns -1 for a null handle.
 int StdFile::SetStreamedMode(const TStdFileHandle* fileHandle, bool bEnable) // FUNCTION: SHH 0x100afc60
 {
 	if (!fileHandle)
@@ -179,9 +179,9 @@ int StdFile::SetStreamedMode(const TStdFileHandle* fileHandle, bool bEnable) // 
 
 
 
-
-
-
+// Says whether the data from the current position on is compressed. For a synchronous file, a new type also
+// reads the compression header there. Returns 0 on success; -1 for a null handle, an unknown asynchronous file,
+// or a synchronous file that has this type already.
 int StdFile::SetFileCompressionType(const TStdFileHandle* fileHandle, ECompressionMethod Type) // FUNCTION: SHH 0x100afd20
 {
 	if (fileHandle)
@@ -241,7 +241,7 @@ int StdFile::SetFileCompressionType(const TStdFileHandle* fileHandle, ECompressi
 	}
 	return -1;
 }
-
+// Returns true if a compression header comes next. The position stays the same if at least 4 bytes are left.
 bool StdFile::IsACompressedFile(TStdFileHandle* pWorkHandle) // FUNCTION: SHH 0x100aff10
 {
 	char header[4];
@@ -250,7 +250,7 @@ bool StdFile::IsACompressedFile(TStdFileHandle* pWorkHandle) // FUNCTION: SHH 0x
 
 	return IsCompressedFile(header);
 }
-
+// Puts a file into compressed mode at position 0. Without a buffer it allocates 16 MB to collect written data.
 bool StdFile::InitCompressedFile(TStdFileHandle* pFileHandle, unsigned char* pData, int Size, int NumBlocks, ECompressionMethod CompressionType) // FUNCTION: SHH 0x100b0010 static StdFile::InitCompressedFile
 {
 	if (!pData)
@@ -289,7 +289,7 @@ bool StdFile::InitCompressedFile(TStdFileHandle* pFileHandle, unsigned char* pDa
 	pFileHandle->m_CompressionType = CompressionType;
 	return true;
 }
-
+// Prepares a file for compressed data: reads the header of a file being read, or makes a buffer for writing.
 bool StdFile::OpenCompressed(TStdFileHandle* pFileHandle) // FUNCTION: SHH 0x100aff50
 {
 	if (pFileHandle->m_syncReadMode)
@@ -311,8 +311,8 @@ bool StdFile::OpenCompressed(TStdFileHandle* pFileHandle) // FUNCTION: SHH 0x100
 	return InitCompressedFile(pFileHandle, 0, MAX_COMPRESSED_WRITE_SIZE, 0, COMP_LZO);
 }
 
-
-
+// Reads and unpacks data, or only skips it when pBuff is null. When writing, collects the data in memory until
+// CloseCompressed() packs it. A read past the end is cut short.
 void StdFile::SerializeCompressed(TStdFileHandle* pWorkHandle, int buffSize, void* pBuff) // FUNCTION: SHH 0x100b0150
 {
 	if (pWorkHandle->m_pSyncHandle)
@@ -459,7 +459,7 @@ void StdFile::SerializeCompressed(TStdFileHandle* pWorkHandle, int buffSize, voi
 		}
 	}
 }
-
+// Closes a compressed file. Written data is packed first, or stored as it is if packing saves less than 10%.
 void StdFile::CloseCompressed(TStdFileHandle* pFileHandle) // FUNCTION: SHH 0x100b06d0
 {
 	if (pFileHandle->m_syncWriteMode)
@@ -496,8 +496,8 @@ void StdFile::CloseCompressed(TStdFileHandle* pFileHandle) // FUNCTION: SHH 0x10
 
 
 
-
-
+// Opens a file for synchronous reading, and prepares it for unpacking when it begins with a compression header.
+// Returns false when the file cannot be opened.
 bool StdFile::OpenForRead(TStdFileHandle* pWorkHandle, EStdFileAccess fileAccess, bool bHdd) // FUNCTION: SHH 0x100b09d0 static StdFile::OpenForRead
 {
 	pWorkHandle->m_pSyncHandle = StdOSFile::Open(fileAccess, pWorkHandle->m_syncFullPath, bHdd);
@@ -516,9 +516,9 @@ bool StdFile::OpenForRead(TStdFileHandle* pWorkHandle, EStdFileAccess fileAccess
 
 
 
-
-
-
+// Opens a file for synchronous access and returns its handle, or null on failure. The path is relative to the
+// root folder unless it contains a drive letter. A file opened for writing is locked. Starts the file system
+// first if necessary, with the working directory as the root.
 const TStdFileHandle* StdFile::Open(EStdFileAccess FileAccess, const char* pRelativePath, bool bHdd) // FUNCTION: SHH 0x100b0830
 {
 	if (!g_fileSystemInitialized)
@@ -579,9 +579,9 @@ const TStdFileHandle* StdFile::Open(EStdFileAccess FileAccess, const char* pRela
 
 
 
-
-
-
+// Moves the position in a file; for an asynchronous file it waits until that is done. A compressed file can
+// only go forward, by reading and dropping data: a request to go back is ignored, and a seek from the end calls
+// Abort(). Returns -1 only when the state of an asynchronous file is gone.
 int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, int offset) // FUNCTION: SHH 0x100b0a40
 {
 
@@ -688,7 +688,7 @@ int StdFile::Seek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, in
 	}
 	return 0;
 }
-
+// Reads or writes data, depending on how the file was opened. Returns 0 even if the disk operation fails.
 int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBuff) // FUNCTION: SHH 0x100b0f60 // MATCH-PENDING: R17, one code-free check before ReadSync at X360 _d gap 756. The m_bIsPakFile condition is unconfirmed.
 {
 
@@ -784,7 +784,7 @@ int StdFile::Serialize(const TStdFileHandle* fileHandle, int buffSize, void* pBu
 	}
 	return -1;
 }
-
+// Closes a file from Open() and frees its handle. A memory file needs MemoryFileClose() instead.
 void StdFile::Close(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b1300
 {
 
@@ -835,8 +835,8 @@ void StdFile::Close(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b130
 
 
 
-
-
+// Queues the opening of a file and returns its handle at once; the callback runs when the file is open or has
+// failed to open. Returns null for an empty path or when all handles are in use.
 const TStdFileHandle* StdFile::AsyncOpen(EStdFileAccess AccessMode, const char* pRelativePath, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // FUNCTION: SHH 0x100b1480
 {
 	if (!g_fileSystemInitialized)
@@ -883,8 +883,8 @@ const TStdFileHandle* StdFile::AsyncOpen(EStdFileAccess AccessMode, const char* 
 
 
 
-
-
+// Queues a move of the file position; the callback runs when it is done. The offset must not be negative.
+// Always returns 0.
 int StdFile::AsyncSeek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPos, int offset, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // FUNCTION: SHH 0x100b15b0
 {
 	ASSERTMSG(g_fileSystemInitialized, "File system not initialized!");
@@ -903,9 +903,9 @@ int StdFile::AsyncSeek(const TStdFileHandle* fileHandle, EStdFileSeekMode SeekPo
 
 
 
-
-
-
+// Queues a read from an asynchronous file. With a callback it returns at once; without one it waits until the
+// data is there. Returns 0 when the read was queued, otherwise an error code. An error of the read itself is
+// not returned here; the callback and GetError() report it.
 int StdFile::AsyncRead(const TStdFileHandle* fileHandle, unsigned int buffSize, void* pBuff, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // FUNCTION: SHH 0x100b1700
 {
 	ASSERTMSG(g_fileSystemInitialized, "File system not initialized!");
@@ -990,8 +990,8 @@ int StdFile::AsyncRead(const TStdFileHandle* fileHandle, unsigned int buffSize, 
 
 
 
-
-
+// Queues a write to an asynchronous file and returns at once, so the buffer must stay valid until the write is
+// done. Returns -1 for a null handle, a size of 0 or less, or a file that is not known.
 int StdFile::AsyncWrite(const TStdFileHandle* fileHandle, int buffSize, void* pBuff, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // FUNCTION: SHH 0x100b19b0
 {
 	ASSERTMSG(g_fileSystemInitialized, "File system not initialized!");
@@ -1042,7 +1042,7 @@ int StdFile::AsyncWrite(const TStdFileHandle* fileHandle, int buffSize, void* pB
 
 
 
-
+// Queues the closing of an asynchronous file. The handle is released at once and must not be used again.
 void StdFile::AsyncClose(const TStdFileHandle* fileHandle, void (*callback)(StdFileCallbackResults&, void*), unsigned int priority, void* pCallbackData) // FUNCTION: SHH 0x100b1c70
 {
 	ASSERTMSG(g_fileSystemInitialized, "File system not initialized!");
@@ -1068,8 +1068,8 @@ void StdFile::AsyncClose(const TStdFileHandle* fileHandle, void (*callback)(StdF
 
 
 
-
-
+// Returns true while a request of this asynchronous file is being carried out; one that still waits behind
+// other requests may be missed. Always false for synchronous files, memory files and files with an error.
 bool StdFile::AsyncIsBusy(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b1e00
 {
 	if (!fileHandle)
@@ -1098,9 +1098,9 @@ bool StdFile::AsyncIsBusy(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x1
 
 
 
-
-
-
+// Makes a block of memory usable as a file. For reading, the caller's buffer is used directly and must stay
+// valid. For writing, the file has its own memory: nReadLength zero bytes at first, growing as needed. Returns
+// null when no handle is free.
 const TStdFileHandle* StdFile::MemoryFileOpen(EStdFileAccess AccessMode, const unsigned char* pReadModeBuffer, unsigned int nReadLength) // FUNCTION: SHH 0x100b1fc0
 {
 	SlayerFileSystem().m_platformDataFactory.Clean();
@@ -1128,7 +1128,7 @@ const TStdFileHandle* StdFile::MemoryFileOpen(EStdFileAccess AccessMode, const u
 }
 
 
-
+// Returns a copy of everything written to a memory file. The caller must free it with delete[].
 void StdFile::MemoryFileGetData(const TStdFileHandle* fileHandle, unsigned char*& pDst, unsigned int& size) // FUNCTION: SHH 0x100b2140
 {
 	TStdFileHandle* pWorkHandle = const_cast<TStdFileHandle*>(fileHandle);
@@ -1138,7 +1138,7 @@ void StdFile::MemoryFileGetData(const TStdFileHandle* fileHandle, unsigned char*
 	MemCpy(pDst, pWorkHandle->m_dMemoryFile.Begin(), pWorkHandle->m_dMemoryFile.Length());
 	size = pWorkHandle->m_dMemoryFile.Length();
 }
-
+// Returns the data written to a memory file, without a copy; it is gone after the file is closed.
 const unsigned char* StdFile::MemoryFileQueryData(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b2340
 {
 	TStdFileHandle* pWorkHandle = const_cast<TStdFileHandle*>(fileHandle);
@@ -1146,7 +1146,7 @@ const unsigned char* StdFile::MemoryFileQueryData(const TStdFileHandle* fileHand
 	ASSERTMSG(!pWorkHandle->m_memoryFileReading, TString(static_cast<const char*>("You can only get memory for a writeable memory file")));
 	return pWorkHandle->m_dMemoryFile.Begin();
 }
-
+// Closes a file from MemoryFileOpen(); data that was written to it is freed.
 void StdFile::MemoryFileClose(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b24e0
 {
 	if (fileHandle)
@@ -1161,8 +1161,8 @@ void StdFile::MemoryFileClose(const TStdFileHandle* fileHandle) // FUNCTION: SHH
 
 
 
-
-
+// Returns the last error of an asynchronous file, or 0 when there was none. Always 0 for synchronous,
+// compressed and memory files, even after a failure; -1 for a null handle.
 int StdFile::GetError(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b2500
 {
 	if (!fileHandle)
@@ -1188,8 +1188,8 @@ int StdFile::GetError(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b2
 
 
 
-
-
+// Returns how many bytes were requested through this handle, read and written together, and can reset the
+// count. Serialize() on an asynchronous file is counted twice.
 int StdFile::QueryBytesRead(const TStdFileHandle* fileHandle, bool reset) // FUNCTION: SHH 0x100b2690
 {
 	TStdFileHandle* pWorkHandle = const_cast<TStdFileHandle*>(fileHandle);
@@ -1208,8 +1208,8 @@ int StdFile::QueryBytesRead(const TStdFileHandle* fileHandle, bool reset) // FUN
 
 
 
-
-
+// Returns the path of a file, or "<memory file>" for a memory file. For an asynchronous file this is the path
+// given to AsyncOpen(), in lower case and without the root folder.
 const char* StdFile::GetFilePath(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b26d0
 {
 	if (!fileHandle)
@@ -1237,9 +1237,9 @@ const char* StdFile::GetFilePath(const TStdFileHandle* fileHandle) // FUNCTION: 
 
 
 
-
-
-
+// Returns the size of a file in bytes; for a compressed file, its unpacked size. For a file being written it is
+// usually the number of bytes written so far, but always 0 when the file is asynchronous. Returns 0 for a null
+// handle.
 unsigned int StdFile::Length(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b28d0
 {
 	if (!fileHandle)
@@ -1297,9 +1297,9 @@ unsigned int StdFile::Length(const TStdFileHandle* fileHandle) // FUNCTION: SHH 
 
 
 
-
-
-
+// Returns the current position in a file; for a compressed file, the position in the unpacked data. For a
+// memory file being written it is the length, whatever the real position is; for an asynchronous file being
+// written it is always 0.
 unsigned int StdFile::Pos(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b2b30
 {
 	if (!fileHandle)
@@ -1341,8 +1341,8 @@ unsigned int StdFile::Pos(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Returns true when the end of a file has been reached, and also for a null handle. Always false for a
+// compressed or memory file that is being written.
 bool StdFile::Eof(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b2d10
 {
 	if (!fileHandle)
@@ -1386,9 +1386,9 @@ bool StdFile::Eof(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b2d10
 
 
 
-
-
-
+// Returns when a file was last written, in seconds since 1970. For an asynchronous file the value is not in
+// seconds, but the upper half of the 64-bit Windows file time. Returns 0 for a null handle, a memory file or an
+// asynchronous file that is not known.
 unsigned int StdFile::TimeAndDate(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b2f30
 {
 	if (!fileHandle)
@@ -1417,43 +1417,43 @@ unsigned int StdFile::TimeAndDate(const TStdFileHandle* fileHandle) // FUNCTION:
 
 
 
-
-
+// Returns true when a file or folder with this name exists. A relative path starts at the root folder; bHdd
+// makes no difference on PC.
 bool StdFile::Exists(const char* _pFilename, bool bHdd) // FUNCTION: SHH 0x100b30c0
 {
 	char pFilename[MAX_FILENAME_LENGTH];
 	SlayerFileSystem().ConstructFullFilename(pFilename, _pFilename, bHdd);
 	return StdOSFile::Exists(pFilename, bHdd);
 }
-
+// Returns when a file was last written, in seconds since 1970, or 0 when it does not exist.
 unsigned int StdFile::TimeAndDate(const char* _pFilename) // FUNCTION: SHH 0x100b3100
 {
 	char pFilename[MAX_FILENAME_LENGTH];
 	SlayerFileSystem().ConstructFullFilename(pFilename, _pFilename, false);
 	return StdOSFile::TimeAndDate(pFilename);
 }
-
+// Returns the last write time as a file time, or 0. With pFileData, fills in its details and uses local time.
 __int64 StdFile::TimeAndDate(const char* _pFilename, FileData* pFileData) // FUNCTION: SHH 0x100b3140
 {
 	char pFilename[MAX_FILENAME_LENGTH];
 	SlayerFileSystem().ConstructFullFilename(pFilename, _pFilename, false);
 	return StdOSFile::TimeAndDate(pFilename, pFileData);
 }
-
+// Returns the size of a file in bytes, or -1 when it cannot be opened.
 int StdFile::Length(const char* _pFilename) // FUNCTION: SHH 0x100b3180
 {
 	char pFilename[MAX_FILENAME_LENGTH];
 	SlayerFileSystem().ConstructFullFilename(pFilename, _pFilename, false);
 	return StdOSFile::GetFileLength(pFilename);
 }
-
+// Returns true when a file is write-protected; false also when it does not exist.
 bool StdFile::GetReadOnly(const char* _pFilename) // FUNCTION: SHH 0x100b31c0
 {
 	char pFilename[MAX_FILENAME_LENGTH];
 	SlayerFileSystem().ConstructFullFilename(pFilename, _pFilename, false);
 	return StdOSFile::GetReadOnly(pFilename);
 }
-
+// Turns the write protection of a file on or off. Returns false on failure.
 bool StdFile::SetReadOnly(const char* _pFilename, bool setTrue) // FUNCTION: SHH 0x100b3200
 {
 	char pFilename[MAX_FILENAME_LENGTH];
@@ -1465,8 +1465,8 @@ bool StdFile::SetReadOnly(const char* _pFilename, bool setTrue) // FUNCTION: SHH
 
 
 
-
-
+// Renames or moves a file and replaces a file that already has the new name. Returns true on success. Both
+// paths can be relative to the root folder.
 bool StdFile::Rename(const char* curName, const char* newName) // FUNCTION: SHH 0x100b3240
 {
 	char pCurName[MAX_FILENAME_LENGTH];
@@ -1481,8 +1481,8 @@ bool StdFile::Rename(const char* curName, const char* newName) // FUNCTION: SHH 
 
 
 
-
-
+// Copies a file. Returns false on failure, and also when the target exists and overwrite is false. Both paths
+// can be relative to the root folder.
 bool StdFile::Copy(const char* curName, const char* newName, bool overwrite) // FUNCTION: SHH 0x100b32a0
 {
 	char pCurName[MAX_FILENAME_LENGTH];
@@ -1498,7 +1498,7 @@ bool StdFile::Copy(const char* curName, const char* newName, bool overwrite) // 
 
 
 
-
+// Deletes a file and returns true on success. A relative path starts at the root folder.
 bool StdFile::Delete(const char* _pFilename) // FUNCTION: SHH 0x100b3300
 {
 	char pFilename[MAX_FILENAME_LENGTH];
@@ -1506,7 +1506,7 @@ bool StdFile::Delete(const char* _pFilename) // FUNCTION: SHH 0x100b3300
 
 	return StdOSFile::Delete(pFilename);
 }
-
+// Reads a whole file into a new buffer for the caller. Fails above maxSize bytes, where 0 means no limit.
 bool StdFile::ReadAll(const char* _pFilename, void*& pData, int& size, int maxSize) // FUNCTION: SHH 0x100b3340
 {
 	char pFilename[MAX_FILENAME_LENGTH];
@@ -1529,12 +1529,12 @@ bool StdFile::ReadAll(const char* _pFilename, void*& pData, int& size, int maxSi
 	return false;
 }
 
-
+// Starts a file search; returns its handle, or -1 without a match. The root folder is not added to the path.
 int StdFile::FindFirst(const char* pszFilename, _finddata64i32_t* pFindData) // FUNCTION: SHH 0x100b3420
 {
 	return StdOSFile::FindFirst(pszFilename, pFindData);
 }
-
+// Gets the next match of a file search. Returns 0 when there is one, otherwise -1.
 int StdFile::FindNext(int nHandle, _finddata64i32_t* pFindData) // FUNCTION: SHH 0x100b3440
 {
 	return StdOSFile::FindNext(nHandle, pFindData);
@@ -1688,7 +1688,7 @@ int StdFile::FindNext(int nHandle, _finddata64i32_t* pFindData) // FUNCTION: SHH
 
 
 
-
+// Ends a file search and frees its handle. Returns 0 on success.
 int StdFile::FindClose(int nHandle) // FUNCTION: SHH 0x100b3460
 {
 	return StdOSFile::FindClose(nHandle);

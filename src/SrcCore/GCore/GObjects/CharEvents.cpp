@@ -47,8 +47,8 @@ CHAR_EVENT_POOL(TCharEvent_ItemCollision); CHAR_EVENT_POOL(TCharEvent_ChangeVelo
 
 
 
-
-
+// Creates the sound for the cue name and registers it with the character's event manager. The pointer stays
+// null when the cue can't be loaded.
 void TCharEvent_LoadSound::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10723140
 {
 	if (!m_soundCueName.IsEmpty())
@@ -70,14 +70,14 @@ void TCharEvent_LoadSound::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x1
 }
 
 
-
+// Reads or writes the cue name of the sound.
 void TCharEvent_LoadSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10723280
 {
 	f.XML_Attr("CueName", m_soundCueName);
 }
 
 
-
+// Checks that a cue name was entered, and shows an error in the editor when it is missing.
 bool TCharEvent_LoadSound::InGameSequenceEditorValidateEventData(TInGameSequenceEditorBaseGroup* pDisplay) // FUNCTION: SHH 0x107232b0
 {
 	if (m_soundCueName.IsEmpty())
@@ -91,14 +91,14 @@ bool TCharEvent_LoadSound::InGameSequenceEditorValidateEventData(TInGameSequence
 
 
 
-
+// Preloads the particle effect.
 void TCharEvent_LoadFX::PreCache() // FUNCTION: SHH 0x10723360
 {
 	IFXHandleManager::PreCacheEffect(m_fxID);
 }
 
 
-
+// Spawns the effect for the character and registers it under its reference name. Needs both names.
 void TCharEvent_LoadFX::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10723380
 {
 	if (!m_refID.IsEmpty() && !m_fxID.IsEmpty())
@@ -111,8 +111,8 @@ void TCharEvent_LoadFX::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x1072
 
 }
 
-
-
+// Attaches the effect to the character: to an attachment if one is named, otherwise to a bone. Then applies the
+// offset; the rotation only counts when the offset is not zero.
 void TCharEvent_LoadFX::InitInLevel(TCharEventManager* pParent) // FUNCTION: SHH 0x10723440
 {
 	TFXHandle* pHandle = pParent->GetFX(*m_refID);
@@ -138,7 +138,7 @@ void TCharEvent_LoadFX::InitInLevel(TCharEventManager* pParent) // FUNCTION: SHH
 }
 
 
-
+// Reads or writes the effect id, its reference name, where it is attached, and its offset and rotation.
 void TCharEvent_LoadFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10723610
 {
 	f.XML_Attr("ID", m_fxID);
@@ -158,7 +158,7 @@ void TCharEvent_LoadFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 
 
 
-
+// Orders events by frame, for the sort that FrameTick relies on.
 inline int TCharEvent_Sequence::TickSort(TCharEvent_TickEvent* const* p1, TCharEvent_TickEvent* const* p2) // FUNCTION: SHH 0x10725f60
 {
 	if ((*p1)->GetTick() < (*p2)->GetTick()) return -1;
@@ -172,13 +172,13 @@ inline int TCharEvent_Sequence::TickSort(TCharEvent_TickEvent* const* p1, TCharE
 
 
 
-
+// Starts without events, as the entry of a sequence rather than of an animation.
 TCharEvent_Sequence::TCharEvent_Sequence() : m_isAnim(false), m_pParent(0) // FUNCTION: SHH 0x107236b0
 {
 }
 
 
-
+// Deletes the events that belong to the sequence.
 TCharEvent_Sequence::~TCharEvent_Sequence() // FUNCTION: SHH 0x10723740
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -187,7 +187,7 @@ TCharEvent_Sequence::~TCharEvent_Sequence() // FUNCTION: SHH 0x10723740
 }
 
 
-
+// Registers the entry under its sequence or animation name, prepares its events, and sorts them by frame.
 void TCharEvent_Sequence::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10723820
 {
 
@@ -202,15 +202,15 @@ void TCharEvent_Sequence::Init(TCharEventManager* pParent) // FUNCTION: SHH 0x10
 }
 
 
-
+// Lets each event of the sequence finish its setup in the level.
 void TCharEvent_Sequence::InitInLevel(TCharEventManager* pParent) // FUNCTION: SHH 0x107238d0
 {
 	for (int i = 0; i < m_events.Length(); ++i)
 		m_events[i]->InitInLevel(pParent);
 }
 
-
-
+// Fires the events of this frame, and the "always" events that are not sorted behind a later one. An event is
+// missed if its frame is skipped. Does nothing while the sequence editor suppresses events.
 void TCharEvent_Sequence::FrameTick(int tick, TCharEventManager* pParent) // FUNCTION: SHH 0x10723930
 {
 
@@ -245,7 +245,7 @@ void TCharEvent_Sequence::FrameTick(int tick, TCharEventManager* pParent) // FUN
 }
 
 
-
+// Fires the events that are marked to run when the sequence starts.
 void TCharEvent_Sequence::OnEnter(TCharEventManager* pParent) // FUNCTION: SHH 0x10723a70
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -254,7 +254,7 @@ void TCharEvent_Sequence::OnEnter(TCharEventManager* pParent) // FUNCTION: SHH 0
 }
 
 
-
+// Fires the events that are marked to run when the sequence ends.
 void TCharEvent_Sequence::OnExit(TCharEventManager* pParent) // FUNCTION: SHH 0x10723b00
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -262,8 +262,8 @@ void TCharEvent_Sequence::OnExit(TCharEventManager* pParent) // FUNCTION: SHH 0x
 			m_events[i]->Event_Trigger(pParent);
 }
 
-
-
+// Creates a timed event, such as a sound, footstep or script call, from its XML element. Returns null for an
+// unknown name.
 inline TCharEvent_TickEvent* TCharTickEventController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10727830
 {
 	if (StrICmp(name, "CharEvent_AINotifySound") == 0) { TCharEvent_AINotifySound* p = new TCharEvent_AINotifySound; p->XML_Serialize(f); return p; }
@@ -282,7 +282,7 @@ inline TCharEvent_TickEvent* TCharTickEventController::operator()(TXMLPropertyFo
 }
 
 
-
+// Deletes an event from the sequence and marks the event file as changed, for the sequence editor.
 void TCharEvent_Sequence::InGameSequenceEditorDeleteEvent(TCharEvent_TickEvent* pOldEvent) // FUNCTION: SHH 0x10723b90
 {
 	if (m_events.RemoveItem(pOldEvent))
@@ -294,12 +294,12 @@ void TCharEvent_Sequence::InGameSequenceEditorDeleteEvent(TCharEvent_TickEvent* 
 	InGameSequenceEditorRequestReSort();
 	m_pParent->SetUpdated();
 }
-
+// Sorts the events by frame again after the editor changed one.
 void TCharEvent_Sequence::InGameSequenceEditorRequestReSort() // FUNCTION: SHH 0x10723c10
 {
 	m_events.Sort(TickSort);
 }
-
+// Adds an event from the sequence editor at its place in frame order, and marks the event file as changed.
 void TCharEvent_Sequence::InGameSequenceEditorAddEvent(TCharEvent_TickEvent* pNewEvent) // FUNCTION: SHH 0x10723c30
 {
 	m_events.Add(pNewEvent);
@@ -308,7 +308,7 @@ void TCharEvent_Sequence::InGameSequenceEditorAddEvent(TCharEvent_TickEvent* pNe
 }
 
 
-
+// Reads or writes the name, the animation flag and the list of timed events.
 void TCharEvent_Sequence::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10723c70
 {
 
@@ -319,7 +319,7 @@ void TCharEvent_Sequence::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 }
 
 
-
+// Reads or writes when the event fires: on a frame, when the sequence starts or ends, or on every frame.
 void TCharEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10723ce0
 {
 
@@ -341,7 +341,7 @@ void TCharEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 }
 
-
+// Plays a sound on the character at the given percentage of volume; the editor reports a missing one.
 void TCharEvent_PlaySound::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10723e00
 {
 	GSound* pSound = pParent->GetSound(*m_cueName);
@@ -365,7 +365,7 @@ void TCharEvent_PlaySound::Event_Trigger(TCharEventManager* pParent) // FUNCTION
 }
 
 
-
+// Reads or writes the cue name and playback settings. Playback uses only the cue name and the volume.
 void TCharEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10723f70
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -378,9 +378,9 @@ void TCharEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 }
 
 
-
-
-
+// Makes a noise at the character's position that AI characters can notice, if all move conditions are met. It
+// then stays quiet for the interval of the stimulus. All characters with the same event file share this
+// interval.
 void TCharEvent_AINotifySound::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10723ff0
 {
 
@@ -416,8 +416,8 @@ void TCharEvent_AINotifySound::Event_Trigger(TCharEventManager* pParent) // FUNC
 	m_fNextTriggerTime = TAITools::GetElapsedTime() + m_fInterval;
 }
 
-
-
+// Reads or writes the stimulus, the volume and the move conditions. When reading, the stimulus defaults to a
+// disturbance sound, and the interval between noises comes from the AI database.
 void TCharEvent_AINotifySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724100
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -445,7 +445,7 @@ void TCharEvent_AINotifySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 	f.XML_Attr("Volume", m_fVolume);
 	f.XML_ElementList("MoveCondition", m_dMoveConditions, INT_MAX);
 }
-
+// Reads or writes one move condition by name, and the value (true or false) that it must have.
 void TCharEvent_AINotifySound::TXMLMoveCondition::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724320
 {
 
@@ -474,7 +474,7 @@ void TCharEvent_AINotifySound::TXMLMoveCondition::XML_Serialize(TXMLPropertyForm
 
 
 
-
+// Stops the sound with this cue name, if the character has loaded it.
 void TCharEvent_StopSound::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724410
 {
 	GSound* pSound = pParent->GetSound(*m_refID);
@@ -482,7 +482,7 @@ void TCharEvent_StopSound::Event_Trigger(TCharEventManager* pParent) // FUNCTION
 		pSound->Stop();
 }
 
-
+// Reads or writes the name of the sound to stop.
 void TCharEvent_StopSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724450
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -492,13 +492,13 @@ void TCharEvent_StopSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-
+// Defaults to a volume of 100 and a range of 500.
 TCharEvent_Footstep::TCharEvent_Footstep() : m_volume(100.0f), m_range(500.0f) // FUNCTION: SHH 0x10724490
 {
 }
 
-
-
+// Plays a footstep at a bone, as a loop when a loop id is given. Single steps get a random pitch within the set
+// variation. Warns when the bone name is missing.
 void TCharEvent_Footstep::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724560
 {
 
@@ -531,7 +531,7 @@ void TCharEvent_Footstep::Event_Trigger(TCharEventManager* pParent) // FUNCTION:
 }
 
 
-
+// Reads or writes the footstep's type, option, loop id, bone and sound settings.
 void TCharEvent_Footstep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724800
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -547,7 +547,7 @@ void TCharEvent_Footstep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-
+// Stops the footstep loop with this id; does nothing when the id is empty.
 void TCharEvent_StopFootstep::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x107248b0
 {
 	if (!m_loopID.IsEmpty())
@@ -555,7 +555,7 @@ void TCharEvent_StopFootstep::Event_Trigger(TCharEventManager* pParent) // FUNCT
 }
 
 
-
+// Reads or writes the id of the footstep loop to stop.
 void TCharEvent_StopFootstep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724920
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -564,7 +564,7 @@ void TCharEvent_StopFootstep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
-
+// Sends an event, such as "Trigger" or "Destruction", to one of the character's effects.
 void TCharEvent_TriggerFX::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724960
 {
 	if (m_event == 1)
@@ -576,8 +576,8 @@ void TCharEvent_TriggerFX::Event_Trigger(TCharEventManager* pParent) // FUNCTION
 
 
 
-
-
+// Reads or writes the effect's reference name and the event to send. The event is stored by name and looked up
+// when reading; an unknown name leaves it unchanged.
 void TCharEvent_TriggerFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107249d0
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -602,7 +602,7 @@ void TCharEvent_TriggerFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-
+// Runs a script on the character, after a delay in ticks when one is set.
 void TCharEvent_ExecuteScript::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724a90
 {
 	if (!m_script.IsEmpty())
@@ -610,7 +610,7 @@ void TCharEvent_ExecuteScript::Event_Trigger(TCharEventManager* pParent) // FUNC
 		pParent->GetCharacter()->ExecuteScript(m_script, TTickTime::TicksToTime(m_delayTicks), 0);
 	}
 }
-
+// Reads or writes the script name and the delay in ticks.
 void TCharEvent_ExecuteScript::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724b20
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -620,14 +620,14 @@ void TCharEvent_ExecuteScript::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-
-
+// Defaults to enabling a swing with normal size. The event has no effect until Toggle is set; Scale alone
+// changes nothing, because IPickup::CapsuleScale is empty.
 TCharEvent_ItemCollision::TCharEvent_ItemCollision() : m_swing(true), m_toggle(false), m_enable(true), m_scale(false), m_allowSelfDamage(false), m_scaleRadius(1.0f), m_scaleLength(1.0f) // FUNCTION: SHH 0x10724b70
 {
 }
 
-
-
+// Turns the collision of the held item on or off for an attack, with the swing effects. The capsule scale has
+// no effect, because IPickup::CapsuleScale is empty.
 void TCharEvent_ItemCollision::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724c00
 {
 	ICharacter* pChar = pParent->GetCharacter();
@@ -657,7 +657,7 @@ void TCharEvent_ItemCollision::Event_Trigger(TCharEventManager* pParent) // FUNC
 }
 
 
-
+// Reads or writes the swing, toggle, enable and self-damage flags and the scale values.
 void TCharEvent_ItemCollision::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10724d20
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -673,13 +673,13 @@ void TCharEvent_ItemCollision::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-
+// Defaults to adding a velocity along the character's up axis, with a strength of 0.
 TCharEvent_ChangeVelocity::TCharEvent_ChangeVelocity() : m_add(true), m_localSpace(true), m_magnitude(0.0f), m_dir(0.0f, 1.0f, 0.0f) // FUNCTION: SHH 0x10724dd0
 {
 }
 
-
-
+// Adds to or replaces the character's velocity, unless the character blocks it. Does nothing when LocalSpace is
+// off, as only character space is supported.
 void TCharEvent_ChangeVelocity::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10724e70
 {
 	ICharacter* pCharacter = pParent->GetCharacter();
@@ -700,7 +700,7 @@ void TCharEvent_ChangeVelocity::Event_Trigger(TCharEventManager* pParent) // FUN
 }
 
 
-
+// Reads or writes the velocity's mode, strength and direction. The direction is normalized after reading.
 void TCharEvent_ChangeVelocity::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10725050
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -716,14 +716,14 @@ void TCharEvent_ChangeVelocity::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 
 
 
-
+// Heals (positive delta) or hurts (negative delta) the character, with no attacker.
 void TCharEvent_ChangeHealth::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10725120
 {
 	pParent->GetCharacter()->Health_Change(m_delta, false, 0);
 }
 
 
-
+// Reads or writes the change in hit points.
 void TCharEvent_ChangeHealth::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10725160
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -733,20 +733,20 @@ void TCharEvent_ChangeHealth::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
-
+// Defaults to normal speed.
 TCharEvent_SetAnimSpeed::TCharEvent_SetAnimSpeed() : m_speed(1.0f) // FUNCTION: SHH 0x107251a0
 {
 }
 
 
-
+// Changes the playback speed of the character's animation.
 void TCharEvent_SetAnimSpeed::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10725200
 {
 	pParent->GetCharacter()->m_script->Anim_SetSpeed(m_speed, 0);
 }
 
 
-
+// Reads or writes the animation speed.
 void TCharEvent_SetAnimSpeed::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10725240
 {
 	TCharEvent_TickEvent::XML_Serialize(f);
@@ -756,13 +756,13 @@ void TCharEvent_SetAnimSpeed::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
-
+// Defaults to offering the counter rather than withdrawing it.
 TCharEvent_AICounterOffer::TCharEvent_AICounterOffer() : m_activate(true) // FUNCTION: SHH 0x10725280
 {
 }
 
-
-
+// Offers the character's current target the chance to counter the attack, or withdraws the offer. The key
+// selects the counter rules of the target's AI; an empty key does nothing.
 void TCharEvent_AICounterOffer::Event_Trigger(TCharEventManager* pParent) // FUNCTION: SHH 0x10725310
 {
 	if (!m_key.IsEmpty())
@@ -770,7 +770,7 @@ void TCharEvent_AICounterOffer::Event_Trigger(TCharEventManager* pParent) // FUN
 }
 
 
-
+// Reads or writes the key of the counter, and whether it is offered or withdrawn.
 void TCharEvent_AICounterOffer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10725390
 {
 	TCharEvent_TickEvent::XML_Serialize(f);

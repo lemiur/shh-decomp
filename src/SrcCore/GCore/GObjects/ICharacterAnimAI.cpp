@@ -49,9 +49,9 @@
 
 
 
-
-
-
+// Returns the envelope's height at a time in seconds: it climbs to the attack value, moves to the decay value
+// and then to the sustain value, and falls to 0 by the release time. Each time is measured from the start, not
+// from the previous stage.
 inline float TSimpleADSR::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e870
 {
 	if (time < m_attackTime)
@@ -102,9 +102,9 @@ inline float TSimpleADSR::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e870
 
 
 
-
-
-
+// Returns the oscillator's value at a time in seconds, as the median plus or minus the amplitude. m_frequency
+// is used as the length of one cycle in seconds, not as cycles per second. A type of LFO_NONE gives the
+// constant median + amplitude.
 inline float TSimpleLFO::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e9d0
 {
 	if (m_type == LFO_NONE)
@@ -165,7 +165,7 @@ inline float TSimpleLFO::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e9d0
 static TRotator emotionRot;
 static TSimpleADSR emotionADSR;
 static TSimpleLFO emotionLFO;
-
+// Advances a repeating side-to-side head shake by 0.02 seconds. It has no effect: nothing reads emotionRot.
 void SetHeadEmotion() // FUNCTION: SHH 0x1055d920
 {
 	if (!emotionADSR.Tick(0.02f))
@@ -178,10 +178,10 @@ void SetHeadEmotion() // FUNCTION: SHH 0x1055d920
 
 
 
-
-
-
-
+// Rates how well this character sees an object, from 0 (not at all) to nearly 1. Angle off the line of sight,
+// distance and the object's facing each lower the score; an object that faces this character scores lower than
+// one that turns its back. FOVInDegrees is the full width of the view cone. The optional line trace gives 0
+// when something is in the way.
 float ICharacter::HowWellCanISeeObject(IObject* pObject, float rangeInInches, float FOVInDegrees, bool bPerformLineOfSightTrace) // FUNCTION: SHH 0x1055da80
 {
 	TVector eyePos = m_headtrackmgr.HeadPosition();
@@ -263,10 +263,10 @@ float ICharacter::HowWellCanISeeObject(IObject* pObject, float rangeInInches, fl
 
 
 
-
-
-
-
+// Lets the head tracker turn the head toward something worth looking at. Head tracking is switched off during
+// streamed cinematics, while the character is stunned or knocked down, and once it is dead or has no AI. Does
+// nothing for ghosted characters or, outside cinematics, for those farther from the camera than
+// m_animateHeadMaxCamDist.
 void ICharacter::AnimateHead(float elapsed) // FUNCTION: SHH 0x1055e0a0
 {
 	if (Ghosted())
@@ -329,9 +329,9 @@ void ICharacter::AnimateHead(float elapsed) // FUNCTION: SHH 0x1055e0a0
 
 
 
-
-
-
+// Picks a facial expression that suits the current sequence: pain at the start of a hit reaction, anger for
+// attacks and grabs, surprise for falling, determination for blocking, stalking, interacting or being in the
+// air, and the dead face while stunned. Returns a null pointer when nothing fits.
 const char* ICharacter::GetExpressionNameFromAnimationCategory() // FUNCTION: SHH 0x1055e2c0
 {
 	bool bStartAnim = m_script->Sequence_GetTick(0) < 4;
@@ -356,19 +356,19 @@ const char* ICharacter::GetExpressionNameFromAnimationCategory() // FUNCTION: SH
 
 	return 0;
 }
-
+// Plays a named facial sequence on the character. Does nothing if the mesh has no facial animation.
 void ICharacter::PlayFacialSequence(const char* name, unsigned char iSpeed) // FUNCTION: SHH 0x1055e490
 {
 	GetFA().PlaySequence(name, iSpeed);
 }
 
-
-
+// Blends the face to a named expression. A duration above 0 limits how long it is held; an unknown name changes
+// nothing.
 void ICharacter::PlayExpression(const char* name, float duration, float interpTime) // FUNCTION: SHH 0x1055e500
 {
 	GetFA().SetExpression(name, duration, interpTime);
 }
-
+// Blends the face to a named expression within 0.2 seconds and keeps it there without a time limit.
 void ICharacter::SetMood(const char* moodName) // FUNCTION: SHH 0x1055e530
 {
 	GetFA().SetExpression(moodName, 0.0f, 0.2f);

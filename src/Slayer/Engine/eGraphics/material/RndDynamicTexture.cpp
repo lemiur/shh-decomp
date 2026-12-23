@@ -100,8 +100,8 @@ static const unsigned int g_TextureSizes[RND_PROCTEXTURE_FORMAT_NUMTYPES][2] =
 
 
 
-
-
+// Returns the pixel format of the real texture behind a dynamic texture format. The 8-bit formats also use a
+// 32-bit texture; see IsInternallySharedFormat().
 TRndPixelFormat TRndDynamicTexture::GetInternalPixelFormat(TRndDynamicTextureFormat format) // FUNCTION: SHH 0x1106a8f0
 {
 
@@ -140,7 +140,7 @@ TRndPixelFormat TRndDynamicTexture::GetInternalPixelFormat(TRndDynamicTextureFor
 
 
 
-
+// Returns true for the 8-bit formats, whose real texture is a 32-bit one that has room for four of them.
 bool TRndDynamicTexture::IsInternallySharedFormat(TRndDynamicTextureFormat format) // FUNCTION: SHH 0x1106a9b0
 {
 
@@ -150,8 +150,8 @@ bool TRndDynamicTexture::IsInternallySharedFormat(TRndDynamicTextureFormat forma
 	return false;
 }
 
-
-
+// Returns how many channels the real texture behind the format has: 1 for the 32-bit float formats, 4 for all
+// others.
 unsigned int TRndDynamicTexture::GetNumberOfTextureChannels(TRndDynamicTextureFormat format) // FUNCTION: SHH 0x1106a9d0
 {
 
@@ -179,8 +179,8 @@ unsigned int TRndDynamicTexture::GetNumberOfTextureChannels(TRndDynamicTextureFo
 }
 
 
-
-
+// Writes a 4-element mask for a pixel shader: 1 for the selected color channel and 0 for the others. Any other
+// mask value leaves all four at 0.
 void TRndDynamicTexture::GetPixelShaderMask(const TRndDynamicTextureMaskChannel mask, float* pDestFloatMask) // FUNCTION: SHH 0x1106aad0
 {
 
@@ -199,8 +199,8 @@ void TRndDynamicTexture::GetPixelShaderMask(const TRndDynamicTextureMaskChannel 
 
 
 
-
-
+// Returns the driver's write mask bit for one color channel through destDriverMask, or 0 if the mask names no
+// single channel.
 void TRndDynamicTexture::GetDriverMask(const TRndDynamicTextureMaskChannel mask, unsigned int& destDriverMask) // FUNCTION: SHH 0x1106ab70
 {
 	destDriverMask = 0;
@@ -218,7 +218,7 @@ void TRndDynamicTexture::GetDriverMask(const TRndDynamicTextureMaskChannel mask,
 }
 
 
-
+// Returns the enum name of a format as text; format must be a valid one.
 const char* TRndDynamicTexture::GetStringFromFormat(TRndDynamicTextureFormat format) // FUNCTION: SHH 0x1106abd0
 {
 	ASSERT(format < RND_PROCTEXTURE_FORMAT_NUMTYPES);
@@ -227,8 +227,8 @@ const char* TRndDynamicTexture::GetStringFromFormat(TRndDynamicTextureFormat for
 }
 
 
-
-
+// Returns the format whose enum name matches the text. Asserts when none does and then returns
+// RND_PROCTEXTURE_FORMAT_NUMTYPES.
 TRndDynamicTextureFormat TRndDynamicTexture::GetFormatFromString(const char* strFormat) // FUNCTION: SHH 0x1106ac10
 {
 
@@ -251,12 +251,12 @@ TRndDynamicTextureFormat TRndDynamicTexture::GetFormatFromString(const char* str
 
 
 
-
+// Returns the width in pixels that is part of the format, from 64 to 1024.
 unsigned int TRndDynamicTexture::GetWidthOfFormat(TRndDynamicTextureFormat format) // FUNCTION: SHH 0x1106ad10
 {
 	return g_TextureSizes[format][0];
 }
-
+// Returns the height in pixels that is part of the format; it always equals the width.
 unsigned int TRndDynamicTexture::GetHeightOfFormat(TRndDynamicTextureFormat format) // FUNCTION: SHH 0x1106ad20
 {
 	return g_TextureSizes[format][1];

@@ -24,7 +24,7 @@ namespace
 	const int TEXT_BUFFER_SIZE = 1024;
 	static TCriticalSection s_csConnection;
 }
-
+// Starts without a connection. SetConsoleAddr() says where the game runs, and Update() connects to it.
 TGameNetDebugClient::TGameNetDebugClient() // FUNCTION: SHH 0x111b5af0
 	: unk0(0), m_nConsoleAddr(0), m_bConnected(false), m_pClient(0), m_pBinaryClient(0), m_nBufferPos(0),
 	  m_fElapsed(0.0f), m_fLastConnectionAttempt(0.0f), m_fTimeSinceHeartbeat(0.0f), m_pConnectionThread(0),
@@ -34,7 +34,7 @@ TGameNetDebugClient::TGameNetDebugClient() // FUNCTION: SHH 0x111b5af0
 	MemSet(m_aInputBuffer, 0, sizeof(m_aInputBuffer));
 	m_pConnectionEvent = new TSynchronizationEvent(false, false);
 }
-
+// Stops the connection thread, waiting for it to end, and closes the connection.
 TGameNetDebugClient::~TGameNetDebugClient() // FUNCTION: SHH 0x111b5c70
 {
 	if (m_pConnectionThread)
@@ -48,12 +48,12 @@ TGameNetDebugClient::~TGameNetDebugClient() // FUNCTION: SHH 0x111b5c70
 	unk0 = 0;
 	CloseConnection();
 }
-
+// Sets the game's address. Changing it while connected only disconnects: the new address gets lost.
 void TGameNetDebugClient::SetConsoleAddr(int nAddr) // FUNCTION: SHH 0x111b5d40
 {
 	m_nConsoleAddr = nAddr;
 }
-
+// Says goodbye to the game, closes both connections and tells the connection callback.
 void TGameNetDebugClient::CloseConnection() // FUNCTION: SHH 0x111b5d60
 {
 	TCriticalSectionLocker lock(s_csConnection);
@@ -75,7 +75,7 @@ void TGameNetDebugClient::CloseConnection() // FUNCTION: SHH 0x111b5d60
 	if (m_pConnectionCallback)
 		m_pConnectionCallback(false, m_pConnectionCallbackData);
 }
-
+// Keeps the connection up and reads commands from the game. Hangs up after 7 seconds without a command.
 void TGameNetDebugClient::Update(float fElapsed) // FUNCTION: SHH 0x111b5fa0
 {
 	if (unk430)
@@ -107,18 +107,18 @@ void TGameNetDebugClient::Update(float fElapsed) // FUNCTION: SHH 0x111b5fa0
 	else
 		m_fElapsed += fElapsed;
 }
-
+// Closes the connection, if there is one. The next Update() connects to the same game again.
 void TGameNetDebugClient::Disconnect() // FUNCTION: SHH 0x111b60d0
 {
 	if (IsConnected())
 		CloseConnection();
 }
-
+// Returns true if the connection was up when Update() last checked it.
 bool TGameNetDebugClient::IsConnected() const // FUNCTION: SHH 0x111b6100
 {
 	return m_bConnected;
 }
-
+// Connects to the game on port 35001 in the background, then waits until another attempt is requested.
 unsigned long TGameNetDebugClient::ConnectionThreadProc(void* pData) // FUNCTION: SHH 0x111b6120
 {
 	TGameNetDebugClient* pClient = (TGameNetDebugClient*)pData;
@@ -140,7 +140,7 @@ unsigned long TGameNetDebugClient::ConnectionThreadProc(void* pData) // FUNCTION
 	}
 	return 0;
 }
-
+// Checks whether the connection is up, tells the callback, and tries to connect every 5 seconds if not.
 void TGameNetDebugClient::CheckConnection() // FUNCTION: SHH 0x111b6250
 {
 	if (IsStreamValid())
@@ -181,17 +181,17 @@ void TGameNetDebugClient::CheckConnection() // FUNCTION: SHH 0x111b6250
 		}
 	}
 }
-
+// Returns true when the text connection can be used.
 bool TGameNetDebugClient::IsStreamValid() const // FUNCTION: SHH 0x111b6540
 {
 	return IsValid(m_pClient);
 }
-
+// Returns true when the extra connection for binary data can be used.
 bool TGameNetDebugClient::IsBinaryStreamValid() const // FUNCTION: SHH 0x111b6560
 {
 	return IsValid(m_pBinaryClient);
 }
-
+// Returns true when the client has an open socket and the game has not closed the connection.
 bool TGameNetDebugClient::IsValid(TTCPClient* pClient) const // FUNCTION: SHH 0x111b6580
 {
 	if (!pClient)
@@ -204,13 +204,13 @@ bool TGameNetDebugClient::IsValid(TTCPClient* pClient) const // FUNCTION: SHH 0x
 		return false;
 	return true;
 }
-
+// Throws away the part of a command that has been received so far.
 void TGameNetDebugClient::FlushTextBuffer() // FUNCTION: SHH 0x111b6600
 {
 	MemSet(m_aInputBuffer, 0, sizeof(m_aInputBuffer));
 	m_nBufferPos = 0;
 }
-
+// Waits up to nTimeout milliseconds for a command from the game. All other input is thrown away.
 bool TGameNetDebugClient::WaitUntilCommandReceived(const char* pCommand, int nTimeout) // FUNCTION: SHH 0x111b6630
 {
 	if (unk430 || !IsStreamValid())
@@ -484,8 +484,8 @@ bool TGameNetDebugClient::WaitUntilCommandReceived(const char* pCommand, int nTi
 
 
 
-
-
+// Reads the text that the game has sent and splits it into commands at line ends and zero bytes. Commands that
+// HandleCommand() does not know go to the command callback.
 void TGameNetDebugClient::CheckForIncomingData() // FUNCTION: SHH 0x111b6790
 {
 	if (unk430 || !IsStreamValid())
@@ -528,7 +528,7 @@ void TGameNetDebugClient::CheckForIncomingData() // FUNCTION: SHH 0x111b6790
 		}
 	}
 }
-
+// Reacts to a heartbeat or to the port for binary data. Returns false for any other command.
 bool TGameNetDebugClient::HandleCommand(const char* pCommand) // FUNCTION: SHH 0x111b69a0
 {
 	m_fTimeSinceHeartbeat = 0.0f;
@@ -561,21 +561,21 @@ bool TGameNetDebugClient::HandleCommand(const char* pCommand) // FUNCTION: SHH 0
 	}
 	return false;
 }
-
+// Returns true when the text connection has something to read.
 bool TGameNetDebugClient::IsDataAvailable() const // FUNCTION: SHH 0x111b6c10
 {
 	if (!IsStreamValid())
 		return false;
 	return m_pClient->GetStream()->IsDataAvailable();
 }
-
+// Returns how many bytes from the game wait to be read, or 0 without a connection.
 int TGameNetDebugClient::GetNumBytesAvailable() const // FUNCTION: SHH 0x111b6c40
 {
 	if (!IsStreamValid())
 		return 0;
 	return m_pClient->GetStream()->GetAvailableSize();
 }
-
+// Sends a command to the game. Drops it when no command has come from the game for 3 seconds.
 void TGameNetDebugClient::SendCommandText(const TString& command) // FUNCTION: SHH 0x111b6c70
 {
 	if (m_bCanSendData && IsStreamValid())
@@ -584,19 +584,19 @@ void TGameNetDebugClient::SendCommandText(const TString& command) // FUNCTION: S
 		m_pClient->GetStream()->Write("\r\n", 2);
 	}
 }
-
+// Sends raw bytes over the text connection. Drops them in the same cases as SendCommandText().
 void TGameNetDebugClient::SendCommandData(void* pData, unsigned int nLength) // FUNCTION: SHH 0x111b6d00
 {
 	if (m_bCanSendData && IsStreamValid())
 		m_pClient->GetStream()->Write(pData, nLength);
 }
-
+// Reads raw bytes from the text connection, without telling how many were received.
 void TGameNetDebugClient::Read(void* pData, unsigned int nLength) // FUNCTION: SHH 0x111b6d60
 {
 	if (IsStreamValid())
 		m_pClient->GetStream()->Read(pData, nLength);
 }
-
+// Returns true when the game has closed the connection, or while a connection attempt is running.
 bool TGameNetDebugClient::HasHostConnectionDropped(TTCPClient* pClient) const // FUNCTION: SHH 0x111b6da0
 {
 	if (unk430)
@@ -637,7 +637,7 @@ bool TGameNetDebugClient::HasHostConnectionDropped(TTCPClient* pClient) const //
 
 	return bDropped;
 }
-
+// Moves an object in the game. The rotation is sent as an axis that is as long as the angle.
 void TGameNetDebugClient::SendCommand_ObjectTransform(int instanceId, const TMatrix4& transform) // FUNCTION: SHH 0x111b7050
 {
 	TRotation rotation(*transform.Get_Matrix3());
@@ -648,7 +648,7 @@ void TGameNetDebugClient::SendCommand_ObjectTransform(int instanceId, const TMat
 	SendCommandText(TString("moveobject %d %f,%f,%f,%f,%f,%f", instanceId,
 		axis.x, axis.y, axis.z, position.x, position.y, position.z));
 }
-
+// Moves the game's debug camera to 80 units behind the given position. The rotation stays the same.
 void TGameNetDebugClient::SendCommand_CameraTransform(const TMatrix4& transform) // FUNCTION: SHH 0x111b7170
 {
 	TRotation rotation(*transform.Get_Matrix3());
@@ -660,12 +660,12 @@ void TGameNetDebugClient::SendCommand_CameraTransform(const TMatrix4& transform)
 	SendCommandText(TString("movecamera %f,%f,%f,%f,%f,%f",
 		axis.x, axis.y, axis.z, position.x, position.y, position.z));
 }
-
+// Deletes an object in the game.
 void TGameNetDebugClient::SendCommand_DeleteInstance(int instanceId) // FUNCTION: SHH 0x111b72b0
 {
 	SendCommandText(TString("deleteinstance %d", instanceId));
 }
-
+// Triggers an object in the game, or untriggers it with bUntrigger.
 void TGameNetDebugClient::SendCommand_Trigger(int instanceId, bool bUntrigger) // FUNCTION: SHH 0x111b7330
 {
 	if (!bUntrigger)
@@ -673,27 +673,27 @@ void TGameNetDebugClient::SendCommand_Trigger(int instanceId, bool bUntrigger) /
 	else
 		SendCommandText(TString("trigger %d -u", instanceId));
 }
-
+// Changes one property of a sound cue in the game.
 void TGameNetDebugClient::SendCommand_SoundCueProperty(const char* cue, const char* property, float value) // FUNCTION: SHH 0x111b7400
 {
 	SendCommandText(TString("sndcueproperty,%s,%s,%f", cue, property, value));
 }
-
+// Changes one property of a global sound item in the game.
 void TGameNetDebugClient::SendCommand_SoundGlobalProperty(const char* item, const char* property, float value) // FUNCTION: SHH 0x111b7490
 {
 	SendCommandText(TString("sndglobalproperty,%s,%s,%f", item, property, value));
 }
-
+// Changes a reverb preset in the game. The values are dry, wet, width, mode, room size and damping.
 void TGameNetDebugClient::SendCommand_SoundReverbPreset(const char* preset, float unk1, float unk2, float unk3, float unk4, float unk5, float unk6) // FUNCTION: SHH 0x111b7520
 {
 	SendCommandText(TString("sndreverbpreset,%s,%f,%f,%f,%f,%f,%f", preset, unk1, unk2, unk3, unk4, unk5, unk6));
 }
-
+// Applies a reverb preset in the game, which takes item as the preset and preset as the name of the reverb.
 void TGameNetDebugClient::SendCommand_SoundLoadReverbPreset(const char* item, const char* preset) // FUNCTION: SHH 0x111b75d0
 {
 	SendCommandText(TString("sndloadreverbpreset,%s,%s", item, preset));
 }
-
+// Sets who is told about changes of the connection, and reports the current state right away.
 void TGameNetDebugClient::SetConnectionCallback(void (*callback)(bool, void*), void* pData) // FUNCTION: SHH 0x111b7650
 {
 	m_pConnectionCallback = callback;
@@ -701,14 +701,14 @@ void TGameNetDebugClient::SetConnectionCallback(void (*callback)(bool, void*), v
 	if (m_pConnectionCallback)
 		m_pConnectionCallback(IsConnected(), m_pConnectionCallbackData);
 }
-
+// Returns the stream of the text connection, or 0 when it is down.
 TNetStream* TGameNetDebugClient::GetStream() // FUNCTION: SHH 0x111b76b0
 {
 	if (!IsStreamValid())
 		return 0;
 	return m_pClient->GetStream();
 }
-
+// Returns the stream of the binary connection, or 0 when it is down.
 TNetStream* TGameNetDebugClient::GetBinaryStream() // FUNCTION: SHH 0x111b76e0
 {
 	if (!IsBinaryStreamValid())

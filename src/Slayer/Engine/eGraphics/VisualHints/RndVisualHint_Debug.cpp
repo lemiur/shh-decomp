@@ -14,12 +14,12 @@ TRndVisualHintP_Debug::TRndVisualHintP_Debug() // FUNCTION: SHH 0x1115b610
 	m_NoTexture = false;
 	m_NoLight = false;
 }
-
+// Nothing to release; the white debug texture is shared by all debug hints and freed by ShutDown().
 TRndVisualHintP_Debug::~TRndVisualHintP_Debug() // FUNCTION: SHH 0x1115b680
 {
 	// The inline base destructor would emit a vtable with the shared header's public signatures.
 }
-
+// Loads the "white" texture that replaces an object's own texture in the no-texture debug mode.
 void TRndVisualHintP_Debug::Init() // FUNCTION: SHH 0x1115b6a0
 {
 	ShutDown();
@@ -29,7 +29,7 @@ void TRndVisualHintP_Debug::Init() // FUNCTION: SHH 0x1115b6a0
 
 
 }
-
+// Unlocks or frees the white debug texture, depending on whether the resource manager is in use.
 void TRndVisualHintP_Debug::ShutDown() // FUNCTION: SHH 0x1115b700
 {
 	if (m_pWhiteTexture.IsPtrValid())
@@ -56,7 +56,7 @@ void TRndVisualHintP_Debug::ShutDown() // FUNCTION: SHH 0x1115b700
 
 
 }
-
+// Returns the shared white debug texture; the handle is empty before Init() and after ShutDown().
 TResource<TRndTexture>& TRndVisualHintP_Debug::GetDebugTexture() // FUNCTION: SHH 0x1115b780
 {
 	return m_pWhiteTexture;

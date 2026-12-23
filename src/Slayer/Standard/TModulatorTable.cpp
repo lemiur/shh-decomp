@@ -7,18 +7,18 @@
 #include "StdArchive.h"
 #include "StdAssert.h"
 #include "StdMem_Track.h"
-
+// Starts with the name "Unnamed". The table has no defined values until it is generated or loaded.
 TModulatorTable::TModulatorTable() // FUNCTION: SHH 0x100f78e0
 {
 
 	StrCpy(m_pszName, "Unnamed");
 }
-
+// Nothing to release; the table and the name are part of the object.
 TModulatorTable::~TModulatorTable() // FUNCTION: SHH 0x100f7950
 {
 }
 
-
+// Returns the table value at a time from 0 to 1, blended between the two nearest entries.
 float TModulatorTable::GetValue(float aTime) // FUNCTION: SHH 0x100f7960
 {
 
@@ -36,7 +36,7 @@ float TModulatorTable::GetValue(float aTime) // FUNCTION: SHH 0x100f7960
 
 
 }
-
+// Replaces each time in the list with its table value. Times outside 0 to 1 are not caught.
 void TModulatorTable::GetValueList(int count, float* list) // FUNCTION: SHH 0x100f7b10
 {
 
@@ -71,18 +71,18 @@ bool TModulatorTable::SetName(const char* pszName) // FUNCTION: SHH 0x100f7c00
 
 	return true;
 }
-
+// Sets the name, which is cut to 15 characters.
 bool TModulatorTable::SetName(TString name) // FUNCTION: SHH 0x100f7eb0
 {
 	return SetName(*name);
 }
-
+// Returns the name of the modulator.
 const char* TModulatorTable::GetName() // FUNCTION: SHH 0x100f7ca0
 {
 	return m_pszName;
 }
 
-
+// Returns true if isname is the name of this modulator; upper and lower case matter.
 bool TModulatorTable::IsName(const char* isname) // FUNCTION: SHH 0x100f7cb0
 {
 	if (StrCmp(m_pszName, isname) == 0)
@@ -102,7 +102,7 @@ void TModulatorTable::CopyArchive(TModulatorTableArchive* pSrc) // FUNCTION: SHH
 	}
 
 }
-
+// Reads or writes the 64 table entries, with their number in front. The name is not included.
 bool TModulatorTable::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x100f7d50
 {
 
@@ -125,7 +125,7 @@ bool TModulatorTable::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x100f7d50
 }
 
 
-
+// Copies the name and the table of a modulator, so that they can be stored.
 void TModulatorTableArchive::Copy(TModulatorTable* pSrc) // FUNCTION: SHH 0x100f7dd0
 {
 	ASSERT(pSrc);
@@ -136,7 +136,7 @@ void TModulatorTableArchive::Copy(TModulatorTable* pSrc) // FUNCTION: SHH 0x100f
 		m_LookupTable[i] = pSrc->GetTableEntry(i);
 
 }
-
+// Reads or writes the name and the 64 table entries. A name must be shorter than 16 characters.
 bool TModulatorTableArchive::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x100f7f20
 {
 
@@ -161,7 +161,7 @@ bool TModulatorTableArchive::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10
 
 	return true;
 }
-
+// Reads or writes the name and table of a modulator.
 TArchive& operator<<(TArchive& archive, TModulatorTableArchive& aModulatorTableArchive) // FUNCTION: SHH 0x100f7e60
 {
 	aModulatorTableArchive.Serialize(archive);

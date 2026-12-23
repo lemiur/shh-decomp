@@ -14,8 +14,8 @@
 
 
 
-
-
+// Logs the plane and the chosen points with their distances from it, to examine a convex hull that failed. EPS
+// is not used.
 void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // FUNCTION: SHH 0x10c921b0
 {
 	Log(TString("*** Plane (%7.4f, %7.4f, %7.4f), %9.4f", plane.n.x, plane.n.y, plane.n.z, plane.d));
@@ -28,7 +28,7 @@ void LogInput(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const 
 	}
 }
 
-
+// Finds the points that form the convex outline of a flat point set, in an order that fits plane's normal.
 void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TPlane& plane, float EPS) // FUNCTION: SHH 0x10c93030
 {
 	ASSERT(dVector.Length()>= 3);
@@ -308,8 +308,8 @@ void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector,
 
 
 
-
-
+// Finds the convex outline of only those points that dSourceIndex names. The resulting indexes refer to
+// dVector. The table that translates the indexes is never freed.
 void Geom_ConvexHull(TArray<int>& dHullVecIndex, const TArray<TVector>& dVector, const TArray<int>& dSourceIndex, const TPlane& plane, float EPS) // FUNCTION: SHH 0x10c942e0
 {
 
@@ -414,7 +414,7 @@ float Geom_PolyArea(const TArray<TVector>& dVector, const TArray<int>& dIndex) /
 
 
 }
-
+// Returns the plane through the first three neighboring points that are not in line; all zero below 3 points.
 TPlane Geom_GetBestPlane(const TArray<TVector>& dVector, const TArray<int>& dIndex) // FUNCTION: SHH 0x10c929d0
 {
 	TPlane plane;
@@ -503,14 +503,14 @@ TPlane Geom_GetBestPlane(const TArray<TVector>& dVector) // FUNCTION: SHH 0x10c9
 
 
 }
-
+// Despite its name, returns a . (b x c): six times the signed volume between the triangle and the origin.
 float Geom_TriangleArea(const TVector& a, const TVector& b, const TVector& c) // FUNCTION: SHH 0x10c919b0
 {
 	return a.x * b.y * c.z - a.x * b.z * c.y
 	     - b.x * a.y * c.z + b.z * a.y * c.x
 	     + b.x * a.z * c.y - a.z * b.y * c.x;
 }
-
+// Finds the segment's point nearest to `point`. Returns -1 at ps, 1 at pe, else 0; wrongly pe far behind ps.
 int Geom_LineAndPointDistance(const TVector& ps, const TVector& pe, const TVector& point, float& distance, TVector& minDistPointOnLine) // FUNCTION: SHH 0x10c91ab0 // MATCH-PENDING: R17, the unused `TVector line = pe - ps;` sits on X360 r lines 316-322, which hold no code; StdMathGeom.obj has no X360 _d body to show what the original statement was. Without it the function drops to 19.1%.
 {
 	TVector v1 = pe - ps;

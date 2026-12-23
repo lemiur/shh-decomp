@@ -35,7 +35,7 @@
 
 
 
-
+// Starts without squads; they are regrouped once per second.
 TAISquadMgr::TAISquadMgr() // FUNCTION: SHH 0x106e3a80
 {
 	m_nNumSquads = 0;
@@ -43,12 +43,12 @@ TAISquadMgr::TAISquadMgr() // FUNCTION: SHH 0x106e3a80
 	m_fSquadRegenRate = 1.0f;
 	m_fNextSquadRegenTime = 0.0f;
 }
-
+// Deletes all squads.
 TAISquadMgr::~TAISquadMgr() // FUNCTION: SHH 0x106e3b10
 {
 	DeleteSquads();
 }
-
+// Deletes all squads and starts the timing over.
 void TAISquadMgr::DeleteSquads() // FUNCTION: SHH 0x106e3b80
 {
 	for (TAISquad** unk1 = m_dSquads.Begin(); unk1 != m_dSquads.End(); unk1++)
@@ -66,12 +66,12 @@ void TAISquadMgr::DeleteSquads() // FUNCTION: SHH 0x106e3b80
 	m_iNextSquadToUpdate = 0;
 }
 
-
+// Deletes the squads that are left from the last map or game.
 void TAISquadMgr::Initialize() // FUNCTION: SHH 0x106e3c40
 {
 	DeleteSquads();
 }
-
+// Updates squads until one has done real work, and regroups them every second while none is busy.
 void TAISquadMgr::Update() // FUNCTION: SHH 0x106e3c60
 {
 	unsigned int iSquad;
@@ -144,7 +144,7 @@ void TAISquadMgr::Update() // FUNCTION: SHH 0x106e3c60
 	}
 
 }
-
+// Returns the squad in use with this ID, or NULL.
 TAISquad* TAISquadMgr::FindSquad(unsigned int squadID) // FUNCTION: SHH 0x106e3db0
 {
 	TAISquad* unk2;
@@ -179,9 +179,9 @@ TAISquad* TAISquadMgr::FindSquad(unsigned int squadID) // FUNCTION: SHH 0x106e3d
 
 
 
-
-
-
+// Divides the AI characters into new squads. AIs that are close together and like each other share a squad, and
+// two squads are merged when one AI fits into both. Dead or ghosted characters, those with their senses off and
+// those that can't join squads are left out. In armageddon mode there are no squads at all.
 void TAISquadMgr::GenerateSquads() // FUNCTION: SHH 0x106e3e10
 {
 	float fSquadBoundWidth = TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->fSquadBoundWidth;
@@ -501,8 +501,8 @@ void TAISquadMgr::GenerateSquads() // FUNCTION: SHH 0x106e3e10
 
 
 
-
-
+// Returns the ID of the squad that this AI belongs to, or -1. Squads left over from an earlier grouping are
+// searched too, after the ones in use.
 unsigned int TAISquadMgr::GetSquadID(TAI* pAI) const // FUNCTION: SHH 0x106e47f0
 {
 	for (int i = 0; i < m_dSquads.Length(); i++)

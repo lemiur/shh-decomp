@@ -2190,8 +2190,8 @@ void (*g_OSReportPreInitAllocations)(void*); // GLOBAL: SHH 0x11de52d8
 
 
 
-
-
+// Marks the memory system as running and returns true. It creates no heap: the size, growth and alignment
+// arguments are ignored.
 bool StdMem::MemSystemInit(unsigned int systemSize, bool autoExpand, unsigned int miniAlign) // FUNCTION: SHH 0x10cb3d50
 {
 	gStdMemState = StdMemState_Running;
@@ -2289,8 +2289,8 @@ bool StdMem::MemSystemInit(unsigned int systemSize, bool autoExpand, unsigned in
 
 
 
-
-
+// Does nothing and returns null, because there are no separate persistent and dynamic heaps here. The two
+// output values are not set.
 void* StdMem::MemSwitchFromPersistentToDynamicHeap(unsigned int* outActualDynamicHeapSize, unsigned int* outWastedPersistentHeap) // FUNCTION: SHH 0x10cb3d70
 {
 	return 0;

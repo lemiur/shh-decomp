@@ -21,14 +21,14 @@ TResourcePack::TUnloadCallback TResourcePack::s_unloadCallback = 0;
 
 
 
-
+// Compares two strings for sorting. Upper and lower case differ.
 static int L_CompareString(const TString* p1, const TString* p2) // FUNCTION: SHH 0x10c9ef90 static L_CompareString
 {
 	return StrCmp(**p1, **p2);
 }
 
-
-
+// Packs the input files into one file: a header, an index in path order, and the contents, each padded to a
+// multiple of 2048 bytes. Changes the input paths to lower case. Returns false if the output cannot be created.
 bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFile) // FUNCTION: SHH 0x10c9f690
 {
 	TIndexHeader header;
@@ -100,8 +100,8 @@ bool TResourcePack::Create(const TString& outputFile, TArray<TString>& dInputFil
 	return true;
 }
 
-
-
+// Reads the index of a resource pack, with the name, position, size and date of each file, into dRes. Returns
+// false if the pack cannot be opened.
 bool TResourcePack::ReadIndex(const TString& file, TArray<TResourcePack::TIndexEntry>& dRes) // FUNCTION: SHH 0x10ca0fe0
 {
 	const TStdFileHandle* pFile = StdFile::Open(ReadAccess, *file, false);
@@ -121,7 +121,7 @@ bool TResourcePack::ReadIndex(const TString& file, TArray<TResourcePack::TIndexE
 	return true;
 }
 
-
+// Does nothing and returns true. No data is read and the outputs are not set.
 bool TResourcePack::ReadEntry(const TString& file, const TResourcePack::TIndexEntry& entry, void** pOutput, unsigned int& outputSize) // FUNCTION: SHH 0x10c9efb0
 {
 	return true;
@@ -137,14 +137,14 @@ bool TResourcePack::ReadEntry(const TString& file, const TResourcePack::TIndexEn
 
 
 
-
+// Sets the functions that build a resource from a pack file and that free it again.
 void TResourcePack::RPE_SetSerializeCallback(void*(*load)(TArchive&, int, const TFileName&, void*), void (*unload)(void*)) // FUNCTION: SHH 0x10c9efc0
 {
 	s_loadCallback = load;
 	s_unloadCallback = unload;
 }
 
-
+// Returns true if there is a resource pack (.RPE) with this name.
 bool TResourcePack::RPE_Exists(const TFileName& name) // FUNCTION: SHH 0x10c9efe0
 {
 	TFileName packName(name, LOWERCASE);
@@ -152,7 +152,7 @@ bool TResourcePack::RPE_Exists(const TFileName& name) // FUNCTION: SHH 0x10c9efe
 	return StdFile::Exists(packName.GetFilePath(KEEP_EXT), false);
 }
 
-
+// Registers a resource pack and returns its handle. Does not open the file; chainAfter is ignored.
 void* TResourcePack::RPE_Mount(const TFileName& name, void* chainAfter) // FUNCTION: SHH 0x10ca0ce0
 {
 	TFileName packName(name, LOWERCASE);
@@ -165,7 +165,7 @@ void* TResourcePack::RPE_Mount(const TFileName& name, void* chainAfter) // FUNCT
 	return pGroup;
 }
 
-
+// Removes a mounted resource pack. Ignores null and aborts on an unknown handle.
 void TResourcePack::RPE_UnMount(void* handle) // FUNCTION: SHH 0x10ca0e00
 {
 	if (handle)
@@ -185,7 +185,7 @@ void TResourcePack::RPE_UnMount(void* handle) // FUNCTION: SHH 0x10ca0e00
 
 }
 
-
+// Returns a resource from any mounted pack, not only from the one in handle, or null if none has it.
 void* TResourcePack::RPE_Lock(void* handle, const TFileName& name) // FUNCTION: SHH 0x10ca0a10
 {
 	if (!handle)
@@ -203,7 +203,7 @@ void* TResourcePack::RPE_Lock(void* handle, const TFileName& name) // FUNCTION: 
 	return 0;
 }
 
-
+// Gives back a resource from RPE_Lock(). Logs a warning if no mounted pack knows it.
 void TResourcePack::RPE_Unlock(void* pData) // FUNCTION: SHH 0x10ca02d0
 {
 	for (int i = 0; i < s_dRPEGroup.Length(); ++i)
@@ -217,9 +217,9 @@ void TResourcePack::RPE_Unlock(void* pData) // FUNCTION: SHH 0x10ca02d0
 
 
 
-
-
-
+// Loads a resource of this pack, or returns the one already loaded, from the file <pack>\<name>.RPE. Returns
+// null for an unknown name, and because nothing fills the list of entries, every name is unknown. The first
+// lock is not counted, so a resource would be loaded again by each lock.
 void* TResourcePack::TRPEGroup::Lock(const char* pName) // FUNCTION: SHH 0x10ca03f0
 {
 	int i = IdxOf(pName);
@@ -250,7 +250,7 @@ void* TResourcePack::TRPEGroup::Lock(const char* pName) // FUNCTION: SHH 0x10ca0
 	ASSERTMSG(pData, TString("Serialize of file in RPE mode failed!"));
 	return pData;
 }
-
+// Drops one lock and frees the resource with the last one. Returns false if it is not from this pack.
 bool TResourcePack::TRPEGroup::Unlock(void* pData) // FUNCTION: SHH 0x10c9fb70
 {
 
@@ -270,8 +270,8 @@ bool TResourcePack::TRPEGroup::Unlock(void* pData) // FUNCTION: SHH 0x10c9fb70
 	return false;
 }
 
-
-
+// Returns the index of the entry with this name, or -1. The search needs the entries to be sorted by name;
+// upper and lower case differ.
 int TResourcePack::TRPEGroup::IdxOf(const char* pName) // FUNCTION: SHH 0x10c9fd00
 {
 	if (m_dEntry.Length() == 0)

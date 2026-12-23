@@ -15,8 +15,8 @@
 #include "System/RndDisplayManager.h"
 #include "RndDriver_DX9.hpp"
 
-
-
+// Starts as a clean mirror: a white tint, an unchanged reflection contrast, no blur, and equal strength at
+// every viewing angle.
 TRndMaterial_Mirror::TRndMaterial_Mirror() // FUNCTION: SHH 0x110b6c30
 {
 	m_type = RND_MATERIAL_MIRROR;
@@ -34,14 +34,14 @@ TRndMaterial_Mirror::TRndMaterial_Mirror() // FUNCTION: SHH 0x110b6c30
 }
 
 
-
+// The textures are released by the base class; there is nothing else to free.
 TRndMaterial_Mirror::~TRndMaterial_Mirror() // FUNCTION: SHH 0x110b6d90
 {
 
 }
 
 
-
+// Loads the M_MIRROR shaders the first time it is called; later calls only count another user.
 void TRndMaterial_Mirror::LoadShaders() // FUNCTION: SHH 0x110b6db0
 {
 	LoadMaterialShaders("M_MIRROR");
@@ -49,14 +49,14 @@ void TRndMaterial_Mirror::LoadShaders() // FUNCTION: SHH 0x110b6db0
 
 
 
-
+// Gives up one use of the M_MIRROR shaders; the last one releases them.
 void TRndMaterial_Mirror::UnloadShaders() // FUNCTION: SHH 0x110b7960
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common material settings, then the tint, the normal map scale, and the contrast and blur of the
+// reflection.
 void TRndMaterial_Mirror::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110b7b60
 {
 
@@ -77,7 +77,7 @@ void TRndMaterial_Mirror::LoadFromArchive(TArchive& archive, bool ignoreTextures
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Binds the mirror's textures and settings for the color pass, or sets up a depth or shadow map pass.
 void TRndMaterial_Mirror::Enable() // FUNCTION: SHH 0x110b7ce0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -144,7 +144,7 @@ void TRndMaterial_Mirror::Enable() // FUNCTION: SHH 0x110b7ce0
 
 
 
-
+// Sets the material's render flags on the renderable.
 void TRndMaterial_Mirror::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b8110
 {
 	AttachCommonToRenderable(pRenderable);
@@ -152,21 +152,21 @@ void TRndMaterial_Mirror::AttachToRenderable(TRndRenderable* pRenderable) // FUN
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_Mirror::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b8130
 {
 
 }
 
 
-
+// Uploads the tints, UV transforms and light counts for one renderable, taking its visual hints into account.
 inline void TRndMaterial_Mirror::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110b89a0
 {
 #include "RndVisualHintProcess.hpp"
 }
 
-
-
+// Draws one renderable with the image from its reflection plane. That texture is not bound while the plane
+// itself is being rendered into it.
 void TRndMaterial_Mirror::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b8140
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

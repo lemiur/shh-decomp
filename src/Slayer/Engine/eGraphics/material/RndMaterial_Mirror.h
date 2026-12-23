@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Shows a planar reflection that a normal map can distort; it takes no light of its own.
 struct TRndMaterial_Mirror : public TRndMaterial
 {
 private:
@@ -35,7 +35,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_Mirror::GetVersion() { return 1; } // FUNCTION: SHH 0x110b8940
 
 #endif

@@ -13,8 +13,8 @@ const TMatrix4x4 TMatrix4x4::IDENTITY(true);
 
 
 
-
-
+// Makes this a rotation by `rad` radians around an axis through the origin. The axis may have any length except
+// 0.
 void TMatrix4x4::SetToRotation(const TVector& _axis, float rad) // FUNCTION: SHH 0x10079be0
 {
 	TVector axis(_axis);
@@ -54,8 +54,8 @@ void TMatrix4x4::SetToRotation(const TVector& _axis, float rad) // FUNCTION: SHH
 	rl.Set(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
-
-
+// Makes this a projection without perspective: the given box becomes -1 to 1 in x and y, and 0 (near) to 1
+// (far) in z.
 void TMatrix4x4::SetToOrthoProjection(const TVector& leftBottomNear, const TVector& rightTopFar) // FUNCTION: SHH 0x10079f80
 {
 	rx.Set(2.0f / (rightTopFar.x - leftBottomNear.x), 0.0f, 0.0f, 0.0f);
@@ -68,8 +68,8 @@ void TMatrix4x4::SetToOrthoProjection(const TVector& leftBottomNear, const TVect
 }
 
 
-
-
+// Computes the inverse of a matrix; `in` and tmInverse must be different objects. Returns false and leaves
+// tmInverse alone when the matrix has no inverse, which means a determinant of nearly 0.
 bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse) // FUNCTION: SHH 0x1007a1c0
 {
 	struct TInline
@@ -92,7 +92,7 @@ bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse
 			}
 			return determinant;
 		}
-
+		// Returns the determinant of a 4x4 matrix; values closer to 0 than 1.0e-7 become exactly 0.
 		static double Determinant44(const TMatrix4x4& in) // FUNCTION: SHH 0x1007a300
 		{
 			double determinant = in.rx.x * Determinant33(in.ry.y, in.rz.y, in.rl.y,
@@ -113,7 +113,7 @@ bool TMatrix4x4Methods::BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse
 			}
 			return determinant;
 		}
-
+		// Builds the inverse from the cofactors and the determinant; returns false when there is none.
 		static bool BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse) // FUNCTION: SHH 0x1007a600
 		{
 			bool success = false;

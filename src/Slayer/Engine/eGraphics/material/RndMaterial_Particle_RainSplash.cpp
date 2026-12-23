@@ -11,7 +11,7 @@
 
 
 
-
+// Sets the material type to rain splashes, which selects the M_PART_RSPLSH shaders.
 TRndMaterial_Particle_RainSplash::TRndMaterial_Particle_RainSplash() // FUNCTION: SHH 0x110c7db0
 {
 	m_type = RND_MATERIAL_PARTICLE_RAINSPLASH;
@@ -20,7 +20,7 @@ TRndMaterial_Particle_RainSplash::TRndMaterial_Particle_RainSplash() // FUNCTION
 }
 
 
-
+// Nothing to release beyond what the base class frees.
 TRndMaterial_Particle_RainSplash::~TRndMaterial_Particle_RainSplash() // FUNCTION: SHH 0x110c7e60
 {
 }

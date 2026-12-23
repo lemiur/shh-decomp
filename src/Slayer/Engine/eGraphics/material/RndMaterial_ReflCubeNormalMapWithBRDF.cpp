@@ -17,8 +17,8 @@
 
 
 
-
-
+// Starts with white diffuse and specular tints, full normal map and parallax scales, and the material's own
+// cube map.
 TRndMaterial_ReflCubeNormalMapWithBRDF::TRndMaterial_ReflCubeNormalMapWithBRDF() // FUNCTION: SHH 0x110cb3c0
 {
 	m_type = RND_MATERIAL_REFLCUBENORMALMAPWITHBRDF;
@@ -34,14 +34,14 @@ TRndMaterial_ReflCubeNormalMapWithBRDF::TRndMaterial_ReflCubeNormalMapWithBRDF()
 }
 
 
-
+// The textures are released by the base class; there is nothing else to free.
 TRndMaterial_ReflCubeNormalMapWithBRDF::~TRndMaterial_ReflCubeNormalMapWithBRDF() // FUNCTION: SHH 0x110cb530
 {
 
 }
 
 
-
+// Loads the M_RCNMWBRDF shaders the first time it is called; later calls only count another user.
 void TRndMaterial_ReflCubeNormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x110cb550
 {
 	LoadMaterialShaders("M_RCNMWBRDF");
@@ -49,14 +49,14 @@ void TRndMaterial_ReflCubeNormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x11
 
 
 
-
+// Gives up one use of the M_RCNMWBRDF shaders; the last one releases them.
 void TRndMaterial_ReflCubeNormalMapWithBRDF::UnloadShaders() // FUNCTION: SHH 0x110cc100
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common material settings, then the tints and bump scales. Files of version 2 and up also say
+// whether moving objects reflect the nearest cube map of their sector.
 void TRndMaterial_ReflCubeNormalMapWithBRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110cc300
 {
 
@@ -81,7 +81,7 @@ void TRndMaterial_ReflCubeNormalMapWithBRDF::LoadFromArchive(TArchive& archive, 
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Binds the surface maps, cube map and BRDF textures, or sets up a depth or shadow map pass.
 void TRndMaterial_ReflCubeNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110cc510
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -147,7 +147,7 @@ void TRndMaterial_ReflCubeNormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110cc51
 
 
 
-
+// Sets the material's render flags on the renderable.
 void TRndMaterial_ReflCubeNormalMapWithBRDF::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110cc9d0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -155,21 +155,21 @@ void TRndMaterial_ReflCubeNormalMapWithBRDF::AttachToRenderable(TRndRenderable* 
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_ReflCubeNormalMapWithBRDF::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110cc9f0
 {
 
 }
 
 
-
+// Uploads the tints, UV transforms and light counts for one renderable, taking its visual hints into account.
 inline void TRndMaterial_ReflCubeNormalMapWithBRDF::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110cd310
 {
 #include "RndVisualHintProcess.hpp"
 }
 
-
-
+// Draws one renderable with the shaders for its geometry and lights. With dynamic cube maps on, moving objects
+// reflect a cube map of the sector they are in.
 void TRndMaterial_ReflCubeNormalMapWithBRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110cca00
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

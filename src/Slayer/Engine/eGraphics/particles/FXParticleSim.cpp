@@ -157,7 +157,7 @@ void TFXParticleSim::SerializeSim(TArchive& aArchive, TFXParticleSim*& pSim) // 
 	pSim->Serialize(aArchive);
 }
 
-
+// Reads or writes a chain of particle simulations. Reading deletes the old chain first.
 TArchive& operator<<(TArchive& aArchive, TFXParticleSim*& pSim) // FUNCTION: SHH 0x11026f20
 {
 	int nCount;

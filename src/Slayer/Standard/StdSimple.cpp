@@ -66,13 +66,13 @@ TIF_Standard* IStandard = &InstStandard;
 
 
 
-
+// Default handler for errors that the player must see. Does nothing; the game installs its own at startup.
 void _ErrorToUser(TErrorToUser errorCode, bool checkStandardFileCodes, const TString& userMessage) // FUNCTION: SHH 0x10097e50
 {
 }
 
 
-
+// Default log function. Discards the text; the game installs its own at startup.
 void _Log(const char* pDesc) // FUNCTION: SHH 0x10097e60
 {
 }
@@ -92,7 +92,7 @@ void _NetLog(const char* category, const char* pDesc) // FUNCTION: SHH 0x10097ea
 
 
 
-
+// Default handler for fatal errors: logs the message and ends the program with exit code -1. It never returns.
 bool _Abort(const char* pMessage) // FUNCTION: SHH 0x10097eb0
 {
 	char buffer[256];
@@ -116,17 +116,17 @@ bool _Abort(const char* pMessage) // FUNCTION: SHH 0x10097eb0
 
 
 
-
+// Returns the root folder that the game's file names are relative to.
 const char* _GetRoot() // FUNCTION: SHH 0x10097f40
 {
 	return rootComponent;
 }
-
+// Returns the length of the root folder's path.
 int _GetRootLength() // FUNCTION: SHH 0x10097f50
 {
 	return rootLength;
 }
-
+// Sets the root folder of the game's files, unless the root is locked.
 void _SetRoot(const char* path) // FUNCTION: SHH 0x10097f60
 {
 	if (rootLocked)
@@ -136,20 +136,20 @@ void _SetRoot(const char* path) // FUNCTION: SHH 0x10097f60
 
 	rootLength = StrLen(rootComponent);
 }
-
+// Returns the shared list that stores the text of all file paths.
 TCrcPathList* _GetPathList() // FUNCTION: SHH 0x10097fa0
 {
 	return &tfilenamePathList;
 }
 
 
-
-
+// Switches the recording of crash descriptions on or off. Switching it while descriptions are active leaves the
+// stack out of step.
 void _EnableCrashStack(bool bEnable) // FUNCTION: SHH 0x10097fb0
 {
 	IStandard->base.m_bEnableCrashStack = bEnable;
 }
-
+// Adds a description to the crash stack, if that is switched on, and with bTrace also to the trace history.
 void _PushCrashDescription(TCrashDescriptionHelper* pCrashDescriptionHelper, const char* pszDesc, bool bTrace) // FUNCTION: SHH 0x10097fd0
 {
 	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -179,7 +179,7 @@ void _PushCrashDescription(TCrashDescriptionHelper* pCrashDescriptionHelper, con
 		}
 	}
 }
-
+// Removes a description from the crash stack. It need not be the newest, as all threads share the stack.
 void _PopCrashDescription(TCrashDescriptionHelper* pCrashDescriptionHelper) // FUNCTION: SHH 0x10098160
 {
 	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL));
@@ -201,23 +201,23 @@ void _PopCrashDescription(TCrashDescriptionHelper* pCrashDescriptionHelper) // F
 		}
 	}
 }
-
+// Returns the number of descriptions on the crash stack.
 int _GetCrashStackTotal() // FUNCTION: SHH 0x100982d0
 {
 	return IStandard->base.m_nCrashStackTotal;
 }
-
+// Returns a description from the crash stack; index 0 is the oldest.
 TCrashDescriptionHelper* _GetCrashStackItem(int nIndex) // FUNCTION: SHH 0x100982e0
 {
 	ASSERT((nIndex >= 0) && (nIndex < IStandard->base.m_nCrashStackTotal));
 	return IStandard->base.m_aCrashDescriptionStack[nIndex];
 }
-
+// Returns the position of the next entry in the trace history, a ring of 256, not the number of entries.
 int _GetTraceStackTotal() // FUNCTION: SHH 0x10098360
 {
 	return IStandard->base.m_nTraceStackTotal;
 }
-
+// Returns an entry of the trace history by its position in the ring; it can be null.
 const char* _GetTraceStackItem(int nIndex) // FUNCTION: SHH 0x10098370
 {
 	ASSERT((nIndex >= 0) && (nIndex < TIF_BaseGlobal::eTraceDescriptionStack));
@@ -225,29 +225,29 @@ const char* _GetTraceStackItem(int nIndex) // FUNCTION: SHH 0x10098370
 }
 
 // The profiler entries exist only in the PC build: the X360 PDB has no lines for them, only this gap.
-
+// Adds a profiler section to the list of all sections, which has room for 512.
 void _PushProfilerDescription(TProfilerDescription* pDescription) // FUNCTION: SHH 0x100983e0
 {
 	ASSERT(IStandard->base.m_nProfilerListTotal < TIF_BaseGlobal::eTotalProfilerTreeSize);
 	IStandard->base.unk8B8[IStandard->base.m_nProfilerListTotal] = pDescription;
 	IStandard->base.m_nProfilerListTotal++;
 }
-
+// Returns the number of registered profiler sections.
 int _GetProfilerDescriptionCount() // FUNCTION: SHH 0x10098450
 {
 	return IStandard->base.m_nProfilerListTotal;
 }
-
+// Returns a registered profiler section. The index is not checked.
 TProfilerDescription* _GetProfilerDescription(int nIndex) // FUNCTION: SHH 0x10098460
 {
 	return IStandard->base.unk8B8[nIndex];
 }
-
+// Returns the profiler section that other sections are now recorded under, or null if none is set.
 TProfilerDescription* _GetCurrentParentDescription() // FUNCTION: SHH 0x10098480
 {
 	return IStandard->base.unk10B8;
 }
-
+// Sets the profiler section that other sections are recorded under from now on; null for none.
 void _SetCurrentParentDescription(TProfilerDescription* pDescription) // FUNCTION: SHH 0x10098490
 {
 	IStandard->base.unk10B8 = pDescription;
@@ -255,8 +255,8 @@ void _SetCurrentParentDescription(TProfilerDescription* pDescription) // FUNCTIO
 
 
 
-
-
+// Copies the interface with all its functions and data. The reserved pointer becomes null, and the lock flag is
+// not initialized.
 TIF_Standard::TIF_Standard(const TIF_Standard& source) // FUNCTION: SHH 0x100984b0
 {
 	StrCpy(desc, source.desc);
@@ -268,7 +268,7 @@ TIF_Standard::TIF_Standard(const TIF_Standard& source) // FUNCTION: SHH 0x100984
 	memcpy(&base, &source.base, sizeof(base));
 }
 
-
+// Sets the name, version and size. The built-in instance also installs all default functions.
 TIF_Standard::TIF_Standard(int _version, const char* _desc, unsigned int _flags, int strucSize) : fInterfaceLock(false) // FUNCTION: SHH 0x10099c70
 {
 	ASSERTMSG(StrLen(_desc) < sizeof(desc), TString("Desc too long!"));
@@ -281,14 +281,14 @@ TIF_Standard::TIF_Standard(int _version, const char* _desc, unsigned int _flags,
 	if (this == &InstStandard)
 		StdInterfaceReset();
 }
-
+// Nothing to release beyond the members.
 TIF_Standard::~TIF_Standard() // FUNCTION: SHH 0x10098520
 {
 }
 
 
 
-
+// Returns true if two interfaces have the same version, size and description, and so are compatible.
 bool CmpInterface(const TIF_Standard* i1, const TIF_Standard* i2) // FUNCTION: SHH 0x10098530
 {
 	if (i1->version != i2->version)
@@ -306,7 +306,7 @@ bool CmpInterface(const TIF_Standard* i1, const char* pDesc, int size, int ver) 
 	return StrCmp(i1->desc, pDesc) == 0;
 }
 
-
+// Returns the interface in use, with the shared functions and data of the engine.
 const TIF_Standard* StdGetInterface() // FUNCTION: SHH 0x100985b0
 {
 	return IStandard;
@@ -388,7 +388,7 @@ void StdInterfaceAssign(const TIF_BaseGlobal& source) // FUNCTION: SHH 0x1009867
 		if (source.GetPathList) IStandard->base.GetPathList = source.GetPathList;
 	}
 }
-
+// Goes back to the built-in interface, installs the default functions and sets the counters to zero.
 void StdInterfaceReset() // FUNCTION: SHH 0x10098a20
 {
 
@@ -442,7 +442,7 @@ void StdInterfaceReset() // FUNCTION: SHH 0x10098a20
 	IStandard->base.GetPathList = _GetPathList;
 }
 
-
+// Makes the whole engine library use another interface. It is not copied, so it must stay alive.
 void StdSetInterface(TIF_Standard* pSrc) // FUNCTION: SHH 0x10098ce0
 {
 	ASSERTMSG(pSrc != NULL, TString("Can't have NULL pointer"));
@@ -746,7 +746,7 @@ static const unsigned char S[][4] =
 
 
 
-
+// Mixes one block of 64 bytes into the running MD4 state.
 static void Permute(unsigned long* ABCD, const unsigned char* block) // FUNCTION: SHH 0x10099080 static STD_UNIQUEID_MD4::Permute
 {
 	int round;
@@ -865,7 +865,7 @@ static void Permute(unsigned long* ABCD, const unsigned char* block) // FUNCTION
 
 
 
-
+// Calculates the MD4 hash of len bytes and writes its 16 bytes to dst. Returns dst.
 unsigned char* md4Sum(unsigned char* dst, const unsigned char* src, const unsigned long len) // FUNCTION: SHH 0x10099300
 {
 	unsigned char block[64];
@@ -1217,7 +1217,7 @@ static const unsigned long T[][16] =
 
 
 
-
+// Mixes one block of 64 bytes into the running MD5 state.
 static void Permute(unsigned long* ABCD, const unsigned char* block) // FUNCTION: SHH 0x100994e0 static STD_UNIQUEID_MD5::Permute
 {
 	int round;
@@ -1321,7 +1321,7 @@ static void Permute(unsigned long* ABCD, const unsigned char* block) // FUNCTION
 
 
 
-
+// State of an MD5 calculation whose input arrives in several pieces.
 struct md5Ctx {
 	unsigned long len; /* +0x000 */
 	unsigned long ABCD[4]; /* +0x004 */
@@ -1335,7 +1335,7 @@ struct md5Ctx {
 
 
 
-
+// Prepares the state for a new MD5 calculation. Returns ctx.
 md5Ctx* md5InitCtx(md5Ctx* ctx) // FUNCTION: SHH 0x10099780
 {
 	ctx->len = 0;
@@ -1373,7 +1373,7 @@ md5Ctx* md5InitCtx(md5Ctx* ctx) // FUNCTION: SHH 0x10099780
 
 
 
-
+// Adds len bytes to an MD5 calculation. Can be called any number of times. Returns ctx.
 md5Ctx* md5SumCtx(md5Ctx* ctx, const unsigned char* src, const unsigned long len) // FUNCTION: SHH 0x100997c0
 {
 	unsigned long i;
@@ -1418,8 +1418,8 @@ md5Ctx* md5SumCtx(md5Ctx* ctx, const unsigned char* src, const unsigned long len
 
 
 
-
-
+// Finishes an MD5 calculation and writes the 16 bytes of the hash to dst. The state must be prepared again
+// before it is used for another hash.
 md5Ctx* md5CloseCtx(md5Ctx* ctx, unsigned char* dst) // FUNCTION: SHH 0x10099840
 {
 	int i;
@@ -1507,7 +1507,7 @@ md5Ctx* md5CloseCtx(md5Ctx* ctx, unsigned char* dst) // FUNCTION: SHH 0x10099840
 
 
 
-
+// Calculates the MD5 hash of len bytes in one step and writes its 16 bytes to dst. Returns dst.
 unsigned char* md5Sum(unsigned char* dst, const unsigned char* src, const unsigned long len) // FUNCTION: SHH 0x10099990
 {
 	md5Ctx ctx[1];
@@ -1536,8 +1536,8 @@ unsigned char* md5Sum(unsigned char* dst, const unsigned char* src, const unsign
 
 
 
-
-
+// Returns a 32-bit ID for a text, made from its MD4 hash. The same text always gives the same ID; upper and
+// lower case differ.
 unsigned int StdCreateUniqueId(const char* szInput) // FUNCTION: SHH 0x10099dc0
 {
 	return StdCreateUniqueId((const unsigned char*)szInput, (int)strlen(szInput));

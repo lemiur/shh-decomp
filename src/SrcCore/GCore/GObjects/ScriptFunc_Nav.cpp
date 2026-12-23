@@ -27,7 +27,7 @@
 
 
 
-
+// Returns the horizontal normal of the wall the character last bumped into.
 const TVector& scripting::TScriptCharacter::Nav_HitWallNormal() // FUNCTION: SHH 0x105c8740
 {
 	return m_scriptData->hitWallNormal;
@@ -40,7 +40,7 @@ const TVector& scripting::TScriptCharacter::Nav_HitWallNormal() // FUNCTION: SHH
 
 
 
-
+// Returns the script name of the object that is the character's parent in the hierarchy, or NULL.
 const char* scripting::TScriptCharacter::Nav_ParentType() // FUNCTION: SHH 0x105c8760
 {
 	IObject* pParent = m_owner->Hier_GetParent();
@@ -64,14 +64,14 @@ const char* scripting::TScriptCharacter::Nav_ParentType() // FUNCTION: SHH 0x105
 
 
 
-
+// Returns true if the character is marked as slipping. Nothing in the character physics sets that mark.
 bool scripting::TScriptCharacter::Nav_IsSlipping() // FUNCTION: SHH 0x105c87b0
 {
 	enum { NAV_SLIPPING = 0x80 };
 	return (m_scriptData->flags & NAV_SLIPPING) != 0;
 }
 
-
+// Returns the direction of the slope the character slips on. Nothing sets this vector.
 const TVector& scripting::TScriptCharacter::Nav_SlipDirNormal() // FUNCTION: SHH 0x105c87d0
 {
 	return m_scriptData->slipDirNormal;
@@ -82,14 +82,14 @@ const TVector& scripting::TScriptCharacter::Nav_SlipDirNormal() // FUNCTION: SHH
 
 
 
-
+// Returns true if the character has hit a wall since its script flags were last reset by the physics.
 bool scripting::TScriptCharacter::Nav_HitWall() // FUNCTION: SHH 0x105c87f0
 {
 	enum { NAV_HIT_WALL = 0x02 };
 	return (m_scriptData->flags & NAV_HIT_WALL) != 0;
 }
 
-
+// Returns the turn from the facing to the wall that was last hit, in degrees, positive to the right.
 float scripting::TScriptCharacter::Nav_HitWallAngle() // FUNCTION: SHH 0x105c8810
 {
 	return m_scriptData->hitWallAngle * static_cast<float>(180.0 / 3.14159265358979323846);
@@ -97,8 +97,8 @@ float scripting::TScriptCharacter::Nav_HitWallAngle() // FUNCTION: SHH 0x105c881
 
 
 
-
-
+// Returns true if moving in direction v would push the character into the wall it last hit, while it has hardly
+// moved since. With bFirst set, it must have hit the wall just now and the limits are stricter.
 bool scripting::TScriptCharacter::Nav_IsBlocked(const TVector& v, bool bFirst) // FUNCTION: SHH 0x105c8840
 {
 	enum { NAV_HIT_WALL = 0x02 };
@@ -129,8 +129,8 @@ bool scripting::TScriptCharacter::InFallingDeath() // FUNCTION: SHH 0x105c8990
 	return m_owner->m_bFallingDeath;
 }
 
-
-
+// Returns true if the character is touching an activation trigger it can use now. It does not activate the
+// trigger.
 bool scripting::TScriptCharacter::UseTrigger() // FUNCTION: SHH 0x105c89b0
 {
 
@@ -148,8 +148,8 @@ bool scripting::TScriptCharacter::UseTrigger() // FUNCTION: SHH 0x105c89b0
 }
 
 
-
-
+// Adds a rule for the sequence to play when the character is thrown against a wall. Temporary rules go in front
+// of the permanent ones and end with the current sequence. They are ignored if there is no permanent rule.
 void scripting::TScriptCharacter::WallSplat_DefineRule(scripting::TSequence* sequence, int tween, int skip, bool bUpperBody, bool bLowerBody, float angle, float fov, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory, float minVelocity, int m_fallMode, bool bTempRule, const char* pScript) // FUNCTION: SHH 0x105c8a50
 {
 	ASSERTMSG(bUpperBody || bLowerBody, TErrorString("You can't have Upper Body and Lower Body false for the WallSplat_DefineRule because that would be no splat."));
@@ -174,7 +174,7 @@ void scripting::TScriptCharacter::WallSplat_DefineRule(scripting::TSequence* seq
 	ASSERTMSG(m_scriptData->nav.dRule_WallSplat.Length()< MAX_WALL_SPLATS, TErrorString("There are %i wall splats defined for the character %s - which seems high and may be a script error. If you intended all these rules, please increase this warning level. If not, you may have intended these to be set as temporary rules, but didn't mark it that way. Discuss with Michel for questions.", MAX_WALL_SPLATS, m_owner->GetScriptName()));
 }
 
-
+// Removes wall splat rules with this sequence. Bug: skips the next rule; runs off the list if the last matches.
 void scripting::TScriptCharacter::WallSplat_RemoveRule(scripting::TSequence* seq) // FUNCTION: SHH 0x105c8d50
 {
 	TArray<TCharScript_Navigation::TRule_WallSplat>& rules = m_scriptData->nav.dRule_WallSplat;
@@ -198,7 +198,7 @@ void scripting::TScriptCharacter::WallSplat_RemoveRule(scripting::TSequence* seq
 
 
 
-
+// Returns true if a physics controller is moving the character.
 bool scripting::TScriptCharacter::Phys_IsActive() // FUNCTION: SHH 0x105c8de0
 {
 	return m_owner->m_pPhysicsControl != 0;

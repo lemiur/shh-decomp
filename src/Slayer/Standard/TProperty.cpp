@@ -12,7 +12,7 @@ enum
 	PROPERTY_READ_ONLY = 1, PROPERTY_WRITE_DEFAULT = 4, PROPERTY_NO_SERIALIZE = 0x100, MAX_SERIALIZE_STRING_LENGTH = 256,
 	PROPERTY_READ_ONLY_MASK = 0x0011, PROPERTY_STATIC = 0x8000
 };
-
+// Starts as an unnamed property at offset 0 that belongs to no property system.
 TProperty::TProperty() // FUNCTION: SHH 0x100c7840
 {
 
@@ -32,11 +32,11 @@ TProperty::TProperty() // FUNCTION: SHH 0x100c7840
 
 
 }
-
+// Does not unlink the property from its list; Unregister() does that when the last use is given up.
 TProperty::~TProperty() // FUNCTION: SHH 0x100c7b00
 {
 }
-
+// Returns the head of the linked list of properties that the owning property system keeps.
 TProperty* TProperty::GetFirstProperty() // FUNCTION: SHH 0x100c7b10
 {
 	return pPropertySystemOwner->GetFirstProperty();
@@ -44,12 +44,12 @@ TProperty* TProperty::GetFirstProperty() // FUNCTION: SHH 0x100c7b10
 
 
 
-
+// Replaces the head of the owning property system's linked list of properties.
 void TProperty::SetFirstProperty(TProperty* pProperty) // FUNCTION: SHH 0x100c7b20
 {
 	pPropertySystemOwner->SetFirstProperty(pProperty);
 }
-
+// Counts one more user of the property. The first one also puts it at the head of the owner's list.
 void TProperty::Register() // FUNCTION: SHH 0x100c7b30
 {
 	CRASH_TRACE();
@@ -108,7 +108,7 @@ bool TProperty::Unregister() // FUNCTION: SHH 0x100c7bf0
 
 
 }
-
+// Gives up one use of each property in the array, which deletes unused ones, and empties the array.
 void TProperty::UnregisterPropertyArray(TArray<TProperty*>& aPropertyArray) // FUNCTION: SHH 0x100c9a50
 {
 	CRASH_TRACE();
@@ -123,7 +123,7 @@ void TProperty::UnregisterPropertyArray(TArray<TProperty*>& aPropertyArray) // F
 
 	aPropertyArray.Clear();
 }
-
+// Finds the property that describes the field at the given byte offset, searching child groups on request.
 TProperty* TProperty::FindProperty(TArray<TProperty*>& aPropertyArray, int nOffset, bool bScanChildren) // FUNCTION: SHH 0x100c8f20
 {
 	CRASH_TRACE();
@@ -149,8 +149,8 @@ TProperty* TProperty::FindProperty(TArray<TProperty*>& aPropertyArray, int nOffs
 
 
 
-
-
+// Finds a property by its name, searching the children of each property on request. Returns null when there is
+// no match.
 TProperty* TProperty::FindProperty(TArray<TProperty*>& aPropertyArray, const char* pszDescription, bool bScanChildren) // FUNCTION: SHH 0x100c9020
 {
 	CRASH_TRACE();
@@ -177,7 +177,7 @@ TProperty* TProperty::FindProperty(TArray<TProperty*>& aPropertyArray, const cha
 
 
 
-
+// Sets the byte offset of the field, the name shown in the editor and the flags. A null name keeps the old one.
 void TProperty::Init(short _offset, const char* _pszDesc, unsigned short _flags) // FUNCTION: SHH 0x100c7d20
 {
 	if (_pszDesc)
@@ -188,7 +188,7 @@ void TProperty::Init(short _offset, const char* _pszDesc, unsigned short _flags)
 	flags = _flags;
 }
 
-
+// Copies the description of another property, but never its static flag, since the copy lives on the heap.
 void TProperty::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 0x100c7d50
 {
 	CRASH_TRACE();
@@ -204,7 +204,7 @@ void TProperty::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 0x100c
 
 
 }
-
+// Returns a registered heap copy of the property; Unregister() deletes it with its last use.
 TProperty* TProperty::DuplicateProperty() const // FUNCTION: SHH 0x100c7e30
 {
 	CRASH_TRACE();
@@ -214,7 +214,7 @@ TProperty* TProperty::DuplicateProperty() const // FUNCTION: SHH 0x100c7e30
 	return pProperty;
 }
 
-
+// Returns the help text that was set with SetHelpText(), or an empty string.
 const char* TProperty::GetHelpText() // FUNCTION: SHH 0x100c7ee0
 {
 
@@ -232,8 +232,8 @@ const char* TProperty::GetHelpText() // FUNCTION: SHH 0x100c7ee0
 
 
 
-
-
+// Returns true when both properties describe the same field: same owner, type, offset, flags and item limit,
+// and the same name if bCompareDesc is set. It compares the descriptions, not the values.
 bool TProperty::Equals(const TProperty* pProperty, bool bCompareDesc) const // FUNCTION: SHH 0x100c7f00
 {
 	CRASH_TRACE();
@@ -285,12 +285,12 @@ void TProperty::SetToDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefau
 
 
 
-
+// A plain property has no children. Properties that contain others override this to return their list.
 TArray<TProperty *>* TProperty::GetChildren() // FUNCTION: SHH 0x100c8220
 {
 	return 0;
 }
-
+// Compares two property values, lists item by item. Without default data only the same address is equal.
 bool TProperty::IsEqual(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c8230
 {
 	CRASH_TRACE();
@@ -328,7 +328,7 @@ bool TProperty::IsEqual(void* aPropertyDataPtr, TProperty* pProperty2, void* aPr
 
 	return bEqual;
 }
-
+// Compares two single values by writing both to memory files and comparing the bytes.
 bool TProperty::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c83f0
 {
 	CRASH_TRACE();
@@ -372,8 +372,8 @@ bool TProperty::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void*
 
 
 
-
-
+// Returns true when the value equals its default. The owning property system can also claim the property as a
+// default, but the base version never does.
 bool TProperty::IsSameAsDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c8650
 {
 	CRASH_TRACE();
@@ -383,12 +383,12 @@ bool TProperty::IsSameAsDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDe
 	return pPropertySystemOwner->IsDefaultTemplateProperty(this);
 }
 
-
+// Describes the item limit of a list property for the user; empty for a property that is not a list.
 TString TProperty::GetConstraintsString() const // FUNCTION: SHH 0x100c8760
 {
 	return maxItem ? TString("(max items: %d)", maxItem) : TString();
 }
-
+// Reads or writes the value and leaves the property's name in the crash trace while it does so.
 void TProperty::SerializeProperty(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c8850
 {
 	CRASH_TRACE();
@@ -404,7 +404,7 @@ void TProperty::ConstrainProperty(void* aPropertyDataPtr, short nArrayIndex) // 
 
 
 
-
+// Adds a copy of each of the given properties to the group's children.
 void TProperty_GroupInterface::SetConstraints(const TArray<TProperty *>& aPropertyArray) // FUNCTION: SHH 0x100c9ca0
 {
 	int nCount = aPropertyArray.Length();
@@ -412,7 +412,7 @@ void TProperty_GroupInterface::SetConstraints(const TArray<TProperty *>& aProper
 	for (int i = 0; i < nCount; ++i)
 		dChild.Add(aPropertyArray[i]->DuplicateProperty());
 }
-
+// Also copies the children of the source group and whether the group deletes its children.
 void TProperty_GroupInterface::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 0x100c8a30
 {
 	TProperty::InitProperty(pProperty);
@@ -420,27 +420,27 @@ void TProperty_GroupInterface::InitProperty(const TProperty* pProperty) // FUNCT
 	SetConstraints(static_cast<const TProperty_GroupInterface*>(pProperty)->dChild);
 	m_bDestroyChildren = static_cast<const TProperty_GroupInterface*>(pProperty)->m_bDestroyChildren;
 }
-
+// Returns how many children apply to the item. In a plain group that is all of them.
 int TProperty_GroupInterface::GetValidChildCount(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100c8e10
 {
 	return dChild.Length();
 }
-
+// In a plain group every child applies; filter groups override this to pick children by the filter value.
 bool TProperty_GroupInterface::IsChildValid(int nIndex, void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100c8a70
 {
 	return true;
 }
-
+// Returns the list of child properties, which the group keeps.
 TArray<TProperty *>* TProperty_GroupInterface::GetChildren() // FUNCTION: SHH 0x100c8a80
 {
 	return &dChild;
 }
-
+// Returns the number of properties in the group as text, since a group has no value of its own.
 TString TProperty_GroupInterface::GetString(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x100c8a90
 {
 	return TString("%d Properties", GetValidChildCount(aPropertyDataPtr, nArrayIndex));
 }
-
+// Compares the children one by one. A filter group whose valid children don't start at index 0 never matches.
 bool TProperty_GroupInterface::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void* aPropertyDataPtr2, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c9130
 {
 	bool bReturn = false;
@@ -481,7 +481,7 @@ bool TProperty_GroupInterface::IsEqualItem(void* aPropertyDataPtr, TProperty* pP
 
 	return bReturn;
 }
-
+// Forwards the reference link update to the valid children of each item in the group.
 void TProperty_GroupInterface::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // FUNCTION: SHH 0x100c9300
 {
 	int nItem = 0;
@@ -517,7 +517,7 @@ bool TProperty_GroupInterface::IsRef(void* const aPropertyDataPtr, unsigned char
 	return bRef;
 }
 
-
+// Has the valid children of each item replace their references to the old object with the new one.
 void TProperty_GroupInterface::UpdateRef(void* const aPropertyDataPtr, unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // FUNCTION: SHH 0x100c9540
 {
 	int nItem = 0;
@@ -638,7 +638,7 @@ void TProperty_GroupInterface::ConstrainItem(void* aPropertyDataPtr) // FUNCTION
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x100c8de0 ??_GTProperty@@UAEPAXI@Z
 // FUNCTION: SHH 0x100c98d0 ??_G?$TArray@PAUTProperty@@@@UAEPAXI@Z
-
+// Sets the help text and returns the property for chaining. The text is not copied, so it must stay alive.
 TProperty* TProperty::SetHelpText(const char* pHelpText) // FUNCTION: SHH 0x100c7ef0
 {
 	pszHelpText = pHelpText;
@@ -650,19 +650,19 @@ TProperty* TProperty::SetHelpText(const char* pHelpText) // FUNCTION: SHH 0x100c
 
 
 
-
+// Does nothing; only list properties can remove items.
 inline void TProperty::RemoveItem(void* const, short) {} // FUNCTION: SHH 0x100c7a90
-
+// Returns the address of this property's field inside the given object.
 inline void* TProperty::GetPropertyDataPtr(void* const aPropertyDataPtr) const // FUNCTION: SHH 0x100c7aa0
 {
 	return static_cast<char*>(aPropertyDataPtr) + offset;
 }
-
+// Returns true when the property is read-only, either everywhere or only in the editor.
 inline bool TProperty::IsPropertyReadOnly() // FUNCTION: SHH 0x100c7ab0
 {
 	return (flags & PROPERTY_READ_ONLY_MASK) ? true : false;
 }
-
+// A plain property holds no references to other objects, so this and the next three have nothing to do.
 inline void TProperty::UpdateRefLinks(void* const, THash<unsigned char*>&, int) {} // FUNCTION: SHH 0x100c7ac0
 inline bool TProperty::IsRef(void* const, unsigned char*, int) { return false; } // FUNCTION: SHH 0x100c7ad0
 inline void TProperty::UpdateRef(void* const, unsigned char*, unsigned char*, int) {} // FUNCTION: SHH 0x100c7ae0

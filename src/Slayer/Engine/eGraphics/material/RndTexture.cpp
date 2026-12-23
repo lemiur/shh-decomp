@@ -64,7 +64,7 @@ void* TRndTexture::Resource_Load(TArchive& archive, int archiveLength, const TFi
 	return pTexture;
 }
 
-
+// Resource callback: deletes a texture that Resource_Load() created.
 void TRndTexture::Resource_Unload(void* pData) // FUNCTION: SHH 0x110688c0
 {
 	if (pData)
@@ -72,7 +72,7 @@ void TRndTexture::Resource_Unload(void* pData) // FUNCTION: SHH 0x110688c0
 		delete static_cast<TRndTexture*>(pData);
 	}
 }
-
+// Writes size, mip count or format (iter 1 to 4) as text and returns its label, or 0 when there is no more.
 const char* TRndTexture::Resource_Stat(void* pData, int bytes, int iter, char* output) // FUNCTION: SHH 0x11068900
 {
 	TRndTexture* pTexture = static_cast<TRndTexture*>(pData);
@@ -101,7 +101,7 @@ const char* TRndTexture::Resource_Stat(void* pData, int bytes, int iter, char* o
 	}
 	return 0;
 }
-
+// Not supported on this platform: asserts and returns false.
 bool TRndTexture::LoadFromFileMemoryBlock(void* pFileMemoryBlock, unsigned int memBlockSize) // FUNCTION: SHH 0x11068a10
 {
 
@@ -128,14 +128,14 @@ bool TRndTexture::LoadFromFileMemoryBlock(void* pFileMemoryBlock, unsigned int m
 
 }
 
-
+// Loads a .syt texture from an archive. Returns whether the image data could be loaded.
 bool TRndTexture::LoadFromArchive(TArchiveReadFile& archive) // FUNCTION: SHH 0x11068ab0
 {
 	return LoadFromArchivePrivate(archive, false);
 }
 
-
-
+// Reads the header, the filter settings and all frames of a .syt texture. An invalid header triggers an assert
+// but does not stop the loading. Returns whether the image data could be loaded.
 bool TRndTexture::LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadingFromFileMemoryBlock) // FUNCTION: SHH 0x11068ad0
 {
 	ASSERT((bReadingFromFileMemoryBlock == FALSE && m_pFileMemoryBlock == NULL) || (bReadingFromFileMemoryBlock == TRUE && m_pFileMemoryBlock != NULL));
@@ -263,8 +263,8 @@ bool TRndTexture::LoadFromArchivePrivate(TArchiveReadFile& archive, bool bReadin
 
 
 
-
-
+// Loads a texture by its asset name, given without path and extension; the asset directory supplies the path of
+// the .syt file. Returns false when the directory does not know the name or the data cannot be loaded.
 bool TRndTexture::LoadFromFilename(const char* filename) // FUNCTION: SHH 0x11069230
 {
 	bool bSuccess = false;
@@ -337,8 +337,8 @@ bool TRndTexture::LoadFromFilename(const char* filename) // FUNCTION: SHH 0x1106
 
 
 
-
-
+// Returns the texture with the given asset name, given without extension. With the resource manager in use, the
+// texture is shared and locked. A missing texture gives a warning and is replaced by "__missingTexture".
 TResource<TRndTexture> TRndTexture::CreateFromAsset(const char* assetName) // FUNCTION: SHH 0x110695a0
 {
 	TResource<TRndTexture> pNewTexture;
@@ -416,9 +416,9 @@ TResource<TRndTexture> TRndTexture::CreateFromAsset(const char* assetName) // FU
 
 
 
-
-
-
+// Creates a texture that the caller owns. A .tga file is read from the given path; for any other name only the
+// base name counts, and it is looked up as a .syt asset. A missing texture gives a warning and is replaced by
+// "__missingTexture".
 TRndTexture* TRndTexture::CreateFromFile(const char* filename) // FUNCTION: SHH 0x110699c0
 {
 	TRndTexture* pNewTexture = new TRndTexture;
@@ -451,7 +451,7 @@ TRndTexture* TRndTexture::CreateFromFile(const char* filename) // FUNCTION: SHH 
 
 
 
-
+// Resource callback for the end of a map: rewinds an animated texture to its first frame.
 void TRndTexture::Resource_MapUnload(void* pData) // FUNCTION: SHH 0x11069b90
 {
 	if (!pData)

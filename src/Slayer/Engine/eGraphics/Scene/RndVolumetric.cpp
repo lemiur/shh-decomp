@@ -18,8 +18,8 @@ static TRndVtxFormat* s_pVolumetricVtxFormat; // GLOBAL: SHH 0x11e0da7c
 
 
 
-
-
+// Starts as a white fog volume with a range and density scale of 1000, which is never culled by the camera. The
+// shape and the density clamp are not set until the volume is loaded.
 TRndVolumetric::TRndVolumetric() : m_shineDirection(0.0f, 0.0f, 1.0f) // FUNCTION: SHH 0x110feac0
 {
 	TRndConvexHull(); // R36: The original constructs and discards a temporary base object here.
@@ -43,7 +43,7 @@ TRndVolumetric::TRndVolumetric() : m_shineDirection(0.0f, 0.0f, 1.0f) // FUNCTIO
 
 
 
-
+// Marks the render geometry for deletion.
 TRndVolumetric::~TRndVolumetric() // FUNCTION: SHH 0x110fecc0
 {
 	m_pIMMGeometry->MarkForDeletion();
@@ -51,7 +51,7 @@ TRndVolumetric::~TRndVolumetric() // FUNCTION: SHH 0x110fecc0
 }
 
 
-
+// Frees the vertex format that all volumes share. It is created again when the next volume is built.
 void TRndVolumetric::OnMapUnload() // FUNCTION: SHH 0x110fed60
 {
 	if (s_pVolumetricVtxFormat)
@@ -68,7 +68,7 @@ void TRndVolumetric::OnMapUnload() // FUNCTION: SHH 0x110fed60
 
 
 
-
+// Computes the bounding box and sphere from the corner points of the hull.
 void TRndVolumetric::ConstructBoundingPrimitives() // FUNCTION: SHH 0x110fed90
 {
 	TBoundBox boundBox;
@@ -84,7 +84,7 @@ void TRndVolumetric::ConstructBoundingPrimitives() // FUNCTION: SHH 0x110fed90
 }
 
 
-
+// Does nothing: volumes need no synchronization between threads.
 void TRndVolumetric::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110fef00
 {
 }
@@ -115,8 +115,8 @@ void TRndVolumetric::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110fef00
 
 
 
-
-
+// Builds the geometry to draw from the hull's points, and updates the bounds. The shine direction becomes the
+// direction from the light's origin to the point farthest from it.
 void TRndVolumetric::ConstructIMMGeometry() // FUNCTION: SHH 0x110fef10
 {
 	if (!s_pVolumetricVtxFormat)
@@ -209,7 +209,7 @@ void TRndVolumetric::ConstructIMMGeometry() // FUNCTION: SHH 0x110fef10
 
 
 
-
+// Draws the volume's geometry with the volume's world transform; warns if the geometry was never built.
 void TRndVolumetric::Render() // FUNCTION: SHH 0x110ff1a0
 {
 	if (m_pIMMGeometry)
@@ -232,21 +232,21 @@ void TRndVolumetric::Render() // FUNCTION: SHH 0x110ff1a0
 
 
 
-
+// Selects the volume's world matrix for the draw calls that follow.
 void TRndVolumetric::PrepareRender() // FUNCTION: SHH 0x110ff290
 {
 	TRndCameraState::SetWorldMtx(m_worldTransform);
 }
 
 
-
+// Builds the geometry to draw. LoadFromArchive() already does this for a volume that comes from a file.
 void TRndVolumetric::Construct() // FUNCTION: SHH 0x110ff300
 {
 	ConstructIMMGeometry();
 }
 
-
-
+// Reads the hull, origin, color, density and attenuation, then builds the geometry to draw. Older files have no
+// depth complexity, so it keeps its default.
 void TRndVolumetric::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110ff320
 {
 	TRndConvexHull::LoadFromArchive(archive);

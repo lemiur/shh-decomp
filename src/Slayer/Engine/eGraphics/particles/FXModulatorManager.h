@@ -49,7 +49,7 @@ struct TFXModulatorManager
 	static void* ResourceSerialize(TArchive&);
 	static void Setup();
 };
-
+// The modulators in use: built-in functions first, then custom curves, with their flags and the last error.
 struct TFXModulatorManagerPersistent
 {
 	TFXModulatorManagerPersistent();
@@ -102,7 +102,7 @@ struct TFXModulatorManagerPersistent
 
 
 
-
+// Returns the modulator in a slot, or null if the slot is empty.
 inline TModulator* TFXModulatorManager::GetModulatorByIndex(int index) // FUNCTION: SHH 0x11009ba0
 {
 	ASSERTMSG((index >= 0) && (index < MODULATOR_SIZE), TString("TModulatorManager::GetModulatorByIndex(%d) out of bounds", index));

@@ -33,12 +33,12 @@
 
 
 
-
+// Starts without a disturbance to investigate.
 TAIGoalInvestigate::TAIGoalInvestigate() : m_hTarget(0) // FUNCTION: SHH 0x106876b0
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalInvestigate::~TAIGoalInvestigate() // FUNCTION: SHH 0x106876e0
 {
 
@@ -51,12 +51,12 @@ TAIGoalInvestigate::~TAIGoalInvestigate() // FUNCTION: SHH 0x106876e0
 
 
 
-
+// Does nothing: there is no state to save.
 void TAIGoalInvestigate::Save() // FUNCTION: SHH 0x10687700
 {
 
 }
-
+// Does nothing: there is no state to load.
 void TAIGoalInvestigate::Load() // FUNCTION: SHH 0x10687710
 {
 
@@ -69,7 +69,7 @@ void TAIGoalInvestigate::Load() // FUNCTION: SHH 0x10687710
 
 
 
-
+// Relevant while the AI's target is a disturbance, such as a noise.
 void TAIGoalInvestigate::CalculateGoalRelevance() // FUNCTION: SHH 0x10687720
 {
 
@@ -91,8 +91,8 @@ void TAIGoalInvestigate::CalculateGoalRelevance() // FUNCTION: SHH 0x10687720
 
 
 
-
-
+// Asks for a new plan if the AI has a new target, or if the disturbance has moved by more than twice the
+// character's radius since the goal started.
 bool TAIGoalInvestigate::ReplanRequired() // FUNCTION: SHH 0x10687780
 {
 
@@ -135,7 +135,7 @@ bool TAIGoalInvestigate::ReplanRequired() // FUNCTION: SHH 0x10687780
 
 
 
-
+// Remembers the disturbance and where it is, to notice later if it moves.
 void TAIGoalInvestigate::ActivateGoal() // FUNCTION: SHH 0x10687a80
 {
 	Parent::ActivateGoal();
@@ -167,7 +167,7 @@ void TAIGoalInvestigate::ActivateGoal() // FUNCTION: SHH 0x10687a80
 
 
 
-
+// Forgets the disturbance.
 void TAIGoalInvestigate::DeactivateGoal() // FUNCTION: SHH 0x10687c00
 {
 	Parent::DeactivateGoal();
@@ -182,7 +182,7 @@ void TAIGoalInvestigate::DeactivateGoal() // FUNCTION: SHH 0x10687c00
 
 
 
-
+// The goal is reached when the AI has surveyed the area.
 void TAIGoalInvestigate::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10687c20
 {
 	TAI* pAI = m_pAI;
@@ -195,7 +195,7 @@ void TAIGoalInvestigate::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTIO
 
 
 
-
+// Gives up on the disturbance if no plan can be made.
 void TAIGoalInvestigate::HandleBuildPlanFailure() // FUNCTION: SHH 0x10687c60
 {
 	m_fGoalRelevance = 0.0f;
@@ -210,7 +210,7 @@ void TAIGoalInvestigate::HandleBuildPlanFailure() // FUNCTION: SHH 0x10687c60
 
 
 
-
+// Resets the relevance and forgets the disturbance, which belongs to the old map.
 void TAIGoalInvestigate::OnMapUnload() // FUNCTION: SHH 0x10687c90
 {
 	Parent::OnMapUnload();

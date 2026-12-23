@@ -23,7 +23,7 @@
 #include "StdTime.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "VariableOperationNames.h"
-
+// Deletes the events of the cinematic.
 TCinEventTree::~TCinEventTree() // FUNCTION: SHH 0x10742820
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -32,7 +32,7 @@ TCinEventTree::~TCinEventTree() // FUNCTION: SHH 0x10742820
 }
 
 
-
+// Lets each event get ready for the cinematic.
 void TCinEventTree::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x107428e0
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -40,7 +40,7 @@ void TCinEventTree::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10
 }
 
 
-
+// Lets each event preload what it needs, such as meshes, materials and particle effects.
 void TCinEventTree::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10742940
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -48,7 +48,7 @@ void TCinEventTree::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: SHH 
 }
 
 
-
+// Lets each event finish its setup once the level is loaded.
 void TCinEventTree::InitInLevel(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x107429a0
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -56,7 +56,7 @@ void TCinEventTree::InitInLevel(IStreamedCinematicManager* pCine) // FUNCTION: S
 }
 
 
-
+// Passes a tick of the cinematic on to every event.
 void TCinEventTree::FrameTick(int tick, IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10742a00
 {
 	for (int i = 0; i < m_events.Length(); ++i)
@@ -66,15 +66,15 @@ void TCinEventTree::FrameTick(int tick, IStreamedCinematicManager* pCine) // FUN
 }
 
 
-
+// Tells every event that the cinematic starts to play.
 void TCinEventTree::Event_StartPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10742a70
 {
 	for (int i = 0; i < m_events.Length(); ++i)
 		m_events[i]->Event_StartPlaying(pCine);
 }
 
-
-
+// Tells every event that the cinematic stops. Also fires the events marked "TriggerAtExit", unless the map is
+// unloading.
 void TCinEventTree::Event_StopPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10742ad0
 {
 	for (int iEvent = 0, nEvents = m_events.Length(); iEvent < nEvents; ++iEvent)
@@ -125,8 +125,8 @@ void TCinEventTree::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION:
 	formatter.XML_ElementInstanceList(TCinEventController(), m_events, INT_MAX);
 }
 
-
-
+// Loads the events of a cinematic from an XML file. Returns null if that fails; otherwise the caller owns the
+// tree. Unlike character events, the trees are not cached.
 TCinEventTree* TCinEventTreeSerializer::Lock(const TFileName& resource) // FUNCTION: SHH 0x10742ba0
 {
 	TCinEventTree* pTree = new TCinEventTree;
@@ -140,8 +140,8 @@ TCinEventTree* TCinEventTreeSerializer::Lock(const TFileName& resource) // FUNCT
 }
 
 
-
-
+// Creates the event manager of a cinematic from an event file, or returns null when the file can't be loaded.
+// Preloads the events while the game is precaching or in the editor.
 TCinEventManager* TCinEventManager::Create(const TFileName& resource, IStreamedCinematicManager* pParent) // FUNCTION: SHH 0x10742c80
 {
 	Mem_PushCategory("CinEventSystem", MEMORYGROUP_PROGRAMMING);
@@ -165,14 +165,14 @@ TCinEventManager* TCinEventManager::Create(const TFileName& resource, IStreamedC
 
 
 
-
+// Takes over the event tree; the destructor deletes it.
 TCinEventManager::TCinEventManager(TCinEventTree* pEventTree, IStreamedCinematicManager* pParent) // FUNCTION: SHH 0x10742d80
 	: m_elapsed(0.0f), m_lastTick(-1), m_pEventTree(pEventTree), m_pParent(pParent)
 {}
 
 
 
-
+// Deletes the event tree.
 TCinEventManager::~TCinEventManager() // FUNCTION: SHH 0x10742dc0
 {
 	if (m_pEventTree)
@@ -184,21 +184,21 @@ TCinEventManager::~TCinEventManager() // FUNCTION: SHH 0x10742dc0
 
 
 
-
+// Gets the events ready for the cinematic.
 void TCinEventManager::Init() // FUNCTION: SHH 0x10742e10
 { m_pEventTree->Init(m_pParent); }
 
 
 
 
-
+// Finishes the setup of the events once the level is loaded.
 void TCinEventManager::InitInLevel() // FUNCTION: SHH 0x10742e30
 { m_pEventTree->InitInLevel(m_pParent); }
 
 
 
-
-
+// Advances the event time and sends every tick that has passed to the events, so none is skipped in a slow
+// frame.
 void TCinEventManager::Tick(float elapsed) // FUNCTION: SHH 0x10742e50
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "CinEventManager");
@@ -215,7 +215,7 @@ void TCinEventManager::Tick(float elapsed) // FUNCTION: SHH 0x10742e50
 }
 
 
-
+// Starts the events, and runs the script "CinematicStart" on the player.
 void TCinEventManager::Event_StartPlaying() // FUNCTION: SHH 0x10742f10
 {
 	m_pEventTree->Event_StartPlaying(m_pParent);
@@ -228,7 +228,7 @@ void TCinEventManager::Event_StartPlaying() // FUNCTION: SHH 0x10742f10
 }
 
 
-
+// Stops the events, rewinds to the start, and runs the script "CinematicStop" on the player.
 void TCinEventManager::Event_StopPlaying() // FUNCTION: SHH 0x10742fb0
 {
 	m_pEventTree->Event_StopPlaying(m_pParent);
@@ -243,7 +243,7 @@ void TCinEventManager::Event_StopPlaying() // FUNCTION: SHH 0x10742fb0
 }
 
 
-
+// Rewinds to the start, so that the events fire again in the next loop.
 void TCinEventManager::OnLoopBackToBeginning() // FUNCTION: SHH 0x10743070
 {
 
@@ -286,12 +286,12 @@ void TCinEventManager::OnLoopBackToBeginning() // FUNCTION: SHH 0x10743070
 
 
 
-
+// Defaults to an event that doesn't fire when the cinematic stops.
 TCinEventNode::TCinEventNode() : m_TriggerAtExit(false) // FUNCTION: SHH 0x107430a0
 {}
 
 
-
+// Reads or writes whether the event also fires when the cinematic stops.
 void TCinEventNode::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x107430d0 // Needs the original XML formatter expansion and property call sequence.
 { formatter.XML_Attr("TriggerAtExit", m_TriggerAtExit); }
 

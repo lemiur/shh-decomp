@@ -38,7 +38,7 @@ static unsigned long s_mainThreadID;
 static TStatisticsManager s_instance[2];
 
 
-
+// Returns 0 on the main thread and 1 on every other thread; the two have separate statistics.
 inline unsigned int GetStatisticsIndex()
 {
 	return s_mainThreadID != Threading_GetCurrentThreadId();
@@ -49,7 +49,7 @@ inline unsigned int GetStatisticsIndex()
 
 
 
-
+// Starts without any statistics. The thread that creates this object counts as the main thread.
 TStatisticsManager::TStatisticsManager() // FUNCTION: SHH 0x10099df0
 {
 	MemSet(m_dList, 0, sizeof(m_dList));
@@ -149,7 +149,7 @@ TStatisticsManager::TStatisticsNode* TStatisticsManager::Increment(TStatisticsMa
 
 	return pNode;
 }
-
+// Adds the main thread's values to the calling thread's. On the main thread itself it can loop forever.
 void TStatisticsManager::MergeRenderThreadStatistics() // FUNCTION: SHH 0x1009a250
 {
 
@@ -169,7 +169,7 @@ void TStatisticsManager::MergeRenderThreadStatistics() // FUNCTION: SHH 0x1009a2
 
 
 }
-
+// Returns the first statistic of a category for the calling thread, or null; pNext leads to the others.
 const TStatisticsManager::TStatisticsNode* TStatisticsManager::Query(EStatCategory category) // FUNCTION: SHH 0x1009a2b0
 {
 	TStatisticsManager& statInstance = s_instance[GetStatisticsIndex()];

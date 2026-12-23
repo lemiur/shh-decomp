@@ -111,7 +111,7 @@ inline bool TRndConvexHull::ComputePlane(const int index, const TVector& v1, con
 
 	return plane.n.LengthSquared() != 0.0f;
 }
-
+// Sets the hull's name, taken from its portal; the text is not copied.
 inline void TRndPortalHull::SetName(const char* pName) { m_pName = pName; }
 enum { PORTAL_HULL_HAS_PLANES = 1, PORTAL_HULL_PARALLEL = 8 };
 union TRndIntFloat
@@ -154,7 +154,7 @@ void TRndPortalAgent::InitStatics() // FUNCTION: SHH 0x1110dc40
 	++s_refCounter;
 }
 
-
+// Frees the sector list, link pools and hull stacks when the last portal agent goes away.
 void TRndPortalAgent::DestroyStatics() // FUNCTION: SHH 0x1110de50
 {
 	ASSERT(s_refCounter);
@@ -180,7 +180,7 @@ void TRndPortalAgent::DestroyStatics() // FUNCTION: SHH 0x1110de50
 }
 
 
-
+// Allocates the two big stacks of planes and vertices that all portal hulls take their storage from.
 void TRndPortalHull::Init() // FUNCTION: SHH 0x1110df40
 {
 	s_pPlaneStackBase = new TPlane[NUM_PORTAL_PLANES];
@@ -189,14 +189,14 @@ void TRndPortalHull::Init() // FUNCTION: SHH 0x1110df40
 
 }
 
-
+// Frees the shared plane and vertex stacks.
 void TRndPortalHull::Destroy() // FUNCTION: SHH 0x1110e020
 {
 	delete[] s_pPlaneStackBase;
 	delete[] s_pPositionStackBase;
 }
 
-
+// Marks a sector as seen. With impostors on, hides the sectors it replaces, or itself if the eye is in one.
 inline void TRndPortalHull::KnockOutImpostoredSectors(TRndSector* pSector, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111f0a0
 {
 
@@ -235,7 +235,7 @@ inline void TRndPortalHull::KnockOutImpostoredSectors(TRndSector* pSector, unsig
 	}
 }
 
-
+// Sets up an empty hull for the view into some sectors, with storage from the shared stacks.
 inline void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, const unsigned int numPlanes, const unsigned int numPositions, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111efd0
 {
 	m_hull.InitPlanesAndVertices(numPlanes, s_pPlaneStack, numPositions, s_pPositionStack);
@@ -254,7 +254,7 @@ inline void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSe
 
 }
 
-
+// Sets up the view into some sectors as a copy of the given hull; the vertices are shared, not copied.
 inline void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x1111ee80
 {
 
@@ -275,7 +275,7 @@ inline void TRndPortalHull::Init(TRndSector** ppSector, const unsigned int numSe
 
 }
 
-
+// Opens or closes the portal. A change also flags the sunlight visibility as out of date.
 void TRndPortal::SetActive(const bool isActive) // FUNCTION: SHH 0x1110e060
 {
 	const bool oldActive = m_bIsEnabled[0];
@@ -293,9 +293,9 @@ void TRndPortal::SetActive(const bool isActive) // FUNCTION: SHH 0x1110e060
 
 }
 
-
-
-
+// Sets up the hull stacks and eight output lists. Dynamic and static renderables get separate lists, all
+// volumetrics share one, and meshes, geometry, sectors and worlds get none of their own. The first agent also
+// creates the shared static data.
 TRndPortalAgent::TRndPortalAgent() // FUNCTION: SHH 0x1110e0a0
 {
 	InitLists(1, RND_PORTALLIST_MAX, 1);
@@ -344,7 +344,7 @@ TRndPortalAgent::TRndPortalAgent() // FUNCTION: SHH 0x1110e0a0
 
 }
 
-
+// Frees the hull stacks and gives up this agent's share of the static data.
 TRndPortalAgent::~TRndPortalAgent() // FUNCTION: SHH 0x1110e3e0
 {
 	delete[] m_pHullStack;
@@ -354,7 +354,7 @@ TRndPortalAgent::~TRndPortalAgent() // FUNCTION: SHH 0x1110e3e0
 
 }
 
-
+// Clears the temporary visibility flags of all sectors and portals. bClearStack also empties the hull storage.
 inline void TRndPortalAgent::CleanHullStack(bool bClearStack) // FUNCTION: SHH 0x1111eb80
 {
 
@@ -398,7 +398,7 @@ inline void TRndPortalAgent::CleanHullStack(bool bClearStack) // FUNCTION: SHH 0
 	}
 }
 
-
+// Drops the light caches of all sectors; can also take a sector that is going away off the sector list.
 void TRndPortalAgent::FreeCachedSectorLight(TRndSector* pLightSector, bool bRemoveFromSectorList) // FUNCTION: SHH 0x1110e4a0
 {
 
@@ -549,10 +549,10 @@ void TRndPortalAgent::FreeCachedSectorLight(TRndSector* pLightSector, bool bRemo
 }
 
 
-
-
-
-
+// Works out which sectors a light reaches and links the light to each of them. A static light with a stored
+// object list uses that list; any other light starts from its own sectors and, if m_affectsSector is AUTOMATIC,
+// also looks through the portals. Links of static lights are kept between frames, links of movable lights only
+// last for this frame. Lights that are not real-time are skipped.
 void TRndPortalAgent::AssociateLightWithSectorsAndEnvironmentGeometry(TRndLight* pLight, TRndSector* pSector) // FUNCTION: SHH 0x1110ea50
 {
 	if (!pLight->IsRealTime())
@@ -801,7 +801,7 @@ void TRndPortalAgent::AssociateLightWithSectorsAndEnvironmentGeometry(TRndLight*
 	}
 }
 
-
+// Fits the sun around the world, then links the sector and scene lights to sectors, except exclusive ones.
 void TRndPortalAgent::GatherLights(const TVector& worldCentre, const float worldRadius) // FUNCTION: SHH 0x1110f640
 {
 	unsigned int sectorCnt = s_sectorCnt;
@@ -1011,8 +1011,8 @@ void TRndPortalAgent::GatherLights(const TVector& worldCentre, const float world
 	}
 }
 
-
-
+// Adds every visible scene object to the sectors it is in, so that it is only drawn where a sector can be seen.
+// Objects that don't use sectors go to the dummy sector, and hidden ones forget their sectors.
 void TRndPortalAgent::PutObjectsInSectors() // FUNCTION: SHH 0x11110470
 {
 	TRndLinkManager& dynamicsList = s_pDummyDynamicsSector->m_smRenderableList;
@@ -1140,7 +1140,7 @@ void TRndPortalAgent::PutObjectsInSectors() // FUNCTION: SHH 0x11110470
 
 }
 #include "../debugandprofile/RndDebug.h"
-
+// Adds a sector to this frame's sector or skybox list, tints its models and grows the world bounds.
 void TRndPortalAgent::CacheSector(TRndSector* pSector, TBoundBox& worldBound) // FUNCTION: SHH 0x11110820
 {
 	pSector->ClearSceneManagementFlags();
@@ -1293,7 +1293,7 @@ void TRndPortalAgent::PreCacheStatic() // FUNCTION: SHH 0x11110a40
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Adds the movable models of all sectors to the scene, then sorts every scene object into its sectors.
 void TRndPortalAgent::PreCacheDynamic() // FUNCTION: SHH 0x11111230
 {
 
@@ -1337,7 +1337,7 @@ void TRndPortalAgent::PreCacheDynamic() // FUNCTION: SHH 0x11111230
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Centres the skybox models on the camera and scales them to just fit inside the far clip distance.
 void TRndPortalAgent::ProcessSkyBox() // FUNCTION: SHH 0x11111370
 {
 	for (unsigned int i = 0; i < s_numSkyboxSectors; i++)
@@ -1377,7 +1377,7 @@ void TRndPortalAgent::ProcessSkyBox() // FUNCTION: SHH 0x11111370
 
 }
 
-
+// Drops the light caches of all sectors, so that every light is linked to its sectors again.
 void TRndPortalAgent::ResetLightAssociations() // FUNCTION: SHH 0x11111750
 {
 	for (unsigned int i = 0; i < s_sectorCnt; ++i)
@@ -1389,7 +1389,7 @@ void TRndPortalAgent::ResetLightAssociations() // FUNCTION: SHH 0x11111750
 
 }
 
-
+// Removes a light from all sectors that cached it and frees its cached list of static objects.
 void TRndPortalAgent::CleanLightCache(TRndLight* pLight) // FUNCTION: SHH 0x111117a0
 {
 
@@ -1473,13 +1473,13 @@ void TRndPortalAgent::CleanLightCache(TRndLight* pLight) // FUNCTION: SHH 0x1111
 		s_pSunLight = 0;
 }
 
-
+// Flags that a portal was opened or closed. UpdateGridProjectors() gets the flag but ignores it.
 void TRndPortalAgent::InvalidateSunlightVisibility() // FUNCTION: SHH 0x11111a00
 {
 	s_bCacheSunlightSectors = true;
 }
 
-
+// Splits the sun into projector lights around the camera and links each of them to its sectors.
 void TRndPortalAgent::CreateSunLight() // FUNCTION: SHH 0x11111a10
 {
 
@@ -1516,7 +1516,7 @@ void TRndPortalAgent::CreateSunLight() // FUNCTION: SHH 0x11111a10
 	}
 }
 
-
+// Starts a new level of hulls whose first hull is the given view into the given sectors.
 void TRndPortalAgent::PushHullStack(TRndSector** ppSector, const unsigned int numSectors, TRndConvexHull& hull, unsigned int sectorVisibilityFlags) // FUNCTION: SHH 0x11111b40
 {
 
@@ -1532,7 +1532,7 @@ void TRndPortalAgent::PushHullStack(TRndSector** ppSector, const unsigned int nu
 
 }
 
-
+// Drops the hulls and anti-portal hulls of the current level. Does nothing if the stack is empty.
 void TRndPortalAgent::PopHullStack() // FUNCTION: SHH 0x11111c70
 {
 	if (m_hullStackDepth)
@@ -1544,7 +1544,7 @@ void TRndPortalAgent::PopHullStack() // FUNCTION: SHH 0x11111c70
 
 }
 
-
+// Returns the current level's view hulls, first the one from PushHullStack(); hullCount gets their number.
 TRndPortalHull* TRndPortalAgent::GetHullBase(int& hullCount) // FUNCTION: SHH 0x11111ce0
 {
 	int start = m_hullIndexStack[m_hullStackDepth - 1].m_hullIndex + 1;
@@ -1554,7 +1554,7 @@ TRndPortalHull* TRndPortalAgent::GetHullBase(int& hullCount) // FUNCTION: SHH 0x
 
 }
 
-
+// Returns the current level's anti-portal hulls; hullCount gets their number.
 TRndPortalHull* TRndPortalAgent::GetAntiHullBase(int& hullCount) // FUNCTION: SHH 0x11111d30
 {
 	int start = m_hullIndexStack[m_hullStackDepth - 1].m_antiHullIndex + 1;
@@ -1564,7 +1564,7 @@ TRndPortalHull* TRndPortalAgent::GetAntiHullBase(int& hullCount) // FUNCTION: SH
 
 }
 
-
+// Builds the view volume seen through a clipped portal, or returns null if it is flat or the stack is full.
 TRndPortalHull* TRndPortalAgent::ConstructPortalHull(TRndPortal* pParentPortal, TVector* pInPoints, const int numInPoints, const TRndPortalHull& ourEyeHull, const TRndPortalCachedEyeData& eyeData) // FUNCTION: SHH 0x11111d80
 {
 
@@ -1769,7 +1769,7 @@ TRndPortalHull* TRndPortalAgent::ConstructPortalHull(TRndPortal* pParentPortal, 
 	return &hullElement;
 }
 
-
+// Builds the volume that an anti-portal hides from the eye. Null if it is flat or the stack is full.
 TRndPortalHull* TRndPortalAgent::ConstructAntiPortalHull(const TVector& eye, const float cosTheta, TVector* pInPoints, const int numInPoints, const TRndConvexHull& eyeHull, const bool isEnabled, const char* pName) // FUNCTION: SHH 0x11112a80
 {
 
@@ -1866,7 +1866,7 @@ TRndPortalHull* TRndPortalAgent::ConstructAntiPortalHull(const TVector& eye, con
 	return pHull;
 }
 
-
+// Adds a portal to the output list unless it is completely hidden behind the given anti-portal hull.
 inline int ClipPortal(TRndPortalHull& hullElement, unsigned int numPlanes, TRndPortalClone* pInPortal, TRndPortalClone**& ppOutPortals, int& outPortalCount) // FUNCTION: SHH 0x1111f300
 {
 	unsigned char clipCoherency = RND_PLANECACHE_UNKNOWN_PLANE;
@@ -1891,7 +1891,7 @@ inline int ClipPortal(TRndPortalHull& hullElement, unsigned int numPlanes, TRndP
 
 }
 
-
+// Drops portals that are closed, face away or are hidden by one anti-portal; returns how many are left.
 int TRndPortalAgent::ClipPortals(TRndPortalHull& hullElement, const TVector& camPos, TRndPortalClone*& pInPortal, int numPortals, TRndPortalClone**& ppOutPortals) // FUNCTION: SHH 0x11113110
 {
 
@@ -1921,7 +1921,7 @@ int TRndPortalAgent::ClipPortals(TRndPortalHull& hullElement, const TVector& cam
 	return outPortalCount;
 }
 
-
+// Builds a view hull for each portal in sight and carries on through it into the neighbouring sector.
 void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPortalHull& ourEyeHull, const TRndPortalCachedEyeData& eyeData) // FUNCTION: SHH 0x11113210
 {
 	while (pPortal)
@@ -2086,7 +2086,7 @@ void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPor
 	}
 }
 
-
+// Drops the portals that are hidden behind anti-portals in these sectors, then looks through the others.
 void TRndPortalAgent::FilterPortalsWithAntiPortals(TRndPortalHull& ourEyeHull, const TRndPortalCachedEyeData& eyeData) // FUNCTION: SHH 0x111139c0
 {
 	if (!eyeData.m_bCameraIsPointLight)
@@ -2233,7 +2233,7 @@ void TRndPortalAgent::FilterPortalsWithAntiPortals(TRndPortalHull& ourEyeHull, c
 	GatherVisiblePortalHulls(pPortalHead, ourEyeHull, eyeData);
 }
 
-
+// Finds all sectors the camera can see through portals, starting from the hull on top of the stack.
 void TRndPortalAgent::GatherAntiPortalsAndPortalHulls(TRndCameraBase* pCamera, const float yProj, const bool bCameraIsSun, const unsigned int sectorVisibilityFlags, const unsigned int ignorePortals) // FUNCTION: SHH 0x11114130
 {
 
@@ -2251,7 +2251,7 @@ void TRndPortalAgent::GatherAntiPortalsAndPortalHulls(TRndCameraBase* pCamera, c
 	FilterPortalsWithAntiPortals(m_pHullStack[m_hullIndex], eyeData);
 }
 
-
+// Fills hull with the view-aligned volume that covers a box and all space behind it, up to the far clip.
 void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundBox& box, TRndConvexHull& hull) // FUNCTION: SHH 0x11114240
 {
 
@@ -2318,7 +2318,7 @@ void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundBox&
 	hull.Plane(4).Compute(pVertices[6], pVertices[7], pVertices[4], 0.0f);
 }
 
-
+// Fills hull with a view-aligned box, 1.4 radii wide, on a sphere and the space behind it up to the far clip.
 void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundSphere& sphere, TRndConvexHull& hull) // FUNCTION: SHH 0x111150e0
 {
 
@@ -2351,7 +2351,7 @@ void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundSphe
 	hull.Plane(4).Compute(pVertices[6], pVertices[7], pVertices[4], 0.0f);
 }
 
-
+// Lists the parents of all movable objects of the scene. Despite the name, no level of detail is computed.
 void TRndPortalAgent::GatherDynamicObjectsAndCalcLOD() // FUNCTION: SHH 0x11115930
 {
 
@@ -2383,7 +2383,7 @@ void TRndPortalAgent::GatherDynamicObjectsAndCalcLOD() // FUNCTION: SHH 0x111159
 
 }
 
-
+// Fills the output lists with the dynamic and static objects this camera can see.
 void TRndPortalAgent::FilterObjects() // FUNCTION: SHH 0x11115a00 // MATCH-PENDING: R17, constant-false debug condition (X360 tests TRndPortalAgent::s_debugEnabledConditionalCull; PC compiled it out); owner ruling pending
 {
 	TRndCameraBase* pCamera = TRndCameraState::GetCurrentBase();
@@ -2707,9 +2707,9 @@ void TRndPortalAgent::FilterObjects() // FUNCTION: SHH 0x11115a00 // MATCH-PENDI
 
 
 
-
-
-
+// Sorts visible objects into the output lists: models are split into those of their meshes that suit the camera
+// and level of detail, other objects are added whole. Motion-blurred objects and objects with procedural
+// geometry (blend shapes, cloth) are also added to a list of their own.
 void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLink* pLink, TRndSceneList& outputListMotionBlur, TRndSceneList& outputListProcGeometry) // FUNCTION: SHH 0x11116ac0
 {
 
@@ -2832,7 +2832,7 @@ void TRndPortalAgent::SplitModelsIntoMeshesAndAddToOutputRenderLists(TRndSceneLi
 
 }
 
-
+// Picks the light's shadow map resolution, level 0 (full) to 4, from the size of its cone on screen.
 void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // FUNCTION: SHH 0x11117300
 {
 
@@ -2946,7 +2946,7 @@ void CalcProjectorLOD(TRndProjectorLight* pProjectorLight) // FUNCTION: SHH 0x11
 	}
 }
 
-
+// Adds the lights from pLink that the camera can see to the sun or regular list, each light only once.
 void TRndPortalAgent::FilterLightList(TRndSceneLink* pLink, TRndConvexHull& cameraHull, TRndSceneLinkManager& sunLights, TRndSceneLinkManager& regularLights, const TRndSceneLinkType outLinkType) // FUNCTION: SHH 0x111189b0
 {
 	TRndCamera* pEyeCamera = TRndCameraState::GetCurrent();
@@ -3021,7 +3021,7 @@ void TRndPortalAgent::FilterLightList(TRndSceneLink* pLink, TRndConvexHull& came
 
 }
 
-
+// Lists the visible lights that no anti-portal hides completely. Exclusive lights are always added.
 void TRndPortalAgent::FilterLights() // FUNCTION: SHH 0x11118b60
 {
 	int count;
@@ -3161,7 +3161,7 @@ void TRndPortalAgent::FilterLights() // FUNCTION: SHH 0x11118b60
 
 
 #define MAX_SECTOR_OVERLAP (s_sectorCnt + 1)
-
+// Lists and counts the sectors the camera is in, or all in view if none. Most sector lights get their parent.
 unsigned int TRndPortalAgent::GetCameraSectors(TRndCameraBase* pCamera, TRndSector** pSectorList, bool bCameraIsSun) // FUNCTION: SHH 0x11118f20
 {
 	unsigned int numSectors = 0;
@@ -3580,7 +3580,7 @@ unsigned int TRndPortalAgent::GetCameraSectors(TRndCameraBase* pCamera, TRndSect
 	return 1;
 }
 
-
+// Finds the sectors (at most 8) an object is in or reaches into through a portal; returns their number.
 unsigned int TRndPortalAgent::GetObjectSectors(TRndStaticRenderable* pRenderable, TRndSectorList& curSectors) // FUNCTION: SHH 0x1111a0b0
 {
 
@@ -3830,7 +3830,7 @@ void TRndPortalAgent::SetExclusionCameras(signed char* pCamID, unsigned int numC
 
 }
 
-
+// Forces the next Execute() to start from these sectors and this hull instead of the camera's own.
 void TRndPortalAgent::SetCameraOverride(TRndSector** ppCameraSectors, int numSectors, TRndConvexHull* pConvexHull) // FUNCTION: SHH 0x1111ad90
 {
 	m_ppCameraSectorsOverride = ppCameraSectors;
@@ -3838,7 +3838,7 @@ void TRndPortalAgent::SetCameraOverride(TRndSector** ppCameraSectors, int numSec
 	m_pCameraConvexHullOverride = pConvexHull;
 }
 
-
+// Removes the current camera's "visible" marks from everything it put in the output lists.
 void TRndPortalAgent::ClearVisibilityFlags() // FUNCTION: SHH 0x1111add0
 {
 
@@ -3879,7 +3879,7 @@ void TRndPortalAgent::ClearVisibilityFlags() // FUNCTION: SHH 0x1111add0
 		}
 	}
 }
-
+// Finds the objects and lights the current camera or light can see, then resets all one-time options.
 void TRndPortalAgent::Execute() // FUNCTION: SHH 0x1111af30
 {
 	ClearOutputLists();
@@ -4033,8 +4033,8 @@ void TRndPortalAgent::Execute() // FUNCTION: SHH 0x1111af30
 
 
 
-
-
+// Returns the volume in front of and behind the portal opening, used to test which objects stick through it. It
+// has one side plane per portal edge and no end caps. It is built on first use and owned by the portal.
 inline TRndConvexHull* TRndPortal::GetVolumeHull() // FUNCTION: SHH 0x1111f430
 {
 	if (!m_pVolumeHull)

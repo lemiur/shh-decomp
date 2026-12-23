@@ -31,8 +31,8 @@ inline TActiveProfilerGuard::TActiveProfilerGuard(ICharacter* pCharacter, EActiv
 
 
 
-
-
+// Advances the character's fades and removes those that have finished. A fade flagged to hold its end value
+// stays for as long as it is the newest one, like the fade-out of a dead character.
 void ICharacter::ElapseRenderAlpha(float elapsed) // FUNCTION: SHH 0x10576ee0
 {
 	for (int i = m_dFadeSequence.Length() - 1; i >= 0; --i)
@@ -80,7 +80,7 @@ float ICharacter::QueryRenderAlpha(bool applyNearFade) // FUNCTION: SHH 0x10576f
 
 
 }
-
+// Returns the character's own fade opacity. Unlike other objects, it ignores the distance to the camera.
 float ICharacter::Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix) // FUNCTION: SHH 0x105770c0
 {
 	const float fadeOpacity = m_fadeOpacity;
@@ -96,7 +96,7 @@ void ICharacter::Render_InitiateFadeSequence(float from, float to, float duratio
 	sequence.flags = flags;
 	m_dFadeSequence.Add(sequence);
 }
-
+// Returns how far the mesh is drawn from the real position. Zero while a streamed cinematic plays.
 TVector ICharacter::Render_GetOffset() // FUNCTION: SHH 0x10577140
 {
 	if (IStreamedCinematicManager::IsStreamingCinePlaying())
@@ -116,8 +116,8 @@ TVector ICharacter::Render_GetPosition() // FUNCTION: SHH 0x10577200
 }
 
 
-
-
+// Draws the debug aids that are switched on in the console, such as the character's facing, sight range, bones,
+// head tracking and hit heights. For the player also the surfaces ahead and the current target.
 void ICharacter::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x10577240 // MATCH-PENDING: R17, two code-free statements (lines 555-556) at X360 _d lines 537-556 (no code there; owner ruling 2026-12-11)
 {
 	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_DEBUG);
@@ -706,7 +706,7 @@ void ICharacter::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH
 
 
 }
-
+// Takes delta away from x without crossing zero, and leaves the unused rest in delta.
 static void L_Toward0(float& x, float& delta) // FUNCTION: SHH 0x1057c3b0 static L_Toward0
 {
 	if (x > 0.0f)
@@ -740,9 +740,9 @@ static void L_Toward0(float& x, float& delta) // FUNCTION: SHH 0x1057c3b0 static
 	}
 }
 
-
-
-
+// Moves the character. The part of the move that did not come from its animation or its parent goes into the
+// render offset, so the mesh catches up smoothly instead of jumping. A player in a cinematic is moved without
+// smoothing and loses its velocity.
 void ICharacter::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1057c1e0
 {
 	if (IStandard->base.pIF->pStaticParams && TGO::GetPlayer() == this && Cine_IsPlaying())
@@ -786,8 +786,8 @@ void ICharacter::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) //
 
 
 
-
-
+// Moves the character without smoothing, so the mesh jumps with it. UpdateProxy also moves the physics proxy to
+// the new position.
 void ICharacter::Mtx_SetWorldNoInterp(const TMatrix4& input, bool UpdateProxy) // FUNCTION: SHH 0x1057c4e0
 {
 	IObject::Mtx_SetWorld(input, true);
@@ -798,7 +798,7 @@ void ICharacter::Mtx_SetWorldNoInterp(const TMatrix4& input, bool UpdateProxy) /
 	}
 }
 
-
+// Drops the render offset, so the mesh jumps to the character's real position.
 void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 {
 	m_renderOffsetPosition.Set(0.0f, 0.0f, 0.0f);
@@ -807,8 +807,8 @@ void ICharacter::Mtx_SnapInterpolation() // FUNCTION: SHH 0x1057c550
 
 }
 
-
-
+// Draws a green cylinder in place of a character whose model has not streamed in yet. The character's script
+// name appears above it when the camera is closer than 125 units.
 void ICharacter::MarkUnloadedStreamingModel() // FUNCTION: SHH 0x1057c5a0
 {
 	TMatrix4 CylMat;
@@ -841,9 +841,9 @@ void ICharacter::MarkUnloadedStreamingModel() // FUNCTION: SHH 0x1057c5a0
 }
 
 
-
-
-
+// Prepares the mesh for drawing: applies the fade, and places the mesh at the character's position plus the
+// render offset, or where the physics controller wants it. Draws a placeholder while the model is still
+// streaming in. During a cinematic the placement is left alone.
 void ICharacter::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x1057c8b0
 {
 	if (!m_pMesh->m_pModel.IsPtrValid())
@@ -925,5 +925,5 @@ void ICharacter::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x1057
 // FUNCTION: SHH 0x1057ec20 ?SetAllocLength@?$TArray@UTFadeSequence@ICharacter@@@@QAEXH@Z // Needs a retail caller with access to the protected TFadeSequence type.
 
 // FUNCTION: SHH 0x1057ee80 ?Allocate@?$TArray@UTFadeSequence@ICharacter@@@@CAPAUTFadeSequence@ICharacter@@H@Z // Needs a retail caller with access to the protected TFadeSequence type.
-
+// Stops the timer that the constructor started.
 inline TActiveProfilerGuard::~TActiveProfilerGuard() { m_pCharacter->m_profile->End(m_type); } // FUNCTION: SHH 0x1057e730

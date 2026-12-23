@@ -31,12 +31,12 @@
 
 
 
-
+// Creates the melee attack action; its planner conditions are set in InitAction().
 TAIActionAttackMelee::TAIActionAttackMelee() // FUNCTION: SHH 0x10677b30
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionAttackMelee::~TAIActionAttackMelee() // FUNCTION: SHH 0x10677b50
 {
 
@@ -50,7 +50,7 @@ TAIActionAttackMelee::~TAIActionAttackMelee() // FUNCTION: SHH 0x10677b50
 
 
 
-
+// Offers the melee attack to the planner as a way to kill a target that is still alive. No weapon is required.
 void TAIActionAttackMelee::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10677b70
 {
 	Parent::InitAction(pActionRecord);
@@ -76,8 +76,8 @@ void TAIActionAttackMelee::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNC
 
 
 
-
-
+// Circles the target inside the AI's attack zone, as close and as pushy as its attributes say, and announces it
+// as the one this AI is stalking. Also informs the containment region and offers an "MTN" dialog line.
 void TAIActionAttackMelee::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10677bb0
 {
 	TAITools::HandleAIInCombat(pAI);
@@ -106,9 +106,9 @@ void TAIActionAttackMelee::ActivateAction(TAI* pAI, TAIWorldState& worldState) /
 
 
 
-
-
-
+// Allows the attack if the target is a visible character inside the outer attack zone and the AI has permission
+// to attack in melee. Some characters also need a walkable way to the target. Never allowed in a cutscene that
+// forbids combat.
 bool TAIActionAttackMelee::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10677ca0
 {
 
@@ -169,8 +169,8 @@ bool TAIActionAttackMelee::ValidateContextPreconditions(TAI* pAI, TAIWorldState&
 
 
 
-
-
+// Keeps the attack going while the target stays visible and inside the outer attack zone, the AI keeps its
+// melee permission and, if its attributes ask for it, the target can be walked to.
 bool TAIActionAttackMelee::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10677e00
 {
 	if (!Parent::ValidateAction(pAI))
@@ -220,7 +220,7 @@ bool TAIActionAttackMelee::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10677e00
 
 
 
-
+// Returns true once the stalk state reports that it is complete.
 bool TAIActionAttackMelee::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10677f20
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Stalk);
@@ -241,7 +241,7 @@ bool TAIActionAttackMelee::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10677f2
 
 
 
-
+// Leaves the stalk state and announces that this AI is no longer stalking anyone.
 void TAIActionAttackMelee::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10677f60
 {
 	Parent::DeactivateAction(pAI);
@@ -254,7 +254,7 @@ void TAIActionAttackMelee::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10677f6
 	pAI->UpdateStalkTarget(0);
 	pAI->ClearState(STATE_Stalk);
 }
-
+// Adds nothing to the standard debug text of name and running time.
 void TAIActionAttackMelee::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10677fa0
 {
 	Parent::DebugText(debugText, pAI);

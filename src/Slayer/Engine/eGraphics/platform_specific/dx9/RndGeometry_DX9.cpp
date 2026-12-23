@@ -90,10 +90,10 @@
 
 
 
-
-
-
-
+// Adds the model's weighted blend shapes to a copy of the original vertices and uploads the result to the
+// vertex buffer. The weights fade with the mesh's level of detail, unless the model turns that off. Shapes with
+// almost no weight are skipped, and tangents are only changed when the vertices have both tangents and
+// binormals.
 void TRndGeometry::ApplyBlendShapes() // FUNCTION: SHH 0x11164420 // MATCH-PENDING: R4, the vertex addresses are a runtime stride (vtxID * stride) into the scratch vertex buffer, not fixed struct offsets
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "BlendShapes");

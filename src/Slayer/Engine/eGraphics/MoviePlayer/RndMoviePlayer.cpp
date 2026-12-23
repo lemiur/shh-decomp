@@ -61,7 +61,7 @@ bool TRndMoviePlayer::m_bAllIOIsSuspended = false;
 
 
 
-
+// Starts with no movie, marked as closed. Open creates the Bink handle and the textures.
 TRndMoviePlayerPlatformSpecificData::TRndMoviePlayerPlatformSpecificData() // FUNCTION: SHH 0x111757c0
 {
 	m_bHasAlpha = false;
@@ -89,14 +89,14 @@ TRndMoviePlayerPlatformSpecificData::TRndMoviePlayerPlatformSpecificData() // FU
 
 
 
-
+// Closes the movie and frees its textures.
 TRndMoviePlayerPlatformSpecificData::~TRndMoviePlayerPlatformSpecificData() // FUNCTION: SHH 0x111758a0
 {
 	Close();
 }
 
-
-
+// Opens a Bink movie from a file, or from memory when bOpenFromMemoryFile is set, and allocates its textures.
+// Reading ahead starts out suspended, and the first frame is ready to be decoded.
 void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoundEnabled, bool bOpenFromMemoryFile) // FUNCTION: SHH 0x111758c0 // MATCH-PENDING: R17, one code-free statement (line 242) at X360 _d lines 169-224 (no code there; owner ruling 2026-12-11)
 {
 
@@ -251,8 +251,8 @@ void TRndMoviePlayerPlatformSpecificData::Open(const char* pFilename, bool bSoun
 	m_Status &= ~RND_PLATFORMMOVIE_STATUS_CLOSED;
 	m_Status |= RND_PLATFORMMOVIE_STATUS_FRAME_READY; m_Status &= ~RND_PLATFORMMOVIE_STATUS_DONE; }
 
-
-
+// Reads a movie's size, frame count and frame rate by opening it silently and closing it again. The frame rate
+// is rounded down to a whole number.
 void TRndMoviePlayerPlatformSpecificData::OpenPreview(const char* pFilename, unsigned int& width, unsigned int& height, unsigned int& numFrames, float& frameRate, bool bOpenFromMemoryFile) // FUNCTION: SHH 0x11175b40
 {
 	BinkSetSoundTrack(0, NULL);
@@ -317,14 +317,14 @@ void TRndMoviePlayerPlatformSpecificData::OpenPreview(const char* pFilename, uns
 }
 
 
-
+// Returns which of Bink's two frame buffers holds the frame that was decoded last.
 unsigned int TRndMoviePlayerPlatformSpecificData::GetFinishedFrameID() // FUNCTION: SHH 0x11175c70
 {
 	return m_BinkBuffers.FrameNum;
 }
 
 
-
+// Starts or resumes playback; does nothing if the movie is already playing.
 void TRndMoviePlayerPlatformSpecificData::Play() // FUNCTION: SHH 0x11175c90
 {
 	if (!(m_Status & RND_PLATFORMMOVIE_STATUS_PLAYING))
@@ -337,7 +337,7 @@ void TRndMoviePlayerPlatformSpecificData::Play() // FUNCTION: SHH 0x11175c90
 }
 
 
-
+// Pauses playback; does nothing if the movie is already paused.
 void TRndMoviePlayerPlatformSpecificData::Pause() // FUNCTION: SHH 0x11175cf0
 {
 	if (!(m_Status & RND_PLATFORMMOVIE_STATUS_PAUSED))
@@ -350,7 +350,7 @@ void TRndMoviePlayerPlatformSpecificData::Pause() // FUNCTION: SHH 0x11175cf0
 }
 
 
-
+// Jumps to a frame, counted from 0. A finished movie can then be played again.
 void TRndMoviePlayerPlatformSpecificData::Seek(unsigned int frameNum) // FUNCTION: SHH 0x11175d50
 {
 	BinkGoto(m_BinkHandle, frameNum + 1, 0);
@@ -361,7 +361,7 @@ void TRndMoviePlayerPlatformSpecificData::Seek(unsigned int frameNum) // FUNCTIO
 
 
 }
-
+// Sets the volume of one sound track; 1 is full volume.
 void TRndMoviePlayerPlatformSpecificData::SetVolume(unsigned int track, float volume) // FUNCTION: SHH 0x11175d90
 {
 
@@ -391,7 +391,7 @@ void TRndMoviePlayerPlatformSpecificData::SetVolume(unsigned int track, float vo
 	BinkSetVolume(m_BinkHandle, track, scaledVolume);
 }
 
-
+// Logs the playback statistics, closes the movie and frees its textures. The status becomes closed and done.
 void TRndMoviePlayerPlatformSpecificData::Close() // FUNCTION: SHH 0x11175e10
 {
 
@@ -525,8 +525,8 @@ void TRndMoviePlayerPlatformSpecificData::DecodeNextFrame() // FUNCTION: SHH 0x1
 
 
 
-
-
+// Writes Bink's playback statistics to the log: size, frame rates, skipped frames, read and decode times, and
+// memory use.
 void TRndMoviePlayerPlatformSpecificData::PrintUsageInformation() // FUNCTION: SHH 0x11176140
 {
 	BINKSUMMARY summary;
@@ -568,35 +568,35 @@ void TRndMoviePlayerPlatformSpecificData::PrintUsageInformation() // FUNCTION: S
 }
 
 
-
+// Returns the width of the movie in pixels. The movie must be open.
 unsigned int TRndMoviePlayerPlatformSpecificData::GetWidth() const // FUNCTION: SHH 0x11176b80
 {
 	return m_BinkHandle->Width;
 }
 
 
-
+// Returns the height of the movie in pixels. The movie must be open.
 unsigned int TRndMoviePlayerPlatformSpecificData::GetHeight() const // FUNCTION: SHH 0x11176ba0
 {
 	return m_BinkHandle->Height;
 }
 
 
-
+// Returns the number of frames in the movie, which must be open.
 unsigned int TRndMoviePlayerPlatformSpecificData::GetNumFrames() const // FUNCTION: SHH 0x11176bc0
 {
 	return m_BinkHandle->Frames;
 }
 
 
-
+// Returns the frames per second, rounded down to a whole number because the division is done on integers.
 float TRndMoviePlayerPlatformSpecificData::GetFrameRate() const // FUNCTION: SHH 0x11176be0
 {
 	return static_cast<float>(m_BinkHandle->FrameRate / m_BinkHandle->FrameRateDiv);
 }
 
 
-
+// Returns the number of the current frame. Bink counts from 1, so the last frame equals GetNumFrames.
 unsigned int TRndMoviePlayerPlatformSpecificData::GetCurrentFrameNumber() const // FUNCTION: SHH 0x11176c10
 {
 	return m_BinkHandle->FrameNum;
@@ -606,8 +606,8 @@ unsigned int TRndMoviePlayerPlatformSpecificData::GetCurrentFrameNumber() const 
 
 
 
-
-
+// Decodes the next frame of every movie that is playing. Each movie decides by its own clock whether a new
+// frame is due.
 void TRndMoviePlayer::DecodeNextFrame() // FUNCTION: SHH 0x11176c30
 {
 	if (m_pPlatformSpecficDataList)
@@ -625,7 +625,7 @@ void TRndMoviePlayer::DecodeNextFrame() // FUNCTION: SHH 0x11176c30
 
 }
 
-
+// Finds the full path of a movie file by its resource name.
 static void GetMovieFilePath(const char* pMovieFilename, TString& outPath) // FUNCTION: SHH 0x11177690 static GetMovieFilePath
 {
 	TFileName absoluteFileName;
@@ -650,8 +650,8 @@ static void GetMovieFilePath(const char* pMovieFilename, TString& outPath) // FU
 
 }
 
-
-
+// Carries out the open, close, play, pause, seek and volume requests that the movie players have collected,
+// restarts looping movies, and hands each player its latest decoded frame.
 void TRndMoviePlayer::SynchronizeAndUpdateMovies() // FUNCTION: SHH 0x11176cb0
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "SynchronizeAndUpdateMovies");
 
@@ -903,8 +903,8 @@ void TRndMoviePlayer::SynchronizeAndUpdateMovies() // FUNCTION: SHH 0x11176cb0
 
 
 
-
-
+// Combines a movie's separate colour planes into one output texture, applying the player's tint, brightness,
+// contrast and alpha. It uses a simpler shader when the movie has no alpha plane.
 void TRndMoviePlayer::RenderFinalCompositeFrame(TRndMoviePlayerTextureFrame& componentFrames, TRndTexture* pOutputCompositeFrame, bool bHasAlpha) // FUNCTION: SHH 0x11177710
 {
 	float tintBrightnessContrastAlphaAmounts[4];
@@ -994,7 +994,7 @@ void TRndMoviePlayer::RenderAllCompositeFrames() // FUNCTION: SHH 0x111779b0
 
 }
 
-
+// Draws the current frame of a full-screen movie into the back buffer, with tint and optional blending.
 void TRndMoviePlayer::RenderIntoBackBuffer() // FUNCTION: SHH 0x11177a90
 {
 	ASSERT(m_bIsFullScreen == TRUE);
@@ -1101,7 +1101,7 @@ void TRndMoviePlayer::RenderIntoBackBuffer() // FUNCTION: SHH 0x11177a90
 }
 
 
-
+// Returns how full a movie's read buffer is, in percent; 100 if it has no buffer.
 static inline unsigned int BinkPercentageFull(BINK* bink)
 {
 	BINKREALTIME rt;
@@ -1115,8 +1115,8 @@ static inline unsigned int BinkPercentageFull(BINK* bink)
 
 
 
-
-
+// Returns the fill level, in percent, of the emptiest read buffer among all open movies, or 100 if no movie is
+// open. A low value means that a movie is about to run out of data.
 unsigned int TRndMoviePlayer::GetLowestFilledIOBufferPercentage() // FUNCTION: SHH 0x11177e00
 {
 	unsigned int lowest = 100;
@@ -1135,7 +1135,7 @@ unsigned int TRndMoviePlayer::GetLowestFilledIOBufferPercentage() // FUNCTION: S
 }
 
 
-
+// Stops or resumes background reading for all open movies and remembers the choice.
 void TRndMoviePlayer::SetSuspendAllMovieIO(bool bSuspend) // FUNCTION: SHH 0x11177ec0
 {
 	unsigned int command = BINKBGIOSUSPEND;
@@ -1153,7 +1153,7 @@ void TRndMoviePlayer::SetSuspendAllMovieIO(bool bSuspend) // FUNCTION: SHH 0x111
 	}
 
 }
-
+// Returns true if at least one movie is playing and hasn't reached its end.
 bool TRndMoviePlayer::AreThereActiveMoviesPlaying() // FUNCTION: SHH 0x11177f60
 {
 	bool playing = false;
@@ -1174,7 +1174,7 @@ bool TRndMoviePlayer::AreThereActiveMoviesPlaying() // FUNCTION: SHH 0x11177f60
 	return playing;
 }
 
-
+// Registers a new player without a movie: not looping and at full volume.
 TRndMoviePlayer::TRndMoviePlayer() // FUNCTION: SHH 0x11178000
 {
 	m_playerCommand = 0;
@@ -1232,14 +1232,14 @@ static void* __stdcall BinkMalloc(unsigned int num_bytes) // FUNCTION: SHH 0x111
 	Mem_PopCategory("Bink");
 	return ptr;
 }
-
+// Gives memory that Bink allocated back to the engine heap.
 static void __stdcall BinkFree(void* ptr) // FUNCTION: SHH 0x11178480 static BinkFree
 {
 	Mem_Free(ptr);
 }
 
 
-
+// Creates the global movie lists, loads the movie shaders and makes Bink allocate from the engine heap.
 void TRndMoviePlayer::Init() // FUNCTION: SHH 0x11178320
 {
 	m_pMoviePlayerList = new TSList<TRndMoviePlayer*>;
@@ -1259,7 +1259,7 @@ void TRndMoviePlayer::LoadShaders() // FUNCTION: SHH 0x111784a0
 	m_pPxlShader_RenderCompositeMovieFrameNoAlpha = TRndShaderLib::GetPShaderByName("Movie", "PS_RenderMovieFrameNoAlpha");
 
 }
-
+// Releases the two pixel shaders that composite movie frames.
 void TRndMoviePlayer::UnloadShaders() // FUNCTION: SHH 0x111784e0
 {
 	if (m_pPxlShader_RenderCompositeMovieFrame)
@@ -1269,7 +1269,7 @@ void TRndMoviePlayer::UnloadShaders() // FUNCTION: SHH 0x111784e0
 
 
 }
-
+// Closes and deletes every movie, frees the textures that wait for deletion, and releases the shaders.
 void TRndMoviePlayer::Shutdown() // FUNCTION: SHH 0x11178520
 {
 	SetSuspendAllMovieIO(true);
@@ -1324,8 +1324,8 @@ void TRndMoviePlayer::Shutdown() // FUNCTION: SHH 0x11178520
 
 
 
-
-
+// Opens the Start_Loop movie without sound and closes it again without playing it. Asserts if the file can't be
+// opened.
 void TRndMoviePlayer::BinkDummyOpen() // FUNCTION: SHH 0x111787d0
 {
 	TString path;
@@ -1417,7 +1417,7 @@ void TRndMoviePlayer::Pause() // FUNCTION: SHH 0x11178b80
 
 
 
-
+// Asks for a jump to the given frame, counted from 0. The jump happens at the next movie update.
 void TRndMoviePlayer::Seek(unsigned int frameNum) // FUNCTION: SHH 0x11178bb0
 {
 
@@ -1462,7 +1462,7 @@ void TRndMoviePlayer::Seek(unsigned int frameNum) // FUNCTION: SHH 0x11178bb0
 
 }
 
-
+// Asks for a jump to a time in seconds.
 void TRndMoviePlayer::Seek(float time) // FUNCTION: SHH 0x11178c70
 {
 	unsigned int frameNum = static_cast<unsigned int>(time * GetFrameRate());
@@ -1470,21 +1470,21 @@ void TRndMoviePlayer::Seek(float time) // FUNCTION: SHH 0x11178c70
 }
 
 
-
+// Chooses whether the movie starts again from the first frame when it ends.
 void TRndMoviePlayer::Loop(bool enable) // FUNCTION: SHH 0x11178cc0
 {
 	m_bLoop = enable;
 }
 
 
-
+// Returns true from the call to Play until the movie is paused or ends; a looping movie keeps playing.
 bool TRndMoviePlayer::IsPlaying() // FUNCTION: SHH 0x11178ce0
 {
 	return (m_playerCommand & RND_MOVIEPLAYER_COMMAND_PLAY) != 0;
 }
 
 
-
+// Returns true while the movie is paused before its last frame; at the end it no longer counts as paused.
 bool TRndMoviePlayer::IsPaused() // FUNCTION: SHH 0x11178d00
 {
 	if (m_pPlatformSpecficData)
@@ -1496,14 +1496,14 @@ bool TRndMoviePlayer::IsPaused() // FUNCTION: SHH 0x11178d00
 
 }
 
-
+// Returns true once the last frame is reached, and also before a movie is opened, when both numbers are 0.
 bool TRndMoviePlayer::IsPlaybackDone() // FUNCTION: SHH 0x11178d50
 {
 	return GetCurrentFrameNumber() == GetNumFrames();
 }
 
 
-
+// Sets the volume of all sound tracks at the next movie update; 1 is full volume.
 void TRndMoviePlayer::SetVolumeAllTracks(float volume) // FUNCTION: SHH 0x11178d90
 {
 	m_playerCommand |= RND_MOVIEPLAYER_COMMAND_SETVOLUME;
@@ -1511,42 +1511,42 @@ void TRndMoviePlayer::SetVolumeAllTracks(float volume) // FUNCTION: SHH 0x11178d
 }
 
 
-
+// Returns the width of the movie in pixels, or 0 until it has been opened or previewed.
 unsigned int TRndMoviePlayer::GetWidth() const // FUNCTION: SHH 0x11178dc0
 {
 	return m_movieWidth;
 }
 
 
-
+// Returns the height of the movie in pixels, or 0 until it has been opened or previewed.
 unsigned int TRndMoviePlayer::GetHeight() const // FUNCTION: SHH 0x11178de0
 {
 	return m_movieHeight;
 }
 
 
-
+// Returns the number of frames in the movie, or 0 until it has been opened or previewed.
 unsigned int TRndMoviePlayer::GetNumFrames() const // FUNCTION: SHH 0x11178e00
 {
 	return m_movieNumFrames;
 }
 
 
-
+// Returns the movie's frames per second, or 0 until it has been opened or previewed.
 float TRndMoviePlayer::GetFrameRate() const // FUNCTION: SHH 0x11178e20
 {
 	return m_movieFramerate;
 }
 
 
-
+// Returns the frame number noted at the last movie update, counted from 1; 0 before the movie is opened.
 unsigned int TRndMoviePlayer::GetCurrentFrameNumber() const // FUNCTION: SHH 0x11178e40
 {
 	return m_movieCurrentFrameNum;
 }
 
 
-
+// Returns the texture with the finished current frame, or null for a full-screen movie or one that isn't open.
 TRndTexture* TRndMoviePlayer::GetCurrentFrame() // FUNCTION: SHH 0x11178e60
 {
 	return m_pFinalCompositeTexture;

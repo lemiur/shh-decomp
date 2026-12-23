@@ -30,7 +30,7 @@ const char* g_LightControlString[2] = { "Light Control", "Light Projector Exclus
 
 
 
-
+// Returns the render world. The editor and the game use the same one.
 TResource<TRndWorld> GetRndWorld() // FUNCTION: SHH 0x1029efa0
 {
 	if (TGO::RunningEditor())
@@ -54,7 +54,7 @@ TResource<TRndWorld> GetRndWorld() // FUNCTION: SHH 0x1029efa0
 
 
 
-
+// Starts in "Light Control" mode with no lights listed.
 ILightControl::ILightControl() // FUNCTION: SHH 0x1029efd0
 	: m_LightControlMode(0)
 {
@@ -62,7 +62,7 @@ ILightControl::ILightControl() // FUNCTION: SHH 0x1029efd0
 
 
 
-
+// Nothing to release beyond the members.
 ILightControl::~ILightControl() // FUNCTION: SHH 0x1029f050
 {
 }
@@ -70,7 +70,7 @@ ILightControl::~ILightControl() // FUNCTION: SHH 0x1029f050
 
 
 
-
+// Names the icon the level editor draws for this object.
 const char* ILightControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1029f0c0
 {
 	return "lightcolormod";
@@ -79,7 +79,7 @@ const char* ILightControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1029f0c
 
 
 
-
+// Draws a green link in the level editor to each instanced light under control.
 void ILightControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x1029f0d0
 {
 	IEntity::SlayEd_QueryDrawInfo(renderList);
@@ -92,7 +92,7 @@ void ILightControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) /
 
 
 
-
+// Exposes two lists behind a mode switch: the lights to control, and the lights to exclude from chosen objects.
 void ILightControl::Prop_Serialize() // FUNCTION: SHH 0x1029f270
 {
 	IObject::Prop_Serialize();
@@ -116,7 +116,7 @@ void ILightControl::Prop_Serialize() // FUNCTION: SHH 0x1029f270
 
 
 
-
+// Does nothing beyond the entity setup.
 bool ILightControl::Init() // FUNCTION: SHH 0x1029f410
 {
 	if (!IEntity::Init())
@@ -128,7 +128,7 @@ bool ILightControl::Init() // FUNCTION: SHH 0x1029f410
 
 
 
-
+// Finds the sector of every controlled light once the object is in the level.
 void ILightControl::InitInLevel() // FUNCTION: SHH 0x1029f430
 {
 	IEntity::InitInLevel();
@@ -139,7 +139,7 @@ void ILightControl::InitInLevel() // FUNCTION: SHH 0x1029f430
 
 
 
-
+// Finds the sector of every controlled light.
 void ILightControl::LinkSectors() // FUNCTION: SHH 0x1029f450
 {
 	for (int i = 0, Count = m_dLights.Length(); i < Count; i++)
@@ -149,8 +149,8 @@ void ILightControl::LinkSectors() // FUNCTION: SHH 0x1029f450
 	}
 }
 
-
-
+// Splits a light name of the form "sector:light" and stores the light name and the sector's index. An instanced
+// light needs no sector.
 void ILightControl::LinkSectors(TControlledLight& light, IObject* pCaller) // FUNCTION: SHH 0x1029f4b0
 {
 	TResource<TRndWorld> World = GetRndWorld();
@@ -211,7 +211,7 @@ void ILightControl::LinkSectors(TControlledLight& light, IObject* pCaller) // FU
 
 
 
-
+// Finds the render light behind every controlled light and records its original colour.
 void ILightControl::LinkResources() // FUNCTION: SHH 0x1029fa50
 {
 	for (int i = 0, Count = m_dLights.Length(); i < Count; i++)
@@ -221,7 +221,7 @@ void ILightControl::LinkResources() // FUNCTION: SHH 0x1029fa50
 	}
 }
 
-
+// Finds the light in its loaded sector and records its colour once. Warns when not found or already recorded.
 void ILightControl::LinkResources(TControlledLight& light, IObject* pCaller, bool bActivate) // FUNCTION: SHH 0x1029fab0
 {
 	TResource<TRndWorld> World = GetRndWorld();
@@ -268,8 +268,8 @@ void ILightControl::LinkResources(TControlledLight& light, IObject* pCaller, boo
 
 
 
-
-
+// Stops the listed lights from lighting the listed objects. The "all but these" mode is broken: its loop counts
+// the index upwards from the last light, so it reads past the end of the light list.
 void ILightControl::ProcessLightExclusion() // FUNCTION: SHH 0x1029fdd0
 {
 	TResource<TRndWorld> World = GetRndWorld();
@@ -363,8 +363,8 @@ void ILightControl::ProcessLightExclusion() // FUNCTION: SHH 0x1029fdd0
 
 
 
-
-
+// Returns the first mesh with the name that follows the colon in MeshName, searching the models of all loaded
+// sectors, or null.
 TRndMeshStatic* ILightControl::GetMesh(const TString& MeshName) // FUNCTION: SHH 0x102a06c0
 {
 	char* pName = StrChr(*MeshName, ':');
@@ -404,8 +404,8 @@ TRndMeshStatic* ILightControl::GetMesh(const TString& MeshName) // FUNCTION: SHH
 
 
 
-
-
+// Returns the light with this name in the given sector, or null. Projector lights are searched before pixel
+// lights.
 TRndLight* ILightControl::GetLight(const TIDString& LightName, TRndSector* pSector) // FUNCTION: SHH 0x102a0930
 {
 	TRndLight* pRndLight = 0;
@@ -442,8 +442,8 @@ TRndLight* ILightControl::GetLight(const TIDString& LightName, TRndSector* pSect
 
 
 
-
-
+// Returns the first light with this name in any loaded sector, or null. A sector name before the colon is
+// ignored, so equal names in two sectors are not told apart.
 TRndLight* ILightControl::GetLight(const TString& LightName) // FUNCTION: SHH 0x102a0a00
 {
 	TRndLight* pResult = 0;
@@ -508,8 +508,8 @@ TRndLight* ILightControl::GetLight(const TString& LightName) // FUNCTION: SHH 0x
 
 
 
-
-
+// Fades each changing light towards its target colour, or back to its original one after an UnTrigger(). A
+// light that ends up black is switched off. Stops ticking once no light is changing.
 void ILightControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102a0df0
 {
 	IObject::Tick(params);
@@ -592,8 +592,8 @@ void ILightControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102a0df0
 
 
 
-
-
+// Applies the light exclusions, then starts fading the controlled lights to their target colours. Instanced
+// lights are triggered as well.
 void ILightControl::Trigger() // FUNCTION: SHH 0x102a1450
 {
 	IObject::Trigger();
@@ -620,7 +620,7 @@ void ILightControl::Trigger() // FUNCTION: SHH 0x102a1450
 			Light.m_LightInstance->Trigger();
 	}
 }
-
+// Starts fading the controlled lights back to their original colours.
 void ILightControl::UnTrigger() // FUNCTION: SHH 0x102a15c0
 {
 	IObject::UnTrigger();
@@ -679,15 +679,15 @@ void ILightControl::UnTrigger() // FUNCTION: SHH 0x102a15c0
 
 
 
-
+// Starts with no light linked, full target intensity and zero fade times, so changes are immediate.
 ILightControl::TControlledLight::TControlledLight() // FUNCTION: SHH 0x102a16e0
 	: m_pRndLight(0), m_DestIntensity(1.0f), m_LerpTime(0.0f),
 	  m_LerpTimeReverse(0.0f), m_Timer(0.0f), m_SectorIndex(-1), m_IsChanging(false), m_bLightInitialized(false)
 {
 }
 
-
-
+// Exposes the light (by name or as an instance), its target colour and intensity, and the forward and reverse
+// fade times in seconds.
 void ILightControl::TControlledLight::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102a1860
 {
 	TProperty* pProp = 0; // The original assigns the returned properties to this local without reading it.
@@ -712,15 +712,15 @@ void ILightControl::TControlledLight::Prop_Serialize(TScriptDef* pScriptDef) // 
 
 
 
-
+// Starts by excluding the listed lights, not all the others.
 ILightControl::TControlledLightExclusion::TControlledLightExclusion() // FUNCTION: SHH 0x102a1970
 	: m_ExcludeAllButThese(false)
 {
 }
 
 
-
-
+// Exposes the lights to exclude, the objects they no longer light, and the switch that excludes every light
+// except those listed.
 void ILightControl::TControlledLightExclusion::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102a19e0
 {
 	TProperty* pProperty = 0;
@@ -752,7 +752,7 @@ void ISectorControl::Prop_Serialize() // FUNCTION: SHH 0x102a1b60
 	GetScriptDef()->Prop_AddGrpList_("Sectors", m_sectors, 16, 0, __FILE__, __LINE__);
 }
 
-
+// Shortens each "sector:part" name to the sector name alone.
 bool ISectorControl::Init() // FUNCTION: SHH 0x102a1bd0
 {
 	if (!IObject::Init())
@@ -772,8 +772,8 @@ bool ISectorControl::Init() // FUNCTION: SHH 0x102a1bd0
 	return true;
 }
 
-
-
+// Returns the sector with this file name or sector name, ignoring case, or null when there is none. Expects the
+// sector to be loaded.
 TRndSector* ISectorControl::GetSector(const char* name) // FUNCTION: SHH 0x102a1d00
 {
 	TString lowerName(name);
@@ -794,7 +794,7 @@ TRndSector* ISectorControl::GetSector(const char* name) // FUNCTION: SHH 0x102a1
 	return 0;
 }
 
-
+// Tints the ambient light of each listed sector.
 void ISectorControl::Trigger() // FUNCTION: SHH 0x102a2030
 {
 	IObject::Trigger();

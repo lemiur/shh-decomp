@@ -41,7 +41,7 @@
 
 
 
-
+// Starts without tasks, in the "legacy" mode that plays a list of sequences. Nothing turns that mode off.
 TAIStateSequence::TAIStateSequence() // FUNCTION: SHH 0x106d6ed0
 	: m_iCurrentTask(-1), m_bModeLegacy(false)
 {
@@ -59,7 +59,7 @@ TAIStateSequence::~TAIStateSequence() // FUNCTION: SHH 0x106d6f40
 
 
 
-
+// Adds nothing to the base class: attaches the state to its AI.
 bool TAIStateSequence::Initialize(TAI* pAI) // FUNCTION: SHH 0x106d6fc0
 {
 	if (!Parent::Initialize(pAI))
@@ -80,7 +80,7 @@ bool TAIStateSequence::Initialize(TAI* pAI) // FUNCTION: SHH 0x106d6fc0
 
 
 
-
+// Clears the AI's sequence status and detaches the state from the AI.
 void TAIStateSequence::Uninitialize() // FUNCTION: SHH 0x106d6ff0
 {
 	m_pAI->GetBrain()->Set_SequenceStatus(SEQSTATUS_Unset);
@@ -115,9 +115,9 @@ void TAIStateSequence::Uninitialize() // FUNCTION: SHH 0x106d6ff0
 
 
 
-
-
-
+// Plays the queued animation sequences one after the other. A task with m_bAutoDetect set is over as soon as
+// the character plays a different sequence; other tasks go on until something else ends the state. The state is
+// complete when there is no next task to start.
 void TAIStateSequence::Update() // FUNCTION: SHH 0x106d7020
 {
 
@@ -296,7 +296,7 @@ void TAIStateSequence::Update() // FUNCTION: SHH 0x106d7020
 
 
 
-
+// Creates a new sequence state; the queued tasks are not copied.
 TAIStateBase* TAIStateSequence::Clone() // FUNCTION: SHH 0x106d71f0
 {
 	TAIStateSequence* pState = new TAIStateSequence;
@@ -333,8 +333,8 @@ void TAIStateSequence::InsureSequenceRunning(short seqIndex, float fTweenTime, u
 }
 
 
-
-
+// Starts the sequence of one task on the character. Returns false if there is no such task, or if the character
+// doesn't have the sequence, which also makes the state fail.
 bool TAIStateSequence::StartSequenceTask(unsigned int iTask) // FUNCTION: SHH 0x106d73f0
 {
 	if (iTask >= (unsigned int)m_dTasks.Length())
@@ -375,7 +375,7 @@ bool TAIStateSequence::StartSequenceTask(unsigned int iTask) // FUNCTION: SHH 0x
 
 
 
-
+// Queues a sequence by name. The state fails if the character has no sequence of that name.
 void TAIStateSequence::AddSequenceTask(const char* sequenceName, float fTweenTime, unsigned int nSkip, bool bDetectComplete) // FUNCTION: SHH 0x106d7570
 {
 
@@ -392,7 +392,7 @@ void TAIStateSequence::AddSequenceTask(const char* sequenceName, float fTweenTim
 	AddSequenceTask(seqIndex, fTweenTime, nSkip, bDetectComplete);
 }
 
-
+// Queues a sequence and restarts playback at the first task. bDetectComplete: go on once the sequence is left.
 void TAIStateSequence::AddSequenceTask(short seqIndex, float fTweenTime, unsigned int nSkip, bool bDetectComplete) // FUNCTION: SHH 0x106d76a0
 {
 	TStateSequenceTask newTask;
@@ -418,7 +418,7 @@ void TAIStateSequence::AddSequenceTask(short seqIndex, float fTweenTime, unsigne
 
 
 
-
+// Returns true while the character plays a sequence that is marked as fully committed.
 bool TAIStateSequence::IsCommitted() // FUNCTION: SHH 0x106d7710
 {
 	return m_pAI->m_pCharacter->m_script->m_scriptData->pState->IsCurCategory(_sqcat_fullycommitted);

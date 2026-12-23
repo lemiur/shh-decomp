@@ -41,7 +41,7 @@ TArray<TString> TGameManager::m_dCustomConstantCommand;
 
 
 
-
+// Does nothing; only the game's own implementation can convert Havok files.
 inline void THavokUtilInterface::CreateHavokNativeFile(int type, TString, TString, bool, bool) // FUNCTION: SHH 0x10f6a510
 {
 }
@@ -50,14 +50,14 @@ inline void THavokUtilInterface::CreateHavokNativeFile(int type, TString, TStrin
 
 
 
-
-
+// Converts a Havok animation or skeleton file to a console's native format. The last two flags are misnamed:
+// the first one selects the Xbox 360 and the second one the PlayStation 3.
 inline void THavokUtilInterfaceGame::CreateHavokNativeFile(int type, TString source, TString destination, bool overwrite, bool compress) // FUNCTION: SHH 0x10f6aa90
 {
 	_CreateHavokNativeFile(type, source, destination, overwrite, compress);
 }
 
-
+// Registers the engine's modules in the order in which they start, stop and run every frame.
 void TGameManager::InitDefaultModules() // FUNCTION: SHH 0x10f691b0
 {
 
@@ -98,7 +98,7 @@ void TGameManager::InitDefaultModules() // FUNCTION: SHH 0x10f691b0
 	m_tickers.Add("DISPLAY", GAMEMODULES::GameUpdateDisplay, GAME_LINK_SYSTEM, "SysUpdate_Render", TIMERCAT_RENDERING);
 }
 
-
+// Creates the console, reads the settings from command line and files, and registers the modules.
 void TGameManager::Init(int argc, const char** argv) // FUNCTION: SHH 0x10f69500
 {
 	typedef bool Bool;
@@ -267,13 +267,13 @@ void TGameManager::Init(int argc, const char** argv) // FUNCTION: SHH 0x10f69500
 
 
 
-
+// Connects the game's own functions to the "GAME" and "COMPLETELOAD" modules again.
 void TGameManager::ReInit() // FUNCTION: SHH 0x10f69d70
 {
 	SetupGameSpecificModules();
 }
 
-
+// Deletes the parameters, the console and the input system and shuts the timers down.
 void TGameManager::Destroy() // FUNCTION: SHH 0x10f69d80
 {
 	if (IStandard->base.pIF->pStaticParams)
@@ -343,7 +343,7 @@ void TGameManager::Destroy() // FUNCTION: SHH 0x10f69d80
 
 
 
-
+// Creates the XML parser and starts all modules in order, which also loads the first map. Always returns true.
 bool TGameManager::Load(bool firstTime, const bool firstTimeLoad) // FUNCTION: SHH 0x10f69f00
 {
 	IStandard->base.pIF->pSaxParser = TSaxParser::CreateParser(SAX_PARSIFAL);
@@ -366,7 +366,7 @@ bool TGameManager::Load(bool firstTime, const bool firstTimeLoad) // FUNCTION: S
 }
 
 
-
+// Deletes the XML parser and stops all modules in order. Always returns true.
 bool TGameManager::Unload(bool done) // FUNCTION: SHH 0x10f69fd0
 {
 	TSaxParser::DestroyParser(IStandard->base.pIF->pSaxParser);
@@ -380,7 +380,7 @@ bool TGameManager::Unload(bool done) // FUNCTION: SHH 0x10f69fd0
 }
 
 
-
+// Runs one frame by calling every module once. Returns false when the game wants to exit or to be reloaded.
 bool TGameManager::Frame() // FUNCTION: SHH 0x10f6a060
 {
 	enum { quitRequested = 0x01, stopFrameLoop = 0x20 };
@@ -413,7 +413,7 @@ bool TGameManager::Frame() // FUNCTION: SHH 0x10f6a060
 
 
 
-
+// Stops the thread that reads files in the background. Always returns true.
 bool TGameManager::CloseThreads() // FUNCTION: SHH 0x10f6a120
 {
 	StdFile::ShutdownAsyncDiscAccessThread();

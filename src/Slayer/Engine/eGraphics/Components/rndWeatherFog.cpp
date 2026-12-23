@@ -55,8 +55,8 @@ static TRndPShader* gs_pApplyCompositePixelShader = 0;
 
 
 
-
-
+// Default look of the fog: a pale, warm color that reaches full density far from the camera, drifts at 80 units
+// per second and gets thinner with height.
 TRndWeatherFog::Settings::Settings() // FUNCTION: SHH 0x1117cf70
 {
 	m_Color = TRndColorConvert(0.9f, 0.85f, 0.75f, 1.0f);
@@ -140,7 +140,7 @@ TRndWeatherFog::Settings::Settings() // FUNCTION: SHH 0x1117cf70
 
 
 
-
+// Starts disabled, with no fog texture and all drift and turbulence at zero.
 TRndWeatherFog::TRndWeatherFog() : m_Enabled(false) // FUNCTION: SHH 0x1117d220
 {
 	m_VolumeTexture = 0;
@@ -159,7 +159,7 @@ TRndWeatherFog::TRndWeatherFog() : m_Enabled(false) // FUNCTION: SHH 0x1117d220
 }
 
 
-
+// Has nothing to free, as Release() is empty.
 TRndWeatherFog::~TRndWeatherFog() // FUNCTION: SHH 0x1117d340
 {
 	Release();
@@ -203,7 +203,7 @@ TRndWeatherFog::~TRndWeatherFog() // FUNCTION: SHH 0x1117d340
 
 
 
-
+// Does nothing: this type of fog is not drawn in this version, so it needs no setup.
 void TRndWeatherFog::Initialise() // FUNCTION: SHH 0x1117d360
 {
 
@@ -228,7 +228,7 @@ void TRndWeatherFog::Initialise() // FUNCTION: SHH 0x1117d360
 
 }
 
-
+// Does nothing: no fog shaders are loaded.
 void TRndWeatherFog::LoadShaders() // FUNCTION: SHH 0x1117d370
 {
 
@@ -247,7 +247,7 @@ void TRndWeatherFog::LoadShaders() // FUNCTION: SHH 0x1117d370
 
 }
 
-
+// Does nothing, because LoadShaders() loads nothing.
 void TRndWeatherFog::UnloadShaders() // FUNCTION: SHH 0x1117d380
 {
 
@@ -269,7 +269,7 @@ void TRndWeatherFog::UnloadShaders() // FUNCTION: SHH 0x1117d380
 
 }
 
-
+// Does nothing: there are no fog resources to load ahead of time.
 void TRndWeatherFog::PreCache() // FUNCTION: SHH 0x1117d390
 {
 
@@ -283,7 +283,7 @@ void TRndWeatherFog::PreCache() // FUNCTION: SHH 0x1117d390
 
 }
 
-
+// Does nothing: the fog holds no resources.
 void TRndWeatherFog::Release() // FUNCTION: SHH 0x1117d3a0
 {
 
@@ -307,7 +307,7 @@ void TRndWeatherFog::Release() // FUNCTION: SHH 0x1117d3a0
 }
 
 
-
+// Always returns true without moving the fog.
 bool TRndWeatherFog::Tick(const TMatrix4& cameraMatrix, float elapsedTime, const bool bPausedRender) // FUNCTION: SHH 0x1117d3b0
 {
 	return true;
@@ -346,7 +346,7 @@ bool TRndWeatherFog::Tick(const TMatrix4& cameraMatrix, float elapsedTime, const
 }
 
 
-
+// Does nothing: there is no fog shader to pass settings to.
 void TRndWeatherFog::SetupShaderConstants(TRndTexture* pRenderTarget) // FUNCTION: SHH 0x1117d3c0
 {
 
@@ -464,7 +464,7 @@ void TRndWeatherFog::SetupShaderConstants(TRndTexture* pRenderTarget) // FUNCTIO
 }
 
 
-
+// Draws nothing and always returns true.
 bool TRndWeatherFog::Render(TRndCamera* camera) // FUNCTION: SHH 0x1117d3d0
 {
 	return true;
@@ -498,7 +498,7 @@ bool TRndWeatherFog::Render(TRndCamera* camera) // FUNCTION: SHH 0x1117d3d0
 }
 
 
-
+// Does nothing: the fog is not drawn to a texture.
 void TRndWeatherFog::RenderFogToRenderTarget(TRndCamera* camera) // FUNCTION: SHH 0x1117d3e0
 {
 
@@ -544,7 +544,7 @@ void TRndWeatherFog::RenderFogToRenderTarget(TRndCamera* camera) // FUNCTION: SH
 }
 
 
-
+// Does nothing: the fog is not drawn over the picture.
 void TRndWeatherFog::RenderFogToFrameBuffer(TRndCamera* camera, bool bFullResolutionFog) // FUNCTION: SHH 0x1117d3f0
 {
 

@@ -15,7 +15,7 @@
 #include "ScriptCharacter.h"
 #include "TargetFinder.h"
 enum { CHARRUNMODE_CINEMATIC = 3 }; // Named by the TickCinematic assert text; the other run modes are not named in the evidence.
-
+// Shortcut to the engine interface.
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "ICharacterProfile.h"
 #include "StdTimer.h"
@@ -56,7 +56,7 @@ inline TActiveProfilerGuard::~TActiveProfilerGuard() { m_pCharacter->m_profile->
 
 
 
-
+// Returns true if the quaternion rotates at all. The test is exact, with no tolerance, and does not look at w.
 bool IsQuatNotIdentity(const TQuat& q) // FUNCTION: SHH 0x1057eed0
 {
 	return q.x != 0.0 || q.y != 0.0 || q.z != 0.0;
@@ -66,8 +66,8 @@ bool IsQuatNotIdentity(const TQuat& q) // FUNCTION: SHH 0x1057eed0
 
 
 
-
-
+// Gets the movement and rotation that the playing animation makes in dt seconds. The movement is in world axes.
+// Script flags can suppress its x, y or z part, measured in the character's own axes. Always returns true.
 bool ICharacter::GetAnimTickMovement(float dt, TVector& translation, TRotation& rotation) // FUNCTION: SHH 0x1057ef30
 {
 	TQuat Q(false);
@@ -109,8 +109,8 @@ bool ICharacter::GetAnimTickMovement(float dt, TVector& translation, TRotation& 
 
 
 
-
-
+// Ticks the active physics controller, and removes it when its tick returns false or its removal was requested.
+// If m_physicsControlDone is set, removes it without a tick.
 void ICharacter::TickPhysicsController(float elapsed) // FUNCTION: SHH 0x1057f110
 {
 
@@ -146,9 +146,9 @@ void ICharacter::TickPhysicsController(float elapsed) // FUNCTION: SHH 0x1057f11
 
 
 
-
-
-
+// Runs the AI and the character script, then applies the movement and turn of the playing animation. Movement
+// in an idle animation only shifts the drawn mesh, not the character. A character left in a cinematic sequence
+// without a cutscene goes back to its default sequence.
 void ICharacter::TickScript(const TGTickParams& params) // FUNCTION: SHH 0x1057f1b0
 {
 
@@ -282,7 +282,7 @@ void ICharacter::TickScript(const TGTickParams& params) // FUNCTION: SHH 0x1057f
 }
 
 
-
+// Keeps the mesh at the character's position while the character is in the cinematic run mode.
 void ICharacter::TickCinematic(const TGTickParams& params) // FUNCTION: SHH 0x1057f760
 {
 	ASSERT(pState->m_runMode == CHARRUNMODE_CINEMATIC);
@@ -291,7 +291,7 @@ void ICharacter::TickCinematic(const TGTickParams& params) // FUNCTION: SHH 0x10
 }
 
 
-
+// Returns true if the active physics controller asks for fixed ticks, as the one for grappling does.
 bool ICharacter::CharRequiresFixedTick() // FUNCTION: SHH 0x1057f800
 {
 	if (m_pPhysicsControl && m_pPhysicsControl->RequiresFixedTick())
@@ -307,8 +307,8 @@ bool ICharacter::CharRequiresFixedTick() // FUNCTION: SHH 0x1057f800
 
 
 
-
-
+// On the first tick only, lets the primary character spawn the entities listed in the "spawn" startup
+// parameter, by running a console command for each.
 void ICharacter::HackTickInitCalls(const TGTickParams& params) // FUNCTION: SHH 0x1057f840
 {
 	if (m_hackInitialized)
@@ -357,8 +357,8 @@ void ICharacter::HackTickInitCalls(const TGTickParams& params) // FUNCTION: SHH 
 
 
 
-
-
+// Returns true if the rest of the tick must be skipped, because a cinematic controls the character or the death
+// mode cheat has just struck. That cheat destroys any character whose enemy is the player, after one second.
 bool ICharacter::TickCheckForEarlyExit(const TGTickParams& params) // FUNCTION: SHH 0x1057fa10
 {
 
@@ -433,8 +433,8 @@ int ICharacter::CreateGrowingBoundSet(float innerRadius, float outerRadius, floa
 
 
 
-
-
+// Creates a set of capsule bounds that grow in steps from the current body size by the extra radius and height.
+// Returns the index of the set for EnableGrowingBound(). No bound is in the world yet.
 int ICharacter::CreateGrowingBoundSet(float extraRadius, float extraHeight, int numBounds, float YOffset) // FUNCTION: SHH 0x1057ff70
 {
 	return CreateGrowingBoundSet(GetPrimaryBoundRadius(), GetPrimaryBoundRadius() + extraRadius,
@@ -444,7 +444,7 @@ bool ICharacter::IsGrowingBoundActive() // FUNCTION: SHH 0x1057fff0
 {
 	return m_growingBound > -1 && m_growingBoundSet > -1;
 }
-
+// Returns the radius of the growing bound that is now in use, or 0 if there is none.
 float ICharacter::GetGrowingBoundRadius() // FUNCTION: SHH 0x10580030
 {
 	if (m_growingBound > -1 && m_growingBoundSet > -1 &&
@@ -456,7 +456,7 @@ float ICharacter::GetGrowingBoundRadius() // FUNCTION: SHH 0x10580030
 	return 0.0f;
 }
 
-
+// Starts a growing bound set, or stops them all. Despite its name, speed is the total time in seconds.
 bool ICharacter::EnableGrowingBound(bool bEnable, int boundSet, float speed) // FUNCTION: SHH 0x10580110
 {
 	if (boundSet >= m_ddGrowingBound.Length() || boundSet < 0)
@@ -490,7 +490,7 @@ bool ICharacter::EnableGrowingBound(bool bEnable, int boundSet, float speed) // 
 	m_growingBoundTime = speed / m_ddGrowingBound[m_growingBoundSet].Length();
 	return true;
 }
-
+// Replaces the active growing bound with the next larger one at each interval, up to the largest.
 void ICharacter::TickGrowingBounds(float elapsed) // FUNCTION: SHH 0x10580320
 {
 	if (m_growingBound > -1 && m_growingBoundSet > -1 &&
@@ -537,9 +537,9 @@ void ICharacter::TickGrowingBounds(float elapsed) // FUNCTION: SHH 0x10580320
 
 
 
-
-
-
+// Updates the character for one frame: AI and script, inventory, physics, dialog, head tracking, death and
+// inverse kinematics. Also eases the mesh offset, the scale and the script-driven values towards their targets.
+// Cinematics and horde control skip most of this. A character that falls below -25000 units is deleted.
 void ICharacter::Tick(const TGTickParams& params) // FUNCTION: SHH 0x105807f0 // MATCH-PENDING: R17, one code-free statement (line 658) at X360 _d lines 647-658 (no code there; owner ruling 2026-12-11)
 {
 	TScopeTimer st_ICharacterTick(__FILE__, __LINE__, "ICharacterTick");
@@ -830,7 +830,7 @@ void ICharacter::Tick(const TGTickParams& params) // FUNCTION: SHH 0x105807f0 //
 	ASSERTMSG((GetVelocity()).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", GetVelocity().x, GetVelocity().y, GetVelocity().z, __LINE__, __FILE__));
 }
 
-
+// Has no effect: nothing adds to the bump list, and the overlap test always returns false.
 void ICharacter::HandleCharacterBumping(float deltaTime) // FUNCTION: SHH 0x10582290
 {	if (m_dBumpList.Length() == 0)
 		return;
@@ -906,7 +906,7 @@ void ICharacter::HandleCharacterBumping(float deltaTime) // FUNCTION: SHH 0x1058
 	if (bumpCount == 0)
 		m_dBumpList.Clear();
 }
-
+// Starts the death fade once the delay after dying has passed. With a delay of -1 it never starts.
 void ICharacter::TickDeath(float deltaTime) // FUNCTION: SHH 0x10582970
 {
 	if (m_isDeathInitiated)
@@ -917,7 +917,7 @@ void ICharacter::TickDeath(float deltaTime) // FUNCTION: SHH 0x10582970
 			Event_InitiateDeathFade();
 	}
 }
-
+// Runs the queued scripts whose delay has run out, and removes them from the queue.
 void ICharacter::TickDelayedScripts(float deltaTime) // FUNCTION: SHH 0x10582a20
 {
 	for (int i = 0; i < m_dDelayedScripts.Length(); ++i)
@@ -930,7 +930,7 @@ void ICharacter::TickDelayedScripts(float deltaTime) // FUNCTION: SHH 0x10582a20
 		}
 	}
 }
-
+// Counts down to playing the buffered dialog line, and separately to forgetting the last attack item that hit.
 void ICharacter::TickDialog() // FUNCTION: SHH 0x10582b00
 {
 	if (DLG.m_bufferTicks > 0 && !DLG.m_bufferDialog.IsEmpty())

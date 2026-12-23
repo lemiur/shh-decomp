@@ -30,20 +30,20 @@ static inline TEInterface* Interface_GetGameInterface() { return IStandard->base
 
 
 INSTANCE_IMPLEMENT(IRumbleRecorder, IEntity) // FUNCTION: SHH 0x1037a740 // FUNCTION: SHH 0x1037a750 // FUNCTION: SHH 0x1037a760 // FUNCTION: SHH 0x1037a770 // FUNCTION: SHH 0x1037a780
-
+// Starts as a singleton that has nothing to write to the log.
 IRumbleRecorder::IRumbleRecorder() // FUNCTION: SHH 0x1037a7c0
 {
 	managerFlags |= MANAGERFLAG_SINGLETON;
 	m_bLogOut = false;
 }
-
+// Requests the file with the recorded rumbles.
 void IRumbleRecorder::PreCache() // FUNCTION: SHH 0x1037a860
 {
 
 	IEngine()->pRes->PreCache(TString("%s\\%s", "GameInfo", "RumbleRecordings.pin"), RESOURCETYPE_PINTEXT, 0);
 }
 
-
+// Reads the recorded rumbles from RumbleRecordings.pin. Fails if the file is missing or has errors.
 bool IRumbleRecorder::Init() // FUNCTION: SHH 0x1037a900
 {
 	m_state = RR_None;
@@ -125,12 +125,12 @@ bool IRumbleRecorder::Init() // FUNCTION: SHH 0x1037a900
 
 	return true;
 }
-
+// Stops recording; a rumble that is still being recorded is not saved.
 void IRumbleRecorder::Quit() // FUNCTION: SHH 0x1037b180
 {
 	m_state = RR_None;
 }
-
+// Writes the rumbles to the log before it is deleted, if any were recorded in this session.
 void IRumbleRecorder::Event_Delete() // FUNCTION: SHH 0x1037b1a0
 {
 	if (m_bLogOut)
@@ -139,7 +139,7 @@ void IRumbleRecorder::Event_Delete() // FUNCTION: SHH 0x1037b1a0
 }
 
 
-
+// Writes all recorded rumbles to the log in the format of the rumble file.
 void IRumbleRecorder::LogData() // FUNCTION: SHH 0x1037b1e0
 {
 	Log("----------------- RUMBLE DATA --------------------");
@@ -162,7 +162,7 @@ void IRumbleRecorder::LogData() // FUNCTION: SHH 0x1037b1e0
 
 
 
-
+// Sets how many samples per second new recordings use, up to 20.
 void IRumbleRecorder::SetResolution(float resolution) // FUNCTION: SHH 0x1037b6d0
 {
 	m_recordResolution = resolution;
@@ -170,8 +170,8 @@ void IRumbleRecorder::SetResolution(float resolution) // FUNCTION: SHH 0x1037b6d
 		m_recordResolution = 20.0f;
 }
 
-
-
+// Gives both motor strengths at a moment in a recording, blending samples. It repeats until timeToPlay if that
+// is above 0; index -1 reads the recording in progress. Returns false once it is over or if rumble is off.
 bool IRumbleRecorder::Read(int index, float time, float timeToPlay, float& left, float& right) // FUNCTION: SHH 0x1037b720
 {
 	left = 0.0f;
@@ -241,12 +241,12 @@ bool IRumbleRecorder::Read(int index, float time, float timeToPlay, float& left,
 
 
 
-
+// Draws nothing.
 void IRumbleRecorder::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1037bb80
 {
 }
 
-
+// Plays a recorded rumble on a player's controller. Returns false if there is none by that name.
 bool IRumbleRecorder::PlayRumble(unsigned char stream, const char* pName, float time, float fadeUpTime, float fadeDownTime, bool bLoop, int rumbleSource, float range) // FUNCTION: SHH 0x1037bb90
 {
 	if (stream >= INPUT_STREAM_COUNT)
@@ -283,7 +283,7 @@ void IRumbleRecorder::StartRecording(unsigned char stream, const char* pName) //
 	m_recordData.m_name = pName;
 	GetData(pName, m_recordData);
 }
-
+// Copies the recorded rumble with this name. Returns false if there is none.
 bool IRumbleRecorder::GetData(const char* pName, TRecordedRumble& data) // FUNCTION: SHH 0x1037be80
 {
 	for (int i = 0; i < m_dRecordedRumble.Length(); ++i)
@@ -296,12 +296,12 @@ bool IRumbleRecorder::GetData(const char* pName, TRecordedRumble& data) // FUNCT
 	}
 	return false;
 }
-
+// Stops recording; a rumble that is still being recorded is not saved.
 void IRumbleRecorder::StopRecording() // FUNCTION: SHH 0x1037bf10
 {
 	m_state = RR_None;
 }
-
+// Samples the controller while a recording is armed or running.
 void IRumbleRecorder::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037bf30
 {
 	if (m_state == RR_Record || m_state == RR_Recording)
@@ -309,7 +309,7 @@ void IRumbleRecorder::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037bf
 
 	IObject::Tick(params);
 }
-
+// Starts recording at the first motor input, and saves after half a second without any.
 void IRumbleRecorder::Record(float deltaTime) // FUNCTION: SHH 0x1037bf80
 {
 	float left = LeftMotorInput();
@@ -345,7 +345,7 @@ void IRumbleRecorder::Record(float deltaTime) // FUNCTION: SHH 0x1037bf80
 		break;
 	}
 }
-
+// Cuts the silence at the end and stores the recording, replacing one with the same name.
 void IRumbleRecorder::SaveRecord() // FUNCTION: SHH 0x1037c130
 {
 	m_bLogOut = true;
@@ -368,7 +368,7 @@ void IRumbleRecorder::SaveRecord() // FUNCTION: SHH 0x1037c130
 
 	m_dRecordedRumble.Add(m_recordData);
 }
-
+// Starts an empty recording and plays it on the controller while it is being made.
 void IRumbleRecorder::NewRecord() // FUNCTION: SHH 0x1037c250
 {
 	m_state = RR_Recording;
@@ -379,7 +379,7 @@ void IRumbleRecorder::NewRecord() // FUNCTION: SHH 0x1037c250
 	TRumble* pRumble = new TRumbleRecorded(m_recordData.m_name.GetBufPtr(), -1, 0.0f, 0.0f, 0.0f, false, 0, 0.0f);
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->PlayRumble(m_stream, pRumble);
 }
-
+// Adds one sample for each motor and notes where the last one with any strength is.
 void IRumbleRecorder::RecordSample(float left, float right) // FUNCTION: SHH 0x1037c370
 {
 	MClamp(left, 0.0f, 1.0f); // the clamped values are discarded: the samples below take the raw inputs
@@ -392,23 +392,23 @@ void IRumbleRecorder::RecordSample(float left, float right) // FUNCTION: SHH 0x1
 	if (left > 0.0f || right > 0.0f)
 		m_lastInterestingIndex = m_recordData.m_left.Length();
 }
-
+// Returns how strongly the control for COMMAND_EXT_7 is pressed, which sets the left motor's strength.
 float IRumbleRecorder::LeftMotorInput() // FUNCTION: SHH 0x1037c4c0
 {
 	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandAmount(m_stream, 0x1e, true, 0); // command 0x1e: the id is not named in the evidence
 }
-
+// Returns how strongly the control for COMMAND_EXT_8 is pressed, which sets the right motor's strength.
 float IRumbleRecorder::RightMotorInput() // FUNCTION: SHH 0x1037c4f0
 {
 	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandAmount(m_stream, 0x1f, true, 0); // command 0x1f: the id is not named in the evidence
 }
-
+// Starts empty, at 10 samples per second.
 TRecordedRumble::TRecordedRumble() // FUNCTION: SHH 0x1037c520
 {
 	m_sampleResolution = 10.0f;
 	Clear();
 }
-
+// Removes all samples but keeps the name and the sample rate.
 void TRecordedRumble::Clear() // FUNCTION: SHH 0x1037c5b0
 {
 	m_left.Clear();

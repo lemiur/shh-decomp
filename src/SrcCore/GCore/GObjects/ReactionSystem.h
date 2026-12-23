@@ -5,7 +5,7 @@
 
 struct TAttackInfo;
 struct TStrTable;
-
+// Momentum that a table rule gives to the defender; it only counts when bSpecified is set.
 struct TTableRep_MomentumAttackReaction
 {
 	short x;
@@ -15,7 +15,7 @@ struct TTableRep_MomentumAttackReaction
 	unsigned char pad_2;
 	void Clear();
 };
-
+// One row of a reaction table: what an attack must match, and the reaction that follows.
 struct TReactionRule
 {
 	// The flag name is unrecorded.
@@ -64,7 +64,7 @@ struct TReactionRule
 	void SetDamage(int& setDamage) const;
 	void SetDamageTicks(int& setDamageTicks) const;
 };
-
+// One REACTION block of a table: the moves it applies to and where its rules start in the rule array.
 struct TReactionSubtable
 {
 	short dtbl_moveName[128];
@@ -85,14 +85,14 @@ struct TStringArray
 	void RemoveChar(char ch, int index);
 };
 }
-
+// Loader data for one move of a REACTION block: its name and the number by which rules refer to it.
 struct TSubtable_Move
 {
 	TString name;
 	int index;
 	int stringIndex;
 };
-
+// Loader data for one rule row as read from the .csv file, before it is packed into a TReactionRule.
 struct TSubtable_Rule
 {
 	reaction::TStringArray dAttacker;
@@ -140,7 +140,7 @@ struct TSubtable_Rule
 	TReactionRule rule;
 	TSubtable_Rule();
 };
-
+// Loader data for one REACTION block. The first rule holds the defaults for the rules after it.
 struct TSubtable
 {
 	TArray<TSubtable_Move *> dMove;
@@ -210,14 +210,14 @@ struct TSubtable
 
 
 
-
-
+// Stores the rule's damage in setDamage if the rule has any, otherwise leaves it alone. A negative value is a
+// percentage; see GetDamage.
 inline void TReactionRule::SetDamage(int& setDamage) const
 {
 	if (fDamage & DAMAGE_SPECIFIED)
 		setDamage = damage;
 }
-
+// Stores the rule's damage ticks. Damage without ticks gives 0; a rule without either changes nothing.
 inline void TReactionRule::SetDamageTicks(int& setDamageTicks) const
 {
 	if (fDamage & DAMAGE_TICKS_SPECIFIED)
@@ -275,9 +275,9 @@ inline TReactionRule& TReactionRule::operator=(const TReactionRule& in) // FUNCT
 
 
 
-
-
-
+// Returns the damage that an attack does under this rule: the rule's own amount, a percentage of the attack's
+// damage if that amount is negative, or simply the attack's damage if the rule has none. Because the loader
+// stores 50% as -51, percentages come out one point higher than written in the table.
 inline int TReactionRule::GetDamage(const TAttackInfo* pAttack) const // FUNCTION: SHH 0x1053b300
 {
 
@@ -304,7 +304,7 @@ struct TGReactionConditionChecker
 };
 struct TCSVTable;
 struct TCSVStringTable;
-
+// Interface for tables that can choose the reaction to an attack.
 struct TReactionGenericTable : public TGenericTable
 {
 	virtual ~TReactionGenericTable() {} // FUNCTION: SHH 0x1070ecb0
@@ -312,7 +312,7 @@ struct TReactionGenericTable : public TGenericTable
 		const TBitField<96>*, TArray<TString>&, const TArray<TString>&,
 		const TAttackInfo*, const TGReactionConditionChecker&) = 0;
 };
-
+// A reaction table loaded from a .csv file; Cache and Uncache share it by file name.
 struct TReactionTable : public TReactionGenericTable
 {
 	int m_TableDataSize;
@@ -358,7 +358,7 @@ protected:
 	static TReactionTable* LoadReactions(const TString& baseFilename, int tableType);
 	static int Constrain(int value, int min, int max, const char* desc);
 };
-
+// The outcome of an attack for defender and attacker, with the sound, effect and wound type that go with it.
 struct TReaction
 {
 	struct TApplyData
@@ -390,7 +390,7 @@ struct TReaction
 	TIDString effect;
 	TString strCharacterSkinDamageType;
 	TIDString woundDamageType;
-
+	// Leaves the numbers uninitialised; Clear must set them before Detect can fill in the reaction.
 	TReaction() {} // FUNCTION: SHH 0x1053ac80
 	TReaction(const TReaction& source);
 	void Clear();
@@ -399,7 +399,7 @@ struct TReaction
 
 struct IObject;
 struct ICharacter;
-
+// A reaction together with the attacker and the defender that it applies to.
 struct TReactionExt : public TReaction
 {
 	virtual int GetType() const { return 0; } // FUNCTION: SHH 0x1053b240
@@ -420,8 +420,8 @@ struct TReactionExt : public TReaction
 
 
 
-
-
+// Returns a table string by its index in the offset list at the start of the string block. That is the index
+// Find_StringIndex returns, not the string's place in the alphabet.
 inline const char* TReactionTable::Get_String(short index) const // FUNCTION: SHH 0x1070ee90
 {
 	ASSERT(( m_pTableData + m_TableDataSize ) > ( m_pTableData + offset_string + index * sizeof( short ) ));
@@ -431,7 +431,7 @@ inline const char* TReactionTable::Get_String(short index) const // FUNCTION: SH
 	return (const char*)(m_pTableData + offset_string + offset);
 }
 
-
+// Returns a sound cue name by its index in the offset list at the start of the sound block.
 inline const char* TReactionTable::Get_SoundString(short index) // FUNCTION: SHH 0x1070ed70
 {
 	ASSERT(( m_pTableData + m_TableDataSize ) > ( m_pTableData + offset_sound + index * sizeof( short ) ));

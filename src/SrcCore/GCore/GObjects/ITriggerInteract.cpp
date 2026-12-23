@@ -30,7 +30,7 @@ const float c_fSlideDelay = 0.1f;
 
 INSTANCE_IMPLEMENT(ITriggerInteract, ITriggerActivate) // FUNCTION: SHH 0x104f3390 // FUNCTION: SHH 0x104f33a0 // FUNCTION: SHH 0x104f33b0 // FUNCTION: SHH 0x104f33c0 // FUNCTION: SHH 0x104f33d0
 
-
+// Starts with collision, without ping-pong mode, and with one second to move the character into place.
 ITriggerInteract::ITriggerInteract() // FUNCTION: SHH 0x104f3410
 {
 	m_SlideTime = 1.0f;
@@ -47,12 +47,12 @@ ITriggerInteract::ITriggerInteract() // FUNCTION: SHH 0x104f3410
 
 
 }
-
+// Nothing to release; Event_Delete() has already deleted the collision object.
 ITriggerInteract::~ITriggerInteract() // FUNCTION: SHH 0x104f34e0
 {
 
 }
-
+// Also deletes the object that holds the collision of the mesh.
 void ITriggerInteract::Event_Delete() // FUNCTION: SHH 0x104f3500
 { if (m_pCollisionContainer) { 	 TGO::Object_Delete(m_pCollisionContainer); 	 m_pCollisionContainer = 0; } ITriggerActivate::Event_Delete();
 
@@ -62,7 +62,7 @@ void ITriggerInteract::Event_Delete() // FUNCTION: SHH 0x104f3500
 
 
 }
-
+// Loads the mesh and, if set, adds its collision object. "Start at Pong" needs a subclass's animation name.
 bool ITriggerInteract::Init() // FUNCTION: SHH 0x104f3540
 {
 	m_meshToTriggerMat.rl = m_vMeshOffset;
@@ -101,7 +101,7 @@ bool ITriggerInteract::Init() // FUNCTION: SHH 0x104f3540
 
 	return true;
 }
-
+// Also exposes the mesh offset along Z, ping-pong mode, its starting state and the mesh collision.
 void ITriggerInteract::Prop_Serialize() // FUNCTION: SHH 0x104f3790
 {
 	ITriggerActivate::Prop_Serialize();
@@ -110,7 +110,7 @@ void ITriggerInteract::Prop_Serialize() // FUNCTION: SHH 0x104f3790
 	GetClassScriptDef()->Prop_AddBool("Start at Pong Mode", m_bStartAtPong, 0);
 	GetClassScriptDef()->Prop_AddBool("Has collision", m_bHasCollision, 0);
 }
-
+// Starts the activation, fades down the held item, stops the character and calls StartAnimation().
 void ITriggerInteract::Start(ICharacter* pCharacter) // FUNCTION: SHH 0x104f3860
 {
 	ITriggerActivate::Start(pCharacter);
@@ -137,7 +137,7 @@ void ITriggerInteract::Start(ICharacter* pCharacter) // FUNCTION: SHH 0x104f3860
 
 
 }
-
+// Starts moving the mesh to pong in ping-pong mode. Does nothing unless a subclass names an animation.
 void ITriggerInteract::StartAnimation() // FUNCTION: SHH 0x104f39a0
 {
 
@@ -149,7 +149,7 @@ void ITriggerInteract::StartAnimation() // FUNCTION: SHH 0x104f39a0
 	}
 
 }
-
+// Returns where the character should stand at the mesh, upright. Uses a matrix that is never initialized.
 TMatrix4 ITriggerInteract::GetDesiredCharacterMatrix(ICharacter* pCharacter, float fElapsed) // FUNCTION: SHH 0x104f3a40
 {
 	pCharacter->m_pMesh->Update_Base(pCharacter->Mtx_GetWorld(), 0.0f, 1.0f, TVector::ZERO);
@@ -178,7 +178,7 @@ TMatrix4 ITriggerInteract::GetDesiredCharacterMatrix(ICharacter* pCharacter, flo
 
 	m.ry.Set(0.0f, 1.0f, 0.0f); m.rx = m.ry % m.rz; m.rx.Normalize(); m.rz = m.rx % m.ry; return m;
 }
-
+// Blends the character into its place at the mesh, on the ground. Calls Execute() when time is up.
 void ITriggerInteract::SlideCharacter(float elapsed) // FUNCTION: SHH 0x104f3be0
 {
 	ASSERTMSG(m_pSlideCharacter, "Don't disable the \"use direction\"property for ITriggerInteract");
@@ -239,12 +239,12 @@ void ITriggerInteract::SlideCharacter(float elapsed) // FUNCTION: SHH 0x104f3be0
 	if (bDone)
 		Execute(m_pSlideCharacter);
 }
-
+// Returns the world matrix of the mesh, including its offset from the trigger.
 TMatrix4 ITriggerInteract::GetMeshMatrix() // FUNCTION: SHH 0x104f46d0
 {
 	return m_meshToTriggerMat * Mtx_GetWorld();
 }
-
+// Draws the axes of the target place and the trigger, if mesh origins are shown. Doesn't move the mesh.
 void ITriggerInteract::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x104f4720
 {
 
@@ -287,7 +287,7 @@ void ITriggerInteract::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 
 		TRnd3DPrim::CoordinateSystem(Mtx_GetWorld(), TVector(20.0f, 20.0f, 20.0f), TVector(0.0f, 0.0f, 0.0f), 1.0f, false, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(1.0f, 0.0f, 1.0f, 0.0f), TRGBA(1.0f, 0.0f, 0.0f, 1.0f), -1);
 	}
 }
-
+// Does nothing; this kind of trigger can't be untriggered.
 void ITriggerInteract::UnTrigger() // FUNCTION: SHH 0x104f49f0
 {
 
@@ -305,7 +305,7 @@ void ITriggerInteract::UnTrigger() // FUNCTION: SHH 0x104f49f0
 
 
 }
-
+// Also requires that the character is idle and, in ping-pong mode, that the mesh rests in ping state.
 bool ITriggerInteract::CanApplyTo(ICharacter* pCharacter) // FUNCTION: SHH 0x104f4a00
 {
 
@@ -319,7 +319,7 @@ bool ITriggerInteract::CanApplyTo(ICharacter* pCharacter) // FUNCTION: SHH 0x104
 
 	return ITriggerActivate::CanApplyTo(pCharacter);
 }
-
+// Also saves or loads the ping-pong state.
 bool ITriggerInteract::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x104f4a60
 {
 	if (!ITriggerActivate::SerializeSaveGame(aArchive))

@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Normal-mapped material with two diffuse textures that also reflects a cube map.
 struct TRndMaterial_DualTexturedReflCubeNormalMap : public TRndMaterial
 {
 private:
@@ -35,7 +35,7 @@ public:
 
 
 
-
+// Returns the version of the dual-textured reflection class; 2 added dynamic cube maps.
 inline unsigned int TRndMaterial_DualTexturedReflCubeNormalMap::GetVersion() { return 2; } // FUNCTION: SHH 0x11094470
 
 #endif

@@ -11,7 +11,7 @@
 struct TAI;
 struct TAIActionBase;
 struct TAIGoalBase;
-
+// One step of a plan: the action to run and the world state it should lead to.
 struct TAIPlanStep : public TAIObjectBase
 {
 	TAIPlanStep() // FUNCTION: SHH 0x10608b60
@@ -19,11 +19,11 @@ struct TAIPlanStep : public TAIObjectBase
 		eAIAction = ACTIONTYPE_INVALID;
 		worldState.ResetWS();
 	}
-
+	// Has nothing to release beyond the members.
 	virtual ~TAIPlanStep() {} // FUNCTION: SHH 0x10608c00 ??_ETAIPlanStep@@UAEPAXI@Z
 	EAIActionType eAIAction; /* +0x004 */
 	TAIWorldState worldState; /* +0x008 */
-
+	// Creates an empty plan step, counted under the AI planner's memory category; the plan deletes it.
 	static TAIPlanStep* AllocatePlanStep() // FUNCTION: SHH 0x10608aa0
 	{
 		Mem_PushCategory("AI_AI_MEMCAT_PLANNER", MEMORYGROUP_PROGRAMMING);
@@ -32,7 +32,7 @@ struct TAIPlanStep : public TAIObjectBase
 		return pPlanStep;
 	}
 }; // sizeof 0x3C
-
+// The series of actions an AI follows to reach its current goal.
 struct TAIPlan : public TAIObjectBase
 {
 protected:
@@ -63,7 +63,7 @@ public:
 	unsigned int m_iPlanStep; /* +0x028 */
 	double m_fPlanActivationTime; /* +0x030 */
 }; // sizeof 0x38
-
+// Finds a series of actions that satisfies a goal, with an A* search over world states.
 struct TAIPlanner : public TAIObjectBase
 {
 protected: friend struct TAIMgr;

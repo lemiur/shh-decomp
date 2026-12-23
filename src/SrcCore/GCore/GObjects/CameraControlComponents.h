@@ -24,7 +24,7 @@ struct ICameraControlHelper;
 #define CAMERA_COMPONENT_XML_DECLARE(Name) \
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } \
 	static const char* XML_GetName() { return Name; }
-
+// A vector that can be edited in the property editor.
 struct TPropVector {
     TPropVector(); // cameracontrolcomponents.cpp:1660
     void Prop_Serialize(TScriptDef* pScriptDef); // cameracontrolcomponents.cpp:1667
@@ -32,7 +32,7 @@ struct TPropVector {
     TString GetDebugString(); // cameracontrolcomponents.cpp:1676
     TVector m_v; /* +0x000 */ // check alignment
 }; // sizeof 0x10
-
+// A point in the world given by an object (or the player) and an offset from it.
 struct TObjectPoint {
     TObjectPoint(); // cameracontrolcomponents.cpp:1694
     void Prop_Serialize(TScriptDef* pScriptDef); // cameracontrolcomponents.cpp:1706
@@ -55,7 +55,7 @@ struct TObjectPoint {
     TBoundBox m_box; /* +0x034 */
     bool m_bInitializedObjects; /* +0x04C */
 }; // sizeof 0x50
-
+// A focus point for the camera, with limits on its distance from the first focus.
 struct TPrimaryFocus { // FUNCTION: SHH 0x10483690
     TPrimaryFocus(); // cameracontrolcomponents.cpp:1858
     void Prop_Serialize(TScriptDef* pScriptDef); // cameracontrolcomponents.cpp:1867
@@ -150,13 +150,13 @@ struct TPrimaryFocus { // FUNCTION: SHH 0x10483690
     float m_rejectDistance; /* +0x064 */
     float m_clampDistance; /* +0x068 */
 }; // sizeof 0x70
-
+// Camera position, focal point, roll and field of view, plus the frame time.
 struct TCamData : public TCameraPFFR /* +0x0 */ { // FUNCTION: SHH 0x104800f0
     TCamData(); // cameracontrolcomponents.cpp:1640
     TString GetDebugString(); // cameracontrolcomponents.cpp:1649
     float m_elapsed; /* +0x040 */
 }; // sizeof 0x50
-
+// Fades objects that stand between the camera and its focus, and blends camera matrices.
 struct TCameraUtility {
     static TArray<int> m_dFadedObjectIds;
     static void Set_FadeOpacity(IObject* pObject, float opacity, float elapsed); // cameracontrolcomponents.cpp:2553
@@ -215,7 +215,7 @@ struct THelperBound {
 
 
 
-
+// Settings of a full-screen effect for a camera switch. Defaults to no effect and a duration of 1 second.
 struct TFullscreenEffectData { // FUNCTION: SHH 0x10483100
     TFullscreenEffectData() { m_type = FED_NONE; m_dir = FED_LEFTTORIGHT; m_duration = 1.0f; } // cameracontrolcomponents.h:220
     void Prop_Serialize(TScriptDef* pScriptDef); // cameracontrolcomponents.cpp:2367
@@ -245,7 +245,7 @@ struct TFullscreenEffectData { // FUNCTION: SHH 0x10483100
 
 
 
-
+// Runs a full-screen effect during a camera switch. The effects are not implemented, so nothing is shown.
 struct TFullscreenEffect {
     TFullscreenEffect() { m_bActive = false; } // cameracontrolcomponents.h:250
 
@@ -261,7 +261,7 @@ struct TFullscreenEffect {
 
 
 
-
+// Runs the blend from one camera control to another.
 struct TCameraControlBlender {
     TCameraControlBlender() { m_bActive = false; m_bCacheActive = false; m_from = 0; m_to = 0; } // cameracontrolcomponents.h:266 // FUNCTION: SHH 0x1049eb00
 
@@ -284,7 +284,7 @@ struct TCameraControlBlender {
 
 
 
-
+// Describes when and how to blend to or from a camera control.
 struct TCameraControlBlenderData {
     TCameraControlBlenderData(); // cameracontrolcomponents.h:289
 
@@ -316,8 +316,8 @@ struct TCameraControlBlenderData {
 
 
 
-
-
+// One step in computing a camera's view. A camera control runs its components in order, and each one changes
+// the camera data that the previous one left.
 struct TCameraControlComponentBase : public TRTTI /* +0x0 */ {
 	RTTI_DECLARE(TCameraControlComponentBase, TRTTI) // FUNCTION: SHH 0x1047fcd0 // FUNCTION: SHH 0x1047fd00 // FUNCTION: SHH 0x1047fd30 // FUNCTION: SHH 0x10471940 // cameracontrolcomponents.h:322
     CAMERA_COMPONENT_XML_DECLARE("ComponentBase") // cameracontrolcomponents.h:323 // FUNCTION: SHH 0x1047fd50
@@ -325,7 +325,7 @@ struct TCameraControlComponentBase : public TRTTI /* +0x0 */ {
     virtual ~TCameraControlComponentBase(); // override, cameracontrolcomponents.cpp:98
     virtual void Init(ICameraControl* pOwner); // vtbl slot 6, cameracontrolcomponents.cpp:103
 
-
+    // Called when the camera is reset; does nothing unless a component overrides it.
     virtual void Reset(TCamData& camData, float resetTime) {} // vtbl slot 7, cameracontrolcomponents.h:329 // FUNCTION: SHH 0x10471830
     virtual void Trigger() {} // vtbl slot 8, cameracontrolcomponents.h:330 // FUNCTION: SHH 0x1047fd70
     virtual void UnTrigger() {} // vtbl slot 9, cameracontrolcomponents.h:331 // FUNCTION: SHH 0x1047fd80
@@ -336,13 +336,13 @@ struct TCameraControlComponentBase : public TRTTI /* +0x0 */ {
 
 
 
-
+    // Called for script messages sent to the camera; ignores them unless a component overrides it.
     virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) {} // vtbl slot 14, cameracontrolcomponents.h:340 // FUNCTION: SHH 0x10471860
-
+    // Has nothing to read or write unless a component overrides it.
     virtual void XML_Serialize(TXMLPropertyFormatter& formatter) {} // vtbl slot 15, cameracontrolcomponents.h:342 // FUNCTION: SHH 0x1047fd90
     virtual int GetComponentId() const = 0; // vtbl slot 16
     virtual void ModifyCameraData(TCamData&, TControlInput&, bool) = 0; // vtbl slot 17
-
+    // Receives the camera data after blending; ignored by default.
     virtual void PostBlendCameraData(const TCamData& camData) {} // vtbl slot 18, cameracontrolcomponents.h:346 // FUNCTION: SHH 0x10471870
     virtual void BlendFinal(bool BlendingIn) {} // vtbl slot 19, cameracontrolcomponents.h:347 // FUNCTION: SHH 0x1047fda0
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // vtbl slot 20, cameracontrolcomponents.cpp:123
@@ -355,7 +355,7 @@ struct TCameraControlComponentBase : public TRTTI /* +0x0 */ {
 
 
 
-
+// Holds one camera component of a type that can be chosen in the editor, and owns it.
 struct TCameraControlComponentController : public TControllerInterface<unsigned int,TCameraControlComponentBase> /* +0x0 */ {
     TCameraControlComponentController(); // cameracontrolcomponents.cpp:2476
     TCameraControlComponentController(const TCameraControlComponentController& aController); // cameracontrolcomponents.cpp:2482
@@ -372,7 +372,7 @@ struct TCameraControlComponentController : public TControllerInterface<unsigned 
 
 
 
-
+// Keeps the list of objects that the camera looks at, and the sphere around them.
 struct TCamComPrimaryFocusList : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComPrimaryFocusList> /* +0x8 */ {
     RTTI_DECLARE(TCamComPrimaryFocusList, TCameraControlComponentBase) // FUNCTION: SHH 0x1047fdf0 // FUNCTION: SHH 0x1047fe20 // FUNCTION: SHH 0x1047fea0 // FUNCTION: SHH 0x1047fed0 // cameracontrolcomponents.h:377
     CAMERA_COMPONENT_XML_DECLARE("ComponentPrimaryFocusList") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:378 // FUNCTION: SHH 0x1047fef0
@@ -386,7 +386,7 @@ struct TCamComPrimaryFocusList : public TCameraControlComponentBase /* +0x0 */, 
 
 
 
-
+    // Identifies the "Focus Primary" component, which other components look up by this id.
     virtual int GetComponentId() const { return 1; } // cameracontrolcomponents.h:390 // FUNCTION: SHH 0x1047ff10
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:221
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:274
@@ -403,7 +403,7 @@ struct TCamComPrimaryFocusList : public TCameraControlComponentBase /* +0x0 */, 
 
 
 
-
+// Places the camera, at a fixed point, relative to the focus, or along a keyframed rail.
 struct TCamComPositioning : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComPositioning> /* +0x8 */ {
     RTTI_DECLARE(TCamComPositioning, TCameraControlComponentBase) // FUNCTION: SHH 0x1047ff70 // FUNCTION: SHH 0x1047ffa0 // FUNCTION: SHH 0x10480020 // FUNCTION: SHH 0x10480050 // cameracontrolcomponents.h:408
     CAMERA_COMPONENT_XML_DECLARE("ComponentPositioning") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:409 // FUNCTION: SHH 0x10480070
@@ -416,7 +416,7 @@ struct TCamComPositioning : public TCameraControlComponentBase /* +0x0 */, publi
 
 
 
-
+    // Identifies the "Positioning" component.
     virtual int GetComponentId() const { return 2; } // cameracontrolcomponents.h:420 // FUNCTION: SHH 0x10480090
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:364
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:441
@@ -430,7 +430,7 @@ struct TCamComPositioning : public TCameraControlComponentBase /* +0x0 */, publi
 
 
 
-
+// Keeps the camera within a minimum and maximum distance of its focus.
 struct TCamComConstrainDistance : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComConstrainDistance> /* +0x8 */ {
     RTTI_DECLARE(TCamComConstrainDistance, TCameraControlComponentBase) // FUNCTION: SHH 0x10480100 // FUNCTION: SHH 0x10480130 // FUNCTION: SHH 0x104801b0 // FUNCTION: SHH 0x104801e0 // cameracontrolcomponents.h:435
     CAMERA_COMPONENT_XML_DECLARE("ComponentConstrainDistance") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:436 // FUNCTION: SHH 0x10480200
@@ -443,7 +443,7 @@ struct TCamComConstrainDistance : public TCameraControlComponentBase /* +0x0 */,
 
 
 
-
+    // Identifies the "Constrain Distance" component.
     virtual int GetComponentId() const { return 3; } // cameracontrolcomponents.h:447 // FUNCTION: SHH 0x10480220
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:524
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:553
@@ -457,7 +457,7 @@ struct TCamComConstrainDistance : public TCameraControlComponentBase /* +0x0 */,
 
 
 
-
+// Keeps the camera inside the bounding shape of a helper object.
 struct TCamComConstrainPosition : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComConstrainPosition> /* +0x8 */ {
     RTTI_DECLARE(TCamComConstrainPosition, TCameraControlComponentBase) // FUNCTION: SHH 0x10480280 // FUNCTION: SHH 0x104802b0 // FUNCTION: SHH 0x10480330 // FUNCTION: SHH 0x10480360 // cameracontrolcomponents.h:462
     CAMERA_COMPONENT_XML_DECLARE("ComponentConstrainPosition") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:463 // FUNCTION: SHH 0x10480380
@@ -470,7 +470,7 @@ struct TCamComConstrainPosition : public TCameraControlComponentBase /* +0x0 */,
 
 
 
-
+    // Identifies the "Constrain Position" component.
     virtual int GetComponentId() const { return 4; } // cameracontrolcomponents.h:474 // FUNCTION: SHH 0x104803a0
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:602
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:614
@@ -482,7 +482,7 @@ struct TCamComConstrainPosition : public TCameraControlComponentBase /* +0x0 */,
 
 
 
-
+// Limits how far the view can turn away from the axis of the camera object or a helper object.
 struct TCamComConstrainRotation : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComConstrainRotation> /* +0x8 */ {
     RTTI_DECLARE(TCamComConstrainRotation, TCameraControlComponentBase) // FUNCTION: SHH 0x10480400 // FUNCTION: SHH 0x10480430 // FUNCTION: SHH 0x104804b0 // FUNCTION: SHH 0x104804e0 // cameracontrolcomponents.h:487
     CAMERA_COMPONENT_XML_DECLARE("ComponentConstrainRotation") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:488 // FUNCTION: SHH 0x10480500
@@ -495,7 +495,7 @@ struct TCamComConstrainRotation : public TCameraControlComponentBase /* +0x0 */,
 
 
 
-
+    // Identifies the "Constrain Rotation" component.
     virtual int GetComponentId() const { return 5; } // cameracontrolcomponents.h:499 // FUNCTION: SHH 0x10480520
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:673
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:721
@@ -509,7 +509,7 @@ struct TCamComConstrainRotation : public TCameraControlComponentBase /* +0x0 */,
 
 
 
-
+// Keeps the field of view within limits that a script message can change.
 struct TCamComConstrainFOV : public TCameraControlComponentBase, public TControllerItemInterface<TCamComConstrainFOV>
 {
     RTTI_DECLARE(TCamComConstrainFOV, TCameraControlComponentBase) // FUNCTION: SHH 0x10480580 // FUNCTION: SHH 0x104805b0 // FUNCTION: SHH 0x10480630 // FUNCTION: SHH 0x10480660
@@ -525,7 +525,7 @@ struct TCamComConstrainFOV : public TCameraControlComponentBase, public TControl
 
 
 
-
+    // Identifies the "Constrain FOV" component.
     virtual int GetComponentId() const { return 6; } // FUNCTION: SHH 0x104806a0
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime);
     virtual void GetDebugStrings(TArray<TColorString>& dStrings);
@@ -546,7 +546,7 @@ struct TCamComConstrainFOV : public TCameraControlComponentBase, public TControl
 
 
 
-
+// Lets the player orbit the camera around its focus.
 struct TCamComControlOrientation : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComControlOrientation> /* +0x8 */ {
     RTTI_DECLARE(TCamComControlOrientation, TCameraControlComponentBase) // FUNCTION: SHH 0x10480700 // FUNCTION: SHH 0x10480730 // FUNCTION: SHH 0x104807b0 // FUNCTION: SHH 0x104807e0 // cameracontrolcomponents.h:551
     CAMERA_COMPONENT_XML_DECLARE("ComponentControlOrientation") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:552 // FUNCTION: SHH 0x10480800
@@ -559,7 +559,7 @@ struct TCamComControlOrientation : public TCameraControlComponentBase /* +0x0 */
 
 
 
-
+    // Identifies the "Control Orientation" component.
     virtual int GetComponentId() const { return 7; } // cameracontrolcomponents.h:563 // FUNCTION: SHH 0x10480820
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:870
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:910
@@ -572,7 +572,7 @@ struct TCamComControlOrientation : public TCameraControlComponentBase /* +0x0 */
 
 
 
-
+// Lets the player look around from the camera's position, within angle limits.
 struct TCamComControlPivot : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComControlPivot> /* +0x8 */ {
     RTTI_DECLARE(TCamComControlPivot, TCameraControlComponentBase) // FUNCTION: SHH 0x104808f0 // FUNCTION: SHH 0x10480920 // FUNCTION: SHH 0x104809a0 // FUNCTION: SHH 0x104809d0 // cameracontrolcomponents.h:577
     CAMERA_COMPONENT_XML_DECLARE("ComponentControlPivot") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:578 // FUNCTION: SHH 0x104809f0
@@ -585,7 +585,7 @@ struct TCamComControlPivot : public TCameraControlComponentBase /* +0x0 */, publ
 
 
 
-
+    // Identifies the "Control Pivot" component.
     virtual int GetComponentId() const { return 8; } // cameracontrolcomponents.h:589 // FUNCTION: SHH 0x10480a10
     virtual void Trigger(); // cameracontrolcomponents.cpp:981
     virtual void Reset(TCamData& camData, float resetTime); // cameracontrolcomponents.cpp:992
@@ -614,7 +614,7 @@ struct TCamComControlPivot : public TCameraControlComponentBase /* +0x0 */, publ
 
 
 
-
+// Pulls the camera towards its focus when geometry is in the way.
 struct TCamComCollideGeometry : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComCollideGeometry> /* +0x8 */ {
     RTTI_DECLARE(TCamComCollideGeometry, TCameraControlComponentBase) // FUNCTION: SHH 0x10480a70 // FUNCTION: SHH 0x10480aa0 // FUNCTION: SHH 0x10480b20 // FUNCTION: SHH 0x10480b50 // cameracontrolcomponents.h:619
     CAMERA_COMPONENT_XML_DECLARE("ComponentCollideGeometry") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:620 // FUNCTION: SHH 0x10480b70
@@ -627,7 +627,7 @@ struct TCamComCollideGeometry : public TCameraControlComponentBase /* +0x0 */, p
 
 
 
-
+    // Identifies the "Collide Geometry" component.
     virtual int GetComponentId() const { return 9; } // cameracontrolcomponents.h:631 // FUNCTION: SHH 0x10480b90
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:1102
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:1135
@@ -643,7 +643,7 @@ struct TCamComCollideGeometry : public TCameraControlComponentBase /* +0x0 */, p
 
 
 
-
+// Makes the camera follow its position, focus and field of view with a delay.
 struct TCamComSmoothing : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComSmoothing> /* +0x8 */ {
     RTTI_DECLARE(TCamComSmoothing, TCameraControlComponentBase) // FUNCTION: SHH 0x10480bf0 // FUNCTION: SHH 0x10480c20 // FUNCTION: SHH 0x10480ca0 // FUNCTION: SHH 0x10480cd0 // cameracontrolcomponents.h:648
     CAMERA_COMPONENT_XML_DECLARE("ComponentSmoothing") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:649 // FUNCTION: SHH 0x10480cf0
@@ -657,7 +657,7 @@ struct TCamComSmoothing : public TCameraControlComponentBase /* +0x0 */, public 
 
 
 
-
+    // Identifies the "Smoothing" component.
     virtual int GetComponentId() const { return 10; } // cameracontrolcomponents.h:661 // FUNCTION: SHH 0x10480d10
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:1201
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:1218
@@ -672,7 +672,7 @@ struct TCamComSmoothing : public TCameraControlComponentBase /* +0x0 */, public 
 
 
 
-
+// Frames the focus objects by changing the camera's distance and field of view.
 struct TCamComFraming : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComFraming> /* +0x8 */ {
     RTTI_DECLARE(TCamComFraming, TCameraControlComponentBase) // FUNCTION: SHH 0x10480d70 // FUNCTION: SHH 0x10480da0 // FUNCTION: SHH 0x10480e20 // FUNCTION: SHH 0x10480e50 // cameracontrolcomponents.h:677
     CAMERA_COMPONENT_XML_DECLARE("ComponentFraming") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:678 // FUNCTION: SHH 0x10480e70
@@ -686,7 +686,7 @@ struct TCamComFraming : public TCameraControlComponentBase /* +0x0 */, public TC
 
 
 
-
+    // Identifies the "Framing" component.
     virtual int GetComponentId() const { return 11; } // cameracontrolcomponents.h:690 // FUNCTION: SHH 0x10480e90
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:1284
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:1341
@@ -701,7 +701,7 @@ struct TCamComFraming : public TCameraControlComponentBase /* +0x0 */, public TC
 
 
 
-
+// Holds the blend settings for switching to or from this camera; never changes the camera data itself.
 struct TCamComBlending : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComBlending> /* +0x8 */ {
     RTTI_DECLARE(TCamComBlending, TCameraControlComponentBase) // FUNCTION: SHH 0x10480ef0 // FUNCTION: SHH 0x10480f20 // FUNCTION: SHH 0x10480fa0 // FUNCTION: SHH 0x10480fd0 // cameracontrolcomponents.h:706
     CAMERA_COMPONENT_XML_DECLARE("ComponentBlending") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:707 // FUNCTION: SHH 0x10480ff0
@@ -714,7 +714,7 @@ struct TCamComBlending : public TCameraControlComponentBase /* +0x0 */, public T
 
 
 
-
+    // Identifies the "Blending" component. ICameraControl::FindBestBlender looks for this id.
     virtual int GetComponentId() const { return 13; } // cameracontrolcomponents.h:718 // FUNCTION: SHH 0x10481010
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:1390
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:1395
@@ -728,7 +728,7 @@ struct TCamComBlending : public TCameraControlComponentBase /* +0x0 */, public T
 
 
 
-
+// Shifts the view to the side that the focus object faces, to show more of the way ahead.
 struct TCamComLookAhead : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComLookAhead> /* +0x8 */ {
     RTTI_DECLARE(TCamComLookAhead, TCameraControlComponentBase) // FUNCTION: SHH 0x10481070 // FUNCTION: SHH 0x104810a0 // FUNCTION: SHH 0x10481120 // FUNCTION: SHH 0x10481150 // cameracontrolcomponents.h:733
     CAMERA_COMPONENT_XML_DECLARE("ComponentLookAhead") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:734 // FUNCTION: SHH 0x10481170
@@ -742,7 +742,7 @@ struct TCamComLookAhead : public TCameraControlComponentBase /* +0x0 */, public 
 
 
 
-
+    // Identifies the "Look Ahead" component.
     virtual int GetComponentId() const { return 12; } // cameracontrolcomponents.h:746 // FUNCTION: SHH 0x10481190
     virtual void Reset(TCamData& camData, float resetTime); // cameracontrolcomponents.cpp:1474
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // cameracontrolcomponents.cpp:1481
@@ -760,7 +760,7 @@ struct TCamComLookAhead : public TCameraControlComponentBase /* +0x0 */, public 
 
 
 
-
+// Films from the position of the focus object, and hides it if it is a character.
 struct TCamComFirstPerson : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComFirstPerson> /* +0x8 */ {
     RTTI_DECLARE(TCamComFirstPerson, TCameraControlComponentBase) // FUNCTION: SHH 0x104811f0 // FUNCTION: SHH 0x10481220 // FUNCTION: SHH 0x104812a0 // FUNCTION: SHH 0x104812d0 // cameracontrolcomponents.h:765
     CAMERA_COMPONENT_XML_DECLARE("ComponentFirstPerson") virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner); // cameracontrolcomponents.h:766 // FUNCTION: SHH 0x104812f0
@@ -774,7 +774,7 @@ struct TCamComFirstPerson : public TCameraControlComponentBase /* +0x0 */, publi
 
 
 
-
+    // Identifies the "First Person" component.
     virtual int GetComponentId() const { return 14; } // cameracontrolcomponents.h:778 // FUNCTION: SHH 0x10481310
     virtual void Trigger(); // cameracontrolcomponents.cpp:1602
     virtual void UnTrigger(); // cameracontrolcomponents.cpp:1613
@@ -783,7 +783,7 @@ struct TCamComFirstPerson : public TCameraControlComponentBase /* +0x0 */, publi
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // cameracontrolcomponents.cpp:1626
     TPrimaryFocus m_Focus; /* +0x010 */ // check alignment (holds TPropVector)
 }; // sizeof 0x80
-
+// One triggered camera in the camera manager's list, with its weight.
 struct TActiveCameraControl { // FUNCTION: SHH 0x1049ee00
     TActiveCameraControl(); // cameracontrolcomponents.cpp:2148
     TActiveCameraControl(ICameraControl* pCamera); // cameracontrolcomponents.cpp:2155
@@ -791,7 +791,7 @@ struct TActiveCameraControl { // FUNCTION: SHH 0x1049ee00
     ICameraControl* m_camera; /* +0x004 */
     TCamData m_camData; /* +0x010 */ // check alignment
 }; // sizeof 0x60
-
+// The player's camera input for one frame: movement, rotation and zoom.
 struct TControlInput
 {
 	TControlInput();

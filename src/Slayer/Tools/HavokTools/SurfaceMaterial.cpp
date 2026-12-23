@@ -41,7 +41,7 @@ void TBaseProperty::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1
 }
 
 
-
+// Reads the name of an edge flag, which is all it has.
 void TNavMeshEdgeFlag1::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b7940
 {
 	TBaseProperty::XML_Serialize(f);
@@ -57,8 +57,8 @@ void TNavMeshEdgeAssoc1::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 	f.XML_Attr("link", m_String);
 }
 
-
-
+// Reads the name of a surface, and the sound and visual effect for hits by bullets, shotguns, rifles and
+// lasers.
 void THavokFaceProperty::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b79e0 // The attribute call sequence agrees, but the shared formatter expansion leaves a larger frame.
 {
 	TBaseProperty::XML_Serialize(f);
@@ -72,32 +72,32 @@ void THavokFaceProperty::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 	f.XML_Attr("laserImpactVFX", m_idsLaserImpactVFX);
 }
 
-
+// Reads the name of a face flag; there is nothing else to read.
 void TNavMeshFaceFlag::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b7aa0
 {
 	TBaseProperty::XML_Serialize(f);
 }
-
+// Reads a group of disallowed characters, which has the same form as any nav mesh face group.
 void TNavMeshFacePropertyGroupDisallowChars::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b7ac0
 {
 	TNavMeshFacePropertyGroup::XML_Serialize(f);
 }
 
-
+// Reads the name of the group and the list of its properties.
 void TBasePropertyGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b7ae0
 {
 	f.XML_Attr("name", m_name);
 	f.XML_ElementInstanceList(TBasePropertyController(), m_properties, INT_MAX);
 }
 
-
+// Reads the name and the properties of a nav mesh face group.
 void TNavMeshFacePropertyGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b7b40
 {
 	f.XML_Attr("name", m_name);
 	f.XML_ElementInstanceList(TBasePropertyController(), m_properties, INT_MAX);
 }
 
-
+// Reads the name and the properties of a nav mesh edge group, such as flags and path costs.
 void TNavMeshEdgePropertyGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b7ba0
 {
 	f.XML_Attr("name", m_name);
@@ -113,8 +113,8 @@ void TNavMeshEdgePropertyGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 
 
 
-
-
+// Creates the kind of property group that an XML element name stands for and reads its contents. Returns 0 for
+// an unknown name.
 inline TBasePropertyGroup* TPropertyGroupController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x108bb1a0
 {
 
@@ -133,7 +133,7 @@ inline TBasePropertyGroup* TPropertyGroupController::operator()(TXMLPropertyForm
 
 
 
-
+// Reads all property groups in a file.
 void TSurfaceEdgePropertyManager::TPropertyGroupList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108b7c00
 {
 	f.XML_ElementInstanceList(TPropertyGroupController(), m_dGroups, INT_MAX);
@@ -148,24 +148,24 @@ void TSurfaceEdgePropertyManager::TPropertyGroupList::XML_Serialize(TXMLProperty
 
 
 
-
+// Starts without any properties; Init() loads them.
 TSurfaceEdgePropertyManager::TSurfaceEdgePropertyManager() // FUNCTION: SHH 0x108b7c40
 {
 }
 
-
+// Leaves the property groups in memory; they are not deleted along with the manager.
 TSurfaceEdgePropertyManager::~TSurfaceEdgePropertyManager() // FUNCTION: SHH 0x108b7cd0
 {
 }
 
-
+// Creates the shared manager, which must not exist yet. It is empty until Init() is called.
 void TSurfaceEdgePropertyManager::CreateInstance() // FUNCTION: SHH 0x108b7d50
 {
 	ASSERT(!m_instance);
 	m_instance = new TSurfaceEdgePropertyManager;
 }
 
-
+// Deletes the shared manager, which must exist.
 void TSurfaceEdgePropertyManager::DeleteInstance() // FUNCTION: SHH 0x108b7e00
 {
 	ASSERT(m_instance);
@@ -173,13 +173,13 @@ void TSurfaceEdgePropertyManager::DeleteInstance() // FUNCTION: SHH 0x108b7e00
 	m_instance = 0;
 }
 
-
+// Returns the shared manager, which must have been created before.
 TSurfaceEdgePropertyManager* TSurfaceEdgePropertyManager::GetInstance() // FUNCTION: SHH 0x108b7e90
 {
 	ASSERT(m_instance);
 	return m_instance;
 }
-
+// Preloads an XML file, in binary form if binary XML is enabled and that file exists.
 void PreCacheXML(const char* szFilename) // FUNCTION: SHH 0x108b7ed0
 {
 	if (IStandard->base.pIF->pStaticParams &&
@@ -198,7 +198,7 @@ void TSurfaceEdgePropertyManager::PreCache() // FUNCTION: SHH 0x108b8070
 	PreCacheXML("gameinfo\\SurfaceProps");
 	PreCacheXML("gameinfo\\NavProps");
 }
-
+// Loads property groups from an XML file, preferring the binary form if enabled. Ignores a missing file.
 void SerializeXML(const char* szFilename, const char* szNodeName, TSurfaceEdgePropertyManager::TPropertyGroupList& groupList) // FUNCTION: SHH 0x108b8090
 {
 	TFileName file(szFilename, LOWERCASE);
@@ -306,7 +306,7 @@ bool TSurfaceEdgePropertyManager::Init() // FUNCTION: SHH 0x108b81b0 // Verify t
 
 	return true;
 }
-
+// Returns the first property with this name, searching surface and nav mesh groups alike, or 0.
 TBaseProperty* TSurfaceEdgePropertyManager::FindMaterial(const TIDString& propertyName) const // FUNCTION: SHH 0x108b8a90
 {
 	CRASH_TRACE();
@@ -325,8 +325,8 @@ TBaseProperty* TSurfaceEdgePropertyManager::FindMaterial(const TIDString& proper
 }
 
 
-
-
+// Returns the surface properties for a material ID, which is really a pointer to them. ID 0 stands for the
+// default material.
 const TBaseProperty* TSurfaceEdgePropertyManager::GetBaseProperty(unsigned int MaterialId) const // FUNCTION: SHH 0x108b8c30
 {
 	if (MaterialId == 0)
@@ -334,7 +334,7 @@ const TBaseProperty* TSurfaceEdgePropertyManager::GetBaseProperty(unsigned int M
 
 	return reinterpret_cast<const TBaseProperty*>(MaterialId);
 }
-
+// Returns the shared manager, and creates and loads it first if there is none yet.
 TSurfaceEdgePropertyManager* TSurfaceEdgePropertyManager::GetToolInstance() // FUNCTION: SHH 0x108b8c50
 {
 	if (!m_instance)
@@ -344,7 +344,7 @@ TSurfaceEdgePropertyManager* TSurfaceEdgePropertyManager::GetToolInstance() // F
 	}
 	return GetInstance();
 }
-
+// Starts without any impact sounds or effects.
 inline THavokFaceProperty::THavokFaceProperty(unsigned int type) : TBaseFaceProperty(type) // FUNCTION: SHH 0x108b9570
 {
 }

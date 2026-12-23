@@ -39,17 +39,17 @@ static const char* pActiveProfilerDesc[ACTIVEPROF_COUNT + 1] =
 
 
 INSTANCE_IMPLEMENT(IActiveCharacterProfileManager, IEntity) // FUNCTION: SHH 0x10575640 // FUNCTION: SHH 0x10575650 // FUNCTION: SHH 0x10575660 // FUNCTION: SHH 0x10575670 // FUNCTION: SHH 0x10575680
-
+// One manager serves all characters, so it is flagged as a singleton.
 IActiveCharacterProfileManager::IActiveCharacterProfileManager() // FUNCTION: SHH 0x105756c0
 {
 	managerFlags |= MANAGERFLAG_SINGLETON;
 }
-
+// Starts tracking a character's profile. Does not check whether it is already in the list.
 void IActiveCharacterProfileManager::Add(TCharacterProfile* pProfiler) // FUNCTION: SHH 0x10575740
 {
 	m_profilers.Add(pProfiler);
 }
-
+// Stops tracking a character's profile. Does nothing if it is not in the list.
 void IActiveCharacterProfileManager::Remove(TCharacterProfile* pProfiler) // FUNCTION: SHH 0x10575760
 {
 	for (int i = 0, iEnd = m_profilers.Length(); i < iEnd; ++i)
@@ -107,18 +107,18 @@ TCharacterProfile::TCharacterProfile(ICharacter* pCharacter) // FUNCTION: SHH 0x
 }
 
 
-
+// Registers the profile with the profile manager, which must already exist.
 void TCharacterProfile::Init() // FUNCTION: SHH 0x10575ab0
 {
 	static_cast<IActiveCharacterProfileManager*>(IActiveCharacterProfileManager::GetSingleton())->Add(this);
 }
-
+// Takes the profile off the manager's list, if the manager still exists.
 TCharacterProfile::~TCharacterProfile() // FUNCTION: SHH 0x10575ad0
 {
 	if (IActiveCharacterProfileManager::GetSingleton())
 		static_cast<IActiveCharacterProfileManager*>(IActiveCharacterProfileManager::GetSingleton())->Remove(this);
 }
-
+// Returns the average time spent on ticking and rendering the character per frame, in microseconds.
 float TCharacterProfile::GetTotalActiveTime() // FUNCTION: SHH 0x10575b30
 {
 	float elapsed = 0.0f;
@@ -126,23 +126,23 @@ float TCharacterProfile::GetTotalActiveTime() // FUNCTION: SHH 0x10575b30
 		elapsed += m_activeCharProfilers[i].GetMicroseconds();
 	return elapsed;
 }
-
+// Moves the movement timers on to their next sample.
 void TCharacterProfile::NextTick() // FUNCTION: SHH 0x10575b90
 {
 	for (int i = 0; i < PROFILER_MAX; ++i) m_dProfiler[i].Advance();
 }
-
+// Starts one of the movement timers, such as the one for bumping.
 void TCharacterProfile::Begin(TCharacterProfiler idx) { // FUNCTION: SHH 0x10575bd0
 	ASSERT((Ulong)idx < PROFILER_MAX);
 	m_dProfiler[idx].Begin();
 }
-
+// Stops a movement timer and adds the elapsed time to its current sample.
 void TCharacterProfile::End(TCharacterProfiler idx) { // FUNCTION: SHH 0x10575c20
 	ASSERT((Ulong)idx < PROFILER_MAX);
 	m_dProfiler[idx].End(true);
 }
 
-
+// Moves the tick and render timers on to their next sample. Does nothing while the game is frozen.
 void TCharacterProfile::NextActiveProfilerFrame() // FUNCTION: SHH 0x10575c70
 {
 	if (TGO::IsGameFrozen()) return;
@@ -154,7 +154,7 @@ void TCharacterProfile::Begin(EActiveCharacterProfiler type) { // FUNCTION: SHH 
 	if (TGO::IsGameFrozen()) return;
 	m_activeCharProfilers[type].Begin();
 }
-
+// Stops a tick or render timer and adds the elapsed time. Does nothing while the game is frozen.
 void TCharacterProfile::End(EActiveCharacterProfiler type) { // FUNCTION: SHH 0x10575d20
 	if (TGO::IsGameFrozen()) return;
 	ASSERT((Ulong)type < ACTIVEPROF_COUNT);

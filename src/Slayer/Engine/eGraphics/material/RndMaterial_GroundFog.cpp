@@ -26,7 +26,7 @@
 
 
 
-
+// Starts without a hole: alpha blended, no depth writes, no shadows, and fully dense at 100 units of depth.
 TRndMaterial_GroundFog::TRndMaterial_GroundFog() // FUNCTION: SHH 0x1109a300
 {
 	m_type = RND_MATERIAL_GROUNDFOG;
@@ -53,14 +53,14 @@ TRndMaterial_GroundFog::TRndMaterial_GroundFog() // FUNCTION: SHH 0x1109a300
 
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_GroundFog::~TRndMaterial_GroundFog() // FUNCTION: SHH 0x1109a4c0
 {
 }
 
 
 
-
+// Loads the "M_GF" shader variants on the first call; later calls only add a reference.
 void TRndMaterial_GroundFog::LoadShaders() // FUNCTION: SHH 0x1109a4e0
 {
 	LoadMaterialShaders("M_GF");
@@ -68,14 +68,14 @@ void TRndMaterial_GroundFog::LoadShaders() // FUNCTION: SHH 0x1109a4e0
 
 
 
-
+// Drops one reference to the ground fog shaders and releases them with the last one.
 void TRndMaterial_GroundFog::UnloadShaders() // FUNCTION: SHH 0x1109b090
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the fog's color, normal map strength, view distance, maximum opacity and edge softening. Blending,
+// depth and alpha test settings in the file are overruled, because fog is always transparent.
 void TRndMaterial_GroundFog::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x1109b290
 {
 
@@ -103,7 +103,7 @@ void TRndMaterial_GroundFog::LoadFromArchive(TArchive& archive, bool ignoreTextu
 	delete[] static_cast<char*>(pParameterBlock);
 }
 
-
+// Makes this the active material; the normal pass also gets the scene depth and the placement of the fog hole.
 void TRndMaterial_GroundFog::Enable() // FUNCTION: SHH 0x1109b430
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -241,7 +241,7 @@ void TRndMaterial_GroundFog::Enable() // FUNCTION: SHH 0x1109b430
 
 
 
-
+// Sets the object's flags; as fog is always blended, this keeps it out of the depth pre-pass.
 void TRndMaterial_GroundFog::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109c1f0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -249,7 +249,7 @@ void TRndMaterial_GroundFog::AttachToRenderable(TRndRenderable* pRenderable) // 
 
 
 
-
+// Does nothing; the object keeps the flags from AttachToRenderable().
 void TRndMaterial_GroundFog::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109c210
 {
 }
@@ -262,15 +262,15 @@ void TRndMaterial_GroundFog::DetachFromRenderable(TRndRenderable* pRenderable) /
 
 
 
-
-
+// Applies the object's hints and returns the light counts to use. A fog hole hint is only stored in the
+// material here: the shader gets it at the next Enable(), and the hole stays until another hint replaces it.
 inline void TRndMaterial_GroundFog::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x1109cd10
 {
 #define RND_VISUALHINT_PROCESS_GROUNDFOG
 #include "RndVisualHintProcess.hpp"
 #undef RND_VISUALHINT_PROCESS_GROUNDFOG
 }
-
+// Draws a ground fog surface in the current render pass; the normal pass applies its visual hints first.
 void TRndMaterial_GroundFog::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1109c220
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

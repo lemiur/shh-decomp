@@ -18,7 +18,7 @@ int g_SelectedLanguage;
 
 
 static TRndWeatherManager* s_pWeatherManager = 0;
-
+// Reads the mission list and applies the settings of the starting map, or of the menu if none is given.
 void GAMEMODULES::GameInitMapSequence(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f6af70
 {
 	TTextReaderParams textParams("", "'\"", " \t", "#");
@@ -70,7 +70,7 @@ void GAMEMODULES::GameInitMapSequence(float& elapse, unsigned int& flags) // FUN
 		}
 	}
 }
-
+// Applies the selected language and loads the string table. Any language but English turns subtitles on.
 void GAMEMODULES::GameInitString(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f6b390
 {
 	switch (g_SelectedLanguage)
@@ -88,11 +88,11 @@ void GAMEMODULES::GameInitString(float& elapse, unsigned int& flags) // FUNCTION
 	}
 	TStringTable::Init();
 }
-
+// Does nothing; the string table is not released here.
 void GAMEMODULES::GameUnInitString(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f6b530
 {
 }
-
+// Creates the weather manager if it does not exist yet.
 void GAMEMODULES::GameInitWeatherSystem(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f6b540
 {
 	if (!s_pWeatherManager)
@@ -101,7 +101,7 @@ void GAMEMODULES::GameInitWeatherSystem(float& elapse, unsigned int& flags) // F
 
 
 }
-
+// Deletes the weather manager.
 void GAMEMODULES::GameUnInitWeatherSystem(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10f6b5d0
 {
 	delete s_pWeatherManager;

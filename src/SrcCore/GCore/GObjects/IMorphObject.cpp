@@ -17,8 +17,8 @@ INSTANCE_IMPLEMENT(IMorphObject, IAnimatedMesh) // FUNCTION: SHH 0x102affa0 // F
 
 
 
-
-
+// Starts without a second mesh or blend control. A linked blend control will be triggered along with the
+// object.
 IMorphObject::IMorphObject() : m_pMaterialBlendControl(0), m_pMorphedMesh(0), m_IsMaterialBlendAutomatic(true) // FUNCTION: SHH 0x102b0020
 {
 
@@ -28,14 +28,14 @@ IMorphObject::IMorphObject() : m_pMaterialBlendControl(0), m_pMorphedMesh(0), m_
 
 
 
-
+// Empty. The spare mesh that Init() loaded is not freed here.
 IMorphObject::~IMorphObject() // FUNCTION: SHH 0x102b00d0
 {
 }
 
 
 
-
+// Draws the editor link to the material blend control.
 void IMorphObject::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x102b0140
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -46,8 +46,8 @@ void IMorphObject::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNC
 
 
 
-
-
+// Exposes the mesh to change into, the linked material blend control, and whether that control is triggered
+// automatically.
 void IMorphObject::Prop_Serialize() // FUNCTION: SHH 0x102b02a0
 {
 	Parent::Prop_Serialize();
@@ -61,8 +61,8 @@ void IMorphObject::Prop_Serialize() // FUNCTION: SHH 0x102b02a0
 
 
 
-
-
+// Loads the mesh that the object will change into. If it can't be loaded, the object warns and still works, but
+// never changes its mesh.
 bool IMorphObject::Init() // FUNCTION: SHH 0x102b0380
 {
 	if (!Parent::Init())
@@ -82,7 +82,7 @@ bool IMorphObject::Init() // FUNCTION: SHH 0x102b0380
 
 
 
-
+// Does nothing beyond the animated mesh update.
 void IMorphObject::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102b0550
 {
 	Parent::Tick(params);
@@ -92,7 +92,7 @@ void IMorphObject::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102b0550
 
 
 
-
+// Triggers the animated mesh and, if set to do so, starts the linked material blend.
 void IMorphObject::Trigger() // FUNCTION: SHH 0x102b0570
 {
 	Parent::Trigger();
@@ -104,7 +104,7 @@ void IMorphObject::Trigger() // FUNCTION: SHH 0x102b0570
 
 
 
-
+// Untriggers the animated mesh and, if set to do so, reverses the linked material blend.
 void IMorphObject::UnTrigger() // FUNCTION: SHH 0x102b05e0
 {
 	Parent::UnTrigger();
@@ -114,9 +114,9 @@ void IMorphObject::UnTrigger() // FUNCTION: SHH 0x102b05e0
 }
 
 
-
-
-
+// Hides the current mesh, puts the other one in its place and adds that to the render list. Does nothing
+// without a second mesh. Another call swaps them back, but the first mesh is still hidden then, so nothing is
+// seen.
 void IMorphObject::Event_OnEnd() // FUNCTION: SHH 0x102b0650
 {
 	if (!m_pMorphedMesh)

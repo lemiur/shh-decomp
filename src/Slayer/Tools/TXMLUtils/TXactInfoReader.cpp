@@ -8,11 +8,11 @@
 TXactInfoReader::TXactInfoReader() : m_name(""), m_pDoc(0) // FUNCTION: SHH 0x10898690
 {
 }
-
+// Nothing to release beyond the reference to the XML document.
 TXactInfoReader::~TXactInfoReader() // FUNCTION: SHH 0x10898700
 {
 }
-
+// Appends the value of one attribute for every node that matches an XPath. Does nothing without a document.
 void TXactInfoReader::CollectNodeAttributes(const TString& nodeName, const TString& attrName, TArray<TString>& outValues) const // FUNCTION: SHH 0x10898740
 {
 	if (m_pDoc != 0)
@@ -32,19 +32,19 @@ void TXactInfoReader::CollectNodeAttributes(const TString& nodeName, const TStri
 		}
 	}
 }
-
+// Appends the names of a bank's sounds in one category. The category goes in the parameter cue.
 void TXactInfoReader::GetSounds(const TString& soundBank, const TString& cue, TArray<TString>& outSounds) const // FUNCTION: SHH 0x10898a10
 {
 	TString path("/CollectiveXAP/SoundBank[@Name = '%s']/Sound[@Category = '%s']", soundBank.GetBufPtr(), cue.GetBufPtr());
 	CollectNodeAttributes(path, "Name", outSounds);
 }
-
+// Appends the names of all cues in a sound bank.
 void TXactInfoReader::GetCues(const TString& soundBank, TArray<TString>& outCues) const // FUNCTION: SHH 0x10898ab0
 {
 	TString path("/CollectiveXAP/SoundBank[@Name = '%s']/Cue", soundBank.GetBufPtr());
 	CollectNodeAttributes(path, "Name", outCues);
 }
-
+// Appends the names of all sound categories in the project.
 void TXactInfoReader::GetCategories(TArray<TString>& outCategories) const // FUNCTION: SHH 0x10898b50
 {
 	CollectNodeAttributes("/CollectiveXAP/SoundCategory", "Name", outCategories);
@@ -88,8 +88,8 @@ void TXactInfoReader::GetCategories(TArray<TString>& outCategories) const // FUN
 
 
 
-
-
+// Finds the category of a cue by way of the first sound that the cue uses. outCategory stays unchanged when
+// there is no such sound or it has no category.
 void TXactInfoReader::GetCategory(TString& soundBank, TString& cue, TString& outCategory) // FUNCTION: SHH 0x10898be0
 {
 	TString xpath("/CollectiveXAP/SoundBank[@Name = '%s']/Cue[@Name = '%s']/SoundEntry", soundBank.GetBufPtr(), cue.GetBufPtr());
@@ -110,7 +110,7 @@ void TXactInfoReader::GetCategory(TString& soundBank, TString& cue, TString& out
 
 
 
-
+// Replaces the name of a category with that of its parent. The category must have exactly one parent.
 void TXactInfoReader::GetParentCategory(TString& category) // FUNCTION: SHH 0x10898db0
 {
 	TString xpath("/CollectiveXAP/GlobalSettings/Category[@Name = '%s']/CategoryEntry", category.GetBufPtr());
@@ -119,12 +119,12 @@ void TXactInfoReader::GetParentCategory(TString& category) // FUNCTION: SHH 0x10
 	ASSERT(names.Length() == 1);
 	category.Set(names[0].GetBufPtr());
 }
-
+// Appends the names of all sound banks in the project.
 void TXactInfoReader::GetSoundBanks(TArray<TString>& outSoundBanks) const // FUNCTION: SHH 0x10898ec0
 {
 	CollectNodeAttributes("/CollectiveXAP/SoundBank", "Name", outSoundBanks);
 }
-
+// Loads an XACT project in XML form. Returns a reader that the caller must delete, or 0 on failure.
 TXactInfoReader* TXactInfoReader::CreateXactInfoReader(const TFileName& filename) // FUNCTION: SHH 0x10898f50
 {
 	TXactInfoReader* xactInfoReader = 0;

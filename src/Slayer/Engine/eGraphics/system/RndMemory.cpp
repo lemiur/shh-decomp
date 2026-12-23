@@ -14,7 +14,7 @@ enum
 	RND_MAX_HEAPS = 16,
 	RND_POOLS_PER_BLOCK = 128
 };
-
+// One block of stack memory and how far it is filled.
 struct TRndStackBank
 {
 	unsigned int m_dataAddress;
@@ -28,7 +28,7 @@ struct TRndStackBank
 		m_bankSize = 0;
 	}
 };
-
+// Stack allocator for temporary render data; moves on to another bank of memory when one is full.
 struct TRndMemoryData
 {
 	TRndStackBank m_poolBanks[RND_STACK_BANKS];
@@ -67,8 +67,8 @@ static TRndMemoryData s_memoryInstance[RND_STACK_BUFFERS];
 
 
 
-
-
+// Allocates the first bank, with preAllocSize bytes. Further banks get bankSize bytes each, but only when they
+// are needed.
 inline void TRndMemoryData::Init(unsigned int bankSize, unsigned int preAllocSize) // FUNCTION: SHH 0x11152d50
 {
 	Mem_PushCategory("Stack Pool", MEMORYGROUP_RENDERER_SYSTEM);
@@ -90,7 +90,7 @@ inline void TRndMemoryData::Init(unsigned int bankSize, unsigned int preAllocSiz
 
 
 
-
+// Frees all banks.
 inline void TRndMemoryData::Shutdown() // FUNCTION: SHH 0x11152e90
 {
 	for (unsigned int i = 0; i < RND_STACK_BANKS; ++i)
@@ -117,7 +117,7 @@ inline void TRndMemoryData::Shutdown() // FUNCTION: SHH 0x11152e90
 
 
 
-
+// Frees the banks that were not allocated from the global heap, and empties the stack.
 inline void TRndMemoryData::OnMapUnload() // FUNCTION: SHH 0x11152c60
 {
 	TRndStackBank* pBank = m_poolBanks;
@@ -138,9 +138,9 @@ inline void TRndMemoryData::OnMapUnload() // FUNCTION: SHH 0x11152c60
 
 
 
-
-
-
+// Takes memory from the current bank. With a push header, the block's size and a check value are stored behind
+// it for Pop. Returns the address, 0 when no memory is left, or -1 after moving to the next bank: then the
+// caller has to try again.
 inline unsigned int TRndMemoryData::_Alloc(unsigned int size, eRndStackAlignment alignment, unsigned int pushHdrSize, unsigned int pushHdrMask) // FUNCTION: SHH 0x11152f50
 {
 	unsigned int curAddr = m_pCurrentBank->m_currDataAddress;
@@ -213,8 +213,8 @@ inline unsigned int TRndMemoryData::_Alloc(unsigned int size, eRndStackAlignment
 
 
 
-
-
+// Allocates memory that stays valid until the stack is cleared, or returns null when all banks are full.
+// Earlier pushes can't be popped any more after this.
 inline void* TRndMemoryData::Alloc(unsigned int size, eRndStackAlignment alignment) // FUNCTION: SHH 0x111532d0
 {
 	m_pushDepth = 0;
@@ -228,7 +228,7 @@ inline void* TRndMemoryData::Alloc(unsigned int size, eRndStackAlignment alignme
 
 
 
-
+// Allocates memory that the matching Pop frees again. Returns null when all banks are full.
 inline void* TRndMemoryData::Push(unsigned int size, eRndStackAlignment alignment) // FUNCTION: SHH 0x11153340
 {
 	enum { PushHeaderSize = 2 * sizeof(unsigned int), PushHeaderMask = PushHeaderSize - 1 };
@@ -243,8 +243,8 @@ inline void* TRndMemoryData::Push(unsigned int size, eRndStackAlignment alignmen
 }
 
 
-
-
+// Frees the block that was pushed last, stepping back to the previous bank if needed, and returns the new top
+// of the stack. Asserts when the check value behind the block was overwritten.
 inline void* TRndMemoryData::Pop() // FUNCTION: SHH 0x111533d0
 {
 	ASSERTMSG(m_pushDepth, "Nothing to pop!");
@@ -280,7 +280,7 @@ inline void* TRndMemoryData::Pop() // FUNCTION: SHH 0x111533d0
 
 
 
-
+// Always returns 0, because there is only one stack buffer.
 static inline unsigned int GetStackBufferIndex()
 {
 	return 0;
@@ -327,8 +327,8 @@ static inline unsigned int GetStackBufferIndex()
 
 
 
-
-
+// Frees the stack banks outside the global heap and empties the stack. The heaps are told as well, but do
+// nothing.
 void TRndMemory::OnMapUnload() // FUNCTION: SHH 0x11151270
 {
 	for (int i = 0; i < RND_STACK_BUFFERS; ++i)
@@ -368,7 +368,7 @@ void TRndMemory::OnMapUnload() // FUNCTION: SHH 0x11151270
 
 
 
-
+// Creates the stack pool with its first bank. A preAllocSize of 0 means bankSize.
 void TRndStackPool::Init(unsigned int bankSize, unsigned int preAllocSize) // FUNCTION: SHH 0x111512e0
 {
 	if (preAllocSize == 0)
@@ -390,7 +390,7 @@ void TRndStackPool::Init(unsigned int bankSize, unsigned int preAllocSize) // FU
 
 
 
-
+// Frees all memory of the stack pool.
 void TRndStackPool::Shutdown() // FUNCTION: SHH 0x11151360
 {
 	for (int i = 0; i < RND_STACK_BUFFERS; ++i)
@@ -399,7 +399,7 @@ void TRndStackPool::Shutdown() // FUNCTION: SHH 0x11151360
 
 
 
-
+// Empties the stack pool: everything allocated or pushed so far becomes invalid. The banks are kept for reuse.
 void TRndStackPool::Clear() // FUNCTION: SHH 0x111513a0
 {
 	unsigned int index = GetStackBufferIndex();
@@ -415,27 +415,27 @@ void TRndStackPool::Clear() // FUNCTION: SHH 0x111513a0
 
 
 
-
+// Allocates temporary render memory that stays valid until the next Clear.
 void* TRndStackPool::Alloc(const unsigned int size, const eRndStackAlignment alignment) // FUNCTION: SHH 0x11151420
 {
 	return s_memoryInstance[GetStackBufferIndex()].Alloc(size, alignment);
 }
 
-
+// Allocates temporary render memory that the matching Pop frees again.
 void* TRndStackPool::Push(const unsigned int size, const eRndStackAlignment alignment) // FUNCTION: SHH 0x11151490
 {
 	return s_memoryInstance[GetStackBufferIndex()].Push(size, alignment);
 }
 
-
+// Frees the memory of the last Push and returns the new top of the stack.
 void* TRndStackPool::Pop() // FUNCTION: SHH 0x111514c0
 {
 	return s_memoryInstance[GetStackBufferIndex()].Pop();
 }
 
 
-
-
+// Sets the totals to zero and forgets the heap's name. The old category entries stay in memory, but no longer
+// count.
 void TRndHeapDebugStats::Clear() // FUNCTION: SHH 0x111514e0
 {
 	m_memBudget = 0;
@@ -450,8 +450,8 @@ void TRndHeapDebugStats::Clear() // FUNCTION: SHH 0x111514e0
 
 
 
-
-
+// The memory categories one thread has opened, innermost last. Heap allocations are counted under the innermost
+// one.
 struct TRndHeapDebug
 {
 	const char* m_pNames[8];
@@ -471,8 +471,8 @@ struct TRndHeapDebug
 static TRndHeapDebug s_threadCategories[16];
 
 
-
-
+// Counts this thread's heap allocations under the given name until PopCategory. The name is not copied. At most
+// seven categories can be open at once.
 void TRndHeap::PushCategory(const char* categoryName) // FUNCTION: SHH 0x11151540
 {
 	TRndHeapDebug& category = s_threadCategories[Threading_GetCurrentThreadIndex()];
@@ -484,7 +484,7 @@ void TRndHeap::PushCategory(const char* categoryName) // FUNCTION: SHH 0x1115154
 
 
 
-
+// Goes back to the category that was open before this thread's last PushCategory.
 void TRndHeap::PopCategory() // FUNCTION: SHH 0x11151610
 {
 	TRndHeapDebug& category = s_threadCategories[Threading_GetCurrentThreadIndex()];
@@ -494,8 +494,8 @@ void TRndHeap::PopCategory() // FUNCTION: SHH 0x11151610
 }
 
 
-
-
+// Prints the size, free memory and failed allocations of every heap. The category lines are broken: a stray %
+// in their format puts each value in the wrong place.
 void TRndHeap::DumpStats() // FUNCTION: SHH 0x111516d0
 {
 	for (unsigned int i = 0; i < s_numHeaps; ++i)
@@ -515,8 +515,8 @@ void TRndHeap::DumpStats() // FUNCTION: SHH 0x111516d0
 
 
 
-
-
+// Adds the heap to the global list (16 at most) and names it after the thread's current memory category. It has
+// no memory until Init.
 TRndHeap::TRndHeap() // FUNCTION: SHH 0x11151830
 {
 	ASSERTMSG(s_numHeaps < RND_MAX_HEAPS, "Out of heap banks! Please increase.");
@@ -537,8 +537,8 @@ TRndHeap::TRndHeap() // FUNCTION: SHH 0x11151830
 }
 
 
-
-
+// Gives the heap's descriptor blocks back. The heap is not taken off the global list, so the list keeps a dead
+// entry.
 TRndHeap::~TRndHeap() // FUNCTION: SHH 0x111519c0
 {
 	{
@@ -548,8 +548,8 @@ TRndHeap::~TRndHeap() // FUNCTION: SHH 0x111519c0
 	delete m_pThreadSafetyMutex;
 }
 
-
-
+// Takes over a block of memory as one large free area and creates the lock. The heap never frees this memory
+// itself. hiZSize is not used.
 void TRndHeap::Init(void* pHeapMem, unsigned int heapSize, unsigned int hiZSize) // FUNCTION: SHH 0x11151a80
 {
 	Mem_PushCategory("Rnd Heap", MEMORYGROUP_RENDERER_SYSTEM);
@@ -599,7 +599,7 @@ void TRndHeap::Init(void* pHeapMem, unsigned int heapSize, unsigned int hiZSize)
 
 
 
-
+// Does nothing when a map is unloaded.
 void TRndHeap::OnMapUnload() // FUNCTION: SHH 0x11151c80
 {
 }
@@ -681,8 +681,8 @@ void TRndHeap::OnMapUnload() // FUNCTION: SHH 0x11151c80
 
 
 
-
-
+// Gives the descriptor blocks back and clears the main statistics. Everything allocated from the heap becomes
+// invalid.
 void TRndHeap::Shutdown() // FUNCTION: SHH 0x11151c90
 {
 	while (m_pPoolBlocks)
@@ -703,7 +703,7 @@ void TRndHeap::Shutdown() // FUNCTION: SHH 0x11151c90
 
 
 
-
+// Empties the heap and starts again with the same memory. Everything allocated from it becomes invalid.
 void TRndHeap::Reset() // FUNCTION: SHH 0x11151d10
 {
 	TMutexSectionLocker lock(m_pThreadSafetyMutex);
@@ -715,12 +715,12 @@ void TRndHeap::Reset() // FUNCTION: SHH 0x11151d10
 
 
 
-
+// Returns how many heaps have been created so far, including deleted ones.
 unsigned int TRndHeap::GetNumHeaps() // FUNCTION: SHH 0x11151da0
 {
 	return s_numHeaps;
 }
-
+// Copies the statistics of one heap into debugStats.
 void TRndHeap::GetHeapStats(unsigned int index, TRndHeapDebugStats& debugStats) // FUNCTION: SHH 0x11151db0
 {
 	ASSERTMSG(index < s_numHeaps, "Heap index out of range!");
@@ -744,9 +744,9 @@ void TRndHeap::GetHeapStats(unsigned int index, TRndHeapDebugStats& debugStats) 
 
 
 
-
-
-
+// Finds a free area by the given policy (tightest fit, lowest or highest address), splits off what is needed
+// and counts it for the thread's memory category. Returns null, and counts a failure, when nothing fits. Takes
+// no lock itself. hiZSize and bAllocHiZ are not used.
 inline TRndPool* TRndHeap::InternalAlloc(unsigned int size, unsigned int hiZSize, eRndStackAlignment alignment, eRndAllocationPolicy allocPolicy, bool bAllocHiZ) // FUNCTION: SHH 0x111536b0
 {
 	TRndPool* pPool = m_pDeadPoolBottom;
@@ -1215,15 +1215,15 @@ inline TRndPool* TRndHeap::InternalAlloc(unsigned int size, unsigned int hiZSize
 
 
 
-
+// Allocates a piece of the heap under the heap's lock. Returns null when no free area is large enough.
 TRndPool* TRndHeap::Alloc(unsigned int size, eRndStackAlignment alignment, eRndAllocationPolicy allocPolicy) // FUNCTION: SHH 0x11151e70
 {
 	TMutexSectionLocker lock(m_pThreadSafetyMutex);
 	return InternalAlloc(size, 0, alignment, allocPolicy, false);
 }
 
-
-
+// Drops one reference. When none is left, the piece goes back to its heap and is joined with free neighbours. A
+// piece without references is freed at once.
 void TRndPool::Free() // FUNCTION: SHH 0x11151f10
 {
 	if (m_numRefs)
@@ -1434,9 +1434,9 @@ void TRndPool::Free() // FUNCTION: SHH 0x11151f10
 
 
 
-
-
-
+// Allocates the descriptors for heap pieces in advance, in blocks of 128 that all heaps share. The number is
+// rounded down to whole blocks, but at least one block is made for any number above 0. With 0 nothing is
+// allocated.
 void TRndHeap::InitPreAllocated(unsigned int numHandles) // FUNCTION: SHH 0x11152280
 {
 	unsigned int numBlocks = numHandles / RND_POOLS_PER_BLOCK;
@@ -1466,7 +1466,7 @@ void TRndHeap::InitPreAllocated(unsigned int numHandles) // FUNCTION: SHH 0x1115
 
 
 
-
+// Frees the blocks from InitPreAllocated. Heaps that still use them become invalid.
 void TRndHeap::ShutdownPreAllocated() // FUNCTION: SHH 0x111523d0
 {
 	delete[] s_pPreAllocatedBlocks;
@@ -1474,8 +1474,8 @@ void TRndHeap::ShutdownPreAllocated() // FUNCTION: SHH 0x111523d0
 	s_pFreePoolBlock = 0;
 }
 
-
-
+// Takes a block of 128 descriptors from the shared free list and adds it to this heap. If the list is empty, it
+// calls Abort and then allocates one more block.
 TRndHeap::TPoolBlock* TRndHeap::AllocPoolBlock() // FUNCTION: SHH 0x11152420
 {
 	if (!s_pFreePoolBlock)
@@ -1513,7 +1513,7 @@ TRndHeap::TPoolBlock* TRndHeap::AllocPoolBlock() // FUNCTION: SHH 0x11152420
 
 
 
-
+// Takes a descriptor block off this heap and returns it to the shared free list.
 void TRndHeap::FreePoolBlock(TRndHeap::TPoolBlock* pBlock) // FUNCTION: SHH 0x111525e0
 {
 	TPoolBlock* pNext = pBlock->m_pNext;
@@ -1532,7 +1532,7 @@ void TRndHeap::FreePoolBlock(TRndHeap::TPoolBlock* pBlock) // FUNCTION: SHH 0x11
 
 
 
-
+// Allocates the block's 128 descriptors.
 TRndHeap::TPoolBlock::TPoolBlock() // FUNCTION: SHH 0x11152640
 {
 	m_pPool = new TRndPool[RND_POOLS_PER_BLOCK];
@@ -1540,7 +1540,7 @@ TRndHeap::TPoolBlock::TPoolBlock() // FUNCTION: SHH 0x11152640
 	m_pNextFree = 0;
 }
 
-
+// Frees the block's descriptors; does nothing for a null pointer.
 TRndHeap::TPoolBlock::~TPoolBlock() // FUNCTION: SHH 0x11152700
 {
 	if (this)

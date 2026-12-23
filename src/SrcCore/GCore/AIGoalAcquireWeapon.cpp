@@ -29,17 +29,17 @@
 
 
 
-
+// Starts without a weapon to pick up.
 TAIGoalAcquireWeapon::TAIGoalAcquireWeapon() : m_pTask(0), m_bScripted(false) // FUNCTION: SHH 0x10683e70
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalAcquireWeapon::~TAIGoalAcquireWeapon() // FUNCTION: SHH 0x10683ee0
 {
 
 }
-
+// Relevant with a pickup order or a better weapon in reach, but not at a hint if the AI owns a ranged weapon.
 void TAIGoalAcquireWeapon::CalculateGoalRelevance() // FUNCTION: SHH 0x10683f40
 {
 
@@ -80,7 +80,7 @@ void TAIGoalAcquireWeapon::CalculateGoalRelevance() // FUNCTION: SHH 0x10683f40
 
 	ClearGoalRelevance();
 }
-
+// Asks for a new plan once somebody else owns or has claimed the weapon.
 bool TAIGoalAcquireWeapon::ReplanRequired() // FUNCTION: SHH 0x10684180
 {
 
@@ -95,7 +95,7 @@ bool TAIGoalAcquireWeapon::ReplanRequired() // FUNCTION: SHH 0x10684180
 
 	return false;
 }
-
+// Makes the AI run to within 24 units of the weapon and claims it, so that other AIs leave it alone.
 void TAIGoalAcquireWeapon::ActivateGoal() // FUNCTION: SHH 0x106841b0
 {
 	Parent::ActivateGoal();
@@ -116,7 +116,7 @@ void TAIGoalAcquireWeapon::DeactivateGoal() // FUNCTION: SHH 0x10684210
 
 	ReleaseWeapon(m_hWeaponToPickup);
 }
-
+// The goal is reached when the AI has used the weapon object, that is, picked it up.
 void TAIGoalAcquireWeapon::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10684250
 {
 	TAI* pAI = m_pAI;
@@ -133,7 +133,7 @@ bool TAIGoalAcquireWeapon::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION:
 
 	return false;
 }
-
+// Drops the pickup order, even a scripted one, once the AI has a weapon of that kind.
 void TAIGoalAcquireWeapon::UpdateTaskStatus() // FUNCTION: SHH 0x10684320
 {
 	if (IsWSSatisfied(*m_pAI->GetWorldState()))
@@ -142,7 +142,7 @@ void TAIGoalAcquireWeapon::UpdateTaskStatus() // FUNCTION: SHH 0x10684320
 		ClearTasks(true);
 	}
 }
-
+// Gives up on the weapon if no plan leads to it, and drops the pickup order.
 void TAIGoalAcquireWeapon::HandleBuildPlanFailure() // FUNCTION: SHH 0x10684360
 {
 	m_fGoalRelevance = 0.0f;
@@ -150,7 +150,7 @@ void TAIGoalAcquireWeapon::HandleBuildPlanFailure() // FUNCTION: SHH 0x10684360
 
 }
 
-
+// Makes the AI forget its orders to pick up a weapon. A scripted order is only dropped if bForceClear is set.
 void TAIGoalAcquireWeapon::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684390
 {
 	if (bForceClear || !m_bScripted)
@@ -163,7 +163,7 @@ void TAIGoalAcquireWeapon::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684
 }
 
 static TAI* __pAI = 0;
-
+// Sort order for known weapons: the ones whose position the AI is most sure of come first.
 int CompareWeaponConfidence(TAIWMFact* const* ppFact1, TAIWMFact* const* ppFact2) // FUNCTION: SHH 0x10684450
 {
 	if (!ppFact1 || !ppFact2)
@@ -181,7 +181,7 @@ int CompareWeaponConfidence(TAIWMFact* const* ppFact1, TAIWMFact* const* ppFact2
 
 	return 1;
 }
-
+// Returns what the AI knows about the best free weapon it can reach, if that beats the held one, or NULL.
 TAIWMFact* TAIGoalAcquireWeapon::FindBetterWeapon() // FUNCTION: SHH 0x106844b0
 {
 
@@ -290,7 +290,7 @@ TAIWMFact* TAIGoalAcquireWeapon::FindBetterWeapon() // FUNCTION: SHH 0x106844b0
 	}
 	return 0;
 }
-
+// Marks the weapon as claimed by this AI. IsWeaponOwned() then returns true for other AIs.
 void TAIGoalAcquireWeapon::ClaimWeapon(unsigned int hWeapon) // FUNCTION: SHH 0x106846f0
 {
 	IWeapon* pWeapon = static_cast<IWeapon*>(TGO::GetObject(hWeapon, false));
@@ -301,7 +301,7 @@ void TAIGoalAcquireWeapon::ClaimWeapon(unsigned int hWeapon) // FUNCTION: SHH 0x
 
 	pWeapon->m_ClaimedID = TAITools::GetAIObjectID(m_pAI);
 }
-
+// Removes the claim on the weapon, whoever made it.
 void TAIGoalAcquireWeapon::ReleaseWeapon(unsigned int hWeapon) // FUNCTION: SHH 0x10684730
 {
 	IWeapon* pWeapon = static_cast<IWeapon*>(TGO::GetObject(hWeapon, false));
@@ -312,7 +312,7 @@ void TAIGoalAcquireWeapon::ReleaseWeapon(unsigned int hWeapon) // FUNCTION: SHH 
 
 	pWeapon->m_ClaimedID = 0;
 }
-
+// Returns true if somebody else owns the weapon, or if another AI that is still alive has claimed it.
 bool TAIGoalAcquireWeapon::IsWeaponOwned(unsigned int hWeapon) // FUNCTION: SHH 0x10684770
 {
 	IWeapon* pWeapon = static_cast<IWeapon*>(TGO::GetObject(hWeapon, false));

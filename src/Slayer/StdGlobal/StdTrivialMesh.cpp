@@ -34,8 +34,8 @@
 
 
 
-
-
+// Returns the mesh file's path below the "meshes" folder, adding the folder name when the path does not start
+// with it.
 TString TTrivialMesh::PathNameFromMeshFilename(const TFileName& file) // FUNCTION: SHH 0x10f42b80
 {
 	char strPath[128];
@@ -55,8 +55,8 @@ TString TTrivialMesh::PathNameFromMeshFilename(const TFileName& file) // FUNCTIO
 
 
 
-
-
+// Points the list at one matrix per mesh instance and the matching texture offsets, which may be 0. Nothing is
+// copied, so the arrays must outlive the list.
 void TTrivialMeshRenderList::SetRenderList(int nMatrix, TMatrix4* dMatrix, TVector2* dBiasUV, bool bAddMode) // FUNCTION: SHH 0x10f42c40
 {
 	m_nMatrix = nMatrix;
@@ -69,7 +69,7 @@ void TTrivialMeshRenderList::SetRenderList(int nMatrix, TMatrix4* dMatrix, TVect
 
 
 
-
+// Lights all instances with one ambient color. Only the pointer is kept.
 void TTrivialMeshRenderList::SetLighting_SingleAmbient(TRGBA* ambient) // FUNCTION: SHH 0x10f42c80
 {
 	m_dAmbient = ambient;
@@ -77,7 +77,7 @@ void TTrivialMeshRenderList::SetLighting_SingleAmbient(TRGBA* ambient) // FUNCTI
 }
 
 
-
+// Gives each instance its own ambient color. The array holds one color per matrix and is not copied.
 void TTrivialMeshRenderList::SetLighting_PerMatrixAmbient(TRGBA* dAmbient) // FUNCTION: SHH 0x10f42cb0
 {
 	m_dAmbient = dAmbient;
@@ -85,7 +85,7 @@ void TTrivialMeshRenderList::SetLighting_PerMatrixAmbient(TRGBA* dAmbient) // FU
 }
 
 
-
+// Gives each instance its own static lighting handle. The array is not copied.
 void TTrivialMeshRenderList::SetLighting_StaticLightingHandles(int* dStaticLightingHandles) // FUNCTION: SHH 0x10f42ce0
 {
 	m_lightingMethod |= StaticLighting;
@@ -99,8 +99,8 @@ void TTrivialMeshRenderList::SetLighting_StaticLightingHandles(int* dStaticLight
 
 
 
-
-
+// Makes this list show numToRender instances of another list, starting at offset. The arrays are shared, not
+// copied. Clip flags, projectors and standard lights are not taken over.
 void TTrivialMeshRenderList::BuildSubList(const TTrivialMeshRenderList& srcList, int offset, int numToRender) // FUNCTION: SHH 0x10f42d10
 {
 
@@ -128,9 +128,9 @@ void TTrivialMeshRenderList::BuildSubList(const TTrivialMeshRenderList& srcList,
 
 }
 
-
-
-
+// Allocates its own arrays for a fixed number of instances, with identity matrices and black ambient light. The
+// lighting flags decide whether each instance gets its own ambient color and static lighting handle; bUsesBias
+// adds texture offsets.
 TTrivialMeshRenderManagedList::TTrivialMeshRenderManagedList(int numToAllocate, unsigned int lightingFlags, bool bAddMode, bool bUsesBias) // FUNCTION: SHH 0x10f42e50
 {
 	m_nMatrix = numToAllocate;
@@ -177,7 +177,7 @@ TTrivialMeshRenderManagedList::TTrivialMeshRenderManagedList(int numToAllocate, 
 }
 
 
-
+// Frees all the arrays that the list allocated.
 TTrivialMeshRenderManagedList::~TTrivialMeshRenderManagedList() // FUNCTION: SHH 0x10f43500
 {
 	if (m_dAmbient)
@@ -220,15 +220,15 @@ TTrivialMeshRenderManagedList::~TTrivialMeshRenderManagedList() // FUNCTION: SHH
 
 
 
-
+// Copies one ambient color into the list and lights all instances with it.
 void TTrivialMeshRenderManagedList::SetLighting_SingleAmbient(TRGBA* ambient) // FUNCTION: SHH 0x10f43610
 {
 	*m_dAmbient = *ambient;
 	m_lightingMethod &= ~PerMatrixAmbient;
 }
 
-
-
+// Copies one ambient color per instance into the list. A list created without the PerMatrixAmbient flag has
+// room for only one color, so the copy would overrun it.
 void TTrivialMeshRenderManagedList::SetLighting_PerMatrixAmbient(TRGBA* dAmbient) // FUNCTION: SHH 0x10f43650
 {
 	ASSERTMSG(m_nMatrix <= m_numAllocated, "Overrun");
@@ -236,8 +236,8 @@ void TTrivialMeshRenderManagedList::SetLighting_PerMatrixAmbient(TRGBA* dAmbient
 	m_lightingMethod |= PerMatrixAmbient;
 }
 
-
-
+// Copies one static lighting handle per instance into the list, which must have been created with the
+// StaticLighting flag: without it there is no array to copy to.
 void TTrivialMeshRenderManagedList::SetLighting_StaticLightingHandles(int* dStaticLightingHandles) // FUNCTION: SHH 0x10f43720
 {
 	ASSERTMSG(m_nMatrix <= m_numAllocated, "Overrun");

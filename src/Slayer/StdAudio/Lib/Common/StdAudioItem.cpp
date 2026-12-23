@@ -72,8 +72,8 @@ const char* g_ItemTypeMap[] =
 
 
 
-
-
+// Adds the item to the default context under a free ID and the default name, with priority 127. Without a
+// default context it stays outside of any context and keeps the ID 0.
 StdAudioItem::StdAudioItem() // FUNCTION: SHH 0x10c412b0
 	: m_Id(0), m_nPriority(DEFAULT_ITEM_PRIORITY), m_bIsProcess(false), m_bPossessionsCreated(false), m_pContext(0)
 {
@@ -96,8 +96,8 @@ StdAudioItem::StdAudioItem() // FUNCTION: SHH 0x10c412b0
 
 
 
-
-
+// Takes the item out of its context, locks it and makes its ID invalid, so that a thread that still waits for
+// its lock gives up.
 StdAudioItem::~StdAudioItem() // FUNCTION: SHH 0x10c41420
 {
 	if (!m_pContext)
@@ -122,7 +122,7 @@ StdAudioItem::~StdAudioItem() // FUNCTION: SHH 0x10c41420
 	m_Id = SA_ERROR_NOT_AN_ITEM;
 	m_pContext = 0;
 }
-
+// Moves the item to another context. It gets a new ID if its own is taken there. Returns the ID it has now.
 int StdAudioItem::MoveToContext(StdAudioContext& context, THashMulti<int>& idHash) // FUNCTION: SHH 0x10c41580
 {
 	StdAudioContext* pNewContext = &context;
@@ -140,7 +140,7 @@ int StdAudioItem::MoveToContext(StdAudioContext& context, THashMulti<int>& idHas
 	}
 	return m_Id;
 }
-
+// Returns an Adler-32 checksum, except that bytes above 127 count as negative numbers.
 unsigned long StdAudio::StdAudioAdlerChecksum(const char* pData, unsigned int length) // FUNCTION: SHH 0x10c41600
 {
 	unsigned long a = 1;
@@ -159,26 +159,26 @@ unsigned long StdAudio::StdAudioAdlerChecksum(const char* pData, unsigned int le
 	}
 	return (b << 16) | a;
 }
-
+// Computes a checksum of the item's memory. The range starts at m_Lock and runs a few bytes past the end.
 unsigned int StdAudioItem::CalculateChecksum() // FUNCTION: SHH 0x10c416a0
 {
 	// The original starts the checksum after its own field and uses the recorded item size.
 	return StdAudioAdlerChecksum(reinterpret_cast<const char*>(&m_Lock), m_Size);
 }
-
+// Stores the checksum of the item's present contents, for VerifyChecksum() to compare with later.
 SA_ERROR StdAudioItem::UpdateChecksum() // FUNCTION: SHH 0x10c416d0
 {
 	m_Checksum = CalculateChecksum();
 	return SA_ERROR_OK;
 }
-
+// Returns an error if the item's memory has changed since the last call to UpdateChecksum().
 SA_ERROR StdAudioItem::VerifyChecksum() // FUNCTION: SHH 0x10c416f0
 {
 	if (CalculateChecksum() != m_Checksum)
 		return SA_ERROR_CHECKSUM_FAILED;
 	return SA_ERROR_OK;
 }
-
+// Locks the item if it is free. Doesn't wait: returns SA_ERROR_CANNOT_LOCK if it is already locked.
 SA_ERROR StdAudioItem::Lock() // FUNCTION: SHH 0x10c41720
 {
 	return m_Lock.Lock(m_Id);
@@ -212,8 +212,8 @@ SA_ERROR StdAudioItem::Lock() // FUNCTION: SHH 0x10c41720
 
 
 
-
-
+// Locks the item and waits until it is free. Gives up with an error if the item has no valid ID or loses it
+// while waiting, which happens when it is deleted.
 SA_ERROR StdAudioItem::LockTurn() // FUNCTION: SHH 0x10c41740
 {
 	if (!m_Id)
@@ -247,12 +247,12 @@ SA_ERROR StdAudioItem::LockTurn() // FUNCTION: SHH 0x10c41740
 	}
 	return status;
 }
-
+// Frees the item's lock. Returns a warning code if it was not locked.
 SA_ERROR StdAudioItem::Unlock() // FUNCTION: SHH 0x10c418e0
 {
 	return m_Lock.Unlock();
 }
-
+// Locks the item, without waiting, if it has this name. Returns SA_ERROR_NOT_FOUND if the name differs.
 SA_ERROR StdAudioItem::Lock(const StdAudioString nameToFind) // FUNCTION: SHH 0x10c41900
 {
 	if (m_Name == nameToFind)
@@ -266,8 +266,8 @@ SA_ERROR StdAudioItem::Lock(const StdAudioString nameToFind) // FUNCTION: SHH 0x
 
 
 
-
-
+// Finds an item of the same context by its ID and locks it, without waiting. Returns an error code instead of a
+// pointer if it is not found or already locked. Whether the item really is a T is not checked.
 template <class T>
 T* StdAudioItem::Lock(int idToFind)
 {
@@ -285,21 +285,21 @@ T* StdAudioItem::Lock(int idToFind)
 	}
 	return pItem;
 }
-
+// Returns the item's own ID if it is the one looked for, or else SA_ERROR_NOT_FOUND.
 int StdAudioItem::Find(const int idToFind) // FUNCTION: SHH 0x10c41990
 {
 	if (m_Id == idToFind)
 		return m_Id;
 	return SA_ERROR_NOT_FOUND;
 }
-
+// Returns the item's ID if it has this name, or else SA_ERROR_NOT_FOUND.
 int StdAudioItem::Find(const StdAudioString nameToFind) // FUNCTION: SHH 0x10c419c0
 {
 	if (m_Name == nameToFind)
 		return m_Id;
 	return SA_ERROR_NOT_FOUND;
 }
-
+// Renames the item and enters it in the context under its new name. Always returns OK.
 SA_ERROR StdAudioItem::SetName(StdAudioString newName) // FUNCTION: SHH 0x10c41a50
 {
 	if (m_Type != SA_ITEM_CONTEXT)
@@ -319,8 +319,8 @@ SA_ERROR StdAudioItem::SetName(StdAudioString newName) // FUNCTION: SHH 0x10c41a
 
 
 
-
-
+// Gives the item another ID and enters it in the context under that ID. Doesn't check whether the ID is in use,
+// and doesn't change references to the old ID. Always returns OK.
 SA_ERROR StdAudioItem::SetID(int id) // FUNCTION: SHH 0x10c41ae0
 {
 	if (m_Type != SA_ITEM_CONTEXT)
@@ -338,36 +338,36 @@ SA_ERROR StdAudioItem::SetID(int id) // FUNCTION: SHH 0x10c41ae0
 	}
 	return SA_ERROR_OK;
 }
-
+// Returns the item's name, or the default name if it has none.
 StdAudioString StdAudioItem::GetName() // FUNCTION: SHH 0x10c41bd0
 {
 	if (m_Name.IsEmpty())
 		return StdAudioString(SA_DEFAULT_ITEM_NAME);
 	return m_Name;
 }
-
+// Sets the item's priority, of which only the lowest 8 bits are kept. Always returns OK.
 SA_ERROR StdAudioItem::SetPriority(unsigned int nPriority) // FUNCTION: SHH 0x10c41c30
 {
 	m_nPriority = static_cast<unsigned char>(nPriority);
 	return SA_ERROR_OK;
 }
-
+// Returns the item's priority, a number from 0 to 255.
 unsigned int StdAudioItem::GetPriority() // FUNCTION: SHH 0x10c41c50
 {
 	return m_nPriority;
 }
-
+// Only notes that it was called, because a plain item has no private items.
 SA_ERROR StdAudioItem::CreatePossessions() // FUNCTION: SHH 0x10c41c70
 {
 	m_bPossessionsCreated = true;
 	return SA_ERROR_OK;
 }
-
+// Returns true if CreatePossessions() has been called.
 bool StdAudioItem::PossessionsExist() // FUNCTION: SHH 0x10c41c90
 {
 	return m_bPossessionsCreated;
 }
-
+// Reads or writes the ID and priority; the name is only written. Reading deletes an item with the same ID.
 void StdAudioItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c41cb0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	int oldId = m_Id;
@@ -455,7 +455,7 @@ void StdAudioItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10
 
 
 
-
+// Writes the item's ID, name and type to the debugger's output window.
 void StdAudioItem::DumpToDebug() // FUNCTION: SHH 0x10c41f60
 {
 	STDAUDIO_DEBUG(*TString("id %d, name %s, type %s", m_Id, m_Name != "" ? *m_Name : "None", g_ItemTypeMap[m_Type]));

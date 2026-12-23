@@ -26,8 +26,8 @@
 	m_constants.AddConstant((name), &IStandard->base.pIF->p##kind##Params->member, (low), (high))
 
 
-
-
+// Gives every startup parameter its default value and registers it under a name, so that the command line and
+// default_pc.cfg can set it. "relaunch" and the "reload..." values carry settings over a restart of the game.
 void TGameManager::AddConstants() // FUNCTION: SHH 0x10f62850
 {
 	SET_GAME_CONSTANT(Static, relaunch, "relaunch", false);
@@ -907,12 +907,12 @@ void TGameManager::AddConstants() // FUNCTION: SHH 0x10f62850
 TConstantContainer::TConstantContainer() // FUNCTION: SHH 0x10f65020
 {
 }
-
+// Deletes the registered constants, but not the parameters that they refer to.
 TConstantContainer::~TConstantContainer() // FUNCTION: SHH 0x10f65120
 {
 	m_Constants.ClearAndDelete();
 }
-
+// Sets a constant, or keeps the value until a constant of that name is registered.
 void TConstantContainer::Add(const char* const name, const char* const value) // FUNCTION: SHH 0x10f65190
 {
 	cvar* constant = m_Constants.Find(name);
@@ -922,7 +922,7 @@ void TConstantContainer::Add(const char* const name, const char* const value) //
 		m_Unprocessed.Insert(name, value);
 
 }
-
+// Registers a bool under a name. Returns false if the name is taken.
 bool TConstantContainer::AddConstant(const char* const name, bool* varRef) // FUNCTION: SHH 0x10f65240
 {
 
@@ -937,7 +937,7 @@ bool TConstantContainer::AddConstant(const char* const name, bool* varRef) // FU
 
 
 }
-
+// Registers a string under a name. Returns false if the name is taken.
 bool TConstantContainer::AddConstant(const char* const name, TString* varRef) // FUNCTION: SHH 0x10f65300
 {
 
@@ -952,7 +952,7 @@ bool TConstantContainer::AddConstant(const char* const name, TString* varRef) //
 
 
 }
-
+// Registers a float under a name. The limits are stored but not enforced.
 bool TConstantContainer::AddConstant(const char* const name, float* varRef, const float low, const float high) // FUNCTION: SHH 0x10f653c0
 {
 
@@ -970,7 +970,7 @@ bool TConstantContainer::AddConstant(const char* const name, float* varRef, cons
 
 
 }
-
+// Registers an int under a name. The limits are stored but not enforced.
 bool TConstantContainer::AddConstant(const char* const name, int* varRef, const int low, const int high) // FUNCTION: SHH 0x10f654c0
 {
 
@@ -988,7 +988,7 @@ bool TConstantContainer::AddConstant(const char* const name, int* varRef, const 
 
 
 }
-
+// Applies the value that Add() kept for this name, if there is one.
 void TConstantContainer::SetDelayed(const char* const name, cvar* constant) // FUNCTION: SHH 0x10f655b0
 {
 	TString* initializer;
@@ -1068,7 +1068,7 @@ void TConstantContainer::SetDelayed(const char* const name, cvar* constant) // F
 
 
 
-
+// Logs the values that were given for constants that do not exist, and forgets them.
 void TConstantContainer::ReportUnprocessed() // FUNCTION: SHH 0x10f65600
 {
 	TArray<const char*> names;
@@ -1086,12 +1086,12 @@ void TConstantContainer::ReportUnprocessed() // FUNCTION: SHH 0x10f65600
 		m_Unprocessed.Clear();
 	}
 }
-
+// Tells whether a value waits for a constant that does not exist, not whether the constant exists.
 bool TConstantContainer::Exists(const char* const name) // FUNCTION: SHH 0x10f65950
 {
 	return m_Unprocessed.Find(name) != static_cast<const char*>(0);
 }
-
+// Sets a constant. An unknown name is ignored, unlike in Add().
 void TConstantContainer::SetValue(const char* const name, const char* const value) // FUNCTION: SHH 0x10f659d0
 {
 	cvar* constant = m_Constants.Find(name);
@@ -1099,7 +1099,7 @@ void TConstantContainer::SetValue(const char* const name, const char* const valu
 		constant->setstring(TString(value));
 
 }
-
+// Reads startup parameters from default_pc.cfg. Lines that start with [ go to a separate list.
 void TGameManager::LoadConstants() // FUNCTION: SHH 0x10f65a50
 {
 	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, "default_pc.cfg", false);
@@ -1149,8 +1149,8 @@ void TGameManager::LoadConstants() // FUNCTION: SHH 0x10f65a50
 
 
 
-
-
+// Reads startup parameters of the form name=value or name:value from the command line. Arguments without a
+// separator, and those that contain .exe, are skipped.
 void TGameManager::ParseConstantParams(const TArray<TString>& dArg) // FUNCTION: SHH 0x10f65d60
 {
 	char* pSep;

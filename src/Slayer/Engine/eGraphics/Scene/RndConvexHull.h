@@ -12,7 +12,7 @@ enum
 	RND_PLANECACHE_BITS_PER_PLANE = 4,
 	RND_PLANECACHE_UNKNOWN_PLANE = 15,
 };
-
+// Remembers for each of 128 cameras which hull plane last rejected an object, in 4 bits per camera.
 struct TRndPlaneCache
 {
 	unsigned int m_visibilityCache[RND_PLANECACHE_NUMLONGS];
@@ -57,8 +57,8 @@ struct TRndPlaneCache
 
 
 
-
-
+// Returns the plane that last rejected the object for this camera, or 15 if none is known. Trying that plane
+// first makes repeated culling cheaper.
 inline unsigned char TRndPlaneCache::GetPlane(unsigned int camID) // FUNCTION: SHH 0x1110d890
 {
 	unsigned int index = camID / RND_PLANECACHE_PLANES_PER_WORD;
@@ -67,7 +67,7 @@ inline unsigned char TRndPlaneCache::GetPlane(unsigned int camID) // FUNCTION: S
 	ASSERT(index < RND_PLANECACHE_NUMLONGS);
 	return static_cast<unsigned char>((m_visibilityCache[index] >> shift) & RND_PLANECACHE_UNKNOWN_PLANE);
 }
-
+// Stores the plane that rejected the object for this camera; 15 means that none did.
 inline void TRndPlaneCache::SetPlane(unsigned int camID, unsigned char plane) // FUNCTION: SHH 0x1110d910
 {
 	unsigned int index = camID / RND_PLANECACHE_PLANES_PER_WORD;
@@ -78,7 +78,7 @@ inline void TRndPlaneCache::SetPlane(unsigned int camID, unsigned char plane) //
 	m_visibilityCache[index] = (planeMask & ~(RND_PLANECACHE_UNKNOWN_PLANE << shift)) | (plane << shift);
 }
 
-
+// The result of a visibility test. The values are bits, so that they can be combined.
 enum ePlaneClipTest
 {
 	VISIBILITY_UNKNOWN = 0,
@@ -132,7 +132,7 @@ public:
 	TIDString Name();
 	const TBoundSphere& Bound() const;
 };
-
+// Returns the name that was stored with the hull; it is empty for hulls from older files.
 inline TIDString TRndConvexHull::Name() // FUNCTION: SHH 0x110fd900
 {
 	return m_name;
@@ -165,22 +165,22 @@ inline void TRndConvexHull::InitPlanesAndVertices(const unsigned int numPlanes, 
 	else
 		m_pVertices = pVertices;
 }
-
+// Returns a plane of the hull for editing. The index is not checked.
 inline TPlane& TRndConvexHull::Plane(const int index)
 {
 	return m_pPlanes[index];
 }
-
+// Returns a plane of the hull. The index is not checked.
 inline const TPlane& TRndConvexHull::GetPlane(const int index) const
 {
 	return m_pPlanes[index];
 }
-
+// Returns the number of planes that bound the hull.
 inline unsigned int TRndConvexHull::NumPlanes() const
 {
 	return m_numPlanes;
 }
-
+// Starts with no planes and no vertices, and owns no memory.
 inline TRndConvexHull::TRndConvexHull() // FUNCTION: SHH 0x1104f4f0
 {
 	m_numPlanes = 0;
@@ -190,7 +190,7 @@ inline TRndConvexHull::TRndConvexHull() // FUNCTION: SHH 0x1104f4f0
 	m_pVertices = 0;
 	m_planeFlags = 1;
 }
-
+// Frees the planes and vertices only if the hull allocated them itself.
 inline TRndConvexHull::~TRndConvexHull()
 {
 	if (m_pPlanes && (m_memoryOwned & RND_CONVEXHULLMEMORY_PLANES))
@@ -219,7 +219,7 @@ inline void TRndConvexHull::InitPlanes(const unsigned int numPlanes, TPlane* pPl
 	else
 		m_pPlanes = pPlaneMemory;
 }
-
+// Sets the number of vertices and uses the memory passed in, or allocates its own if that is null.
 inline void TRndConvexHull::InitVertices(unsigned int numVertices, TVector* pVertices)
 {
 	m_numVertices = static_cast<unsigned short>(numVertices);

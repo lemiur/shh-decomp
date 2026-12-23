@@ -40,15 +40,15 @@ void TCinEvent_TickEvent::FrameTick(int tick, IStreamedCinematicManager* pCine) 
 }
 
 
-
+// Reads the cinematic tick on which the event fires, on top of the settings every event has.
 void TCinEvent_TickEvent::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10749ae0
 {
 	TCinEventNode::XML_Serialize(formatter);
 	formatter.XML_Attr("Frame", m_tick);
 }
 
-
-
+// Creates the event's object for the cinematic: an instance of the class if one is named, otherwise a mesh from
+// its file. Then empties the name strings, which are no longer needed.
 void TCinEvent_LoadMesh::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10749b20
 {
 	if (!m_className.IsEmpty())
@@ -64,8 +64,8 @@ void TCinEvent_LoadMesh::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH
 }
 
 
-
-
+// Precaches the model, its skeleton and its attachment file. A class name takes precedence; without one, the
+// mesh path is tried first and then the mesh name. Nothing is precached when the model does not exist.
 void TCinEvent_LoadMesh::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10749d10
 {
 	if (!m_className.IsEmpty())
@@ -118,8 +118,8 @@ void TCinEvent_LoadMesh::PreCache(IStreamedCinematicManager* pCine) // FUNCTION:
 
 
 
-
-
+// Reads which mesh or class to load, its sub-mesh, texture suffix, dialogue ID and render links, and whether it
+// is hidden before playback, when playback starts and at the end.
 void TCinEvent_LoadMesh::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1074a260
 {
 	TCinEventNode::XML_Serialize(formatter);
@@ -143,14 +143,14 @@ void TCinEvent_LoadMesh::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNC
 
 
 
-
+// Starts with every option off: the object is not placed beforehand, put back afterwards or hidden.
 TCinEvent_LinkInstance::TCinEvent_LinkInstance() : m_endGhosted(false), m_setPositionAtStartup(false), m_setPositionAtExit(false), m_bRestoreOriginalPosition(false), m_renderBoundOffsetY(0.0f) // FUNCTION: SHH 0x1074a360
 {}
 
 
 
-
-
+// Reserves the cinematic object for the named level object and gives that object the dialogue ID as its speaker
+// tag. A cinematics player stands for the real player.
 void TCinEvent_LinkInstance::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074a410
 {
 	if (!m_instanceName.IsEmpty())
@@ -173,8 +173,8 @@ void TCinEvent_LinkInstance::Init(IStreamedCinematicManager* pCine) // FUNCTION:
 	}
 }
 
-
-
+// Hands the named level object (or the player) to the cinematic, which animates it from now on. Remembers its
+// position first if it is to be put back afterwards.
 void TCinEvent_LinkInstance::Event_StartPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074a590
 {
 	if (!m_instanceName.IsEmpty())
@@ -201,8 +201,8 @@ void TCinEvent_LinkInstance::Event_StartPlaying(IStreamedCinematicManager* pCine
 
 
 
-
-
+// Leaves the linked object at the last position of the cinematic or puts it back where it was, and sets its
+// render bound offset. An object that does not tick gets one 0.2 second tick to settle.
 void TCinEvent_LinkInstance::Event_StopPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074a7b0
 {
 	if ((m_setPositionAtExit || m_bRestoreOriginalPosition) && !m_instanceName.IsEmpty())
@@ -245,8 +245,8 @@ void TCinEvent_LinkInstance::Event_StopPlaying(IStreamedCinematicManager* pCine)
 
 
 
-
-
+// Reads which level object plays which cinematic object, its dialogue ID, and its position and visibility
+// settings.
 void TCinEvent_LinkInstance::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1074aa70
 {
 	TCinEventNode::XML_Serialize(formatter);
@@ -261,7 +261,7 @@ void TCinEvent_LinkInstance::XML_Serialize(TXMLPropertyFormatter& formatter) // 
 }
 
 
-
+// Precaches the particle effect when the cinematic is initialized.
 void TCinEvent_LoadFX::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074ab30
 {
 	if (!m_fxID.IsEmpty())
@@ -269,7 +269,7 @@ void TCinEvent_LoadFX::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0
 		IFXHandleManager::PreCacheEffect(m_fxID);
 	}
 }
-
+// Precaches the particle effect ahead of time, exactly as Init does.
 void TCinEvent_LoadFX::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074ab80
 {
 	if (!m_fxID.IsEmpty())
@@ -278,7 +278,7 @@ void TCinEvent_LoadFX::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: S
 	}
 }
 
-
+// Spawns the particle effect and attaches it to a bone or attachment, or just places it if none is named.
 void TCinEvent_LoadFX::Event_StartPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074abd0
 {
 	if (!m_fxID.IsEmpty())
@@ -289,7 +289,7 @@ void TCinEvent_LoadFX::Event_StartPlaying(IStreamedCinematicManager* pCine) // F
 }
 
 
-
+// Untriggers the effect and releases its handle, unless the event is set to leave the effect running.
 void TCinEvent_LoadFX::Event_StopPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074acb0
 {
 	if (m_autoUntrigger && m_pFX)
@@ -300,8 +300,8 @@ void TCinEvent_LoadFX::Event_StopPlaying(IStreamedCinematicManager* pCine) // FU
 	}
 }
 
-
-
+// Reads the effect, the object, bone or attachment it sits on, its offset and rotation, and whether it stops at
+// the end.
 void TCinEvent_LoadFX::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1074ad10
 {
 	TCinEventNode::XML_Serialize(formatter);
@@ -319,14 +319,14 @@ void TCinEvent_LoadFX::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTI
 }
 
 
-
+// Reserves the cinematic object that the owner's weapon will be bound to when playback starts.
 void TCinEvent_ControlWeapon::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074ae10
 {
 	pCine->ReserveMeshInstance(TIDString(m_meshName), false, "");
 }
 
 
-
+// Reads the name of the cinematic weapon object and the name of the character who holds the weapon.
 void TCinEvent_ControlWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074aea0 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEventNode::XML_Serialize(f);
@@ -335,8 +335,8 @@ void TCinEvent_ControlWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 }
 
 
-
-
+// Binds the item the owner is holding to the cinematic weapon object, so that the cinematic animates it. The
+// owner may be a level object or another cinematic object, and is unhidden if necessary.
 void TCinEvent_ControlWeapon::Event_StartPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074aef0
 {
 	IObject* pObj = TGO::GetObjectByName(TIDString(m_ownerName));
@@ -382,7 +382,7 @@ void TCinEvent_ControlWeapon::Event_StartPlaying(IStreamedCinematicManager* pCin
 
 
 
-
+// Returns the weapon to its owner's hand and makes it visible again.
 void TCinEvent_ControlWeapon::Event_StopPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b350
 {
 	TStreamedCinematicObject* pObject = pCine->FindObject(TIDString(m_meshName));
@@ -396,14 +396,14 @@ void TCinEvent_ControlWeapon::Event_StopPlaying(IStreamedCinematicManager* pCine
 }
 
 
-
+// Hides or shows an object of the cinematic.
 void TCinEvent_GhostObject::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b400
 {
 	pCine->HideObject(TIDString(m_meshName), m_hide);
 }
 
 
-
+// Reads which cinematic object to change and whether to hide or show it.
 void TCinEvent_GhostObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074b470
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -412,7 +412,7 @@ void TCinEvent_GhostObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 }
 
 
-
+// Asks the object's model to hide or show one material. Has no effect, because the model ignores the request.
 void TCinEvent_HideMaterial::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b4c0
 {
 	TStreamedCinematicObject* pObject = pCine->FindObject(TIDString(m_meshName));
@@ -425,7 +425,7 @@ void TCinEvent_HideMaterial::Event_Trigger(IStreamedCinematicManager* pCine) // 
 }
 
 
-
+// Reads the cinematic object, the material and whether to hide or show it.
 void TCinEvent_HideMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074b5b0
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -435,7 +435,7 @@ void TCinEvent_HideMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 }
 
 
-
+// Loads the sound and links it to the cinematic; warns if the sound cannot be found.
 void TCinEvent_PlaySound::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b610
 {
 	if (!m_soundFile.IsEmpty())
@@ -454,7 +454,7 @@ void TCinEvent_PlaySound::Init(IStreamedCinematicManager* pCine) // FUNCTION: SH
 
 
 
-
+// Plays the sound at the position of the cinematic manager. The volume, pitch and range settings are not used.
 void TCinEvent_PlaySound::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b760
 {
 	if (mSound.IsValid())
@@ -465,7 +465,7 @@ void TCinEvent_PlaySound::Event_Trigger(IStreamedCinematicManager* pCine) // FUN
 }
 
 
-
+// Reads the sound file with its volume, pitch and range.
 void TCinEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074b7a0
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -476,8 +476,8 @@ void TCinEvent_PlaySound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 }
 
 
-
-
+// Looks up the effect event by its name, ignoring case. An unknown name is not reported and leaves the event
+// unset.
 void TCinEvent_TriggerFX::Init(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b810
 {
 	for (int i = 0; PARTICLE_EVENT_NAMES[i]; ++i)
@@ -490,14 +490,14 @@ void TCinEvent_TriggerFX::Init(IStreamedCinematicManager* pCine) // FUNCTION: SH
 	}
 }
 
-
+// Sends the event to the effect with this reference ID on the cinematic object.
 void TCinEvent_TriggerFX::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b870
 {
 	pCine->TriggerFX(TIDString(m_meshName), *m_refID, m_event);
 }
 
 
-
+// Reads the cinematic object, the reference ID of the effect and the name of the event to send.
 void TCinEvent_TriggerFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074b8f0
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -507,7 +507,7 @@ void TCinEvent_TriggerFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 }
 
 
-
+// Triggers or untriggers a level object by its ID; does nothing if the object does not exist.
 void TCinEvent_TriggerIObject::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074b950
 {
 	IObject* pObject = TGO::GetObject(m_id, false);
@@ -521,7 +521,7 @@ void TCinEvent_TriggerIObject::Event_Trigger(IStreamedCinematicManager* pCine) /
 }
 
 
-
+// Reads the ID of the level object and whether to trigger or untrigger it.
 void TCinEvent_TriggerIObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074b9b0
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -531,13 +531,13 @@ void TCinEvent_TriggerIObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 }
 
 
-
+// Starts set to switch the HUD mesh on.
 TCinEvent_TriggerHUDMesh::TCinEvent_TriggerHUDMesh() : m_IsOn(true) // FUNCTION: SHH 0x1074ba00
 {}
 
 
 
-
+// Reads whether to switch the HUD mesh on and which sequence it plays.
 void TCinEvent_TriggerHUDMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074ba80 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -547,7 +547,7 @@ void TCinEvent_TriggerHUDMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-
+// Not implemented: only raises an assert, and never touches the HUD.
 void TCinEvent_TriggerHUDMesh::Event_Trigger(IStreamedCinematicManager*) // FUNCTION: SHH 0x1074bad0
 {
 	ASSERT(false);
@@ -555,13 +555,13 @@ void TCinEvent_TriggerHUDMesh::Event_Trigger(IStreamedCinematicManager*) // FUNC
 
 
 
-
+// Starts set to hide the player rather than show him.
 TCinEvent_GhostPlayer::TCinEvent_GhostPlayer() : m_GhostPlayer(true) // FUNCTION: SHH 0x1074bb10
 {}
 
 
 
-
+// Reads whether the event hides or shows the player.
 void TCinEvent_GhostPlayer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074bb50 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -569,7 +569,7 @@ void TCinEvent_GhostPlayer::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 }
 
 
-
+// Hides or shows the player.
 void TCinEvent_GhostPlayer::Event_Trigger(IStreamedCinematicManager*) // FUNCTION: SHH 0x1074bb90
 {
 	if (m_GhostPlayer)
@@ -579,7 +579,7 @@ void TCinEvent_GhostPlayer::Event_Trigger(IStreamedCinematicManager*) // FUNCTIO
 }
 
 
-
+// Shows the player again at the end of the cinematic if this event was meant to hide him.
 void TCinEvent_GhostPlayer::Event_StopPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074bbe0
 {
 	if (m_GhostPlayer)
@@ -591,14 +591,14 @@ void TCinEvent_GhostPlayer::Event_StopPlaying(IStreamedCinematicManager* pCine) 
 
 
 
-
+// Starts set to hide the object when the event fires and to show it again at the end.
 TCinEvent_GhostLevelObject::TCinEvent_GhostLevelObject() : m_GhostObject(true), m_EndGhosted(false) // FUNCTION: SHH 0x1074bc20
 {}
 
 
 
 
-
+// Reads the name of the level object, whether to hide or show it, and whether it ends up hidden.
 void TCinEvent_GhostLevelObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074bca0 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -609,7 +609,7 @@ void TCinEvent_GhostLevelObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 
 
 
-
+// Hides or shows the named level object; warns if it does not exist.
 void TCinEvent_GhostLevelObject::Event_Trigger(IStreamedCinematicManager* __formal) // FUNCTION: SHH 0x1074bd00
 {
 	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
@@ -625,8 +625,8 @@ void TCinEvent_GhostLevelObject::Event_Trigger(IStreamedCinematicManager* __form
 		pObject->UnGhost();
 }
 
-
-
+// Leaves the level object hidden or visible at the end of the cinematic, as configured; warns if it does not
+// exist.
 void TCinEvent_GhostLevelObject::Event_StopPlaying(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074be20
 {
 	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
@@ -645,13 +645,13 @@ void TCinEvent_GhostLevelObject::Event_StopPlaying(IStreamedCinematicManager* pC
 
 
 
-
+// Starts set to remove the letterbox bars at once.
 TCinEvent_LetterBoxControl::TCinEvent_LetterBoxControl() : m_Enable(false), m_Time(0.0f) // FUNCTION: SHH 0x1074bf40
 {}
 
 
 
-
+// Reads whether the letterbox bars go on or off and how long the transition takes.
 void TCinEvent_LetterBoxControl::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074bf90 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -659,8 +659,8 @@ void TCinEvent_LetterBoxControl::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 	f.XML_Attr("TransitionTime", m_Time);
 }
 
-
-
+// Closes or opens the letterbox bars. The current cutscene decides how large they are; without one, the default
+// size applies.
 void TCinEvent_LetterBoxControl::Event_Trigger(IStreamedCinematicManager*) // FUNCTION: SHH 0x1074bfe0
 {
 
@@ -681,13 +681,13 @@ void TCinEvent_LetterBoxControl::Event_Trigger(IStreamedCinematicManager*) // FU
 
 
 
-
+// Starts set to show the material rather than hide it.
 TCinEvent_ShowMaterial::TCinEvent_ShowMaterial() : m_ShowMaterial(true) // FUNCTION: SHH 0x1074c080
 {}
 
 
 
-
+// Reads the level object, the material and whether to show or hide it.
 void TCinEvent_ShowMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074c100
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -697,7 +697,7 @@ void TCinEvent_ShowMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 }
 
 
-
+// Precaches the material, if one is named.
 void TCinEvent_ShowMaterial::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074c160
 {
 
@@ -707,8 +707,8 @@ void TCinEvent_ShowMaterial::PreCache(IStreamedCinematicManager* pCine) // FUNCT
 	}
 }
 
-
-
+// Asks the level object's model to show or hide one material. Has no effect, because the model ignores the
+// request.
 void TCinEvent_ShowMaterial::Event_Trigger(IStreamedCinematicManager* __formal) // FUNCTION: SHH 0x1074c1c0
 {
 	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
@@ -735,13 +735,13 @@ void TCinEvent_ShowMaterial::Event_Trigger(IStreamedCinematicManager* __formal) 
 
 
 
-
+// Starts with the first texture slot of the first material in the first mesh.
 TCinEvent_TextureSwap::TCinEvent_TextureSwap() : m_TextureNdx(0), m_MaterialNdx(0), m_MeshNdx(0) // FUNCTION: SHH 0x1074c410
 {}
 
 
 
-
+// Locks the replacement texture in memory; warns if it does not exist.
 void TCinEvent_TextureSwap::Init(IStreamedCinematicManager* pManager) // FUNCTION: SHH 0x1074c4e0
 {
 	TFileName fileName(m_TextureName);
@@ -753,7 +753,7 @@ void TCinEvent_TextureSwap::Init(IStreamedCinematicManager* pManager) // FUNCTIO
 }
 
 
-
+// Requests the replacement texture and keeps the handle that the event uses later.
 void TCinEvent_TextureSwap::PreCache(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074c620
 {
 	TFileName fileName(m_TextureName, LOWERCASE);
@@ -761,8 +761,8 @@ void TCinEvent_TextureSwap::PreCache(IStreamedCinematicManager* pCine) // FUNCTI
 	StdGetInterface()->base.pIF->pRes->PreCache(m_TextureHandle, fileName, RESOURCETYPE_TEXTURE, 0);
 }
 
-
-
+// Reads the replacement texture and the target object, with its mesh and material given by name or index and
+// the texture slot.
 void TCinEvent_TextureSwap::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074c6c0
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -775,8 +775,8 @@ void TCinEvent_TextureSwap::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 	f.XML_Attr("TextureIndex", m_TextureNdx);
 }
 
-
-
+// Replaces one texture in a material of the target object. For a cinematic object the new texture is a
+// per-frame render hint; for a level object the material itself is changed.
 void TCinEvent_TextureSwap::Event_Trigger(IStreamedCinematicManager* cine) // FUNCTION: SHH 0x1074c770
 {
 	if (!m_TextureHandle.IsPtrValid())
@@ -889,13 +889,13 @@ void TCinEvent_TextureSwap::Event_Trigger(IStreamedCinematicManager* cine) // FU
 
 
 
-
+// Starts set to show the sub-mesh rather than hide it.
 TCinEvent_ShowSubMesh::TCinEvent_ShowSubMesh() : m_ShowSubMesh(true) // FUNCTION: SHH 0x1074d030
 {}
 
 
 
-
+// Reads the object, the sub-mesh and whether to show or hide it.
 void TCinEvent_ShowSubMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074d0b0
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -905,8 +905,8 @@ void TCinEvent_ShowSubMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 }
 
 
-
-
+// Shows or hides one named sub-mesh of a level object, or of a cinematic object if the level has none with that
+// name. Warns when the object, its mesh or the sub-mesh is missing.
 void TCinEvent_ShowSubMesh::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074d110
 {
 	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
@@ -953,14 +953,14 @@ void TCinEvent_ShowSubMesh::Event_Trigger(IStreamedCinematicManager* pCine) // F
 
 
 
-
+// Starts set to switch culling off.
 TCinEvent_EnableCulling::TCinEvent_EnableCulling() : m_EnableCulling(false) // FUNCTION: SHH 0x1074d520
 {}
 
 
 
 
-
+// Reads the name of the level object and whether its culling goes on or off.
 void TCinEvent_EnableCulling::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074d5a0 // Needs the original XML formatter expansion and property call sequence.
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -970,7 +970,7 @@ void TCinEvent_EnableCulling::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
-
+// Turns frustum culling for the mesh of a level object on or off; warns if the object or its mesh is missing.
 void TCinEvent_EnableCulling::Event_Trigger(IStreamedCinematicManager* __formal) // FUNCTION: SHH 0x1074d5f0
 {
 	IObject* pObject = TGO::GetObjectByName(m_ObjectName);
@@ -1000,13 +1000,13 @@ void TCinEvent_EnableCulling::Event_Trigger(IStreamedCinematicManager* __formal)
 }
 
 
-
+// Starts with a playback speed of 100.
 TCinEvent_TriggerFacialSequence::TCinEvent_TriggerFacialSequence() : m_iSpeed(100) // FUNCTION: SHH 0x1074d810
 {}
 
 
 
-
+// Reads the character's name, the facial sequence and its speed.
 void TCinEvent_TriggerFacialSequence::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074d890
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -1016,7 +1016,7 @@ void TCinEvent_TriggerFacialSequence::XML_Serialize(TXMLPropertyFormatter& f) //
 }
 
 
-
+// Plays a facial animation on the named character, or on the player if the name belongs to a cinematics player.
 void TCinEvent_TriggerFacialSequence::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074d8f0
 {
 	if (!m_strInstanceName.IsEmpty())
@@ -1042,13 +1042,13 @@ void TCinEvent_TriggerFacialSequence::Event_Trigger(IStreamedCinematicManager* p
 }
 
 
-
+// Starts without a character or a mood.
 TCinEvent_SetFacialMood::TCinEvent_SetFacialMood() // FUNCTION: SHH 0x1074dac0
 {}
 
 
 
-
+// Reads the character's name and the facial mood to set.
 void TCinEvent_SetFacialMood::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074db40
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -1056,8 +1056,8 @@ void TCinEvent_SetFacialMood::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 	f.XML_Attr("FacialMood", m_strFacialMood);
 }
 
-
-
+// Sets the facial expression of the named character, or of the player if the name belongs to a cinematics
+// player.
 void TCinEvent_SetFacialMood::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074db90
 {
 	if (!m_strInstanceName.IsEmpty())
@@ -1081,7 +1081,7 @@ void TCinEvent_SetFacialMood::Event_Trigger(IStreamedCinematicManager* pCine) //
 		}
 	}
 }
-
+// Reads the near, focus and far distances, the power, the ramp time and whether the effect is on.
 void TCinEvent_TriggerDepthOfField::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074dd60
 {
 	TCinEvent_TickEvent::XML_Serialize(f);
@@ -1092,7 +1092,7 @@ void TCinEvent_TriggerDepthOfField::XML_Serialize(TXMLPropertyFormatter& f) // F
 	f.XML_Attr("RampTime", m_rampTime);
 	f.XML_Attr("Enabled", m_bEnable);
 }
-
+// Turns the cinematic's depth of field on or off. Negative values leave that setting as it was.
 void TCinEvent_TriggerDepthOfField::Event_Trigger(IStreamedCinematicManager*) // FUNCTION: SHH 0x1074de00
 {
 	enum { CINEMATIC_DOF_CHANNEL = 6 };
@@ -1122,7 +1122,7 @@ void TCinEvent_PlayFootStep::Init(IStreamedCinematicManager* pCine) // FUNCTION:
 	ASSERTMSG(m_pFootstepManager, TErrorString("NULL footstep manager for cinematic character %s talk to Neal", *m_linkedMeshName));
 }
 
-
+// Plays the footstep for the surface below the bone; "WallSplat" and looping steps use the default surface.
 void TCinEvent_PlayFootStep::Event_Trigger(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074e140
 {
 	if (m_boneName.IsEmpty())
@@ -1175,7 +1175,7 @@ void TCinEvent_PlayFootStep::Event_Trigger(IStreamedCinematicManager* pCine) // 
 	}
 
 }
-
+// Reads the object and bone, the type, option, loop ID and sound settings, and the ticks it plays on.
 void TCinEvent_PlayFootStep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074e9d0
 {
 	TCinEventNode::XML_Serialize(f);
@@ -1189,7 +1189,7 @@ void TCinEvent_PlayFootStep::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("Range", m_range);
 	f.XML_ElementList("Frame", m_dFrames, INT_MAX);
 }
-
+// Deletes the footstep manager if the event created its own; one borrowed from a character is left alone.
 TCinEvent_PlayFootStep::~TCinEvent_PlayFootStep() // FUNCTION: SHH 0x1074eab0
 {
 	if (m_bCreatedFootstepManager)
@@ -1197,7 +1197,7 @@ TCinEvent_PlayFootStep::~TCinEvent_PlayFootStep() // FUNCTION: SHH 0x1074eab0
 		delete m_pFootstepManager;
 	}
 }
-
+// Plays a footstep on each of the listed ticks.
 void TCinEvent_PlayFootStep::FrameTick(int tick, IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x1074ebb0
 {
 	int i = 0;
@@ -1208,7 +1208,7 @@ void TCinEvent_PlayFootStep::FrameTick(int tick, IStreamedCinematicManager* pCin
 			Event_Trigger(pCine);
 	}
 }
-
+// Reads the cinematic tick of one footstep.
 void TCinEvent_PlayFootStep::TFootstepFrame::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1074ec20
 {
 	f.XML_Attr("Number", m_frameNumber);

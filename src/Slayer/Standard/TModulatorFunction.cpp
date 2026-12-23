@@ -10,19 +10,19 @@ float TModulatorFunction::m_fCollision;
 float* TModulatorFunction::m_fCollisionList = 0;
 
 
-
-
+// Starts with a program value of 1 and no program list. The function itself is not set; that is up to
+// SetFunction().
 TModulatorFunction::TModulatorFunction() // FUNCTION: SHH 0x10cad090
 {
 	m_fProgram = 1.0f;
 	m_fProgramList = 0;
 }
-
+// Nothing is released; the program list is not freed here.
 TModulatorFunction::~TModulatorFunction() // FUNCTION: SHH 0x10cad2d0
 {
 
 }
-
+// Replaces each input in the list with its result. Unlike in GetValue(), sine squared really is squared.
 void TModulatorFunction::GetValueList(int count, float* list) // FUNCTION: SHH 0x10cad2e0
 {
 	switch (m_Function)
@@ -155,7 +155,7 @@ void TModulatorFunction::GetValueList(int count, float* list) // FUNCTION: SHH 0
 
 
 }
-
+// Returns the name of the function for display, such as "f(Sine)", or null for an unknown function.
 const char* TModulatorFunction::GetName() // FUNCTION: SHH 0x10cadc20
 {
 	switch (m_Function)
@@ -200,12 +200,12 @@ const char* TModulatorFunction::GetName() // FUNCTION: SHH 0x10cadc20
 	}
 	return 0;
 }
-
+// Sets the value that all four "program" functions return, whatever their input is.
 void TModulatorFunction::SetProgramValue(float fValue) // FUNCTION: SHH 0x10cadd20
 {
 	m_fProgram = fValue;
 }
-
+// Returns true if isname is the display name of the current function; upper and lower case matter.
 bool TModulatorFunction::IsName(const char* isname) // FUNCTION: SHH 0x10cadd40
 {
 	if (StrCmp(GetName(), isname) == 0) return true;

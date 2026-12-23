@@ -5,7 +5,7 @@
 
 struct TArchive;
 struct TMatrix4;
-
+// A full 4x4 matrix, which can also hold a projection. It treats vectors as rows; rl is the translation.
 struct TMatrix4x4
 {
 	TVector4 rx;
@@ -31,12 +31,12 @@ struct TMatrix4x4
 	void SetToOrthoProjection(const TVector& leftBottomNear, const TVector& rightTopFar);
 	TArchive& Serialize(TArchive& archive);
 };
-
+// Holds the function that inverts a TMatrix4x4.
 struct TMatrix4x4Methods
 {
 	static bool BuildInverse(const TMatrix4x4& in, TMatrix4x4& tmInverse);
 };
-
+// Copies all 16 values of another matrix.
 inline void TMatrix4x4::Set(const TMatrix4x4& pMat)
 {
 	rx = pMat.rx;
@@ -44,7 +44,7 @@ inline void TMatrix4x4::Set(const TMatrix4x4& pMat)
 	rz = pMat.rz;
 	rl = pMat.rl;
 }
-
+// Makes this the identity matrix, which leaves every vector unchanged.
 inline void TMatrix4x4::Identity() // FUNCTION: SHH 0x1007b7b0
 {
 	rx.Set(1.0f, 0.0f, 0.0f, 0.0f);
@@ -58,14 +58,14 @@ inline void TMatrix4x4::Multiply(const TMatrix4x4& pMat1, const TMatrix4x4& pMat
 {
 	Matrix4x4Mul(this, &pMat1, &pMat2);
 }
-
+// Returns the product of two matrices, which applies this matrix first and then mtx.
 inline TMatrix4x4 TMatrix4x4::operator*(const TMatrix4x4& mtx) const // FUNCTION: SHH 0x10c8db80
 {
 	TMatrix4x4 result;
 	result.Multiply(*this, mtx);
 	return result;
 }
-
+// Returns the vector transformed by this matrix; there is no division by w.
 inline TVector4 TMatrix4x4::operator*(const TVector4& vec) const // FUNCTION: SHH 0x110e2de0
 {
 	return TVector4(
@@ -74,7 +74,7 @@ inline TVector4 TMatrix4x4::operator*(const TVector4& vec) const // FUNCTION: SH
 		rx.z * vec.x + ry.z * vec.y + rz.z * vec.z + rl.z * vec.w,
 		rx.w * vec.x + ry.w * vec.y + rz.w * vec.z + rl.w * vec.w);
 }
-
+// Writes src with rows and columns exchanged to dst; the two must be different matrices.
 inline void Matrix4x4Transpose(TMatrix4x4* dst, const TMatrix4x4* src) // FUNCTION: SHH 0x110e2b70
 {
 	dst->rx.x = src->rx.x; dst->ry.x = src->rx.y; dst->rz.x = src->rx.z; dst->rl.x = src->rx.w;

@@ -16,7 +16,7 @@
 
 
 
-
+// Reads or writes an attachment point: its name, its bone, and its offset and rotation.
 void TMeshAttachmentInfo::TAttachment::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc590
 {
 	f.XML_Attr("name", m_name);
@@ -26,14 +26,14 @@ void TMeshAttachmentInfo::TAttachment::XML_Serialize(TXMLPropertyFormatter& f) /
 }
 
 
-
+// Reads or writes the list of attachment points.
 void TMeshAttachmentInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc610
 {
 	f.XML_ElementList("Attachment", m_attachmentPoints, INT_MAX);
 }
 
 
-
+// Reads or writes a capsule: its name, bone, radius, two user values and both end points.
 void TMeshCapsuleInfo::TCapsule::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc650
 {
 	f.XML_Attr("name", m_name);
@@ -46,34 +46,34 @@ void TMeshCapsuleInfo::TCapsule::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 }
 
 
-
+// Reads or writes the list of capsules.
 void TMeshCapsuleInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc700
 {
 	f.XML_ElementList("Capsule", m_capsules, INT_MAX);
 }
 
 
-
+// Reads or writes what all bounds share: the name and the file.
 void TMeshBoundInfo::TBound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc740 // The shared XML formatter helpers leave different inline stack reservations.
 {
 	f.XML_Attr("Name", m_name);
 	f.XML_Attr("File", m_dstFile);
 }
-
+// Reads or writes the bound's name. The file name is not part of the binary form.
 void TMeshBoundInfo::TBound::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10efc780
 {
 	archive << m_name;
 }
 
 
-
+// Reads or writes a bounding sphere: the shared data, the radius and the centre offset.
 void TMeshBoundInfo::TSphere::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc7a0
 {
 	TBound::XML_Serialize(f);
 	f.XML_Attr("radius", m_radius);
 	f.XML_Element("vector3", m_offset, "Offset", "id");
 }
-
+// Reads or writes a bounding sphere in binary form: name, radius and offset.
 void TMeshBoundInfo::TSphere::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10efc800
 {
 	TBound::Binary_Serialize(archive);
@@ -82,7 +82,7 @@ void TMeshBoundInfo::TSphere::Binary_Serialize(TArchive& archive) // FUNCTION: S
 }
 
 
-
+// Reads or writes a bounding capsule: the shared data, the radius and both end points.
 void TMeshBoundInfo::TCapsule::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc840
 {
 	TBound::XML_Serialize(f);
@@ -90,7 +90,7 @@ void TMeshBoundInfo::TCapsule::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 	f.XML_Element("vector3", m_endPoint1, "EndPoint1", "id");
 	f.XML_Element("vector3", m_endPoint2, "EndPoint2", "id");
 }
-
+// Reads or writes a bounding capsule in binary form: name, radius and end points.
 void TMeshBoundInfo::TCapsule::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10efc8d0
 {
 	TBound::Binary_Serialize(archive);
@@ -100,7 +100,7 @@ void TMeshBoundInfo::TCapsule::Binary_Serialize(TArchive& archive) // FUNCTION: 
 }
 
 
-
+// Reads or writes a bounding cylinder: the shared data, radius, height, offset and rotation.
 void TMeshBoundInfo::TCylinder::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efc930
 {
 	TBound::XML_Serialize(f);
@@ -109,7 +109,7 @@ void TMeshBoundInfo::TCylinder::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 	f.XML_Element("vector3", m_offset, "Offset", "id");
 	f.XML_Element("quat", m_transform, "Transform", "id");
 }
-
+// Reads or writes a bounding cylinder in binary form: name, radius, height, offset and rotation.
 void TMeshBoundInfo::TCylinder::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10efc9c0
 {
 	TBound::Binary_Serialize(archive);
@@ -120,7 +120,7 @@ void TMeshBoundInfo::TCylinder::Binary_Serialize(TArchive& archive) // FUNCTION:
 }
 
 
-
+// Reads or writes a bounding box: the shared data, offset, full side lengths and rotation.
 void TMeshBoundInfo::TBox::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efca30
 {
 	TBound::XML_Serialize(f);
@@ -128,7 +128,7 @@ void TMeshBoundInfo::TBox::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 	f.XML_Element("vector3", m_dims, "Dims", "id");
 	f.XML_Element("quat", m_transform, "Transform", "id");
 }
-
+// Reads or writes a bounding box in binary form: name, offset, side lengths and rotation.
 void TMeshBoundInfo::TBox::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10efcab0
 {
 	TBound::Binary_Serialize(archive);
@@ -138,12 +138,12 @@ void TMeshBoundInfo::TBox::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 
 }
 
 
-
+// Reads or writes only the shared data. The triangles of a collision mesh are not stored in XML.
 void TMeshBoundInfo::TMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efcb10
 {
 	TBound::XML_Serialize(f);
 }
-
+// Reads or writes a collision mesh, then removes triangles with an area below 0.5 square units.
 void TMeshBoundInfo::TMesh::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10efcb30
 {
 	TBound::Binary_Serialize(archive);
@@ -173,12 +173,12 @@ void TMeshBoundInfo::TMesh::Binary_Serialize(TArchive& archive) // FUNCTION: SHH
 
 
 
-
+// Reads or writes only the shared data. The points of a convex hull are not stored in XML.
 void TMeshBoundInfo::THull::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efcf80
 {
 	TBound::XML_Serialize(f);
 }
-
+// Reads or writes a convex hull in binary form: its name and its points.
 void TMeshBoundInfo::THull::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10efcfa0
 {
 	TBound::Binary_Serialize(archive);
@@ -186,7 +186,7 @@ void TMeshBoundInfo::THull::Binary_Serialize(TArchive& archive) // FUNCTION: SHH
 }
 
 
-
+// Reads or writes the lists of spheres, cylinders, boxes and capsules. Meshes and hulls are left out.
 void TMeshBoundInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10efcfd0
 {
 	f.XML_ElementList("Sphere", m_boundingSpheres, INT_MAX);
@@ -194,7 +194,7 @@ void TMeshBoundInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x
 	f.XML_ElementList("Box", m_boundingBoxes, INT_MAX);
 	f.XML_ElementList("Capsule", m_boundingCapsules, INT_MAX);
 }
-
+// Reads or writes the spheres, cylinders, boxes, capsules and meshes in binary form. Hulls are left out.
 void TMeshBoundInfo::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10efd060
 {
 	archive << m_boundingSpheres;
@@ -205,8 +205,8 @@ void TMeshBoundInfo::Binary_Serialize(TArchive& archive) // FUNCTION: SHH 0x10ef
 }
 
 
-
-
+// Returns the eight corners of the box after its own rotation and offset, and after an additional transform if
+// one is given.
 void TMeshBoundInfo::TBox::QueryBoundBoxPoints(TVector dst[8], const TMatrix4* pAdditionalTransform) const // FUNCTION: SHH 0x10efd0d0
 {
 	TVector src[8];
@@ -238,8 +238,8 @@ void TMeshBoundInfo::TBox::QueryBoundBoxPoints(TVector dst[8], const TMatrix4* p
 
 
 
-
-
+// Moves a sphere by a transform and scales its radius. The scale is measured along the (1, 1, 1) diagonal, so
+// uneven scaling gives an approximate radius.
 void TMeshBoundInfo::TSphere::Transform(TSphere& dst, const TSphere& src, const TMatrix4& transform) // FUNCTION: SHH 0x10efd6c0
 {
 	TVector test_in = Normal(TVector(1.0f, 1.0f, 1.0f));
@@ -251,8 +251,8 @@ void TMeshBoundInfo::TSphere::Transform(TSphere& dst, const TSphere& src, const 
 }
 
 
-
-
+// Fits an upright cylinder around a transformed one: the more it tilts, the wider it gets, and it is never
+// lower than its radius. The probe vector is not of unit length, so the radius also grows by a factor of 1.73.
 void TMeshBoundInfo::TCylinder::Transform(TCylinder& dst, const TCylinder& src, const TMatrix4& transform) // FUNCTION: SHH 0x10efd790
 {
 	TVector src_p1(src.m_offset);
@@ -280,12 +280,12 @@ void TMeshBoundInfo::TCylinder::Transform(TCylinder& dst, const TCylinder& src, 
 
 
 
-
+// Transforms the eight corners of a box.
 void TMeshBoundInfo::TBox::Transform(TVector* dst, const TVector* src, const TMatrix4& transform) // FUNCTION: SHH 0x10efdba0
 {
 	Matrix4TransformList(dst, &transform, src, 8, sizeof(TVector));
 }
-
+// Returns the index of a vertex in the list, and adds the vertex first if it is not there yet.
 inline int GetIndex(const TVector& v, TArray<float>& verts) // FUNCTION: SHH 0x10efec80
 {
 	for (int i = 0; i < verts.Length() / 3; ++i)
@@ -305,9 +305,9 @@ inline int GetIndex(const TVector& v, TArray<float>& verts) // FUNCTION: SHH 0x1
 
 
 
-
-
-
+// Builds a collision mesh from a triangle list, using only the triangles whose surface options mark them as
+// collision. Equal vertices are shared, triangles without area are dropped, and each kept triangle remembers
+// its physics material.
 void TMeshBoundInfo::TMesh::BuildMeshBound(TMesh& output, const TArray<TVector>& input, TArray<TSurfaceOptions>& surfaceIn) // FUNCTION: SHH 0x10efdbc0
 {
 	TArray<float>& outputVerts = output.m_vertices;

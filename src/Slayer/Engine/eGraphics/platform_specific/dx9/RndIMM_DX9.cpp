@@ -31,13 +31,13 @@ static void DefaultDestroyVertexBuffer(void* pBuffer, TRndPool*) // FUNCTION: SH
 
 
 
-
+// Default way to free a stream's index buffer: returns it to the resource manager. The pool is not used.
 static void DefaultDestroyIndexBuffer(void* pBuffer, TRndPool*) // FUNCTION: SHH 0x11165e80 static DefaultDestroyIndexBuffer
 {
 	if (pBuffer)
 		TRndResourceManager::Destroy(static_cast<TRndIndexBufferResource*>(pBuffer));
 }
-
+// Replaces the function that allocates the vertex buffer of this batch.
 void TRndImmGeometry::SetCreateVertexBufferCallback(void*(*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&, TMutex**)) // FUNCTION: SHH 0x11165b90
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_dataStream) / sizeof(m_dataStream[0])); ++i)
@@ -46,7 +46,7 @@ void TRndImmGeometry::SetCreateVertexBufferCallback(void*(*callBack)(unsigned in
 
 
 
-
+// Replaces the function that allocates the control stream's buffer (the per-instance data).
 void TRndImmGeometry::SetCreateControlBufferCallback(void*(*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&, TMutex**)) // FUNCTION: SHH 0x11165bd0
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_dataStream) / sizeof(m_dataStream[0])); ++i)
@@ -55,7 +55,7 @@ void TRndImmGeometry::SetCreateControlBufferCallback(void*(*callBack)(unsigned i
 
 
 
-
+// Replaces the function that allocates the index buffer of this batch.
 void TRndImmGeometry::SetCreateIndexBufferCallback(void*(*callBack)(unsigned int, unsigned int, unsigned int, unsigned int, unsigned int, unsigned int&, TRndPool*&)) // FUNCTION: SHH 0x11165c10
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_dataStream) / sizeof(m_dataStream[0])); ++i)
@@ -64,7 +64,7 @@ void TRndImmGeometry::SetCreateIndexBufferCallback(void*(*callBack)(unsigned int
 
 
 
-
+// Replaces the function that frees the vertex buffer; it must fit the function that allocated it.
 void TRndImmGeometry::SetDestroyVertexBufferCallback(void (*callBack)(void*, TRndPool*)) // FUNCTION: SHH 0x11165c50
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_dataStream) / sizeof(m_dataStream[0])); ++i)
@@ -73,7 +73,7 @@ void TRndImmGeometry::SetDestroyVertexBufferCallback(void (*callBack)(void*, TRn
 
 
 
-
+// Replaces the function that frees the control stream's buffer (the per-instance data).
 void TRndImmGeometry::SetDestroyControlBufferCallback(void (*callBack)(void*, TRndPool*)) // FUNCTION: SHH 0x11165c90
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_dataStream) / sizeof(m_dataStream[0])); ++i)
@@ -82,7 +82,7 @@ void TRndImmGeometry::SetDestroyControlBufferCallback(void (*callBack)(void*, TR
 
 
 
-
+// Replaces the function that frees the index buffer; it must fit the function that allocated it.
 void TRndImmGeometry::SetDestroyIndexBufferCallback(void (*callBack)(void*, TRndPool*)) // FUNCTION: SHH 0x11165cd0
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_dataStream) / sizeof(m_dataStream[0])); ++i)
@@ -102,8 +102,8 @@ struct TRndImmBankPool { TRndImmBank m_bank[1][33]; unsigned short m_numBanksAll
 
 
 
-
-
+// Resets the stream to an empty, unallocated state with the default buffer callbacks. It only forgets the
+// buffers it had: call Destroy first to free them.
 void TRndImmStream::Clean() // FUNCTION: SHH 0x11165d10
 {
 	m_pBuffer = 0;
@@ -137,8 +137,8 @@ void TRndImmStream::Clean() // FUNCTION: SHH 0x11165d10
 
 
 
-
-
+// Frees the stream's vertex, index and editable buffers. One-shot buffers and buffers shared with another
+// stream are only forgotten, because this stream does not own them.
 void TRndImmStream::Destroy() // FUNCTION: SHH 0x11165ea0
 {
 	if (!(m_bufferType & IMM_BUFFER_SHARED) && (m_bufferType & IMM_BUFFER_OWNED))
@@ -171,8 +171,8 @@ void TRndImmStream::Destroy() // FUNCTION: SHH 0x11165ea0
 
 
 
-
-
+// Sets the buffer type, size and vertex format for a new batch; the buffers themselves are made at the first
+// lock. A multi-strip batch also gets room for six indices per four vertices, so that strips can be broken.
 void TRndImmStream::Prepare(const unsigned int buffType, const bool bMultiStripped, const unsigned int numVerts, const TRndImmStreamFormat* pFormat) // FUNCTION: SHH 0x11165f60
 {
 	if (pFormat)
@@ -201,7 +201,7 @@ void TRndImmStream::Prepare(const unsigned int buffType, const bool bMultiStripp
 	m_pVBPool = 0;
 	m_pIBPool = 0;
 }
-
+// Looks up the vertex format for a set of components (position, colour and so on); asserts if there is none.
 TRndImmVtxFormat* TRndImmGeometry::GetVertexFormat(const unsigned int vtxComponents) // FUNCTION: SHH 0x11166060
 {
 	const unsigned char lookup = s_vtxFmtLookup[vtxComponents];
@@ -210,9 +210,9 @@ TRndImmVtxFormat* TRndImmGeometry::GetVertexFormat(const unsigned int vtxCompone
 	return pFormat;
 }
 
-
-
-
+// Allocates the vertex buffer and, for indexed streams, the index buffer. One-shot streams take a slice of the
+// shared banks, the others get buffers of their own; editable ones also keep a copy in main memory. Returns
+// false when a buffer could not be allocated.
 bool TRndImmStream::Create() // FUNCTION: SHH 0x11166150
 {
 	ASSERTMSG(m_format.m_stride, "Stream has no vertex format!!!");
@@ -306,9 +306,9 @@ bool TRndImmStream::Create() // FUNCTION: SHH 0x11166150
 
 
 
-
-
-
+// Opens the stream for writing vertices and allocates its buffers if needed. For an editable stream the range
+// selects which vertices to rewrite in the main memory copy (-1 means up to the end); other streams ignore the
+// range and lock the whole buffer. Returns false for a shared stream or when allocating or locking fails.
 bool TRndImmStream::Lock(int rangeStart, int rangeLength) // FUNCTION: SHH 0x11166440
 {
 	if (!(m_bufferType & IMMBUFFER_SHARED))
@@ -392,7 +392,7 @@ bool TRndImmStream::Lock(int rangeStart, int rangeLength) // FUNCTION: SHH 0x111
 	}
 	return false;
 }
-
+// Ends writing: unlocks the buffers and records how many vertices and indices have been filled so far.
 void TRndImmStream::Unlock() // FUNCTION: SHH 0x111668d0
 {
 	if (m_pBuffer)
@@ -427,8 +427,8 @@ void TRndImmStream::Unlock() // FUNCTION: SHH 0x111668d0
 
 
 
-
-
+// Makes this stream use the buffers of another stream, which keeps owning them. A shared stream can't be
+// locked, and Destroy leaves its buffers alone. Does nothing if this is a one-shot stream.
 void TRndImmStream::Share(TRndImmStream* pStream) // FUNCTION: SHH 0x111669d0
 {
 	if (m_bufferType & IMM_BUFFER_OWNED)
@@ -447,8 +447,8 @@ void TRndImmStream::Share(TRndImmStream* pStream) // FUNCTION: SHH 0x111669d0
 
 
 
-
-
+// Locks the stream and returns its start, so that the caller can fill in whole vertices directly. All
+// vertexCount vertices count as written. Returns null when the lock fails; end with RawUnlock.
 void* TRndImmStream::RawLock(unsigned int vertexCount) // FUNCTION: SHH 0x11166a20
 {
 	ASSERTMSG((vertexCount <= m_numVertsAllocated), "Not enough vertices allocated for raw lock!!");
@@ -473,13 +473,13 @@ void* TRndImmStream::RawLock(unsigned int vertexCount) // FUNCTION: SHH 0x11166a
 
 
 
-
+// Ends a RawLock.
 void TRndImmStream::RawUnlock() // FUNCTION: SHH 0x11166b00
 {
 	Unlock();
 }
 
-
+// Copies the written vertices, and the indices if their number grew, from main memory to Direct3D's buffers.
 void TRndImmStream::UpdateEditable() // FUNCTION: SHH 0x11166b20
 {
 	if (m_pD3DVB)
@@ -507,8 +507,8 @@ void TRndImmStream::UpdateEditable() // FUNCTION: SHH 0x11166b20
 
 
 
-
-
+// Draws the batch with its own vertex format, once per entry of the control stream when that has data. A render
+// range set beforehand limits what is drawn; the range and the constants callback are cleared afterwards.
 void TRndImmGeometry::Render() // FUNCTION: SHH 0x11166c10
 {
 	TRndImmStream* dataStream = m_dataStream[0];

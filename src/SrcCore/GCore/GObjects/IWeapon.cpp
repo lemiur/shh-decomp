@@ -43,7 +43,7 @@ struct TWeaponComponentController
 #include "WpnComHighlight.h"
 #include "../WpnComAmmoPool.h"
 #include "../TGCoreInterface.h"
-
+// Creates the component with the given XML name and reads its settings. The game creates unknown ones.
 TWeaponComponentBase* TWeaponComponentController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10438270
 {
 	if (StrICmp(name, "WeaponComponentBase") == 0) { TWeaponComponentBase* p = new TWeaponComponentBase(); p->XML_Serialize(f); return p; }
@@ -62,7 +62,7 @@ TWeaponComponentBase* TWeaponComponentController::operator()(TXMLPropertyFormatt
 	if (StrICmp(name, "GlowSubMesh") == 0) { TWeaponComponentHighlight* p = new TWeaponComponentHighlight(); p->XML_Serialize(f); return p; }
 	return TGCoreInterface::GetGCoreInterface()->ConstructCustomWeaponComponents(f, name);
 }
-
+// Precaches what the named component needs, using a temporary object. The game handles unknown names.
 TWeaponComponentBase* TWeaponComponentPrecacheController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10438a50
 {
 	if (StrICmp(name, "WeaponComponentBase") == 0) { TWeaponComponentBase* p = new TWeaponComponentBase(); p->PreCache(f); delete p; return 0; }
@@ -86,7 +86,7 @@ TWeaponComponentBase* TWeaponComponentPrecacheController::operator()(TXMLPropert
 
 
 
-
+// Reads the name of the animation, which is all that the file stores for it.
 void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10439610
 {
 	f.XML_Attr("Name", m_animationName);
@@ -107,21 +107,21 @@ TWeaponComponentBase::TWeaponComponentBase() // FUNCTION: SHH 0x10439640
 	, m_inUse(false)
 {
 }
-
+// Nothing to release beyond the members.
 TWeaponComponentBase::~TWeaponComponentBase() // FUNCTION: SHH 0x10439680
 {
 }
-
+// Accepts every action and does nothing; components override it for the actions they carry out.
 bool TWeaponComponentBase::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x104396a0
 {
 	return true;
 }
-
+// Accepts the end of every action and does nothing.
 bool TWeaponComponentBase::EndAction(const int actionToFinished) // FUNCTION: SHH 0x104396b0
 {
 	return true;
 }
-
+// Does nothing when the weapon bumps into something.
 void TWeaponComponentBase::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x104396c0
 {
 }
@@ -131,44 +131,44 @@ void TWeaponComponentBase::Event_Bump(const TEventParams_Bump& params, TEventOut
 
 
 static const char* g_dInitPhysDesc[4] = { "Dynamic", "Fixed", "Keyframed", 0 };
-
+// Returns false, because the base component can't carry out any action.
 bool TWeaponComponentBase::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x104396d0
 {
 	return false;
 }
-
+// Remembers the weapon that the component belongs to. Always returns true.
 bool TWeaponComponentBase::Init(IWeapon* owner) // FUNCTION: SHH 0x104396e0
 {
 	m_owner = owner;
 	return true;
 }
-
+// Does nothing; the base component needs no setup in the level.
 void TWeaponComponentBase::InitInLevel() // FUNCTION: SHH 0x10439700
 {
 }
-
+// Has nothing to reset, and returns true.
 bool TWeaponComponentBase::ReInitialize() // FUNCTION: SHH 0x10439710
 {
 	return true;
 }
-
+// Has nothing to save or load, and returns true.
 bool TWeaponComponentBase::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x10439720
 {
 	return true;
 }
-
+// Does nothing; the base component has nothing to update.
 void TWeaponComponentBase::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10439730
 {
 }
-
+// Ignores the state that the weapon enters.
 void TWeaponComponentBase::WeaponStateEntering(const eWeaponStates) // FUNCTION: SHH 0x10439740
 {
 }
-
+// Ignores that the weapon leaves its state.
 void TWeaponComponentBase::WeaponStateExiting() // FUNCTION: SHH 0x10439750
 {
 }
-
+// Does nothing; the base component has no settings to read.
 void TWeaponComponentBase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10439760
 {
 }
@@ -197,21 +197,21 @@ INSTANCE_IMPLEMENT(IWeapon, IPickup) // FUNCTION: SHH 0x10439770 // FUNCTION: SH
 
 
 
-
+// Returns the name that stands for the component in a weapon's XML file.
 inline const char* TWeaponComponentBase::XML_GetInstName() const // FUNCTION: SHH 0x10440c00
 {
 	return "WeaponComponentBase";
 }
-
+// Does nothing; the base component needs no resources.
 inline void TWeaponComponentBase::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10440d40
 {
 }
-
+// Returns false, because the base component has no answer to any question.
 inline bool TWeaponComponentBase::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x10440d50
 {
 	return false;
 }
-
+// Starts keyframed, with full accuracy, but without components. Init() loads the rest from the XML file.
 IWeapon::IWeapon() // FUNCTION: SHH 0x104397f0 // The initializer list and inline smoother reset need byte comparison.
 	: m_defaultFireGroup(0)
 	, m_defaultFireMode(0)
@@ -244,7 +244,7 @@ IWeapon::IWeapon() // FUNCTION: SHH 0x104397f0 // The initializer list and inlin
 	m_ammoLastFrame = 0;
 	m_physicsProps.m_options = 0;
 }
-
+// Deletes the components and releases the animations.
 IWeapon::~IWeapon() // FUNCTION: SHH 0x10439b10
 {
 	for (unsigned int i = 0; i < m_components.Length(); ++i)
@@ -258,7 +258,7 @@ IWeapon::~IWeapon() // FUNCTION: SHH 0x10439b10
 			IEngine()->Res()->Unlock(m_animations[idx].m_animationHandle);
 	}
 }
-
+// Copies names, equip type and components. Adds a null component for each kind that it can't copy.
 IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // FUNCTION: SHH 0x10439da0
 {
 	m_name = srcWeapon.m_name;
@@ -344,8 +344,8 @@ IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // FUNCTION: SHH 0x10439da0
 	return *this;
 }
 
-
-
+// Passes the start of an action, such as shooting or reloading, to every component. Returns false if one of
+// them refuses it.
 bool IWeapon::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1043a3a0 // Awaiting byte comparison for the component dispatch.
 {
 	bool bSucceeded = true;
@@ -359,7 +359,7 @@ bool IWeapon::BeginAction(const int actionToFulfill, void* actionData) // FUNCTI
 
 	return bSucceeded;
 }
-
+// Drops the weapon into the world, or deletes it if it isn't droppable. Ignored if m_keepHeldWhenDead is set.
 void IWeapon::BeDropped() // FUNCTION: SHH 0x1043a420
 {
 	if (Disabled())
@@ -438,8 +438,8 @@ void IWeapon::BeDropped() // FUNCTION: SHH 0x1043a420
 
 
 
-
-
+// Puts the weapon into the character's hands: shows it, stops it, turns its collision off, makes the character
+// its owner and starts the equip action. With bShow, it is drawn where the hands hold it.
 void IWeapon::BeHeld(ICharacter* pCharacter, bool bShow) // FUNCTION: SHH 0x1043a740
 {
 	Sleep_Allow(false);
@@ -470,14 +470,14 @@ void IWeapon::BeHeld(ICharacter* pCharacter, bool bShow) // FUNCTION: SHH 0x1043
 
 
 
-
+// Makes the character the owner of the weapon, after clearing the attack data of the last use.
 void IWeapon::BeOwned(ICharacter* pCharacter) // FUNCTION: SHH 0x1043a900
 {
 	ClearAttackData();
 
 	SetOwner(pCharacter);
 }
-
+// Gives the weapon to the character and reloads it. For the player, also sends the pickup trigger.
 void IWeapon::BePickedUp(ICharacter* pCharacter) // FUNCTION: SHH 0x1043a930
 {
 	BeOwned(pCharacter);
@@ -517,9 +517,9 @@ void IWeapon::BePickedUp(ICharacter* pCharacter) // FUNCTION: SHH 0x1043a930
 
 
 
-
-
-
+// Breaks the weapon, which works only once: plays the breaking effect and sound and deals it a huge amount of
+// damage. If it has a destroyed version, equips its owner with that. Returns the ID of the destroyed version,
+// or -1 if there is none or the weapon was broken before.
 int IWeapon::Break() // FUNCTION: SHH 0x1043ab00
 {
 	if (!m_readyToBreak)
@@ -562,17 +562,17 @@ int IWeapon::Break() // FUNCTION: SHH 0x1043ab00
 
 
 
-
+// Always returns true: any weapon can be equipped.
 bool IWeapon::CanEquip() const // FUNCTION: SHH 0x1043ad90
 {
 	return true;
 }
-
+// Always returns true: any character can pack the weapon away.
 bool IWeapon::CanPack(ICharacter* pCharacter) const // FUNCTION: SHH 0x1043ada0
 {
 	return true;
 }
-
+// Switches the weapon to another state and tells every component. Ignored if it is already in that state.
 void IWeapon::ChangeState(eWeaponStates newState) // FUNCTION: SHH 0x1043adb0
 {
 
@@ -596,8 +596,8 @@ void IWeapon::ChangeState(eWeaponStates newState) // FUNCTION: SHH 0x1043adb0
 	m_currentState = newState;
 }
 
-
-
+// Returns true if a shot fired now would reach the given object. Follows the falling path of the projectile in
+// steps of 1/30 second. An object in the way hides the target only if both lie on the same step.
 bool IWeapon::DoesBallisticHitTarget(int targetID) // FUNCTION: SHH 0x1043ae90
 {
 	TVector dir = Mtx_GetWorld().rz;
@@ -674,7 +674,7 @@ bool IWeapon::DoesBallisticHitTarget(int targetID) // FUNCTION: SHH 0x1043ae90
 
 
 
-
+// Passes the end of an action to every component. Returns false if one of them refuses it.
 bool IWeapon::EndAction(const int actionToFinish) // FUNCTION: SHH 0x1043b790 // Awaiting byte comparison for the component dispatch.
 {
 	bool bSucceeded = true;
@@ -688,19 +688,19 @@ bool IWeapon::EndAction(const int actionToFinish) // FUNCTION: SHH 0x1043b790 //
 
 	return bSucceeded;
 }
-
+// Turns the weapon's glow off when a streamed cinematic starts.
 void IWeapon::Event_CineStart(IStreamedCinematicManager* pStrmCinMgr) // FUNCTION: SHH 0x1043b810
 {
 	BeginAction(WEAPON_ACTION_GLOW_OFF, 0);
 	IMesh::Event_CineStart(pStrmCinMgr);
 }
-
+// Ends the glow-off action after a cinematic. The glow component turns the glow off for this as well.
 void IWeapon::Event_CineEnd() // FUNCTION: SHH 0x1043b840
 {
 	EndAction(WEAPON_ACTION_GLOW_OFF);
 	IMesh::Event_CineEnd();
 }
-
+// Passes the bump on to the components and makes the weapon ignore characters and their capsules.
 void IWeapon::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1043b870
 {
 	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
@@ -727,12 +727,12 @@ void IWeapon::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& out
 
 
 
-
+// Adds nothing to what any pickup does when it is destroyed.
 void IWeapon::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x1043b920
 {
 	IPickup::Event_Die(params);
 }
-
+// Lets the components lower the damage done by others. Only a weapon that is breaking can be destroyed.
 void IWeapon::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1043b940
 {
 	float damageTaken = params.m_pDamage->damage;
@@ -759,8 +759,8 @@ void IWeapon::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH
 
 
 
-
-
+// Fires the weapon. Group 0 stands for the default fire group. Mode 1 is a single shot, 2 a burst and 3
+// automatic fire. Mode 0 is the default mode or, with another group, the first of the three that is available.
 void IWeapon::FireEvent(int group, int mode, int style, const TVector& target) // FUNCTION: SHH 0x1043ba60
 {
 	IPickup::FireEvent(group, mode, style, target);
@@ -878,17 +878,17 @@ void IWeapon::FireEvent(int group, int mode, int style, const TVector& target) /
 
 
 
-
+// Returns where the shots of all weapons start, such as at the gun or at the camera.
 eShootFromMode IWeapon::GetShootFromMode() // FUNCTION: SHH 0x1043bd40
 {
 	return sm_shootFromMode;
 }
-
+// Returns the extra value for the shoot-from mode, as given to SetShootFromMode().
 float IWeapon::GetShootFromModeParam() // FUNCTION: SHH 0x1043bd50
 {
 	return sm_shootFromModeParam;
 }
-
+// Returns how many components can carry out the action.
 int IWeapon::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1043bd60 // Awaiting byte comparison for the component count.
 {
 	int numAvailable = 0;
@@ -899,7 +899,7 @@ int IWeapon::HasActionAvailable(const int actionToFulfill, void* actionData) // 
 	}
 	return numAvailable;
 }
-
+// Loads the weapon's XML file, mesh and animations. Then sets up its physics and its components.
 bool IWeapon::Init() // FUNCTION: SHH 0x1043bdf0
 {
 	Mem_PushCategory("Weapons", MEMORYGROUP_PROGRAMMING);
@@ -1036,8 +1036,8 @@ bool IWeapon::Init() // FUNCTION: SHH 0x1043bdf0
 
 
 
-
-
+// Loads the breaking sound, finishes the setup of the components and notes whether one of them is ranged.
+// m_bHasMeleeComponent always stays false, because the answer for melee only goes to a local variable.
 void IWeapon::InitInLevel() // FUNCTION: SHH 0x1043c9e0
 {
 	if (!m_breakSoundFile.IsEmpty())
@@ -1076,19 +1076,19 @@ void IWeapon::InitInLevel() // FUNCTION: SHH 0x1043c9e0
 }
 
 
-
+// Ends the equip action and ghosts the weapon.
 void IWeapon::Pack() // FUNCTION: SHH 0x1043cbc0
 {
 	EndAction(WEAPON_ACTION_EQUIP);
 	Ghost();
 }
-
+// Runs the plain object reaction to a bump, which Event_Bump() leaves out.
 void IWeapon::Parent_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1043cbf0
 {
 	IObject::Event_Bump(params, output);
 }
 
-
+// Plays the named animation from the weapon's list, from skipTicks on. fTweenTime is in ticks, too.
 void IWeapon::PlayAnimation(char* animName, bool loop, float speed, short skipTicks, float fTweenTime) // FUNCTION: SHH 0x1043cc10
 {
 	if (!m_pMesh)
@@ -1124,7 +1124,7 @@ void IWeapon::PlayAnimation(char* animName, bool loop, float speed, short skipTi
 
 
 
-
+// Precaches what any mesh needs, and everything that the weapon's XML file names.
 void IWeapon::PreCache() // FUNCTION: SHH 0x1043cf90
 {
 	IMesh::PreCache();
@@ -1151,7 +1151,7 @@ void IWeapon::PreCache() // FUNCTION: SHH 0x1043cf90
 
 
 
-
+// Reads the name of an animation and precaches the animation right away.
 inline void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1044b850
 {
 	f.XML_Attr("Name", m_strAnimName);
@@ -1206,8 +1206,8 @@ inline void TWeaponXMLPreCacher::Precache() // FUNCTION: SHH 0x10442db0
 
 
 
-
-
+// Precaches the weapon's XML file and the meshes, animations, effects and components that it names, including
+// those of its destroyed version. Does nothing in pack mode, when resources come from the .PAK files.
 void IWeapon::PreCache(const char* weaponName) // FUNCTION: SHH 0x1043cfd0
 {
 	if (!IStandard->base.pIF->pRes->IsPackMode())
@@ -1236,7 +1236,7 @@ void IWeapon::PreCache(const char* weaponName) // FUNCTION: SHH 0x1043cfd0
 
 
 
-
+// Precaches a weapon whose name is given as a TString.
 void IWeapon::PreCache(const TString& weaponName) // FUNCTION: SHH 0x1043d210
 {
 	PreCache(*weaponName);
@@ -1248,8 +1248,8 @@ void IWeapon::PreCache(const TString& weaponName) // FUNCTION: SHH 0x1043d210
 
 
 
-
-
+// Exposes the weapon's XML file, its initial physics, whether its glow is disabled and whether checkpoints
+// store its position.
 void IWeapon::Prop_Serialize() // FUNCTION: SHH 0x1043d230
 {
 	IPickup::Prop_Serialize();
@@ -1266,7 +1266,7 @@ void IWeapon::Prop_Serialize() // FUNCTION: SHH 0x1043d230
 
 
 
-
+// Resets every component and warns about each one that fails. Returns false if any of them did.
 bool IWeapon::ReInitialize() // FUNCTION: SHH 0x1043d330
 {
 	bool bSucceeded = true;
@@ -1281,14 +1281,14 @@ bool IWeapon::ReInitialize() // FUNCTION: SHH 0x1043d330
 	return bSucceeded;
 }
 
-
+// Sets where the shots of all weapons start, such as at the gun or at the camera.
 void IWeapon::SetShootFromMode(eShootFromMode shootFromMode, float param) // FUNCTION: SHH 0x1043d480
 {
 	sm_shootFromMode = shootFromMode;
 	sm_shootFromModeParam = param;
 }
 
-
+// Saves or loads the state of the components, and nothing else. Returns false if one of them fails.
 bool IWeapon::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x1043d4a0
 {
 	bool bSucceeded = true;
@@ -1303,8 +1303,8 @@ bool IWeapon::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x1043d4a0
 	return bSucceeded;
 }
 
-
-
+// Saves or loads the weapon's position if "Serialize World Matrix" is set. A stored matrix without a valid
+// first axis is replaced by the identity. Returns false after an archive error.
 bool IWeapon::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1043d5f0
 {
 	IObject::SerializePersistentData(aArchive);
@@ -1330,7 +1330,7 @@ bool IWeapon::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x104
 
 
 
-
+// Reads the weapon's XML file, if one is set, so that the editor knows its settings.
 void IWeapon::SlayEd_Init() // FUNCTION: SHH 0x1043d710
 {
 	IMesh::SlayEd_Init();
@@ -1358,7 +1358,7 @@ void IWeapon::SlayEd_Init() // FUNCTION: SHH 0x1043d710
 
 
 
-
+// Adds nothing to what the editor shows for any pickup.
 void IWeapon::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1043da90
 {
 	IPickup::SlayEd_QueryDrawInfo(dList);
@@ -1368,7 +1368,7 @@ void IWeapon::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION
 
 
 }
-
+// Stops the animation. The mesh jumps to the animation's last frame at the next tick.
 void IWeapon::StopAnimation() // FUNCTION: SHH 0x1043dab0
 {
 	if (!m_pMesh)
@@ -1381,9 +1381,9 @@ void IWeapon::StopAnimation() // FUNCTION: SHH 0x1043dab0
 }
 
 
-
-
-
+// Updates the accuracy, the animation, the fading and the components. Does nothing without a loaded mesh or
+// while the weapon is being inspected. If nobody holds the weapon and it is out of view, only updates what any
+// mesh does.
 void IWeapon::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1043db90
 {
 	if (params.elapsed <= 0.0f)
@@ -1482,7 +1482,7 @@ void IWeapon::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1043db90
 
 
 
-
+// Ghosts the weapon and turns its glow off. The components are told before and after.
 void IWeapon::Ghost() // FUNCTION: SHH 0x1043e0a0
 {
 	BeginAction(WEAPON_ACTION_GHOSTED, 0);
@@ -1493,7 +1493,7 @@ void IWeapon::Ghost() // FUNCTION: SHH 0x1043e0a0
 	EndAction(WEAPON_ACTION_GHOSTED);
 }
 
-
+// Unghosts the weapon, which then starts without its glow. The components are told before and after.
 void IWeapon::UnGhost() // FUNCTION: SHH 0x1043e0f0
 {
 	BeginAction(WEAPON_ACTION_UNGHOSTED, 0);
@@ -1503,7 +1503,7 @@ void IWeapon::UnGhost() // FUNCTION: SHH 0x1043e0f0
 
 	EndAction(WEAPON_ACTION_UNGHOSTED);
 }
-
+// Asks the components where the weapon is held. Further calls in the same tick return the identity.
 TMatrix4 IWeapon::UpdateHeldPosition(float elapsedTime, bool bApplyNewMatrix) // FUNCTION: SHH 0x1043e140
 {
 	if (m_bWpnPosUpdated)
@@ -1518,7 +1518,7 @@ TMatrix4 IWeapon::UpdateHeldPosition(float elapsedTime, bool bApplyNewMatrix) //
 
 
 
-
+// Gives the weapon more ammunition. Always returns true, even if no component took any.
 bool IWeapon::Weapon_AddAmmo(int amount) // FUNCTION: SHH 0x1043e210
 {
 
@@ -1527,17 +1527,17 @@ bool IWeapon::Weapon_AddAmmo(int amount) // FUNCTION: SHH 0x1043e210
 	EndAction(WEAPON_ACTION_ADDAMMO);
 	return true;
 }
-
+// Returns true if a component can shoot automatically.
 bool IWeapon::Weapon_CanAutoFire() // FUNCTION: SHH 0x1043e250
 {
 	return HasActionAvailable(WEAPON_ACTION_SHOOT_AUTO, 0) > 0;
 }
-
+// Returns true if a component can shoot in bursts.
 bool IWeapon::Weapon_CanBurstFire() // FUNCTION: SHH 0x1043e280
 {
 	return HasActionAvailable(WEAPON_ACTION_SHOOT_BURST, 0) > 0;
 }
-
+// Returns true if a component allows fast firing.
 bool IWeapon::Weapon_CanFastFire() // FUNCTION: SHH 0x1043e2b0 // Awaiting byte comparison for the component dispatch.
 {
 	bool bCan = false;
@@ -1551,7 +1551,7 @@ bool IWeapon::Weapon_CanFastFire() // FUNCTION: SHH 0x1043e2b0 // Awaiting byte 
 	}
 	return bCan;
 }
-
+// Returns true if a component allows fast reloading.
 bool IWeapon::Weapon_CanFastReload() // FUNCTION: SHH 0x1043e330 // Awaiting byte comparison for the component dispatch.
 {
 	bool bCan = false;
@@ -1565,7 +1565,7 @@ bool IWeapon::Weapon_CanFastReload() // FUNCTION: SHH 0x1043e330 // Awaiting byt
 	}
 	return bCan;
 }
-
+// Returns true if a component is ready to fire with the given fire group and mode.
 bool IWeapon::Weapon_FireReady(int group, int mode) // FUNCTION: SHH 0x1043e3b0
 {
 	TWeaponFireQuestionInfo fireInfo;
@@ -1584,7 +1584,7 @@ bool IWeapon::Weapon_FireReady(int group, int mode) // FUNCTION: SHH 0x1043e3b0
 
 	return unk3;
 }
-
+// Returns the rounds in the clip and the rounds that are not loaded yet.
 void IWeapon::Weapon_GetAmmoAmount(int& ammoInClip, int& ammoLeft) // FUNCTION: SHH 0x1043e440 // Awaiting byte comparison for the component query.
 {
 	TWeaponAmmoQuestionInfo ammoInfo;
@@ -1596,7 +1596,7 @@ void IWeapon::Weapon_GetAmmoAmount(int& ammoInClip, int& ammoLeft) // FUNCTION: 
 	ammoInClip = ammoInfo.m_out_clip_ammo;
 	ammoLeft = ammoInfo.m_out_unloaded_ammo;
 }
-
+// Returns the size of the clip and the largest number of rounds that can be kept besides it.
 void IWeapon::Weapon_GetAmmoMaximums(int& clipSize, int& maxAmmoUnloaded) // FUNCTION: SHH 0x1043e4d0 // Awaiting byte comparison for the component query.
 {
 	TWeaponAmmoQuestionInfo ammoInfo;
@@ -1608,7 +1608,7 @@ void IWeapon::Weapon_GetAmmoMaximums(int& clipSize, int& maxAmmoUnloaded) // FUN
 	clipSize = ammoInfo.m_out_clip_ammo;
 	maxAmmoUnloaded = ammoInfo.m_out_unloaded_ammo;
 }
-
+// Returns the rounds used for one shot. Leaves ammoPerShot as it is if no component answers.
 void IWeapon::Weapon_GetAmmoPerShot(int& ammoPerShot) // FUNCTION: SHH 0x1043e560 // Awaiting byte comparison for the component query.
 {
 	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
@@ -1617,7 +1617,7 @@ void IWeapon::Weapon_GetAmmoPerShot(int& ammoPerShot) // FUNCTION: SHH 0x1043e56
 			break;
 	}
 }
-
+// Returns the type of reticule for the fire group and mode, or -1 if no component has one.
 int IWeapon::Weapon_GetReticuleType(int group, int mode) // FUNCTION: SHH 0x1043e5d0
 {
 
@@ -1636,7 +1636,7 @@ int IWeapon::Weapon_GetReticuleType(int group, int mode) // FUNCTION: SHH 0x1043
 	}
 	return reticuleTypeInfo.m_out_reticuleType;
 }
-
+// Returns the accuracy at the given distance. Group 0 stands for the default fire group and mode.
 float IWeapon::Weapon_GetAccuracy(int group, int mode, float distance) // FUNCTION: SHH 0x1043e670
 {
 	TWeaponAccuracyQuestionInfo accuracyInfo;
@@ -1660,7 +1660,7 @@ float IWeapon::Weapon_GetAccuracy(int group, int mode, float distance) // FUNCTI
 	}
 	return accuracyInfo.accuracy;
 }
-
+// Returns how the weapon ranks among melee weapons, or 0 if no component answers.
 int IWeapon::Weapon_GetRankingMelee() // FUNCTION: SHH 0x1043e720 // Awaiting byte comparison for the component query.
 {
 	int meleeRank = 0;
@@ -1673,7 +1673,7 @@ int IWeapon::Weapon_GetRankingMelee() // FUNCTION: SHH 0x1043e720 // Awaiting by
 
 	return meleeRank;
 }
-
+// Returns how the weapon ranks among ranged weapons, or 0 if no component answers.
 int IWeapon::Weapon_GetRankingRanged() // FUNCTION: SHH 0x1043e7a0 // Awaiting byte comparison for the component query.
 {
 	int rangedRank = 0;
@@ -1686,7 +1686,7 @@ int IWeapon::Weapon_GetRankingRanged() // FUNCTION: SHH 0x1043e7a0 // Awaiting b
 
 	return rangedRank;
 }
-
+// Returns the weapon's upgrade level. Leaves level as it is if no component answers.
 void IWeapon::Weapon_GetUpgradeLevel(int& level) // FUNCTION: SHH 0x1043e820 // Awaiting byte comparison for the component query.
 {
 	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
@@ -1695,7 +1695,7 @@ void IWeapon::Weapon_GetUpgradeLevel(int& level) // FUNCTION: SHH 0x1043e820 // 
 			break;
 	}
 }
-
+// Returns true if a component has ammunition in its clip.
 bool IWeapon::Weapon_HasAmmo() // FUNCTION: SHH 0x1043e890 // Awaiting byte comparison for the component dispatch.
 {
 	bool bCan = false;
@@ -1711,7 +1711,7 @@ bool IWeapon::Weapon_HasAmmo() // FUNCTION: SHH 0x1043e890 // Awaiting byte comp
 	}
 	return bCan;
 }
-
+// Returns true if a component can be reloaded.
 bool IWeapon::Weapon_IsAbleToReload() // FUNCTION: SHH 0x1043e910 // Awaiting byte comparison for the component dispatch.
 {
 	bool bCan = false;
@@ -1727,7 +1727,7 @@ bool IWeapon::Weapon_IsAbleToReload() // FUNCTION: SHH 0x1043e910 // Awaiting by
 	}
 	return bCan;
 }
-
+// Returns true while a component is firing.
 bool IWeapon::Weapon_IsFiring() // FUNCTION: SHH 0x1043e990 // Awaiting byte comparison for the component dispatch.
 {
 	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
@@ -1739,7 +1739,7 @@ bool IWeapon::Weapon_IsFiring() // FUNCTION: SHH 0x1043e990 // Awaiting byte com
 	}
 	return false;
 }
-
+// Puts a question to one component after another. Returns true as soon as one of them says yes.
 bool IWeapon::Weapon_GeneralComponentQuestion(int eQuestion, void* pData) // FUNCTION: SHH 0x1043ea00 // Awaiting byte comparison for the component dispatch.
 {
 	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
@@ -1751,7 +1751,7 @@ bool IWeapon::Weapon_GeneralComponentQuestion(int eQuestion, void* pData) // FUN
 	}
 	return false;
 }
-
+// Reloads the weapon. With bUnlimited, the new rounds are not taken from the remaining ones.
 void IWeapon::Weapon_ReloadAmmo(bool bUnlimited) // FUNCTION: SHH 0x1043ea80 // Awaiting byte comparison for the component dispatch.
 {
 
@@ -1759,7 +1759,7 @@ void IWeapon::Weapon_ReloadAmmo(bool bUnlimited) // FUNCTION: SHH 0x1043ea80 // 
 
 	EndAction(WEAPON_ACTION_RELOAD);
 }
-
+// Sets the rounds in the clip and the rounds that are not loaded yet.
 void IWeapon::Weapon_SetAmmoAmount(int ammoInClip, int ammoUnloaded) // FUNCTION: SHH 0x1043eac0 // Awaiting byte comparison for the component dispatch.
 {
 	TAmmoSetInfo ammoSet;
@@ -1770,7 +1770,7 @@ void IWeapon::Weapon_SetAmmoAmount(int ammoInClip, int ammoUnloaded) // FUNCTION
 
 	EndAction(WEAPON_ACTION_SETAMMO);
 }
-
+// Adds all components with the given XML name to the list.
 void IWeapon::GetComponents(const char* componentName, TArray<TWeaponComponentBase*>& dComponentList) const // FUNCTION: SHH 0x1043eb10 // Awaiting byte comparison for the component dispatch.
 {
 
@@ -1782,7 +1782,7 @@ void IWeapon::GetComponents(const char* componentName, TArray<TWeaponComponentBa
 		}
 	}
 }
-
+// Returns the first component with the given XML name, or null if there is none.
 TWeaponComponentBase* IWeapon::GetComponent(const char* componentName) const // FUNCTION: SHH 0x1043eba0 // Awaiting byte comparison for the component dispatch.
 {
 	const int numComponents = m_components.Length();
@@ -1797,7 +1797,7 @@ TWeaponComponentBase* IWeapon::GetComponent(const char* componentName) const // 
 
 	return 0;
 }
-
+// Reads the weapon's names, meshes, breaking effects, health, animations and components from its file.
 void IWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1043ec30
 {
 	f.XML_Attr("instanceName", instanceName);

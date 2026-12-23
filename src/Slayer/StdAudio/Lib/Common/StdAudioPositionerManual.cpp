@@ -16,13 +16,13 @@
 
 
 
-
+// Starts without control patches; each output channel gets a volume that is set by hand, not by position.
 StdAudio::StdAudioPositionerManual::StdAudioPositionerManual() // FUNCTION: SHH 0x10c52910
 {
 	for (unsigned int i = 0; i < sizeof(m_ppfScale) / sizeof(m_ppfScale[0]); i++)
 		m_ppfScale[i] = 0;
 }
-
+// Caches the control patch for the volume of each output channel, named "Scale0" and up.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::Attach() // FUNCTION: SHH 0x10c52960
 {
 	StdAudioString sPatchName;
@@ -45,7 +45,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::Attach() // FUNCTION: SHH
 
 
 
-
+// Forgets the volume control patches and detaches the positioner.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::Detach() // FUNCTION: SHH 0x10c52a60
 {
 	for (unsigned int i = 0; i < m_nChannels; i++)
@@ -53,7 +53,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::Detach() // FUNCTION: SHH
 	return StdAudioPositionerBase::Detach();
 }
 
-
+// Takes over the latest volume of each output channel from its control patch.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::PollControlPatches() // FUNCTION: SHH 0x10c52ab0
 {
 	for (unsigned int i = 0; i < m_nChannels; i++)
@@ -61,7 +61,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::PollControlPatches() // F
 	return SA_ERROR_OK;
 
 }
-
+// Creates the input patch and one volume control patch for each output channel.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::CreatePatches() // FUNCTION: SHH 0x10c52b10
 {
 	SA_ERROR eResult = StdAudioPositionerBase::CreatePatches();
@@ -89,7 +89,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::CreatePatches() // FUNCTI
 
 
 
-
+// Creates the usual plugs and one volume control plug for each output channel.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::CreatePlugs() // FUNCTION: SHH 0x10c52bb0
 {
 	SA_ERROR eResult = StdAudioPositionerBase::CreatePlugs();
@@ -118,7 +118,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::CreatePlugs() // FUNCTION
 
 
 
-
+// Sets the volume of one output channel. Fails if there is no such channel.
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::Set(unsigned int nTrimmerIndex, float fNewValue) // FUNCTION: SHH 0x10c52c50
 {
 	if (nTrimmerIndex < 0 || nTrimmerIndex >= m_nChannels)
@@ -128,7 +128,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPositionerManual::Set(unsigned int nTrimmer
 
 }
 
-
+// Returns the volume of an output channel; for a bad index, SA_ERROR_OUT_OF_RANGE converted to a float.
 float StdAudio::StdAudioPositionerManual::Get(unsigned int nTrimmerIndex) const // FUNCTION: SHH 0x10c52c90
 {
 	if (nTrimmerIndex < 0 || nTrimmerIndex >= m_nChannels)
@@ -136,7 +136,7 @@ float StdAudio::StdAudioPositionerManual::Get(unsigned int nTrimmerIndex) const 
 	return m_fScale[nTrimmerIndex];
 
 }
-
+// Serializes the volume of every output channel.
 void StdAudio::StdAudioPositionerManual::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c52cd0 // Manual positioner XML name scopes still differ in their emitted frame.
 {
 	StdAudioProcess::XML_Serialize(f);
@@ -146,8 +146,8 @@ void StdAudio::StdAudioPositionerManual::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
-
-
+// Writes the volume of every output channel; text output leaves out volumes of 1. When reading, the values are
+// fetched but never stored in the positioner.
 void StdAudio::StdAudioPositionerManual::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c52d40
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
@@ -166,8 +166,8 @@ void StdAudio::StdAudioPositionerManual::SerializeProperties(TXMLPropertyFormatt
 
 
 
-
-
+// Returns the volume of the output channel behind a plug named "Scale0", "Scale1" and so on. Other names give
+// 0.
 float StdAudio::StdAudioPositionerManual::GetPlugControlVariable(StdAudioString plugName) const // FUNCTION: SHH 0x10c52e70
 {
 	unsigned int nChannel;
@@ -181,8 +181,8 @@ float StdAudio::StdAudioPositionerManual::GetPlugControlVariable(StdAudioString 
 
 
 
-
-
+// Sets the volume of the output channel behind a plug named "Scale0", "Scale1" and so on. Other names are only
+// reported.
 void StdAudio::StdAudioPositionerManual::SetPlugControlVariable(StdAudio::StdAudioString plugName, float fValue) // FUNCTION: SHH 0x10c52f30
 {
 	unsigned int nChannel;

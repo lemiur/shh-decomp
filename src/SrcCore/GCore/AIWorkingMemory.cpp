@@ -48,8 +48,8 @@
 
 
 
-
-
+// Creates a blank fact in which no field counts as set. The danger type and the ambush event start
+// uninitialized.
 TAIWMFact::TAIWMFact() // FUNCTION: SHH 0x10619cd0
 	: m_eFactType(FACT_INVALID), m_factFlags(0), m_hSourceObject(0), m_hTargetObject(0),
 	  m_eNodeType(NODETYPE_INVALID), m_eHintType(HINTTYPE_INVALID), m_eDesireType(DESIRE_INVALID),
@@ -67,7 +67,7 @@ TAIWMFact::TAIWMFact() // FUNCTION: SHH 0x10619cd0
 
 
 
-
+// Nothing to release beyond the members.
 TAIWMFact::~TAIWMFact() // FUNCTION: SHH 0x10619e50
 {
 }
@@ -83,11 +83,11 @@ TAIWMFact::~TAIWMFact() // FUNCTION: SHH 0x10619e50
 
 
 
-
+// Does nothing: facts are not saved.
 void TAIWMFact::Save() // FUNCTION: SHH 0x10619e70
 {
 }
-
+// Does nothing: facts are not loaded.
 void TAIWMFact::Load() // FUNCTION: SHH 0x10619e80
 {
 }
@@ -99,7 +99,7 @@ void TAIWMFact::Load() // FUNCTION: SHH 0x10619e80
 
 
 
-
+// Flags the fact as deleted. It no longer matches queries, and CollectGarbage() frees it later.
 void TAIWMFact::MarkForDeletion() // FUNCTION: SHH 0x10619e90
 {
 	m_isDeleted = true;
@@ -111,9 +111,9 @@ void TAIWMFact::MarkForDeletion() // FUNCTION: SHH 0x10619e90
 
 
 
-
-
-
+// Returns true if this fact has every field that is set in the query, with the same value. Fact flags only need
+// to include the query's flags, and damage is compared by type alone. Node type and ambush event are not
+// compared. A deleted fact never matches.
 bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // FUNCTION: SHH 0x10619eb0
 {
 
@@ -344,7 +344,7 @@ bool TAIWMFact::MatchesQuery(const TAIWMFact& factQuery) // FUNCTION: SHH 0x1061
 
 
 
-
+// Returns how certain the AI is about one field of the fact. Asserts if that field was never set.
 float TAIWMFact::GetConfidence(TAIWMFact::EAIFactMask eFactMask) const // FUNCTION: SHH 0x1061a3f0
 {
 	if (eFactMask < 0 || eFactMask >= FACTMASK_Count)
@@ -364,7 +364,7 @@ float TAIWMFact::GetConfidence(TAIWMFact::EAIFactMask eFactMask) const // FUNCTI
 
 
 
-
+// Changes the confidence of a field that is already set. Asserts if the field was never set.
 void TAIWMFact::SetConfidence(TAIWMFact::EAIFactMask eFactMask, float confidence) // FUNCTION: SHH 0x1061a530
 {
 	if (eFactMask < 0 || eFactMask >= FACTMASK_Count)
@@ -385,7 +385,7 @@ void TAIWMFact::SetConfidence(TAIWMFact::EAIFactMask eFactMask, float confidence
 
 
 
-
+// Sets what kind of fact this is, such as a character, a hint or a disturbance, and the confidence in it.
 void TAIWMFact::SetFactType(EAIMemoryFactType eFactType, float confidence) // FUNCTION: SHH 0x1061a670
 {
 	m_eFactType = eFactType;
@@ -394,7 +394,7 @@ void TAIWMFact::SetFactType(EAIMemoryFactType eFactType, float confidence) // FU
 }
 
 
-
+// Sets the number that identifies this fact in the working memory.
 void TAIWMFact::SetFactID(unsigned int eFactID, float confidence) // FUNCTION: SHH 0x1061a6b0
 {
 	m_factID = eFactID;
@@ -403,7 +403,7 @@ void TAIWMFact::SetFactID(unsigned int eFactID, float confidence) // FUNCTION: S
 }
 
 
-
+// Replaces all of the fact's flags.
 void TAIWMFact::SetFactFlags(unsigned int factFlags, float confidence) // FUNCTION: SHH 0x1061a6f0
 {
 	m_factFlags = factFlags;
@@ -412,7 +412,7 @@ void TAIWMFact::SetFactFlags(unsigned int factFlags, float confidence) // FUNCTI
 }
 
 
-
+// Sets the object the fact comes from.
 void TAIWMFact::SetSourceObject(unsigned int hSourceObject, float confidence) // FUNCTION: SHH 0x1061a730
 {
 	m_hSourceObject = hSourceObject;
@@ -421,7 +421,7 @@ void TAIWMFact::SetSourceObject(unsigned int hSourceObject, float confidence) //
 }
 
 
-
+// Sets the object the fact is about.
 void TAIWMFact::SetTargetObject(unsigned int hTargetObject, float confidence) // FUNCTION: SHH 0x1061a770
 {
 	m_hTargetObject = hTargetObject;
@@ -430,7 +430,7 @@ void TAIWMFact::SetTargetObject(unsigned int hTargetObject, float confidence) //
 }
 
 
-
+// Sets the kind of AI hint the fact refers to.
 void TAIWMFact::SetHintType(EAIHintType eHintType, float confidence) // FUNCTION: SHH 0x1061a7b0
 {
 	m_eHintType = eHintType;
@@ -439,7 +439,7 @@ void TAIWMFact::SetHintType(EAIHintType eHintType, float confidence) // FUNCTION
 }
 
 
-
+// Sets the kind of AI node the fact refers to. Queries do not compare this field.
 void TAIWMFact::SetNodeType(EAINodeType eNodeType, float confidence) // FUNCTION: SHH 0x1061a7f0
 {
 	m_eNodeType = eNodeType;
@@ -448,7 +448,7 @@ void TAIWMFact::SetNodeType(EAINodeType eNodeType, float confidence) // FUNCTION
 }
 
 
-
+// Sets which desire the fact describes.
 void TAIWMFact::SetDesireType(EAIMemoryFactDesire eDesireType, float confidence) // FUNCTION: SHH 0x1061a830
 {
 	m_eDesireType = eDesireType;
@@ -457,7 +457,7 @@ void TAIWMFact::SetDesireType(EAIMemoryFactDesire eDesireType, float confidence)
 }
 
 
-
+// Sets which task the fact describes, such as using a hint or taking cover.
 void TAIWMFact::SetTaskType(EAIMemoryFactTask eTaskType, float confidence) // FUNCTION: SHH 0x1061a870
 {
 	m_eTaskType = eTaskType;
@@ -466,7 +466,7 @@ void TAIWMFact::SetTaskType(EAIMemoryFactTask eTaskType, float confidence) // FU
 }
 
 
-
+// Sets which piece of knowledge the fact describes.
 void TAIWMFact::SetKnowledgeType(EAIMemoryFactKnowledge eKnowledgeType, float confidence) // FUNCTION: SHH 0x1061a8b0
 {
 	m_eKnowledgeType = eKnowledgeType;
@@ -475,7 +475,7 @@ void TAIWMFact::SetKnowledgeType(EAIMemoryFactKnowledge eKnowledgeType, float co
 }
 
 
-
+// Sets which kind of danger the fact describes.
 void TAIWMFact::SetDangerType(EAIDangerType eDangerType, float confidence) // FUNCTION: SHH 0x1061a8f0
 {
 	m_eDangerType = eDangerType;
@@ -484,7 +484,7 @@ void TAIWMFact::SetDangerType(EAIDangerType eDangerType, float confidence) // FU
 }
 
 
-
+// Sets which ambush event the fact describes. Queries do not compare this field.
 void TAIWMFact::SetAmbushEventType(EAIAmbushEventType eAmbushType, float confidence) // FUNCTION: SHH 0x1061a930
 {
 	m_eAmbushEventType = eAmbushType;
@@ -493,7 +493,7 @@ void TAIWMFact::SetAmbushEventType(EAIAmbushEventType eAmbushType, float confide
 }
 
 
-
+// Records the stimulus behind the fact. The confidence says how strong the stimulus is.
 void TAIWMFact::SetStimulus(EAIStimulusType eStimulusType, unsigned int stimulusID, float confidence) // FUNCTION: SHH 0x1061a970
 {
 	m_factStimulus.m_eStimulusType = eStimulusType;
@@ -504,7 +504,7 @@ void TAIWMFact::SetStimulus(EAIStimulusType eStimulusType, unsigned int stimulus
 
 
 
-
+// Records damage by type, amount and direction.
 void TAIWMFact::SetDamage(EAIDamageType eDamageType, float fDamageAmount, const TVector& vDamageDir, float confidence) // FUNCTION: SHH 0x1061a9b0
 {
 	m_factDamage.m_eDamageType = eDamageType;
@@ -516,7 +516,7 @@ void TAIWMFact::SetDamage(EAIDamageType eDamageType, float fDamageAmount, const 
 
 
 
-
+// Stores a number whose meaning depends on the kind of fact.
 void TAIWMFact::SetIndex(int index, float confidence) // FUNCTION: SHH 0x1061aa20
 {
 	m_index = index;
@@ -525,7 +525,7 @@ void TAIWMFact::SetIndex(int index, float confidence) // FUNCTION: SHH 0x1061aa2
 }
 
 
-
+// Sets the position the fact refers to, and the confidence in it.
 void TAIWMFact::SetPos(const TVector& pos, float confidence) // FUNCTION: SHH 0x1061aa60
 {
 	m_pos = pos;
@@ -534,7 +534,7 @@ void TAIWMFact::SetPos(const TVector& pos, float confidence) // FUNCTION: SHH 0x
 }
 
 
-
+// Sets the direction the fact refers to, and the confidence in it.
 void TAIWMFact::SetDir(const TVector& dir, float confidence) // FUNCTION: SHH 0x1061aab0
 {
 	m_dir = dir;
@@ -543,7 +543,7 @@ void TAIWMFact::SetDir(const TVector& dir, float confidence) // FUNCTION: SHH 0x
 }
 
 
-
+// Sets the radius that belongs to the fact, and the confidence in it.
 void TAIWMFact::SetRadius(float radius, float confidence) // FUNCTION: SHH 0x1061ab00
 {
 	m_radius = radius;
@@ -552,7 +552,7 @@ void TAIWMFact::SetRadius(float radius, float confidence) // FUNCTION: SHH 0x106
 }
 
 
-
+// Sets the time that belongs to the fact. This is separate from the time of its last update.
 void TAIWMFact::SetTime(double time, float confidence) // FUNCTION: SHH 0x1061ab40
 {
 	m_time = time;
@@ -561,7 +561,7 @@ void TAIWMFact::SetTime(double time, float confidence) // FUNCTION: SHH 0x1061ab
 }
 
 
-
+// Records when the fact's stimulus last faded.
 void TAIWMFact::SetStimulationDecreaseTime(double time) // FUNCTION: SHH 0x1061ab80
 {
 	m_factStimulus.m_stimulationDecreaseTime = (float)time;
@@ -575,7 +575,7 @@ void TAIWMFact::SetStimulationDecreaseTime(double time) // FUNCTION: SHH 0x1061a
 
 
 
-
+// Returns what kind of fact this is. Asserts if the type was never set.
 EAIMemoryFactType TAIWMFact::GetFactType() const // FUNCTION: SHH 0x1061aba0
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_FactType ), "TAIWMFact::GetFactType: Type not set!");
@@ -583,7 +583,7 @@ EAIMemoryFactType TAIWMFact::GetFactType() const // FUNCTION: SHH 0x1061aba0
 }
 
 
-
+// Returns the number that identifies this fact. Asserts if it was never set.
 unsigned int TAIWMFact::GetFactID() const // FUNCTION: SHH 0x1061ac50
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_FactID ), "TAIWMFact::GetFactID: ID not set!");
@@ -591,7 +591,7 @@ unsigned int TAIWMFact::GetFactID() const // FUNCTION: SHH 0x1061ac50
 }
 
 
-
+// Returns the fact's flags. Asserts if they were never set.
 unsigned int TAIWMFact::GetFactFlags() const // FUNCTION: SHH 0x1061ad00
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_FactFlags ), "TAIWMFact::GetFactFlags: FactFlags not set!");
@@ -599,7 +599,7 @@ unsigned int TAIWMFact::GetFactFlags() const // FUNCTION: SHH 0x1061ad00
 }
 
 
-
+// Returns the ID of the object the fact comes from. Asserts if it was never set.
 unsigned int TAIWMFact::GetSourceObject() const // FUNCTION: SHH 0x1061adb0
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_SourceObject ), "TAIWMFact::GetSourceObject: Source Object not set!");
@@ -607,7 +607,7 @@ unsigned int TAIWMFact::GetSourceObject() const // FUNCTION: SHH 0x1061adb0
 }
 
 
-
+// Returns the ID of the object the fact is about. Asserts if it was never set.
 unsigned int TAIWMFact::GetTargetObject() const // FUNCTION: SHH 0x1061ae60
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_TargetObject ), "TAIWMFact::GetTargetObject: Target Object not set!");
@@ -615,7 +615,7 @@ unsigned int TAIWMFact::GetTargetObject() const // FUNCTION: SHH 0x1061ae60
 }
 
 
-
+// Returns the kind of hint the fact refers to. Asserts if it was never set.
 EAIHintType TAIWMFact::GetHintType() const // FUNCTION: SHH 0x1061af10
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_HintType ), "TAIWMFact::GetHintType: HintType not set!");
@@ -623,7 +623,7 @@ EAIHintType TAIWMFact::GetHintType() const // FUNCTION: SHH 0x1061af10
 }
 
 
-
+// Returns the kind of node the fact refers to. Asserts if it was never set.
 EAINodeType TAIWMFact::GetNodeType() const // FUNCTION: SHH 0x1061afc0
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_NodeType ), "TAIWMFact::GetNodeType: NodeType not set!");
@@ -631,7 +631,7 @@ EAINodeType TAIWMFact::GetNodeType() const // FUNCTION: SHH 0x1061afc0
 }
 
 
-
+// Returns the desire the fact describes. Asserts if it was never set.
 EAIMemoryFactDesire TAIWMFact::GetDesireType() const // FUNCTION: SHH 0x1061b070
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_DesireType ), "TAIWMFact::GetDesireType: DesireType not set!");
@@ -639,7 +639,7 @@ EAIMemoryFactDesire TAIWMFact::GetDesireType() const // FUNCTION: SHH 0x1061b070
 }
 
 
-
+// Returns the task the fact describes. Asserts if it was never set.
 EAIMemoryFactTask TAIWMFact::GetTaskType() const // FUNCTION: SHH 0x1061b120
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_TaskType ), "TAIWMFact::GetTaskType: TaskType not set!");
@@ -647,19 +647,19 @@ EAIMemoryFactTask TAIWMFact::GetTaskType() const // FUNCTION: SHH 0x1061b120
 }
 
 
-
+// Returns the piece of knowledge the fact describes. Asserts if it was never set.
 EAIMemoryFactKnowledge TAIWMFact::GetKnowledgeType() const // FUNCTION: SHH 0x1061b1d0
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_KnowledgeType ), "TAIWMFact::GetKnowledgeType: KnowledgeType not set!");
 	return m_eKnowledgeType;
 }
-
+// Returns the kind of danger the fact describes. Asserts if it was never set.
 EAIDangerType TAIWMFact::GetDangerType() const // FUNCTION: SHH 0x1061b280
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_DangerType ), "TAIWMFact::GetDangerType: DangerType not set!");
 	return m_eDangerType;
 }
-
+// Returns the ambush event the fact describes. Asserts if it was never set.
 EAIAmbushEventType TAIWMFact::GetAmbushEventType() const // FUNCTION: SHH 0x1061b330
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_AmbushEventType ), "TAIWMFact::GetAmbushEventType: AmbushEventType not set!");
@@ -667,7 +667,7 @@ EAIAmbushEventType TAIWMFact::GetAmbushEventType() const // FUNCTION: SHH 0x1061
 }
 
 
-
+// Reads the type and ID of the fact's stimulus; either output may be null. Asserts if no stimulus was set.
 void TAIWMFact::GetStimulus(EAIStimulusType* pStimulusType, unsigned int* pStimulusID) const // FUNCTION: SHH 0x1061b3e0
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_Stimulus ), "TAIWMFact::GetStimulus: Stimulus not set!");
@@ -684,7 +684,7 @@ void TAIWMFact::GetStimulus(EAIStimulusType* pStimulusType, unsigned int* pStimu
 
 
 
-
+// Reads the fact's damage type, amount and direction; any output may be null. Asserts if no damage was set.
 void TAIWMFact::GetDamage(EAIDamageType* pDamageType, float* pDamageAmount, TVector* pDamageDir) const // FUNCTION: SHH 0x1061b4b0
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_Damage ), "TAIWMFact::GetDamage: Damage not set!");
@@ -706,7 +706,7 @@ void TAIWMFact::GetDamage(EAIDamageType* pDamageType, float* pDamageAmount, TVec
 
 
 
-
+// Returns the fact's number, whose meaning depends on the kind of fact. Asserts if it was never set.
 int TAIWMFact::GetIndex() const // FUNCTION: SHH 0x1061b5b0
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_Index ), "TAIWMFact::GetIndex: Index not set!");
@@ -714,7 +714,7 @@ int TAIWMFact::GetIndex() const // FUNCTION: SHH 0x1061b5b0
 }
 
 
-
+// Returns the position the fact refers to. Asserts if it was never set.
 const TVector& TAIWMFact::GetPos() const // FUNCTION: SHH 0x1061b660
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_Position ), "TAIWMFact::GetPos: Position not set!");
@@ -722,7 +722,7 @@ const TVector& TAIWMFact::GetPos() const // FUNCTION: SHH 0x1061b660
 }
 
 
-
+// Returns the direction the fact refers to. Asserts if it was never set.
 const TVector& TAIWMFact::GetDir() const // FUNCTION: SHH 0x1061b710
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_Direction ), "TAIWMFact::GetDir: Direction not set!");
@@ -730,7 +730,7 @@ const TVector& TAIWMFact::GetDir() const // FUNCTION: SHH 0x1061b710
 }
 
 
-
+// Returns the radius that belongs to the fact. Asserts if it was never set.
 float TAIWMFact::GetRadius() const // FUNCTION: SHH 0x1061b7d0
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_Radius ), "TAIWMFact::GetRadius: Radius not set!");
@@ -738,7 +738,7 @@ float TAIWMFact::GetRadius() const // FUNCTION: SHH 0x1061b7d0
 }
 
 
-
+// Returns the time that belongs to the fact. Asserts if it was never set.
 double TAIWMFact::GetTime() const // FUNCTION: SHH 0x1061b890
 {
 	ASSERTMSG(m_bitsFactMask.IsSet( FACTMASK_Time ), "TAIWMFact::GetTime: Time not set!");
@@ -762,13 +762,13 @@ double TAIWMFact::GetTime() const // FUNCTION: SHH 0x1061b890
 
 
 
-
+// Starts with no facts.
 TAIWorkingMemory::TAIWorkingMemory() // FUNCTION: SHH 0x1061b950
 	: m_nextUnusedFactID(0), m_bGarbageExists(false), m_bCharFactsDirty(false)
 {
 	m_pdWMFacts = &m_dWMFacts;
 }
-
+// Returns every fact to the pool.
 TAIWorkingMemory::~TAIWorkingMemory() // FUNCTION: SHH 0x1061ba00
 {
 	ResetWorkingMemory();
@@ -783,8 +783,8 @@ TAIWorkingMemory::~TAIWorkingMemory() // FUNCTION: SHH 0x1061ba00
 
 
 
-
-
+// Forgets everything: returns every fact to the pool, empties the cached enemy and friend lists, and restarts
+// the fact IDs at 0.
 void TAIWorkingMemory::ResetWorkingMemory() // FUNCTION: SHH 0x1061bac0
 {
 	TAIWMFact* pFact;
@@ -811,11 +811,11 @@ void TAIWorkingMemory::ResetWorkingMemory() // FUNCTION: SHH 0x1061bac0
 
 
 
-
+// Does nothing: the AI's memory is not saved.
 void TAIWorkingMemory::Save() // FUNCTION: SHH 0x1061bb50
 {
 }
-
+// Does nothing: the AI's memory is not loaded.
 void TAIWorkingMemory::Load() // FUNCTION: SHH 0x1061bb60
 {
 }
@@ -829,8 +829,8 @@ void TAIWorkingMemory::Load() // FUNCTION: SHH 0x1061bb60
 
 
 
-
-
+// Adds a new fact of the given type to memory, with full confidence in the type and a new ID. The memory keeps
+// ownership. Returns null if the pool cannot supply a fact.
 TAIWMFact* TAIWorkingMemory::CreateWMFact(EAIMemoryFactType eFactType) // FUNCTION: SHH 0x1061bb70
 {
 	Mem_PushCategory("AI_AI_MEMCAT_WORKINGMEMORY", MEMORYGROUP_PROGRAMMING);
@@ -860,7 +860,7 @@ TAIWMFact* TAIWorkingMemory::CreateWMFact(EAIMemoryFactType eFactType) // FUNCTI
 
 
 
-
+// Marks the first fact that matches the query for deletion.
 void TAIWorkingMemory::ClearWMFact(const TAIWMFact& factQuery) // FUNCTION: SHH 0x1061bc10
 {
 	TAIWMFact* pFact;
@@ -888,7 +888,7 @@ void TAIWorkingMemory::ClearWMFact(const TAIWMFact& factQuery) // FUNCTION: SHH 
 
 
 
-
+// Marks the given fact for deletion.
 void TAIWorkingMemory::ClearWMFact(TAIWMFact* pFactRemove) // FUNCTION: SHH 0x1061bc90
 {
 	EventFactDeleted(pFactRemove);
@@ -903,7 +903,7 @@ void TAIWorkingMemory::ClearWMFact(TAIWMFact* pFactRemove) // FUNCTION: SHH 0x10
 
 
 
-
+// Marks every fact that matches the query for deletion.
 void TAIWorkingMemory::ClearWMFacts(const TAIWMFact& factQuery) // FUNCTION: SHH 0x1061bcc0
 {
 	TAIWMFact* pFact;
@@ -927,8 +927,8 @@ void TAIWorkingMemory::ClearWMFacts(const TAIWMFact& factQuery) // FUNCTION: SHH
 
 
 
-
-
+// Frees the facts that were marked for deletion. Does nothing if no deletion has been noted since the last
+// pass.
 void TAIWorkingMemory::CollectGarbage() // FUNCTION: SHH 0x1061bd40
 {
 	if (!m_bGarbageExists)
@@ -969,7 +969,7 @@ void TAIWorkingMemory::CollectGarbage() // FUNCTION: SHH 0x1061bd40
 
 
 
-
+// Returns the first fact that matches the query, or null.
 TAIWMFact* TAIWorkingMemory::FindWMFact(const TAIWMFact& factQuery) // FUNCTION: SHH 0x1061bdf0
 {
 	TAIWMFact* pFact;
@@ -995,8 +995,8 @@ TAIWMFact* TAIWorkingMemory::FindWMFact(const TAIWMFact& factQuery) // FUNCTION:
 
 
 
-
-
+// Counts the facts that match the query. Also marks facts whose source or target object is dead for deletion,
+// and leaves them out of the count.
 int TAIWorkingMemory::CountMatches(const TAIWMFact& factQuery) const // FUNCTION: SHH 0x1061be60
 {
 	TAIWMFact* pFact;
@@ -1054,7 +1054,7 @@ int TAIWorkingMemory::CountMatches(const TAIWMFact& factQuery) const // FUNCTION
 
 // GLOBAL: SHH 0x11a9d5d0
 TAI* ___pAI = 0;
-
+// Sorts hint facts by the distance from the AI in ___pAI to the hint, nearest first.
 int CompareHints(const TAIWMFact** ppHint1, const TAIWMFact** ppHint2) // FUNCTION: SHH 0x1061bf70
 {
 	if (!ppHint1 || !ppHint2)
@@ -1093,9 +1093,9 @@ int CompareHints(const TAIWMFact** ppHint1, const TAIWMFact** ppHint2) // FUNCTI
 }
 
 
-
-
-
+// Returns the best hint of the given type that the AI can use now, or null. A hint must suit the character, its
+// variables, the tactical situation and the containment region, pass the optional filter, and have a safe path
+// to it. The highest confidence wins; at equal confidence the nearest hint does.
 TAIWMFact* TAIWorkingMemory::FindFactHintMax(TAI* pAI, EAIHintType eHintType, unsigned int hExclude, EAITacticsStrictnessLevel eStrictness, TAIHintFilterSpecifier* pHintFilter) // FUNCTION: SHH 0x1061c0e0
 {
 	TAIWMFact* pMaxFact = 0;
@@ -1264,8 +1264,8 @@ TAIWMFact* TAIWorkingMemory::FindFactHintMax(TAI* pAI, EAIHintType eHintType, un
 
 
 
-
-
+// Returns the AI's task fact for using a hint, or for taking cover if there is none. A nonzero hHintSpecifier
+// limits the search to that hint.
 TAIWMFact* TAIWorkingMemory::FindFactHintTask(TAI* pAI, unsigned int hHintSpecifier) // FUNCTION: SHH 0x1061c610
 {
 	TAIWMFact factQuery;
@@ -1287,7 +1287,7 @@ TAIWMFact* TAIWorkingMemory::FindFactHintTask(TAI* pAI, unsigned int hHintSpecif
 	return pFact;
 }
 
-
+// Returns the character fact about the AI's current target, or null if it has no target or no such fact.
 TAIWMFact* TAIWorkingMemory::FindFactCharacterEnemy(TAI* pAI) // FUNCTION: SHH 0x1061c700
 {
 	TAIWMFact factRemoveQuery;
@@ -1310,7 +1310,7 @@ TAIWMFact* TAIWorkingMemory::FindFactCharacterEnemy(TAI* pAI) // FUNCTION: SHH 0
 
 
 
-
+// Adds every fact that matches the query to dList. Entries already in the list stay.
 void TAIWorkingMemory::FindWMFacts(const TAIWMFact& factQuery, TArray<TAIWMFact *>& dList) // FUNCTION: SHH 0x1061c860
 {
 	TAIWMFact* pFact;
@@ -1332,9 +1332,9 @@ void TAIWorkingMemory::FindWMFacts(const TAIWMFact& factQuery, TArray<TAIWMFact 
 
 
 
-
-
-
+// Returns the fact about the living character whose stimulus the AI is most sure of, or null, optionally only
+// enemies or only friends. A fact without a stimulus is also accepted and replaces the pick so far. Facts about
+// dead characters lose their target, so the next search removes them.
 TAIWMFact* TAIWorkingMemory::FindFactCharacterMax(TAI* pAI, bool bEnemiesOnly, bool bFriendliesOnly) // FUNCTION: SHH 0x1061c8d0
 {
 	TAIWMFact* pMaxFact = 0;
@@ -1420,8 +1420,8 @@ TAIWMFact* TAIWorkingMemory::FindFactCharacterMax(TAI* pAI, bool bEnemiesOnly, b
 
 
 
-
-
+// Returns the fact about the living character nearest to vPos, or null, optionally only enemies or only
+// friends. Facts whose character is dead or missing are marked for deletion.
 TAIWMFact* TAIWorkingMemory::FindFactCharacterNearest(TAI* pAI, const TVector& vPos, bool bEnemiesOnly, bool bFriendliesOnly) // FUNCTION: SHH 0x1061cb10
 {
 	float fBestDistSq = FLT_MAX;
@@ -1498,9 +1498,9 @@ TAIWMFact* TAIWorkingMemory::FindFactCharacterNearest(TAI* pAI, const TVector& v
 
 
 
-
-
-
+// Returns the most urgent disturbance, or null: the highest alarm level wins, then the highest stimulus
+// confidence, then the newest stimulus. Disturbances still waiting for their reaction delay are skipped, and
+// those with a null target are marked for deletion.
 TAIWMFact* TAIWorkingMemory::FindFactDisturbanceMax() // FUNCTION: SHH 0x1061ce70
 {
 	TAIWMFact factRemoveQuery;
@@ -1650,7 +1650,7 @@ TAIWMFact* TAIWorkingMemory::FindFactDisturbanceMax() // FUNCTION: SHH 0x1061ce7
 
 
 
-
+// Collects the facts of one type that were neither updated nor reduced in strength since fComparisonTime.
 void TAIWorkingMemory::CollectFactsUnupdated(EAIMemoryFactType eFactType, TArray<TAIWMFact*>* pOutFactList, double fComparisonTime) // FUNCTION: SHH 0x1061d1f0
 {
 
@@ -1689,7 +1689,7 @@ void TAIWorkingMemory::CollectFactsUnupdated(EAIMemoryFactType eFactType, TArray
 		pOutFactList->Add(pFact);
 	}
 }
-
+// Notes that the cached enemy and friend lists are out of date when a character fact is added.
 void TAIWorkingMemory::EventFactCreated(TAIWMFact* pFact) // FUNCTION: SHH 0x1061d2b0
 {
 	if (!pFact)
@@ -1703,7 +1703,7 @@ void TAIWorkingMemory::EventFactCreated(TAIWMFact* pFact) // FUNCTION: SHH 0x106
 		break;
 	}
 }
-
+// Notes that the cached enemy and friend lists are out of date when a character fact is deleted.
 void TAIWorkingMemory::EventFactDeleted(TAIWMFact* pFact) // FUNCTION: SHH 0x1061d2f0
 {
 	if (!pFact)
@@ -1717,7 +1717,7 @@ void TAIWorkingMemory::EventFactDeleted(TAIWMFact* pFact) // FUNCTION: SHH 0x106
 		break;
 	}
 }
-
+// Returns the living characters the AI should attack. The list is rebuilt on every call.
 const TArray<unsigned int>& TAIWorkingMemory::GetCachedEnemies(TAI* pAI) // FUNCTION: SHH 0x1061d330
 {
 	m_bCharFactsDirty = true;
@@ -1727,7 +1727,7 @@ const TArray<unsigned int>& TAIWorkingMemory::GetCachedEnemies(TAI* pAI) // FUNC
 	}
 	return m_dCachedEnemies;
 }
-
+// Returns the living characters the AI should not attack, rebuilding the list only if it is out of date.
 const TArray<unsigned int>& TAIWorkingMemory::GetCachedFriendlies(TAI* pAI) // FUNCTION: SHH 0x1061d370
 {
 	if (m_bCharFactsDirty)
@@ -1736,13 +1736,13 @@ const TArray<unsigned int>& TAIWorkingMemory::GetCachedFriendlies(TAI* pAI) // F
 	}
 	return m_dCachedFriendlies;
 }
-
+// Forces the cached lists to be rebuilt the next time they are needed.
 void TAIWorkingMemory::DirtyCachedCharacters() // FUNCTION: SHH 0x1061d3a0
 {
 	m_bCharFactsDirty = true;
 }
 
-
+// Sorts the living characters the AI remembers into enemies to attack and friendlies.
 void TAIWorkingMemory::UpdateCachedCharacters(TAI* pAI) // FUNCTION: SHH 0x1061d3c0
 {
 	m_dCachedFriendlies.Clear();

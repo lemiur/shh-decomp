@@ -15,14 +15,14 @@ bool TMovieSubtitleManager::Query(const char* pMovieName, TArray<TMovieSubtitleM
 	dEntry = pDst->m_dEntry;
 	return true;
 }
-
+// Returns the speaker's name for an index stored in a subtitle line.
 const char* TMovieSubtitleManager::String(unsigned short idx) // FUNCTION: SHH 0x10f09210
 {
 	return m_stringTable[idx];
 }
 
 
-
+// Requests the subtitle file, cinematic_dialog.csv, ahead of time.
 void TMovieSubtitleManager::PreCache() // FUNCTION: SHH 0x10f09270
 {
 	IStandard->base.pIF->pRes->PreCache("cinematic_dialog.csv", RESOURCETYPE_CSVFILE, 0);
@@ -30,7 +30,7 @@ void TMovieSubtitleManager::PreCache() // FUNCTION: SHH 0x10f09270
 
 }
 
-
+// Loads all movie subtitles from cinematic_dialog.csv, sorted by start time, or returns NULL on failure.
 TMovieSubtitleManager* TMovieSubtitleManager::Create() // FUNCTION: SHH 0x10f092d0
 {
 	TTextReaderParams textParams(",", "'\"", " 	", "#");

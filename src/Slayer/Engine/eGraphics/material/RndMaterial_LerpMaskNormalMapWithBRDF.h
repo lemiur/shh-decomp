@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Two normal-mapped layers with BRDF lighting, blended by a mask; the transition has a dark red band.
 struct TRndMaterial_LerpMaskNormalMapWithBRDF : public TRndMaterial
 {
 private:
@@ -34,7 +34,7 @@ public:
 
 
 
-
+// Returns the version of the masked BRDF normal map class; 2 added the mask channel.
 inline unsigned int TRndMaterial_LerpMaskNormalMapWithBRDF::GetVersion() { return 2; } // FUNCTION: SHH 0x110a9a90
 
 #endif

@@ -313,8 +313,8 @@ bool TRndTexture::LoadFromTGA(const char* filename) // FUNCTION: SHH 0x11169350
 
 
 
-
-
+// Reads a render target back into main memory, four bytes per pixel. Only the 32-bit integer format is
+// supported. Does nothing when the texture has no Direct3D handles.
 void TRndTexture::RawCopyToBuffer(unsigned int* destBuffer) // FUNCTION: SHH 0x11169610
 {
 	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16));
@@ -355,8 +355,8 @@ void TRndTexture::RawCopyToBuffer(unsigned int* destBuffer) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Copies a 2D texture with all its mip levels into one slice of a volume texture. Size, format and number of
+// mip levels must be the same. Every mip level is locked, but the unlock calls always name level 0.
 void TRndTexture::RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture, TRndTexture* pDestTexture, unsigned short slice) // FUNCTION: SHH 0x11169950
 {
 	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16));
@@ -398,7 +398,7 @@ void TRndTexture::RawCopyTextureToVolumeSlice(const TRndTexture* pSourceTexture,
 		pDestVolume->UnlockBox(0);
 	}
 }
-
+// Fills a volume texture from a list of 2D texture files: the first file becomes slice 0, and so on.
 void TRndTexture::CreateVolumeFromAssets(TArray<TString>& fileNames, TRndTexture* pVolumeTexture) // FUNCTION: SHH 0x11169c90
 {
 	for (int i = 0; i < fileNames.Length(); ++i)
@@ -411,9 +411,9 @@ void TRndTexture::CreateVolumeFromAssets(TArray<TString>& fileNames, TRndTexture
 
 
 
-
-
-
+// Copies the colour and depth surfaces of another texture into this one, without filtering. A null rectangle
+// stands for the whole surface; areas of different size are stretched. A surface that either texture lacks, or
+// that both share, is skipped.
 void TRndTexture::CopyBuffer(TRndTexture* pSource, TRectangle* pSourceRect, TRectangle* pDestRect) // FUNCTION: SHH 0x11169d60
 {
 
@@ -486,12 +486,12 @@ void TRndTexture::CopyBuffer(TRndTexture* pSource, TRectangle* pSourceRect, TRec
 		ASSERTMSG(result==D3D_OK, "Could not copy texture");
 	}
 }
-
+// Saves the colour surface to disk as a BMP, whatever the file extension says.
 void TRndTexture::SaveToFilename(const char* filename) // FUNCTION: SHH 0x1116a0d0
 {
 	D3DXSaveSurfaceToFileA(filename, D3DXIFF_BMP, m_platformSpecific.m_pDX9ColorSurfaceHandle, 0, 0);
 }
-
+// Saves a 32-bit render target surface as a TGA file, through a temporary texture in main memory.
 static void SaveSurfaceToTGA(IDirect3DSurface9* pSurface, unsigned int width, unsigned int height, const char* fileName) // FUNCTION: SHH 0x1116a350 static SaveSurfaceToTGA
 {
 	TRndTexture* pStagingTex = new TRndTexture();
@@ -531,7 +531,7 @@ static void SaveSurfaceToTGA(IDirect3DSurface9* pSurface, unsigned int width, un
 	pStagingTex->Deallocate();
 	delete pStagingTex;
 }
-
+// Saves the six faces of a cube map as <baseName>.cube01.tga to .cube06.tga in the given folder.
 void TRndTexture::SaveCubemapToDisk(const char* dirName, const char* baseName) // FUNCTION: SHH 0x1116a100
 {
 
@@ -579,7 +579,7 @@ void TRndTexture::SaveCubemapToDisk(const char* dirName, const char* baseName) /
 		pCubeFaceSurface->Release();
 	}
 }
-
+// Saves a 2D render target as a TGA file; asserts for any other kind of texture.
 void TRndTexture::SaveToTGA(const char* fileName) // FUNCTION: SHH 0x1116a550
 {
 
@@ -803,9 +803,9 @@ void TRndTexture::Allocate(const char* name, unsigned short width, unsigned shor
 
 
 
-
-
-
+// Recreates the texture, and its depth buffer if it has its own, at a new size and in the same format. The
+// contents are lost. A failure only gives a warning, the first time. The reference to the old colour surface is
+// not released.
 void TRndTexture::ReAllocate(unsigned short width, unsigned short height) // FUNCTION: SHH 0x1116aef0
 {
 	static bool bCreateTargetWarned = true;
@@ -1052,8 +1052,8 @@ void TRndTexture::Deallocate() // FUNCTION: SHH 0x1116b4e0
 
 
 
-
-
+// Makes this colour buffer use the depth buffer of another texture, which must stay alive. Asserts if this
+// texture already has a depth buffer of its own.
 void TRndTexture::BindDepth(TRndTexture* pDepth) // FUNCTION: SHH 0x1116b6b0
 {
 	if (!m_platformSpecific.m_pDX9ColorSurfaceHandle)

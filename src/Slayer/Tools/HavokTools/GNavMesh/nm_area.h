@@ -8,7 +8,7 @@
 
 #include "../../../../SrcCore/GScriptCore/Scripting.h"
 #include "../../../Standard/StdString.h"
-
+// The indexes of the faces that reach into one sector of an area.
 struct TNMFaceSector
 {
 	TArray<unsigned short> m_FaceList;
@@ -18,7 +18,7 @@ struct IObject;
 struct TLineSegment;
 struct TSurfaceOptions;
 struct TEdgeOptions;
-
+// Settings that faces can share: flags, the character types that may not use them, and forces.
 struct TNMFaceAtr
 {
 	TNMFaceAtr() : m_vertspace(0.0f), m_windforce(0.0f, 0.0f, 0.0f), m_surfaceforce(0.0f, 0.0f, 0.0f), m_pAdvNavObj(0) {}
@@ -32,7 +32,7 @@ struct TNMFaceAtr
 	IObject* m_pAdvNavObj;
 	void Binary_Serialize(TArchive& archive);
 };
-
+// Settings that edges can share: flags, a path cost (100 by default) and a link name.
 struct TNMEdgeAtr
 {
 	TNMEdgeAtr() : m_Cost(100.0f) {}
@@ -53,7 +53,7 @@ inline bool operator==(const TNMEdgeAtr& ea1, const TNMEdgeAtr& ea2)
 	bEqual &= (ea1.m_Link1 == ea2.m_Link1);
 	return bEqual;
 }
-
+// One piece of the nav mesh, with its own vertices, edges and triangles, and sectors to search it quickly.
 struct TNMArea
 {
 private:
@@ -111,19 +111,19 @@ public:
 	unsigned short FindOrAddEdgeIndex(const TNMEdge& e);
 	void BuildArea(const unsigned char areaIdx, const TArray<TVector>& inVerts, TArray<TSurfaceOptions>& faceopts, TArray<TEdgeOptions>& edgeopts);
 };
-
+// Returns the settings of a face, or 0 for INVALID_INDEX or a face without any.
 inline TNMFaceAtr* TNMArea::GetFaceAttribute(unsigned short faceidx)
 {
 	return faceidx != TNMEdge::INVALID_INDEX && m_FaceList.At(faceidx).GetAtrIdx() != TNMEdge::INVALID_INDEX
 		? &m_FaceAtrList.At(m_FaceList.At(faceidx).GetAtrIdx()) : 0;
 }
-
+// Returns the settings of an edge, or 0 for INVALID_INDEX or an edge without any.
 inline TNMEdgeAtr* TNMArea::GetEdgeAttribute(unsigned short edgeidx)
 {
 	return edgeidx != TNMEdge::INVALID_INDEX && m_EdgeList[edgeidx].GetAtrIdx() != TNMEdge::INVALID_INDEX
 		? &m_EdgeAtrList[m_EdgeList[edgeidx].GetAtrIdx()] : 0;
 }
-
+// Works out the vertex indexes of a face's three corners from its first two edges.
 inline void TNMArea::GetUniqueFaceVerts(unsigned short faceidx, unsigned int* pVerts) // FUNCTION: SHH 0x1069ae90
 {
 	TNMFace* pFace = GetFace(faceidx);
@@ -137,7 +137,7 @@ inline void TNMArea::GetUniqueFaceVerts(unsigned short faceidx, unsigned int* pV
 	else
 		pVerts[2] = pEdge[1]->m_nV[1];
 }
-
+// Reads or writes the face settings. Only newer versions have the character disallow flags.
 inline void TNMFaceAtr::Binary_Serialize(TArchive& archive)
 {
 	archive << m_vertspace;
@@ -147,7 +147,7 @@ inline void TNMFaceAtr::Binary_Serialize(TArchive& archive)
 	if (archive.version >= 0x000b001f)
 		m_DisallowCharFlags.Binary_Serialize(archive);
 }
-
+// Reads or writes the edge settings. Only newer versions have the path cost and the link name.
 inline void TNMEdgeAtr::Binary_Serialize(TArchive& archive)
 {
 	m_Flags.Binary_Serialize(archive);
@@ -157,7 +157,7 @@ inline void TNMEdgeAtr::Binary_Serialize(TArchive& archive)
 		archive << m_Link1;
 	}
 }
-
+// Reads or writes the area. After reading, it works out the face centers and the edges at each vertex.
 inline void TNMArea::Binary_Serialize(TArchive& archive)
 {
 	archive << m_VertList;
@@ -171,19 +171,19 @@ inline void TNMArea::Binary_Serialize(TArchive& archive)
 		CacheVertEdgeRelationships();
 	}
 }
-
+// Lets an archive read or write an area with the << operator.
 inline TArchive& operator<<(TArchive& archive, TNMArea& value)
 {
 	value.Binary_Serialize(archive);
 	return archive;
 }
-
+// Lets an archive read or write face settings with the << operator.
 inline TArchive& operator<<(TArchive& archive, TNMFaceAtr& value)
 {
 	value.Binary_Serialize(archive);
 	return archive;
 }
-
+// Lets an archive read or write edge settings with the << operator.
 inline TArchive& operator<<(TArchive& archive, TNMEdgeAtr& value)
 {
 	value.Binary_Serialize(archive);

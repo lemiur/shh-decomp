@@ -14,14 +14,14 @@ TRndWorldAgent::TRndWorldAgent() // FUNCTION: SHH 0x11142380
 
 
 
-
+// Nothing to release beyond the agents it contains.
 TRndWorldAgent::~TRndWorldAgent() // FUNCTION: SHH 0x111424e0
 {
 }
 
 
 
-
+// Does nothing: there are no occlusion queries for light frustums.
 void TRndWorldAgent::PrepareForLightFrustumConditionalRendering(TRndCamera* pCamera, TRndCameraCache* pCache, TRndSceneLinkManager& lightLinks) // FUNCTION: SHH 0x11142610
 {
 }
@@ -90,7 +90,7 @@ void TRndWorldAgent::PrepareForLightFrustumConditionalRendering(TRndCamera* pCam
 
 
 
-
+// Does nothing: Execute() draws the depth pre-pass itself.
 void TRndWorldAgent::ExecuteZPrePassAndLightFrustumConditionalRendering(TRndCameraCache* pCameraCacheRunner) // FUNCTION: SHH 0x11142620
 {
 }
@@ -139,7 +139,7 @@ void TRndWorldAgent::ExecuteZPrePassAndLightFrustumConditionalRendering(TRndCame
 #include "RndReflectionPlane.h"
 #include "Scene/RndCamera.hpp"
 #include "../ViewportFX/RndVFXManager.h"
-
+// Draws the world for every camera and its reflections: visibility, shadows, objects, fog and effects.
 void TRndWorldAgent::Execute() // FUNCTION: SHH 0x11142630 // MATCH-PENDING: R17, constant-false debug condition (X360 tests TRndPortalAgent::s_debugEnabledConditionalCull; PC compiled it out) and a zero sorting flag (X360 0x20); owner ruling pending
 {
 	TRndSceneLink* camera = m_pInputLists[0]->m_cameraList.GetHead();

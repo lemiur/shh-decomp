@@ -153,21 +153,21 @@ float TRndParser::m_lastFloat;
 
 
 
-
+// Returns whether the character is a letter from a to z or A to Z.
 bool IsLetter(char c) // FUNCTION: SHH 0x11153d70
 {
 	return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z');
 }
 
 
-
+// Returns whether the character is a digit from 0 to 9.
 bool IsNumber(char c) // FUNCTION: SHH 0x11153db0
 {
 	return c >= '0' && c <= '9';
 }
 
 
-
+// Puts the parser at line 1, character 0, with no text and no stored values.
 void TRndParser::Init() // FUNCTION: SHH 0x11153de0
 {
 	m_pCurrentBuffer = 0;
@@ -182,27 +182,27 @@ void TRndParser::Init() // FUNCTION: SHH 0x11153de0
 }
 
 
-
+// Does nothing; the parser only has static data.
 void TRndParser::Shutdown() // FUNCTION: SHH 0x11153e30
 {
 }
 
 
-
+// Remembers the text to parse. It is not copied, and the reading position stays as it is.
 void TRndParser::SetCurrentBuffer(const char* buffer) // FUNCTION: SHH 0x11153e40
 {
 	m_pCurrentBuffer = buffer;
 }
 
 
-
+// Returns the text that was last given to the parser, from its beginning.
 const char* TRndParser::GetCurrentBuffer() // FUNCTION: SHH 0x11153e50
 {
 	return m_pCurrentBuffer;
 }
 
-
-
+// Returns the token of a keyword, ignoring upper and lower case. An unknown word asserts with its line number
+// and gives TOKEN_NAME.
 TRndParserTokenType TRndParser::FindTokenFromString(const char* string) // FUNCTION: SHH 0x11153e60
 {
 	for (unsigned int i = 0; i < TOKEN_NUMTYPES; ++i)
@@ -225,8 +225,8 @@ TRndParserTokenType TRndParser::FindTokenFromString(const char* string) // FUNCT
 
 }
 
-
-
+// Reads the next token and moves past it, skipping punctuation and line comments. The value of a number or
+// string is kept in m_lastInteger, m_lastFloat or m_pLastString. Hexadecimal digits must be lower case.
 TRndParserTokenType TRndParser::NextToken(const char* buffer) // FUNCTION: SHH 0x11153f60
 {
 	SetCurrentBuffer(buffer);

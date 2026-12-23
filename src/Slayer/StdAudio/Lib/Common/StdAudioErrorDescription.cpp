@@ -19,8 +19,8 @@
 
 
 
-
-
+// Gives the name of a status code and an English text about its likely cause. Codes that are missing here, such
+// as SA_INFORMATION_PROCESSING_DELAYED, come out as "Unrecognized error". Always returns OK.
 StdAudio::SA_ERROR StdAudio::StdAudioError::Describe(const SA_ERROR eErrorCode, StdAudioString& sErrorName, StdAudioString& sErrorDescription) // FUNCTION: SHH 0x10c38980
 {
 

@@ -33,7 +33,7 @@ TResource<TRndMaterial> TRndPlaybackInterface::m_pFullscreenMovieMaterialResourc
 
 
 
-
+// Starts without movie data.
 TRndMovieFile::TRndMovieFile() // FUNCTION: SHH 0x1117a280
 {
 	m_pMovieFileData = 0;
@@ -129,7 +129,7 @@ void TRndPlaybackInterface::CreateMoviePlaybackQuadAndMaterial() // FUNCTION: SH
 }
 
 
-
+// Deletes the material that full-screen movies are drawn with and queues their quad for deletion.
 void TRndPlaybackInterface::DeleteMoviePlaybackQuadAndMaterial() // FUNCTION: SHH 0x1117a7a0
 {
 	if (m_pFullscreenMovieMaterial)
@@ -148,8 +148,8 @@ void TRndPlaybackInterface::DeleteMoviePlaybackQuadAndMaterial() // FUNCTION: SH
 
 }
 
-
-
+// Starts as a silent movie that is not full screen, fully opaque, untinted and at normal contrast. Alpha
+// blending is off.
 TRndPlaybackInterface::TRndPlaybackInterface() // FUNCTION: SHH 0x1117a830
 {
 	m_bIsFullScreen = false;
@@ -167,7 +167,7 @@ TRndPlaybackInterface::~TRndPlaybackInterface() // FUNCTION: SHH 0x1117a900
 }
 
 
-
+// Creates the lists that track movies, and the quad and material for full-screen movies.
 void TRndPlaybackInterface::Init() // FUNCTION: SHH 0x1117a920
 {
 	m_pDataHash = new THash<TRndPlaybackInterface*>;
@@ -181,7 +181,7 @@ void TRndPlaybackInterface::Init() // FUNCTION: SHH 0x1117a920
 }
 
 
-
+// Deletes every loaded movie, then the tracking lists and the full-screen quad and material.
 void TRndPlaybackInterface::Shutdown() // FUNCTION: SHH 0x1117aa60
 {
 	if (m_pDataHash)
@@ -216,28 +216,28 @@ void TRndPlaybackInterface::Shutdown() // FUNCTION: SHH 0x1117aa60
 }
 
 
-
+// Returns the key under which a movie is stored in the hash table: its address without the two low bits.
 static inline unsigned int GetHashKey(const TRndPlaybackInterface* pPlayerInterface)
 {
 	return reinterpret_cast<unsigned int>(pPlayerInterface) >> 2;
 }
 
 
-
+// Returns the movie that currently fills the screen, or null if there is none.
 TRndPlaybackInterface* TRndPlaybackInterface::GetFullscreenPlaybackInterface() // FUNCTION: SHH 0x1117ac90
 {
 	return m_pFullscreenMovieInterface;
 }
 
 
-
+// Returns the quad that covers the whole screen and shows the full-screen movie.
 TRndImmGeometry* TRndPlaybackInterface::GetFullscreenQuadGeometry() // FUNCTION: SHH 0x1117aca0
 {
 	return m_pFullscreenMovieQuad;
 }
 
-
-
+// Creates a movie player and queues it to be opened at the next synchronisation. Only one full-screen movie can
+// exist: asserts if there is one already, and the new movie is then not full screen.
 TRndMoviePlayer* TRndPlaybackInterface::CreateMovieInterfacePrivate(bool bLoadFullScreenMovie, bool bPlayBehindUI) // FUNCTION: SHH 0x1117acb0
 {
 	TRndMoviePlayer* pMoviePlayer = new TRndMoviePlayer;
@@ -265,8 +265,8 @@ TRndMoviePlayer* TRndPlaybackInterface::CreateMovieInterfacePrivate(bool bLoadFu
 
 }
 
-
-
+// Checks that a movie file in memory is not null and that its size is a multiple of 4. The data needs no
+// conversion.
 void TRndPlaybackInterface::PrepareMemoryFileMovie(void* pMemoryFile, unsigned int fileSize) // FUNCTION: SHH 0x1117ae00
 {
 	ASSERT(pMemoryFile != NULL);
@@ -283,8 +283,8 @@ void TRndPlaybackInterface::PrepareMemoryFileMovie(void* pMemoryFile, unsigned i
 
 }
 
-
-
+// Creates a movie from a file. Its size, length and frame rate are known on return, but it is only opened at
+// the next synchronisation. Release it with Free.
 TRndPlaybackInterface* TRndPlaybackInterface::LoadMovie(const char* pMovieFilename, bool bLoadFullScreenMovie, bool bPlayBehindUI) // FUNCTION: SHH 0x1117ae70
 {
 	TRndMoviePlayer* pMoviePlayer = CreateMovieInterfacePrivate(bLoadFullScreenMovie, bPlayBehindUI);
@@ -299,8 +299,8 @@ TRndPlaybackInterface* TRndPlaybackInterface::LoadMovie(const char* pMovieFilena
 
 }
 
-
-
+// Creates a movie from a file that is already in memory. The movie doesn't copy the memory, so it must stay
+// valid until the movie is freed.
 TRndPlaybackInterface* TRndPlaybackInterface::LoadMovieFromMemoryFile(const void* pMemoryFile, bool bLoadFullScreenMovie, bool bPlayBehindUI) // FUNCTION: SHH 0x1117aeb0
 {
 	TRndMoviePlayer* pMoviePlayer = CreateMovieInterfacePrivate(bLoadFullScreenMovie, bPlayBehindUI);
@@ -316,7 +316,7 @@ TRndPlaybackInterface* TRndPlaybackInterface::LoadMovieFromMemoryFile(const void
 }
 
 
-
+// Queues a movie for deletion at the next synchronisation. The movie must have been opened by an earlier one.
 void TRndPlaybackInterface::Free(TRndPlaybackInterface* pPlaybackInterfaceToFree) // FUNCTION: SHH 0x1117aef0
 {
 	unsigned int hashKey = GetHashKey(pPlaybackInterfaceToFree);
@@ -327,8 +327,8 @@ void TRndPlaybackInterface::Free(TRndPlaybackInterface* pPlaybackInterfaceToFree
 
 }
 
-
-
+// Deletes a movie at once and takes it out of the hash table. If it was the full-screen movie, that place
+// becomes free.
 void TRndPlaybackInterface::FreePrivate(TRndPlaybackInterface* pPlaybackInterfaceToFree) // FUNCTION: SHH 0x1117af70
 {
 
@@ -349,7 +349,7 @@ void TRndPlaybackInterface::FreePrivate(TRndPlaybackInterface* pPlaybackInterfac
 
 }
 
-
+// Deletes all movies that have been opened, and forgets those that were still waiting to be opened.
 void TRndPlaybackInterface::OnMapUnload() // FUNCTION: SHH 0x1117aff0
 {
 	DeleteDeferredData();
@@ -373,7 +373,7 @@ void TRndPlaybackInterface::OnMapUnload() // FUNCTION: SHH 0x1117aff0
 
 }
 
-
+// Opens the movies created since the last synchronisation and adds them to the hash table.
 void TRndPlaybackInterface::AddDeferredData() // FUNCTION: SHH 0x1117b0d0
 {
 	for (TSList<TRndPlaybackInterface*>::iterator it = m_pDataToBeAdded->begin(); it != m_pDataToBeAdded->end(); ++it)
@@ -394,7 +394,7 @@ void TRndPlaybackInterface::AddDeferredData() // FUNCTION: SHH 0x1117b0d0
 }
 
 
-
+// Deletes the movies that Free has queued.
 void TRndPlaybackInterface::DeleteDeferredData() // FUNCTION: SHH 0x1117b160
 {
 	for (TSList<TRndPlaybackInterface*>::iterator it = m_pDataToBeDeleted->begin(); it != m_pDataToBeAdded->end(); ++it)
@@ -412,7 +412,7 @@ void TRndPlaybackInterface::DeleteDeferredData() // FUNCTION: SHH 0x1117b160
 }
 
 
-
+// Plays or pauses all movies at the next synchronisation. Movies created after that are not affected.
 void TRndPlaybackInterface::SetEnabledPlaybackForAllMovies(bool enable) // FUNCTION: SHH 0x1117b1e0
 {
 	if (enable)
@@ -427,8 +427,8 @@ void TRndPlaybackInterface::SetEnabledPlaybackForAllMovies(bool enable) // FUNCT
 	}
 }
 
-
-
+// Opens new movies, deletes freed ones, and carries out a pending request to play or pause all of them. Called
+// when the game and render data are synchronised.
 void TRndPlaybackInterface::SynchronizeForMultithreading() // FUNCTION: SHH 0x1117b230
 {
 	AddDeferredData();
@@ -460,7 +460,7 @@ void TRndPlaybackInterface::SynchronizeForMultithreading() // FUNCTION: SHH 0x11
 // FUNCTION: SHH 0x1117b700 ??_ETRndPlaybackInterface@@MAEPAXI@Z
 // FUNCTION: SHH 0x1117b740 ??_G?$THash@PAUTRndPlaybackInterface@@@@QAEPAXI@Z
 // FUNCTION: SHH 0x1117c370 ??_G?$TArray@PAUTRndPlaybackInterface@@@@UAEPAXI@Z
-
+// Does nothing here; the movie player overrides it to draw a full-screen movie.
 inline void TRndPlaybackInterface::RenderIntoBackBuffer() // FUNCTION: SHH 0x1117b6f0
 {
 }

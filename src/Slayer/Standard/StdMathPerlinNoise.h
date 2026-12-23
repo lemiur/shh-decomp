@@ -9,7 +9,7 @@ enum
 	PERLIN_TABLE_MASK = PERLIN_TABLE_SIZE - 1,
 	PERLIN_TABLE_ENTRIES = PERLIN_TABLE_SIZE * 2 + 2
 };
-
+// Settings of a noise pattern: its type, number of octaves, size, placement and output range.
 struct TPerlinNoiseSpec
 {
 	TPerlinNoiseSpec();
@@ -24,7 +24,7 @@ struct TPerlinNoiseSpec
 	float m_threshLow;
 	float m_threshHigh;
 };
-
+// Starts as one octave of normal noise with a size of 50 units and an output range of 0 to 1.
 inline TPerlinNoiseSpec::TPerlinNoiseSpec() // FUNCTION: SHH 0x10085660
 	: m_phaseVector(0.0f, 1.0f, 0.0f), m_iterations(1), m_noiseType(0)
 {
@@ -36,7 +36,7 @@ inline TPerlinNoiseSpec::TPerlinNoiseSpec() // FUNCTION: SHH 0x10085660
 	m_beta = 2.0f;
 	m_yAspectRatio = 1.0f;
 }
-
+// Perlin noise in 1, 2 or 3 dimensions. All objects share the same random tables.
 struct TPerlinNoise
 {
 	static void ForceCleanup();

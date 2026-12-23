@@ -12,8 +12,8 @@
 float TFXModMapper::sm_fAge;
 float TFXModMapper::sm_fNormalizedAge = 0.0f;
 
-
-
+// Reads or writes the modulator by name, with its blend mode and timing. In files older than 0x90010 the time
+// is converted from 1 ms to 10 ms units, which also clears the loop mode.
 void TFXModMapper::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11020260
 {
 	unsigned int nVersion;
@@ -66,9 +66,9 @@ void TFXModMapper::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11020260
 
 
 
-
-
-
+// Turns the effect's age into the 0 to 1 input for a modulator. A modulator with its own duration, in
+// hundredths of a second, uses that instead of the effect's lifetime. The input then stops at 1, loops, or runs
+// back and forth, depending on the mode.
 inline float ProcessBehavior(float fNormalizedTime, const TFXModBehavior& aBehavior) // FUNCTION: SHH 0x11021ec0
 {
 	int nModTime = aBehavior.GetTimeMS();
@@ -115,7 +115,7 @@ inline float ProcessBehavior(float fNormalizedTime, const TFXModBehavior& aBehav
 
 	return fNormalizedTime;
 }
-
+// Blends the first nCount modulators into 1.0 by add, multiply or subtract, then scales to the min-max range.
 float TFXModAttribute::ComputeResult(int nCount) const // FUNCTION: SHH 0x11020580
 {
 	float fNormalizedTime = TFXModMapper::GetModNormalizedAge();
@@ -491,7 +491,7 @@ void TFXModAttribute::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x110210e0
 
 
 
-
+// Reads or writes the range and all three modulator slots. Unlike Serialize, it does not store the slot count.
 TArchive& operator<<(TArchive& aArchive, TFXModAttribute& V) // FUNCTION: SHH 0x11021170
 {
 	aArchive << V.m_fMinimum;
@@ -518,7 +518,7 @@ void TFXModVectorAttribute::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x110
 	aArchive << y;
 	aArchive << z;
 }
-
+// Reads or writes the x, y and z attributes in that order.
 TArchive& operator<<(TArchive& aArchive, TFXModVectorAttribute& V) // FUNCTION: SHH 0x11021310
 {
 	aArchive << V.x;
@@ -548,7 +548,7 @@ void TFXModRGBAttribute::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x110215
 	aArchive << g;
 	aArchive << b;
 }
-
+// Reads or writes the red, green and blue attributes in that order.
 TArchive& operator<<(TArchive& aArchive, TFXModRGBAttribute& V) // FUNCTION: SHH 0x11021570
 {
 	aArchive << V.r;
@@ -581,7 +581,7 @@ void TFXModRGBAAttribute::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x11021
 	aArchive << b;
 	aArchive << a;
 }
-
+// Reads or writes the attributes in the order red, green, blue, alpha.
 TArchive& operator<<(TArchive& aArchive, TFXModRGBAAttribute& V) // FUNCTION: SHH 0x110217b0
 {
 	aArchive << V.r;
@@ -603,7 +603,7 @@ void TFXModTexUVAttribute::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1102
 	aArchive << u;
 	aArchive << v;
 }
-
+// Reads or writes the U and V attributes in that order.
 TArchive& operator<<(TArchive& aArchive, TFXModTexUVAttribute& V) // FUNCTION: SHH 0x110218e0
 {
 	aArchive << V.u;

@@ -49,8 +49,8 @@ static inline TEInterface* IEngine()
 
 
 
-
-
+// Callback that adds a script type's name to the TArray<TString> in pData, unless it is empty or already there.
+// Returns true.
 static bool ScriptDefCallback(TScriptDef* pDef, int depth, void* pData) // FUNCTION: SHH 0x1035de80 static ScriptDefCallback
 {
 	TArray<TString>* pArray = (TArray<TString>*)pData;
@@ -65,19 +65,19 @@ static bool ScriptDefCallback(TScriptDef* pDef, int depth, void* pData) // FUNCT
 ILevelProperties* ILevelProperties::s_globalInstance;
 
 
-
+// Starts with an empty list of special effect names.
 inline TLevelPropertiesPersistent::TLevelPropertiesPersistent()
 {
 
 }
-
+// Nothing to release beyond the members.
 inline TLevelPropertiesPersistent::~TLevelPropertiesPersistent()
 {
 }
 
 // GLOBAL: SHH 0x11a95614
 TSystemsManagerItem<TLevelPropertiesData, TLevelPropertiesData> TLevelPropertiesData::sm_aSystemsManagerItem(esmtGame);
-
+// Returns the entry that registers this persistent level data with the systems manager.
 inline TSystemsManagerItemBase* TLevelPropertiesData::GetSystemsManagerItemBase() { return &sm_aSystemsManagerItem; }
 
 
@@ -87,8 +87,8 @@ inline TSystemsManagerItemBase* TLevelPropertiesData::GetSystemsManagerItemBase(
 INSTANCE_IMPLEMENT(ILevelProperties, IInstance) // FUNCTION: SHH 0x1035c2b0 // FUNCTION: SHH 0x1035c2c0 // FUNCTION: SHH 0x1035c2d0 // FUNCTION: SHH 0x1035c2e0 // FUNCTION: SHH 0x1035c2f0
 
 
-
-
+// Starts with a far clip of 16000, black scene ambient light, a dim grey for characters, no bloom or weather,
+// character fading allowed and no reaction tables loaded.
 ILevelProperties::ILevelProperties() : clipDepth(16000.0f), m_defaultSpawnPointID(-1), m_sequentialExportID(0) // FUNCTION: SHH 0x1035c330
 {
 	m_pXactInfoReader = 0;
@@ -120,7 +120,7 @@ ILevelProperties::ILevelProperties() : clipDepth(16000.0f), m_defaultSpawnPointI
 	m_EnableWeather = false;
 	m_HavokBroadPhaseSize = 118000.0f;
 }
-
+// Releases the three global reaction tables and unloads all sound configurations.
 ILevelProperties::~ILevelProperties() // FUNCTION: SHH 0x1035c7d0
 {
 	TReactionTable::Uncache(m_pReactionTable, true);
@@ -130,7 +130,7 @@ ILevelProperties::~ILevelProperties() // FUNCTION: SHH 0x1035c7d0
 }
 
 
-
+// Preloads the environment, projectile and weapon reaction tables.
 void ILevelProperties::PreCache() // FUNCTION: SHH 0x1035c900
 {
 	IEngine()->pRes->PreCache(static_cast<const TFileName&>("r_environment"), RESOURCETYPE_CSVFILE, 0);
@@ -138,7 +138,7 @@ void ILevelProperties::PreCache() // FUNCTION: SHH 0x1035c900
 	IEngine()->pRes->PreCache(static_cast<const TFileName&>("R_Weapon"), RESOURCETYPE_CSVFILE, 0);
 }
 
-
+// Raises the export number by one each time the properties are written, then reads or writes them.
 void ILevelProperties::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x1035ca10
 {
 
@@ -179,7 +179,7 @@ bool ILevelProperties::Init() // FUNCTION: SHH 0x1035ca60
 
 	return true;
 }
-
+// Adds each effect of the file's triggerable effects list to effects as "type:name". Skips a missing file.
 void ParseXMLFile(TString filename, TArray<TString>& effects) // FUNCTION: SHH 0x1035cb90
 {
 	TFileName file(filename, LOWERCASE);
@@ -217,7 +217,7 @@ void ParseXMLFile(TString filename, TArray<TString>& effects) // FUNCTION: SHH 0
 
 
 void ParseXMLFile(TString filename, TArray<TString>& effects);
-
+// Makes this the global level properties, rebuilds the effect name list and loads the level's sound setup.
 void ILevelProperties::SlayEd_Init() // FUNCTION: SHH 0x1035cf90
 {
 	s_globalInstance = this;
@@ -240,8 +240,8 @@ void ILevelProperties::SlayEd_Init() // FUNCTION: SHH 0x1035cf90
 
 
 
-
-
+// Sets category to "music", "musicambient" or "audio" from the cue's category in the sound data. The reader for
+// that data is never created, so the result is always "audio".
 void ILevelProperties::GetSoundCategory(TString& soundBank, TString& cue, TString& category) // FUNCTION: SHH 0x1035d150
 {
 	if (!soundBank.IsEmpty() && !cue.IsEmpty())
@@ -306,15 +306,15 @@ void ILevelProperties::GetSoundCategory(TString& soundBank, TString& cue, TStrin
 
 
 
-
-
+// Switches the "no action" state on or off, which locks or unlocks the punch and kick commands of the first
+// player. Note that bOn = true means a level without action.
 void ILevelProperties::SetActionLevel(bool bOn) // FUNCTION: SHH 0x1035d610
 {
 	m_noActionLevel = bOn;
 	((TCommandManager*)TCommandManager::GetSingleton())->LockCommand(0, 4, bOn);
 	((TCommandManager*)TCommandManager::GetSingleton())->LockCommand(0, 5, bOn);
 }
-
+// Applies the "no action level" setting. The streaming part changes nothing: the player segment stays 0.
 void ILevelProperties::InitLevelLoaded() // FUNCTION: SHH 0x1035d660
 {
 	SetActionLevel(m_noActionLevel);
@@ -334,8 +334,8 @@ void ILevelProperties::InitLevelLoaded() // FUNCTION: SHH 0x1035d660
 }
 
 
-
-
+// Exposes the scene file, ambient colours, far clip, screen blend colour, effects, sound and dialogue files,
+// gameplay and rendering switches, physics area size, default spawn point and export number.
 void ILevelProperties::Prop_Serialize() // FUNCTION: SHH 0x1035d720
 {
 	IInstance::Prop_Serialize();
@@ -367,7 +367,7 @@ void ILevelProperties::Prop_Serialize() // FUNCTION: SHH 0x1035d720
 
 
 
-
+// Draws the level's blend colour over the whole screen, unless its alpha is 0.
 void ILevelProperties::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1035db90
 {
 
@@ -588,7 +588,7 @@ void ILevelProperties::QueryStreamInfo(TArray<TString>& dString, TArray<bool>& d
 
 
 
-
+// Returns the fog colour with each channel squared, or black when there is no fog colour. Alpha is always 1.
 TRGBA ILevelProperties::QueryBufferClearColor(const TRGB* fogColor) // FUNCTION: SHH 0x1035dc80
 {
 	if (!fogColor)
@@ -597,7 +597,7 @@ TRGBA ILevelProperties::QueryBufferClearColor(const TRGB* fogColor) // FUNCTION:
 	return TRGBA(1.0f, (float)((double)fogColor->r * fogColor->r), (float)((double)fogColor->g * fogColor->g), (float)((double)fogColor->b * fogColor->b));
 }
 
-
+// Returns the effect names collected by SlayEd_Init(), each in the form "type:name".
 TArray<TString>& ILevelProperties::GetXMLEffectsList() // FUNCTION: SHH 0x1035dd70
 {
 	return TPersistentData<TLevelPropertiesPersistent>::Get_(__FILE__, __LINE__).m_xmlEffectsList;
@@ -737,7 +737,7 @@ TArray<TString>& ILevelProperties::GetXMLEffectsList() // FUNCTION: SHH 0x1035dd
 
 // FUNCTION: SHH 0x10362460
 
-
+// Adds the names of pScriptDef and all its parent types, or of every script type when pScriptDef is null.
 void ILevelProperties::GetScriptDefNames(TArray<TString>& nameArray, TScriptDef* pScriptDef) // FUNCTION: SHH 0x1035dda0
 {
 	if (pScriptDef)

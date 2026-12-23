@@ -29,12 +29,12 @@ namespace ChunkSystem { static TSharedPhysicsProperties m_globalProps; }
 
 
 
-
+// Starts at the origin, without a physics body, using the default shared properties.
 ChunkSystem::TPhysicsBody::TPhysicsBody() // FUNCTION: SHH 0x1050d0a0
 {
 	Reset();
 }
-
+// Clears the position, motion and size. Only forgets the physics body; DeleteSimulation frees it.
 void ChunkSystem::TPhysicsBody::Reset() // FUNCTION: SHH 0x1050d190
 {
 	m_state = STATE_Moving;
@@ -53,14 +53,14 @@ void ChunkSystem::TPhysicsBody::Reset() // FUNCTION: SHH 0x1050d190
 	m_owner = 0;
 	m_collisionRep = 0;
 }
-
+// Stores the owner and, if no radius is set yet, takes it from the size of the bounding box.
 void ChunkSystem::TPhysicsBody::SetupSimulation(IObject* owner) // FUNCTION: SHH 0x1050d430
 {
 	m_owner = owner;
 	if (m_radius == 0.0)
 		m_radius = ((m_localBound.m_vMax - m_localBound.m_vMin) * 0.5f).Length();
 }
-
+// Removes the physics body from the simulation, if there is one.
 void ChunkSystem::TPhysicsBody::DeleteSimulation() // FUNCTION: SHH 0x1050d4b0
 {
 	if (m_collisionRep)
@@ -69,7 +69,7 @@ void ChunkSystem::TPhysicsBody::DeleteSimulation() // FUNCTION: SHH 0x1050d4b0
 		m_collisionRep = 0;
 	}
 }
-
+// Copies the position and rotation from the physics body, and notes when it has come to rest.
 void ChunkSystem::TPhysicsBody::UpdateSimulation(float elapsed) // FUNCTION: SHH 0x1050d4f0
 {
 	if (!m_collisionRep)
@@ -82,7 +82,7 @@ void ChunkSystem::TPhysicsBody::UpdateSimulation(float elapsed) // FUNCTION: SHH
 	if (!m_collisionRep->IsActive())
 		m_state = STATE_AtRest;
 }
-
+// Creates the physics body from the mesh's collision data, or else as a box of the chunk's size.
 void ChunkSystem::TPhysicsBody::SetupExternalPhysics(ChunkSystem::TCachedChunkMesh* chunkMesh) // FUNCTION: SHH 0x1050d580 // MATCH-PENDING: R17, the code-free `if (0) {}` stands where X360 _d lines 103-109 have no code; without it the registers after CreateRigidBodyFromData rotate one step off
 {
 	if (m_collisionRep)

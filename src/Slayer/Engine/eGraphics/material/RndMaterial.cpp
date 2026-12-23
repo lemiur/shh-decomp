@@ -211,15 +211,15 @@ unsigned int gpUVAddressConversionTable[RND_UVADDRESS_NUMTYPES] = { D3DTADDRESS_
 
 
 
-
+// Returns the class name that material files use for a material type, such as "NormalMap".
 TIDString TRndMaterial::EnumToString(TRndMaterialType materialTypeEnum) // FUNCTION: SHH 0x1105d860
 {
 	ASSERTMSG(materialTypeEnum < RND_MATERIAL_NUMTYPES, TString("Material type num out of range"));
 	return TIDString(gpMaterialTypeStrings[materialTypeEnum]);
 }
 
-
-
+// Returns the material type for a class name from a material file. Asserts and returns RND_MATERIAL_NONE when
+// the name is unknown.
 TRndMaterialType TRndMaterial::StringToEnum(char* materialTypeString) // FUNCTION: SHH 0x1105d960
 {
 	TIDString matName(materialTypeString);
@@ -233,8 +233,8 @@ TRndMaterialType TRndMaterial::StringToEnum(char* materialTypeString) // FUNCTIO
 	return RND_MATERIAL_NONE;
 }
 
-
-
+// Starts as an opaque material without textures that casts shadows and culls back faces. Depth test and depth
+// write are not set here; the derived class or the loaded file sets them.
 TRndMaterial::TRndMaterial() // FUNCTION: SHH 0x1105db30
 {
 	m_name = TIDString("TRndMaterial base class");
@@ -274,8 +274,8 @@ TRndMaterial::TRndMaterial() // FUNCTION: SHH 0x1105db30
 
 }
 
-
-
+// Releases the textures, the procedural texture template, and the vertex formats that were created when the
+// material was loaded.
 TRndMaterial::~TRndMaterial() // FUNCTION: SHH 0x1105dd00
 {
 	TRndTextureProcedureManager::ReleaseTextureProcedureXMLTemplate(this);
@@ -340,9 +340,9 @@ TRndMaterial::~TRndMaterial() // FUNCTION: SHH 0x1105dd00
 	m_numTextures = 0;
 }
 
-
-
-
+// Applies the wireframe, white texture and no-light debug settings that come from the object's hints or the
+// global debug modes. Returns false if the object must be skipped: a wireframe object is left out of the depth
+// pre-pass. ResetDebugHints() must follow each call.
 bool TRndMaterial::ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDisableProjectors) // FUNCTION: SHH 0x1105df30
 {
 	bool bShouldRender = true;
@@ -433,7 +433,7 @@ bool TRndMaterial::ApplyDebugHints(const TRndRenderable* pRenderable, bool& bDis
 
 	return bShouldRender;
 }
-
+// Restores the fill, blend and alpha test states that ApplyDebugHints() saved.
 void TRndMaterial::ResetDebugHints(const TRndRenderable* pRenderable) // FUNCTION: SHH 0x1105e1e0
 {
 	TRndDriver::FillMode_Pop();
@@ -443,8 +443,8 @@ void TRndMaterial::ResetDebugHints(const TRndRenderable* pRenderable) // FUNCTIO
 
 
 
-
-
+// Reads a block of material parameters in binary form: its size, then the bytes. The caller must delete[] the
+// result.
 void* TRndMaterial::LoadParameterBlockFromArchiveBinary(TArchive& archive) // FUNCTION: SHH 0x1105e200
 {
 	unsigned int blockSize;
@@ -456,8 +456,8 @@ void* TRndMaterial::LoadParameterBlockFromArchiveBinary(TArchive& archive) // FU
 
 }
 
-
-
+// Reads the parameters at the end of a material file into one packed block, in file order, and frees the
+// parsing buffer. The caller must delete[] the block.
 void* TRndMaterial::LoadParameterBlockFromArchiveText(TArchive& archive) // FUNCTION: SHH 0x1105e260
 {
 
@@ -602,8 +602,8 @@ void* TRndMaterial::LoadParameterBlockFromArchiveText(TArchive& archive) // FUNC
 	return pParameterBlock;
 }
 
-
-
+// Reads the class-specific parameters of a material file; only the text form is used. The caller must delete[]
+// the block.
 void* TRndMaterial::LoadParameterBlockFromArchive(TArchive& archive) // FUNCTION: SHH 0x1105f170
 {
 	return LoadParameterBlockFromArchiveText(archive);
@@ -612,9 +612,9 @@ void* TRndMaterial::LoadParameterBlockFromArchive(TArchive& archive) // FUNCTION
 
 
 
-
-
-
+// Reads the common part of a material from a binary archive: textures with their address modes, vertex formats,
+// and the depth, culling, alpha test and blend settings. With ignoreTextures, the texture names are skipped
+// over.
 void TRndMaterial::LoadFromArchiveBinary(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x1105f190
 {
 	archive << m_numTextures;
@@ -685,8 +685,8 @@ void TRndMaterial::LoadFromArchiveBinary(TArchive& archive, bool ignoreTextures)
 
 }
 
-
-
+// Marks the object as opaque if this material does not blend, and keeps it out of the depth pre-pass if the
+// material blends or does not test or write depth.
 void TRndMaterial::AttachCommonToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x1105f3f0
 {
 
@@ -723,7 +723,7 @@ void TRndMaterial::AttachCommonToRenderable(TRndRenderable* pRenderable) // FUNC
 	}
 }
 
-
+// Reads the whole archive into a new zero-terminated buffer and makes it the parser's current buffer.
 void TRndMaterial::LoadFromArchiveTextInParsingBuffer(TArchive& archive) // FUNCTION: SHH 0x1105f4d0
 {
 	unsigned int bufferLength = archive.Length();
@@ -735,8 +735,8 @@ void TRndMaterial::LoadFromArchiveTextInParsingBuffer(TArchive& archive) // FUNC
 
 }
 
-
-
+// Reads the common part of a material from its text form, up to the parameter block. In files that do not say
+// whether the material casts shadows, only an opaque material does.
 void TRndMaterial::LoadFromArchiveText(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x1105f540
 {
 	unsigned int numUVChannels = 0;
@@ -1194,8 +1194,8 @@ void TRndMaterial::LoadFromArchiveText(TArchive& archive, bool ignoreTextures) /
 
 }
 
-
-
+// Returns the material type named in the parser's current buffer, or RND_MATERIAL_NONE if the header names
+// none.
 TRndMaterialType TRndMaterial::FindMaterialTypeFromParsingBuffer() // FUNCTION: SHH 0x11061ae0
 {
 	TRndMaterialType type = RND_MATERIAL_NONE;
@@ -1225,8 +1225,8 @@ TRndMaterialType TRndMaterial::FindMaterialTypeFromParsingBuffer() // FUNCTION: 
 	return type;
 }
 
-
-
+// Finds the system and class version in the parser's current buffer. A version that the file does not contain
+// is left unchanged.
 void TRndMaterial::FindMaterialSysAndClassVersionsFromParsingBuffer(unsigned int& sysVersion, unsigned int& classVersion) // FUNCTION: SHH 0x11061c30
 {
 	const char* buffer = TRndParser::GetCurrentBuffer();
@@ -1260,8 +1260,8 @@ void TRndMaterial::FindMaterialSysAndClassVersionsFromParsingBuffer(unsigned int
 	}
 }
 
-
-
+// Loads the common part of the material and warns about probable mistakes: an opaque material that does not
+// write depth, or one that shows back faces although it has no alpha test.
 void TRndMaterial::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x11061e30
 {
 
@@ -1285,8 +1285,8 @@ void TRndMaterial::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FU
 	}
 }
 
-
-
+// Creates an empty material object of the class that belongs to the type. Asserts and returns null for a type
+// without a class, such as RND_MATERIAL_SCREENFOG.
 TRndMaterial* TRndMaterial::CreateMaterialByType(TRndMaterialType materialType) // FUNCTION: SHH 0x11061f70
 {
 	switch (materialType)
@@ -1403,14 +1403,14 @@ TRndMaterial* TRndMaterial::CreateMaterialByType(TRndMaterialType materialType) 
 }
 
 
-
+// Creates an empty material object from the class name used in material files.
 TRndMaterial* TRndMaterial::CreateMaterialByTypeName(char* pMaterialTypeName) // FUNCTION: SHH 0x11062e70
 {
 	return CreateMaterialByType(StringToEnum(pMaterialTypeName));
 }
 
 
-
+// Creates a material of the class that the file names and loads it, textures included.
 TRndMaterial* TRndMaterial::CreateMaterialFromArchive(TArchive& archive) // FUNCTION: SHH 0x11062e90
 {
 
@@ -1463,7 +1463,7 @@ TRndMaterial* TRndMaterial::CreateMaterialFromArchive(TArchive& archive) // FUNC
 }
 
 
-
+// Resource manager callback: loads a material file and counts its memory under "Materials".
 void* TRndMaterial::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x11062ef0
 {
 	TMemoryGroup group;
@@ -1476,13 +1476,13 @@ void* TRndMaterial::Resource_Load(TArchive& archive, int archiveLength, const TF
 	return material;
 }
 
-
+// Resource manager callback: deletes a loaded material; null is allowed.
 void TRndMaterial::Resource_Unload(void* pData) // FUNCTION: SHH 0x11062f80
 {
 	TRndMaterial* pMaterial = static_cast<TRndMaterial*>(pData);
 	if (pMaterial) { delete pMaterial; }
 }
-
+// Resource manager callback: lists the textures that a material file needs, without loading the material.
 void TRndMaterial::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x11062fd0
 {
 	unsigned int fileSize = archive.Length();
@@ -1546,7 +1546,7 @@ void TRndMaterial::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TF
 
 }
 
-
+// Returns the named material, locked in the resource manager; a missing one becomes "__missingMaterial.mat".
 TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // FUNCTION: SHH 0x11063330
 {
 	TResource<TRndMaterial> pMaterial;
@@ -1646,9 +1646,9 @@ void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsig
 }
 
 
-
-
-
+// Sets the render states that all material classes share. The normal pass gets the material's culling, alpha
+// test, blending and depth settings, the camera position and the fog; all other passes just cull back faces.
+// Also moves the scrolling UVs on and counts the material switch for the statistics.
 void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned int eyePosReg, const unsigned int eyeDirReg, const unsigned int fogCoeffReg, const unsigned int fogColReg) // FUNCTION: SHH 0x11063c30
 {
 	switch (renderMode)
@@ -1750,9 +1750,9 @@ void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned in
 
 
 
-
-
-
+// Sets the shader constants for one object: the camera matrix, its world matrix (identity for geometry that is
+// already in world space), its bone matrices and its fog density. Bone matrices are uploaded only when the bone
+// group differs from the last one.
 void TRndMaterial::CommonRender(TRndRenderable* pRenderable, const unsigned int worldViewProjMtxConstID, const unsigned int worldMtxConstID, const unsigned int skinningMtxConstID, const unsigned int fogConstReg) // FUNCTION: SHH 0x11064210
 {
 	bool bIgnoreTransform = false;
@@ -1896,8 +1896,8 @@ void TRndMaterial::CommonRender(TRndRenderable* pRenderable, const unsigned int 
 
 
 
-
-
+// Binds the lightmap of an object that has one to texture slot 9 and then sets bUseLightmaps to true; otherwise
+// the flag is left unchanged. Mesh geometry uses the lightmap of its model.
 void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRndRenderableType renderableType, bool& bUseLightmaps) // FUNCTION: SHH 0x11064760
 {
 	if (pRenderable->GetLightmappedSortFlag() && TRndDisplayManager::s_useLightmaps)
@@ -1927,8 +1927,8 @@ void TRndMaterial::PrepareForLightmapping(const TRndRenderable* pRenderable, TRn
 }
 
 
-
-
+// Uploads the lights of a batch to the pixel shader and binds the shadow map of the first projector. Up to 4
+// projectors and one sunlight are used, plus up to 5 per-pixel lights; the sunlight always gets slot 0.
 void TRndMaterial::SetLights(TRndLightBatch* pLightBatch) // FUNCTION: SHH 0x11064850
 {
 
@@ -2020,13 +2020,13 @@ void TRndMaterial::SetLights(TRndLightBatch* pLightBatch) // FUNCTION: SHH 0x110
 
 
 
-
+// Returns the name of a sorting group as text; sortGroup must be a valid one.
 const char* TRndMaterial::SortingGroupTypeToString(TRndMaterialSortingGroupType sortGroup) // FUNCTION: SHH 0x11064ea0
 {
 	ASSERT(sortGroup >= 0 && sortGroup < RND_MATERIAL_SORTGROUP_NUMTYPES);
 	return gpMaterialSortGroupStrings[sortGroup];
 }
-
+// Returns the sorting group with the given name, ignoring case; asserts and returns the default if unknown.
 TRndMaterialSortingGroupType TRndMaterial::StringToSortingGroupType(const char* str) // FUNCTION: SHH 0x11064ef0
 {
 	for (int i = 0; i < RND_MATERIAL_SORTGROUP_NUMTYPES; ++i)
@@ -2040,7 +2040,7 @@ TRndMaterialSortingGroupType TRndMaterial::StringToSortingGroupType(const char* 
 	ASSERTMSG(FALSE, TString("Couldn't convert sort group %s to enum.", str));
 	return RND_MATERIAL_SORTGROUP_DEFAULT;
 }
-
+// Returns the names of all sorting groups; the list is built on the first call.
 const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTION: SHH 0x11065010
 {
 	static TArray<const char*> strings;
@@ -2080,7 +2080,7 @@ const TArray<char const *>& TRndMaterial::GetSortingGroupTypeStrings() // FUNCTI
 
 
 // FUNCTION: SHH 0x11068190 ?SetTexture2D@TRndMaterial@@SAXIPAUTRndTexture@@W4TRndUVAddressType@@1@Z
-
+// Binds a shadow map without filtering and with clamped edges, or nothing in the null shadow map debug mode.
 inline void TRndMaterial::SetShadowmap(unsigned int textureID, TRndTexture* pTexture) // FUNCTION: SHH 0x11068410
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NULLSHADOWMAPS))

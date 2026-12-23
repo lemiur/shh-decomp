@@ -56,7 +56,7 @@ public:
 
 
 
-
+// Converts a slot index into a pointer to that slot, or returns null for INVALID_INDEX.
 template <class T>
 inline typename TEffectInstanceFixedPool<T>::TDustinIsShit* TEffectInstanceFixedPool<T>::GetItem(unsigned short nIndex)
 {
@@ -65,7 +65,7 @@ inline typename TEffectInstanceFixedPool<T>::TDustinIsShit* TEffectInstanceFixed
 	ASSERT((nIndex >= 0) && (nIndex < m_nCount));
 	return m_pMasterList + nIndex;
 }
-
+// Converts a slot pointer into its index in the pool, or returns INVALID_INDEX for null.
 template <class T>
 inline int TEffectInstanceFixedPool<T>::GetIndex(TDustinIsShit* pItem)
 {
@@ -89,8 +89,8 @@ inline int TEffectInstanceFixedPool<T>::GetIndex(TDustinIsShit* pItem)
 
 
 
-
-
+// Discards the current contents and allocates one block with room for nCount instances, all on the free list. A
+// count of 0 leaves the pool empty.
 template <class T>
 inline void TEffectInstanceFixedPool<T>::Init(int nCount)
 {
@@ -107,7 +107,7 @@ inline void TEffectInstanceFixedPool<T>::Init(int nCount)
 	m_pFreeList = m_pMasterList;
 }
 
-
+// Destroys the instances still in use and links every slot back into the free list. Needs over 3 slots.
 template <class T>
 inline void TEffectInstanceFixedPool<T>::Reset()
 {
@@ -139,7 +139,7 @@ inline void TEffectInstanceFixedPool<T>::Reset()
 	m_pFreeList = m_pMasterList;
 }
 
-
+// Destroys the instances still in use and releases the pool's memory block, unless it is in the global heap.
 template <class T>
 inline void TEffectInstanceFixedPool<T>::Clear()
 {
@@ -161,7 +161,7 @@ inline void TEffectInstanceFixedPool<T>::Clear()
 
 
 
-
+// Takes a slot from the free list and constructs an instance in it. Returns null when the pool is full.
 template <class T>
 inline T* TEffectInstanceFixedPool<T>::Allocate()
 {
@@ -182,8 +182,8 @@ inline T* TEffectInstanceFixedPool<T>::Allocate()
 
 
 
-
-
+// Destroys an instance and puts its slot at the head of the free list. If the pool was full, the slot gets the
+// same links as one in use, so a later Reset would destroy it a second time.
 template <class T>
 inline void TEffectInstanceFixedPool<T>::Free(T* pItem)
 {
@@ -201,7 +201,7 @@ inline void TEffectInstanceFixedPool<T>::Free(T* pItem)
 	--m_nActive;
 	++m_nFreed;
 }
-
+// Pools of particle and mesh effect instances, with active and peak counts for each effect type.
 struct TEffectsInstanceListData
 {
 	TEffectsInstanceListData();
@@ -220,7 +220,7 @@ private:
 	int m_nInstanceActive[FXTOTAL];
 	int m_nInstancePeak[FXTOTAL];
 };
-
+// Starts with empty pools; the pool sizes are set separately.
 inline TEffectsInstanceListData::TEffectsInstanceListData()
 {
 	for (int i = 0, count = FXTOTAL; i < count; ++i)
@@ -229,13 +229,13 @@ inline TEffectsInstanceListData::TEffectsInstanceListData()
 		m_nInstancePeak[i] = 0;
 	}
 }
-
+// Destroys the particle and mesh instances still in use and frees both pools.
 inline TEffectsInstanceListData::~TEffectsInstanceListData()
 {
 	m_aParticleInstList.Clear();
 	m_aMeshInstList.Clear();
 }
-
+// Destroys all pooled effect instances and sets the active and peak counts back to 0.
 inline void TEffectsInstanceListData::Reset()
 {
 	for (int i = 0, count = FXTOTAL; i < count; ++i)
@@ -249,9 +249,9 @@ inline void TEffectsInstanceListData::Reset()
 
 
 
-
-
-
+// Takes an instance of the template's type from the particle or mesh pool and updates the active and peak
+// counts. Returns null, with an art warning, when the pool is full. Strip effects are not supported and also
+// return null.
 inline TFXInstance* TEffectsInstanceListData::AllocInstance(TResource<TFXTemplate>& pTemplate)
 {
 
@@ -328,8 +328,8 @@ typedef TPersistentData<TEffectsInstanceListData> TEffectsInstanceData;
 
 
 
-
-
+// Returns a particle or mesh instance to its pool, or deletes a strip instance, and lowers the active count for
+// its type.
 inline void TEffectsInstanceListData::FreeInstance(TFXInstance* pFree)
 {
 	ASSERTMSG(pFree, TString("TFXEffectsInstanceManager::FreeInstance() - No instance to delete!"));
@@ -348,47 +348,47 @@ inline void TEffectsInstanceListData::FreeInstance(TFXInstance* pFree)
 	}
 	--m_nInstanceActive[type];
 }
-
+// Creates the shared instance data on the first call; later calls only add a user.
 void TFXEffectsInstanceManager::Init() // FUNCTION: SHH 0x10ffacc0
 {
 	TEffectsInstanceData::Init();
 }
-
+// Drops one user of the shared instance data and deletes it when none are left.
 void TFXEffectsInstanceManager::Deinit() // FUNCTION: SHH 0x10ffacd0
 {
 	TEffectsInstanceData::Deinit();
 }
-
+// Destroys all active particle and mesh instances and clears their counts, for example on map unload.
 void TFXEffectsInstanceManager::Reset() // FUNCTION: SHH 0x10fface0
 {
 	TEffectsInstanceData::Get().Reset();
 }
-
+// Allocates the pool that limits how many particle instances can exist at once.
 void TFXEffectsInstanceManager::InitParticleInstancePool(unsigned int nSize) // FUNCTION: SHH 0x10ffad20
 {
 	TEffectsInstanceData::Get().SetParticleInstanceSize(nSize);
 }
-
+// Allocates the pool that limits how many mesh effect instances can exist at once.
 void TFXEffectsInstanceManager::InitMeshInstancePool(unsigned int nSize) // FUNCTION: SHH 0x10ffad60
 {
 	TEffectsInstanceData::Get().SetMeshInstanceSize(nSize);
 }
-
+// Returns the highest number of instances of this effect type that were active at the same time.
 int TFXEffectsInstanceManager::GetInstancePeak(int aInstanceType) // FUNCTION: SHH 0x10ffada0
 {
 	return TEffectsInstanceData::FastGet().GetInstancePeak(static_cast<TFXType>(aInstanceType));
 }
-
+// Returns how many instances of this effect type are active now.
 int TFXEffectsInstanceManager::GetInstanceActive(int aInstanceType) // FUNCTION: SHH 0x10ffadd0
 {
 	return TEffectsInstanceData::FastGet().GetInstanceActive(static_cast<TFXType>(aInstanceType));
 }
-
+// Returns a pooled instance for the template's effect type; null when the pool is full or for a strip.
 TFXInstance* TFXEffectsInstanceManager::AllocDynamicInstance(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffae00 // Recover the inline frame for persistent-data and allocation dispatch.
 {
 	return TEffectsInstanceData::FastGet().AllocInstance(pTemplate);
 }
-
+// Gives an instance from AllocDynamicInstance back to its pool.
 void TFXEffectsInstanceManager::FreeDynamicInstance(TFXInstance* pInstance) // FUNCTION: SHH 0x10ffae20
 {
 	TEffectsInstanceData::FastGet().FreeInstance(pInstance);

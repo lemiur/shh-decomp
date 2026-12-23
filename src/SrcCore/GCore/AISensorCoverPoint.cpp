@@ -36,7 +36,7 @@
 
 
 
-
+// Turns the field-of-view option off; nothing reads it.
 TAISensorCoverPoint::TAISensorCoverPoint() : m_bUseFOV(false) // FUNCTION: SHH 0x1068ecf0
 {
 
@@ -49,17 +49,17 @@ TAISensorCoverPoint::TAISensorCoverPoint() : m_bUseFOV(false) // FUNCTION: SHH 0
 
 
 
-
+// Does nothing: there is no cover point data to save.
 void TAISensorCoverPoint::Save() // FUNCTION: SHH 0x1068ed20
 {
 
 }
-
+// Does nothing: there is no cover point data to load.
 void TAISensorCoverPoint::Load() // FUNCTION: SHH 0x1068ed30
 {
 
 }
-
+// Allows the search for cover points only if the AI can use cover and has a target.
 bool TAISensorCoverPoint::SetupValidator(TAIHintValidatorStruct& validator) // FUNCTION: SHH 0x1068ed40
 {
 	if (!Parent::SetupValidator(validator))
@@ -85,7 +85,7 @@ bool TAISensorCoverPoint::SetupValidator(TAIHintValidatorStruct& validator) // F
 
 
 }
-
+// Accepts combat hints within the AI's sight radius that it may use without being ordered to.
 bool TAISensorCoverPoint::HintValidatorCallback(TAI* pAI, TAISensorHintBase* pSensor, IAIHint* pHint) // FUNCTION: SHH 0x1068edb0
 {
 	if (!pHint->IsCombatHint())

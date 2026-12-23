@@ -19,17 +19,17 @@
 
 
 
-
+// Starts as a pitch and gain effect whose settings cannot be driven through control plugs.
 StdAudio::StdAudioPitchGainStripped::StdAudioPitchGainStripped() // FUNCTION: SHH 0x10c4c510
 {
 	m_Type = SA_ITEM_PITCH_GAIN;
 	m_Size = sizeof(StdAudioPitchGainStripped);
 }
-
+// Nothing to release beyond the members.
 StdAudio::StdAudioPitchGainStripped::~StdAudioPitchGainStripped() // FUNCTION: SHH 0x10c4c550
 {
 }
-
+// Works out pitch and volume for the next block. Nothing is polled, so they stay constant within a block.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGainStripped::PollControlPatches() // FUNCTION: SHH 0x10c4c570
 {
 	float fOriginalPitch = m_fPitch;
@@ -65,8 +65,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGainStripped::PollControlPatches() // 
 
 
 
-
-
+// Caches only the input patch, registers as its reader and gives it room for 2048 samples. Fails without an
+// input patch.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGainStripped::Attach() // FUNCTION: SHH 0x10c4c730
 {
 	m_ppfInput = CacheInputPatch<StdAudioPatchFloat>("Input");
@@ -93,7 +93,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGainStripped::Attach() // FUNCTION: SH
 
 
 
-
+// Creates the input patch only; the control patches of the full effect are left out.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGainStripped::CreatePatches() // FUNCTION: SHH 0x10c4c7d0
 {
 	SA_ERROR error = StdAudioPipe::CreatePatches();
@@ -104,12 +104,12 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGainStripped::CreatePatches() // FUNCT
 
 
 }
-
+// Creates the input and output plugs only, without the control plugs of the full effect.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGainStripped::CreatePlugs() // FUNCTION: SHH 0x10c4c810
 {
 	return StdAudioPipe::CreatePlugs();
 }
-
+// Serializes the same pitch and volume settings as the full effect.
 void StdAudio::StdAudioPitchGainStripped::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c4c830
 {
 	StdAudioPitchGain::XML_Serialize(f);

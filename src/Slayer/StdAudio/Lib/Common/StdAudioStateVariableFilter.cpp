@@ -29,7 +29,7 @@ static const char* s_FilterTypeNames[] = { "LowPass", "BandPass", "HighPass", "N
 
 
 
-
+// Starts as a band-pass filter with a frequency of 0.85 and a Q of 0.5.
 StdAudio::StdAudioStateVariableFilter::StdAudioStateVariableFilter() // FUNCTION: SHH 0x10c5e720
 {
 	m_fLow = 0.0f;
@@ -48,11 +48,11 @@ StdAudio::StdAudioStateVariableFilter::StdAudioStateVariableFilter() // FUNCTION
 	m_FilterType = FilterType_Band;
 	m_Size = sizeof(StdAudioStateVariableFilter);
 }
-
+// Nothing to release beyond the members.
 StdAudio::StdAudioStateVariableFilter::~StdAudioStateVariableFilter() // FUNCTION: SHH 0x10c5e830
 {
 }
-
+// Reads the control plugs, limits the frequency to 0 to 1 and raises a Q below 0.5 to 0.5.
 StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::PollControlPatches() // FUNCTION: SHH 0x10c5e8a0
 {
 	PollControlPatch(m_ppfFrequency, m_fFrequency);
@@ -69,7 +69,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::PollControlPatches() /
 
 	return SA_ERROR_OK;
 }
-
+// Caches the input patch and the control patches for frequency and Q. Fails without an input patch.
 StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::Attach() // FUNCTION: SHH 0x10c5e980
 {
 	m_ppfInput = CacheInputPatch<StdAudioPatchFloat>("Input");
@@ -80,7 +80,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::Attach() // FUNCTION: 
 	m_ppfQ = CacheInputPatch<StdAudioPatchFloat>("Q");
 	return StdAudioPipe::Attach();
 }
-
+// Forgets the input and control patches and detaches the pipe.
 StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::Detach() // FUNCTION: SHH 0x10c5ea20
 {
 	m_ppfFrequency = 0;
@@ -88,7 +88,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::Detach() // FUNCTION: 
 	m_ppfInput = 0;
 	return StdAudioPipe::Detach();
 }
-
+// Clears the filter's memory at every start, so that the previous sound does not leak into the new one.
 StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c5ea60
 {
 	switch (pCurrentEvent->m_EventType)
@@ -103,13 +103,13 @@ StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::ProcessEvent(StdAudio:
 
 }
 
-
+// Needs exactly as many input samples as there is room in the output.
 unsigned int StdAudio::StdAudioStateVariableFilter::CalculateRequestedInputSamples(unsigned int nActualOutputSamples) // FUNCTION: SHH 0x10c5eac0
 {
 	return nActualOutputSamples;
 }
 
-
+// Filters the input and adds the low-pass, band-pass, high-pass or notch result to the output.
 void StdAudio::StdAudioStateVariableFilter::Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c5ead0
 {
 	while (nActualInputSamples)
@@ -151,7 +151,7 @@ void StdAudio::StdAudioStateVariableFilter::Render(unsigned int& nActualInputSam
 		--nActualOutputSamples;
 	}
 }
-
+// Creates the input patch and the control patches for frequency and Q.
 StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::CreatePatches() // FUNCTION: SHH 0x10c5edc0
 {
 	SA_ERROR error = StdAudioPipe::CreatePatches();
@@ -171,7 +171,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::CreatePatches() // FUN
 
 
 }
-
+// Adds control plugs for frequency and Q to the usual plugs.
 StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::CreatePlugs() // FUNCTION: SHH 0x10c5ee90
 {
 	SA_ERROR error = StdAudioPipe::CreatePlugs();
@@ -187,7 +187,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioStateVariableFilter::CreatePlugs() // FUNCT
 
 
 }
-
+// Returns the frequency or Q behind the named plug, or 0 for an unknown name.
 float StdAudio::StdAudioStateVariableFilter::GetPlugControlVariable(StdAudio::StdAudioString plugName) const // FUNCTION: SHH 0x10c5ef40
 {
 	if (plugName == "Frequency")
@@ -197,7 +197,7 @@ float StdAudio::StdAudioStateVariableFilter::GetPlugControlVariable(StdAudio::St
 
 	return StdAudioProcess::GetPlugControlVariable(plugName);
 }
-
+// Sets the frequency or Q behind the named plug; an unknown name is only reported.
 void StdAudio::StdAudioStateVariableFilter::SetPlugControlVariable(StdAudio::StdAudioString plugName, float fValue) // FUNCTION: SHH 0x10c5f020
 {
 	if (plugName == "Frequency")
@@ -207,7 +207,7 @@ void StdAudio::StdAudioStateVariableFilter::SetPlugControlVariable(StdAudio::Std
 	else
 		StdAudioProcess::SetPlugControlVariable(plugName, fValue);
 }
-
+// Serializes the frequency, the Q and the filter type.
 void StdAudio::StdAudioStateVariableFilter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5f0e0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
@@ -215,7 +215,7 @@ void StdAudio::StdAudioStateVariableFilter::XML_Serialize(TXMLPropertyFormatter&
 	f.XML_Attr("Q", m_fQ);
 	f.XML_EnumAttr("FilterType", reinterpret_cast<unsigned int&>(m_FilterType), s_FilterTypeNames);
 }
-
+// Serializes frequency, Q and filter type. Text output leaves out settings that have their default.
 void StdAudio::StdAudioStateVariableFilter::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5f150 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
@@ -228,7 +228,7 @@ void StdAudio::StdAudioStateVariableFilter::SerializeProperties(TXMLPropertyForm
 }
 
 
-
+// Loads the frequency, the Q and the filter type from packed data. Returns the number of bytes read.
 long StdAudio::StdAudioStateVariableFilter::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c5f270
 {
 
@@ -238,7 +238,7 @@ long StdAudio::StdAudioStateVariableFilter::SetProperties(const char* pPropertie
 	m_FilterType = reinterpret_cast<const FilterType*>(pProperties)[2];
 	return 2 * sizeof(float) + sizeof(FilterType);
 }
-
+// Writes frequency, Q and filter type as packed data, byte-swapped if asked, and returns the byte count.
 long StdAudio::StdAudioStateVariableFilter::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c5f2c0
 {
 	float* pValues = reinterpret_cast<float*>(pProperties);
@@ -257,18 +257,18 @@ long StdAudio::StdAudioStateVariableFilter::GetProperties(char* pProperties, boo
 	return 2 * sizeof(float) + sizeof(FilterType);
 
 }
-
+// Chooses which result the filter outputs: low-pass, band-pass, high-pass or notch.
 void StdAudio::StdAudioStateVariableFilter::SetFilterType(StdAudio::StdAudioStateVariableFilter::FilterType FType) // FUNCTION: SHH 0x10c5f3d0
 {
 	m_FilterType = FType;
 }
-
+// Returns which result the filter outputs: low-pass, band-pass, high-pass or notch.
 StdAudio::StdAudioStateVariableFilter::FilterType StdAudio::StdAudioStateVariableFilter::GetFilterType() const // FUNCTION: SHH 0x10c5f3f0
 {
 	return m_FilterType;
 }
 
-
+// Returns the names of the filter types, in the order of the enum and ended by a null pointer.
 const char* const* StdAudio::StdAudioStateVariableFilter::GetFilterTypeNames() // FUNCTION: SHH 0x10c5f410
 {
 	return s_FilterTypeNames;

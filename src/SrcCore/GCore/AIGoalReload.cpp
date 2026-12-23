@@ -30,12 +30,12 @@
 
 
 
-
+// Starts with the plain goal defaults.
 TAIGoalReload::TAIGoalReload() // FUNCTION: SHH 0x10689c70
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalReload::~TAIGoalReload() // FUNCTION: SHH 0x10689c90
 {
 
@@ -48,7 +48,7 @@ TAIGoalReload::~TAIGoalReload() // FUNCTION: SHH 0x10689c90
 
 
 
-
+// Relevant if the AI has a target other than a disturbance and holds a ranged weapon that is not loaded.
 void TAIGoalReload::CalculateGoalRelevance() // FUNCTION: SHH 0x10689cb0
 {
 
@@ -90,7 +90,7 @@ void TAIGoalReload::CalculateGoalRelevance() // FUNCTION: SHH 0x10689cb0
 
 
 
-
+// The goal is reached when the weapon is loaded.
 void TAIGoalReload::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10689d80
 {
 	TAI* pAI = m_pAI;
@@ -103,7 +103,7 @@ void TAIGoalReload::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SH
 
 
 
-
+// Returns true if the AI knows that its weapon is loaded.
 bool TAIGoalReload::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x10689dc0
 {
 	TAIWorldStateProperty* pProp = worldState.GetWSProp(WSK_WeaponLoaded, TAITools::GetAIObjectID(m_pAI));
@@ -117,12 +117,12 @@ bool TAIGoalReload::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x
 
 
 }
-
+// Starts the goal without any extra setup.
 void TAIGoalReload::ActivateGoal() // FUNCTION: SHH 0x10689e10
 {
 	Parent::ActivateGoal();
 }
-
+// Ends the goal without any extra cleanup.
 void TAIGoalReload::DeactivateGoal() // FUNCTION: SHH 0x10689e30
 {
 	Parent::DeactivateGoal();

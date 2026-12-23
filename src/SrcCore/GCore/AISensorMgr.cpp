@@ -38,7 +38,7 @@ TAISensorMgr::TAISensorMgr() // FUNCTION: SHH 0x1060a8e0
 	: m_pAI(0), m_iSensorToUpdate(0), m_bSensorDeleted(false), m_fStimulusListNewIterationTime(0.0), m_bDoneProcessingStimuli(true), m_nRayCastCount(0)
 {
 }
-
+// Deletes all sensors.
 TAISensorMgr::~TAISensorMgr() // FUNCTION: SHH 0x1060a990
 {
 	Terminate();
@@ -52,12 +52,12 @@ TAISensorMgr::~TAISensorMgr() // FUNCTION: SHH 0x1060a990
 
 
 
-
+// Does nothing: the sensors are not loaded.
 void TAISensorMgr::Load() // FUNCTION: SHH 0x1060aa10
 {
 
 }
-
+// Does nothing: the sensors are not saved.
 void TAISensorMgr::Save() // FUNCTION: SHH 0x1060aa20
 {
 
@@ -70,7 +70,7 @@ void TAISensorMgr::Save() // FUNCTION: SHH 0x1060aa20
 
 
 
-
+// Sets the AI that all sensors added later will work for.
 void TAISensorMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x1060aa30
 {
 	m_pAI = pAI;
@@ -83,7 +83,7 @@ void TAISensorMgr::Initialize(TAI* pAI) // FUNCTION: SHH 0x1060aa30
 
 
 
-
+// Deletes all sensors, no matter how many users they still have.
 void TAISensorMgr::Terminate() // FUNCTION: SHH 0x1060aa50
 {
 	for (TAISensorBase** it = m_dAISensors.Begin(); it != m_dAISensors.End(); ++it)
@@ -105,8 +105,8 @@ void TAISensorMgr::Terminate() // FUNCTION: SHH 0x1060aa50
 
 
 
-
-
+// Returns the AI's sensor of this type and counts one more user; creates the sensor if the AI doesn't have it
+// yet. Returns NULL if the database has no settings for the type.
 TAISensorBase* TAISensorMgr::AddAISensor(EAISensorType eSensorType) // FUNCTION: SHH 0x1060aae0
 {
 
@@ -145,8 +145,8 @@ TAISensorBase* TAISensorMgr::AddAISensor(EAISensorType eSensorType) // FUNCTION:
 
 
 
-
-
+// Gives up one use of a sensor. A sensor without users is meant to be deleted by the next UpdateSensors(), but
+// stays.
 void TAISensorMgr::RemoveAISensor(EAISensorType eSensorType) // FUNCTION: SHH 0x1060ac50
 {
 	TAISensorBase* pSensor = FindSensor(eSensorType);
@@ -169,7 +169,7 @@ void TAISensorMgr::RemoveAISensor(EAISensorType eSensorType) // FUNCTION: SHH 0x
 
 
 
-
+// Deletes the sensor of this type, whether or not it is in use. Returns false if the AI has none.
 bool TAISensorMgr::DeleteAISensor(EAISensorType eSensorType) // FUNCTION: SHH 0x1060aca0
 {
 	for (TAISensorBase** it = m_dAISensors.Begin(); it != m_dAISensors.End(); ++it)
@@ -197,7 +197,7 @@ bool TAISensorMgr::DeleteAISensor(EAISensorType eSensorType) // FUNCTION: SHH 0x
 
 
 
-
+// Returns the AI's sensor of this type, or NULL.
 TAISensorBase* TAISensorMgr::FindSensor(EAISensorType eSensorType) // FUNCTION: SHH 0x1060ad50
 {
 	TAISensorBase* pSensor;
@@ -223,7 +223,7 @@ TAISensorBase* TAISensorMgr::FindSensor(EAISensorType eSensorType) // FUNCTION: 
 
 
 
-
+// Creates a sensor through the game's core interface, which knows the game-specific types. Asserts if it can't.
 TAISensorBase* TAISensorMgr::AllocateSensor(EAISensorType eSensorType) // FUNCTION: SHH 0x1060adc0
 {
 	TAISensorBase* pSensor = TGCoreInterface::GetGCoreInterface()->AI_AllocateSensor(eSensorType);
@@ -242,10 +242,10 @@ TAISensorBase* TAISensorMgr::AllocateSensor(EAISensorType eSensorType) // FUNCTI
 
 
 
-
-
-
-
+// Updates the sensors: those without an update interval on every call, the others when they are due, until one
+// of them reports an expensive update. Returns true in that case, and the next call starts after that sensor.
+// With bUpdateDistributedSensors false, no sensor is updated. Sensors without users are never deleted, because
+// the loop meant for it doesn't run.
 bool TAISensorMgr::UpdateSensors(bool bUpdateDistributedSensors) // FUNCTION: SHH 0x1060aed0
 {
 	TAISensorBase* pSensor;
@@ -354,7 +354,7 @@ bool TAISensorMgr::UpdateSensors(bool bUpdateDistributedSensors) // FUNCTION: SH
 
 
 
-
+// Offers a stimulus to every sensor; returns true if at least one of them noticed it.
 bool TAISensorMgr::StimulateSensors(TAIStimulusRecord* pStimulusRecord) // FUNCTION: SHH 0x1060b080
 {
 	TAISensorBase** it;
@@ -382,7 +382,7 @@ bool TAISensorMgr::StimulateSensors(TAIStimulusRecord* pStimulusRecord) // FUNCT
 
 
 
-
+// Lets every sensor fade the memories that were not refreshed. nCycle is ignored.
 void TAISensorMgr::HandlesSense(unsigned int nCycle) // FUNCTION: SHH 0x1060b100
 {
 	for (TAISensorBase** it = m_dAISensors.Begin(); it != m_dAISensors.End(); ++it)
@@ -402,7 +402,7 @@ void TAISensorMgr::HandlesSense(unsigned int nCycle) // FUNCTION: SHH 0x1060b100
 
 
 
-
+// Starts a new pass over the stimuli: all of them may be processed again.
 void TAISensorMgr::ClearProcessedStimuli() // FUNCTION: SHH 0x1060b170
 {
 	m_dProcessedStimuli.Clear();
@@ -417,7 +417,7 @@ void TAISensorMgr::ClearProcessedStimuli() // FUNCTION: SHH 0x1060b170
 
 
 
-
+// Returns true the first time a stimulus is seen in the current pass, and false after that.
 bool TAISensorMgr::ProcessStimulus(TAIStimulusRecord* pRecord) // FUNCTION: SHH 0x1060b1a0
 {
 	// A stimulus is processed once per iteration of the stimulus list.
@@ -442,17 +442,17 @@ bool TAISensorMgr::ProcessStimulus(TAIStimulusRecord* pRecord) // FUNCTION: SHH 
 
 
 
-
+// Returns how many rays were cast for this AI's senses since the count was last cleared.
 int TAISensorMgr::GetRayCastCount() const // FUNCTION: SHH 0x1060b220
 {
 	return m_nRayCastCount;
 }
-
+// Sets the AI's ray cast count back to 0.
 void TAISensorMgr::ClearRayCastCount() // FUNCTION: SHH 0x1060b240
 {
 	m_nRayCastCount = 0;
 }
-
+// Counts one more ray cast for this AI's senses.
 void TAISensorMgr::IncrementRayCastCount() // FUNCTION: SHH 0x1060b260
 {
 	m_nRayCastCount++;

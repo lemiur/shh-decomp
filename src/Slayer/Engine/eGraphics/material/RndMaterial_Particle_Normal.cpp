@@ -10,7 +10,7 @@
 
 
 
-
+// Sets the material type to normal-oriented particles, which selects the M_PART_N shaders.
 TRndMaterial_Particle_Normal::TRndMaterial_Particle_Normal() // FUNCTION: SHH 0x110c6ce0
 {
 	m_type = RND_MATERIAL_PARTICLE_NORMAL;
@@ -19,7 +19,7 @@ TRndMaterial_Particle_Normal::TRndMaterial_Particle_Normal() // FUNCTION: SHH 0x
 
 }
 
-
+// Nothing to release beyond what the base class frees.
 TRndMaterial_Particle_Normal::~TRndMaterial_Particle_Normal() // FUNCTION: SHH 0x110c6d80
 {
 }

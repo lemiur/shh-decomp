@@ -9,7 +9,7 @@ struct TRndDynamicTexture;
 struct TRndTextureProcedureList;
 struct TXMLPropertyFormatter;
 struct TRndRenderable;
-
+// Base class of effects that draw or replace a renderable's textures at run time, such as damage and water.
 class TRndTextureProcedure
 {
 public:
@@ -90,7 +90,7 @@ public:
 protected:
 	static void CopyBase(const TRndTextureProcedure* pBase, TRndTextureProcedure* pInstance);
 };
-
+// Returns the texture that the connected procedure draws, or 0 when nothing is connected.
 inline TRndDynamicTexture* TRndTextureProcedure::InputMapping::GetTexture()
 {
 	if (procedure == 0)
@@ -155,7 +155,7 @@ inline TRndDynamicTexture* TRndTextureProcedure::InputMapping::GetTexture()
 
 
 
-
+// Returns an input slot. An index beyond the last slot asserts and gives the first slot instead.
 inline TRndTextureProcedure::InputMapping& TRndTextureProcedure::GetInputMapping(int index) // FUNCTION: SHH 0x11079840
 {
 	ASSERT(index < m_InputMapping.Length());
@@ -164,27 +164,27 @@ inline TRndTextureProcedure::InputMapping& TRndTextureProcedure::GetInputMapping
 	return m_InputMapping.At(index);
 }
 
-
+// Starts unconnected.
 inline TRndTextureProcedure::InputMapping::InputMapping() : procedure(0), outputSlot(0)
 {
 }
-
+// Returns the element name that the class has in XML files.
 inline const char* TRndTextureProcedure::XML_GetName() { return "TRndTextureProcedure"; }
 inline const char* TRndTextureProcedure::XML_GetInstName() const // FUNCTION: SHH 0x1106de50
 {
 	return XML_GetName();
 }
-
+// Tells which kind of procedure this is.
 inline TRndTextureProcedure::ProcedureType TRndTextureProcedure::GetType()
 {
 	return m_Type;
 }
-
+// Returns the name under which FindProcedure() finds the procedure in a list.
 inline TIDString TRndTextureProcedure::GetName() const
 {
 	return m_Name;
 }
-
+// Adds a reference. The manager deletes procedures that have none.
 inline void TRndTextureProcedure::ReferenceCountIncrement()
 {
 	++m_ReferenceCount;
@@ -199,7 +199,7 @@ inline void TRndTextureProcedure::ReferenceCountIncrement()
 
 
 
-
+// Drops a reference. A procedure without references is deleted at the manager's next update.
 inline void TRndTextureProcedure::ReferenceCountDecrement()
 {
 	ASSERTMSG(m_ReferenceCount > 0, "Decrementing reference count under 0!");

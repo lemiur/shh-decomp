@@ -54,8 +54,8 @@ static TRndResource** s_ppLastResource = &s_pFirstResource;
 
 
 
-
-
+// Creates the Direct3D vertex buffer and returns the Direct3D result code. A buffer outside the managed pool
+// joins the list restored after a lost device, and keeps a copy in main memory unless bMapLocal is set.
 int TRndVertexBufferResource::Create(unsigned int length, unsigned int usage, unsigned int pool, bool bMapLocal) // FUNCTION: SHH 0x1116eb70
 {
 	TCriticalSection::StdCriticalSection(STD_CRITSEC_unk16).Enter();

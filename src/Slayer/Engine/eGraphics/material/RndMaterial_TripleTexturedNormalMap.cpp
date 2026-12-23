@@ -17,8 +17,8 @@
 
 
 
-
-
+// Starts with white tints and full normal map and parallax scales. The specular power is not set here; it comes
+// from the material file.
 TRndMaterial_TripleTexturedNormalMap::TRndMaterial_TripleTexturedNormalMap() // FUNCTION: SHH 0x110d7540
 {
 	m_type = RND_MATERIAL_TRIPLETEXTUREDNORMALMAP;
@@ -33,14 +33,14 @@ TRndMaterial_TripleTexturedNormalMap::TRndMaterial_TripleTexturedNormalMap() // 
 
 
 
-
+// The textures are released by the base class; there is nothing else to free.
 TRndMaterial_TripleTexturedNormalMap::~TRndMaterial_TripleTexturedNormalMap() // FUNCTION: SHH 0x110d76a0
 {
 }
 
 
 
-
+// Loads the M_TTNM shaders the first time it is called; later calls only count another user.
 void TRndMaterial_TripleTexturedNormalMap::LoadShaders() // FUNCTION: SHH 0x110d76c0
 {
 	LoadMaterialShaders("M_TTNM");
@@ -48,14 +48,14 @@ void TRndMaterial_TripleTexturedNormalMap::LoadShaders() // FUNCTION: SHH 0x110d
 
 
 
-
+// Gives up one use of the M_TTNM shaders; the last one releases them.
 void TRndMaterial_TripleTexturedNormalMap::UnloadShaders() // FUNCTION: SHH 0x110d8270
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common material settings, then the diffuse and specular tints, normal map scale, parallax scale and
+// specular power.
 void TRndMaterial_TripleTexturedNormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110d8470
 {
 
@@ -76,7 +76,7 @@ void TRndMaterial_TripleTexturedNormalMap::LoadFromArchive(TArchive& archive, bo
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Binds three diffuse layers, a specular and a normal map, or sets up a depth or shadow map pass.
 void TRndMaterial_TripleTexturedNormalMap::Enable() // FUNCTION: SHH 0x110d8610
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -138,7 +138,7 @@ void TRndMaterial_TripleTexturedNormalMap::Enable() // FUNCTION: SHH 0x110d8610
 
 
 
-
+// Sets the material's render flags on the renderable.
 void TRndMaterial_TripleTexturedNormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d8a90
 {
 	AttachCommonToRenderable(pRenderable);
@@ -146,12 +146,12 @@ void TRndMaterial_TripleTexturedNormalMap::AttachToRenderable(TRndRenderable* pR
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_TripleTexturedNormalMap::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d8ab0
 {
 }
 
-
+// Uploads the tints, UV transforms and light counts for one renderable, using its visual hints.
 inline void TRndMaterial_TripleTexturedNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110d92c0
 {
 #include "RndVisualHintProcess.hpp"
@@ -160,7 +160,7 @@ inline void TRndMaterial_TripleTexturedNormalMap::ProcessVisualHints(TRndRendera
 
 
 
-
+// Draws one renderable with the shaders that fit its geometry type, its lightmap and the lights that reach it.
 void TRndMaterial_TripleTexturedNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d8ac0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

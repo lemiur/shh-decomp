@@ -34,12 +34,12 @@
 
 
 
-
+// Reserves room for 128 hints.
 TAISensorHintBase::TAISensorHintBase() : m_nKnownNodes(0) // FUNCTION: SHH 0x10690760
 {
 	m_dHints.Reserve(128);
 }
-
+// Has nothing to release beyond the members.
 TAISensorHintBase::~TAISensorHintBase() // FUNCTION: SHH 0x106907f0
 {
 
@@ -52,12 +52,12 @@ TAISensorHintBase::~TAISensorHintBase() // FUNCTION: SHH 0x106907f0
 
 
 
-
+// Only calls the base class: hints are not loaded but found again by the next update.
 void TAISensorHintBase::Load() // FUNCTION: SHH 0x10690850
 {
 	Parent::Load();
 }
-
+// Only calls the base class: the hints that were found are not saved.
 void TAISensorHintBase::Save() // FUNCTION: SHH 0x10690870
 {
 	Parent::Save();
@@ -69,8 +69,8 @@ void TAISensorHintBase::Save() // FUNCTION: SHH 0x10690870
 
 
 
-
-
+// Forgets the hints of this sensor's type and remembers the valid ones that are in range now. Subclasses choose
+// the check in SetupValidator() and can call off the search there. Always returns false.
 bool TAISensorHintBase::UpdateSensor() // FUNCTION: SHH 0x10690890
 {
 	if (!Parent::UpdateSensor())
@@ -115,7 +115,7 @@ bool TAISensorHintBase::UpdateSensor() // FUNCTION: SHH 0x10690890
 	CreateHintMemories(m_dHints);
 	return false;
 }
-
+// Selects the check that every hint must pass. An override returns false to skip the search.
 bool TAISensorHintBase::SetupValidator(TAIHintValidatorStruct& validator) // FUNCTION: SHH 0x10690a60
 {
 	validator.pSensor = this;
@@ -124,7 +124,7 @@ bool TAISensorHintBase::SetupValidator(TAIHintValidatorStruct& validator) // FUN
 	return true;
 
 }
-
+// Accepts hints that an AI may use on its own, without being ordered to.
 bool TAISensorHintBase::HintValidatorCallback(TAI* pAI, TAISensorHintBase* pSensor, IAIHint* pHint) // FUNCTION: SHH 0x10690a90
 {
 	if (!pHint)
@@ -148,8 +148,8 @@ bool TAISensorHintBase::HintValidatorCallback(TAI* pAI, TAISensorHintBase* pSens
 
 
 
-
-
+// Stores each hint in working memory, with a confidence for its position that falls from 1 nearby to almost 0
+// for the farthest one. If there are any, the brain is told to choose a new action.
 void TAISensorHintBase::CreateHintMemories(TArray<IInstancePtr<IAIHint> >& dValidNodes) // FUNCTION: SHH 0x10690ac0
 {
 	IAIHint* pHint = 0;

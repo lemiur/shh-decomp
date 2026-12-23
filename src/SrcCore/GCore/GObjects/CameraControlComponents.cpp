@@ -87,28 +87,28 @@ TArray<int> TCameraUtility::m_dFadedObjectIds;
 
 
 
-
+// Starts without an owner; Init supplies the camera control the component works for.
 TCameraControlComponentBase::TCameraControlComponentBase() : m_pOwner(0) // FUNCTION: SHH 0x10471dd0
 {
 
 
 }
-
+// Nothing to release; the owner pointer is only a reference.
 TCameraControlComponentBase::~TCameraControlComponentBase() // FUNCTION: SHH 0x10471e00
 {
 }
 
-
+// Remembers the camera control that this component belongs to.
 void TCameraControlComponentBase::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10471e20
 {
 	m_pOwner = pOwner;
 }
 
-
+// Exposes no settings; the derived components add their own.
 void TCameraControlComponentBase::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10471e40
 {
 }
-
+// Draws nothing in the editor by default.
 void TCameraControlComponentBase::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10471e50
 {
 }
@@ -118,7 +118,7 @@ void TCameraControlComponentBase::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&
 
 
 
-
+// Adds a placeholder line to the camera debug text, for components that don't describe themselves.
 void TCameraControlComponentBase::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10471e60
 {
 	dStrings.Add(TColorString("    <UNDEFINED COMPONENT>"));
@@ -169,17 +169,17 @@ void TCameraControlComponentBase::GetDebugStrings(TArray<TColorString>& dStrings
 
 
 
-
+// Starts with an empty list of focus objects.
 TCamComPrimaryFocusList::TCamComPrimaryFocusList() // FUNCTION: SHH 0x10471ed0
 {
 }
 
-
+// Nothing to release beyond the members.
 TCamComPrimaryFocusList::~TCamComPrimaryFocusList() // FUNCTION: SHH 0x10471f80
 {
 }
 
-
+// Sets up the focus objects and drops those that have no object to look at.
 void TCamComPrimaryFocusList::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10471fe0
 {
 
@@ -191,13 +191,13 @@ void TCamComPrimaryFocusList::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10
 		if (!focus.Init()) { m_dFocusList.Remove(i); }
 	}
 }
-
+// Exposes the list of up to eight focus objects to the editor.
 void TCamComPrimaryFocusList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10472050
 {
 	pScriptDef->Prop_AddGrpList_("Focus Object", m_dFocusList, 8, 0, __FILE__, __LINE__)->SetHelpText("A list of focal objects. If the player is one of the focal objects, it should be 'Focus Object 0'");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Draws nothing of its own in the editor.
 void TCamComPrimaryFocusList::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104720b0
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
@@ -208,16 +208,16 @@ void TCamComPrimaryFocusList::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dLi
 
 
 
-
-
+// Reads or writes the list of focus objects. The current length of the list is also the reading limit, so an
+// empty list takes only the first entry from text data and none from binary data.
 void TCamComPrimaryFocusList::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104720d0
 {
 	formatter.XML_ElementList("FocusList", m_dFocusList, m_dFocusList.Length());
 }
 
-
-
-
+// Aims the camera at the centre of a sphere that encloses all active focus objects. The sphere starts around
+// the first object and grows only for the others that it does not enclose yet. Leaves the camera alone when the
+// first object is inactive.
 void TCamComPrimaryFocusList::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10472120
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_PRIMARYFOCUSLIST_MODIFYCAMERADATA");
 	TVector primary;
@@ -264,13 +264,13 @@ void TCamComPrimaryFocusList::ModifyCameraData(TCamData& modified, TControlInput
 
 
 
-
+// Returns the point of the first focus object, or null when the list is empty.
 TObjectPoint* TCamComPrimaryFocusList::GetPrimaryFocusPoint() // FUNCTION: SHH 0x10472600
 {
 	return m_dFocusList.Length() > 0 ? &m_dFocusList[0].m_point : 0;
 }
 
-
+// Adds one line per focus object to the camera debug text.
 void TCamComPrimaryFocusList::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10472640
 {
 
@@ -284,7 +284,7 @@ void TCamComPrimaryFocusList::GetDebugStrings(TArray<TColorString>& dStrings) //
 }
 
 
-
+// Draws the combined focus sphere in cyan and a yellow sphere around each focus object.
 void TCamComPrimaryFocusList::RenderCameraDebug() // FUNCTION: SHH 0x104727c0
 {
 
@@ -301,7 +301,7 @@ void TCamComPrimaryFocusList::RenderCameraDebug() // FUNCTION: SHH 0x104727c0
 
 
 
-
+// Defaults to the "Point" preset, which films from the camera object itself, without a helper object.
 TCamComPositioning::TCamComPositioning() // FUNCTION: SHH 0x10472930
 {
     m_type = 1; // Point preset.
@@ -309,18 +309,18 @@ TCamComPositioning::TCamComPositioning() // FUNCTION: SHH 0x10472930
     m_keyTime = 0.0f;
 }
 
-
+// Nothing to release beyond the members.
 TCamComPositioning::~TCamComPositioning() // FUNCTION: SHH 0x104729f0
 {
 }
 
-
+// Exposes the positioning type and the helper object that steers the camera along a rail.
 void TCamComPositioning::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10472a10
 {	pScriptDef->Prop_AddDrp("Type", m_type, 0, g_pPresetDesc, 9)->SetHelpText("Positioning Type. Anything with 'Tracking' will adjust view vector to look at focal object(s) that were defined with a 'Focus Primary' list");
 	pScriptDef->Prop_AddInstPtr("Helper Object", m_helper, 0)->SetHelpText("Set this to a *keyframed* ICameraControlHelper to control rail positioning. The closest ICameraControlHelper keyframe to the player dictates the camera position along the rail. Both must have the same number of keyframes.");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Draws a magenta link from the camera to its helper object in the editor.
 void TCamComPositioning::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10472a80
 {
     if (m_helper && pOwner)
@@ -333,8 +333,8 @@ void TCamComPositioning::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, I
 
 
 
-
-
+// Reads or writes the positioning type by its name. The helper object is not stored. An unknown name leaves the
+// type as it was.
 void TCamComPositioning::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10472c00
 {
 
@@ -360,7 +360,7 @@ void TCamComPositioning::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNC
 	}
 }
 
-
+// Places the camera by its type: at a fixed point, one unit from the focus, or along a keyframed rail.
 void TCamComPositioning::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10472d20
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_POSITIONING_MODIFYCAMERADATA");
 
@@ -436,7 +436,7 @@ void TCamComPositioning::ModifyCameraData(TCamData& modified, TControlInput& inp
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
+// Adds the positioning type to the debug text, with the rail time or a yaw and pitch in degrees.
 void TCamComPositioning::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473320
 {
 
@@ -479,7 +479,7 @@ void TCamComPositioning::GetDebugStrings(TArray<TColorString>& dStrings) // FUNC
 
 
 
-
+// Defaults to a distance between 100 and 200 units.
 TCamComConstrainDistance::TCamComConstrainDistance() // FUNCTION: SHH 0x104737b0
 {
     m_min = 100.0f;
@@ -487,19 +487,19 @@ TCamComConstrainDistance::TCamComConstrainDistance() // FUNCTION: SHH 0x104737b0
     m_bUseRanged = false;
 }
 
-
+// Nothing to release beyond the members.
 TCamComConstrainDistance::~TCamComConstrainDistance() // FUNCTION: SHH 0x10473800
 {
 }
 
-
+// Exposes the smallest and largest distance between the camera and its focus.
 void TCamComConstrainDistance::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10473820
 {
 	pScriptDef->Prop_AddFlt("Minimum Distance", m_min, 0, -1.0e38f, 1.0e38f)->SetHelpText("The minimum distance between the primary focal point and the camera position");
 	pScriptDef->Prop_AddFlt("Maximum Distance", m_max, 0, -1.0e38f, 1.0e38f)->SetHelpText("The maximum distance between the primary focal point and the camera position");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Has no extra editor drawing; the distance limits are not shown.
 void TCamComConstrainDistance::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104738b0
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
@@ -510,7 +510,7 @@ void TCamComConstrainDistance::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
 
 
 
-
+// Reads or writes the distance limits.
 void TCamComConstrainDistance::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104738d0
 {
 	formatter.XML_Attr("MinimumDistance", m_min);
@@ -518,8 +518,8 @@ void TCamComConstrainDistance::XML_Serialize(TXMLPropertyFormatter& formatter) /
 }
 
 
-
-
+// Moves the camera along its line of sight so that its distance to the focus stays within the limits. A
+// one-time path that borrows the view direction of the "ranged" camera exists, but nothing switches it on.
 void TCamComConstrainDistance::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10473910
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONSTRAINDISTANCE_MODIFYCAMERADATA");
@@ -548,7 +548,7 @@ void TCamComConstrainDistance::ModifyCameraData(TCamData& modified, TControlInpu
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
+// Adds the distance limits to the camera debug text.
 void TCamComConstrainDistance::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473af0
 {
 
@@ -561,24 +561,24 @@ void TCamComConstrainDistance::GetDebugStrings(TArray<TColorString>& dStrings) /
 
 
 
-
+// Starts without a helper object, so the position is not limited.
 TCamComConstrainPosition::TCamComConstrainPosition() // FUNCTION: SHH 0x10473c20
 {
 	m_helper = static_cast<ICameraControlHelper*>(0);
 }
 
-
+// Nothing to release beyond the members.
 TCamComConstrainPosition::~TCamComConstrainPosition() // FUNCTION: SHH 0x10473cc0
 {
 }
 
-
+// Exposes the helper object whose bounding shape limits the camera position.
 void TCamComConstrainPosition::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10473ce0
 {
 	pScriptDef->Prop_AddInstPtr("Helper Object", m_helper, 0)->SetHelpText("Set this to a ICameraControlHelper to use it's bound data as a position constraint");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Draws a magenta link from the camera to the helper object that limits its position.
 void TCamComConstrainPosition::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10473d20
 {
     if (m_helper && pOwner)
@@ -591,13 +591,13 @@ void TCamComConstrainPosition::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
 
 
 
-
+// Stores nothing, so the helper object can only be set in the editor.
 void TCamComConstrainPosition::XML_Serialize(TXMLPropertyFormatter& formatter) {} // FUNCTION: SHH 0x10473ea0
 
 
 
-
-
+// Keeps the camera inside the bounding shape of the helper object. Does nothing without a helper. In a cylinder
+// or sphere, a camera that is already inside gets an undefined position; see THelperBound::ConstrainPoint.
 void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10473eb0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONSTRAINPOSITION_MODIFYCAMERADATA");
@@ -610,7 +610,7 @@ void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInpu
 
 
 
-
+// Adds the helper object's bounds, or NULL when there is none, to the camera debug text.
 void TCamComConstrainPosition::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473f30
 {
 
@@ -622,8 +622,8 @@ void TCamComConstrainPosition::GetDebugStrings(TArray<TColorString>& dStrings) /
 
 
 
-
-
+// Defaults to 45 degrees of pitch and yaw either way, measured from the camera object, and turns the view by
+// moving the focal point rather than the camera.
 TCamComConstrainRotation::TCamComConstrainRotation() // FUNCTION: SHH 0x104740c0
 {
     m_maxPitch = 45.0f;
@@ -632,12 +632,12 @@ TCamComConstrainRotation::TCamComConstrainRotation() // FUNCTION: SHH 0x104740c0
     m_helper = static_cast<ICameraControlHelper*>(0);
 }
 
-
+// Nothing to release beyond the members.
 TCamComConstrainRotation::~TCamComConstrainRotation() // FUNCTION: SHH 0x10474190
 {
 }
 
-
+// Exposes the pitch and yaw limits, what stays fixed while turning, and the helper giving the main axis.
 void TCamComConstrainRotation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104741b0
 {
 	pScriptDef->Prop_AddFlt("Maximum Pitch", m_maxPitch, 0, -1.0e38f, 1.0e38f)->SetHelpText("The maximum number of degrees the pitch can move away from the designated objects' orientation");
@@ -646,7 +646,7 @@ void TCamComConstrainRotation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 	pScriptDef->Prop_AddInstPtr("Helper Object", m_helper, 0)->SetHelpText("Set this to a ICameraControlHelper to use it's orientation as the constraint default axis. If this is not set, this component used the orientation of the actual ICameraCOntrol object");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Draws a magenta link from the camera to the helper object that gives the main axis.
 void TCamComConstrainRotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10474290
 {
     if (m_helper && pOwner)
@@ -659,7 +659,7 @@ void TCamComConstrainRotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
 
 
 
-
+// Reads or writes the pitch and yaw limits and the "keep position fixed" flag, but not the helper object.
 void TCamComConstrainRotation::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10474410
 {
 	formatter.XML_Attr("MaximumPitch", m_maxPitch);
@@ -668,8 +668,8 @@ void TCamComConstrainRotation::XML_Serialize(TXMLPropertyFormatter& formatter) /
 }
 
 
-
-
+// Keeps the view within the pitch and yaw limits around the forward axis of the helper object, or of the camera
+// object without a helper. Moves the focal point or the camera, depending on m_bKeepPositionFixed.
 void TCamComConstrainRotation::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10474460
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONSTRAINROTATION_MODIFYCAMERADATA");
 
@@ -717,7 +717,7 @@ void TCamComConstrainRotation::ModifyCameraData(TCamData& modified, TControlInpu
 
 
 
-
+// Adds the helper object and the pitch and yaw limits to the camera debug text.
 void TCamComConstrainRotation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10474810
 {
 
@@ -732,8 +732,8 @@ void TCamComConstrainRotation::GetDebugStrings(TArray<TColorString>& dStrings) /
 
 
 
-
-
+// Allows a field of view from 5 to 170 degrees by default, with no smoothing. Both smoothed limits start at 45
+// degrees until Init sets them.
 TCamComConstrainFOV::TCamComConstrainFOV() // FUNCTION: SHH 0x104749c0
     : m_MinFOV(5.0f), m_MaxFOV(170.0f), m_SmoothTime(0.0f)
 {
@@ -742,12 +742,12 @@ TCamComConstrainFOV::TCamComConstrainFOV() // FUNCTION: SHH 0x104749c0
     m_min.SetSmoothTime(m_SmoothTime);
     m_max.SetSmoothTime(m_SmoothTime);
 }
-
+// Nothing to release beyond the members.
 TCamComConstrainFOV::~TCamComConstrainFOV() // FUNCTION: SHH 0x10474b30
 {
 }
 
-
+// Exposes the smallest and largest field of view and the time to smooth a change of these limits.
 void TCamComConstrainFOV::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10474b50
 {
     pScriptDef->Prop_AddFlt("Minimum FOV", m_MinFOV, 0, 5.0f, 170.0f)->SetHelpText("The minimum FOV");
@@ -756,7 +756,7 @@ void TCamComConstrainFOV::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 
     Parent::Prop_Serialize(pScriptDef);
 }
-
+// Has no extra editor drawing; the field of view limits are not shown.
 void TCamComConstrainFOV::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10474c20
 {
     Parent::SlayEd_QueryDrawInfo(dList, pOwner);
@@ -767,7 +767,7 @@ void TCamComConstrainFOV::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, 
 
 
 
-
+// Reads or writes the field of view limits and their smoothing time.
 void TCamComConstrainFOV::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10474c40
 {
     formatter.XML_Attr("MinimumFOV", m_MinFOV);
@@ -778,7 +778,7 @@ void TCamComConstrainFOV::XML_Serialize(TXMLPropertyFormatter& formatter) // FUN
 
 
 
-
+// Applies the configured field of view limits at once, without smoothing from the old ones.
 void TCamComConstrainFOV::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10474c90
 {
     Parent::Init(pOwner);
@@ -791,13 +791,13 @@ void TCamComConstrainFOV::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10474c
 
 
 
-
+// Clamps the field of view to the current limits, which glide towards new values after a change.
 void TCamComConstrainFOV::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10474d40
 {
     modified.m_fov = MClamp(modified.m_fov, m_min.GetAndUpdate(modified.m_elapsed), m_max.GetAndUpdate(modified.m_elapsed));
 }
 
-
+// Adds the current, smoothed field of view limits to the camera debug text.
 void TCamComConstrainFOV::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10474e20
 {
 
@@ -806,7 +806,7 @@ void TCamComConstrainFOV::GetDebugStrings(TArray<TColorString>& dStrings) // FUN
     dStrings.Add(TColorString(TempString));
 }
 
-
+// Accepts new field of view limits from a SCRIPT_MESSAGE_SET_FOV message; ignores other messages.
 void TCamComConstrainFOV::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10474f60
 {
     if (!pScriptMessage)
@@ -828,26 +828,26 @@ void TCamComConstrainFOV::ReceiveMessage(int MessageId, TScriptMessage* pScriptM
 
 
 
-
+// Defaults to a yaw and pitch rate of 0.03.
 TCamComControlOrientation::TCamComControlOrientation() // FUNCTION: SHH 0x10474fd0
 {
     m_yawRate = 0.03f;
     m_pitchRate = 0.03f;
 }
 
-
+// Nothing to release beyond the members.
 TCamComControlOrientation::~TCamComControlOrientation() // FUNCTION: SHH 0x10475010
 {
 }
 
-
+// Exposes how strongly the player's input changes the yaw and the pitch.
 void TCamComControlOrientation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10475030
 {
 	pScriptDef->Prop_AddFlt("Yaw Rate", m_yawRate, 0, -1.0e38f, 1.0e38f)->SetHelpText("The rate that the yaw is affected by input");
 	pScriptDef->Prop_AddFlt("Pitch Rate", m_pitchRate, 0, -1.0e38f, 1.0e38f)->SetHelpText("The rate that the pitch is affected by input");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Has no extra editor drawing; the turn rates are not shown.
 void TCamComControlOrientation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104750c0
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
@@ -858,15 +858,15 @@ void TCamComControlOrientation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& d
 
 
 
-
+// Reads or writes the yaw and pitch rates.
 void TCamComControlOrientation::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104750e0
 {	formatter.XML_Attr("YawRate", m_yawRate); formatter.XML_Attr("PitchRate", m_pitchRate);
 }
 
 
-
-
-
+// Lets the player orbit the camera around its focus. The elevation of the camera above or below the focus is
+// limited to about 15 degrees. Pitching also changes the distance a little, because the horizontal part is
+// scaled by the inverse of the expected ratio.
 void TCamComControlOrientation::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10475120
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONTROLORIENTATION_MODIFYCAMERADATA");
 	TVector view = modified.m_pos - modified.m_foc;
@@ -906,7 +906,7 @@ void TCamComControlOrientation::ModifyCameraData(TCamData& modified, TControlInp
 }
 
 
-
+// Adds only the component's title to the camera debug text.
 void TCamComControlOrientation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104753b0
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << CONTROL ORIENTATION >>"));
@@ -933,17 +933,17 @@ void TCamComControlOrientation::GetDebugStrings(TArray<TColorString>& dStrings) 
 
 
 
-
+// Defaults to 90 degrees per second with a limit of 30 degrees to each side, and no return to the centre.
 TCamComControlPivot::TCamComControlPivot() : m_TargetPitch(0.0f), m_TargetYaw(0.0f), m_PitchSmooth(0.0f), m_YawSmooth(0.0f), m_yawRate(90.0f), m_pitchRate(90.0f), m_yawMax(30.0f), m_pitchMax(30.0f), m_yaw(0.0f), m_pitch(0.0f), m_AutoCenter(false) // FUNCTION: SHH 0x10475460
 {
 }
 
-
+// Nothing to release beyond the members.
 TCamComControlPivot::~TCamComControlPivot() // FUNCTION: SHH 0x10475530
 {
 }
 
-
+// Exposes the pivot rates, the largest pivot angles, and whether the view returns to the centre.
 void TCamComControlPivot::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10475550
 {
 	pScriptDef->Prop_AddFlt("Yaw Rate", m_yawRate, 0, 0.0f, 1.0e38f)->SetHelpText("The rate at which the user pivots the camera left and right in degrees per second (Mouse only).");
@@ -953,7 +953,7 @@ void TCamComControlPivot::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 	pScriptDef->Prop_AddBool("Auto Center", m_AutoCenter, 0)->SetHelpText("When TRUE this causes the camera to return to the default view.");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Has no extra editor drawing; the pivot limits are not shown.
 void TCamComControlPivot::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10475670
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
@@ -965,7 +965,7 @@ void TCamComControlPivot::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, 
 
 
 
-
+// Reads or writes the pivot rates, the angle limits and the auto-centre flag.
 void TCamComControlPivot::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10475690
 {
 	formatter.XML_Attr("YawRate", m_yawRate);
@@ -977,7 +977,7 @@ void TCamComControlPivot::XML_Serialize(TXMLPropertyFormatter& formatter) // FUN
 
 
 
-
+// Starts from the centred view whenever the camera is triggered.
 void TCamComControlPivot::Trigger() // FUNCTION: SHH 0x10475710
 {
 	m_yaw = 0.0f;
@@ -988,7 +988,7 @@ void TCamComControlPivot::Trigger() // FUNCTION: SHH 0x10475710
 	m_YawSmooth = 0.0f;
 }
 
-
+// Centres the view at once; the camera data and the reset time are ignored.
 void TCamComControlPivot::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10475780
 {
 	m_yaw = 0.0f;
@@ -999,7 +999,7 @@ void TCamComControlPivot::Reset(TCamData& camData, float resetTime) // FUNCTION:
 	m_YawSmooth = 0.0f;
 }
 
-
+// Lets the player look around from the camera's place, within limits; can drift back to the centre.
 void TCamComControlPivot::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x104757f0
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONTROLPIVOT_MODIFYCAMERADATA");
 
@@ -1035,8 +1035,8 @@ void TCamComControlPivot::ModifyCameraData(TCamData& modified, TControlInput& in
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
-
+// Adds the pivot angles, their limits and the camera object's own angles to the debug text. Also draws small
+// spheres at the camera's focal point and position.
 void TCamComControlPivot::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10475f80
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << CONTROL PIVOT >>"));
@@ -1063,23 +1063,23 @@ void TCamComControlPivot::GetDebugStrings(TArray<TColorString>& dStrings) // FUN
 
 
 
-
+// Defaults to a trace radius of 0, which means a thin line.
 TCamComCollideGeometry::TCamComCollideGeometry() // FUNCTION: SHH 0x10476570
 {
     m_IsColliding = false; m_traceRadius = 0.0f; m_t0to1 = 0.0f;
 }
-
+// Nothing to release beyond the members.
 TCamComCollideGeometry::~TCamComCollideGeometry() // FUNCTION: SHH 0x104765c0
 {
 }
 
-
+// Exposes the radius of the sphere traced from the focus to the camera.
 void TCamComCollideGeometry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104765e0
 {
 	pScriptDef->Prop_AddFlt("Trace Radius", m_traceRadius, 0, -1.0e38f, 1.0e38f)->SetHelpText("The radius of the sphere to trace from focus to position");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Has no extra editor drawing; the trace radius is not shown.
 void TCamComCollideGeometry::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) { TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner); } // FUNCTION: SHH 0x10476640
 
 
@@ -1096,7 +1096,7 @@ void TCamComCollideGeometry::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dLis
 
 
 
-
+// Reads or writes the trace radius.
 void TCamComCollideGeometry::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10476660
 {    formatter.XML_Attr("TraceRadius", m_traceRadius); }
 void TCamComCollideGeometry::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10476690
@@ -1131,7 +1131,7 @@ void TCamComCollideGeometry::ModifyCameraData(TCamData& modified, TControlInput&
 }
 
 
-
+// Adds the trace radius to the debug text, and whether a wall currently blocks the camera.
 void TCamComCollideGeometry::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104767f0
 {
 
@@ -1149,7 +1149,7 @@ void TCamComCollideGeometry::GetDebugStrings(TArray<TColorString>& dStrings) // 
 
 
 
-
+// Defaults to a smoothing factor of 0.15 for the focus, the position and the field of view.
 TCamComSmoothing::TCamComSmoothing() // FUNCTION: SHH 0x10476ae0
 {
 	m_focusSmoothing = 0.15f;
@@ -1157,12 +1157,12 @@ TCamComSmoothing::TCamComSmoothing() // FUNCTION: SHH 0x10476ae0
 	m_fovSmoothing = 0.15f;
 }
 
-
+// Nothing to release beyond the members.
 TCamComSmoothing::~TCamComSmoothing() // FUNCTION: SHH 0x10476b70
 {
 }
 
-
+// Exposes the three smoothing factors; a lower value makes the camera follow more slowly.
 void TCamComSmoothing::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10476ba0
 {
 	pScriptDef->Prop_AddFlt("Focus Smoothing", m_focusSmoothing, 0, 0.01f, 1.0f)->SetHelpText("0.0f - 1.0f. The lower the number the more latent and smooth the focal point updates.");
@@ -1170,7 +1170,7 @@ void TCamComSmoothing::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0
 	pScriptDef->Prop_AddFlt("FOV Smoothing", m_fovSmoothing, 0, 0.01f, 1.0f)->SetHelpText("0.0f - 1.0f. The lower the number the more latent and smooth the FOV updates.");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Has no extra editor drawing; the smoothing factors are not shown.
 void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) { TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner); } // FUNCTION: SHH 0x10476c60
 
 
@@ -1181,14 +1181,14 @@ void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICa
 
 
 
-
+// Takes the given camera data as the last frame, the point that smoothing starts from. Ignores the reset time.
 void TCamComSmoothing::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10476c80
 {
     m_lastData = camData;
 }
 
 
-
+// Reads or writes the smoothing factors for the focus, the position and the field of view.
 void TCamComSmoothing::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10476cb0
 {	formatter.XML_Attr("FocusSmoothing", m_focusSmoothing);
 	formatter.XML_Attr("PositionSmoothing", m_positionSmoothing);
@@ -1196,8 +1196,8 @@ void TCamComSmoothing::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTI
 }
 
 
-
-
+// Makes the camera lag behind its target, by moving only part of the way from the last frame's data. The part
+// grows with the frame time, up to half of the way. The first frame after a trigger or reset is not smoothed.
 void TCamComSmoothing::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10476d00
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_SMOOTHING_MODIFYCAMERADATA");
 	if (!bFirstTime)
@@ -1216,7 +1216,7 @@ void TCamComSmoothing::ModifyCameraData(TCamData& modified, TControlInput& input
 
 
 
-
+// Adds the three smoothing factors to the camera debug text.
 void TCamComSmoothing::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10476fa0
 {
 
@@ -1229,7 +1229,7 @@ void TCamComSmoothing::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTI
 
 
 
-
+// Defaults to filling 70% of the screen, sharing the work equally between distance and field of view.
 TCamComFraming::TCamComFraming() // FUNCTION: SHH 0x104770e0
 {
 
@@ -1238,12 +1238,12 @@ TCamComFraming::TCamComFraming() // FUNCTION: SHH 0x104770e0
 	m_distVsFov = 0.5f;
 	m_defaultFov = 45.0f;
 }
-
+// Nothing to release; the focus list belongs to another component.
 TCamComFraming::~TCamComFraming() // FUNCTION: SHH 0x10477140
 {
 }
 
-
+// Finds the "Focus Primary" component of the same camera, and asserts when there is none.
 void TCamComFraming::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10477160
 {	TCameraControlComponentBase::Init(pOwner);
 	TArray<TCameraControlComponentBase*> dList;
@@ -1252,7 +1252,7 @@ void TCamComFraming::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10477160
 }
 
 
-
+// Exposes the frame size, the default field of view, and the balance between distance and field of view.
 void TCamComFraming::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10477270
 {
 	pScriptDef->Prop_AddFlt("Distance vs. FOV", m_distVsFov, 0, 0.0f, 1.0f)->SetHelpText("Ratio to adjust either distance or FOV in order to frame objects. 1.0f = just use distance, 0.0f = just use FOV, in between uses portion of both.");
@@ -1260,7 +1260,7 @@ void TCamComFraming::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1
 	pScriptDef->Prop_AddFlt("Frame Size", m_frameSize, 0, 0.01f, 1.0e38f)->SetHelpText("How large the framing bounds are relative to the screen. 1.0f = full screen (more zoomed in), 0.5f = half screen (more zoomed out)");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Has no extra editor drawing; the frame size is not shown.
 void TCamComFraming::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10477340
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
@@ -1271,7 +1271,7 @@ void TCamComFraming::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICame
 
 
 
-
+// Reads or writes the frame size, the default field of view, and the distance to field of view ratio.
 void TCamComFraming::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10477360
 {
 	formatter.XML_Attr("DistanceVsFOV", m_distVsFov);
@@ -1279,8 +1279,8 @@ void TCamComFraming::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION
 	formatter.XML_Attr("FrameSize", m_frameSize);
 }
 
-
-
+// Turns the camera sideways to centre the active focus objects, then changes its distance and field of view so
+// that their bounding sphere fills the wanted part of the screen.
 void TCamComFraming::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x104773b0
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_FRAMING_MODIFYCAMERADATA");
 	float minAngle = 0.0f;
@@ -1337,7 +1337,7 @@ void TCamComFraming::ModifyCameraData(TCamData& modified, TControlInput& input, 
 }
 
 
-
+// Adds the frame size, the default field of view and the distance ratio to the camera debug text.
 void TCamComFraming::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10477860
 {
 
@@ -1349,22 +1349,22 @@ void TCamComFraming::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION
 
 
 
-
+// Starts with an empty list of blenders.
 TCamComBlending::TCamComBlending() // FUNCTION: SHH 0x104779a0
 {
 }
 
-
+// Nothing to release beyond the members.
 TCamComBlending::~TCamComBlending() // FUNCTION: SHH 0x10477a00
 {
 }
 
-
+// Exposes the list of up to eight blenders, which describe transitions to and from this camera.
 void TCamComBlending::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10477a60
 {	pScriptDef->Prop_AddGrpList_("Blenders", m_dBlenderList, 8, 0, __FILE__, __LINE__)->SetHelpText("A list of blenders that effect universal or single camera specific ways of blending between cameras.");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Has no extra editor drawing; the blenders are not shown.
 void TCamComBlending::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10477ac0
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
@@ -1378,7 +1378,7 @@ void TCamComBlending::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICam
 
 
 
-
+// Reads or writes the list of blenders, at most six, although the editor allows eight.
 void TCamComBlending::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10477ae0
 {
 	enum { MAX_CAMERA_BLENDERS = 6 };
@@ -1388,20 +1388,20 @@ void TCamComBlending::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTIO
 	formatter.XML_ElementList("BlenderList", m_dBlenderList, MAX_CAMERA_BLENDERS);
 }
 
-
+// Leaves the camera data unchanged; blending only matters when the camera is switched.
 void TCamComBlending::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10477b30
 {
 }
 
-
+// Adds only the component's title to the camera debug text.
 void TCamComBlending::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10477b40
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << BLENDING >>"));
 }
 
 
-
-
+// Looks for the blender that best suits the change from one camera to another. Updates bestScore and
+// bestBlender only when a blender scores at least as high, so a later one wins a tie.
 void TCamComBlending::FindBestBlender(ICameraControl* from, ICameraControl* to, int& bestScore, TCameraControlBlenderData** bestBlender) // FUNCTION: SHH 0x10477bf0
 {
 	for (int i = 0, nBlenders = m_dBlenderList.Length(); i < nBlenders; ++i)
@@ -1418,7 +1418,7 @@ void TCamComBlending::FindBestBlender(ICameraControl* from, ICameraControl* to, 
 
 
 
-
+// Defaults to looking up to 30 degrees ahead when the focus object moves faster than 20 units per second.
 TCamComLookAhead::TCamComLookAhead() // FUNCTION: SHH 0x10477c80
 {
 	m_lookAngle = 30.0f;
@@ -1428,12 +1428,12 @@ TCamComLookAhead::TCamComLookAhead() // FUNCTION: SHH 0x10477c80
 	m_minPlayerVelocity = 20.0f;
 }
 
-
+// Nothing to release; the focus point belongs to the focus list component.
 TCamComLookAhead::~TCamComLookAhead() // FUNCTION: SHH 0x10477cf0
 {
 }
 
-
+// Takes the first focus point of the camera's "Focus Primary" component; asserts when there is none.
 void TCamComLookAhead::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10477d10
 {	TCameraControlComponentBase::Init(pOwner);
 	TArray<TCameraControlComponentBase*> dList;
@@ -1445,14 +1445,14 @@ void TCamComLookAhead::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10477d10
 }
 
 
-
+// Exposes the look-ahead angle and the speed below which the look-ahead stops changing.
 void TCamComLookAhead::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10477e20
 {
 	pScriptDef->Prop_AddFlt("Look Angle", m_lookAngle, 0, 0.0f, 1.0e38f)->SetHelpText("Number of degrees to look ahead of focal object (usually player) when facing fully left or right.");
 	pScriptDef->Prop_AddFlt("Min Player Velocity", m_minPlayerVelocity, 0, 0.0f, 1.0e38f)->SetHelpText("The minimum velocity (units moved per second) the player must have to continue interpolation. If the player is moving slower than this the look ahead will stop interpolating. A value of zero means interpolation is always active.");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Has no extra editor drawing; the look-ahead angle is not shown.
 void TCamComLookAhead::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10477eb0
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
@@ -1463,21 +1463,21 @@ void TCamComLookAhead::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICa
 
 
 
-
+// Reads or writes the look-ahead angle; the minimum speed is not stored.
 void TCamComLookAhead::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10477ed0
 {
     formatter.XML_Attr("LookAngle", m_lookAngle);
 }
 
 
-
+// Drops the current look-ahead, so the view starts centred on the focus object again.
 void TCamComLookAhead::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10477f00
 {
     m_accel = 0.0f;
     m_relDot = 0.0f;
 }
 
-
+// Shifts the focal point to the side the focus object faces; the target only changes while it moves.
 void TCamComLookAhead::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10477f30
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_LOOKAHEAD_MODIFYCAMERADATA");
 
@@ -1522,7 +1522,7 @@ void TCamComLookAhead::ModifyCameraData(TCamData& modified, TControlInput& input
 
 
 
-
+// Adds the look-ahead angle and the minimum speed to the camera debug text.
 void TCamComLookAhead::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104782f0
 {
 
@@ -1534,18 +1534,18 @@ void TCamComLookAhead::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTI
 
 
 
-
+// Starts with a default focus, which is the player.
 TCamComFirstPerson::TCamComFirstPerson() // FUNCTION: SHH 0x10478420
 {
 }
 
 
-
+// Nothing to release beyond the members.
 TCamComFirstPerson::~TCamComFirstPerson() // FUNCTION: SHH 0x10478480
 {
 }
 
-
+// Looks up the focus object that the camera looks out from.
 void TCamComFirstPerson::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x104784b0
 {
     TCameraControlComponentBase::Init(pOwner);
@@ -1553,13 +1553,13 @@ void TCamComFirstPerson::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x104784b
 }
 
 
-
+// Exposes the focus object that the camera looks out from.
 void TCamComFirstPerson::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104784e0
 {
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 	pScriptDef->Prop_AddGrp_("Focus Object", m_Focus, 0, __FILE__, __LINE__)->SetHelpText("A focal object.");
 }
-
+// Has no extra editor drawing; the focus object is not shown.
 void TCamComFirstPerson::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10478580
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
@@ -1570,19 +1570,19 @@ void TCamComFirstPerson::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, I
 
 
 
-
+// Reads or writes the focus object.
 void TCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104785a0
 {
     formatter.XML_Element("Focus", m_Focus, 0, "id");
 }
 
 
-
+// Does nothing; the view keeps no state between frames.
 void TCamComFirstPerson::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x104785e0
 {
 }
 
-
+// Puts the camera at the focus point, looking the way the focus object faces.
 void TCamComFirstPerson::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x104785f0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_FIRSTPERSON_MODIFYCAMERADATA");
@@ -1597,7 +1597,7 @@ void TCamComFirstPerson::ModifyCameraData(TCamData& modified, TControlInput& inp
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Fades the focus object out in 0.4 seconds if it is a character, and keeps it faded.
 void TCamComFirstPerson::Trigger() // FUNCTION: SHH 0x104786c0
 {
 	IObject* pObject = m_Focus.m_point.GetObject();
@@ -1608,7 +1608,7 @@ void TCamComFirstPerson::Trigger() // FUNCTION: SHH 0x104786c0
 	}
 }
 
-
+// Fades the focus object back in over 0.8 seconds if it is a character.
 void TCamComFirstPerson::UnTrigger() // FUNCTION: SHH 0x10478740
 {
 	IObject* pObject = m_Focus.m_point.GetObject();
@@ -1621,7 +1621,7 @@ void TCamComFirstPerson::UnTrigger() // FUNCTION: SHH 0x10478740
 
 
 
-
+// Adds only the component's title to the camera debug text.
 void TCamComFirstPerson::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104787c0
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << FIRST PERSON >>"));
@@ -1635,7 +1635,7 @@ void TCamComFirstPerson::GetDebugStrings(TArray<TColorString>& dStrings) // FUNC
 
 
 
-
+// Starts at the origin, looking along the Z axis with a 45 degree field of view and no roll.
 TCamData::TCamData() // FUNCTION: SHH 0x10478870
 {
 	m_pos.Zero();
@@ -1644,7 +1644,7 @@ TCamData::TCamData() // FUNCTION: SHH 0x10478870
 	m_fov = 45.0f;
 }
 
-
+// Formats the position, focal point, distance and field of view for the debug display.
 TString TCamData::GetDebugString() // FUNCTION: SHH 0x104789d0
 {	return TString("POS:<%.2f %.2f %.2f>  FOC:<%.2f %.2f %.2f>  Dist:%.2f  FOV:%.2f", m_pos.x, m_pos.y, m_pos.z, m_foc.x, m_foc.y, m_foc.z, (m_pos - m_foc).Length(), m_fov);
 }
@@ -1655,14 +1655,14 @@ TString TCamData::GetDebugString() // FUNCTION: SHH 0x104789d0
 
 
 
-
+// Starts as a zero vector.
 TPropVector::TPropVector() // FUNCTION: SHH 0x10478b20
 	: m_v(0.0f, 0.0f, 0.0f)
 {
 }
 
 
-
+// Exposes the three components of the vector: right, up and front.
 void TPropVector::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10478b60
 {
 	pScriptDef->Prop_AddFlt("X", m_v.x, 0, -1.0e38f, 1.0e38f)->SetHelpText("The X component (left (-x) to right (+x))");
@@ -1671,7 +1671,7 @@ void TPropVector::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1047
 }
 
 
-
+// Formats the three components for the debug display.
 TString TPropVector::GetDebugString() // FUNCTION: SHH 0x10478c20
 {
 	return TString("<X:%.2f Y:%.2f Z:%.2f>", m_v.x, m_v.y, m_v.z);
@@ -1689,7 +1689,7 @@ TString TPropVector::GetDebugString() // FUNCTION: SHH 0x10478c20
 
 
 
-
+// Defaults to the player, with an offset relative to the object.
 TObjectPoint::TObjectPoint() // FUNCTION: SHH 0x10478c90
 {	m_bUsePlayer = true;
 	m_pObject = static_cast<IObject*>(0);
@@ -1701,7 +1701,7 @@ TObjectPoint::TObjectPoint() // FUNCTION: SHH 0x10478c90
 
 
 
-
+// Exposes the choice between the player and another object, and an offset in object or world space.
 void TObjectPoint::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10478e10
 {
 	pScriptDef->Prop_AddBool("Use Player?", m_bUsePlayer, 0)->SetHelpText("Set the player as the object. Either this or 'object' must be set.");
@@ -1711,8 +1711,8 @@ void TObjectPoint::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104
 }
 
 
-
-
+// Reads or writes the player flag, the offset and the offset type, which is stored by name. An object other
+// than the player is not stored.
 void TObjectPoint::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10478f20
 {
 	formatter.XML_Attr("UsePlayer", m_bUsePlayer);
@@ -1742,7 +1742,7 @@ void TObjectPoint::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: 
 }
 
 
-
+// Resolves the object to the player if wanted, and remembers its id. Returns false when no object is set.
 bool TObjectPoint::Init() // FUNCTION: SHH 0x10479060
 {
 	if (m_bUsePlayer)
@@ -1754,8 +1754,8 @@ bool TObjectPoint::Init() // FUNCTION: SHH 0x10479060
 	return m_objId != 0;
 }
 
-
-
+// Replaces a player spawn point with the player that it spawned, so that the camera follows the character and
+// not the spawn point.
 void TObjectPoint::InitObjects() // FUNCTION: SHH 0x10479110
 {
 	IObject* pObject = GetObject();
@@ -1768,7 +1768,7 @@ void TObjectPoint::InitObjects() // FUNCTION: SHH 0x10479110
 	}
 }
 
-
+// Recalculates the point and its bounding radius. Returns false if the object is missing or ghosted.
 bool TObjectPoint::Update() // FUNCTION: SHH 0x104791c0
 {
 	if (!m_bInitializedObjects)
@@ -1830,7 +1830,7 @@ bool TObjectPoint::Update() // FUNCTION: SHH 0x104791c0
 
 
 
-
+// Describes the object, the offset type and the offset for the debug display.
 TString TObjectPoint::GetDebugString() // FUNCTION: SHH 0x10479410
 {
 
@@ -1842,7 +1842,7 @@ TString TObjectPoint::GetDebugString() // FUNCTION: SHH 0x10479410
 }
 
 
-
+// Returns the player or the object with the remembered id, which can be null.
 IObject* TObjectPoint::GetObject() // FUNCTION: SHH 0x10479550
 {
 	return m_bUsePlayer ? TGO::GetPlayer() : TGO::GetObject(m_objId, false);
@@ -1853,7 +1853,7 @@ IObject* TObjectPoint::GetObject() // FUNCTION: SHH 0x10479550
 
 
 
-
+// Starts inactive, with no distance limits.
 TPrimaryFocus::TPrimaryFocus() // FUNCTION: SHH 0x10479590
 {
 	m_bActive = false;
@@ -1861,8 +1861,8 @@ TPrimaryFocus::TPrimaryFocus() // FUNCTION: SHH 0x10479590
 	m_clampDistance = 0.0f;
 }
 
-
-
+// Exposes the focal point, and the distances from the first focus object at which this one is dropped or held
+// back. A distance of 0 turns the limit off.
 void TPrimaryFocus::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104795d0
 {
 	pScriptDef->Prop_AddGrp_("Focal Point", m_point, 0, __FILE__, __LINE__);
@@ -1873,7 +1873,7 @@ void TPrimaryFocus::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10
 
 
 
-
+// Reads or writes the focal point and its reject and clamp distances.
 void TPrimaryFocus::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104796c0
 {
 	formatter.XML_Element("FocalPoint", m_point, 0, "id");
@@ -1882,14 +1882,14 @@ void TPrimaryFocus::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION:
 }
 
 
-
+// Looks up the object to focus on. Returns false when there is none.
 bool TPrimaryFocus::Init() // FUNCTION: SHH 0x10479710
 {
     return m_point.Init();
 }
 
-
-
+// Updates the focal point and holds it within the clamp distance of the given centre. Turns the focus inactive
+// beyond the reject distance plus 10%. Pass null as the centre to skip both limits.
 void TPrimaryFocus::Update(TVector* center) // FUNCTION: SHH 0x10479730
 {	m_bActive = m_point.Update();
 	if (m_bActive)
@@ -1918,7 +1918,7 @@ void TPrimaryFocus::Update(TVector* center) // FUNCTION: SHH 0x10479730
 
 
 
-
+// Describes the focus for the debug display; an X marks an active one.
 TString TPrimaryFocus::GetDebugString() // FUNCTION: SHH 0x10479910
 {
     return TString("%s Reject:%.2f Clamp:%.2f <%s>", m_bActive ? "[X]" : "[ ]", m_rejectDistance, m_clampDistance, *m_point.GetDebugString());
@@ -1950,7 +1950,7 @@ const char* g_pDescBlendDir[4] = { "In", "Out", "In and Out", 0 };
 const char* g_pDescFullscreenEffectType[6] = { "None", "Cross Fade", "Wipe", "Blur", "Radial Blur", 0 };
 // GLOBAL: SHH 0x118e4b20
 const char* g_pDescWipeDirection[5] = { "Left to Right", "Right to Left", "Top to Bottom", "Bottom to Top", 0 };
-
+// Defaults to a single point, with sizes ready for the other shapes.
 THelperBound::THelperBound() // FUNCTION: SHH 0x104799e0
 {
 	m_radius = 16.0f;
@@ -1960,12 +1960,12 @@ THelperBound::THelperBound() // FUNCTION: SHH 0x104799e0
 	m_type = HB_POINT;
 	m_pOwner = 0;
 }
-
+// Remembers the object whose position and orientation the shape follows.
 void THelperBound::Init(IObject* pOwner) // FUNCTION: SHH 0x10479a50
 {
     m_pOwner = pOwner;
 }
-
+// Exposes the shape type and its radius, height, width and length.
 void THelperBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10479a70
 {
 	pScriptDef->Prop_AddFlt("Radius", m_radius, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
@@ -1974,7 +1974,7 @@ void THelperBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104
 	pScriptDef->Prop_AddFlt("Length", m_length, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
 	pScriptDef->Prop_AddDrp("Bound Type", reinterpret_cast<unsigned int&>(m_type), 0, g_pDescBounds, 5)->SetHelpText("Determines what geometry to use as the bounding area.")->nSlayEdPropType = 2;
 }
-
+// Draws the shape in the editor, with a default filter when flags is 0. A point draws nothing.
 void THelperBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int flags) // FUNCTION: SHH 0x10479b80
 {
 	unsigned int f = flags;
@@ -2013,7 +2013,7 @@ void THelperBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigne
 	}
 	}
 }
-
+// Tests a point relative to the shape's origin; always false for the point and plane shapes.
 bool THelperBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1047a1c0
 {
 	switch (m_type)
@@ -2044,9 +2044,9 @@ bool THelperBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1047
 
 
 
-
-
-
+// Moves a world position to the nearest place inside the owner's shape: point, cylinder, sphere, box or plane.
+// The foc argument is not used. For a position that is already within the radius of a cylinder or sphere, the
+// result is not set, so pos receives undefined values (only the height is valid for a cylinder).
 void THelperBound::ConstrainPoint(TVector& pos, TVector* foc) // FUNCTION: SHH 0x1047a3a0
 {	const TMatrix4& mat = m_pOwner->Mtx_GetWorld();
 	TVector newPos;
@@ -2109,11 +2109,11 @@ void THelperBound::ConstrainPoint(TVector& pos, TVector* foc) // FUNCTION: SHH 0
 	}
 	}
 	pos = newPos; }
-
+// Describes the shape and its sizes for the debug display.
 TString THelperBound::GetDebugString() // FUNCTION: SHH 0x1047ad60
 {	return TString("'%s' Rad:%.2f Height:%.2f Wid:%.2f Len:%.2f", g_pDescBounds[m_type], m_radius, m_height, m_width, m_length);
 }
-
+// Starts with no movement, rotation or zoom, and no mouse.
 TControlInput::TControlInput() // FUNCTION: SHH 0x1047ade0
 {
 	m_bUsingMouse = false;
@@ -2122,7 +2122,7 @@ TControlInput::TControlInput() // FUNCTION: SHH 0x1047ade0
 	m_fovZoom.Set(0.0f, 0.0f);
 }
 
-
+// Moves the input values towards another set; t runs from 0 (keep) to 1 (take the other set).
 void TControlInput::Interpolate(TControlInput& to, float t) // FUNCTION: SHH 0x1047ae80
 {
     TVector moveInput = m_moveInput * (1.0 - t) + to.m_moveInput * t;
@@ -2130,7 +2130,7 @@ void TControlInput::Interpolate(TControlInput& to, float t) // FUNCTION: SHH 0x1
     m_rotInput = TGO::InterpolateArbitrary(m_rotInput, to.m_rotInput, t);
     m_fovZoom = TGO::InterpolateArbitrary(m_fovZoom, to.m_fovZoom, t);
 }
-
+// Reads the camera input and moves towards it by the factor smooth, which is not actually clamped.
 void TControlInput::GetInput(float smooth) // FUNCTION: SHH 0x1047af70
 {
 	TControlInput input;
@@ -2144,14 +2144,14 @@ void TControlInput::GetInput(float smooth) // FUNCTION: SHH 0x1047af70
 
 
 
-
+// Starts without a camera and at full weight.
 TActiveCameraControl::TActiveCameraControl() // FUNCTION: SHH 0x1047b040
 {
     m_weight = 1.0f;
     m_camera = 0;
 }
 
-
+// Wraps the given camera at full weight.
 TActiveCameraControl::TActiveCameraControl(ICameraControl* pCamera) // FUNCTION: SHH 0x1047b080
 {
     m_weight = 1.0f;
@@ -2163,7 +2163,7 @@ TActiveCameraControl::TActiveCameraControl(ICameraControl* pCamera) // FUNCTION:
 
 
 
-
+// Advances the blend, and ends it when its duration is over or when it has no interpolation.
 void TCameraControlBlender::Tick(float elapsed) // FUNCTION: SHH 0x1047b0c0
 {	m_elapsed += elapsed;
 	if (m_elapsed > m_time.GetDuration() || m_time.GetType() == ITP_NONE) m_bActive = false;
@@ -2175,8 +2175,8 @@ void TCameraControlBlender::Tick(float elapsed) // FUNCTION: SHH 0x1047b0c0
 
 
 
-
-
+// Starts a blend between two cameras. If another blend is still running, the new one starts from the current
+// camera data instead of the old camera, to avoid a jump.
 void TCameraControlBlender::Set(TInterpTime& time, ICameraControl* from, ICameraControl* to, TCamData& current) // FUNCTION: SHH 0x1047b130
 {	m_bCacheActive = m_bActive && m_elapsed != 0.0;
 	if (m_bCacheActive) m_cache = current;
@@ -2192,8 +2192,8 @@ void TCameraControlBlender::Set(TInterpTime& time, ICameraControl* from, ICamera
 
 
 
-
-
+// Writes the camera data for the current moment of the blend. The blend starts from the old camera, or from the
+// cached data when it interrupted another blend.
 void TCameraControlBlender::GetData(TCamData& data) // FUNCTION: SHH 0x1047b200
 {	float t = m_time.Get(m_elapsed);
 	if (m_bCacheActive) m_cache.Interp(m_to->GetCameraData(), t, data);
@@ -2213,7 +2213,7 @@ void TCameraControlBlender::GetData(TCamData& data) // FUNCTION: SHH 0x1047b200
 
 
 
-
+// Defaults to a blend in both directions, for any other camera, without priority.
 inline TCameraControlBlenderData::TCameraControlBlenderData() // FUNCTION: SHH 0x10483f90
 {	m_dir = BLEND_INANDOUT; m_specificCamera = static_cast<ICameraControl*>(0);
 	m_bScoreBoost = false; m_specificCameraName.Empty();
@@ -2228,8 +2228,8 @@ void TCameraControlBlenderData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTI
 
 
 
-
-
+// Reads or writes the blend direction (by name), the interpolation, the screen effect, the priority flag and
+// the name of the specific camera.
 void TCameraControlBlenderData::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1047b3b0
 {	if (formatter.XML_IsReading())
 	{	TString BlendString;
@@ -2257,7 +2257,7 @@ void TCameraControlBlenderData::XML_Serialize(TXMLPropertyFormatter& formatter) 
 
 
 
-
+// Describes the direction, the specific camera and the interpolation for the debug display.
 TString TCameraControlBlenderData::GetDebugString() // FUNCTION: SHH 0x1047b520
 {
 
@@ -2268,7 +2268,7 @@ TString TCameraControlBlenderData::GetDebugString() // FUNCTION: SHH 0x1047b520
 
 }
 
-
+// Rates this blend for a camera switch: higher is better, and -1 normally means it does not apply.
 int TCameraControlBlenderData::ScoreBlender(ICameraControl* owner, ICameraControl* from, ICameraControl* to) // FUNCTION: SHH 0x1047b5d0
 {
 	int score = -1;
@@ -2313,8 +2313,8 @@ int TCameraControlBlenderData::ScoreBlender(ICameraControl* owner, ICameraContro
 
 
 
-
-
+// Turns the effect off when its duration is over. As TFullscreenEffectData::Toggle always returns false, no
+// effect ever becomes active, and this does nothing.
 void TFullscreenEffect::Tick(float elapsed) // FUNCTION: SHH 0x1047b780
 {
 	if (m_bActive)
@@ -2328,8 +2328,8 @@ void TFullscreenEffect::Tick(float elapsed) // FUNCTION: SHH 0x1047b780
 	}
 }
 
-
-
+// Ends the old effect and starts a new one. Toggle is a stub that returns false, so the effect never becomes
+// active.
 void TFullscreenEffect::Set(TFullscreenEffectData& effect) // FUNCTION: SHH 0x1047b7e0
 {
 	m_data.Toggle(false);
@@ -2362,7 +2362,7 @@ void TFullscreenEffect::Set(TFullscreenEffectData& effect) // FUNCTION: SHH 0x10
 
 
 
-
+// Exposes the effect type, the wipe direction and the effect name. The effects themselves are not implemented.
 void TFullscreenEffectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1047b860
 {
 	pScriptDef->Prop_AddDrp("Type", reinterpret_cast<unsigned int&>(m_type), 0, g_pDescFullscreenEffectType, 5)->SetHelpText("The type of effect to use");
@@ -2371,8 +2371,8 @@ void TFullscreenEffectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: 
 }
 
 
-
-
+// Reads or writes the effect type and the wipe direction, both by name, and the effect name. Unknown names
+// leave the current value.
 void TFullscreenEffectData::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1047b900
 {
 	if (formatter.XML_IsReading())
@@ -2416,8 +2416,8 @@ void TFullscreenEffectData::XML_Serialize(TXMLPropertyFormatter& formatter) // F
 
 
 
-
-
+// Would switch the screen effect on or off, but is not implemented: it does nothing and always returns false,
+// which callers take as "no effect is running".
 bool TFullscreenEffectData::Toggle(bool bOn) // FUNCTION: SHH 0x1047bb10
 {
     bool bResult = false;
@@ -2471,19 +2471,19 @@ bool TFullscreenEffectData::Toggle(bool bOn) // FUNCTION: SHH 0x1047bb10
 
 
 
-
+// Starts without a component (type 0, "None").
 TCameraControlComponentController::TCameraControlComponentController() // FUNCTION: SHH 0x1047bb30
 {
 	ICameraControlManager::GetCameraControlManager()->SetTrait(0, *this);
 }
 
-
+// Copies the other controller's component, so that both own their own copy.
 TCameraControlComponentController::TCameraControlComponentController(const TCameraControlComponentController& aController) // FUNCTION: SHH 0x1047bba0
 {
 	*this = aController;
 }
 
-
+// Destroys the component through the camera manager; if the manager is gone, only drops the pointer.
 TCameraControlComponentController::~TCameraControlComponentController() // FUNCTION: SHH 0x1047bc00
 {
 	if (ICameraControlManager::GetCameraControlManager())
@@ -2496,7 +2496,7 @@ TCameraControlComponentController::~TCameraControlComponentController() // FUNCT
 		m_pData = 0;
 	}
 }
-
+// Copies the other controller's component into this one. An empty source changes nothing.
 TCameraControlComponentController& TCameraControlComponentController::operator=(const TCameraControlComponentController& aController) // FUNCTION: SHH 0x1047bc80
 {
 	if (aController.GetData())
@@ -2507,7 +2507,7 @@ TCameraControlComponentController& TCameraControlComponentController::operator=(
 }
 
 
-
+// Lets the editor choose the type of component and edit the settings of the chosen one.
 void TCameraControlComponentController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1047bce0
 {
 	pScriptDef->Prop_Controller_Begin_("Component", reinterpret_cast<TControllerInterface<int, void>&>(*this), 0, __FILE__, __LINE__);
@@ -2515,7 +2515,7 @@ void TCameraControlComponentController::Prop_Serialize(TScriptDef* pScriptDef) /
 	pScriptDef->Prop_Controller_End();
 }
 
-
+// Stores a component and its type id, without freeing the component that was there before.
 void TCameraControlComponentController::SetData(unsigned int Trait, TCameraControlComponentBase* pInfo) // FUNCTION: SHH 0x1047bd50
 {
 
@@ -2527,8 +2527,8 @@ void TCameraControlComponentController::SetData(unsigned int Trait, TCameraContr
 
 
 
-
-
+// Blends the position and rotation of From towards To by t, and writes the result to To. Returns true when the
+// two rotations nearly match and this step moved the position by less than 0.02 units.
 bool TCameraUtility::InterpolateCameraMatrix(float t, const TMatrix4& From, TMatrix4& To) // FUNCTION: SHH 0x1047bd70
 {
 
@@ -2547,8 +2547,8 @@ bool TCameraUtility::InterpolateCameraMatrix(float t, const TMatrix4& From, TMat
 	return bSettled;
 }
 
-
-
+// Sets the opacity of an object and of the objects linked to it. During a cutscene the opacity is always 1,
+// whatever value is asked for.
 void TCameraUtility::Set_FadeOpacity(IObject* pObject, float opacity, float elapsed) // FUNCTION: SHH 0x1047c080
 {
     static TArray<IObject*> s_dFadedObjects;
@@ -2561,8 +2561,8 @@ void TCameraUtility::Set_FadeOpacity(IObject* pObject, float opacity, float elap
 
 
 
-
-
+// Fades an object that blocks the camera towards the given opacity, at a rate of 4 per second. Remembers it, so
+// that ManageFadingObjects can fade it back in.
 void TCameraUtility::AddFadingObject(float elapsed, IObject* pObject, float opacity) // FUNCTION: SHH 0x1047c130
 {
     int objId = pObject->GetID();
@@ -2574,8 +2574,8 @@ void TCameraUtility::AddFadingObject(float elapsed, IObject* pObject, float opac
 
 
 
-
-
+// Fades the remembered objects back in at a rate of 2 per second. Forgets an object when it is opaque again or
+// no longer exists.
 void TCameraUtility::ManageFadingObjects(float elapsed) // FUNCTION: SHH 0x1047c1e0
 {
     for (int i = m_dFadedObjectIds.Length() - 1; i >= 0; --i)

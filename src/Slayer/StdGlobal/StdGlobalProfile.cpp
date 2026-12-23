@@ -4,7 +4,7 @@
 #include "../Standard/StdSimple.h"
 #include <intrin.h>
 #include <string.h>
-
+// Named cycle timers for profiling code by hand. The results go to the log.
 struct TImpProfile : public TDebugProfile
 {
 	enum { CASE_COUNT = 16 };
@@ -36,7 +36,7 @@ private:
 };
 
 
-
+// Starts with no timers. The active timer points to an unused dummy.
 inline TImpProfile::TImpProfile() // FUNCTION: SHH 0x10f10fd0
 {
 	pActive = &dummy; dummy.pData = 0; }
@@ -45,14 +45,14 @@ inline void TImpProfile::Enable(const char* pName) // FUNCTION: SHH 0x10f11980
 	TTimer* pTimer = Find(pName, true);
 	pTimer->enabled = true;
 }
-
+// Stops a timer from counting and counts how often it was disabled. Creates the timer if needed.
 inline void TImpProfile::Disable(const char* pName) // FUNCTION: SHH 0x10f119a0
 {
 	TTimer* pTimer = Find(pName, true);
 	++pTimer->disableCount;
 	pTimer->enabled = false;
 }
-
+// Counts one hit of a numbered case (0 to 15) under a timer, unless the timer is disabled.
 inline void TImpProfile::Case(const char* pName, int x) // FUNCTION: SHH 0x10f119c0
 {
 	ASSERTMSG(x >= 0 && x < CASE_COUNT, TString("Can only track %d unique cases (you passed in %d)", CASE_COUNT, x));
@@ -62,7 +62,7 @@ inline void TImpProfile::Case(const char* pName, int x) // FUNCTION: SHH 0x10f11
 		++pTimer->_case[x];
 
 }
-
+// Stores the processor's cycle counter as the start time. Creates the timer if needed.
 inline void TImpProfile::Begin(const char* pName) // FUNCTION: SHH 0x10f11ae0 // ORIGINAL-ASM: original PC inline __asm rdtsc into zero-init local (checked __rdtsc() under /O2 /Ob2: eliminates t=0 and stores eax directly; retail keeps dead mov [esp+4],0 + rdtsc + stack store/reload; X360 skips lines 76-88 and stores literal 0); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	TTimer* pTimer = Find(pName, true);
@@ -96,7 +96,7 @@ inline void TImpProfile::Begin(const char* pName) // FUNCTION: SHH 0x10f11ae0 //
 
 
 }
-
+// If the timer is enabled, adds the cycles since Begin(). At abortCount runs, logs all timers and aborts.
 inline void TImpProfile::End(const char* pName, int abortCount) // FUNCTION: SHH 0x10f11b20 // ORIGINAL-ASM: original PC inline __asm rdtsc into zero-init local (checked __rdtsc() under /O2 /Ob2: eliminates t=0 and stack round-trip; retail keeps dead mov [esp+18h],0 + rdtsc + stack store/reload; X360 skips lines 108-119 and accumulates 0 - saveTime); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	TTimer* pTimer = Find(pName, true);
@@ -135,7 +135,7 @@ inline void TImpProfile::End(const char* pName, int abortCount) // FUNCTION: SHH
 
 
 }
-
+// Logs a timer's runs, average cycles and case counts; nothing if it never ran. Aborts on an unknown name.
 inline void TImpProfile::Summary(const char* pName) // FUNCTION: SHH 0x10f11c00
 {
 	TTimer* pTimer = Find(pName, false);
@@ -150,7 +150,7 @@ inline void TImpProfile::Summary(const char* pName) // FUNCTION: SHH 0x10f11c00
 
 
 }
-
+// Sorts the timers by name and logs a summary of each. The timers are kept.
 inline void TImpProfile::Close() // FUNCTION: SHH 0x10f11280
 {
 	if (dTimer.Length() != 0)
@@ -175,8 +175,8 @@ inline void TImpProfile::Close() // FUNCTION: SHH 0x10f11280
 
 }
 
-
-
+// Finds a timer by name. If there is none, adds an enabled one with zero counts, or aborts when create is
+// false.
 inline TImpProfile::TTimer* TImpProfile::Find(const char* pName, bool create) // FUNCTION: SHH 0x10f11820
 {
 	for (int i = 0; i < dTimer.Length(); ++i)
@@ -205,7 +205,7 @@ inline TImpProfile::TTimer* TImpProfile::Find(const char* pName, bool create) //
 }
 
 
-
+// Creates the profiler. The caller owns the returned object.
 TDebugProfile* TDebugProfile::Init() // FUNCTION: SHH 0x10f114b0
 {
 	return new TImpProfile;

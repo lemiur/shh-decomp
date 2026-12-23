@@ -331,7 +331,7 @@ namespace StringsManager
 
 
 		typedef TStrHashTable<7001> TStringRegistry;
-
+		// Creates the empty table of shared strings and books its memory under strings.
 		TStringRegistry* CreateHashTable() // FUNCTION: SHH 0x10c983d0
 		{
 			Mem_Cat_SetStrings(true);
@@ -351,8 +351,8 @@ namespace StringsManager
 
 
 
-
-
+// Reports how many new texts were added to the string table since the counter was last cleared. With clear set,
+// the counter starts again at 0.
 void StringsManager::QueryStringAllocs(int& output, bool clear) // FUNCTION: SHH 0x10c98460
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
@@ -362,7 +362,7 @@ void StringsManager::QueryStringAllocs(int& output, bool clear) // FUNCTION: SHH
 		table.AllocCounter() = 0;
 }
 
-
+// Returns the shared copy of a text, adding it to the table if it is new. Null counts as an empty text.
 const char* StringsManager::RegisterString(const char* str) // FUNCTION: SHH 0x10c98510
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
@@ -372,7 +372,7 @@ const char* StringsManager::RegisterString(const char* str) // FUNCTION: SHH 0x1
 }
 
 
-
+// Counts one more user of a shared text. The static empty string, which is not in the table, is left alone.
 void StringsManager::AddStringRef(char* str) // FUNCTION: SHH 0x10c985d0
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
@@ -382,7 +382,7 @@ void StringsManager::AddStringRef(char* str) // FUNCTION: SHH 0x10c985d0
 }
 
 
-
+// Counts one user less of a shared text and frees the text when nobody uses it any more.
 void StringsManager::UnregisterString(char* str) // FUNCTION: SHH 0x10c98650
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_TSTRING_REGISTERY));
@@ -393,7 +393,7 @@ void StringsManager::UnregisterString(char* str) // FUNCTION: SHH 0x10c98650
 }
 
 
-
+// Has no effect: it visits every shared string, but uses of a string are not counted.
 void StringsManager::ClearStringUseCounts() // FUNCTION: SHH 0x10c98730
 {
 	TheHashTable().ClearStringUseCounts();
@@ -412,8 +412,8 @@ void StringsManager::ClearStringUseCounts() // FUNCTION: SHH 0x10c98730
 
 
 
-
-
+// Sort order for LogStrings(): the strings with the most uses come first, then those with the most references.
+// Equal ones are sorted by name, ignoring case.
 int StringsManager::L_CompareEntry(const StringsManager::TStrEntry* p1, const StringsManager::TStrEntry* p2) // FUNCTION: SHH 0x10c987a0
 {
 	if (p1->useCount > p2->useCount)
@@ -426,7 +426,7 @@ int StringsManager::L_CompareEntry(const StringsManager::TStrEntry* p1, const St
 		return 1;
 	return StrICmp(p1->pString, p2->pString);
 }
-
+// Logs the total memory of all shared strings, then each one with its counts, then the hash chain lengths.
 void StringsManager::LogStrings() // FUNCTION: SHH 0x10c98810
 {
 	TStringRegistry& t = TheHashTable();
@@ -477,12 +477,12 @@ void StringsManager::LogStrings() // FUNCTION: SHH 0x10c98810
 	for (int i = 0, len = dHashDistribution.Length(); i != len; ++i)
 		Log(TErrorString("%d", dHashDistribution[i]));
 }
-
+// Does nothing; the string table is created when it is first needed.
 void StringsManager::Init() // FUNCTION: SHH 0x10c99020
 {
 
 }
-
+// Frees the string table with all texts still in it. No string may be registered or released after this.
 void StringsManager::Shutdown() // FUNCTION: SHH 0x10c99030
 {
 	delete &TheHashTable();

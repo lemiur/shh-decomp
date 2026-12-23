@@ -21,9 +21,9 @@ enum { HULL_IS_SPHERE = 0x4 };
 
 
 
-
-
-
+// Tests a sphere against the hull's planes. coherencyTest names the plane that rejected the object last time
+// and is tried first; it receives the plane that rejects it now, or 15 if none does. A hull that is itself a
+// sphere returns full or invisible, never partial.
 inline ePlaneClipTest TRndConvexHull::TestSphere(const TVector& centre, const float radius, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e7910
 {
 	ePlaneClipTest visibility = VISIBILITY_FULL;
@@ -87,8 +87,8 @@ inline ePlaneClipTest TRndConvexHull::TestSphere(const TVector& centre, const fl
 
 
 
-
-
+// Tests points against one plane: full if all are behind it, invisible if all are in front of it, partial
+// otherwise.
 inline ePlaneClipTest TRndConvexHull::TestPointsWithPlane(const TVector* pCorner, const int numPoints, TPlane& plane) const
 {
 	int outsideCount = 0;
@@ -107,9 +107,9 @@ inline ePlaneClipTest TRndConvexHull::TestPointsWithPlane(const TVector* pCorner
 }
 
 
-
-
-
+// Tests a group of points against the hull. It is invisible only if a single plane has all points in front of
+// it. coherencyTest is the plane to try first and receives the plane that rejected the points, or 15 if none
+// did.
 ePlaneClipTest TRndConvexHull::TestPoints(const TVector* pPoints, const int numPoints, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e4dc0
 {
 	ePlaneClipTest result = VISIBILITY_FULL;
@@ -150,9 +150,9 @@ ePlaneClipTest TRndConvexHull::TestPoints(const TVector* pPoints, const int numP
 
 
 
-
-
-
+// Tests the eight world-space corners of a box against the hull's planes. It is invisible only if a single
+// plane has all corners in front of it, so a box near a corner of the hull can count as partial although it is
+// outside. coherencyTest works as in TestSphere.
 ePlaneClipTest TRndConvexHull::TestBox(TVector* pTestBox, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e4f80
 {
 	ePlaneClipTest result = VISIBILITY_FULL;
@@ -194,8 +194,8 @@ ePlaneClipTest TRndConvexHull::TestBox(TVector* pTestBox, unsigned char& coheren
 
 
 
-
-
+// Tests a world-space box against the hull. If the hull is a sphere, the box's bounding sphere is tested
+// against it first.
 ePlaneClipTest TRndConvexHull::TestBox(const TBoundBox& box, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e5140
 {
 	if (m_planeFlags & HULL_IS_SPHERE)
@@ -257,9 +257,9 @@ ePlaneClipTest TRndConvexHull::TestBox(const TBoundBox& box, unsigned char& cohe
 
 
 
-
-
-
+// Tests a box that is given in the space of worldMatrix. The early test for spherical hulls only adds the
+// matrix's position to the box centre, so it is not exact if the matrix scales the box, or rotates a box whose
+// centre is not at its origin.
 ePlaneClipTest TRndConvexHull::TestLocalBox(const TMatrix4& worldMatrix, const TBoundBox& box, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e5710
 {
 	if (m_planeFlags & HULL_IS_SPHERE)
@@ -322,14 +322,14 @@ ePlaneClipTest TRndConvexHull::TestLocalBox(const TMatrix4& worldMatrix, const T
 
 
 
-
-
+// Tests a bounding sphere against the hull. coherencyTest is the plane to try first and receives the plane that
+// rejected the sphere.
 ePlaneClipTest TRndConvexHull::TestSphere(const TBoundSphere& sphere, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e5ef0
 {
 	return TestSphere(TVector(sphere.m_center), sphere.m_radius, coherencyTest);
 }
 
-
+// Tests a sphere whose centre is in the space of worldMatrix. The radius is not scaled by the matrix.
 ePlaneClipTest TRndConvexHull::TestLocalSphere(const TMatrix4& worldMatrix, const TBoundSphere& sphere, unsigned char& coherencyTest) const // FUNCTION: SHH 0x110e5f70
 {
 	TVector worldCenter;
@@ -337,7 +337,7 @@ ePlaneClipTest TRndConvexHull::TestLocalSphere(const TMatrix4& worldMatrix, cons
 	return TestSphere(TVector(worldCenter), sphere.m_radius, coherencyTest);
 }
 
-
+// Returns full if the point is behind all planes of the hull, and invisible otherwise.
 ePlaneClipTest TRndConvexHull::TestPoint(const TVector& worldPoint) const // FUNCTION: SHH 0x110e6030
 {
 	TPlane* pPlane = m_pPlanes;
@@ -353,8 +353,8 @@ ePlaneClipTest TRndConvexHull::TestPoint(const TVector& worldPoint) const // FUN
 
 
 
-
-
+// Cuts a convex polygon with a plane and keeps the part behind it. Returns the number of points written, which
+// can be one more than went in, or 0 if the whole polygon lies in front of the plane.
 static int ClipLinesToPlane(TVector* pInPoints, const int numInPoints, TPlane& plane, TVector* pOutPoints) // FUNCTION: SHH 0x110e6380 static ClipLinesToPlane
 {
 	int numClipped = 0; // NOTE: original initializes this counter and never reads it.
@@ -426,9 +426,9 @@ static int ClipLinesToPlane(TVector* pInPoints, const int numInPoints, TPlane& p
 	return numOutPoints;
 }
 
-
-
-
+// Clips a portal polygon to the hull's first numTestPlanes planes, or to all of them if that is negative.
+// Returns the number of points left, or 0 if nothing is visible. For a spherical hull it also returns 0 when
+// the sphere lies completely behind the portal.
 int TRndConvexHull::TestCoplanarPolygonAndClip(TVector* pInPoints, const int numInPoints, TVector* pOutPoints, TRndPortal* pPortal, int numTestPlanes) const // FUNCTION: SHH 0x110e6090
 {
 	TPlane* pPlane = m_pPlanes;
@@ -500,8 +500,8 @@ int TRndConvexHull::TestCoplanarPolygonAndClip(TVector* pInPoints, const int num
 
 
 
-
-
+// Clips a polygon to a single plane of the hull. Returns false, with no output points, if the hull has no plane
+// with that number.
 bool TRndConvexHull::TestCoplanarPolygonWithPlaneAndClip(const int planeNum, TVector* pInPoints, const int numInPoints, TVector* pOutPoints, int& numOutPoints) const // FUNCTION: SHH 0x110e67d0
 {
 	if (planeNum < m_numPlanes)
@@ -514,8 +514,8 @@ bool TRndConvexHull::TestCoplanarPolygonWithPlaneAndClip(const int planeNum, TVe
 }
 
 
-
-
+// Reads the hull's planes and, from newer files, its name and vertices. The bounding sphere is worked out from
+// the box around the vertices, so it stays unset if there are none.
 void TRndConvexHull::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110e6820
 {
 	if (archive.version > 0xb0001)

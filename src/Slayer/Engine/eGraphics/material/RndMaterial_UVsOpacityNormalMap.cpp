@@ -15,8 +15,8 @@
 #include "System/RndDisplayManager.h"
 
 
-
-
+// Starts with white tints and full normal map and parallax scales. The specular power is not set here; it comes
+// from the material file.
 TRndMaterial_UVsOpacityNormalMap::TRndMaterial_UVsOpacityNormalMap() // FUNCTION: SHH 0x110da630
 {
 	m_type = RND_MATERIAL_UVSOPACITYNORMALMAP;
@@ -31,14 +31,14 @@ TRndMaterial_UVsOpacityNormalMap::TRndMaterial_UVsOpacityNormalMap() // FUNCTION
 }
 
 
-
+// The textures are released by the base class; there is nothing else to free.
 TRndMaterial_UVsOpacityNormalMap::~TRndMaterial_UVsOpacityNormalMap() // FUNCTION: SHH 0x110da790
 {
 
 }
 
 
-
+// Loads the M_UVONM shaders the first time it is called; later calls only count another user.
 void TRndMaterial_UVsOpacityNormalMap::LoadShaders() // FUNCTION: SHH 0x110da7b0
 {
 	LoadMaterialShaders("M_UVONM");
@@ -46,14 +46,14 @@ void TRndMaterial_UVsOpacityNormalMap::LoadShaders() // FUNCTION: SHH 0x110da7b0
 
 
 
-
+// Gives up one use of the M_UVONM shaders; the last one releases them.
 void TRndMaterial_UVsOpacityNormalMap::UnloadShaders() // FUNCTION: SHH 0x110db360
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common material settings, then the diffuse and specular tints, normal map scale, parallax scale and
+// specular power.
 void TRndMaterial_UVsOpacityNormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110db560
 {
 
@@ -74,7 +74,7 @@ void TRndMaterial_UVsOpacityNormalMap::LoadFromArchive(TArchive& archive, bool i
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Binds four textures for the color pass (the shader uses only three), or sets up a depth or shadow pass.
 void TRndMaterial_UVsOpacityNormalMap::Enable() // FUNCTION: SHH 0x110db700
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -134,7 +134,7 @@ void TRndMaterial_UVsOpacityNormalMap::Enable() // FUNCTION: SHH 0x110db700
 
 
 
-
+// Sets the material's render flags on the renderable.
 void TRndMaterial_UVsOpacityNormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110dbb00
 {
 	AttachCommonToRenderable(pRenderable);
@@ -142,21 +142,21 @@ void TRndMaterial_UVsOpacityNormalMap::AttachToRenderable(TRndRenderable* pRende
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_UVsOpacityNormalMap::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110dbb20
 {
 
 }
 
 
-
+// Uploads the tints, UV transforms and light counts for one renderable, taking its visual hints into account.
 inline void TRndMaterial_UVsOpacityNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110dc310
 {
 #include "RndVisualHintProcess.hpp"
 }
 
 
-
+// Draws one renderable with the shaders that fit its geometry type, its lightmap and the lights that reach it.
 void TRndMaterial_UVsOpacityNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110dbb30
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

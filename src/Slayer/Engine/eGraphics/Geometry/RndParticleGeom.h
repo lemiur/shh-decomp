@@ -5,7 +5,7 @@
 #include "RndParticleInstAttr.h"
 #include "../RndColor.h"
 #include "../../../Standard/StdDynArray.h"
-
+// A batch of particles drawn as instanced quads, with its textures, tints and flipbook frame layout.
 struct TRndParticleGeom : public TRndImmGeometry
 {
 private:
@@ -95,7 +95,7 @@ inline TResource<TRndTexture>& TRndParticleGeom::GetTexture() { return m_pTextur
 inline TResource<TRndTexture>& TRndParticleGeom::GetNormalMap() { return m_pNormalMap; }
 inline TResource<TRndTexture>& TRndParticleGeom::GetDensityMap() { return m_pDensityMap; }
 inline TVector& TRndParticleGeom::GetSpinOffset() { return m_spinOffset; }
-
+// Draws nothing itself: it groups the particle geometry of one effect so that it is sorted as a unit.
 struct TRndParticleGroup : public TRndDynamicRenderable
 {
 	virtual void Render();
@@ -111,7 +111,7 @@ struct TRndParticleGroup : public TRndDynamicRenderable
 	void AddToRenderList(const int renderList);
 	void AddToGroup(TRndParticleGeom* pGeom, unsigned short renderList);
 };
-
+// Sets the group up as a particle renderable: never frustum culled, sectored or lit by the radiance grid.
 inline TRndParticleGroup::TRndParticleGroup() // FUNCTION: SHH 0x10ff6e20
 {
 	m_type = RND_RENDERABLE_PARTICLEGROUP;
@@ -121,17 +121,17 @@ inline TRndParticleGroup::TRndParticleGroup() // FUNCTION: SHH 0x10ff6e20
 	DisableSectorable();
 	SetAsParticle();
 }
-
+// Draws nothing; the geometry in the group is rendered individually.
 inline void TRndParticleGroup::Render() {} // FUNCTION: SHH 0x10ff6f40
 inline void TRndParticleGroup::PrepareRender() {} // FUNCTION: SHH 0x10ff6f50
 inline TRndParticleGroup::~TRndParticleGroup() {}
-
+// Reserves room for the given number of particle geometries.
 inline void TRndParticleGroup::SetLength(unsigned int length) // FUNCTION: SHH 0x10ff7000
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_particle) / sizeof(m_particle[0])); ++i)
 		m_particle[i].SetAllocLength(length);
 }
-
+// Returns the memory to the engine heap.
 inline void TRndParticleGeom::operator delete(void* p) // FUNCTION: SHH 0x1105b700
 {
 	Mem_Free(p);

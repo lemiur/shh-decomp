@@ -51,7 +51,7 @@
 
 
 
-
+// Starts as an empty node without children. Whole trees are built by CreateFromObjectList().
 TContainerQuadTree::TContainerQuadTree() : m_data(0), m_nodeType(QUADTREE_NOT_INIT), m_numObjectsManaged(0), m_maxDepth(0), m_maxObjectsAtLeaf(0) // FUNCTION: SHH 0x100a23c0
 {
 	for (unsigned int i = 0; i < 4; ++i)
@@ -60,7 +60,7 @@ TContainerQuadTree::TContainerQuadTree() : m_data(0), m_nodeType(QUADTREE_NOT_IN
 
 
 
-
+// Deletes all nodes below this one and the list of objects, but not the objects themselves.
 TContainerQuadTree::~TContainerQuadTree() // FUNCTION: SHH 0x100a25a0
 {
 	ClearNode();
@@ -74,9 +74,9 @@ TContainerQuadTree::~TContainerQuadTree() // FUNCTION: SHH 0x100a25a0
 
 
 
-
-
-
+// Takes the objects whose position is inside this node's box and that no other node has taken. Depending on the
+// strategy, it keeps them as a leaf or divides itself into four children, which take them instead. Returns the
+// number of objects stored here and below.
 unsigned int TContainerQuadTree::CreateNode(unsigned int level, const TArray<TQuadTreeDataInterface *>& dArray, const QuadTreeSubdivisionStrategy* pDivisionStrategy) // FUNCTION: SHH 0x100a2600
 {
 	unsigned int numObjects = 0;
@@ -166,7 +166,7 @@ unsigned int TContainerQuadTree::CreateNode(unsigned int level, const TArray<TQu
 
 
 
-
+// Deletes all nodes below this one. The node's own object list stays.
 void TContainerQuadTree::ClearNode() // FUNCTION: SHH 0x100a2c50
 {
 	for (unsigned int i = 0; i < 4; ++i)
@@ -181,8 +181,8 @@ void TContainerQuadTree::ClearNode() // FUNCTION: SHH 0x100a2c50
 }
 
 
-
-
+// Deletes all nodes below this one that hold no objects. The counts must be up to date, see
+// CalculateNodeObjects().
 void TContainerQuadTree::RemoveEmptyNodes(TContainerQuadTree* node) // FUNCTION: SHH 0x100a2cf0
 {
 	if (!node)
@@ -207,7 +207,7 @@ void TContainerQuadTree::RemoveEmptyNodes(TContainerQuadTree* node) // FUNCTION:
 
 
 
-
+// Adds up the object counts of the leaves for this node and all nodes between.
 void TContainerQuadTree::CalculateNodeObjects(TContainerQuadTree* node) // FUNCTION: SHH 0x100a2dc0
 {
 	unsigned int numObjects = 0;
@@ -229,7 +229,7 @@ void TContainerQuadTree::CalculateNodeObjects(TContainerQuadTree* node) // FUNCT
 
 
 }
-
+// Fits a leaf's sphere and circle to its objects. Distances are halved, so far objects may stick out.
 void TContainerQuadTree::ComputeLeafBound(TContainerQuadTree* node) // FUNCTION: SHH 0x100a2e40
 {
 	if (node->m_data->Length() == 1)
@@ -307,9 +307,9 @@ void TContainerQuadTree::ComputeLeafBound(TContainerQuadTree* node) // FUNCTION:
 
 }
 
-
-
-
+// Updates the bounds of a node and everything below it from the leaves up. A leaf gets back the box it was
+// created with, but a root that is itself a leaf gets an empty box. Every other node gets the box around its
+// children.
 void TContainerQuadTree::RecalculateNodesBBox(TContainerQuadTree* node) // FUNCTION: SHH 0x100a34b0
 {
 	TBoundBox boxes[4];
@@ -350,9 +350,9 @@ void TContainerQuadTree::RecalculateNodesBBox(TContainerQuadTree* node) // FUNCT
 
 
 
-
-
-
+// Builds a tree over the objects; pDivisionStrategy decides which nodes are divided further. Returns null for
+// an empty list. The caller deletes the tree and keeps the objects. An object can only be put into one tree in
+// its lifetime.
 TContainerQuadTree* TContainerQuadTree::CreateFromObjectList(const TArray<TQuadTreeDataInterface *>& dArray, const QuadTreeSubdivisionStrategy* pDivisionStrategy) // FUNCTION: SHH 0x100a3740
 {
 	if (!dArray.Length())
@@ -411,8 +411,8 @@ TContainerQuadTree* TContainerQuadTree::CreateFromObjectList(const TArray<TQuadT
 
 
 
-
-
+// Adds all leaves that the filter accepts to outputArray. When the filter rejects a node, everything below it
+// is skipped. Returns true if outputArray has entries, including those from before the call.
 bool TContainerQuadTree::GetAllNodes_Filtered(const TContainerQuadTree* node, const QuadTreeQueryFilter* pFilter, TArray<TContainerQuadTree const *>& outputArray) // FUNCTION: SHH 0x100a3d00
 {
 	if (!node)
@@ -454,8 +454,8 @@ bool TContainerQuadTree::GetAllNodes_Filtered(const TContainerQuadTree* node, co
 
 
 
-
-
+// Returns the first leaf that the filter accepts, or null if there is none. A rejected node is skipped with
+// everything below it.
 const TContainerQuadTree* TContainerQuadTree::GetFirstNode_Filtered(const TContainerQuadTree* node, const QuadTreeQueryFilter* pFilter) // FUNCTION: SHH 0x100a3dd0
 {
 	if (!node)
@@ -482,7 +482,7 @@ const TContainerQuadTree* TContainerQuadTree::GetFirstNode_Filtered(const TConta
 
 
 
-
+// Adds every leaf at or below this node to outputArray.
 void TContainerQuadTree::GetAllLeafNodes(const TContainerQuadTree* node, TArray<TContainerQuadTree const *>& outputArray) // FUNCTION: SHH 0x100a3e50
 {
 	if (!node)
@@ -503,8 +503,8 @@ void TContainerQuadTree::GetAllLeafNodes(const TContainerQuadTree* node, TArray<
 
 
 
-
-
+// Adds the objects of all leaves that the filter accepts. The filter only sees nodes, so some of the objects
+// may be outside the searched area. Returns true if outputArray has entries.
 bool TContainerQuadTree::GetAllObjects_Filtered(const TContainerQuadTree* node, const QuadTreeQueryFilter* pFilter, TArray<TQuadTreeDataInterface *>& outputArray) // FUNCTION: SHH 0x100a3eb0
 {
 	if (!node)
@@ -553,7 +553,7 @@ bool TContainerQuadTree::GetAllObjects_Filtered(const TContainerQuadTree* node, 
 
 
 
-
+// Adds all objects at or below this node to outputArray.
 void TContainerQuadTree::GetAllLeafObjects(const TContainerQuadTree* node, TArray<TQuadTreeDataInterface *>& outputArray) // FUNCTION: SHH 0x100a3fc0
 {
 	if (!node)
@@ -577,7 +577,7 @@ void TContainerQuadTree::GetAllLeafObjects(const TContainerQuadTree* node, TArra
 
 
 
-
+// Raises currMax to the level of the deepest leaf at or below this node; level is the level of the node itself.
 void TContainerQuadTree::ComputeMaxDepth(const TContainerQuadTree* node, unsigned int level, unsigned int& currMax) // FUNCTION: SHH 0x100a4070
 {
 	if (!node)
@@ -598,7 +598,7 @@ void TContainerQuadTree::ComputeMaxDepth(const TContainerQuadTree* node, unsigne
 
 
 
-
+// Raises currLeafMax to the largest number of objects in a single leaf at or below this node.
 void TContainerQuadTree::ComputeMaxLeafObject(const TContainerQuadTree* node, unsigned int& currLeafMax) // FUNCTION: SHH 0x100a40e0
 {
 	if (!node)

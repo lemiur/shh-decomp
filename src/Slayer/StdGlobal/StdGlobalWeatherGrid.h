@@ -3,14 +3,14 @@
 
 #include "../Standard/StdMathVector.h"
 #include "../Standard/StdMem_Track.h"
-
+// A splash position, stored as small offsets from the center and average height of its grid cell.
 struct TWeatherGridSplashPoint
 {
 	signed char x;
 	signed char y;
 	short height;
 };
-
+// A ceiling triangle: x and z of its three corners, relative to the center of its surface.
 struct TWeatherGridCeilingTri
 {
 	short m_verts[6];
@@ -133,7 +133,7 @@ struct TWeatherGridExclusionSurfaceList {
 	static void Clear(TWeatherGridExclusionSurfaceList* list); // stdglobalweathergrid.cpp:167
 }; // sizeof 0x34
 
-
+// Sets the rectangle from two opposite corners; it is stored as a center and half extents.
 inline void TWeatherGridArea::Construct(const TVector2& min, const TVector2& max) // FUNCTION: SHH 0x10f3e440
 {
 	m_radiusw = (max.x - min.x) / 2.0;
@@ -141,7 +141,7 @@ inline void TWeatherGridArea::Construct(const TVector2& min, const TVector2& max
 	m_center.x = min.x + m_radiusw;
 	m_center.y = min.y + m_radiush;
 }
-
+// Deletes every node below this one whose subtree is empty. Needs the counts of RetriveNodeCounts().
 inline void TWeatherGridTreeNodes::RemoveEmptyNode() // FUNCTION: SHH 0x10f3e500
 {
 	for (unsigned int i = 0; i < 4; i++)
@@ -158,7 +158,7 @@ inline void TWeatherGridTreeNodes::RemoveEmptyNode() // FUNCTION: SHH 0x10f3e500
 		}
 	}
 }
-
+// Returns true when neither this node nor any node below it, by the last count, holds points or surfaces.
 inline bool TWeatherGridTreeNodes::IsEmpty() // FUNCTION: SHH 0x10f3e5c0
 {
 	if (m_nPoints || m_nExclusionSurface || m_nCeilingSurface)
@@ -167,7 +167,7 @@ inline bool TWeatherGridTreeNodes::IsEmpty() // FUNCTION: SHH 0x10f3e5c0
 		return false;
 	return true;
 }
-
+// Deletes all child nodes and this node's points and surfaces, but not the arrays the surfaces point to.
 inline void TWeatherGridTreeNodes::Destroy() // FUNCTION: SHH 0x10f3e630
 {
 	for (unsigned int i = 0; i < 4; i++)
@@ -202,7 +202,7 @@ inline void TWeatherGridTreeNodes::Destroy() // FUNCTION: SHH 0x10f3e630
 		m_Exclusions = 0;
 	}
 }
-
+// Returns true when the point lies in the rectangle, grown by radius on every side.
 inline bool TWeatherGridArea::IsInArea(float x, float y, float radius) // FUNCTION: SHH 0x10f3e870
 {
 	float dx = x - m_center.x;
@@ -213,7 +213,7 @@ inline bool TWeatherGridArea::IsInArea(float x, float y, float radius) // FUNCTI
 		return false;
 	return true;
 }
-
+// Returns true when the two rectangles overlap or touch.
 inline bool TWeatherGridArea::SimpleCollide(const TWeatherGridArea& a) // FUNCTION: SHH 0x10f3ebe0
 {
 	float dx = a.m_center.x - m_center.x;
@@ -227,7 +227,7 @@ inline bool TWeatherGridArea::SimpleCollide(const TWeatherGridArea& a) // FUNCTI
 		return false;
 	return true;
 }
-
+// Replaces the grid with a new, empty quad tree that covers the given rectangle.
 inline void TWeatherGrid::ConstructQuadTrees(TVector2& min, TVector2& max) // FUNCTION: SHH 0x10f3ee20
 {
 	if (m_grid)
@@ -254,7 +254,7 @@ inline TWeatherGridTreeNodes::TWeatherGridTreeNodes() // FUNCTION: SHH 0x10f3ef2
 	for (unsigned int i = 0; i < 4; i++)
 		m_Nodes[i] = 0;
 }
-
+// Sets the node's area and splits it in four, again and again, until the cells are about 256 units or less.
 inline void TWeatherGridTreeNodes::Construct(TVector2& min, TVector2& max) // FUNCTION: SHH 0x10f3f010
 {
 	m_bounds.Construct(min, max);
@@ -284,7 +284,7 @@ inline void TWeatherGridTreeNodes::Construct(TVector2& min, TVector2& max) // FU
 	}
 }
 
-
+// Finds the leaf cell that contains a point (by x and z). Returns false when the point is outside.
 inline bool TWeatherGridTreeNodes::GetFitNode(TVector& p, TWeatherGridTreeNodes** node) // FUNCTION: SHH 0x10f3e790
 {
 	if (*node)
@@ -307,7 +307,7 @@ inline bool TWeatherGridTreeNodes::GetFitNode(TVector& p, TWeatherGridTreeNodes*
 		*node = this;
 	return true;
 }
-
+// Finds the smallest node that fully contains the rectangle. Returns false when it does not fit in this one.
 inline bool TWeatherGridTreeNodes::GetFitNode(TWeatherGridArea& p, TWeatherGridTreeNodes** node) // FUNCTION: SHH 0x10f3e980
 {
 	if (*node)
@@ -330,7 +330,7 @@ inline bool TWeatherGridTreeNodes::GetFitNode(TWeatherGridArea& p, TWeatherGridT
 		*node = this;
 	return true;
 }
-
+// Returns 0 for no overlap, Contained when 'a' lies inside, or else flags for the sides it reaches or crosses.
 inline unsigned int TWeatherGridArea::Collide(const TWeatherGridArea& a) // FUNCTION: SHH 0x10f3ea50
 {
 	if (!SimpleCollide(a))
@@ -349,7 +349,7 @@ inline unsigned int TWeatherGridArea::Collide(const TWeatherGridArea& a) // FUNC
 		sides = Contained;
 	return sides;
 }
-
+// Adds up the points and surfaces of this node and all nodes below it. Adds to the old counts: run it once.
 inline void TWeatherGridTreeNodes::RetriveNodeCounts() // FUNCTION: SHH 0x10f3ed00
 {
 	m_nNodesCeilings += m_nCeilingSurface;

@@ -74,14 +74,14 @@
 
 
 
-
+// Clears the script flags that only last one tick: 0x2, set when the character hits a wall, and 0x80.
 void ResetScriptFlags(unsigned int& flags) // FUNCTION: SHH 0x10566990
 {
 	flags &= ~0x2;
 	flags &= ~0x80;
 }
 
-
+// Refreshes the ground distance and floor contact right away, and ignores the drop that is suggested.
 void ICharacter::UpdateDistanceToGround() // FUNCTION: SHH 0x105669c0
 {
 	TVector Movement(0.0f, 0.0f, 0.0f);
@@ -99,9 +99,9 @@ void ICharacter::UpdateDistanceToGround() // FUNCTION: SHH 0x105669c0
 
 
 
-
-
-
+// Looks for the floor below the character and records its distance, normal and contact point. If the character
+// sticks to the ground, it is marked as standing, becomes a child of the object it stands on, and Movement
+// receives the drop that is left. Returns false if there is no floor or the character does not stick to it.
 bool ICharacter::Movement_Drop(TVector& Movement) // FUNCTION: SHH 0x10566a10
 {
 	Movement.Set(0.0f, 0.0f, 0.0f);
@@ -248,7 +248,7 @@ bool ICharacter::Movement_Drop(TVector& Movement) // FUNCTION: SHH 0x10566a10
 
 }
 
-
+// Marks the character as no longer standing on the ground when its parent goes away.
 void ICharacter::Event_LoseParent(const TEventParams_LoseParent& params) // FUNCTION: SHH 0x10566fa0
 {
 	IObject::Event_LoseParent(params);
@@ -260,18 +260,18 @@ void ICharacter::Event_LoseParent(const TEventParams_LoseParent& params) // FUNC
 
 
 }
-
+// Removes all horizontal speed on each tick, until SetFriction() is called.
 void ICharacter::SnapFriction() // FUNCTION: SHH 0x10567000
 {
 	m_bFrictionSnap = true;
 }
-
+// Sets how much horizontal speed the character loses per second, and ends the effect of SnapFriction().
 void ICharacter::SetFriction(float friction) // FUNCTION: SHH 0x10567020
 {
 	m_friction = friction;
 	m_bFrictionSnap = false;
 }
-
+// Not implemented: always returns false and leaves horizontalDelta alone.
 bool ICharacter::VerticalIntersection(ICharacter* pCharacter, TVector& horizontalDelta) // FUNCTION: SHH 0x10567050
 {
 
@@ -310,11 +310,11 @@ bool ICharacter::VerticalIntersection(ICharacter* pCharacter, TVector& horizonta
 
 
 
-
+// Does nothing, so a body touched by the character's physics proxy gets the default response.
 void ICharacter::Event_ProxyObjectInteraction(const hkpCharacterObjectInteractionEvent& input, hkpCharacterObjectInteractionResult& output) // FUNCTION: SHH 0x10567090
 {
 }
-
+// Turns the free movement debug mode on or off. The player has no collision while it is on.
 void ICharacter::EnablePhysicsDebugMode(bool enable) // FUNCTION: SHH 0x105670a0
 {
 	if (m_debugInputMode == enable)
@@ -333,7 +333,7 @@ void ICharacter::EnablePhysicsDebugMode(bool enable) // FUNCTION: SHH 0x105670a0
 
 
 }
-
+// Reports each contact as a bump to both sides, and drops the contacts that either side wants to ignore.
 void ICharacter::Event_ProcessProxyConstraints(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input) // FUNCTION: SHH 0x10567130
 {
 	m_physics.m_allowStepUp = false;
@@ -390,7 +390,7 @@ void ICharacter::Event_ProcessProxyConstraints(const hkArray<hkpRootCdPoint>& ma
 
 
 }
-
+// Adds the drop to the floor and the motion of a parent in a cinematic to this physics step.
 void ICharacter::Event_PreProxyPhysics(float elapsed, TVector& desiredVelocity, TVector& deltaVelocity) // FUNCTION: SHH 0x10567570
 {
 	TVector Movement(0.0f, 0.0f, 0.0f);
@@ -424,12 +424,12 @@ void ICharacter::Event_PreProxyPhysics(float elapsed, TVector& desiredVelocity, 
 
 
 }
-
+// Does nothing: the position computed by the physics step is used as it is.
 void ICharacter::Event_PostProxyPhysics(float elapsed, TVector& pos) // FUNCTION: SHH 0x105676e0
 {
 }
 
-
+// Records wall hits and landing speed, kills on a deadly fall, and steps aside for characters that push.
 void ICharacter::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x105676f0
 {
 
@@ -748,7 +748,7 @@ void ICharacter::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& 
 
 
 }
-
+// Damages an object that this character is knocked into, and passes through it if it is destroyed.
 void ICharacter::Event_BumpObject(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10569190
 {
 	TGDamage damage;
@@ -800,7 +800,7 @@ void ICharacter::Event_BumpObject(const TEventParams_Bump& params, TEventOutput_
 
 
 }
-
+// Records the wall's normal, its angle to the character and the place of the hit, then tries a wall splat.
 void ICharacter::HandleBumpWorld(const TEventParams_Bump& params, TEventOutput_Bump& output, bool bHitWall) // FUNCTION: SHH 0x105694d0
 {
 	TVector wallNormal = params.m_normal;
@@ -835,7 +835,7 @@ void ICharacter::HandleBumpWorld(const TEventParams_Bump& params, TEventOutput_B
 
 
 }
-
+// Returns p unchanged. It does not look for the ground.
 TVector ICharacter::Phys_GetGroundPosition(const TVector& p) // FUNCTION: SHH 0x105697c0
 {
 	return p;
@@ -858,13 +858,13 @@ TVector ICharacter::Phys_GetGroundPosition(const TVector& p) // FUNCTION: SHH 0x
 
 
 }
-
+// Gets the box around the character's movement bounds in local space. Always returns true.
 bool ICharacter::Phys_GetAABB(TBoundBox& bound) const // FUNCTION: SHH 0x10569800
 {
 	return physics::helpers::GetCharacterAABB(bound, this);
 }
 
-
+// Picks the wall splat for a character in a reaction: wall, rail or low ledge, facing it or backing into it.
 void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_Bump& output, float distanceToWall) // FUNCTION: SHH 0x10569820 // MATCH-PENDING: R17, six code-free statements (lines 907-912) at X360 _d lines 905-914 (no code there; owner ruling 2026-12-11)
 {
 
@@ -976,8 +976,8 @@ void ICharacter::Event_WallSplat(const TEventParams_Bump& params, TEventOutput_B
 	}
 }
 
-
-
+// Passes the event to the active physics controller, and notes whether the character is standing on, or
+// otherwise attached to, a parent object.
 void ICharacter::Event_PostPhysics(TEventParams_PostPhysics& physics) // FUNCTION: SHH 0x10569e00
 {
 	if (m_pPhysicsControl)
@@ -992,7 +992,7 @@ void ICharacter::Event_PostPhysics(TEventParams_PostPhysics& physics) // FUNCTIO
 
 }
 
-
+// Creates a sphere bound that follows an attachment point. Returns its handle, or -1 without a proxy.
 int ICharacter::CreateBoundToAttachmentCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TIDString& idsAttachmentName, const TVector& offset) // FUNCTION: SHH 0x10569e60
 {
 	if (!m_worldCollisionRep)
@@ -1014,7 +1014,7 @@ int ICharacter::CreateBoundToAttachmentCharacterProxyBoundSphere(bool bCharacter
 
 
 }
-
+// Creates a sphere bound that follows a bone, for movement or for combat. Returns its handle or -1.
 int ICharacter::CreateBoundToBoneCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TIDString& idsBoneName, const TVector& offset) // FUNCTION: SHH 0x1056a250
 {
 	if (!m_worldCollisionRep)
@@ -1036,7 +1036,7 @@ int ICharacter::CreateBoundToBoneCharacterProxyBoundSphere(bool bCharacterBound,
 
 
 }
-
+// Creates a sphere bound at a fixed offset. It takes no part in collision until AddBoundToWorld().
 int ICharacter::CreateBoundToOffsetCharacterProxyBoundSphere(bool bCharacterBound, float radius, const TVector& offset) // FUNCTION: SHH 0x1056a640
 {
 	if (!m_worldCollisionRep)
@@ -1058,7 +1058,7 @@ int ICharacter::CreateBoundToOffsetCharacterProxyBoundSphere(bool bCharacterBoun
 
 
 }
-
+// Creates a cylinder bound between two points relative to an attachment point. Returns its handle or -1.
 int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset) // FUNCTION: SHH 0x1056a840
 {
 	if (!m_worldCollisionRep)
@@ -1081,7 +1081,7 @@ int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCylinder(bool bCharact
 
 
 }
-
+// Creates a cylinder bound between two points relative to a bone. Returns its handle or -1.
 int ICharacter::CreateBoundToBoneCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset) // FUNCTION: SHH 0x1056aaf0
 {
 	if (!m_worldCollisionRep)
@@ -1104,7 +1104,7 @@ int ICharacter::CreateBoundToBoneCharacterProxyBoundCylinder(bool bCharacterBoun
 
 
 }
-
+// Creates a cylinder bound between two points relative to the character. Returns its handle or -1.
 int ICharacter::CreateBoundToOffsetCharacterProxyBoundCylinder(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset) // FUNCTION: SHH 0x1056ada0
 {
 	if (!m_worldCollisionRep)
@@ -1128,7 +1128,7 @@ int ICharacter::CreateBoundToOffsetCharacterProxyBoundCylinder(bool bCharacterBo
 
 
 }
-
+// Creates a cylinder bound from one attachment point to another. Its length is fixed at creation.
 int ICharacter::CreateCharacterProxyBoundCylinderByAttachment(bool bCharacterBound, float radius, const TIDString& idsAttachment1Name, const TIDString& idsAttachment2Name, const TVector& offset) // FUNCTION: SHH 0x1056af90
 {
 	if (!m_worldCollisionRep)
@@ -1152,7 +1152,7 @@ int ICharacter::CreateCharacterProxyBoundCylinderByAttachment(bool bCharacterBou
 
 
 }
-
+// Creates a cylinder bound from one bone to another. Its length is fixed at creation.
 int ICharacter::CreateCharacterProxyBoundCylinderByBone(bool bCharacterBound, float radius, const TIDString& idsBone1Name, const TIDString& idsBone2Name, const TVector& offset) // FUNCTION: SHH 0x1056b240
 {
 	if (!m_worldCollisionRep)
@@ -1176,7 +1176,7 @@ int ICharacter::CreateCharacterProxyBoundCylinderByBone(bool bCharacterBound, fl
 
 
 }
-
+// Creates a capsule bound between two points relative to an attachment point. Returns its handle or -1.
 int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsAttachmentName, const TVector& offset) // FUNCTION: SHH 0x1056b4f0
 {
 	if (!m_worldCollisionRep)
@@ -1199,7 +1199,7 @@ int ICharacter::CreateBoundToAttachmentCharacterProxyBoundCapsule(bool bCharacte
 
 
 }
-
+// Creates a capsule bound between two points relative to a bone. Returns its handle or -1.
 int ICharacter::CreateBoundToBoneCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TIDString& idsBoneName, const TVector& offset) // FUNCTION: SHH 0x1056b7a0
 {
 	if (!m_worldCollisionRep)
@@ -1222,7 +1222,7 @@ int ICharacter::CreateBoundToBoneCharacterProxyBoundCapsule(bool bCharacterBound
 
 
 }
-
+// Creates a capsule bound between two points relative to the character. Returns its handle or -1.
 int ICharacter::CreateBoundToOffsetCharacterProxyBoundCapsule(bool bCharacterBound, float radius, const TVector& endPoint1, const TVector& endPoint2, const TVector& offset) // FUNCTION: SHH 0x1056ba50
 {
 	if (!m_worldCollisionRep)
@@ -1246,7 +1246,7 @@ int ICharacter::CreateBoundToOffsetCharacterProxyBoundCapsule(bool bCharacterBou
 
 
 }
-
+// Creates a capsule bound from one attachment point to another. Its length is fixed at creation.
 int ICharacter::CreateCharacterProxyBoundCapsuleByAttachment(bool bCharacterBound, float radius, const TIDString& idsAttachment1Name, const TIDString& idsAttachment2Name, const TVector& offset) // FUNCTION: SHH 0x1056bc40
 {
 	if (!m_worldCollisionRep)
@@ -1270,7 +1270,7 @@ int ICharacter::CreateCharacterProxyBoundCapsuleByAttachment(bool bCharacterBoun
 
 
 }
-
+// Creates a capsule bound from one bone to another. Its length is fixed at creation.
 int ICharacter::CreateCharacterProxyBoundCapsuleByBone(bool bCharacterBound, float radius, const TIDString& idsBone1Name, const TIDString& idsBone2Name, const TVector& offset) // FUNCTION: SHH 0x1056bef0
 {
 	if (!m_worldCollisionRep)
@@ -1294,7 +1294,7 @@ int ICharacter::CreateCharacterProxyBoundCapsuleByBone(bool bCharacterBound, flo
 
 
 }
-
+// Makes a bound take part in collision, and measures the primary bound again.
 void ICharacter::AddBoundToWorld(int boundHandle) // FUNCTION: SHH 0x1056c1a0
 {
 	if (!m_worldCollisionRep)
@@ -1305,7 +1305,7 @@ void ICharacter::AddBoundToWorld(int boundHandle) // FUNCTION: SHH 0x1056c1a0
 
 
 }
-
+// Takes a bound out of collision without destroying it, and measures the primary bound again.
 void ICharacter::RemoveBoundFromWorld(int boundHandle) // FUNCTION: SHH 0x1056c1e0
 {
 	if (!BoundExists(boundHandle))
@@ -1316,7 +1316,7 @@ void ICharacter::RemoveBoundFromWorld(int boundHandle) // FUNCTION: SHH 0x1056c1
 
 
 }
-
+// Sets whether a bound keeps following its bone or attachment point after each physics step.
 void ICharacter::SetBoundIsUpdating(int boundHandle, bool bUpdating) // FUNCTION: SHH 0x1056c220
 {
 	if (!BoundExists(boundHandle))
@@ -1326,7 +1326,7 @@ void ICharacter::SetBoundIsUpdating(int boundHandle, bool bUpdating) // FUNCTION
 
 
 }
-
+// Destroys a bound. Its handle can be given to the next bound that is created.
 void ICharacter::DestroyBound(int boundHandle) // FUNCTION: SHH 0x1056c270
 {
 	if (!BoundExists(boundHandle))
@@ -1336,7 +1336,7 @@ void ICharacter::DestroyBound(int boundHandle) // FUNCTION: SHH 0x1056c270
 
 
 }
-
+// Returns true if the bound follows its bone or attachment point. The handle must be valid.
 bool ICharacter::BoundUpdating(int boundHandle) const // FUNCTION: SHH 0x1056c2c0
 {
 	if (!m_worldCollisionRep)
@@ -1346,7 +1346,7 @@ bool ICharacter::BoundUpdating(int boundHandle) const // FUNCTION: SHH 0x1056c2c
 
 }
 
-
+// Returns true if the bound exists and takes part in collision.
 bool ICharacter::BoundInWorld(int boundHandle) const // FUNCTION: SHH 0x1056c300
 {
 	if (!BoundExists(boundHandle))
@@ -1356,7 +1356,7 @@ bool ICharacter::BoundInWorld(int boundHandle) const // FUNCTION: SHH 0x1056c300
 
 
 }
-
+// Returns true if the handle belongs to a bound that was created and not destroyed since.
 bool ICharacter::BoundExists(int boundHandle) const // FUNCTION: SHH 0x1056c350
 {
 	if (!m_worldCollisionRep)
@@ -1366,7 +1366,7 @@ bool ICharacter::BoundExists(int boundHandle) const // FUNCTION: SHH 0x1056c350
 
 }
 
-
+// Returns the bound's shape, or BOUND_TYPE_INVALID if there is no such bound.
 EBoundType ICharacter::GetBoundType(int boundHandle) const // FUNCTION: SHH 0x1056c390
 {
 	if (!BoundExists(boundHandle))
@@ -1376,7 +1376,7 @@ EBoundType ICharacter::GetBoundType(int boundHandle) const // FUNCTION: SHH 0x10
 
 
 }
-
+// Returns the bound's radius, or 0 if there is no such bound.
 float ICharacter::GetBoundRadius(int boundHandle) const // FUNCTION: SHH 0x1056c3e0
 {
 	if (!BoundExists(boundHandle))
@@ -1386,7 +1386,7 @@ float ICharacter::GetBoundRadius(int boundHandle) const // FUNCTION: SHH 0x1056c
 
 
 }
-
+// Returns the length between the bound's end points, plus the round ends of a capsule. 0 if it is missing.
 float ICharacter::GetBoundHeight(int boundHandle) const // FUNCTION: SHH 0x1056c420
 {
 	if (!BoundExists(boundHandle))
@@ -1405,7 +1405,7 @@ float ICharacter::GetBoundHeight(int boundHandle) const // FUNCTION: SHH 0x1056c
 
 
 }
-
+// Returns the bound's first end point in the shape's own space, or zero if there is no such bound.
 TVector ICharacter::GetBoundEndPoint1(int boundHandle) const // FUNCTION: SHH 0x1056c4f0
 {
 	if (!BoundExists(boundHandle))
@@ -1417,7 +1417,7 @@ TVector ICharacter::GetBoundEndPoint1(int boundHandle) const // FUNCTION: SHH 0x
 
 
 }
-
+// Returns the bound's second end point in the shape's own space, or zero if there is no such bound.
 TVector ICharacter::GetBoundEndPoint2(int boundHandle) const // FUNCTION: SHH 0x1056c590
 {
 	if (!BoundExists(boundHandle))
@@ -1429,7 +1429,7 @@ TVector ICharacter::GetBoundEndPoint2(int boundHandle) const // FUNCTION: SHH 0x
 
 
 }
-
+// Returns the number of bound slots. Despite the name, it also counts bounds that are not in the world.
 int ICharacter::GetNumberOfBoundsInWorld() const // FUNCTION: SHH 0x1056c630
 {
 	if (!m_worldCollisionRep)
@@ -1439,7 +1439,7 @@ int ICharacter::GetNumberOfBoundsInWorld() const // FUNCTION: SHH 0x1056c630
 
 
 }
-
+// Returns true if the character has a combat bound, even one that is not in the world.
 bool ICharacter::CharacterHasCombatBounds() const // FUNCTION: SHH 0x1056c670
 {
 	if (m_worldCollisionRep)
@@ -1448,7 +1448,7 @@ bool ICharacter::CharacterHasCombatBounds() const // FUNCTION: SHH 0x1056c670
 
 }
 
-
+// Gives the combat bounds the combat collision class, or the class of a dead character when disabled.
 void ICharacter::SetCombatBoundsEnabled(bool enable) // FUNCTION: SHH 0x1056c6b0
 {
 	if (enable)
@@ -1469,8 +1469,8 @@ void ICharacter::SetCombatBoundsEnabled(bool enable) // FUNCTION: SHH 0x1056c6b0
 }
 
 
-
-
+// Turns collision for the movement bounds and for the dynamic object bound on or off. Enabled movement bounds
+// get the player's or the AI's collision class, depending on who controls the character.
 void ICharacter::SetCharacterBoundsEnabled(bool enable) // FUNCTION: SHH 0x1056c760
 {
 	if (enable)
@@ -1493,7 +1493,7 @@ void ICharacter::SetCharacterBoundsEnabled(bool enable) // FUNCTION: SHH 0x1056c
 
 
 }
-
+// Turns collision for the character's dynamic object bound on or off.
 void ICharacter::SetDynamicBoundsEnabled(bool enable) // FUNCTION: SHH 0x1056c840
 {
 	if (enable)
@@ -1510,7 +1510,7 @@ void ICharacter::SetDynamicBoundsEnabled(bool enable) // FUNCTION: SHH 0x1056c84
 }
 
 
-
+// Moves a bound to a new offset from the bone, attachment point or character that it follows.
 void ICharacter::UpdateBoundOffset(int boundHandle, const TVector& offset) // FUNCTION: SHH 0x1056c8c0
 {
 	if (m_worldCollisionRep)
@@ -1521,7 +1521,7 @@ void ICharacter::UpdateBoundOffset(int boundHandle, const TVector& offset) // FU
 	}
 }
 
-
+// Has no effect: the physics proxy stores the offset and the time, but never applies them.
 void ICharacter::OffsetCharacterProxy(const TVector& offset, float timeToOffset) // FUNCTION: SHH 0x1056c940
 {
 	if (m_worldCollisionRep)
@@ -1530,13 +1530,13 @@ void ICharacter::OffsetCharacterProxy(const TVector& offset, float timeToOffset)
 
 }
 
-
+// Sets the primary bound's radius by hand. The next UpdatePrimaryBoundDimensions() loses the value.
 void ICharacter::OverridePrimaryBoundRadius(float radius) // FUNCTION: SHH 0x1056c9b0
 {
 	m_bOverridePrimaryBoundRadius = true;
 	m_fPrimaryBoundRadius = radius;
 }
-
+// Takes the current movement bound out of collision. Does nothing if it is not in the world.
 void ICharacter::RemoveCharacterBoundFromWorld() // FUNCTION: SHH 0x1056c9e0
 {
 	if (m_bUsingSecondaryCharacterHandle && BoundInWorld(m_characterBoundSecondaryHandle))
@@ -1548,7 +1548,7 @@ void ICharacter::RemoveCharacterBoundFromWorld() // FUNCTION: SHH 0x1056c9e0
 
 
 }
-
+// Takes the current combat bound out of collision. The original one is expected to be in the world.
 void ICharacter::RemoveCombatBoundFromWorld() // FUNCTION: SHH 0x1056ca60
 {
 	if (m_bUsingSecondaryCombatHandle && BoundInWorld(m_combatBoundSecondaryHandle))
@@ -1560,7 +1560,7 @@ void ICharacter::RemoveCombatBoundFromWorld() // FUNCTION: SHH 0x1056ca60
 
 
 }
-
+// Puts the movement bound back into collision. If a replacement is already there, adds the original too.
 void ICharacter::AddCharacterBoundToWorld() // FUNCTION: SHH 0x1056cae0
 {
 	if (m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_characterBoundSecondaryHandle))
@@ -1572,7 +1572,7 @@ void ICharacter::AddCharacterBoundToWorld() // FUNCTION: SHH 0x1056cae0
 
 
 }
-
+// Puts the combat bound back into collision. If a replacement is already there, adds the original too.
 void ICharacter::AddCombatBoundToWorld() // FUNCTION: SHH 0x1056cb60
 {
 	if (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle))
@@ -1601,7 +1601,7 @@ float ICharacter::GetCombatBoundRadius() const // FUNCTION: SHH 0x1056cbe0 // Ve
 
 
 }
-
+// Returns the length between the combat bound's end points, or the default body height if it has none.
 float ICharacter::GetCombatBoundHeight() const // FUNCTION: SHH 0x1056ccd0
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) || (!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) || m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
@@ -1622,7 +1622,7 @@ float ICharacter::GetCombatBoundHeight() const // FUNCTION: SHH 0x1056ccd0
 	return (ep2 - ep1).Length();
 
 }
-
+// Returns the first end point of the current combat bound, or zero if none is in use.
 const TVector ICharacter::GetCombatBoundEndPoint1() const // FUNCTION: SHH 0x1056ce20 // Verify the return buffer copy and the zero-vector fallback.
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
@@ -1641,7 +1641,7 @@ const TVector ICharacter::GetCombatBoundEndPoint1() const // FUNCTION: SHH 0x105
 
 
 }
-
+// Returns the second end point of the current combat bound, or zero if none is in use.
 const TVector ICharacter::GetCombatBoundEndPoint2() const // FUNCTION: SHH 0x1056cf60 // Verify the return buffer copy and the zero-vector fallback.
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
@@ -1661,7 +1661,7 @@ const TVector ICharacter::GetCombatBoundEndPoint2() const // FUNCTION: SHH 0x105
 
 
 }
-
+// Returns true if a combat bound is set up. The original one also needs the movement bound in the world.
 bool ICharacter::CombatBoundExists() // FUNCTION: SHH 0x1056d0a0
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) || (!m_bUsingSecondaryCombatHandle && !BoundInWorld(m_characterBoundHandle)) || m_combatBoundType == BOUND_TYPE_INVALID || m_combatBoundType == BOUND_TYPE_NONE)
@@ -1671,17 +1671,17 @@ bool ICharacter::CombatBoundExists() // FUNCTION: SHH 0x1056d0a0
 
 
 }
-
+// Returns the radius of the movement bound, as last measured or set by hand.
 float ICharacter::GetPrimaryBoundRadius() const // FUNCTION: SHH 0x1056d140
 {
 	return m_fPrimaryBoundRadius;
 }
-
+// Returns the height of the movement bound as last measured, or 69 if that was below 10 units.
 float ICharacter::GetPrimaryBoundHeight() const // FUNCTION: SHH 0x1056d160
 {
 	return m_fPrimaryBoundHeight;
 }
-
+// Measures the movement bound, or else the largest bound. Radii under 10 become 10, heights under 10 become 69.
 void ICharacter::UpdatePrimaryBoundDimensions() // FUNCTION: SHH 0x1056d180
 {
 	m_fPrimaryBoundRadius = 0.0f;
@@ -1742,7 +1742,7 @@ void ICharacter::UpdatePrimaryBoundDimensions() // FUNCTION: SHH 0x1056d180
 
 
 }
-
+// Returns the first end point of the current movement bound, or zero if it is not in the world.
 const TVector ICharacter::GetPrimaryBoundEndPoint1() const // FUNCTION: SHH 0x1056d3f0
 {
 	if (m_bUsingSecondaryCharacterHandle && BoundInWorld(m_characterBoundSecondaryHandle))
@@ -1755,7 +1755,7 @@ const TVector ICharacter::GetPrimaryBoundEndPoint1() const // FUNCTION: SHH 0x10
 
 
 }
-
+// Returns the second end point of the current movement bound, or zero if it is not in the world.
 const TVector ICharacter::GetPrimaryBoundEndPoint2() const // FUNCTION: SHH 0x1056d4b0
 {
 	if (m_bUsingSecondaryCharacterHandle && BoundInWorld(m_characterBoundSecondaryHandle))
@@ -1768,7 +1768,7 @@ const TVector ICharacter::GetPrimaryBoundEndPoint2() const // FUNCTION: SHH 0x10
 
 
 }
-
+// Creates the physics proxy, its movement and dynamic object bounds, and the combat bound if one is set up.
 void ICharacter::InitCharacterAndCombatBounds() // FUNCTION: SHH 0x1056d570
 {
 	physics::InitPhysics(this);
@@ -1893,8 +1893,8 @@ void ICharacter::InitCharacterAndCombatBounds() // FUNCTION: SHH 0x1056d570
 
 
 
-
-
+// Replaces the combat bound with one of the given radius and the same end points, until ResetCombatBound() is
+// called. Does nothing if no combat bound is in use.
 void ICharacter::SetCombatBoundRadius(float radius) // FUNCTION: SHH 0x1056e010
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
@@ -1931,7 +1931,7 @@ void ICharacter::SetCombatBoundRadius(float radius) // FUNCTION: SHH 0x1056e010
 	AddBoundToWorld(m_combatBoundSecondaryHandle);
 	m_bUsingSecondaryCombatHandle = true;
 }
-
+// Replaces the combat bound with one between the given end points, until ResetCombatBound() is called.
 void ICharacter::SetCombatBound(const TVector& ep1, const TVector& ep2, float radius) // FUNCTION: SHH 0x1056e2f0
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
@@ -1963,7 +1963,7 @@ void ICharacter::SetCombatBound(const TVector& ep1, const TVector& ep2, float ra
 	AddBoundToWorld(m_combatBoundSecondaryHandle);
 	m_bUsingSecondaryCombatHandle = true;
 }
-
+// Replaces the combat bound with an upright one of this height. useOldRadius keeps the current radius.
 void ICharacter::SetCombatBound(float height, float radius, bool useOldRadius) // FUNCTION: SHH 0x1056e4d0
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
@@ -2009,7 +2009,7 @@ void ICharacter::SetCombatBound(float height, float radius, bool useOldRadius) /
 	AddBoundToWorld(m_combatBoundSecondaryHandle);
 	m_bUsingSecondaryCombatHandle = true;
 }
-
+// Replaces the combat bound with a scaled copy of the current one. The first end point stays in place.
 void ICharacter::CombatBound_Scale(float scaleRadius, float scaleHeight) // FUNCTION: SHH 0x1056e7e0
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
@@ -2053,7 +2053,7 @@ void ICharacter::CombatBound_Scale(float scaleRadius, float scaleHeight) // FUNC
 
 
 }
-
+// Destroys the replacement combat bound, if there is one, and puts the original back into collision.
 void ICharacter::ResetCombatBound() // FUNCTION: SHH 0x1056eb80
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCombatHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
@@ -2069,7 +2069,7 @@ void ICharacter::ResetCombatBound() // FUNCTION: SHH 0x1056eb80
 		m_bUsingSecondaryCombatHandle = false;
 	}
 }
-
+// Gives the movement bound a new radius. Further calls only work while a replacement combat bound is in use.
 void ICharacter::SetPrimaryBoundRadius(float radius) // FUNCTION: SHH 0x1056ec50
 {
 	if (!m_worldCollisionRep ||
@@ -2106,7 +2106,7 @@ void ICharacter::SetPrimaryBoundRadius(float radius) // FUNCTION: SHH 0x1056ec50
 	AddBoundToWorld(m_characterBoundSecondaryHandle);
 	m_bUsingSecondaryCharacterHandle = true;
 }
-
+// Replaces the movement bound. Further calls only work while a replacement combat bound is in the world.
 void ICharacter::SetPrimaryBound(const TVector& ep1, const TVector& ep2, float radius) // FUNCTION: SHH 0x1056ef10
 {
 	if (!m_worldCollisionRep ||
@@ -2137,7 +2137,7 @@ void ICharacter::SetPrimaryBound(const TVector& ep1, const TVector& ep2, float r
 	AddBoundToWorld(m_characterBoundSecondaryHandle);
 	m_bUsingSecondaryCharacterHandle = true;
 }
-
+// Makes the movement bound this tall. Further calls only work while a replacement combat bound is in use.
 void ICharacter::SetPrimaryBound(float height, float radius, bool useOldRadius) // FUNCTION: SHH 0x1056f0d0
 {
 	if (!m_worldCollisionRep ||
@@ -2183,7 +2183,7 @@ void ICharacter::SetPrimaryBound(float height, float radius, bool useOldRadius) 
 	AddBoundToWorld(m_characterBoundSecondaryHandle);
 	m_bUsingSecondaryCharacterHandle = true;
 }
-
+// Puts the original movement bound back, but only while a replacement combat bound is in the world.
 void ICharacter::ResetPrimaryBound() // FUNCTION: SHH 0x1056f3d0
 {
 	// The original tests the secondary combat bound before restoring the primary bound.
@@ -2199,7 +2199,7 @@ void ICharacter::ResetPrimaryBound() // FUNCTION: SHH 0x1056f3d0
 		m_bUsingSecondaryCharacterHandle = false;
 	}
 }
-
+// Replaces the movement bound with a scaled copy, but takes its shape from the combat bound's type.
 void ICharacter::PrimaryBound_Scale(float scaleRadius, float scaleHeight) // FUNCTION: SHH 0x1056f490
 {
 	if (!m_worldCollisionRep || (m_bUsingSecondaryCharacterHandle && !BoundInWorld(m_combatBoundSecondaryHandle)) ||
@@ -2248,12 +2248,12 @@ void ICharacter::PrimaryBound_Scale(float scaleRadius, float scaleHeight) // FUN
 
 
 
-
+// Lets a derived class change the movement queued for this physics step. This version returns it unchanged.
 TVector ICharacter::GameAdjustQueuedMotion(const TVector& incoming, float elapsed) // FUNCTION: SHH 0x1056f810
 {
 	return incoming;
 }
-
+// Slows the character down through damping and friction. Friction does not change the vertical speed.
 void ICharacter::ResetPhysics(const TGTickParams& params) // FUNCTION: SHH 0x1056f850
 {
 	if (m_linearDamping != 0.0)
@@ -2295,7 +2295,7 @@ void ICharacter::ResetPhysics(const TGTickParams& params) // FUNCTION: SHH 0x105
 	}
 }
 
-
+// Hands the queued movement to the next physics step, and decides whether gravity pulls on the character.
 void ICharacter::TickPhysics(const TGTickParams& params) // FUNCTION: SHH 0x1056fca0
 {
 
@@ -2386,7 +2386,7 @@ void ICharacter::TickPhysics(const TGTickParams& params) // FUNCTION: SHH 0x1056
 
 
 }
-
+// Removes the active physics controller. If it is in the middle of its tick, it goes once the tick ends.
 void ICharacter::Phys_RemoveController() // FUNCTION: SHH 0x10570540
 {
 	if (m_pPhysicsControl)
@@ -2408,7 +2408,7 @@ void ICharacter::Phys_RemoveController() // FUNCTION: SHH 0x10570540
 	}
 	m_physicsControlDone = false;
 }
-
+// Turns collision with the world on or off. Returns false if the character has no physics proxy.
 bool ICharacter::Phys_SetEnvironCollisions(bool enabled) // FUNCTION: SHH 0x10570630
 {
 	if (!m_worldCollisionRep)
@@ -2425,7 +2425,7 @@ bool ICharacter::Phys_GetEnvironCollisions() // FUNCTION: SHH 0x105706b0
 	return m_enabledEnvironCollisions;
 }
 
-
+// Turns collision with other characters on or off. Returns false if there is no physics proxy.
 bool ICharacter::Phys_SetCharacterCollisions(bool enabled) // FUNCTION: SHH 0x105706d0
 {
 	if (!m_worldCollisionRep)
@@ -2458,7 +2458,7 @@ bool ICharacter::Phys_SetCharacterCollisions(bool enabled) // FUNCTION: SHH 0x10
 
 
 }
-
+// Lets the character pass through everything. Returns false if there is no physics proxy.
 bool ICharacter::Phys_TurnOffAllCollisions() // FUNCTION: SHH 0x10570790
 {
 	if (!m_worldCollisionRep)
@@ -2479,7 +2479,7 @@ bool ICharacter::Phys_TurnOffAllCollisions() // FUNCTION: SHH 0x10570790
 
 
 }
-
+// Turns collision back on after Phys_TurnOffAllCollisions(). Returns false if there is no physics proxy.
 bool ICharacter::Phys_RestoreCollisions() // FUNCTION: SHH 0x10570810
 {
 	if (!m_worldCollisionRep)
@@ -2501,12 +2501,12 @@ bool ICharacter::Phys_RestoreCollisions() // FUNCTION: SHH 0x10570810
 
 
 }
-
+// Returns true if collision with other characters is on.
 bool ICharacter::Phys_GetCharacterCollisions() // FUNCTION: SHH 0x105708a0
 {
 	return m_enabledCharacterCollisions;
 }
-
+// Turns collision with other characters off for a dead character, or back on. Always returns true.
 bool ICharacter::Phys_SetDeathCollision(bool enabled) // FUNCTION: SHH 0x105708c0
 {
 	if (enabled)
@@ -2534,7 +2534,7 @@ bool ICharacter::Phys_SetDeathCollision(bool enabled) // FUNCTION: SHH 0x105708c
 
 
 }
-
+// Sets whether the physics steps may move the character.
 void ICharacter::Phys_SetTranslationEnabled(bool bEnable) // FUNCTION: SHH 0x10570910
 {
 	if (m_worldCollisionRep)
@@ -2542,7 +2542,7 @@ void ICharacter::Phys_SetTranslationEnabled(bool bEnable) // FUNCTION: SHH 0x105
 
 
 }
-
+// Switches the character's rigid bodies between keyframed motion and motion driven by the physics.
 void ICharacter::SetRigidBodiesKeyframed(bool Keyframed) // FUNCTION: SHH 0x10570950
 {
 	if (m_physicsRep)

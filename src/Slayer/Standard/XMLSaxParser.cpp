@@ -28,12 +28,12 @@ const char CLOSE_TAG = '>';
 
 
 
-
+// Goes back to the start of the text.
 void xml::TInputReader::Reset() // FUNCTION: SHH 0x10caeb20
 {
 	m_pos = 0;
 }
-
+// Returns the next character without moving on, or 0 at the end of the text.
 char xml::TInputReader::PeekChar() // FUNCTION: SHH 0x10caeb40
 {
 	int pos = GetPosition();
@@ -41,7 +41,7 @@ char xml::TInputReader::PeekChar() // FUNCTION: SHH 0x10caeb40
 	SetPosition(pos);
 	return ch;
 }
-
+// Returns the next character and moves on. At the end of the text it keeps returning 0.
 char xml::TInputReader::ReadChar() // FUNCTION: SHH 0x10caeb70
 {
 	if (IsEOF())
@@ -49,7 +49,7 @@ char xml::TInputReader::ReadChar() // FUNCTION: SHH 0x10caeb70
 
 	return m_buffer[m_pos++];
 }
-
+// Reads a word like ReadString() does, but leaves the position where it was.
 int xml::TInputReader::PeekString(char* buf, int maxLen) // FUNCTION: SHH 0x10caebc0
 {
 	int pos = GetPosition();
@@ -57,7 +57,7 @@ int xml::TInputReader::PeekString(char* buf, int maxLen) // FUNCTION: SHH 0x10ca
 	SetPosition(pos);
 	return len;
 }
-
+// Copies the text up to the next space; other white space does not end it. A maxLen of 0 means no limit.
 int xml::TInputReader::ReadString(char* buf, int maxLen) // FUNCTION: SHH 0x10caec00
 {
 	SkipSpaces();
@@ -77,7 +77,7 @@ void xml::TInputReader::SkipSpaces() // FUNCTION: SHH 0x10caeca0
 	while (!IsEOF() && (m_buffer[m_pos] == ' ' || m_buffer[m_pos] == '\t' || m_buffer[m_pos] == '\r' || m_buffer[m_pos] == '\n' || m_buffer[m_pos] == '\0'))
 		++m_pos;
 }
-
+// Moves behind the next occurrence of str, or stays in place when there is none.
 void xml::TInputReader::SkipOver(const char* str) // FUNCTION: SHH 0x10caed40
 {
 	const char* found = strstr(m_buffer + m_pos, str);
@@ -108,19 +108,19 @@ void xml::TInputReader::SkipOver(const char* str) // FUNCTION: SHH 0x10caed40
 
 
 
-
+// Starts as a meta tag, the kind that the parser ignores.
 inline xml::TTag::TTag() : m_type(Meta) // FUNCTION: SHH 0x10cb0500
 {
 }
 
 
 
-
+// Allows letters, digits, colons and underscores. Hyphens and dots, which XML allows too, end a name.
 bool xml::IsValidNameCharacter(char ch) // FUNCTION: SHH 0x10caedc0
 {
 	return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9') || ch == ':' || ch == '_';
 }
-
+// Reads an element or attribute name, which is empty if the next character can't be part of one.
 TString xml::ReadName(xml::TInputReader& reader) // FUNCTION: SHH 0x10caee30
 {
 	int pos = 0;
@@ -136,7 +136,7 @@ TString xml::ReadName(xml::TInputReader& reader) // FUNCTION: SHH 0x10caee30
 	TEMP_BUF[pos] = '\0';
 	return TString(static_cast<const char*>(TEMP_BUF));
 }
-
+// Reads the equals sign and the value in double quotes. A missing end quote makes it overrun the buffer.
 TString xml::ReadAttrValue(xml::TInputReader& reader) // FUNCTION: SHH 0x10caeec0
 {
 	reader.SkipSpaces();
@@ -156,7 +156,7 @@ TString xml::ReadAttrValue(xml::TInputReader& reader) // FUNCTION: SHH 0x10caeec
 	TEMP_BUF[pos] = '\0';
 	return TString(static_cast<const char*>(TEMP_BUF));
 }
-
+// Reads the text up to the next tag. More than 511 characters overrun the shared buffer.
 TString xml::ReadValue(xml::TInputReader& reader) // FUNCTION: SHH 0x10caf0d0
 {
 	int len = 0;
@@ -170,7 +170,7 @@ TString xml::ReadValue(xml::TInputReader& reader) // FUNCTION: SHH 0x10caf0d0
 	TEMP_BUF[len] = '\0';
 	return TString(static_cast<const char*>(TEMP_BUF));
 }
-
+// Reads a name and value pair. Returns false when no further attribute follows.
 bool xml::ParseAttr(xml::TNameValue& attr, xml::TInputReader& reader) // FUNCTION: SHH 0x10caf160
 {
 	reader.SkipSpaces();
@@ -182,7 +182,7 @@ bool xml::ParseAttr(xml::TNameValue& attr, xml::TInputReader& reader) // FUNCTIO
 	attr.m_value = ReadAttrValue(reader);
 	return true;
 }
-
+// Skips to the next tag and reads it. lookAhead restores the position. Returns false at the end of the text.
 bool xml::ParseTag(xml::TTag& tag, xml::TInputReader& reader, bool lookAhead) // FUNCTION: SHH 0x10caf250
 {
 
@@ -261,12 +261,12 @@ bool xml::ParseTag(xml::TTag& tag, xml::TInputReader& reader, bool lookAhead) //
 
 
 
-
+// Parses the text that the reader has loaded.
 bool xml::TSaxParserImpl::Parse(TSaxXMLHandlerInterface* eventHandler, TTextReader* textReader) // FUNCTION: SHH 0x10caf560
 {
 	return Parse(eventHandler, textReader->pBuffer, textReader->nBuffer);
 }
-
+// Parses the text and sends its events to the handler. Always returns true; mistakes in the XML assert.
 bool xml::TSaxParserImpl::Parse(TSaxXMLHandlerInterface* eventHandler, const char* data, int len) // FUNCTION: SHH 0x10caf590
 {
 	TInputReader reader(data, len);
@@ -285,7 +285,7 @@ bool xml::TSaxParserImpl::Parse(TSaxXMLHandlerInterface* eventHandler, const cha
 
 	return true;
 }
-
+// Sends the events for one tag. Text only counts in an element that contains nothing else.
 void xml::TSaxParserImpl::ParseNode(TSaxXMLHandlerInterface* eventHandler, const xml::TTag& tag, xml::TInputReader& reader) // FUNCTION: SHH 0x10caf760
 {
 	switch (tag.m_type)
@@ -351,12 +351,12 @@ void xml::TSaxParserImpl::ParseNode(TSaxXMLHandlerInterface* eventHandler, const
 		break;
 	}
 }
-
+// Creates the built-in XML parser; delete it with DestroySaxParser().
 TSaxParserInterface* xml::CreateSaxParser() // FUNCTION: SHH 0x10cafe50
 {
 	return new TSaxParserImpl;
 }
-
+// Deletes a parser that CreateSaxParser() made.
 void xml::DestroySaxParser(TSaxParserInterface* pParser) // FUNCTION: SHH 0x10cafef0
 {
 	delete pParser;

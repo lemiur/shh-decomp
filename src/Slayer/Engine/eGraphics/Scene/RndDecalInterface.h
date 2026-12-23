@@ -43,7 +43,7 @@ struct TRndDecalInterface
 
 
 
-
+		// Starts without a lightmap or geometry.
 		DecalDataSet() // FUNCTION: SHH 0x110e8960
 			: m_pLightmap(TResource<TRndTexture>::Null)
 			, m_pGeometry(0)
@@ -63,7 +63,7 @@ struct TRndDecalInterface
 
 
 
-
+		// Queues the geometry for deletion and drops the lightmap, so that the set can be used again.
 		void Clear() // FUNCTION: SHH 0x110e8790
 		{
 			m_pLightmap = TResource<TRndTexture>::Null;
@@ -99,8 +99,8 @@ struct TRndDecalInterface
 
 
 
-
-
+		// Starts as a free decal and numbers its data sets; each vertex uses that number to name the set it
+		// belongs to.
 		TDecal() // FUNCTION: SHH 0x110e87f0
 			: m_decalMatrix(true)
 			, m_surfaceNormalACosTolerance(0.0f)
@@ -135,7 +135,7 @@ struct TRndDecalInterface
 			ASSERT(m_bFree == true);
 			m_bFree = false;
 		}
-
+		// Frees the decal: drops its material and geometry and makes its place available for a new decal.
 		void Clear() // FUNCTION: SHH 0x110e86d0
 		{
 			m_fadeTimeMS = 0.0f;
@@ -152,14 +152,14 @@ struct TRndDecalInterface
 
 
 
-
-
+		// Marks the decal as being worked on, so that other code leaves it alone. Asserts if it is already
+		// marked.
 		void SetBusy() // FUNCTION: SHH 0x110e8610
 		{
 			ASSERT(!m_bIsBusy);
 			m_bIsBusy = true;
 		}
-
+		// Marks the decal as no longer being worked on. Asserts if it wasn't marked.
 		void ClearBusy() // FUNCTION: SHH 0x110e8670
 		{
 			ASSERT(m_bIsBusy);
@@ -186,15 +186,15 @@ RND_PRIVATE: static const int s_MaxDecals = 64; public:
 
 
 
-
-
+// Marks the decal's geometry as built, so that the agent doesn't build it again. Asserts if it was built
+// before.
 inline void TRndDecalInterface::TDecal::SetHasBeenProcessed() // FUNCTION: SHH 0x1110b5a0
 {
 	ASSERT(!m_Processed);
 	m_Processed = true;
 }
 
-
+// Takes the next unused data set of the decal; returns null if all five are in use.
 inline TRndDecalInterface::DecalDataSet* TRndDecalInterface::TDecal::GetNewDecalDataSet() // FUNCTION: SHH 0x1110b600
 {
 	if (m_UsedDecalCount >= s_MaxDecalSets)

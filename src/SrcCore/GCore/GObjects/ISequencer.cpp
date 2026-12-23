@@ -21,7 +21,7 @@ static void DrawSequencerLink(ISequencer_x* pFrom, IObject* pTo, TArray<TInstRen
 
 
 INSTANCE_IMPLEMENT(ISequencer_x, IEntity) // FUNCTION: SHH 0x104dab90 // FUNCTION: SHH 0x104daba0 // FUNCTION: SHH 0x104dabb0 // FUNCTION: SHH 0x104dabc0 // FUNCTION: SHH 0x104dabd0
-
+// Starts hidden and idle, set to play all its items once in order.
 ISequencer_x::ISequencer_x() // FUNCTION: SHH 0x104dac10
 {
 	managerFlags |= MANAGERFLAG_UNK8;
@@ -72,7 +72,7 @@ void ISequencer_x::InitInLevel() // FUNCTION: SHH 0x104dad80
 		}
 	}
 }
-
+// Exposes the play mode, looping and the list of timed items, and hides the health settings.
 void ISequencer_x::Prop_Serialize() // FUNCTION: SHH 0x104db0d0
 {
 	Parent::Prop_Serialize();
@@ -81,7 +81,7 @@ void ISequencer_x::Prop_Serialize() // FUNCTION: SHH 0x104db0d0
 	GetClassScriptDef()->Prop_AddBool("Loop", m_bLoop, 0);
 	GetClassScriptDef()->Prop_AddGrpList_("Items", dReference, 32, 0, __FILE__, __LINE__);
 }
-
+// Fires the items whose time has come. When done, it starts over if looping, or else hides itself.
 void ISequencer_x::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104db1c0
 {
 	if (!initiated)
@@ -139,7 +139,7 @@ void ISequencer_x::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104db1c0
 		Ghost();
 	}
 }
-
+// Triggers or untriggers all objects of one item, then always triggers its extra single object.
 void ISequencer_x::TriggerSet(int iScan) // FUNCTION: SHH 0x104db410
 {
 	TArray<IInstancePtr<IObject> >& dObjects = dReference[iScan].dObjects;
@@ -154,7 +154,7 @@ void ISequencer_x::TriggerSet(int iScan) // FUNCTION: SHH 0x104db410
 	if (dReference[iScan].pId && TGO::GetObject(dReference[iScan].pId_safe, false))
 		SendTrigger(dReference[iScan].pId, false);
 }
-
+// Starts the sequence, or picks a random item in random mode. Ignored while it is already running.
 void ISequencer_x::Trigger() // FUNCTION: SHH 0x104db560
 {
 	if (initiated)
@@ -170,7 +170,7 @@ void ISequencer_x::Trigger() // FUNCTION: SHH 0x104db560
 		iScanArray = TGO::RandInt(dReference.Length());
 	}
 }
-
+// Stops the sequence and hides the sequencer.
 void ISequencer_x::UnTrigger() // FUNCTION: SHH 0x104db5f0
 {
 	initiated = false;
@@ -184,7 +184,7 @@ void ISequencer_x::UnTrigger() // FUNCTION: SHH 0x104db5f0
 
 
 
-
+// Draws the sequencer's icon in the editor, with lines to all objects that its items trigger.
 void ISequencer_x::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104db620 // The editor sprite's implicit string temporary awaits byte verification.
 {
 	for (int i = 0; i < dReference.Length(); i++)
@@ -199,7 +199,7 @@ void ISequencer_x::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUN
 	dList.Add(new TInstRenderDataSprite("Sequencer", 32.0f));
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Adds an editor line from the sequencer to one of its targets, if there is one.
 static void DrawSequencerLink(ISequencer_x* pFrom, IObject* pTo, TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104db7f0 static DrawSequencerLink
 {
 	if (pTo)

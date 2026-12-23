@@ -16,7 +16,7 @@
 
 
 
-
+// Starts with a white tint.
 TRndMaterial_SingleTexture::TRndMaterial_SingleTexture() // FUNCTION: SHH 0x110ce680
 {
 	m_type = RND_MATERIAL_SINGLETEXTURE;
@@ -28,14 +28,14 @@ TRndMaterial_SingleTexture::TRndMaterial_SingleTexture() // FUNCTION: SHH 0x110c
 }
 
 
-
+// The texture is released by the base class; there is nothing else to free.
 TRndMaterial_SingleTexture::~TRndMaterial_SingleTexture() // FUNCTION: SHH 0x110ce770
 {
 
 }
 
 
-
+// Loads the M_ST shaders the first time it is called; later calls only count another user.
 void TRndMaterial_SingleTexture::LoadShaders() // FUNCTION: SHH 0x110ce790
 {
 	LoadMaterialShaders("M_ST");
@@ -43,14 +43,14 @@ void TRndMaterial_SingleTexture::LoadShaders() // FUNCTION: SHH 0x110ce790
 
 
 
-
+// Gives up one use of the M_ST shaders; the last one releases them.
 void TRndMaterial_SingleTexture::UnloadShaders() // FUNCTION: SHH 0x110cf340
 {
 	UnloadMaterialShaders();
 }
 
 
-
+// Loads the common material settings and the tint; the tint's alpha is always set to 1.
 void TRndMaterial_SingleTexture::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110cf540
 {
 
@@ -66,8 +66,8 @@ void TRndMaterial_SingleTexture::LoadFromArchive(TArchive& archive, bool ignoreT
 }
 
 
-
-
+// Binds the texture and tint for the color pass, or sets up a depth or shadow map pass. A plain white texture
+// stands in when the material has none.
 void TRndMaterial_SingleTexture::Enable() // FUNCTION: SHH 0x110cf610
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -109,7 +109,7 @@ void TRndMaterial_SingleTexture::Enable() // FUNCTION: SHH 0x110cf610
 
 
 
-
+// Sets the material's render flags on the renderable.
 void TRndMaterial_SingleTexture::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110cf860
 {
 	AttachCommonToRenderable(pRenderable);
@@ -117,21 +117,21 @@ void TRndMaterial_SingleTexture::AttachToRenderable(TRndRenderable* pRenderable)
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_SingleTexture::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110cf880
 {
 
 }
 
 
-
+// Uploads the tints, UV transforms and light counts for one renderable, taking its visual hints into account.
 inline void TRndMaterial_SingleTexture::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110cffb0
 {
 #include "RndVisualHintProcess.hpp"
 }
 
-
-
+// Draws one renderable. The shaders use only its baked or ambient light, so sunlight and projected lights have
+// no effect on it.
 void TRndMaterial_SingleTexture::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110cf890
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

@@ -1,7 +1,7 @@
 #include "StdNodeGraph.h"
 #include "StdDynArray.hpp"
 #include <exception>
-
+// Finds a node type by its caption, here or in any branch below. Returns null if there is none.
 TNodeGraphTypeTreeItem* TNodeGraphTypeTreeItemArray::FindNodeGraphTypeTreeItem(const TString& strNodeGraph) // FUNCTION: SHH 0x10cba100
 {
 	TNodeGraphTypeTreeItem* pItem = 0;
@@ -14,7 +14,7 @@ TNodeGraphTypeTreeItem* TNodeGraphTypeTreeItemArray::FindNodeGraphTypeTreeItem(c
 	return pItem;
 
 }
-
+// Adds a node type below the innermost pushed type, or at the top level if none is pushed.
 TNodeGraphTypeTreeItem* TNodeGraphManager::AddNodeGraph(TNodeGraph_Base*(*fnGraphNodeConstruct)(), const char* pszCaption) // FUNCTION: SHH 0x10cba190
 {
 	TNodeGraphTypeTreeItemArray& items = m_aNodeGraphTreeStack.IsEmpty() ? m_aNodeGraphTreeArray : m_aNodeGraphTreeStack.Back()->m_aNodeGraphChildrenArray;
@@ -24,13 +24,13 @@ TNodeGraphTypeTreeItem* TNodeGraphManager::AddNodeGraph(TNodeGraph_Base*(*fnGrap
 	return pItem;
 
 }
-
+// Creates a node graph of the type with this caption, or returns null if the type is unknown.
 TNodeGraph_Base* TNodeGraphManager::CreateNodeGraph(const TString& strNodeGraph) // FUNCTION: SHH 0x10cba2b0
 {
 	TNodeGraphTypeTreeItem* pItem = FindNodeGraphTypeTreeItem(strNodeGraph);
 	return pItem ? pItem->m_fnGraphNodeConstruct() : 0;
 }
-
+// Adds a node type and makes it the parent of all types added until PopNodeGraph().
 void TNodeGraphManager::PushNodeGraph(TNodeGraph_Base*(*fnGraphNodeConstruct)(), const char* pszCaption) // FUNCTION: SHH 0x10cba2f0
 {
 	TNodeGraphTypeTreeItem* pItem = AddNodeGraph(fnGraphNodeConstruct, pszCaption);
@@ -40,7 +40,7 @@ void TNodeGraphManager::PushNodeGraphGroup(const char* pszGroup) // FUNCTION: SH
 {
 	PushNodeGraph(0, pszGroup);
 }
-
+// Ends the current parent type, so that later types are added one level higher.
 void TNodeGraphManager::PopNodeGraph() // FUNCTION: SHH 0x10cba350
 {
 	m_aNodeGraphTreeStack.Pop();

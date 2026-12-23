@@ -32,12 +32,12 @@
 
 
 
-
+// Creates the approach action; its planner conditions are set in InitAction().
 TAIActionApproachEnemy::TAIActionApproachEnemy() // FUNCTION: SHH 0x106760c0
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionApproachEnemy::~TAIActionApproachEnemy() // FUNCTION: SHH 0x106760e0
 {
 
@@ -50,8 +50,8 @@ TAIActionApproachEnemy::~TAIActionApproachEnemy() // FUNCTION: SHH 0x106760e0
 
 
 
-
-
+// Offers this action to the planner as a step towards killing a target that is still alive, although it only
+// closes the distance.
 void TAIActionApproachEnemy::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10676100
 {
 	Parent::InitAction(pActionRecord);
@@ -79,8 +79,8 @@ void TAIActionApproachEnemy::InitAction(TAIDB_ActionRecord* pActionRecord) // FU
 
 
 
-
-
+// Announces the target as the one this AI is stalking and jogs towards it, following it as it moves. It stops
+// at a distance of twice the AI's own bounding radius.
 void TAIActionApproachEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10676140
 {
 	pAI->UpdateStalkTarget(pAI->GetBrain()->Get_TargetObject());
@@ -113,9 +113,9 @@ void TAIActionApproachEnemy::ActivateAction(TAI* pAI, TAIWorldState& worldState)
 
 
 
-
-
-
+// Allows the approach if the AI has a visible target that it may reach: a path exists, any containment region
+// permits it, and it is not yet in melee range with a walkable way to it. Never allowed in a cutscene that
+// forbids combat.
 bool TAIActionApproachEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10676230
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -204,8 +204,8 @@ bool TAIActionApproachEnemy::ValidateContextPreconditions(TAI* pAI, TAIWorldStat
 
 
 
-
-
+// Returns true if the target is within twice the AI's bounding radius. For a visible character, twice the
+// target's radius is added to that range.
 bool TAIActionApproachEnemy::TargetInMeleeRange(TAI* pAI) // FUNCTION: SHH 0x10676370
 {
 
@@ -234,8 +234,8 @@ bool TAIActionApproachEnemy::TargetInMeleeRange(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-
-
+// Keeps the approach going until the target is lost or not seen for a while, the movement fails, or the target
+// is within melee range and can be walked to.
 bool TAIActionApproachEnemy::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10676440
 {
 	if (!Parent::ValidateAction(pAI))
@@ -282,7 +282,7 @@ bool TAIActionApproachEnemy::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067644
 
 
 
-
+// Returns true once the AI has arrived at its target.
 bool TAIActionApproachEnemy::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10676510
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
@@ -304,7 +304,7 @@ bool TAIActionApproachEnemy::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10676
 
 
 
-
+// Announces that this AI is no longer stalking anyone.
 void TAIActionApproachEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10676550
 {
 	Parent::DeactivateAction(pAI);
@@ -317,7 +317,7 @@ void TAIActionApproachEnemy::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10676
 	pAI->UpdateStalkTarget(0);
 
 }
-
+// Shows only the standard action text: its name and how long it has been running.
 void TAIActionApproachEnemy::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10676580
 {
 	Parent::DebugText(debugText, pAI);

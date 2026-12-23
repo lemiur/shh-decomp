@@ -35,12 +35,12 @@
 
 
 
-
+// Creates the action that shoots from a cover point; its planner conditions are set in InitAction().
 TAIActionAttackFromCover::TAIActionAttackFromCover() // FUNCTION: SHH 0x106776d0
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionAttackFromCover::~TAIActionAttackFromCover() // FUNCTION: SHH 0x106776f0
 {
 
@@ -53,8 +53,8 @@ TAIActionAttackFromCover::~TAIActionAttackFromCover() // FUNCTION: SHH 0x106776f
 
 
 
-
-
+// Offers shooting from cover to the planner as a way to kill the target or to carry out an ambush. It needs a
+// weapon that is drawn and loaded.
 void TAIActionAttackFromCover::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10677710
 {
 	Parent::InitAction(pActionRecord);
@@ -89,8 +89,8 @@ void TAIActionAttackFromCover::InitAction(TAIDB_ActionRecord* pActionRecord) // 
 
 
 
-
-
+// Works out how the current cover point can be used against the target, then starts the attack sequence. It
+// also records the time of the attack and informs the AI's containment region.
 void TAIActionAttackFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10677780
 {
 
@@ -115,8 +115,8 @@ void TAIActionAttackFromCover::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-
-
+// Allows the attack if the AI has a target, is able to shoot and knows how to use its cover point. Unless this
+// is an ambush, it must also see the target and be using a cover point that is still tactically valid.
 bool TAIActionAttackFromCover::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x106777f0
 {
 	bool bIsAmbush = false;
@@ -200,8 +200,8 @@ bool TAIActionAttackFromCover::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-
-
+// Keeps the attack going while the cover point in use stays valid and the target is visible. During an ambush
+// goal the target need not be visible.
 bool TAIActionAttackFromCover::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106778f0
 {
 	if (!Parent::ValidateAction(pAI))
@@ -237,7 +237,7 @@ bool TAIActionAttackFromCover::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10677
 
 
 
-
+// Returns true once the attack sequence is complete.
 bool TAIActionAttackFromCover::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10677990
 {
 	if (!Parent::IsActionComplete(pAI))
@@ -266,7 +266,7 @@ bool TAIActionAttackFromCover::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-
+// Only does the standard end of an action.
 void TAIActionAttackFromCover::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106779e0
 {
 	Parent::DeactivateAction(pAI);
@@ -276,7 +276,7 @@ void TAIActionAttackFromCover::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-
+// Adds nothing to the standard debug text of name and running time.
 void TAIActionAttackFromCover::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10677a00
 {
 	Parent::DebugText(debugText, pAI);

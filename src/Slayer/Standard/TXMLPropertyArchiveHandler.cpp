@@ -18,20 +18,20 @@
 
 
 
-
+// Starts without a tree; the parser events build one.
 TXMLPropertyArchiveHandler::TXMLPropertyArchiveHandler() : m_fatalError(false), m_pRoot(0) // FUNCTION: SHH 0x10cb1e30
 {
 }
 
 
-
+// Deletes the tree that was built from the last document.
 TXMLPropertyArchiveHandler::~TXMLPropertyArchiveHandler() // FUNCTION: SHH 0x10cb1eb0
 {
 	Cleanup();
 }
 
 
-
+// Deletes the tree. Starting the next document asserts when this has not been done.
 void TXMLPropertyArchiveHandler::Cleanup() // FUNCTION: SHH 0x10cb1f30
 {
 	delete m_pRoot;
@@ -39,7 +39,7 @@ void TXMLPropertyArchiveHandler::Cleanup() // FUNCTION: SHH 0x10cb1f30
 }
 
 
-
+// Starts a new tree with an artificial "Root" node, which will hold the document's top element.
 bool TXMLPropertyArchiveHandler::Event_StartDocument() // FUNCTION: SHH 0x10cb1f80
 {
 	m_nodeStack.Clear();
@@ -51,14 +51,14 @@ bool TXMLPropertyArchiveHandler::Event_StartDocument() // FUNCTION: SHH 0x10cb1f
 }
 
 
-
+// Returns false if an error was reported while parsing.
 bool TXMLPropertyArchiveHandler::Event_EndDocument() // FUNCTION: SHH 0x10cb2110
 {
 	return !m_fatalError;
 }
 
 
-
+// Adds a node with all its attributes to the current element and makes it the current one.
 bool TXMLPropertyArchiveHandler::Event_StartElement(const TSaxNode& node) // FUNCTION: SHH 0x10cb2130
 {
 	TXMLPropNodeLink* pNode = new TXMLPropNodeLink(node.GetQualifiedName());
@@ -74,7 +74,7 @@ bool TXMLPropertyArchiveHandler::Event_StartElement(const TSaxNode& node) // FUN
 }
 
 
-
+// Returns to the parent element.
 bool TXMLPropertyArchiveHandler::Event_EndElement(const TString& name) // FUNCTION: SHH 0x10cb2400
 {
 	m_nodeStack.Pop();
@@ -83,7 +83,7 @@ bool TXMLPropertyArchiveHandler::Event_EndElement(const TString& name) // FUNCTI
 }
 
 
-
+// Stores the text as the value of the current element.
 bool TXMLPropertyArchiveHandler::Event_StringLiteral(const TString& stringLiteral) // FUNCTION: SHH 0x10cb2430
 {
 	m_nodeStack.Back()->SetValue(new TXMLPropValueLink(stringLiteral));
@@ -92,7 +92,7 @@ bool TXMLPropertyArchiveHandler::Event_StringLiteral(const TString& stringLitera
 }
 
 
-
+// Asserts with the error text and the path of open elements, and marks the document as failed.
 void TXMLPropertyArchiveHandler::Event_Error(TSaxXMLHandlerInterface::ErrorCodes errorCode, const TString& errorString) // FUNCTION: SHH 0x10cb24f0
 {
 	TString trace("XML Serialization failed: '%s'\n\nLast File: '%s'\nNode stack trace: \n", *errorString, *m_debugLastFile);

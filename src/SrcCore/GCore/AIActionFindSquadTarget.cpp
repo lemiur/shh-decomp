@@ -39,12 +39,12 @@
 
 
 
-
+// Creates the action that runs to a squad member who sees the enemy. No squad member is chosen yet.
 TAIActionFindSquadTarget::TAIActionFindSquadTarget() : m_hCachedPartner(0) // FUNCTION: SHH 0x1067ad50
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionFindSquadTarget::~TAIActionFindSquadTarget() // FUNCTION: SHH 0x1067ad80
 {
 
@@ -57,7 +57,7 @@ TAIActionFindSquadTarget::~TAIActionFindSquadTarget() // FUNCTION: SHH 0x1067ad8
 
 
 
-
+// Offers this action to the planner as a way to find the target again.
 void TAIActionFindSquadTarget::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067ada0
 {
 	Parent::InitAction(pActionRecord);
@@ -79,7 +79,7 @@ void TAIActionFindSquadTarget::InitAction(TAIDB_ActionRecord* pActionRecord) // 
 
 
 
-
+// Asks for a drawn and loaded weapon first if the AI owns a ranged weapon and its target is one to attack.
 void TAIActionFindSquadTarget::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067add0
 {
 	Parent::SetDynPlanWSPreconditions(pAI, worldStateGoal);
@@ -97,9 +97,9 @@ void TAIActionFindSquadTarget::SetDynPlanWSPreconditions(TAI* pAI, TAIWorldState
 
 
 
-
-
-
+// Runs to the squad member that ValidateContextPreconditions() chose, up to 80 units away from him, while
+// looking at the target. The visibility of his target is no longer taken from the cache, so it is noticed at
+// once. Without a squad member, the movement fails immediately.
 void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x1067ae60
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -146,10 +146,10 @@ void TAIActionFindSquadTarget::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-
-
-
-
+// Allows the action if the AI has lost sight of its target while a squad member still sees it, and remembers
+// that member as the destination. Members nearer than 6400 units are skipped: the plain distance is compared,
+// although the limit looks like the square of 80. The first other member that sees a target must be reachable,
+// or the action is refused.
 bool TAIActionFindSquadTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067af70
 {
 
@@ -226,7 +226,7 @@ bool TAIActionFindSquadTarget::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-
+// Stops the action once the AI sees the target itself, or if the movement fails.
 bool TAIActionFindSquadTarget::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067b170
 {
 	if (!Parent::ValidateAction(pAI))
@@ -261,7 +261,7 @@ bool TAIActionFindSquadTarget::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067b
 
 
 
-
+// Returns true once the AI has reached the squad member.
 bool TAIActionFindSquadTarget::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067b1e0
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
@@ -284,7 +284,7 @@ bool TAIActionFindSquadTarget::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x106
 
 
 
-
+// Stops looking at the target, and lets the sight sensor use cached visibility results again.
 void TAIActionFindSquadTarget::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067b220
 {
 	Parent::DeactivateAction(pAI);

@@ -16,7 +16,7 @@ struct TRndPSDData;
 struct TAnimCameraInfo;
 struct TFacialAnimation;
 namespace HavokAnimationAPI { struct THavokAnimData; }
-
+// A named list of bones that an animation is limited to. It owns the array of bone indices.
 struct TCBoneAnimTarget
 {
 	TIDString m_name;
@@ -29,14 +29,14 @@ struct TCBoneAnimTarget
 	TCBoneAnimTarget& operator=(const TCBoneAnimTarget& other);
 	~TCBoneAnimTarget();
 };
-
+// Starts with no bones.
 inline TCBoneAnimTarget::TCBoneAnimTarget()
 {
 	m_nBones = 0;
 	m_bones = 0;
 	m_bUseRootRel = true;
 }
-
+// Frees the array of bone indices.
 inline TCBoneAnimTarget::~TCBoneAnimTarget()
 {
 	if (m_bones)
@@ -45,7 +45,7 @@ inline TCBoneAnimTarget::~TCBoneAnimTarget()
 		m_bones = 0;
 	}
 }
-
+// Makes a full copy with its own array of bone indices.
 inline TCBoneAnimTarget::TCBoneAnimTarget(const TCBoneAnimTarget& other)
 {
 	m_bUseRootRel = other.m_bUseRootRel;
@@ -55,7 +55,7 @@ inline TCBoneAnimTarget::TCBoneAnimTarget(const TCBoneAnimTarget& other)
 	for (int i = 0; i < m_nBones; i++)
 		m_bones[i] = other.m_bones[i];
 }
-
+// Replaces the contents with a full copy. Assigning an object to itself is not safe.
 inline TCBoneAnimTarget& TCBoneAnimTarget::operator=(const TCBoneAnimTarget& other)
 {
 	m_bUseRootRel = other.m_bUseRootRel;
@@ -68,21 +68,21 @@ inline TCBoneAnimTarget& TCBoneAnimTarget::operator=(const TCBoneAnimTarget& oth
 		m_bones[i] = other.m_bones[i];
 	return *this;
 }
-
+// Name and skeleton index of one bone, for the debug display.
 struct TBoneDebugInfo
 {
 	TString m_name; /* +0x000 */
 	int m_index; /* +0x004 */
 
 }; // sizeof 0x8
-
+// A bone group with its bones, for the debug display.
 struct TBoneGroupDebugInfo
 {
 	TString m_name; /* +0x000 */
 	TArray<TBoneDebugInfo> m_dBones; /* +0x004 */
 
 }; // sizeof 0x24
-
+// A skeleton with all its bone groups, for the debug display.
 struct TSkeletonBoneGroupsDebugInfo
 {
 	TString m_name; /* +0x000 */
@@ -130,7 +130,7 @@ private:
 	float m_time;
 	float m_weight;
 };
-
+// The animations that are playing on one skeleton. It owns the skeleton instance.
 struct TSkeletonState
 {
 	TSkeletonState()
@@ -166,7 +166,7 @@ struct TSkeletonState
 
 
 
-
+	// Returns one of the playing animations by its position in the list. The index must be valid.
 	TAnimationRep& operator[](unsigned int id) { ASSERT(id < m_dAnimation.Length()); return m_dAnimation[id]; } // FUNCTION: SHH 0x10bf9820
 	const TAnimationRep& operator[](unsigned int id) const { ASSERT(id < m_dAnimation.Length()); return m_dAnimation[id]; } // FUNCTION: SHH 0x10fca720
 
@@ -190,7 +190,7 @@ void Skel_RegisterCallback(void* pSkelInst, TAnimationCallback* pCallback);
 namespace TAnimationAPI { void LoadAnimations(const TArray<const char*>& packages, const TArray<const char*>& animNames, const TArray<bool>* pAnimNamesInUse, TArray<TResource<HavokAnimationAPI::THavokAnimData> >& handles, TArray<const char*>& noMatchesOut, bool); }
 namespace TAnimationAPI { void Anim_GetAHOTransformTM(TResource<HavokAnimationAPI::THavokAnimData> animHandle, TMatrix4& transform); }
 namespace TAnimationAPI { void* Skel_DefineBoneGroup(void* hAnim, const TArray<int>& boneIndices, const TArray<float>& boneWeights); }
-
+// Returns true if the animations have changed since the pose was last updated.
 inline bool TAnimationAPI::TSkeletonState::GetDirtyFlag() const { return m_dirty; }
 
 

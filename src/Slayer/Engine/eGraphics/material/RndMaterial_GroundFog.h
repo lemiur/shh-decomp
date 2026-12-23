@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Fog surface that gets denser with the depth of the scene behind it and can have one hole cut into it.
 struct TRndMaterial_GroundFog : public TRndMaterial
 {
 private:
@@ -37,7 +37,7 @@ public:
 
 
 
-
+// Returns the version of the ground fog material class, 1.
 inline unsigned int TRndMaterial_GroundFog::GetVersion() { return 1; } // FUNCTION: SHH 0x1109cc20
 
 #endif

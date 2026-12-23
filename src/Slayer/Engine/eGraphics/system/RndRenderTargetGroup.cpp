@@ -16,7 +16,7 @@ static unsigned int s_numRenderTargets;
 
 
 
-
+// Starts with an empty list of render target groups.
 void TRndRenderTargetGroup::Init() // FUNCTION: SHH 0x11154ac0
 {
 	s_pRenderTargetGroups = 0;
@@ -25,7 +25,7 @@ void TRndRenderTargetGroup::Init() // FUNCTION: SHH 0x11154ac0
 }
 
 
-
+// Deletes all render target groups together with their textures.
 void TRndRenderTargetGroup::Shutdown() // FUNCTION: SHH 0x11154af0
 {
 	while (s_pRenderTargetGroups)
@@ -41,7 +41,7 @@ void TRndRenderTargetGroup::Shutdown() // FUNCTION: SHH 0x11154af0
 }
 
 
-
+// Creates an empty group. CreateAndOpen puts it in the list.
 TRndRenderTargetGroup::TRndRenderTargetGroup() // FUNCTION: SHH 0x11154b60
 {
 	m_numTextures = 0;
@@ -50,8 +50,8 @@ TRndRenderTargetGroup::TRndRenderTargetGroup() // FUNCTION: SHH 0x11154b60
 	m_ppThis = 0;
 }
 
-
-
+// Deletes the group's textures and takes the group off the list. The list's end pointer is not moved back, so
+// it dangles after the last group is deleted.
 TRndRenderTargetGroup::~TRndRenderTargetGroup() // FUNCTION: SHH 0x11154ba0
 {
 	for (unsigned int i = 0; i < m_numTextures; ++i)

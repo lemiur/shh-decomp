@@ -7,15 +7,15 @@
 
 
 
-
+// Starts with an empty settings tree. Its branches contain sections, and the sections contain the entries.
 MXMLProfile::MXMLProfile() : m_pBranch(0), m_bDebug(false), m_bSettingsCreated(false) // FUNCTION: SHH 0x10104960
 {
 }
-
+// Nothing to release beyond the members and the tree in the base class.
 MXMLProfile::~MXMLProfile() // FUNCTION: SHH 0x101049e0
 {
 }
-
+// Writes a byte as two upper case hex digits, without a terminating 0.
 void MXMLProfile::ByteToHex(char* hex, unsigned char value) // FUNCTION: SHH 0x10104a50
 {
 	hex[0] = value / 16;
@@ -57,12 +57,12 @@ unsigned char MXMLProfile::HexToByte(const char* hex) // FUNCTION: SHH 0x10104ab
 
 
 }
-
+// Selects the branch "General", which is the default for all settings, and creates it if needed.
 void MXMLProfile::SetGeneralBranch() // FUNCTION: SHH 0x10104b20
 {
 	ChooseBranch("General", true);
 }
-
+// Loads a settings file. Its name is kept for Commit(), even if loading fails and false is returned.
 bool MXMLProfile::Open(const char* pszFilename) // FUNCTION: SHH 0x10105630
 {
 	m_strFilename = pszFilename;
@@ -82,22 +82,22 @@ bool MXMLProfile::Open(const char* pszFilename) // FUNCTION: SHH 0x10105630
 
 
 }
-
+// Writes all settings to another file; Commit() keeps using the file that was opened.
 bool MXMLProfile::SaveAs(const char* pszFilename, const char* pszComment) // FUNCTION: SHH 0x10104b40
 {
 	return Save(pszFilename, pszComment);
 }
-
+// Writes all settings back to the file that was opened.
 bool MXMLProfile::Commit(const char* pszComment) // FUNCTION: SHH 0x10105670
 {
 	return Save(*m_strFilename, pszComment);
 }
-
+// Returns the number of branches in the settings tree.
 int MXMLProfile::BranchCount() // FUNCTION: SHH 0x10104b50
 {
 	return GetRoot()->ChildCount();
 }
-
+// Returns the name of a branch, or an empty string if the index is out of range.
 TString MXMLProfile::GetBranchName(int nBranchIndex) // FUNCTION: SHH 0x10104b60
 {
 	TString strBranch;
@@ -114,7 +114,7 @@ TString MXMLProfile::GetBranchName(int nBranchIndex) // FUNCTION: SHH 0x10104b60
 
 
 }
-
+// Selects a branch by name. If there is none, bCreate adds it; otherwise the old one stays selected.
 bool MXMLProfile::ChooseBranch(const char* pszBranchName, bool bCreate) // FUNCTION: SHH 0x10104c30
 {
 	CXMLTree* pRoot = GetRoot();
@@ -145,7 +145,7 @@ bool MXMLProfile::ChooseBranch(const char* pszBranchName, bool bCreate) // FUNCT
 	}
 	return bFound;
 }
-
+// Selects a branch by index. Returns false if the index is out of range.
 bool MXMLProfile::ChooseBranch(int nBranchIndex) // FUNCTION: SHH 0x10104cd0
 {
 	bool bSuccess = false;
@@ -159,7 +159,7 @@ bool MXMLProfile::ChooseBranch(int nBranchIndex) // FUNCTION: SHH 0x10104cd0
 
 
 }
-
+// Finds an entry in the selected branch, or null. Without an entry name it deletes the whole section.
 CXMLTree* MXMLProfile::GetKey(const char* pszSection, const char* pszEntry) // FUNCTION: SHH 0x10104d20
 {
 	CXMLTree* pNode = 0;
@@ -192,7 +192,7 @@ CXMLTree* MXMLProfile::GetKey(const char* pszSection, const char* pszEntry) // F
 
 
 }
-
+// Returns an entry of the selected branch and adds it, and its section, if they are missing.
 CXMLTree* MXMLProfile::CreateKey(const char* pszSection, const char* pszEntry) // FUNCTION: SHH 0x10104dc0
 {
 	if (!pszEntry)
@@ -230,12 +230,12 @@ CXMLTree* MXMLProfile::CreateKey(const char* pszSection, const char* pszEntry) /
 
 
 }
-
+// Finds an entry in the branch "General", or null. bCreate adds it if it is missing.
 CXMLTree* MXMLProfile::GetEntry(const char* pszSection, const char* pszEntry, bool bCreate) // FUNCTION: SHH 0x10104e70
 {
 	return GetEntry("General", pszSection, pszEntry, bCreate);
 }
-
+// Selects a branch and finds an entry in it, or null. bCreate adds whatever is missing on the way.
 CXMLTree* MXMLProfile::GetEntry(const char* pszBranch, const char* pszSection, const char* pszEntry, bool bCreate) // FUNCTION: SHH 0x10104ea0
 {
 	CXMLTree* pEntry = 0;
@@ -280,7 +280,7 @@ void MXMLProfile::DeleteSection(const char* pszBranch, const char* pszSection) /
 
 
 }
-
+// Deletes a section of the branch "General" with all its entries. Returns false if there is none.
 bool MXMLProfile::DeleteSection(const char* pszSection) // FUNCTION: SHH 0x101050b0
 {
 	if (ChooseBranch("General", false))
@@ -300,7 +300,7 @@ bool MXMLProfile::DeleteSection(const char* pszSection) // FUNCTION: SHH 0x10105
 
 
 }
-
+// Reads a yes/no setting from the branch "General"; any number except 0 means yes.
 bool MXMLProfile::GetBool(const char* pszSection, const char* pszEntry, bool bDefault) // FUNCTION: SHH 0x10105120
 {
 	if (GetInt(pszSection, pszEntry, bDefault))
@@ -311,49 +311,49 @@ void MXMLProfile::WriteBool(const char* pszSection, const char* pszEntry, bool b
 {
 	WriteInt(pszSection, pszEntry, bValue);
 }
-
+// Reads a whole number from the branch "General", or returns nDefault if the entry is missing.
 int MXMLProfile::GetInt(const char* pszSection, const char* pszEntry, int nDefault) // FUNCTION: SHH 0x10105170
 {
 	return GetInt("General", pszSection, pszEntry, nDefault);
 }
-
+// Stores a whole number in the branch "General".
 void MXMLProfile::WriteInt(const char* pszSection, const char* pszEntry, int nValue) // FUNCTION: SHH 0x101051a0
 {
 	WriteInt("General", pszSection, pszEntry, nValue);
 }
-
+// Reads a text from the branch "General", or returns pszDefault if the entry is missing.
 TString MXMLProfile::GetString(const char* pszSection, const char* pszEntry, const char* pszDefault) // FUNCTION: SHH 0x101051d0
 {
 	return GetString("General", pszSection, pszEntry, pszDefault);
 }
-
+// Stores a text in the branch "General".
 void MXMLProfile::WriteString(const char* pszSection, const char* pszEntry, const char* pszValue) // FUNCTION: SHH 0x10105210
 {
 	WriteString("General", pszSection, pszEntry, pszValue);
 }
-
+// Reads a decimal number from the branch "General", or returns fDefault if the entry is missing.
 float MXMLProfile::GetFloat(const char* pszSection, const char* pszEntry, float fDefault) // FUNCTION: SHH 0x10105240
 {
 	return GetFloat("General", pszSection, pszEntry, fDefault);
 }
-
+// Stores a decimal number in the branch "General".
 void MXMLProfile::WriteFloat(const char* pszSection, const char* pszEntry, float fValue) // FUNCTION: SHH 0x10105270
 {
 	WriteFloat("General", pszSection, pszEntry, fValue);
 }
-
+// Reads binary data from the branch "General". The caller must free *ppData with delete[].
 bool MXMLProfile::GetData(const char* pszSection, const char* pszEntry, unsigned char** ppData, unsigned int* pBytes) // FUNCTION: SHH 0x101052a0
 {
 	return GetData("General", pszSection, pszEntry, ppData, pBytes);
 }
-
+// Stores binary data as hex digits in the branch "General".
 bool MXMLProfile::WriteData(const char* pszSection, const char* pszEntry, unsigned char* pData, unsigned int nBytes) // FUNCTION: SHH 0x101052d0
 {
 	return WriteData("General", pszSection, pszEntry, pData, nBytes);
 }
 
-
-
+// Reads a yes/no setting from the given branch; any number except 0 means yes. Returns bDefault if the entry is
+// missing.
 bool MXMLProfile::GetBool(const char* pszBranch, const char* pszSection, const char* pszEntry, bool bDefault) // FUNCTION: SHH 0x10105300
 {
 	if (GetInt(pszBranch, pszSection, pszEntry, bDefault))
@@ -364,23 +364,23 @@ void MXMLProfile::WriteBool(const char* pszBranch, const char* pszSection, const
 {
 	WriteInt(pszBranch, pszSection, pszEntry, bValue);
 }
-
+// Reads a whole number from the given branch, or returns nDefault if the entry is missing.
 int MXMLProfile::GetInt(const char* pszBranch, const char* pszSection, const char* pszEntry, int nDefault) // FUNCTION: SHH 0x10105690
 {
 	return GetString(pszBranch, pszSection, pszEntry, *TString("%d", nDefault)).ToInt();
 }
-
+// Stores a whole number as text in the given branch.
 void MXMLProfile::WriteInt(const char* pszBranch, const char* pszSection, const char* pszEntry, int nValue) // FUNCTION: SHH 0x10105750
 {
 	WriteString(pszBranch, pszSection, pszEntry, *TString("%d", nValue));
 }
-
+// Reads a text from the given branch, or returns pszDefault if the entry is missing.
 TString MXMLProfile::GetString(const char* pszBranch, const char* pszSection, const char* pszEntry, const char* pszDefault) // FUNCTION: SHH 0x10105350
 {
 	CXMLTree* pEntry = GetEntry(pszBranch, pszSection, pszEntry, false);
 	return pEntry ? pEntry->GetValue() : TString(pszDefault);
 }
-
+// Stores a text, adding a missing entry. Without an entry name it asserts, then deletes the section.
 void MXMLProfile::WriteString(const char* pszBranch, const char* pszSection, const char* pszEntry, const char* pszValue) // FUNCTION: SHH 0x10105450
 {
 	if (pszEntry)
@@ -399,17 +399,17 @@ void MXMLProfile::WriteString(const char* pszBranch, const char* pszSection, con
 
 
 }
-
+// Reads a decimal number from the given branch, or returns fDefault, rounded to six decimals.
 float MXMLProfile::GetFloat(const char* pszBranch, const char* pszSection, const char* pszEntry, float fDefault) // FUNCTION: SHH 0x101057f0
 {
 	return GetString(pszBranch, pszSection, pszEntry, *TString("%f", fDefault)).ToFloat();
 }
-
+// Stores a decimal number in the given branch, as text with six decimals.
 void MXMLProfile::WriteFloat(const char* pszBranch, const char* pszSection, const char* pszEntry, float fValue) // FUNCTION: SHH 0x101058d0
 {
 	WriteString(pszBranch, pszSection, pszEntry, *TString("%f", fValue));
 }
-
+// Reads binary data stored as hex digits. False if there is none. The caller frees *ppData with delete[].
 bool MXMLProfile::GetData(const char* pszBranch, const char* pszSection, const char* pszEntry, unsigned char** ppData, unsigned int* pBytes) // FUNCTION: SHH 0x10105980
 {
 	bool bResult = false;
@@ -452,7 +452,7 @@ bool MXMLProfile::GetData(const char* pszBranch, const char* pszSection, const c
 
 
 }
-
+// Stores binary data as hex digits and adds the entry if it is missing. False if pData is null.
 bool MXMLProfile::WriteData(const char* pszBranch, const char* pszSection, const char* pszEntry, unsigned char* pData, unsigned int nBytes) // FUNCTION: SHH 0x101054d0
 {
 	bool bResult = false;

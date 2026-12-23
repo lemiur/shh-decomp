@@ -26,7 +26,7 @@ RND_PROTECTED:
 		return pHint;
 	}
 };
-
+// For one frame, sets the blend of all lerp materials of the object, or of pMaterial only if it is given.
 inline void TRndRenderable::VisualHint_Lerp(const float percentile, const TResource<TRndMaterial>& pMaterial) // FUNCTION: SHH 0x102acad0
 {
 	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_Lerp(percentile));

@@ -58,7 +58,7 @@
 
 
 // FUNCTION: SHH 0x106a49b0 ??_ETAINavigationMgr_NavMesh@@UAEPAXI@Z
-
+// Starts with no path and registers for AI database refreshes.
 TAINavigationMgr_NavMesh::TAINavigationMgr_NavMesh() // FUNCTION: SHH 0x106a0620
 	: m_pAI(0), m_bNavigationSet(false), m_iPrevNode(0),
 	  m_fLastKnowledgeResetTime(0.0f), m_bPrevWalkableResult(false),
@@ -66,7 +66,7 @@ TAINavigationMgr_NavMesh::TAINavigationMgr_NavMesh() // FUNCTION: SHH 0x106a0620
 {
 	TAIDatabaseMgr::GetInstance()->RegisterNotifyOnRefresh(this);
 }
-
+// Stops listening for AI database refreshes.
 TAINavigationMgr_NavMesh::~TAINavigationMgr_NavMesh() // FUNCTION: SHH 0x106a0720
 {
 	TAIDatabaseMgr::GetInstance()->UnRegisterNotifyOnRefresh(this);
@@ -79,20 +79,20 @@ TAINavigationMgr_NavMesh::~TAINavigationMgr_NavMesh() // FUNCTION: SHH 0x106a072
 
 
 
-
+// Attaches the navigation manager to its AI.
 void TAINavigationMgr_NavMesh::Initialize(TAI* pAI) // FUNCTION: SHH 0x106a07a0
 {
 	m_pAI = pAI;
 
 	UpdateConstants();
 }
-
+// Has no effect: it looks up the AI constants record but keeps nothing from it.
 void TAINavigationMgr_NavMesh::UpdateConstants() // FUNCTION: SHH 0x106a07c0 (retail reserves four more stack bytes)
 {
 	TAIDB_ConstantsRecord* pConstants = TAIDatabaseMgr::GetInstance()->GetConstantsRecord();
 	// Retail retains the constants record in an unused local.
 }
-
+// Refreshes the constants after the AI database was reloaded, which currently does nothing.
 void TAINavigationMgr_NavMesh::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x106a07e0
 {
 	UpdateConstants();
@@ -106,8 +106,8 @@ void TAINavigationMgr_NavMesh::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x106a
 
 
 
-
-
+// Returns false if the path must be calculated again: the brain asked for it (the request is cleared here), the
+// destination has moved, or another object has blocked a face along the rest of the path since it was made.
 bool TAINavigationMgr_NavMesh::IsPathValid(const TVector& vDestPos) // FUNCTION: SHH 0x106a0800
 {
 	if (m_pAI->GetBrain()->Get_InvalidatePath())
@@ -212,8 +212,8 @@ bool TAINavigationMgr_NavMesh::IsPathValid(const TVector& vDestPos) // FUNCTION:
 
 
 
-
-
+// Starts moving to vDestPos: in a straight line if nothing is in the way, otherwise along a new nav mesh path.
+// Returns false and marks the navigation as failed if there is no path. vAvoidPos and fAvoidRadius are ignored.
 bool TAINavigationMgr_NavMesh::SetPathTo(const TVector& vDestPos, const TVector* vAvoidPos, float fAvoidRadius) // FUNCTION: SHH 0x106a0ca0
 {
 	ClearWalkableOptimizations();
@@ -286,9 +286,9 @@ bool TAINavigationMgr_NavMesh::SetPathTo(const TVector& vDestPos, const TVector*
 
 
 
-
-
-
+// Per-frame update that keeps the AI on its way to the brain's destination. It reports arrival, makes a new
+// path when the old one is no longer valid, moves on to the next path node, and switches to a straight line as
+// soon as the way is clear. Remembered path results are thrown away every 5 seconds.
 void TAINavigationMgr_NavMesh::UpdateNavigation() // FUNCTION: SHH 0x106a0f60
 {
 	if (TAITools::GetElapsedTime() - m_fLastKnowledgeResetTime > 5.0)
@@ -418,7 +418,7 @@ void TAINavigationMgr_NavMesh::UpdateNavigation() // FUNCTION: SHH 0x106a0f60
 
 
 
-
+// Moves on to the next path node once the character is close enough to the current one.
 void TAINavigationMgr_NavMesh::CheckNodeArrival() // FUNCTION: SHH 0x106a1570
 {
 	if (m_currentPath.currentStepIndex < 0 || (unsigned int)m_currentPath.currentStepIndex >= m_currentPath.dPathNodes.Length())
@@ -449,9 +449,9 @@ void TAINavigationMgr_NavMesh::CheckNodeArrival() // FUNCTION: SHH 0x106a1570
 
 
 
-
-
-
+// Shortens the path by sliding each node along its nav mesh edge towards the straight line between its
+// neighbors. Nodes keep two body radii away from the ends of the edge; narrow edges and blocked faces are left
+// alone. The number of passes comes from the AI's attributes.
 void TAINavigationMgr_NavMesh::StringPullPath() // FUNCTION: SHH 0x106a1680
 {
 	if (m_currentPath.dPathNodes.Length() == 0)
@@ -649,8 +649,8 @@ void TAINavigationMgr_NavMesh::StringPullPath() // FUNCTION: SHH 0x106a1680
 
 
 
-
-
+// Tests whether path segment L crosses edge E when both are flattened onto one plane. If so, returns true and
+// sets vIntersectPos to the crossing point on E.
 bool TAINavigationMgr_NavMesh::StringPull_IntersectSegments(TLineSegment& E, TLineSegment& L, TVector& vIntersectPos) // FUNCTION: SHH 0x106a2040
 {
 
@@ -701,9 +701,9 @@ bool TAINavigationMgr_NavMesh::StringPull_IntersectSegments(TLineSegment& E, TLi
 
 
 
-
-
-
+// Skips path nodes that the character can cut past in a straight line, and returns true if it skipped any. It
+// looks ahead until it meets a blocked face, a big height difference, an edge too narrow for the character or
+// an edge that the line would miss. Tried only once for each nav mesh face the character enters.
 bool TAINavigationMgr_NavMesh::OptimizeCurrentPath() // FUNCTION: SHH 0x106a2270
 {
 
@@ -919,8 +919,8 @@ bool TAINavigationMgr_NavMesh::OptimizeCurrentPath() // FUNCTION: SHH 0x106a2270
 
 
 
-
-
+// Returns the nav mesh face that the edges of both path nodes belong to, or an invalid locater if they share
+// none.
 TNMFaceLocater TAINavigationMgr_NavMesh::GetSharedFace(TNM_PathNode* pNode1, TNM_PathNode* pNode2) // FUNCTION: SHH 0x106a3430
 {
 	ASSERT(pNode1);
@@ -957,7 +957,7 @@ TNMFaceLocater TAINavigationMgr_NavMesh::GetSharedFace(TNM_PathNode* pNode1, TNM
 
 
 
-
+// Makes the movement system head for vPos.
 void TAINavigationMgr_NavMesh::MoveToPosition(const TVector& vPos) // FUNCTION: SHH 0x106a3700
 {
 	m_pAI->GetMovement()->SetMovementDest(vPos, true);
@@ -972,7 +972,7 @@ void TAINavigationMgr_NavMesh::MoveToPosition(const TVector& vPos) // FUNCTION: 
 
 
 
-
+// Marks the destination as reached and stops the character.
 void TAINavigationMgr_NavMesh::SetNavDone() // FUNCTION: SHH 0x106a3730
 {
 
@@ -982,7 +982,7 @@ void TAINavigationMgr_NavMesh::SetNavDone() // FUNCTION: SHH 0x106a3730
 	m_pAI->GetMovement()->ClearMovement();
 	m_bNavigationSet = false;
 }
-
+// Gives up the node route and lets the character walk the last stretch straight to the destination.
 void TAINavigationMgr_NavMesh::SetPathDone() // FUNCTION: SHH 0x106a3790
 {
 
@@ -1001,7 +1001,7 @@ void TAINavigationMgr_NavMesh::SetPathDone() // FUNCTION: SHH 0x106a3790
 
 
 
-
+// Switches from following path nodes to walking straight to the brain's destination.
 void TAINavigationMgr_NavMesh::SetupDirectMovement() // FUNCTION: SHH 0x106a37c0
 {
 
@@ -1023,8 +1023,8 @@ void TAINavigationMgr_NavMesh::SetupDirectMovement() // FUNCTION: SHH 0x106a37c0
 
 
 
-
-
+// Moves on by iIncrement path nodes, plus any that can be cut past, or goes straight for the destination when
+// the path is used up. With bRefreshMovement false, the new node doesn't become the movement target yet.
 void TAINavigationMgr_NavMesh::AdvancePath(unsigned int iIncrement, bool bRefreshMovement) // FUNCTION: SHH 0x106a3820
 {
 	if (m_currentPath.IsComplete())
@@ -1063,7 +1063,7 @@ void TAINavigationMgr_NavMesh::AdvancePath(unsigned int iIncrement, bool bRefres
 
 
 
-
+// Sends the character to the given node of the path, or stops it if the index is past the end.
 void TAINavigationMgr_NavMesh::MoveToNodeInCurrentPath(unsigned int iCurrentIndex) // FUNCTION: SHH 0x106a3900
 {
 
@@ -1088,7 +1088,7 @@ void TAINavigationMgr_NavMesh::MoveToNodeInCurrentPath(unsigned int iCurrentInde
 
 
 
-
+// Returns the nav mesh path node with this ID, or NULL if the ID is out of range.
 TNM_PathNode* TAINavigationMgr_NavMesh::GetPathNodeByID(int pathNodeID) // FUNCTION: SHH 0x106a3980
 {
 
@@ -1111,8 +1111,8 @@ TNM_PathNode* TAINavigationMgr_NavMesh::GetPathNodeByID(int pathNodeID) // FUNCT
 
 
 
-
-
+// Returns true if the character can walk straight to vDestPos. Unless bNoOptimize is set, the last answer is
+// reused for one second, even if it was for another destination.
 bool TAINavigationMgr_NavMesh::IsWalkable(const TVector& vDestPos, const TVector* pStartPos, bool bNoOptimize) // FUNCTION: SHH 0x106a39c0
 {
 	if (!bNoOptimize && TAITools::GetElapsedTime() < m_fNextWalkableCheckTime)
@@ -1143,12 +1143,12 @@ bool TAINavigationMgr_NavMesh::IsWalkable(const TVector& vDestPos, const TVector
 
 
 
-
+// Drops the remembered IsWalkable() answer, so that the next call tests again.
 void TAINavigationMgr_NavMesh::ClearWalkableOptimizations() // FUNCTION: SHH 0x106a3a40
 {
 	m_fNextWalkableCheckTime = 0.0f;
 }
-
+// Always returns true.
 bool TAINavigationMgr_NavMesh::SlideComplete() // FUNCTION: SHH 0x106a3a60
 {
 	return true;
@@ -1161,7 +1161,7 @@ bool TAINavigationMgr_NavMesh::SlideComplete() // FUNCTION: SHH 0x106a3a60
 
 
 
-
+// Raises the cost of every node on the path, which makes later path searches prefer other routes.
 void TAINavigationMgr_NavMesh::HeatPath(TAIPath& path) // FUNCTION: SHH 0x106a3a70
 {
 	float fHeat = TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->fPathHeatInitial;
@@ -1178,7 +1178,7 @@ void TAINavigationMgr_NavMesh::HeatPath(TAIPath& path) // FUNCTION: SHH 0x106a3a
 
 
 
-
+// Lets the extra cost of the path's nodes wear off over time; fElapsed is in seconds.
 void TAINavigationMgr_NavMesh::CoolPath(TAIPath& path, float fElapsed) // FUNCTION: SHH 0x106a3b00
 {
 	float fCoolRate = TAIDatabaseMgr::GetInstance()->GetConstantsRecord()->fPathHeatDecayRate;
@@ -1198,7 +1198,7 @@ void TAINavigationMgr_NavMesh::CoolPath(TAIPath& path, float fElapsed) // FUNCTI
 
 
 
-
+// Removes all extra cost from the path's nodes, including what other characters' paths added.
 void TAINavigationMgr_NavMesh::ClearHeat(TAIPath& path) // FUNCTION: SHH 0x106a3bd0
 {
 	for (unsigned int i = 0; i < path.dPathNodes.Length(); ++i)

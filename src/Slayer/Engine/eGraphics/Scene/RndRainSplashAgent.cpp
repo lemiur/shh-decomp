@@ -25,7 +25,7 @@ static TRndProjectorLight* s_pGridProjector = 0; // GLOBAL: SHH 0x11e56160
 
 
 
-
+// Creates the 512x512 colour and depth textures for the view from above that shows where rain can land.
 void TRndRainSplashAgent::PreAllocateTextures() // FUNCTION: SHH 0x11123e20
 {
 	const unsigned int width = 512;
@@ -50,8 +50,8 @@ void TRndRainSplashAgent::PreAllocateTextures() // FUNCTION: SHH 0x11123e20
 
 
 
-
-
+// Reserves one input list. The first agent also creates the shared light that looks straight down on the rain
+// area (1024 units wide, without perspective) and renders into the weather texture.
 TRndRainSplashAgent::TRndRainSplashAgent() // FUNCTION: SHH 0x11123f50
 {
 	InitLists(1, 0, 1);
@@ -75,7 +75,7 @@ TRndRainSplashAgent::TRndRainSplashAgent() // FUNCTION: SHH 0x11123f50
 	++s_ReferenceCount;
 }
 
-
+// The last agent frees the shared weather textures and the downward-looking light.
 TRndRainSplashAgent::~TRndRainSplashAgent() // FUNCTION: SHH 0x111241a0
 {
 	if (--s_ReferenceCount == 0)
@@ -117,7 +117,7 @@ TRndRainSplashAgent::~TRndRainSplashAgent() // FUNCTION: SHH 0x111241a0
 
 
 
-
+// Does nothing and always returns true.
 bool TRndRainSplashAgent::SetupRainSplashDepthTexture(TRndSceneList* pSceneList) // FUNCTION: SHH 0x11124310
 {
 	return true;
@@ -125,10 +125,10 @@ bool TRndRainSplashAgent::SetupRainSplashDepthTexture(TRndSceneList* pSceneList)
 
 
 
-
-
-
-
+// Renders the depth of the scene from above the weather area and hands it to all rain, snow and splash effects
+// in the list. The shaders use it to hide rain and snow under cover and to place splashes on the topmost
+// surface. If the first effect can't be blocked by scenery, the depth texture is not drawn. All effects share
+// the grid centre of the first one.
 void TRndRainSplashAgent::Execute() // FUNCTION: SHH 0x11124320
 {
 	static TRndVisualHintT_WeatherData* s_pCeilingHint[8];

@@ -23,7 +23,7 @@ public:
 	T* Free(T* pItem);
 	void FreeChain(T* pHeadToFree);
 };
-
+// A queue in a ring buffer: Push() adds at the end, Pop() removes the oldest, and a full buffer grows.
 template <class T>
 struct TCircularArray
 {
@@ -1779,8 +1779,8 @@ private:
 
 
 
-
-
+// Returns the position of an item in the pool, or 0xFFFF for null. The items link to each other by this number
+// instead of by pointer.
 template <class T>
 inline int TParticlePool<T>::GetIndex(T* pItem)
 {
@@ -1800,8 +1800,8 @@ inline int TParticlePool<T>::GetIndex(T* pItem)
 
 
 
-
-
+// Takes an item from the free list, or returns null when the pool is used up. The item keeps the data of its
+// last use.
 template <class T>
 inline T* TParticlePool<T>::Allocate()
 {
@@ -1823,8 +1823,8 @@ inline T* TParticlePool<T>::Allocate()
 
 
 
-
-
+// Puts an item back on the free list. Returns the item that followed it in its chain, so that a loop can go on
+// from there.
 template <class T>
 inline T* TParticlePool<T>::Free(T* pItem)
 {
@@ -1839,14 +1839,14 @@ inline T* TParticlePool<T>::Free(T* pItem)
 	return pNext;
 }
 
-
+// Moves back to the element before this one and wraps around at the start of the buffer.
 template <class T>
 inline typename TCircularArray<T>::iterator TCircularArray<T>::iterator::operator--()
 {
 	m_index = m_container->_PrevIndex(m_index);
 	return *this;
 }
-
+// Returns the slot before the given one; the slot before the first is the last.
 template <class T>
 inline unsigned int TCircularArray<T>::_PrevIndex(unsigned int _el) const
 {
@@ -1857,14 +1857,14 @@ inline unsigned int TCircularArray<T>::_PrevIndex(unsigned int _el) const
 
 
 }
-
+// One element of a TSList, with a link to the next one.
 template<class T>
 struct TNodeS_
 {
 	TNodeS_* pNext;
 	T item;
 };
-
+// A singly linked list that owns its nodes. Its length and a node's predecessor are found by walking it.
 template<class T>
 struct TSList
 {
@@ -1940,13 +1940,13 @@ public:
 	iterator begin() const { return iterator(pHead); }
 	iterator end() const { return iterator(); }
 };
-
+// Removes the first element equal to item. Returns the position after it, or end() if there was none.
 template<class T>
 inline typename TSList<T>::iterator TSList<T>::Remove(const T& item)
 {
 	return Remove(iterator(GetNodeOf(item)));
 }
-
+// Removes the element at this position and returns the position after it. Does nothing for end().
 template<class T>
 inline typename TSList<T>::iterator TSList<T>::Remove(iterator it)
 {
@@ -1966,7 +1966,7 @@ inline typename TSList<T>::iterator TSList<T>::Remove(iterator it)
 	}
 	return it;
 }
-
+// Deletes all nodes. When the elements are pointers, the objects they point to are not deleted.
 template<class T>
 inline void TSList<T>::Clear()
 {
@@ -1979,7 +1979,7 @@ inline void TSList<T>::Clear()
 	pTail = 0;
 	pHead = 0;
 }
-
+// Adds a copy of the item at the end of the list.
 template<class T>
 inline void TSList<T>::PushBack(const T& item)
 {
@@ -1997,7 +1997,7 @@ inline void TSList<T>::PushBack(const T& item)
 		pTail = pNode;
 	}
 }
-
+// Inserts a copy of the item before pos, or at the end for end(), and returns the new element's position.
 template<class T>
 inline typename TSList<T>::iterator TSList<T>::Insert(iterator pos, const T& item)
 {
@@ -2021,7 +2021,7 @@ inline typename TSList<T>::iterator TSList<T>::Insert(iterator pos, const T& ite
 	}
 	return ret;
 }
-
+// Inserts copies of the elements from first up to, but not including, last before pos, in the same order.
 template<class T>
 inline typename TSList<T>::iterator TSList<T>::Insert(iterator pos, iterator first, iterator last)
 {
@@ -2029,13 +2029,13 @@ inline typename TSList<T>::iterator TSList<T>::Insert(iterator pos, iterator fir
 		Insert(pos, first.pNode->item);
 	return first;
 }
-
+// Inserts copies of all elements of another list before pos.
 template<class T>
 inline typename TSList<T>::iterator TSList<T>::Insert(iterator pos, const TSList<T>& aList)
 {
 	return Insert(pos, aList.begin(), aList.end());
 }
-
+// Reads or writes the number of elements and then each element; reading replaces the old contents.
 template<class T>
 void TSList<T>::Serialize(TArchive& aArchive)
 {
@@ -2064,7 +2064,7 @@ void TSList<T>::Serialize(TArchive& aArchive)
 	}
 	aArchive.LabelEnd();
 }
-
+// Allocates room for `size` elements and one slot more, which tells a full buffer from an empty one.
 template <class T>
 inline TCircularArray<T>::TCircularArray(unsigned int size)
 {
@@ -2076,13 +2076,13 @@ inline TCircularArray<T>::TCircularArray(unsigned int size)
 	m_head = 0;
 	m_tail = 0;
 }
-
+// Frees the buffer with all of its elements.
 template <class T>
 inline TCircularArray<T>::~TCircularArray()
 {
 	delete[] m_buffer;
 }
-
+// Adds a value at the end, after doubling the buffer when it is full. Always returns true.
 template <class T>
 inline bool TCircularArray<T>::Push(const T& value)
 {
@@ -2093,7 +2093,7 @@ inline bool TCircularArray<T>::Push(const T& value)
 	++m_allocSize;
 	return true;
 }
-
+// Removes the oldest element; does nothing when the queue is empty.
 template <class T>
 inline void TCircularArray<T>::Pop()
 {
@@ -2116,7 +2116,7 @@ inline void TCircularArray<T>::Expand(int size)
 	}
 	*this = expanded;
 }
-
+// Becomes a copy of another queue, with a buffer of its own. Must not be used to copy a queue to itself.
 template <class T>
 inline void TCircularArray<T>::Copy(const TCircularArray<T>& source)
 {
@@ -2132,7 +2132,7 @@ inline void TCircularArray<T>::Copy(const TCircularArray<T>& source)
 		m_buffer[i] = source.m_buffer[i];
 }
 
-
+// One element of a TDList, with links to the next and the previous one.
 template <class T>
 struct TNodeD_
 {
@@ -2140,7 +2140,7 @@ struct TNodeD_
 	TNodeD_<T>* pPrev;
 	T item;
 };
-
+// A doubly linked list that owns its nodes, so that an element can be removed without walking the list.
 template <class T>
 struct TDList
 {
@@ -2225,7 +2225,7 @@ public:
 	iterator last() const;
 	iterator end() const { return End(); }
 };
-
+// Deletes all nodes, but not the objects they point to when the elements are pointers.
 template <class T>
 inline void TDList<T>::Clear()
 {
@@ -2237,7 +2237,7 @@ inline void TDList<T>::Clear()
 	}
 	pHead = pTail = 0;
 }
-
+// Appends a copy of the item to the list.
 template <class T>
 inline void TDList<T>::PushBack(const T& item)
 {
@@ -2253,7 +2253,7 @@ inline void TDList<T>::PushBack(const T& item)
 	else
 		pTail = pHead = pNode;
 }
-
+// Reads or writes the element count followed by the elements; reading replaces the old contents.
 template <class T>
 void TDList<T>::Serialize(TArchive& aArchive)
 {
@@ -2283,7 +2283,7 @@ void TDList<T>::Serialize(TArchive& aArchive)
 	aArchive.LabelEnd();
 }
 
-
+// Takes the element at this position out of the list and returns the position after it. Ignores End().
 template <class T>
 inline typename TDList<T>::iterator TDList<T>::Remove(iterator iItem)
 {
@@ -2305,13 +2305,13 @@ inline typename TDList<T>::iterator TDList<T>::Remove(iterator iItem)
 	}
 	return iItem;
 }
-
+// Removes the first element equal to item, if any, and returns the position after it.
 template <class T>
 inline typename TDList<T>::iterator TDList<T>::Remove(const T& item)
 {
 	return Remove(GetNodeOf(item));
 }
-
+// Puts a whole chain of linked items back on the free list, starting with the given one.
 template <class T>
 inline void TParticlePool<T>::FreeChain(T* pHeadToFree)
 {
@@ -2333,7 +2333,7 @@ inline void TParticlePool<T>::FreeChain(T* pHeadToFree)
 		pItem->SetNextIndex(GetIndex(pOldFreeHead));
 	}
 }
-
+// Returns the position of the first element equal to item, counted from 0, or -1.
 template <class T>
 inline int TDList<T>::GetIndex(const T& item) const
 {
@@ -2346,7 +2346,7 @@ inline int TDList<T>::GetIndex(const T& item) const
 	}
 	return -1;
 }
-
+// Inserts a copy of the item before pos, or at the end for End(). Returns the position of the new element.
 template <class T>
 inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, const T& item)
 {
@@ -2372,7 +2372,7 @@ inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, const T& ite
 	}
 	return iterator(pReturn);
 }
-
+// Inserts copies of the elements from first up to, but not including, last before pos; keeps their order.
 template <class T>
 inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, iterator first, iterator last)
 {
@@ -2380,13 +2380,13 @@ inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, iterator fir
 		Insert(pos, first.pNode->item);
 	return first;
 }
-
+// Inserts copies of all elements of another list in front of pos.
 template <class T>
 inline typename TDList<T>::iterator TDList<T>::Insert(iterator pos, const TDList<T>& list)
 {
 	return Insert(pos, list.Begin(), list.End());
 }
-
+// Replaces the contents with copies of the other list's elements. Assigning a list to itself empties it.
 template <class T>
 inline TDList<T>& TDList<T>::operator=(const TDList<T>& aList)
 {
@@ -2394,7 +2394,7 @@ inline TDList<T>& TDList<T>::operator=(const TDList<T>& aList)
 	Insert(Begin(), aList);
 	return *this;
 }
-
+// Allocates nCount items, all of them free. Items from before are deleted, even if they are still in use.
 template <class T>
 inline void TParticlePool<T>::Init(int nCount) // FUNCTION: SHH 0x1021c500 // FUNCTION: SHH 0x1021c720
 {
@@ -2411,7 +2411,7 @@ inline void TParticlePool<T>::Init(int nCount) // FUNCTION: SHH 0x1021c500 // FU
 	}
 	m_pFreeList = m_pMasterList;
 }
-
+// Deletes all items, including those still in use, and sets the counters to 0.
 template <class T>
 inline void TParticlePool<T>::Clear() // FUNCTION: SHH 0x1021c6a0 // FUNCTION: SHH 0x1021c810
 {
@@ -2424,7 +2424,7 @@ inline void TParticlePool<T>::Clear() // FUNCTION: SHH 0x1021c6a0 // FUNCTION: S
 	m_nAllocated = 0;
 	m_nFreed = 0;
 }
-
+// Links all items into one chain and clears the counters. Leaves the start of the free list to Init().
 template <class T>
 inline void TParticlePool<T>::Reset() // FUNCTION: SHH 0x1021c890 // FUNCTION: SHH 0x1021c940
 {

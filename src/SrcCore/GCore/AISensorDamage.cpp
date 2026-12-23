@@ -31,13 +31,13 @@
 
 
 
-
+// Sets no upper limit for the stimulation, and a threshold of 0 so that any damage sets the alarm level.
 TAISensorDamage::TAISensorDamage() // FUNCTION: SHH 0x1068f060
 {
 	m_fStimulationThreshold = 0.0f;
 	m_fStimulationMax = FLT_MAX;
 }
-
+// Has nothing to release beyond the members.
 TAISensorDamage::~TAISensorDamage() // FUNCTION: SHH 0x1068f0a0
 {
 
@@ -50,12 +50,12 @@ TAISensorDamage::~TAISensorDamage() // FUNCTION: SHH 0x1068f0a0
 
 
 
-
+// Does nothing: there is no damage sensor data to save.
 void TAISensorDamage::Save() // FUNCTION: SHH 0x1068f0c0
 {
 
 }
-
+// Does nothing: there is no damage sensor data to load.
 void TAISensorDamage::Load() // FUNCTION: SHH 0x1068f0d0
 {
 
@@ -68,7 +68,7 @@ void TAISensorDamage::Load() // FUNCTION: SHH 0x1068f0d0
 
 
 
-
+// Returns an unlimited range: distance doesn't matter for damage.
 float TAISensorDamage::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x1068f0e0
 {
 	return FLT_MAX;
@@ -81,8 +81,8 @@ float TAISensorDamage::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x1068
 
 
 
-
-
+// Makes the AI choose a new action when it notices damage, and a new target too if somebody other than its
+// current target caused it. In a damage stimulus the source is the victim and the target is the attacker.
 bool TAISensorDamage::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // FUNCTION: SHH 0x1068f100
 {
 	if (Parent::StimulateSensor(pStimulusRecord))
@@ -120,7 +120,7 @@ bool TAISensorDamage::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // FUN
 
 
 
-
+// Returns true if the attacker is the AI's current target, or if the attacker is unknown (0).
 bool TAISensorDamage::IsDamagerMyTarget(unsigned int hDamager) // FUNCTION: SHH 0x1068f240
 {
 	if (!hDamager || hDamager == m_pAI->GetBrain()->Get_TargetObject())
@@ -137,8 +137,8 @@ bool TAISensorDamage::IsDamagerMyTarget(unsigned int hDamager) // FUNCTION: SHH 
 
 
 
-
-
+// Remembers the damage in one fact for each pair of victim and attacker, which is updated on every further hit.
+// If the AI itself was hurt, its character fact about itself, if any, goes back to full confidence.
 TAIWMFact* TAISensorDamage::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x1068f280
 {
 
@@ -217,7 +217,7 @@ TAIWMFact* TAISensorDamage::CreateWorkingMemoryFact(TAIStimulusRecord* pStimReco
 
 
 
-
+// Stores the attacker as the object the fact is about, where other sensors store the source.
 void TAISensorDamage::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x1068f4a0
 {
 	if (!pFact || !pStimRecord)
@@ -238,7 +238,7 @@ void TAISensorDamage::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecord* p
 
 
 
-
+// Collects the damage facts that were last updated before now, so that they start to fade.
 void TAISensorDamage::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // FUNCTION: SHH 0x1068f4d0
 {
 	if (!pFactList)
@@ -256,8 +256,8 @@ void TAISensorDamage::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pF
 
 
 
-
-
+// Decides which damage matters to the AI: damage to itself, damage it does to its own target, and damage to its
+// leader. Being hurt itself sets the time of the last attack and sends an event to the rest of its squad.
 bool TAISensorDamage::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // FUNCTION: SHH 0x1068f510
 {
 

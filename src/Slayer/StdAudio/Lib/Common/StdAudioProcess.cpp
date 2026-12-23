@@ -30,7 +30,7 @@ StdAudioProcess::StdAudioProcess() // FUNCTION: SHH 0x10c53b40
 	m_bIsAttached = false;
 	m_bEventsEnqueuedLastTick.Set(false);
 }
-
+// Carries out the events that are still waiting, detaches, and deletes everything that the process owns.
 StdAudioProcess::~StdAudioProcess() // FUNCTION: SHH 0x10c53c20
 {
 	while (m_bEventsEnqueuedLastTick.Get())
@@ -64,7 +64,7 @@ StdAudioProcess::~StdAudioProcess() // FUNCTION: SHH 0x10c53c20
 
 
 
-
+// Moves the process and everything it owns to another audio context, and renumbers the ids that it refers to.
 int StdAudioProcess::MoveToContext(StdAudioContext& context, THashMulti<int>& idHash) // FUNCTION: SHH 0x10c53d50
 {
 	StdAudioContext* pNewContext = &context;
@@ -98,13 +98,13 @@ int StdAudioProcess::MoveToContext(StdAudioContext& context, THashMulti<int>& id
 
 
 
-
+// Does nothing here; generators and effects override it to produce their next block of sound.
 SA_ERROR StdAudioProcess::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c53e40
 {
 	return SA_ERROR_OK;
 }
 
-
+// Accepts any sample format without a change; pipes override it to adapt themselves.
 SA_ERROR StdAudioProcess::ChangeImpedance(SA_PATCH_MAJOR_TYPE* pMajorType, StdAudioPatchMinorType* pMinorType) // FUNCTION: SHH 0x10c53e50
 {
 	return SA_ERROR_OK;
@@ -179,9 +179,9 @@ SA_ERROR StdAudioProcess::EnqueueEvent(StdAudioEvent& theEvent) // FUNCTION: SHH
 
 
 
-
-
-
+// Takes the first waiting event off the queue and returns it locked. Returns a null event when nothing is
+// waiting or the queue cannot be locked; if only the event itself cannot be locked, the pointer is not set at
+// all.
 SA_ERROR StdAudioProcess::DequeueEvent(StdAudioEvent** theEvent) // FUNCTION: SHH 0x10c54100
 {
 	int idEvent;
@@ -236,8 +236,8 @@ SA_ERROR StdAudioProcess::DequeueEvent(StdAudioEvent** theEvent) // FUNCTION: SH
 
 
 
-
-
+// Carries out one event: changes the state of the process and adds it to the context's playlist on a start or
+// removes it on a stop. A pause only marks the process as pausing.
 SA_ERROR StdAudioProcess::ProcessEvent(StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c542e0
 {
 	switch (pCurrentEvent->m_EventType)
@@ -269,8 +269,8 @@ SA_ERROR StdAudioProcess::ProcessEvent(StdAudioEvent* pCurrentEvent) // FUNCTION
 
 
 
-
-
+// Carries out all waiting events and attaches the process first if needed, except for a stop. If attaching
+// fails, that event is dropped and the remaining ones stay in the queue.
 SA_ERROR StdAudioProcess::ProcessEvents() // FUNCTION: SHH 0x10c543c0
 {
 	StdAudioEvent* pCurrentEvent;
@@ -332,39 +332,39 @@ SA_ERROR StdAudioProcess::ProcessEvents() // FUNCTION: SHH 0x10c543c0
 
 
 
-
+// Marks the possessions as created; subclasses create their plugs and patches before calling it.
 SA_ERROR StdAudioProcess::CreatePossessions() // FUNCTION: SHH 0x10c545b0
 {
 	return StdAudioItem::CreatePossessions();
 }
-
+// Always returns 512 frames, whatever the given time.
 unsigned int StdAudioProcess::DetermineFramesToProcess(const double& timeToWork) // FUNCTION: SHH 0x10c545d0
 {
 	return DEFAULT_PROCESS_FRAMES;
 }
-
+// Returns true if events were queued since the queue was last emptied.
 bool StdAudioProcess::HasEventsPending() // FUNCTION: SHH 0x10c545f0
 {
 	return m_bEventsEnqueuedLastTick.Get();
 }
-
+// Returns true in every state except stopped, so also while paused.
 bool StdAudioProcess::IsPlaying() // FUNCTION: SHH 0x10c54610
 {
 	return m_State != SA_PROCESS_STOP;
 }
-
+// Returns true once the process is stopped and has no events waiting.
 bool StdAudioProcess::IsStopped() // FUNCTION: SHH 0x10c54630
 {
 	return m_State == SA_PROCESS_STOP && !HasEventsPending();
 }
-
+// Has nothing to rewind here; subclasses with playback state override it.
 SA_ERROR StdAudioProcess::Reset() // FUNCTION: SHH 0x10c54670
 {
 	return SA_ERROR_OK;
 }
 
 
-
+// Returns the number of plugs in the given group, or 0 if the id does not name a group.
 unsigned int StdAudioProcess::CountPlugs(int idPlugs) // FUNCTION: SHH 0x10c54680
 {
 	StdAudioGroup* pGroup = LockTurn<StdAudioGroup>(idPlugs);
@@ -397,17 +397,17 @@ unsigned int StdAudioProcess::CountPlugs(int idPlugs) // FUNCTION: SHH 0x10c5468
 
 
 
-
+// Returns the number of input plugs, or 0 if none were created.
 unsigned int StdAudioProcess::CountInputPlugs() // FUNCTION: SHH 0x10c54730
 {
 	return CountPlugs(m_InputPlugs);
 }
-
+// Returns the number of output plugs, or 0 if none were created.
 unsigned int StdAudioProcess::CountOutputPlugs() // FUNCTION: SHH 0x10c54760
 {
 	return CountPlugs(m_OutputPlugs);
 }
-
+// Returns pointers to the sample format of the input plug. Fails unless there is exactly one input plug.
 SA_ERROR StdAudioProcess::GetInputType(SA_PATCH_MAJOR_TYPE** ppMajorType, StdAudioPatchMinorType** ppMinorType) // FUNCTION: SHH 0x10c54790
 {
 	*ppMajorType = 0;
@@ -428,8 +428,8 @@ SA_ERROR StdAudioProcess::GetInputType(SA_PATCH_MAJOR_TYPE** ppMajorType, StdAud
 
 
 
-
-
+// Returns pointers to the sample format of the output plug. Fails unless there is exactly one output plug; on
+// failure, the caller's pointers keep their old values.
 SA_ERROR StdAudioProcess::GetOutputType(SA_PATCH_MAJOR_TYPE** ppMajorType, StdAudioPatchMinorType** ppMinorType) // FUNCTION: SHH 0x10c54820
 {
 	if (CountOutputPlugs() != 1)
@@ -446,8 +446,8 @@ SA_ERROR StdAudioProcess::GetOutputType(SA_PATCH_MAJOR_TYPE** ppMajorType, StdAu
 
 
 
-
-
+// Returns the first plug of the given group, locked. Failure is reported as SA_ERROR_INCORRECT_TYPE cast to a
+// pointer, so check with IsError() rather than against 0.
 StdAudioPlug* StdAudioProcess::GetFirstPlug(int idPlugs) // FUNCTION: SHH 0x10c548a0
 {
 	if (idPlugs)
@@ -473,8 +473,8 @@ StdAudioPlug* StdAudioProcess::GetFirstPlug(int idPlugs) // FUNCTION: SHH 0x10c5
 
 
 
-
-
+// Returns the plug at the given position in the group, locked. Failure is reported as an error code cast to a
+// pointer.
 StdAudioPlug* StdAudioProcess::LockPlug(int idPlugs, unsigned int nPlug) // FUNCTION: SHH 0x10c54960
 {
 	if (idPlugs)
@@ -501,7 +501,7 @@ StdAudioPlug* StdAudioProcess::LockPlug(int idPlugs, unsigned int nPlug) // FUNC
 
 
 
-
+// Returns the plug with the given name from the group, locked, or 0 if there is none.
 StdAudioPlug* StdAudioProcess::GetNamedPlug(const StdAudioString& sPlugName, const int idPlugs) // FUNCTION: SHH 0x10c54a00
 {
 	if (!idPlugs)
@@ -531,7 +531,7 @@ StdAudioPlug* StdAudioProcess::GetNamedPlug(const StdAudioString& sPlugName, con
 
 
 
-
+// Only marks the process as attached; subclasses connect their patches before calling it.
 SA_ERROR StdAudioProcess::Attach() // FUNCTION: SHH 0x10c54af0
 {
 	m_bIsAttached = true;
@@ -541,8 +541,8 @@ SA_ERROR StdAudioProcess::Attach() // FUNCTION: SHH 0x10c54af0
 
 
 
-
-
+// Connects the process to the speaker, which is the item named "Default Output". Fails if there is no context
+// or no such item.
 SA_ERROR StdAudioProcess::AttachToDefaultOutput() // FUNCTION: SHH 0x10c54b10
 {
 	int idOutput;
@@ -558,8 +558,8 @@ SA_ERROR StdAudioProcess::AttachToDefaultOutput() // FUNCTION: SHH 0x10c54b10
 
 
 
-
-
+// Stops the process, carries out the events that are still waiting and marks it as detached. Returns
+// SA_INFORMATION_NOT_ATTACHED if it was not attached.
 SA_ERROR StdAudioProcess::Detach() // FUNCTION: SHH 0x10c54bd0
 {
 	if (!m_bIsAttached)
@@ -570,8 +570,8 @@ SA_ERROR StdAudioProcess::Detach() // FUNCTION: SHH 0x10c54bd0
 	return SA_ERROR_OK;
 }
 
-
-
+// Connects the first output plug to the first input plug of the given process that accepts it, ignoring control
+// plugs. Creates the output plug if needed.
 SA_ERROR StdAudioProcess::AttachTo(int idDownstreamProcess) // FUNCTION: SHH 0x10c54c20
 {
 	StdAudioPlug* pOutputPlug;
@@ -698,7 +698,7 @@ SA_ERROR StdAudioProcess::AttachTo(int idDownstreamProcess) // FUNCTION: SHH 0x1
 
 
 
-
+// Returns the patch behind the named input plug, unlocked, or 0 if the plug or its patch cannot be found.
 template <class T>
 T* StdAudioProcess::CacheInputPatch(StdAudioString sPlugName)
 {
@@ -737,7 +737,7 @@ T* StdAudioProcess::CacheInputPatch(StdAudioString sPlugName)
 	}
 	return 0;
 }
-
+// Returns the patch of the only input plug, or of the plug named "Input", locked. Check with IsError().
 template <class T>
 T* StdAudioProcess::GetInputPatch()
 {
@@ -768,7 +768,7 @@ T* StdAudioProcess::GetInputPatch()
 		return reinterpret_cast<T*>(eResult);
 	return pPatch;
 }
-
+// Returns the patch of the only output plug, locked. Failure is an error code cast to a pointer.
 template <class T>
 T* StdAudioProcess::GetOutputPatch()
 {
@@ -823,7 +823,7 @@ template StdAudioPatchByte* StdAudioProcess::GetOutputPatch<StdAudioPatchByte>()
 
 
 
-
+// Queues a start event, which also resumes a paused process. Fails when there is no free event.
 SA_ERROR StdAudioProcess::Play() // FUNCTION: SHH 0x10c55170
 {
 	StdAudioEvent* pEvent = m_pContext->GetFreeEvent();
@@ -848,17 +848,17 @@ SA_ERROR StdAudioProcess::Play() // FUNCTION: SHH 0x10c55170
 
 
 
-
+// Not implemented here: does nothing and returns a warning.
 SA_ERROR StdAudioProcess::Play(const int id) // FUNCTION: SHH 0x10c551d0
 {
 	return SA_WARNING_NOT_IMPLEMENTED;
 }
-
+// Not implemented here: starting by name does nothing and returns a warning.
 SA_ERROR StdAudioProcess::Play(const StdAudioString) // FUNCTION: SHH 0x10c551f0
 {
 	return SA_WARNING_NOT_IMPLEMENTED;
 }
-
+// Queues a pause event, unless the process is already paused.
 SA_ERROR StdAudioProcess::Pause() // FUNCTION: SHH 0x10c55220
 {
 	if (m_State == SA_PROCESS_PAUSE)
@@ -873,7 +873,7 @@ SA_ERROR StdAudioProcess::Pause() // FUNCTION: SHH 0x10c55220
 
 
 
-
+// Queues a start event, exactly as Play() does; a paused process then continues.
 SA_ERROR StdAudioProcess::Resume() // FUNCTION: SHH 0x10c55290
 {
 	StdAudioEvent* pEvent = m_pContext->GetFreeEvent();
@@ -885,17 +885,17 @@ SA_ERROR StdAudioProcess::Resume() // FUNCTION: SHH 0x10c55290
 }
 
 
-
+// Not implemented here: pausing by id does nothing and returns a warning.
 SA_ERROR StdAudioProcess::Pause(const int id) // FUNCTION: SHH 0x10c552f0
 {
 	return SA_WARNING_NOT_IMPLEMENTED;
 }
-
+// Not implemented here: pausing by name does nothing and returns a warning.
 SA_ERROR StdAudioProcess::Pause(const StdAudioString) // FUNCTION: SHH 0x10c55310
 {
 	return SA_WARNING_NOT_IMPLEMENTED;
 }
-
+// Queues a stop event. The process stops when it next carries out its events.
 SA_ERROR StdAudioProcess::Stop() // FUNCTION: SHH 0x10c55340
 {
 	StdAudioEvent* pEvent = m_pContext->GetFreeEvent();
@@ -916,17 +916,17 @@ SA_ERROR StdAudioProcess::Stop() // FUNCTION: SHH 0x10c55340
 
 
 
-
+// Not implemented here: stopping by id does nothing and returns a warning.
 SA_ERROR StdAudioProcess::Stop(const int id) // FUNCTION: SHH 0x10c553a0
 {
 	return SA_WARNING_NOT_IMPLEMENTED;
 }
-
+// Not implemented here: stopping by name does nothing and returns a warning.
 SA_ERROR StdAudioProcess::Stop(const StdAudioString) // FUNCTION: SHH 0x10c553c0
 {
 	return SA_WARNING_NOT_IMPLEMENTED;
 }
-
+// Asks the context to delete the process later, on the audio thread. Fails without a context.
 SA_ERROR StdAudioProcess::Destroy() // FUNCTION: SHH 0x10c553f0
 {
 	if (m_pContext)
@@ -934,22 +934,22 @@ SA_ERROR StdAudioProcess::Destroy() // FUNCTION: SHH 0x10c553f0
 	return SA_ERROR_NOT_AN_ITEM;
 }
 
-
+// Stops the process right away by detaching it.
 SA_ERROR StdAudioProcess::Halt() // FUNCTION: SHH 0x10c55430
 {
 	return Detach();
 }
-
+// Has no patches to create here; subclasses that pass sound along override it.
 SA_ERROR StdAudioProcess::CreatePatches() // FUNCTION: SHH 0x10c55450
 {
 	return SA_ERROR_OK;
 }
-
+// Has no plugs to create here; subclasses that pass sound along override it.
 SA_ERROR StdAudioProcess::CreatePlugs() // FUNCTION: SHH 0x10c55460
 {
 	return SA_ERROR_OK;
 }
-
+// Makes the process the owner of an item, so that the item is deleted along with the process.
 SA_ERROR StdAudioProcess::InsertToPossessions(int idToInsert) // FUNCTION: SHH 0x10c55470
 {
 	StdAudioPossessions* pgPossessions;
@@ -1011,8 +1011,8 @@ SA_ERROR StdAudioProcess::InsertToPossessions(int idToInsert) // FUNCTION: SHH 0
 
 
 
-
-
+// Gives up the ownership of an item without deleting it. Always returns an error code, even when the item was
+// removed.
 SA_ERROR StdAudioProcess::RemoveFromPossessions(int idToRemove) // FUNCTION: SHH 0x10c556f0
 {
 	StdAudioPossessions* pgPossessions;
@@ -1045,7 +1045,7 @@ SA_ERROR StdAudioProcess::RemoveFromPossessions(int idToRemove) // FUNCTION: SHH
 
 
 
-
+// Returns false; processes that are a source of sound, such as players, override it.
 bool StdAudioProcess::DoesProduceSound() // FUNCTION: SHH 0x10c55850
 {
 	return false;
@@ -1055,7 +1055,7 @@ float StdAudioProcess::GetPlugControlVariable(StdAudioString plugName) const // 
 	STDAUDIO_DEBUG(*TString("Unable to find control variable for plug '%s'", *plugName));
 	return 0.0f;
 }
-
+// Only reports that the named plug has no control variable; subclasses check their own plugs first.
 void StdAudioProcess::SetPlugControlVariable(StdAudioString plugName, float value) // FUNCTION: SHH 0x10c55930
 {
 	STDAUDIO_DEBUG(*TString("Unable to find control variable for plug '%s'", *plugName));
@@ -1072,22 +1072,22 @@ void StdAudioProcess::SetPlugControlVariable(StdAudioString plugName, float valu
 
 
 
-
+// Not implemented here: a plain process has no parent. Returns a warning.
 SA_ERROR StdAudioProcess::SetParent(StdAudioProcess* pParent) // FUNCTION: SHH 0x10c559f0
 {
 	return SA_WARNING_NOT_IMPLEMENTED;
 }
-
+// Returns 0, since a plain process has no parent.
 StdAudioProcess* StdAudioProcess::GetParent() // FUNCTION: SHH 0x10c55a10
 {
 	return 0;
 }
-
+// Does nothing here; effects override it to switch to the channel count of the bus.
 SA_ERROR StdAudioProcess::BecomeBusProcess() // FUNCTION: SHH 0x10c55a20
 {
 	return SA_ERROR_OK;
 }
-
+// Serializes the plug ids, and the owned items if the context asks for them. Leaves the process detached.
 void StdAudioProcess::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c55a30
 {
 	if (!f.XML_IsReading())
@@ -1127,12 +1127,12 @@ void StdAudioProcess::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0
 
 
 
-
+// Returns SA_TIME_UNKNOWN; processes that know their playback position override it.
 double StdAudioProcess::GetOffset() // FUNCTION: SHH 0x10c55c10
 {
 	return SA_TIME_UNKNOWN;
 }
-
+// Returns SA_TIME_UNKNOWN; processes that know their length override it.
 double StdAudioProcess::GetLength() // FUNCTION: SHH 0x10c55c30
 {
 	return SA_TIME_UNKNOWN;

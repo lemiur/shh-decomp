@@ -35,7 +35,7 @@ enum { MAX_REQUESTS = 16, MIN_PRIORITY = 1, MAX_PRIORITY = 255 };
 
 
 
-
+// Starts as an unused entry with no operation and the id -1.
 TFileRequest::TFileRequest() // FUNCTION: SHH 0x100b9710
 {
 	m_id = -1;
@@ -59,7 +59,7 @@ TFileRequest::TFileRequest() // FUNCTION: SHH 0x100b9710
 
 
 
-
+// Prepares an unused entry for a new request and marks it as occupied. A priority of 0 is raised to 1.
 void TFileRequest::Initialize(unsigned char priority, int requestId, int referenceId, void (*callback)(StdFileCallbackResults&, void*), void* pCallbackData) // FUNCTION: SHH 0x100b97c0
 {
 	priority = priority < MIN_PRIORITY ? MIN_PRIORITY : priority;
@@ -82,7 +82,7 @@ void TFileRequest::Initialize(unsigned char priority, int requestId, int referen
 
 
 
-
+// Copies everything about the request except its place in a queue.
 TFileRequest& TFileRequest::operator=(const TFileRequest& src) // FUNCTION: SHH 0x100b9890
 {
 
@@ -117,7 +117,7 @@ TFileRequest& TFileRequest::operator=(const TFileRequest& src) // FUNCTION: SHH 
 
 
 
-
+// Starts with all 16 entries free and an empty queue. The mutex is created later, by Init().
 TFileRequestTable::TFileRequestTable() // FUNCTION: SHH 0x100b9a60
 {
 
@@ -136,7 +136,7 @@ TFileRequestTable::TFileRequestTable() // FUNCTION: SHH 0x100b9a60
 
 }
 
-
+// Creates the mutex that protects the queue; nothing else may be called before this.
 void TFileRequestTable::Init() // FUNCTION: SHH 0x100b9b10
 {
 	m_pMutex = Threading_CreateMutex();
@@ -144,8 +144,8 @@ void TFileRequestTable::Init() // FUNCTION: SHH 0x100b9b10
 
 
 
-
-
+// Drops requests whose callback data is in the level heap, and registers that data to be deleted. Starts at the
+// front of the queue and stops at the first request that is not of this kind.
 void TFileRequestTable::OnMapUnload() // FUNCTION: SHH 0x100b9b30
 {
 
@@ -173,7 +173,7 @@ void TFileRequestTable::OnMapUnload() // FUNCTION: SHH 0x100b9b30
 	m_pMutex->Unlock(__FILE__, __LINE__);
 }
 
-
+// Destroys the mutex; the table cannot be used again until Init() is called.
 void TFileRequestTable::Destroy() // FUNCTION: SHH 0x100b9c00
 {
 	if (m_pMutex)
@@ -186,7 +186,7 @@ void TFileRequestTable::Destroy() // FUNCTION: SHH 0x100b9c00
 
 
 
-
+// Destroys the mutex if that has not been done yet.
 TFileRequestTable::~TFileRequestTable() // FUNCTION: SHH 0x100b9c30
 {
 	Destroy();
@@ -194,8 +194,8 @@ TFileRequestTable::~TFileRequestTable() // FUNCTION: SHH 0x100b9c30
 
 
 
-
-
+// Returns the request at the front of the queue for index 0. Other indexes do not work, because the front
+// request has no next one.
 TFileRequest& TFileRequestTable::operator[](unsigned int idx) // FUNCTION: SHH 0x100b9c50
 {
 	ASSERTMSG(idx<MAX_REQUESTS, "Invalid index passed to TFileRequestTable::operator[]!");
@@ -216,8 +216,8 @@ TFileRequest& TFileRequestTable::operator[](unsigned int idx) // FUNCTION: SHH 0
 
 
 
-
-
+// Returns an unused entry. When all 16 are occupied, it waits until one becomes free and lets go of the mutex
+// meanwhile.
 TFileRequest* TFileRequestTable::FindFreeEntry() // FUNCTION: SHH 0x100b9d50
 {
 	while (true)
@@ -247,9 +247,9 @@ TFileRequest* TFileRequestTable::FindFreeEntry() // FUNCTION: SHH 0x100b9d50
 
 
 
-
-
-
+// Adds a request to the queue and wakes the file thread. Unsorted, it goes to the end. Sorted, it becomes the
+// new front if its priority number is at least that of the front request, and otherwise goes directly behind
+// the front request.
 void TFileRequestTable::Insert(TFileRequest* pNewRequest, bool insertSorted) // FUNCTION: SHH 0x100b9df0
 {
 	if (insertSorted)
@@ -328,7 +328,7 @@ void TFileRequestTable::Insert(TFileRequest* pNewRequest, bool insertSorted) // 
 
 
 
-
+// Copies a file name and changes it to lower case. A null pointer gives an empty name.
 static void SetFileName(const char* pReadChar, char* pWriteChar) // FUNCTION: SHH 0x100ba0b0 static SetFileName
 {
 	*pWriteChar = 0;
@@ -355,8 +355,8 @@ static void SetFileName(const char* pReadChar, char* pWriteChar) // FUNCTION: SH
 
 
 
-
-
+// Queues the opening of a file and returns the id of the request. referenceId receives the number that later
+// requests use to name this file.
 int TFileRequestTable::InsertOpen(const char* pFilename, EStdFileAccess AccessMode, unsigned char priority, int& referenceId, TAsyncFileData* pFileData, void (*callback)(StdFileCallbackResults&, void*), void* pCallbackData) // FUNCTION: SHH 0x100b9fd0
 {
 
@@ -390,8 +390,8 @@ int TFileRequestTable::InsertOpen(const char* pFilename, EStdFileAccess AccessMo
 
 
 
-
-
+// Queues the closing of a file and returns the id of the request. The state of the file is dropped once it is
+// closed.
 int TFileRequestTable::InsertClose(int referenceId, unsigned char priority, void (*callback)(StdFileCallbackResults&, void*), void* pCallbackData) // FUNCTION: SHH 0x100ba1d0
 {
 
@@ -419,7 +419,7 @@ int TFileRequestTable::InsertClose(int referenceId, unsigned char priority, void
 
 
 
-
+// Queues a move of the file position and returns the id of the request.
 int TFileRequestTable::InsertSeek(int referenceId, EStdFileSeekMode SeekMode, int offset, unsigned char priority, void (*callback)(StdFileCallbackResults&, void*), void* pCallbackData) // FUNCTION: SHH 0x100ba270
 {
 
@@ -449,8 +449,8 @@ int TFileRequestTable::InsertSeek(int referenceId, EStdFileSeekMode SeekMode, in
 
 
 
-
-
+// Queues a read of buffSize bytes and returns the id of the request. pBuff must stay valid until the read is
+// done.
 int TFileRequestTable::InsertRead(int referenceId, unsigned int buffSize, void* pBuff, unsigned char priority, void (*callback)(StdFileCallbackResults&, void*), void* pCallbackData) // FUNCTION: SHH 0x100ba320
 {
 
@@ -482,8 +482,8 @@ int TFileRequestTable::InsertRead(int referenceId, unsigned int buffSize, void* 
 
 
 
-
-
+// Queues a write of buffSize bytes and returns the id of the request. pBuff must stay valid until the write is
+// done.
 int TFileRequestTable::InsertWrite(int referenceId, unsigned int buffSize, void* pBuff, unsigned char priority, void (*callback)(StdFileCallbackResults&, void*), void* pCallbackData) // FUNCTION: SHH 0x100ba3e0
 {
 
@@ -652,8 +652,8 @@ int TFileRequestTable::InsertWrite(int referenceId, unsigned int buffSize, void*
 
 
 
-
-
+// Removes the request at the front of the queue if it has this id, and frees its entry. A request further back
+// is not found and stays in the queue.
 void TFileRequestTable::Remove(int requestId) // FUNCTION: SHH 0x100ba4a0
 {
 
@@ -722,8 +722,8 @@ void TFileRequestTable::Remove(int requestId) // FUNCTION: SHH 0x100ba4a0
 
 
 
-
-
+// Returns true when the request at the front of the queue has this id. Requests that wait behind it are not
+// found.
 bool TFileRequestTable::EntryExists(int requestId) // FUNCTION: SHH 0x100ba5f0
 {
 	m_pMutex->Lock(__FILE__, __LINE__);
@@ -748,7 +748,7 @@ bool TFileRequestTable::EntryExists(int requestId) // FUNCTION: SHH 0x100ba5f0
 
 
 
-
+// Returns true when at least one request is in the queue.
 bool TFileRequestTable::HaveEntries() // FUNCTION: SHH 0x100ba670
 {
 	m_pMutex->Lock(__FILE__, __LINE__);

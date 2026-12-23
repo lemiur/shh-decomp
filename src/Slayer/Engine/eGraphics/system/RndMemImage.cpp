@@ -3,14 +3,14 @@
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdArchive.h"
 #include "../../../Standard/StdMem_Track.h"
-
+// Starts without a header; LoadHeader reads it.
 TRndMemImage::TRndMemImage() // FUNCTION: SHH 0x1114fcb0
 {
 	m_pHeader = 0;
 }
 
-
-
+// Frees the header and the saved vtable pointers. The memory with the loaded objects belongs to the caller and
+// stays.
 TRndMemImage::~TRndMemImage() // FUNCTION: SHH 0x1114fce0
 {
 	if (m_pHeader)
@@ -39,14 +39,14 @@ TRndMemImage::~TRndMemImage() // FUNCTION: SHH 0x1114fce0
 #include "RndClothMesh.h"
 #include <string.h>
 #include <new>
-
+// A pointer inside one allocation group, stored as two offsets so that it can be repaired after loading.
 struct TRndMemImageLocalPointer
 {
 	unsigned int m_pointedOffset;
 	unsigned int m_pointingOffset;
 };
 
-
+// Records where each class in a memory image has its vtable pointers, so that loading can preserve them.
 void TRndMemImage::Init() // FUNCTION: SHH 0x1114fdb0
 {
 	s_pNumVTablePointers[RND_MEMIMAGECLASS_NONE] = 0;
@@ -106,8 +106,8 @@ void TRndMemImage::Init() // FUNCTION: SHH 0x1114fdb0
 
 
 
-
-
+// Frees the tables with the vtable offsets. The pointers to them are not cleared, so Init must run before this
+// is called again.
 void TRndMemImage::Shutdown() // FUNCTION: SHH 0x11150170
 {
 	for (unsigned int i = 0; i < sizeof(s_pNumVTablePointers) / sizeof(s_pNumVTablePointers[0]); ++i)
@@ -118,8 +118,8 @@ void TRndMemImage::Shutdown() // FUNCTION: SHH 0x11150170
 	}
 }
 
-
-
+// Reads the image's header with its allocation groups, blocks and global pointers, turns the stored offsets
+// into addresses, and makes room for the vtable pointers of every object.
 void TRndMemImage::LoadHeader(TArchive& archive) // FUNCTION: SHH 0x111501d0
 {
 	unsigned int size;
@@ -156,8 +156,8 @@ unsigned int TRndMemImage::GetAllocationGroupSize(unsigned int allocationGroupID
 
 }
 
-
-
+// Reads one group of objects into pData as a raw image. The objects are constructed first, and their vtable
+// pointers are put back after the data has overwritten them. Then pointers within the group are repaired.
 void TRndMemImage::LoadAndInitAllocationGroup(TArchive& archive, unsigned int allocationGroupID, void* pData, unsigned int archivePos) // FUNCTION: SHH 0x11150410
 {
 	ASSERTMSG(allocationGroupID < m_pHeader->m_numAllocationGroups, "Invalid allocation group ID");
@@ -319,8 +319,8 @@ void TRndMemImage::LoadAndInitAllocationGroup(TArchive& archive, unsigned int al
 
 
 
-
-
+// Repairs the pointers that lead from one allocation group to another, so all groups must be loaded by now.
+// Reads nothing from the archive.
 void TRndMemImage::PatchGlobalPointers(TArchive& archive) // FUNCTION: SHH 0x11150b10
 {
 	for (unsigned int i = 0; i < m_pHeader->m_numGlobalPointers; ++i)

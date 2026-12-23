@@ -111,8 +111,8 @@ const char* g_RandString[] = { "Rand", 0 }; // GLOBAL: SHH 0x118e9448
 
 
 
-
-
+// Stores the query's bool constant in the variable. The next two functions do the same for int and float
+// variables.
 void BoolSetBoolConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_bValue = pVariableQuery->GetBoolConstant(); } // FUNCTION: SHH 0x1084cf30
 void IntSetIntConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_nValue = pVariableQuery->GetIntConstant(); } // FUNCTION: SHH 0x1084cf50
 void FloatSetFloatConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_fValue = pVariableQuery->GetFloatConstant(); } // FUNCTION: SHH 0x1084cf70
@@ -134,8 +134,8 @@ void FloatSetFloatConstant(TVariableDefinition* pVariable1, IVariableQuery::TVar
 
 
 
-
-
+// Copies the value of the second bool variable to the first. The next functions do the same for int and float
+// variables in all combinations; a float loses its fraction when it is copied to an int.
 void BoolSetBool(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_bValue = pVariable2->m_bValue; } // FUNCTION: SHH 0x1084cfa0
 void IntSetInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_nValue = pVariable2->m_nValue; } // FUNCTION: SHH 0x1084cfc0
 void IntSetFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_nValue = static_cast<int>(pVariable2->m_fValue); } // FUNCTION: SHH 0x1084cfe0
@@ -173,12 +173,12 @@ void FloatSetFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariab
 
 
 
-
+// Returns true if the bool variable equals the query's constant.
 bool BoolEqualBoolConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { return pVariable1->m_bValue == pVariableQuery->GetBoolConstant(); } // FUNCTION: SHH 0x1084d040
 bool BoolNotEqualBoolConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { return pVariable1->m_bValue != pVariableQuery->GetBoolConstant(); } // FUNCTION: SHH 0x1084d070
 
-
-
+// Returns true if the int variable is at most the query's int constant. The next functions make the other five
+// comparisons.
 bool IntLesserThanOrEqualIntConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { return pVariable1->m_nValue <= pVariableQuery->GetIntConstant(); } // FUNCTION: SHH 0x1084d0a0
 bool IntGreaterThanOrEqualIntConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { return pVariable1->m_nValue >= pVariableQuery->GetIntConstant(); } // FUNCTION: SHH 0x1084d0d0
 bool IntLessThanIntConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { return pVariable1->m_nValue < pVariableQuery->GetIntConstant(); } // FUNCTION: SHH 0x1084d100
@@ -186,8 +186,8 @@ bool IntGreaterThanIntConstant(TVariableDefinition* pVariable1, IVariableQuery::
 bool IntEqualIntConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { return pVariable1->m_nValue == pVariableQuery->GetIntConstant(); } // FUNCTION: SHH 0x1084d160
 bool IntNotEqualIntConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { return pVariable1->m_nValue != pVariableQuery->GetIntConstant(); } // FUNCTION: SHH 0x1084d190
 
-
-
+// Returns true if the float variable is at most the query's float constant. The next functions make the other
+// five comparisons.
 bool FloatLesserThanOrEqualFloatConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { return pVariable1->m_fValue <= pVariableQuery->GetFloatConstant(); } // FUNCTION: SHH 0x1084d1c0
 bool FloatGreaterThanOrEqualFloatConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { return pVariable1->m_fValue >= pVariableQuery->GetFloatConstant(); } // FUNCTION: SHH 0x1084d200
 bool FloatLessThanFloatConstant(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { return pVariable1->m_fValue < pVariableQuery->GetFloatConstant(); } // FUNCTION: SHH 0x1084d240
@@ -235,12 +235,12 @@ bool FloatNotEqualFloatConstant(TVariableDefinition* pVariable1, IVariableQuery:
 
 
 
-
+// Returns true if both bool variables have the same value.
 bool BoolEqualBool(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_bValue == pVariable2->m_bValue; } // FUNCTION: SHH 0x1084d360
 bool BoolNotEqualBool(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_bValue != pVariable2->m_bValue; } // FUNCTION: SHH 0x1084d380
 
-
-
+// Returns true if the first int variable is at most the second. The next functions make the other five
+// comparisons.
 bool IntLesserThanOrEqualInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_nValue <= pVariable2->m_nValue; } // FUNCTION: SHH 0x1084d3a0
 bool IntGreaterThanOrEqualInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_nValue >= pVariable2->m_nValue; } // FUNCTION: SHH 0x1084d3c0
 bool IntLessThanInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_nValue < pVariable2->m_nValue; } // FUNCTION: SHH 0x1084d3e0
@@ -248,7 +248,7 @@ bool IntGreaterThanInt(TVariableDefinition* pVariable1, TVariableDefinition* pVa
 bool IntEqualInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_nValue == pVariable2->m_nValue; } // FUNCTION: SHH 0x1084d420
 bool IntNotEqualInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_nValue != pVariable2->m_nValue; } // FUNCTION: SHH 0x1084d440
 
-
+// Returns true if the int variable is at most the float variable. The other five comparisons follow.
 bool IntLesserThanOrEqualFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_nValue <= pVariable2->m_fValue; } // FUNCTION: SHH 0x1084d460
 bool IntGreaterThanOrEqualFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_nValue >= pVariable2->m_fValue; } // FUNCTION: SHH 0x1084d4a0
 bool IntLessThanFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_nValue < pVariable2->m_fValue; } // FUNCTION: SHH 0x1084d4e0
@@ -256,7 +256,7 @@ bool IntGreaterThanFloat(TVariableDefinition* pVariable1, TVariableDefinition* p
 bool IntEqualFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_nValue == pVariable2->m_fValue; } // FUNCTION: SHH 0x1084d560
 bool IntNotEqualFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_nValue != pVariable2->m_fValue; } // FUNCTION: SHH 0x1084d5a0
 
-
+// Returns true if the first float variable is at most the second. The other five comparisons follow.
 bool FloatLesserThanOrEqualFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_fValue <= pVariable2->m_fValue; } // FUNCTION: SHH 0x1084d5e0
 bool FloatGreaterThanOrEqualFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_fValue >= pVariable2->m_fValue; } // FUNCTION: SHH 0x1084d620
 bool FloatLessThanFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_fValue < pVariable2->m_fValue; } // FUNCTION: SHH 0x1084d660
@@ -264,7 +264,7 @@ bool FloatGreaterThanFloat(TVariableDefinition* pVariable1, TVariableDefinition*
 bool FloatEqualFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_fValue == pVariable2->m_fValue; } // FUNCTION: SHH 0x1084d6e0
 bool FloatNotEqualFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_fValue != pVariable2->m_fValue; } // FUNCTION: SHH 0x1084d720
 
-
+// Returns true if the float variable is at most the int variable. The other five comparisons follow.
 bool FloatLesserThanOrEqualInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_fValue <= pVariable2->m_nValue; } // FUNCTION: SHH 0x1084d760
 bool FloatGreaterThanOrEqualInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_fValue >= pVariable2->m_nValue; } // FUNCTION: SHH 0x1084d7a0
 bool FloatLessThanInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { return pVariable1->m_fValue < pVariable2->m_nValue; } // FUNCTION: SHH 0x1084d7e0
@@ -374,19 +374,19 @@ bool FloatNotEqualInt(TVariableDefinition* pVariable1, TVariableDefinition* pVar
 
 
 
-
+// Adds 1 to the int variable. The query's constant is not used.
 void IncrementInt(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery*) { ++pVariable1->m_nValue; } // FUNCTION: SHH 0x1084d8e0
 void DecrementInt(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery*) { --pVariable1->m_nValue; } // FUNCTION: SHH 0x1084d900
-
+// Adds 1 to the float variable. The query's constant is not used.
 void IncrementFloat(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery*) { ++pVariable1->m_fValue; } // FUNCTION: SHH 0x1084d920
 void DecrementFloat(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery*) { --pVariable1->m_fValue; } // FUNCTION: SHH 0x1084d950
-
+// Adds the query's int constant to the variable.
 void AddInt(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_nValue += pVariableQuery->GetIntConstant(); } // FUNCTION: SHH 0x1084d980
 void AddFloat(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_fValue += pVariableQuery->GetFloatConstant(); } // FUNCTION: SHH 0x1084d9a0
-
+// Subtracts the query's int constant from the variable.
 void SubtractInt(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_nValue -= pVariableQuery->GetIntConstant(); } // FUNCTION: SHH 0x1084d9e0
 void SubtractFloat(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_fValue -= pVariableQuery->GetFloatConstant(); } // FUNCTION: SHH 0x1084da00
-
+// Multiplies the variable by the query's int constant.
 void MultiplyInt(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_nValue *= pVariableQuery->GetIntConstant(); } // FUNCTION: SHH 0x1084da40
 void MultiplyFloat(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_fValue *= pVariableQuery->GetFloatConstant(); } // FUNCTION: SHH 0x1084da70
 
@@ -421,15 +421,15 @@ void MultiplyFloat(TVariableDefinition* pVariable1, IVariableQuery::TVariableQue
 
 
 
-
-
+// Adds the second int variable to the first. The next functions subtract and multiply, and take a float as the
+// second variable; the result is then cut off to an int.
 void AddIntWithInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_nValue += pVariable2->m_nValue; } // FUNCTION: SHH 0x1084dab0
 void AddIntWithFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_nValue += pVariable2->m_fValue; } // FUNCTION: SHH 0x1084dad0
 void SubtractIntWithInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_nValue -= pVariable2->m_nValue; } // FUNCTION: SHH 0x1084daf0
 void SubtractIntWithFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_nValue -= pVariable2->m_fValue; } // FUNCTION: SHH 0x1084db10
 void MultiplyIntWithInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_nValue *= pVariable2->m_nValue; } // FUNCTION: SHH 0x1084db30
 void MultiplyIntWithFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_nValue *= pVariable2->m_fValue; } // FUNCTION: SHH 0x1084db50
-
+// Adds the int variable to the float variable. The next functions make the other changes to a float variable.
 void AddFloatWithInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_fValue += pVariable2->m_nValue; } // FUNCTION: SHH 0x1084db70
 void AddFloatWithFloat(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_fValue += pVariable2->m_fValue; } // FUNCTION: SHH 0x1084dba0
 void SubtractFloatWithInt(TVariableDefinition* pVariable1, TVariableDefinition* pVariable2) { pVariable1->m_fValue -= pVariable2->m_nValue; } // FUNCTION: SHH 0x1084dbd0
@@ -525,7 +525,7 @@ void MultiplyFloatWithFloat(TVariableDefinition* pVariable1, TVariableDefinition
 
 
 
-
+// Sets the bool variable to true or false at random, with equal chance.
 void RandBool(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery*) { pVariable1->m_bValue = TGO::RandInt(2) == 1; } // FUNCTION: SHH 0x1084dc90
 void RandInt(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_nValue = static_cast<int>(TGO::RandInRange(pVariableQuery->GetFloatConstant(), pVariableQuery->GetFloatConstant2())); } // FUNCTION: SHH 0x1084dcb0
 void RandFloat(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* pVariableQuery) { pVariable1->m_fValue = TGO::RandInRange(pVariableQuery->GetFloatConstant(), pVariableQuery->GetFloatConstant2()); } // FUNCTION: SHH 0x1084dd00
@@ -555,7 +555,7 @@ IVariableQuery::IVariableQuery() // FUNCTION: SHH 0x1084dd40
 
 
 
-
+// Nothing to release beyond the members.
 IVariableQuery::~IVariableQuery() // FUNCTION: SHH 0x1084ddf0
 {
 }
@@ -563,7 +563,7 @@ IVariableQuery::~IVariableQuery() // FUNCTION: SHH 0x1084ddf0
 
 
 
-
+// Returns the name of the sprite that marks this object in the editor.
 const char* IVariableQuery::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1084de50
 {
 	return "variablequery";
@@ -571,8 +571,8 @@ const char* IVariableQuery::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1084de
 
 
 
-
-
+// Refreshes the list of variables that the editor offers for "Variable 1", which all queries share, and then
+// the choices and lines of each query.
 void IVariableQuery::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1084de60
 {
 	const TArray<TVariableDefinition>& dDefList = TVariableSystem::GetInstance()->GetDefinitionList();
@@ -610,7 +610,7 @@ void IVariableQuery::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FU
 
 
 
-
+// Exposes the list of up to 256 queries.
 void IVariableQuery::Prop_Serialize() // FUNCTION: SHH 0x1084e060
 {
 	Parent::Prop_Serialize();
@@ -625,7 +625,7 @@ void IVariableQuery::Prop_Serialize() // FUNCTION: SHH 0x1084e060
 
 
 
-
+// Prepares all queries, so that Trigger() can run them.
 bool IVariableQuery::Init() // FUNCTION: SHH 0x1084e0d0
 {
 	if (!Parent::Init())
@@ -640,7 +640,7 @@ bool IVariableQuery::Init() // FUNCTION: SHH 0x1084e0d0
 
 
 
-
+// Runs all queries in the order of the list.
 void IVariableQuery::Trigger() // FUNCTION: SHH 0x1084e140
 {
 	for (int i = 0, nQueries = m_dQueries.Length(); i < nQueries; ++i)
@@ -664,7 +664,7 @@ void IVariableQuery::Trigger() // FUNCTION: SHH 0x1084e140
 
 
 
-
+// Starts as "Set to constant" with the constants true, 0 and 0.0, and without a variable.
 IVariableQuery::TVariableQuery::TVariableQuery() // FUNCTION: SHH 0x1084e190
 	: m_VariableQueryType(0), m_OperationType(0), m_VariableType(0), m_BoolConstant(true), m_IntConstant(0), m_FloatConstant(0.0f)
 {
@@ -674,14 +674,14 @@ IVariableQuery::TVariableQuery::TVariableQuery() // FUNCTION: SHH 0x1084e190
 
 
 
-
+// Nothing to release beyond the members.
 IVariableQuery::TVariableQuery::~TVariableQuery() // FUNCTION: SHH 0x1084e2f0
 {
 }
 
-
-
-
+// Refreshes what the editor offers for this query: the operations that suit the type of variable 1 and the
+// variables that it can be combined with. For a test, also shows green lines to the objects triggered on true
+// and blue lines to those triggered on false.
 void IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo(IVariableQuery* pVariableQuery, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1084e3b0
 {
 	char szName[256];
@@ -841,7 +841,7 @@ void IVariableQuery::TVariableQuery::SlayEd_QueryDrawInfo(IVariableQuery* pVaria
 
 
 
-
+// Exposes variable 1, the query type and the settings for each query type.
 void IVariableQuery::TVariableQuery::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1084f4b0
 {
 	TProperty* pProp = 0;
@@ -878,7 +878,7 @@ void IVariableQuery::TVariableQuery::Prop_Serialize(TScriptDef* pScriptDef) // F
 
 
 
-
+// Exposes the constant that variable 1 is set to: a bool, int or float, depending on the variable's type.
 void IVariableQuery::TVariableQuery::Prop_Serialize_SetToConstant(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1084f5d0
 {
 
@@ -905,7 +905,7 @@ void IVariableQuery::TVariableQuery::Prop_Serialize_SetToConstant(TScriptDef* pS
 
 
 
-
+// Exposes the variable whose value is copied to variable 1. The editor offers a list of the variables that fit.
 void IVariableQuery::TVariableQuery::Prop_Serialize_SetToVariable(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1084f700
 {
 	TProperty* pProp = 0;
@@ -928,8 +928,8 @@ void IVariableQuery::TVariableQuery::Prop_Serialize_SetToVariable(TScriptDef* pS
 
 
 
-
-
+// Exposes the comparison, the constant to compare variable 1 with, and the objects to trigger when the result
+// is true or false.
 void IVariableQuery::TVariableQuery::Prop_Serialize_TestAgainstConstant(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1084f790
 {
 
@@ -964,8 +964,8 @@ void IVariableQuery::TVariableQuery::Prop_Serialize_TestAgainstConstant(TScriptD
 
 
 
-
-
+// Exposes the comparison, the variable to compare variable 1 with, and the objects to trigger when the result
+// is true or false.
 void IVariableQuery::TVariableQuery::Prop_Serialize_TestAgainstVariable(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1084f960
 {
 	pScriptDef->Prop_AddFltrGrp_Label(g_QueryTypeString[QUERY_TEST_VARIABLE]);
@@ -996,8 +996,8 @@ void IVariableQuery::TVariableQuery::Prop_Serialize_TestAgainstVariable(TScriptD
 
 
 
-
-
+// Exposes the math operation and the constant to use with variable 1. A bool constant can be set, but no math
+// is done with bools.
 void IVariableQuery::TVariableQuery::Prop_Serialize_MathWithConstant(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1084fa90
 {
 	pScriptDef->Prop_AddFltrGrp_Label(g_QueryTypeString[QUERY_MATH_CONSTANT]);
@@ -1024,7 +1024,7 @@ void IVariableQuery::TVariableQuery::Prop_Serialize_MathWithConstant(TScriptDef*
 
 
 
-
+// Exposes the math operation (add, subtract or multiply) and the variable to use with variable 1.
 void IVariableQuery::TVariableQuery::Prop_Serialize_MathWithVariable(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1084fbe0
 {
 	pScriptDef->Prop_AddFltrGrp_Label(g_QueryTypeString[QUERY_MATH_VARIABLE]);
@@ -1046,7 +1046,7 @@ void IVariableQuery::TVariableQuery::Prop_Serialize_MathWithVariable(TScriptDef*
 
 
 
-
+// Exposes the limits for a random int or float. Both are stored as floats. A random bool has no settings.
 void IVariableQuery::TVariableQuery::Prop_Serialize_Random(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1084fc90
 {
 	pScriptDef->Prop_AddFltrGrp_Label(g_QueryTypeString[QUERY_RANDOM]);
@@ -1073,8 +1073,8 @@ void IVariableQuery::TVariableQuery::Prop_Serialize_Random(TScriptDef* pScriptDe
 }
 
 
-
-
+// Takes the names of the variables from the strings, which have the form "name, type", and turns the name of
+// the operation into its number. m_OperationType stays -1 if the query has no such operation.
 void IVariableQuery::TVariableQuery::Init(IVariableQuery* pOwner) // FUNCTION: SHH 0x1084fe10
 {
 	m_pOwner = pOwner;
@@ -1143,10 +1143,10 @@ void IVariableQuery::TVariableQuery::Init(IVariableQuery* pOwner) // FUNCTION: S
 
 
 
-
-
-
-
+// Runs the query: sets variable 1, does math with it, or tests it and triggers the objects listed for the
+// result. Does nothing if the operation is unknown or doesn't suit the types, but a known test that doesn't
+// suit them, or lacks a variable, counts as false. Multiplying a float by an int variable gives a wrong result,
+// because the table names the int function for it.
 void IVariableQuery::TVariableQuery::Trigger() // FUNCTION: SHH 0x10850320
 {
 	TVariableDefinition* pVariable1 = NULL;

@@ -27,7 +27,7 @@ enum
 
 INSTANCE_IMPLEMENT(ITriggerSequence, IEntity) // FUNCTION: SHH 0x104f62b0 // FUNCTION: SHH 0x104f62c0 // FUNCTION: SHH 0x104f62d0 // FUNCTION: SHH 0x104f62e0 // FUNCTION: SHH 0x104f62f0
 
-
+// Starts inactive, set to play one cycle in list order on the player.
 ITriggerSequence::ITriggerSequence() // FUNCTION: SHH 0x104f6330
 {
 	m_pCharacter = 0;
@@ -49,12 +49,12 @@ ITriggerSequence::ITriggerSequence() // FUNCTION: SHH 0x104f6330
 	m_bTriggerWhenDead = false;
 	Sleep_Allow(false);
 }
-
+// Nothing to release beyond the members.
 ITriggerSequence::~ITriggerSequence() // FUNCTION: SHH 0x104f6590
 {
 }
 
-
+// Fails if the linked object is neither a character nor a player spawn point. Stays ghosted until used.
 bool ITriggerSequence::Init() // FUNCTION: SHH 0x104f6610
 {
 	if (!Parent::Init())
@@ -70,7 +70,7 @@ bool ITriggerSequence::Init() // FUNCTION: SHH 0x104f6610
 
 	return true;
 }
-
+// Refreshes the sequence names of all animations before the properties are read or written.
 void ITriggerSequence::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x104f6780
 {
 	for (int i = 0; i < m_dAnimations.Length(); i++)
@@ -144,8 +144,8 @@ void ITriggerSequence::ExecuteSequence(int index, bool bRepeat) // FUNCTION: SHH
 
 
 
-
-
+// Returns the linked character, the player of the linked spawn point (null if it has none), or the current
+// player if nothing is linked. Asserts if there is no current player.
 ICharacter* ITriggerSequence::GetCharacter() // FUNCTION: SHH 0x104f6ef0
 {
 	if (IPointSpawnPlayer* p = rtti_cast<IPointSpawnPlayer>(m_pCharacter.GetPtr()))
@@ -154,7 +154,7 @@ ICharacter* ITriggerSequence::GetCharacter() // FUNCTION: SHH 0x104f6ef0
 	ASSERTMSG(pCharacter, "ITriggerSequence can't get character.");
 	return pCharacter;
 }
-
+// Stops playing and turns the AI back on. Called when the character is released from this trigger.
 void ITriggerSequence::Unlock() // FUNCTION: SHH 0x104f7010
 {
 	m_lastAnimIndex = -1;
@@ -162,14 +162,14 @@ void ITriggerSequence::Unlock() // FUNCTION: SHH 0x104f7010
 	Ghost();
 	SetInputState(true);
 }
-
+// Tells the character that this trigger plays its sequences, which releases it from any other one.
 void ITriggerSequence::Lock() // FUNCTION: SHH 0x104f7050
 {
 	if (GetCharacter())
 		GetCharacter()->LockToTriggerSequence(this);
 }
 
-
+// Switches the character's AI on or off, if that is a change. Has no effect on the player.
 void ITriggerSequence::SetInputState(bool bState) // FUNCTION: SHH 0x104f7080
 {
 	if (m_blockedInput != bState)
@@ -193,7 +193,7 @@ void ITriggerSequence::SetInputState(bool bState) // FUNCTION: SHH 0x104f7080
 	GetCharacter()->EnableAI(bState);
 }
 
-
+// Ends playback, releases the character and triggers the object that is set for the end.
 void ITriggerSequence::Finish() // FUNCTION: SHH 0x104f70e0 // The log-call temporaries and character unlock sequence still differ.
 {
 	if (m_bLog)
@@ -206,7 +206,7 @@ void ITriggerSequence::Finish() // FUNCTION: SHH 0x104f70e0 // The log-call temp
 		SendTrigger(m_pTrigger, false);
 }
 
-
+// Ends playback and sends the characters that the animations trigger to the untrigger sequence, if set.
 void ITriggerSequence::UnTrigger() // FUNCTION: SHH 0x104f7230
 {
 	Finish();
@@ -289,7 +289,7 @@ void ITriggerSequence::PickNextSequence() // FUNCTION: SHH 0x104f7300
 		break;
 	}
 }
-
+// Starts the next animation or its delay. If set, ends playback once the AI has a target, but not in cutscenes.
 void ITriggerSequence::SequenceCompleted() // FUNCTION: SHH 0x104f7680
 {
 	bool stopped = false;
@@ -326,7 +326,7 @@ void ITriggerSequence::InformLoopedSequence(const scripting::TSequence* pSequenc
 	SequenceCompleted();
 }
 
-
+// Gives a new sequence two ticks to start, or counts down the delay before the next animation.
 void ITriggerSequence::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104f77d0
 {
 	if (m_taskTick > 0)
@@ -358,7 +358,7 @@ void ITriggerSequence::ResetCycle() // FUNCTION: SHH 0x104f7880
 	m_delay = 0.0f;
 }
 
-
+// Plays the animations from the start. Ignored while active and, unless allowed, if the character is dead.
 void ITriggerSequence::Trigger() // FUNCTION: SHH 0x104f78e0 // Verify the warning and health checks.
 {
 	if (m_dAnimations.Length() == 0)
@@ -383,7 +383,7 @@ void ITriggerSequence::Trigger() // FUNCTION: SHH 0x104f78e0 // Verify the warni
 
 	PickNextSequence();
 }
-
+// Shows lines to the character, the end trigger, the throw target and the triggers of the animations.
 void ITriggerSequence::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104f79d0
 {
 	dList.Add(new TInstRenderDataSprite("AnimChanger", 32.0f));
@@ -410,8 +410,8 @@ void ITriggerSequence::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) //
 
 
 
-
-
+// Exposes the character, the list of animations with their order and number of cycles, the weapon and target of
+// a throw, the trigger at the end, and when to stop.
 void ITriggerSequence::Prop_Serialize() // FUNCTION: SHH 0x104f81c0
 {
 	Parent::Prop_Serialize();
@@ -436,7 +436,7 @@ void ITriggerSequence::Prop_Serialize() // FUNCTION: SHH 0x104f81c0
 	GetClassScriptDef()->Prop_AddBool("Allow Trigger When Dead", m_bTriggerWhenDead, 0)->SetHelpText("If false, dead characters are ignored.");
 }
 
-
+// Sorts the names alphabetically, ignoring upper and lower case.
 void ITriggerSequence::SortCharList(TArray<const char*>& dList) // FUNCTION: SHH 0x104f84c0
 {
 	struct TInline
@@ -466,7 +466,7 @@ void ITriggerSequence::SortCharList(TArray<const char*>& dList) // FUNCTION: SHH
 
 
 
-
+// Reports the listed animations and the untrigger sequence as used by the character.
 void ITriggerSequence::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x104f8500
 {
 	Parent::GatherSequences(pSequences);
@@ -491,9 +491,9 @@ void ITriggerSequence::GatherSequences(TSequenceUsageTracker* pSequences) // FUN
 
 
 
-
-
-
+// Exposes a choice of character and sequence as pszPropName, and the chosen name as the property pszHidden. The
+// choice is only offered when there are no startup parameters. It can be limited to one character and a group
+// of sequences.
 void TSequenceController::Prop_SerializeSequenceController(TScriptDef* pScriptDef, const char* pszPropName, const char* pszHidden) // FUNCTION: SHH 0x104f8610
 {
 
@@ -549,14 +549,14 @@ void TSequenceController::Prop_SerializeSequenceController(TScriptDef* pScriptDe
 		pScriptDef->Prop_Controller_End();
 	}
 }
-
+// Brings the stored sequence name up to date; reads and writes nothing itself.
 void TSequenceController::Serialize() // FUNCTION: SHH 0x104f8950
 {
 	Update();
 }
 
-
-
+// Copies the name of the chosen sequence to m_stringName, or clears it if the character has no such sequence.
+// Does nothing if nothing is chosen.
 void TSequenceController::Update() // FUNCTION: SHH 0x104f8970
 {
 	bool bLimit = m_LimitToSpecificCharacter.Length() > 0;
@@ -613,8 +613,8 @@ void TSequenceController::Update() // FUNCTION: SHH 0x104f8970
 
 
 
-
-
+// Returns the stored sequence name or, if there are no startup parameters, the one chosen in the property.
+// Returns an empty string if nothing is chosen.
 TString TSequenceController::GetSequence() // FUNCTION: SHH 0x104f8ba0
 {
 	if (IStandard->base.pIF->pStaticParams)
@@ -653,19 +653,19 @@ TString TSequenceController::GetSequence() // FUNCTION: SHH 0x104f8ba0
 
 
 
-
+// Offers all sequences of the named character.
 TSequenceControllerItem::TSequenceControllerItem(const TString& name) // FUNCTION: SHH 0x104f8c40
 {
 	m_CharacterName = name;
 }
-
+// Offers only those sequences of the named character that match limitToSeq.
 TSequenceControllerItem::TSequenceControllerItem(const TString& name, const TString& limitToSeq) // FUNCTION: SHH 0x104f8cd0
 {
 	m_CharacterName = name;
 	m_LimitToSeq = limitToSeq;
 }
 
-
+// Exposes the character's sequences as a sorted drop-down list. Outside the editor it offers only "None".
 void TSequenceControllerItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104f8d70
 {
 	TArray<const char*> seqList;
@@ -714,7 +714,7 @@ void TSequenceControllerItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION
 
 
 
-
+// Does nothing.
 void TSequenceControllerItem::Update() // FUNCTION: SHH 0x104f8f10
 {
 }
@@ -727,7 +727,7 @@ void TSequenceControllerItem::Update() // FUNCTION: SHH 0x104f8f10
 
 
 
-
+// Plays the animation once at normal speed, with a tween time of 0.2 seconds and no delay after it.
 TAnimationEvent::TAnimationEvent() // FUNCTION: SHH 0x104f8f20
 {
 	m_delay = 0.0f;
@@ -736,7 +736,7 @@ TAnimationEvent::TAnimationEvent() // FUNCTION: SHH 0x104f8f20
 	m_speedScale = 1.0f;
 	m_tweenTime = 0.2f;
 }
-
+// Exposes the animation, its tween time, speed, delay, repeats and the object it triggers.
 void TAnimationEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104f8ff0
 {
 	m_controller.Prop_SerializeSequenceController(pScriptDef, "Animation", "m_controller");

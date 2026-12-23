@@ -15,7 +15,7 @@ inline void StdAudio::StdAudioKnob::XML_Serialize(TXMLPropertyFormatter& f) // F
 
 
 
-
+// Starts at 0, with a range from 0 to 1 and a step of 0.01.
 StdAudio::StdAudioKnob::StdAudioKnob() // FUNCTION: SHH 0x10c47eb0
 {
 	m_Min = 0.0f;
@@ -27,7 +27,7 @@ StdAudio::StdAudioKnob::StdAudioKnob() // FUNCTION: SHH 0x10c47eb0
 	m_tLastHeartbeatStep = 0.0f;
 	m_Size = sizeof(StdAudioKnob);
 }
-
+// Nothing to release beyond the members.
 StdAudio::StdAudioKnob::~StdAudioKnob() // FUNCTION: SHH 0x10c47f50
 {
 

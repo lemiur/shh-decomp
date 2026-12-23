@@ -11,7 +11,7 @@
 
 
 
-
+// Sets the material type to snow, which selects the M_PART_SNOW shaders.
 TRndMaterial_Particle_Snow::TRndMaterial_Particle_Snow() // FUNCTION: SHH 0x110c7f10
 {
 	m_type = RND_MATERIAL_PARTICLE_SNOW;
@@ -20,7 +20,7 @@ TRndMaterial_Particle_Snow::TRndMaterial_Particle_Snow() // FUNCTION: SHH 0x110c
 }
 
 
-
+// Nothing to release beyond what the base class frees.
 TRndMaterial_Particle_Snow::~TRndMaterial_Particle_Snow() // FUNCTION: SHH 0x110c7fc0
 {
 }

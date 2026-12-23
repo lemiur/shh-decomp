@@ -50,7 +50,7 @@
 TAIWorldState* TAITarget::s_pDummyWorldState = 0;
 // GLOBAL: SHH 0x11a9d578
 int TAITarget::s_nDummyWorldStateRefCount = 0;
-
+// Starts without an AI or a target. The first target object also creates the world state they all share.
 TAITarget::TAITarget() : m_pAI(0), m_hVisionBlocker(0), m_eTargetSelectionAction(ACTIONTYPE_INVALID), m_dwLastTargetTrackingFlags(TGTTRACK_Normal), m_fNextVisUpdateTime(0.0f), m_vVisiblePosition(0.0f, 0.0f, 0.0f), m_fTargetDistSq(0.0f), m_bPrevWalkableResult(false), m_fNextWalkableCheckTime(0.0f) // FUNCTION: SHH 0x1060ecc0
 {
 	// The shared planning state lives until the last target is destroyed.
@@ -60,7 +60,7 @@ TAITarget::TAITarget() : m_pAI(0), m_hVisionBlocker(0), m_eTargetSelectionAction
 
 
 }
-
+// Deletes the shared world state together with the last target object.
 TAITarget::~TAITarget() // FUNCTION: SHH 0x1060edf0
 {
 	if (--s_nDummyWorldStateRefCount == 0)
@@ -78,12 +78,12 @@ TAITarget::~TAITarget() // FUNCTION: SHH 0x1060edf0
 
 
 
-
+// Does nothing: the target is not saved.
 void TAITarget::Save() // FUNCTION: SHH 0x1060ee50
 {
 
 }
-
+// Does nothing: the target is not loaded.
 void TAITarget::Load() // FUNCTION: SHH 0x1060ee60
 {
 
@@ -95,8 +95,8 @@ void TAITarget::Load() // FUNCTION: SHH 0x1060ee60
 
 
 
-
-
+// Attaches to an AI and resets what its brain knows about the target: not seen, not walkable and infinitely far
+// away.
 void TAITarget::InitializeTarget(TAI* pAI) // FUNCTION: SHH 0x1060ee70
 {
 	m_pAI = pAI;
@@ -131,7 +131,7 @@ void TAITarget::InitializeTarget(TAI* pAI) // FUNCTION: SHH 0x1060ee70
 
 
 
-
+// Leaves the AI without a target and asks its brain to choose a new one.
 void TAITarget::ClearTarget() // FUNCTION: SHH 0x1060ef40
 {
 	if (m_pAI)
@@ -156,7 +156,7 @@ void TAITarget::ClearTarget() // FUNCTION: SHH 0x1060ef40
 
 
 
-
+// Forgets the characters in the AI's memory that are dead or gone.
 void TAITarget::RemoveInvalidCharacterFacts() // FUNCTION: SHH 0x1060efc0
 {
 
@@ -196,9 +196,9 @@ void TAITarget::RemoveInvalidCharacterFacts() // FUNCTION: SHH 0x1060efc0
 
 
 
-
-
-
+// Keeps the AI's target up to date. Drops a target that is dead or gone, and lets the AI's target actions
+// choose a new one when the brain asks for it. A new target is set up from scratch, while an old one is only
+// followed. Also updates the distance to the target.
 void TAITarget::UpdateTarget() // FUNCTION: SHH 0x1060f080
 {
 
@@ -352,8 +352,8 @@ void TAITarget::UpdateTarget() // FUNCTION: SHH 0x1060f080
 
 
 
-
-
+// Returns the cheapest action from the AI's set of target actions whose preconditions hold, or
+// ACTIONTYPE_INVALID if there is none. The action chosen here decides which target the AI takes.
 EAIActionType TAITarget::SelectTargetSelectionAction() // FUNCTION: SHH 0x1060f6b0
 {
 
@@ -420,7 +420,7 @@ EAIActionType TAITarget::SelectTargetSelectionAction() // FUNCTION: SHH 0x1060f6
 
 
 
-
+// Stops the current target action, if there is one, and asks the brain to choose a target again.
 void TAITarget::DeselectTargetSelectionAction() // FUNCTION: SHH 0x1060f7e0
 {
 
@@ -463,8 +463,8 @@ void TAITarget::DeselectTargetSelectionAction() // FUNCTION: SHH 0x1060f7e0
 
 
 
-
-
+// Copies the target's current position to the AI's brain; for a disturbance, that is the place where it was
+// noticed. If the AI relies on its squad, nothing changes while no member can see a target.
 void TAITarget::TrackTargetPosition() // FUNCTION: SHH 0x1060f900
 {
 
@@ -538,10 +538,10 @@ void TAITarget::TrackTargetPosition() // FUNCTION: SHH 0x1060f900
 
 
 
-
-
-
-
+// Works out whether the AI can see its target and stores the result in the brain, with the time and place it
+// was last seen. The eyes rely on the AI's memory of the character (90% confidence or more), the weapon on ray
+// casts. Seen targets are checked about once a second and unseen ones twice, unless bNoOptimize is set. A dead
+// or forgotten target is dropped.
 void TAITarget::UpdateVisibility(bool bNoOptimize) // FUNCTION: SHH 0x1060fc30
 {
 
@@ -851,8 +851,8 @@ void TAITarget::UpdateVisibility(bool bNoOptimize) // FUNCTION: SHH 0x1060fc30
 
 
 
-
-
+// Lowers the AI's awareness when its target has been out of sight for long enough: from alert to suspicious,
+// and later to relaxed. Only for AIs whose attributes allow it.
 void TAITarget::HandleTargetNotVisible() // FUNCTION: SHH 0x10610f50
 {
 
@@ -886,8 +886,8 @@ void TAITarget::HandleTargetNotVisible() // FUNCTION: SHH 0x10610f50
 
 
 
-
-
+// Makes hObject the brain's target and stores the target before it as the previous one. UpdateTarget() calls
+// this when the brain already has the new target, so the previous one is lost: both end up the same.
 void TAITarget::SetupTargetObject(unsigned int hObject) // FUNCTION: SHH 0x10611080
 {
 
@@ -905,7 +905,7 @@ void TAITarget::SetupTargetObject(unsigned int hObject) // FUNCTION: SHH 0x10611
 
 
 
-
+// Lists the target, the action that found it, how well it is seen and how it is tracked, for the AI debug text.
 void TAITarget::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x10611160
 {
 

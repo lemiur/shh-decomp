@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Two BRDF-lit, normal-mapped layers that blend into each other across a strip, plus two ribbon textures.
 struct TRndMaterial_DualRibbonNormalMapWithBRDF : public TRndMaterial
 {
 private:
@@ -33,7 +33,7 @@ public:
 
 
 
-
+// Returns the version of the dual ribbon material class, 1.
 inline unsigned int TRndMaterial_DualRibbonNormalMapWithBRDF::GetVersion() { return 1; } // FUNCTION: SHH 0x1108b0f0
 
 #endif

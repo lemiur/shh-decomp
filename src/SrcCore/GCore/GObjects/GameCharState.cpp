@@ -17,7 +17,7 @@ bool g_bSTREAM;
 
 
 
-
+// Does nothing; the timer manager is ignored.
 void TCharState::SetTimerManager(TTimerManagerContext* pManager) // FUNCTION: SHH 0x10585670
 {
 }
@@ -27,7 +27,7 @@ void TCharState::SetTimerManager(TTimerManagerContext* pManager) // FUNCTION: SH
 
 
 
-
+// Deletes the profiler entries of the character's scripts.
 TCharState::~TCharState() // FUNCTION: SHH 0x10585680
 {
 	ClearAndDelete(dProfileScript);
@@ -35,34 +35,34 @@ TCharState::~TCharState() // FUNCTION: SHH 0x10585680
 
 
 
-
+// Returns the first frame of the animation that plays in a slot.
 int TCharState::Anim_GetFirstFrame(int slot) const // FUNCTION: SHH 0x105857c0
 {
 	return m_script->GetAnimFirstFrame(slot);
 }
-
+// Returns the last frame of the animation that plays in a slot.
 int TCharState::Anim_GetLastFrame(int slot) const // FUNCTION: SHH 0x10585810
 {
 	return m_script->GetAnimLastFrame(slot);
 }
-
+// Runs a script of the character by name; pData is passed on to the script.
 void TCharState::ExecuteScript(const TIDString& ScriptName, void* pData) // FUNCTION: SHH 0x10585870
 {
 	m_script->Script_ExecuteScript(ScriptName, pData);
 }
 
-
+// Gets the current time within the animation in slot 0.
 void TCharState::GetAnimTime(float& time) const // FUNCTION: SHH 0x105858a0
 {
 	time = m_script->GetAnimTime(0);
 }
-
+// Gets the current time within the sequence in slot 0.
 void TCharState::GetSequenceTime(float& time) const // FUNCTION: SHH 0x10585900
 {
 
 	time = m_script->GetSequenceTime(0);
 }
-
+// Gets the length of the sequence in slot 0.
 void TCharState::GetSequenceLength(float& time) const // FUNCTION: SHH 0x10585940
 {
 
@@ -78,12 +78,12 @@ void TCharState::GetSequenceLength(float& time) const // FUNCTION: SHH 0x1058594
 
 
 
-
+// Gives access to the stream mode flag. While it is set, many script functions return without doing anything.
 bool& ScriptFunc_GetStreamMode() // FUNCTION: SHH 0x10585980
 {
 	return g_bSTREAM;
 }
-
+// Turns stream mode on or off.
 void ScriptFunc_SetStreamMode(bool bTrue) // FUNCTION: SHH 0x10585990
 {
 	g_bSTREAM = bTrue;
@@ -95,7 +95,7 @@ void ScriptFunc_SetStreamMode(bool bTrue) // FUNCTION: SHH 0x10585990
 
 
 
-
+// Starts in run mode 1 without a current sequence, and with no forced blend time, skip or velocity.
 TCharState::TCharState(scripting::TScriptCharacter* charScript, TGMAnimMesh* pMesh, TCharScriptData* pScriptData, const TFileName& filename) // FUNCTION: SHH 0x105859a0
 	: profileSequence("<Sequence>"), profileAnim("<Anims>"), profileInterp("<Interpolate>"), m_idxCinematic(-1)
 {
@@ -122,13 +122,13 @@ TCharState::TCharState(scripting::TScriptCharacter* charScript, TGMAnimMesh* pMe
 	m_bClearBuddyTransListHACK = false;
 }
 
-
+// Not implemented; always returns 0.
 int TCharState::CacheSound(const TString& name) // FUNCTION: SHH 0x10585c90
 {
 
 	return 0;
 }
-
+// Not implemented: only writes a log message and returns -1.
 unsigned int TCharState::PlaySound(int handle, float volume, const TVector* pSoundLocation, int loopCount, float range, int rampUpTicks, float pitch, float eventSoundRadius, unsigned int slot) // FUNCTION: SHH 0x10585ca0
 {
 	Log("TCharState_Game::PlaySound not implemented \n");
@@ -170,7 +170,7 @@ unsigned int TCharState::PlaySound(int handle, float volume, const TVector* pSou
 	return -1;
 }
 
-
+// Not implemented, like PlaySound: writes the same log message and returns -1.
 unsigned int TCharState::PlaySoundUnattenuated(int handle, float volume, const TVector* pSoundLocation, int loopCount, float eventSoundRadius, unsigned int slot) // FUNCTION: SHH 0x10585d20
 {
 	Log("TCharState_Game::PlaySound not implemented \n");
@@ -214,7 +214,7 @@ unsigned int TCharState::PlaySoundUnattenuated(int handle, float volume, const T
 
 
 
-
+// Does nothing, so the run mode never changes from its initial value.
 void TCharState::SetRunMode(unsigned int runMode) // FUNCTION: SHH 0x10585da0
 {
 
@@ -266,7 +266,7 @@ void TCharState::SetRunMode(unsigned int runMode) // FUNCTION: SHH 0x10585da0
 
 
 }
-
+// Remembers the current run mode and asks for a new one. The mode stays the same, as SetRunMode is empty.
 void TCharState::PushRunMode(unsigned int runMode) // FUNCTION: SHH 0x10585db0
 {
 	if (runMode != m_runMode)
@@ -276,12 +276,12 @@ void TCharState::PushRunMode(unsigned int runMode) // FUNCTION: SHH 0x10585db0
 	}
 
 }
-
+// Asks for the run mode saved by PushRunMode. Has no effect, as SetRunMode is empty.
 void TCharState::PopRunMode() // FUNCTION: SHH 0x10585df0
 {
 	SetRunMode(m_oldRunMode);
 }
-
+// Moves the character back to its initial position and restarts the clock of the animation preview.
 void TCharState::UpdatePreviewAnimState() // FUNCTION: SHH 0x10585e10
 {
 	m_pScriptData->pCharacter->Mtx_SetWorld(m_InitialMatrix, true);
@@ -293,7 +293,7 @@ void TCharState::UpdatePreviewAnimState() // FUNCTION: SHH 0x10585e10
 
 
 }
-
+// Chooses the animation for the preview, and restarts the preview if run mode 2 is active.
 void TCharState::SetPreviewModeAnim(short anim) // FUNCTION: SHH 0x10585e60
 {
 	m_previewModeAnim.anim = anim;
@@ -301,7 +301,7 @@ void TCharState::SetPreviewModeAnim(short anim) // FUNCTION: SHH 0x10585e60
 		UpdatePreviewAnimState();
 }
 
-
+// Carries out the first accepted AI transition, unless the character deals with that one itself.
 void TCharState::SearchTransOptions() // FUNCTION: SHH 0x10585e90
 {
 	TArray<TAITrans>& dTrans = (m_bBuddyMode && m_pScriptData->pCharacter->IsAIControlled()) ? m_dBufferedBuddyAI : m_dBufferedAI;
@@ -317,7 +317,7 @@ void TCharState::SearchTransOptions() // FUNCTION: SHH 0x10585e90
 	}
 }
 
-
+// Targets and homes in on the enemy given in an AI transition, then blends to the transition's sequence.
 void TCharState::ExecuteTrans(TAITrans& trans) // FUNCTION: SHH 0x10585f70
 {
 	ASSERTMSG(trans.homing.idTarget != m_pScriptData->pCharacter->GetID(), TString("Targeting Self - Tell Michel. trans.homing.idTarget=%i", trans.homing.idTarget));
@@ -339,8 +339,8 @@ void TCharState::ExecuteTrans(TAITrans& trans) // FUNCTION: SHH 0x10585f70
 
 
 
-
-
+// Accepts one of the queued AI transitions and rejects all others. SearchTransOptions carries out the accepted
+// one.
 void TCharState::AcceptTrans(int index) // FUNCTION: SHH 0x10586100
 {
 	TArray<TAITrans>& dTrans = m_bBuddyMode ? m_dBufferedBuddyAI : m_dBufferedAI;
@@ -350,12 +350,12 @@ void TCharState::AcceptTrans(int index) // FUNCTION: SHH 0x10586100
 
 	dTrans.At(index).pass = true;
 }
-
+// Clears the list of homing bones.
 void TCharState::Update() // FUNCTION: SHH 0x10586190
 {
 	m_homingBones.Clear();
 }
-
+// Clears the queued AI transitions; those for buddies are cleared only on every second call.
 void TCharState::ClearBufferedTrans() // FUNCTION: SHH 0x105861b0
 {
 	m_dBufferedAI.Clear();
@@ -370,7 +370,7 @@ void TCharState::ClearBufferedTrans() // FUNCTION: SHH 0x105861b0
 		m_bClearBuddyTransListHACK = true;
 	}
 }
-
+// Clears the queued AI transitions of the list in use: the buddy list in buddy mode, else the normal one.
 void TCharState::ClearCurrentTransList() // FUNCTION: SHH 0x10586200
 {
 	if (m_bBuddyMode)
@@ -382,7 +382,7 @@ void TCharState::ClearCurrentTransList() // FUNCTION: SHH 0x10586200
 		m_dBufferedAI.Clear();
 	}
 }
-
+// Returns the ID of the script state that the character is in, or 0 if there is none.
 unsigned int TCharState::GetCurrentStateId() const // FUNCTION: SHH 0x10586240
 {
 	scripting::TScriptState* pState = m_script->GetCurrentState();
@@ -391,8 +391,8 @@ unsigned int TCharState::GetCurrentStateId() const // FUNCTION: SHH 0x10586240
 	return 0;
 }
 
-
-
+// Gives the velocity of an attack: the forced direction, relative to the attack's axis, at the incoming speed
+// but at least 1. Without a forced direction it is straight ahead. Always returns true.
 bool TCharState::GetForcedVelocityDir(TVector& output, const TVector& attackZAxis, const TVector& incomingVelocity) // FUNCTION: SHH 0x105862b0
 {
 	if (!m_isForcedVelocity)
@@ -438,24 +438,24 @@ bool TCharState::GetForcedVelocityDir(TVector& output, const TVector& attackZAxi
 
 
 
-
+// Sets the direction, relative to the attack's axis, that GetForcedVelocityDir uses from now on.
 void TCharState::SetForcedVelocityDir(float x, float y, float z) // FUNCTION: SHH 0x105864d0 // The expanded TVector::Set needs byte verification.
 {
 	m_isForcedVelocity = true;
 	m_forcedVelocity.Set(x, y, z);
 }
-
+// Starts timing a named section of the character's scripts.
 void TCharState::BeginProfiler(const char* name) // FUNCTION: SHH 0x10586520
 {
 	m_pScriptData->pCharacter->BeginScriptProfiler(name);
 }
-
+// Stops timing a named section of the character's scripts.
 void TCharState::EndProfiler(const char* name) // FUNCTION: SHH 0x10586550
 {
 	m_pScriptData->pCharacter->EndScriptProfiler(name);
 }
 
-
+// Sets or removes category overrides. Always changes the current sequence; pSeq is only checked for null.
 void TCharState::AddOrRemoveOverride(bool bAdd, bool bNewValue, scripting::TSequence* pSeq, TBitField<96> catsToChange) // FUNCTION: SHH 0x10586580
 {
 	if (!pSeq)
@@ -483,27 +483,27 @@ void TCharState::AddOrRemoveOverride(bool bAdd, bool bNewValue, scripting::TSequ
 
 
 
-
+// Switches categories on by an override. Despite the parameter, this changes the current sequence and not seq.
 void TCharState::AddCatOverrideToSeq(scripting::TSequence* seq, TBitField<96> cat) // FUNCTION: SHH 0x10586830 // The by-value category copy needs byte verification.
 {
 	AddOrRemoveOverride(true, true, seq, cat);
 }
-
+// Switches categories off for the current sequence, even those that it has by default.
 void TCharState::RemoveCatOverrideFromSeq(scripting::TSequence* seq, TBitField<96> cat) // FUNCTION: SHH 0x10586880 // The by-value category copy needs byte verification.
 {
 	AddOrRemoveOverride(true, false, seq, cat);
 }
-
+// Switches one category on for the current sequence.
 void TCharState::AddCatOverrideToSeq(scripting::TSequence* seq, unsigned int cat) // FUNCTION: SHH 0x105868d0 // The category constructor call needs byte verification.
 {
 	AddOrRemoveOverride(true, true, seq, TBitField<96>(cat));
 }
-
+// Removes the override of one category, so that the current sequence goes back to its default for it.
 void TCharState::RemoveCatOverrideFromSeq(scripting::TSequence* seq, unsigned int cat) // FUNCTION: SHH 0x10586900 // The category constructor call needs byte verification.
 {
 	AddOrRemoveOverride(false, false, seq, TBitField<96>(cat));
 }
-
+// Removes all category overrides from the current sequence.
 void TCharState::RemoveAllCatOverridesFrom(scripting::TSequence* seq) // FUNCTION: SHH 0x10586930
 {
 	TBitField<96> c;
@@ -511,7 +511,7 @@ void TCharState::RemoveAllCatOverridesFrom(scripting::TSequence* seq) // FUNCTIO
 	AddOrRemoveOverride(false, false, seq, c);
 }
 
-
+// Returns the categories of a sequence with its overrides applied. Asserts if the sequence is null.
 TBitField<96> TCharState::CategoryWithOverrides(const scripting::TSequence* pSeqToExamine) const // FUNCTION: SHH 0x105869a0
 {
 	if (!pSeqToExamine)
@@ -536,12 +536,12 @@ TBitField<96> TCharState::CategoryWithOverrides(const scripting::TSequence* pSeq
 
 
 
-
+// Returns true if the sequence has at least one of these categories, overrides included.
 bool TCharState::IsCategory(const scripting::TSequence* pSeqToExamine, const TBitField<96>& inCats) const // FUNCTION: SHH 0x10586b80
 {
 	return CategoryWithOverrides(pSeqToExamine).IsSet(inCats);
 }
-
+// Returns true if the sequence has this category, overrides included.
 bool TCharState::IsCategory(const scripting::TSequence* pSeqToExamine, unsigned int cat) const // FUNCTION: SHH 0x10586be0 // The category constructor call needs byte verification.
 {
 	return IsCategory(pSeqToExamine, TBitField<96>(cat));

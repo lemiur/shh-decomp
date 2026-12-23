@@ -24,19 +24,19 @@
 
 
 
-
+// Creates the physics controller that holds this character in place whenever someone grabs it.
 TGrappleManager::TGrappleManager(ICharacter* self) // FUNCTION: SHH 0x106e5780
 	: m_enabled(false), m_driver(false), m_timeUngrappled(0.0f), m_self(self), m_bFirstTick(true), m_bKeepAtSameHeights(true), m_bDontAllowAttakerMovement(false), m_bShouldHeadAnimateOnRelease(true), m_bSetMinimumY(false), m_minimumY(0.0f)
 {
 	m_physics = new TCommit_GrappleFollow(self);
 }
-
+// Ends any grapple and deletes the grapple physics.
 TGrappleManager::~TGrappleManager() // FUNCTION: SHH 0x106e5880
 {
 	ReleaseAll();
 	delete m_physics;
 }
-
+// Marks the character as not grappling, without telling its partners or restoring collisions.
 void TGrappleManager::Reset() // FUNCTION: SHH 0x106e5900
 {
 
@@ -44,7 +44,7 @@ void TGrappleManager::Reset() // FUNCTION: SHH 0x106e5900
 	m_enabled = false; m_driver = false;
 	m_timeUngrappled = 0.0f; m_bFirstTick = true;
 }
-
+// Breaks the grapple when either side dies or leaves its grab animation; drops partners that are gone.
 void TGrappleManager::Tick() // FUNCTION: SHH 0x106e5930 // Check the health-test local and restored partner lookup against retail.
 {
 	if (!IsGrappling())
@@ -118,7 +118,7 @@ void TGrappleManager::Tick() // FUNCTION: SHH 0x106e5930 // Check the health-tes
 
 
 }
-
+// Grabs the target finder's current target, with the same fallbacks as Grab.
 void TGrappleManager::GrabTarget(bool bKeepAtSameHeights, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // FUNCTION: SHH 0x106e5ba0
 {
 	if (!m_self || !m_self->pScriptData || !m_self->pScriptData->m_pTargetFinder)
@@ -126,7 +126,7 @@ void TGrappleManager::GrabTarget(bool bKeepAtSameHeights, bool bDontAllowAttaker
 	int targetId = m_self->pScriptData->m_pTargetFinder->GetTarget();
 	Grab(targetId, bKeepAtSameHeights, bDontAllowAttakerMovement, bSetMinimumY, bSetMaximumXZ);
 }
-
+// Lets the grabbed character take over as attacker, with this character as its victim. For one partner only.
 void TGrappleManager::FlipAttackerAndDefender() // FUNCTION: SHH 0x106e5c20 // Check the assertion and script-category relocations with match.exe.
 {
 	ASSERT(m_partners.Length() == 1);
@@ -176,7 +176,7 @@ void TGrappleManager::FlipAttackerAndDefender() // FUNCTION: SHH 0x106e5c20 // C
 
 	ASSERT(pGrappleFollow);
 }
-
+// Grabs the target, else the last attacker or victim. The victim's two-handed item fades out or is dropped.
 void TGrappleManager::Grab(int targetId, bool bKeepAtSameHeights, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // FUNCTION: SHH 0x106e5f10
 {
 	if (!m_self || !m_self->pScriptData || !m_self->pScriptData->m_pTargetFinder)
@@ -261,7 +261,7 @@ void TGrappleManager::Grab(int targetId, bool bKeepAtSameHeights, bool bDontAllo
 
 
 }
-
+// Makes this character a victim: it follows the attacker and no longer collides with other characters.
 void TGrappleManager::Grabbed(ICharacter* attacker, bool bDontAllowAttakerMovement, bool bSetMinimumY, bool bSetMaximumXZ) // FUNCTION: SHH 0x106e6650
 {
 	int attackerId = attacker->GetID();
@@ -297,7 +297,7 @@ void TGrappleManager::Grabbed(ICharacter* attacker, bool bDontAllowAttakerMoveme
 
 
 }
-
+// Ends the grapple for this character and, if it is the attacker, for all of its victims.
 void TGrappleManager::Release() // FUNCTION: SHH 0x106e6800
 {
 
@@ -320,7 +320,7 @@ void TGrappleManager::Release() // FUNCTION: SHH 0x106e6800
 		ReleaseAll();
 	}
 }
-
+// Ends the grapple by force: both sides run their "GrappleLost" script and return to a normal state.
 void TGrappleManager::Break() // FUNCTION: SHH 0x106e6960
 {
 	if (IsDriver())
@@ -342,7 +342,7 @@ void TGrappleManager::Break() // FUNCTION: SHH 0x106e6960
 		OnGrappleBroken();
 	}
 }
-
+// Drops all partners on this side only. Character collisions come back unless it is dead or dying.
 void TGrappleManager::ReleaseAll() // FUNCTION: SHH 0x106e6a50
 {
 	if (!IsGrappling())
@@ -370,7 +370,7 @@ void TGrappleManager::ReleaseAll() // FUNCTION: SHH 0x106e6a50
 
 
 }
-
+// Drops one partner. If it was the last, the grapple ends, but a victim's follow physics stays in place.
 void TGrappleManager::ReleasePartner(int partnerId) // FUNCTION: SHH 0x106e6b90
 {
 	if (!IsGrappling())
@@ -397,20 +397,20 @@ void TGrappleManager::ReleasePartner(int partnerId) // FUNCTION: SHH 0x106e6b90
 
 
 }
-
+// Breaks the grapple when the character reacts to a hit.
 void TGrappleManager::OnReaction(const TReactionExt& reaction) // FUNCTION: SHH 0x106e6c90
 {
 	if (IsGrappling())
 		Break();
 }
 
-
+// Runs the scripts that react to a lost grapple and bring the character back to a normal state.
 void TGrappleManager::OnGrappleBroken() // FUNCTION: SHH 0x106e6cc0
 {
 	m_self->ExecuteScript(TIDStringLiteral("GrappleLost"), 0.0f, 0);
 	m_self->ExecuteScript(TIDStringLiteral("CallReturnFromCommittedState"), 0.0f, 0);
 }
-
+// Returns a grapple partner by index, or null if there is no grapple or the partner no longer exists.
 ICharacter* TGrappleManager::GetPartner(int index) // FUNCTION: SHH 0x106e6d80
 {
 	if (!IsGrappling()) { return 0; }
@@ -418,7 +418,7 @@ ICharacter* TGrappleManager::GetPartner(int index) // FUNCTION: SHH 0x106e6d80
 
 	return rtti_cast<ICharacter>(TGO::GetObject(m_partners[index], false));
 }
-
+// Returns the attacker among the partners. Asserts if there is none, so it is only valid for a victim.
 ICharacter* TGrappleManager::GetDriver() // FUNCTION: SHH 0x106e6dd0
 {
 	for (int i = 0; i < m_partners.Length(); ++i)
@@ -434,7 +434,7 @@ ICharacter* TGrappleManager::GetDriver() // FUNCTION: SHH 0x106e6dd0
 	ASSERT(FALSE);
 	return 0;
 }
-
+// Returns true if the current or the next animation is a grab or a reaction to a grab.
 bool TGrappleManager::InGrappleSequence() const // FUNCTION: SHH 0x106e6ee0
 {
 	if (m_self->pState->IsCurCategory(0x0f, 0x10))
@@ -455,7 +455,7 @@ bool TGrappleManager::InGrappleSequence() const // FUNCTION: SHH 0x106e6ee0
 
 
 
-
+// Starts without an attacker, and stops the character from homing in on a target.
 TCommit_GrappleFollow::TCommit_GrappleFollow(ICharacter* owner) : TCommitCharacterPhysics(owner), m_bKeepAtSameHeights(true), m_bDontAllowAttakerMovement(false), m_bSetMinimumY(false), m_minimumY(0.0f), m_bDisableForThisFrameOnly(false), m_driver(0), m_grappleBone(-1), m_bShouldHeadAnimateOnRelease(true) // FUNCTION: SHH 0x106e6fe0
 {
 	if (pCharacter->pScriptData)
@@ -466,13 +466,13 @@ TCommit_GrappleFollow::TCommit_GrappleFollow(ICharacter* owner) : TCommitCharact
 
 	}
 }
-
+// Nothing to release beyond the base class.
 TCommit_GrappleFollow::~TCommit_GrappleFollow() // FUNCTION: SHH 0x106e70b0
 {
 
 
 }
-
+// Holds the character still; Event_PostPhysics moves it along with the attacker. Always returns true.
 bool TCommit_GrappleFollow::Tick(float elapsed) // FUNCTION: SHH 0x106e70e0
 {
 	pCharacter->SetVelocityZero();
@@ -522,8 +522,8 @@ bool TCommit_GrappleFollow::Tick(float elapsed) // FUNCTION: SHH 0x106e70e0
 
 
 
-
-
+// Finds the attacker's "Attachment_Grapple" bone, the point at which the victim is held. Asserts if the
+// skeleton has no such bone.
 void TCommit_GrappleFollow::FindGrappleBone() // FUNCTION: SHH 0x106e7140
 {
 	m_grappleBone = TAnimationAPI::Skel_GetBoneIndex(GetDriver()->m_pMesh->GetSkelInst(), TIDStringLiteral("Attachment_Grapple"));
@@ -538,7 +538,7 @@ void TCommit_GrappleFollow::FindGrappleBone() // FUNCTION: SHH 0x106e7140
 
 	ASSERTMSG(m_grappleBone != -1, TErrorString("Couldn't find Attachment_Grapple bone in skeleton of character %s", GetDriver()->GetName()));
 }
-
+// Returns the height change to apply to the victim: none while both must stay at the same height.
 float TCommit_GrappleFollow::CalcDefenderDeltaY(float origDelta) const // FUNCTION: SHH 0x106e7250
 {
 	if (m_bKeepAtSameHeights)
@@ -547,12 +547,12 @@ float TCommit_GrappleFollow::CalcDefenderDeltaY(float origDelta) const // FUNCTI
 	}
 	return origDelta;
 }
-
+// Sets the attacker that the character follows.
 void TCommit_GrappleFollow::SetDriver(ICharacter* driver) // FUNCTION: SHH 0x106e7270
 {
 	m_driver = driver->GetID();
 }
-
+// Moves the victim toward the attacker's grapple bone. If the way is blocked, the attacker also backs off.
 void TCommit_GrappleFollow::Event_PostPhysics(TEventParams_PostPhysics& params) // FUNCTION: SHH 0x106e72a0
 {
 	if (m_bDisableForThisFrameOnly)
@@ -732,13 +732,13 @@ void TCommit_GrappleFollow::Event_PostPhysics(TEventParams_PostPhysics& params) 
 		pReactor->m_pMesh->Update_Base(pReactor->Mtx_GetWorld(), 0.0f, pReactor->Render_GetScale(), TVector::ZERO);
 	}
 }
-
+// Returns the attacker, or null if it no longer exists.
 ICharacter* TCommit_GrappleFollow::GetDriver() const // FUNCTION: SHH 0x106e8740
 {
 	return rtti_cast<ICharacter>(TGO::GetObject(m_driver, false));
 }
 
-
+// Draws the grapple bone, both root bones and the last collision traces: red if blocked, green if free.
 void TCommit_GrappleFollow::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x106e8770
 {
 	ICharacter* pDriver = GetDriver();

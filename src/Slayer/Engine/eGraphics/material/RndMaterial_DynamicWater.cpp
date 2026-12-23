@@ -40,9 +40,9 @@ const int TRndMaterial_DynamicWater::SimulationVertexTextureSlotIndex = 0; // GL
 
 
 
-
-
-
+// Starts with default wave, ripple, foam and reflection settings, casts no shadows, and loads the textures that
+// stand in for a missing water simulation or planar reflection. m_UsePlanarReflection is left unset until a
+// file of class version 4 or newer is loaded.
 TRndMaterial_DynamicWater::TRndMaterial_DynamicWater() : // FUNCTION: SHH 0x11095c50
 	m_diffuseMultiplier(TRndColorConvert(1.0f, 1.0f, 1.0f, 1.0f)),
 	m_specularMultiplier(TRndColorConvert(1.0f, 1.0f, 1.0f, 1.0f)),
@@ -88,16 +88,16 @@ TRndMaterial_DynamicWater::TRndMaterial_DynamicWater() : // FUNCTION: SHH 0x1109
 	m_DefaultReflectionTexture = TRndTexture::CreateFromAsset("black");
 	m_shadowmapCastEnable = false;
 }
-
+// Leaves the two default textures from the constructor locked; the base class releases the material's own.
 TRndMaterial_DynamicWater::~TRndMaterial_DynamicWater() // FUNCTION: SHH 0x11096100
 {
 }
-
+// Loads the "M_DYNWATER" shader variants on the first call; later calls only add a reference.
 void TRndMaterial_DynamicWater::LoadShaders() // FUNCTION: SHH 0x11096120
 {
 	LoadMaterialShaders("M_DYNWATER");
 }
-
+// Drops one reference to the water shaders and releases them with the last one.
 void TRndMaterial_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x11096cd0
 {
 	UnloadMaterialShaders();
@@ -105,9 +105,9 @@ void TRndMaterial_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x11096cd0
 
 
 
-
-
-
+// Loads the water settings: colors, refraction, foam, scrolling ripples, contrast and reflection. Files older
+// than class version 4 keep the defaults, and version 5 added the second ripple map. Shadow casting is always
+// switched off, whatever the file says.
 void TRndMaterial_DynamicWater::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x11096ed0
 {
 
@@ -236,9 +236,9 @@ void TRndMaterial_DynamicWater::LoadFromArchive(TArchive& archive, bool ignoreTe
 
 
 
-
-
-
+// Makes this the active material. The normal pass gets the water's textures, point sampling for the simulation
+// texture, and the settings for waves, ripples and reflections, with ripples scrolled by the current time. The
+// foam and contrast settings are passed on too, but the water shaders do not use them.
 void TRndMaterial_DynamicWater::Enable() // FUNCTION: SHH 0x110973a0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -365,13 +365,13 @@ void TRndMaterial_DynamicWater::Enable() // FUNCTION: SHH 0x110973a0
 		SetCommonDepthCoefficients(98);
 	}
 }
-
+// Sets the object's opaque flag and always keeps the water surface out of the depth pre-pass.
 void TRndMaterial_DynamicWater::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11098000
 {
 	AttachCommonToRenderable(pRenderable);
 	pRenderable->DisableZPrePass();
 }
-
+// Does nothing; the object stays out of the depth pre-pass.
 void TRndMaterial_DynamicWater::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11098040
 {
 }
@@ -387,9 +387,9 @@ void TRndMaterial_DynamicWater::DetachFromRenderable(TRndRenderable* pRenderable
 
 
 
-
-
-
+// Applies the object's hints and returns the light counts to use. The water simulation arrives as a texture
+// hint for slot 7; without one, the default simulation texture is used. Also tells the pixel shader how large
+// that texture is.
 inline void TRndMaterial_DynamicWater::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x11098d40
 {
 	SetTexture2D(SimulationPixelTextureSlotIndex, m_DefaultSimTexture.GetPtr(), RND_UVADDRESS_CLAMP, RND_UVADDRESS_CLAMP);
@@ -417,9 +417,9 @@ inline void TRndMaterial_DynamicWater::ProcessVisualHints(TRndRenderable* pRende
 
 
 
-
-
-
+// Draws a water surface in the current render pass, but never into a reflection. With planar reflection on, it
+// uses the texture of the object's reflection plane, or black if there is none or if it is being rendered to
+// right now.
 void TRndMaterial_DynamicWater::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11098050
 {
 	if (TRndCameraState::GetCurrent()->IsReflection())

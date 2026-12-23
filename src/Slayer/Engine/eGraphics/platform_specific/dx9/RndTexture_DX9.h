@@ -5,7 +5,7 @@ struct IDirect3DBaseTexture9;
 struct TArchiveReadFile;
 struct TSYTImageHeader;
 struct IDirect3DSurface9;
-
+// The Direct3D side of a texture: one handle per animation frame and the surfaces used for rendering.
 struct TRndTexture_PlatformSpecific
 {
 	IDirect3DBaseTexture9** m_pDX9Handle;
@@ -26,7 +26,7 @@ struct TRndTexture_PlatformSpecific
 	bool LoadFromArchive(TArchiveReadFile& archive, TSYTImageHeader& header);
 };
 
-
+// Resets all handles to null without releasing them.
 inline void TRndTexture_PlatformSpecific::Clear() // FUNCTION: SHH 0x1106a100
 {
 	m_pDX9Handle = 0;
@@ -44,7 +44,7 @@ inline void TRndTexture_PlatformSpecific::Clear() // FUNCTION: SHH 0x1106a100
 }
 
 #include "StdTrivialMemoryPool.h"
-
+// Makes room for one Direct3D handle and one data address per animation frame, all set to null.
 inline void TRndTexture_PlatformSpecific::AllocHandles(unsigned int numHandles)
 {
 	m_pDX9Handle = array_pool_new<IDirect3DBaseTexture9*>(numHandles);

@@ -49,7 +49,7 @@ const unsigned short INVENTORY_QUERY_EDITOR_TYPE = 0x102;
 
 
 
-
+// Starts as a "has item" test for one item, with no character or pickup linked and no auto-equip.
 IInventoryQuery::IInventoryQuery() : m_ShouldEquip(false), m_VariableQueryType(0), m_ItemCount(1), m_pCharacter(0), m_pPickup(0), m_bPickupInteractive(false) // FUNCTION: SHH 0x108481c0
 {
 }
@@ -57,15 +57,15 @@ IInventoryQuery::IInventoryQuery() : m_ShouldEquip(false), m_VariableQueryType(0
 
 
 
-
+// Nothing to release beyond the members.
 IInventoryQuery::~IInventoryQuery() // FUNCTION: SHH 0x108482c0
 {
 }
 
 
 
-
-
+// Draws the editor links: red to the pickup in the test, pick up, drop and delete modes. The test mode also
+// gets green links to the objects triggered on success and blue ones to those triggered on failure.
 void IInventoryQuery::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10848350
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -100,8 +100,8 @@ void IInventoryQuery::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // F
 
 
 
-
-
+// Exposes the query type and the settings of each type: item name or placed pickup, character, count, equip
+// option, and the two trigger lists of the "has item" test.
 void IInventoryQuery::Prop_Serialize() // FUNCTION: SHH 0x10848d20
 {
 	Parent::Prop_Serialize();
@@ -213,7 +213,7 @@ void IInventoryQuery::Prop_Serialize() // FUNCTION: SHH 0x10848d20
 }
 
 
-
+// Preloads the named item when this query spawns items. The other query types load nothing.
 void IInventoryQuery::PreCache() // FUNCTION: SHH 0x10849700
 {
 	switch (m_VariableQueryType)
@@ -226,9 +226,9 @@ void IInventoryQuery::PreCache() // FUNCTION: SHH 0x10849700
 }
 
 
-
-
-
+// Runs the selected inventory operation on the linked character, or on the player when none is set. A "has
+// item" test fires one of two trigger lists; the other modes pick up, drop, delete or spawn items. "Remove and
+// store" is a toggle: one trigger takes the item away and hides it, the next one gives it back.
 void IInventoryQuery::Trigger() // FUNCTION: SHH 0x10849750
 {
 

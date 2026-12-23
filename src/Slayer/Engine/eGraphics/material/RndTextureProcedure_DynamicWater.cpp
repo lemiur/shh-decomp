@@ -22,7 +22,7 @@ static TRndPShader* gs_pPerturbWaterPixelShader = 0;
 #include "Geometry/rndModel.h"
 #include "StdContainerManager.h"
 static TRndCamera gs_Cam(RND_CAMERA_2D);
-
+// Has no settings of its own; the base class does not read or write any either.
 void TRndTextureProcedure_DynamicWater::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x110798e0
 {
 	TRndTextureProcedure::XML_Serialize(formatter);
@@ -51,8 +51,8 @@ void TRndTextureProcedure_DynamicWater::XML_Serialize(TXMLPropertyFormatter& for
 
 
 
-
-
+// Starts with default wave settings and an all-white dampening texture, which weakens no waves. The shaders and
+// the simulation textures are only acquired by the first ExecuteUpdate().
 TRndTextureProcedure_DynamicWater::TRndTextureProcedure_DynamicWater() // FUNCTION: SHH 0x11079900
 	: TRndTextureProcedure(TYPE_DYNAMICWATER, 0, TIDString("UnNamed")), m_bInitialized(false),
 	  m_TimeStep(1.0f / 60.0f), m_WaveSpeed(0.1f), m_WaterFriction(0.001f), m_VertexDisplacementScale(1.0f),
@@ -61,14 +61,14 @@ TRndTextureProcedure_DynamicWater::TRndTextureProcedure_DynamicWater() // FUNCTI
 	  m_waterHeightfieldTextureFormat(RND_PROCTEXTURE_FORMAT_32BITFLOAT_R16_512x512),
 	  m_pPreviousSimTexture(0), m_pCurrentSimTexture(0), m_pCurrentHeightmap(0), m_NumSplats(0)
 { m_pInitializingTexture = TRndTexture::CreateFromAsset("black"); m_pDampeningTexture = TRndTexture::CreateFromAsset("white"); }
-
+// Gives the simulation textures back and releases the shaders.
 TRndTextureProcedure_DynamicWater::~TRndTextureProcedure_DynamicWater() // FUNCTION: SHH 0x11079af0
 {
 	Release();
 }
 
-
-
+// Creates a new water simulation with the same name. The wave settings are not copied; they start with their
+// default values.
 TRndTextureProcedure* TRndTextureProcedure_DynamicWater::CreateInstance() const // FUNCTION: SHH 0x11079b60
 {
 	TRndTextureProcedure_DynamicWater* pInstance = new TRndTextureProcedure_DynamicWater;
@@ -90,7 +90,7 @@ TRndTextureProcedure* TRndTextureProcedure_DynamicWater::CreateInstance() const 
 
 
 
-
+// Does nothing.
 void TRndTextureProcedure_DynamicWater::SynchronizeForMultithreadingInternal() // FUNCTION: SHH 0x11079bf0
 {
 }
@@ -103,8 +103,8 @@ void TRndTextureProcedure_DynamicWater::SynchronizeForMultithreadingInternal() /
 
 
 
-
-
+// Pauses the simulation when time is 0 and lets it run otherwise. The length of the step has no effect on the
+// waves; any other value than 0 is stored as 1/6.
 void TRndTextureProcedure_DynamicWater::SetSimulationTimeStep(float time) // FUNCTION: SHH 0x11079c00
 {
 	if (time != 0.0)
@@ -124,33 +124,33 @@ void TRndTextureProcedure_DynamicWater::SetSimulationTimeStep(float time) // FUN
 
 
 
-
+// Sets the fraction of its speed that a wave loses in each step: 0 for none, 1 for all of it.
 void TRndTextureProcedure_DynamicWater::SetWaterFriction(float friction) // FUNCTION: SHH 0x11079c50
 {
 	m_WaterFriction = friction;
 }
-
+// Sets the factor that scales the wave height in each step; the further below 1, the faster waves sink.
 void TRndTextureProcedure_DynamicWater::SetGravityDampening(float gravity) // FUNCTION: SHH 0x11079c70
 {
 	m_GravityDampening = gravity;
 }
-
+// Has no effect on the waves: the value is sent to the simulation shader, which does not use it.
 void TRndTextureProcedure_DynamicWater::SetReflectionDampening(float reflection) // FUNCTION: SHH 0x11079c90
 {
 	m_ReflectionDampening = reflection;
 }
-
+// Sets how strongly each point is pulled towards the height of its neighbors, and so how fast waves spread.
 void TRndTextureProcedure_DynamicWater::SetWaveSpeed(float waveSpeed) // FUNCTION: SHH 0x11079cb0
 {
 	m_WaveSpeed = waveSpeed;
 }
-
+// Sets how many simulation steps each update runs; the value is limited to 1 to 6.
 void TRndTextureProcedure_DynamicWater::SetSimulationSubframeCount(int subframes) // FUNCTION: SHH 0x11079cd0
 {
 	m_SubframeCount = subframes < 1 ? 1 : (subframes > 6 ? 6 : subframes);
 }
 
-
+// Sets all channels of a texture to 0.
 static void ClearSurface(TRndTexture* pDest) // FUNCTION: SHH 0x11079de0 static ClearSurface
 {
 	TRndCameraState::PushCurrent(0);
@@ -170,16 +170,16 @@ static void ClearSurface(TRndTexture* pDest) // FUNCTION: SHH 0x11079de0 static 
 
 
 
-
-
+// Sets the texture that weakens waves where its red channel is dark. The initializing texture is stored but
+// never used.
 void TRndTextureProcedure_DynamicWater::SetControlTextures(TResource<TRndTexture> initializingTexture, TResource<TRndTexture> dampeningTexture) // FUNCTION: SHH 0x11079d20
 {
 	m_pInitializingTexture = initializingTexture;
 	m_pDampeningTexture = dampeningTexture;
 }
 
-
-
+// Loads the shaders and acquires the simulation textures and the height map, with the water at rest. Does
+// nothing when that has already been done.
 void TRndTextureProcedure_DynamicWater::Init() // FUNCTION: SHH 0x11079d40
 {
 	if (m_bInitialized)
@@ -198,8 +198,8 @@ void TRndTextureProcedure_DynamicWater::Init() // FUNCTION: SHH 0x11079d40
 
 
 
-
-
+// Gives the simulation textures and the height map back to the texture manager and releases the shaders. Does
+// nothing before Init().
 void TRndTextureProcedure_DynamicWater::Release() // FUNCTION: SHH 0x11079f30
 {
 	if (!m_bInitialized)
@@ -218,7 +218,7 @@ void TRndTextureProcedure_DynamicWater::Release() // FUNCTION: SHH 0x11079f30
 
 
 
-
+// Loads the water shaders for the first user and counts the others.
 void TRndTextureProcedure_DynamicWater::LoadShaders() // FUNCTION: SHH 0x11079fa0
 {
 	if (gs_ShaderReferenceCount == 0)
@@ -232,7 +232,7 @@ void TRndTextureProcedure_DynamicWater::LoadShaders() // FUNCTION: SHH 0x11079fa
 }
 
 
-
+// Gives up one use of the water shaders; the last one releases them.
 void TRndTextureProcedure_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x1107a020
 {
 
@@ -248,21 +248,21 @@ void TRndTextureProcedure_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x1107a
 		TRndShaderLib::ReleasePShader(gs_pPerturbWaterPixelShader);
 	}
 }
-
+// Returns the height map. It exists only after the first ExecuteUpdate().
 TRndTexture* TRndTextureProcedure_DynamicWater::GetCurrentHeightmap() // FUNCTION: SHH 0x1107a0b0
 {
 	return m_pCurrentHeightmap->GetTexture();
 }
 
-
-
+// Returns the latest simulation texture, with the surface normal in RGB and the wave height in alpha. It exists
+// only after the first ExecuteUpdate().
 TRndTexture* TRndTextureProcedure_DynamicWater::GetCurrentSimulationTexture() // FUNCTION: SHH 0x1107a0d0
 {
 	return m_pCurrentSimTexture->GetTexture();
 }
 
-
-
+// Returns the simulation texture of the step before the latest one. It exists only after the first
+// ExecuteUpdate().
 TRndTexture* TRndTextureProcedure_DynamicWater::GetPreviousSimulationTexture() // FUNCTION: SHH 0x1107a0f0
 {
 	return m_pPreviousSimTexture->GetTexture();
@@ -277,8 +277,8 @@ TRndTexture* TRndTextureProcedure_DynamicWater::GetPreviousSimulationTexture() /
 
 
 
-
-
+// Runs one step of the wave simulation: computes the new height and surface normal of every point from the last
+// two states. The result becomes the current state, and the oldest texture is given back.
 void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // FUNCTION: SHH 0x1107a110
 {
 
@@ -409,8 +409,8 @@ void TRndTextureProcedure_DynamicWater::UpdateSimTextures() // FUNCTION: SHH 0x1
 	}
 }
 
-
-
+// Copies the wave heights from the current simulation texture into the height map, multiplied by the
+// displacement scale.
 void TRndTextureProcedure_DynamicWater::UpdateHeightmap() // FUNCTION: SHH 0x1107a720
 {
 	TRndCameraState::PushCurrent(0);
@@ -457,8 +457,8 @@ void TRndTextureProcedure_DynamicWater::UpdateHeightmap() // FUNCTION: SHH 0x110
 
 
 
-
-
+// Queues a disturbance of the water for the next update. It is ignored while the simulation is paused or when
+// 64 are already waiting.
 void TRndTextureProcedure_DynamicWater::PeturbWater(TRndTextureProcedure_DynamicWater::Splat& newSplat) // FUNCTION: SHH 0x1107a920
 {
 	if (m_TimeStep <= 0.0)
@@ -503,9 +503,9 @@ void TRndTextureProcedure_DynamicWater::PeturbWater(TRndTextureProcedure_Dynamic
 
 
 
-
-
-
+// Projects one splat texture onto the water model and blends its alpha into the wave height of the current
+// simulation texture. The splat's magnitude has no effect on the waves: it only scales the red channel, which
+// the simulation does not read. Skips splats whose texture or model is not loaded.
 void TRndTextureProcedure_DynamicWater::PeturbWaterPrivate(TRndTextureProcedure_DynamicWater::Splat& splat) // FUNCTION: SHH 0x1107aa20
 {
 	if (!splat.m_pSplatTexture.IsPtrValid())
@@ -544,9 +544,9 @@ void TRndTextureProcedure_DynamicWater::PeturbWaterPrivate(TRndTextureProcedure_
 
 
 
-
-
-
+// Runs the simulation for one update: applies all queued splats before each step, then refreshes the height map
+// and empties the queue. The first call also sets up the shaders and textures; while the simulation is paused,
+// nothing else happens.
 void TRndTextureProcedure_DynamicWater::ExecuteUpdate() // FUNCTION: SHH 0x1107aeb0
 {
 	if (!m_bInitialized)
@@ -607,7 +607,7 @@ void TRndTextureProcedure_DynamicWater::ExecuteUpdate() // FUNCTION: SHH 0x1107a
 
 
 
-
+// Returns the simulation texture for output slot 0, the height map for slot 1, and 0 for any other slot.
 TRndDynamicTexture* TRndTextureProcedure_DynamicWater::GetOutputTextureInternal(int slotIndex) // FUNCTION: SHH 0x1107b0a0
 {
 	switch (slotIndex)
@@ -622,12 +622,12 @@ TRndDynamicTexture* TRndTextureProcedure_DynamicWater::GetOutputTextureInternal(
 }
 
 
-
+// Returns whether the queue has room for another splat; it holds 64.
 bool TRndTextureProcedure_DynamicWater::SplatsAreAvailable() // FUNCTION: SHH 0x1107b0e0
 {
 	return m_NumSplats < RND_TEXTUREPROCEDURE_DYNAMICWATER_MAXSPLATS;
 }
-
+// Returns the number of splats that wait for the next update.
 int TRndTextureProcedure_DynamicWater::GetNumSplats() // FUNCTION: SHH 0x1107b100
 {
 	return m_NumSplats;

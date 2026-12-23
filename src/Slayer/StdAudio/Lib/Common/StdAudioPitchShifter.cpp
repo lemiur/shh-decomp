@@ -17,7 +17,7 @@ const float DefaultPitchMax = 0.0f;
 
 
 
-
+// Starts with the pitch unchanged, without random variation and not connected to any patch.
 StdAudio::StdAudioPitchShifter::StdAudioPitchShifter() // FUNCTION: SHH 0x10c4c980
 {
 
@@ -37,11 +37,11 @@ StdAudio::StdAudioPitchShifter::StdAudioPitchShifter() // FUNCTION: SHH 0x10c4c9
 	m_Size = sizeof(StdAudioPitchShifter);
 	Reset();
 }
-
+// Nothing to release beyond the members.
 StdAudio::StdAudioPitchShifter::~StdAudioPitchShifter() // FUNCTION: SHH 0x10c4ca90
 {
 }
-
+// Reads the control plugs. Note that m_fPitchEnd keeps the old pitch and m_fPitchStart gets the new one.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::PollControlPatches() // FUNCTION: SHH 0x10c4cb00
 {
 
@@ -53,7 +53,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::PollControlPatches() // FUNCT
 	m_fPitchStart = m_fPitch + m_fRandomPitchMod;
 	return SA_ERROR_OK;
 }
-
+// Picks a new random pitch offset from the variation range and clears the last signal.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::Reset() // FUNCTION: SHH 0x10c4cbc0
 {
 
@@ -65,7 +65,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::Reset() // FUNCTION: SHH 0x10
 
 
 }
-
+// Caches the input patch and the pitch control patches. Fails without an input patch.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::Attach() // FUNCTION: SHH 0x10c4cc30
 {
 	m_ppfInput = CacheInputPatch<StdAudioPatchFloat>("Input");
@@ -88,7 +88,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::Attach() // FUNCTION: SHH 0x1
 
 
 
-
+// Forgets the input and control patches and detaches the pipe.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::Detach() // FUNCTION: SHH 0x10c4cd30
 {
 	m_ppfPitch = 0;
@@ -98,7 +98,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::Detach() // FUNCTION: SHH 0x1
 	return StdAudioPipe::Detach();
 }
 
-
+// Returns the input needed at the average pitch, and converts the pitches from semitones to speed ratios.
 unsigned int StdAudio::StdAudioPitchShifter::CalculateRequestedInputSamples(unsigned int nActualOutputSamples) // FUNCTION: SHH 0x10c4cd70
 {
 	float fPitchAverage = StdAudioMath::SemitonesToRatio((m_fPitchEnd + m_fPitchStart) / 2.0);
@@ -134,8 +134,8 @@ unsigned int StdAudio::StdAudioPitchShifter::CalculateRequestedInputSamples(unsi
 
 
 
-
-
+// Adds the input to the output at the changed pitch, interpolating between neighbouring samples. Stops when the
+// output is full or the input is used up.
 void StdAudio::StdAudioPitchShifter::Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c4cee0
 {
 	float fInputPatchOffset = 0.0f;
@@ -181,7 +181,7 @@ void StdAudio::StdAudioPitchShifter::Render(unsigned int& nActualInputSamples, f
 
 
 
-
+// Creates the input patch and the control patches for the pitch and the limits of its random variation.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::CreatePatches() // FUNCTION: SHH 0x10c4d110
 {
 	SA_ERROR error = StdAudioPipe::CreatePatches();
@@ -204,7 +204,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::CreatePatches() // FUNCTION: 
 
 
 
-
+// Picks a new random pitch offset whenever the sound starts.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c4d220
 {
 	switch (pCurrentEvent->m_EventType)
@@ -218,7 +218,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::ProcessEvent(StdAudio::StdAud
 
 
 }
-
+// Adds control plugs for the pitch and the limits of its random variation to the usual plugs.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::CreatePlugs() // FUNCTION: SHH 0x10c4d260
 {
 	SA_ERROR error = StdAudioPipe::CreatePlugs();
@@ -239,7 +239,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchShifter::CreatePlugs() // FUNCTION: SH
 
 
 
-
+// Returns the pitch or variation limit behind the named plug, or 0 for an unknown name.
 float StdAudio::StdAudioPitchShifter::GetPlugControlVariable(StdAudio::StdAudioString sPlugName) const // FUNCTION: SHH 0x10c4d340
 {
 	if (sPlugName == "Pitch")
@@ -252,8 +252,8 @@ float StdAudio::StdAudioPitchShifter::GetPlugControlVariable(StdAudio::StdAudioS
 }
 
 
-
-
+// Sets the pitch or variation limit behind the named plug. An unknown name changes nothing and is only
+// reported.
 void StdAudio::StdAudioPitchShifter::SetPlugControlVariable(StdAudio::StdAudioString sPlugName, float fValue) // FUNCTION: SHH 0x10c4d460
 {
 	if (sPlugName == "Pitch")
@@ -267,7 +267,7 @@ void StdAudio::StdAudioPitchShifter::SetPlugControlVariable(StdAudio::StdAudioSt
 }
 
 
-
+// Serializes the pitch and the limits of its random variation, whether or not they have their default values.
 void StdAudio::StdAudioPitchShifter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c4d530 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
@@ -276,7 +276,7 @@ void StdAudio::StdAudioPitchShifter::XML_Serialize(TXMLPropertyFormatter& f) // 
 	f.XML_Attr("PitchVarMin", m_fPitchMin);
 }
 
-
+// Serializes the pitch and its variation limits. Text output leaves out settings that are still 0.
 void StdAudio::StdAudioPitchShifter::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c4d590 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
@@ -290,7 +290,7 @@ void StdAudio::StdAudioPitchShifter::SerializeProperties(TXMLPropertyFormatter& 
 
 
 
-
+// Loads the pitch and its variation limits from three packed floats. Returns the number of bytes read.
 long StdAudio::StdAudioPitchShifter::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c4d6b0
 {
 
@@ -300,7 +300,7 @@ long StdAudio::StdAudioPitchShifter::SetProperties(const char* pProperties) // F
 	m_fPitchMax = pValues[2];
 	return 3 * sizeof(float);
 }
-
+// Writes the three pitch settings as packed floats, byte-swapped if asked, and returns the bytes written.
 long StdAudio::StdAudioPitchShifter::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c4d6f0
 {
 	float* pValues = reinterpret_cast<float*>(pProperties);

@@ -26,7 +26,7 @@ enum ModFunction
 	MF_COLLISION = 17,
 	MF_LAST = 18
 };
-
+// Turns an input value into an output value, through a fixed function or a curve in a table.
 struct TModulator
 {
 
@@ -53,7 +53,7 @@ struct TModulator
 };
 
 TArchive& operator<<(TArchive& aArchive, TModulator*& pMod);
-
+// Returns where value lies between min (0) and max (1). It is not clamped, and min and max must differ.
 inline float FindValuesWeight(float value, float min, float max) // FUNCTION: SHH 0x100f6df0
 {
 	return (value - min) / (max - min);

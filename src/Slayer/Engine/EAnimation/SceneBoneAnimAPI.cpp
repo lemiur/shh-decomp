@@ -210,7 +210,7 @@ void L_BuildRefs(const char* pDirectory, const char* pPackageName, const char* p
 }
 // GLOBAL: SHH 0x11900718
 bool m_mustResourceScan = true;
-
+// Starts Havok's animation system and forgets all animation packages.
 void TAnimationAPI::Initialize() // FUNCTION: SHH 0x10fd02f0
 {
 	m_dPackages.Clear();
@@ -286,17 +286,17 @@ const char* Resource_StatAnim(void* pData, int bytes, int iter, char* output) //
 
 
 
-
+// Does nothing: a skeleton is ready for use as soon as it is loaded.
 void Resource_InitSkel(void*) // FUNCTION: SHH 0x10fd0580
 {
 }
 
-
+// Does nothing: an animation is ready for use as soon as it is loaded.
 void Resource_InitAnim(void*) // FUNCTION: SHH 0x10fd0590
 {
 }
 
-
+// Called for each animation when the map is unloaded. Has no effect: the result of its check is not used.
 void Resource_AnimMapUnload(void* pData) // FUNCTION: SHH 0x10fd05a0
 {
 	if (!pData)
@@ -308,21 +308,21 @@ void Resource_AnimMapUnload(void* pData) // FUNCTION: SHH 0x10fd05a0
 	Mem_DataIsInGlobalHeap(pAnim); // R36: The original discards the heap query result.
 }
 
-
+// Frees a skeleton when the resource system unloads it.
 void Resource_UnloadSkel(void* pData) // FUNCTION: SHH 0x10fd05d0
 {
 	delete static_cast<HavokAnimationAPI::THavokSkeletonData*>(pData);
 
 }
-
+// Frees an animation when the resource system unloads it.
 void Resource_UnloadAnim(void* pData) // FUNCTION: SHH 0x10fd0620
 {
 	ReleaseAnimation(static_cast<HavokAnimationAPI::THavokAnimData*>(pData));
 }
 
 
-
-
+// Loads the named animations and locks them in memory. handles gets one entry per name; the names that were not
+// found are also listed in noMatchesOut. The packages, the "in use" list and the last parameter are ignored.
 void LoadAnimations(const TArray<const char*>& packages, const TArray<const char*>& animNames, const TArray<bool>* pAnimNamesInUse, TArray<TResource<HavokAnimationAPI::THavokAnimData> >& handles, TArray<const char*>& noMatchesOut, bool) // FUNCTION: SHH 0x10fd0640
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "GetAnims");
@@ -342,8 +342,8 @@ void LoadAnimations(const TArray<const char*>& packages, const TArray<const char
 }
 
 
-
-
+// Updates the callbacks registered on a skeleton, such as foot IK. elapsed is the time in seconds since the
+// last update.
 void Skel_ProcessCallbacks(void* hAnim, float elapsed) // FUNCTION: SHH 0x10fd07b0
 {
 	HavokAnimationAPI::THavokSkeletonInst* pInst = static_cast<HavokAnimationAPI::THavokSkeletonInst*>(hAnim);
@@ -354,8 +354,8 @@ void Skel_ProcessCallbacks(void* hAnim, float elapsed) // FUNCTION: SHH 0x10fd07
 
 
 
-
-
+// Adds a callback, such as foot IK or a spring, that adjusts the pose on every update. The skeleton takes
+// ownership of it.
 void Skel_RegisterCallback(void* hAnim, TAnimationCallback* pCallback) // FUNCTION: SHH 0x10fd0800
 {
 	HavokAnimationAPI::THavokSkeletonInst* pInst = static_cast<HavokAnimationAPI::THavokSkeletonInst*>(hAnim);
@@ -366,8 +366,8 @@ void Skel_RegisterCallback(void* hAnim, TAnimationCallback* pCallback) // FUNCTI
 
 
 
-
-
+// Removes a callback from the skeleton without deleting it. Only works for the callback that was registered
+// first.
 void Skel_UnregisterCallback(void* hAnim, TAnimationCallback* pCallback) // FUNCTION: SHH 0x10fd0850
 {
 	HavokAnimationAPI::THavokSkeletonInst* pInst = static_cast<HavokAnimationAPI::THavokSkeletonInst*>(hAnim);
@@ -391,7 +391,7 @@ void Skel_UnregisterCallback(void* hAnim, TAnimationCallback* pCallback) // FUNC
 
 
 
-
+// Always returns true: facial animation is supported on this platform.
 bool FacialAnimation_IsValid() // FUNCTION: SHH 0x10fd08a0
 {
 	return true;
@@ -399,7 +399,7 @@ bool FacialAnimation_IsValid() // FUNCTION: SHH 0x10fd08a0
 
 
 
-
+// Creates a new facial animation. The caller owns it.
 TFacialAnimation* FacialAnimation_Init() // FUNCTION: SHH 0x10fd08b0
 {
 	return new TFacialAnimation;
@@ -408,7 +408,7 @@ TFacialAnimation* FacialAnimation_Init() // FUNCTION: SHH 0x10fd08b0
 
 
 
-
+// Always returns NULL: there is no shared facial animation.
 TFacialAnimation* FacialAnimation_Get() // FUNCTION: SHH 0x10fd0930
 {
 	return 0;

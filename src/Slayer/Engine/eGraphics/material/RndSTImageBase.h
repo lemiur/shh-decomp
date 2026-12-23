@@ -5,7 +5,7 @@
 #include "../../../Standard/StdString.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdSimple.h"
-
+// Passes an error message to the engine's error callback; only one thread at a time can do so.
 inline void Error(const TErrorString& string) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(string.GetBuffer()); } // standard\stdassert.h:98 in the original
 
 enum TImagePlatformType
@@ -16,7 +16,7 @@ enum TImagePlatformType
 	ST_PLATFORM_PS3 = 3,
 	ST_PLATFORM_NUMTYPES = 4
 };
-
+// The header at the start of a .syt texture file.
 struct TSYTImageHeader
 {
 	char m_magicNumber[8];
@@ -48,7 +48,7 @@ struct TSYTImageHeader
 	bool IsDivisibleBy4(unsigned int val) const;
 	bool ValidateHeader() const;
 };
-
+// Tells from the magic number which platform the file was made for; ST_PLATFORM_NONE if it is unknown.
 inline TImagePlatformType TSYTImageHeader::GetPlatform() const // FUNCTION: SHH 0x1106a520
 {
 	if (!StrICmp("SYT\0\0\0\0\0", m_magicNumber))
@@ -137,7 +137,7 @@ inline TImagePlatformType TSYTImageHeader::GetPlatform() const // FUNCTION: SHH 
 
 
 
-
+// Reverses the byte order of a 4-byte value in place.
 static inline void SwapSYTField4(void* p)
 {
 	char tmp = *(char*)p;
@@ -148,7 +148,7 @@ static inline void SwapSYTField4(void* p)
 	*((char*)p + 2) = tmp;
 }
 
-
+// Reverses the byte order of the numeric fields, for files written with the other byte order.
 inline void TSYTImageHeader::SwapEndian()
 {
 	SwapSYTField4(&m_VersionMajor);
@@ -172,7 +172,7 @@ inline void TSYTImageHeader::SwapEndian()
 
 
 
-
+// Computes the width and height of a mipmap level, where 0 is the full size. Neither is ever less than 8.
 inline void TSYTImageHeader::ComputeMipmapDim(unsigned int mip, unsigned int* width, unsigned int* height)
 {
 	*width = m_Width >> mip;
@@ -236,9 +236,9 @@ inline void TSYTImageHeader::ComputeMipmapDim(unsigned int mip, unsigned int* wi
 
 
 
-
-
-
+// Checks that the texture can be used: the version must be 1.0 and the dimension type known. A size that is not
+// a power of two is accepted only when the image is not swizzled and, if it is compressed, when width and
+// height are divisible by 4.
 inline bool TSYTImageHeader::ValidateHeader() const // FUNCTION: SHH 0x1106a270 // MATCH-PENDING: R17, retail tests a compile-time constant as the fifth version term (mov edx, 1; test edx, edx), written here as true: the original constant is not recoverable from the bytes
 {
 	if (!IsPowerOf2Texture())
@@ -264,12 +264,12 @@ inline bool TSYTImageHeader::ValidateHeader() const // FUNCTION: SHH 0x1106a270 
 		return true;
 	return false;
 }
-
+// Returns whether both width and height are powers of two; 0 also counts as one.
 inline bool TSYTImageHeader::IsPowerOf2Texture() const
 {
 	return (m_Width & ~(m_Width - 1)) == m_Width && (m_Height & ~(m_Height - 1)) == m_Height;
 }
-
+// Returns whether a size fits the 4x4 pixel blocks of compressed textures.
 inline bool TSYTImageHeader::IsDivisibleBy4(unsigned int val) const
 {
 	return val % 4 == 0;

@@ -22,11 +22,11 @@ using namespace ChunkSystem;
 
 
 
-
+// Starts without any chunk meshes.
 TBreakChunkTrait::TBreakChunkTrait() // FUNCTION: SHH 0x104fc820
 	: m_distributeInVolume(false) {}
 
-
+// Releases the meshes of all chunk templates.
 TBreakChunkTrait::~TBreakChunkTrait() // FUNCTION: SHH 0x104fc8b0
 {
 	for (int i = 0; i < m_meshTemplates.Length(); ++i)
@@ -35,14 +35,14 @@ TBreakChunkTrait::~TBreakChunkTrait() // FUNCTION: SHH 0x104fc8b0
 	}
 }
 
-
+// Exposes the chunk meshes and their shared physics. The volume option is stored but never used.
 void TBreakChunkTrait::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104fc970 // Verify property group formatting and the mesh list instantiation.
 {	pScriptDef->Prop_AddGrpList_("Mesh Templates", m_meshTemplates, 8, 0, __FILE__, __LINE__);
 	pScriptDef->Prop_AddGrp_("Physics", m_physicsProps, 0, __FILE__, __LINE__);
 	pScriptDef->Prop_AddBool("Distribute Throughout Volume", m_distributeInVolume, 2);
 }
 
-
+// Adds a model file as another set of chunks to break into.
 void TBreakChunkTrait::AddMeshTemplate(const TString& chunkFile) // FUNCTION: SHH 0x104fca50 // Verify mesh-spec assignment and temporary destruction.
 {	TChunkMeshTemplate toAdd;
 	TGMMeshSpec spec;
@@ -51,7 +51,7 @@ void TBreakChunkTrait::AddMeshTemplate(const TString& chunkFile) // FUNCTION: SH
 	m_meshTemplates.Add(toAdd);
 }
 
-
+// Loads the chunk models and their effects ahead of time.
 void TBreakChunkTrait::PreCache() // FUNCTION: SHH 0x104fcb20
 {
 	for (int i = 0; i < m_meshTemplates.Length(); ++i)
@@ -62,7 +62,7 @@ void TBreakChunkTrait::PreCache() // FUNCTION: SHH 0x104fcb20
 	}
 }
 
-
+// Loads the chunk meshes for this object. Returns false if none of them could be loaded.
 bool TBreakChunkTrait::Init(IObject* pParent) // FUNCTION: SHH 0x104fcbe0
 {
 	if (!TBreakTrait::Init(pParent))
@@ -78,7 +78,7 @@ bool TBreakChunkTrait::Init(IObject* pParent) // FUNCTION: SHH 0x104fcbe0
 	return success;
 }
 
-
+// Releases the meshes of all chunk templates.
 void TBreakChunkTrait::Cleanup() // FUNCTION: SHH 0x104fcc80
 {
 	for (int i = 0; i < m_meshTemplates.Length(); ++i)
@@ -86,7 +86,7 @@ void TBreakChunkTrait::Cleanup() // FUNCTION: SHH 0x104fcc80
 		m_meshTemplates[i].Cleanup();
 	}
 }
-
+// Spawns every chunk at the object's position and pushes them off with the velocity of the impact.
 void TBreakChunkTrait::Break(const TGDamage& damage) // FUNCTION: SHH 0x104fccd0
 {	for (int i = 0; i < m_meshTemplates.Length(); ++i)
 	{
@@ -106,20 +106,20 @@ void TBreakChunkTrait::Break(const TGDamage& damage) // FUNCTION: SHH 0x104fccd0
 	}
 }
 
-
+// Does nothing: this object only breaks as a whole.
 void TBreakChunkTrait::TakeDamage(const TGDamage& damage) // FUNCTION: SHH 0x104fce80
 {
 }
-
+// Starts with 50 health per chunk and pushes that follow the hit instead of going outward.
 TMultiStageBreakChunkTrait::TMultiStageBreakChunkTrait() // FUNCTION: SHH 0x104fce90
 	: m_applyOutwardVelocity(false), m_impactVelocityScalar(1.0f), m_startingChunkHealth(50.0f) {}
 
-
+// Does not release the meshes of the chunk templates, unlike the destructor of TBreakChunkTrait.
 TMultiStageBreakChunkTrait::~TMultiStageBreakChunkTrait() // FUNCTION: SHH 0x104fcf50
 {
 }
 
-
+// Exposes the chunk health, kind of push, chunk meshes and physics. The impact velocity scalar is never used.
 void TMultiStageBreakChunkTrait::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104fcff0 // Verify property group formatting and the mesh list instantiation.
 {	pScriptDef->Prop_AddBool("Apply Outward Velocity?", m_applyOutwardVelocity, 0);
 	pScriptDef->Prop_AddFlt("Impact Velocity Scalar", m_impactVelocityScalar, 0, 0.0f, 1e38f);
@@ -128,7 +128,7 @@ void TMultiStageBreakChunkTrait::Prop_Serialize(TScriptDef* pScriptDef) // FUNCT
 	pScriptDef->Prop_AddGrp_("Physics", m_physicsProps, 0, __FILE__, __LINE__);
 }
 
-
+// Loads the chunk models and their effects ahead of time.
 void TMultiStageBreakChunkTrait::PreCache() // FUNCTION: SHH 0x104fd130
 {
 	for (int i = 0; i < m_meshTemplates.Length(); ++i)
@@ -139,7 +139,7 @@ void TMultiStageBreakChunkTrait::PreCache() // FUNCTION: SHH 0x104fd130
 	}
 }
 
-
+// Builds the object from frozen chunks with their own health. False if no chunk mesh could be loaded.
 bool TMultiStageBreakChunkTrait::Init(IObject* pParent) // FUNCTION: SHH 0x104fd1f0
 {
 	if (!TBreakTrait::Init(pParent))
@@ -181,7 +181,7 @@ bool TMultiStageBreakChunkTrait::Init(IObject* pParent) // FUNCTION: SHH 0x104fd
 	return success;
 }
 
-
+// Does nothing: the chunks come off one by one in TakeDamage().
 void TMultiStageBreakChunkTrait::Break(const TGDamage& damage) // FUNCTION: SHH 0x104fd470
 {
 }
@@ -234,7 +234,7 @@ void TMultiStageBreakChunkTrait::SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstR
 	}
 }
 
-
+// Returns the health of all chunks together in percent of the full amount. Broken chunks can count below 0.
 float TMultiStageBreakChunkTrait::GetTotalHealthPercent() const // FUNCTION: SHH 0x104fd910
 {
 	float maxHealth = static_cast<float>(m_chunks.Length()) * m_startingChunkHealth;
@@ -255,18 +255,18 @@ float TMultiStageBreakChunkTrait::GetTotalHealthPercent() const // FUNCTION: SHH
 
 
 
-
+// Starts unbroken, with no break type and no damage thresholds.
 TBreakController::TBreakController() // FUNCTION: SHH 0x104fd9c0
 	: m_broken(false), m_triggerDamage(0.0f), m_damageThreshold(0.0f)
 { SetTrait(TBreakTrait::TYPE_None); }
 
-
+// Deletes the break type's data. Only the "Chunks" type releases its chunk meshes first.
 TBreakController::~TBreakController() // FUNCTION: SHH 0x104fda40
 {
 	Cleanup();
 	SetTrait(static_cast<TBreakTrait::TType>(-1));
 }
-
+// Exposes the choice of break type with its settings, the trigger damage and the damage threshold.
 void TBreakController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104fda90
 {	pScriptDef->Prop_Controller_Begin_("Break Type?", reinterpret_cast<TControllerInterface<int, void>&>(*this), 0, __FILE__, __LINE__);
 	pScriptDef->Prop_Controller_AddNull("None");
@@ -282,19 +282,19 @@ void TBreakController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0
 	pScriptDef->Prop_AddFlt("Damage Threshold", m_damageThreshold, 0, 0.0f, 1e38f);
 }
 
-
+// Loads what the break type needs ahead of time. Does nothing without one.
 void TBreakController::PreCache() // FUNCTION: SHH 0x104fdc00
 {
 	if (GetData()) { GetData()->PreCache(); }
 }
 
-
+// Releases the chunk meshes of the "Chunks" type. The "MultiStage Mesh" type keeps its meshes.
 void TBreakController::Cleanup() // FUNCTION: SHH 0x104fdc40
 {
 	if (GetData()) { GetData()->Cleanup(); }
 }
 
-
+// Prepares the break type for this object. Returns false if there is none or it has nothing to show.
 bool TBreakController::Init(IObject* pParent) // FUNCTION: SHH 0x104fdc80 // Verify the controller accessor and conditional result.
 {
 	if (GetData()) return GetData()->Init(pParent);
@@ -302,7 +302,7 @@ bool TBreakController::Init(IObject* pParent) // FUNCTION: SHH 0x104fdc80 // Ver
 }
 
 
-
+// Breaks the object, but only once. Returns false if it is broken already or has no break type.
 bool TBreakController::Break(const TGDamage& damage) // FUNCTION: SHH 0x104fdcd0
 {
 	TBreakTrait* pTrait = GetData(); if (pTrait && !m_broken)
@@ -314,7 +314,7 @@ bool TBreakController::Break(const TGDamage& damage) // FUNCTION: SHH 0x104fdcd0
 
 	return false;
 }
-
+// Passes damage on to the break type as long as the object isn't broken.
 void TBreakController::TakeDamage(const TGDamage& damage) // FUNCTION: SHH 0x104fdd20
 {
 	TBreakTrait* pTrait = GetData();
@@ -322,8 +322,8 @@ void TBreakController::TakeDamage(const TGDamage& damage) // FUNCTION: SHH 0x104
 }
 
 
-
-
+// Makes up the damage for breaking an object without a real hit, for example when it is triggered. It has the
+// "Trigger Damage" amount, sits at the object's position and has no velocity.
 TGDamage TBreakController::CreateBreakDamage(IObject* parent, IObject* instigator) const // FUNCTION: SHH 0x104fdd60
 {
 	TGDamage damage;
@@ -334,7 +334,7 @@ TGDamage TBreakController::CreateBreakDamage(IObject* parent, IObject* instigato
 	damage.vImpactVelocity.Zero();
 	return damage;
 }
-
+// Deletes the data of the current break type and creates the default data of the new one.
 void TBreakController::SetTrait(TBreakTrait::TType trait) // FUNCTION: SHH 0x104fde00
 {
 	switch (m_nTrait)
@@ -354,7 +354,7 @@ void TBreakController::SetTrait(TBreakTrait::TType trait) // FUNCTION: SHH 0x104
 	}
 }
 
-
+// Lets the break type add its meshes to the preview in the editor.
 void TBreakController::SlayEd_QueryDrawInfo(IMesh* mesh, TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x104fdf20
 {
 	TBreakTrait* pTrait = GetData();

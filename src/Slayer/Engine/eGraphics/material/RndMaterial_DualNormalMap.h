@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Material that averages two normal maps, the second one on its own UV set, for example to add fine detail.
 struct TRndMaterial_DualNormalMap : public TRndMaterial
 {
 private:
@@ -34,7 +34,7 @@ public:
 
 
 
-
+// Returns the version of the dual normal map material class, 1.
 inline unsigned int TRndMaterial_DualNormalMap::GetVersion() { return 1; } // FUNCTION: SHH 0x11087ba0
 
 #endif

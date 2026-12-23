@@ -4,7 +4,7 @@
 #include "StdAssert.h"
 #include "StdSimple.h"
 #include "StdTypes.h"
-
+// A ring buffer for Size items. When it is full, a new item replaces the oldest one.
 template <class T, int Size>
 struct TCircularQueue
 {
@@ -16,7 +16,7 @@ protected:
 	T m_rgData[Size];
 
 public:
-
+	// Starts empty, with all items set to zero bytes.
 	TCircularQueue() // FUNCTION: SHH 0x10f4c930
 		: m_ulHead(0), m_ulTail(0), m_ulSize(Size), m_ulItemCount(0)
 	{
@@ -44,7 +44,7 @@ public:
 
 
 
-
+	// Adds an item at the end. When the queue is full, this overwrites the oldest item.
 	void Add(const T& data) // FUNCTION: SHH 0x10f4c5d0
 	{
 
@@ -78,8 +78,8 @@ public:
 			MemSet(m_rgData, 0, m_ulSize * sizeof(T));
 	}
 
-
-
+	// Returns the item that is lIndex places after the oldest one. A negative index counts back around the
+	// ring, which is only reliable if Size is a power of two.
 	T& operator[](int lIndex) // FUNCTION: SHH 0x10f4c680
 	{
 		ASSERT(lIndex < (Slong)m_ulSize && lIndex > -(Slong)m_ulSize);

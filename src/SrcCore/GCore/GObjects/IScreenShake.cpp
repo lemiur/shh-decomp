@@ -45,12 +45,12 @@ enum { MANAGERFLAG_UNK2000 = 0x2000, MANAGERFLAG_UNK80000 = 0x80000 };
 bool IScreenShake::m_globalEnable = true;
 
 INSTANCE_IMPLEMENT(IScreenShake, IEntity) // FUNCTION: SHH 0x104ab1f0 // FUNCTION: SHH 0x104ab200 // FUNCTION: SHH 0x104ab210 // FUNCTION: SHH 0x104ab220 // FUNCTION: SHH 0x104ab230
-
+// Turns the camera movement of all screen shakes on or off.
 void IScreenShake::SetGlobalEnable(bool status) // FUNCTION: SHH 0x104ab270
 {
 	m_globalEnable = status;
 }
-
+// Starts as a 3 second shake with rumble, felt within 10 feet, that fades out over 1.5 seconds more.
 IScreenShake::IScreenShake() // FUNCTION: SHH 0x104ab280
 {
 
@@ -92,12 +92,12 @@ IScreenShake::IScreenShake() // FUNCTION: SHH 0x104ab280
 	m_bDisableShake = false;
 	Sleep_Allow(false);
 }
-
+// Frees the noise generator.
 IScreenShake::~IScreenShake() // FUNCTION: SHH 0x104ab530
 {
 	delete m_pPerlin1D;
 }
-
+// Sets up the sound and, unless plain random movement is chosen, the noise generator.
 bool IScreenShake::Init() // FUNCTION: SHH 0x104ab5e0
 {
 	if (!IEntity::Init())
@@ -117,14 +117,14 @@ bool IScreenShake::Init() // FUNCTION: SHH 0x104ab5e0
 
 	return true;
 }
-
+// Exposes the shake settings along with those shared by all objects.
 void IScreenShake::Prop_Serialize() // FUNCTION: SHH 0x104ab6e0
 {
 	IEntity::Prop_Serialize();
 	Prop_Serialize(GetClassScriptDef());
 
 }
-
+// Adds the noise, distance, strength, timing, sound and rumble settings to a script definition.
 void IScreenShake::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x104ab710
 {
 	pDef->Prop_AddBool("Perlin Noise?(Otherwise Random)", m_usePerlin, 0);
@@ -149,7 +149,7 @@ void IScreenShake::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x104ab710
 	pDef->Prop_AddBool("Rumble?", m_bRumble, 0);
 	pDef->Prop_AddBool("Disable Shaking", m_bDisableShake, 0)->SetHelpText("Setting this to true will prevent the screen from shaking.  Use this in combination with Rumble to cause vibration with no screen shaking");
 }
-
+// Starts the shake from the beginning, with its sound, rumble and effect on the camera.
 void IScreenShake::Trigger() // FUNCTION: SHH 0x104abb00
 {
 	m_noiseRndSeed = TGO::Rand(1.0f) * 100.0;
@@ -188,7 +188,7 @@ void IScreenShake::Trigger() // FUNCTION: SHH 0x104abb00
 		}
 	}
 }
-
+// Stops the shake at once, together with its sound and rumble.
 void IScreenShake::UnTrigger() // FUNCTION: SHH 0x104abd50
 {
 	m_bPlaying = false;
@@ -208,19 +208,19 @@ void IScreenShake::UnTrigger() // FUNCTION: SHH 0x104abd50
 
 
 }
-
+// Starts the shake when it is tried out in the editor.
 void IScreenShake::SlayEd_Trigger() // FUNCTION: SHH 0x104abe00
 {
 	Trigger();
 
 }
 
-
+// Advances the shake in the game.
 void IScreenShake::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104abe20
 {
 	DoTick(params.elapsed);
 }
-
+// Advances the shake, except in streamed cinematics, picking new offsets until it has faded out.
 void IScreenShake::DoTick(float fElapsed) // FUNCTION: SHH 0x104abe40
 {
 
@@ -283,7 +283,7 @@ void IScreenShake::DoTick(float fElapsed) // FUNCTION: SHH 0x104abe40
 
 
 }
-
+// Advances the shake while it is being tried out in the editor.
 int IScreenShake::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x104ac260
 {
 	DoTick(fElapsed);
@@ -293,7 +293,7 @@ int IScreenShake::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x104ac260
 
 
 }
-
+// Moves the camera by the current shake offset; it never rolls. Returns false if nothing was moved.
 bool IScreenShake::UpdateCamera(TMatrix4& matrix) // FUNCTION: SHH 0x104ac290
 {
 	if (!m_globalEnable)
@@ -322,8 +322,8 @@ bool IScreenShake::UpdateCamera(TMatrix4& matrix) // FUNCTION: SHH 0x104ac290
 	return bReturn;
 }
 
-
-
+// Works out the current strength, which drops after the main duration and with the player's distance. A radius
+// of 0 means that distance does not matter.
 void IScreenShake::UpdatePlayMagnitude() // FUNCTION: SHH 0x104ac400
 {
 	m_fPlayMagnitude = m_fMagnitude;
@@ -361,7 +361,7 @@ void IScreenShake::UpdatePlayMagnitude() // FUNCTION: SHH 0x104ac400
 
 
 }
-
+// Draws the shake's icon and its radius in the editor.
 void IScreenShake::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104ac5e0
 {
 	TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_fRadius * 12.0);

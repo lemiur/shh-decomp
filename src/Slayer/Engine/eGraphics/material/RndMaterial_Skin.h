@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Skin: a normal-mapped surface with light around its edges and light that shines through from behind.
 struct TRndMaterial_Skin : public TRndMaterial
 {
 private:
@@ -38,7 +38,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_Skin::GetVersion() { return 1; } // FUNCTION: SHH 0x110d3210
 
 #endif

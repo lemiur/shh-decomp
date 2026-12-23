@@ -34,12 +34,12 @@ TArray<TScriptDef*>* TInstanceManager::sm_dAllScriptDef = 0;
 TScriptDef* TScriptDef::sm_pScriptDefProp = 0;
 int TScriptDef::sm_nPropertyCount = 0;
 TProperty* TScriptDef::sm_pPropertyFirst = 0;
-
+// Returns the root of the class definition tree; until the tree is built it heads a flat list.
 TScriptDef* TInstanceManager::GetScriptDefRoot() { // FUNCTION: SHH 0x10310ae0
 	return sm_pScriptDefRoot;
 }
 
-
+// Appends a class definition to the flat list that ReassembleScriptDefTree later turns into a tree.
 void TInstanceManager::AddScriptDef(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10310af0
 {
 	if (sm_pScriptDefRoot)
@@ -53,7 +53,7 @@ void TInstanceManager::AddScriptDef(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1
 		sm_pScriptDefLast = pScriptDef;
 	}
 }
-
+// Creates an instance of the same class with a copy of the original's state; leaks the temporary buffer.
 IInstance* TInstanceManager::DuplicateInstance(IInstance* pInstance) { // FUNCTION: SHH 0x10310b30 // Awaiting byte verification of the local scopes.
 	IInstance* pDuplicate = CreateInstance(pInstance->GetTypeInfo());
 
@@ -69,7 +69,7 @@ IInstance* TInstanceManager::DuplicateInstance(IInstance* pInstance) { // FUNCTI
 
 	return pDuplicate;
 }
-
+// Serializes the instance into a new buffer that the caller must delete; null if no memory file opens.
 unsigned char* TInstanceManager::GetInstanceData(IInstance* pInstance, int& nSize) // FUNCTION: SHH 0x10310b90
 {
 
@@ -89,7 +89,7 @@ unsigned char* TInstanceManager::GetInstanceData(IInstance* pInstance, int& nSiz
 	}
 	return pReturn;
 }
-
+// Loads the instance's state from a GetInstanceData buffer; false if the memory file cannot be opened.
 bool TInstanceManager::SetInstanceData(IInstance* pInstance, unsigned char* pData, int nSize) // FUNCTION: SHH 0x10310c60
 {
 
@@ -110,7 +110,7 @@ bool TInstanceManager::SetInstanceData(IInstance* pInstance, unsigned char* pDat
 	}
 	return bSuccess;
 }
-
+// Like GetInstanceData, but stores the class name too, so that the receiver can create the instance.
 unsigned char* TInstanceManager::GetInstanceDataForTransmission(IInstance* pInstance, int& nSize) // FUNCTION: SHH 0x10310d10
 {
 
@@ -130,7 +130,7 @@ unsigned char* TInstanceManager::GetInstanceDataForTransmission(IInstance* pInst
 	}
 	return pReturn;
 }
-
+// Creates the instance stored in a GetInstanceDataForTransmission buffer, or returns null.
 IInstance* TInstanceManager::CreateInstanceFromTransmissionData(unsigned char* pData, int nSize) // FUNCTION: SHH 0x10310de0
 {
 
@@ -152,7 +152,7 @@ IInstance* TInstanceManager::CreateInstanceFromTransmissionData(unsigned char* p
 	return pNewInst;
 }
 
-
+// Creates an instance of the class with this name; warns and returns null if there is no such class.
 IInstance* TInstanceManager::CreateInstance(const char* pszScript) // FUNCTION: SHH 0x10310e90
 {
 
@@ -168,7 +168,7 @@ IInstance* TInstanceManager::CreateInstance(const char* pszScript) // FUNCTION: 
 
 	return pInstance;
 }
-
+// Creates an instance of this runtime type; returns null for an unknown type, silently for the null type.
 IInstance* TInstanceManager::CreateInstance(TTypeInfoPrim nRuntimeID) // FUNCTION: SHH 0x10310f90
 {
 
@@ -188,7 +188,7 @@ IInstance* TInstanceManager::CreateInstance(TTypeInfoPrim nRuntimeID) // FUNCTIO
 	return pInstance;
 }
 
-
+// Creates an instance of this class. A null definition is not safe: the warning code dereferences it.
 IInstance* TInstanceManager::CreateInstance(TScriptDef* pDef) // FUNCTION: SHH 0x103110d0
 {
 	if (pDef)
@@ -204,14 +204,14 @@ IInstance* TInstanceManager::CreateInstance(TScriptDef* pDef) // FUNCTION: SHH 0
 	return 0;
 }
 
-
+// Callback for ForEachScriptDef: adds every class definition to the array passed as pAppData.
 static bool S_GatherAll(TScriptDef* pDef, int depth, void* pAppData) // FUNCTION: SHH 0x10311350 static S_GatherAll
 {
 	TArray<TScriptDef*>& dAll = *(TArray<TScriptDef*>*)pAppData;
 	dAll.Add(pDef);
 	return true;
 }
-
+// Finds a class definition by name, or returns null. The first call builds the name lookup table.
 TScriptDef* TInstanceManager::FindScriptDef(const char* pszScript) // FUNCTION: SHH 0x10311210
 {
 	if (!sm_scriptDefStringLookup)
@@ -229,7 +229,7 @@ TScriptDef* TInstanceManager::FindScriptDef(const char* pszScript) // FUNCTION: 
 	return sm_scriptDefStringLookup->Find(pszScript);
 }
 
-
+// Finds the class, among those derived from the given types, whose name is most like the given text.
 TScriptDef* TInstanceManager::FindEstimatedScriptDef(const char* pszScript, const TArray<TTypeInfoPrim>& dTypes) // FUNCTION: SHH 0x10311370
 {
 	TScriptDef* pBestDef = 0;
@@ -241,7 +241,7 @@ TScriptDef* TInstanceManager::FindEstimatedScriptDef(const char* pszScript, cons
 	return pBestDef;
 }
 
-
+// Builds the table for finding class definitions by runtime type; does nothing if it exists already.
 void TInstanceManager::BuildScriptDefLookup() // FUNCTION: SHH 0x103113c0 // Awaiting comparison of allocation and unwind code.
 {
 	if (!sm_scriptDefLookup)
@@ -256,7 +256,7 @@ void TInstanceManager::BuildScriptDefLookup() // FUNCTION: SHH 0x103113c0 // Awa
 		}
 	}
 }
-
+// Adds a class definition and all definitions below it to the runtime type lookup table.
 void TInstanceManager::FillScriptDefLookup(TScriptDef* pDef) // FUNCTION: SHH 0x10311480
 {
 	sm_scriptDefLookup->Insert(reinterpret_cast<unsigned int>(pDef->GetTypeInfo().m_nID), pDef);
@@ -288,7 +288,7 @@ TScriptDef* TInstanceManager::FindScriptDef(TTypeInfoPrim nRuntimeID) // FUNCTIO
 	}
 	return 0;
 }
-
+// Turns the flat list of class definitions into a tree by their parent names; siblings are sorted by name.
 void TInstanceManager::ReassembleScriptDefTree() // FUNCTION: SHH 0x103115e0
 {
 	for (TScriptDef* pScriptDef = sm_pScriptDefRoot; pScriptDef; pScriptDef = pScriptDef->m_pScriptDefNextSibling)
@@ -328,8 +328,8 @@ void TInstanceManager::ReassembleScriptDefTree() // FUNCTION: SHH 0x103115e0
 	}
 }
 
-
-
+// Inserts a definition into a list of siblings in alphabetical order, ignoring case. Updates the list's first
+// pointer when the new definition goes to the front.
 void TInstanceManager::InsertScriptDef(TScriptDef*& pScriptDefFirst, TScriptDef* pScriptDef) // FUNCTION: SHH 0x10311800
 {
 	pScriptDef->m_pScriptDefNextSibling = 0;
@@ -355,7 +355,7 @@ void TInstanceManager::InsertScriptDef(TScriptDef*& pScriptDefFirst, TScriptDef*
 	}
 }
 
-
+// Collects the properties of all classes again; with dynamicsOnly, only those of persistent classes.
 void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly) // FUNCTION: SHH 0x10311890
 {
 	delete sm_property;
@@ -370,7 +370,7 @@ void TInstanceManager::UpdateScriptDefProperties(bool dynamicsOnly) // FUNCTION:
 
 
 
-
+// Releases the properties of every class, together with the table that lets classes share equal properties.
 void TInstanceManager::ClearScriptDefProperties() // FUNCTION: SHH 0x10311970 // Awaiting comparison of property cleanup and destruction.
 {
 	if (sm_pScriptDefRoot)
@@ -383,7 +383,7 @@ void TInstanceManager::ClearScriptDefProperties() // FUNCTION: SHH 0x10311970 //
 
 	TScriptDef::ClearAllProperties();
 }
-
+// Deletes the classes' default instances; persistent classes and singletons keep theirs unless forced.
 void TInstanceManager::ClearDefaultInstances(bool forceDelete) // FUNCTION: SHH 0x103119e0
 {
 	if (sm_pScriptDefRoot)
@@ -426,7 +426,7 @@ void TInstanceManager::OnMapUnload() // FUNCTION: SHH 0x10311a10
 
 }
 
-
+// Drops all class data that need not persist; persistent classes get their properties back afterwards.
 void TInstanceManager::RemoveNonPersistentData() { // FUNCTION: SHH 0x10311b10
 	TTimerManager::PushTimer(__FILE__, __LINE__, "ReleaseMemory");
 	Mem_PushCategory("InstanceManager", MEMORYGROUP_PROGRAMMING);
@@ -449,14 +449,14 @@ void TInstanceManager::RemoveNonPersistentData() { // FUNCTION: SHH 0x10311b10
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
+// Shares a property like the overload below, for callers that need not know if an equal one existed.
 TProperty* TInstanceManager::ShareProperty(TProperty* pInput) // FUNCTION: SHH 0x10311b80
 {
 	bool bShared = false;
 	return ShareProperty(pInput, bShared);
 }
 
-
+// Returns an equal property that is already registered, or registers this one. Flag 0x40 prevents sharing.
 TProperty* TInstanceManager::ShareProperty(TProperty* pProperty, bool& bShared) // FUNCTION: SHH 0x10311ba0
 {
 	bShared = false;
@@ -526,8 +526,8 @@ TProperty* TInstanceManager::ShareProperty(TProperty* pProperty, bool& bShared) 
 
 
 
-
-
+// Records the names of the class and its parent and the instance size, and clears the links, timers and
+// counters. Names must be shorter than 40 characters.
 TScriptDef::TScriptDef(const char* pszScript, const char* pszScriptParent, unsigned int nScriptSize, int isMultiplayerInstance) // FUNCTION: SHH 0x10311ce0
 {
 	ASSERT(StrLen(pszScript) < sizeof(m_szScript));
@@ -573,7 +573,7 @@ TScriptDef::TScriptDef(const char* pszScript, const char* pszScriptParent, unsig
 
 
 
-
+// Empty: default instances and properties are released by ClearDefaultInstances and ClearProperties, not here.
 TScriptDef::~TScriptDef() // FUNCTION: SHH 0x10311f00
 {
 
@@ -598,7 +598,7 @@ static TScriptDef* dScriptStack[16];
 static unsigned __int64 dClockStack[16];
 static unsigned __int64 dRemoveClocks[16];
 static int nClockStack = 0;
-
+// Adds the loads and allocations counted since the last call to a class (if any) and zeroes the counters.
 static void L_AssignFileStats(TScriptDef* pDef) // FUNCTION: SHH 0x10312020 static L_AssignFileStats
 {
 	if (pDef)
@@ -613,7 +613,7 @@ static void L_AssignFileStats(TScriptDef* pDef) // FUNCTION: SHH 0x10312020 stat
 	*IStandard->base.m_memAllocs = 0;
 	*IStandard->base.m_memFrees = 0;
 }
-
+// Starts timing the Init of one instance; nested timings are later subtracted from the outer ones.
 void TScriptDef::Begin_Init() // FUNCTION: SHH 0x10311f90
 {
 	L_AssignFileStats(nClockStack ? dScriptStack[nClockStack - 1] : 0);
@@ -622,7 +622,7 @@ void TScriptDef::Begin_Init() // FUNCTION: SHH 0x10311f90
 	dClockStack[nClockStack] = TTimerManager::GetClocks();
 	nClockStack++;
 }
-
+// Stops the Init timer, adds the time in ms without nested timings to the class total, and counts the Init.
 void TScriptDef::EndTime_Init() // FUNCTION: SHH 0x103120e0
 {
 	L_AssignFileStats(dScriptStack[nClockStack - 1]);
@@ -633,7 +633,7 @@ void TScriptDef::EndTime_Init() // FUNCTION: SHH 0x103120e0
 	for (int i = 0; i < nClockStack; i++)
 		dRemoveClocks[i] += deltaClocks;
 }
-
+// Starts timing the init-in-level step of one instance; works like Begin_Init.
 void TScriptDef::Begin_InitInLevel() // FUNCTION: SHH 0x103121c0
 {
 	L_AssignFileStats(nClockStack ? dScriptStack[nClockStack - 1] : 0);
@@ -642,7 +642,7 @@ void TScriptDef::Begin_InitInLevel() // FUNCTION: SHH 0x103121c0
 	dClockStack[nClockStack] = TTimerManager::GetClocks();
 	nClockStack++;
 }
-
+// Stops the init-in-level timer and adds the time in ms, without nested timings, to the class total.
 void TScriptDef::EndTime_InitInLevel() // FUNCTION: SHH 0x10312250
 {
 	L_AssignFileStats(dScriptStack[nClockStack - 1]);
@@ -709,9 +709,9 @@ static int SortInitTimers(TScriptDef* const* a, TScriptDef* const* b) // FUNCTIO
 
 
 
-
-
-
+// Scores how much the class name looks like the given text, ignoring case. Leading characters that match give
+// 15 points each. After the first mismatch, a character scores up to 3 points for appearing near the same
+// position. The first character is never compared.
 int TScriptDef::NameMatchScore(const char* pszScript) // FUNCTION: SHH 0x10312f20
 {
 	TString myName(static_cast<const char*>(m_szScript));
@@ -747,7 +747,7 @@ int TScriptDef::NameMatchScore(const char* pszScript) // FUNCTION: SHH 0x10312f2
 
 	return score;
 }
-
+// Updates the best name match with this class (if its type is allowed), its children and later siblings.
 void TScriptDef::FindEstimatedScriptDef(const char* pszScript, int* pBestScore, TScriptDef** pBestDef, const TArray<TTypeInfoPrim>& dTypes) // FUNCTION: SHH 0x10313090
 {
 	bool bMatchType = false;
@@ -841,7 +841,7 @@ bool TScriptDef::ForEachScriptDef(bool (*callback)(TScriptDef*, int, void*), voi
 	return true;
 }
 
-
+// Finds a class by name among this definition, its later siblings and everything below them, or null.
 TScriptDef* TScriptDef::Find(const char* pszScript) // FUNCTION: SHH 0x10313500
 {
 
@@ -881,7 +881,7 @@ TScriptDef* TScriptDef::Find(const char* pszScript) // FUNCTION: SHH 0x10313500
 
 
 }
-
+// Finds a class by runtime type in this definition, its later siblings and everything below them, or null.
 TScriptDef* TScriptDef::Find(TTypeInfoPrim nRuntimeID) // FUNCTION: SHH 0x10313590
 {
 
@@ -920,11 +920,11 @@ TScriptDef* TScriptDef::Find(TTypeInfoPrim nRuntimeID) // FUNCTION: SHH 0x103135
 
 }
 
-
+// Returns how many properties have been added so far, over all classes; the count is never reset.
 int TScriptDef::GetPropertyCount() { // FUNCTION: SHH 0x10313640
 	return sm_nPropertyCount;
 }
-
+// Collects this class's properties from its default instance, then does the same for siblings and children.
 void TScriptDef::UpdateScriptDefProperties(bool dynamicsOnly) // FUNCTION: SHH 0x10313650
 {
 	bool create = false;
@@ -1002,7 +1002,7 @@ void TScriptDef::UpdateScriptDefProperties(bool dynamicsOnly) // FUNCTION: SHH 0
 	if (m_pScriptDefChild)
 		m_pScriptDefChild->UpdateScriptDefProperties(dynamicsOnly);
 }
-
+// Drops the properties if the default instance has a different definition; can include siblings and children.
 void TScriptDef::OnMapUnload(bool bRecursive) // FUNCTION: SHH 0x103138a0
 {
 	if (m_pInstanceDefault->GetScriptDef() != this)
@@ -1024,7 +1024,7 @@ void TScriptDef::OnMapUnload(bool bRecursive) // FUNCTION: SHH 0x103138a0
 	}
 
 }
-
+// Releases this class's properties and, when recursive, those of its later siblings and children.
 void TScriptDef::ClearProperties(bool bRecursive) // FUNCTION: SHH 0x10313950
 {
 	m_aPropertyStack.Reset();
@@ -1065,12 +1065,12 @@ void TScriptDef::ClearDefaultInstances(bool forceDelete) // FUNCTION: SHH 0x1031
 
 }
 
-
+// Returns the instance that holds the class's default property values; null before creation or after deletion.
 IInstance* TScriptDef::GetDefaultInstance() { // FUNCTION: SHH 0x10313ad0
 	return m_pInstanceDefault;
 }
 
-
+// Unregisters every property on the global list until none is left, however many classes share it.
 void TScriptDef::ClearAllProperties() // FUNCTION: SHH 0x10313af0
 {
 	while (GetFirstInstanceProperty())
@@ -1083,7 +1083,7 @@ void TScriptDef::ClearAllProperties() // FUNCTION: SHH 0x10313af0
 		}
 	}
 }
-
+// Appends an object to this class's list of objects; it must not be on such a list yet.
 void TScriptDef::Object_Add(IObject* pObject) // FUNCTION: SHH 0x10313b40
 {
 
@@ -1102,7 +1102,7 @@ void TScriptDef::Object_Add(IObject* pObject) // FUNCTION: SHH 0x10313b40
 
 	m_pObjectLast = pObject;
 }
-
+// Unlinks an object from this class's list of objects.
 void TScriptDef::Object_Remove(IObject* pObject) // FUNCTION: SHH 0x10313c10
 {
 
@@ -1130,7 +1130,7 @@ void TScriptDef::Object_Remove(IObject* pObject) // FUNCTION: SHH 0x10313c10
 	pObject->m_pObjectPrev = 0;
 }
 
-
+// Appends the objects of this class and of all derived classes to the array; ignores bIncludeChildren.
 void TScriptDef::Object_QueryList(TArray<IObject *>& aObjectList, bool bIncludeChildren) // FUNCTION: SHH 0x10313cb0
 {
 	enum { MAX_SCRIPTDEF = 256 };
@@ -1155,19 +1155,19 @@ void TScriptDef::Object_QueryList(TArray<IObject *>& aObjectList, bool bIncludeC
 	}
 }
 
-
+// Starts property definition: until Prop_UndefineType, new properties go to this class.
 void TScriptDef::Prop_DefineType(void* aPropertyDataPtr) { // FUNCTION: SHH 0x10313df0
 	sm_pScriptDefProp = this;
 	TPropertySystem::Prop_DefineType(aPropertyDataPtr);
 }
 
-
+// Ends the property definition that Prop_DefineType started.
 void TScriptDef::Prop_UndefineType() // FUNCTION: SHH 0x10313e20
 {
 	TPropertySystem::Prop_UndefineType();
 	sm_pScriptDefProp = 0;
 }
-
+// Not usable: it aborts at once, and the code behind the abort only walks the properties, printing nothing.
 void TScriptDef::Prop_Log(int indent, const TProperty* pProperty, void* aPropertyDataPtr) // FUNCTION: SHH 0x10313e40
 {
 	Abort("!?!?");
@@ -1228,16 +1228,16 @@ void TScriptDef::Prop_Log(int indent, const TProperty* pProperty, void* aPropert
 
 
 
-
+// Returns the name under which the class was registered.
 const char* TScriptDef::GetScriptName() { // FUNCTION: SHH 0x10314070
 	return m_szScript;
 }
 
-
+// Returns a property shared with other classes when an equal one exists, instead of always making a copy.
 TProperty* TScriptDef::DuplicateProperty(TProperty* pProperty) { // FUNCTION: SHH 0x10314090
 	return ShareProperty(pProperty);
 }
-
+// Adds and counts a property, and notes when the class contains a reference to another instance.
 bool TScriptDef::Prop_StandardPropertyAddData(TProperty*& pProperty, void* pItemData) // FUNCTION: SHH 0x103140b0
 {
 	switch (pProperty->GetPropType())
@@ -1254,47 +1254,47 @@ bool TScriptDef::Prop_StandardPropertyAddData(TProperty*& pProperty, void* pItem
 	return TPropertySystem::Prop_StandardPropertyAddData(pProperty, pItemData);
 }
 
-
+// Returns the class whose properties are being defined at the moment, or this one if there is none.
 TScriptDef* TScriptDef::GetWorkingScriptDef() { // FUNCTION: SHH 0x10314120
 	return sm_pScriptDefProp ? sm_pScriptDefProp : this;
 }
 
-
+// Returns the stack of open property containers of the class being defined.
 TArray<TPropertyInstanceInfo>& TScriptDef::GetPropertyStack() { // FUNCTION: SHH 0x10314150
 	return GetWorkingScriptDef()->m_aPropertyStack;
 }
 
-
+// Returns the definition of the parent class, or null for the root class.
 TPropertySystem* TScriptDef::GetParentPropertySystem() { // FUNCTION: SHH 0x10314170
 	return m_pScriptDefParent;
 }
 
-
+// Returns the top-level properties of the class being defined, or of this class.
 TArray<TProperty *>& TScriptDef::GetPropertyArray() { // FUNCTION: SHH 0x10314190
 	return GetWorkingScriptDef()->m_aPropertyArray;
 }
 
-
+// Returns the head of the global list of registered properties, for use without a class definition.
 TProperty* TScriptDef::GetFirstInstanceProperty() { // FUNCTION: SHH 0x103141b0
 	return sm_pPropertyFirst;
 }
 
-
+// Returns the head of the global list of registered properties; one list serves all classes.
 TProperty* TScriptDef::GetFirstProperty() { // FUNCTION: SHH 0x103141c0
 	return sm_pPropertyFirst;
 }
 
-
+// Replaces the head of the global list of registered properties.
 void TScriptDef::SetFirstProperty(TProperty* pProperty) { // FUNCTION: SHH 0x103141d0
 	sm_pPropertyFirst = pProperty;
 }
 
-
+// True once the static start-up parameters exist: empty drop-down lists then no longer assert.
 bool TScriptDef::IgnoreDropListAsserts() { // FUNCTION: SHH 0x103141f0 // Awaiting byte verification of the pointer-to-bool conversion.
 	return static_cast<bool>(IStandard->base.pIF->pStaticParams);
 }
 
-
+// Adds a property for a transform matrix.
 TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix, unsigned short flags) // FUNCTION: SHH 0x10314210 // Retail expands the transform-property destructor inline.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1304,7 +1304,7 @@ TProperty* TScriptDef::Prop_AddTfmInst(const char* pFieldName, TMatrix4& matrix,
 	return pProperty;
 }
 
-
+// Adds a property for a list of transform matrices, with nMaxItems as the item limit.
 TProperty* TScriptDef::Prop_AddTfmInstList(const char* pFieldName, TArray<TMatrix4>& matrix, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x10314350 // Retail expands the transform-property destructor inline.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1314,7 +1314,7 @@ TProperty* TScriptDef::Prop_AddTfmInstList(const char* pFieldName, TArray<TMatri
 	return pProperty;
 }
 
-
+// Adds a property that refers to an instance of one of the given types, by ID if bID is set.
 TProperty* TScriptDef::Prop_AddInst__(const char* pFieldName, int& field, bool bID, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x10314490
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1325,7 +1325,7 @@ TProperty* TScriptDef::Prop_AddInst__(const char* pFieldName, int& field, bool b
 	return pProperty;
 }
 
-
+// Adds a property for a list of references to instances of the given types, by ID if bID is set.
 TProperty* TScriptDef::Prop_AddInstList__(const char* pFieldName, TArray<int>& field, bool bID, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x10314610
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1336,14 +1336,14 @@ TProperty* TScriptDef::Prop_AddInstList__(const char* pFieldName, TArray<int>& f
 	return pProperty;
 }
 
-
+// Adds a class property with no allowed classes: any class set by name turns into the undefined class.
 TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags) // FUNCTION: SHH 0x10314790
 {
 	TArray<TTypeInfoPrim> aRuntimeIDList;
 	return Prop_AddClass(pFieldName, field, flags, aRuntimeIDList);
 }
 
-
+// Adds a property whose value is a class, with one allowed class.
 TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, TTypeInfoPrim typeInfo) // FUNCTION: SHH 0x10314810
 {
 	TArray<TTypeInfoPrim> aRuntimeIDList;
@@ -1352,14 +1352,14 @@ TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& fiel
 }
 
 
-
+// Adds a class list property with no allowed classes: any class set by name turns into the undefined class.
 TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x10314890
 {
 	TArray<TTypeInfoPrim> aRuntimeIDList;
 	return Prop_AddClassList(pFieldName, field, nMaxItems, flags, aRuntimeIDList);
 }
 
-
+// Adds a property for a list of classes, with one allowed class.
 TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, TTypeInfoPrim typeInfo) // FUNCTION: SHH 0x10314910
 {
 	TArray<TTypeInfoPrim> aRuntimeIDList;
@@ -1367,8 +1367,8 @@ TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInf
 	return Prop_AddClassList(pFieldName, field, nMaxItems, flags, aRuntimeIDList);
 }
 
-
-
+// Adds a property whose value is a class from the given list. With an empty list, any class set by name is
+// rejected and becomes the undefined class.
 TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& field, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x103149a0
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1379,7 +1379,7 @@ TProperty* TScriptDef::Prop_AddClass(const char* pFieldName, TTypeInfoPrim& fiel
 	return pProperty;
 }
 
-
+// Adds a property for a list of classes, each of them from the given list of allowed classes.
 TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInfoPrim>& field, short nMaxItems, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x10314b00
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1390,7 +1390,7 @@ TProperty* TScriptDef::Prop_AddClassList(const char* pFieldName, TArray<TTypeInf
 	return pProperty;
 }
 
-
+// Adds a property for a model file (.mdl) below the given path.
 TProperty* TScriptDef::Prop_AddMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags) // FUNCTION: SHH 0x10314c60 // The mesh-property constructor and destructor boundaries differ.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1402,7 +1402,7 @@ TProperty* TScriptDef::Prop_AddMesh(const char* pFieldName, const char* pszPath,
 	return pProperty;
 }
 
-
+// Adds a property for a list of model files (.mdl) below the given path.
 TProperty* TScriptDef::Prop_AddMeshList(const char* pFieldName, const char* pszPath, TArray<TGMMeshSpec>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x10314dd0 // The mesh-property constructor and destructor boundaries differ.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1414,7 +1414,7 @@ TProperty* TScriptDef::Prop_AddMeshList(const char* pFieldName, const char* pszP
 	return pProperty;
 }
 
-
+// Adds a property for a map's model file; unlike other mesh properties, its file is never remapped.
 TProperty* TScriptDef::Prop_AddMapMesh(const char* pFieldName, const char* pszPath, TGMMeshSpec& field, unsigned short flags) // FUNCTION: SHH 0x10314f40 // The map-mesh property constructor and destructor boundaries differ.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1426,7 +1426,7 @@ TProperty* TScriptDef::Prop_AddMapMesh(const char* pFieldName, const char* pszPa
 	return pProperty;
 }
 
-
+// Adds a property for a sound bank file (.xsb), with a path and an initial folder.
 TProperty* TScriptDef::Prop_AddSnd(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags) // FUNCTION: SHH 0x103150c0 // The sound-property constructor and destructor boundaries differ.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1438,7 +1438,7 @@ TProperty* TScriptDef::Prop_AddSnd(const char* pFieldName, const char* pszPath, 
 	return pProperty;
 }
 
-
+// Adds a property for a list of sound bank files (.xsb), with a path and an initial folder.
 TProperty* TScriptDef::Prop_AddSndList(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TArray<TString>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x10315220 // The sound-property constructor and destructor boundaries differ.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1450,7 +1450,7 @@ TProperty* TScriptDef::Prop_AddSndList(const char* pFieldName, const char* pszPa
 	return pProperty;
 }
 
-
+// Adds a property for a music file (.mp3), with a path and an initial folder.
 TProperty* TScriptDef::Prop_AddMusic(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TString& field, unsigned short flags) // FUNCTION: SHH 0x10315380 // The music-property constructor and destructor boundaries differ.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1462,7 +1462,7 @@ TProperty* TScriptDef::Prop_AddMusic(const char* pFieldName, const char* pszPath
 	return pProperty;
 }
 
-
+// Adds a property for a list of music files (.mp3), with a path and an initial folder.
 TProperty* TScriptDef::Prop_AddMusicList(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, TArray<TString>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x103154e0 // The music-property constructor and destructor boundaries differ.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1474,7 +1474,7 @@ TProperty* TScriptDef::Prop_AddMusicList(const char* pFieldName, const char* psz
 	return pProperty;
 }
 
-
+// Adds a property for a resource file with the given extension, stored as a string.
 TProperty* TScriptDef::Prop_AddRes(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, const char* pszExt, TString& field, unsigned short flags) // FUNCTION: SHH 0x10315640 // The resource-string property cleanup differs.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1487,7 +1487,7 @@ TProperty* TScriptDef::Prop_AddRes(const char* pFieldName, const char* pszPath, 
 	return pProperty;
 }
 
-
+// Adds a property for a list of resource files with the given extension, stored as strings.
 TProperty* TScriptDef::Prop_AddResList(const char* pFieldName, const char* pszPath, const char* pszInitialFolder, const char* pszExt, TArray<TString>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x103157a0 // The resource-string property cleanup differs.
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1500,7 +1500,7 @@ TProperty* TScriptDef::Prop_AddResList(const char* pFieldName, const char* pszPa
 	return pProperty;
 }
 
-
+// Adds a property that names a scene component of one type, such as a sector, a light or a model.
 TProperty* TScriptDef::Prop_AddComp(const char* pFieldName, TString& field, unsigned short flags, ESceneComponentType eSceneComponentType) // FUNCTION: SHH 0x10315900
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1511,7 +1511,7 @@ TProperty* TScriptDef::Prop_AddComp(const char* pFieldName, TString& field, unsi
 	return pProperty;
 }
 
-
+// Adds a property for a list of names of scene components of one type.
 TProperty* TScriptDef::Prop_AddCompList(const char* pFieldName, TArray<TString>& field, short nMaxItems, unsigned short flags, ESceneComponentType eSceneComponentType) // FUNCTION: SHH 0x10315a40
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1522,7 +1522,7 @@ TProperty* TScriptDef::Prop_AddCompList(const char* pFieldName, TArray<TString>&
 	return pProperty;
 }
 
-
+// Adds a property of the type "Path Node Groups", stored as an integer. It cannot be set from text.
 TProperty* TScriptDef::Prop_AddPNG(const char* pFieldName, int& field, unsigned short flags) // FUNCTION: SHH 0x10315b90
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1532,7 +1532,7 @@ TProperty* TScriptDef::Prop_AddPNG(const char* pFieldName, int& field, unsigned 
 	return pProperty;
 }
 
-
+// Adds a list property of the type "Path Node Groups", with integer items. They cannot be set from text.
 TProperty* TScriptDef::Prop_AddPNGList(const char* pFieldName, TArray<int>& field, short nMaxItems, unsigned short flags) // FUNCTION: SHH 0x10315cd0
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1542,7 +1542,7 @@ TProperty* TScriptDef::Prop_AddPNGList(const char* pFieldName, TArray<int>& fiel
 	return pProperty;
 }
 
-
+// Adds one bit to the open flags property, or returns the existing bit if that property is a shared one.
 TProperty* TScriptDef::Prop_AddFlgBit(const char* pFieldName, unsigned int& field, unsigned short flags, unsigned int nMask) // FUNCTION: SHH 0x10315e10
 {
 	if (m_ignoreFlagAdds)
@@ -1553,7 +1553,7 @@ TProperty* TScriptDef::Prop_AddFlgBit(const char* pFieldName, unsigned int& fiel
 	return TPropertySystem::Prop_AddFlgBit(pFieldName, field, flags, nMask);
 }
 
-
+// Opens a flags property. If an equal one was shared, the bits that follow are looked up instead of added.
 TProperty* TScriptDef::Prop_AddFlg_Begin_(const char* pFieldName, unsigned int& field, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x10315f00
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1573,8 +1573,8 @@ TProperty* TScriptDef::Prop_AddFlg_Begin_(const char* pFieldName, unsigned int& 
 	return pProperty;
 }
 
-
-
+// Opens a property for a list of flag fields. If an equal one was shared, the bits that follow are looked up
+// instead of added.
 TProperty* TScriptDef::Prop_AddFlgList_Begin_(const char* pFieldName, TArray<unsigned int>& field, short nMaxItems, unsigned short flags, const char* pFile, int line) // FUNCTION: SHH 0x10316110
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));
@@ -1595,7 +1595,7 @@ TProperty* TScriptDef::Prop_AddFlgList_Begin_(const char* pFieldName, TArray<uns
 }
 
 
-
+// Closes a flags property. A shared one was never opened, so there is nothing to close in that case.
 void TScriptDef::Prop_AddFlg_End() // FUNCTION: SHH 0x10316320
 {
 	if (!m_ignoreFlagAdds)
@@ -1694,8 +1694,8 @@ void TScriptDef::Prop_AddFlg_End() // FUNCTION: SHH 0x10316320
 
 
 
-
-
+// Start-up: sets up the cinematic events, builds the class tree, and creates every class's default instance and
+// properties.
 extern "C" void Inst_Init() // FUNCTION: SHH 0x10316350
 {
 	Mem_PushCategory("InstanceManager", MEMORYGROUP_PROGRAMMING);
@@ -1704,7 +1704,7 @@ extern "C" void Inst_Init() // FUNCTION: SHH 0x10316350
 	TInstanceManager::UpdateScriptDefProperties(false);
 	Mem_PopCategory("InstanceManager");
 }
-
+// Shutdown: releases the cinematic events, all class properties and all default instances.
 extern "C" void Inst_Term() // FUNCTION: SHH 0x10316390
 {
 	TCine_Event::ReleaseEventMap();

@@ -25,7 +25,7 @@ struct StdAudioKnobBase : public StdAudioProcess
 	T m_Current;
 	T m_tLastHeartbeatStep;
 };
-
+// Returns the value, limited to the range from lowClamp to highClamp.
 template <class T>
 inline T StdAudioKnobBase<T>::Clamp(const T& valueToClamp, const T& lowClamp, const T& highClamp)
 {
@@ -36,7 +36,7 @@ inline T StdAudioKnobBase<T>::Clamp(const T& valueToClamp, const T& lowClamp, co
 		value = highClamp;
 	return value;
 }
-
+// Returns the value expected after the next heartbeat, or the current one if the knob is not moving.
 template <class T>
 inline T StdAudioKnobBase<T>::GetNext() // FUNCTION: SHH 0x10c48fc0
 {
@@ -48,7 +48,7 @@ inline T StdAudioKnobBase<T>::GetNext() // FUNCTION: SHH 0x10c48fc0
 	}
 	return m_Current;
 }
-
+// Starts moving the knob to a new value. The value is not limited to the range: the clamped result is lost.
 template <class T>
 inline SA_ERROR StdAudioKnobBase<T>::Set(const T& newSetting) // FUNCTION: SHH 0x10c48240
 {
@@ -63,7 +63,7 @@ inline SA_ERROR StdAudioKnobBase<T>::Set(const T& newSetting) // FUNCTION: SHH 0
 		Play();
 	return SA_ERROR_OK;
 }
-
+// Moves the value one block closer to the target and stops the knob when it arrives there.
 template <class T>
 inline SA_ERROR StdAudioKnobBase<T>::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c48390
 {
@@ -94,7 +94,7 @@ inline SA_ERROR StdAudioKnobBase<T>::Heartbeat(const double& timeToWork) // FUNC
 	}
 	return StdAudioProcess::Heartbeat(timeToWork);
 }
-
+// A control value of type float that moves to each new setting gradually.
 struct StdAudioKnob : public StdAudioKnobBase<float>
 {
 	StdAudioKnob();
@@ -103,7 +103,7 @@ struct StdAudioKnob : public StdAudioKnobBase<float>
 	static const char* XML_GetName() { return "StdAudioKnob"; }
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
 };
-
+// A control value of type int that moves to each new setting gradually.
 struct StdAudioKnobInt : public StdAudioKnobBase<int>
 {
 	StdAudioKnobInt() {}

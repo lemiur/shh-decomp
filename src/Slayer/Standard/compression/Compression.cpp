@@ -6,14 +6,14 @@
 #include <string.h>
 #include <exception>
 enum { COMPRESSION_BLOCK_SIZE = 64 * 1024 };
-
+// The four characters that name a compression method, also readable as one integer.
 union TCompressionId
 {
 	char name[4];
 	unsigned int code;
 };
 struct TCompressionSize { unsigned char bytes[4]; };
-
+// Connects a name in a file header with the compression method that it stands for.
 struct TCompressionMethod
 {
 	TCompressionId id;
@@ -39,7 +39,7 @@ static ECompressionMethod GetMethod(char* name) // FUNCTION: SHH 0x100a73d0 stat
 	}
 	return CompressionType;
 }
-
+// Start of a compressed file: the name of the method and the uncompressed size, high byte first.
 struct TCompressionHeader
 {
 	TCompressionId id;
@@ -52,12 +52,12 @@ struct TCompressionHeader
 
 
 
-
+// Returns true if the four bytes at pId name LZO compression. The name must end with a zero byte.
 bool IsCompressedFile(char* pId) // FUNCTION: SHH 0x100a7300
 {
 	return StrICmp(pId, "LZO") == 0;
 }
-
+// Reads the size that precedes each compressed block: four bytes, high byte first.
 int GetCompressedBlockSize(unsigned char* pHeader) // FUNCTION: SHH 0x100a7320
 {
 	int size = 0;
@@ -67,7 +67,7 @@ int GetCompressedBlockSize(unsigned char* pHeader) // FUNCTION: SHH 0x100a7320
 	}
 	return size;
 }
-
+// Reads the uncompressed size and the method from a file header. An unknown name counts as "none".
 void ParseCompressionHeader(unsigned char* data, int& size, ECompressionMethod& method) // FUNCTION: SHH 0x100a7370
 {
 	method = GetMethod(reinterpret_cast<char*>(data));
@@ -77,7 +77,7 @@ void ParseCompressionHeader(unsigned char* data, int& size, ECompressionMethod& 
 		size = (size << 8) + data[i];
 	}
 }
-
+// Writes the name of the method and the uncompressed size, high byte first.
 static void WriteCompressionHeader(TCompressionHeader* data, int size, int method) // FUNCTION: SHH 0x100a7660 static WriteCompressionHeader
 {
 	TCompressionSize encodedSize;
@@ -91,7 +91,7 @@ static void WriteCompressionHeader(TCompressionHeader* data, int size, int metho
 }
 
 static unsigned char lzoWorkMemory[LZO1X_1_MEM_COMPRESS];
-
+// Packs data, header included, into a new buffer the caller must delete. For LZO, outSize is 8 too large.
 int CompressData(int method, int inSize, void* inData, int* outSize, void** outData) // FUNCTION: SHH 0x100a7430
 {
 	// NOTE: NUM_COMP_TYPES leaves both outputs untouched.
@@ -208,8 +208,8 @@ int CompressData(int method, int inSize, void* inData, int* outSize, void** outD
 
 
 
-
-
+// Unpacks one block into outData. Returns 0 if LZO data is damaged. For an uncompressed block it copies the
+// bytes but leaves outSize alone.
 int DecompressBlock(int method, int inSize, void* inData, int* outSize, void* outData) // FUNCTION: SHH 0x100a76d0
 {
 	switch (method)

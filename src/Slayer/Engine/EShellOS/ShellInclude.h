@@ -2,7 +2,7 @@
 #define SHELLINCLUDE_H
 
 #include "StdAssert.h"
-
+// The command line, split into at most 192 parameters that are stored one after another in a buffer.
 struct TParameterList
 {
 	char buffer[4096];
@@ -36,14 +36,14 @@ void ShellUserMessage(const char* pMessage);
 
 
 
-
+// Starts with no parameters.
 inline TParameterList::TParameterList() // FUNCTION: SHH 0x1118bfd0
 {
 	offset = 0;
 	nParam = 0;
 	buffer[0] = 0;
 }
-
+// Copies the parameters of main(). Stops the game if they fill more than 3500 characters.
 inline void TParameterList::Set(int argc, char* argv[]) // FUNCTION: SHH 0x1118bff0
 {
 	static char crashInfo[256];
@@ -65,7 +65,7 @@ inline void TParameterList::Set(int argc, char* argv[]) // FUNCTION: SHH 0x1118b
 		IStandard->base.pIF->PopCrashDataContext(context);
 }
 
-
+// Splits a command line at its spaces. Quotes have no effect; a double space gives an empty parameter.
 inline void TParameterList::Set(const char* pList) // FUNCTION: SHH 0x1118d8a0
 {
 
@@ -96,7 +96,7 @@ inline void TParameterList::Set(const char* pList) // FUNCTION: SHH 0x1118d8a0
 	if (IStandard->base.pIF)
 		IStandard->base.pIF->PopCrashDataContext(context);
 }
-
+// Appends one parameter. Asserts if there are more than 192, or if the buffer passes 3072 characters.
 inline void TParameterList::AddParam(const char* pParam) // FUNCTION: SHH 0x1118c1c0
 {
 	ASSERTMSG(nParam < 192, "Overrun on parameter count! (192)");

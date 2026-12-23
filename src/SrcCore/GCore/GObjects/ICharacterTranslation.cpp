@@ -12,48 +12,48 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 extern bool L_KeyboardDebugMode();
 extern bool L_GamepadDebugMode();
-
+// Returns true while the debug control for forward is held: up arrow, numpad 8 or a gamepad button.
 static bool L_Debug_Up() // FUNCTION: SHH 0x10584b40 static L_Debug_Up
 {
 	return (L_KeyboardDebugMode() && (IEngine()->Input()->DebugKeyState(0x48) || IEngine()->Input()->DebugKeyState(0xc8))) ||
 		(L_GamepadDebugMode() && IEngine()->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, 0)->GetObjectState(INPUT_OBJECT_BUTTON, 0xc)->m_lOn);
 }
-
+// Returns true while the debug control for backward is held: down arrow, numpad 2 or a gamepad button.
 static bool L_Debug_Down() // FUNCTION: SHH 0x10584c90 static L_Debug_Down
 {
 	return (L_KeyboardDebugMode() && (IEngine()->Input()->DebugKeyState(0x50) || IEngine()->Input()->DebugKeyState(0xd0))) ||
 		(L_GamepadDebugMode() && IEngine()->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, 0)->GetObjectState(INPUT_OBJECT_BUTTON, 0xd)->m_lOn);
 }
-
+// Returns true while the debug control for left is held: left arrow, numpad 4 or a gamepad button.
 static bool L_Debug_Left() // FUNCTION: SHH 0x10584de0 static L_Debug_Left
 {
 	return (L_KeyboardDebugMode() && (IEngine()->Input()->DebugKeyState(0x4b) || IEngine()->Input()->DebugKeyState(0xcb))) ||
 		(L_GamepadDebugMode() && IEngine()->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, 0)->GetObjectState(INPUT_OBJECT_BUTTON, 0xe)->m_lOn);
 }
-
+// Returns true while the debug control for right is held: right arrow, numpad 6 or a gamepad button.
 static bool L_Debug_Right() // FUNCTION: SHH 0x10584f30 static L_Debug_Right
 {
 	return (L_KeyboardDebugMode() && (IEngine()->Input()->DebugKeyState(0x4d) || IEngine()->Input()->DebugKeyState(0xcd))) ||
 		(L_GamepadDebugMode() && IEngine()->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, 0)->GetObjectState(INPUT_OBJECT_BUTTON, 0xf)->m_lOn);
 }
-
+// Returns true while the debug control for up is held: Page Up, numpad 9 or a gamepad button.
 static bool L_Debug_FloatUp() // FUNCTION: SHH 0x10585080 static L_Debug_FloatUp
 {
 	return (L_KeyboardDebugMode() && (IEngine()->Input()->DebugKeyState(0x49) || IEngine()->Input()->DebugKeyState(0xc9))) ||
 		(L_GamepadDebugMode() && IEngine()->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, 0)->GetObjectState(INPUT_OBJECT_BUTTON, 0x10)->m_lOn);
 }
-
+// Returns true while the debug control for down is held: Page Down, numpad 3 or a gamepad button.
 static bool L_Debug_FloatDown() // FUNCTION: SHH 0x105851d0 static L_Debug_FloatDown
 {
 	return (L_KeyboardDebugMode() && (IEngine()->Input()->DebugKeyState(0x51) || IEngine()->Input()->DebugKeyState(0xd1))) ||
 		(L_GamepadDebugMode() && IEngine()->Input()->GetDevice(INPUT_DEVICE_CONTROLLER, 0)->GetObjectState(INPUT_OBJECT_BUTTON, 0x11)->m_lOn);
 }
-
+// Returns true while the debug controls move the character freely.
 bool ICharacter::IsInputDebugMode() const // FUNCTION: SHH 0x105845b0
 {
 	return m_debugInputMode;
 }
-
+// Removes the animation movement that the script has disabled. In debug mode, flies the character instead.
 void ICharacter::ApplyAnimationDelta(TVector& translation, float& rotationAngle, float t) // FUNCTION: SHH 0x105845d0
 {
 	if (m_nTickZeroTranslation)

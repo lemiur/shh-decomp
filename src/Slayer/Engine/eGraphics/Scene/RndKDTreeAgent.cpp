@@ -23,8 +23,8 @@ static inline bool IsDebugRenderModeSkipping(TRndCameraBase* pCamera, TRndDebugM
 
 
 
-
-
+// Creates the three output lists that Execute() fills: world geometry (with reflection planes), skybox geometry
+// and volumetrics. The portal agent must be set before the first Execute().
 TRndKDTreeAgent::TRndKDTreeAgent() // FUNCTION: SHH 0x1110bf80
 {
 	InitLists(1, 3, 1);
@@ -32,12 +32,12 @@ TRndKDTreeAgent::TRndKDTreeAgent() // FUNCTION: SHH 0x1110bf80
 }
 
 
-
+// Nothing to release beyond the members.
 TRndKDTreeAgent::~TRndKDTreeAgent() // FUNCTION: SHH 0x1110bff0
 {
 }
 
-
+// Collects everything the current camera can see in the portal agent's sectors into the output lists.
 void TRndKDTreeAgent::Execute() // FUNCTION: SHH 0x1110c010
 {
 

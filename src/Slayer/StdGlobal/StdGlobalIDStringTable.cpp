@@ -123,7 +123,7 @@ void ParseLine(const unsigned short* const lineBegin, const unsigned short* cons
 	}
 	++nextLineBegin;
 }
-
+// Moves the pointer past spaces and tabs.
 void SkipWhiteSpace(const unsigned short*& i, const unsigned short* end) // FUNCTION: SHH 0x10ef2030
 {
 	// Retail tests the tab case even when the pointer reaches end.
@@ -172,15 +172,15 @@ TIDString ParseTextTableEntry(const unsigned short* const lineBegin, const unsig
 	return result;
 }
 }
-
+// Starts with no texts.
 TTextTable::TTextTable() // FUNCTION: SHH 0x10ef2360
 {
 }
-
+// Nothing to release beyond the members.
 TTextTable::~TTextTable() // FUNCTION: SHH 0x10ef23b0
 {
 }
-
+// Swaps the two bytes of a 16-bit value.
 void SwapEndian(unsigned short& var) // FUNCTION: SHH 0x10ef2400
 {
 	unsigned char* bytes = reinterpret_cast<unsigned char*>(&var);
@@ -196,9 +196,9 @@ void SwapEndian(unsigned short& var) // FUNCTION: SHH 0x10ef2400
 
 
 
-
-
-
+// Reads a text file of "[tag] text" lines and adds its texts to the table, then sorts the table by tag. Lines
+// that start with '#' are comments. When a tag occurs twice the first text is kept, unless the later tag ends
+// in "_PC". A line without a valid tag is reported and skipped.
 void TTextTable::Append(TArchive& a, int length, const TFileName& fn) // FUNCTION: SHH 0x10ef2430
 {
 	ASSERT(a.IsReading());
@@ -326,12 +326,12 @@ TTextTable* TTextTable::Create(TArchive& a, int length, const TFileName& fn) // 
 		t->Append(a, length, fn);
 	return t;
 }
-
+// Deletes a table made by Create().
 void TTextTable::Destroy(TTextTable* t) // FUNCTION: SHH 0x10ef2e60
 {
 	delete t;
 }
-
+// Finds the text for a tag with a binary search. Returns an empty text if the tag is not in the table.
 TText TTextTable::operator[](const TIDString& id) const // FUNCTION: SHH 0x10ef2eb0
 {
 	unsigned int length = m_Text.Length();
@@ -354,13 +354,13 @@ TText TTextTable::operator[](const TIDString& id) const // FUNCTION: SHH 0x10ef2
 	}
 	return TText();
 }
-
+// Resource loader: builds a text table from an open file.
 void* ResourceSerializeTextTable(TArchive& a, int archiveLength, const TFileName& fn, void*) // FUNCTION: SHH 0x10ef3150
 {
 	TTextTable* t = TTextTable::Create(a, archiveLength, fn);
 	return t;
 }
-
+// Resource unloader: deletes a text table.
 void ResourceFreeTextTable(void* p) // FUNCTION: SHH 0x10ef3180
 {
 	TTextTable::Destroy(static_cast<TTextTable*>(p));
@@ -375,13 +375,13 @@ inline void TStringTable_Implementation::TNameTable::AccumulateKeys(TArray<TIDSt
 	for (int i = 0, end = m_Index.Length(); i != end; ++i)
 		result.Add(m_Index[i].key);
 }
-
+// Stores an empty string at offset 0, the answer for unknown keys, and then reads the names from the file.
 inline TStringTable_Implementation::TNameTable::TNameTable(TTextReader& r) // FUNCTION: SHH 0x10ef46e0
 {
 	m_Data.Add('\0');
 	Append(r);
 }
-
+// Adds the "[tag] name" entries of a file and sorts the index. A "_PC" ending is removed from the tag.
 inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // FUNCTION: SHH 0x10ef47a0
 {
 	int appendPosition = m_Data.Length();
@@ -411,7 +411,7 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 	}
 	std::sort(m_Index.Begin(), m_Index.End());
 }
-
+// Returns the name for a key, or an empty string if the table does not have it.
 inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // FUNCTION: SHH 0x10ef5120
 {
 	const TEntry* i = Std::LowerBound(m_Index.Begin(), m_Index.End(), TEntry(key));
@@ -421,7 +421,7 @@ inline const char* TStringTable_Implementation::TNameTable::operator[](const TID
 		return &m_Data[0];
 	return &m_Data[i->idx];
 }
-
+// Deletes a language table, unless its memory is in the global heap, in which case it stays loaded.
 void TStringTable_Implementation::UnloadLanguageTable(int tableID) // FUNCTION: SHH 0x10ef31a0
 {
 	if (tableID >= 0 && m_LanguageTables.Length() > tableID && m_LanguageTables[tableID])
@@ -433,7 +433,7 @@ void TStringTable_Implementation::UnloadLanguageTable(int tableID) // FUNCTION: 
 		}
 	}
 }
-
+// Counts the entries and characters in the file and makes room for them in the table.
 inline void TStringTable_Implementation::TNameTable::ReserveMemory(TTextReader& r) // FUNCTION: SHH 0x10ef4a80
 {
 	int nString = 0;
@@ -487,8 +487,8 @@ inline void TStringTable_Implementation::TNameTable::ReserveMemory(TTextReader& 
 
 
 
-
-
+// Reads one "[tag] text" entry, including the indented lines that continue it, and moves scanLine past it.
+// Returns false for a line that does not start with a tag. Without an output buffer it only measures the text.
 inline bool TStringTable_Implementation::TNameTable::L_ReadString(TTextReader& r, char* pOutput, char* outputTag, int& dataLen, unsigned int& scanLine) // FUNCTION: SHH 0x10ef4bb0
 {
 	const char* pc0 = r.GetLineString(scanLine, 0);
@@ -615,9 +615,9 @@ inline bool TStringTable_Implementation::TNameTable::L_ReadString(TTextReader& r
 
 
 
-
-
-
+// Loads a text file from GameInfo\Strings into the given table, adding to what the table already holds. Prefers
+// the file for the current language and falls back to the one without a language suffix. Returns the table's
+// number, or -1 if neither file can be opened.
 int TStringTable_Implementation::LoadLanguageTable(const char* pszFile, int tableID) // FUNCTION: SHH 0x10ef3240
 {
 	TTimerManager::PushTimer(const_cast<char*>(__FILE__), __LINE__, "LoadStringTables");
@@ -673,7 +673,7 @@ int TStringTable_Implementation::LoadLanguageTable(const char* pszFile, int tabl
 
 	return returnValue;
 }
-
+// Returns the text for a key in the current language, or an empty text. The table must be loaded.
 localization::TText TStringTable_Implementation::GetLocalText(const TIDString& key, int tableID) const // FUNCTION: SHH 0x10ef3650
 {
 	ASSERT(m_LanguageTables[tableID]);
@@ -681,13 +681,13 @@ localization::TText TStringTable_Implementation::GetLocalText(const TIDString& k
 }
 
 
-
+// Deletes the name tables. The language tables are not deleted and stay in memory.
 TStringTable_Implementation::~TStringTable_Implementation() // FUNCTION: SHH 0x10ef36e0
 {
 	for (int i = 0, end = m_NameTables.Length(); i < end; ++i)
 		delete m_NameTables[i];
 }
-
+// Loads a name file into the given table, adding to what is already there. Returns the table's number.
 int TStringTable_Implementation::LoadNameTable(const char* pszFile, int tableID) // FUNCTION: SHH 0x10ef37e0
 {
 	TTimerManager::PushTimer(const_cast<char*>(__FILE__), __LINE__, "LoadStringTables");
@@ -734,13 +734,13 @@ int TStringTable_Implementation::LoadNameTable(const char* pszFile, int tableID)
 	return ret;
 }
 
-
+// Returns the name for a key, or an empty string if it is unknown. The table must be loaded.
 const char* TStringTable_Implementation::GetName(const TIDString& key, int tableID) const // FUNCTION: SHH 0x10ef3b50
 {
 	ASSERT(m_NameTables[tableID]);
 	return (*m_NameTables[tableID])[key];
 }
-
+// Fills the list with the keys of all names in a table, replacing what the list held.
 void TStringTable_Implementation::GetNameIDList(TArray<TIDString>& dst, int tableID) const // FUNCTION: SHH 0x10ef3bd0
 {
 	ASSERT(m_NameTables[tableID]);
@@ -748,7 +748,7 @@ void TStringTable_Implementation::GetNameIDList(TArray<TIDString>& dst, int tabl
 	m_NameTables[tableID]->AccumulateKeys(dst);
 }
 
-
+// Appends the file name each loaded name table was last loaded from. Empty table slots are skipped.
 void TStringTable_Implementation::GetNameTableNames(TArray<const char*>& dst) const // FUNCTION: SHH 0x10ef3c50
 {
 	for (int i = 0; i < m_NameTables.Length(); ++i)
@@ -761,13 +761,13 @@ void TStringTable_Implementation::GetNameTableNames(TArray<const char*>& dst) co
 }
 
 
-
+// Nothing to release in the interface itself.
 TStringTable::~TStringTable() // FUNCTION: SHH 0x10ef3cc0
 {
 }
 
 
-
+// Creates the game's string tables and loads the "strings" language file as table 0.
 void TStringTable::Init() // FUNCTION: SHH 0x10ef3ce0
 {
 	IStandard->base.pIF->pStringTable = new TStringTable_Implementation;
@@ -779,8 +779,8 @@ void TStringTable::Init() // FUNCTION: SHH 0x10ef3ce0
 
 
 
-
-
+// Deletes the string tables and loads them again from disk. Only "strings" and the last file of each name table
+// come back, and the name tables are numbered from 1 in the order they had.
 void TStringTable::Reload() // FUNCTION: SHH 0x10ef3dc0
 {
 	TArray<const char*> dst;

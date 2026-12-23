@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Water surface that is moved by a simulation texture and shows ripples, refraction and reflections.
 struct TRndMaterial_DynamicWater : public TRndMaterial
 {
 	static const int DampeningTextureSlotIndex;
@@ -73,7 +73,7 @@ public:
 
 
 
-
+// Returns the version of the water material class; 5 added the second ripple map.
 inline unsigned int TRndMaterial_DynamicWater::GetVersion() { return 5; } // FUNCTION: SHH 0x11098ce0
 
 #endif

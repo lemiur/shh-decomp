@@ -31,12 +31,12 @@
 
 
 
-
+// Has nothing to set up; the state is kept in the AI's brain.
 TAISensorTargetInContainmentRegion::TAISensorTargetInContainmentRegion() // FUNCTION: SHH 0x10695210
 {
 
 }
-
+// Has nothing to release beyond the members.
 TAISensorTargetInContainmentRegion::~TAISensorTargetInContainmentRegion() // FUNCTION: SHH 0x10695230
 {
 
@@ -50,12 +50,12 @@ TAISensorTargetInContainmentRegion::~TAISensorTargetInContainmentRegion() // FUN
 
 
 
-
+// Does nothing: there is no containment data to load.
 void TAISensorTargetInContainmentRegion::Load() // FUNCTION: SHH 0x10695250
 {
 
 }
-
+// Does nothing: there is no containment data to save.
 void TAISensorTargetInContainmentRegion::Save() // FUNCTION: SHH 0x10695260
 {
 
@@ -68,8 +68,8 @@ void TAISensorTargetInContainmentRegion::Save() // FUNCTION: SHH 0x10695260
 
 
 
-
-
+// Checks whether the target and the AI itself are inside the AI's containment region. Never reports an
+// expensive update, because both checks return false.
 bool TAISensorTargetInContainmentRegion::UpdateSensor() // FUNCTION: SHH 0x10695270
 {
 
@@ -95,8 +95,8 @@ bool TAISensorTargetInContainmentRegion::UpdateSensor() // FUNCTION: SHH 0x10695
 
 
 
-
-
+// Stores in the brain whether the target is inside the containment region, and makes the AI choose a new action
+// when that changes. Without a target or a region it counts as inside. Always returns false.
 bool TAISensorTargetInContainmentRegion::UpdateTarget() // FUNCTION: SHH 0x106952d0
 {
 	IContainmentRegion* pRegion = m_pAI->GetBrain()->Get_ContainmentRegion();
@@ -154,9 +154,9 @@ bool TAISensorTargetInContainmentRegion::UpdateTarget() // FUNCTION: SHH 0x10695
 
 
 
-
-
-
+// Sends the AI back when it is outside its containment region and not on its way in, by giving it the task to
+// use the region as a hint. A task that already leads to a hint inside the region is kept. Always returns
+// false.
 bool TAISensorTargetInContainmentRegion::UpdateContainment() // FUNCTION: SHH 0x10695590
 {
 

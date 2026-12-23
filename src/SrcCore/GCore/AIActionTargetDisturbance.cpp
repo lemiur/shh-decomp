@@ -35,7 +35,7 @@
 
 
 
-
+// Creates the action that picks a noise or another disturbance as the target.
 TAIActionTargetDisturbance::TAIActionTargetDisturbance() // FUNCTION: SHH 0x10681f70
 {
 
@@ -48,7 +48,7 @@ TAIActionTargetDisturbance::TAIActionTargetDisturbance() // FUNCTION: SHH 0x1068
 
 
 
-
+// Allows the action if the AI knows of a disturbance that it has not lost interest in.
 bool TAIActionTargetDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10681f90
 {
 
@@ -75,7 +75,7 @@ bool TAIActionTargetDisturbance::ValidateContextPreconditions(TAI* pAI, TAIWorld
 
 
 
-
+// Makes the most alarming disturbance the AI's target, unless it is the target already.
 void TAIActionTargetDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10681fd0
 {
 
@@ -114,8 +114,8 @@ void TAIActionTargetDisturbance::ActivateAction(TAI* pAI, TAIWorldState& worldSt
 
 
 
-
-
+// Returns the most alarming disturbance that the AI remembers, or null if there is none or its confidence has
+// dropped to 0.
 TAIWMFact* TAIActionTargetDisturbance::FindValidTarget(TAI* pAI) // FUNCTION: SHH 0x10682060
 {
 
@@ -146,8 +146,8 @@ TAIWMFact* TAIActionTargetDisturbance::FindValidTarget(TAI* pAI) // FUNCTION: SH
 
 
 
-
-
+// Makes the disturbance the AI's target and notes in its world state that there is one. If the source is
+// someone to attack, the first threat of all is recorded with its time and reported as an event.
 void TAIActionTargetDisturbance::TargetDisturbance(TAI* pAI, TAIWMFact* pFact) // FUNCTION: SHH 0x106820d0
 {
 	if (!pAI)
@@ -207,8 +207,8 @@ void TAIActionTargetDisturbance::TargetDisturbance(TAI* pAI, TAIWMFact* pFact) /
 
 
 
-
-
+// Keeps the disturbance as the target while its source is alive, the AI still remembers it with some
+// confidence, and nobody in its squad has recently seen an enemy.
 bool TAIActionTargetDisturbance::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10682270
 {
 

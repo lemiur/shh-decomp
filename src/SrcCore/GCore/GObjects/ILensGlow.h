@@ -6,7 +6,7 @@
 struct TScriptDef;
 struct TInstRenderData;
 struct TGTickParams;
-
+// A lens glow with its own texture and position, which can fade with distance and be pulled to the camera.
 struct TGlow : public TLens_GlowElement
 {
 	TString m_strTexture;
@@ -29,22 +29,22 @@ struct TGlow : public TLens_GlowElement
 
 
 
-
+// Starts at the world origin with no texture and no distance fade or pull.
 inline TGlow::TGlow() // FUNCTION: SHH 0x1073aa00
 	: m_fFadeDistance(0.0f), m_fPullDistance(0.0f), m_fFadeDistanceSq(0.0f), m_vPosition(0.0f, 0.0f, 0.0f)
 {
 }
-
+// Returns the world position of the glow.
 inline const TVector& TGlow::GetPosition()
 {
 	return m_vPosition;
 }
-
+// Returns the glow texture, which is empty until Init() has loaded it.
 inline TResource<TRndTexture>& TGlow::GetTexture()
 {
 	return m_hndTexture;
 }
-
+// Level object that draws one glow, or a row of glows along its forward axis.
 struct ILensGlow : public IEntity
 {
 
@@ -87,7 +87,7 @@ public:
 
 
 
-
+	// Returns true when the glows change along the row towards a separate end size and end alpha.
 	virtual bool HasEndValues() { return m_bEndValues; } // FUNCTION: SHH 0x1073abf0
 	virtual float GetEndSize() { return m_fEndSize; } // FUNCTION: SHH 0x1073ac10
 	virtual float GetEndAlpha() { return m_fEndAlpha; } // FUNCTION: SHH 0x1073ac30

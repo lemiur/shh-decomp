@@ -92,8 +92,8 @@ INSTANCE_IMPLEMENT(ICharacterGoto, IAIHint) // FUNCTION: SHH 0x107541b0 // FUNCT
 
 
 
-
-
+// Starts as a point where facing does not matter, with no next point, arrival trigger or skip action. By
+// default characters may not attack on the way, and being attacked does not cancel the walk.
 ICharacterGoto::ICharacterGoto() // FUNCTION: SHH 0x10754230 // Array construction and member-initialization unwind states await matching.
 	: m_bKillOffScreen(false), m_bWaitingForKill(false)
 {
@@ -114,7 +114,7 @@ void ICharacterGoto::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x
 	controller.Serialize();
 	IAIHint::SerializeProperties(aArchive);
 }
-
+// Exposes the kill-on-arrival options, the next point, the arrival trigger and the cutscene skip action.
 void ICharacterGoto::Prop_Serialize() // FUNCTION: SHH 0x10754450
 {
 	Parent::Prop_Serialize();
@@ -127,7 +127,7 @@ void ICharacterGoto::Prop_Serialize() // FUNCTION: SHH 0x10754450
 
 	GetClassScriptDef()->Prop_AddDrp("Skip Action", reinterpret_cast<unsigned int&>(m_nSkipAction), 0, s_dSkipActionDesc, sizeof(s_dSkipActionDesc) / sizeof(s_dSkipActionDesc[0]) - 1);
 }
-
+// Draws links to the arrival trigger and the next point in the editor, and an arrow when facing matters.
 void ICharacterGoto::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10754590
 {
 	if (m_bObeyFacing)
@@ -148,7 +148,7 @@ void ICharacterGoto::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FU
 	IAIHint::SlayEd_QueryDrawInfo(dList);
 }
 
-
+// Returns the name of the icon that marks a goto point in the editor.
 const char* ICharacterGoto::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10754a00 // The sprite string referent awaits matching.
 {
 	return "CharacterGoto";
@@ -176,7 +176,7 @@ bool ICharacterGoto::Init() // FUNCTION: SHH 0x10754a10
 	}
 	return !m_dTaskCharacters.IsEmpty();
 }
-
+// Adds a character to those that are sent here on a trigger, besides the task characters. Ignores duplicates.
 void ICharacterGoto::AddFactoryCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x10754bb0
 {
 	bool bFound = false;
@@ -188,12 +188,12 @@ void ICharacterGoto::AddFactoryCharacter(ICharacter* pCharacter) // FUNCTION: SH
 	if (!bFound)
 		m_dMoreCharacters.Add(pCharacter->GetID());
 }
-
+// Returns the name of the animation sequence that is set for this point.
 TString ICharacterGoto::GetSequence() // FUNCTION: SHH 0x10754c50 // The controller's returned string awaits matching.
 {
 	return controller.GetSequence();
 }
-
+// Sends a character here, or runs the skip action, if one is set, while a cutscene is being skipped.
 void ICharacterGoto::TriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x10754c90
 {
 	if (pCharacter)
@@ -213,7 +213,7 @@ void ICharacterGoto::TriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0
 	}
 }
 
-
+// Sends the task characters and the added characters to this point and starts its tick.
 void ICharacterGoto::Trigger() // FUNCTION: SHH 0x10754d10
 {
 
@@ -228,7 +228,7 @@ void ICharacterGoto::Trigger() // FUNCTION: SHH 0x10754d10
 			TriggerCharacter(pCharacter);
 	}
 }
-
+// Notes that a character is on its way here and rearms its arrival events. Returns false if already noted.
 bool ICharacterGoto::Activate(ICharacter* pCharacter) // FUNCTION: SHH 0x10754db0
 {
 	ResetOneTimeEvents(pCharacter);
@@ -247,7 +247,7 @@ bool ICharacterGoto::Activate(ICharacter* pCharacter) // FUNCTION: SHH 0x10754db
 	return !bFound;
 }
 
-
+// Forgets that a character has arrived here before, so that its arrival trigger and actions can run again.
 void ICharacterGoto::ResetOneTimeEvents(ICharacter* pCharacter) // FUNCTION: SHH 0x10754e70
 {
 	for (int i = m_dDidTriggerWhenReachedForTheseCharacters.Length() - 1; i >= 0; --i)
@@ -262,7 +262,7 @@ void ICharacterGoto::ResetOneTimeEvents(ICharacter* pCharacter) // FUNCTION: SHH
 			m_dDidOnReachedGotoForTheseCharacters.Remove(i);
 	}
 }
-
+// Removes a character from those on their way here. Returns false if it was not one of them.
 bool ICharacterGoto::Deactivate(ICharacter* pCharacter) // FUNCTION: SHH 0x10754f50
 {
 	for (int i = 0; i < m_dMovingCharacters.Length(); ++i)
@@ -276,7 +276,7 @@ bool ICharacterGoto::Deactivate(ICharacter* pCharacter) // FUNCTION: SHH 0x10754
 	return false;
 }
 
-
+// Stops characters on their way here and ends the tick. Every second one is missed as the list shrinks.
 void ICharacterGoto::UnTrigger() // FUNCTION: SHH 0x10754fd0
 {
 	for (int i = 0; i < m_dMovingCharacters.Length(); ++i)
@@ -289,7 +289,7 @@ void ICharacterGoto::UnTrigger() // FUNCTION: SHH 0x10754fd0
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
 
-
+// Runs the skip action while a cutscene is skipped. Drops characters with an enemy if attacks cancel the task.
 void ICharacterGoto::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10755060
 {
 	if (params.elapsed == 0.0)
@@ -324,7 +324,7 @@ void ICharacterGoto::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1075506
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Returns where a skipped character is put: on the ground at this point, keeping its own rotation.
 TMatrix4 ICharacterGoto::SkipLocation(ICharacter* pCharacter) // FUNCTION: SHH 0x10755200
 {
 	ASSERTMSG(pCharacter, "Invalid Character! Do not call Skip Location. Internal Error - Tell Michel.");
@@ -341,7 +341,7 @@ TMatrix4 ICharacterGoto::SkipLocation(ICharacter* pCharacter) // FUNCTION: SHH 0
 
 	return mat;
 }
-
+// Clears the character's order to come here, makes its AI choose a new action and drops it from the list.
 void ICharacterGoto::StopMoving(ICharacter* pCharacter) // FUNCTION: SHH 0x10755370
 {
 
@@ -362,12 +362,12 @@ void ICharacterGoto::StopMoving(ICharacter* pCharacter) // FUNCTION: SHH 0x10755
 	Deactivate(pCharacter);
 }
 
-
+// Does the same as TriggerWhenReached: fires the arrival trigger. Nothing in the game calls it.
 void ICharacterGoto::Pausing(ICharacter* pCharacter) // FUNCTION: SHH 0x10755490 // The virtual TriggerWhenReached call awaits matching.
 {
 	TriggerWhenReached(pCharacter);
 }
-
+// Fires the arrival trigger, once per character until that character is sent here again.
 void ICharacterGoto::TriggerWhenReached(ICharacter* pCharacter) // FUNCTION: SHH 0x107554c0
 {
 
@@ -385,12 +385,12 @@ void ICharacterGoto::TriggerWhenReached(ICharacter* pCharacter) // FUNCTION: SHH
 	}
 }
 
-
+// Does only what every AI hint does on arrival. This point's own actions run in HandleUseComplete.
 void ICharacterGoto::HandleArrival(TAI* pAI) // FUNCTION: SHH 0x10755590 // The base arrival call awaits matching.
 {
 	IAIHint::HandleArrival(pAI);
 }
-
+// Runs the arrival actions and sends the character on to the next point, if there is one.
 void ICharacterGoto::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x107555b0
 {
 	IAIHint::HandleUseComplete(pAI);
@@ -414,9 +414,9 @@ void ICharacterGoto::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x107555b0
 
 
 
-
-
-
+// Fires the arrival trigger and, if the point is set to kill, deletes the character, once until it is sent here
+// again. With the off-screen option a character in view is only added to a waiting list that nothing reads, so
+// it stays alive.
 void ICharacterGoto::OnReachedGoto(ICharacter* pCharacter) // FUNCTION: SHH 0x10755630
 {
 	if (!pCharacter)
@@ -499,7 +499,7 @@ void ICharacterGoto::OnReachedGoto(ICharacter* pCharacter) // FUNCTION: SHH 0x10
 
 
 
-
+// Returns the first task character, or 0 if there is none.
 ICharacter* ICharacterGoto::GetPrimaryCharacter() const // FUNCTION: SHH 0x10755870 // The array access and instance-pointer expansion await matching.
 {
 	if (m_dTaskCharacters.Length() > 0)
@@ -525,7 +525,7 @@ void ICharacterGoto::OnSkip(ICharacter* pCharacter) // FUNCTION: SHH 0x107558c0
 		break;
 	}
 }
-
+// Adds a debug watch line for each character on its way here.
 bool ICharacterGoto::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10755980
 {
 	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);

@@ -32,13 +32,13 @@
 
 
 
-
+// Sets no upper limit for the stimulation, and a threshold of 0 so that any shot sets the alarm level.
 TAISensorSuppressed::TAISensorSuppressed() // FUNCTION: SHH 0x10694270
 {
 	m_fStimulationThreshold = 0.0f;
 	m_fStimulationMax = FLT_MAX;
 }
-
+// Has nothing to release beyond the members.
 TAISensorSuppressed::~TAISensorSuppressed() // FUNCTION: SHH 0x106942b0
 {
 
@@ -51,12 +51,12 @@ TAISensorSuppressed::~TAISensorSuppressed() // FUNCTION: SHH 0x106942b0
 
 
 
-
+// Does nothing: there is no suppression data to save.
 void TAISensorSuppressed::Save() // FUNCTION: SHH 0x106942d0
 {
 
 }
-
+// Does nothing: there is no suppression data to load.
 void TAISensorSuppressed::Load() // FUNCTION: SHH 0x106942e0
 {
 
@@ -69,7 +69,7 @@ void TAISensorSuppressed::Load() // FUNCTION: SHH 0x106942e0
 
 
 
-
+// Returns an unlimited range; DoComplexCheck() tests how close the bullet passed.
 float TAISensorSuppressed::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x106942f0
 {
 	return FLT_MAX;
@@ -82,8 +82,8 @@ float TAISensorSuppressed::GetSenseDistSq(float fStimRadius) // FUNCTION: SHH 0x
 
 
 
-
-
+// Makes the AI alert and lets it choose a new action when an enemy's bullet passes close by. It also chooses a
+// new target if the shooter is not its current one. Returns true if the shot was noticed.
 bool TAISensorSuppressed::StimulateSensor(TAIStimulusRecord* pStimulusRecord) // FUNCTION: SHH 0x10694310
 {
 	if (Parent::StimulateSensor(pStimulusRecord))
@@ -128,7 +128,7 @@ bool TAISensorSuppressed::StimulateSensor(TAIStimulusRecord* pStimulusRecord) //
 
 
 
-
+// Returns true if the shooter is the AI's current target; false for an unknown shooter.
 bool TAISensorSuppressed::IsSuppressorMyTarget(unsigned int hSuppressor) // FUNCTION: SHH 0x10694510
 {
 	if (hSuppressor && hSuppressor == m_pAI->GetBrain()->Get_TargetObject())
@@ -138,7 +138,7 @@ bool TAISensorSuppressed::IsSuppressorMyTarget(unsigned int hSuppressor) // FUNC
 	return false;
 
 }
-
+// Returns true if the AI should not attack the shooter, which includes cutscenes without combat.
 bool TAISensorSuppressed::IsSuppressorMyAlly(unsigned int hSuppressor) // FUNCTION: SHH 0x10694550
 {
 	if (!TAITools::ShouldAttack(m_pAI, hSuppressor, true))
@@ -156,8 +156,8 @@ bool TAISensorSuppressed::IsSuppressorMyAlly(unsigned int hSuppressor) // FUNCTI
 
 
 
-
-
+// Remembers the bullet as a danger, and gives the AI the wish to dodge. An AI without a ranged weapon also
+// wants to flee, and one that isn't using a hint wants to take cover.
 TAIWMFact* TAISensorSuppressed::CreateWorkingMemoryFact(TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x10694580
 {
 
@@ -255,7 +255,7 @@ TAIWMFact* TAISensorSuppressed::CreateWorkingMemoryFact(TAIStimulusRecord* pStim
 
 
 
-
+// Stores the shooter as the object the fact is about.
 void TAISensorSuppressed::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecord* pStimRecord) // FUNCTION: SHH 0x10694ae0
 {
 	if (!pFact || !pStimRecord)
@@ -275,8 +275,8 @@ void TAISensorSuppressed::SetFactTargetObject(TAIWMFact* pFact, TAIStimulusRecor
 
 
 
-
-
+// Collects the danger facts that should fade, but then takes every one of them off the list again. As a result
+// no danger fades through this sensor.
 void TAISensorSuppressed::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>* pFactList) // FUNCTION: SHH 0x10694b10
 {
 	if (!pFactList)
@@ -305,8 +305,8 @@ void TAISensorSuppressed::FindUnstimulatedWorkingMemoryFacts(TArray<TAIWMFact *>
 
 
 
-
-
+// Notices only shots by enemies that pass close to the AI's head or feet; the stimulus settings say how close.
+// Keeps the nearest point on the bullet's path for the danger fact.
 bool TAISensorSuppressed::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // FUNCTION: SHH 0x10694bc0
 {
 	TVector start = pRecord->m_vStimulusPos;

@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// A normal-mapped surface that blends two BRDF texture pairs per pixel, as painted in a blend map.
 struct TRndMaterial_NormalMapWithDualBRDF : public TRndMaterial
 {
 private:
@@ -32,7 +32,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_NormalMapWithDualBRDF::GetVersion() { return 1; } // FUNCTION: SHH 0x110c1e30
 
 #endif

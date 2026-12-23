@@ -18,7 +18,7 @@
 
 
 
-
+// Starts without buffers, ready to read the header of a new file.
 StdAudio::StdAudioDecoderWAV::StdAudioDecoderWAV() // FUNCTION: SHH 0x10c356e0
 {
 	m_pbInput = 0;
@@ -27,7 +27,7 @@ StdAudio::StdAudioDecoderWAV::StdAudioDecoderWAV() // FUNCTION: SHH 0x10c356e0
 	StdAudioDecoderWAV::Reset();
 
 }
-
+// Prepares the decoder for a new file: forgets the position, the open chunks and the sample format.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::Reset() // FUNCTION: SHH 0x10c35760
 {
 	m_nBytesProcessed = 0;
@@ -38,7 +38,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::Reset() // FUNCTION: SHH 0x10c3
 	memset(&m_Fmt, 0, sizeof(m_Fmt));
 	return StdAudioProcess::Reset();
 }
-
+// Frees the records of the file chunk being read and of the chunks around it.
 void StdAudio::StdAudioDecoderWAV::ReleaseChunks() // FUNCTION: SHH 0x10c357d0
 {
 	while (m_pchCurrent)
@@ -57,12 +57,12 @@ StdAudio::StdAudioDecoderWAV::~StdAudioDecoderWAV() // FUNCTION: SHH 0x10c35880
 {
 	ReleaseChunks();
 }
-
+// Reads or writes only what every audio process has; a WAV decoder has no settings of its own.
 void StdAudio::StdAudioDecoderWAV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c358e0
 {
 	StdAudioProcess::XML_Serialize(f);
 }
-
+// Works through the file's chunks until it has delivered some sound or skipped a chunk. Gives up at the end.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c35900
 {
 	SA_ERROR eResult;
@@ -180,8 +180,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::Heartbeat(const double& timeToW
 
 
 
-
-
+// Gets a pointer to exactly sizeInBytes bytes of input and moves the read position on. Fails if fewer bytes are
+// available. The caller must release the input buffer when it is done with the data.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::ForceGetInput(void** ppThingToLoad, unsigned int sizeInBytes) // FUNCTION: SHH 0x10c35b60
 {
 	if (!m_pbInput)
@@ -203,7 +203,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::ForceGetInput(void** ppThingToL
 
 
 }
-
+// Checks that the RIFF file holds WAVE data. The next thing to read is a chunk inside it.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetRIFFPayload() // FUNCTION: SHH 0x10c35be0
 {
 	unsigned long* pRiffType;
@@ -227,7 +227,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetRIFFPayload() // FUNCTION: S
 
 
 }
-
+// Reads the sample format and passes it on to the output. Accepts only format 1, uncompressed PCM.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetFmtPayload() // FUNCTION: SHH 0x10c35c60
 {
 	StdAudioPlug* pOutputPlug;
@@ -294,8 +294,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetFmtPayload() // FUNCTION: SH
 
 
 
-
-
+// Converts 8-bit, 16-bit or 32-bit float samples to float and adds them to the output, until the output buffer
+// or the chunk ends. Returns an error if the input runs dry. Any other sample size makes it loop forever.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetDataPayload(const double& timeToWork) // FUNCTION: SHH 0x10c35ea0 // MATCH-PENDING: R17, explicit heartbeat and output pointer comparisons in AcquireOutputBuffer affect only the inline budget.
 {
 	if (!m_pfOutput || !m_pbInput)
@@ -407,7 +407,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetDataPayload(const double& ti
 
 
 
-
+// Skips the rest of a chunk that the decoder has no use for. Returns an error if the input runs out first.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetJunkPayload() // FUNCTION: SHH 0x10c361b0
 {
 	if (!m_pfOutput || !m_pbInput)
@@ -448,8 +448,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetJunkPayload() // FUNCTION: S
 
 
 
-
-
+// Reads the header of the next chunk and makes that chunk the current one, inside the chunk that was current
+// before. Returns SA_ERROR_PATCH_EMPTY if there is no input, or another error if the header is incomplete.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetChunkHeader() // FUNCTION: SHH 0x10c36270
 {
 	if (!m_pbInput)
@@ -492,8 +492,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::GetChunkHeader() // FUNCTION: S
 
 
 
-
-
+// Resets the decoder when it is stopped, so that it starts again with a file header. Then leaves the event to
+// the base class.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c36390
 {
 	switch (pCurrentEvent->m_EventType)
@@ -511,7 +511,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::ProcessEvent(StdAudio::StdAudio
 
 
 }
-
+// Finds the input and output buffers. Fails unless WAV data comes in and raw float samples go out.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::Attach() // FUNCTION: SHH 0x10c363f0
 {
 	if (CountInputPlugs() != 1)
@@ -566,7 +566,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::Attach() // FUNCTION: SHH 0x10c
 
 
 
-
+// Forgets the buffers, frees the chunk records and detaches the decoder.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::Detach() // FUNCTION: SHH 0x10c365b0
 {
 	m_pbInput = 0;
@@ -576,7 +576,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::Detach() // FUNCTION: SHH 0x10c
 
 
 }
-
+// Creates the input plug and marks it as taking WAV data.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::CreatePlugs() // FUNCTION: SHH 0x10c365e0
 {
 	if (IsError(StdAudioDecoder::CreatePlugs()))
@@ -589,7 +589,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::CreatePlugs() // FUNCTION: SHH 
 	return SA_ERROR_OK;
 
 }
-
+// Adds nothing to the input buffer that the base decoder creates.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderWAV::CreatePatches() // FUNCTION: SHH 0x10c36650
 {
 	return StdAudioDecoder::CreatePatches();

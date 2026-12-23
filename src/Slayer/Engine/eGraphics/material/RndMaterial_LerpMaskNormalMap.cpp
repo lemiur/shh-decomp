@@ -30,8 +30,8 @@
 
 
 
-
-
+// Starts with white color multipliers, a specular power of 10 for both layers, and a blend that uses the full
+// range of the mask.
 TRndMaterial_LerpMaskNormalMap::TRndMaterial_LerpMaskNormalMap() // FUNCTION: SHH 0x110a3760
 {
 	m_type = RND_MATERIAL_LERPMASKNORMALMAP;
@@ -54,11 +54,11 @@ TRndMaterial_LerpMaskNormalMap::TRndMaterial_LerpMaskNormalMap() // FUNCTION: SH
 
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_LerpMaskNormalMap::~TRndMaterial_LerpMaskNormalMap() // FUNCTION: SHH 0x110a3950
 {
 }
-
+// Loads the "M_LMASKNM" shaders, with separate ones for the alpha-tested shadow and depth passes.
 void TRndMaterial_LerpMaskNormalMap::LoadShaders() // FUNCTION: SHH 0x110a3970
 {
 	LOAD_MASK_MATERIAL_SHADERS("M_LMASKNM", "M_LMASKNM_S", "M_LMASKNM_ZPP");
@@ -73,14 +73,14 @@ void TRndMaterial_LerpMaskNormalMap::LoadShaders() // FUNCTION: SHH 0x110a3970
 
 
 
-
+// Drops one reference to the masked normal map shaders and releases them with the last one.
 void TRndMaterial_LerpMaskNormalMap::UnloadShaders() // FUNCTION: SHH 0x110a47a0
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common settings, then colors, normal map strength, parallax scale and specular power for each
+// layer, and at the end the mask range that blends the layers.
 void TRndMaterial_LerpMaskNormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110a49a0
 {
 
@@ -118,9 +118,9 @@ void TRndMaterial_LerpMaskNormalMap::LoadFromArchive(TArchive& archive, bool ign
 
 
 
-
-
-
+// Sets which mask values blend the layers: the second layer starts to appear above min and is complete at min +
+// range. A range of 0 gives a hard edge at min, but if min is 0 as well, the second layer stays almost
+// invisible. A negative range counts as 0.
 void TRndMaterial_LerpMaskNormalMap::SetLerpThreshold(float min, float range) // FUNCTION: SHH 0x110a4be0
 {
 	if (range < 0.0)
@@ -137,7 +137,7 @@ void TRndMaterial_LerpMaskNormalMap::SetLerpThreshold(float min, float range) //
 			m_lerpThresholdMinRange[1] = 1.0f / 256.0f;
 	}
 }
-
+// Makes this the active material; shadow and depth passes keep the mask and second diffuse map for their alpha.
 void TRndMaterial_LerpMaskNormalMap::Enable() // FUNCTION: SHH 0x110a4cd0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -232,7 +232,7 @@ void TRndMaterial_LerpMaskNormalMap::Enable() // FUNCTION: SHH 0x110a4cd0
 
 
 
-
+// Sets the object's opaque and depth pre-pass flags to suit this material.
 void TRndMaterial_LerpMaskNormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a5360
 {
 	AttachCommonToRenderable(pRenderable);
@@ -240,11 +240,11 @@ void TRndMaterial_LerpMaskNormalMap::AttachToRenderable(TRndRenderable* pRendera
 
 
 
-
+// Does nothing; the object keeps the flags from AttachToRenderable().
 void TRndMaterial_LerpMaskNormalMap::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a5380
 {
 }
-
+// Moves the mask threshold so that no second layer shows at blend amount 0 and all of it shows at 1.
 inline void TRndMaterial_LerpMaskNormalMap::ProcessLerpVisualHint(TRndVisualHint* pHint, float* lerpValues)
 {
 	TRndVisualHint_Lerp* pLerpHint = static_cast<TRndVisualHint_Lerp*>(pHint);
@@ -273,16 +273,16 @@ inline void TRndMaterial_LerpMaskNormalMap::ProcessLerpVisualHint(TRndVisualHint
 
 
 
-
-
-
+// Applies the object's hints and returns the light counts to use. A lerp hint moves the mask threshold, so that
+// the second layer spreads over the object as its amount grows; without one, the material's own threshold is
+// used.
 inline void TRndMaterial_LerpMaskNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110a5d90
 {
 #define RND_VISUALHINT_PROCESS_LERPMASK
 #include "RndVisualHintProcess.hpp"
 #undef RND_VISUALHINT_PROCESS_LERPMASK
 }
-
+// Passes the mask threshold, moved by the object's lerp hint, to the alpha-tested shadow and depth shaders.
 inline void TRndMaterial_LerpMaskNormalMap::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a7260
 {
 	float lerpValues[2] = { m_lerpThresholdMinRange[0], m_lerpThresholdMinRange[1] };
@@ -303,8 +303,8 @@ inline void TRndMaterial_LerpMaskNormalMap::ProcessVisualHintsShadowPass(TRndRen
 	TRndDriver::SetPixelShaderConstant(LERP_THRESHOLD_REGISTER, lerpValues, 0, 1, 1);
 }
 
-
-
+// Draws an object with both masked layers in the current render pass. The blend amount is applied in the normal
+// pass and in the alpha-tested shadow and depth passes.
 void TRndMaterial_LerpMaskNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110a5390
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

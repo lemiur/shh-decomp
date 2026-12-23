@@ -86,7 +86,7 @@ struct TRndAtlasClamp : public TVector4
 	TRndAtlasClamp();
 	TRndAtlasClamp(const TRectangle& area);
 };
-
+// Tracks which blocks of a texture atlas are taken, with one bit per block and at most 32 by 32 blocks.
 struct TRndAtlasOverlay
 {
 	unsigned int m_allocFlag[32];
@@ -158,7 +158,7 @@ struct TRndProjListGroup
 	bool Demote(unsigned int index);
 	bool Add(TRndProjectorLight* pProjector, unsigned int originalIndex, unsigned int desiredIndex);
 };
-
+// Marks every block of the atlas as free.
 inline void TRndAtlasOverlay::Clear()
 {
 	for (int i = 0; i < 32; ++i)
@@ -171,8 +171,8 @@ inline void TRndAtlasOverlay::Clear()
 
 
 
-
-
+// Divides the atlas into square blocks of unitSize pixels and marks them all as free. unitSize must be a power
+// of two, and the atlas may hold at most 32 blocks in each direction.
 inline void TRndAtlasOverlay::Reset(unsigned int maxWidth, unsigned int maxHeight, unsigned int unitSize, unsigned int xoffset, unsigned int yoffset) // FUNCTION: SHH 0x11136b70
 {
 	m_minTexUnits = unitSize;
@@ -213,13 +213,13 @@ struct TRndPersonalizedProjectorGroup
 	}
 	void AddCandidate(TRndCamera* pCamera, TRndModel* pModel, float heightRatio);
 };
-
+// Appends a projector; the caller must make sure that the list has room.
 inline void TRndProjListGroup::TRndProjListLOD::TRndProjList::Add(TRndProjectorLight* pProjector)
 {
 	m_ppProjList[m_projListCnt] = pProjector;
 	++m_projListCnt;
 }
-
+// Takes the projector if this detail level has budget left; originalIndex is the level it first asked for.
 inline bool TRndProjListGroup::TRndProjListLOD::Add(TRndProjectorLight* pProjector, unsigned int originalIndex)
 {
 	if (m_budget)
@@ -230,15 +230,15 @@ inline bool TRndProjListGroup::TRndProjListLOD::Add(TRndProjectorLight* pProject
 	}
 	return false;
 }
-
+// Leaves the members uninitialized until the world and atlas areas are set.
 inline TGridData::TGridData()
 {
 }
-
+// Leaves the scale and offset uninitialized.
 inline TRndAtlasMap::TRndAtlasMap()
 {
 }
-
+// Maps an area of the 9x9 world grid to its place in the 6x6 atlas, as an offset (xy) and a scale (zw).
 inline TRndAtlasMap::TRndAtlasMap(const TRectangle& atlasWorldMap, const TRectangle& atlasTextureMap) // FUNCTION: SHH 0x11136850
 {
 #define ATLAS_WORLD_SIZE 9.0 // the names of the two sizes are not recorded
@@ -254,11 +254,11 @@ inline TRndAtlasMap::TRndAtlasMap(const TRectangle& atlasWorldMap, const TRectan
 	x += atlasTextureMap.x / ATLAS_SIZE;
 	y += yoffsetatlas / ATLAS_SIZE;
 }
-
+// Leaves the clamp limits uninitialized.
 inline TRndAtlasClamp::TRndAtlasClamp()
 {
 }
-
+// Stores the area's edges in texture coordinates, moved in by half a texel so sampling stays inside it.
 inline TRndAtlasClamp::TRndAtlasClamp(const TRectangle& area) // FUNCTION: SHH 0x11136a10
 {
 
@@ -268,12 +268,12 @@ inline TRndAtlasClamp::TRndAtlasClamp(const TRectangle& area) // FUNCTION: SHH 0
 	z = static_cast<float>(area.x + static_cast<double>(area.width)) / ATLAS_SIZE - 0.5 / s_gridResTotalWidth;
 	w = static_cast<float>(offsety + static_cast<double>(area.height)) / ATLAS_SIZE - 0.5 / s_gridResTotalHeight;
 }
-
+// Starts as an empty atlas of the given size; the arguments are those of Reset().
 inline TRndAtlasOverlay::TRndAtlasOverlay(unsigned int maxWidth, unsigned int maxHeight, unsigned int unitSize, unsigned int xoffset, unsigned int yoffset)
 {
 	Reset(maxWidth, maxHeight, unitSize, xoffset, yoffset);
 }
-
+// Marks a pixel area as taken; false if it is outside the atlas or overlaps an area already taken.
 inline bool TRndAtlasOverlay::Reserve(const unsigned int x, const unsigned int y, const unsigned int width, const unsigned int height)
 {
 	unsigned int xOffset = (x - m_xOffset) >> m_texUnitsShift;

@@ -2,7 +2,7 @@
 #include "TOnOffCycle.h"
 #include "StdRandom.h"
 #include "StdMathTrig.h"
-
+// Sets fixed times for the on and off parts and starts a cycle, which begins with "on".
 void TOnOffCycle::Init(float fOnTime, float fOffTime) // FUNCTION: SHH 0x10cadda0
 {
 	m_bRandomize = false;
@@ -10,7 +10,7 @@ void TOnOffCycle::Init(float fOnTime, float fOffTime) // FUNCTION: SHH 0x10cadda
 	m_fMinOffTime = fOffTime;
 	ResetTimers();
 }
-
+// Sets the ranges from which each new cycle picks its on and off times, and starts the first cycle.
 void TOnOffCycle::Init(float fMinOnTime, float fMaxOnTime, float fMinOffTime, float fMaxOffTime) // FUNCTION: SHH 0x10cadde0
 {
 	m_fMinOnTime = fMinOnTime;
@@ -28,7 +28,7 @@ void TOnOffCycle::Init(float fMinOnTime, float fMaxOnTime, float fMinOffTime, fl
 	}
 	ResetTimers();
 }
-
+// Starts a new cycle at the beginning of its on time, with newly picked times if they are random.
 void TOnOffCycle::ResetTimers() // FUNCTION: SHH 0x10cade70
 {
 	if (m_bRandomize)
@@ -48,13 +48,13 @@ void TOnOffCycle::ResetTimers() // FUNCTION: SHH 0x10cade70
 	m_fRampRatio = 0.0f;
 	m_eState = STATE_ON;
 }
-
+// Switches to "on" and starts a new cycle.
 void TOnOffCycle::SetOn() // FUNCTION: SHH 0x10cadf70
 {
 	ResetTimers();
 }
 
-
+// Switches to "off" at once: starts a new cycle and skips its on time.
 void TOnOffCycle::SetOff() // FUNCTION: SHH 0x10cadf90
 {
 	ResetTimers();
@@ -63,7 +63,7 @@ void TOnOffCycle::SetOff() // FUNCTION: SHH 0x10cadf90
 	m_fRemainingOffTime = m_fTotalOffTime;
 }
 
-
+// Returns whether the cycle is on or off now, updates its ratios, and then moves on by fElapsed.
 TOnOffCycle::ECYCLE_STATE TOnOffCycle::Tick(float fElapsed) // FUNCTION: SHH 0x10cadfd0
 {
 	if (m_fRemainingOffTime <= 0.0f)

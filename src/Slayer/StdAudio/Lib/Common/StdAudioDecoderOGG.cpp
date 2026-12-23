@@ -132,7 +132,7 @@ unsigned int StdAudio::StdAudioDecoderOGGCallbackRead(void* ptr, unsigned int si
 
 
 
-
+// Tells the Vorbis library that it can't move to another position in the source: it only gets a stream.
 int StdAudio::StdAudioDecoderOGGCallbackFseek(void* stream, __int64 offset, int origin) // FUNCTION: SHH 0x10c32b00
 {
 	return -1;
@@ -152,7 +152,7 @@ int StdAudio::StdAudioDecoderOGGCallbackFseek(void* stream, __int64 offset, int 
 
 
 
-
+// Reports success without closing anything; the source belongs to the player.
 int StdAudio::StdAudioDecoderOGGCallbackFclose(void* stream) // FUNCTION: SHH 0x10c32b10
 {
 	return 0;
@@ -171,14 +171,14 @@ int StdAudio::StdAudioDecoderOGGCallbackFclose(void* stream) // FUNCTION: SHH 0x
 
 
 
-
+// Always returns -1, because the position in the source is not available to the Vorbis library.
 long StdAudio::StdAudioDecoderOGGCallbackFtell(void* stream) // FUNCTION: SHH 0x10c32b20
 {
 	return -1;
 
 }
 
-
+// Starts without buffers and memory pool, ready to open a source.
 StdAudio::StdAudioDecoderOGG::StdAudioDecoderOGG() // FUNCTION: SHH 0x10c32b30
 {
 	m_pbInput = 0;
@@ -279,12 +279,12 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::CheckType() // FUNCTION: SHH 0x
 
 
 
-
+// Reads or writes only what every audio process has; an Ogg decoder has no settings of its own.
 void StdAudio::StdAudioDecoderOGG::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c32ee0
 {
 	StdAudioProcess::XML_Serialize(f);
 }
-
+// Ends one decoding step: deselects the memory pool, releases both buffers and unlocks the output.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ReleasePatches() // FUNCTION: SHH 0x10c32f00
 {
 	StdAudioPoolSet(0);
@@ -298,8 +298,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ReleasePatches() // FUNCTION: S
 }
 
 
-
-
+// Gets a memory pool for the Vorbis library, a used one if possible, and reserves the decoder's buffers in it.
+// Does nothing if the decoder has a pool. Fails if 32 pools are in use.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::AcquireMemoryPool() // FUNCTION: SHH 0x10c32f70
 {
 	if (!m_pMemoryPool)
@@ -346,8 +346,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::AcquireMemoryPool() // FUNCTION
 
 
 
-
-
+// Puts the memory pool on the list of free pools for the next decoder. The state of the Vorbis library goes
+// with it, so the source has to be opened again. Does nothing if there is no pool.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ReleaseMemoryPool() // FUNCTION: SHH 0x10c33100
 {
 	if (m_pMemoryPool)
@@ -396,7 +396,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ValidateOggVorbisOpen(unsigned 
 	}
 	return SA_ERROR_PATCH_EMPTY;
 }
-
+// Turns a Vorbis read result into an error code. Gives up on bad data, and at the end if it won't loop.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ValidateOggVorbisRead(unsigned int nBytesDecoded) // FUNCTION: SHH 0x10c333c0
 {
 	switch (nBytesDecoded)
@@ -445,7 +445,7 @@ namespace
 // Inferred name: retail and the X360 build both load this factor from the object's own constant data, not from a pooled literal.
 const float s_fInt16ToFloatVoltage = 1.0f / 32768.0f;
 }
-
+// Decodes Vorbis data and adds it to the output until that is full. Opens the source first; restarts loops.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c33520 // MATCH-PENDING: R17, one code-free statement (line 523) at X360 _d lines 541-546 (no code there; owner ruling 2026-12-11)
 {
 	unsigned int nLogicalBitstream;
@@ -860,7 +860,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Heartbeat(const double& timeToW
 
 
 
-
+// Releases the memory pool when the decoder is stopped, then leaves the event to the base class.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c34280
 {
 	switch (pCurrentEvent->m_EventType)
@@ -879,7 +879,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::ProcessEvent(StdAudio::StdAudio
 
 }
 
-
+// Finds the input and output buffers. Fails unless Ogg data comes in and raw float samples go out.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Attach() // FUNCTION: SHH 0x10c342c0
 {
 	if (CountInputPlugs() != 1)
@@ -939,7 +939,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Attach() // FUNCTION: SHH 0x10c
 
 
 
-
+// Forgets the buffers and the length, resets the decoder, which also releases its memory pool, and detaches it.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Detach() // FUNCTION: SHH 0x10c344c0
 {
 	m_pbInput = 0;
@@ -953,39 +953,39 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Detach() // FUNCTION: SHH 0x10c
 }
 
 
-
-
+// Returns the position in seconds that can be heard now, which is 0.21 seconds behind the decoder. It is
+// negative at first, and -1.21 instead of SA_TIME_UNKNOWN if nothing has been opened yet.
 double StdAudio::StdAudioDecoderOGG::GetOffset() // FUNCTION: SHH 0x10c34510
 {
 	return m_tOffset - s_fDecoderToDACLatency;
 }
 
-
+// Returns the length in seconds, estimated from the bit rate, or SA_TIME_UNKNOWN if no source was opened.
 double StdAudio::StdAudioDecoderOGG::GetLength() // FUNCTION: SHH 0x10c34530
 {
 	return m_tLength;
 }
-
+// Returns true unless the decoder is stopped; a paused decoder counts as playing.
 bool StdAudio::StdAudioDecoderOGG::IsPlaying() // FUNCTION: SHH 0x10c34550
 {
 	return StdAudioProcess::IsPlaying();
 }
-
+// Returns true if the decoder has been started, but has not received any data yet.
 bool StdAudio::StdAudioDecoderOGG::IsPrerolling() // FUNCTION: SHH 0x10c34570
 {
 	return IsPlaying() && m_nBytesProcessed == 0;
 }
-
+// Returns true if the decoder is paused.
 bool StdAudio::StdAudioDecoderOGG::IsPaused() // FUNCTION: SHH 0x10c345b0
 {
 	return m_State == SA_PROCESS_PAUSE;
 }
-
+// Returns true if the decoder is stopped; a paused decoder does not count as stopped.
 bool StdAudio::StdAudioDecoderOGG::IsStopped() // FUNCTION: SHH 0x10c345d0
 {
 	return !IsPlaying();
 }
-
+// Creates the input plug and marks it as taking Ogg data.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::CreatePlugs() // FUNCTION: SHH 0x10c34600
 {
 	if (IsError(StdAudioDecoder::CreatePlugs()))
@@ -998,7 +998,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::CreatePlugs() // FUNCTION: SHH 
 	return SA_ERROR_OK;
 
 }
-
+// Creates the same input buffer as every other decoder.
 StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::CreatePatches() // FUNCTION: SHH 0x10c34670
 {
 	return StdAudioDecoder::CreatePatches();

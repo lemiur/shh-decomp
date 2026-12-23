@@ -35,7 +35,7 @@
 
 
 
-
+// Starts without an attack opportunity.
 TAIGoalAttackOpportunity::TAIGoalAttackOpportunity() : m_pAttackOpportunity(0), m_hPrimaryTarget(0), m_hAttackObj(0) // FUNCTION: SHH 0x10685060
 {
 
@@ -47,8 +47,8 @@ TAIGoalAttackOpportunity::TAIGoalAttackOpportunity() : m_pAttackOpportunity(0), 
 
 
 
-
-
+// Relevant while the AI remembers an attack opportunity, such as an object worth destroying near the enemy. It
+// stays with the current one for as long as that still exists.
 void TAIGoalAttackOpportunity::CalculateGoalRelevance() // FUNCTION: SHH 0x106850a0
 {
 
@@ -76,7 +76,7 @@ void TAIGoalAttackOpportunity::CalculateGoalRelevance() // FUNCTION: SHH 0x10685
 
 	ClearGoalRelevance();
 }
-
+// Asks for a new plan once the opportunity is gone.
 bool TAIGoalAttackOpportunity::ReplanRequired() // FUNCTION: SHH 0x10685180
 {
 	if (!OpportunityStillExists())
@@ -95,8 +95,8 @@ bool TAIGoalAttackOpportunity::ReplanRequired() // FUNCTION: SHH 0x10685180
 
 
 
-
-
+// Remembers the current enemy. If the opportunity is an object to attack, that object becomes the AI's scripted
+// target.
 void TAIGoalAttackOpportunity::ActivateGoal() // FUNCTION: SHH 0x106851a0
 {
 	Parent::ActivateGoal();
@@ -120,7 +120,7 @@ void TAIGoalAttackOpportunity::ActivateGoal() // FUNCTION: SHH 0x106851a0
 
 
 
-
+// Clears the scripted target, so that the AI can choose its own targets again.
 void TAIGoalAttackOpportunity::DeactivateGoal() // FUNCTION: SHH 0x10685290
 {
 	Parent::DeactivateGoal();
@@ -135,7 +135,7 @@ void TAIGoalAttackOpportunity::DeactivateGoal() // FUNCTION: SHH 0x10685290
 
 
 
-
+// The goal is to use the opportunity as a hint, or to destroy the object that it names.
 void TAIGoalAttackOpportunity::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x106852c0
 {
 	if (m_pAttackOpportunity)
@@ -155,7 +155,7 @@ void TAIGoalAttackOpportunity::SetWSSatisfaction(TAIWorldState& worldState) // F
 
 
 
-
+// Reached when the enemy or the object is dead, or when the AI has finished using the opportunity as a hint.
 bool TAIGoalAttackOpportunity::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x106853d0
 {
 
@@ -192,7 +192,7 @@ bool TAIGoalAttackOpportunity::IsWSSatisfied(TAIWorldState& worldState) // FUNCT
 
 
 
-
+// Returns the first attack opportunity in the AI's memory, or NULL. Despite the name, it does not compare them.
 IAttackOpportunity* TAIGoalAttackOpportunity::FindBestAttackOpportunity() // FUNCTION: SHH 0x106854e0
 {
 	TAIWMFact factQuery;
@@ -217,7 +217,7 @@ IAttackOpportunity* TAIGoalAttackOpportunity::FindBestAttackOpportunity() // FUN
 
 
 
-
+// Returns true while the AI still remembers the chosen attack opportunity.
 bool TAIGoalAttackOpportunity::OpportunityStillExists() // FUNCTION: SHH 0x106855e0
 {
 	if (m_pAttackOpportunity)

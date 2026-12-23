@@ -12,7 +12,7 @@
 
 
 
-
+// Computes the average of the corners of a polygon. nside must not be 0.
 void getPolyCenter(TVectorP* pos, unsigned int nside, TVector& center) // FUNCTION: SHH 0x10092e30
 {
 	center.Zero();
@@ -30,7 +30,7 @@ void getPolyCenter(TVectorP* pos, unsigned int nside, TVector& center) // FUNCTI
 
 }
 
-
+// Computes the average of the four corners of a quad.
 void TQuadTree::GetQuadCenter(TVector* pos, TVector& center) // FUNCTION: SHH 0x10093110
 {
 	center.x = (pos[0].x + pos[1].x + pos[2].x + pos[3].x) * 0.25f;
@@ -38,7 +38,7 @@ void TQuadTree::GetQuadCenter(TVector* pos, TVector& center) // FUNCTION: SHH 0x
 	center.z = (pos[0].z + pos[1].z + pos[2].z + pos[3].z) * 0.25f;
 }
 
-
+// Returns the leaf whose box contains the point, with a tolerance of 0.001, or null if there is none.
 TQuadTree* TQuadTree::IsPointIn(TQuadTree* node, TVector& v) // FUNCTION: SHH 0x10093200
 {
 	if (node->m_Type != LEAF_NODE)
@@ -113,9 +113,9 @@ TQuadTree* TQuadTree::IsPointIn(TQuadTree* node, TVector& v) // FUNCTION: SHH 0x
 
 
 
-
-
-
+// Builds a quadtree over a list of polygons with numLevel levels, which must be at least 2. The low bits of
+// each polygon's first vertex hold its number of corners. A polygon goes to the leaf that contains its center,
+// which stores the index of its first vertex. The caller owns the tree.
 TQuadTree* TQuadTree::CreateFromList(TVectorP* pos, unsigned int numVerts, unsigned int numFaces, unsigned int numLevel) // FUNCTION: SHH 0x100945c0
 {
 	TVector center;

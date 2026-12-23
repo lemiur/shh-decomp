@@ -29,7 +29,7 @@ void TSystemsManagerData::InitSystemManager() // FUNCTION: SHH 0x101076e0
 	++m_nRefCount;
 
 }
-
+// Shuts the systems down in reverse order of their start, once the last user has called this.
 void TSystemsManagerData::DeinitSystemManager() // FUNCTION: SHH 0x101077c0
 {
 	--m_nRefCount;
@@ -69,7 +69,7 @@ void TSystemsManagerData::DeinitSystemManager() // FUNCTION: SHH 0x101077c0
 
 
 
-
+// Appends the item to the linked list, whose order decides the order of initialization.
 inline void TSystemsManagerData::AddItem(TSystemsManagerItemBase* pItemBase)
 {
 	if (m_pLast)
@@ -83,7 +83,7 @@ inline void TSystemsManagerData::AddItem(TSystemsManagerItemBase* pItemBase)
 		m_pLast = pItemBase;
 	}
 }
-
+// Starts a system that isn't running yet, but first the system that it depends on.
 void TSystemsManagerData::InitItem(TSystemsManagerItemBase* pItemBase) // FUNCTION: SHH 0x10107740
 {
 	if (pItemBase->m_nInitIndex == -1)
@@ -124,7 +124,7 @@ void TSystemsManagerData::InitItem(TSystemsManagerItemBase* pItemBase) // FUNCTI
 
 
 
-
+// Shuts a system down, but only if it is the one that was started last. Otherwise it does nothing.
 inline void TSystemsManagerData::DeinitItem(TSystemsManagerItemBase* pItemBase)
 {
 	if (pItemBase->m_nInitIndex == m_nInitCount - 1)
@@ -134,13 +134,13 @@ inline void TSystemsManagerData::DeinitItem(TSystemsManagerItemBase* pItemBase)
 		pItemBase->SystemDeinit();
 	}
 }
-
+// Registers the item with the layer it belongs to. It is started later, by InitSystemManager().
 TSystemsManagerItemBase::TSystemsManagerItemBase(ESystemManagerType eSystemManagerType)
 	: m_eSystemManagerType(eSystemManagerType), m_pNext(0), m_nInitIndex(-1) // FUNCTION: SHH 0x10107390
 {
 	TSystemsManager::AddItem(this);
 }
-
+// RemoveItem() does nothing, so the list still points to the item after this.
 TSystemsManagerItemBase::~TSystemsManagerItemBase() // FUNCTION: SHH 0x101073e0
 {
 	TSystemsManager::RemoveItem(this);
@@ -149,8 +149,8 @@ TSystemsManagerItemBase::~TSystemsManagerItemBase() // FUNCTION: SHH 0x101073e0
 
 
 
-
-
+// Starts all systems of every layer from Standard up to the given one. The calls are counted per layer, and
+// only the first one starts anything.
 void TSystemsManager::InitSystemManager(ESystemManagerType eSystemManagerType) // FUNCTION: SHH 0x10107400
 {
 	for (int i = esmtBegin; i <= eSystemManagerType; ++i)
@@ -158,7 +158,7 @@ void TSystemsManager::InitSystemManager(ESystemManagerType eSystemManagerType) /
 		GetSystemsManagerData((ESystemManagerType)i).InitSystemManager();
 	}
 }
-
+// Gives up one use of every layer from the given one down to Standard; the last use shuts a layer down.
 void TSystemsManager::DeinitSystemManager(ESystemManagerType eSystemManagerType) // FUNCTION: SHH 0x10107440
 {
 	for (int i = eSystemManagerType; i >= esmtBegin; --i)
@@ -166,28 +166,28 @@ void TSystemsManager::DeinitSystemManager(ESystemManagerType eSystemManagerType)
 		GetSystemsManagerData((ESystemManagerType)i).DeinitSystemManager();
 	}
 }
-
+// Starts a single system, along with the systems that it depends on.
 void TSystemsManager::InitItem(TSystemsManagerItemBase* pItemBase) // FUNCTION: SHH 0x10107480
 {
 	GetSystemsManagerData(pItemBase->m_eSystemManagerType).InitItem(pItemBase);
 }
-
+// Shuts down a single system, provided that it was the last one started in its layer.
 void TSystemsManager::DeinitItem(TSystemsManagerItemBase* pItemBase) // FUNCTION: SHH 0x101074b0
 {
 	GetSystemsManagerData(pItemBase->m_eSystemManagerType).DeinitItem(pItemBase);
 }
-
+// Adds the item to the list of its layer.
 void TSystemsManager::AddItem(TSystemsManagerItemBase* pThis) // FUNCTION: SHH 0x10107510
 {
 	GetSystemsManagerData(pThis->m_eSystemManagerType).AddItem(pThis);
 }
-
+// Has no effect: the list function that it calls is empty.
 void TSystemsManager::RemoveItem(TSystemsManagerItemBase* pThis) // FUNCTION: SHH 0x10107560
 {
 	GetSystemsManagerData(pThis->m_eSystemManagerType).RemoveItem(pThis);
 }
 
-
+// Returns the list and the counters of a layer, which are created on first use.
 TSystemsManagerData& TSystemsManager::GetSystemsManagerData(ESystemManagerType eSystemManagerType) // FUNCTION: SHH 0x10107580
 {
 	static TSystemsManagerData aSystemsManagerData[esmtTotal];

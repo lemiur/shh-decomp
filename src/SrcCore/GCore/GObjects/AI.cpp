@@ -83,8 +83,8 @@
 
 
 
-
-
+// Starts without a character, with no managers created and with all senses on. Initialize() does the real
+// setup.
 TAI::TAI() // FUNCTION: SHH 0x105d0890
 : m_bHandledDeath(false)
 , m_pAttributes(0)
@@ -121,7 +121,7 @@ TAI::TAI() // FUNCTION: SHH 0x105d0890
 , m_pSpecialLaunchTarget(0)
 {
 }
-
+// Destroys the managers and lets go of the character.
 TAI::~TAI() // FUNCTION: SHH 0x105d0b20
 {
 	DestroyObjects();
@@ -131,8 +131,8 @@ TAI::~TAI() // FUNCTION: SHH 0x105d0b20
 
 
 
-
-
+// Connects the AI to its character, creates its managers and sets the facts it plans with to their start
+// values. A ghosted character is registered with the AI manager later, in Event_UnGhost(). Always returns true.
 bool TAI::Initialize(ICharacter* pCharacter) // FUNCTION: SHH 0x105d0c60
 {
 	ASSERTMSG(pCharacter, "No Character defined for AI.");
@@ -183,7 +183,7 @@ bool TAI::Initialize(ICharacter* pCharacter) // FUNCTION: SHH 0x105d0c60
 	UpdateOrientationPlane();
 	return true;
 }
-
+// Returns what blocks this character: the scene, player-only or AI-only blockers and, if asked, objects.
 unsigned int TAI::GetCollisionFlags(bool bIncludeObjects) const // FUNCTION: SHH 0x105d10c0
 {
 	unsigned int flags = 1 << PHYSICS_CLASS_SCENE;
@@ -230,8 +230,8 @@ unsigned int TAI::GetCollisionFlags(bool bIncludeObjects) const // FUNCTION: SHH
 
 
 
-
-
+// Updates counters, dodges and the check for a scripted goto task, then lets the AI think. The thinking part is
+// left out while a player controls the character, so those characters still get dodges and counters.
 void TAI::Tick(float deltaTime) // FUNCTION: SHH 0x105d1120
 {
 	if (!m_pCharacter)
@@ -263,7 +263,7 @@ void TAI::Tick(float deltaTime) // FUNCTION: SHH 0x105d1120
 	}
 	m_elapsed = 0.0f;
 }
-
+// Turns this character's AI on or off and lets go of all controls.
 void TAI::Enable(bool bEnabled) // FUNCTION: SHH 0x105d1310
 {
 	m_bDisabled = !bEnabled;
@@ -272,9 +272,9 @@ void TAI::Enable(bool bEnabled) // FUNCTION: SHH 0x105d1310
 
 
 
-
-
-
+// Returns whether the character can walk to target in a straight line over the navigation mesh. A positive
+// clampMax rejects targets farther away than that. pOptionalSource only affects this distance check, and
+// bWalkTo is ignored.
 bool TAI::IsWalkable(const TVector& target, const TVector* pOptionalSource, bool bWalkTo, float clampMax) // FUNCTION: SHH 0x105d1340
 {
 	ASSERTMSG((target).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", (target).x, (target).y, (target).z, __LINE__, __FILE__));
@@ -313,7 +313,7 @@ bool TAI::IsWalkable(const TVector& target, const TVector* pOptionalSource, bool
 
 
 
-
+// Gets the attack data of an animation sequence. Returns false if there is no sequence or no data for it.
 bool TAI::GetInfo(const scripting::TSequence* pSequence, TAttackInfo& info) // FUNCTION: SHH 0x105d16c0
 {
 	return m_pCharacter->GetInfo(pSequence, info);
@@ -330,7 +330,7 @@ bool TAI::GetInfo(const scripting::TSequence* pSequence, TAttackInfo& info) // F
 
 
 
-
+// Returns true while the character plays a blocking animation and the AI also means to block.
 bool TAI::Blocking() const // FUNCTION: SHH 0x105d16f0
 {
 	if (m_pCharacter->pState->IsCurCategory(_sqcat_block) && GetBrain()->Get_IsBlocking())
@@ -341,7 +341,7 @@ bool TAI::Blocking() const // FUNCTION: SHH 0x105d16f0
 	return false;
 }
 
-
+// Returns whether a sequence is on the override list. If so, chance receives its chance of being used.
 bool TAI::IsOverriddenSequence(const char* sequence, float* chance) // FUNCTION: SHH 0x105d1750
 {
 	for (int i = 0; i < overrideSequences.Length(); ++i)
@@ -361,8 +361,8 @@ bool TAI::IsOverriddenSequence(const char* sequence, float* chance) // FUNCTION:
 
 
 
-
-
+// Returns true if this character should attack pTarget. The character itself is never a target. bIgnoreState
+// has no effect.
 bool TAI::Targets(const ICharacter* pTarget, bool bIgnoreState) const // FUNCTION: SHH 0x105d17e0
 {
 	if (!pTarget)
@@ -380,16 +380,16 @@ bool TAI::Targets(const ICharacter* pTarget, bool bIgnoreState) const // FUNCTIO
 
 
 
-
+// Returns true while the character carries out a scripted goto task, no matter which goto point is asked about.
 bool TAI::ExecutingGoto(IObject* pGotoPt) const // FUNCTION: SHH 0x105d1830
 {
 	return m_bExecutingGoto;
 }
 
 
-
-
-
+// Called for an attack that this character may counter: bActivate opens the chance, false closes it again. A
+// character under player control always gets the chance. The AI rolls against the override chance or else the
+// chance in its counter rule. Returns true if a chance was opened.
 bool TAI::OfferCounter(ICharacter* pFromCharacter, const char* key, bool bActivate, int coolDownTicks, float chanceToCounterOverride) // FUNCTION: SHH 0x105d1850
 {
 	bool bAccepted = false;
@@ -456,8 +456,8 @@ bool TAI::OfferCounter(ICharacter* pFromCharacter, const char* key, bool bActiva
 
 
 
-
-
+// Closes the chance to counter once the attacker is gone, or has left the attack animation and the cooldown has
+// run out.
 void TAI::UpdateCounterStatus(float deltaTime) // FUNCTION: SHH 0x105d1ad0
 {
 	if (m_counterCharacterID)
@@ -487,7 +487,7 @@ void TAI::UpdateCounterStatus(float deltaTime) // FUNCTION: SHH 0x105d1ad0
 
 
 
-
+// Forgets the attacker and all open chances to counter.
 void TAI::ClearCounterStatus() // FUNCTION: SHH 0x105d1b60
 {
 	m_counterCharacterID = 0;
@@ -496,9 +496,9 @@ void TAI::ClearCounterStatus() // FUNCTION: SHH 0x105d1b60
 }
 
 
-
-
-
+// Called for an attack that this character may dodge: opens (bActivate) or closes one stage of the dodge
+// window. The first stage collects the matching entries of the dodge tables. Offers from a second attacker are
+// ignored. Always returns false.
 bool TAI::OfferDodge(ICharacter* pFromCharacter, const char* key, bool bActivate, int index) // FUNCTION: SHH 0x105d1ba0
 {
 	ASSERT(pFromCharacter);
@@ -543,7 +543,7 @@ bool TAI::OfferDodge(ICharacter* pFromCharacter, const char* key, bool bActivate
 		ClearDodgeStatus();
 	return false;
 }
-
+// Forgets the attacker, the open stages and the possible dodges.
 void TAI::ClearDodgeStatus() // FUNCTION: SHH 0x105d1e60
 {
 	m_dodgeCharacterID = 0;
@@ -555,9 +555,9 @@ void TAI::ClearDodgeStatus() // FUNCTION: SHH 0x105d1e60
 
 
 
-
-
-
+// Lets an AI character try the possible dodges for this stage, each with its own chance. A chosen entry runs
+// its script or plays its dodge animation. Later entries are still tried after a success, and a chance of 0
+// still succeeds one time in 100. Fully committed characters don't dodge.
 void TAI::AttemptAIDodge(int index) // FUNCTION: SHH 0x105d1eb0
 {
 	ASSERTMSG(index > -1, "Somehow we're dodging off an invalid index. See Graeme.");
@@ -597,7 +597,7 @@ void TAI::AttemptAIDodge(int index) // FUNCTION: SHH 0x105d1eb0
 
 
 
-
+// Collects the entries for an attack type from all dodge tables of the character, highest priority first.
 void TAI::GenerateDodgeList(TArray<TDodgeEntry*>& dEntries, const TIDString& key) // FUNCTION: SHH 0x105d21b0
 {
 	for (int t = 0; t < m_pCharacter->m_script->m_dodgeTable.Length(); ++t)
@@ -631,9 +631,9 @@ void TAI::GenerateDodgeList(TArray<TDodgeEntry*>& dEntries, const TIDString& key
 
 
 
-
-
-
+// Checks whether a dodge entry fits the situation: the attacker's distance, the angle at which it stands, its
+// script name and the item this character holds. The weapon "!" fits any item. Without a held item, the weapon
+// is not checked.
 bool TAI::ValidateDodgeEntry(TDodgeEntry* pEntry) // FUNCTION: SHH 0x105d2450
 {
 	ASSERT(pEntry);
@@ -703,8 +703,8 @@ bool TAI::ValidateDodgeEntry(TDodgeEntry* pEntry) // FUNCTION: SHH 0x105d2450
 
 
 
-
-
+// Ends the dodge window once the attacker's animation has changed. While it is open, AI characters try to dodge
+// on their own. For a character under player control, the scripts of all entries that fit are run.
 void TAI::TickDodgeScripts() // FUNCTION: SHH 0x105d2d50
 {
 	if (m_pEnemySrcSequence)
@@ -746,8 +746,8 @@ void TAI::TickDodgeScripts() // FUNCTION: SHH 0x105d2d50
 
 
 
-
-
+// Plays the dodge animation of the entry whose script is running, and the attacker's matching animation if the
+// entry names one. Uses up the open dodge window.
 void TAI::AcceptCurrentDodge() // FUNCTION: SHH 0x105d2ef0
 {
 	ASSERTMSG(m_dDefensePending > -1, "Somehow we're dodging off an invalid index. See Graeme.");
@@ -786,7 +786,7 @@ void TAI::AcceptCurrentDodge() // FUNCTION: SHH 0x105d2ef0
 		}
 	}
 }
-
+// Scales an accuracy value by the accuracy attribute of this character's AI.
 void TAI::ModifyAccuracy(float& accuracy) // FUNCTION: SHH 0x105d3240
 {
 	accuracy *= m_pCharacter->GetAI()->GetAttributes()->Get_Accuracy();
@@ -804,14 +804,14 @@ void TAI::ModifyAccuracy(float& accuracy) // FUNCTION: SHH 0x105d3240
 
 
 
-
+// Returns whether the AI is holding down a command button.
 bool TAI::IsButton(int button) const // FUNCTION: SHH 0x105d32a0
 {
 	ASSERTMSG(button >= 0 && button < COMMAND_COUNT, "Bad button");
 	return m_buttonState[button];
 }
 
-
+// Makes the AI hold down a command button. Ignored while this AI or all AI is switched off.
 void TAI::PressButton(int button) // FUNCTION: SHH 0x105d3350
 {
 	if (m_bDisabled || TGO::AIDisabled())
@@ -829,12 +829,12 @@ void TAI::PressButton(int button) // FUNCTION: SHH 0x105d3350
 
 	m_buttonState[button] = true;
 }
-
+// Same as below, with the direction given as a vector.
 void TAI::PressMovementSecondary(const TVector& v, float speed) // FUNCTION: SHH 0x105d3450
 {
 	PressMovementSecondary(v.x, v.z, speed);
 }
-
+// Points the AI's second stick in a world direction. The speed is ignored.
 void TAI::PressMovementSecondary(float x, float z, float speed) // FUNCTION: SHH 0x105d3480
 {
 	TVector v;
@@ -851,7 +851,7 @@ void TAI::PressMovementSecondary(float x, float z, float speed) // FUNCTION: SHH
 	m_controlSecX = out.x;
 	m_controlSecZ = out.z;
 }
-
+// Sets the AI's second stick directly, relative to the character. Values are limited to -1 to 1.
 void TAI::PressStickSecondary(float x, float z) // FUNCTION: SHH 0x105d35e0
 {
 	x = MClamp(x, -1.0f, 1.0f);
@@ -863,7 +863,7 @@ void TAI::PressStickSecondary(float x, float z) // FUNCTION: SHH 0x105d35e0
 
 
 
-
+// Same as below, with the direction given as a vector. Its height is ignored.
 void TAI::PressMovement(const TVector& v, float speed) // FUNCTION: SHH 0x105d36e0
 {
 	PressMovement(v.x, v.z, speed);
@@ -871,8 +871,8 @@ void TAI::PressMovement(const TVector& v, float speed) // FUNCTION: SHH 0x105d36
 
 
 
-
-
+// Makes the AI walk in a world direction, with speed as the stick deflection. Also presses the closest of the
+// forward, backward, left and right buttons, but none for a zero direction.
 void TAI::PressMovement(float x, float z, float speed) // FUNCTION: SHH 0x105d3710
 {
 	TVector v;
@@ -927,8 +927,8 @@ void TAI::PressMovement(float x, float z, float speed) // FUNCTION: SHH 0x105d37
 
 
 
-
-
+// Sets the AI's movement stick directly, relative to the character, and presses the closest direction button. A
+// centered stick also presses backward, so don't pass 0, 0.
 void TAI::PressStick(float x, float z) // FUNCTION: SHH 0x105d39a0
 {
 	x = MClamp(x, -1.0f, 1.0f);
@@ -952,7 +952,7 @@ void TAI::PressStick(float x, float z) // FUNCTION: SHH 0x105d39a0
 	m_controlX = x;
 	m_controlZ = z;
 }
-
+// Lets go of all buttons and sticks and makes the character's current facing the intended one.
 void TAI::ClearControls() // FUNCTION: SHH 0x105d3b60
 {
 	for (int i = 0; i < COMMAND_COUNT; ++i)
@@ -966,7 +966,7 @@ void TAI::ClearControls() // FUNCTION: SHH 0x105d3b60
 	if (m_pCharacter)
 		m_pCharacter->m_intendedFacingDir = m_pCharacter->Mtx_GetWorld().rz;
 }
-
+// Registers a living character with the AI manager when it stops being ghosted, if it isn't yet.
 void TAI::Event_UnGhost() // FUNCTION: SHH 0x105d3c30
 {
 	if (!m_bRegistered && !TAITools::CharacterIsDead(m_pCharacter))
@@ -984,7 +984,7 @@ void TAI::Event_UnGhost() // FUNCTION: SHH 0x105d3c30
 
 
 
-
+// Cleans up after a deleted character as for a dead one and takes it out of the AI manager.
 void TAI::Event_Delete() // FUNCTION: SHH 0x105d3c80
 {
 	TAITools::HandleDeadAI(this, false);
@@ -994,11 +994,11 @@ void TAI::Event_Delete() // FUNCTION: SHH 0x105d3c80
 		m_bRegistered = false;
 	}
 }
-
+// The base AI has no settings to expose.
 inline void TAI::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105d64d0
 {
 }
-
+// Forgets known paths and all tasks after a teleport, and has path, plan and target chosen again.
 void TAI::Event_Teleport() // FUNCTION: SHH 0x105d3cc0
 {
 	if (GetPathKnowledgeMgr())
@@ -1020,7 +1020,7 @@ void TAI::Event_Teleport() // FUNCTION: SHH 0x105d3cc0
 		UpdateNavMeshPoly();
 	}
 }
-
+// Reports damage from an attacker as an AI stimulus and makes the next sense update happen at once.
 void TAI::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x105d3e20
 {
 	IObject* pAttacker = params.m_pAttacker;
@@ -1048,7 +1048,7 @@ void TAI::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1
 	TAIMgr::GetStimulusMgr()->RegisterStimulus(damageDesc);
 	m_fNextSenseUpdate = 0.0f;
 }
-
+// Drops the queued transition and the planned attack when a fully committed animation begins.
 void TAI::InformEnteringSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x105d3fc0
 {
 	bool bWasCommitted = m_pLastSequence ? m_pLastSequence->IsDefaultSequenceCategory(_sqcat_fullycommitted) : 0;
@@ -1061,7 +1061,7 @@ void TAI::InformEnteringSequence(const scripting::TSequence* pSequence) // FUNCT
 		GetAttackMgr()->ClearAttack();
 	}
 }
-
+// Lists the AI's state for the debug display: enemy, cinematic lock, stick values and pressed buttons.
 void TAI::DebugGetInfo(TArray<TString>& dList) // FUNCTION: SHH 0x105d40a0
 {
 	if (m_bDisabled)
@@ -1108,7 +1108,7 @@ void TAI::DebugGetInfo(TArray<TString>& dList) // FUNCTION: SHH 0x105d40a0
 	}
 	dList.Add("");
 }
-
+// Returns true if the enemy is dead, knocked down, grappled by another or reeling from another's hit.
 bool TAI::IsEnemyDown() const // FUNCTION: SHH 0x105d4870
 {
 	ICharacter* pEnemy = Enemy();
@@ -1126,12 +1126,12 @@ bool TAI::IsEnemyDown() const // FUNCTION: SHH 0x105d4870
 
 	return IsEnemySequenceCat(_sqcat_knockdown, _sqcat_knockedfacedown);
 }
-
+// Returns the character that the AI is targeting, or null.
 ICharacter* TAI::Enemy() const // FUNCTION: SHH 0x105d49a0
 {
 	return TAITools::FastCharacterCast(GetBrain()->Get_TargetObject());
 }
-
+// Returns the character that the AI targeted before the current one, or null.
 ICharacter* TAI::LastEnemy() const // FUNCTION: SHH 0x105d49d0
 {
 	return TAITools::FastCharacterCast(GetBrain()->Get_PreviousTargetObject());
@@ -1197,8 +1197,8 @@ ICharacter* TAI::LastEnemy() const // FUNCTION: SHH 0x105d49d0
 
 
 
-
-
+// Returns whether nothing blocks the straight way to target. With bCheckGround, there must also be ground
+// within reach below the target, so that the character doesn't step off a ledge.
 bool TAI::IsMoveSafe(const TVector& target, bool bCheckGround, float radiusOfCheck) const // FUNCTION: SHH 0x105d4a00
 {
 	TVector start = m_pCharacter->Mtx_GetPosition();
@@ -1243,7 +1243,7 @@ bool TAI::IsMoveSafe(const TVector& target, bool bCheckGround, float radiusOfChe
 
 
 
-
+// Returns whether the enemy's current animation belongs to one of the categories in the set.
 bool TAI::IsEnemySequenceCat(const TBitField<96>& seq) const // FUNCTION: SHH 0x105d5070
 {
 	ICharacter* pEnemy = Enemy();
@@ -1251,7 +1251,7 @@ bool TAI::IsEnemySequenceCat(const TBitField<96>& seq) const // FUNCTION: SHH 0x
 		return true;
 	return false;
 }
-
+// Returns whether the enemy's current animation belongs to a category.
 bool TAI::IsEnemySequenceCat(unsigned int seq) const // FUNCTION: SHH 0x105d50f0
 {
 	ICharacter* pEnemy = Enemy();
@@ -1259,7 +1259,7 @@ bool TAI::IsEnemySequenceCat(unsigned int seq) const // FUNCTION: SHH 0x105d50f0
 		return true;
 	return false;
 }
-
+// Returns whether the enemy's current animation belongs to either of two categories.
 bool TAI::IsEnemySequenceCat(unsigned int seq, unsigned int seq2) const // FUNCTION: SHH 0x105d5140
 {
 	ICharacter* pEnemy = Enemy();
@@ -1267,7 +1267,7 @@ bool TAI::IsEnemySequenceCat(unsigned int seq, unsigned int seq2) const // FUNCT
 		return true;
 	return false;
 }
-
+// Returns whether the enemy's current animation belongs to any of three categories.
 bool TAI::IsEnemySequenceCat(unsigned int seq, unsigned int seq2, unsigned int seq3) const // FUNCTION: SHH 0x105d51c0
 {
 	ICharacter* pEnemy = Enemy();
@@ -1275,7 +1275,7 @@ bool TAI::IsEnemySequenceCat(unsigned int seq, unsigned int seq2, unsigned int s
 		return true;
 	return false;
 }
-
+// Returns whether the enemy's current animation belongs to any of four categories.
 bool TAI::IsEnemySequenceCat(unsigned int seq, unsigned int seq2, unsigned int seq3, unsigned int seq4) const // FUNCTION: SHH 0x105d5210
 {
 	ICharacter* pEnemy = Enemy();

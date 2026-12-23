@@ -14,7 +14,7 @@ TMemoryImageAsset_Base* TMemoryImageAsset_Base::s_pAllList;
 
 
 
-
+// Starts with an empty image; the buffer is allocated when the first data is written.
 TSimpleMemoryImageManager::TSimpleMemoryImageManager() // FUNCTION: SHH 0x10f41960
 {
 	m_pBuffer = 0;
@@ -25,13 +25,13 @@ TSimpleMemoryImageManager::TSimpleMemoryImageManager() // FUNCTION: SHH 0x10f419
 	m_address.imageBegin = 0;
 }
 
-
+// Frees the image that was built.
 TSimpleMemoryImageManager::~TSimpleMemoryImageManager() // FUNCTION: SHH 0x10f419f0
 {
 	delete m_pBuffer;
 }
 
-
+// Reads a finished image into a new buffer and makes its pointers valid. The caller owns the buffer.
 void* TSimpleMemoryImageManager::ReadFile(TArchive& archive, int length) // FUNCTION: SHH 0x10f41a60
 {
 	unsigned char* pStart = new unsigned char[length];
@@ -40,7 +40,7 @@ void* TSimpleMemoryImageManager::ReadFile(TArchive& archive, int length) // FUNC
 	return pStart;
 }
 
-
+// Adds up the image's 16-bit words, each shifted left by a changing amount. An odd last byte is ignored.
 unsigned int TSimpleMemoryImageManager::GenerateChecksum(void* pStart, int length) // FUNCTION: SHH 0x10f41ac0
 {
 	unsigned short* pWords = static_cast<unsigned short*>(pStart);
@@ -62,7 +62,7 @@ unsigned int TSimpleMemoryImageManager::GenerateChecksum(void* pStart, int lengt
 	return dwCheckSum;
 }
 
-
+// Turns the image's stored offsets into real pointers, using the list of pointer positions at its end.
 void TSimpleMemoryImageManager::BufferPointerFixup(void* pStart, int length) // FUNCTION: SHH 0x10f41b30
 {
 	int nOffsets = *reinterpret_cast<int*>(static_cast<unsigned char*>(pStart) + length - sizeof(int));
@@ -74,8 +74,8 @@ void TSimpleMemoryImageManager::BufferPointerFixup(void* pStart, int length) // 
 	}
 }
 
-
-
+// Completes the image: appends the list of pointer positions and its length, which BufferPointerFixup() reads
+// after loading.
 void TSimpleMemoryImageManager::PrepareFileImage() // FUNCTION: SHH 0x10f41ba0
 {
 	MemOutput(m_dOffsetToPointer.Begin(), m_dOffsetToPointer.Length() * sizeof(int), sizeof(int));
@@ -83,7 +83,7 @@ void TSimpleMemoryImageManager::PrepareFileImage() // FUNCTION: SHH 0x10f41ba0
 	int length = m_dOffsetToPointer.Length(); MemOutput(&length, sizeof(length), sizeof(length));
 }
 
-
+// Follows a pointer in the current block: links it to the data written next, and remembers the current block.
 void TSimpleMemoryImageManager::Block_Range_Begin(void** ptr) // FUNCTION: SHH 0x10f41c00
 {
 	m_dStack.Push(m_address);
@@ -97,7 +97,7 @@ void TSimpleMemoryImageManager::Block_Range_Begin(void** ptr) // FUNCTION: SHH 0
 	m_address.imageBegin = m_length;
 }
 
-
+// Copies a block of memory into the image and makes it the current block for the pointer calls.
 void TSimpleMemoryImageManager::Block_Range_Define(void* pAddress, int len) // FUNCTION: SHH 0x10f41cb0
 {
 	m_address.addressBegin = reinterpret_cast<int>(pAddress);
@@ -106,13 +106,13 @@ void TSimpleMemoryImageManager::Block_Range_Define(void* pAddress, int len) // F
 }
 
 
-
+// Returns to the block that was current before the matching Block_Range_Begin().
 void TSimpleMemoryImageManager::Block_Range_End() // FUNCTION: SHH 0x10f41cf0
 {
 	m_address = m_dStack.Pop();
 }
 
-
+// Registers a pointer into its own block for fixing, but records where it points instead of where it is.
 void TSimpleMemoryImageManager::Entry_DefineSelfPointer(void** pAddr) // FUNCTION: SHH 0x10f41d80
 {
 	AssertValidAddress(pAddr);
@@ -122,7 +122,7 @@ void TSimpleMemoryImageManager::Entry_DefineSelfPointer(void** pAddr) // FUNCTIO
 	m_dOffsetToPointer.Add(offsetInBlock + m_address.imageBegin);
 }
 
-
+// Appends data to the image, padded to a multiple of align (a power of 2). The buffer doubles when full.
 void TSimpleMemoryImageManager::MemOutput(void* pSrc, int bytes, int align) // FUNCTION: SHH 0x10f41e10
 {
 	int alignedBytes = (bytes + align - 1) & ~(align - 1);
@@ -153,7 +153,7 @@ void TSimpleMemoryImageManager::MemOutput(void* pSrc, int bytes, int align) // F
 
 }
 
-
+// Asserts that an address lies inside the block being written.
 void TSimpleMemoryImageManager::AssertValidAddress(void* pAddr) // FUNCTION: SHH 0x10f41f20
 {
 	ASSERT((Slong)pAddr >= m_address.addressBegin && (Slong)pAddr < m_address.addressBegin + m_address.blockLen);
@@ -166,8 +166,8 @@ void TSimpleMemoryImageManager::AssertValidAddress(void* pAddr) // FUNCTION: SHH
 
 
 
-
-
+// Opens a file and loads the asset from it with the archive version of LoadStandard(). Returns 0 when the file
+// can't be opened.
 void* TMemoryImageAsset_Base::LoadStandard(const TFileName& filename) // FUNCTION: SHH 0x10f41f80
 {
 	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, filename.GetFilePath(KEEP_EXT), false);

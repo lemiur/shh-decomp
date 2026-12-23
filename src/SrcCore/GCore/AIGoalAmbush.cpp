@@ -32,12 +32,12 @@
 
 
 
-
+// Starts without an ambush.
 TAIGoalAmbush::TAIGoalAmbush() : m_pAmbushFact(0), m_eAmbushStatus(AMBUSHSTATUS_INVALID), m_eAmbushStatusActive(AMBUSHSTATUS_INVALID) // FUNCTION: SHH 0x10684af0
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalAmbush::~TAIGoalAmbush() // FUNCTION: SHH 0x10684b30
 {
 
@@ -49,8 +49,8 @@ TAIGoalAmbush::~TAIGoalAmbush() // FUNCTION: SHH 0x10684b30
 
 
 
-
-
+// Relevant while the AI is at an ambush point. It waits there until it gets an ambush order, then switches to
+// attacking.
 void TAIGoalAmbush::CalculateGoalRelevance() // FUNCTION: SHH 0x10684b50
 {
 
@@ -88,7 +88,7 @@ void TAIGoalAmbush::CalculateGoalRelevance() // FUNCTION: SHH 0x10684b50
 
 
 
-
+// Asks for a new plan when the AI switches between waiting and attacking.
 bool TAIGoalAmbush::ReplanRequired() // FUNCTION: SHH 0x10684cd0
 {
 	if (m_eAmbushStatus != m_eAmbushStatusActive)
@@ -108,14 +108,14 @@ bool TAIGoalAmbush::ReplanRequired() // FUNCTION: SHH 0x10684cd0
 
 
 
-
+// Remembers whether the plan was made for waiting or for attacking.
 void TAIGoalAmbush::ActivateGoal() // FUNCTION: SHH 0x10684cf0
 {
 	Parent::ActivateGoal();
 	m_eAmbushStatusActive = m_eAmbushStatus;
 
 }
-
+// Forgets the ambush order that the goal was based on.
 void TAIGoalAmbush::DeactivateGoal() // FUNCTION: SHH 0x10684d10
 {
 	Parent::DeactivateGoal();
@@ -130,7 +130,7 @@ void TAIGoalAmbush::DeactivateGoal() // FUNCTION: SHH 0x10684d10
 
 
 
-
+// While waiting, the goal is to stay idle; while attacking, it is to have ambushed the enemy.
 void TAIGoalAmbush::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10684d30
 {
 	switch (m_eAmbushStatus)
@@ -159,7 +159,7 @@ void TAIGoalAmbush::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SH
 
 
 
-
+// The ambush counts as done as soon as the AI's weapon has a clear view of the target.
 bool TAIGoalAmbush::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x10684da0
 {
 	if (m_pAI->GetBrain()->Get_TargetVisibleFromWeapon())
@@ -170,7 +170,7 @@ bool TAIGoalAmbush::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x
 	return false;
 
 }
-
+// Drops the ambush order once the weapon can see the target, unless the order is scripted.
 void TAIGoalAmbush::UpdateTaskStatus() // FUNCTION: SHH 0x10684de0
 {
 
@@ -180,13 +180,13 @@ void TAIGoalAmbush::UpdateTaskStatus() // FUNCTION: SHH 0x10684de0
 		ClearTasks(false);
 	}
 }
-
+// Gives up on the ambush if no plan can be made, and drops the ambush order.
 void TAIGoalAmbush::HandleBuildPlanFailure() // FUNCTION: SHH 0x10684e20
 {
 	m_fGoalRelevance = 0.0f;
 	ClearTasks(true);
 }
-
+// Makes the AI forget its ambush orders. A scripted goal only does so if bForceClear is set.
 void TAIGoalAmbush::ClearTasks(bool bForceClear) // FUNCTION: SHH 0x10684e50
 {
 

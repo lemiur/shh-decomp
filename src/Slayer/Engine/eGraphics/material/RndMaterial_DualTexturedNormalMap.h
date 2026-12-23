@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Normal-mapped material with a second diffuse texture that covers the first one according to its alpha.
 struct TRndMaterial_DualTexturedNormalMap : public TRndMaterial
 {
 private:
@@ -33,7 +33,7 @@ public:
 
 
 
-
+// Returns the version of the dual-textured material class, 1.
 inline unsigned int TRndMaterial_DualTexturedNormalMap::GetVersion() { return 1; } // FUNCTION: SHH 0x1108e140
 
 #endif

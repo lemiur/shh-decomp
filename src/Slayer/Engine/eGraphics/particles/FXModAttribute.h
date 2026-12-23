@@ -9,7 +9,7 @@ struct TVector;
 struct TVector2;
 struct TRGB;
 struct TRGBA;
-
+// Timing of one modulator, packed in 16 bits: duration in the low 13 bits, loop mode in the top 3.
 struct TFXModBehavior
 {
 private:
@@ -25,7 +25,7 @@ public:
 	unsigned short& GetBehavior() { return m_aBehavior; }
 	void FixLeftover() { if (m_aBehavior == 0xFFFF) m_aBehavior = 0; }
 };
-
+// Links an attribute to one modulator, with its blend mode and timing. The effect's age is shared and static.
 struct TFXModMapper : public TRefLinkBase
 {
 private:
@@ -44,7 +44,7 @@ public:
 	static float GetModNormalizedAge() { return sm_fNormalizedAge; }
 
 };
-
+// A value range driven by up to three modulators. Without modulators the result is the maximum.
 struct TFXModAttribute : public TMinMax
 {
 private:
@@ -83,7 +83,7 @@ protected:
 	float ComputeResult(int nCount) const;
 
 };
-
+// Three modulated values for a vector such as an offset, rotation or scale.
 struct TFXModVectorAttribute
 {
 	TFXModAttribute x;
@@ -91,7 +91,7 @@ struct TFXModVectorAttribute
 	TFXModAttribute z;
 	TFXModVectorAttribute() {} // FUNCTION: SHH 0x11013b80
 	TFXModVectorAttribute(float, float, float);
-
+	// Nothing to release beyond the three components.
 	~TFXModVectorAttribute() {} // FUNCTION: SHH 0x11013c00
 	void Set(float, float, float);
 	void Set(const TVector&);
@@ -101,7 +101,7 @@ struct TFXModVectorAttribute
 
 
 };
-
+// Three modulated values for a colour without alpha.
 struct TFXModRGBAttribute
 {
 	TFXModAttribute r;
@@ -109,7 +109,7 @@ struct TFXModRGBAttribute
 	TFXModAttribute b;
 	TFXModRGBAttribute() {} // FUNCTION: SHH 0x11013c10
 	TFXModRGBAttribute(float, float, float);
-
+	// Nothing to release beyond the three colour channels.
 	~TFXModRGBAttribute() {} // FUNCTION: SHH 0x11013c90
 	void Result(TRGB& aColor);
 	void Result(TRGBA& aColor);
@@ -117,7 +117,7 @@ struct TFXModRGBAttribute
 
 
 };
-
+// Two modulated values for texture coordinates, used for texture scrolling.
 struct TFXModTexUVAttribute
 {
 	TFXModAttribute u;
@@ -137,7 +137,7 @@ TArchive& operator<<(TArchive& aArchive, TFXModAttribute& aAttribute);
 TArchive& operator<<(TArchive& aArchive, TFXModVectorAttribute& aAttribute);
 TArchive& operator<<(TArchive& aArchive, TFXModRGBAttribute& aAttribute);
 TArchive& operator<<(TArchive& aArchive, TFXModTexUVAttribute& aAttribute);
-
+// Four modulated values for a colour with alpha.
 struct TFXModRGBAAttribute
 {
 	TFXModAttribute a;
@@ -158,12 +158,12 @@ struct TFXModRGBAAttribute
 };
 
 TArchive& operator<<(TArchive& aArchive, TFXModRGBAAttribute& V);
-
+// Sets the shared age, as a fraction of the lifetime, that the next attribute evaluations use.
 inline void TFXModMapper::SetModNormalizedAge(float fNormalizedAge)
 {
 	sm_fNormalizedAge = fNormalizedAge;
 }
-
+// Starts with fixed U and V maximums and no modulators.
 inline TFXModTexUVAttribute::TFXModTexUVAttribute(float fU, float fV)
 	: u(fU), v(fV)
 {

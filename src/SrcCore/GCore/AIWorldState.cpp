@@ -16,7 +16,7 @@
 
 
 
-
+// Returns the name of a world state property, or "OutOfRange" or "InvalidKey" if the key is not usable.
 const char* const GetAIWorldStatePropertyName(EAIWorldStatePropKey eKey) // FUNCTION: SHH 0x1061f5f0
 {
 	if (eKey < WSK_INVALID || eKey >= TAITools::GetNumWorldStateProps())
@@ -49,7 +49,7 @@ const char* const GetAIWorldStatePropertyName(EAIWorldStatePropKey eKey) // FUNC
 
 
 
-
+// Creates an empty property with no key, no type and the value -1.
 TAIWorldStateProperty::TAIWorldStateProperty() // FUNCTION: SHH 0x1061f630
 	: m_eWSKey(WSK_INVALID), m_eWSType(WST_INVALID), m_hSubject(0), m_nWSValue(-1)
 {
@@ -62,7 +62,7 @@ TAIWorldStateProperty::TAIWorldStateProperty() // FUNCTION: SHH 0x1061f630
 
 
 
-
+// Copies the key, type and value. The subject is not copied.
 TAIWorldStateProperty& TAIWorldStateProperty::operator=(const TAIWorldStateProperty& otherProp) // FUNCTION: SHH 0x1061f680
 {
 
@@ -80,7 +80,7 @@ TAIWorldStateProperty& TAIWorldStateProperty::operator=(const TAIWorldStatePrope
 
 
 
-
+// Does nothing: there is no debug drawing.
 void TAIWorldStateProperty::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x1061f6c0
 {
 }
@@ -92,7 +92,7 @@ void TAIWorldStateProperty::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x1061f
 
 
 
-
+// Does nothing: no debug text is added.
 void TAIWorldStateProperty::DebugText(TString& text, TAI* pAI) const // FUNCTION: SHH 0x1061f6d0
 {
 }
@@ -109,13 +109,13 @@ void TAIWorldStateProperty::DebugText(TString& text, TAI* pAI) const // FUNCTION
 
 
 
-
+// Makes room for every world state property of the game; none of them is set at first.
 TAIWorldState::TAIWorldState() // FUNCTION: SHH 0x1061f6e0
 {
 	m_maskPropsSet.Clear();
 	m_WSProps.SetLength(TAITools::GetNumWorldStateProps(), TAIWorldStateProperty());
 }
-
+// Nothing to release beyond the members.
 TAIWorldState::~TAIWorldState() // FUNCTION: SHH 0x1061f7a0
 {
 }
@@ -127,12 +127,12 @@ TAIWorldState::~TAIWorldState() // FUNCTION: SHH 0x1061f7a0
 
 
 
-
+// Does nothing: world state is not saved.
 void TAIWorldState::Save() // FUNCTION: SHH 0x1061f800
 {
 
 }
-
+// Does nothing: world state is not loaded.
 void TAIWorldState::Load() // FUNCTION: SHH 0x1061f810
 {
 
@@ -145,7 +145,7 @@ void TAIWorldState::Load() // FUNCTION: SHH 0x1061f810
 
 
 
-
+// Stores a copy of the property under its own key and marks that key as set.
 void TAIWorldState::AddWSProp(TAIWorldStateProperty& prop) // FUNCTION: SHH 0x1061f820
 {
 	m_WSProps[prop.m_eWSKey] = prop;
@@ -158,8 +158,8 @@ void TAIWorldState::AddWSProp(TAIWorldStateProperty& prop) // FUNCTION: SHH 0x10
 
 
 
-
-
+// Stores a copy of the property under its own key; a null pointer is ignored. It also marks property 1 as set,
+// because the second argument of Set() is another bit and not a value.
 void TAIWorldState::SetWSProp(TAIWorldStateProperty* pProp) // FUNCTION: SHH 0x1061f870
 {
 	if (pProp)
@@ -168,7 +168,7 @@ void TAIWorldState::SetWSProp(TAIWorldStateProperty* pProp) // FUNCTION: SHH 0x1
 		m_maskPropsSet.Set(pProp->m_eWSKey, true); // original quirk: 2-arg Set(a, b) sets bits a and 1
 	}
 }
-
+// Stores a copy of the property under the given key, whatever key the copy came with. Ignores null.
 void TAIWorldState::SetWSProp(EAIWorldStatePropKey eKey, TAIWorldStateProperty* pProp) // FUNCTION: SHH 0x1061f8d0
 {
 
@@ -186,7 +186,7 @@ void TAIWorldState::SetWSProp(EAIWorldStatePropKey eKey, TAIWorldStateProperty* 
 
 
 
-
+// Sets a yes/no property. The hSubject argument is ignored, so the previous subject stays.
 void TAIWorldState::SetWSProp(EAIWorldStatePropKey eKey, unsigned int hSubject, EAIWorldStatePropType eType, bool bValue) // FUNCTION: SHH 0x1061f930
 {
 	m_WSProps[eKey].m_eWSKey = eKey;
@@ -204,7 +204,7 @@ void TAIWorldState::SetWSProp(EAIWorldStatePropKey eKey, unsigned int hSubject, 
 
 
 
-
+// Sets a number property for a subject. For the boolean type, any value above 0 counts as true.
 void TAIWorldState::SetWSProp(EAIWorldStatePropKey eKey, unsigned int hSubject, EAIWorldStatePropType eType, int nValue) // FUNCTION: SHH 0x1061f9b0
 {
 	m_WSProps[eKey].m_eWSKey = eKey;
@@ -227,7 +227,7 @@ void TAIWorldState::SetWSProp(EAIWorldStatePropKey eKey, unsigned int hSubject, 
 
 
 
-
+// Sets a property whose value is an object ID, for the given subject.
 void TAIWorldState::SetWSProp(EAIWorldStatePropKey eKey, unsigned int hSubject, EAIWorldStatePropType eType, unsigned int hObject) // FUNCTION: SHH 0x1061fa50
 {
 	m_WSProps[eKey].m_eWSKey = eKey;
@@ -245,7 +245,7 @@ void TAIWorldState::SetWSProp(EAIWorldStatePropKey eKey, unsigned int hSubject, 
 
 
 
-
+// Meant to clear a property, but marks it as set instead. The stored value does not change.
 void TAIWorldState::ClearWSProp(EAIWorldStatePropKey ePropKey, unsigned int hSubject) // FUNCTION: SHH 0x1061fad0
 {
 	m_maskPropsSet.Set(ePropKey); // original quirk: calls Set instead of Unset
@@ -258,7 +258,7 @@ void TAIWorldState::ClearWSProp(EAIWorldStatePropKey ePropKey, unsigned int hSub
 
 
 
-
+// Returns how many world state properties the game defines, not how many are set.
 unsigned int TAIWorldState::GetNumWSProps() const // FUNCTION: SHH 0x1061faf0
 {
 	return TAITools::GetNumWorldStateProps();
@@ -272,7 +272,7 @@ unsigned int TAIWorldState::GetNumWSProps() const // FUNCTION: SHH 0x1061faf0
 
 
 
-
+// Returns true if the property is set. The subject argument is not used.
 bool TAIWorldState::HasWSProp(EAIWorldStatePropKey eKey, unsigned int __formal) // FUNCTION: SHH 0x1061fb00
 {
 	return m_maskPropsSet.IsSet(eKey);
@@ -285,7 +285,7 @@ bool TAIWorldState::HasWSProp(EAIWorldStatePropKey eKey, unsigned int __formal) 
 
 
 
-
+// Returns the property, or null if it is not set. The subject argument is not used.
 TAIWorldStateProperty* TAIWorldState::GetWSProp(EAIWorldStatePropKey eKey, unsigned int __formal) // FUNCTION: SHH 0x1061fb20
 {
 	if (m_maskPropsSet.IsSet(eKey))
@@ -303,8 +303,8 @@ TAIWorldStateProperty* TAIWorldState::GetWSProp(EAIWorldStatePropKey eKey, unsig
 
 
 
-
-
+// Returns the property, following references while its value is the key of another property. Returns null if a
+// property on the way is not set, or if the references form a loop.
 TAIWorldStateProperty* TAIWorldState::DereferenceWSProp(EAIWorldStatePropKey eKey) // FUNCTION: SHH 0x1061fb60
 {
 
@@ -335,7 +335,7 @@ TAIWorldStateProperty* TAIWorldState::DereferenceWSProp(EAIWorldStatePropKey eKe
 
 
 
-
+// Returns the property at an index, or null if the index is too large or the property is not set.
 TAIWorldStateProperty* TAIWorldState::GetWSProp(unsigned int iProp) // FUNCTION: SHH 0x1061fc60
 {
 	if (iProp >= (unsigned int)TAITools::GetNumWorldStateProps())
@@ -360,8 +360,8 @@ TAIWorldStateProperty* TAIWorldState::GetWSProp(unsigned int iProp) // FUNCTION:
 
 
 
-
-
+// Sets the same properties as in another world state, with their keys, types and values. Properties not set
+// there become unset here. The subjects are not copied.
 void TAIWorldState::CopyWorldState(TAIWorldState& worldState) // FUNCTION: SHH 0x1061fcd0
 {
 	m_maskPropsSet.Clear();
@@ -383,8 +383,8 @@ void TAIWorldState::CopyWorldState(TAIWorldState& worldState) // FUNCTION: SHH 0
 
 
 
-
-
+// Counts the properties that differ between two world states: set in only one of them, or set in both with a
+// different value or type.
 unsigned int TAIWorldState::GetNumWorldStateDifferences(const TAIWorldState& worldStateB) // FUNCTION: SHH 0x1061fd70
 {
 	unsigned int nDifferences = 0;
@@ -424,7 +424,7 @@ unsigned int TAIWorldState::GetNumWorldStateDifferences(const TAIWorldState& wor
 
 
 
-
+// Counts the properties set here that worldStateB lacks or holds with a different value or type.
 unsigned int TAIWorldState::GetNumUnsatisfiedWorldStateProps(const TAIWorldState& worldStateB) // FUNCTION: SHH 0x1061fe70
 {
 	unsigned int nUnsatisfied = 0;
@@ -460,7 +460,7 @@ unsigned int TAIWorldState::GetNumUnsatisfiedWorldStateProps(const TAIWorldState
 
 
 
-
+// Does nothing: there is no debug drawing.
 void TAIWorldState::RenderDebug() // FUNCTION: SHH 0x1061ff60
 {
 
@@ -473,7 +473,7 @@ void TAIWorldState::RenderDebug() // FUNCTION: SHH 0x1061ff60
 
 
 
-
+// Does nothing: no debug text is added.
 void TAIWorldState::DebugText(TString& text) // FUNCTION: SHH 0x1061ff70
 {
 

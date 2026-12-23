@@ -47,7 +47,7 @@ typedef malloc_chunk* mchunkptr;
 typedef struct malloc_tree_chunk malloc_tree_chunk;
 typedef struct malloc_segment malloc_segment;
 typedef struct malloc_state malloc_state;
-
+// Header of a memory block. fd and bk link free blocks into a list; in a used block they hold caller data.
 struct malloc_chunk
 {
 	size_t prev_foot;
@@ -55,7 +55,7 @@ struct malloc_chunk
 	malloc_chunk* fd;
 	malloc_chunk* bk;
 };
-
+// Header of a large free block; these are kept in trees that are sorted by size.
 struct malloc_tree_chunk
 {
 	size_t prev_foot;
@@ -66,7 +66,7 @@ struct malloc_tree_chunk
 	malloc_tree_chunk* parent;
 	unsigned int index;
 };
-
+// A continuous piece of memory that belongs to a pool; a pool can consist of several.
 struct malloc_segment
 {
 	char* base;
@@ -74,7 +74,7 @@ struct malloc_segment
 	malloc_segment* next;
 	unsigned int sflags;
 };
-
+// The bookkeeping of one memory pool, which is stored at the start of the pool's own memory.
 struct malloc_state
 {
 	unsigned int smallmap;
@@ -93,7 +93,7 @@ struct malloc_state
 	unsigned int mflags;
 	malloc_segment seg;
 };
-
+// The settings that all pools share.
 struct malloc_params
 {
 	size_t magic;
@@ -452,14 +452,14 @@ void* s_pAudioMemoryPool = 0; // GLOBAL: SHH 0x11b7d23c
 			} \
 		} \
 	}
-
+// Returns the start of the audio heap, or 0 before the first pool was created.
 void* StdAudioGetMemoryBase(void) // FUNCTION: SHH 0x10c76fb0
 {
 	return s_pAudioMemoryPool;
 }
 
 
-
+// Returns the size of the audio heap in bytes, or 0 before the first pool was created.
 size_t StdAudioGetMemoryLength(void) // FUNCTION: SHH 0x10c76fc0
 {
 	return s_nAudioOriginalMemorySizeRequest;
@@ -2421,7 +2421,7 @@ static int audio_munmap(void* base, size_t size) // FUNCTION: SHH 0x10c77690 sta
 
 
 
-
+// Returns the segment of the pool that contains the address, or 0 if there is none.
 static malloc_segment* segment_holding(malloc_state* m, char* addr) // FUNCTION: SHH 0x10c783f0 static segment_holding
 {
 	malloc_segment* sp = &m->seg;
@@ -2434,8 +2434,8 @@ static malloc_segment* segment_holding(malloc_state* m, char* addr) // FUNCTION:
 	}
 }
 
-
-
+// Returns 1 if the record of any segment is stored inside the given segment, which then cannot simply be cut
+// off.
 static int has_segment_link(malloc_state* m, malloc_segment* ss) // FUNCTION: SHH 0x10c7adf0 static has_segment_link
 {
 	malloc_segment* sp = &m->seg;
@@ -2774,8 +2774,8 @@ static int has_segment_link(malloc_state* m, malloc_segment* ss) // FUNCTION: SH
 
 
 
-
-
+// Sets up the settings that all pools share, on the first call only: page size and granularity from Windows,
+// the default thresholds, and the check value that marks a valid pool. Always returns 0.
 static int init_mparams() // FUNCTION: SHH 0x10c771e0 static init_mparams
 {
 	if (mparams.page_size == 0)
@@ -2857,8 +2857,8 @@ static int init_mparams() // FUNCTION: SHH 0x10c771e0 static init_mparams
 
 }
 
-
-
+// Changes the trim threshold, the granularity or the mmap threshold for all pools. Returns 0 for an unknown
+// parameter, or a granularity that is smaller than a page or not a power of two.
 static int change_mparam(int param_number, int value) // FUNCTION: SHH 0x10c7c2a0 static change_mparam
 {
 	size_t val = (size_t)value;
@@ -3250,7 +3250,7 @@ static int change_mparam(int param_number, int value) // FUNCTION: SHH 0x10c7c2a
 
 
 
-
+// Prints the highest size of the pool, its current size and the number of bytes in use to stderr.
 static void internal_malloc_stats(malloc_state* m) // FUNCTION: SHH 0x10c7c060 static internal_malloc_stats
 {
 	if (!PREACTION(m))
@@ -3585,7 +3585,7 @@ static void* audio_direct_mmap(size_t size) // FUNCTION: SHH 0x10c78570 static a
 {
 	return audio_mmap(size);
 }
-
+// Meant to give a very large request its own memory. The audio heap is one block, so it hits a breakpoint.
 static void* mmap_alloc(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c78440 static mmap_alloc
 {
 	size_t mmsize = granularity_align(nb + (6 * SIZE_T_SIZE) + CHUNK_ALIGN_MASK);
@@ -3613,7 +3613,7 @@ static void* mmap_alloc(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c78440 
 	}
 	return 0;
 }
-
+// Keeps a separately allocated block if the new size fits it well. It cannot grow, so else returns 0.
 static malloc_chunk* mmap_resize(malloc_state* m, malloc_chunk* oldp, size_t nb) // FUNCTION: SHH 0x10c7b800 static mmap_resize
 {
 	size_t oldsize = chunksize(oldp);
@@ -3684,8 +3684,8 @@ static malloc_chunk* mmap_resize(malloc_state* m, malloc_chunk* oldp, size_t nb)
 
 
 
-
-
+// Makes the block the pool's top chunk: the free space at the end, which is used when no other free chunk fits.
+// Also resets the size at which the top is trimmed.
 static void init_top(malloc_state* m, malloc_chunk* p, unsigned int psize) // FUNCTION: SHH 0x10c77400 static init_top
 {
 	size_t offset = align_offset(chunk2mem(p));
@@ -3702,7 +3702,7 @@ static void init_top(malloc_state* m, malloc_chunk* p, unsigned int psize) // FU
 }
 
 
-
+// Empties the lists of small free chunks.
 static void init_bins(malloc_state* m) // FUNCTION: SHH 0x10c774b0 static init_bins
 {
 	unsigned int i;
@@ -4272,8 +4272,8 @@ static void init_bins(malloc_state* m) // FUNCTION: SHH 0x10c774b0 static init_b
 
 
 
-
-
+// Allocates nb bytes from new memory that lies directly before an existing segment, and merges the rest with
+// the first chunk of that segment if that one is free.
 static void* prepend_alloc(malloc_state* m, char* newbase, char* oldbase, // FUNCTION: SHH 0x10c78590 static prepend_alloc
 	size_t nb)
 {
@@ -4313,7 +4313,7 @@ static void* prepend_alloc(malloc_state* m, char* newbase, char* oldbase, // FUN
 
 	return chunk2mem(p);
 }
-
+// Adds a separate piece of memory as the pool's new top; what was left of the old top becomes free space.
 static void add_segment(malloc_state* m, char* tbase, size_t tsize, unsigned int mmapped) // FUNCTION: SHH 0x10c78cc0 static add_segment
 {
 
@@ -4361,7 +4361,7 @@ static void add_segment(malloc_state* m, char* tbase, size_t tsize, unsigned int
 	}
 
 }
-
+// Grows the pool when no free chunk fits. The audio heap is one fixed block, so this hits a breakpoint.
 static void* sys_alloc(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c77ca0 static sys_alloc
 {
 	char* tbase = MFAIL;
@@ -4560,7 +4560,7 @@ static void* sys_alloc(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c77ca0 s
 	MALLOC_FAILURE_ACTION;
 	return 0;
 }
-
+// Frees the extra segments that hold no used memory and returns the number of bytes freed.
 static size_t release_unused_segments(malloc_state* m) // FUNCTION: SHH 0x10c7ae40 static release_unused_segments
 {
 	size_t released = 0;
@@ -4605,7 +4605,7 @@ static size_t release_unused_segments(malloc_state* m) // FUNCTION: SHH 0x10c7ae
 	}
 	return released;
 }
-
+// Gives unused memory at the end of the pool back, except for pad bytes. Returns 1 if any was freed.
 static int sys_trim(malloc_state* m, size_t pad) // FUNCTION: SHH 0x10c7ac00 static sys_trim
 {
 	size_t released = 0;
@@ -4659,7 +4659,7 @@ static int sys_trim(malloc_state* m, size_t pad) // FUNCTION: SHH 0x10c7ac00 sta
 	}
 	return released != 0;
 }
-
+// Allocates nb bytes from the best fitting large free chunk; 0 if none fits better than dv, the preferred one.
 static void* tmalloc_large(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c791c0 static tmalloc_large
 {
 	malloc_tree_chunk* v = 0;
@@ -4745,7 +4745,7 @@ static void* tmalloc_large(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c791
 	}
 	return 0;
 }
-
+// Serves a small request from a large free chunk and keeps the rest as dv, the preferred chunk.
 static void* tmalloc_small(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c79b40 static tmalloc_small
 {
 	malloc_tree_chunk* t, *v;
@@ -4791,7 +4791,7 @@ static void* tmalloc_small(malloc_state* m, size_t nb) // FUNCTION: SHH 0x10c79b
 	CORRUPTION_ERROR_ACTION(m);
 	return 0;
 }
-
+// Resizes a block in place if possible, or else copies it to a new one. Returns 0 if that fails.
 static void* internal_realloc(malloc_state* m, void* oldmem, size_t bytes) // FUNCTION: SHH 0x10c7b510 static internal_realloc
 {
 	if (bytes >= MAX_REQUEST)
@@ -4899,8 +4899,8 @@ static void* internal_realloc(malloc_state* m, void* oldmem, size_t bytes) // FU
 
 
 
-
-
+// Allocates a block that starts at a multiple of the alignment, which is rounded up to a power of two. The
+// unused parts before and after the block go back to the pool.
 static void* internal_memalign(malloc_state* m, size_t alignment, size_t bytes) // FUNCTION: SHH 0x10c7b980 static internal_memalign
 {
 	if (alignment <= MALLOC_ALIGNMENT)
@@ -5004,9 +5004,9 @@ static void* internal_memalign(malloc_state* m, size_t alignment, size_t bytes) 
 
 
 
-
-
-
+// Allocates several elements in one step, so that they lie next to each other, and returns an array of pointers
+// to them. The array is allocated along with the elements unless the caller supplies one in chunks. opts tells
+// whether all elements have the same size and whether they are cleared.
 static void** ialloc(malloc_state* m, size_t n_elements, size_t* sizes, int opts, void** chunks) // FUNCTION: SHH 0x10c7bcd0 static ialloc
 {
 	size_t element_size;
@@ -5582,7 +5582,7 @@ static void** ialloc(malloc_state* m, size_t n_elements, size_t* sizes, int opts
 
 
 
-
+// Sets up a new pool in the given memory: its bookkeeping at the start, and the rest as free space.
 static malloc_state* init_user_mstate(char* tbase, unsigned int tsize) // FUNCTION: SHH 0x10c772b0 static init_user_mstate
 {
 	malloc_chunk* mn;
@@ -5603,7 +5603,7 @@ static malloc_state* init_user_mstate(char* tbase, unsigned int tsize) // FUNCTI
 
 
 }
-
+// Creates a pool with room for capacity bytes, or of a default size for 0. The locked flag has no effect.
 void* create_mspace(size_t capacity, int locked) // FUNCTION: SHH 0x10c76fd0
 {
 	malloc_state* m = 0;
@@ -5623,7 +5623,7 @@ void* create_mspace(size_t capacity, int locked) // FUNCTION: SHH 0x10c76fd0
 	}
 	return m;
 }
-
+// Creates a pool in memory that the caller supplies and keeps owning; returns 0 if it is too small.
 void* create_dl_mspace_with_base(void* base, size_t capacity, int locked) // FUNCTION: SHH 0x10c77500
 {
 	malloc_state* m = 0;
@@ -5638,7 +5638,7 @@ void* create_dl_mspace_with_base(void* base, size_t capacity, int locked) // FUN
 	}
 	return m;
 }
-
+// Frees the memory of the pool, unless the caller supplied it, and returns the number of bytes freed.
 size_t destroy_mspace(void* msp) // FUNCTION: SHH 0x10c775f0
 {
 	size_t freed = 0;
@@ -5661,7 +5661,7 @@ size_t destroy_mspace(void* msp) // FUNCTION: SHH 0x10c775f0
 		USAGE_ERROR_ACTION(ms, ms);
 	return freed;
 }
-
+// Allocates at least the given number of bytes from the pool, aligned to 8 bytes.
 void* dl_mspace_malloc(void* msp, size_t bytes) // FUNCTION: SHH 0x10c776b0
 {
 	malloc_state* ms = (malloc_state*)msp;
@@ -5933,8 +5933,8 @@ void* dl_mspace_malloc(void* msp, size_t bytes) // FUNCTION: SHH 0x10c776b0
 
 
 
-
-
+// Returns a block to the pool that it came from, even if msp names another one, and merges it with free
+// neighbours. A null pointer is ignored; an invalid block aborts the program.
 void dl_mspace_free(void* msp, void* mem) // FUNCTION: SHH 0x10c79fd0
 {
 	if (mem != 0)
@@ -6154,7 +6154,7 @@ error:
 
 
 
-
+// Allocates an array from the pool and clears it to zero. Returns 0 if the total size overflows.
 void* dl_mspace_calloc(void* msp, unsigned int n_elements, unsigned int elem_size) // FUNCTION: SHH 0x10c7b3f0
 {
 	void* mem;
@@ -6178,7 +6178,7 @@ void* dl_mspace_calloc(void* msp, unsigned int n_elements, unsigned int elem_siz
 
 }
 
-
+// Resizes a block, which may move it. Without an old block, allocates a new one from the given pool.
 void* dl_mspace_realloc(void* msp, void* oldmem, size_t bytes) // FUNCTION: SHH 0x10c7b490
 {
 	if (oldmem == 0)
@@ -6220,8 +6220,8 @@ void* dl_mspace_realloc(void* msp, void* oldmem, size_t bytes) // FUNCTION: SHH 
 
 
 
-
-
+// Allocates a block from the pool that starts at a multiple of the given alignment. An invalid pool aborts the
+// program.
 void* dl_mspace_memalign(void* msp, size_t alignment, size_t bytes) // FUNCTION: SHH 0x10c7b940
 {
 	malloc_state* ms = (malloc_state*)msp;
@@ -6241,8 +6241,8 @@ void* dl_mspace_memalign(void* msp, size_t alignment, size_t bytes) // FUNCTION:
 
 
 
-
-
+// Allocates several cleared elements of the same size in one step and returns an array of pointers to them. The
+// elements can be freed one by one; the array is allocated as well unless the caller supplies one in chunks.
 void** dl_mspace_independent_calloc(void* msp, size_t n_elements, size_t elem_size, void** chunks) // FUNCTION: SHH 0x10c7bc80
 {
 	size_t sz = elem_size;
@@ -6263,9 +6263,9 @@ void** dl_mspace_independent_calloc(void* msp, size_t n_elements, size_t elem_si
 
 
 
-
-
-
+// Allocates several elements of different sizes in one step, without clearing them, and returns an array of
+// pointers to them. The elements can be freed one by one; the array is allocated as well unless the caller
+// supplies one in chunks.
 void** dl_mspace_independent_comalloc(void* msp, size_t n_elements, size_t* sizes, void** chunks) // FUNCTION: SHH 0x10c7bfa0
 {
 	malloc_state* ms = (malloc_state*)msp;
@@ -6285,7 +6285,7 @@ void** dl_mspace_independent_comalloc(void* msp, size_t n_elements, size_t* size
 
 
 
-
+// Gives unused memory of the pool back, but keeps pad bytes at its end. Returns 1 if any memory was freed.
 int dl_mspace_trim(void* msp, size_t pad) // FUNCTION: SHH 0x10c7bfe0
 {
 	int result = 0;
@@ -6319,7 +6319,7 @@ int dl_mspace_trim(void* msp, size_t pad) // FUNCTION: SHH 0x10c7bfe0
 
 
 
-
+// Prints the pool's highest size, current size and bytes in use to stderr. An invalid pool aborts the program.
 void dl_mspace_malloc_stats(void* msp) // FUNCTION: SHH 0x10c7c030
 {
 	malloc_state* ms = (malloc_state*)msp;
@@ -6332,8 +6332,8 @@ void dl_mspace_malloc_stats(void* msp) // FUNCTION: SHH 0x10c7c030
 }
 
 
-
-
+// Always aborts the program: the error handler also runs for a valid pool. It was meant to return the size of
+// the memory that the pool occupies.
 unsigned int dl_mspace_footprint(void* msp) // FUNCTION: SHH 0x10c7c200
 {
 	size_t result;
@@ -6346,7 +6346,7 @@ unsigned int dl_mspace_footprint(void* msp) // FUNCTION: SHH 0x10c7c200
 
 }
 
-
+// Always aborts, even for a valid pool, although it was meant to return the pool's highest size so far.
 unsigned int dl_mspace_max_footprint(void* msp) // FUNCTION: SHH 0x10c7c240
 {
 	size_t result;
@@ -6370,8 +6370,8 @@ unsigned int dl_mspace_max_footprint(void* msp) // FUNCTION: SHH 0x10c7c240
 
 
 
-
-
+// Changes a setting that all pools share, such as M_TRIM_THRESHOLD. Returns 1 if the value was accepted, or
+// else 0.
 int dl_mspace_mallopt(int param_number, int value) // FUNCTION: SHH 0x10c7c280
 {
 	return change_mparam(param_number, value);

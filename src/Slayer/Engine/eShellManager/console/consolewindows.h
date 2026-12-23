@@ -7,7 +7,7 @@
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdString.h"
 #include "../../../StdGlobal/EGlobalConsoleInterface.h"
-
+// A window of the console overlay: frame, title and hotkey, with a debug display that draws the contents.
 struct TConsoleWindow
 {
 	friend struct TConsole; friend struct TConsoleCommandSizeWindow;
@@ -48,7 +48,7 @@ public:
 	const TString& GetDisplayName() { return m_strName; }
 	void SetDisplayName(const TString& name) { m_strName = name; }
 };
-
+// Returns extent, but at least Minimum.
 template <int Minimum>
 inline int ClampConsoleExtent(int extent)
 {
@@ -57,7 +57,7 @@ inline int ClampConsoleExtent(int extent)
 	else
 		return extent;
 }
-
+// Sets the size of the whole window, at least 100x50, and tells the display about it.
 inline void TConsoleWindow::SetExtent(int w, int h) // FUNCTION: SHH 0x10f62770
 {
 	m_vExtent.x = float(ClampConsoleExtent<100>(w));
@@ -65,7 +65,7 @@ inline void TConsoleWindow::SetExtent(int w, int h) // FUNCTION: SHH 0x10f62770
 	if (m_lpDisplay)
 		m_lpDisplay->m_vLastExtent = m_vExtent;
 }
-
+// Returns the area inside the frame and title bar, with a margin of 20 on each side.
 inline void TConsoleWindow::GetClientRect(TRectangle* lpRect)
 {
 	lpRect->x = m_vOffset.x + 1.0 + 20.0;
@@ -73,34 +73,34 @@ inline void TConsoleWindow::GetClientRect(TRectangle* lpRect)
 	lpRect->width = m_vExtent.x - 2.0 - 40.0;
 	lpRect->height = m_vExtent.y - 2.0 - 40.0 - 24.0;
 }
-
+// Moves the top left corner of the window to x, y.
 inline void TConsoleWindow::SetOffset(int x, int y)
 {
 	m_vOffset.x = x;
 	m_vOffset.y = y;
 }
-
+// Sets the style bits: 1 draws a border, 2 leaves out the background, 4 hides the whole frame.
 inline void TConsoleWindow::SetStyle(unsigned int style)
 {
 	m_ulStyle = style;
 }
-
+// Returns the position of the top left corner, in canvas units.
 inline const TVector2& TConsoleWindow::GetOffset() const
 {
 	return m_vOffset;
 }
-
+// Returns the size of the whole window, including frame and title bar.
 inline const TVector2& TConsoleWindow::GetExtent() const
 {
 	return m_vExtent;
 }
-
+// Moves and resizes the window in one call.
 inline void TConsoleWindow::ResizeWindow(int x, int y, int w, int h)
 {
 	SetOffset(x, y);
 	SetExtent(w, h);
 }
-
+// Shows or hides the window and tells its display. The window must have a display.
 inline void TConsoleWindow::SetVisible(bool fVisible)
 {
 	m_fVisible = fVisible;
@@ -113,7 +113,7 @@ inline void TConsoleWindow::SetVisible(bool fVisible)
 		m_lpDisplay->Hide();
 	}
 }
-
+// Returns true while the window is shown.
 inline bool TConsoleWindow::GetVisible()
 {
 	return m_fVisible;

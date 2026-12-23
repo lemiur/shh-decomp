@@ -36,14 +36,14 @@
 
 
 
-
+// Returns true if the game was started with the full-ammo setting.
 bool scripting::TScriptCharacter::FullAmmoCheatOn() // FUNCTION: SHH 0x105c14f0
 {
 	return IStandard->base.pIF && IStandard->base.pIF->pStaticParams->fullAmmo;
 }
 
 
-
+// Reloads the weapon in the character's hand. Does nothing with empty hands.
 void scripting::TScriptCharacter::Weapon_ReloadAmmo(bool bUnlimited) // FUNCTION: SHH 0x105c1530
 {
 
@@ -51,7 +51,7 @@ void scripting::TScriptCharacter::Weapon_ReloadAmmo(bool bUnlimited) // FUNCTION
 	if (m_owner->Inventory()->HeldItem())
 		m_owner->Inventory()->HeldItem()->Weapon_ReloadAmmo(bUnlimited);
 }
-
+// Returns true if the item in hand is a weapon that can be reloaded now.
 bool scripting::TScriptCharacter::Weapon_IsAbleToReload() // FUNCTION: SHH 0x105c15b0
 {
 
@@ -60,7 +60,7 @@ bool scripting::TScriptCharacter::Weapon_IsAbleToReload() // FUNCTION: SHH 0x105
 		return m_owner->Inventory()->HeldItem()->Weapon_IsAbleToReload();
 	return false;
 }
-
+// Returns true if the item in hand is a weapon that can make a melee attack.
 bool scripting::TScriptCharacter::Weapon_HasMeleeComponent() // FUNCTION: SHH 0x105c1630
 {
 
@@ -74,7 +74,7 @@ bool scripting::TScriptCharacter::Weapon_HasMeleeComponent() // FUNCTION: SHH 0x
 
 	return false;
 }
-
+// Returns true if the item in hand is a weapon with ammunition in its clip. Spare ammunition doesn't count.
 bool scripting::TScriptCharacter::Weapon_HasAmmo() // FUNCTION: SHH 0x105c16c0
 {
 
@@ -83,7 +83,7 @@ bool scripting::TScriptCharacter::Weapon_HasAmmo() // FUNCTION: SHH 0x105c16c0
 		return m_owner->Inventory()->HeldItem()->Weapon_HasAmmo();
 	return false;
 }
-
+// Returns true if the item in hand is a weapon that is ready to fire in its first group and mode.
 bool scripting::TScriptCharacter::Weapon_FireReady() // FUNCTION: SHH 0x105c1740
 {
 
@@ -92,7 +92,7 @@ bool scripting::TScriptCharacter::Weapon_FireReady() // FUNCTION: SHH 0x105c1740
 		return m_owner->Inventory()->HeldItem()->Weapon_FireReady(0, 0);
 	return false;
 }
-
+// Returns true if the item in hand is a weapon (IWeapon) and not just a pickup.
 bool scripting::TScriptCharacter::Weapon_IsNewWeapon() // FUNCTION: SHH 0x105c17c0
 {
 
@@ -101,7 +101,7 @@ bool scripting::TScriptCharacter::Weapon_IsNewWeapon() // FUNCTION: SHH 0x105c17
 		return rtti_cast<IWeapon>(m_owner->Inventory()->HeldItem()) != 0;
 	return false;
 }
-
+// Returns the pickup type ID of the item that this or the given character holds, or -1.
 int scripting::TScriptCharacter::Inventory_GetPickupID(int target) // FUNCTION: SHH 0x105c1830
 {
 	IPickup* pPickup = 0;
@@ -121,7 +121,7 @@ int scripting::TScriptCharacter::Inventory_GetPickupID(int target) // FUNCTION: 
 	else
 		return -1;
 }
-
+// Returns true if the item that this or the given character holds has been upgraded.
 bool scripting::TScriptCharacter::Inventory_IsHeldWeaponUpgraded(int target) // FUNCTION: SHH 0x105c18f0
 {
 	IPickup* pPickup = 0;
@@ -144,7 +144,7 @@ bool scripting::TScriptCharacter::Inventory_IsHeldWeaponUpgraded(int target) // 
 
 	return false;
 }
-
+// Returns the object ID of the item a character holds, or 0. Also accepts the ID of a character's capsules.
 int scripting::TScriptCharacter::Inventory_GetObjectIDOfPickup(int target) // FUNCTION: SHH 0x105c19b0
 {
 	IPickup* pPickup = 0;
@@ -173,7 +173,7 @@ int scripting::TScriptCharacter::Inventory_GetObjectIDOfPickup(int target) // FU
 	else
 		return 0;
 }
-
+// Fades the item in hand into view. The value is a speed, so higher is faster, and 0 shows it at once.
 void scripting::TScriptCharacter::Inventory_FadeUp(float time) // FUNCTION: SHH 0x105c1ab0
 {
 	IPickup* pHeldItem = m_owner->Inventory()->HeldItem();
@@ -185,7 +185,7 @@ void scripting::TScriptCharacter::Inventory_FadeUp(float time) // FUNCTION: SHH 
 	if (pHeldItem)
 		pHeldItem->FadeUp(time, 0);
 }
-
+// Fades the item in hand out of view. The value is a speed, so higher is faster, and 0 hides it at once.
 void scripting::TScriptCharacter::Inventory_FadeDown(float time) // FUNCTION: SHH 0x105c1b00
 {
 	IPickup* pHeldItem = m_owner->Inventory()->HeldItem();
@@ -197,7 +197,7 @@ void scripting::TScriptCharacter::Inventory_FadeDown(float time) // FUNCTION: SH
 	if (pHeldItem)
 		pHeldItem->FadeDown(time);
 }
-
+// Picks up one particular item nearby and optionally plays a dialog line. Fails while controls are locked.
 bool scripting::TScriptCharacter::Inventory_GrabPickup(int intendedPickupID, bool PlayDialog, bool UseSecondary) // FUNCTION: SHH 0x105c1b50
 {
 	if (m_scriptData->lCommandLockCount)
@@ -241,7 +241,7 @@ bool scripting::TScriptCharacter::Inventory_GrabPickup(int intendedPickupID, boo
 
 
 
-
+// Scales the attack capsule of the melee weapon in hand. Does nothing for other items.
 void scripting::TScriptCharacter::Inventory_CapsuleScale(float scaleRadius, float scaleLength) // FUNCTION: SHH 0x105c1d30
 {
 
@@ -266,7 +266,7 @@ void scripting::TScriptCharacter::Inventory_CapsuleScale(float scaleRadius, floa
 		}
 	}
 }
-
+// Starts or ends the melee attack of the weapon in hand. bAllowSelfDamage is not used.
 void scripting::TScriptCharacter::Inventory_EnableOffensive(bool enabled, bool bAllowSelfDamage) // FUNCTION: SHH 0x105c1e10
 {
 
@@ -292,7 +292,7 @@ void scripting::TScriptCharacter::Inventory_EnableOffensive(bool enabled, bool b
 	}
 
 }
-
+// Uses the item in hand. Returns false if there is none or it cannot be used.
 bool scripting::TScriptCharacter::Inventory_UseItem() // FUNCTION: SHH 0x105c1ef0
 {
 
@@ -302,7 +302,7 @@ bool scripting::TScriptCharacter::Inventory_UseItem() // FUNCTION: SHH 0x105c1ef
 
 	return false;
 }
-
+// Uses an item from the inventory, in hand or not. Returns false if it is not there or cannot be used.
 bool scripting::TScriptCharacter::Inventory_UsePackedItem(int iPickupID) // FUNCTION: SHH 0x105c1f40
 {
 
@@ -312,7 +312,7 @@ bool scripting::TScriptCharacter::Inventory_UsePackedItem(int iPickupID) // FUNC
 
 	return false;
 }
-
+// Returns true if the character holds an item that is visible and not faded out.
 bool scripting::TScriptCharacter::Inventory_Visible() // FUNCTION: SHH 0x105c1f90
 {
 	if (!m_owner->Inventory()->HeldItem())
@@ -326,7 +326,7 @@ bool scripting::TScriptCharacter::Inventory_Visible() // FUNCTION: SHH 0x105c1f9
 
 	return true;
 }
-
+// Puts an inventory item in the hand, at once or by taking it out. Returns false if it is not carried.
 bool scripting::TScriptCharacter::Inventory_EquipID(const int PickupId, bool bInstantEquip, const char* meshName, bool secondary) // FUNCTION: SHH 0x105c2060
 {
 
@@ -347,18 +347,18 @@ bool scripting::TScriptCharacter::Inventory_EquipID(const int PickupId, bool bIn
 
 	return true;
 }
-
+// Returns true if the inventory contains an item with this name.
 bool scripting::TScriptCharacter::Inventory_Contains(const char* name) // FUNCTION: SHH 0x105c2120
 {
 	return m_owner->Inventory()->FindByName(TString(name)) != 0;
 }
-
+// Returns true if the inventory contains an item with this pickup type ID.
 bool scripting::TScriptCharacter::Inventory_ContainsID(const int PickupId) // FUNCTION: SHH 0x105c21b0
 {
 	return m_owner->Inventory()->Find(PickupId, 0) != 0;
 }
 
-
+// Puts the item in hand away, whatever it is (-1) or only if it has the given type.
 void scripting::TScriptCharacter::Inventory_Pack(int pickupID, bool dropIfCannotPack) // FUNCTION: SHH 0x105c21f0
 {
 
@@ -377,7 +377,7 @@ void scripting::TScriptCharacter::Inventory_Pack(int pickupID, bool dropIfCannot
 	}
 }
 
-
+// Adds an item from the world to the inventory, unless the character already has it.
 void scripting::TScriptCharacter::Inventory_PackObject(int objectID) // FUNCTION: SHH 0x105c2330
 {
 	IPickup* pPickup = rtti_cast<IPickup>(TGO::GetObject(objectID, false));
@@ -389,7 +389,7 @@ void scripting::TScriptCharacter::Inventory_PackObject(int objectID) // FUNCTION
 		}
 	}
 }
-
+// Drops items: the one in hand (only if overrideCanDrop is set), all of them, or the given type.
 void scripting::TScriptCharacter::Inventory_Drop(bool dropAll, int pickupID, bool overrideCanDrop) // FUNCTION: SHH 0x105c23c0
 {
 
@@ -422,7 +422,7 @@ void scripting::TScriptCharacter::Inventory_Drop(bool dropAll, int pickupID, boo
 			m_owner->Inventory()->Drop(pSpecificPickup);
 	}
 }
-
+// Plays an animation on the item in hand, or on a carried item of the given type. Needs an item in hand.
 void scripting::TScriptCharacter::Inventory_PlayAnimation(const char* anim, int pickupID, float fTweenTime, int skipTicks, bool loop, float speed) // FUNCTION: SHH 0x105c24d0
 {
 	IPickup* pHeldItem = m_owner->Inventory()->HeldItem();
@@ -448,8 +448,8 @@ void scripting::TScriptCharacter::Inventory_PlayAnimation(const char* anim, int 
 
 
 
-
-
+// Moves on to the next object nearby that the character can interact with. Returns false if there are no more,
+// and then stays at the last one.
 bool scripting::TScriptCharacter::Interact_FindNextNearby() // FUNCTION: SHH 0x105c2640
 {
 
@@ -473,7 +473,7 @@ bool scripting::TScriptCharacter::Interact_FindNextNearby() // FUNCTION: SHH 0x1
 	else
 		return false;
 }
-
+// Returns the object nearby that is selected for interaction, or NULL.
 IObject* scripting::TScriptCharacter::Interact_GetObject() // FUNCTION: SHH 0x105c26b0
 {
 
@@ -492,7 +492,7 @@ IObject* scripting::TScriptCharacter::Interact_GetObject() // FUNCTION: SHH 0x10
 
 	return 0;
 }
-
+// Returns the selected interaction object if it is a pickup, else NULL.
 IPickup* scripting::TScriptCharacter::Interact_GetPickup() // FUNCTION: SHH 0x105c2740
 {
 
@@ -513,7 +513,7 @@ IPickup* scripting::TScriptCharacter::Interact_GetPickup() // FUNCTION: SHH 0x10
 
 	return 0;
 }
-
+// Returns the selected interaction object if it is an activation trigger, else NULL.
 ITriggerActivate* scripting::TScriptCharacter::Interact_GetTriggerActivate() // FUNCTION: SHH 0x105c27d0
 {
 
@@ -530,7 +530,7 @@ ITriggerActivate* scripting::TScriptCharacter::Interact_GetTriggerActivate() // 
 
 	return 0;
 }
-
+// Returns the sequence for using the selected trigger. For a pickup the result is always NULL.
 scripting::TSequence* scripting::TScriptCharacter::Interact_GetSequence() // FUNCTION: SHH 0x105c2860
 {
 	TTargetFinder* pTarg = m_scriptData->m_pTargetFinder;
@@ -613,10 +613,10 @@ scripting::TSequence* scripting::TScriptCharacter::Interact_GetSequence() // FUN
 
 
 
-
-
-
-
+// Looks for a trigger or pickup nearby that the character can use, best first, and starts the interaction
+// unless it should only check. Pickups must be within the allowed distance; one that is high up or has
+// bMustBeInFront set must also be in front, unless it is within half that distance. Returns true if there is
+// one. A pickup only gets its IDs returned: it has no sequence, so no interaction starts.
 bool scripting::TScriptCharacter::ProcessUse(bool usePressed, int& pickupID, int& pickupEntityID, float& verticalDist, bool bJustCheckIfAvailable, float rAllowedHorizontalDist, bool bMustBeInFront) // FUNCTION: SHH 0x105c2af0
 {
 	if (!usePressed || m_owner->Health_Get() <= 0.0f)
@@ -712,7 +712,7 @@ bool scripting::TScriptCharacter::ProcessUse(bool usePressed, int& pickupID, int
 
 
 
-
+// Returns true if a character holds an item. A target of -1 means this character, and 0 always gives false.
 bool scripting::TScriptCharacter::Weapon_IsAnythingHeld(int target) // FUNCTION: SHH 0x105c2e70
 {
 	bool bIsAnythingHeld = false;
@@ -729,7 +729,7 @@ bool scripting::TScriptCharacter::Weapon_IsAnythingHeld(int target) // FUNCTION:
 
 	return bIsAnythingHeld;
 }
-
+// Returns the index of a weapon in the current level's weapon list, or -1 if it is not there.
 int scripting::TScriptCharacter::Weapon_GetID(const char* name) // FUNCTION: SHH 0x105c2f40
 {
 	if (TWeaponManager::GetInstance())
@@ -752,7 +752,7 @@ TIDString scripting::TScriptCharacter::Weapon_GetName(int idx) // FUNCTION: SHH 
 
 	return name;
 }
-
+// Returns the name of the item the target holds (idx -1), or of a weapon in the level's list.
 TIDString scripting::TScriptCharacter::Weapon_TargetGetName(int target, int idx) // FUNCTION: SHH 0x105c30c0
 {
 	TIDString name;
@@ -773,7 +773,7 @@ TIDString scripting::TScriptCharacter::Weapon_TargetGetName(int target, int idx)
 
 	return name;
 }
-
+// Returns the equip type of a weapon in the level's weapon list, or 0 if the index is invalid.
 int scripting::TScriptCharacter::Weapon_GetEquipType(int weaponIdx) // FUNCTION: SHH 0x105c3260
 {
 	if (TWeaponManager::GetInstance())
@@ -789,7 +789,7 @@ bool scripting::TScriptCharacter::Weapon_HasRangedComponent() // FUNCTION: SHH 0
 
 	return false;
 }
-
+// Makes the character hold a carried item visibly. Returns false if it has no item with this name.
 bool scripting::TScriptCharacter::Item_AttachToOwner(const char* itemName) // FUNCTION: SHH 0x105c3310
 {
 	IPickup* pItem = m_owner->Inventory()->FindByName(itemName);
@@ -803,7 +803,7 @@ bool scripting::TScriptCharacter::Item_AttachToOwner(const char* itemName) // FU
 
 	return false;
 }
-
+// Marks a carried weapon as upgraded by another carried item. Returns false if either is missing.
 bool scripting::TScriptCharacter::Weapon_Upgrade(const char* source, const char* upgrade) // FUNCTION: SHH 0x105c33b0
 {
 	IWeapon* pWeapon = rtti_cast<IWeapon>(m_owner->Inventory()->FindByName(source));
@@ -827,7 +827,7 @@ bool scripting::TScriptCharacter::Weapon_Upgrade(const char* source, const char*
 
 	return false;
 }
-
+// Changes a ranged weapon's clip size and allows two spare clips. Always returns false, even on success.
 bool scripting::TScriptCharacter::Weapon_UpgradeClipSize(const char* weaponName, int newClipSize) // FUNCTION: SHH 0x105c3500
 {
 	TString realWeaponName(weaponName);
@@ -873,7 +873,7 @@ bool scripting::TScriptCharacter::Weapon_AddAmmo(int amount, const char* weaponN
 
 	return false;
 }
-
+// Outputs the clip size and the most spare ammunition of a carried weapon. Returns false if not carried.
 bool scripting::TScriptCharacter::Weapon_GetMaxAmmo(const char* weaponName, int& clipSize, int& maxAmmoUnloaded) // FUNCTION: SHH 0x105c3790
 {
 	TString realWeaponName(weaponName);
@@ -888,7 +888,7 @@ bool scripting::TScriptCharacter::Weapon_GetMaxAmmo(const char* weaponName, int&
 
 	return false;
 }
-
+// Outputs the ammunition in the clip and in reserve of a carried weapon. Returns false if not carried.
 bool scripting::TScriptCharacter::Weapon_GetCurrentAmmo(const char* weaponName, int& ammoInClip, int& ammoLeft) // FUNCTION: SHH 0x105c3850
 {
 	TString realWeaponName(weaponName);
@@ -903,7 +903,7 @@ bool scripting::TScriptCharacter::Weapon_GetCurrentAmmo(const char* weaponName, 
 
 	return false;
 }
-
+// Returns true if the item in hand is a weapon that can fire automatically.
 bool scripting::TScriptCharacter::Weapon_CanInHandAutoFire() // FUNCTION: SHH 0x105c3910
 {
 
@@ -969,7 +969,7 @@ bool scripting::TScriptCharacter::Weapon_CanInHandAutoFire() // FUNCTION: SHH 0x
 
 
 
-
+// Removes an item from the inventory by name and deletes it.
 void scripting::TScriptCharacter::Inventory_Delete(const char* name) // FUNCTION: SHH 0x105c3990
 {
 	IPickup* pPickup = m_owner->Inventory()->FindByName(name);
@@ -981,7 +981,7 @@ void scripting::TScriptCharacter::Inventory_Delete(const char* name) // FUNCTION
 		TGO::Object_Delete(pPickup);
 	}
 }
-
+// Creates one or more items by name and puts them in the character's inventory or hand.
 void scripting::TScriptCharacter::Inventory_Add(const char* name, bool bHold, int count, bool bDrop) // FUNCTION: SHH 0x105c3a40
 {
 	TString instanceName("I%s", name);
@@ -993,13 +993,13 @@ void scripting::TScriptCharacter::Inventory_Add(const char* name, bool bHold, in
 	while (count-- > 0)
 		m_owner->LoadInventoryItem(pDef->GetTypeInfo(), bHold ? 2 : 0, bDrop);
 }
-
+// Loads a weapon's resources in advance.
 void scripting::TScriptCharacter::Inventory_PreCacheWeapon(const char* weaponName) // FUNCTION: SHH 0x105c3b70
 {
 	TWeaponManager::GetInstance()->PreCache(weaponName);
 }
 
-
+// Always returns false. If the character holds an item, it also raises an assertion.
 bool scripting::TScriptCharacter::Condition(int type) // FUNCTION: SHH 0x105c3b90
 {
 
@@ -1010,7 +1010,7 @@ bool scripting::TScriptCharacter::Condition(int type) // FUNCTION: SHH 0x105c3b9
 		return false;
 
 }
-
+// Fires the item in hand at the target's aiming bone, or 1000 units straight ahead without a target.
 bool scripting::TScriptCharacter::Fire(int style) // FUNCTION: SHH 0x105c3bf0
 {
 	if (ScriptFunc_GetStreamMode())
@@ -1048,8 +1048,8 @@ bool scripting::TScriptCharacter::Fire(int style) // FUNCTION: SHH 0x105c3bf0
 
 
 
-
-
+// Fires the item in hand in the given group and mode, at the target's aiming bone or 1000 units straight ahead
+// without a target. Returns false with empty hands.
 bool scripting::TScriptCharacter::Fire(int group, int mode, int style) // FUNCTION: SHH 0x105c3ea0
 {
 	if (ScriptFunc_GetStreamMode())
@@ -1088,14 +1088,14 @@ bool scripting::TScriptCharacter::Fire(int group, int mode, int style) // FUNCTI
 
 
 
-
+// Returns true if the given weapon can attack at range. The ID must belong to a pickup.
 bool scripting::TScriptCharacter::Weapon_HasRangedComponent(int weaponID) // FUNCTION: SHH 0x105c4150
 {
 	IPickup* pWeapon = rtti_cast<IPickup>(TGO::GetObject(weaponID, false));
 	ASSERT(pWeapon);
 	return pWeapon->Weapon_HasRangedComponent();
 }
-
+// Returns true if the given weapon can make a melee attack. The ID must belong to a weapon.
 bool scripting::TScriptCharacter::Weapon_HasMeleeComponent(int weaponID) // FUNCTION: SHH 0x105c41c0
 {
 	IWeapon* pWeapon = rtti_cast<IWeapon>(TGO::GetObject(weaponID, false));

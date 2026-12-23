@@ -141,8 +141,8 @@ TVector ICharacter::g_initialCharacterBoundOffset = TVector::ZERO;
 
 
 
-
-
+// Keeps data that was loaded from character files, found by file name, so that several characters can share it.
+// When the map is unloaded, it deletes the entries that are not in the global heap.
 template<class T>
 struct TDataCache
 {
@@ -193,15 +193,15 @@ TDataCache<TCharacterLoadInfo> g_CharacterLoadInfoCache;
 TDataCache<TCharacterBoneInfo> g_CharacterBoneInfoCache;
 
 
-
+// Starts without any files; they come from the character's XML file.
 TCharacterLoadInfo::TCharacterLoadInfo() // FUNCTION: SHH 0x10512200
 {
 }
-
+// Has nothing to release beyond the members.
 TCharacterLoadInfo::~TCharacterLoadInfo() // FUNCTION: SHH 0x10512280
 {
 }
-
+// Transfers the names of the character's footstep, event, capsule and bone info files to or from XML.
 void TCharacterLoadInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10512300
 {
 	f.XML_ChildValue("FootstepRuleFile", m_customFootstepRuleFile);
@@ -209,7 +209,7 @@ void TCharacterLoadInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 	f.XML_ChildValueList("CapsuleFile", m_capsuleFiles);
 	f.XML_ChildValue("BoneInfoFile", m_customBoneInfoFile);
 }
-
+// Precaches the files named by this load info. A binary version is used if binary XML is on and it exists.
 void TCharacterLoadInfo::PreCache() // FUNCTION: SHH 0x10512380
 {
 	if (!m_customFootstepRuleFile.IsEmpty())
@@ -259,15 +259,15 @@ void TCharacterLoadInfo::PreCache() // FUNCTION: SHH 0x10512380
 
 
 
-
+// Starts without any bone names; they come from the bone info XML file.
 TCharacterBoneInfo::TCharacterBoneInfo() // FUNCTION: SHH 0x105127b0
 {
 }
-
+// Has nothing to release beyond the members.
 TCharacterBoneInfo::~TCharacterBoneInfo() // FUNCTION: SHH 0x10512840
 {
 }
-
+// Transfers the names of the head, chest, targeting and weapon attachment bones to or from XML.
 void TCharacterBoneInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105128d0
 {
 	f.XML_ChildValue("HeadBone", m_headBoneName);
@@ -276,7 +276,7 @@ void TCharacterBoneInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 	f.XML_ChildValue("RightWeaponAttachment", m_rightWeaponAttachment);
 	f.XML_ChildValue("LeftWeaponAttachment", m_leftWeaponAttachment);
 }
-
+// Does nothing; bone info has no files of its own.
 void TCharacterBoneInfo::PreCache() // FUNCTION: SHH 0x10512950
 {
 }
@@ -390,8 +390,8 @@ void TCharacterBoneInfo::PreCache() // FUNCTION: SHH 0x10512950
 
 
 
-
-
+// Checks if pTeleporter can appear at a spot near pTarget. The way between target and spot must be free of
+// obstacles in both directions, and there must be ground within 48 units below the spot.
 static bool CheckTeleportOK(ICharacter* pTarget, ICharacter* pTeleporter, const TVector& vTargetDestination) // FUNCTION: SHH 0x105251d0 static CheckTeleportOK
 {
 
@@ -435,22 +435,22 @@ static bool CheckTeleportOK(ICharacter* pTarget, ICharacter* pTeleporter, const 
 
 INSTANCE_IMPLEMENT(IModifyCharacter, IEntity) // FUNCTION: SHH 0x10512960 // FUNCTION: SHH 0x10512970 // FUNCTION: SHH 0x10512980 // FUNCTION: SHH 0x10512990 // FUNCTION: SHH 0x105129a0
 
-
+// Starts with an empty list of modifications.
 IModifyCharacter::IModifyCharacter() // FUNCTION: SHH 0x105129e0
 {
 }
 
-
+// Turns the mesh part on by default when triggered.
 IModifyCharacter::TCharacterModification::TCharacterModification() // FUNCTION: SHH 0x10512a40
 {
 	m_bEnable = true;
 }
-
+// Names the icon that marks this object in the editor.
 const char* IModifyCharacter::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10512aa0
 {
 	return "modifycharacter";
 }
-
+// Draws a link in the editor from the modifier to the character it changes.
 void IModifyCharacter::TCharacterModification::SlayEd_QueryDrawInfo(IModifyCharacter* pIModifyCharacter, TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10512ab0
 {
 	if (m_pCharacter)
@@ -458,7 +458,7 @@ void IModifyCharacter::TCharacterModification::SlayEd_QueryDrawInfo(IModifyChara
 		dList.Add(new TInstRenderDataLink(pIModifyCharacter, m_pCharacter, TRGB(0.5f, 0.5f, 0.0f), true, 1.0f, false));
 	}
 }
-
+// Adds a link for every modification to the normal editor drawing.
 void IModifyCharacter::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10512c10
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -468,14 +468,14 @@ void IModifyCharacter::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) //
 
 
 
-
+// Exposes the character, the name of the mesh part and whether to turn it on or off to the editor.
 void IModifyCharacter::TCharacterModification::Prop_Serialize(TScriptDef* pScriptdef) // FUNCTION: SHH 0x10512c80
 {
 	pScriptdef->Prop_AddInstPtr("Character", m_pCharacter, 0)->SetHelpText("Set this to the character you want to modify. Leave Blank for the Player.")->nSlayEdPropType = 2;
 	pScriptdef->Prop_AddIDStr("MeshPart", m_idsPart, 0);
 	pScriptdef->Prop_AddBool("Enable", m_bEnable, 0)->SetHelpText("Set to True to turn the part on, False to turn it off.");
 }
-
+// Exposes the list of up to 32 character modifications to the editor.
 void IModifyCharacter::Prop_Serialize() // FUNCTION: SHH 0x10512d00
 {
 	IObject::Prop_Serialize();
@@ -500,7 +500,7 @@ void IModifyCharacter::Prop_Serialize() // FUNCTION: SHH 0x10512d00
 
 
 
-
+// Selects the player when no character was set in the editor. Always returns true.
 bool IModifyCharacter::TCharacterModification::Init() // FUNCTION: SHH 0x10512d70
 {
 	if (!m_pCharacter)
@@ -508,7 +508,7 @@ bool IModifyCharacter::TCharacterModification::Init() // FUNCTION: SHH 0x10512d7
 
 	return true;
 }
-
+// Prepares every modification, so that entries without a character apply to the player.
 bool IModifyCharacter::Init() // FUNCTION: SHH 0x10512de0
 {
 	for (unsigned int i = 0; i < m_dModifications.Length(); ++i)
@@ -518,7 +518,7 @@ bool IModifyCharacter::Init() // FUNCTION: SHH 0x10512de0
 }
 
 static const TIDString g_idsDefault = TIDStringLiteral("Default");
-
+// Shows or hides the mesh part on the character.
 void IModifyCharacter::TCharacterModification::Trigger() // FUNCTION: SHH 0x10512e40
 {
 	ICharacterVariationManager* pVariationManager = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
@@ -527,7 +527,7 @@ void IModifyCharacter::TCharacterModification::Trigger() // FUNCTION: SHH 0x1051
 	else
 		pVariationManager->TurnPartOff(m_pCharacter, m_idsPart);
 }
-
+// Applies all modifications in the list.
 void IModifyCharacter::Trigger() // FUNCTION: SHH 0x10512ee0
 {
 	for (unsigned int i = 0; i < m_dModifications.Length(); ++i)
@@ -538,18 +538,18 @@ INSTANCE_IMPLEMENT(ICharacterVariationManager, IObject) // FUNCTION: SHH 0x10512
 
 
 
-
+// Starts as a singleton whose character variation files have not been read yet.
 ICharacterVariationManager::ICharacterVariationManager() // FUNCTION: SHH 0x10512fb0
 {
 	m_bInited = false;
 	managerFlags |= MANAGERFLAG_SINGLETON;
 	managerFlags |= 0x800;
 }
-
+// Has nothing to release beyond the members.
 ICharacterVariationManager::~ICharacterVariationManager() // FUNCTION: SHH 0x10513070
 {
 }
-
+// Reads the character variation files if that hasn't happened yet.
 bool ICharacterVariationManager::Init() // FUNCTION: SHH 0x105130f0
 {
 	if (!m_bInited && !InitXML())
@@ -557,7 +557,7 @@ bool ICharacterVariationManager::Init() // FUNCTION: SHH 0x105130f0
 
 	return IObject::Init();
 }
-
+// Precaches the combined binary variation file, and the text files if it is not used or may be rebuilt.
 void ICharacterVariationManager::PreCache() // FUNCTION: SHH 0x10513130
 {
 	TFileName finalFile("gameinfo\\FinalCharacterVariation.xmb");
@@ -591,9 +591,9 @@ void ICharacterVariationManager::PreCache() // FUNCTION: SHH 0x10513130
 
 
 
-
-
-
+// Reads the character variations from the combined binary file, or from the text XML files. With binary
+// generation on, a missing or outdated binary file, or a forced rebuild, means reading the text files and
+// writing the binary file again. Always returns true; a file that can't be parsed only causes a warning.
 bool ICharacterVariationManager::InitXML() // FUNCTION: SHH 0x10513330
 {
 	m_bInited = true;
@@ -687,12 +687,12 @@ bool ICharacterVariationManager::InitXML() // FUNCTION: SHH 0x10513330
 	return true;
 }
 
-
+// Does nothing; characters don't show their variation in the editor through this call.
 void ICharacterVariationManager::SlayEd_SetVariation(ICharacter* pChar, TInstRenderDataMesh* pMesh, TIDString) // FUNCTION: SHH 0x105139d0
 {
 }
 
-
+// Lists the variations that a character can have, for the editor. A character without an entry gets "Default".
 void ICharacterVariationManager::GetVariationNamesForCharacter(ICharacter* pChar, TArray<TIDString>& dVariatonNames) // FUNCTION: SHH 0x105139f0
 {
 	if (!m_bInited && !InitXML())
@@ -717,8 +717,8 @@ void ICharacterVariationManager::GetVariationNamesForCharacter(ICharacter* pChar
 
 
 
-
-
+// Shows and hides mesh parts to give a character the variation chosen for it. Returns false if the variation
+// files have no entry for this kind of character.
 bool ICharacterVariationManager::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x10513bc0
 {
 	if (!m_bInited)
@@ -728,7 +728,7 @@ bool ICharacterVariationManager::InitCharacterVariation(ICharacter* pChar) // FU
 	TIDString name = TIDStringLiteral(pChar->pBaseInformation->m_ScriptName);
 	return m_XML.InitCharacterVariation(pChar, name);
 }
-
+// Applies the variation of the entry with this name. The part list is built on first use of a mesh.
 bool ICharacterVariationManager::TXML::InitCharacterVariation(ICharacter* pChar, TIDString name) // FUNCTION: SHH 0x10513c70
 {
 	for (unsigned int i = 0, nCharacters = m_dCharacter.Length(); i < nCharacters; i++)
@@ -744,14 +744,14 @@ bool ICharacterVariationManager::TXML::InitCharacterVariation(ICharacter* pChar,
 	}
 	return false;
 }
-
+// Transfers the characters with their variations, the shared bone map and foot IK settings to or from XML.
 void ICharacterVariationManager::TXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10513dd0
 {
 	f.XML_ElementList("Character", m_dCharacter, INT_MAX);
 	f.XML_ElementList("CharacterBoneMap", m_dBoneMap, INT_MAX);
 	f.XML_Element("IKTuningParameters", m_IK_TuningParams, 0, "id");
 }
-
+// Applies the shared part changes, then the chosen variation. Returns false if that variation is unknown.
 bool ICharacterVariationManager::TXML::TCharacter::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x10513e50
 {
 
@@ -769,7 +769,7 @@ bool ICharacterVariationManager::TXML::TCharacter::InitCharacterVariation(IChara
 	}
 	return false;
 }
-
+// Transfers the character's name, shared and named variations, bone map and IK settings to or from XML.
 void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10513ef0
 {
 	f.XML_Attr("Name", m_idsCharacterName);
@@ -778,7 +778,7 @@ void ICharacterVariationManager::TXML::TCharacter::XML_Serialize(TXMLPropertyFor
 	f.XML_ElementList("CharacterBoneMap", m_dBoneMap, INT_MAX);
 	f.XML_ElementList("IKTuningParameters", m_IK_TuningParams, INT_MAX);
 }
-
+// Groups the meshes of the model into parts: names that are the same up to "_LOD" or "LOD" are one part.
 void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pChar) // FUNCTION: SHH 0x10513fa0
 {
 	m_meshNames.Add(pChar->m_pMesh->GetNameID());
@@ -821,7 +821,7 @@ void ICharacterVariationManager::TXML::TCharacter::CreateLodNames(ICharacter* pC
 			}
 		} } }
 
-
+// Returns true if the character's variation data has a mesh part with this name.
 bool ICharacterVariationManager::PartExists(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x105145a0
 {
 	if (!pChar->m_pCharacterVarition)
@@ -836,7 +836,7 @@ bool ICharacterVariationManager::PartExists(ICharacter* pChar, TIDString idsMesh
 
 	return false;
 }
-
+// Adds the names of all mesh parts of a character to dPartList.
 void ICharacterVariationManager::GetPartList(ICharacter* pChar, TArray<TIDString>& dPartList) // FUNCTION: SHH 0x10514700
 {
 	if (!pChar->m_pCharacterVarition)
@@ -848,7 +848,7 @@ void ICharacterVariationManager::GetPartList(ICharacter* pChar, TArray<TIDString
 		dPartList.Add(lod.m_idsMeshPartName);
 	}
 }
-
+// Adds the names of all mesh parts known for a kind of character to dPartList.
 void ICharacterVariationManager::GetPartList(TIDString idsCharName, TArray<TIDString>& dPartList) // FUNCTION: SHH 0x10514780
 {
 	for (unsigned int i = 0, numi = m_XML.m_dCharacter.Length(); i < numi; ++i)
@@ -865,7 +865,7 @@ void ICharacterVariationManager::GetPartList(TIDString idsCharName, TArray<TIDSt
 		}
 	}
 }
-
+// Returns true if the part is visible in at least one level of detail.
 bool ICharacterVariationManager::IsPartOn(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x105148f0
 {
 	if (!pChar->m_pCharacterVarition)
@@ -892,8 +892,8 @@ bool ICharacterVariationManager::IsPartOn(ICharacter* pChar, TIDString idsMeshPa
 }
 
 
-
-
+// Shows a mesh part of the character in all its levels of detail. Does nothing for a character without
+// variation data or without such a part.
 void ICharacterVariationManager::TurnPartOn(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x10514b20
 {
 	if (!pChar->m_pCharacterVarition)
@@ -917,7 +917,7 @@ void ICharacterVariationManager::TurnPartOn(ICharacter* pChar, TIDString idsMesh
 		}
 	}
 }
-
+// Hides a mesh part of the character in all its levels of detail.
 void ICharacterVariationManager::TurnPartOff(ICharacter* pChar, TIDString idsMeshPartName) // FUNCTION: SHH 0x10514d20
 {
 	if (!pChar->m_pCharacterVarition)
@@ -941,7 +941,7 @@ void ICharacterVariationManager::TurnPartOff(ICharacter* pChar, TIDString idsMes
 		}
 	}
 }
-
+// Hides and shows the fixed parts, then the random ones, then those that depend on another part.
 bool ICharacterVariationManager::TXML::TCharacter::TVariation::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x10514f20
 {
 	ICharacterVariationManager* pCharVarMan = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
@@ -979,7 +979,7 @@ bool ICharacterVariationManager::TXML::TCharacter::TVariation::InitCharacterVari
 
 
 
-
+// Transfers the variation's name and its lists of fixed, random and conditional part changes to or from XML.
 void ICharacterVariationManager::TXML::TCharacter::TVariation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105151f0
 {
 	f.XML_Attr("Name", m_idsVariationName);
@@ -991,7 +991,7 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::XML_Serialize(TXM
 	f.XML_ElementList("IfPartOff", m_dIfPartOff, INT_MAX);
 	f.XML_ElementList("IfPartOn", m_dIfPartOn, INT_MAX);
 }
-
+// Shows one randomly chosen part of the list and hides the others.
 bool ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x105152c0
 {
 	if (m_dTurnPartOn.IsEmpty())
@@ -1010,12 +1010,12 @@ bool ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn
 	}
 	return true;
 }
-
+// Transfers the list of parts to choose from to or from XML.
 void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOn::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105153b0
 {
 	f.XML_ChildValueList("TurnPartOn", m_dTurnPartOn);
 }
-
+// Hides one randomly chosen part of the list and shows the others.
 bool ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x105153e0
 {
 	if (m_dTurnPartOff.IsEmpty())
@@ -1034,12 +1034,12 @@ bool ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOf
 	}
 	return true;
 }
-
+// Transfers the list of parts to choose from to or from XML.
 void ICharacterVariationManager::TXML::TCharacter::TVariation::TRandomPickPartOff::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105154d0
 {
 	f.XML_ChildValueList("TurnPartOff", m_dTurnPartOff);
 }
-
+// Applies its part changes only if the named part is visible. Returns false if no part is named.
 bool ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x10515500
 {
 	if (m_name.IsEmpty())
@@ -1082,8 +1082,8 @@ bool ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn::InitCh
 
 
 
-
-
+// Transfers the part to test and the changes to make when it is visible to or from XML. Conditions can be
+// nested.
 void ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10515830
 {
 	f.XML_Attr("Name", m_name);
@@ -1095,7 +1095,7 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOn::XML_Se
 	f.XML_ElementList("IfPartOff", m_dIfPartOff, INT_MAX);
 	f.XML_ElementList("IfPartOn", m_dIfPartOn, INT_MAX);
 }
-
+// Applies its part changes only if the named part is not visible. Always returns true.
 bool ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff::InitCharacterVariation(ICharacter* pChar) // FUNCTION: SHH 0x10515900
 {
 	ICharacterVariationManager* pCharVarMan = static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton());
@@ -1136,8 +1136,8 @@ bool ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff::InitC
 
 
 
-
-
+// Transfers the part to test and the changes to make when it is hidden to or from XML. Conditions can be
+// nested.
 void ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10515c00
 {
 	f.XML_Attr("Name", m_name);
@@ -1149,7 +1149,7 @@ void ICharacterVariationManager::TXML::TCharacter::TVariation::TIfPartOff::XML_S
 	f.XML_ElementList("IfPartOff", m_dIfPartOff, INT_MAX);
 	f.XML_ElementList("IfPartOn", m_dIfPartOn, INT_MAX);
 }
-
+// Finds the character's own name for a generic bone like "leftknee"; "BoneNotLocated" if there is none.
 void ICharacterVariationManager::GetMappedBoneName(TIDString& idsMappedBoneName, TIDString idsScriptName, TIDString idsGenericName) // FUNCTION: SHH 0x10515cd0
 {
 	static TIDString idsError1 = TIDStringLiteral("CharacterVariationXMLnotLoaded");
@@ -1192,8 +1192,8 @@ void ICharacterVariationManager::GetMappedBoneName(TIDString& idsMappedBoneName,
 
 
 
-
-
+// Returns the foot IK settings for a kind of character: its own first entry if it has one, otherwise the
+// settings shared by all characters.
 void ICharacterVariationManager::GetIKTuningParameters(ICharacterVariationManager::TXML::TIKTuningParameters& IKParams, TIDString idsScriptName) // FUNCTION: SHH 0x10516160
 {
 	if (!m_bInited && !InitXML())
@@ -1219,8 +1219,8 @@ void ICharacterVariationManager::GetIKTuningParameters(ICharacterVariationManage
 
 
 
-
-
+// Transfers the foot IK settings to or from XML: ankle height and knee angle limits, how far to look for the
+// ground above and below the foot, and how fast the foot follows.
 void ICharacterVariationManager::TXML::TIKTuningParameters::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10516310
 {
 	f.XML_Attr("toeBoneScalar", m_toeBoneScalar);
@@ -1268,7 +1268,7 @@ void ICharacterVariationManager::TXML::TIKTuningParameters::XML_Serialize(TXMLPr
 
 
 ICharacterParams ICharacter::m_characterParams; // GLOBAL: SHH 0x11a9c928
-
+// Starts with the default foot IK limits and gains, and with foot placement turned on.
 ICharacterVariationManager::TXML::TIKTuningParameters::TIKTuningParameters() // FUNCTION: SHH 0x10516460
 	: m_toeBoneScalar(0.75f), m_KneeTmInvertRtVec(true), m_minAnkleHeightMS(-15.748f), m_maxAnkleHeightMS(47.2f),
 	  m_footPlantedAnkleHeightMS(4.72f), m_footRaisedAnkleHeightMS(27.559f), m_MaxKneeAngle(180.0f), m_MinKneeAngle(0.0f),
@@ -1276,7 +1276,7 @@ ICharacterVariationManager::TXML::TIKTuningParameters::TIKTuningParameters() // 
 	  m_footPlantedGain(0.6f), m_footRaisedGain(0.3f), m_onOffGain(0.2f), m_footPlacementOn(true)
 {
 }
-
+// Transfers one pair of generic and character bone names. The generic name is made lower case when reading.
 void ICharacterVariationManager::TXML::TBoneMap::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10516560
 {
 	f.XML_Attr("GenericName", lowercase);
@@ -1289,18 +1289,18 @@ void ICharacterVariationManager::TXML::TBoneMap::XML_Serialize(TXMLPropertyForma
 }
 
 INSTANCE_IMPLEMENT(ICharacter, IEntity) // FUNCTION: SHH 0x10516630 // FUNCTION: SHH 0x10516640 // FUNCTION: SHH 0x10516650 // FUNCTION: SHH 0x10516660 // FUNCTION: SHH 0x10516670
-
+// Returns the name of the script class that drives the character.
 const char* ICharacter::ClassName() // FUNCTION: SHH 0x105166b0
 {
 	return m_script->GetScriptName();
 }
 
-
+// Returns the default height of the character's bound, or 0 if its base information isn't set up.
 float ICharacter::GetDefaultHeight() // FUNCTION: SHH 0x105166e0
 {
 	return pBaseInformation ? (float)pBaseInformation->m_characterBoundDefaultHeight : 0.0f;
 }
-
+// Returns the default radius of the character's bound, or 0 if its base information isn't set up.
 float ICharacter::GetDefaultRadius() // FUNCTION: SHH 0x10516720
 {
 	return pBaseInformation ? (float)pBaseInformation->m_characterBoundDefaultRadius : 0.0f;
@@ -1377,8 +1377,8 @@ float ICharacter::GetDefaultRadius() // FUNCTION: SHH 0x10516720
 
 
 
-
-
+// Starts as a ghosted, non-player character without script, AI, health or inventory. The class-specific data
+// comes later, when the character is initialized.
 ICharacter::ICharacter() // FUNCTION: SHH 0x10516760
 	: m_pAttachedPhantom(0),
 	  m_pTextureSuffixOverride(0),
@@ -1656,7 +1656,7 @@ ICharacter::ICharacter() // FUNCTION: SHH 0x10516760
 #include "../../../Slayer/StdGlobal/EGlobalPhysicsClasses.h"
 #include "../TGCoreInterface.h"
 #include "GWatchState.h"
-
+// Takes the character out of the AI and streaming systems, and frees its script, tables, mesh and inventory.
 ICharacter::~ICharacter() // FUNCTION: SHH 0x10517bf0
 {
 	if (IStandard->base.pIF->pStreamMgr)
@@ -1708,7 +1708,7 @@ ICharacter::~ICharacter() // FUNCTION: SHH 0x10517bf0
 	delete m_profile;
 	delete m_script;
 }
-
+// Adds debug text for one watch mode, such as script variables, health, current sequence and state, or physics.
 bool ICharacter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10518400
 {
 	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -1865,7 +1865,7 @@ bool ICharacter::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode,
 
 	return true;
 }
-
+// Keeps the player and characters with an AI awake; the others may go to sleep.
 bool ICharacter::Sleep_AttemptToSleep() // FUNCTION: SHH 0x10519d70
 {
 	if (this == TGO::GetPlayer())
@@ -1876,7 +1876,7 @@ bool ICharacter::Sleep_AttemptToSleep() // FUNCTION: SHH 0x10519d70
 
 	return IObject::Sleep_AttemptToSleep();
 }
-
+// Ties the character to a trigger sequence, or to none, and unlocks the previous one.
 void ICharacter::LockToTriggerSequence(ITriggerSequence* pTriggerSequence) // FUNCTION: SHH 0x10519db0
 {
 	if (pTriggerSequence == m_pTriggerSequence)
@@ -1892,7 +1892,7 @@ void ICharacter::LockToTriggerSequence(ITriggerSequence* pTriggerSequence) // FU
 	m_pTriggerSequence = pTriggerSequence;
 }
 
-
+// Fills the editor's list of variations for this character, and selects "Default" if none is chosen.
 void ICharacter::SlayEd_Init() // FUNCTION: SHH 0x10519e10
 {
 	static_cast<ICharacterVariationManager*>(ICharacterVariationManager::GetSingleton())->GetVariationNamesForCharacter(this, m_dVariationNames);
@@ -1903,29 +1903,29 @@ void ICharacter::SlayEd_Init() // FUNCTION: SHH 0x10519e10
 
 
 
-
+// Sets up the AI of a newly placed character.
 void ICharacter::Prop_ConstructDefaults() // FUNCTION: SHH 0x10519e80
 {
 	SetupAIControllers();
 }
 
-
+// Does nothing here; derived characters override it to set up their AI.
 void ICharacter::DefineControllers() // FUNCTION: SHH 0x10519ea0
 {
 }
 
-
+// Lets the character class set up its own AI through DefineControllers.
 void ICharacter::SetupAIControllers() // FUNCTION: SHH 0x10519eb0
 {
 	DefineControllers();
 }
 
-
+// Always returns false, so damage by itself never destroys the character object.
 bool ICharacter::CanDieFromDamage(const TGDamage* damage) // FUNCTION: SHH 0x10519ed0
 {
 	return false;
 }
-
+// Exposes the character's settings to the editor: look, input, triggers, health, cutscenes and teleporting.
 void ICharacter::Prop_Serialize() // FUNCTION: SHH 0x10519ee0
 {
 	IObject::Prop_Serialize();
@@ -1979,7 +1979,7 @@ void ICharacter::Prop_Serialize() // FUNCTION: SHH 0x10519ee0
 	GetClassScriptDef()->Prop_AddBool("Use HiRes Shadows", m_UseHiResShadows, 0)->SetHelpText("TRUE means the character has much higher res shadows. Only use this for cinematic characters!");
 }
 
-
+// Draws the character in the editor with its low-resolution mesh, trigger links and AI information.
 void ICharacter::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1051a710
 {
 	if (pBaseInformation)
@@ -2032,7 +2032,7 @@ void ICharacter::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTI
 		ai->GetAttributes()->SlayEd_QueryDrawInfo(dList, this);
 }
 
-
+// Plays the animation preview in the editor. Always returns 0.
 int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
 {
 	IInstance::SlayEd_Tick(fElapsed);
@@ -2051,9 +2051,9 @@ int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
 
 
 
-
-
-
+// Selects one of the meshes in the character's base information, by index, without loading it. Also sets the
+// matching dialogue tag if the character still has the general "NPC" one. Returns false if the index is not in
+// the list.
 bool ICharacter::Set_Mesh(int index) // FUNCTION: SHH 0x1051b220
 {
 	if (!pBaseInformation)
@@ -2091,7 +2091,7 @@ bool ICharacter::Set_Mesh(int index) // FUNCTION: SHH 0x1051b220
 
 
 
-
+// Loads the selected mesh. Returns false if that fails or if the character has no mesh object.
 bool ICharacter::Load_Mesh() // FUNCTION: SHH 0x1051b440
 {
 	if (m_pMesh) {
@@ -2099,12 +2099,12 @@ bool ICharacter::Load_Mesh() // FUNCTION: SHH 0x1051b440
 	}
 	return false;
 }
-
+// Returns true while the last death dialogue of the character is still playing.
 bool ICharacter::IsPlayingDieDialog() // FUNCTION: SHH 0x1051b480
 {
 	return IsThreadPlaying(m_lastDieDialogThread);
 }
-
+// Compares a name from the dialogue data with the two character types of the script class, ignoring case.
 bool ICharacter::IsMatchForDialogName(const char* pName) // FUNCTION: SHH 0x1051b4a0
 {
 	if (StrICmp(pName, m_script->GetClassInfo()->m_charType1) == 0)
@@ -2115,7 +2115,7 @@ bool ICharacter::IsMatchForDialogName(const char* pName) // FUNCTION: SHH 0x1051
 
 	return false;
 }
-
+// Plays a dialogue line and returns its thread, or 0. Cutscenes block it unless bPlayDuringCine or type "DIE".
 int ICharacter::PlayDialogLine(const char* type, const char* tag, bool bForceTime, bool bPlayDuringCine, const char* conditionOverride) // FUNCTION: SHH 0x1051b510
 {
 	if (DLG.m_bDisabled)
@@ -2158,21 +2158,21 @@ int ICharacter::PlayDialogLine(const char* type, const char* tag, bool bForceTim
 
 
 
-
-
+// Plays a dialogue line of this type after bufferTicks ticks. A second call replaces a line that is still
+// waiting.
 void ICharacter::BufferDialogLine(TString type, int bufferTicks) // FUNCTION: SHH 0x1051b6d0
 {
 	DLG.m_bufferDialog = type;
 	DLG.m_bufferTicks = bufferTicks;
 }
-
+// Returns the character's mesh and the description it was loaded from. Always returns true.
 bool ICharacter::Mesh_Get(TGMMeshSpec*& spec, TGMMesh*& mesh) // FUNCTION: SHH 0x1051b730
 {
 	spec = &m_meshSpec;
 	mesh = m_pMesh;
 	return true;
 }
-
+// Switches to an animation sequence by name; tween and offset are in seconds. Fails if there is none.
 bool ICharacter::ForceToSequence(const char* pSeqName, float tween, float offset, TString& resultError) // FUNCTION: SHH 0x1051b760
 {	scripting::TSequence* pSeq = m_script->FindSequence(pSeqName);
 	if (pSeq)
@@ -2185,7 +2185,7 @@ bool ICharacter::ForceToSequence(const char* pSeqName, float tween, float offset
 	return false;
 }
 
-
+// Adds the character's class to the script statistics, if those are being collected.
 void ICharacter::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1051b860
 {
 	IObject::Serialize(aArchive);
@@ -2194,7 +2194,7 @@ void ICharacter::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1051b860
 	if (pCounter)
 		pCounter->m_CharacterNames.AddName(pBaseInformation->m_ScriptName);
 }
-
+// Saves or restores the health, the death state and the position of the character.
 bool ICharacter::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1051b8b0
 {
 	if (!IObject::SerializePersistentData(aArchive))
@@ -2218,23 +2218,23 @@ bool ICharacter::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x
 
 	return aArchive.errorMessage == 0;
 }
-
+// Returns one of the character's hit capsules by index. Asserts that the index is valid.
 TRegisterCapsule* ICharacter::QueryCapsule(int index) // FUNCTION: SHH 0x1051b9d0
 {
 	ASSERT(pCapsules);
 	ASSERTMSG(index >= 0 && index < pCapsules->m_dList.Length(), TErrorString("Your capsule index is out of bounds!"));
 	return &pCapsules->m_dList[index];
 }
-
+// Returns the hit capsule that belongs to a collision shape of this character.
 TRegisterCapsule* ICharacter::QueryCapsule(const physics::TCollisionRep* rep) // FUNCTION: SHH 0x1051bae0
 {
 	ASSERT(pCapsules);
 	return pCapsules->GetRegisterCapsule(rep);
 }
 
-
-
-
+// Loads the selected mesh with its texture set, finds the main bones, creates the script and sets up the face
+// and head animation. Returns false if the base information, the mesh or the script is missing. Does nothing
+// the second time.
 bool ICharacter::InitMinimal() // FUNCTION: SHH 0x1051bb40
 {	if (initialized) return true;
 	TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharMin");
@@ -2352,7 +2352,7 @@ bool ICharacter::InitMinimal() // FUNCTION: SHH 0x1051bb40
 
 
 
-
+// Sets the bone that head tracking uses, unless one is set already. Returns false if there is still none.
 bool ICharacter::SetHeadBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0x1051c0d0
 {
 	if (m_headtrackmgr.HeadBoneIndex() == -1)
@@ -2363,14 +2363,14 @@ bool ICharacter::SetHeadBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0x
 	}
 	return m_headtrackmgr.HeadBoneIndex() != -1;
 }
-
+// Sets the chest bone by name, unless one is set already. Returns false if there is still none.
 bool ICharacter::SetChestBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0x1051c140
 {
 	if (m_chestBoneIndex == -1)
 		GetBoneIndex(bonename, m_chestBoneIndex);
 	return m_chestBoneIndex != -1;
 }
-
+// Sets the bone that others aim at, unless one is set already. Returns false if there is still none.
 bool ICharacter::SetTargetingBoneIndex(const TIDString& bonename) // FUNCTION: SHH 0x1051c190
 {
 	if (m_idTargetingBone == -1)
@@ -2381,7 +2381,7 @@ bool ICharacter::SetTargetingBoneIndex(const TIDString& bonename) // FUNCTION: S
 
 
 
-
+// Creates the character's inventory; the caller owns it.
 TCharacterInventory* ICharacter::SpawnInventory() // FUNCTION: SHH 0x1051c1e0
 {
 	return new TCharacterInventory(this);
@@ -2404,9 +2404,9 @@ TCharacterInventory* ICharacter::SpawnInventory() // FUNCTION: SHH 0x1051c1e0
 
 
 
-
-
-
+// Precaches everything this kind of character needs: load and bone info, all its meshes with their physics
+// data, script, facial animations, combat tables and wounds. Shared script data is precached only once for
+// characters in the global heap.
 void ICharacter::PreCache() // FUNCTION: SHH 0x1051c260
 {
 	if (!pBaseInformation)
@@ -2625,7 +2625,7 @@ void ICharacter::PreCache() // FUNCTION: SHH 0x1051c260
 
 
 
-
+// Loads the character's mesh when its model is streamed in, as part of the model's stream group.
 void ICharacter::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1051d490
 {
 	Mem_PushCategory("Stream_CharLoad", MEMORYGROUP_PROGRAMMING);
@@ -2642,8 +2642,8 @@ void ICharacter::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pT
 	Mem_PopCategory("Stream_CharLoad");
 }
 
-
-
+// Puts a model that was streamed in to use: adds it to the scene (hidden if the character is ghosted), creates
+// the hit capsules, and applies the variation and wounds.
 void ICharacter::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1051d600
 {
 	Mem_PushCategory("Stream_CharAct", MEMORYGROUP_PROGRAMMING);
@@ -2687,7 +2687,7 @@ void ICharacter::StreamingCallbackActivate(TResource_Base* pMasterResource, void
 
 
 
-
+// Takes the model out of the scene before it is streamed out, and forgets its data.
 void ICharacter::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1051d8d0
 {
 	Mem_PushCategory("Stream_CharDeact", MEMORYGROUP_PROGRAMMING);
@@ -2719,7 +2719,7 @@ void ICharacter::StreamingCallbackDeactivate(TResource_Base* pMasterResource, vo
 
 
 
-
+// Releases the model's streaming instance once the model is no longer in use.
 void ICharacter::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x1051da70
 {	Mem_PushCategory("Stream_CharUnload", MEMORYGROUP_PROGRAMMING); ICharacter* pCharacter = static_cast<ICharacter*>(pThisInstance);
 	ASSERT(pCharacter != NULL);
@@ -2733,8 +2733,8 @@ void ICharacter::StreamingCallbackUnload(TResource_Base* pMasterResource, void* 
 
 
 
-
-
+// Asks the stream manager to call the four functions above whenever the model is streamed in or out. Does
+// nothing for a model that can't be streamed.
 void ICharacter::RegisterStreamingCharacter() // FUNCTION: SHH 0x1051dbc0
 {	TResource<TRndModel> pTemplate;
 	TFileName fileName;
@@ -2754,7 +2754,7 @@ void ICharacter::RegisterStreamingCharacter() // FUNCTION: SHH 0x1051dbc0
 
 
 
-
+// Runs the normal object initialization with the current stream group suspended.
 bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
 {	IStandard->base.pIF->pRes->SuspendStreamGroup(true); physics::SetAllocationMark(5);
 	bool bResult = IObject::InitRequest();
@@ -2762,9 +2762,9 @@ bool ICharacter::InitRequest() // FUNCTION: SHH 0x1051dd20
 }
 
 
-
-
-
+// Sets up the whole character: inventory, input, load and bone info, mesh, script, physics, speaker name, hit
+// capsules, variation, wounds and AI. Returns false if NPCs are disabled or if the mesh or script fails. A
+// character that was restored as dead is ghosted, disabled and killed at once.
 bool ICharacter::Init() // FUNCTION: SHH 0x1051dd70
 {
 	SetManagerFlags(managerFlags);
@@ -3031,8 +3031,8 @@ bool ICharacter::Init() // FUNCTION: SHH 0x1051dd70
 
 
 
-
-
+// Creates the script and the animation state of the character. Returns false, with a message on screen, if the
+// script can't be initialized.
 bool ICharacter::InitScriptMinimal() // FUNCTION: SHH 0x1051ee50
 {
 	delete pScriptData;
@@ -3060,8 +3060,8 @@ bool ICharacter::InitScriptMinimal() // FUNCTION: SHH 0x1051ee50
 
 
 
-
-
+// Gives the script its reaction, attack, dodge and grapple tables, and loads the character's event files and
+// footstep rules. The tables are left out in the menu shell. Always returns true.
 bool ICharacter::InitScript() // FUNCTION: SHH 0x1051f0c0
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharCSVTables");
 	TReactionTable* pBodyTable = 0;
@@ -3142,8 +3142,8 @@ bool ICharacter::InitScript() // FUNCTION: SHH 0x1051f0c0
 
 
 
-
-
+// Creates the hit capsules as a separate object that belongs to this character. Does nothing if there are
+// capsules already or if the character uses none.
 void ICharacter::SpawnCapsules() // FUNCTION: SHH 0x1051f740
 {
 	if (!m_UseCharacterCapsules) return;
@@ -3168,14 +3168,14 @@ void ICharacter::SpawnCapsules() // FUNCTION: SHH 0x1051f740
 
 
 
-
+// Deletes the hit capsules.
 void ICharacter::DumpCapsules() // FUNCTION: SHH 0x1051f860
 {
 	if (pCapsules)
 		TGO::Object_Delete(pCapsules);
 	pCapsules = 0;
 }
-
+// Takes the controller away from the character, or gives it one if it has none. For debugging.
 void ICharacter::ToggleInputStreamId() // FUNCTION: SHH 0x1051f8a0
 {
 	if (QueryInputStreamId() >= 4)
@@ -3193,7 +3193,7 @@ void ICharacter::ToggleInputStreamId() // FUNCTION: SHH 0x1051f8a0
 		SetInputStreamId(4);
 }
 
-
+// Creates the collision cylinder that detects contacts around the character; it is off while ghosted.
 void ICharacter::InitPhysics() // FUNCTION: SHH 0x1051f980
 {
 	if (pBaseInformation)
@@ -3216,19 +3216,19 @@ void ICharacter::InitPhysics() // FUNCTION: SHH 0x1051f980
 
 
 
-
+// Does nothing; being touched has no general effect on characters.
 void ICharacter::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1051fbc0
 {
 }
-
+// Does nothing when another object stops touching the character.
 void ICharacter::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x1051fbd0
 {
 }
-
+// Does nothing here; the spawn command passes its optional last argument to it.
 void ICharacter::DynamicSpawnSetIndex(int index) // FUNCTION: SHH 0x1051fbe0
 {
 }
-
+// Sets the player's current health, for the "health" console variable.
 void ICharacter::SetPlayerHealth(void* lpvData) // FUNCTION: SHH 0x1051fbf0
 {
 	ICharacter* pChar;
@@ -3236,7 +3236,7 @@ void ICharacter::SetPlayerHealth(void* lpvData) // FUNCTION: SHH 0x1051fbf0
 	pChar = TGO::GetPrimaryCharacter();
 	pChar->m_health.current = (float)value;
 }
-
+// Sets both the current and the maximum health of the player, for the "maxhealth" console variable.
 void ICharacter::SetPlayerMaxHealth(void* lpvData) // FUNCTION: SHH 0x1051fc20
 {
 	ICharacter* pChar;
@@ -3245,7 +3245,7 @@ void ICharacter::SetPlayerMaxHealth(void* lpvData) // FUNCTION: SHH 0x1051fc20
 	pChar->m_health.current = (float)value;
 	pChar->m_health.max = pChar->m_health.current;
 }
-
+// Sets the health of the character grappling with the player, or else of the nearest one, from the console.
 void ICharacter::SetTargetHealth(void* lpvData) // FUNCTION: SHH 0x1051fc60
 {
 	ICharacter* pChar;
@@ -3255,7 +3255,7 @@ void ICharacter::SetTargetHealth(void* lpvData) // FUNCTION: SHH 0x1051fc60
 		pChar->m_health.current = (float)value;
 
 }
-
+// Sets current and maximum health of the player's grapple partner, or else of the nearest character.
 void ICharacter::SetTargetMaxHealth(void* lpvData) // FUNCTION: SHH 0x1051fc90
 {
 	ICharacter* pChar;
@@ -3267,7 +3267,7 @@ void ICharacter::SetTargetMaxHealth(void* lpvData) // FUNCTION: SHH 0x1051fc90
 		pChar->m_health.max = pChar->m_health.current;
 	}
 }
-
+// Turns unlimited ammo for the player on (1) or off (any other value), from the console.
 void ICharacter::SetPlayerUnlimitedAmmo(void* lpvData) // FUNCTION: SHH 0x1051fce0
 {
 	ICharacter* pChar;
@@ -3275,7 +3275,7 @@ void ICharacter::SetPlayerUnlimitedAmmo(void* lpvData) // FUNCTION: SHH 0x1051fc
 	pChar = static_cast<ICharacter*>(TGO::GetPlayer());
 	pChar->SetUnlimitedAmmo(nValue == 1);
 }
-
+// Spawns an item and packs (0), wears (1) or equips (2) it. Returns 0 on failure or if one more is too many.
 IPickup* ICharacter::LoadInventoryItem(TTypeInfoPrim inventoryID, unsigned int state, bool bDrop) // FUNCTION: SHH 0x1051fd10
 {
 	IObject* pObject = TGO::Object_Spawn(inventoryID, NULL, TMatrix4(true));
@@ -3323,13 +3323,13 @@ IPickup* ICharacter::LoadInventoryItem(TTypeInfoPrim inventoryID, unsigned int s
 
 
 
-
+// Lets another input stream control the character; 4 means no controller.
 void ICharacter::SetInputStreamId(int id) // FUNCTION: SHH 0x10520070
 {
 	inputId = id;
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->BindToStream(this, id);
 }
-
+// Finishes the setup after the level has loaded: AI, combat tables, script, events and starting health.
 void ICharacter::InitInLevel() // FUNCTION: SHH 0x105200a0
 {
 	if (Disabled())
@@ -3387,8 +3387,8 @@ void ICharacter::InitInLevel() // FUNCTION: SHH 0x105200a0
 
 
 
-
-
+// Reports which animation sequences the character needs in this level: its initial one, those of its
+// cinematics, and the combat ones unless they are excluded.
 void ICharacter::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x10520440
 {
 	IObject::GatherSequences(pSequences);
@@ -3412,7 +3412,7 @@ void ICharacter::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION:
 		pSequences->Mesh_RequireCombatAnims();
 	pSequences->Mesh_End();
 }
-
+// Tells the AI of the current target that it may, or may no longer, counter the attack named by key.
 void ICharacter::OfferCounterToTarget(const char* key, bool activate, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // FUNCTION: SHH 0x10520530
 {
 	if (!IStandard->base.pIF->pDynamicParams->counters)
@@ -3433,8 +3433,8 @@ void ICharacter::OfferCounterToTarget(const char* key, bool activate, float chan
 
 
 
-
-
+// Offers a counter move, or takes the offer back, to all living enemies within Radius that have an AI; with
+// checkHalfCircle only to those in front of the character. Does nothing if counters are switched off.
 void ICharacter::OfferCounterToGroup(const char* key, bool activate, float Radius, bool checkHalfCircle, int coolDownTicks, float chanceToCounterOverride, bool failBlockOnCounterRollFail) // FUNCTION: SHH 0x105205c0 // MATCH-PENDING: R17, two code-free statements (line 3459, else branch) at X360 _d lines 3449-3450 (no code there; owner ruling 2026-12-11)
 {
 	if (!IStandard->base.pIF->pDynamicParams->counters)
@@ -3488,9 +3488,9 @@ void ICharacter::OfferCounterToGroup(const char* key, bool activate, float Radiu
 
 
 
-
-
-
+// Tells the AI of the current target that it may, or may no longer, dodge the attack named by key. If the
+// player attacks without a target, the offer goes to friends within 300 units and 60 degrees of the player's
+// facing.
 void ICharacter::OfferDodgeToTarget(const char* key, bool activate, int index) // FUNCTION: SHH 0x105207b0
 {
 	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(pScriptData->m_pTargetFinder->GetTarget(), false));
@@ -3527,7 +3527,7 @@ void ICharacter::OfferDodgeToTarget(const char* key, bool activate, int index) /
 
 
 
-
+// Tells the trigger sequence that controls the character that its animation has looped.
 void ICharacter::InformLoopedSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x105209a0
 {
 	if (m_pTriggerSequence)
@@ -3536,7 +3536,7 @@ void ICharacter::InformLoopedSequence(const scripting::TSequence* pSequence) // 
 	}
 }
 
-
+// Updates the animation layer rules after a new sequence has started.
 void ICharacter::InformEnteredSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x105209e0
 {
 	UpdateLayerRule();
@@ -3544,8 +3544,8 @@ void ICharacter::InformEnteredSequence(const scripting::TSequence* pSequence) //
 
 
 
-
-
+// Gives up the animation slot of every layer rule that has been switched off. For active rules it only looks
+// for a matching entry, without any effect.
 void ICharacter::UpdateLayerRule() // FUNCTION: SHH 0x10520a00 // MATCH-PENDING: R17, one code-free statement (line 3543) at X360 _d lines 3550-3558 (no code there; owner ruling 2026-12-11)
 {
 	for (int n = 0; n < pScriptData->nav.dRule_LayerRule.Length(); ++n)
@@ -3593,8 +3593,8 @@ void ICharacter::UpdateLayerRule() // FUNCTION: SHH 0x10520a00 // MATCH-PENDING:
 
 
 
-
-
+// Prepares the character for a new sequence: resets hit counts and power level shifts, sets ground contact and
+// friction, fades a held item back in, and tells the AI, the physics controller and the character events.
 void ICharacter::InformEnteringSequence(const scripting::TSequence* pSequence, int tweenTicks, int skipTicks, int slot) // FUNCTION: SHH 0x10520c20 // MATCH-PENDING: R17, one code-free statement (line 3626) at X360 _d lines 3654-3665 (no code there; owner ruling 2026-12-11)
 {
 	if (IStandard->base.pIF->pStaticParams->logTransitions)
@@ -3720,8 +3720,8 @@ void ICharacter::InformEnteringSequence(const scripting::TSequence* pSequence, i
 
 
 
-
-
+// Cleans up when a sequence ends: turns attacking capsules off and vulnerable ones on, drops queued momentum
+// and temporary wall rules, and tells the trigger sequence, the inventory and the character events.
 void ICharacter::InformLeavingSequence(const scripting::TSequence* pSequence, int slot) // FUNCTION: SHH 0x10521720
 {
 	m_hitScriptExecute = TIDString();
@@ -3786,7 +3786,7 @@ void ICharacter::InformLeavingSequence(const scripting::TSequence* pSequence, in
 
 
 
-
+// Not in use; asserts when it is called.
 void ICharacter::Event_ScriptFrame(int frame) // FUNCTION: SHH 0x10521960
 {
 	ASSERT(0);
@@ -3800,13 +3800,13 @@ void ICharacter::Event_ScriptFrame(int frame) // FUNCTION: SHH 0x10521960
 
 
 
-
+// Does nothing; characters have no general reaction to noises here.
 void ICharacter::Event_HearNoise(TEventParams_HearNoise& params) // FUNCTION: SHH 0x105219a0
 {
 }
 
-
-
+// Keeps the health of an invincible character unchanged; otherwise lets the AI react. Damage never destroys the
+// character object itself.
 void ICharacter::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x105219b0
 {
 	if (m_bInvincible)
@@ -3827,7 +3827,7 @@ void ICharacter::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: 
 
 
 
-
+// Does nothing when another object is destroyed.
 void ICharacter::Event_DestroyedObject(IObject* pObject) // FUNCTION: SHH 0x10521a60
 {
 }
@@ -3840,7 +3840,7 @@ void ICharacter::Event_DestroyedObject(IObject* pObject) // FUNCTION: SHH 0x1052
 
 
 
-
+// Makes the character say a "KIL" line after killing an enemy.
 void ICharacter::Event_KilledEnemy(ICharacter* pEnemy) // FUNCTION: SHH 0x10521a70
 {
 	PlayDialogLine("KIL", 0, false, false, 0);
@@ -3848,14 +3848,14 @@ void ICharacter::Event_KilledEnemy(ICharacter* pEnemy) // FUNCTION: SHH 0x10521a
 
 
 
-
+// Returns true while the given dialogue thread is still playing.
 bool ICharacter::IsThreadPlaying(int thread) // FUNCTION: SHH 0x10521aa0
 {
 	return TGO::Interface_DialogueEngine()->IsThreadPlaying(thread);
 }
 
-
-
+// Marks the character as dead and tells its killer. Unless a cinematic shows the death, it also starts the
+// fade-out, switches the AI off and, for anyone but the player, drops the inventory.
 void ICharacter::Event_InitiateDeathFade() // FUNCTION: SHH 0x10521ac0
 {
 	m_health.isDead = true;
@@ -3892,8 +3892,8 @@ void ICharacter::Event_InitiateDeathFade() // FUNCTION: SHH 0x10521ac0
 
 }
 
-
-
+// Fires the triggers for no health, for dying and for dying by the player's hand, the first time that death
+// starts. If a cinematic shows the death, the normal death is refused.
 void ICharacter::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTION: SHH 0x10521be0
 {
 	if (m_isDeathInitiated)
@@ -3921,8 +3921,8 @@ void ICharacter::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNC
 
 
 
-
-
+// Brings a dead character back in a multiplayer game: at the world's origin, with 25 health, idle and fading
+// in. The death that was under way is cancelled.
 void ICharacter::Respawn(TEventParams_Die& params) // FUNCTION: SHH 0x10521d80
 {
 	TMatrix4 newPosition; newPosition = Mtx_GetWorld();
@@ -3950,15 +3950,15 @@ void ICharacter::Respawn(TEventParams_Die& params) // FUNCTION: SHH 0x10521d80
 
 
 
-
+// Fires the dying trigger for a character that is removed with the debug kill command.
 void ICharacter::KilledByDebugCommand() // FUNCTION: SHH 0x10521ee0
 {
 	if (m_pTriggerWhenDying)
 		SendTrigger(m_pTriggerWhenDying, false);
 }
 
-
-
+// Ends the character's life: runs its "Killed" script and, for the player, reloads the level unless god mode is
+// on. In a multiplayer game the character respawns instead.
 void ICharacter::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10521f30
 {
 
@@ -3981,7 +3981,7 @@ void ICharacter::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10521f30
 	if (TGO::GetPlayer() == this && !TGO::GodMode())
 		DieAsPlayer(params);
 }
-
+// Takes the character out of the AI, deletes its inventory and frees its controller before it is deleted.
 void ICharacter::Event_Delete() // FUNCTION: SHH 0x10522020
 {
 
@@ -4005,7 +4005,7 @@ void ICharacter::Event_Delete() // FUNCTION: SHH 0x10522020
 
 	IObject::Event_Delete();
 }
-
+// Removes the character from the level. The warning about manager templates is given for non-templates.
 void ICharacter::Object_Remove() // FUNCTION: SHH 0x105220b0
 {
 	if (m_pMesh && m_pMesh->m_pModel.CanBeStreamed())
@@ -4030,7 +4030,7 @@ void ICharacter::Object_Remove() // FUNCTION: SHH 0x105220b0
 			DumpData();
 	}
 }
-
+// Frees nearly all memory of a removed character, but never the player's. A cinematic may keep the mesh.
 void ICharacter::DumpData() // FUNCTION: SHH 0x10522280
 {
 	if (TGO::GetPlayer() == this)
@@ -4122,9 +4122,9 @@ void ICharacter::DumpData() // FUNCTION: SHH 0x10522280
 
 
 
-
-
-
+// Plays a footstep sound that suits the ground below the foot bone. Only plays when the position is more than
+// 24 units from the last footstep position, which all characters share. The footstepType argument is ignored;
+// the type set by the script counts.
 void ICharacter::PlayFootstep(const char* footstepType, const char* option, const TIDString& boneName, float volume, float range, const float pitch) // FUNCTION: SHH 0x10522880
 {
 	if (m_pFootstepManager)
@@ -4168,20 +4168,20 @@ void ICharacter::PlayFootstep(const char* footstepType, const char* option, cons
 
 
 
-
-
+// Starts a looping footstep sound under a name of its own. It uses the default ground material, not the real
+// one.
 void ICharacter::PlayLoopingFootstep(const char* loopID, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range) // FUNCTION: SHH 0x10522dc0
 {
 	if (m_pFootstepManager)
 		m_pFootstepManager->PlayLooping(loopID, TIDStringLiteral("Default"), footstepType, option, boneName, volume, range);
 }
-
+// Stops the looping footstep sound with this name.
 void ICharacter::StopLoopingFootstep(const char* loopID) // FUNCTION: SHH 0x10522e60
 {
 	if (m_pFootstepManager)
 		m_pFootstepManager->StopLooping(loopID);
 }
-
+// Does nothing; footstep sounds are played by PlayFootstep.
 void ICharacter::Event_Footstep(unsigned int nType) // FUNCTION: SHH 0x10522e90
 {
 }
@@ -4208,8 +4208,8 @@ void ICharacter::Event_Footstep(unsigned int nType) // FUNCTION: SHH 0x10522e90
 
 
 
-
-
+// Carries out a delayed teleport, to a place near a target or to a target point, and makes the character
+// visible again. Always returns false.
 bool ICharacter::Event_Timer(const TEventParams_Timer& params) // FUNCTION: SHH 0x10522ea0
 {
 	switch (params.handle)
@@ -4239,43 +4239,43 @@ bool ICharacter::Event_Timer(const TEventParams_Timer& params) // FUNCTION: SHH 
 
 
 
-
+// Does nothing with the message, except to assert that its size has been set.
 void ICharacter::Event_ReceivedMessage_Script(TScriptMessage* pMessage) // FUNCTION: SHH 0x10522f40
 {
 	ASSERTMSG(pMessage->m_Size, TErrorString("Size of message structure must be initialized"));
 }
 
-
+// Returns the script name by which cinematics know the character, or "" without base information.
 const char* ICharacter::Cine_GetScriptName() // FUNCTION: SHH 0x10522ff0
 {	return pBaseInformation ? pBaseInformation->m_ScriptName : ""; }
 
-
-
+// Returns true for cinematic events that a character can play, such as animation, facial animation, dialogue,
+// fading and ghosting.
 bool ICharacter::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x10523030
 {	return nType == 20007 || nType == 20005 || nType == 1007 || nType == 20004 || nType == 20003 || nType == 20006 || nType == 10001 || IObject::Cine_IsEventTypeSupported(nType); }
 
 
-
+// Returns true if a cinematic controls the character, including one that is run from outside this object.
 bool ICharacter::Cine_IsPlaying() // FUNCTION: SHH 0x105230b0
 {	return m_bExternalCineControlled || IObject::Cine_IsPlaying(); }
 
 
-
+// Returns true if a cinematic moves the character along a spline.
 bool ICharacter::Cine_IsOnSpline() // FUNCTION: SHH 0x105230f0
 {	return m_bExternalCineControlledOnSpline || IObject::Cine_IsOnSpline(); }
 
-
-
+// Returns true if the AI must rest: the character plays in a cinematic, or a cutscene runs and its AI is not
+// allowed during cutscenes.
 bool ICharacter::IsAICinematicDisabled() // FUNCTION: SHH 0x10523130
 {	return Cine_IsPlaying() || (!m_bAIEnabledDuringCutscenes && TGO::Cine_IsCutsceneRunning()); }
 
 
-
+// Returns true unless a cinematic controls the character.
 bool ICharacter::IsAIGotoAllowed() // FUNCTION: SHH 0x10523190
 {	return !Cine_IsPlaying(); }
 
 
-
+// Does not change the speed; only asserts that the character has cinematic data.
 void ICharacter::Cine_AdjustAnimationSpeed(float fElapsed) // FUNCTION: SHH 0x105231c0
 {
 	ASSERTMSG(m_pCinematics, TErrorString("NULL m_pCinematics. Internal Error. Tell Michel."));
@@ -4303,13 +4303,13 @@ void ICharacter::Cine_AdjustAnimationSpeed(float fElapsed) // FUNCTION: SHH 0x10
 
 
 
-
+// Always returns zero movement for any sequence.
 TVector ICharacter::GetTranslation(scripting::TSequence* pSequence) // FUNCTION: SHH 0x10523270
 {	TVector translation(0.0f, 0.0f, 0.0f); return translation; }
 
 
-
-
+// Keeps the character still while it plays in a cinematic: no gravity, no velocity, no collision with the
+// environment and no target. Does nothing for NPCs if these are disabled.
 void ICharacter::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x105232e0
 {
 	if (IStandard->base.pIF->pStaticParams->disableNPC && TGO::GetPlayer() != this)
@@ -4341,7 +4341,7 @@ void ICharacter::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x105232e0
 
 
 
-
+// Makes any character but the player break off an attack when a cutscene starts, unless it is in a reaction.
 void ICharacter::Event_CutSceneStart() // FUNCTION: SHH 0x10523440
 {
 	if (pState->IsCurCategory(7))
@@ -4356,11 +4356,11 @@ void ICharacter::Event_CutSceneStart() // FUNCTION: SHH 0x10523440
 
 
 
-
+// Does nothing when a cutscene stops.
 void ICharacter::Event_CutSceneStop() // FUNCTION: SHH 0x10523500
 {
 }
-
+// Turns gravity, environment collision and hit capsules off for a cinematic, and remembers the old values.
 void ICharacter::Event_CineStart(IStreamedCinematicManager* cine) // FUNCTION: SHH 0x10523510
 {
 	if (!m_cineSaveInfo.bInitialized)
@@ -4392,8 +4392,8 @@ void ICharacter::Event_CineStart(IStreamedCinematicManager* cine) // FUNCTION: S
 
 
 
-
-
+// Restores gravity, collision and hit capsules after a cinematic. The player always gets collision with the
+// environment back. Characters other than the player lose their high-resolution shadows again.
 void ICharacter::Event_CineEnd() // FUNCTION: SHH 0x10523640
 {
 	if (pCapsules)
@@ -4434,7 +4434,7 @@ void ICharacter::Event_CineEnd() // FUNCTION: SHH 0x10523640
 
 
 
-
+// Turns off the player's collision and reloads the current level.
 void ICharacter::DieAsPlayer(TEventParams_Die& params) // FUNCTION: SHH 0x10523790
 {
 	if (m_physicsRep && m_physicsRep->GetCharacterProxy())
@@ -4443,9 +4443,9 @@ void ICharacter::DieAsPlayer(TEventParams_Die& params) // FUNCTION: SHH 0x105237
 	TGO::PlayerDeathReload("");
 }
 
-
-
-
+// Sets the health to 0, so that the next tick starts the death (later if the character is using an interactive
+// mesh). delayTime does not hold the death back: when these seconds are over, the tick only resets
+// m_delayDestroy. Does nothing for an invincible character.
 void ICharacter::DeathBegin(float delayTime) // FUNCTION: SHH 0x10523800
 {
 	if (m_bInvincible)
@@ -4454,7 +4454,7 @@ void ICharacter::DeathBegin(float delayTime) // FUNCTION: SHH 0x10523800
 	m_health.current = 0.0f;
 	m_deathCountdown = delayTime;
 }
-
+// Kills the character without a death animation. The player dies at once; others are destroyed after a delay.
 void ICharacter::InstantKill(IObject* pKilledBy) // FUNCTION: SHH 0x10523840
 {
 	if (m_bInvincible)
@@ -4505,9 +4505,9 @@ void ICharacter::InstantKill(IObject* pKilledBy) // FUNCTION: SHH 0x10523840
 
 
 
-
-
-
+// Moves the character to a new place at once and stops its movement and any interaction with a mesh. The
+// options also set its rotation, reset the player's camera, restart its animation, free its physics controller
+// and tell its AI. The onGround argument is ignored.
 void ICharacter::Teleport(const TMatrix4& matrix, bool affectRotation, bool affectCamera, bool bClearSequence, bool onGround, bool removeController, bool bNotifyAI) // FUNCTION: SHH 0x10523ab0
 {
 	if (GetInteractiveMesh())
@@ -4600,9 +4600,9 @@ void ICharacter::Teleport(const TMatrix4& matrix, bool affectRotation, bool affe
 
 
 
-
-
-
+// Teleports to a spot at the given distance and angle (in degrees) from another character's facing, and turns
+// towards it. angleFOV adds a random spread. If the spot is blocked, it tries 90 degrees to both sides and then
+// the opposite side, and stays put if none is free. With a delay the character is ghosted until the jump.
 void ICharacter::Teleport_TargetRelative(unsigned int nTargetID, float distance, float targetAngle, float angleFOV, int nDelayTicks) // FUNCTION: SHH 0x10524050
 {
 	if (nDelayTicks)
@@ -4711,8 +4711,8 @@ void ICharacter::Teleport_TargetRelative(unsigned int nTargetID, float distance,
 	}
 }
 
-
-
+// Teleports to one of the target points set in the editor. "Closest to player" measures from this character
+// instead, and "farthest" never finds a point. With a delay the character is ghosted first.
 void ICharacter::Teleport_ToTargetPoint(float fDelayTime) // FUNCTION: SHH 0x10525a60
 {
 	if (fDelayTime > 0.0)
@@ -4790,7 +4790,7 @@ void ICharacter::Teleport_ToTargetPoint(float fDelayTime) // FUNCTION: SHH 0x105
 
 
 
-
+// Always returns false: the list of descriptions that it searches is never filled.
 bool ICharacter::GetSequenceByDescription(TString& output, const TString& input) // FUNCTION: SHH 0x10525d80
 {
 	if (input.IsEmpty() || !pBaseInformation)
@@ -4810,8 +4810,8 @@ bool ICharacter::GetSequenceByDescription(TString& output, const TString& input)
 }
 
 
-
-
+// Takes the character out of the world without deleting it: hides it with its inventory, and turns off its
+// effects, hit capsules and collision.
 void ICharacter::Ghost() // FUNCTION: SHH 0x10525f10
 {
 	if (Ghosted())
@@ -4832,7 +4832,7 @@ void ICharacter::Ghost() // FUNCTION: SHH 0x10525f10
 	if (m_worldCollisionRep)
 		m_worldCollisionRep->Disable();
 }
-
+// Brings a ghosted character back, with its inventory, effects and hit capsules. A dead one gets no collision.
 void ICharacter::UnGhost() // FUNCTION: SHH 0x10525ff0
 {
 	if (!Ghosted())
@@ -4883,7 +4883,7 @@ void ICharacter::UnGhost() // FUNCTION: SHH 0x10525ff0
 			m_worldCollisionRep->Enable();
 	}
 }
-
+// Triggers the object as usual, and wakes the character up if it is asleep.
 void ICharacter::Trigger() // FUNCTION: SHH 0x105262a0
 {
 	IObject::Trigger();
@@ -4892,28 +4892,28 @@ void ICharacter::Trigger() // FUNCTION: SHH 0x105262a0
 		Sleep_Set(false);
 	}
 }
-
+// Returns the script's animation sequence with this name, or 0 if there is none.
 scripting::TSequence* ICharacter::FindSequence(const char* name) const // FUNCTION: SHH 0x105262e0
 {
 	return m_script->FindSequence(name);
 }
-
+// Returns the script's animation sequence with this hashed name, or 0 if there is none.
 scripting::TSequence* ICharacter::FindSequence(const TIDString name) const // FUNCTION: SHH 0x10526300
 {
 	return m_script->FindSequence(name);
 }
-
+// Asks the defender's script if it accepts a reaction rule for this damage, stun and hit location.
 inline bool TGCharConditionChecker::Check(const TAttackInfo* pAttack, const TReactionRule* pReaction, unsigned int hitLoc) const // FUNCTION: SHH 0x1053b290
 {	return pChar->m_script->IsMoveConditionMet(pReaction->flagConditions, pReaction->GetDamage(pAttack), hitLoc, pAttack->stunDamage); }
 
 
 
-
+// Returns true while the sequence with this name is playing.
 bool ICharacter::IsInSequence(const TIDString name) const // FUNCTION: SHH 0x10526360
 {
 	return pState->IsInSequence(name);
 }
-
+// Starts a sequence by name; tweenTime is in seconds. Fails if it doesn't exist or the character is disabled.
 bool ICharacter::TriggerToSequence(IInstance* pCaller, const char* pSequenceName, float tweenTime, unsigned int skip, bool bDelayTransition, float speedScale, bool allowSelfTrans) // FUNCTION: SHH 0x105263d0
 {
 	if (Disabled())
@@ -4930,7 +4930,7 @@ bool ICharacter::TriggerToSequence(IInstance* pCaller, const char* pSequenceName
 	m_script->ExecuteTransition(pSequence, nTweenTicks, skip, 0, 6, 0.0f, false, allowSelfTrans);
 	return true;
 }
-
+// Starts a sequence; tweenTime is in seconds, not ticks. Returns false if the character is disabled.
 bool ICharacter::TriggerToSequence(scripting::TSequence* pSequence, float tweenTime, unsigned int skip, bool bDelayTransition, float speedScale) // FUNCTION: SHH 0x10526460
 {	if (Disabled())
 		return false;
@@ -4955,7 +4955,7 @@ bool ICharacter::TriggerToSequence(scripting::TSequence* pSequence, float tweenT
 
 
 
-
+// Returns by how many seconds the in-game sequence editor advances the animation in this tick.
 float ICharacter::GetScriptEditorTick() const // FUNCTION: SHH 0x10526570
 {	return TInGameSequenceEditor::Instance()->GetTickTime(); }
 
@@ -4963,12 +4963,12 @@ float ICharacter::GetScriptEditorTick() const // FUNCTION: SHH 0x10526570
 
 
 
-
+// Drops the momentum from earlier hits that has not been applied yet.
 void ICharacter::Momentum_Clear() // FUNCTION: SHH 0x105265a0
 {	pScriptData->physical.dQueuedMomentum.Clear(); }
 
-
-
+// Turns the momentum of the last hit into movement. In the air, or upward with vert set, it changes the
+// velocity at once; on the ground it is spread over the next ticks, rising and then falling. horiz is ignored.
 void ICharacter::Momentum_ConvertOldSystem(bool horiz, bool vert) // FUNCTION: SHH 0x105265d0
 {
 	IObject* pAttacker = TGO::GetObject(m_unconvertedMomentumAttacker, false);
@@ -5173,7 +5173,7 @@ bool ICharacter::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION
 	dList.Add(m_script->GetClassificationList());
 	return false;
 }
-
+// Works out which reaction a hit causes, from the reaction tables of both sides, and carries it out.
 bool ICharacter::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) // FUNCTION: SHH 0x10527a70
 {
 
@@ -5875,7 +5875,7 @@ bool ICharacter::Reaction_Call(const TEventParams_Bump* params, TAttackCollision
 
 }
 
-
+// Adds the AI's guard and block counters and the stun points to the simple debug display.
 void ICharacter::QueryAdditionalSimpleDebugInfo(TArray<TString>& dInfo) // FUNCTION: SHH 0x1052a760
 {
 	TAIBrain* brain = GetAI()->GetBrain();
@@ -5891,8 +5891,8 @@ void ICharacter::QueryAdditionalSimpleDebugInfo(TArray<TString>& dInfo) // FUNCT
 
 
 
-
-
+// Spawns the particle effect that the reaction table names for a hit, at the point of contact if that is known.
+// Shows an error message if the effect fails.
 void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionExt& reaction, const TAttackCollision* pAttackCollision) // FUNCTION: SHH 0x1052a900
 {
 	const TAttackCollisionBoneData* pBoneData = pAttackCollision ? &pAttackCollision->m_boneData : NULL;
@@ -5916,9 +5916,9 @@ void ICharacter::DoTableEffect(const TEventParams_Bump* params, const TReactionE
 	}
 }
 
-
-
-
+// Carries out a reaction on this character: stun, momentum, homing, the reaction animation or script, damage,
+// wounds and effects. An immunity entry can reduce damage and momentum or suppress the reaction. Returns false
+// only if the transition to the reaction animation fails; a missing animation just shows a message.
 bool ICharacter::Reaction_Handle(const TEventParams_Bump* params, const TReactionExt& reaction, unsigned int hitLocation, const TAttackCollision* pAttackCollision, TImmunityEntry* pImmunity, int damageType) // FUNCTION: SHH 0x1052aae0
 {
 	if (!GetInteractiveMesh())
@@ -6420,8 +6420,8 @@ bool ICharacter::Reaction_Handle(const TEventParams_Bump* params, const TReactio
 
 
 
-
-
+// Shakes the controllers of attacker and victim, stronger for a higher power level of the last hit. The
+// attacker's one stays still for the lowest level.
 void ICharacter::HandleRumble(IObject* pAttackObject, ICharacter* pAttackerCharacter, float damage) // FUNCTION: SHH 0x1052cbe0
 {
 	if (pAttackerCharacter && pAttackerCharacter->inputId < 4 && m_lastReactionPowerLevel > 1)
@@ -6466,12 +6466,12 @@ void ICharacter::HandleRumble(IObject* pAttackObject, ICharacter* pAttackerChara
 
 
 
-
+// Does nothing here when a projectile hits the character.
 void ICharacter::Event_HitByProjectile(IScriptProjectile* pProjectile, TImmunityEntry* pImmunity) // FUNCTION: SHH 0x1052cde0
 {
 }
 
-
+// Remembers whether the last hit was low, in the middle or at the head, for dialogue. Returns that zone.
 unsigned int ICharacter::SetDialogHitZone(const TVector& defenderLocalHitPos, const TRegisterCapsule* pCapsule) // FUNCTION: SHH 0x1052cdf0
 {
 	unsigned int zone = (pCapsule && pCapsule->m_scriptDef) ? pCapsule->m_scriptDef->m_zone : 4;
@@ -6494,7 +6494,7 @@ unsigned int ICharacter::SetDialogHitZone(const TVector& defenderLocalHitPos, co
 }
 
 
-
+// Returns true while the character plays a blocking animation. An AI must also be willing to block.
 bool ICharacter::Blocking() // FUNCTION: SHH 0x1052cf00
 {
 	if (pState->IsCurCategory(2) && !pState->IsCurCategory(4))
@@ -6508,7 +6508,7 @@ bool ICharacter::Blocking() // FUNCTION: SHH 0x1052cf00
 
 	return false;
 }
-
+// Returns the hit location flags for a hit: height, side, and whether the character blocks or is in the air.
 unsigned int ICharacter::Reaction_QueryHitLocation(ICharacter* attacker, const TVector& defenderLocalHitPos, const TVector& defenderLocalHitVelocity, const TRegisterCapsule* pCapsule) // FUNCTION: SHH 0x1052cfd0
 {
 	TVector normDefenderLocalHitPos(defenderLocalHitPos);
@@ -6571,8 +6571,8 @@ unsigned int ICharacter::Reaction_QueryHitLocation(ICharacter* attacker, const T
 
 
 
-
-
+// Returns the hit location flags for the side that was hit: front, back, left or right, plus the front or back
+// half. n is the direction of the hit in the character's own space.
 int ICharacter::ConvertIncomingNormalToSide(const TVector& n) // FUNCTION: SHH 0x1052d240
 {
 
@@ -6587,23 +6587,23 @@ int ICharacter::ConvertIncomingNormalToSide(const TVector& n) // FUNCTION: SHH 0
 	return side;
 }
 
-
+// Adds nothing; characters have no reaction entry names of their own.
 bool ICharacter::QueryReactionClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x1052d300
 {
 	return false;
 }
-
+// Deletes the managers of the animation events that were loaded from the character's event files.
 void ICharacter::DeleteEventManagers() // FUNCTION: SHH 0x1052d310
 {
 	ClearAndDelete(m_eventManagers);
 }
-
+// Does nothing and always returns true.
 bool ICharacter::Script_QueryDrawInfo(TString& dstName, int indexSubcategory, const TString& className) // FUNCTION: SHH 0x1052d330
 {
 	return true;
 }
 
-
+// Finishes a character that was spawned as a copy of pSource, and fires its spawn trigger.
 void ICharacter::Dynamic_Spawn(ICharacter* pSource) // FUNCTION: SHH 0x1052d340
 {
 
@@ -6612,7 +6612,7 @@ void ICharacter::Dynamic_Spawn(ICharacter* pSource) // FUNCTION: SHH 0x1052d340
 	if (m_pTriggerWhenSpawned)
 		SendTrigger(m_pTriggerWhenSpawned, false);
 }
-
+// Returns true if the object lies within an angle range around the character, as VectorInFOVForScript does.
 bool ICharacter::ObjectInFOV(IObject* pObject, float angleDirection, float angleRange, bool bUseHeadAlignment) // FUNCTION: SHH 0x1052d3b0
 {
 	if (!pObject)
@@ -6621,7 +6621,7 @@ bool ICharacter::ObjectInFOV(IObject* pObject, float angleDirection, float angle
 	return VectorInFOVForScript(l, angleDirection, angleRange, bUseHeadAlignment);
 }
 
-
+// Returns true if the point is within angleRange / 2 degrees of angleDirection (0 is ahead), ignoring height.
 bool ICharacter::VectorInFOVForScript(const TVector& target, float angleDirection, float angleRange, bool bUseHeadAlignment) // FUNCTION: SHH 0x1052d430
 {
 	if (angleRange >= 360.0)
@@ -6713,8 +6713,8 @@ bool ICharacter::VectorInFOVForScript(const TVector& target, float angleDirectio
 
 
 
-
-
+// Returns the position and direction of the character's eyes, derived from the head bone. Without a head bone
+// it returns the matrix of the character itself.
 TMatrix4 ICharacter::GetSightMatrix() // FUNCTION: SHH 0x1052d790
 {
 	TMatrix4 headBone;
@@ -6739,7 +6739,7 @@ TMatrix4 ICharacter::GetSightMatrix() // FUNCTION: SHH 0x1052d790
 	return sightMatrix;
 }
 
-
+// Returns true if the point lies within full view angles in degrees. The vertical limit is only approximate.
 bool ICharacter::VectorInFOV(const TVector& target, float horizontalFOV, float verticalFOV, bool bUseHeadAlignment) // FUNCTION: SHH 0x1052da10
 {
 	TVector toVector = target - Mtx_GetWorld().rl;
@@ -6795,7 +6795,7 @@ bool ICharacter::VectorInFOV(const TVector& target, float horizontalFOV, float v
 
 
 
-
+// Fills in this character as a possible target for others, marked as a character.
 void ICharacter::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x1052dd40
 {
 	IObject::GetAsTarget(aProspect, pTriggerer, aTransform);
@@ -6803,8 +6803,8 @@ void ICharacter::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTrigge
 }
 
 
-
-
+// Returns the matrix of the head bone, because the capsules never supply a camera location. Returns false if
+// there are no capsules or no head bone.
 bool ICharacter::GetCameraShotLocation(TMatrix4& m) // FUNCTION: SHH 0x1052dd70
 {
 	if (!pCapsules)
@@ -6814,7 +6814,7 @@ bool ICharacter::GetCameraShotLocation(TMatrix4& m) // FUNCTION: SHH 0x1052dd70
 	return true;
 }
 
-
+// Makes others aim at this bone, by index. Returns false and changes nothing if the index is negative.
 bool ICharacter::SetTargetingBone(short boneIndex) // FUNCTION: SHH 0x1052ddb0
 {
 	ASSERTMSG(boneIndex >= 0, TErrorString("Cannot find targeting bone %d. Targeting bone will not be changed!", boneIndex));
@@ -6826,7 +6826,7 @@ bool ICharacter::SetTargetingBone(short boneIndex) // FUNCTION: SHH 0x1052ddb0
 
 	return boneIndex >= 0;
 }
-
+// Makes others aim at this bone, by name. Returns false and changes nothing if there is no such bone.
 bool ICharacter::SetTargetingBone(const char* name) // FUNCTION: SHH 0x1052de70
 {
 	short boneIndex;
@@ -6842,7 +6842,7 @@ bool ICharacter::SetTargetingBone(const char* name) // FUNCTION: SHH 0x1052de70
 
 	return boneIndex >= 0;
 }
-
+// Makes others aim at the bone from the character's bone info file again.
 void ICharacter::ResetTargetingBone() // FUNCTION: SHH 0x1052df70
 {
 	ASSERTMSG(m_pBoneInfo != NULL, "No bone info to reset the targeting bone to!");
@@ -6852,7 +6852,7 @@ void ICharacter::ResetTargetingBone() // FUNCTION: SHH 0x1052df70
 		GetBoneIndex(m_pBoneInfo->m_targetingBone, m_idTargetingBone);
 
 }
-
+// Finds the index of a bone by name. Returns false if the bone or the mesh is missing.
 bool ICharacter::GetBoneIndex(const TIDString& pBoneName, short& boneOut) // FUNCTION: SHH 0x1052e040
 {
 
@@ -6863,7 +6863,7 @@ bool ICharacter::GetBoneIndex(const TIDString& pBoneName, short& boneOut) // FUN
 	boneOut = static_cast<short>(TAnimationAPI::Skel_GetBoneIndex(m_pMesh->GetSkelInst(), pBoneName));
 	return boneOut != -1;
 }
-
+// Returns a bone's world matrix by name. On failure: the character's own matrix, and false as the result.
 bool ICharacter::GetBoneWorldMatrixByName(const TIDString& pBoneName, TMatrix4& m) // FUNCTION: SHH 0x1052e0a0
 {
 	short index;
@@ -6876,7 +6876,7 @@ bool ICharacter::GetBoneWorldMatrixByName(const TIDString& pBoneName, TMatrix4& 
 
 	return GetBoneWorldMatrixByIndex(index, m);
 }
-
+// Returns a bone's world matrix by index. On failure: the character's own matrix, and false as the result.
 bool ICharacter::GetBoneWorldMatrixByIndex(short index, TMatrix4& m) // FUNCTION: SHH 0x1052e120
 {
 	if (!m_pMesh || !m_pMesh->m_pModel.IsResourceValid())
@@ -6905,7 +6905,7 @@ bool ICharacter::GetBoneWorldMatrixByIndex(short index, TMatrix4& m) // FUNCTION
 
 	return true;
 }
-
+// Returns the head bone's world matrix. Without one: false, and a point at the top of the character's bound.
 bool ICharacter::GetHeadBoneWorldMatrix(TMatrix4& m) // FUNCTION: SHH 0x1052e200
 {
 
@@ -6929,7 +6929,7 @@ bool ICharacter::GetHeadBoneWorldMatrix(TMatrix4& m) // FUNCTION: SHH 0x1052e200
 
 	return false;
 }
-
+// Returns the chest bone's world matrix. Without one: false, and the location of the character's eyes.
 bool ICharacter::GetChestBoneWorldMatrix(TMatrix4& m) // FUNCTION: SHH 0x1052e2c0
 {
 
@@ -6947,7 +6947,7 @@ bool ICharacter::GetChestBoneWorldMatrix(TMatrix4& m) // FUNCTION: SHH 0x1052e2c
 
 	return false;
 }
-
+// Returns the matrix of the bone that others aim at. Without one: false, and the location of the eyes.
 bool ICharacter::GetTargetingBoneWorldMatrix(TMatrix4& m) // FUNCTION: SHH 0x1052e390
 {
 	if (m_pMesh && m_idTargetingBone >= 0 && m_pMesh->m_pModel.IsResourceValid())
@@ -6964,7 +6964,7 @@ bool ICharacter::GetTargetingBoneWorldMatrix(TMatrix4& m) // FUNCTION: SHH 0x105
 
 	return false;
 }
-
+// Returns true unless the character is idle. Without ignoreParent, being carried or pushed counts too.
 bool ICharacter::IsMoving(bool ignoreParent) // FUNCTION: SHH 0x1052e460
 {
 	if (!ignoreParent)
@@ -6984,12 +6984,12 @@ bool ICharacter::IsMoving(bool ignoreParent) // FUNCTION: SHH 0x1052e460
 
 	return true;
 }
-
+// Returns true if the character has no living enemy, so that casual dialogue is suitable.
 bool ICharacter::CanPlayAmbientDialogue() // FUNCTION: SHH 0x1052e550
 {
 	return !GetEnemy(true) || GetEnemy(true)->m_health.isDead || GetEnemy(true)->IsDeathInitiated();
 }
-
+// Returns true if the character's script is in the state with this name, ignoring case.
 bool ICharacter::IsCurrentState(const char* pszState) const // FUNCTION: SHH 0x1052e5d0
 {
 	if (!pState)
@@ -6997,13 +6997,13 @@ bool ICharacter::IsCurrentState(const char* pszState) const // FUNCTION: SHH 0x1
 
 	return StrICmp(m_script->GetCurrentState()->GetName(), pszState) == 0;
 }
-
+// Always returns false.
 bool ICharacter::Condition_IsValid(const char* val) const // FUNCTION: SHH 0x1052e650
 {
 	return false;
 }
 
-
+// Returns the AI only if it is enabled and in control of the character, otherwise 0.
 TAI* ICharacter::AI() // FUNCTION: SHH 0x1052e660
 {
 	if (!ai) {
@@ -7018,7 +7018,7 @@ TAI* ICharacter::AI() // FUNCTION: SHH 0x1052e660
 	return ai;
 }
 
-
+// Returns true if no input stream controls the character, or if the AI is walking it to a goto point.
 bool ICharacter::IsAIControlled() const // FUNCTION: SHH 0x1052e6c0
 {
 	if (inputId >= INPUT_STREAM_COUNT)
@@ -7027,14 +7027,14 @@ bool ICharacter::IsAIControlled() const // FUNCTION: SHH 0x1052e6c0
 		return true;
 	return false;
 }
-
+// Turns the character's AI on or off. Does nothing if it has none.
 void ICharacter::EnableAI(bool fEnable) // FUNCTION: SHH 0x1052e700
 {
 	if (ai) {
 		ai->Enable(fEnable);
 	}
 }
-
+// Returns true if the AI is on its way to a goto point; pGotoPt is ignored.
 bool ICharacter::ExecutingGoto(IObject* pGotoPt) const // FUNCTION: SHH 0x1052e730
 {
 	if (!ai)
@@ -7042,7 +7042,7 @@ bool ICharacter::ExecutingGoto(IObject* pGotoPt) const // FUNCTION: SHH 0x1052e7
 
 	return ai->ExecutingGoto(pGotoPt);
 }
-
+// Starts the character's AI, which must have been assigned before. Always returns true.
 bool ICharacter::AI_Init() // FUNCTION: SHH 0x1052e760
 {
 
@@ -7082,8 +7082,8 @@ bool ICharacter::AI_Init() // FUNCTION: SHH 0x1052e760
 
 
 
-
-
+// Returns the kinds of target that the character can aim at: characters and, for the player, breakable objects
+// too.
 unsigned int ICharacter::GetTargetTypes() // FUNCTION: SHH 0x1052e820
 {
 	if (TGO::GetPlayer() == this)
@@ -7098,12 +7098,12 @@ unsigned int ICharacter::GetTargetTypes() // FUNCTION: SHH 0x1052e820
 
 
 
-
+// Gives the character its starting hit points, using the same value as the maximum.
 void ICharacter::Health_InitialSetup(float health) // FUNCTION: SHH 0x1052e850
 {
 	Health_InitialSetup(health, health);
 }
-
+// Sets the starting and maximum hit points, but only while health is 0 and the character is not dead or dying.
 void ICharacter::Health_InitialSetup(float Health, float Max) // FUNCTION: SHH 0x1052e880
 {
 	if (m_health.isDead || m_isDeathInitiated)
@@ -7117,22 +7117,22 @@ void ICharacter::Health_InitialSetup(float Health, float Max) // FUNCTION: SHH 0
 }
 
 
-
+// Returns the current hit points.
 float ICharacter::Health_Get() const // FUNCTION: SHH 0x1052e8f0
 {
 	return m_health.current;
 }
-
+// Returns the maximum hit points, the cap for healing.
 float ICharacter::Health_GetMax() const // FUNCTION: SHH 0x1052e910
 {
 	return m_health.max;
 }
-
+// Sets the maximum hit points; current health above the new maximum is not reduced.
 void ICharacter::Health_SetMax(float max) // FUNCTION: SHH 0x1052e930
 {
 	m_health.max = max;
 }
-
+// Sets the hit points, raising negative amounts to 0. Ignored while the character is invincible.
 void ICharacter::Health_SetAmount(float amt) // FUNCTION: SHH 0x1052e950
 {
 	if (m_bInvincible)
@@ -7143,9 +7143,9 @@ void ICharacter::Health_SetAmount(float amt) // FUNCTION: SHH 0x1052e950
 	m_health.current = amt;
 }
 
-
-
-
+// Heals (positive delta, up to the maximum) or hurts the character. Damage is scaled by the current state and
+// reported to the AI, and it is ignored for the main character in god mode. Fires the low-health trigger once
+// when health is at or below its level. Does nothing at all while the character is invincible.
 void ICharacter::Health_Change(float delta, bool overrideGodeMode, IObject* pAttacker) // FUNCTION: SHH 0x1052e9a0
 {
 	if (m_bInvincible)
@@ -7191,7 +7191,7 @@ void ICharacter::Health_Change(float delta, bool overrideGodeMode, IObject* pAtt
 
 
 
-
+// Broken: asserts and returns 0 without attaching anything.
 TGMAttachment* ICharacter::Attachment_Add(const TIDString& strName, const TMatrix4& worldPosition) // FUNCTION: SHH 0x1052ebf0
 {
 	ASSERTMSG(0, "ICharacter::Attachment_Add is horribly broken.");
@@ -7221,7 +7221,7 @@ TGMAttachment* ICharacter::Attachment_Add(const TIDString& strName, const TMatri
 
 
 
-
+// Broken: meant to attach to a bone at a world position, but only asserts and returns 0.
 TGMAttachment* ICharacter::Attachment_AddWorld(const TIDString& strName, const TMatrix4& worldPosition, short boneIndex) // FUNCTION: SHH 0x1052ec90
 {
 	ASSERTMSG(0, "ICharacter::Attachment_AddWorld is horribly broken.");
@@ -7248,7 +7248,7 @@ TGMAttachment* ICharacter::Attachment_AddWorld(const TIDString& strName, const T
 
 
 
-
+// Broken: meant to attach at an offset local to a bone, but only asserts and returns 0.
 TGMAttachment* ICharacter::Attachment_AddLocal(const TIDString& strName, const TMatrix4& localPosition, short boneIndex) // FUNCTION: SHH 0x1052ed30
 {
 	ASSERTMSG(0, "ICharacter::Attachment_AddLocal is horribly broken.");
@@ -7337,18 +7337,18 @@ void ICharacter::GetScriptCharacterHierarchyNames(TArray<const char*>& names) //
 void ICharacter::GetMeshAnimExpressionList(TArray<char const *>& names) // FUNCTION: SHH 0x1052f130
 {
 }
-
+// Stub: adds no names and returns false.
 bool ICharacter::GetMeshAnimFrameDescriptions(const TString& animName, TArray<char const *>& names) // FUNCTION: SHH 0x1052f140
 {
 	return false;
 }
-
+// Outputs the world matrix used to place the character's hit capsules. The return value is always false.
 bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f150
 {
 	world = Mtx_GetWorld();
 	return false;
 }
-
+// Returns true while the physics control forbids velocity changes. False if input-driven or without an AI.
 bool ICharacter::BlockVelocityChanges() // FUNCTION: SHH 0x1052f180
 {
 	if (inputId < INPUT_STREAM_COUNT)
@@ -7363,7 +7363,7 @@ bool ICharacter::BlockVelocityChanges() // FUNCTION: SHH 0x1052f180
 	return false;
 }
 
-
+// Runs a named script now, or queues it when delayTime is above 0. A queued script does not get pData.
 void ICharacter::ExecuteScript(const TIDString& ScriptName, float delayTime, void* pData) // FUNCTION: SHH 0x1052f1f0
 {
 	if (ScriptName.IsEmpty())
@@ -7379,7 +7379,7 @@ void ICharacter::ExecuteScript(const TIDString& ScriptName, float delayTime, voi
 		pState->ExecuteScript(ScriptName, pData);
 	}
 }
-
+// Returns the index of the hit capsule whose definition has this name, or -1 if there is none.
 int ICharacter::FindCapsuleIndex(const TIDString& name) const // FUNCTION: SHH 0x1052f2c0
 {
 	if (name.IsEmpty())
@@ -7410,12 +7410,12 @@ TRegisterCapsule* ICharacter::FindCapsule(const TIDString& name) // FUNCTION: SH
 
 	return 0;
 }
-
+// Assigns a named bone group to one of the mesh's bone group slots.
 void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCTION: SHH 0x1052f430
 {
 	m_pMesh->RegisterBoneGroup(slot, boneGroupName);
 }
-
+// Finds the carry animation rule that fits the held item, but only logs it: no animation is played.
 void ICharacter::UpdateCarryRule(int tween, bool bForceLayer) // FUNCTION: SHH 0x1052f460
 {
 	TMatrix4 tmAttachment;
@@ -7531,12 +7531,12 @@ void ICharacter::UpdateCarryRule(int tween, bool bForceLayer) // FUNCTION: SHH 0
 	}
 }
 
-
+// Returns the name that the dialogue system shows when this character speaks.
 localization::TText ICharacter::GetSpeakerName() // FUNCTION: SHH 0x1052fff0
 {
 	return m_pSpeakerName;
 }
-
+// Returns the world position attackers aim at: the targeting bone, or the eye location without one.
 TVector ICharacter::GetAimAtPosition() // FUNCTION: SHH 0x10530060
 {
 	TMatrix4 aimMat;
@@ -7547,9 +7547,9 @@ TVector ICharacter::GetAimAtPosition() // FUNCTION: SHH 0x10530060
 	return aimMat.rl;
 }
 
-
-
-
+// Outputs the current animation frame. The fraction of a tick is meant to be added, but m_elapsedSinceTick
+// stays 0, so the result is a whole frame. A negative frame gets the progress of the running tween added
+// instead.
 void ICharacter::GetAnimTime(float& time) const // FUNCTION: SHH 0x105300b0
 {
 	pState->GetAnimTime(time);
@@ -7565,8 +7565,8 @@ void ICharacter::GetAnimTime(float& time) const // FUNCTION: SHH 0x105300b0
 }
 
 
-
-
+// Puts the character into cinematic run mode with the given bone animation. The character moves to the world
+// origin, takes its movement from the animation and is not affected by gravity.
 void ICharacter::Cinematic_Play(short idxBoneAnim) // FUNCTION: SHH 0x105301c0
 {
 
@@ -7590,7 +7590,7 @@ void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 		if (WaitingForDeletion())
 			DumpData();
 }
-
+// Moves the character by its stored hit momentum: a launch if it points up and vert is set, otherwise a slide.
 void ICharacter::ApplyMomentumDistance(bool horiz, bool vert, float time, float power, float scale) // FUNCTION: SHH 0x105302d0
 {
 	if (m_unconvertedMomentumVector.IsZero())
@@ -7675,7 +7675,7 @@ void ICharacter::ApplyMomentumDistance(bool horiz, bool vert, float time, float 
 		SetupPowerSlide(applyVelocity, time, power);
 	}
 }
-
+// Adds the start velocity for a slide of this distance and time. It does not set the friction that ends it.
 void ICharacter::SetupPowerSlide(const TVector& distance, float time, float power) // FUNCTION: SHH 0x10530d60
 {
 	ASSERTMSG((distance).ValidNumbers(), TErrorString("Invalid Vector: %.2f, %.2f, %.2f - Line %i - %s", distance.x, distance.y, distance.z, __LINE__, __FILE__));
@@ -7725,37 +7725,37 @@ void ICharacter::SetupPowerSlide(const TVector& distance, float time, float powe
 }
 
 
-
+// Starts timing a named section in this character's script profiler.
 void ICharacter::BeginScriptProfiler(const char* name) // FUNCTION: SHH 0x10531030
 {
 	m_profile->m_scriptProfiler.BeginProfiler(name);
 }
 
 
-
+// Stops timing a named section in this character's script profiler; unknown names are ignored.
 void ICharacter::EndScriptProfiler(const char* name) // FUNCTION: SHH 0x10531060
 {
 	m_profile->m_scriptProfiler.EndProfiler(name);
 }
 
 
-
+// Called by the inventory after an item is dropped or packed away. Does nothing.
 void ICharacter::Event_HeldItemPutAway(IPickup* pPickup) // FUNCTION: SHH 0x10531090
 {
 }
-
+// Counts a hit that this character landed. The count restarts when a new sequence is entered.
 void ICharacter::Event_GaveHit(const scripting::TSequence* pSequence, ICharacter* pDefender) // FUNCTION: SHH 0x105310a0
 {
 	++m_hitsGivenThisSequence;
 }
 
-
+// Binds an object to a sequence, to be triggered and untriggered at given ticks or on entry and exit.
 void ICharacter::BindSequenceTrigger(int objID, const scripting::TSequence* pSequence, int onAnimTick, int offAnimTick, bool onEnter, bool onExit) // FUNCTION: SHH 0x105310d0
 {
 	m_dSeqBoundTriggers.Add(TObjectTriggerSeqBind(objID, pSequence, onAnimTick, offAnimTick, onEnter, onExit));
 }
 
-
+// Triggers or untriggers the objects that are bound to this animation tick of the current sequence.
 void ICharacter::CheckSequenceTriggers(int tick) // FUNCTION: SHH 0x10531120
 {
 	for (int i = 0; i < m_dSeqBoundTriggers.Length(); ++i)
@@ -7789,7 +7789,7 @@ void ICharacter::CheckSequenceTriggers(int tick) // FUNCTION: SHH 0x10531120
 
 
 
-
+// Triggers the objects that are bound to the start of this sequence.
 void ICharacter::CheckSequenceEnterTriggers(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x10531230
 {
 	for (int i = 0; i < m_dSeqBoundTriggers.Length(); ++i)
@@ -7805,7 +7805,7 @@ void ICharacter::CheckSequenceEnterTriggers(const scripting::TSequence* pSequenc
 		}
 	}
 }
-
+// Untriggers the objects that are bound to the end of this sequence.
 void ICharacter::CheckSequenceExitTriggers(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x105312c0
 {
 	for (int i = 0; i < m_dSeqBoundTriggers.Length(); ++i)
@@ -7824,8 +7824,8 @@ void ICharacter::CheckSequenceExitTriggers(const scripting::TSequence* pSequence
 
 
 
-
-
+// Returns true if this character's AI remembers the other character with a stimulus confidence of at least 0.9.
+// A character always sees itself. No line of sight is tested here.
 bool ICharacter::CanSeeCharacter(ICharacter* pCheckAgainst) // FUNCTION: SHH 0x10531350
 {
 	if (!pCheckAgainst)
@@ -7851,7 +7851,7 @@ bool ICharacter::CanSeeCharacter(ICharacter* pCheckAgainst) // FUNCTION: SHH 0x1
 
 }
 
-
+// Plays a facial animation on the mesh together with an older one, each at its own time and weight.
 void ICharacter::PlayFacialAnimation(int facialAnimId, float time, float weight, int facialAnimOldId, float timeOld, float weightOld) // FUNCTION: SHH 0x10531480
 {
 	m_pMesh->PlayFacialAnimation(facialAnimId, time, weight, facialAnimOldId, timeOld, weightOld, 0.0f, -1.0f, false);
@@ -7860,14 +7860,14 @@ void ICharacter::PlayFacialAnimation(int facialAnimId, float time, float weight,
 
 
 
-
-
+// Called when a streamed cinematic starts with this character. Resets the game's time scale and sends the
+// character back to its default sequence on the next tick.
 void ICharacter::Event_PlayStreamedCinematic() // FUNCTION: SHH 0x105314e0
 {
 	m_nIdleTransitionCountdown = 1;
 	TGO::TimeScaleReset();
 }
-
+// Turns footstep sounds and effects back on.
 void ICharacter::EnableFootstepsHACK() // FUNCTION: SHH 0x10531500
 {
 	if (m_pFootstepManager)
@@ -7875,7 +7875,7 @@ void ICharacter::EnableFootstepsHACK() // FUNCTION: SHH 0x10531500
 		m_pFootstepManager->EnableHACK();
 	}
 }
-
+// Turns footstep sounds and effects off.
 void ICharacter::DisableFootstepsHACK() // FUNCTION: SHH 0x10531530
 {
 	if (m_pFootstepManager)
@@ -7888,8 +7888,8 @@ void ICharacter::DisableFootstepsHACK() // FUNCTION: SHH 0x10531530
 
 
 
-
-
+// Stops a light from shining on the character and on the item it holds. Returns false if the light was already
+// excluded or the character has no model.
 bool ICharacter::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10531560
 {
 	if (IObject::AddLightExclusion(pLight))
@@ -7902,7 +7902,7 @@ bool ICharacter::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x1053156
 	}
 	return false;
 }
-
+// Lets an excluded light shine on the character and its held item again. Returns false if it was not excluded.
 bool ICharacter::RemoveLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x105315c0
 {
 	if (IObject::RemoveLightExclusion(pLight))
@@ -7915,13 +7915,13 @@ bool ICharacter::RemoveLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x1053
 	}
 	return false;
 }
-
+// Returns the mesh's facial animation state, which dialogue uses to set expressions and gestures.
 TGameFacialAnimation& ICharacter::GetFA() // FUNCTION: SHH 0x10531620
 {
 	return m_pMesh->m_facialAnimation;
 }
 
-
+// Console variable "stun": sets the main character's current stun points.
 void ICharacter::SetPlayerStun(void* lpvData) // FUNCTION: SHH 0x10531640
 {
 	ICharacter* pChar;
@@ -7929,7 +7929,7 @@ void ICharacter::SetPlayerStun(void* lpvData) // FUNCTION: SHH 0x10531640
 	pChar = TGO::GetPrimaryCharacter();
 	pChar->m_StunCurrentPoints = (float)value;
 }
-
+// Console variable "maxstun": sets the main character's current and maximum stun points to the same value.
 void ICharacter::SetPlayerMaxStun(void* lpvData) // FUNCTION: SHH 0x10531670
 {
 	ICharacter* pChar;
@@ -7938,7 +7938,7 @@ void ICharacter::SetPlayerMaxStun(void* lpvData) // FUNCTION: SHH 0x10531670
 	pChar->m_StunCurrentPoints = (float)value;
 	pChar->m_StunMaxPoints = pChar->m_StunCurrentPoints;
 }
-
+// Console variable "targetstun": sets the current stun points of the secondary character, if there is one.
 void ICharacter::SetTargetStun(void* lpvData) // FUNCTION: SHH 0x105316b0
 {
 	ICharacter* pChar;
@@ -7948,7 +7948,7 @@ void ICharacter::SetTargetStun(void* lpvData) // FUNCTION: SHH 0x105316b0
 		pChar->m_StunCurrentPoints = (float)value;
 }
 
-
+// Console variable "targetmaxstun": sets the secondary character's current and maximum stun points.
 void ICharacter::SetTargetMaxStun(void* lpvData) // FUNCTION: SHH 0x105316e0
 {
 	ICharacter* pChar;
@@ -7961,19 +7961,19 @@ void ICharacter::SetTargetMaxStun(void* lpvData) // FUNCTION: SHH 0x105316e0
 	}
 }
 
-
+// Remembers the interactive mesh the character starts to use and runs its "IMS_Begin" script.
 void ICharacter::Event_IMSBegin(IInteractiveMesh* pInteractiveMesh) // FUNCTION: SHH 0x10531730
 {
 	m_pLastInteractiveMesh = pInteractiveMesh;
 	m_pInteractiveMesh = pInteractiveMesh;
 	ExecuteScript(TIDStringLiteral("IMS_Begin"), 0.0f, 0);
 }
-
+// Runs the "IMS_Interrupt" script when the use of an interactive mesh is cut short.
 void ICharacter::Event_IMSInterrupt() // FUNCTION: SHH 0x105317c0
 {
 	ExecuteScript(TIDStringLiteral("IMS_Interrupt"), 0.0f, 0);
 }
-
+// Runs the "IMS_End" script, lets go of the interactive mesh and marks the AI's path as invalid.
 void ICharacter::Event_IMSEnd() // FUNCTION: SHH 0x10531830
 {
 	ExecuteScript(TIDStringLiteral("IMS_End"), 0.0f, 0);
@@ -7984,18 +7984,18 @@ void ICharacter::Event_IMSEnd() // FUNCTION: SHH 0x10531830
 	if (AI())
 		GetAI()->GetBrain()->Set_InvalidatePath(true);
 }
-
+// Runs the "IMS_EquipEvent" script when an interactive mesh involves a held item.
 void ICharacter::Event_IMSEquip() // FUNCTION: SHH 0x105318e0
 {
 	ExecuteScript(TIDStringLiteral("IMS_EquipEvent"), 0.0f, 0);
 }
-
+// Turns the inverse kinematics update of the character's mesh on or off.
 void ICharacter::EnableAllIK(bool bEnable) // FUNCTION: SHH 0x10531950
 {
 	if (m_pMesh)
 		m_pMesh->m_updateIK = bEnable;
 }
-
+// On map unload, drops the physics proxy, AI level data and, for all but the player, the hit capsules.
 void ICharacter::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10531980
 {
 
@@ -8040,7 +8040,7 @@ void ICharacter::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent 
 
 
 
-
+// Does nothing; characters have no script setup of their own.
 void ICharacter::Script_Setup() // FUNCTION: SHH 0x10531ac0
 {
 }
@@ -8924,7 +8924,7 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationM
 
 
 
-
+// Nothing to release; the checker does not own the character it points at.
 inline TGCharConditionChecker::~TGCharConditionChecker()
 {
 }
@@ -9151,7 +9151,7 @@ inline TGCharConditionChecker::~TGCharConditionChecker()
 
 
 
-
+// Copies a reaction, except for the character skin damage type, which stays empty in the copy.
 inline TReaction::TReaction(const TReaction& source) // FUNCTION: SHH 0x1053bfb0
 {
 	cueName = source.cueName;
@@ -9163,7 +9163,7 @@ inline TReaction::TReaction(const TReaction& source) // FUNCTION: SHH 0x1053bfb0
 	effect = source.effect;
 	woundDamageType = source.woundDamageType;
 }
-
+// Marks the values as unset, mostly with -1. Damage ticks and the attacker angle limits keep their old values.
 inline void TReaction::TApplyData::Clear() // FUNCTION: SHH 0x1053ae40
 {
 	reaction = "";
@@ -9178,7 +9178,7 @@ inline void TReaction::TApplyData::Clear() // FUNCTION: SHH 0x1053ae40
 	homing.nTicks = 0xff;
 	stunDamage = -1;
 }
-
+// Empties the cue, effect, wound type and both sides' data. Volume and pitch keep their old values.
 inline void TReaction::Clear() // FUNCTION: SHH 0x1053ad50
 {
 	cueName.Empty();
@@ -9187,7 +9187,7 @@ inline void TReaction::Clear() // FUNCTION: SHH 0x1053ad50
 	attacker.Clear();
 	defender.Clear();
 }
-
+// Swaps the two sides' data so that the attacker can play its own reaction, and drops the sound and effects.
 inline void TReaction::SwapDefenderAttacker() // FUNCTION: SHH 0x1053af20
 {
 	TApplyData temp(attacker);

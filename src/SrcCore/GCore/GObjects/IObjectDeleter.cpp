@@ -32,7 +32,7 @@ const unsigned int TRIGGERFLAG_UNK2 = 0x2;
 
 
 INSTANCE_IMPLEMENT(IObjectDeleter, IEntity) // FUNCTION: SHH 0x104d2e40 // FUNCTION: SHH 0x104d2e50 // FUNCTION: SHH 0x104d2e60 // FUNCTION: SHH 0x104d2e70 // FUNCTION: SHH 0x104d2e80
-
+// Starts as a deleter that works only once, at any distance and without a visibility check.
 IObjectDeleter::IObjectDeleter() // FUNCTION: SHH 0x104d2ec0
 {
 	m_triggerFlags |= TRIGGERFLAG_UNK2;
@@ -45,12 +45,12 @@ IObjectDeleter::IObjectDeleter() // FUNCTION: SHH 0x104d2ec0
 	m_bDeleteWhenInvisible = true;
 	m_bClassTypesAffectGhosted = false;
 }
-
+// Nothing to release beyond the members.
 IObjectDeleter::~IObjectDeleter() // FUNCTION: SHH 0x104d2fe0
 {
 
 }
-
+// Exposes what to delete, the range and visibility conditions, and the delayed death option.
 void IObjectDeleter::Prop_Serialize() // FUNCTION: SHH 0x104d3070
 {
 	Parent::Prop_Serialize();
@@ -67,7 +67,7 @@ void IObjectDeleter::Prop_Serialize() // FUNCTION: SHH 0x104d3070
 	GetClassScriptDef()->Prop_AddBool("Class Types Affects Ghosted", m_bClassTypesAffectGhosted, 0)->SetHelpText("If you add class types, this determines whether or not ghosted objects of that type should be affected.");
 	GetClassScriptDef()->Prop_AddInstPtrList("Delete Associated With This Object", m_dpDeleteAssociatedObjects, 64, 0)->SetHelpText("This can be linked to either an ICreatureFactory or ICharacterManager ( destroyed all creatures spawned by the factory/manager ) or to a formation member ( destroying everyone in the formation ).");
 }
-
+// Remembers the linked managers by ID, so that Trigger can skip any that no longer exist.
 bool IObjectDeleter::Init() // FUNCTION: SHH 0x104d3390
 {
 	for (int i = 0; i < m_dpDeleteAssociatedObjects.Length(); i++)
@@ -75,7 +75,7 @@ bool IObjectDeleter::Init() // FUNCTION: SHH 0x104d3390
 
 	return Parent::Init();
 }
-
+// Tries to delete the listed objects, the listed classes and the characters of linked managers.
 void IObjectDeleter::Trigger() // FUNCTION: SHH 0x104d3420
 {
 	if (!EnablerEnabled())
@@ -148,7 +148,7 @@ void IObjectDeleter::Trigger() // FUNCTION: SHH 0x104d3420
 		}
 	}
 }
-
+// Deletes or, with a delay, kills one object if the range and visibility settings allow it.
 void IObjectDeleter::ApplyTrigger(IObject* pObject) // FUNCTION: SHH 0x104d3810
 {
 	if (pObject->m_isDeathInitiated && m_bDestroyDelayed)
@@ -213,7 +213,7 @@ void IObjectDeleter::ApplyTrigger(IObject* pObject) // FUNCTION: SHH 0x104d3810
 
 
 
-
+// Draws the deleter's icon in the editor, with lines to the objects and managers it affects.
 void IObjectDeleter::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104d3e60
 {
 	for (int i = 0, count = m_aObjectList.Length(); i < count; i++)

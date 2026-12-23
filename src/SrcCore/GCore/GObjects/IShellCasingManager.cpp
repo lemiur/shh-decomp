@@ -13,7 +13,7 @@
 #include "Scene/RndScene.h"
 #include "GO.h"
 // include: c:\slayer\pc\slayer\stdglobal
-
+// Creates the casing's model, physics body and optional sound, and throws it. stopTime has no effect.
 void TShellCasing::Init(int ndxInCasingsArray, TResource<TRndModel>& pModelTemplate, const TMatrix4& startMtx, const TVector& startLinVel, const TVector& startAngVel, float cylRadius, float cylHeight, float stopTime, float deathTime, float mass, float friction, float angularDamping, float linearDamping, const TString& sfxName, float minVelForSfx, float restitution) // FUNCTION: SHH 0x1023af60
 {
 
@@ -77,7 +77,7 @@ void TShellCasing::UnInit() // FUNCTION: SHH 0x1023b310
 	}
 }
 
-
+// Moves the model along with the physics body and draws it, or removes the casing when it is too old.
 void TShellCasing::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1023b3b0
 {
 	ASSERT(IsAlive());
@@ -105,7 +105,7 @@ void TShellCasing::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1023b3b0
 		m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 1);
 	}
 }
-
+// Plays the casing's sound at about one in 20 impacts, if the impact is fast enough.
 void TShellCasing::OnBump(const TEventParams_Bump& params, int ndxInCasingsArray) // FUNCTION: SHH 0x1023b4b0
 {
 	if (params.m_incomingVelocity.LengthSquared() < m_minVelForSfxSq)
@@ -122,7 +122,7 @@ void TShellCasing::OnBump(const TEventParams_Bump& params, int ndxInCasingsArray
 
 INSTANCE_IMPLEMENT(IShellCasingManager, IEntity) // FUNCTION: SHH 0x1023b530 // FUNCTION: SHH 0x1023b540 // FUNCTION: SHH 0x1023b550 // FUNCTION: SHH 0x1023b560 // FUNCTION: SHH 0x1023b570
 
-
+// Starts as a singleton with no shell casings in the world.
 IShellCasingManager::IShellCasingManager() // FUNCTION: SHH 0x1023b5b0
 {
 	m_nextFree = 0;
@@ -135,7 +135,7 @@ IShellCasingManager::~IShellCasingManager() // FUNCTION: SHH 0x1023b650
 }
 
 
-
+// Keeps the manager from ever being destroyed by damage.
 void IShellCasingManager::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x1023b6c0
 {
 
@@ -144,7 +144,7 @@ void IShellCasingManager::Event_TakeDamage(TEventParams_TakeDamage& params) // F
 }
 
 
-
+// Adds nothing to the base entity's setup.
 bool IShellCasingManager::Init() // FUNCTION: SHH 0x1023b6e0
 {
 	if (!IEntity::Init())
@@ -154,11 +154,11 @@ bool IShellCasingManager::Init() // FUNCTION: SHH 0x1023b6e0
 }
 
 
-
+// Does nothing when a level starts, not even the base entity's setup.
 void IShellCasingManager::InitInLevel() // FUNCTION: SHH 0x1023b700
 {
 }
-
+// Passes a collision on to the shell casing that hit something.
 void IShellCasingManager::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1023b710
 {
 
@@ -175,7 +175,7 @@ void IShellCasingManager::Event_Bump(const TEventParams_Bump& params, TEventOutp
 }
 
 
-
+// Updates all shell casings that are in the world.
 void IShellCasingManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1023b770
 {
 	for (int i = 0; i < MAX_SHELL_CASINGS; ++i)
@@ -188,7 +188,7 @@ void IShellCasingManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10
 }
 
 
-
+// Removes all shell casings from the world.
 void IShellCasingManager::CleanupSingleton() // FUNCTION: SHH 0x1023b7d0
 {
 	for (int i = 0; i < MAX_SHELL_CASINGS; ++i)
@@ -202,14 +202,14 @@ void IShellCasingManager::CleanupSingleton() // FUNCTION: SHH 0x1023b7d0
 }
 
 
-
+// Draws nothing.
 void IShellCasingManager::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1023b830
 {
 
 
 }
 
-
+// Ejects a shell casing into the world. Does nothing if all 64 casings are in use.
 void IShellCasingManager::CreateShellCasing(TResource<TRndModel>& pModelTemplate, const TMatrix4& startMtx, const TVector& startLinVel, const TVector& startAngVel, float cylRadius, float cylHeight, float stopTime, float deathTime, float mass, float friction, float angularDamping, float linearDamping, const TString& sfxName, float minVelForSfx, float restitution) // FUNCTION: SHH 0x1023b840
 {
 
@@ -242,7 +242,7 @@ void IShellCasingManager::CreateShellCasing(TResource<TRndModel>& pModelTemplate
 // FUNCTION: SHH 0x1023c300 ??_EIShellCasingManager@@UAEPAXI@Z
 // FUNCTION: SHH 0x1023c930 ??_E?$TScriptDefTemplate@UIShellCasingManager@@@@UAEPAXI@Z
 
-
+// Outputs the scale along each axis, taken from the length of the matrix rows.
 inline void TMatrix3::RetrieveScale(TVector* pDst) const { pDst->x = rx.Length(); pDst->y = ry.Length(); pDst->z = rz.Length(); } // FUNCTION: SHH 0x1023c100
 // FUNCTION: SHH 0x1023c340 ?Free@?$TResource@UTRndModel@@@@QAE_N_N@Z
 

@@ -21,7 +21,7 @@
 #include "../../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Lerp.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 INSTANCE_IMPLEMENT(IMaterialBlendControl, IEntity) // FUNCTION: SHH 0x102aa430 // FUNCTION: SHH 0x102aa440 // FUNCTION: SHH 0x102aa450 // FUNCTION: SHH 0x102aa460 // FUNCTION: SHH 0x102aa470
-
+// Starts with an empty list of meshes to blend.
 IMaterialBlendControl::IMaterialBlendControl() // FUNCTION: SHH 0x102aa4b0
 {
 }
@@ -29,7 +29,7 @@ IMaterialBlendControl::IMaterialBlendControl() // FUNCTION: SHH 0x102aa4b0
 
 
 
-
+// Drops the references to the render meshes, which still belong to their models.
 IMaterialBlendControl::~IMaterialBlendControl() // FUNCTION: SHH 0x102aa510
 {
 	ForgetMeshes();
@@ -38,7 +38,7 @@ IMaterialBlendControl::~IMaterialBlendControl() // FUNCTION: SHH 0x102aa510
 
 
 
-
+// Names the icon the level editor draws for this object.
 const char* IMaterialBlendControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x102aa580
 {
 	return "mat_blender";
@@ -46,8 +46,8 @@ const char* IMaterialBlendControl::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0
 
 
 
-
-
+// Draws the editor links to each mesh and to the object it triggers when done, and fills the list of part names
+// offered for each mesh.
 void IMaterialBlendControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x102aa590
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -93,7 +93,7 @@ void IMaterialBlendControl::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList
 
 
 
-
+// Exposes the list of meshes to blend, each with its own blend settings.
 void IMaterialBlendControl::Prop_Serialize() // FUNCTION: SHH 0x102aaa60
 {
 	IObject::Prop_Serialize();
@@ -104,8 +104,8 @@ void IMaterialBlendControl::Prop_Serialize() // FUNCTION: SHH 0x102aaa60
 
 
 
-
-
+// Splits each scene mesh name of the form "sector:mesh" and looks up the sector's index. Warns about a name
+// without a colon.
 void IMaterialBlendControl::InitInLevel() // FUNCTION: SHH 0x102aaad0
 {
 	IObject::InitInLevel();
@@ -155,8 +155,8 @@ void IMaterialBlendControl::InitInLevel() // FUNCTION: SHH 0x102aaad0
 }
 
 
-
-
+// Looks up the render meshes to blend: the named parts of each linked mesh object, and the named mesh in the
+// world sector if that sector is loaded.
 void IMaterialBlendControl::FindMeshes() // FUNCTION: SHH 0x102ab000
 {
 	for (int i = 0, Count = m_dMaterialBlendMesh.Length(); i < Count; ++i)
@@ -248,7 +248,7 @@ void IMaterialBlendControl::FindMeshes() // FUNCTION: SHH 0x102ab000
 
 
 
-
+// Drops the references to the render meshes. The next trigger has to look them up again.
 void IMaterialBlendControl::ForgetMeshes() // FUNCTION: SHH 0x102ab540
 {
 	for (int i = 0, nMeshes = m_dMaterialBlendMesh.Length(); i < nMeshes; ++i)
@@ -260,9 +260,9 @@ void IMaterialBlendControl::ForgetMeshes() // FUNCTION: SHH 0x102ab540
 }
 
 
-
-
-
+// Moves each running blend forwards or backwards, passes the progress (0 to 1) to the meshes and fires the
+// linked object at the end. A mesh that holds its last frame keeps running after a forward blend. Once nothing
+// is blending, it stops ticking and forgets the meshes.
 void IMaterialBlendControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102ab5a0
 {
 	TScopeTimer st_IMaterialBlendControl_Tick(__FILE__, __LINE__, "IMaterialBlendControl_Tick");
@@ -397,7 +397,7 @@ void IMaterialBlendControl::Tick(const TGTickParams& params) // FUNCTION: SHH 0x
 
 
 
-
+// Starts blending all listed meshes towards their target material.
 void IMaterialBlendControl::Trigger() // FUNCTION: SHH 0x102abc20
 {
 	FindMeshes();
@@ -407,7 +407,7 @@ void IMaterialBlendControl::Trigger() // FUNCTION: SHH 0x102abc20
 
 
 
-
+// Starts blending all listed meshes back to their original material.
 void IMaterialBlendControl::UnTrigger() // FUNCTION: SHH 0x102abc40
 {
 	FindMeshes();
@@ -417,7 +417,7 @@ void IMaterialBlendControl::UnTrigger() // FUNCTION: SHH 0x102abc40
 
 
 
-
+// Runs every blend forwards from wherever it stands now. Entries without a loaded mesh are skipped.
 void IMaterialBlendControl::StartBlend() // FUNCTION: SHH 0x102abc60
 {
 	SetManagerFlags(managerFlags | 8);
@@ -438,7 +438,7 @@ void IMaterialBlendControl::StartBlend() // FUNCTION: SHH 0x102abc60
 
 
 
-
+// Runs every blend backwards from wherever it stands now. Entries without a loaded mesh are skipped.
 void IMaterialBlendControl::ReverseBlend() // FUNCTION: SHH 0x102abda0
 {
 	SetManagerFlags(managerFlags | 8);
@@ -475,7 +475,7 @@ void IMaterialBlendControl::ReverseBlend() // FUNCTION: SHH 0x102abda0
 
 
 
-
+// Starts as an idle one second blend with no mesh and no linked triggers.
 TMaterialBlendMesh::TMaterialBlendMesh() // FUNCTION: SHH 0x102abee0
 	: m_Timer(0.0f), m_BlendTime(1.0f), m_SectorIndex(-1), m_pMesh(0), m_pTriggerWhenDone(0), m_pTriggerWhenReversed(0),
 	  m_SentTrigger(false), m_IsBlending(false), m_BlendingReversed(false), m_HoldOnLastFrame(false)
@@ -487,8 +487,8 @@ TMaterialBlendMesh::TMaterialBlendMesh() // FUNCTION: SHH 0x102abee0
 
 
 
-
-
+// Exposes the mesh object or scene mesh, the parts to blend, the blend time in seconds, the hold option, and
+// the objects to trigger at the end of a forward or reverse blend.
 void TMaterialBlendMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102ac040
 {
 	TProperty* pProp = 0;

@@ -70,7 +70,7 @@ TVectorP TRainParticles::s_lastGridPos;
 
 
 
-
+// Removes all raindrops and returns them to the free list.
 void TRainParticleSystem::Reset() // FUNCTION: SHH 0x11182a80
 {
 	if (m_pMaterials)
@@ -85,7 +85,7 @@ void TRainParticleSystem::Reset() // FUNCTION: SHH 0x11182a80
 	}
 	pParticle->m_vNext = 0;
 }
-
+// Allocates the raindrops, which fall at 400 units per second, and the grid of 43 places to draw them.
 TRainParticleSystem::TRainParticleSystem(const unsigned short availableParticles) // FUNCTION: SHH 0x11182b20
 {
 	m_numParticlesAllocated = availableParticles;
@@ -119,7 +119,7 @@ TRainParticleSystem::TRainParticleSystem(const unsigned short availableParticles
 
 
 
-
+// Moves the falling drops and writes them to the vertex buffer. Drops whose time is up return to the free list.
 void TRainParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x11182dc0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "RainUpdate");
@@ -271,9 +271,9 @@ void TRainParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x111
 
 
 
-
-
-
+// Draws the rain around the camera. There is only one block of drops, 256 by 400 by 256 units. It is drawn at
+// up to 43 places of a grid that moves with the camera: 5 by 5 blocks, plus 3 by 3 above and below. Blocks out
+// of view are skipped.
 void TRainParticles::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // FUNCTION: SHH 0x11183130
 {
 	if (!camera)
@@ -382,7 +382,7 @@ void TRainParticles::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCam
 
 
 
-
+// Starts switched off, with room for 704 drops. Init() and SetTextures() must be called before it can rain.
 TRndWeatherRain::TRndWeatherRain() // FUNCTION: SHH 0x11183970
 	: m_speed(500.0f), m_accumulatedTime(0.0f), m_fovMultiplier(1.25f), m_depthMultiplier(1.25f),
 	  m_colorHead(0.53125f, 0.53125f, 0.5625f), m_alphaHead(0.8f),
@@ -399,13 +399,13 @@ TRndWeatherRain::TRndWeatherRain() // FUNCTION: SHH 0x11183970
 	m_pOcclusionHint = 0;
 }
 
-
+// Releases the drops, the splashes and the drawing grid.
 TRndWeatherRain::~TRndWeatherRain() // FUNCTION: SHH 0x11183b70
 {
 	Release();
 }
 
-
+// Switches the rain off and frees the drops, the splashes and the drawing grid.
 void TRndWeatherRain::Release() // FUNCTION: SHH 0x11183be0
 {
 	m_pMaterial.m_pResBase = 0;
@@ -436,7 +436,7 @@ void TRndWeatherRain::Release() // FUNCTION: SHH 0x11183be0
 
 }
 
-
+// Creates the rain's material, its 704 drops and the splashes. Always returns true.
 bool TRndWeatherRain::Init() // FUNCTION: SHH 0x11183c90
 {
 	enum { MAX_RAIN_PARTICLES = 704 };
@@ -496,7 +496,7 @@ bool TRndWeatherRain::Init() // FUNCTION: SHH 0x11183c90
 
 }
 
-
+// Removes the splashes at once. The drops that are still falling are not touched.
 void TRndWeatherRain::TurnOff() // FUNCTION: SHH 0x11183d70
 {
 	m_splash.TurnOff();
@@ -508,7 +508,7 @@ void TRndWeatherRain::TurnOff() // FUNCTION: SHH 0x11183d70
 
 
 
-
+// Gives up the geometry of the drops and splashes when a level ends. OnMapLoad() creates it again.
 void TRndWeatherRain::OnMapUnload() // FUNCTION: SHH 0x11183d90
 {
 	m_splash.OnMapUnload();
@@ -524,7 +524,7 @@ void TRndWeatherRain::OnMapUnload() // FUNCTION: SHH 0x11183d90
 
 }
 
-
+// Creates the geometry of the drops and splashes for a new level, and starts without any drops.
 void TRndWeatherRain::OnMapLoad() // FUNCTION: SHH 0x11183e00
 {
 	TRndParticleGeom* pRenderable = TRndParticleGeom::Create(m_pMaterial, false, false);
@@ -551,7 +551,7 @@ void TRndWeatherRain::OnMapLoad() // FUNCTION: SHH 0x11183e00
 
 }
 
-
+// Returns true if the rain is on and has its textures. The drawing itself is done by the particle system.
 bool TRndWeatherRain::Render() // FUNCTION: SHH 0x11183f60
 {
 	if (!m_rainDropDiffuseTexture.IsPtrValid() || !m_enable || !m_pParticleMaterial)
@@ -560,8 +560,8 @@ bool TRndWeatherRain::Render() // FUNCTION: SHH 0x11183f60
 
 }
 
-
-
+// Adds new drops, up to 704 per second depending on the weather's intensity, which fall in the direction of the
+// wind. Once m_force is cleared, no drops are added, and the rain switches itself off after the last one.
 bool TRndWeatherRain::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // FUNCTION: SHH 0x11183fc0
 {
 	if (!m_rainDropDiffuseTexture.IsPtrValid() || !m_enable || !m_pParticleMaterial)
@@ -779,8 +779,8 @@ bool TRndWeatherRain::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // F
 }
 
 
-
-
+// Sets the images for the drops (color and surface normals) and for the splashes. Warns if Init() has not been
+// called yet.
 void TRndWeatherRain::SetTextures(TResource<TRndTexture>& diffuse, TResource<TRndTexture>& normal, TResource<TRndTexture>& splash) // FUNCTION: SHH 0x11184350
 {
 	m_splash.SetTexture(splash);

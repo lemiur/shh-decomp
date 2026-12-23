@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Unlit material for geometry that is built on the fly: vertex colors with an optional texture.
 struct TRndMaterial_IMM : public TRndMaterial
 {
 private:
@@ -29,7 +29,7 @@ public:
 
 
 
-
+// Returns the version of the immediate-mode material class, 1.
 inline unsigned int TRndMaterial_IMM::GetVersion() { return 1; } // FUNCTION: SHH 0x1109e9f0
 
 extern unsigned int refCount;

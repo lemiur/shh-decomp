@@ -7,7 +7,7 @@
 #include "VariableOperationNames.h"
 
 INSTANCE_IMPLEMENT(ITriggerRumble, IEntity) // FUNCTION: SHH 0x104f5680 // FUNCTION: SHH 0x104f5690 // FUNCTION: SHH 0x104f56a0 // FUNCTION: SHH 0x104f56b0 // FUNCTION: SHH 0x104f56c0
-
+// Starts with a rumble of one second, without fades or a limited range.
 ITriggerRumble::ITriggerRumble() // FUNCTION: SHH 0x104f5700
 {
 	m_time = 1.0f;
@@ -18,7 +18,7 @@ ITriggerRumble::ITriggerRumble() // FUNCTION: SHH 0x104f5700
 	m_nRumbleSourceID = -1;
 	managerFlags |= MANAGERFLAG_UNK8;
 }
-
+// Remembers the ID of the rumble source, if one is set, and in that case never goes to sleep.
 bool ITriggerRumble::Init() // FUNCTION: SHH 0x104f5820
 {
 	if (!Parent::Init())
@@ -33,7 +33,7 @@ bool ITriggerRumble::Init() // FUNCTION: SHH 0x104f5820
 
 	return true;
 }
-
+// Keeps this object at the position of the rumble source.
 void ITriggerRumble::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104f5890
 {
 	Parent::Tick(params);
@@ -45,7 +45,7 @@ void ITriggerRumble::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104f589
 			Mtx_SetWorld(pSource->Mtx_GetWorld(), true);
 	}
 }
-
+// Plays the named rumble on the player's controller, with this object as its source.
 void ITriggerRumble::Trigger() // FUNCTION: SHH 0x104f58f0
 {
 	ICharacter* pPlayer = (ICharacter*)TGO::GetPlayer();
@@ -54,7 +54,7 @@ void ITriggerRumble::Trigger() // FUNCTION: SHH 0x104f58f0
 	else
 		Log(TString("Error: Can't find rumble of name: %s", *m_name));
 }
-
+// Exposes the name, duration, fades and range of the rumble, and the object it comes from.
 void ITriggerRumble::Prop_Serialize() // FUNCTION: SHH 0x104f5a60
 {
 	Parent::Prop_Serialize();

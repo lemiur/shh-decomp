@@ -6,7 +6,7 @@
 #include "../../../Standard/StdColor.h"
 #include "../../../StdGlobal/EGlobalConsoleInterface.h"
 #include <limits.h>
-
+// A setting that can be read and changed as text. m_fPack marks it for saving to vars_pc.cfg.
 struct cvar
 {
 	void (*OnChange)(void*);
@@ -18,7 +18,7 @@ struct cvar
 	virtual void setstring(const TString& strValue) = 0;
 	virtual const char* GetType() const { return "unknown"; } // FUNCTION: SHH 0x10f58890
 };
-
+// A setting that is linked to a value of type T somewhere in the game; it does not own that value.
 template<class T>
 struct cvar_type : public cvar
 {
@@ -27,7 +27,7 @@ struct cvar_type : public cvar
 	cvar_type(T* lpLink) : m_lpLink(lpLink) {}
 	virtual void setstring(const TString& value);
 };
-
+// A float setting. The limits m_rMin and m_rMax are stored but not enforced.
 struct cvfloat : public cvar_type<float>
 {
 	float m_rMin;
@@ -38,7 +38,7 @@ struct cvfloat : public cvar_type<float>
 	virtual void getstring(TString* lpstrValue) const;
 	virtual const char* GetType() const { return "number"; } // FUNCTION: SHH 0x10f58e00
 };
-
+// An integer setting. The limits m_iMin and m_iMax are stored but not enforced.
 struct cvint : public cvar_type<int>
 {
 	int m_iMin;
@@ -49,7 +49,7 @@ struct cvint : public cvar_type<int>
 	virtual void getstring(TString* lpstrValue) const;
 	virtual const char* GetType() const { return "number"; } // FUNCTION: SHH 0x10f58f50
 };
-
+// A bool setting, written as true or false; a number above 0 also counts as true.
 struct cvbool : public cvar_type<bool>
 {
 	cvbool(bool* lpfValue) : cvar_type<bool>(lpfValue) {}
@@ -57,7 +57,7 @@ struct cvbool : public cvar_type<bool>
 	virtual void getstring(TString* lpstrValue) const;
 	virtual const char* GetType() const { return "boolean"; } // FUNCTION: SHH 0x10f58a70
 };
-
+// Tells the console that the value was set, and calls OnChange with a pointer to the value.
 template<class T>
 inline void cvar_type<T>::setstring(const TString&)
 {
@@ -81,7 +81,7 @@ inline void cvfloat::setstring(const TString& strValue) { // FUNCTION: SHH 0x10f
 	cvar_type<float>::setstring(strValue);
 }
 
-
+// Writes the value as text with six decimals.
 inline void cvfloat::getstring(TString* lpstrValue) const { // FUNCTION: SHH 0x10f58d80
 	ASSERT(m_lpLink);
 	lpstrValue->Set("%f", *m_lpLink);
@@ -101,14 +101,14 @@ inline void cvfloat::getstring(TString* lpstrValue) const { // FUNCTION: SHH 0x1
 
 
 
-
+// Sets the value from text. Text that is not a number gives 0, and the limits are not checked.
 inline void cvint::setstring(const TString& strValue) // FUNCTION: SHH 0x10f58e20
 {
 	ASSERT(m_lpLink);
 	*m_lpLink = AToI(*strValue);
 	cvar_type<int>::setstring(strValue);
 }
-
+// Writes the value as decimal text.
 inline void cvint::getstring(TString* lpstrValue) const // FUNCTION: SHH 0x10f58ee0
 {
 	ASSERT(m_lpLink);
@@ -124,7 +124,7 @@ inline void cvint::getstring(TString* lpstrValue) const // FUNCTION: SHH 0x10f58
 
 
 
-
+// Sets the value from text: "true", "false" or a number, where only numbers above 0 count as true.
 inline void cvbool::setstring(const TString& strValue) // FUNCTION: SHH 0x10f588b0
 {
 	ASSERT(m_lpLink);
@@ -143,7 +143,7 @@ inline void cvbool::setstring(const TString& strValue) // FUNCTION: SHH 0x10f588
 
 
 
-
+// Writes "true" or "false".
 inline void cvbool::getstring(TString* lpstrValue) const // FUNCTION: SHH 0x10f589e0
 {
 	ASSERT(m_lpLink);
@@ -151,7 +151,7 @@ inline void cvbool::getstring(TString* lpstrValue) const // FUNCTION: SHH 0x10f5
 }
 
 
-
+// A text setting.
 struct cvstring : public cvar_type<TString>
 {
 	cvstring(TString* lpcValue) : cvar_type<TString>(lpcValue) {}
@@ -159,14 +159,14 @@ struct cvstring : public cvar_type<TString>
 	virtual void getstring(TString* lpstrValue) const;
 	virtual const char* GetType() const { return "string"; } // FUNCTION: SHH 0x10f58bb0
 };
-
+// Replaces the text.
 inline void cvstring::setstring(const TString& strValue) // FUNCTION: SHH 0x10f58a90
 {
 	ASSERT(m_lpLink);
 	*m_lpLink = strValue;
 	cvar_type<TString>::setstring(strValue);
 }
-
+// Copies the text to lpstrValue.
 inline void cvstring::getstring(TString* lpstrValue) const // FUNCTION: SHH 0x10f58b40
 {
 	ASSERT(m_lpLink);
@@ -176,7 +176,7 @@ inline void cvstring::getstring(TString* lpstrValue) const // FUNCTION: SHH 0x10
 
 
 
-
+// A color setting, given as r,g,b or r,g,b,a with components from 0 to 255.
 struct cvcolor : public cvar_type<TColor>
 {
 	cvcolor(TColor* lpstrValue) : cvar_type<TColor>(lpstrValue) {}
@@ -246,7 +246,7 @@ inline void cvcolor::setstring(const TString& strValue) { // FUNCTION: SHH 0x10f
 
 
 
-
+// Writes the color as "r,g,b". Alpha is left out, so it is not saved with the other variables.
 inline void cvcolor::getstring(TString* lpstrValue) const // FUNCTION: SHH 0x10f594b0
 {
 	ASSERT(m_lpLink);

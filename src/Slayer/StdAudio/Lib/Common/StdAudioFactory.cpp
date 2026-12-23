@@ -41,8 +41,8 @@ static StdAudioItem* _CreateItem(const char* name) // FUNCTION: SHH 0x10c39710 s
 }
 
 
-
-
+// Creates the audio item whose class has the given XML name and reads all of its data from f. Returns null for
+// an unknown name and for "GroupEntry", which is an entry in a group's list and not an item.
 StdAudioItem* StdAudioController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10c39660
 {
 	if (StrICmp("GroupEntry", name) == 0)
@@ -60,8 +60,8 @@ StdAudioItem* StdAudioController::operator()(TXMLPropertyFormatter& f, const cha
 	return NULL;
 }
 
-
-
+// Creates the audio item whose class has the given XML name, together with its private items, and reads only
+// its adjustable properties. Returns null for "GroupEntry" or an unknown name.
 StdAudioItem* StdAudioController::Instance(const char* name, TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c3b8a0
 {
 	if (StrICmp("GroupEntry", name) == 0)

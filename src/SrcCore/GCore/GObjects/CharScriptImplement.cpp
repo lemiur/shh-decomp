@@ -41,22 +41,22 @@ TCharScriptData* TCharScriptData::pScriptDataList = 0; // GLOBAL: SHH 0x11a9d1c8
 
 
 
-
-
+// Looks up a collision capsule of the character by name. When it is not found, the pointer is null and the
+// index stays unset.
 TCapsuleRef::TCapsuleRef(ICharacter* pCharacter, const TIDString& name) // FUNCTION: SHH 0x10588930
 {
 	m_pCapsule = Find(pCharacter, name);
 	if (m_pCapsule)
 		m_index = m_pCapsule->index;
 }
-
+// Finds the capsule of pCharacter that has the same name as the one in the copied reference.
 TCapsuleRef::TCapsuleRef(ICharacter* pCharacter, const TCapsuleRef& copy) // FUNCTION: SHH 0x10588970
 {
 	m_pCapsule = Find(pCharacter, pCharacter->pCapsules->m_dList[copy.m_index].pCreatedFrom->m_name);
 	if (m_pCapsule)
 		m_index = m_pCapsule->index;
 }
-
+// Refers to a known capsule. The index stays unset when the capsule is null.
 TCapsuleRef::TCapsuleRef(TRegisterCapsule* pCapsule) // FUNCTION: SHH 0x105889e0
 {
 	m_pCapsule = pCapsule;
@@ -67,7 +67,7 @@ TRegisterCapsule* TCapsuleRef::Find(ICharacter* pCharacter, const TIDString& nam
 {
 	return pCharacter->FindCapsule(name);
 }
-
+// Returns the first wall rule that fits the distance, approach angle, height and category, or null.
 TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(float distance, const TVector& _velocity, const TVector& normal, const char* category, float height) // FUNCTION: SHH 0x10588a30
 {
 	TVector velocity = _velocity;
@@ -86,7 +86,7 @@ TCharScript_Navigation::TRule_WallNav* TCharScript_Navigation::Search_WallNav(fl
 	}
 	return 0;
 }
-
+// Returns the pickup rule for exactly this class, or null.
 TRule_PickupRule* TCharScript_Navigation::GetPickupRule(TTypeInfoPrim typeInfo) // FUNCTION: SHH 0x10588c50
 {
 	for (int i = 0; i < dPickupRules.Length(); ++i)
@@ -97,7 +97,7 @@ TRule_PickupRule* TCharScript_Navigation::GetPickupRule(TTypeInfoPrim typeInfo) 
 
 	return 0;
 }
-
+// Returns the first rule made for the pickup's class or one of its parent classes, or null.
 TRule_PickupRule* TCharScript_Navigation::GetPickupRule(IPickup* pPickup) // FUNCTION: SHH 0x10588cc0
 {
 	for (int i = 0; i < dPickupRules.Length(); ++i)
@@ -112,8 +112,8 @@ TRule_PickupRule* TCharScript_Navigation::GetPickupRule(IPickup* pPickup) // FUN
 	return 0;
 }
 
-
-
+// Turns the character towards vScriptDir by at most fScriptSpeed radians per second. A sign in iScriptDir
+// forces the turn one way round. The speed is cleared afterwards, so scripts must set it again for each frame.
 void TCharScript_Navigation::Tick(float elapsed, ICharacter* pCharacter) // FUNCTION: SHH 0x10588d70
 {
 	if (fScriptSpeed != 0.0f && vScriptDir.LengthSquared() > 0.01f)
@@ -193,7 +193,7 @@ void TCharScript_Navigation::Tick(float elapsed, ICharacter* pCharacter) // FUNC
 
 
 
-
+// Starts without hit point groups or an event handler.
 TCharScript_LocalHealth::TCharScript_LocalHealth() // FUNCTION: SHH 0x10589220
 {
 	m_pEventHandler = 0;
@@ -202,19 +202,19 @@ TCharScript_LocalHealth::TCharScript_LocalHealth() // FUNCTION: SHH 0x10589220
 }
 
 
-
+// Starts without hit points and marked as destroyed.
 TCharScript_LocalHealth::HPGroup::HPGroup() : m_HitPoints(0.0f), m_InitHitPoints(0.0f), m_partState(PART_DESTROYED) // FUNCTION: SHH 0x10589290
 {
 }
-
+// Restores the initial hit points and state; a group that starts with 0 points counts as destroyed.
 void TCharScript_LocalHealth::HPGroup::ResetToInitalState() // FUNCTION: SHH 0x10589310
 {
 	m_HitPoints = m_InitHitPoints;
 	m_partState = m_HitPoints <= 0.0f ? PART_DESTROYED : PART_ACTIVE;
 }
 
-
-
+// Copies the groups for another character and links them to that character's capsules. The groups start with
+// their initial hit points, and the event handler is not copied.
 TCharScript_LocalHealth::TCharScript_LocalHealth(ICharacter* pRefChar, const TCharScript_LocalHealth& copy) : m_pEventHandler(0) // FUNCTION: SHH 0x10589360
 {
 
@@ -236,7 +236,7 @@ TCharScript_LocalHealth::TCharScript_LocalHealth(ICharacter* pRefChar, const TCh
 		}
 	}
 }
-
+// Deletes the groups and the event handler.
 TCharScript_LocalHealth::~TCharScript_LocalHealth() // FUNCTION: SHH 0x10589490
 {
 	ClearAndDelete(m_dHPGroups);
@@ -244,7 +244,7 @@ TCharScript_LocalHealth::~TCharScript_LocalHealth() // FUNCTION: SHH 0x10589490
 	m_pEventHandler = 0;
 }
 
-
+// Adds a capsule to a hit point group; warns and returns false when the group doesn't exist.
 bool TCharScript_LocalHealth::AddToGroup(const TCapsuleRef& capsule, const TIDString& pGroupName) // FUNCTION: SHH 0x10589530
 {
 	HPGroup* pGroup = FindGroup(pGroupName);
@@ -294,8 +294,8 @@ float TCharScript_LocalHealth::GetHitPoints(const TIDString& pGroupName) // FUNC
 		return 0.0f;
 }
 
-
-
+// Adds hpDelta to a group's hit points (negative for damage) and tells the event handler. Warns and returns
+// false when the group doesn't exist.
 bool TCharScript_LocalHealth::UpdateGroupHitPoints(const TIDString& pGroupName, float hpDelta) // FUNCTION: SHH 0x10589860
 {
 	HPGroup* pGroup = FindGroup(pGroupName);
@@ -340,7 +340,7 @@ bool TCharScript_LocalHealth::UpdateHitPoints(const TIDString& BoneName, float H
 	return false;
 }
 
-
+// Tells the event handler, if any, that a group's hit points changed or ran out; blocked groups survive.
 void TCharScript_LocalHealth::NotifyEventHandler(const TIDString& groupName, const TIDString& boneName) // FUNCTION: SHH 0x10589b20
 {
 	HPGroup* pGroup = FindGroup(groupName);
@@ -362,8 +362,8 @@ void TCharScript_LocalHealth::NotifyEventHandler(const TIDString& groupName, con
 
 
 
-
-
+// Protects a group from being destroyed, even when its hit points run out. Returns false when the group is
+// unknown or already destroyed.
 bool TCharScript_LocalHealth::BlockPartDestruction(const TIDString& groupName) // FUNCTION: SHH 0x10589bc0
 {
 	HPGroup* pGroup = FindGroup(groupName);
@@ -380,7 +380,7 @@ bool TCharScript_LocalHealth::BlockPartDestruction(const TIDString& groupName) /
 	}
 	return false;
 }
-
+// Ends the protection; a group without hit points is then destroyed. False if unknown or destroyed.
 bool TCharScript_LocalHealth::UnblockPartDestruction(const TIDString& groupName) // FUNCTION: SHH 0x10589c10
 {
 	HPGroup* pGroup = FindGroup(groupName);
@@ -407,7 +407,7 @@ bool TCharScript_LocalHealth::UnblockPartDestruction(const TIDString& groupName)
 
 	return false;
 }
-
+// Finds a hit point group by name, or returns null.
 TCharScript_LocalHealth::HPGroup* TCharScript_LocalHealth::FindGroup(const TIDString& pGroupName) // FUNCTION: SHH 0x10589cf0
 {
 	for (int i = 0; i < m_dHPGroups.Length(); ++i)
@@ -418,7 +418,7 @@ TCharScript_LocalHealth::HPGroup* TCharScript_LocalHealth::FindGroup(const TIDSt
 	return 0;
 }
 
-
+// Takes a group out of the list by name, without deleting it. Returns false when there is none.
 bool TCharScript_LocalHealth::RemoveGroup(const TIDString& pGroupName) // FUNCTION: SHH 0x10589d70
 {
 	for (int i = 0; i < m_dHPGroups.Length(); ++i)
@@ -442,19 +442,19 @@ bool TCharScript_LocalHealth::RemoveGroup(const TIDString& pGroupName) // FUNCTI
 
 
 
-
+// Starts without a bone, effect or mesh, and with a gravity of 1.5 for the chunk.
 TCharScript_Render::TBoneCreator::TBoneCreator() : m_bUseGinFile(false), m_boneId(-1), m_effectID(0), m_randomScale(0.0f), m_meshHandle(-1), m_chunkGravity(1.5f) // FUNCTION: SHH 0x10589df0
 {
 }
 
 
-
+// Starts without material groups or a file for the body parts.
 TCharScript_Render::TCharScript_Render() : m_chunksAssignedName(NULL), m_pCurrent(NULL) // FUNCTION: SHH 0x10589e90
 {
 	m_dGroup.Reset();
 	m_dBoneCreator.Reset();
 }
-
+// Copies the material groups and body parts for another character, and looks up its own capsules.
 TCharScript_Render::TCharScript_Render(ICharacter* pCharRef, const TCharScript_Render& copy) // FUNCTION: SHH 0x10589f50
 {
 
@@ -503,7 +503,7 @@ TCharScript_Render::~TCharScript_Render() // FUNCTION: SHH 0x1058a200
 {
 	ClearAndDelete(m_dGroup);
 }
-
+// Makes the named material group current, creating it if needed; the Add functions then fill it.
 void TCharScript_Render::DefMaterialGroup(const TIDString& pName) // FUNCTION: SHH 0x1058a270
 {
 	TGroup* pGroup = FindGroup(pName);
@@ -515,7 +515,7 @@ void TCharScript_Render::DefMaterialGroup(const TIDString& pName) // FUNCTION: S
 	}
 	m_pCurrent = pGroup;
 }
-
+// Adds a material to the current group. Returns false when no group is current.
 bool TCharScript_Render::AddMaterialToGroup(const char* pMaterial) // FUNCTION: SHH 0x1058a330
 {
 	if (!m_pCurrent)
@@ -538,8 +538,8 @@ bool TCharScript_Render::SetChunksFilename(ICharacter* pCharacter, const char* p
 
 
 
-
-
+// Registers a body part that can break off: a mesh from the chunks file and the bone where it appears. Returns
+// its index for AddBodyPartToGroup, or -1 when no chunks file is set or preloading the mesh fails.
 int TCharScript_Render::AddBodyPartName(ICharacter* pCharacter, const TIDString& meshname, const TIDString& nameOfBone, int effectId, bool bPrecache) // FUNCTION: SHH 0x1058a3c0
 {
 
@@ -577,7 +577,7 @@ int TCharScript_Render::AddBodyPartName(ICharacter* pCharacter, const TIDString&
 	return m_dBoneCreator.Add(aCreator);
 }
 
-
+// Adds a body part index to the current group, if there is one. Wrongly accepts one index past the end.
 bool TCharScript_Render::AddBodyPartToGroup(int index) // FUNCTION: SHH 0x1058a650
 {
 	if (!m_pCurrent)
@@ -589,7 +589,7 @@ bool TCharScript_Render::AddBodyPartToGroup(int index) // FUNCTION: SHH 0x1058a6
 	m_pCurrent->m_dBodyParts.Add(index);
 	return true;
 }
-
+// Hides a material group and throws its body parts off as chunks, with a partly random direction.
 bool TCharScript_Render::HideMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter, const TVector& vChSVelocity, float fRotSpeed, float fRandomize, int nEffectID) // FUNCTION: SHH 0x1058a6a0
 {
 	TCharScript_Render::TGroup* pGroup = FindGroup(pGroupName);
@@ -628,12 +628,12 @@ bool TCharScript_Render::EnableMaterialGroup(const TIDString& pGroupName, IChara
 {
 	return SetMaterialGroupState(pGroupName, pCharacter, true);
 }
-
+// Hides the group's materials and turns off its collision capsules, without throwing off chunks.
 bool TCharScript_Render::DisableMaterialGroup(const TIDString& pGroupName, ICharacter* pCharacter) // FUNCTION: SHH 0x1058ad60
 {
 	return SetMaterialGroupState(pGroupName, pCharacter, false);
 }
-
+// Shows or hides a group's materials and switches its capsules with them; false for an unknown group.
 bool TCharScript_Render::SetMaterialGroupState(const TIDString& pGroupName, ICharacter* pCharacter, bool bActive) // FUNCTION: SHH 0x1058ad80
 {
 	TGroup* pGroup = FindGroup(pGroupName);
@@ -660,7 +660,7 @@ bool TCharScript_Render::SetMaterialGroupState(const TIDString& pGroupName, ICha
 	}
 	return true;
 }
-
+// Finds a material group by name, or returns null.
 TCharScript_Render::TGroup* TCharScript_Render::FindGroup(const TIDString& pName) // FUNCTION: SHH 0x1058afb0
 {
 	for (int i = 0; i < m_dGroup.Length(); ++i)
@@ -678,8 +678,8 @@ bool TCharScript_Render::AddBoneToGroup(const TCapsuleRef& capsule) // FUNCTION:
 
 
 
-
-
+// Updates the data that scripts and AI rely on, before the AI runs: the camera and character axes, the target
+// finder, homing and grapples. Skipped when no time has passed.
 void TCharScriptData::PreAITick(float elapsed) // FUNCTION: SHH 0x1058b060
 {
 	if (elapsed <= 0.0)
@@ -694,7 +694,7 @@ void TCharScriptData::PreAITick(float elapsed) // FUNCTION: SHH 0x1058b060
 
 
 
-
+// Applies a turn that a script asked for, after the AI has run. Skipped when no time has passed.
 void TCharScriptData::PostAITick(float elapsed) // FUNCTION: SHH 0x1058b0d0
 {
 	if (elapsed <= 0.0)
@@ -703,13 +703,13 @@ void TCharScriptData::PostAITick(float elapsed) // FUNCTION: SHH 0x1058b0d0
 }
 
 
-
+// Always returns true.
 bool TCharScriptData::IsActive() // FUNCTION: SHH 0x1058b110
 {
 	return true;
 }
 
-
+// Stores the current camera and character axes, which the Convert functions use until the next call.
 void TCharScriptData::Activate() // FUNCTION: SHH 0x1058b120
 {
 	omniMatrix = *TGO::Interface_MasterCamera()->GetCachedCameraMatrix().Get_Matrix3();
@@ -721,43 +721,43 @@ void TCharScriptData::Activate() // FUNCTION: SHH 0x1058b120
 	Matrix3Inverse(&inverse_charMatrix, &charMatrix);
 }
 
-
+// Does nothing; meant to be paired with Activation_Pop.
 void TCharScriptData::Activation_Push(const char* pSource) // FUNCTION: SHH 0x1058b1a0
 {
 }
-
+// Does nothing; the counterpart of Activation_Push.
 void TCharScriptData::Activation_Pop() // FUNCTION: SHH 0x1058b1b0
 {
 }
 
-
+// Converts a direction from character space to world space.
 void TCharScriptData::ConvertCharToGlob(const TVector& charSpace, TVector& globSpace) // FUNCTION: SHH 0x1058b1c0
 {
 	Matrix3Transform(&globSpace, &charMatrix, &charSpace);
 }
-
+// Converts a direction from world space to character space.
 void TCharScriptData::ConvertGlobToChar(const TVector& globSpace, TVector& charSpace) // FUNCTION: SHH 0x1058b1f0
 {
 	Matrix3Transform(&charSpace, &inverse_charMatrix, &globSpace);
 }
-
+// Converts a direction from control (camera) space to world space.
 void TCharScriptData::ConvertCtrlToGlob(const TVector& ctrlSpace, TVector& globSpace) // FUNCTION: SHH 0x1058b220
 {
 	Matrix3Transform(&globSpace, &omniMatrix, &ctrlSpace);
 }
-
+// Converts a direction from world space to control (camera) space.
 void TCharScriptData::ConvertGlobToCtrl(const TVector& globSpace, TVector& ctrlSpace) // FUNCTION: SHH 0x1058b250
 {
 	Matrix3Transform(&ctrlSpace, &inverse_omniMatrix, &globSpace);
 }
-
+// Converts a direction from character space to control (camera) space.
 void TCharScriptData::ConvertCharToCtrl(const TVector& charSpace, TVector& ctrlSpace) // FUNCTION: SHH 0x1058b280
 {
 	TVector globSpace;
 	ConvertCharToGlob(charSpace, globSpace);
 	ConvertGlobToCtrl(globSpace, ctrlSpace);
 }
-
+// Adds the data to the list of all characters and creates its target finder, homing and grapple manager.
 TCharScriptData::TCharScriptData(ICharacter* pCharacter) // FUNCTION: SHH 0x1058b2c0
 	: m_bUsingCharacterRelativeControls(true)
 {
@@ -792,8 +792,8 @@ TCharScriptData::TCharScriptData(ICharacter* pCharacter) // FUNCTION: SHH 0x1058
 
 
 
-
-
+// Removes the character from the list of all characters, and deletes the target finder, homing, grapple
+// manager, local hit points and material groups.
 TCharScriptData::~TCharScriptData() // FUNCTION: SHH 0x1058b4b0
 {
 	if (pPrev)
@@ -810,7 +810,7 @@ TCharScriptData::~TCharScriptData() // FUNCTION: SHH 0x1058b4b0
 	delete m_pLocalHealthManager;
 	delete m_pGroupMeshRender;
 }
-
+// Creates the target finder, the target homing and the grapple manager for the character.
 void TCharScriptData::FinishInit() // FUNCTION: SHH 0x1058b770
 {
 	m_pTargetFinder = new TTargetFinder(pCharacter);

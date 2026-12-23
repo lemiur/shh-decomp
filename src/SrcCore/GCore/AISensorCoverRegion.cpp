@@ -34,7 +34,7 @@
 
 
 
-
+// Turns the field-of-view option off, which has no effect on cover regions.
 TAISensorCoverRegion::TAISensorCoverRegion() : m_bUseFOV(false) // FUNCTION: SHH 0x1068ef30
 {
 
@@ -47,18 +47,18 @@ TAISensorCoverRegion::TAISensorCoverRegion() : m_bUseFOV(false) // FUNCTION: SHH
 
 
 
-
+// Does nothing: there is no cover region data to save.
 void TAISensorCoverRegion::Save() // FUNCTION: SHH 0x1068ef60
 {
 
 }
-
+// Does nothing: there is no cover region data to load.
 void TAISensorCoverRegion::Load() // FUNCTION: SHH 0x1068ef70
 {
 
 }
 
-
+// Allows the search only if the AI can use cover and has a target; regions are checked like cover points.
 bool TAISensorCoverRegion::SetupValidator(TAIHintValidatorStruct& validator) // FUNCTION: SHH 0x1068ef80
 {
 	if (!Parent::SetupValidator(validator))

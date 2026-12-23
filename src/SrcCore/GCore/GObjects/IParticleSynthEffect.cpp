@@ -16,7 +16,7 @@
 const float EFFECT_ACTIVE_CHECK_DELAY = 0.5f;
 
 
-
+// Lets the editor choose the effect by its key from the effect string table.
 void TFXKeyTrait::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1073d110
 {
 	const TFXIDStringTable* pTable = IFXHandleManager::GetStringTable();
@@ -24,42 +24,42 @@ void TFXKeyTrait::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1073
 }
 
 
-
+// Lets the editor choose the effect by its particle group file.
 void TFXFileTrait::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1073d160
 {
 	pScriptDef->Prop_AddRes("Filename", "Effects", "Effects", ".pgp", m_data, 0)->SetHelpText("The actual particle group filename")->nSlayEdPropType = 3;
 }
 
 
-
+// Starts with an effect key, not a file name, as the way to choose the effect.
 TFXDataController::TFXDataController() // FUNCTION: SHH 0x1073d1b0
 {
 	SetTrait(FX_Key);
 }
 
 
-
+// Frees the stored key or file name.
 TFXDataController::~TFXDataController() // FUNCTION: SHH 0x1073d210
 {
 	SetTrait(-1);
 }
 
 
-
+// Copies the other controller's kind of reference and its key or file name.
 TFXDataController::TFXDataController(const TFXDataController& copy) // FUNCTION: SHH 0x1073d260
 {
 	*this = copy;
 }
 
 
-
+// Takes over the other controller's kind of reference and a copy of its key or file name.
 TFXDataController& TFXDataController::operator=(const TFXDataController& copy) // FUNCTION: SHH 0x1073d2c0
 {
 	CopyTrait(copy.GetTrait(), copy.GetData());
 	return *this;
 }
 
-
+// Lets the editor pick the effect either by key or by particle group file.
 void TFXDataController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1073d300
 {
 	pScriptDef->Prop_Controller_Begin_("Particle Effect Data", *GetController(), 0, __FILE__, __LINE__)->SetHelpText("Reference to the particle synth effect");
@@ -72,8 +72,8 @@ void TFXDataController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 
 	pScriptDef->Prop_Controller_End();
 }
 
-
-
+// Switches between a key and a file name as the reference. The old value is freed and the new one starts out
+// empty; any other trait value, such as -1, leaves no reference at all.
 void TFXDataController::SetTrait(unsigned int trait) // FUNCTION: SHH 0x1073d440
 {
 	switch (m_nTrait)
@@ -92,7 +92,7 @@ void TFXDataController::SetTrait(unsigned int trait) // FUNCTION: SHH 0x1073d440
 }
 
 
-
+// Switches to the given kind of reference and copies its key or file name from pTrait.
 void TFXDataController::CopyTrait(unsigned int trait, TFXDataTrait* pTrait) // FUNCTION: SHH 0x1073d540
 {
 	TFXDataTrait* pSrc = pTrait;
@@ -106,7 +106,7 @@ void TFXDataController::CopyTrait(unsigned int trait, TFXDataTrait* pTrait) // F
 
 
 INSTANCE_IMPLEMENT(IParticleSynthEffect, IFXGroup) // FUNCTION: SHH 0x1073d5c0 // FUNCTION: SHH 0x1073d5d0 // FUNCTION: SHH 0x1073d5e0 // FUNCTION: SHH 0x1073d5f0 // FUNCTION: SHH 0x1073d600
-
+// Starts untriggered with no parent. It hides itself when inactive and keeps its placed offset.
 IParticleSynthEffect::IParticleSynthEffect() // FUNCTION: SHH 0x1073d640
 	: m_ghostWhenInactive(true),
 	  m_glowEffect(false),
@@ -127,15 +127,15 @@ IParticleSynthEffect::IParticleSynthEffect() // FUNCTION: SHH 0x1073d640
 }
 
 
-
+// Stops the effect and frees its handle at once.
 IParticleSynthEffect::~IParticleSynthEffect() // FUNCTION: SHH 0x1073d7a0
 {
 	IFXHandleManager::ReleaseHandle(m_pFX, true);
 	m_pFX = 0;
 }
 
-
-
+// Exposes the effect to play, the parent it follows and its offset, the ambient and local lighting, the sorting
+// order and the sound.
 void IParticleSynthEffect::Prop_Serialize() // FUNCTION: SHH 0x1073d850
 {
 	IFXGroup::Prop_Serialize();
@@ -170,7 +170,7 @@ void IParticleSynthEffect::Prop_Serialize() // FUNCTION: SHH 0x1073d850
 
 	GetClassScriptDef()->Prop_AddGrp_("Sound", mSound, 0, __FILE__, __LINE__);
 }
-
+// Looks up the particle group, spawns the effect and works out its offset from the parent.
 bool IParticleSynthEffect::Init() // FUNCTION: SHH 0x1073dd80
 {
 	if (m_fxDataController.GetTrait() == TFXDataController::FX_Key)
@@ -231,7 +231,7 @@ bool IParticleSynthEffect::Init() // FUNCTION: SHH 0x1073dd80
 	mSound.LinkToObject(GetID());
 	return true;
 }
-
+// Finds the parent's attachment point, if one is named, and puts the effect in its place.
 void IParticleSynthEffect::InitInLevel() // FUNCTION: SHH 0x1073e4a0 // The parent attachment lookup and warning temporaries await byte verification.
 {
 	if (m_pChildOf && !m_parentAttachmentName.IsEmpty() && m_pChildOf->Mesh())
@@ -250,7 +250,7 @@ void IParticleSynthEffect::InitInLevel() // FUNCTION: SHH 0x1073e4a0 // The pare
 
 	IObject::InitInLevel();
 }
-
+// Adds the trigger state to the debug text, but with the two labels swapped.
 bool IParticleSynthEffect::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1073e6a0 // Watch labels and their temporary lifetimes await byte verification.
 {
 	IFXGroup::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -269,7 +269,7 @@ bool IParticleSynthEffect::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned
 	dList.Add(text);
 	return true;
 }
-
+// Follows the parent, and hides an effect that only plays on triggers once it has died out.
 void IParticleSynthEffect::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x1073e7a0
 {
 	if (TGO::GetTotalElapsedGameTime() <= 0.0f)
@@ -299,7 +299,7 @@ void IParticleSynthEffect::RenderSetup(const TGTickParams& params) // FUNCTION: 
 	IFXGroup::RenderSetup(params);
 	TParticleSynthSlayerInterface::SetInstanceAttributes(0);
 }
-
+// Moves the effect to its parent, or the parent's attachment point, plus the local offset if any.
 void IParticleSynthEffect::CalcPosition() // FUNCTION: SHH 0x1073e8a0
 {
 	TMatrix4 parentWorld;
@@ -324,7 +324,7 @@ void IParticleSynthEffect::CalcPosition() // FUNCTION: SHH 0x1073e8a0
 
 	m_pFX->SetPosition(renderWorld);
 }
-
+// Shows the effect, sends it the trigger event and plays its sound.
 void IParticleSynthEffect::Trigger() // FUNCTION: SHH 0x1073e9c0
 {
 	IObject::Trigger();
@@ -338,7 +338,7 @@ void IParticleSynthEffect::Trigger() // FUNCTION: SHH 0x1073e9c0
 }
 
 
-
+// Shows the effect, sends it the untrigger event and stops its sound.
 void IParticleSynthEffect::UnTrigger() // FUNCTION: SHH 0x1073ea30
 {
 	IObject::UnTrigger();
@@ -350,7 +350,7 @@ void IParticleSynthEffect::UnTrigger() // FUNCTION: SHH 0x1073ea30
 		mSound.Stop();
 	}
 }
-
+// Loads the chosen particle group and sound in the editor and starts the effect if there is one.
 void IParticleSynthEffect::SlayEd_Init() // FUNCTION: SHH 0x1073eaa0
 {
 	m_GroupInstance.Clear();
@@ -378,7 +378,7 @@ void IParticleSynthEffect::SlayEd_Init() // FUNCTION: SHH 0x1073eaa0
 	mSound.Init();
 	mSound.LinkToObject(GetID());
 }
-
+// Runs the effect in the editor. Returns 2 if it has asked for a redraw since the last tick, else 0.
 int IParticleSynthEffect::SlayEd_Tick(float elapsed) // FUNCTION: SHH 0x1073ece0
 {
 	if (m_loaded)
@@ -394,7 +394,7 @@ int IParticleSynthEffect::SlayEd_Tick(float elapsed) // FUNCTION: SHH 0x1073ece0
 	}
 	return 0;
 }
-
+// Notes whether the effect is selected in the editor, and restarts it when it is.
 void IParticleSynthEffect::SlayEd_Select(bool selected) // FUNCTION: SHH 0x1073ed40
 {
 	m_updateDraw = true;
@@ -404,7 +404,7 @@ void IParticleSynthEffect::SlayEd_Select(bool selected) // FUNCTION: SHH 0x1073e
 		SendEvent(TFXEvent(PEM_CREATION));
 	}
 }
-
+// Switches the effect in the editor between triggered and untriggered.
 void IParticleSynthEffect::SlayEd_Trigger() // FUNCTION: SHH 0x1073eda0
 {
 	if (m_loaded)
@@ -422,7 +422,7 @@ void IParticleSynthEffect::SlayEd_Trigger() // FUNCTION: SHH 0x1073eda0
 		}
 	}
 }
-
+// Draws the effect's icon, axes and sound in the editor; when selected, also particles and parent link.
 void IParticleSynthEffect::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1073ee30
 {
 	TParticleSynthSlayerInterface::SetInstanceAttributes(&m_instanceAttributes);
@@ -437,7 +437,7 @@ void IParticleSynthEffect::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 	}
 	mSound.SlayEd_QueryDrawInfo(dList);
 }
-
+// Moves the effect. The first placement is not counted as movement.
 void IParticleSynthEffect::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x1073f2a0
 {
 	IFXGroup::Mtx_SetWorld(input, bUpdateRigidBodies);

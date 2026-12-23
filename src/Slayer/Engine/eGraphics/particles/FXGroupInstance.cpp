@@ -60,7 +60,7 @@ THashString<TParticleGroupAssetTrack::TEntryGroup*, 101> TParticleGroupAssetTrac
 TIDString TParticleGroupAssetTrack::s_pID; // GLOBAL: SHH 0x11dfc904
 
 
-
+// Starts disabled and without a template, at normal size and full opacity, with an empty render group.
 TFXGroupInstance::TFXGroupInstance() // FUNCTION: SHH 0x10fee4a0
 	: m_bEnabled(false), m_boundWarningIssued(false), m_aState(PEM_NONE), m_bAxisRender(false), m_fAxisSize(100.0f), m_bDebugSphere(false), m_bHasLivingParticles(false), m_fGroupScale(1.0f), m_alwaysTickOffscreen(false), m_pMatrixSeries(0), m_numMatrices(0), m_bUseUIList(false), m_bRenderAlways(false), m_fGroupAlphaMultiplier(1.0f), m_fGroupAlphaAdd(0.0f), m_skipMatrixSeriesCallback(false)
 {
@@ -70,7 +70,7 @@ TFXGroupInstance::TFXGroupInstance() // FUNCTION: SHH 0x10fee4a0
 	m_pFxGroup->Clear();
 
 }
-
+// Frees all effects of the group and marks the render group for deletion.
 TFXGroupInstance::~TFXGroupInstance() // FUNCTION: SHH 0x10fee6a0
 {
 	Clear();
@@ -78,7 +78,7 @@ TFXGroupInstance::~TFXGroupInstance() // FUNCTION: SHH 0x10fee6a0
 	m_pFxGroup = 0;
 
 }
-
+// Frees all effects of the group, resets the ages and modulators, and empties the render group.
 void TFXGroupInstance::Clear() // FUNCTION: SHH 0x10fee750
 {
 	for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
@@ -96,7 +96,7 @@ void TFXGroupInstance::Clear() // FUNCTION: SHH 0x10fee750
 	if (m_pFxGroup)
 		m_pFxGroup->Clear();
 }
-
+// Resets every effect to its start, and the four programmable modulators to 1 and the ages to 0.
 void TFXGroupInstance::Reset() // FUNCTION: SHH 0x10fee800
 {
 	m_aState = PEM_NONE;
@@ -117,13 +117,13 @@ void TFXGroupInstance::Reset() // FUNCTION: SHH 0x10fee800
 	m_Age = 0.0f;
 	m_OldAge = 0.0f;
 }
-
+// Loads the particle group that this instance is set to, and its templates, ahead of time.
 void TFXGroupInstance::PreCache() // FUNCTION: SHH 0x10fee900
 {
 	IStandard->base.pIF->Res()->PreCache(m_strGroupName, RESOURCETYPE_PARTICLE_GROUP, 0);
 	PreCache(*m_strGroupName, m_id);
 }
-
+// Loads the group and starts it with the creation event. Clears bSleep if the group also runs offscreen.
 bool TFXGroupInstance::Init(float fParticleCollisionDistanceScale, bool& bSleep) // FUNCTION: SHH 0x10fee990
 {
 	bool bSuccess = false;
@@ -172,7 +172,7 @@ bool TFXGroupInstance::Init(float fParticleCollisionDistanceScale, bool& bSleep)
 
 
 
-
+// Removes all living particles at once. The effects themselves are not stopped, so they can emit new ones.
 void TFXGroupInstance::KillParticles() // FUNCTION: SHH 0x10feecc0
 {
 	if (GetGroupTemplate().IsPtrValid() && m_bHasLivingParticles)
@@ -191,7 +191,7 @@ void TFXGroupInstance::KillParticles() // FUNCTION: SHH 0x10feecc0
 
 
 }
-
+// Advances the group, unless the particleSynth option is off or no template is set. bOnScreen is ignored.
 void TFXGroupInstance::Tick(float fElapsed, bool bOnScreen, const TMatrix4& ptmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // FUNCTION: SHH 0x10feed80
 {
 	if (IEngine()->pDynamicParams && !IEngine()->pDynamicParams->conRenderOptions.particleSynth)
@@ -229,7 +229,7 @@ void TFXGroupInstance::Tick(float fElapsed, bool bOnScreen, const TMatrix4& ptmP
 
 
 
-
+// Runs nCount ticks of fElapsed seconds each at once, as if the group had already been playing.
 void TFXGroupInstance::PreTick(float fElapsed, int nCount, const TMatrix4& ptmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // FUNCTION: SHH 0x10feee20
 {
 	for (int i = 0; i < nCount; ++i)
@@ -237,7 +237,7 @@ void TFXGroupInstance::PreTick(float fElapsed, int nCount, const TMatrix4& ptmPa
 
 
 }
-
+// Frees all effects but remembers which ones existed, so that Instance_Restore() can create them again.
 void TFXGroupInstance::Instance_Release() // FUNCTION: SHH 0x10feee70
 {
 	ClearInstanceState();
@@ -274,13 +274,13 @@ void TFXGroupInstance::Instance_Restore() // FUNCTION: SHH 0x10feef80
 	ClearInstanceState();
 }
 
-
+// Sets a list of matrices; the group is then drawn once for each of them. The list is not copied.
 void TFXGroupInstance::SetMatrixSeries(TMatrix4* pMatrixList, int numMatrices) // FUNCTION: SHH 0x10fef0b0
 {
 	m_pMatrixSeries = pMatrixList;
 	m_numMatrices = numMatrices;
 }
-
+// Passes the matrix list, if there is one, to the particle renderer. Always returns true.
 bool TFXGroupInstance::SetupMatrixSeries() // FUNCTION: SHH 0x10fef0e0
 {
 	if (m_numMatrices <= 0)
@@ -291,7 +291,7 @@ bool TFXGroupInstance::SetupMatrixSeries() // FUNCTION: SHH 0x10fef0e0
 
 }
 
-
+// Draws the effects, faded by camera distance and angle; draws nothing when they are fully faded out.
 void TFXGroupInstance::RenderSetup(bool bDrawBoundSphere, const TMatrix4& tmCamera, const TMatrix4& tmObject, bool bRenderParticleAxis, float fParticleAxisSize) // FUNCTION: SHH 0x10fef140
 {
 	if (IEngine()->pDynamicParams && !IEngine()->pDynamicParams->conRenderOptions.particleSynth)
@@ -480,12 +480,12 @@ void TFXGroupInstance::SetBoundSpherePosition(const TVector& vPos) // FUNCTION: 
 {
 	m_boundSphere.m_center = TVectorP(vPos);
 }
-
+// Sets the radius of the bounding sphere; RenderSetup() enlarges it when an effect has grown beyond it.
 void TFXGroupInstance::SetBoundSphereRadius(float fRad) // FUNCTION: SHH 0x10ff0120
 {
 	m_boundSphere.m_radius = fRad;
 }
-
+// Adds to the age, applies the programmable modulators and ticks all effects. Returns 0 if no time passed.
 int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // FUNCTION: SHH 0x10ff0140
 {
 	if (fElapsed == 0.0f)
@@ -531,8 +531,8 @@ int TFXGroupInstance::DoTick(float fElapsed, const TMatrix4& ptmParent, const TV
 
 
 
-
-
+// Unlocks the group template and the effect templates in the resource manager and lets go of the group. Does
+// nothing without startup parameters or a template.
 void TFXGroupInstance::UnLock() // FUNCTION: SHH 0x10ff0330
 {
 	if (IEngine()->pStaticParams && m_paGroup.IsPtrValid())
@@ -615,7 +615,7 @@ bool TFXGroupInstance::PreCache(const char* pszFilename, const TIDString& pszKey
 
 
 
-
+// Tells all effects to finish without delay. Particles that are already alive are not removed.
 void TFXGroupInstance::SendEvent_Finish() // FUNCTION: SHH 0x10ff08a0
 {
 	for (int i = 0, iTotal = m_dInstanceArray.Length(); i < iTotal; ++i)
@@ -626,7 +626,7 @@ void TFXGroupInstance::SendEvent_Finish() // FUNCTION: SHH 0x10ff08a0
 
 
 }
-
+// Resets all effects and the age of the group; the programmable modulators keep their values.
 void TFXGroupInstance::SendEvent_Reset() // FUNCTION: SHH 0x10ff0920
 {
 	for (int i = 0, n = m_dInstanceArray.Length(); i < n; ++i)
@@ -771,7 +771,7 @@ void TFXGroupInstance::SendEvent(const TFXEvent& aEvent) // FUNCTION: SHH 0x10ff
 
 
 
-
+// Returns whether all effects have finished. Also true when the group has no template or no effects.
 bool TFXGroupInstance::IsFinished() // FUNCTION: SHH 0x10ff1120
 {
 	bool bFinished = true;
@@ -796,7 +796,7 @@ bool TFXGroupInstance::IsFinished() // FUNCTION: SHH 0x10ff1120
 
 
 }
-
+// Returns whether any effect is active; bFreeInactive also frees the inactive ones, except strips.
 bool TFXGroupInstance::IsActive(bool bFreeInactive) // FUNCTION: SHH 0x10ff11e0
 {
 	if (!m_paGroup.IsPtrValid())
@@ -854,8 +854,8 @@ bool TFXGroupInstance::IsActive(bool bFreeInactive) // FUNCTION: SHH 0x10ff11e0
 
 
 
-
-
+// Sets the group template and loads everything that it needs. Returns false when the template is not valid or
+// contains no effects.
 bool TFXGroupInstance::SetGroupTemplate(TResource<TFXGroupTemplate>& pGroup) // FUNCTION: SHH 0x10ff14a0 // The group handle's inlined validity check has a different receiver frame.
 {
 	m_paGroup = pGroup;
@@ -867,7 +867,7 @@ bool TFXGroupInstance::SetGroupTemplate(TResource<TFXGroupTemplate>& pGroup) // 
 
 
 }
-
+// Loads all effect templates of the group. Only strips are created now; the rest wait for their event.
 bool TFXGroupInstance::CacheTemplatesAndInstantiateInstances() // FUNCTION: SHH 0x10ff1510
 {
 	if (!m_paGroup.IsPtrValid())
@@ -936,8 +936,8 @@ bool TFXGroupInstance::CacheTemplatesAndInstantiateInstances() // FUNCTION: SHH 
 
 
 
-
-
+// Makes each particle effect that names a parent mesh emit its particles from that mesh. Both effects must
+// already exist; others are skipped.
 void TFXGroupInstance::Attach_InternalMeshes() // FUNCTION: SHH 0x10ff18e0
 {
 	if (!m_paGroup.IsPtrValid())
@@ -977,8 +977,8 @@ void TFXGroupInstance::Attach_InternalMeshes() // FUNCTION: SHH 0x10ff18e0
 
 
 
-
-
+// Frees one effect and removes its slot, which moves the later effects down by one. Returns false when the slot
+// is empty or does not exist.
 bool TFXGroupInstance::RemoveInstance(int nIdx) // FUNCTION: SHH 0x10ff1c00
 {
 	bool bRemoved = false;
@@ -994,7 +994,7 @@ bool TFXGroupInstance::RemoveInstance(int nIdx) // FUNCTION: SHH 0x10ff1c00
 
 	return bRemoved;
 }
-
+// Applies the offsets of the event mappers to the running effects; warns if their numbers differ.
 void TFXGroupInstance::UpdateOffsets() // FUNCTION: SHH 0x10ff1c80
 {
 	if (m_paGroup.IsPtrValid())
@@ -1028,7 +1028,7 @@ void TFXGroupInstance::UpdateOffsets() // FUNCTION: SHH 0x10ff1c80
 
 
 
-
+// Returns the effect at an index, or 0 when the index is out of range or the effect has not been started.
 TFXInstance* TFXGroupInstance::GetInstance(int nIdx) // FUNCTION: SHH 0x10ff1e60
 {
 	if (nIdx >= 0 && nIdx < m_dInstanceArray.Length())
@@ -1040,14 +1040,14 @@ TFXInstance* TFXGroupInstance::GetInstance(int nIdx) // FUNCTION: SHH 0x10ff1e60
 }
 
 
-
-
+// Sets one of the four values, 0 to 3, through which code can control the attributes of the effects. It takes
+// effect at the next tick.
 void TFXGroupInstance::SetProgrammableModulator(int nModIndex, float fValue) // FUNCTION: SHH 0x10ff1ea0
 {
 	ASSERTMSG(nModIndex < MOD_PROGRAM_COUNT, TString("TFXGroupInstance::SetProgrammableModulator(nModIndex = %d) is out of bounds!  Valid range is 0..%d", nModIndex, MOD_PROGRAM_COUNT));
 	m_fProgramMod[nModIndex] = fValue;
 }
-
+// Sets the scale of one effect. Later starts multiply it by the group's scale, but a running effect does not.
 void TFXGroupInstance::SetTemplateScale(TFXEventMapper* pEventMapper, float fValue) // FUNCTION: SHH 0x10ff1f90
 {
 	if (m_paGroup.IsPtrValid())
@@ -1068,7 +1068,7 @@ void TFXGroupInstance::SetTemplateScale(TFXEventMapper* pEventMapper, float fVal
 }
 
 
-
+// Sets the group's scale. Running effects are multiplied by it, so that calling this twice scales them twice.
 void TFXGroupInstance::Scale(float fScale) // FUNCTION: SHH 0x10ff20d0
 {
 	m_fGroupScale = fScale;
@@ -1083,8 +1083,8 @@ void TFXGroupInstance::Scale(float fScale) // FUNCTION: SHH 0x10ff20d0
 }
 
 
-
-
+// Prepares a newly created effect with the template, scale and offset of its event mapper. Returns false with a
+// warning if the effect or the mapper is missing.
 bool TFXGroupInstance::Update_DynamicInstance(TFXInstance* pInstance, TFXEventMapper* pEventMapper) // FUNCTION: SHH 0x10ff21c0
 {
 	if (!pInstance)
@@ -1146,8 +1146,8 @@ bool TFXGroupInstance::Update_DynamicInstance(TFXInstance* pInstance, TFXEventMa
 
 
 
-
-
+// Sets the largest width, height and depth of the emitter for all running particle effects that emit from a
+// geometric shape.
 void TFXGroupInstance::SetGeoDims(float fWidth, float fHeight, float fDepth) // FUNCTION: SHH 0x10ff23f0
 {
 	for (int i = 0; i < m_dInstanceArray.Length(); ++i)
@@ -1171,9 +1171,9 @@ void TFXGroupInstance::SetGeoDims(float fWidth, float fHeight, float fDepth) // 
 	}
 }
 
-
+// Returns the smaller of two integers.
 static inline int MinInt(int a, int b) { return a <= b ? a : b; }
-
+// Lists the group's effects as text for debugging, with whether each template could be loaded.
 const TString TFXGroupInstance::toString() // FUNCTION: SHH 0x10ff25d0
 {
 	TString str;
@@ -1196,7 +1196,7 @@ const TString TFXGroupInstance::toString() // FUNCTION: SHH 0x10ff25d0
 	str += TString("\n");
 	return str;
 }
-
+// Starts a single effect of the group and then sends the time event to the whole group.
 void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 {
 	if (m_dInstanceArray.Length() > nIdx)
@@ -1206,7 +1206,7 @@ void TFXGroupInstance::PlaySingleInstance(int nIdx) // FUNCTION: SHH 0x10ff2890
 		SendEvent(TFXEvent(PEM_TIME));
 	}
 }
-
+// Adds one effect's settings to the option list. The event names lack Drop, so all after Throw are off by one.
 void TFXGroupInstance::GetInstanceOptionsList(TOptionsList& options, unsigned short nIndex) // FUNCTION: SHH 0x10ff2900
 {
 	if (m_strMessages.Length() == 0)
@@ -1352,8 +1352,8 @@ void TFXGroupInstance::GetInstanceOptionsList(TOptionsList& options, unsigned sh
 
 
 
-
-
+// Starts to record which templates a particle group loads, under the given id or, if that is empty, under the
+// group's name. Does nothing once OutputAll() has been called.
 void TParticleGroupAssetTrack::Begin_ID(const TIDString& pName, const char* pGroup) // FUNCTION: SHH 0x10ff3ee0
 {
 	if (s_done)
@@ -1403,7 +1403,7 @@ void TParticleGroupAssetTrack::AddTemplate(const char* pName) // FUNCTION: SHH 0
 	}
 }
 
-
+// Ends the recording that Begin_ID() started and stores it, or counts one more use of a known group.
 void TParticleGroupAssetTrack::End() // FUNCTION: SHH 0x10ff42e0
 {
 	if (s_done)
@@ -1445,7 +1445,7 @@ void TParticleGroupAssetTrack::End() // FUNCTION: SHH 0x10ff42e0
 	s_Processing = false;
 }
 
-
+// Sorts report entries by id, or by group name when they have no id.
 static int L_CompareEntry(TParticleGroupAssetTrack::TEntryGroup* const* p1, TParticleGroupAssetTrack::TEntryGroup* const* p2) // FUNCTION: SHH 0x10ff5230 static L_CompareEntry
 {
 	if ((*p1)->m_id.Length())
@@ -1453,7 +1453,7 @@ static int L_CompareEntry(TParticleGroupAssetTrack::TEntryGroup* const* p1, TPar
 	return StrCmp(*(*p1)->m_group, *(*p2)->m_group);
 }
 
-
+// Logs all recorded particle groups with their templates, deletes the records and ends all recording.
 void TParticleGroupAssetTrack::OutputAll() // FUNCTION: SHH 0x10ff4730
 {
 	s_done = true;

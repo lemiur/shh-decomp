@@ -17,8 +17,8 @@ const float s_DefaultVolumeMax = 0.0f;
 }
 
 
-
-
+// Starts with the pitch and volume unchanged (0 semitones, 0 decibels), no random variation and a linear volume
+// scalar of 1.
 StdAudio::StdAudioPitchGain::StdAudioPitchGain() // FUNCTION: SHH 0x10c49e00
 {
 	m_fPitch = s_DefaultPitch;
@@ -53,11 +53,11 @@ StdAudio::StdAudioPitchGain::StdAudioPitchGain() // FUNCTION: SHH 0x10c49e00
 
 
 }
-
+// Nothing to release beyond the members.
 StdAudio::StdAudioPitchGain::~StdAudioPitchGain() // FUNCTION: SHH 0x10c49fe0
 {
 }
-
+// Reads the control plugs and works out pitch and volume at the start and end of the next block.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::PollControlPatches() // FUNCTION: SHH 0x10c4a050
 {
 	float fOriginalPitch = m_fPitch;
@@ -91,12 +91,12 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::PollControlPatches() // FUNCTION
 
 
 
-
+// Returns the linear volume factor that is applied on top of the volume in decibels.
 float StdAudio::StdAudioPitchGain::GetVolumeScalar() // FUNCTION: SHH 0x10c4a2f0
 {
 	return m_fVolumeScalar;
 }
-
+// Sets the linear volume factor that is applied on top of the decibel volume; 0 is silent, 1 is unchanged.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::SetVolumeScalar(float fScalar) // FUNCTION: SHH 0x10c4a310
 {
 	m_fVolumeScalar = fScalar;
@@ -105,7 +105,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::SetVolumeScalar(float fScalar) /
 
 
 }
-
+// Picks new random offsets for pitch and volume from their variation ranges, and clears the last signal.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::Reset() // FUNCTION: SHH 0x10c4a330
 {
 	m_fRandomPitchMod = StdAudioMath::RandomFloat(m_fPitchMin, m_fPitchMax);
@@ -118,7 +118,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::Reset() // FUNCTION: SHH 0x10c4a
 
 
 }
-
+// Caches the control patches and registers as reader of the input patch. Fails without an input patch.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::Attach() // FUNCTION: SHH 0x10c4a3c0
 {
 	m_ppfPitch = CacheInputPatch<StdAudioPatchFloat>("Pitch");
@@ -143,7 +143,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::Attach() // FUNCTION: SHH 0x10c4
 
 
 }
-
+// Forgets the input patch and all control patches and detaches the pipe.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::Detach() // FUNCTION: SHH 0x10c4a550
 {
 	if (m_ppfInput)
@@ -158,7 +158,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::Detach() // FUNCTION: SHH 0x10c4
 	return StdAudioPipe::Detach();
 
 }
-
+// Asks for seven eighths of a standard block of output for every channel.
 unsigned int StdAudio::StdAudioPitchGain::CalculateRequestedOutputSamples(const double& timeToWork) // FUNCTION: SHH 0x10c4a5e0
 {
 	unsigned int nOutputSamples = DetermineFramesToProcess(timeToWork) * m_MinorType.m_NumChannels * 7 / 8;
@@ -171,7 +171,7 @@ unsigned int StdAudio::StdAudioPitchGain::CalculateRequestedOutputSamples(const 
 
 
 }
-
+// Returns the input needed at the average pitch and sets the ramps. Only mono sound can change its pitch.
 unsigned int StdAudio::StdAudioPitchGain::CalculateRequestedInputSamples(unsigned int nActualOutputSamples) // FUNCTION: SHH 0x10c4a620
 {
 	if (m_fVolumeStart != m_fVolumeEnd)
@@ -217,7 +217,7 @@ unsigned int StdAudio::StdAudioPitchGain::CalculateRequestedInputSamples(unsigne
 
 }
 
-
+// Adds mono sound to the output while volume or pitch ramps. Picks the nearest earlier input sample.
 void StdAudio::StdAudioPitchGain::RenderMonoToMonoVariableVolumePitch(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c4a770
 {
 	float fInputPatchOffset;
@@ -267,8 +267,8 @@ void StdAudio::StdAudioPitchGain::RenderMonoToMonoVariableVolumePitch(unsigned i
 
 
 
-
-
+// Picks the cheapest way to render mono sound for the current settings: ramping, silent, unchanged, volume
+// only, or fixed volume and pitch.
 void StdAudio::StdAudioPitchGain::RenderMonoToMono(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c4a910
 {
 	if (m_fVolumeAccel != 0.0 || m_fPitchAccel != 0.0)
@@ -306,7 +306,7 @@ void StdAudio::StdAudioPitchGain::RenderMonoToMonoNoPitch(unsigned int& nActualI
 	}
 }
 
-
+// Uses up the input without writing any output, for a volume of 0.
 void StdAudio::StdAudioPitchGain::RenderMonoToMonoSilence(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c4aad0
 {
 	nActualOutputSamples -= nActualInputSamples;
@@ -314,7 +314,7 @@ void StdAudio::StdAudioPitchGain::RenderMonoToMonoSilence(unsigned int& nActualI
 	nActualInputSamples = 0;
 	--nActualInputSamples;
 }
-
+// Copies the input to the output, for a pitch and volume that are both unchanged.
 void StdAudio::StdAudioPitchGain::RenderMonoToMonoNoPitchNoVolume(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c4ab10
 {
 	nActualOutputSamples -= nActualInputSamples;
@@ -325,7 +325,7 @@ void StdAudio::StdAudioPitchGain::RenderMonoToMonoNoPitchNoVolume(unsigned int& 
 	}
 }
 
-
+// Resamples mono sound at a constant pitch and volume. Picks the nearest earlier input sample.
 void StdAudio::StdAudioPitchGain::RenderMonoToMonoFixedVolumePitch(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c4ab70
 {
 	float fActualOutputSamples;
@@ -389,8 +389,8 @@ void StdAudio::StdAudioPitchGain::RenderMonoToMonoFixedVolumePitch(unsigned int&
 
 
 
-
-
+// Renders a block of sound. Mono input can change in volume and pitch; for input with more channels only the
+// volume is applied.
 void StdAudio::StdAudioPitchGain::Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c4ae20
 {
 	if (m_MinorType.m_NumChannels == 1)
@@ -436,7 +436,7 @@ void StdAudio::StdAudioPitchGain::Render(unsigned int& nActualInputSamples, floa
 
 
 
-
+// Creates the input patch and the control patches for pitch, volume and the limits of their random variation.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::CreatePatches() // FUNCTION: SHH 0x10c4af80
 {
 	SA_ERROR error = StdAudioPipe::CreatePatches();
@@ -469,7 +469,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::CreatePatches() // FUNCTION: SHH
 	return SA_ERROR_OK;
 
 }
-
+// Picks new random pitch and volume offsets whenever the sound starts.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c4b170
 {
 	switch (pCurrentEvent->m_EventType)
@@ -483,7 +483,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::ProcessEvent(StdAudio::StdAudioE
 
 
 }
-
+// Adds control plugs for pitch, volume and the limits of their random variation to the usual plugs.
 StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::CreatePlugs() // FUNCTION: SHH 0x10c4b1b0
 {
 	SA_ERROR error = StdAudioPipe::CreatePlugs();
@@ -511,7 +511,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioPitchGain::CreatePlugs() // FUNCTION: SHH 0
 
 
 }
-
+// Returns the pitch, volume or variation limit behind the named plug, or 0 for an unknown name.
 float StdAudio::StdAudioPitchGain::GetPlugControlVariable(StdAudio::StdAudioString plugName) const // FUNCTION: SHH 0x10c4b340
 {
 	if (plugName == "Pitch")
@@ -529,7 +529,7 @@ float StdAudio::StdAudioPitchGain::GetPlugControlVariable(StdAudio::StdAudioStri
 	return StdAudioProcess::GetPlugControlVariable(plugName);
 
 }
-
+// Sets the pitch, volume or variation limit behind the named plug; an unknown name is only reported.
 void StdAudio::StdAudioPitchGain::SetPlugControlVariable(StdAudio::StdAudioString plugName, float fValue) // FUNCTION: SHH 0x10c4b520
 {
 	if (plugName == "Pitch")
@@ -547,7 +547,7 @@ void StdAudio::StdAudioPitchGain::SetPlugControlVariable(StdAudio::StdAudioStrin
 	else
 		StdAudioProcess::SetPlugControlVariable(plugName, fValue);
 }
-
+// Serializes the pitch and volume settings. Also overwrites the linear volume scalar with the decibel volume.
 void StdAudio::StdAudioPitchGain::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c4b670 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
@@ -560,8 +560,8 @@ void StdAudio::StdAudioPitchGain::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 	m_fVolumeScalar = m_fVolume;
 }
 
-
-
+// Serializes pitch, volume and their variation limits. Text output leaves out the settings that still have
+// their default of 0.
 void StdAudio::StdAudioPitchGain::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c4b720 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
@@ -582,7 +582,7 @@ void StdAudio::StdAudioPitchGain::SerializeProperties(TXMLPropertyFormatter& f) 
 
 
 
-
+// Loads pitch, volume and their variation limits from six packed floats. Returns the number of bytes read.
 long StdAudio::StdAudioPitchGain::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c4b8f0
 {
 	const float* pValues = reinterpret_cast<const float*>(pProperties);
@@ -595,7 +595,7 @@ long StdAudio::StdAudioPitchGain::SetProperties(const char* pProperties) // FUNC
 	return 6 * sizeof(float);
 
 }
-
+// Writes the six settings as packed floats, byte-swapped if asked, and returns the number of bytes written.
 long StdAudio::StdAudioPitchGain::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c4b960
 {
 	float* pValues = reinterpret_cast<float*>(pProperties);

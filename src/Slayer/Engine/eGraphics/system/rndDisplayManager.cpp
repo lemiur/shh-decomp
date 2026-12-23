@@ -55,7 +55,7 @@ TRndVShader* TRndDisplayManager::s_pVSRestoreHiZAndStencil = 0; TRndTexture* TRn
 
 
 
-
+// Starts without any buffers or shaders, with a black clear color and all debug modes off.
 TRndDisplayManager::TRndDisplayManager() // FUNCTION: SHH 0x1114bfe0
 {
 	m_ClearColor = TColor(0, 0, 0, 0);
@@ -78,7 +78,7 @@ TRndDisplayManager::TRndDisplayManager() // FUNCTION: SHH 0x1114bfe0
 	}
 }
 
-
+// Drops the pointers to the render target group, blur shader and quarter size buffer without freeing them.
 TRndDisplayManager::~TRndDisplayManager() // FUNCTION: SHH 0x1114c0b0
 {
 	s_pRenderTargetGroup = 0;
@@ -86,7 +86,7 @@ TRndDisplayManager::~TRndDisplayManager() // FUNCTION: SHH 0x1114c0b0
 	s_pQtrResBackbuffer = 0;
 }
 
-
+// Sets the aspect ratio of the 2D camera to 1 and that of the screen effects camera to the screen's.
 void TRndDisplayManager::InitDefaultCameras() // FUNCTION: SHH 0x1114c0e0
 {
 	float screenWidth, screenHeight;
@@ -102,8 +102,8 @@ void TRndDisplayManager::InitDefaultCameras() // FUNCTION: SHH 0x1114c0e0
 
 
 
-
-
+// Loads the built-in textures that are used where no real one is available: a flat normal map, a black cube
+// map, plain black and white, and the water debug texture.
 void TRndDisplayManager::CreateDebugTextures() // FUNCTION: SHH 0x1114c130
 {
 	Mem_PushCategory("debug texture", MEMORYGROUP_RENDERER_SYSTEM);
@@ -124,7 +124,7 @@ void TRndDisplayManager::CreateDebugTextures() // FUNCTION: SHH 0x1114c130
 	ASSERTMSG(m_pWaterDebugTexture.GetPtr(), TString("Could not locate 'waterdebug' texture (not even missing texture)"));
 	Mem_PopCategory("debug texture");
 }
-
+// Gives back the textures that CreateDebugTextures() loaded.
 void TRndDisplayManager::DeleteDebugTextures() // FUNCTION: SHH 0x1114c6e0
 {
 	if (TResourceManager::s_bUseResourceManager)
@@ -144,7 +144,7 @@ void TRndDisplayManager::DeleteDebugTextures() // FUNCTION: SHH 0x1114c6e0
 		m_pWaterDebugTexture.Free(false);
 	}
 }
-
+// Loads the 8-tap blur shader that RenderPoissonBands() uses.
 void TRndDisplayManager::LoadShaders() // FUNCTION: SHH 0x1114c7e0
 {
 	s_pBlurShader = TRndShaderLib::GetPShaderByName("BFX_CinemaFilters", "PS_Blur8Tap");
@@ -157,7 +157,7 @@ void TRndDisplayManager::LoadShaders() // FUNCTION: SHH 0x1114c7e0
 
 }
 
-
+// Releases the blur shader.
 void TRndDisplayManager::UnloadShaders() // FUNCTION: SHH 0x1114c800
 {
 	TRndShaderLib::ReleasePShader(s_pBlurShader);
@@ -173,7 +173,7 @@ void TRndDisplayManager::UnloadShaders() // FUNCTION: SHH 0x1114c800
 
 }
 
-
+// Does nothing; the display manager reserves no shared render targets.
 void TRndDisplayManager::PreAllocateTextures() // FUNCTION: SHH 0x1114c820
 {
 
@@ -193,7 +193,7 @@ void TRndDisplayManager::PreAllocateTextures() // FUNCTION: SHH 0x1114c820
 
 }
 
-
+// Frees the shared render target group, if there is one. PreAllocateTextures() does not create any.
 void TRndDisplayManager::DeallocateTextures() // FUNCTION: SHH 0x1114c830
 {
 	if (s_pRenderTargetGroup)
@@ -203,7 +203,7 @@ void TRndDisplayManager::DeallocateTextures() // FUNCTION: SHH 0x1114c830
 	}
 }
 
-
+// Drops a pending request for the blurred back buffer, because both threads share one slot here.
 void TRndDisplayManager::SynchronizeForMultithreading() // FUNCTION: SHH 0x1114c890
 {
 	// The PC renderer uses one slot for the game and render thread.
@@ -213,7 +213,7 @@ void TRndDisplayManager::SynchronizeForMultithreading() // FUNCTION: SHH 0x1114c
 
 }
 
-
+// Creates the half size texture that receives a blurred copy of the back buffer.
 void TRndDisplayManager::CreateBlurredBackBufferBands() // FUNCTION: SHH 0x1114c8b0
 {
 	unsigned int rtWidth = GetBackBufferRenderTarget()->Width();
@@ -251,7 +251,7 @@ void TRndDisplayManager::CreateBlurredBackBufferBands() // FUNCTION: SHH 0x1114c
 
 
 
-
+// Frees the blurred copies of the back buffer. They must exist when this is called.
 void TRndDisplayManager::DeleteBlurredBackBufferBands() // FUNCTION: SHH 0x1114ca30
 {
 	for (unsigned int band = 0; band < RND_MAX_BLURRED_BACKBUFFER_BANDS; ++band)
@@ -269,8 +269,8 @@ void TRndDisplayManager::DeleteBlurredBackBufferBands() // FUNCTION: SHH 0x1114c
 
 
 
-
-
+// Fills each target with a blurred copy of the one before it; the first one blurs the input texture. The blur
+// averages 8 samples that are scattered over a disc of about two pixels in radius.
 void TRndDisplayManager::RenderPoissonBands(TRndTexture* pInitialSamplingTexture, TRndTexture** ppBandRenderTargets, unsigned int numBands) // FUNCTION: SHH 0x1114caf0
 {
 	static const TVector2 poissonConstants[8] =
@@ -354,8 +354,8 @@ void TRndDisplayManager::RenderPoissonBands(TRndTexture* pInitialSamplingTexture
 	TRndProfile::EndGPUSample();
 }
 
-
-
+// Updates the blurred copy of the back buffer, at most once per rendered frame and only if someone has asked
+// for it with RequestBlurredBackBufferBands().
 void TRndDisplayManager::RenderBlurredBackBufferBands() // FUNCTION: SHH 0x1114cfd0
 {
 	if (s_bBlurredBandsDirty && s_bRequestedBlurredBackBufferBands[0])
@@ -383,7 +383,7 @@ void TRndDisplayManager::RenderBlurredBackBufferBands() // FUNCTION: SHH 0x1114c
 
 }
 
-
+// Does nothing.
 void TRndDisplayManager::GenerateDepthContrastMask() // FUNCTION: SHH 0x1114d020
 {
 
@@ -538,8 +538,8 @@ bool TRndDisplayManager::BeginRendering() // FUNCTION: SHH 0x1114d030
 
 }
 
-
-
+// Renders and shows one complete frame: queues the default 2D and screen effect cameras for the scene lists
+// that this thread owns, renders all lists, and presents the result.
 void TRndDisplayManager::Present() // FUNCTION: SHH 0x1114d280
 {
 	TCriticalSection::StdCriticalSection((STD_CRITSEC_CATEGORY)0x16).Enter();
@@ -588,8 +588,8 @@ void TRndDisplayManager::Present() // FUNCTION: SHH 0x1114d280
 
 
 
-
-
+// Writes a 32-bit image to disk as an uncompressed TGA file, top row first. The extension of the name is
+// replaced by TGA. Returns false if the file cannot be opened.
 bool TRndDisplayManager::SaveTGAToFile(unsigned char* pImage, unsigned int width, unsigned int height, const TFileName& name) // FUNCTION: SHH 0x1114d3e0
 {
 	struct TGA_HEADER
@@ -658,7 +658,7 @@ bool TRndDisplayManager::SaveTGAToFile(unsigned char* pImage, unsigned int width
 
 
 
-
+// Saves the current back buffer as a TGA file. Returns false if the file cannot be opened.
 bool TRndDisplayManager::CaptureScreen(const TFileName& fn) // FUNCTION: SHH 0x1114d5d0
 {
 
@@ -681,9 +681,9 @@ bool TRndDisplayManager::CaptureScreen(const TFileName& fn) // FUNCTION: SHH 0x1
 
 
 
-
-
-
+// Saves a screenshot that is `multiples` times as wide and high as the screen. It renders the scene once per
+// tile, with the first camera's viewport shifted each time, and joins the tiles. HDR and color control are
+// switched off meanwhile.
 bool TRndDisplayManager::CaptureScreenHighResolution(const TFileName& name, unsigned int multiples) // FUNCTION: SHH 0x1114d6e0
 {
 	bool cc = !DebugRenderModeEnabled(RND_DEBUGMODE_NOCOLORCONTROL);
@@ -778,7 +778,7 @@ bool TRndDisplayManager::CaptureScreenHighResolution(const TFileName& name, unsi
 
 
 
-
+// Returns how many bytes GetFrameBuffer() writes: 4 per pixel of the back buffer.
 unsigned int TRndDisplayManager::GetFrameDataSize() // FUNCTION: SHH 0x1114db70
 {
 	ASSERT(m_pDefaultBackBuffer);
@@ -792,7 +792,7 @@ unsigned int TRndDisplayManager::GetFrameDataSize() // FUNCTION: SHH 0x1114db70
 
 
 
-
+// Copies the back buffer into pData, which must have room for GetFrameDataSize() bytes.
 void TRndDisplayManager::GetFrameBuffer(unsigned char* pData) // FUNCTION: SHH 0x1114dc10
 {
 	ASSERT(m_pDefaultBackBuffer);
@@ -801,12 +801,12 @@ void TRndDisplayManager::GetFrameBuffer(unsigned char* pData) // FUNCTION: SHH 0
 }
 
 
-
+// Turns the use of lightmaps on or off. Loading a world sets the same switch from the world file.
 void TRndDisplayManager::SetLightmappingEnabled(bool enabled) // FUNCTION: SHH 0x1114dca0
 {
 	s_useLightmaps = enabled;
 }
-
+// Does nothing; the display manager keeps no data per map.
 void TRndDisplayManager::OnMapUnload() // FUNCTION: SHH 0x1114dcb0
 {
 }

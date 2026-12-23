@@ -31,12 +31,12 @@
 
 
 
-
+// Creates the action that takes the target set by a script.
 TAIActionTargetScripted::TAIActionTargetScripted() // FUNCTION: SHH 0x106825c0
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionTargetScripted::~TAIActionTargetScripted() // FUNCTION: SHH 0x106825e0
 {
 
@@ -49,7 +49,7 @@ TAIActionTargetScripted::~TAIActionTargetScripted() // FUNCTION: SHH 0x106825e0
 
 
 
-
+// Allows the action if a script has set a target for this AI and that target is not dead.
 bool TAIActionTargetScripted::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10682600
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -67,8 +67,8 @@ bool TAIActionTargetScripted::ValidateContextPreconditions(TAI* pAI, TAIWorldSta
 
 
 
-
-
+// Makes the object chosen by the script the AI's target. If the AI does not know the object yet, it is added to
+// its memory first.
 void TAIActionTargetScripted::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x10682670
 {
 	if (!pAI)
@@ -121,7 +121,7 @@ void TAIActionTargetScripted::ActivateAction(TAI* pAI, TAIWorldState& worldState
 
 
 
-
+// Makes the object the AI's target, either as a character or as a plain object, at its real current position.
 void TAIActionTargetScripted::TargetObject(TAI* pAI, TAIWMFact* pFact) // FUNCTION: SHH 0x10682840
 {
 	if (!pAI)
@@ -160,7 +160,7 @@ void TAIActionTargetScripted::TargetObject(TAI* pAI, TAIWMFact* pFact) // FUNCTI
 
 
 
-
+// Keeps the target while the script's choice stands and is not dead.
 bool TAIActionTargetScripted::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106829a0
 {
 

@@ -25,8 +25,8 @@
 
 
 
-
-
+// Computes CRC-32 checksums of strings with a lookup table, and keeps that table valid when the level heap is
+// reset.
 struct TCrc32 : public TStdContainerManaged /* +0x0 */ {
 private:
 	unsigned int* crcTable; /* +0x008 */
@@ -34,10 +34,10 @@ private:
 public:
 
 
-
+	// Starts without a lookup table; the first checksum creates it.
 	TCrc32() { crcTable = 0; crcTable_Persistent = 0; } // FUNCTION: SHH 0x10097d40
 	virtual ~TCrc32() { DeinitTable(); } // FUNCTION: SHH 0x10099a90
-
+	// Returns the CRC-32 of a string, continued from crcAccum; creates the lookup table if needed.
 	unsigned int generateCrcForString(char* string, unsigned int crcAccum) // FUNCTION: SHH 0x100a7f00
 	{
 		register unsigned int i;
@@ -52,12 +52,12 @@ public:
 
 		return crcAccum;
 	}
-
+	// Remembers the current lookup table as the one to return to after a heap reset.
 	virtual void OnHeapSwitch() // FUNCTION: SHH 0x10097d60
 	{
 		crcTable_Persistent = crcTable;
 	}
-
+	// Frees a lookup table made in the level heap and goes back to the remembered one.
 	virtual void OnHeapReset() // FUNCTION: SHH 0x10097d70
 	{
 		if (Mem_IsInLevelHeap() && !Mem_DataIsInGlobalHeap(crcTable))
@@ -69,7 +69,7 @@ public:
 
 		crcTable = crcTable_Persistent;
 	}
-
+// InitTable() fills the lookup table for the 256 byte values, unless it already exists.
 protected:
 	void InitTable() // FUNCTION: SHH 0x100a7860
 	{
@@ -93,7 +93,7 @@ protected:
 			crcTable[i] = crcAccum;
 		}
 	}
-
+	// Lets go of the lookup table; its memory is freed only when it is not in the global heap.
 	void DeinitTable() // FUNCTION: SHH 0x10097de0
 	{
 		if (crcTable)
@@ -115,8 +115,8 @@ protected:
 
 
 
-
-
+// Stores each different path once and gives it a short index. A file name keeps only that index for its folder.
+// A table sorted by checksum finds the index of a path quickly.
 struct TCrcPathList : public TCrc32 /* +0x0 */ {
 	struct _searchListStruct {
 		unsigned int sum; /* +0x000 */
@@ -144,7 +144,7 @@ public:
 
 
 
-
+	// Starts empty; the first path that is added allocates the tables.
 	TCrcPathList() { Constructor(); } // FUNCTION: SHH 0x10099b60
 	void Constructor() // FUNCTION: SHH 0x10097e30
 	{
@@ -156,7 +156,7 @@ public:
 		pathMemSaved = 0;
 		sortTable_Persistent = 0;
 	}
-
+	// Ends the heap callbacks and frees the paths and tables that are not in the global heap.
 	virtual ~TCrcPathList() // FUNCTION: SHH 0x10099ba0
 	{
 		Managed_UnRegister();

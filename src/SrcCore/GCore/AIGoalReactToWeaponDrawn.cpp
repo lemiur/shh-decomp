@@ -32,12 +32,12 @@
 
 
 
-
+// Starts with the plain goal defaults.
 TAIGoalReactToWeaponDrawn::TAIGoalReactToWeaponDrawn() // FUNCTION: SHH 0x10689890
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalReactToWeaponDrawn::~TAIGoalReactToWeaponDrawn() // FUNCTION: SHH 0x106898b0
 {
 
@@ -49,8 +49,8 @@ TAIGoalReactToWeaponDrawn::~TAIGoalReactToWeaponDrawn() // FUNCTION: SHH 0x10689
 
 
 
-
-
+// Relevant for half a second after the AI has noticed that its target drew a weapon, as long as the AI's own
+// weapon has a clear view of the target.
 void TAIGoalReactToWeaponDrawn::CalculateGoalRelevance() // FUNCTION: SHH 0x106898d0
 {
 
@@ -96,7 +96,7 @@ void TAIGoalReactToWeaponDrawn::CalculateGoalRelevance() // FUNCTION: SHH 0x1068
 
 
 
-
+// The goal is reached when the AI has reacted to the drawn weapon.
 void TAIGoalReactToWeaponDrawn::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10689a90
 {
 	TAI* pAI = m_pAI;

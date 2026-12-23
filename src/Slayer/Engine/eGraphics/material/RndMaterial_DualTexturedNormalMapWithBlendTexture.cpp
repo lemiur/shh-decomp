@@ -17,8 +17,8 @@
 
 
 
-
-
+// Starts with white color multipliers and the normal map at full strength. The specular power is only set by
+// loading.
 TRndMaterial_DualTexturedNormalMapWithBlendTexture::TRndMaterial_DualTexturedNormalMapWithBlendTexture() // FUNCTION: SHH 0x1108f510
 {
 	m_type = RND_MATERIAL_DUALTEXTUREDNORMALMAPWITHBLENDTEXTURE;
@@ -33,14 +33,14 @@ TRndMaterial_DualTexturedNormalMapWithBlendTexture::TRndMaterial_DualTexturedNor
 
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_DualTexturedNormalMapWithBlendTexture::~TRndMaterial_DualTexturedNormalMapWithBlendTexture() // FUNCTION: SHH 0x1108f670
 {
 }
 
 
 
-
+// Loads the "M_DTNMWBT" shader variants on the first call; later calls only add a reference.
 void TRndMaterial_DualTexturedNormalMapWithBlendTexture::LoadShaders() // FUNCTION: SHH 0x1108f690
 {
 	LoadMaterialShaders("M_DTNMWBT");
@@ -48,14 +48,14 @@ void TRndMaterial_DualTexturedNormalMapWithBlendTexture::LoadShaders() // FUNCTI
 
 
 
-
+// Drops one reference to the blend texture shaders and releases them with the last one.
 void TRndMaterial_DualTexturedNormalMapWithBlendTexture::UnloadShaders() // FUNCTION: SHH 0x11090240
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common settings, the two color multipliers, the normal map strength, the parallax scale and the
+// specular power. The blend texture has no settings of its own.
 void TRndMaterial_DualTexturedNormalMapWithBlendTexture::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x11090440
 {
 
@@ -76,7 +76,7 @@ void TRndMaterial_DualTexturedNormalMapWithBlendTexture::LoadFromArchive(TArchiv
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Makes this the active material; the normal pass binds the blend texture to slot 4, after the other four maps.
 void TRndMaterial_DualTexturedNormalMapWithBlendTexture::Enable() // FUNCTION: SHH 0x110905e0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -141,7 +141,7 @@ void TRndMaterial_DualTexturedNormalMapWithBlendTexture::Enable() // FUNCTION: S
 
 
 
-
+// Sets the object's opaque and depth pre-pass flags to suit this material.
 void TRndMaterial_DualTexturedNormalMapWithBlendTexture::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11090a60
 {
 	AttachCommonToRenderable(pRenderable);
@@ -149,12 +149,12 @@ void TRndMaterial_DualTexturedNormalMapWithBlendTexture::AttachToRenderable(TRnd
 
 
 
-
+// Does nothing; the object keeps the flags from AttachToRenderable().
 void TRndMaterial_DualTexturedNormalMapWithBlendTexture::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11090a80
 {
 }
 
-
+// Applies the object's ambient light, tint, UV and texture hints and returns the light counts to use.
 inline void TRndMaterial_DualTexturedNormalMapWithBlendTexture::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x11091290
 {
 #include "RndVisualHintProcess.hpp"
@@ -162,8 +162,8 @@ inline void TRndMaterial_DualTexturedNormalMapWithBlendTexture::ProcessVisualHin
 
 
 
-
-
+// Draws an object with two diffuse layers and their blend texture in the current render pass. Visual hints and
+// the lightmap are only applied in the normal pass.
 void TRndMaterial_DualTexturedNormalMapWithBlendTexture::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11090a90
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

@@ -19,7 +19,7 @@ enum lensType
 	ltGlow = 1,
 	ltReflection = 2
 };
-
+// Look of one glow in a lens flare: size, aspect ratio, angle, texture frame, tint and alpha.
 struct TLens_GlowElement
 {
 	float m_fSize;
@@ -48,7 +48,7 @@ struct TLens_GlowElement
 
 
 
-
+	// Starts as a white, opaque glow of size 1 with no rotation.
 	TLens_GlowElement() // FUNCTION: SHH 0x10735950
 		: m_fSize(1.0f), m_fAspect(1.0f), m_fAngle(0.0f), m_nFrame(0), m_fAlpha(1.0f)
 	{
@@ -58,7 +58,7 @@ struct TLens_GlowElement
 	virtual void Prop_Serialize(TPropertySystem* pPropertySystem); // ilensflare.cpp:28
 	bool Serialize(TArchive& aArchive, TString& strError); // ilensflare.cpp:38
 };
-
+// One reflection of a lens flare: a glow plus its position along the line through the screen centre.
 struct TLens_ReflectElement : public TLens_GlowElement
 {
 	float m_fPosition;
@@ -68,7 +68,7 @@ struct TLens_ReflectElement : public TLens_GlowElement
 
 
 	TLens_ReflectElement() : m_fPosition(0.5f) {}
-
+	// Marks this element as a reflection rather than a plain glow.
 	virtual lensType GetType() { return ltReflection; } // FUNCTION: SHH 0x10734ed0
 	virtual void Prop_Serialize(TPropertySystem* pPropertySystem); // ilensflare.cpp:62
 	bool Serialize(TArchive& aArchive, TString& strError); // ilensflare.cpp:68
@@ -77,7 +77,7 @@ struct TLens_ReflectElement : public TLens_GlowElement
 
 TArchive& operator<<(TArchive& aArchive, TLens_GlowElement& aElement);
 TArchive& operator<<(TArchive& aArchive, TLens_ReflectElement& aElement);
-
+// Settings that decide when a lens flare fades, is hidden or washes out the screen.
 struct TLensFlare_RenderOpts : public TPropertyGroupInterface
 {
 	float m_fFadeInTimeInv;
@@ -115,9 +115,9 @@ struct TLensFlare_RenderOpts : public TPropertyGroupInterface
 
 
 
-
-
-
+	// Starts with fades of 0.1 seconds in and 0.25 seconds out, a 2.5% screen edge fade and a 30 degree washout
+	// angle. The distance fade is off, and so are all options: the fade by viewing angle, from 65 to 90
+	// degrees, has no effect until its option is switched on.
 	TLensFlare_RenderOpts() // FUNCTION: SHH 0x10733a00
 		: m_fVisibilityTestTime(0.3333f), m_fFadeInTime(0.1f), m_fFadeOutTime(0.25f),
 		  m_fViewFadeAngleBegin(65.0f), m_fViewFadeAngleEnd(90.0f), m_fEdgeFadeDistance(2.5f),
@@ -129,7 +129,7 @@ struct TLensFlare_RenderOpts : public TPropertyGroupInterface
 	virtual void Init(); // ilensflare.cpp:119
 	virtual void Prop_Serialize(TPropertySystem* pPropertySystem); // ilensflare.cpp:133
 };
-
+// The glows of a lens flare, which share one texture.
 struct TLensGlow : public TPropertyGroupInterface
 {
 	TString m_strGlowTxr;
@@ -139,14 +139,14 @@ struct TLensGlow : public TPropertyGroupInterface
 	TLensGlow() : m_fPullDistance(0.0f), m_fFadeDistance(0.0f) {} // FUNCTION: SHH 0x10733b60
 	virtual void Prop_Serialize(TPropertySystem* pPropertySystem); // ilensflare.cpp:87
 };
-
+// The reflections of a lens flare, which share one texture.
 struct TLensReflect : public TPropertyGroupInterface
 {
 	TString m_strReflectionsTxr;
 	TArray<TLens_ReflectElement> m_dReflectElements;
 	virtual void Prop_Serialize(TPropertySystem* pPropertySystem); // ilensflare.cpp:104
 };
-
+// A lens flare: glows at the light and reflections across the screen, faded by what the camera sees.
 struct TLensFlare : public TPropertyGroupInterface
 {
 	enum EState
@@ -217,7 +217,7 @@ struct TLensFlare : public TPropertyGroupInterface
 	static void ResourceFree(void* pData); // ilensflare.cpp:1107
 	static void Setup(); // ilensflare.cpp:1112
 };
-
+// Level object that places a lens flare in the world.
 struct ILensFlare : public IEntity
 {
 

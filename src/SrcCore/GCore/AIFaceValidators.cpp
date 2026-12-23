@@ -34,7 +34,7 @@
 
 
 
-
+// Returns true if the AI is standing on this nav mesh face.
 bool TAIFaceValidator_MustBeOnPoly::Validate(TAI* pAI, TNMFaceLocater faceLocator) // FUNCTION: SHH 0x105e3ad0
 {
 	if (!faceLocator.IsValid())
@@ -54,8 +54,8 @@ bool TAIFaceValidator_MustBeOnPoly::Validate(TAI* pAI, TNMFaceLocater faceLocato
 
 
 
-
-
+// Returns true if the face is enabled and nothing blocks it. Characters, blockers lighter than fMinMass and
+// interactive objects that this AI can use do not count. The AI's own face can be accepted without a test.
 bool TAIFaceValidator_NotBlocked::ValidateSimple(TAI* pAI, const TNMFaceLocater& sharedFace, float fMinMass, bool bAllowIfCurrentFace) // FUNCTION: SHH 0x105e3b50
 {
 	unsigned int iBlocker = 0;
@@ -124,8 +124,8 @@ bool TAIFaceValidator_NotBlocked::ValidateSimple(TAI* pAI, const TNMFaceLocater&
 	return true;
 }
 
-
-
+// Like ValidateSimple(), but a blocked face still passes if a trace of radius fRadius from vFrom to vTo,
+// slightly above the ground, hits nothing but the AI itself. Interactive objects it can use are ignored.
 bool TAIFaceValidator_NotBlocked::ValidateWithCollision(TAI* pAI, const TVector& vFrom, const TVector& vTo, const TNMFaceLocater& sharedFace, float fRadius, float fMinMass, bool bAllowIfCurrentFace) // FUNCTION: SHH 0x105e3cb0
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
@@ -182,7 +182,7 @@ bool TAIFaceValidator_NotBlocked::ValidateWithCollision(TAI* pAI, const TVector&
 	return true;
 }
 
-
+// Returns true if the face exists and is not disabled, or if it is the AI's own face and that is allowed.
 bool TAIFaceValidator_NotDisabled::Validate(TAI* pAI, const TNMFaceLocater& face, bool bAllowIfCurrentFace) // FUNCTION: SHH 0x105e4360
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
@@ -215,9 +215,9 @@ bool TAIFaceValidator_NotDisabled::Validate(TAI* pAI, const TNMFaceLocater& face
 
 
 
-
-
-
+// Returns false, with a cost multiplier of 100, if the path from vFrom to vTo passes within 120 units of the
+// enemy. A path that leads away from the enemy is safe but costs double. With the enemy already within 120
+// units, everything is safe.
 bool TAIFaceValidator_Safe::Validate(TAI* pAI, const TVector& vFrom, const TVector& vTo, float& fPenaltyCostMultiplier) // FUNCTION: SHH 0x105e43e0
 {
 
@@ -278,9 +278,9 @@ bool TAIFaceValidator_Safe::Validate(TAI* pAI, const TVector& vFrom, const TVect
 
 
 
-
-
-
+// Returns false if the face may not be crossed in a straight line: no navigation, no straight paths, character
+// class not allowed, disabled, or too far above or below. If the AI already stands on such a face, that
+// restriction is waived. The class test of its own face is off by one compared with that of the target face.
 bool TAIFaceValidator_ValidForStraightPathing::Validate(TAI* pAI, const TNMFaceLocater& face, const TVector& vStart, const TVector& vEnd) // FUNCTION: SHH 0x105e45c0
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
@@ -335,8 +335,8 @@ bool TAIFaceValidator_ValidForStraightPathing::Validate(TAI* pAI, const TNMFaceL
 
 
 
-
-
+// Returns false if the face is disabled, closed to navigation or closed to the AI's character class. The last
+// two are waived if the AI already stands on such a face. bIgnoreDisabled is not used.
 bool TAIFaceValidator_ValidForPathing::Validate(TAI* pAI, const TNMFaceLocater& face, bool bIgnoreDisabled) // FUNCTION: SHH 0x105e48e0
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();

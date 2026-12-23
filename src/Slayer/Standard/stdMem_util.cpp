@@ -47,7 +47,7 @@ static bool s_bTrackSystemMemory;
 
 
 
-
+// Starts without any nodes; Init() creates the first block of them.
 inline TSystemMemoryTracker::TSystemMemoryTracker()
 {
 	m_initialized = false;
@@ -78,7 +78,7 @@ inline void TSystemMemoryTracker::Init() // FUNCTION: SHH 0x100fc0d0
 	CreateFreeBlocks();
 }
 
-
+// Calls cbfn, or else cbfn_extended, for each tracked allocation in a range of refinement categories.
 inline void TSystemMemoryTracker::Query(short minIndex, short maxIndex, bool (*cbfn)(int, short, short), bool (*cbfn_extended)(int, short, short, const char*, int)) // FUNCTION: SHH 0x100fc250
 {
 	for (int i = 0; i < m_nNodeAllocatedLists; i++)
@@ -230,7 +230,7 @@ static TSystemMemoryTracker gExtendedSystemMemory;
 
 
 
-
+// Turns the tracking of system memory on or off. Turning it on also initializes the tracker.
 void StdSystemMemTracker::Enable(bool enable) // FUNCTION: SHH 0x100fbc40
 {
 	s_bTrackSystemMemory = enable;
@@ -240,27 +240,27 @@ void StdSystemMemTracker::Enable(bool enable) // FUNCTION: SHH 0x100fbc40
 }
 
 
-
+// Initializes the tracker, but only if tracking is on.
 void StdSystemMemTracker::Init() // FUNCTION: SHH 0x100fbc70
 {
 	if (s_bTrackSystemMemory) gExtendedSystemMemory.Init();
 }
 
 
-
+// Calls one of the callbacks for each tracked allocation whose refinement category lies in the range.
 void StdSystemMemTracker::QueryRefinementCategory(short minIndex, short maxIndex, bool (*cbfn)(int, short, short), bool (*cbfn_extended)(int, short, short, const char*, int)) // FUNCTION: SHH 0x100fbc90
 {
 	if (s_bTrackSystemMemory) gExtendedSystemMemory.Query(minIndex, maxIndex, cbfn, cbfn_extended);
 }
 
 
-
+// Logs the size and sequence number of each tracked allocation in the category.
 void StdSystemMemTracker::LogSystem(const TMemoryCategory* pCat) // FUNCTION: SHH 0x100fbcd0
 {
 	if (s_bTrackSystemMemory) gExtendedSystemMemory.LogCat(pCat);
 }
 
-
+// Logs the tracked allocations of a memory group, either the refined or the unrefined ones.
 void StdSystemMemTracker::LogSystem(TMemoryGroup group, bool refinedMemory) // FUNCTION: SHH 0x100fbd00
 {
 	if (s_bTrackSystemMemory) gExtendedSystemMemory.LogGroup(group, refinedMemory);
@@ -268,7 +268,7 @@ void StdSystemMemTracker::LogSystem(TMemoryGroup group, bool refinedMemory) // F
 
 
 
-
+// Forgets all pool blocks that were registered with an address inside the given range of memory.
 void StdSystemMemTracker::Reset(void* pStartAddress, int lengthOfBlock) // FUNCTION: SHH 0x100fbd30
 {
 	if (!s_bTrackSystemMemory)
@@ -289,7 +289,7 @@ void StdSystemMemTracker::Reset(void* pStartAddress, int lengthOfBlock) // FUNCT
 
 }
 
-
+// Tracks an allocation, unless a trivial memory pool is active. Always returns true.
 bool StdSystemMemTracker::Register(void* address, unsigned int size) // FUNCTION: SHH 0x100fbdf0
 {
 	if (TTrivialMemoryPool::GetActiveMemoryPool())
@@ -302,7 +302,7 @@ bool StdSystemMemTracker::Register(void* address, unsigned int size) // FUNCTION
 
 
 }
-
+// Stops tracking an allocation. Ignores addresses that belong to a trivial memory pool.
 void StdSystemMemTracker::UnRegister(void* address) // FUNCTION: SHH 0x100fbe30
 {
 	if (TTrivialMemoryPool::IsAllocationManaged(reinterpret_cast<unsigned int>(address), 0))
@@ -313,7 +313,7 @@ void StdSystemMemTracker::UnRegister(void* address) // FUNCTION: SHH 0x100fbe30
 
 
 }
-
+// Returns the size of a registered pool block, or 0. It doesn't know the allocations from Register().
 unsigned int StdSystemMemTracker::GetSize(void* ptr) // FUNCTION: SHH 0x100fbe70
 {
 	if (!s_bTrackSystemMemory)
@@ -332,7 +332,7 @@ unsigned int StdSystemMemTracker::GetSize(void* ptr) // FUNCTION: SHH 0x100fbe70
 
 }
 
-
+// Remembers the address and size of a memory pool block, so that GetSize() can find it.
 void StdSystemMemTracker::RegistePoolMemory(void* address, unsigned int size) // FUNCTION: SHH 0x100fbed0
 {
 	if (!s_bTrackSystemMemory)
@@ -346,7 +346,7 @@ void StdSystemMemTracker::RegistePoolMemory(void* address, unsigned int size) //
 
 
 }
-
+// Forgets a memory pool block.
 void StdSystemMemTracker::UnRegisterPoolMemory(void* address) // FUNCTION: SHH 0x100fbf50
 {
 	if (!s_bTrackSystemMemory)

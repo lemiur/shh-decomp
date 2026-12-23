@@ -55,18 +55,18 @@
 
 
 
-
+// Stores the index of the return sequence for interactive meshes (IMS). Nothing in the game uses it.
 void scripting::TScriptCharacter::SetIMSReturnSeq(short retSeq) // FUNCTION: SHH 0x105a1f40
 {
 	imsReturnSeq = retSeq;
 }
-
+// Returns the index of the return sequence that SetIMSReturnSeq() stored.
 short scripting::TScriptCharacter::GetIMSReturnSeq() // FUNCTION: SHH 0x105a1f60
 {
 	return imsReturnSeq;
 }
 
-
+// Names the facial animations for eyeballs, brows, eyes, mouth and head. Call it in define_classinfo only.
 void scripting::TScriptCharacter::FacialAnimation_Setup(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head) // FUNCTION: SHH 0x105a1f80
 {
 
@@ -81,7 +81,7 @@ void scripting::TScriptCharacter::FacialAnimation_Setup(const char* EyeBalls, co
 
 
 }
-
+// Names the joints that head tracking uses for this character class.
 void scripting::TScriptCharacter::FacialAnimation_SetupHeadTracking(const char* SightJoint, const char* HeadJoint, const char* LeftShoulder, const char* RightShoulder) // FUNCTION: SHH 0x105a20e0 // Pending comparison with the retail body.
 {
 	m_classInfo->m_headbone = HeadJoint;
@@ -93,18 +93,18 @@ void scripting::TScriptCharacter::FacialAnimation_SetupHeadTracking(const char* 
 
 
 
-
+// Returns true if head tracking is on and has a target, unless it is blocked.
 bool scripting::TScriptCharacter::IsHeadTracking() // FUNCTION: SHH 0x105a2130
 {
 	return m_owner->GetFA().GetHeadTrackOn() && m_owner->GetFA().IsHeadTrackEnabled() && !m_owner->GetFA().IsHeadTrackBlocked() && m_owner->GetFA().HasATarget();
 }
-
+// Returns true if head tracking has a target but is blocked. Nothing sets the blocked state.
 bool scripting::TScriptCharacter::IsHeadTrackingOutOfAngleRange() // FUNCTION: SHH 0x105a21e0
 {
 	return m_owner->GetFA().GetHeadTrackOn() && m_owner->GetFA().IsHeadTrackEnabled() && m_owner->GetFA().HasATarget() && m_owner->GetFA().IsHeadTrackBlocked();
 }
 
-
+// Fills in homing data from an attack table entry, so that the attacker turns towards the target.
 void scripting::TScriptCharacter::L_SetupHomingFromAttack(THoming& homing, int idTarget, const TAttackEntry* pInfo, int boneIndex) // FUNCTION: SHH 0x105a2290
 {
 	homing.idTarget = idTarget;
@@ -114,7 +114,7 @@ void scripting::TScriptCharacter::L_SetupHomingFromAttack(THoming& homing, int i
 	homing.boneIndex = boneIndex;
 	homing.priority = 5;
 }
-
+// Copies the homing data of an interaction and aims it at the selected interaction prospect.
 void scripting::TScriptCharacter::L_SetupHomingFromInteraction(THoming& out, const TGCharInteraction* pRec) // FUNCTION: SHH 0x105a2310
 {
 	out = pRec->homing;
@@ -140,8 +140,8 @@ void scripting::TScriptCharacter::L_SetupHomingFromInteraction(THoming& out, con
 
 
 
-
-
+// Returns the character that this one is targeting, or NULL. An AI-controlled character uses the enemy chosen
+// by its AI, any other one the result of its target finder.
 ICharacter* scripting::TScriptCharacter::L_Target() // FUNCTION: SHH 0x105a23a0
 {
 
@@ -154,12 +154,12 @@ ICharacter* scripting::TScriptCharacter::L_Target() // FUNCTION: SHH 0x105a23a0
 
 	return pTarget;
 }
-
+// Converts a facing number into degrees. Each step is 45 degrees, clockwise from straight ahead.
 float scripting::TScriptCharacter::L_EnumToFacing(const int facing) // FUNCTION: SHH 0x105a2420
 {
 	return static_cast<float>(facing * 45.0);
 }
-
+// Returns true if a direction lies in an arc around angleCenter degrees, measured clockwise from the facing.
 bool scripting::TScriptCharacter::L_Target_IsInAngle(const TVector& targetDir, float angleCenter, float angleRange) // FUNCTION: SHH 0x105a2440
 {
 	float half = angleRange * 0.5;
@@ -175,7 +175,7 @@ bool scripting::TScriptCharacter::L_Target_IsInAngle(const TVector& targetDir, f
 
 	return minAngle <= angle && maxAngle >= angle;
 }
-
+// Returns true if pChar stands in the given arc, measured from the direction the target is facing.
 bool scripting::TScriptCharacter::L_Target_IsFacing(ICharacter* pChar, const TVector& targetPos, const TVector& targetFacing, float angleCenter, float angleRange) // FUNCTION: SHH 0x105a2630
 {
 	float half = angleRange * 0.5;
@@ -194,7 +194,7 @@ bool scripting::TScriptCharacter::L_Target_IsFacing(ICharacter* pChar, const TVe
 
 	return minAngle <= angle && maxAngle >= angle;
 }
-
+// Returns true if the target lies in the given arc around the direction pChar intends to face.
 bool scripting::TScriptCharacter::L_Target_IsInIntendedAngle(ICharacter* pChar, const TVector& targetPos, float angleCenter, float angleRange) // FUNCTION: SHH 0x105a2860
 {
 	float half = angleRange * 0.5;
@@ -216,7 +216,7 @@ bool scripting::TScriptCharacter::L_Target_IsInIntendedAngle(ICharacter* pChar, 
 
 	return minAngle <= angle && maxAngle >= angle;
 }
-
+// Checks horizontal and vertical distance. Bits 30 and 31 of targetable waive the minimum and maximum range.
 bool scripting::TScriptCharacter::L_Target_IsInRange(const TVector& targetPos, float distMin, float distMax, float vertMin, float vertMax, int targetable) // FUNCTION: SHH 0x105a2aa0
 {
 
@@ -245,7 +245,7 @@ bool scripting::TScriptCharacter::L_Target_IsInRange(const TVector& targetPos, f
 
 	return false;
 }
-
+// Returns true if the prospect is a character that is knocked down, on its back or face down.
 bool scripting::TScriptCharacter::L_Target_IsOnGround(const TGTargetProspect* pProspect) // FUNCTION: SHH 0x105a2b90
 {
 
@@ -264,7 +264,7 @@ bool scripting::TScriptCharacter::L_Target_IsOnGround(const TGTargetProspect* pP
 
 	return false;
 }
-
+// Returns true if a point is within the distance (0 = any) and inside the character's or its head's view arc.
 bool scripting::TScriptCharacter::L_Target_IsInRange(const TVector& targetPos, float angleCenter, float angleRange, float distance, bool useHeadDirection) // FUNCTION: SHH 0x105a2c50
 {
 
@@ -279,7 +279,7 @@ bool scripting::TScriptCharacter::L_Target_IsInRange(const TVector& targetPos, f
 
 	return false;
 }
-
+// Returns the enemy's homing bone that is nearest to pChar horizontally, or -1. Also outputs the distance.
 short scripting::TScriptCharacter::L_GetClosestHomingBone(ICharacter* pChar, ICharacter* pEnemy, float& closestDistHoriz, float& closestDeltaY) // FUNCTION: SHH 0x105a2ce0
 {
 	short bone = -1;
@@ -308,7 +308,7 @@ short scripting::TScriptCharacter::L_GetClosestHomingBone(ICharacter* pChar, ICh
 
 	return bone;
 }
-
+// Returns this character's homing bone that is nearest to the given character, or -1.
 int scripting::TScriptCharacter::GetNearestHomingBone(int target) // FUNCTION: SHH 0x105a2e20 // Verify locals and character lookup.
 {
 	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(target, false));
@@ -323,8 +323,8 @@ int scripting::TScriptCharacter::GetNearestHomingBone(int target) // FUNCTION: S
 	return -1;
 }
 
-
-
+// Tests an attack against one target: its type, animation category, class, angle and range. On the way it fills
+// in the transition's ranges and the homing that brings the attacker to the target.
 bool scripting::TScriptCharacter::L_CheckAttack(TAITrans& trans, ICharacter* pChar, const TAttackEntry* pInfo, const TGTargetProspect* pProspect, float boostRange, float overrideMinRange, const TIDString& pTargetBone, int targetable) // FUNCTION: SHH 0x105a2e80
 {
 
@@ -627,8 +627,8 @@ bool scripting::TScriptCharacter::L_CheckAttack(TAITrans& trans, ICharacter* pCh
 
 
 
-
-
+// Converts a tick of one sequence into the tick at the same relative position of another, so that a blend
+// between two looping sequences stays in step.
 int scripting::TScriptCharacter::GetSeemlessTweenFrame(int animFrame, TSequence* from, TSequence* to) // FUNCTION: SHH 0x105a45d0
 {
 	ASSERTMSG(from, "No from sequence for GetSeemlessTweenFrame.");
@@ -640,7 +640,7 @@ int scripting::TScriptCharacter::GetSeemlessTweenFrame(int animFrame, TSequence*
 	animFrame %= from->GetAnimTicks();
 	return static_cast<int>(static_cast<float>(animFrame) / static_cast<float>(from->GetAnimTicks()) * to->GetAnimTicks());
 }
-
+// Returns true during a scripted goto or a cinematic, or while the letterbox bars are closing or closed.
 bool scripting::TScriptCharacter::CinematicMode() // FUNCTION: SHH 0x105a4770
 {
 	if (m_owner->ExecutingGoto(0))
@@ -648,12 +648,12 @@ bool scripting::TScriptCharacter::CinematicMode() // FUNCTION: SHH 0x105a4770
 
 	return m_owner->Cine_IsPlaying() || static_cast<ILetterBox*>(ILetterBox::GetSingleton())->IsClosed();
 }
-
+// Returns true while a cinematic moves the character along a spline.
 bool scripting::TScriptCharacter::OnSpline() // FUNCTION: SHH 0x105a47e0
 {
 	return m_owner->Cine_IsOnSpline();
 }
-
+// Overrides blend time, start frame and animation speed while blending for the next Trans(). -1 = keep.
 void scripting::TScriptCharacter::ForceTransParameters(int forceTween, int forceSkip, float forceAnimSpeed) // FUNCTION: SHH 0x105a4810 // Pending comparison with the retail body.
 {
 	if (!m_scriptData || !m_scriptData->pState) return;
@@ -665,7 +665,7 @@ void scripting::TScriptCharacter::AI_ClearCurrentTransList() // FUNCTION: SHH 0x
 {
 	m_scriptData->pState->ClearCurrentTransList();
 }
-
+// Starts a transition to a sequence by index, using and then clearing any ForceTransParameters() override.
 void scripting::TScriptCharacter::Trans(short seqIndex, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf) // FUNCTION: SHH 0x105a4890
 {
 	if (seqIndex < 0)
@@ -698,7 +698,7 @@ void scripting::TScriptCharacter::Trans(short seqIndex, int tween, int skip, flo
 
 
 
-
+// Starts a transition to a sequence by name. An unknown name raises an assertion and nothing is played.
 void scripting::TScriptCharacter::TransByName(const char* name, int tween, int skip, float tweenAnimSpeed, bool allowTransToSelf) // FUNCTION: SHH 0x105a4980
 {
 	if (TSequence* seq = FindSequence(name))
@@ -725,32 +725,32 @@ int scripting::TScriptCharacter::Target_Sequence_GetTick(int optionalID, int slo
 	return static_cast<int>(pTarget->m_script->m_frameManagers[slot].GetFrame());
 }
 
-
+// Returns the ticks left in a blend as a negative number if the blend freezes the animation, else the tick.
 int scripting::TScriptCharacter::Sequence_GetTweenTick(int slot) // FUNCTION: SHH 0x105a4b00
 {
 	return GetTweenTick(slot);
 }
-
+// Returns the current position in the slot's sequence in seconds.
 float scripting::TScriptCharacter::Sequence_GetTime(int slot) // FUNCTION: SHH 0x105a4b20
 {
 	return m_frameManagers[slot].GetTime();
 }
-
+// Returns how many seconds the slot's sequence has run, loops included; a blend that freezes it doesn't count.
 float scripting::TScriptCharacter::Sequence_GetTotalElapsed(int slot) // FUNCTION: SHH 0x105a4b50
 {
 	return m_frameManagers[slot].GetTotalElapsed();
 }
-
+// Returns the last frame of the sequence in the slot.
 int scripting::TScriptCharacter::Sequence_GetLength(int slot) // FUNCTION: SHH 0x105a4b80
 {
 	return m_frameManagers[slot].GetLastFrame();
 }
-
+// Returns the first frame of the animation played by the slot's sequence.
 int scripting::TScriptCharacter::Anim_GetFirstFrame(int slot) // FUNCTION: SHH 0x105a4bb0
 {
 	return GetAnimFirstFrame(slot);
 }
-
+// Returns the last frame of the animation played by the slot's sequence.
 int scripting::TScriptCharacter::Anim_GetLastFrame(int slot) // FUNCTION: SHH 0x105a4bf0
 {
 	return GetAnimLastFrame(slot);
@@ -762,18 +762,18 @@ int scripting::TScriptCharacter::GetAnimationLastFrame(int seqIndex) // FUNCTION
 	return seqMap.GetSequence()->GetLastAnimFrame();
 
 }
-
+// Returns the animation frame that corresponds to the current tick of the slot's sequence.
 int scripting::TScriptCharacter::Anim_GetTick(int slot) // FUNCTION: SHH 0x105a4ca0
 {
 	return GetAnimTick(slot);
 }
-
+// Returns the animation time that corresponds to the current time of the slot's sequence.
 float scripting::TScriptCharacter::Anim_GetTime(int slot) // FUNCTION: SHH 0x105a4cc0
 {
 	return GetSeqPtrAtSlot(slot)->GetRemappedAnimationTime(m_frameManagers[slot].GetTime());
 }
 
-
+// Targets the nearest other character within 600 units. If an ID is passed, that character targets itself.
 bool scripting::TScriptCharacter::Target_ForceUpdate(int id) // FUNCTION: SHH 0x105a4d20
 {
 	TTargetFinder* pFinder;
@@ -845,10 +845,10 @@ bool scripting::TScriptCharacter::Target_ForceUpdate(int id) // FUNCTION: SHH 0x
 
 
 
-
-
-
-
+// Makes a target play the named sequence: the given character, or else the grapple partner, the current target
+// or the stalk target. If the sequence is an attack, the target also homes in on its own target. Returns false
+// if there is no enabled target, if it lacks the sequence, or if it must be targeting this character and is
+// not.
 bool scripting::TScriptCharacter::Target_Trans(const char* sequenceName, int tween, int skip, bool bTargetMustTargetUs, int optionalTargetID, float tweenAnimSpeed, bool allowTransToSelf, int slot) // FUNCTION: SHH 0x105a50e0
 {
 	if (ScriptFunc_GetStreamMode())
@@ -950,7 +950,7 @@ bool scripting::TScriptCharacter::Target_Trans(const char* sequenceName, int twe
 
 
 
-
+// Runs a script on the character's target after the given number of ticks. Does nothing without a target.
 void scripting::TScriptCharacter::Target_ExecuteScript(const TIDString& script, int delayTicks) // FUNCTION: SHH 0x105a5480
 {
 	ICharacter* pTarget;
@@ -960,7 +960,7 @@ void scripting::TScriptCharacter::Target_ExecuteScript(const TIDString& script, 
 	if (pTarget)
 		pTarget->ExecuteScript(script, TTickTime::TicksToTime(delayTicks), 0);
 }
-
+// Runs a script on this character after the given number of ticks.
 void scripting::TScriptCharacter::ExecuteScript(const TIDString& ScriptName, int delayTicks) // FUNCTION: SHH 0x105a54e0 // Pending comparison with the retail body.
 {
 	m_owner->ExecuteScript(ScriptName, TTickTime::TicksToTime(delayTicks), 0);
@@ -969,7 +969,7 @@ void scripting::TScriptCharacter::ExecuteScript(const TIDString& ScriptName, int
 }
 
 
-
+// Returns the playback speed of the slot's animation, where 1 is normal speed.
 float scripting::TScriptCharacter::Anim_GetSpeed(int slot) // FUNCTION: SHH 0x105a5530
 {
 	return m_frameManagers[slot].GetSpeed();
@@ -977,14 +977,14 @@ float scripting::TScriptCharacter::Anim_GetSpeed(int slot) // FUNCTION: SHH 0x10
 
 
 
-
+// Sets the playback speed of the slot's animation, where 1 is normal speed.
 void scripting::TScriptCharacter::Anim_SetSpeed(float speed, int slot) // FUNCTION: SHH 0x105a5560
 {
 	ASSERT(speed > -1000.0f && speed < 1000.0f);
 	m_frameManagers[slot].SetSpeed(speed);
 }
 
-
+// Sets the playback speed for another character. It asserts that it is not implemented, but still works.
 void scripting::TScriptCharacter::Anim_SetTargetSpeed(int target, float speed, int slot) // FUNCTION: SHH 0x105a55d0
 {
 	ASSERTMSG(0, "Anim_SetTargetSpeed is not implemented yet.");
@@ -998,7 +998,7 @@ void scripting::TScriptCharacter::Anim_SetTargetSpeed(int target, float speed, i
 
 
 }
-
+// Returns true if the slot has a sequence that is still blending in.
 bool scripting::TScriptCharacter::SlotIsTweening(int slot) // FUNCTION: SHH 0x105a56e0
 {
 	ASSERT(slot >= 0 && slot < MaxSequences);
@@ -1008,7 +1008,7 @@ bool scripting::TScriptCharacter::SlotIsTweening(int slot) // FUNCTION: SHH 0x10
 
 	return false;
 }
-
+// Returns true if the slot has a sequence that is blending out.
 bool scripting::TScriptCharacter::SlotIsTweeningOut(int slot) // FUNCTION: SHH 0x105a5770
 {
 	ASSERT(slot >= 0 && slot < MaxSequences);
@@ -1022,19 +1022,19 @@ bool scripting::TScriptCharacter::CurSequence_IsCategory(unsigned int category, 
 	return CurSequence_IsCategories(TBitField<96>(category), slot);
 }
 
-
+// Returns true if the sequence in the slot (in any slot if negative) has at least one of the categories.
 bool scripting::TScriptCharacter::CurSequence_IsCategories(const TBitField<96>& categories, int slot) // FUNCTION: SHH 0x105a5830
 {
 	return DoCategoryCheck(m_owner, categories, slot);
 }
 
-
-
+// Returns true if the target's sequence in the slot has the given category. A negative slot checks all of them,
+// and an optional ID replaces the current target.
 bool scripting::TScriptCharacter::Target_CurSequence_IsCategory(unsigned int category, int slot, int optionalID) // FUNCTION: SHH 0x105a5860
 {
 	return Target_CurSequence_IsCategories(TBitField<96>(category), slot, optionalID);
 }
-
+// Returns true if the sequence of the target, or of the given character, has at least one of the categories.
 bool scripting::TScriptCharacter::Target_CurSequence_IsCategories(const TBitField<96>& categories, int slot, int optionalID) // FUNCTION: SHH 0x105a5890
 {
 	ICharacter* target = 0;
@@ -1049,7 +1049,7 @@ bool scripting::TScriptCharacter::Target_CurSequence_IsCategories(const TBitFiel
 
 	return DoCategoryCheck(target, categories, slot);
 }
-
+// Tests a character's sequence in one slot, or in any slot if negative, for at least one of the categories.
 bool scripting::TScriptCharacter::DoCategoryCheck(ICharacter* pTarget, const TBitField<96>& categories, int slot) // FUNCTION: SHH 0x105a58f0
 {
 	if (!pTarget)
@@ -1078,7 +1078,7 @@ bool scripting::TScriptCharacter::DoCategoryCheck(ICharacter* pTarget, const TBi
 	}
 	return false;
 }
-
+// Returns true if the target, or the given character, is playing the sequence with this index in slot 0.
 bool scripting::TScriptCharacter::Target_CurSequence_IsSeqIndex(short seqIndex, int optionalID) // FUNCTION: SHH 0x105a5a30
 {
 
@@ -1100,7 +1100,7 @@ bool scripting::TScriptCharacter::Target_CurSequence_IsSeqIndex(short seqIndex, 
 	return false;
 
 }
-
+// Returns true if the target, or the given character, is playing or changing to the named sequence.
 bool scripting::TScriptCharacter::Target_CurSequence_Named(const char* name, int optionalID) // FUNCTION: SHH 0x105a5af0
 {
 
@@ -1118,7 +1118,7 @@ bool scripting::TScriptCharacter::Target_CurSequence_Named(const char* name, int
 
 	return false;
 }
-
+// Adds categories to, or removes them from, the sequence a character is playing in the given slot.
 void scripting::TScriptCharacter::SetOrUnsetCatOverride(bool shouldSet, int targetID, const TBitField<96>& categories, int slot) // FUNCTION: SHH 0x105a5b90
 {
 	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(targetID, false));
@@ -1141,31 +1141,31 @@ void scripting::TScriptCharacter::SetOrUnsetCatOverride(bool shouldSet, int targ
 	}
 	pTarget->UpdateLayerRule();
 }
-
+// Adds or removes one category on the sequence played by the target. Without an ID there must be a target.
 void scripting::TScriptCharacter::Target_CurSequence_SetCategory(unsigned int category, bool bAdd, int optionalID, int slot) // FUNCTION: SHH 0x105a5ca0 // Verify the category temporary and virtual target lookup.
 {
 
 	SetOrUnsetCatOverride(bAdd, optionalID ? optionalID : L_Target()->GetID(), TBitField<96>(category), slot);
 }
-
+// Adds or removes categories on the sequence played by the target. Without an ID there must be a target.
 void scripting::TScriptCharacter::Target_CurSequence_SetCategories(const TBitField<96>& categories, bool bAdd, int optionalID, int slot) // FUNCTION: SHH 0x105a5d00 // Verify the virtual target lookup.
 {
 
 	SetOrUnsetCatOverride(bAdd, optionalID ? optionalID : L_Target()->GetID(), categories, slot);
 }
-
+// Adds or removes one category on the sequence this character is playing in the slot.
 void scripting::TScriptCharacter::CurSequence_SetCategory(unsigned int category, bool bAdd, int slot) // FUNCTION: SHH 0x105a5d60
 {
 	SetOrUnsetCatOverride(bAdd, m_owner->GetID(), TBitField<96>(category), slot);
 
 }
-
+// Adds or removes several categories on the sequence this character is playing in the slot.
 void scripting::TScriptCharacter::CurSequence_SetCategories(const TBitField<96>& categories, bool bAdd, int slot) // FUNCTION: SHH 0x105a5db0
 {
 	SetOrUnsetCatOverride(bAdd, m_owner->GetID(), categories, slot);
 
 }
-
+// Returns true if slot 0 plays the sequence with this index, or one mapped to the same name.
 bool scripting::TScriptCharacter::CurSequence_MatchOverrideClass(short index) // FUNCTION: SHH 0x105a5df0
 {
 
@@ -1176,7 +1176,7 @@ bool scripting::TScriptCharacter::CurSequence_MatchOverrideClass(short index) //
 	const TSequenceMapping& seqMap = m_mySequences.At(index);
 	return seqMap.GetName() == TIDStringLiteral(curSeq->GetName());
 }
-
+// Like CurSequence_MatchOverrideClass(), but for the sequence the character is changing to, if any.
 bool scripting::TScriptCharacter::NextSequence_MatchOverrideClass(short index) // FUNCTION: SHH 0x105a5f30
 {
 
@@ -1187,17 +1187,17 @@ bool scripting::TScriptCharacter::NextSequence_MatchOverrideClass(short index) /
 	const TSequenceMapping& seqMap = m_mySequences.At(index);
 	return seqMap.GetName() == TIDStringLiteral(nextSeq->GetName());
 }
-
+// Returns the sequence in the given slot, or NULL if the slot is empty.
 scripting::TSequence* scripting::TScriptCharacter::CurSequence_Get(int slot) // FUNCTION: SHH 0x105a60a0
 {
 	return m_sequences[slot];
 }
-
+// Returns the sequence the character is changing to, or the current one if no transition is under way.
 scripting::TSequence* scripting::TScriptCharacter::NextSequence_Get() // FUNCTION: SHH 0x105a60c0
 {
 	return m_scriptData->pState->NextSequence();
 }
-
+// Returns true if the given character is dead; -1 means the current target. No character counts as alive.
 bool scripting::TScriptCharacter::Target_Dead(int id) // FUNCTION: SHH 0x105a6110 // Pending comparison with the retail body.
 {
 
@@ -1210,21 +1210,21 @@ bool scripting::TScriptCharacter::Target_Dead(int id) // FUNCTION: SHH 0x105a611
 		return pCharacter->m_health.isDead;
 	return false;
 }
-
+// Returns the power level of the last attack that hit this character.
 int scripting::TScriptCharacter::GetLastReactionPowerLevel() // FUNCTION: SHH 0x105a6170
 {
 	return m_owner->m_storedAttackPowerLevel; // PC reads the stored attack power level; X360 read m_lastReactionPowerLevel (R36)
 
 
 }
-
+// Replaces the stored power level of the last attack that hit this character.
 void scripting::TScriptCharacter::SetLastReactionPowerLevel(int powerlevel) // FUNCTION: SHH 0x105a6190
 {
 	m_owner->m_storedAttackPowerLevel = powerlevel; // PC writes the stored attack power level; X360 wrote m_lastReactionPowerLevel (R36)
 
 
 }
-
+// Returns the power level of the last attack that hit the target or the given character, or 0 without one.
 int scripting::TScriptCharacter::Target_GetLastReactionPowerLevel(int optionalID) // FUNCTION: SHH 0x105a61b0
 {
 	ICharacter* pTarget = 0;
@@ -1242,12 +1242,12 @@ int scripting::TScriptCharacter::Target_GetLastReactionPowerLevel(int optionalID
 
 }
 
-
+// Returns true if the character is in the state with this name.
 bool scripting::TScriptCharacter::CurState(const char* name) // FUNCTION: SHH 0x105a6210
 {
 	return m_owner->IsCurrentState(name);
 }
-
+// Returns true if the character's target is in the state with this name.
 bool scripting::TScriptCharacter::Target_CurState(const char* name) // FUNCTION: SHH 0x105a6230 // Pending comparison with the retail body.
 {
 	ICharacter* target = L_Target();
@@ -1255,7 +1255,7 @@ bool scripting::TScriptCharacter::Target_CurState(const char* name) // FUNCTION:
 
 }
 
-
+// Turns the character towards a direction at a speed in degrees per second, optionally only left or right.
 void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, float speed, bool forceLeftTurn, bool forceRightTurn) // FUNCTION: SHH 0x105a6280
 {
 
@@ -1269,7 +1269,7 @@ void scripting::TScriptCharacter::Rotate_TowardsFacing(const TVector& facing, fl
 	m_scriptData->nav.iScriptDir = forceLeftTurn ? -1 : (forceRightTurn ? 1 : 0);
 }
 
-
+// Turns the character towards an object at the given speed. Returns false if the object does not exist.
 bool scripting::TScriptCharacter::Rotate_FaceTarget(int idToFace, float degreesPerSecond, int priority, float offsetAngle) // FUNCTION: SHH 0x105a6360
 {
 	if (idToFace == 0)
@@ -1362,8 +1362,8 @@ bool scripting::TScriptCharacter::Rotate_FaceTarget(int idToFace, float degreesP
 
 
 
-
-
+// Turns the character towards an object but slows the turn down so that it covers at most maxAngle degrees.
+// Returns false if the object does not exist.
 bool scripting::TScriptCharacter::Rotate_FaceTargetNowWithMaxRotation_tm(int idToFace, float degreesPerSecond, float maxAngle, int priority, float offsetAngle) // FUNCTION: SHH 0x105a6960
 {
 
@@ -1452,7 +1452,7 @@ bool scripting::TScriptCharacter::Rotate_FaceTargetNowWithMaxRotation_tm(int idT
 
 
 
-
+// Turns the character at once by the given number of degrees around the vertical axis. Always returns true.
 bool scripting::TScriptCharacter::Rotate(float degrees) // FUNCTION: SHH 0x105a7030
 {
 	TGO::MoveRotatePan(m_owner, degrees);
@@ -1460,14 +1460,14 @@ bool scripting::TScriptCharacter::Rotate(float degrees) // FUNCTION: SHH 0x105a7
 
 
 }
-
+// Turns the character towards the player at the given speed in degrees per second.
 bool scripting::TScriptCharacter::Rotate_FacePlayer(float degreesPerSecond, int priority, float offsetAngle) // FUNCTION: SHH 0x105a7060
 {
 
 	return Rotate_FaceTarget(TGO::GetPlayer()->GetID(), degreesPerSecond, priority, offsetAngle);
 
 }
-
+// Stops the given character, or this one if the ID is 0, from homing in on its target.
 void scripting::TScriptCharacter::CancelHoming(int target) // FUNCTION: SHH 0x105a70b0
 {
 	ICharacter* pTarget = NULL;
@@ -1486,7 +1486,7 @@ void scripting::TScriptCharacter::CancelHoming(int target) // FUNCTION: SHH 0x10
 	}
 
 }
-
+// Converts an angle in radians into a horizontal unit direction. Angle 0 points along the X axis.
 TVector scripting::TScriptCharacter::ConvertAngleToFacing(float angle) // FUNCTION: SHH 0x105a7140
 {
 	return TVector(MCos(angle), 0.0f, MSin(angle));
@@ -1506,7 +1506,7 @@ TVector scripting::TScriptCharacter::ConvertAngleToFacing(float angle) // FUNCTI
 
 
 
-
+// Deprecated: raises an assertion and does nothing else.
 void scripting::TScriptCharacter::Target_Set(int target) // FUNCTION: SHH 0x105a71a0
 {
 	ASSERTMSG(0, "Deprecated! See Graeme.");
@@ -1515,7 +1515,7 @@ int scripting::TScriptCharacter::Target_GetID() // FUNCTION: SHH 0x105a7240 // P
 {
 	return m_scriptData->m_pTargetFinder->GetTarget();
 }
-
+// Looks for the nearest enemy and returns true if there is one, but no longer sets it as the target.
 bool scripting::TScriptCharacter::ForceTarget_Enemy() // FUNCTION: SHH 0x105a7260
 {
 	TArray<ICharacter*> dChar;
@@ -1635,7 +1635,7 @@ bool scripting::TScriptCharacter::ForceTarget_Enemy() // FUNCTION: SHH 0x105a726
 
 
 
-
+// Deprecated: raises an assertion and always returns 0.
 int scripting::TScriptCharacter::AcquireTarget(float distance, float angle, int direction, bool UseHeadDirection, int ignoreID, float verticalDist, bool includeFriendlyTargets) // FUNCTION: SHH 0x105a7540
 {
 	ASSERTMSG(0, "Deprecated. See Graeme");
@@ -1716,8 +1716,8 @@ int scripting::TScriptCharacter::AcquireTarget(float distance, float angle, int 
 
 
 
-
-
+// Moves and turns the character towards its current target, to end up at the given distance. A maxMove above 0
+// limits how far it slides, and the time is capped at 1000 ticks. Returns false if there is no target.
 bool scripting::TScriptCharacter::Home(int ticks, int degreesPerSecond, int offsetAngle, float distance, float maxMove, int priority) // FUNCTION: SHH 0x105a75e0
 {
 	int targetID = m_scriptData->m_pTargetFinder->GetTarget();
@@ -1759,8 +1759,8 @@ bool scripting::TScriptCharacter::Home(int ticks, int degreesPerSecond, int offs
 
 
 
-
-
+// Makes the first character on the target finder's list the current target and returns its ID. The parameter is
+// not used.
 int scripting::TScriptCharacter::GetCharacterTarget(bool indexNext) // FUNCTION: SHH 0x105a78e0
 {
 	int id = m_scriptData->m_pTargetFinder->GetCharacterId(0);
@@ -1773,8 +1773,8 @@ int scripting::TScriptCharacter::GetCharacterTarget(bool indexNext) // FUNCTION:
 
 
 
-
-
+// Returns the ID of the enemy to the left that is closest to straight ahead, or 0. Enemies more than 120
+// degrees off the facing are ignored.
 int scripting::TScriptCharacter::GetTargetLeft(int excludeTarget) // FUNCTION: SHH 0x105a7950 // Pending comparison with the retail body.
 {
 	return m_scriptData->m_pTargetFinder->GetClosestTarget(-m_owner->Mtx_GetWorld().rx, -0.5f, excludeTarget);
@@ -1782,8 +1782,8 @@ int scripting::TScriptCharacter::GetTargetLeft(int excludeTarget) // FUNCTION: S
 
 
 
-
-
+// Returns the ID of the enemy to the right that is closest to straight ahead, or 0. Enemies more than 120
+// degrees off the facing are ignored.
 int scripting::TScriptCharacter::GetTargetRight(int excludeTarget) // FUNCTION: SHH 0x105a7a00 // Pending comparison with the retail body.
 {
 	return m_scriptData->m_pTargetFinder->GetClosestTarget(m_owner->Mtx_GetWorld().rx, -0.5f, excludeTarget);
@@ -1791,8 +1791,8 @@ int scripting::TScriptCharacter::GetTargetRight(int excludeTarget) // FUNCTION: 
 
 
 
-
-
+// Drops dead, distant and no longer hostile characters from the target finder's list and adds newly known
+// enemies.
 void scripting::TScriptCharacter::UpdateCharacters() // FUNCTION: SHH 0x105a7a40 // Pending comparison with the retail body.
 {
 	m_scriptData->m_pTargetFinder->UpdateCharacters();
@@ -1806,7 +1806,7 @@ void scripting::TScriptCharacter::UpdateCharacters() // FUNCTION: SHH 0x105a7a40
 
 
 
-
+// Rebuilds the list of characters that can be targeted, best first. Returns true if there is at least one.
 bool scripting::TScriptCharacter::Target_FindCharacterProspects() // FUNCTION: SHH 0x105a7a60
 {
 	ICharacter* pMe = m_owner;
@@ -1838,8 +1838,8 @@ bool scripting::TScriptCharacter::Target_FindCharacterProspects() // FUNCTION: S
 
 
 
-
-
+// Rebuilds the list of possible targets, best first, if it was marked as out of date. Returns true if the best
+// target is a character and not a breakable object.
 bool scripting::TScriptCharacter::Target_FindProspects() // FUNCTION: SHH 0x105a7b30
 {
 	ICharacter* pMe = m_owner;
@@ -1880,8 +1880,8 @@ bool scripting::TScriptCharacter::Target_FindProspects() // FUNCTION: SHH 0x105a
 
 
 
-
-
+// Returns the ID of the current target, taken from the AI if it controls the character and else from the target
+// finder.
 int scripting::TScriptCharacter::Target_Get() // FUNCTION: SHH 0x105a7cc0 ?Target_Get@TScriptCharacter@scripting@@QAEHXZ
 {
 	if (m_owner->IsAIControlled())
@@ -1891,7 +1891,7 @@ int scripting::TScriptCharacter::Target_Get() // FUNCTION: SHH 0x105a7cc0 ?Targe
 	}
 	return m_scriptData->m_pTargetFinder->GetTarget();
 }
-
+// Returns the character's own object ID.
 int scripting::TScriptCharacter::GetMyID() // FUNCTION: SHH 0x105a7d20
 {
 	return m_owner->GetID();
@@ -1925,7 +1925,7 @@ int scripting::TScriptCharacter::GetMyID() // FUNCTION: SHH 0x105a7d20
 
 
 
-
+// Deprecated: raises an assertion and always returns 0.
 float scripting::TScriptCharacter::Target_GetDist(int target) // FUNCTION: SHH 0x105a7d50
 {
 	ASSERTMSG(0, "Deprecated. This function was implemented retardedly.");
@@ -1954,7 +1954,7 @@ bool scripting::TScriptCharacter::Target_IsInFOV(float fov, int target) // FUNCT
 
 	return false;
 }
-
+// Returns true if the object can be seen by the current camera, taken as a sphere of 50 units radius.
 bool scripting::TScriptCharacter::Target_IsInCameraFrustum(int target) // FUNCTION: SHH 0x105a7ed0 // Pending comparison with the retail body.
 {
 	IObject* pTarget = TGO::GetObject(target, false);
@@ -1963,7 +1963,7 @@ bool scripting::TScriptCharacter::Target_IsInCameraFrustum(int target) // FUNCTI
 
 
 }
-
+// Returns true if any possible target lies within the given arc, distance and height limits.
 bool scripting::TScriptCharacter::Target_IsInRange(float angleCenter, float angleRange, float distMin, float distMax, float vertMin, float vertMax) // FUNCTION: SHH 0x105a7f10
 {
 
@@ -1985,7 +1985,7 @@ bool scripting::TScriptCharacter::Target_IsInRange(float angleCenter, float angl
 	return false;
 }
 
-
+// Stops the character from homing in on its target. Always returns true.
 bool scripting::TScriptCharacter::StopHoming() // FUNCTION: SHH 0x105a8070 // Verify the inline target release against the retail body.
 {
 
@@ -1998,7 +1998,7 @@ bool scripting::TScriptCharacter::StopHoming() // FUNCTION: SHH 0x105a8070 // Ve
 
 	return true;
 }
-
+// Weakens other characters' homing on this one, from 0 (no effect) to 1 (no homing at all).
 bool scripting::TScriptCharacter::AntiHoming(float level) // FUNCTION: SHH 0x105a80c0
 {
 
@@ -2018,7 +2018,7 @@ bool scripting::TScriptCharacter::AntiHoming(float level) // FUNCTION: SHH 0x105
 
 	return true;
 }
-
+// Moves the character to a world position at once and keeps its orientation.
 void scripting::TScriptCharacter::Teleport(const TVector& vPosWorld) // FUNCTION: SHH 0x105a8200
 {
 	TMatrix4 mCurrent = m_owner->Mtx_GetWorld();
@@ -2026,8 +2026,8 @@ void scripting::TScriptCharacter::Teleport(const TVector& vPosWorld) // FUNCTION
 	m_owner->Teleport(mCurrent, true, false, false, false, true, true);
 }
 
-
-
+// Moves the character at once to a position given in the target's own space and turns it to face the target.
+// Does nothing if the target does not exist.
 void scripting::TScriptCharacter::TeleportRelativeToTarget(int id, const TVector& vRelative) // FUNCTION: SHH 0x105a8270
 {
 	IObject* pTarget = TGO::GetObject(id, false);
@@ -2052,7 +2052,7 @@ void scripting::TScriptCharacter::TeleportRelativeToTarget(int id, const TVector
 
 
 
-
+// Returns true if the character is grabbing or being grabbed.
 bool scripting::TScriptCharacter::IsInGrapple() // FUNCTION: SHH 0x105a8410
 {
 	if (m_owner->pState->IsCurCategory(_sqcat_grab, _sqcat_grabreact))
@@ -2060,7 +2060,7 @@ bool scripting::TScriptCharacter::IsInGrapple() // FUNCTION: SHH 0x105a8410
 
 	return false;
 }
-
+// Returns the ID of the first grapple partner, or 0 if the character is not in a grapple.
 int scripting::TScriptCharacter::Grapple_Target() // FUNCTION: SHH 0x105a8480 ?Grapple_Target@TScriptCharacter@scripting@@QAEHXZ
 {
 	ICharacter* unk1 = m_scriptData->m_grappleManager->GetPartner(0);
@@ -2074,21 +2074,21 @@ void scripting::TScriptCharacter::Grapple_Grab(bool bKeepAtSameHeight, bool bDon
 
 	m_scriptData->m_grappleManager->GrabTarget(bKeepAtSameHeight, bDontAllowAttakerMovement, bSetMinimumY, false);
 }
-
+// Starts a grapple with the given character.
 void scripting::TScriptCharacter::Grapple_GrabTarget(int target, bool bKeepAtSameHeight, bool bDontAllowAttakerMovement, bool bSetMinimumY) // FUNCTION: SHH 0x105a84f0 ?Grapple_GrabTarget@TScriptCharacter@scripting@@QAEXH_N00@Z
 {
 
 
 	m_scriptData->m_grappleManager->Grab(target, bKeepAtSameHeight, bDontAllowAttakerMovement, bSetMinimumY, false);
 }
-
+// Lets go of the grapple partner.
 void scripting::TScriptCharacter::Grapple_Release() // FUNCTION: SHH 0x105a8520 ?Grapple_Release@TScriptCharacter@scripting@@QAEXXZ
 {
 
 
 	m_scriptData->m_grappleManager->Release();
 }
-
+// Swaps the roles in a grapple between two characters, so that the partner takes the lead.
 void scripting::TScriptCharacter::Grapple_FlipAttackerAndDefender() // FUNCTION: SHH 0x105a8540 ?Grapple_FlipAttackerAndDefender@TScriptCharacter@scripting@@QAEXXZ
 {
 
@@ -2110,8 +2110,8 @@ void scripting::TScriptCharacter::Target_SetTarget(int id) // FUNCTION: SHH 0x10
 
 
 
-
-
+// Returns true if the target is inside an arc of the character's view, turned by facing steps of 45 degrees. An
+// AI-controlled character that has an enemy always tests that enemy, whatever ID is given.
 bool scripting::TScriptCharacter::TargetInFOV(float angleRange, int facing, bool bUseHeadAlignment, int iOptionalTargetID) // FUNCTION: SHH 0x105a8590
 {
 
@@ -2135,7 +2135,7 @@ bool scripting::TScriptCharacter::TargetInFOV(float angleRange, int facing, bool
 
 	return m_owner->ObjectInFOV(pObject, angleCenter, angleRange, bUseHeadAlignment);
 }
-
+// Returns true if this character is inside an arc of its target's view, turned by steps of 45 degrees.
 bool scripting::TScriptCharacter::InTargetFOV(float angleRange, int facing, bool bUseHeadAlignment) // FUNCTION: SHH 0x105a8690
 {
 
@@ -2150,7 +2150,7 @@ bool scripting::TScriptCharacter::InTargetFOV(float angleRange, int facing, bool
 
 	return pTarget->ObjectInFOV(m_owner, angleCenter, angleRange, bUseHeadAlignment);
 }
-
+// Returns true if this character is inside an arc of the player's view, turned by steps of 45 degrees.
 bool scripting::TScriptCharacter::InPlayerFOV(float angleRange, int facing, bool bUseHeadAlignment) // FUNCTION: SHH 0x105a8760
 {
 
@@ -2164,7 +2164,7 @@ bool scripting::TScriptCharacter::InPlayerFOV(float angleRange, int facing, bool
 	return pPlayer->ObjectInFOV(m_owner, angleCenter, angleRange, bUseHeadAlignment);
 }
 
-
+// Returns the horizontal distance to a target, or to a point offset in its own axes; 1.0e38 without one.
 float scripting::TScriptCharacter::Target_Distance(int TargetId, float dx, float dy, float dz) // FUNCTION: SHH 0x105a87e0
 {
 
@@ -2194,7 +2194,7 @@ float scripting::TScriptCharacter::Target_Distance(int TargetId, float dx, float
 	diff.y = 0.0f;
 	return diff.Length();
 }
-
+// Returns how much higher the target is than this character, or 1.0e38 if there is no target.
 float scripting::TScriptCharacter::Target_GetVertDistanceToTarget(int targetId) // FUNCTION: SHH 0x105a89b0
 {
 	IObject* pTarget = NULL;
@@ -2217,8 +2217,8 @@ float scripting::TScriptCharacter::Target_GetVertDistanceToTarget(int targetId) 
 
 
 
-
-
+// Returns the squared horizontal distance to a target, or to a point offset in the target's own axes. An ID of
+// -1 means the current target. Returns 1.0e38 if there is no target.
 float scripting::TScriptCharacter::Target_DistanceSquared(int TargetId, float dx, float dy, float dz) // FUNCTION: SHH 0x105a8a70
 {
 
@@ -2249,27 +2249,27 @@ float scripting::TScriptCharacter::Target_DistanceSquared(int TargetId, float dx
 	diff.y = 0.0f;
 	return diff.LengthSquared();
 }
-
+// Returns true if the target is horizontally closer than the threshold. An ID of -1 means the current target.
 bool scripting::TScriptCharacter::Target_DistanceWithin(float rThreshold, int TargetId) // FUNCTION: SHH 0x105a8c40
 {
 	const float rThresholdSquared = rThreshold * rThreshold;
 
 	return rThresholdSquared > Target_DistanceSquared(TargetId, 0.0f, 0.0f, 0.0f);
 }
-
+// Returns true if the target is horizontally farther away than the threshold, or if there is no target.
 bool scripting::TScriptCharacter::Target_DistanceBeyond(float rThreshold, int TargetId) // FUNCTION: SHH 0x105a8ca0
 {
 	const float rThresholdSquared = rThreshold * rThreshold;
 
 	return Target_DistanceSquared(TargetId, 0.0f, 0.0f, 0.0f) > rThresholdSquared;
 }
-
+// Returns true if the horizontal distance to the target lies between the two thresholds.
 bool scripting::TScriptCharacter::Target_DistanceBetween(float rMinThreshold, float rMaxThreshold, int TargetId) // FUNCTION: SHH 0x105a8d10
 {
 	return Target_DistanceBeyond(rMinThreshold, TargetId) && Target_DistanceWithin(rMaxThreshold, TargetId);
 }
 
-
+// Returns true if nothing blocks a move by this local offset and, on request, there is ground at its end.
 bool scripting::TScriptCharacter::MoveSafe(float x, float z, bool bCheckGround) // FUNCTION: SHH 0x105a8d70
 {
 
@@ -2278,7 +2278,7 @@ bool scripting::TScriptCharacter::MoveSafe(float x, float z, bool bCheckGround) 
 	TVector target = m_owner->Mtx_GetWorld() * delta;
 	return m_owner->GetAI()->IsMoveSafe(target, bCheckGround, 8.0f);
 }
-
+// Returns the horizontal world direction to a target, or a zero vector if there is none.
 TVector scripting::TScriptCharacter::Target_Dir(int optionalTarget) // FUNCTION: SHH 0x105a8e20
 {
 
@@ -2298,7 +2298,7 @@ TVector scripting::TScriptCharacter::Target_Dir(int optionalTarget) // FUNCTION:
 
 	return delta.Normal();
 }
-
+// Returns the horizontal direction to a target in this character's own space, or a zero vector without one.
 TVector scripting::TScriptCharacter::Target_DirLocal(int optionalTarget) // FUNCTION: SHH 0x105a8f40
 {
 
@@ -2326,7 +2326,7 @@ TVector scripting::TScriptCharacter::Target_DirLocal(int optionalTarget) // FUNC
 
 	return deltaLocal;
 }
-
+// Returns true if the target is within an arc of angleRange degrees centred behind the character.
 bool scripting::TScriptCharacter::Target_Behind(float angleRange, int optionalTarget) // FUNCTION: SHH 0x105a9160
 {
 
@@ -2359,7 +2359,7 @@ bool scripting::TScriptCharacter::Target_Behind(float angleRange, int optionalTa
 
 	return false;
 }
-
+// Returns the turn towards a target in degrees, -180 to 180 and positive to the right; 0 without a target.
 float scripting::TScriptCharacter::Target_Angle(int optionalTarget) // FUNCTION: SHH 0x105a92e0
 {
 	int targetID = optionalTarget ? optionalTarget : m_scriptData->m_pTargetFinder->GetTarget();
@@ -2407,8 +2407,8 @@ float scripting::TScriptCharacter::Target_Angle(int optionalTarget) // FUNCTION:
 
 
 
-
-
+// Finds the nearest squad member within an arc around the given direction, stores it as this character's buddy
+// and returns its ID, or 0 if there is none. A distance of 0 or less means the AI's outer wait radius.
 int scripting::TScriptCharacter::AI_GetBuddyTransID(float direction, float angle, float distance) // FUNCTION: SHH 0x105a9650
 {
 
@@ -2441,7 +2441,7 @@ int scripting::TScriptCharacter::AI_GetBuddyTransID(float direction, float angle
 
 	return 0;
 }
-
+// Offers an attack to an AI-controlled squad member nearby. Returns true if the attack can reach the target.
 bool scripting::TScriptCharacter::AI_BuddyTrans(float direction, float angle, const char* sequenceName, int tween, int skip, float distance, float bias, float tweenAnimSpeed) // FUNCTION: SHH 0x105a9800
 {
 
@@ -2565,17 +2565,17 @@ bool scripting::TScriptCharacter::AI_BuddyTrans(float direction, float angle, co
 
 
 
-
+// Offers an attack sequence with default settings: no target options, no preferred bone and a bias of 1.
 bool scripting::TScriptCharacter::AI_Trans(bool inputCondition, short seqIndex, int tween, int skip) // FUNCTION: SHH 0x105aa100 // Pending comparison with the retail body.
 {
 	return AI_Trans(inputCondition, seqIndex, tween, skip, 0, TIDString(), 1.0f, 0.0f, false);
 }
-
+// Offers an attack sequence with the given target options and bias, and without a preferred target bone.
 bool scripting::TScriptCharacter::AI_Trans(bool inputCondition, short seqIndex, int tween, int skip, int target, float bias) // FUNCTION: SHH 0x105aa190 // Pending comparison with the retail body.
 {
 	return AI_Trans(inputCondition, seqIndex, tween, skip, target, TIDString(), bias, 0.0f, false);
 }
-
+// Offers an attack to the AI or, on request, the player. True if a target is in reach or none is needed.
 bool scripting::TScriptCharacter::AI_Trans(bool inputCondition, short seqIndex, int tween, int skip, int targetable, const TIDString& pPreferredTargetBone, float bias, float tweenAnimSpeed, bool testStraightPath) // FUNCTION: SHH 0x105aa220
 {
 
@@ -2853,7 +2853,7 @@ bool scripting::TScriptCharacter::AI_Trans(bool inputCondition, short seqIndex, 
 		Log("EXIT: AI_Trans not accepted.");
 	return false;
 }
-
+// Turns the animation's own movement on or off (yOnly keeps height changes when off), or only its rotation.
 bool scripting::TScriptCharacter::Anim_Translate(bool enabled, bool yOnly, bool RotationOnly) // FUNCTION: SHH 0x105abaf0
 {
 
@@ -2882,18 +2882,18 @@ bool scripting::TScriptCharacter::Anim_Translate(bool enabled, bool yOnly, bool 
 
 	return ret;
 }
-
+// Meant to weight the additive part of a blend, but only sets the balance that Setup2AnimBlend() uses.
 void scripting::TScriptCharacter::Setup1AnimAnd1AdditiveBlend(float additiveweight) // FUNCTION: SHH 0x105abbe0
 {
 	TStyle::SetParams1AnimAnd1Additive(additiveweight);
 }
-
+// Sets the balance of a blend of two animations: 0 plays only the first one, 1 only the second.
 void scripting::TScriptCharacter::Setup2AnimBlend(float ratio) // FUNCTION: SHH 0x105abc00
 {
 	TStyle::SetParams2Anim(ratio);
 }
 
-
+// Aims a two-pose blend up or down at a point, seen from a bone. The aim moves by at most maxChange a call.
 float scripting::TScriptCharacter::Setup2PoseBlend(const TVector& targetLoc, float& lastAimY, float maxChange, float yRange, TIDString boneID, float weight) // FUNCTION: SHH 0x105abc20
 {
 	float xResult, yResult;
@@ -2930,8 +2930,8 @@ float scripting::TScriptCharacter::Setup2PoseBlend(const TVector& targetLoc, flo
 
 
 
-
-
+// Aims a two-pose blend up or down at a point, seen from sourceLoc. yRange is the angle that gives the full
+// pose, and the aim moves by at most maxChange per call. Returns the new aim, which is also kept in lastAimY.
 float scripting::TScriptCharacter::Setup2PoseBlend(const TVector& targetLoc, float& lastAimY, float maxChange, float yRange, const TVector& sourceLoc, float weight) // FUNCTION: SHH 0x105abd70
 {
 	float xResult, yResult;
@@ -2969,18 +2969,18 @@ float scripting::TScriptCharacter::Setup2PoseBlend(const TVector& targetLoc, flo
 
 
 
-
+// Sets a two-pose blend directly, from -1 to 1. The sign selects the pose and the size sets its weight.
 void scripting::TScriptCharacter::SetParams2Pose(float targetAimY) // FUNCTION: SHH 0x105abe70
 {
 	TStyle::SetParams2Pose(targetAimY);
 }
-
+// Sets the position of a three-animation blend, from -1 to 1 with the middle animation at 0.
 void scripting::TScriptCharacter::Setup3AnimBlend(float ratio) // FUNCTION: SHH 0x105abe90
 {
 	TStyle::SetParams3Anim(ratio);
 }
 
-
+// Not implemented: only raises an assertion. Setup4AnimAndCenterBlend() is the working version.
 void scripting::TScriptCharacter::Setup4AnimBlend(float movex, float movey, float& lastx, float& lasty, float innerRadius, float elapsed, float smoothness) // FUNCTION: SHH 0x105abeb0 // Verify the retail assertion and source line.
 {
 
@@ -3092,9 +3092,9 @@ float scripting::TScriptCharacter::Setup5AnimBlend(const TVector& targetLoc, flo
 	return targetAimX;
 }
 
-
-
-
+// Aims a five-animation blend (centre, left, right, up, down) along a look direction. The aim moves by a
+// limited amount per frame, xRange and yRange are the angles that give the full pose, and weight scales the
+// result. Returns the new horizontal aim.
 float scripting::TScriptCharacter::Setup5AnimBlendLookDir(const TVector& lookDir, float& lastAimX, float& lastAimY, float maxChange, float xRange, float yRange, float elapsed, float xBias, float weight) // FUNCTION: SHH 0x105ac380
 {
 
@@ -3135,8 +3135,8 @@ float scripting::TScriptCharacter::Setup5AnimBlendLookDir(const TVector& lookDir
 	return targetAimX;
 }
 
-
-
+// Works out how far a five-animation blend must turn to aim from a bone at a point. The results are fractions
+// of xRange and yRange, and may go beyond 1.
 float scripting::TScriptCharacter::Test5AnimBlend(const TVector& targetLoc, float xRange, float yRange, TIDString boneID, float xBias, float* xResult, float* yResult) // FUNCTION: SHH 0x105ac550
 {
 	short blendPivotIndex = 0;
@@ -3156,7 +3156,7 @@ float scripting::TScriptCharacter::Test5AnimBlend(const TVector& targetLoc, floa
 
 
 
-
+// Same as above, but aims from a given point instead of a bone.
 float scripting::TScriptCharacter::Test5AnimBlend(const TVector& targetLoc, float xRange, float yRange, const TVector& sourceloc, float xBias, float* xResult, float* yResult)
 {
 	TVector toTarget = targetLoc - sourceloc;
@@ -3166,9 +3166,9 @@ float scripting::TScriptCharacter::Test5AnimBlend(const TVector& targetLoc, floa
 
 
 
-
-
-
+// Splits a look direction, turned by xBias degrees, into sideways and upward angles from the character's
+// facing. Each angle is returned as a fraction of its range: positive to the right and up, beyond 1 when out of
+// range.
 float scripting::TScriptCharacter::Test5AnimBlendLookDir(const TVector& lookDir, float xRange, float yRange, float xBias, float* xResult, float* yResult) // FUNCTION: SHH 0x105ac730
 {
 	TVector facing;
@@ -3223,19 +3223,19 @@ float scripting::TScriptCharacter::Test5AnimBlendLookDir(const TVector& lookDir,
 
 
 
-
-
+// Sets the horizontal and vertical position, each from -1 to 1, of a five-animation blend. Same as
+// Setup5AnimRatio().
 void scripting::TScriptCharacter::SetupNPoseBlendRatios(float x, float y) // FUNCTION: SHH 0x105aca80
 {
 	TStyle::SetParams5Anim(x, y);
 }
 
-
+// Sets the horizontal and vertical position, each from -1 to 1, of a five-animation blend.
 void scripting::TScriptCharacter::Setup5AnimRatio(float x, float y) // FUNCTION: SHH 0x105acab0 // Awaiting comparison of the style wrapper.
 {
 	TStyle::SetParams5Anim(x, y);
 }
-
+// Applies the current blend settings to the animation that is playing in the slot.
 void scripting::TScriptCharacter::UpdateBlendRatio(int slot, float weight) // FUNCTION: SHH 0x105acae0
 {
 
@@ -3254,8 +3254,8 @@ void scripting::TScriptCharacter::UpdateBlendRatio(int slot, float weight) // FU
 
 
 
-
-
+// Applies the current blend settings to the animation of the grapple partner, or of the target if there is no
+// partner.
 void scripting::TScriptCharacter::UpdateGrappleTargetBlendRatio(int slot, float weight) // FUNCTION: SHH 0x105acbc0
 {
 	ASSERT(!ScriptFunc_GetStreamMode());
@@ -3295,7 +3295,7 @@ void scripting::TScriptCharacter::GetPositionOfTarget(int id, TVector* vec) // F
 	else
 		vec->Set(1.0e38f, 1.0e38f, 1.0e38f);
 }
-
+// Outputs the position of an object's origin, or 1.0e38 on each axis if the object does not exist.
 void scripting::TScriptCharacter::GetFeetPositionOfTarget(int id, TVector* vec) // FUNCTION: SHH 0x105acd80
 {
 	if (IObject* o = TGO::GetObject(id, false))
@@ -3306,7 +3306,7 @@ void scripting::TScriptCharacter::GetFeetPositionOfTarget(int id, TVector* vec) 
 		vec->Set(1.0e38f, 1.0e38f, 1.0e38f);
 }
 
-
+// Adds an animation with its category conditions to a layer rule. Nothing plays the animations of layer rules.
 void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, int boneGroup, float speed, int startFrame, const TBitField<96>& requiredCategory, const TBitField<96>& preventCategory) // FUNCTION: SHH 0x105ace00
 {
 
@@ -3330,7 +3330,7 @@ void scripting::TScriptCharacter::LayerRule(int layerID, const char* pAnimName, 
 	dRule.Add(TRule_LayerRule(layerID));
 	dRule.At(dRule.Length() - 1).m_dData.Add(newData);
 }
-
+// Turns a layer rule on or off and gives it a free slot, though nothing plays the animations of layer rules.
 void scripting::TScriptCharacter::SetLayerRule(int layerID, bool bStatus) // FUNCTION: SHH 0x105acf50
 {
 	TArray<TRule_LayerRule>& dRule = m_scriptData->nav.dRule_LayerRule;
@@ -3448,7 +3448,7 @@ TMatrix4 scripting::TScriptCharacter::GetBoneMat(TIDString boneID) // FUNCTION: 
 
 	return aimBone;
 }
-
+// Converts an offset in the character's own space into a world position.
 TVector scripting::TScriptCharacter::GetOffsetWorldPos(float xOffset, float yOffset, float zOffset) // FUNCTION: SHH 0x105ad450
 {
 
@@ -3460,7 +3460,7 @@ TVector scripting::TScriptCharacter::GetOffsetWorldPos(float xOffset, float yOff
 	Matrix4TransformList(&vOffsetWorldLoc, &mWorldMat, &vOffset, 1, sizeof(TVector));
 	return vOffsetWorldLoc;
 }
-
+// Converts an offset in a bone's own space into a world position.
 TVector scripting::TScriptCharacter::GetOffsetBonePos(TIDString boneID, float xOffset, float yOffset, float zOffset) // FUNCTION: SHH 0x105ad4e0
 {
 
@@ -3472,7 +3472,7 @@ TVector scripting::TScriptCharacter::GetOffsetBonePos(TIDString boneID, float xO
 
 	return vOffsetBoneLoc;
 }
-
+// Adds a bone that attackers can home in on. The list is cleared again at every tick of the character.
 void scripting::TScriptCharacter::AddHomingBone(TIDString boneID) // FUNCTION: SHH 0x105ad5c0
 {
 	short bone = -1;
@@ -3482,7 +3482,7 @@ void scripting::TScriptCharacter::AddHomingBone(TIDString boneID) // FUNCTION: S
 		m_owner->pState->AddHomingBone(bone);
 
 }
-
+// Names the bone group that belongs to an animation slot. Call it in define_classinfo only.
 void scripting::TScriptCharacter::RegisterBoneGroup(int slot, const char* boneGroup) // FUNCTION: SHH 0x105ad650 // Pending comparison with the retail body.
 {
 
@@ -3497,15 +3497,15 @@ void scripting::TScriptCharacter::RegisterBoneGroup(int slot, const char* boneGr
 	ASSERTMSG((IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->bDisablePrecache) || IStandard->base.pIF->pRes->IsDebugLockEnabled() || IStandard->base.pIF->pRes->IsPackMode() || IStandard->base.pIF->pRes->IsPreCaching(), "RegisterBoneGroups must now be done in define_classinfo");
 	m_classInfo->m_boneGroups.Add(TScriptCharacterInfo::TBoneGroup(slot, boneGroup));
 }
-
+// Starts a sequence on one bone group, on top of whatever plays in the other slots.
 void scripting::TScriptCharacter::PlayLayeredSequence(short seqIndex, int boneGroup, int tweenTicks, int tweenOutTicks, int startTick, float tweenAnimSpeed, bool allowTransToSelf) // FUNCTION: SHH 0x105ad780
 {
 	TSequence* seq = GetSeqPtr(seqIndex);
 	ExecuteTransition(seq, tweenTicks, startTick, boneGroup, tweenOutTicks, tweenAnimSpeed, false, allowTransToSelf);
 }
 
-
-
+// Fades out the sequence in a slot over the given number of ticks. Its Exit event is sent at once. Gives a
+// warning if the slot is empty.
 void scripting::TScriptCharacter::StopLayeredSequence(int slot, int tweenOutTicks) // FUNCTION: SHH 0x105ad800
 {
 
@@ -3531,7 +3531,7 @@ void scripting::TScriptCharacter::StopLayeredSequence(int slot, int tweenOutTick
 
 
 }
-
+// Returns true if the slot plays a sequence, or the given one, optionally not counting one that fades out.
 bool scripting::TScriptCharacter::IsLayeredSequencePlaying(int slot, bool bIgnoreTweeningOut, short optionalSequenceMatchIndex) // FUNCTION: SHH 0x105ad980
 {
 
@@ -3540,7 +3540,7 @@ bool scripting::TScriptCharacter::IsLayeredSequencePlaying(int slot, bool bIgnor
 		return m_sequences[slot] && (!bIgnoreTweeningOut || !m_frameManagers[slot].IsTweeningOut());
 	return m_sequences[slot] == GetSeqPtr(optionalSequenceMatchIndex) && (!bIgnoreTweeningOut || !m_frameManagers[slot].IsTweeningOut());
 }
-
+// Returns true if the slot plays exactly this sequence, optionally not counting one that is fading out.
 bool scripting::TScriptCharacter::IsLayeredSeqPtrPlaying(int slot, bool bIgnoreTweeningOut, scripting::TSequence* seqPtrMatchIndex) // FUNCTION: SHH 0x105ada90
 {
 
@@ -3550,7 +3550,7 @@ bool scripting::TScriptCharacter::IsLayeredSeqPtrPlaying(int slot, bool bIgnoreT
 
 	return m_sequences[slot] == seqPtrMatchIndex && (!bIgnoreTweeningOut || !m_frameManagers[slot].IsTweeningOut());
 }
-
+// Adds to the power level of this character's unblocked attacks, for this sequence or permanently.
 void scripting::TScriptCharacter::ShiftAttackPowerLevel(int shift, bool bPermanent) // FUNCTION: SHH 0x105adb10
 {
 	m_owner->m_shiftAttackPowerLevel = shift;
@@ -3560,7 +3560,7 @@ void scripting::TScriptCharacter::ShiftAttackPowerLevel(int shift, bool bPermane
 	else
 		m_scriptData->flags &= ~0x1000;
 }
-
+// Lowers the power level of attacks that hit this character while it is not blocking.
 void scripting::TScriptCharacter::ShiftDefensePowerLevel(int shift, bool bPermanent) // FUNCTION: SHH 0x105adb70
 {
 	m_owner->m_shiftDefensePowerLevel = shift;
@@ -3570,7 +3570,7 @@ void scripting::TScriptCharacter::ShiftDefensePowerLevel(int shift, bool bPerman
 	else
 		m_scriptData->flags &= ~0x800;
 }
-
+// Lowers the power level of attacks that this character blocks, for this sequence or permanently.
 void scripting::TScriptCharacter::ShiftDefenseBlockPowerLevel(int shift, bool bPermanent) // FUNCTION: SHH 0x105adbd0
 {
 	m_owner->m_shiftDefenseBlockPowerLevel = shift;
@@ -3580,7 +3580,7 @@ void scripting::TScriptCharacter::ShiftDefenseBlockPowerLevel(int shift, bool bP
 	else
 		m_scriptData->flags &= ~0x2000;
 }
-
+// Adds to the power level of this character's attacks when they are blocked.
 void scripting::TScriptCharacter::ShiftAttackBlockPowerLevel(int shift, bool bPermanent) // FUNCTION: SHH 0x105adc30
 {
 	m_owner->m_shiftAttackBlockPowerLevel = shift;
@@ -3590,39 +3590,39 @@ void scripting::TScriptCharacter::ShiftAttackBlockPowerLevel(int shift, bool bPe
 	else
 		m_scriptData->flags &= ~0x4000;
 }
-
+// Protects against attacks up to a power level. The percentages are the damage and push that still get through.
 void scripting::TScriptCharacter::Immunity(int powerLevel, float immuneDamagePercent, float immuneMomentumPercent, const char* pScript, bool bPlayReaction, int options) // FUNCTION: SHH 0x105adc90
 {
 
 
 	m_owner->Immunity_Add(TImmunityEntry(powerLevel, 0, immuneDamagePercent, immuneMomentumPercent, pScript, bPlayReaction, options, 0));
 }
-
+// Removes the immunities that have any of these options, or with 0 all except those marked to be kept.
 void scripting::TScriptCharacter::ClearImmunity(int options) // FUNCTION: SHH 0x105adcf0
 {
 	m_owner->Immunity_Clear(options);
 
 }
 
-
+// Loads an animated camera file and returns its handle, or -1 if the file does not exist.
 int scripting::TScriptCharacter::AnimCam_Load(const char* filename) // FUNCTION: SHH 0x105add10
 {
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->Load(filename);
 
 }
-
+// Asks for an animated camera file to be loaded in advance. Returns false if the file does not exist.
 bool scripting::TScriptCharacter::AnimCam_PreCache(const char* filename) // FUNCTION: SHH 0x105add40
 {
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->PreCacheAnim(filename);
 
 }
-
+// Returns the handle of an animated camera file that has been loaded, or -1.
 int scripting::TScriptCharacter::AnimCam_GetId(const char* filename) // FUNCTION: SHH 0x105add60
 {
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->GetCameraIndex(filename);
 
 }
-
+// Plays the best path of a set, relative to this character. Returns its index in the set, or -1.
 int scripting::TScriptCharacter::AnimCam_Play(const TAnimatedCameraPotentialPathSet& pathSet) // FUNCTION: SHH 0x105add80
 {
 
@@ -3637,7 +3637,7 @@ int scripting::TScriptCharacter::AnimCam_Play(const TAnimatedCameraPotentialPath
 
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->Play(pathSet);
 }
-
+// Plays the last animated camera path again, still relative to the character it was first played for.
 int scripting::TScriptCharacter::AnimCam_PlayLast() // FUNCTION: SHH 0x105ade00
 {
 
@@ -3652,7 +3652,7 @@ int scripting::TScriptCharacter::AnimCam_PlayLast() // FUNCTION: SHH 0x105ade00
 	lastPath.SetRelativeToCharacterID(m_owner->GetID());
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->PlayLast();
 }
-
+// Stops the animated camera.
 void scripting::TScriptCharacter::AnimCam_Stop() // FUNCTION: SHH 0x105adf20
 {
 	static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->StopAll();
@@ -3661,8 +3661,8 @@ void scripting::TScriptCharacter::AnimCam_Stop() // FUNCTION: SHH 0x105adf20
 
 
 
-
-
+// Returns true if something blocks the view from this camera path to the character for 0.1 seconds or longer.
+// The ray length has no effect.
 bool scripting::TScriptCharacter::AnimCam_IsPathObscured(int handle, int path, float rayLength0to1) // FUNCTION: SHH 0x105adf50
 {
 	ASSERT(handle != -1);
@@ -3677,7 +3677,7 @@ int scripting::TScriptCharacter::AnimCam_GetNumPaths(int handle) // FUNCTION: SH
 		return 0;
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->GetNumPaths(handle);
 }
-
+// Ranks camera paths 0 to 3 (one per quadrant) so that the one nearest the camera comes first; path 4 is last.
 void scripting::TScriptCharacter::AnimCam_FillInPathSetBasedOnQuadrant(TAnimatedCameraPotentialPathSet& pathSet, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType) // FUNCTION: SHH 0x105ae030
 {
 	pathSet.RemoveAllPotentialPaths();
@@ -3720,12 +3720,12 @@ void scripting::TScriptCharacter::AnimCam_FillInPathSetBasedOnQuadrant(TAnimated
 
 
 
-
+// Returns the index of the path that would be chosen from the set right now, or -1, without playing it.
 int scripting::TScriptCharacter::AnimCam_WhichPathWouldYouPlayNow(TAnimatedCameraPotentialPathSet& pathSet) // FUNCTION: SHH 0x105ae870
 {
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->Choose(pathSet);
 }
-
+// Plays one given path of an animated camera, relative to this character.
 int scripting::TScriptCharacter::AnimCam_PlayPath(int animCamHandle, int path, float blendInSecs, float blendOutSecs, bool bMoveWhileTweening, TINTERPTYPE interpType) // FUNCTION: SHH 0x105ae8a0
 {
 
@@ -3739,7 +3739,7 @@ int scripting::TScriptCharacter::AnimCam_PlayPath(int animCamHandle, int path, f
 	pathSet.AddPotentialPath(TAnimatedCameraPotentialPath(1, path, blendInSecs, blendOutSecs, bMoveWhileTweening, interpType));
 	return AnimCam_Play(pathSet);
 }
-
+// Plays the animated camera path that suits the camera's current quadrant around the player.
 int scripting::TScriptCharacter::AnimCam_PlayBestPathBasedOnQuadrant(int animCamHandle, float blendInSecs, float blendOutSecs, bool bMoveWhileTweening, TINTERPTYPE interpType) // FUNCTION: SHH 0x105ae9e0
 {
 
@@ -3753,7 +3753,7 @@ int scripting::TScriptCharacter::AnimCam_PlayBestPathBasedOnQuadrant(int animCam
 	AnimCam_FillInPathSetBasedOnQuadrant(pathSet, blendInSecs, blendOutSecs, bMoveWhileTweening, interpType);
 	return AnimCam_Play(pathSet);
 }
-
+// Returns whether animated cameras follow the time scale of the character's animation.
 bool scripting::TScriptCharacter::AnimCam_IsLockedToCharAnimTimeScale() // FUNCTION: SHH 0x105aead0
 {
 	return IAnimCamManager::IsCamLockedToCharAnimTimeScale();
@@ -3762,18 +3762,18 @@ void scripting::TScriptCharacter::AnimCam_SetLockedToCharAnimTimeScale(bool lock
 {
 	IAnimCamManager::SetLockedToCharAnimTimeScale(locked);
 }
-
+// Scales the movement, not the rotation, of an animation placed by an animation helper object (AHO).
 void scripting::TScriptCharacter::SetAnimTranslationOnlyScalingFactor(float factor) // FUNCTION: SHH 0x105aeb00 // Verify the owner accessor and member offset.
 {
 
 	m_owner->SetAnimTranslationOnlyScalingFactor(factor);
 }
-
+// Sets whether animated cameras loop.
 void scripting::TScriptCharacter::AnimCam_SetLooping(bool bLooping) // FUNCTION: SHH 0x105aeb30
 {
 	static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->SetLooping(bLooping);
 }
-
+// Returns true if an animated camera is playing.
 bool scripting::TScriptCharacter::AnimCam_IsAnyPlaying() // FUNCTION: SHH 0x105aeb50
 {
 	return static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton())->IsPlaying();

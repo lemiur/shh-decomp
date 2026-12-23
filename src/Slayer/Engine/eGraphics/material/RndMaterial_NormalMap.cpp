@@ -15,8 +15,8 @@
 
 
 
-
-
+// Starts with white tints and full normal map and parallax scales. The specular power is not set here; it comes
+// from the material file.
 TRndMaterial_NormalMap::TRndMaterial_NormalMap() // FUNCTION: SHH 0x110b9fd0
 {
 	m_type = RND_MATERIAL_NORMALMAP;
@@ -31,14 +31,14 @@ TRndMaterial_NormalMap::TRndMaterial_NormalMap() // FUNCTION: SHH 0x110b9fd0
 }
 
 
-
+// The textures are released by the base class; there is nothing else to free.
 TRndMaterial_NormalMap::~TRndMaterial_NormalMap() // FUNCTION: SHH 0x110ba130
 {
 
 }
 
 
-
+// Loads the M_NM shaders the first time it is called; later calls only count another user.
 void TRndMaterial_NormalMap::LoadShaders() // FUNCTION: SHH 0x110ba150
 {
 	LoadMaterialShaders("M_NM");
@@ -46,14 +46,14 @@ void TRndMaterial_NormalMap::LoadShaders() // FUNCTION: SHH 0x110ba150
 
 
 
-
+// Gives up one use of the M_NM shaders; the last one releases them.
 void TRndMaterial_NormalMap::UnloadShaders() // FUNCTION: SHH 0x110bad00
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common material settings, then the diffuse and specular tints, normal map scale, parallax scale and
+// specular power.
 void TRndMaterial_NormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110baf00
 {
 
@@ -77,9 +77,9 @@ void TRndMaterial_NormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextu
 
 
 
-
-
-
+// Binds the diffuse, specular and normal maps and their settings for the color pass, or sets up a depth or
+// shadow map pass. A specular power below 1 is raised to 1. Unless the specular map is a plain color, its blue
+// channel is used as self-illumination.
 void TRndMaterial_NormalMap::Enable() // FUNCTION: SHH 0x110bb0a0
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -132,7 +132,7 @@ void TRndMaterial_NormalMap::Enable() // FUNCTION: SHH 0x110bb0a0
 
 
 
-
+// Sets the material's render flags on the renderable.
 void TRndMaterial_NormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110bb450
 {
 	AttachCommonToRenderable(pRenderable);
@@ -140,21 +140,21 @@ void TRndMaterial_NormalMap::AttachToRenderable(TRndRenderable* pRenderable) // 
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_NormalMap::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110bb470
 {
 
 }
 
 
-
+// Uploads the tints, UV transforms and light counts for one renderable, taking its visual hints into account.
 inline void TRndMaterial_NormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110bbc50
 {
 #include "RndVisualHintProcess.hpp"
 }
 
-
-
+// Draws one renderable with the shaders that fit its geometry type, its lightmap and the lights that reach it.
+// Draws nothing in depth-only passes while the wireframe debug mode is on.
 void TRndMaterial_NormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110bb480
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

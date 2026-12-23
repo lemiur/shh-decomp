@@ -46,7 +46,7 @@ INSTANCE_IMPLEMENT(TProjectileManager, IObject) // FUNCTION: SHH 0x104bb4b0 // F
 
 
 
-
+// Creates a projectile template from a WPTemplate element of the XML file. Returns null for any other element.
 inline TProjectileTemplate* TProjectileTemplateController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x104c1190
 {
 	if (StrICmp(name, "WPTemplate") == 0)
@@ -64,7 +64,7 @@ inline TProjectileTemplate* TProjectileTemplateController::operator()(TXMLProper
 
 
 
-
+// Starts with no projectiles or templates. It is a singleton that ticks and never sleeps.
 TProjectileManager::TProjectileManager() // FUNCTION: SHH 0x104bb530
 	: m_projectileId(0), m_pReactionTable(0), m_CollidingProjectileTemplate(0), m_CollidingProjectile(0), m_CollidingObject(0), m_bPlayingSounds(false), m_bPlayingFX(false)
 {
@@ -72,7 +72,7 @@ TProjectileManager::TProjectileManager() // FUNCTION: SHH 0x104bb530
 	m_timerGroup = TIMERCAT_AI;
 	m_bCanSleep = false;
 }
-
+// Releases the reaction table and deletes all projectiles and templates.
 TProjectileManager::~TProjectileManager() // FUNCTION: SHH 0x104bb650
 {
 	if (m_pReactionTable)
@@ -82,18 +82,18 @@ TProjectileManager::~TProjectileManager() // FUNCTION: SHH 0x104bb650
 	CleanupSingleton();
 	ClearAndDelete(m_dpTemplates);
 }
-
+// Deletes all projectiles on any map event; the templates are kept.
 void TProjectileManager::Singleton_OnMapEvent(const char* szMapName, EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x104bb740
 {
 	CleanupSingleton();
 }
-
+// Deletes all projectiles, both those in flight and those in the pool.
 void TProjectileManager::CleanupSingleton() // FUNCTION: SHH 0x104bb760
 {
 	ClearAndDelete(m_dpProjectiles);
 	ClearAndDelete(m_dpDeadProjectiles);
 }
-
+// Requests the projectile definitions, in binary form if that is enabled and the file exists.
 void TProjectileManager::PreCache() // FUNCTION: SHH 0x104bb790
 {
 
@@ -106,7 +106,7 @@ void TProjectileManager::PreCache() // FUNCTION: SHH 0x104bb790
 		IStandard->base.pIF->pRes->PreCache("gameinfo\\weapons\\projectiles.xml", RESOURCETYPE_XML, 0);
 
 }
-
+// Does nothing and returns true; single projectile types need no loading ahead of time.
 bool TProjectileManager::PreCache(unsigned int ulTemplate) // FUNCTION: SHH 0x104bb8f0
 {
 	return true;
@@ -118,13 +118,13 @@ bool TProjectileManager::PreCache(unsigned int ulTemplate) // FUNCTION: SHH 0x10
 
 
 
-
+// Returns the one projectile manager.
 TProjectileManager* TProjectileManager::GetInstance() // FUNCTION: SHH 0x104bb900
 {
 	return static_cast<TProjectileManager*>(GetSingleton());
 }
 
-
+// Fills the pool with 20 unused projectiles and loads the projectile templates.
 bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
 {
 	Mem_PushCategory("Projectile Manager", MEMORYGROUP_PROGRAMMING);
@@ -137,9 +137,9 @@ bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
 
 
 
-
-
-
+// Works out where a projectile starts or aims on an object: the object's own matrix, moved to the named bone if
+// there is one, plus the local offset. With a bone, the offset is added twice: once along the bone's axes and
+// once along the object's.
 void TProjectileManager::GetOrigin(TMatrix4* pmOrigin, IObject* pobjOrigin, const TProjectileInfo& origin) // FUNCTION: SHH 0x104bb960
 {
 	ASSERT(pobjOrigin);
@@ -165,8 +165,8 @@ void TProjectileManager::GetOrigin(TMatrix4* pmOrigin, IObject* pobjOrigin, cons
 
 
 
-
-
+// Works out the direction of a shot. Pan and tilt angles come first, then a given direction, then the line to
+// the target. Without any of these it is straight ahead.
 void TProjectileManager::GetAxis(TVector* pvAxis, const TMatrix4& mOrigin, IObject* pobjTarget, const TProjectileInfo& target) // FUNCTION: SHH 0x104bbcf0
 {
 	if (target.bAngledShot)
@@ -205,7 +205,7 @@ void TProjectileManager::GetAxis(TVector* pvAxis, const TMatrix4& mOrigin, IObje
 
 
 
-
+// Removes all projectiles in flight when a cutscene starts and returns them to the pool.
 void TProjectileManager::Event_CutsceneStart() // FUNCTION: SHH 0x104bbfd0
 {
 
@@ -223,7 +223,7 @@ void TProjectileManager::Event_CutsceneStart() // FUNCTION: SHH 0x104bbfd0
 
 	m_dpProjectiles.Clear();
 }
-
+// Moves the projectiles and returns finished ones to the pool once their light has faded out.
 void TProjectileManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104bc0b0
 {
 
@@ -269,7 +269,7 @@ void TProjectileManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Draws debug information for the projectiles in flight, if that option is on.
 void TProjectileManager::Render_Debug() // FUNCTION: SHH 0x104bc2f0
 {
 	if (IStandard->base.pIF->pDynamicParams->drawProjectiles)
@@ -281,7 +281,7 @@ void TProjectileManager::Render_Debug() // FUNCTION: SHH 0x104bc2f0
 
 
 
-
+// Loads the projectile templates, unless that has been done already.
 void TProjectileManager::LoadTemplates() // FUNCTION: SHH 0x104bc370
 {
 	if (m_dpTemplates.Length() == 0)
@@ -290,14 +290,14 @@ void TProjectileManager::LoadTemplates() // FUNCTION: SHH 0x104bc370
 	}
 }
 
-
+// Reads the projectile definitions from gameinfo\weapons\projectiles.xml.
 void TProjectileManager::LoadProjectileXML() // FUNCTION: SHH 0x104bc3a0
 {
 	TFileName xmlfile("gameinfo\\weapons\\projectiles.xml", LOWERCASE);
 	TXMLDataLoader::XML_Deserialize("Projectiles", *this, xmlfile, true);
 }
 
-
+// Reads the list of projectile templates and numbers them in file order.
 void TProjectileManager::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104bc400
 {
 
@@ -312,7 +312,7 @@ void TProjectileManager::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 		}
 	}
 }
-
+// Stores a template under its ID. Any gap before it is filled with undefined entries.
 void TProjectileManager::AddTemplate(unsigned int ulTemplate, TProjectileTemplate* pData) // FUNCTION: SHH 0x104bc4b0
 {
 	ASSERT(pData);
@@ -337,7 +337,7 @@ void TProjectileManager::AddTemplate(unsigned int ulTemplate, TProjectileTemplat
 	m_dpTemplates[ulTemplate] = pData;
 	m_dpszTemplates[ulTemplate] = *pData->m_strName;
 }
-
+// Plays the surface's impact sound and effect, but only once until no projectiles are left.
 void TProjectileManager::Event_Impact(const TEventParams_ProjImpact& params) // FUNCTION: SHH 0x104bc5f0
 {
 	const TBaseProperty* pMaterial = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(params.impactSurfaceMaterialId);
@@ -390,9 +390,9 @@ void TProjectileManager::Event_Impact(const TEventParams_ProjImpact& params) // 
 
 
 
-
-
-
+// Fires a projectile of the type with this ID from one object at a target or in a given direction. Without an
+// owner, the object it starts from is the owner. Returns this manager, not the projectile, or null if there is
+// no such type.
 IObject* TProjectileManager::Spawn(unsigned int ulTemplate, IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner, IProjectileFX* pExplosion) // FUNCTION: SHH 0x104bcf10
 {
 
@@ -426,7 +426,7 @@ IObject* TProjectileManager::Spawn(unsigned int ulTemplate, IObject* pobjOrigin,
 	return this;
 }
 
-
+// Fires a projectile from a template given directly. Returns this manager, not the projectile.
 IObject* TProjectileManager::Spawn(TProjectileTemplate* pTemplate, IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner, IProjectileFX* pExplosion) // FUNCTION: SHH 0x104bd130
 {
 	ASSERT(pTemplate);
@@ -447,7 +447,7 @@ IObject* TProjectileManager::Spawn(TProjectileTemplate* pTemplate, IObject* pobj
 
 	return this;
 }
-
+// Takes an unused projectile from the pool, or creates one if it is empty, and makes it active.
 TWeaponProjectile* TProjectileManager::GetNewProjectile() // FUNCTION: SHH 0x104bd210
 {
 	if (m_dpDeadProjectiles.IsEmpty())
@@ -465,7 +465,7 @@ TWeaponProjectile* TProjectileManager::GetNewProjectile() // FUNCTION: SHH 0x104
 		return toReturn;
 	}
 }
-
+// Creates a number of unused projectiles ahead of time, unless the pool already has some.
 void TProjectileManager::PopulateDeadPool(int count) // FUNCTION: SHH 0x104bd320
 {
 	if (m_dpDeadProjectiles.Length())
@@ -481,7 +481,7 @@ void TProjectileManager::PopulateDeadPool(int count) // FUNCTION: SHH 0x104bd320
 		m_dpDeadProjectiles.Add(pProjectileToCreate);
 	}
 }
-
+// Returns the projectile with this ID, or null. Unused ones are only searched if includeDead is set.
 TWeaponProjectile* TProjectileManager::FindProjectileById(int Id, bool includeDead) // FUNCTION: SHH 0x104bd450
 {
 
@@ -507,7 +507,7 @@ TWeaponProjectile* TProjectileManager::FindProjectileById(int Id, bool includeDe
 	}
 	return 0;
 }
-
+// Returns the template with this ID, or null if the ID is too high.
 TProjectileTemplate* TProjectileManager::GetTemplate(unsigned int ulTemplate) // FUNCTION: SHH 0x104bd550
 {
 	if (ulTemplate >= m_dpTemplates.Length())
@@ -519,7 +519,7 @@ TProjectileTemplate* TProjectileManager::GetTemplate(unsigned int ulTemplate) //
 
 	return m_dpTemplates[ulTemplate];
 }
-
+// Returns the template with this exact name, or null. Despite its name, it does not return an ID.
 TProjectileTemplate* TProjectileManager::GetProjectileId(const char* ProjectileName) // FUNCTION: SHH 0x104bd650
 {
 	for (int i = 0; i < m_dpTemplates.Length(); ++i)
@@ -529,7 +529,7 @@ TProjectileTemplate* TProjectileManager::GetProjectileId(const char* ProjectileN
 	}
 	return 0;
 }
-
+// Passes a collision on to the projectile that hit something, unless it is already finished.
 void TProjectileManager::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x104bd6e0
 {
 	TProjectile* pProjectile = (TProjectile*)params.m_rep->GetUserData();
@@ -540,7 +540,7 @@ void TProjectileManager::Event_Bump(const TEventParams_Bump& params, TEventOutpu
 			pWeaponProjectile->Event_Bump(params, output);
 	}
 }
-
+// Passes a touch on to the projectile it belongs to, unless that is already finished.
 void TProjectileManager::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104bd730
 {
 	int i = params.m_handle;
@@ -550,7 +550,7 @@ void TProjectileManager::Event_Touch(const TEventParams_Touch& params) // FUNCTI
 			m_dpProjectiles[i]->Event_Touch(params);
 	}
 }
-
+// Returns the ID of the template with this exact name, or 0xFFFFFFFF if there is none.
 unsigned int TProjectileManager::GetTemplateId(TString& name) // FUNCTION: SHH 0x104bd7a0
 {
 	if (name.IsEmpty())

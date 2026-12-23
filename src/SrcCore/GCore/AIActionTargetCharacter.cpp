@@ -32,7 +32,7 @@
 
 
 
-
+// Creates the action that picks an enemy as the target. It records when the AI first noticed a threat.
 TAIActionTargetCharacter::TAIActionTargetCharacter() : m_bRecordFirstThreat(true) // FUNCTION: SHH 0x10681550
 {
 
@@ -45,7 +45,7 @@ TAIActionTargetCharacter::TAIActionTargetCharacter() : m_bRecordFirstThreat(true
 
 
 
-
+// Allows the action if the AI knows of a living enemy that it could attack.
 bool TAIActionTargetCharacter::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10681580
 {
 
@@ -72,7 +72,7 @@ bool TAIActionTargetCharacter::ValidateContextPreconditions(TAI* pAI, TAIWorldSt
 
 
 
-
+// Chooses the enemy that the AI is most certain about as its target.
 void TAIActionTargetCharacter::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x106815c0
 {
 
@@ -128,9 +128,9 @@ void TAIActionTargetCharacter::ActivateAction(TAI* pAI, TAIWorldState& worldStat
 
 
 
-
-
-
+// Searches the AI's memory for the enemy it is most certain about; the closest enemy of all wins if the AI is
+// just as certain about that one. Skips the dead, characters this AI does not attack, those it can neither
+// shoot at nor move to, and those with a confidence of 0.1 or less. Returns null if none is left.
 TAIWMFact* TAIActionTargetCharacter::FindValidTarget(TAI* pAI) // FUNCTION: SHH 0x106816b0
 {
 
@@ -240,8 +240,8 @@ TAIWMFact* TAIActionTargetCharacter::FindValidTarget(TAI* pAI) // FUNCTION: SHH 
 
 
 
-
-
+// Makes the character the AI's target. A new target also puts the AI on alert and makes it choose a new action.
+// The first threat of all is recorded with its time and reported as an event.
 void TAIActionTargetCharacter::TargetCharacter(TAI* pAI, TAIWMFact* pFact) // FUNCTION: SHH 0x10681900
 {
 
@@ -299,7 +299,7 @@ void TAIActionTargetCharacter::TargetCharacter(TAI* pAI, TAIWMFact* pFact) // FU
 
 
 
-
+// Keeps the target while it is alive, is one to attack and the AI is still aware of it.
 bool TAIActionTargetCharacter::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10681ba0
 {
 

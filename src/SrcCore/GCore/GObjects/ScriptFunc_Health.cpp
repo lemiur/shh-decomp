@@ -22,22 +22,22 @@
 
 
 
-
+// Sets the number of hit points at or below which the character's health counts as critical.
 void scripting::TScriptCharacter::Health_SetCritical(float critical) // FUNCTION: SHH 0x105bbe90
 {
 	m_owner->m_fCriticalHealth = critical;
 }
-
+// Returns true if the character's hit points are at or below the critical level.
 bool scripting::TScriptCharacter::Health_Critical() // FUNCTION: SHH 0x105bbeb0
 {
 	return m_owner->Health_Critical();
 }
-
+// Returns the number of hit points at or below which health counts as critical.
 float scripting::TScriptCharacter::Health_GetCriticalPoints() // FUNCTION: SHH 0x105bbf00
 {
 	return m_owner->m_fCriticalHealth;
 }
-
+// Returns true if the current target has begun to die. False without a target.
 bool scripting::TScriptCharacter::Target_IsDeathInitiated() // FUNCTION: SHH 0x105bbf20
 {
 	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false));
@@ -45,7 +45,7 @@ bool scripting::TScriptCharacter::Target_IsDeathInitiated() // FUNCTION: SHH 0x1
 		return false;
 	return pTarget->IsDeathInitiated();
 }
-
+// Returns true if the current target's hit points are at or below its critical level.
 bool scripting::TScriptCharacter::Target_Health_Critical() // FUNCTION: SHH 0x105bbf70
 {
 	ICharacter* pTarget = rtti_cast<ICharacter>(TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false));
@@ -53,43 +53,43 @@ bool scripting::TScriptCharacter::Target_Health_Critical() // FUNCTION: SHH 0x10
 		return false;
 	return pTarget->Health_Critical();
 }
-
+// Gives the character this many current and maximum hit points, if it has none yet and is not dead.
 void scripting::TScriptCharacter::Health_InitialSetup(float health) // FUNCTION: SHH 0x105bbff0
 {
 	m_owner->Health_InitialSetup(health);
 }
 
-
+// Sets the current and maximum hit points, but only if the character has none yet and is not dead.
 void scripting::TScriptCharacter::Health_InitialSetup(float health, float max) // FUNCTION: SHH 0x105bc010
 {
 	m_owner->Health_InitialSetup(health, max);
 }
-
+// Returns the current hit points as a percentage of the maximum.
 float scripting::TScriptCharacter::Health_GetPercentage() // FUNCTION: SHH 0x105bc050
 {
 	return m_owner->Health_Get() * 100.0f / m_owner->Health_GetMax();
 }
-
+// Returns the current hit points.
 float scripting::TScriptCharacter::Health_GetPoints() // FUNCTION: SHH 0x105bc090
 {
 	return m_owner->Health_Get();
 }
-
+// Returns the maximum number of hit points.
 float scripting::TScriptCharacter::Health_GetMax() // FUNCTION: SHH 0x105bc0b0
 {
 	return m_owner->Health_GetMax();
 }
-
+// Sets the current hit points, at least 0. Ignored if the character is invincible.
 void scripting::TScriptCharacter::Health_SetAmount(float amount) // FUNCTION: SHH 0x105bc0d0
 {
 	m_owner->Health_SetAmount(amount);
 }
-
+// Gives back hit points, up to the maximum.
 void scripting::TScriptCharacter::Health_RestorePoints(float amount) // FUNCTION: SHH 0x105bc0f0
 {
 	m_owner->Health_Change(amount, false, 0);
 }
-
+// Gives back a percentage of the maximum hit points, up to the maximum.
 void scripting::TScriptCharacter::Health_RestorePercentage(float amount) // FUNCTION: SHH 0x105bc120
 {
 	m_owner->Health_Change(
@@ -107,7 +107,7 @@ float scripting::TScriptCharacter::TargetHealth_GetPercentage() // FUNCTION: SHH
 	else
 		return 0.0f;
 }
-
+// Returns the hit points of the given object or the current target, or 0 if there is none.
 float scripting::TScriptCharacter::TargetHealth_GetPoints(int optionalID) // FUNCTION: SHH 0x105bc210
 {
 	IObject* obj = TGO::GetObject(optionalID ? optionalID : m_scriptData->m_pTargetFinder->GetTarget(), false);
@@ -125,7 +125,7 @@ float scripting::TScriptCharacter::TargetHealth_GetPoints(int optionalID) // FUN
 		return 0.0f;
 	}
 }
-
+// Damages the character and runs its "DamageReceived" script. The damage type is not used.
 void scripting::TScriptCharacter::Damage(float amount, int optionalType) // FUNCTION: SHH 0x105bc2c0
 {
 	TScriptData_Damage dmg;
@@ -142,7 +142,7 @@ void scripting::TScriptCharacter::Damage(float amount, int optionalType) // FUNC
 
 	m_scriptData->pState->ExecuteScript(TIDStringLiteral("DamageReceived"), &dmg);
 }
-
+// Damages the given character or the current target and runs its "DamageReceived" script.
 void scripting::TScriptCharacter::Damage_Target(float amount, int optionalType, int optionalID) // FUNCTION: SHH 0x105bc3f0
 {
 	if (ScriptFunc_GetStreamMode())
@@ -176,13 +176,13 @@ void scripting::TScriptCharacter::Damage_Target(float amount, int optionalType, 
 		pTarget->pScriptData->Activation_Pop();
 	}
 }
-
+// Deals one point more damage than the character has left. God mode and damage scaling can still save it.
 void scripting::TScriptCharacter::Damage_Kill() // FUNCTION: SHH 0x105bc590
 {
 	Damage(Health_GetPoints() + 1.0f, 0);
 }
 
-
+// Removes the wounds of the character with this ID, or of all characters if it is -1.
 void scripting::TScriptCharacter::Wounds_KillAll(int CharID) // FUNCTION: SHH 0x105bc5c0
 {
 	GetWoundManager()->KillAll(CharID);

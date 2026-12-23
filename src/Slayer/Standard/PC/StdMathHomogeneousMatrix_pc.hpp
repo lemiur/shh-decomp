@@ -121,8 +121,8 @@ inline void TMatrix4x4::Set(const TMatrix4& pMat) // FUNCTION: SHH 0x103463e0
 
 
 
-
-
+// Copies the rotation and position and drops the fourth column. The result is only equal if that column is 0,
+// 0, 0, 1.
 inline TMatrix4& TMatrix4::operator=(const TMatrix4x4& src) // FUNCTION: SHH 0x103466b0
 {
 	rx.x = src.rx.x; rx.y = src.rx.y; rx.z = src.rx.z;

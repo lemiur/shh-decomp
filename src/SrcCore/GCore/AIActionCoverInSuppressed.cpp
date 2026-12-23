@@ -26,17 +26,17 @@
 
 
 
-
+// Creates the action that stays down in cover while under fire; its effect is set in InitAction().
 TAIActionCoverInSuppressed::TAIActionCoverInSuppressed() // FUNCTION: SHH 0x1067a3f0
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIActionCoverInSuppressed::~TAIActionCoverInSuppressed() // FUNCTION: SHH 0x1067a410
 {
 
 }
-
+// Offers this action to the planner as a way to deal with a disturbance.
 void TAIActionCoverInSuppressed::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x1067a430
 {
 	Parent::InitAction(pActionRecord);
@@ -47,7 +47,7 @@ void TAIActionCoverInSuppressed::InitAction(TAIDB_ActionRecord* pActionRecord) /
 	m_worldStateEffects.SetWSProp(WSK_DisturbanceExists, 0, WST_Int, 0);
 
 }
-
+// Needs a valid cover point in use and, while planning, a memory of danger from bullets.
 bool TAIActionCoverInSuppressed::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x1067a460
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -96,7 +96,7 @@ bool TAIActionCoverInSuppressed::ValidateContextPreconditions(TAI* pAI, TAIWorld
 
 
 }
-
+// Offers an "SCM" dialog line and starts the animation sequence.
 void TAIActionCoverInSuppressed::ActivateAction(TAI* pAI, TAIWorldState& worldStateGoal) // FUNCTION: SHH 0x1067a580
 {
 
@@ -111,13 +111,13 @@ void TAIActionCoverInSuppressed::ActivateAction(TAI* pAI, TAIWorldState& worldSt
 
 	pAI->SetState(STATE_Sequence);
 }
-
+// Only does the standard end of an action.
 void TAIActionCoverInSuppressed::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x1067a5c0
 {
 	Parent::DeactivateAction(pAI);
 }
 
-
+// Returns true once the animation sequence is complete.
 bool TAIActionCoverInSuppressed::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1067a5e0
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Sequence);
@@ -130,7 +130,7 @@ bool TAIActionCoverInSuppressed::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x1
 
 
 }
-
+// Keeps the AI down while its cover point stays tactically valid.
 bool TAIActionCoverInSuppressed::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1067a620
 {
 	if (!Parent::ValidateAction(pAI))
@@ -145,7 +145,7 @@ bool TAIActionCoverInSuppressed::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x106
 
 	return true;
 }
-
+// Records in the AI's world state that the disturbance is over.
 void TAIActionCoverInSuppressed::ApplyContextEffect(TAI* pAI, TAIWorldState* pWorldStateCur, TAIWorldState* pWorldStateGoal) // FUNCTION: SHH 0x1067a670
 {
 	ApplyWSEffect(pAI, pWorldStateCur, pWorldStateGoal);

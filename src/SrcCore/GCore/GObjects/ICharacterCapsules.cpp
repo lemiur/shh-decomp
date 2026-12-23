@@ -50,7 +50,7 @@
 
 
 
-
+// Starts as an invalid capsule that is tied to no bone and can neither hit nor be hit.
 TRegisterCapsule::TRegisterCapsule() // FUNCTION: SHH 0x1055eca0
 	: index(-1), valid(false), boneIndex(-1), enabledOffensive(false), enabledDefensive(false), pCreatedFrom(0), m_scriptDef(0)
 {
@@ -66,7 +66,7 @@ ICharacterCapsules::ICharacterCapsules() : m_offensiveEnabled(0), m_defensiveEna
 	m_enableGravity = false;
 	Sleep_Allow(false);
 }
-
+// Nothing to release here; the capsules' physics bodies belong to the base object's physics data.
 ICharacterCapsules::~ICharacterCapsules() // FUNCTION: SHH 0x1055ee90
 {
 
@@ -78,8 +78,8 @@ ICharacterCapsules::~ICharacterCapsules() // FUNCTION: SHH 0x1055ee90
 
 }
 
-
-
+// Builds an offensive and a defensive hit capsule for each mesh capsule that the character's script lists, and
+// enables the defensive ones. Fails in levels marked as having no action.
 bool ICharacterCapsules::Init() // FUNCTION: SHH 0x1055ef70
 {
 	if (!IObject::Init())
@@ -237,8 +237,8 @@ bool ICharacterCapsules::Init() // FUNCTION: SHH 0x1055ef70
 }
 
 
-
-
+// Ghosts the capsules along with their character and disables the defensive bodies, so that attacks pass
+// through.
 void ICharacterCapsules::Ghost() // FUNCTION: SHH 0x1055ff80
 {
 	Parent::Ghost();
@@ -251,7 +251,7 @@ void ICharacterCapsules::Ghost() // FUNCTION: SHH 0x1055ff80
 	}
 }
 
-
+// Moves the capsules back onto their bones and enables all defensive bodies, even any that were switched off.
 void ICharacterCapsules::UnGhost() // FUNCTION: SHH 0x1055fff0
 {
 	Parent::UnGhost();
@@ -270,7 +270,7 @@ void ICharacterCapsules::UnGhost() // FUNCTION: SHH 0x1055fff0
 	}
 }
 
-
+// Follows the bones and tests active attack capsules for hits, unless the owner is asleep or its tick is off.
 void ICharacterCapsules::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10560090
 {
 	if (m_pOwner->IsHordeManaged()) return;
@@ -290,8 +290,8 @@ void ICharacterCapsules::Tick(const TGTickParams& params) // FUNCTION: SHH 0x105
 }
 
 
-
-
+// Moves the capsules to the current bone positions and updates the radius of the active attack capsules. With
+// bUpdateOffensive it also tests those for hits. Does nothing while the owner is disabled.
 void ICharacterCapsules::UpdateCapsules(const TGTickParams& params, bool bUpdateOffensive) // FUNCTION: SHH 0x10560190
 {
 	if (m_pOwner->Disabled())
@@ -389,8 +389,8 @@ void ICharacterCapsules::UpdateOffensive(const TGTickParams& params) // FUNCTION
 
 
 
-
-
+// Draws the active attack capsules when physics drawing is switched on: their last position in faint yellow and
+// their current one in red.
 void ICharacterCapsules::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x105608f0
 {
 	TMatrix4 mWorld(true);
@@ -429,9 +429,9 @@ void ICharacterCapsules::Render_Debug(const TDebugDrawOptions& options) // FUNCT
 
 
 
-
-
-
+// Called when one of this character's attack capsules touches something. A breakable object takes the attack's
+// damage. Another character gets a reaction to the attack, unless the current sequence may not hit it (again),
+// has no valid attack data, or is a grab aimed at someone else.
 void ICharacterCapsules::Event_HitDefensiveCapsule(TRegisterCapsule* attacker, const TEventParams_Bump& params) // FUNCTION: SHH 0x10560d80
 {
 	ICharacterCapsules* other = rtti_cast<ICharacterCapsules>(params.m_pTouched);
@@ -574,7 +574,7 @@ void ICharacterCapsules::Event_HitDefensiveCapsule(TRegisterCapsule* attacker, c
 		}
 	}
 }
-
+// Turns one defensive capsule on or off. The character can only be hit through enabled ones.
 void ICharacterCapsules::Cap_DefenseStatus(int index, bool enabled) // FUNCTION: SHH 0x105616e0
 {
 	Mem_PushCategory("ICharacterCapsules::Cap_DefenseStatus", MEMORYGROUP_PROGRAMMING);
@@ -598,7 +598,7 @@ void ICharacterCapsules::Cap_DefenseStatus(int index, bool enabled) // FUNCTION:
 
 	Mem_PopCategory("ICharacterCapsules::Cap_DefenseStatus");
 }
-
+// Turns one offensive capsule on or off. Only enabled ones are tested for hits on others.
 void ICharacterCapsules::Cap_OffenseStatus(int index, bool enabled) // FUNCTION: SHH 0x105617b0
 {
 	if (m_offensiveCapsuleDefs[index].m_enabled != enabled)
@@ -606,34 +606,34 @@ void ICharacterCapsules::Cap_OffenseStatus(int index, bool enabled) // FUNCTION:
 	m_offensiveCapsuleDefs.At(index).m_enabled = enabled;
 	m_offensiveCapsules.At(index).m_enabled = enabled;
 }
-
+// Turns all defensive capsules on or off, which decides whether the character can be hit at all.
 void ICharacterCapsules::Cap_DefenseStatusAll(bool enabled) // FUNCTION: SHH 0x10561840
 {
 	for (int i = 0; i < m_defensiveCapsules.Length(); i++)
 		Cap_DefenseStatus(i, enabled);
 }
-
+// Turns all offensive capsules on or off, for example off when a sequence ends.
 void ICharacterCapsules::Cap_OffenseStatusAll(bool enabled) // FUNCTION: SHH 0x10561890
 {
 	for (int i = 0; i < m_offensiveCapsules.Length(); i++)
 		Cap_OffenseStatus(i, enabled);
 }
-
+// Does nothing and is never called.
 void ICharacterCapsules::Cap_SetPermanent(TRegisterCapsule* capsule, bool enabled) // FUNCTION: SHH 0x105618e0
 {
 
 }
-
+// Does nothing, although it is called for the bones of a material group that is switched on.
 void ICharacterCapsules::Cap_EnablePermanent(TRegisterCapsule* capsule) // FUNCTION: SHH 0x105618f0
 {
 
 }
-
+// Does nothing, although it is called for the bones of a material group that is switched off.
 void ICharacterCapsules::Cap_DisablePermanent(TRegisterCapsule* capsule) // FUNCTION: SHH 0x10561900
 {
 
 }
-
+// Returns the capsule stored with a defensive physics body, or 0 if the object is not a rigid body.
 TRegisterCapsule* ICharacterCapsules::GetRegisterCapsule(const physics::TCollisionRep* rep) // FUNCTION: SHH 0x10561910 // Open. Confirm the property reference and cast with match.exe.
 {
 	const physics::TRigidBody* body = rtti_cast<const physics::TRigidBody>(rep);
@@ -670,7 +670,7 @@ void ICharacterCapsules::Cap_HomingState(int index, bool enabled) // FUNCTION: S
 		}
 	}
 }
-
+// Meant to find the nearest homing capsule in range. The list is never filled, so the result is always -1.
 int ICharacterCapsules::GetHomingCapsule(const TVector& v, const TAITrans& trans) const // FUNCTION: SHH 0x10561a80
 {
 	if (m_homingCapsules.Length() == 0)
@@ -712,7 +712,7 @@ int ICharacterCapsules::GetCapsuleIndex(const physics::TCollisionRep* rep) // FU
 	}
 	return -1;
 }
-
+// Returns the index of the first capsule attached to this bone, or -1 if there is none.
 int ICharacterCapsules::GetCapsuleIndex(short BoneIndex) // FUNCTION: SHH 0x10561cb0
 {
 	for (unsigned int i = 0, iEnd = m_dList.Length(); i < iEnd; i++)
@@ -722,14 +722,14 @@ int ICharacterCapsules::GetCapsuleIndex(short BoneIndex) // FUNCTION: SHH 0x1056
 	}
 	return -1;
 }
-
+// Returns a defensive capsule's physics body; 0 for a bad index or a capsule whose bone was not found.
 physics::TRigidBody* ICharacterCapsules::GetCapsuleRigidBody(int capsuleIndex) // FUNCTION: SHH 0x10561d20
 {
 	if (capsuleIndex > -1 && capsuleIndex < m_defensiveCapsules.Length())
 		return m_defensiveCapsules.At(capsuleIndex);
 	return 0;
 }
-
+// Returns the world position halfway between the end points of a defensive capsule.
 TVector ICharacterCapsules::GetCapsuleCenter(int index) const // FUNCTION: SHH 0x10561d70
 {
 	const TCapsuleDef& cap = m_defensiveCapsuleDefs.At(index);

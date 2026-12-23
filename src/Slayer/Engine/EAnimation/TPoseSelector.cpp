@@ -7,12 +7,12 @@ TPoseSelector::TPoseSelector() : m_fFPSConversion(1.0f) // FUNCTION: SHH 0x10fd2
 {
 	SetPoseCounts_2Axis(2, 2);
 }
-
+// Sets the frame rate of the pose animation. Without this, results are for 30 frames per second.
 void TPoseSelector::SetFPS(int nFPS) // FUNCTION: SHH 0x10fd2f60
 {
 	m_fFPSConversion = static_cast<float>(nFPS) / 30.0;
 }
-
+// Sets the number of poses along the top and bottom edges, and along the left and right edges.
 void TPoseSelector::SetPoseCounts_2Axis(int nHoriz, int nVert) // FUNCTION: SHH 0x10fd2f90
 {
 	m_dPosesCounts[2] = nHoriz;
@@ -20,7 +20,7 @@ void TPoseSelector::SetPoseCounts_2Axis(int nHoriz, int nVert) // FUNCTION: SHH 
 	m_dPosesCounts[3] = nVert;
 	m_dPosesCounts[1] = nVert;
 }
-
+// Sets the number of poses for each of the four edges separately.
 void TPoseSelector::SetPoseCounts_Perimiter(int nTop, int nRight, int nBottom, int nLeft) // FUNCTION: SHH 0x10fd2fd0
 {
 	m_dPosesCounts[0] = nTop;
@@ -28,7 +28,7 @@ void TPoseSelector::SetPoseCounts_Perimiter(int nTop, int nRight, int nBottom, i
 	m_dPosesCounts[1] = nRight;
 	m_dPosesCounts[3] = nLeft;
 }
-
+// Turns a direction (x and y, -1 to 1) into the frame of the matching pose and its weight, 0 to 1.
 void TPoseSelector::GetPoseSelector(TPoseResults& result, TPoseWeights& weights) // FUNCTION: SHH 0x10fd3010
 {
 	result.fFrame = 0.0f;

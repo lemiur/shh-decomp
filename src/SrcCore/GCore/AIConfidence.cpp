@@ -21,8 +21,8 @@
 
 
 
-
-
+// Changes the AI's confidence by adding, subtracting or multiplying with the effect's value. The brain keeps
+// the result between 0 and 200.
 void TEventConfidenceEffect::Apply(TAI* pAI) const // FUNCTION: SHH 0x105f5a00
 {
 	switch (m_eEffectOp)
@@ -45,8 +45,8 @@ void TEventConfidenceEffect::Apply(TAI* pAI) const // FUNCTION: SHH 0x105f5a00
 
 
 
-
-
+// Reads the event name, the value and the operation: "add", "subtract" or "multiply". Any other operation name
+// leaves the operation as it was.
 void TEventConfidenceEffect::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105f5a90
 {
 	f.XML_Attr("Event", m_eventName);
@@ -78,7 +78,7 @@ void TEventConfidenceEffect::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 
 
 
-
+// Exposes the event that sets off the effect, the operation and the size of the change.
 void TEventConfidenceEffect::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x105f5b60
 {
 	static const char* s_ConfidenceOpNames[] = { "Add", "Subtract", "Multiply", 0 };
@@ -95,7 +95,7 @@ void TEventConfidenceEffect::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION:
 
 
 
-
+// Reads or writes the list of confidence effects, one "On" element for each event.
 void TEventConfidenceEffectList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x105f5c10
 { f.XML_ElementList("On", m_dConfidenceEffects, INT_MAX);
 }

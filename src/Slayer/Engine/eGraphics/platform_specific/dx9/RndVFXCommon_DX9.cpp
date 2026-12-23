@@ -40,8 +40,8 @@ static TRndImmGeometry* s_pQuadArray[VFX_QUAD_ARRAY_SIZE];
 
 
 
-
-
+// Loads the shaders shared by the screen effects and builds the shapes they draw: one quad that covers the
+// screen, and the same area split into a grid of four by four quads.
 void TRndVFX::InitCommon() // FUNCTION: SHH 0x11173110
 {
 	LoadShaders();
@@ -200,7 +200,7 @@ void TRndVFX::InitCommon() // FUNCTION: SHH 0x11173110
 
 }
 
-
+// Draws a full-screen quad with the given texture area and the current pixel shader; ignores depth.
 void TRndVFX::DrawQuad(float minU, float minV, float maxU, float maxV) // FUNCTION: SHH 0x11173800
 {
 	float uScale = maxU - minU;
@@ -249,7 +249,7 @@ void TRndVFX::DrawQuad(float minU, float minV, float maxU, float maxV) // FUNCTI
 
 }
 
-
+// Like DrawQuad, but draws the screen as sixteen separate tiles.
 void TRndVFX::DrawQuadArray(float minU, float minV, float maxU, float maxV) // FUNCTION: SHH 0x11173a40
 {
 	float uScale = maxU - minU;
@@ -297,8 +297,8 @@ void TRndVFX::DrawQuadArray(float minU, float minV, float maxU, float maxV) // F
 
 }
 
-
-
+// Copies a texture into another by drawing it, scaled if the sizes differ. A null rectangle means the whole
+// texture. If the destination is not a colour target, the picture is written as depth. rtIdx is not used.
 void TRndVFX::CopyBuffer(TRndTexture* pSrc, TRndTexture* pDest, TRectangle* pSrcRect, TRectangle* pDestRect, unsigned int rtIdx) // FUNCTION: SHH 0x11173c30
 {
 	TRndCameraState::PushCurrent(0);
@@ -518,7 +518,7 @@ void TRndVFX::CopyBuffer(TRndTexture* pSrc, TRndTexture* pDest, TRectangle* pSrc
 
 }
 
-
+// Releases the shared shaders and the full-screen quad, but not the sixteen quads of DrawQuadArray.
 void TRndVFX::ReleaseCommon() // FUNCTION: SHH 0x11174320
 {
 	UnloadShaders();
@@ -529,7 +529,7 @@ void TRndVFX::ReleaseCommon() // FUNCTION: SHH 0x11174320
 	}
 
 }
-
+// Loads the shaders that draw a quad and copy colour or depth; does nothing if one is already loaded.
 void TRndVFX::LoadShaders() // FUNCTION: SHH 0x11174350
 {
 	if (!s_pVtxShader && !s_pPxlShaderCol && !s_pPxlShaderDepth)
@@ -543,7 +543,7 @@ void TRndVFX::LoadShaders() // FUNCTION: SHH 0x11174350
 
 
 }
-
+// Gives back the shared effect shaders, so that LoadShaders can fetch them again.
 void TRndVFX::UnloadShaders() // FUNCTION: SHH 0x111743c0
 {
 	if (s_pVtxShader)

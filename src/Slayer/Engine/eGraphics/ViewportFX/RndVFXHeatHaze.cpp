@@ -57,8 +57,8 @@ namespace
 
 
 
-
-
+// Looks up the heat haze shaders on the first call only. The counter is never lowered, so the shaders are not
+// loaded again after UnloadShaders().
 void TRndVFXHeatHaze::LoadShaders() // FUNCTION: SHH 0x1115f6d0
 {
 	if (gs_shadersReferenceCounter == 0)
@@ -70,7 +70,7 @@ void TRndVFXHeatHaze::LoadShaders() // FUNCTION: SHH 0x1115f6d0
 
 }
 
-
+// Releases the heat haze shaders; LoadShaders() does not load them again afterwards.
 void TRndVFXHeatHaze::UnloadShaders() // FUNCTION: SHH 0x1115f720
 {
 	if (gs_pVFXHeatHaze_VSPassThru)
@@ -86,7 +86,7 @@ void TRndVFXHeatHaze::UnloadShaders() // FUNCTION: SHH 0x1115f720
 
 }
 
-
+// Moves the noise patterns of the haze on by elapsedTime seconds, so that the air seems to flow.
 void TRndVFXHeatHaze::AnimatePerlinParameters(float elapsedTime) // FUNCTION: SHH 0x1115f770
 {
 	for (int i = 0; i < HEATHAZE_NUMBEROFPERLINOCTAVES; ++i)
@@ -105,8 +105,8 @@ void TRndVFXHeatHaze::AnimatePerlinParameters(float elapsedTime) // FUNCTION: SH
 
 }
 
-
-
+// Starts with the default distortion strength, falloff and speed, and with fixed settings for each layer of
+// noise.
 TRndVFXHeatHaze::TRndVFXHeatHaze() // FUNCTION: SHH 0x1115f880
 {
 	m_distanceFalloffExponent = 1.6f;
@@ -138,14 +138,14 @@ TRndVFXHeatHaze::TRndVFXHeatHaze() // FUNCTION: SHH 0x1115f880
 
 }
 
-
+// Gives up this effect's use of the noise texture.
 TRndVFXHeatHaze::~TRndVFXHeatHaze() // FUNCTION: SHH 0x1115f9a0
 {
 	Release();
 }
 
 
-
+// Preloads the noise texture, so that the game does not stall when the haze first appears.
 void TRndVFXHeatHaze::PreCacheResources() // FUNCTION: SHH 0x1115fa00
 {
 	IStandard->base.pIF->Res()->PreCache(gs_pPerlinTexture, "perlin2dnoise_octaves", RESOURCETYPE_TEXTURE, 0);
@@ -153,8 +153,8 @@ void TRndVFXHeatHaze::PreCacheResources() // FUNCTION: SHH 0x1115fa00
 
 }
 
-
-
+// Counts a user of the effect; the first one loads the shaders and the noise texture. Must be called before the
+// haze can be drawn.
 void TRndVFXHeatHaze::Initialize() // FUNCTION: SHH 0x1115faa0
 {
 	if (gs_referenceCounter == 0)
@@ -172,7 +172,7 @@ void TRndVFXHeatHaze::Initialize() // FUNCTION: SHH 0x1115faa0
 }
 
 
-
+// Gives up one use of the noise texture, and unlocks it for the last user. The shaders stay loaded.
 void TRndVFXHeatHaze::Release() // FUNCTION: SHH 0x1115faf0
 {
 	if (--gs_referenceCounter == 0 && gs_pPerlinTexture.IsPtrValid())
@@ -196,7 +196,7 @@ void TRndVFXHeatHaze::Release() // FUNCTION: SHH 0x1115faf0
 }
 
 
-
+// Moves the haze on by one frame, and asks for the blurred copy of the back buffer that Render() reads.
 void TRndVFXHeatHaze::PreRenderUpdateState() // FUNCTION: SHH 0x1115fb70
 {
 	AnimatePerlinParameters(TRndDeviceManager::GetTimeDeltaSecs());
@@ -208,8 +208,8 @@ void TRndVFXHeatHaze::PreRenderUpdateState() // FUNCTION: SHH 0x1115fb70
 
 }
 
-
-
+// Draws the shimmering air over the whole screen: a blurred copy of the image, shifted by animated noise. The
+// haze is stronger for distant parts of the scene. Needs a current camera and the noise texture.
 void TRndVFXHeatHaze::Render() // FUNCTION: SHH 0x1115fba0
 {
 	if (!TRndCameraState::GetCurrent() || !gs_pPerlinTexture.IsPtrValid())

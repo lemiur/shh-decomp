@@ -8,7 +8,7 @@ enum { FXPARTICLE_FIRST_TICK = 1 }; // Inferred name for the flag set by Reset a
 // GLOBAL: SHH 0x11dfcfb0
 static TParticlePageManager gParticlePageManager;
 bool TFXParticleInstance::sm_processAttributeUsingLUTTime;
-
+// Frees the page array. Particle lists that still point into it become invalid.
 inline void TParticlePageManager::Shutdown()
 {
 	delete[] m_pageList;
@@ -29,7 +29,7 @@ float LENGTH_RECIPROCAL(const TVector& vec) // FUNCTION: SHH 0x10ffe4e0
 {
 	return 1.0f / (static_cast<float>(sqrt(vec.x * vec.x + vec.y * vec.y + vec.z * vec.z)) + 0.0001f);
 }
-
+// Shortcut to the engine interface.
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../../../StdGlobal/StdGlobalParams.h"
 #include "Scene/RndCamera.hpp"
@@ -47,7 +47,7 @@ TParticleRenderAttributes TFXParticleInstance::sm_RenderAttribs;
 
 
 
-
+// Allocates all particle pages in one array and puts them on the free list.
 inline void TParticlePageManager::Init(int numPages) // FUNCTION: SHH 0x110090a0
 {
 	m_numPages = numPages;
@@ -86,7 +86,7 @@ inline void TParticlePageManager::Init(int numPages) // FUNCTION: SHH 0x110090a0
 
 
 
-
+// Unlinks a page from the particle list that holds it and puts it on the free list.
 inline void TParticlePageManager::FreePage(TParticlePage* pPage) // FUNCTION: SHH 0x11009480
 {
 	TParticlePage* pNext = pPage->m_pNext;
@@ -120,8 +120,8 @@ inline void TParticlePageManager::FreePage(TParticlePage* pPage) // FUNCTION: SH
 
 
 
-
-
+// Returns room for one more particle in a page list and adds a page from the free list when all pages are full.
+// Returns null when no free page is left. The old contents of the particle are not cleared.
 inline TParticle* TParticlePageManager::AddParticle(TParticlePage** ppPage) // FUNCTION: SHH 0x11009780
 {
 	TParticlePage* pPage = *ppPage;
@@ -181,8 +181,8 @@ inline TParticle* TParticlePageManager::AddParticle(TParticlePage** ppPage) // F
 
 
 
-
-
+// Removes a particle by moving the last particle of its page into the gap, so a loop must look at the same slot
+// again. A page that becomes empty goes back to the free list.
 inline void TParticlePageManager::DeleteParticle(TParticlePage* pPage, TParticle* pParticle) // FUNCTION: SHH 0x1100a700
 {
 	ASSERTMSG(pPage && pParticle, "Eh?");
@@ -216,7 +216,7 @@ inline void TParticlePageManager::DeleteParticle(TParticlePage* pPage, TParticle
 
 
 
-
+// Allocates the particle pool shared by all effects. The number is rounded up to whole pages of 32 particles.
 void InitializeParticles(int numberOfParticles) // FUNCTION: SHH 0x10ffe560
 {
 	int numPages = numberOfParticles / TParticlePage::PARTICLES_PER_PAGE;
@@ -228,12 +228,12 @@ void InitializeParticles(int numberOfParticles) // FUNCTION: SHH 0x10ffe560
 	gParticlePageManager.Init(numPages);
 }
 
-
+// Frees the particle pool shared by all effects.
 void ShutdownParticles() // FUNCTION: SHH 0x10ffe5b0
 {
 	gParticlePageManager.Shutdown();
 }
-
+// Returns the number of particles in use, counted over all effects.
 int GetNumberOfActiveParticles() // FUNCTION: SHH 0x10ffe5f0
 {
 	int count = 0;
@@ -242,7 +242,7 @@ int GetNumberOfActiveParticles() // FUNCTION: SHH 0x10ffe5f0
 	return count;
 
 }
-
+// Returns how many pages of the shared pool hold at least one particle.
 int GetNumberOfActivePages() // FUNCTION: SHH 0x10ffe640
 {
 	int count = 0;
@@ -252,17 +252,17 @@ int GetNumberOfActivePages() // FUNCTION: SHH 0x10ffe640
 	return count;
 
 }
-
+// Returns the size of the shared particle pool in pages.
 int GetTotalNumberOfPages() // FUNCTION: SHH 0x10ffe6a0
 {
 	return gParticlePageManager.m_numPages;
 }
-
+// Returns the highest number of particles that all effects together can have.
 int GetTotalNumberOfParticles() // FUNCTION: SHH 0x10ffe6b0
 {
 	return gParticlePageManager.m_numPages * TParticlePage::PARTICLES_PER_PAGE;
 }
-
+// Marks every new particle for collision until a collision simulation sets another rate.
 TParticleSimulationVars::TParticleSimulationVars() // FUNCTION: SHH 0x10ffe6c0
 {
 	m_nCollisionFrequency = 1;
@@ -276,7 +276,7 @@ TParticleSimulationVars::TParticleSimulationVars() // FUNCTION: SHH 0x10ffe6c0
 
 
 
-
+// Starts without a template, emitter, particles or geometry.
 TFXParticleInstance::TFXParticleInstance() // FUNCTION: SHH 0x10ffe6f0
 	: m_systemCenter(0.0f, 0.0f, 0.0f), m_systemRadius(0.0f),
 	  m_liveUntilUntriggerCountdown(0.0f), m_liveUntilUntriggerFakeAge(0.0f),
@@ -297,7 +297,7 @@ TFXParticleInstance::TFXParticleInstance() // FUNCTION: SHH 0x10ffe6f0
 
 
 
-
+// Starts empty and then attaches the given particle template.
 TFXParticleInstance::TFXParticleInstance(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffe860
 	: m_systemCenter(0.0f, 0.0f, 0.0f), m_systemRadius(0.0f),
 	  m_liveUntilUntriggerCountdown(0.0f), m_liveUntilUntriggerFakeAge(0.0f),
@@ -313,14 +313,14 @@ TFXParticleInstance::TFXParticleInstance(TResource<TFXTemplate>& pTemplate) // F
 	TFXParticleInstance::Init(pTemplate);
 }
 
-
+// Returns all particles to the shared pool and deletes an attached mesh or chunk emitter.
 TFXParticleInstance::~TFXParticleInstance() // FUNCTION: SHH 0x10ffe9d0
 {
 	FreeParticles();
 	m_Age = 0.0f;
 	Cleanup();
 }
-
+// Goes back to an empty effect: no particles, scale 1, no offset and no colour tint.
 void TFXParticleInstance::DefaultInstance() // FUNCTION: SHH 0x10ffea40 // The initialization sequence is present. The packed color setter and matrix temporary still differ.
 {
 	FreeParticles();
@@ -337,7 +337,7 @@ void TFXParticleInstance::DefaultInstance() // FUNCTION: SHH 0x10ffea40 // The i
 
 
 }
-
+// Returns all particles to the shared pool and marks the particle geometry for deletion.
 void TFXParticleInstance::FreeParticles() // FUNCTION: SHH 0x10ffead0
 {
 	gParticlePageManager.ClearList(&m_pPageList);
@@ -382,7 +382,7 @@ inline TRGB TFXParticleInstance::CalcColor(float fColorPosition) // FUNCTION: SH
 
 	return cReturn;
 }
-
+// Puts every page back on the free list. Effects that still point to their pages are not told.
 void TFXParticleInstance::OnMapUnload() // FUNCTION: SHH 0x10ffebb0
 {
 	gParticlePageManager.Reset();
@@ -402,9 +402,9 @@ void TFXParticleInstance::OnMapUnload() // FUNCTION: SHH 0x10ffebb0
 
 
 
-
-
-
+// Changes the state now or after a delay. If the template uses "live until untrigger", deactivation stops
+// emission but keeps the living particles for one more particle lifetime. Activation ends that phase and
+// schedules the template's extra ticks, which give the effect a head start.
 void TFXParticleInstance::ChangeState(unsigned char aState, float fTimeToChange) // FUNCTION: SHH 0x10ffebd0
 {
 	unsigned char oldState = GetState();
@@ -477,12 +477,12 @@ void TFXParticleInstance::ChangeState(unsigned char aState, float fTimeToChange)
 
 
 }
-
+// Attaches the particle template. Always returns true.
 bool TFXParticleInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffee20
 {
 	return SetTemplate(pTemplate);
 }
-
+// Deletes a mesh or chunk emitter and, unless bIsReplacingTemplate, goes back to the template's emitter.
 void TFXParticleInstance::ResetEmitter(bool bIsReplacingTemplate) // FUNCTION: SHH 0x10ffee40 // The reset and geometry-emitter reattachment are present. The inline resource access reserves a different frame.
 {
 	if (m_pEmitter && m_pEmitter->GetClassType() != tecGeometry)
@@ -500,7 +500,7 @@ void TFXParticleInstance::ResetEmitter(bool bIsReplacingTemplate) // FUNCTION: S
 
 
 }
-
+// Switches to a new mesh emitter that copies the emission settings of the template.
 void TFXParticleInstance::SetMesh() // FUNCTION: SHH 0x10ffef10
 {
 	ResetEmitter(true);
@@ -539,7 +539,7 @@ void TFXParticleInstance::SetMesh(TFXMeshInstance* pFXMeshInstance) // FUNCTION:
 		UpdateEmitter(reinterpret_cast<TResource<TFXParticleTemplate>&>(GetTemplate()));
 	}
 }
-
+// Switches to emitting from the chunks whose matrices are in the given array.
 void TFXParticleInstance::Attach_Chunks(TArray<TMatrix4 *>* pdEmissionArray) // FUNCTION: SHH 0x10fff2a0
 {
 	if (m_pEmitter && m_pEmitter->GetClassType() != tecGeometry)
@@ -554,12 +554,12 @@ void TFXParticleInstance::Attach_Chunks(TArray<TMatrix4 *>* pdEmissionArray) // 
 
 
 }
-
+// Stores a bone index that is never read.
 void TFXParticleInstance::SetBone(short nBoneIndex) // FUNCTION: SHH 0x10fff3a0
 {
 	m_nBoneIndex = nBoneIndex;
 }
-
+// Removes all particles and any mesh or chunk emitter, and restarts the effect at age 0.
 void TFXParticleInstance::Reset(const TMatrix4& ptmParent) // FUNCTION: SHH 0x10fff3c0
 {
 	TFXInstance::Reset(ptmParent);
@@ -578,14 +578,14 @@ void TFXParticleInstance::Reset(const TMatrix4& ptmParent) // FUNCTION: SHH 0x10
 
 
 }
-
+// Restarts the effect at age 0 but keeps its living particles.
 void TFXParticleInstance::ResetAge() // FUNCTION: SHH 0x10fff470
 {
 	m_Age = 0.0f;
 	m_EmissionRemainder = 0.0f;
 	m_miscFlags |= FXPARTICLE_FIRST_TICK;
 }
-
+// Returns the template's render settings for one particle list, in shared storage the next call overwrites.
 TParticleRenderAttributes* TFXParticleInstance::GetRenderAttribs(EParticleList aList) // FUNCTION: SHH 0x10fff4c0
 {
 	ASSERT(GetTemplate().IsPtrValid());
@@ -633,7 +633,7 @@ TParticleRenderAttributes* TFXParticleInstance::GetRenderAttribs(EParticleList a
 
 	return &sm_RenderAttribs;
 }
-
+// Uses the template's emitter, or copies its settings into an attached mesh or chunk emitter.
 void TFXParticleInstance::UpdateEmitter(TResource<TFXParticleTemplate> pParticleTemplate) // FUNCTION: SHH 0x10fff800 // Emitter selection and copy are present. The enum switch and resource spills still differ.
 {
 	if (!pParticleTemplate.IsPtrValid())
@@ -661,7 +661,7 @@ void TFXParticleInstance::UpdateEmitter(TResource<TFXParticleTemplate> pParticle
 
 
 }
-
+// Attaches a particle template with its emitter, common and collision settings. Always returns true.
 bool TFXParticleInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10fff8d0
 {
 	ASSERTMSG(pTemplate.IsPtrValid(), TString("TFXParticleInstance::SetTemplate() passed in INVALID template ptr! -DAM"));
@@ -695,7 +695,7 @@ bool TFXParticleInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNC
 
 
 }
-
+// Emits the particles due in this time step, within the allowed maximum. Returns the number attempted.
 int TFXParticleInstance::CreateParticles(float aElapsedTime, const TMatrix4& tmParent) // FUNCTION: SHH 0x10fffbf0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "TFXParticleInstance::CreateParticles");
@@ -1060,7 +1060,7 @@ int TFXParticleInstance::CreateParticles(float aElapsedTime, const TMatrix4& tmP
 
 	return nActuallyCreate;
 }
-
+// Converts particle ages, or the shared fade age, to a fraction of each particle's lifetime.
 inline int TFXParticleInstance::Process_ModBehavior_None(TParticlePage* pParticleList, float* ageList) // FUNCTION: SHH 0x11009d90
 {
 	TParticle* pParticle = pParticleList->m_particles;
@@ -1081,7 +1081,7 @@ inline int TFXParticleInstance::Process_ModBehavior_None(TParticlePage* pParticl
 
 
 }
-
+// Converts particle ages to modulator periods, held at 1 after the first period.
 inline int TFXParticleInstance::Process_ModBehavior_Continue(TParticlePage* pParticleList, float recipPeriod, float* ageList) // FUNCTION: SHH 0x11009e60
 {
 	TParticle* pParticle = pParticleList->m_particles;
@@ -1106,7 +1106,7 @@ inline int TFXParticleInstance::Process_ModBehavior_Continue(TParticlePage* pPar
 
 
 }
-
+// Converts particle ages to modulator periods that start again at 0 when a period ends.
 inline int TFXParticleInstance::Process_ModBehavior_Loop(TParticlePage* pParticleList, float recipPeriod, float* ageList) // FUNCTION: SHH 0x11009f50
 {
 	TParticle* pParticle = pParticleList->m_particles;
@@ -1127,7 +1127,7 @@ inline int TFXParticleInstance::Process_ModBehavior_Loop(TParticlePage* pParticl
 
 
 }
-
+// Converts particle ages to modulator periods that run forward and backward in turn.
 inline int TFXParticleInstance::Process_ModBehavior_PingPong(TParticlePage* pParticleList, float recipPeriod, float* ageList) // FUNCTION: SHH 0x1100a040
 {
 	TParticle* pParticle = pParticleList->m_particles;
@@ -1154,7 +1154,7 @@ inline int TFXParticleInstance::Process_ModBehavior_PingPong(TParticlePage* pPar
 
 
 }
-
+// Adds a modulator's values to the results; the first modulator adds to 1.
 inline void Process_ModMode_Add(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a160
 {
 	TParticle* pParticle = pParticleList->m_particles;
@@ -1175,7 +1175,7 @@ inline void Process_ModMode_Add(TParticlePage* pParticleList, float* valueList, 
 
 
 }
-
+// Multiplies the results by a modulator's values; the first modulator sets the results.
 inline void Process_ModMode_Mult(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a250
 {
 	TParticle* pParticle = pParticleList->m_particles;
@@ -1196,7 +1196,7 @@ inline void Process_ModMode_Mult(TParticlePage* pParticleList, float* valueList,
 
 
 }
-
+// Subtracts a modulator's values from the results; the first modulator subtracts from 1.
 inline void Process_ModMode_Sub(TParticlePage* pParticleList, float* valueList, float* resultList, bool first) // FUNCTION: SHH 0x1100a330
 {
 	TParticle* pParticle = pParticleList->m_particles;
@@ -1218,8 +1218,8 @@ inline void Process_ModMode_Sub(TParticlePage* pParticleList, float* valueList, 
 
 }
 
-
-
+// Computes one modulated attribute for all particles of a page at once. Without active modulators, or with a
+// range under 0.01, every result is the maximum.
 void TFXParticleInstance::ProcessAttribute(TParticlePage* pParticleList, TFXModAttribute* pModAttr, float* resultList, float* tempList) // FUNCTION: SHH 0x11001a20
 {
 	int modulatorCount = pModAttr->ModMapCount();
@@ -1332,7 +1332,7 @@ void TFXParticleInstance::ProcessAttribute(TParticlePage* pParticleList, TFXModA
 
 
 }
-
+// Moves a test particle one step on. Returns true if it has expired or still matches pOtherParticle.
 bool TFXParticleInstance::TestParticle(TParticle& particleTest, TParticle* pOtherParticle, TFXParticleTemplate* pTemplate, float aElapsedTime, const TVector& vMovementDiff, const TVector& vMovementNorm) // FUNCTION: SHH 0x11001dc0
 {
 	TFXParticleLivingParams* pLife = &pTemplate->m_ParticleParams;
@@ -1562,13 +1562,13 @@ bool TFXParticleInstance::TestParticle(TParticle& particleTest, TParticle* pOthe
 
 	return true;
 }
-
+// Does nothing.
 void TFXParticleInstance::PostRenderPages() // FUNCTION: SHH 0x110031f0
 {
 
 
 }
-
+// Draws a list of particle pages. The first call only creates the geometry and draws nothing.
 void TFXParticleInstance::RenderPages(TRndCamera* pCamera, TParticlePage* pPages, int maxParticles) // FUNCTION: SHH 0x11003200
 {
 
@@ -1683,8 +1683,8 @@ void TFXParticleInstance::RenderPages(TRndCamera* pCamera, TParticlePage* pPages
 	Render(pCamera->GetMatrix(), TMatrix4(true), 1.0f, 0);
 }
 
-
-
+// Ages, moves and colours one list's particles and fills the vertex stream for drawing. Removes expired ones,
+// or holds them at full age with live-until-untrigger. The EPL_Normal list is always empty.
 void TFXParticleInstance::UpdateParticles(float aElapsedTime, EParticleList aList, const TVector& vMovementDiff, const TVector& vMovementNorm) // FUNCTION: SHH 0x11003b70
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "TFXParticleInstance::UpdateParticles");
@@ -2146,33 +2146,33 @@ void TFXParticleInstance::UpdateParticles(float aElapsedTime, EParticleList aLis
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Returns true once the effect is in the finished state and its last particle is gone.
 bool TFXParticleInstance::IsFinished() const // FUNCTION: SHH 0x11005d20
 {
 	return TFXInstance::IsFinished() && (m_nLivingParticleCount + m_nNormalLiving == 0);
 }
-
+// Changes to the finished state after the given time; living particles are not removed.
 void TFXParticleInstance::Finish(float fTimeToFinish) // FUNCTION: SHH 0x11005d70
 {
 	TFXInstance::Finish(fTimeToFinish);
 }
-
+// Returns true while at least one particle of this effect is alive.
 bool TFXParticleInstance::HasLivingParticles() const // FUNCTION: SHH 0x11005d90
 {
 	return (m_nLivingParticleCount + m_nNormalLiving) != 0;
 }
-
+// Returns true while the effect is active, about to activate, or still has living particles.
 bool TFXParticleInstance::IsActive() const // FUNCTION: SHH 0x11005dc0
 {
 	ASSERTMSG(GetTemplate().IsPtrValid(), TString("Template does NOT exist/is NOT loaded!  -DAM"));
 	return GetState() == FXACTIVE || m_aNextState == FXACTIVATE || m_nLivingParticleCount + m_nNormalLiving > 0;
 }
-
+// Removes all particles of this effect at once.
 void TFXParticleInstance::FreeDependents() // FUNCTION: SHH 0x11005f10
 {
 	FreeParticles();
 }
-
+// Updates and emits particles; returns how many live. Deactivates if none live and none came for 5 seconds.
 int TFXParticleInstance::Tick(float fElapsedTime, const TMatrix4& tmParent, const TVector& vMovementDiff, const TVector& vMovementNorm, bool bPositionDirty) // FUNCTION: SHH 0x11005f30
 {
 	TFXInstance::Tick(fElapsedTime, tmParent);
@@ -2334,7 +2334,7 @@ int TFXParticleInstance::Tick(float fElapsedTime, const TMatrix4& tmParent, cons
 
 	return nTotalParticles;
 }
-
+// Submits the particles for drawing with the template's textures, tints and blending, unless hidden.
 int TFXParticleInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade, unsigned int groupFlags) // FUNCTION: SHH 0x110068f0
 {
 	ASSERT(GetTemplate().IsPtrValid());
@@ -2412,12 +2412,12 @@ int TFXParticleInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObje
 
 	return nParticle;
 }
-
+// Does nothing.
 void TFXParticleInstance::ShowParticleLog() // FUNCTION: SHH 0x11006e00
 {
 
 }
-
+// Returns the template's own emitter or the attached mesh or chunk emitter. Can be null.
 TFXParticleEmitter* TFXParticleInstance::GetEmitter() // FUNCTION: SHH 0x11006e10
 {
 	return m_pEmitter;
@@ -2428,7 +2428,7 @@ TFXParticleEmitter* TFXParticleInstance::GetEmitter() // FUNCTION: SHH 0x11006e1
 
 
 
-
+// Adds nothing; an instance has no editor options of its own.
 void TFXParticleInstance::GetOptionsList(TOptionsList& aOptionsList) // FUNCTION: SHH 0x11006e30
 {
 
@@ -2437,8 +2437,8 @@ void TFXParticleInstance::GetOptionsList(TOptionsList& aOptionsList) // FUNCTION
 
 
 
-
-
+// Empties every page and puts all of them on the free list. Particle lists that still point into the pages are
+// not updated.
 inline void TParticlePageManager::Reset() // FUNCTION: SHH 0x11009520
 {
 	for (int i = 0; i < m_numPages; ++i)
@@ -2456,7 +2456,7 @@ inline void TParticlePageManager::Reset() // FUNCTION: SHH 0x11009520
 // FUNCTION: SHH 0x1100a510 ??0TFXParticleEmitterObject@@QAE@ABV0@@Z
 // FUNCTION: SHH 0x1100a610 ??0TFXParticleEmitter@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1100a950 ??4TParticle@@QAEAAU0@ABU0@@Z
-
+// Returns all pages of a particle list to the free list and leaves the list empty.
 inline void TParticlePageManager::ClearList(TParticlePage** ppFirstPage)
 {
 	TParticlePage* pPage = *ppFirstPage;
@@ -2467,7 +2467,7 @@ inline void TParticlePageManager::ClearList(TParticlePage** ppFirstPage)
 		pPage = pNext;
 	}
 }
-
+// Marks the particle geometry for deletion and forgets it; the next Tick creates a new one.
 inline void TFXParticleInstance::CleanUpParticleGeom()
 {
 	if (m_pParticleGeom)
@@ -2480,7 +2480,7 @@ inline void TFXParticleInstance::CleanUpParticleGeom()
 
 
 
-
+// Returns a copy of the emitter settings, not the emitter itself.
 inline TFXParticleEmitterObject TFXParticleTemplate::GetEmitter() // FUNCTION: SHH 0x1100a4d0
 {
 	return m_Emitter;

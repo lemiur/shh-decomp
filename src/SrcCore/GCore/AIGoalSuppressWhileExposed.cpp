@@ -32,12 +32,12 @@
 
 
 
-
+// Starts with the plain goal defaults.
 TAIGoalSuppressWhileExposed::TAIGoalSuppressWhileExposed() // FUNCTION: SHH 0x1068ab60
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalSuppressWhileExposed::~TAIGoalSuppressWhileExposed() // FUNCTION: SHH 0x1068ab80
 {
 
@@ -49,9 +49,9 @@ TAIGoalSuppressWhileExposed::~TAIGoalSuppressWhileExposed() // FUNCTION: SHH 0x1
 
 
 
-
-
-
+// Relevant while the AI is walking in the open with its target in its weapon's view, more than 96 units from
+// its destination and allowed to attack on the way. If the target is too close for ranged attacks, the old
+// relevance is kept.
 void TAIGoalSuppressWhileExposed::CalculateGoalRelevance() // FUNCTION: SHH 0x1068aba0
 {
 
@@ -124,7 +124,7 @@ void TAIGoalSuppressWhileExposed::CalculateGoalRelevance() // FUNCTION: SHH 0x10
 
 
 
-
+// Asks for a new plan when the AI stops walking or is within 96 units of its destination.
 bool TAIGoalSuppressWhileExposed::ReplanRequired() // FUNCTION: SHH 0x1068ade0
 {
 	TAIStateGoto* pGoto = static_cast<TAIStateGoto*>(m_pAI->GetActiveState(STATE_Goto));
@@ -148,7 +148,7 @@ bool TAIGoalSuppressWhileExposed::ReplanRequired() // FUNCTION: SHH 0x1068ade0
 
 
 
-
+// Starts the goal without any extra setup.
 void TAIGoalSuppressWhileExposed::ActivateGoal() // FUNCTION: SHH 0x1068ae80
 {
 	Parent::ActivateGoal();
@@ -161,7 +161,7 @@ void TAIGoalSuppressWhileExposed::ActivateGoal() // FUNCTION: SHH 0x1068ae80
 
 
 
-
+// Ends the goal without any extra cleanup.
 void TAIGoalSuppressWhileExposed::DeactivateGoal() // FUNCTION: SHH 0x1068aea0
 {
 	Parent::DeactivateGoal();
@@ -174,7 +174,7 @@ void TAIGoalSuppressWhileExposed::DeactivateGoal() // FUNCTION: SHH 0x1068aea0
 
 
 
-
+// The goal is reached when the target is suppressed.
 void TAIGoalSuppressWhileExposed::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x1068aec0
 {
 	worldState.SetWSProp(WSK_TargetIsSuppressed, TAITools::GetAIObjectID(m_pAI), WST_Int, 1);
@@ -187,7 +187,7 @@ void TAIGoalSuppressWhileExposed::SetWSSatisfaction(TAIWorldState& worldState) /
 
 
 
-
+// Never satisfied by itself: the AI goes on until the goal is no longer relevant.
 bool TAIGoalSuppressWhileExposed::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x1068aef0
 {
 	return false;

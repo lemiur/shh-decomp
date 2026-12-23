@@ -12,7 +12,7 @@ struct IInstance;
 struct IObject;
 struct TGTickParams;
 struct TInstRenderData;
-
+// Triggers a list of objects at set times after it is triggered itself, or just one random item.
 struct ISequencer_x : public IEntity /* +0x0 */
 {
 	INSTANCE_DECLARE(ISequencer_x, IEntity, true) // FUNCTION: SHH 0x104dbce0 // FUNCTION: SHH 0x104dbd10 // FUNCTION: SHH 0x104dbda0 // FUNCTION: SHH 0x104dbdd0 // FUNCTION: SHH 0x104dbdf0
@@ -25,9 +25,9 @@ struct ISequencer_x : public IEntity /* +0x0 */
 		TArray<int> dObjects_safe; /* +0x028 */
 		float time; /* +0x048 */
 		bool unTrigger; /* +0x04C */
-
+		// Starts without objects, set to fire at time 0 and to trigger its objects rather than untrigger them.
 		TSeqReference() { pId = 0; time = 0.0f; unTrigger = false; } // FUNCTION: SHH 0x104dc7c0
-
+		// Exposes the item's time, its objects, the extra single object and whether to untrigger the list.
 		void Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104dc8b0
 		{
 			pScriptDef->Prop_AddFlt("Time", time, 0, 0.0f, 1e38f);

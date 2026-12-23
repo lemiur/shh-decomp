@@ -31,12 +31,12 @@
 
 
 
-
+// Starts without an interest point.
 TAIGoalSatisfyInterest::TAIGoalSatisfyInterest() : m_nBestHintID(0), m_nCurrentHintID(0) // FUNCTION: SHH 0x10689f00
 {
 
 }
-
+// Nothing to release beyond the members.
 TAIGoalSatisfyInterest::~TAIGoalSatisfyInterest() // FUNCTION: SHH 0x10689f40
 {
 
@@ -49,7 +49,7 @@ TAIGoalSatisfyInterest::~TAIGoalSatisfyInterest() // FUNCTION: SHH 0x10689f40
 
 
 
-
+// Relevant while the AI is on its way to an interest point, or knows one that it could go to next.
 void TAIGoalSatisfyInterest::CalculateGoalRelevance() // FUNCTION: SHH 0x10689f60
 {
 
@@ -79,7 +79,7 @@ void TAIGoalSatisfyInterest::CalculateGoalRelevance() // FUNCTION: SHH 0x10689f6
 
 
 
-
+// The goal is reached when the AI is using the interest point.
 void TAIGoalSatisfyInterest::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x1068a050
 {
 	TAI* pAI = m_pAI;
@@ -93,7 +93,7 @@ void TAIGoalSatisfyInterest::SetWSSatisfaction(TAIWorldState& worldState) // FUN
 
 
 
-
+// Returns true while the AI is using the interest point that it set out for.
 bool TAIGoalSatisfyInterest::IsWSSatisfied(TAIWorldState& worldState) // FUNCTION: SHH 0x1068a090
 {
 	TAIWorldStateProperty* pProp = worldState.GetWSProp(WSK_UsingNode, TAITools::GetAIObjectID(m_pAI));
@@ -106,7 +106,7 @@ bool TAIGoalSatisfyInterest::IsWSSatisfied(TAIWorldState& worldState) // FUNCTIO
 
 
 }
-
+// Picks the best interest point that the AI knows, other than the one it is at. Returns false if none.
 bool TAIGoalSatisfyInterest::FindBestHint() // FUNCTION: SHH 0x1068a0e0
 {
 
@@ -134,14 +134,14 @@ bool TAIGoalSatisfyInterest::FindBestHint() // FUNCTION: SHH 0x1068a0e0
 	m_nBestHintID = pInterestFact->GetTargetObject();
 	return true;
 }
-
+// Remembers which interest point the AI has set out for.
 void TAIGoalSatisfyInterest::ActivateGoal() // FUNCTION: SHH 0x1068a170
 {
 	Parent::ActivateGoal();
 	m_nCurrentHintID = m_nBestHintID;
 
 }
-
+// Forgets the interest point.
 void TAIGoalSatisfyInterest::DeactivateGoal() // FUNCTION: SHH 0x1068a190
 {
 	Parent::DeactivateGoal();

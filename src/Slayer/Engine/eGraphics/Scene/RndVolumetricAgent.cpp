@@ -59,7 +59,7 @@ static TVector4 g_PoissonScaled[8];
 
 
 
-
+// Looks up the shaders, and counts this agent as a user of the shared penetration buffer.
 TRndVolumetricAgent::TRndVolumetricAgent() // FUNCTION: SHH 0x1113fdb0
 {
 	InitLists(1, 0, 1);
@@ -70,7 +70,7 @@ TRndVolumetricAgent::TRndVolumetricAgent() // FUNCTION: SHH 0x1113fdb0
 
 
 
-
+// Releases the shaders; the last agent also frees the shared penetration buffer.
 TRndVolumetricAgent::~TRndVolumetricAgent() // FUNCTION: SHH 0x1113fe20
 {
 	UnloadShaders();
@@ -82,7 +82,7 @@ TRndVolumetricAgent::~TRndVolumetricAgent() // FUNCTION: SHH 0x1113fe20
 }
 
 
-
+// Always returns a scale of 1 and a shift of 0, whatever the arguments.
 void TRndVolumetricAgent::CalcRangeScaleAndShift(float attenuationRange, float attenuationPower, float currentRangeScale, float& outScale, float& outShift) // FUNCTION: SHH 0x1113fed0
 {
 	outScale = 1.0f;
@@ -113,7 +113,7 @@ void TRndVolumetricAgent::CalcRangeScaleAndShift(float attenuationRange, float a
 
 
 
-
+// Passes the scale and shift of the depth range to the pixel shader register rangeRescaleReg.
 void TRndVolumetricAgent::SetRangeRescaleConstant(float rangeScale, float rangeShift, unsigned int rangeRescaleReg) // FUNCTION: SHH 0x1113ff00
 {
 	// The shader uses two components of the uploaded register.
@@ -131,8 +131,8 @@ void TRndVolumetricAgent::SetupVolAttenParams(bool directionAttenEnabled, float 
 
 
 
-
-
+// Clears the penetration buffer and sets up what all volumes of a pass share: the render target, additive
+// blending, the shaders, and the constants for the camera, density, attenuation and fog.
 void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetrationBuffer, unsigned int windowWidth, unsigned int windowHeight, float defaultminz, float defaultmaxz, float densityScale, float densityPower, float densityClamp, float attenuationRange, float attenuationPower, float currentRangeScale, float currentRangeShift, unsigned int volumetricDensityAttenParamsReg, unsigned int volLightAttenReg, unsigned int rangeRescaleReg) // FUNCTION: SHH 0x1113ffe0
 {
 	pPenetrationBuffer->SetDiscardFlag();
@@ -207,9 +207,9 @@ void TRndVolumetricAgent::PrepareForVolumetricRendering(TRndTexture* pPenetratio
 
 
 
-
-
-
+// Draws one volume into the penetration buffer twice, once for each culling direction. A mask makes the shader
+// write the fog depth of the first draw to the red channel and that of the second to the green one. The
+// full-screen pass later uses red minus green as the thickness of the fog.
 void TRndVolumetricAgent::RenderIntoPenetrationBuffer(TRndRenderable* pRenderable, const TVector& origin, const TVector& shineDir, unsigned int volOriginReg, unsigned int writeoutMaskReg, unsigned int volumetricZReg) // FUNCTION: SHH 0x111404a0
 {
 	TRndDriver::SetPixelShaderConstant(volOriginReg, (const float*)&origin, 0, 1, 1);
@@ -247,7 +247,7 @@ void TRndVolumetricAgent::RenderIntoPenetrationBuffer(TRndRenderable* pRenderabl
 	TRndDriver::CullMode_Set(2);
 	pRenderable->Render();
 }
-
+// A group of volumes with the same settings, which are drawn together and blended onto the screen once.
 struct TVolumetricRenderingPass
 {
 	enum {
@@ -269,7 +269,7 @@ struct TVolumetricRenderingPass
 	TRndVolumetric* m_pVols[128];
 
 	TVolumetricRenderingPass() { m_depthBufMin = FLT_MAX; m_depthBufMax = -FLT_MAX; m_numRenderables = 0; m_totalComplexity = 0; }
-
+	// Starts the pass with its first volume and takes over its settings; counts its complexity twice.
 	void AddInitial(TRndVolumetric* pVol, float depthBufMin, float depthBufMax) // FUNCTION: SHH 0x11141a80
 	{
 		m_depthBufMin = depthBufMin;
@@ -283,7 +283,7 @@ struct TVolumetricRenderingPass
 		m_attenuationPower = pVol->GetAttenuationPower();
 		Add(pVol, depthBufMin, depthBufMax);
 	}
-
+	// Returns true if the volume has the same color, density and attenuation, so that it can join this pass.
 	bool DoVolumetricParamsMatch(TRndVolumetric* pVol) // FUNCTION: SHH 0x11141bd0
 	{
 		return m_densityClamp == pVol->GetDensityClamp() &&
@@ -293,7 +293,7 @@ struct TVolumetricRenderingPass
 			m_attenuationPower == pVol->GetAttenuationPower() &&
 			m_attenuationRange == pVol->GetAttenuationRange();
 	}
-
+	// Adds a volume with matching settings and widens the depth range; does not check if the pass is full.
 	void Add(TRndVolumetric* pVol, float depthBufMin, float depthBufMax) // FUNCTION: SHH 0x11141da0
 	{
 		if (depthBufMin > depthBufMax)
@@ -360,7 +360,7 @@ struct TVolumetricRenderingPass
 
 
 
-
+// Does nothing: outScale and outShift keep the values that the caller gave them.
 void TRndVolumetricAgent::FitRenderPassIntoPrecisionRange(const TVolumetricRenderingPass& thisPass, float& outScale, float& outShift) // FUNCTION: SHH 0x11140730
 {
 }
@@ -373,9 +373,9 @@ void TRndVolumetricAgent::FitRenderPassIntoPrecisionRange(const TVolumetricRende
 
 
 
-
-
-
+// Returns the w of a point's projected position, which is the depth that the volumetric shader starts from.
+// Despite its name, worldPos is in the volume's own space. Leaves the volume's matrix set as the world matrix;
+// eyePos is not used.
 float TRndVolumetricAgent::SimulatePixelShaderCalcs(TRndVolumetric* pVol, const TVector& worldPos, const TVector& eyePos) // FUNCTION: SHH 0x11140740
 {
 	TMatrix4 worldMtx(pVol->m_worldTransform[0]);
@@ -393,7 +393,7 @@ float TRndVolumetricAgent::SimulatePixelShaderCalcs(TRndVolumetric* pVol, const 
 
 
 
-
+// Does nothing: outMin and outMax are not written, so the caller's values stay as they are.
 void TRndVolumetricAgent::CalcFinalPixelValueRange(TRndVolumetric* pVol, const TMatrix4& viewMatrix, float& outMin, float& outMax) // FUNCTION: SHH 0x11140820
 {
 }
@@ -422,8 +422,8 @@ void TRndVolumetricAgent::CalcFinalPixelValueRange(TRndVolumetric* pVol, const T
 
 
 
-
-
+// Draws all volumes of the pass into the penetration buffer. Their strength falls from 1 to 0 as their origin
+// moves from the near to the far distance of the volumetric fog.
 void TRndVolumetricAgent::RenderVolumetricPassIntoPenetrationBuffer(const TVolumetricRenderingPass* pVolumetricPass) // FUNCTION: SHH 0x11140830
 {
 	for (unsigned int rendNdx = 0; rendNdx < pVolumetricPass->m_numRenderables; ++rendNdx)
@@ -449,8 +449,8 @@ void TRndVolumetricAgent::RenderVolumetricPassIntoPenetrationBuffer(const TVolum
 }
 
 
-
-
+// Blends the volumes of a finished pass onto the back buffer: a full-screen quad turns the penetration buffer
+// into fog with the pass's color and density.
 void TRndVolumetricAgent::ApplyVolumetricPenetrationToBackBuffer(const TVolumetricRenderingPass* pVolumetricPass, unsigned int bufferHeight, unsigned int windowWidth, unsigned int windowHeight, float currentRangeScale) // FUNCTION: SHH 0x111409e0
 {
 	TRndCameraState::SetRenderTarget(TRndFrameBuffer(TRndDisplayManager::GetBackBufferRenderTarget(), false), true);
@@ -530,8 +530,8 @@ void TRndVolumetricAgent::ApplyVolumetricPenetrationToBackBuffer(const TVolumetr
 
 
 
-
-
+// Draws the fog volumes for the current camera, with one pass for each group of volumes that share their
+// settings (at most 16 groups). Reflection cameras draw none. The input lists are detached afterwards.
 void TRndVolumetricAgent::Execute() // FUNCTION: SHH 0x11140bc0
 {
 	TRndCamera* pCurrentCamera = TRndCameraState::GetCurrent();
@@ -946,7 +946,7 @@ void TRndVolumetricAgent::Execute() // FUNCTION: SHH 0x11140bc0
 
 
 
-
+// Looks up the vertex and pixel shaders for the penetration buffer and for the full-screen quad.
 void TRndVolumetricAgent::LoadShaders() // FUNCTION: SHH 0x111413a0
 {
 	gpVShaderFogBuffer = TRndShaderLib::GetVShaderByName("Volumetric", "VS_VolumetricFogBuffer");
@@ -958,7 +958,7 @@ void TRndVolumetricAgent::LoadShaders() // FUNCTION: SHH 0x111413a0
 
 
 
-
+// Releases the four shaders that LoadShaders() looked up.
 void TRndVolumetricAgent::UnloadShaders() // FUNCTION: SHH 0x11141410
 {
 	TRndShaderLib::ReleaseVShader(gpVShaderFogBuffer);

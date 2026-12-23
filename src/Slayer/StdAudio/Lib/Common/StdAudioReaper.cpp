@@ -17,7 +17,7 @@
 
 
 
-
+// Sets up the process that deletes audio items later, on the audio thread. It is not saved with the context.
 StdAudio::StdAudioReaper::StdAudioReaper() // FUNCTION: SHH 0x10c574c0
 {
 	m_Type = SA_ITEM_REAPER;
@@ -25,17 +25,17 @@ StdAudio::StdAudioReaper::StdAudioReaper() // FUNCTION: SHH 0x10c574c0
 	m_bSerializeInContext = false;
 	m_nMaxReap = 4;
 }
-
+// Nothing to release beyond the members.
 StdAudio::StdAudioReaper::~StdAudioReaper() // FUNCTION: SHH 0x10c57510
 {
 
 }
-
+// Deletes the items that are waiting for it. The audio thread calls this on each pass through its loop.
 StdAudio::SA_ERROR StdAudio::StdAudioReaper::Reap() // FUNCTION: SHH 0x10c57530
 {
 	return StdAudioReaper::ProcessEvents();
 }
-
+// Returns true if the speaker's buffer queue is less than about 94% full, or if there is no context.
 bool StdAudio::StdAudioReaper::IsSpeakerTooHungry() // FUNCTION: SHH 0x10c57550
 {
 	if (!m_pContext)
@@ -85,7 +85,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvents() // FUNCTION: SHH 0x
 
 
 
-
+// Deletes the item that a destroy event names. An item that cannot be locked is only reported and stays alive.
 StdAudio::SA_ERROR StdAudio::StdAudioReaper::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c57630
 {
 

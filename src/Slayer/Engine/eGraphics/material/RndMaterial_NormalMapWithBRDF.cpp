@@ -16,7 +16,7 @@
 
 
 
-
+// Starts with white tints and full normal map and parallax scales.
 TRndMaterial_NormalMapWithBRDF::TRndMaterial_NormalMapWithBRDF() // FUNCTION: SHH 0x110bcfc0
 {
 	m_type = RND_MATERIAL_NORMALMAPWITHBRDF;
@@ -32,14 +32,14 @@ TRndMaterial_NormalMapWithBRDF::TRndMaterial_NormalMapWithBRDF() // FUNCTION: SH
 }
 
 
-
+// The textures are released by the base class; there is nothing else to free.
 TRndMaterial_NormalMapWithBRDF::~TRndMaterial_NormalMapWithBRDF() // FUNCTION: SHH 0x110bd120
 {
 
 }
 
 
-
+// Loads the M_NMWBRDF shaders the first time it is called; later calls only count another user.
 void TRndMaterial_NormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x110bd140
 {
 	LoadMaterialShaders("M_NMWBRDF");
@@ -47,14 +47,14 @@ void TRndMaterial_NormalMapWithBRDF::LoadShaders() // FUNCTION: SHH 0x110bd140
 
 
 
-
+// Gives up one use of the M_NMWBRDF shaders; the last one releases them.
 void TRndMaterial_NormalMapWithBRDF::UnloadShaders() // FUNCTION: SHH 0x110bdcf0
 {
 	UnloadMaterialShaders();
 }
 
 
-
+// Loads the common material settings, then the diffuse and specular tints, normal map scale and parallax scale.
 void TRndMaterial_NormalMapWithBRDF::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110bdef0
 {
 
@@ -74,7 +74,7 @@ void TRndMaterial_NormalMapWithBRDF::LoadFromArchive(TArchive& archive, bool ign
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Binds the surface maps and the two BRDF textures for the color pass, or sets up a depth or shadow map pass.
 void TRndMaterial_NormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110be070
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -133,7 +133,7 @@ void TRndMaterial_NormalMapWithBRDF::Enable() // FUNCTION: SHH 0x110be070
 
 
 
-
+// Sets the material's render flags on the renderable.
 void TRndMaterial_NormalMapWithBRDF::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110be480
 {
 	AttachCommonToRenderable(pRenderable);
@@ -141,21 +141,21 @@ void TRndMaterial_NormalMapWithBRDF::AttachToRenderable(TRndRenderable* pRendera
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_NormalMapWithBRDF::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110be4a0
 {
 
 }
 
 
-
+// Uploads the tints, UV transforms and light counts for one renderable, taking its visual hints into account.
 inline void TRndMaterial_NormalMapWithBRDF::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110bec90
 {
 #include "RndVisualHintProcess.hpp"
 }
 
 
-
+// Draws one renderable with the shaders that fit its geometry type, its lightmap and the lights that reach it.
 void TRndMaterial_NormalMapWithBRDF::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110be4b0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

@@ -20,7 +20,7 @@
 
 
 
-
+// Starts without a file, without data and not connected to an output patch.
 StdAudio::StdAudioSample::StdAudioSample() // FUNCTION: SHH 0x10c5b060
 {
 	m_nReadHead = 0;
@@ -32,12 +32,12 @@ StdAudio::StdAudioSample::StdAudioSample() // FUNCTION: SHH 0x10c5b060
 }
 
 
-
+// Frees the sample data or, if it belongs to the resource manager, unlocks it.
 StdAudio::StdAudioSample::~StdAudioSample() // FUNCTION: SHH 0x10c5b110
 {
 	FreeBuffer();
 }
-
+// Loads the whole sample file into the audio memory pool. Fails if the file is missing or empty.
 StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsStdFile() // FUNCTION: SHH 0x10c5b180
 {
 	unsigned int nFileLength;
@@ -94,7 +94,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsStdFile() // FUNCTION: SHH 0x
 	}
 }
 
-
+// Gets the sample from the resource manager and locks it. Reports samples larger than 512 KB.
 StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsResource() // FUNCTION: SHH 0x10c5b560
 {
 	if (m_pContext->GetFileAccessMethod() == SA_USING_RESOURCE_MANAGER)
@@ -146,7 +146,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::LoadAsResource() // FUNCTION: SHH 0
 		return SA_WARNING_NOT_IMPLEMENTED;
 	}
 }
-
+// Loads the sample data ahead of playback: from the resource manager if possible, otherwise from the file.
 StdAudio::SA_ERROR StdAudio::StdAudioSample::Prebuffer() // FUNCTION: SHH 0x10c5b9a0
 {
 	if (m_pContext->GetFileAccessMethod() == SA_USING_RESOURCE_MANAGER)
@@ -179,7 +179,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::Prebuffer() // FUNCTION: SHH 0x10c5
 
 
 }
-
+// Switches to another file name and loads that sample.
 StdAudio::SA_ERROR StdAudio::StdAudioSample::Prebuffer(StdAudio::StdAudioString fileName) // FUNCTION: SHH 0x10c5b9e0
 {
 	m_FileName = fileName;
@@ -214,7 +214,7 @@ unsigned int StdAudio::StdAudioSample::GetDataLength() // FUNCTION: SHH 0x10c5bb
 	return SA_ERROR_UNKNOWN_LENGTH;
 
 }
-
+// Rewinds the sample to its beginning.
 StdAudio::SA_ERROR StdAudio::StdAudioSample::Reset() // FUNCTION: SHH 0x10c5bb40
 {
 	m_nReadHead = 0;
@@ -222,7 +222,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::Reset() // FUNCTION: SHH 0x10c5bb40
 
 }
 
-
+// Adds nothing of its own; events get the processing that is common to all processes.
 StdAudio::SA_ERROR StdAudio::StdAudioSample::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c5bb60
 {
 	switch (pCurrentEvent->m_EventType)
@@ -240,7 +240,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::ProcessEvent(StdAudio::StdAudioEven
 
 }
 
-
+// Copies sample bytes to the output patch. At the end it wraps around if the player loops, or else stops.
 StdAudio::SA_ERROR StdAudio::StdAudioSample::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c5bb90
 {
 	char* pbOutput;
@@ -317,8 +317,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::Heartbeat(const double& timeToWork)
 
 
 
-
-
+// Serializes the file name, which is written without its folder and extension. After reading, the name points
+// into a temporary string that does not outlive this call.
 void StdAudio::StdAudioSample::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5bd80
 {
 	StdAudioProcess::XML_Serialize(f);
@@ -343,7 +343,7 @@ void StdAudio::StdAudioSample::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 		f.XML_Attr("FileName", fileName);
 	}
 }
-
+// Loads the sample if needed and caches the byte patch that it writes to. Fails without a file name.
 StdAudio::SA_ERROR StdAudio::StdAudioSample::Attach() // FUNCTION: SHH 0x10c5bf10
 {
 	if (m_FileName == "")
@@ -375,14 +375,14 @@ StdAudio::SA_ERROR StdAudio::StdAudioSample::Attach() // FUNCTION: SHH 0x10c5bf1
 
 
 }
-
+// Forgets the output patch and frees the sample data, but does not mark the process as detached.
 StdAudio::SA_ERROR StdAudio::StdAudioSample::Detach() // FUNCTION: SHH 0x10c5c020
 {
 	m_pbOutput = 0;
 	FreeBuffer();
 	return SA_ERROR_OK;
 }
-
+// Creates the "Output" plug for bytes and the group that holds it, if they do not exist yet.
 StdAudio::SA_ERROR StdAudio::StdAudioSample::CreatePlugs() // FUNCTION: SHH 0x10c5c040
 { // The allocator's temporary frame differs, and the map extent includes an adjacent XML helper.
 	StdAudioGroup* pgOutputs = 0;

@@ -47,7 +47,7 @@
 
 
 
-
+// Defaults to a white, additive strip without a time limit, whose segments live for 2 seconds and fade out.
 TFXStripTemplate::TFXStripTemplate() // FUNCTION: SHH 0x1101c9d0
 	: m_useSimpleTextureNamingConventions(false), m_stripColor(TColor(0xFFFFFFFF)), m_uvScrollSpeed(0.0f, 0.0f), m_stripAlpha(1.0f),
 	  m_fadeInTime(0.0f), m_fadeOutTime(0.0f), m_fadeInRatio(0.0f), m_fadeOutRatio(0.0f), m_texLength(0.0f), m_texFrameTime(0.2f),
@@ -161,8 +161,8 @@ bool TFXStripTemplate::PreCache() // FUNCTION: SHH 0x1101cc10
 
 
 
-
-
+// Finds a binding (a named attachment point of the strip) by name, ignoring case. Returns false and leaves
+// index unchanged if there is none.
 bool TFXStripTemplate::GetBindingIndex(int& index, const char* bindName) const // FUNCTION: SHH 0x1101d0c0
 {
 	int i = 0;
@@ -178,7 +178,7 @@ bool TFXStripTemplate::GetBindingIndex(int& index, const char* bindName) const /
 }
 
 
-
+// Forgets the loaded textures, so that PreCache can load them again.
 void TFXStripTemplate::ClearTextures() // FUNCTION: SHH 0x1101d130
 {
 	m_textures.Clear();
@@ -230,9 +230,9 @@ void TFXStripTemplate::ClearTextures() // FUNCTION: SHH 0x1101d130
 
 
 
-
-
-
+// Reads or writes the strip settings and the default position of each binding. When reading, the positions are
+// skipped if their number does not match this strip. The wave deformer is not stored, and heat haze is off in
+// files before version 0x9003C.
 void TFXStripTemplate::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1101d150
 {
 	m_uvScrollSpeed.Serialize(aArchive);
@@ -294,15 +294,15 @@ void TFXStripTemplate::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1101d150
 
 
 
-
+// Copies the settings of another strip template; see Copy for what is left out.
 TFXStripTemplate& TFXStripTemplate::operator=(const TFXStripTemplate& aSource) // FUNCTION: SHH 0x1101d430
 {
 	Copy(aSource);
 	return *this;
 }
 
-
-
+// Copies the strip settings. The strip opacity, the simple texture naming flag and the loaded textures are not
+// copied.
 void TFXStripTemplate::Copy(const TFXStripTemplate& aSource) // FUNCTION: SHH 0x1101d450
 {
 	TFXTemplate::Copy(aSource);
@@ -348,7 +348,7 @@ void TFXStripTemplate::Setup() // FUNCTION: SHH 0x1101d660
 
 
 
-
+// Deletes a strip template for the resource manager.
 void TFXStripTemplate::ResourceFree(void* pData) // FUNCTION: SHH 0x1101d680
 {
 	delete static_cast<TFXStripTemplate*>(pData);

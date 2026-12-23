@@ -28,7 +28,7 @@ TAIActionMgr* TAIActionMgr::s_pActionMgr = 0;
 
 
 
-
+// Becomes the global action manager, with an empty slot for every action. InitAIActionMgr() fills them.
 TAIActionMgr::TAIActionMgr() // FUNCTION: SHH 0x105e58c0
 {
 	s_pActionMgr = this;
@@ -37,7 +37,7 @@ TAIActionMgr::TAIActionMgr() // FUNCTION: SHH 0x105e58c0
 		m_dAIActions.Add(0);
 	}
 }
-
+// Deletes all actions and stops being the global action manager.
 TAIActionMgr::~TAIActionMgr() // FUNCTION: SHH 0x105e5950
 {
 	s_pActionMgr = 0;
@@ -51,8 +51,8 @@ TAIActionMgr::~TAIActionMgr() // FUNCTION: SHH 0x105e5950
 
 
 
-
-
+// Creates one shared object for every action in the AI database, and warns about actions without a record. All
+// characters use the same objects.
 void TAIActionMgr::InitAIActionMgr() // FUNCTION: SHH 0x105e59b0
 {
 	TAIActionBase* pAction;
@@ -85,7 +85,7 @@ void TAIActionMgr::InitAIActionMgr() // FUNCTION: SHH 0x105e59b0
 
 
 
-
+// Deletes all action objects.
 void TAIActionMgr::TermAIActionMgr() // FUNCTION: SHH 0x105e5b20
 {
 	for (int i = 0; i < GetNumAIActions(); i++)
@@ -108,8 +108,8 @@ void TAIActionMgr::TermAIActionMgr() // FUNCTION: SHH 0x105e5b20
 
 
 
-
-
+// Asks the game for a new object of the given action class. Asserts and returns null if the game does not know
+// the class.
 TAIActionBase* TAIActionMgr::AllocateAction(EAIActionType eAction) // FUNCTION: SHH 0x105e5bb0
 {
 	TAIActionBase* pAction = TGCoreInterface::GetGCoreInterface()->AI_AllocateAction(eAction);
@@ -130,7 +130,7 @@ TAIActionBase* TAIActionMgr::AllocateAction(EAIActionType eAction) // FUNCTION: 
 
 
 
-
+// Returns the shared object of an action, or null if the number is out of range or the action was not created.
 TAIActionBase* TAIActionMgr::GetAIAction(EAIActionType eAction) // FUNCTION: SHH 0x105e5cc0
 {
 	if (eAction > ACTIONTYPE_INVALID && eAction < GetNumAIActions())
@@ -148,8 +148,8 @@ TAIActionBase* TAIActionMgr::GetAIAction(EAIActionType eAction) // FUNCTION: SHH
 
 
 
-
-
+// Returns true if this AI may use the action, because it is in the AI's action set. With bCheckRequired,
+// actions that the database marks as required are allowed for every AI.
 bool TAIActionMgr::IsActionInAIActionSet(TAI* pAI, EAIActionType eAction, bool bCheckRequired) // FUNCTION: SHH 0x105e5d00
 {
 	if (eAction <= ACTIONTYPE_INVALID || eAction >= GetNumAIActions())
@@ -183,7 +183,7 @@ bool TAIActionMgr::IsActionInAIActionSet(TAI* pAI, EAIActionType eAction, bool b
 
 
 
-
+// Returns true if the numbered action set in the AI database contains the action.
 bool TAIActionMgr::IsActionInAIActionSet(unsigned int actionSetID, EAIActionType eAction) // FUNCTION: SHH 0x105e5d80
 {
 	if (eAction <= ACTIONTYPE_INVALID || eAction >= TAITools::GetNumActions())

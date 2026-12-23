@@ -103,66 +103,66 @@ X3DAUDIO_DISTANCE_CURVE g_linCurve = { g_linCurveArray, 10 };
 
 
 
-
+// Nothing to set up; none of this class's own functions does anything.
 TSoundEmitter::TSoundEmitter() // FUNCTION: SHH 0x10c8af10
 {
 
 }
 
-
+// Nothing to release beyond the members.
 TSoundEmitter::~TSoundEmitter() // FUNCTION: SHH 0x10c8af40
 {
 
 }
 
-
+// Does nothing; the position is not even stored.
 void TSoundEmitter::SetPositionMatrix(const TMatrix4& position) // FUNCTION: SHH 0x10c8af60
 {
 
 }
 
-
+// Does nothing; the velocity is ignored.
 void TSoundEmitter::SetVelocity(const TVector& velocity) // FUNCTION: SHH 0x10c8af70
 {
 
 }
 
-
+// Does nothing and leaves v unchanged.
 void TSoundEmitter::GetHeading(TVector& v) // FUNCTION: SHH 0x10c8af80
 {
 
 }
-
+// Does nothing; the parameters are not stored.
 void TSoundEmitter::SetEmitterParams(const TSoundEmitterParams& params) // FUNCTION: SHH 0x10c8af90
 {
 
 }
 
-
+// Does nothing; an emitter has no state to reset.
 void TSoundEmitter::Reset() // FUNCTION: SHH 0x10c8afa0
 {
 
 
 }
 
-
+// Nothing to set up; the pointer to the X3DAudio listener data is left uninitialized.
 TSoundListener::TSoundListener() // FUNCTION: SHH 0x10c8afb0
 {
 
 }
 
-
+// Nothing to release; the listener owns nothing.
 TSoundListener::~TSoundListener() // FUNCTION: SHH 0x10c8afd0
 {
 
 }
 
-
+// Does nothing; the audio engine takes the listener's position from TSoundAPI::SetListenerMatrix().
 void TSoundListener::SetPositionMatrix(const TMatrix4& position) // FUNCTION: SHH 0x10c8aff0
 {
 }
 
-
+// Does nothing; the listener's velocity is ignored.
 void TSoundListener::SetVelocity(const TVector& velocity) // FUNCTION: SHH 0x10c8b000
 {
 }
@@ -170,12 +170,12 @@ void TSoundListener::SetVelocity(const TVector& velocity) // FUNCTION: SHH 0x10c
 
 
 
-
+// Starts with a falloff range of 1500, the distance at which the volume reaches 0.
 TSoundEmitterParams::TSoundEmitterParams() // FUNCTION: SHH 0x10c8b010
 {
 	fVolumeRange = s_DefaultVolumeRange;
 }
-
+// Exposes the volume falloff range to the editor.
 void TSoundEmitterParams::Prop_Serialize(TPropertySystem* pPropSystem) // FUNCTION: SHH 0x10c8b040
 {
 	pPropSystem->Prop_AddFlt("Volume Falloff Range", fVolumeRange, 0, 0.0f, 1e38f)->SetHelpText("Distance from the source where volume will be 0");

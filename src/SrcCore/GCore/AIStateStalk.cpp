@@ -39,13 +39,13 @@
 
 
 
-
-
+// Starts without limits on the stalking distance; the action that uses the state sets the inner and outer
+// radius.
 TAIStateStalk::TAIStateStalk() // FUNCTION: SHH 0x106d84c0
 	: m_fNextMotionChangeTime(0.0f), m_fApproachAggression(1.0f), m_fInnerRadius(0.0f), m_fOuterRadius(FLT_MAX) {
 
 }
-
+// Has nothing to release beyond the members.
 TAIStateStalk::~TAIStateStalk() // FUNCTION: SHH 0x106d8520
 {
 }
@@ -57,7 +57,7 @@ TAIStateStalk::~TAIStateStalk() // FUNCTION: SHH 0x106d8520
 
 
 
-
+// Attaches the state to an AI, resets the stalking distances and makes the AI leave the hint it is using.
 bool TAIStateStalk::Initialize(TAI* pAI) // FUNCTION: SHH 0x106d8580
 {
 	if (!Parent::Initialize(pAI))
@@ -84,7 +84,7 @@ bool TAIStateStalk::Initialize(TAI* pAI) // FUNCTION: SHH 0x106d8580
 
 
 
-
+// Ends the stalking and frees the attack zone that the AI held around its target.
 void TAIStateStalk::Uninitialize() // FUNCTION: SHH 0x106d8650
 {
 	m_pAI->GetBrain()->Set_StalkMode(STALK_None);
@@ -108,7 +108,7 @@ void TAIStateStalk::Uninitialize() // FUNCTION: SHH 0x106d8650
 
 
 
-
+// Stalks a character by attack zones, and any other target by distance alone.
 void TAIStateStalk::Update() // FUNCTION: SHH 0x106d8700
 {
 	if (m_pAI->GetBrain()->Get_TargetType() == TARGET_Character)
@@ -128,7 +128,7 @@ void TAIStateStalk::Update() // FUNCTION: SHH 0x106d8700
 
 
 
-
+// Creates a new stalk state; the radii of this one are not copied.
 TAIStateBase* TAIStateStalk::Clone() // FUNCTION: SHH 0x106d8740
 {
 
@@ -143,7 +143,7 @@ TAIStateBase* TAIStateStalk::Clone() // FUNCTION: SHH 0x106d8740
 
 
 
-
+// Moves the AI around its target without regard to attack zones, until the state is complete.
 void TAIStateStalk::UpdateNormal() // FUNCTION: SHH 0x106d87c0
 {
 	if (m_eStateStatus != STATESTATUS_Complete)
@@ -158,8 +158,8 @@ void TAIStateStalk::UpdateNormal() // FUNCTION: SHH 0x106d87c0
 
 
 
-
-
+// Makes sure the AI holds an attack zone around its target and moves it towards that zone. Does nothing if the
+// target has no AI.
 void TAIStateStalk::UpdateQuadrantStalk() // FUNCTION: SHH 0x106d87e0
 {
 	TAI* pTargetAI = TAITools::GetCharacterAI(m_pAI->GetBrain()->Get_TargetObject());
@@ -182,8 +182,8 @@ void TAIStateStalk::UpdateQuadrantStalk() // FUNCTION: SHH 0x106d87e0
 
 
 
-
-
+// Looks for an attack zone if the AI doesn't already hold the one it is nearest to. Zones are the sectors
+// around a target that attackers share out among themselves, one AI each.
 void TAIStateStalk::EvaluateStalkZone(TAI* pAI) // FUNCTION: SHH 0x106d8840
 {
 	TAI* pTargetAI = TAITools::GetCharacterAI(pAI->GetBrain()->Get_TargetObject());
@@ -215,8 +215,8 @@ void TAIStateStalk::EvaluateStalkZone(TAI* pAI) // FUNCTION: SHH 0x106d8840
 
 
 
-
-
+// Claims the zone set as preferred in the AI's brain, if it is free and the AI can walk straight to it. Returns
+// false if it got no zone, which is always the case because nothing sets a preferred zone.
 bool TAIStateStalk::SelectUserPreferredStalkZone(TAI* pAI, TAI* pTargetAI) // FUNCTION: SHH 0x106d89e0
 {
 	EAIAttackQuadrant ePreferredQuadrant = pAI->GetBrain()->Get_PreferredStalkQuadrant();
@@ -246,9 +246,9 @@ bool TAIStateStalk::SelectUserPreferredStalkZone(TAI* pAI, TAI* pTargetAI) // FU
 
 
 
-
-
-
+// Claims an attack zone around the target for the AI. A preferred zone in its brain would come first. Next, it
+// takes the nearest zone from an AI that now stands closer to a different one. Otherwise it goes through the
+// zones in order and keeps its own, or takes the first free one it can walk to.
 void TAIStateStalk::SelectStalkZone(TAI* pAI, TAI* pTargetAI, EAIAttackQuadrant preferredQuadrant) // FUNCTION: SHH 0x106d8ae0
 {
 	int nMyID = TAITools::GetAIObjectID(pAI);
@@ -311,9 +311,9 @@ void TAIStateStalk::SelectStalkZone(TAI* pAI, TAI* pTargetAI, EAIAttackQuadrant 
 
 
 
-
-
-
+// Returns the world direction for a stalking move: towards or away from the target, or to the AI's own right or
+// left. Without a target, "approach" and "retreat" mean the AI's own forward and backward. Asserts for the idle
+// modes.
 TVector TAIStateStalk::GetStalkModeDirection(EAIStalkMode dir) // FUNCTION: SHH 0x106d8d30
 {
 	unsigned int hTarget = m_pAI->GetBrain()->Get_TargetObject();
@@ -347,8 +347,8 @@ TVector TAIStateStalk::GetStalkModeDirection(EAIStalkMode dir) // FUNCTION: SHH 
 
 
 
-
-
+// Sets the AI's stalk mode to the wanted direction if the way is clear for fDistance. If it is blocked, a
+// sideways move switches to the other side and a retreat to a sideways move; otherwise the AI stands idle.
 void TAIStateStalk::StalkAttemptMove(EAIStalkMode dir, float fDistance, float fVertOffset) // FUNCTION: SHH 0x106d9260
 {
 
@@ -408,8 +408,8 @@ void TAIStateStalk::StalkAttemptMove(EAIStalkMode dir, float fDistance, float fV
 
 
 
-
-
+// Chooses the next move while attack zones matter. The order is: circle to the AI's own zone, get into range
+// for the attack it has in mind, stay between the inner and outer radius, or else a random move.
 void TAIStateStalk::StalkToQuadrant() // FUNCTION: SHH 0x106d9570
 {
 
@@ -440,8 +440,8 @@ void TAIStateStalk::StalkToQuadrant() // FUNCTION: SHH 0x106d9570
 
 
 
-
-
+// Chooses the next move without attack zones: get into range for the attack the AI has in mind, stay between
+// the inner and outer radius, or else a random move.
 void TAIStateStalk::StalkObject() // FUNCTION: SHH 0x106d9600
 {
 
@@ -466,8 +466,8 @@ void TAIStateStalk::StalkObject() // FUNCTION: SHH 0x106d9600
 
 
 
-
-
+// Chooses to circle left or right until the AI stands in the attack zone it holds. Returns false if it is
+// already there, holds no zone, ignores zones or is outside the stalking distances.
 bool TAIStateStalk::SelectDir_QuadrantStalk(EAIStalkMode& eStalkMode) // FUNCTION: SHH 0x106d9680
 {
 	if (m_pAI->GetBrain()->Get_IgnoreQuadrantToAttack())
@@ -520,8 +520,8 @@ bool TAIStateStalk::SelectDir_QuadrantStalk(EAIStalkMode& eStalkMode) // FUNCTIO
 
 
 
-
-
+// Chooses to retreat when the AI is inside the inner radius and to approach when it is outside the outer one.
+// Returns false if the distance is fine.
 bool TAIStateStalk::SelectDir_RadiusLimits(EAIStalkMode& eStalkMode) // FUNCTION: SHH 0x106d99c0
 {
 
@@ -545,9 +545,9 @@ bool TAIStateStalk::SelectDir_RadiusLimits(EAIStalkMode& eStalkMode) // FUNCTION
 
 
 
-
-
-
+// Picks a random new move every few seconds: stand idle, approach or retreat, with chances from the AI's
+// attributes. An AI that ignores attack zones may also circle instead of retreating. Returns false if it isn't
+// time yet, which keeps the current move.
 bool TAIStateStalk::SelectDir_IdleMovement(EAIStalkMode& eStalkMode) // FUNCTION: SHH 0x106d9a50
 {
 	// Every few seconds the stalker picks a new motion.
@@ -607,8 +607,8 @@ bool TAIStateStalk::SelectDir_IdleMovement(EAIStalkMode& eStalkMode) // FUNCTION
 
 
 
-
-
+// Chooses to approach or retreat to get into range for the planned or selected attack. Returns false if there
+// is no such attack, it has no range limits or the AI is already in range.
 bool TAIStateStalk::SelectDir_Attacking(EAIStalkMode& eStalkMode) // FUNCTION: SHH 0x106d9c00
 {
 
@@ -647,8 +647,8 @@ bool TAIStateStalk::SelectDir_Attacking(EAIStalkMode& eStalkMode) // FUNCTION: S
 
 
 
-
-
+// Returns true if the AI can walk straight to the point that lies length units from origin in direction dir.
+// The test starts at the AI's own position, not at origin.
 bool TAIStateStalk::IsStalkDirectionValid(const TVector& origin, const TVector& dir, float height, float length) // FUNCTION: SHH 0x106d9d00
 {
 

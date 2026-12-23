@@ -17,8 +17,8 @@ enum { CHUNK_RANDOM_ORIENTATION = 2 };
 
 
 
-
-
+// Defaults to a chunk that lives for about 10 seconds, fades out in about 3, has a random orientation and no
+// speed of its own.
 ChunkSystem::TEmittedMeshSettings::TEmittedMeshSettings() // FUNCTION: SHH 0x10502a80
 {
 	m_aMeshSpec.m_file.SetPath("");
@@ -36,7 +36,7 @@ ChunkSystem::TEmittedMeshSettings::TEmittedMeshSettings() // FUNCTION: SHH 0x105
 	m_fFadeTime = 3.0f;
 	m_fFadeTimeDeviation = 1.0f;
 }
-
+// Exposes the mesh, its spawn priority, and the lifespan, speed, fade and effect settings.
 void ChunkSystem::TEmittedMeshSettings::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10502b80
 {
 
@@ -61,7 +61,7 @@ void ChunkSystem::TEmittedMeshSettings::Prop_Serialize(TScriptDef* pScriptDef) /
 	pScriptDef->Prop_AddFlt("Fade Time", m_fFadeTime, 0, 0.0f, 1.0e38f);
 	pScriptDef->Prop_AddFlt("Fade Time Deviation", m_fFadeTimeDeviation, 0, 0.0f, 1.0e38f);
 }
-
+// Starts without a mesh, with segment -1 and a chunk multiple of 1.
 ChunkSystem::TChunkMeshTemplate::TChunkMeshTemplate() // FUNCTION: SHH 0x10502d70
 {
 	m_pMesh = 0;
@@ -71,20 +71,20 @@ ChunkSystem::TChunkMeshTemplate::TChunkMeshTemplate() // FUNCTION: SHH 0x10502d7
 	m_overrideMeshTemplate = false;
 
 }
-
+// Exposes the mesh file, the chunk multiple and the settings for each chunk.
 void ChunkSystem::TChunkMeshTemplate::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10502e20
 {
 	pScriptDef->Prop_AddMesh("Mesh File", m_meshSpec.m_file.GetPath(), m_meshSpec, 0);
 	pScriptDef->Prop_AddFlt("Chunk Multiple", m_chunkMultiple, 0, 0.0f, 1.0e38f);
 	m_chunkProps.Prop_Serialize(pScriptDef);
 }
-
+// Preloads the mesh file and what the chunk settings need.
 void ChunkSystem::TChunkMeshTemplate::PreCache() // FUNCTION: SHH 0x10502ea0
 {
 	TEInterface* pIF = IStandard->base.pIF; pIF->Res()->PreCache(m_meshSpec.m_file, RESOURCETYPE_MODEL, 0);
 	m_chunkProps.PreCache();
 }
-
+// Releases the mesh and the chunk meshes loaded for the level; those in the global heap stay.
 void ChunkSystem::TChunkMeshTemplate::Cleanup() // FUNCTION: SHH 0x10502ef0
 {
 	for (int i = m_chunkMeshes.Length() - 1; i >= 0; --i)
@@ -106,7 +106,7 @@ void ChunkSystem::TChunkMeshTemplate::Cleanup() // FUNCTION: SHH 0x10502ef0
 		m_pMesh = 0;
 	}
 }
-
+// Loads the mesh file and registers each mesh in it as a chunk. False if no file is set or loading fails.
 bool ChunkSystem::TChunkMeshTemplate::Init() // FUNCTION: SHH 0x10503040
 {
 	if (!StrLen(m_meshSpec.m_file.GetFile(REMOVE_EXT)))
@@ -169,12 +169,12 @@ bool ChunkSystem::TChunkMeshTemplate::Init() // FUNCTION: SHH 0x10503040
 
 
 
-
+// Gives a new chunk a random mesh from the file, and applies the chunk settings.
 void ChunkSystem::TChunkMeshTemplate::SetupChunk(ChunkSystem::TChunk* chunk, IObject* source) const // FUNCTION: SHH 0x105034a0
 {
 	SetupChunk(chunk, TGO::RandInt(m_chunkMeshes.Length()), source);
 }
-
+// Gives a new chunk the mesh with this index and applies the chunk settings.
 void ChunkSystem::TChunkMeshTemplate::SetupChunk(ChunkSystem::TChunk* chunk, int meshIndex, IObject* source) const // FUNCTION: SHH 0x105034e0
 {
 	int meshHandle = m_chunkMeshes[meshIndex];
@@ -183,7 +183,7 @@ void ChunkSystem::TChunkMeshTemplate::SetupChunk(ChunkSystem::TChunk* chunk, int
 	chunk->AssignMesh(meshHandle);
 	m_chunkProps.SetupChunk(chunk, source);
 }
-
+// Copies an emitter's mesh settings; priority, blend mode and effect probability are left out.
 ChunkSystem::TChunkMeshTemplate::TChunkMeshTemplate(const ChunkSystem::TEmittedMeshSettings& meshSettings) // FUNCTION: SHH 0x10503530
 {
 	m_pMesh = 0;
@@ -198,7 +198,7 @@ ChunkSystem::TChunkMeshTemplate::TChunkMeshTemplate(const ChunkSystem::TEmittedM
 	m_chunkProps.m_fadeDeviation = meshSettings.m_fFadeTimeDeviation;
 	m_chunkProps.m_chunkFlags |= meshSettings.m_bRandomizeOrientation ? CHUNK_RANDOM_ORIENTATION : 0;
 }
-
+// Reads or writes the chunk multiple, the mesh and the chunk settings.
 void ChunkSystem::TChunkMeshTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10503670
 {
 	f.XML_Attr("ChunkMultiple", m_chunkMultiple);
@@ -240,7 +240,7 @@ void ChunkSystem::TChunkMeshTemplate::XML_Serialize(TXMLPropertyFormatter& f) //
 // FUNCTION: SHH 0x10504f30 ?Erase@?$TArray@UTRndMeshEntry@@@@QAEXPAUTRndMeshEntry@@0@Z
 
 // FUNCTION: SHH 0x10505030 ??$Move@PAUTRndMeshEntry@@PAU1@@opt@@YAXPAUTRndMeshEntry@@00@Z
-
+// Reads or writes the mesh file name; writing leaves out the path and the extension.
 inline void TGMMeshSpec::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10504240
 {
 	if (f.XML_IsReading())

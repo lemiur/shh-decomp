@@ -25,8 +25,8 @@
 
 
 
-
-
+// Starts with white color multipliers and a transparency that goes from opaque at the start of the blend to
+// invisible at its end. The specular power is only set by loading.
 TRndMaterial_DisplacedNormalMap::TRndMaterial_DisplacedNormalMap() // FUNCTION: SHH 0x11081dc0
 {
 	m_type = RND_MATERIAL_DISPLACEDNORMALMAP;
@@ -45,14 +45,14 @@ TRndMaterial_DisplacedNormalMap::TRndMaterial_DisplacedNormalMap() // FUNCTION: 
 
 
 
-
+// Nothing to release beyond the base material.
 TRndMaterial_DisplacedNormalMap::~TRndMaterial_DisplacedNormalMap() // FUNCTION: SHH 0x11081f50
 {
 }
 
 
-
-
+// Loads the "M_DISPNM" shaders. The alpha-tested shadow and depth passes get pixel shaders of their own,
+// because the alpha comes from two textures here.
 void TRndMaterial_DisplacedNormalMap::LoadShaders() // FUNCTION: SHH 0x11081f70
 {
 	LoadMaterialShaders("M_DISPNM");
@@ -78,13 +78,13 @@ void TRndMaterial_DisplacedNormalMap::LoadShaders() // FUNCTION: SHH 0x11081f70
 
 
 
-
+// Drops one reference to the displacement shaders and releases them with the last one.
 void TRndMaterial_DisplacedNormalMap::UnloadShaders() // FUNCTION: SHH 0x11082bf0
 {
 	UnloadMaterialShaders();
 }
 
-
+// Loads the material and stops its displacement texture at frame 0. Transparency modes need class version 2.
 void TRndMaterial_DisplacedNormalMap::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x11082df0
 {
 
@@ -119,7 +119,7 @@ void TRndMaterial_DisplacedNormalMap::LoadFromArchive(TArchive& archive, bool ig
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Makes this the active material; shadow and depth passes also bind the displacement map, for its alpha.
 void TRndMaterial_DisplacedNormalMap::Enable() // FUNCTION: SHH 0x11083080
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -202,8 +202,8 @@ void TRndMaterial_DisplacedNormalMap::Enable() // FUNCTION: SHH 0x11083080
 
 
 
-
-
+// Sets the object's opaque and depth pre-pass flags from the material's own blend settings;
+// PreProcessVisualHints() adjusts them for each object.
 void TRndMaterial_DisplacedNormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11083690
 {
 	AttachCommonToRenderable(pRenderable);
@@ -211,12 +211,12 @@ void TRndMaterial_DisplacedNormalMap::AttachToRenderable(TRndRenderable* pRender
 
 
 
-
+// Does nothing; the object keeps the flags that it was given.
 void TRndMaterial_DisplacedNormalMap::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110836b0
 {
 }
 
-
+// Turns the blend amount of a lerp hint into a frame of the displacement texture and returns both.
 inline void TRndMaterial_DisplacedNormalMap::ProcessLerpVisualHint(TRndVisualHint* pHint, int& frameNumber, float& percentile) // FUNCTION: SHH 0x11085b30
 {
 	TRndVisualHint_Lerp* pLerpHint = static_cast<TRndVisualHint_Lerp*>(pHint);
@@ -230,7 +230,7 @@ inline void TRndMaterial_DisplacedNormalMap::ProcessLerpVisualHint(TRndVisualHin
 	}
 	percentile = pLerpHint->m_percentile;
 }
-
+// Applies the object's hints, picks the displacement frame, and sets how the object blends at either end.
 inline void TRndMaterial_DisplacedNormalMap::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x11084270
 {
 	int frameNumber = 0;
@@ -336,8 +336,8 @@ inline void TRndMaterial_DisplacedNormalMap::ProcessVisualHints(TRndRenderable* 
 
 
 
-
-
+// Picks the displacement frame for an alpha-tested shadow or depth pass from the object's lerp hint. Leaves the
+// displacement texture alone if a texture hint replaces it.
 inline void TRndMaterial_DisplacedNormalMap::ProcessVisualHintsShadowPass(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11085c90
 {
 
@@ -383,9 +383,9 @@ inline void TRndMaterial_DisplacedNormalMap::ProcessVisualHintsShadowPass(TRndRe
 
 
 
-
-
-
+// Sets the object's opaque and depth pre-pass flags to suit its blend amount: the start or end transparency
+// mode at 0 or 1, and the material's own settings in between. Returns false if the object is invisible and must
+// not be drawn.
 bool TRndMaterial_DisplacedNormalMap::PreProcessVisualHints(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110836c0
 {
 	bool bMaterialInvalid = pRenderable->IsInvisible();
@@ -476,8 +476,8 @@ bool TRndMaterial_DisplacedNormalMap::PreProcessVisualHints(TRndRenderable* pRen
 
 
 
-
-
+// Draws an object with this material in the current render pass. The displacement frame is picked in the normal
+// pass and in the alpha-tested shadow and depth passes.
 void TRndMaterial_DisplacedNormalMap::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110838c0
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

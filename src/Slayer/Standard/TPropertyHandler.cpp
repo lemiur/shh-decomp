@@ -8,7 +8,7 @@
 #include "StdAssert.h"
 #include <exception>
 enum { PROPERTY_READ_ONLY = 1, PROPERTY_WRITE_DEFAULT = 4, PROPERTY_NO_SERIALIZE = 0x100, PROPERTY_DATA_TYPE = 1 };
-
+// Packs the properties, defaults included, into a buffer the caller must delete. Null for types other than 1.
 unsigned char* TPropertyHandler::GetData(int nDataType, unsigned int& nSize) // FUNCTION: SHH 0x10cabf40
 {
 	CRASH_TRACE();
@@ -65,7 +65,7 @@ bool TPropertyHandler::SetData(int nDataType, unsigned char* pData, unsigned int
 	return bResult;
 }
 
-
+// Reads or writes the properties. Classes that save more than that override this.
 void TPropertyHandler::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10cac340
 {
 	CRASH_TRACE();
@@ -73,8 +73,8 @@ void TPropertyHandler::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10cac340
 	SerializeProperties(aArchive);
 }
 
-
-
+// Reads or writes the properties as name and value pairs. Writing skips values that match the object's template
+// and, unless the archive or the property asks for them, defaults. Reading skips unknown and read-only ones.
 void TPropertyHandler::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10cac400
 {
 	CRASH_TRACE();

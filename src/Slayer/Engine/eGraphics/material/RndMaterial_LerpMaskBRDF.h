@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "../RndColor.h"
-
+// Two layers without normal maps, each with its own BRDF lookup textures, blended by one channel of a mask.
 struct TRndMaterial_LerpMaskBRDF : public TRndMaterial
 {
 private:
@@ -33,7 +33,7 @@ public:
 
 
 
-
+// Returns class version 1, although LoadFromArchive() also reads the mask channel of newer files.
 inline unsigned int TRndMaterial_LerpMaskBRDF::GetVersion() { return 1; } // FUNCTION: SHH 0x110a2320
 
 #endif

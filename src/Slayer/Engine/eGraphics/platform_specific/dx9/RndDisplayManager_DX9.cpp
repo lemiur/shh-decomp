@@ -72,9 +72,9 @@ static unsigned int gNumCachedTextures = 0;
 
 
 
-
-
-
+// Creates the Direct3D device for the window and starts the resource, shader and driver systems. In fullscreen
+// it uses the requested size if the display supports it, otherwise the desktop size. The scene is drawn into a
+// 16:9 render target of the same width as the back buffer. Aborts when no device can be created.
 void TRndDisplayManager::Init(unsigned short xResolution, unsigned short yResolution, TRndPixelFormat bufferFmt, bool windowed, void* hWnd) // FUNCTION: SHH 0x1116c6c0
 { ASSERTMSG(gpD3D==NULL, TString("Error while trying to initialize Direct3D more than once!"));
 	ASSERTMSG(gpD3DDevice==NULL, TString("Error while trying to initialize Direct3D more than once!"));
@@ -308,8 +308,8 @@ void TRndDisplayManager::Init(unsigned short xResolution, unsigned short yResolu
 
 }
 
-
-
+// Frees the back buffers, the depth buffer and the shader and driver systems, then releases the Direct3D
+// device.
 void TRndDisplayManager::ShutDown() // FUNCTION: SHH 0x1116d2b0
 {
 	DeleteBlurredBackBufferBands();
@@ -375,10 +375,10 @@ void TRndDisplayManager::ShutDown() // FUNCTION: SHH 0x1116d2b0
 
 
 
-
-
-
-
+// Shows the finished frame: copies the render target into the back buffer (centred on black when the sizes
+// differ) and presents it to the given window, or to the game's own window when none is given. The two
+// rectangles only count with a given window. A lost device is restored, but the old error code then still
+// aborts.
 void TRndDisplayManager::EndRendering(void* pHWnd, TRectangle* pSourceRect, TRectangle* pDestRect) // FUNCTION: SHH 0x1116d3d0
 {
 	if (m_pDefaultBackBuffer != m_pBackBufferRenderTarget)
@@ -475,7 +475,7 @@ void TRndDisplayManager::EndRendering(void* pHWnd, TRectangle* pSourceRect, TRec
 }
 
 
-
+// Does nothing on this platform.
 void TRndDisplayManager::EnableConditionalNode(TRndConditionalNode* pNode) // FUNCTION: SHH 0x1116d7f0
 {
 
@@ -524,7 +524,7 @@ void TRndDisplayManager::EnableConditionalNode(TRndConditionalNode* pNode) // FU
 
 
 
-
+// Does nothing on this platform.
 void TRndDisplayManager::RestoreHiDepthAndStencil() // FUNCTION: SHH 0x1116d800
 {
 }
@@ -612,8 +612,8 @@ void TRndDisplayManager::RestoreHiDepthAndStencil() // FUNCTION: SHH 0x1116d800
 
 
 
-
-
+// Registers a texture that must be released and recreated when the graphics device is reset. A texture already
+// in the list is not added twice. The list holds 1024 textures; further ones are left out.
 void TRndDeviceManager::AddManagedTexture(TRndTexture* texture) // FUNCTION: SHH 0x1116d810
 {
 	if (!gDisableTextureCaching)
@@ -1750,8 +1750,8 @@ void TRndDeviceManager::AddManagedTexture(TRndTexture* texture) // FUNCTION: SHH
 
 
 
-
-
+// Takes a texture off the list of those recreated after a device reset. The slot is only freed for reuse when
+// it was the last one in the list.
 void TRndDeviceManager::RemoveManagedTexture(TRndTexture* texture) // FUNCTION: SHH 0x1116d910
 {
 	if (!gDisableTextureCaching)
@@ -1769,7 +1769,7 @@ void TRndDeviceManager::RemoveManagedTexture(TRndTexture* texture) // FUNCTION: 
 		}
 	}
 }
-
+// Frees the managed resources, the registered textures and the back buffer surface; the list itself stays.
 static void ReleaseCachedResources() // FUNCTION: SHH 0x1116de40 static ReleaseCachedResources
 {
 	TRndResource::ReleaseManaged();
@@ -1794,9 +1794,9 @@ static void ReleaseCachedResources() // FUNCTION: SHH 0x1116de40 static ReleaseC
 
 
 
-
-
-
+// Brings rendering back after a focus loss: waits until the lost device can be reset, resets it and recreates
+// the registered textures and resources. If the device was never lost it returns early, without recreating what
+// OnDeactivate released. bForce keeps the "render targets were reset" flag up for one more frame.
 void TRndDeviceManager::OnActivate(bool bForce) // FUNCTION: SHH 0x1116d980
 {
 	Trace("eGraphics: Application gained focus...");
@@ -1852,7 +1852,7 @@ void TRndDeviceManager::OnActivate(bool bForce) // FUNCTION: SHH 0x1116d980
 	s_renderTargetsWereReset = true;
 	Trace("eGraphics: Done activating");
 }
-
+// Releases the textures and resources that a device reset would invalidate. Does nothing when already inactive.
 void TRndDeviceManager::OnDeactivate() // FUNCTION: SHH 0x1116dd70
 {
 	Trace("eGraphics: Application lost focus...");
@@ -1862,7 +1862,7 @@ void TRndDeviceManager::OnDeactivate() // FUNCTION: SHH 0x1116dd70
 	s_bActivated = false;
 	Trace("eGraphics: Done deactivating");
 }
-
+// Runs OnDeactivate and OnActivate if a registered render target or depth buffer is missing its surface.
 void TRndDeviceManager::ScanManagedTexturesForConsistency() // FUNCTION: SHH 0x1116dfb0
 {
 	// Original bug: non-static local resets to 0 on every call.

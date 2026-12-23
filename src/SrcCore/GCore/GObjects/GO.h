@@ -120,7 +120,7 @@ struct TSaxXMLHandlerInterface;
 #define GCORE_API
 #endif
 #endif
-
+// Static access to the engine for game code: time, objects, spawning, movement, collision tests and cutscenes.
 struct TGO {
 	static void Init(); // go.cpp:140
 	static void Term(); // go.cpp:195
@@ -332,7 +332,7 @@ inline TParticlePool<TFXParticleBasic>* TGO::ParticlePool()
 {
 	return &s_MasterParticleList;
 }
-
+// Blends linearly between two values of any type; t = 0 gives from and t = 1 gives to.
 template <class T>
 T TGO::InterpolateArbitrary(const T& from, const T& to, float t)
 {
@@ -340,7 +340,7 @@ T TGO::InterpolateArbitrary(const T& from, const T& to, float t)
 }
 
 #include "../../../Slayer/Standard/StdMathTrig.h"
-
+// Returns true if the position lies inside the cylinder, sphere or box, or if no volume was set.
 inline bool TProximity::InProximity(const TVector& pos) const // FUNCTION: SHH 0x1021c080
 {
 	if (!ignoreProximity)

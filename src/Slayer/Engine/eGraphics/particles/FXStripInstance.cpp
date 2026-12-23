@@ -48,13 +48,13 @@ static TMatrix4 s_mView;
 
 
 
-
+// Starts untriggered and camera-facing, without segments.
 TFXStripInstance::TFXStripInstance(TResource<TFXStripTemplate>& pTemplate) // FUNCTION: SHH 0x1100abd0
 	: m_persistent(false), m_StripTemplate(pTemplate.m_pResBase), m_active(false), m_cameraFacing(true), m_alphaMul(1.0f),
 	  m_timeElapsed(0.0f), m_currentTextureFrame(0), m_segList(InitStripSegments), m_totalSegsCreated(0)
 {
 }
-
+// Nothing to release beyond the members.
 TFXStripInstance::~TFXStripInstance() // FUNCTION: SHH 0x1100ad40
 {
 }
@@ -64,7 +64,7 @@ TFXStripInstance::~TFXStripInstance() // FUNCTION: SHH 0x1100ad40
 
 
 
-
+// Attaches the template, removes old segments and loads the template's textures.
 bool TFXStripInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x1100adb0 // Recover template reference conversion and initialization frame.
 {
 	if (!TFXInstance::Init(pTemplate))
@@ -83,7 +83,7 @@ bool TFXStripInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 
 
 
 
-
+// Returns true while the strip is triggered, or while the base effect is active or about to activate.
 bool TFXStripInstance::IsActive() const // FUNCTION: SHH 0x1100ae10
 {
 	return m_active || GetState() == FXACTIVE || m_aNextState == FXACTIVATE;
@@ -94,7 +94,7 @@ bool TFXStripInstance::IsActive() const // FUNCTION: SHH 0x1100ae10
 
 
 
-
+// Attaches the template and takes over its colour, alpha and persistence. The colour is the one at age 0.
 bool TFXStripInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x1100ae60
 {
 	m_StripTemplate.m_pResBase = pTemplate.m_pResBase;
@@ -108,7 +108,7 @@ bool TFXStripInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTIO
 
 
 
-
+// Removes all segments and sets the time back to 0. A triggered strip stays triggered.
 void TFXStripInstance::Reset() // FUNCTION: SHH 0x1100af30
 {
 	TFXInstance::Reset(TMatrix4(false));
@@ -124,8 +124,8 @@ void TFXStripInstance::Reset() // FUNCTION: SHH 0x1100af30
 
 
 
-
-
+// Ages the strip and updates its fades and segments while it is active. Stops the strip when its lifetime is
+// over (0 means no limit) or when a non-persistent strip has lost all its segments.
 int TFXStripInstance::Tick(float elapsed, const TMatrix4& tmParent) // FUNCTION: SHH 0x1100afc0 // Recover the tick's branch temporaries and template access frame.
 {
 	int result = TFXInstance::Tick(elapsed, tmParent);
@@ -164,8 +164,8 @@ int TFXStripInstance::Tick(float elapsed, const TMatrix4& tmParent) // FUNCTION:
 
 
 
-
-
+// Restarts the texture timer when a frame is over but never changes the frame, so the strip keeps its first
+// texture.
 void TFXStripInstance::TickTextureFrame(float elapsed) // FUNCTION: SHH 0x1100b180
 {
 	m_texFrameElapsed += elapsed;
@@ -184,8 +184,8 @@ void TFXStripInstance::TickTextureFrame(float elapsed) // FUNCTION: SHH 0x1100b1
 
 
 
-
-
+// Updates the strip's opacity during fades and its colour during a colour change. The fades look reversed:
+// opacity falls from 1 to 0 during the fade-in and rises from 0 to 1 during the fade-out.
 void TFXStripInstance::TickInterpolators(float elapsed) // FUNCTION: SHH 0x1100b250
 {
 	if (m_fadeInSlider.IsActive())
@@ -206,7 +206,7 @@ void TFXStripInstance::TickInterpolators(float elapsed) // FUNCTION: SHH 0x1100b
 }
 
 
-
+// Draws the strip while it is active. The object matrix and the fade value are not used. Always returns 1.
 int TFXStripInstance::Render(const TMatrix4& cameraPos, const TMatrix4& objectPos, float fade) // FUNCTION: SHH 0x1100b370
 {
 	if (IsActive())
@@ -218,7 +218,7 @@ int TFXStripInstance::Render(const TMatrix4& cameraPos, const TMatrix4& objectPo
 
 
 
-
+// Restarts the strip without segments, activates it at once and starts the fade-in.
 void TFXStripInstance::Trigger() // FUNCTION: SHH 0x1100b3b0
 {
 	Reset();
@@ -232,8 +232,8 @@ void TFXStripInstance::Trigger() // FUNCTION: SHH 0x1100b3b0
 
 
 
-
-
+// Starts the fade-out, or stops the strip at once if the template has no fade-out time. Nothing here stops the
+// strip when the fade-out ends.
 void TFXStripInstance::UnTrigger() // FUNCTION: SHH 0x1100b4e0
 {
 	if (m_StripTemplate->m_fadeOutTime.Result() > 0.0)
@@ -247,8 +247,8 @@ void TFXStripInstance::UnTrigger() // FUNCTION: SHH 0x1100b4e0
 
 
 
-
-
+// Ages the segments, gives them the current strip colour and removes expired ones from the start of the list.
+// With m_lifetimeFade, segments fade out as their lifetime runs down.
 void TFXStripInstance::UpdateStrip(float elapsed) // FUNCTION: SHH 0x1100b630
 {
 	float tipAlpha = m_StripTemplate->m_tipAlpha.Result();
@@ -276,7 +276,7 @@ void TFXStripInstance::UpdateStrip(float elapsed) // FUNCTION: SHH 0x1100b630
 
 
 
-
+// Adds a segment to the end of the strip and counts it.
 void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // FUNCTION: SHH 0x1100b950
 {
 	m_segList.Push(seg);
@@ -284,7 +284,7 @@ void TFXStripInstance::PushNewSegment(const TFXStripSegment& seg) // FUNCTION: S
 }
 
 
-
+// Returns true when a strip that is not persistent has created segments and all of them have expired.
 bool TFXStripInstance::CheckDeletion() // FUNCTION: SHH 0x1100b990
 {
 	if (m_persistent)
@@ -296,7 +296,7 @@ bool TFXStripInstance::CheckDeletion() // FUNCTION: SHH 0x1100b990
 
 
 
-
+// Adds two invisible segments of zero width, one at each point, to make a gap in the strip.
 void TFXStripInstance::InsertDegenerate(const TVector& start, const TVector& end) // FUNCTION: SHH 0x1100b9e0
 {
 	TFXStripSegment degSeg;
@@ -314,7 +314,7 @@ void TFXStripInstance::InsertDegenerate(const TVector& start, const TVector& end
 
 
 
-
+// Changes the strip to a new colour over the given time in seconds, or at once if the time is not above 0.
 void TFXStripInstance::ShiftColor(const TRGBA& targetColor, float time) // FUNCTION: SHH 0x1100baf0
 {
 	if (time > 0.0)
@@ -328,7 +328,7 @@ void TFXStripInstance::ShiftColor(const TRGBA& targetColor, float time) // FUNCT
 
 
 
-
+// Returns the texture of the current frame, or an empty resource if the template has no textures.
 inline TResource<TRndTexture> TFXStripInstance::GetCurrentTexture() const // FUNCTION: SHH 0x1100ce40
 {
 	TResource<TRndTexture> texture;
@@ -341,8 +341,8 @@ inline TResource<TRndTexture> TFXStripInstance::GetCurrentTexture() const // FUN
 
 
 
-
-
+// Returns the opacity of a segment from its position on the straight line between the strip's ends. It rises
+// over the first part of the line and falls over the last part.
 inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegment& thisSeg, const TVector& dir, float len, float fadeInRatio, float fadeOutRatio) // FUNCTION: SHH 0x1100d9a0
 {
 	float alpha = 1.0f;
@@ -359,9 +359,9 @@ inline float L_CalcAlphaFade(const TFXStripSegment& firstSeg, const TFXStripSegm
 
 
 
-
-
-
+// Adds the two edge vertices of a segment to the draw stream. A camera-facing strip is widened around the
+// segment's tip; any other strip runs from tip to base. For heat haze the texture coordinates use a view matrix
+// that is never set.
 inline void TFXStripInstance::RecordSegmentJoint(const TFXStripSegment& seg, const TFXStripBuildData& buildData) // FUNCTION: SHH 0x1100cef0
 {
 	float alpha = L_CalcAlphaFade(*buildData.m_firstSeg, seg, buildData.m_dirtyDir, buildData.m_dirtyLen, buildData.m_fadeInRatio, buildData.m_fadeOutRatio) * m_alphaMul;
@@ -432,8 +432,8 @@ inline void TFXStripInstance::RecordSegmentJoint(const TFXStripSegment& seg, con
 }
 
 
-
-
+// Adds a segment to the draw stream after working out its texture position and, for a camera-facing strip, its
+// sideways direction. A texture length of 0 stretches the texture over the whole strip.
 inline void TFXStripInstance::RecordSegment(const TFXStripSegment& curSeg, const TFXStripSegment& nextSeg, TFXStripBuildData& buildData, int i) // FUNCTION: SHH 0x1100dba0
 {
 
@@ -458,8 +458,8 @@ inline void TFXStripInstance::RecordSegment(const TFXStripSegment& curSeg, const
 }
 
 
-
-
+// Draws all segments as one textured ribbon with scrolling and faded ends. Draws nothing with fewer than two
+// segments.
 void TFXStripInstance::RenderStrip(const TVector& cameraPos) // FUNCTION: SHH 0x1100bb60
 {
 	if (m_segList.GetSize() < 2)
@@ -512,8 +512,8 @@ void TFXStripInstance::RenderStrip(const TVector& cameraPos) // FUNCTION: SHH 0x
 	}
 }
 
-
-
+// Draws a green sphere at the base and a blue one at the tip of each segment. An end-frame segment, if there is
+// one, gets lighter colours.
 void TFXStripInstance::RenderStripDebug() // FUNCTION: SHH 0x1100c240
 {
 	TString lifetime;

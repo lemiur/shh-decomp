@@ -33,12 +33,12 @@ StdAudioCurvePoint::StdAudioCurvePoint() : m_fX(0.0f), m_fY(0.0f), m_InterpType(
 {
 }
 
-
+// Sets the point's position and how the curve runs from this point to the next one.
 StdAudioCurvePoint::StdAudioCurvePoint(float fX, float fY, InterpType interpType) : m_fX(fX), m_fY(fY), m_InterpType(interpType) // FUNCTION: SHH 0x10c2fcf0
 {
 }
 
-
+// Nothing to release; a point only holds its own values.
 StdAudioCurvePoint::~StdAudioCurvePoint() // FUNCTION: SHH 0x10c2fd30
 {
 }
@@ -48,18 +48,18 @@ StdAudioCurvePoint::~StdAudioCurvePoint() // FUNCTION: SHH 0x10c2fd30
 
 
 
-
+// Returns true if both points have the same position and interpolation type.
 bool StdAudioCurvePoint::operator==(const StdAudioCurvePoint& ref) const // FUNCTION: SHH 0x10c2fd50
 {
 	return m_fX == ref.m_fX && m_fY == ref.m_fY && m_InterpType == ref.m_InterpType;
 }
-
+// Returns true if the points differ in position or interpolation type.
 bool StdAudioCurvePoint::operator!=(const StdAudioCurvePoint& ref) const // FUNCTION: SHH 0x10c2fdc0
 {
 	return !(m_fX == ref.m_fX && m_fY == ref.m_fY && m_InterpType == ref.m_InterpType);
 }
 
-
+// Reads or writes the point's position and the name of its interpolation type.
 void StdAudio::StdAudioCurvePoint::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c2fe30 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	f.XML_Attr("X", m_fX);
@@ -67,7 +67,7 @@ void StdAudio::StdAudioCurvePoint::XML_Serialize(TXMLPropertyFormatter& f) // FU
 	f.XML_EnumAttr("InterpType", reinterpret_cast<unsigned int&>(m_InterpType), sg_InterpTypeNames);
 }
 
-
+// Returns the function that computes an interpolation type. An unknown type counts as linear.
 float (*StdAudioCurvePoint::GetInterpFunction(InterpType interpType))(float, float, float, float, float) // FUNCTION: SHH 0x10c2fe80
 {
 	if (interpType < 0 || interpType >= InterpType_Count)
@@ -76,7 +76,7 @@ float (*StdAudioCurvePoint::GetInterpFunction(InterpType interpType))(float, flo
 }
 
 
-
+// Returns the name of an interpolation type as used in XML files. An unknown type counts as "Linear".
 const char* StdAudioCurvePoint::GetInterpName(InterpType interpType) // FUNCTION: SHH 0x10c2feb0
 {
 	if (interpType < 0 || interpType >= InterpType_Count)
@@ -89,13 +89,13 @@ const char* StdAudioCurvePoint::GetInterpName(InterpType interpType) // FUNCTION
 
 
 
-
+// Starts without points. GetValue() then returns its input unchanged.
 StdAudioCurve::StdAudioCurve() // FUNCTION: SHH 0x10c2fee0
 {
 	m_Type = SA_ITEM_CURVE;
 	m_Size = sizeof(StdAudioCurve);
 }
-
+// Starts without points as well: the points that are passed in are ignored.
 StdAudioCurve::StdAudioCurve(StdAudioArray<StdAudioCurvePoint>& points) // FUNCTION: SHH 0x10c2ff40
 {
 	m_Type = SA_ITEM_CURVE;
@@ -113,7 +113,7 @@ StdAudioCurve::~StdAudioCurve() // FUNCTION: SHH 0x10c30040
 	m_Points.Clear();
 }
 
-
+// Reads or writes the settings common to all audio items, and the points of the curve.
 void StdAudioCurve::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c300b0
 {
 	StdAudioItem::XML_Serialize(f);
@@ -123,7 +123,7 @@ void StdAudioCurve::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1
 	m_Points.FromTArray(points);
 }
 
-
+// Reads or writes only the points of the curve.
 void StdAudioCurve::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c30150
 {
 	TArray<StdAudioCurvePoint> points;
@@ -139,7 +139,7 @@ void StdAudioCurve::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-
+// Adds the points stored in the property data of a configuration file. Returns the size of that data in bytes.
 long StdAudioCurve::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c301e0
 {
 	long nSize = 0;
@@ -199,7 +199,7 @@ long StdAudioCurve::GetProperties(char* pProperties, bool bSwapEndian) const // 
 
 
 
-
+// Replaces all points of the curve with a copy of the given ones.
 void StdAudioCurve::SetPoints(const StdAudioArray<StdAudioCurvePoint>& points) // FUNCTION: SHH 0x10c30460
 {
 	m_Points = points;
@@ -256,8 +256,8 @@ float StdAudioCurve::GetValue(float fX) const // FUNCTION: SHH 0x10c30640
 }
 
 
-
-
+// Returns the index of the last point at or before fX, or -1 if fX lies before the first point. The points must
+// be sorted by X.
 int StdAudioCurve::GetPosition(float fX) const // FUNCTION: SHH 0x10c307a0
 {
 	int nNumPoints = m_Points.Length();
@@ -274,7 +274,7 @@ int StdAudioCurve::GetPosition(float fX) const // FUNCTION: SHH 0x10c307a0
 
 
 
-
+// Follows a straight line between the two points. If both have the same X, returns the first value.
 float StdAudioCurvePoint::__InterpFunction_Linear(float fX1, float fY1, float fX2, float fY2, float fX) // FUNCTION: SHH 0x10c30810
 {
 	if (fX1 == fX2)
@@ -291,7 +291,7 @@ float StdAudioCurvePoint::__InterpFunction_Linear(float fX1, float fY1, float fX
 
 
 
-
+// Keeps the value of the first point until the next point is reached.
 float StdAudioCurvePoint::__InterpFunction_Shelf(float fX1, float fY1, float fX2, float fY2, float fX) // FUNCTION: SHH 0x10c308a0
 {
 	return fY1;
@@ -299,7 +299,7 @@ float StdAudioCurvePoint::__InterpFunction_Shelf(float fX1, float fY1, float fX2
 
 
 
-
+// Jumps to the value of the next point as soon as the first point is passed.
 float StdAudioCurvePoint::__InterpFunction_Edge(float fX1, float fY1, float fX2, float fY2, float fX) // FUNCTION: SHH 0x10c308b0
 {
 	return fY2;
@@ -307,7 +307,7 @@ float StdAudioCurvePoint::__InterpFunction_Edge(float fX1, float fY1, float fX2,
 
 
 
-
+// Blends between two decibel values so that the sound power, and not the decibel value, changes evenly.
 float StdAudioCurvePoint::__InterpFunction_EqualPower(float fX1, float fY1, float fX2, float fY2, float fX) // FUNCTION: SHH 0x10c308c0
 {
 	if (fX1 == fX2)
@@ -327,9 +327,9 @@ float StdAudioCurvePoint::__InterpFunction_EqualPower(float fX1, float fY1, floa
 }
 
 
-
-
-
+// Blends between two decibel values so that the sound power multiplied by X changes evenly. The positioner
+// passes the squared distance to the listener as X, so equal products at both points follow the inverse-square
+// law. Returns the first value if the first point's X is not above 0.
 float StdAudioCurvePoint::__InterpFunction_Falloff(float fX1, float fY1, float fX2, float fY2, float fX) // FUNCTION: SHH 0x10c309b0
 {
 	if (fX1 == fX2)

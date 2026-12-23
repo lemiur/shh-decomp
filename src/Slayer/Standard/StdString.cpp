@@ -25,8 +25,8 @@
 
 
 
-
-
+// Copies the text into a buffer of 16-bit characters, cut to maxResultSize including the terminator. Returns a
+// pointer to the terminator, not to the start of the buffer.
 unsigned short* TString::UnicodeString(unsigned short* result, int maxResultSize) const // FUNCTION: SHH 0x1009a5d0
 {
 	ASSERT(maxResultSize>=1);
@@ -82,14 +82,14 @@ unsigned short* TString::UnicodeString(unsigned short* result, int maxResultSize
 
 
 
-
-
+// Formats into the buffer without checking its size; argList is a va_list passed as a plain pointer. Returns
+// the number of characters written.
 int VSPrintf(char* buffer, const char* format, void* argList) // FUNCTION: SHH 0x1009a650
 {
 	return vsprintf(buffer, format, (va_list)argList);
 }
 
-
+// Writes f as decimal text and returns result. Extra digits are cut off; a whole number gets no point.
 char* FToA(float f, char* result, int precision) // FUNCTION: SHH 0x1009a660
 {
 	char* pStart = result;
@@ -250,8 +250,8 @@ float AToF(const char* data) // FUNCTION: SHH 0x1009b2a0
 
 
 
-
-
+// Converts text to an integer. Spaces are skipped, even between digits, and any other character ends the
+// number. A sign only counts as the very first character.
 int AToI(const char* data) // FUNCTION: SHH 0x1009a7c0
 {
 	int sign;
@@ -293,7 +293,7 @@ int AToI(const char* data) // FUNCTION: SHH 0x1009a7c0
 
 
 
-
+// Starts as the empty string.
 TString::TString() // FUNCTION: SHH 0x1009b590
 {
 	Register("");
@@ -304,8 +304,8 @@ TString::TString() // FUNCTION: SHH 0x1009b590
 
 
 
-
-
+// Points at the static empty string without going through the string table. Only TXString() uses this, for
+// strings in static storage.
 TString::TString(TString::static_initialization_helper) // FUNCTION: SHH 0x1009a830
 {
 	pData = StringsManager::EmptyStrHashNode().Value();
@@ -339,8 +339,8 @@ TString::TString(TString::static_initialization_helper) // FUNCTION: SHH 0x1009a
 
 
 
-
-
+// Stores the text through the shared string table, so equal strings share one copy. Null gives the empty
+// string.
 TString::TString(const char* cs) // FUNCTION: SHH 0x1009b5b0
 {
 	Register(cs);
@@ -349,7 +349,7 @@ TString::TString(const char* cs) // FUNCTION: SHH 0x1009b5b0
 
 
 
-
+// Converts text of 16-bit characters to 8 bits. Characters above 255 become 255.
 TString::TString(const unsigned short* cs) // FUNCTION: SHH 0x1009dc70
 {
 	Register("");
@@ -367,7 +367,7 @@ TString::TString(const unsigned short* cs) // FUNCTION: SHH 0x1009dc70
 		Append((const char*)buffer); // const, so that the char* overload does not take buffer for a format string
 	}
 }
-
+// Replaces the text with cs as it is. The old text is released first, so cs must not point into it.
 TString& TString::SetSimple(const char* cs) // FUNCTION: SHH 0x1009b5d0
 {
 	Unregister();
@@ -377,8 +377,8 @@ TString& TString::SetSimple(const char* cs) // FUNCTION: SHH 0x1009b5d0
 
 
 
-
-
+// Converts the first len 16-bit characters to 8 bits; characters above 255 become 255. If cs ends before len
+// characters, whatever was in the temporary buffer follows the text.
 TString::TString(int len, const unsigned short* cs) // FUNCTION: SHH 0x1009b5f0
 {
 	if (len < STRING_TEMP_SIZE)
@@ -415,7 +415,7 @@ TString::TString(int len, const unsigned short* cs) // FUNCTION: SHH 0x1009b5f0
 
 
 
-
+// Takes the first len characters of cs, or fewer if cs ends before that.
 TString::TString(int len, const char* cs) // FUNCTION: SHH 0x1009b700
 {
 	if (len < STRING_TEMP_SIZE)
@@ -439,12 +439,12 @@ TString::TString(int len, const char* cs) // FUNCTION: SHH 0x1009b700
 
 
 
-
+// Shares the text of the other string instead of copying it.
 TString::TString(const TString& ws) // FUNCTION: SHH 0x1009b7c0
 {
 	pData = ws.pData; AddRef();
 }
-
+// Gives up its share of the text, which is freed when no other string uses it.
 TString::~TString() // FUNCTION: SHH 0x1009b7e0
 {
 	Unregister();
@@ -461,8 +461,8 @@ TString::~TString() // FUNCTION: SHH 0x1009b7e0
 
 
 
-
-
+// Builds the text from a printf-style format, with no limit on its length. A null or empty format gives the
+// empty string.
 TString::TString(char* fmt, ...) // FUNCTION: SHH 0x1009b7f0
 {
 	if (fmt == 0 || *fmt == 0)
@@ -503,7 +503,7 @@ TString::TString(char* fmt, ...) // FUNCTION: SHH 0x1009b7f0
 
 }
 
-
+// Replaces the text with printf-style output. The arguments must not point into the old text.
 TString& TString::Set(const char* fmt, ...) // FUNCTION: SHH 0x1009b980
 {
 	Unregister();
@@ -608,8 +608,8 @@ TString& TString::Set(const char* fmt, ...) // FUNCTION: SHH 0x1009b980
 
 
 
-
-
+// Splits the string at a delimiter and adds the parts to dList, which is not cleared first. Empty parts are
+// dropped unless keepEmptyStrings is set.
 void TString::GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmptyStrings) const // FUNCTION: SHH 0x1009e130
 {
 	char* pTemp = new char[Length() + 1];
@@ -655,7 +655,7 @@ void TString::GetDelimited(TArray<TString>& dList, char delimiter, bool keepEmpt
 	} while (ch);
 	delete[] pTemp;
 }
-
+// Splits at any of several delimiters, but not inside double quotes. The quotes stay in the parts.
 void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* delimiters, bool keepEmptyStrings) const // FUNCTION: SHH 0x1009e2c0
 {
 	char* pTemp = new char[Length() + 1];
@@ -710,7 +710,7 @@ void TString::GetMultiDelimited(TArray<TString>& dList, int nDelimiters, char* d
 
 	delete[] pTemp;
 }
-
+// Removes every occurrence of a character.
 void TString::RemoveCharacter(char ch) // FUNCTION: SHH 0x1009bae0
 {
 	if (ch == 0)
@@ -752,7 +752,7 @@ void TString::RemoveCharacter(char ch) // FUNCTION: SHH 0x1009bae0
 		delete[] pTemp;
 	}
 }
-
+// Replaces every occurrence of one character with another.
 void TString::ReplaceCharacter(char from, char to) // FUNCTION: SHH 0x1009bc10
 {
 	if (!Contains(from))
@@ -801,7 +801,7 @@ void TString::ReplaceCharacter(char from, char to) // FUNCTION: SHH 0x1009bc10
 		delete[] temp;
 	}
 }
-
+// Replaces the character at position idx; does nothing when idx is outside the string.
 void TString::ReplaceSingleCharacter(int idx, char newChar) // FUNCTION: SHH 0x1009bd70
 {
 	if (idx < 0 || idx >= Length())
@@ -824,7 +824,7 @@ void TString::ReplaceSingleCharacter(int idx, char newChar) // FUNCTION: SHH 0x1
 	}
 }
 
-
+// Returns the sum of the character codes. Words with the same letters in another order get the same value.
 int TString::GenerateHashIndex() // FUNCTION: SHH 0x1009a850
 {
 	int index;
@@ -838,7 +838,7 @@ int TString::GenerateHashIndex() // FUNCTION: SHH 0x1009a850
 	return index;
 }
 
-
+// Returns a 32-bit hash of the text in which the order and the case of the letters matter.
 unsigned int TString::GetBetterHash() const { return GetBetterHash(pData); } // FUNCTION: SHH 0x1009be60
 unsigned int TString::GetBetterHash(const char* str) // FUNCTION: SHH 0x1009a880
 {
@@ -896,7 +896,7 @@ TString& TString::Append(const TString& string) // FUNCTION: SHH 0x1009c010
 
 	return *this;
 }
-
+// Adds one character at the end.
 TString& TString::Append(char ch) // FUNCTION: SHH 0x1009c100
 {
 	if (Length() < STRING_TEMP_SIZE - 2)
@@ -919,7 +919,7 @@ TString& TString::Append(char ch) // FUNCTION: SHH 0x1009c100
 
 	return *this;
 }
-
+// Replaces the text with count copies of one character.
 TString& TString::SetToChar(char ch, int count) // FUNCTION: SHH 0x1009c1f0
 {
 	if (count < STRING_TEMP_SIZE)
@@ -945,102 +945,102 @@ void TString::Empty() // FUNCTION: SHH 0x1009c2c0
 {
 	*this = "";
 }
-
+// Returns the value limited to the range from min to max.
 inline int ClampValue(int value, int min, int max) // FUNCTION: SHH 0x1009a8b0
 {
 	if (value < min) return min;
 	if (value > max) return max;
 	return value;
 }
-
+// Returns the first count characters, or the whole string if it is shorter.
 TString TString::Left(int count) const // FUNCTION: SHH 0x1009c2e0
 {
 	count = ClampValue(count, 0, Length());
 	return count ? TString(count, pData) : TString("");
 }
-
+// Returns up to count characters starting at index; the result is empty if index is past the end.
 TString TString::Mid(int index, int count) const // FUNCTION: SHH 0x1009c3e0
 {
 	index = ClampValue(index, 0, Length());
 	count = ClampValue(count, 0, Length() - index);
 	return count ? TString(count, GetBufPtr() + index) : TString("");
 }
-
+// Returns the last count characters, or the whole string if it is shorter.
 TString TString::Right(int count) const // FUNCTION: SHH 0x1009c500
 {
 	count = ClampValue(count, 0, Length());
 	return count ? TString(count, GetSubStr(Length() - count)) : TString("");
 }
-
+// Returns a copy in capital letters.
 TString TString::Caps() const // FUNCTION: SHH 0x1009dd80
 {
 	TString result(*this);
 	result.ToUpper();
 	return result;
 }
-
+// Takes over the text of another string; does nothing if both already share the same text.
 TString& TString::operator=(const TString& src) // FUNCTION: SHH 0x1009c610
 {
 	if (GetBufPtr() != src.GetBufPtr())
 		SetSimple(src.pData);
 	return *this;
 }
-
+// Replaces the text with a copy of pSrc, which must not point into this string's own text.
 TString& TString::operator=(const char* pSrc) // FUNCTION: SHH 0x1009c640
 {
 	SetSimple(pSrc);
 	return *this;
 }
-
+// Returns a new string with str added behind this one.
 TString TString::operator+(const TString& str) const // FUNCTION: SHH 0x1009de00
 {
 	TString result(*this);
 	result.Append(str);
 	return result;
 }
-
+// Adds the text of another string at the end.
 TString& TString::operator+=(const TString& str) // FUNCTION: SHH 0x1009c660
 {
 	Append(str);
 	return *this;
 }
-
+// Adds a single character at the end.
 TString& TString::operator+=(char ch) // FUNCTION: SHH 0x1009c680
 {
 	Append(ch);
 	return *this;
 }
-
+// Returns true if this string sorts after str; capital letters sort before small ones.
 bool TString::operator>(const TString& str) const // FUNCTION: SHH 0x1009a8d0
 {
 	return StrCmp(GetBufPtr(), str.GetBufPtr()) > 0;
 }
-
+// Returns true if this string sorts before str; capital letters sort before small ones.
 bool TString::operator<(const TString& str) const // FUNCTION: SHH 0x1009a900
 {
 	return StrCmp(GetBufPtr(), str.GetBufPtr()) < 0;
 }
-
+// Returns true if this string is equal to str or sorts after it.
 bool TString::operator>=(const TString& str) const // FUNCTION: SHH 0x1009a930
 {
 	return StrCmp(GetBufPtr(), str.GetBufPtr()) >= 0;
 }
-
+// Returns true if this string is equal to str or sorts before it.
 bool TString::operator<=(const TString& str) const // FUNCTION: SHH 0x1009a960
 {
 	return StrCmp(GetBufPtr(), str.GetBufPtr()) <= 0;
 }
-
+// Compares the text with plain characters; upper and lower case are different.
 bool TString::operator==(const char* pSrc) const // FUNCTION: SHH 0x1009a990
 {
 	return StrCmp(pData, pSrc) == 0;
 }
-
+// Returns true if the text differs from pSrc, also when only the case differs.
 bool TString::operator!=(const char* pSrc) const // FUNCTION: SHH 0x1009a9b0
 {
 	return StrCmp(pData, pSrc) != 0;
 }
-
+// Turns a to z into capital letters; accented letters stay as they are.
 void TString::ToUpper() // FUNCTION: SHH 0x1009c6a0
 {
 	const char* pSrc = pData; if (pSrc)
@@ -1071,7 +1071,7 @@ void TString::ToUpper() // FUNCTION: SHH 0x1009c6a0
 		}
 	}
 }
-
+// Turns A to Z into small letters; accented letters stay as they are.
 void TString::ToLower() // FUNCTION: SHH 0x1009c7a0
 {
 	const char* pSrc = pData; if (pSrc)
@@ -1102,7 +1102,7 @@ void TString::ToLower() // FUNCTION: SHH 0x1009c7a0
 		}
 	}
 }
-
+// Returns true if the text begins with a whole number. Spaces before it and any text after it are allowed.
 bool TString::IsInt() const // FUNCTION: SHH 0x1009a9d0
 {
 	const char* data = pData;
@@ -1121,18 +1121,18 @@ bool TString::IsInt() const // FUNCTION: SHH 0x1009a9d0
 
 	return false;
 }
-
+// Returns the number at the start of the text, or 0 if there is none.
 int TString::ToInt() const // FUNCTION: SHH 0x1009aa20
 {
 	return AToI(pData);
 }
-
+// Converts plain decimal text to a number. A positive exponent ("1e3") divides instead of multiplying.
 float TString::ToFloat() const // FUNCTION: SHH 0x1009c8a0
 {
 
 	return AToF(GetBufPtr());
 }
-
+// Turns pairs of hex digits (capitals only) back into characters. A 00 byte ends the result early.
 TString TString::FromHexDump() const // FUNCTION: SHH 0x1009c8b0
 {
 	struct TInline
@@ -1186,7 +1186,7 @@ TString TString::FromHexDump() const // FUNCTION: SHH 0x1009c8b0
 
 	return result;
 }
-
+// Returns the text as hex, two digits with capital letters for each character.
 TString TString::ToHexDump() const // FUNCTION: SHH 0x1009ca30
 {
 	struct TInline
@@ -1239,7 +1239,7 @@ TString TString::ToHexDump() const // FUNCTION: SHH 0x1009ca30
 
 	return result;
 }
-
+// Cuts off the file extension and its dot, if the last part of the path has one.
 void TString::Path_StripExt() // FUNCTION: SHH 0x1009cb50
 {
 	if (!IsEmpty())
@@ -1252,7 +1252,7 @@ void TString::Path_StripExt() // FUNCTION: SHH 0x1009cb50
 	}
 }
 
-
+// Removes the drive and folders, so that only the file name and its extension are left.
 void TString::Path_StripPath() // FUNCTION: SHH 0x1009cba0
 {
 	if (!IsEmpty())
@@ -1269,7 +1269,7 @@ void TString::Path_StripPath() // FUNCTION: SHH 0x1009cba0
 	}
 }
 
-
+// Cuts off the file name and the separator before it. Without a separator, nothing is left.
 void TString::Path_StripName() // FUNCTION: SHH 0x1009cc80
 {
 	if (!IsEmpty())
@@ -1286,14 +1286,14 @@ void TString::Path_StripName() // FUNCTION: SHH 0x1009cc80
 		}
 	}
 }
-
+// Reduces the string itself to the file name with its extension.
 void TString::Path_GetFullName() // FUNCTION: SHH 0x1009cd70
 {
 	char b1[256]; char b2[256];
 	_splitpath(pData, 0, 0, b1, b2);
 	Set("%s%s", b1, b2);
 }
-
+// Reduces a path to the file name without extension. A string without a slash is not changed at all.
 void TString::Path_GetName() // FUNCTION: SHH 0x1009cdd0
 {
 	char b1[256];
@@ -1304,21 +1304,21 @@ void TString::Path_GetName() // FUNCTION: SHH 0x1009cdd0
 		*this = b1;
 	}
 }
-
+// Reduces the string itself to the file extension, including the dot.
 void TString::Path_GetExt() // FUNCTION: SHH 0x1009ce60
 {
 	char b1[256];
 	_splitpath(pData, 0, 0, 0, b1);
 	*this = b1;
 }
-
+// Reduces the string itself to the drive and folder, including the last slash.
 void TString::Path_GetPath() // FUNCTION: SHH 0x1009ceb0
 {
 	char b1[256]; char b2[256];
 	_splitpath(pData, b1, b2, 0, 0);
 	Set("%s%s", b1, b2);
 }
-
+// Reduces the string itself to the folder, without the drive letter and the file name.
 void TString::Path_GetFolderPath() // FUNCTION: SHH 0x1009cf10
 {
 	char b1[256];
@@ -1336,7 +1336,7 @@ void TString::Path_Split(TString* pDstPath, TString* pDstName, TString* pDstExt)
 	if (pDstExt)
 		*pDstExt = b4;
 }
-
+// Replaces the file extension, or adds one if there is none; newExt may be given with or without its dot.
 void TString::Path_ReplaceExtension(const TString& newExt) // FUNCTION: SHH 0x1009d0b0
 {
 	Path_StripExt();
@@ -1345,7 +1345,7 @@ void TString::Path_ReplaceExtension(const TString& newExt) // FUNCTION: SHH 0x10
 
 	Append(newExt);
 }
-
+// Returns the position of the first match at or after startPos, or -1 if there is none.
 int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCaseSensitive) const // FUNCTION: SHH 0x1009d150
 {
 	int len = searchStr.Length();
@@ -1363,7 +1363,7 @@ int TString::FindNext(const TString& searchStr, unsigned int startPos, bool bCas
 
 	return -1;
 }
-
+// Replaces every match and returns how many there were. The inserted text is not searched again.
 unsigned int TString::ReplaceAll(const TString& searchStr, const TString& replaceStr, bool bCaseSensitive) // FUNCTION: SHH 0x1009de80
 {
 	unsigned int count = 0;
@@ -1408,7 +1408,7 @@ unsigned int TString::ReplaceAll(const TString& searchStr, const TString& replac
 
 	return count;
 }
-
+// Removes numChars characters starting at pos, or everything from there if fewer are left.
 void TString::Remove(const unsigned int pos, const unsigned int numChars) // FUNCTION: SHH 0x1009d1e0
 {
 	const char* pBuf = GetBufPtr(); if (pos >= (unsigned int)Length())
@@ -1444,7 +1444,7 @@ void TString::Remove(const unsigned int pos, const unsigned int numChars) // FUN
 		delete[] pTemp;
 	}
 }
-
+// Inserts str in front of position pos. Does nothing when pos is at or past the end of the text.
 void TString::Insert(const unsigned int& pos, const TString& str) // FUNCTION: SHH 0x1009d350
 {
 	const char* pBuf = GetBufPtr(); if (pos >= (unsigned int)Length())
@@ -1470,7 +1470,7 @@ void TString::Insert(const unsigned int& pos, const TString& str) // FUNCTION: S
 		delete[] pTemp;
 	}
 }
-
+// Returns true if there is a dot after the last backslash or colon. A forward slash does not end the search.
 bool TString::Path_ContainsExtension() const // FUNCTION: SHH 0x1009d4b0
 {
 	const char* pBuf = pData; for (int i = Length() - 1; i >= 0; i--)
@@ -1496,7 +1496,7 @@ TString TString::Res_GetName() const // FUNCTION: SHH 0x1009d4f0
 
 	return TString("");
 }
-
+// Returns the file part of a "file:name" reference, or the whole string if it names no resource.
 TString TString::Res_GetFile() const // FUNCTION: SHH 0x1009d570
 {
 	const char* pBuf = pData;
@@ -1522,7 +1522,7 @@ void TString::ToBuffer(char* pDst, int bufferSize) const // FUNCTION: SHH 0x1009
 	ASSERTMSG(Length() < bufferSize, TErrorString("Can't copy string '%s' into a buffer of size %d", pData, bufferSize));
 	StrCpy(pDst, pData);
 }
-
+// Reads or writes the length and the characters, without a terminator.
 TArchive& operator<<(TArchive& archive, TString& string) // FUNCTION: SHH 0x1009d770
 {
 
@@ -1558,7 +1558,7 @@ TArchive& operator<<(TArchive& archive, TString& string) // FUNCTION: SHH 0x1009
 
 	return archive;
 }
-
+// Reads or writes a string through a pointer. Reading creates a new TString that the caller must delete.
 TArchive& operator<<(TArchive& archive, TString*& string) // FUNCTION: SHH 0x1009d960
 {
 	if (archive.IsReading())
@@ -1706,8 +1706,8 @@ TArchive& operator<<(TArchive& archive, TString*& string) // FUNCTION: SHH 0x100
 
 
 
-
-
+// Counts the values in a delimited text. Several delimiters in a row count as one, but a delimiter at the very
+// start counts as an extra value. Returns 0 when there is nothing but delimiters.
 int TOpCharArray::GetDelimited_Count(const char* pInput, const char* pDelimiters) // FUNCTION: SHH 0x1009aaf0
 {
 
@@ -1729,7 +1729,7 @@ int TOpCharArray::GetDelimited_Count(const char* pInput, const char* pDelimiters
 	if (!bHasValue) return 0; return nCount;
 }
 
-
+// Copies the next value; returns false if no other follows. A delimiter at the end makes it overrun the text.
 bool TOpCharArray::GetDelimited_Value(char* pDst, const char*& pSrc, const char* pDelimiters, int maxLen) // FUNCTION: SHH 0x1009ab70
 {
 	*pDst = 0;
@@ -1765,7 +1765,7 @@ bool TOpCharArray::GetDelimited_Value(char* pDst, const char*& pSrc, const char*
 	}
 	return *pSrc != 0;
 }
-
+// Returns true if the text begins with a whole number, possibly after spaces; "12abc" counts too.
 bool TOpCharArray::IsInt(const char* data) // FUNCTION: SHH 0x1009ac70
 {
 	int i = 0;
@@ -1784,7 +1784,7 @@ bool TOpCharArray::IsInt(const char* data) // FUNCTION: SHH 0x1009ac70
 }
 
 
-
+// Removes every occurrence of a character in place and returns how many were removed.
 int TOpCharArray::RemoveCharacter(char* buffer, char characterToRemove) // FUNCTION: SHH 0x1009acc0
 {
 	if (characterToRemove == 0)
@@ -1809,8 +1809,8 @@ int TOpCharArray::RemoveCharacter(char* buffer, char characterToRemove) // FUNCT
 	return pSrc - pDst;
 }
 
-
-
+// Reads up to maxDst comma-separated integers and returns how many were stored. Spaces are ignored; the text
+// must be shorter than 512 characters.
 int TOpCharArray::GetCommaDelimitedNumberArray(const char* pInput, int* dDst, int maxDst) // FUNCTION: SHH 0x1009ad10
 {
 	char buffer[512];
@@ -1835,7 +1835,7 @@ int TOpCharArray::GetCommaDelimitedNumberArray(const char* pInput, int* dDst, in
 	return nCount;
 }
 
-
+// Reads up to maxDst comma-separated decimal numbers and returns how many were stored.
 int TOpCharArray::GetCommaDelimitedFloatArray(const char* pInput, float* dDst, int maxDst) // FUNCTION: SHH 0x1009df30
 {
 	char buffer[512];
@@ -1860,7 +1860,7 @@ int TOpCharArray::GetCommaDelimitedFloatArray(const char* pInput, float* dDst, i
 	return nCount;
 }
 
-
+// Turns A to Z into small letters, in the buffer itself.
 void TOpCharArray::ToLower(char* buffer) // FUNCTION: SHH 0x1009ae20
 {
 	while (*buffer)
@@ -1871,14 +1871,14 @@ void TOpCharArray::ToLower(char* buffer) // FUNCTION: SHH 0x1009ae20
 	}
 }
 
-
+// Converts decimal text to a number, with the same limits as AToF().
 float TOpCharArray::ToFloat(const char* buffer) // FUNCTION: SHH 0x1009db30
 {
 	return AToF(buffer);
 }
 
 
-
+// Returns a hash from 1 to 17837 that ignores the case of A to Z.
 unsigned int TOpCharArray::SimpleHash(const char* buffer) // FUNCTION: SHH 0x1009ae50
 {
 	unsigned char c;
@@ -1895,7 +1895,7 @@ unsigned int TOpCharArray::SimpleHash(const char* buffer) // FUNCTION: SHH 0x100
 }
 
 
-
+// Returns a hash from 1 to 17837. Despite the "I" in its name, this is the version in which case matters.
 unsigned int TOpCharArray::SimpleHashI(const char* buffer) // FUNCTION: SHH 0x1009aea0
 {
 	unsigned char c;
@@ -1911,19 +1911,19 @@ unsigned int TOpCharArray::SimpleHashI(const char* buffer) // FUNCTION: SHH 0x10
 }
 
 
-
+// Returns the number of characters, which is stored in front of the text and need not be counted.
 int TString::Length() const // FUNCTION: SHH 0x1009aee0
 {
 	return StringsManager::TStrHashNode::CastFromCharPtr(GetBufPtr())->Length();
 }
 
-
+// Has no effect, because uses of a string are not counted.
 void TString::IndicateUse() const // FUNCTION: SHH 0x1009aef0
 {
 	StringsManager::TStrHashNode::CastFromCharPtr(const_cast<char*>(pData))->AddUse();
 }
 
-
+// Points this string at the shared copy of str, adding it to the string table if it is new.
 inline void TString::Register(const char* str) // FUNCTION: SHH 0x1009af00
 {
 
@@ -1934,7 +1934,7 @@ inline void TString::Register(const char* str) // FUNCTION: SHH 0x1009af00
 	ASSERT(pData);
 }
 
-
+// Counts this string as one more user of the text it points to.
 inline void TString::AddRef() // FUNCTION: SHH 0x1009afa0
 {
 	ASSERT(pData);
@@ -1942,7 +1942,7 @@ inline void TString::AddRef() // FUNCTION: SHH 0x1009afa0
 	IStandard->base.AddStringRef((char*)pData);
 }
 
-
+// Gives up this string's share of its text. pData is not changed and may point to freed memory afterwards.
 inline void TString::Unregister() // FUNCTION: SHH 0x1009b040
 {
 	ASSERT(pData);
@@ -1958,8 +1958,8 @@ inline void TString::Unregister() // FUNCTION: SHH 0x1009b040
 static int s_nErrorStringIndex = -1;
 static char s_aErrorStringBuffer[ERRORSTRING_DEPTH + 1][ERRORSTRING_SIZE];
 
-
-
+// Takes the next message buffer and locks out other threads until PopStringMemory(). From the ninth nested
+// message on, they all share the last buffer.
 void TErrorString::PushStringMemory() // FUNCTION: SHH 0x1009b0e0
 {
 	TCriticalSection::StdCriticalSection(STD_CRITSEC_ERRORSTRING).Enter();
@@ -1972,7 +1972,7 @@ void TErrorString::PushStringMemory() // FUNCTION: SHH 0x1009b0e0
 		m_pBuffer = s_aErrorStringBuffer[ERRORSTRING_DEPTH];
 }
 
-
+// Gives the message buffer back and lets other threads build error strings again.
 void TErrorString::PopStringMemory() // FUNCTION: SHH 0x1009b130
 {
 	s_nErrorStringIndex--;
@@ -1980,7 +1980,7 @@ void TErrorString::PopStringMemory() // FUNCTION: SHH 0x1009b130
 	TCriticalSection::StdCriticalSection(STD_CRITSEC_ERRORSTRING).Exit();
 }
 
-
+// Copies the message into the buffer, cut to 2047 characters.
 void TErrorString::Copy(const char* string, int len) // FUNCTION: SHH 0x1009b150
 {
 	if (len > ERRORSTRING_SIZE - 1)
@@ -1991,7 +1991,7 @@ void TErrorString::Copy(const char* string, int len) // FUNCTION: SHH 0x1009b150
 	m_pBuffer[len] = 0;
 }
 
-
+// Builds the message from a printf-style format. The result must fit in 2048 bytes; this is not checked.
 TErrorString::TErrorString(char* fmt, ...) // FUNCTION: SHH 0x1009b190
 {
 	PushStringMemory();
@@ -2010,16 +2010,16 @@ TErrorString::TErrorString(char* fmt, ...) // FUNCTION: SHH 0x1009b190
 TXString::TXString() : TString(static_initialization_helper()) // FUNCTION: SHH 0x1009dbe0
 {
 }
-
+// Starts with the text of another string, which it shares.
 TXString::TXString(const TString& string) : TString(string) // FUNCTION: SHH 0x1009dc00
 {
 }
-
+// Replaces the text with a copy of pSrc, just as for a TString.
 TString& TXString::operator=(const char* pSrc) // FUNCTION: SHH 0x1009dc20
 {
 	return TString::operator=(pSrc);
 }
-
+// Takes over the text of another string, just as for a TString.
 TString& TXString::operator=(const TString& src) // FUNCTION: SHH 0x1009dc40
 {
 	return TString::operator=(src);

@@ -47,8 +47,8 @@ namespace
 
 
 
-
-
+// Creates the given number of unconnected input slots and registers the procedure with the manager, which
+// deletes it at an update when nothing references it.
 TRndTextureProcedure::TRndTextureProcedure(ProcedureType type, unsigned int numberOfInputs, TIDString name) // FUNCTION: SHH 0x1106d880
 	: m_Flags(0), m_Type(type), m_Name(name), m_ReferenceCount(0)
 {
@@ -63,11 +63,11 @@ TRndTextureProcedure::TRndTextureProcedure(ProcedureType type, unsigned int numb
 
 
 
-
+// Nothing to release beyond the members. The procedure is not removed from the manager's list.
 TRndTextureProcedure::~TRndTextureProcedure() // FUNCTION: SHH 0x1106d980
 {
 }
-
+// Connects an input slot to an output texture of another procedure. Does nothing if the slot does not exist.
 void TRndTextureProcedure::SetInputProcedure(unsigned int inputSlot, TRndTextureProcedure* procedure, int sourceOutputTextureSlot) // FUNCTION: SHH 0x1106d9e0
 {
 	ASSERTMSG(inputSlot < GetInputProcedureSlotCount(), "Trying to set an out of bounds input procedure on a procedure");
@@ -82,12 +82,12 @@ void TRndTextureProcedure::SetInputProcedure(unsigned int inputSlot, TRndTexture
 
 
 }
-
+// Returns the number of input slots, which is fixed when the procedure is created.
 unsigned int TRndTextureProcedure::GetInputProcedureSlotCount() // FUNCTION: SHH 0x1106dac0
 {
 	return m_InputMapping.Length();
 }
-
+// Returns the texture that the procedure draws for an output slot, or 0 if the slot does not exist.
 TRndDynamicTexture* TRndTextureProcedure::GetOutputTexture(unsigned int slotIndex) // FUNCTION: SHH 0x1106dae0
 {
 	ASSERTMSG(slotIndex < GetOutputTextureSlotCount(), "Trying to fetch an out of bounds output texture from a procedure");
@@ -110,7 +110,7 @@ void TRndTextureProcedure::SetFlag(Flags flag, bool value) // FUNCTION: SHH 0x11
 
 
 }
-
+// Returns whether one of the execution flags, such as EXECUTED_THIS_FRAME, is set.
 bool TRndTextureProcedure::GetFlag(TRndTextureProcedure::Flags flag) // FUNCTION: SHH 0x1106dc00
 {
 	return (m_Flags & (1 << flag)) != 0;
@@ -125,13 +125,13 @@ bool TRndTextureProcedure::GetFlag(TRndTextureProcedure::Flags flag) // FUNCTION
 
 
 
-
+// Copies the name to a new instance of a procedure. Flags and input connections are not copied.
 void TRndTextureProcedure::CopyBase(const TRndTextureProcedure* pBase, TRndTextureProcedure* pInstance) // FUNCTION: SHH 0x1106dc30
 {
 	pInstance->m_Name = pBase->m_Name;
 }
 
-
+// Finds the type for a name such as "RND_TEXTUREPROCEDURE_TYPE_DAMAGE"; TYPE_INVALID if it is unknown.
 TRndTextureProcedure::ProcedureType TRndTextureProcedure::GetProcedureTypeFromString(const char* pStrProcedureType) // FUNCTION: SHH 0x1106dc50
 {
 	TString typeName(pStrProcedureType);
@@ -147,7 +147,7 @@ TRndTextureProcedure::ProcedureType TRndTextureProcedure::GetProcedureTypeFromSt
 }
 
 
-
+// Does nothing; the base class has no settings of its own in the file.
 void TRndTextureProcedure::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1106dd10
 {
 }

@@ -28,7 +28,7 @@ inline TTableField::TTableField(const TString& _fieldName) // FUNCTION: SHH 0x10
 {
 	fieldName = _fieldName;
 }
-
+// Deletes the readers for the values of this column.
 // FUNCTION: SHH 0x106fe8d0
 inline TTableField::~TTableField()
 {
@@ -55,7 +55,7 @@ static void InvalidTableEntry(const TString& data)
 	Abort(display);
 }
 // FUNCTION: SHH 0x106f9680 static ?RangeCheck@@YAXHHH@Z
-
+// Reports a table error if a whole number is not between min and max.
 static void RangeCheck(int value, int min, int max)
 {
 	if (value < min || value > max)
@@ -65,7 +65,7 @@ static void RangeCheck(int value, int min, int max)
 }
 
 // FUNCTION: SHH 0x106f9710 static ?RangeCheck@@YAXMMM@Z
-
+// Same, for a number with a fraction.
 static void RangeCheck(float value, float min, float max)
 {
 	if (value < min || value > max)
@@ -82,8 +82,8 @@ static void RangeCheck(float value, float min, float max)
 
 
 
-
-
+// Stores a whole number from 0 to 255 in one byte. An empty value becomes the default if the item is optional,
+// and is a table error otherwise.
 // FUNCTION: SHH 0x106fb960
 inline void TItemByte::Process(void* pAddress, const char* source)
 {
@@ -106,8 +106,8 @@ inline void TItemByte::Process(void* pAddress, const char* source)
 
 
 
-
-
+// Stores the power level (1 to 254, 1 if empty) or, if the text is a rank name, adds that rank to the rank
+// flags. A column can hold both, as one value each.
 // FUNCTION: SHH 0x106fbaa0
 inline void TItemPowerRank::Process(void* pAddress, const char* source)
 {
@@ -141,8 +141,8 @@ inline void TItemPowerRank::Process(void* pAddress, const char* source)
 
 
 
-
-
+// Stores a number with a fraction. An empty value becomes the default if the item is optional, and is a table
+// error otherwise.
 // FUNCTION: SHH 0x106fbc10
 inline void TItemUnit::Process(void* pAddress, const char* source)
 {
@@ -227,7 +227,7 @@ inline void TItemShort::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fbec0 // MATCH-PENDING: R4, offset2 is a runtime field offset from the attack-table schema (field-description table), not a fixed struct offset
-
+// Stores two whole numbers written as "a(b)", each in its own field. A single number goes into both.
 inline void TItemModifiedShort::Process(void* pAddress, const char* source)
 {
 	const char* pString = source;
@@ -267,7 +267,7 @@ inline void TItemModifiedShort::Process(void* pAddress, const char* source)
 
 
 
-
+// Adds the text to the string table of the file being loaded and stores its index there.
 inline void TItemString::Process(void* pAddress, const char* source) // FUNCTION: SHH 0x106fc160
 {
 	if (*source == 0 && mustContainData)
@@ -288,7 +288,7 @@ inline void TItemString::Process(void* pAddress, const char* source) // FUNCTION
 
 
 // FUNCTION: SHH 0x106fc250
-
+// Sets the flag of a named attack property, such as "Grab". Some valid names, like "Chase", set nothing.
 inline void TItemStandardFlags::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -503,7 +503,7 @@ inline void TItemReverseRotationDir::Process(void* pAddress, const char* source)
 
 
 
-
+// Stores an angle in whole degrees, or the default if the value is empty. The number is not checked.
 // FUNCTION: SHH 0x106fca40
 inline void TItemRotationAngle::Process(void* pAddress, const char* source)
 {
@@ -522,7 +522,7 @@ inline void TItemRotationAngle::Process(void* pAddress, const char* source)
 
 
 
-
+// Stores the name of the aggression level as an id string. An empty value is allowed.
 // FUNCTION: SHH 0x106fcae0
 inline void TItemAggression::Process(void* pAddress, const char* source)
 {
@@ -537,7 +537,7 @@ inline void TItemAggression::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fcbb0
-
+// Adds the flag of a named character state, or clears all state flags if the value is empty.
 inline void TItemCharState::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -609,7 +609,7 @@ inline void TItemCharSeqCategory::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fcf40
-
+// Obsolete: the names of counter categories are read but never stored, so the field stays 0.
 inline void TItemCounterCategory::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -672,7 +672,7 @@ inline void TItemCounterCategory::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fd040
-
+// Adds the flag of a named move condition, or clears all conditions if the value is empty.
 inline void TItemMoveCondition::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -694,7 +694,7 @@ inline void TItemMoveCondition::Process(void* pAddress, const char* source)
 
 
 
-
+// Obsolete: move requirements in the table are ignored.
 // FUNCTION: SHH 0x106fd640
 inline void TItemMoveRequirement::Process(void* pAddress, const char* source)
 {
@@ -710,7 +710,7 @@ inline void TItemMoveRequirement::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fd690
-
+// Adds the bit of an attacker class; an empty value allows all of them. Unknown names are ignored.
 inline void TItemCharSubClass::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -742,7 +742,7 @@ inline void TItemCharSubClass::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fd7f0
-
+// Adds an item name to a list separated by commas. An empty value clears the list.
 inline void TItemPickup::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -776,7 +776,7 @@ inline void TItemPickup::Process(void* pAddress, const char* source)
 
 
 // FUNCTION: SHH 0x106fd9a0
-
+// Stores the stun damage, or 0 if the value is empty.
 inline void TItemStunDamage::Process(void* pAddress, const char* source)
 {
 	if (*source == 0)
@@ -819,7 +819,7 @@ inline void TItemStunDamage::Process(void* pAddress, const char* source)
 
 
 
-
+// Starts as a table whose ranges are unmodified and whose name lookup is not built yet.
 // FUNCTION: SHH 0x106f2fa0
 TAttackTable::TAttackTable()
 {
@@ -828,13 +828,13 @@ TAttackTable::TAttackTable()
 }
 
 // FUNCTION: SHH 0x106f3020
-
+// Does nothing. Uncache() releases the table and its name lookup.
 TAttackTable::~TAttackTable()
 {
 }
 
 // FUNCTION: SHH 0x106f3080
-
+// Lengthens the reach of all attacks by radiusChange, but only once. A minimum range of 0 stays 0.
 void TAttackTable::SpecialModification(float radiusChange)
 {
 	if (m_bSpecialModified)
@@ -856,14 +856,14 @@ void TAttackTable::SpecialModification(float radiusChange)
 	}
 	m_bSpecialModified = true;
 }
-
+// Does nothing: a loaded table needs no further setup.
 // FUNCTION: SHH 0x106f3160
 void TAttackTable::InitAfterLoad()
 {
 }
 
 // FUNCTION: SHH 0x106f3170
-
+// Returns the entry with this index, or null if the index is out of range.
 const TAttackEntry* TAttackTable::GetAttackEntry(int idxMove)
 {
 	if (idxMove >= 0 && idxMove < count_attack)
@@ -873,7 +873,7 @@ const TAttackEntry* TAttackTable::GetAttackEntry(int idxMove)
 	else
 		return 0;
 }
-
+// Copies an attack into dst. A negative index gives harmless default values and returns false.
 // FUNCTION: SHH 0x106f31b0
 bool TAttackTable::Get(TAttackInfo& dst, int idxMove)
 {
@@ -960,7 +960,7 @@ bool TAttackTable::Get(TAttackInfo& dst, int idxMove)
 
 
 // FUNCTION: SHH 0x106f37d0
-
+// Finds an attack by name, or returns -1. The first call builds the lookup for later ones.
 int TAttackTable::GetIndexOf(TIDString idString)
 {
 	TAttackEntry* pAttackEntries = Get_Attack();
@@ -1014,8 +1014,8 @@ int TAttackTable::GetIndexOf(TIDString idString)
 
 
 
-
-
+// Notes in each of the character's sequences which attack of this table describes it, matched by name. type is
+// the number of the table among the character's attack tables.
 void TAttackTable::LinkSequencesToTable(const scripting::TScriptCharacter* pDst, unsigned char type) // FUNCTION: SHH 0x106f3980
 {
 	const TArray<scripting::TSequenceMapping>& sequences = pDst->GetMySequences();
@@ -1033,7 +1033,7 @@ void TAttackTable::LinkSequencesToTable(const scripting::TScriptCharacter* pDst,
 		}
 	}
 }
-
+// Returns a shared attack table and links the character to it. Loads it if needed; null if that fails.
 TAttackTable* TAttackTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type) // FUNCTION: SHH 0x106f3aa0
 {
 	if (!szTableName)
@@ -1178,7 +1178,7 @@ TAttackTable* TAttackTable::Cache(const char* szTableName, const scripting::TScr
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 	return pData;
 }
-
+// Gives up one use of a shared table and, if asked, deletes it once nobody uses it.
 void TAttackTable::Uncache(TAttackTable* pTable, bool bDeleteIfNoRefs) // FUNCTION: SHH 0x106f46a0
 {
 	if (pTable == 0)
@@ -1205,8 +1205,8 @@ void TAttackTable::Uncache(TAttackTable* pTable, bool bDeleteIfNoRefs) // FUNCTI
 	}
 }
 
-
-
+// Reads the values of one table cell into an entry, each with its own reader. Values missing at the end get
+// their defaults. Too many or too few values are a table error.
 void TTableField::Process(TAttackEntry& entry, TArray<char const *>& dList) // FUNCTION: SHH 0x106f4840
 {
 	int minRequired = dData.Length();
@@ -1256,7 +1256,7 @@ void TTableField::Process(TAttackEntry& entry, TArray<char const *>& dList) // F
 	}
 }
 // FUNCTION: SHH 0x106f4c80 // MATCH-PENDING: R4, the item offsets are runtime field offsets from the attack-table schema (field-description table), not fixed struct offsets
-
+// Reads the momentum of a hit as x, y, z and block. One number alone means z, two mean x and z.
 void TTableFieldMomentum::Process(TAttackEntry& entry, TArray<char const *>& dList)
 {
 	TItemBase* pItems[4] = { dData.At(0), dData.At(1), dData.At(2), dData.At(3) };
@@ -1280,7 +1280,7 @@ void TTableFieldMomentum::Process(TAttackEntry& entry, TArray<char const *>& dLi
 	}
 }
 
-
+// Reads the damage and damage ticks for the target, and the damage the attacker takes itself.
 // FUNCTION: SHH 0x106f4d60
 void TTableFieldDamage::Process(TAttackEntry& entry, TArray<char const *>& dList)
 {
@@ -1316,7 +1316,7 @@ void TTableFieldMultiString::Process(TAttackEntry& entry, TArray<char const *>& 
 TString TAttackTable::GetTableName() // FUNCTION: SHH 0x106f4ea0
 { return pLockInfo->lockName; }
 
-
+// Reads a CSV file with one attack per row, up to a row "END". Returns null if it can't be opened.
 TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // FUNCTION: SHH 0x106f4ee0
 {
 	TCSVTable csv;

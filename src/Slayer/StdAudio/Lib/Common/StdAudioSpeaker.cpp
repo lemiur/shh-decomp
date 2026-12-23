@@ -111,8 +111,8 @@ const unsigned int saiLegalChannels[] = { 1, 2, 6, 0 }; // GLOBAL: SHH 0x116eac5
 
 
 
-
-
+// Registers itself under the fixed id and the name "Default Output", by which other processes find it. The
+// listener starts at the origin.
 StdAudio::StdAudioSpeaker::StdAudioSpeaker() // FUNCTION: SHH 0x10c5d6e0
 {
 
@@ -127,13 +127,13 @@ StdAudio::StdAudioSpeaker::StdAudioSpeaker() // FUNCTION: SHH 0x10c5d6e0
 
 
 }
-
+// Frees the listener matrix.
 StdAudio::StdAudioSpeaker::~StdAudioSpeaker() // FUNCTION: SHH 0x10c5d7b0
 {
 	if (m_pMatListener)
 		StdAudioMemory::Free(m_pMatListener);
 }
-
+// Sets where the listener is. Stores the inverse matrix, which converts world positions to listener space.
 StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::SetListenerMatrix(const TMatrix4& matrix) // FUNCTION: SHH 0x10c5d840
 {
 	TMatrix4 matInvertListener;
@@ -147,18 +147,18 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::SetListenerMatrix(const TMatrix4& 
 
 
 
-
+// Returns the matrix that converts world positions to listener space, not the listener's own placement.
 const TMatrix4& StdAudio::StdAudioSpeaker::GetListenerMatrix() const // FUNCTION: SHH 0x10c5d910
 {
 	return *m_pMatListener;
 }
-
+// Returns 2, for stereo; the speaker of a platform overrides it if it can do more.
 unsigned int StdAudio::StdAudioSpeaker::GetPreferredChannels() const // FUNCTION: SHH 0x10c5d930
 {
 	return 2;
 }
 
-
+// Splits a sound between the two speakers on either side of the angle, in radians; the rest are silent.
 StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CalculateEarCoefficientsFromAngle(const float fAngle, float* fScale, unsigned int nChannels) // FUNCTION: SHH 0x10c5d940
 {
 	float fDistance;
@@ -181,9 +181,9 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CalculateEarCoefficientsFromAngle(
 
 
 
-
-
-
+// Creates one input of the speaker: a patch with room for 1024 samples per channel, and the plug that leads to
+// it. Both get fixed names, and the patch a fixed id, that depend on the channel count. The base name and
+// pInputPlugs are ignored.
 StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CreatePatchAndPlug(StdAudioString sBaseName, unsigned int nChannels, StdAudioPatchFloat** hpfNewPatch, StdAudioPlug** hpgNewPlug, StdAudioGroup* pInputPlugs) // FUNCTION: SHH 0x10c5dac0
 {
 	*hpfNewPatch = new StdAudioPatchFloat;
@@ -267,7 +267,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CreatePatchAndPlug(StdAudioString 
 
 
 
-
+// Creates the speaker's inputs for mono, stereo and 5.1 sound.
 StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::SetupPatches() // FUNCTION: SHH 0x10c5de00
 {
 	Lock();
@@ -304,12 +304,12 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::SetupPatches() // FUNCTION: SHH 0x
 
 
 
-
+// Does nothing here; the speaker of a platform overrides it to send the sound to the device.
 StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c5df70
 {
 	return SA_ERROR_OK;
 }
-
+// Only marks the speaker as attached, since it has no output of its own to connect.
 StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::Attach() // FUNCTION: SHH 0x10c5df80
 {
 
@@ -319,7 +319,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::Attach() // FUNCTION: SHH 0x10c5df
 	m_bIsAttached = true;
 	return SA_ERROR_OK;
 }
-
+// Stops the speaker, runs one last heartbeat and marks it as detached.
 StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::Detach() // FUNCTION: SHH 0x10c5dfa0
 {
 	if (!m_bIsAttached)
@@ -330,14 +330,14 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::Detach() // FUNCTION: SHH 0x10c5df
 	return StdAudioPipe::Detach();
 
 }
-
+// Always returns 2, for stereo.
 unsigned int StdAudio::StdAudioSpeaker::GetActualChannels() const // FUNCTION: SHH 0x10c5e000
 {
 
 	return 2;
 }
 
-
+// Mixes 5.1 sound down to the first two target channels. nChannels is the target's channel count.
 StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CopyAndDownmix5_1ToStereo(float* pfTarget, float* pfSource, unsigned int nActualSamples, unsigned int nChannels) // FUNCTION: SHH 0x10c5e010
 {
 	while (nActualSamples--)
@@ -370,8 +370,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CopyAndDownmix5_1ToStereo(float* p
 
 
 
-
-
+// Copies 5.1 sound and changes the channel order from left, center, right, rear left, rear right, subwoofer to
+// the WAV order: left, right, center, subwoofer, rear left, rear right.
 StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CopyAndConvertToWAVOrder(float* pfTarget, float* pfSource, unsigned int nActualSamples) // FUNCTION: SHH 0x10c5e180
 {
 	while (nActualSamples--)
@@ -391,7 +391,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::CopyAndConvertToWAVOrder(float* pf
 
 
 
-
+// Saves and loads nothing; it only stops the speaker.
 void StdAudio::StdAudioSpeaker::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c5e200
 {
 	Halt();

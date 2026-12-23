@@ -24,7 +24,7 @@
 
 
 
-
+// Starts without a known aggression level for the squad leader.
 TAISensorSquadAggression::TAISensorSquadAggression() : m_ePrevSquadAggression(AGGRESSION_INVALID) // FUNCTION: SHH 0x106940f0
 {
 
@@ -36,8 +36,8 @@ TAISensorSquadAggression::TAISensorSquadAggression() : m_ePrevSquadAggression(AG
 
 
 
-
-
+// Doubles the AI's confidence when its squad leader has become more aggressive, and halves it when the leader
+// has become less so. Always returns false.
 bool TAISensorSquadAggression::UpdateSensor() // FUNCTION: SHH 0x10694120
 {
 	TAISquad* pSquad = m_pAI->GetCurrentSquad();

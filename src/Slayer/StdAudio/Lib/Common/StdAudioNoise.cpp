@@ -15,7 +15,7 @@
 
 
 
-
+// Adds white noise to the output patch. The random samples lie between -2 and 0, not around zero.
 StdAudio::SA_ERROR StdAudio::StdAudioNoise::Heartbeat(const double& timeToWork) // FUNCTION: SHH 0x10c486f0
 {
 	unsigned int nRequestedSamples = DetermineFramesToProcess(timeToWork);

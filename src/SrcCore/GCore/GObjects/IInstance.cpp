@@ -42,7 +42,7 @@ INSTANCE_IMPLEMENT_ROOT(IInstance) // FUNCTION: SHH 0x10334840 // FUNCTION: SHH 
 
 
 
-
+// Starts without a valid ID and without a property template.
 IInstance::IInstance() // FUNCTION: SHH 0x103348c0
 {
 	id = -1;
@@ -50,43 +50,43 @@ IInstance::IInstance() // FUNCTION: SHH 0x103348c0
 	m_templateName = TIDStringLiteral(NO_TEMPLATE_NAME);
 	unk24 = 0;
 }
-
+// Nothing to release beyond the members.
 IInstance::~IInstance() // FUNCTION: SHH 0x103349b0
 {
 }
-
+// Replaces all manager flags at once.
 void IInstance::SetManagerFlags(unsigned int newManagerFlags) // FUNCTION: SHH 0x10334a30
 {
 	managerFlags = newManagerFlags;
 }
-
+// Returns the address that the properties' offsets count from, which is the instance itself.
 void* IInstance::Prop_GetPropertyDataPtr() // FUNCTION: SHH 0x10334a50
 {
 	return this;
 }
-
+// Returns the default instance of this class, which holds the default values of the properties.
 void* IInstance::Prop_GetPropertyDataPtrDefault() // FUNCTION: SHH 0x10334a60
 {
 	return GetScriptDef()->GetDefaultInstance();
 }
-
+// Returns the property descriptions that all instances of this class share.
 TArray<TProperty *>& IInstance::Prop_GetPropertyArray() // FUNCTION: SHH 0x10334a90
 {
 	return GetScriptDef()->GetPropertyArray();
 }
-
+// Finds a property of this class by its name.
 TProperty* IInstance::Prop_FindProperty(const char* pszDesc) // FUNCTION: SHH 0x10334ac0
 {
 	return GetScriptDef()->FindProperty(pszDesc, false);
 }
-
+// Gives the instance the next free ID and the default name that goes with it. Returns the ID.
 int IInstance::NewID() // FUNCTION: SHH 0x10334b00
 {
 	SetID(sm_nLastID + 1);
 	ResetNameToDefault();
 	return id;
 }
-
+// Sets the ID and remembers the highest one so far, from which NewID() continues.
 void IInstance::SetID(int nID) // FUNCTION: SHH 0x10334b40
 {
 	id = nID;
@@ -104,21 +104,21 @@ void IInstance::SetID(int nID) // FUNCTION: SHH 0x10334b40
 #include "XMLDataLoader.hpp"
 
 
-
+// Names the instance after its class and ID.
 void IInstance::ResetNameToDefault() // FUNCTION: SHH 0x10334b70
 {
 	m_instanceName = GetDefaultName();
 }
-
+// Builds the default name from the name of the class and the ID.
 TIDString IInstance::GetDefaultName() // FUNCTION: SHH 0x10334be0
 {
 	return GetScriptDef()->BuildDefaultName(id);
 }
-
+// Does nothing. Derived classes can override it.
 void IInstance::OnNew() // FUNCTION: SHH 0x10334c30
 {
 }
-
+// Exposes the ID, the name and a choice of property templates, which it loads from the class's XML file.
 void IInstance::Prop_Serialize() // FUNCTION: SHH 0x10334c40 // MATCH-PENDING: R17, XML_Deserialize uses !StrICmp and nested tests. X360 separates the tests but does not establish the comparison spelling.
 {
 	GetClassScriptDef()->Prop_AddInt("ID", id, 0x18, -1, 2000000000);
@@ -173,7 +173,7 @@ void IInstance::Prop_Serialize() // FUNCTION: SHH 0x10334c40 // MATCH-PENDING: R
 
 	GetClassScriptDef()->Prop_AddDrpIDStr("Template", m_templateName, 0x40, templateNames)->nSlayEdPropType = 2;
 }
-
+// Copies the chosen template's values into the instance. With no template, resets what templates can set.
 void IInstance::AssignTemplateProperties() // FUNCTION: SHH 0x10335230
 {
 	static TIDString none_id = TIDStringLiteral(NO_TEMPLATE_NAME);
@@ -190,7 +190,7 @@ void IInstance::AssignTemplateProperties() // FUNCTION: SHH 0x10335230
 		pTemplate->SetData(Prop_GetPropertyDataPtr());
 	}
 }
-
+// Finds a template by name in this class or its parents. Returns null for "[None]" or an unknown name.
 const InstanceTemplates::TXMLPropertyTemplate* IInstance::FindPropertyTemplate(const TIDString& name) // FUNCTION: SHH 0x103353c0
 {
 	static TIDString none_id = TIDStringLiteral(NO_TEMPLATE_NAME);
@@ -204,7 +204,7 @@ const InstanceTemplates::TXMLPropertyTemplate* IInstance::FindPropertyTemplate(c
 	}
 	return 0;
 }
-
+// Returns true if the property still has the value that the chosen template gives it.
 bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SHH 0x10335500
 {
 	const InstanceTemplates::TXMLPropertyTemplate* pTemplate = FindPropertyTemplate(m_templateName);
@@ -214,7 +214,7 @@ bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SH
 	}
 	return false;
 }
-
+// Loads or saves the properties, followed by the data that a derived class adds in SerializeClass().
 void IInstance::Serialize(TArchive& aArchive) { // FUNCTION: SHH 0x10335550
 	CRASH_TRACE();
 
@@ -222,7 +222,7 @@ void IInstance::Serialize(TArchive& aArchive) { // FUNCTION: SHH 0x10335550
 	SerializeClass(aArchive);
 }
 
-
+// Loads or saves the properties. After loading, the values of the chosen template replace theirs.
 void IInstance::SerializeProperties(TArchive& aArchive) { // FUNCTION: SHH 0x103355e0
 	CRASH_TRACE();
 
@@ -237,15 +237,15 @@ void IInstance::SerializeProperties(TArchive& aArchive) { // FUNCTION: SHH 0x103
 	}
 }
 
-
+// Does nothing. Derived classes load or save their own data here.
 void IInstance::SerializeClass(TArchive& aArchive) // FUNCTION: SHH 0x103356d0
 {
 }
-
+// Does nothing. IObject loads or saves its children here.
 void IInstance::SerializeHierarchy(TArchive& aArchive) // FUNCTION: SHH 0x103356e0
 {
 }
-
+// Makes a copy with a new ID, by saving the instance to memory and loading it into a new one.
 IInstance* IInstance::Duplicate() // FUNCTION: SHH 0x103356f0
 {
 	IInstance* pDuplicate = 0;
@@ -266,7 +266,7 @@ IInstance* IInstance::Duplicate() // FUNCTION: SHH 0x103356f0
 
 	return pDuplicate;
 }
-
+// Replaces the IDs in the instance's properties with pointers, if the update includes properties.
 void IInstance::UpdateIDLinks(TIDLinkHash& aIDLinkHash, unsigned int nUpdateTypes) // FUNCTION: SHH 0x10335870
 {
 	if (nUpdateTypes & 0x10000000)
@@ -281,11 +281,11 @@ void IInstance::UpdateIDLinks(TIDLinkHash& aIDLinkHash, unsigned int nUpdateType
 		}
 	}
 }
-
+// Does nothing. Derived classes can override it.
 void IInstance::FixupInstancePtrs() // FUNCTION: SHH 0x10335920
 {
 }
-
+// Returns true if one of the properties refers to the given instance, if the search includes properties.
 bool IInstance::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) // FUNCTION: SHH 0x10335930
 {
 	bool bFound = false;
@@ -306,7 +306,7 @@ bool IInstance::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) /
 	}
 	return bFound;
 }
-
+// Makes the properties that refer to the old instance refer to the new one.
 void IInstance::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew, unsigned int nUpdateTypes) // FUNCTION: SHH 0x103359f0
 {
 	if (nUpdateTypes & 0x10000000)
@@ -321,7 +321,7 @@ void IInstance::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceN
 		}
 	}
 }
-
+// Appends the instances that the properties refer to, if the update includes properties.
 void IInstance::AccumulateInstanceRef(TArray<IInstance *>& aInstanceArray, unsigned int nUpdateTypes) // FUNCTION: SHH 0x10335aa0
 {
 	if (nUpdateTypes & 0x10000000)
@@ -336,7 +336,7 @@ void IInstance::AccumulateInstanceRef(TArray<IInstance *>& aInstanceArray, unsig
 		}
 	}
 }
-
+// Orders instances by their ID.
 bool operator<(const IInstance& lhs, const IInstance& rhs) // FUNCTION: SHH 0x10335b50
 {
 	return lhs.id < rhs.id;
@@ -423,9 +423,9 @@ bool operator<(const IInstance& lhs, const IInstance& rhs) // FUNCTION: SHH 0x10
 
 
 
-
-
-
+// Loads or saves an instance: the name of its class, then its data. Loading creates the instance, or warns and
+// leaves the pointer null if its class is unknown. On a dedicated multiplayer client, dynamic multiplayer
+// instances are not created either.
 TArchive& operator<<(TArchive& aArchive, IInstance*& pInstance) // FUNCTION: SHH 0x10335b70
 {	CRASH_TRACE();
 	TString strName;

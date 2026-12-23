@@ -35,7 +35,7 @@ bool TParticleSynthSlayerInterface::s_shouldApplyNoSectoringHint = false;
 
 
 
-
+// Registers itself as the engine's particle interface and starts without a matrix series or particle group.
 TParticleSynthSlayerInterface::TParticleSynthSlayerInterface() // FUNCTION: SHH 0x10fe5070
 {
 	Mem_PushCategory("Particle synth", MEMORYGROUP_PROGRAMMING);
@@ -52,21 +52,21 @@ TParticleSynthSlayerInterface::TParticleSynthSlayerInterface() // FUNCTION: SHH 
 
 }
 
-
+// Nothing to release beyond the members.
 TParticleSynthSlayerInterface::~TParticleSynthSlayerInterface() // FUNCTION: SHH 0x10fe5180
 {
 }
 
-
-
+// Makes the following Render calls draw one copy of the geometry per matrix. With 0 matrices it is drawn once.
+// The array is not copied, so it must stay valid.
 void TParticleSynthSlayerInterface::SetMatrixSeries(TMatrix4* pMatrices, int nMatrices) // FUNCTION: SHH 0x10fe5210
 {
 	m_pMatrixSeries = pMatrices;
 	m_nMatrixSeries = nMatrices;
 }
 
-
-
+// Loads and locks a particle or mesh effect template by name. FXNONE also loads a particle template. Any other
+// type returns an empty resource.
 TResource<TFXTemplate> TParticleSynthSlayerInterface::Template_Lock(const char* pszTemplateName, TFXType aTemplateType) // FUNCTION: SHH 0x10fe5230
 {
 	TResource_Base* pResource = 0;
@@ -86,7 +86,7 @@ TResource<TFXTemplate> TParticleSynthSlayerInterface::Template_Lock(const char* 
 }
 
 
-
+// Loads and locks a particle group template by name.
 TResource<TFXGroupTemplate> TParticleSynthSlayerInterface::Group_Lock(const char* pszGroupName) // FUNCTION: SHH 0x10fe52a0
 {
 
@@ -94,7 +94,7 @@ TResource<TFXGroupTemplate> TParticleSynthSlayerInterface::Group_Lock(const char
 
 	return hGroup;
 }
-
+// Always returns false in practice, because nothing is ever added to the template cache it searches.
 bool TParticleSynthSlayerInterface::Group_IsLocked(const char* pszGroupName) // FUNCTION: SHH 0x10fe52e0
 {
 	char lookupName[256];
@@ -105,8 +105,8 @@ bool TParticleSynthSlayerInterface::Group_IsLocked(const char* pszGroupName) // 
 	return m_hCachedTemplates.Find(TString::GetBetterHash(lookupName)) != 0;
 }
 
-
-
+// Loads a resource by name and locks it. Despite the name there is no cache, and bUseDefault is ignored. A
+// missing texture is replaced by a placeholder texture.
 TResource_Base* TParticleSynthSlayerInterface::ReadThroughTemplateCache(const char* filename, unsigned int type, bool bUseDefault) // FUNCTION: SHH 0x10fe5360
 {
 	TResource_Base* pTemplate = 0;
@@ -141,9 +141,9 @@ TResource_Base* TParticleSynthSlayerInterface::ReadThroughTemplateCache(const ch
 
 
 
-
-
-
+// Copies a linked list of particles into the vertex stream and submits the geometry, once or once per matrix of
+// the matrix series. Returns the particle count, or 0 if there is nothing to draw or particles are switched off
+// for debugging. bWireframe has no effect, because its colour is overwritten.
 int TParticleSynthSlayerInterface::Render(const TParticle* pList, TParticleRenderAttributes& attributes, IInstance* piInstance, const TMatrix4& tmWorldToCamera, const TMatrix4& tmObject, unsigned short renderList, bool bWireframe, bool linear) // FUNCTION: SHH 0x10fe55a0
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOPARTICLES)) return 0;
@@ -386,7 +386,7 @@ int TParticleSynthSlayerInterface::Render(const TParticle* pList, TParticleRende
 
 
 
-
+// Not implemented for particle pages: draws nothing and returns 0.
 int TParticleSynthSlayerInterface::Render(const TParticlePage* pList, TParticleRenderAttributes& attributes, IInstance* piInstance, const TMatrix4& tmWorldToCamera, const TMatrix4& tmObject, unsigned short renderList, bool bWireframe) // FUNCTION: SHH 0x10fe6bd0
 {
 	return 0;
@@ -396,9 +396,9 @@ int TParticleSynthSlayerInterface::Render(const TParticlePage* pList, TParticleR
 
 
 
-
-
-
+// Submits geometry whose particle vertices are already filled in, once or once per matrix of the matrix series.
+// The centre and radius give its bounding sphere. Returns the particle count, or 0 if there is nothing to draw
+// or particles are switched off for debugging.
 int TParticleSynthSlayerInterface::Render(TVector& center, float radius, TParticleRenderAttributes& attributes, IInstance* piInstance, const TMatrix4& tmWorldToCamera, const TMatrix4& tmObject, unsigned short renderList) // FUNCTION: SHH 0x10fe6be0
 {
 	if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_NOPARTICLES) || attributes.m_ParticleCount <= 0 || attributes.m_pParticleGeom <= 0)
@@ -552,14 +552,14 @@ int TParticleSynthSlayerInterface::Render(TVector& center, float radius, TPartic
 	return nParticles;
 }
 
-
+// Loads a particle texture by name. bUseDefault has no effect.
 TResource<TRndTexture> TParticleSynthSlayerInterface::Texture_Precache(const char* pszTextureName, bool bUseDefault) // FUNCTION: SHH 0x10fe7630
 {
 	return TResource<TRndTexture>(ReadThroughTemplateCache(pszTextureName, RESOURCETYPE_TEXTURE, bUseDefault));
 }
 
 
-
+// Unlocks a texture in the resource manager, or frees it directly if there is no resource manager.
 void TParticleSynthSlayerInterface::Texture_Uncache(TResource<TRndTexture>& hTexture) // FUNCTION: SHH 0x10fe7660
 {
 	if (IStandard->base.pIF->Res())
@@ -571,7 +571,7 @@ void TParticleSynthSlayerInterface::Texture_Uncache(TResource<TRndTexture>& hTex
 
 
 
-
+// Returns the number of animation frames in a texture, or 0 if it is not loaded.
 int TParticleSynthSlayerInterface::Texture_FrameCount(TResource<TRndTexture>& hndTexture) // FUNCTION: SHH 0x10fe76b0 // The texture accessor call reserves a different stack frame.
 {
 	if (hndTexture.IsPtrValid())
@@ -583,7 +583,7 @@ int TParticleSynthSlayerInterface::Texture_FrameCount(TResource<TRndTexture>& hn
 }
 
 
-
+// Returns the width and height of a texture, or 0 for both if it is not loaded.
 void TParticleSynthSlayerInterface::Texture_GetSize(TResource<TRndTexture>& hndTexture, int& nWidth, int& nHeight) // FUNCTION: SHH 0x10fe7710 // The width and height accessor calls reserve different stack slots.
 {
 	if (hndTexture.IsPtrValid())
@@ -602,8 +602,8 @@ void TParticleSynthSlayerInterface::Texture_GetSize(TResource<TRndTexture>& hndT
 
 
 
-
-
+// Loads and locks a model file and returns a new model instance made from it. Returns an empty resource if the
+// file cannot be loaded. The caller releases the instance with FreeMeshModelInst.
 TResource<TRndModel> TParticleSynthSlayerInterface::AllocMeshModelInst(const TString& strFilename) // FUNCTION: SHH 0x10fe77a0
 {
 	TResource<TRndModel> pModel;
@@ -638,7 +638,7 @@ TResource<TRndModel> TParticleSynthSlayerInterface::AllocMeshModelInst(const TSt
 
 
 
-
+// Frees a model instance and unlocks the model it was made from.
 void TParticleSynthSlayerInterface::FreeMeshModelInst(TResource<TRndModel>& pRndModel) // FUNCTION: SHH 0x10fe78e0
 {
 
@@ -673,7 +673,7 @@ bool TParticleSynthSlayerInterface::GetMeshVector(TResource<TRndModel>& pRndMode
 
 
 
-
+// Returns the number of meshes in a model.
 int TParticleSynthSlayerInterface::QueryMeshCount(TResource<TRndModel>& pRndModel) const // FUNCTION: SHH 0x10fe7a20 // The resource assertion and inline model accessor frame still differ.
 {
 
@@ -686,7 +686,7 @@ int TParticleSynthSlayerInterface::QueryMeshCount(TResource<TRndModel>& pRndMode
 
 
 
-
+// Returns the name of a mesh in a model. The index is not checked here.
 const char* TParticleSynthSlayerInterface::QueryMeshName(TResource<TRndModel>& pRndModel, int idx) const // FUNCTION: SHH 0x10fe7b30
 {
 
@@ -699,7 +699,7 @@ const char* TParticleSynthSlayerInterface::QueryMeshName(TResource<TRndModel>& p
 
 
 
-
+// Returns the number of blend shapes in a model, or 0 if it has none.
 int TParticleSynthSlayerInterface::QueryBlendShapeCount(TResource<TRndModel>& pRndModel) const // FUNCTION: SHH 0x10fe7c50
 {
 
@@ -716,7 +716,7 @@ int TParticleSynthSlayerInterface::QueryBlendShapeCount(TResource<TRndModel>& pR
 
 
 
-
+// Returns the name of a blend shape, or null if the model has no blend shapes.
 const char* TParticleSynthSlayerInterface::QueryBlendShapeName(TResource<TRndModel>& pRndModel, int idx) const // FUNCTION: SHH 0x10fe7d70
 {
 

@@ -15,8 +15,8 @@
 #include "System/RndDisplayManager.h"
 
 
-
-
+// Starts with white tints and full normal map and parallax scales. The specular power and the rim and
+// subsurface settings are not set here; they come from the material file.
 TRndMaterial_Skin::TRndMaterial_Skin() // FUNCTION: SHH 0x110d1320
 {
 	m_type = RND_MATERIAL_SKIN;
@@ -31,14 +31,14 @@ TRndMaterial_Skin::TRndMaterial_Skin() // FUNCTION: SHH 0x110d1320
 }
 
 
-
+// The textures are released by the base class; there is nothing else to free.
 TRndMaterial_Skin::~TRndMaterial_Skin() // FUNCTION: SHH 0x110d1480
 {
 
 }
 
 
-
+// Loads the M_SKIN shaders the first time it is called; later calls only count another user.
 void TRndMaterial_Skin::LoadShaders() // FUNCTION: SHH 0x110d14a0
 {
 	LoadMaterialShaders("M_SKIN");
@@ -46,14 +46,14 @@ void TRndMaterial_Skin::LoadShaders() // FUNCTION: SHH 0x110d14a0
 
 
 
-
+// Gives up one use of the M_SKIN shaders; the last one releases them.
 void TRndMaterial_Skin::UnloadShaders() // FUNCTION: SHH 0x110d2050
 {
 	UnloadMaterialShaders();
 }
 
-
-
+// Loads the common material settings, then the tints, bump scales, specular power, and the width and color of
+// the rim and subsurface light.
 void TRndMaterial_Skin::LoadFromArchive(TArchive& archive, bool ignoreTextures) // FUNCTION: SHH 0x110d2250
 {
 
@@ -82,7 +82,7 @@ void TRndMaterial_Skin::LoadFromArchive(TArchive& archive, bool ignoreTextures) 
 
 	delete[] static_cast<char*>(pParameterBlock);
 }
-
+// Binds the skin's five maps and light settings, or sets up a depth or shadow map pass.
 void TRndMaterial_Skin::Enable() // FUNCTION: SHH 0x110d2540
 {
 	const TRndMode mode = TRndDriver::GetRenderMode();
@@ -161,7 +161,7 @@ void TRndMaterial_Skin::Enable() // FUNCTION: SHH 0x110d2540
 
 
 
-
+// Sets the material's render flags on the renderable.
 void TRndMaterial_Skin::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d29e0
 {
 	AttachCommonToRenderable(pRenderable);
@@ -169,21 +169,21 @@ void TRndMaterial_Skin::AttachToRenderable(TRndRenderable* pRenderable) // FUNCT
 
 
 
-
+// Does nothing; attaching leaves no state that has to be undone.
 void TRndMaterial_Skin::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d2a00
 {
 
 }
 
 
-
+// Uploads the tints, UV transforms and light counts for one renderable, taking its visual hints into account.
 inline void TRndMaterial_Skin::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110d3270
 {
 #include "RndVisualHintProcess.hpp"
 }
 
 
-
+// Draws one renderable with the shaders that fit its geometry type, its lightmap and the lights that reach it.
 void TRndMaterial_Skin::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110d2a10
 {
 	const TRndRenderableType renderableType = pRenderable->GetRenderableType();

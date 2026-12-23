@@ -3,7 +3,7 @@
 
 #include "../../../Standard/StdColor.h"
 #include "../../../Standard/StdMathVector.h"
-
+// Lighting and sorting overrides that apply to a whole particle instance.
 struct TRndParticleInstanceAttributes
 {
 	TRGB m_skyAmbientColor;
@@ -17,7 +17,7 @@ struct TRndParticleInstanceAttributes
 
 	TRndParticleInstanceAttributes();
 };
-
+// Starts with black ambient and sunlight, light along the (-1,-1,-1) diagonal, and default sorting (group 26).
 inline TRndParticleInstanceAttributes::TRndParticleInstanceAttributes() // FUNCTION: SHH 0x107400b0
 	: m_skyAmbientColor(0.0f, 0.0f, 0.0f),
 	  m_floorAmbientColor(0.0f, 0.0f, 0.0f),

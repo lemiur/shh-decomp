@@ -3,7 +3,7 @@
 
 #include "Material/RndMaterial.h"
 #include "RndMaterial_Particle.h"
-
+// Material for particles drawn as single points that the graphics card expands into textured squares.
 struct TRndMaterial_Particle_PointSprite : public TRndMaterial
 {
 private:
@@ -32,7 +32,7 @@ public:
 
 
 
-
+// Returns 1, the version number of this material class.
 inline unsigned int TRndMaterial_Particle_PointSprite::GetVersion() { return 1; } // FUNCTION: SHH 0x110c7700
 
 #endif

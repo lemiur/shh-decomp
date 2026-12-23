@@ -163,8 +163,8 @@ INSTANCE_IMPLEMENT(IObject, IInstance) // FUNCTION: SHH 0x10339370 // FUNCTION: 
 
 
 
-
-
+// Starts with an identity transform, full opacity and scale, gravity on and sleeping allowed. The object does
+// not block the nav mesh and has no cinematics, parent or physics yet.
 IObject::IObject() // FUNCTION: SHH 0x103393f0
 	: m_pClassSpawnedBy(0), m_bDisallowBlocking(true), m_pNavMeshBlocker(0), m_initialized(false), m_fTickDuringStreamedCinematic(false), m_WasTickingWhenDisabled(false), m_health(0.0f), m_DEBUG_TriggerFilter(0), m_pMatrixRelativeToParent(0), m_registeredWithObjectManager(false), m_fPlayingCinematic(false)
 {
@@ -238,7 +238,7 @@ IObject::IObject() // FUNCTION: SHH 0x103393f0
 
 
 
-
+// Zeroes the velocities. The huge old x coordinate marks that no previous position has been recorded yet.
 TObjectTickData::TObjectTickData() // FUNCTION: SHH 0x10339ca0
 {
 	m_instantaniousVelocity.Zero();
@@ -246,7 +246,7 @@ TObjectTickData::TObjectTickData() // FUNCTION: SHH 0x10339ca0
 	m_oldLocation.Zero();
 	m_oldLocation.x = 1.0e38f;
 }
-
+// Cuts its parent, child and class list links and frees its data; the player's cinematics are kept in game.
 IObject::~IObject() // FUNCTION: SHH 0x10339d60
 {
 	GetScriptDef()->Object_Remove(this);
@@ -295,7 +295,7 @@ IObject::~IObject() // FUNCTION: SHH 0x10339d60
 	}
 }
 
-
+// Sets the fade opacity. With a list, also fades linked objects not yet in it and adds them to it.
 void IObject::Set_FadeOpacity(float opacity, TArray<IObject *>* pdLinkedObjects) // FUNCTION: SHH 0x1033a100
 {
 	if (pdLinkedObjects)
@@ -317,12 +317,12 @@ void IObject::Set_FadeOpacity(float opacity, TArray<IObject *>* pdLinkedObjects)
 
 	m_fadeOpacity = opacity;
 }
-
+// Adds the object to its class's object list, the one that Object_QueryList searches.
 void IObject::Object_Add() // FUNCTION: SHH 0x1033a1c0
 {
 	GetScriptDef()->Object_Add(this);
 }
-
+// Frees the velocity tracking data, unless it lives in the global heap.
 void IObject::Object_Remove() // FUNCTION: SHH 0x1033a200
 {
 	if (!Mem_DataIsInGlobalHeap(m_pObjectTickData))
@@ -331,12 +331,12 @@ void IObject::Object_Remove() // FUNCTION: SHH 0x1033a200
 		m_pObjectTickData = 0;
 	}
 }
-
+// Collects all objects of this object's class. Derived classes are always included, whatever the flag says.
 void IObject::Object_QueryList(TArray<IObject*>& aObjectList, bool bIncludeChildren) // FUNCTION: SHH 0x1033a250
 {
 	GetScriptDef()->Object_QueryList(aObjectList, bIncludeChildren);
 }
-
+// Collects all objects of the class with this type ID and its derived classes; an unknown ID adds none.
 void IObject::Object_QueryList(TArray<IObject*>& aObjectList, TTypeInfoPrim runTimeTypeID, bool bIncludeChildren) // FUNCTION: SHH 0x1033a290
 {
 	TScriptDef* pDef = TInstanceManager::FindScriptDef(runTimeTypeID);
@@ -351,14 +351,14 @@ void IObject::Object_QueryList(TArray<IObject *>& aObjectList, TScriptDef* pDef,
 	ASSERT(pDef);
 	pDef->Object_QueryList(aObjectList, bIncludeChildren);
 }
-
+// Replaces the manager flags and has the object manager update the lists that depend on them.
 void IObject::SetManagerFlags(unsigned int newManagerFlags) // FUNCTION: SHH 0x1033a330
 {
 	managerFlags = newManagerFlags;
 	TGO::Object_UpdateManagerFlags(this, false);
 }
 
-
+// Returns the object's mesh, or null if its class has none.
 TGMMesh* IObject::Mesh() // FUNCTION: SHH 0x1033a360
 {
 	TGMMeshSpec* spec = 0;
@@ -366,7 +366,7 @@ TGMMesh* IObject::Mesh() // FUNCTION: SHH 0x1033a360
 	Mesh_Get(spec, mesh);
 	return mesh;
 }
-
+// Adds editor lines to the enabler, the tied sector and stream group, and the objects it triggers.
 void IObject::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1033a3a0
 {
 
@@ -388,15 +388,15 @@ void IObject::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION
 		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenDead, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
 
 }
-
+// Applies an editor move to the cinematic paths too, if Transform Cinematics is set.
 void IObject::SlayEd_Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x1033abb0
 {
 	if (m_bTransformCinematics && m_pCinematics)
 		m_pCinematics->Transform(tm);
 }
 
-
-
+// Creates the nav mesh blocker, once, and marks the faces it covers. Characters always get one unless ghosted;
+// other objects need blocking allowed and either 20 units of mass or the always-block flag.
 void IObject::SetupNavMeshOccupier() // FUNCTION: SHH 0x1033abf0
 {
 	if (m_pNavMeshBlocker)
@@ -424,12 +424,12 @@ void IObject::SetupNavMeshOccupier() // FUNCTION: SHH 0x1033abf0
 	}
 
 }
-
+// Initialises the object when it is added to the game; the base version only calls Init.
 bool IObject::InitRequest() // FUNCTION: SHH 0x1033ada0
 {
 	return Init();
 }
-
+// Sets up physics, enabler, health, cinematics, parent link and nav mesh blocking. Always returns true.
 bool IObject::Init() // FUNCTION: SHH 0x1033adc0
 {
 
@@ -511,7 +511,7 @@ void IObject::SetRenderEnabled(bool value) // FUNCTION: SHH 0x1033b040
 		pMesh->m_pModel->SetVisible(value);
 }
 
-
+// Prepares cinematics and light effects for the level and recomputes the nav mesh faces it blocks.
 void IObject::InitInLevel() // FUNCTION: SHH 0x1033b0f0
 {
 	if (m_pCinematics) m_pCinematics->InitInLevel();
@@ -535,13 +535,13 @@ void IObject::InitInLevel() // FUNCTION: SHH 0x1033b0f0
 		m_dLightEffects[i].Init();
 	}
 }
-
+// Fires the object's own trigger before the first frame if flagged to, unless a checkpoint is set.
 void IObject::PreFirstFrame() // FUNCTION: SHH 0x1033b1e0
 {
 	if ((m_triggerFlags & TriggerAtStartup) && IStandard->base.pIF->pStaticParams->checkpoint == -1) SendTrigger(this, false);
 }
 
-
+// Forgets which objects it was touching when it is carried over into a new level.
 void IObject::ResetIntoNewLevel() // FUNCTION: SHH 0x1033b230
 {
 	m_dTouching.Clear();
@@ -554,8 +554,8 @@ void IObject::ResetIntoNewLevel() // FUNCTION: SHH 0x1033b230
 
 
 
-
-
+// Adds the on-screen debug text for one watch mode: identity and parent, health, or cinematic state. Log and
+// warning counts are added in every mode. Returns false if the mode has nothing to show.
 bool IObject::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x1033b250
 {
 
@@ -651,7 +651,7 @@ bool IObject::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TV
 		return false;
 	}
 }
-
+// Maps the gravity scale and the can-sleep setting to their XML names.
 void IObject::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x1033bbc0
 {
 	t.AddProp("GravityScale", m_scaleGravity);
@@ -659,7 +659,7 @@ void IObject::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCT
 }
 
 
-
+// Does nothing; the base object has no script setup.
 void IObject::Script_Setup() // FUNCTION: SHH 0x1033bc00
 {
 }
@@ -672,8 +672,8 @@ void IObject::Script_Setup() // FUNCTION: SHH 0x1033bc00
 
 
 
-
-
+// Exposes the settings shared by all objects to the editor: transform, streaming and sector ties, trigger flags
+// and targets, cinematics, health, dialogue tags, nav mesh blocking, light effects and parent.
 void IObject::Prop_Serialize() // FUNCTION: SHH 0x1033bc10
 {
 	IInstance::Prop_Serialize();
@@ -743,11 +743,11 @@ void IObject::Prop_Serialize() // FUNCTION: SHH 0x1033bc10
 
 	GetClassScriptDef()->Prop_AddInstPtr("Parent", m_pParent, 0)->SetHelpText("Parent of this Object.");
 }
-
+// Reports no animation sequences; the base object plays none.
 void IObject::GatherSequences(TSequenceUsageTracker* pUsageTracker) // FUNCTION: SHH 0x1033c430
 {
 }
-
+// Saves or loads the instance data, followed by the links to its children.
 void IObject::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1033c440
 {
 	IInstance::Serialize(aArchive);
@@ -757,8 +757,8 @@ void IObject::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1033c440
 
 
 
-
-
+// Saves or loads the editable properties. After loading, attaches the cinematics to this object, which also
+// sets their starting transform (only for archive versions 0x42002 and later).
 void IObject::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x1033c480
 {
 	Mem_PushCategory("Serialized Properties", MEMORYGROUP_PROGRAMMING);
@@ -778,7 +778,7 @@ void IObject::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x1033c48
 
 	Mem_PopCategory("Serialized Properties");
 }
-
+// Saves or loads the IDs of the children; archives up to version 0x42004 have none.
 void IObject::SerializeHierarchy(TArchive& aArchive) // FUNCTION: SHH 0x1033c500
 {
 	if (aArchive.version > 0x42004)
@@ -800,7 +800,7 @@ void IObject::SerializeHierarchy(TArchive& aArchive) // FUNCTION: SHH 0x1033c500
 		}
 	}
 }
-
+// Reads or writes the class data of archives before 0x42002, converting old keyframes to cinematics.
 void IObject::SerializeClass(TArchive& aArchive) // FUNCTION: SHH 0x1033c610
 {
 	IInstance::SerializeClass(aArchive);
@@ -921,7 +921,7 @@ void IObject::SerializeClass(TArchive& aArchive) // FUNCTION: SHH 0x1033c610
 
 
 
-
+// Adds nothing to the base class step that fixes up instance pointers after loading.
 void IObject::FixupInstancePtrs() // FUNCTION: SHH 0x1033cae0
 {
 	IInstance::FixupInstancePtrs();
@@ -929,8 +929,8 @@ void IObject::FixupInstancePtrs() // FUNCTION: SHH 0x1033cae0
 
 
 
-
-
+// Turns stored parent and child IDs into real links, using the hash to find each instance. Children that are
+// not in the hash are dropped. The hierarchy is only touched when its update bit is set.
 void IObject::UpdateIDLinks(TIDLinkHash& aIDLinkHash, unsigned int nUpdateTypes) // FUNCTION: SHH 0x1033cb00
 {
 	IInstance::UpdateIDLinks(aIDLinkHash, nUpdateTypes);
@@ -966,8 +966,8 @@ void IObject::UpdateIDLinks(TIDLinkHash& aIDLinkHash, unsigned int nUpdateTypes)
 
 
 
-
-
+// Returns whether this object refers to the given instance. Its parent and children count only when the
+// hierarchy bit is set in nUpdateTypes.
 bool IObject::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) // FUNCTION: SHH 0x1033cd10
 {
 	bool bIsRef = false;
@@ -981,8 +981,8 @@ bool IObject::IsInstanceRef(IInstance* pInstance, unsigned int nUpdateTypes) // 
 	return bIsRef || IInstance::IsInstanceRef(pInstance, nUpdateTypes);
 }
 
-
-
+// Replaces references to one instance with another. With the hierarchy bit set, this also swaps the parent or
+// child; a null replacement just unlinks the old one.
 void IObject::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew, unsigned int nUpdateTypes) // FUNCTION: SHH 0x1033cda0
 {
 	if (nUpdateTypes & UpdateHierarchy)
@@ -1010,7 +1010,7 @@ void IObject::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew
 
 	IInstance::UpdateInstanceRef(pInstanceOld, pInstanceNew, nUpdateTypes);
 }
-
+// Lists the instances this object refers to, with children and parent if the hierarchy bit is set.
 void IObject::AccumulateInstanceRef(TArray<IInstance *>& aInstanceArray, unsigned int nUpdateTypes) // FUNCTION: SHH 0x1033cf00
 {
 	if (nUpdateTypes & UpdateHierarchy)
@@ -1025,7 +1025,7 @@ void IObject::AccumulateInstanceRef(TArray<IInstance *>& aInstanceArray, unsigne
 
 	IInstance::AccumulateInstanceRef(aInstanceArray, nUpdateTypes);
 }
-
+// Returns the opacity to draw with: ambient alpha, the player's near-camera fade, or the cinematic's alpha.
 float IObject::QueryRenderAlpha(bool applyNearFade) // FUNCTION: SHH 0x1033cfb0
 {
 	float alpha = m_ambient.a;
@@ -1068,16 +1068,16 @@ float IObject::CinematicsAlpha() // FUNCTION: SHH 0x1033d0d0
 
 
 
-
+// Called when another object triggers this one. The base object does not react.
 void IObject::Trigger() // FUNCTION: SHH 0x1033d140
 {
 }
-
+// Called when another object untriggers this one. The base object does not react.
 void IObject::UnTrigger() // FUNCTION: SHH 0x1033d150
 {
 }
 
-
+// Starts or resumes the cinematic, also on children that share it; stops it only here. Returns the old state.
 CINESTATE IObject::Cine_Play(CINESTATE nNewState, bool bRelative) // FUNCTION: SHH 0x1033d160
 {
 
@@ -1207,7 +1207,7 @@ void IObject::CinematicsTrigger(const TString& strSequence, bool bRelative, CINE
 
 
 }
-
+// Hides the object and stops its collision, ticking, light effects and nav mesh blocking.
 void IObject::Ghost() // FUNCTION: SHH 0x1033d6a0
 {
 	if (Ghosted()) return;
@@ -1230,7 +1230,7 @@ void IObject::Ghost() // FUNCTION: SHH 0x1033d6a0
 	if (m_pNavMeshBlocker)
 		m_pNavMeshBlocker->UnBlockNavMesh(this);
 }
-
+// Undoes Ghost, except that collision is not turned back on for characters.
 void IObject::UnGhost() // FUNCTION: SHH 0x1033d770
 {
 	if (!Ghosted()) return;
@@ -1486,9 +1486,9 @@ bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom
 
 
 
-
-
-
+// Triggers or untriggers another object on behalf of this one. If this object is flagged to trigger cinematics,
+// it tries to start the target cinematic sequence instead. Returns false if there is no target or it did not
+// accept.
 bool IObject::SendTrigger(IObject* pObject, bool unTrigger) // FUNCTION: SHH 0x1033e470
 {
 	if (!pObject) return false;
@@ -1496,7 +1496,7 @@ bool IObject::SendTrigger(IObject* pObject, bool unTrigger) // FUNCTION: SHH 0x1
 		&m_strTargetCinematicSequence, m_bCinematicTriggerRelative);
 }
 
-
+// Returns whether the enabler is on; an object without an enabler counts as enabled.
 bool IObject::EnablerEnabled() const // FUNCTION: SHH 0x1033e4c0
 {
 	return !m_pEnabler || m_pEnabler->EnabledState();
@@ -1521,7 +1521,7 @@ bool IObject::EnablerEnabled() const // FUNCTION: SHH 0x1033e4c0
 
 
 
-
+// Kills the object, crediting the attacker, with an empty damage record. Event_Die can prevent its deletion.
 void IObject::InstantKill(IObject* pAttacker) // FUNCTION: SHH 0x1033e530
 {
 	TGO::Object_Destroy(this, pAttacker, TGDamage(), false);
@@ -1540,7 +1540,7 @@ void IObject::Sleep_Allow(bool bAllow) // FUNCTION: SHH 0x1033e570
 		Sleep_Set(false);
 	}
 }
-
+// Never puts the object to sleep: either argument wakes it if asleep and queues it for a sector list update.
 void IObject::Sleep_Set(bool bSleep) // FUNCTION: SHH 0x1033e5b0
 {
 	// The PC build forces objects awake regardless of the requested sleep state.
@@ -1551,7 +1551,7 @@ void IObject::Sleep_Set(bool bSleep) // FUNCTION: SHH 0x1033e5b0
 	if (gGame)
 		gGame->m_pManagerObject->AddToDirtySectorList(this);
 }
-
+// Accepts position, rotation, look-at and scale events and the two trigger events, but no others.
 bool IObject::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1033e600
 {
 	switch (nType)
@@ -1568,7 +1568,7 @@ bool IObject::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x1033e600
 	return false;
 }
 
-
+// Makes the cinematic with this name current. Returns false if there is none.
 bool IObject::Cine_Select(const TString& desc) // FUNCTION: SHH 0x1033e660
 {
 	bool bSelected = false;
@@ -1579,8 +1579,8 @@ bool IObject::Cine_Select(const TString& desc) // FUNCTION: SHH 0x1033e660
 
 
 
-
-
+// Makes the cinematic with this index current, without starting it. Returns false if the index is out of range
+// or the object has no cinematics.
 bool IObject::Cine_Select(int nIndex) // FUNCTION: SHH 0x1033e6b0
 {
 	bool bSelected = false;
@@ -1597,7 +1597,7 @@ bool IObject::Cine_Select(int nIndex) // FUNCTION: SHH 0x1033e6b0
 
 
 
-
+// Rewinds the current cinematic to its start.
 void IObject::Cine_ResetTime() // FUNCTION: SHH 0x1033e710
 {
 	if (m_pCinematics)
@@ -1605,8 +1605,8 @@ void IObject::Cine_ResetTime() // FUNCTION: SHH 0x1033e710
 }
 
 
-
-
+// Computes how the cinematic path would move the object over the next fElapsed seconds, without advancing it.
+// Gives the identity matrix when no cinematic drives the transform.
 void IObject::Cine_CalculateDeltaMatrix(TMatrix4* pDeltaMatrix, float fElapsed) // FUNCTION: SHH 0x1033e740
 {
 	if (m_pCinematics && m_pCinematics->IsTransformationApplicable())
@@ -1749,17 +1749,17 @@ void IObject::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x1033e860
 
 
 }
-
+// Returns whether a cinematic is running on the object, including one under director control.
 bool IObject::Cine_IsPlaying() // FUNCTION: SHH 0x1033ee60
 {
 	return m_pCinematics != 0 && m_nCineState != 0;
 }
-
+// Returns whether a cinematic is running that also drives the object's transform.
 bool IObject::Cine_IsOnSpline() // FUNCTION: SHH 0x1033eea0
 {
 	return Cine_IsPlaying() && m_pCinematics && m_pCinematics->IsTransformationApplicable();
 }
-
+// Sets the cinematic playback speed and logs the change. Returns false if there are no cinematics.
 bool IObject::Cine_SetTimeScale(float fScale) // FUNCTION: SHH 0x1033ef00
 {
 
@@ -1779,7 +1779,7 @@ bool IObject::Cine_SetTimeScale(float fScale) // FUNCTION: SHH 0x1033ef00
 	}
 	return bResult;
 }
-
+// Returns the cinematic playback speed, or 0 if the object has no cinematics.
 float IObject::Cine_GetTimeScale() // FUNCTION: SHH 0x1033f080
 {
 	float fTimeScale = 0.0f;
@@ -1791,12 +1791,12 @@ float IObject::Cine_GetTimeScale() // FUNCTION: SHH 0x1033f080
 
 
 
-
+// Returns the current cinematic time in seconds, or 0 if the object has no cinematics.
 float IObject::Cine_GetTime() // FUNCTION: SHH 0x1033f0c0
 {
 	return m_pCinematics ? m_pCinematics->GetTime() : 0.0f;
 }
-
+// Jumps the cinematic to a time and logs the change. Returns false if there are no cinematics.
 bool IObject::Cine_SetTime(float fTime) // FUNCTION: SHH 0x1033f100
 {
 
@@ -1816,7 +1816,7 @@ bool IObject::Cine_SetTime(float fTime) // FUNCTION: SHH 0x1033f100
 	}
 	return bResult;
 }
-
+// Returns when the last event of the current cinematic ends, or 0 if there are no cinematics.
 float IObject::Cine_GetLastEventTime() // FUNCTION: SHH 0x1033f270
 {
 	float fTime = 0.0f;
@@ -1827,8 +1827,8 @@ float IObject::Cine_GetLastEventTime() // FUNCTION: SHH 0x1033f270
 
 
 
-
-
+// Returns whether playback is over: always when stopped, never under director control, and otherwise once both
+// the object's own and its parent's cinematics are done.
 bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
 {
 	bool bFinished = true;
@@ -1855,9 +1855,9 @@ bool IObject::Cine_IsFinished() // FUNCTION: SHH 0x1033f2c0
 
 
 
-
-
-
+// Measures the object's velocity from its movement, advances the cinematic and updates nav mesh blocking while
+// it moves. During a cinematic it also ticks children that the object manager does not tick. Sudden speed
+// jumps, such as teleports, are capped at 300 units per second.
 void IObject::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1033f3a0
 {
 	if (m_useTickVelocities)
@@ -1961,7 +1961,7 @@ void IObject::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1033f3a0
 		}
 	}
 }
-
+// Draws the axes and the name of every attachment point on the mesh.
 void IObject::Render_DebugAttachments(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1033f8e0
 {
 
@@ -2024,8 +2024,8 @@ void IObject::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x
 
 }
 
-
-
+// Returns how opaque the object is given its distance to the camera: 0 up close, 1 far away. The first 60 units
+// of camera height above the object do not count, and zoom scales the distance.
 float IObject::Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix) // FUNCTION: SHH 0x10340040
 {
 
@@ -2053,12 +2053,12 @@ float IObject::Render_ComputeAlphaFadeDistance(const TMatrix4& cameraMatrix) // 
 	}
 	return 1.0f;
 }
-
+// Called when something bumps into the object. The base object does not react.
 void IObject::Event_Bump(const TEventParams_Bump& bump, TEventOutput_Bump& output) // FUNCTION: SHH 0x103401c0
 {
 }
 
-
+// Notes that death has started, and vetoes it for the primary character in god mode.
 void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTION: SHH 0x103401d0
 {
 	m_isDeathInitiated = true;
@@ -2066,7 +2066,7 @@ void IObject::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTIO
 		params.m_disallow = true;
 }
 
-
+// Fires the Trigger When Dead target and tells the children that they lost their parent.
 void IObject::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10340210
 {
 
@@ -2094,7 +2094,7 @@ void IObject::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10340210
 		children[n]->Event_LoseParent(loseParentparams);
 	}
 }
-
+// Resets the cinematics' tracking of the parent's motion. Always accepts the new parent.
 bool IObject::Event_GainParent(const TEventParams_GainParent& params) // FUNCTION: SHH 0x10340310
 {
 	if (m_pCinematics)
@@ -2104,7 +2104,7 @@ bool IObject::Event_GainParent(const TEventParams_GainParent& params) // FUNCTIO
 
 
 
-
+// Resets the cinematics' tracking of the parent's motion when the object is detached.
 void IObject::Event_LoseParent(const TEventParams_LoseParent& params) // FUNCTION: SHH 0x10340350
 {
 	if (m_pCinematics)
@@ -2112,7 +2112,7 @@ void IObject::Event_LoseParent(const TEventParams_LoseParent& params) // FUNCTIO
 }
 
 
-
+// Called when a child is detached. The base object does not react.
 void IObject::Event_LoseChild(const TEventParams_LoseChild& loseChild) // FUNCTION: SHH 0x103403b0
 {
 }
@@ -2136,8 +2136,8 @@ void IObject::Event_LoseChild(const TEventParams_LoseChild& loseChild) // FUNCTI
 
 
 
-
-
+// Prepares the object for deletion: stops its cinematic, detaches its parent and children and shuts down its
+// light effects.
 void IObject::Event_Delete() // FUNCTION: SHH 0x103403c0
 {
 
@@ -2167,7 +2167,7 @@ void IObject::Event_Delete() // FUNCTION: SHH 0x103403c0
 }
 
 
-
+// Returns the world matrix, the same as Mtx_GetWorld.
 const TMatrix4& IObject::Mtx_GetAbsolute() const // FUNCTION: SHH 0x10340470
 {
 	return m_matrix;
@@ -2181,8 +2181,8 @@ const TMatrix4& IObject::Mtx_GetWorld() const // FUNCTION: SHH 0x10340490
 
 
 
-
-
+// Returns the world matrix that the cinematic gives the object at its current time. Without cinematics, it is
+// the object's own matrix moved along with its parent's cinematic.
 TMatrix4 IObject::Mtx_GetKeyframeWorld() const // FUNCTION: SHH 0x103404b0
 {
 	TMatrix4 hier;
@@ -2235,8 +2235,8 @@ TMatrix4 IObject::Mtx_GetKeyframeWorld() const // FUNCTION: SHH 0x103404b0
 
 
 
-
-
+// Returns the world matrix that the cinematic gives the object at time fTime. Without cinematics, it is the
+// object's own matrix combined with the parent's keyframe motion.
 TMatrix4 IObject::Mtx_GetKeyframeWorld(float fTime) const // FUNCTION: SHH 0x10340730
 {
 	if (m_pCinematics)
@@ -2272,7 +2272,7 @@ float IObject::Cine_GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: 
 	return 0.0f;
 }
 
-
+// Finds when the cinematic path is closest to a point, or 0 without one. More passes search more finely.
 float IObject::Cine_GetTimeFromClosestPosition(const TVector& pos, float SearchPasses) // FUNCTION: SHH 0x10340980
 {
 	if (m_pCinematics)
@@ -2286,13 +2286,13 @@ float IObject::Cine_GetTimeFromClosestPosition(const TVector& pos, float SearchP
 	}
 	return 0.0f;
 }
-
+// Returns an empty name; the base object has no script name for its cinematics.
 const char* IObject::Cine_GetScriptName() // FUNCTION: SHH 0x10340a00
 {
 	return "";
 }
 
-
+// Outputs the cinematic's current scale matrix. Returns false if there are no cinematics.
 bool IObject::Mtx_GetKeyframeLocal(TMatrix4& output) const // FUNCTION: SHH 0x10340a10
 {
 	if (m_pCinematics)
@@ -2306,7 +2306,7 @@ bool IObject::Mtx_GetKeyframeLocal(TMatrix4& output) const // FUNCTION: SHH 0x10
 	return true;
 }
 
-
+// Returns the current scale matrix of the given cinematic, or of the object's own when it is null.
 TMatrix4 IObject::Mtx_GetKeyframeLocal(TCinematic* pCinematic) const // FUNCTION: SHH 0x10340a70
 {
 	TMatrix4 matrix;
@@ -2326,7 +2326,7 @@ TMatrix4 IObject::Mtx_GetKeyframeLocal(TCinematic* pCinematic) const // FUNCTION
 
 	return matrix;
 }
-
+// Returns the scale matrix at fTime of the given cinematic, or of the object's own when it is null.
 TMatrix4 IObject::Mtx_GetKeyframeLocal(float fTime, TCinematic* pCinematic) const // FUNCTION: SHH 0x10340b40
 {
 	TMatrix4 matrix;
@@ -2346,7 +2346,7 @@ TMatrix4 IObject::Mtx_GetKeyframeLocal(float fTime, TCinematic* pCinematic) cons
 
 	return matrix;
 }
-
+// Outputs the cinematic's current motion, or the parent's. Returns false if there is neither.
 bool IObject::Mtx_GetKeyframeHierarchyRelative(TMatrix4& output) const // FUNCTION: SHH 0x10340bf0
 {
 	if (m_pCinematics)
@@ -2364,7 +2364,7 @@ bool IObject::Mtx_GetKeyframeHierarchyRelative(TMatrix4& output) const // FUNCTI
 
 	return true;
 }
-
+// Returns the current motion of the given cinematic, else of the object's own, else of its parent.
 TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(TCinematic* pCinematic) const // FUNCTION: SHH 0x10340ca0
 {
 	TMatrix4 matrix;
@@ -2423,8 +2423,8 @@ TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCin
 	return tmReturn;
 }
 
-
-
+// Moves the rigid bodies along to a new object matrix, keeping their offsets. Phantoms go to the current
+// matrix, not the new one. bTeleportBodies has no effect.
 void IObject::SynchronizeRigidBodies(const TMatrix4& mNewWorld, bool bTeleportBodies) // FUNCTION: SHH 0x10340f80
 {
 
@@ -2479,7 +2479,7 @@ void IObject::SetAverageVelocity(const TVector& v) // FUNCTION: SHH 0x10341330
 	AllocateTickData();
 	m_pObjectTickData->m_averagevelocity = v;
 }
-
+// Moves the object by a relative matrix; a child snaps to its stored offset from the parent instead.
 void IObject::Mtx_SetRelative(const TMatrix4& relative) // FUNCTION: SHH 0x10341370
 {
 	if (m_pParent && m_pMatrixRelativeToParent)
@@ -2498,7 +2498,7 @@ void IObject::Mtx_SetRelative(const TMatrix4& relative) // FUNCTION: SHH 0x10341
 		Mtx_SetWorld(result, true);
 	}
 }
-
+// Does nothing; called after a mesh is loaded.
 void IObject::Mtx_MeshVersionCorrect() // FUNCTION: SHH 0x103414e0
 {
 }
@@ -2524,19 +2524,19 @@ void IObject::Hier_SetParent(IObject* pParent) // FUNCTION: SHH 0x10341580
 
 	TGO::Hier_SetParent(pParent, this);
 }
-
+// Moves a child to the position right after another child in the child list.
 void IObject::Hier_Reorder(IObject* pObject, IObject* pAfter) // FUNCTION: SHH 0x10341640
 {
 	m_dChildren.RemoveItem(pObject);
 	m_dChildren.InsertAtIndex(m_dChildren.Idx(pAfter) + 1, pObject);
 }
-
+// Moves a child to the end of the child list.
 void IObject::Hier_ReorderLast(IObject* pObject) // FUNCTION: SHH 0x10341770
 {
 	m_dChildren.RemoveItem(pObject);
 	m_dChildren.InsertAtIndex(m_dChildren.Length(), pObject);
 }
-
+// Fills in how a targeter sees this object: ID, squared ground distance, angle in degrees and height.
 void IObject::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer, const TGTargeterTransform& aTransform) const // FUNCTION: SHH 0x10341860
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "GetAsTarget");
@@ -2573,7 +2573,7 @@ void IObject::GetAsTarget(TGTargetProspect& aProspect, const IObject* pTriggerer
 
 
 
-
+// Logs a message and adds it to the log count shown in this object's debug text.
 void IObject::ObjLog(const TString& string) // FUNCTION: SHH 0x10341a60
 {
 	m_LogCount++;
@@ -2587,14 +2587,14 @@ void IObject::ObjLog(const TString& string) // FUNCTION: SHH 0x10341a60
 
 
 
-
+// Issues a warning and adds it to the warning count shown in this object's debug text.
 void IObject::ObjWarning(TWarningCategory category, const TString& string) // FUNCTION: SHH 0x10341af0
 {
 	m_WarningCount++;
 	Warning(category, string);
 }
 
-
+// Finds a mesh attachment by name, or null; can create a missing one at the object's own position.
 TGMAttachment* IObject::Attachment_Get(const TIDString& name, bool fCreateIfNotFound) // FUNCTION: SHH 0x10341ba0
 {
 	TGMMesh* pMesh = Mesh();
@@ -2618,7 +2618,7 @@ TGMAttachment* IObject::Attachment_Get(const TIDString& name, bool fCreateIfNotF
 	}
 	return 0;
 }
-
+// Returns the index of the mesh attachment with this name, or -1.
 int IObject::Attachment_GetIndex(const TIDString& name) // FUNCTION: SHH 0x10341e20
 {
 	TGMMesh* pMesh = Mesh();
@@ -2633,7 +2633,7 @@ int IObject::Attachment_GetIndex(const TIDString& name) // FUNCTION: SHH 0x10341
 
 	return -1;
 }
-
+// Adds a mesh attachment that keeps its given world position relative to the object as it moves.
 TGMAttachment* IObject::Attachment_Add(const TIDString& strName, const TMatrix4& worldPosition) // FUNCTION: SHH 0x10341fd0
 {
 	TMatrix4 offset;
@@ -2670,7 +2670,7 @@ TGMAttachment* IObject::Attachment_Add(const TIDString& strName, const TMatrix4&
 	return pAttach;
 }
 
-
+// Deletes an attachment that is marked as deletable, as Attachment_Add does; others are left alone.
 void IObject::Attachment_Release(TGMAttachment* pAttachment) // FUNCTION: SHH 0x10342240
 {
 	if (!pAttachment || !pAttachment->m_bDelete) return;
@@ -2688,7 +2688,7 @@ void IObject::Attachment_Release(TGMAttachment* pAttachment) // FUNCTION: SHH 0x
 
 	delete pAttachment;
 }
-
+// Moves the object, children not in a cinematic and, if asked, its physics bodies. A cinematic can lock it.
 void IObject::Mtx_SetWorld(const TMatrix4& _input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x10342350
 {
 
@@ -2774,7 +2774,7 @@ void IObject::Mtx_SetWorld(const TMatrix4& _input, bool bUpdateRigidBodies) // F
 	}
 
 }
-
+// Repairs the parent link and stored offset of any child that lacks one of them.
 void IObject::RelinkChildren() // FUNCTION: SHH 0x103427f0
 {
 	for (int i = 0, n = m_dChildren.Length(); i < n; i++)
@@ -2812,8 +2812,8 @@ void IObject::RelinkChildren() // FUNCTION: SHH 0x103427f0
 
 
 
-
-
+// Saves or loads the hidden state and the cinematics' progress; after loading, repairs the child links. Loading
+// sets the hidden flag directly, without calling Ghost or UnGhost. Returns false on an archive error.
 bool IObject::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10342890
 {
 	aArchive << m_ghosted;
@@ -2831,8 +2831,8 @@ bool IObject::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x103
 
 
 
-
-
+// Saves or loads the hidden state and the cinematics' progress for a saved game. Loading hides or shows the
+// object right away. Returns false if the cinematics could not be read or written.
 bool IObject::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x10342900
 {
 
@@ -2859,7 +2859,7 @@ bool IObject::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x10342900
 	}
 	return true;
 }
-
+// Notes whether a cinematic is playing with the object, which can stop it from ticking.
 void IObject::SetPlayingCinematic(bool bPlaying) // FUNCTION: SHH 0x103429b0
 {
 	m_fPlayingCinematic = bPlaying;
@@ -2877,7 +2877,7 @@ void IObject::SetDisabled(unsigned char state) // FUNCTION: SHH 0x10342a00
 		m_sleepData.asleep = true;
 	Set_TickDisabled();
 }
-
+// Pauses ticking while hidden, disabled, being deleted or, unless exempt, in a streamed cinematic.
 void IObject::Set_TickDisabled() // FUNCTION: SHH 0x10342a40
 {
 
@@ -2904,7 +2904,7 @@ void IObject::Set_TickDisabled() // FUNCTION: SHH 0x10342a40
 
 
 
-
+// Makes sure the object ticks while a cinematic plays, and remembers whether it did before.
 void IObject::Event_CineStart(IStreamedCinematicManager* pStrmCinMgr) // FUNCTION: SHH 0x10342b40
 {
 	m_WasTickingBeforeCinematic = (managerFlags & 8) == 8;
@@ -2914,7 +2914,7 @@ void IObject::Event_CineStart(IStreamedCinematicManager* pStrmCinMgr) // FUNCTIO
 
 
 
-
+// Stops the object from ticking after the cinematic if it did not tick before.
 void IObject::Event_CineEnd() // FUNCTION: SHH 0x10342b80
 {
 	if (!m_WasTickingBeforeCinematic)
@@ -2957,8 +2957,8 @@ void IObject::Event_CineEnd() // FUNCTION: SHH 0x10342b80
 
 
 
-
-
+// Gets the world-space box around the mesh, or around the physics bodies if there is no mesh. Returns false if
+// the object has neither.
 bool IObject::Phys_GetAABB(TBoundBox& bound) // FUNCTION: SHH 0x10342bb0
 {
 
@@ -3006,12 +3006,12 @@ bool IObject::Phys_GetOBB(TBoundBox& bound) // FUNCTION: SHH 0x10342db0
 
 
 
-
+// Returns where sounds from this object are heard: its own position, whatever the camera or sound.
 const TMatrix4& IObject::GetSoundPosition(const TMatrix4& m4Camera, GSound* pGSound) // FUNCTION: SHH 0x10343060
 {
 	return Mtx_GetWorld();
 }
-
+// Stops a light from lighting this object. Returns false if it was already excluded or has no model.
 bool IObject::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10343080
 {
 	TGMMesh* pMesh = Mesh();
@@ -3026,7 +3026,7 @@ bool IObject::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10343080
 	}
 	return false;
 }
-
+// Lets an excluded light affect this object again. Returns false if it was not excluded.
 bool IObject::RemoveLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10343120
 {
 	TGMMesh* pMesh = Mesh();
@@ -3044,7 +3044,7 @@ bool IObject::RemoveLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x1034312
 	}
 	return false;
 }
-
+// Lets all lights affect this object again. Returns false if it has no model.
 bool IObject::RemoveAllExclusions() // FUNCTION: SHH 0x10343210
 {
 	TGMMesh* pMesh = Mesh();
@@ -3056,7 +3056,7 @@ bool IObject::RemoveAllExclusions() // FUNCTION: SHH 0x10343210
 	}
 	return false;
 }
-
+// Excludes the same lights here as on another object. Returns false if that object has no model.
 bool IObject::ReplicateObjectExclusions(IObject* pObj) // FUNCTION: SHH 0x10343290
 {
 	if (!pObj) return false;
@@ -3073,7 +3073,7 @@ bool IObject::ReplicateObjectExclusions(IObject* pObj) // FUNCTION: SHH 0x103432
 	return false;
 }
 
-
+// Returns whether this light has been excluded from lighting the object.
 bool IObject::IsLightExcluded(TRndLight* pLight) // FUNCTION: SHH 0x10343380
 {
 	TGMMesh* pMesh = Mesh();
@@ -3087,7 +3087,7 @@ bool IObject::IsLightExcluded(TRndLight* pLight) // FUNCTION: SHH 0x10343380
 	}
 	return false;
 }
-
+// Returns the index of the object's stream group, or -1 if it has none or is forced to be global.
 int IObject::GetStreamGroupIndexForObject(IObject* pObject) // FUNCTION: SHH 0x10343440
 {
 	int nIndex = -1;

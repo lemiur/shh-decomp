@@ -34,7 +34,7 @@ RND_PROTECTED:
 		return pHint;
 	}
 };
-
+// Opens a hole in the ground fog at world x and z (passed as y); it stays until the next call replaces it.
 inline void TRndRenderable::VisualHint_GroundFogHole(float x, float y, float size, float rotation, float heightFieldDepthScale, const TResource<TRndMaterial>& pMaterial) // FUNCTION: SHH 0x1029e660
 {
 	AddVisualHintToMaterial(pMaterial, new TRndVisualHint_GroundFogHole(x, y, size, rotation, heightFieldDepthScale));

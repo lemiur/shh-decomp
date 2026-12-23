@@ -37,12 +37,12 @@ struct TRndReflectionPlane
 	void SetActive(const bool);
 	const TMatrix4& GetMatrix();
 };
-
+// Returns the plane's name as a hashed ID.
 inline TIDString TRndReflectionPlane::Name() // FUNCTION: SHH 0x110fd950
 {
 	return TIDString(m_pName);
 }
-
+// Frees the plane's name.
 inline TRndReflectionPlane::~TRndReflectionPlane() // FUNCTION: SHH 0x110fcd50
 {
 	if (m_pName)
@@ -52,7 +52,7 @@ inline TRndReflectionPlane::~TRndReflectionPlane() // FUNCTION: SHH 0x110fcd50
 		m_pName = 0;
 	}
 }
-
+// Places the reflecting rectangle in the world and works out its corners, plane and bounding sphere.
 inline void TRndReflectionPlane::Setup(const TMatrix4& matrix, float width, float height) // FUNCTION: SHH 0x111020f0
 {
 	m_matrix = matrix;
@@ -83,7 +83,7 @@ inline void TRndReflectionPlane::Setup(const TMatrix4& matrix, float width, floa
 	m_plane.Compute(m_pVertices[0], m_pVertices[1], m_pVertices[2], 0.0f);
 	RecalculateBounds();
 }
-
+// Resets to an unnamed plane of zero size at the origin, without a texture.
 inline void TRndReflectionPlane::CommonInitialize() // FUNCTION: SHH 0x110fce40
 {
 	m_pName = 0;
@@ -98,12 +98,12 @@ inline void TRndReflectionPlane::CommonInitialize() // FUNCTION: SHH 0x110fce40
 	m_bound.m_center = TVector(0.0f, 0.0f, 0.0f);
 	m_bound.m_radius = 0.0f;
 }
-
+// Starts as an unnamed plane of zero size at the origin.
 inline TRndReflectionPlane::TRndReflectionPlane() // FUNCTION: SHH 0x110fcd90
 {
 	CommonInitialize();
 }
-
+// Reads the plane from a level file and computes its bounding sphere.
 inline void TRndReflectionPlane::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110fcfc0
 {
 	unsigned int nameLen;
@@ -120,7 +120,7 @@ inline void TRndReflectionPlane::LoadFromArchive(TArchive& archive) // FUNCTION:
 	archive << m_plane;
 	RecalculateBounds();
 }
-
+// Recomputes the bounding sphere: the average of the corners, with the lowest x, y and z on its surface.
 inline void TRndReflectionPlane::RecalculateBounds() // FUNCTION: SHH 0x110fd1f0
 {
 	TVector center = m_pVertices[0];

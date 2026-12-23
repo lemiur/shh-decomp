@@ -8,7 +8,7 @@
 
 struct TRndParticleGroup;
 struct TRndParticleInstanceAttributes;
-
+// The engine's particle interface: loads particle resources and submits particle geometry for drawing.
 struct TParticleSynthSlayerInterface : public TParticleSynthInterface
 {
 	enum
@@ -60,43 +60,43 @@ public:
 	static TRndParticleGroup* GetParticleGroup();
 	static void SetInstanceAttributes(const TRndParticleInstanceAttributes* pAttributes);
 };
-
+// Does nothing; emitter shapes are not drawn.
 inline void TParticleSynthSlayerInterface::RenderEmitterGeometry(int, unsigned int, const TVector&, const TMatrix4&, const TMatrix4&) // FUNCTION: SHH 0x10fe8b90
 {
 }
-
+// Does nothing; only the overload that takes a texture resource releases a texture.
 inline void TParticleSynthSlayerInterface::Texture_Uncache(const char*) // FUNCTION: SHH 0x10fe8ba0
 {
 }
-
+// Does nothing.
 inline void TParticleSynthSlayerInterface::Texture_Lock() // FUNCTION: SHH 0x10fe8bb0
 {
 }
-
+// Does nothing, like Texture_Lock.
 inline void TParticleSynthSlayerInterface::Texture_Unlock() // FUNCTION: SHH 0x10fe8bc0
 {
 }
-
+// Empties the list; there are no lens flare textures to offer.
 inline void TParticleSynthSlayerInterface::GetLensFlareTextures(TArray<const char*>& dOutput) // FUNCTION: SHH 0x10fe8bd0
 {
 	dOutput.Clear();
 }
-
+// Always returns null; lens flares are not supported.
 inline TLensFlare* TParticleSynthSlayerInterface::LensFlare_Lock(const char*) // FUNCTION: SHH 0x10fe8bf0
 {
 	return 0;
 }
-
+// Makes the following Render calls collect their geometry in this group; null ends this.
 inline void TParticleSynthSlayerInterface::SetParticleGroup(TRndParticleGroup* group)
 {
 	s_particleGroup = group;
 }
-
+// Returns the group that collects particle geometry, or null if there is none.
 inline TRndParticleGroup* TParticleSynthSlayerInterface::GetParticleGroup()
 {
 	return s_particleGroup;
 }
-
+// Sets the instance and sorting attributes for geometry in the following Render calls; null for none.
 inline void TParticleSynthSlayerInterface::SetInstanceAttributes(const TRndParticleInstanceAttributes* pAttributes)
 {
 	s_pInstanceAttributes = pAttributes;

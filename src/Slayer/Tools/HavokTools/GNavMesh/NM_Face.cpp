@@ -3,7 +3,7 @@
 #include "StdDynArray.hpp"
 
 TNMFaceLocater TNMFaceLocater::INVALID_LOCATOR;
-
+// Works out the face's bounds from its edges in the global nav mesh, unless they are already known.
 void TNMFace::CalcBoundBox(unsigned char& areaidx) // FUNCTION: SHH 0x10072050
 {
 	if (m_bound != TBoundBox())

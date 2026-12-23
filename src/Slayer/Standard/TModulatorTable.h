@@ -5,7 +5,7 @@
 
 struct TVector;
 struct TModulatorTableArchive;
-
+// A modulator that looks its values up in a table of 64 entries instead of computing them each time.
 struct TModulatorTable : public TModulator
 {
 protected:
@@ -35,7 +35,7 @@ public:
 
 
 };
-
+// The name and table of a modulator in the form that is stored in files.
 struct TModulatorTableArchive
 {
 	unsigned char m_LookupTable[64];
@@ -46,11 +46,11 @@ struct TModulatorTableArchive
 };
 
 TArchive& operator<<(TArchive& archive, TModulatorTableArchive& aModulatorTableArchive);
-
+// Does nothing; a table has no program value.
 inline void TModulatorTable::SetProgramValue(float fValue) // FUNCTION: SHH 0x100f6ee0
 {
 }
-
+// Returns one raw table entry from 0 to 255. The index is not checked.
 inline unsigned char TModulatorTable::GetTableEntry(int nIndex) // FUNCTION: SHH 0x100f6ef0
 {
 	return m_LookupTable[nIndex];

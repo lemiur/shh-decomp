@@ -13,7 +13,7 @@
 
 TArray<TString> TFXParticleEmitterObject::m_strEmitterTypes;
 TArray<TString> TFXParticleEmitterObject::m_strLiveUntilUntriggerTypes;
-
+// Exposes all emitter settings to the editor in one list, without help texts.
 void TFXParticleEmitterObject::GetOptionsList(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10feb800
 {
 	if (!m_strEmitterTypes.Length())
@@ -47,7 +47,7 @@ void TFXParticleEmitterObject::GetOptionsList(TOptionsList& aOptionsList) // FUN
 	aOptionsList.Opt_AddFlagBit("Surface", m_Flags, EMIT_SHELL, 0);
 	aOptionsList.Opt_AddMod("Initial Velocity", m_fVelocity, -1e38f, 1e38f, "%0.2f", 0);
 }
-
+// Exposes the emission limit, rate, shape and size to the editor, with help texts.
 void TFXParticleEmitterObject::GetEmitterOptionsList(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10febe70
 {
 	if (!m_strEmitterTypes.Length())
@@ -75,7 +75,7 @@ void TFXParticleEmitterObject::GetEmitterOptionsList(TOptionsList& aOptionsList)
 	aOptionsList.Opt_AddMod("Depth", m_Depth, -1e38f, 1e38f, "%0.2f", 0)->SetHelpText("The depth of the emitting volume (Z-Axis)");
 	aOptionsList.Opt_AddGroupPop("Emitter Size", 0);
 }
-
+// Exposes the switches for top, bottom, surface-only and normal-direction emission, with help texts.
 void TFXParticleEmitterObject::GetFlagOptionsList(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10fec540
 {
 	aOptionsList.Opt_AddFlagBit("Cap - Top", m_Flags, EMIT_TOP, 0)->SetHelpText("When enabled, the top half of the emitting volume will emit particles (shape-permitting).");
@@ -84,7 +84,7 @@ void TFXParticleEmitterObject::GetFlagOptionsList(TOptionsList& aOptionsList) //
 	aOptionsList.Opt_AddFlagBit("Normal - Flip", m_Flags, EMIT_NORMAL_INWARD, 0)->SetHelpText("When enabled, all particle starting directions are reversed.  This effectively causes particles to move in towards the emitter.");
 	aOptionsList.Opt_AddFlagBit("Surface", m_Flags, EMIT_SHELL, 0)->SetHelpText("When enabled, particles will only spawn on the surface of the emitting volume.");
 }
-
+// Exposes only the initial particle speed, with its help text.
 void TFXParticleEmitterObject::GetVelocityOptionsList(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10fec710
 {
 	aOptionsList.Opt_AddMod("Velocity", m_fVelocity, -1e38f, 1e38f, "%0.2f", 0)->SetHelpText("This is the speed at which a particle is emitted.  Once emitted, the velocity of an individual particle cannot be changed.  Seeing this means that Directly Control Velocity is disabled.");
@@ -154,7 +154,7 @@ void TFXParticleEmitterObject::Copy(TFXParticleEmitter* pSrcEmitter) // FUNCTION
 	}
 }
 
-
+// Picks a random point and direction for a box. In surface mode the two caps give points on the +Z side.
 void TFXParticleEmitterObject::GenerateBox() // FUNCTION: SHH 0x10feca00
 {
 	GetPoint() = TVector(0.0f, 0.0f, 0.0f);

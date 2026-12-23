@@ -22,7 +22,7 @@ static BOOL (WINAPI *pSymGetLineFromAddr64)(HANDLE, DWORD64, PDWORD, PIMAGEHLP_L
 static BOOL (WINAPI *pSymCleanup)(HANDLE);
 static DWORD (WINAPI *pSymSetOptions)(DWORD);
 static DWORD64 (WINAPI *pSymGetModuleBase64)(HANDLE, DWORD64);
-
+// Builds the search path for debug symbols from the program's path, the Windows folders and _NT_SYMBOL_PATH.
 char* BuildSymbolPath() // FUNCTION: SHH 0x10cb3d80
 {
 	unsigned int pos = 0;
@@ -64,7 +64,7 @@ char* BuildSymbolPath() // FUNCTION: SHH 0x10cb3d80
 	}
 	return s_szSymbolPath;
 }
-
+// Writes one line per address. Names stay unknown, and files may too: symbol and line data are not set up.
 void TStdMem_CallstackHelper::GetCallstackAsString(void** pAddresses, unsigned int nCallstackLevels, char* szBuffer, unsigned int nMaxLen) // FUNCTION: SHH 0x10cb3f10
 {
 	SYMBOL_INFO* pSymbol = 0;
@@ -108,7 +108,7 @@ void TStdMem_CallstackHelper::GetCallstackAsString(void** pAddresses, unsigned i
 		StrCat(szBuffer, szLine);
 	}
 }
-
+// Writes the call stack of the current thread as text, up to 15 levels after the nSkip innermost ones.
 void TStdMem_CallstackHelper::GetCurrentCallstackAsString(char* szBuffer, unsigned int nMaxLen, unsigned int nSkip) // FUNCTION: SHH 0x10cb4170
 {
 	void* pAddresses[15];
@@ -116,12 +116,12 @@ void TStdMem_CallstackHelper::GetCurrentCallstackAsString(char* szBuffer, unsign
 	SaveStackTrace(pAddresses, sizeof(pAddresses) / sizeof(*pAddresses), nSkip);
 	GetCallstackAsString(pAddresses, sizeof(pAddresses) / sizeof(*pAddresses), szBuffer, nMaxLen);
 }
-
+// Stores the return addresses of the current call stack, without the nSkip innermost levels.
 void TStdMem_CallstackHelper::GetCurrentCallstackAddresses(unsigned int* pAddresses, unsigned int nCallstackLevels, unsigned int nSkip) // FUNCTION: SHH 0x10cb41c0
 {
 	SaveStackTrace(reinterpret_cast<void**>(pAddresses), nCallstackLevels, nSkip);
 }
-
+// Does nothing.
 void WriteAddressData(void*, int, int, int, void**) // FUNCTION: SHH 0x10cb41f0
 {
 }
@@ -237,9 +237,9 @@ void WriteAddressData(void*, int, int, int, void**) // FUNCTION: SHH 0x10cb41f0
 
 
 
-
-
-
+// Stores the return addresses of the current thread's call stack in pAddresses, without the nSkip innermost
+// levels. Entries past the end of the stack are not changed. The first call loads dbghelp.dll and the debug
+// symbols; if that DLL is missing, nothing is ever stored.
 void TStdMem_CallstackHelper::SaveStackTrace(void** pAddresses, unsigned int nCallstackLevels, unsigned int nSkip) // FUNCTION: SHH 0x10cb4200 // ORIGINAL-ASM: original VLD inline __asm reading [ebp+4] and ebp (checked _ReturnAddress/_AddressOfReturnAddress and VC8 intrin.h under /Od /Ob1: no IA32 intrinsic emits mov [ebp-8],ebp; X360 uses StdMem_CallstackHelper_Xbox.cpp:92-101); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	if (!s_bInitializationAttempted)
@@ -329,10 +329,10 @@ void TStdMem_CallstackHelper::SaveStackTrace(void** pAddresses, unsigned int nCa
 
 
 
-
-
-
-
+// Writes the call stack stored directly behind a memory block's header to an open file, one line per level with
+// function, file and line number. Levels inside the memory allocation code itself (such as new.cpp and
+// dbgheap.c) are left out. __Mem_Allocate() stores no call stack there, so for its blocks this would read the
+// block's own contents.
 void TStdMem_CallstackHelper::WriteNodeStackTrace(void* hFile, TMemCategoryNode* pNode) // FUNCTION: SHH 0x10cb4600
 {
 	ASSERT(hFile);
@@ -388,12 +388,12 @@ void TStdMem_CallstackHelper::WriteNodeStackTrace(void* hFile, TMemCategoryNode*
 		WriteFile(hFile, szText, StrLen(szText), &writeCount, 0);
 	}
 }
-
+// Does nothing. The symbol library is loaded only when the first call stack is taken.
 TStdMem_CallstackHelper::TStdMem_CallstackHelper() // FUNCTION: SHH 0x10cb4990
 {
 
 }
-
+// Does nothing: the symbol library stays loaded until the program ends.
 TStdMem_CallstackHelper::~TStdMem_CallstackHelper() // FUNCTION: SHH 0x10cb49a0
 {
 }
@@ -450,7 +450,7 @@ TStdMem_CallstackHelper::~TStdMem_CallstackHelper() // FUNCTION: SHH 0x10cb49a0
 
 
 
-
+// Does nothing; the list of loaded modules is not logged in this build.
 void TStdMem_CallstackHelper::LogLoadedModules() // FUNCTION: SHH 0x10cb49b0
 {
 

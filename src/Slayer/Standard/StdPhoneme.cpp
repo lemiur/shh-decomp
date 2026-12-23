@@ -41,7 +41,7 @@ unsigned int TPhonemeData::GetFlags() // FUNCTION: SHH 0x10c9ac10
 	TPhonemeHeader* header = reinterpret_cast<TPhonemeHeader*>(this);
 	return header->m_flags;
 }
-
+// Returns the position just after the header, where the number of words is stored.
 void* TPhonemeData::GetDataStart() // FUNCTION: SHH 0x10c9ac30
 {
 	TPhonemeHeader* header = reinterpret_cast<TPhonemeHeader*>(this); // NOTE: The original leaves header unused.

@@ -23,7 +23,7 @@
 
 
 
-
+// Relevant while the AI has an order to move in its memory.
 void TAIGoalObeyMoveOrder::CalculateGoalRelevance() // FUNCTION: SHH 0x106880b0
 {
 
@@ -47,7 +47,7 @@ void TAIGoalObeyMoveOrder::CalculateGoalRelevance() // FUNCTION: SHH 0x106880b0
 
 
 
-
+// The goal is reached when the AI has reacted to the move order.
 void TAIGoalObeyMoveOrder::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x106881c0
 {
 	TAI* pAI = m_pAI;
@@ -60,7 +60,7 @@ void TAIGoalObeyMoveOrder::SetWSSatisfaction(TAIWorldState& worldState) // FUNCT
 
 
 
-
+// Drops the move order if no plan can be made to follow it.
 void TAIGoalObeyMoveOrder::HandleBuildPlanFailure() // FUNCTION: SHH 0x10688200
 {
 

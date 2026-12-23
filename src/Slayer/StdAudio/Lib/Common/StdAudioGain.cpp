@@ -19,7 +19,7 @@ const float DefaultVolumeMax = 0.0f;
 
 
 
-
+// Starts at 0 decibels, which leaves the sound unchanged, without random variation and not paused.
 StdAudio::StdAudioGain::StdAudioGain() // FUNCTION: SHH 0x10c3d030
 {
 
@@ -41,11 +41,11 @@ StdAudio::StdAudioGain::StdAudioGain() // FUNCTION: SHH 0x10c3d030
 	m_Type = SA_ITEM_GAIN;
 	m_Size = sizeof(StdAudioGain);
 }
-
+// Nothing to release here; the pause trimmer belongs to the gain's possessions.
 StdAudio::StdAudioGain::~StdAudioGain() // FUNCTION: SHH 0x10c3d140
 {
 }
-
+// Reads the control inputs and computes the gain at the start and end of this block. Ends a pause fade.
 StdAudio::SA_ERROR StdAudio::StdAudioGain::PollControlPatches() // FUNCTION: SHH 0x10c3d1b0
 {
 	m_fVolumeEnd = m_fVolume + m_fRandomVolMod;
@@ -72,8 +72,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioGain::PollControlPatches() // FUNCTION: SHH
 }
 
 
-
-
+// Looks up the buffers for the sound, the volume, its random variation and the pause fade, and registers as a
+// reader of the sound. Fails if there is no sound input.
 StdAudio::SA_ERROR StdAudio::StdAudioGain::Attach() // FUNCTION: SHH 0x10c3d3b0
 {
 	m_ppfInput = CacheInputPatch<StdAudioPatchFloat>("Input");
@@ -92,7 +92,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioGain::Attach() // FUNCTION: SHH 0x10c3d3b0
 
 
 
-
+// Stops being a reader of the sound input, forgets all buffers and detaches the gain.
 StdAudio::SA_ERROR StdAudio::StdAudioGain::Detach() // FUNCTION: SHH 0x10c3d4d0
 {
 	if (m_ppfInput)
@@ -105,7 +105,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioGain::Detach() // FUNCTION: SHH 0x10c3d4d0
 	return StdAudioPipe::Detach();
 
 }
-
+// Picks a random volume offset on start. On pause, fades out with a trimmer that is created if needed.
 StdAudio::SA_ERROR StdAudio::StdAudioGain::ProcessEvent(StdAudio::StdAudioEvent* pCurrentEvent) // FUNCTION: SHH 0x10c3d540
 {
 	switch (pCurrentEvent->m_EventType)
@@ -280,8 +280,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioGain::ProcessEvent(StdAudio::StdAudioEvent*
 
 
 
-
-
+// Works out how much the gain has to change per sample to get from its start to its end value in this block.
+// Needs as many input samples as there are output samples.
 unsigned int StdAudio::StdAudioGain::CalculateRequestedInputSamples(unsigned int nActualOutputSamples) // FUNCTION: SHH 0x10c3da20
 {
 	if (m_fVolumeStart != m_fVolumeEnd)
@@ -295,7 +295,7 @@ unsigned int StdAudio::StdAudioGain::CalculateRequestedInputSamples(unsigned int
 
 }
 
-
+// Adds the input to the output, with the gain sliding to its end value. Adds nothing if it starts at 0.
 void StdAudio::StdAudioGain::Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c3da90
 {
 	float fVolume = m_fVolumeStart;
@@ -333,8 +333,8 @@ void StdAudio::StdAudioGain::Render(unsigned int& nActualInputSamples, float*& p
 
 
 
-
-
+// Creates the buffers for the sound input and for the four control inputs: volume, its maximum and minimum
+// random offset, and pause. Returns an error if one of them can't be created.
 StdAudio::SA_ERROR StdAudio::StdAudioGain::CreatePatches() // FUNCTION: SHH 0x10c3dbf0
 {
 	SA_ERROR error = StdAudioPipe::CreatePatches();
@@ -363,8 +363,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioGain::CreatePatches() // FUNCTION: SHH 0x10
 
 
 
-
-
+// Creates the plugs for the sound and for the control inputs "Volume", "VolVarMax", "VolVarMin" and "Pause".
+// Returns an error if one of them can't be created.
 StdAudio::SA_ERROR StdAudio::StdAudioGain::CreatePlugs() // FUNCTION: SHH 0x10c3dd40
 {
 	SA_ERROR error = StdAudioPipe::CreatePlugs();
@@ -388,8 +388,8 @@ StdAudio::SA_ERROR StdAudio::StdAudioGain::CreatePlugs() // FUNCTION: SHH 0x10c3
 
 
 
-
-
+// Returns the volume or a limit of its random variation, in decibels, by plug name. Other names, "Pause" among
+// them, are left to the base class.
 float StdAudio::StdAudioGain::GetPlugControlVariable(StdAudio::StdAudioString sPlugName) const // FUNCTION: SHH 0x10c3de60
 {
 	if (sPlugName == "Volume")
@@ -402,8 +402,8 @@ float StdAudio::StdAudioGain::GetPlugControlVariable(StdAudio::StdAudioString sP
 }
 
 
-
-
+// Sets the volume or a limit of its random variation, in decibels, by plug name. A new variation is only used
+// the next time the sound starts. Other names go to the base class.
 void StdAudio::StdAudioGain::SetPlugControlVariable(StdAudio::StdAudioString sPlugName, float fValue) // FUNCTION: SHH 0x10c3df80
 {
 	if (sPlugName == "Volume")
@@ -417,7 +417,7 @@ void StdAudio::StdAudioGain::SetPlugControlVariable(StdAudio::StdAudioString sPl
 }
 
 
-
+// Reads or writes the settings of the base process, the volume and the limits of its random variation.
 void StdAudio::StdAudioGain::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c3e060 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	StdAudioProcess::XML_Serialize(f);
@@ -426,7 +426,7 @@ void StdAudio::StdAudioGain::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("VolVarMin", m_fVolumeMin);
 }
 
-
+// Reads or writes the volume and its random variation. Written text leaves out values of 0.
 void StdAudio::StdAudioGain::SerializeProperties(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c3e0c0 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	bool bReadOrBinary = f.XML_IsReading() || f.XML_IsBinary();
@@ -439,8 +439,8 @@ void StdAudio::StdAudioGain::SerializeProperties(TXMLPropertyFormatter& f) // FU
 }
 
 
-
-
+// Takes the volume and its lowest and highest random offset from the property data of a configuration file.
+// Returns the size of that data.
 long StdAudio::StdAudioGain::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c3e1e0
 {
 
@@ -450,7 +450,7 @@ long StdAudio::StdAudioGain::SetProperties(const char* pProperties) // FUNCTION:
 	m_fVolumeMax = pValues[2];
 	return 3 * sizeof(float);
 }
-
+// Stores the volume and its random variation as property data, with the byte order swapped if asked.
 long StdAudio::StdAudioGain::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c3e220
 {
 	float* pValues = reinterpret_cast<float*>(pProperties);

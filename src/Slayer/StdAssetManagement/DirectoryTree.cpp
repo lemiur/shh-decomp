@@ -28,7 +28,7 @@ struct TTreeFileListEntry
 TArray<TString> s_dNameTooLong;
 TArray<TString> s_dZeroByteFiles;
 TArray<TTreeFileListEntry> g_TreeFileList; // GLOBAL: SHH 0x11b7a328
-
+// Adds a file to the global file list, with '/' in its path and with its write time and size.
 void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // FUNCTION: SHH 0x10bdf010
 {
 	char drive[_MAX_DRIVE];
@@ -59,7 +59,7 @@ void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // FUNCTION: SH
 	fileItem.m_Size = pInfo->size;
 	g_TreeFileList.Add(fileItem);
 }
-
+// Calls pProcess for every file that matches the pattern, here and in subdirectories not starting with '.'.
 void ProcessDir(const char* pPath, const char* pExtension, void (*pProcess)(const char*, _finddata64i32_t*)) // FUNCTION: SHH 0x10bdf1c0
 {
 	char baseDir[_MAX_PATH];
@@ -104,13 +104,13 @@ void ProcessDir(const char* pPath, const char* pExtension, void (*pProcess)(cons
 		StdFile::FindClose(dirHandle);
 	}
 }
-
+// Rebuilds the global list of all files below path, which GetFilesInTreeFast() searches.
 void TDirectoryTree::CreateFileList(const char* path) // FUNCTION: SHH 0x10bdf400
 {
 	g_TreeFileList.Clear();
 	ProcessDir(path, "*.*", ProcessFile);
 }
-
+// Groups the listed files with this extension by directory. Files with a bad name or no content are set aside.
 void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const extension, TArray<Helpers::TPathFilePair>& outList, unsigned int type) // FUNCTION: SHH 0x10bdf430
 {
 	for (int i = 0; i < g_TreeFileList.Length(); ++i)
@@ -239,8 +239,8 @@ void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const e
 
 
 
-
-
+// Searches path and its subdirectories on disk for files with this extension, and adds them to outList by
+// directory. Names over the length limit are set aside, and so are empty files unless they are .txt files.
 void PackageSystem::TDirectoryTree::GetFilesInTree(const TString& path, const char* const extension, TArray<PackageSystem::Helpers::TPathFilePair>& outList, unsigned int type) // FUNCTION: SHH 0x10bdf830
 {
 	TArray<TRefFile*> dirList;
@@ -307,7 +307,7 @@ void PackageSystem::TDirectoryTree::GetFilesInTree(const TString& path, const ch
 
 
 
-
+// Reads the last write time of each listed file from disk.
 void PackageSystem::TDirectoryTree::GetTimestamps(TArray<PackageSystem::Helpers::TPathFilePair>& fileList) // FUNCTION: SHH 0x10bdfd90
 {
 	for (Helpers::TPathFilePair* pPath = fileList.Begin(); pPath != fileList.End(); ++pPath)
@@ -322,7 +322,7 @@ void PackageSystem::TDirectoryTree::GetTimestamps(TArray<PackageSystem::Helpers:
 	}
 }
 
-
+// Adds a directory with its parents. Shares parents only with the path added just before, so sort the paths.
 void PackageSystem::TDirectoryTree::AddDirectory(const TString& inDirectory) // FUNCTION: SHH 0x10bdfea0
 {
 	TPathStack stack = ToStack(inDirectory);
@@ -339,7 +339,7 @@ short PackageSystem::TDirectoryTree::FindDirectoryIndex(const TString& inDirecto
 		return pDir->m_SubDirIndex;
 	return TInvalidParent;
 }
-
+// Copies the directories into a new array that the caller owns and empties the list. False if there are none.
 bool PackageSystem::TDirectoryTree::BuildSubdirectoryArray(PackageSystem::TAssetTree::TSubdirectory*& outArray, int& outCount) // FUNCTION: SHH 0x10bdffc0 // Parent remapping and local instruction order differ.
 {
 	if (m_dSubDirectories.Length() > 0)
@@ -362,7 +362,7 @@ bool PackageSystem::TDirectoryTree::BuildSubdirectoryArray(PackageSystem::TAsset
 		outArray = 0;
 	return outArray != 0;
 }
-
+// Splits a path at each '/' into its directory names.
 const TArray<TString> PackageSystem::TDirectoryTree::ToStack(const TString& inDirectory) // FUNCTION: SHH 0x10be01f0
 {
 
@@ -378,7 +378,7 @@ const TArray<TString> PackageSystem::TDirectoryTree::ToStack(const TString& inDi
 	stack.Add(inDirectory.Right(inDirectory.Length() - begin));
 	return stack;
 }
-
+// Adds the part of a path that differs from the previous path. Returns the index of its last directory.
 short PackageSystem::TDirectoryTree::AddStack(const TArray<TString>& stack) // FUNCTION: SHH 0x10be0350
 {
 	short count = MatchCount(stack);
@@ -397,7 +397,7 @@ short PackageSystem::TDirectoryTree::AddStack(const TArray<TString>& stack) // F
 
 
 }
-
+// Returns how many leading directory names a path shares with the previously added path.
 short PackageSystem::TDirectoryTree::MatchCount(const TArray<TString>& stack) // FUNCTION: SHH 0x10be0400
 {
 

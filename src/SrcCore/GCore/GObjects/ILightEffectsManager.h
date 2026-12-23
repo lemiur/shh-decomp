@@ -104,7 +104,7 @@ struct TLightEffectInstance {
 	void GetColor(TRGB& color); // ilighteffectsmanager.cpp:282
 	void Event_Delete(); // ilighteffectsmanager.cpp:169
 }; // sizeof 0xE0
-
+// Blends from start to end: t = 0 gives start and t = 1 gives end. t is not clamped.
 inline void InterpColor(TRGB& out, const TRGB& start, const TRGB& end, const float& t) // FUNCTION: SHH 0x107c18b0
 {
 	const float r = start.r + (end.r - start.r) * t;

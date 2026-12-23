@@ -15,13 +15,13 @@
 
 
 
-
+// Starts as a player that loads its whole file into memory instead of streaming it.
 StdAudio::StdAudioSamplePlayer::StdAudioSamplePlayer() // FUNCTION: SHH 0x10c5cda0
 {
 	m_Size = sizeof(StdAudioSamplePlayer);
 	m_bIsStreaming = false;
 }
-
+// Nothing to release beyond the members.
 StdAudio::StdAudioSamplePlayer::~StdAudioSamplePlayer() // FUNCTION: SHH 0x10c5cde0
 {
 

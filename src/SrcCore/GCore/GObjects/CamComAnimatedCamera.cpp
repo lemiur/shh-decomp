@@ -18,26 +18,26 @@ TCamComAnimatedCameraState TCamComAnimatedCamera::sm_sharedState;
 TCamComAnimatedCamera::TCamComAnimatedCamera() : m_bTickThisComponenet(false) // FUNCTION: SHH 0x1046ffd0
 {
 }
-
+// Nothing to release beyond the members. The playing animation is shared and carries on.
 TCamComAnimatedCamera::~TCamComAnimatedCamera() // FUNCTION: SHH 0x10470000
 {
 }
-
+// Has no settings to read.
 void TCamComAnimatedCamera::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10470020
 {
 
 }
-
+// Marks the component as active. Nothing reads this flag.
 void TCamComAnimatedCamera::Trigger() // FUNCTION: SHH 0x10470030
 {
 	m_bTickThisComponenet = true;
 }
-
+// Marks the component as inactive. Nothing reads this flag.
 void TCamComAnimatedCamera::UnTrigger() // FUNCTION: SHH 0x10470050
 {
 	m_bTickThisComponenet = false;
 }
-
+// Computes the view of the running animated camera and tweens it in or out. Only modified.m_fov is changed.
 void TCamComAnimatedCamera::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10470070
 {
 
@@ -275,7 +275,7 @@ void TCamComAnimatedCamera::ModifyCameraData(TCamData& modified, TControlInput& 
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Starts an animated camera. It tweens on from the animated camera that is running, if there is one.
 void TCamComAnimatedCamera::Play(const TCameraPlaying& newCam) // FUNCTION: SHH 0x10470950
 {
 
@@ -299,7 +299,7 @@ void TCamComAnimatedCamera::Play(const TCameraPlaying& newCam) // FUNCTION: SHH 
 	sm_sharedState.m_animElapsed = 0.0f;
 	GotoState(STATE_TWEENIN);
 }
-
+// Ends the animated camera at once, or starts its tween-out and leaves it marked as running.
 void TCamComAnimatedCamera::Stop(bool bTweenOut) // FUNCTION: SHH 0x10470a20
 {
 	sm_sharedState.m_bLooping = false;
@@ -317,14 +317,14 @@ void TCamComAnimatedCamera::Stop(bool bTweenOut) // FUNCTION: SHH 0x10470a20
 		sm_sharedState.m_tweenFromAnimCamMat = sm_sharedState.m_animatedCameraMatrix;
 	}
 }
-
+// Does nothing. The state only appears in the debug text and always stays "IDLE".
 void TCamComAnimatedCamera::GotoState(eCamComAnimatedCameraState newState) // FUNCTION: SHH 0x10470ab0
 {
 }
 
-
-
-
+// Computes the world transform and the field of view of a camera animation, placed relative to a character and
+// scaled with it. p_time receives the time that was used: timeOverride or, if that is -1, the time of the
+// character's current animation.
 void TCamComAnimatedCamera::DoGetCameraModMatrix(float elapsed, TMatrix4& newMat, float& fov, float& p_time, ICharacter* pCharacter, int p_camAnim, int forcePath, float timeOverride) // FUNCTION: SHH 0x10470ac0
 {
 	if (timeOverride != -1.0)
@@ -365,7 +365,7 @@ void TCamComAnimatedCamera::DoGetCameraModMatrix(float elapsed, TMatrix4& newMat
 
 }
 
-
+// Adds the component's state to the debug text and draws the path of the running animation in green.
 void TCamComAnimatedCamera::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10470cd0
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << ANIMATED CAMERA >>"));
@@ -415,7 +415,7 @@ void TCamComAnimatedCamera::GetDebugStrings(TArray<TColorString>& dStrings) // F
 
 
 }
-
+// Returns true while an animated camera runs or the navigation camera still takes over from one.
 bool TCamComAnimatedCamera::AnimatedCameraPlaying(bool bCallFromCameraManager) // FUNCTION: SHH 0x104712c0
 {
 	return sm_sharedState.m_cameraPlaying.m_isRunning || sm_sharedState.m_bKeepHackingTillThisWorks;
@@ -431,7 +431,7 @@ bool TCamComAnimatedCamera::AnimatedCameraPlaying(bool bCallFromCameraManager) /
 
 }
 
-
+// Ends the animated camera when the character it belongs to starts another animation in slot 0.
 void TCamComAnimatedCamera::AnimatedCamera_ExecuteTransition(int slot, ICharacter* pCharacter) // FUNCTION: SHH 0x10471300
 {
 	if (slot == 0 && sm_sharedState.m_cameraPlaying.m_isRunning && pCharacter == sm_sharedState.m_cameraPlaying.GetCharacterYouAreRelativeTo())

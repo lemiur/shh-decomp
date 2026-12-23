@@ -14,8 +14,8 @@
 
 
 
-
-
+// Places a chunk at a character's bone, with the bone's rotation. Leaves the chunk alone if the bone doesn't
+// exist.
 void ChunkSystem::THelpers::AlignChunkToBone(ChunkSystem::TChunk* chunk, ICharacter* pCharacter, const TIDString& boneName) // FUNCTION: SHH 0x1050cfb0
 {
 	short boneIndex = -1;

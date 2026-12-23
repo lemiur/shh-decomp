@@ -4,7 +4,7 @@
 #include "StdMathBound.h"
 #include "StdAssert.h"
 #include "StdMem_Track.h"
-
+// Gives access to the bits of a float.
 union FloatInt
 {
 	float f;
@@ -25,8 +25,8 @@ enum { NUM_QUADS_PER_NODE = 5000 };
 
 
 
-
-
+// Returns the number of corners of a polygon, which is hidden in the lowest three bits of the x, y and z of its
+// first vertex. Despite its name it doesn't count faces.
 inline unsigned int extractNumFaces(TVectorP* v) // FUNCTION: SHH 0x10092cd0
 {
 	FloatInt fi;
@@ -41,7 +41,7 @@ inline unsigned int extractNumFaces(TVectorP* v) // FUNCTION: SHH 0x10092cd0
 	ASSERT((ret > 2) && (ret<17));
 	return ret;
 }
-
+// A node of a quadtree over polygons. Leaves hold polygon indices, the other nodes up to four children.
 struct TQuadTree
 {
 	enum
@@ -81,7 +81,7 @@ struct TQuadTree
 	static TQuadTree* CreateFromList(TVectorP* pos, unsigned int numVerts, unsigned int numFaces, unsigned int numLevel);
 	static void GetQuadCenter(TVector* pos, TVector& center);
 };
-
+// Starts as a root node without children or polygons.
 inline TQuadTree::TQuadTree() // FUNCTION: SHH 0x10093d70
 {
 	m_Flags = 0;
@@ -93,7 +93,7 @@ inline TQuadTree::TQuadTree() // FUNCTION: SHH 0x10093d70
 
 
 }
-
+// Frees the polygon data, unless the node doesn't own it. Children must be deleted with ClearNode() first.
 inline TQuadTree::~TQuadTree() // FUNCTION: SHH 0x10092d60
 {
 	if (!(m_Flags & e_DoNotDelete) && m_DataPointer)
@@ -102,7 +102,7 @@ inline TQuadTree::~TQuadTree() // FUNCTION: SHH 0x10092d60
 		m_DataPointer = 0;
 	}
 }
-
+// Deletes all nodes below this one, but keeps the node itself and its polygon data.
 inline void TQuadTree::ClearNode() // FUNCTION: SHH 0x10093e10
 {
 	for (unsigned int i = 0; i < sizeof(m_Nodes) / sizeof(*m_Nodes); ++i)
@@ -115,7 +115,7 @@ inline void TQuadTree::ClearNode() // FUNCTION: SHH 0x10093e10
 		}
 	}
 }
-
+// Splits the node in four until there are max_level levels. Below 2 it never ends. Returns the leaf count.
 inline int TQuadTree::CreateNode(int level, int max_level) // FUNCTION: SHH 0x10093e90
 {
 	TBoundBox boxes[4];
@@ -143,7 +143,7 @@ inline int TQuadTree::CreateNode(int level, int max_level) // FUNCTION: SHH 0x10
 	}
 	return count;
 }
-
+// Deletes all branches without polygons. CalculateNodesPolys() must have counted them before.
 inline void TQuadTree::RemoveEmptyNodes(TQuadTree* node) // FUNCTION: SHH 0x10094130
 {
 	if (node)
@@ -164,7 +164,7 @@ inline void TQuadTree::RemoveEmptyNodes(TQuadTree* node) // FUNCTION: SHH 0x1009
 		}
 	}
 }
-
+// Adds up the polygon counts of the leaves in all the nodes above them.
 inline void TQuadTree::CalculateNodesPolys(TQuadTree* node) // FUNCTION: SHH 0x10092d90
 {
 	unsigned int nPolys = 0;
@@ -182,7 +182,7 @@ inline void TQuadTree::CalculateNodesPolys(TQuadTree* node) // FUNCTION: SHH 0x1
 		node->m_Polys = nPolys;
 	}
 }
-
+// Grows the leaf boxes to hold their whole polygons, then fits the boxes above and all spheres to them.
 inline void TQuadTree::RecalculateNodesBBox(TQuadTree* node) // FUNCTION: SHH 0x100941c0
 {
 	unsigned int count = 0;

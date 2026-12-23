@@ -42,8 +42,8 @@
 
 
 
-
-
+// Reads a script variable of type int. The overloads below do the same for bool, float and string variables.
+// All return false if the variable is unknown or has another type.
 bool scripting::TScriptCharacter::GetVariable(const TIDString& varName, int& nValue) // FUNCTION: SHH 0x105b7820
 {
 	return GetVariable(varName, VARTYPE_Int, &nValue);
@@ -76,7 +76,7 @@ bool scripting::TScriptCharacter::SetVariable(const TIDString& varName, const TS
 {
 	return SetVariable(varName, VARTYPE_String, &sValue);
 }
-
+// Reads a global variable or this character's own copy. An unknown name or a wrong type gives a warning.
 bool scripting::TScriptCharacter::GetVariable(const TIDString& varName, int eVarType, void* pDest) // FUNCTION: SHH 0x105b7920
 {
 	unsigned int id = m_owner->GetID();
@@ -118,7 +118,7 @@ bool scripting::TScriptCharacter::GetVariable(const TIDString& varName, int eVar
 	Warning(WARNING_Scripting, TString("GetVariable() failed. Unable to locate variable \"%s\".", varName.ToCharPtr()));
 	return false;
 }
-
+// Sets a global variable or this character's own copy. An unknown name or a wrong type gives a warning.
 bool scripting::TScriptCharacter::SetVariable(const TIDString& varName, int eVarType, const void* pSrc) // FUNCTION: SHH 0x105b7db0
 {
 	unsigned int id = m_owner->GetID();
@@ -160,18 +160,18 @@ bool scripting::TScriptCharacter::SetVariable(const TIDString& varName, int eVar
 }
 
 
-
-
+// Registers a script for a variable with the variable system. Each variable has one script, so a new one
+// replaces the old.
 void scripting::TScriptCharacter::VariableListen(const TIDString& varName, const TIDString& scriptName) // FUNCTION: SHH 0x105b80a0
 {
 	TVariableSystem::GetInstance()->RegisterVariableScript(varName, scriptName);
 }
-
+// Returns the time step of the current script update in seconds.
 float scripting::TScriptCharacter::GetElapsed() // FUNCTION: SHH 0x105b80d0
 {
 	return ScriptTimer::GetElapsed();
 }
-
+// Outputs the direction to an object's chest. Leaves it unchanged if the object does not exist.
 void scripting::TScriptCharacter::GetFacingToTarget(int id, TVector* pDir) // FUNCTION: SHH 0x105b80f0
 {
 	TVector vTargetPos;
@@ -183,7 +183,7 @@ void scripting::TScriptCharacter::GetFacingToTarget(int id, TVector* pDir) // FU
 		*pDir = (vTargetPos - vMyPos).Normal();
 	}
 }
-
+// Returns true if the character is at least partly inside the view of the game camera.
 bool scripting::TScriptCharacter::IsCharacterInFrustum(int id) // FUNCTION: SHH 0x105b81b0
 {
 	ICameraControlManager* pCamManager = rtti_cast<ICameraControlManager>(TGO::GetCamera());
@@ -214,17 +214,17 @@ bool scripting::TScriptCharacter::IsCharacterInFrustum(int id) // FUNCTION: SHH 
 
 
 
-
+// Returns true if the character has a trigger sequence assigned to it.
 bool scripting::TScriptCharacter::HasTriggerSequence() // FUNCTION: SHH 0x105b8290
 {
 	return m_owner->GetTriggerSequence() != 0;
 }
-
+// Returns true if god mode is switched on.
 bool scripting::TScriptCharacter::Player_InGodMode() // FUNCTION: SHH 0x105b82c0
 {
 	return TGO::GodMode();
 }
-
+// Returns the object ID of the player, or -1 if there is no player.
 int scripting::TScriptCharacter::GetPlayerID() // FUNCTION: SHH 0x105b82d0
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -234,7 +234,7 @@ int scripting::TScriptCharacter::GetPlayerID() // FUNCTION: SHH 0x105b82d0
 }
 
 
-
+// Returns the ID of the object the character's AI is targeting, or -1 if the character has no AI.
 int scripting::TScriptCharacter::GetTargetID() // FUNCTION: SHH 0x105b8300
 {
 	ICharacter* pCharacter = m_owner;
@@ -244,12 +244,12 @@ int scripting::TScriptCharacter::GetTargetID() // FUNCTION: SHH 0x105b8300
 	return -1;
 }
 
-
+// Returns the character's object ID.
 int scripting::TScriptCharacter::GetID() // FUNCTION: SHH 0x105b8360
 {
 	return m_owner->GetID();
 }
-
+// Returns true if the character is touching an info bound of this type, and outputs the bound's details.
 bool scripting::TScriptCharacter::IsInInfoBound(int type, TVector* pvGrabBoundFacing, int* pInfoBoundID, TString* pInfoBoundName) // FUNCTION: SHH 0x105b8390
 {
 	return IInfoBound::IsInInfoBound(m_owner, type, pvGrabBoundFacing, pInfoBoundID, pInfoBoundName);
@@ -257,8 +257,8 @@ bool scripting::TScriptCharacter::IsInInfoBound(int type, TVector* pvGrabBoundFa
 
 
 
-
-
+// Returns true if another character is touching an info bound of this type, and outputs the bound's facing, ID
+// and name.
 bool scripting::TScriptCharacter::TargetInInfoBound(int target, int type, TVector* pvGrabBoundFacing, int* pInfoBoundID, TString* pInfoBoundName) // FUNCTION: SHH 0x105b83c0
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(target, false));
@@ -269,7 +269,7 @@ bool scripting::TScriptCharacter::TargetInInfoBound(int target, int type, TVecto
 
 
 
-
+// Returns true if the current map has this name. Always false in the editor.
 bool scripting::TScriptCharacter::IsMap(const char* name) // FUNCTION: SHH 0x105b8410
 {
 	if (TGO::RunningEditor())
@@ -281,12 +281,12 @@ bool scripting::TScriptCharacter::IsMap(const char* name) // FUNCTION: SHH 0x105
 		return true;
 	return false;
 }
-
+// Returns true if the character has an input stream and is not controlled by its AI.
 bool scripting::TScriptCharacter::Player_Controlled() // FUNCTION: SHH 0x105b84c0
 {
 	return m_owner->inputId >= 0 && !m_owner->IsAIControlled();
 }
-
+// Returns the target to lock on to, or 0. With indexNext, each call by the player gives another one.
 int scripting::TScriptCharacter::GetStalkTarget(bool indexNext) // FUNCTION: SHH 0x105b8510
 {
 	static TArray<int> s_dPreviousSelections;
@@ -390,7 +390,7 @@ int scripting::TScriptCharacter::GetStalkTarget(bool indexNext) // FUNCTION: SHH
 
 
 
-
+// Returns true if time has passed for the character in its latest tick, and optionally outputs that time.
 bool scripting::TScriptCharacter::IsFirstTickPass(float* pTotalTimeElapsed) // FUNCTION: SHH 0x105b8930
 {
 	if (pTotalTimeElapsed)
@@ -407,15 +407,15 @@ bool scripting::TScriptCharacter::IsFirstTickPass(float* pTotalTimeElapsed) // F
 
 
 
-
-
+// Triggers or untriggers all objects in one of the character's five script trigger lists. Any other index is
+// ignored.
 void scripting::TScriptCharacter::SendTriggerEvent(int index, bool untrigger) // FUNCTION: SHH 0x105b8990
 {
 	m_owner->SendTriggerEvent(index, untrigger);
 }
 
 
-
+// Returns a random whole number from min to max, both included.
 int scripting::TScriptCharacter::giRandom(int min, int max) // FUNCTION: SHH 0x105b89c0
 {
 
@@ -429,12 +429,12 @@ int scripting::TScriptCharacter::giRandom(int min, int max) // FUNCTION: SHH 0x1
 
 	return randomSlong;
 }
-
+// Returns the next raw number of the C random generator.
 int scripting::TScriptCharacter::giRawRandom() // FUNCTION: SHH 0x105b8a30
 {
 	return rand();
 }
-
+// Changes the speed of the game: ramps to timeScale, holds it and ramps back. Times are in ticks.
 void scripting::TScriptCharacter::SetGameSpeed(float timeScale, int rampUpTicks, int holdTicks, int rampDownTicks) // FUNCTION: SHH 0x105b8a50
 {
 	if (ScriptFunc_GetStreamMode())
@@ -443,8 +443,8 @@ void scripting::TScriptCharacter::SetGameSpeed(float timeScale, int rampUpTicks,
 }
 
 
-
-
+// Returns the index of the bone that attackers aim at, for the given character, or for this one if the ID is
+// negative.
 int scripting::TScriptCharacter::GetTargetingBoneIndex(int targetID) // FUNCTION: SHH 0x105b8a90
 {
 	ASSERTMSG(targetID, "Trying to get a bone index for an invalid target.");
@@ -465,7 +465,7 @@ int scripting::TScriptCharacter::GetTargetingBoneIndex(int targetID) // FUNCTION
 	return pTarget->GetTargetingBoneIndex();
 }
 
-
+// Sets by index the bone that attackers aim at, for a character or, with a negative ID, for this one.
 bool scripting::TScriptCharacter::SetTargetingBone(int BoneIndex, int targetID) // FUNCTION: SHH 0x105b8c20
 {
 	ASSERTMSG(targetID, "Trying to set the targeting bone for an invalid target!");
@@ -485,7 +485,7 @@ bool scripting::TScriptCharacter::SetTargetingBone(int BoneIndex, int targetID) 
 
 	return pTarget->SetTargetingBone(BoneIndex);
 }
-
+// Sets by name the bone that attackers aim at. Returns false and changes nothing if it does not exist.
 bool scripting::TScriptCharacter::SetTargetingBone(const char* name, int targetID) // FUNCTION: SHH 0x105b8d30
 {
 	ASSERTMSG(targetID, "Trying to set the targeting bone for an invalid target!");
@@ -505,7 +505,7 @@ bool scripting::TScriptCharacter::SetTargetingBone(const char* name, int targetI
 
 	return pTarget->SetTargetingBone(name);
 }
-
+// Restores the targeting bone from the character's bone info, for this character if the ID is negative.
 void scripting::TScriptCharacter::ResetTargetingBone(int targetID) // FUNCTION: SHH 0x105b8e40
 {
 	ASSERTMSG(targetID, "Trying to reset the targeting bone for an invalid target!");
@@ -525,7 +525,7 @@ void scripting::TScriptCharacter::ResetTargetingBone(int targetID) // FUNCTION: 
 
 	pTarget->ResetTargetingBone();
 }
-
+// Looks up a bone by name on the given character, or on this one if the ID is negative. It has to exist.
 int scripting::TScriptCharacter::GetBoneIndex(const char* name, int targetID) // FUNCTION: SHH 0x105b8f50
 {
 	ASSERTMSG(targetID, "Trying to get a bone index for an invalid target.");
@@ -556,13 +556,13 @@ bool scripting::TScriptCharacter::SetLabel(const char* label) // FUNCTION: SHH 0
 }
 
 
-
+// Removes the debug label that SetLabel() gave the character. Always returns true.
 bool scripting::TScriptCharacter::ClearLabel() // FUNCTION: SHH 0x105b9220
 {
 	m_scriptData->pState->m_label = TString("");
 	return true;
 }
-
+// Returns true if an object with this ID exists.
 bool scripting::TScriptCharacter::ObjectValid(int id) // FUNCTION: SHH 0x105b9290
 {
 	if (TGO::GetObject(id, false))
@@ -571,23 +571,23 @@ bool scripting::TScriptCharacter::ObjectValid(int id) // FUNCTION: SHH 0x105b929
 		return false;
 }
 
-
+// Sends a script message to the camera manager, unless the character is controlled by its AI.
 void scripting::TScriptCharacter::SendMessageToCamera(int MessageId, TScriptMessage* pMessage) // FUNCTION: SHH 0x105b92c0
 {
 	if (!AI_Controlled())
 		TGO::GetCameraManager()->ReceiveMessage(MessageId, pMessage);
 }
-
+// Sends a script message to the camera manager. Works for AI-controlled characters as well.
 void scripting::TScriptCharacter::SendMessageFromEnemyToCamera(int MessageId, TScriptMessage* pMessage) // FUNCTION: SHH 0x105b92f0
 {
 	TGO::GetCameraManager()->ReceiveMessage(MessageId, pMessage);
 }
-
+// Resets the game camera over the given time.
 void scripting::TScriptCharacter::ResetCamera(float resetTime) // FUNCTION: SHH 0x105b9320
 {
 	TGO::ResetCamera(resetTime);
 }
-
+// Returns true if the named default camera is active. Always false for an AI-controlled character.
 bool scripting::TScriptCharacter::IsCameraActive(const char* CameraName) // FUNCTION: SHH 0x105b9340
 {
 	if (AI_Controlled())
@@ -597,38 +597,38 @@ bool scripting::TScriptCharacter::IsCameraActive(const char* CameraName) // FUNC
 
 	return TGO::GetCameraManager()->IsDefaultCameraActive(CameraName);
 }
-
+// Switches to a named default camera. Ignored for AI-controlled characters.
 void scripting::TScriptCharacter::TriggerCamera(const char* CameraName, bool bUntriggerAllOthers, bool bSmoothTransition) // FUNCTION: SHH 0x105b9370
 {
 	if (!AI_Controlled())
 		TGO::GetCameraManager()->TriggerDefaultCamera(CameraName, bUntriggerAllOthers, bSmoothTransition);
 }
 
-
+// Switches a named default camera off. Ignored for AI-controlled characters.
 void scripting::TScriptCharacter::UnTriggerCamera(const char* CameraName) // FUNCTION: SHH 0x105b93b0
 {
 	if (!AI_Controlled())
 		TGO::GetCameraManager()->UnTriggerDefaultCamera(CameraName);
 }
-
+// Switches to a named default camera and remembers the active one. Ignored for AI-controlled characters.
 void scripting::TScriptCharacter::PushCamera(const char* CameraName) // FUNCTION: SHH 0x105b93e0
 {
 	if (!AI_Controlled())
 		TGO::GetCameraManager()->PushDefaultCamera(CameraName);
 }
-
+// Goes back from the camera set by PushCamera(). Ignored for AI-controlled characters.
 void scripting::TScriptCharacter::PopCamera() // FUNCTION: SHH 0x105b9410
 {
 	if (!AI_Controlled())
 		TGO::GetCameraManager()->PopDefaultCamera();
 }
-
+// Returns true if the primary camera has the priority of cameras placed by level designers.
 bool scripting::TScriptCharacter::IsLDCamera() // FUNCTION: SHH 0x105b9440
 {
 	ASSERT(TGO::Interface_MasterCamera() && TGO::Interface_MasterCamera()->GetPrimaryCamera());
 	return TGO::Interface_MasterCamera()->GetPrimaryCamera()->GetPriority() == CAM_PRIO_LD;
 }
-
+// Returns true if the camera is locked, by the game or for debugging.
 bool scripting::TScriptCharacter::IsCameraLocked() // FUNCTION: SHH 0x105b94c0
 {
 	ASSERT(TGO::Interface_MasterCamera());
@@ -639,7 +639,7 @@ bool scripting::TScriptCharacter::IsCameraLocked() // FUNCTION: SHH 0x105b94c0
 
 
 }
-
+// Locks the camera in place or releases it.
 void scripting::TScriptCharacter::SetCameraLocked(bool bCameraLocked) // FUNCTION: SHH 0x105b9550 ?SetCameraLocked@TScriptCharacter@scripting@@QAEX_N@Z
 {
 	ASSERT(TGO::Interface_MasterCamera());
@@ -648,7 +648,7 @@ void scripting::TScriptCharacter::SetCameraLocked(bool bCameraLocked) // FUNCTIO
 
 
 
-
+// Always returns false.
 bool scripting::TScriptCharacter::InThreat() // FUNCTION: SHH 0x105b95a0
 {
 	return false;
@@ -661,7 +661,7 @@ bool scripting::TScriptCharacter::InThreat() // FUNCTION: SHH 0x105b95a0
 
 
 
-
+// Returns the seconds that have passed since the AI last saw its target.
 float scripting::TScriptCharacter::TimeSinceLostEnemy() // FUNCTION: SHH 0x105b95b0 ?TimeSinceLostEnemy@TScriptCharacter@scripting@@QAEMXZ
 {
 	TAI* unk2 = m_owner->GetAI(); TAIBrain* unk1 = unk2->GetBrain();
@@ -676,7 +676,7 @@ void scripting::TScriptCharacter::SendMessageToCharacter(TScriptMessage* pMessag
 
 	pCharacter->Event_ReceivedMessage_Script(pMessage);
 }
-
+// Sends a script message to the physics controller that moves the character, if there is one.
 void scripting::TScriptCharacter::SendMessageToPhysics(TScriptMessage* pMessage) // FUNCTION: SHH 0x105b9660
 {
 
@@ -687,7 +687,7 @@ void scripting::TScriptCharacter::SendMessageToPhysics(TScriptMessage* pMessage)
 
 	pCharacter->m_pPhysicsControl->Event_ReceivedMessage_Script(pMessage);
 }
-
+// Sets the health to 0 and lets the character die after the given number of ticks, unless it is invincible.
 void scripting::TScriptCharacter::Death_Begin(int delayTicks) // FUNCTION: SHH 0x105b96b0
 {
 
@@ -701,59 +701,59 @@ void scripting::TScriptCharacter::Death_Begin(int delayTicks) // FUNCTION: SHH 0
 
 	m_owner->DeathBegin(TTickTime::TicksToTime(delayTicks));
 }
-
+// Returns the character's object ID. Same as GetID().
 int scripting::TScriptCharacter::Self() // FUNCTION: SHH 0x105b9740
 {
 	return m_owner->GetID();
 }
-
+// Sets a script to run when this sequence hits an enemy, or only the given one if a target is passed.
 void scripting::TScriptCharacter::ScriptOnHit(const TIDString& pString, int optionalTarget) // FUNCTION: SHH 0x105b9770
 {
 	m_owner->m_hitScriptExecute = pString;
 	m_owner->m_hitScriptTarget = optionalTarget;
 }
 
-
+// Plays the timed events of another sequence in a slot, with those of the current animation.
 void scripting::TScriptCharacter::CharEventManager_OverrideSequence(const char* sequenceName, int slot) // FUNCTION: SHH 0x105b97b0
 {
 	for (int i = 0; i < m_owner->m_eventManagers.Length(); i++)
 		m_owner->m_eventManagers[i]->EnterSequence(sequenceName, m_owner->pState->GetCurrentSequence()->GetAnimName(), slot);
 }
-
+// Plays the timed events of another animation in a slot, with those of the current sequence.
 void scripting::TScriptCharacter::CharEventManager_OverrideAnimation(const char* animName, int slot) // FUNCTION: SHH 0x105b9840
 {
 	for (int i = 0; i < m_owner->m_eventManagers.Length(); i++)
 		m_owner->m_eventManagers[i]->EnterSequence(m_owner->pState->GetCurrentSequence()->GetName(), animName, slot);
 }
-
+// Plays the timed events of the given sequence and animation in a slot instead of the current ones.
 void scripting::TScriptCharacter::CharEventManager_OverrideSequenceAndAnimation(const char* sequenceName, const char* animName, int slot) // FUNCTION: SHH 0x105b98d0
 {
 	for (int i = 0; i < m_owner->m_eventManagers.Length(); i++)
 		m_owner->m_eventManagers[i]->EnterSequence(sequenceName, animName, slot);
 }
 
-
+// Draws a debug sphere in the world.
 void scripting::TScriptCharacter::ScriptDebug_Sphere(const TVector& vPos, float fRadius, const TRGBA& rgbColor) // FUNCTION: SHH 0x105b9940
 {
 	TRnd3DPrim::Sphere(vPos, fRadius, rgbColor, 6, 6, false, false, -1);
 }
 
 
-
+// Draws a debug tube between two points in the world.
 void scripting::TScriptCharacter::ScriptDebug_Tube(const TVector& vFrom, const TVector& vTo, float fRadius, const TRGBA& rgbColor) // FUNCTION: SHH 0x105b9970
 {
 	TRnd3DPrim::Tube(vFrom, vTo, fRadius, rgbColor, false, -1);
 }
 
 
-
+// Draws a debug line between two points in the world.
 void scripting::TScriptCharacter::ScriptDebug_Line(const TVector& vFrom, const TVector& vTo, float fRadius, const TRGBA& rgbColor) // FUNCTION: SHH 0x105b99a0
 {
 	TRnd3DPrim::Line(vFrom, vTo, fRadius, rgbColor, false, -1);
 }
 
 
-
+// Draws a debug line with a sphere at each end. The spheres have twice the line's radius.
 void scripting::TScriptCharacter::ScriptDebug_Barbell(const TVector& vFrom, const TVector& vTo, float fRadius, const TRGBA& rgbFrom, const TRGBA& rgbTo, const TRGBA& rgbLine) // FUNCTION: SHH 0x105b99d0
 {
 	float fSphereRadius = fRadius * 2.0;
@@ -764,7 +764,7 @@ void scripting::TScriptCharacter::ScriptDebug_Barbell(const TVector& vFrom, cons
 
 
 
-
+// Sets whether the character can reload without using up ammunition.
 void scripting::TScriptCharacter::SetUnlimitedAmmo(bool unlimited) // FUNCTION: SHH 0x105b9a60
 {
 	if (m_owner)
@@ -774,7 +774,7 @@ void scripting::TScriptCharacter::SetUnlimitedAmmo(bool unlimited) // FUNCTION: 
 }
 
 
-
+// Sets the character's current and maximum stun points.
 void scripting::TScriptCharacter::Stun_Setup(float fCurStun, float fMaxStun) // FUNCTION: SHH 0x105b9a90
 {
 	if (m_owner)
@@ -787,7 +787,7 @@ void scripting::TScriptCharacter::Stun_Change(float amount) // FUNCTION: SHH 0x1
 	if (m_owner)
 		m_owner->Stun_Change(amount);
 }
-
+// Changes the stun points of the given character, or else of the grapple partner or current target.
 void scripting::TScriptCharacter::Stun_ChangeTarget(float amount, int optionalTargetID) // FUNCTION: SHH 0x105b9b10
 {
 	ICharacter* pTarget = NULL;
@@ -811,7 +811,7 @@ void scripting::TScriptCharacter::Stun_ChangeTarget(float amount, int optionalTa
 	if (pTarget)
 		pTarget->Stun_Change(amount);
 }
-
+// Returns the character's current stun points.
 float scripting::TScriptCharacter::Stun_GetCurrent() // FUNCTION: SHH 0x105b9bb0
 {
 	if (m_owner)
@@ -838,7 +838,7 @@ float scripting::TScriptCharacter::Stun_GetTargetCurrent() // FUNCTION: SHH 0x10
 }
 
 
-
+// Returns the current stun points as a fraction of the maximum, from 0 to 1, despite the name.
 float scripting::TScriptCharacter::Stun_GetPercent() // FUNCTION: SHH 0x105b9c70
 {
 	if (m_owner)

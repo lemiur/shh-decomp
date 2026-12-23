@@ -6,7 +6,7 @@ INSTANCE_IMPLEMENT(IStreamBucket, IEntity) // FUNCTION: SHH 0x102b6c10 // FUNCTI
 
 
 
-
+// Starts without an index or size. The size, in megabytes, is set in the editor.
 IStreamBucket::IStreamBucket() // FUNCTION: SHH 0x102b6c90
 {
 	m_index = -1;
@@ -15,13 +15,13 @@ IStreamBucket::IStreamBucket() // FUNCTION: SHH 0x102b6c90
 }
 
 
-
+// Nothing to release beyond the members.
 IStreamBucket::~IStreamBucket() // FUNCTION: SHH 0x102b6ce0
 {
 }
 
 
-
+// Only notes that the bucket has been triggered; nothing is loaded.
 void IStreamBucket::Trigger() // FUNCTION: SHH 0x102b6d00
 {
 	Parent::Trigger();
@@ -30,7 +30,7 @@ void IStreamBucket::Trigger() // FUNCTION: SHH 0x102b6d00
 }
 
 
-
+// Exposes the bucket's size in megabytes, and stores its index.
 void IStreamBucket::Prop_Serialize() // FUNCTION: SHH 0x102b6d20
 {
 	Parent::Prop_Serialize();
@@ -41,7 +41,7 @@ void IStreamBucket::Prop_Serialize() // FUNCTION: SHH 0x102b6d20
 
 
 
-
+// Draws the bucket's icon in the editor.
 void IStreamBucket::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x102b6da0
 {
 	dList.Add(new TInstRenderDataSprite("StreamBucket", 32.0f));
