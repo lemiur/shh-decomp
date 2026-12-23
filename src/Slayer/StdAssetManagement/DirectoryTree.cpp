@@ -11,11 +11,55 @@
 #include "StdFileName.h"
 using namespace PackageSystem;
 
+// Compiler-generated in this object:
 
+namespace PackageSystem
+{
+// Member names for this PC-only entry are descriptive.
+struct TTreeFileListEntry
+{
+	TString m_Path;
+	TString m_Filename;
+	unsigned int m_Timestamp;
+	TString m_Extension;
+	unsigned int m_Size;
+};
 
+TArray<TString> s_dNameTooLong;
+TArray<TString> s_dZeroByteFiles;
+TArray<TTreeFileListEntry> g_TreeFileList; // GLOBAL: SHH 0x11b7a328
 
-// FUNCTION: SHH 0x10be3ac0 ??$swap@UTSubDirPair@TDirectoryTree@PackageSystem@@@std@@YAXAAUTSubDirPair@TDirectoryTree@PackageSystem@@0@Z
-namespace PackageSystem {
+void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // FUNCTION: SHH 0x10bdf010
+{
+	char drive[_MAX_DRIVE];
+	char dir[_MAX_DIR];
+	char fname[_MAX_FNAME];
+	char ext[_MAX_EXT];
+	_splitpath(pFilename, drive, dir, fname, ext);
+
+	char* cur = dir;
+	while (*cur)
+	{
+		if (*cur == '\\')
+		{
+			if (cur[1] == 0)
+				*cur = 0;
+			else
+				*cur = '/';
+		}
+		++cur;
+	}
+
+	TTreeFileListEntry fileItem;
+	fileItem.m_Path = dir;
+	fileItem.m_Filename = fname;
+	fileItem.m_Filename.Append(ext);
+	fileItem.m_Timestamp = pInfo->time_write;
+	fileItem.m_Extension = ext;
+	fileItem.m_Size = pInfo->size;
+	g_TreeFileList.Add(fileItem);
+}
+
 void ProcessDir(const char* pPath, const char* pExtension, void (*pProcess)(const char*, _finddata64i32_t*)) // FUNCTION: SHH 0x10bdf1c0
 {
 	char baseDir[_MAX_PATH];
@@ -60,110 +104,66 @@ void ProcessDir(const char* pPath, const char* pExtension, void (*pProcess)(cons
 		StdFile::FindClose(dirHandle);
 	}
 }
+
+void TDirectoryTree::CreateFileList(const char* path) // FUNCTION: SHH 0x10bdf400
+{
+	g_TreeFileList.Clear();
+	ProcessDir(path, "*.*", ProcessFile);
 }
 
-
-
-
-
-
-
-
-
-// FUNCTION: SHH 0x10be1d30 ??$find@PBUTSubDirPair@TDirectoryTree@PackageSystem@@UTString@@@std@@YAPBUTSubDirPair@TDirectoryTree@PackageSystem@@PBU123@0ABUTString@@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const extension, TArray<Helpers::TPathFilePair>& outList, unsigned int type) // FUNCTION: SHH 0x10bdf430
+{
+	for (int i = 0; i < g_TreeFileList.Length(); ++i)
+	{
+		if (StrICmp(*g_TreeFileList[i].m_Extension, extension) == 0)
+		{
+			bool found = false;
+			for (int j = 0; j < outList.Length(); ++j)
+			{
+				if (StrICmp(*outList[j].m_Path, *g_TreeFileList[i].m_Path) == 0)
+				{
+					Helpers::TFileTimePair file;
+					file.m_Filename = g_TreeFileList[i].m_Filename;
+					file.m_Timestamp = g_TreeFileList[i].m_Timestamp;
+					if (file.m_Filename.Length() > s_maxFilenameLength)
+						s_dNameTooLong.Add(file.m_Filename);
+					else if (file.m_Filename.Contains(' '))
+						s_dNameTooLong.Add(file.m_Filename);
+					else if (g_TreeFileList[i].m_Size == 0)
+					{
+						TString fullname = g_TreeFileList[i].m_Path + g_TreeFileList[i].m_Filename;
+						if (!s_dZeroByteFiles.Contains(fullname))
+							s_dZeroByteFiles.Add(fullname);
+					}
+					else
+						outList[j].m_FileList.Add(file);
+					found = true;
+				}
+			}
+
+			if (!found)
+			{
+				Helpers::TFileTimePair file;
+				file.m_Filename = g_TreeFileList.At(i).m_Filename;
+				file.m_Timestamp = g_TreeFileList.At(i).m_Timestamp;
+				Helpers::TPathFilePair newPath;
+				newPath.m_FileList.Add(file);
+				newPath.m_Path = g_TreeFileList.At(i).m_Path;
+				if (file.m_Filename.Length() > s_maxFilenameLength)
+					s_dNameTooLong.Add(file.m_Filename);
+				else if (g_TreeFileList[i].m_Size == 0)
+				{
+					TString fullname = g_TreeFileList[i].m_Path + g_TreeFileList[i].m_Filename;
+					if (!s_dZeroByteFiles.Contains(fullname))
+						s_dZeroByteFiles.Add(fullname);
+				}
+				else
+					outList.Add(newPath);
+			}
+		}
+	}
+}
+}
 
 
 
@@ -466,57 +466,10 @@ short PackageSystem::TDirectoryTree::BuildSubDir(const TArray<TString>& stack, c
 // FUNCTION: SHH 0x10be4080 ?OnHeapSwitch@?$TArray@UTTreeFileListEntry@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be40c0 ?OnHeapReset@?$TArray@UTTreeFileListEntry@PackageSystem@@@@UAEXXZ
 // FUNCTION: SHH 0x10be41f0 ??1?$TArray@UTTreeFileListEntry@PackageSystem@@@@UAE@XZ
-// Compiler-generated in this object:
+
 // FUNCTION: SHH 0x10be0bf0 ??1TSubDirPair@TDirectoryTree@PackageSystem@@QAE@XZ
 // FUNCTION: SHH 0x10be2990 ??_GTTreeFileListEntry@PackageSystem@@QAEPAXI@Z
 // FUNCTION: SHH 0x10be41b0 ??_E?$TArray@UTTreeFileListEntry@PackageSystem@@@@UAEPAXI@Z
-namespace PackageSystem
-{
-
-// Member names for this PC-only entry are descriptive.
-struct TTreeFileListEntry
-{
-	TString m_Path;
-	TString m_Filename;
-	unsigned int m_Timestamp;
-	TString m_Extension;
-	unsigned int m_Size;
-};
-
-TArray<TString> s_dNameTooLong;
-TArray<TString> s_dZeroByteFiles;
-TArray<TTreeFileListEntry> g_TreeFileList; // GLOBAL: SHH 0x11b7a328
-
-void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // FUNCTION: SHH 0x10bdf010
-{
-	char drive[_MAX_DRIVE];
-	char dir[_MAX_DIR];
-	char fname[_MAX_FNAME];
-	char ext[_MAX_EXT];
-	_splitpath(pFilename, drive, dir, fname, ext);
-
-	char* cur = dir;
-	while (*cur)
-	{
-		if (*cur == '\\')
-		{
-			if (cur[1] == 0)
-				*cur = 0;
-			else
-				*cur = '/';
-		}
-		++cur;
-	}
-
-	TTreeFileListEntry fileItem;
-	fileItem.m_Path = dir;
-	fileItem.m_Filename = fname;
-	fileItem.m_Filename.Append(ext);
-	fileItem.m_Timestamp = pInfo->time_write;
-	fileItem.m_Extension = ext;
-	fileItem.m_Size = pInfo->size;
-	g_TreeFileList.Add(fileItem);
-}
 
 
 
@@ -562,66 +515,113 @@ void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // FUNCTION: SH
 
 
 
-}
 
-void TDirectoryTree::CreateFileList(const char* path) // FUNCTION: SHH 0x10bdf400
-{
-	g_TreeFileList.Clear();
-	ProcessDir(path, "*.*", ProcessFile);
-}
 
-void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const extension, TArray<Helpers::TPathFilePair>& outList, unsigned int type) // FUNCTION: SHH 0x10bdf430
-{
-	for (int i = 0; i < g_TreeFileList.Length(); ++i)
-	{
-		if (StrICmp(*g_TreeFileList[i].m_Extension, extension) == 0)
-		{
-			bool found = false;
-			for (int j = 0; j < outList.Length(); ++j)
-			{
-				if (StrICmp(*outList[j].m_Path, *g_TreeFileList[i].m_Path) == 0)
-				{
-					Helpers::TFileTimePair file;
-					file.m_Filename = g_TreeFileList[i].m_Filename;
-					file.m_Timestamp = g_TreeFileList[i].m_Timestamp;
-					if (file.m_Filename.Length() > s_maxFilenameLength)
-						s_dNameTooLong.Add(file.m_Filename);
-					else if (file.m_Filename.Contains(' '))
-						s_dNameTooLong.Add(file.m_Filename);
-					else if (g_TreeFileList[i].m_Size == 0)
-					{
-						TString fullname = g_TreeFileList[i].m_Path + g_TreeFileList[i].m_Filename;
-						if (!s_dZeroByteFiles.Contains(fullname))
-							s_dZeroByteFiles.Add(fullname);
-					}
-					else
-						outList[j].m_FileList.Add(file);
-					found = true;
-				}
-			}
 
-			if (!found)
-			{
-				Helpers::TFileTimePair file;
-				file.m_Filename = g_TreeFileList.At(i).m_Filename;
-				file.m_Timestamp = g_TreeFileList.At(i).m_Timestamp;
-				Helpers::TPathFilePair newPath;
-				newPath.m_FileList.Add(file);
-				newPath.m_Path = g_TreeFileList.At(i).m_Path;
-				if (file.m_Filename.Length() > s_maxFilenameLength)
-					s_dNameTooLong.Add(file.m_Filename);
-				else if (g_TreeFileList[i].m_Size == 0)
-				{
-					TString fullname = g_TreeFileList[i].m_Path + g_TreeFileList[i].m_Filename;
-					if (!s_dZeroByteFiles.Contains(fullname))
-						s_dZeroByteFiles.Add(fullname);
-				}
-				else
-					outList.Add(newPath);
-			}
-		}
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -656,3 +656,6 @@ void TDirectoryTree::GetFilesInTreeFast(const TString& path, const char* const e
 // FUNCTION: SHH 0x10be2d30 ?Erase@?$TArray@UTSubDirPair@TDirectoryTree@PackageSystem@@@@QAEXPAUTSubDirPair@TDirectoryTree@PackageSystem@@0@Z
 // FUNCTION: SHH 0x10be3460 ??$MoveOpt@PAUTPathFilePair@Helpers@PackageSystem@@PAU123@@detail@opt@@YAXPAUTPathFilePair@Helpers@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10be3570 ??$MoveOpt@PAUTSubDirPair@TDirectoryTree@PackageSystem@@PAU123@@detail@opt@@YAXPAUTSubDirPair@TDirectoryTree@PackageSystem@@00U?$IsPODTag@$0A@@01@@Z
+
+// FUNCTION: SHH 0x10be3ac0 ??$swap@UTSubDirPair@TDirectoryTree@PackageSystem@@@std@@YAXAAUTSubDirPair@TDirectoryTree@PackageSystem@@0@Z
+// FUNCTION: SHH 0x10be1d30 ??$find@PBUTSubDirPair@TDirectoryTree@PackageSystem@@UTString@@@std@@YAPBUTSubDirPair@TDirectoryTree@PackageSystem@@PBU123@0ABUTString@@@Z

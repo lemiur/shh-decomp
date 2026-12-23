@@ -1031,6 +1031,22 @@ _UI::TUIController* _UI::TUIAmmoCountScript::GetAmmoCountActivateController() co
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("AmmoCountActivate")));
 }
 
+_UI::TUIController* _UI::TUIAmmoCountScript::GetAmmoCountDeactivateController() const // FUNCTION: SHH 0x10da2450
+{
+	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("AmmoCountDeactivate")));
+}
+
+_UI::TUIInspectionScript::TUIInspectionScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10da2520
+	: TUISilentHillScript(pMasterScript), m_pInspectItem(0), m_timeUntilCanInteract(0.0f), m_bGamePaused(false)
+{
+}
+
+_UI::TUIInspectionScript::~TUIInspectionScript() // FUNCTION: SHH 0x10da25a0
+{
+	delete m_pInspectItem;
+	m_pInspectItem = 0;
+}
+
 void _UI::TUIInspectionScript::OnMapUnload() // FUNCTION: SHH 0x10da2670
 {
 	if (!IsActive())
@@ -1038,13 +1054,14 @@ void _UI::TUIInspectionScript::OnMapUnload() // FUNCTION: SHH 0x10da2670
 
 	static_cast<ISilentHillUIManager*>(ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
 	Deactivate();
-}void _UI::TUIInspectionScript::Tick(float elapsed) // FUNCTION: SHH 0x10da26a0
+}
+
+void _UI::TUIInspectionScript::Tick(float elapsed) // FUNCTION: SHH 0x10da26a0
 {
 	if (!IsActive())
 		return;
 	if (!GetSilentHillScriptInterface()->IsHUDActive())
 		return;
-
 	if (m_timeUntilCanInteract >= 0.0)
 		m_timeUntilCanInteract -= elapsed;
 
@@ -1084,23 +1101,6 @@ void _UI::TUIInspectionScript::OnMapUnload() // FUNCTION: SHH 0x10da2670
 	if (m_pInspectItem->IsDone())
 		Deactivate();
 }
-
-_UI::TUIController* _UI::TUIAmmoCountScript::GetAmmoCountDeactivateController() const // FUNCTION: SHH 0x10da2450
-{
-	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("AmmoCountDeactivate")));
-}
-
-_UI::TUIInspectionScript::TUIInspectionScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10da2520
-	: TUISilentHillScript(pMasterScript), m_pInspectItem(0), m_timeUntilCanInteract(0.0f), m_bGamePaused(false)
-{
-}
-
-_UI::TUIInspectionScript::~TUIInspectionScript() // FUNCTION: SHH 0x10da25a0
-{
-	delete m_pInspectItem;
-	m_pInspectItem = 0;
-}
-
 
 
 

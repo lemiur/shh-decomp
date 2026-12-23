@@ -40,7 +40,8 @@ void TSHVCamComSepulcherBossCam::ModifyCameraData(TCamData& modified, TControlIn
 	modified.m_pos += vOffset;
 	modified.m_roll *= 0.5f;
 	m_position = modified.m_pos;
-}void TSHVCamComSepulcherBossCam::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10edec50
+}
+void TSHVCamComSepulcherBossCam::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10edec50
 {
 	f.XML_Element("Center", m_center);
 	f.XML_Element("NearOffset", m_nearOffset);
@@ -53,7 +54,8 @@ void TSHVCamComSepulcherBossCam::GetDebugStrings(TArray<TColorString>& dStrings)
 {
 	TRnd3DPrim::Sphere(m_position, 2.5f, g_colorWhite, 6, 6, false, false, -1);
 	TRnd3DPrim::Sphere(m_center, 2.5f, g_colorRed, 6, 6, false, false, -1);
-}TSHVCamComSepulcherBossCam::TSHVCamComSepulcherBossCam() : m_center(0.0f, 0.0f, 0.0f), m_nearOffset(0.0f, 0.0f, 0.0f), m_nearDistance(0.0f), m_farOffset(0.0f, 0.0f, 0.0f), m_farDistance(0.0f) // FUNCTION: SHH 0x10eded40
+}
+TSHVCamComSepulcherBossCam::TSHVCamComSepulcherBossCam() : m_center(0.0f, 0.0f, 0.0f), m_nearOffset(0.0f, 0.0f, 0.0f), m_nearDistance(0.0f), m_farOffset(0.0f, 0.0f, 0.0f), m_farDistance(0.0f) // FUNCTION: SHH 0x10eded40
 {
 }
 #include "CameraDebugModes.h"
@@ -62,12 +64,10 @@ TSHVCamComSepulcherBossCam::~TSHVCamComSepulcherBossCam() // FUNCTION: SHH 0x10e
 {
 }
 #include "VariableOperationNames.h"
-
 void TSHVCamComSepulcherBossCam::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10edee50
 {
 	if (pScriptMessage)
 		MessageId = pScriptMessage->m_MessageId;
-
 	switch (MessageId)
 	{
 	case SCRIPT_MESSAGE_SEPULCHER_CAM_SET_CENTER: {

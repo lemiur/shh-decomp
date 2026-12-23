@@ -285,7 +285,8 @@ TCollisionBound::TCollisionBound() // FUNCTION: SHH 0x1021e2f0
 	m_pOwner = 0;
 	m_nMyClass = PHYSICS_CLASS_NONE;
 	m_handle = 0;
-}void TCollisionBound::Init(IObject* owner, PHYSICS_CLASS myClass, const TVector& offset) // FUNCTION: SHH 0x1021e370
+}
+void TCollisionBound::Init(IObject* owner, PHYSICS_CLASS myClass, const TVector& offset) // FUNCTION: SHH 0x1021e370
 {
 	physics::InitPhysics(owner);
 	physics::TPhantomProps PhantomProps(myClass);
@@ -305,7 +306,6 @@ TCollisionBound::TCollisionBound() // FUNCTION: SHH 0x1021e2f0
 	m_pOwner = owner;
 	m_nMyClass = myClass;
 }
-
 
 
 

@@ -16,29 +16,29 @@
 #include "../../GHavokPhysics/HavokRigidBodyApi.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "StdMemory.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 INSTANCE_IMPLEMENT_MP(IDynamicMesh, IMesh) // FUNCTION: SHH 0x10298970 // FUNCTION: SHH 0x10298980 // FUNCTION: SHH 0x10298990 // FUNCTION: SHH 0x102989a0 // FUNCTION: SHH 0x102989b0
-INSTANCE_IMPLEMENT_MP(IRagdollAttachment, IEntity) // FUNCTION: SHH 0x10299610 // FUNCTION: SHH 0x10299620 // FUNCTION: SHH 0x10299630 // FUNCTION: SHH 0x10299640 // FUNCTION: SHH 0x10299650
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 IDynamicMesh::IDynamicMesh() // FUNCTION: SHH 0x102989f0
@@ -69,8 +69,6 @@ void IDynamicMesh::PreCache() // FUNCTION: SHH 0x10298b90
 	if (!m_collisionSoundEntry.IsEmpty())
 		static_cast<ICollisionSoundManager*>(ICollisionSoundManager::GetSingleton())->PreCacheSoundEntry(m_collisionSoundEntry);
 }
-
-
 
 bool IDynamicMesh::Init() // FUNCTION: SHH 0x10298c00
 {
@@ -229,6 +227,8 @@ void IDynamicMesh::RemoveAttachmentPoint(IInstancePtr<IRagdollAttachment> pAttac
 {
 	m_dAttachmentPoints.RemoveItem(pAttachment);
 }
+
+INSTANCE_IMPLEMENT_MP(IRagdollAttachment, IEntity) // FUNCTION: SHH 0x10299610 // FUNCTION: SHH 0x10299620 // FUNCTION: SHH 0x10299630 // FUNCTION: SHH 0x10299640 // FUNCTION: SHH 0x10299650
 
 void IRagdollAttachment::Prop_Serialize() // FUNCTION: SHH 0x10299690
 {

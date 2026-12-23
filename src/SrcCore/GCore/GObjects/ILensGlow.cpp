@@ -240,12 +240,12 @@ void ILensGlow::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTIO
 		dList.Add(new TInstRenderDataLensFlare(&m_aGlowData, m_nNumberOfGlows, m_fDistance, m_fEndAlpha, m_fEndSize, m_bShowDistanceMarker));
 	else
 		dList.Add(new TInstRenderDataLensFlare(&m_aGlowData, m_nNumberOfGlows, m_fDistance, m_bShowDistanceMarker));
-}void ILensGlow::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10739750
+}
+void ILensGlow::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10739750
 {
 	IObject::Tick(params);
 	m_tmCamera = TGO::GetCamera()->Mtx_GetWorld();
 	TMatrix4 mat = Mtx_GetWorld();
-
 	m_aGlowData.SetPosition(mat.rl);
 	m_aGlowData.UpdateGlow(m_pParticleList, m_tmCamera);
 

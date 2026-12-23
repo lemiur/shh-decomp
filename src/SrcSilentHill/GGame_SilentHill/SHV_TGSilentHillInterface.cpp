@@ -46,6 +46,30 @@
 #include "SHV_AIMovementControllerMelee.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdAssert.h"
+#include "SHV_TFlashlight.h"
+#include "SHV_CamComInvestigation.h"
+#include "TGameFacialAnimation.h"
+#include "SHV_IInvestigation.h"
+#include "SHV_IInvestigationPuzzleController.h"
+#include "SHV_AIActionDestroyBreakables.h"
+#include "SHV_AIActionFollow.h"
+#include "SHV_AIActionDodgeStrafe.h"
+#include "SHV_AIActionEvadeBackpedal.h"
+#include "SHV_AIActionGotoEnemyVisiblePosition.h"
+#include "SHV_AIActionRushPosition.h"
+#include "SHV_AIActionGotoRetreatPosition.h"
+#include "SHV_AIActionNeedlerCeilingJump.h"
+#include "SHV_AISensorBreakable.h"
+#include "SHV_AISensorPartnerPosition.h"
+#include "SHV_AISensorNurseHearDisturbance.h"
+#include "SHV_AISensorNurseSeeCharacter.h"
+#include "SHV_AISensorApproachingCharacter.h"
+#include "SHV_AISensorEnemyVisiblePosition.h"
+#include "SHV_AISensorSafeFirePosition.h"
+#include "SHV_AISensorLights.h"
+#include "SHV_AISensorNeedlerFleshSack.h"
+#include "SHV_AISensorPartnerIsInCombat.h"
+#include "SHV_AISensorNeedlerRetreatPosition.h"
 struct TResource_Base;
 void GameManager_CreateSilentHill(float& elapse, unsigned int& flags);
 void* SlayEdScene_Serialize(TArchive& archive, int resourceType, const TFileName& name, void* data);
@@ -58,30 +82,6 @@ const char* g_envAttackNames[8] =
 	"None", "default", "Steam", "Fire", "Electrical", "Acid", "Explosion", 0
 };
 static const char* sg_ScriptBindTypeNames[] = { "Level", "Character", "IMS", "Weapon" };
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -344,22 +344,6 @@ inline TArchive& operator<<(TArchive& aArchive, T*& pElem)
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void ResourcePreLoadCallback(TResource_Base&) // FUNCTION: SHH 0x10de7170
 {
 
@@ -402,6 +386,8 @@ void ResourcePostLoadCallback(TResource_Base&) // FUNCTION: SHH 0x10de7180
 
 }
 
+
+
 void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10de7190
 {
 	g_GSilentHillInterface.ScriptAllocatorInit(IStandard, TString(""));
@@ -415,6 +401,10 @@ void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // FUNCTIO
 		IStandard->base.pIF->pRes->SetResourcePostLoadCallback(ResourcePostLoadCallback);
 	}
 }
+
+
+
+
 
 
 void GameManager_CompleteSilentHillLoad(float&, unsigned int&) {} // FUNCTION: SHH 0x10de7300
@@ -435,6 +425,10 @@ void GameManager_TickSilentHill(float& elapse, unsigned int& flags) // FUNCTION:
 			flags |= GAME_MANAGEMENT_RELOAD;
 	}
 }
+
+
+
+
 
 void* SlayEdScene_Serialize(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10de7360
 {
@@ -509,10 +503,6 @@ void* SlayEdScene_Serialize(TArchive& archive, int archiveLength, const TFileNam
 
 
 
-
-
-
-
 bool TGameManager::SetupGameSpecificModules() // FUNCTION: SHH 0x10de7580 // Awaits comparison of the loader callbacks and asset registration.
 {
 	m_loaders.Modify("GAME", GameManager_CreateSilentHill);
@@ -528,22 +518,13 @@ bool TGameManager::SetupGameSpecificModules() // FUNCTION: SHH 0x10de7580 // Awa
 
 
 
-
-
-
-
-
-
-
-
-
 TGSilentHillInterface::TGSilentHillInterface() // FUNCTION: SHH 0x10de7600
 {
 	SetGCoreInterface(this);
 	m_pSilentHillOptions = 0;
 }
-void TGSilentHillInterface::SortSingletonsForInit(TArray<IObject*>& dObject) // FUNCTION: SHH 0x10de7720
-{}
+
+
 
 TGSilentHillInterface::~TGSilentHillInterface() // FUNCTION: SHH 0x10de7670
 {
@@ -551,6 +532,15 @@ TGSilentHillInterface::~TGSilentHillInterface() // FUNCTION: SHH 0x10de7670
 	if (m_pSilentHillOptions)
 		delete m_pSilentHillOptions;
 }
+
+
+
+
+void TGSilentHillInterface::SortSingletonsForInit(TArray<IObject*>& dObject) // FUNCTION: SHH 0x10de7720
+{}
+
+
+
 
 
 void TGSilentHillInterface::Init() // FUNCTION: SHH 0x10de7730 // Verify counter construction and registration.
@@ -566,30 +556,22 @@ void TGSilentHillInterface::Init() // FUNCTION: SHH 0x10de7730 // Verify counter
 	}
 }
 
+
 void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
 {
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_ClearAll();
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_ClearAll();
 }
 
-
-
-
-
-
 void TGSilentHillInterface::DeInit() // FUNCTION: SHH 0x10de7860
 {
 	TGCoreInterface::DeInit();
 }
 
-
-
 void TGSilentHillInterface::SlayEd_Init() // FUNCTION: SHH 0x10de7880
 {
 	TGCoreInterface::SlayEd_Init();
 }
-
-
 
 void TGSilentHillInterface::SlayEd_Deinit() // FUNCTION: SHH 0x10de78a0
 {
@@ -612,11 +594,19 @@ void TGSilentHillInterface::ScriptAllocatorDeinit(TIF_Standard* pStandard) // FU
 	StdInterfaceAssign(pStandard->base);
 }
 
-#include "SHV_TFlashlight.h"
-#include "SHV_CamComInvestigation.h"
-#include "TGameFacialAnimation.h"
-#include "SHV_IInvestigation.h"
-#include "SHV_IInvestigationPuzzleController.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 bool TConsoleCommandTest::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10de7920
@@ -760,10 +750,16 @@ void TGSilentHillInterface::InstanceInit() // FUNCTION: SHH 0x10de8ef0
 {
 	TGCoreInterface::InstanceInit();
 }
+
+
+
+
 ICameraControlManager* TGSilentHillInterface::CreateCameraManager() // FUNCTION: SHH 0x10de8f10
 {
 	return new ICameraControlManagerSilentHill;
 }
+
+
 
 ICharacter* TGSilentHillInterface::CreateCharacter(const char* ClassName) // FUNCTION: SHH 0x10de8f90
 {
@@ -814,17 +810,13 @@ _UI::ILoadingScreenManager* TGSilentHillInterface::CreateLoadingScreen() // FUNC
 	return new _UI::ISilentHillLoadingScreenManager;
 }
 
+
+
 void TGSilentHillInterface::DisplayDialogText(int nPriority, localization::TText text, localization::TText speakerName, IObject* pSpeaker, int nSlot, const char* pszVoiceFile, float fDuration) // FUNCTION: SHH 0x10de9460
 {
 	TGCoreInterface::DisplayDialogText(nPriority, text, speakerName, pSpeaker, nSlot, pszVoiceFile, fDuration);
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_Queue(text, speakerName, nSlot, fDuration);
 }
-
-
-
-
-
-
 
 
 
@@ -861,7 +853,15 @@ bool TGSilentHillInterface::GetDefaultPlayerScript(TString& data) // FUNCTION: S
 
 
 const char** TGSilentHillInterface::GetEnvAttackNames() { return g_envAttackNames; } // FUNCTION: SHH 0x10de96c0
+
+
+
+
+
+
+
 TGSilentHillInterface* TGSilentHillInterface::GetInterface() { return &g_GSilentHillInterface; } // FUNCTION: SHH 0x10de96d0
+
 
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
@@ -911,38 +911,29 @@ IWeapon* TGSilentHillInterface::SpawnWeapon(const char* TypeName) // FUNCTION: S
 
 
 
-
-
-
-
-
-
-
-
-
-
 IWeapon* TGSilentHillInterface::SpawnWeapon(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10de9b60
 {
 	return SpawnWeapon(dArgs[1].GetBufPtr());
 }
 
+// One line per component in the Xbox 360 line tables; the macro names are ours.
+#define CONSTRUCT_WEAPON_COMPONENT(Component, Name) if (!StrICmp(name, Name)) { Component* p = new Component; p->XML_Serialize(f); return p; }
+#define PRECACHE_WEAPON_COMPONENT(Component, Name) if (!StrICmp(name, Name)) { Component* p = new Component; p->PreCache(f); delete p; return 0; }
 
+TWeaponComponentBase* TGSilentHillInterface::ConstructCustomWeaponComponents(TXMLPropertyFormatter& f, const char* name) // FUNCTION: SHH 0x10de9b90
+{
+	CONSTRUCT_WEAPON_COMPONENT(TWeaponComponentSHVInfo, "SHVInfo")
+	CONSTRUCT_WEAPON_COMPONENT(TWeaponComponentWallRecoil, "WeaponRecoil")
+	CONSTRUCT_WEAPON_COMPONENT(TWeaponComponentAmmoSource, "AmmoSource")
+	CONSTRUCT_WEAPON_COMPONENT(TWeaponComponentSHVWear, "SHVWear")
+	return 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TWeaponComponentBase* TGSilentHillInterface::PrecacheCustomWeaponComponents(TXMLPropertyFormatter& f, const char* name) // FUNCTION: SHH 0x10de9da0
+{
+	PRECACHE_WEAPON_COMPONENT(TWeaponComponentSHVInfo, "SHVInfo")
+	return 0;
+}
 
 
 
@@ -955,7 +946,6 @@ void TGSilentHillInterface::GetGameModeNames(TArray<TString>& modeNames, TArray<
 	modeNames.Add("All");
 	modeFlags.Add(3);
 }
-
 
 
 
@@ -1017,31 +1007,41 @@ const float* TGSilentHillInterface::S_GetEp3Budgets(bool, bool) // FUNCTION: SHH
 	return s_Budgets;
 }
 
+TAIActionBase* TGSilentHillInterface::AI_AllocateAction(int eAction) // FUNCTION: SHH 0x10dea110
+{
+	switch (eAction)
+	{
+#define AI_ALLOC_ACTION(Name) case ACTIONTYPE_##Name: { TAIActionBase* pNewAction = new TAIAction##Name; pNewAction->m_eActionType = (EAIActionType)ACTIONTYPE_##Name; return pNewAction; } break;
+#include "SHV_AIEnumValues.h"
+#undef AI_ALLOC_ACTION
+	default:
+		return TGCoreInterface::AI_AllocateAction(eAction);
+	}
+}
 
+TAIGoalBase* TGSilentHillInterface::AI_AllocateGoal(int eGoal) // FUNCTION: SHH 0x10dea500
+{
+	switch (eGoal)
+	{
+#define AI_ALLOC_GOAL(Name) case GOALTYPE_##Name: { TAIGoalBase* pNewGoal = new TAIGoal##Name; pNewGoal->m_eGoalType = (EAIGoalType)GOALTYPE_##Name; return pNewGoal; } break;
+#include "SHV_AIEnumValues.h"
+#undef AI_ALLOC_GOAL
+	default:
+		return TGCoreInterface::AI_AllocateGoal(eGoal);
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TAISensorBase* TGSilentHillInterface::AI_AllocateSensor(int eSensor) // FUNCTION: SHH 0x10dea680
+{
+	switch (eSensor)
+	{
+#define AI_ALLOC_SENSOR(Name) case SENSORTYPE_##Name: { TAISensorBase* pNewSensor = new TAISensor##Name; pNewSensor->m_eSensorType = (EAISensorType)SENSORTYPE_##Name; return pNewSensor; } break;
+#include "SHV_AIEnumValues.h"
+#undef AI_ALLOC_SENSOR
+	default:
+		return TGCoreInterface::AI_AllocateSensor(eSensor);
+	}
+}
 
 
 
@@ -1114,12 +1114,19 @@ EAIActionType TGSilentHillInterface::AI_ActionStringToEnum(const char* actionNam
 	return ACTIONTYPE_INVALID;
 }
 
+
+
 const char* TGSilentHillInterface::AI_ActionEnumToString(int eAction) // FUNCTION: SHH 0x10deadb0
 {
 	if (eAction >= ACTIONTYPE_MAX_CORE && eAction < ACTIONTYPE_MAX_SHV)
 		return s_shvActionNames[eAction - ACTIONTYPE_MAX_CORE];
 	return "";
 }
+
+
+
+
+
 
 EAISensorType TGSilentHillInterface::AI_SensorStringToEnum(const char* sensorName) // FUNCTION: SHH 0x10deade0
 {
@@ -1131,12 +1138,18 @@ EAISensorType TGSilentHillInterface::AI_SensorStringToEnum(const char* sensorNam
 	return SENSORTYPE_INVALID;
 }
 
+
+
+
 const char* TGSilentHillInterface::AI_SensorEnumToString(int eSensor) // FUNCTION: SHH 0x10deae40
 {
 	if (eSensor >= SENSORTYPE_MAX_CORE && eSensor < SENSORTYPE_MAX_SHV)
 		return s_shvSensorNames[eSensor - SENSORTYPE_MAX_CORE];
 	return "";
 }
+
+
+
 
 EAIGoalType TGSilentHillInterface::AI_GoalStringToEnum(const char* goalName) // FUNCTION: SHH 0x10deae70
 {
@@ -1148,12 +1161,18 @@ EAIGoalType TGSilentHillInterface::AI_GoalStringToEnum(const char* goalName) // 
 	return GOALTYPE_INVALID;
 }
 
+
+
+
 const char* TGSilentHillInterface::AI_GoalEnumToString(int eGoal) // FUNCTION: SHH 0x10deaed0
 {
 	if (eGoal >= GOALTYPE_MAX_CORE && eGoal < GOALTYPE_MAX_SHV)
 		return s_shvGoalNames[eGoal - GOALTYPE_MAX_CORE];
 	return "";
 }
+
+
+
 
 EAIStimulusType TGSilentHillInterface::AI_StimulusStringToEnum(const char* string) // FUNCTION: SHH 0x10deaf00
 {
@@ -1165,6 +1184,9 @@ EAIStimulusType TGSilentHillInterface::AI_StimulusStringToEnum(const char* strin
 	return STIMTYPE_INVALID;
 }
 
+
+
+
 const char* TGSilentHillInterface::AI_StimulusEnumToString(int eStimType) // FUNCTION: SHH 0x10deaf60
 {
 	for (int i = 0; s_shvStimTypeNames[i]; i++)
@@ -1174,6 +1196,9 @@ const char* TGSilentHillInterface::AI_StimulusEnumToString(int eStimType) // FUN
 	}
 	return "";
 }
+
+
+
 
 TAIXMLAttributeSetList* TGSilentHillInterface::AI_AllocateAttributeXmlTemplate() // FUNCTION: SHH 0x10deafc0
 {
@@ -1218,15 +1243,31 @@ int TGSilentHillInterface::AI_GetNumberOfActions() // FUNCTION: SHH 0x10deb2d0
 	return 62;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 int TGSilentHillInterface::AI_GetNumberOfSensors() // FUNCTION: SHH 0x10deb2e0
 {
 	return 29;
 }
 
+
+
 int TGSilentHillInterface::AI_GetNumberOfGoals() // FUNCTION: SHH 0x10deb2f0
 {
 	return 27;
 }
+
+
 
 int TGSilentHillInterface::AI_GetNumberOfWorldStateProps() // FUNCTION: SHH 0x10deb300
 {
@@ -1248,12 +1289,18 @@ EAICharClass TGSilentHillInterface::AI_CharacterClassStringToEnum(const char* ch
 	return CHARCLASS_INVALID;
 }
 
+
+
+
 const char* TGSilentHillInterface::AI_CharacterClassEnumToString(int eCharClass) // FUNCTION: SHH 0x10deb370
 {
 	if (eCharClass < CHARCLASS_MAX_CORE || eCharClass >= CHARCLASS_MAX_SHV)
 		return "";
 	return s_shvCharClassNames[eCharClass];
 }
+
+
+
 
 EAIMovementController TGSilentHillInterface::AI_MovementControllerStringToEnum(const char* movementControllerName) // FUNCTION: SHH 0x10deb3a0
 {
@@ -1265,12 +1312,21 @@ EAIMovementController TGSilentHillInterface::AI_MovementControllerStringToEnum(c
 	return MOVEMENTCONTROLLER_INVALID;
 }
 
+
+
+
 const char* TGSilentHillInterface::AI_MovementControllerEnumToString(int eController) // FUNCTION: SHH 0x10deb3f0
 {
 	if (eController < MOVEMENTCONTROLLER_MAX_CORE || eController >= MOVEMENTCONTROLLER_MAX_SHV)
 		return "";
 	return s_shvMovementControllerNames[eController - MOVEMENTCONTROLLER_MAX_CORE];
 }
+
+
+
+
+
+
 
 void TGSilentHillInterface::PlayOutroMovie() // FUNCTION: SHH 0x10deb420
 {
@@ -1289,6 +1345,8 @@ bool TGSilentHillInterface::DialogTreeActive() // FUNCTION: SHH 0x10deb4b0
 	return IDialogueTreeManager::Instance()->IsDialogueTreeActive();
 }
 
+
+
 bool TConsoleCommandSpawnNew::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10deb4d0
 {
 	if (args.Length() < 2)
@@ -1303,6 +1361,10 @@ bool TConsoleCommandSpawnNew::Execute(const TArray<TString>& args) // FUNCTION: 
 	return false;
 }
 
+
+
+
+
 void TGSilentHillInterface::PlayGlobalRumble(const char* rumbleName, float duration, float fadeUpTime, float fadeDownTime, bool loop, int rumbleSource, float range) // FUNCTION: SHH 0x10deb530
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -1310,10 +1372,33 @@ void TGSilentHillInterface::PlayGlobalRumble(const char* rumbleName, float durat
 		pCharacter->Rumble(rumbleName, duration, fadeUpTime, fadeDownTime, loop, rumbleSource, range);
 }
 
+
+
+
+
+
+
+
+
+
 unsigned int TGSilentHillInterface::StateNameToBit(const char* StateName) // FUNCTION: SHH 0x10deb590
 {
 	return TGCoreInterface::StateNameToBit(StateName);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 unsigned int TGSilentHillInterface::SequenceCategoryToBit(const char* pCategoryName) // FUNCTION: SHH 0x10deb5b0
 {
@@ -1344,6 +1429,23 @@ unsigned int TGSilentHillInterface::SequenceCategoryToBit(const char* pCategoryN
 	if (!StrICmp(pCategoryName, "vulnerable")) return _sqcat_vulnerable;
 	return TGCoreInterface::SequenceCategoryToBit(pCategoryName);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TString TGSilentHillInterface::BitsToSequenceCategoryString(TBitField<96> cats) // FUNCTION: SHH 0x10deb8d0
 {
@@ -1393,108 +1495,6 @@ TString TGSilentHillInterface::BitsToSequenceCategoryString(TBitField<96> cats) 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 struct TAIStateBase;
 struct IInstance;
 
@@ -1505,362 +1505,30 @@ struct IInstance;
 // FUNCTION: SHH 0x10deecb0 ?InsertAtIndex@?$TArray@PAUIInstance@@@@QAEXHABQAUIInstance@@@Z
 // FUNCTION: SHH 0x10def580 ??_G?$TArray@U?$TArray@PAUTAIStateBase@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10def600 ?SetLength@?$TArray@PAUIInstance@@@@QAEXHABQAUIInstance@@@Z
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x10deedb0 ??0?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAE@XZ
-
 // FUNCTION: SHH 0x10deee30 ??1?$TArray@UTAIDB_AttributeSetRecordSHV@@@@UAE@XZ
-
 // FUNCTION: SHH 0x10deef30 ?OnHeapSwitch@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@UAEXXZ
-
 // FUNCTION: SHH 0x10deef70 ?OnHeapReset@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@UAEXXZ
-
 // FUNCTION: SHH 0x10def9c0 ?At@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAEAAUTAIDB_AttributeSetRecordSHV@@H@Z
-
 // FUNCTION: SHH 0x10defac0 ??$Destroy@PAUTAIDB_AttributeSetRecordSHV@@@opt@@YAXPAUTAIDB_AttributeSetRecordSHV@@0@Z
-
 // FUNCTION: SHH 0x10defc00 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
-
 // FUNCTION: SHH 0x10defdd0 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
-
 // FUNCTION: SHH 0x10deff30 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
-
 // FUNCTION: SHH 0x10df0100 ??$XML_ElementList@UTAIDB_AttributeSetRecordSHV@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecordSHV@@@@H@Z
-
 // FUNCTION: SHH 0x10df01c0 ?SetLength@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAEXHABUTAIDB_AttributeSetRecordSHV@@@Z
-
 // FUNCTION: SHH 0x10df0360 ?Add@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAEHABUTAIDB_AttributeSetRecordSHV@@@Z
-
 // FUNCTION: SHH 0x10df06a0 ?Erase@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAEXPAUTAIDB_AttributeSetRecordSHV@@0@Z
-
 // FUNCTION: SHH 0x10df07d0 ?SetAllocLength@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x10df0950 ?Expand@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x10df09f0 ?Allocate@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@CAPAUTAIDB_AttributeSetRecordSHV@@H@Z
-
 // FUNCTION: SHH 0x10df0a40 ?MoveToNewBuffer@?$TArray@UTAIDB_AttributeSetRecordSHV@@@@AAEXXZ
-
 // FUNCTION: SHH 0x10def5c0 ??_G?$TArray@UTAIDB_AttributeSetRecordSHV@@@@UAEPAXI@Z
-
 // FUNCTION: SHH 0x10dee0f0 ??_ETGSilentHillInterface@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dee130 ??1TGCoreInterface@@QAE@XZ
 // FUNCTION: SHH 0x10dee640 ??_E?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dee920 ?XML_Serialize@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x10dee970 ?GetNumAttribSets@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEHXZ
 // FUNCTION: SHH 0x10dee990 ?GetRecordByIndex@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEPAUTAIDB_AttributeSetRecord@@H@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TWeaponComponentBase* TGSilentHillInterface::ConstructCustomWeaponComponents(TXMLPropertyFormatter& formatter, const char* pComponentName) // FUNCTION: SHH 0x10de9b90
-{
-	if (!StrICmp(pComponentName, "SHVInfo"))
-	{
-		TWeaponComponentSHVInfo* pComp = new TWeaponComponentSHVInfo;
-		pComp->XML_Serialize(formatter);
-		return pComp;
-	}
-	if (!StrICmp(pComponentName, "WeaponRecoil"))
-	{
-		TWeaponComponentWallRecoil* pComp = new TWeaponComponentWallRecoil;
-		pComp->XML_Serialize(formatter);
-		return pComp;
-	}
-	if (!StrICmp(pComponentName, "AmmoSource"))
-	{
-		TWeaponComponentAmmoSource* pComp = new TWeaponComponentAmmoSource;
-		pComp->XML_Serialize(formatter);
-		return pComp;
-	}
-	if (!StrICmp(pComponentName, "SHVWear"))
-	{
-		TWeaponComponentSHVWear* pComp = new TWeaponComponentSHVWear;
-		pComp->XML_Serialize(formatter);
-		return pComp;
-	}
-	return 0;
-}
-TWeaponComponentBase* TGSilentHillInterface::PrecacheCustomWeaponComponents(TXMLPropertyFormatter& formatter, const char* pComponentName) // FUNCTION: SHH 0x10de9da0
-{
-	if (!StrICmp(pComponentName, "SHVInfo"))
-	{
-		TWeaponComponentSHVInfo* pComp = new TWeaponComponentSHVInfo;
-		pComp->PreCache(formatter);
-		delete pComp;
-		return 0;
-	}
-	return 0;
-}
-#include "SHV_AIActionDestroyBreakables.h"
-#include "SHV_AIActionFollow.h"
-#include "SHV_AIActionDodgeStrafe.h"
-#include "SHV_AIActionEvadeBackpedal.h"
-#include "SHV_AIActionGotoEnemyVisiblePosition.h"
-#include "SHV_AIActionRushPosition.h"
-#include "SHV_AIActionGotoRetreatPosition.h"
-#include "SHV_AIActionNeedlerCeilingJump.h"
-#include "SHV_AISensorBreakable.h"
-#include "SHV_AISensorPartnerPosition.h"
-#include "SHV_AISensorNurseHearDisturbance.h"
-#include "SHV_AISensorNurseSeeCharacter.h"
-#include "SHV_AISensorApproachingCharacter.h"
-#include "SHV_AISensorEnemyVisiblePosition.h"
-#include "SHV_AISensorSafeFirePosition.h"
-#include "SHV_AISensorLights.h"
-#include "SHV_AISensorNeedlerFleshSack.h"
-#include "SHV_AISensorPartnerIsInCombat.h"
-#include "SHV_AISensorNeedlerRetreatPosition.h"
-
-TAIActionBase* TGSilentHillInterface::AI_AllocateAction(int eActionType) // FUNCTION: SHH 0x10dea110
-{
-	switch (eActionType)
-	{
-	case ACTIONTYPE_DestroyBreakables:
-		{
-			TAIActionDestroyBreakables* pAction = new TAIActionDestroyBreakables;
-			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_DestroyBreakables;
-			return pAction;
-		}
-		break;
-	case ACTIONTYPE_Follow:
-		{
-			TAIActionFollow* pAction = new TAIActionFollow;
-			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_Follow;
-			return pAction;
-		}
-		break;
-	case ACTIONTYPE_DodgeStrafe:
-		{
-			TAIActionDodgeStrafe* pAction = new TAIActionDodgeStrafe;
-			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_DodgeStrafe;
-			return pAction;
-		}
-		break;
-	case ACTIONTYPE_EvadeBackpedal:
-		{
-			TAIActionEvadeBackpedal* pAction = new TAIActionEvadeBackpedal;
-			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_EvadeBackpedal;
-			return pAction;
-		}
-		break;
-	case ACTIONTYPE_GotoEnemyVisiblePosition:
-		{
-			TAIActionGotoEnemyVisiblePosition* pAction = new TAIActionGotoEnemyVisiblePosition;
-			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_GotoEnemyVisiblePosition;
-			return pAction;
-		}
-		break;
-	case ACTIONTYPE_RushPosition:
-		{
-			TAIActionRushPosition* pAction = new TAIActionRushPosition;
-			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_RushPosition;
-			return pAction;
-		}
-		break;
-	case ACTIONTYPE_GotoRetreatPosition:
-		{
-			TAIActionGotoRetreatPosition* pAction = new TAIActionGotoRetreatPosition;
-			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_GotoRetreatPosition;
-			return pAction;
-		}
-		break;
-	case ACTIONTYPE_NeedlerCeilingJump:
-		{
-			TAIActionNeedlerCeilingJump* pAction = new TAIActionNeedlerCeilingJump;
-			pAction->m_eActionType = (EAIActionType)ACTIONTYPE_NeedlerCeilingJump;
-			return pAction;
-		}
-		break;
-	default:
-		return TGCoreInterface::AI_AllocateAction(eActionType);
-	}
-}
-TAIGoalBase* TGSilentHillInterface::AI_AllocateGoal(int eGoalType) // FUNCTION: SHH 0x10dea500
-{
-	switch (eGoalType)
-	{
-	case GOALTYPE_DestroyBreakable:
-		{
-			TAIGoalDestroyBreakable* pGoal = new TAIGoalDestroyBreakable;
-			pGoal->m_eGoalType = (EAIGoalType)GOALTYPE_DestroyBreakable;
-			return pGoal;
-		}
-		break;
-	case GOALTYPE_Follow:
-		{
-			TAIGoalFollow* pGoal = new TAIGoalFollow;
-			pGoal->m_eGoalType = (EAIGoalType)GOALTYPE_Follow;
-			return pGoal;
-		}
-		break;
-	case GOALTYPE_DodgeGunfire:
-		{
-			TAIGoalDodgeGunfire* pGoal = new TAIGoalDodgeGunfire;
-			pGoal->m_eGoalType = (EAIGoalType)GOALTYPE_DodgeGunfire;
-			return pGoal;
-		}
-		break;
-	default:
-		return TGCoreInterface::AI_AllocateGoal(eGoalType);
-	}
-}
-TAISensorBase* TGSilentHillInterface::AI_AllocateSensor(int eSensorType) // FUNCTION: SHH 0x10dea680
-{
-	switch (eSensorType)
-	{
-	case SENSORTYPE_Breakables:
-		{
-			TAISensorBreakables* pSensor = new TAISensorBreakables;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_Breakables;
-			return pSensor;
-		}
-		break;
-	case SENSORTYPE_PartnerPosition:
-		{
-			TAISensorPartnerPosition* pSensor = new TAISensorPartnerPosition;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_PartnerPosition;
-			return pSensor;
-		}
-		break;
-	case SENSORTYPE_NurseHearDisturbance:
-		{
-			TAISensorNurseHearDisturbance* pSensor = new TAISensorNurseHearDisturbance;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_NurseHearDisturbance;
-			return pSensor;
-		}
-		break;
-	case SENSORTYPE_NurseSeeCharacter:
-		{
-			TAISensorNurseSeeCharacter* pSensor = new TAISensorNurseSeeCharacter;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_NurseSeeCharacter;
-			return pSensor;
-		}
-		break;
-	case SENSORTYPE_ApproachingCharacter:
-		{
-			TAISensorApproachingCharacter* pSensor = new TAISensorApproachingCharacter;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_ApproachingCharacter;
-			return pSensor;
-		}
-		break;
-	case SENSORTYPE_EnemyVisiblePosition:
-		{
-			TAISensorEnemyVisiblePosition* pSensor = new TAISensorEnemyVisiblePosition;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_EnemyVisiblePosition;
-			return pSensor;
-		}
-		break;
-	case SENSORTYPE_SafeFirePosition:
-		{
-			TAISensorSafeFirePosition* pSensor = new TAISensorSafeFirePosition;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_SafeFirePosition;
-			return pSensor;
-		}
-		break;
-	case SENSORTYPE_Lights:
-		{
-			TAISensorLights* pSensor = new TAISensorLights;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_Lights;
-			return pSensor;
-		}
-		break;
-	case SENSORTYPE_NeedlerFleshSack:
-		{
-			TAISensorNeedlerFleshSack* pSensor = new TAISensorNeedlerFleshSack;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_NeedlerFleshSack;
-			return pSensor;
-		}
-		break;
-	case SENSORTYPE_PartnerIsInCombat:
-		{
-			TAISensorPartnerIsInCombat* pSensor = new TAISensorPartnerIsInCombat;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_PartnerIsInCombat;
-			return pSensor;
-		}
-		break;
-	case SENSORTYPE_NeedlerRetreatPosition:
-		{
-			TAISensorNeedlerRetreatPosition* pSensor = new TAISensorNeedlerRetreatPosition;
-			pSensor->m_eSensorType = (EAISensorType)SENSORTYPE_NeedlerRetreatPosition;
-			return pSensor;
-		}
-		break;
-	default:
-		return TGCoreInterface::AI_AllocateSensor(eSensorType);
-	}
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x10dee180 ??1TScriptBindNameList@@QAE@XZ // Needs the script-bind type and its registration helpers.
 // FUNCTION: SHH 0x10dee4c0 ??_GTAIActionEvadeBackpedal@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dee500 ??_GTAISensorPartnerPosition@@UAEPAXI@Z

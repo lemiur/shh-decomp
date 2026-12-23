@@ -1,4 +1,31 @@
-#ifndef SHV_AIENUMVALUES_H
+// The Xbox 360 build's line tables show the AI_Allocate functions expanding this file inside their switches, one line
+// per type, in enum order. The macro names are ours.
+#if defined(AI_ALLOC_ACTION)
+	AI_ALLOC_ACTION(DestroyBreakables)
+	AI_ALLOC_ACTION(Follow)
+	AI_ALLOC_ACTION(DodgeStrafe)
+	AI_ALLOC_ACTION(EvadeBackpedal)
+	AI_ALLOC_ACTION(GotoEnemyVisiblePosition)
+	AI_ALLOC_ACTION(RushPosition)
+	AI_ALLOC_ACTION(GotoRetreatPosition)
+	AI_ALLOC_ACTION(NeedlerCeilingJump)
+#elif defined(AI_ALLOC_GOAL)
+	AI_ALLOC_GOAL(DestroyBreakable)
+	AI_ALLOC_GOAL(Follow)
+	AI_ALLOC_GOAL(DodgeGunfire)
+#elif defined(AI_ALLOC_SENSOR)
+	AI_ALLOC_SENSOR(Breakables)
+	AI_ALLOC_SENSOR(PartnerPosition)
+	AI_ALLOC_SENSOR(NurseHearDisturbance)
+	AI_ALLOC_SENSOR(NurseSeeCharacter)
+	AI_ALLOC_SENSOR(ApproachingCharacter)
+	AI_ALLOC_SENSOR(EnemyVisiblePosition)
+	AI_ALLOC_SENSOR(SafeFirePosition)
+	AI_ALLOC_SENSOR(Lights)
+	AI_ALLOC_SENSOR(NeedlerFleshSack)
+	AI_ALLOC_SENSOR(PartnerIsInCombat)
+	AI_ALLOC_SENSOR(NeedlerRetreatPosition)
+#elif !defined(SHV_AIENUMVALUES_H)
 #define SHV_AIENUMVALUES_H
 
 enum EAICharClassSHV

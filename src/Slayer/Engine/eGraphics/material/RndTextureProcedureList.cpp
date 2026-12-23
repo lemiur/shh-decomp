@@ -103,9 +103,9 @@ inline TRndTextureProcedure* TRndTextureProcedureConstructor::operator()(TXMLPro
 		TRndTextureProcedure_DynamicWater* pProc = new TRndTextureProcedure_DynamicWater(); pProc->XML_Serialize(f); return pProc;
 	}
 	return 0;
-}void TRndTextureProcedureList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1106ece0
+}
+void TRndTextureProcedureList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1106ece0
 {
-
 
 
 

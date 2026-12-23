@@ -70,11 +70,11 @@ void TCamComConstPosFocOffset::ModifyCameraData(TCamData& modified, TControlInpu
 	Matrix3Transform(&vWorldOffset, &camMtx, &m_curCamRelOffset);
 	modified.m_pos += vWorldOffset;
 	modified.m_foc += vWorldOffset;
-}void TCamComConstPosFocOffset::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d22cc0
+}
+void TCamComConstPosFocOffset::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d22cc0
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << CONSTPOSFOCOFFSET >>"));
 	dStrings.Add(TColorString(g_colorWhite, TString("      Camera-relative offset (gun): <%.3f %.3f %.3f>", m_camRelOffsetGun.x, m_camRelOffsetGun.y, m_camRelOffsetGun.z)));
 	dStrings.Add(TColorString(g_colorWhite, TString("      Camera-relative offset (no gun): <%.3f %.3f %.3f>", m_camRelOffsetNoGun.x, m_camRelOffsetNoGun.y, m_camRelOffsetNoGun.z)));
 }// FUNCTION: SHH 0x10d233a0 ??_GTCamComConstPosFocOffset@@UAEPAXI@Z // Body requires reconstruction. 
-
 // FUNCTION: SHH 0x10d22f50 static ValidateName

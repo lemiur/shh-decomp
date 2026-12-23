@@ -28,43 +28,13 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-INSTANCE_IMPLEMENT(IBreakable, IDynamicMesh) // FUNCTION: SHH 0x10352f00 // FUNCTION: SHH 0x10352f10 // FUNCTION: SHH 0x10352f20 // FUNCTION: SHH 0x10352f30 // FUNCTION: SHH 0x10352f40
-
 void TBreakableInclusionItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10352d50 // Verify the property helper and editor type store.
 {
 	pScriptDef->Prop_AddInstPtr("Linked Object", m_pObject, 0)->SetHelpText("Use this to link to a placed object in the world.");
 	pScriptDef->Prop_AddRes("Weapon", ".", "gameinfo\\weapons", ".xml", m_weaponFileName, 0)->SetHelpText("Use this to specify the file name of a certain type of weapon.")->nSlayEdPropType = 3;
 }
+
+
 
 bool TBreakableInclusionItem::Compare(IInstancePtr<IObject> pObject) // FUNCTION: SHH 0x10352dc0
 {
@@ -82,6 +52,18 @@ bool TBreakableInclusionItem::Compare(IInstancePtr<IObject> pObject) // FUNCTION
 	return false;
 }
 
+
+
+
+
+
+INSTANCE_IMPLEMENT(IBreakable, IDynamicMesh) // FUNCTION: SHH 0x10352f00 // FUNCTION: SHH 0x10352f10 // FUNCTION: SHH 0x10352f20 // FUNCTION: SHH 0x10352f30 // FUNCTION: SHH 0x10352f40
+
+
+
+
+
+
 IBreakable::IBreakable() // FUNCTION: SHH 0x10352f80
 	: m_offsetToCenter(0.0f, 0.0f, 0.0f), m_pOriginalMesh(0), m_pDestroyedMesh(0), m_destroyedStatic(0), m_triggerWhenHit(0),
 	  m_damageFlags(0), m_useDestroyedMesh(true), m_dead(false), m_IsFixed(false), m_explosionOnlyDamageAttacker(false),
@@ -94,6 +76,7 @@ IBreakable::IBreakable() // FUNCTION: SHH 0x10352f80
 IBreakable::~IBreakable() // FUNCTION: SHH 0x10353140
 {
 }
+
 
 void IBreakable::Object_Remove() // FUNCTION: SHH 0x10353230 // Verify the temporary mesh ownership and deleting destructor.
 {
@@ -112,6 +95,10 @@ void IBreakable::Object_Remove() // FUNCTION: SHH 0x10353230 // Verify the tempo
 	Parent::Object_Remove();
 }
 
+
+
+
+
 void IBreakable::PreCache() // FUNCTION: SHH 0x10353310
 {
 	Parent::PreCache();
@@ -119,12 +106,18 @@ void IBreakable::PreCache() // FUNCTION: SHH 0x10353310
 	m_explosionProps.PreCache(this);
 }
 
+
+
+
 bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x103533a0
 {
 	Parent::SerializePersistentData(aArchive);
 	aArchive << m_dead;
 	return aArchive.errorMessage == 0;
 }
+
+
+
 
 bool IBreakable::Init() // FUNCTION: SHH 0x103533e0
 {
@@ -178,6 +171,13 @@ bool IBreakable::Init() // FUNCTION: SHH 0x103533e0
 	}
 	return true;
 }
+
+
+
+
+
+
+
 
 
 
@@ -404,12 +404,12 @@ void IBreakable::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: 
 	}
 }
 
-
-
-
-
-
-
+// FUNCTION: SHH 0x10354920
+void IBreakable::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
+{
+	Parent::SlayEd_QueryDrawInfo(dList);
+	m_explosionProps.SlayEd_QueryDrawInfo(this, dList);
+}
 
 
 
@@ -629,12 +629,12 @@ void IBreakable::StreamingCallbackUnload(TResource_Base* pMasterResource, void* 
 
 
 
-// FUNCTION: SHH 0x10354920
-void IBreakable::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
-{
-	Parent::SlayEd_QueryDrawInfo(dList);
-	m_explosionProps.SlayEd_QueryDrawInfo(this, dList);
-}
+
+
+
+
+
+
 
 
 

@@ -70,7 +70,8 @@ void TWaterProcess::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10
 	pScriptDef->Prop_AddInstPtr("Water surface", pWaterSurface, 0)->SetHelpText("This should be a brush, and if it is a water brush it will receive splash events");
 	pScriptDef->Prop_AddInstPtr("NPC teleport", pNPCTeleport, 0);
 	pScriptDef->Prop_AddBool("Destroys npcs?", m_destroyNPCs, 0);
-}void TWaterProcess::SlayEd_QueryDrawInfo(IObject* pObject, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1037e780
+}
+void TWaterProcess::SlayEd_QueryDrawInfo(IObject* pObject, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1037e780
 {
 	if (pSafeExit)
 		dList.Add(new TInstRenderDataLink(pObject, pSafeExit, TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
@@ -79,7 +80,6 @@ void TWaterProcess::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10
 	if (pNPCTeleport)
 		dList.Add(new TInstRenderDataLink(pObject, pNPCTeleport, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
 }
-
 
 
 
@@ -115,7 +115,8 @@ void TWaterProcess::ProcessExit(IObject* pObject, const ISectorInfo* pNewSector)
 
 void TWaterProcess::ProcessFootstep(IObject* pObject, int indexSector) // FUNCTION: SHH 0x1037ec30
 {
-}void TWaterProcess::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037ec40
+}
+void TWaterProcess::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1037ec40
 {
 	for (int i = m_dAction.Length() - 1; i >= 0; --i)
 	{
@@ -139,7 +140,6 @@ void TWaterProcess::ProcessFootstep(IObject* pObject, int indexSector) // FUNCTI
 		}
 	}
 }
-
 
 
 
@@ -180,12 +180,12 @@ bool ISectorInfo::Init() // FUNCTION: SHH 0x1037f070
 void ISectorInfo::Trigger() // FUNCTION: SHH 0x1037f0a0
 {
 	Parent::Trigger();
-}void ISectorInfo::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1037f0c0
+}
+void ISectorInfo::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1037f0c0
 {
 	dList.Add(new TInstRenderDataSprite("SectorInfo", 32.0f));
 	dList.Add(new TInstRenderDataLink(this, m_tieToStreamGroup, TRGB(0.5f, 1.0f, 1.0f), true, 1.0f, false));
 }
-
 
 
 

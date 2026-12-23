@@ -982,6 +982,40 @@ int TAttackTable::GetIndexOf(TIDString idString)
 	return -1;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TAttackTable::LinkSequencesToTable(const scripting::TScriptCharacter* pDst, unsigned char type) // FUNCTION: SHH 0x106f3980
 {
 	const TArray<scripting::TSequenceMapping>& sequences = pDst->GetMySequences();
@@ -1000,40 +1034,6 @@ void TAttackTable::LinkSequencesToTable(const scripting::TScriptCharacter* pDst,
 	}
 }
 
-// Cache defined below.
-// TAttackTable* TAttackTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type)
-// FUNCTION: SHH 0x106f46a0
-void TAttackTable::Uncache(TAttackTable* pTable, bool bDeleteIfNoRefs)
-{
-	if (pTable == 0)
-	{
-		return;
-	}
-	if (pTable->pLockInfo->lockCount != 0)
-	{
-		pTable->pLockInfo->lockCount--;
-	}
-	if (bDeleteIfNoRefs && pTable->pLockInfo->lockCount == 0)
-	{
-		if (pTable->pPrev != 0)
-		{
-			pTable->pPrev->pNext = pTable->pNext;
-		}
-		else
-		{
-			pAllList = pTable->pNext;
-		}
-		if (pTable->pNext != 0)
-		{
-			pTable->pNext->pPrev = pTable->pPrev;
-		}
-		delete pTable->pLockInfo;
-		pTable->pLockInfo = 0;
-		delete pTable->m_attackNameMap;
-		pTable->m_attackNameMap = 0;
-		delete[] (unsigned char*)pTable;
-	}
-}
 TAttackTable* TAttackTable::Cache(const char* szTableName, const scripting::TScriptCharacter* pDst, unsigned char type) // FUNCTION: SHH 0x106f3aa0
 {
 	if (!szTableName)
@@ -1179,31 +1179,31 @@ TAttackTable* TAttackTable::Cache(const char* szTableName, const scripting::TScr
 	return pData;
 }
 
+void TAttackTable::Uncache(TAttackTable* pTable, bool bDeleteIfNoRefs) // FUNCTION: SHH 0x106f46a0
+{
+	if (pTable == 0)
+		return;
 
+	if (pTable->pLockInfo->lockCount != 0)
+		pTable->pLockInfo->lockCount--;
 
+	if (bDeleteIfNoRefs && pTable->pLockInfo->lockCount == 0)
+	{
+		if (pTable->pPrev != 0)
+			pTable->pPrev->pNext = pTable->pNext;
+		else
+			pAllList = pTable->pNext;
 
+		if (pTable->pNext != 0)
+			pTable->pNext->pPrev = pTable->pPrev;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		delete pTable->pLockInfo;
+		pTable->pLockInfo = 0;
+		delete pTable->m_attackNameMap;
+		pTable->m_attackNameMap = 0;
+		delete[] (unsigned char*)pTable;
+	}
+}
 
 
 
@@ -1280,6 +1280,7 @@ void TTableFieldMomentum::Process(TAttackEntry& entry, TArray<char const *>& dLi
 	}
 }
 
+
 // FUNCTION: SHH 0x106f4d60
 void TTableFieldDamage::Process(TAttackEntry& entry, TArray<char const *>& dList)
 {
@@ -1290,12 +1291,10 @@ void TTableFieldDamage::Process(TAttackEntry& entry, TArray<char const *>& dList
 		InvalidTableEntry(error);
 	}
 }
-
 // FUNCTION: SHH 0x106f4df0
 void TTableFieldBlank::Process(TAttackEntry& entry, TArray<char const *>& dList)
 {
 }
-
 // FUNCTION: SHH 0x106f4e00
 void TTableFieldMultiString::Process(TAttackEntry& entry, TArray<char const *>& dList)
 {
@@ -1314,9 +1313,10 @@ void TTableFieldMultiString::Process(TAttackEntry& entry, TArray<char const *>& 
 		pProcessor->Process(base + offset, "");
 	}
 }
-
 TString TAttackTable::GetTableName() // FUNCTION: SHH 0x106f4ea0
 { return pLockInfo->lockName; }
+
+
 TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // FUNCTION: SHH 0x106f4ee0
 {
 	TCSVTable csv;

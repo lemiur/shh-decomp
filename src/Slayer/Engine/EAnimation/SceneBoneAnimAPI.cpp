@@ -4,78 +4,78 @@
 #include <stdio.h>
 #include "SceneFacialAnimation.h"
 #include "../../Tools/HavokTools/BoneGroupFileNames.h"
+#include "../../StdGlobal/StdGlobalParams.h"
 static float FPS = 60.0f; static float R2D = 57.29578f; // no retail code reads them
 namespace TAnimationAPI {
-TAnimationRep::~TAnimationRep() // FUNCTION: SHH 0x10fcfd40
-{
-}
+
+
+
 // include: c:\slayer\PC
-TAnimationRep& TAnimationRep::operator=(const TAnimationRep& other) // FUNCTION: SHH 0x10fcfd50
-{
-	m_animation = other.m_animation;
-	m_updateTrackMask = other.m_updateTrackMask;
-	m_isFacial = other.m_isFacial;
-	m_group = other.m_group;
-	m_dirty = other.m_dirty;
-	m_time = other.m_time;
-	m_weight = other.m_weight;
-	return *this;
-}
 
-bool TAnimationRep::operator==(const TAnimationRep& other) // FUNCTION: SHH 0x10fcfdc0
-{
-	return m_animation == other.m_animation
-		&& m_group == other.m_group
-		&& m_time == other.m_time
-		&& m_weight == other.m_weight
-		&& m_updateTrackMask == other.m_updateTrackMask
-		&& m_isFacial == other.m_isFacial;
-}
 
-TSkeletonState::TSkeletonState(void* pInstanceData, TResource<HavokAnimationAPI::THavokAnimData> animation, void* pGroup) // FUNCTION: SHH 0x10fcfe60 // The inline animation constructor still allocates a different caller frame.
-{
-	m_instanceData = pInstanceData;
-	m_dirty = true;
-	m_numFacialAnimReps = 0;
-	TAnimationRep rep(animation, pGroup, 0.0f, 1.0f);
-	AddRep(rep);
-}
 
-TSkeletonState::~TSkeletonState() // FUNCTION: SHH 0x10fcff20
-{
-	if (m_instanceData)
-	{
-		ReleaseSkeletonInstance(m_instanceData);
-	}
-	m_dAnimation.Clear();
-}
 
-int TSkeletonState::FindRep(TResource<HavokAnimationAPI::THavokAnimData> animation) // FUNCTION: SHH 0x10fcff90
-{
-	int count = m_dAnimation.Length();
-	for (int i = 0; i < count; ++i)
-	{
-		if (animation == m_dAnimation[i].GetAnimation())
-		{
-			return i;
-		}
-	}
-	return -1;
-}
 
-void L_EliminateDuplicates(const TArray<const char*>& dSource, TArray<const char*>& dUnique) // FUNCTION: SHH 0x10fd0000
-{
-	THashString<int, 101> hNames(false);
-	for (int i = 0; i < dSource.Length(); ++i)
-	{
-		int nPrevious;
-		if (!hNames.Find(nPrevious, dSource[i]))
-		{
-			hNames.Insert(dSource[i], i);
-			dUnique.Add(dSource[i]);
-		}
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 
 struct TBoneAnimPackageRef;
@@ -112,6 +112,70 @@ TArray<TBoneAnimPackageRef*> m_dPackages;
 #include "../../StdGlobal/EGInterface.h"
 namespace TAnimationAPI
 {
+TAnimationRep::~TAnimationRep() // FUNCTION: SHH 0x10fcfd40
+{
+}
+TAnimationRep& TAnimationRep::operator=(const TAnimationRep& other) // FUNCTION: SHH 0x10fcfd50
+{
+	m_animation = other.m_animation;
+	m_updateTrackMask = other.m_updateTrackMask;
+	m_isFacial = other.m_isFacial;
+	m_group = other.m_group;
+	m_dirty = other.m_dirty;
+	m_time = other.m_time;
+	m_weight = other.m_weight;
+	return *this;
+}
+bool TAnimationRep::operator==(const TAnimationRep& other) // FUNCTION: SHH 0x10fcfdc0
+{
+	return m_animation == other.m_animation
+		&& m_group == other.m_group
+		&& m_time == other.m_time
+		&& m_weight == other.m_weight
+		&& m_updateTrackMask == other.m_updateTrackMask
+		&& m_isFacial == other.m_isFacial;
+}
+TSkeletonState::TSkeletonState(void* pInstanceData, TResource<HavokAnimationAPI::THavokAnimData> animation, void* pGroup) // FUNCTION: SHH 0x10fcfe60 // The inline animation constructor still allocates a different caller frame.
+{
+	m_instanceData = pInstanceData;
+	m_dirty = true;
+	m_numFacialAnimReps = 0;
+	TAnimationRep rep(animation, pGroup, 0.0f, 1.0f);
+	AddRep(rep);
+}
+TSkeletonState::~TSkeletonState() // FUNCTION: SHH 0x10fcff20
+{
+	if (m_instanceData)
+	{
+		ReleaseSkeletonInstance(m_instanceData);
+	}
+	m_dAnimation.Clear();
+}
+int TSkeletonState::FindRep(TResource<HavokAnimationAPI::THavokAnimData> animation) // FUNCTION: SHH 0x10fcff90
+{
+	int count = m_dAnimation.Length();
+	for (int i = 0; i < count; ++i)
+	{
+		if (animation == m_dAnimation[i].GetAnimation())
+		{
+			return i;
+		}
+	}
+	return -1;
+}
+void L_EliminateDuplicates(const TArray<const char*>& dSource, TArray<const char*>& dUnique) // FUNCTION: SHH 0x10fd0000
+{
+	THashString<int, 101> hNames(false);
+	for (int i = 0; i < dSource.Length(); ++i)
+	{
+		int nPrevious;
+		if (!hNames.Find(nPrevious, dSource[i]))
+		{
+			hNames.Insert(dSource[i], i);
+			dUnique.Add(dSource[i]);
+		}
+	}
+}
 void L_BuildRefs(const char* pDirectory, const char* pPackageName, const char* pAnimName, void*) // FUNCTION: SHH 0x10fd0140
 {
 	if (!pDirectory)
@@ -144,14 +208,33 @@ void L_BuildRefs(const char* pDirectory, const char* pPackageName, const char* p
 		pPackage->m_hAnimations.Insert(pAnimName, ref);
 	}
 }
+// GLOBAL: SHH 0x11900718
+bool m_mustResourceScan = true;
 
-
+void TAnimationAPI::Initialize() // FUNCTION: SHH 0x10fd02f0
+{
+	m_dPackages.Clear();
+	m_mustResourceScan = true;
+	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);
+	HavokAnimationAPI::Init();
+	Mem_PopCategory("Havok_System");
+}
+void TAnimationAPI::Shutdown() // FUNCTION: SHH 0x10fd0330
+{
+	HavokAnimationAPI::Shutdown();
+}
+void* TAnimationAPI::Resource_LoadSkel(TArchive& archive, int bytes, const TFileName& filename, void*) // FUNCTION: SHH 0x10fd0340
+{
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
+		return CreateNativeSkeletonData(archive, bytes, filename);
+	else
+		return CreateNonNativeSkeletonData(archive, bytes, filename);
+}
 void* Resource_LoadAnim(TArchive& archive, int bytes, const TFileName&, void*) // FUNCTION: SHH 0x10fd03a0
 {
 	HavokAnimationAPI::THavokAnimData* pAnim = GetAnimation(archive, bytes, 0, 0);
 	return pAnim;
 }
-
 const char* Resource_StatSkel(void* pData, int, int iter, char* output) // FUNCTION: SHH 0x10fd03d0
 {
 	HavokAnimationAPI::THavokSkeletonData* pSkel = static_cast<HavokAnimationAPI::THavokSkeletonData*>(pData);
@@ -164,7 +247,6 @@ const char* Resource_StatSkel(void* pData, int, int iter, char* output) // FUNCT
 		return 0;
 	}
 }
-
 const char* Resource_StatAnim(void* pData, int bytes, int iter, char* output) // FUNCTION: SHH 0x10fd0420
 {
 	struct TInline
@@ -201,13 +283,19 @@ const char* Resource_StatAnim(void* pData, int bytes, int iter, char* output) //
 		return 0;
 	}
 }
+
+
+
+
 void Resource_InitSkel(void*) // FUNCTION: SHH 0x10fd0580
 {
 }
 
+
 void Resource_InitAnim(void*) // FUNCTION: SHH 0x10fd0590
 {
 }
+
 
 void Resource_AnimMapUnload(void* pData) // FUNCTION: SHH 0x10fd05a0
 {
@@ -220,105 +308,17 @@ void Resource_AnimMapUnload(void* pData) // FUNCTION: SHH 0x10fd05a0
 	Mem_DataIsInGlobalHeap(pAnim); // R36: The original discards the heap query result.
 }
 
+
 void Resource_UnloadSkel(void* pData) // FUNCTION: SHH 0x10fd05d0
 {
 	delete static_cast<HavokAnimationAPI::THavokSkeletonData*>(pData);
 
 }
 
-
 void Resource_UnloadAnim(void* pData) // FUNCTION: SHH 0x10fd0620
 {
 	ReleaseAnimation(static_cast<HavokAnimationAPI::THavokAnimData*>(pData));
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -376,15 +376,38 @@ void Skel_UnregisterCallback(void* hAnim, TAnimationCallback* pCallback) // FUNC
 	pInst->UnregisterCallback(pCallback);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 bool FacialAnimation_IsValid() // FUNCTION: SHH 0x10fd08a0
 {
 	return true;
 }
 
+
+
+
 TFacialAnimation* FacialAnimation_Init() // FUNCTION: SHH 0x10fd08b0
 {
 	return new TFacialAnimation;
 }
+
+
+
+
 
 TFacialAnimation* FacialAnimation_Get() // FUNCTION: SHH 0x10fd0930
 {
@@ -395,6 +418,64 @@ TFacialAnimation* FacialAnimation_Get() // FUNCTION: SHH 0x10fd0930
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "../../StdGlobal/EGInterface.h"
 
 // FUNCTION: SHH 0x10fd0c40 ??0TBoneAnimPackageRef@@QAE@PAU?$THashAllocator@UTBoneAnimRef@@@@@Z
 // FUNCTION: SHH 0x10fd0d20 ??1?$THashString@UTBoneAnimRef@@$0GF@@@UAE@XZ
@@ -410,20 +491,6 @@ TFacialAnimation* FacialAnimation_Get() // FUNCTION: SHH 0x10fd0930
 // FUNCTION: SHH 0x10fd1690 ?Allocate@?$THashAllocator@UTBoneAnimRef@@@@QAEPAU?$THashNode@UTBoneAnimRef@@@@XZ
 // FUNCTION: SHH 0x10fd1750 ?Allocate@?$THashAllocator@PAUTBoneAnimPackageRef@@@@QAEPAU?$THashNode@PAUTBoneAnimPackageRef@@@@XZ
 // FUNCTION: SHH 0x10fd1810 ?Free@?$THashAllocator@UTBoneAnimRef@@@@QAEPAU?$THashNode@UTBoneAnimRef@@@@PAU2@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x10fd1890 ?Clear@?$TArray@PAUTBoneAnimPackageRef@@@@QAEXXZ
 // FUNCTION: SHH 0x10fd1910 ?Add@?$TArray@PAUTBoneAnimPackageRef@@@@QAEHABQAUTBoneAnimPackageRef@@@Z
 // FUNCTION: SHH 0x10fd1a70 ?Expand@?$TArray@PAUTBoneAnimPackageRef@@@@AAEXH@Z
@@ -441,47 +508,3 @@ TFacialAnimation* FacialAnimation_Get() // FUNCTION: SHH 0x10fd0930
 // FUNCTION: SHH 0x10fd2210 ?OnHeapReset@?$TArray@PAUTBoneAnimPackageRef@@@@UAEXXZ
 // FUNCTION: SHH 0x10fd22d0 ??_G?$TArray@PAUTBoneAnimPackageRef@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10fd2310 ??1?$TArray@PAUTBoneAnimPackageRef@@@@UAE@XZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// GLOBAL: SHH 0x11900718
-bool m_mustResourceScan = true;
-
-void TAnimationAPI::Initialize() // FUNCTION: SHH 0x10fd02f0
-{
-	m_dPackages.Clear();
-	m_mustResourceScan = true;
-	Mem_PushCategory("Havok_System", MEMORYGROUP_PROGRAMMING);
-	HavokAnimationAPI::Init();
-	Mem_PopCategory("Havok_System");
-}
-
-void TAnimationAPI::Shutdown() // FUNCTION: SHH 0x10fd0330
-{
-	HavokAnimationAPI::Shutdown();
-}
-
-#include "../../StdGlobal/EGInterface.h"
-#include "../../StdGlobal/StdGlobalParams.h"
-
-void* TAnimationAPI::Resource_LoadSkel(TArchive& archive, int bytes, const TFileName& filename, void*) // FUNCTION: SHH 0x10fd0340
-{
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
-		return CreateNativeSkeletonData(archive, bytes, filename);
-	else
-		return CreateNonNativeSkeletonData(archive, bytes, filename);
-}

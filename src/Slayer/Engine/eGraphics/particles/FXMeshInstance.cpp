@@ -74,17 +74,6 @@ void TFXMeshInstance::Reset(const TMatrix4& ptmParent) // FUNCTION: SHH 0x10ffcc
 	m_fAge = 0.0f;
 }
 
-
-
-// TFXMeshInstance::IsFinished
-bool TFXMeshInstance::IsFinished() const // FUNCTION: SHH 0x10ffcd30
-{ return TFXInstance::IsFinished(); }
-
-
-// TFXMeshInstance::ChangeState
-void TFXMeshInstance::ChangeState(unsigned char aState, float fTimeToChange) // FUNCTION: SHH 0x10ffcd50
-{ TFXInstance::ChangeState(aState, fTimeToChange); }
-
 void TFXMeshInstance::SetRenderOptions(unsigned int flgOptions) // FUNCTION: SHH 0x10ffcd00
 {
 }
@@ -94,6 +83,14 @@ void TFXMeshInstance::Finish(float fTimeToFinish) // FUNCTION: SHH 0x10ffcd10
 	FreeData();
 
 }
+
+// TFXMeshInstance::IsFinished
+bool TFXMeshInstance::IsFinished() const // FUNCTION: SHH 0x10ffcd30
+{ return TFXInstance::IsFinished(); }
+
+// TFXMeshInstance::ChangeState
+void TFXMeshInstance::ChangeState(unsigned char aState, float fTimeToChange) // FUNCTION: SHH 0x10ffcd50
+{ TFXInstance::ChangeState(aState, fTimeToChange); }
 
 bool TFXMeshInstance::IsActive() const // FUNCTION: SHH 0x10ffcd70
 {
@@ -232,6 +229,9 @@ int TFXMeshInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, 
 	}
 	return 1;
 }
+
+
+
 
 
 

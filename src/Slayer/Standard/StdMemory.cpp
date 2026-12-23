@@ -503,10 +503,10 @@ void Mem_LogCategoryStack() // FUNCTION: SHH 0x100fd920
 		}
 		pThread = pThread->pNext;
 	}
-}void Mem_SetArtificialCategory(const char* pBuffer, const char* pDisplayMessage, TMemoryGroup group, unsigned int currentByteTotal, int allocCount) // FUNCTION: SHH 0x100fdbe0
+}
+void Mem_SetArtificialCategory(const char* pBuffer, const char* pDisplayMessage, TMemoryGroup group, unsigned int currentByteTotal, int allocCount) // FUNCTION: SHH 0x100fdbe0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_MEMORYMANAGER));
-
 	TMemoryCategory* pCategory;
 	for (pCategory = s_MemCategoryStats.dMemCategory_Buffer; pCategory; pCategory = pCategory->pNext)
 	{

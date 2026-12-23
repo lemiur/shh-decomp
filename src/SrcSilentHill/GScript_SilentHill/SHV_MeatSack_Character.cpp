@@ -29,8 +29,8 @@ void char_script_Meatsack::InitCollision() // FUNCTION: SHH 0x10abd770
 	m_capsule_Dmeetbag_root = DefineCollisionCapsule("Dmeetbag_root", 0x80);
 }
 
-
-
+void char_script_Meatsack::PreCache() // FUNCTION: SHH 0x10abd7a0
+{ parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); c.SoundPreCache("meatsack"); }
 
 void char_script_Meatsack::InitScript() // FUNCTION: SHH 0x10abd7d0
 {
@@ -53,42 +53,6 @@ void char_script_Meatsack::InitScript() // FUNCTION: SHH 0x10abd7d0
 
 static scripting::TScriptCharacterDefImpl<char_script_Meatsack> tmp_cs_Meatsack_("Meatsack"); bool char_script_Meatsack::m_unDeadStripped;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void char_script_Meatsack::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10abda60
-{
-	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); parent::ExecuteCommonMoves(elapsed);
-}
-
-
-bool char_script_Meatsack::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10abda90
-{
-	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
-	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
-}
-
-
-
-
-
-
-
-
-
-
 void char_script_Meatsack::InitInLevel() // FUNCTION: SHH 0x10abd980
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); }
 
@@ -104,6 +68,17 @@ void char_script_Meatsack::TickScript(float elapsed) // FUNCTION: SHH 0x10abd9e0
 bool char_script_Meatsack::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10abda10
 { SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
+
+void char_script_Meatsack::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10abda60
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); parent::ExecuteCommonMoves(elapsed);
+}
+
+bool char_script_Meatsack::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10abda90
+{
+	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
+	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
+}
 
 void char_script_Meatsack::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10abdac0
 {
@@ -148,6 +123,15 @@ void char_script_Meatsack::DetermineWoundDamageType(bool& bHandled, EAICharClass
 		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
 
+
+
+void char_script_Meatsack::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10abe350
+{ SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); if (!bHandled) parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
+
+
+
+
+
 void char_script_Meatsack::TickStateManager(float elapsed) // FUNCTION: SHH 0x10abe3a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack);
@@ -159,14 +143,24 @@ void char_script_Meatsack::TickStateManager(float elapsed) // FUNCTION: SHH 0x10
 }
 
 
-void char_script_Meatsack::PreCache() // FUNCTION: SHH 0x10abd7a0
-{ parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); c.SoundPreCache("meatsack"); }
+
+
+
+
+
 
 void char_script_Meatsack::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10abe420
 { SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); parent::UpdateVariables(elapsed); }
 
-void char_script_Meatsack::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10abe350
-{ SCRIPT_CHARACTER_CONTEXT(char_script_Meatsack); if (!bHandled) parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
+
+
+
+
+
+
+
+
+
 
 void char_script_Meatsack::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10abe450
 {
@@ -174,6 +168,12 @@ void char_script_Meatsack::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SH
 	c.Blend(c.sIdle, c.giRandom(0, c.GetAnimationLastFrame(c.sIdle)), 10, false);
 	parent::ExecuteFirstScriptTick(elapsed);
 }
+
+
+
+
+
+
 
 
 void char_script_Meatsack::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10abe4b0

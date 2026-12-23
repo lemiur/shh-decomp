@@ -316,11 +316,11 @@ void ITriggerSequence::SequenceCompleted() // FUNCTION: SHH 0x104f7680
 
 
 
-}void ITriggerSequence::InformLeavingSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x104f7790
+}
+void ITriggerSequence::InformLeavingSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x104f7790
 {
 	SequenceCompleted();
 }
-
 void ITriggerSequence::InformLoopedSequence(const scripting::TSequence* pSequence) // FUNCTION: SHH 0x104f77b0
 {
 	SequenceCompleted();

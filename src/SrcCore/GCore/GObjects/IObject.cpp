@@ -2387,10 +2387,10 @@ TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(TCinematic* pCinematic) const
 	}
 
 	return matrix;
-}TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCinematic) const // FUNCTION: SHH 0x10340dc0
+}
+TMatrix4 IObject::Mtx_GetKeyframeHierarchyRelative(float fTime, TCinematic* pCinematic) const // FUNCTION: SHH 0x10340dc0
 {
 	TMatrix4 tmReturn;
-
 	if (pCinematic)
 	{
 		tmReturn = pCinematic->Mtx_GetKeyframeRelative(fTime);

@@ -53,6 +53,7 @@ void LoadMapFile(char* filename);
 void ImagehlpStackWalk(CONTEXT* context);
 extern "C" void* _ReturnAddress(); // <intrin.h>
 #pragma intrinsic(_ReturnAddress)
+
 char* GetExceptionName(unsigned int Code) // FUNCTION: SHH 0x10c0c820
 {
 	switch (Code)
@@ -80,16 +81,6 @@ char* GetExceptionName(unsigned int Code) // FUNCTION: SHH 0x10c0c820
 	default: return const_cast<char*>("Unknown exception");
 	}
 }
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -140,12 +131,6 @@ TString LogFunctionName(TString MingleName) // FUNCTION: SHH 0x10c0ca70
 
 
 }
-
-
-
-
-
-
 
 long GetDllModuleIndex(char* moduleName) // FUNCTION: SHH 0x10c0cb90
 {
@@ -369,192 +354,119 @@ void LoadAllMapFiles() // FUNCTION: SHH 0x10c0de50
 	}
 }
 
-void ShowLastError(char* title) // FUNCTION: SHH 0x10c0e5b0
-{
-	char* message;
-	FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-		0, GetLastError(), MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), reinterpret_cast<char*>(&message), 0, 0);
-	if (TExceptionHandlerBase::GetExceptionInterface() ? !TExceptionHandlerBase::GetExceptionInterface()->bIgnoreExceptionMsg : true)
-		MessageBoxA(0, message, title, MB_ICONINFORMATION);
-	LocalFree(message);
-}
 
-void FailInfo() // FUNCTION: SHH 0x10c0e630
-{
-	char* message;
-	FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
-		0, GetLastError(), MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), reinterpret_cast<char*>(&message), 0, 0);
-	if (TExceptionHandlerBase::GetExceptionInterface() ? !TExceptionHandlerBase::GetExceptionInterface()->bIgnoreExceptionMsg : true)
-		MessageBoxA(0, message, "Error", MB_ICONINFORMATION);
-	LocalFree(message);
-}
 
-bool InitImagehlpFunctions() // FUNCTION: SHH 0x10c0e6b0
-{
-	HMODULE imageHelp = LoadLibraryA("IMAGEHLP.DLL");
-	if (!imageHelp)
-	{
-		Log("No ImageHlp.Dll");
-		return false;
-	}
-	s_symInitialize = reinterpret_cast<BOOL (WINAPI*)(HANDLE, PCSTR, BOOL)>(GetProcAddress(imageHelp, "SymInitialize"));
-	if (!s_symInitialize)
-	{
-		Log("No SymInitialize");
-		return false;
-	}
-	s_symCleanup = reinterpret_cast<BOOL (WINAPI*)(HANDLE)>(GetProcAddress(imageHelp, "SymCleanup"));
-	if (!s_symCleanup)
-	{
-		Log("No SymCleanup");
-		return false;
-	}
-	s_stackWalk = reinterpret_cast<BOOL (WINAPI*)(DWORD, HANDLE, HANDLE, LPSTACKFRAME, PVOID, PREAD_PROCESS_MEMORY_ROUTINE,
-		PFUNCTION_TABLE_ACCESS_ROUTINE, PGET_MODULE_BASE_ROUTINE, PTRANSLATE_ADDRESS_ROUTINE)>(GetProcAddress(imageHelp, "StackWalk"));
-	if (!s_stackWalk)
-	{
-		Log("No _StackWalk");
-		return false;
-	}
-	s_symFunctionTableAccess = reinterpret_cast<PFUNCTION_TABLE_ACCESS_ROUTINE>(GetProcAddress(imageHelp, "SymFunctionTableAccess"));
-	if (!s_symFunctionTableAccess)
-	{
-		Log("No SymFunctionTableAccess");
-		return false;
-	}
-	s_symGetModuleBase = reinterpret_cast<PGET_MODULE_BASE_ROUTINE>(GetProcAddress(imageHelp, "SymGetModuleBase"));
-	if (!s_symGetModuleBase)
-	{
-		Log("No SynGetModuleBase");
-		return false;
-	}
-	s_symGetSymFromAddr = reinterpret_cast<BOOL (WINAPI*)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SYMBOL)>(GetProcAddress(imageHelp, "SymGetSymFromAddr"));
-	if (!s_symGetSymFromAddr)
-	{
-		Log("No SymGetSymFromAddr");
-		return false;
-	}
-	if (!s_symInitialize(GetCurrentProcess(), ".", TRUE))
-	{
-		Log("SymInitialize fails");
-		FailInfo();
-		return false;
-	}
-	return true;
-}
 
-BOOL GetLogicalAddress(void* address, char* moduleName, DWORD length, DWORD& section, DWORD& offset) // FUNCTION: SHH 0x10c0ea20
-{
-	MEMORY_BASIC_INFORMATION mbi;
-	if (!VirtualQuery(address, &mbi, sizeof(mbi)))
-		return FALSE;
 
-	DWORD hMod = reinterpret_cast<DWORD>(mbi.AllocationBase);
-	if (!GetModuleFileNameA(reinterpret_cast<HMODULE>(hMod), moduleName, length))
-		return FALSE;
 
-	IMAGE_DOS_HEADER* pDosHdr = reinterpret_cast<IMAGE_DOS_HEADER*>(hMod);
-	if (!pDosHdr)
-	{
-		TString message("Call stack could not be traced - crash appears to have occurred within system code...(mem at 0x%08X)\n", address);
-		if (TTimerManager::GetTimerContext())
-		{
-			const char* timers[3];
-			int count;
-			TTimerManager::GetTimerStack(timers, count, 3);
-			for (int i = 0; i < count; ++i)
-				message.Append(TString("  TMR %s\n", timers[i]));
-		}
-		{
-			const char* memory[2];
-			int count;
-			G_GetMemoryStack(memory, count, 2);
-			for (int i = 0; i < count; ++i)
-				message.Append(TString("  MEM %s\n", memory[i]));
-		}
-		Abort(message);
-	}
 
-	IMAGE_NT_HEADERS* pNtHdr = reinterpret_cast<IMAGE_NT_HEADERS*>(hMod + pDosHdr->e_lfanew);
-	IMAGE_SECTION_HEADER* pSection = IMAGE_FIRST_SECTION(pNtHdr);
-	DWORD rva = reinterpret_cast<DWORD>(address) - hMod;
-	for (unsigned int i = 0; i < pNtHdr->FileHeader.NumberOfSections; ++i, ++pSection)
-	{
-		DWORD sectionStart = pSection->VirtualAddress;
-		DWORD sectionEnd = sectionStart + max(pSection->SizeOfRawData, pSection->Misc.VirtualSize);
-		if (rva >= sectionStart && rva <= sectionEnd)
-		{
-			section = i + 1;
-			offset = rva - sectionStart;
-			return TRUE;
-		}
-	}
-	return FALSE;
-}
 
-void ImagehlpStackWalk(CONTEXT* context) // FUNCTION: SHH 0x10c0ece0 // Follows the ImagehlpStackWalk of Matt Pietrek's MSJEXHND sample (MSJ, April 1997).
-{
-	if (!InitImagehlpFunctions())
-		return;
 
-	STACKFRAME sf;
-	memset(&sf, 0, sizeof(sf));
-	sf.AddrPC.Offset = context->Eip;
-	sf.AddrPC.Mode = AddrModeFlat;
-	sf.AddrStack.Offset = context->Esp;
-	sf.AddrStack.Mode = AddrModeFlat;
-	sf.AddrFrame.Offset = context->Ebp;
-	sf.AddrFrame.Mode = AddrModeFlat;
 
-	strcat(s_callStack, "\nIMAGE HELP STACK:\n");
-	Log(TErrorString("---------------------------------------------------------"));
-	Log(TErrorString("IMAGE HELP STACK"));
-	Log(TErrorString("---------------------------------------------------------"));
 
-	int nFrames = 0;
-	while (true)
-	{
-		if (!s_stackWalk(IMAGE_FILE_MACHINE_I386, GetCurrentProcess(), GetCurrentThread(), &sf, context,
-			0, s_symFunctionTableAccess, s_symGetModuleBase, 0))
-			break;
 
-		if (sf.AddrFrame.Offset == 0)
-			break;
 
-		BYTE symbolBuffer[sizeof(IMAGEHLP_SYMBOL) + 512];
-		PIMAGEHLP_SYMBOL pSymbol = reinterpret_cast<PIMAGEHLP_SYMBOL>(symbolBuffer);
-		pSymbol->SizeOfStruct = sizeof(symbolBuffer);
-		pSymbol->MaxNameLength = 512;
 
-		DWORD symDisplacement = 0;
-		if (s_symGetSymFromAddr(GetCurrentProcess(), sf.AddrPC.Offset, &symDisplacement, pSymbol))
-		{
-			Log(TErrorString("%hs+%X", pSymbol->Name, symDisplacement));
-			strcat(s_callStack, TString("%hs+%X\n", pSymbol->Name, symDisplacement).GetBufPtr());
-		}
-		else
-		{
-			char szModule[MAX_PATH] = "";
-			DWORD section = 0, offset = 0;
-			GetLogicalAddress(reinterpret_cast<void*>(sf.AddrPC.Offset), szModule, sizeof(szModule), section, offset);
-			long functionIndex = GetFuncIndex(section, offset, GetDllModuleIndex(szModule));
-			if (functionIndex != -1)
-			{
-				TString line("%04X:%08X %s [%s]", section, offset, szModule, *LogFunctionName(MapFileFunctions[functionIndex].Name));
-				Log(line);
-				line += "\n";
-				strcat(s_callStack, *line);
-			}
-			else
-			{
-				Log(TErrorString("%04X:%08X %s", section, offset, szModule));
-				strcat(s_callStack, TString("%04X:%08X %s\n", section, offset, szModule).GetBufPtr());
-			}
-		}
-	}
-	Log(TErrorString("---------------------------------------------------------"));
-	s_symCleanup(GetCurrentProcess());
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1461,76 +1373,192 @@ void LogCallStack(unsigned long CrashPtr, void* ESP_MAX, unsigned int ExceptionC
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void ShowLastError(char* title) // FUNCTION: SHH 0x10c0e5b0
+{
+	char* message;
+	FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+		0, GetLastError(), MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), reinterpret_cast<char*>(&message), 0, 0);
+	if (TExceptionHandlerBase::GetExceptionInterface() ? !TExceptionHandlerBase::GetExceptionInterface()->bIgnoreExceptionMsg : true)
+		MessageBoxA(0, message, title, MB_ICONINFORMATION);
+	LocalFree(message);
+}
+
+void FailInfo() // FUNCTION: SHH 0x10c0e630
+{
+	char* message;
+	FormatMessageA(FORMAT_MESSAGE_ALLOCATE_BUFFER | FORMAT_MESSAGE_FROM_SYSTEM | FORMAT_MESSAGE_IGNORE_INSERTS,
+		0, GetLastError(), MAKELANGID(LANG_NEUTRAL, SUBLANG_DEFAULT), reinterpret_cast<char*>(&message), 0, 0);
+	if (TExceptionHandlerBase::GetExceptionInterface() ? !TExceptionHandlerBase::GetExceptionInterface()->bIgnoreExceptionMsg : true)
+		MessageBoxA(0, message, "Error", MB_ICONINFORMATION);
+	LocalFree(message);
+}
+
+bool InitImagehlpFunctions() // FUNCTION: SHH 0x10c0e6b0
+{
+	HMODULE imageHelp = LoadLibraryA("IMAGEHLP.DLL");
+	if (!imageHelp)
+	{
+		Log("No ImageHlp.Dll");
+		return false;
+	}
+	s_symInitialize = reinterpret_cast<BOOL (WINAPI*)(HANDLE, PCSTR, BOOL)>(GetProcAddress(imageHelp, "SymInitialize"));
+	if (!s_symInitialize)
+	{
+		Log("No SymInitialize");
+		return false;
+	}
+	s_symCleanup = reinterpret_cast<BOOL (WINAPI*)(HANDLE)>(GetProcAddress(imageHelp, "SymCleanup"));
+	if (!s_symCleanup)
+	{
+		Log("No SymCleanup");
+		return false;
+	}
+	s_stackWalk = reinterpret_cast<BOOL (WINAPI*)(DWORD, HANDLE, HANDLE, LPSTACKFRAME, PVOID, PREAD_PROCESS_MEMORY_ROUTINE,
+		PFUNCTION_TABLE_ACCESS_ROUTINE, PGET_MODULE_BASE_ROUTINE, PTRANSLATE_ADDRESS_ROUTINE)>(GetProcAddress(imageHelp, "StackWalk"));
+	if (!s_stackWalk)
+	{
+		Log("No _StackWalk");
+		return false;
+	}
+	s_symFunctionTableAccess = reinterpret_cast<PFUNCTION_TABLE_ACCESS_ROUTINE>(GetProcAddress(imageHelp, "SymFunctionTableAccess"));
+	if (!s_symFunctionTableAccess)
+	{
+		Log("No SymFunctionTableAccess");
+		return false;
+	}
+	s_symGetModuleBase = reinterpret_cast<PGET_MODULE_BASE_ROUTINE>(GetProcAddress(imageHelp, "SymGetModuleBase"));
+	if (!s_symGetModuleBase)
+	{
+		Log("No SynGetModuleBase");
+		return false;
+	}
+	s_symGetSymFromAddr = reinterpret_cast<BOOL (WINAPI*)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SYMBOL)>(GetProcAddress(imageHelp, "SymGetSymFromAddr"));
+	if (!s_symGetSymFromAddr)
+	{
+		Log("No SymGetSymFromAddr");
+		return false;
+	}
+	if (!s_symInitialize(GetCurrentProcess(), ".", TRUE))
+	{
+		Log("SymInitialize fails");
+		FailInfo();
+		return false;
+	}
+	return true;
+}
+
+BOOL GetLogicalAddress(void* address, char* moduleName, DWORD length, DWORD& section, DWORD& offset) // FUNCTION: SHH 0x10c0ea20
+{
+	MEMORY_BASIC_INFORMATION mbi;
+	if (!VirtualQuery(address, &mbi, sizeof(mbi)))
+		return FALSE;
+
+	DWORD hMod = reinterpret_cast<DWORD>(mbi.AllocationBase);
+	if (!GetModuleFileNameA(reinterpret_cast<HMODULE>(hMod), moduleName, length))
+		return FALSE;
+
+	IMAGE_DOS_HEADER* pDosHdr = reinterpret_cast<IMAGE_DOS_HEADER*>(hMod);
+	if (!pDosHdr)
+	{
+		TString message("Call stack could not be traced - crash appears to have occurred within system code...(mem at 0x%08X)\n", address);
+		if (TTimerManager::GetTimerContext())
+		{
+			const char* timers[3];
+			int count;
+			TTimerManager::GetTimerStack(timers, count, 3);
+			for (int i = 0; i < count; ++i)
+				message.Append(TString("  TMR %s\n", timers[i]));
+		}
+		{
+			const char* memory[2];
+			int count;
+			G_GetMemoryStack(memory, count, 2);
+			for (int i = 0; i < count; ++i)
+				message.Append(TString("  MEM %s\n", memory[i]));
+		}
+		Abort(message);
+	}
+
+	IMAGE_NT_HEADERS* pNtHdr = reinterpret_cast<IMAGE_NT_HEADERS*>(hMod + pDosHdr->e_lfanew);
+	IMAGE_SECTION_HEADER* pSection = IMAGE_FIRST_SECTION(pNtHdr);
+	DWORD rva = reinterpret_cast<DWORD>(address) - hMod;
+	for (unsigned int i = 0; i < pNtHdr->FileHeader.NumberOfSections; ++i, ++pSection)
+	{
+		DWORD sectionStart = pSection->VirtualAddress;
+		DWORD sectionEnd = sectionStart + max(pSection->SizeOfRawData, pSection->Misc.VirtualSize);
+		if (rva >= sectionStart && rva <= sectionEnd)
+		{
+			section = i + 1;
+			offset = rva - sectionStart;
+			return TRUE;
+		}
+	}
+	return FALSE;
+}
+
+void ImagehlpStackWalk(CONTEXT* context) // FUNCTION: SHH 0x10c0ece0 // Follows the ImagehlpStackWalk of Matt Pietrek's MSJEXHND sample (MSJ, April 1997).
+{
+	if (!InitImagehlpFunctions())
+		return;
+
+	STACKFRAME sf;
+	memset(&sf, 0, sizeof(sf));
+	sf.AddrPC.Offset = context->Eip;
+	sf.AddrPC.Mode = AddrModeFlat;
+	sf.AddrStack.Offset = context->Esp;
+	sf.AddrStack.Mode = AddrModeFlat;
+	sf.AddrFrame.Offset = context->Ebp;
+	sf.AddrFrame.Mode = AddrModeFlat;
+
+	strcat(s_callStack, "\nIMAGE HELP STACK:\n");
+	Log(TErrorString("---------------------------------------------------------"));
+	Log(TErrorString("IMAGE HELP STACK"));
+	Log(TErrorString("---------------------------------------------------------"));
+
+	int nFrames = 0;
+	while (true)
+	{
+		if (!s_stackWalk(IMAGE_FILE_MACHINE_I386, GetCurrentProcess(), GetCurrentThread(), &sf, context,
+			0, s_symFunctionTableAccess, s_symGetModuleBase, 0))
+			break;
+
+		if (sf.AddrFrame.Offset == 0)
+			break;
+
+		BYTE symbolBuffer[sizeof(IMAGEHLP_SYMBOL) + 512];
+		PIMAGEHLP_SYMBOL pSymbol = reinterpret_cast<PIMAGEHLP_SYMBOL>(symbolBuffer);
+		pSymbol->SizeOfStruct = sizeof(symbolBuffer);
+		pSymbol->MaxNameLength = 512;
+
+		DWORD symDisplacement = 0;
+		if (s_symGetSymFromAddr(GetCurrentProcess(), sf.AddrPC.Offset, &symDisplacement, pSymbol))
+		{
+			Log(TErrorString("%hs+%X", pSymbol->Name, symDisplacement));
+			strcat(s_callStack, TString("%hs+%X\n", pSymbol->Name, symDisplacement).GetBufPtr());
+		}
+		else
+		{
+			char szModule[MAX_PATH] = "";
+			DWORD section = 0, offset = 0;
+			GetLogicalAddress(reinterpret_cast<void*>(sf.AddrPC.Offset), szModule, sizeof(szModule), section, offset);
+			long functionIndex = GetFuncIndex(section, offset, GetDllModuleIndex(szModule));
+			if (functionIndex != -1)
+			{
+				TString line("%04X:%08X %s [%s]", section, offset, szModule, *LogFunctionName(MapFileFunctions[functionIndex].Name));
+				Log(line);
+				line += "\n";
+				strcat(s_callStack, *line);
+			}
+			else
+			{
+				Log(TErrorString("%04X:%08X %s", section, offset, szModule));
+				strcat(s_callStack, TString("%04X:%08X %s\n", section, offset, szModule).GetBufPtr());
+			}
+		}
+	}
+	Log(TErrorString("---------------------------------------------------------"));
+	s_symCleanup(GetCurrentProcess());
+}
 
 EXCEPTION_DISPOSITION __cdecl _except_handler(EXCEPTION_RECORD* record, void*, CONTEXT* context, void*) // FUNCTION: SHH 0x10c0f550
 {
@@ -1545,7 +1573,6 @@ EXCEPTION_DISPOSITION __cdecl _except_handler(EXCEPTION_RECORD* record, void*, C
 	exit(1);
 	return ExceptionContinueSearch;
 }
-
 
 long WINAPI SlayerExceptionHandler(EXCEPTION_POINTERS* ExceptionInfo) // FUNCTION: SHH 0x10c0f680
 {
@@ -1594,6 +1621,16 @@ long WINAPI SlayerExceptionHandler(EXCEPTION_POINTERS* ExceptionInfo) // FUNCTIO
 	return EXCEPTION_CONTINUE_SEARCH;
 }
 
+void ReportCallStack() // FUNCTION: SHH 0x10c0f900
+{
+	CONTEXT context;
+	RtlCaptureContext(&context);
+	LoadAllMapFiles();
+	Log(TErrorString("---------------------------------------------------------"));
+	ImagehlpStackWalk(&context);
+	Log(TErrorString("---------------------------------------------------------"));
+}
+
 void TestExceptionHandler() // FUNCTION: SHH 0x10c0fa10 // ORIGINAL-ASM: original PC inline __asm reading esp/ebp with uninitialized ctx bug (checked _alloca(0), _AddressOfReturnAddress and VC8 intrin.h under /Od /Ob1: none emits mov [ebp-18h],esp or mov [ebp-8],ebp; X360 Exceptions.cpp:1508-1537 uses GetThreadContext); needs owner ruling on counting ORIGINAL-ASM functions
 {
 	EXCEPTION_RECORD* record = new EXCEPTION_RECORD;
@@ -1614,28 +1651,10 @@ void TestExceptionHandler() // FUNCTION: SHH 0x10c0fa10 // ORIGINAL-ASM: origina
 	delete record;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 unsigned char* TExceptionHandler::GetExceptionHandler() // FUNCTION: SHH 0x10c0fac0
 {
 	return reinterpret_cast<unsigned char*>(_except_handler);
 }
-
 
 bool TExceptionHandler::IsDebuggerPresent() // FUNCTION: SHH 0x10c0fad0
 {
@@ -1644,11 +1663,6 @@ bool TExceptionHandler::IsDebuggerPresent() // FUNCTION: SHH 0x10c0fad0
 
 
 }
-
-
-
-
-
 
 void TSlayerDefaultExceptionHandler::InitDefaultExceptionHandler() // FUNCTION: SHH 0x10c0fae0
 {
@@ -1674,25 +1688,11 @@ void TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler() // FUNCTION
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x10c107f0 (no PDB evidence: ??1TDllInfo@@QAE@XZ)
 
-// FUNCTION: SHH 0x10c10810 ?Add@?$TArray@UTFunctionInfo@@@@QAEHABUTFunctionInfo@@@Z
 
-// FUNCTION: SHH 0x10c109e0 ?Add@?$TArray@UTDllInfo@@@@QAEHABUTDllInfo@@@Z
+
+
 
 // FUNCTION: SHH 0x10c10bb0 (no PDB evidence: ?At@?$TArray@UTFunctionInfo@@@@QAEAAUTFunctionInfo@@H@Z)
 
@@ -1706,13 +1706,13 @@ void TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler() // FUNCTION
 
 // FUNCTION: SHH 0x10c10fc0 (no PDB evidence: ?MoveToNewBuffer@?$TArray@UTDllInfo@@@@AAEXXZ)
 
-// FUNCTION: SHH 0x10c11040 ?SetAllocLength@?$TArray@UTFunctionInfo@@@@QAEXH@Z
 
-// FUNCTION: SHH 0x10c11290 ?Allocate@?$TArray@UTFunctionInfo@@@@CAPAUTFunctionInfo@@H@Z
 
-// FUNCTION: SHH 0x10c112e0 ?SetAllocLength@?$TArray@UTDllInfo@@@@QAEXH@Z
 
-// FUNCTION: SHH 0x10c11450 ?Allocate@?$TArray@UTDllInfo@@@@CAPAUTDllInfo@@H@Z
+
+
+
+
 
 // FUNCTION: SHH 0x10c114a0 (no PDB evidence: ??$UninitializedCopy@PAUTDllInfo@@PAU1@@opt@@YAXPAUTDllInfo@@00@Z)
 
@@ -1728,28 +1728,30 @@ void TSlayerDefaultExceptionHandler::DeinitDefaultExceptionHandler() // FUNCTION
 
 // FUNCTION: SHH 0x10c11910 (no PDB evidence: ?OnHeapSwitch@?$TArray@UTFunctionInfo@@@@UAEXXZ)
 
-// FUNCTION: SHH 0x10c11950 ?OnHeapReset@?$TArray@UTFunctionInfo@@@@UAEXXZ
 
-// FUNCTION: SHH 0x10c11a70 ??1?$TArray@UTFunctionInfo@@@@UAE@XZ
+
+
 
 // FUNCTION: SHH 0x10c11b80 (no PDB evidence: ??0?$TArray@UTDllInfo@@@@QAE@XZ)
 
 // FUNCTION: SHH 0x10c11c00 (no PDB evidence: ?OnHeapSwitch@?$TArray@UTDllInfo@@@@UAEXXZ)
 
-// FUNCTION: SHH 0x10c11c40 ?OnHeapReset@?$TArray@UTDllInfo@@@@UAEXXZ
 
-// FUNCTION: SHH 0x10c11d50 ??1?$TArray@UTDllInfo@@@@UAE@XZ
+
+
 
 
 // Compiler-generated in this object:
+
+// FUNCTION: SHH 0x10c10810 ?Add@?$TArray@UTFunctionInfo@@@@QAEHABUTFunctionInfo@@@Z
+// FUNCTION: SHH 0x10c109e0 ?Add@?$TArray@UTDllInfo@@@@QAEHABUTDllInfo@@@Z
+// FUNCTION: SHH 0x10c11040 ?SetAllocLength@?$TArray@UTFunctionInfo@@@@QAEXH@Z
+// FUNCTION: SHH 0x10c11290 ?Allocate@?$TArray@UTFunctionInfo@@@@CAPAUTFunctionInfo@@H@Z
+// FUNCTION: SHH 0x10c112e0 ?SetAllocLength@?$TArray@UTDllInfo@@@@QAEXH@Z
+// FUNCTION: SHH 0x10c11450 ?Allocate@?$TArray@UTDllInfo@@@@CAPAUTDllInfo@@H@Z
+// FUNCTION: SHH 0x10c11950 ?OnHeapReset@?$TArray@UTFunctionInfo@@@@UAEXXZ
+// FUNCTION: SHH 0x10c11a70 ??1?$TArray@UTFunctionInfo@@@@UAE@XZ
+// FUNCTION: SHH 0x10c11c40 ?OnHeapReset@?$TArray@UTDllInfo@@@@UAEXXZ
+// FUNCTION: SHH 0x10c11d50 ??1?$TArray@UTDllInfo@@@@UAE@XZ
 // FUNCTION: SHH 0x10c11a30 ??_E?$TArray@UTFunctionInfo@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10c11d10 ??_G?$TArray@UTDllInfo@@@@UAEPAXI@Z
-void ReportCallStack() // FUNCTION: SHH 0x10c0f900
-{
-	CONTEXT context;
-	RtlCaptureContext(&context);
-	LoadAllMapFiles();
-	Log(TErrorString("---------------------------------------------------------"));
-	ImagehlpStackWalk(&context);
-	Log(TErrorString("---------------------------------------------------------"));
-}

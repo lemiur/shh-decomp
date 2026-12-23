@@ -711,7 +711,8 @@ INSTANCE_IMPLEMENT(ITriggerMulti, ITrigger) // FUNCTION: SHH 0x104e0370 // FUNCT
 void ITriggerMulti::Trigger() // FUNCTION: SHH 0x104e03f0
 {
 	Parent::Trigger();
-}void ITriggerMulti::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e0410
+}
+void ITriggerMulti::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e0410
 {
 	if (m_TriggerAction == 0 && (m_triggerFlags & TRIGGERFLAG_UNK8))
 		dList.Add(new TInstRenderDataSprite("triggermulti_untrigger", 32.0f));
@@ -721,7 +722,6 @@ void ITriggerMulti::Trigger() // FUNCTION: SHH 0x104e03f0
 		dList.Add(new TInstRenderDataSprite("triggermulti_unghost", 32.0f));
 	else
 		dList.Add(new TInstRenderDataSprite("triggermulti_trigger", 32.0f));
-
 	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
 	ITrigger::SlayEd_QueryDrawInfo(dList);
 }
@@ -1798,7 +1798,8 @@ void ITriggerCinematics::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x104e51
 			}
 		}
 	}
-}void ITriggerCinematics::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e5240
+}
+void ITriggerCinematics::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104e5240
 {
 	dList.Add(new TInstRenderDataSprite("TriggerCinematics", 32.0f));
 	for (int i = 0; i < m_dData.Length(); ++i)
@@ -1811,7 +1812,6 @@ void ITriggerCinematics::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x104e51
 	}
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
-
 
 
 

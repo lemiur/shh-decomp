@@ -63,22 +63,6 @@
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-INSTANCE_IMPLEMENT(ICharacterSilentHill, ICharacter) // FUNCTION: SHH 0x10cd25d0 // FUNCTION: SHH 0x10cd25e0 // FUNCTION: SHH 0x10cd25f0 // FUNCTION: SHH 0x10cd2600 // FUNCTION: SHH 0x10cd2610
-
 TCharacterBoneInfoSilentHill::TCharacterBoneInfoSilentHill() // FUNCTION: SHH 0x10cd2360
 {
 }
@@ -102,6 +86,24 @@ void TCharacterBoneInfoSilentHill::XML_Serialize(TXMLPropertyFormatter& f) // FU
 	f.XML_ChildValue("RightArmIK", m_rightArmIKBone);
 }
 
+
+INSTANCE_IMPLEMENT(ICharacterSilentHill, ICharacter) // FUNCTION: SHH 0x10cd25d0 // FUNCTION: SHH 0x10cd25e0 // FUNCTION: SHH 0x10cd25f0 // FUNCTION: SHH 0x10cd2600 // FUNCTION: SHH 0x10cd2610
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 ICharacterSilentHill::ICharacterSilentHill() // FUNCTION: SHH 0x10cd2650
 	: m_weaponTargetHeadFollow(0.0f, 0.0f, 0.0f),
 	  m_weaponTargetBodyFollow(0.0f, 0.0f, 0.0f),
@@ -123,6 +125,9 @@ ICharacterSilentHill::ICharacterSilentHill() // FUNCTION: SHH 0x10cd2650
 	m_bDialogue_ConversationEnabled = true;
 }
 
+
+
+
 ICharacterSilentHill::~ICharacterSilentHill() // FUNCTION: SHH 0x10cd28a0
 {
 	if (m_pSwarmAttachmentManager)
@@ -132,12 +137,7 @@ ICharacterSilentHill::~ICharacterSilentHill() // FUNCTION: SHH 0x10cd28a0
 	}
 }
 
-void ICharacterSilentHill::InitInLevel() // FUNCTION: SHH 0x10cd2bf0
-{
-	ICharacter::InitInLevel();
-	if (m_physicsRep && m_physicsRep->GetCharacterProxy() && TManager_SilentHill::IsCinematicLevel())
-		m_physicsRep->GetCharacterProxy()->SetEnabled(false);
-}
+
 
 bool ICharacterSilentHill::Init() // FUNCTION: SHH 0x10cd29b0
 {
@@ -148,6 +148,13 @@ bool ICharacterSilentHill::Init() // FUNCTION: SHH 0x10cd29b0
 	ASSERTMSG(m_chestBoneIndex != -1, TString("Cannot find chest bone for %s. It's not called %s", pBaseInformation->m_ScriptName, m_pBoneInfo ? m_pBoneInfo->m_chestBoneName.ToCharPtr() : "(null)"));
 	m_headtrackmgr.GetTargetSelector().InsertBeforeLastCondition(&m_LookAtTracker);
 	return true; }
+
+void ICharacterSilentHill::InitInLevel() // FUNCTION: SHH 0x10cd2bf0
+{
+	ICharacter::InitInLevel();
+	if (m_physicsRep && m_physicsRep->GetCharacterProxy() && TManager_SilentHill::IsCinematicLevel())
+		m_physicsRep->GetCharacterProxy()->SetEnabled(false);
+}
 
 void ICharacterSilentHill::UnGhost() // FUNCTION: SHH 0x10cd2c60
 {
@@ -164,6 +171,8 @@ void ICharacterSilentHill::InitPhysics() // FUNCTION: SHH 0x10cd2e20
 {
 	ICharacter::InitPhysics();
 }
+
+
 
 
 TVector ICharacterSilentHill::GetAimAtPosition() // FUNCTION: SHH 0x10cd2e40
@@ -1263,15 +1272,6 @@ void ICharacterSilentHill::Singleton_OnMapEvent(const char* szMapName, IObject::
 
 	ICharacter::Singleton_OnMapEvent(szMapName, eEvent, flags);
 }
-
-
-
-
-
-
-
-
-
 
 
 

@@ -57,6 +57,85 @@ void TInvestigationFocusState_PuzzleDigitLock::Init() // FUNCTION: SHH 0x10e6ece
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TInvestigationFocusState_PuzzleDigitLock::StartState() // FUNCTION: SHH 0x10e6f1a0
 {
 	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
@@ -277,652 +356,6 @@ void TInvestigationFocusState_PuzzleDigitLock::UpdateLockMechanism(float elapsed
 	}
 }
 
-void TInvestigationFocusState_PuzzleKeyPad::Init() // FUNCTION: SHH 0x10e70d70
-{
-}
-
-void TInvestigationFocusState_PuzzleKeyPad::StartState() // FUNCTION: SHH 0x10e70d80
-{
-	TPuzzleWireSwapActionMessage message;
-	message.m_location = GetLocation();
-	m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
-	if (message.m_bStartActionDelay)
-	{
-		StartActionDelay();
-		m_bMoveDone = false;
-		m_pFP->GetInvestigationObject()->SetInputLockoutTimer();
-	}
-}
-
-void TInvestigationFocusState_PuzzleKeyPad::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e70eb0
-{
-}
-
-bool TInvestigationFocusState_PuzzleKeyPad::ProcessInterrupt() // FUNCTION: SHH 0x10e70ec0
-{
-	return true;
-}
-
-void TInvestigationFocusState_PuzzleKeyPad::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e70ed0
-{
-	ProcessActionDelay(elapsed);
-	if (ActionDelayOver())
-	{
-		TPuzzleWireSwapActionDelayOverMessage message;
-		m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
-	}
-}
-
-void TInvestigationFocusState_PuzzleKeyPad::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e70fb0
-{
-	pDef->Prop_AddFltrGrp_Label("Keypad Puzzle");
-}
-
-bool TInvestigationFocusState_PuzzleKeyPad::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e70fe0
-{
-	IInvestigationFocusState::SerializePersistentData(aArchive);
-	return aArchive.errorMessage == 0;
-}
-
-bool TInvestigationFocusState_PuzzleKeyPad::IsDone() // FUNCTION: SHH 0x10e71010
-{
-	return m_bMoveDone;
-}
-
-void TInvestigationFocusState_PuzzleKeyPad::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e71030
-{
-	IInvestigationFocusState::PuzzleControllerMessage(pMessage);
-	TWireSwapMessageActionOver* pActionOver = rtti_cast<TWireSwapMessageActionOver>(pMessage);
-	if (pActionOver)
-		m_bMoveDone = true;
-	TWireSwapMessageTestSolution* pTestSolution = rtti_cast<TWireSwapMessageTestSolution>(pMessage);
-	if (pTestSolution)
-		m_pFP->GetInvestigationObject()->GetPuzzleController()->TestForSolution();
-}
-
-void TInvestigationFocusState_PuzzleKeyPad::Highlight() // FUNCTION: SHH 0x10e710d0
-{
-	TPuzzleWireSwapHighlightMessage message;
-	message.m_location = GetLocation();
-	m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
-}
-
-void TInvestigationFocusState_PuzzleBlockSlider::Init() // FUNCTION: SHH 0x10e711a0
-{
-}
-
-void TInvestigationFocusState_PuzzleBlockSlider::StartState() // FUNCTION: SHH 0x10e711b0
-{
-	m_fActionDelay = 0.0f;
-	StartActionDelay();
-	m_bDone = false;
-	m_bInAction = true;
-}
-
-void TInvestigationFocusState_PuzzleBlockSlider::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e71200
-{
-}
-
-bool TInvestigationFocusState_PuzzleBlockSlider::ProcessInterrupt() // FUNCTION: SHH 0x10e71210
-{
-	TPuzzleBlockSliderInteruptStateMachineMessage message;
-	m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
-	return true;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TInvestigationFocusState_PuzzleBlockSlider::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e712c0
-{
-	ProcessActionDelay(elapsed);
-	if (ActionDelayOver() && m_bInAction)
-	{
-		if (m_eInput != INPUT_ACTION)
-		{
-			TPuzzleBlockSliderStateMachineMessage message;
-			message.m_from = GetLocation();
-			switch (m_eInput)
-			{
-			case INPUT_LSTICK_UP:
-				message.m_to.SetYCoord(GetLocation().GetYCoord() - 1);
-				message.m_to.SetXCoord(GetLocation().GetXCoord());
-				break;
-			case INPUT_LSTICK_DN:
-				message.m_to.SetYCoord(GetLocation().GetYCoord() + 1);
-				message.m_to.SetXCoord(GetLocation().GetXCoord());
-				break;
-			case INPUT_LSTICK_LT:
-				message.m_to.SetYCoord(GetLocation().GetYCoord());
-				message.m_to.SetXCoord(GetLocation().GetXCoord() - 1);
-				break;
-			case INPUT_LSTICK_RT:
-				message.m_to.SetYCoord(GetLocation().GetYCoord());
-				message.m_to.SetXCoord(GetLocation().GetXCoord() + 1);
-				break;
-			}
-			ASSERT(m_pFP->GetInvestigationObject()->GetPuzzleController());
-			m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
-		}
-		m_bInAction = false;
-		m_pFP->GetInvestigationObject()->SetInputLockoutTimer();
-	}
-}
-
-bool TInvestigationFocusState_PuzzleBlockSlider::IsDone() // FUNCTION: SHH 0x10e71530
-{
-	if (m_bDone && m_fExitDelay == 0.0)
-		return true;
-	return false;
-}
-
-void TInvestigationFocusState_PuzzleBlockSlider::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e71570
-{
-	pDef->Prop_AddFltrGrp_Label("Block Slider");
-}
-
-bool TInvestigationFocusState_PuzzleBlockSlider::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e715a0
-{
-	IInvestigationFocusState::SerializePersistentData(aArchive);
-	aArchive << m_bDone;
-	return aArchive.errorMessage == 0;
-}
-
-void TInvestigationFocusState_PuzzleBlockSlider::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e715e0
-{
-}
-
-void TInvestigationFocusState_PuzzleBlockSlider::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e715f0
-{
-	IInvestigationFocusState::PuzzleControllerMessage(pMessage);
-	TBlockSliderMessageDoneMoving* pDoneMoving = rtti_cast<TBlockSliderMessageDoneMoving>(pMessage);
-	if (pDoneMoving)
-		m_bDone = true;
-}
-
-bool TInvestigationFocusState_PuzzleBlockSlider::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e71630
-{
-	switch (input)
-	{
-	case INPUT_ACTION:
-		m_eInput = INPUT_NONE;
-		break;
-	case INPUT_LSTICK_UP:
-	case INPUT_LSTICK_DN:
-	case INPUT_LSTICK_LT:
-	case INPUT_LSTICK_RT:
-		m_eInput = input;
-		return true;
-	}
-	return false;
-}
-
-bool TInvestigationFocusState_PuzzleBlockSlider::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e71680
-{
-	switch (m_eInput)
-	{
-	case INPUT_LSTICK_UP:
-	case INPUT_LSTICK_DN:
-	case INPUT_LSTICK_LT:
-	case INPUT_LSTICK_RT:
-		return true;
-	}
-	return false;
-}
-
-void TInvestigationFocusState_PuzzleWirePlacement::Init() // FUNCTION: SHH 0x10e716b0
-{
-}
-
-void TInvestigationFocusState_PuzzleWirePlacement::StartState() // FUNCTION: SHH 0x10e716c0
-{
-}
-
-void TInvestigationFocusState_PuzzleWirePlacement::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e716d0
-{
-}
-
-bool TInvestigationFocusState_PuzzleWirePlacement::ProcessInterrupt() // FUNCTION: SHH 0x10e716e0
-{
-	return true;
-}
-
-void TInvestigationFocusState_PuzzleWirePlacement::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e716f0
-{
-	ProcessActionDelay(elapsed);
-	if (ActionDelayOver())
-	{
-		TPuzzleWireSwapActionDelayOverMessage message;
-		m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
-	}
-}
-
-void TInvestigationFocusState_PuzzleWirePlacement::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e717d0
-{
-	pDef->Prop_AddFltrGrp_Label("Wire Swap");
-}
-
-bool TInvestigationFocusState_PuzzleWirePlacement::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e71800
-{
-	IInvestigationFocusState::SerializePersistentData(aArchive);
-	return aArchive.errorMessage == 0;
-}
-
-bool TInvestigationFocusState_PuzzleWirePlacement::IsDone() // FUNCTION: SHH 0x10e71830
-{
-	return m_bMoveDone;
-}
-
-void TInvestigationFocusState_PuzzleWirePlacement::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e71850
-{
-	IInvestigationFocusState::PuzzleControllerMessage(pMessage);
-	TWireSwapMessageActionOver* pActionOver = rtti_cast<TWireSwapMessageActionOver>(pMessage);
-	if (pActionOver)
-		m_bMoveDone = true;
-	TWireSwapMessageTestSolution* pTestSolution = rtti_cast<TWireSwapMessageTestSolution>(pMessage);
-	if (pTestSolution)
-		pTestSolution->unk4 = m_pFP->GetInvestigationObject()->GetPuzzleController()->TestForSolution();
-}
-
-void TInvestigationFocusState_PuzzleWirePlacement::Highlight() // FUNCTION: SHH 0x10e718f0
-{
-	TPuzzleWireSwapHighlightMessage message;
-	message.m_location = GetLocation();
-	m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
-}
-
 // Header/compiler-generated RTTI message methods owned by this object:
 // FUNCTION: SHH 0x10e72500 ?GetTypeInfo@TPuzzleStateMachineMessage@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e72530 ?IsTypeOf@TPuzzleStateMachineMessage@@UBE_NUTTypeInfoPrim@@@Z
@@ -972,13 +405,6 @@ void TInvestigationFocusState_PuzzleWirePlacement::Highlight() // FUNCTION: SHH 
 // FUNCTION: SHH 0x10e73000 ?GetTypeName@TPuzzleBlockSliderStateMachineMessage@@UAEPBDXZ
 // FUNCTION: SHH 0x10e73020 ??1TPuzzleBlockSliderStateMachineMessage@@UAE@XZ
 // FUNCTION: SHH 0x10e73040 ??_GTPuzzleBlockSliderStateMachineMessage@@UAEPAXI@Z
-
-// FUNCTION: SHH 0x10e73080 ??$rtti_cast@UTWireSwapMessageActionOver@@@@YAPAUTWireSwapMessageActionOver@@PAUTRTTI@@@Z
-
-// FUNCTION: SHH 0x10e730f0 ??$rtti_cast@UTWireSwapMessageTestSolution@@@@YAPAUTWireSwapMessageTestSolution@@PAUTRTTI@@@Z
-
-// FUNCTION: SHH 0x10e73160 ??$rtti_cast@UTBlockSliderMessageDoneMoving@@@@YAPAUTBlockSliderMessageDoneMoving@@PAUTRTTI@@@Z
-
 
 static bool s_bMouseCrapCalculated = false;
 // Original unused octagon center; retail initializes it at 0x115275b0 (0x11deefe0).
@@ -1085,7 +511,9 @@ void CalculateBullshitMouseCrap() // FUNCTION: SHH 0x10e6fe00
 		s_clockHrEdgeNorms[i].Normalize();
 	}
 }
+
 static inline int RoundToInt(float fValue) { return (int)(fValue + 0.5); } // The original rounding inline; its name is not recorded.
+
 bool TInvestigationFocusState_PuzzleDigitLock::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e70540
 {
 	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) ||
@@ -1243,3 +671,276 @@ bool TInvestigationFocusState_PuzzleDigitLock::IsCursorInBounds(int mode) // FUN
 		return result;
 	return true;
 }
+
+void TInvestigationFocusState_PuzzleKeyPad::Init() // FUNCTION: SHH 0x10e70d70
+{
+}
+
+void TInvestigationFocusState_PuzzleKeyPad::StartState() // FUNCTION: SHH 0x10e70d80
+{
+	TPuzzleWireSwapActionMessage message;
+	message.m_location = GetLocation();
+	m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
+	if (message.m_bStartActionDelay)
+	{
+		StartActionDelay();
+		m_bMoveDone = false;
+		m_pFP->GetInvestigationObject()->SetInputLockoutTimer();
+	}
+}
+
+void TInvestigationFocusState_PuzzleKeyPad::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e70eb0
+{
+}
+
+bool TInvestigationFocusState_PuzzleKeyPad::ProcessInterrupt() // FUNCTION: SHH 0x10e70ec0
+{
+	return true;
+}
+
+void TInvestigationFocusState_PuzzleKeyPad::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e70ed0
+{
+	ProcessActionDelay(elapsed);
+	if (ActionDelayOver())
+	{
+		TPuzzleWireSwapActionDelayOverMessage message;
+		m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
+	}
+}
+
+void TInvestigationFocusState_PuzzleKeyPad::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e70fb0
+{
+	pDef->Prop_AddFltrGrp_Label("Keypad Puzzle");
+}
+
+bool TInvestigationFocusState_PuzzleKeyPad::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e70fe0
+{
+	IInvestigationFocusState::SerializePersistentData(aArchive);
+	return aArchive.errorMessage == 0;
+}
+
+bool TInvestigationFocusState_PuzzleKeyPad::IsDone() // FUNCTION: SHH 0x10e71010
+{
+	return m_bMoveDone;
+}
+
+void TInvestigationFocusState_PuzzleKeyPad::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e71030
+{
+	IInvestigationFocusState::PuzzleControllerMessage(pMessage);
+	TWireSwapMessageActionOver* pActionOver = rtti_cast<TWireSwapMessageActionOver>(pMessage);
+	if (pActionOver)
+		m_bMoveDone = true;
+	TWireSwapMessageTestSolution* pTestSolution = rtti_cast<TWireSwapMessageTestSolution>(pMessage);
+	if (pTestSolution)
+		m_pFP->GetInvestigationObject()->GetPuzzleController()->TestForSolution();
+}
+
+void TInvestigationFocusState_PuzzleKeyPad::Highlight() // FUNCTION: SHH 0x10e710d0
+{
+	TPuzzleWireSwapHighlightMessage message;
+	message.m_location = GetLocation();
+	m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
+}
+
+void TInvestigationFocusState_PuzzleBlockSlider::Init() // FUNCTION: SHH 0x10e711a0
+{
+}
+
+void TInvestigationFocusState_PuzzleBlockSlider::StartState() // FUNCTION: SHH 0x10e711b0
+{
+	m_fActionDelay = 0.0f;
+	StartActionDelay();
+	m_bDone = false;
+	m_bInAction = true;
+}
+
+void TInvestigationFocusState_PuzzleBlockSlider::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e71200
+{
+}
+
+bool TInvestigationFocusState_PuzzleBlockSlider::ProcessInterrupt() // FUNCTION: SHH 0x10e71210
+{
+	TPuzzleBlockSliderInteruptStateMachineMessage message;
+	m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
+	return true;
+}
+
+void TInvestigationFocusState_PuzzleBlockSlider::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e712c0
+{
+	ProcessActionDelay(elapsed);
+	if (ActionDelayOver() && m_bInAction)
+	{
+		if (m_eInput != INPUT_ACTION)
+		{
+			TPuzzleBlockSliderStateMachineMessage message;
+			message.m_from = GetLocation();
+			switch (m_eInput)
+			{
+			case INPUT_LSTICK_UP:
+				message.m_to.SetYCoord(GetLocation().GetYCoord() - 1);
+				message.m_to.SetXCoord(GetLocation().GetXCoord());
+				break;
+			case INPUT_LSTICK_DN:
+				message.m_to.SetYCoord(GetLocation().GetYCoord() + 1);
+				message.m_to.SetXCoord(GetLocation().GetXCoord());
+				break;
+			case INPUT_LSTICK_LT:
+				message.m_to.SetYCoord(GetLocation().GetYCoord());
+				message.m_to.SetXCoord(GetLocation().GetXCoord() - 1);
+				break;
+			case INPUT_LSTICK_RT:
+				message.m_to.SetYCoord(GetLocation().GetYCoord());
+				message.m_to.SetXCoord(GetLocation().GetXCoord() + 1);
+				break;
+			}
+			ASSERT(m_pFP->GetInvestigationObject()->GetPuzzleController());
+			m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
+		}
+		m_bInAction = false;
+		m_pFP->GetInvestigationObject()->SetInputLockoutTimer();
+	}
+}
+
+bool TInvestigationFocusState_PuzzleBlockSlider::IsDone() // FUNCTION: SHH 0x10e71530
+{
+	if (m_bDone && m_fExitDelay == 0.0)
+		return true;
+	return false;
+}
+
+void TInvestigationFocusState_PuzzleBlockSlider::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e71570
+{
+	pDef->Prop_AddFltrGrp_Label("Block Slider");
+}
+
+bool TInvestigationFocusState_PuzzleBlockSlider::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e715a0
+{
+	IInvestigationFocusState::SerializePersistentData(aArchive);
+	aArchive << m_bDone;
+	return aArchive.errorMessage == 0;
+}
+
+
+
+
+
+
+void TInvestigationFocusState_PuzzleBlockSlider::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e715e0
+{
+}
+
+
+void TInvestigationFocusState_PuzzleBlockSlider::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e715f0
+{
+	IInvestigationFocusState::PuzzleControllerMessage(pMessage);
+	TBlockSliderMessageDoneMoving* pDoneMoving = rtti_cast<TBlockSliderMessageDoneMoving>(pMessage);
+	if (pDoneMoving)
+		m_bDone = true;
+}
+
+
+
+bool TInvestigationFocusState_PuzzleBlockSlider::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e71630
+{
+	switch (input)
+	{
+	case INPUT_ACTION:
+		m_eInput = INPUT_NONE;
+		break;
+	case INPUT_LSTICK_UP:
+	case INPUT_LSTICK_DN:
+	case INPUT_LSTICK_LT:
+	case INPUT_LSTICK_RT:
+		m_eInput = input;
+		return true;
+	}
+	return false;
+}
+
+bool TInvestigationFocusState_PuzzleBlockSlider::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e71680
+{
+	switch (m_eInput)
+	{
+	case INPUT_LSTICK_UP:
+	case INPUT_LSTICK_DN:
+	case INPUT_LSTICK_LT:
+	case INPUT_LSTICK_RT:
+		return true;
+	}
+	return false;
+}
+
+
+
+
+void TInvestigationFocusState_PuzzleWirePlacement::Init() // FUNCTION: SHH 0x10e716b0
+{
+}
+
+void TInvestigationFocusState_PuzzleWirePlacement::StartState() // FUNCTION: SHH 0x10e716c0
+{
+}
+
+void TInvestigationFocusState_PuzzleWirePlacement::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e716d0
+{
+}
+
+bool TInvestigationFocusState_PuzzleWirePlacement::ProcessInterrupt() // FUNCTION: SHH 0x10e716e0
+{
+	return true;
+}
+
+void TInvestigationFocusState_PuzzleWirePlacement::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e716f0
+{
+	ProcessActionDelay(elapsed);
+	if (ActionDelayOver())
+	{
+		TPuzzleWireSwapActionDelayOverMessage message;
+		m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
+	}
+}
+
+void TInvestigationFocusState_PuzzleWirePlacement::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e717d0
+{
+	pDef->Prop_AddFltrGrp_Label("Wire Swap");
+}
+
+bool TInvestigationFocusState_PuzzleWirePlacement::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e71800
+{
+	IInvestigationFocusState::SerializePersistentData(aArchive);
+	return aArchive.errorMessage == 0;
+}
+
+
+bool TInvestigationFocusState_PuzzleWirePlacement::IsDone() // FUNCTION: SHH 0x10e71830
+{
+	return m_bMoveDone;
+}
+
+void TInvestigationFocusState_PuzzleWirePlacement::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e71850
+{
+	IInvestigationFocusState::PuzzleControllerMessage(pMessage);
+	TWireSwapMessageActionOver* pActionOver = rtti_cast<TWireSwapMessageActionOver>(pMessage);
+	if (pActionOver)
+		m_bMoveDone = true;
+	TWireSwapMessageTestSolution* pTestSolution = rtti_cast<TWireSwapMessageTestSolution>(pMessage);
+	if (pTestSolution)
+		pTestSolution->unk4 = m_pFP->GetInvestigationObject()->GetPuzzleController()->TestForSolution();
+}
+
+
+
+
+
+
+void TInvestigationFocusState_PuzzleWirePlacement::Highlight() // FUNCTION: SHH 0x10e718f0
+{
+	TPuzzleWireSwapHighlightMessage message;
+	message.m_location = GetLocation();
+	m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
+}
+
+
+// FUNCTION: SHH 0x10e73080 ??$rtti_cast@UTWireSwapMessageActionOver@@@@YAPAUTWireSwapMessageActionOver@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10e730f0 ??$rtti_cast@UTWireSwapMessageTestSolution@@@@YAPAUTWireSwapMessageTestSolution@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10e73160 ??$rtti_cast@UTBlockSliderMessageDoneMoving@@@@YAPAUTBlockSliderMessageDoneMoving@@PAUTRTTI@@@Z

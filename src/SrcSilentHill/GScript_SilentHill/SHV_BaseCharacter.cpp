@@ -4352,9 +4352,9 @@ void char_script_BaseCharacter::DisplayButtonPressPrompt(bool bTrigger, int iBut
 		}
 		c.Hud_TriggerStrugglePrompt(iButtonPressID);
 	} else { c.Hud_UntriggerStrugglePrompt(); iButtonPressID = -1; }
-}bool char_script_BaseCharacter::IsCharacterHuman(int* pOptionalID) // FUNCTION: SHH 0x10ad43d0
+}
+bool char_script_BaseCharacter::IsCharacterHuman(int* pOptionalID) // FUNCTION: SHH 0x10ad43d0
 {
-
 	scripting::TScriptCharacter* pCharacter = this;
 	if (pOptionalID)
 

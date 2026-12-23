@@ -372,11 +372,11 @@ void ICutscene::Trigger() // FUNCTION: SHH 0x1075f7c0
 			DoStop(true);
 		break;
 	}
-}bool ICutscene::StreamingEnabledSkip() // FUNCTION: SHH 0x1075fa10 // The instance-pointer and streaming state checks await matching.
+}
+bool ICutscene::StreamingEnabledSkip() // FUNCTION: SHH 0x1075fa10 // The instance-pointer and streaming state checks await matching.
 {
 	if (!m_pAllowSkipWhenStreamGroupIsLoaded)
 		return true;
-
 	int groupIndex = IStandard->base.pIF->pStreamMgr->GetStreamGroupIndexFromGroupName(m_pAllowSkipWhenStreamGroupIsLoaded->m_instanceName);
 
 	if (groupIndex >= 0)

@@ -19,7 +19,8 @@ inline float TTargetHomer::NormalizeAngle(float angle)
 	while (angle < -3.14159265358979323846f)
 		angle += 2.0f * 3.14159265358979323846f;
 	return angle;
-}TTargetHomer::TTargetHomer(ICharacter* pCharacter) // FUNCTION: SHH 0x106ec560
+}
+TTargetHomer::TTargetHomer(ICharacter* pCharacter) // FUNCTION: SHH 0x106ec560
 {
 	m_pMe = pCharacter;
 	m_idTarget = 0;
@@ -33,7 +34,6 @@ inline float TTargetHomer::NormalizeAngle(float angle)
 	m_distance = 0.0f;
 	m_rotationOffset = 0.0f;
 	m_rotationRemaining = false;
-
 
 
 }

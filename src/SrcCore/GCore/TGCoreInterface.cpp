@@ -20,6 +20,75 @@
 #include "gameexec.h"
 #include "GameMapManager.h"
 #include "NetworkManager.h"
+#include "AIGoalIdle.h"
+#include "AIGoalKillEnemy.h"
+#include "AIGoalSatisfyInterest.h"
+#include "AIGoalUseHint.h"
+#include "AIGoalEscapeDanger.h"
+#include "AIGoalSearchForLostTarget.h"
+#include "AIGoalReload.h"
+#include "AIGoalSuppressWhileExposed.h"
+#include "AIGoalInvestigate.h"
+#include "AIGoalReacquireTarget.h"
+#include "AIGoalAmbush.h"
+#include "AIGoalReactToWeaponDrawn.h"
+#include "AIGoalFlee.h"
+#include "AIGoalPatrol.h"
+#include "AIGoalAcquireWeapon.h"
+#include "AIGoalCover.h"
+#include "AIGoalObeyMoveOrder.h"
+#include "AIGoalAttackOpportunity.h"
+#include "AISensorDamage.h"
+#include "AISensorLostTarget.h"
+#include "AISensorSeeCharacter.h"
+#include "AISensorInterestPoint.h"
+#include "AISensorMeleeTargetStatus.h"
+#include "AISensorCoverPoint.h"
+#include "AISensorSuppressed.h"
+#include "AISensorCoverRegion.h"
+#include "AISensorFleeToRegion.h"
+#include "AISensorTargetInContainmentRegion.h"
+#include "AISensorTargetWeaponDrawn.h"
+#include "AISensorTargetIsAimingAtMe.h"
+#include "AISensorHearCharacter.h"
+#include "AISensorHearDisturbance.h"
+#include "AISensorNearbyWeapons.h"
+#include "AISensorInfoBounds.h"
+#include "AISensorSquadAggression.h"
+#include "AISensorAttackOpportunities.h"
+#include "AIActionIdle.h"
+#include "AIActionAttack.h"
+#include "AIActionArmWeapon.h"
+#include "AIActionRushEnemy.h"
+#include "AIActionAttackMelee.h"
+#include "AIActionAttackMeleeWait.h"
+#include "AIActionGotoHint.h"
+#include "AIActionUseHint.h"
+#include "AIActionStalkEnemy.h"
+#include "AIActionLoadWeapon.h"
+#include "AIActionCoverIn.h"
+#include "AIActionCoverOut.h"
+#include "AIActionCoverInSuppressed.h"
+#include "AIActionFindSquadTarget.h"
+#include "AIActionSearch.h"
+#include "AIActionSearchFromCover.h"
+#include "AIActionLoadWeaponCovered.h"
+#include "AIActionAttackExposed.h"
+#include "AIActionAttackFromCover.h"
+#include "AIActionMoveInCoverRegion.h"
+#include "AIActionPeekFromHint.h"
+#include "AIActionLookAtDisturbance.h"
+#include "AIActionGotoDisturbance.h"
+#include "AIActionGotoObject.h"
+#include "AIActionUseObject.h"
+#include "AIActionApproachEnemy.h"
+#include "AIActionObeyMoveOrder.h"
+#include "AIActionAttackObject.h"
+#include "AIActionFaceTarget.h"
+#include "AIActionTargetSquadEnemy.h"
+#include "AIActionTargetCharacter.h"
+#include "AIActionTargetDisturbance.h"
+#include "AIActionTargetScripted.h"
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
@@ -46,111 +115,71 @@ static inline TEInterface* IEngine()
 #include "CameraPriorityNames.h"
 #include "CameraDebugModes.h"
 #include <new>
-
-
 // GLOBAL: SHH 0x11aa5024
 TGCoreInterface* TGCoreInterface::sm_pGCoreInterface;
-
 void TGCoreInterface::SetGCoreInterface(TGCoreInterface* pGCoreInterface) // FUNCTION: SHH 0x10883040
 {
 	sm_pGCoreInterface = pGCoreInterface;
 }
-
-
 void TGCoreInterface::GlobalPreCache() // FUNCTION: SHH 0x10883050
 {
 	IStandard->base.pIF->pRes->PreCacheGlobalResources();
 }
-
-
 void TGCoreInterface::Init() // FUNCTION: SHH 0x10883070
 {
 	InitPropertyFiles();
-
-
-
 	ICameraControlManager::SetCameraControlManager(GetGCoreInterface()->CreateCameraManager());
-
-
-
 	_AI_DEBUG_ValidateSizes();
-
-
 	for (int i = 0; i < AI_GetNumberOfStates(); i++)
 	{
 		m_dStateCache.Add(TArray<TAIStateBase *>());
 	}
-
 	AI_PreAllocateStates();
 }
-
-
 void TGCoreInterface::InstanceInit() // FUNCTION: SHH 0x10883140
 {
 	TWeaponManager::CreateInstance();
 }
-
-
 void TGCoreInterface::DeInit() // FUNCTION: SHH 0x10883150
 {
 	for (int i = 0; i < m_dStateCache.Length(); i++)
 	{
 		TArray<TAIStateBase *>& dStates = m_dStateCache.At(i);
-
 		for (int j = 0; j < dStates.Length(); j++)
 		{
 			delete dStates.At(j);
 		}
 	}
-
 	m_dStateCache.Clear();
-
 	TReactionTable::Term();
 	DeInitPropertyFiles();
-
 	TWeaponManager::DeleteInstance();
 	TSurfaceEdgePropertyManager::DeleteInstance();
 }
-
-
 void TGCoreInterface::InitPropertyFiles() // FUNCTION: SHH 0x10883220
 {
 }
-
-
 void TGCoreInterface::DeInitPropertyFiles() // FUNCTION: SHH 0x10883230
 {
 }
-
-
 void TGCoreInterface::SlayEd_Init() // FUNCTION: SHH 0x10883240
 {
 	InitPropertyFiles();
-
-
-
-
 	ICameraControlManager::SetCameraControlManager(CreateCameraManager());
-
-
 }
-
 void TGCoreInterface::SlayEd_Deinit() // FUNCTION: SHH 0x10883280
 {
 	DeInitPropertyFiles();
 }
-
 ICameraControlManager* TGCoreInterface::CreateCameraManager() // FUNCTION: SHH 0x108832a0
 {
 	return new ICameraControlManager;
 }
-
 void TGCoreInterface::ScriptAllocatorInit(TIF_Standard* pStandard, const TString&) // FUNCTION: SHH 0x10883320
 {
 	StdInterfaceAssign(pStandard->base);
 	TSystemsManager::InitSystemManager(esmtGame);
 }
-
 void TGCoreInterface::ScriptAllocatorDeinit(TIF_Standard* pStandard) // FUNCTION: SHH 0x10883350
 {
 	TSystemsManager::DeinitSystemManager(esmtGame);
@@ -163,14 +192,9 @@ void TGCoreInterface::DisplayDialogText(int, localization::TText speaker, locali
 		TGO::UIMessage(speaker.ASCIIString() + TString(" - ") + text.ASCIIString(), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), true);
 	}
 }
-
-
-
 void TGCoreInterface::KillDialogText() // FUNCTION: SHH 0x10883510
 {
 }
-
-
 void TGCoreInterface::GetAllBoneGroups(void* model, TArray<TCBoneAnimTarget>& dGroups) // FUNCTION: SHH 0x10883520 // Verify the inline bone-target lifetime and factory calls.
 {
 	if (model)
@@ -180,17 +204,14 @@ void TGCoreInterface::GetAllBoneGroups(void* model, TArray<TCBoneAnimTarget>& dG
 			TGMBoneGroupFactory::GetBoneGroup(model, static_cast<TCBoneGroup>(i), dGroups.At(i));
 	}
 }
-
 _UI::ILoadingScreenManager* TGCoreInterface::CreateLoadingScreen() // FUNCTION: SHH 0x10883600
 {
 	return new _UI::ILoadingScreenManager;
 }
-
 void TGCoreInterface::GetRelaunchParameters(TArray<TString>& dParam, TArray<TString>& dClearParam, const TString& mapname) // FUNCTION: SHH 0x10883680
 {
 	Log(TString("GetRelaunchParameters: relaunching with checkpoint spawn index %d...", IStandard->base.pIF->pStaticParams->checkpoint));
 	IStandard->base.pIF->pStaticParams->sessionName.ReplaceCharacter(' ', '_');
-
 	dParam.Add(TString("controller:%d", IStandard->base.pIF->pStaticParams->idxController));
 	dParam.Add(TString("memoryunit:%d", IStandard->base.pIF->pStaticParams->idxMemoryUnit));
 	dParam.Add(TString("pack:%d", IStandard->base.pIF->pStaticParams->setPackMode));
@@ -199,7 +220,6 @@ void TGCoreInterface::GetRelaunchParameters(TArray<TString>& dParam, TArray<TStr
 	dParam.Add(TString("preservebackbuffer:0"));
 	dParam.Add(TString("useSelectScreen:0"));
 	dParam.Add(TString("preservelogfile:1"));
-
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->SpecialDemoMode)
 	{
 		bool MapSet = false;
@@ -239,7 +259,6 @@ void TGCoreInterface::GetRelaunchParameters(TArray<TString>& dParam, TArray<TStr
 				MapSet = true;
 			}
 		}
-
 		if (!MapSet)
 		{
 			dParam.Add(TString("map:%s", *mapname));
@@ -249,7 +268,6 @@ void TGCoreInterface::GetRelaunchParameters(TArray<TString>& dParam, TArray<TStr
 	{
 		dParam.Add(TString("map:%s", *mapname));
 	}
-
 	dParam.Add(TString("loadpersistentdata:%d", IStandard->base.pIF->pStaticParams->loadPersistentData));
 	dParam.Add(TString("previousmap:%s", *IStandard->base.pIF->pStaticParams->levelName));
 	dParam.Add(TString("cheats:%d", IStandard->base.pIF->pStaticParams->cheatsEnabled));
@@ -259,26 +277,14 @@ void TGCoreInterface::GetRelaunchParameters(TArray<TString>& dParam, TArray<TStr
 	dParam.Add(TString("language:%s", *IStandard->base.pIF->pStaticParams->strLanguage));
 	dParam.Add(TString("detectdirectlaunch:%d", IStandard->base.pIF->pStaticParams->detectDirectLaunch));
 }
-
-
-
-
-
-
-
-
-
-
 int TGCoreInterface::ConvertStringToRank(const char*) // FUNCTION: SHH 0x108840f0
 {
 	return -1;
 }
-
 const char* TGCoreInterface::ConvertRankToString(int) // FUNCTION: SHH 0x10884100
 {
 	return 0;
 }
-
 void TGCoreInterface::PrecacheCharacters() // FUNCTION: SHH 0x10884110
 {
 	if (bCachedCharacters)
@@ -290,12 +296,6 @@ void TGCoreInterface::PrecacheCharacters() // FUNCTION: SHH 0x10884110
 	{
 		TScriptDef* pDef = TInstanceManager::FindScriptDef(*dNames[i]);
 		ICharacter* pCharacter = rtti_cast<ICharacter>(pDef->CreateInstance());
-
-
-
-
-
-
 
 
 
@@ -320,14 +320,28 @@ void TGCoreInterface::PrecacheCharacters() // FUNCTION: SHH 0x10884110
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
 void TGCoreInterface::UncacheCharacters() // FUNCTION: SHH 0x108842c0
 {
 	bCachedCharacters = false;
 }
+
 bool TGCoreInterface::SetSequencerMap(const char* pMap, int spawnIndex) // FUNCTION: SHH 0x108842e0
 {
 	return IEngine()->pMapSequencer->SetCurrentMap(pMap, spawnIndex);
 }
+
 void TGCoreInterface::Nextmap() // FUNCTION: SHH 0x10884360
 {
 	gGame->m_pManager_Map->Queue_MapChange("", false, true, "", false);
@@ -340,8 +354,6 @@ void TGCoreInterface::GetGameModeNames(TArray<TString>& dModeNames, TArray<int>&
 	dModeNames.Add(TString(static_cast<const char*>("Action")));
 	dModeFlags.Add(2);
 }
-
-
 
 TGPropertyReader* TGCoreInterface::GetPropReader(int readerID) // FUNCTION: SHH 0x108844c0
 {
@@ -383,56 +395,44 @@ void TGCoreInterface::Query_Players(TArray<IObject*>& players) // FUNCTION: SHH 
 
 
 
+
 TAIConditionMgr* TGCoreInterface::AI_AllocateConditionManager() // FUNCTION: SHH 0x108845d0
 {
 	return new TAIConditionMgr;
 }
 
+TAIActionBase* TGCoreInterface::AI_AllocateAction(int eAction) // FUNCTION: SHH 0x10884650
+{
+	switch (eAction)
+	{
+#define AI_ALLOC_ACTION(Name) case ACTIONTYPE_##Name: { TAIActionBase* pNewAction = new TAIAction##Name; pNewAction->m_eActionType = (EAIActionType)ACTIONTYPE_##Name; return pNewAction; } break;
+#include "AIEnumValues.h"
+#undef AI_ALLOC_ACTION
+	}
+	return 0;
+}
 
+TAIGoalBase* TGCoreInterface::AI_AllocateGoal(int eGoal) // FUNCTION: SHH 0x10885830
+{
+	switch (eGoal)
+	{
+#define AI_ALLOC_GOAL(Name) case GOALTYPE_##Name: { TAIGoalBase* pNewGoal = new TAIGoal##Name; pNewGoal->m_eGoalType = (EAIGoalType)GOALTYPE_##Name; return pNewGoal; } break;
+#include "AIEnumValues.h"
+#undef AI_ALLOC_GOAL
+	}
+	return 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TAISensorBase* TGCoreInterface::AI_AllocateSensor(int eSensor) // FUNCTION: SHH 0x10886130
+{
+	switch (eSensor)
+	{
+#define AI_ALLOC_SENSOR(Name) case SENSORTYPE_##Name: { TAISensorBase* pNewSensor = new TAISensor##Name; pNewSensor->m_eSensorType = (EAISensorType)SENSORTYPE_##Name; return pNewSensor; } break;
+#include "AIEnumValues.h"
+#undef AI_ALLOC_SENSOR
+	}
+	return 0;
+}
 
 
 
@@ -491,6 +491,12 @@ TAIMovementControllerBase* TGCoreInterface::AI_AllocateMovementController(int eC
 	}
 	return 0;
 }
+
+
+
+
+
+
 TAIXMLAttributeSetList* TGCoreInterface::AI_AllocateAttributeXmlTemplate() // FUNCTION: SHH 0x10887540
 {
 	return new TAIDatabaseMgr::TAIXMLAttributeSetListCore;
@@ -554,6 +560,8 @@ void TGCoreInterface::AI_GetEvents(TArray<TAIEventDef>& dEventDefs) // FUNCTION:
 
 	dEventDefs.At(0).szDlgType = "FSE";
 }
+
+
 
 
 
@@ -714,174 +722,305 @@ TString TGCoreInterface::BitsToSequenceCategoryString(TBitField<96> cats) // FUN
 	return str;
 }
 
-#include "AIGoalIdle.h"
-#include "AIGoalKillEnemy.h"
-#include "AIGoalSatisfyInterest.h"
-#include "AIGoalUseHint.h"
-#include "AIGoalEscapeDanger.h"
-#include "AIGoalSearchForLostTarget.h"
-#include "AIGoalReload.h"
-#include "AIGoalSuppressWhileExposed.h"
-#include "AIGoalInvestigate.h"
-#include "AIGoalReacquireTarget.h"
-#include "AIGoalAmbush.h"
-#include "AIGoalReactToWeaponDrawn.h"
-#include "AIGoalFlee.h"
-#include "AIGoalPatrol.h"
-#include "AIGoalAcquireWeapon.h"
-#include "AIGoalCover.h"
-#include "AIGoalObeyMoveOrder.h"
-#include "AIGoalAttackOpportunity.h"
 
-#include "AISensorDamage.h"
-#include "AISensorLostTarget.h"
-#include "AISensorSeeCharacter.h"
-#include "AISensorInterestPoint.h"
-#include "AISensorMeleeTargetStatus.h"
-#include "AISensorCoverPoint.h"
-#include "AISensorSuppressed.h"
-#include "AISensorCoverRegion.h"
-#include "AISensorFleeToRegion.h"
-#include "AISensorTargetInContainmentRegion.h"
-#include "AISensorTargetWeaponDrawn.h"
-#include "AISensorTargetIsAimingAtMe.h"
-#include "AISensorHearCharacter.h"
-#include "AISensorHearDisturbance.h"
-#include "AISensorNearbyWeapons.h"
-#include "AISensorInfoBounds.h"
-#include "AISensorSquadAggression.h"
-#include "AISensorAttackOpportunities.h"
 
-#include "AIActionIdle.h"
-#include "AIActionAttack.h"
-#include "AIActionArmWeapon.h"
-#include "AIActionRushEnemy.h"
-#include "AIActionAttackMelee.h"
-#include "AIActionAttackMeleeWait.h"
-#include "AIActionGotoHint.h"
-#include "AIActionUseHint.h"
-#include "AIActionStalkEnemy.h"
-#include "AIActionLoadWeapon.h"
-#include "AIActionCoverIn.h"
-#include "AIActionCoverOut.h"
-#include "AIActionCoverInSuppressed.h"
-#include "AIActionFindSquadTarget.h"
-#include "AIActionSearch.h"
-#include "AIActionSearchFromCover.h"
-#include "AIActionLoadWeaponCovered.h"
-#include "AIActionAttackExposed.h"
-#include "AIActionAttackFromCover.h"
-#include "AIActionMoveInCoverRegion.h"
-#include "AIActionPeekFromHint.h"
-#include "AIActionLookAtDisturbance.h"
-#include "AIActionGotoDisturbance.h"
-#include "AIActionGotoObject.h"
-#include "AIActionUseObject.h"
-#include "AIActionApproachEnemy.h"
-#include "AIActionObeyMoveOrder.h"
-#include "AIActionAttackObject.h"
-#include "AIActionFaceTarget.h"
-#include "AIActionTargetSquadEnemy.h"
-#include "AIActionTargetCharacter.h"
-#include "AIActionTargetDisturbance.h"
-#include "AIActionTargetScripted.h"
 
-#define AI_ALLOC_ACTION(id, cls) case id: { TAIActionBase* p = new cls; p->m_eActionType = id; return p; } break;
-#define AI_ALLOC_GOAL(id, cls) case id: { TAIGoalBase* p = new cls; p->m_eGoalType = id; return p; } break;
-#define AI_ALLOC_SENSOR(id, cls) case id: { TAISensorBase* p = new cls; p->m_eSensorType = id; return p; } break;
 
-TAIActionBase* TGCoreInterface::AI_AllocateAction(int eAction) // FUNCTION: SHH 0x10884650
-{
-	switch (eAction)
-	{
-	AI_ALLOC_ACTION(ACTIONTYPE_Idle, TAIActionIdle)
-	AI_ALLOC_ACTION(ACTIONTYPE_Attack, TAIActionAttack)
-	AI_ALLOC_ACTION(ACTIONTYPE_ArmWeapon, TAIActionArmWeapon)
-	AI_ALLOC_ACTION(ACTIONTYPE_RushEnemy, TAIActionRushEnemy)
-	AI_ALLOC_ACTION(ACTIONTYPE_AttackMelee, TAIActionAttackMelee)
-	AI_ALLOC_ACTION(ACTIONTYPE_AttackMeleeWait, TAIActionAttackMeleeWait)
-	AI_ALLOC_ACTION(ACTIONTYPE_GotoHint, TAIActionGotoHint)
-	AI_ALLOC_ACTION(ACTIONTYPE_UseHint, TAIActionUseHint)
-	AI_ALLOC_ACTION(ACTIONTYPE_StalkEnemy, TAIActionStalkEnemy)
-	AI_ALLOC_ACTION(ACTIONTYPE_LoadWeapon, TAIActionLoadWeapon)
-	AI_ALLOC_ACTION(ACTIONTYPE_CoverIn, TAIActionCoverIn)
-	AI_ALLOC_ACTION(ACTIONTYPE_CoverOut, TAIActionCoverOut)
-	AI_ALLOC_ACTION(ACTIONTYPE_CoverInSuppressed, TAIActionCoverInSuppressed)
-	AI_ALLOC_ACTION(ACTIONTYPE_FindSquadTarget, TAIActionFindSquadTarget)
-	AI_ALLOC_ACTION(ACTIONTYPE_Search, TAIActionSearch)
-	AI_ALLOC_ACTION(ACTIONTYPE_SearchFromCover, TAIActionSearchFromCover)
-	AI_ALLOC_ACTION(ACTIONTYPE_LoadWeaponCovered, TAIActionLoadWeaponCovered)
-	AI_ALLOC_ACTION(ACTIONTYPE_AttackExposed, TAIActionAttackExposed)
-	AI_ALLOC_ACTION(ACTIONTYPE_AttackFromCover, TAIActionAttackFromCover)
-	AI_ALLOC_ACTION(ACTIONTYPE_MoveInCoverRegion, TAIActionMoveInCoverRegion)
-	AI_ALLOC_ACTION(ACTIONTYPE_PeekFromHint, TAIActionPeekFromHint)
-	AI_ALLOC_ACTION(ACTIONTYPE_LookAtDisturbance, TAIActionLookAtDisturbance)
-	AI_ALLOC_ACTION(ACTIONTYPE_GotoDisturbance, TAIActionGotoDisturbance)
-	AI_ALLOC_ACTION(ACTIONTYPE_GotoObject, TAIActionGotoObject)
-	AI_ALLOC_ACTION(ACTIONTYPE_UseObject, TAIActionUseObject)
-	AI_ALLOC_ACTION(ACTIONTYPE_ApproachEnemy, TAIActionApproachEnemy)
-	AI_ALLOC_ACTION(ACTIONTYPE_ObeyMoveOrder, TAIActionObeyMoveOrder)
-	AI_ALLOC_ACTION(ACTIONTYPE_AttackObject, TAIActionAttackObject)
-	AI_ALLOC_ACTION(ACTIONTYPE_FaceTarget, TAIActionFaceTarget)
-	AI_ALLOC_ACTION(ACTIONTYPE_TargetSquadEnemy, TAIActionTargetSquadEnemy)
-	AI_ALLOC_ACTION(ACTIONTYPE_TargetCharacter, TAIActionTargetCharacter)
-	AI_ALLOC_ACTION(ACTIONTYPE_TargetDisturbance, TAIActionTargetDisturbance)
-	case ACTIONTYPE_TargetScripted: { TAIActionBase* p = new TAIActionTargetScripted; p->m_eActionType = ACTIONTYPE_TargetScripted; return p; }
-	}
-	return 0;
-}
 
-TAIGoalBase* TGCoreInterface::AI_AllocateGoal(int eGoal) // FUNCTION: SHH 0x10885830
-{
-	switch (eGoal)
-	{
-	AI_ALLOC_GOAL(GOALTYPE_Idle, TAIGoalIdle)
-	AI_ALLOC_GOAL(GOALTYPE_KillEnemy, TAIGoalKillEnemy)
-	AI_ALLOC_GOAL(GOALTYPE_SatisfyInterest, TAIGoalSatisfyInterest)
-	AI_ALLOC_GOAL(GOALTYPE_UseHint, TAIGoalUseHint)
-	AI_ALLOC_GOAL(GOALTYPE_EscapeDanger, TAIGoalEscapeDanger)
-	AI_ALLOC_GOAL(GOALTYPE_SearchForLostTarget, TAIGoalSearchForLostTarget)
-	AI_ALLOC_GOAL(GOALTYPE_Reload, TAIGoalReload)
-	AI_ALLOC_GOAL(GOALTYPE_SuppressWhileExposed, TAIGoalSuppressWhileExposed)
-	AI_ALLOC_GOAL(GOALTYPE_Investigate, TAIGoalInvestigate)
-	AI_ALLOC_GOAL(GOALTYPE_ReacquireTarget, TAIGoalReacquireTarget)
-	AI_ALLOC_GOAL(GOALTYPE_Ambush, TAIGoalAmbush)
-	AI_ALLOC_GOAL(GOALTYPE_ReactToWeaponDrawn, TAIGoalReactToWeaponDrawn)
-	AI_ALLOC_GOAL(GOALTYPE_Flee, TAIGoalFlee)
-	AI_ALLOC_GOAL(GOALTYPE_Patrol, TAIGoalPatrol)
-	AI_ALLOC_GOAL(GOALTYPE_AcquireWeapon, TAIGoalAcquireWeapon)
-	AI_ALLOC_GOAL(GOALTYPE_Cover, TAIGoalCover)
-	AI_ALLOC_GOAL(GOALTYPE_ObeyMoveOrder, TAIGoalObeyMoveOrder)
-	case GOALTYPE_AttackOpportunity: { TAIGoalBase* p = new TAIGoalAttackOpportunity; p->m_eGoalType = GOALTYPE_AttackOpportunity; return p; }
-	}
-	return 0;
-}
 
-TAISensorBase* TGCoreInterface::AI_AllocateSensor(int eSensor) // FUNCTION: SHH 0x10886130
-{
-	switch (eSensor)
-	{
-	AI_ALLOC_SENSOR(SENSORTYPE_Damage, TAISensorDamage)
-	AI_ALLOC_SENSOR(SENSORTYPE_LostTarget, TAISensorLostTarget)
-	AI_ALLOC_SENSOR(SENSORTYPE_SeeCharacter, TAISensorSeeCharacter)
-	AI_ALLOC_SENSOR(SENSORTYPE_InterestPoint, TAISensorInterestPoint)
-	AI_ALLOC_SENSOR(SENSORTYPE_MeleeTargetStatus, TAISensorMeleeTargetStatus)
-	AI_ALLOC_SENSOR(SENSORTYPE_CoverPoint, TAISensorCoverPoint)
-	AI_ALLOC_SENSOR(SENSORTYPE_Suppressed, TAISensorSuppressed)
-	AI_ALLOC_SENSOR(SENSORTYPE_CoverRegion, TAISensorCoverRegion)
-	AI_ALLOC_SENSOR(SENSORTYPE_FleeToRegion, TAISensorFleeToRegion)
-	AI_ALLOC_SENSOR(SENSORTYPE_TargetInContainmentRegion, TAISensorTargetInContainmentRegion)
-	AI_ALLOC_SENSOR(SENSORTYPE_TargetWeaponDrawn, TAISensorTargetWeaponDrawn)
-	AI_ALLOC_SENSOR(SENSORTYPE_TargetIsAimingAtMe, TAISensorTargetIsAimingAtMe)
-	AI_ALLOC_SENSOR(SENSORTYPE_HearCharacter, TAISensorHearCharacter)
-	AI_ALLOC_SENSOR(SENSORTYPE_HearDisturbance, TAISensorHearDisturbance)
-	AI_ALLOC_SENSOR(SENSORTYPE_NearbyWeapons, TAISensorNearbyWeapons)
-	AI_ALLOC_SENSOR(SENSORTYPE_InfoBounds, TAISensorInfoBounds)
-	AI_ALLOC_SENSOR(SENSORTYPE_SquadAggression, TAISensorSquadAggression)
-	case SENSORTYPE_AttackOpportunities: { TAISensorBase* p = new TAISensorAttackOpportunities; p->m_eSensorType = SENSORTYPE_AttackOpportunities; return p; }
-	}
-	return 0;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
+
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "XMLDataLoader.hpp"
 
 // FUNCTION: SHH 0x1088c4e0 ?Clear@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEXXZ
 // FUNCTION: SHH 0x1088c5a0 ?Add@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEHABU?$TArray@PAUTAIStateBase@@@@@Z
@@ -894,147 +1033,69 @@ TAISensorBase* TGCoreInterface::AI_AllocateSensor(int eSensor) // FUNCTION: SHH 
 // FUNCTION: SHH 0x108922b0 ?Erase@?$TArray@U?$TArray@PAUTAIStateBase@@@@@@QAEXPAU?$TArray@PAUTAIStateBase@@@@0@Z
 // FUNCTION: SHH 0x108924a0 ??$Add@PBQAUTAIStateBase@@@?$TArray@PAUTAIStateBase@@@@QAEXPBQAUTAIStateBase@@0@Z
 // FUNCTION: SHH 0x10893ee0 ?Reset@?$TArray@PAUTAIStateBase@@@@QAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x10890d90 ?Add@?$TArray@PAUTAIStateBase@@@@QAEXABU1@@Z
-
 // FUNCTION: SHH 0x10893800 ??4?$TArray@PAUTAIStateBase@@@@QAEAAU0@ABU0@@Z
-
-
 // FUNCTION: SHH 0x1088c760 ??0?$TArray@UTAIXMLAttributeSetStanceData@@@@QAE@XZ
-
 // FUNCTION: SHH 0x1088df90 ?At@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEAAUTAIXMLAttributeSetStanceData@@H@Z
-
 // FUNCTION: SHH 0x10890e20 ?SetLength@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXHABUTAIXMLAttributeSetStanceData@@@Z
-
 // FUNCTION: SHH 0x108924e0 ??0?$TArray@UTAIXMLAttributeSetStanceData@@@@QAE@ABU0@@Z
-
 // FUNCTION: SHH 0x108925b0 ?Add@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEHABUTAIXMLAttributeSetStanceData@@@Z
-
 // FUNCTION: SHH 0x108927f0 ?Erase@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXPAUTAIXMLAttributeSetStanceData@@0@Z
-
 // FUNCTION: SHH 0x108928f0 ?SetAllocLength@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x10892a60 ?Expand@?$TArray@UTAIXMLAttributeSetStanceData@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x108938e0 ??4?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEAAU0@ABU0@@Z
-
 // FUNCTION: SHH 0x108939c0 ?Add@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXABU1@@Z
-
 // FUNCTION: SHH 0x10893a50 ?Allocate@?$TArray@UTAIXMLAttributeSetStanceData@@@@CAPAUTAIXMLAttributeSetStanceData@@H@Z
-
 // FUNCTION: SHH 0x10893aa0 ?MoveToNewBuffer@?$TArray@UTAIXMLAttributeSetStanceData@@@@AAEXXZ
-
 // FUNCTION: SHH 0x10893f90 ?Reset@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXXZ
-
 // FUNCTION: SHH 0x10894050 ??$Add@PBUTAIXMLAttributeSetStanceData@@@?$TArray@UTAIXMLAttributeSetStanceData@@@@QAEXPBUTAIXMLAttributeSetStanceData@@0@Z
-
-
 // FUNCTION: SHH 0x1088c7e0 ??0?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@QAE@XZ
-
 // FUNCTION: SHH 0x1088c860 ??0?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@QAE@XZ
-
 // FUNCTION: SHH 0x1088e760 ?At@?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@QAEAAUTDBInterestPointType@TAIDB_ConstantsRecord@@H@Z
-
 // FUNCTION: SHH 0x1088e850 ?At@?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@QAEAAUTDBAggressionLevel@TAIDB_ConstantsRecord@@H@Z
-
 // FUNCTION: SHH 0x1088e940 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
-
 // FUNCTION: SHH 0x1088eae0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
-
 // FUNCTION: SHH 0x1088ec10 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
-
 // FUNCTION: SHH 0x1088ede0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
-
 // FUNCTION: SHH 0x1088ee70 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
-
 // FUNCTION: SHH 0x1088f010 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
-
 // FUNCTION: SHH 0x1088f140 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
-
 // FUNCTION: SHH 0x1088f310 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
-
 // FUNCTION: SHH 0x10890f90 ?SetLength@?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@QAEXHABUTDBInterestPointType@TAIDB_ConstantsRecord@@@Z
-
 // FUNCTION: SHH 0x108910c0 ?SetLength@?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@QAEXHABUTDBAggressionLevel@TAIDB_ConstantsRecord@@@Z
-
-
 // FUNCTION: SHH 0x1088d2d0 ??0?$TArray@UTAIDB_AttributeSetRecord@@@@QAE@XZ
-
 // FUNCTION: SHH 0x1088d350 ??1?$TArray@UTAIDB_AttributeSetRecord@@@@UAE@XZ
-
 // FUNCTION: SHH 0x1088d450 ?OnHeapSwitch@?$TArray@UTAIDB_AttributeSetRecord@@@@UAEXXZ
-
 // FUNCTION: SHH 0x1088d490 ?OnHeapReset@?$TArray@UTAIDB_AttributeSetRecord@@@@UAEXXZ
-
 // FUNCTION: SHH 0x1088d7c0 ?Clear@?$TArray@UTAIEventDef@@@@QAEXXZ
-
 // FUNCTION: SHH 0x1088d850 ?Add@?$TArray@UTAIEventDef@@@@QAEHABUTAIEventDef@@@Z
-
 // FUNCTION: SHH 0x1088e080 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
-
 // FUNCTION: SHH 0x1088e260 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
-template void TXMLPropertyBinaryStreamReader::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
 // FUNCTION: SHH 0x1088e3d0 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
-template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLAttributeSetStanceData>(TXMLPropertyFormatter&, char const*, TArray<TAIXMLAttributeSetStanceData>&, int);
 // FUNCTION: SHH 0x1088e5c0 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z
-
 // FUNCTION: SHH 0x1088fd40 ?At@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEAAUTAIDB_AttributeSetRecord@@H@Z
-
 // FUNCTION: SHH 0x1088fe40 ??$Destroy@PAUTAIDB_AttributeSetRecord@@@opt@@YAXPAUTAIDB_AttributeSetRecord@@0@Z
-
 // FUNCTION: SHH 0x10890270 ?At@?$TArray@UTAIEventDef@@@@QAEAAUTAIEventDef@@H@Z
-
 // FUNCTION: SHH 0x10890360 ?Expand@?$TArray@UTAIEventDef@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x10890400 ?MoveToNewBuffer@?$TArray@UTAIEventDef@@@@AAEXXZ
-
 // FUNCTION: SHH 0x10890480 ??$Destroy@PAUTAIEventDef@@@opt@@YAXPAUTAIEventDef@@0@Z
-
 // FUNCTION: SHH 0x10890530 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
-
 // FUNCTION: SHH 0x10890700 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
-
 // FUNCTION: SHH 0x10890860 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
-
 // FUNCTION: SHH 0x10890a30 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
-
 // FUNCTION: SHH 0x10891310 ?SetLength@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEXHABUTAIDB_AttributeSetRecord@@@Z
-
 // FUNCTION: SHH 0x108915c0 ?SetAllocLength@?$TArray@UTAIEventDef@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x10891730 ?Allocate@?$TArray@UTAIEventDef@@@@CAPAUTAIEventDef@@H@Z
-
 // FUNCTION: SHH 0x10892b00 ??0?$TArray@UTMovementControllerEntry@@@@QAE@ABU0@@Z
-
 // FUNCTION: SHH 0x10892bd0 ??0?$TArray@UTEventConfidenceEffect@@@@QAE@ABU0@@Z
-
 // FUNCTION: SHH 0x10892e40 ?Add@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEHABUTAIDB_AttributeSetRecord@@@Z
-
 // FUNCTION: SHH 0x108930b0 ?Erase@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEXPAUTAIDB_AttributeSetRecord@@0@Z
-
 // FUNCTION: SHH 0x108931b0 ?SetAllocLength@?$TArray@UTAIDB_AttributeSetRecord@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x10893330 ?Expand@?$TArray@UTAIDB_AttributeSetRecord@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x108935b0 ?Erase@?$TArray@UTAIEventDef@@@@QAEXPAUTAIEventDef@@0@Z
-
 // FUNCTION: SHH 0x10893c00 ?Allocate@?$TArray@UTAIDB_AttributeSetRecord@@@@CAPAUTAIDB_AttributeSetRecord@@H@Z
-
 // FUNCTION: SHH 0x10893c50 ?MoveToNewBuffer@?$TArray@UTAIDB_AttributeSetRecord@@@@AAEXXZ
-
 // FUNCTION: SHH 0x1088dc70 ??_E?$TArray@UTAIDB_AttributeSetRecord@@@@UAEPAXI@Z
-
 // FUNCTION: SHH 0x1088b170 ??1TAIXMLAttributeSetList@@UAE@XZ
 // FUNCTION: SHH 0x1088b190 ?XML_Serialize@TAIXMLAttributeSetList@@UAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x1088b1a0 ?GetNumAttribSets@TAIXMLAttributeSetList@@UAEHXZ
@@ -1050,23 +1111,6 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLAttributeSetSt
 // FUNCTION: SHH 0x10891a80 ??0TAIAttributes_Data@TAIAttributes@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10893690 ??4TAIDB_AttributeSetRecord@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x108937a0 ??4TAIEventDef@@QAEAAU0@ABU0@@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x1088ae60 ??1TCBoneAnimTarget@@QAE@XZ // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // FUNCTION: SHH 0x1088aeb0 ??_GTAIActionLookAtDisturbance@@UAEPAXI@Z
 // FUNCTION: SHH 0x1088af00 ??_ETAIActionObeyMoveOrder@@UAEPAXI@Z
@@ -1083,52 +1127,34 @@ template void TXMLPropertyTextStreamWriter::XML_ElementList<TAIXMLAttributeSetSt
 // FUNCTION: SHH 0x1088c8e0 ??$XML_ElementList@UTDBInterestPointType@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBInterestPointType@TAIDB_ConstantsRecord@@@@H@Z
 // FUNCTION: SHH 0x1088ca40 ??$XML_ElementList@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTDBAggressionLevel@TAIDB_ConstantsRecord@@@@H@Z
 // FUNCTION: SHH 0x1088cba0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyFormatter@@QAEXPBDAAUTAIXMLAttributeSetStanceList@@00@Z
-#include "XMLDataLoader.hpp"
-
 // FUNCTION: SHH 0x1088cd40 ??$XML_ElementList@UTAIXMLAttributeSetStanceData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIXMLAttributeSetStanceData@@@@H@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-
 // FUNCTION: SHH 0x1088cea0 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyFormatter@@QAEXPBDAAUTEventConfidenceEffectList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-
 // FUNCTION: SHH 0x1088cff0 ??$XML_Element@UTMovementControllerEntryList@@@TXMLPropertyFormatter@@QAEXPBDAAUTMovementControllerEntryList@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-
 // FUNCTION: SHH 0x1088d140 ??$XML_ChildValue@I@TXMLPropertyFormatter@@QAEXPBDAAI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-
 // FUNCTION: SHH 0x1088d560 ?SetLength@?$TArray@UTCBoneAnimTarget@@@@QAEXHABUTCBoneAnimTarget@@@Z
-
 // FUNCTION: SHH 0x1088d6a0 ??0TCBoneAnimTarget@@QAE@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // FUNCTION: SHH 0x1088db00 ??$XML_ElementList@UTAIDB_AttributeSetRecord@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAIDB_AttributeSetRecord@@@@H@Z
 // FUNCTION: SHH 0x1088e670 ?At@?$TArray@W4EAIStance@@@@QAEAAW4EAIStance@@H@Z
 // FUNCTION: SHH 0x1088f3a0 ??$XML_Element@UTAIXMLAttributeSetStanceList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAIXMLAttributeSetStanceList@@11@Z
-
 // FUNCTION: SHH 0x1088f670 ??$XML_Element@UTEventConfidenceEffectList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEventConfidenceEffectList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-
 // FUNCTION: SHH 0x1088f910 ??$XML_Element@UTMovementControllerEntryList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTMovementControllerEntryList@@11@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-
 // FUNCTION: SHH 0x1088fbb0 ??$XML_ChildValue@I@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAI@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
-
 // FUNCTION: SHH 0x1088fec0 ?At@?$TArray@UTCBoneAnimTarget@@@@QAEAAUTCBoneAnimTarget@@H@Z
-
 // FUNCTION: SHH 0x1088ffb0 ?Erase@?$TArray@UTCBoneAnimTarget@@@@QAEXPAUTCBoneAnimTarget@@0@Z
-
 // FUNCTION: SHH 0x108900d0 ??4TCBoneAnimTarget@@QAEAAU0@ABU0@@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // FUNCTION: SHH 0x108901d0 ?Expand@?$TArray@UTCBoneAnimTarget@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x10890ac0 ??1TAIXMLAttributeSetStanceData@@QAE@XZ // Needs its owning class layout and the retail constructor, destructor or assignment expansion.
 // FUNCTION: SHH 0x10890cd0 ??$UninitializedCopy@PAU?$TArray@PAUTAIStateBase@@@@PAU1@@opt@@YAXPAU?$TArray@PAUTAIStateBase@@@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x108911f0 ??$SerializeValue@I@TXMLPropNodeLink@@QAEXABI@Z
 // FUNCTION: SHH 0x10891460 ?SetAllocLength@?$TArray@UTCBoneAnimTarget@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x10891780 ??$UninitializedCopy@PAUTAIEventDef@@PAU1@@opt@@YAXPAUTAIEventDef@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x108919d0 ??_GTCBoneAnimTarget@@QAEPAXI@Z // Needs the animation lane's TCBoneAnimTarget declaration and special members.
 // FUNCTION: SHH 0x108923d0 ??$Move@PAU?$TArray@PAUTAIStateBase@@@@PAU1@@opt@@YAXPAU?$TArray@PAUTAIStateBase@@@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x10892ca0 ??0?$TArray@W4EAIStance@@@@QAE@ABU0@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x10892d70 ??0?$TArray@W4EAISensorType@@@@QAE@ABU0@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x108933d0 ?Allocate@?$TArray@UTCBoneAnimTarget@@@@CAPAUTCBoneAnimTarget@@H@Z
-
 // FUNCTION: SHH 0x10893420 ??$UninitializedCopy@PAUTCBoneAnimTarget@@PAU1@@opt@@YAXPAUTCBoneAnimTarget@@00@Z
-
 // FUNCTION: SHH 0x108934e0 ??$Move@PAUTCBoneAnimTarget@@PAU1@@opt@@YAXPAUTCBoneAnimTarget@@00@Z
-
 // FUNCTION: SHH 0x10893b20 ??$UninitializedCopy@PAUTAIXMLAttributeSetStanceData@@PAU1@@opt@@YAXPAUTAIXMLAttributeSetStanceData@@00@Z // Needs a recovered template body, its full element type or a retail caller to emit it.
 // FUNCTION: SHH 0x10893cd0 ??$UninitializedCopy@PAUTAIDB_AttributeSetRecord@@PAU1@@opt@@YAXPAUTAIDB_AttributeSetRecord@@00@Z // Needs the retail record serializer or its remaining special-member expansion.
 // FUNCTION: SHH 0x10893da0 ??$MoveOpt@PAUTAIEventDef@@PAU1@@detail@opt@@YAXPAUTAIEventDef@@00U?$IsPODTag@$0A@@01@@Z // Needs a recovered template body, its full element type or a retail caller to emit it.

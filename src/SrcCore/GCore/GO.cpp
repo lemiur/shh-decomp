@@ -1921,7 +1921,8 @@ IObject* TGO::GetObjectByName(const TIDString& name) // FUNCTION: SHH 0x10216290
 		if (dObjects[i]->m_instanceName == name)
 			return dObjects.At(i);
 	return 0;
-}void TGO::GetObjectsByName(TArray<IObject *> dpObjects, const TArray<TIDString>& names) // FUNCTION: SHH 0x10216310
+}
+void TGO::GetObjectsByName(TArray<IObject *> dpObjects, const TArray<TIDString>& names) // FUNCTION: SHH 0x10216310
 {
 	TArray<IObject *> dpAll;
 	List_GetAllObjects(dpAll);
@@ -1940,7 +1941,6 @@ IObject* TGO::GetObjectByName(const TIDString& name) // FUNCTION: SHH 0x10216290
 		}
 	}
 }
-
 
 
 

@@ -11,6 +11,7 @@
 #include "../Standard/StdSimple.h"
 #include "../Standard/StdTextReader.h"
 #include "../Standard/StdAlg.h"
+
 namespace localization
 {
 struct TTextTable
@@ -40,79 +41,6 @@ private:
 	TArray<TRecord> m_Text;
 	TArray<unsigned short> m_Data;
 };
-namespace
-{
-void ParseLine(const unsigned short* const lineBegin, const unsigned short* const end, const unsigned short*& lineEnd, const unsigned short*& nextLineBegin) // FUNCTION: SHH 0x10ef1fa0
-{
-	lineEnd = lineBegin;
-	nextLineBegin = end;
-	for (;;)
-	{
-		if (lineEnd == end)
-			return;
-		if (*lineEnd == '\r' || *lineEnd == '\n')
-			break;
-		++lineEnd;
-	}
-
-	nextLineBegin = lineEnd;
-	for (;;)
-	{
-		if (nextLineBegin == end)
-			return;
-		if (*nextLineBegin == '\n')
-			break;
-		++nextLineBegin;
-	}
-	++nextLineBegin;
-}
-
-void SkipWhiteSpace(const unsigned short*& i, const unsigned short* end) // FUNCTION: SHH 0x10ef2030
-{
-	// Retail tests the tab case even when the pointer reaches end.
-	while ((i != end && *i == ' ') || *i == '\t')
-		++i;
-}
-}
-
-TTextTable::TTextTable() // FUNCTION: SHH 0x10ef2360
-{
-}
-
-TTextTable::~TTextTable() // FUNCTION: SHH 0x10ef23b0
-{
-}
-
-void SwapEndian(unsigned short& var) // FUNCTION: SHH 0x10ef2400
-{
-	unsigned char* bytes = reinterpret_cast<unsigned char*>(&var);
-	unsigned char temp = bytes[1];
-	bytes[1] = bytes[0];
-	bytes[0] = temp;
-}
-
-TTextTable* TTextTable::Create(TArchive& a, int length, const TFileName& fn) // FUNCTION: SHH 0x10ef2dd0
-{
-	TTextTable* t = new TTextTable;
-	if (length)
-		t->Append(a, length, fn);
-	return t;
-}
-void TTextTable::Destroy(TTextTable* t) // FUNCTION: SHH 0x10ef2e60
-{
-	delete t;
-}
-
-void* ResourceSerializeTextTable(TArchive& a, int archiveLength, const TFileName& fn, void*) // FUNCTION: SHH 0x10ef3150
-{
-	TTextTable* t = TTextTable::Create(a, archiveLength, fn);
-	return t;
-}
-
-void ResourceFreeTextTable(void* p) // FUNCTION: SHH 0x10ef3180
-{
-	TTextTable::Destroy(static_cast<TTextTable*>(p));
-}
 }
 
 namespace
@@ -165,39 +93,111 @@ private:
 	TArray<TNameTable*> m_NameTables;
 	TArray<localization::TTextTable*> m_LanguageTables;
 };
-
-
-
-
-
-
-
-inline void TStringTable_Implementation::TNameTable::AccumulateKeys(TArray<TIDString>& result) // FUNCTION: SHH 0x10ef5330
-{
-	result.Reserve(result.Length() + m_Index.Length());
-	for (int i = 0, end = m_Index.Length(); i != end; ++i)
-		result.Add(m_Index[i].key);
-}
-
-
-
-
-
-
-
-
-
-
-
-
 }
 
 namespace localization
 {
 namespace
 {
-TIDString ParseTextTableEntry(const unsigned short* const lineBegin, const unsigned short* const lineEnd, const unsigned short*& textBegin, bool& bReplace);
+void ParseLine(const unsigned short* const lineBegin, const unsigned short* const end, const unsigned short*& lineEnd, const unsigned short*& nextLineBegin) // FUNCTION: SHH 0x10ef1fa0
+{
+	lineEnd = lineBegin;
+	nextLineBegin = end;
+	for (;;)
+	{
+		if (lineEnd == end)
+			return;
+		if (*lineEnd == '\r' || *lineEnd == '\n')
+			break;
+		++lineEnd;
+	}
+
+	nextLineBegin = lineEnd;
+	for (;;)
+	{
+		if (nextLineBegin == end)
+			return;
+		if (*nextLineBegin == '\n')
+			break;
+		++nextLineBegin;
+	}
+	++nextLineBegin;
 }
+
+void SkipWhiteSpace(const unsigned short*& i, const unsigned short* end) // FUNCTION: SHH 0x10ef2030
+{
+	// Retail tests the tab case even when the pointer reaches end.
+	while ((i != end && *i == ' ') || *i == '\t')
+		++i;
+}
+
+// Reads the "[tag]" that starts a text table line. A tag ending in "_PC" replaces the entry of the plain tag.
+TIDString ParseTextTableEntry(const unsigned short* const lineBegin, const unsigned short* const lineEnd, const unsigned short*& textBegin, bool& bReplace) // FUNCTION: SHH 0x10ef2070
+{
+	TIDString result;
+	if (*lineBegin != '[')
+		return TIDString();
+	const unsigned short* const idBegin = lineBegin + 1;
+	if (idBegin == lineEnd || *idBegin == ']')
+		return TIDString();
+
+	const unsigned short* i = idBegin;
+	while (*i != ']')
+	{
+		if (*i > 0xff || i == lineEnd)
+			return TIDString();
+		++i;
+	}
+	if (i - idBegin >= 256)
+		return TIDString();
+
+	char tag[256];
+	char* conv = tag;
+	for (const unsigned short* j = idBegin; j != i; ++j, ++conv)
+		*conv = static_cast<char>(*j);
+	*conv = 0;
+
+	bReplace = false;
+	char* pUnderscore = StrRChr(tag, '_');
+	if (pUnderscore && StrCmp(pUnderscore, "_PC") == 0)
+	{
+		*pUnderscore = 0;
+		bReplace = true;
+	}
+
+	++i;
+	SkipWhiteSpace(i, lineEnd);
+	textBegin = i;
+	result = TIDString(tag);
+	return result;
+}
+}
+
+TTextTable::TTextTable() // FUNCTION: SHH 0x10ef2360
+{
+}
+
+TTextTable::~TTextTable() // FUNCTION: SHH 0x10ef23b0
+{
+}
+
+void SwapEndian(unsigned short& var) // FUNCTION: SHH 0x10ef2400
+{
+	unsigned char* bytes = reinterpret_cast<unsigned char*>(&var);
+	unsigned char temp = bytes[1];
+	bytes[1] = bytes[0];
+	bytes[0] = temp;
+}
+
+
+
+
+
+
+
+
+
+
 
 void TTextTable::Append(TArchive& a, int length, const TFileName& fn) // FUNCTION: SHH 0x10ef2430
 {
@@ -319,10 +319,19 @@ void TTextTable::Append(TArchive& a, int length, const TFileName& fn) // FUNCTIO
 	m_Data.SetAllocLength(m_Data.Length());
 	std::sort(m_Text.Begin(), m_Text.End());
 }
-
-}
-namespace localization
+TTextTable* TTextTable::Create(TArchive& a, int length, const TFileName& fn) // FUNCTION: SHH 0x10ef2dd0
 {
+	TTextTable* t = new TTextTable;
+	if (length)
+		t->Append(a, length, fn);
+	return t;
+}
+
+void TTextTable::Destroy(TTextTable* t) // FUNCTION: SHH 0x10ef2e60
+{
+	delete t;
+}
+
 TText TTextTable::operator[](const TIDString& id) const // FUNCTION: SHH 0x10ef2eb0
 {
 	unsigned int length = m_Text.Length();
@@ -345,52 +354,27 @@ TText TTextTable::operator[](const TIDString& id) const // FUNCTION: SHH 0x10ef2
 	}
 	return TText();
 }
+
+void* ResourceSerializeTextTable(TArchive& a, int archiveLength, const TFileName& fn, void*) // FUNCTION: SHH 0x10ef3150
+{
+	TTextTable* t = TTextTable::Create(a, archiveLength, fn);
+	return t;
+}
+
+void ResourceFreeTextTable(void* p) // FUNCTION: SHH 0x10ef3180
+{
+	TTextTable::Destroy(static_cast<TTextTable*>(p));
+}
+}
+
 namespace
 {
-// Reads the "[tag]" that starts a text table line. A tag ending in "_PC" replaces the entry of the plain tag.
-TIDString ParseTextTableEntry(const unsigned short* const lineBegin, const unsigned short* const lineEnd, const unsigned short*& textBegin, bool& bReplace) // FUNCTION: SHH 0x10ef2070
+inline void TStringTable_Implementation::TNameTable::AccumulateKeys(TArray<TIDString>& result) // FUNCTION: SHH 0x10ef5330
 {
-	TIDString result;
-	if (*lineBegin != '[')
-		return TIDString();
-	const unsigned short* const idBegin = lineBegin + 1;
-	if (idBegin == lineEnd || *idBegin == ']')
-		return TIDString();
-
-	const unsigned short* i = idBegin;
-	while (*i != ']')
-	{
-		if (*i > 0xff || i == lineEnd)
-			return TIDString();
-		++i;
-	}
-	if (i - idBegin >= 256)
-		return TIDString();
-
-	char tag[256];
-	char* conv = tag;
-	for (const unsigned short* j = idBegin; j != i; ++j, ++conv)
-		*conv = static_cast<char>(*j);
-	*conv = 0;
-
-	bReplace = false;
-	char* pUnderscore = StrRChr(tag, '_');
-	if (pUnderscore && StrCmp(pUnderscore, "_PC") == 0)
-	{
-		*pUnderscore = 0;
-		bReplace = true;
-	}
-
-	++i;
-	SkipWhiteSpace(i, lineEnd);
-	textBegin = i;
-	result = TIDString(tag);
-	return result;
+	result.Reserve(result.Length() + m_Index.Length());
+	for (int i = 0, end = m_Index.Length(); i != end; ++i)
+		result.Add(m_Index[i].key);
 }
-}
-}
-namespace
-{
 
 inline TStringTable_Implementation::TNameTable::TNameTable(TTextReader& r) // FUNCTION: SHH 0x10ef46e0
 {
@@ -428,11 +412,6 @@ inline void TStringTable_Implementation::TNameTable::Append(TTextReader& r) // F
 	std::sort(m_Index.Begin(), m_Index.End());
 }
 
-
-
-
-
-
 inline const char* TStringTable_Implementation::TNameTable::operator[](const TIDString& key) const // FUNCTION: SHH 0x10ef5120
 {
 	const TEntry* i = Std::LowerBound(m_Index.Begin(), m_Index.End(), TEntry(key));
@@ -455,14 +434,6 @@ void TStringTable_Implementation::UnloadLanguageTable(int tableID) // FUNCTION: 
 	}
 }
 
-
-
-
-
-
-
-
-
 inline void TStringTable_Implementation::TNameTable::ReserveMemory(TTextReader& r) // FUNCTION: SHH 0x10ef4a80
 {
 	int nString = 0;
@@ -481,6 +452,35 @@ inline void TStringTable_Implementation::TNameTable::ReserveMemory(TTextReader& 
 	m_Index.Reserve(m_Index.Length() + nString);
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -938,6 +938,3 @@ void TStringTable::Reload() // FUNCTION: SHH 0x10ef3dc0
 // FUNCTION: SHH 0x10efb370 ??$_Push_heap@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@HU1234@@std@@YAXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@HHU1234@@Z
 // FUNCTION: SHH 0x10efb510 ??$_Pop_heap_0@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@U1234@@std@@YAXPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@00@Z
 // FUNCTION: SHH 0x10efb650 ??$_Copy_backward_opt@PAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PAU1234@@std@@YAPAUTEntry@TNameTable@TStringTable_Implementation@?A0x04dfec78@@PAU1234@00Urandom_access_iterator_tag@0@U_Nonscalar_ptr_iterator_tag@0@U_Range_checked_iterator_tag@0@@Z
-
-
-

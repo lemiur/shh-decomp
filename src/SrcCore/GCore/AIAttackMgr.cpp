@@ -1139,11 +1139,11 @@ bool TAIAttackMgr::PrepareWeapon(const TString& weaponName) // FUNCTION: SHH 0x1
 
 	return true;
 
-}bool TAIAttackMgr::IsMySequence(unsigned int seq) // FUNCTION: SHH 0x105e95a0 // Compare the inlined category test.
+}
+bool TAIAttackMgr::IsMySequence(unsigned int seq) // FUNCTION: SHH 0x105e95a0 // Compare the inlined category test.
 {
 	return m_pAI->m_pCharacter->pState->IsCurCategory(seq);
 }
-
 bool TAIAttackMgr::IsMySequence(unsigned int seq, unsigned int seq2) // FUNCTION: SHH 0x105e95e0 // Compare the two-category inline accessor.
 {
 	return m_pAI->m_pCharacter->pState->IsCurCategory(seq, seq2);
@@ -1567,10 +1567,10 @@ bool TAIAttackMgr::IsRangeOK(const TAITrans& trans, const TAttackInfo& attackInf
 
 	return true;
 
-}void TAIAttackMgr::ClearCounterStatus() // FUNCTION: SHH 0x105ea700
+}
+void TAIAttackMgr::ClearCounterStatus() // FUNCTION: SHH 0x105ea700
 {
 	m_pAI->m_dCounterRuleIndex.Clear();
-
 
 	m_hCounterCharacter = 0;
 	m_bPlanningCounter = false;

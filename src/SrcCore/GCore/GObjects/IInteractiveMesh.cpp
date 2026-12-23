@@ -55,8 +55,8 @@ struct IInteractiveMesh;
 #undef GetObject
 #include "GO.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
-INSTANCE_IMPLEMENT(IInteractiveMesh, IMesh) // FUNCTION: SHH 0x10383aa0 // FUNCTION: SHH 0x10383ab0 // FUNCTION: SHH 0x10383ac0 // FUNCTION: SHH 0x10383ad0 // FUNCTION: SHH 0x10383ae0
-INSTANCE_IMPLEMENT(IInteractiveMeshTrigger, IEntity) // FUNCTION: SHH 0x10383b20 // FUNCTION: SHH 0x10383b30 // FUNCTION: SHH 0x10383b40 // FUNCTION: SHH 0x10383b50 // FUNCTION: SHH 0x10383b60
+
+
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "TWeaponManager.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
@@ -169,385 +169,9 @@ static inline TEInterface* IEngine()
 	return IStandard->base.pIF;
 }
 
+INSTANCE_IMPLEMENT(IInteractiveMesh, IMesh) // FUNCTION: SHH 0x10383aa0 // FUNCTION: SHH 0x10383ab0 // FUNCTION: SHH 0x10383ac0 // FUNCTION: SHH 0x10383ad0 // FUNCTION: SHH 0x10383ae0
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+INSTANCE_IMPLEMENT(IInteractiveMeshTrigger, IEntity) // FUNCTION: SHH 0x10383b20 // FUNCTION: SHH 0x10383b30 // FUNCTION: SHH 0x10383b40 // FUNCTION: SHH 0x10383b50 // FUNCTION: SHH 0x10383b60
 
 void GetCharacterClasses(TArray<EAICharClass>& dCharacterClass, TArray<TString>& dCharacterClassNames) // FUNCTION: SHH 0x10383ba0
 {
@@ -628,10 +252,15 @@ void UpdateObjectAnimation(IMesh* pIMesh, float time, float& animationTween, flo
 	pIMesh->Mtx_SetWorld(world, true);
 }
 
+
+
 void TProfiled::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10384190
 {
 	f.XML_ChildValueList("ProfileName", m_dProfileName);
 }
+
+
+
 
 void TCharacterClassRestrictions::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103841c0
 {
@@ -645,6 +274,10 @@ void TCharacterClassRestrictions::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 	if (f.XML_IsReading())
 		GetCharacterClasses(m_dDisallowCharClasses, m_dDisallowCharacterClassNames);
 }
+
+
+
+
 
 TInstRenderDataAttachmentHandler::TInstRenderDataAttachmentHandler() // FUNCTION: SHH 0x10384270
 	: m_pBound(0)
@@ -693,6 +326,16 @@ TInstRenderDataAttachmentHandler::TInstRenderDataAttachmentHandler(TInteractiveM
 	m_aInstRenderDataArray.Add(pText);
 }
 
+
+
+
+
+
+
+
+
+
+
 TInteractiveSound::TInteractiveSound() : m_bInited(false), m_frame(0), m_bPlayOnlyOncePerState(true), m_randomness(1.0f) // FUNCTION: SHH 0x103850b0
 {
 }
@@ -737,6 +380,14 @@ bool TInteractiveSound::Init(IInteractiveMesh* pMesh) // FUNCTION: SHH 0x1038520
 
 	return true;
 }
+
+
+
+
+
+
+
+
 
 TInteractiveFX::TInteractiveFX() : m_bInited(false), m_bPreCached(false), m_frame(0), m_bPlayOnlyOncePerState(true), m_randomness(1.0f) // FUNCTION: SHH 0x10385340
 {
@@ -791,6 +442,20 @@ void TInteractiveFX::PreCache() // FUNCTION: SHH 0x103855f0
 	if (!m_idsFXName.IsEmpty())
 		IFXHandleManager::PreCacheEffect(m_idsFXName);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TInteractiveChunk::TInteractiveChunk() : m_bInited(false), m_bPreCached(true), m_idsChunkType(TIDStringLiteral("RandomMeshIndex")), m_meshIndex(0), m_frame(0), m_bPlayOnlyOncePerState(true), m_randomness(1.0f), m_randomVelocityVerticalBias(0.0f), m_randomVelocityHorizontal(0.0f), m_randomVelocityHorizontalDeviation(0.0f) // FUNCTION: SHH 0x10385660
 {
@@ -850,6 +515,12 @@ void TInteractiveChunk::PreCache() // FUNCTION: SHH 0x10385a20
 	m_chunkDef.PreCache();
 }
 
+
+
+
+
+
+
 TInteractiveMeshModify::TInteractiveMeshModify() : m_frame(0) // FUNCTION: SHH 0x10385a50
 {
 }
@@ -861,6 +532,20 @@ void TInteractiveMeshModify::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_ChildValueList("TurnPartOn", m_dTurnPartOn);
 	f.XML_ChildValueList("TurnPartOff", m_dTurnPartOff);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TInteractiveLinkedMesh::TInteractiveLinkedMesh() : m_bInited(false), m_bPreCached(false), m_lowFrame(-1), m_highFrame(-1), m_objectSkip(0), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bPlayAfterFinished(false), m_bPlayBackward(false), m_bSyncAnimToCharacter(false) // FUNCTION: SHH 0x10385b40
 {
@@ -928,6 +613,18 @@ TInternalLinkedMesh TInteractiveLinkedMesh::ToInternalLinkedMesh(IMesh* pIMesh) 
 	return result;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
 void TInteractiveLinkedMesh::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10386240
 {
 	if (m_bPreCached)
@@ -949,6 +646,7 @@ void TInteractiveLinkedMesh::PreCache(IInteractiveMesh* pInteractiveMesh, bool b
 			m_dChunk.At(i).PreCache();
 	}
 }
+
 
 bool TInteractiveLinkedMesh::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x103863b0
 {
@@ -981,17 +679,33 @@ bool TInteractiveLinkedMesh::Init(IInteractiveMesh* pInteractiveMesh, bool bForc
 	return bRet;
 }
 
+
 void TInteractiveLinkedMesh::Cleanup() // FUNCTION: SHH 0x10386790
 {
 	ClearFlags();
 	m_AnimationHandle = TResource<HavokAnimationAPI::THavokAnimData>::Null;
 }
 
+
+
+
+
+
+
+
+
+
+
+
 void TInteractiveLinkedMesh::ClearFlags() // FUNCTION: SHH 0x103867b0
 {
 	m_bInited = false;
 	m_bPreCached = false;
 }
+
+
+
+
 
 TInteractiveSnapLinkedMesh::TInteractiveSnapLinkedMesh() : m_bContinuousSnap(false) // FUNCTION: SHH 0x103867d0
 {
@@ -1003,6 +717,11 @@ void TInteractiveSnapLinkedMesh::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 	f.XML_Attr("MountName", m_idsMountName);
 	f.XML_Attr("ContinuousSnap", m_bContinuousSnap);
 }
+
+
+
+
+
 
 TLinkedMeshMapEntry::TLinkedMeshMapEntry() : m_pIMesh(0), m_bNeedsTick(true) // FUNCTION: SHH 0x10386880
 {
@@ -1019,6 +738,9 @@ void TLinkedMeshMapEntry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 	pScriptDef->Prop_AddInstPtr("LinkedMesh", m_pIMesh, 0)->SetHelpText("Link this to the mesh you want to link to this mount point.");
 }
 
+
+
+
 void TLinkedMeshMapEntry::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x103869d0
 {
 	m_dMountNames.Clear();
@@ -1030,6 +752,36 @@ void TLinkedMeshMapEntry::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<T
 	if (m_pIMesh)
 		dList.Add(new TInstRenderDataLink(pThis, m_pIMesh, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TInteractionFailedSequence::TInteractionFailedSequence() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_objectSkip(0), m_lowFrame(-1), m_highFrame(-1), m_bSyncAnimToCharacter(true), m_bLoopIfNotSyncedToCharacter(true), m_skip(0), m_tween(10.0f), m_numAHOInterpFrames(12), m_animationTime(1.0f), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bPlayBackward(false), m_bAutomaticStartNextState(false), m_bAutomaticStartRewindState(false), m_bDoneOnAnimEnd(false), m_bDisableFootIK(false), m_bDisableAllIK(false) // FUNCTION: SHH 0x10386c40
 {
@@ -1107,6 +859,12 @@ void TInteractionFailedSequence::PreCache(IInteractiveMesh* pInteractiveMesh, bo
 			m_dChunk[i].PreCache();
 	}
 }
+
+
+
+
+
+
 
 bool TInteractionFailedSequence::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x103874d0
 {
@@ -1233,6 +991,7 @@ void TInteractionFailedSequence::ScriptBind(IInteractiveMesh* pInteractiveMesh, 
 	}
 }
 
+
 void TInteractionFailedSequence::Cleanup() // FUNCTION: SHH 0x10388390
 {
 	ClearFlags();
@@ -1250,6 +1009,21 @@ void TInteractionFailedSequence::ClearFlags() // FUNCTION: SHH 0x10388400
 	for (unsigned int i = 0, nLength = m_dLinkedMesh.Length(); i < nLength; ++i)
 		m_dLinkedMesh.At(i).ClearFlags();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TInteractiveScriptOverride::TInteractiveScriptOverride() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_lowFrame(-1), m_highFrame(-1), m_objectSkip(0), m_bSyncAnimToCharacter(true), m_bLoopIfNotSyncedToCharacter(true), m_skip(0), m_tween(10.0f), m_numAHOInterpFrames(12), m_animationTime(1.0f), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bHasFailedSequence(false), m_pFailedSequence(0), m_bPlayBackward(false), m_bAutomaticStartNextState(false), m_bAutomaticStartRewindState(false), m_bDoneOnAnimEnd(false), m_bHasRequirements(false), m_pRequirements(0), m_bDisableFootIK(false), m_bDisableAllIK(false) // FUNCTION: SHH 0x10388480
 {
@@ -1353,118 +1127,6 @@ void TInteractiveScriptOverride::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 	f.XML_Attr("DisableAllIK", m_bDisableAllIK);
 }
 
-void TInteractiveChangeState::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x1038a900
-{
-	if (m_bScriptBound)
-		return;
-	m_bScriptBound = true;
-
-	if (!m_idsTypeOnChange.IsEmpty())
-	{
-		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnChange);
-		if (pType)
-			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
-	}
-}bool TInteractiveChangeState::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038a9a0
-{
-	if (m_bInited) return true;
-	m_bInited = true;
-	bool ret = true;
-	if (!m_idsMeshAnimation.IsEmpty())
-	{
-		m_AnimationHandle = IEngine()->Res()->GetResource(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM);
-		IEngine()->Res()->Lock(m_AnimationHandle.m_pResBase, 0);
-		if (!m_AnimationHandle.IsPtrValid())
-		{
-			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find Animation %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsMeshAnimation.ToCharPtr()));
-			ret = false;
-		}
-	}
-	if (!m_idsTypeOnChange.IsEmpty())
-	{
-		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnChange);
-		if (!pType)
-		{
-			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find Type on Change: %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsTypeOnChange.ToCharPtr()));
-		}
-		else
-		{
-			ret = pType->Init(pInteractiveMesh, bForceLoad);
-			if (!m_idsStateOnChange.IsEmpty())
-			{
-				if (!TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pType, m_idsStateOnChange))
-					Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find State On Change: %s", pType->m_idsTypeName.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsStateOnChange.ToCharPtr()));
-			}
-		}
-	}
-	else if (!m_idsStateOnChange.IsEmpty())
-	{
-		if (!TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pType, m_idsStateOnChange))
-			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find State On Change: %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsStateOnChange.ToCharPtr()));
-	}
-	for (unsigned int i = 0, num = m_dLinkedMesh.Length(); i < num; ++i)
-	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dLinkedMesh[i].m_dProfileName))
-		{
-			if (!m_dLinkedMesh[i].Init(pInteractiveMesh, bForceLoad))
-				ret = false;
-		}
-	}
-	for (unsigned int i = 0, num = m_dSound.Length(); i < num; ++i)
-	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dSound[i].m_dProfileName))
-		{
-			if (!m_dSound[i].Init(pInteractiveMesh))
-				ret = false;
-		}
-	}
-	for (unsigned int i = 0, num = m_dFX.Length(); i < num; ++i)
-	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX[i].m_dProfileName))
-		{
-			if (!m_dFX[i].Init(pInteractiveMesh))
-				ret = false;
-		}
-	}
-	for (unsigned int i = 0, num = m_dChunk.Length(); i < num; ++i)
-	{
-		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk[i].m_dProfileName))
-		{
-			if (!m_dChunk[i].Init(pInteractiveMesh))
-				ret = false;
-		}
-	}
-	return ret;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1525,6 +1187,21 @@ void TInteractiveScriptOverride::PreCache(IInteractiveMesh* pInteractiveMesh, bo
 			m_dChunk[i].PreCache();
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool TInteractiveScriptOverride::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10389220
 {
@@ -1633,6 +1310,23 @@ bool TInteractiveScriptOverride::Init(IInteractiveMesh* pInteractiveMesh, bool b
 	return ret;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TInteractiveScriptOverride::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x1038a040
 {
 	if (m_bScriptBound)
@@ -1670,6 +1364,7 @@ void TInteractiveScriptOverride::ScriptBind(IInteractiveMesh* pInteractiveMesh, 
 	}
 }
 
+
 void TInteractiveScriptOverride::Cleanup() // FUNCTION: SHH 0x1038a200
 {
 	ClearFlags();
@@ -1692,6 +1387,21 @@ void TInteractiveScriptOverride::ClearFlags() // FUNCTION: SHH 0x1038a290
 	for (unsigned int i = 0, num = m_dLinkedMesh.Length(); i < num; ++i)
 		m_dLinkedMesh.At(i).ClearFlags();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TInteractiveChangeState::TInteractiveChangeState() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_lowFrame(-1), m_highFrame(-1), m_objectSkip(0), m_bPlayBackward(false), m_animationSpeed(1.0f), m_animationTween(0.0f), m_distance(0.0f), m_time(0.0f), m_bAutomaticStartNextState(false), m_bDoneOnAnimEnd(false), m_bAutomaticInteraction(false) // FUNCTION: SHH 0x1038a320
 {
@@ -1754,6 +1464,93 @@ void TInteractiveChangeState::PreCache(IInteractiveMesh* pInteractiveMesh, bool 
 	}
 }
 
+void TInteractiveChangeState::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x1038a900
+{
+	if (m_bScriptBound)
+		return;
+	m_bScriptBound = true;
+
+	if (!m_idsTypeOnChange.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnChange);
+		if (pType)
+			pType->ScriptBind(pInteractiveMesh, pBind, bForceLoad);
+	}
+}
+
+bool TInteractiveChangeState::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038a9a0
+{
+	if (m_bInited) return true;
+	m_bInited = true;
+	bool ret = true;
+	if (!m_idsMeshAnimation.IsEmpty())
+	{
+		m_AnimationHandle = IEngine()->Res()->GetResource(m_idsMeshAnimation, RESOURCETYPE_SKELETON_ANIM);
+		IEngine()->Res()->Lock(m_AnimationHandle.m_pResBase, 0);
+		if (!m_AnimationHandle.IsPtrValid())
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find Animation %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsMeshAnimation.ToCharPtr()));
+			ret = false;
+		}
+	}
+	if (!m_idsTypeOnChange.IsEmpty())
+	{
+		TInteractiveMeshType* pType = TInteractiveMeshManager::GetSingleton()->GetMeshType(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pGroup, m_idsTypeOnChange);
+		if (!pType)
+		{
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find Type on Change: %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsTypeOnChange.ToCharPtr()));
+		}
+		else
+		{
+			ret = pType->Init(pInteractiveMesh, bForceLoad);
+			if (!m_idsStateOnChange.IsEmpty())
+			{
+				if (!TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pType, m_idsStateOnChange))
+					Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find State On Change: %s", pType->m_idsTypeName.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsStateOnChange.ToCharPtr()));
+			}
+		}
+	}
+	else if (!m_idsStateOnChange.IsEmpty())
+	{
+		if (!TInteractiveMeshManager::GetSingleton()->GetMeshState(pInteractiveMesh->m_pProfile, pInteractiveMesh->m_pType, m_idsStateOnChange))
+			Warning(WARNING_Scripting, TString("IInteractiveMesh< %s - %s > ChangeState Error: Failed to find State On Change: %s", pInteractiveMesh->m_idsType.ToCharPtr(), pInteractiveMesh->m_idsState.ToCharPtr(), m_idsStateOnChange.ToCharPtr()));
+	}
+	for (unsigned int i = 0, num = m_dLinkedMesh.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dLinkedMesh[i].m_dProfileName))
+		{
+			if (!m_dLinkedMesh[i].Init(pInteractiveMesh, bForceLoad))
+				ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dSound.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dSound[i].m_dProfileName))
+		{
+			if (!m_dSound[i].Init(pInteractiveMesh))
+				ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dFX.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dFX[i].m_dProfileName))
+		{
+			if (!m_dFX[i].Init(pInteractiveMesh))
+				ret = false;
+		}
+	}
+	for (unsigned int i = 0, num = m_dChunk.Length(); i < num; ++i)
+	{
+		if (bForceLoad || pInteractiveMesh->IsProfile(m_dChunk[i].m_dProfileName))
+		{
+			if (!m_dChunk[i].Init(pInteractiveMesh))
+				ret = false;
+		}
+	}
+	return ret;
+}
+
+
 void TInteractiveChangeState::Cleanup() // FUNCTION: SHH 0x1038b280
 {
 	ClearFlags();
@@ -1772,6 +1569,23 @@ void TInteractiveChangeState::ClearFlags() // FUNCTION: SHH 0x1038b2f0
 		m_dLinkedMesh.At(i).ClearFlags();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 TInteractiveAttachmentOverrideBound::TInteractiveAttachmentOverrideBound() : m_bCanPlayerUse(true), m_bCanNPCUse(true), m_bAutomaticInteraction(false), m_bAlignment(false), m_bRadius(false), m_radius(0.1f), m_bWidth(false), m_width(0.1f), m_bLength(false), m_length(0.1f), m_bHeight(false), m_height(0.1f), m_bOffset(false), m_offset(0.0f, 0.0f, 0.0f), m_bDynamicBound(false), m_bEnableDynamicBound(false) // FUNCTION: SHH 0x1038b360
 {
 	m_idsStateName = TIDStringLiteral("Any");
@@ -1783,6 +1597,8 @@ TInteractiveAttachmentOverrideBound::TInteractiveAttachmentOverrideBound() : m_b
 	m_dAlignmentModes.Add(TIDString("AlignFacingBoundCenter"));
 	m_dAlignmentModes.Add(TIDString("None"));
 }
+
+
 
 void TInteractiveAttachmentOverrideBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1038b690
 {
@@ -1812,6 +1628,20 @@ void TInteractiveAttachmentOverrideBound::Prop_Serialize(TScriptDef* pScriptDef)
 	pScriptDef->Prop_AddBool("Override DynamicBound", m_bDynamicBound, 0)->SetHelpText("Set to True to Override the creation of the dynamic bound.");
 	pScriptDef->Prop_AddBool("Enable DynamicBound", m_bEnableDynamicBound, 0)->SetHelpText("Enable the dynamic bound created to keep dyanmic object away from the interaction area.");
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TInteractiveAttachmentOverrideBound::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1038bbb0
 {
@@ -1876,6 +1706,33 @@ void TInteractiveAttachmentOverrideBound::SlayEd_QueryDrawInfo(IInteractiveMesh*
 		m_offset = pAtt->m_offset;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 TInteractiveAttachmentOverrideFeedback::TInteractiveAttachmentOverrideFeedback() : m_idsStateName(TIDStringLiteral("Any")), m_idsAttachmentName(TIDStringLiteral("Any")), m_bOnTouchText(false), m_bOnTouchHasRequirementText(false), m_bOnTouchNotEquipedText(false), m_bOnTouchMissingRequirementText(false), m_bOnSuccessText(false), m_bOnFailedText(false), m_bOnFailedNotEquipedText(false), m_bOnFailedMissingRequirementText(false) // FUNCTION: SHH 0x1038c4f0
 {
 }
@@ -1913,6 +1770,17 @@ void TInteractiveAttachmentOverrideFeedback::Prop_Serialize(TScriptDef* pScriptD
 	pScriptDef->Prop_AddIDStrList("On Failed Not Equiped Text Feedback", m_dOnFailedNotEquipedText, 8, 0)->SetHelpText("The Text you want to when you stop fail to use the bound.");
 	pScriptDef->Prop_AddFlt("On Failed Not Equiped Text Time", m_onFailedNotEquipedTextTime, 0, 0.0f, 1e38f)->SetHelpText("The Time the text string you want to see is on.");
 }
+
+
+
+
+
+
+
+
+
+
+
 
 void TInteractiveAttachmentOverrideFeedback::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1038cbe0
 {
@@ -1999,6 +1867,36 @@ void TInteractiveAttachmentOverrideFeedback::SlayEd_QueryDrawInfo(IInteractiveMe
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 TInteractiveFeedback::TInteractiveFeedback() : m_indexOnTouchText(-1), m_delayOnTouchText(0.0f), m_indexOnTouchNotEquipedText(-1), m_delayOnTouchNotEquipedText(0.0f), m_indexOnTouchMissingRequirementText(-1), m_delayOnTouchMissingRequirementText(0.0f), m_indexOnTouchHasRequirementText(-1), m_delayOnTouchHasRequirementText(0.0f), m_indexOnSuccessText(-1), m_onSuccessTextTime(3.0f), m_indexOnFailedText(-1), m_onFailedTextTime(3.0f), m_indexOnFailedMissingRequirementText(-1), m_onFailedMissingRequirementTextTime(3.0f), m_indexOnFailedNotEquipedText(-1), m_onFailedNotEquipedTextTime(3.0f) // FUNCTION: SHH 0x1038d480
 {
 }
@@ -2030,6 +1928,39 @@ void TInteractiveFeedback::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 	f.XML_ChildValueList("OnFailedNotEquipedText", m_dOnFailedNotEquipedText);
 	f.XML_Attr("OnFailedNotEquipedTextTime", m_onFailedNotEquipedTextTime);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TInteractiveAttachment::TInteractiveAttachment() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_lowFrame(-1), m_highFrame(-1), m_objectSkip(0), m_bSyncAnimToCharacter(true), m_bLoopIfNotSyncedToCharacter(true), m_skip(0), m_tween(10.0f), m_numAHOInterpFrames(12), m_animationTime(1.0f), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bHasFailedSequence(false), m_pFailedSequence(0), m_bPlayBackward(false), m_bAutomaticStartNextState(false), m_bAutomaticStartRewindState(false), m_bDoneOnAnimEnd(false), m_offset(0.0f, 0.0f, 0.0f), m_facingAngle(90.0f), m_bAutomaticInteraction(false), m_bHasRequirements(false), m_pRequirements(0), m_autoNavOffset(0.0f, 0.0f, 0.0f), m_bDisableFootIK(false), m_bDisableAllIK(false), m_bEnableDynamicBound(true) // FUNCTION: SHH 0x1038d7a0
 {
@@ -2143,6 +2074,15 @@ void TInteractiveAttachment::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("EnableDynamicBound", m_bEnableDynamicBound);
 }
 
+
+
+
+
+
+
+
+
+
 void TInteractiveAttachment::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038e3f0
 {
 	if (m_bPreCached)
@@ -2198,6 +2138,22 @@ void TInteractiveAttachment::PreCache(IInteractiveMesh* pInteractiveMesh, bool b
 			m_dChunk[i].PreCache();
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool TInteractiveAttachment::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038e850
 {
@@ -2312,6 +2268,25 @@ bool TInteractiveAttachment::Init(IInteractiveMesh* pInteractiveMesh, bool bForc
 	return ret;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TInteractiveAttachment::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScriptBindInstanceCounter* pBind, bool bForceLoad) // FUNCTION: SHH 0x1038f730
 {
 	if (m_bScriptBound)
@@ -2355,6 +2330,7 @@ void TInteractiveAttachment::ScriptBind(IInteractiveMesh* pInteractiveMesh, TScr
 	}
 }
 
+
 void TInteractiveAttachment::Cleanup() // FUNCTION: SHH 0x1038f970
 {
 	ClearFlags();
@@ -2382,6 +2358,24 @@ void TInteractiveAttachment::ClearFlags() // FUNCTION: SHH 0x1038fa40
 	for (unsigned int i = 0, num = m_dLinkedMesh.Length(); i < num; ++i)
 		m_dLinkedMesh.At(i).ClearFlags();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TInteractiveMeshState::TInteractiveMeshState() : m_bInited(false), m_bPreCached(false), m_bScriptBound(false), m_lowFrame(-1), m_highFrame(-1), m_animationSpeed(1.0f), m_animationTween(0.0f), m_bPlayBackward(false), m_bContinueStateSoundsDuringInteraction(true), m_bContinueStateFXDuringInteraction(true), m_bContinueStateChunksDuringInteraction(true), m_bPackHeldItem(false), m_bBlockNavmesh(false), m_bSelectableInEditor(true), m_bShouldAlwaysTick(false), m_bAutomaticInteraction(false), m_bHasRequirements(false), m_pRequirements(0), m_soundAttenuationRange(250000.0f) // FUNCTION: SHH 0x1038fb20
 {
@@ -2445,6 +2439,10 @@ void TInteractiveMeshState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 	f.XML_Attr("SoundAttenuationRange", m_soundAttenuationRange);
 }
 
+
+
+
+
 void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390190
 {
 	if (m_bPreCached)
@@ -2478,6 +2476,8 @@ void TInteractiveMeshState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bF
 			m_dChunk.At(i).PreCache();
 	}
 }
+
+
 
 bool TInteractiveMeshState::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10390410
 {
@@ -3973,13 +3973,111 @@ void TInteractiveMeshManager::GenerateScriptBindInfoFile() // FUNCTION: SHH 0x10
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 TInteractivePlayState::TInteractivePlayState() : m_state(IMS_PLAY_ERROR), m_index(-1), m_hSound(0), m_soundAttenuationRange(250000.0f), m_pFX(0), m_pChunkTemplate(0), m_pChunk(0) // FUNCTION: SHH 0x10397530
 {
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
 TInternalLinkedMesh::TInternalLinkedMesh() : m_animationSpeed(1.0f), m_totalAnimTime(0.0f), m_currentAnimTime(0.0f), m_tweenTicks(0.0f), m_animationTween(0.0f), m_bPlayBackward(false), m_bPlayAfterFinished(false), m_bSyncAnimToCharacter(false), m_pLinkedMesh(0) // FUNCTION: SHH 0x10397590
 {
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 TInteractiveMeshBound::TInteractiveMeshBound() : m_offset(0.0f, 0.0f, 0.0f), m_pRigid(0), m_pPhantom(0), m_pInteractiveMesh(0), m_pMeshAttachment(0), m_pInteractiveAttachment(0), m_bCanPlayerUse(true), m_bCanNPCUse(true), m_bEnableDynamicBound(false), m_bAutomaticInteraction(false) // FUNCTION: SHH 0x103976a0
 {
@@ -4001,6 +4099,10 @@ TMatrix4 TInteractiveMeshBound::GetWorld() // FUNCTION: SHH 0x10397870
 TInteractiveMeshBound::~TInteractiveMeshBound() // FUNCTION: SHH 0x10397950
 {
 }
+
+
+
+
 
 bool TInteractiveMeshBound::Init(TInteractiveAttachment* pInteractiveAttachment, TGMAttachment* pMeshAttachment, IInteractiveMesh* pInteractiveMesh, const TIDString& stateName, const TIDString& attName) // FUNCTION: SHH 0x10397a30
 {
@@ -4142,6 +4244,43 @@ bool TInteractiveMeshBound::Init(TInteractiveAttachment* pInteractiveAttachment,
 	return true;
 }
 
+
+
+
+
+
+
+
+
+
+void IInteractiveMesh::StreamGroupLoadCallback(int nGroupIndex, void* pData) // FUNCTION: SHH 0x10398860
+{
+	IInteractiveMesh* pIMS = (IInteractiveMesh*)pData;
+	ASSERT(pIMS);
+	if (pIMS && nGroupIndex == IObject::GetStreamGroupIndexForObject(pIMS))
+	{
+		if (IStandard->base.pIF->pStreamMgr->IsStreamGroupLoaded(nGroupIndex))
+		{
+			pIMS->LoadHavokObjects();
+			pIMS->DisableStateBounds();
+			if (pIMS->m_imsState)
+				pIMS->EnableCurrentStateBounds();
+		}
+		else
+		{
+			pIMS->DisableStateBounds();
+			pIMS->UnloadHavokObjects();
+		}
+	}
+}
+
+
+
+
+
+
+
+
 bool TInteractiveMeshBound::LoadHavokObjects() // FUNCTION: SHH 0x10398910
 {
 	if (m_pPhantom || m_pRigid)
@@ -4233,10 +4372,6 @@ bool TInteractiveMeshBound::LoadHavokObjects() // FUNCTION: SHH 0x10398910
 
 
 
-
-
-
-
 bool TInteractiveMeshBound::UnloadHavokObjects() // FUNCTION: SHH 0x10399910
 {
 	if (m_pRigid && m_pInteractiveMesh && m_pInteractiveMesh->m_physicsRep)
@@ -4253,26 +4388,7 @@ bool TInteractiveMeshBound::UnloadHavokObjects() // FUNCTION: SHH 0x10399910
 
 	return true;
 }
-void IInteractiveMesh::StreamGroupLoadCallback(int nGroupIndex, void* pData) // FUNCTION: SHH 0x10398860
-{
-	IInteractiveMesh* pIMS = (IInteractiveMesh*)pData;
-	ASSERT(pIMS);
-	if (pIMS && nGroupIndex == IObject::GetStreamGroupIndexForObject(pIMS))
-	{
-		if (IStandard->base.pIF->pStreamMgr->IsStreamGroupLoaded(nGroupIndex))
-		{
-			pIMS->LoadHavokObjects();
-			pIMS->DisableStateBounds();
-			if (pIMS->m_imsState)
-				pIMS->EnableCurrentStateBounds();
-		}
-		else
-		{
-			pIMS->DisableStateBounds();
-			pIMS->UnloadHavokObjects();
-		}
-	}
-}
+
 
 
 
@@ -4366,12 +4482,12 @@ void TInteractiveItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0
 	pScriptDef->Prop_AddInstPtrList("Specific Item Requirement", m_dpSpecificItem, 16, 0)->SetHelpText("Specific IPickup or IWeapon placed in the level.");
 }
 
-
 void TInteractiveItem::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039a140
 {
 	for (unsigned int i = 0, num = m_dpSpecificItem.Length(); i < num; ++i)
 		dList.Add(new TInstRenderDataLink(pThis, m_dpSpecificItem[i], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
 }
+
 
 
 void TInteractiveItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039a2d0
@@ -4439,122 +4555,6 @@ TInteractiveRequirements::TInteractiveRequirements() : m_idsStateName(TIDStringL
 {
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TInteractiveRequirements::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039a6f0
 {
 	if (!m_dStateNames.Length())
@@ -4577,14 +4577,82 @@ void TInteractiveRequirements::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 	pScriptDef->Prop_AddBool("Only Give Once", m_bOnlyGiveOnce, 0)->SetHelpText("Only Give the Success/Failed items once, if set to False it will give as many times as it is used.");
 }
 
+void TInteractiveRequirements::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039aa90
+{
+	m_dStateNames.Clear();
+	m_dStateNames = pThis->m_dStateNames;
+	m_dStateNames.Add(TIDStringLiteral("Any"));
+	if (!m_dStateNames.Contains(m_idsStateName))
+		m_idsStateName = TIDStringLiteral("Any");
 
+	m_dAttachmentNames.Clear();
+	m_dAttachmentNames.Add(TIDStringLiteral("Any"));
+	for (unsigned int i = 0, num = pThis->m_pType->m_dMeshState.Length(); i < num; ++i)
+	{
+		TInteractiveMeshState& state = pThis->m_pType->m_dMeshState[i];
+		if (m_idsStateName == TIDStringLiteral("Any") || m_idsStateName == state.m_idsStateName)
+		{
+			for (unsigned int j = 0, count = state.m_dMeshAttachment.Length(); j < count; ++j)
+			{
+				TInteractiveAttachment& att = state.m_dMeshAttachment[j];
+				for (unsigned int k = 0, count = att.m_dAttachmentName.Length(); k < count; ++k)
+				{
+					TIDString& name = att.m_dAttachmentName[k];
+					if (!m_dAttachmentNames.Contains(name))
+						m_dAttachmentNames.Add(name);
+				}
+			}
+		}
+	}
+	if (!m_dAttachmentNames.Contains(m_idsAttachmentName))
+		m_idsAttachmentName = TIDStringLiteral("Any");
+	if (m_idsAttachmentName == TIDStringLiteral("Any"))
+		return;
 
+	TInteractiveMeshState* pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pThis->m_pProfile, pThis->m_pType, m_idsStateName);
+	if (!pState)
+		return;
+	TInteractiveAttachment* pAtt = TInteractiveMeshManager::GetSingleton()->GetMeshAttachment(pThis->m_pProfile, pState, m_idsAttachmentName);
+	if (!pAtt)
+		return;
 
+	for (unsigned int i = 0; i < m_requiredInventoryItems.Length(); ++i)
+		m_requiredInventoryItems.At(i).SlayEd_QueryDrawInfo(pThis, dList);
+	for (unsigned int i = 0; i < m_dSucessItem.Length(); ++i)
+		m_dSucessItem.At(i).SlayEd_QueryDrawInfo(pThis, dList);
+	for (unsigned int i = 0; i < m_dFailedItem.Length(); ++i)
+		m_dFailedItem.At(i).SlayEd_QueryDrawInfo(pThis, dList);
+	m_heldItem.SlayEd_QueryDrawInfo(pThis, dList);
+}
 
 
+
+
 
 
+
+
+
 
+
+
+
+
+
+void TInteractiveRequirements::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039b1f0
+{
+	f.XML_Attr("StateName", m_idsStateName);
+	f.XML_Attr("AttachmentName", m_idsAttachmentName);
+	f.XML_Attr("AutoEquipNeededItem", m_bAutoEquipNeededItem);
+	f.XML_Attr("EquipLastHeldItem", m_bEquipLastHeldItem);
+	f.XML_Attr("PackHeldItem", m_bPackHeldItem);
+	f.XML_Element("RequiredHeldItem", m_heldItem, 0, "id");
+	f.XML_ElementList("RequiredIventoryItem", m_requiredInventoryItems, INT_MAX);
+	f.XML_Attr("OnlyGiveToPlayer", m_bOnlyGiveToPlayer);
+	f.XML_Attr("OnlyGiveOnce", m_bOnlyGiveOnce);
+	f.XML_ElementList("SuccessItem", m_dSucessItem, INT_MAX);
+	f.XML_ElementList("FailedItem", m_dFailedItem, INT_MAX);
+}
 
 
 
@@ -4596,16 +4664,81 @@ void TInteractiveRequirements::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 
 
 
+TInteractiveTriggerList::TInteractiveTriggerList() : m_pObject(0), m_bUntrigger(false), m_bOnce(true), m_percentage(0.0f), m_bTriggered(false) // FUNCTION: SHH 0x1039b310
+{
+	m_idsStateName = TIDStringLiteral("Any");
+	m_idsAttachmentName = TIDStringLiteral("Any");
+}
 
+void TInteractiveTriggerList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039b430
+{
+	pScriptDef->Prop_AddInstPtr("Object", m_pObject, 0)->SetHelpText("Object to trigger or untrigger.");
+	pScriptDef->Prop_AddBool("Untrigger", m_bUntrigger, 0);
+	pScriptDef->Prop_AddBool("Only Once", m_bOnce, 0);
+	pScriptDef->Prop_AddFlt("Percent Complete", m_percentage, 0, 0.0f, 100.0f);
+	if (!m_dStateNames.Length())
+	{
+		m_dStateNames.Add(TIDStringLiteral("Any"));
+	}
+	if (!m_dAttachmentNames.Length())
+	{
+		m_dAttachmentNames.Add(TIDStringLiteral("Any"));
+	}
+	pScriptDef->Prop_AddDataDrpIDStr("Mesh State", m_idsStateName, 0, m_dStateNames)->SetHelpText("Set what Mesh State this should be in to trigger this.");
+	pScriptDef->Prop_AddDataDrpIDStr("Attachment", m_idsAttachmentName, 0, m_dAttachmentNames)->SetHelpText("Set what Attachment this should be in to trigger this.");
+}
 
 
 
 
 
+void TInteractiveTriggerList::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039b5f0
+{
+	m_dStateNames.Clear();
+	m_dStateNames = pThis->m_dStateNames;
+	m_dStateNames.Add(TIDStringLiteral("Any"));
+	if (!m_dStateNames.Contains(m_idsStateName))
+		m_idsStateName = TIDStringLiteral("Any");
 
+	m_dAttachmentNames.Clear();
+	m_dAttachmentNames.Add(TIDStringLiteral("Any"));
+	for (unsigned int i = 0, num = pThis->m_pType->m_dMeshState.Length(); i < num; ++i)
+	{
+		TInteractiveMeshState& state = pThis->m_pType->m_dMeshState[i];
+		if (m_idsStateName == TIDStringLiteral("Any") || m_idsStateName == state.m_idsStateName)
+		{
+			for (unsigned int j = 0, count = state.m_dMeshAttachment.Length(); j < count; ++j)
+			{
+				TInteractiveAttachment& att = state.m_dMeshAttachment[j];
+				for (unsigned int k = 0, count = att.m_dAttachmentName.Length(); k < count; ++k)
+				{
+					TIDString& name = att.m_dAttachmentName[k];
+					if (!m_dAttachmentNames.Contains(name))
+						m_dAttachmentNames.Add(name);
+				}
+			}
+		}
+	}
 
+	if (m_pObject)
+	{
+		if (m_bUntrigger)
+			dList.Add(new TInstRenderDataLink(pThis, m_pObject, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+		else
+			dList.Add(new TInstRenderDataLink(pThis, m_pObject, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
 
+	if (!m_dAttachmentNames.Contains(m_idsAttachmentName))
+		m_idsAttachmentName = TIDStringLiteral("Any");
+	if (m_idsAttachmentName == TIDStringLiteral("Any"))
+		return;
 
+	TInteractiveMeshState* pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pThis->m_pProfile, pThis->m_pType, m_idsStateName);
+	if (!pState)
+		return;
+	TInteractiveAttachment* pAtt = TInteractiveMeshManager::GetSingleton()->GetMeshAttachment(pThis->m_pProfile, pState, m_idsAttachmentName); // R36: unused local in retail
+	(void)pAtt;
+}
 
 
 
@@ -4619,37 +4752,23 @@ void TInteractiveRequirements::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 
 
 
+bool TInteractiveTriggerList::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1039bf40
+{
+	if (aArchive.IsReading())
+	{
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+		bool bDontTriggerAgain;
+		aArchive << bDontTriggerAgain;
+		if (bDontTriggerAgain)
+			m_pObject = 0;
+	}
+	else
+	{
+		bool bDontTriggerAgain = !m_pObject;
+		aArchive << bDontTriggerAgain;
+	}
+	return aArchive.errorMessage == 0;
+}
 
 
 
@@ -4711,153 +4830,34 @@ IInteractiveMesh::IInteractiveMesh() : m_bShowProxy(true), m_timeSinceLastUsed(0
 	m_bDisallowBlocking = false;
 }
 
+IInteractiveMesh::~IInteractiveMesh() // FUNCTION: SHH 0x1039cd30
+{
+}
 
+void IInteractiveMesh::InitBounds() // FUNCTION: SHH 0x1039d0c0
+{
+	IMesh::InitBounds();
 
+	if (m_physicsRep)
+	{
+		const TArray<physics::TRigidBody*>& rigidBodies = m_physicsRep->GetRigidBodies();
+		int numRigidBodies = rigidBodies.Length();
+		for (int i = 0; i < numRigidBodies; ++i)
+		{
+			rigidBodies[i]->SetMotionType(physics::TRigidBodyProps::Keyframed);
+		}
+	}
+}
 
 
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1039d130
+{
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+}
 
 
 
@@ -4878,211 +4878,6 @@ IInteractiveMesh::IInteractiveMesh() : m_bShowProxy(true), m_timeSinceLastUsed(0
 
 
 #include "IMovingProp.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TInteractiveRequirements::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039aa90
-{
-	m_dStateNames.Clear();
-	m_dStateNames = pThis->m_dStateNames;
-	m_dStateNames.Add(TIDStringLiteral("Any"));
-	if (!m_dStateNames.Contains(m_idsStateName))
-		m_idsStateName = TIDStringLiteral("Any");
-
-	m_dAttachmentNames.Clear();
-	m_dAttachmentNames.Add(TIDStringLiteral("Any"));
-	for (unsigned int i = 0, num = pThis->m_pType->m_dMeshState.Length(); i < num; ++i)
-	{
-		TInteractiveMeshState& state = pThis->m_pType->m_dMeshState[i];
-		if (m_idsStateName == TIDStringLiteral("Any") || m_idsStateName == state.m_idsStateName)
-		{
-			for (unsigned int j = 0, count = state.m_dMeshAttachment.Length(); j < count; ++j)
-			{
-				TInteractiveAttachment& att = state.m_dMeshAttachment[j];
-				for (unsigned int k = 0, count = att.m_dAttachmentName.Length(); k < count; ++k)
-				{
-					TIDString& name = att.m_dAttachmentName[k];
-					if (!m_dAttachmentNames.Contains(name))
-						m_dAttachmentNames.Add(name);
-				}
-			}
-		}
-	}
-	if (!m_dAttachmentNames.Contains(m_idsAttachmentName))
-		m_idsAttachmentName = TIDStringLiteral("Any");
-	if (m_idsAttachmentName == TIDStringLiteral("Any"))
-		return;
-
-	TInteractiveMeshState* pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pThis->m_pProfile, pThis->m_pType, m_idsStateName);
-	if (!pState)
-		return;
-	TInteractiveAttachment* pAtt = TInteractiveMeshManager::GetSingleton()->GetMeshAttachment(pThis->m_pProfile, pState, m_idsAttachmentName);
-	if (!pAtt)
-		return;
-
-	for (unsigned int i = 0; i < m_requiredInventoryItems.Length(); ++i)
-		m_requiredInventoryItems.At(i).SlayEd_QueryDrawInfo(pThis, dList);
-	for (unsigned int i = 0; i < m_dSucessItem.Length(); ++i)
-		m_dSucessItem.At(i).SlayEd_QueryDrawInfo(pThis, dList);
-	for (unsigned int i = 0; i < m_dFailedItem.Length(); ++i)
-		m_dFailedItem.At(i).SlayEd_QueryDrawInfo(pThis, dList);
-	m_heldItem.SlayEd_QueryDrawInfo(pThis, dList);
-}
-
-void TInteractiveRequirements::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1039b1f0
-{
-	f.XML_Attr("StateName", m_idsStateName);
-	f.XML_Attr("AttachmentName", m_idsAttachmentName);
-	f.XML_Attr("AutoEquipNeededItem", m_bAutoEquipNeededItem);
-	f.XML_Attr("EquipLastHeldItem", m_bEquipLastHeldItem);
-	f.XML_Attr("PackHeldItem", m_bPackHeldItem);
-	f.XML_Element("RequiredHeldItem", m_heldItem, 0, "id");
-	f.XML_ElementList("RequiredIventoryItem", m_requiredInventoryItems, INT_MAX);
-	f.XML_Attr("OnlyGiveToPlayer", m_bOnlyGiveToPlayer);
-	f.XML_Attr("OnlyGiveOnce", m_bOnlyGiveOnce);
-	f.XML_ElementList("SuccessItem", m_dSucessItem, INT_MAX);
-	f.XML_ElementList("FailedItem", m_dFailedItem, INT_MAX);
-}
-
-TInteractiveTriggerList::TInteractiveTriggerList() : m_pObject(0), m_bUntrigger(false), m_bOnce(true), m_percentage(0.0f), m_bTriggered(false) // FUNCTION: SHH 0x1039b310
-{
-	m_idsStateName = TIDStringLiteral("Any");
-	m_idsAttachmentName = TIDStringLiteral("Any");
-}
-
-void TInteractiveTriggerList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1039b430
-{
-	pScriptDef->Prop_AddInstPtr("Object", m_pObject, 0)->SetHelpText("Object to trigger or untrigger.");
-	pScriptDef->Prop_AddBool("Untrigger", m_bUntrigger, 0);
-	pScriptDef->Prop_AddBool("Only Once", m_bOnce, 0);
-	pScriptDef->Prop_AddFlt("Percent Complete", m_percentage, 0, 0.0f, 100.0f);
-	if (!m_dStateNames.Length())
-	{
-		m_dStateNames.Add(TIDStringLiteral("Any"));
-	}
-	if (!m_dAttachmentNames.Length())
-	{
-		m_dAttachmentNames.Add(TIDStringLiteral("Any"));
-	}
-	pScriptDef->Prop_AddDataDrpIDStr("Mesh State", m_idsStateName, 0, m_dStateNames)->SetHelpText("Set what Mesh State this should be in to trigger this.");
-	pScriptDef->Prop_AddDataDrpIDStr("Attachment", m_idsAttachmentName, 0, m_dAttachmentNames)->SetHelpText("Set what Attachment this should be in to trigger this.");
-}
-
-void TInteractiveTriggerList::SlayEd_QueryDrawInfo(IInteractiveMesh* pThis, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1039b5f0
-{
-	m_dStateNames.Clear();
-	m_dStateNames = pThis->m_dStateNames;
-	m_dStateNames.Add(TIDStringLiteral("Any"));
-	if (!m_dStateNames.Contains(m_idsStateName))
-		m_idsStateName = TIDStringLiteral("Any");
-
-	m_dAttachmentNames.Clear();
-	m_dAttachmentNames.Add(TIDStringLiteral("Any"));
-	for (unsigned int i = 0, num = pThis->m_pType->m_dMeshState.Length(); i < num; ++i)
-	{
-		TInteractiveMeshState& state = pThis->m_pType->m_dMeshState[i];
-		if (m_idsStateName == TIDStringLiteral("Any") || m_idsStateName == state.m_idsStateName)
-		{
-			for (unsigned int j = 0, count = state.m_dMeshAttachment.Length(); j < count; ++j)
-			{
-				TInteractiveAttachment& att = state.m_dMeshAttachment[j];
-				for (unsigned int k = 0, count = att.m_dAttachmentName.Length(); k < count; ++k)
-				{
-					TIDString& name = att.m_dAttachmentName[k];
-					if (!m_dAttachmentNames.Contains(name))
-						m_dAttachmentNames.Add(name);
-				}
-			}
-		}
-	}
-
-	if (m_pObject)
-	{
-		if (m_bUntrigger)
-			dList.Add(new TInstRenderDataLink(pThis, m_pObject, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
-		else
-			dList.Add(new TInstRenderDataLink(pThis, m_pObject, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
-	}
-
-	if (!m_dAttachmentNames.Contains(m_idsAttachmentName))
-		m_idsAttachmentName = TIDStringLiteral("Any");
-	if (m_idsAttachmentName == TIDStringLiteral("Any"))
-		return;
-
-	TInteractiveMeshState* pState = TInteractiveMeshManager::GetSingleton()->GetMeshState(pThis->m_pProfile, pThis->m_pType, m_idsStateName);
-	if (!pState)
-		return;
-	TInteractiveAttachment* pAtt = TInteractiveMeshManager::GetSingleton()->GetMeshAttachment(pThis->m_pProfile, pState, m_idsAttachmentName); // R36: unused local in retail
-	(void)pAtt;
-}
-
-bool TInteractiveTriggerList::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1039bf40
-{
-	if (aArchive.IsReading())
-	{
-
-		bool bDontTriggerAgain;
-		aArchive << bDontTriggerAgain;
-		if (bDontTriggerAgain)
-			m_pObject = 0;
-	}
-	else
-	{
-		bool bDontTriggerAgain = !m_pObject;
-		aArchive << bDontTriggerAgain;
-	}
-	return aArchive.errorMessage == 0;
-}
-
-IInteractiveMesh::~IInteractiveMesh() // FUNCTION: SHH 0x1039cd30
-{
-}
-
-void IInteractiveMesh::InitBounds() // FUNCTION: SHH 0x1039d0c0
-{
-	IMesh::InitBounds();
-
-	if (m_physicsRep)
-	{
-		const TArray<physics::TRigidBody*>& rigidBodies = m_physicsRep->GetRigidBodies();
-		int numRigidBodies = rigidBodies.Length();
-		for (int i = 0; i < numRigidBodies; ++i)
-		{
-			rigidBodies[i]->SetMotionType(physics::TRigidBodyProps::Keyframed);
-		}
-	}
-}
-
-void IInteractiveMesh::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x1039d130
-{
-	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
-}
 
 void IInteractiveMesh::PreCache() // FUNCTION: SHH 0x1039d150
 {
@@ -5150,6 +4945,10 @@ bool IInteractiveMesh::Init() // FUNCTION: SHH 0x1039d250
 	}
 	return true;
 }
+
+
+
+
 
 void IInteractiveMesh::StopAllScrollingUVs() // FUNCTION: SHH 0x1039d680
 {
@@ -5520,6 +5319,87 @@ void IInteractiveMesh::InitInLevel() // FUNCTION: SHH 0x1039d7c0
 	UpdateNavmeshState(true);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 TMeshAttachmentInfo::TAttachment* GetAtt(TMeshAttachmentInfo* info, TIDString& name) // FUNCTION: SHH 0x103a1d60
 {
 	if (!info)
@@ -5546,6 +5426,8 @@ bool IInteractiveMesh::OffsetMatrixFromMount(TInteractiveMeshMount* pMeshMount, 
 	}
 	return false;
 }
+
+
 
 bool IInteractiveMesh::GetMount(const TIDString& MountName, TMatrix4& mat) // FUNCTION: SHH 0x103a1e30
 {
@@ -5617,6 +5499,17 @@ bool IInteractiveMesh::GetMount(const TIDString& MountName, TMatrix4& mat) // FU
 	return false;
 }
 
+
+
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::SnapLinkedMeshes(bool bJustContinous) // FUNCTION: SHH 0x103a22b0
 {
 	for (unsigned int i = 0, num = m_pState->m_dSnapLinkedMesh.Length(); i < num; ++i)
@@ -5665,6 +5558,16 @@ void IInteractiveMesh::ActivatePhysics(bool bEnable) // FUNCTION: SHH 0x103a24c0
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::SlayEd_Init() // FUNCTION: SHH 0x103a25f0
 {
 	Parent::SlayEd_Init();
@@ -5673,6 +5576,13 @@ void IInteractiveMesh::SlayEd_Init() // FUNCTION: SHH 0x103a25f0
 		return;
 	CreateSlayEdBounds();
 }
+
+
+
+
+
+
+
 
 void IInteractiveMesh::CreateSlayEdBounds() // FUNCTION: SHH 0x103a2650
 {
@@ -5744,6 +5654,28 @@ void IInteractiveMesh::CreateSlayEdBounds() // FUNCTION: SHH 0x103a2650
 		}
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void IInteractiveMesh::CreateBounds() // FUNCTION: SHH 0x103a2ea0 (3287/3314: VC8 /Ob1 inline-budget flip on implicit TInteractiveStateBounds())
 {
@@ -5834,6 +5766,12 @@ void IInteractiveMesh::CreateBounds() // FUNCTION: SHH 0x103a2ea0 (3287/3314: VC
 	}
 }
 
+
+
+
+
+
+
 bool IInteractiveMesh::IsProfile(TIDString ProfileName) // FUNCTION: SHH 0x103a3ba0
 {
 	if (m_pProfile->IsProfile(ProfileName))
@@ -5842,6 +5780,7 @@ bool IInteractiveMesh::IsProfile(TIDString ProfileName) // FUNCTION: SHH 0x103a3
 		return true;
 	return false;
 }
+
 
 bool IInteractiveMesh::IsProfile(TArray<TIDString>& dProfileName) // FUNCTION: SHH 0x103a3c70
 {
@@ -5881,6 +5820,14 @@ bool IInteractiveMesh::CanNPCCurrentlyUseIMS(TAI* pAI) // FUNCTION: SHH 0x103a3d
 	}
 	return false;
 }
+
+
+
+
+
+
+
+
 
 bool IInteractiveMesh::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x103a3f50
 {
@@ -6010,6 +5957,25 @@ void IInteractiveMesh::ResetMesh() // FUNCTION: SHH 0x103a4050
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::DisableStateBounds() // FUNCTION: SHH 0x103a4a40
 {
 	for (unsigned int stateIndex = 0, numStates = m_dStateBounds.Length(); stateIndex < numStates; ++stateIndex)
@@ -6081,6 +6047,10 @@ void IInteractiveMesh::SetAnimation(TResource<HavokAnimationAPI::THavokAnimData>
 		}
 	}
 }
+
+
+
+
 
 void IInteractiveMesh::SetAnimation(TIDString idsAnimName, bool bPlayBackward, int skip, int lowFrame, int highFrame, float speed, float tween, bool bSyncToCharacter, bool bLoopIfNotSynced) // FUNCTION: SHH 0x103a4e80
 {
@@ -6305,6 +6275,31 @@ void IInteractiveMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // 
 		dList.Add(new TInstRenderDataLink(this, m_pNextIMS, TRGB(0.5f, 0.5f, 0.0f), true, 1.0f, false));
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 const char* IInteractiveMesh::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x103a6730
 {
 	return "interactivemesh";
@@ -6319,6 +6314,10 @@ int IInteractiveMesh::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x103a6740
 	}
 	return Parent::SlayEd_Tick(fElapsed);
 }
+
+
+
+
 
 void IInteractiveMesh::Trigger() // FUNCTION: SHH 0x103a67b0
 {
@@ -6346,6 +6345,10 @@ void IInteractiveMesh::Trigger() // FUNCTION: SHH 0x103a67b0
 		StartInteraction(pChar->GetID(), -1, nStateIndex, nBestIndex, false, false);
 	}
 }
+
+
+
+
 
 void IInteractiveMesh::Ghost() // FUNCTION: SHH 0x103a6a40
 {
@@ -6375,17 +6378,6 @@ bool IInteractiveMesh::LoadHavokObjects() // FUNCTION: SHH 0x103a6aa0
 	return bSuccess;
 }
 
-
-
-
-
-
-
-
-
-
-
-
 bool IInteractiveMesh::UnloadHavokObjects() // FUNCTION: SHH 0x103a6b60
 {
 
@@ -6409,6 +6401,11 @@ void IInteractiveMesh::Activate() // FUNCTION: SHH 0x103a6c20
 	EnableCurrentStateBounds();
 }
 
+
+
+
+
+
 void IInteractiveMesh::Deactivate() // FUNCTION: SHH 0x103a6c60
 {
 	if (m_imsState == IMS_STATE_INACTIVE)
@@ -6418,6 +6415,9 @@ void IInteractiveMesh::Deactivate() // FUNCTION: SHH 0x103a6c60
 	m_imsStateOnDeactivate = m_imsState;
 	m_imsState = IMS_STATE_INACTIVE;
 }
+
+
+
 
 #include "./PC/StdMathMatrix_pc.hpp"
 void IInteractiveMesh::Prop_Serialize() // FUNCTION: SHH 0x103a6cb0
@@ -6480,15 +6480,15 @@ void IInteractiveMesh::Prop_Serialize() // FUNCTION: SHH 0x103a6cb0
 
 
 
-
-
-
-
-
-
-
-
-
+void IInteractiveMesh::ResetState() // FUNCTION: SHH 0x103a75c0
+{
+	m_imsState = IMS_STATE_ACTIVE;
+	m_characterID = 0;
+	m_pSequence = 0;
+	m_pInteractiveAttachment = 0;
+	m_pScriptOverride = 0;
+	m_objectAnimTime = 0.0f;
+}
 
 
 
@@ -6739,2314 +6739,6 @@ void IInteractiveMesh::Prop_Serialize() // FUNCTION: SHH 0x103a6cb0
 
 #include "CharacterInventory.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#include "StdMathLineSeg.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// FUNCTION: SHH 0x103d9560 ?Contains@?$TArray@UTIDString@@@@QBE_NABUTIDString@@@Z
-// FUNCTION: SHH 0x103d9cd0 ??0?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAE@XZ
-// FUNCTION: SHH 0x103d9d50 ??1?$TArray@U?$IInstancePtr@UIPickup@@@@@@UAE@XZ
-// FUNCTION: SHH 0x103d9e80 ?Clear@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXXZ
-// FUNCTION: SHH 0x103d9f40 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIPickup@@@@@@UAEXXZ
-// FUNCTION: SHH 0x103d9f80 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIPickup@@@@@@UAEXXZ
-// FUNCTION: SHH 0x103da080 ?Remove@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAE_NH@Z
-// FUNCTION: SHH 0x103dd340 ??1?$TSList@H@@QAE@XZ
-// FUNCTION: SHH 0x103dd360 ?Clear@?$TSList@H@@QAEXXZ
-// FUNCTION: SHH 0x103dd4e0 ?PushBack@?$TSList@H@@QAEXABH@Z
-// FUNCTION: SHH 0x103ddec0 ??1?$TArray@PAUTInteractiveRequirements@@@@UAE@XZ
-// FUNCTION: SHH 0x103ddfb0 ?Clear@?$TArray@PAUTInteractiveRequirements@@@@QAEXXZ
-// FUNCTION: SHH 0x103de030 ?OnHeapSwitch@?$TArray@PAUTInteractiveRequirements@@@@UAEXXZ
-// FUNCTION: SHH 0x103de070 ?OnHeapReset@?$TArray@PAUTInteractiveRequirements@@@@UAEXXZ
-// FUNCTION: SHH 0x103de130 ?Add@?$TArray@PAUTInteractiveRequirements@@@@QAEHABQAUTInteractiveRequirements@@@Z
-// FUNCTION: SHH 0x103de290 ?Remove@?$TArray@PAUTInteractiveRequirements@@@@QAE_NH@Z
-// FUNCTION: SHH 0x103df970 ?Contains@?$TArray@PAUIPickup@@@@QBE_NABQAUIPickup@@@Z
-// FUNCTION: SHH 0x103e5550 ??$rtti_cast@UTInstRenderDataMesh@@@@YAPAUTInstRenderDataMesh@@PAUTRTTI@@@Z
-// FUNCTION: SHH 0x103e5940 ??_G?$TArray@U?$IInstancePtr@UIPickup@@@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e5e80 ??_G?$TArray@PAUTInteractiveRequirements@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e6100 ?At@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEAAUTAttachment@TMeshAttachmentInfo@@H@Z
-// FUNCTION: SHH 0x103e61f0 ?At@?$TArray@UTOverlapData@@@@QBEABUTOverlapData@@H@Z
-// FUNCTION: SHH 0x103e6ee0 ?At@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEAAU?$IInstancePtr@UIPickup@@@@H@Z
-// FUNCTION: SHH 0x103e6fd0 ?Erase@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXPAU?$IInstancePtr@UIPickup@@@@0@Z
-// FUNCTION: SHH 0x103e9530 ?At@?$TArray@PAUTInteractiveRequirements@@@@QAEAAPAUTInteractiveRequirements@@H@Z
-// FUNCTION: SHH 0x103e9620 ?Erase@?$TArray@PAUTInteractiveRequirements@@@@QAEXPAPAUTInteractiveRequirements@@0@Z
-// FUNCTION: SHH 0x103e9700 ?Expand@?$TArray@PAUTInteractiveRequirements@@@@AAEXH@Z
-// FUNCTION: SHH 0x103e97a0 ?MoveToNewBuffer@?$TArray@PAUTInteractiveRequirements@@@@AAEXXZ
-// FUNCTION: SHH 0x103fe430 ?SetAllocLength@?$TArray@PAUTInteractiveRequirements@@@@QAEXH@Z
-// FUNCTION: SHH 0x103fe5e0 ?Allocate@?$TArray@PAUTInteractiveRequirements@@@@CAPAPAUTInteractiveRequirements@@H@Z
-// FUNCTION: SHH 0x10404470 ??0?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x10404540 ?Reset@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXXZ
-// FUNCTION: SHH 0x10404690 ?Add@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEHABUTAttachment@TMeshAttachmentInfo@@@Z
-// FUNCTION: SHH 0x104048d0 ?Erase@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXPAUTAttachment@TMeshAttachmentInfo@@0@Z
-// FUNCTION: SHH 0x10404a20 ?Reset@?$TArray@UTTypeInfoPrim@@@@QAEXXZ
-// FUNCTION: SHH 0x10404de0 ??0?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x10404eb0 ?Reset@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXXZ
-// FUNCTION: SHH 0x104051d0 ??1?$IInstancePtr@UIPickup@@@@QAE@XZ
-// FUNCTION: SHH 0x1040fb90 ?Expand@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@AAEXH@Z
-// FUNCTION: SHH 0x1040fc30 ?MoveToNewBuffer@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@AAEXXZ
-// FUNCTION: SHH 0x1040fcb0 ??$Add@PBUTAttachment@TMeshAttachmentInfo@@@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXPBUTAttachment@TMeshAttachmentInfo@@0@Z
-// FUNCTION: SHH 0x1040ffd0 ?Expand@?$TArray@U?$IInstancePtr@UIPickup@@@@@@AAEXH@Z
-// FUNCTION: SHH 0x10410150 ??$Add@PBU?$IInstancePtr@UIPickup@@@@@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXPBU?$IInstancePtr@UIPickup@@@@0@Z
-// FUNCTION: SHH 0x104153a0 ?Allocate@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@CAPAUTAttachment@TMeshAttachmentInfo@@H@Z
-// FUNCTION: SHH 0x104159f0 ?Allocate@?$TArray@U?$IInstancePtr@UIPickup@@@@@@CAPAU?$IInstancePtr@UIPickup@@@@H@Z
-// FUNCTION: SHH 0x103df6c0 ??1?$IInstancePtr@UIInteractiveMeshTrigger@@@@QAE@XZ
-// FUNCTION: SHH 0x103df960 ??1?$IInstancePtr@UIInteractiveMesh@@@@QAE@XZ
-// FUNCTION: SHH 0x103da0f0 ??0?$TArray@UTInteractiveRequiredItem@@@@QAE@XZ
-// FUNCTION: SHH 0x103da170 ??1?$TArray@UTInteractiveRequiredItem@@@@UAE@XZ
-// FUNCTION: SHH 0x103da270 ?OnHeapSwitch@?$TArray@UTInteractiveRequiredItem@@@@UAEXXZ
-// FUNCTION: SHH 0x103da2b0 ?OnHeapReset@?$TArray@UTInteractiveRequiredItem@@@@UAEXXZ
-// FUNCTION: SHH 0x103da380 ?Remove@?$TArray@UTInteractiveRequiredItem@@@@QAE_NH@Z
-// FUNCTION: SHH 0x103da3f0 ??0?$TArray@UTInteractiveItem@@@@QAE@XZ
-// FUNCTION: SHH 0x103da470 ??1?$TArray@UTInteractiveItem@@@@UAE@XZ
-// FUNCTION: SHH 0x103da570 ?Clear@?$TArray@UTInteractiveItem@@@@QAEXXZ
-// FUNCTION: SHH 0x103da610 ?OnHeapSwitch@?$TArray@UTInteractiveItem@@@@UAEXXZ
-// FUNCTION: SHH 0x103da650 ?OnHeapReset@?$TArray@UTInteractiveItem@@@@UAEXXZ
-// FUNCTION: SHH 0x103da720 ??0?$TArray@UTInteractiveSound@@@@QAE@XZ
-// FUNCTION: SHH 0x103da7a0 ??1?$TArray@UTInteractiveSound@@@@UAE@XZ
-// FUNCTION: SHH 0x103da8c0 ?OnHeapSwitch@?$TArray@UTInteractiveSound@@@@UAEXXZ
-// FUNCTION: SHH 0x103da900 ?OnHeapReset@?$TArray@UTInteractiveSound@@@@UAEXXZ
-// FUNCTION: SHH 0x103da9f0 ??0?$TArray@UTInteractiveFX@@@@QAE@XZ
-// FUNCTION: SHH 0x103daa70 ??1?$TArray@UTInteractiveFX@@@@UAE@XZ
-// FUNCTION: SHH 0x103dab90 ?OnHeapSwitch@?$TArray@UTInteractiveFX@@@@UAEXXZ
-// FUNCTION: SHH 0x103dabd0 ?OnHeapReset@?$TArray@UTInteractiveFX@@@@UAEXXZ
-// FUNCTION: SHH 0x103dacc0 ??0?$TArray@UTInteractiveChunk@@@@QAE@XZ
-// FUNCTION: SHH 0x103dad40 ??1?$TArray@UTInteractiveChunk@@@@UAE@XZ
-// FUNCTION: SHH 0x103dae40 ?OnHeapSwitch@?$TArray@UTInteractiveChunk@@@@UAEXXZ
-// FUNCTION: SHH 0x103dae80 ?OnHeapReset@?$TArray@UTInteractiveChunk@@@@UAEXXZ
-// FUNCTION: SHH 0x103daf50 ??0?$TArray@UTInteractiveMeshModify@@@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x103db020 ??0?$TArray@UTInteractiveMeshModify@@@@QAE@XZ
-// FUNCTION: SHH 0x103db0a0 ??1?$TArray@UTInteractiveMeshModify@@@@UAE@XZ
-// FUNCTION: SHH 0x103db1c0 ??4?$TArray@UTInteractiveMeshModify@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103db2d0 ?OnHeapSwitch@?$TArray@UTInteractiveMeshModify@@@@UAEXXZ
-// FUNCTION: SHH 0x103db310 ?OnHeapReset@?$TArray@UTInteractiveMeshModify@@@@UAEXXZ
-// FUNCTION: SHH 0x103db400 ??0?$TArray@UTInteractiveLinkedMesh@@@@QAE@XZ
-// FUNCTION: SHH 0x103db480 ??1?$TArray@UTInteractiveLinkedMesh@@@@UAE@XZ
-// FUNCTION: SHH 0x103db580 ?OnHeapSwitch@?$TArray@UTInteractiveLinkedMesh@@@@UAEXXZ
-// FUNCTION: SHH 0x103db5c0 ?OnHeapReset@?$TArray@UTInteractiveLinkedMesh@@@@UAEXXZ
-// FUNCTION: SHH 0x103db690 ??0?$TArray@UTInteractiveScriptOverride@@@@QAE@XZ
-// FUNCTION: SHH 0x103db710 ??1?$TArray@UTInteractiveScriptOverride@@@@UAE@XZ
-// FUNCTION: SHH 0x103db810 ?OnHeapSwitch@?$TArray@UTInteractiveScriptOverride@@@@UAEXXZ
-// FUNCTION: SHH 0x103db850 ?OnHeapReset@?$TArray@UTInteractiveScriptOverride@@@@UAEXXZ
-// FUNCTION: SHH 0x103db920 ??0?$TArray@UTInteractiveSnapLinkedMesh@@@@QAE@XZ
-// FUNCTION: SHH 0x103db9a0 ??1?$TArray@UTInteractiveSnapLinkedMesh@@@@UAE@XZ
-// FUNCTION: SHH 0x103dbaa0 ?OnHeapSwitch@?$TArray@UTInteractiveSnapLinkedMesh@@@@UAEXXZ
-// FUNCTION: SHH 0x103dbae0 ?OnHeapReset@?$TArray@UTInteractiveSnapLinkedMesh@@@@UAEXXZ
-// FUNCTION: SHH 0x103dbbb0 ??0?$TArray@UTInteractiveAttachment@@@@QAE@XZ
-// FUNCTION: SHH 0x103dbc30 ??1?$TArray@UTInteractiveAttachment@@@@UAE@XZ
-// FUNCTION: SHH 0x103dbd30 ?OnHeapSwitch@?$TArray@UTInteractiveAttachment@@@@UAEXXZ
-// FUNCTION: SHH 0x103dbd70 ?OnHeapReset@?$TArray@UTInteractiveAttachment@@@@UAEXXZ
-// FUNCTION: SHH 0x103dbe40 ??0?$TArray@UTInteractiveChangeState@@@@QAE@XZ
-// FUNCTION: SHH 0x103dbec0 ??1?$TArray@UTInteractiveChangeState@@@@UAE@XZ
-// FUNCTION: SHH 0x103dbfc0 ?OnHeapSwitch@?$TArray@UTInteractiveChangeState@@@@UAEXXZ
-// FUNCTION: SHH 0x103dc000 ?OnHeapReset@?$TArray@UTInteractiveChangeState@@@@UAEXXZ
-// FUNCTION: SHH 0x103dc0d0 ??0?$TArray@UTInteractiveMeshState@@@@QAE@XZ
-// FUNCTION: SHH 0x103dc150 ??1?$TArray@UTInteractiveMeshState@@@@UAE@XZ
-// FUNCTION: SHH 0x103dc250 ?OnHeapSwitch@?$TArray@UTInteractiveMeshState@@@@UAEXXZ
-// FUNCTION: SHH 0x103dc290 ?OnHeapReset@?$TArray@UTInteractiveMeshState@@@@UAEXXZ
-// FUNCTION: SHH 0x103dc360 ??0?$TArray@UTInteractiveMeshAnimation@@@@QAE@XZ
-// FUNCTION: SHH 0x103dc3e0 ??1?$TArray@UTInteractiveMeshAnimation@@@@UAE@XZ
-// FUNCTION: SHH 0x103dc500 ?OnHeapSwitch@?$TArray@UTInteractiveMeshAnimation@@@@UAEXXZ
-// FUNCTION: SHH 0x103dc540 ?OnHeapReset@?$TArray@UTInteractiveMeshAnimation@@@@UAEXXZ
-// FUNCTION: SHH 0x103dc630 ??0?$TArray@UTInteractiveScriptBind@@@@QAE@XZ
-// FUNCTION: SHH 0x103dc6b0 ??1?$TArray@UTInteractiveScriptBind@@@@UAE@XZ
-// FUNCTION: SHH 0x103dc7b0 ?OnHeapSwitch@?$TArray@UTInteractiveScriptBind@@@@UAEXXZ
-// FUNCTION: SHH 0x103dc7f0 ?OnHeapReset@?$TArray@UTInteractiveScriptBind@@@@UAEXXZ
-// FUNCTION: SHH 0x103dc8c0 ??0?$TArray@UTInteractiveMeshProfile@@@@QAE@XZ
-// FUNCTION: SHH 0x103dc940 ??1?$TArray@UTInteractiveMeshProfile@@@@UAE@XZ
-// FUNCTION: SHH 0x103dca40 ?OnHeapSwitch@?$TArray@UTInteractiveMeshProfile@@@@UAEXXZ
-// FUNCTION: SHH 0x103dca80 ?OnHeapReset@?$TArray@UTInteractiveMeshProfile@@@@UAEXXZ
-// FUNCTION: SHH 0x103dcb50 ??0?$TArray@UTInteractiveMeshMount@@@@QAE@XZ
-// FUNCTION: SHH 0x103dcbd0 ??1?$TArray@UTInteractiveMeshMount@@@@UAE@XZ
-// FUNCTION: SHH 0x103dccf0 ?OnHeapSwitch@?$TArray@UTInteractiveMeshMount@@@@UAEXXZ
-// FUNCTION: SHH 0x103dcd30 ?OnHeapReset@?$TArray@UTInteractiveMeshMount@@@@UAEXXZ
-// FUNCTION: SHH 0x103dce20 ??0?$TArray@UTInteractiveMeshType@@@@QAE@XZ
-// FUNCTION: SHH 0x103dcea0 ??1?$TArray@UTInteractiveMeshType@@@@UAE@XZ
-// FUNCTION: SHH 0x103dcfa0 ?OnHeapSwitch@?$TArray@UTInteractiveMeshType@@@@UAEXXZ
-// FUNCTION: SHH 0x103dcfe0 ?OnHeapReset@?$TArray@UTInteractiveMeshType@@@@UAEXXZ
-// FUNCTION: SHH 0x103dd0b0 ??0?$TArray@UTInteractiveMeshGroup@@@@QAE@XZ
-// FUNCTION: SHH 0x103dd130 ??1?$TArray@UTInteractiveMeshGroup@@@@UAE@XZ
-// FUNCTION: SHH 0x103dd230 ?OnHeapSwitch@?$TArray@UTInteractiveMeshGroup@@@@UAEXXZ
-// FUNCTION: SHH 0x103dd270 ?OnHeapReset@?$TArray@UTInteractiveMeshGroup@@@@UAEXXZ
-// FUNCTION: SHH 0x103dd570 ??0?$TArray@UTInteractivePlayState@@@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x103dd640 ??0?$TArray@UTInteractivePlayState@@@@QAE@XZ
-// FUNCTION: SHH 0x103dd6c0 ??1?$TArray@UTInteractivePlayState@@@@UAE@XZ
-// FUNCTION: SHH 0x103dd7d0 ?Clear@?$TArray@UTInteractivePlayState@@@@QAEXXZ
-// FUNCTION: SHH 0x103dd870 ?OnHeapSwitch@?$TArray@UTInteractivePlayState@@@@UAEXXZ
-// FUNCTION: SHH 0x103dd8b0 ?OnHeapReset@?$TArray@UTInteractivePlayState@@@@UAEXXZ
-// FUNCTION: SHH 0x103dd990 ?Add@?$TArray@UTInteractivePlayState@@@@QAEHABUTInteractivePlayState@@@Z
-// FUNCTION: SHH 0x103ddae0 ??0?$TArray@UTInteractiveMeshBound@@@@QAE@XZ
-// FUNCTION: SHH 0x103ddb60 ??1?$TArray@UTInteractiveMeshBound@@@@UAE@XZ
-// FUNCTION: SHH 0x103ddc90 ?Reset@?$TArray@UTInteractiveMeshBound@@@@QAEXXZ
-// FUNCTION: SHH 0x103ddd80 ?OnHeapSwitch@?$TArray@UTInteractiveMeshBound@@@@UAEXXZ
-// FUNCTION: SHH 0x103dddc0 ?OnHeapReset@?$TArray@UTInteractiveMeshBound@@@@UAEXXZ
-// FUNCTION: SHH 0x103de300 ??1?$TArray@UTInteractiveStateBounds@@@@UAE@XZ
-// FUNCTION: SHH 0x103de400 ?Reset@?$TArray@UTInteractiveStateBounds@@@@QAEXXZ
-// FUNCTION: SHH 0x103de4c0 ?OnHeapSwitch@?$TArray@UTInteractiveStateBounds@@@@UAEXXZ
-// FUNCTION: SHH 0x103de500 ?OnHeapReset@?$TArray@UTInteractiveStateBounds@@@@UAEXXZ
-// FUNCTION: SHH 0x103de6d0 ?OnHeapSwitch@?$TArray@UTInteractiveRequirements@@@@UAEXXZ
-// FUNCTION: SHH 0x103de8e0 ?OnHeapSwitch@?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAEXXZ
-// FUNCTION: SHH 0x103deaf0 ?OnHeapSwitch@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAEXXZ
-// FUNCTION: SHH 0x103ded00 ?OnHeapSwitch@?$TArray@UTLinkedMeshMapEntry@@@@UAEXXZ
-// FUNCTION: SHH 0x103dee80 ??1?$TArray@UTInternalLinkedMesh@@@@UAE@XZ
-// FUNCTION: SHH 0x103def80 ?Clear@?$TArray@UTInternalLinkedMesh@@@@QAEXXZ
-// FUNCTION: SHH 0x103df010 ?OnHeapSwitch@?$TArray@UTInternalLinkedMesh@@@@UAEXXZ
-// FUNCTION: SHH 0x103df050 ?OnHeapReset@?$TArray@UTInternalLinkedMesh@@@@UAEXXZ
-// FUNCTION: SHH 0x103df120 ?Add@?$TArray@UTInternalLinkedMesh@@@@QAEHABUTInternalLinkedMesh@@@Z
-// FUNCTION: SHH 0x103df390 ??1?$TArray@U?$TArray@UTInteractivePlayState@@@@@@UAE@XZ
-// FUNCTION: SHH 0x103df4c0 ?Clear@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@QAEXXZ
-// FUNCTION: SHH 0x103df580 ?OnHeapSwitch@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@UAEXXZ
-// FUNCTION: SHH 0x103df5c0 ?OnHeapReset@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@UAEXXZ
-// FUNCTION: SHH 0x103df6d0 ??0?$TArray@UTInteractiveTriggerList@@@@QAE@XZ
-// FUNCTION: SHH 0x103df850 ?OnHeapSwitch@?$TArray@UTInteractiveTriggerList@@@@UAEXXZ
-// FUNCTION: SHH 0x103e70f0 ?At@?$TArray@UTInteractiveRequiredItem@@@@QAEAAUTInteractiveRequiredItem@@H@Z
-// FUNCTION: SHH 0x103e71f0 ?Erase@?$TArray@UTInteractiveRequiredItem@@@@QAEXPAUTInteractiveRequiredItem@@0@Z
-// FUNCTION: SHH 0x103e72f0 ??$Destroy@PAUTInteractiveRequiredItem@@@opt@@YAXPAUTInteractiveRequiredItem@@0@Z
-// FUNCTION: SHH 0x103e7350 ?At@?$TArray@UTInteractiveItem@@@@QAEAAUTInteractiveItem@@H@Z
-// FUNCTION: SHH 0x103e7440 ??$Destroy@PAUTInteractiveItem@@@opt@@YAXPAUTInteractiveItem@@0@Z
-// FUNCTION: SHH 0x103e74a0 ?At@?$TArray@UTInteractiveSound@@@@QAEAAUTInteractiveSound@@H@Z
-// FUNCTION: SHH 0x103e7590 ?At@?$TArray@UTInteractiveFX@@@@QAEAAUTInteractiveFX@@H@Z
-// FUNCTION: SHH 0x103e7680 ?At@?$TArray@UTInteractiveChunk@@@@QAEAAUTInteractiveChunk@@H@Z
-// FUNCTION: SHH 0x103e7780 ??$Destroy@PAUTInteractiveChunk@@@opt@@YAXPAUTInteractiveChunk@@0@Z
-// FUNCTION: SHH 0x103e77e0 ?Reset@?$TArray@UTInteractiveMeshModify@@@@QAEXXZ
-// FUNCTION: SHH 0x103e78c0 ?At@?$TArray@UTInteractiveMeshModify@@@@QAEAAUTInteractiveMeshModify@@H@Z
-// FUNCTION: SHH 0x103e79b0 ?Add@?$TArray@UTInteractiveMeshModify@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x103e7a40 ?Add@?$TArray@UTInteractiveMeshModify@@@@QAEHABUTInteractiveMeshModify@@@Z
-// FUNCTION: SHH 0x103e7ca0 ?Erase@?$TArray@UTInteractiveMeshModify@@@@QAEXPAUTInteractiveMeshModify@@0@Z
-// FUNCTION: SHH 0x103e7dc0 ?At@?$TArray@UTInteractiveLinkedMesh@@@@QAEAAUTInteractiveLinkedMesh@@H@Z
-// FUNCTION: SHH 0x103e7ec0 ??$Destroy@PAUTInteractiveLinkedMesh@@@opt@@YAXPAUTInteractiveLinkedMesh@@0@Z
-// FUNCTION: SHH 0x103e7f40 ?At@?$TArray@UTInteractiveScriptOverride@@@@QAEAAUTInteractiveScriptOverride@@H@Z
-// FUNCTION: SHH 0x103e8040 ??$Destroy@PAUTInteractiveScriptOverride@@@opt@@YAXPAUTInteractiveScriptOverride@@0@Z
-// FUNCTION: SHH 0x103e80c0 ?At@?$TArray@UTInteractiveSnapLinkedMesh@@@@QAEAAUTInteractiveSnapLinkedMesh@@H@Z
-// FUNCTION: SHH 0x103e81b0 ??$Destroy@PAUTInteractiveSnapLinkedMesh@@@opt@@YAXPAUTInteractiveSnapLinkedMesh@@0@Z
-// FUNCTION: SHH 0x103e8260 ?At@?$TArray@UTInteractiveAttachment@@@@QAEAAUTInteractiveAttachment@@H@Z
-// FUNCTION: SHH 0x103e8350 ??$Destroy@PAUTInteractiveAttachment@@@opt@@YAXPAUTInteractiveAttachment@@0@Z
-// FUNCTION: SHH 0x103e83d0 ?At@?$TArray@UTInteractiveChangeState@@@@QAEAAUTInteractiveChangeState@@H@Z
-// FUNCTION: SHH 0x103e84d0 ??$Destroy@PAUTInteractiveChangeState@@@opt@@YAXPAUTInteractiveChangeState@@0@Z
-// FUNCTION: SHH 0x103e8550 ?At@?$TArray@UTInteractiveMeshState@@@@QAEAAUTInteractiveMeshState@@H@Z
-// FUNCTION: SHH 0x103e8650 ??$Destroy@PAUTInteractiveMeshState@@@opt@@YAXPAUTInteractiveMeshState@@0@Z
-// FUNCTION: SHH 0x103e86d0 ?At@?$TArray@UTInteractiveMeshAnimation@@@@QAEAAUTInteractiveMeshAnimation@@H@Z
-// FUNCTION: SHH 0x103e87c0 ?At@?$TArray@UTInteractiveScriptBind@@@@QAEAAUTInteractiveScriptBind@@H@Z
-// FUNCTION: SHH 0x103e88b0 ??$Destroy@PAUTInteractiveScriptBind@@@opt@@YAXPAUTInteractiveScriptBind@@0@Z
-// FUNCTION: SHH 0x103e8960 ?At@?$TArray@UTInteractiveMeshProfile@@@@QAEAAUTInteractiveMeshProfile@@H@Z
-// FUNCTION: SHH 0x103e8a60 ??$Destroy@PAUTInteractiveMeshProfile@@@opt@@YAXPAUTInteractiveMeshProfile@@0@Z
-// FUNCTION: SHH 0x103e8ae0 ?At@?$TArray@UTInteractiveMeshMount@@@@QAEAAUTInteractiveMeshMount@@H@Z
-// FUNCTION: SHH 0x103e8bd0 ?At@?$TArray@UTInteractiveMeshType@@@@QAEAAUTInteractiveMeshType@@H@Z
-// FUNCTION: SHH 0x103e8cd0 ??$Destroy@PAUTInteractiveMeshType@@@opt@@YAXPAUTInteractiveMeshType@@0@Z
-// FUNCTION: SHH 0x103e8d50 ?At@?$TArray@UTInteractiveMeshGroup@@@@QAEAAUTInteractiveMeshGroup@@H@Z
-// FUNCTION: SHH 0x103e8e50 ??$Destroy@PAUTInteractiveMeshGroup@@@opt@@YAXPAUTInteractiveMeshGroup@@0@Z
-// FUNCTION: SHH 0x103e8ed0 ?At@?$TArray@UTInteractivePlayState@@@@QAEAAUTInteractivePlayState@@H@Z
-// FUNCTION: SHH 0x103e8fc0 ?Add@?$TArray@UTInteractivePlayState@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x103e9050 ?Expand@?$TArray@UTInteractivePlayState@@@@AAEXH@Z
-// FUNCTION: SHH 0x103e90f0 ?MoveToNewBuffer@?$TArray@UTInteractivePlayState@@@@AAEXXZ
-// FUNCTION: SHH 0x103e91d0 ?At@?$TArray@UTInteractiveMeshBound@@@@QAEAAUTInteractiveMeshBound@@H@Z
-// FUNCTION: SHH 0x103e92d0 ?Add@?$TArray@UTInteractiveMeshBound@@@@QAEHABUTInteractiveMeshBound@@@Z
-// FUNCTION: SHH 0x103e9850 ?At@?$TArray@UTInteractiveStateBounds@@@@QAEAAUTInteractiveStateBounds@@H@Z
-// FUNCTION: SHH 0x103e9940 ?Add@?$TArray@UTInteractiveStateBounds@@@@QAEHABUTInteractiveStateBounds@@@Z
-// FUNCTION: SHH 0x103e9ba0 ??$Destroy@PAUTInteractiveStateBounds@@@opt@@YAXPAUTInteractiveStateBounds@@0@Z
-// FUNCTION: SHH 0x103ea340 ?At@?$TArray@UTInternalLinkedMesh@@@@QAEAAUTInternalLinkedMesh@@H@Z
-// FUNCTION: SHH 0x103ea440 ?Expand@?$TArray@UTInternalLinkedMesh@@@@AAEXH@Z
-// FUNCTION: SHH 0x103ea4e0 ?MoveToNewBuffer@?$TArray@UTInternalLinkedMesh@@@@AAEXXZ
-// FUNCTION: SHH 0x103ea560 ??$Destroy@PAUTInternalLinkedMesh@@@opt@@YAXPAUTInternalLinkedMesh@@0@Z
-// FUNCTION: SHH 0x103ea5c0 ?At@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@QAEAAU?$TArray@UTInteractivePlayState@@@@H@Z
-// FUNCTION: SHH 0x103ea6b0 ?Add@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@QAEHABU?$TArray@UTInteractivePlayState@@@@@Z
-// FUNCTION: SHH 0x103ea9c0 ?Add@?$TArray@UTInteractiveMeshEntry@@@@QAEHABUTInteractiveMeshEntry@@@Z
-// FUNCTION: SHH 0x103eab40 ?Add@?$TArray@UTScriptBind@@@@QAEHABUTScriptBind@@@Z
-// FUNCTION: SHH 0x103eae20 ??$XML_ElementList@UTInteractiveSound@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSound@@@@H@Z
-// FUNCTION: SHH 0x103eaff0 ??$XML_ElementList@UTInteractiveSound@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSound@@@@H@Z
-// FUNCTION: SHH 0x103eb150 ??$XML_ElementList@UTInteractiveSound@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSound@@@@H@Z
-// FUNCTION: SHH 0x103eb320 ??$XML_ElementList@UTInteractiveFX@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveFX@@@@H@Z
-// FUNCTION: SHH 0x103eb500 ??$XML_ElementList@UTInteractiveFX@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveFX@@@@H@Z
-// FUNCTION: SHH 0x103eb660 ??$XML_ElementList@UTInteractiveFX@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveFX@@@@H@Z
-// FUNCTION: SHH 0x103eb830 ??$XML_ElementList@UTInteractiveChunk@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChunk@@@@H@Z
-// FUNCTION: SHH 0x103eba80 ??$XML_ElementList@UTInteractiveChunk@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChunk@@@@H@Z
-#include "Scene/RndCamera.hpp"
-#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-#include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
-// FUNCTION: SHH 0x103ebc10 ??$XML_ElementList@UTInteractiveChunk@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChunk@@@@H@Z
-// FUNCTION: SHH 0x103ebde0 ??$XML_ElementList@UTInteractiveMeshModify@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshModify@@@@H@Z
-// FUNCTION: SHH 0x103ebfd0 ??$XML_ElementList@UTInteractiveMeshModify@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshModify@@@@H@Z
-// FUNCTION: SHH 0x103ec130 ??$XML_ElementList@UTInteractiveMeshModify@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshModify@@@@H@Z
-// FUNCTION: SHH 0x103ec300 ??$XML_ElementList@UTInteractiveLinkedMesh@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveLinkedMesh@@@@H@Z
-// FUNCTION: SHH 0x103ec4d0 ??$XML_ElementList@UTInteractiveLinkedMesh@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveLinkedMesh@@@@H@Z
-// FUNCTION: SHH 0x103ec630 ??$XML_ElementList@UTInteractiveLinkedMesh@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveLinkedMesh@@@@H@Z
-// FUNCTION: SHH 0x103ecd40 ??$XML_ElementList@UTInteractiveScriptOverride@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptOverride@@@@H@Z
-// FUNCTION: SHH 0x103ecf10 ??$XML_ElementList@UTInteractiveScriptOverride@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptOverride@@@@H@Z
-// FUNCTION: SHH 0x103ed070 ??$XML_ElementList@UTInteractiveScriptOverride@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptOverride@@@@H@Z
-// FUNCTION: SHH 0x103ed510 ??$XML_ElementList@UTInteractiveSnapLinkedMesh@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSnapLinkedMesh@@@@H@Z
-// FUNCTION: SHH 0x103ed6d0 ??$XML_ElementList@UTInteractiveSnapLinkedMesh@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSnapLinkedMesh@@@@H@Z
-// FUNCTION: SHH 0x103ed800 ??$XML_ElementList@UTInteractiveSnapLinkedMesh@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSnapLinkedMesh@@@@H@Z
-// FUNCTION: SHH 0x103ed9d0 ??$XML_ElementList@UTInteractiveAttachment@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveAttachment@@@@H@Z
-// FUNCTION: SHH 0x103edc20 ??$XML_ElementList@UTInteractiveAttachment@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveAttachment@@@@H@Z
-// FUNCTION: SHH 0x103eddb0 ??$XML_ElementList@UTInteractiveAttachment@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveAttachment@@@@H@Z
-// FUNCTION: SHH 0x103edf80 ??$XML_ElementList@UTInteractiveChangeState@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChangeState@@@@H@Z
-// FUNCTION: SHH 0x103ee150 ??$XML_ElementList@UTInteractiveChangeState@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChangeState@@@@H@Z
-// FUNCTION: SHH 0x103ee2b0 ??$XML_ElementList@UTInteractiveChangeState@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChangeState@@@@H@Z
-// FUNCTION: SHH 0x103ee480 ??$XML_ElementList@UTInteractiveMeshState@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshState@@@@H@Z
-// FUNCTION: SHH 0x103ee650 ??$XML_ElementList@UTInteractiveMeshState@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshState@@@@H@Z
-// FUNCTION: SHH 0x103ee7b0 ??$XML_ElementList@UTInteractiveMeshState@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshState@@@@H@Z
-// FUNCTION: SHH 0x103ee980 ??$XML_ElementList@UTInteractiveMeshAnimation@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshAnimation@@@@H@Z
-// FUNCTION: SHH 0x103eeb70 ??$XML_ElementList@UTInteractiveMeshAnimation@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshAnimation@@@@H@Z
-// FUNCTION: SHH 0x103eecd0 ??$XML_ElementList@UTInteractiveMeshAnimation@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshAnimation@@@@H@Z
-// FUNCTION: SHH 0x103eeea0 ??$XML_ElementList@UTInteractiveScriptBind@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptBind@@@@H@Z
-// FUNCTION: SHH 0x103ef060 ??$XML_ElementList@UTInteractiveScriptBind@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptBind@@@@H@Z
-// FUNCTION: SHH 0x103ef1c0 ??$XML_ElementList@UTInteractiveScriptBind@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptBind@@@@H@Z
-// FUNCTION: SHH 0x103ef390 ??$XML_ElementList@UTInteractiveMeshProfile@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshProfile@@@@H@Z
-// FUNCTION: SHH 0x103ef560 ??$XML_ElementList@UTInteractiveMeshProfile@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshProfile@@@@H@Z
-// FUNCTION: SHH 0x103ef6c0 ??$XML_ElementList@UTInteractiveMeshProfile@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshProfile@@@@H@Z
-// FUNCTION: SHH 0x103ef890 ??$XML_ElementList@UTInteractiveMeshMount@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshMount@@@@H@Z
-// FUNCTION: SHH 0x103efb10 ??$XML_ElementList@UTInteractiveMeshMount@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshMount@@@@H@Z
-// FUNCTION: SHH 0x103efcd0 ??$XML_ElementList@UTInteractiveMeshMount@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshMount@@@@H@Z
-// FUNCTION: SHH 0x103efea0 ??$XML_ElementList@UTInteractiveMeshType@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshType@@@@H@Z
-// FUNCTION: SHH 0x103f00f0 ??$XML_ElementList@UTInteractiveMeshType@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshType@@@@H@Z
-// FUNCTION: SHH 0x103f0280 ??$XML_ElementList@UTInteractiveMeshType@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshType@@@@H@Z
-// FUNCTION: SHH 0x103f0450 ??$XML_ElementList@UTInteractiveMeshGroup@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshGroup@@@@H@Z
-// FUNCTION: SHH 0x103f0620 ??$XML_ElementList@UTInteractiveMeshGroup@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshGroup@@@@H@Z
-// FUNCTION: SHH 0x103f0780 ??$XML_ElementList@UTInteractiveMeshGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshGroup@@@@H@Z
-// FUNCTION: SHH 0x103f1f80 ??$XML_ElementList@UTInteractiveRequiredItem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveRequiredItem@@@@H@Z
-// FUNCTION: SHH 0x103f2150 ??$XML_ElementList@UTInteractiveRequiredItem@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveRequiredItem@@@@H@Z
-// FUNCTION: SHH 0x103f22b0 ??$XML_ElementList@UTInteractiveRequiredItem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveRequiredItem@@@@H@Z
-// FUNCTION: SHH 0x103f2480 ??$XML_ElementList@UTInteractiveItem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveItem@@@@H@Z
-// FUNCTION: SHH 0x103f2650 ??$XML_ElementList@UTInteractiveItem@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveItem@@@@H@Z
-// FUNCTION: SHH 0x103f27b0 ??$XML_ElementList@UTInteractiveItem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveItem@@@@H@Z
-// FUNCTION: SHH 0x103f5720 ??1?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UAE@XZ
-// FUNCTION: SHH 0x103f5740 ??1?$TProperty_GroupList@UTInteractiveItem@@@@UAE@XZ
-// FUNCTION: SHH 0x103f5760 ??1?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UAE@XZ
-// FUNCTION: SHH 0x103f57e0 ??1?$TProperty_GroupList@UTInteractiveRequirements@@@@UAE@XZ
-// FUNCTION: SHH 0x103f5910 ??1?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UAE@XZ
-// FUNCTION: SHH 0x103f59e0 ??1?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UAE@XZ
-// FUNCTION: SHH 0x103f5ad0 ??1?$TProperty_GroupList@UTInteractiveTriggerList@@@@UAE@XZ
-// FUNCTION: SHH 0x103f5e60 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f5e90 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x103f5f10 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f5f40 ?GetTypeName@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UAEPBDXZ
-// FUNCTION: SHH 0x103f5f60 ?NewProperty@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f6040 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBEPAXQAXF@Z
-// FUNCTION: SHH 0x103f6070 ?GetValue@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBEPAUTInteractiveRequiredItem@@QAXF@Z
-// FUNCTION: SHH 0x103f6110 ?SetValue@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UAEXPAXABQAUTInteractiveRequiredItem@@F@Z
-// FUNCTION: SHH 0x103f6240 ?SerializeList@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@MAEXAAUTArchive@@PAX1@Z
-// FUNCTION: SHH 0x103f63a0 ?SerializeItem@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@MAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f6400 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@MAEXPAXF@Z
-// FUNCTION: SHH 0x103f6440 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f64f0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-// FUNCTION: SHH 0x103f65e0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-// FUNCTION: SHH 0x103f6620 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-// FUNCTION: SHH 0x103f6660 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-// FUNCTION: SHH 0x103f66c0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f6740 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-// FUNCTION: SHH 0x103f67f0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveRequiredItem@@@@QAX@Z
-// FUNCTION: SHH 0x103f6850 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveRequiredItem@@QAXF@Z
-// FUNCTION: SHH 0x103f6910 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-// FUNCTION: SHH 0x103f6990 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveItem@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f69c0 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveItem@@@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x103f6a40 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveItem@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f6a70 ?GetTypeName@?$TProperty_GroupList@UTInteractiveItem@@@@UAEPBDXZ
-// FUNCTION: SHH 0x103f6a90 ?NewProperty@?$TProperty_GroupList@UTInteractiveItem@@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f6b70 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveItem@@@@UBEPAXQAXF@Z
-// FUNCTION: SHH 0x103f6ba0 ?GetValue@?$TProperty_GroupList@UTInteractiveItem@@@@UBEPAUTInteractiveItem@@QAXF@Z
-// FUNCTION: SHH 0x103f6c40 ?SetValue@?$TProperty_GroupList@UTInteractiveItem@@@@UAEXPAXABQAUTInteractiveItem@@F@Z
-// FUNCTION: SHH 0x103f6d70 ?SerializeList@?$TProperty_GroupList@UTInteractiveItem@@@@MAEXAAUTArchive@@PAX1@Z
-// FUNCTION: SHH 0x103f6ed0 ?SerializeItem@?$TProperty_GroupList@UTInteractiveItem@@@@MAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f6f30 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveItem@@@@MAEXPAXF@Z
-// FUNCTION: SHH 0x103f6f70 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f7020 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-// FUNCTION: SHH 0x103f7110 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-// FUNCTION: SHH 0x103f7150 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-// FUNCTION: SHH 0x103f7190 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-// FUNCTION: SHH 0x103f71f0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f7270 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-// FUNCTION: SHH 0x103f7320 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveItem@@@@QAX@Z
-// FUNCTION: SHH 0x103f7380 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveItem@@QAXF@Z
-// FUNCTION: SHH 0x103f7440 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-// FUNCTION: SHH 0x103f74c0 ?GetTypeInfo@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f74f0 ?IsTypeOf@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x103f7570 ?GetParentTypeInfo@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f75a0 ?GetTypeName@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UAEPBDXZ
-// FUNCTION: SHH 0x103f75c0 ?NewProperty@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f76a0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBEPAXQAXF@Z
-// FUNCTION: SHH 0x103f76d0 ?GetValue@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBEPAUTLinkedMeshMapEntry@@QAXF@Z
-// FUNCTION: SHH 0x103f79b0 ?SerializeItem@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@MAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f7a10 ?ConstrainItem@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@MAEXPAXF@Z
-// FUNCTION: SHH 0x103f7a50 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f7bd0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-// FUNCTION: SHH 0x103f7c10 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-// FUNCTION: SHH 0x103f7c50 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-// FUNCTION: SHH 0x103f7cb0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f7d30 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-// FUNCTION: SHH 0x103f7de0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTLinkedMeshMapEntry@@@@QAX@Z
-// FUNCTION: SHH 0x103f7e40 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTLinkedMeshMapEntry@@QAXF@Z
-// FUNCTION: SHH 0x103f7f00 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-// FUNCTION: SHH 0x103f7f80 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f7fb0 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x103f8030 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f8060 ?GetTypeName@?$TProperty_GroupList@UTInteractiveRequirements@@@@UAEPBDXZ
-// FUNCTION: SHH 0x103f8080 ?NewProperty@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f8160 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBEPAXQAXF@Z
-// FUNCTION: SHH 0x103f8190 ?GetValue@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBEPAUTInteractiveRequirements@@QAXF@Z
-// FUNCTION: SHH 0x103f84c0 ?SerializeItem@?$TProperty_GroupList@UTInteractiveRequirements@@@@MAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f8520 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveRequirements@@@@MAEXPAXF@Z
-// FUNCTION: SHH 0x103f8560 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f8700 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-// FUNCTION: SHH 0x103f8740 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-// FUNCTION: SHH 0x103f8780 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-// FUNCTION: SHH 0x103f87e0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f8860 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-// FUNCTION: SHH 0x103f8910 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveRequirements@@@@QAX@Z
-// FUNCTION: SHH 0x103f8970 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveRequirements@@QAXF@Z
-// FUNCTION: SHH 0x103f8a30 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-// FUNCTION: SHH 0x103f8ab0 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f8ae0 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x103f8b60 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f8b90 ?GetTypeName@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UAEPBDXZ
-// FUNCTION: SHH 0x103f8bb0 ?NewProperty@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f8c90 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBEPAXQAXF@Z
-// FUNCTION: SHH 0x103f8cc0 ?GetValue@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBEPAUTInteractiveAttachmentOverrideBound@@QAXF@Z
-// FUNCTION: SHH 0x103f9030 ?SerializeItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@MAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f9090 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@MAEXPAXF@Z
-// FUNCTION: SHH 0x103f90d0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f9280 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-// FUNCTION: SHH 0x103f92c0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-// FUNCTION: SHH 0x103f9300 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-// FUNCTION: SHH 0x103f9360 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f93e0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-// FUNCTION: SHH 0x103f9490 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAX@Z
-// FUNCTION: SHH 0x103f94f0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveAttachmentOverrideBound@@QAXF@Z
-// FUNCTION: SHH 0x103f95b0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-// FUNCTION: SHH 0x103f9630 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f9660 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x103f96e0 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103f9710 ?GetTypeName@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UAEPBDXZ
-// FUNCTION: SHH 0x103f9730 ?NewProperty@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f9810 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBEPAXQAXF@Z
-// FUNCTION: SHH 0x103f9840 ?GetValue@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBEPAUTInteractiveAttachmentOverrideFeedback@@QAXF@Z
-// FUNCTION: SHH 0x103f9b70 ?SerializeItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@MAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f9bd0 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@MAEXPAXF@Z
-// FUNCTION: SHH 0x103f9c10 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103f9db0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-// FUNCTION: SHH 0x103f9df0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-// FUNCTION: SHH 0x103f9e30 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-// FUNCTION: SHH 0x103f9e90 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103f9f10 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-// FUNCTION: SHH 0x103f9fc0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAX@Z
-// FUNCTION: SHH 0x103fa020 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveAttachmentOverrideFeedback@@QAXF@Z
-// FUNCTION: SHH 0x103fa0e0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-// FUNCTION: SHH 0x103fa160 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103fa190 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x103fa210 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103fa240 ?GetTypeName@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UAEPBDXZ
-// FUNCTION: SHH 0x103fa260 ?NewProperty@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103fa340 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBEPAXQAXF@Z
-// FUNCTION: SHH 0x103fa370 ?GetValue@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBEPAUTInteractiveTriggerList@@QAXF@Z
-// FUNCTION: SHH 0x103fa680 ?SerializeItem@?$TProperty_GroupList@UTInteractiveTriggerList@@@@MAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103fa6e0 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveTriggerList@@@@MAEXPAXF@Z
-// FUNCTION: SHH 0x103fa720 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-// FUNCTION: SHH 0x103fa8b0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-// FUNCTION: SHH 0x103fa8f0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-// FUNCTION: SHH 0x103fa930 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-// FUNCTION: SHH 0x103fa990 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-// FUNCTION: SHH 0x103faa10 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-// FUNCTION: SHH 0x103faac0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveTriggerList@@@@QAX@Z
-// FUNCTION: SHH 0x103fab20 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveTriggerList@@QAXF@Z
-// FUNCTION: SHH 0x103fabe0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-// FUNCTION: SHH 0x103fb840 ??4?$TArray@UTTypeInfoPrim@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103fbdb0 ??4?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103fbe90 ??4?$TArray@UTInteractiveRequiredItem@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103fbfa0 ?SetLength@?$TArray@UTInteractiveRequiredItem@@@@QAEXHABUTInteractiveRequiredItem@@@Z
-// FUNCTION: SHH 0x103fc0f0 ?Add@?$TArray@UTInteractiveRequiredItem@@@@QAEHABUTInteractiveRequiredItem@@@Z
-// FUNCTION: SHH 0x103fc360 ??4?$TArray@UTInteractiveItem@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103fc470 ?SetLength@?$TArray@UTInteractiveItem@@@@QAEXHABUTInteractiveItem@@@Z
-// FUNCTION: SHH 0x103fc5b0 ?Add@?$TArray@UTInteractiveItem@@@@QAEHABUTInteractiveItem@@@Z
-// FUNCTION: SHH 0x103fc810 ?Remove@?$TArray@UTInteractiveItem@@@@QAE_NH@Z
-// FUNCTION: SHH 0x103fc880 ?SetLength@?$TArray@UTInteractiveSound@@@@QAEXHABUTInteractiveSound@@@Z
-// FUNCTION: SHH 0x103fc9c0 ?SetLength@?$TArray@UTInteractiveFX@@@@QAEXHABUTInteractiveFX@@@Z
-// FUNCTION: SHH 0x103fcc50 ?SetLength@?$TArray@UTInteractiveMeshModify@@@@QAEXHABUTInteractiveMeshModify@@@Z
-// FUNCTION: SHH 0x103fcd90 ?Expand@?$TArray@UTInteractiveMeshModify@@@@AAEXH@Z
-// FUNCTION: SHH 0x103fce30 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshModify@@@@AAEXXZ
-// FUNCTION: SHH 0x103fceb0 ??$Add@PBUTInteractiveMeshModify@@@?$TArray@UTInteractiveMeshModify@@@@QAEXPBUTInteractiveMeshModify@@0@Z
-// FUNCTION: SHH 0x103fcef0 ?SetLength@?$TArray@UTInteractiveLinkedMesh@@@@QAEXHABUTInteractiveLinkedMesh@@@Z
-// FUNCTION: SHH 0x103fd040 ?SetLength@?$TArray@UTInteractiveScriptOverride@@@@QAEXHABUTInteractiveScriptOverride@@@Z
-// FUNCTION: SHH 0x103fd190 ?SetLength@?$TArray@UTInteractiveSnapLinkedMesh@@@@QAEXHABUTInteractiveSnapLinkedMesh@@@Z
-// FUNCTION: SHH 0x103fd450 ?SetLength@?$TArray@UTInteractiveChangeState@@@@QAEXHABUTInteractiveChangeState@@@Z
-// FUNCTION: SHH 0x103fd5a0 ?SetLength@?$TArray@UTInteractiveMeshState@@@@QAEXHABUTInteractiveMeshState@@@Z
-// FUNCTION: SHH 0x103fd6f0 ?SetLength@?$TArray@UTInteractiveMeshAnimation@@@@QAEXHABUTInteractiveMeshAnimation@@@Z
-// FUNCTION: SHH 0x103fd830 ?SetLength@?$TArray@UTInteractiveScriptBind@@@@QAEXHABUTInteractiveScriptBind@@@Z
-// FUNCTION: SHH 0x103fd970 ?SetLength@?$TArray@UTInteractiveMeshProfile@@@@QAEXHABUTInteractiveMeshProfile@@@Z
-// FUNCTION: SHH 0x103fdc00 ?SetLength@?$TArray@UTInteractiveMeshType@@@@QAEXHABUTInteractiveMeshType@@@Z
-// FUNCTION: SHH 0x103fdd50 ??4?$TArray@UTInteractiveMeshGroup@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103fde30 ?SetLength@?$TArray@UTInteractiveMeshGroup@@@@QAEXHABUTInteractiveMeshGroup@@@Z
-// FUNCTION: SHH 0x103fdf80 ?SetAllocLength@?$TArray@UTInteractivePlayState@@@@QAEXH@Z
-// FUNCTION: SHH 0x103fe1b0 ?Allocate@?$TArray@UTInteractivePlayState@@@@CAPAUTInteractivePlayState@@H@Z
-// FUNCTION: SHH 0x103fe200 ??$Add@PBUTInteractivePlayState@@@?$TArray@UTInteractivePlayState@@@@QAEXPBUTInteractivePlayState@@0@Z
-// FUNCTION: SHH 0x103fe240 ??0?$TArray@UTInteractiveMeshBound@@@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x103fe310 ?Expand@?$TArray@UTInteractiveMeshBound@@@@AAEXH@Z
-// FUNCTION: SHH 0x103fe3b0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshBound@@@@AAEXXZ
-// FUNCTION: SHH 0x103fe630 ?Expand@?$TArray@UTInteractiveStateBounds@@@@AAEXH@Z
-// FUNCTION: SHH 0x103fe6d0 ?MoveToNewBuffer@?$TArray@UTInteractiveStateBounds@@@@AAEXXZ
-// FUNCTION: SHH 0x103ff880 ?SetAllocLength@?$TArray@UTInternalLinkedMesh@@@@QAEXH@Z
-// FUNCTION: SHH 0x103ffa40 ?Allocate@?$TArray@UTInternalLinkedMesh@@@@CAPAUTInternalLinkedMesh@@H@Z
-// FUNCTION: SHH 0x103ffb60 ?Expand@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@AAEXH@Z
-// FUNCTION: SHH 0x103ffc00 ?MoveToNewBuffer@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@AAEXXZ
-// FUNCTION: SHH 0x10400070 ?At@?$TArray@UTInteractiveMeshEntry@@@@QAEAAUTInteractiveMeshEntry@@H@Z
-// FUNCTION: SHH 0x10400160 ?Expand@?$TArray@UTInteractiveMeshEntry@@@@AAEXH@Z
-// FUNCTION: SHH 0x10400200 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshEntry@@@@AAEXXZ
-// FUNCTION: SHH 0x104002f0 ?At@?$TArray@UTScriptBind@@@@QAEAAUTScriptBind@@H@Z
-// FUNCTION: SHH 0x104003e0 ?Expand@?$TArray@UTScriptBind@@@@AAEXH@Z
-// FUNCTION: SHH 0x10400480 ?MoveToNewBuffer@?$TArray@UTScriptBind@@@@AAEXXZ
-// FUNCTION: SHH 0x104013c0 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveRequiredItem@@@@PAUTRTTI@@@Z
-// FUNCTION: SHH 0x10401430 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveItem@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveItem@@@@PAUTRTTI@@@Z
-// FUNCTION: SHH 0x104014a0 ??$rtti_cast@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@@@YAPAU?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@PAUTRTTI@@@Z
-// FUNCTION: SHH 0x10401510 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveRequirements@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveRequirements@@@@PAUTRTTI@@@Z
-// FUNCTION: SHH 0x10401580 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@PAUTRTTI@@@Z
-// FUNCTION: SHH 0x104015f0 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@PAUTRTTI@@@Z
-// FUNCTION: SHH 0x10401660 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveTriggerList@@@@PAUTRTTI@@@Z
-// FUNCTION: SHH 0x10404fa0 ?Add@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x104051e0 ??0?$TArray@UTInteractiveRequiredItem@@@@QAE@ABU0@@Z
-void IInteractiveMesh::ResetState() // FUNCTION: SHH 0x103a75c0
-{
-	m_imsState = IMS_STATE_ACTIVE;
-	m_characterID = 0;
-	m_pSequence = 0;
-	m_pInteractiveAttachment = 0;
-	m_pScriptOverride = 0;
-	m_objectAnimTime = 0.0f;
-}
-// FUNCTION: SHH 0x104052b0 ?Reset@?$TArray@UTInteractiveRequiredItem@@@@QAEXXZ
 bool IInteractiveMesh::ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& bAlign, float& HorizontalDist, float& Angle, scripting::TScriptCharacter::ReplicatedControls& Controls, bool& bHasReq, bool& bHasFailSequence, float FullSpeedDist, float FullSpeedAngle) // FUNCTION: SHH 0x103a7620
 {
 	bHasReq = true;
@@ -9311,7 +7003,7 @@ bool IInteractiveMesh::ReadyToUse(ICharacter* pChar, bool& bAutoStarting, bool& 
 // FUNCTION: SHH 0x10407980 ?Add@?$TArray@UTInteractiveScriptOverride@@@@QAEHABUTInteractiveScriptOverride@@@Z
 	return false;
 }
-// FUNCTION: SHH 0x10407bf0 ?Erase@?$TArray@UTInteractiveScriptOverride@@@@QAEXPAUTInteractiveScriptOverride@@0@Z
+
 bool IInteractiveMesh::IsRequirementsSatisfied() // FUNCTION: SHH 0x103a9760
 {
 	m_bShouldAttempt = true;
@@ -9719,19 +7411,19 @@ bool IInteractiveMesh::IsRequirementsSatisfied() // FUNCTION: SHH 0x103a9760
 		return true;
 	return false;
 }
-// FUNCTION: SHH 0x10408650 ?Add@?$TArray@UTInteractiveAttachment@@@@QAEHABUTInteractiveAttachment@@@Z
+
 void IInteractiveMesh::UnsetTriggerList(TArray<TInteractiveTriggerList>& dList) // FUNCTION: SHH 0x103aba00
 {
 	for (unsigned int i = 0, nLength = dList.Length(); i < nLength; ++i)
 		dList.At(i).m_bTriggered = true;
 }
-// FUNCTION: SHH 0x104088a0 ?Erase@?$TArray@UTInteractiveAttachment@@@@QAEXPAUTInteractiveAttachment@@0@Z
+
 void IInteractiveMesh::ResetTriggerList(TArray<TInteractiveTriggerList>& dList) // FUNCTION: SHH 0x103aba50
 {
 	for (unsigned int i = 0, nLength = dList.Length(); i < nLength; ++i)
 		dList.At(i).m_bTriggered = false;
 }
-// FUNCTION: SHH 0x10408990 ?SetAllocLength@?$TArray@UTInteractiveAttachment@@@@QAEXH@Z
+
 void IInteractiveMesh::ActivateTriggerList(TArray<TInteractiveTriggerList>& dList, float percentage) // FUNCTION: SHH 0x103abaa0
 {
 	for (unsigned int i = 0, num = dList.Length(); i < num; ++i)
@@ -9750,7 +7442,7 @@ void IInteractiveMesh::ActivateTriggerList(TArray<TInteractiveTriggerList>& dLis
 		}
 	}
 }
-// FUNCTION: SHH 0x10408b00 ?Expand@?$TArray@UTInteractiveAttachment@@@@AAEXH@Z
+
 bool IInteractiveMesh::AutomaticStartInteraction(bool bSurpressStartInteractionTriggers, bool bSurpressSoundsFXChunks) // FUNCTION: SHH 0x103abf50
 {
 	if (m_characterID == 0)
@@ -9773,7 +7465,7 @@ bool IInteractiveMesh::AutomaticStartInteraction(bool bSurpressStartInteractionT
 	}
 	return false;
 }
-// FUNCTION: SHH 0x10408ee0 ?Erase@?$TArray@UTInteractiveChangeState@@@@QAEXPAUTInteractiveChangeState@@0@Z
+
 void IInteractiveMesh::SetInteraction(ICharacter* pCharacter, TIDString& CharacterSequence, float tween, float skip, float animationTime, float animationSpeed, float animationTween, TResource<HavokAnimationAPI::THavokAnimData> AnimHandle, bool PlayBackward, int objectSkip, int lowFrame, int highFrame, bool SyncToCharacter, bool LoopIfNotSynced, TArray<TInteractiveSound>& dAttachmentSounds, TArray<TInteractiveFX>& dAttachmentFX, TArray<TInteractiveChunk>& dAttachmentChunks, TArray<TInteractiveLinkedMesh>& dLinkedMeshList, bool bDisableFootIK, bool bDisableAllIK, bool bSurpressSoundsFXChunks) // FUNCTION: SHH 0x103ac0e0
 {
 	if (!m_bTriggerMeshOnly)
@@ -9896,7 +7588,7 @@ void IInteractiveMesh::SetInteraction(ICharacter* pCharacter, TIDString& Charact
 	}
 	CheckLinkedMeshModifyMesh(0.0f, 0.0f);
 }
-// FUNCTION: SHH 0x1040a2b0 ?SetAllocLength@?$TArray@UTInteractiveScriptBind@@@@QAEXH@Z
+
 void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: SHH 0x103acb00
 {
 // FUNCTION: SHH 0x1040a460 ?Expand@?$TArray@UTInteractiveScriptBind@@@@AAEXH@Z
@@ -9916,7 +7608,154 @@ void IInteractiveMesh::SetNullInteraction(ICharacter* pCharacter) // FUNCTION: S
 	m_ddLinkedMeshFXState.Clear();
 	m_ddLinkedMeshChunkState.Clear();
 }
-// FUNCTION: SHH 0x1040b010 ?SetAllocLength@?$TArray@UTInteractiveMeshMount@@@@QAEXH@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "StdMathLineSeg.h"
+
 bool IInteractiveMesh::StartInteraction(int CharacterID, int boundRepId, int StateIndex, int BoundIndex, bool bSurpressStartInteractionTriggers, bool bSurpressSoundsFXChunks) // FUNCTION: SHH 0x103acb90
 {
 	if (CharacterID == 0)
@@ -10117,84 +7956,7 @@ bool IInteractiveMesh::StartInteraction(int CharacterID, int boundRepId, int Sta
 	TickState(0.0f);
 	return true;
 }
-// FUNCTION: SHH 0x1040bf30 ?Expand@?$TArray@UTInteractiveMeshGroup@@@@AAEXH@Z
-#include "Chunk.h"
-// FUNCTION: SHH 0x1040bfd0 ?Erase@?$TArray@UTInteractivePlayState@@@@QAEXPAUTInteractivePlayState@@0@Z
-// FUNCTION: SHH 0x1040c0e0 ?Add@?$TArray@UTInteractiveMeshBound@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x1040c180 ?SetAllocLength@?$TArray@UTInteractiveMeshBound@@@@QAEXH@Z
-// FUNCTION: SHH 0x1040c2f0 ?Allocate@?$TArray@UTInteractiveMeshBound@@@@CAPAUTInteractiveMeshBound@@H@Z
-// FUNCTION: SHH 0x1040c410 ?SetAllocLength@?$TArray@UTInteractiveStateBounds@@@@QAEXH@Z
-// FUNCTION: SHH 0x1040c580 ?Allocate@?$TArray@UTInteractiveStateBounds@@@@CAPAUTInteractiveStateBounds@@H@Z
-// FUNCTION: SHH 0x1040c7c0 ?Expand@?$TArray@UTInteractiveRequirements@@@@AAEXH@Z
-// FUNCTION: SHH 0x1040c9e0 ?Expand@?$TArray@UTInteractiveAttachmentOverrideBound@@@@AAEXH@Z
-// FUNCTION: SHH 0x1040cc00 ?Expand@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@AAEXH@Z
-// FUNCTION: SHH 0x1040cd20 ?Expand@?$TArray@UTLinkedMeshMapEntry@@@@AAEXH@Z
-// FUNCTION: SHH 0x1040ce80 ?Erase@?$TArray@UTInternalLinkedMesh@@@@QAEXPAUTInternalLinkedMesh@@0@Z
-// FUNCTION: SHH 0x1040cf80 ?SetAllocLength@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@QAEXH@Z
-// FUNCTION: SHH 0x1040d0e0 ?Allocate@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@CAPAU?$TArray@UTInteractivePlayState@@@@H@Z
-// FUNCTION: SHH 0x1040d130 ??$UninitializedCopy@PAU?$TArray@UTInteractivePlayState@@@@PAU1@@opt@@YAXPAU?$TArray@UTInteractivePlayState@@@@00@Z
-// FUNCTION: SHH 0x1040d2e0 ?Expand@?$TArray@UTInteractiveTriggerList@@@@AAEXH@Z
-// FUNCTION: SHH 0x1040d400 ?SetAllocLength@?$TArray@UTInteractiveMeshEntry@@@@QAEXH@Z
-// FUNCTION: SHH 0x1040d650 ?Allocate@?$TArray@UTInteractiveMeshEntry@@@@CAPAUTInteractiveMeshEntry@@H@Z
-// FUNCTION: SHH 0x1040d6a0 ?SetAllocLength@?$TArray@UTScriptBind@@@@QAEXH@Z
-// FUNCTION: SHH 0x1040d800 ?Allocate@?$TArray@UTScriptBind@@@@CAPAUTScriptBind@@H@Z
-// FUNCTION: SHH 0x10410190 ?Allocate@?$TArray@UTInteractiveRequiredItem@@@@CAPAUTInteractiveRequiredItem@@H@Z
-// FUNCTION: SHH 0x104101e0 ??$Add@PBUTInteractiveRequiredItem@@@?$TArray@UTInteractiveRequiredItem@@@@QAEXPBUTInteractiveRequiredItem@@0@Z
-// FUNCTION: SHH 0x104102f0 ?Allocate@?$TArray@UTInteractiveItem@@@@CAPAUTInteractiveItem@@H@Z
-// FUNCTION: SHH 0x10410340 ??$Add@PBUTInteractiveItem@@@?$TArray@UTInteractiveItem@@@@QAEXPBUTInteractiveItem@@0@Z
-// FUNCTION: SHH 0x10410450 ??4?$TArray@UTInteractiveSound@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10410530 ?Add@?$TArray@UTInteractiveSound@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x104105c0 ?Allocate@?$TArray@UTInteractiveSound@@@@CAPAUTInteractiveSound@@H@Z
-#include "IWoundManager.h"
-// FUNCTION: SHH 0x10410610 ?MoveToNewBuffer@?$TArray@UTInteractiveSound@@@@AAEXXZ
-// FUNCTION: SHH 0x10410820 ??4?$TArray@UTInteractiveFX@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10410900 ?Add@?$TArray@UTInteractiveFX@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10410990 ?Allocate@?$TArray@UTInteractiveFX@@@@CAPAUTInteractiveFX@@H@Z
-// FUNCTION: SHH 0x104109e0 ?MoveToNewBuffer@?$TArray@UTInteractiveFX@@@@AAEXXZ
-// FUNCTION: SHH 0x10410bf0 ??4?$TArray@UTInteractiveChunk@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10410cd0 ?Add@?$TArray@UTInteractiveChunk@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10410d70 ?Allocate@?$TArray@UTInteractiveChunk@@@@CAPAUTInteractiveChunk@@H@Z
-// FUNCTION: SHH 0x10410fe0 ??4?$TArray@UTInteractiveLinkedMesh@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x104110f0 ?Add@?$TArray@UTInteractiveLinkedMesh@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10411190 ?Allocate@?$TArray@UTInteractiveLinkedMesh@@@@CAPAUTInteractiveLinkedMesh@@H@Z
-// FUNCTION: SHH 0x104111e0 ?MoveToNewBuffer@?$TArray@UTInteractiveLinkedMesh@@@@AAEXXZ
-// FUNCTION: SHH 0x10411330 ??4?$TArray@UTInteractiveScriptOverride@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10411410 ?Add@?$TArray@UTInteractiveScriptOverride@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x104114b0 ?Allocate@?$TArray@UTInteractiveScriptOverride@@@@CAPAUTInteractiveScriptOverride@@H@Z
-// FUNCTION: SHH 0x10411500 ?MoveToNewBuffer@?$TArray@UTInteractiveScriptOverride@@@@AAEXXZ
-// FUNCTION: SHH 0x10411650 ??4?$TArray@UTInteractiveSnapLinkedMesh@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10411730 ?Add@?$TArray@UTInteractiveSnapLinkedMesh@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x104117c0 ?Allocate@?$TArray@UTInteractiveSnapLinkedMesh@@@@CAPAUTInteractiveSnapLinkedMesh@@H@Z
-// FUNCTION: SHH 0x10411810 ?MoveToNewBuffer@?$TArray@UTInteractiveSnapLinkedMesh@@@@AAEXXZ
-// FUNCTION: SHH 0x10411990 ??4?$TArray@UTInteractiveAttachment@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10411a70 ?Add@?$TArray@UTInteractiveAttachment@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10411b00 ?Allocate@?$TArray@UTInteractiveAttachment@@@@CAPAUTInteractiveAttachment@@H@Z
-// FUNCTION: SHH 0x10411ca0 ??4?$TArray@UTInteractiveChangeState@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10411d80 ?Add@?$TArray@UTInteractiveChangeState@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10411e20 ?Allocate@?$TArray@UTInteractiveChangeState@@@@CAPAUTInteractiveChangeState@@H@Z
-// FUNCTION: SHH 0x10411e70 ?MoveToNewBuffer@?$TArray@UTInteractiveChangeState@@@@AAEXXZ
-// FUNCTION: SHH 0x10411fc0 ??4?$TArray@UTInteractiveMeshState@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x104120a0 ?Add@?$TArray@UTInteractiveMeshState@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10412140 ?Allocate@?$TArray@UTInteractiveMeshState@@@@CAPAUTInteractiveMeshState@@H@Z
-// FUNCTION: SHH 0x10412190 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshState@@@@AAEXXZ
-// FUNCTION: SHH 0x104122e0 ??4?$TArray@UTInteractiveMeshAnimation@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x104123f0 ?Add@?$TArray@UTInteractiveMeshAnimation@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10412480 ?Allocate@?$TArray@UTInteractiveMeshAnimation@@@@CAPAUTInteractiveMeshAnimation@@H@Z
-// FUNCTION: SHH 0x104124d0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshAnimation@@@@AAEXXZ
-// FUNCTION: SHH 0x104126e0 ??4?$TArray@UTInteractiveScriptBind@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x104127c0 ?Add@?$TArray@UTInteractiveScriptBind@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10412850 ?Allocate@?$TArray@UTInteractiveScriptBind@@@@CAPAUTInteractiveScriptBind@@H@Z
-// FUNCTION: SHH 0x104128a0 ?MoveToNewBuffer@?$TArray@UTInteractiveScriptBind@@@@AAEXXZ
-// FUNCTION: SHH 0x104129e0 ??4?$TArray@UTInteractiveMeshProfile@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10412ac0 ?Add@?$TArray@UTInteractiveMeshProfile@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10412b60 ?Allocate@?$TArray@UTInteractiveMeshProfile@@@@CAPAUTInteractiveMeshProfile@@H@Z
-// FUNCTION: SHH 0x10412bb0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshProfile@@@@AAEXXZ
-// FUNCTION: SHH 0x10412d00 ??4?$TArray@UTInteractiveMeshMount@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10412de0 ?Add@?$TArray@UTInteractiveMeshMount@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10412e70 ?Allocate@?$TArray@UTInteractiveMeshMount@@@@CAPAUTInteractiveMeshMount@@H@Z
-// FUNCTION: SHH 0x104130e0 ??4?$TArray@UTInteractiveMeshType@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x104131f0 ?Add@?$TArray@UTInteractiveMeshType@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10413290 ?Allocate@?$TArray@UTInteractiveMeshType@@@@CAPAUTInteractiveMeshType@@H@Z
+
 void IInteractiveMesh::CalculateAlignmentMatrix(TIDString& AlignmentMode) // FUNCTION: SHH 0x103ae3e0
 {
 	ICharacter* pCharacter = static_cast<ICharacter*>(TGO::GetObject(m_characterID, false));
@@ -10241,7 +8003,7 @@ void IInteractiveMesh::CalculateAlignmentMatrix(TIDString& AlignmentMode) // FUN
 // FUNCTION: SHH 0x104136f0 ?Erase@?$TArray@UTInteractiveMeshBound@@@@QAEXPAUTInteractiveMeshBound@@0@Z
 	m_targetMatrix.Normalize();
 }
-// FUNCTION: SHH 0x10413820 ??$Add@PBUTInteractiveMeshBound@@@?$TArray@UTInteractiveMeshBound@@@@QAEXPBUTInteractiveMeshBound@@0@Z
+
 bool IInteractiveMesh::TickLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103af1e0
 {
 	bool finished = true;
@@ -10331,7 +8093,7 @@ bool IInteractiveMesh::TickLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103af1
 // FUNCTION: SHH 0x10414a50 ?Erase@?$TArray@UTInteractiveMeshEntry@@@@QAEXPAUTInteractiveMeshEntry@@0@Z
 	return finished;
 }
-// FUNCTION: SHH 0x10414b60 ?Erase@?$TArray@UTScriptBind@@@@QAEXPAUTScriptBind@@0@Z
+
 void IInteractiveMesh::CheckChangeStates(float elapsed) // FUNCTION: SHH 0x103af740
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -10493,7 +8255,7 @@ void IInteractiveMesh::CheckChangeStates(float elapsed) // FUNCTION: SHH 0x103af
 		}
 	}
 }
-// FUNCTION: SHH 0x10416490 ??$Add@PBUTInteractiveSnapLinkedMesh@@@?$TArray@UTInteractiveSnapLinkedMesh@@@@QAEXPBUTInteractiveSnapLinkedMesh@@0@Z
+
 void IInteractiveMesh::SyncLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103b0c40
 {
 	if (m_dLinkedMeshMap.Length() && m_dInternalLinkedMesh.Length())
@@ -10648,7 +8410,7 @@ void IInteractiveMesh::SyncLinkedMeshes(float elapsed) // FUNCTION: SHH 0x103b0c
 		}
 	}
 }
-// FUNCTION: SHH 0x104169a0 ?Reset@?$TArray@UTInteractiveMeshState@@@@QAEXXZ
+
 void IInteractiveMesh::InterruptionChangeState(float elapsed) // FUNCTION: SHH 0x103b1620
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -10903,7 +8665,11 @@ void IInteractiveMesh::InterruptionChangeState(float elapsed) // FUNCTION: SHH 0
 		TickState(0.0f);
 	}
 }
-// FUNCTION: SHH 0x103e5a80 ??_G?$TArray@UTInteractiveChunk@@@@UAEPAXI@Z
+
+
+
+
+
 void IInteractiveMesh::ChangeState(float elapsed) // FUNCTION: SHH 0x103b2c80
 {
 	bool bDone = true;
@@ -10962,7 +8728,20 @@ void IInteractiveMesh::ChangeState(float elapsed) // FUNCTION: SHH 0x103b2c80
 		TickState(0.0f);
 	}
 }
-// FUNCTION: SHH 0x103e5ac0 ??_E?$TArray@UTInteractiveMeshModify@@@@UAEPAXI@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::FinishChangeState() // FUNCTION: SHH 0x103b30f0
 {
 	m_bTriggerMeshOnly = false;
@@ -10997,7 +8776,30 @@ void IInteractiveMesh::FinishChangeState() // FUNCTION: SHH 0x103b30f0
 		CheckChangeStateModifyMesh(m_objectAnimLength * TTickTime::m_tps, 999999.0f);
 	TickState(0.0f);
 }
-// FUNCTION: SHH 0x103e5b00 ??_G?$TArray@UTInteractiveLinkedMesh@@@@UAEPAXI@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "Scene/RndCamera.hpp"
+#include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+
 void IInteractiveMesh::Active(float elapsed) // FUNCTION: SHH 0x103b33a0
 {
 	if (m_bHasAnim)
@@ -11031,7 +8833,8 @@ void IInteractiveMesh::Active(float elapsed) // FUNCTION: SHH 0x103b33a0
 		}
 	}
 }
-// FUNCTION: SHH 0x103e5b40 ??_G?$TArray@UTInteractiveScriptOverride@@@@UAEPAXI@Z
+
+
 void IInteractiveMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x103b3630
 {
 	if (!m_pMesh->m_pModel.IsResourceValid())
@@ -11082,7 +8885,26 @@ void IInteractiveMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x103b3
 		}
 	}
 }
-// FUNCTION: SHH 0x103e5b80 ??_E?$TArray@UTInteractiveSnapLinkedMesh@@@@UAEPAXI@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x103b3ae0
 {
 	static bool firstframebug = true;
@@ -11666,208 +9488,93 @@ void IInteractiveMesh::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 
 		}
 	}
 }
-// FUNCTION: SHH 0x103e5d40 ??_G?$TArray@UTInteractiveMeshMount@@@@UAEPAXI@Z
-#include "GWatchState.h"
-// FUNCTION: SHH 0x103e5d80 ??_G?$TArray@UTInteractiveMeshType@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e5dc0 ??_E?$TArray@UTInteractiveMeshGroup@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e5e00 ??_G?$TArray@UTInteractivePlayState@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e5e40 ??_G?$TArray@UTInteractiveMeshBound@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e5ec0 ??_G?$TArray@UTInteractiveStateBounds@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e6000 ??_E?$TArray@UTInternalLinkedMesh@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e6040 ??_G?$TArray@U?$TArray@UTInteractivePlayState@@@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103fac60 ??_E?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103faca0 ??_E?$TProperty_GroupList@UTInteractiveItem@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103face0 ??_E?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103faeb0 ??_E?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103fb0f0 ??_E?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103fb280 ??_E?$TProperty_GroupList@UTInteractiveTriggerList@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103fb760 ??4?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10404600 ?Add@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10405030 ?Add@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEHABU?$IInstancePtr@UIPickup@@@@@Z
-// FUNCTION: SHH 0x10406bf0 ?Erase@?$TArray@UTInteractiveChunk@@@@QAEXPAUTInteractiveChunk@@0@Z
-// FUNCTION: SHH 0x10410070 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIPickup@@@@@@AAEXXZ
-// FUNCTION: SHH 0x10415820 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXH@Z
-// FUNCTION: SHH 0x104178d0 ??$Move@PAU?$IInstancePtr@UIPickup@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIPickup@@@@00@Z
-// FUNCTION: SHH 0x103fad20 ??_G?$TProperty_GroupList@UTInteractiveRequirements@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103d95d0 ??0?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAE@XZ
-// FUNCTION: SHH 0x103d9650 ?OnHeapSwitch@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAEXXZ
-// FUNCTION: SHH 0x103d9690 ?OnHeapReset@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAEXXZ
-// FUNCTION: SHH 0x103d9770 ?SetLength@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXHABU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@Z
-// FUNCTION: SHH 0x103de5d0 ??1?$TArray@UTInteractiveRequirements@@@@UAE@XZ
-// FUNCTION: SHH 0x103de710 ?OnHeapReset@?$TArray@UTInteractiveRequirements@@@@UAEXXZ
-// FUNCTION: SHH 0x103de7e0 ??1?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAE@XZ
-// FUNCTION: SHH 0x103de920 ?OnHeapReset@?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAEXXZ
-// FUNCTION: SHH 0x103de9f0 ??1?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAE@XZ
-// FUNCTION: SHH 0x103deb30 ?OnHeapReset@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAEXXZ
-// FUNCTION: SHH 0x103dec00 ??1?$TArray@UTLinkedMeshMapEntry@@@@UAE@XZ
-// FUNCTION: SHH 0x103ded40 ?OnHeapReset@?$TArray@UTLinkedMeshMapEntry@@@@UAEXXZ
-// FUNCTION: SHH 0x103dee10 ?Remove@?$TArray@UTLinkedMeshMapEntry@@@@QAE_NH@Z
-// FUNCTION: SHH 0x103df750 ??1?$TArray@UTInteractiveTriggerList@@@@UAE@XZ
-// FUNCTION: SHH 0x103df890 ?OnHeapReset@?$TArray@UTInteractiveTriggerList@@@@UAEXXZ
-// FUNCTION: SHH 0x103e57f0 ??1?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAE@XZ
-// FUNCTION: SHH 0x103e6ae0 ?At@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEAAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@H@Z
-// FUNCTION: SHH 0x103e6bd0 ?Erase@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXPAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@0@Z
-// FUNCTION: SHH 0x103e6cd0 ?Expand@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@AAEXH@Z
-// FUNCTION: SHH 0x103e9c50 ?At@?$TArray@UTInteractiveRequirements@@@@QAEAAUTInteractiveRequirements@@H@Z
-// FUNCTION: SHH 0x103e9d50 ??$Destroy@PAUTInteractiveRequirements@@@opt@@YAXPAUTInteractiveRequirements@@0@Z
-// FUNCTION: SHH 0x103e9dd0 ?At@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEAAUTInteractiveAttachmentOverrideBound@@H@Z
-// FUNCTION: SHH 0x103e9ed0 ??$Destroy@PAUTInteractiveAttachmentOverrideBound@@@opt@@YAXPAUTInteractiveAttachmentOverrideBound@@0@Z
-// FUNCTION: SHH 0x103e9f30 ?At@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEAAUTInteractiveAttachmentOverrideFeedback@@H@Z
-// FUNCTION: SHH 0x103ea030 ??$Destroy@PAUTInteractiveAttachmentOverrideFeedback@@@opt@@YAXPAUTInteractiveAttachmentOverrideFeedback@@0@Z
-// FUNCTION: SHH 0x103ea0b0 ?At@?$TArray@UTLinkedMeshMapEntry@@@@QAEAAUTLinkedMeshMapEntry@@H@Z
-// FUNCTION: SHH 0x103ea1a0 ?Erase@?$TArray@UTLinkedMeshMapEntry@@@@QAEXPAUTLinkedMeshMapEntry@@0@Z
-// FUNCTION: SHH 0x103ea290 ??$Destroy@PAUTLinkedMeshMapEntry@@@opt@@YAXPAUTLinkedMeshMapEntry@@0@Z
-// FUNCTION: SHH 0x103ea870 ?At@?$TArray@UTInteractiveTriggerList@@@@QAEAAUTInteractiveTriggerList@@H@Z
-// FUNCTION: SHH 0x103ea960 ??$Destroy@PAUTInteractiveTriggerList@@@opt@@YAXPAUTInteractiveTriggerList@@0@Z
-// FUNCTION: SHH 0x103f7770 ?SetValue@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UAEXPAXABQAUTLinkedMeshMapEntry@@F@Z
-// FUNCTION: SHH 0x103f7870 ?SerializeList@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@MAEXAAUTArchive@@PAX1@Z
-// FUNCTION: SHH 0x103f7b00 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-// FUNCTION: SHH 0x103f8230 ?SetValue@?$TProperty_GroupList@UTInteractiveRequirements@@@@UAEXPAXABQAUTInteractiveRequirements@@F@Z
-// FUNCTION: SHH 0x103f8360 ?SerializeList@?$TProperty_GroupList@UTInteractiveRequirements@@@@MAEXAAUTArchive@@PAX1@Z
-// FUNCTION: SHH 0x103f8610 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-// FUNCTION: SHH 0x103f8d60 ?SetValue@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UAEXPAXABQAUTInteractiveAttachmentOverrideBound@@F@Z
-// FUNCTION: SHH 0x103f8ea0 ?SerializeList@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@MAEXAAUTArchive@@PAX1@Z
-// FUNCTION: SHH 0x103f9180 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-// FUNCTION: SHH 0x103f98e0 ?SetValue@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UAEXPAXABQAUTInteractiveAttachmentOverrideFeedback@@F@Z
-// FUNCTION: SHH 0x103f9a10 ?SerializeList@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@MAEXAAUTArchive@@PAX1@Z
-// FUNCTION: SHH 0x103f9cc0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-// FUNCTION: SHH 0x103fa410 ?SetValue@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UAEXPAXABQAUTInteractiveTriggerList@@F@Z
-// FUNCTION: SHH 0x103fa520 ?SerializeList@?$TProperty_GroupList@UTInteractiveTriggerList@@@@MAEXAAUTArchive@@PAX1@Z
-// FUNCTION: SHH 0x103fa7d0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-// FUNCTION: SHH 0x103fb920 ?SetAllocLength@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXH@Z
-// FUNCTION: SHH 0x103fcb00 ?SetLength@?$TArray@UTInteractiveChunk@@@@QAEXHABUTInteractiveChunk@@@Z
-// FUNCTION: SHH 0x103fd310 ?SetLength@?$TArray@UTInteractiveAttachment@@@@QAEXHABUTInteractiveAttachment@@@Z // The generated attachment array growth cleanup differs in its first unwind funclet.
-// FUNCTION: SHH 0x103fdac0 ?SetLength@?$TArray@UTInteractiveMeshMount@@@@QAEXHABUTInteractiveMeshMount@@@Z
-// FUNCTION: SHH 0x103fe750 ?SetLength@?$TArray@UTInteractiveRequirements@@@@QAEXHABUTInteractiveRequirements@@@Z
-// FUNCTION: SHH 0x103fe8a0 ?Add@?$TArray@UTInteractiveRequirements@@@@QAEHABUTInteractiveRequirements@@@Z
-// FUNCTION: SHH 0x103feb10 ?Remove@?$TArray@UTInteractiveRequirements@@@@QAE_NH@Z
-// FUNCTION: SHH 0x103feb80 ?SetLength@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEXHABUTInteractiveAttachmentOverrideBound@@@Z
-// FUNCTION: SHH 0x103fecd0 ?Add@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEHABUTInteractiveAttachmentOverrideBound@@@Z
-// FUNCTION: SHH 0x103fef30 ?Remove@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAE_NH@Z
-// FUNCTION: SHH 0x103fefa0 ?SetLength@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEXHABUTInteractiveAttachmentOverrideFeedback@@@Z
-// FUNCTION: SHH 0x103ff0f0 ?Add@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEHABUTInteractiveAttachmentOverrideFeedback@@@Z
-// FUNCTION: SHH 0x103ff360 ?Remove@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAE_NH@Z
-// FUNCTION: SHH 0x103ff3d0 ?SetLength@?$TArray@UTLinkedMeshMapEntry@@@@QAEXHABUTLinkedMeshMapEntry@@@Z
-// FUNCTION: SHH 0x103ff570 ?Add@?$TArray@UTLinkedMeshMapEntry@@@@QAEHABUTLinkedMeshMapEntry@@@Z
-// FUNCTION: SHH 0x103ffc80 ?SetLength@?$TArray@UTInteractiveTriggerList@@@@QAEXHABUTInteractiveTriggerList@@@Z
-// FUNCTION: SHH 0x103ffdc0 ?Add@?$TArray@UTInteractiveTriggerList@@@@QAEHABUTInteractiveTriggerList@@@Z
-// FUNCTION: SHH 0x10400000 ?Remove@?$TArray@UTInteractiveTriggerList@@@@QAE_NH@Z
-// FUNCTION: SHH 0x10404af0 ??0?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x10404bc0 ?Allocate@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@CAPAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@H@Z
-// FUNCTION: SHH 0x1040c6c0 ?Erase@?$TArray@UTInteractiveRequirements@@@@QAEXPAUTInteractiveRequirements@@0@Z
-// FUNCTION: SHH 0x1040c860 ?MoveToNewBuffer@?$TArray@UTInteractiveRequirements@@@@AAEXXZ
-// FUNCTION: SHH 0x1040c8e0 ?Erase@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEXPAUTInteractiveAttachmentOverrideBound@@0@Z
-// FUNCTION: SHH 0x1040ca80 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachmentOverrideBound@@@@AAEXXZ
-// FUNCTION: SHH 0x1040cb00 ?Erase@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEXPAUTInteractiveAttachmentOverrideFeedback@@0@Z
-// FUNCTION: SHH 0x1040cca0 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@AAEXXZ
-// FUNCTION: SHH 0x1040cdc0 ?MoveToNewBuffer@?$TArray@UTLinkedMeshMapEntry@@@@AAEXXZ
-// FUNCTION: SHH 0x1040d1f0 ?Erase@?$TArray@UTInteractiveTriggerList@@@@QAEXPAUTInteractiveTriggerList@@0@Z
-// FUNCTION: SHH 0x1040d380 ?MoveToNewBuffer@?$TArray@UTInteractiveTriggerList@@@@AAEXXZ
-// FUNCTION: SHH 0x1040fcf0 ??4?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x1040fdd0 ?Add@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10410dc0 ?MoveToNewBuffer@?$TArray@UTInteractiveChunk@@@@AAEXXZ
-// FUNCTION: SHH 0x10411b50 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachment@@@@AAEXXZ // The generated copy and exception cleanup differ from the retail specialization.
-// FUNCTION: SHH 0x10412ec0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshMount@@@@AAEXXZ
-// FUNCTION: SHH 0x10413a40 ?SetAllocLength@?$TArray@UTInteractiveRequirements@@@@QAEXH@Z
-// FUNCTION: SHH 0x10413c00 ?Allocate@?$TArray@UTInteractiveRequirements@@@@CAPAUTInteractiveRequirements@@H@Z
-// FUNCTION: SHH 0x10413d20 ?SetAllocLength@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEXH@Z
-// FUNCTION: SHH 0x10413ee0 ?Allocate@?$TArray@UTInteractiveAttachmentOverrideBound@@@@CAPAUTInteractiveAttachmentOverrideBound@@H@Z
-// FUNCTION: SHH 0x10414000 ?SetAllocLength@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEXH@Z
-// FUNCTION: SHH 0x104141c0 ?Allocate@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@CAPAUTInteractiveAttachmentOverrideFeedback@@H@Z
-// FUNCTION: SHH 0x104142e0 ?SetAllocLength@?$TArray@UTLinkedMeshMapEntry@@@@QAEXH@Z
-// FUNCTION: SHH 0x10414450 ?Allocate@?$TArray@UTLinkedMeshMapEntry@@@@CAPAUTLinkedMeshMapEntry@@H@Z
-// FUNCTION: SHH 0x104147d0 ?SetAllocLength@?$TArray@UTInteractiveTriggerList@@@@QAEXH@Z
-// FUNCTION: SHH 0x10414940 ?Allocate@?$TArray@UTInteractiveTriggerList@@@@CAPAUTInteractiveTriggerList@@H@Z
-// FUNCTION: SHH 0x10415230 ?SetAllocLength@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXH@Z // The shared array template emits a different initialization or cleanup sequence.
-// FUNCTION: SHH 0x104154b0 ?Reset@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXXZ
-// FUNCTION: SHH 0x10415580 ?Add@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEHABU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@Z
-// FUNCTION: SHH 0x104156d0 ??$Add@PBU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXPBU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@0@Z
-// FUNCTION: SHH 0x10417800 ?MoveToNewBuffer@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@AAEXXZ
-// FUNCTION: SHH 0x103e57b0 ??_G?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e5f00 ??_E?$TArray@UTInteractiveRequirements@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e5f40 ??_E?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e5f80 ??_E?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e5fc0 ??_E?$TArray@UTLinkedMeshMapEntry@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e6080 ??_E?$TArray@UTInteractiveTriggerList@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10417e80 ?CreateInstance@?$TScriptDefTemplate@UIInteractiveMesh@@@@UAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x10418000 ?GetTypeInfo@?$TScriptDefTemplate@UIInteractiveMesh@@@@UAE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10418030 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInteractiveMesh@@@@MAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x10418220 ?CreateInstance@?$TScriptDefTemplate@UIInteractiveMeshTrigger@@@@UAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x104183a0 ?GetTypeInfo@?$TScriptDefTemplate@UIInteractiveMeshTrigger@@@@UAE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x104183d0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInteractiveMeshTrigger@@@@MAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x103d8c10 ?GetTypeInfo@IInteractiveMesh@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103d8c40 ?IsTypeOf@IInteractiveMesh@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x103d8ce0 ?GetParentTypeInfo@IInteractiveMesh@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103d8d10 ?GetTypeName@IInteractiveMesh@@UAEPBDXZ
-// FUNCTION: SHH 0x103d8d30 ?IsEditorType@IInteractiveMesh@@UBE_NXZ
-// FUNCTION: SHH 0x103d92a0 ?GetTypeInfo@IInteractiveMeshTrigger@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103d92d0 ?IsTypeOf@IInteractiveMeshTrigger@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x103d9360 ?GetParentTypeInfo@IInteractiveMeshTrigger@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x103d9390 ?GetTypeName@IInteractiveMeshTrigger@@UAEPBDXZ
-// FUNCTION: SHH 0x103d93b0 ?IsEditorType@IInteractiveMeshTrigger@@UBE_NXZ
-// FUNCTION: SHH 0x104181d0 ??_G?$TScriptDefTemplate@UIInteractiveMesh@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10418570 ??_G?$TScriptDefTemplate@UIInteractiveMeshTrigger@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103d9870 ??0?$TArray@W4EAICharClass@@@@QAE@XZ
-// FUNCTION: SHH 0x103d98f0 ??1?$TArray@W4EAICharClass@@@@UAE@XZ
-// FUNCTION: SHH 0x103d9a00 ?OnHeapSwitch@?$TArray@W4EAICharClass@@@@UAEXXZ
-// FUNCTION: SHH 0x103d9a40 ?OnHeapReset@?$TArray@W4EAICharClass@@@@UAEXXZ
-// FUNCTION: SHH 0x103d9b20 ?Add@?$TArray@W4EAICharClass@@@@QAEHABW4EAICharClass@@@Z
-// FUNCTION: SHH 0x103d9c70 ?Contains@?$TArray@W4EAICharClass@@@@QBE_NABW4EAICharClass@@@Z
-// FUNCTION: SHH 0x103e5900 ??_G?$TArray@W4EAICharClass@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e6d70 ?Expand@?$TArray@W4EAICharClass@@@@AAEXH@Z
-// FUNCTION: SHH 0x103e6e10 ?MoveToNewBuffer@?$TArray@W4EAICharClass@@@@AAEXXZ
-// FUNCTION: SHH 0x103fbb40 ?SetAllocLength@?$TArray@W4EAICharClass@@@@QAEXH@Z
-// FUNCTION: SHH 0x103fbd60 ?Allocate@?$TArray@W4EAICharClass@@@@CAPAW4EAICharClass@@H@Z
-// FUNCTION: SHH 0x10404c10 ??0?$TArray@W4EAICharClass@@@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x10404ce0 ?Erase@?$TArray@W4EAICharClass@@@@QAEXPAW4EAICharClass@@0@Z
-// FUNCTION: SHH 0x1040fe60 ??4?$TArray@W4EAICharClass@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x1040ff40 ?Add@?$TArray@W4EAICharClass@@@@QAEXABU1@@Z
-// FUNCTION: SHH 0x10415710 ?Reset@?$TArray@W4EAICharClass@@@@QAEXXZ
-// FUNCTION: SHH 0x104157e0 ??$Add@PBW4EAICharClass@@@?$TArray@W4EAICharClass@@@@QAEXPBW4EAICharClass@@0@Z
-// FUNCTION: SHH 0x103d8340 ??1TProfiled@@QAE@XZ
-// FUNCTION: SHH 0x103d8360 ??1TInternalLinkedMesh@@QAE@XZ
-// FUNCTION: SHH 0x103d8400 ??0TInternalLinkedMesh@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x103d8600 ??1TCharacterClassRestrictions@@QAE@XZ
-// FUNCTION: SHH 0x103d8690 ??1TInteractiveFeedback@@QAE@XZ
-// FUNCTION: SHH 0x103d8880 ??1TInteractiveMeshNPCSettings@@QAE@XZ
-// FUNCTION: SHH 0x103d8b20 ??_GTInteractiveMeshBound@@UAEPAXI@Z
-// FUNCTION: SHH 0x103d8b60 ??1TInteractiveRequiredItem@@QAE@XZ
-// FUNCTION: SHH 0x103d8b80 ??1TInteractiveItem@@QAE@XZ
-// FUNCTION: SHH 0x103d8d40 ??_GIInteractiveMesh@@UAEPAXI@Z
-// FUNCTION: SHH 0x103d8f00 ??1TInteractiveStateBounds@@QAE@XZ
-// FUNCTION: SHH 0x103d93c0 ??_GIInteractiveMeshTrigger@@UAEPAXI@Z
-// FUNCTION: SHH 0x103d9400 ??1IInteractiveMeshTrigger@@UAE@XZ
-// FUNCTION: SHH 0x103f40b0 ??4TInteractiveRequiredItem@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103f4160 ??0TInteractiveMeshModify@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x103f4200 ??1TInteractiveMeshModify@@QAE@XZ
-// FUNCTION: SHH 0x103f4280 ??4TInteractiveMeshModify@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103f42e0 ??0TInteractiveMeshBound@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x103f46c0 ??1TInteractiveSound@@QAE@XZ
-// FUNCTION: SHH 0x103f4740 ??1TInteractiveFX@@QAE@XZ
-// FUNCTION: SHH 0x103f47c0 ??1TInteractiveChunk@@QAE@XZ
-// FUNCTION: SHH 0x103f4880 ??1TInteractiveLinkedMesh@@QAE@XZ
-// FUNCTION: SHH 0x103f4970 ??1TInteractiveScriptOverride@@QAE@XZ
-// FUNCTION: SHH 0x103f4ba0 ??1TInteractiveSnapLinkedMesh@@QAE@XZ
-// FUNCTION: SHH 0x103f4c00 ??1TInteractiveAttachment@@QAE@XZ
-// FUNCTION: SHH 0x103f4ed0 ??1TInteractiveChangeState@@QAE@XZ
-// FUNCTION: SHH 0x103f5060 ??1TInteractiveMeshState@@QAE@XZ
-// FUNCTION: SHH 0x103f51f0 ??1TInteractiveMeshAnimation@@QAE@XZ
-// FUNCTION: SHH 0x103f5270 ??1TInteractiveScriptBind@@QAE@XZ
-// FUNCTION: SHH 0x103f52d0 ??1TInteractiveMeshProfile@@QAE@XZ
-// FUNCTION: SHH 0x103f53f0 ??1TInteractiveMeshMount@@QAE@XZ
-// FUNCTION: SHH 0x103f5470 ??1TInteractiveMeshType@@QAE@XZ
-// FUNCTION: SHH 0x103f55e0 ??1TInteractiveMeshGroup@@QAE@XZ
-// FUNCTION: SHH 0x103f5800 ??1TInteractiveRequirements@@QAE@XZ
-// FUNCTION: SHH 0x103f5930 ??1TInteractiveAttachmentOverrideBound@@QAE@XZ
-// FUNCTION: SHH 0x103f5a00 ??1TInteractiveAttachmentOverrideFeedback@@QAE@XZ
-// FUNCTION: SHH 0x103f5af0 ??1TInteractiveTriggerList@@QAE@XZ
-// FUNCTION: SHH 0x103f5b80 ??4TInteractiveItem@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103f5bf0 ??0TInteractiveFeedback@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x103fad60 ??4TInteractiveRequirements@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103faef0 ??4TInteractiveAttachmentOverrideBound@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103fb130 ??4TInteractiveAttachmentOverrideFeedback@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103fb2c0 ??4TInteractiveTriggerList@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103fb380 ??4TInteractiveFeedback@@QAEAAU0@ABU0@@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::TickState(float elapsed) // FUNCTION: SHH 0x103b8f70
 {
 	switch (m_imsState)
@@ -11916,13 +9623,21 @@ void IInteractiveMesh::TickState(float elapsed) // FUNCTION: SHH 0x103b8f70
 		break;
 	}
 }
-// FUNCTION: SHH 0x104016d0 ??0TInteractiveRequiredItem@@QAE@ABU0@@Z
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::Interrupt(int mode) // FUNCTION: SHH 0x103b9140
 {
 	SetInterruptionMode(mode);
 	Interrupt();
 }
-// FUNCTION: SHH 0x10401780 ??0TInteractiveItem@@QAE@ABU0@@Z
+
 void IInteractiveMesh::Interrupt() // FUNCTION: SHH 0x103b9170
 {
 // FUNCTION: SHH 0x10401830 ??0TInteractiveSound@@QAE@ABU0@@Z
@@ -11946,12 +9661,14 @@ void IInteractiveMesh::Interrupt() // FUNCTION: SHH 0x103b9170
 // FUNCTION: SHH 0x10401b00 ??0TInteractiveChunk@@QAE@ABU0@@Z
 	TickState(0.0f);
 }
-// FUNCTION: SHH 0x10401d20 ??_GTInteractiveMeshModify@@QAEPAXI@Z
+
+
+
 void IInteractiveMesh::SetInterruptionMode(int mode) // FUNCTION: SHH 0x103b9250
 {
 	m_interruptionMode = mode;
 }
-// FUNCTION: SHH 0x10401dc0 ??0TInteractiveLinkedMesh@@QAE@ABU0@@Z
+
 void IInteractiveMesh::NotifyCharacterTrans(const char* SequenceName) // FUNCTION: SHH 0x103b9270
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetObject(m_characterID, false));
@@ -11964,26 +9681,26 @@ void IInteractiveMesh::NotifyCharacterTrans(const char* SequenceName) // FUNCTIO
 // FUNCTION: SHH 0x104024d0 ??0TInteractiveAttachment@@QAE@ABU0@@Z
 	m_pSequence = pSequence;
 }
-// FUNCTION: SHH 0x10402bc0 ??0TInteractiveChangeState@@QAE@ABU0@@Z
+
 void IInteractiveMesh::Finish() // FUNCTION: SHH 0x103b92d0
 {
 	m_pSequence = 0;
 }
-// FUNCTION: SHH 0x10402ee0 ??0TInteractiveMeshState@@QAE@ABU0@@Z
+
 void IInteractiveMesh::StopStateSounds() // FUNCTION: SHH 0x103b92f0
 {
 	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
 	for (unsigned int i = 0, numi = m_dMeshStateSoundState.Length(); i < numi; ++i)
 		pSoundAPI->StopSound(m_dMeshStateSoundState[i].m_hSound, 0);
 }
-// FUNCTION: SHH 0x10403280 ??0TInteractiveMeshAnimation@@QAE@ABU0@@Z
+
 void IInteractiveMesh::StopChangeStateSounds() // FUNCTION: SHH 0x103b9360
 {
 	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
 	for (unsigned int i = 0, numi = m_dChangeStateSoundState.Length(); i < numi; ++i)
 		pSoundAPI->StopSound(m_dChangeStateSoundState[i].m_hSound, 0);
 }
-// FUNCTION: SHH 0x10403330 ??_GTInteractiveMeshAnimation@@QAEPAXI@Z
+
 void IInteractiveMesh::CheckMeshStateSounds() // FUNCTION: SHH 0x103b93d0
 {
 	if (!m_pState->m_bContinueStateSoundsDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
@@ -12034,14 +9751,16 @@ void IInteractiveMesh::CheckMeshStateSounds() // FUNCTION: SHH 0x103b93d0
 		}
 	}
 }
-// FUNCTION: SHH 0x104033d0 ??0TInteractiveScriptBind@@QAE@ABU0@@Z
+
+
+
 void IInteractiveMesh::StopAttachmentSounds() // FUNCTION: SHH 0x103b9840
 {
 	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
 	for (unsigned int i = 0, numi = m_dAttachmentSoundState.Length(); i < numi; ++i)
 		pSoundAPI->StopSound(m_dAttachmentSoundState[i].m_hSound, 0);
 }
-// FUNCTION: SHH 0x10403470 ??0TInteractiveMeshProfile@@QAE@ABU0@@Z
+
 void IInteractiveMesh::CheckChangeStateSounds(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103b98b0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12083,7 +9802,7 @@ void IInteractiveMesh::CheckChangeStateSounds(float BeginingFrame, float Endfram
 		}
 	}
 }
-// FUNCTION: SHH 0x10403bd0 ??0TInteractiveRequirements@@QAE@ABU0@@Z
+
 void IInteractiveMesh::CheckChangeStateModifyMesh(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103b9c00
 {
 	if (!m_pChangeState)
@@ -12094,7 +9813,7 @@ void IInteractiveMesh::CheckChangeStateModifyMesh(float BeginingFrame, float End
 // FUNCTION: SHH 0x10404010 ??0TInteractiveAttachmentOverrideFeedback@@QAE@ABU0@@Z
 	ModfiyMeshParts(this, m_pChangeState->m_dMeshModify, LowFrame, HighFrame);
 }
-// FUNCTION: SHH 0x104041c0 ??0TInteractiveTriggerList@@QAE@ABU0@@Z
+
 void IInteractiveMesh::StopLinkedMeshSounds() // FUNCTION: SHH 0x103b9cb0
 {
 	TSoundAPI* pSoundAPI = TSoundAPI::GetSingleton();
@@ -12104,7 +9823,7 @@ void IInteractiveMesh::StopLinkedMeshSounds() // FUNCTION: SHH 0x103b9cb0
 			pSoundAPI->StopSound(m_ddLinkedMeshSoundState[i][j].m_hSound, 0);
 	}
 }
-// FUNCTION: SHH 0x104042d0 ??0TCharacterClassRestrictions@@QAE@ABU0@@Z
+
 void IInteractiveMesh::StopAllSounds() // FUNCTION: SHH 0x103b9d70
 {
 	StopAttachmentSounds();
@@ -12112,7 +9831,7 @@ void IInteractiveMesh::StopAllSounds() // FUNCTION: SHH 0x103b9d70
 	StopChangeStateSounds();
 	StopStateSounds();
 }
-// FUNCTION: SHH 0x10404380 ??0TInteractiveMeshNPCSettings@@QAE@ABU0@@Z
+
 void IInteractiveMesh::CheckLinkedMeshSounds(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103b9da0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12155,7 +9874,11 @@ void IInteractiveMesh::CheckLinkedMeshSounds(float BeginingFrame, float Endframe
 		}
 	}
 }
-// FUNCTION: SHH 0x1040df10 ??4TInteractiveSound@@QAEAAU0@ABU0@@Z
+
+
+
+
+
 void IInteractiveMesh::CheckLinkedMeshModifyMesh(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103ba1c0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12164,7 +9887,7 @@ void IInteractiveMesh::CheckLinkedMeshModifyMesh(float BeginingFrame, float Endf
 	for (unsigned int i = 0; i < m_dInternalLinkedMesh.Length(); ++i)
 		ModfiyMeshParts(this, m_dInternalLinkedMesh.At(i).m_dMeshModify, LowFrame, HighFrame);
 }
-// FUNCTION: SHH 0x1040e040 ??4TInteractiveChunk@@QAEAAU0@ABU0@@Z
+
 void IInteractiveMesh::CheckAttachmentSounds(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103ba290
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12222,7 +9945,11 @@ void IInteractiveMesh::CheckAttachmentSounds(float BeginingFrame, float Endframe
 		}
 	}
 }
-// FUNCTION: SHH 0x1040e1f0 ??4TInteractiveLinkedMesh@@QAEAAU0@ABU0@@Z
+
+
+
+
+
 void IInteractiveMesh::StopStateFX() // FUNCTION: SHH 0x103ba750
 {
 	for (unsigned int i = 0, numi = m_dMeshStateFXState.Length(); i < numi; ++i)
@@ -12232,7 +9959,7 @@ void IInteractiveMesh::StopStateFX() // FUNCTION: SHH 0x103ba750
 			playState.m_pFX->ProcEvent(TFXEvent(PEM_UNTRIGGER));
 	}
 }
-// FUNCTION: SHH 0x1040e350 ??4TInteractiveScriptOverride@@QAEAAU0@ABU0@@Z
+
 void IInteractiveMesh::StopChangeStateFX() // FUNCTION: SHH 0x103ba7e0
 {
 	for (unsigned int i = 0, numi = m_dChangeStateFXState.Length(); i < numi; ++i)
@@ -12242,7 +9969,7 @@ void IInteractiveMesh::StopChangeStateFX() // FUNCTION: SHH 0x103ba7e0
 			playState.m_pFX->ProcEvent(TFXEvent(PEM_UNTRIGGER));
 	}
 }
-// FUNCTION: SHH 0x1040e7a0 ??4TInteractiveAttachment@@QAEAAU0@ABU0@@Z
+
 void IInteractiveMesh::CheckMeshStateFX() // FUNCTION: SHH 0x103ba870
 {
 	if (!m_pState->m_bContinueStateFXDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
@@ -12277,7 +10004,9 @@ void IInteractiveMesh::CheckMeshStateFX() // FUNCTION: SHH 0x103ba870
 		}
 	}
 }
-// FUNCTION: SHH 0x1040f350 ??4TInteractiveMeshAnimation@@QAEAAU0@ABU0@@Z
+
+
+
 void IInteractiveMesh::StopAttachmentFX() // FUNCTION: SHH 0x103baab0
 {
 	for (unsigned int i = 0, numi = m_dAttachmentFXState.Length(); i < numi; ++i)
@@ -12287,7 +10016,7 @@ void IInteractiveMesh::StopAttachmentFX() // FUNCTION: SHH 0x103baab0
 			playState.m_pFX->ProcEvent(TFXEvent(PEM_UNTRIGGER));
 	}
 }
-// FUNCTION: SHH 0x1040f3c0 ??4TInteractiveScriptBind@@QAEAAU0@ABU0@@Z
+
 void IInteractiveMesh::CheckChangeStateFX(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bab40
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12334,7 +10063,8 @@ void IInteractiveMesh::CheckChangeStateFX(float BeginingFrame, float Endframe) /
 		}
 	}
 }
-// FUNCTION: SHH 0x1040f5d0 ??4TInteractiveMeshType@@QAEAAU0@ABU0@@Z
+
+
 void IInteractiveMesh::StopLinkedMeshFX() // FUNCTION: SHH 0x103bae70
 {
 	for (unsigned int i = 0, numi = m_ddLinkedMeshFXState.Length(); i < numi; ++i)
@@ -12347,7 +10077,7 @@ void IInteractiveMesh::StopLinkedMeshFX() // FUNCTION: SHH 0x103bae70
 		}
 	}
 }
-// FUNCTION: SHH 0x1040f790 ??4TInteractiveMeshGroup@@QAEAAU0@ABU0@@Z
+
 void IInteractiveMesh::StopAllFX() // FUNCTION: SHH 0x103baf60
 {
 	if (m_dAttachmentFXState.Length())
@@ -12359,7 +10089,64 @@ void IInteractiveMesh::StopAllFX() // FUNCTION: SHH 0x103baf60
 	if (m_dMeshStateFXState.Length())
 		StopStateFX();
 }
-// FUNCTION: SHH 0x1040f950 ??4TInternalLinkedMesh@@QAEAAU0@ABU0@@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "Chunk.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "IWoundManager.h"
+
 void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bafe0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12418,7 +10205,7 @@ void IInteractiveMesh::CheckLinkedMeshFX(float BeginingFrame, float Endframe) //
 		}
 	}
 }
-// FUNCTION: SHH 0x1040fa70 ??4TCharacterClassRestrictions@@QAEAAU0@ABU0@@Z
+
 void IInteractiveMesh::CheckAttachmentFX(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bb4c0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12483,7 +10270,7 @@ void IInteractiveMesh::CheckAttachmentFX(float BeginingFrame, float Endframe) //
 		}
 	}
 }
-// FUNCTION: SHH 0x103d87a0 ??0TBounds@@QAE@XZ
+
 void IInteractiveMesh::StopStateChunks() // FUNCTION: SHH 0x103bb930
 {
 	for (unsigned int i = 0, numChunks = m_dMeshStateChunkState.Length(); i < numChunks; ++i)
@@ -12496,7 +10283,7 @@ void IInteractiveMesh::StopStateChunks() // FUNCTION: SHH 0x103bb930
 		}
 	}
 }
-// FUNCTION: SHH 0x103d8860 ??1TBounds@@QAE@XZ
+
 void IInteractiveMesh::StopChangeStateChunks() // FUNCTION: SHH 0x103bb9c0
 {
 	for (unsigned int i = 0, numChunks = m_dChangeStateChunkState.Length(); i < numChunks; ++i)
@@ -12509,7 +10296,7 @@ void IInteractiveMesh::StopChangeStateChunks() // FUNCTION: SHH 0x103bb9c0
 		}
 	}
 }
-// FUNCTION: SHH 0x103d8ab0 ??1TScriptBind@@QAE@XZ
+
 void IInteractiveMesh::SetupChunk(TInteractivePlayState& ChunkState) // FUNCTION: SHH 0x103bba50
 {
 	TInteractiveChunk* pChunkTemplate = ChunkState.m_pChunkTemplate;
@@ -12567,7 +10354,7 @@ void IInteractiveMesh::SetupChunk(TInteractivePlayState& ChunkState) // FUNCTION
 		ChunkSystem::IChunkSystemManager::Instance()->ChunkSpawnEnd(chunk);
 	}
 }
-// FUNCTION: SHH 0x103e2690 ??$XML_ElementList@UTInteractiveMeshGroup@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshGroup@@@@H@Z
+
 void IInteractiveMesh::CheckMeshStateChunks() // FUNCTION: SHH 0x103bc1c0
 {
 	if (!m_pState->m_bContinueStateChunksDuringInteraction && m_imsState != IMS_STATE_ACTIVE)
@@ -12592,7 +10379,7 @@ void IInteractiveMesh::CheckMeshStateChunks() // FUNCTION: SHH 0x103bc1c0
 		}
 	}
 }
-// FUNCTION: SHH 0x103fb5e0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+
 void IInteractiveMesh::StopAttachmentChunks() // FUNCTION: SHH 0x103bc2d0
 {
 	for (unsigned int i = 0, numChunks = m_dAttachmentChunkState.Length(); i < numChunks; ++i)
@@ -12605,7 +10392,7 @@ void IInteractiveMesh::StopAttachmentChunks() // FUNCTION: SHH 0x103bc2d0
 		}
 	}
 }
-// FUNCTION: SHH 0x103fb6a0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+
 void IInteractiveMesh::CheckChangeStateChunks(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bc360
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12643,7 +10430,7 @@ void IInteractiveMesh::CheckChangeStateChunks(float BeginingFrame, float Endfram
 		}
 	}
 }
-// FUNCTION: SHH 0x1040d850 ??$UninitializedCopy@PAUTScriptBind@@PAU1@@opt@@YAXPAUTScriptBind@@00@Z
+
 void IInteractiveMesh::StopLinkedMeshChunks() // FUNCTION: SHH 0x103bc540
 {
 	for (unsigned int i = 0, numi = m_ddLinkedMeshChunkState.Length(); i < numi; ++i)
@@ -12659,7 +10446,7 @@ void IInteractiveMesh::StopLinkedMeshChunks() // FUNCTION: SHH 0x103bc540
 		}
 	}
 }
-// FUNCTION: SHH 0x1040de20 ??0TAttachment@TMeshAttachmentInfo@@QAE@ABU01@@Z
+
 void IInteractiveMesh::StopAllChunks() // FUNCTION: SHH 0x103bc630
 {
 	if (m_dAttachmentChunkState.Length())
@@ -12671,7 +10458,7 @@ void IInteractiveMesh::StopAllChunks() // FUNCTION: SHH 0x103bc630
 	if (m_dMeshStateChunkState.Length())
 		StopStateChunks();
 }
-// FUNCTION: SHH 0x10410220 ??$UninitializedCopy@PAUTInteractiveRequiredItem@@PAU1@@opt@@YAXPAUTInteractiveRequiredItem@@00@Z
+
 void IInteractiveMesh::CheckLinkedMeshChunks(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bc6b0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12709,7 +10496,7 @@ void IInteractiveMesh::CheckLinkedMeshChunks(float BeginingFrame, float Endframe
 		}
 	}
 }
-// FUNCTION: SHH 0x10410690 ??$UninitializedCopy@PAUTInteractiveSound@@PAU1@@opt@@YAXPAUTInteractiveSound@@00@Z
+
 void IInteractiveMesh::CheckAttachmentChunks(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bc900
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12763,7 +10550,7 @@ void IInteractiveMesh::CheckAttachmentChunks(float BeginingFrame, float Endframe
 		}
 	}
 }
-// FUNCTION: SHH 0x10410e40 ??$UninitializedCopy@PAUTInteractiveChunk@@PAU1@@opt@@YAXPAUTInteractiveChunk@@00@Z
+
 void IInteractiveMesh::CheckAttachmentModifyMesh(float BeginingFrame, float Endframe) // FUNCTION: SHH 0x103bcbc0
 {
 	float LowFrame = min(BeginingFrame, Endframe);
@@ -12796,7 +10583,7 @@ void IInteractiveMesh::CheckAttachmentModifyMesh(float BeginingFrame, float Endf
 		}
 	}
 }
-// FUNCTION: SHH 0x10411260 ??$UninitializedCopy@PAUTInteractiveLinkedMesh@@PAU1@@opt@@YAXPAUTInteractiveLinkedMesh@@00@Z
+
 void IInteractiveMesh::Interaction(float elapsed) // FUNCTION: SHH 0x103bcdc0
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -13131,7 +10918,34 @@ void IInteractiveMesh::Interaction(float elapsed) // FUNCTION: SHH 0x103bcdc0
 	else if (m_dLinkedMeshMap.Length() && m_dInternalLinkedMesh.Length())
 		SyncLinkedMeshes(elapsed);
 }
-// FUNCTION: SHH 0x104151b0 ??4TScriptBind@@QAEAAU0@ABU0@@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::Interruption(float elapsed) // FUNCTION: SHH 0x103be9b0
 {
 	bool bDone = true;
@@ -13217,7 +11031,18 @@ void IInteractiveMesh::Interruption(float elapsed) // FUNCTION: SHH 0x103be9b0
 		TickState(0.0f);
 	}
 }
-// FUNCTION: SHH 0x104153f0 ??$UninitializedCopy@PAUTAttachment@TMeshAttachmentInfo@@PAU12@@opt@@YAXPAUTAttachment@TMeshAttachmentInfo@@00@Z
+
+
+
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::FinishSuccess() // FUNCTION: SHH 0x103beee0
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -13306,7 +11131,33 @@ void IInteractiveMesh::FinishSuccess() // FUNCTION: SHH 0x103beee0
 			SendTrigger(m_pNextIMS, false);
 	}
 }
-// FUNCTION: SHH 0x10415a40 ??$MoveOpt@PAUTInteractiveRequiredItem@@PAU1@@detail@opt@@YAXPAUTInteractiveRequiredItem@@00U?$IsPODTag@$0A@@01@@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::HandleRequirements() // FUNCTION: SHH 0x103bf4b0
 {
 	if (!m_bHasBeenInterrupted)
@@ -13317,7 +11168,7 @@ void IInteractiveMesh::HandleRequirements() // FUNCTION: SHH 0x103bf4b0
 			HandleFailedRequirements();
 	}
 }
-// FUNCTION: SHH 0x10415b20 ??$MoveOpt@PAUTInteractiveItem@@PAU1@@detail@opt@@YAXPAUTInteractiveItem@@00U?$IsPODTag@$0A@@01@@Z
+
 void IInteractiveMesh::HandleSuccessRequirements() // FUNCTION: SHH 0x103bf4f0
 {
 	ICharacter* pChar = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -13421,7 +11272,13 @@ void IInteractiveMesh::HandleSuccessRequirements() // FUNCTION: SHH 0x103bf4f0
 		}
 	}
 }
-// FUNCTION: SHH 0x104166f0 ??$MoveOpt@PAUTInteractiveAttachment@@PAU1@@detail@opt@@YAXPAUTInteractiveAttachment@@00U?$IsPODTag@$0A@@01@@Z
+
+
+
+
+
+
+
 void IInteractiveMesh::FinishFailed() // FUNCTION: SHH 0x103bff90
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -13516,7 +11373,39 @@ void IInteractiveMesh::FinishFailed() // FUNCTION: SHH 0x103bff90
 	}
 	TickState(0.0f);
 }
-// FUNCTION: SHH 0x104168d0 ??$MoveOpt@PAUTInteractiveChangeState@@PAU1@@detail@opt@@YAXPAUTInteractiveChangeState@@00U?$IsPODTag@$0A@@01@@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IInteractiveMesh::HandleFailedRequirements() // FUNCTION: SHH 0x103c0840
 {
 	ICharacter* pCharacter = (ICharacter*)TGO::GetObject(m_characterID, false);
@@ -13620,7 +11509,166 @@ void IInteractiveMesh::HandleFailedRequirements() // FUNCTION: SHH 0x103c0840
 		}
 	}
 }
-// FUNCTION: SHH 0x10417380 ??$MoveOpt@PAUTInteractiveMeshGroup@@PAU1@@detail@opt@@YAXPAUTInteractiveMeshGroup@@00U?$IsPODTag@$0A@@01@@Z
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "GWatchState.h"
+
 void IInteractiveMesh::FinishInterrupted() // FUNCTION: SHH 0x103c12f0
 {
 	m_bTriggerMeshOnly = false;
@@ -13832,7 +11880,7 @@ void IInteractiveMesh::FinishInterrupted() // FUNCTION: SHH 0x103c12f0
 // FUNCTION: SHH 0x103e1890 ??$XML_ElementList@UTInteractiveChangeState@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveChangeState@@@@H@Z
 	TickState(0.0f);
 }
-// FUNCTION: SHH 0x103e1a90 ??$XML_ElementList@UTInteractiveMeshState@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshState@@@@H@Z
+
 bool IInteractiveMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x103c2870
 {
 	IMesh::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -14011,12 +12059,12 @@ bool IInteractiveMesh::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int
 // FUNCTION: SHH 0x103e41e0 ??$XML_Element@UTInteractiveRequiredItem@@@TXMLPropertyFormatter@@QAEXPBDAAUTInteractiveRequiredItem@@00@Z
 	return true;
 }
-// FUNCTION: SHH 0x103e62e0 ??$XML_Element@UTCylinderBound@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCylinderBound@@11@Z
+
 const TInteractiveMeshNPCSettings& IInteractiveMesh::GetNPCSettings() const // FUNCTION: SHH 0x103c3530
 {
 	return m_pType->m_NPCSettings;
 }
-// FUNCTION: SHH 0x103e65a0 ??$XML_Element@UTSphereBound@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSphereBound@@11@Z
+
 void IInteractiveMesh::UpdateNavmeshState(bool bFirstInit) // FUNCTION: SHH 0x103c3550
 {
 	if (!TNavMesh::GetSingleton())
@@ -14085,13 +12133,13 @@ void IInteractiveMesh::UpdateNavmeshState(bool bFirstInit) // FUNCTION: SHH 0x10
 		}
 	}
 }
-// FUNCTION: SHH 0x103e6840 ??$XML_Element@UTBoxBound@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTBoxBound@@11@Z
+
 IInteractiveMeshTrigger::IInteractiveMeshTrigger() : m_pIMS(0), m_bActivateObject(false), m_bDeactivateObject(false), m_bActivatePhysics(false), m_bDeactivatePhysics(false), m_bAllowPlayerUse(false), m_bDisallowPlayerUse(false), m_bAllowNPCUse(false), m_bDisallowNPCUse(false), m_bInterrupt(false), m_bTriggerMeshOnly(false), m_pChar(0) // FUNCTION: SHH 0x103c3ae0
 {
 	m_idsChangeType = TIDStringLiteral("None");
 	m_idsChangeState = TIDStringLiteral("None");
 }
-// FUNCTION: SHH 0x103ec800 ??$XML_Element@UTInteractionFailedSequence@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractionFailedSequence@@11@Z
+
 void IInteractiveMeshTrigger::Prop_Serialize() // FUNCTION: SHH 0x103c3cb0
 {
 	Parent::Prop_Serialize();
@@ -14117,7 +12165,7 @@ void IInteractiveMeshTrigger::Prop_Serialize() // FUNCTION: SHH 0x103c3cb0
 	GetClassScriptDef()->Prop_AddDataDrpIDStr("AttachmentPoint", m_idsAttachmentName, 0, m_dAttachmentNames)->SetHelpText("Select the State Attachment")->SetHelpText("This is the name of the attachment point you want to use. This is how we distinguish which interaction is used. This is usually just attachmentPoint1 or 2. Ask the scripter which one to use.");
 	GetClassScriptDef()->Prop_AddBool("TriggerMeshOnly", m_bTriggerMeshOnly, 0)->SetHelpText("Set to true if you only want to trigger the mesh and not the player to use it.");
 }
-// FUNCTION: SHH 0x103ecaa0 ??$XML_Element@UTInteractiveRequirements@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveRequirements@@11@Z
+
 void IInteractiveMeshTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x103c41f0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -14211,12 +12259,12 @@ void IInteractiveMeshTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dL
 	if (m_pChar)
 		dList.Add(new TInstRenderDataLink(this, m_pChar, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
 }
-// FUNCTION: SHH 0x103df9d0 ??0?$TArray@UTAIPathNode@@@@QAE@XZ
+
 const char* IInteractiveMeshTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x103c5210
 {
 	return "interactivemeshtrigger";
 }
-// FUNCTION: SHH 0x103dfa50 ??1?$TArray@UTAIPathNode@@@@UAE@XZ
+
 void IInteractiveMeshTrigger::PreCache() // FUNCTION: SHH 0x103c5220
 {
 // FUNCTION: SHH 0x103dfb60 ?OnHeapSwitch@?$TArray@UTAIPathNode@@@@UAEXXZ
@@ -14237,13 +12285,13 @@ void IInteractiveMeshTrigger::PreCache() // FUNCTION: SHH 0x103c5220
 		pType->PreCache(m_pIMS, false);
 	}
 }
-// FUNCTION: SHH 0x103ead30 ?At@?$TArray@UTAIPathNode@@@@QAEAAUTAIPathNode@@H@Z
+
 bool IInteractiveMeshTrigger::Init() // FUNCTION: SHH 0x103c53c0
 {
 	bool bRet = Parent::Init();
 	return bRet;
 }
-// FUNCTION: SHH 0x1040da00 ??$Serialize@UTInteractiveMeshXML@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveMeshXML@@AAUTArchive@@@Z
+
 void IInteractiveMeshTrigger::InitInLevel() // FUNCTION: SHH 0x103c53e0
 {
 	if (!m_pIMS)
@@ -14275,7 +12323,7 @@ void IInteractiveMeshTrigger::InitInLevel() // FUNCTION: SHH 0x103c53e0
 		pType->Init(m_pIMS, false);
 	}
 }
-// FUNCTION: SHH 0x103e4120 ??$Prop_AddInstPtrList@UIPickup@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIPickup@@@@@@FG@Z
+
 void IInteractiveMeshTrigger::Trigger() // FUNCTION: SHH 0x103c5a80
 {
 	IObject::Trigger();
@@ -14337,24 +12385,7 @@ void IInteractiveMeshTrigger::Trigger() // FUNCTION: SHH 0x103c5a80
 			pChar->ExecuteScript(TIDStringLiteral("CallBlendFromCommittedState"), 0.0f, 0);
 	}
 }
-// FUNCTION: SHH 0x103f3060 ??$Prop_AddGrpList__@UTLinkedMeshMapEntry@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLinkedMeshMapEntry@@@@FG0H@Z
-#include "../../GScriptCore/Scripting.h"
-#include "../AIPathFinder.h"
-#include "../../GMesh/GMAnimMeshAHO.h"
-#include "Slayer\standard\StdBitField.h"
-// FUNCTION: SHH 0x103f3390 ??$Prop_AddGrpList__@UTInteractiveRequirements@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInteractiveRequirements@@@@FG0H@Z
-// FUNCTION: SHH 0x103f36b0 ??$Prop_AddGrpList__@UTInteractiveAttachmentOverrideBound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInteractiveAttachmentOverrideBound@@@@FG0H@Z
-// FUNCTION: SHH 0x103f3a70 ??$Prop_AddGrpList__@UTInteractiveAttachmentOverrideFeedback@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@FG0H@Z
-// FUNCTION: SHH 0x103f3d90 ??$Prop_AddGrpList__@UTInteractiveTriggerList@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInteractiveTriggerList@@@@FG0H@Z
-// FUNCTION: SHH 0x103d82c0 ??_GTInstRenderData3DText@@UAEPAXI@Z
-// FUNCTION: SHH 0x103e4720 ??$rtti_cast@UIMovingProp@@@@YAPAUIMovingProp@@PAUTRTTI@@@Z
-// FUNCTION: SHH 0x103e3650 ??$XML_SerializeBinary@UTInteractiveMeshXML@@@TXMLDataLoader@@SA_NAAUTInteractiveMeshXML@@ABUTFileName@@@Z
-// FUNCTION: SHH 0x103e3840 ??$XML_SerializeText@UTInteractiveMeshBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshBindSystem@@ABUTFileName@@PAX@Z
-// FUNCTION: SHH 0x103e3ac0 ??$XML_SerializeBinary@UTInteractiveMeshBindSystem@@@TXMLDataLoader@@SA_NAAUTInteractiveMeshBindSystem@@ABUTFileName@@@Z
-// FUNCTION: SHH 0x103e3cb0 ??$XML_SerializeText@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@PAX@Z
-// FUNCTION: SHH 0x103e3f30 ??$XML_SerializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@@Z
-// FUNCTION: SHH 0x103f0950 ??$Res_DeserializeBinary@UTInteractiveMeshXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-// FUNCTION: SHH 0x103f0e70 ??$Res_DeserializeText@UTInteractiveMeshXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+
 void IInteractiveMesh::ScriptBind(TScriptBindInstanceCounter* pBind) // FUNCTION: SHH 0x103c65a0
 {
 	TInteractiveMeshManager* pMgr = TInteractiveMeshManager::GetSingleton();
@@ -14387,40 +12418,9 @@ void IInteractiveMesh::ScriptBind(TScriptBindInstanceCounter* pBind) // FUNCTION
 		m_pType->ScriptBind(this, pBind, false);
 	}
 }
-// FUNCTION: SHH 0x103f13a0 ??$XML_SerializeBinary@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshXML@@AAUTArchive@@@Z
-inline TInstRenderData3DText::TInstRenderData3DText(const char* strText, const TVector2& vOffset) // FUNCTION: SHH 0x103d80d0
-	: TInstRenderData(RENDER_DEFAULT), m_strText(strText), m_vPosition(0.0f, 0.0f, 0.0f), m_vOffset(vOffset)
-{
-}
-// FUNCTION: SHH 0x103f14a0 ??$XML_SerializeBinary@UTInteractiveMeshBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshBindSystem@@AAUTArchive@@@Z
-// FUNCTION: SHH 0x103f15a0 ??$XML_SerializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z
-// FUNCTION: SHH 0x103f2980 ??$Res_DeserializeBinary@UTMeshAttachmentInfo@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-// FUNCTION: SHH 0x103f2ea0 ??$Res_DeserializeText@UTMeshAttachmentInfo@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-// FUNCTION: SHH 0x10400500 ??$XML_DeserializeBinary@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshXML@@AAUTArchive@@@Z
-// FUNCTION: SHH 0x10400750 ??$XML_DeserializeText@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshXML@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-// FUNCTION: SHH 0x10400880 ??$Serialize@UTInteractiveMeshXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshXML@@AAUTArchive@@@Z
-#include "XMLDataLoader.hpp"
-// FUNCTION: SHH 0x10400990 ??$SerializeMain@UTInteractiveMeshBindSystem@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTInteractiveMeshBindSystem@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
-// FUNCTION: SHH 0x10400b90 ??$Serialize@UTInteractiveMeshBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshBindSystem@@AAUTArchive@@@Z
-// FUNCTION: SHH 0x10400cd0 ??$XML_Element@UTScriptBindList@@@TXMLPropertyFormatter@@QAEXPBDAAUTScriptBindList@@00@Z
-// FUNCTION: SHH 0x10400e10 ??$XML_Element@UTScriptBindList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTScriptBindList@@11@Z
-// FUNCTION: SHH 0x104010b0 ??$SerializeMain@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
-// FUNCTION: SHH 0x104012b0 ??$Serialize@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z
-// FUNCTION: SHH 0x1040d910 ??$XML_DeserializeText@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshXML@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-// FUNCTION: SHH 0x10414d50 ??$Deserialize@UTInteractiveMeshXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshXML@@PBUTXMLPropNodeLink@@@Z
-// FUNCTION: SHH 0x103e2890 ??$XML_Deserialize@UTInteractiveMeshXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshXML@@ABUTFileName@@_N@Z
-// FUNCTION: SHH 0x103e4790 ??$XML_Deserialize@UTMeshAttachmentInfo@@@TXMLDataLoader@@SA_NPBDAAUTMeshAttachmentInfo@@ABUTFileName@@_N@Z
-// FUNCTION: SHH 0x103f0af0 ??$XML_DeserializeDelegate@UTInteractiveMeshXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshXML@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-// FUNCTION: SHH 0x103f1030 ??$XML_SerializeBinaryOnlyIfNeeded@UTInteractiveMeshXML@@@TXMLDataLoader@@SAXAAUTInteractiveMeshXML@@ABUTFileName@@I@Z
-// FUNCTION: SHH 0x103f2b20 ??$XML_DeserializeDelegate@UTMeshAttachmentInfo@@@TXMLDataLoader@@SA_NPBDAAUTMeshAttachmentInfo@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-// FUNCTION: SHH 0x103f4590 ??4TLinkedMeshMapEntry@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103fb620 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103fb660 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103fb6e0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103fb720 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
-// FUNCTION: SHH 0x103d91e0 ??0TAIPath@@QAE@XZ
-// FUNCTION: SHH 0x103d9280 ??1TAIPath@@QAE@XZ
-// FUNCTION: SHH 0x103d8e90 ??0TInteractiveStateBounds@@QAE@XZ
+
+
+
 void IInteractiveMesh::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x103c6a20
 {
 	IObject::Serialize(aArchive);
@@ -14430,7 +12430,8 @@ void IInteractiveMesh::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x103c6a20
 	if (pCounter)
 		ScriptBind(pCounter);
 }
-// FUNCTION: SHH 0x103f5780 ??1TLinkedMeshMapEntry@@QAE@XZ
+
+
 void IInteractiveMeshTrigger::ScriptBind() // FUNCTION: SHH 0x103c6a60
 {
 	if (m_pIMS)
@@ -14465,3 +12466,2785 @@ void IInteractiveMeshTrigger::ScriptBind() // FUNCTION: SHH 0x103c6a60
 		}
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "../../GScriptCore/Scripting.h"
+#include "../AIPathFinder.h"
+#include "../../GMesh/GMAnimMeshAHO.h"
+#include "Slayer\standard\StdBitField.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+inline TInstRenderData3DText::TInstRenderData3DText(const char* strText, const TVector2& vOffset) // FUNCTION: SHH 0x103d80d0
+	: TInstRenderData(RENDER_DEFAULT), m_strText(strText), m_vPosition(0.0f, 0.0f, 0.0f), m_vOffset(vOffset)
+{
+}
+
+
+
+
+
+
+
+#include "XMLDataLoader.hpp"
+
+// FUNCTION: SHH 0x103d9560 ?Contains@?$TArray@UTIDString@@@@QBE_NABUTIDString@@@Z
+// FUNCTION: SHH 0x103d9cd0 ??0?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAE@XZ
+// FUNCTION: SHH 0x103d9d50 ??1?$TArray@U?$IInstancePtr@UIPickup@@@@@@UAE@XZ
+// FUNCTION: SHH 0x103d9e80 ?Clear@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXXZ
+// FUNCTION: SHH 0x103d9f40 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIPickup@@@@@@UAEXXZ
+// FUNCTION: SHH 0x103d9f80 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIPickup@@@@@@UAEXXZ
+// FUNCTION: SHH 0x103da080 ?Remove@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAE_NH@Z
+// FUNCTION: SHH 0x103dd340 ??1?$TSList@H@@QAE@XZ
+// FUNCTION: SHH 0x103dd360 ?Clear@?$TSList@H@@QAEXXZ
+// FUNCTION: SHH 0x103dd4e0 ?PushBack@?$TSList@H@@QAEXABH@Z
+// FUNCTION: SHH 0x103ddec0 ??1?$TArray@PAUTInteractiveRequirements@@@@UAE@XZ
+// FUNCTION: SHH 0x103ddfb0 ?Clear@?$TArray@PAUTInteractiveRequirements@@@@QAEXXZ
+// FUNCTION: SHH 0x103de030 ?OnHeapSwitch@?$TArray@PAUTInteractiveRequirements@@@@UAEXXZ
+// FUNCTION: SHH 0x103de070 ?OnHeapReset@?$TArray@PAUTInteractiveRequirements@@@@UAEXXZ
+// FUNCTION: SHH 0x103de130 ?Add@?$TArray@PAUTInteractiveRequirements@@@@QAEHABQAUTInteractiveRequirements@@@Z
+// FUNCTION: SHH 0x103de290 ?Remove@?$TArray@PAUTInteractiveRequirements@@@@QAE_NH@Z
+// FUNCTION: SHH 0x103df970 ?Contains@?$TArray@PAUIPickup@@@@QBE_NABQAUIPickup@@@Z
+// FUNCTION: SHH 0x103e5550 ??$rtti_cast@UTInstRenderDataMesh@@@@YAPAUTInstRenderDataMesh@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x103e5940 ??_G?$TArray@U?$IInstancePtr@UIPickup@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5e80 ??_G?$TArray@PAUTInteractiveRequirements@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e6100 ?At@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEAAUTAttachment@TMeshAttachmentInfo@@H@Z
+// FUNCTION: SHH 0x103e61f0 ?At@?$TArray@UTOverlapData@@@@QBEABUTOverlapData@@H@Z
+// FUNCTION: SHH 0x103e6ee0 ?At@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEAAU?$IInstancePtr@UIPickup@@@@H@Z
+// FUNCTION: SHH 0x103e6fd0 ?Erase@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXPAU?$IInstancePtr@UIPickup@@@@0@Z
+// FUNCTION: SHH 0x103e9530 ?At@?$TArray@PAUTInteractiveRequirements@@@@QAEAAPAUTInteractiveRequirements@@H@Z
+// FUNCTION: SHH 0x103e9620 ?Erase@?$TArray@PAUTInteractiveRequirements@@@@QAEXPAPAUTInteractiveRequirements@@0@Z
+// FUNCTION: SHH 0x103e9700 ?Expand@?$TArray@PAUTInteractiveRequirements@@@@AAEXH@Z
+// FUNCTION: SHH 0x103e97a0 ?MoveToNewBuffer@?$TArray@PAUTInteractiveRequirements@@@@AAEXXZ
+// FUNCTION: SHH 0x103fe430 ?SetAllocLength@?$TArray@PAUTInteractiveRequirements@@@@QAEXH@Z
+// FUNCTION: SHH 0x103fe5e0 ?Allocate@?$TArray@PAUTInteractiveRequirements@@@@CAPAPAUTInteractiveRequirements@@H@Z
+// FUNCTION: SHH 0x10404470 ??0?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10404540 ?Reset@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXXZ
+// FUNCTION: SHH 0x10404690 ?Add@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEHABUTAttachment@TMeshAttachmentInfo@@@Z
+// FUNCTION: SHH 0x104048d0 ?Erase@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXPAUTAttachment@TMeshAttachmentInfo@@0@Z
+// FUNCTION: SHH 0x10404a20 ?Reset@?$TArray@UTTypeInfoPrim@@@@QAEXXZ
+// FUNCTION: SHH 0x10404de0 ??0?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10404eb0 ?Reset@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXXZ
+// FUNCTION: SHH 0x104051d0 ??1?$IInstancePtr@UIPickup@@@@QAE@XZ
+// FUNCTION: SHH 0x1040fb90 ?Expand@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@AAEXH@Z
+// FUNCTION: SHH 0x1040fc30 ?MoveToNewBuffer@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@AAEXXZ
+// FUNCTION: SHH 0x1040fcb0 ??$Add@PBUTAttachment@TMeshAttachmentInfo@@@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXPBUTAttachment@TMeshAttachmentInfo@@0@Z
+// FUNCTION: SHH 0x1040ffd0 ?Expand@?$TArray@U?$IInstancePtr@UIPickup@@@@@@AAEXH@Z
+// FUNCTION: SHH 0x10410150 ??$Add@PBU?$IInstancePtr@UIPickup@@@@@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXPBU?$IInstancePtr@UIPickup@@@@0@Z
+// FUNCTION: SHH 0x104153a0 ?Allocate@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@CAPAUTAttachment@TMeshAttachmentInfo@@H@Z
+// FUNCTION: SHH 0x104159f0 ?Allocate@?$TArray@U?$IInstancePtr@UIPickup@@@@@@CAPAU?$IInstancePtr@UIPickup@@@@H@Z
+// FUNCTION: SHH 0x103df6c0 ??1?$IInstancePtr@UIInteractiveMeshTrigger@@@@QAE@XZ
+// FUNCTION: SHH 0x103df960 ??1?$IInstancePtr@UIInteractiveMesh@@@@QAE@XZ
+// FUNCTION: SHH 0x103da0f0 ??0?$TArray@UTInteractiveRequiredItem@@@@QAE@XZ
+// FUNCTION: SHH 0x103da170 ??1?$TArray@UTInteractiveRequiredItem@@@@UAE@XZ
+// FUNCTION: SHH 0x103da270 ?OnHeapSwitch@?$TArray@UTInteractiveRequiredItem@@@@UAEXXZ
+// FUNCTION: SHH 0x103da2b0 ?OnHeapReset@?$TArray@UTInteractiveRequiredItem@@@@UAEXXZ
+// FUNCTION: SHH 0x103da380 ?Remove@?$TArray@UTInteractiveRequiredItem@@@@QAE_NH@Z
+// FUNCTION: SHH 0x103da3f0 ??0?$TArray@UTInteractiveItem@@@@QAE@XZ
+// FUNCTION: SHH 0x103da470 ??1?$TArray@UTInteractiveItem@@@@UAE@XZ
+// FUNCTION: SHH 0x103da570 ?Clear@?$TArray@UTInteractiveItem@@@@QAEXXZ
+// FUNCTION: SHH 0x103da610 ?OnHeapSwitch@?$TArray@UTInteractiveItem@@@@UAEXXZ
+// FUNCTION: SHH 0x103da650 ?OnHeapReset@?$TArray@UTInteractiveItem@@@@UAEXXZ
+// FUNCTION: SHH 0x103da720 ??0?$TArray@UTInteractiveSound@@@@QAE@XZ
+// FUNCTION: SHH 0x103da7a0 ??1?$TArray@UTInteractiveSound@@@@UAE@XZ
+// FUNCTION: SHH 0x103da8c0 ?OnHeapSwitch@?$TArray@UTInteractiveSound@@@@UAEXXZ
+// FUNCTION: SHH 0x103da900 ?OnHeapReset@?$TArray@UTInteractiveSound@@@@UAEXXZ
+// FUNCTION: SHH 0x103da9f0 ??0?$TArray@UTInteractiveFX@@@@QAE@XZ
+// FUNCTION: SHH 0x103daa70 ??1?$TArray@UTInteractiveFX@@@@UAE@XZ
+// FUNCTION: SHH 0x103dab90 ?OnHeapSwitch@?$TArray@UTInteractiveFX@@@@UAEXXZ
+// FUNCTION: SHH 0x103dabd0 ?OnHeapReset@?$TArray@UTInteractiveFX@@@@UAEXXZ
+// FUNCTION: SHH 0x103dacc0 ??0?$TArray@UTInteractiveChunk@@@@QAE@XZ
+// FUNCTION: SHH 0x103dad40 ??1?$TArray@UTInteractiveChunk@@@@UAE@XZ
+// FUNCTION: SHH 0x103dae40 ?OnHeapSwitch@?$TArray@UTInteractiveChunk@@@@UAEXXZ
+// FUNCTION: SHH 0x103dae80 ?OnHeapReset@?$TArray@UTInteractiveChunk@@@@UAEXXZ
+// FUNCTION: SHH 0x103daf50 ??0?$TArray@UTInteractiveMeshModify@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x103db020 ??0?$TArray@UTInteractiveMeshModify@@@@QAE@XZ
+// FUNCTION: SHH 0x103db0a0 ??1?$TArray@UTInteractiveMeshModify@@@@UAE@XZ
+// FUNCTION: SHH 0x103db1c0 ??4?$TArray@UTInteractiveMeshModify@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103db2d0 ?OnHeapSwitch@?$TArray@UTInteractiveMeshModify@@@@UAEXXZ
+// FUNCTION: SHH 0x103db310 ?OnHeapReset@?$TArray@UTInteractiveMeshModify@@@@UAEXXZ
+// FUNCTION: SHH 0x103db400 ??0?$TArray@UTInteractiveLinkedMesh@@@@QAE@XZ
+// FUNCTION: SHH 0x103db480 ??1?$TArray@UTInteractiveLinkedMesh@@@@UAE@XZ
+// FUNCTION: SHH 0x103db580 ?OnHeapSwitch@?$TArray@UTInteractiveLinkedMesh@@@@UAEXXZ
+// FUNCTION: SHH 0x103db5c0 ?OnHeapReset@?$TArray@UTInteractiveLinkedMesh@@@@UAEXXZ
+// FUNCTION: SHH 0x103db690 ??0?$TArray@UTInteractiveScriptOverride@@@@QAE@XZ
+// FUNCTION: SHH 0x103db710 ??1?$TArray@UTInteractiveScriptOverride@@@@UAE@XZ
+// FUNCTION: SHH 0x103db810 ?OnHeapSwitch@?$TArray@UTInteractiveScriptOverride@@@@UAEXXZ
+// FUNCTION: SHH 0x103db850 ?OnHeapReset@?$TArray@UTInteractiveScriptOverride@@@@UAEXXZ
+// FUNCTION: SHH 0x103db920 ??0?$TArray@UTInteractiveSnapLinkedMesh@@@@QAE@XZ
+// FUNCTION: SHH 0x103db9a0 ??1?$TArray@UTInteractiveSnapLinkedMesh@@@@UAE@XZ
+// FUNCTION: SHH 0x103dbaa0 ?OnHeapSwitch@?$TArray@UTInteractiveSnapLinkedMesh@@@@UAEXXZ
+// FUNCTION: SHH 0x103dbae0 ?OnHeapReset@?$TArray@UTInteractiveSnapLinkedMesh@@@@UAEXXZ
+// FUNCTION: SHH 0x103dbbb0 ??0?$TArray@UTInteractiveAttachment@@@@QAE@XZ
+// FUNCTION: SHH 0x103dbc30 ??1?$TArray@UTInteractiveAttachment@@@@UAE@XZ
+// FUNCTION: SHH 0x103dbd30 ?OnHeapSwitch@?$TArray@UTInteractiveAttachment@@@@UAEXXZ
+// FUNCTION: SHH 0x103dbd70 ?OnHeapReset@?$TArray@UTInteractiveAttachment@@@@UAEXXZ
+// FUNCTION: SHH 0x103dbe40 ??0?$TArray@UTInteractiveChangeState@@@@QAE@XZ
+// FUNCTION: SHH 0x103dbec0 ??1?$TArray@UTInteractiveChangeState@@@@UAE@XZ
+// FUNCTION: SHH 0x103dbfc0 ?OnHeapSwitch@?$TArray@UTInteractiveChangeState@@@@UAEXXZ
+// FUNCTION: SHH 0x103dc000 ?OnHeapReset@?$TArray@UTInteractiveChangeState@@@@UAEXXZ
+// FUNCTION: SHH 0x103dc0d0 ??0?$TArray@UTInteractiveMeshState@@@@QAE@XZ
+// FUNCTION: SHH 0x103dc150 ??1?$TArray@UTInteractiveMeshState@@@@UAE@XZ
+// FUNCTION: SHH 0x103dc250 ?OnHeapSwitch@?$TArray@UTInteractiveMeshState@@@@UAEXXZ
+// FUNCTION: SHH 0x103dc290 ?OnHeapReset@?$TArray@UTInteractiveMeshState@@@@UAEXXZ
+// FUNCTION: SHH 0x103dc360 ??0?$TArray@UTInteractiveMeshAnimation@@@@QAE@XZ
+// FUNCTION: SHH 0x103dc3e0 ??1?$TArray@UTInteractiveMeshAnimation@@@@UAE@XZ
+// FUNCTION: SHH 0x103dc500 ?OnHeapSwitch@?$TArray@UTInteractiveMeshAnimation@@@@UAEXXZ
+// FUNCTION: SHH 0x103dc540 ?OnHeapReset@?$TArray@UTInteractiveMeshAnimation@@@@UAEXXZ
+// FUNCTION: SHH 0x103dc630 ??0?$TArray@UTInteractiveScriptBind@@@@QAE@XZ
+// FUNCTION: SHH 0x103dc6b0 ??1?$TArray@UTInteractiveScriptBind@@@@UAE@XZ
+// FUNCTION: SHH 0x103dc7b0 ?OnHeapSwitch@?$TArray@UTInteractiveScriptBind@@@@UAEXXZ
+// FUNCTION: SHH 0x103dc7f0 ?OnHeapReset@?$TArray@UTInteractiveScriptBind@@@@UAEXXZ
+// FUNCTION: SHH 0x103dc8c0 ??0?$TArray@UTInteractiveMeshProfile@@@@QAE@XZ
+// FUNCTION: SHH 0x103dc940 ??1?$TArray@UTInteractiveMeshProfile@@@@UAE@XZ
+// FUNCTION: SHH 0x103dca40 ?OnHeapSwitch@?$TArray@UTInteractiveMeshProfile@@@@UAEXXZ
+// FUNCTION: SHH 0x103dca80 ?OnHeapReset@?$TArray@UTInteractiveMeshProfile@@@@UAEXXZ
+// FUNCTION: SHH 0x103dcb50 ??0?$TArray@UTInteractiveMeshMount@@@@QAE@XZ
+// FUNCTION: SHH 0x103dcbd0 ??1?$TArray@UTInteractiveMeshMount@@@@UAE@XZ
+// FUNCTION: SHH 0x103dccf0 ?OnHeapSwitch@?$TArray@UTInteractiveMeshMount@@@@UAEXXZ
+// FUNCTION: SHH 0x103dcd30 ?OnHeapReset@?$TArray@UTInteractiveMeshMount@@@@UAEXXZ
+// FUNCTION: SHH 0x103dce20 ??0?$TArray@UTInteractiveMeshType@@@@QAE@XZ
+// FUNCTION: SHH 0x103dcea0 ??1?$TArray@UTInteractiveMeshType@@@@UAE@XZ
+// FUNCTION: SHH 0x103dcfa0 ?OnHeapSwitch@?$TArray@UTInteractiveMeshType@@@@UAEXXZ
+// FUNCTION: SHH 0x103dcfe0 ?OnHeapReset@?$TArray@UTInteractiveMeshType@@@@UAEXXZ
+// FUNCTION: SHH 0x103dd0b0 ??0?$TArray@UTInteractiveMeshGroup@@@@QAE@XZ
+// FUNCTION: SHH 0x103dd130 ??1?$TArray@UTInteractiveMeshGroup@@@@UAE@XZ
+// FUNCTION: SHH 0x103dd230 ?OnHeapSwitch@?$TArray@UTInteractiveMeshGroup@@@@UAEXXZ
+// FUNCTION: SHH 0x103dd270 ?OnHeapReset@?$TArray@UTInteractiveMeshGroup@@@@UAEXXZ
+// FUNCTION: SHH 0x103dd570 ??0?$TArray@UTInteractivePlayState@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x103dd640 ??0?$TArray@UTInteractivePlayState@@@@QAE@XZ
+// FUNCTION: SHH 0x103dd6c0 ??1?$TArray@UTInteractivePlayState@@@@UAE@XZ
+// FUNCTION: SHH 0x103dd7d0 ?Clear@?$TArray@UTInteractivePlayState@@@@QAEXXZ
+// FUNCTION: SHH 0x103dd870 ?OnHeapSwitch@?$TArray@UTInteractivePlayState@@@@UAEXXZ
+// FUNCTION: SHH 0x103dd8b0 ?OnHeapReset@?$TArray@UTInteractivePlayState@@@@UAEXXZ
+// FUNCTION: SHH 0x103dd990 ?Add@?$TArray@UTInteractivePlayState@@@@QAEHABUTInteractivePlayState@@@Z
+// FUNCTION: SHH 0x103ddae0 ??0?$TArray@UTInteractiveMeshBound@@@@QAE@XZ
+// FUNCTION: SHH 0x103ddb60 ??1?$TArray@UTInteractiveMeshBound@@@@UAE@XZ
+// FUNCTION: SHH 0x103ddc90 ?Reset@?$TArray@UTInteractiveMeshBound@@@@QAEXXZ
+// FUNCTION: SHH 0x103ddd80 ?OnHeapSwitch@?$TArray@UTInteractiveMeshBound@@@@UAEXXZ
+// FUNCTION: SHH 0x103dddc0 ?OnHeapReset@?$TArray@UTInteractiveMeshBound@@@@UAEXXZ
+// FUNCTION: SHH 0x103de300 ??1?$TArray@UTInteractiveStateBounds@@@@UAE@XZ
+// FUNCTION: SHH 0x103de400 ?Reset@?$TArray@UTInteractiveStateBounds@@@@QAEXXZ
+// FUNCTION: SHH 0x103de4c0 ?OnHeapSwitch@?$TArray@UTInteractiveStateBounds@@@@UAEXXZ
+// FUNCTION: SHH 0x103de500 ?OnHeapReset@?$TArray@UTInteractiveStateBounds@@@@UAEXXZ
+// FUNCTION: SHH 0x103de6d0 ?OnHeapSwitch@?$TArray@UTInteractiveRequirements@@@@UAEXXZ
+// FUNCTION: SHH 0x103de8e0 ?OnHeapSwitch@?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAEXXZ
+// FUNCTION: SHH 0x103deaf0 ?OnHeapSwitch@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAEXXZ
+// FUNCTION: SHH 0x103ded00 ?OnHeapSwitch@?$TArray@UTLinkedMeshMapEntry@@@@UAEXXZ
+// FUNCTION: SHH 0x103dee80 ??1?$TArray@UTInternalLinkedMesh@@@@UAE@XZ
+// FUNCTION: SHH 0x103def80 ?Clear@?$TArray@UTInternalLinkedMesh@@@@QAEXXZ
+// FUNCTION: SHH 0x103df010 ?OnHeapSwitch@?$TArray@UTInternalLinkedMesh@@@@UAEXXZ
+// FUNCTION: SHH 0x103df050 ?OnHeapReset@?$TArray@UTInternalLinkedMesh@@@@UAEXXZ
+// FUNCTION: SHH 0x103df120 ?Add@?$TArray@UTInternalLinkedMesh@@@@QAEHABUTInternalLinkedMesh@@@Z
+// FUNCTION: SHH 0x103df390 ??1?$TArray@U?$TArray@UTInteractivePlayState@@@@@@UAE@XZ
+// FUNCTION: SHH 0x103df4c0 ?Clear@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@QAEXXZ
+// FUNCTION: SHH 0x103df580 ?OnHeapSwitch@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@UAEXXZ
+// FUNCTION: SHH 0x103df5c0 ?OnHeapReset@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@UAEXXZ
+// FUNCTION: SHH 0x103df6d0 ??0?$TArray@UTInteractiveTriggerList@@@@QAE@XZ
+// FUNCTION: SHH 0x103df850 ?OnHeapSwitch@?$TArray@UTInteractiveTriggerList@@@@UAEXXZ
+// FUNCTION: SHH 0x103e70f0 ?At@?$TArray@UTInteractiveRequiredItem@@@@QAEAAUTInteractiveRequiredItem@@H@Z
+// FUNCTION: SHH 0x103e71f0 ?Erase@?$TArray@UTInteractiveRequiredItem@@@@QAEXPAUTInteractiveRequiredItem@@0@Z
+// FUNCTION: SHH 0x103e72f0 ??$Destroy@PAUTInteractiveRequiredItem@@@opt@@YAXPAUTInteractiveRequiredItem@@0@Z
+// FUNCTION: SHH 0x103e7350 ?At@?$TArray@UTInteractiveItem@@@@QAEAAUTInteractiveItem@@H@Z
+// FUNCTION: SHH 0x103e7440 ??$Destroy@PAUTInteractiveItem@@@opt@@YAXPAUTInteractiveItem@@0@Z
+// FUNCTION: SHH 0x103e74a0 ?At@?$TArray@UTInteractiveSound@@@@QAEAAUTInteractiveSound@@H@Z
+// FUNCTION: SHH 0x103e7590 ?At@?$TArray@UTInteractiveFX@@@@QAEAAUTInteractiveFX@@H@Z
+// FUNCTION: SHH 0x103e7680 ?At@?$TArray@UTInteractiveChunk@@@@QAEAAUTInteractiveChunk@@H@Z
+// FUNCTION: SHH 0x103e7780 ??$Destroy@PAUTInteractiveChunk@@@opt@@YAXPAUTInteractiveChunk@@0@Z
+// FUNCTION: SHH 0x103e77e0 ?Reset@?$TArray@UTInteractiveMeshModify@@@@QAEXXZ
+// FUNCTION: SHH 0x103e78c0 ?At@?$TArray@UTInteractiveMeshModify@@@@QAEAAUTInteractiveMeshModify@@H@Z
+// FUNCTION: SHH 0x103e79b0 ?Add@?$TArray@UTInteractiveMeshModify@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x103e7a40 ?Add@?$TArray@UTInteractiveMeshModify@@@@QAEHABUTInteractiveMeshModify@@@Z
+// FUNCTION: SHH 0x103e7ca0 ?Erase@?$TArray@UTInteractiveMeshModify@@@@QAEXPAUTInteractiveMeshModify@@0@Z
+// FUNCTION: SHH 0x103e7dc0 ?At@?$TArray@UTInteractiveLinkedMesh@@@@QAEAAUTInteractiveLinkedMesh@@H@Z
+// FUNCTION: SHH 0x103e7ec0 ??$Destroy@PAUTInteractiveLinkedMesh@@@opt@@YAXPAUTInteractiveLinkedMesh@@0@Z
+// FUNCTION: SHH 0x103e7f40 ?At@?$TArray@UTInteractiveScriptOverride@@@@QAEAAUTInteractiveScriptOverride@@H@Z
+// FUNCTION: SHH 0x103e8040 ??$Destroy@PAUTInteractiveScriptOverride@@@opt@@YAXPAUTInteractiveScriptOverride@@0@Z
+// FUNCTION: SHH 0x103e80c0 ?At@?$TArray@UTInteractiveSnapLinkedMesh@@@@QAEAAUTInteractiveSnapLinkedMesh@@H@Z
+// FUNCTION: SHH 0x103e81b0 ??$Destroy@PAUTInteractiveSnapLinkedMesh@@@opt@@YAXPAUTInteractiveSnapLinkedMesh@@0@Z
+// FUNCTION: SHH 0x103e8260 ?At@?$TArray@UTInteractiveAttachment@@@@QAEAAUTInteractiveAttachment@@H@Z
+// FUNCTION: SHH 0x103e8350 ??$Destroy@PAUTInteractiveAttachment@@@opt@@YAXPAUTInteractiveAttachment@@0@Z
+// FUNCTION: SHH 0x103e83d0 ?At@?$TArray@UTInteractiveChangeState@@@@QAEAAUTInteractiveChangeState@@H@Z
+// FUNCTION: SHH 0x103e84d0 ??$Destroy@PAUTInteractiveChangeState@@@opt@@YAXPAUTInteractiveChangeState@@0@Z
+// FUNCTION: SHH 0x103e8550 ?At@?$TArray@UTInteractiveMeshState@@@@QAEAAUTInteractiveMeshState@@H@Z
+// FUNCTION: SHH 0x103e8650 ??$Destroy@PAUTInteractiveMeshState@@@opt@@YAXPAUTInteractiveMeshState@@0@Z
+// FUNCTION: SHH 0x103e86d0 ?At@?$TArray@UTInteractiveMeshAnimation@@@@QAEAAUTInteractiveMeshAnimation@@H@Z
+// FUNCTION: SHH 0x103e87c0 ?At@?$TArray@UTInteractiveScriptBind@@@@QAEAAUTInteractiveScriptBind@@H@Z
+// FUNCTION: SHH 0x103e88b0 ??$Destroy@PAUTInteractiveScriptBind@@@opt@@YAXPAUTInteractiveScriptBind@@0@Z
+// FUNCTION: SHH 0x103e8960 ?At@?$TArray@UTInteractiveMeshProfile@@@@QAEAAUTInteractiveMeshProfile@@H@Z
+// FUNCTION: SHH 0x103e8a60 ??$Destroy@PAUTInteractiveMeshProfile@@@opt@@YAXPAUTInteractiveMeshProfile@@0@Z
+// FUNCTION: SHH 0x103e8ae0 ?At@?$TArray@UTInteractiveMeshMount@@@@QAEAAUTInteractiveMeshMount@@H@Z
+// FUNCTION: SHH 0x103e8bd0 ?At@?$TArray@UTInteractiveMeshType@@@@QAEAAUTInteractiveMeshType@@H@Z
+// FUNCTION: SHH 0x103e8cd0 ??$Destroy@PAUTInteractiveMeshType@@@opt@@YAXPAUTInteractiveMeshType@@0@Z
+// FUNCTION: SHH 0x103e8d50 ?At@?$TArray@UTInteractiveMeshGroup@@@@QAEAAUTInteractiveMeshGroup@@H@Z
+// FUNCTION: SHH 0x103e8e50 ??$Destroy@PAUTInteractiveMeshGroup@@@opt@@YAXPAUTInteractiveMeshGroup@@0@Z
+// FUNCTION: SHH 0x103e8ed0 ?At@?$TArray@UTInteractivePlayState@@@@QAEAAUTInteractivePlayState@@H@Z
+// FUNCTION: SHH 0x103e8fc0 ?Add@?$TArray@UTInteractivePlayState@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x103e9050 ?Expand@?$TArray@UTInteractivePlayState@@@@AAEXH@Z
+// FUNCTION: SHH 0x103e90f0 ?MoveToNewBuffer@?$TArray@UTInteractivePlayState@@@@AAEXXZ
+// FUNCTION: SHH 0x103e91d0 ?At@?$TArray@UTInteractiveMeshBound@@@@QAEAAUTInteractiveMeshBound@@H@Z
+// FUNCTION: SHH 0x103e92d0 ?Add@?$TArray@UTInteractiveMeshBound@@@@QAEHABUTInteractiveMeshBound@@@Z
+// FUNCTION: SHH 0x103e9850 ?At@?$TArray@UTInteractiveStateBounds@@@@QAEAAUTInteractiveStateBounds@@H@Z
+// FUNCTION: SHH 0x103e9940 ?Add@?$TArray@UTInteractiveStateBounds@@@@QAEHABUTInteractiveStateBounds@@@Z
+// FUNCTION: SHH 0x103e9ba0 ??$Destroy@PAUTInteractiveStateBounds@@@opt@@YAXPAUTInteractiveStateBounds@@0@Z
+// FUNCTION: SHH 0x103ea340 ?At@?$TArray@UTInternalLinkedMesh@@@@QAEAAUTInternalLinkedMesh@@H@Z
+// FUNCTION: SHH 0x103ea440 ?Expand@?$TArray@UTInternalLinkedMesh@@@@AAEXH@Z
+// FUNCTION: SHH 0x103ea4e0 ?MoveToNewBuffer@?$TArray@UTInternalLinkedMesh@@@@AAEXXZ
+// FUNCTION: SHH 0x103ea560 ??$Destroy@PAUTInternalLinkedMesh@@@opt@@YAXPAUTInternalLinkedMesh@@0@Z
+// FUNCTION: SHH 0x103ea5c0 ?At@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@QAEAAU?$TArray@UTInteractivePlayState@@@@H@Z
+// FUNCTION: SHH 0x103ea6b0 ?Add@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@QAEHABU?$TArray@UTInteractivePlayState@@@@@Z
+// FUNCTION: SHH 0x103ea9c0 ?Add@?$TArray@UTInteractiveMeshEntry@@@@QAEHABUTInteractiveMeshEntry@@@Z
+// FUNCTION: SHH 0x103eab40 ?Add@?$TArray@UTScriptBind@@@@QAEHABUTScriptBind@@@Z
+// FUNCTION: SHH 0x103eae20 ??$XML_ElementList@UTInteractiveSound@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSound@@@@H@Z
+// FUNCTION: SHH 0x103eaff0 ??$XML_ElementList@UTInteractiveSound@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSound@@@@H@Z
+// FUNCTION: SHH 0x103eb150 ??$XML_ElementList@UTInteractiveSound@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSound@@@@H@Z
+// FUNCTION: SHH 0x103eb320 ??$XML_ElementList@UTInteractiveFX@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveFX@@@@H@Z
+// FUNCTION: SHH 0x103eb500 ??$XML_ElementList@UTInteractiveFX@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveFX@@@@H@Z
+// FUNCTION: SHH 0x103eb660 ??$XML_ElementList@UTInteractiveFX@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveFX@@@@H@Z
+// FUNCTION: SHH 0x103eb830 ??$XML_ElementList@UTInteractiveChunk@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChunk@@@@H@Z
+// FUNCTION: SHH 0x103eba80 ??$XML_ElementList@UTInteractiveChunk@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChunk@@@@H@Z
+// FUNCTION: SHH 0x103ebc10 ??$XML_ElementList@UTInteractiveChunk@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChunk@@@@H@Z
+// FUNCTION: SHH 0x103ebde0 ??$XML_ElementList@UTInteractiveMeshModify@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshModify@@@@H@Z
+// FUNCTION: SHH 0x103ebfd0 ??$XML_ElementList@UTInteractiveMeshModify@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshModify@@@@H@Z
+// FUNCTION: SHH 0x103ec130 ??$XML_ElementList@UTInteractiveMeshModify@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshModify@@@@H@Z
+// FUNCTION: SHH 0x103ec300 ??$XML_ElementList@UTInteractiveLinkedMesh@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveLinkedMesh@@@@H@Z
+// FUNCTION: SHH 0x103ec4d0 ??$XML_ElementList@UTInteractiveLinkedMesh@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveLinkedMesh@@@@H@Z
+// FUNCTION: SHH 0x103ec630 ??$XML_ElementList@UTInteractiveLinkedMesh@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveLinkedMesh@@@@H@Z
+// FUNCTION: SHH 0x103ecd40 ??$XML_ElementList@UTInteractiveScriptOverride@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptOverride@@@@H@Z
+// FUNCTION: SHH 0x103ecf10 ??$XML_ElementList@UTInteractiveScriptOverride@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptOverride@@@@H@Z
+// FUNCTION: SHH 0x103ed070 ??$XML_ElementList@UTInteractiveScriptOverride@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptOverride@@@@H@Z
+// FUNCTION: SHH 0x103ed510 ??$XML_ElementList@UTInteractiveSnapLinkedMesh@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSnapLinkedMesh@@@@H@Z
+// FUNCTION: SHH 0x103ed6d0 ??$XML_ElementList@UTInteractiveSnapLinkedMesh@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSnapLinkedMesh@@@@H@Z
+// FUNCTION: SHH 0x103ed800 ??$XML_ElementList@UTInteractiveSnapLinkedMesh@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveSnapLinkedMesh@@@@H@Z
+// FUNCTION: SHH 0x103ed9d0 ??$XML_ElementList@UTInteractiveAttachment@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveAttachment@@@@H@Z
+// FUNCTION: SHH 0x103edc20 ??$XML_ElementList@UTInteractiveAttachment@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveAttachment@@@@H@Z
+// FUNCTION: SHH 0x103eddb0 ??$XML_ElementList@UTInteractiveAttachment@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveAttachment@@@@H@Z
+// FUNCTION: SHH 0x103edf80 ??$XML_ElementList@UTInteractiveChangeState@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChangeState@@@@H@Z
+// FUNCTION: SHH 0x103ee150 ??$XML_ElementList@UTInteractiveChangeState@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChangeState@@@@H@Z
+// FUNCTION: SHH 0x103ee2b0 ??$XML_ElementList@UTInteractiveChangeState@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveChangeState@@@@H@Z
+// FUNCTION: SHH 0x103ee480 ??$XML_ElementList@UTInteractiveMeshState@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshState@@@@H@Z
+// FUNCTION: SHH 0x103ee650 ??$XML_ElementList@UTInteractiveMeshState@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshState@@@@H@Z
+// FUNCTION: SHH 0x103ee7b0 ??$XML_ElementList@UTInteractiveMeshState@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshState@@@@H@Z
+// FUNCTION: SHH 0x103ee980 ??$XML_ElementList@UTInteractiveMeshAnimation@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshAnimation@@@@H@Z
+// FUNCTION: SHH 0x103eeb70 ??$XML_ElementList@UTInteractiveMeshAnimation@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshAnimation@@@@H@Z
+// FUNCTION: SHH 0x103eecd0 ??$XML_ElementList@UTInteractiveMeshAnimation@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshAnimation@@@@H@Z
+// FUNCTION: SHH 0x103eeea0 ??$XML_ElementList@UTInteractiveScriptBind@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptBind@@@@H@Z
+// FUNCTION: SHH 0x103ef060 ??$XML_ElementList@UTInteractiveScriptBind@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptBind@@@@H@Z
+// FUNCTION: SHH 0x103ef1c0 ??$XML_ElementList@UTInteractiveScriptBind@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveScriptBind@@@@H@Z
+// FUNCTION: SHH 0x103ef390 ??$XML_ElementList@UTInteractiveMeshProfile@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshProfile@@@@H@Z
+// FUNCTION: SHH 0x103ef560 ??$XML_ElementList@UTInteractiveMeshProfile@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshProfile@@@@H@Z
+// FUNCTION: SHH 0x103ef6c0 ??$XML_ElementList@UTInteractiveMeshProfile@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshProfile@@@@H@Z
+// FUNCTION: SHH 0x103ef890 ??$XML_ElementList@UTInteractiveMeshMount@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshMount@@@@H@Z
+// FUNCTION: SHH 0x103efb10 ??$XML_ElementList@UTInteractiveMeshMount@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshMount@@@@H@Z
+// FUNCTION: SHH 0x103efcd0 ??$XML_ElementList@UTInteractiveMeshMount@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshMount@@@@H@Z
+// FUNCTION: SHH 0x103efea0 ??$XML_ElementList@UTInteractiveMeshType@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshType@@@@H@Z
+// FUNCTION: SHH 0x103f00f0 ??$XML_ElementList@UTInteractiveMeshType@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshType@@@@H@Z
+// FUNCTION: SHH 0x103f0280 ??$XML_ElementList@UTInteractiveMeshType@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshType@@@@H@Z
+// FUNCTION: SHH 0x103f0450 ??$XML_ElementList@UTInteractiveMeshGroup@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshGroup@@@@H@Z
+// FUNCTION: SHH 0x103f0620 ??$XML_ElementList@UTInteractiveMeshGroup@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshGroup@@@@H@Z
+// FUNCTION: SHH 0x103f0780 ??$XML_ElementList@UTInteractiveMeshGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveMeshGroup@@@@H@Z
+// FUNCTION: SHH 0x103f1f80 ??$XML_ElementList@UTInteractiveRequiredItem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveRequiredItem@@@@H@Z
+// FUNCTION: SHH 0x103f2150 ??$XML_ElementList@UTInteractiveRequiredItem@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveRequiredItem@@@@H@Z
+// FUNCTION: SHH 0x103f22b0 ??$XML_ElementList@UTInteractiveRequiredItem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveRequiredItem@@@@H@Z
+// FUNCTION: SHH 0x103f2480 ??$XML_ElementList@UTInteractiveItem@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveItem@@@@H@Z
+// FUNCTION: SHH 0x103f2650 ??$XML_ElementList@UTInteractiveItem@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveItem@@@@H@Z
+// FUNCTION: SHH 0x103f27b0 ??$XML_ElementList@UTInteractiveItem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTInteractiveItem@@@@H@Z
+// FUNCTION: SHH 0x103f5720 ??1?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UAE@XZ
+// FUNCTION: SHH 0x103f5740 ??1?$TProperty_GroupList@UTInteractiveItem@@@@UAE@XZ
+// FUNCTION: SHH 0x103f5760 ??1?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UAE@XZ
+// FUNCTION: SHH 0x103f57e0 ??1?$TProperty_GroupList@UTInteractiveRequirements@@@@UAE@XZ
+// FUNCTION: SHH 0x103f5910 ??1?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UAE@XZ
+// FUNCTION: SHH 0x103f59e0 ??1?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UAE@XZ
+// FUNCTION: SHH 0x103f5ad0 ??1?$TProperty_GroupList@UTInteractiveTriggerList@@@@UAE@XZ
+// FUNCTION: SHH 0x103f5e60 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f5e90 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103f5f10 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f5f40 ?GetTypeName@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UAEPBDXZ
+// FUNCTION: SHH 0x103f5f60 ?NewProperty@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f6040 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBEPAXQAXF@Z
+// FUNCTION: SHH 0x103f6070 ?GetValue@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UBEPAUTInteractiveRequiredItem@@QAXF@Z
+// FUNCTION: SHH 0x103f6110 ?SetValue@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UAEXPAXABQAUTInteractiveRequiredItem@@F@Z
+// FUNCTION: SHH 0x103f6240 ?SerializeList@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x103f63a0 ?SerializeItem@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f6400 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveRequiredItem@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x103f6440 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f64f0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x103f65e0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+// FUNCTION: SHH 0x103f6620 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+// FUNCTION: SHH 0x103f6660 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+// FUNCTION: SHH 0x103f66c0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f6740 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+// FUNCTION: SHH 0x103f67f0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveRequiredItem@@@@QAX@Z
+// FUNCTION: SHH 0x103f6850 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveRequiredItem@@QAXF@Z
+// FUNCTION: SHH 0x103f6910 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UTInteractiveRequiredItem@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x103f6990 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveItem@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f69c0 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveItem@@@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103f6a40 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveItem@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f6a70 ?GetTypeName@?$TProperty_GroupList@UTInteractiveItem@@@@UAEPBDXZ
+// FUNCTION: SHH 0x103f6a90 ?NewProperty@?$TProperty_GroupList@UTInteractiveItem@@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f6b70 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveItem@@@@UBEPAXQAXF@Z
+// FUNCTION: SHH 0x103f6ba0 ?GetValue@?$TProperty_GroupList@UTInteractiveItem@@@@UBEPAUTInteractiveItem@@QAXF@Z
+// FUNCTION: SHH 0x103f6c40 ?SetValue@?$TProperty_GroupList@UTInteractiveItem@@@@UAEXPAXABQAUTInteractiveItem@@F@Z
+// FUNCTION: SHH 0x103f6d70 ?SerializeList@?$TProperty_GroupList@UTInteractiveItem@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x103f6ed0 ?SerializeItem@?$TProperty_GroupList@UTInteractiveItem@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f6f30 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveItem@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x103f6f70 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f7020 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x103f7110 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+// FUNCTION: SHH 0x103f7150 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+// FUNCTION: SHH 0x103f7190 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+// FUNCTION: SHH 0x103f71f0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f7270 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+// FUNCTION: SHH 0x103f7320 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveItem@@@@QAX@Z
+// FUNCTION: SHH 0x103f7380 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveItem@@QAXF@Z
+// FUNCTION: SHH 0x103f7440 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x103f74c0 ?GetTypeInfo@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f74f0 ?IsTypeOf@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103f7570 ?GetParentTypeInfo@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f75a0 ?GetTypeName@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UAEPBDXZ
+// FUNCTION: SHH 0x103f75c0 ?NewProperty@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f76a0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBEPAXQAXF@Z
+// FUNCTION: SHH 0x103f76d0 ?GetValue@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UBEPAUTLinkedMeshMapEntry@@QAXF@Z
+// FUNCTION: SHH 0x103f79b0 ?SerializeItem@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f7a10 ?ConstrainItem@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x103f7a50 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f7bd0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+// FUNCTION: SHH 0x103f7c10 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+// FUNCTION: SHH 0x103f7c50 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+// FUNCTION: SHH 0x103f7cb0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f7d30 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+// FUNCTION: SHH 0x103f7de0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTLinkedMeshMapEntry@@@@QAX@Z
+// FUNCTION: SHH 0x103f7e40 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTLinkedMeshMapEntry@@QAXF@Z
+// FUNCTION: SHH 0x103f7f00 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x103f7f80 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f7fb0 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103f8030 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f8060 ?GetTypeName@?$TProperty_GroupList@UTInteractiveRequirements@@@@UAEPBDXZ
+// FUNCTION: SHH 0x103f8080 ?NewProperty@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f8160 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBEPAXQAXF@Z
+// FUNCTION: SHH 0x103f8190 ?GetValue@?$TProperty_GroupList@UTInteractiveRequirements@@@@UBEPAUTInteractiveRequirements@@QAXF@Z
+// FUNCTION: SHH 0x103f84c0 ?SerializeItem@?$TProperty_GroupList@UTInteractiveRequirements@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f8520 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveRequirements@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x103f8560 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f8700 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+// FUNCTION: SHH 0x103f8740 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+// FUNCTION: SHH 0x103f8780 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+// FUNCTION: SHH 0x103f87e0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f8860 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+// FUNCTION: SHH 0x103f8910 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveRequirements@@@@QAX@Z
+// FUNCTION: SHH 0x103f8970 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveRequirements@@QAXF@Z
+// FUNCTION: SHH 0x103f8a30 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x103f8ab0 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f8ae0 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103f8b60 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f8b90 ?GetTypeName@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UAEPBDXZ
+// FUNCTION: SHH 0x103f8bb0 ?NewProperty@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f8c90 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBEPAXQAXF@Z
+// FUNCTION: SHH 0x103f8cc0 ?GetValue@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UBEPAUTInteractiveAttachmentOverrideBound@@QAXF@Z
+// FUNCTION: SHH 0x103f9030 ?SerializeItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f9090 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x103f90d0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f9280 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+// FUNCTION: SHH 0x103f92c0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+// FUNCTION: SHH 0x103f9300 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+// FUNCTION: SHH 0x103f9360 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f93e0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+// FUNCTION: SHH 0x103f9490 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAX@Z
+// FUNCTION: SHH 0x103f94f0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveAttachmentOverrideBound@@QAXF@Z
+// FUNCTION: SHH 0x103f95b0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x103f9630 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f9660 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103f96e0 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103f9710 ?GetTypeName@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UAEPBDXZ
+// FUNCTION: SHH 0x103f9730 ?NewProperty@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f9810 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBEPAXQAXF@Z
+// FUNCTION: SHH 0x103f9840 ?GetValue@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UBEPAUTInteractiveAttachmentOverrideFeedback@@QAXF@Z
+// FUNCTION: SHH 0x103f9b70 ?SerializeItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f9bd0 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x103f9c10 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103f9db0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+// FUNCTION: SHH 0x103f9df0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+// FUNCTION: SHH 0x103f9e30 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+// FUNCTION: SHH 0x103f9e90 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103f9f10 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+// FUNCTION: SHH 0x103f9fc0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAX@Z
+// FUNCTION: SHH 0x103fa020 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveAttachmentOverrideFeedback@@QAXF@Z
+// FUNCTION: SHH 0x103fa0e0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x103fa160 ?GetTypeInfo@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103fa190 ?IsTypeOf@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103fa210 ?GetParentTypeInfo@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103fa240 ?GetTypeName@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UAEPBDXZ
+// FUNCTION: SHH 0x103fa260 ?NewProperty@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103fa340 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBEPAXQAXF@Z
+// FUNCTION: SHH 0x103fa370 ?GetValue@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UBEPAUTInteractiveTriggerList@@QAXF@Z
+// FUNCTION: SHH 0x103fa680 ?SerializeItem@?$TProperty_GroupList@UTInteractiveTriggerList@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103fa6e0 ?ConstrainItem@?$TProperty_GroupList@UTInteractiveTriggerList@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x103fa720 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103fa8b0 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+// FUNCTION: SHH 0x103fa8f0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+// FUNCTION: SHH 0x103fa930 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+// FUNCTION: SHH 0x103fa990 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103faa10 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+// FUNCTION: SHH 0x103faac0 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTInteractiveTriggerList@@@@QAX@Z
+// FUNCTION: SHH 0x103fab20 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTInteractiveTriggerList@@QAXF@Z
+// FUNCTION: SHH 0x103fabe0 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x103fb840 ??4?$TArray@UTTypeInfoPrim@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103fbdb0 ??4?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103fbe90 ??4?$TArray@UTInteractiveRequiredItem@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103fbfa0 ?SetLength@?$TArray@UTInteractiveRequiredItem@@@@QAEXHABUTInteractiveRequiredItem@@@Z
+// FUNCTION: SHH 0x103fc0f0 ?Add@?$TArray@UTInteractiveRequiredItem@@@@QAEHABUTInteractiveRequiredItem@@@Z
+// FUNCTION: SHH 0x103fc360 ??4?$TArray@UTInteractiveItem@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103fc470 ?SetLength@?$TArray@UTInteractiveItem@@@@QAEXHABUTInteractiveItem@@@Z
+// FUNCTION: SHH 0x103fc5b0 ?Add@?$TArray@UTInteractiveItem@@@@QAEHABUTInteractiveItem@@@Z
+// FUNCTION: SHH 0x103fc810 ?Remove@?$TArray@UTInteractiveItem@@@@QAE_NH@Z
+// FUNCTION: SHH 0x103fc880 ?SetLength@?$TArray@UTInteractiveSound@@@@QAEXHABUTInteractiveSound@@@Z
+// FUNCTION: SHH 0x103fc9c0 ?SetLength@?$TArray@UTInteractiveFX@@@@QAEXHABUTInteractiveFX@@@Z
+// FUNCTION: SHH 0x103fcc50 ?SetLength@?$TArray@UTInteractiveMeshModify@@@@QAEXHABUTInteractiveMeshModify@@@Z
+// FUNCTION: SHH 0x103fcd90 ?Expand@?$TArray@UTInteractiveMeshModify@@@@AAEXH@Z
+// FUNCTION: SHH 0x103fce30 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshModify@@@@AAEXXZ
+// FUNCTION: SHH 0x103fceb0 ??$Add@PBUTInteractiveMeshModify@@@?$TArray@UTInteractiveMeshModify@@@@QAEXPBUTInteractiveMeshModify@@0@Z
+// FUNCTION: SHH 0x103fcef0 ?SetLength@?$TArray@UTInteractiveLinkedMesh@@@@QAEXHABUTInteractiveLinkedMesh@@@Z
+// FUNCTION: SHH 0x103fd040 ?SetLength@?$TArray@UTInteractiveScriptOverride@@@@QAEXHABUTInteractiveScriptOverride@@@Z
+// FUNCTION: SHH 0x103fd190 ?SetLength@?$TArray@UTInteractiveSnapLinkedMesh@@@@QAEXHABUTInteractiveSnapLinkedMesh@@@Z
+// FUNCTION: SHH 0x103fd450 ?SetLength@?$TArray@UTInteractiveChangeState@@@@QAEXHABUTInteractiveChangeState@@@Z
+// FUNCTION: SHH 0x103fd5a0 ?SetLength@?$TArray@UTInteractiveMeshState@@@@QAEXHABUTInteractiveMeshState@@@Z
+// FUNCTION: SHH 0x103fd6f0 ?SetLength@?$TArray@UTInteractiveMeshAnimation@@@@QAEXHABUTInteractiveMeshAnimation@@@Z
+// FUNCTION: SHH 0x103fd830 ?SetLength@?$TArray@UTInteractiveScriptBind@@@@QAEXHABUTInteractiveScriptBind@@@Z
+// FUNCTION: SHH 0x103fd970 ?SetLength@?$TArray@UTInteractiveMeshProfile@@@@QAEXHABUTInteractiveMeshProfile@@@Z
+// FUNCTION: SHH 0x103fdc00 ?SetLength@?$TArray@UTInteractiveMeshType@@@@QAEXHABUTInteractiveMeshType@@@Z
+// FUNCTION: SHH 0x103fdd50 ??4?$TArray@UTInteractiveMeshGroup@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103fde30 ?SetLength@?$TArray@UTInteractiveMeshGroup@@@@QAEXHABUTInteractiveMeshGroup@@@Z
+// FUNCTION: SHH 0x103fdf80 ?SetAllocLength@?$TArray@UTInteractivePlayState@@@@QAEXH@Z
+// FUNCTION: SHH 0x103fe1b0 ?Allocate@?$TArray@UTInteractivePlayState@@@@CAPAUTInteractivePlayState@@H@Z
+// FUNCTION: SHH 0x103fe200 ??$Add@PBUTInteractivePlayState@@@?$TArray@UTInteractivePlayState@@@@QAEXPBUTInteractivePlayState@@0@Z
+// FUNCTION: SHH 0x103fe240 ??0?$TArray@UTInteractiveMeshBound@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x103fe310 ?Expand@?$TArray@UTInteractiveMeshBound@@@@AAEXH@Z
+// FUNCTION: SHH 0x103fe3b0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshBound@@@@AAEXXZ
+// FUNCTION: SHH 0x103fe630 ?Expand@?$TArray@UTInteractiveStateBounds@@@@AAEXH@Z
+// FUNCTION: SHH 0x103fe6d0 ?MoveToNewBuffer@?$TArray@UTInteractiveStateBounds@@@@AAEXXZ
+// FUNCTION: SHH 0x103ff880 ?SetAllocLength@?$TArray@UTInternalLinkedMesh@@@@QAEXH@Z
+// FUNCTION: SHH 0x103ffa40 ?Allocate@?$TArray@UTInternalLinkedMesh@@@@CAPAUTInternalLinkedMesh@@H@Z
+// FUNCTION: SHH 0x103ffb60 ?Expand@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@AAEXH@Z
+// FUNCTION: SHH 0x103ffc00 ?MoveToNewBuffer@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@AAEXXZ
+// FUNCTION: SHH 0x10400070 ?At@?$TArray@UTInteractiveMeshEntry@@@@QAEAAUTInteractiveMeshEntry@@H@Z
+// FUNCTION: SHH 0x10400160 ?Expand@?$TArray@UTInteractiveMeshEntry@@@@AAEXH@Z
+// FUNCTION: SHH 0x10400200 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshEntry@@@@AAEXXZ
+// FUNCTION: SHH 0x104002f0 ?At@?$TArray@UTScriptBind@@@@QAEAAUTScriptBind@@H@Z
+// FUNCTION: SHH 0x104003e0 ?Expand@?$TArray@UTScriptBind@@@@AAEXH@Z
+// FUNCTION: SHH 0x10400480 ?MoveToNewBuffer@?$TArray@UTScriptBind@@@@AAEXXZ
+// FUNCTION: SHH 0x104013c0 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveRequiredItem@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveRequiredItem@@@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10401430 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveItem@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveItem@@@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x104014a0 ??$rtti_cast@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@@@YAPAU?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10401510 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveRequirements@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveRequirements@@@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10401580 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x104015f0 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10401660 ??$rtti_cast@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@@@YAPAU?$TProperty_GroupList@UTInteractiveTriggerList@@@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10404fa0 ?Add@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x104051e0 ??0?$TArray@UTInteractiveRequiredItem@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x104052b0 ?Reset@?$TArray@UTInteractiveRequiredItem@@@@QAEXXZ
+// FUNCTION: SHH 0x10407bf0 ?Erase@?$TArray@UTInteractiveScriptOverride@@@@QAEXPAUTInteractiveScriptOverride@@0@Z
+// FUNCTION: SHH 0x10408650 ?Add@?$TArray@UTInteractiveAttachment@@@@QAEHABUTInteractiveAttachment@@@Z
+// FUNCTION: SHH 0x104088a0 ?Erase@?$TArray@UTInteractiveAttachment@@@@QAEXPAUTInteractiveAttachment@@0@Z
+// FUNCTION: SHH 0x10408990 ?SetAllocLength@?$TArray@UTInteractiveAttachment@@@@QAEXH@Z
+// FUNCTION: SHH 0x10408b00 ?Expand@?$TArray@UTInteractiveAttachment@@@@AAEXH@Z
+// FUNCTION: SHH 0x10408ee0 ?Erase@?$TArray@UTInteractiveChangeState@@@@QAEXPAUTInteractiveChangeState@@0@Z
+// FUNCTION: SHH 0x1040a2b0 ?SetAllocLength@?$TArray@UTInteractiveScriptBind@@@@QAEXH@Z
+// FUNCTION: SHH 0x1040b010 ?SetAllocLength@?$TArray@UTInteractiveMeshMount@@@@QAEXH@Z
+// FUNCTION: SHH 0x1040bf30 ?Expand@?$TArray@UTInteractiveMeshGroup@@@@AAEXH@Z
+// FUNCTION: SHH 0x1040bfd0 ?Erase@?$TArray@UTInteractivePlayState@@@@QAEXPAUTInteractivePlayState@@0@Z
+// FUNCTION: SHH 0x1040c0e0 ?Add@?$TArray@UTInteractiveMeshBound@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x1040c180 ?SetAllocLength@?$TArray@UTInteractiveMeshBound@@@@QAEXH@Z
+// FUNCTION: SHH 0x1040c2f0 ?Allocate@?$TArray@UTInteractiveMeshBound@@@@CAPAUTInteractiveMeshBound@@H@Z
+// FUNCTION: SHH 0x1040c410 ?SetAllocLength@?$TArray@UTInteractiveStateBounds@@@@QAEXH@Z
+// FUNCTION: SHH 0x1040c580 ?Allocate@?$TArray@UTInteractiveStateBounds@@@@CAPAUTInteractiveStateBounds@@H@Z
+// FUNCTION: SHH 0x1040c7c0 ?Expand@?$TArray@UTInteractiveRequirements@@@@AAEXH@Z
+// FUNCTION: SHH 0x1040c9e0 ?Expand@?$TArray@UTInteractiveAttachmentOverrideBound@@@@AAEXH@Z
+// FUNCTION: SHH 0x1040cc00 ?Expand@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@AAEXH@Z
+// FUNCTION: SHH 0x1040cd20 ?Expand@?$TArray@UTLinkedMeshMapEntry@@@@AAEXH@Z
+// FUNCTION: SHH 0x1040ce80 ?Erase@?$TArray@UTInternalLinkedMesh@@@@QAEXPAUTInternalLinkedMesh@@0@Z
+// FUNCTION: SHH 0x1040cf80 ?SetAllocLength@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@QAEXH@Z
+// FUNCTION: SHH 0x1040d0e0 ?Allocate@?$TArray@U?$TArray@UTInteractivePlayState@@@@@@CAPAU?$TArray@UTInteractivePlayState@@@@H@Z
+// FUNCTION: SHH 0x1040d130 ??$UninitializedCopy@PAU?$TArray@UTInteractivePlayState@@@@PAU1@@opt@@YAXPAU?$TArray@UTInteractivePlayState@@@@00@Z
+// FUNCTION: SHH 0x1040d2e0 ?Expand@?$TArray@UTInteractiveTriggerList@@@@AAEXH@Z
+// FUNCTION: SHH 0x1040d400 ?SetAllocLength@?$TArray@UTInteractiveMeshEntry@@@@QAEXH@Z
+// FUNCTION: SHH 0x1040d650 ?Allocate@?$TArray@UTInteractiveMeshEntry@@@@CAPAUTInteractiveMeshEntry@@H@Z
+// FUNCTION: SHH 0x1040d6a0 ?SetAllocLength@?$TArray@UTScriptBind@@@@QAEXH@Z
+// FUNCTION: SHH 0x1040d800 ?Allocate@?$TArray@UTScriptBind@@@@CAPAUTScriptBind@@H@Z
+// FUNCTION: SHH 0x10410190 ?Allocate@?$TArray@UTInteractiveRequiredItem@@@@CAPAUTInteractiveRequiredItem@@H@Z
+// FUNCTION: SHH 0x104101e0 ??$Add@PBUTInteractiveRequiredItem@@@?$TArray@UTInteractiveRequiredItem@@@@QAEXPBUTInteractiveRequiredItem@@0@Z
+// FUNCTION: SHH 0x104102f0 ?Allocate@?$TArray@UTInteractiveItem@@@@CAPAUTInteractiveItem@@H@Z
+// FUNCTION: SHH 0x10410340 ??$Add@PBUTInteractiveItem@@@?$TArray@UTInteractiveItem@@@@QAEXPBUTInteractiveItem@@0@Z
+// FUNCTION: SHH 0x10410450 ??4?$TArray@UTInteractiveSound@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10410530 ?Add@?$TArray@UTInteractiveSound@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x104105c0 ?Allocate@?$TArray@UTInteractiveSound@@@@CAPAUTInteractiveSound@@H@Z
+// FUNCTION: SHH 0x10410610 ?MoveToNewBuffer@?$TArray@UTInteractiveSound@@@@AAEXXZ
+// FUNCTION: SHH 0x10410820 ??4?$TArray@UTInteractiveFX@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10410900 ?Add@?$TArray@UTInteractiveFX@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10410990 ?Allocate@?$TArray@UTInteractiveFX@@@@CAPAUTInteractiveFX@@H@Z
+// FUNCTION: SHH 0x104109e0 ?MoveToNewBuffer@?$TArray@UTInteractiveFX@@@@AAEXXZ
+// FUNCTION: SHH 0x10410bf0 ??4?$TArray@UTInteractiveChunk@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10410cd0 ?Add@?$TArray@UTInteractiveChunk@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10410d70 ?Allocate@?$TArray@UTInteractiveChunk@@@@CAPAUTInteractiveChunk@@H@Z
+// FUNCTION: SHH 0x10410fe0 ??4?$TArray@UTInteractiveLinkedMesh@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x104110f0 ?Add@?$TArray@UTInteractiveLinkedMesh@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10411190 ?Allocate@?$TArray@UTInteractiveLinkedMesh@@@@CAPAUTInteractiveLinkedMesh@@H@Z
+// FUNCTION: SHH 0x104111e0 ?MoveToNewBuffer@?$TArray@UTInteractiveLinkedMesh@@@@AAEXXZ
+// FUNCTION: SHH 0x10411330 ??4?$TArray@UTInteractiveScriptOverride@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10411410 ?Add@?$TArray@UTInteractiveScriptOverride@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x104114b0 ?Allocate@?$TArray@UTInteractiveScriptOverride@@@@CAPAUTInteractiveScriptOverride@@H@Z
+// FUNCTION: SHH 0x10411500 ?MoveToNewBuffer@?$TArray@UTInteractiveScriptOverride@@@@AAEXXZ
+// FUNCTION: SHH 0x10411650 ??4?$TArray@UTInteractiveSnapLinkedMesh@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10411730 ?Add@?$TArray@UTInteractiveSnapLinkedMesh@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x104117c0 ?Allocate@?$TArray@UTInteractiveSnapLinkedMesh@@@@CAPAUTInteractiveSnapLinkedMesh@@H@Z
+// FUNCTION: SHH 0x10411810 ?MoveToNewBuffer@?$TArray@UTInteractiveSnapLinkedMesh@@@@AAEXXZ
+// FUNCTION: SHH 0x10411990 ??4?$TArray@UTInteractiveAttachment@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10411a70 ?Add@?$TArray@UTInteractiveAttachment@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10411b00 ?Allocate@?$TArray@UTInteractiveAttachment@@@@CAPAUTInteractiveAttachment@@H@Z
+// FUNCTION: SHH 0x10411ca0 ??4?$TArray@UTInteractiveChangeState@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10411d80 ?Add@?$TArray@UTInteractiveChangeState@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10411e20 ?Allocate@?$TArray@UTInteractiveChangeState@@@@CAPAUTInteractiveChangeState@@H@Z
+// FUNCTION: SHH 0x10411e70 ?MoveToNewBuffer@?$TArray@UTInteractiveChangeState@@@@AAEXXZ
+// FUNCTION: SHH 0x10411fc0 ??4?$TArray@UTInteractiveMeshState@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x104120a0 ?Add@?$TArray@UTInteractiveMeshState@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10412140 ?Allocate@?$TArray@UTInteractiveMeshState@@@@CAPAUTInteractiveMeshState@@H@Z
+// FUNCTION: SHH 0x10412190 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshState@@@@AAEXXZ
+// FUNCTION: SHH 0x104122e0 ??4?$TArray@UTInteractiveMeshAnimation@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x104123f0 ?Add@?$TArray@UTInteractiveMeshAnimation@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10412480 ?Allocate@?$TArray@UTInteractiveMeshAnimation@@@@CAPAUTInteractiveMeshAnimation@@H@Z
+// FUNCTION: SHH 0x104124d0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshAnimation@@@@AAEXXZ
+// FUNCTION: SHH 0x104126e0 ??4?$TArray@UTInteractiveScriptBind@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x104127c0 ?Add@?$TArray@UTInteractiveScriptBind@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10412850 ?Allocate@?$TArray@UTInteractiveScriptBind@@@@CAPAUTInteractiveScriptBind@@H@Z
+// FUNCTION: SHH 0x104128a0 ?MoveToNewBuffer@?$TArray@UTInteractiveScriptBind@@@@AAEXXZ
+// FUNCTION: SHH 0x104129e0 ??4?$TArray@UTInteractiveMeshProfile@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10412ac0 ?Add@?$TArray@UTInteractiveMeshProfile@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10412b60 ?Allocate@?$TArray@UTInteractiveMeshProfile@@@@CAPAUTInteractiveMeshProfile@@H@Z
+// FUNCTION: SHH 0x10412bb0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshProfile@@@@AAEXXZ
+// FUNCTION: SHH 0x10412d00 ??4?$TArray@UTInteractiveMeshMount@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10412de0 ?Add@?$TArray@UTInteractiveMeshMount@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10412e70 ?Allocate@?$TArray@UTInteractiveMeshMount@@@@CAPAUTInteractiveMeshMount@@H@Z
+// FUNCTION: SHH 0x104130e0 ??4?$TArray@UTInteractiveMeshType@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x104131f0 ?Add@?$TArray@UTInteractiveMeshType@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10413290 ?Allocate@?$TArray@UTInteractiveMeshType@@@@CAPAUTInteractiveMeshType@@H@Z
+// FUNCTION: SHH 0x10413820 ??$Add@PBUTInteractiveMeshBound@@@?$TArray@UTInteractiveMeshBound@@@@QAEXPBUTInteractiveMeshBound@@0@Z
+// FUNCTION: SHH 0x10414b60 ?Erase@?$TArray@UTScriptBind@@@@QAEXPAUTScriptBind@@0@Z
+// FUNCTION: SHH 0x10416490 ??$Add@PBUTInteractiveSnapLinkedMesh@@@?$TArray@UTInteractiveSnapLinkedMesh@@@@QAEXPBUTInteractiveSnapLinkedMesh@@0@Z
+// FUNCTION: SHH 0x104169a0 ?Reset@?$TArray@UTInteractiveMeshState@@@@QAEXXZ
+// FUNCTION: SHH 0x103e5a80 ??_G?$TArray@UTInteractiveChunk@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5ac0 ??_E?$TArray@UTInteractiveMeshModify@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5b00 ??_G?$TArray@UTInteractiveLinkedMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5b40 ??_G?$TArray@UTInteractiveScriptOverride@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5b80 ??_E?$TArray@UTInteractiveSnapLinkedMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5d40 ??_G?$TArray@UTInteractiveMeshMount@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5d80 ??_G?$TArray@UTInteractiveMeshType@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5dc0 ??_E?$TArray@UTInteractiveMeshGroup@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5e00 ??_G?$TArray@UTInteractivePlayState@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5e40 ??_G?$TArray@UTInteractiveMeshBound@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5ec0 ??_G?$TArray@UTInteractiveStateBounds@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e6000 ??_E?$TArray@UTInternalLinkedMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e6040 ??_G?$TArray@U?$TArray@UTInteractivePlayState@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fac60 ??_E?$TProperty_GroupList@UTInteractiveRequiredItem@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103faca0 ??_E?$TProperty_GroupList@UTInteractiveItem@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103face0 ??_E?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103faeb0 ??_E?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fb0f0 ??_E?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fb280 ??_E?$TProperty_GroupList@UTInteractiveTriggerList@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fb760 ??4?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10404600 ?Add@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10405030 ?Add@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEHABU?$IInstancePtr@UIPickup@@@@@Z
+// FUNCTION: SHH 0x10406bf0 ?Erase@?$TArray@UTInteractiveChunk@@@@QAEXPAUTInteractiveChunk@@0@Z
+// FUNCTION: SHH 0x10410070 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIPickup@@@@@@AAEXXZ
+// FUNCTION: SHH 0x10415820 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIPickup@@@@@@QAEXH@Z
+// FUNCTION: SHH 0x104178d0 ??$Move@PAU?$IInstancePtr@UIPickup@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIPickup@@@@00@Z
+// FUNCTION: SHH 0x103fad20 ??_G?$TProperty_GroupList@UTInteractiveRequirements@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103d95d0 ??0?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAE@XZ
+// FUNCTION: SHH 0x103d9650 ?OnHeapSwitch@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAEXXZ
+// FUNCTION: SHH 0x103d9690 ?OnHeapReset@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAEXXZ
+// FUNCTION: SHH 0x103d9770 ?SetLength@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXHABU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@Z
+// FUNCTION: SHH 0x103de5d0 ??1?$TArray@UTInteractiveRequirements@@@@UAE@XZ
+// FUNCTION: SHH 0x103de710 ?OnHeapReset@?$TArray@UTInteractiveRequirements@@@@UAEXXZ
+// FUNCTION: SHH 0x103de7e0 ??1?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAE@XZ
+// FUNCTION: SHH 0x103de920 ?OnHeapReset@?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAEXXZ
+// FUNCTION: SHH 0x103de9f0 ??1?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAE@XZ
+// FUNCTION: SHH 0x103deb30 ?OnHeapReset@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAEXXZ
+// FUNCTION: SHH 0x103dec00 ??1?$TArray@UTLinkedMeshMapEntry@@@@UAE@XZ
+// FUNCTION: SHH 0x103ded40 ?OnHeapReset@?$TArray@UTLinkedMeshMapEntry@@@@UAEXXZ
+// FUNCTION: SHH 0x103dee10 ?Remove@?$TArray@UTLinkedMeshMapEntry@@@@QAE_NH@Z
+// FUNCTION: SHH 0x103df750 ??1?$TArray@UTInteractiveTriggerList@@@@UAE@XZ
+// FUNCTION: SHH 0x103df890 ?OnHeapReset@?$TArray@UTInteractiveTriggerList@@@@UAEXXZ
+// FUNCTION: SHH 0x103e57f0 ??1?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAE@XZ
+// FUNCTION: SHH 0x103e6ae0 ?At@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEAAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@H@Z
+// FUNCTION: SHH 0x103e6bd0 ?Erase@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXPAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@0@Z
+// FUNCTION: SHH 0x103e6cd0 ?Expand@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@AAEXH@Z
+// FUNCTION: SHH 0x103e9c50 ?At@?$TArray@UTInteractiveRequirements@@@@QAEAAUTInteractiveRequirements@@H@Z
+// FUNCTION: SHH 0x103e9d50 ??$Destroy@PAUTInteractiveRequirements@@@opt@@YAXPAUTInteractiveRequirements@@0@Z
+// FUNCTION: SHH 0x103e9dd0 ?At@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEAAUTInteractiveAttachmentOverrideBound@@H@Z
+// FUNCTION: SHH 0x103e9ed0 ??$Destroy@PAUTInteractiveAttachmentOverrideBound@@@opt@@YAXPAUTInteractiveAttachmentOverrideBound@@0@Z
+// FUNCTION: SHH 0x103e9f30 ?At@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEAAUTInteractiveAttachmentOverrideFeedback@@H@Z
+// FUNCTION: SHH 0x103ea030 ??$Destroy@PAUTInteractiveAttachmentOverrideFeedback@@@opt@@YAXPAUTInteractiveAttachmentOverrideFeedback@@0@Z
+// FUNCTION: SHH 0x103ea0b0 ?At@?$TArray@UTLinkedMeshMapEntry@@@@QAEAAUTLinkedMeshMapEntry@@H@Z
+// FUNCTION: SHH 0x103ea1a0 ?Erase@?$TArray@UTLinkedMeshMapEntry@@@@QAEXPAUTLinkedMeshMapEntry@@0@Z
+// FUNCTION: SHH 0x103ea290 ??$Destroy@PAUTLinkedMeshMapEntry@@@opt@@YAXPAUTLinkedMeshMapEntry@@0@Z
+// FUNCTION: SHH 0x103ea870 ?At@?$TArray@UTInteractiveTriggerList@@@@QAEAAUTInteractiveTriggerList@@H@Z
+// FUNCTION: SHH 0x103ea960 ??$Destroy@PAUTInteractiveTriggerList@@@opt@@YAXPAUTInteractiveTriggerList@@0@Z
+// FUNCTION: SHH 0x103f7770 ?SetValue@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UAEXPAXABQAUTLinkedMeshMapEntry@@F@Z
+// FUNCTION: SHH 0x103f7870 ?SerializeList@?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x103f7b00 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x103f8230 ?SetValue@?$TProperty_GroupList@UTInteractiveRequirements@@@@UAEXPAXABQAUTInteractiveRequirements@@F@Z
+// FUNCTION: SHH 0x103f8360 ?SerializeList@?$TProperty_GroupList@UTInteractiveRequirements@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x103f8610 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x103f8d60 ?SetValue@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UAEXPAXABQAUTInteractiveAttachmentOverrideBound@@F@Z
+// FUNCTION: SHH 0x103f8ea0 ?SerializeList@?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x103f9180 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x103f98e0 ?SetValue@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UAEXPAXABQAUTInteractiveAttachmentOverrideFeedback@@F@Z
+// FUNCTION: SHH 0x103f9a10 ?SerializeList@?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x103f9cc0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x103fa410 ?SetValue@?$TProperty_GroupList@UTInteractiveTriggerList@@@@UAEXPAXABQAUTInteractiveTriggerList@@F@Z
+// FUNCTION: SHH 0x103fa520 ?SerializeList@?$TProperty_GroupList@UTInteractiveTriggerList@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x103fa7d0 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x103fb920 ?SetAllocLength@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXH@Z
+// FUNCTION: SHH 0x103fcb00 ?SetLength@?$TArray@UTInteractiveChunk@@@@QAEXHABUTInteractiveChunk@@@Z
+// FUNCTION: SHH 0x103fd310 ?SetLength@?$TArray@UTInteractiveAttachment@@@@QAEXHABUTInteractiveAttachment@@@Z // The generated attachment array growth cleanup differs in its first unwind funclet.
+// FUNCTION: SHH 0x103fdac0 ?SetLength@?$TArray@UTInteractiveMeshMount@@@@QAEXHABUTInteractiveMeshMount@@@Z
+// FUNCTION: SHH 0x103fe750 ?SetLength@?$TArray@UTInteractiveRequirements@@@@QAEXHABUTInteractiveRequirements@@@Z
+// FUNCTION: SHH 0x103fe8a0 ?Add@?$TArray@UTInteractiveRequirements@@@@QAEHABUTInteractiveRequirements@@@Z
+// FUNCTION: SHH 0x103feb10 ?Remove@?$TArray@UTInteractiveRequirements@@@@QAE_NH@Z
+// FUNCTION: SHH 0x103feb80 ?SetLength@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEXHABUTInteractiveAttachmentOverrideBound@@@Z
+// FUNCTION: SHH 0x103fecd0 ?Add@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEHABUTInteractiveAttachmentOverrideBound@@@Z
+// FUNCTION: SHH 0x103fef30 ?Remove@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAE_NH@Z
+// FUNCTION: SHH 0x103fefa0 ?SetLength@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEXHABUTInteractiveAttachmentOverrideFeedback@@@Z
+// FUNCTION: SHH 0x103ff0f0 ?Add@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEHABUTInteractiveAttachmentOverrideFeedback@@@Z
+// FUNCTION: SHH 0x103ff360 ?Remove@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAE_NH@Z
+// FUNCTION: SHH 0x103ff3d0 ?SetLength@?$TArray@UTLinkedMeshMapEntry@@@@QAEXHABUTLinkedMeshMapEntry@@@Z
+// FUNCTION: SHH 0x103ff570 ?Add@?$TArray@UTLinkedMeshMapEntry@@@@QAEHABUTLinkedMeshMapEntry@@@Z
+// FUNCTION: SHH 0x103ffc80 ?SetLength@?$TArray@UTInteractiveTriggerList@@@@QAEXHABUTInteractiveTriggerList@@@Z
+// FUNCTION: SHH 0x103ffdc0 ?Add@?$TArray@UTInteractiveTriggerList@@@@QAEHABUTInteractiveTriggerList@@@Z
+// FUNCTION: SHH 0x10400000 ?Remove@?$TArray@UTInteractiveTriggerList@@@@QAE_NH@Z
+// FUNCTION: SHH 0x10404af0 ??0?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10404bc0 ?Allocate@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@CAPAU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@H@Z
+// FUNCTION: SHH 0x1040c6c0 ?Erase@?$TArray@UTInteractiveRequirements@@@@QAEXPAUTInteractiveRequirements@@0@Z
+// FUNCTION: SHH 0x1040c860 ?MoveToNewBuffer@?$TArray@UTInteractiveRequirements@@@@AAEXXZ
+// FUNCTION: SHH 0x1040c8e0 ?Erase@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEXPAUTInteractiveAttachmentOverrideBound@@0@Z
+// FUNCTION: SHH 0x1040ca80 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachmentOverrideBound@@@@AAEXXZ
+// FUNCTION: SHH 0x1040cb00 ?Erase@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEXPAUTInteractiveAttachmentOverrideFeedback@@0@Z
+// FUNCTION: SHH 0x1040cca0 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@AAEXXZ
+// FUNCTION: SHH 0x1040cdc0 ?MoveToNewBuffer@?$TArray@UTLinkedMeshMapEntry@@@@AAEXXZ
+// FUNCTION: SHH 0x1040d1f0 ?Erase@?$TArray@UTInteractiveTriggerList@@@@QAEXPAUTInteractiveTriggerList@@0@Z
+// FUNCTION: SHH 0x1040d380 ?MoveToNewBuffer@?$TArray@UTInteractiveTriggerList@@@@AAEXXZ
+// FUNCTION: SHH 0x1040fcf0 ??4?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040fdd0 ?Add@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10410dc0 ?MoveToNewBuffer@?$TArray@UTInteractiveChunk@@@@AAEXXZ
+// FUNCTION: SHH 0x10411b50 ?MoveToNewBuffer@?$TArray@UTInteractiveAttachment@@@@AAEXXZ // The generated copy and exception cleanup differ from the retail specialization.
+// FUNCTION: SHH 0x10412ec0 ?MoveToNewBuffer@?$TArray@UTInteractiveMeshMount@@@@AAEXXZ
+// FUNCTION: SHH 0x10413a40 ?SetAllocLength@?$TArray@UTInteractiveRequirements@@@@QAEXH@Z
+// FUNCTION: SHH 0x10413c00 ?Allocate@?$TArray@UTInteractiveRequirements@@@@CAPAUTInteractiveRequirements@@H@Z
+// FUNCTION: SHH 0x10413d20 ?SetAllocLength@?$TArray@UTInteractiveAttachmentOverrideBound@@@@QAEXH@Z
+// FUNCTION: SHH 0x10413ee0 ?Allocate@?$TArray@UTInteractiveAttachmentOverrideBound@@@@CAPAUTInteractiveAttachmentOverrideBound@@H@Z
+// FUNCTION: SHH 0x10414000 ?SetAllocLength@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@QAEXH@Z
+// FUNCTION: SHH 0x104141c0 ?Allocate@?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@CAPAUTInteractiveAttachmentOverrideFeedback@@H@Z
+// FUNCTION: SHH 0x104142e0 ?SetAllocLength@?$TArray@UTLinkedMeshMapEntry@@@@QAEXH@Z
+// FUNCTION: SHH 0x10414450 ?Allocate@?$TArray@UTLinkedMeshMapEntry@@@@CAPAUTLinkedMeshMapEntry@@H@Z
+// FUNCTION: SHH 0x104147d0 ?SetAllocLength@?$TArray@UTInteractiveTriggerList@@@@QAEXH@Z
+// FUNCTION: SHH 0x10414940 ?Allocate@?$TArray@UTInteractiveTriggerList@@@@CAPAUTInteractiveTriggerList@@H@Z
+// FUNCTION: SHH 0x10415230 ?SetAllocLength@?$TArray@UTAttachment@TMeshAttachmentInfo@@@@QAEXH@Z // The shared array template emits a different initialization or cleanup sequence.
+// FUNCTION: SHH 0x104154b0 ?Reset@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXXZ
+// FUNCTION: SHH 0x10415580 ?Add@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEHABU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@Z
+// FUNCTION: SHH 0x104156d0 ??$Add@PBU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@QAEXPBU?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@0@Z
+// FUNCTION: SHH 0x10417800 ?MoveToNewBuffer@?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@AAEXXZ
+// FUNCTION: SHH 0x103e57b0 ??_G?$TArray@U?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5f00 ??_E?$TArray@UTInteractiveRequirements@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5f40 ??_E?$TArray@UTInteractiveAttachmentOverrideBound@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5f80 ??_E?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e5fc0 ??_E?$TArray@UTLinkedMeshMapEntry@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e6080 ??_E?$TArray@UTInteractiveTriggerList@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10417e80 ?CreateInstance@?$TScriptDefTemplate@UIInteractiveMesh@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10418000 ?GetTypeInfo@?$TScriptDefTemplate@UIInteractiveMesh@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10418030 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInteractiveMesh@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10418220 ?CreateInstance@?$TScriptDefTemplate@UIInteractiveMeshTrigger@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x104183a0 ?GetTypeInfo@?$TScriptDefTemplate@UIInteractiveMeshTrigger@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x104183d0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInteractiveMeshTrigger@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x103d8c10 ?GetTypeInfo@IInteractiveMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103d8c40 ?IsTypeOf@IInteractiveMesh@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103d8ce0 ?GetParentTypeInfo@IInteractiveMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103d8d10 ?GetTypeName@IInteractiveMesh@@UAEPBDXZ
+// FUNCTION: SHH 0x103d8d30 ?IsEditorType@IInteractiveMesh@@UBE_NXZ
+// FUNCTION: SHH 0x103d92a0 ?GetTypeInfo@IInteractiveMeshTrigger@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103d92d0 ?IsTypeOf@IInteractiveMeshTrigger@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103d9360 ?GetParentTypeInfo@IInteractiveMeshTrigger@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103d9390 ?GetTypeName@IInteractiveMeshTrigger@@UAEPBDXZ
+// FUNCTION: SHH 0x103d93b0 ?IsEditorType@IInteractiveMeshTrigger@@UBE_NXZ
+// FUNCTION: SHH 0x104181d0 ??_G?$TScriptDefTemplate@UIInteractiveMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10418570 ??_G?$TScriptDefTemplate@UIInteractiveMeshTrigger@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103d9870 ??0?$TArray@W4EAICharClass@@@@QAE@XZ
+// FUNCTION: SHH 0x103d98f0 ??1?$TArray@W4EAICharClass@@@@UAE@XZ
+// FUNCTION: SHH 0x103d9a00 ?OnHeapSwitch@?$TArray@W4EAICharClass@@@@UAEXXZ
+// FUNCTION: SHH 0x103d9a40 ?OnHeapReset@?$TArray@W4EAICharClass@@@@UAEXXZ
+// FUNCTION: SHH 0x103d9b20 ?Add@?$TArray@W4EAICharClass@@@@QAEHABW4EAICharClass@@@Z
+// FUNCTION: SHH 0x103d9c70 ?Contains@?$TArray@W4EAICharClass@@@@QBE_NABW4EAICharClass@@@Z
+// FUNCTION: SHH 0x103e5900 ??_G?$TArray@W4EAICharClass@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e6d70 ?Expand@?$TArray@W4EAICharClass@@@@AAEXH@Z
+// FUNCTION: SHH 0x103e6e10 ?MoveToNewBuffer@?$TArray@W4EAICharClass@@@@AAEXXZ
+// FUNCTION: SHH 0x103fbb40 ?SetAllocLength@?$TArray@W4EAICharClass@@@@QAEXH@Z
+// FUNCTION: SHH 0x103fbd60 ?Allocate@?$TArray@W4EAICharClass@@@@CAPAW4EAICharClass@@H@Z
+// FUNCTION: SHH 0x10404c10 ??0?$TArray@W4EAICharClass@@@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10404ce0 ?Erase@?$TArray@W4EAICharClass@@@@QAEXPAW4EAICharClass@@0@Z
+// FUNCTION: SHH 0x1040fe60 ??4?$TArray@W4EAICharClass@@@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040ff40 ?Add@?$TArray@W4EAICharClass@@@@QAEXABU1@@Z
+// FUNCTION: SHH 0x10415710 ?Reset@?$TArray@W4EAICharClass@@@@QAEXXZ
+// FUNCTION: SHH 0x104157e0 ??$Add@PBW4EAICharClass@@@?$TArray@W4EAICharClass@@@@QAEXPBW4EAICharClass@@0@Z
+// FUNCTION: SHH 0x103d8340 ??1TProfiled@@QAE@XZ
+// FUNCTION: SHH 0x103d8360 ??1TInternalLinkedMesh@@QAE@XZ
+// FUNCTION: SHH 0x103d8400 ??0TInternalLinkedMesh@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x103d8600 ??1TCharacterClassRestrictions@@QAE@XZ
+// FUNCTION: SHH 0x103d8690 ??1TInteractiveFeedback@@QAE@XZ
+// FUNCTION: SHH 0x103d8880 ??1TInteractiveMeshNPCSettings@@QAE@XZ
+// FUNCTION: SHH 0x103d8b20 ??_GTInteractiveMeshBound@@UAEPAXI@Z
+// FUNCTION: SHH 0x103d8b60 ??1TInteractiveRequiredItem@@QAE@XZ
+// FUNCTION: SHH 0x103d8b80 ??1TInteractiveItem@@QAE@XZ
+// FUNCTION: SHH 0x103d8d40 ??_GIInteractiveMesh@@UAEPAXI@Z
+// FUNCTION: SHH 0x103d8f00 ??1TInteractiveStateBounds@@QAE@XZ
+// FUNCTION: SHH 0x103d93c0 ??_GIInteractiveMeshTrigger@@UAEPAXI@Z
+// FUNCTION: SHH 0x103d9400 ??1IInteractiveMeshTrigger@@UAE@XZ
+// FUNCTION: SHH 0x103f40b0 ??4TInteractiveRequiredItem@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103f4160 ??0TInteractiveMeshModify@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x103f4200 ??1TInteractiveMeshModify@@QAE@XZ
+// FUNCTION: SHH 0x103f4280 ??4TInteractiveMeshModify@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103f42e0 ??0TInteractiveMeshBound@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x103f46c0 ??1TInteractiveSound@@QAE@XZ
+// FUNCTION: SHH 0x103f4740 ??1TInteractiveFX@@QAE@XZ
+// FUNCTION: SHH 0x103f47c0 ??1TInteractiveChunk@@QAE@XZ
+// FUNCTION: SHH 0x103f4880 ??1TInteractiveLinkedMesh@@QAE@XZ
+// FUNCTION: SHH 0x103f4970 ??1TInteractiveScriptOverride@@QAE@XZ
+// FUNCTION: SHH 0x103f4ba0 ??1TInteractiveSnapLinkedMesh@@QAE@XZ
+// FUNCTION: SHH 0x103f4c00 ??1TInteractiveAttachment@@QAE@XZ
+// FUNCTION: SHH 0x103f4ed0 ??1TInteractiveChangeState@@QAE@XZ
+// FUNCTION: SHH 0x103f5060 ??1TInteractiveMeshState@@QAE@XZ
+// FUNCTION: SHH 0x103f51f0 ??1TInteractiveMeshAnimation@@QAE@XZ
+// FUNCTION: SHH 0x103f5270 ??1TInteractiveScriptBind@@QAE@XZ
+// FUNCTION: SHH 0x103f52d0 ??1TInteractiveMeshProfile@@QAE@XZ
+// FUNCTION: SHH 0x103f53f0 ??1TInteractiveMeshMount@@QAE@XZ
+// FUNCTION: SHH 0x103f5470 ??1TInteractiveMeshType@@QAE@XZ
+// FUNCTION: SHH 0x103f55e0 ??1TInteractiveMeshGroup@@QAE@XZ
+// FUNCTION: SHH 0x103f5800 ??1TInteractiveRequirements@@QAE@XZ
+// FUNCTION: SHH 0x103f5930 ??1TInteractiveAttachmentOverrideBound@@QAE@XZ
+// FUNCTION: SHH 0x103f5a00 ??1TInteractiveAttachmentOverrideFeedback@@QAE@XZ
+// FUNCTION: SHH 0x103f5af0 ??1TInteractiveTriggerList@@QAE@XZ
+// FUNCTION: SHH 0x103f5b80 ??4TInteractiveItem@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103f5bf0 ??0TInteractiveFeedback@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x103fad60 ??4TInteractiveRequirements@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103faef0 ??4TInteractiveAttachmentOverrideBound@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103fb130 ??4TInteractiveAttachmentOverrideFeedback@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103fb2c0 ??4TInteractiveTriggerList@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103fb380 ??4TInteractiveFeedback@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x104016d0 ??0TInteractiveRequiredItem@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10401780 ??0TInteractiveItem@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10401d20 ??_GTInteractiveMeshModify@@QAEPAXI@Z
+// FUNCTION: SHH 0x10401dc0 ??0TInteractiveLinkedMesh@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10402bc0 ??0TInteractiveChangeState@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10402ee0 ??0TInteractiveMeshState@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10403280 ??0TInteractiveMeshAnimation@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10403330 ??_GTInteractiveMeshAnimation@@QAEPAXI@Z
+// FUNCTION: SHH 0x104033d0 ??0TInteractiveScriptBind@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10403470 ??0TInteractiveMeshProfile@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10403bd0 ??0TInteractiveRequirements@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x104041c0 ??0TInteractiveTriggerList@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x104042d0 ??0TCharacterClassRestrictions@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x10404380 ??0TInteractiveMeshNPCSettings@@QAE@ABU0@@Z
+// FUNCTION: SHH 0x1040df10 ??4TInteractiveSound@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040e040 ??4TInteractiveChunk@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040e1f0 ??4TInteractiveLinkedMesh@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040e350 ??4TInteractiveScriptOverride@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040e7a0 ??4TInteractiveAttachment@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040f350 ??4TInteractiveMeshAnimation@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040f3c0 ??4TInteractiveScriptBind@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040f5d0 ??4TInteractiveMeshType@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040f790 ??4TInteractiveMeshGroup@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040f950 ??4TInternalLinkedMesh@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x1040fa70 ??4TCharacterClassRestrictions@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103d87a0 ??0TBounds@@QAE@XZ
+// FUNCTION: SHH 0x103d8860 ??1TBounds@@QAE@XZ
+// FUNCTION: SHH 0x103d8ab0 ??1TScriptBind@@QAE@XZ
+// FUNCTION: SHH 0x103e2690 ??$XML_ElementList@UTInteractiveMeshGroup@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshGroup@@@@H@Z
+// FUNCTION: SHH 0x103fb5e0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveItem@@@@UTInteractiveItem@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fb6a0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideBound@@@@UTInteractiveAttachmentOverrideBound@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1040d850 ??$UninitializedCopy@PAUTScriptBind@@PAU1@@opt@@YAXPAUTScriptBind@@00@Z
+// FUNCTION: SHH 0x1040de20 ??0TAttachment@TMeshAttachmentInfo@@QAE@ABU01@@Z
+// FUNCTION: SHH 0x10410220 ??$UninitializedCopy@PAUTInteractiveRequiredItem@@PAU1@@opt@@YAXPAUTInteractiveRequiredItem@@00@Z
+// FUNCTION: SHH 0x10410690 ??$UninitializedCopy@PAUTInteractiveSound@@PAU1@@opt@@YAXPAUTInteractiveSound@@00@Z
+// FUNCTION: SHH 0x10410e40 ??$UninitializedCopy@PAUTInteractiveChunk@@PAU1@@opt@@YAXPAUTInteractiveChunk@@00@Z
+// FUNCTION: SHH 0x10411260 ??$UninitializedCopy@PAUTInteractiveLinkedMesh@@PAU1@@opt@@YAXPAUTInteractiveLinkedMesh@@00@Z
+// FUNCTION: SHH 0x104151b0 ??4TScriptBind@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x104153f0 ??$UninitializedCopy@PAUTAttachment@TMeshAttachmentInfo@@PAU12@@opt@@YAXPAUTAttachment@TMeshAttachmentInfo@@00@Z
+// FUNCTION: SHH 0x10415a40 ??$MoveOpt@PAUTInteractiveRequiredItem@@PAU1@@detail@opt@@YAXPAUTInteractiveRequiredItem@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10415b20 ??$MoveOpt@PAUTInteractiveItem@@PAU1@@detail@opt@@YAXPAUTInteractiveItem@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x104166f0 ??$MoveOpt@PAUTInteractiveAttachment@@PAU1@@detail@opt@@YAXPAUTInteractiveAttachment@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x104168d0 ??$MoveOpt@PAUTInteractiveChangeState@@PAU1@@detail@opt@@YAXPAUTInteractiveChangeState@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x10417380 ??$MoveOpt@PAUTInteractiveMeshGroup@@PAU1@@detail@opt@@YAXPAUTInteractiveMeshGroup@@00U?$IsPODTag@$0A@@01@@Z
+// FUNCTION: SHH 0x103e1a90 ??$XML_ElementList@UTInteractiveMeshState@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTInteractiveMeshState@@@@H@Z
+// FUNCTION: SHH 0x103e62e0 ??$XML_Element@UTCylinderBound@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTCylinderBound@@11@Z
+// FUNCTION: SHH 0x103e65a0 ??$XML_Element@UTSphereBound@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTSphereBound@@11@Z
+// FUNCTION: SHH 0x103e6840 ??$XML_Element@UTBoxBound@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTBoxBound@@11@Z
+// FUNCTION: SHH 0x103ec800 ??$XML_Element@UTInteractionFailedSequence@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractionFailedSequence@@11@Z
+// FUNCTION: SHH 0x103ecaa0 ??$XML_Element@UTInteractiveRequirements@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveRequirements@@11@Z
+// FUNCTION: SHH 0x103df9d0 ??0?$TArray@UTAIPathNode@@@@QAE@XZ
+// FUNCTION: SHH 0x103dfa50 ??1?$TArray@UTAIPathNode@@@@UAE@XZ
+// FUNCTION: SHH 0x103ead30 ?At@?$TArray@UTAIPathNode@@@@QAEAAUTAIPathNode@@H@Z
+// FUNCTION: SHH 0x1040da00 ??$Serialize@UTInteractiveMeshXML@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInteractiveMeshXML@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x103e4120 ??$Prop_AddInstPtrList@UIPickup@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIPickup@@@@@@FG@Z
+// FUNCTION: SHH 0x103f3060 ??$Prop_AddGrpList__@UTLinkedMeshMapEntry@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTLinkedMeshMapEntry@@@@FG0H@Z
+// FUNCTION: SHH 0x103f3390 ??$Prop_AddGrpList__@UTInteractiveRequirements@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInteractiveRequirements@@@@FG0H@Z
+// FUNCTION: SHH 0x103f36b0 ??$Prop_AddGrpList__@UTInteractiveAttachmentOverrideBound@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInteractiveAttachmentOverrideBound@@@@FG0H@Z
+// FUNCTION: SHH 0x103f3a70 ??$Prop_AddGrpList__@UTInteractiveAttachmentOverrideFeedback@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInteractiveAttachmentOverrideFeedback@@@@FG0H@Z
+// FUNCTION: SHH 0x103f3d90 ??$Prop_AddGrpList__@UTInteractiveTriggerList@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTInteractiveTriggerList@@@@FG0H@Z
+// FUNCTION: SHH 0x103d82c0 ??_GTInstRenderData3DText@@UAEPAXI@Z
+// FUNCTION: SHH 0x103e4720 ??$rtti_cast@UIMovingProp@@@@YAPAUIMovingProp@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x103e3650 ??$XML_SerializeBinary@UTInteractiveMeshXML@@@TXMLDataLoader@@SA_NAAUTInteractiveMeshXML@@ABUTFileName@@@Z
+// FUNCTION: SHH 0x103e3840 ??$XML_SerializeText@UTInteractiveMeshBindSystem@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshBindSystem@@ABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x103e3ac0 ??$XML_SerializeBinary@UTInteractiveMeshBindSystem@@@TXMLDataLoader@@SA_NAAUTInteractiveMeshBindSystem@@ABUTFileName@@@Z
+// FUNCTION: SHH 0x103e3cb0 ??$XML_SerializeText@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x103e3f30 ??$XML_SerializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLDataLoader@@SA_NAAUTInteractiveMeshScriptBindsXML@@ABUTFileName@@@Z
+// FUNCTION: SHH 0x103f0950 ??$Res_DeserializeBinary@UTInteractiveMeshXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x103f0e70 ??$Res_DeserializeText@UTInteractiveMeshXML@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x103f13a0 ??$XML_SerializeBinary@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshXML@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x103f14a0 ??$XML_SerializeBinary@UTInteractiveMeshBindSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshBindSystem@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x103f15a0 ??$XML_SerializeBinary@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x103f2980 ??$Res_DeserializeBinary@UTMeshAttachmentInfo@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x103f2ea0 ??$Res_DeserializeText@UTMeshAttachmentInfo@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
+// FUNCTION: SHH 0x10400500 ??$XML_DeserializeBinary@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NAAUTInteractiveMeshXML@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10400750 ??$XML_DeserializeText@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshXML@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
+// FUNCTION: SHH 0x10400880 ??$Serialize@UTInteractiveMeshXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshXML@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10400990 ??$SerializeMain@UTInteractiveMeshBindSystem@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTInteractiveMeshBindSystem@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
+// FUNCTION: SHH 0x10400b90 ??$Serialize@UTInteractiveMeshBindSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshBindSystem@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x10400cd0 ??$XML_Element@UTScriptBindList@@@TXMLPropertyFormatter@@QAEXPBDAAUTScriptBindList@@00@Z
+// FUNCTION: SHH 0x10400e10 ??$XML_Element@UTScriptBindList@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTScriptBindList@@11@Z
+// FUNCTION: SHH 0x104010b0 ??$SerializeMain@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyArchiveHandler@@AAE_NPBDAAUTInteractiveMeshScriptBindsXML@@ABUTString@@ABUTFileName@@PAUTSaxParserInterface@@@Z
+// FUNCTION: SHH 0x104012b0 ??$Serialize@UTInteractiveMeshScriptBindsXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshScriptBindsXML@@AAUTArchive@@@Z
+// FUNCTION: SHH 0x1040d910 ??$XML_DeserializeText@UTInteractiveMeshXML@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTInteractiveMeshXML@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
+// FUNCTION: SHH 0x10414d50 ??$Deserialize@UTInteractiveMeshXML@@@TXMLPropertyFormatter@@AAEXPBDAAUTInteractiveMeshXML@@PBUTXMLPropNodeLink@@@Z
+// FUNCTION: SHH 0x103e2890 ??$XML_Deserialize@UTInteractiveMeshXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshXML@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x103e4790 ??$XML_Deserialize@UTMeshAttachmentInfo@@@TXMLDataLoader@@SA_NPBDAAUTMeshAttachmentInfo@@ABUTFileName@@_N@Z
+// FUNCTION: SHH 0x103f0af0 ??$XML_DeserializeDelegate@UTInteractiveMeshXML@@@TXMLDataLoader@@SA_NPBDAAUTInteractiveMeshXML@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x103f1030 ??$XML_SerializeBinaryOnlyIfNeeded@UTInteractiveMeshXML@@@TXMLDataLoader@@SAXAAUTInteractiveMeshXML@@ABUTFileName@@I@Z
+// FUNCTION: SHH 0x103f2b20 ??$XML_DeserializeDelegate@UTMeshAttachmentInfo@@@TXMLDataLoader@@SA_NPBDAAUTMeshAttachmentInfo@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
+// FUNCTION: SHH 0x103f4590 ??4TLinkedMeshMapEntry@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103fb620 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTLinkedMeshMapEntry@@@@UTLinkedMeshMapEntry@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fb660 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveRequirements@@@@UTInteractiveRequirements@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fb6e0 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveAttachmentOverrideFeedback@@@@UTInteractiveAttachmentOverrideFeedback@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103fb720 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTInteractiveTriggerList@@@@UTInteractiveTriggerList@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x103d91e0 ??0TAIPath@@QAE@XZ
+// FUNCTION: SHH 0x103d9280 ??1TAIPath@@QAE@XZ
+// FUNCTION: SHH 0x103d8e90 ??0TInteractiveStateBounds@@QAE@XZ
+// FUNCTION: SHH 0x103f5780 ??1TLinkedMeshMapEntry@@QAE@XZ

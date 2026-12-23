@@ -573,13 +573,13 @@ bool IPickup::PlayPickupSound() // FUNCTION: SHH 0x1042dc90
 void IPickup::InitInLevel() // FUNCTION: SHH 0x1042dcd0
 {
 	IMesh::InitInLevel();
-}void IPickup::RegisterStreamingMesh() // FUNCTION: SHH 0x1042dcf0
+}
+void IPickup::RegisterStreamingMesh() // FUNCTION: SHH 0x1042dcf0
 {
 	TResource<TRndModel> pRes;
 	TFileName fileName;
 	mesh.GetResourceLockName(fileName);
 	IStandard->base.pIF->pRes->GetResource(pRes, fileName.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL);
-
 
 
 	if (pRes.CanBeStreamed())

@@ -656,13 +656,13 @@ void TFXGroupInstance::ActivateParticleInstance(int iInstance, TFXEventMapper* p
 	{
 		m_dInstanceArray[iInstance]->ChangeState(TFXInstance::FXACTIVATE, pEventMapper->m_Start.m_fTime);
 	}
-}void TFXGroupInstance::SendEvent(const TFXEvent& aEvent) // FUNCTION: SHH 0x10ff0b10
+}
+void TFXGroupInstance::SendEvent(const TFXEvent& aEvent) // FUNCTION: SHH 0x10ff0b10
 {
 	bool bCreated = false;
 	m_aState = aEvent.m_msg;
 	if (!m_paGroup.IsPtrValid())
 		return;
-
 	TFXEventMapper* pEventMap = 0;
 	switch (m_aState)
 	{

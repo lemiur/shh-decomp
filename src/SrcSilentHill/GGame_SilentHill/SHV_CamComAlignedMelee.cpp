@@ -211,7 +211,8 @@ void TCamComAlignedMelee::UnTrigger() // FUNCTION: SHH 0x10cf9230
 
 		pInterpPosOverrideComponent->SetStartPosAndFoc(outOffsetXform, foc);
 	}
-}void TCamComAlignedMelee::Move(const TVector& offset, float seconds) // FUNCTION: SHH 0x10cf9350
+}
+void TCamComAlignedMelee::Move(const TVector& offset, float seconds) // FUNCTION: SHH 0x10cf9350
 {
 	if (m_scriptedOffsetInterpSecs != 0.0)
 	{
@@ -220,7 +221,6 @@ void TCamComAlignedMelee::UnTrigger() // FUNCTION: SHH 0x10cf9230
 	m_scriptedOffset = offset;
 	m_scriptedOffsetInterpSecs = seconds;
 }
-
 void TCamComAlignedMelee::LockTo(int objectID) // FUNCTION: SHH 0x10cf93d0
 {
 	m_lockedTargetID = objectID;

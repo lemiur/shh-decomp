@@ -978,7 +978,8 @@ int _UI::TUICombatWheelScript::GetClosestSelectedIndex(int index) const // FUNCT
 	}
 
 	return closestIndex;
-}int _UI::TUICombatWheelScript::GetSelectedIndex() const // FUNCTION: SHH 0x10d882b0
+}
+int _UI::TUICombatWheelScript::GetSelectedIndex() const // FUNCTION: SHH 0x10d882b0
 {
 	if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 	{
@@ -1025,7 +1026,6 @@ int _UI::TUICombatWheelScript::GetClosestSelectedIndex(int index) const // FUNCT
 		{
 			return -1;
 		}
-
 		TVector2 point1(0.0f, 1.0f);
 		TVector2 point(x, y);
 		point.Normalize();
@@ -1237,7 +1237,8 @@ void _UI::TUICombatWheelScript::DecrementCurrentWeapon() // FUNCTION: SHH 0x10d8
 		}
 	}
 
-}void _UI::TUICombatWheelScript::SetupNodeList() // FUNCTION: SHH 0x10d89180
+}
+void _UI::TUICombatWheelScript::SetupNodeList() // FUNCTION: SHH 0x10d89180
 {
 	m_dNodeList[0].Setup("largeknife", TIDStringLiteral("CombatWheel_Knife_Container"), TIDStringLiteral("CombatWheel_Knife_TurnOn"), TIDStringLiteral("CombatWheel_Knife_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
 	m_dNodeList[1].Setup("pipe", TIDStringLiteral("CombatWheel_Pipe_Container"), TIDStringLiteral("CombatWheel_Pipe_TurnOn"), TIDStringLiteral("CombatWheel_Pipe_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
@@ -1247,7 +1248,6 @@ void _UI::TUICombatWheelScript::DecrementCurrentWeapon() // FUNCTION: SHH 0x10d8
 	m_dNodeList[5].Setup("laser", TIDStringLiteral("CombatWheel_LaserGun_Container"), TIDStringLiteral("CombatWheel_LaserGun_TurnOn"), TIDStringLiteral("CombatWheel_LaserGun_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
 	m_dNodeList[7].Setup("rifle", TIDStringLiteral("CombatWheel_Rifle_Container"), TIDStringLiteral("CombatWheel_Rifle_TurnOn"), TIDStringLiteral("CombatWheel_Rifle_TurnOff"), TIDStringLiteral(""), TIDStringLiteral("CombatWheel_Rifle_Ammo"));
 	m_dNodeList[6].Setup("shotgun", TIDStringLiteral("CombatWheel_ShotGun_Container"), TIDStringLiteral("CombatWheel_ShotGun_TurnOn"), TIDStringLiteral("CombatWheel_ShotGun_TurnOff"), TIDStringLiteral(""), TIDStringLiteral("CombatWheel_ShotGun_Ammo"));
-
 
 	m_dNodeList[0].SetupUpgrade(TIDStringLiteral("CombatWheel_Dagger_Container"), TIDStringLiteral("CombatWheel_Dagger_TurnOn"), TIDStringLiteral("CombatWheel_Dagger_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));
 	m_dNodeList[1].SetupUpgrade(TIDStringLiteral("CombatWheel_CrowBar_Container"), TIDStringLiteral("CombatWheel_CrowBar_TurnOn"), TIDStringLiteral("CombatWheel_CrowBar_TurnOff"), TIDStringLiteral(""), TIDStringLiteral(""));

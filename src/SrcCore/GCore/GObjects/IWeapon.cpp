@@ -18,7 +18,7 @@
 #include "WpnComShootBurst.h"
 #include "../WpnComOmniLight.h"
 #include "WpnComAttach.h"
-INSTANCE_IMPLEMENT(IWeapon, IPickup) // FUNCTION: SHH 0x10439770 // FUNCTION: SHH 0x10439780 // FUNCTION: SHH 0x10439790 // FUNCTION: SHH 0x104397a0 // FUNCTION: SHH 0x104397b0
+
 #include "IFXHandleManager.h"
 // GLOBAL: SHH 0x118e453c
 eShootFromMode IWeapon::sm_shootFromMode = SHOOTFROM_CAMERA;
@@ -173,7 +173,7 @@ void TWeaponComponentBase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 {
 }
 
-
+INSTANCE_IMPLEMENT(IWeapon, IPickup) // FUNCTION: SHH 0x10439770 // FUNCTION: SHH 0x10439780 // FUNCTION: SHH 0x10439790 // FUNCTION: SHH 0x104397a0 // FUNCTION: SHH 0x104397b0
 
 
 

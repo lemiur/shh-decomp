@@ -26,112 +26,64 @@
 #include "TGCoreInterface.h"
 #include "../GMesh/GMMesh.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
+#include "GObjects/CommandManager.h"
+#include "../../Slayer/StdOS/PC/pcStdFile.h"
+#include "GObjects/IMessenger.h"
 // flags: /D RND_EXTERNAL
 struct TRTTI; struct TMovieMesh;
 
 
-// FUNCTION: SHH 0x10378050 ??0?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAE@XZ
-// FUNCTION: SHH 0x103780d0 ??1?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAE@XZ
-// FUNCTION: SHH 0x103781d0 ?Clear@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXXZ
-// FUNCTION: SHH 0x10378260 ?OnHeapSwitch@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAEXXZ
-// FUNCTION: SHH 0x103782a0 ?OnHeapReset@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAEXXZ
-// FUNCTION: SHH 0x10378680 ?At@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEAAUTLineEntry@TMovieSubtitleManager@@H@Z
-// FUNCTION: SHH 0x10378770 ??$Destroy@PAUTLineEntry@TMovieSubtitleManager@@@opt@@YAXPAUTLineEntry@TMovieSubtitleManager@@0@Z
-#include "GObjects/CommandManager.h"
 
-
-
-
-
-
-
-// FUNCTION: SHH 0x10378370 ??0?$TArray@UTMovieMesh@@@@QAE@XZ
-
-// FUNCTION: SHH 0x103783f0 ??1?$TArray@UTMovieMesh@@@@UAE@XZ
-
-// FUNCTION: SHH 0x103784f0 ?OnHeapSwitch@?$TArray@UTMovieMesh@@@@UAEXXZ
-
-// FUNCTION: SHH 0x10378530 ?OnHeapReset@?$TArray@UTMovieMesh@@@@UAEXXZ
-
-// FUNCTION: SHH 0x103787e0 ?At@?$TArray@UTMovieMesh@@@@QAEAAUTMovieMesh@@H@Z
-
-// FUNCTION: SHH 0x103788d0 ??$Destroy@PAUTMovieMesh@@@opt@@YAXPAUTMovieMesh@@0@Z
-
-// FUNCTION: SHH 0x10379910 ?SetLength@?$TArray@UTMovieMesh@@@@QAEXHABUTMovieMesh@@@Z
-
-// FUNCTION: SHH 0x10379a50 ?Add@?$TArray@UTMovieMesh@@@@QAEHABUTMovieMesh@@@Z
-
-// FUNCTION: SHH 0x10379ca0 ?Remove@?$TArray@UTMovieMesh@@@@QAE_NH@Z
-
-// FUNCTION: SHH 0x10379e50 ?Erase@?$TArray@UTMovieMesh@@@@QAEXPAUTMovieMesh@@0@Z
-
-// FUNCTION: SHH 0x10379f40 ?Expand@?$TArray@UTMovieMesh@@@@AAEXH@Z
-
-// FUNCTION: SHH 0x10379fe0 ?MoveToNewBuffer@?$TArray@UTMovieMesh@@@@AAEXXZ
-
-// FUNCTION: SHH 0x1037a060 ?SetAllocLength@?$TArray@UTMovieMesh@@@@QAEXH@Z
-
-// FUNCTION: SHH 0x1037a1d0 ?Allocate@?$TArray@UTMovieMesh@@@@CAPAUTMovieMesh@@H@Z
-
-// FUNCTION: SHH 0x10378640 ??_E?$TArray@UTMovieMesh@@@@UAEPAXI@Z
-
-// FUNCTION: SHH 0x10378c50 ??1?$TProperty_GroupList@UTMovieMesh@@@@UAE@XZ
-
-// FUNCTION: SHH 0x10378d00 ?GetTypeInfo@?$TProperty_GroupList@UTMovieMesh@@@@UBE?AUTTypeInfoPrim@@XZ
-
-// FUNCTION: SHH 0x10378d30 ?IsTypeOf@?$TProperty_GroupList@UTMovieMesh@@@@UBE_NUTTypeInfoPrim@@@Z
-
-// FUNCTION: SHH 0x10378db0 ?GetParentTypeInfo@?$TProperty_GroupList@UTMovieMesh@@@@UBE?AUTTypeInfoPrim@@XZ
-
-// FUNCTION: SHH 0x10378de0 ?GetTypeName@?$TProperty_GroupList@UTMovieMesh@@@@UAEPBDXZ
-
-// FUNCTION: SHH 0x10378e00 ?NewProperty@?$TProperty_GroupList@UTMovieMesh@@@@UBEPAUTProperty@@XZ
-
-// FUNCTION: SHH 0x10378ee0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTMovieMesh@@@@UBEPAXQAXF@Z
-
-// FUNCTION: SHH 0x10378f10 ?GetValue@?$TProperty_GroupList@UTMovieMesh@@@@UBEPAUTMovieMesh@@QAXF@Z
-
-// FUNCTION: SHH 0x10378fb0 ?SetValue@?$TProperty_GroupList@UTMovieMesh@@@@UAEXPAXABQAUTMovieMesh@@F@Z
-
-// FUNCTION: SHH 0x103790c0 ?SerializeList@?$TProperty_GroupList@UTMovieMesh@@@@MAEXAAUTArchive@@PAX1@Z
-
-// FUNCTION: SHH 0x10379220 ?SerializeItem@?$TProperty_GroupList@UTMovieMesh@@@@MAEXAAUTArchive@@PAX1F@Z
-
-// FUNCTION: SHH 0x10379280 ?ConstrainItem@?$TProperty_GroupList@UTMovieMesh@@@@MAEXPAXF@Z
-
-// FUNCTION: SHH 0x103792c0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-
-// FUNCTION: SHH 0x10379370 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-
-// FUNCTION: SHH 0x10379450 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-
-// FUNCTION: SHH 0x10379490 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-
-// FUNCTION: SHH 0x103794d0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-
-// FUNCTION: SHH 0x10379530 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-
-// FUNCTION: SHH 0x103795b0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-
-// FUNCTION: SHH 0x10379660 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTMovieMesh@@@@QAX@Z
-
-// FUNCTION: SHH 0x103796c0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTMovieMesh@@QAXF@Z
-
-// FUNCTION: SHH 0x10379780 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-
-// FUNCTION: SHH 0x10379d10 ??$rtti_cast@U?$TProperty_GroupList@UTMovieMesh@@@@@@YAPAU?$TProperty_GroupList@UTMovieMesh@@@@PAUTRTTI@@@Z
-
-// FUNCTION: SHH 0x10379800 ??_E?$TProperty_GroupList@UTMovieMesh@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10378600 ??_E?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAEPAXI@Z
 
 INSTANCE_IMPLEMENT(IMovieTrigger, ITrigger) // FUNCTION: SHH 0x10373910 // FUNCTION: SHH 0x10373920 // FUNCTION: SHH 0x10373930 // FUNCTION: SHH 0x10373940 // FUNCTION: SHH 0x10373950
-TArray<TString> s_MovieNames; // GLOBAL: SHH 0x11a95aac
+
+
+
+
+
+
+
+
+
+
 TMovieMesh::TMovieMesh() // FUNCTION: SHH 0x10373990
 {
 	m_textureIndex = 0;
 	if (TGO::RunningEditor())
 		m_dMeshNameList.Add("None");
 }
+
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+
+void TMovieMesh::SlayEd_QueryDrawInfo() // FUNCTION: SHH 0x10373a60
+{
+	m_dMeshNameList.Clear();
+	if (m_pMesh)
+	{
+		TGMMeshSpec* pMeshSpec = 0;
+		TGMMesh* pMesh = 0;
+		TRndModel* pRndModel = 0;
+		m_pMesh->Mesh_Get(pMeshSpec, pMesh);
+		if (pMeshSpec)
+		{
+			pRndModel = (TRndModel*)IEngine()->Res()->Lock(pMeshSpec->m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
+		}
+		if (pRndModel)
+		{
+			for (int i = 0, numMeshes = pRndModel->GetNumMeshes(); i < numMeshes; ++i)
+			{
+				TRndMeshStatic* pSub = pRndModel->GetMesh(i);
+				m_dMeshNameList.Add(pSub->GetName());
+			}
+			IEngine()->Res()->Unlock(pRndModel);
+		}
+	}
+	if (m_dMeshNameList.IsEmpty())
+		m_dMeshNameList.Add("None");
+}
+
+
+
 
 void TMovieMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10373c70
 {
@@ -153,6 +105,27 @@ void TMovieMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10373
 		pScriptDef->Prop_AddStrList("Mesh Names", m_dSubMeshList, 256, 0);
 	}
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TArray<TString> s_MovieNames; // GLOBAL: SHH 0x11a95aac
 
 bool TMovieMesh::Setup() // FUNCTION: SHH 0x10373d80
 {
@@ -251,6 +224,20 @@ void IMovieTrigger::PreCache() // FUNCTION: SHH 0x10374680
 {
 }
 
+bool IMovieTrigger::Init() // FUNCTION: SHH 0x10374690
+{
+	if (!Parent::Init())
+		return false;
+
+	if (IsKeptInMemory())
+	{
+		if (IsFullScreen())
+			Warning(WARNING_LevelDesign, TString("IMovieTrigger with ID: %d is set as Full Screen and Kept in Memory.  This could be wasting a lot of memory.", GetID()));
+		LoadMovie();
+	}
+	return true;
+}
+
 void IMovieTrigger::Object_Remove() // FUNCTION: SHH 0x103747b0
 {
 	IObject::Object_Remove();
@@ -260,52 +247,6 @@ void IMovieTrigger::Object_Remove() // FUNCTION: SHH 0x103747b0
 		UnloadMovie();
 	m_pMovieTexture.Free(true);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void IMovieTrigger::Trigger() // FUNCTION: SHH 0x10374810
 {
@@ -321,6 +262,7 @@ void IMovieTrigger::Trigger() // FUNCTION: SHH 0x10374810
 	else
 		PlayMovie();
 }
+
 void IMovieTrigger::UnTrigger() // FUNCTION: SHH 0x103748e0
 {
 	Parent::UnTrigger();
@@ -344,34 +286,35 @@ void IMovieTrigger::UnTrigger() // FUNCTION: SHH 0x103748e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool IMovieTrigger::Init() // FUNCTION: SHH 0x10374690
+void IMovieTrigger::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10374a00
 {
-	if (!Parent::Init())
-		return false;
-
-	if (IsKeptInMemory())
+	if (pMessage->m_tag == TIDStringLiteral("PlayMovie"))
 	{
-		if (IsFullScreen())
-			Warning(WARNING_LevelDesign, TString("IMovieTrigger with ID: %d is set as Full Screen and Kept in Memory.  This could be wasting a lot of memory.", GetID()));
-		LoadMovie();
+		PlayMovie();
 	}
-	return true;
+	else if (pMessage->m_tag == TIDStringLiteral("StopMovie"))
+	{
+		StopMovie();
+		if (m_pTriggerWhenFinished)
+			GlobalSendTrigger(m_pTriggerWhenFinished, false, 0, false, 0, false);
+		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
+	}
+	else if (pMessage->m_tag == TIDStringLiteral("PauseMovie"))
+	{
+		PauseMovie();
+	}
+	else if (pMessage->m_tag == TIDStringLiteral("ResumeMovie"))
+	{
+		ResumeMovie();
+	}
 }
+
+
+
+
+
+
+
 
 
 
@@ -512,6 +455,30 @@ void IMovieTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10374e80
 
 
 
+
+bool IMovieTrigger::SetupMeshList() // FUNCTION: SHH 0x10375760
+{
+	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
+	{
+		if (!m_dMovieMeshList[i].Setup())
+		{
+			if (m_dMovieMeshList[i].m_pMesh && m_dMovieMeshList[i].m_SceneMeshName.Length())
+			{
+				Warning(WARNING_LevelDesign, TString("IMovieTrigger %d has both a linked object and a sector name, this is a faulty setup.", GetID()));
+				return false;
+			}
+			if (!m_dMovieMeshList[i].m_dSubMesh.Length())
+			{
+				Warning(WARNING_LevelDesign, TString("IMovieTrigger %d has a faulty setup."));
+				return false;
+			}
+		}
+	}
+	return true;
+}
+
+
+
 void IMovieTrigger::LoadMovie() // FUNCTION: SHH 0x103759a0
 {
 	if (!IsMovieLoaded())
@@ -522,6 +489,13 @@ void IMovieTrigger::LoadMovie() // FUNCTION: SHH 0x103759a0
 	}
 }
 
+
+
+
+
+
+
+
 void IMovieTrigger::UnloadMovie() // FUNCTION: SHH 0x10375a20
 {
 	if (IsMovieLoaded())
@@ -531,9 +505,46 @@ void IMovieTrigger::UnloadMovie() // FUNCTION: SHH 0x10375a20
 	}
 }
 
+
+
+
+
 bool IMovieTrigger::IsMovieLoaded() const // FUNCTION: SHH 0x10375a60
 {
 	return m_pMovieInterface != 0;
+}
+
+void IMovieTrigger::PlayMovie() // FUNCTION: SHH 0x10375a80
+{
+	m_stoppedOnce = false;
+	if (!IsMovieLoaded())
+		LoadMovie();
+	if (!IsMovieLoaded())
+		return;
+	if (!IsFullScreen() && !SetupMeshList())
+		return;
+	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
+	m_pMovieInterface->Loop(m_bLooping);
+	if (m_firstFrame != 1)
+		m_pMovieInterface->Seek((unsigned int)m_firstFrame);
+	if (IsFullScreen() && !m_bSceneStateChanged)
+	{
+		TRndScene::DisableAllActiveLists();
+		TRndScene::SetActive(TRndScene::Get3DDebugList(), true);
+		TRndScene::SetActive(TRndScene::Get2DDebugList(), true);
+		TRndScene::SetActive(TRndScene::GetDefaultUI2DListID(), true);
+		TRndScene::SetActive(TRndScene::GetDefaultUI3DListID(), true);
+		TRndScene::SetActive(TRndScene::GetDefaultUI2DPost3DListID(), true);
+		m_bSceneStateChanged = true;
+		TGO::OverrideFreezeState(true, false, false, false);
+	}
+	m_elapsedTime = 0.0f;
+	m_currentSubtitle = 0;
+	m_dSubtitleLines.Clear();
+	if (IStandard->base.pIF->pMovieSubtitleManager)
+		IStandard->base.pIF->pMovieSubtitleManager->Query(*m_movieName, m_dSubtitleLines);
+	m_pMovieInterface->SetVolumeAllTracks(IStandard->base.pIF->pDynamicParams->soundVolumeFX);
+	m_pMovieInterface->Play();
 }
 
 
@@ -541,18 +552,23 @@ bool IMovieTrigger::IsMovieLoaded() const // FUNCTION: SHH 0x10375a60
 
 
 
-
-
-
-
-
-
-
-
-
-
-
 #include "Scene/RndScene.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void IMovieTrigger::StopMovie() // FUNCTION: SHH 0x10375ca0
 {
@@ -588,11 +604,21 @@ void IMovieTrigger::PauseMovie() // FUNCTION: SHH 0x10375d50
 		m_pMovieInterface->Pause();
 }
 
+
+
+
+
 void IMovieTrigger::ResumeMovie() // FUNCTION: SHH 0x10375d90
 {
 	if (IsMovieLoaded())
 		m_pMovieInterface->Play();
 }
+
+
+
+
+
+
 
 bool IMovieTrigger::IsMoviePlaying() const // FUNCTION: SHH 0x10375dd0
 {
@@ -600,6 +626,11 @@ bool IMovieTrigger::IsMoviePlaying() const // FUNCTION: SHH 0x10375dd0
 		return m_pMovieInterface->IsPlaying();
 	return false;
 }
+
+
+
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
 {
@@ -616,21 +647,6 @@ bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-#include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/StdGlobal/StdGlobalParams.h"
 
 
 
@@ -676,7 +692,7 @@ void IMovieTrigger::UpdateMeshListFromMovie() // FUNCTION: SHH 0x10375f30
 }
 
 
-#include "../../Slayer/StdOS/PC/pcStdFile.h"
+
 
 void IMovieTrigger::SlayEd_Init() // FUNCTION: SHH 0x103760f0
 {
@@ -697,22 +713,6 @@ void IMovieTrigger::SlayEd_Init() // FUNCTION: SHH 0x103760f0
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void IMovieTrigger::Prop_Serialize() // FUNCTION: SHH 0x10376220
 {
@@ -763,132 +763,89 @@ void IMovieTrigger::Prop_Serialize() // FUNCTION: SHH 0x10376220
 #include "RndModel.hpp"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
-#include "GObjects/IMessenger.h"
+
 #include "GObjects/TInstRenderData.h"
 
-static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
-void TMovieMesh::SlayEd_QueryDrawInfo() // FUNCTION: SHH 0x10373a60
-{
-	m_dMeshNameList.Clear();
-	if (m_pMesh)
-	{
-		TGMMeshSpec* pMeshSpec = 0;
-		TGMMesh* pMesh = 0;
-		TRndModel* pRndModel = 0;
-		m_pMesh->Mesh_Get(pMeshSpec, pMesh);
-		if (pMeshSpec)
-		{
-			pRndModel = (TRndModel*)IEngine()->Res()->Lock(pMeshSpec->m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
-		}
-		if (pRndModel)
-		{
-			for (int i = 0, numMeshes = pRndModel->GetNumMeshes(); i < numMeshes; ++i)
-			{
-				TRndMeshStatic* pSub = pRndModel->GetMesh(i);
-				m_dMeshNameList.Add(pSub->GetName());
-			}
-			IEngine()->Res()->Unlock(pRndModel);
-		}
-	}
-	if (m_dMeshNameList.IsEmpty())
-		m_dMeshNameList.Add("None");
-}
 
-void IMovieTrigger::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10374a00
-{
-	if (pMessage->m_tag == TIDStringLiteral("PlayMovie"))
-	{
-		PlayMovie();
-	}
-	else if (pMessage->m_tag == TIDStringLiteral("StopMovie"))
-	{
-		StopMovie();
-		if (m_pTriggerWhenFinished)
-			GlobalSendTrigger(m_pTriggerWhenFinished, false, 0, false, 0, false);
-		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
-	}
-	else if (pMessage->m_tag == TIDStringLiteral("PauseMovie"))
-	{
-		PauseMovie();
-	}
-	else if (pMessage->m_tag == TIDStringLiteral("ResumeMovie"))
-	{
-		ResumeMovie();
-	}
-}
 
-bool IMovieTrigger::SetupMeshList() // FUNCTION: SHH 0x10375760
+
+void IMovieTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10376730
 {
+	ITrigger::SlayEd_QueryDrawInfo(dList);
+	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
+		m_dMovieMeshList[i].SlayEd_QueryDrawInfo();
+	if (m_pTriggerWhenFinished)
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenFinished, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
 	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
 	{
-		if (!m_dMovieMeshList[i].Setup())
-		{
-			if (m_dMovieMeshList[i].m_pMesh && m_dMovieMeshList[i].m_SceneMeshName.Length())
-			{
-				Warning(WARNING_LevelDesign, TString("IMovieTrigger %d has both a linked object and a sector name, this is a faulty setup.", GetID()));
-				return false;
-			}
-			if (!m_dMovieMeshList[i].m_dSubMesh.Length())
-			{
-				Warning(WARNING_LevelDesign, TString("IMovieTrigger %d has a faulty setup."));
-				return false;
-			}
-		}
+		if (m_dMovieMeshList[i].m_pMesh)
+			dList.Add(new TInstRenderDataLink(this, m_dMovieMeshList[i].m_pMesh, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
 	}
-	return true;
 }
 
-void IMovieTrigger::PlayMovie() // FUNCTION: SHH 0x10375a80
+
+
+
+
+
+
+
+
+
+const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac0
 {
-	m_stoppedOnce = false;
-	if (!IsMovieLoaded())
-		LoadMovie();
-	if (!IsMovieLoaded())
-		return;
-	if (!IsFullScreen() && !SetupMeshList())
-		return;
-	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
-	m_pMovieInterface->Loop(m_bLooping);
-	if (m_firstFrame != 1)
-		m_pMovieInterface->Seek((unsigned int)m_firstFrame);
-	if (IsFullScreen() && !m_bSceneStateChanged)
-	{
-		TRndScene::DisableAllActiveLists();
-		TRndScene::SetActive(TRndScene::Get3DDebugList(), true);
-		TRndScene::SetActive(TRndScene::Get2DDebugList(), true);
-		TRndScene::SetActive(TRndScene::GetDefaultUI2DListID(), true);
-		TRndScene::SetActive(TRndScene::GetDefaultUI3DListID(), true);
-		TRndScene::SetActive(TRndScene::GetDefaultUI2DPost3DListID(), true);
-		m_bSceneStateChanged = true;
-		TGO::OverrideFreezeState(true, false, false, false);
-	}
-	m_elapsedTime = 0.0f;
-	m_currentSubtitle = 0;
-	m_dSubtitleLines.Clear();
-	if (IStandard->base.pIF->pMovieSubtitleManager)
-		IStandard->base.pIF->pMovieSubtitleManager->Query(*m_movieName, m_dSubtitleLines);
-	m_pMovieInterface->SetVolumeAllTracks(IStandard->base.pIF->pDynamicParams->soundVolumeFX);
-	m_pMovieInterface->Play();
+	return "movieplayer";
 }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// FUNCTION: SHH 0x10378050 ??0?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAE@XZ
+// FUNCTION: SHH 0x103780d0 ??1?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAE@XZ
+// FUNCTION: SHH 0x103781d0 ?Clear@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXXZ
+// FUNCTION: SHH 0x10378260 ?OnHeapSwitch@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAEXXZ
+// FUNCTION: SHH 0x103782a0 ?OnHeapReset@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAEXXZ
+// FUNCTION: SHH 0x10378680 ?At@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEAAUTLineEntry@TMovieSubtitleManager@@H@Z
+// FUNCTION: SHH 0x10378770 ??$Destroy@PAUTLineEntry@TMovieSubtitleManager@@@opt@@YAXPAUTLineEntry@TMovieSubtitleManager@@0@Z
+// FUNCTION: SHH 0x10378370 ??0?$TArray@UTMovieMesh@@@@QAE@XZ
+// FUNCTION: SHH 0x103783f0 ??1?$TArray@UTMovieMesh@@@@UAE@XZ
+// FUNCTION: SHH 0x103784f0 ?OnHeapSwitch@?$TArray@UTMovieMesh@@@@UAEXXZ
+// FUNCTION: SHH 0x10378530 ?OnHeapReset@?$TArray@UTMovieMesh@@@@UAEXXZ
+// FUNCTION: SHH 0x103787e0 ?At@?$TArray@UTMovieMesh@@@@QAEAAUTMovieMesh@@H@Z
+// FUNCTION: SHH 0x103788d0 ??$Destroy@PAUTMovieMesh@@@opt@@YAXPAUTMovieMesh@@0@Z
+// FUNCTION: SHH 0x10379910 ?SetLength@?$TArray@UTMovieMesh@@@@QAEXHABUTMovieMesh@@@Z
+// FUNCTION: SHH 0x10379a50 ?Add@?$TArray@UTMovieMesh@@@@QAEHABUTMovieMesh@@@Z
+// FUNCTION: SHH 0x10379ca0 ?Remove@?$TArray@UTMovieMesh@@@@QAE_NH@Z
+// FUNCTION: SHH 0x10379e50 ?Erase@?$TArray@UTMovieMesh@@@@QAEXPAUTMovieMesh@@0@Z
+// FUNCTION: SHH 0x10379f40 ?Expand@?$TArray@UTMovieMesh@@@@AAEXH@Z
+// FUNCTION: SHH 0x10379fe0 ?MoveToNewBuffer@?$TArray@UTMovieMesh@@@@AAEXXZ
+// FUNCTION: SHH 0x1037a060 ?SetAllocLength@?$TArray@UTMovieMesh@@@@QAEXH@Z
+// FUNCTION: SHH 0x1037a1d0 ?Allocate@?$TArray@UTMovieMesh@@@@CAPAUTMovieMesh@@H@Z
+// FUNCTION: SHH 0x10378640 ??_E?$TArray@UTMovieMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10378c50 ??1?$TProperty_GroupList@UTMovieMesh@@@@UAE@XZ
+// FUNCTION: SHH 0x10378d00 ?GetTypeInfo@?$TProperty_GroupList@UTMovieMesh@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10378d30 ?IsTypeOf@?$TProperty_GroupList@UTMovieMesh@@@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10378db0 ?GetParentTypeInfo@?$TProperty_GroupList@UTMovieMesh@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10378de0 ?GetTypeName@?$TProperty_GroupList@UTMovieMesh@@@@UAEPBDXZ
+// FUNCTION: SHH 0x10378e00 ?NewProperty@?$TProperty_GroupList@UTMovieMesh@@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x10378ee0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTMovieMesh@@@@UBEPAXQAXF@Z
+// FUNCTION: SHH 0x10378f10 ?GetValue@?$TProperty_GroupList@UTMovieMesh@@@@UBEPAUTMovieMesh@@QAXF@Z
+// FUNCTION: SHH 0x10378fb0 ?SetValue@?$TProperty_GroupList@UTMovieMesh@@@@UAEXPAXABQAUTMovieMesh@@F@Z
+// FUNCTION: SHH 0x103790c0 ?SerializeList@?$TProperty_GroupList@UTMovieMesh@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x10379220 ?SerializeItem@?$TProperty_GroupList@UTMovieMesh@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x10379280 ?ConstrainItem@?$TProperty_GroupList@UTMovieMesh@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x103792c0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x10379370 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x10379450 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+// FUNCTION: SHH 0x10379490 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+// FUNCTION: SHH 0x103794d0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+// FUNCTION: SHH 0x10379530 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x103795b0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+// FUNCTION: SHH 0x10379660 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTMovieMesh@@@@QAX@Z
+// FUNCTION: SHH 0x103796c0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTMovieMesh@@QAXF@Z
+// FUNCTION: SHH 0x10379780 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTMovieMesh@@@@UTMovieMesh@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x10379d10 ??$rtti_cast@U?$TProperty_GroupList@UTMovieMesh@@@@@@YAPAU?$TProperty_GroupList@UTMovieMesh@@@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10379800 ??_E?$TProperty_GroupList@UTMovieMesh@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10378600 ??_E?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10377960 ??0TRndVisualHintP_Texture@@QAE@AAU?$TResource@UTRndTexture@@@@I_N@Z
 // FUNCTION: SHH 0x10377a60 ?Duplicate@TRndVisualHintP_Texture@@MAEPAUTRndVisualHint@@XZ
 // FUNCTION: SHH 0x10377b10 ??_GTRndVisualHintP_Texture@@UAEPAXI@Z
@@ -915,21 +872,4 @@ void IMovieTrigger::PlayMovie() // FUNCTION: SHH 0x10375a80
 // FUNCTION: SHH 0x10379d80 ??0TMovieMesh@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1037a220 ??$UninitializedCopy@PAUTMovieMesh@@PAU1@@opt@@YAXPAUTMovieMesh@@00@Z
 // FUNCTION: SHH 0x1037a2e0 ??$MoveOpt@PAUTMovieMesh@@PAU1@@detail@opt@@YAXPAUTMovieMesh@@00U?$IsPODTag@$0A@@01@@Z
-void IMovieTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10376730
-{
-	ITrigger::SlayEd_QueryDrawInfo(dList);
-	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
-		m_dMovieMeshList[i].SlayEd_QueryDrawInfo();
-	if (m_pTriggerWhenFinished)
-		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenFinished, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
-	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
-	{
-		if (m_dMovieMeshList[i].m_pMesh)
-			dList.Add(new TInstRenderDataLink(this, m_dMovieMeshList[i].m_pMesh, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
-	}
-}
 // FUNCTION: SHH 0x10377db0 ?Free@?$TResource@UTRndTexture@@@@QAE_N_N@Z
-const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac0
-{
-	return "movieplayer";
-}
