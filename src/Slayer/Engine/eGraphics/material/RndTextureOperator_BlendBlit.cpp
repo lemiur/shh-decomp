@@ -1,14 +1,14 @@
+#include "RenderAPI.h"
 #include "RndDriver_DX9.hpp"
 #include "RndTextureOperator_BlendBlit.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../ViewportFX/RndVFXManager.h"
 TRndPShader* TRndTextureOperator_BlendBlit::m_pPxlShader_TextureBlendDiffuse;
-TRndPShader* TRndTextureOperator_BlendBlit::m_pPxlShader_TextureBlendAlphaMask;
-TRndPShader* TRndTextureOperator_BlendBlit::m_pPxlShader_CopyColorWithMask;
+TRndPShader* TRndTextureOperator_BlendBlit::m_pPxlShader_TextureBlendAlphaMask = 0;
+TRndPShader* TRndTextureOperator_BlendBlit::m_pPxlShader_CopyColorWithMask = 0;
 #include "../platform_specific/dx9/RndStateStack_DX9.hpp"
 // include: c:\slayer\pc\slayer\engine\egraphics\platform_specific\dx9
-
 
 
 

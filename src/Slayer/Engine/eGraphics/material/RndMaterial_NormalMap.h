@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_NORMALMAP_H
 #define RNDMATERIAL_NORMALMAP_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_NormalMap : public TRndMaterial

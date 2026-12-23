@@ -1,3 +1,7 @@
+#include "RenderAPI.h"
+#include "CameraPriorityNames.h"
+#include "SHV_CharClassNames.h"
+#include "CameraDebugModes.h"
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComCombatSHV.h"
 #include "StdDynArray.hpp"
@@ -11,14 +15,14 @@
 #undef GetObject
 #include "GO.h"
 #include "ICharacter.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include <Slayer\standard\StdBitField.h>
 #include "../../SrcCore/GCore/TGCoreInterface.h"
 #include "StdMathTrig.h"
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
 #include "TMeshInfo.h"
 #include "GameCharState.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #define EPSILON 0.01f
 #include "StdMathLineSeg.h"
 #include "StdColor.h"
@@ -28,10 +32,6 @@
 #include "CameraTools.h"
 #include "StdCollision.h"
 #include "IPickup.h"
-
-
-
-
 
 
 

@@ -1,7 +1,7 @@
 #ifndef RNDPARTICLEGEOM_H
 #define RNDPARTICLEGEOM_H
 
-#include "RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "RndParticleInstAttr.h"
 #include "../RndColor.h"
 #include "../../../Standard/StdDynArray.h"

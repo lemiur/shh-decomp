@@ -1,18 +1,18 @@
+#include "RenderAPI.h"
 #include "RndTextureProcedure_ProjectedDamage.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../../../Standard/StdSimple.h"
-#include "../../../Standard/StdDynArray.hpp"
-#include "../Scene/RndCamera.hpp"
-#include "../system/RndCameraState.hpp"
+#include "StdDynArray.hpp"
+#include "Scene/RndCamera.hpp"
+#include "System/RndCameraState.hpp"
 #include "../system/RndDriver.h"
-#include "../Geometry/RndImm.h"
-#include "../Geometry/RndImm.hpp"
+#include "Geometry/RndImm.h"
+#include "RndImm.hpp"
 #include "../Helpers/Rnd2DPrim.h"
-#include "../Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "RndDynamicTextureManager.h"
-#include "../Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 #include "RndTexture.h"
-
 
 
 

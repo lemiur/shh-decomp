@@ -1,6 +1,8 @@
+// path: Slayer\Engine\eGraphics\scene\RndDecalAgent.cpp
+#include "RenderAPI.h"
 #include "RndDecalAgent.h"
 #include "../Geometry/RndGeometry.h"
-#include "../material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../../../Standard/StdMathInclude.h"
 #include "../../../Standard/StdMathPlane.h"
 struct DecalWorkData
@@ -39,13 +41,11 @@ struct DecalWorkData
 	static const int sizeOfClipedVertexBuffer = 36;
 	int numberOfTrianglesAngleCulled;
 };
-
-#include "../Geometry/rndModel.h"
-#include "RndCamera.hpp"
-#include "../system/RndCameraState.hpp"
+#include "Geometry/rndModel.h"
+#include "Scene/RndCamera.hpp"
+#include "System/RndCameraState.hpp"
 #include "../platform_specific/dx9/RndResource_DX9.h"
 #include "../../../Standard/StdTimer.h"
-#include <d3d9.h>
 #include "../../../Standard/StdStatistics.h"
 float Max3(float a, float b, float c) // FUNCTION: SHH 0x111029e0
 {
@@ -127,12 +127,12 @@ private:
 };
 static unsigned __int64 endDecal; // GLOBAL: SHH 0x11e0daa0
 static unsigned __int64 startDecal; // GLOBAL: SHH 0x11e0daa8
-static unsigned int gNumVerticesThisFrame; // GLOBAL: SHH 0x11e0dab0
-static unsigned int gNumLocksThisFrame; // GLOBAL: SHH 0x11e0dab4
-static unsigned int gLargestNumVertices; // GLOBAL: SHH 0x11e0dab8
-static unsigned int gLargestNumLocks; // GLOBAL: SHH 0x11e0dabc
-static float gLastMSDecalGenerationThisFrame; // GLOBAL: SHH 0x11e0dac0
-static float gLargestMSDecalGeneration; // GLOBAL: SHH 0x11e0dac4
+static unsigned int gNumVerticesThisFrame = 0; // GLOBAL: SHH 0x11e0dab0
+static unsigned int gNumLocksThisFrame = 0; // GLOBAL: SHH 0x11e0dab4
+static unsigned int gLargestNumVertices = 0; // GLOBAL: SHH 0x11e0dab8
+static unsigned int gLargestNumLocks = 0; // GLOBAL: SHH 0x11e0dabc
+static float gLastMSDecalGenerationThisFrame = 0.0f; // GLOBAL: SHH 0x11e0dac0
+static float gLargestMSDecalGeneration = 0.0f; // GLOBAL: SHH 0x11e0dac4
 // GLOBAL: SHH 0x11e0dad0
 static DecalVertexPool s_VertexScratchPool;
 
@@ -167,7 +167,7 @@ static DecalVertexPool s_VertexScratchPool;
 
 
 
-#include "../Geometry/RndImm.h"
+#include "Geometry/RndImm.h"
 
 bool DecalVertexPool::AddVertex(WorkFace::Vertex& vertex) // FUNCTION: SHH 0x1110b760
 {

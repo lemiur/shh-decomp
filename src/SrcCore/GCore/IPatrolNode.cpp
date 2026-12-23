@@ -1,7 +1,7 @@
+#include "XMLHeader.h"
 #include "IPatrolNode.h"
-#include "GObjects/InstanceManager.h"
-#include "GObjects/AI.h"
-
+#include "InstanceManager.h"
+#include "AI.h"
 
 
 

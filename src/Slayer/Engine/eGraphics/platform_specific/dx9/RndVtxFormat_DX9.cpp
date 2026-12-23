@@ -1,23 +1,23 @@
+#include "RenderAPI.h"
 #include "../../Geometry/RndVtxFormat.h"
 #include "RndDriver_DX9.hpp"
 #include "../../../../Standard/StdMem_Track.h"
 #include "../../../../Standard/StdEndian.h"
+static BYTE gpUsageTranslationLookupTable[RND_VTXATTRIBUTEUSAGE_NUMTYPES] =
+{
+	0, 0, D3DDECLUSAGE_POSITION, D3DDECLUSAGE_COLOR, D3DDECLUSAGE_TEXCOORD,
+	D3DDECLUSAGE_BLENDINDICES, D3DDECLUSAGE_BLENDWEIGHT, D3DDECLUSAGE_NORMAL,
+	D3DDECLUSAGE_BINORMAL, D3DDECLUSAGE_TANGENT, D3DDECLUSAGE_COLOR,
+	D3DDECLUSAGE_NORMAL, 0
+};
 
-static D3DDECLTYPE s_attributeTypes[RND_VTXATTRIBUTESIZE_NUMTYPES] =
+static D3DDECLTYPE gpTypeTranslationLookupTable[RND_VTXATTRIBUTESIZE_NUMTYPES] =
 {
 	D3DDECLTYPE_UNUSED, D3DDECLTYPE_FLOAT16_2, D3DDECLTYPE_UNUSED, D3DDECLTYPE_FLOAT16_4,
 	D3DDECLTYPE_FLOAT1, D3DDECLTYPE_FLOAT2, D3DDECLTYPE_FLOAT3, D3DDECLTYPE_FLOAT4,
 	D3DDECLTYPE_UNUSED, D3DDECLTYPE_UNUSED, D3DDECLTYPE_UNUSED, D3DDECLTYPE_UBYTE4,
 	D3DDECLTYPE_UNUSED, D3DDECLTYPE_SHORT2, D3DDECLTYPE_UNUSED, D3DDECLTYPE_SHORT4,
 	D3DDECLTYPE_D3DCOLOR, D3DDECLTYPE_UBYTE4N, D3DDECLTYPE_SHORT2N, D3DDECLTYPE_SHORT4N
-};
-
-static BYTE s_attributeUsage[RND_VTXATTRIBUTEUSAGE_NUMTYPES] =
-{
-	0, 0, D3DDECLUSAGE_POSITION, D3DDECLUSAGE_COLOR, D3DDECLUSAGE_TEXCOORD,
-	D3DDECLUSAGE_BLENDINDICES, D3DDECLUSAGE_BLENDWEIGHT, D3DDECLUSAGE_NORMAL,
-	D3DDECLUSAGE_BINORMAL, D3DDECLUSAGE_TANGENT, D3DDECLUSAGE_COLOR,
-	D3DDECLUSAGE_NORMAL, 0
 };
 
 
@@ -132,8 +132,8 @@ void TRndVtxFormat::ConvertToPlatformSpecific() // FUNCTION: SHH 0x11167880
 		}
 		else
 		{
-			unsigned long type = s_attributeTypes[m_pVtxAttributes[i].m_size];
-			unsigned long usage = s_attributeUsage[m_pVtxAttributes[i].m_usage];
+			unsigned long type = gpTypeTranslationLookupTable[m_pVtxAttributes[i].m_size];
+			unsigned long usage = gpUsageTranslationLookupTable[m_pVtxAttributes[i].m_usage];
 			pD3DVtxElements[numD3DVtxElementsAdded].Stream = currentStreamIdx;
 			pD3DVtxElements[numD3DVtxElementsAdded].Offset = currentOffset;
 			pD3DVtxElements[numD3DVtxElementsAdded].Type = BYTE(type);
@@ -315,8 +315,8 @@ unsigned int TRndVtxFormat::SwapVertexStreamEndian(void* streamVx) // FUNCTION: 
 			|| m_pVtxAttributes[i].m_usage == RND_VTXATTRIBUTEUSAGE_UNKNOWN)
 			continue;
 
-		D3DDECLTYPE type = s_attributeTypes[m_pVtxAttributes[i].m_size];
-		unsigned int usage = s_attributeUsage[m_pVtxAttributes[i].m_usage];
+		D3DDECLTYPE type = gpTypeTranslationLookupTable[m_pVtxAttributes[i].m_size];
+		unsigned int usage = gpUsageTranslationLookupTable[m_pVtxAttributes[i].m_usage];
 		switch (type)
 		{
 		case D3DDECLTYPE_FLOAT16_2:

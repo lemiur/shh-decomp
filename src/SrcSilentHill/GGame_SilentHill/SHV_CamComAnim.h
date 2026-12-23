@@ -2,7 +2,7 @@
 #define SHV_CAMCOMANIM_H
 #include "IEntity.h"
 #include "CameraControlComponents.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdMathMatrix.h"
 #include "../../Slayer/Engine/EAnimation/CineCameraNode.h"
 namespace HavokAnimationAPI { struct THavokAnimData; }

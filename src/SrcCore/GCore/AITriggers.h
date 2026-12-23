@@ -1,6 +1,6 @@
 #ifndef AITRIGGERS_H
 #define AITRIGGERS_H
-
+#include "VariableOperationNames.h"
 #include "TProperty.h"
 #include "AIEnumValues.h"
 #include "IInstancePtr.hpp"

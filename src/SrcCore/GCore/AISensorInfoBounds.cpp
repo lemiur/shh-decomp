@@ -1,7 +1,7 @@
 #include "AISensorInfoBounds.h"
 #include "AIWorldState.h"
 #include "StdDynArray.hpp"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIAttributes.h"
 #include "GObjects/GO.h"
 #include "GObjects/IInfoBound.h"

@@ -1,6 +1,6 @@
 #ifndef ISECTORINFO_H
 #define ISECTORINFO_H
-
+#include "XMLHeader.h"
 #include "IEntity.h"
 #include "EnvAttackTypes.h"
 #include "../IInstancePtr.hpp"

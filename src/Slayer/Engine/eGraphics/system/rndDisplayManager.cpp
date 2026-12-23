@@ -1,56 +1,56 @@
-#include "RndDisplayManager.h"
+#include "RenderAPI.h"
+#include "System/RndDisplayManager.h"
 #include "RndRenderTargetGroup.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../material/RndTexture.h"
 #include "../material/RndDynamicTexture.h"
-#include "RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../Scene/RndShadowMapAgent.h"
 #include <stdio.h>
 #include "rndDeviceManager.h"
-#include "../Scene/RndCamera.hpp"
-#include "../Scene/RndScene.h"
+#include "Scene/RndCamera.hpp"
+#include "Scene/RndScene.h"
 #include "../Scene/RndProcGeometryAgent.h"
 #include "../debugandprofile/RndDebug.h"
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
 #include "../../../Standard/StdTimer.h"
 #include "../../../StdGlobal/EGInterface.h"
-TRndCamera TRndDisplayManager::s_default2DCamera(RND_CAMERA_2D | 0x8); // GLOBAL: SHH 0x11e58e80
-TRndCamera TRndDisplayManager::s_defaultScreenFXCamera(RND_CAMERA_2D); // GLOBAL: SHH 0x11e58aa0
-TRndRenderTargetGroup* TRndDisplayManager::s_pRenderTargetGroup;
-TRndPShader* TRndDisplayManager::s_pBlurShader;
-TRndTexture* TRndDisplayManager::s_pQtrResBackbuffer;
-TRndTexture* TRndDisplayManager::m_pBackBufferRenderTarget;
+bool TRndDisplayManager::s_overrideSamplerFiltering = false;
+bool TRndDisplayManager::s_bIsRendering = false;
+bool TRndDisplayManager::s_bBlurredBandsInitialized = false; bool TRndDisplayManager::s_bRenderingSystemOverlay = false;
+float TRndDisplayManager::s_samplerMIPLODBias = 0.0f;
 TRndTexture* TRndDisplayManager::m_pBlurredBackBufferBands[1];
-TRndThreadSafeMergeableFlags<unsigned int> TRndDisplayManager::m_currentDebugRenderMode;
 bool TRndDisplayManager::s_bRequestedBlurredBackBufferBands[1];
 bool TRndDisplayManager::s_bBlurredBandsDirty = true;
-bool TRndDisplayManager::s_bBlurredBandsInitialized;
-bool TRndDisplayManager::s_useLightmaps = true;
-
-TRndTexture* TRndDisplayManager::m_pDefaultBackBuffer;
-TRndTexture* TRndDisplayManager::m_pDefaultDepthBuffer;
-TRndTexture* TRndDisplayManager::m_pDefaultFrontBuffer;
-TRndPShader* TRndDisplayManager::s_pPShaderStencilMask;
-TRndPShader* TRndDisplayManager::s_pPSDepthConvert;
-TRndPShader* TRndDisplayManager::s_pPSRestoreHiZAndStencil;
-TRndVShader* TRndDisplayManager::s_pVSRestoreHiZAndStencil;
-TColor TRndDisplayManager::m_ClearColor;
+TRndTexture* TRndDisplayManager::m_pBackBufferRenderTarget = 0;
+bool TRndDisplayManager::s_bAutoCacheRenderTarget = true; bool TRndDisplayManager::s_useLightmaps = true;
+TRndTexture* TRndDisplayManager::m_pDefaultDepthBuffer = 0;
+TRndTexture* TRndDisplayManager::m_pDefaultBackBuffer = 0;
+TRndTexture* TRndDisplayManager::m_pDefaultFrontBuffer = 0;
+unsigned short TRndDisplayManager::s_currentFrameCount = 0;
+TRndPShader* TRndDisplayManager::s_pBlurShader = 0;
+TRndRenderTargetGroup* TRndDisplayManager::s_pRenderTargetGroup = 0;
+TRndTexture* TRndDisplayManager::s_pQtrResBackbuffer = 0;
 TResource<TRndTexture> TRndDisplayManager::m_pUpNormalMap;
 TResource<TRndTexture> TRndDisplayManager::m_pBlackCubeMap;
 TResource<TRndTexture> TRndDisplayManager::m_pBlackTexture;
 TResource<TRndTexture> TRndDisplayManager::m_pWhiteTexture;
 TResource<TRndTexture> TRndDisplayManager::m_pWaterDebugTexture;
+TRndCamera TRndDisplayManager::s_default2DCamera(RND_CAMERA_2D | 0x8); // GLOBAL: SHH 0x11e58e80
+TRndCamera TRndDisplayManager::s_defaultScreenFXCamera(RND_CAMERA_2D); // GLOBAL: SHH 0x11e58aa0
+TColor TRndDisplayManager::m_ClearColor;
+TRndThreadSafeMergeableFlags<unsigned int> TRndDisplayManager::m_currentDebugRenderMode;
 
 unsigned int TRndDisplayManager::s_samplerStateMag = 2;
 unsigned int TRndDisplayManager::s_samplerStateMin = 2;
 unsigned int TRndDisplayManager::s_samplerStateMip = 2;
 unsigned int TRndDisplayManager::s_samplerAnisotropy = 1;
-bool TRndDisplayManager::s_overrideSamplerFiltering;
-bool TRndDisplayManager::s_bIsRendering;
-float TRndDisplayManager::s_samplerMIPLODBias;
-unsigned short TRndDisplayManager::s_currentFrameCount;
+TRndPShader* TRndDisplayManager::s_pPShaderStencilMask = 0;
+TRndPShader* TRndDisplayManager::s_pPSDepthConvert = 0;
+TRndPShader* TRndDisplayManager::s_pPSRestoreHiZAndStencil = 0;
+TRndVShader* TRndDisplayManager::s_pVSRestoreHiZAndStencil = 0; TRndTexture* TRndDisplayManager::m_p2DBackBuffer = 0; TRndTexture* TRndDisplayManager::m_p2DDepthBuffer = 0; TRndTexture* TRndDisplayManager::m_p3DDepthBuffer = 0;
 
 
 

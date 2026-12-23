@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include <Slayer\standard\TPropertySystem.h>
@@ -8,8 +9,8 @@
 #include "TXMLPropertyFormatter.hpp"
 #include <limits.h>
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-// GLOBAL: SHH 0x11a92124
-TArray<const char*> g_FontNameMessages;
+
+
 #include "TInstRenderData.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 // include: c:\slayer\PC
@@ -18,11 +19,10 @@ TArray<const char*> g_FontNameMessages;
 #include "StdTimer.h"
 #include "XMLDataLoader.hpp"
 INSTANCE_IMPLEMENT(ICustomTextManager, IEntity) // FUNCTION: SHH 0x10284970 // FUNCTION: SHH 0x10284980 // FUNCTION: SHH 0x10284990 // FUNCTION: SHH 0x102849a0 // FUNCTION: SHH 0x102849b0
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
 
 
 INSTANCE_IMPLEMENT(ICustomTextPoint, IPoint) // FUNCTION: SHH 0x102849f0 // FUNCTION: SHH 0x10284a00 // FUNCTION: SHH 0x10284a10 // FUNCTION: SHH 0x10284a20 // FUNCTION: SHH 0x10284a30
-
+TArray<const char*> g_FontNameMessages; // GLOBAL: SHH 0x11a92124
 #include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 
 

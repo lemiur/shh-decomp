@@ -3,10 +3,10 @@
 #include "StdAssert.h"
 #include "AIWeaponTools.h"
 #include "AIWorldState.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "GObjects/CharacterInventory.h"
 #include "GObjects/IPickup.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 
 
 

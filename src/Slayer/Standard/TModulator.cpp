@@ -74,7 +74,7 @@ TArchive& operator<<(TArchive& aArchive, TModulator*& pMod) // FUNCTION: SHH 0x1
 	if (pMod)
 	{
 		bool bSuccess = pMod->Serialize(aArchive);
-		ASSERTMSG(bSuccess, TErrorString("Failed to serialize modulator %s", pMod->GetName()));
+		ASSERTMSG(bSuccess, TErrorString("Failed to serialize modulator %s -DAM", pMod->GetName()));
 	}
 	else
 	{

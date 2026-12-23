@@ -1,7 +1,7 @@
 #include "../Common/StdAudioRest.h"
 #include <windows.h>
 #include "../../StdAudioFilter.h"
-
+#include "XMLHeader.h"
 
 
 

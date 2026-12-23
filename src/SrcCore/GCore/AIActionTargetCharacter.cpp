@@ -1,6 +1,6 @@
 // include: c:\slayer\PC
 #include "AIActionTargetCharacter.h"
-#include "SrcCore/GCore/GObjects/AI.h"
+#include "SrcCore\GCore\GObjects\AI.h"
 #include "AIWorkingMemory.h"
 #include "AITools.h"
 #include "AIMgr.h"

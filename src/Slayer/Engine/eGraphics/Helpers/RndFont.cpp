@@ -1,10 +1,12 @@
+#include "RenderAPI.h"
 #include "RndFont.h"
 #include "StdAssert.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "../material/RndTexture.h"
 #include "StdDynArray.hpp"
 #include "../material/RndMaterial_IMM.h"
 #include "StdAlg.h"
+TRndFont* TRndFont::s_lastFont = 0;
 namespace
 {
 	struct TUnicodeMapRec
@@ -23,18 +25,17 @@ namespace
 	private:
 		TArray<TRndFont::TUnicodeMap*> m_maps;
 	};
-
 	// GLOBAL: SHH 0x11dfc7dc
-	TUnicodeMapFactory* gpUnicodeMapFactory;
+	TUnicodeMapFactory* gpUnicodeMapFactory = 0;
 
 	enum { DEFAULT_FONT_NUM_CHARS = 160, DEFAULT_FONT_CHAR_WIDTH = 15,
 		DEFAULT_FONT_CHAR_HEIGHT = 24, DEFAULT_FONT_CHARS_PER_LINE = 16 };
 	enum { FONT_PRIMITIVE = 0x41, FONT_VERTICES_PER_GLYPH = 4, FONT_VERTEX_COMPONENTS = 3 };
 }
 #include "StdTextReader.h"
-#include "../VisualHints/RndVisualHint.h"
+#include "VisualHints/RndVisualHint.h"
 #include "../../../StdGlobal/EGInterface.h"
-#include "../Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 struct TRndFont::TUnicodeMap
 {
 	bool InitASCIIMap(unsigned char (&asciiMap)[128]) const;
@@ -56,7 +57,6 @@ TArray<TRndFont*> TRndFont::s_fonts;
 TResource<TRndMaterial> TRndFont::s_pMaterial;
 // GLOBAL: SHH 0x11900774
 int TRndFont::s_currentRenderList = -1;
-TRndFont* TRndFont::s_lastFont;
 inline bool TRndFont::TUnicodeMap::InitASCIIMap(unsigned char (&asciiMap)[128]) const // FUNCTION: SHH 0x10fdee00
 {
 	std::fill(asciiMap, asciiMap + TRndFont::m_asciiMapSize, 0);

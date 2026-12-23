@@ -1,3 +1,5 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "SHV_ISilentHillGuiManager.h"
 #include <InstanceManager.h>
 #include "SHV_UIScript.h"
@@ -9,12 +11,11 @@ enum { MANAGERFLAG_UNK400 = 0x400 };
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdOS/StdThreading.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../SrcCore/GCore/TFontManager.h"
 #include "../../SrcCore/GCore/GObjects/IInteractiveMesh.h"
 #include "SHV_ITip.h"
 #include "SHV_SHELL_PopupMessage.h"
-
 // GLOBAL: SHH 0x118f8650
 static const char* g_AllFonts[] = { "shv_digital_font", "shv_fontcento01", "shv_font_japanese", 0 };
 // GLOBAL: SHH 0x118f8660
@@ -27,9 +28,8 @@ static const char* g_AllLoadingScreenFonts[] = { "shv_fontcento01", "shv_font_ja
 static const char* g_NormalLoadingScreenFonts[] = { "shv_fontcento01", 0 };
 // GLOBAL: SHH 0x118f868c
 static const char* g_JapaneseLoadingScreenFonts[] = { "shv_font_japanese", 0 };
-
+namespace _UI { int s_bStillLoading = 1; } // GLOBAL: SHH 0x118f8694
 enum { RESOURCEFLAG_FONT_UNK2000 = 0x2000 };
-
 
 
 

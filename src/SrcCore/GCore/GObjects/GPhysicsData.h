@@ -4,7 +4,7 @@
 #include "../../../Slayer/Standard/StdString.h"
 #include "../../../Slayer/Standard/StdMathVector.h"
 #include "../../../Slayer/Standard/StdCollision.h"
-#include "../../../Slayer/Standard/StdRTTI.h"
+#include "StdRtti.h"
 #include "../../../Slayer/Standard/StdColor.h"
 #include "../../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 

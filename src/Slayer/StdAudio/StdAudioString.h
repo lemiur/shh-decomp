@@ -65,6 +65,9 @@ static StdAudioString SA_NAME_DEFAULT_CONTEXT("Default Context");
 static StdAudioString SA_NAME_LOADING_CONTEXT("Loading Context");
 static StdAudioString SA_NAME_INPUT("Input");
 static StdAudioString SA_NAME_OUTPUT("Output");
+const char SA_DEFAULT_ITEM_NAME[] = "";
+const char SA_DEFAULT_OUTPUT_NAME[] = "Default Output";
+const double SA_TIME_UNKNOWN = -1.0;
 }
 
 #endif

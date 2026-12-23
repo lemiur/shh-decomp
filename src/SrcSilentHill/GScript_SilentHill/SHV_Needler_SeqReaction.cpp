@@ -1,7 +1,7 @@
 // SHV_Needler_SeqReaction.cpp
 #include "SHV_NeedlerCharacter.h"
 #include "AutoGenCharSeq.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 // flags: /D GCORE_IMPORT
 #include "IWoundManager.h"
 
@@ -451,6 +451,24 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_OnBack_React, char_script_Needler) // FUNCTION: SHH
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnBack_React)
+short sq_idx_NDL_OnBack_GetUp_Fast;
+SCRIPT_SEQUENCE(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, "NDL_OnBack_GetUp_Fast", sq_idx_NDL_OnBack_GetUp_Fast) // FUNCTION: SHH 0x10a13f60
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_OnBack_GetUp_Fast) // FUNCTION: SHH 0x10a13fb0
+	m_defaultCategory.Set(_sqcat_knockdown);
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_animName = "R_NDL_OnBack_GetUp";
+	m_speed = 2.0f;
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_OnBack_GetUp_Fast) // FUNCTION: SHH 0x10a13ff0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a14150
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10a14170
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a141a0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(0, 23, -1), ) // FUNCTION: SHH 0x10a141d0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(24, 24, 0), c.Anim_SetSpeed(1.0f, 0); c.SetSqCat(14, false);) // FUNCTION: SHH 0x10a141f0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(25, -1, -1), ) // FUNCTION: SHH 0x10a14230
+SCRIPT_SEQUENCE_TICK(seq_NDL_OnBack_GetUp_Fast, char_script_Needler) // FUNCTION: SHH 0x10a14250
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnBack_GetUp_Fast)
 
 
 
@@ -551,6 +569,24 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_OnFront_React, char_script_Needler) // FUNCTION: SH
 	c.tTicksSpentInSeq++;
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnFront_React)
+short sq_idx_NDL_OnFront_GetUp_Fast;
+SCRIPT_SEQUENCE(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, "NDL_OnFront_GetUp_Fast", sq_idx_NDL_OnFront_GetUp_Fast) // FUNCTION: SHH 0x10a14b20
+
+SCRIPT_SEQUENCE_INIT(seq_NDL_OnFront_GetUp_Fast) // FUNCTION: SHH 0x10a14b70
+	m_defaultCategory.Set(_sqcat_fullycommitted);
+	m_defaultCategory.Set(_sqcat_knockedfacedown);
+	m_animName = "R_NDL_OnFront_GetUp";
+	m_speed = 2.0f;
+SCRIPT_SEQUENCE_EVENTS(seq_NDL_OnFront_GetUp_Fast) // FUNCTION: SHH 0x10a14bb0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a14d10
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10a14d30
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a14d60
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(0, 26, -1), ) // FUNCTION: SHH 0x10a14d90
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(27, 27, 0), c.Anim_SetSpeed(1.0f, 0); c.SetSqCat(17, false);) // FUNCTION: SHH 0x10a14db0
+	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(28, -1, -1), ) // FUNCTION: SHH 0x10a14df0
+SCRIPT_SEQUENCE_TICK(seq_NDL_OnFront_GetUp_Fast, char_script_Needler) // FUNCTION: SHH 0x10a14e10
+
+SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnFront_GetUp_Fast)
 
 
 
@@ -970,40 +1006,4 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_HeavyEnder_NeedlerR_GR, char_script_Needler) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_NeedlerR_GR)
 
-short sq_idx_NDL_OnBack_GetUp_Fast;
-SCRIPT_SEQUENCE(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, "NDL_OnBack_GetUp_Fast", sq_idx_NDL_OnBack_GetUp_Fast) // FUNCTION: SHH 0x10a13f60
 
-SCRIPT_SEQUENCE_INIT(seq_NDL_OnBack_GetUp_Fast) // FUNCTION: SHH 0x10a13fb0
-	m_defaultCategory.Set(_sqcat_knockdown);
-	m_defaultCategory.Set(_sqcat_fullycommitted);
-	m_animName = "R_NDL_OnBack_GetUp";
-	m_speed = 2.0f;
-SCRIPT_SEQUENCE_EVENTS(seq_NDL_OnBack_GetUp_Fast) // FUNCTION: SHH 0x10a13ff0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a14150
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10a14170
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a141a0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(0, 23, -1), ) // FUNCTION: SHH 0x10a141d0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(24, 24, 0), c.Anim_SetSpeed(1.0f, 0); c.SetSqCat(14, false);) // FUNCTION: SHH 0x10a141f0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(25, -1, -1), ) // FUNCTION: SHH 0x10a14230
-SCRIPT_SEQUENCE_TICK(seq_NDL_OnBack_GetUp_Fast, char_script_Needler) // FUNCTION: SHH 0x10a14250
-
-SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnBack_GetUp_Fast)
-
-short sq_idx_NDL_OnFront_GetUp_Fast;
-SCRIPT_SEQUENCE(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, "NDL_OnFront_GetUp_Fast", sq_idx_NDL_OnFront_GetUp_Fast) // FUNCTION: SHH 0x10a14b20
-
-SCRIPT_SEQUENCE_INIT(seq_NDL_OnFront_GetUp_Fast) // FUNCTION: SHH 0x10a14b70
-	m_defaultCategory.Set(_sqcat_fullycommitted);
-	m_defaultCategory.Set(_sqcat_knockedfacedown);
-	m_animName = "R_NDL_OnFront_GetUp";
-	m_speed = 2.0f;
-SCRIPT_SEQUENCE_EVENTS(seq_NDL_OnFront_GetUp_Fast) // FUNCTION: SHH 0x10a14bb0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TDummyCondition condition, ) // FUNCTION: SHH 0x10a14d10
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tTicksSpentInSeq = 0;) // FUNCTION: SHH 0x10a14d30
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) // FUNCTION: SHH 0x10a14d60
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(0, 26, -1), ) // FUNCTION: SHH 0x10a14d90
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(27, 27, 0), c.Anim_SetSpeed(1.0f, 0); c.SetSqCat(17, false);) // FUNCTION: SHH 0x10a14db0
-	SCRIPT_SEQUENCE_EVENT(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, TFrameRangeCondition condition(28, -1, -1), ) // FUNCTION: SHH 0x10a14df0
-SCRIPT_SEQUENCE_TICK(seq_NDL_OnFront_GetUp_Fast, char_script_Needler) // FUNCTION: SHH 0x10a14e10
-
-SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnFront_GetUp_Fast)

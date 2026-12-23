@@ -1,7 +1,7 @@
 #ifndef TPROPERTYHANDLER_H
 #define TPROPERTYHANDLER_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdDynArray.h"
 
 struct TTypeInfoPrim;

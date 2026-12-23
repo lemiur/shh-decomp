@@ -1,5 +1,5 @@
 // include: c:\slayer\PC
-#include "Slayer/standard/TPropertySystem.h"
+#include "Slayer\standard\TPropertySystem.h"
 #include "StdDynArray.hpp"
 #include "IInstancePtr.hpp"
 #include "ICharacter.h"
@@ -8,26 +8,26 @@
 #include "GObjects/GO.h"
 #include "GObjects/IMesh.h"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "InstanceManager.h"
 #include "AI.h"
 #include "AITools.h"
 #include "AIBrain.h"
-#include "AIWorkingMemory.h"
 #include "GObjects/ICameraControl.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include <stdio.h>
-#include "AIDebug.h"
 #include "GObjects/IInteractiveMesh.h"
 #include "AIMovement.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "HintBoundTypeNames.h"
 #undef GetObject
 struct ICharacter;
 struct TAIHintDependency;
 struct TArchive;
 struct TProperty;
 struct TRTTI;
-
 // FUNCTION: SHH 0x106b4860 ?FindItem@?$TArray@I@@QBE_NABIAAH@Z
 
 #include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
@@ -35,7 +35,7 @@ struct TRTTI;
 // GLOBAL: SHH 0x118e7778
 static const char* s_playModeValues[] = {
 	"Once",
-	"Until Notified By Script"
+	"Until Notified By Script", 0
 };
 
 

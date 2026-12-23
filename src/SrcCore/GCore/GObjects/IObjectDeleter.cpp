@@ -7,8 +7,8 @@
 #include "IMesh.h"
 #undef GetObject
 #include "GO.h"
-
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 
 
@@ -62,7 +62,7 @@ void IObjectDeleter::Prop_Serialize() // FUNCTION: SHH 0x104d3070
 	GetClassScriptDef()->Prop_AddFlt("Max Range", m_maxRange, 0, -1e38f, 1e38f)->SetHelpText("Objects further than max range are not deleted.")->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddBool("Check Visibility?", m_bCheckVisibility, 0)->SetHelpText("Do Line Trace Check?");
 	GetClassScriptDef()->Prop_AddBool("Delete When Invisible?", m_bDeleteWhenInvisible, 0)->SetHelpText("If TRUE delete when invisible, otherwise delete when visible. Check Visibility must be TRUE.");
-	GetClassScriptDef()->Prop_AddDrp("Source Of Visibility Trace", m_visibilityTraceSource, 0, g_dObjectDeleterTraceSourceDesc, 3)->SetHelpText("Can AI pick this up? Or can AI pick up after player picks it up.");
+	GetClassScriptDef()->Prop_AddDrp("Source Of Visibility Trace", m_visibilityTraceSource, 0, g_dObjectDeleterTraceSourceDesc, 3)->SetHelpText("Can AI pick this up? Or can AI pick this up after player picks it up.");
 	GetClassScriptDef()->Prop_AddClassList("Class Types", m_dClassTypes, 64, 0, ICharacter::GetRTTI())->SetHelpText("If you add class types here, the IObjectDeleter will delete all of these class types that exist.");
 	GetClassScriptDef()->Prop_AddBool("Class Types Affects Ghosted", m_bClassTypesAffectGhosted, 0)->SetHelpText("If you add class types, this determines whether or not ghosted objects of that type should be affected.");
 	GetClassScriptDef()->Prop_AddInstPtrList("Delete Associated With This Object", m_dpDeleteAssociatedObjects, 64, 0)->SetHelpText("This can be linked to either an ICreatureFactory or ICharacterManager ( destroyed all creatures spawned by the factory/manager ) or to a formation member ( destroying everyone in the formation ).");

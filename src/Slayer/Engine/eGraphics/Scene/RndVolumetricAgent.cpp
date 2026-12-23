@@ -1,21 +1,21 @@
+#include "RenderAPI.h"
 #include "RndVolumetricAgent.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../system/RndRenderTargetGroup.h"
-#include "../system/RndDisplayManager.h"
 #include "../../../Standard/StdAssert.h"
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
-#include "../system/RndCameraState.hpp"
+#include "RndDriver_DX9.hpp"
+#include "System/RndCameraState.hpp"
 #include "RndVolumetric.h"
-#include "../material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../../../Standard/StdMathHomogeneousMatrix.h"
 static TRndVShader* gpVShaderFogBuffer; // GLOBAL: SHH 0x11e57f30
-static TRndVShader* gpVShaderFullScreen; // GLOBAL: SHH 0x11e57f34
-static TRndPShader* gpPShaderFogBuffer; // GLOBAL: SHH 0x11e57f38
-static TRndPShader* gpPShaderFullScreen; // GLOBAL: SHH 0x11e57f3c
-static TRndTexture* gpPenetrationBuffer; // GLOBAL: SHH 0x11e57f40
-static unsigned int gRefCounter; // GLOBAL: SHH 0x11e57f4c
-static TRndRenderTargetGroup* s_pRenderTargetGroup; // GLOBAL: SHH 0x11e57f50
-
+static TRndVShader* gpVShaderFullScreen = 0; // GLOBAL: SHH 0x11e57f34
+static TRndPShader* gpPShaderFogBuffer = 0; // GLOBAL: SHH 0x11e57f38
+static TRndPShader* gpPShaderFullScreen = 0; // GLOBAL: SHH 0x11e57f3c
+static float g_kernelScale = 2.0f; static unsigned int g_numTaps = 8; static TRndTexture* gpPenetrationBuffer = 0; static TRndTexture* gpFinalBufferAccumulate = 0; static TRndTexture* gpStencilBuffer = 0; // GLOBAL: SHH 0x11e57f40
+static unsigned int gRefCounter = 0; // GLOBAL: SHH 0x11e57f4c
+static TRndRenderTargetGroup* s_pRenderTargetGroup = 0; // GLOBAL: SHH 0x11e57f50
+// path: Slayer\Engine\eGraphics\scene\RndVolumetricAgent.cpp
 void TRndVolumetricAgent::PreAllocateTextures() // FUNCTION: SHH 0x1113fc90
 {
 	ASSERTMSG(!s_pRenderTargetGroup, "We already have a texture group!");
@@ -35,8 +35,8 @@ void TRndVolumetricAgent::PreAllocateTextures() // FUNCTION: SHH 0x1113fc90
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
 #include "../../../Standard/StdStatistics.h"
 #include "../../../Standard/StdString.h"
-#include "RndCamera.hpp"
-static bool s_clearBackBuffer; // GLOBAL: SHH 0x11e57f54
+#include "Scene/RndCamera.hpp"
+static bool g_debugVolumetric = false; // GLOBAL: SHH 0x11e57f54
 static const TVector2 g_Poisson[8] = { TVector2(0.0f, 0.0f), TVector2(0.527837f, -0.085868f), TVector2(-0.040088f, 0.536087f), TVector2(-0.670445f, -0.179949f), TVector2(-0.419418f, -0.616039f), TVector2(0.440453f, -0.639399f), TVector2(-0.757088f, 0.349334f), TVector2(0.574619f, 0.685879f) };
 static TVector4 g_PoissonScaled[8];
 
@@ -567,7 +567,7 @@ void TRndVolumetricAgent::Execute() // FUNCTION: SHH 0x11140bc0
 	unsigned int numPasses = 0;
 	TVolumetricRenderingPass renderingPass[TVolumetricRenderingPass::MAX_RENDERING_PASSES];
 
-	if (s_clearBackBuffer)
+	if (g_debugVolumetric)
 	{
 		TRndDriver::ClearFrameBuffer(1, TColor(0, 0, 0, 0), 1.0f, 0);
 	}

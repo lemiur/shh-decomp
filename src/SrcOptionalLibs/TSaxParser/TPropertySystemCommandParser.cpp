@@ -1,7 +1,7 @@
 #include "TPropertySystemCommandParser.h"
 #include "TSaxParser.h"
 #include "../../Slayer/Standard/StdAssert.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Slayer/Standard/StdTextReader.h"
 #include "../../Slayer/Standard/TSaxNode.h"
 #include <windows.h>

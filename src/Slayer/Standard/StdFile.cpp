@@ -99,7 +99,7 @@ const char* TArchiveReadFile::GetName() // FUNCTION: SHH 0x100a81e0
 {
 	if (m_fakeName.IsEmpty())
 		return StdFile::GetFilePath(m_fileHandle);
-	return *m_fakeName;
+	return m_fakeName.GetBufPtr();
 }
 
 bool TArchiveReadFile::IsReading() // FUNCTION: SHH 0x100a8220
@@ -653,7 +653,7 @@ void TArchiveReadFile::ChunkBegin(const char* pachId, unsigned int engineVersion
 	chunkHeader.achId[4] = 0;
 	ASSERTMSG(!StrICmp(pachId, chunkHeader.achId), TString("While reading file \"%s\": Expecting chunk with id = \"%s\", but found the following string instead: \"%s\"", GetName(), pachId, chunkHeader.achId));
 	ASSERTMSG(chunkHeader.engineVersionNumber >= engineVersion, TString("File %s has version 0x%08X, which is older than minimum version 0x%08X", GetName(), chunkHeader.engineVersionNumber, engineVersion));
-	ASSERTMSG(chunkHeader.engineVersionNumber <= Version_GetTech(), TString("File %s has version 0x%08X, which is newer than the application version 0x%08X.  Please upgrade your _bin if possible.", GetName(), chunkHeader.engineVersionNumber, Version_GetTech()));
+	ASSERTMSG(chunkHeader.engineVersionNumber <= TECH_VERSION, TString("File %s has version 0x%08X, which is newer than the application version 0x%08X.  Please upgrade your _bin if possible.", GetName(), chunkHeader.engineVersionNumber, Version_GetTech()));
 
 
 	TTrivialMemoryPool::PushMemoryPool(0);
@@ -1094,23 +1094,23 @@ bool TArchiveGetSize::SeekPosition(int offset) // FUNCTION: SHH 0x100a9630
 }
 
 
-inline TArchive::TArchive() // FUNCTION: SHH 0x100a8040
-{
-	version = -1;
-	m_bArchiveDefaults = false;
-	minRequiredVersion = 0;
-	errorMessage = 0;
-}
-
-inline TArchive::~TArchive() // FUNCTION: SHH 0x100a8070
-{
-}
+// FUNCTION: SHH 0x100a8040 ??0TArchive@@QAE@XZ
+// FUNCTION: SHH 0x100a8070 ??1TArchive@@UAE@XZ
+// FUNCTION: SHH 0x100a8080 ?GetRequiresEndianSwap@TArchive@@UBE_NXZ
 
 
-inline bool TArchive::GetRequiresEndianSwap() const // FUNCTION: SHH 0x100a8080
-{
-	return false;
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

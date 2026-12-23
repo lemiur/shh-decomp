@@ -4,7 +4,7 @@
 #include "../IInstancePtr.hpp"
 #include "IEntity.h"
 #include "../TCameraInterp.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdAssert.h"
 
 struct ICharacter;

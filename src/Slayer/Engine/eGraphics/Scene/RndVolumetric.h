@@ -1,8 +1,8 @@
 #ifndef RNDVOLUMETRIC_H
 #define RNDVOLUMETRIC_H
 
-#include "RndConvexHull.h"
-#include "../Geometry/RndRenderable.h"
+#include "scene/RndConvexHull.h"
+#include "Geometry/rndRenderable.h"
 
 enum TRndVolumetricDepthComplexityCalc
 {

@@ -1,10 +1,10 @@
+#include "RenderAPI.h"
 #include "RndVolumetric.h"
-#include "../Geometry/RndIMM.h"
-#include "../system/RndCameraState.hpp"
+#include "Geometry/RndImm.h"
+#include "System/RndCameraState.hpp"
 #include "../Geometry/RndVtxFormat.h"
 #include "../../../Standard/StdSimple.h"
-
-static TRndVtxFormat* s_pVtxFormat; // GLOBAL: SHH 0x11e0da7c
+static TRndVtxFormat* s_pVolumetricVtxFormat; // GLOBAL: SHH 0x11e0da7c
 
 
 
@@ -54,10 +54,10 @@ TRndVolumetric::~TRndVolumetric() // FUNCTION: SHH 0x110fecc0
 
 void TRndVolumetric::OnMapUnload() // FUNCTION: SHH 0x110fed60
 {
-	if (s_pVtxFormat)
+	if (s_pVolumetricVtxFormat)
 	{
-		TRndVtxFormat::Destroy(s_pVtxFormat);
-		s_pVtxFormat = 0;
+		TRndVtxFormat::Destroy(s_pVolumetricVtxFormat);
+		s_pVolumetricVtxFormat = 0;
 	}
 }
 
@@ -119,12 +119,12 @@ void TRndVolumetric::SynchronizeForMultiThreading() // FUNCTION: SHH 0x110fef00
 
 void TRndVolumetric::ConstructIMMGeometry() // FUNCTION: SHH 0x110fef10
 {
-	if (!s_pVtxFormat)
+	if (!s_pVolumetricVtxFormat)
 	{
 		TRndVtxFormat::Begin(2);
 		TRndVtxFormat::AddStreamDelimiter(0);
 		TRndVtxFormat::AddVtxAttribute(RND_VTXATTRIBUTEUSAGE_POSITION, RND_VTXATTRIBUTESIZE_FLOAT32_3);
-		s_pVtxFormat = TRndVtxFormat::EndAndRegister(true, false);
+		s_pVolumetricVtxFormat = TRndVtxFormat::EndAndRegister(true, false);
 	}
 	TVector farPoint(0.0f, 0.0f, 0.0f);
 	float maxDistSq = 0.0f;
@@ -133,7 +133,7 @@ void TRndVolumetric::ConstructIMMGeometry() // FUNCTION: SHH 0x110fef10
 	if (m_pIMMGeometry)
 	{
 		m_pIMMGeometry->SetWorldMtx(&TMatrix4::IDENTITY);
-		m_pIMMGeometry->SetVertexFormat(s_pVtxFormat);
+		m_pIMMGeometry->SetVertexFormat(s_pVolumetricVtxFormat);
 		m_pIMMGeometry->SetBoundSphere(m_bound);
 		TRndImmStream& stream = m_pIMMGeometry->GetStream(IMMSTREAM_VERTEX);
 		if (stream.Lock(0, -1))

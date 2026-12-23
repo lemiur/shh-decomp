@@ -1,8 +1,8 @@
 #ifndef RNDVISUALHINT_GROUNDFOGHOLE_H
 #define RNDVISUALHINT_GROUNDFOGHOLE_H
-#include "RndVisualHint.h"
-#include "../system/RndMemory.h"
-#include "../Geometry/RndRenderable.h"
+#include "VisualHints/RndVisualHint.h"
+#include "System/RndMemory.h"
+#include "Geometry/rndRenderable.h"
 struct TRndVisualHint_GroundFogHole : public TRndVisualHint
 {
 RND_PRIVATE:

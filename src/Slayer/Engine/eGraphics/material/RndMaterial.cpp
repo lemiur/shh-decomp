@@ -1,14 +1,15 @@
+#include "RenderAPI.h"
 #include "RndMaterial.hpp"
-#include "RndTextureProcedureManager.h"
+#include "Material/RndTextureProcedureManager.h"
 #include "../Geometry/RndVtxFormat.h"
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "RndDriver_DX9.hpp"
 #include "../system/RndParser.h"
 #include "StdArchive.h"
 #include "StdDynArray.hpp"
 #include "StdMem_Track.h"
 #include "StdSimple.h"
 #include "StdAssert.h"
-#include "../Geometry/RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "StdMemory.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "RndMaterial_IMM.h"
@@ -46,19 +47,18 @@
 #include "RndMaterial_LerpMaskSkin.h"
 #include "RndMaterial_Mirror.h"
 #include "RndMaterial_MoviePlayback.h"
-#include "../Geometry/RndIMM.h"
-#include "../Geometry/rndModel.h"
+#include "Geometry/RndImm.h"
+#include "Geometry/rndModel.h"
 #include "StdFile.h"
 #include "StdMathHomogeneousMatrix.h"
 #include "../system/RndDirectory.h"
-enum { STDFILE_SUCCESS = 0 };
+#include "StdFileError.h"
 #include "StdStatistics.h"
-static float s_zBiasSlope = -1.0f; // GLOBAL: SHH 0x11900b00
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../VisualHints/RndVisualHint_Debug.h"
-#include "../Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "RndTextureProcedure.h"
-#include "../Scene/RndLight.h"
+#include "Scene/rndLight.h"
 
 TRndColor TRndMaterial::s_ambientTint[2] = { TRndColorConvert(1.0f, 1.0f, 1.0f, 0.0f), TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f) };
 TRndColor TRndMaterial::s_finalTint[2] = { TRndColorConvert(1.0f, 1.0f, 1.0f, 1.0f), TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f) };
@@ -67,21 +67,21 @@ TRndColor TRndMaterial::s_ambientNode[6] = { TRndColorConvert(0.0f, 0.0f, 0.0f, 
 TVector4 TRndMaterial::s_uvMtx[8] = { TVector4(1.0f, 0.0f, 0.0f, 0.0f), TVector4(0.0f, 1.0f, 0.0f, 0.0f), TVector4(1.0f, 0.0f, 0.0f, 0.0f), TVector4(0.0f, 1.0f, 0.0f, 0.0f), TVector4(1.0f, 0.0f, 0.0f, 0.0f), TVector4(0.0f, 1.0f, 0.0f, 0.0f), TVector4(1.0f, 0.0f, 0.0f, 0.0f), TVector4(0.0f, 1.0f, 0.0f, 0.0f) };
 TVector4 TRndMaterial::s_fogColour(1.0f, 1.0f, 1.0f, 1.0f);
 TVector4 TRndMaterial::s_fogCoeffs(0.0f, 0.0f, 0.0f, 0.0f);
-float TRndMaterial::s_fogVolFarPlane = 1000.0f;
-float TRndMaterial::s_fogVolNearPlane;
-float TRndMaterial::s_fogDensity;
-TRndTexture* TRndMaterial::s_pLastTexture;
-TRndTexture* TRndMaterial::s_pSrcShadowmap;
-TRectangle* TRndMaterial::s_pSrcShadowArea;
-TRectangle* TRndMaterial::s_pDstShadowArea;
-bool TRndMaterial::s_bAffectedBySunlight;
-bool TRndMaterial::s_bUseSunlight;
-const TRndBoneData* TRndMaterial::s_pLastBoneData;
-unsigned int TRndMaterial::s_lastBoneGroup;
-unsigned int TRndMaterial::s_numProjectors;
-unsigned int TRndMaterial::s_numPerPixels;
-unsigned int TRndMaterial::s_numProjectorsUncapped;
-unsigned int TRndMaterial::s_numPerPixelsUncapped;
+
+TRndTexture* TRndMaterial::s_pLastTexture = 0;
+TRndTexture* TRndMaterial::s_pSrcShadowmap = 0;
+TRectangle* TRndMaterial::s_pSrcShadowArea = 0;
+TRectangle* TRndMaterial::s_pDstShadowArea = 0;
+float TRndMaterial::s_fogDensity = 0.0f;
+float TRndMaterial::s_fogVolNearPlane = 0.0f;
+bool TRndMaterial::s_bAffectedBySunlight = false;
+bool TRndMaterial::s_bUseSunlight = false;
+const TRndBoneData* TRndMaterial::s_pLastBoneData = 0;
+unsigned int TRndMaterial::s_lastBoneGroup = 0;
+unsigned int TRndMaterial::s_numProjectors = 0;
+unsigned int TRndMaterial::s_numPerPixels = 0;
+unsigned int TRndMaterial::s_numProjectorsUncapped = 0;
+unsigned int TRndMaterial::s_numPerPixelsUncapped = 0;
 TRndColor TRndMaterial::s_sunLightColor;
 TVector TRndMaterial::s_sunLightDirection;
 TVector4 TRndMaterial::s_lightShadowAttenuationFactors[5];
@@ -93,7 +93,7 @@ TRndMaterialBlendParams TRndMaterial::s_blendParams[7] = { TRndMaterialBlendPara
 
 
 // GLOBAL: SHH 0x11900978
-const char* gpMaterialTypeStrings[RND_MATERIAL_NUMTYPES] =
+unsigned int TRndMaterial::s_colWriteMask = 0xF; const char* gpMaterialTypeStrings[RND_MATERIAL_NUMTYPES] =
 {
 	"$$NULL$$",
 	"IMM",
@@ -139,9 +139,9 @@ const char* gpMaterialTypeStrings[RND_MATERIAL_NUMTYPES] =
 
 
 
-
+float TRndMaterial::s_fogVolFarPlane = 1000.0f;
 // GLOBAL: SHH 0x11900a10
-static const char* s_sortingGroupNames[RND_MATERIAL_SORTGROUP_NUMTYPES] =
+const char* gpMaterialSortGroupStrings[RND_MATERIAL_SORTGROUP_NUMTYPES] =
 {
 	"RND_MATERIAL_SORTGROUP_DEFAULT",
 	"RND_MATERIAL_SORTGROUP_SKYBOX_TRANSPARENT",
@@ -1622,8 +1622,8 @@ TResource<TRndMaterial> TRndMaterial::CreateFromAsset(const char* assetName) // 
 
 
 }
-static const TVector4 s_additiveFogColour(0.0f, 0.0f, 0.0f, 0.0f);
-static const TVector4 s_multiplyFogColour(1.0f, 1.0f, 1.0f, 1.0f);
+static const TVector4 s_fogBodgeAdditive(0.0f, 0.0f, 0.0f, 0.0f);
+static const TVector4 s_fogBodgeMultiplicative(1.0f, 1.0f, 1.0f, 1.0f);
 void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsigned int fogColReg, TRndFinalBlendType finalBlendType) // FUNCTION: SHH 0x11063b80
 {
 	// Multiplied and additive blends fog towards their own colours instead of s_fogColour.
@@ -1633,10 +1633,10 @@ void TRndMaterial::SetupFogConstants(const unsigned int fogCoeffReg, const unsig
 	case RND_FINALBLEND_ADD:
 	case RND_FINALBLEND_SUBTRACT:
 	case RND_FINALBLEND_ADD_ALPHA:
-		pFogColour = &s_additiveFogColour.x;
+		pFogColour = &s_fogBodgeAdditive.x;
 		break;
 	case RND_FINALBLEND_MULTIPLY:
-		pFogColour = &s_multiplyFogColour.x;
+		pFogColour = &s_fogBodgeMultiplicative.x;
 		break;
 	}
 
@@ -1734,7 +1734,7 @@ void TRndMaterial::EnableCommon(const unsigned int renderMode, const unsigned in
 			TRndDriver::AlphaFunc_Set(7, m_alphaTestThreshold);
 		}
 
-		SetBlendMode(m_finalBlendMode);
+		SetBlendMode(m_finalBlendMode); static float s_zBiasSlope = -1.0f; // GLOBAL: SHH 0x11900b00
 		TRndDriver::DepthTest_Set(m_zTest, m_zWrite);
 		TRndDriver::ZBias_Set(m_zBias, m_zBias != 0.0 ? s_zBiasSlope : 0.0f);
 	}
@@ -2024,14 +2024,14 @@ void TRndMaterial::SetLights(TRndLightBatch* pLightBatch) // FUNCTION: SHH 0x110
 const char* TRndMaterial::SortingGroupTypeToString(TRndMaterialSortingGroupType sortGroup) // FUNCTION: SHH 0x11064ea0
 {
 	ASSERT(sortGroup >= 0 && sortGroup < RND_MATERIAL_SORTGROUP_NUMTYPES);
-	return s_sortingGroupNames[sortGroup];
+	return gpMaterialSortGroupStrings[sortGroup];
 }
 
 TRndMaterialSortingGroupType TRndMaterial::StringToSortingGroupType(const char* str) // FUNCTION: SHH 0x11064ef0
 {
 	for (int i = 0; i < RND_MATERIAL_SORTGROUP_NUMTYPES; ++i)
 	{
-		if (StrICmp(str, s_sortingGroupNames[i]) == 0)
+		if (StrICmp(str, gpMaterialSortGroupStrings[i]) == 0)
 		{
 			return static_cast<TRndMaterialSortingGroupType>(i);
 		}

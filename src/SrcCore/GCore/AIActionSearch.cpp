@@ -1,5 +1,5 @@
 #include "AIActionSearch.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AIBrain.h"
 #include "AITools.h"

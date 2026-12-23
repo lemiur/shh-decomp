@@ -1,7 +1,7 @@
+#include "XMLHeader.h"
 #include "../../StdAudioLock.h"
 #include <windows.h>
 #include "../../StdAudioFilter.h"
-
 
 
 

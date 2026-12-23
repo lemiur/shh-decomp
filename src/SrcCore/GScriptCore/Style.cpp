@@ -3,23 +3,23 @@
 #include "StdMathTrig.h"
 #include "StdAssert.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-// GLOBAL: SHH 0x11eb3ae8
-float scripting::TStyle::x_2Anim;
 
-// GLOBAL: SHH 0x11eb3ae0
-float scripting::TStyle::x_3Anim;
+float scripting::TStyle::x_5Anim = 0.0f; // GLOBAL: SHH 0x11eb3ad8
 
-// GLOBAL: SHH 0x11eb3ae4
-float scripting::TStyle::angle_4Anim;
+
+float scripting::TStyle::y_4AnimAndCenter = 0.0f; // GLOBAL: SHH 0x11eb3adc
+
+
+float scripting::TStyle::x_3Anim = 0.0f; // GLOBAL: SHH 0x11eb3ae0
 
 // GLOBAL: SHH 0x11eb36d0
 float scripting::TStyle::x_4AnimAndCenter;
 
-// GLOBAL: SHH 0x11eb3adc
-float scripting::TStyle::y_4AnimAndCenter;
 
-// GLOBAL: SHH 0x11eb3ad8
-float scripting::TStyle::x_5Anim;
+float scripting::TStyle::angle_4Anim = 0.0f; // GLOBAL: SHH 0x11eb3ae4
+
+
+float scripting::TStyle::x_2Anim = 0.0f; // GLOBAL: SHH 0x11eb3ae8
 
 // GLOBAL: SHH 0x11eb36d4
 float scripting::TStyle::y_5Anim;
@@ -52,8 +52,8 @@ void scripting::TStyle::Reset(bool clearrefs) // FUNCTION: SHH 0x111ad720
 }
 
 
-static char s_missingAnims[1024];
-static int s_numMissingAnims;
+static char missingAnims[1024];
+static int missingAnimCount = 0;
 
 void scripting::TStyle::AddMissingAnim(const char* missing) // FUNCTION: SHH 0x111ad7b0
 {
@@ -76,7 +76,7 @@ void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // FUNCT
 
 
 		TArray<TString> tokenizedMissingAnims;
-		TString missing(s_missingAnims);
+		TString missing(missingAnims);
 		missing.GetDelimited(tokenizedMissingAnims, '\n', false);
 
 		bool unique = true;
@@ -86,26 +86,26 @@ void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // FUNCT
 
 		if (unique)
 		{
-			StrCat(s_missingAnims, TString("\n%s", dMissing[i]).GetBufPtr());
-			++s_numMissingAnims;
+			StrCat(missingAnims, TString("\n%s", dMissing[i]).GetBufPtr());
+			++missingAnimCount;
 		}
 	}
 }
 
 void scripting::TStyle::ClearMissingAnims() // FUNCTION: SHH 0x111ad9b0
 {
-	s_missingAnims[0] = 0;
-	s_numMissingAnims = 0;
+	missingAnims[0] = 0;
+	missingAnimCount = 0;
 }
 
 
 void scripting::TStyle::ReportMissingAnims() // FUNCTION: SHH 0x111ad9d0
 {
-	if (s_numMissingAnims == 0)
+	if (missingAnimCount == 0)
 		return;
 
-	TString message("You are missing %d required animations:", s_numMissingAnims);
-	message.Append(TString(s_missingAnims));
+	TString message("You are missing %d required animations:", missingAnimCount);
+	message.Append(TString(missingAnims));
 	Abort(message);
 }
 

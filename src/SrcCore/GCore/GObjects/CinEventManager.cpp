@@ -1,4 +1,5 @@
 // CinEventManager.cpp -- streamed cinematic event tree and playback
+#include "XMLHeader.h"
 #include "CinEvents.h"
 #include "IObject.h"
 #include "StdDynArray.hpp"
@@ -21,8 +22,7 @@
 #include "StdTimer.h"
 #include "StdTime.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
-
+#include "VariableOperationNames.h"
 
 TCinEventTree::~TCinEventTree() // FUNCTION: SHH 0x10742820
 {

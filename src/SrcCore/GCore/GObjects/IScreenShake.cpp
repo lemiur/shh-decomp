@@ -1,3 +1,4 @@
+#include "XMLHeader.h"
 #include "IScreenShake.h"
 #include "InstanceManager.h"
 #include "GOTypes.h"
@@ -12,10 +13,9 @@
 #include "TInstRenderData.h"
 #include "StdAssert.h"
 #include "StdDynArray.hpp"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 enum { MANAGERFLAG_UNK2000 = 0x2000, MANAGERFLAG_UNK80000 = 0x80000 };
-
-
-
 
 
 

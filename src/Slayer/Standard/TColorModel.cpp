@@ -1,6 +1,6 @@
 #include "TColorModel.h"
 #include "StdArchive.h"
-
+#include <exception>
 
 TColorModel::TColorModel() // FUNCTION: SHH 0x100be030
 {

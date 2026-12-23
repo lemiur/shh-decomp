@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include "SHV_SHELL_Journal.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
@@ -8,7 +9,6 @@
 #include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
 #include "../../SrcCore/GCore/GObjects/CommandManager.h"
-
 
 
 

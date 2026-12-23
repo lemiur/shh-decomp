@@ -2,7 +2,7 @@
 #include "SHV_ITriggerAIGoalEnabled.h"
 #include "StdDynArray.hpp"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "InstanceManager.h"
 struct TArchive;
 struct TProperty;
@@ -12,13 +12,13 @@ struct TRTTI;
 #include "ICharacter.h"
 // include: c:\slayer\PC\Slayer
 #include "TInstRenderData.h"
-#include "StdMem_Helper.h"
-#include "../../SrcCore/GCore/GObjects/AI.h"
+#include "AI.h"
 #include "../../SrcCore/GCore/AIGoalMgr.h"
-// GLOBAL: SHH 0x11dedb60
-TArray<const char*> ITriggerAIGoalEnabled::TGoalSwitch::s_dGoalNames;
-INSTANCE_IMPLEMENT(ITriggerAIGoalEnabled, IEntity) // FUNCTION: SHH 0x10e355e0 // FUNCTION: SHH 0x10e355f0 // FUNCTION: SHH 0x10e35600 // FUNCTION: SHH 0x10e35610 // FUNCTION: SHH 0x10e35620
+#include "VariableOperationNames.h"
 
+
+INSTANCE_IMPLEMENT(ITriggerAIGoalEnabled, IEntity) // FUNCTION: SHH 0x10e355e0 // FUNCTION: SHH 0x10e355f0 // FUNCTION: SHH 0x10e35600 // FUNCTION: SHH 0x10e35610 // FUNCTION: SHH 0x10e35620
+TArray<const char*> ITriggerAIGoalEnabled::TGoalSwitch::s_dGoalNames; // GLOBAL: SHH 0x11dedb60
 
 
 ITriggerAIGoalEnabled::ITriggerAIGoalEnabled() // FUNCTION: SHH 0x10e35660

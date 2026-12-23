@@ -1,5 +1,5 @@
 // FXParticleEmitterTrivialMesh.cpp -- particle emitter for a mesh effect instance
-
+#include "RenderAPI.h"
 #include "FXParticleEmitterTrivialMesh.h"
 
 

@@ -4,10 +4,10 @@
 #include "CharScriptImplement.h"
 #include "GO.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-#include "../../GHavokPhysics/HavokCharacterPhysics.h"
+#include "HavokCharacterPhysics.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/Engine/eShellManager/input/input.h"
-
+#include "input.h"
+#include "VariableOperationNames.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 extern bool L_KeyboardDebugMode();

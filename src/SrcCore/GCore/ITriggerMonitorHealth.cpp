@@ -5,8 +5,8 @@
 #include "TInstRenderData.h"
 #include "StdMem_Track.h"
 #include "StdDynArray.hpp"
-
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 
 

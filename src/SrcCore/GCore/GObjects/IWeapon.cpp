@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include "IWeapon.h"
 #include "InstanceManager.h"
@@ -29,7 +30,7 @@ float IWeapon::sm_shootFromModeParam;
 #include "CharacterInventory.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "BreakProperties.h"
 #include "XMLDataLoader.hpp"
 struct TWeaponComponentController
@@ -37,12 +38,11 @@ struct TWeaponComponentController
 	TWeaponComponentBase* operator()(TXMLPropertyFormatter& f, const char* name) const;
 }; static inline TEInterface* IEngine() { return IStandard->base.pIF; } struct TWeaponFirePointQuestionInfo { TWeaponFirePointQuestionInfo() : m_out_firePoint(true), m_out_projectilePath(0.0f, 0.0f, 0.0f), m_out_projectileOffset(0.0f, 0.0f, 0.0f) {} TMatrix4 m_out_firePoint; TVector m_out_projectilePath; TVector m_out_projectileOffset; };
 #include "../../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "WpnComCasing.h"
 #include "WpnComHighlight.h"
 #include "../WpnComAmmoPool.h"
 #include "../TGCoreInterface.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
 
 
 TWeaponComponentBase* TWeaponComponentController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10438270
@@ -1945,7 +1945,7 @@ void IWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1043ec3
 
 #include "CameraTools.h"
 #include "BreakProperties.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 // FUNCTION: SHH 0x10443410 ??1?$TSmoother@M@@QAE@XZ
 

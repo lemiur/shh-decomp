@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "SHV_ISilentHillStreamTrigger.h"
 #include "InstanceManager.h"
 #include "IStreamGroup.h"
@@ -9,10 +10,9 @@
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "GO.h"
 #include "../../SrcCore/GCore/UIControllers.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
+#include "SHV_CharClassNames.h"
 #undef GetObject
-
 INSTANCE_IMPLEMENT(ISilentHillStreamTrigger, ITrigger) // FUNCTION: SHH 0x10ee0100 // FUNCTION: SHH 0x10ee0110 // FUNCTION: SHH 0x10ee0120 // FUNCTION: SHH 0x10ee0130 // FUNCTION: SHH 0x10ee0140
 
 

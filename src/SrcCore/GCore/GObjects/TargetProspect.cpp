@@ -1,12 +1,12 @@
+#include "XMLHeader.h"
 #include "TargetProspect.h"
 #include "ICharacter.h"
 #include "IPickup.h"
 #include "GameCharState.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../GScriptCore/Scripting.h"
 #include "../../../Slayer/Standard/StdMathTrig.h"
 #include <float.h>
-
 #ifdef GetObject
 #undef GetObject
 #endif

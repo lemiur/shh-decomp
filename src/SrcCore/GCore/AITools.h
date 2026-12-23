@@ -5,7 +5,7 @@
 #include "AIBrain.h"
 #include "AIStateBase.h"
 #include "AIEnumStrings.h"
-#include "../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 
 struct TIDString;
 struct TAI;

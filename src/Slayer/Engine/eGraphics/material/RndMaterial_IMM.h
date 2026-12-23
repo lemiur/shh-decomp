@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_IMM_H
 #define RNDMATERIAL_IMM_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_IMM : public TRndMaterial

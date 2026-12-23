@@ -1,15 +1,15 @@
 #include <Slayer\standard\TPropertySystem.h>
-#include "../../../Slayer/standard/TPropertySystem.h"
+#include "Slayer\standard\TPropertySystem.h"
 #include "ISequencer.h"
 #include "InstanceManager.h"
 #include "TInstRenderData.h"
 #include "GO.h"
 #include <StdDynArray.hpp>
 // include: c:\slayer\PC
-static const char* s_szSequencerModes[2] =
+static const char* s_dModeDesc[] =
 {
 	"Normal",
-	"Single Random Event"
+	"Single Random Event", 0
 };
 
 static void DrawSequencerLink(ISequencer_x* pFrom, IObject* pTo, TArray<TInstRenderData *>& dList);
@@ -77,7 +77,7 @@ void ISequencer_x::Prop_Serialize() // FUNCTION: SHH 0x104db0d0
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_Show(&m_health, false);
-	GetClassScriptDef()->Prop_AddDrp("Mode", (unsigned int&)m_nMode, 0, s_szSequencerModes, 2);
+	GetClassScriptDef()->Prop_AddDrp("Mode", (unsigned int&)m_nMode, 0, s_dModeDesc, 2);
 	GetClassScriptDef()->Prop_AddBool("Loop", m_bLoop, 0);
 	GetClassScriptDef()->Prop_AddGrpList_("Items", dReference, 32, 0, __FILE__, __LINE__);
 }

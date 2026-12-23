@@ -4,10 +4,10 @@
 #include "SHV_AIDatabaseSHV.h"
 #include "../../SrcCore/GCore/AIWeaponTools.h"
 #include "../../SrcCore/GCore/AITools.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "StdCollision.h"
+#include "VariableOperationNames.h"
 #undef GetObject
-
 
 
 

@@ -1,12 +1,12 @@
 // include: c:\slayer\pc\slayer\engine\eanimation
+#include "../../Tools/HavokTools/BoneGroupFileNames.h"
 #include "SceneBoneAnimAPI.h"
 #include "StdSequenceOptimizers.hpp"
 #include "StdDynArray.hpp"
-#include "Slayer/Standard/TXMLPropertyFormatter.h"
+#include "Slayer\Standard\TXMLPropertyFormatter.h"
 #include "TXMLPropertyFormatter.hpp"
 #include <BoneGroup.hpp>
 #include <HavokAnimationAPI.h>
-#include "../../StdGlobal/EGInterface.h"
 #include "XMLDataLoader.hpp"
 enum { INVALID_BONE_GROUP_INSTANCE = -1, INVALID_BONE_GROUP_SKELETON_DATA = -1 };
 TXMLIDSRef::TXMLIDSRef() // FUNCTION: SHH 0x10fa5e60

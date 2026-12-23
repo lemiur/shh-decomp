@@ -1,7 +1,8 @@
 #include "HavokIKCCD.h"
 #include "../../Slayer/Standard/StdAssert.h"
-#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "HavokAnimationAPI.h"
 #include "HavokRigidBodyApi.h"
+#include "../../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
 using namespace HavokAnimationAPI;
 class hkaCcdIkSolver : public hkReferencedObject {
 public:
@@ -17,7 +18,6 @@ protected:
 	int m_iterations;
 	float m_gain;
 };
-
 
 
 

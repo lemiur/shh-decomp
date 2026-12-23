@@ -1,9 +1,9 @@
-#include "StdGlobalSessionStorage.h"
+#include "pc\../StdGlobalSessionStorage.h"
 #include "../Standard/StdAssert.h"
-#include "../Standard/StdFile.h"
+#include "StdFile.h"
 #include "../Standard/StdFileHandle.h"
 #include "../Standard/StdSimple.h"
-#include "../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../Standard/crc32.h"
 namespace Sessions { enum { MAX_SAVE_GAME_HEADER_SIZE = 1024 }; }
 

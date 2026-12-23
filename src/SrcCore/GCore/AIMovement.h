@@ -1,6 +1,6 @@
 #ifndef AIMOVEMENT_H
 #define AIMOVEMENT_H
-
+#include "VariableOperationNames.h"
 #include "AIDebug.h"
 #include "AITools.h"
 #include "StdDynArray.h"

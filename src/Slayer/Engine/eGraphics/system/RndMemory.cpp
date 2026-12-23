@@ -1,11 +1,11 @@
-#include "RndMemory.h"
+#include "RenderAPI.h"
+#include "System/RndMemory.h"
 #include "StdSimple.h"
 #include "StdMemory.h"
 #include "StdMem_Track.h"
 #include "StdAssert.h"
 #include "StdThreading.h"
 #include <stdio.h>
-
 enum
 {
 	RND_STACK_BANKS = 256,
@@ -56,10 +56,10 @@ struct TRndMemoryData
 };
 
 static TRndHeap* s_pHeaps[RND_MAX_HEAPS];
-static unsigned int s_numHeaps;
-static unsigned int s_stackMainBuffer;
-static TRndHeap::TPoolBlock* s_pPreAllocatedPoolBlocks;
-static TRndHeap::TPoolBlock* s_pFreePoolBlock;
+static unsigned int s_numHeaps = 0;
+static unsigned int s_stackMainBuffer = 0;
+static TRndHeap::TPoolBlock* s_pPreAllocatedBlocks = 0;
+static TRndHeap::TPoolBlock* s_pFreePoolBlock = 0; static TRndHeap::TPoolBlock* s_pEmergencyAllocatedBlocks = 0;
 static TRndMemoryData s_memoryInstance[RND_STACK_BUFFERS];
 
 
@@ -1445,17 +1445,17 @@ void TRndHeap::InitPreAllocated(unsigned int numHandles) // FUNCTION: SHH 0x1115
 	if (numBlocks)
 	{
 		Mem_PushCategory("Rnd Heap", MEMORYGROUP_RENDERER_SYSTEM);
-		s_pPreAllocatedPoolBlocks = new TPoolBlock[numBlocks];
+		s_pPreAllocatedBlocks = new TPoolBlock[numBlocks];
 		Mem_PopCategory("Rnd Heap");
 
-		TPoolBlock* pBlock = s_pPreAllocatedPoolBlocks;
+		TPoolBlock* pBlock = s_pPreAllocatedBlocks;
 		for (unsigned int i = 0; i < numBlocks - 1; ++i)
 		{
 			TPoolBlock* pNext = pBlock + 1;
 			pBlock->m_pNextFree = pNext;
 			pBlock = pNext;
 		}
-		s_pFreePoolBlock = s_pPreAllocatedPoolBlocks;
+		s_pFreePoolBlock = s_pPreAllocatedBlocks;
 	}
 }
 
@@ -1469,8 +1469,8 @@ void TRndHeap::InitPreAllocated(unsigned int numHandles) // FUNCTION: SHH 0x1115
 
 void TRndHeap::ShutdownPreAllocated() // FUNCTION: SHH 0x111523d0
 {
-	delete[] s_pPreAllocatedPoolBlocks;
-	s_pPreAllocatedPoolBlocks = 0;
+	delete[] s_pPreAllocatedBlocks;
+	s_pPreAllocatedBlocks = 0;
 	s_pFreePoolBlock = 0;
 }
 

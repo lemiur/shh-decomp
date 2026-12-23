@@ -1,7 +1,7 @@
+#include <exception>
 #include "StdThreading.h"
 #include "PC/StdThreading_PCXbox.h"
 #include "../Standard/StdMem_Track.h"
-
 
 
 

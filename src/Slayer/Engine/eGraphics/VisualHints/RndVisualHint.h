@@ -102,8 +102,8 @@ struct TRndVisualHintManager
 	enum { RND_VISUALHINT_THREAD_BUFFER_COUNT = 1 };
 	TRndVisualHintQueue m_hintQueue[2];
 	int m_threadIndex;
-	static TRndVisualHintManagerLink* s_pTempLink[2];
-	static unsigned int s_bIsValid[2];
+	static TRndVisualHintManagerLink* s_pTempLink[1];
+	static unsigned int s_bIsValid[1];
 	static void Init();
 	static void Clean();
 private:

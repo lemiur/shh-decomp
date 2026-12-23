@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "gamemodules.h"
 #include "../../Engine/eGraphics/Components/rndWeatherMgr.h"
 #include "../../Standard/StdMem_Track.h"
@@ -5,19 +6,18 @@
 #include "../../StdGlobal/EGInterface.h"
 #include "../../StdGlobal/StdGlobalParams.h"
 #include "../../StdGlobal/StdGlobalIDStringTable.h"
-#include "../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../StdGlobal/StdMapSequencer.h"
 #include "../../Standard/StdTextReader.h"
-#include "../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "console/console.h"
-
 
 // GLOBAL: SHH 0x11df4fcc
 int g_SelectedLanguage;
 
 
 
-static TRndWeatherManager* s_pWeatherManager;
+static TRndWeatherManager* s_pWeatherManager = 0;
 
 
 

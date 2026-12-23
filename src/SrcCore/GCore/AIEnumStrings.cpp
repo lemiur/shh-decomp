@@ -1,9 +1,9 @@
+#include <exception>
 #include "AIEnumStrings.h"
 #include "AIEnumValues.h"
-#include "AIBrain.h"
-#include "AIStateBase.h"
-#include "AIPathKnowledgeMgr.h"
-#include "StdAssert.h"
+
+
+
 
 enum
 {
@@ -15,6 +15,159 @@ enum
 #define _AI_NAME_ARRAY_LENGTH(names) (sizeof(names) / sizeof((names)[0]) - 1)
 
 // GLOBAL: SHH 0x118e5d68
+// GLOBAL: SHH 0x118e5bf4
+const char* s_stateStatusNames[] =
+{
+	"Ready",
+	"NotReady",
+	"Complete",
+	"Failed",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5c08
+const char* s_worldStatePropertyKeyNames[] =
+{
+	"AtNode",
+	"AtNodeType",
+	"UsingNode",
+	"AtTargetPos",
+	"DisturbanceExists",
+	"Idling",
+	"ReactedToWorldStateEvent",
+	"SurveyedArea",
+	"TargetIsAimingAtMe",
+	"TargetIsLookingAtMe",
+	"TargetIsDead",
+	"TargetIsSuppressed",
+	"WeaponArmed",
+	"WeaponLoaded",
+	"TargetFound",
+	"AtObjectPos",
+	"ObjectUsed",
+	"ObjectDestroyed",
+	"CoverStatus",
+	"AmbushedEnemy",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5c5c
+const char* s_ambushEventNames[] =
+{
+	"Attack",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5c64
+const char* s_stanceNames[] =
+{
+	"Like",
+	"Neutral",
+	"Hate",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5c74
+const char* s_seqStatusNames[] =
+{
+	"Unset",
+	"Set",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5c80
+const char* s_pathTypeNames[] =
+{
+	"Standard",
+	"PenalizeUnsafe",
+	"DenyUnsafe",
+	"Straight",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5c94
+const char* s_hintTypeNames[] =
+{
+	"InterestPoint",
+	"CoverPoint",
+	"CharacterGoto",
+	"GenericRegion",
+	"CoverRegion",
+	"ContainmentRegion",
+	"AmbushPoint",
+	"FleeToRegion",
+	"PatrolNode",
+	"InfoBound",
+	"Search",
+	"AttackOpportunity",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5cc8
+const char* s_coverFlagNames[] =
+{
+	"Left",
+	"Right",
+	"Over",
+	"MoveLeft",
+	"MoveRight",
+	"NoWallhug",
+	"Standing",
+	"AutoDetermineFlags",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5cec
+const char* s_coverFlagDescriptions[] =
+{
+	"Peek/Pop out left",
+	"Peek/Pop out right",
+	"Peek/Pop over",
+	"Move left while covered (cover regions only)",
+	"Move right while covered (cover regions only)",
+	"Characters should not engage wallhug at this cover hint",
+	"This is high cover.  Characters should stand while at this hint",
+	"Determine cover flag settings automatically during initialization.  All other flags will be ignored.  This should ONLY be used for simple cover, such as behind boxes or on wall edges.",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5d10
+const char* s_attackQuadrantNames[] =
+{
+	"Front",
+	"Front_Right",
+	"Front_Left",
+	"Left_Forward",
+	"Right_Forward",
+	"Left",
+	"Right",
+	"Left_Backward",
+	"Right_Backward",
+	"Back_Left",
+	"Back_Right",
+	"Back",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5d44
+const char* s_awarenessNames[] =
+{
+	"None",
+	"Relaxed",
+	"Suspicious",
+	"Alert",
+	0,
+};
+
+// GLOBAL: SHH 0x118e5d58
+const char* s_activityTypeNames[] =
+{
+	"CoverNow",
+	"Brawl",
+	"OrderlySearch",
+	0,
+};
+
 const char* s_actionTypeNames[] =
 {
 	"Idle",
@@ -74,6 +227,16 @@ const char* s_actionTypeNames[] =
 	0,
 };
 
+// GLOBAL: SHH 0x118e5e44
+const char* s_stateNames[] =
+{
+	"Goto",
+	"Sequence",
+	"UseHint",
+	"Stalk",
+	0,
+};
+
 // GLOBAL: SHH 0x118e5e58
 const char* s_goalTypeNames[] =
 {
@@ -104,6 +267,16 @@ const char* s_goalTypeNames[] =
 	0,
 };
 
+// GLOBAL: SHH 0x118e5ebc
+const char* s_senseTypesNames[] =
+{
+	"Visual",
+	"AudioMinor",
+	"AudioMajor",
+	"Tactile",
+	0,
+};
+
 // GLOBAL: SHH 0x118e5ed0
 const char* s_sensorTypeNames[] =
 {
@@ -128,31 +301,6 @@ const char* s_sensorTypeNames[] =
 	0,
 };
 
-// GLOBAL: SHH 0x11a9d438
-const char* s_charClassNames[] =
-{
-	0,
-};
-
-// GLOBAL: SHH 0x118e5e44
-const char* s_stateNames[] =
-{
-	"Goto",
-	"Sequence",
-	"UseHint",
-	"Stalk",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5d58
-const char* s_activityTypeNames[] =
-{
-	"CoverNow",
-	"Brawl",
-	"OrderlySearch",
-	0,
-};
-
 // GLOBAL: SHH 0x118e5f1c
 const char* s_stimulusTypesNames[] =
 {
@@ -169,43 +317,6 @@ const char* s_stimulusTypesNames[] =
 	"WeaponItem",
 	"ObjectImpactSound",
 	"AlarmSound",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5f84
-const char* s_movementControllerNames[] =
-{
-	"AvoidCharacters",
-	"IMSInteract",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5d44
-const char* s_awarenessNames[] =
-{
-	"None",
-	"Relaxed",
-	"Suspicious",
-	"Alert",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5ebc
-const char* s_senseTypesNames[] =
-{
-	"Visual",
-	"AudioMinor",
-	"AudioMajor",
-	"Tactile",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5c64
-const char* s_stanceNames[] =
-{
-	"Like",
-	"Neutral",
-	"Hate",
 	0,
 };
 
@@ -228,44 +339,6 @@ const char* s_navModeNames[] =
 	0,
 };
 
-// GLOBAL: SHH 0x118e5bf4
-const char* s_stateStatusNames[] =
-{
-	"Ready",
-	"NotReady",
-	"Complete",
-	"Failed",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5c94
-const char* s_hintTypeNames[] =
-{
-	"InterestPoint",
-	"CoverPoint",
-	"CharacterGoto",
-	"GenericRegion",
-	"CoverRegion",
-	"ContainmentRegion",
-	"AmbushPoint",
-	"FleeToRegion",
-	"PatrolNode",
-	"InfoBound",
-	"Search",
-	"AttackOpportunity",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5c80
-const char* s_pathTypeNames[] =
-{
-	"Standard",
-	"PenalizeUnsafe",
-	"DenyUnsafe",
-	"Straight",
-	0,
-};
-
 // GLOBAL: SHH 0x118e5f78
 const char* s_pathResultNames[] =
 {
@@ -274,90 +347,17 @@ const char* s_pathResultNames[] =
 	0,
 };
 
-// GLOBAL: SHH 0x118e5cc8
-const char* s_coverFlagNames[] =
+// GLOBAL: SHH 0x118e5f84
+const char* s_movementControllerNames[] =
 {
-	"Left",
-	"Right",
-	"Over",
-	"MoveLeft",
-	"MoveRight",
-	"NoWallhug",
-	"Standing",
-	"AutoDetermineFlags",
+	"AvoidCharacters",
+	"IMSInteract",
 	0,
 };
 
-// GLOBAL: SHH 0x118e5cec
-const char* s_coverFlagDescriptions[] =
+// GLOBAL: SHH 0x11a9d438
+const char* s_charClassNames[] =
 {
-	"Peek/Pop out left",
-	"Peek/Pop out right",
-	"Peek/Pop over",
-	"Move left while covered (cover regions only)",
-	"Move right while covered (cover regions only)",
-	"Characters should not engage wallhug at this cover hint",
-	"This is high cover.  Characters should stand while at this hint",
-	"Determine cover flag settings automatically during initialization.  All other flags will be ignored.  This should ONLY be used for simple cover, such as behind boxes or on wall edges.",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5d10
-const char* s_attackQuadrantNames[] =
-{
-	"Front",
-	"Front_Right",
-	"Front_Left",
-	"Left_Forward",
-	"Right_Forward",
-	"Left",
-	"Right",
-	"Left_Backward",
-	"Right_Backward",
-	"Back_Left",
-	"Back_Right",
-	"Back",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5c5c
-const char* s_ambushEventNames[] =
-{
-	"Attack",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5c74
-const char* s_seqStatusNames[] =
-{
-	"Unset",
-	"Set",
-	0,
-};
-
-// GLOBAL: SHH 0x118e5c08
-const char* s_worldStatePropertyKeyNames[] =
-{
-	"AtNode",
-	"AtNodeType",
-	"UsingNode",
-	"AtTargetPos",
-	"DisturbanceExists",
-	"Idling",
-	"ReactedToWorldStateEvent",
-	"SurveyedArea",
-	"TargetIsAimingAtMe",
-	"TargetIsLookingAtMe",
-	"TargetIsDead",
-	"TargetIsSuppressed",
-	"WeaponArmed",
-	"WeaponLoaded",
-	"TargetFound",
-	"AtObjectPos",
-	"ObjectUsed",
-	"ObjectDestroyed",
-	"CoverStatus",
-	"AmbushedEnemy",
 	0,
 };
 
@@ -378,10 +378,10 @@ const char* s_worldStatePropertyKeyNames[] =
 
 
 
-
-
-
-
+#include "AIBrain.h"
+#include "AIStateBase.h"
+#include "AIPathKnowledgeMgr.h"
+#include "StdAssert.h"
 
 
 void _AI_DEBUG_ValidateSizes() // FUNCTION: SHH 0x105e4e40

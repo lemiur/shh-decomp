@@ -2,7 +2,7 @@
 #define HAVOKWORLD_H
 
 #include "../../Slayer/Standard/StdDynArray.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 class hkpMoppBvTreeShape;
 class hkpWorld;

@@ -1,4 +1,5 @@
 // include: c:\slayer\pc\srccore\gcore
+#include "RenderAPI.h"
 #include "SHV_AIMovementControllerMelee.h"
 #include "AI.h"
 #include "AIActionBase.h"
@@ -12,7 +13,6 @@
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "StdDynArray.hpp"
 #include <float.h>
-
 
 
 

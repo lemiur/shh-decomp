@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include <standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "SHV_ILightFlickerController.h"
@@ -6,20 +7,19 @@
 #include "StdSequenceOptimizers.hpp"
 #include "../../SrcCore/GCore/GObjects/GOTypes.h"
 #include "IDynamicLight.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "Scene/RndLight.hpp"
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "StdAssert.h"
 // include: c:\slayer\PC\Slayer
-
-static const char* s_szPhaseTypeNames[] =
+static const char* s_flagNames[] = { "Trigger On Startup", "Loop", 0 }; // no retail code reads it
+#include "SHV_CharClassNames.h"
+static const char* s_flickerPhaseTypes[] =
 {
-	"Strobe",
-	"On",
-	"Off",
-	"Ramp Up",
-	"Ramp Down"
+	"Strobe", "On", "Off", "Ramp Up", "Ramp Down", 0
 };
+
+
 INSTANCE_IMPLEMENT(ILightFlickerController, IEntity) // FUNCTION: SHH 0x10e29240 // FUNCTION: SHH 0x10e29250 // FUNCTION: SHH 0x10e29260 // FUNCTION: SHH 0x10e29270 // FUNCTION: SHH 0x10e29280
 
 ILightFlickerController::ILightFlickerController() // FUNCTION: SHH 0x10e292c0
@@ -157,7 +157,7 @@ void ILightFlickerController::TFlickerPhase::Prop_Serialize(TScriptDef* pScriptD
 
 	if (pScriptDef->Prop_AddFltrGrpBegin_("Type", reinterpret_cast<int&>(eType), 0, __FILE__, __LINE__))
 	{
-		pScriptDef->Prop_AddFltrGrp_Label(s_szPhaseTypeNames[PHASETYPE_Strobe]);
+		pScriptDef->Prop_AddFltrGrp_Label(s_flickerPhaseTypes[PHASETYPE_Strobe]);
 
 		pScriptDef->Prop_AddFlt("Light On Min", fStrobe_LightOnMin, 0, -1.0e38f, 1.0e38f)->SetHelpText("The minimum time the light is on (in seconds).");
 		pScriptDef->Prop_AddFlt("Light On Max", fStrobe_LightOnMax, 0, -1.0e38f, 1.0e38f)->SetHelpText("The maximum time the light is on (in seconds).");
@@ -165,10 +165,10 @@ void ILightFlickerController::TFlickerPhase::Prop_Serialize(TScriptDef* pScriptD
 		pScriptDef->Prop_AddFlt("Light Off Max", fStrobe_LightOffMax, 0, -1.0e38f, 1.0e38f)->SetHelpText("The maximum time the light is off (in seconds).");
 
 
-		pScriptDef->Prop_AddFltrGrp_Label(s_szPhaseTypeNames[PHASETYPE_On]);
-		pScriptDef->Prop_AddFltrGrp_Label(s_szPhaseTypeNames[PHASETYPE_Off]);
-		pScriptDef->Prop_AddFltrGrp_Label(s_szPhaseTypeNames[PHASETYPE_RampUp]);
-		pScriptDef->Prop_AddFltrGrp_Label(s_szPhaseTypeNames[PHASETYPE_RampDown]);
+		pScriptDef->Prop_AddFltrGrp_Label(s_flickerPhaseTypes[PHASETYPE_On]);
+		pScriptDef->Prop_AddFltrGrp_Label(s_flickerPhaseTypes[PHASETYPE_Off]);
+		pScriptDef->Prop_AddFltrGrp_Label(s_flickerPhaseTypes[PHASETYPE_RampUp]);
+		pScriptDef->Prop_AddFltrGrp_Label(s_flickerPhaseTypes[PHASETYPE_RampDown]);
 
 		pScriptDef->Prop_AddFltrGrp_End();
 	}

@@ -99,7 +99,7 @@ void _CreateHavokNativeFile(int type, TString nonNativeFileName, TString nativeF
 
 
 		if (hkVersionUtil::updateToCurrentVersion(reader, hkVersionRegistry::getInstance()) != HK_SUCCESS)
-			HK_WARN(0, "Couldn't update version, skipping...");
+			HK_WARN(0, "Couldn't update version, skipping.\n");
 
 		hkRootLevelContainer* container = static_cast<hkRootLevelContainer*>(reader.getContents(hkRootLevelContainerClass.getName()));
 
@@ -741,7 +741,7 @@ void physics::TRigidBody::SetMotionType(physics::TRigidBodyProps::TMotionType eM
 	case TRigidBodyProps::Dynamic:
 		if (m_rigidBody->getMotionType() == hkpMotion::MOTION_FIXED)
 		{
-			Warning(WARNING_Programming, "Attempting to set fixed body to dynamic");
+			Warning(WARNING_Programming, "Attempting to set fixed body to dynamic!");
 			break;
 		}
 		m_rigidBody->setQualityType(HK_COLLIDABLE_QUALITY_MOVING);

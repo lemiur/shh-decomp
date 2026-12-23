@@ -69,7 +69,7 @@ namespace xml
 
 	enum { TEMP_BUF_SIZE = 512 };
 	extern char TEMP_BUF[TEMP_BUF_SIZE];
-	extern const char* const END_COMMENT;
+	extern const char* END_COMMENT;
 
 	bool IsValidNameCharacter(char ch);
 	TString ReadName(TInputReader& reader);

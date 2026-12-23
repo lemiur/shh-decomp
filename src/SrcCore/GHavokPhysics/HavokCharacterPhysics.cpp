@@ -3,7 +3,7 @@
 #include "HavokPhysicsManager.h"
 #include "HavokUtilities.h"
 #include "StdDynArray.hpp"
-#include "../GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "StdOperatorNew.h"
 #ifndef FALSE
 #define FALSE 0
@@ -36,8 +36,8 @@ struct TCharacterProxyPointCollector : public hkpAllCdPointCollector { virtual v
 #include "../../Slayer/Standard/StdTimer.h"
 #include "../GCore/GObjects/CharScriptImplement.h"
 #include "../GCore/GObjects/GCharGrappling.h"
-
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 
 

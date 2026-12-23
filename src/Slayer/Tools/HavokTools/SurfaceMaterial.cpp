@@ -1,13 +1,13 @@
 #include "SurfaceMaterial.h"
 #include "../../Standard/StdAssert.h"
-#include "../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Standard/StdMem_Track.h"
-#include "../../Standard/TXMLPropertyFormatter.hpp"
+#include "TXMLPropertyFormatter.hpp"
 #include "../../Standard/StdSimple.h"
 #include "../../Standard/XMLDataLoader.h"
 #include "../../StdGlobal/EGInterface.h"
 #include "../../StdGlobal/StdGlobalParams.h"
-#include "../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include <limits.h>
 // GLOBAL: SHH 0x11aa5200
 TSurfaceEdgePropertyManager* TSurfaceEdgePropertyManager::m_instance;
@@ -307,10 +307,10 @@ bool TSurfaceEdgePropertyManager::Init() // FUNCTION: SHH 0x108b81b0 // Verify t
 	return true;
 }
 
-
 TBaseProperty* TSurfaceEdgePropertyManager::FindMaterial(const TIDString& propertyName) const // FUNCTION: SHH 0x108b8a90
 {
 	CRASH_TRACE();
+
 	for (int iGroup = 0, GroupCount = m_SurfaceMaterials.m_dGroups.Length(); iGroup < GroupCount; ++iGroup)
 	{
 		TBasePropertyGroup* pGroup = m_SurfaceMaterials.m_dGroups[iGroup];

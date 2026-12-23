@@ -1,5 +1,5 @@
+#include "RenderAPI.h"
 #include <d3d9.h>
-#include "../../system/RndDisplayManager.h"
 #include "../../system/rndDeviceManager.h"
 #include "../../material/RndDynamicTexture.h"
 #include "RndDriver_DX9.hpp"
@@ -31,7 +31,7 @@ bool GetValidFullscreenMode(float width, float height, IDirect3D9* pD3D, unsigne
 	}
 	return false;
 }
-
+// path: Slayer\Engine\eGraphics\platform_specific\Dx9\RndDisplayManager_DX9.cpp
 bool GetValidFullscreenMode(IDirect3D9* pD3D, unsigned int adapter, D3DDISPLAYMODE* pMode) // FUNCTION: SHH 0x1116c660
 {
 	D3DDISPLAYMODE mode;
@@ -39,8 +39,8 @@ bool GetValidFullscreenMode(IDirect3D9* pD3D, unsigned int adapter, D3DDISPLAYMO
 	return GetValidFullscreenMode(float(mode.Width), float(mode.Height), pD3D, adapter, pMode);
 }
 
-#include "../../system/RndCameraState.hpp"
-#include "../../VisualHints/RndVisualHint.h"
+#include "System/RndCameraState.hpp"
+#include "VisualHints/RndVisualHint.h"
 #include "../../../../StdOS/StdThreading.h"
 #include "../../../../StdGlobal/EGInterface.h"
 #include "../../../../StdGlobal/StdGlobalParams.h"
@@ -52,15 +52,15 @@ bool GetValidFullscreenMode(IDirect3D9* pD3D, unsigned int adapter, D3DDISPLAYMO
 
 enum { MAX_NUM_CACHED_TEXTURES = 1024 };
 static TRndTexture* gCachedTextures[MAX_NUM_CACHED_TEXTURES];
-static bool gDisableTextureCaching;
-static bool gTextureCacheInitialized;
-static unsigned int gNumCachedTextures;
+void* gDisplayWindow = 0;
+static IDirect3DSurface9* gpBackBufferSurface = 0;
+static void* gpHeapBaseAddress = 0;
 // The device's render target 0, the back buffer surface. The name is inferred.
-static IDirect3DSurface9* gpBackBufferSurface;
-void* gDisplayWindow;
+static unsigned int gHeapSize = 0;
+static bool gDisableTextureCaching = false;
 // The resource heap handed to TRndResourceManager::Init. The PC build never sets it; the names are inferred.
-static void* gpHeapBaseAddress;
-static unsigned int gHeapSize;
+static bool gTextureCacheInitialized = false;
+static unsigned int gNumCachedTextures = 0;
 
 
 

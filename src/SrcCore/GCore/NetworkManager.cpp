@@ -6,14 +6,14 @@
 #include "StdString.h"
 #include "../../Slayer/Engine/ENet/networkimplement.h"
 #include "StdMem_Track.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 namespace
 {
 	const unsigned short SERVER_PORT = 60000;
 	const unsigned short CLIENT_PORT = 60001;
 	const int E_NETWORKED_SYSTEM_ANY = -1;
 }
-
-
 
 
 

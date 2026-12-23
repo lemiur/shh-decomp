@@ -1,6 +1,6 @@
+#include "RenderAPI.h"
 #include "RndDynamicTexture.h"
 #include "../../../Standard/StdAssert.h"
-
 // The driver write mask uses one bit for each RGBA channel.
 enum { WRITE_RED = 0x1, WRITE_GREEN = 0x2, WRITE_BLUE = 0x4, WRITE_ALPHA = 0x8 };
 
@@ -171,7 +171,7 @@ unsigned int TRndDynamicTexture::GetNumberOfTextureChannels(TRndDynamicTextureFo
 		break;
 
 	default:
-		ASSERTMSG(FALSE, "Pixel format unsupported");
+		ASSERTMSG(FALSE, "Pixel format unsupported!");
 		break;
 	}
 

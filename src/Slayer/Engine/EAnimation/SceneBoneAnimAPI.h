@@ -5,7 +5,7 @@
 #include "../../Standard/StdString.h"
 #include "../../Standard/StdIDString.hpp"
 #include "../../Standard/StdMem_Track.h"
-#include "../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TIDString;
 struct TMatrix4;

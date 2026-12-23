@@ -1,13 +1,13 @@
+#include "XMLHeader.h"
 #include "AITriggers.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "GObjects/IObject.h"
 #include "AIConditionMgr.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "IAIHint.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
 #include "GObjects/GO.h"
-
 
 
 

@@ -1,12 +1,12 @@
 #include "SHV_AchievementSystem.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 #include "../../SrcCore/GCore/TGCoreInterface.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
 #include "../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
 #include "SHV_TSilentHillLoadSaveInterface.h"
@@ -18,14 +18,14 @@
 // include: c:\slayer\PC\Slayer\StdOs
 // GLOBAL: SHH 0x11dec370
 TSilentHillAchievementsDatabase* ISilentHillAchievement::m_pDatabase = 0;
-// GLOBAL: SHH 0x11dec754
-TArray<const char*> dDescAchievements;
+
+
 INSTANCE_IMPLEMENT(ISilentHillAchievement, IEntity) // FUNCTION: SHH 0x10e181b0 // FUNCTION: SHH 0x10e181c0 // FUNCTION: SHH 0x10e181d0 // FUNCTION: SHH 0x10e181e0 // FUNCTION: SHH 0x10e181f0
 INSTANCE_IMPLEMENT(ISilentHillCostumeUnlockTrigger, IEntity) // FUNCTION: SHH 0x10e18230 // FUNCTION: SHH 0x10e18240 // FUNCTION: SHH 0x10e18250 // FUNCTION: SHH 0x10e18260 // FUNCTION: SHH 0x10e18270
 INSTANCE_IMPLEMENT(ISilentHillCreditsTrigger, IEntity) // FUNCTION: SHH 0x10e182b0 // FUNCTION: SHH 0x10e182c0 // FUNCTION: SHH 0x10e182d0 // FUNCTION: SHH 0x10e182e0 // FUNCTION: SHH 0x10e182f0
 INSTANCE_IMPLEMENT(ISilentHillTriggerSavePrompt, IEntity) // FUNCTION: SHH 0x10e18330 // FUNCTION: SHH 0x10e18340 // FUNCTION: SHH 0x10e18350 // FUNCTION: SHH 0x10e18360 // FUNCTION: SHH 0x10e18370
 INSTANCE_IMPLEMENT(ISilentHillSubtitleTrigger, IEntity) // FUNCTION: SHH 0x10e183b0 // FUNCTION: SHH 0x10e183c0 // FUNCTION: SHH 0x10e183d0 // FUNCTION: SHH 0x10e183e0 // FUNCTION: SHH 0x10e183f0
-
+TArray<const char*> dDescAchievements; // GLOBAL: SHH 0x11dec754
 // GLOBAL: SHH 0x11dec374
 ISilentHillCreditsTrigger* ISilentHillCreditsTrigger::m_sCurrentCreditsTrigger = 0;
 // GLOBAL: SHH 0x11dec378

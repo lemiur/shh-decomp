@@ -5,7 +5,7 @@
 #include "StdDynArray.hpp"
 #include "StdSimple.h"
 #include "StdAssert.h"
-
+#include <exception>
 // Flag names for the two PC masks are descriptive.
 enum
 {
@@ -188,16 +188,17 @@ void TProperty::Init(short _offset, const char* _pszDesc, unsigned short _flags)
 	flags = _flags;
 }
 
+
 void TProperty::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 0x100c7d50
 {
 	CRASH_TRACE();
 
 	Init(pProperty->offset, pProperty->pszDesc, pProperty->flags & ~PROPERTY_STATIC);
-
 	maxItem = pProperty->maxItem;
 	nSlayEdPropType = pProperty->nSlayEdPropType;
 	pszHelpText = pProperty->pszHelpText;
 	pPropertySystemOwner = pProperty->pPropertySystemOwner;
+
 
 
 
@@ -207,7 +208,6 @@ void TProperty::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 0x100c
 TProperty* TProperty::DuplicateProperty() const // FUNCTION: SHH 0x100c7e30
 {
 	CRASH_TRACE();
-
 	TProperty* pProperty = NewProperty();
 	pProperty->InitProperty(this);
 	pProperty->Register();
@@ -233,10 +233,10 @@ const char* TProperty::GetHelpText() // FUNCTION: SHH 0x100c7ee0
 
 
 
+
 bool TProperty::Equals(const TProperty* pProperty, bool bCompareDesc) const // FUNCTION: SHH 0x100c7f00
 {
 	CRASH_TRACE();
-
 	bool bEqual = false;
 	if (pPropertySystemOwner == pProperty->pPropertySystemOwner &&
 		GetPropType() == pProperty->GetPropType() &&
@@ -252,10 +252,10 @@ bool TProperty::Equals(const TProperty* pProperty, bool bCompareDesc) const // F
 	return bEqual;
 
 }
-
 void TProperty::SetToDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c8020
 {
 	CRASH_TRACE();
+
 
 	if (aPropertyDataPtrDefault)
 	{
@@ -376,8 +376,8 @@ bool TProperty::IsEqualItem(void* aPropertyDataPtr, TProperty* pProperty2, void*
 
 bool TProperty::IsSameAsDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x100c8650
 {
-
 	CRASH_TRACE();
+
 	if (IsEqual(aPropertyDataPtr, this, aPropertyDataPtrDefault, aPropertyDataPtrDefault, nArrayIndex))
 		return true;
 	return pPropertySystemOwner->IsDefaultTemplateProperty(this);

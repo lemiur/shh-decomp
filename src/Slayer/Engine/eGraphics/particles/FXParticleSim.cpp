@@ -1,5 +1,5 @@
 // FXParticleSim.cpp -- particle simulation chain
-
+#include "RenderAPI.h"
 #include "FXParticleSim.h"
 #include "FXParticleCollisionSim.h"
 #include "StdArchive.h"

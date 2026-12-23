@@ -1,11 +1,11 @@
+#include "RenderAPI.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "ILightEffectsManagerEntity.h"
 #include "InstanceManager.h"
-#include "StdSequenceOptimizers.hpp"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
 #include "../../GMesh/GMMesh.h"
+#include "XMLHeader.h"
 const unsigned int INVALID_LIGHT_EFFECT_ID = 999999;
 enum ELightEffectState
 {
@@ -46,11 +46,11 @@ void TLightEffectTemplate::PreCache() // FUNCTION: SHH 0x107ba630
 
 #include "TInstRenderData.h"
 #include "../../GMesh/GMAttachment.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "StdTimer.h"
 #include "GO.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "Scene/RndScene.h"
+#include "RndModel.hpp"
 
 
 

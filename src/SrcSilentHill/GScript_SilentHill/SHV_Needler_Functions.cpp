@@ -1,12 +1,12 @@
 // SHV_Needler_Functions.cpp
 #include "SHV_NeedlerCharacter.h"
 #include "AutoGenCharSeq.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/GObjects/IObject.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
 // flags: /D GCORE_IMPORT
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 void char_script_Needler::TickStateManager(float elapsed) // FUNCTION: SHH 0x109f2870
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);

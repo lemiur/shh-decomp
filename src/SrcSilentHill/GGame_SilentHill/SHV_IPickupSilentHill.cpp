@@ -1,8 +1,8 @@
 #include "SHV_IPickupSilentHill.h"
 #include "InstanceManager.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
-
-
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 INSTANCE_IMPLEMENT(IPickupSilentHill, IPickup) // FUNCTION: SHH 0x10dd6f40 // FUNCTION: SHH 0x10dd6f50 // FUNCTION: SHH 0x10dd6f60 // FUNCTION: SHH 0x10dd6f70 // FUNCTION: SHH 0x10dd6f80
 
 

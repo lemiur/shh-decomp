@@ -1,8 +1,8 @@
 // StdRtti.cpp -- compare the PC engine's type identifiers.
 // flags: /O2 /Ob2
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdMem_Helper.h"
-
+#include <exception>
 
 
 

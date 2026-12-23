@@ -6,10 +6,13 @@
 #include "StdSimple.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../AIWorkingMemory.h"
-#include "../AIBrain.h"
+#include "AIBrain.h"
 #include "../SequenceUsageTracker.h"
 #include "GWatchState.h"
 // GLOBAL: SHH 0x118e89d0
+#include "TInstRenderData.h"
+#include "StdDynArray.hpp"
+#include "VariableOperationNames.h"
 static const char* s_dSkipActionDesc[] =
 {
 	"None",
@@ -17,9 +20,6 @@ static const char* s_dSkipActionDesc[] =
 	"Teleport",
 	0
 };
-#include "TInstRenderData.h"
-#include "StdDynArray.hpp"
-#include "StdTime.h"
 INSTANCE_IMPLEMENT(ICharacterGoto, IAIHint) // FUNCTION: SHH 0x107541b0 // FUNCTION: SHH 0x107541c0 // FUNCTION: SHH 0x107541d0 // FUNCTION: SHH 0x107541e0 // FUNCTION: SHH 0x107541f0 // Script registration and instance size await matching.
 
 

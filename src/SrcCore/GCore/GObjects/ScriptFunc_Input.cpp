@@ -1,4 +1,4 @@
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "ICharacter.h"
 #include "CharScriptImplement.h"
 #include "CommandManager.h"
@@ -6,10 +6,10 @@
 #include "AI.h"
 #include "../../GScriptCore/ScriptTimer.h"
 #include "IRumbleRecorder.h"
-#include "PC/StdMathMatrix_pc.hpp"
-
-
-
+#include "./PC/StdMathMatrix_pc.hpp"
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 
 
 

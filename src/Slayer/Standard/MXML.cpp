@@ -4,7 +4,7 @@
 #include "StdDynArray.hpp"
 #include "StdFile.h"
 #include "StdFileName.h"
-
+#include <new>
 
 
 

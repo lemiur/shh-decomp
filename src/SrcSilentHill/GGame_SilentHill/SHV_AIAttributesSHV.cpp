@@ -7,14 +7,14 @@
 #include "InstanceManager.h"
 #include "StdAssert.h"
 
-// GLOBAL: SHH 0x118fad80
-static const char* s_shvCharClassNames[] =
-{
-	"Default", "Alex", "Elle", "Sheriff", "Doctor", "Curtis", "Joshua", "Adam",
-	"Mayor", "Judge", "Lillian", "Order", "Feral", "AxeHead", "Lurker", "Swarm",
-	"Smog", "Needler", "Nurse", "Siam", "PyramidHead", "Sepulcher", "Meatsack",
-	"BloodBoss", "Asphyxia", "Amnion", 0
-};
+
+
+
+
+
+
+
+
 
 
 

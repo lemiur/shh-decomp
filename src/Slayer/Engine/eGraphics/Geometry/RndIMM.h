@@ -1,10 +1,10 @@
 #ifndef RNDIMM_H
 #define RNDIMM_H
 
-#include "RndRenderable.h"
-#include "../material/RndMaterial.h"
+#include "Geometry/rndRenderable.h"
+#include "Material/RndMaterial.h"
 #include "../platform_specific/dx9/RndIMM_DX9.h"
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 
 struct TColor; struct TRndColor; struct TRndImmPByte;
 struct TRndImmMaterial; struct TRndImmStream;
@@ -36,7 +36,7 @@ struct TRndImmVtxFormat
 {
 	TRndVtxFormat* m_pVtxFormat;
 	TRndImmStreamFormat m_streamData;
-	void Destroy() { m_pVtxFormat = 0; } void SetFormat(TRndVtxFormat* pVtxFmt) { m_streamData.SetStreamFormat(pVtxFmt, 0); m_pVtxFormat = pVtxFmt; }
+	TRndImmVtxFormat() { m_pVtxFormat = 0; } void Destroy() { m_pVtxFormat = 0; } void SetFormat(TRndVtxFormat* pVtxFmt) { m_streamData.SetStreamFormat(pVtxFmt, 0); m_pVtxFormat = pVtxFmt; }
 };
 
 struct TRndImmStreamAPI : public TRndImmPlatformStream
@@ -203,7 +203,7 @@ public:
 };
 
 #include "RndImm.hpp"
-#include "../platform_specific/dx9/RndImm_DX9.hpp"
+#include "RndImm_DX9.hpp"
 
 inline TRndImmStreamAPI::operator TRndImmStream*()
 {

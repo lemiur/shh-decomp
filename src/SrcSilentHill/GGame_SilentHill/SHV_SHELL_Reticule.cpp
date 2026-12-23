@@ -1,5 +1,5 @@
+#include "RenderAPI.h"
 #include "SHV_SHELL_Reticule.h"
-
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include "GO.h"
 #include "../../SrcCore/GCore/UIControllers.h"
@@ -8,8 +8,8 @@
 #include "SHV_ICharacterSilentHill.h"
 #include "CharacterInventory.h"
 #include "IPickup.h"
-
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 
 
 

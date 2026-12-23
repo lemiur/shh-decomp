@@ -1,4 +1,5 @@
 // path: Slayer\Engine\eGraphics\platform_specific\DX9\RndMoviePlayer_DX9.cpp
+#include "RenderAPI.h"
 #include "../../MoviePlayer/RndMoviePlayer.h"
 #include "../../material/RndTexture.h"
 #include "../../material/RndDynamicTexture.h"
@@ -6,7 +7,6 @@
 #include "StdAssert.h"
 #include "StdMemory.h"
 #include <d3d9.h>
-
 enum
 {
 	RND_MOVIE_BINK_DECODE_USAGE = 0x000C0009,

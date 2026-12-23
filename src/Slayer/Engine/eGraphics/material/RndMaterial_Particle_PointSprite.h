@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_PARTICLE_POINTSPRITE_H
 #define RNDMATERIAL_PARTICLE_POINTSPRITE_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "RndMaterial_Particle.h"
 
 struct TRndMaterial_Particle_PointSprite : public TRndMaterial

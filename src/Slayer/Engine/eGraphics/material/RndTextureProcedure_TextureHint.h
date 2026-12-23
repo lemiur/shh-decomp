@@ -2,7 +2,7 @@
 #define RNDTEXTUREPROCEDURE_TEXTUREHINT_H
 
 #include "RndTextureProcedure.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndMaterial;
 

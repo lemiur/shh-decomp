@@ -3,7 +3,7 @@
 
 #include "SHV_HumanCharacter.h"
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../../SrcCore/GCore/AIAttributes.h"
 
 struct char_script_Order : public char_script_Human

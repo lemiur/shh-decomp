@@ -6,12 +6,12 @@
 #include "SHV_NurseState_Stalk.h"
 #include "SHV_NightmareState_Death.h"
 #include "../../SrcCore/GCore/AITriggers.h"
-#include "../../SrcCore/GCore/AIConditions.h"
+#include "AIConditions.h"
 #include "../../SrcCore/GCore/AIEvents.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../../SrcCore/GCore/AIStimulusMgr.h"
 #include "GO.h"
 #include "SHV_SequenceCategories.h"
@@ -20,8 +20,8 @@
 static scripting::TScriptCharacterDefImpl<char_script_Nurse> tmp_cs_Nurse_("Nurse");
 bool char_script_Nurse::m_unDeadStripped;
 int char_script_Nurse::iRandomPose;
-int char_script_Nurse::iRandomCooldown;
-int char_script_Nurse::iRandomWalk;
+int char_script_Nurse::iRandomCooldown = 0;
+int char_script_Nurse::iRandomWalk = 0;
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Nurse) // FUNCTION: SHH 0x10a1d450 // FUNCTION: SHH 0x10a1d4d0
 	m_classInfo->m_attackTable.Add("a_Nurse");
 	m_classInfo->m_reactionTable.Add("r_Nurse");

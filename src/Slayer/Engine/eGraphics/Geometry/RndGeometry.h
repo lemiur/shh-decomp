@@ -1,7 +1,7 @@
 #ifndef RNDGEOMETRY_H
 #define RNDGEOMETRY_H
 
-#include "RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "../../../Standard/StdMathBound.h"
 struct TRndBlendVector { unsigned int m_vtxIDToAffect; unsigned int m_normalAndAODiff; unsigned int m_binormalDiff; unsigned int m_tangentDiff; TVector m_posDiff; };
 struct TRndBlendShape { unsigned int m_modelBlendShapeID; unsigned int m_numVectors; TRndBlendVector* m_pVectors; };

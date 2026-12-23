@@ -12,7 +12,7 @@
 #include "AI.h"
 #include "../AIAttackMgr.h"
 #include "../../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "TargetFinder.h"
 enum { CHARRUNMODE_CINEMATIC = 3 }; // Named by the TickCinematic assert text; the other run modes are not named in the evidence.
 
@@ -22,7 +22,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "CharacterInventory.h"
 #include "TNavMeshOccupier.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
-#include "../../GHavokPhysics/HavokCharacterPhysics.h"
+#include "HavokCharacterPhysics.h"
 inline TActiveProfilerGuard::TActiveProfilerGuard(ICharacter* pCharacter, EActiveCharacterProfiler type) { m_pCharacter = pCharacter; m_type = type; m_pCharacter->m_profile->Begin(m_type); }
 inline TActiveProfilerGuard::~TActiveProfilerGuard() { m_pCharacter->m_profile->End(m_type); }
 #include "../gameexec.h"

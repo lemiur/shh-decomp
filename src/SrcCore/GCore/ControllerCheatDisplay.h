@@ -60,13 +60,13 @@ struct TCheatDisplayEntry
 	virtual void EndDisplay(); // vtbl slot 4, controllercheatdisplay.cpp:377
 }; // sizeof 0x10
 
-enum CAMERA_DEBUG_MODES
-{
-	CAMERA_DEBUG_MODE_NORMAL = 0,
-	CAMERA_DEBUG_MODE_SLAYED = 1,
-	CAMERA_DEBUG_MODE_OBJECT_CAM = 2,
-	CAMERA_DEBUG_MODE_MAX = 3
-};
+#include "CameraDebugModes.h"
+
+
+
+
+
+
 
 struct TCameraCheatDisplay : public TCheatDisplayEntry
 {

@@ -1,9 +1,9 @@
 #ifndef GAMECONSOLEDEBUGDISPLAYS_H
 #define GAMECONSOLEDEBUGDISPLAYS_H
-
+#include "CameraPriorityNames.h"
 #include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
 #include "../../Slayer/Standard/StdColor.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Slayer/Standard/StdSimple.h"
 #include "../../Slayer/Standard/StdFuncProfiler.h"
 #include "../../Slayer/Standard/StdStatistics.h"
@@ -16,7 +16,7 @@ struct TProfRecord {
 	float totalTime; /* +0x004 */
 	static int Sort(const TProfRecord* p1, const TProfRecord* p2); // gameconsoledebugdisplays.cpp:738
 }; // sizeof 0x8
-
+#include "CameraDebugModes.h"
 struct TFXHandleRecord {
 	TFXHandleRecord(); // gameconsoledebugdisplays.cpp:847
 	const char* fxName; /* +0x000 */
@@ -27,7 +27,7 @@ struct TFXHandleRecord {
 	static int SortInactive(const TFXHandleRecord* p1, const TFXHandleRecord* p2); // gameconsoledebugdisplays.cpp:864
 	static int SortActive(const TFXHandleRecord* p1, const TFXHandleRecord* p2); // gameconsoledebugdisplays.cpp:872
 }; // sizeof 0x10
-
+#include "AIDebugStateNames.h"
 struct TShowInfo
 {
 	const char* pClassName; /* +0x000 */

@@ -34,7 +34,7 @@
 
 
 template <int N>
-TBitField<N>::TBitField(unsigned int a) { ASSERT(a != 0); MemSet(m_BitArray, 0, sizeof(m_BitArray)); Set(a); }
+inline TBitField<N>::TBitField(unsigned int a) { ASSERT(a != 0); MemSet(m_BitArray, 0, sizeof(m_BitArray)); Set(a); }
 
 
 
@@ -133,7 +133,7 @@ inline void TBitField<N>::Set(unsigned int bit)
 
 
 template <int N>
-void TBitField<N>::Unset(unsigned int bit)
+inline void TBitField<N>::Unset(unsigned int bit)
 {
 	ASSERT(GET_ARRAY_INDEX < GET_NUMBER_OF_ARRAY_ELEMENTS);
 	m_BitArray[GET_ARRAY_INDEX] &= ~(1 << (bit & 31));

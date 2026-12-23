@@ -2,8 +2,8 @@
 #define RNDPORTALAGENT_H
 
 #include "RndKDTreeAgent.h"
-#include "RndScene.h"
-#include "RndConvexHull.h"
+#include "Scene/RndScene.h"
+#include "scene/RndConvexHull.h"
 
 enum TRndPortalList
 {
@@ -82,7 +82,7 @@ private:
 	static unsigned int s_sectorCnt;
 	static unsigned int s_validSectorCnt;
 	static bool s_sectorCacheValid;
-	static bool s_bCachePortalGeometry;
+
 	static TVector s_allSectorsBottom;
 	static TVector s_allSectorsTop;
 	TRndKDTreeAgent m_kdTreeAgent;
@@ -163,7 +163,7 @@ public:
 	static void InvalidateSunlightVisibility();
 };
 
-#include "../Geometry/RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 
 inline TRndSector* TRndPortalAgent::GetSector(TRndSectorList& secList, const unsigned int idx)
 {

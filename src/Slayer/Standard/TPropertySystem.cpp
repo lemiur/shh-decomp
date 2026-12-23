@@ -1242,7 +1242,7 @@ void TPropertySystem::Prop_AddFltrGrp_End() // FUNCTION: SHH 0x100cb010
 #include "StdMathInclude.h"
 #include "StdColor.h"
 #include "StdIDString.hpp"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "TColorModel.h"
 
 struct TProperty_FlagBit;

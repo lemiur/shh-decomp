@@ -1,7 +1,7 @@
 #ifndef SHV_AIBRAINSHV_H
 #define SHV_AIBRAINSHV_H
-
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "SHV_CharClassNames.h"
+#include "AIBrain.h"
 #include "StdMathVector.h"
 
 struct TAIBrainSHV : public TAIBrain

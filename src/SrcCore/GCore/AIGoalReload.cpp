@@ -1,7 +1,7 @@
 #include "AIGoalReload.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AIDatabase.h"
 #include "AIWeaponTools.h"

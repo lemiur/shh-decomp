@@ -1,17 +1,17 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_CharacterInventorySilentHill.h"
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/GObjects/IPickup.h"
 #include "../../SrcCore/GCore/GObjects/IWeapon.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 #include "SHV_WpncomSHVInfo.h"
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
-
 enum { RND_STATEFLAG_HELD_UNK2000000 = 0x2000000 };
-
-
 
 
 

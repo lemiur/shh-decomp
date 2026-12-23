@@ -2,7 +2,7 @@
 #include "StdHashString.h"
 #include "StdString.h"
 #include "StdIDString.hpp"
-
+#include <exception>
 enum
 {
 	HIT_LOCATION_STATE_MASK = 0x07,
@@ -243,78 +243,78 @@ THitLocations::THitLocationMember THitLocations::m_hitLocationMember[] =
 
 
 
-static const TIDString s_idFront = TIDStringLiteral("FRONT");
-static const TIDString s_idBack = TIDStringLiteral("BACK");
-static const TIDString s_idLeft = TIDStringLiteral("LEFT");
-static const TIDString s_idRight = TIDStringLiteral("RIGHT");
-static const TIDString s_idFront180 = TIDStringLiteral("FRONT180");
-static const TIDString s_idBack180 = TIDStringLiteral("BACK180");
-static const TIDString s_idHead = TIDStringLiteral("HEAD");
-static const TIDString s_idHigh = TIDStringLiteral("HIGH");
-static const TIDString s_idMid = TIDStringLiteral("MID");
-static const TIDString s_idLow = TIDStringLiteral("LOW");
-static const TIDString s_idAir = TIDStringLiteral("AIR");
-static const TIDString s_idBlock = TIDStringLiteral("BLOCK");
-static const TIDString s_idRShoulder = TIDStringLiteral("RSHOULDER");
-static const TIDString s_idLShoulder = TIDStringLiteral("LSHOULDER");
-static const TIDString s_idAbdomen = TIDStringLiteral("ABDOMEN");
-static const TIDString s_idChest = TIDStringLiteral("CHEST");
-static const TIDString s_idTorso = TIDStringLiteral("TORSO");
-static const TIDString s_idRLeg = TIDStringLiteral("RLEG");
-static const TIDString s_idRThigh = TIDStringLiteral("RTHIGH");
-static const TIDString s_idRCalf = TIDStringLiteral("RCALF");
-static const TIDString s_idRFoot = TIDStringLiteral("RFOOT");
-static const TIDString s_idLLeg = TIDStringLiteral("LLEG");
-static const TIDString s_idLThigh = TIDStringLiteral("LTHIGH");
-static const TIDString s_idLCalf = TIDStringLiteral("LCALF");
-static const TIDString s_idLFoot = TIDStringLiteral("LFOOT");
-static const TIDString s_idLeg = TIDStringLiteral("LEG");
-static const TIDString s_idRArm = TIDStringLiteral("RARM");
-static const TIDString s_idRUpperArm = TIDStringLiteral("RUPPERARM");
-static const TIDString s_idRForearm = TIDStringLiteral("RFOREARM");
-static const TIDString s_idRHand = TIDStringLiteral("RHAND");
-static const TIDString s_idLArm = TIDStringLiteral("LARM");
-static const TIDString s_idLUpperArm = TIDStringLiteral("LUPPERARM");
-static const TIDString s_idLForearm = TIDStringLiteral("LFOREARM");
-static const TIDString s_idLHand = TIDStringLiteral("LHAND");
-static const TIDString s_idArm = TIDStringLiteral("ARM");
+static const TIDString g_idsFront = TIDStringLiteral("FRONT");
+static const TIDString g_idsBack = TIDStringLiteral("BACK");
+static const TIDString g_idsLeft = TIDStringLiteral("LEFT");
+static const TIDString g_idsRight = TIDStringLiteral("RIGHT");
+static const TIDString g_idsFront180 = TIDStringLiteral("FRONT180");
+static const TIDString g_idsBack180 = TIDStringLiteral("BACK180");
+static const TIDString g_idsHead = TIDStringLiteral("HEAD");
+static const TIDString g_idsHigh = TIDStringLiteral("HIGH");
+static const TIDString g_idsMid = TIDStringLiteral("MID");
+static const TIDString g_idsLow = TIDStringLiteral("LOW");
+static const TIDString g_idsAir = TIDStringLiteral("AIR");
+static const TIDString g_idsBlock = TIDStringLiteral("BLOCK");
+static const TIDString g_idsRShoulder = TIDStringLiteral("RSHOULDER");
+static const TIDString g_idsLShoulder = TIDStringLiteral("LSHOULDER");
+static const TIDString g_idsAbdomen = TIDStringLiteral("ABDOMEN");
+static const TIDString g_idsChest = TIDStringLiteral("CHEST");
+static const TIDString g_idsTorso = TIDStringLiteral("TORSO");
+static const TIDString g_idsRLeg = TIDStringLiteral("RLEG");
+static const TIDString g_idsRThigh = TIDStringLiteral("RTHIGH");
+static const TIDString g_idsRCalf = TIDStringLiteral("RCALF");
+static const TIDString g_idsRFoot = TIDStringLiteral("RFOOT");
+static const TIDString g_idsLLeg = TIDStringLiteral("LLEG");
+static const TIDString g_idsLThigh = TIDStringLiteral("LTHIGH");
+static const TIDString g_idsLCalf = TIDStringLiteral("LCALF");
+static const TIDString g_idsLFoot = TIDStringLiteral("LFOOT");
+static const TIDString g_idsLeg = TIDStringLiteral("LEG");
+static const TIDString g_idsRArm = TIDStringLiteral("RARM");
+static const TIDString g_idsRUpperArm = TIDStringLiteral("RUPPERARM");
+static const TIDString g_idsRForeArm = TIDStringLiteral("RFOREARM");
+static const TIDString g_idsRHand = TIDStringLiteral("RHAND");
+static const TIDString g_idsLArm = TIDStringLiteral("LARM");
+static const TIDString g_idsLUpperArm = TIDStringLiteral("LUPPERARM");
+static const TIDString g_idsLForeArm = TIDStringLiteral("LFOREARM");
+static const TIDString g_idsLHand = TIDStringLiteral("LHAND");
+static const TIDString g_idsArm = TIDStringLiteral("ARM");
 unsigned int THitLocations::NameToFlag(const TIDString& name) // FUNCTION: SHH 0x10703b10
 {
-	if (name == s_idFront) return 0x100;
-	if (name == s_idBack) return 0x800;
-	if (name == s_idLeft) return 0x200;
-	if (name == s_idRight) return 0x400;
-	if (name == s_idFront180) return 0x80000;
-	if (name == s_idBack180) return 0x800000;
-	if (name == s_idHead) return 0x80;
-	if (name == s_idHigh) return 0x40;
-	if (name == s_idMid) return 0x10;
-	if (name == s_idLow) return 0x20;
-	if (name == s_idAir) return 0x4;
-	if (name == s_idBlock) return 0x2;
-	if (name == s_idRShoulder) return 0x2000;
-	if (name == s_idLShoulder) return 0x4000;
-	if (name == s_idAbdomen) return 0x8000;
-	if (name == s_idChest) return 0x1000;
-	if (name == s_idTorso) return 0xF000;
-	if (name == s_idRLeg) return 0x70000;
-	if (name == s_idRThigh) return 0x10000;
-	if (name == s_idRCalf) return 0x20000;
-	if (name == s_idRFoot) return 0x40000;
-	if (name == s_idLLeg) return 0x700000;
-	if (name == s_idLThigh) return 0x100000;
-	if (name == s_idLCalf) return 0x200000;
-	if (name == s_idLFoot) return 0x400000;
-	if (name == s_idLeg) return 0x770000;
-	if (name == s_idRArm) return 0x7000000;
-	if (name == s_idRUpperArm) return 0x2000000;
-	if (name == s_idRForearm) return 0x1000000;
-	if (name == s_idRHand) return 0x4000000;
-	if (name == s_idLArm) return 0x70000000;
-	if (name == s_idLUpperArm) return 0x20000000;
-	if (name == s_idLForearm) return 0x10000000;
-	if (name == s_idLHand) return 0x40000000;
-	if (name == s_idArm) return 0x77000000;
+	if (name == g_idsFront) return 0x100;
+	if (name == g_idsBack) return 0x800;
+	if (name == g_idsLeft) return 0x200;
+	if (name == g_idsRight) return 0x400;
+	if (name == g_idsFront180) return 0x80000;
+	if (name == g_idsBack180) return 0x800000;
+	if (name == g_idsHead) return 0x80;
+	if (name == g_idsHigh) return 0x40;
+	if (name == g_idsMid) return 0x10;
+	if (name == g_idsLow) return 0x20;
+	if (name == g_idsAir) return 0x4;
+	if (name == g_idsBlock) return 0x2;
+	if (name == g_idsRShoulder) return 0x2000;
+	if (name == g_idsLShoulder) return 0x4000;
+	if (name == g_idsAbdomen) return 0x8000;
+	if (name == g_idsChest) return 0x1000;
+	if (name == g_idsTorso) return 0xF000;
+	if (name == g_idsRLeg) return 0x70000;
+	if (name == g_idsRThigh) return 0x10000;
+	if (name == g_idsRCalf) return 0x20000;
+	if (name == g_idsRFoot) return 0x40000;
+	if (name == g_idsLLeg) return 0x700000;
+	if (name == g_idsLThigh) return 0x100000;
+	if (name == g_idsLCalf) return 0x200000;
+	if (name == g_idsLFoot) return 0x400000;
+	if (name == g_idsLeg) return 0x770000;
+	if (name == g_idsRArm) return 0x7000000;
+	if (name == g_idsRUpperArm) return 0x2000000;
+	if (name == g_idsRForeArm) return 0x1000000;
+	if (name == g_idsRHand) return 0x4000000;
+	if (name == g_idsLArm) return 0x70000000;
+	if (name == g_idsLUpperArm) return 0x20000000;
+	if (name == g_idsLForeArm) return 0x10000000;
+	if (name == g_idsLHand) return 0x40000000;
+	if (name == g_idsArm) return 0x77000000;
 	return 0;
 }
 

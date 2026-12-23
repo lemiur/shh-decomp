@@ -1,14 +1,15 @@
-#include "RndCamera.hpp"
-#include "RndScene.h"
-#include "../../../Standard/StdDynArray.hpp"
-#include "../system/RndDisplayManager.h"
-#include "../system/RndMemory.h"
+#include "RenderAPI.h"
+#include "Scene/RndCamera.hpp"
+#include "Scene/RndScene.h"
+#include "StdDynArray.hpp"
+#include "System/RndDisplayManager.h"
+#include "System/RndMemory.h"
 // path: Slayer\Engine\eGraphics\scene\RndCamera.cpp
 TRndCamera* TRndCamera::s_pCurrentCamera; // GLOBAL: SHH 0x11e06b94
 int TRndCamID::s_id; // GLOBAL: SHH 0x11e06b98
-static TArray<TRndCamera*> s_deferredCameraDeleteList; // GLOBAL: SHH 0x11e06b9c
-static TRndStructPool<TRndCamera> s_clonedCameras; // GLOBAL: SHH 0x11e06bbc
 static TRndStructPool<TRndCamID> s_IDPool; // GLOBAL: SHH 0x11e06bcc
+static TRndStructPool<TRndCamera> s_clonedCameras; // GLOBAL: SHH 0x11e06bbc
+static TArray<TRndCamera*> s_deferredCameraDeleteList; // GLOBAL: SHH 0x11e06b9c
 #include "../ViewportFX/RndVFXHeatHaze.h"
 #include "../ViewportFX/RndVFXMotionBlur.h"
 #include "../ViewportFX/RndVFXCinemaFilters.h"
@@ -18,8 +19,7 @@ static TRndStructPool<TRndCamID> s_IDPool; // GLOBAL: SHH 0x11e06bcc
 #include <new>
 #include "../system/rndDeviceManager.h"
 #include "../material/RndTexture.h"
-#include "../../../Standard/PC/StdMathMatrix_pc.hpp"
-
+#include "./PC/StdMathMatrix_pc.hpp"
 
 
 

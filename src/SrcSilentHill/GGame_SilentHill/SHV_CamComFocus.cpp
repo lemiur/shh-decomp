@@ -1,7 +1,7 @@
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComFocus.h"
 #include "StdDynArray.hpp"
-#include <Slayer\standard\TXMLPropertyFormatter.hpp>
+#include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 // include: c:\slayer\PC
 #include <limits.h>
@@ -9,11 +9,11 @@
 #include "GO.h"
 #include "ICharacter.h"
 #include "CameraTools.h"
-
-
-
-
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 
 TCamComFocus::TCamComFocus() : m_FocusXUpdateRateScale(5.0f), m_FocusXUpdateRateMinimum(85.0f), m_FocusYUpdateRateScale(5.0f), m_FocusYUpdateRateMinimum(85.0f), m_FocusZUpdateRateScale(5.0f), m_FocusZUpdateRateMinimum(85.0f) // FUNCTION: SHH 0x10d23bd0
 {

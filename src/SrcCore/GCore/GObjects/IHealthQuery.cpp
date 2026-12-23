@@ -3,20 +3,20 @@
 #include "TInstRenderData.h"
 #include "ICharacter.h"
 #include "GO.h"
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 const char* g_HealthQueryTypeString[] = // GLOBAL: SHH 0x118e92ec
 {
 	"Equals",
 	"Less Than",
 	"Greater Than",
 	"Less Than or Equals",
-	"Greater Than or Equals"
+	"Greater Than or Equals", 0
 };
-
 const char* g_HealthTypeString[] = // GLOBAL: SHH 0x118e9304
 {
 	"Percent",
-	"Value"
+	"Value", 0
 };
 
 bool IHealthChange::m_sbDontTriggerHealthBar = false; // GLOBAL: SHH 0x11aa3210

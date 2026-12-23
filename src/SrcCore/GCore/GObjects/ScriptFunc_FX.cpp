@@ -1,4 +1,5 @@
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "RenderAPI.h"
+#include "ScriptCharacter.h"
 #include "ICharacter.h"
 #include "IFXHandleManager.h"
 #include "CharScriptImplement.h"
@@ -15,7 +16,6 @@ namespace scripting { TFXHandle* GetFXHandle(unsigned int& fx); }
 #include "GameDecalManager.h"
 #include "StdMathTransform.h"
 #include "../../GScriptCore/ScriptAPIDefs.h"
-
 
 
 

@@ -39,7 +39,7 @@ protected: friend struct TConsoleCommandReloadMap; friend struct TConsoleCommand
 	static bool s_saveInventory;
 	static bool s_mapWasCompleted;
 	static bool s_mapWasFailed;
-	static bool s_triggered;
+
 }; // sizeof 0x240 (X360: 0x230)
 
 #endif

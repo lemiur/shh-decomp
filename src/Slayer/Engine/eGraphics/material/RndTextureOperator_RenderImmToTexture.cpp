@@ -1,15 +1,15 @@
+#include "RenderAPI.h"
 #include "RndTextureOperator_RenderImmToTexture.h"
 #include "RndTextureOperator_BlendBlit.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../system/RndDriver.hpp"
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../ViewportFX/RndVFXManager.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 TRndVShader* TRndTextureOperator_RenderImmToTexture::m_pVShader; // GLOBAL: SHH 0x11dfef4c
 TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderColor; // GLOBAL: SHH 0x11dfef50
-TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderDiffuse; // GLOBAL: SHH 0x11dfef54
-TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderMask; // GLOBAL: SHH 0x11dfef58
-
+TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderDiffuse = 0; // GLOBAL: SHH 0x11dfef54
+TRndPShader* TRndTextureOperator_RenderImmToTexture::m_pPShaderMask = 0; // GLOBAL: SHH 0x11dfef58
 
 
 

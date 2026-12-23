@@ -1,4 +1,4 @@
-
+#include "RenderAPI.h"
 #include "../platform_specific/dx9/RndStateStack_DX9.hpp"
 #include "rndDeviceManager.h"
 #include "../RndColor.h"
@@ -28,7 +28,7 @@ inline void TRndDriver::StencilWriteMask_Set(unsigned int writeMask)
 }
 TRndStateValue TRndDriver::m_states[RND_STATE_NUMTYPES];
 bool TRndDriver::m_bRenderingScene;
-TRndMode TRndDriver::m_currentRenderMode;
+TRndMode TRndDriver::m_currentRenderMode = RND_MODE_NORMAL;
 
 bool TRndDriver::Init() // FUNCTION: SHH 0x1114e3f0
 {

@@ -6,7 +6,7 @@
 #include "../IInstancePtr.hpp"
 #include "../../../Slayer/Standard/StdIDString.hpp"
 #include "../../../Slayer/Standard/StdMathMatrix.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TTypeInfoPrim;
 struct TInstRenderDataSprite : public TInstRenderData /* +0x0 */ {
@@ -35,6 +35,18 @@ struct TInstRenderDataDirection : public TInstRenderData /* +0x0 */ {
 		: TInstRenderData(RENDER_DEFAULT) { showDirType = _showDirType; deltaMatrix = _deltaMatrix; } // tinstrenderdata.h:130
 	virtual ~TInstRenderDataDirection() {} // tinstrenderdata.h:131
 }; // sizeof 0x90
+
+struct TRndTexture;
+// The X360 PDB's class; no PC unit constructs one. Retail's objects show a TResource<TRndTexture> completed here, ahead of
+// the TResource<TRndModel> below: that is the order of the TResource<T>::Null initialisers in IShellCasingManager.cpp.
+struct TInstRenderDataTagArea : public TInstRenderData /* +0x0 */ {
+	RTTI_DECLARE(TInstRenderDataTagArea, TInstRenderData)
+	TResource<TRndTexture> m_hndOutline; /* +0x040 */
+	TResource<TRndTexture> m_hndFill; /* +0x044 */
+	TVector m_vULCorner; /* +0x050 */
+	TVector m_vLRCorner; /* +0x060 */
+	TInstRenderDataTagArea(TResource<TRndTexture>& outline, TResource<TRndTexture>& fill, const TVector& ulCorner, const TVector& lrCorner);
+}; // sizeof 0x70
 
 struct TRndModel;
 struct TInstRenderDataMesh : public TInstRenderData /* +0x0 */ {

@@ -36,7 +36,7 @@ float TRandom::RandInRange(float min, float max) // FUNCTION: SHH 0x10c96880
 }
 float TRandom::RandPlusMinus(float baseline, float percent) // FUNCTION: SHH 0x10c96900
 {
-	ASSERT(percent >=0 || percent <= 1.f);
+	ASSERT(percent >=0 || percent <= 1.0f);
 	// RULE-EXCEPTION: R36, retail uses || and accepts every finite percentage.
 	return ((float)((rand() & RAND_MAX) * (2.0f / RAND_MAX) - 1.0f)) * percent * baseline + baseline;
 }

@@ -14,7 +14,7 @@ SCRIPT_SEQUENCE_INIT(seq_IMS_Sheriff_Chair_Idle) // FUNCTION: SHH 0x1091f0d0 ?In
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_looped);
 
-	m_animName = "Wheeler_TortureChair_Idle_Wheeler_TortureChair_Idle";
+	m_animName = "Wheeler_TortureChair_Idle_Wheeler";
 
 SCRIPT_SEQUENCE_EVENTS(seq_IMS_Sheriff_Chair_Idle) // FUNCTION: SHH 0x1091f100 ?InitEvents@seq_IMS_Sheriff_Chair_Idle@seq_IMS_Sheriff_Chair_Idle_namespace@@UAEXXZ
 	SCRIPT_SEQUENCE_EVENT(seq_IMS_Sheriff_Chair_Idle, char_script_Sheriff, TDummyCondition condition, ) // FUNCTION: SHH 0x1091f180 ?func@functor@?4??InitEvents@seq_IMS_Sheriff_Chair_Idle@seq_IMS_Sheriff_Chair_Idle_namespace@@UAEXXZ@SAXPAUTSequence@scripting@@PAUTScriptCharacter@6@@Z

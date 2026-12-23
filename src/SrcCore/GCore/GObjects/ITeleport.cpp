@@ -5,8 +5,8 @@
 #include "GO.h"
 #include "IPoint.h"
 #include "TInstRenderData.h"
-
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 
 

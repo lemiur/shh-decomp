@@ -10,7 +10,7 @@
 #include "StdAssert.h"
 #include "../StdGlobal/EGInterface.h"
 #include "../StdGlobal/StdGlobalParams.h"
-#include "../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 
 
@@ -173,7 +173,7 @@ inline bool TXMLDataLoader::XML_Deserialize(const char* rootName, T& data, const
 }
 
 template <class T>
-bool TXMLDataLoader::XML_DeserializeFromResource(const char* rootName, T& data, TArchive& archive, int archiveLength, const TFileName& filePath, unsigned int resourceType, bool allowBinarySerialization)
+inline bool TXMLDataLoader::XML_DeserializeFromResource(const char* rootName, T& data, TArchive& archive, int archiveLength, const TFileName& filePath, unsigned int resourceType, bool allowBinarySerialization)
 {
 
 	TEInterface* pIF = IStandard->base.pIF;
@@ -325,7 +325,7 @@ bool TXMLDataLoader::XML_DeserializeDelegate(const char* rootName, T& data, cons
 
 
 template <class T>
-void* TXMLDataLoader::Res_DeserializeText(TArchive& archive, int archiveLength, const TFileName& filePath, void* pExtendedData)
+inline void* TXMLDataLoader::Res_DeserializeText(TArchive& archive, int archiveLength, const TFileName& filePath, void* pExtendedData)
 {
 	TEInterface* pIF = IStandard->base.pIF;
 	ASSERTMSG(pIF->pXMLPropertySystem, TString("TXMLPropertyArchiveHandler has not been initialized"));
@@ -352,7 +352,7 @@ void* TXMLDataLoader::Res_DeserializeText(TArchive& archive, int archiveLength, 
 
 
 template <class T>
-void* TXMLDataLoader::Res_DeserializeBinary(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData)
+inline void* TXMLDataLoader::Res_DeserializeBinary(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData)
 {
 	TEInterface* pIF = IStandard->base.pIF;
 	ASSERTMSG(pIF->pXMLPropertySystem, TString("TXMLPropertyArchiveHandler has not been initialized"));

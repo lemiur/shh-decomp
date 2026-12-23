@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "RndShaderLib_DX9.h"
 #include "RndDriver_DX9.hpp"
 #include "../../../../Standard/StdMathVector.h"
@@ -6,19 +7,18 @@
 #include "../../../../Standard/StdSimple.h"
 #include <d3d9.h>
 #include "../../../../Standard/StdAssert.h"
-#include "../../../../Standard/StdFile.h"
+#include "StdFile.h"
 #include "../../../../Standard/StdMemory.h"
 #include "../../../../Standard/StdMem_Track.h"
 #include "../../../../StdGlobal/EGInterface.h"
 #include "../../../../StdGlobal/StdGlobalParams.h"
 #include "../../system/RndShaderPak.h"
-
+// path: Slayer\Engine\eGraphics\platform_specific\Dx9\RndShaderLib_DX9.cpp
 enum
 {
 	RNDDX9_SHADERLIB_MAX_VSHADERS = 1024,
 	RNDDX9_SHADERLIB_MAX_PSHADERS = 8192
 };
-
 unsigned short TRndShaderLib::m_maxDynamicVShaderIdx;
 unsigned short TRndShaderLib::m_maxDynamicPShaderIdx;
 TRndVShader TRndShaderLib::m_pVShaders[1024];

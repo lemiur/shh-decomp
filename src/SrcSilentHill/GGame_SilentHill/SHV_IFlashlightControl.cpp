@@ -2,14 +2,14 @@
 #include "InstanceManager.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "GO.h"
-#include "ICharacter.h"
+#include "gobjects\ICharacter.h"
 #include "SHV_TFlashlight.h"
-
+#include "XMLHeader.h"
 // GLOBAL: SHH 0x11ded020
 bool IFlashlightControl::m_bSave = false;
-
+#include "SHV_CharClassNames.h"
 INSTANCE_IMPLEMENT(IFlashlightControl, IEntity) // FUNCTION: SHH 0x10e28750 // FUNCTION: SHH 0x10e28760 // FUNCTION: SHH 0x10e28770 // FUNCTION: SHH 0x10e28780 // FUNCTION: SHH 0x10e28790
-
+#include "VariableOperationNames.h"
 
 
 

@@ -1,6 +1,6 @@
 #include "GMAttachment.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
+#include "SceneBoneAnimAPI.h"
+#include <exception>
 
 
 

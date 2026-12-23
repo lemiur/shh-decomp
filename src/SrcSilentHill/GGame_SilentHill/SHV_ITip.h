@@ -3,7 +3,7 @@
 
 #include "StdString.h"
 #include "StdIDString.hpp"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../SrcCore/GCore/GObjects/IEntity.h"
 
 struct TXMLPropertyFormatter;

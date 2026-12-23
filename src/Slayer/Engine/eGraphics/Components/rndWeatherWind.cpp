@@ -1,6 +1,6 @@
+#include "RenderAPI.h"
 #include "rndWeatherWind.h"
 #include "rndWeatherMgr.h"
-
 
 
 static const double DEGREES_TO_RADIANS = float(3.1415927f / 180.0f);

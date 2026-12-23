@@ -1,5 +1,5 @@
 // flags: /O2 /Ob2
-#include "StdSeparator.h"
+#include <exception>
 bool IsSeparator(char c) // FUNCTION: SHH 0x10097bd0
 {
 	return c == '\\' || c == '/';

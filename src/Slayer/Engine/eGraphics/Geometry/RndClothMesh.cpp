@@ -1,6 +1,7 @@
+#include "RenderAPI.h"
 #include "RndClothMesh.h"
 #include "RndClothMeshData.hpp"
-#include "StdHashMulti.h"
+#include "Slayer\Standard\StdHashMulti.h"
 #include "../../../Standard/StdList.h"
 #include "../../../Standard/StdTrivialMemoryPool.h"
 #include "../system/rndDeviceManager.h"
@@ -18,13 +19,13 @@ bool TRndClothMeshInterface::m_bGlobalClothEnable[1];
 TSList<TRndClothMeshInterface*> TRndClothMeshInterface::m_currentListOfInterfaces;
 // GLOBAL: SHH 0x11dfd504
 THashMulti<TRndClothMeshInterface::TRndClothSharedResource> TRndClothMeshInterface::m_sharedResourcesHash;
-// include: c:\slayer\PC\Slayer\Standard
+// include: c:\slayer\PC
 #include "../../../Standard/StdRandom.h"
 #include "../../../Standard/StdTimer.h"
-#include "RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "RndGeometry.h"
 #include "RndMesh.h"
-#include "rndModel.h"
+#include "Geometry/rndModel.h"
 struct TRndClothDeferredJob
 {
 	TRndClothMesh* m_pMesh;
@@ -35,10 +36,9 @@ struct TRndClothDeferredJob
 	TRndClothDeferredJob* m_pNext;
 };
 static void TeleportBindings(const TMatrix4& worldTransform, TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings);
-#include "../Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../Helpers/Rnd3DPrim.h"
 #include "../../../Standard/PC/StdMathMatrix_pc.hpp"
-
 bool TRndClothMeshInterface::m_bEnableRenderCollisionPrimitives;
 
 

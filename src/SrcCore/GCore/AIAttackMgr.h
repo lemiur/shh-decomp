@@ -1,6 +1,6 @@
 #ifndef AIATTACKMGR_H
 #define AIATTACKMGR_H
-
+#include "VariableOperationNames.h"
 #include "StdMap.h"
 
 struct ICharacter;

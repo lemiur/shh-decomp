@@ -1,4 +1,5 @@
-#include "../../GScriptCore/ScriptCharacter.h"
+// include: c:\slayer\PC
+#include "ScriptCharacter.h"
 #include "CharScriptImplement.h"
 #include "StdDynArray.hpp"
 #include "../../GScriptCore/Style.h"
@@ -13,32 +14,31 @@
 #include "StdAssert.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "GCharGrappling.h"
-#include "../AIBrain.h"
+#include "AIBrain.h"
 #include "AI.h"
 #include "../AITools.h"
 #include "ILetterBox.h"
 #include "TargetHoming.h"
 #include "AttackTable.h"
-#include "../ScriptSequenceEditor.h"
+#include "ScriptSequenceEditor.h"
 #include "../TGameFacialAnimation.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../AIAttributes.h"
-
 #include "CharacterInventory.h"
 #include "IPickup.h"
 #undef GetObject
 
-#include "StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 #include "../AIAttackMgr.h"
-#include "../AIMgr.h"
+#include "AIMgr.h"
 #include "../AIPathFinder.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "CharTickEventTypeNames.h"
+#include "CharLoadEventTypeNames.h"
 #define GTARGETMODE_COMBAT 0
-
-
-
-
 
 
 

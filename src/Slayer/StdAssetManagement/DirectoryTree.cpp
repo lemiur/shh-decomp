@@ -1,6 +1,6 @@
 #include "DirectoryTree.h"
-#include "../Standard/StdDynArray.hpp"
-#include "../Standard/StdFile.h"
+#include "StdDynArray.hpp"
+#include "StdFile.h"
 #include <algorithm>
 #include <io.h>
 #include <stdio.h>
@@ -8,7 +8,7 @@
 #include <string.h>
 #include "AssetConfiguration.h"
 #include "../StdOS/PC/pcStdFile.h"
-
+#include "StdFileName.h"
 using namespace PackageSystem;
 
 

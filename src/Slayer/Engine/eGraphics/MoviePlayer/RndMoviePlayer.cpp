@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "RndMoviePlayer.h"
 #include "../material/RndTexture.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
@@ -9,13 +10,13 @@
 #include <stddef.h>
 #include "StdSimple.h"
 #include "../../../StdGlobal/EGInterface.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 #include "../platform_specific/dx9/RndStateStack_DX9.hpp"
 #include "../system/RndCameraState.h"
-#include "../system/RndDisplayManager.h"
+#include "System/RndDisplayManager.h"
 #include "../ViewportFX/RndVFXManager.h"
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 enum { PS_MOVIE_ADJUSTMENTS = 104, PS_MOVIE_TINT = 105 };
 enum
 {
@@ -38,7 +39,6 @@ enum
 	RND_PLATFORMMOVIE_STATUS_FRAME_DECODED = 0x80,
 	RND_BINKSOUNDTRACK_NUMTRACKS = 6
 };
-
 inline TRndMoviePlayerTextureFrame::TRndMoviePlayerTextureFrame()
 {
 	for (unsigned int i = 0; i < 4; ++i)
@@ -46,11 +46,11 @@ inline TRndMoviePlayerTextureFrame::TRndMoviePlayerTextureFrame()
 }
 
 TRndPShader* TRndMoviePlayer::m_pPxlShader_RenderCompositeMovieFrame;
-TRndPShader* TRndMoviePlayer::m_pPxlShader_RenderCompositeMovieFrameNoAlpha;
-TSList<TRndMoviePlayer*>* TRndMoviePlayer::m_pMoviePlayerList;
-TSList<TRndMoviePlayerPlatformSpecificData*>* TRndMoviePlayer::m_pPlatformSpecficDataList;
-TSList<TRndTexture*>* TRndMoviePlayer::m_pTexturesToBeDeletedList;
-bool TRndMoviePlayer::m_bAllIOIsSuspended;
+TRndPShader* TRndMoviePlayer::m_pPxlShader_RenderCompositeMovieFrameNoAlpha = 0;
+TSList<TRndMoviePlayer*>* TRndMoviePlayer::m_pMoviePlayerList = 0;
+TSList<TRndMoviePlayerPlatformSpecificData*>* TRndMoviePlayer::m_pPlatformSpecficDataList = 0;
+TSList<TRndTexture*>* TRndMoviePlayer::m_pTexturesToBeDeletedList = 0;
+bool TRndMoviePlayer::m_bAllIOIsSuspended = false;
 
 
 
@@ -1201,7 +1201,7 @@ TRndMoviePlayer::TRndMoviePlayer() // FUNCTION: SHH 0x11178000
 }
 TRndMoviePlayer::~TRndMoviePlayer() // FUNCTION: SHH 0x11178190
 {
-	ASSERT(m_pPlatformSpecficDataList->Contains(m_pPlatformSpecficData));
+	ASSERT(m_pPlatformSpecficDataList->Contains( m_pPlatformSpecficData ));
 	m_pPlatformSpecficDataList->Remove(m_pPlatformSpecficData);
 
 

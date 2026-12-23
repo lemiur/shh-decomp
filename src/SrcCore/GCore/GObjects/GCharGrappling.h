@@ -2,7 +2,7 @@
 #define GCHARGRAPPLING_H
 
 #include "ICharacterPhysics.h"
-#include "../../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../../Slayer/Standard/StdMathVector.h"
 struct ICharacter;
 struct TReactionExt;

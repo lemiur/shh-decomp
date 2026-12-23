@@ -1,5 +1,5 @@
-#include "Slayer/Standard/TXMLPropertyFormatter.h"
-#include "../../StdAudioContext.h"
+#include "Slayer\Standard\TXMLPropertyFormatter.h"
+#include "StdAudioContext.h"
 #include "../../StdAudioEvent.h"
 #include "../../StdAudioPlug.h"
 #include "StdAudioLockAuto.h"
@@ -8,12 +8,12 @@
 using namespace StdAudio;
 namespace
 {
-// Inferred names for the unknown time and default frame count.
-const double UNKNOWN_TIME = -1.0;
+
+
 const unsigned int DEFAULT_PROCESS_FRAMES = 512;
 }
 #include "../../../Standard/StdMemory.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioFilter.h"
 #include "XMLDataLoader.hpp"
 // include: c:\slayer\PC
@@ -549,7 +549,7 @@ SA_ERROR StdAudioProcess::AttachToDefaultOutput() // FUNCTION: SHH 0x10c54b10
 	StdAudioSpeaker* pOutput = 0; // NOTE: The PC path resolves the speaker by ID.
 	if (!m_pContext)
 		return SA_ERROR_CANNOT_ATTACH;
-	idOutput = m_pContext->Find("Default Output");
+	idOutput = m_pContext->Find(SA_DEFAULT_OUTPUT_NAME);
 	if (IsError(idOutput))
 		return SA_ERROR_CANNOT_ATTACH;
 	return AttachTo(idOutput);
@@ -1130,12 +1130,12 @@ void StdAudioProcess::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0
 
 double StdAudioProcess::GetOffset() // FUNCTION: SHH 0x10c55c10
 {
-	return UNKNOWN_TIME;
+	return SA_TIME_UNKNOWN;
 }
 
 double StdAudioProcess::GetLength() // FUNCTION: SHH 0x10c55c30
 {
-	return UNKNOWN_TIME;
+	return SA_TIME_UNKNOWN;
 }
 // The map extent also covers the following XML name validator.
 

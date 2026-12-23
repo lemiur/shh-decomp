@@ -3,11 +3,11 @@
 #include "StdDynArray.hpp"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
 #include "AIMovement.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 #include "StdMathLineSeg.h"
 #include "AIMgr.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "AIPathKnowledgeMgr.h"
 #include "AIFaceValidators.h"
 

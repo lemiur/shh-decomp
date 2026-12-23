@@ -334,18 +334,18 @@ inline void TRndDriver::SetFrameBuffer(const TRndFrameBuffer& newFrameBuffer)
 		if (pTexture)
 		{
 			if (pTexture->m_dimensionType == ST_TEXTUREDIMENSION_CUBE)
-			{
 				((IDirect3DCubeTexture9*)pTexture->GetPlatformSpecific().m_ActivepDX9Handle)->GetCubeMapSurface((D3DCUBEMAP_FACES)renderTarget.m_faceID, 0, &pColorSurface);
-			}
 			else if (renderTarget.m_mipLevel > 0)
-			{
 				((IDirect3DTexture9*)pTexture->GetPlatformSpecific().m_ActivepDX9Handle)->GetSurfaceLevel(renderTarget.m_mipLevel, &pColorSurface);
-			}
 			else
-			{
 				pColorSurface = pTexture->m_platformSpecific.m_pDX9ColorSurfaceHandle;
-			}
 		}
+
+
+
+
+
+
 
 
 

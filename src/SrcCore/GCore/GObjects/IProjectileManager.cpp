@@ -1,3 +1,5 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "IProjectileManager.h"
 #include "InstanceManager.h"
 #include "../../GScriptCore/ProjectileMacro.h"
@@ -15,16 +17,14 @@
 #include "TXMLPropertyFormatter.hpp"
 #include "GObjectBind.h"
 #include "ICharacter.h"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "../GOPhysics.h"
 #include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "IFXHandleManager.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
-
 static const double DEGREES_TO_RADIANS = 0.017453292f;
 const char* BULLET_IMPACT_SOUND_BANK = "Bullets";
-
 
 
 

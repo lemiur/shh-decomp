@@ -1,5 +1,6 @@
 // include: c:\slayer\pc\slayer\stdglobal
 // include: c:\slayer\PC
+#include "RenderAPI.h"
 #include "slayer\standard\StdHashString.h"
 #include <StdGlobalResource.h>
 #include <EGInterface.h>
@@ -11,15 +12,14 @@
 #include "StdMemory.h"
 #include "StdTime.h"
 #include "StdTimer.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "RndModel.hpp"
+#include "Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../GCore/GObjects/GO.h"
 #include "../GCore/GObjects/IObject.h"
 namespace physics { namespace import { const TResource<TMeshCollisionData> ImportHavokCollision(const TString&); } }
-
 
 
 
@@ -882,7 +882,7 @@ void TGMMesh::Render_Debug() // FUNCTION: SHH 0x10c09030
 	}
 }
 
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 void TGMMesh::AnimMatrixDelta(TMatrix4& dst, float time1, float time2, TResource<HavokAnimationAPI::THavokAnimData> animHandle, bool bIncludeOriginBone) // FUNCTION: SHH 0x10c09250
 {
 	TMatrix4 before(true);
@@ -892,7 +892,7 @@ void TGMMesh::AnimMatrixDelta(TMatrix4& dst, float time1, float time2, TResource
 	MatrixDelta(dst, before, after);
 }
 
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 #include "StdHashString.h"
 #include "StdContainerManager.h"

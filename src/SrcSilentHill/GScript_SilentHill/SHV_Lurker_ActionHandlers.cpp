@@ -1,7 +1,7 @@
 // flags: /D GCORE_IMPORT
 // SHV_Lurker_ActionHandlers.cpp
 #include "SHV_LurkerCharacter.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../Slayer/Standard/StdTime.h"
 #include "../../Slayer/Standard/StdMathTrig.h"

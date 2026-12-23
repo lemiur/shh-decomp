@@ -1,6 +1,6 @@
 #ifndef NM_AREA_H
 #define NM_AREA_H
-
+#include "XMLHeader.h"
 #include "nm_edge.h"
 #include "../../../Standard/StdArchive.h"
 #include "nm_face.h"

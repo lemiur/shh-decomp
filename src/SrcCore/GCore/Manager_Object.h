@@ -3,7 +3,7 @@
 
 #include "../../Slayer/Standard/StdDynArray.h"
 #include "../../Slayer/Standard/StdString.h"
-#include "../../Slayer/Standard/StdHash.h"
+#include "StdHash.h"
 #include "../../Slayer/Standard/StdTimer.h"
 #include "GObjects/Manager_Base.h"
 #include "GObjects/CommandManager.h"
@@ -212,7 +212,7 @@ private:
 }; // sizeof 0x9B0
 
 #include "../../Slayer/Standard/StdFileName.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndTexture;
 

@@ -141,8 +141,8 @@ extern size_t iconvWrapper (LPBUFFEREDISTREAM r, const BYTE **inbuf, size_t *inb
 #endif
 
 static XMLCH EmptyStr[1] = {'\0'};
-static XMLCH *uriXMLNS = "http://www.w3.org/2000/xmlns/";
-static XMLCH *uriXML = "http://www.w3.org/XML/1998/namespace";
+
+
 
 #define EINPUT(r) (((r) < -2) ? (SetReaderFatal(((LPXMLPARSER)parser), (r)), 1) : 0)
 #define ISXMLPREFIX(s) ((*(s) == 'x' && s[1] == 'm' && s[2] == 'l'))
@@ -285,7 +285,7 @@ static struct trie const T_N_[] = {
 #undef T_N_
 
 #define T_N_ TRexternalID
-static struct trie T_N_[] = {
+static struct trie const T_N_[] = {
 /* 0   */ {'P', T_N_+1, T_N_+7},
 /* 1   */ {'U', T_N_+2, NULL},
 /* 2   */ {'B', T_N_+3, NULL},

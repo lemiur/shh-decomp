@@ -1,15 +1,15 @@
+#include "RenderAPI.h"
 #include "RndDriver_DX9.hpp"
 #include "../../system/rndDeviceManager.h"
 #include "../../material/RndTexture.h"
-
+// path: Slayer\Engine\eGraphics\platform_specific\Dx9\RndDX9.cpp
 D3DPRESENT_PARAMETERS gD3DPresentParams;
 D3DVIEWPORT9 TRndPlatformDriver::m_currentViewport;
 RECT TRndPlatformDriver::m_currentScissor;
-IDirect3D9* gpD3D;
-IDirect3DDevice9* gpD3DDevice;
-bool TRndPlatformDriver::m_bAllowAntiAliasing;
-bool TRndPlatformDriver::m_invertCulling;
-
+IDirect3D9* gpD3D = 0;
+IDirect3DDevice9* gpD3DDevice = 0; IDirect3DDevice9* gpD3DPCBDevice = 0;
+IDirect3DVertexDeclaration9* TRndPlatformDriver::m_pVtxDecl = 0;
+TRndVShader* TRndPlatformDriver::m_pVShader = 0;
 
 
 
@@ -111,18 +111,18 @@ void TRndPlatformDriver::CheckRenderTargetsAgainstTextures() // FUNCTION: SHH 0x
 TRndSampler TRndPlatformDriver::m_samplers[20];
 TRndXBoxCopyStates TRndPlatformDriver::m_copyStates;
 
-IDirect3DVertexDeclaration9* TRndPlatformDriver::m_pVtxDecl;
-TRndVShader* TRndPlatformDriver::m_pVShader;
-TRndPShader* TRndPlatformDriver::m_pPShader;
+TRndPShader* TRndPlatformDriver::m_pPShader = 0;
+unsigned int TRndPlatformDriver::m_frameBufferFlags = 0;
+unsigned int TRndPlatformDriver::m_frameBufferWriteable = 0;
 unsigned int TRndPlatformDriver::m_depthEnableMask = unsigned(-1);
 unsigned int TRndPlatformDriver::m_colourEnableMask = unsigned(-1);
 TRndFrameBuffer TRndPlatformDriver::m_frameBuffer;
-unsigned int TRndPlatformDriver::m_frameBufferFlags;
-unsigned int TRndPlatformDriver::m_frameBufferWriteable;
+unsigned int TRndPlatformDriver::m_curDriver = 0;
+unsigned int TRndPlatformDriver::m_sceneDepth = 0;
 IDirect3DDevice9* TRndPlatformDriver::m_pDriverStack[4];
-unsigned int TRndPlatformDriver::m_curDriver;
-unsigned int TRndPlatformDriver::m_sceneDepth;
-unsigned int TRndPlatformDriver::m_queryIndex;
-unsigned int TRndPlatformDriver::m_clipPlaneFlags;
+unsigned int TRndPlatformDriver::m_queryIndex = 0;
+bool TRndPlatformDriver::m_bAllowAntiAliasing = false;
+bool TRndPlatformDriver::m_invertCulling = false;
+bool TRndPlatformDriver::m_gammaRampChanged = false;
 TRndGammaRamp TRndPlatformDriver::m_lastGammaRamp(1.0f);
-bool TRndPlatformDriver::m_gammaRampChanged;
+unsigned int TRndPlatformDriver::m_clipPlaneFlags = 0;

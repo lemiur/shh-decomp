@@ -1,19 +1,19 @@
+
+#include <exception>
+#include "CameraPriorityNames.h"
 #include <InstanceManager.h>
 #include "SHV_IBound.h"
 #include "StdDynArray.hpp"
-#include "StdMathPlane.h"
-#include "StdMathTrig.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-#include "ICharacter.h"
+#include "gobjects\ICharacter.h"
 #include "CharScriptImplement.h"
 #include "GCharGrappling.h"
 #include "GO.h"
 #include "TInstRenderData.h"
-#include "GPhysicsData.h"
-#include "GPhysicsInterface.h"
 #include "../../SrcCore/GHavokPhysics/HavokShapes.h"
+#include "CameraDebugModes.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 INSTANCE_IMPLEMENT(IBound, IEntity) // FUNCTION: SHH 0x10e0e340 // FUNCTION: SHH 0x10e0e350 // FUNCTION: SHH 0x10e0e360 // FUNCTION: SHH 0x10e0e370 // FUNCTION: SHH 0x10e0e380
 

@@ -1,15 +1,15 @@
-#include <TXMLPropertyFormatter.h>
-// include: c:\slayer\PC\Slayer\standard
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "Slayer\standard\TXMLPropertyFormatter.h"
+// include: c:\slayer\PC
 #include "SHV_CamComRunBob.h"
-#include "StdDynArray.hpp"
-#include <TXMLPropertyFormatter.hpp>
-#include "InstanceManager.h"
-#include <limits.h>
+#include "TXMLPropertyFormatter.hpp"
 #include "GO.h"
 #include "ICharacter.h"
 #include "GameCharState.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
-#include <math.h>
+#include "ScriptCharacter.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 TCamComRunBob::TCamComRunBob() : m_ctrlSpeed(0.0f), m_period(50.0f), m_amplitude(5.0f), m_cumulative(0.0f) // FUNCTION: SHH 0x10d31a10
 {
 }

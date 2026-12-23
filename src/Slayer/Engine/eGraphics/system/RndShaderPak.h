@@ -63,7 +63,7 @@ private:
 
 int CompareRefList(const TRefFile** ppFile1, const TRefFile** ppFile2);
 extern char szConvertBuffer[128];
-extern const char* const s_shaderPakFile;
-extern const char* const s_shaderPakFileLOW;
+extern const char* s_shaderPakFile;
+extern const char* s_shaderPakFileLOW;
 
 #endif

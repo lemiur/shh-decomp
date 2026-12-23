@@ -1,21 +1,22 @@
+#include "RenderAPI.h"
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
 #include "StdFileName.h"
 #include "StdGlobalResource.h"
 #include "IWoundManager.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXInstance.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "Material/RndMaterial.h"
 #include "StdIDString.hpp"
 #include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedure_TextureHint.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include <limits.h>
 #include "StdSequenceOptimizers.hpp"
 struct TXMLPropertyFormatter; struct TRTTI;
 // include: c:\slayer\pc\slayer\engine\egraphics
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "StdMem_Track.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "IFXHandleManager.h"
@@ -27,10 +28,10 @@ struct TXMLPropertyFormatter; struct TRTTI;
 #include "../../../Slayer/Engine/eGraphics/material/RndDynamicTextureManager.h"
 #undef GetObject
 #include "ICharacter.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "GO.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 // include: c:\slayer\pc\slayer\stdglobal
 #include "HitLocations.h"
 #include "StdCollision.h"
@@ -41,14 +42,13 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "StdMathLineSeg.h"
-#include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedure_ProjectedDamage.h"
+#include "RndTextureProcedure_ProjectedDamage.h"
 #include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedureList.h"
-#include "../../../Slayer/Engine/eGraphics/material/RndTextureProcedureManager.h"
-#include "Geometry/RndIMM.h"
-#include "PC/StdMathMatrix_pc.hpp"
-
-
-
+#include "Material/RndTextureProcedureManager.h"
+#include "Geometry/RndImm.h"
+#include "./PC/StdMathMatrix_pc.hpp"
+#include "../../../Slayer/Engine/eGraphics/material/RndTextureOperator_RenderProjectionToUV.h"
+#include "VariableOperationNames.h"
 
 
 

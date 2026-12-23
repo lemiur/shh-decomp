@@ -11,16 +11,16 @@
 int* TPerlinNoise::p;
 
 // GLOBAL: SHH 0x119f362c
-float* TPerlinNoise::g1;
+float* TPerlinNoise::g1 = 0;
 
 // GLOBAL: SHH 0x119f3630
-TVector2* TPerlinNoise::g2;
+TVector2* TPerlinNoise::g2 = 0;
 
 // GLOBAL: SHH 0x119f3634
-TVector* TPerlinNoise::g3;
+TVector* TPerlinNoise::g3 = 0;
 
 // GLOBAL: SHH 0x119f3638
-int TPerlinNoise::m_instanceCount;
+int TPerlinNoise::m_instanceCount = 0;
 
 const char* noiseTypeList[] = { "Normal", "Turbulence", "Phase Turbulence", 0 };
 

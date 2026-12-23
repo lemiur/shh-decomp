@@ -1,3 +1,6 @@
+#include "XMLHeader.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 #include "SHV_DialogueTreeSystem.h"
 #include "GO.h"
 #include "DialogueEngine.h"
@@ -28,7 +31,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/GObjects/CommandManager.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
-#include "../../SrcCore/GCore/VariableDefinition.h"
+#include "RenderAPI.h"
 // GLOBAL: SHH 0x118f8538
 const char* DIALOGUE_TREE_COMMANDS[] = { "Up", "Right", "Down", "Left", 0 };
 // GLOBAL: SHH 0x118f854c
@@ -38,19 +41,16 @@ struct TDialogueTreeResponseSerializer
 	TDialogueTreeResponseSerializer();
 	TDialogueTreeResponse* operator()(TXMLPropertyFormatter& f, const char* name) const;
 };
-
 struct TDialogueTreeTopicSerializer
 {
 	TDialogueTreeTopicSerializer();
 	TDialogueTreeTopic* operator()(TXMLPropertyFormatter& f, const char* name) const;
 };
-
 struct TDialogueTreeConversationSerializer
 {
 	TDialogueTreeConversationSerializer();
 	TDialogueTreeConversation* operator()(TXMLPropertyFormatter& f, const char* name) const;
 };
-
 struct TDialogueTreeVariableListenerSerializer
 {
 	TDialogueTreeVariableListenerSerializer();
@@ -335,8 +335,8 @@ TIDString TDialogueTreeConversation::GetNextTopicName() const // FUNCTION: SHH 0
 }
 #include "../../SrcCore/GCore/UIControllers.h"
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
-#include "../../Slayer/Engine/eShellManager/input/input.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "input.h"
+#include "StdGlobalResource.h"
 #include <dinput.h>
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 TDialogueTreeTopic::TDialogueTreeTopic() // FUNCTION: SHH 0x10d407b0

@@ -1,21 +1,21 @@
 // include: c:\slayer\pc\slayer\engine\egraphics\material
+#include "RenderAPI.h"
 #include <RndTextureOperator_RenderProjectionToUV.h>
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../../Standard/StdMem_Track.h"
-
-const int TRndTextureOperator_OverrideModelRenderToTexture::NumberOfPossibleMappingChannels = 3;
 TRndVShader* TRndTextureOperator_OverrideModelRenderToTexture::m_VertexShaderSkinned[3]; // GLOBAL: SHH 0x11dfef60
 TRndVShader* TRndTextureOperator_OverrideModelRenderToTexture::m_VertexShaderUnskinned[3]; // GLOBAL: SHH 0x11dfef6c
-TRndPShader* TRndTextureOperator_OverrideModelRenderToTexture::m_PixelShader; // GLOBAL: SHH 0x11dfef78
-#include "../system/RndCameraState.hpp"
-#include "../Scene/RndLight.hpp"
+TRndPShader* TRndTextureOperator_OverrideModelRenderToTexture::m_PixelShader = 0; // GLOBAL: SHH 0x11dfef78
+#include "System/RndCameraState.hpp"
+#include "Scene/RndLight.hpp"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 #include <d3d9.h>
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "RndDriver_DX9.hpp"
 #include "../Geometry/RndGeometry.h"
 #include "../Geometry/RndMesh.h"
-#include "../Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
+
 
 
 

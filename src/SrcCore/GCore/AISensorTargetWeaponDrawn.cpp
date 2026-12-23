@@ -1,13 +1,13 @@
 #include "AISensorTargetWeaponDrawn.h"
 #include "AIWorldState.h"
 #include "AIWeaponTools.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "GObjects/GO.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "AIWorkingMemory.h"
 #include "AITools.h"
-
+#include "VariableOperationNames.h"
 
 
 

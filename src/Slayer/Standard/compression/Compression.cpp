@@ -4,7 +4,7 @@
 #include "../StdMem_Helper.h"
 #include "../StdMem_Track.h"
 #include <string.h>
-
+#include <exception>
 enum { COMPRESSION_BLOCK_SIZE = 64 * 1024 };
 
 union TCompressionId

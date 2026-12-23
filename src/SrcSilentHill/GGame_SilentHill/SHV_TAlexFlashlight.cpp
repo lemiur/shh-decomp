@@ -1,5 +1,5 @@
 #include "SHV_TAlexFlashlight.h"
-
+#include <exception>
 
 void TAlexFlashlight::SetTargetModeNormal() // FUNCTION: SHH 0x10dd9010
 {

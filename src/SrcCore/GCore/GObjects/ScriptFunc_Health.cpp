@@ -1,4 +1,5 @@
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "XMLHeader.h"
+#include "ScriptCharacter.h"
 #include "ICharacter.h"
 #include "IWoundManager.h"
 #undef GetObject
@@ -7,7 +8,6 @@
 #include "CharScriptImplement.h"
 #include "AI.h"
 #include "../../GScriptCore/ScriptAPIDefs.h"
-
 
 
 

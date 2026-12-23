@@ -1,4 +1,5 @@
 // include: c:\slayer\PC
+#include "RenderAPI.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "../IInstancePtr.hpp"
@@ -11,7 +12,7 @@
 #include "StdHash.h"
 #include "InstanceManager.h"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "GO.h"
 #include "GOTypes.h"
 #include "TCinematics.h"
@@ -19,28 +20,28 @@
 #include "TKeyframe.h"
 #include <InstanceProperties.hpp>
 #include "../gameexec.h"
-#include "../Manager_Object.h"
+#include "Manager_Object.h"
 #include "ICharacter.h"
 #include "DialogueEngine.h"
 #include "TNavMeshOccupier.h"
 #include "../../GMesh/GMMesh.h"
 #include "../../GMesh/GMAttachment.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "SrcCore\GHavokPhysics\HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "../../GHavokPhysics/HavokPhantom.h"
 #include "GPhysicsInterface.h"
 #include "ILetterBox.h"
 #include "ILevelProperties.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "ICinematicsManager.h"
 #include <string.h>
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "GWatchState.h"
 #include "TInstRenderData.h"
 #include "StdMathHomogeneousMatrix.h"
@@ -58,13 +59,12 @@ enum
 	TriggerAtStartup = 0x20,
 	IgnoreTriggerLoops = 0x40,
 };
-
 // The nUpdateTypes bit for parent and child links (IsInstanceRef, UpdateInstanceRef, AccumulateInstanceRef, UpdateIDLinks).
 enum { UpdateHierarchy = 0x10000 };
 
 // The managerFlags bit that makes an object always block the nav mesh (IInteractiveMesh.cpp names it the same way).
 enum { MANAGERFLAG_UNK4000 = 0x4000 };
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -138,7 +138,7 @@ enum { MANAGERFLAG_UNK4000 = 0x4000 };
 
 
 
-
+static const char* g_TriggerErrorCodes[8] = { "None", "Object is not enabled", "Object is set to trigger once and has already been triggered", "Loop detected", "Object is waiting for deletion", "Cinematic trigger but there is no cinematic playing", "Engine not initialized yet", "Object is set to ignore untriggers" };
 INSTANCE_IMPLEMENT(IObject, IInstance) // FUNCTION: SHH 0x10339370 // FUNCTION: SHH 0x10339380 // FUNCTION: SHH 0x10339390 // FUNCTION: SHH 0x103393a0 // FUNCTION: SHH 0x103393b0
 
 
@@ -991,12 +991,12 @@ void IObject::UpdateInstanceRef(IInstance* pInstanceOld, IInstance* pInstanceNew
 		{
 			if (m_dChildren[i] == pInstanceOld)
 			{
-				ASSERT(rtti_cast<IObject>(pInstanceOld));
+				ASSERT(rtti_cast<IObject>( pInstanceOld ));
 				rtti_cast<IObject>(pInstanceOld)->Hier_SetParent(0);
 
 				if (pInstanceNew)
 				{
-					ASSERT(rtti_cast<IObject>(pInstanceNew));
+					ASSERT(rtti_cast<IObject>( pInstanceNew ));
 					rtti_cast<IObject>(pInstanceNew)->Hier_SetParent(this);
 				}
 			}
@@ -1449,17 +1449,17 @@ bool IObject::GlobalSendTrigger(IObject* pObject, bool unTrigger, IObject* pFrom
 
 		if (!bReturn)
 		{
-			static const char* s_szErrors[] = {
-				"None",
-				"Object is not enabled",
-				"Object is set to trigger once and has already been triggered",
-				"Loop detected",
-				"Object is waiting for deletion",
-				"Cinematic trigger but there is no cinematic playing",
-				"Engine not initialized yet",
-				"Object is set to ignore untriggers"
-			};
-			sprintf(szStrDest, "%s Error: %s", szStrFrom, s_szErrors[ErrorCode]);
+
+
+
+
+
+
+
+
+
+
+			sprintf(szStrDest, "%s Error: %s", szStrFrom, g_TriggerErrorCodes[ErrorCode]);
 		}
 
 		TTriggerInfo aTriggerInfo((const char*)szStrDest, (const char*)szStrFrom, bReturn, nTriggerStackDepth, bResultUntrigger, bResultCinematics, pCinematicName, bRelative, pFrom ? pFrom->m_DEBUG_TriggerFilter : 0);

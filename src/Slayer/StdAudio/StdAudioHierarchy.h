@@ -3,7 +3,7 @@
 
 #include "../Standard/StdDynArray.h"
 #include "../Standard/StdString.h"
-#include "../Standard/TXMLPropertyFormatter.h"
+#include "TXMLPropertyFormatter.h"
 
 namespace StdAudio
 {

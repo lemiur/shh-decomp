@@ -1,7 +1,7 @@
+#include "XMLHeader.h"
 #include "StdAudioErrorDescription.h"
 #include "../../StdAudioString.h"
 #include "../../StdAudioFilter.h"
-
 
 
 

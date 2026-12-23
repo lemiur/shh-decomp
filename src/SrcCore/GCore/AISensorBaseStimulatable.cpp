@@ -5,13 +5,13 @@
 #include "AIDatabase.h"
 #include "AIMgr.h"
 #include "AITools.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "StdAssert.h"
 #include "StdMathTrig.h"
 #include "StdString.h"
 #include "IContainmentRegion.h"
 #include "AIBrain.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "GO.h"
 
 

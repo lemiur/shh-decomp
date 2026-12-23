@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "TCharacterHeadTracker.h"
 #include "ICharacter.h"
 #include "GO.h"
@@ -7,11 +8,10 @@
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-// GLOBAL: SHH 0x11a9f884
-int TCharacterHeadTracker::nDebugLine;
+#include "VariableOperationNames.h"
+
 bool g_bHackStickyHeadTracking = false;
-
-
+int TCharacterHeadTracker::nDebugLine = 0; // GLOBAL: SHH 0x11a9f884
 
 
 TCharacterHeadTracker::TCharacterHeadTracker() : m_headBoneIndex(-1) // FUNCTION: SHH 0x106ef280

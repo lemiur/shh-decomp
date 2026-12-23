@@ -1,25 +1,25 @@
+#include "RenderAPI.h"
 #include "RndDirectory.h"
 #include "../../../Standard/StdString.h"
-#include "Slayer/Standard/StdHashString.h"
+#include "Slayer\Standard\StdHashString.h"
 #include "../../../Standard/StdMem_Track.h"
-#include "../../../Standard/StdFile.h"
+#include "StdFile.h"
 unsigned int TRndDirectory::m_numAddedDirectories;
 unsigned int TRndDirectory::m_numAddedFilenames;
-TString* TRndDirectory::m_pWorkingPath;
-THashString<TString, 1000>* TRndDirectory::m_pDirectoryHash;
-THashString<TRndDirectoryStatus, 1000>* TRndDirectory::m_pScannedDirectories;
-void* TRndDirectory::m_pTree;
-
-static bool gUseXMLFile = true; static bool gActuallyScanDirectories = true;
+TString* TRndDirectory::m_pWorkingPath = 0;
+THashString<TString, 1000>* TRndDirectory::m_pDirectoryHash = 0;
+THashString<TRndDirectoryStatus, 1000>* TRndDirectory::m_pScannedDirectories = 0;
+void* TRndDirectory::m_pTree = 0;
 #include "StdDynArray.hpp"
 #include "../../../StdOS/PC/pcStdFile.h"
-#include "StdFileName.h"
+#include "TXMLPropertyArchiveHandler.hpp"
 // include: c:\slayer\PC
 #include "../../../StdAssetManagement/AssetTree.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../StdGlobal/StdGlobalParams.h"
 #include "StdSimple.h"
 #include "../../../StdAssetManagement/PackageUtilities.h"
+static bool gUseXMLFile = true; static bool gActuallyScanDirectories = true;
 void TRndDirectory::Init() // FUNCTION: SHH 0x11149200
 {
 	ASSERTMSG(!m_pDirectoryHash && !m_pScannedDirectories, "The TRndDirectory subsystem was attempted to be initialized more than once");

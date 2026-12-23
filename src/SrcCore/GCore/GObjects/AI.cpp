@@ -24,12 +24,12 @@
 #include "CharacterInventory.h"
 #include "TCinematics.h"
 #include "TCinematic.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #ifdef GetObject
 #undef GetObject
 #endif
 // include: c:\slayer\PC
-#include "Slayer/standard/StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 
 
 

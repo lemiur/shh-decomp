@@ -1,3 +1,5 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "SHV_IInvestigationPuzCtlrKeypad.h"
 #include "SHV_IInvestigationFocusState_Puzzles.h"
 #include "SHV_IInvestigationPuzCtlrWireSwap.h"
@@ -5,16 +7,14 @@
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
-#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "InstanceManager.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
-#include <limits.h>
+#include "ICharacter.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "../../SrcCore/GCore/TFontManager.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
+#include "VariableOperationNames.h"
 INSTANCE_IMPLEMENT(IInvestigationPuzzle_Keypad, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e82ef0 // FUNCTION: SHH 0x10e82f00 // FUNCTION: SHH 0x10e82f10 // FUNCTION: SHH 0x10e82f20 // FUNCTION: SHH 0x10e82f30
 // flags: /D RND_EXTERNAL
 // GLOBAL: SHH 0x11def83c

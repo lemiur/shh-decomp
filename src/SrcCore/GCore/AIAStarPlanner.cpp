@@ -11,10 +11,10 @@
 #include "AIPlanner.h"
 #include "AITools.h"
 #include "GO.h"
-#include "Slayer/standard/StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 #include "StdMem_Track.h"
 #include "StdString.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 
 
 

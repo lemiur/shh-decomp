@@ -1,3 +1,4 @@
+#include "XMLHeader.h"
 #include "../../StdAudioString.h"
 #include "../../StdAudioFilter.h"
 namespace
@@ -5,7 +6,6 @@ namespace
 // Inferred name for the empty string stored in this unit.
 const char emptyString[] = "";
 }
-
 
 
 

@@ -1,11 +1,11 @@
+#include "RenderAPI.h"
 #include "ILetterBox.h"
 #include "InstanceManager.h"
 #include "GOTypes.h"
 #include "../TGCoreInterface.h"
 #include "GO.h"
 #include "StdTimer.h"
-const float LETTERBOX_DEFAULT_SIZE = 0.217f;
-
+#define LETTERBOX_DEFAULT_SIZE 0.217f
 INSTANCE_IMPLEMENT(ILetterBox, IEntity) // FUNCTION: SHH 0x104b00e0 // FUNCTION: SHH 0x104b00f0 // FUNCTION: SHH 0x104b0100 // FUNCTION: SHH 0x104b0110 // FUNCTION: SHH 0x104b0120
 
 ILetterBox::ILetterBox() // FUNCTION: SHH 0x104b0160

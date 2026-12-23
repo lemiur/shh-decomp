@@ -4,7 +4,7 @@
 #include "../Slayer/Standard/StdMem_Track.h"
 
 #include <string.h>
-
+#include <exception>
 TStandardTgaFormat::TStandardTgaFormat() // FUNCTION: SHH 0x10105ad0
 {
 	m_pFile = NULL;

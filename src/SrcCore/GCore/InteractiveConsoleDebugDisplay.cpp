@@ -1,8 +1,9 @@
 // include: c:\slayer\pc\srccore\gcore
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include "InteractiveConsoleDebugDisplay.h"
-#include "StdRTTI.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "StdRtti.h"
+#include "SceneBoneAnimAPI.h"
 #include "StdSequenceOptimizers.hpp"
 #include <InteractiveConsoleDebugDisplay.hpp>
 #include "StdAssert.h"
@@ -28,7 +29,6 @@ namespace
 		STANDARD_CONTROLLER_DOWN = 41
 	};
 }
-
 
 
 

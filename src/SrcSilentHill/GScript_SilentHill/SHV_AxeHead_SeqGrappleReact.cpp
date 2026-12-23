@@ -4,7 +4,7 @@
 #include "IWoundManager.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
-static bool bFlipped;
+
 
 
 short sq_idx_Alex_Finisher_AxeHead_Pipe_GR;
@@ -47,7 +47,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_AxeHead_Pipe_GR)
 
 
 
-
+static bool bGrappleGuard = false;
 short sq_idx_Alex_Finisher_AxeHead_Knife_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, "Alex_Finisher_AxeHead_Knife_GR", sq_idx_Alex_Finisher_AxeHead_Knife_GR) // FUNCTION: SHH 0x109986a0
 
@@ -62,7 +62,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_AxeHead_Knife_GR) // FUNCTION: SHH 0x1099
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_AxeHead_Knife_GR) // FUNCTION: SHH 0x10998750
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TDummyCondition condition, ) // FUNCTION: SHH 0x10998a00
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); bFlipped = false;) // FUNCTION: SHH 0x10998a20
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); bGrappleGuard = false;) // FUNCTION: SHH 0x10998a20
 
 
 
@@ -83,7 +83,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_AxeHead_Knife_GR) // FUNCTION: SHH 0x10
 
 
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TFrameRangeCondition condition(86, 133, -1), ) // FUNCTION: SHH 0x10998f50
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TFrameRangeCondition condition(134, 134, 0), if (!bFlipped) { c.Grapple_FlipAttackerAndDefender(); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Dismember"), TIDStringLiteral("bind_neck2")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("BodyBlood"), TIDStringLiteral("bind_neck1")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("HeadBlood"), TIDStringLiteral("bind_head")); bFlipped = true; }) // FUNCTION: SHH 0x10998f70
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, TFrameRangeCondition condition(134, 134, 0), if (!bGrappleGuard) { c.Grapple_FlipAttackerAndDefender(); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("Dismember"), TIDStringLiteral("bind_neck2")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("BodyBlood"), TIDStringLiteral("bind_neck1")); GetWoundManager()->WoundCharacter(c.GetOwner(), 0x80, TIDStringLiteral("HeadBlood"), TIDStringLiteral("bind_head")); bGrappleGuard = true; }) // FUNCTION: SHH 0x10998f70
 
 
 

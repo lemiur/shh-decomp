@@ -1,7 +1,7 @@
 #include "StdFilePlatformData.h"
 #include "StdCriticalSection.h"
 #include "StdSimple.h"
-
+#include <exception>
 
 
 

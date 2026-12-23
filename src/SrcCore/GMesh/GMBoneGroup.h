@@ -3,7 +3,7 @@
 
 #include "../../Slayer/Standard/StdIDString.hpp"
 #include "../../Slayer/Standard/StdDynArray.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 
 struct TXMLPropertyFormatter;
 

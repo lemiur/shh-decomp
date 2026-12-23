@@ -4,11 +4,11 @@
 #include "ICharacter.h"
 #include "../../SrcCore/GCore/AITools.h"
 #include "../../SrcCore/GCore/AIAttributes.h"
-#include "../../SrcCore/GCore/AIDatabase.h"
+#include "AIDatabase.h"
 #include "StdMem_Track.h"
 #include "StdColor.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
+#include "VariableOperationNames.h"
 
 
 

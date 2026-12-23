@@ -1,3 +1,5 @@
+#include "CameraPriorityNames.h"
+#include "SHV_CharClassNames.h"
 #include "Slayer\standard\TXMLPropertyFormatter.h"
 // include: c:\slayer\PC
 #include "SHV_CamComNavigationSHV.h"
@@ -11,7 +13,7 @@
 static const double RADIANS_TO_DEGREES = (float)(180.0 / 3.14159265358979323846);
 #include "CamComAnimatedCamera.h"
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "StdMathPlane.h"
 static const double DEGREES_TO_RADIANS = (float)(3.14159265358979323846 / 180.0);
 #include "ICameraControl.h"
@@ -19,8 +21,6 @@ static const double DEGREES_TO_RADIANS = (float)(3.14159265358979323846 / 180.0)
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
-static float s_fMousePitchSensitivity = 1400.0f;
-
 
 
 
@@ -196,7 +196,7 @@ void TCamComNavigationSHV::ModifyCameraData(TCamData& modified, TControlInput& i
 
 			float VertScale;
 			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
-				VertScale = MAbs(input.m_rotInput.y * s_fMousePitchSensitivity * Elapsed);
+			{ static float s_fMousePitchSensitivity = 1400.0f; VertScale = MAbs(input.m_rotInput.y * s_fMousePitchSensitivity * Elapsed); }
 			else
 				VertScale = input.m_rotInput.y * input.m_rotInput.y * 60.0 * Elapsed;
 
@@ -730,7 +730,7 @@ void TCamComNavigationSHV::TCameraMode::XML_Serialize(TXMLPropertyFormatter& f) 
 
 
 // FUNCTION: SHH 0x10d30140 ??$XML_ElementList@UTCameraMode@TCamComNavigationSHV@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraMode@TCamComNavigationSHV@@@@H@Z // Formatter dispatch reserves 160 fewer frame bytes than retail.
-#include "XMLDataLoader.hpp"
+
 
 // FUNCTION: SHH 0x10d30340 ??$rtti_cast@UTCamComConstrainFOV@@@@YAPAUTCamComConstrainFOV@@PAUTRTTI@@@Z
 

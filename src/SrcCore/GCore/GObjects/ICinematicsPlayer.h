@@ -1,6 +1,6 @@
 #ifndef ICINEMATICSPLAYER_H
 #define ICINEMATICSPLAYER_H
-
+#include "VariableOperationNames.h"
 #include "IEntity.h"
 #include "AnimPreview.h"
 

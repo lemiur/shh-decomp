@@ -1,24 +1,24 @@
+// include: c:\slayer\PC
+#include "SrcCore\GCore\InteractiveConsoleDebugDisplay.h"
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "XMLSpecialFXObjects.h"
+
+
+
+
+
+
+
 #include "XMLSpecialFXEditor.h"
 #include "XMLSpecialFXManager.h"
-#include "XMLSpecialFXObjects.h"
-#include "../InteractiveConsoleDebugDisplay.hpp"
+
+#include "InteractiveConsoleDebugDisplay.hpp"
 #include "../../Slayer/Standard/StdAssert.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Slayer/Standard/StdFileName.h"
-#include "../../Slayer/Standard/StdSimple.h"
-#include "../../Slayer/Standard/TXMLPropertyFormatter.hpp"
-#include "../../Slayer/Standard/XMLDataLoader.hpp"
-#include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
-#include "../../Slayer/Standard/StdSequenceOptimizers.hpp"
-#include "../../Slayer/Engine/eGraphics/Components/rndWeatherMgr.h"
-static const char* s_validCreateFX[] = { "SFX_DepthOfField", "SFX_Fog", "SFX_WeatherTextures", "SFX_WeatherRain", "SFX_WeatherSnow", "SFX_WeatherFog", "SFX_WeatherParticleFog", "SFX_CinemaFilterTint", "SFX_CinemaFilterBrightness", "SFX_CinemaFilterToneMap", "SFX_CinemaFilterBloom", "SFX_CinemaFilterGrain", "SFX_CinemaFilterDepthOfField", "SFX_MotionBlur", "SFX_HeatHaze", 0 };
-
-
-
-
-
-
+#include "TXMLPropertyFormatter.hpp"
+#include "XMLDataLoader.hpp"
 TDbgXmlPropertyReader::TDbgField::TDbgField(const char* fieldName) : m_name(fieldName) // FUNCTION: SHH 0x1080afa0
 {
 

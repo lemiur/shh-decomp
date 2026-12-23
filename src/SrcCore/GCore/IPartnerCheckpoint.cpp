@@ -1,5 +1,5 @@
 #include "IPartnerCheckpoint.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "StdAlg.h"
 
 

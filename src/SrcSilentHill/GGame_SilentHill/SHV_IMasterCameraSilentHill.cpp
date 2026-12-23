@@ -1,3 +1,4 @@
+#include "CameraPriorityNames.h"
 #include "StdDynArray.hpp"
 #include "SHV_IMasterCameraSilentHill.h"
 #include "InstanceManager.h"
@@ -23,10 +24,9 @@
 #include "SHV_CamComSepulcherBossCam.h"
 #include "SHV_CamComFlashlight.h"
 #include "StdString.h"
-
-
-
-
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 
 
 

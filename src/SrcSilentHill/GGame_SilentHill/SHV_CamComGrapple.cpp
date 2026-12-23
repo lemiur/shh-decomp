@@ -1,16 +1,16 @@
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 #include "SHV_CamComGrapple.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
-
-#include <limits.h>
 #include "ICharacter.h"
 #undef GetObject
 #include "GO.h"
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-#include "StdMathTransform.h"
-#include "StdMathTrig.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
+
 TCamComGrapple::TCamComGrapple() // FUNCTION: SHH 0x10d24d70
 {
 	m_activeBehavior.Reset();

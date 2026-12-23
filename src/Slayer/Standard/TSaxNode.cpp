@@ -1,7 +1,7 @@
 // TSaxNode.cpp -- bind a parser node to its name and attributes.
 #include "TSaxNode.h"
 #include "StdAssert.h"
-
+#include <exception>
 
 
 

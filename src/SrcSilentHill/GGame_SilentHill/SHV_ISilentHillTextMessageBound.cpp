@@ -1,6 +1,10 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 #include "StdDynArray.hpp"
 #include <Slayer\standard\TPropertySystem.h>
-#include "SrcCore/GCore/GObjects/InstanceManager.h"
+#include "SrcCore\GCore\GObjects\InstanceManager.h"
 #include "SHV_ISilentHillTextMessageBound.h"
 #include "SHV_SHELL_OnScreenText.h"
 #include <limits.h>
@@ -18,26 +22,22 @@ enum { TEXT_MESSAGE_ACTION_COMMAND = 0x22, TEXT_MESSAGE_BACK_COMMAND = 6 };
 enum { INVESTIGATION_BLUR_CHANNEL = 6 };
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include "../../SrcCore/GCore/GObjects/CommandManager.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 // include: c:\slayer\PC
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 #include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
 #include "../../SrcCore/GCore/GObjects/GameCharState.h"
 #include "StdMathPlane.h"
 // GLOBAL: SHH 0x118f8918
-const char* g_TextMessageLocations[] = { "Middle", "Bottom" };
+const char* g_TextMessageLocations[] = { "Middle", "Bottom", 0 };
 #include "../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndConvexHull.h"
+#include "scene/RndConvexHull.h"
 #include "SHV_SHELL_GameScript.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
-
-
-
 
 TTextMessageBoundData::TTextMessageBoundData() // FUNCTION: SHH 0x10d5a580
 {
@@ -1675,7 +1675,7 @@ void TBoundInfo::Init() // FUNCTION: SHH 0x10d5feb0
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 struct TArchive;
 struct TProperty;
 struct TRTTI;

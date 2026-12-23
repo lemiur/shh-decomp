@@ -1,9 +1,9 @@
 #include "ScriptSystem.h"
 #include "../GScriptCore/Scripting.h"
-#include "GObjects/ICharacter.h"
-#include "../GScriptCore/ScriptCharacter.h"
-#include "StdAssert.h"
-#include "GObjects/TMeshInfo.h"
+#include "ICharacter.h"
+#include "ScriptCharacter.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 scripting::TScriptCharacter* scripting::CreateScript(ICharacter* owner) // FUNCTION: SHH 0x1024f1b0
 {
 	TSequenceTable::Init();

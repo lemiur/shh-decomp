@@ -1,4 +1,7 @@
 // include: c:\slayer\pc\srccore\gcore
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_AISensorNeedlerFleshSack.h"
 #include "AI.h"
 #include "AIBrain.h"
@@ -14,12 +17,9 @@
 #include "IWeapon.h"
 #include "SHV_IAlex.h"
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "SceneBoneAnimAPI.h"
+#include "Scene/RndCamera.hpp"
 #include "StdDynArray.hpp"
-
-
-
 
 
 

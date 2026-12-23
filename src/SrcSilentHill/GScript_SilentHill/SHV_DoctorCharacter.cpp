@@ -1,6 +1,6 @@
 // SHV_DoctorCharacter.cpp -- Doctor character script
 #include "SHV_DoctorCharacter.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 static scripting::TScriptCharacterDefImpl<char_script_Doctor> tmp_cs_Doctor_("Doctor");
 
 bool char_script_Doctor::m_unDeadStripped;

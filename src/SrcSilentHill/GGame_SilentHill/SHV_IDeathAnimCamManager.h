@@ -3,7 +3,7 @@
 
 #include "IObject.h"
 #include "StdDynArray.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 struct ICharacter;
 

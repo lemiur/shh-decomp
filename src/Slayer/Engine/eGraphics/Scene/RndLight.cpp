@@ -1,24 +1,25 @@
-#include "RndLight.hpp"
+#include "RenderAPI.h"
+#include "Scene/RndLight.hpp"
 #include "RndShadowMapAgent.h"
-#include "RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../../Standard/StdMem_Helper.h"
-#include "../Geometry/RndRenderable.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "Geometry/rndRenderable.h"
+#include "StdDynArray.hpp"
 #include "../../../Standard/StdTrivialMemoryPool.h"
 #include "../../../StdGlobal/EGInterface.h"
-#include "../material/RndMaterial.h"
-#include "../Geometry/RndIMM.h"
-#include "../Geometry/RndImm.hpp"
+#include "Material/RndMaterial.h"
+#include "Geometry/RndImm.h"
+#include "RndImm.hpp"
 unsigned int TRndProjectorLight::s_shaderConstantKey; // GLOBAL: SHH 0x11e0cc10
 static inline TResourceManager* IResourceManager() { return IStandard->base.pIF->pRes; }
 static TRndStructPool<TRndProjectorLight> s_clonedProjectorLights; // GLOBAL: SHH 0x11e0cc14
 static TRndStructPool<TRndPixelLight> s_clonedPixelLights; // GLOBAL: SHH 0x11e0cc24
-static TArray<TRndLightAssociation> s_deferredLightAssociationRemoveList; // GLOBAL: SHH 0x11e0cc34
-static TArray<TRndLight*> s_deferredLightList; // GLOBAL: SHH 0x11e0cc54
 static TArray<TRndProjectorLight*> s_clonedProjectorsForDelete; // GLOBAL: SHH 0x11e0cc74
 static TArray<TRndPixelLight*> s_clonedPixelForDelete; // GLOBAL: SHH 0x11e0cc94
+static TArray<TRndLight*> s_deferredLightList; // GLOBAL: SHH 0x11e0cc54
 static TArray<TRndLightAssociation> s_deferredLightAssociationAddList; // GLOBAL: SHH 0x11e0ccb4
-
+static TArray<TRndLightAssociation> s_deferredLightAssociationRemoveList; // GLOBAL: SHH 0x11e0cc34
+// path: Slayer\Engine\eGraphics\scene\RndLight.cpp
 static const double radiansPerDegree = 0.0174532925199433f;
 enum
 {
@@ -29,7 +30,6 @@ enum
 	RND_LIGHT_DEFAULT_AFFECTS = RND_LIGHT_AFFECTSSTATIC | RND_LIGHT_AFFECTSCHARACTERS |
 		RND_LIGHT_AFFECTSPROPS | RND_LIGHT_AFFECTS_PARTICLES
 };
-
 
 
 

@@ -1,5 +1,5 @@
 #include "AIActionAttackMelee.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AIStateStalk.h"
 #include "AIBrain.h"

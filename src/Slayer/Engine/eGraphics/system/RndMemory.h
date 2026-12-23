@@ -198,7 +198,7 @@ class TRndStructPool
 	unsigned int m_flags;
 public:
 	T* GetHead(); T* GetNext(T* pData); T* New(); void Delete(T* pData);
-	TRndStructPool() : m_pStack(0), m_pFree(0), m_numElements(0), m_flags(0) {}
+	TRndStructPool() : m_pStack(0), m_pFree(0), m_numElements(0) {}
 	~TRndStructPool() { Shutdown(); }
 	T* Alloc();
 	void Free(T* pData);

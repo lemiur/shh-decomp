@@ -1,7 +1,7 @@
 #ifndef SHV_AISILENTHILL_H
 #define SHV_AISILENTHILL_H
 
-#include "../../SrcCore/GCore/GObjects/AI.h"
+#include "AI.h"
 #include "../../SrcCore/GCore/AITriggers.h"
 #include "../../SrcCore/GCore/AIEvents.h"
 #include "SHV_AIBrainSHV.h"

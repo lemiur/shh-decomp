@@ -1,6 +1,6 @@
 #include "StdNodeGraph.h"
 #include "StdDynArray.hpp"
-
+#include <exception>
 
 TNodeGraphTypeTreeItem* TNodeGraphTypeTreeItemArray::FindNodeGraphTypeTreeItem(const TString& strNodeGraph) // FUNCTION: SHH 0x10cba100
 {

@@ -79,7 +79,7 @@ inline void TParticleStream::Set(const TParticle& p)
 	m_vAspect = static_cast<short>(p.wsAspect * 64.0);
 }
 
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndTexture;
 struct TRndParticleGeom;

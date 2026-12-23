@@ -1,3 +1,5 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "StdDynArray.hpp"
 #include <Slayer\standard\TPropertySystem.h>
 #include "IBreakable.h"
@@ -8,19 +10,17 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../GMesh/GMMesh.h"
 #include "TargetFinder.h"
-
 // include: c:\slayer\PC
-
 #include "StdMathBound.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 
 #include "IWeapon.h"
 #include "StdTimer.h"
-#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "SrcCore\GHavokPhysics\HavokCollisionSystem.h"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "IProjectileManager.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.hpp"
-#include "../../../Slayer/Engine/eGraphics/Scene/rndScene.h"
+#include "RndModel.hpp"
+#include "Scene/RndScene.h"
 #include "ICharacter.h"
 
 

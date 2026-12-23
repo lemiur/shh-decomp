@@ -3,7 +3,7 @@
 
 #include "StdIDString.hpp"
 #include "StdDynArray.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../GSound.h"
 #include "IEntity.h"
 #include "../../../Slayer/StdGlobal/StdGlobalMovieSubtitles.h"

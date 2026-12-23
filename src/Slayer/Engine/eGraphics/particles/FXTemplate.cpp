@@ -1,7 +1,7 @@
 // FXTemplate.cpp -- base particle effect template
-
+#include "RenderAPI.h"
 #include "FXTemplate.h"
-
+#include <exception>
 
 
 

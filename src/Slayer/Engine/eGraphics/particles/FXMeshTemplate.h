@@ -3,7 +3,7 @@
 
 #include "FXTemplate.h"
 #include "FXModAttribute.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndModel;
 struct TFileName;

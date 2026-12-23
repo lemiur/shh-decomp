@@ -4,7 +4,7 @@
 #include "StdIDString.hpp"
 #include "StdDynArray.h"
 #include "IEntity.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TXMLPropertyFormatter;
 struct TRndMaterial;

@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "RndRadiance.h"
 #include "../../../Standard/StdArchive.h"
 #include "../../../Standard/StdMathMatrix.h"
@@ -6,7 +7,6 @@
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdString.h"
 #include "../../../Standard/StdTrivialMemoryPool.h"
-
 TVector4 TRndRadianceNode::s_normals[6] =
 {
 	TVector4(0.0f, 1.0f, 0.0f, 0.0f),
@@ -17,7 +17,7 @@ TVector4 TRndRadianceNode::s_normals[6] =
 	TVector4(0.0f, 0.0f, -1.0f, 0.0f)
 };
 static TRndRadianceNode s_blackNode(TRndColorConvert(0.0f, 0.0f, 0.0f, 0.0f));
-static TQuat s_radianceQuats[6];
+static TQuat s_quaternion[6];
 
 
 
@@ -494,7 +494,7 @@ TRndRadiance::TRndRadiance() // FUNCTION: SHH 0x110f1510
 		TVector dir(n.x, n.y, n.z);
 		TMatrix4 matrix;
 		Matrix4LookAt(matrix, TVector(0.0f, 0.0f, 0.0f), dir, ((dir.y < 0.0 ? -dir.y : dir.y) >= 0.99999f) ? brokenUpVec : upVec);
-		s_radianceQuats[i] = MQuatFromMatrix(matrix);
+		s_quaternion[i] = MQuatFromMatrix(matrix);
 	}
 }
 

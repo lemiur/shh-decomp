@@ -11,17 +11,17 @@ enum { TMGR_MAX_THREADS = 64, ThreadActive = 1, ThreadOwnedByManager = 2 };
 int TThreadManager::s_numActiveThreads;
 
 // GLOBAL: SHH 0x11de546c
-int TThreadManager::s_numThreadSlots;
+int TThreadManager::s_numThreadSlots = 0;
 
 // GLOBAL: SHH 0x11de5470
-bool TThreadManager::s_bInitialized;
+bool TThreadManager::s_bInitialized = false;
 
-// GLOBAL: SHH 0x11de5474
-TArray<TThreadManagerNotifyCallback> TThreadManager::s_callbacks;
+
+
 
 // GLOBAL: SHH 0x11de5498
 TThreadInfo TThreadManager::s_threads[64];
-
+TArray<TThreadManagerNotifyCallback> TThreadManager::s_callbacks; // GLOBAL: SHH 0x11de5474
 
 
 

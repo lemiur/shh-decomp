@@ -6,8 +6,8 @@
 
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdIDString.hpp"
-#include "../../../StdGlobal/StdGlobalResource.h"
-#include "../Scene/RndScene.h"
+#include "StdGlobalResource.h"
+#include "Scene/RndScene.h"
 
 enum TRndMaterialType {
 	RND_MATERIAL_NONE = 0,

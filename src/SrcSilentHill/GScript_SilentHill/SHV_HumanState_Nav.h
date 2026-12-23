@@ -110,7 +110,7 @@ void TScriptState_navigation<T>::SetAnim()
 
 
 template <class T>
-void TScriptState_navigation<T>::ExecuteNavigation(float elapsed)
+inline void TScriptState_navigation<T>::ExecuteNavigation(float elapsed)
 {
 	T& c = *this->m_character;
 	{

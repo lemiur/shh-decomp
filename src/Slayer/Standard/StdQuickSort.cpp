@@ -7,7 +7,7 @@
 #include "StdDynArray.hpp"
 #include "StdMem_Helper.h"
 #include "StdMem_Track.h"
-
+#include <exception>
 #define QUICKSORT_STACK_RESERVE 16 // the name is not recorded; invented
 
 TQuickSortImpl::TQuickSortImpl(int nSize) : m_nSize(nSize) // FUNCTION: SHH 0x10096fb0

@@ -1,10 +1,10 @@
 #ifndef RNDVISUALHINT_UVMOD_H
 #define RNDVISUALHINT_UVMOD_H
 
-#include "RndVisualHint.h"
+#include "VisualHints/RndVisualHint.h"
 #include "../../../Standard/StdMathVector.h"
 #include "../../../Standard/StdMathMatrix.h"
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 struct TVector2;
 // Texture-coordinate transforms for up to four UV channels, two rows each; m_bUsed marks the channels set.
 struct TRndVisualHint_UVMod : public TRndVisualHint

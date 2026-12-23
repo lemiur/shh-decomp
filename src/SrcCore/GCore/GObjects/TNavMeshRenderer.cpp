@@ -1,5 +1,6 @@
 // include: c:\slayer\PC
-#include <Slayer/standard/StdBitField.h>
+#include "RenderAPI.h"
+#include "Slayer\standard\StdBitField.h"
 #include "TNavMeshRenderer.h"
 #include "StdDynArray.hpp"
 #include "StdMathBound.h"
@@ -8,12 +9,11 @@
 #include "../../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 #include "../../../Slayer/Tools/HavokTools/GNavMesh/nm_area.h"
 #include "../../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "GO.h"
 #include <stdio.h>
-
 
 
 

@@ -1,3 +1,11 @@
+
+
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
+#include "AIDebugStateNames.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 #include "StdString.h"
 #include "StdDynArray.hpp"
 #include "../IInstancePtr.hpp"
@@ -11,7 +19,7 @@ struct TXMLSpecialFX;
 struct TXMLEffectsGroup;
 #include "StdArchive.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "XMLSpecialFXManager.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "TXMLPropertyTextStream.hpp"
@@ -19,7 +27,7 @@ struct TXMLEffectsGroup;
 #include "XMLDataLoader.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "GO.h"
 #include "ReactionSystem.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
@@ -29,20 +37,12 @@ struct TXMLEffectsGroup;
 #include "StdTimer.h"
 #include <limits.h>
 #include "ICameraControl.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "XMLDataLoader.hpp"
-
-
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
-
-
-
-
-
 
 
 

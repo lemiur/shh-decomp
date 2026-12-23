@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "IMovingProp.h"
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
@@ -15,25 +16,24 @@
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndGeometry.h"
 #include <math.h>
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-static const char* s_actionFlagNames[] =
-{
-	"Reset Time",
-	"Reset Direction",
-	"Start",
-	"Stop",
-	"Toggle Moving",
-	"Toggle Direction",
-	"Toggle Looping",
-	"Move Positive Only",
-	"Move Negative Only",
-};
+#include "RndModel.hpp"
+#include "VariableOperationNames.h"
 
 
+
+
+
+
+
+
+
+
+
+const char* s_dActionDesc[] = { "Reset Time", "Reset Direction", "Start", "Stop", "Toggle Moving", "Toggle Direction", "Toggle Looping", "Move Positive Only", "Move Negative Only", 0 }; // GLOBAL: SHH 0x118e4430
 
 
 
@@ -314,14 +314,14 @@ void IMovingProp::Prop_Serialize() // FUNCTION: SHH 0x1042a730
 
 	GetClassScriptDef()->Prop_AddFlg_Begin_("Action On Trigger", m_nTriggerAction, 0, __FILE__, __LINE__);
 	for (unsigned int mask = 1, idx = 0; mask < 0x200; mask <<= 1, ++idx)
-		GetClassScriptDef()->Prop_AddFlgBit(s_actionFlagNames[idx], m_nTriggerAction, 0, mask);
+		GetClassScriptDef()->Prop_AddFlgBit(s_dActionDesc[idx], m_nTriggerAction, 0, mask);
 	GetClassScriptDef()->Prop_AddFlg_End();
 
 
 
 	GetClassScriptDef()->Prop_AddFlg_Begin_("Action On UnTrigger", m_nUnTriggerAction, 0, __FILE__, __LINE__);
 	for (unsigned int mask = 1, idx = 0; mask < 0x200; mask <<= 1, ++idx)
-		GetClassScriptDef()->Prop_AddFlgBit(s_actionFlagNames[idx], m_nUnTriggerAction, 0, mask);
+		GetClassScriptDef()->Prop_AddFlgBit(s_dActionDesc[idx], m_nUnTriggerAction, 0, mask);
 	GetClassScriptDef()->Prop_AddFlg_End();
 
 

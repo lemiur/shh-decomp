@@ -1,17 +1,17 @@
 // include: c:\slayer\pc\srccore\gcore
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 #include "SHV_AISensorNeedlerRetreatPosition.h"
 #include "AIDatabase.h"
 #include "AIMgr.h"
 #include "AIPathFinder.h"
 #include "SHV_AIBrainSHV.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "GObjects/GO.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "StdCollision.h"
-
-
 
 
 

@@ -1,6 +1,6 @@
-#include "RndMesh.h"
+#include "RenderAPI.h"
 #include "RndGeometry.h"
-#include "../material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../system/rndDeviceManager.h"
 #include "StdAssert.h"
 namespace
@@ -17,7 +17,7 @@ TRndMeshStatic::TRndMeshStatic() // FUNCTION: SHH 0x110495a0
 
 	m_pRootSector = 0;
 }
-#include "RndModel.h"
+#include "Geometry/rndModel.h"
 
 
 TRndMeshStatic::~TRndMeshStatic() // FUNCTION: SHH 0x11049630

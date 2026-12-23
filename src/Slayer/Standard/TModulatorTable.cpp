@@ -1,12 +1,12 @@
 // flags: /O2 /Ob2
+
+
+
+#include <exception>
 #include "TModulatorTable.h"
 #include "StdArchive.h"
 #include "StdAssert.h"
 #include "StdMem_Track.h"
-
-
-
-
 
 TModulatorTable::TModulatorTable() // FUNCTION: SHH 0x100f78e0
 {

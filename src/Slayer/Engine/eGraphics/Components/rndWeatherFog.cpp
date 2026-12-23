@@ -1,14 +1,14 @@
+#include "RenderAPI.h"
 #include "rndWeatherFog.h"
-
 static const float s_fogTurbulanceMagnitude[] = { 200.0f, 200.0f, 200.0f, 200.0f };
 static const float s_octaveBlendWeightBases[] = { 0.2f, 0.5f, 0.3f, 0.8f };
 static const float s_octaveBlendWeightMagnitudes[] = { 0.1f, 0.1f, 0.1f, 0.1f };
-
-
-
-
-
-
+// Retail reserves these; nothing uses them on PC. Names and types: Xbox 360 debug build.
+static unsigned int gs_fogReferenceCount = 0;
+static TRndTexture* gs_pFogRenderTarget = 0;
+static TRndPShader* gs_pFullResolutionPixelShader = 0;
+static TRndPShader* gs_pQtrResolutionFogPixelShader = 0;
+static TRndPShader* gs_pApplyCompositePixelShader = 0;
 
 
 

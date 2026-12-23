@@ -1,6 +1,6 @@
 #ifndef SHV_UISCRIPT_H
 #define SHV_UISCRIPT_H
-
+#include "SHV_CharClassNames.h"
 #include "../../SrcCore/GCore/UIScript.h"
 
 struct TPopupMessageData;

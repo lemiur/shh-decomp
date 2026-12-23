@@ -3,7 +3,7 @@
 
 #include "FXTemplate.h"
 #include "StdMatrixList.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TFXInstance : public TRTTI
 {

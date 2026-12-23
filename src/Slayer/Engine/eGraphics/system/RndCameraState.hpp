@@ -3,7 +3,7 @@
 
 #include "RndCameraState.h"
 #include "../Scene/RndCamera.h"
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "RndDriver_DX9.hpp"
 #include "../../../Standard/StdMathHomogeneousMatrix.h"
 
 
@@ -16,7 +16,7 @@
 inline TRndCamera* TRndCameraState::GetCurrent()
 {
 	if (s_pCurrentCamera)
-		ASSERTMSG(!s_pCurrentCamera->IsPointLight(), "This is not a valid camera!");
+		{ ASSERTMSG(!s_pCurrentCamera->IsPointLight(), "This is not a valid camera!"); }
 	return (TRndCamera*)s_pCurrentCamera;
 }
 

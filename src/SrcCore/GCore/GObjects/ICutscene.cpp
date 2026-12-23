@@ -1,7 +1,10 @@
+// include: c:\slayer\PC
+#include "Slayer\standard\StdSortedArray.h"
+#include "XMLHeader.h"
 #include "ICutscene.h"
 #include "IMapTrigger.h"
 #include "InstanceManager.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "ICinematicsManager.h"
 #include "IDirector.h"
 #include "IStreamGroup.h"
@@ -18,6 +21,8 @@
 #include "IPickup.h"
 #include "DialogueEngine.h"
 #include "TInstRenderData.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 static const char* s_dSkipModeDesc[] =
 {
 	"None",
@@ -28,23 +33,18 @@ static const char* s_dSkipModeDesc[] =
 	"Elapse Director",
 	0
 }; // GLOBAL: SHH 0x118e8ad8
-
 enum { CUTSCENE_SKIP_FAST_FORWARD = 3 }; static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-static const char* s_dPlayerItemFadeDesc[] =
+static const char* s_dPlayerItemFadeMode[] =
 {
 	"No Change",
 	"Instant Fade",
 	"Normal Fade",
 	"Put Item Away",
-	"Put Item Away Instantly"
+	"Put Item Away Instantly", 0
 }; // GLOBAL: SHH 0x118e8af4
-
 ICutscene* ICutscene::s_pCurrent; // GLOBAL: SHH 0x11aa1758
-bool ICutscene::s_bLastCutsceneWasSkipped; // GLOBAL: SHH 0x11aa175c
-bool ICutscene::s_bAllowCombat; // GLOBAL: SHH 0x11aa175d
-
-
-
+bool ICutscene::s_bLastCutsceneWasSkipped = false; // GLOBAL: SHH 0x11aa175c
+bool ICutscene::s_bAllowCombat = false; // GLOBAL: SHH 0x11aa175d
 
 
 
@@ -203,7 +203,7 @@ void ICutscene::Prop_Serialize() // FUNCTION: SHH 0x1075e600
 	GetClassScriptDef()->Prop_AddClr("Fade Color", m_fadeColor, 0);
 	GetClassScriptDef()->Prop_AddInt("Hold Fade Ticks", m_numHoldFadeTicks, 0, 0, 0x7fffffff);
 	GetScriptDef()->Prop_AddInstPtr("Only skip when segment is loaded", m_pAllowSkipWhenStreamGroupIsLoaded, 0)->SetHelpText("Some cinematics should only be able to skip when a certain segment is loaded, else the player will see undesirables.  Point this to a required-load segment, and the user won't be able to skip until it is loaded");
-	GetScriptDef()->Prop_AddDrp("Fade Player Held Item", m_playerItemFadeMode, 0, s_dPlayerItemFadeDesc, 5)->SetHelpText("How to deal with any items in buffy's hand during cinematic.");
+	GetScriptDef()->Prop_AddDrp("Fade Player Held Item", m_playerItemFadeMode, 0, s_dPlayerItemFadeMode, 5)->SetHelpText("How to deal with any items in buffy's hand during cinematic.");
 	GetScriptDef()->Prop_AddInstPtr("Map Trigger", m_pMapTrigger, 0)->SetHelpText("The IMapTrigger entity to trigger when this cutscene is skipped.")->nSlayEdPropType = 2;
 	GetScriptDef()->Prop_AddInstPtr("Setup Object", m_pSetupObject, 0)->SetHelpText("The instance to send a cinematic trigger to when this cutscene is skipped.")->nSlayEdPropType = 2;
 	GetScriptDef()->Prop_AddStr("Setup Sequence", m_strSetupSequence, 0)->SetHelpText("The name of the sequence to start on the Setup Object.");

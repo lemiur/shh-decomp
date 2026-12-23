@@ -1,26 +1,26 @@
+// include: c:\slayer\PC
+#include "XMLHeader.h"
 #include "TNavMeshOccupier.h"
 #include "StdDynArray.hpp"
 #include "IObject.h"
 #include "ICharacter.h"
 #include "IInteractiveMesh.h"
 #include "GO.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdTimer.h"
-#include "../AIDatabase.h"
+#include "SrcCore\GCore\AIDatabase.h"
 #include "../AITools.h"
-#include "../AIBrain.h"
+#include "AIBrain.h"
 #include "../AIAStarNavMeshFace.h"
 #include "AI.h"
 #include "../../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 #include "../../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
-#include "PC/StdMathMatrix_pc.hpp"
-#include <float.h>
 #include "../../GMesh/GMAttachment.h"
 #include "StdMathLineSeg.h"
-static int s_nUnblockTimerOffset = 0;
-static int s_nRetestTimerOffset = 0;
+static int sUnblocktickbase = 0;
+static int sRetesttickbase = 0;
 struct TObjectOverlapCallbackData // FUNCTION: SHH 0x10332320 ??0TObjectOverlapCallbackData@@QAE@XZ
 {
 	IObject* pObj;
@@ -289,7 +289,7 @@ TNavMeshOccupier::TNavMeshOccupier() : // FUNCTION: SHH 0x1032ca40
 	m_NavFaceSearch(),
 	m_AStarCallback_FaceBlocked(&m_NavFaceSearch),
 	m_AStarCallback_AABBOverlap(&m_NavFaceSearch),
-	m_TickTimerUnBlock(s_nUnblockTimerOffset == 30 ? (s_nUnblockTimerOffset = 0) : ++s_nUnblockTimerOffset),
+	m_TickTimerUnBlock(sUnblocktickbase == 30 ? (sUnblocktickbase = 0) : ++sUnblocktickbase),
 	m_TickTimerReTest(-1),
 	m_bDoUnBlocking(false),
 	m_bForceUpdateIfMoving(false),
@@ -822,7 +822,7 @@ void TNavMeshOccupier::UpdateNavmesh(IObject* pObj) // FUNCTION: SHH 0x1032fcd0
 			{
 				if (m_TickTimerReTest < 0)
 				{
-					m_TickTimerReTest = (s_nRetestTimerOffset == 4 ? (s_nRetestTimerOffset = 0) : ++s_nRetestTimerOffset);
+					m_TickTimerReTest = (sRetesttickbase == 4 ? (sRetesttickbase = 0) : ++sRetesttickbase);
 				}
 				m_TickTimerUnBlock = 30;
 			}

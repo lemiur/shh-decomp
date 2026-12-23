@@ -1,5 +1,6 @@
+#include "RenderAPI.h"
 #include "SHV_IInvestigationPuzzleController.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "StdSequenceOptimizers.hpp"
@@ -7,12 +8,11 @@
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "StdMathInclude.h"
 #include "StdMathBound.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.hpp"
+#include "RndModel.hpp"
 // Name inferred; matches the inline linear-interpolation helper in ILensGlow.cpp.
 static inline float InterpValues(float a, float b, float t) { return a * (1.0f - t) + b * t; }
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 // flags: /D RND_EXTERNAL
-
 // GLOBAL: SHH 0x11defd58
 bool IInvestigationPuzzleController::m_bDrawDebug = false;
 

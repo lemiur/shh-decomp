@@ -2,7 +2,7 @@
 #include "AI.h"
 #include "../../SrcCore/GCore/AIWorldState.h"
 #include "../../SrcCore/GCore/AIWorkingMemory.h"
-#include "../../SrcCore/GCore/AIDatabase.h"
+#include "AIDatabase.h"
 #include "../../SrcCore/GCore/AIActionAttack.h"
 
 

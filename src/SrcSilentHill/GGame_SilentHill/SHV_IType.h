@@ -4,7 +4,7 @@
 #include "SHV_ICharacterSilentHill.h"
 #include "SHV_IAlex.h"
 #include "SHV_ISepulcher.h"
-#include "../../SrcCore/GCore/GObjects/TMeshInfo.h"
+#include "TMeshInfo.h"
 
 extern TCharacterInformation Info_Alex;
 extern TCharacterInformation Info_Elle;

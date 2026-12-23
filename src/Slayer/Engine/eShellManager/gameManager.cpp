@@ -1,11 +1,12 @@
+#include "RenderAPI.h"
 #include "gamemanager.h"
 #include "gamemodules.h"
 #include "../../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
-#include "../../Standard/StdFile.h"
+#include "StdFile.h"
 #include "../../Standard/TXMLPropertyArchiveHandler.h"
 #include "../../Standard/StdMem_Track.h"
 #include "../../Standard/StdSimple.h"
-#include "input/input.h"
+#include "input.h"
 #include "gameconstants.h"
 #include "../../StdGlobal/StdGlobalParams.h"
 #include "../../StdGlobal/EGlobalConsoleInterface.h"
@@ -17,23 +18,22 @@
 #include "../../Standard/StdFileName.h"
 #include "../../StdOS/PC/pcStdFile.h"
 #include <string.h>
-
-
+#include "XMLHeader.h"
 
 // Retail inlines this into the atexit destructors of the three static managers below.
 inline TGameLinkManager::~TGameLinkManager() { TGameLink* link = m_head; while (link) { TGameLink* next = link->m_next; delete link; link = next; } }
 unsigned int TGameManager::m_flags;
-unsigned __int64 TGameManager::m_previousFrameMiliseconds;
-float TGameManager::m_timeElapsed;
-float TGameManager::m_timePrevElapsedInput;
+float TGameManager::m_timeElapsed = 0.0f;
+unsigned __int64 TGameManager::m_previousFrameMiliseconds = 0;
+float TGameManager::m_timePrevElapsedInput = 0.0f;
 TGameLinkManager TGameManager::m_loaders;
 TGameLinkManager TGameManager::m_unLoaders;
 TGameLinkManager TGameManager::m_tickers;
-void* TGameManager::m_ScriptExportInterface;
-TConstantContainer TGameManager::m_constants;
-int TGameManager::m_argc;
-char** TGameManager::m_argv;
+int TGameManager::m_argc = 0;
+char** TGameManager::m_argv = 0;
+void* TGameManager::m_ScriptExportInterface = 0;
 TArray<TString> TGameManager::m_parameters;
+TConstantContainer TGameManager::m_constants;
 TArray<TString> TGameManager::m_dCustomConstantCommand;
 
 

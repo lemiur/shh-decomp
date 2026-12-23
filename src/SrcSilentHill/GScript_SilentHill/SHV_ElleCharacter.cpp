@@ -6,7 +6,7 @@
 #include "SHV_ElleState_Idle.h"
 #include "SHV_ElleState_Nav.h"
 #include "AutoGenCharSeq.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
 #include "GO.h"
@@ -43,7 +43,7 @@
 
 // FUNCTION: SHH 0x10911b80 ?DuringCommitted@?$TScriptState_death@Uchar_script_Elle@@@@UAEXM@Z
 
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 
 // FUNCTION: SHH 0x10911cf0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Elle@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 

@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "ILightControl.h"
@@ -6,12 +7,11 @@
 #include "IDynamicLight.h"
 #include "GO.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "Scene/RndLight.hpp"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 // include: c:\slayer\PC
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "StdMathInclude.h"
-
 INSTANCE_IMPLEMENT(ILightControl, IEntity) // FUNCTION: SHH 0x1029ef20 // FUNCTION: SHH 0x1029ef30 // FUNCTION: SHH 0x1029ef40 // FUNCTION: SHH 0x1029ef50 // FUNCTION: SHH 0x1029ef60
 
 

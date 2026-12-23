@@ -1,6 +1,6 @@
 // SHV_Asphyxia_ActionHandlers.cpp
 #include "SHV_AsphyxiaCharacter.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 
 void char_script_Asphyxia::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10a798b0
 {

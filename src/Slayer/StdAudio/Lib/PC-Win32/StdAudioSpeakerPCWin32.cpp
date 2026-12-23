@@ -1,10 +1,11 @@
 #include "StdAudioSpeakerPCWin32.h"
 #include "../Common/StdAudioDebug.h"
 #include "../Common/StdAudioLockAuto.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioFilter.h"
 using namespace StdAudio;
-
+#include <iostream>
+#include "XMLHeader.h"
 namespace StdAudio
 {
 // GLOBAL: SHH 0x11b7d5a0
@@ -12,7 +13,6 @@ unsigned int s_nXAudioAcquisitions[9];
 // GLOBAL: SHH 0x11b7d5c4
 unsigned int s_nXAudioReleases[9];
 }
-
 StdAudioSpeakerPCWin32::StdAudioSpeakerPCWin32() // FUNCTION: SHH 0x10c7e080
 {
 	for (unsigned int i = 0; i < 9; ++i)
@@ -460,19 +460,19 @@ StdAudioClock s_tTime;
 // GLOBAL: SHH 0x118f4048
 unsigned int s_nPlayBits = 0xFF;
 // GLOBAL: SHH 0x11b7d5e8
-double s_tCurrent;
+double s_tCurrent = 0;
 // GLOBAL: SHH 0x11b7d5f0
-double s_tPrevious;
+double s_tPrevious = 0;
 // GLOBAL: SHH 0x11b7d5f8
-unsigned int s_nReturn;
+unsigned int s_nReturn = 0;
 // GLOBAL: SHH 0x11b7d5fc
-unsigned int s_nLastSecond;
+unsigned int s_nLastSecond = 0;
 // GLOBAL: SHH 0x11b7d600
-unsigned int s_nTotalSeconds;
+unsigned int s_nTotalSeconds = 0;
 // GLOBAL: SHH 0x11b7d604
-bool s_bSentNoise;
+bool s_bSentNoise = false;
 // GLOBAL: SHH 0x11b7d608
-void* pvDSBuffer;
+void* pvDSBuffer = 0;
 // GLOBAL: SHH 0x11b7d60c
-unsigned int s_nTotalBytesSent;
+unsigned int s_nTotalBytesSent = 0;
 }

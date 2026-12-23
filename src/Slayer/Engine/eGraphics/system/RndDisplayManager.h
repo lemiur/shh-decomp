@@ -132,7 +132,7 @@ private:
 	static TRndTexture* m_pBlurredBackBufferBands[1];
 	static bool s_bBlurredBandsDirty;
 	static bool s_bBlurredBandsInitialized;
-	static bool s_bIsRendering;
+	static bool s_bIsRendering; static bool s_bAutoCacheRenderTarget; static TRndTexture* m_p2DBackBuffer; static TRndTexture* m_p2DDepthBuffer; static TRndTexture* m_p3DDepthBuffer;
 	TRndDisplayManager();
 	~TRndDisplayManager();
 
@@ -141,7 +141,7 @@ public:
 	static TResource<TRndTexture> m_pWhiteTexture;
 	static TRndPShader* s_pBlurShader;
 	static TRndTexture* s_pQtrResBackbuffer;
-	static bool s_useLightmaps;
+	static bool s_useLightmaps; static bool s_bRenderingSystemOverlay;
 	static void Init(unsigned short xResolution, unsigned short yResolution, TRndPixelFormat bufferFmt, bool windowed, void* hWnd);
 	static void ShutDown();
 	static void InitDefaultCameras();

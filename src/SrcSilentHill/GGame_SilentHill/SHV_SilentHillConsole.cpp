@@ -1,25 +1,25 @@
 #include "SHV_SilentHillConsole.h"
 #include "StdDynArray.hpp"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "GO.h"
 #include "ICameraControl.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/Engine/eShellManager/input/input.h"
-
+#include "input.h"
+#include "CameraPriorityNames.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
+#include "SHV_CharClassNames.h"
 // GLOBAL: SHH 0x11debde4
 int TConsoleDebugDisplayGrappleCam::m_selectionIndex;
-
+#include "CameraDebugModes.h"
 // GLOBAL: SHH 0x118fa038
-float TConsoleDebugDisplayGrappleCam::m_prevElapsed = 9999999.0f;
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 TConsoleDebugDisplayGrappleCam::TConsoleDebugDisplayGrappleCam() // FUNCTION: SHH 0x10df45a0
 {
 	m_selectionIndex = 0;
 	m_prevElapsed = 9999999.0f;
 }
-
+float TConsoleDebugDisplayGrappleCam::m_prevElapsed = 9999999.0f;
 void TConsoleDebugDisplayGrappleCam::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10df4620
 {
 	TVector2 vOffset(0.0f, 0.0f);

@@ -3,7 +3,7 @@
 #include "ICharacter.h"
 #include "GO.h"
 #include "TInstRenderData.h"
-
+#include "VariableOperationNames.h"
 // GLOBAL: SHH 0x118e4290
 const char* pSoundDesc[] =
 {

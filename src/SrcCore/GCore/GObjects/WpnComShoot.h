@@ -1,6 +1,6 @@
 #ifndef WPNCOMSHOOT_H
 #define WPNCOMSHOOT_H
-
+#include "VariableOperationNames.h"
 #include "IWeapon.h"
 
 struct TXMLPropertyFormatter;

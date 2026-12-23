@@ -2,7 +2,7 @@
 #define SHV_IINVESTIGATIONPUZZLECONTROLLER_H
 #include "GO.h"
 #include "SHV_IInvestigationFocusPointGrid.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdMathMatrix.h"
 #include "SHV_IInvestigation.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"

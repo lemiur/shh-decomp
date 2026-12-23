@@ -2,7 +2,7 @@
 #define PACKAGEMANAGER_H
 
 #include "AssetTree.h"
-#include "../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 namespace PackageSystem
 {

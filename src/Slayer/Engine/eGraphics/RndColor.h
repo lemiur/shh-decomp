@@ -4,7 +4,7 @@
 struct TRGBA;
 struct TRGB;
 struct TColor;
-
+#include <exception>
 struct __declspec(align(16)) TRndColor
 {
 	float r;

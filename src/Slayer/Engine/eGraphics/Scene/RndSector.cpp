@@ -1,15 +1,15 @@
+// path: Slayer\Engine\eGraphics\scene\RndSector.cpp
+#include "RenderAPI.h"
 #include "RndSector.h"
 #include "RndPortal.h"
 #include "RndVolumetric.h"
 #include "RndReflectionPlane.h"
 #include "RndPortalAgent.h"
-#include "../Geometry/RndModel.h"
 #include "RndShadowMapAgent.h"
 #include "../system/rndDeviceManager.h"
-#include "../../../Standard/StdFile.h"
-#include "RndLight.hpp"
+#include "StdFile.h"
+#include "Scene/RndLight.hpp"
 #include "rndWorld.h"
-#include "../../../Standard/StdCriticalSection.h"
 TRndSector::TRndSector() // FUNCTION: SHH 0x110f5830
 {
 	m_type = RND_SECTOR_INDOOR;
@@ -71,7 +71,7 @@ TRndSector::TRndSector() // FUNCTION: SHH 0x110f5830
 
 }
 #include "../../../StdGlobal/EGInterface.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "RndRadiance.h"
 TRndSector::~TRndSector() // FUNCTION: SHH 0x110f5c80
 {
@@ -970,7 +970,7 @@ bool TRndSector::LoadFromArchive(TArchive& archive, TResource<TRndModel>* pModel
 
 	return true;
 }
-enum { STDFILE_SUCCESS = 0 };
+#include "StdFileError.h"
 bool TRndSector::LoadFromFile(const char* filename, TResource<TRndModel>* pModelList) // FUNCTION: SHH 0x110f9a90
 {
 	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, filename, false);

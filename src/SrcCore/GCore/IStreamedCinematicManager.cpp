@@ -1,4 +1,10 @@
 // include: c:\slayer\pc
+
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 #include <slayer\stdglobal\StdGlobalResource.h>
 #include "../../Slayer/Engine/EAnimation/CineCameraNode.h"
 #include "GObjects/IStreamedCinematicManager.h"
@@ -40,18 +46,12 @@ TArray<TGMMesh*> IStreamedCinematicManager::s_dpMeshesToDelete; // GLOBAL: SHH 0
 // flags: /D RND_EXTERNAL
 #include "../GMesh/GMAnimMeshAHO.h"
 #include "IFXGroup.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "ICinematicLoader.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-
+#include "./PC/StdMathMatrix_pc.hpp"
 int IStreamedCinematicManager::m_cameraControlledCineCount = 0;
-
-
-
-
-
 
 
 

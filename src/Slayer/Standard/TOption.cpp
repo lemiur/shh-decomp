@@ -1,5 +1,5 @@
 // TOption.cpp -- Values and display behavior for editor options.
-#include <.\TOption.h>
+#include <.\toption.h>
 #include "TOptionHandler.h"
 #include "MXML.h"
 #include "TUUEncoder.h"

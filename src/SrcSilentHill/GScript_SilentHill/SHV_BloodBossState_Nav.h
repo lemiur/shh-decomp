@@ -2,7 +2,7 @@
 #define SHV_BLOODBOSSSTATE_NAV_H
 
 #include "../../SrcCore/GScriptCore/Scripting.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 #include "../../SrcCore/GCore/GObjects/IObject.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"

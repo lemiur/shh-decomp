@@ -3,7 +3,7 @@
 
 #include "../StdMathVector.h"
 #include "../StdAssert.h"
-
+#include <exception>
 typedef unsigned long Ulong;
 
 const TVector g_vX(1.0f, 0.0f, 0.0f);
@@ -72,7 +72,7 @@ float TVectorP::Length() const // FUNCTION: SHH 0x10092080
 void TVectorP::FastNormalize() // FUNCTION: SHH 0x100920f0
 {
 
-	ASSERTMSG(((Ulong)(this) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned", this));
+	ASSERTMSG(((Ulong)(this) & 0xF) == 0, TErrorString("Address 0x%08X not 16-byte aligned!", this));
 	Normalize();
 }
 

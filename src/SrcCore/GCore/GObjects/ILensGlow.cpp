@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "ILensGlow.h"
 #include "InstanceManager.h"
 #include "GO.h"
@@ -6,7 +7,6 @@
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndParticleGeom.h"
 #include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 #include "StdDynArray.hpp"
-#include "StdFileName.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 void TGlow::PreCache() // FUNCTION: SHH 0x10738370
 {
@@ -47,7 +47,7 @@ void TGlow::InitParticle(TFXParticleBasic* pGlow) // FUNCTION: SHH 0x107385d0
 	pGlow->flags = 0;
 }
 #include "TInstRenderData.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 void TGlow::UpdateGlow(TFXParticleBasic* pGlow, const TMatrix4& tmCamera) // FUNCTION: SHH 0x10738740
 {	ASSERT(pGlow);
 	if (!pGlow)

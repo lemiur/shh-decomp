@@ -1,12 +1,12 @@
 #ifndef SHV_ISILENTHILLTEXTMESSAGEBOUND_H
 #define SHV_ISILENTHILLTEXTMESSAGEBOUND_H
-
+#include "CameraPriorityNames.h"
 #include "SHV_IBound.h"
 #include "StdDynArray.h"
 #include "StdIDString.hpp"
 #include "StdMathMatrix.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
-
+#include "CameraDebugModes.h"
 struct TScriptDef;
 struct TTextMessageBoundHull {
 	TArray<int> m_dBoundIndices; /* +0x000 */

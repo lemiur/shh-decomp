@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_MOVIEPLAYBACK_H
 #define RNDMATERIAL_MOVIEPLAYBACK_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 
 struct TRndMoviePlayer;
 

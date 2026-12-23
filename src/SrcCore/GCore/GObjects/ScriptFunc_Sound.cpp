@@ -1,4 +1,4 @@
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "ICharacter.h"
 #include "GO.h"
 #include "../GSound.h"
@@ -6,10 +6,10 @@
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 
 #include "CharEventManager.h"
-#include "../ScriptSequenceEditor.h"
-
-
-
+#include "ScriptSequenceEditor.h"
+#include "VariableOperationNames.h"
+#include "CharTickEventTypeNames.h"
+#include "CharLoadEventTypeNames.h"
 
 
 

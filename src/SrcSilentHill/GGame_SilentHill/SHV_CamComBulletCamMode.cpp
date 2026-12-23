@@ -1,3 +1,7 @@
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComBulletCamMode.h"
 #include "StdDynArray.hpp"
@@ -15,10 +19,6 @@ bool TCamComBulletCamMode::s_bIsActive;
 #include "ICameraControl.h"
 #include "ILetterBox.h"
 #include "SHV_IAlex.h"
-#include "StdColor.h"
-
-
-
 TCamComBulletCamMode::TCamComBulletCamMode() : m_interpTime(10.0f), m_state(BCS_UNINITIALIZED), m_minDistForBulletCamSq(200.0f * 200.0f), m_deathLingerTime(10.0f) // FUNCTION: SHH 0x10d00f80
 {
 }

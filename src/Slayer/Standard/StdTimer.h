@@ -1,7 +1,7 @@
 // StdTimer.h -- the profiling timers. Partial: TTimerManager and TScopeTimer.
 #ifndef STDTIMER_H
 #define STDTIMER_H
-
+#include <exception>
 #include "StdDynArray.h"
 #include "StdMem_Helper.h"
 enum ETimerGroup {

@@ -1,8 +1,8 @@
 // include: c:\slayer\pc\slayer\stdos
+#include "RenderAPI.h"
 #include "SHV_SHELL_CostumeScript.h"
 #include "SHV_TSilentHillLoadSaveInterface.h"
 #include "SHV_IAlex.h"
-
 
 
 

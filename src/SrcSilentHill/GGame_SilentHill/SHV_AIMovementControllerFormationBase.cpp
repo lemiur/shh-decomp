@@ -1,5 +1,6 @@
+#include "RenderAPI.h"
 #include "SHV_AIMovementControllerFormationBase.h"
-#include "../../SrcCore/GCore/AIDatabase.h"
+#include "AIDatabase.h"
 #include "StdDynArray.hpp"
 #include "AI.h"
 #include "../../SrcCore/GCore/AISquad.h"
@@ -7,10 +8,9 @@
 #include "../../SrcCore/GCore/AITools.h"
 #include "../../SrcCore/GCore/IAIHint.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "ICharacter.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
 // GLOBAL: SHH 0x11debf00
 TAIMovementControllerFormationBase::TSortRef_DotToAlignment TAIMovementControllerFormationBase::s_sortRef_DotToAlignment;
 
@@ -321,7 +321,7 @@ unsigned int TAIMovementControllerFormationBase::EvaluateAsFollower(TAISquad* pS
 
 
 #include "../../SrcCore/GCore/AIMovementControllerAvoidCharacters.h"
-#include "../../SrcCore/GCore/AIMgr.h"
+#include "AIMgr.h"
 #include "../../SrcCore/GCore/AIPathFinder.h"
 #include <float.h>
 

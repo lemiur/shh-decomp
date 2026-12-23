@@ -1,12 +1,12 @@
+// include: c:\slayer\PC
 #include "GameCharState.h"
 #include "StdIDString.hpp"
 #include "StdDynArray.hpp"
 #include "StdTimer.h"
-#include "../../GScriptCore/ScriptCharacter.h"
-#include "StdBitField.h"
+#include "ScriptCharacter.h"
+#include "Slayer\standard\StdBitField.h"
 struct TIDString;
 struct TProfiler;
-
 // GLOBAL: SHH 0x11a9d1c3
 bool g_bSTREAM;
 #include "CharScriptImplement.h"

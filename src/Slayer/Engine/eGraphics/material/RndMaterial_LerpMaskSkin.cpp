@@ -1,16 +1,16 @@
+#include "RenderAPI.h"
 #include "RndMaterial_LerpMaskSkin.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "RndMaterialShaders_DX9.hpp"
-#include "../Geometry/RndRenderable.h"
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "Geometry/rndRenderable.h"
+#include "RndDriver_DX9.hpp"
 #include "RndMaterial.hpp"
 #include "../VisualHints/RndVisualHint_AddLight.h"
 #include "../VisualHints/RndVisualHint_Texture.h"
 #include "../VisualHints/RndVisualHint_Tint.h"
 #include "../VisualHints/RndVisualHint_UVMod.h"
-#include "../Scene/RndCamera.hpp"
-#include "../system/RndDisplayManager.h"
-
+#include "Scene/RndCamera.hpp"
+#include "System/RndDisplayManager.h"
 // X360 RndVisualHint_Texture.h:29-31. This is the sole caller of the inline accessor.
 inline TRndColor& TRndVisualHintP_Texture::GetTextureReadMask()
 {
@@ -484,9 +484,9 @@ void TRndMaterial_LerpMaskSkin::DetachFromRenderable(TRndRenderable* pRenderable
 inline void TRndMaterial_LerpMaskSkin::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110ae910
 {
 	if (m_pTextures)
-	{
 		SetTexture2D(8, m_pTextures[8].GetPtr(), m_pUAddressModes[8], m_pVAddressModes[8]);
-	}
+
+
 	TRndDriver::SetPixelShaderConstant(110, &m_textureReadMask.r, 0, 1, 1);
 
 #define RND_VISUALHINT_PROCESS_TEXTUREREADMASK

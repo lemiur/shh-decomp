@@ -1,4 +1,5 @@
 #include "StdIDString.hpp"
+#include "XMLHeader.h"
 #include "StdDynArray.hpp"
 #include "StdFile.h"
 #include "StdSimple.h"
@@ -9,13 +10,12 @@
 
 struct TScriptDef;
 namespace InstanceTemplates { struct TXMLPropertyTemplate; }
-
 int IInstance::sm_nLastID = 0;
 unsigned int IInstance::sm_nSceneArchiveVersion = Version_GetTech();
 const TMatrix4* IInstance::sm_pCameraTransform = 0;
 const TMatrix4* IInstance::sm_pPlayerTransform = 0;
 
-static const char* g_szDefaultTemplateName = "[None]";
+static const char* NO_TEMPLATE_NAME = "[None]";
 
 INSTANCE_IMPLEMENT_ROOT(IInstance) // FUNCTION: SHH 0x10334840 // FUNCTION: SHH 0x10334850 // FUNCTION: SHH 0x10334860 // FUNCTION: SHH 0x10334870 // FUNCTION: SHH 0x10334880
 
@@ -23,7 +23,7 @@ IInstance::IInstance() // FUNCTION: SHH 0x103348c0
 {
 	id = -1;
 	managerFlags = 0;
-	m_templateName = TIDStringLiteral(g_szDefaultTemplateName);
+	m_templateName = TIDStringLiteral(NO_TEMPLATE_NAME);
 	unk24 = 0;
 }
 
@@ -99,7 +99,7 @@ bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SH
 #include "GO.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "XMLDataLoader.hpp"
 
@@ -147,7 +147,7 @@ void IInstance::Prop_Serialize() // FUNCTION: SHH 0x10334c40 // MATCH-PENDING: R
 	}
 
 	static TArray<TIDString> templateNames;
-	static TIDString none_id = TIDStringLiteral(g_szDefaultTemplateName);
+	static TIDString none_id = TIDStringLiteral(NO_TEMPLATE_NAME);
 	templateNames.Clear();
 	templateNames.Add(none_id);
 
@@ -179,7 +179,7 @@ void IInstance::Prop_Serialize() // FUNCTION: SHH 0x10334c40 // MATCH-PENDING: R
 
 void IInstance::AssignTemplateProperties() // FUNCTION: SHH 0x10335230
 {
-	static TIDString none_id = TIDStringLiteral(g_szDefaultTemplateName);
+	static TIDString none_id = TIDStringLiteral(NO_TEMPLATE_NAME);
 	if (m_templateName == none_id)
 	{
 		IInstance* pDefault = GetScriptDef()->GetDefaultInstance();
@@ -196,7 +196,7 @@ void IInstance::AssignTemplateProperties() // FUNCTION: SHH 0x10335230
 
 const InstanceTemplates::TXMLPropertyTemplate* IInstance::FindPropertyTemplate(const TIDString& name) // FUNCTION: SHH 0x103353c0
 {
-	static TIDString none_id = TIDStringLiteral(g_szDefaultTemplateName);
+	static TIDString none_id = TIDStringLiteral(NO_TEMPLATE_NAME);
 	if (name == none_id)
 		return 0;
 	for (TScriptDef* pDef = GetScriptDef(); pDef; pDef = pDef->m_pScriptDefParent)

@@ -1,9 +1,9 @@
 #ifndef RNDVISUALHINT_TINT_H
 #define RNDVISUALHINT_TINT_H
 
-#include "RndVisualHint.h"
+#include "VisualHints/RndVisualHint.h"
 #include "../RndColor.h"
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 #include "../../../Standard/StdColor.h"
 
 struct TRGBA;

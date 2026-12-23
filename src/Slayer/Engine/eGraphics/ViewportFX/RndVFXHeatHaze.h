@@ -2,7 +2,7 @@
 #define RNDVFXHEATHAZE_H
 
 #include "RndVFXManager.h"
-
+#include "../RndAccess.h"
 struct TRndVFXHeatHaze : public TRndVFX
 {
 protected:
@@ -22,7 +22,7 @@ public:
 	void SetSkyboxBlendFactor(float skyboxBlendFactor);
 	static void LoadShaders();
 	static void UnloadShaders();
-private:
+RND_PRIVATE:
 	static const int HEATHAZE_NUMBEROFPERLINOCTAVES = 4;
 	float m_TurbulanceSpeed[4];
 	float m_TurbulencePhase[4];

@@ -3,8 +3,8 @@
 #include "../../Slayer/Standard/StdAssert.h"
 #include <HavokAnimationAPI.h>
 #include "HavokRigidBodyApi.h"
+#include "../../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
 using namespace HavokAnimationAPI;
-
 class hkaLookAtIkSolver : public hkReferencedObject {
 public:
 	struct Setup {

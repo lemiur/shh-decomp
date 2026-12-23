@@ -4,7 +4,7 @@
 #include "AIConditions_Common.h"
 #include "AIConditions_Target.h"
 #include "AITriggers.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "StdAssert.h"
 #include "StdString.h"
 

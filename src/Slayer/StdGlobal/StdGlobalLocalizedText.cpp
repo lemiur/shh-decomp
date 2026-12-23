@@ -2,12 +2,12 @@
 #include "../Standard/StdAssert.h"
 #include "../Standard/StdMemory.h"
 #include "../Standard/StdMem_Track.h"
-
+#include <exception>
 namespace localization
 {
-const unsigned short g_EmptyUnicodeString[1] = { 0 };
+
 enum { HUGE_BUFFER_SIZE = 4096 };
-static unsigned short s_buffer[HUGE_BUFFER_SIZE];
+static unsigned short g_hugeBuffer[HUGE_BUFFER_SIZE];
 namespace { TString Unicode2ASCII(const unsigned short* value, int length) // FUNCTION: SHH 0x10efb6f0
 {
 	ASSERT(length<1024);
@@ -216,18 +216,18 @@ void localization::TTextModified::ReplaceCharacterWithString(char characterToRep
 		{
 			for (const char* replacement = stringToInsert; *replacement; replacement++)
 			{
-				s_buffer[pos++] = *replacement;
+				g_hugeBuffer[pos++] = *replacement;
 
 				ASSERT(pos < HUGE_BUFFER_SIZE);
 			}
 		}
 		else
 		{
-			s_buffer[pos++] = *p;
+			g_hugeBuffer[pos++] = *p;
 			ASSERT(pos < HUGE_BUFFER_SIZE);
 		}
 	}
-	SetValue(s_buffer, pos);
+	SetValue(g_hugeBuffer, pos);
 }
 
 void localization::TTextModified::AppendText(const localization::TText& textToAppend) // FUNCTION: SHH 0x10efbdc0
@@ -237,17 +237,17 @@ void localization::TTextModified::AppendText(const localization::TText& textToAp
 	{
 		for (const unsigned short* p = UnicodeString(); *p; p++)
 		{
-			s_buffer[pos++] = *p;
+			g_hugeBuffer[pos++] = *p;
 
 			ASSERT(pos < HUGE_BUFFER_SIZE);
 		}
 	}
 	for (const unsigned short* suffix = textToAppend.UnicodeString(); *suffix; suffix++)
 	{
-		s_buffer[pos++] = *suffix;
+		g_hugeBuffer[pos++] = *suffix;
 		ASSERT(pos < HUGE_BUFFER_SIZE);
 	}
-	SetValue(s_buffer, pos);
+	SetValue(g_hugeBuffer, pos);
 }
 
 void localization::TTextModified::AppendText(const char* textToAppend) // FUNCTION: SHH 0x10efbf20
@@ -257,17 +257,17 @@ void localization::TTextModified::AppendText(const char* textToAppend) // FUNCTI
 	{
 		for (const unsigned short* p = UnicodeString(); *p; p++)
 		{
-			s_buffer[pos++] = *p;
+			g_hugeBuffer[pos++] = *p;
 
 			ASSERT(pos < HUGE_BUFFER_SIZE);
 		}
 	}
 	for (const char* suffix = textToAppend; *suffix; suffix++)
 	{
-		s_buffer[pos++] = *suffix;
+		g_hugeBuffer[pos++] = *suffix;
 		ASSERT(pos < HUGE_BUFFER_SIZE);
 	}
-	SetValue(s_buffer, pos);
+	SetValue(g_hugeBuffer, pos);
 }
 
 
@@ -279,21 +279,21 @@ void localization::TTextModified::Remove(int startIndex, int numCharacters) // F
 	const unsigned short* value = UnicodeString();
 	if (startIndex > 0)
 	{
-		MemCpy(s_buffer, UnicodeString(), startIndex);
+		MemCpy(g_hugeBuffer, UnicodeString(), startIndex);
 		pos = startIndex;
 	}
 	for (value += startIndex + numCharacters; *value; value++)
 	{
-		s_buffer[pos] = *value;
+		g_hugeBuffer[pos] = *value;
 		pos++;
 	}
-	SetValue(s_buffer, pos);
+	SetValue(g_hugeBuffer, pos);
 }
 
 void localization::TTextModified::Trim(int lastChar) // FUNCTION: SHH 0x10efc1c0
 {
 	ASSERT(lastChar >= 0 && lastChar <= Length() && !IsEmpty());
 
-	MemCpy(s_buffer, UnicodeString(), lastChar);
-	SetValue(s_buffer, lastChar);
+	MemCpy(g_hugeBuffer, UnicodeString(), lastChar);
+	SetValue(g_hugeBuffer, lastChar);
 }

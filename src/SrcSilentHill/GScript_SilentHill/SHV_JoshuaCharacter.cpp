@@ -3,7 +3,7 @@
 #include "SHV_JoshuaState_Idle.h"
 #include "SHV_JoshuaState_Nav.h"
 #include "AutoGenCharSeq.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 // FUNCTION: SHH 0x10920390 ?GetTypeInfo@?$TScriptStateImpl@Uchar_script_Joshua@@@scripting@@UBE?AUTTypeInfoPrim@@XZ
 
 // FUNCTION: SHH 0x109203c0 ?IsTypeOf@?$TScriptStateImpl@Uchar_script_Joshua@@@scripting@@UBE_NUTTypeInfoPrim@@@Z

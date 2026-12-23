@@ -2,7 +2,7 @@
 #include "HavokRigidBodyApi.h"
 #include "../GCore/GObjects/IObject.h"
 #include "../GMesh/GMMesh.h"
-#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "HavokAnimationAPI.h"
 #include "StdMathVector.h"
 #include "StdMemory.h"
 #include "StdAssert.h"
@@ -12,12 +12,12 @@
 #include "../GCore/THavokRagdollManager.h"
 #include "HavokMapper.h"
 #include "HavokConstraintApi.h"
+#include "../../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
+#include "XMLHeader.h"
+#include "AIDebugStateNames.h"
 static const float INCH_TO_METER = 0.0254f;
 static const float METER_TO_INCH = 39.37007874f;
-
 physics::TRagdoll::TGlobalMotorSettings physics::TRagdoll::m_globalMotorSettings;
-
-
 
 
 

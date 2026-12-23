@@ -6,7 +6,7 @@
 #include "IInstancePtr.hpp"
 #include "StdDynArray.hpp"
 #include "StdIDString.hpp"
-#include "../../Slayer/Standard/TProperty.h"
+#include "TProperty.h"
 #include "AIEnumValues.h"
 #include "AIConditions.h"
 #include "GObjects/ITriggerSequence.h"

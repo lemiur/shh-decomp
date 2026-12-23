@@ -1,7 +1,7 @@
 #ifndef FXPARTICLESIM_H
 #define FXPARTICLESIM_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdMathVector.h"
 
 struct TParticle;

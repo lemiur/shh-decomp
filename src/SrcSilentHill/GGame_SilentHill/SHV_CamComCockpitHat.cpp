@@ -1,8 +1,8 @@
-// include: c:\slayer\PC\Slayer\standard
-#include <TXMLPropertyFormatter.h>
+// include: c:\slayer\PC
+#include "Slayer\standard\TXMLPropertyFormatter.h"
 #include "SHV_CamComCockpitHat.h"
 #include "StdDynArray.hpp"
-#include <TXMLPropertyFormatter.hpp>
+#include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 #include "StdColor.h"
 #include "StdMathTrig.h"
@@ -12,12 +12,12 @@
 #include "ICharacter.h"
 #include "CameraTools.h"
 #include "StdMathInclude.h"
-#include "PC/StdMathMatrix_pc.hpp"
-
-
-
-
-
+#include "./PC/StdMathMatrix_pc.hpp"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 
 
 

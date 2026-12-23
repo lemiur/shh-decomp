@@ -1,5 +1,5 @@
 #include "AIActionAttack.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIMgr.h"
 #include "AISquadMgr.h"
 #include "AISquad.h"
@@ -7,7 +7,7 @@
 #include "AIAttributes.h"
 #include "AITools.h"
 #include "AIWorkingMemory.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "GObjects/GO.h"
 #include "StdMathTrig.h"
 

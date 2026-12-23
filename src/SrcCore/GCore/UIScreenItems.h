@@ -4,7 +4,7 @@
 #include "IUIManager.h"
 #include "StdMathMatrix.h"
 #include "StdColor.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
 
 struct TRndRenderAgent;

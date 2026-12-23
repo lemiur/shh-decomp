@@ -1,8 +1,8 @@
 #include "nm_pathnode.h"
 #include "nm_face.h"
 #include "tnavmesh.h"
-#include "../../../Standard/StdDynArray.hpp"
-bool TNMPathNodeManager::s_bGenerated;
+#include "StdDynArray.hpp"
+bool TNMPathNodeManager::s_bGenerated = false;
 TArray<TNM_PathNode> TNMPathNodeManager::s_dNodeList;
 unsigned int TNMPathNodeManager::m_dPathNodeAreaBaseIdx[255];
 

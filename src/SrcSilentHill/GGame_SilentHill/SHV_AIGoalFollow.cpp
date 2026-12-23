@@ -5,9 +5,9 @@
 #include "../../SrcCore/GCore/AITools.h"
 #include "../../SrcCore/GCore/AIWorkingMemory.h"
 #include "../../SrcCore/GCore/AIAttributes.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
-#include "../../SrcCore/GCore/AIDatabase.h"
-
+#include "ICharacter.h"
+#include "AIDatabase.h"
+#include "VariableOperationNames.h"
 
 
 

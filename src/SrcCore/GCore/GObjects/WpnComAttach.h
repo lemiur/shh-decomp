@@ -1,6 +1,6 @@
 #ifndef WPNCOMATTACH_H
 #define WPNCOMATTACH_H
-
+#include "VariableOperationNames.h"
 #include "IWeapon.h"
 #include "StdIDString.hpp"
 

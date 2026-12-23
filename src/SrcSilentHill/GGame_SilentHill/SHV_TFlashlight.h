@@ -6,7 +6,7 @@
 #include "../../SrcCore/GCore/TUtilityMatrix.h"
 #include "../../Slayer/Standard/StdMathInterpolator.h"
 #include "StdDynArray.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndTexture;
 struct TXMLPropertyFormatter;

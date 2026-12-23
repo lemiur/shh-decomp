@@ -3,7 +3,7 @@
 #include "./PC/StdMathMatrix_pc.hpp"
 #include "StdMathTrig.h"
 #include "StdAssert.h"
-
+static float s_quat_epsilon = 0.000001f, s_quat_one = 1.0f, s_quat_table_acos = 2046.0f, s_quat_pidiv2 = 1.57079632679489661923f, s_quat_sinscale = 254.0f / 3.14159265358979323846f, s_quat_half = 0.5f, s_quat_zero = 0.0f;
 // GLOBAL: SHH 0x118e20e0
 const TIdentityQuat identQuat;
 static const float kTwoPi = 6.28318530717958647692f;
@@ -16,7 +16,7 @@ enum
 	TABLE_LEN_ACOS = 2048,
 	TABLE_LEN_SIN = 256
 };
-
+extern const int quat_nxt[3] = { 1, 2, 0 }; // GLOBAL: SHH 0x115ecaf4
 float MSin(float x);
 
 inline TQuat TQuat::operator-(const TQuat& q) const
@@ -604,13 +604,13 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 	TQuat qt;
 	if (false) // R36: PC disables the SSE path with a constant test.
 	{
-		static float zero = 0.0f;
-		static float epsilon = QUAT_EPSILON;
-		static float one = 1.0f;
-		static float acosScale = TABLE_LEN_ACOS - 2;
-		static float halfPi = QUAT_HALF_PI;
-		static float sinScale = (TABLE_LEN_SIN - 2) / QUAT_PI;
-		static float half = 0.5f;
+
+
+
+
+
+
+
 		bool negate = false;
 		float norm;
 
@@ -657,7 +657,7 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 			addps xmm2, xmm3
 			addps xmm4, xmm5
 			addps xmm2, xmm4
-			movss xmm3, zero
+			movss xmm3, s_quat_zero
 			comiss xmm2, xmm3
 			jae closest
 			mov eax, pvec_neg1
@@ -666,8 +666,8 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 			mulps xmm2, xmm3
 
 		closest:
-			movss xmm4, one
-			movss xmm3, epsilon
+			movss xmm4, s_quat_one
+			movss xmm3, s_quat_epsilon
 			movaps xmm5, xmm4
 			addss xmm4, xmm2
 			subss xmm5, xmm2
@@ -678,21 +678,21 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 
 			// Interpolate the two neighboring acos samples.
 			movaps xmm3, xmm2
-			movss xmm4, zero
+			movss xmm4, s_quat_zero
 			comiss xmm3, xmm4
 			jae lookupACos
 			subss xmm4, xmm3
 			movss xmm3, xmm4
 			mov negate, 1
 		lookupACos:
-			mulss xmm3, acosScale
-			movss xmm7, half
+			mulss xmm3, s_quat_table_acos
+			movss xmm7, s_quat_half
 			subss xmm3, xmm7
 			cvtss2si eax, xmm3
 			cvtsi2ss xmm4, eax
 			addss xmm3, xmm7
 			subss xmm3, xmm4
-			movss xmm4, one
+			movss xmm4, s_quat_one
 			subss xmm4, xmm3
 			movss xmm5, tbl_acos[eax*4 + 4]
 			mulss xmm3, xmm5
@@ -701,22 +701,22 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 			addss xmm3, xmm4
 			test negate, 1
 			je angleReady
-			movss xmm4, halfPi
+			movss xmm4, s_quat_pidiv2
 			subss xmm4, xmm3
 			movss xmm3, xmm4
 
 		angleReady:
 			movss xmm2, xmm3
 			// 1 / sin(omega)
-			movss xmm4, sinScale
+			movss xmm4, s_quat_sinscale
 			mulss xmm4, xmm3
-			movss xmm7, half
+			movss xmm7, s_quat_half
 			subss xmm4, xmm7
 			cvtss2si eax, xmm4
 			cvtsi2ss xmm5, eax
 			addss xmm4, xmm7
 			subss xmm4, xmm5
-			movss xmm5, one
+			movss xmm5, s_quat_one
 			subss xmm5, xmm4
 			movss xmm6, tbl_sin[eax*4 + 4]
 			mulss xmm4, xmm6
@@ -726,21 +726,21 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 			rcpss xmm7, xmm4
 
 			// sin((1 - t) * omega)
-			movss xmm3, one
+			movss xmm3, s_quat_one
 			movss xmm4, t
 			subss xmm3, xmm4
 			mulss xmm3, xmm2
 			movss xmm4, t
 			mulss xmm2, xmm4
-			movss xmm4, sinScale
+			movss xmm4, s_quat_sinscale
 			mulss xmm4, xmm3
-			movss xmm6, half
+			movss xmm6, s_quat_half
 			subss xmm4, xmm6
 			cvtss2si eax, xmm4
 			cvtsi2ss xmm5, eax
 			addss xmm4, xmm6
 			subss xmm4, xmm5
-			movss xmm5, one
+			movss xmm5, s_quat_one
 			subss xmm5, xmm4
 			movss xmm6, tbl_sin[eax*4 + 4]
 			mulss xmm4, xmm6
@@ -750,15 +750,15 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 			// sin(t * omega)
 			movss xmm3, xmm2
 			movss xmm2, xmm4
-			movss xmm4, sinScale
+			movss xmm4, s_quat_sinscale
 			mulss xmm4, xmm3
-			movss xmm6, half
+			movss xmm6, s_quat_half
 			subss xmm4, xmm6
 			cvtss2si eax, xmm4
 			cvtsi2ss xmm5, eax
 			addss xmm4, xmm6
 			subss xmm4, xmm5
-			movss xmm5, one
+			movss xmm5, s_quat_one
 			subss xmm5, xmm4
 			movss xmm6, tbl_sin[eax*4 + 4]
 			mulss xmm4, xmm6
@@ -772,7 +772,7 @@ TQuat MQuatSlerp(const TQuat& quat_p, const TQuat& quat_q, float t, bool bMakeCl
 			mulss xmm3, xmm7
 			jmp blend
 		linear:
-			movss xmm3, one
+			movss xmm3, s_quat_one
 			subss xmm3, t
 			movss xmm4, t
 		blend:
@@ -1289,13 +1289,14 @@ TMatrix4 MMatrixFromQuatConjugate(const TQuat& q) // FUNCTION: SHH 0x10089dd0
 
 TMatrix3 MMatrix3FromQuat(const TQuat& q) // FUNCTION: SHH 0x10086780
 {
-	TMatrix4 mat;
-	q.MakeMatrix(mat);
-	TMatrix3 result;
-	result = *mat.Get_Matrix3();
-	return result;
+	TMatrix4 tmp;
+	q.MakeMatrix(tmp);
+	TMatrix3 res;
+	res.rx = tmp.rx;
+	res.ry = tmp.ry;
+	res.rz = tmp.rz;
+	return res;
 }
-
 
 
 

@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include <standard\TPropertySystem.h>
 #include <InstanceManager.h>
 #include "SHV_IVerminSystem.h"
@@ -6,9 +7,9 @@
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdDynArray.hpp"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "SHV_IPointSpline.h"
 struct IPointSpline;
 #include "SHV_IBound.h"
@@ -28,20 +29,19 @@ static inline TResourceManager* IResource()
 {
 	return IEngine()->pRes;
 }
-
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "GO.h"
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "SHV_TGSilentHillInterface.h"
 #include "SHV_TSilentHillOptions.h"
 #include "../../SrcCore/GMesh/GMAnimMesh.h"
-static TMatrix4 s_playerMat;
-static TMatrix4 s_cameraMat;
+
+
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "StdMathTrig.h"
 #include "StdTime.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 #include "StdMathQuat.h"
 
 
@@ -755,7 +755,7 @@ void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0
 
 			m_pMesh->AddToDefaultWorldRenderList(1);
 
-			TVector sub = m_matWorld.rl - s_cameraMat.rl;
+			TVector sub = m_matWorld.rl - s_cameraMatrix.rl;
 			float distSq = sub.LengthSquared();
 
 			if (distSq < m_pXMLState->m_animationDistanceSq * m_realScale)
@@ -822,7 +822,7 @@ void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0
 			}
 			else
 			{
-				if ((m_state != m_pXMLVermin->m_reactState || m_pathTimer > 0.5) && (s_playerMat.rl - m_matWorld.rl).LengthSquared() < m_pXMLVermin->m_reactRadiusSq)
+				if ((m_state != m_pXMLVermin->m_reactState || m_pathTimer > 0.5) && (s_playerMatrix.rl - m_matWorld.rl).LengthSquared() < m_pXMLVermin->m_reactRadiusSq)
 				{
 					m_bReact = true;
 				}
@@ -927,7 +927,7 @@ void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0
 
 				m_pMesh->AddToDefaultWorldRenderList(1);
 
-				TVector sub = m_matWorld.rl - s_cameraMat.rl;
+				TVector sub = m_matWorld.rl - s_cameraMatrix.rl;
 				float distSq = sub.LengthSquared();
 
 				if (distSq < m_pXMLState->m_animationDistanceSq * m_realScale)
@@ -965,7 +965,7 @@ void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0
 			if (m_bReact)
 			{ // RULE-EXCEPTION: R17, a pending flying reaction needs no new proximity check.
 			}
-			else if ((s_playerMat.rl - m_matWorld.rl).LengthSquared() < m_pXMLVermin->m_reactRadiusSq)
+			else if ((s_playerMatrix.rl - m_matWorld.rl).LengthSquared() < m_pXMLVermin->m_reactRadiusSq)
 				m_bReact = true;
 			if (m_bReact)
 				FlyingReact();
@@ -1027,7 +1027,7 @@ void IVerminSystem::TVermin::GroundReact() // FUNCTION: SHH 0x10ec7a20
 	TPlane groundPlane(BoundMatrix.ry, BoundMatrix.GetTranslation() + offset);
 
 	TVector path0;
-	path0 = s_playerMat.rl;
+	path0 = s_playerMatrix.rl;
 	groundPlane.ProjectPoint(path0);
 
 	TVector path1;
@@ -1251,8 +1251,8 @@ void IVerminSystem::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ec8cd0
 
 	TTimerManager::PushTimer(__FILE__, __LINE__, "VerminSystemTick");
 
-	s_cameraMat = TGO::GetCamera()->Mtx_GetWorld();
-	s_playerMat = TGO::GetPlayer()->Mtx_GetWorld();
+	s_cameraMatrix = TGO::GetCamera()->Mtx_GetWorld();
+	s_playerMatrix = TGO::GetPlayer()->Mtx_GetWorld();
 
 	m_bDone = true;
 	for (unsigned int i = 0, numi = m_dVermin.Length(); i < numi; i++)
@@ -1317,8 +1317,8 @@ void IVerminSystem::UnTrigger() // FUNCTION: SHH 0x10ec9070
 
 
 
-const char* g_verminSplineStart[2] = { "Start Spawning", "Start Dispersed" };
-const char* g_vemrinSplineBehavior[5] = { "Trigger to Restart", "Trigger to Reverse", "Restart until Untrigger", "Reverse until Untrigger", "Roam" };
+const char* g_verminSplineStart[] = { "Start Spawning", "Start Dispersed", 0 };
+const char* g_vemrinSplineBehavior[] = { "Trigger to Restart", "Trigger to Reverse", "Restart until Untrigger", "Reverse until Untrigger", "Roam", 0 };
 
 IVerminSystem::TVerminTemplate::TVerminTemplate() // FUNCTION: SHH 0x10ec9090
 : m_splineBehavior(2), m_splineStart(0), m_bStayAtSpawnPointUntilReact(false), m_numVermin(1), m_spawnTime(0.0f), m_minScale(1.0f), m_maxScale(1.0f), m_minSpeed(1.0f), m_maxSpeed(1.0f)

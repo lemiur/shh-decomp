@@ -6,7 +6,7 @@
 #include "../../SrcCore/GCore/AIEnumStrings.h"
 #include "SHV_AIEnumStringsSHV.h"
 #include "StdDynArray.hpp"
-
+#include "SHV_CharClassNames.h"
 
 
 

@@ -1,6 +1,6 @@
 #include "StdDynArray.hpp"
 #include "AIGoalBase.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIDatabase.h"
 #include "AISensorMgr.h"
 #include "AIPlanner.h"

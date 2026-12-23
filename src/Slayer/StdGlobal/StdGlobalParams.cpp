@@ -1,15 +1,15 @@
+
+
+
+
+#include <exception>
 #include "StdGlobalParams.h"
 #include "EGlobalConsoleInterface.h"
 #include "EGInterface.h"
 #include "../Standard/StdSimple.h"
-#include "../Standard/StdMemory.h"
 #include <limits.h>
-
 // GLOBAL: SHH 0x11df34ab
 bool TConRenderOptions::s_bInitialized;
-
-
-
 TConRenderOptions::TConRenderOptions() // FUNCTION: SHH 0x10f0b4f0
 {
 	if (!s_bInitialized)

@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_PARTICLE_H
 #define RNDMATERIAL_PARTICLE_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 
 enum TRndParticleShaderCase

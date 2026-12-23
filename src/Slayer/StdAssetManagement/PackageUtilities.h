@@ -1,8 +1,8 @@
 #ifndef PACKAGEUTILITIES_H
 #define PACKAGEUTILITIES_H
 
-#include "TXMLPropertyArchiveHandler.hpp"
-
+#include "TXMLPropertyArchiveHandler.h"
+#include "StdFile.h"
 namespace PackageSystem
 {
 	enum TTargetPlatform

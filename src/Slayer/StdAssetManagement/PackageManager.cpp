@@ -1,8 +1,9 @@
+#include "Slayer\Standard\StdStringTable.h"
 #include "PackageManager.h"
 #include "../Standard/StdAssert.h"
-#include "../Standard/StdDynArray.hpp"
-#include "Slayer/Standard/TXMLPropertyFormatter.h"
-#include "TXMLPropertyFormatter.hpp"
+#include "StdDynArray.hpp"
+#include "Slayer\Standard\TXMLPropertyFormatter.h"
+#include "TXMLPropertyArchiveHandler.hpp"
 #include "PackageUtilities.h"
 #include <algorithm>
 #include <limits.h>
@@ -10,7 +11,6 @@
 using namespace PackageSystem;
 // GLOBAL: SHH 0x11b7a35b
 bool TPackage::m_InToolMode;
-
 
 
 

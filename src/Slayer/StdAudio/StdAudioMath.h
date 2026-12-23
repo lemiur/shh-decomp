@@ -1,6 +1,6 @@
 #ifndef STDAUDIOMATH_H
 #define STDAUDIOMATH_H
-
+#include "XMLHeader.h"
 #include <math.h>
 #include "../Standard/StdMathInclude.h"
 

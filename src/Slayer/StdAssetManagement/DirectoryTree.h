@@ -31,7 +31,7 @@ namespace Helpers
 
 struct TDirectoryTree
 {
-	static const short TInvalidParent = -1;
+	enum { TInvalidParent = -1 };
 
 	TDirectoryTree() : m_TopIndex(TInvalidParent) {} // FUNCTION: SHH 0x10bd52b0
 	~TDirectoryTree() {} // FUNCTION: SHH 0x10bd5340

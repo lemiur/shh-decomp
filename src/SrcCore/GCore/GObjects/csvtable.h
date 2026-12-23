@@ -2,7 +2,7 @@
 #define CSVTABLE_H
 
 #include "StdStringTable.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TString;
 struct TTextReaderParams;

@@ -1,11 +1,11 @@
 #include "AIActionMoveInCoverRegion.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AIStateGoto.h"
 #include "AIWorldState.h"
 #include "AITools.h"
 #include "GObjects/IObject.h"
-
+#include "VariableOperationNames.h"
 
 
 

@@ -2,7 +2,7 @@
 // flags: /O2 /Ob2
 #include "TSplineCubic.h"
 #include "StdDynArray.hpp"
-
+#include <exception>
 
 inline float CubicInterpolate(float x, float v0, float v1, float v2, float v3) // FUNCTION: SHH 0x10cae700
 {

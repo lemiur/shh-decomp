@@ -1,6 +1,6 @@
 #ifndef STDTIME_H
 #define STDTIME_H
-
+#include <exception>
 struct TTickTime
 {
 	static float m_tickTime;

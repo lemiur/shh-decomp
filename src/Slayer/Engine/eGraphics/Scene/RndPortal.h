@@ -4,8 +4,8 @@
 #include "../../../Standard/StdMathBound.h"
 #include "../../../Standard/StdIDString.hpp"
 #include "../../../Standard/StdMathPlane.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
-#include "RndConvexHull.h"
+#include "StdGlobalResource.h"
+#include "scene/RndConvexHull.h"
 #include "../../../Standard/StdTrivialMemoryPool.h"
 struct TRndSector;
 struct TRndConvexHull;

@@ -1,4 +1,5 @@
 // include: c:\slayer\PC
+#include "RenderAPI.h"
 #include "Slayer\standard\TXMLPropertyFormatter.h"
 #include "SHV_SHELL_PopupMessage.h"
 #include "StdDynArray.hpp"
@@ -13,7 +14,6 @@
 const char* UI_POPUP_MESSAGE_STATES[] = { "Confirmed", "Denied", NULL };
 // GLOBAL: SHH 0x118f93bc
 const char* UI_POPUP_MESSAGE_TYPES[] = { "Automatic", "Confirmation", "Decision", NULL };
-
 #include "SHV_SHELL_GameScript.h"
 // FUNCTION: SHH 0x10db8d30 ??$ClearAndDelete@U?$TArray@PAUTPopupMessageData@@@@@@YAXAAU?$TArray@PAUTPopupMessageData@@@@@Z
 

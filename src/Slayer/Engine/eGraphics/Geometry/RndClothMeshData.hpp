@@ -2,7 +2,7 @@
 #define RNDCLOTHMESHDATA_HPP
 
 #include "RndClothMeshData.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 
 TRndClothMeshData::TRndClothMeshData() // FUNCTION: SHH 0x1102f010
 	: AutoBiasCompute(true), SkipDisjointGeometryValidation(false), SkipAttatchmentDistanceComputation(false),

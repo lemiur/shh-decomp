@@ -1,10 +1,10 @@
 #include "AssetConfiguration.h"
-#include "../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../Standard/StdFileName.h"
 #include "../Standard/StdSimple.h"
 #include "../Standard/StdTextReader.h"
 #include <stdio.h>
-
+#include "XMLHeader.h"
 namespace PackageSystem
 {
 	// GLOBAL: SHH 0x11b7a188
@@ -12,7 +12,7 @@ namespace PackageSystem
 	// GLOBAL: SHH 0x118f3494
 	bool s_isScanningPCPlatform = true;
 	// GLOBAL: SHH 0x11b7a288
-	int s_maxFilenameLength;
+	int s_maxFilenameLength = 0;
 }
 
 

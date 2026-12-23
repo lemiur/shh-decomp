@@ -2,7 +2,7 @@
 #define XMLSPECIALFX_CINEMAFILTERGRAINFX_HPP
 
 #include "XMLSpecialFXObjects.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.h"
 struct TRndTexture;

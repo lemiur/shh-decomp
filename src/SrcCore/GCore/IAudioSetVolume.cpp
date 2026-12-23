@@ -1,5 +1,5 @@
 #include "IAudioSetVolume.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "GObjects/IAudio.h"
 #include "StdDynArray.hpp"
 #include "GObjects/TInstRenderData.h"

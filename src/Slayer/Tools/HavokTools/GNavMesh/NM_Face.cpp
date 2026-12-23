@@ -1,6 +1,6 @@
 #include "nm_area.h"
 #include "tnavmesh.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 
 TNMFaceLocater TNMFaceLocater::INVALID_LOCATOR;
 

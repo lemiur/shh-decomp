@@ -3,7 +3,7 @@
 #include "StdAssert.h"
 #include "StdMem_Track.h"
 #include "StdMem_Helper.h"
-
+#include <exception>
 
 
 

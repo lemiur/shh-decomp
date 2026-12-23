@@ -1,5 +1,5 @@
 // FXMeshTemplate.cpp -- mesh effect resource and modifiers
-
+#include "RenderAPI.h"
 #include "FXMeshTemplate.h"
 #include "StdSimple.h"
 #include "StdMemory.h"
@@ -10,7 +10,7 @@
 #include <string.h>
 #include "TOptionsList.h"
 #include "TOption.h"
-
+float TFXMeshTemplate::sm_nMatrixCount; // GLOBAL: SHH 0x11dfd370
 
 
 

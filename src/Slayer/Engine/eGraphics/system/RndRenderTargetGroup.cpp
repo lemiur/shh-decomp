@@ -1,7 +1,7 @@
+#include "RenderAPI.h"
 #include "RndRenderTargetGroup.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMem_Track.h"
-
 TRndRenderTargetGroup* TRndRenderTargetGroup::s_pRenderTargetGroups;
 TRndRenderTargetGroup** TRndRenderTargetGroup::s_ppNextRenderTargetGroup;
 
@@ -11,7 +11,7 @@ enum
 	RND_TEXTURE_PREALLOCATED = 0x2000
 };
 
-static TRndTexture* s_pRenderTargets[RND_MAX_GROUPRENDERTARGETS];
+static TRndTexture* s_ppRenderTargets[RND_MAX_GROUPRENDERTARGETS];
 static unsigned int s_numRenderTargets;
 
 
@@ -84,7 +84,7 @@ TRndTexture* TRndRenderTargetGroup::PreAllocate(const char* name, unsigned short
 	TRndTexture* pTexture = new TRndTexture;
 	if (pTexture)
 	{
-		s_pRenderTargets[s_numRenderTargets] = pTexture;
+		s_ppRenderTargets[s_numRenderTargets] = pTexture;
 		++s_numRenderTargets;
 		pTexture->Allocate(name, width, height, depth, dimType, pixelFormat, usageFlags | RND_TEXTURE_PREALLOCATED, mipLevels);
 	}
@@ -105,7 +105,7 @@ void TRndRenderTargetGroup::Close() // FUNCTION: SHH 0x11154e20
 		m_numTextures = s_numRenderTargets;
 		m_ppTextures = new TRndTexture*[s_numRenderTargets];
 		for (unsigned int i = 0; i < s_numRenderTargets; ++i)
-			m_ppTextures[i] = s_pRenderTargets[i];
+			m_ppTextures[i] = s_ppRenderTargets[i];
 		s_numRenderTargets = 0;
 	}
 

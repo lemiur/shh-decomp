@@ -1,11 +1,11 @@
 // include: c:\slayer\PC
 #include "../../StdAudioCurve.h"
 #include "StdAudioDebug.h"
-#include "Slayer/Standard/TXMLPropertyFormatter.h"
+#include "Slayer\Standard\TXMLPropertyFormatter.h"
 #include <TXMLPropertyFormatter.hpp>
-#include "../../../Standard/StdDynArray.hpp"
-#include <math.h>
+#include "StdDynArray.hpp"
 #include "../../StdAudioFilter.h"
+#include "XMLHeader.h"
 using namespace StdAudio;
 namespace StdAudio {
 struct CurvePointStruct
@@ -19,8 +19,8 @@ namespace
 {
 // Inferred name for the curve-size diagnostic limit.
 const int MAX_CURVE_POINTS = 256;
-const char* sg_InterpTypeNames[] = { "Linear", "Shelf", "Edge", "EqualPower", "Falloff", 0 };
-float (*sg_InterpFuncTable[])(float, float, float, float, float) =
+static const char* sg_InterpTypeNames[] = { "Linear", "Shelf", "Edge", "EqualPower", "Falloff", 0 };
+static float (*sg_InterpFuncTable[])(float, float, float, float, float) =
 {
 	StdAudioCurvePoint::__InterpFunction_Linear,
 	StdAudioCurvePoint::__InterpFunction_Shelf,

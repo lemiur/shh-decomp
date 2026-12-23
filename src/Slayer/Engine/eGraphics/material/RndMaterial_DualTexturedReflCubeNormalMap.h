@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_DUALTEXTUREDREFLCUBENORMALMAP_H
 #define RNDMATERIAL_DUALTEXTUREDREFLCUBENORMALMAP_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_DualTexturedReflCubeNormalMap : public TRndMaterial

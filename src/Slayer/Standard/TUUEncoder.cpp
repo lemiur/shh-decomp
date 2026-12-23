@@ -1,7 +1,7 @@
 // TUUEncoder.cpp -- encode and decode uuencoded lines.
 #include "TUUEncoder.h"
 #include "StdAssert.h"
-
+#include <exception>
 static const char encodeTable[] = "`!\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_";
 
 enum

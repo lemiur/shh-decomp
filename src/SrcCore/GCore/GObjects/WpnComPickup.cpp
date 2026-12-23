@@ -1,13 +1,13 @@
 #include "WpnComPickup.h"
 #include "TXMLPropertyFormatter.hpp"
-
+#include "VariableOperationNames.h"
 // GLOBAL: SHH 0x118e485c
 const char* pickupActions[] =
 {
 	"equip",
 	"pack",
-	"equipandpack",
-	0
+	"equipandpack"
+
 };
 
 

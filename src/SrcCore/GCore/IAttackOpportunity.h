@@ -1,6 +1,6 @@
 #ifndef IATTACKOPPORTUNITY_H
 #define IATTACKOPPORTUNITY_H
-
+#include "VariableOperationNames.h"
 #include "IAIHint.h"
 
 struct TTypeInfoPrim;

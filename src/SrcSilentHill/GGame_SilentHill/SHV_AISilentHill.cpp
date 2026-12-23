@@ -1,11 +1,11 @@
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_AISilentHill.h"
 #include "SHV_AIEnumValues.h"
 #include "InstanceManager.h"
 #include "SHV_IAlex.h"
 #include "GO.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
-
-
+#include "ICharacter.h"
 
 
 

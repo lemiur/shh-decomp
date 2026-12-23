@@ -1,4 +1,7 @@
 // ICameraAnim.cpp -- animation-driven camera playback
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
+#include "AIDebugStateNames.h"
 #include <ICameraAnim.h>
 #include "GO.h"
 #include "ICharacter.h"
@@ -9,7 +12,7 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "CamComAnimatedCamera.h"
 #include "ICameraControl.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../../Slayer/Engine/EAnimation/CineCameraNode.h"
 #include "CameraTools.h"
 #include "StdMathQuat.h"
@@ -19,11 +22,8 @@
 #include "../../GScriptCore/Scripting.h"
 #include "StdQuickSort.h"
 #include "CharScriptImplement.h"
-#include "PC/StdMathMatrix_pc.hpp"
-
+#include "./PC/StdMathMatrix_pc.hpp"
 bool IAnimCamManager::m_isCamLockedToCharAnimTimeScale = true;
-
-
 
 
 

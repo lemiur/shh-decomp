@@ -10,7 +10,7 @@
 #include "TModulator.h"
 
 float TFXModMapper::sm_fAge;
-float TFXModMapper::sm_fNormalizedAge;
+float TFXModMapper::sm_fNormalizedAge = 0.0f;
 
 
 

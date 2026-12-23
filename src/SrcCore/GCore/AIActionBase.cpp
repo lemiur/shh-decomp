@@ -2,13 +2,13 @@
 #include "AIDatabase.h"
 #include "AITools.h"
 #include "AIStateBase.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "StdAssert.h"
 #include "StdString.h"
 #include "StdDynArray.hpp"
-#include "GObjects/ICharacter.h"
-#include "../GScriptCore/ScriptCharacter.h"
-
+#include "ICharacter.h"
+#include "ScriptCharacter.h"
+#include "VariableOperationNames.h"
 
 
 

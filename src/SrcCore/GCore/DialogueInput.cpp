@@ -1,16 +1,16 @@
 #include "DialogueInput.h"
 #include "GObjects/DialogueEngine.h"
 #include "StdDynArray.hpp"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "GObjects/GameCharState.h"
 // Name inferred from the dialogue hit checks.
-static const double DIALOGUE_HEAVY_HIT_DAMAGE = 35.0;
-#include "GObjects/AI.h"
+#define DIALOGUE_HEAVY_HIT_DAMAGE 35.0
+#include "AI.h"
 #include "GObjects/GO.h"
 #include "StdCollision.h"
 float gOldVelLen; // GLOBAL: SHH 0x11a729e8
 float gNewVelLen; // GLOBAL: SHH 0x11a729f4
-ICharacter* gPlayer; // GLOBAL: SHH 0x11a729fc
+bool gbBlockTTP; // GLOBAL: SHH 0x11a729f8
 #include "GObjects/ILevelProperties.h"
 #include "GObjects/ILetterBox.h"
 #include "GObjects/ICinematicsManager.h"
@@ -20,18 +20,18 @@ ICharacter* gPlayer; // GLOBAL: SHH 0x11a729fc
 #include "GObjects/CharScriptImplement.h"
 #include "AIBrain.h"
 #include "StdAssert.h"
+#include "VariableOperationNames.h"
 TTalker* gTalker; // GLOBAL: SHH 0x11a729f0
-bool gbBlockTTP; // GLOBAL: SHH 0x11a729f8
 bool gbUse; // GLOBAL: SHH 0x11a729f9
-bool bNoActionLevel; // GLOBAL: SHH 0x11a72a00
-
+ICharacter* gPlayer; // GLOBAL: SHH 0x11a729fc
+bool bNoActionLevel = false; // GLOBAL: SHH 0x11a72a00
+unsigned int gPlayedThisTick; // GLOBAL: SHH 0x11a729ec
 struct TDialogueInputFuncTable
 {
 	int m_typeIndex;
 	const char* m_name;
 	bool (*m_f)(ICharacter*);
 };
-
 TDialogueInputFuncTable TDialogueEngine::TypeFuncTable[] = // GLOBAL: SHH 0x118e31b8
 {
 	{ -1, "DIE", TDialogueEngine::NoDialog },

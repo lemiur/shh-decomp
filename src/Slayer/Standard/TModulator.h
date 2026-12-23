@@ -1,6 +1,6 @@
 #ifndef TMODULATOR_H
 #define TMODULATOR_H
-
+#include <exception>
 #include "StdString.h"
 struct TArchive;
 

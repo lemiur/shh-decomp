@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "THavokRagdollManager.h"
 #include "../GHavokPhysics/HavokRagdoll.h"
 #include "StdString.h"
@@ -6,10 +7,9 @@
 #include "../GHavokPhysics/HavokMapper.h"
 #include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
 #include "../GHavokPhysics/HavokRigidBodyApi.h"
-#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "HavokAnimationAPI.h"
 #include "GObjects/IObject.h"
-
-
+#include "../../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
 
 
 

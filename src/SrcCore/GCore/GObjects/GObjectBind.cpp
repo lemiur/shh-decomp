@@ -2,12 +2,12 @@
 #include "GO.h"
 #include "IObject.h"
 #include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "StdMathMatrix.h"
 #include "StdSimple.h"
 #include "../../GMesh/GMAttachment.h"
 #include "../../GScriptCore/ScriptAPIDefs.h"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 
 
 

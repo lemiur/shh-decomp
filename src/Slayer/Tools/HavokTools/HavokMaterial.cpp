@@ -2,7 +2,7 @@
 #include "HavokReflection.h"
 #include "HavokSystemApi.h"
 #include "../../../SrcCore/GHavokPhysics/HavokShapeClasses.h"
-
+#include "XMLHeader.h"
 
 
 

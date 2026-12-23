@@ -1,15 +1,15 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "SHV_IInvestigationFocus.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "InstanceManager.h"
 #include "SHV_IInvestigation.h"
 #include "SHV_IInvestigationPuzzleController.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
+#include "VariableOperationNames.h"
 // flags: /D RND_EXTERNAL
-
-
-
-
+const char* pActionStrings[] = { "Inspect", "Examine", "Move", "Take", "Place", "Interact", "Puzzle Key Pad" "Puzzle Lock Digit", "Puzzle Block Sliders", "Puzzle Wire Swap", "Puzzle Book", 0 }; // GLOBAL: SHH 0x118fc0f0
 
 
 

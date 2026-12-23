@@ -1,12 +1,12 @@
+#include "XMLHeader.h"
 #include "TSoundTypes.h"
-#include "../../../Standard/TProperty.h"
+#include "TProperty.h"
 #include "../../StdAudioFilter.h"
 namespace
 {
 // Inferred name for the default emitter falloff distance.
 const float s_DefaultVolumeRange = 1500.0f;
 }
-
 struct X3DAUDIO_DISTANCE_CURVE_POINT
 {
 	float Distance;

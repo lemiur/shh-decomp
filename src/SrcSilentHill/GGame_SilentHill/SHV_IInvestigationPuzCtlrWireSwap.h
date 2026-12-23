@@ -5,7 +5,7 @@
 #include "SHV_TBlurJitter.h"
 #include "../../SrcCore/GCore/GSound.h"
 #include "../../SrcCore/GMesh/GMMeshSpec.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "SHV_IInvestigationPuzzleController.h"
 
 struct TGMMesh;

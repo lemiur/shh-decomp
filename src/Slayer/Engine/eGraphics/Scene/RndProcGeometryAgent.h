@@ -2,7 +2,7 @@
 #define RNDPROCGEOMETRYAGENT_H
 
 #include "RndAgent.h"
-#include "RndScene.h"
+#include "Scene/RndScene.h"
 
 struct TRndSceneList;
 template <class T> struct THashMulti;

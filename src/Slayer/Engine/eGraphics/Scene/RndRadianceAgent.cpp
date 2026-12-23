@@ -1,19 +1,19 @@
+#include "RenderAPI.h"
 #include "RndRadianceAgent.h"
-#include "RndScene.h"
+#include "Scene/RndScene.h"
 #include "RndPortalAgent.h"
 #include "RndSector.h"
 #include "RndRadiance.h"
-#include "../Geometry/RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "../RndColor.h"
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 #include "../material/RndTexture.h"
-
+static const char* gpVShaderCaseNames[1] = { "VS_Radiance" }; static const char* gpPShaderCaseNames[1] = { "PS_Radiance" }; // no retail code reads them
 // Name inferred from the constructor and destructor.
 static unsigned int s_refCounter; // GLOBAL: SHH 0x11e55f60
 static TMatrix4 s_lightMatrices[6]; // GLOBAL: SHH 0x11e55f70
 static TResource<TRndTexture> s_falloffTexture; // GLOBAL: SHH 0x11e55f68
 static TRndStructPool<TRndTexture> s_radianceTexturePool; // GLOBAL: SHH 0x11e560f0
-
 
 
 

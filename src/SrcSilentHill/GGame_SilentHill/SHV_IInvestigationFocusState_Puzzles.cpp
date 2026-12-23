@@ -1,5 +1,9 @@
+
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 #include "SHV_IInvestigationPuzCtlrWireSwap.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "SHV_IInvestigationPuzCtlrBlockSlider.h"
 #include "SHV_IInvestigationFocusState_Puzzles.h"
 #include "SHV_IInvestigationFocus.h"
@@ -14,10 +18,6 @@
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include <limits.h>
-
-
-
-
 
 void TInvestigationFocusState_PuzzleDigitLock::Init() // FUNCTION: SHH 0x10e6ece0
 {
@@ -982,8 +982,8 @@ void TInvestigationFocusState_PuzzleWirePlacement::Highlight() // FUNCTION: SHH 
 
 static bool s_bMouseCrapCalculated = false;
 // Original unused octagon center; retail initializes it at 0x115275b0 (0x11deefe0).
-static TVector2 s_octCenter(0.496093f, 0.566658f);
-static TVector2 s_octPts[8] =
+static TVector2 s_oct8CenterPt(0.496093f, 0.566658f);
+static TVector2 s_octVerts[8] =
 {
 	TVector2(0.428123f, 0.301386f),
 	TVector2(0.564058f, 0.299995f),
@@ -994,7 +994,7 @@ static TVector2 s_octPts[8] =
 	TVector2(0.360148f, 0.662492f),
 	TVector2(0.344523f, 0.465269f)
 };
-static TVector2 s_octBoundPts[8] =
+static TVector2 s_octBoundsPoints[8] =
 {
 	TVector2(0.460932f, 0.422214f),
 	TVector2(0.533588f, 0.422213f),
@@ -1008,8 +1008,8 @@ static TVector2 s_octBoundPts[8] =
 static TVector2 s_octDiagNormals[8];
 static TVector2 s_octBoundEdgeNormals[8];
 static TVector2 s_octEdgeNormals[8];
-static TVector2 s_clockCenter(0.468293f, 0.50345f);
-static TVector2 s_clockMinPts[12] =
+static TVector2 s_dialCentre(0.468293f, 0.50345f);
+static TVector2 s_minutePts[12] =
 {
 	TVector2(0.465929f, 0.270006f),
 	TVector2(0.537019f, 0.297783f),
@@ -1024,7 +1024,7 @@ static TVector2 s_clockMinPts[12] =
 	TVector2(0.347945f, 0.38666f),
 	TVector2(0.397163f, 0.299159f)
 };
-static TVector2 s_clockHourPts[12] =
+static TVector2 s_clockHrPoints[12] =
 {
 	TVector2(0.440913f, 0.324158f),
 	TVector2(0.497942f, 0.324157f),
@@ -1039,10 +1039,10 @@ static TVector2 s_clockHourPts[12] =
 	TVector2(0.36746f, 0.456091f),
 	TVector2(0.394022f, 0.374146f)
 };
-static TVector2 s_clockMinDiagNormals[12];
+static TVector2 s_minuteDiagNormals[12];
 static TVector2 s_clockHourNormals[12];
-static TVector2 s_clockHourEdgeNormals[12];
-static TVector2 s_clockMinEdgeNormals[12];
+static TVector2 s_clockHrEdgeNorms[12];
+static TVector2 s_clockMinuteEdgeNormals[12];
 
 inline float operator^(const TVector2& a, const TVector2& b)
 {
@@ -1053,36 +1053,36 @@ void CalculateBullshitMouseCrap() // FUNCTION: SHH 0x10e6fe00
 {
 	for (int i = 0; i < 8; ++i)
 	{
-		TVector2 diff = s_octPts[(i + 4) % 8] - s_octPts[i];
+		TVector2 diff = s_octVerts[(i + 4) % 8] - s_octVerts[i];
 		s_octDiagNormals[i] = TVector2(diff.y, -diff.x);
 		s_octDiagNormals[i].Normalize();
 
-		diff = s_octPts[i] - s_octPts[(i + 1) % 8];
+		diff = s_octVerts[i] - s_octVerts[(i + 1) % 8];
 		s_octEdgeNormals[i] = TVector2(diff.y, -diff.x);
 		s_octEdgeNormals[i].Normalize();
 
-		diff = s_octBoundPts[i] - s_octBoundPts[(i + 1) % 8];
+		diff = s_octBoundsPoints[i] - s_octBoundsPoints[(i + 1) % 8];
 		s_octBoundEdgeNormals[i] = TVector2(diff.y, -diff.x);
 		s_octBoundEdgeNormals[i].Normalize();
 	}
 
 	for (int i = 0; i < 12; ++i)
 	{
-		TVector2 diff = s_clockMinPts[(i + 6) % 12] - s_clockMinPts[i];
-		s_clockMinDiagNormals[i] = TVector2(diff.y, -diff.x);
-		s_clockMinDiagNormals[i].Normalize();
+		TVector2 diff = s_minutePts[(i + 6) % 12] - s_minutePts[i];
+		s_minuteDiagNormals[i] = TVector2(diff.y, -diff.x);
+		s_minuteDiagNormals[i].Normalize();
 
-		diff = s_clockHourPts[(i + 6) % 12] - s_clockHourPts[i];
+		diff = s_clockHrPoints[(i + 6) % 12] - s_clockHrPoints[i];
 		s_clockHourNormals[i] = TVector2(diff.y, -diff.x);
 		s_clockHourNormals[i].Normalize();
 
-		diff = s_clockMinPts[i] - s_clockMinPts[(i + 1) % 12];
-		s_clockMinEdgeNormals[i] = TVector2(diff.y, -diff.x);
-		s_clockMinEdgeNormals[i].Normalize();
+		diff = s_minutePts[i] - s_minutePts[(i + 1) % 12];
+		s_clockMinuteEdgeNormals[i] = TVector2(diff.y, -diff.x);
+		s_clockMinuteEdgeNormals[i].Normalize();
 
-		diff = s_clockHourPts[i] - s_clockHourPts[(i + 1) % 12];
-		s_clockHourEdgeNormals[i] = TVector2(diff.y, -diff.x);
-		s_clockHourEdgeNormals[i].Normalize();
+		diff = s_clockHrPoints[i] - s_clockHrPoints[(i + 1) % 12];
+		s_clockHrEdgeNorms[i] = TVector2(diff.y, -diff.x);
+		s_clockHrEdgeNorms[i].Normalize();
 	}
 }
 static inline int RoundToInt(float fValue) { return (int)(fValue + 0.5); } // The original rounding inline; its name is not recorded.
@@ -1107,18 +1107,18 @@ bool TInvestigationFocusState_PuzzleDigitLock::DoesThisInputActivateThisFocusPoi
 			nSlotCount = 12;
 			if (m_numberOfSlots == 60)
 			{
-				pDialPoints = s_clockMinPts;
-				pDialNormals = s_clockMinDiagNormals;
+				pDialPoints = s_minutePts;
+				pDialNormals = s_minuteDiagNormals;
 			}
 			else
 			{
-				pDialPoints = s_clockHourPts;
+				pDialPoints = s_clockHrPoints;
 				pDialNormals = s_clockHourNormals;
 			}
 		}
 		else
 		{
-			pDialPoints = s_octPts;
+			pDialPoints = s_octVerts;
 			pDialNormals = s_octDiagNormals;
 			nSlotCount = 8;
 		}
@@ -1142,9 +1142,9 @@ bool TInvestigationFocusState_PuzzleDigitLock::DoesThisInputActivateThisFocusPoi
 		{
 			if (m_numberOfSlots == 60)
 			{
-				TVector2 vPt = s_clockMinPts[nSlot] - s_clockCenter;
-				TVector2 vNextPt = s_clockMinPts[(nSlot + 1) % 12] - s_clockCenter;
-				TVector2 vToMouse = mousePos - s_clockCenter;
+				TVector2 vPt = s_minutePts[nSlot] - s_dialCentre;
+				TVector2 vNextPt = s_minutePts[(nSlot + 1) % 12] - s_dialCentre;
+				TVector2 vToMouse = mousePos - s_dialCentre;
 				vPt.Normalize();
 				vNextPt.Normalize();
 				vToMouse.Normalize();
@@ -1220,7 +1220,7 @@ bool TInvestigationFocusState_PuzzleDigitLock::IsCursorInBounds(int mode) // FUN
 	{
 		for (int i = 0; i < 12; ++i)
 		{
-			if (((mousePos - s_clockHourPts[i]) ^ s_clockHourEdgeNormals[i]) < 0.0)
+			if (((mousePos - s_clockHrPoints[i]) ^ s_clockHrEdgeNorms[i]) < 0.0)
 			{
 				result = false;
 				break;
@@ -1231,7 +1231,7 @@ bool TInvestigationFocusState_PuzzleDigitLock::IsCursorInBounds(int mode) // FUN
 	{
 		for (int i = 0; i < 8; ++i)
 		{
-			if (((mousePos - s_octBoundPts[i]) ^ s_octBoundEdgeNormals[i]) < 0.0)
+			if (((mousePos - s_octBoundsPoints[i]) ^ s_octBoundEdgeNormals[i]) < 0.0)
 			{
 				result = false;
 				break;

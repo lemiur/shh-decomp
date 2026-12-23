@@ -1,7 +1,7 @@
 #ifndef STDFILEPLATFORMDATA_H
 #define STDFILEPLATFORMDATA_H
 
-#include "stdhash.h"
+#include "StdHash.h"
 
 enum PlatformDataType
 {

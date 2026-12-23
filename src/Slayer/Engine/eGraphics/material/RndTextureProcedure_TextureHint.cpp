@@ -1,9 +1,9 @@
+#include "RenderAPI.h"
 #include "RndTextureProcedure_TextureHint.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "RndDynamicTexture.h"
-#include "../Geometry/RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "../VisualHints/RndVisualHint_Texture.h"
-
 
 
 

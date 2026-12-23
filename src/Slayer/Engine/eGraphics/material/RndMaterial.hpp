@@ -1,10 +1,10 @@
 #ifndef RNDMATERIAL_HPP
 #define RNDMATERIAL_HPP
 #include <d3d9.h>
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "../system/RndCameraState.h"
 inline bool TRndMaterial::PreProcessVisualHints(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11066ee0
 {
@@ -47,8 +47,8 @@ inline void TRndMaterial::ProcessUVModMapper() // FUNCTION: SHH 0x110677d0
 
 }
 
-#include "../Scene/RndCamera.hpp"
-#include "../system/RndCameraState.hpp"
+#include "Scene/RndCamera.hpp"
+#include "System/RndCameraState.hpp"
 
 inline void TRndMaterial::PrepareForShadowMappingRender(const unsigned int mode, const unsigned int const_shadowScale, const unsigned int const_shadowBias, const unsigned int const_shadowPixTest, const unsigned int const_uvBias) // FUNCTION: SHH 0x1107ff80
 {
@@ -180,8 +180,8 @@ inline void TRndMaterial::ApplyDebugLighting(const bool bDisableLighting, const 
 
 #include <d3d9.h>
 #include "RndTexture.hpp"
-#include "../system/RndDisplayManager.h"
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "System/RndDisplayManager.h"
+#include "RndDriver_DX9.hpp"
 
 
 

@@ -1,6 +1,6 @@
 #ifndef AIGOALUSEHINT_H
 #define AIGOALUSEHINT_H
-
+#include "VariableOperationNames.h"
 #include "AIGoalBase.h"
 #include "IInstancePtr.hpp"
 

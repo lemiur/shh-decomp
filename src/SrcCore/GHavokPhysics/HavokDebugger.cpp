@@ -12,7 +12,7 @@
 #include "HavokCharacterPhysics.h"
 #include "../../Slayer/Tools/HavokTools/HavokFactory.h"
 #include "../../Slayer/Engine/eShellManager/console/consolewindows.h"
-#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include "input.h"
 #include "../GCore/GObjects/GO.h"
 #include "../GCore/GObjects/IObject.h"
 #include "../../Slayer/Tools/HavokTools/HavokSystemApi.h"
@@ -140,9 +140,9 @@ void TVisualDebugger::BeginFrame() // FUNCTION: SHH 0x10f872a0
 {
 }
 
+
 inline float ToSlayerScalar(float meters)
 {
-	static const float METER_TO_INCH = 39.37007874f;
 	return meters * METER_TO_INCH;
 }
 

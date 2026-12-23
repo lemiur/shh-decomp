@@ -1,3 +1,5 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "StdDynArray.hpp"
 #include "GO.h"
 #include "WpnComShoot.h"
@@ -18,8 +20,6 @@
 #include "StdMathMatrix.h"
 #include "../../GMesh/GMAttachment.h"
 #include "../../GMesh/GMMesh.h"
-
-
 
 
 
@@ -682,7 +682,7 @@ struct TXMLPropertyFormatter;
 // FUNCTION: SHH 0x10469cb0 ??$XML_ElementList@UTShootRangeInformation@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTShootRangeInformation@@@@H@Z
 
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 // FUNCTION: SHH 0x10469650 ??$rtti_cast@UTWeaponComponentShoot@@@@YAPAUTWeaponComponentShoot@@PAUTRTTI@@@Z
 

@@ -1,8 +1,8 @@
 // SHV_Sheriff_SeqDialogue.cpp
 #include "SHV_SheriffCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
+// Declared ahead of its definition in retail: its .bss order shows it (the Xbox 360 build agrees). The form is inferred.
+namespace seq_SHF_C_S_LeanBackHold_namespace { struct seq_SHF_C_S_LeanBackHold; }
 
 
 

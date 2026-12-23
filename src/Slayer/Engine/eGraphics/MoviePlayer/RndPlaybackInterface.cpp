@@ -1,5 +1,6 @@
+#include "RenderAPI.h"
 #include "RndMoviePlayer.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "../material/RndMaterial_MoviePlayback.h"
 #include "StdAssert.h"
 #include "StdFile.h"
@@ -18,16 +19,15 @@ struct TRndMovieFile
 	void* m_pMovieFileData;
 	int m_movieFileSize;
 };
-
 enum { PLAY_ALL_MOVIES = 1, PAUSE_ALL_MOVIES = 2 };
 
 THash<TRndPlaybackInterface*>* TRndPlaybackInterface::m_pDataHash;
 TSList<TRndPlaybackInterface*>* TRndPlaybackInterface::m_pDataToBeAdded;
-TSList<TRndPlaybackInterface*>* TRndPlaybackInterface::m_pDataToBeDeleted;
-TRndPlaybackInterface* TRndPlaybackInterface::m_pFullscreenMovieInterface;
-TRndImmGeometry* TRndPlaybackInterface::m_pFullscreenMovieQuad;
-TRndMaterial_MoviePlayback* TRndPlaybackInterface::m_pFullscreenMovieMaterial;
-unsigned int TRndPlaybackInterface::m_globalPlaybackInterfaceFlags;
+TSList<TRndPlaybackInterface*>* TRndPlaybackInterface::m_pDataToBeDeleted = 0;
+TRndPlaybackInterface* TRndPlaybackInterface::m_pFullscreenMovieInterface = 0;
+TRndImmGeometry* TRndPlaybackInterface::m_pFullscreenMovieQuad = 0;
+TRndMaterial_MoviePlayback* TRndPlaybackInterface::m_pFullscreenMovieMaterial = 0;
+unsigned int TRndPlaybackInterface::m_globalPlaybackInterfaceFlags = 0;
 TResource<TRndMaterial> TRndPlaybackInterface::m_pFullscreenMovieMaterialResource;
 #include "../../../StdGlobal/EGInterface.h"
 

@@ -4,8 +4,8 @@
 #include "IEntity.h"
 #include "GObjectBind.h"
 #include "../../../Slayer/Standard/StdAssert.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.h"
+#include "StdGlobalResource.h"
+#include "Scene/rndLight.h"
 
 
 

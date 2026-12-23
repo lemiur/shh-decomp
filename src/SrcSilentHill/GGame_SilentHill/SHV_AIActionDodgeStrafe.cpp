@@ -7,7 +7,7 @@
 #include "../../SrcCore/GCore/AITools.h"
 #include "../../SrcCore/GCore/AIWorkingMemory.h"
 #include "../../SrcCore/GCore/AIStateGoto.h"
-
+#include "SHV_CharClassNames.h"
 
 
 

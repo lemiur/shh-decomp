@@ -1,11 +1,11 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include <Slayer\standard\TPropertySystem.h>
 #include "IPortalTrigger.h"
 #include "InstanceManager.h"
-#include "StdAssert.h"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "GO.h"
 // include: c:\slayer\PC
 void L_ConvertSeparators_MakeLowerCase(char* buffer);

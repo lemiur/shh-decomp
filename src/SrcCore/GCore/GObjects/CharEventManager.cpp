@@ -1,5 +1,5 @@
 #include "StdContainerManager.h"
-#include "Slayer/standard/StdHashString.h"
+#include "Slayer\standard\StdHashString.h"
 #include "StdDynArray.hpp"
 #include "../GSound.h"
 #include "IFXHandleManager.h"
@@ -17,14 +17,14 @@ struct TCharEventTree;
 #include "StdMem_Track.h"
 #include "../../GScriptCore/Scripting.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 // GLOBAL: SHH 0x11aa0364
 TArray<TCharEventTree*> TCharEventTreeSerializer::m_treeCache;
 #include "XMLDataLoader.h"
 #include "StdFileName.h"
 // include: c:\slayer\PC
 TCharEventManager::TSoundSetLoadCache* TCharEventManager::s_pCachedSoundByNameEvents = 0; // GLOBAL: SHH 0x11aa0360
-
+TXMLPropertyArchiveHandler* TCharEventTreeSerializer::m_pPropHandler; // GLOBAL: SHH 0x11aa035c
 TCharEventTree::~TCharEventTree() // FUNCTION: SHH 0x10715110
 {
 	for (int i = 0; i < m_events.Length(); ++i)

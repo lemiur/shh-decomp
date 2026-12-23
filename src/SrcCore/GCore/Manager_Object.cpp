@@ -1,11 +1,12 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include "StdContainerManager.h"
-#include "Slayer/standard/StdHashString.h"
+#include "Slayer\standard\StdHashString.h"
 #include "IObject.h"
 #include "StdHash.h"
 #include "GWatchState.h"
 #include "IEntity.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "TInstRenderData.h"
 #include "StdSequenceOptimizers.hpp"
 #include "Manager_Object.h"
@@ -22,8 +23,7 @@ struct TWatchText;
 #include "StdFuncProfiler.h"
 #include "../../Slayer/Tools/HavokTools/HavokSystem.h"
 #undef GetObject
-#include "GObjects/InstanceManager.h"
-
+#include "InstanceManager.h"
 struct TSectorStatus
 {
 	TSectorStatus* pNextInList;
@@ -41,11 +41,11 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h" 
 #include "GameMapManager.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "../../Slayer/Engine/eGraphics/material/RndTexture.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-
+#include "VariableOperationNames.h"
 
 
 
@@ -2507,7 +2507,7 @@ void TManager_Object::Physics_GlobalEnable(bool valid) // FUNCTION: SHH 0x10246e
 
 
 
-#include "../GHavokPhysics/HavokCollisionSystem.h"
+#include "HavokCollisionSystem.h"
 #include "../GHavokPhysics/HavokRigidBodyApi.h"
 
 void TManager_Object::Physics_InitObject(IObject* pObject) // FUNCTION: SHH 0x10246f00

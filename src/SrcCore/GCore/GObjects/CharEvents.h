@@ -1,13 +1,13 @@
 #ifndef CHAREVENTS_H
 #define CHAREVENTS_H
-
+#include "CharTickEventTypeNames.h"
 #include "CharEventManager.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdString.h"
 #include "StdDynArray.hpp"
 #include "StdIDString.hpp"
 #include "StdMathVector.h"
-
+#include "CharLoadEventTypeNames.h"
 struct TXMLPropertyFormatter;
 struct TCharEventTree;
 struct TCharEvent_TickEvent;
@@ -18,7 +18,7 @@ struct TCharEvent_LoadSound;
 template <class T>
 struct TCharEventPool
 {
-};
+private: static T* m_pCurrentPool; static int m_totalNumAllocated; static int m_numAllocated; };
 
 struct TCharEvent_TickEvent : public TCharEventNode
 {

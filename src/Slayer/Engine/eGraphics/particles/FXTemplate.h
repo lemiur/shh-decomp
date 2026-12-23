@@ -1,7 +1,7 @@
 #ifndef FXTEMPLATE_H
 #define FXTEMPLATE_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdString.h"
 
 struct TArchive;

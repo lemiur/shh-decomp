@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_MIRROR_H
 #define RNDMATERIAL_MIRROR_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_Mirror : public TRndMaterial

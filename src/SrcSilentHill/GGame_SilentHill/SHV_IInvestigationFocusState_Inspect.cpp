@@ -1,3 +1,18 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
+#include "XMLSpecialFXObjects.h"
+
+
+
+
+
+
+
+
+
+
 #include "SHV_IInvestigationFocusState_Inspect.h"
 #include "../../SrcCore/GCore/GObjects/XMLSpecialFXManager.h"
 #include "SHV_ISilentHillGuiManager.h"
@@ -8,35 +23,20 @@
 #include "InstanceManager.h"
 #include "SHV_IInvestigationFocus.h"
 #include "StdDynArray.hpp"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
-#include "../../SrcCore/GMesh/GMMeshSpec.h"
 #include "SHV_WpncomSHVInfo.h"
-#include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
-#include "StdMathTrig.h"
-#include "../../SrcCore/GCore/GObjects/CameraTools.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
-
+#include "Geometry/rndModel.h"
 // GLOBAL: SHH 0x118fc3b8
 const char* pExtraStrings[] = {
 	"None",
 	"Inventory",
 	"Book"
 };
-
-
-
-
-
-
-
-
-
-
 
 
 

@@ -7,7 +7,7 @@
 #include "StdDynArray.h"
 #include "../AIEnumValues.h"
 #include "../AIWorkingMemory.h"
-#include "../AIBrain.h"
+#include "AIBrain.h"
 #include "../AITools.h"
 #include "GameCharState.h"
 

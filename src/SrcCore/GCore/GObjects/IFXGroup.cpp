@@ -1,5 +1,5 @@
 // include: c:\slayer\pc\slayer\stdglobal
-#include <StdGlobalResource.h>
+#include "RenderAPI.h"
 #include "IFXGroup.h"
 #include "InstanceManager.h"
 #include "../TGCoreInterface.h"
@@ -22,7 +22,7 @@
 #include "ICharacter.h"
 #include "../../GMesh/GMAttachment.h"
 #include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 // FUNCTION: SHH 0x107b9230 ??0?$TArray@PAUTMatrix4@@@@QAE@XZ
 // FUNCTION: SHH 0x107b92b0 ??1?$TArray@PAUTMatrix4@@@@UAE@XZ
 // FUNCTION: SHH 0x107b93a0 ?OnHeapSwitch@?$TArray@PAUTMatrix4@@@@UAEXXZ
@@ -41,9 +41,9 @@
 
 
 
-
-
 #include "../../GMesh/GMAttachment.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 struct TFXMeshInstance;
 struct TInstRenderDataMeshEffect : public TInstRenderDataMesh
 {
@@ -52,7 +52,7 @@ struct TInstRenderDataMeshEffect : public TInstRenderDataMesh
 	TInstRenderDataMeshEffect(const char* path, const char* name, TFXMeshInstance* mesh);
 };
 INSTANCE_IMPLEMENT(IFXGroup, IGroupEntity) // FUNCTION: SHH 0x107b4780 // FUNCTION: SHH 0x107b4790 // FUNCTION: SHH 0x107b47a0 // FUNCTION: SHH 0x107b47b0 // FUNCTION: SHH 0x107b47c0
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 IFXGroup::IFXGroup() // FUNCTION: SHH 0x107b4800
 	: m_nBoneIndex(-1),
 	  m_pMesh(0),

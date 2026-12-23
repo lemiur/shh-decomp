@@ -1,7 +1,7 @@
 #include "SHV_AIActionEvadeBackpedal.h"
 #include "AI.h"
 #include "../../SrcCore/GCore/AIWeaponTools.h"
-#include "../../SrcCore/GCore/AIMgr.h"
+#include "AIMgr.h"
 #include "../../SrcCore/GCore/AIPathFinder.h"
 #include "../../SrcCore/GCore/AIStateGoto.h"
 #include "../../SrcCore/GCore/AIWorkingMemory.h"

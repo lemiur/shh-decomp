@@ -2,7 +2,7 @@
 #define CONSOLEBASE_H
 
 #include "../../../StdGlobal/EGlobalConsoleInterface.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "StdHashString.h"
 
 #include <windows.h>

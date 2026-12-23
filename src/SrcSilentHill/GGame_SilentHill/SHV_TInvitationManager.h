@@ -1,6 +1,6 @@
 #ifndef SHV_TINVITATIONMANAGER_H
 #define SHV_TINVITATIONMANAGER_H
-
+#include <exception>
 #include "StdIDString.hpp"
 #include "StdStack.h"
 

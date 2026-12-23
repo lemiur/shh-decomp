@@ -1,6 +1,6 @@
 #ifndef SHV_AIMOVEMENTCONTROLLERFORMATIONBASE_H
 #define SHV_AIMOVEMENTCONTROLLERFORMATIONBASE_H
-
+#include "SHV_CharClassNames.h"
 #include "../../SrcCore/GCore/AIMovementControllerBase.h"
 #include "StdMathMatrix.h"
 

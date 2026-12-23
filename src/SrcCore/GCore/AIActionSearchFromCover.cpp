@@ -1,11 +1,11 @@
 #include "AIActionSearchFromCover.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AIBrain.h"
 #include "AITools.h"
 #include "AISensorMgr.h"
 #include "AISensorSeeCharacter.h"
-
+#include "VariableOperationNames.h"
 
 
 

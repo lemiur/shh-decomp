@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_SKIN_H
 #define RNDMATERIAL_SKIN_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_Skin : public TRndMaterial

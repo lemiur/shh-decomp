@@ -2,7 +2,7 @@
 #define SHV_JOSHUASTATE_NAV_H
 
 #include "../../SrcCore/GScriptCore/Scripting.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 
 template <class T>
 struct TScriptState_joshua_nav : public scripting::TScriptStateImpl<T>

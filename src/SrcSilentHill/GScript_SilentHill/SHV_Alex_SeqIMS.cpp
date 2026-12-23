@@ -4,8 +4,8 @@
 #include "SHV_AlexCharacter.h"
 #include "AutoGenCharSeq.h"
 #include "ICameraAnim.h"
-static bool s_bGurneyEnter = true; static bool s_bGurneyPrompt = true;
-static bool s_bChairEnter = true; static bool s_bChairPrompt = true;
+
+
 
 short sq_idx_Gurney_Struggle_Pre_Idle;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle_Pre_Idle, char_script_Alex, "Gurney_Struggle_Pre_Idle", sq_idx_Gurney_Struggle_Pre_Idle) // FUNCTION: SHH 0x10bc9300
@@ -28,7 +28,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle_Pre_Idle)
 #include "../../SrcCore/GCore/MouseCursor.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-
+static bool s_bGurneyEnter = true; static bool s_bGurneyPrompt = true; static bool s_bChairEnter = true; static bool s_bChairPrompt = true;
 short sq_idx_Gurney_Struggle_Idle;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle_Idle, char_script_Alex, "Gurney_Struggle_Idle", sq_idx_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc94c0
 

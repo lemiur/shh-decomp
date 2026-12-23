@@ -5,7 +5,7 @@
 #include "../Standard/StdFileName.h"
 #include "../Standard/StdIDString.hpp"
 #include "../Standard/StdDynArray.h"
-#include "../Standard/StdHash.h"
+#include "StdHash.h"
 #include "../Standard/StdCriticalSection.h"
 #include "../Standard/StdSimple.h"
 #include "../Standard/StdAssert.h"
@@ -696,7 +696,7 @@ template <>
 struct TResource<void>
 {
 	TResource_Base* m_pResBase;
-	TResource(TResource_Base* pData = 0) : m_pResBase(pData) {}
+	TResource(TResource_Base* pData = 0) : m_pResBase(pData) {} static const TResource<void> Null;
 	bool operator!=(const TResource<void>& other) const { return m_pResBase != other.m_pResBase; }
 	bool IsPtrValid() const { return m_pResBase && m_pResBase->m_pData; }
 };

@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_DISPLACEDNORMALMAP_H
 #define RNDMATERIAL_DISPLACEDNORMALMAP_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 enum TRndLerpTransparencyType

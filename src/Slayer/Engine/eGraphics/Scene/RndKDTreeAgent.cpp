@@ -1,21 +1,21 @@
+#include "RenderAPI.h"
 #include "RndKDTreeAgent.h"
 #include "RndPortalAgent.h"
 #include "RndSector.h"
-#include "RndLight.hpp"
+#include "Scene/RndLight.hpp"
 #include "RndVolumetric.h"
 #include "RndReflectionPlane.h"
-#include "../Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 #include "../Geometry/RndMesh.h"
 #include "../system/RndCameraState.h"
-#include "../system/RndDisplayManager.h"
-
+#include "System/RndDisplayManager.h"
+// path: Slayer\Engine\eGraphics\scene\RndKDTreeAgent.cpp
 struct TTmpLink
 {
 	TRndSector* m_pSector;
 	TRndSceneList* m_pOutputList;
 	TTmpLink* m_pNext;
 };
-
 static inline bool IsDebugRenderModeSkipping(TRndCameraBase* pCamera, TRndDebugMode mode)
 {
 	return !pCamera->IsLight() && TRndDisplayManager::DebugRenderModeEnabled(mode);

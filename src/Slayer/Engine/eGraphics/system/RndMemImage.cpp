@@ -1,8 +1,8 @@
+#include "RenderAPI.h"
 #include "RndMemImage.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdArchive.h"
 #include "../../../Standard/StdMem_Track.h"
-
 
 TRndMemImage::TRndMemImage() // FUNCTION: SHH 0x1114fcb0
 {
@@ -32,11 +32,11 @@ TRndMemImage::~TRndMemImage() // FUNCTION: SHH 0x1114fce0
 
 
 
-#include "../Geometry/RndRenderable.h"
-#include "../Geometry/RndModel.h"
+#include "Geometry/rndRenderable.h"
+#include "Geometry/rndModel.h"
 #include "../Geometry/RndMesh.h"
 #include "../Geometry/RndGeometry.h"
-#include "../Geometry/RndClothMesh.h"
+#include "RndClothMesh.h"
 #include <string.h>
 #include <new>
 

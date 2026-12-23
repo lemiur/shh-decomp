@@ -2,11 +2,11 @@
 #include "TXMLPropertyFormatter.hpp"
 #include "ICharacter.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "StdAssert.h"
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
-
-
+#include "VariableOperationNames.h"
+#include "SHV_CharClassNames.h"
 
 
 

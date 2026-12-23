@@ -7,14 +7,14 @@
 #include "TargetFinder.h"
 #include "TargetHoming.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "StdTime.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "CharacterInventory.h"
 #include "IPickup.h"
 #undef GetObject
 #include "ICharacterCapsules.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 
 
 

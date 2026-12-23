@@ -1,5 +1,5 @@
 // include: c:\slayer\PC
-#include "Slayer/standard/StdStringTable.h"
+#include "Slayer\standard\StdStringTable.h"
 #include "csvtable.h"
 #include "StdDynArray.hpp"
 #include "StdTextReader.h"

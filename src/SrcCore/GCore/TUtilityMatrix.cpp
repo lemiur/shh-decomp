@@ -2,8 +2,8 @@
 #include "ICharacter.h"
 #include "StdMathTransform.h"
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
+#include "SceneBoneAnimAPI.h"
+#include "VariableOperationNames.h"
 
 
 TMatrix4 TUtilityMatrix::GetCharJointMtx() const // FUNCTION: SHH 0x10894ab0

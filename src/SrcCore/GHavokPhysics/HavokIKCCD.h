@@ -1,7 +1,7 @@
 #ifndef HAVOKIKCCD_H
 #define HAVOKIKCCD_H
 
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../Slayer/Standard/StdMathVector.h"
 
 namespace HavokAnimationAPI

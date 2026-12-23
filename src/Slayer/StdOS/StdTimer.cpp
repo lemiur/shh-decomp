@@ -2,24 +2,24 @@
 #include <time.h>
 #include "../Standard/StdTimer.h"
 #include "../Standard/StdCriticalSection.h"
-#include "../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../Standard/StdSimple.h"
 #include "../Standard/StdString.h"
 #include "StdThreading.h"
-#include "../Standard/StdFile.h"
+#include "StdFile.h"
 #include "../Standard/StdFileName.h"
 enum { TIMER_CONTEXT_COUNT = 10 };
 static TTimerManagerContext* s_timerManagerContext[TIMER_CONTEXT_COUNT];
-static bool s_timerEnabled;
-static TTimerManagerContext* s_lastTimerContext;
-// GLOBAL: SHH 0x11b7bd88
-float TTimerManager::s_cpuClocksPerSecond;
-// GLOBAL: SHH 0x11b7bd8c
-float TTimerManager::s_cpuClocksPerSecondRcp;
-// GLOBAL: SHH 0x11b7bd90
-float TTimerManager::s_cpuClocksPerMillisecond;
-// GLOBAL: SHH 0x11b7bd94
-float TTimerManager::s_cpuClocksPerMillisecondRcp;
+float TTimerManager::s_cpuClocksPerSecond = 0.0f; // GLOBAL: SHH 0x11b7bd88
+float TTimerManager::s_cpuClocksPerSecondRcp = 0.0f; // GLOBAL: SHH 0x11b7bd8c
+
+float TTimerManager::s_cpuClocksPerMillisecond = 0.0f; // GLOBAL: SHH 0x11b7bd90
+
+float TTimerManager::s_cpuClocksPerMillisecondRcp = 0.0f; // GLOBAL: SHH 0x11b7bd94
+
+static bool s_bTimingEnabled = false;
+
+static TTimerManagerContext* s_pManager = 0;
 
 #include "../Standard/StdMemory.h"
 #include "../Standard/StdAssert.h"
@@ -188,11 +188,11 @@ void TTimerManager::Init() // FUNCTION: SHH 0x10c18250
 		s_timerManagerContext[entry] = new TTimerManagerContext;
 		s_timerManagerContext[entry]->m_threadIndex = entry - 1;
 	}
-	s_timerEnabled = true;
+	s_bTimingEnabled = true;
 }
 void TTimerManager::Shutdown() // FUNCTION: SHH 0x10c18380
 {
-	s_timerEnabled = false;
+	s_bTimingEnabled = false;
 	Threading_Sleep(1.0f, false);
 
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
@@ -358,7 +358,7 @@ void TTimerManagerContext::RemoveLevelHeapTimers(TTimer* pTimer) // FUNCTION: SH
 
 void TTimerManager::PushGroup(char* pFile, int line, ETimerGroup group) // FUNCTION: SHH 0x10c188b0
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		CURRENT_TIMER_CONTEXT()->PushGroup(pFile, line, group);
 	}
@@ -368,7 +368,7 @@ void TTimerManager::PushGroup(char* pFile, int line, ETimerGroup group) // FUNCT
 
 void TTimerManager::PopGroup(ETimerGroup group) // FUNCTION: SHH 0x10c188e0
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		CURRENT_TIMER_CONTEXT()->PopGroup(group);
 	}
@@ -378,7 +378,7 @@ void TTimerManager::PopGroup(ETimerGroup group) // FUNCTION: SHH 0x10c188e0
 
 void TTimerManager::PushTimer(char* pFile, int line, const char* pValue) // FUNCTION: SHH 0x10c18910
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		CURRENT_TIMER_CONTEXT()->PushTimer(pFile, line, pValue);
 	}
@@ -388,7 +388,7 @@ void TTimerManager::PushTimer(char* pFile, int line, const char* pValue) // FUNC
 
 void TTimerManager::XboxPushTimer(char* pFile, int line, const char* pValue) // FUNCTION: SHH 0x10c18940
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		CURRENT_TIMER_CONTEXT()->XboxPushTimer(pFile, line, pValue);
 	}
@@ -398,7 +398,7 @@ void TTimerManager::XboxPushTimer(char* pFile, int line, const char* pValue) // 
 
 void TTimerManager::PopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c18970
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		CURRENT_TIMER_CONTEXT()->PopTimer(pFile, line);
 	}
@@ -408,7 +408,7 @@ void TTimerManager::PopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c18970
 
 void TTimerManager::XboxPopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c189a0
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		CURRENT_TIMER_CONTEXT()->XboxPopTimer(pFile, line);
 	}
@@ -418,7 +418,7 @@ void TTimerManager::XboxPopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c18
 
 bool TTimerManager::SetTimer(const char* pDesc) // FUNCTION: SHH 0x10c189d0
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		return CURRENT_TIMER_CONTEXT()->SetTimer(pDesc);
 	}
@@ -429,7 +429,7 @@ bool TTimerManager::SetTimer(const char* pDesc) // FUNCTION: SHH 0x10c189d0
 
 void TTimerManager::SetTimerExplicit(ETimerGroup group, const char* pDesc, int numHits, unsigned __int64 value, int contextIndex) // FUNCTION: SHH 0x10c18a00
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		const int actualContextIndex = contextIndex < 0 ? GetTimerContextIndex() : contextIndex;
 		if (group != TIMERCAT_INVALID)
@@ -447,7 +447,7 @@ void TTimerManager::SetTimerExplicit(ETimerGroup group, const char* pDesc, int n
 
 bool TTimerManager::MakeTimerActive(TTimer* pTimer) // FUNCTION: SHH 0x10c18a90
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		return CURRENT_TIMER_CONTEXT()->MakeTimerActive(pTimer);
 	}
@@ -458,7 +458,7 @@ bool TTimerManager::MakeTimerActive(TTimer* pTimer) // FUNCTION: SHH 0x10c18a90
 
 TTimer* TTimerManager::GetCurrent() // FUNCTION: SHH 0x10c18ac0
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		return CURRENT_TIMER_CONTEXT()->GetCurrent();
 	}
@@ -469,7 +469,7 @@ TTimer* TTimerManager::GetCurrent() // FUNCTION: SHH 0x10c18ac0
 
 void TTimerManager::LockGroup(bool locked) // FUNCTION: SHH 0x10c18af0
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		CURRENT_TIMER_CONTEXT()->LockGroup(locked);
 	}
@@ -479,7 +479,7 @@ void TTimerManager::LockGroup(bool locked) // FUNCTION: SHH 0x10c18af0
 
 TTimer* TTimerManager::CacheTimer(ETimerGroup group, const char* pDesc) // FUNCTION: SHH 0x10c18b20
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		return CURRENT_TIMER_CONTEXT()->CacheTimer(group, pDesc);
 	}
@@ -490,7 +490,7 @@ TTimer* TTimerManager::CacheTimer(ETimerGroup group, const char* pDesc) // FUNCT
 
 void TTimerManager::DisableGroup(ETimerGroup group) // FUNCTION: SHH 0x10c18b50
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		CURRENT_TIMER_CONTEXT()->DisableGroup(group);
 	}
@@ -500,7 +500,7 @@ void TTimerManager::DisableGroup(ETimerGroup group) // FUNCTION: SHH 0x10c18b50
 
 void TTimerManager::LogTimer(ETimerGroup group, const TFileName* pOutputFile) // FUNCTION: SHH 0x10c18b80
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		CURRENT_TIMER_CONTEXT()->LogTimer(group, pOutputFile);
 	}
@@ -511,7 +511,7 @@ void TTimerManager::LogTimer(ETimerGroup group, const TFileName* pOutputFile) //
 void TTimerManager::Update(int contextIndex) // FUNCTION: SHH 0x10c18bb0
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		const int actualContextIndex = contextIndex < 0 ? GetTimerContextIndex() : contextIndex;
 		s_timerManagerContext[actualContextIndex]->Update();
@@ -526,7 +526,7 @@ void TTimerManager::Update(int contextIndex) // FUNCTION: SHH 0x10c18bb0
 
 void TTimerManager::Clear() // FUNCTION: SHH 0x10c18c60
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		CURRENT_TIMER_CONTEXT()->Clear();
 	}
@@ -536,7 +536,7 @@ void TTimerManager::Clear() // FUNCTION: SHH 0x10c18c60
 
 bool TTimerManager::SetProfileTimerName(const char* pName) // FUNCTION: SHH 0x10c18c90
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		return CURRENT_TIMER_CONTEXT()->SetProfileTimerName(pName);
 	}
@@ -547,7 +547,7 @@ bool TTimerManager::SetProfileTimerName(const char* pName) // FUNCTION: SHH 0x10
 
 bool TTimerManager::IsProfiling() // FUNCTION: SHH 0x10c18cc0
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		TTimerManagerContext* pContext = CURRENT_TIMER_CONTEXT();
 		return pContext->IsProfiling();
@@ -559,7 +559,7 @@ bool TTimerManager::IsProfiling() // FUNCTION: SHH 0x10c18cc0
 
 const char* TTimerManager::GetProfileName() // FUNCTION: SHH 0x10c18d00
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		TTimerManagerContext* pContext = CURRENT_TIMER_CONTEXT();
 		return pContext->GetProfileName();
@@ -571,7 +571,7 @@ const char* TTimerManager::GetProfileName() // FUNCTION: SHH 0x10c18d00
 
 bool TTimerManager::GetTimerStack(const char** dDesc, int& count, int maxCount) // FUNCTION: SHH 0x10c18d50
 {
-	if (s_timerEnabled)
+	if (s_bTimingEnabled)
 	{
 		return CURRENT_TIMER_CONTEXT()->GetTimerStack(dDesc, count, maxCount);
 	}
@@ -871,7 +871,7 @@ TTimerManagerContext::TTimerManagerContext() // FUNCTION: SHH 0x10c19820
 
 	isProfiling = false;
 	pProfileTimer = 0;
-	s_lastTimerContext = this;
+	s_pManager = this;
 	dAllocatedList.SetManagedFlags(TStdContainerManaged::MANAGED_Ignore);
 	dAllocatedList.Reserve(300);
 }
@@ -887,7 +887,7 @@ TTimerManagerContext::TTimerManagerContext() // FUNCTION: SHH 0x10c19820
 
 TTimerManagerContext::~TTimerManagerContext() // FUNCTION: SHH 0x10c19aa0
 {
-	s_lastTimerContext = 0;
+	s_pManager = 0;
 	ClearAndDelete(dAllocatedList);
 }
 

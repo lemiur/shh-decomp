@@ -9,7 +9,7 @@
 #include "XMLDataLoader.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdMem_Helper.h"
 // GLOBAL: SHH 0x11a9d670
 bool TAIDatabaseMgr::m_bResourceCallbackCalled = false;
@@ -20,7 +20,7 @@ TAIDatabaseMgr* TAIDatabaseMgr::s_pDBMGR = 0;
 // GLOBAL: SHH 0x11a9d678
 TArray<TAIObjectBase*> TAIDatabaseMgr::s_dNotifyOnRefresh;
 #include "AIMgr.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIAttributes.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 

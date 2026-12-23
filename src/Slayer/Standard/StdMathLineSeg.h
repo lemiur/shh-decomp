@@ -1,6 +1,6 @@
 #ifndef STDMATHLINESEG_H
 #define STDMATHLINESEG_H
-
+#include <exception>
 #include "StdMathVector.h"
 
 struct TBoundBox;

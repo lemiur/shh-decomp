@@ -1,6 +1,6 @@
 // SHV_AdamCharacter.cpp -- Adam character script
 #include "SHV_AdamCharacter.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 static scripting::TScriptCharacterDefImpl<char_script_Adam> tmp_cs_Adam_("Adam");
 
 bool char_script_Adam::m_unDeadStripped;

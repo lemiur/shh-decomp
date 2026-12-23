@@ -1,17 +1,17 @@
+#include "RenderAPI.h"
 #include "RndMaterial_SingleTexture.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "RndMaterialShaders_DX9.hpp"
+#include "Geometry/rndRenderable.h"
 
-#include "../Geometry/RndRenderable.h"
-
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
-#include "../system/RndDisplayManager.h"
+#include "RndDriver_DX9.hpp"
+#include "System/RndDisplayManager.h"
 #include "RndMaterial.hpp"
 #include "../VisualHints/RndVisualHint_AddLight.h"
 #include "../VisualHints/RndVisualHint_Texture.h"
 #include "../VisualHints/RndVisualHint_Tint.h"
 #include "../VisualHints/RndVisualHint_UVMod.h"
-#include "../Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 
 
 

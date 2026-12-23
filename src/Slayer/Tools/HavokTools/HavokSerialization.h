@@ -3,7 +3,7 @@
 
 #include "HavokStream.h"
 #include "../../Standard/StdDynArray.h"
-#include "../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TArchive;
 struct TMeshBoundInfo;

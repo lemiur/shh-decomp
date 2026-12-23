@@ -2,7 +2,7 @@
 #define IGROUNDFOGCONTROL_H
 
 #include "IEntity.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndModel;
 struct TRndMeshStatic;

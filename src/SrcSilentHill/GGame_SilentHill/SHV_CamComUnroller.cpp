@@ -1,11 +1,11 @@
-#include <TXMLPropertyFormatter.h>
-// include: c:\slayer\PC\Slayer\standard
+#include "Slayer\standard\TXMLPropertyFormatter.h"
+// include: c:\slayer\PC
 #include "SHV_CamComUnroller.h"
 #include "StdDynArray.hpp"
-#include <TXMLPropertyFormatter.hpp>
-#include "InstanceManager.h"
-#include <limits.h>
-#include "StdMathTrig.h"
+#include "TXMLPropertyFormatter.hpp"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "SHV_CharClassNames.h"
 
 
 TCamComUnroller::TCamComUnroller() : m_divisor(1.01f), m_curRoll(0.0f) // FUNCTION: SHH 0x10d32550

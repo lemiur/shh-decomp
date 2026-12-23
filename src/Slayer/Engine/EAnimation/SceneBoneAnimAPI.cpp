@@ -1,15 +1,15 @@
+#include "Slayer\Standard\StdHashString.h"
 #include "StdDynArray.hpp"
-#include "SceneBoneAnimAPI.h"
 #include "HavokAnimationAPI.h"
-#include "StdHashString.h"
 #include <stdio.h>
 #include "SceneFacialAnimation.h"
-namespace TAnimationAPI
-{
+#include "../../Tools/HavokTools/BoneGroupFileNames.h"
+static float FPS = 60.0f; static float R2D = 57.29578f; // no retail code reads them
+namespace TAnimationAPI {
 TAnimationRep::~TAnimationRep() // FUNCTION: SHH 0x10fcfd40
 {
 }
-// include: c:\slayer\PC\Slayer\Standard
+// include: c:\slayer\PC
 TAnimationRep& TAnimationRep::operator=(const TAnimationRep& other) // FUNCTION: SHH 0x10fcfd50
 {
 	m_animation = other.m_animation;
@@ -101,9 +101,9 @@ struct TBoneAnimPackageRef
 	}
 };
 // GLOBAL: SHH 0x11dfc704
-THashAllocator<TBoneAnimRef>* m_pNodes;
+bool dbAnimationAPI = false; THashAllocator<TBoneAnimRef>* m_pNodes = 0; static const char* s_pCurrentScriptName = 0;
 // GLOBAL: SHH 0x11dfc70c
-THashString<TBoneAnimPackageRef*, 37>* h_Packages;
+THashString<TBoneAnimPackageRef*, 37>* h_Packages = 0;
 // GLOBAL: SHH 0x11dfc710
 TArray<TBoneAnimRef*> s_dTempRefs;
 // GLOBAL: SHH 0x11dfc730

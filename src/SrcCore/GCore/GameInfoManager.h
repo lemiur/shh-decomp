@@ -1,6 +1,6 @@
 #ifndef GAMEINFOMANAGER_H
 #define GAMEINFOMANAGER_H
-
+#include "XMLHeader.h"
 #include "StdDynArray.h"
 #include "StdString.h"
 

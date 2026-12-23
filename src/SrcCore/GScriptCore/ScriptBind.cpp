@@ -9,7 +9,7 @@
 #include "Style.h"
 #include "../GCore/GObjects/TWeaponManager.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 
 

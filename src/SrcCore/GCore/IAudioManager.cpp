@@ -7,7 +7,7 @@
 #include "StdAssert.h"
 #include "StdSimple.h"
 #include "StdDynArray.hpp"
-
+#include <exception>
 
 
 

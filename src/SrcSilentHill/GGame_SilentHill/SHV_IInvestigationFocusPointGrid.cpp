@@ -1,5 +1,5 @@
+#include "RenderAPI.h"
 #include "SHV_IInvestigationFocusPointGrid.h"
-#include "StdArchive.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "StdSequenceOptimizers.hpp"
@@ -461,7 +461,7 @@ void TXMLFocusPointGrid::SetInvitation(TIDString invitation) // FUNCTION: SHH 0x
 // FUNCTION: SHH 0x10e686d0 ??$MoveOpt@PAUTMXLFocusPointBlock@@PAU1@@detail@opt@@YAXPAUTMXLFocusPointBlock@@00U?$IsPODTag@$0A@@01@@Z
 
 #include "SHV_IInvestigationFocus.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 // FUNCTION: SHH 0x10e64a90 ??$rtti_cast@UIInvestigationFocusPoint@@@@YAPAUIInvestigationFocusPoint@@PAUTRTTI@@@Z
 

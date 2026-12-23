@@ -1,7 +1,8 @@
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
+#include "XMLHeader.h"
 #include "AIAttackMgr.h"
 #include "AI.h"
-#include "GObjects/ICharacter.h"
+#include "gobjects\ICharacter.h"
 #include "StdDynArray.hpp"
 #include "../GScriptCore/Scripting.h"
 #include "StdAssert.h"
@@ -9,7 +10,6 @@
 #include "GObjects/GO.h"
 #include "AIBrain.h"
 #include "AIAttributes.h"
-
 TArray<int> TAIAttackMgr::TDecisionGroup::s_dApproach;
 TArray<int> TAIAttackMgr::TDecisionGroup::s_dRetreat;
 #include "../../Slayer/StdGlobal/EGInterface.h"

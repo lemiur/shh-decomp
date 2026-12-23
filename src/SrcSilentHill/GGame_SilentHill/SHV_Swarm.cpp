@@ -1,14 +1,14 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_Swarm.h"
 #include <StdDynArray.hpp>
-#include "../../Slayer/Standard/StdColor.h"
 #include "../../SrcCore/GCore/GObjects/CameraTools.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "GO.h"
-#include "StdAssert.h"
 #include "SHV_IType.h"
 TArray<TSwarmAttachmentManager::TSwarmBone> TSwarmAttachmentManager::sm_bones;
 bool TSwarmAttachmentManager::sm_bonesSetup = false;
-
 bool TSwarmAttachmentManager::TSwarmBone::IsOccupied() // FUNCTION: SHH 0x10ce9020
 {
 	if (GetOccupant() == 0)
@@ -66,9 +66,9 @@ bool TSwarmAttachmentManager::AreAttachmentPointsAvailable() const // FUNCTION: 
 	}
 	return false;
 }
-#include "../../SrcCore/GHavokPhysics/HavokCharacterPhysics.h"
+#include "HavokCharacterPhysics.h"
 #include "../../SrcCore/GCore/AITools.h"
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 bool TSwarmAttachmentManager::IsAnyAttachmentPointOccupied() const // FUNCTION: SHH 0x10ce9300
 {
 	int count = 0;
@@ -331,7 +331,7 @@ bool TSwarmAttachmentManager::DetachBugOnAttachment(int bone) // FUNCTION: SHH 0
 
 void TSwarmAttachmentManager::ClaimOrUnClaimBone(bool claim, int bone) // FUNCTION: SHH 0x10ce9cd0
 {
-	ASSERTMSG(bone >= 0 && bone < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::ClaimOrUnClaimBone");
+	ASSERTMSG(bone >= 0 && bone < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::ClaimBone");
 	if (bone < 0 || bone >= sm_bones.Length())
 		return;
 	TSwarmBone& theBone = sm_bones[bone];

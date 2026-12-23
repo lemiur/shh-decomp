@@ -1,19 +1,19 @@
-
+#include "RenderAPI.h"
 #include "Rnd2DPrim.h"
 #include "../system/rndDeviceManager.h"
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdAssert.h"
-#include "../Scene/RndScene.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "Scene/RndScene.h"
+#include "StdDynArray.hpp"
 #include "../../../Standard/StdMathTrig.h"
 #include "../../../Standard/StdMathVector.h"
-static int s_defaultRenderList;
+static int s_defaultRenderList = -1;
 static bool s_bIgnoreZBuffer;
 #define Int(value) static_cast<int>(value)
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "RndPrimitives.h"
-
-
+#include "../ViewportFX/RndVFXHeatHaze.h"
+#include "Scene/RndDecalInterface.h"
 
 
 

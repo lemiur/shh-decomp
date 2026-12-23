@@ -5,8 +5,8 @@
 #include "StdAssert.h"
 #include "StdDynArray.hpp"
 #include "TInstRenderData.h"
-
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 
 INSTANCE_IMPLEMENT(ITriggerExecuteScript, IEntity) // FUNCTION: SHH 0x1084c450 // FUNCTION: SHH 0x1084c460 // FUNCTION: SHH 0x1084c470 // FUNCTION: SHH 0x1084c480 // FUNCTION: SHH 0x1084c490

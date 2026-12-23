@@ -2,7 +2,7 @@
 #include "../Standard/StdAssert.h"
 #include "../Standard/StdMem_Helper.h"
 #include "../../SrcCore/GCore/GObjects/GPhysicsData.h"
-
+#include <exception>
 // GLOBAL: SHH 0x118ff8a8
 unsigned int g_CollisionFilterMap[PHYSICS_CLASS_MAX] =
 {

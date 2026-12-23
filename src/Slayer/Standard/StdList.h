@@ -1,6 +1,6 @@
 #ifndef STDLIST_H
 #define STDLIST_H
-
+#include <exception>
 #include "StdAssert.h"
 #include "StdTypes.h"
 #include "StdMemory.h"

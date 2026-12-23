@@ -1,9 +1,9 @@
 // SHV_Human_SeqDialogue.cpp
 #include "SHV_HumanCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
-
+// Declared ahead of their definitions in retail: their .bss order shows it (the Xbox 360 build agrees). The form is inferred.
+namespace seq_ML_B_M_PalmsOutHeadBobble_namespace { struct seq_ML_B_M_PalmsOutHeadBobble; }
+namespace seq_ML_B_M_PalmsOutLeanIn_namespace { struct seq_ML_B_M_PalmsOutLeanIn; }
 
 
 short sq_idx_ML_Idle;

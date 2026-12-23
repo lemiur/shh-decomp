@@ -1,7 +1,7 @@
 #include "TProfilerTree.h"
 #include "StdHash.h"
 #include "StdSimple.h"
-
+#include <exception>
 float TProfilerInstance::GetTotalTime() // FUNCTION: SHH 0x10cbfb70
 {
 	return m_nTotalTicks / GetFrequency();

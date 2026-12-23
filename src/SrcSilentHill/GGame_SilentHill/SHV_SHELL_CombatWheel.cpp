@@ -1,3 +1,7 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 #include "SHV_SHELL_CombatWheel.h"
 #include "IWeapon.h"
 #include "SHV_TBlurJitter.h"
@@ -14,20 +18,18 @@
 #include "SHV_IRadio.h"
 #include "ICharacter.h"
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
-
 namespace
 {
 	const unsigned char COMBATWHEEL_COMMAND_RELOAD = 10;
 	const int COMBATWHEEL_NUM_NODES = 8;
 }
-
 #include "ICinematicsManager.h"
 #include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
 #include "SHV_IInvestigation.h"
 #include "IInteractiveMesh.h"
 #include "GameCharState.h"
 #include "CharScriptImplement.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_IAlex.h"
 #include "SHV_TFlashlight.h"
@@ -37,8 +39,6 @@ namespace
 #include "SHV_WpncomSHVInfo.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "WpnComAmmo.h"
-
-
 
 
 

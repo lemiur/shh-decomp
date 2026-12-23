@@ -3,7 +3,7 @@
 #include "AutoGenCharSeq.h"
 // flags: /D GCORE_IMPORT
 #include "GO.h"
-static bool bFlipped;
+
 short sq_idx_Alex_Finisher_Feral_Knife_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Feral_Knife_GA, char_script_Alex, "Alex_Finisher_Feral_Knife_GA", sq_idx_Alex_Finisher_Feral_Knife_GA) // FUNCTION: SHH 0x108e8fe0
 
@@ -187,7 +187,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Axehead_Pipe_GA)
 
 
 
-
+static bool bGrappleGuard = false;
 short sq_idx_Alex_Finisher_Axehead_Knife_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, "Alex_Finisher_Axehead_Knife_GA", sq_idx_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x108ea430
 
@@ -202,7 +202,7 @@ SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x108e
 
 SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x108ea530
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TDummyCondition condition, ) // FUNCTION: SHH 0x108ea6b0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); c.Grapple_Grab(true, false, false); c.AnimCam_RandomPlay(c.GA_ALX_Knife_AHD_Finisher_CAM, 0.0f, 0.0f, false, ITP_LINEAR, true); bFlipped = false;) // FUNCTION: SHH 0x108ea6d0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); c.Grapple_Grab(true, false, false); c.AnimCam_RandomPlay(c.GA_ALX_Knife_AHD_Finisher_CAM, 0.0f, 0.0f, false, ITP_LINEAR, true); bGrappleGuard = false;) // FUNCTION: SHH 0x108ea6d0
 
 
 
@@ -217,7 +217,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x10
 
 		c.Grapple_Release();) // FUNCTION: SHH 0x108ea770
 	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TFrameRangeCondition condition(0, 84, -1), ) // FUNCTION: SHH 0x108ea7a0
-	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TFrameRangeCondition condition(85, 85, 0), if (!bFlipped) { c.Grapple_FlipAttackerAndDefender(); bFlipped = true; }) // FUNCTION: SHH 0x108ea7c0
+	SCRIPT_SEQUENCE_EVENT(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, TFrameRangeCondition condition(85, 85, 0), if (!bGrappleGuard) { c.Grapple_FlipAttackerAndDefender(); bGrappleGuard = true; }) // FUNCTION: SHH 0x108ea7c0
 
 
 

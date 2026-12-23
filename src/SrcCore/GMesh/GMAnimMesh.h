@@ -2,7 +2,7 @@
 #define GMANIMMESH_H
 
 #include "GMMesh.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../GCore/TGameFacialAnimation.h"
 #include "../GCore/THavokRagdollManager.h"
 

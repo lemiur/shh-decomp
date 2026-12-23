@@ -6,6 +6,7 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
+#include "SHV_CharClassNames.h"
 #define INPUT_STREAM_INVALID INPUT_STREAM_COUNT // the PC remap assertion uses the past-the-end stream value, as in CommandManager.cpp
 namespace
 {
@@ -56,7 +57,6 @@ namespace
 		REMAPPABLE_STREAMS = 2
 	};
 }
-
 bool TSilentHillControllerBinding::Serialize(TArchive& arch) // FUNCTION: SHH 0x10e1fb10
 {
 	arch << m_command;

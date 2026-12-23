@@ -1,17 +1,17 @@
 // include: c:\slayer\PC\slayer\engine\eanimation
 // include: c:\slayer\pc\slayer\engine\egraphics\geometry
-#include <RndRenderable.h>
+#include "RenderAPI.h"
 #include "GMMesh.h"
 #include "StdDynArray.hpp"
 #include <SceneBoneAnimAPI.h>
 #include "GMAnimMesh.h"
-#include "StdSequenceOptimizers.hpp"
-#include "StdMem_Track.h"
 #include "GMAttachment.h"
-#include "StdAssert.h"
 #include "GMBoneGroup.h"
 #include "StdTimer.h"
 #include "StdTime.h"
+#include "../../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 TAnimPlayState& TAnimPlayState::operator=(const TAnimPlayState& in) // FUNCTION: SHH 0x10bed460
 {
 	m_numAnimations = in.m_numAnimations;
@@ -583,8 +583,8 @@ void TGMAnimMesh::HandleStreamingUnload() // FUNCTION: SHH 0x10bef470
 }
 
 #include "GMMeshSpec.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
-inline void Error(const TErrorString& msg) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(msg.GetBuffer()); }
+#include "Geometry/rndModel.h"
+
 bool TGMAnimMesh::LoadSkeletonModel(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10bef490
 {
 	if (!m_pModel.IsPtrValid())
@@ -627,7 +627,7 @@ void TGMAnimMesh::AllocateSlots(int slot) // FUNCTION: SHH 0x10bef7d0
 		}
 	}
 }
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 
 void TGMAnimMesh::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCTION: SHH 0x10bef880
 {

@@ -1,24 +1,24 @@
+#include "RenderAPI.h"
 #include "rndWeatherRainDrop.h"
 #include "rndWeatherRain.h"
 #include "../particles/RndSimpleParticle.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "../material/RndMaterial_Particle.h"
-#include "../Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../Geometry/RndParticleGeom.h"
 // GLOBAL: SHH 0x11e97e5c
 TMatrix4* TRainParticles::s_particleGrid;
 // GLOBAL: SHH 0x11e97e60
-TRainParticleSystem* s_pRainParticleSystem;
+TRainParticleSystem* s_pRainParticleSystem = 0;
 // GLOBAL: SHH 0x11e97e64
 TVectorP TRainParticles::s_lastGridPos;
 #include "../VisualHints/RndVisualHint_RainSplash.h"
 #include "rndWeatherMgr.h"
-#include "../system/RndDisplayManager.h"
+#include "System/RndDisplayManager.h"
 #include "../../../Standard/StdTimer.h"
-struct TParticleStream { TVectorP m_vPosition; float m_size; unsigned int m_vColor; unsigned int m_normal_frame; unsigned int m_velocity; short m_vRotation; short m_vAspect; };
-#include "../Scene/RndCamera.hpp"
 
+#include "Scene/RndCamera.hpp"
 
 
 

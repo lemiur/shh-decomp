@@ -1,11 +1,11 @@
 #include "AIGoalAmbush.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIWorkingMemory.h"
 #include "IAIHint.h"
 #include "AIAttributes.h"
-
+#include "VariableOperationNames.h"
 
 
 

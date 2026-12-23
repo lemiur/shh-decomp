@@ -3,12 +3,12 @@
 #include "StdArchive.h"
 #include "ICharacter.h"
 #include "AI.h"
-#include "../../SrcCore/GCore/AIMgr.h"
+#include "AIMgr.h"
 INSTANCE_IMPLEMENT(IToggleAIEnabled, IEntity) // FUNCTION: SHH 0x10e34920 // FUNCTION: SHH 0x10e34930 // FUNCTION: SHH 0x10e34940 // FUNCTION: SHH 0x10e34950 // FUNCTION: SHH 0x10e34960
 #include "TInstRenderData.h"
 #include "StdMem_Helper.h"
-
-
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 
 
 

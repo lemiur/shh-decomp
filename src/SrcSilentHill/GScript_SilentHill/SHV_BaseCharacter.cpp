@@ -1,5 +1,5 @@
 #include "SHV_SwarmCharacter.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "SHV_HumanCharacter.h"
 #include "SHV_BaseCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
@@ -32,7 +32,7 @@
 
 
 
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
 #include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
 #include "ICameraAnim.h"
@@ -70,17 +70,17 @@ bool char_script_BaseCharacter::bTargetDisplayed;
 bool char_script_BaseCharacter::bFlashDisplayed;
 bool char_script_BaseCharacter::bWallHitDisplayed;
 bool char_script_BaseCharacter::bBumpDisplayed;
-bool char_script_BaseCharacter::bTutorial_IsActive;
-bool char_script_BaseCharacter::bPlayer_IsReadyForCombat;
-int char_script_BaseCharacter::iBumpPollRate;
-bool char_script_BaseCharacter::bPlayer_PerfecDefenseIsUnlocked;
-bool char_script_BaseCharacter::bDisallowCombatCam;
-bool char_script_BaseCharacter::bBipedCanPry;
-bool char_script_BaseCharacter::bFinishAsphyxia;
-int char_script_BaseCharacter::iButtonPressCounter;
-int char_script_BaseCharacter::iButtonPressID;
-int char_script_BaseCharacter::iControlScheme;
-bool char_script_BaseCharacter::bUseStageTwoSepulCam;
+bool char_script_BaseCharacter::bTutorial_IsActive = false;
+bool char_script_BaseCharacter::bPlayer_IsReadyForCombat = false;
+int char_script_BaseCharacter::iBumpPollRate = 0;
+bool char_script_BaseCharacter::bPlayer_PerfecDefenseIsUnlocked = false;
+bool char_script_BaseCharacter::bDisallowCombatCam = false;
+bool char_script_BaseCharacter::bBipedCanPry = false;
+bool char_script_BaseCharacter::bFinishAsphyxia = false;
+int char_script_BaseCharacter::iButtonPressCounter = 0;
+int char_script_BaseCharacter::iButtonPressID = 0;
+int char_script_BaseCharacter::iControlScheme = 0;
+bool char_script_BaseCharacter::bUseStageTwoSepulCam = false;
 
 
 
@@ -2888,8 +2888,8 @@ float char_script_BaseCharacter::Nav_UpdateAccel(float rCurNav, float rLastNav) 
 
 
 
-static float s_fMouseTurnScale = 2800.0f;
-static float s_fMouseHorizScale = -80.0f;
+
+
 void char_script_BaseCharacter::Nav_UpdateRotation() // FUNCTION: SHH 0x10acdc70
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2942,7 +2942,7 @@ void char_script_BaseCharacter::Nav_UpdateRotation() // FUNCTION: SHH 0x10acdc70
 			float rotationScale;
 			if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 			{
-				rotationScale = c.replicatedControls.ctrlCameraX * s_fMouseHorizScale;
+				static float s_fMouseHorizScale = -80.0f; rotationScale = c.replicatedControls.ctrlCameraX * s_fMouseHorizScale;
 			}
 			else
 			{
@@ -3068,7 +3068,7 @@ void char_script_BaseCharacter::Nav_UpdateRotation() // FUNCTION: SHH 0x10acdc70
 		float rTurnSpeed;
 		if ((!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && !c.bIMS_AttemptingToAttach && bPlayerControlled)
 		{
-			rTurnSpeed = c.GetTurnScale() * s_fMouseTurnScale;
+			static float s_fMouseTurnScale = 2800.0f; rTurnSpeed = c.GetTurnScale() * s_fMouseTurnScale;
 			c.SetTurnScale((rTurnSpeed - rSpeedMin) / rSpeedRange);
 		}
 		else

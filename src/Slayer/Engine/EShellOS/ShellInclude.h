@@ -46,7 +46,7 @@ inline TParameterList::TParameterList() // FUNCTION: SHH 0x1118bfd0
 
 inline void TParameterList::Set(int argc, char* argv[]) // FUNCTION: SHH 0x1118bff0
 {
-	static char crashInfo[128];
+	static char crashInfo[256];
 	sprintf(crashInfo, "TParameterList::Set (argc=%d)", argc);
 	TCrashDataContext context;
 	if (IStandard->base.pIF)

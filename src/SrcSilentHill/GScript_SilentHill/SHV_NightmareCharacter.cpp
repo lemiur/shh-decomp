@@ -4,9 +4,9 @@
 #include "SHV_NightmareState_Nav.h"
 #include "SHV_NightmareState_Stalk.h"
 #include "SHV_NightmareState_Death.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Slayer/Standard/StdColor.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
 static scripting::TScriptCharacterDefImpl<char_script_Nightmare> tmp_cs_Nightmare_("Nightmare"); bool char_script_Nightmare::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Nightmare) // FUNCTION: SHH 0x10bc3850 // FUNCTION: SHH 0x10bc38d0

@@ -3,7 +3,7 @@
 #include "StdSimple.h"
 #include "StdMem_Track.h"
 #include "XMLUtils.h"
-
+#include <exception>
 MSXML2::IXMLDOMDocument2Ptr XMLUtils::CreateDOM() // FUNCTION: SHH 0x10899a50
 {
 	CoInitialize(NULL);

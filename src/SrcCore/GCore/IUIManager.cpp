@@ -1,6 +1,8 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
+#include "XMLHeader.h"
 #include "IUIManager.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "InstanceManager.h"
 #include "UIControllers.h"
 #include "UIScreenItems.h"
@@ -21,25 +23,23 @@ namespace _UI { struct TUIFont; }
 // include: c:\slayer\pc\slayer\engine\egraphics
 #include "Scene/RndScene.h"
 #include "MouseCursor.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "GO.h"
 #include "TFontManager.h"
-#include "../../Slayer/Engine/eGraphics/system/RndDisplayManager.h"
+#include "System/RndDisplayManager.h"
 #include "XMLDataLoader.h"
 #include "../../SrcSilentHill/GGame_SilentHill/SHV_Main.h"
-
 namespace _UI
 {
 const char* UI_HORIZONTAL_TEXT_JUSTIFICATION[] = { "Left", "Right", "Center", "CenterLeftAligned", NULL };
 const char* UI_VERTICAL_TEXT_JUSTIFICATION[] = { "Top", "Bottom", "Center", NULL };
 const char* UI_INTERPOLATION_TYPES[] = { "Linear", "SineWave", "Exponential", "Logarithmic", NULL };
-const char* UI_LANGUAGES[] = { "English", "French", "Italian", "German", "Spanish", "Japanese", NULL };
+const char* UI_LANGUAGES[] = { "English", "French", "Italian", "German", "Spanish", "Japanese", NULL }; const char* UI_PLATFORMS[] = { "PC", "Xbox360", "Playstation3", NULL }; const char* UI_ASPECT_RATIOS[] = { "16by9", "4by3", NULL };
 }
-
 
 
 
@@ -1696,7 +1696,7 @@ void _UI::IUIManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapE
 }
 
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 void _UI::IUIManager::RenderTexture(_UI::TUISimpleRenderParameters& params) // FUNCTION: SHH 0x107d2350
 {
 	if (params.TextureOverride)
@@ -2065,7 +2065,7 @@ void _UI::IUIManager::DisableCursor() // FUNCTION: SHH 0x107d29f0
 
 
 
-#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint.h"
+#include "VisualHints/RndVisualHint.h"
 #include "TGCoreInterface.h"
 
 namespace _UI

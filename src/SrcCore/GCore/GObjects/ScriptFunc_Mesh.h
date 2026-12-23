@@ -1,7 +1,7 @@
 #ifndef SCRIPTFUNC_MESH_H
 #define SCRIPTFUNC_MESH_H
 
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 
 struct IInteractiveMesh;
 

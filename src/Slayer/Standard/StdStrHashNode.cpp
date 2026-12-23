@@ -24,41 +24,41 @@ namespace StringsManager
 	// GLOBAL: SHH 0x11b7e78c
 	TTrivialMemoryPool* g_pLargeStringPool;
 	// GLOBAL: SHH 0x11b7e790
-	unsigned int s_nStringBytesInUse;
+	unsigned int s_nStringBytesInUse = 0;
 	// GLOBAL: SHH 0x11b7e794
-	unsigned int s_nNumAllocationsActive;
+	unsigned int s_nNumAllocationsActive = 0;
 	// GLOBAL: SHH 0x11b7e798
-	unsigned int s_nLargeBlocksActive;
+	unsigned int s_nLargeBlocksActive = 0;
 	// GLOBAL: SHH 0x11b7e79c
-	unsigned int s_nMedBlocksActive;
+	unsigned int s_nMedBlocksActive = 0;
 	// GLOBAL: SHH 0x11b7e7a0
-	unsigned int s_nSmallBlocksActive;
+	unsigned int s_nSmallBlocksActive = 0;
 	// GLOBAL: SHH 0x11b7e7a4
-	unsigned int s_nLargeBlocksAllocated;
+	unsigned int s_nLargeBlocksAllocated = 0;
 	// GLOBAL: SHH 0x11b7e7a8
-	unsigned int s_nMedBlocksAllocated;
+	unsigned int s_nMedBlocksAllocated = 0;
 	// GLOBAL: SHH 0x11b7e7ac
-	unsigned int s_nSmallBlocksAllocated;
+	unsigned int s_nSmallBlocksAllocated = 0;
 	// GLOBAL: SHH 0x11b7e7b0
-	unsigned int s_nNumDirectlyAllocated;
+	unsigned int s_nNumDirectlyAllocated = 0;
 	// GLOBAL: SHH 0x11b7e7b4
-	unsigned int s_nMedFreesSinceConsolidation;
+	unsigned int s_nMedFreesSinceConsolidation = 0;
 	// GLOBAL: SHH 0x11b7e7b8
-	unsigned int s_nSmallFreesSinceConsolidation;
+	unsigned int s_nSmallFreesSinceConsolidation = 0;
 	// GLOBAL: SHH 0x11b7e7bc
-	unsigned int s_nAllocID;
+	unsigned int s_nAllocID = 0;
 	// GLOBAL: SHH 0x11b7e7c0
-	unsigned int s_nLargeStringBytes;
+	unsigned int s_nLargeStringBytes = 0;
 	// GLOBAL: SHH 0x11b7e7c4
-	unsigned int s_nBlockBoundary;
+	unsigned int s_nBlockBoundary = 0;
 	// GLOBAL: SHH 0x11b7e7c8
-	bool s_bBlocksAllocated;
+	bool s_bBlocksAllocated = false;
 	// GLOBAL: SHH 0x11b7e7cc
-	TDynBlock<LARGE_BLOCK_PAYLOAD>* s_pFreeBlocksLg;
+	TDynBlock<LARGE_BLOCK_PAYLOAD>* s_pFreeBlocksLg = 0;
 	// GLOBAL: SHH 0x11b7e7d0
-	TDynBlock<MEDIUM_BLOCK_PAYLOAD>* s_pFreeBlocksMed;
+	TDynBlock<MEDIUM_BLOCK_PAYLOAD>* s_pFreeBlocksMed = 0;
 	// GLOBAL: SHH 0x11b7e7d4
-	TDynBlock<SMALL_BLOCK_PAYLOAD>* s_pFreeBlocksSm;
+	TDynBlock<SMALL_BLOCK_PAYLOAD>* s_pFreeBlocksSm = 0; struct TPersistentAllocBlock; TPersistentAllocBlock* s_pPersistentBlockHead = 0;
 	void* Allocate(unsigned int s);
 	void Deallocate(void* p, unsigned int size);
 	EBlockSize DetermineAllocationBlockSize(unsigned int s);

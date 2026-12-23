@@ -1,6 +1,12 @@
-#include "StdDynArray.hpp"
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
 #include "SHV_Swarm.h"
 #include "SHV_IAlex.h"
+#include "CameraDebugModes.h"
+#include "CharTickEventTypeNames.h"
+#include "CharLoadEventTypeNames.h"
 struct TRndLight;
 struct IPointSpawnPlayer;
 // include: c:\slayer\PC\Slayer\StdOS
@@ -13,12 +19,6 @@ struct IPointSpawnPlayer;
 // FUNCTION: SHH 0x10cd1f20 ??_G?$TArray@PAUIPointSpawnPlayer@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cd1f60 ??$Destroy@PAUTSwarmBone@TSwarmAttachmentManager@@@opt@@YAXPAUTSwarmBone@TSwarmAttachmentManager@@0@Z
 // FUNCTION: SHH 0x10cd1fd0 ?At@?$TArray@PAUIPointSpawnPlayer@@@@QAEAAPAUIPointSpawnPlayer@@H@Z
-
-
-
-
-
-
 
 
 
@@ -64,7 +64,7 @@ void IAlex::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10ccc790
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
 #include "../../SrcCore/GCore/GObjects/IMessenger.h"
 int IAlex::m_sCostumeIndex = 0; // GLOBAL: SHH 0x11de6480
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 IAlex::IAlex() // FUNCTION: SHH 0x10cc90d0
 	: m_bSecondaryModelSet(false), m_bTertiaryModelSet(false), m_pInvestigationBound(0), m_pModelMemoryPool(0), m_bArtistFlashlightMode(false),
 	  m_additionalHeadPitchDeg(0.0f), m_additionalHeadPitchDegOrig(0.0f), m_additionalHeadYawDeg(0.0f), m_additionalHeadYawDegOrig(0.0f),
@@ -144,12 +144,12 @@ void IAlex::PreCache() // FUNCTION: SHH 0x10cc94d0
 
 #include "../../SrcCore/GCore/GObjects/IWoundManager.h"
 #include "../../SrcCore/GCore/GObjects/WpnComAmmo.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/GObjects/IWeapon.h"
 #include "../../SrcCore/GCore/GObjects/InstanceProperties.h"
 #include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 
 bool IAlex::Init() // FUNCTION: SHH 0x10cc96d0
 {
@@ -619,7 +619,7 @@ void IAlex::InitInLevel() // FUNCTION: SHH 0x10cc9da0
 #include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
 #include "../../SrcCore/GCore/GObjects/GCharGrappling.h"
 #include "../../SrcCore/GCore/GObjects/TargetFinder.h"
-#include "../../SrcCore/GCore/ScriptSequenceEditor.h"
+#include "ScriptSequenceEditor.h"
 #include "SHV_TSilentHillLoadSaveInterface.h"
 void IAlex::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10ccb830
 {
@@ -911,7 +911,7 @@ void IAlex::AddLightEffectToFlashlight() // FUNCTION: SHH 0x10ccc720
 
 
 
-#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include "input.h"
 #include <dinput.h>
 #include "../../SrcCore/GCore/GameExec.h"
 

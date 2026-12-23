@@ -2,7 +2,7 @@
 #define SHV_IINVESTIGATIONPUZCTLRKEYPAD_H
 
 #include "SHV_IInvestigationPuzzleController.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../SrcCore/GCore/GSound.h"
 #include "../../SrcCore/GMesh/GMMeshSpec.h"
 #include "../../SrcCore/GMesh/GMMesh.h"

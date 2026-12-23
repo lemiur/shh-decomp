@@ -1,10 +1,11 @@
+#include "RenderAPI.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include "ITrigger.h"
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 enum { CINETRIGGER_START = 0x01, CINETRIGGER_RELATIVE = 0x02, CINETRIGGER_SET_TIME = 0x04, CINETRIGGER_SET_TIME_SCALE = 0x10, CINETRIGGER_SET_LOOP = 0x20 };
 #include "ICharacter.h"
 #include "IPickup.h"
@@ -20,7 +21,7 @@ enum { TRIGGERFLAG_UNK8 = 0x8, TRIGGERFLAG_UNK40 = 0x40 };
 enum { TRIGGER_BEHAVIOR_SEQUENTIAL = 1, TRIGGER_BEHAVIOR_RANDOM = 2, TRIGGER_BEHAVIOR_PINGPONG = 3, TRIGGER_BEHAVIOR_SPORADIC = 4, TRIGGER_BEHAVIOR_CONSTANT = 5 };
 #include "GWatchState.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "TInstRenderData.h"
 #include "StdMathTrig.h"
 static const double DEGREES_TO_RADIANS = 0.017453292f;
@@ -32,7 +33,6 @@ struct TInstRenderDataTriggerBoundHandler : public TInstRenderDataHandler { TIns
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "ICharacterCapsules.h"
-
 
 
 void TTriggerObjectList::Prop_Serialize(const char* pszName, TScriptDef* pScriptDef) // FUNCTION: SHH 0x104de2e0

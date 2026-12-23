@@ -5,7 +5,7 @@
 #include "StdDynArray.hpp"
 #include "StdMathMatrix.h"
 #include <algorithm>
-
+#include "VariableOperationNames.h"
 struct ICharacter;
 struct IObject;
 struct TGTargeterTransform;

@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include <Slayer\standard\TProperty.h>
 #include <Slayer\standard\TPropertySystem.h>
@@ -8,15 +9,14 @@
 using namespace ChunkSystem;
 #include "InstanceManager.h"
 #include "StdSimple.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 // include: c:\slayer\PC
 #include "ChunkSystem.h"
 #include "TInstRenderData.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "GO.h"
-
-
+#include "XMLHeader.h"
 
 
 

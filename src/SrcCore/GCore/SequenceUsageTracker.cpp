@@ -1,5 +1,5 @@
 #include "StdDynArray.hpp"
-#include "Slayer/standard/StdHashString.h"
+#include "Slayer\standard\StdHashString.h"
 #include "SequenceUsageTracker.h"
 #include "StdFileName.h"
 #include "StdAssert.h"
@@ -7,8 +7,8 @@
 #include "TMeshInfo.h"
 #include "StdSimple.h"
 // include: c:\slayer\PC
-
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 
 

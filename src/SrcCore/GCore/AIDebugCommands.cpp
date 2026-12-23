@@ -6,14 +6,14 @@
 #include "GObjects/ICameraControl.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "IAIHint.h"
-#include "GObjects/ICharacter.h"
-#include "GObjects/AI.h"
+#include "ICharacter.h"
+#include "AI.h"
 #include "AIPathKnowledgeMgr.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "VariableOperationNames.h"
 TAIDebugCommandMgr* TAIDebugCommandMgr::s_pInstance = 0;
-
-
 
 
 

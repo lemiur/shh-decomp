@@ -2,7 +2,7 @@
 #include "StdAssert.h"
 #include "StdMem_Track.h"
 #include <string.h>
-
+#include <exception>
 #pragma intrinsic(strcpy, strcat, strcmp, strlen, memcmp)
 
 

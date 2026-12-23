@@ -5,7 +5,7 @@
 #include "StdIDString.hpp"
 #include "StdDynArray.hpp"
 #include "StdHash.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct IObject;
 struct TArchive;

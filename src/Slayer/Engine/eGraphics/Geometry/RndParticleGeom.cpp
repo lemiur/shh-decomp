@@ -1,28 +1,28 @@
 // include: c:\slayer\pc\slayer\engine\egraphics
+#include "RenderAPI.h"
 #include "Geometry/RndImm.h"
 #include "RndParticleGeom.h"
 #include "../system/rndDeviceManager.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../material/RndMaterial_Particle.h"
-#include "../Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMathTrig.h"
 
-static TRndParticleGeom* s_pDummyParticleGeom; // GLOBAL: SHH 0x11dfe028
-struct TParticleDummyVert { TVector4 pos; TVector2 uv; TParticleDummyVert(float x, float y, float z, float w, float u, float v) : pos(x, y, z, w), uv(u, v) {} };
-static TParticleDummyVert s_dummyVerts[4] =
+struct TParticleDummyVert { TVector4 pos; float u; float v; TParticleDummyVert(float x, float y, float z, float w, float _u, float _v) : pos(x, y, z, w), u(_u), v(_v) {} };
+static TParticleDummyVert gVertices[4] =
 {
 	TParticleDummyVert(-0.5f,  0.5f,  0.5f,  0.5f, 0.0f, 0.0f),
 	TParticleDummyVert( 0.5f,  0.5f,  0.5f, -0.5f, 1.0f, 0.0f),
 	TParticleDummyVert(-0.5f, -0.5f, -0.5f,  0.5f, 0.0f, 1.0f),
 	TParticleDummyVert( 0.5f, -0.5f, -0.5f, -0.5f, 1.0f, 1.0f)
 };
-
-
-
-
-
-
+// Retail reserves these; only the dummy is used. Names: Xbox 360 debug build, except s_unknown_0x14, which it lacks.
+static struct IDirect3DVertexBuffer9* s_pVertexBuffer = 0;
+static struct IDirect3DIndexBuffer9* s_pIndexBuffer = 0;
+static struct TRndHeap* s_pHeap = 0; static struct TRndPool* s_pPosPool = 0;
+static bool s_bIndicesInitialized = false; static unsigned int s_unknown_0x14 = 0;
+static TRndParticleGeom* s_pDummyParticleGeom = 0; static struct TMutex* s_pSyncMutex = 0; // GLOBAL: SHH 0x11dfe028
 
 
 
@@ -131,10 +131,10 @@ void TRndParticleGeom::Init(unsigned int particleBudget) // FUNCTION: SHH 0x1105
 		TRndImmStream& stream = s_pDummyParticleGeom->GetStream(IMMSTREAM_VERTEX);
 		if (stream.Lock(0, -1))
 		{
-			stream.SetData(&s_dummyVerts[0]); stream.Next();
-			stream.SetData(&s_dummyVerts[1]); stream.Next();
-			stream.SetData(&s_dummyVerts[2]); stream.Next();
-			stream.SetData(&s_dummyVerts[3]); stream.Next();
+			stream.SetData(&gVertices[0]); stream.Next();
+			stream.SetData(&gVertices[1]); stream.Next();
+			stream.SetData(&gVertices[2]); stream.Next();
+			stream.SetData(&gVertices[3]); stream.Next();
 			stream.Unlock();
 		}
 	}
@@ -413,7 +413,7 @@ void TRndParticleGroup::AddToRenderList(const int renderList) // FUNCTION: SHH 0
 
 
 
-	ASSERTMSG(succeeded, "Why is this already on the list?");
+	ASSERTMSG(succeeded, "Why is this already on the list??");
 	const unsigned int bufferIndex = 0;
 	TArray<TRndParticleGeom*>& particles = m_particle[bufferIndex];
 	TRndParticleGeom* pFirst = particles.At(0);

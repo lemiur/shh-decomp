@@ -1,16 +1,17 @@
+#include "XMLHeader.h"
 #include "DodgeTable.h"
 #include "StdDynArray.hpp"
 #include "csvtable.h"
 #include "GO.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdFileName.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../GScriptCore/ScriptMoveConditions.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; } static inline bool EqualsI(const TString& a, const char* b) { return StrICmp(*a, b) == 0; }
 // GLOBAL: SHH 0x11a9fc5c
 static TDodgeTable* g_pDodgeTableList;
-
+const char* DODGETABLE_STRINGS[] = { "AttackType", "Attacker", "Weapon", "Condition", "Range", "Facing", "Priority", "CommandScript", "AIDefensePercent_0", "DodgeSequence_0", "AttackerSequence_0", "BlendSkip_0", "AIDefensePercent_1", "DodgeSequence_1", "AttackerSequence_1", "BlendSkip_1", "AIDefensePercent_2", "DodgeSequence_2", "AttackerSequence_2", "BlendSkip_2", "AIDefensePercent_3", "DodgeSequence_3", "AttackerSequence_3", "BlendSkip_3", 0 }; // GLOBAL: SHH 0x118e8230
 enum
 {
 	DODGETABLE_ATTACKTYPE = 0,
@@ -40,34 +41,33 @@ enum
 	LAST_DODGETABLE_INDEX
 };
 
-static const char* s_headers[] =
-{
-	"AttackType",
-	"Attacker",
-	"Weapon",
-	"Condition",
-	"Range",
-	"Facing",
-	"Priority",
-	"CommandScript",
-	"AIDefensePercent_0",
-	"DodgeSequence_0",
-	"AttackerSequence_0",
-	"BlendSkip_0",
-	"AIDefensePercent_1",
-	"DodgeSequence_1",
-	"AttackerSequence_1",
-	"BlendSkip_1",
-	"AIDefensePercent_2",
-	"DodgeSequence_2",
-	"AttackerSequence_2",
-	"BlendSkip_2",
-	"AIDefensePercent_3",
-	"DodgeSequence_3",
-	"AttackerSequence_3",
-	"BlendSkip_3",
-	0
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -76,9 +76,9 @@ static const char* s_headers[] =
 
 static int GetHeaderIndex(const char* name) // static: not in the PC map
 {
-	for (int i = 0; s_headers[i]; ++i)
+	for (int i = 0; DODGETABLE_STRINGS[i]; ++i)
 	{
-		if (StrICmp(s_headers[i], name) == 0)
+		if (StrICmp(DODGETABLE_STRINGS[i], name) == 0)
 		{
 			return i;
 		}
@@ -614,7 +614,7 @@ TDodgeTable* TDodgeTable::LoadTable(const TString& fullPath) // FUNCTION: SHH 0x
 			}
 			if (!entry->Process(buffer, index))
 			{
-				TGO::UIMessage(TString("Error processing dodge table command '%s' for table '%s'.", s_headers[i], *fullPath), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+				TGO::UIMessage(TString("Error processing dodge table command '%s' for table '%s'.", DODGETABLE_STRINGS[i], *fullPath), false, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 				delete pDodgeTable;
 				return 0;
 			}

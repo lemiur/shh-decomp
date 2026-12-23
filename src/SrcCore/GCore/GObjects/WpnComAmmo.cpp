@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "WpnComAmmo.h"
 #undef GetObject
 #include "GO.h"
@@ -7,14 +8,13 @@
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../../Slayer/Standard/TXMLPropertyFormatter.h"
-#include "../AIMgr.h"
+#include "TXMLPropertyFormatter.h"
+#include "AIMgr.h"
 #include "../AIStimulusMgr.h"
 #include "../AITools.h"
 #include "TargetFinder.h"
 #include "CharScriptImplement.h"
 #include "../../../Slayer/Standard/StdMathTrig.h"
-
 struct TWeaponFirePointQuestionInfo {
 	TMatrix4 m_out_firePoint;
 	TVector m_out_projectilePath;

@@ -1,36 +1,37 @@
+#include "RenderAPI.h"
 #include "RndPortalAgent.h"
 #include "RndPortal.h"
 #include "RndSector.h"
-#include "RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "../../../Standard/StdMem_Track.h"
 #include "../../../Standard/StdMathPlane.h"
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 #include "RndShadowMapAgent.h"
-#include "RndLight.hpp"
-#include "../system/RndCameraState.hpp"
-TPlane* TRndPortalHull::s_pPlaneStack; // GLOBAL: SHH 0x11e55b84
-TPlane* TRndPortalHull::s_pPlaneStackBase; // GLOBAL: SHH 0x11e55b88
-TVector* TRndPortalHull::s_pPositionStack; // GLOBAL: SHH 0x11e55b8c
-TVector* TRndPortalHull::s_pPositionStackBase; // GLOBAL: SHH 0x11e55b90
-TRndSector** TRndPortalAgent::s_pSector; // GLOBAL: SHH 0x11e55b98
-unsigned int TRndPortalAgent::s_sectorCnt; // GLOBAL: SHH 0x11e55b9c
-unsigned int TRndPortalAgent::s_validSectorCnt; // GLOBAL: SHH 0x11e55ba0
-bool TRndPortalAgent::s_sectorCacheValid; // GLOBAL: SHH 0x11e55ba4
+#include "Scene/RndLight.hpp"
+#include "System/RndCameraState.hpp"
+TPlane* TRndPortalHull::s_pPlaneStack = 0; // GLOBAL: SHH 0x11e55b84
+TPlane* TRndPortalHull::s_pPlaneStackBase = 0; // GLOBAL: SHH 0x11e55b88
+TVector* TRndPortalHull::s_pPositionStack = 0; // GLOBAL: SHH 0x11e55b8c
+TVector* TRndPortalHull::s_pPositionStackBase = 0; // GLOBAL: SHH 0x11e55b90
+unsigned int TRndPortalAgent::s_numSkyboxSectors = 0; // GLOBAL: SHH 0x11e55b94
+TRndSector** TRndPortalAgent::s_pSector = 0; // GLOBAL: SHH 0x11e55b98
+unsigned int TRndPortalAgent::s_sectorCnt = 0; // GLOBAL: SHH 0x11e55b9c
+unsigned int TRndPortalAgent::s_validSectorCnt = 0; // GLOBAL: SHH 0x11e55ba0
 #include "../../../Standard/StdTimer.h"
-#include "../Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 static const unsigned int NUM_PORTAL_PLANES = 12288, NUM_PORTAL_POSITIONS = 8192;
 static const int MAX_PORTAL_HULLS = 256; static const unsigned int RND_PORTAL_STACK_DEPTH = 8, RND_SKYBOXSECTORS_MAX = 8;
 // path: Slayer\Engine\eGraphics\scene\RndPortalAgent.cpp
 static bool s_bCacheSunlightSectors = true; // GLOBAL: SHH 0x11900fd5
-static unsigned int s_refCounter; // GLOBAL: SHH 0x11e55ba8
-static TRndSector* s_pDummyDynamicsSector; // GLOBAL: SHH 0x11e55bac
-static TRndProjectorLight* s_pSunLight; // GLOBAL: SHH 0x11e55bb0
+bool TRndPortalAgent::s_sectorCacheValid = false; // GLOBAL: SHH 0x11e55ba4
+static bool s_bSunLightIsStatic = false; // GLOBAL: SHH 0x11e55ba5
+static bool s_bDrawPortal = false;
 static struct TRndWorld* s_pWorld; // GLOBAL: SHH 0x11e55b60
-static TMatrix3 s_orientationMtx[6]; // GLOBAL: SHH 0x11e55bc0
-static TRndStructPool<TRndSceneLinkPair> s_linkPairPool; // GLOBAL: SHH 0x11e55ce0
-static TRndStructPool<TRndSceneLinkManager> s_linkMgrPool; // GLOBAL: SHH 0x11e55d00
-static TRndStructPool<TRndSceneLink> s_linkPool; // GLOBAL: SHH 0x11e55d20
-unsigned int TRndPortalAgent::s_numSkyboxSectors; // GLOBAL: SHH 0x11e55b94
+
+
+
+
+static unsigned int s_refCounter = 0; // GLOBAL: SHH 0x11e55ba8
 static const unsigned int MAX_PORTAL_SECTORS = 128, NUM_SCENE_LINKS = 8192;
 static const unsigned int NUM_SCENE_LINK_PAIRS = 512;
 static const unsigned int NUM_SCENE_LINK_MANAGERS = 512;
@@ -48,7 +49,6 @@ struct TRndPortalClone
 	TVector* m_pVertices;
 	unsigned short m_numVertices;
 	TRndPortalClone* m_pNext;
-
 	void operator=(TRndPortalClone& clone)
 	{
 		m_pPortal = clone.m_pPortal;
@@ -70,13 +70,13 @@ struct TRndPortalCachedEyeData
 	bool m_bCameraIsLight;
 };
 
-static unsigned int s_impostorableIndex; // GLOBAL: SHH 0x11e55bb4
-#include "../../../Standard/StdDynArray.hpp"
-static bool s_bSunLightIsStatic; // GLOBAL: SHH 0x11e55ba5
+static TRndSector* s_pDummyDynamicsSector = 0; // GLOBAL: SHH 0x11e55bac
+#include "StdDynArray.hpp"
+static TRndProjectorLight* s_pSunLight = 0; // GLOBAL: SHH 0x11e55bb0
 static const unsigned int MAX_MANAGEABLE_LIGHTS = 512;
 #include "rndWorld.h"
 #include <float.h>
-bool TRndPortalAgent::s_bCachePortalGeometry; // GLOBAL: SHH 0x11e55ba6
+bool TRndPortalAgent::s_debugEnabledConditionalCull = true; static unsigned int s_impostorableIndex = 0; // GLOBAL: SHH 0x11e55ba6 // GLOBAL: SHH 0x11e55bb4
 #include "../Helpers/Rnd3DPrim.h"
 #include "../../../Standard/StdStatistics.h"
 static const unsigned int SECTOR_VISIBILITY_BEHIND_NEAR_PLANE = 0x2000;
@@ -84,11 +84,11 @@ static const unsigned int PORTAL_RENDERABLE_MOTION_BLUR = 0x2000000, PORTAL_REND
 inline bool TRndRenderable::IsMotionBlurred() const { return (m_stateFlags & PORTAL_RENDERABLE_MOTION_BLUR) != 0; }
 static const unsigned int SECTOR_VISIBILITY_OBJECT_CANDIDATE = 0x100;
 static const unsigned int RND_SECTORLIST_MAXOVERLAP = 8;
-#include "../Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 TRndSector* TRndPortalAgent::s_pSkyBoxSectors[RND_SKYBOXSECTORS_MAX];
-TVector TRndPortalAgent::s_allSectorsTop;
-TVector TRndPortalAgent::s_allSectorsBottom;
-
+TVector TRndPortalAgent::s_allSectorsBottom; TVector TRndPortalAgent::s_allSectorsTop;
+static TMatrix3 s_orientationMtx[6]; // GLOBAL: SHH 0x11e55bc0
+static TRndStructPool<TRndSceneLink> s_linkPool; static TRndStructPool<TRndSceneLinkPair> s_linkPairPool; static TRndStructPool<TRndSceneLinkManager> s_linkMgrPool; // GLOBAL: SHH 0x11e55d20 // GLOBAL: SHH 0x11e55ce0 // GLOBAL: SHH 0x11e55d00
 inline void TRndSectorList::operator+=(unsigned int secId)
 {
 
@@ -713,7 +713,7 @@ void TRndPortalAgent::AssociateLightWithSectorsAndEnvironmentGeometry(TRndLight*
 			if (pLight->m_affectsSector == RND_LIGHT_AFFECTSSECTOR_AUTOMATIC)
 			{
 
-				s_bCachePortalGeometry = false;
+				s_bDrawPortal = false;
 				GatherAntiPortalsAndPortalHulls(pCameraBase, yProjection, bCameraIsSun, 1, bCameraIsSun != false);
 			}
 
@@ -1956,7 +1956,7 @@ void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPor
 				TArray<TVector> dPoint;
 				if (numPoints > 2)
 				{
-					if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS) && s_bCachePortalGeometry)
+					if (TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS) && s_bDrawPortal)
 					{
 						for (int i = 0; i < numPoints - 1; ++i)
 						{
@@ -1975,7 +1975,7 @@ void TRndPortalAgent::GatherVisiblePortalHulls(TRndPortalClone* pPortal, TRndPor
 						pAdjacentSector->m_smFlags |= SECTOR_VISIBILITY_BEHIND_NEAR_PLANE;
 
 					TRndStackPool::Pop();
-					if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS) || !s_bCachePortalGeometry)
+					if (!TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS) || !s_bDrawPortal)
 						TRndStackPool::Pop();
 
 
@@ -2139,7 +2139,7 @@ void TRndPortalAgent::FilterPortalsWithAntiPortals(TRndPortalHull& ourEyeHull, c
 							ASSERTMSG(m_antiHullIndex < MAX_PORTAL_HULLS, "Out of anti-portal stack... make it bigger\n");
 							pAntiPortal->m_flags |= ANTIPORTAL_TEMPORARY_FLAG;
 							if (ConstructAntiPortalHull(eyeData.m_camPos, cosTheta, pVertices, numVertices, hull, lod < 3, pAntiPortal->m_pName)
-								&& s_bCachePortalGeometry && TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS))
+								&& s_bDrawPortal && TRndDisplayManager::DebugRenderModeEnabled(RND_DEBUGMODE_PORTALS))
 							{
 								TRndDebug::DrawPortal(pAntiPortal, TRGBA(1.0f, 1.0f, 0.0f, 0.0f));
 							}
@@ -2278,10 +2278,10 @@ void TRndPortalAgent::CreateMeshVolume(TRndCameraBase* pCamera, const TBoundBox&
 	testBox[5] = viewMatrix * TVector(maxX, minY, maxZ);
 	testBox[6] = viewMatrix * TVector(maxX, maxY, minZ);
 	testBox[7] = viewMatrix * TVector(maxX, maxY, maxZ);
-	static const float positiveBoundsLimit = 10000000.0f;
-	static const float negativeBoundsLimit = -10000000.0f;
-	float left = positiveBoundsLimit, minViewY = positiveBoundsLimit, nearClip = positiveBoundsLimit;
-	float right = negativeBoundsLimit, maxViewY = negativeBoundsLimit;
+#define BOUNDS_LIMIT 10000000.0f // name not recorded
+
+	float left = BOUNDS_LIMIT, minViewY = BOUNDS_LIMIT, nearClip = BOUNDS_LIMIT;
+	float right = -BOUNDS_LIMIT, maxViewY = -BOUNDS_LIMIT;
 	for (int i = 0; i < 8; ++i)
 	{
 		if (testBox[i].x < left)
@@ -3925,7 +3925,7 @@ void TRndPortalAgent::Execute() // FUNCTION: SHH 0x1111af30
 
 		if (bLookThroughPortals)
 		{
-			s_bCachePortalGeometry = !bIsLight;
+			s_bDrawPortal = !bIsLight;
 			GatherAntiPortalsAndPortalHulls(pCamera, projMtxY, bCameraIsSun, sectorVisiblityFlags, bIgnoreAllPortals ? 1 : portallingFlags);
 		}
 

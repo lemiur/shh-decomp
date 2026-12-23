@@ -1,6 +1,7 @@
+#include "RenderAPI.h"
 #include "SHV_SHELL_OnScreenText.h"
 #include "../../SrcCore/GCore/UIControllers.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "SHV_SHELL_GameScript.h"
 #include "StdDynArray.hpp"
 #include "SHV_DialogueTreeSystem.h"
@@ -22,7 +23,6 @@
 #include "SHV_WpncomSHVInfo.h"
 #include "CommandManager.h"
 #undef GetObject
-
 
 
 

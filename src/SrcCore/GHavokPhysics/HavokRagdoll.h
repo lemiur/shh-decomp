@@ -1,7 +1,7 @@
 #ifndef HAVOKRAGDOLL_H
 #define HAVOKRAGDOLL_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 template <class T> class hkLocalBuffer;
 class hkQsTransform;

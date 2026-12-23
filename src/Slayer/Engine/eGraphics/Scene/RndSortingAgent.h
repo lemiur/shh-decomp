@@ -2,7 +2,7 @@
 #define RNDSORTINGAGENT_H
 
 #include "RndAgent.h"
-#include "RndScene.h"
+#include "Scene/RndScene.h"
 #include "../VisualHints/RndVisualHint_AddLight.h"
 
 struct TRndMaterial;

@@ -1,3 +1,5 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "ScriptFunc_Mesh.h"
 #include "StdDynArray.hpp"
 #include "IInteractiveMesh.h"
@@ -5,7 +7,7 @@
 #include "TMeshInfo.h"
 struct IDynamicMesh;
 #include "../../GMesh/GMAnimMeshAHO.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 #include "GCharGrappling.h"
 #include "CharScriptImplement.h"
 #undef GetObject
@@ -14,8 +16,6 @@ struct IDynamicMesh;
 static const int SCRIPT_INTERP_ALPHA = 0;
 static const int SCRIPT_INTERP_DIFFUSE = 1;
 #include "IDynamicMesh.h"
-
-
 
 
 

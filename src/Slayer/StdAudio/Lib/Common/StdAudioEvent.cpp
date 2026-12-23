@@ -1,7 +1,9 @@
+#include "Slayer\Standard\TXMLPropertyFormatter.h"
 #include "../../StdAudioEvent.h"
-#include "../../../Standard/TXMLPropertyFormatter.hpp"
+#include "TXMLPropertyFormatter.hpp"
 #include "../../StdAudioFilter.h"
-// include: c:\slayer\PC\Slayer\Standard
+#include "XMLHeader.h"
+// include: c:\slayer\PC
 namespace StdAudio
 {
 // GLOBAL: SHH 0x118f3640
@@ -12,8 +14,6 @@ const char* g_EventTypeMap[] = {
 	"SA_EVENT_DESERIALIZE", "SA_EVENT_ERROR", 0
 };
 }
-
-
 
 
 

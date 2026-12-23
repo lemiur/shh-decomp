@@ -13,7 +13,7 @@
 #include "StdMem_Track.h"
 #include "StdDynArray.h"
 #include "StdDynArray.hpp"
-
+#include <exception>
 // The names of these constants are not recorded; they are invented. A string shorter than the stack buffer is
 // edited there; a longer one in a heap buffer.
 #define STRING_TEMP_SIZE 256

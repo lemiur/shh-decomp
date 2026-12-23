@@ -2,7 +2,7 @@
 #include "TPoseSelector.h"
 #include "../../Standard/StdMathTrig.h"
 #include "../../Standard/StdAssert.h"
-
+#include <exception>
 TPoseSelector::TPoseSelector() : m_fFPSConversion(1.0f) // FUNCTION: SHH 0x10fd2f30
 {
 	SetPoseCounts_2Axis(2, 2);

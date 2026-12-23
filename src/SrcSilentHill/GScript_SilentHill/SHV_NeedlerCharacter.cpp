@@ -5,7 +5,7 @@
 #include "SHV_NeedlerState_Fall.h"
 #include "SHV_NeedlerState_OnElevator.h"
 #include "SHV_NightmareState_Death.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 // FUNCTION: SHH 0x109f9130 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Needler@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 static scripting::TScriptCharacterDefImpl<char_script_Needler> tmp_cs_Needler_("Needler"); bool char_script_Needler::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Needler) // FUNCTION: SHH 0x109f4580 // FUNCTION: SHH 0x109f4600
 	m_classInfo->m_attackTable.Add("a_Needler");
@@ -189,7 +189,7 @@ void char_script_Needler::InitScript() // FUNCTION: SHH 0x109f4e10
 }
 void char_script_Needler::InitInLevel() // FUNCTION: SHH 0x109f57b0
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Needler); }
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 void char_script_Needler::StartFX() // FUNCTION: SHH 0x109f57d0
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Needler); }
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"

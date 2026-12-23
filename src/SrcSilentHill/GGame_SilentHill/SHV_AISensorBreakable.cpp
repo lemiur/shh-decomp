@@ -7,7 +7,7 @@
 #include "../../SrcCore/GCore/AIAttributes.h"
 #include "../../SrcCore/GCore/AITools.h"
 #include <math.h>
-
+#include "SHV_CharClassNames.h"
 
 
 

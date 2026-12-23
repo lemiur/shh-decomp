@@ -35,7 +35,7 @@
 static unsigned long s_mainThreadID;
 
 // GLOBAL: SHH 0x119f78a8
-static TStatisticsManager s_statistics[2];
+static TStatisticsManager s_instance[2];
 
 
 
@@ -72,19 +72,19 @@ void TStatisticsManager::SetupCategory(EStatCategory category, const char* pDesc
 		for (int j = 0; j < ESTATCATEGORY_COUNT; ++j)
 		{
 			// RULE-EXCEPTION: R36, retail tests the name buffer's address before assigning the default.
-			if (!s_statistics[i].m_dCategoryName[j])
-				StrCpy(s_statistics[i].m_dCategoryName[j], "<Undefined>");
+			if (!s_instance[i].m_dCategoryName[j])
+				StrCpy(s_instance[i].m_dCategoryName[j], "<Undefined>");
 		}
 
 
-		s_statistics[i].m_dCategoryReset[category] = resetManually;
-		StrCpy(s_statistics[i].m_dCategoryName[category], pDescription);
+		s_instance[i].m_dCategoryReset[category] = resetManually;
+		StrCpy(s_instance[i].m_dCategoryName[category], pDescription);
 	}
 
 }
 void TStatisticsManager::ResetStandard() // FUNCTION: SHH 0x10099fd0
 {
-	TStatisticsManager& statInstance = s_statistics[GetStatisticsIndex()];
+	TStatisticsManager& statInstance = s_instance[GetStatisticsIndex()];
 
 	for (int i = 0; i < ESTATCATEGORY_COUNT; ++i)
 	{
@@ -99,7 +99,7 @@ void TStatisticsManager::ResetStandard() // FUNCTION: SHH 0x10099fd0
 }
 void TStatisticsManager::ResetCategory(EStatCategory category) // FUNCTION: SHH 0x1009a050
 {
-	TStatisticsManager& statInstance = s_statistics[GetStatisticsIndex()];
+	TStatisticsManager& statInstance = s_instance[GetStatisticsIndex()];
 
 	for (TStatisticsNode* pNode = statInstance.m_dList[category]; pNode; pNode = pNode->pNext)
 
@@ -114,7 +114,7 @@ TStatisticsManager::TStatisticsNode* TStatisticsManager::Increment(TStatisticsMa
 		pStatNode->value += addValue;
 		return pStatNode;
 	}
-	TStatisticsManager& statInstance = s_statistics[GetStatisticsIndex()];
+	TStatisticsManager& statInstance = s_instance[GetStatisticsIndex()];
 	TStatisticsNode* pPrev = 0;
 	for (TStatisticsNode* pScan = statInstance.m_dList[category]; pScan; pScan = pScan->pNext)
 	{
@@ -156,7 +156,7 @@ void TStatisticsManager::MergeRenderThreadStatistics() // FUNCTION: SHH 0x1009a2
 	for (int i = 0; i < ESTATCATEGORY_COUNT; ++i)
 	{
 
-		TStatisticsNode* pNode = s_statistics[0].m_dList[i];
+		TStatisticsNode* pNode = s_instance[0].m_dList[i];
 
 		while (pNode)
 		{
@@ -172,13 +172,13 @@ void TStatisticsManager::MergeRenderThreadStatistics() // FUNCTION: SHH 0x1009a2
 
 const TStatisticsManager::TStatisticsNode* TStatisticsManager::Query(EStatCategory category) // FUNCTION: SHH 0x1009a2b0
 {
-	TStatisticsManager& statInstance = s_statistics[GetStatisticsIndex()];
+	TStatisticsManager& statInstance = s_instance[GetStatisticsIndex()];
 
 	return statInstance.m_dList[category];
 }
 TStatisticsManager* TStatisticsManager::Instance() // FUNCTION: SHH 0x1009a2f0
 {
-	TStatisticsManager& statInstance = s_statistics[GetStatisticsIndex()];
+	TStatisticsManager& statInstance = s_instance[GetStatisticsIndex()];
 
 	return &statInstance;
 }

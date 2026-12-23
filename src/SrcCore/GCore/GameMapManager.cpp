@@ -1,3 +1,7 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
+#include "AIDebugStateNames.h"
 #include "GameMapManager.h"
 #include "StdDynArray.hpp"
 #include "IObject.h"
@@ -5,7 +9,6 @@
 #include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "ILevelProperties.h"
-#include "StdFileName.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 // include: c:\slayer\PC
 #include "Slayer\standard\TXMLPropertyFormatter.h"
@@ -14,9 +17,7 @@
 #include <limits.h>
 #include "../GMesh/GMMeshSpec.h"
 #include "IFXHandleManager.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
 #include "IBreakable.h"
-#include "StdRTTI.h"
 #include "gameexec.h"
 #include "Manager_Object.h"
 #include "TGCoreInterface.h"
@@ -30,18 +31,17 @@ static inline TResourceManager* IRes() { return IStandard->base.pIF->pRes; }
 #include "GameLoadLog.h"
 #include "DialogueEngine.h"
 #include "TWeaponManager.h"
-#include "GOPhysics.h"
+#include "SrcCore\GCore\GOPhysics.h"
 #include "Footsteps.h"
 #include "../../Slayer/Engine/eGraphics/Components/rndWeatherMgr.h"
-#include "StdTimer.h"
 #include "ICharacter.h"
 #include "ICameraControl.h"
 #include "GObjects/ICharacterProfile.h"
-static const TStdFileHandle** s_ppReportFileHandle = NULL;
+static const TStdFileHandle** s_pFileOut = NULL;
 static void ReportMemoryCallback(const char* pText, bool, bool) // FUNCTION: SHH 0x101ed910 static ReportMemoryCallback
 {
-	if (s_ppReportFileHandle)
-		StdFile::Serialize(*s_ppReportFileHandle, StrLen(pText), (void*)pText);
+	if (s_pFileOut)
+		StdFile::Serialize(*s_pFileOut, StrLen(pText), (void*)pText);
 	else
 		IStandard->base.pLog(pText);
 }
@@ -93,7 +93,7 @@ void MainReportMemory(const char* pFilename) // FUNCTION: SHH 0x101ed650
 {
 	if (!pFilename)
 	{
-		s_ppReportFileHandle = NULL;
+		s_pFileOut = NULL;
 		TConsoleDebugDisplayMemory::Report(ReportMemoryCallback, -1);
 		return;
 	}
@@ -126,7 +126,7 @@ void MainReportMemory(const char* pFilename) // FUNCTION: SHH 0x101ed650
 		TConsoleDebugDisplayMemory::Report(ReportMemoryCallback, -1);
 		StdFile::Close(fileHandle);
 	}
-	s_ppReportFileHandle = &fileHandle;
+	s_pFileOut = &fileHandle;
 }
 
 void MainSummarizeMemory(const char* pFilename) // FUNCTION: SHH 0x101ed960
@@ -147,7 +147,7 @@ void MainSummarizeMemory(const char* pFilename) // FUNCTION: SHH 0x101ed960
 			return;
 		create = true;
 	}
-	s_ppReportFileHandle = &fileHandle;
+	s_pFileOut = &fileHandle;
 	float pBudget[11];
 	TGCoreInterface::GetGCoreInterface()->QueryMemoryBudgets(pBudget, false, false);
 	pBudget[0] = IStandard->base.pIF->pStaticParams->streamingGlobalBudget;
@@ -1831,7 +1831,7 @@ void TGameMapManager::PreCacheGlobalSpecialCases() // FUNCTION: SHH 0x101f3150
 }
 // FUNCTION: SHH 0x101f36f0 static ValidateName
 #include "ISectorInfo.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "IStreamGroup.h"
 #include "IStreamBucket.h"
 

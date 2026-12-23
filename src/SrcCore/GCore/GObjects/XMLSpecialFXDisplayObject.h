@@ -17,7 +17,7 @@
 #include "xmlspecialfx_cinemafilterdepthoffieldfx.hpp"
 #include "xmlspecialfx_motionblur.hpp"
 #include "xmlspecialfx_heathazefx.hpp"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 
 template <class TRndVFXType, class TFXType, bool PostPass>
 struct TXML_SFX_SharedRNDVFX_DisplayObj : public DisplayObjectBase<TFXType>

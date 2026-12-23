@@ -1,11 +1,11 @@
-#include "RndSTImageBase.h"
+#include "RenderAPI.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdString.h"
 #include <d3d9.h>
 #include "RndDynamicTexture.h"
 #include <stdio.h>
 #include "../../../Standard/StdMem_Track.h"
-#include "../../../Standard/StdFile.h"
+#include "StdFile.h"
 #include "../../../Standard/StdMem_Helper.h"
 #include "../system/RndDirectory.h"
 TRndTexture::TRndTexture() // FUNCTION: SHH 0x110686b0
@@ -50,7 +50,7 @@ TRndTexture::~TRndTexture() // FUNCTION: SHH 0x110687b0
 	}
 }
 #include "../../../StdGlobal/EGInterface.h"
-
+#include "StdFileError.h"
 void* TRndTexture::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x11068830
 {
 	bool bUsePool = false;
@@ -284,7 +284,7 @@ bool TRndTexture::LoadFromFilename(const char* filename) // FUNCTION: SHH 0x1106
 		StrCpy(texture_name, *returnedPath);
 		const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, texture_name, false);
 
-		ASSERTMSG(StdFile::GetError(fileHandle) == 0, TString("Couldnt open texture file %s", texture_name));
+		ASSERTMSG(StdFile::GetError(fileHandle) == STDFILE_SUCCESS, TString("Couldnt open texture file %s", texture_name));
 		TArchiveReadFile tArchive(fileHandle, false);
 		bSuccess = LoadFromArchive(tArchive);
 		StdFile::Close(fileHandle);

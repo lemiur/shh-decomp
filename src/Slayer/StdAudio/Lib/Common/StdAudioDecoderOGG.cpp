@@ -1,6 +1,6 @@
 #include "../../StdAudioCoder.h"
 #include "../../StdAudioEvent.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioPlug.h"
 #include "StdAudioDebug.h"
 #include "StdAudioMemory.h"
@@ -10,7 +10,7 @@
 #include "../../../Standard/StdMem_Track.h"
 #include <stdio.h>
 #include <string.h>
-#include "../../StdAudioContext.h"
+#include "StdAudioContext.h"
 #include "StdAudioSpeaker.h"
 #include "../../StdAudioPlayer.h"
 #include "../../StdAudioFilter.h"
@@ -32,12 +32,12 @@ float s_fDelayNewDecodeHunger = 84.0f;
 namespace
 {
 // GLOBAL: SHH 0x11b7c128
-volatile unsigned int s_nOggPoolsAllocated; // volatile: the Xbox 360 PDB records this qualifier
+static volatile unsigned int s_nOggPoolsAllocated; // volatile: the Xbox 360 PDB records this qualifier
 // GLOBAL: SHH 0x11b7c12c
-TTrivialMemoryPool* s_pFreePools;
+static TTrivialMemoryPool* s_pFreePools = 0;
 // GLOBAL: SHH 0x11b7c138
-const double SA_DECODER_TO_DAC_LATENCY = 0.21f; double s_fDecoderToDACLatency = SA_DECODER_TO_DAC_LATENCY;
-const double s_UnknownTime = -1.0;
+const double SA_DECODER_TO_DAC_LATENCY = 0.21f; static double s_fDecoderToDACLatency = SA_DECODER_TO_DAC_LATENCY;
+
 }
 unsigned int StdAudio::StdAudioDecoderOGGCallbackRead(void* ptr, unsigned int size, unsigned int count, void* stream) // FUNCTION: SHH 0x10c32970 // MATCH-PENDING: R17, two code-free statements (lines 98-99) at X360 _d lines 90-99 (no code there; owner ruling 2026-12-11)
 {
@@ -196,7 +196,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Reset() // FUNCTION: SHH 0x10c3
 {
 	m_bIsOpening = true;
 	m_pbCurrentInput = 0;
-	m_tOffset = s_UnknownTime;
+	m_tOffset = SA_TIME_UNKNOWN;
 	ReleaseMemoryPool();
 	m_bZombie.Set(false);
 	return StdAudioProcess::Reset();
@@ -944,7 +944,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioDecoderOGG::Detach() // FUNCTION: SHH 0x10c
 {
 	m_pbInput = 0;
 	m_pfOutput = 0;
-	m_tLength = s_UnknownTime;
+	m_tLength = SA_TIME_UNKNOWN;
 	Reset();
 	return StdAudioDecoder::Detach();
 

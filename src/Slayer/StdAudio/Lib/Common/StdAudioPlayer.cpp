@@ -1,11 +1,11 @@
-#include "Slayer/Standard/TXMLPropertyFormatter.h"
+#include "Slayer\Standard\TXMLPropertyFormatter.h"
 #include <TXMLPropertyFormatter.hpp>
 #include "../../StdAudioPlayer.h"
-#include "../../StdAudioContext.h"
+#include "StdAudioContext.h"
 #include "../../StdAudioCoder.h"
 #include "../../StdAudioEvent.h"
 #include "../../StdAudioPlug.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "StdAudioDebug.h"
 #include "StdAudioLockAuto.h"
 #include "../../../Standard/StdMemory.h"
@@ -21,9 +21,9 @@ struct StdAudioConfigPlayerParams {
 };
 }
 namespace {
-const double UNKNOWN_TIME = -1.0;
+
 // GLOBAL: SHH 0x11b7c980
-int s_Players;
+static int s_Players;
 }
 #include "../../StdAudioFilter.h"
 StdAudioPlayer::StdAudioPlayer() // FUNCTION: SHH 0x10c4dd70
@@ -687,7 +687,7 @@ StdAudioString StdAudioPlayer::GetFileName() // FUNCTION: SHH 0x10c4f530
 double StdAudioPlayer::GetOffset() // FUNCTION: SHH 0x10c4f570
 {
 	if (!m_pDecoder)
-		return UNKNOWN_TIME;
+		return SA_TIME_UNKNOWN;
 	return m_pDecoder->GetOffset();
 }
 
@@ -695,7 +695,7 @@ double StdAudioPlayer::GetOffset() // FUNCTION: SHH 0x10c4f570
 double StdAudioPlayer::GetLength() // FUNCTION: SHH 0x10c4f5b0
 {
 	if (!m_pDecoder)
-		return UNKNOWN_TIME;
+		return SA_TIME_UNKNOWN;
 	return m_pDecoder->m_tLength;
 }
 

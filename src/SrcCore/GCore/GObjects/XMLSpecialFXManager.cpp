@@ -1,26 +1,26 @@
+// include: c:\slayer\PC
+#include "Slayer\standard\TXMLPropertyFormatter.h"
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "XMLSpecialFXObjects.h"
+
 #include <RndCamera.hpp>
-#include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "XMLSpecialFXManager.h"
 #include <XMLSpecialFXStateManager.hpp>
 #include "InstanceManager.h"
 #include "XMLDataLoader.hpp"
-#include "StdMemory.h"
-#include "StdFileName.h"
-#include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
-#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-static const char* s_effectNames[XML_SFX_COUNT] = {
-	"SFX_DepthOfField", "SFX_Fog", "SFX_WeatherTextures", "SFX_WeatherRain", "SFX_WeatherSnow",
-	"SFX_WeatherFog", "SFX_WeatherParticleFog", "SFX_CinemaFilterTint", "SFX_CinemaFilterBrightness", "SFX_CinemaFilterToneMap",
-	"SFX_CinemaFilterBloom", "SFX_CinemaFilterGrain", "SFX_CinemaFilterDepthOfField", "SFX_MotionBlur", "SFX_HeatHaze"
-};
+
+
+
+
+
 INSTANCE_IMPLEMENT(TXMLSpecialFXManager, IObject) // FUNCTION: SHH 0x10818060 // FUNCTION: SHH 0x10818070 // FUNCTION: SHH 0x10818080 // FUNCTION: SHH 0x10818090 // FUNCTION: SHH 0x108180a0
 // include: c:\slayer\pc\slayer\engine\egraphics\scene
 XMLSpecialFXType GetEffectEnumeration(const char* pEffectTypeName) // FUNCTION: SHH 0x108180e0
 {
 
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
-		if (StrICmp(pEffectTypeName, s_effectNames[i]) == 0)
+		if (StrICmp(pEffectTypeName, XMLSpecialFXStrings[i]) == 0)
 			return static_cast<XMLSpecialFXType>(i);
 
 	return XML_SFX_NONE;
@@ -559,7 +559,7 @@ const char* TXMLSpecialFXManager::GetEffectGroupNameByType(int type) // FUNCTION
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		if (i == type)
-			return s_effectNames[i];
+			return XMLSpecialFXStrings[i];
 	return 0;
 }
 

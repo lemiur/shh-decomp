@@ -1,4 +1,8 @@
 // include: c:\slayer\pc\srccore\gcore
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
 #include "SHV_TGSilentHillInterface.h"
 #include "SHV_AIDatabaseSHV.h"
 #include "StdDynArray.hpp"
@@ -15,7 +19,7 @@
 #include "SHV_SilentHillConsoleCommands.h"
 #include "../../Slayer/Engine/eShellManager/gamemanager.h"
 #include "../../SrcCore/GCore/gameexec.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../GScript_SilentHill/SHV_SequenceCategories.h"
 #include "../../SrcCore/GScriptCore/ScriptBind.h"
 #include "SHV_IType.h"
@@ -47,23 +51,19 @@ void GameManager_CreateSilentHill(float& elapse, unsigned int& flags);
 void* SlayEdScene_Serialize(TArchive& archive, int resourceType, const TFileName& name, void* data);
 // GLOBAL: SHH 0x11debd84
 TGSilentHillInterface g_GSilentHillInterface;
-
+unsigned int s_nBytesInUse; // GLOBAL: SHH 0x11debd80
 // GLOBAL: SHH 0x118f9db8
 const char* g_envAttackNames[8] =
 {
 	"None", "default", "Steam", "Fire", "Electrical", "Acid", "Explosion", 0
 };
-
 static const char* sg_ScriptBindTypeNames[] = { "Level", "Character", "IMS", "Weapon" };
 
-// GLOBAL: SHH 0x118f9cf0
-static const char* s_shvCharClassNames[] =
-{
-	"Default", "Alex", "Elle", "Sheriff", "Doctor", "Curtis", "Joshua", "Adam",
-	"Mayor", "Judge", "Lillian", "Order", "Feral", "AxeHead", "Lurker", "Swarm",
-	"Smog", "Needler", "Nurse", "Siam", "PyramidHead", "Sepulcher", "Meatsack",
-	"BloodBoss", "Asphyxia", "Amnion", 0
-};
+
+
+
+
+
 
 
 
@@ -1013,7 +1013,7 @@ const float* TGSilentHillInterface::QueryMemoryBudgets(bool forcePS2, bool force
 
 const float* TGSilentHillInterface::S_GetEp3Budgets(bool, bool) // FUNCTION: SHH 0x10dea100
 {
-	static const float s_Budgets[] = { 133, 30, 25, 3, 5, 15, 20, 15, 0, 0, 0 };
+	static float s_Budgets[13] = { 133, 30, 25, 3, 5, 15, 20, 15, 0, 0, 0 };
 	return s_Budgets;
 }
 

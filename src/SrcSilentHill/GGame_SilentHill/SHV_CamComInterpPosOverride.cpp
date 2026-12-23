@@ -6,10 +6,10 @@
 #include <limits.h>
 #include "GO.h"
 #include "ICameraControl.h"
-
-
-
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 
 
 

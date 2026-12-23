@@ -1,5 +1,5 @@
-#include "Slayer/Standard/TXMLPropertyFormatter.h"
-#include "../../StdAudioContext.h"
+#include "Slayer\Standard\TXMLPropertyFormatter.h"
+#include "StdAudioContext.h"
 #include "../../StdAudioEvent.h"
 #include "XMLDataLoader.hpp"
 #include "StdAudioDebug.h"

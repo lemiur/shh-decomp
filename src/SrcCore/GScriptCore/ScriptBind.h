@@ -1,6 +1,6 @@
 #ifndef SCRIPTBIND_H
 #define SCRIPTBIND_H
-
+#include "XMLHeader.h"
 #include "StdIDString.hpp"
 #include "StdDynArray.h"
 #include "StdString.h"

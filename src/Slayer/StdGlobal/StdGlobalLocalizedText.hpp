@@ -3,7 +3,7 @@
 
 namespace localization
 {
-	extern const unsigned short g_EmptyUnicodeString[1];
+
 
 	inline TText::TText() : m_Value(0), m_ValuePersistent(0)
 	{

@@ -3,12 +3,12 @@
 #include "StdMathBound.h"
 #include "StdMathPlane.h"
 #include "StdMathTransform.h"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 
 
 namespace ChunkSystem
 {
-	static const TVector REST_NORMALS[TRestPhysics::REST_Count] =
+	static const TVector REST_SIDE_NORMALS[TRestPhysics::REST_Count] =
 	{
 		TVector(1.0f, 0.0f, 0.0f),
 		TVector(-1.0f, 0.0f, 0.0f),
@@ -83,7 +83,7 @@ void ChunkSystem::TRestPhysics::CalcRestOrientation(const TMatrix4& world, const
 	FindRestOrientationSide(world, localBound);
 
 	TVector result;
-	Matrix3Transform(&result, world.Get_Matrix3(), &(-REST_NORMALS[m_restOrientation]));
+	Matrix3Transform(&result, world.Get_Matrix3(), &(-REST_SIDE_NORMALS[m_restOrientation]));
 	TVector normal(result);
 
 	TRotation rotation;

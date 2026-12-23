@@ -1,10 +1,10 @@
 
 #include "../../StdAudioEffect.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "StdAudioProperty.h"
 #include "../../StdAudioMath.h"
 #include "../../StdAudioFilter.h"
-#include "../../StdAudioContext.h"
+#include "StdAudioContext.h"
 #include "../../StdAudioPlug.h"
 #include <TXMLPropertyFormatter.hpp>
 namespace

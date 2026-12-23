@@ -1,6 +1,6 @@
 #ifndef STDFILEHANDLE_H
 #define STDFILEHANDLE_H
-
+#include <exception>
 #include "StdDynArray.h"
 
 #include "compression/Compression.h"

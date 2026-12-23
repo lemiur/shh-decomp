@@ -1,8 +1,9 @@
+#include "Slayer\standard\StdHashString.h"
+#include "RenderAPI.h"
 #include "console.h"
 #include "consolecommands.h"
 #include "consolevariables.h"
 #include "../../../../SrcCore/GCore/AIDebugCommands.h"
-#include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../../../Standard/StdTimer.h"
 #include "../../ENet/networkimplement.h"
@@ -17,16 +18,15 @@ inline void TConsoleInterface::OnMapUnload() // FUNCTION: SHH 0x10f59570
 
 // GLOBAL: SHH 0x11df4d64
 TConsoleInterface* g_lpConsole;
-// include: c:\slayer\PC\Slayer\standard
+// include: c:\slayer\PC
 #include <stdio.h>
-
 #include "../gamemanager.h"
 #include "../gameconstants.h"
 #include "../../../Standard/StdTextReader.h"
 #include "../../../StdGlobal/StdGlobalParams.h"
 #include "../../../Standard/StdFile.h"
 #include "../../../StdOS/PC/pcStdFile.h"
-#include "../input/input.h"
+#include "input.h"
 #include "consoleascii.h"
 #include <dinput.h>
 
@@ -794,7 +794,7 @@ void TConsoleBase::ReloadVariables() // FUNCTION: SHH 0x10f4e9e0
 
 
 // GLOBAL: SHH 0x11df4d68
-static bool done;
+static bool done = false;
 
 void FileCallback() // FUNCTION: SHH 0x10f4e9f0
 {

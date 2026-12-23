@@ -1,6 +1,6 @@
+#include "RenderAPI.h"
 #include "../SrcCore/GCore/MouseCursor.h"
 #include "InstanceManager.h"
-#include "../Slayer/Engine/eGraphics/system/RndDeviceManager.h"
 #include "StdSimple.h"
 #include "StdMathInclude.h"
 #include "../SrcCore/GCore/GObjects/GO.h"

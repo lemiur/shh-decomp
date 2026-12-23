@@ -1,11 +1,11 @@
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_CamComFlashlight.h"
 #include "StdDynArray.hpp"
-#include "TXMLPropertyFormatter.hpp"
-#include "InstanceManager.h"
-
-#include <limits.h>
 #include "GO.h"
-#include "ICharacter.h"
+
 #include "../GScript_SilentHill/SHV_AlexCharacter.h"
 #include "SHV_IAlex.h"
 #include "IPoint.h"

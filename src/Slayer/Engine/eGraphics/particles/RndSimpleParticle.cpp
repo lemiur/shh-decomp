@@ -1,14 +1,14 @@
 // RndSimpleParticle.cpp -- particle systems and material lists
-
+#include "RenderAPI.h"
 #include "RndSimpleParticle.h"
 #include "StdMem_Track.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "../VisualHints/RndVisualHint_Texture.h"
-#include "../Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 // GLOBAL: SHH 0x11dfc838
 TSimpleParticleMaterial* TSimpleParticleSystem::s_pMaterialList;
 // GLOBAL: SHH 0x11dfc83c
-TSimpleParticleSystem* TSimpleParticleSystem::s_pSystems;
+TSimpleParticleSystem* TSimpleParticleSystem::s_pSystems = 0;
 
 
 

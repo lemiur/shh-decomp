@@ -1,7 +1,9 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "StdDynArray.hpp"
 #include "SHV_MapSystem.h"
 #include "../../SrcCore/GCore/UIControllers.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 struct TRTTI;
 #include "../../SrcCore/GCore/UIScreenItems.h"
 #include "SHV_SHELL_Map.h"
@@ -18,9 +20,8 @@ struct TRTTI;
 #include "SHV_IInvestigation.h"
 #include "IInteractiveMesh.h"
 #include "ICharacter.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
-
 namespace
 {
 	const unsigned char COMMAND_USE = 9;
@@ -35,9 +36,8 @@ namespace
 	const unsigned char COMMAND_RIGHT_THUMBSTICK_BUTTON = 68;
 	const unsigned char COMMAND_MOUSE_LEFT_CLICK = 79;
 }
-
 // GLOBAL: SHH 0x118f9150
-static float s_mouseScrollScale = 25.0f; // PC-only: scales mouse panning of the zoomed map
+
 
 _UI::TUIMapScript::TUIMapScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d99530
 	: TUISilentHillScript(pMasterScript), m_pCurrentMapScreenItem(0), m_bZoomedIn(false), m_bActive(false), m_bRenderedLastFrame(false)
@@ -180,7 +180,7 @@ void _UI::TUIMapScript::Tick(float elapsed) // FUNCTION: SHH 0x10d996e0
 		float controlY = TGO::GetControl(COMMAND_CAMERA_Y, inputStream);
 		if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 		{
-			deltaX = elapsed * 1000.0f * controlX * s_mouseScrollScale;
+			static float s_mouseScrollScale = 25.0f; deltaX = elapsed * 1000.0f * controlX * s_mouseScrollScale; // PC-only: scales mouse panning of the zoomed map
 			deltaY = elapsed * 1200.0f * controlY * s_mouseScrollScale;
 		}
 		else

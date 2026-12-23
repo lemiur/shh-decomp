@@ -1,9 +1,9 @@
+#include "RenderAPI.h"
 #include "RndTextureProcedure_Damage.h"
 #include "RndDynamicTextureManager.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../../Standard/StdMem_Track.h"
-#include "../../../Standard/TXMLPropertyFormatter.hpp"
-
+#include "TXMLPropertyFormatter.hpp"
 
 
 

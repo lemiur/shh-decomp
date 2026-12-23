@@ -1,6 +1,6 @@
 // include: c:\slayer\pc\slayer\engine\egraphics
+#include "RenderAPI.h"
 #include "RndVisualHint_Debug.h"
-#include "../Geometry/RndRenderable.h"
 #include "RndVisualHint_Texture.h"
 #include "Scene/rndLight.h"
 #include "RndVisualHint_AddLight.h"
@@ -28,8 +28,8 @@ void TRndVisualHintManager::Clean() // FUNCTION: SHH 0x11159fb0
 
 	s_pTempLink[RndThreadBufferIndex()] = 0;
 }
-TRndVisualHintManagerLink* TRndVisualHintManager::s_pTempLink[2];
-unsigned int TRndVisualHintManager::s_bIsValid[2];
+TRndVisualHintManagerLink* TRndVisualHintManager::s_pTempLink[1];
+unsigned int TRndVisualHintManager::s_bIsValid[1];
 void TRndVisualHintManager::BeginFrame() // FUNCTION: SHH 0x11159ff0
 {
 	++s_bIsValid[RndThreadBufferIndex()];

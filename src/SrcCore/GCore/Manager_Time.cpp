@@ -2,7 +2,7 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdSimple.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "StdDynArray.hpp"
 #include "StdTime.h"
 #include "StdTimer.h"
@@ -12,7 +12,7 @@
 #include "gameexec.h"
 #include "Manager_Object.h"
 #include "../../Slayer/StdGlobal/EGlobalConsoleInterface.h"
-#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include "input.h"
 #include <dinput.h>
 #include "GObjects/ILevelProperties.h"
 

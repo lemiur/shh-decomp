@@ -1,6 +1,6 @@
 #ifndef SCRIPTSEQUENCEEDITOR_H
 #define SCRIPTSEQUENCEEDITOR_H
-
+#include "XMLHeader.h"
 #include "StdString.h"
 #include "StdMathVector.h"
 #include "InteractiveConsoleDebugDisplay.h"

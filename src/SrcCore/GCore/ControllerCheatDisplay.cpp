@@ -1,3 +1,4 @@
+#include "CameraPriorityNames.h"
 #include "ControllerCheatDisplay.h"
 #include "StdDynArray.hpp"
 #include "gameexec.h"
@@ -16,8 +17,7 @@ TControllerCheatDisplay* TControllerCheatDisplay::ms_pInstance;
 #include "../../Slayer/Engine/eShellManager/console/consolewindows.h"
 #include "ICameraControl.h"
 #include "StdMathTrig.h"
-static char* g_cameraDebugModes[4] = { "Camera Debug Mode Normal", "Camera Debug Mode SlayEd", "Camera Debug Mode Object Camera", 0 };
-static CAMERA_DEBUG_MODES g_eCameraModes[3] = { CAMERA_DEBUG_MODE_NORMAL, CAMERA_DEBUG_MODE_SLAYED, CAMERA_DEBUG_MODE_OBJECT_CAM };
+#include "VariableOperationNames.h"
 
 // TControllerCheatDisplay::~TControllerCheatDisplay
 TControllerCheatDisplay::~TControllerCheatDisplay() // FUNCTION: SHH 0x10118470
@@ -651,7 +651,7 @@ void TPauseCheatDisplay::EndDisplay() // FUNCTION: SHH 0x1011b040
 {
 	gGame->m_pManagerTime->SetFrozen(false);
 }
-#include "StdRTTI.h"
+#include "StdRtti.h"
 struct TRTTI;
 
 struct TI_C_D_D_Field;

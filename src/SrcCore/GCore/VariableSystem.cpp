@@ -8,12 +8,12 @@
 #include "XMLDataLoader.hpp"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
+#include "StdGlobalResource.h"
+#include "VariableOperationNames.h"
 TVariableSystem* TVariableSystem::s_pVariableSystem;
 
 #include "GObjects/GO.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "AITools.h"
 
 #include "../GScriptCore/ScriptAPIDefs.h"

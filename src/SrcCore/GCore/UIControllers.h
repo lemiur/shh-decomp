@@ -5,7 +5,7 @@
 #include "GSound.h"
 #include "StdMathVector.h"
 #include "StdColor.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndMovieFile;
 struct TRndPlaybackInterface;

@@ -1,7 +1,7 @@
 #ifndef HAVOKIKTWOJOINT_H
 #define HAVOKIKTWOJOINT_H
 
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../Slayer/Standard/StdMathVector.h"
 
 namespace HavokAnimationAPI

@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "FXParticleTemplate.h"
 #include "FXParticleSim.h"
 #include "StdArchive.h"
@@ -20,17 +21,16 @@
 
 
 
+static unsigned __int64 s_particleProfileTimerStart;
 
-static unsigned __int64 gProfileStartClocks;
 
-// GLOBAL: SHH 0x11dfd388
-TFXParticleTemplate* TFXParticleTemplate::s_pGlobalList;
-TFXParticleTemplate* TFXParticleTemplate::s_pTempPtr;
-TArray<TString> TFXParticleTemplate::m_strOrientMode;
+int TFXParticleBasic::s_nFixedParticleCount = 0;
+TFXParticleTemplate* TFXParticleTemplate::s_pGlobalList = 0; // GLOBAL: SHH 0x11dfd388
 TArray<TString> TFXParticleLivingParams::m_strBlendModes;
+TArray<TString> TFXParticleTemplate::m_strOrientMode;
 
 TFXParticleBasic* TFXParticleBasic::s_pFixedParticlePool;
-int TFXParticleBasic::s_nFixedParticleCount;
+TFXParticleTemplate* TFXParticleTemplate::s_pTempPtr = 0;
 
 
 
@@ -277,36 +277,36 @@ void TFXParticleTemplateProfile::TrackFrame(bool applyData) // FUNCTION: SHH 0x1
 }
 void TFXParticleTemplateProfile::BeginTick() // FUNCTION: SHH 0x11014bf0
 {
-	gProfileStartClocks = TTimerManager::GetClocks();
+	s_particleProfileTimerStart = TTimerManager::GetClocks();
 }
 
 void TFXParticleTemplateProfile::EndTick(int nParticle) // FUNCTION: SHH 0x11014c10
 {
-	m_nMillisecondTick += TTimerManager::GetClocksDeltaAndConvertMs(gProfileStartClocks);
+	m_nMillisecondTick += TTimerManager::GetClocksDeltaAndConvertMs(s_particleProfileTimerStart);
 	++m_nTickCall;
 	m_nTickParticle += nParticle;
 }
 
 void TFXParticleTemplateProfile::BeginRender() // FUNCTION: SHH 0x11014c70
 {
-	gProfileStartClocks = TTimerManager::GetClocks();
+	s_particleProfileTimerStart = TTimerManager::GetClocks();
 }
 
 void TFXParticleTemplateProfile::EndRender(int nParticle) // FUNCTION: SHH 0x11014c90
 {
-	m_nMillisecondRender += TTimerManager::GetClocksDeltaAndConvertMs(gProfileStartClocks);
+	m_nMillisecondRender += TTimerManager::GetClocksDeltaAndConvertMs(s_particleProfileTimerStart);
 	++m_nRenderCall;
 	m_nRenderParticle += nParticle;
 }
 
 void TFXParticleTemplateProfile::BeginEmit() // FUNCTION: SHH 0x11014cf0
 {
-	gProfileStartClocks = TTimerManager::GetClocks();
+	s_particleProfileTimerStart = TTimerManager::GetClocks();
 }
 
 void TFXParticleTemplateProfile::EndEmit(int nParticle) // FUNCTION: SHH 0x11014d10
 {
-	m_nMillisecondEmit += TTimerManager::GetClocksDeltaAndConvertMs(gProfileStartClocks);
+	m_nMillisecondEmit += TTimerManager::GetClocksDeltaAndConvertMs(s_particleProfileTimerStart);
 	m_nEmitParticle += nParticle;
 }
 

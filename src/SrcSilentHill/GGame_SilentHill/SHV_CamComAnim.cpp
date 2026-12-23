@@ -1,3 +1,6 @@
+#include "CameraPriorityNames.h"
+#include "SHV_CharClassNames.h"
+#include "CameraDebugModes.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComAnim.h"
@@ -10,18 +13,15 @@
 // include: c:\slayer\PC
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 #include "ICameraControl.h"
-#include "CameraTools.h"
 #include "TInstRenderData.h"
 #include "XMLDataLoader.hpp"
-#include "StdMathQuat.h"
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-
-TArray<TString> TCamComAnim::TCameraAnim::s_dAnimationNames;// Register the camera animation trigger with the instance manager.
+#include "./PC/StdMathMatrix_pc.hpp"
+// Register the camera animation trigger with the instance manager.
 INSTANCE_IMPLEMENT(ITriggerCamComAnim, IEntity) // FUNCTION: SHH 0x10cfbb30 // FUNCTION: SHH 0x10cfbb40 // FUNCTION: SHH 0x10cfbb50 // FUNCTION: SHH 0x10cfbb60 // FUNCTION: SHH 0x10cfbb70
-
+TArray<TString> TCamComAnim::TCameraAnim::s_dAnimationNames;
 
 
 
@@ -525,7 +525,7 @@ void ITriggerCamComAnim::Trigger() // FUNCTION: SHH 0x10cfd970
 
 
 #include "SHV_CamComAnim.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 struct TRTTI;
 

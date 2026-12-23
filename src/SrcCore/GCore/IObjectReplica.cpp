@@ -1,5 +1,5 @@
 #include "IObjectReplica.h"
-
+#include <exception>
 // The PC build keeps the callbacks but does not transfer replica data.
 
 

@@ -5,23 +5,23 @@
 TManager_Base* TManager_Base::s_pManager; // GLOBAL: SHH 0x11a91698
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-TStandardPersistent* TManager_Base::s_pPersistent; // GLOBAL: SHH 0x11a9169c
-#include "GObjects/ICharacter.h"
-#include "../GScriptCore/ScriptCharacter.h"
+TStandardPersistent* TManager_Base::s_pPersistent = 0; // GLOBAL: SHH 0x11a9169c
+#include "ICharacter.h"
+#include "ScriptCharacter.h"
 #include "Manager_Object.h"
 #include "StdAssert.h"
 #include "TGCoreInterface.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdSimple.h"
 #include "StdMemory.h"
 #include "../GHavokPhysics/HavokCollisionSystem.h"
-#include "../GHavokPhysics/HavokCharacterPhysics.h"
+#include "HavokCharacterPhysics.h"
 #include "GObjects/GO.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
-
-
-
 
 
 

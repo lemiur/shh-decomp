@@ -1,54 +1,54 @@
+#include "RenderAPI.h"
 #include "rndWeatherParticleFog.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "../system/RndRenderTargetGroup.h"
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
-#include "../Scene/RndLight.hpp"
+#include "Scene/RndLight.hpp"
 #include "../../../Standard/StdMemory.h"
-#include "../Geometry/RndImm.hpp"
+#include "RndImm.hpp"
 #include "../Helpers/Rnd2DPrim.h"
 #include "../../../Standard/StdMathTrig.h"
-bool TRndWeatherParticleFog::m_enable; TMatrix4 TRndWeatherParticleFog::sm_cameraMatrix;
+static TRndVShader* g_pPartVShader = 0;
 TRndWeatherParticleFog::TSubEffect TRndWeatherParticleFog::m_theEffect;
-int TRndWeatherParticleFog::sm_cameraCut;
+static TRndPShader* g_pPartPShader = 0;
+static TRndVShader* g_pQuadVShader = 0;
+static TRndPShader* g_pQuadPShader = 0;
+TRndImmGeometry* TRndWeatherParticleFog::m_pImmGeom = 0;
+TRndImmGeometry* TRndWeatherParticleFog::m_pConeGeom = 0;
 
-TRndImmGeometry* TRndWeatherParticleFog::m_pImmGeom;
-TRndImmGeometry* TRndWeatherParticleFog::m_pConeGeom;
-TRndTexture* TRndWeatherParticleFog::m_pOffscreenBuffer;
-TRndTexture* TRndWeatherParticleFog::m_pPenetrationBuffer;
+float TRndWeatherParticleFog::sm_flashlight_range = 0.0f;
 
-static TRndRenderTargetGroup* s_pRenderTargetGroup;
-
-static TRndVShader* g_pPartVShader;
-static TRndPShader* g_pPartPShader;
-static TRndVShader* g_pQuadVShader;
-static TRndPShader* g_pQuadPShader;
+TRndLightAttenuationType TRndWeatherParticleFog::sm_flashlight_attenType = RND_LIGHT_ATTENUATION_NONE;
+bool TRndWeatherParticleFog::sm_flashlight_on = false;
+bool TRndWeatherParticleFog::sm_flashlight_delayThisFrame = false;
+static bool sm_flashlightRendered = false;
 TVector TRndWeatherParticleFog::sm_flashlight_pos(0.0f, 0.0f, 0.0f);
 TVector TRndWeatherParticleFog::sm_flashlight_dir(0.0f, 0.0f, 1.0f);
-float TRndWeatherParticleFog::sm_flashlight_range;
+static bool s_disableEffectBecauseNothingIsVisible = false;
 float TRndWeatherParticleFog::sm_flashlight_inner = 1.0f;
 float TRndWeatherParticleFog::sm_flashlight_outer = 1.0f;
 TRndColor TRndWeatherParticleFog::sm_flashlight_color;
-TRndLightAttenuationType TRndWeatherParticleFog::sm_flashlight_attenType;
+int TRndWeatherParticleFog::sm_cameraCut = 0;
 float TRndWeatherParticleFog::sm_flashlight_attenPower = 1.0f;
 TMatrix4 TRndWeatherParticleFog::sm_flashlight_matrix(true);
-bool TRndWeatherParticleFog::sm_flashlight_on;
-bool TRndWeatherParticleFog::sm_flashlight_delayThisFrame;
+TRndTexture* TRndWeatherParticleFog::m_pOffscreenBuffer = 0;
+TRndTexture* TRndWeatherParticleFog::m_pPenetrationBuffer = 0;
 float TRndWeatherParticleFog::sm_flashlight_intensity0to1 = 1.0f;
-static bool sm_flashlightRendered;
-static bool s_disableEffectBecauseNothingIsVisible;
+bool TRndWeatherParticleFog::m_enable = false; TMatrix4 TRndWeatherParticleFog::sm_cameraMatrix;
+static TRndRenderTargetGroup* s_pRenderTargetGroup = 0;
 #include "rndWeatherMgr.h"
-#include "../Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 
 
-#include "../system/RndCameraState.hpp"
-#include "../system/RndDisplayManager.h"
+#include "System/RndCameraState.hpp"
+#include "System/RndDisplayManager.h"
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
 #include "../Scene/RndVolumetricAgent.h"
 #include "../Helpers/RndPrimitives.h"
 
-int TRndWeatherParticleFog::sm_coneRadial = 20;
+int TRndWeatherParticleFog::sm_coneCross = 20; int TRndWeatherParticleFog::sm_coneRadial = 20;
 TVector TRndWeatherParticleFog::sm_cameraCutPos(0.0f, 0.0f, 0.0f);
 
 

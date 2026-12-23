@@ -5,8 +5,8 @@
 #include <io.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "../../Standard/StdDynArray.hpp"
-#include "../../Standard/StdFile.h"
+#include "StdDynArray.hpp"
+#include "StdFile.h"
 #include "../../Standard/StdSimple.h"
 #include "../../Standard/StdTimer.h"
 #include "../../StdGlobal/EGInterface.h"
@@ -34,18 +34,18 @@ struct TFunctionInfo
 	unsigned int Offset;
 };
 
-TArray<TDllInfo> MapFileModules; // GLOBAL: SHH 0x11b7b74c
 TArray<TFunctionInfo> MapFileFunctions; // GLOBAL: SHH 0x11b7b76c
+TArray<TDllInfo> MapFileModules; // GLOBAL: SHH 0x11b7b74c
 
-static LPTOP_LEVEL_EXCEPTION_FILTER s_previousFilter;
+static PFUNCTION_TABLE_ACCESS_ROUTINE s_symFunctionTableAccess = 0;
 static BOOL (WINAPI* s_symCleanup)(HANDLE);
 static BOOL (WINAPI* s_stackWalk)(DWORD, HANDLE, HANDLE, LPSTACKFRAME, PVOID, PREAD_PROCESS_MEMORY_ROUTINE,
 	PFUNCTION_TABLE_ACCESS_ROUTINE, PGET_MODULE_BASE_ROUTINE, PTRANSLATE_ADDRESS_ROUTINE);
-static PFUNCTION_TABLE_ACCESS_ROUTINE s_symFunctionTableAccess;
-static PGET_MODULE_BASE_ROUTINE s_symGetModuleBase;
-static BOOL (WINAPI* s_symGetSymFromAddr)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SYMBOL);
-static BOOL (WINAPI* s_symInitialize)(HANDLE, PCSTR, BOOL);
-static char s_callStack[4096];
+static PGET_MODULE_BASE_ROUTINE s_symGetModuleBase = 0;
+static BOOL (WINAPI* s_symGetSymFromAddr)(HANDLE, DWORD, PDWORD, PIMAGEHLP_SYMBOL) = 0;
+static BOOL (WINAPI* s_symInitialize)(HANDLE, PCSTR, BOOL) = 0;
+static char s_callStack[4096] = { 0 };
+static LPTOP_LEVEL_EXCEPTION_FILTER s_previousFilter = 0;
 long GetDllModuleIndex(char* moduleName);
 long GetFuncIndex(unsigned int section, unsigned int offset, unsigned int dllIndex);
 long GetFuncIndex(unsigned long address);

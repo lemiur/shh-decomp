@@ -7,7 +7,7 @@
 #include "StdFileName.h"
 #include "StdFile.h"
 #include <windows.h>
-
+#include <exception>
 void TRegistryEdit::SetModuleShortcut(const char* pModulePath, const char* pCommandFormat, const char* pExtension, const char* pFileType) // FUNCTION: SHH 0x10cbf580
 {
 	TString iconText("%s,0", pModulePath);

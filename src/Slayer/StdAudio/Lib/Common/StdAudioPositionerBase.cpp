@@ -1,8 +1,8 @@
 #include "StdAudioPositionerBase.h"
 #include "StdAudioSpeaker.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioPlug.h"
-#include "../../StdAudioContext.h"
+#include "StdAudioContext.h"
 
 
 
@@ -32,7 +32,7 @@ StdAudio::StdAudioPositionerBase::StdAudioPositionerBase() // FUNCTION: SHH 0x10
 
 StdAudio::SA_ERROR StdAudio::StdAudioPositionerBase::DetermineOutputChannels() // FUNCTION: SHH 0x10c51a70
 {
-	int idSpeaker = m_pContext->Find("Default Output");
+	int idSpeaker = m_pContext->Find(SA_DEFAULT_OUTPUT_NAME);
 	if (IsError(idSpeaker))
 		return SA_ERROR_NOT_FOUND;
 

@@ -1,12 +1,13 @@
+#include "XMLHeader.h"
 #include "../IInstancePtr.hpp"
 #include "IObject.h"
 #include "StdDynArray.hpp"
 #include "IEnabler.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "TCine_Events.h"
 #include <limits.h>
 #include "Properties.h"
-
+#define CINE_EVENT_POOL(type) template <> type* TCineEventPool<type>::m_pCurrentPool = 0; template <> int TCineEventPool<type>::m_numAllocated = 0; template <> int TCineEventPool<type>::m_totalNumAllocated = 0
 enum ERefTypeInst { ertiInstance = 1, ertiTotal = 2 };
 #include "ICinematicsPlayer.h"
 #include "ICharacter.h"
@@ -21,13 +22,12 @@ enum ERefTypeInst { ertiInstance = 1, ertiTotal = 2 };
 #include "AnimPreview.h"
 #include <stdio.h>
 static inline bool StrEquals(const char* a, const char* b) { return StrCmp(a, b) == 0; }
-
-
-
-
-
-
-
+CINE_EVENT_POOL(TCine_Position); CINE_EVENT_POOL(TCine_Rotation); CINE_EVENT_POOL(TCine_LocalRotation); CINE_EVENT_POOL(TCine_LookAt); CINE_EVENT_POOL(TCine_Scale);
+CINE_EVENT_POOL(TCine_Trigger); CINE_EVENT_POOL(TCine_SequenceTrigger); CINE_EVENT_POOL(TCine_AnimationTrigger); CINE_EVENT_POOL(TCine_FacialTrigger); CINE_EVENT_POOL(TCine_FacialTriggerExt);
+CINE_EVENT_POOL(TCine_FOV); CINE_EVENT_POOL(TCine_TimeScale); CINE_EVENT_POOL(TCine_Alpha); CINE_EVENT_POOL(TCine_Fade); CINE_EVENT_POOL(TCine_CharInterpReset);
+CINE_EVENT_POOL(TCine_Dialog); CINE_EVENT_POOL(TCine_Ghost); CINE_EVENT_POOL(TCine_SequenceSwitch); CINE_EVENT_POOL(TCine_DiffusePosition); CINE_EVENT_POOL(TCine_SpecularPosition);
+CINE_EVENT_POOL(TCine_NormalPosition); CINE_EVENT_POOL(TCine_AlphaPosition); CINE_EVENT_POOL(TCine_DiffuseRotation); CINE_EVENT_POOL(TCine_SpecularRotation); CINE_EVENT_POOL(TCine_NormalRotation);
+CINE_EVENT_POOL(TCine_AlphaRotation); CINE_EVENT_POOL(TCine_DiffuseScale); CINE_EVENT_POOL(TCine_SpecularScale); CINE_EVENT_POOL(TCine_NormalScale); CINE_EVENT_POOL(TCine_AlphaScale);
 
 
 
@@ -2189,7 +2189,7 @@ void TCine_Event::Prop_Serialize() // FUNCTION: SHH 0x10777910
 void TCine_Interp::Prop_Serialize() // FUNCTION: SHH 0x10777a50
 {
 	TCine_Event::Prop_Serialize();
-	Prop_AddFlt("Time Interpolation", m_fTimeInterp, 0, 0.0f, 1.0f)->SetHelpText("0.0 means time is linear. 1.0 means time is spline interpolated.");
+	Prop_AddFlt("Time Interpolation", m_fTimeInterp, 0, 0.0f, 1.0f)->SetHelpText("0.0 means time is linear. 1.0 means time is slows at the end points");
 	Prop_AddBool("Hold To Next Event", m_bHoldToNextEvent, 0);
 }
 

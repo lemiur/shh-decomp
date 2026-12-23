@@ -1,14 +1,15 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "StdDynArray.hpp"
 #include "IMesh.h"
 #include "MeshProperties.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
-#include "StdSimple.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "GO.h"
@@ -22,18 +23,17 @@
 #include "IProjectileManager.h"
 #include "IStreamedCinematicManager.h"
 #include "../../GScriptCore/ProjectileMacro.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "RndModel.hpp"
+#include "Scene/RndScene.h"
 #include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 #include "IInteractiveMesh.h"
 #include "TInstRenderData.h"
 #include "../../GMesh/GMAnimMesh.h"
-
 static const char* s_pTextureVariationName[4] = { "[Default]", "_var01", "_var02", NULL };
-static const char* s_pTextureSuffix = NULL;
-static const TIDString s_idsDefaultVariation = TIDStringLiteral("Default");
-mesh::TPropertyList IMesh::m_meshProperties;
+static const char* s_pTextureExt = NULL;
 INSTANCE_IMPLEMENT(IMesh, IEntity) // FUNCTION: SHH 0x104185c0 // FUNCTION: SHH 0x104185d0 // FUNCTION: SHH 0x104185e0 // FUNCTION: SHH 0x104185f0 // FUNCTION: SHH 0x10418600
+static const TIDString g_idsDefault = TIDStringLiteral("Default");
+mesh::TPropertyList IMesh::m_meshProperties;
 
 void IMesh::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10419070
 {
@@ -69,7 +69,7 @@ bool IMesh::Init() // FUNCTION: SHH 0x10419120
 		return false;
 
 	if (m_idsVariationName.IsEmpty())
-		m_idsVariationName = s_idsDefaultVariation;
+		m_idsVariationName = g_idsDefault;
 
 	static_cast<IMeshVariationManager*>(IMeshVariationManager::GetSingleton())->InitMeshVariation(this);
 
@@ -102,11 +102,11 @@ void IMesh::SetTextureSuffix() // FUNCTION: SHH 0x1041a650
 {
 	if (!m_textureVariationOverride.IsEmpty())
 	{
-		s_pTextureSuffix = *m_textureVariationOverride;
+		s_pTextureExt = *m_textureVariationOverride;
 	}
 	else if (m_textureVariationIndex)
 	{
-		s_pTextureSuffix = s_pTextureVariationName[m_textureVariationIndex];
+		s_pTextureExt = s_pTextureVariationName[m_textureVariationIndex];
 	}
 }
 
@@ -736,7 +736,7 @@ void IMesh::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pTh
 		if (bRender && pMesh->m_meshLinks.IsEmpty())
 			pMesh->m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), 0);
 		if (pMesh->m_idsVariationName.IsEmpty())
-			pMesh->m_idsVariationName = s_idsDefaultVariation;
+			pMesh->m_idsVariationName = g_idsDefault;
 		static_cast<IMeshVariationManager*>(IMeshVariationManager::GetSingleton())->InitMeshVariation(pMesh);
 		if (pMesh->managerFlags & ~MANAGERFLAG_UNK8)
 		{
@@ -963,7 +963,7 @@ void IMeshVariationManager::GetVariationNamesForMesh(IMesh* pIMesh, TArray<TIDSt
 		}
 	}
 
-	dVariationNames.Add(s_idsDefaultVariation);
+	dVariationNames.Add(g_idsDefault);
 }
 
 void IMesh::Teleport(const TMatrix4& mWorld) // FUNCTION: SHH 0x10420110
@@ -1029,7 +1029,7 @@ bool IMesh::LoadMesh() // FUNCTION: SHH 0x1041a6e0
 
 	PostLoadMesh();
 	bool bLoaded = m_pMesh->Load(mesh);
-	s_pTextureSuffix = 0;
+	s_pTextureExt = 0;
 
 	if (bLoaded)
 	{

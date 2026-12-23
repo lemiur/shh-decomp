@@ -1,7 +1,7 @@
 #ifndef TPROPERTY_H
 #define TPROPERTY_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdAssert.h"
 #include "StdDynArray.h"
 #include "StdArchive.h"

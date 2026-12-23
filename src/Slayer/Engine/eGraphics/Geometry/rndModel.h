@@ -1,10 +1,10 @@
 #ifndef RNDMODEL_H
 #define RNDMODEL_H
 
-#include "RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "RndMesh.h"
 #include "../../../Standard/StdDynArray.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndCapsule;
 struct TRndMeshEntry;

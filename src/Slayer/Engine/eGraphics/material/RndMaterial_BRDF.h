@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_BRDF_H
 #define RNDMATERIAL_BRDF_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_BRDF : public TRndMaterial

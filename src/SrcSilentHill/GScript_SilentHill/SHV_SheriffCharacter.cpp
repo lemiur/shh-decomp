@@ -1,6 +1,6 @@
 // flags: /DGCORE_IMPORT
 #include "SHV_SheriffCharacter.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 
 static scripting::TScriptCharacterDefImpl<char_script_Sheriff> tmp_cs_Sheriff_("Sheriff");

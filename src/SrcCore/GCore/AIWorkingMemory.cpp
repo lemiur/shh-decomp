@@ -1,12 +1,12 @@
 // include: c:\slayer\PC
 #include "StdDynArray.hpp"
-#include "Slayer/standard/StdPool.h"
-#include "Slayer/standard/StdBitField.h"
+#include "Slayer\standard\StdPool.h"
+#include "Slayer\standard\StdBitField.h"
 #include "AIWorkingMemory.h"
 #include "AITools.h"
 #include "StdAssert.h"
 #include "StdMemory.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "GObjects/GO.h"
 #include "AIDatabase.h"
 #include <float.h>

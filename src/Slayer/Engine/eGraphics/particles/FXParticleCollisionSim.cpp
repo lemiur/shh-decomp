@@ -1,5 +1,5 @@
 // FXParticleCollisionSim.cpp -- particle collision properties and simulation
-
+#include "RenderAPI.h"
 #include "FXParticleCollisionSim.h"
 #include "StdArchive.h"
 #include "StdAssert.h"

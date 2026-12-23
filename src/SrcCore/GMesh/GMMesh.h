@@ -1,8 +1,8 @@
 #ifndef GMMESH_H
 #define GMMESH_H
 
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
-#include "../../Slayer/Standard/StdRTTI.h"
+#include "StdGlobalResource.h"
+#include "StdRtti.h"
 #include "../../Slayer/Standard/StdDynArray.h"
 #include "../../Slayer/Standard/StdMathMatrix.h"
 #include "../../Slayer/Standard/StdString.h"

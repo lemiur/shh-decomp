@@ -13,12 +13,12 @@
 #include "CharScriptImplement.h"
 #include "ILevelProperties.h"
 #include "CameraTools.h"
-#include "../../GScriptCore/ScriptCharacter.h"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "ScriptCharacter.h"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "ICameraControl.h"
-
-
-
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 
 
 

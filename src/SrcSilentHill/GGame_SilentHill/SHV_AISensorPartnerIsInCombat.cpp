@@ -3,11 +3,11 @@
 #include "../../SrcCore/GCore/AIGoalBase.h"
 #include "../../SrcCore/GCore/AIWorkingMemory.h"
 #include "../../SrcCore/GCore/AITools.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ICharacter.h"
+#include "ScriptCharacter.h"
 #include "GO.h"
-
-
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 
 
 

@@ -1,5 +1,5 @@
 #include "AIActionFindSquadTarget.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AIBrain.h"
 #include "AITools.h"
@@ -7,11 +7,11 @@
 #include "AIStateGoto.h"
 #include "AISensorMgr.h"
 #include "AISensorSeeCharacter.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "AIMgr.h"
 #include "AIPathFinder.h"
 #include "AISquad.h"
-
+#include "VariableOperationNames.h"
 
 
 

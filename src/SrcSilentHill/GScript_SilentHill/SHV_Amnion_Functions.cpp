@@ -2,7 +2,7 @@
 #include "SHV_AmnionCharacter.h"
 #include "AutoGenCharSeq.h"
 // flags: /D GCORE_IMPORT
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../SrcCore/GCore/GObjects/IObject.h"
 #include "../../SrcCore/GCore/GObjects/IWoundManager.h"

@@ -1,12 +1,12 @@
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "CharScriptImplement.h"
 #include "StdDynArray.hpp"
 #include "ICharacter.h"
 #include "ITriggerActivate.h"
 #undef GetObject
 #include "GO.h"
-
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 
 

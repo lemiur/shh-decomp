@@ -1,11 +1,14 @@
 // include: c:\slayer\PC
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 #include <Slayer\standard\TPropertySystem.h>
-#include "SrcCore/GCore/GObjects/InstanceManager.h"
+#include "SrcCore\GCore\GObjects\InstanceManager.h"
 #include "SHV_ISilentHillQuickInventoryBound.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 struct TArchive;
 struct TProperty;
 struct TRTTI;
@@ -14,9 +17,6 @@ struct TRTTI;
 #include "TWeaponManager.h"
 #include "IWeapon.h"
 #include "TInstRenderData.h"
-
-
-
 
 
 

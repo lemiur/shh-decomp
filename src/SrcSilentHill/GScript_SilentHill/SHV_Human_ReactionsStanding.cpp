@@ -5,8 +5,8 @@
 #include "../../SrcCore/GCore/MouseCursor.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-
-
+// Declared ahead of its definition in retail: its .bss order shows it (the Xbox 360 build agrees). The form is inferred.
+namespace seq_R1_Hit_Mid_Front_Right_namespace { struct seq_R1_Hit_Mid_Front_Right; }
 
 
 

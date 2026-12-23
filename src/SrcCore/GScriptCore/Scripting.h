@@ -2,11 +2,11 @@
 #define SCRIPTING_H
 
 #include "../../Slayer/Standard/StdDynArray.h"
-#include "../../Slayer/Standard/StdRTTI.h"
+#include "StdRtti.h"
 #include "../../Slayer/Standard/StdTime.h"
 #include <stdlib.h>
 #include "../../Slayer/Standard/StdMem_Helper.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
 namespace scripting
 {
@@ -682,7 +682,7 @@ inline bool scripting::TSequence::IsLoopingByDefault() const { return m_defaultC
 	} \
 	Sequence Sequence##_inst; \
 	Sequence* Sequence::m_instance = &Sequence##_inst; \
-	bool Sequence::m_unDeadStripped; \
+	bool Sequence::m_unDeadStripped = false; \
 	}
 
 #endif

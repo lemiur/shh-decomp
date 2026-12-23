@@ -1,9 +1,9 @@
+#include "RenderAPI.h"
 #include "RndMaterial_IMM.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
-#include "../Geometry/RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "RndMaterial.hpp"
-
 // The record groups the textured and untextured vertex shaders for each geometry mode.
 struct TRndImmVertexShaderBatch
 {
@@ -17,7 +17,7 @@ unsigned int refCount;
 TRndPShader* pPShaderTextured;
 // GLOBAL: SHH 0x11e01dc4
 TRndPShader* pPShaderUntextured;
-static TRndImmVertexShaderBatch pVertexShaders[1];
+static TRndImmVertexShaderBatch s_immVertexShaders[1];
 
 
 
@@ -78,8 +78,8 @@ void TRndMaterial_IMM::LoadShaders() // FUNCTION: SHH 0x1109e270
 {
 	if (refCount == 0)
 	{
-		pVertexShaders[0].m_pVShaderTextured = TRndShaderLib::GetVShaderByName("M_IMM", "VS_T");
-		pVertexShaders[0].m_pVShaderUntextured = TRndShaderLib::GetVShaderByName("M_IMM", "VS_U");
+		s_immVertexShaders[0].m_pVShaderTextured = TRndShaderLib::GetVShaderByName("M_IMM", "VS_T");
+		s_immVertexShaders[0].m_pVShaderUntextured = TRndShaderLib::GetVShaderByName("M_IMM", "VS_U");
 		pPShaderTextured = TRndShaderLib::GetPShaderByName("M_IMM", "PS_T");
 		pPShaderUntextured = TRndShaderLib::GetPShaderByName("M_IMM", "PS_U");
 	}
@@ -103,8 +103,8 @@ void TRndMaterial_IMM::UnloadShaders() // FUNCTION: SHH 0x1109e2f0
 	{
 		for (unsigned int i = 0; i < 1; ++i)
 		{
-			TRndShaderLib::ReleaseVShader(pVertexShaders[i].m_pVShaderTextured);
-			TRndShaderLib::ReleaseVShader(pVertexShaders[i].m_pVShaderUntextured);
+			TRndShaderLib::ReleaseVShader(s_immVertexShaders[i].m_pVShaderTextured);
+			TRndShaderLib::ReleaseVShader(s_immVertexShaders[i].m_pVShaderUntextured);
 		}
 		TRndShaderLib::ReleasePShader(pPShaderTextured);
 		TRndShaderLib::ReleasePShader(pPShaderUntextured);
@@ -194,8 +194,8 @@ void TRndMaterial_IMM::DetachFromRenderable(TRndRenderable* pRenderable) // FUNC
 #include "../VisualHints/RndVisualHint_Texture.h"
 #include "../VisualHints/RndVisualHint_Tint.h"
 #include "../VisualHints/RndVisualHint_UVMod.h"
-#include "../Scene/RndCamera.hpp"
-#include "../system/RndDisplayManager.h"
+#include "Scene/RndCamera.hpp"
+#include "System/RndDisplayManager.h"
 
 inline void TRndMaterial_IMM::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x1109ea50
 {
@@ -229,12 +229,12 @@ void TRndMaterial_IMM::Render(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11
 
 		if (m_pTextures && m_pTextures[0].IsPtrValid())
 		{
-			TRndDriver::SetVertexShader(pVertexShaders[0].m_pVShaderTextured);
+			TRndDriver::SetVertexShader(s_immVertexShaders[0].m_pVShaderTextured);
 			TRndDriver::SetPixelShader(pPShaderTextured);
 		}
 		else
 		{
-			TRndDriver::SetVertexShader(pVertexShaders[0].m_pVShaderUntextured);
+			TRndDriver::SetVertexShader(s_immVertexShaders[0].m_pVShaderUntextured);
 			TRndDriver::SetPixelShader(pPShaderUntextured);
 		}
 

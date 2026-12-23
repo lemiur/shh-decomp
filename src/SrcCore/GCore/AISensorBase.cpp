@@ -1,7 +1,7 @@
 #include "AISensorBase.h"
 #include "AIDatabase.h"
-#include "GObjects/AI.h"
-#include "GObjects/ICharacter.h"
+#include "AI.h"
+#include "ICharacter.h"
 #include "../GScriptCore/Scripting.h"
 #include "AIAttackMgr.h"
 

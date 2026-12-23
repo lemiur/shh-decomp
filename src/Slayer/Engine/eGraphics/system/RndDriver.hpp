@@ -2,7 +2,7 @@
 #define RNDDRIVER_HPP
 
 #ifndef RNDDRIVER_DX9_HPP
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "RndDriver_DX9.hpp"
 #endif
 
 

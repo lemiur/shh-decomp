@@ -3,7 +3,7 @@
 
 #include "RndVFXManager.h"
 #include "../RndColor.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndTexture;
 // template instance TResource<TRndTexture>: size 0x4; members +0x000 TResource_Base* m_pResBase

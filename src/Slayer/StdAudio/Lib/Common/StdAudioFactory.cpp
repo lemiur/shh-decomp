@@ -1,7 +1,7 @@
 #include "StdAudioFactory.h"
 
 #include "../../StdAudioCoder.h"
-#include "../../StdAudioContext.h"
+#include "StdAudioContext.h"
 #include "../../StdAudioCue.h"
 #include "../../StdAudioCurve.h"
 #include "../../StdAudioEffect.h"
@@ -11,7 +11,7 @@
 #include "../../StdAudioGroup.h"
 #include "../../StdAudioItem.h"
 #include "../../StdAudioKnob.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioPlayer.h"
 #include "../../StdAudioPlug.h"
 #include "../../StdAudioPositioner.h"

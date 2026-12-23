@@ -1,13 +1,13 @@
-
+#include "RenderAPI.h"
 #include "Rnd3DPrim.h"
-#include "../Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdMathBound.h"
 #include "../../../Standard/StdMathTrig.h"
-#include "../../../Standard/StdDynArray.hpp"
-#include "../Geometry/RndIMM.h"
-static int s_defaultRenderList;
+#include "StdDynArray.hpp"
+#include "Geometry/RndImm.h"
+static int s_defaultRenderList = -1;
 static bool s_bIgnoreZBuffer;
 
 #define Int(value) static_cast<int>(value)

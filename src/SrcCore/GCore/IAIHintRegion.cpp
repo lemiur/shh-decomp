@@ -1,5 +1,5 @@
 #include "IAIHintRegion.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "GObjects/GO.h"
 #include "StdCollision.h"
 #include "StdMathBound.h"
@@ -8,12 +8,12 @@
 #include "GObjects/TInstRenderData.h"
 #include "StdMathTrig.h"
 
-static const char* s_boundTypes[] =
-{
-	"Box",
-	"Cylinder",
-	NULL
-};
+
+
+
+
+
+
 
 
 
@@ -134,7 +134,7 @@ void IAIHintRegion::Prop_Serialize() // FUNCTION: SHH 0x106b8e50
 	GetClassScriptDef()->Prop_AddFlt("Bound Width", m_fWidth, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddFlt("Bound Height", m_fHeight, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddFlt("Bound Depth", m_fDepth, 0, -1.0e38f, 1.0e38f)->nSlayEdPropType = 2;
-	GetClassScriptDef()->Prop_AddDrp("Bound Type", reinterpret_cast<unsigned int&>(m_eBoundType), 0, s_boundTypes, 2)->nSlayEdPropType = 2;
+	GetClassScriptDef()->Prop_AddDrp("Bound Type", reinterpret_cast<unsigned int&>(m_eBoundType), 0, s_hintBoundTypeNames, 2)->nSlayEdPropType = 2;
 }
 
 

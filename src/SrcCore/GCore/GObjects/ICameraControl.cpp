@@ -1,5 +1,8 @@
+#include "RenderAPI.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
 #include "StdDynArray.hpp"
-#include "StdFileName.h"
 #include "../IInstancePtr.hpp"
 #include "CamComAnimatedCamera.h"
 #include "ICameraControl.h"
@@ -7,7 +10,7 @@
 #include "CameraControlComponents.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "CamComOmniNavigation.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 // include: c:\slayer\PC
 #include "InstanceManager.h"
 // FUNCTION: SHH 0x104a1bf0 ?Clear@?$TArray@PAUICameraControl@@@@QAEXXZ
@@ -59,9 +62,6 @@
 
 
 
-
-
-
 // FUNCTION: SHH 0x104a0bb0 ??0?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@QAE@XZ
 
 // FUNCTION: SHH 0x104a0c30 ??1?$TArray@U?$IInstancePtr@UIScreenShake@@@@@@UAE@XZ
@@ -90,16 +90,16 @@
 // FUNCTION: SHH 0x104a7820 ??4?$TArray@PAUTCameraControlComponentBase@@@@QAEAAU0@ABU0@@Z
 
 // FUNCTION: SHH 0x104a4e30 ??0?$TArray@PBD@@QAE@H@Z
-
-
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdMathInclude.h"
 #include "ICharacter.h"
+#include "XMLSpecialFXObjects.h"
+
 #undef GetObject
 #include "GO.h"
 #include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 
 bool ICameraControlManager::s_bBlendToNewCamera = true;
 
@@ -487,7 +487,7 @@ void ICameraControlManager::Debug_CameraCheck(float elapsed) // FUNCTION: SHH 0x
 
 
 
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 
 
 void ICameraControlManager::Debug_SetCameraLocked(bool Enable) // FUNCTION: SHH 0x1048efe0
@@ -2955,10 +2955,10 @@ const char* ICameraControl::GetName() // FUNCTION: SHH 0x1049a790
 
 ECameraPriority ICameraControl::GetPriorityByString(const char* priority) // FUNCTION: SHH 0x1049a800
 {
-	static const char* const priorityNames[] = { "Default", "Navigation", "Level Designer", "Special", 0 }; // Name reconstructed from the table's use.
-	for (int i = 0; priorityNames[i]; ++i)
+
+	for (int i = 0; g_pCameraPriorityStrings[i]; ++i)
 	{
-		if (StrICmp(priority, priorityNames[i]) == 0)
+		if (StrICmp(priority, g_pCameraPriorityStrings[i]) == 0)
 			return static_cast<ECameraPriority>(i);
 	}
 

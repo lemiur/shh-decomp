@@ -1,8 +1,8 @@
 #include "TInstancePropertyTemplate.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdDynArray.hpp"
 #include "StdHash.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "GO.h"
 

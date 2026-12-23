@@ -1,5 +1,6 @@
+#include "RenderAPI.h"
 #include "StdGlobalResource.h"
-#include "../../Slayer/Engine/eGraphics/material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "StdDynArray.hpp"
 #include "IInstancePtr.hpp"
 #include "IObject.h"
@@ -7,8 +8,8 @@
 #include "GameDecalManager.h"
 #include "StdSequenceOptimizers.hpp"
 #include "InstanceManager.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Geometry/RndImm.h"
+#include "Scene/RndScene.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "TXMLPropertyTextStream.hpp"
 #include "TXMLPropertyBinaryStream.hpp"
@@ -18,7 +19,7 @@
 #include "StdMem_Track.h"
 #include <limits.h>
 #include "XMLDataLoader.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndDecalInterface.h"
+#include "Scene/RndDecalInterface.h"
 #include "StdTimer.h"
 #include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "StdMathMatrix.h"
@@ -27,9 +28,8 @@
 #include "GO.h"
 #include "StdMathTransform.h"
 // include: c:\slayer\pc\slayer\stdglobal
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-
-
+#include "./PC/StdMathMatrix_pc.hpp"
+// flags: /D RND_EXTERNAL
 
 
 

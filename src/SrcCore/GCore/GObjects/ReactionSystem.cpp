@@ -1,17 +1,18 @@
+#include "XMLHeader.h"
 #include "ReactionSystem.h"
 #include "StdDynArray.hpp"
-#include "StdStringTable.h"
+#include "Slayer\standard\StdStringTable.h"
 #include "csvtable.h"
 #include "GO.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdColor.h"
 #include <stdio.h>
 typedef short Sshort;
 typedef unsigned char Byte;
 // include: c:\slayer\PC
 // GLOBAL: SHH 0x11a9fe68
-static char g_szBuffer[1024];
+static char s_szErrorBuffer[1024];
 // GLOBAL: SHH 0x11aa0268
 static TReactionTable* g_pReactionTableList;
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
@@ -21,10 +22,9 @@ static inline bool EqualsI(const TString& str1, const char* str2) { return StrIC
 #include "IFXHandleManager.h"
 #include "HitLocations.h"
 #include "../../GScriptCore/ScriptMoveConditions.h"
-#include "Slayer/standard/StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 enum { LONG_UNSET = 0x600df00d, SHORT_UNSET = 0xf00d };
 enum { TABLEENTRY_NOT_USED = -1, TABLEENTRY_IS_MANDATORY = -2, TABLEENTRY_IS_OPTIONAL = -3 };
-
 enum ETableEntry {
 	TABLEENTRY_ATTACKER = 0,
 	TABLEENTRY_MOVE = 1,
@@ -162,7 +162,7 @@ void TReactionTable::InitAfterLoad() // FUNCTION: SHH 0x10704c80
 #include "AI.h"
 #include "GameCharState.h"
 #include "GOTypes.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../../Slayer/Standard/StdMathPlane.h"
 #include <math.h>
 
@@ -757,9 +757,9 @@ bool TReactionTable::ReCache(const char* baseFilename) // FUNCTION: SHH 0x107070
 
 	if (!IEngine()->pRes->QueryResourceExists(fullPath, RESOURCETYPE_CSVFILE))
 	{
-		sprintf(g_szBuffer, "Couldn't open character table file '%s'", fullPath);
-		Abort(g_szBuffer);
-		TGO::UIMessage(g_szBuffer, false, 5.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		sprintf(s_szErrorBuffer, "Couldn't open character table file '%s'", fullPath);
+		Abort(s_szErrorBuffer);
+		TGO::UIMessage(s_szErrorBuffer, false, 5.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 		return false;
 	}
 
@@ -806,9 +806,9 @@ TReactionTable* TReactionTable::Cache(const char* baseFilename, int tableType) /
 
 	if (!IEngine()->pRes->QueryResourceExists(szFilename, RESOURCETYPE_CSVFILE))
 	{
-		sprintf(g_szBuffer, "Couldn't open character table file '%s'", szFilename);
-		Abort(g_szBuffer);
-		TGO::UIMessage(g_szBuffer, false, 5.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		sprintf(s_szErrorBuffer, "Couldn't open character table file '%s'", szFilename);
+		Abort(s_szErrorBuffer);
+		TGO::UIMessage(s_szErrorBuffer, false, 5.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 		return NULL;
 	}
 
@@ -1183,8 +1183,8 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 	TCSVStringTable soundTable;
 	if (!csv.LoadTable(baseFilename))
 	{
-		sprintf(g_szBuffer, "Unable to load character table %s", *baseFilename);
-		TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+		sprintf(s_szErrorBuffer, "Unable to load character table %s", *baseFilename);
+		TGO::UIMessage(s_szErrorBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 
 
 
@@ -1411,8 +1411,8 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 								}
 								if (!found)
 								{
-									sprintf(g_szBuffer, "<Reaction table %s, line %d> Contains rule with move index %d, which is not defined for this table", *baseFilename, csv.GetLineNumber(), idx);
-									TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+									sprintf(s_szErrorBuffer, "<Reaction table %s, line %d> Contains rule with move index %d, which is not defined for this table", *baseFilename, csv.GetLineNumber(), idx);
+									TGO::UIMessage(s_szErrorBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 								}
 							}
 						}
@@ -1445,8 +1445,8 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 										int rankIndex = TGCoreInterface::GetGCoreInterface()->ConvertStringToRank(readString);
 										if (rankIndex < 0 || rankIndex >= 32)
 										{
-											sprintf(g_szBuffer, "<Reaction table %s, line %d> Contains move level %d, which is not within the range 1 to %d", *baseFilename, csv.GetLineNumber(), idx, 255);
-											TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+											sprintf(s_szErrorBuffer, "<Reaction table %s, line %d> Contains move level %d, which is not within the range 1 to %d", *baseFilename, csv.GetLineNumber(), idx, 255);
+											TGO::UIMessage(s_szErrorBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 										}
 										else
 										{
@@ -2072,8 +2072,8 @@ TReactionTable* TReactionTable::LoadReactions(const TString& baseFilename, int t
 							unsigned int bit = THitLocations::NameToFlag(pRule->dLocation.dEntry[i]);
 							if (!bit)
 							{
-								sprintf(g_szBuffer, "<Reaction table %s, line %d> Contains unrecognized hit location '%s'", *baseFilename, csv.GetLineNumber(), pRule->dLocation.dEntry[i]);
-								TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+								sprintf(s_szErrorBuffer, "<Reaction table %s, line %d> Contains unrecognized hit location '%s'", *baseFilename, csv.GetLineNumber(), pRule->dLocation.dEntry[i]);
+								TGO::UIMessage(s_szErrorBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 							}
 							else
 							{
@@ -2315,8 +2315,8 @@ int TReactionTable::Constrain(int value, int min, int max, const char* desc) // 
 		return value;
 	else if (value == 0x600df00d)
 		return value;
-	sprintf(g_szBuffer, "%s must be between %d and %d: you entered %d", desc, min, max, value);
-	TGO::UIMessage(g_szBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
+	sprintf(s_szErrorBuffer, "%s must be between %d and %d: you entered %d", desc, min, max, value);
+	TGO::UIMessage(s_szErrorBuffer, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 	if (value < min)
 		return min;
 	return max;

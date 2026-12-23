@@ -217,7 +217,7 @@ inline const char* TIDStringsRegistry::Remove(const char* value) // FUNCTION: SH
 }
 inline void TIDStringsRegistry::OnMapUnload() // FUNCTION: SHH 0x10c95e90
 {
-	static bool doIt = false;
+	static bool doIt = true;
 	if (!doIt)
 		return;
 	int nDeleted = 0;

@@ -1,9 +1,9 @@
 #ifndef RNDVISUALHINT_ADDLIGHT_H
 #define RNDVISUALHINT_ADDLIGHT_H
 #include <new>
-#include "RndVisualHint.h"
+#include "VisualHints/RndVisualHint.h"
 #include "../RndColor.h"
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 #include "../../../Standard/StdMemory.h"
 
 struct TRndLight;

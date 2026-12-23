@@ -1,10 +1,10 @@
 // XMLDataLoader.cpp -- resource callbacks for XML input.
+#include "XMLHeader.h"
 #include "XMLDataLoader.h"
 #include "StdTextReader.h"
-
 const char* TXMLDataLoader::m_rootName;
 void* TXMLDataLoader::m_serializedData;
-bool TXMLDataLoader::m_lastSerializationStatus;
+bool TXMLDataLoader::m_lastSerializationStatus = false;
 
 
 

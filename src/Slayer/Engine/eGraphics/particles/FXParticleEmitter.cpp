@@ -1,5 +1,5 @@
 // FXParticleEmitter.cpp -- base particle emitter
-
+#include "RenderAPI.h"
 #include "FXParticleEmitter.h"
 #include "StdArchive.h"
 

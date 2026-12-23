@@ -8,7 +8,7 @@
 #include "../../SrcCore/GCore/GSound.h"
 #include "../../SrcCore/GCore/GObjects/IPoint.h"
 #include "../../SrcCore/GCore/GObjects/ITrigger.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TScriptDef;
 struct TFXHandle;

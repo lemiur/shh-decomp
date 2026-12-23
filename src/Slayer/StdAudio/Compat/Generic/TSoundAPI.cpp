@@ -1,7 +1,9 @@
+// include: c:\slayer\PC
+#include "Slayer\Standard\StdHashMulti.h"
 #include "../TSoundAPI.h"
 #include "TSoundTypes.h"
 #include "../../StdAudioConfiguration.h"
-#include "../../StdAudioContext.h"
+#include "StdAudioContext.h"
 #include "../../StdAudioHierarchy.h"
 #include "../../StdAudioFilter.h"
 #include "../../StdAudioPlayer.h"
@@ -14,17 +16,15 @@
 #include "../../Lib/360/StdAudioHeart.h"
 #include "../../../Standard/StdIDString.hpp"
 #include "../../../Standard/crc32.h"
-
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdMemory.h"
-#include "../../../Standard/StdFile.h"
+#include "StdFile.h"
 #include "../../../Standard/XMLDataLoader.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../StdGlobal/StdGlobalParams.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../StdOS/StdThreading.h"
-
 using namespace StdAudio;
 
 
@@ -147,7 +147,7 @@ TSoundAPI::~TSoundAPI() // FUNCTION: SHH 0x10c7f670
 static int s_nLastReverbPreset = -1;
 static StdAudioContext* s_pLoadingContext;
 static StdAudioTrimmer* s_pTrimmer;
-static const double s_UnknownTime = -1.0;
+
 
 
 
@@ -233,7 +233,7 @@ bool TSoundAPI::InitializeEngine() // FUNCTION: SHH 0x10c7fae0
 	{
 		m_pContext = new StdAudioContext;
 		m_pContext->SetName(SA_NAME_DEFAULT_CONTEXT);
-		int id = m_pContext->Find("Default Output");
+		int id = m_pContext->Find(SA_DEFAULT_OUTPUT_NAME);
 		m_pSpeaker = m_pContext->LockTurn<StdAudioSpeaker>(id);
 		if (!IsError(m_pSpeaker))
 		{
@@ -1285,7 +1285,7 @@ float TSoundAPI::GetPlayOffset(unsigned int handle) // FUNCTION: SHH 0x10c829f0
 	}
 
 	double fOffset = pTimeline->GetOffset();
-	if (fOffset == s_UnknownTime)
+	if (fOffset == SA_TIME_UNKNOWN)
 		fOffset = 0.0;
 	pTimeline->Unlock();
 	return static_cast<float>(fOffset);

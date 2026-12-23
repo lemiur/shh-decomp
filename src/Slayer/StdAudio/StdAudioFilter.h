@@ -171,8 +171,8 @@ struct StdAudioTrimmer : public StdAudioEmitter
 
 
 
-const float csafStereoCoeffDirect = 1.0f;
 const float csafStereoCoeffCenter = 0.7071f;
+const float csafStereoCoeffDirect = 1.0f;
 const float csafStereoCoeffRear = 0.8165f;
 const float csafStereoCoeffRearAlternate = 0.4472f;
 const float csafStereoDownmixScale = 1.0 / (csafStereoCoeffCenter + csafStereoCoeffDirect + csafStereoCoeffRear + csafStereoCoeffRearAlternate);

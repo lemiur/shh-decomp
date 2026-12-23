@@ -1,6 +1,6 @@
 #ifndef SHV_AIATTRIBUTESSHV_H
 #define SHV_AIATTRIBUTESSHV_H
-
+#include "SHV_CharClassNames.h"
 #include "../../SrcCore/GCore/AIAttributes.h"
 
 struct TAIAttributesSHV : public TAIAttributes

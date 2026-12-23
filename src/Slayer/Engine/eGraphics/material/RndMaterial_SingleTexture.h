@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_SINGLETEXTURE_H
 #define RNDMATERIAL_SINGLETEXTURE_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_SingleTexture : public TRndMaterial

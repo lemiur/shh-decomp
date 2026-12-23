@@ -1,7 +1,7 @@
 #ifndef TFACTORY_H
 #define TFACTORY_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 struct TFactoryBase
 {
@@ -13,7 +13,7 @@ struct TFactoryBase
 template <class T>
 struct TFactoryDef : public TRTTI
 {
-	TFactoryDef() { InitFactoryDef(); }
+	TFactoryDef() {}
 	void InitFactoryDef();
 	virtual TTypeInfoPrim GetFactoryTypeInfo() { return TTypeInfoPrim(); }
 	virtual const char* GetFactoryTypeName() { return ""; }
@@ -28,14 +28,14 @@ struct TFactoryDef : public TRTTI
 template <class T, class TClass, class TItem, class TParent>
 struct TFactoryItem : public TFactoryDef<T>
 {
-	virtual TTypeInfoPrim GetFactoryTypeInfo() { return TClass::GetRTTI(); }
+	TFactoryItem() { this->InitFactoryDef(); } virtual TTypeInfoPrim GetFactoryTypeInfo() { return TClass::GetRTTI(); }
 	virtual const char* GetFactoryTypeName() { return TClass::GetRTTIName(); }
 	virtual const char* GetParentFactoryTypeName() { return TParent::GetRTTIName(); }
 	virtual T* CreateFactoryItem() { return new TItem; }
 };
 
 template <class T>
-void TFactoryDef<T>::InitFactoryDef()
+inline void TFactoryDef<T>::InitFactoryDef()
 {
 	m_pNext = 0;
 	TFactoryDef* pRoot = GetRoot();

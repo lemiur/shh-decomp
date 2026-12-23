@@ -1,9 +1,9 @@
 #include "SceneFacialAnimation.h"
 #include "../../Standard/StdAssert.h"
-#include "../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Standard/StdMathTrig.h"
+#include <exception>
 enum { FACIAL_ANIMATION_GROUP_MAX = 5 };
-
 #define HALF_PI 1.5707964f
 
 

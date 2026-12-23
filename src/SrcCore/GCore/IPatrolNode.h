@@ -1,6 +1,6 @@
 #ifndef IPATROLNODE_H
 #define IPATROLNODE_H
-
+#include "VariableOperationNames.h"
 #include "IAIHint.h"
 
 struct TTypeInfoPrim;

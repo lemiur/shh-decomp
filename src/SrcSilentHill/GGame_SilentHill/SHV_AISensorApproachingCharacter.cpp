@@ -8,8 +8,8 @@
 #include "../../SrcCore/GCore/AIAttributes.h"
 #include "../../SrcCore/GCore/AIWorldState.h"
 #include "../../SrcCore/GCore/AITools.h"
+#include "VariableOperationNames.h"
 #undef GetObject
-
 
 
 

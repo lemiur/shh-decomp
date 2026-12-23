@@ -7,10 +7,10 @@
 #include "../../Slayer/StdOS/PC/StdThreading_PCXbox.h"
 #include "StdTimer.h"
 #include "../../Slayer/StdOS/StdThreading.h"
+// GLOBAL: SHH 0x11aa12a2
+volatile bool ICinematicLoader::s_bWaitingOnStreamTask = false; // volatile: The PC map records flags shared with the streaming task.
 // GLOBAL: SHH 0x11aa12a4
-IStreamedCinematicManager* ICinematicLoader::s_pFinalizeCinematic;
-// GLOBAL: SHH 0x11aa12a8
-TSynchronizationEvent* ICinematicLoader::s_pLoadSync;
+IStreamedCinematicManager* ICinematicLoader::s_pFinalizeCinematic = 0;
 // Equal order values follow the same return branch as greater values.
 int CompareCinematics(const IStreamedCinematicManager** ppCine1, const IStreamedCinematicManager** ppCine2) // FUNCTION: SHH 0x10756a80
 {
@@ -266,8 +266,8 @@ bool ICinematicLoader::LoadNext(int cinematicIndex, bool bAllowAsync) // FUNCTIO
 volatile bool ICinematicLoader::s_bAnimsAreLoading; // volatile: The PC map records flags shared with the streaming task.
 // GLOBAL: SHH 0x11aa12a1
 volatile bool ICinematicLoader::s_bAsyncLoadFailed; // volatile: The PC map records flags shared with the streaming task.
-// GLOBAL: SHH 0x11aa12a2
-volatile bool ICinematicLoader::s_bWaitingOnStreamTask; // volatile: The PC map records flags shared with the streaming task.
+// GLOBAL: SHH 0x11aa12a8
+TSynchronizationEvent* ICinematicLoader::s_pLoadSync = 0;
 
 
 

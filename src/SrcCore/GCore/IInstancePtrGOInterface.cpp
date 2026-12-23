@@ -1,6 +1,6 @@
 #include "IInstancePtrGOInterface.h"
 #include "GObjects/GO.h"
-
+#include <exception>
 
 
 

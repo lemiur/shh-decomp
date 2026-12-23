@@ -1,10 +1,10 @@
 #ifndef SHV_SHELL_COMBATWHEEL_H
 #define SHV_SHELL_COMBATWHEEL_H
-
+#include "CameraPriorityNames.h"
 #include "StdString.h"
 #include "StdIDString.hpp"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
-
+#include "CameraDebugModes.h"
 struct IWeapon;
 #include "SHV_UIScript.h"
 namespace _UI { struct TUIController; }

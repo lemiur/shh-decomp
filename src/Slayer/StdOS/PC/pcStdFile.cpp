@@ -1,18 +1,18 @@
 #include "pcStdFile.h"
-#include "../../Standard/StdFile.h"
+#include "StdFile.h"
 #include "../../Standard/StdFileName.h"
 #include "../../Standard/StdMem_Track.h"
 #include <direct.h>
 #include <io.h>
 #include <stdlib.h>
+#include <exception>
 
 
-
-
-
-
-
-
+// Unused in both builds. The Xbox 360 debug build names the two flag arrays.
+static bool s_seekDone[4] = { 0 };
+static bool s_seekPending[4] = { 0 };
+// Retail reserves 512 more bytes here that nothing reads or writes. The name and type are invented.
+static unsigned char s_seekScratch[512] = { 0 };
 
 
 

@@ -1,3 +1,5 @@
+// include: c:\slayer\PC
+#include "XMLHeader.h"
 #include "StdDynArray.hpp"
 #include "CharacterInventory.h"
 #include "IPickup.h"
@@ -5,13 +7,11 @@
 #undef GetObject
 #include "GO.h"
 #include "GameCharState.h"
-
 #include "CharScriptImplement.h"
 TCharScript_Navigation::TRule_PutAwayTakeOutRule* FindPutAwayTakeOutRule(ICharacter* pCharacter, IPickup* pPickup);
 #include "ITriggerActivate.h"
-#include "StdBitField.h"
-#include "../../GScriptCore/ScriptCharacter.h"
-
+#include "Slayer\standard\StdBitField.h"
+#include "ScriptCharacter.h"
 
 
 

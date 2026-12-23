@@ -11,14 +11,14 @@
 
 enum { STREAMGROUP_INITIALLY_LOADED = 1, STREAMGROUP_UI_OWNED = 4, STREAMGROUP_CANCELLED = 8, STREAMGROUP_LARGEST = 0x10, STREAMGROUP_ACTIVATION_DEFERRED = 0x20 };
 static const STD_CRITSEC_CATEGORY STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(35); // The PC build locks the trigger list with 35; the shared enum's STREAMGROUPTRIGGERLIST is 34.
-TSynchronizationEvent* TStreamManager::s_pIOSyncEvent;
-TSynchronizationEvent* TStreamManager::s_pStreamThreadSignal;
-volatile bool TStreamManager::s_bStreamThreadBusy; // volatile: X360 PDB streaming state member.
-volatile bool TStreamManager::s_bDestroyThread; // volatile: X360 PDB streaming state member.
-
-static bool s_bStreamingStarted;
-static int s_pendingGroupList[8];
-static volatile int s_numPendingGroups; // volatile: ProcessPendingGroupList (0x10f314c0) loads it into a register before the slot compare, as VC8 does only for a volatile operand.
+static bool s_bTempHackForceShutdown = false; static bool s_bStrMgrStarted = false;
+volatile bool TStreamManager::s_bStreamThreadBusy = false; // volatile: X360 PDB streaming state member.
+volatile bool TStreamManager::s_bDestroyThread = false; // volatile: X360 PDB streaming state member.
+static volatile int s_iPendingGroupListIndex = 0; // volatile: ProcessPendingGroupList (0x10f314c0) loads it into a register before the slot compare, as VC8 does only for a volatile operand.
+int nResourceBytes = 0; // GLOBAL: SHH 0x11df459c
+TSynchronizationEvent* TStreamManager::s_pIOSyncEvent = 0;
+static int s_aPendingGroupsForLoad[8];
+TSynchronizationEvent* TStreamManager::s_pStreamThreadSignal = 0;
 int s_cancelFrames;
 int StreamingLogEntryIndex;
 int s_tickFrame;
@@ -31,9 +31,9 @@ struct TDuplicateResource
 };
 
 static const char* g_groupStateNames[7] = { "In Memory", "Loading", "Triggered", "Unloaded", "Unload", "Nothing" };
-static const char s_lineEnd[] = "\r\n"; // One unpooled copy at 0x1174840c serves StreamingLog and EnableStreaming.
+static const char pStreamingLogFileName[] = "streaming.log"; static const char pStreamingLogLineFeed[] = "\r\n"; // One unpooled copy each (0x117483fc, 0x1174840c) serves StreamingLog and EnableStreaming.
 enum { BYTES_PER_MEGABYTE = 1024 * 1024 };
-static const float s_emulatedMegabytesPerSecond = 5.5f; // Emulated streaming rate; unpooled at 0x11748410.
+static const float EmulatedStreamingBandwith = 5.5f; // Emulated streaming rate; unpooled at 0x11748410.
 
 #include <windows.h>
 
@@ -204,12 +204,12 @@ void TStreamManager::StreamingLog(TString logString) // FUNCTION: SHH 0x10f2a3e0
 {
 	if (m_bStreamLogEnabled)
 	{
-		const TStdFileHandle* logFile = StdFile::Open(AppendAccess, "streaming.log", true);
+		const TStdFileHandle* logFile = StdFile::Open(AppendAccess, pStreamingLogFileName, true);
 		if (logFile)
 		{
 
 			StdFile::Serialize(logFile, logString.Length(), (void*)*logString);
-			StdFile::Serialize(logFile, sizeof(s_lineEnd) - 1, (void*)s_lineEnd);
+			StdFile::Serialize(logFile, sizeof(pStreamingLogLineFeed) - 1, (void*)pStreamingLogLineFeed);
 			StdFile::Close(logFile);
 		}
 	}
@@ -290,9 +290,9 @@ void TStreamManager::Init() // FUNCTION: SHH 0x10f2a4c0
 	TResource_Base* pResource = IStandard->base.pIF->pRes->GetResource(TFileName(*DummyName, LOWERCASE), RESOURCETYPE_TEXTURE);
 	m_pDummyStreamTexture = pResource->m_pData;
 	ASSERT(m_pDummyStreamTexture != NULL);
-	for (unsigned int i = 0; i < sizeof(s_pendingGroupList) / sizeof(s_pendingGroupList[0]); ++i)
-		s_pendingGroupList[i] = GlobalStreamingGroup;
-	s_numPendingGroups = 0;
+	for (unsigned int i = 0; i < sizeof(s_aPendingGroupsForLoad) / sizeof(s_aPendingGroupsForLoad[0]); ++i)
+		s_aPendingGroupsForLoad[i] = GlobalStreamingGroup;
+	s_iPendingGroupListIndex = 0;
 }
 
 
@@ -1595,7 +1595,7 @@ void TStreamManager::EnableStreaming(bool bEnable, bool bEmulate, bool bFromPak,
 
 	if (bLogEnabled)
 	{
-		const TStdFileHandle* pLogFile = StdFile::Open(CreateAccess, "streaming.log", false);
+		const TStdFileHandle* pLogFile = StdFile::Open(CreateAccess, pStreamingLogFileName, false);
 
 		if (!pLogFile)
 		{
@@ -1605,8 +1605,8 @@ void TStreamManager::EnableStreaming(bool bEnable, bool bEmulate, bool bFromPak,
 		else
 		{
 			StdFile::Serialize(pLogFile, startMessage.Length(), const_cast<char*>(*startMessage));
-			StdFile::Serialize(pLogFile, sizeof(s_lineEnd) - 1, (void*)s_lineEnd);
-			StdFile::Serialize(pLogFile, sizeof(s_lineEnd) - 1, (void*)s_lineEnd);
+			StdFile::Serialize(pLogFile, sizeof(pStreamingLogLineFeed) - 1, (void*)pStreamingLogLineFeed);
+			StdFile::Serialize(pLogFile, sizeof(pStreamingLogLineFeed) - 1, (void*)pStreamingLogLineFeed);
 			StdFile::Close(pLogFile);
 		}
 	}
@@ -2001,7 +2001,7 @@ void TStreamManager::InitStreamGroups() // FUNCTION: SHH 0x10f2ea80
 void TStreamManager::Start() // FUNCTION: SHH 0x10f2eb70
 {
 	m_dQueuedGroupsForActivation.Reserve(m_Groups.Length());
-	s_bStreamingStarted = true;
+	s_bStrMgrStarted = true;
 
 
 
@@ -3639,23 +3639,23 @@ void TStreamManager::LoadStreamGroup(int GroupIndex) // FUNCTION: SHH 0x10f31370
 		return;
 
 	TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC).Enter();
-	if (s_numPendingGroups >= (int)(sizeof(s_pendingGroupList) / sizeof(s_pendingGroupList[0])))
+	if (s_iPendingGroupListIndex >= (int)(sizeof(s_aPendingGroupsForLoad) / sizeof(s_aPendingGroupsForLoad[0])))
 	{
 		Warning(WARNING_LevelDesign, "Too many groups have been triggered.  Some requests will be ignored.");
-		s_numPendingGroups = 0;
+		s_iPendingGroupListIndex = 0;
 	}
 
 	bool bFound = false;
-	for (unsigned int i = 0; i < sizeof(s_pendingGroupList) / sizeof(s_pendingGroupList[0]); ++i)
+	for (unsigned int i = 0; i < sizeof(s_aPendingGroupsForLoad) / sizeof(s_aPendingGroupsForLoad[0]); ++i)
 	{
-		if (s_pendingGroupList[i] == GroupIndex)
+		if (s_aPendingGroupsForLoad[i] == GroupIndex)
 		{
 			bFound = true;
 			break;
 		}
 	}
 	if (!bFound)
-		s_pendingGroupList[s_numPendingGroups++] = GroupIndex;
+		s_aPendingGroupsForLoad[s_iPendingGroupListIndex++] = GroupIndex;
 	TCriticalSection::StdCriticalSection(STD_CRITSEC_STREAMGROUPTRIGGERLIST_PC).Exit();
 }
 
@@ -3682,17 +3682,17 @@ void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // FUN
 	int GroupIndex = -1;
 	int currentGroupIndex = GetCurrentStreamGroup();
 
-	if (s_numPendingGroups >= 8)
-		IStandard->base.pLog(TErrorString("OMG List Full %d\n", s_numPendingGroups).GetBuffer());
-	else if (s_numPendingGroups < 0 || s_numPendingGroups >= 8)
-		IStandard->base.pLog(TErrorString("OMG0 %d\n", s_numPendingGroups).GetBuffer());
+	if (s_iPendingGroupListIndex >= 8)
+		IStandard->base.pLog(TErrorString("OMG List Full %d\n", s_iPendingGroupListIndex).GetBuffer());
+	else if (s_iPendingGroupListIndex < 0 || s_iPendingGroupListIndex >= 8)
+		IStandard->base.pLog(TErrorString("OMG0 %d\n", s_iPendingGroupListIndex).GetBuffer());
 
-	for (unsigned int iSlot = 0; iSlot < s_numPendingGroups; iSlot++)
+	for (unsigned int iSlot = 0; iSlot < s_iPendingGroupListIndex; iSlot++)
 	{
 		if (iSlot >= 8)
 			IStandard->base.pLog(TErrorString("OMG1 %d\n", iSlot).GetBuffer());
 
-		int iTestGroupIndex = s_pendingGroupList[iSlot];
+		int iTestGroupIndex = s_aPendingGroupsForLoad[iSlot];
 		if (iTestGroupIndex < 0 || iTestGroupIndex >= m_Groups.Length())
 			IStandard->base.pLog(TErrorString("OMG2 %d\n", iTestGroupIndex).GetBuffer());
 
@@ -3711,14 +3711,14 @@ void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // FUN
 			if (bCheckCancellationOnly)
 				break;
 
-			int iMaxIndex = s_numPendingGroups;
+			int iMaxIndex = s_iPendingGroupListIndex;
 			for (; iSlot < iMaxIndex; iSlot++)
 			{
 				if (iSlot + 1 >= 8)
 					IStandard->base.pLog(TErrorString("OMG4 %d\n", iSlot).GetBuffer());
-				s_pendingGroupList[iSlot] = s_pendingGroupList[iSlot + 1];
+				s_aPendingGroupsForLoad[iSlot] = s_aPendingGroupsForLoad[iSlot + 1];
 			}
-			s_numPendingGroups--;
+			s_iPendingGroupListIndex--;
 			break;
 		}
 	}
@@ -3767,7 +3767,7 @@ void TStreamManager::ProcessPendingGroupList(bool bCheckCancellationOnly) // FUN
 	if (Group.status != STREAM_INMEMORY && Group.status != STREAM_LOADING)
 	{
 		if (m_bEmulateStreaming)
-			m_performance.fakeLoadTime = m_Groups[GroupIndex].totalAssetSize * (1 / (s_emulatedMegabytesPerSecond * BYTES_PER_MEGABYTE));
+			m_performance.fakeLoadTime = m_Groups[GroupIndex].totalAssetSize * (1 / (EmulatedStreamingBandwith * BYTES_PER_MEGABYTE));
 
 		m_performance.loadTime = 0.0f;
 		Group.bandwidth = 0.0f;

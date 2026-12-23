@@ -1,6 +1,7 @@
+#include "XMLHeader.h"
 #include "AIGoalSearchForLostTarget.h"
 #include "AIWorldState.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AIAttributes.h"
 #include "AIWorkingMemory.h"
@@ -9,8 +10,7 @@
 #include "AIMgr.h"
 #include "AIPathFinder.h"
 #include <float.h>
-
-
+#include "HintBoundTypeNames.h"
 
 
 

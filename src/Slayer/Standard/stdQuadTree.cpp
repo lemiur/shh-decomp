@@ -1,6 +1,6 @@
 // flags: /O2 /Ob2
 #include "stdQuadTree.h"
-
+#include <exception>
 
 
 

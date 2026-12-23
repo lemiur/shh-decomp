@@ -1,3 +1,4 @@
+#include "XMLHeader.h"
 #include "AIEvents.h"
 #include "StdDynArray.hpp"
 #include "TProperty.h"
@@ -6,18 +7,17 @@
 #include "AIConditions.h"
 #include "AIConfidence.h"
 #include "StdSequenceOptimizers.hpp"
-#include "StdRTTI.h"
-#include "GObjects/AI.h"
-#include "GObjects/ICharacter.h"
+#include "StdRtti.h"
+#include "AI.h"
+#include "ICharacter.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
 #include "AIAttributes.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 // include: c:\slayer\PC
 #include "AIConditionMgr.h"
 #include "GObjects/GO.h"
 #define _AI_NAME_ARRAY_LENGTH(names) (sizeof(names) / sizeof((names)[0]) - 1)
-
 // GLOBAL: SHH 0x118e61b8
 const char* s_AIEventNamesCore[] =
 {

@@ -2,7 +2,7 @@
 #define XMLSPECIALFX_WEATHERFXTEXTURES_HPP
 
 #include "XMLSpecialFXObjects.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 
 struct TRndTexture;

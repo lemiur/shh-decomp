@@ -1,6 +1,6 @@
 #include "StdOctTree.h"
 #include "StdDynArray.hpp"
-
+#include <exception>
 static int s_nextNodeId;
 
 unsigned int L_IndexMapper(unsigned int xc, unsigned int yc, unsigned int zc);

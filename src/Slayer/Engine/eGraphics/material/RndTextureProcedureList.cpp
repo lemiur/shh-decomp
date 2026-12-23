@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "RndTextureProcedureList.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
@@ -11,7 +12,6 @@
 #include "Standard.h"
 static inline TResourceManager* IResource() { return IStandard->base.pIF->pRes; }
 #include "../../../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
-
 
 
 

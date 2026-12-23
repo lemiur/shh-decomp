@@ -1,11 +1,11 @@
 #include "AIActivity.h"
 #include "AIAttributes.h"
 #include "AITools.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "StdDynArray.hpp"
 #include "AISquad.h"
 #include "TGCoreInterface.h"
-
+#include "VariableOperationNames.h"
 const char* s_activityStatusNames[] = {
 	"Ready",
 	"Complete",

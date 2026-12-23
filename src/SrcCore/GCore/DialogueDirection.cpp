@@ -1,34 +1,34 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "XMLSpecialFXObjects.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #include "DialogueEngine.h"
 #include "TTargetConditionBase.h"
-#include "../GScriptCore/Scripting.h"
-#include "StdDynArray.hpp"
-#include "Slayer/standard/StdBitField.h"
-#include "StdMem_Helper.h"
+#include "Slayer\standard\StdBitField.h"
 // include: c:\slayer\PC
 #include "GO.h"
-#include "IAnimatedMesh.h"
 #include "ICharacter.h"
 #include "TGameFacialAnimation.h"
 #include "../GMesh/GMMesh.h"
 #include "../../Slayer/Standard/StdPhoneme.h"
 #include "GObjects/XMLSpecialFXManager.h"
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// flags: /D RND_EXTERNAL
 
 
 

@@ -1,5 +1,5 @@
 // path: Slayer\Engine\eGraphics\platform_specific\Dx9\RndTexture_DX9.cpp
-#include "../../material/RndTexture.h"
+#include "RenderAPI.h"
 #include "../../material/RndDynamicTexture.h"
 #include "../../../../StdGlobal/EGInterface.h"
 #include "StdString.h"
@@ -15,8 +15,8 @@
 #include <d3dx9.h>
 #include <string.h>
 #pragma intrinsic(strcpy, strlen)
-#include "../../system/RndDisplayManager.h"
-#include "../../material/RndSTImageBase.h"
+#include "System/RndDisplayManager.h"
+#include "Material/RndSTImageBase.h"
 #include "../../../../StdGlobal/StdGlobalStream.h"
 D3DFORMAT gD3dCompressionFormat[ST_TEXTURECOMPRESSION_NUMTYPES] = { D3DFMT_A8R8G8B8, D3DFMT_DXT1, D3DFMT_DXT2, D3DFMT_DXT3, D3DFMT_DXT4, D3DFMT_DXT5, D3DFMT_UNKNOWN }; // GLOBAL: SHH 0x11901540
 bool TRndTexture_PlatformSpecific::LoadFromArchive(TArchiveReadFile& archive, TSYTImageHeader& header) // FUNCTION: SHH 0x111684e0

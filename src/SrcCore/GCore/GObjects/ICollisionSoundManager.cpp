@@ -11,7 +11,7 @@
 #include "StdMathInclude.h"
 #include "StdMathMatrix.h"
 #include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #undef PlaySound // windows.h (TXMLPropertyFormatter.hpp) maps PlaySound to PlaySoundA; the member keeps its name

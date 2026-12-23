@@ -1,8 +1,8 @@
 #include "consolecommands.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../../Standard/StdSimple.h"
 #include "consolewindows.h"
-
+#include <exception>
 
 
 

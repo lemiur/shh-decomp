@@ -1,6 +1,6 @@
 #ifndef TPOSEBLENDVIEWMAPPER_H
 #define TPOSEBLENDVIEWMAPPER_H
-
+#include "VariableOperationNames.h"
 #include "StdDynArray.h"
 #include "StdMathMatrix.h"
 

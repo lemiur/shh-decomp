@@ -1,13 +1,13 @@
 #include "AIActionApproachEnemy.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AIStateGoto.h"
 #include "AIBrain.h"
 #include "AITools.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "AIMgr.h"
 #include "AIPathFinder.h"
-
+#include "VariableOperationNames.h"
 
 
 

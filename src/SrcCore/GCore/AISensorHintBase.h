@@ -1,6 +1,6 @@
 #ifndef AISENSORHINTBASE_H
 #define AISENSORHINTBASE_H
-
+#include "VariableOperationNames.h"
 #include "AISensorBase.h"
 #include "StdDynArray.h"
 #include "IInstancePtr.hpp"

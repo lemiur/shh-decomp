@@ -1,6 +1,6 @@
 #ifndef SURFACEMATERIAL_H
 #define SURFACEMATERIAL_H
-
+#include "XMLHeader.h"
 #include "../../Standard/StdIDString.hpp"
 #include "../../Standard/StdString.h"
 #include "../../Standard/StdDynArray.h"

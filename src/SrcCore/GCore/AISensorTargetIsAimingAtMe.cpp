@@ -1,15 +1,15 @@
 #include "AISensorTargetIsAimingAtMe.h"
 #include "AIWorldState.h"
 #include "AIWeaponTools.h"
-#include "GObjects/ICharacter.h"
-#include "GObjects/AI.h"
+#include "ICharacter.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AITools.h"
 #include "GObjects/GO.h"
 #include "StdMathTrig.h"
 #include "AIWorldState.h"
-#include "StdRTTI.h"
-
+#include "StdRtti.h"
+#include "VariableOperationNames.h"
 
 
 

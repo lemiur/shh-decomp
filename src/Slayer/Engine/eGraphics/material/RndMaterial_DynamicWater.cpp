@@ -1,10 +1,11 @@
+#include "RenderAPI.h"
 #include "RndMaterial_DynamicWater.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "RndMaterialShaders_DX9.hpp"
-#include "../Geometry/RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "RndTexture.h"
 #include "RndMaterial.hpp"
-#include "../Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "../Scene/RndReflectionPlane.h"
 #include "../system/RndDriver.hpp"
 const int TRndMaterial_DynamicWater::DampeningTextureSlotIndex = 3; // GLOBAL: SHH 0x1175cd28
@@ -14,9 +15,8 @@ const int TRndMaterial_DynamicWater::SimulationVertexTextureSlotIndex = 0; // GL
 #include "../VisualHints/RndVisualHint_Texture.h"
 #include "../VisualHints/RndVisualHint_Tint.h"
 #include "../VisualHints/RndVisualHint_UVMod.h"
-#include "../system/RndDisplayManager.h"
-#include "../system/RndCameraState.hpp"
-
+#include "System/RndDisplayManager.h"
+#include "System/RndCameraState.hpp"
 
 
 

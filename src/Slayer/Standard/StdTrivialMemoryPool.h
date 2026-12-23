@@ -1,6 +1,6 @@
 #ifndef STDTRIVIALMEMORYPOOL_H
 #define STDTRIVIALMEMORYPOOL_H
-
+#include <exception>
 #include "StdMem_Helper.h"
 #include "StdMem_Track.h"
 

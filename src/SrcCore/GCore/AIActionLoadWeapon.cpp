@@ -1,7 +1,7 @@
 #include "AIActionLoadWeapon.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIWeaponTools.h"
-
+#include "VariableOperationNames.h"
 
 
 

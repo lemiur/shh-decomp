@@ -2,7 +2,7 @@
 
 #include "StdAssert.h"
 #include "StdSimple.h"
-
+#include <exception>
 int g_numEngineWarnings; // GLOBAL: SHH 0x119f6298
 
 

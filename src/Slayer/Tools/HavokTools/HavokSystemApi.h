@@ -29,9 +29,9 @@ enum HK_MEMORY_CLASS
 class hkLimitedMemoryListener;
 class hkOstream : public hkReferencedObject { public: hkOstream(const char* filename); hkOstream(class hkStreamWriter* sw); ~hkOstream(); hkOstream& operator<<(const char* s); hkOstream& operator<<(char c); hkOstream& operator<<(int i); class hkStreamWriter* getStreamWriter() { return m_writer; } class hkStreamWriter* m_writer; };
 
+struct hkMemChunk { static const unsigned int PINUSE_BIT = 1; static const unsigned int CINUSE_BIT = 2; static const unsigned int INUSE_BITS = 3; static const unsigned int ALIGN = 16; static const unsigned int ALIGN_MASK = 15; static const unsigned int PAYLOAD_OFFSET = 16; }; class hkLargeBlockAllocator { protected: static const unsigned int NTREEBINS = 32; static const unsigned int TREEBIN_SHIFT = 8; static const unsigned int MIN_LARGE_SIZE = 256; static const unsigned int SIZE_T_BITSIZE = 32; }; // the constants alone; the SDK's other members are not declared
 struct hkMemoryStatistics
-{
-	static const unsigned int INFINITE_SIZE;
+{ static const unsigned int INFINITE_SIZE = 0xffffffff;
 	unsigned int m_allocated;
 	unsigned int m_used;
 	unsigned int m_available;

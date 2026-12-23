@@ -7,7 +7,7 @@
 #include "IPoint.h"
 #include "TInstRenderData.h"
 #include "GameCharState.h"
-
+#include "VariableOperationNames.h"
 static const char* s_pDamageModeDesc[] =
 {
 	"Steady",

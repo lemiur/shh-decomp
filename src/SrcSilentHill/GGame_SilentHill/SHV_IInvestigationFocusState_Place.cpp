@@ -18,7 +18,7 @@
 const char* s_takeModes[] = {
 	"Dont allow take",
 	"Take always",
-	"Take until expected"
+	"Take until expected", 0
 };
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 

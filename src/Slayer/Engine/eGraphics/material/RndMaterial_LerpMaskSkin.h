@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_LERPMASKSKIN_H
 #define RNDMATERIAL_LERPMASKSKIN_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_LerpMaskSkin : public TRndMaterial
@@ -32,7 +32,7 @@ public:
 	virtual void Enable();
 	static void LoadShaders();
 	static void UnloadShaders();
-	static const int MaskTextureIndex;
+	static const int MaskTextureIndex = 8;
 	virtual void AttachToRenderable(TRndRenderable* pRenderable);
 	virtual void DetachFromRenderable(TRndRenderable* pRenderable);
 	virtual void Render(TRndRenderable* pRenderable);

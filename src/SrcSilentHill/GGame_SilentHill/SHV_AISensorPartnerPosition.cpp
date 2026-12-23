@@ -12,8 +12,8 @@
 #include "GO.h"
 #include "ICharacter.h"
 #include "SHV_AIEnumValues.h"
-
-
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 
 
 

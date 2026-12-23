@@ -4,7 +4,7 @@
 #include <float.h>
 #include <direct.h>
 #include <string.h>
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdContainerManager.h"
 #include "../../eShellManager/gamemanager.h"
 #include "../../../StdGlobal/StdGlobalShell.h"
@@ -52,24 +52,24 @@ struct TShellImplementation : public TShellInterface
 	virtual void LostContext(); // override, xmain.h:65
 }; // sizeof 0x4
 
-// GLOBAL: SHH 0x11df3d64
-TShellInterface* TShellInterface::s_Interface;
+
+
 
 // The Windows shell's file statics. The map does not name them, so their names are invented.
 static HWND hwndApp;
-static HINSTANCE hInstance;
-static bool bActive;
-static bool bAborting;
-static bool bLostContext;
-static bool bLogDisabled;
-static ShellModeType shellMode;
-static char szLogName[MAX_PATH];
+static HINSTANCE hInstance = 0;
+static bool bActive = false;
+static bool bAborting = false;
+static bool bLostContext = false;
+static bool bLogDisabled = false;
+static ShellModeType shellMode = SHELLMODE_NORMAL;
+
 static bool bShowMouseCursor = true;
 static bool bQueueWarnings = true;
 static int windowWidth = 1280;
 static int windowHeight = 720;
-static TParameterList launchParameters;
-static TArray<TString> queuedWarnings[WARNING_Count];
+static TParameterList s_parameterList;
+static TArray<TString> g_dPanic[WARNING_Count];
 
 LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam);
 void ShellUserWarning(TWarningCategory category, const char* lpszBuf);
@@ -77,7 +77,7 @@ bool ShellAbort(const char* lpszBuf);
 void ErrorToUser(TErrorToUser errorCode, bool checkStandardFileCodes, const TString& userMessage);
 
 // GLOBAL: SHH 0x11eb1b28
-TShellImplementation* gShell;
+TShellImplementation* gShell = 0; int g_RelaunchGame = 0; static char szLogName[256] = { 0 };
 
 enum TGameManagerFlags
 {
@@ -378,7 +378,7 @@ void ShellUserMessage(const char* lpszBuf) // FUNCTION: SHH 0x1118ca20
 	OutputDebugStringA("\n");
 }
 
-int g_RelaunchGame; // GLOBAL: SHH 0x11eb1b2c
+
 
 void ShellRelaunch(const TString& parameters) // FUNCTION: SHH 0x1118ce80
 {
@@ -567,7 +567,7 @@ template TResource<TRndMaterial>::TResource(TResource_Base* pData);
 
 void ShellSetLaunchParameterList(const TString& params) // FUNCTION: SHH 0x1118db70
 {
-	launchParameters.Set(params.GetBufPtr());
+	s_parameterList.Set(params.GetBufPtr());
 }
 
 void TShellImplementation::Message(const TString& name) // FUNCTION: SHH 0x1118cf10
@@ -591,7 +591,7 @@ void ShellUserWarning(TWarningCategory category, const char* lpszBuf) // FUNCTIO
 	TString message("<WARNING: %s> %s", WARNING_CATEGORY_NAMES[category], lpszBuf);
 	ShellUserMessage(message.GetBufPtr());
 	if (bQueueWarnings)
-		queuedWarnings[category].Add(TString(lpszBuf));
+		g_dPanic[category].Add(TString(lpszBuf));
 }
 
 namespace
@@ -942,11 +942,11 @@ LRESULT CALLBACK WndProc(HWND hWnd, UINT message, WPARAM wParam, LPARAM lParam) 
 
 int ExecuteGame(bool showTitleScreen, HINSTANCE hInst) // FUNCTION: SHH 0x1118dbd0
 {
-	launchParameters.Set(__argc, __argv);
+	s_parameterList.Set(__argc, __argv);
 	StdSystemMemTracker::Enable(true);
 	IStandard->base.pIF = new TEInterface;
 	IStandard->base.pIF->pShellInterface = gShell;
-	TGameManager::Init(launchParameters.nParam, const_cast<const char**>(launchParameters.dParam));
+	TGameManager::Init(s_parameterList.nParam, const_cast<const char**>(s_parameterList.dParam));
 	strcpy(IStandard->base.pIF->szCrashReportXMLFile, "SlayerCrashReport.xml");
 	if (!IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
 	{
@@ -1022,10 +1022,10 @@ void TShellImplementation::DisplayQueuedWarnings() // FUNCTION: SHH 0x1118e050
 	TString categoryTitle; // Unused in retail; constructed and destroyed around the warning loop.
 	for (int i = 0; i < WARNING_Count; i++)
 	{
-		if (queuedWarnings[i].Length())
+		if (g_dPanic[i].Length())
 		{
-			totalWarnings += queuedWarnings[i].Length();
-			message.Append(TString("%s: %d\n", WARNING_CATEGORY_NAMES[i], queuedWarnings[i].Length()));
+			totalWarnings += g_dPanic[i].Length();
+			message.Append(TString("%s: %d\n", WARNING_CATEGORY_NAMES[i], g_dPanic[i].Length()));
 		}
 	}
 	if (!totalWarnings)
@@ -1039,7 +1039,7 @@ void TShellImplementation::DisplayQueuedWarnings() // FUNCTION: SHH 0x1118e050
 	bool bPrintedHeader = false;
 	for (int i = 0; i < WARNING_Count; i++)
 	{
-		int count = queuedWarnings[i].Length();
+		int count = g_dPanic[i].Length();
 		if (count)
 		{
 			if (!bPrintedHeader)
@@ -1050,7 +1050,7 @@ void TShellImplementation::DisplayQueuedWarnings() // FUNCTION: SHH 0x1118e050
 			message.Append("\n");
 			for (int j = 0; j < count; j++)
 			{
-				TString line("   %s\n", queuedWarnings[i].At(j).GetBufPtr());
+				TString line("   %s\n", g_dPanic[i].At(j).GetBufPtr());
 				if (j < 55)
 					message.Append(line);
 				else
@@ -1066,7 +1066,7 @@ void TShellImplementation::DisplayQueuedWarnings() // FUNCTION: SHH 0x1118e050
 	if (bPrintedHeader)
 		ShellUserMessage("*******************************************");
 	for (int i = 0; i < WARNING_Count; i++)
-		queuedWarnings[i].Clear();
+		g_dPanic[i].Clear();
 }
 
 
@@ -1078,10 +1078,10 @@ void ShellDisplayQueuedWarnings() // FUNCTION: SHH 0x1118e5d0
 	TString categoryTitle; // Unused in retail; constructed and destroyed around the warning loop.
 	for (int i = 0; i < WARNING_Count; i++)
 	{
-		if (queuedWarnings[i].Length())
+		if (g_dPanic[i].Length())
 		{
-			totalWarnings += queuedWarnings[i].Length();
-			message.Append(TString("%s: %d\n", WARNING_CATEGORY_NAMES[i], queuedWarnings[i].Length()));
+			totalWarnings += g_dPanic[i].Length();
+			message.Append(TString("%s: %d\n", WARNING_CATEGORY_NAMES[i], g_dPanic[i].Length()));
 		}
 	}
 	if (!totalWarnings)
@@ -1095,7 +1095,7 @@ void ShellDisplayQueuedWarnings() // FUNCTION: SHH 0x1118e5d0
 	bool bPrintedHeader = false;
 	for (int i = 0; i < WARNING_Count; i++)
 	{
-		int count = queuedWarnings[i].Length();
+		int count = g_dPanic[i].Length();
 		if (count)
 		{
 			if (!bPrintedHeader)
@@ -1106,7 +1106,7 @@ void ShellDisplayQueuedWarnings() // FUNCTION: SHH 0x1118e5d0
 			message.Append("\n");
 			for (int j = 0; j < count; j++)
 			{
-				TString line("   %s\n", queuedWarnings[i].At(j).GetBufPtr());
+				TString line("   %s\n", g_dPanic[i].At(j).GetBufPtr());
 				if (j < 55)
 					message.Append(line);
 				else
@@ -1122,10 +1122,10 @@ void ShellDisplayQueuedWarnings() // FUNCTION: SHH 0x1118e5d0
 	if (bPrintedHeader)
 		ShellUserMessage("*******************************************");
 	for (int i = 0; i < WARNING_Count; i++)
-		queuedWarnings[i].Clear();
+		g_dPanic[i].Clear();
 }
 
-int g_ReloadVidRes;
-int g_ReloadVidResH;
-int g_ReloadRefresh;
-int g_ReloadLowQualityRendering;
+int g_ReloadVidRes = 0;
+int g_ReloadVidResH = 0;
+int g_ReloadRefresh = 0;
+int g_ReloadLowQualityRendering = 0;

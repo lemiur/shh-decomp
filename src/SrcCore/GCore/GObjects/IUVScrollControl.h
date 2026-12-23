@@ -4,7 +4,7 @@
 #include "IEntity.h"
 #include "../IInstancePtr.hpp"
 #include "StdString.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdDynArray.h"
 #include "StdMathVector.h"
 

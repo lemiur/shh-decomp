@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "rndDeviceManager.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 #include "../MoviePlayer/RndMoviePlayer.h"
@@ -6,36 +7,35 @@
 #include "../../../StdOS/PC/StdThreading_PCXbox.h"
 #include "../../../Standard/StdAssert.h"
 #include <windows.h>
-#include "../Geometry/RndRenderable.h"
-bool (*TRndDeviceManager::RayTrace)(const TVector&, const TVector&);
-float TRndDeviceManager::s_currentTimeMs;
-float TRndDeviceManager::s_currentTimeSecs;
-float TRndDeviceManager::s_currentTimeDeltaMs;
-float TRndDeviceManager::s_currentTimeDeltaSecs;
-float TRndDeviceManager::s_gammaAdjustment;
-float TRndDeviceManager::s_lastGammaAdjNeg1To1;
-unsigned int TRndDeviceManager::s_renderThreadID;
-unsigned int TRndDeviceManager::s_ownerThreadID;
-volatile bool TRndDeviceManager::s_bActivated = true; // volatile: retail decorated name and X360 type
-unsigned int g_renderThreadID; unsigned int g_loadingThreadID;
-unsigned int g_mainThreadID; float TRndDeviceManager::s_absToVirtualWidthScale = 1.0f; float TRndDeviceManager::s_absToVirtualHeightScale = 1.0f; volatile bool TRndDeviceManager::s_renderTargetsWereReset = true; bool TRndDeviceManager::s_bEnableMovieSynchronization = true; char TRndDeviceManager::s_shaderPath[272]; bool TRndDeviceManager::s_bInitialized; volatile bool TRndDeviceManager::s_resetRenderTargets; bool TRndDeviceManager::s_bDoingSafeDelete; bool TRndDeviceManager::s_bReadyForRendering; TRndDeviceManagerParams TRndDeviceManager::s_clientParams; // volatile: retail decorated name (0_NC)
-static bool s_bOwnerThreadIsMainThread;
-static TSynchronizationEvent* s_pThreadSync;
-static TThread* s_pMovieThreadHandle;
-static TSynchronizationEvent* s_pMovieThreadStart;
-static TSynchronizationEvent* s_pMovieThreadSync;
-static bool s_bMovieThreadActive;
-static volatile bool s_bShuttingDownMoviePlayer; // volatile: X360 PDB
-static bool s_bMapUnloading; // name inferred: set while OnMapUnload runs; BeginFrame skips movie compositing then
-enum { RND_MAX_END_FRAME_CALLBACKS = 3 };
-void (*TRndDeviceManager::s_EndFrameCallbacks[3])();
-int TRndDeviceManager::s_numEndFrameCallbacks;
+#include "Geometry/rndRenderable.h"
+bool TRndDeviceManager::s_bInitialized = false;
+volatile bool TRndDeviceManager::s_resetRenderTargets = false;
+bool TRndDeviceManager::s_bDoingSafeDelete = false;
+bool TRndDeviceManager::s_bReadyForRendering = false;
+bool (*TRndDeviceManager::RayTrace)(const TVector&, const TVector&) = 0;
+unsigned int TRndDeviceManager::s_renderThreadID = 0;
+unsigned int TRndDeviceManager::s_ownerThreadID = 0;
+float TRndDeviceManager::s_currentTimeMs = 0.0f; float TRndDeviceManager::s_currentTimeSecs = 0.0f;
+float TRndDeviceManager::s_currentTimeDeltaMs = 0.0f;
+float TRndDeviceManager::s_currentTimeDeltaSecs = 0.0f;
+volatile bool TRndDeviceManager::s_bHandleMapShutdown = false; // volatile: retail decorated name (2_NC)
+static bool s_bDisableRendering = false; static bool s_bRenderThreadActive = false; static volatile bool s_bShuttingDown = false; // set while OnMapUnload runs; BeginFrame skips movie compositing then
+void (*TRndDeviceManager::s_EndFrameCallbacks[3])() = { 0 };
+int TRndDeviceManager::s_numEndFrameCallbacks = 0;
+static TThread* s_pThreadHandle = 0; static TSynchronizationEvent* s_pThreadStart = 0; static TSynchronizationEvent* s_pThreadSync = 0;
+static unsigned int s_deleteListIndex = 0;
+static TThread* s_pMovieThreadHandle = 0;
+static TSynchronizationEvent* s_pMovieThreadStart = 0;
+static TSynchronizationEvent* s_pMovieThreadSync = 0; static bool s_bMovieThreadActive = false; // s_bShuttingDownMoviePlayer is volatile: X360 PDB
+enum { RND_MAXENDFRAMECALLBACKS = 3 };
+static volatile bool s_bShuttingDownMoviePlayer = false; float TRndDeviceManager::s_absToVirtualWidthScale = 1.0f; float TRndDeviceManager::s_absToVirtualHeightScale = 1.0f; volatile bool TRndDeviceManager::s_renderTargetsWereReset = true; bool TRndDeviceManager::s_bEnableMovieSynchronization = true; volatile bool TRndDeviceManager::s_bActivated = true; char TRndDeviceManager::s_shaderPath[272]; static bool s_bEnableStreamingSynchronization = false; unsigned int g_renderThreadID = 0; unsigned int g_mainThreadID = 0; unsigned int g_loadingThreadID = 0; TRndDeviceManagerParams TRndDeviceManager::s_clientParams; // volatile: retail decorated name (0_NC) // volatile: X360 PDB
+float TRndDeviceManager::s_gammaAdjustment = 0.0f;
 #include "../../../Standard/StdCriticalSection.h"
 #include "../../../Standard/StdDynArray.h"
-static TArray<TRndRenderable*> s_deadRenderables;
+static TArray<TRndRenderable*> s_pendingDeadList;
 enum { RND_DEFERRED_DEAD_LISTS = 1 };
-static TArray<TRndRenderable*> s_deferredDeadRenderables[RND_DEFERRED_DEAD_LISTS];
-static unsigned int s_deferredDeadRenderableIndex;
+static TArray<TRndRenderable*> s_deleteList[RND_DEFERRED_DEAD_LISTS];
+float TRndDeviceManager::s_lastGammaAdjNeg1To1 = 0.0f;
 // The PC renderer reserves category 25 for the dead-renderable queue.
 static const STD_CRITSEC_CATEGORY STD_CRITSEC_RENDERABLEDEADLIST_PC = static_cast<STD_CRITSEC_CATEGORY>(25);
 #include "../Components/rndWeatherFog.h"
@@ -76,21 +76,21 @@ static const STD_CRITSEC_CATEGORY STD_CRITSEC_RENDERABLEDEADLIST_PC = static_cas
 #include "../material/RndMaterial_UVsOpacityNormalMap.h"
 #include "../material/RndTextureOperator_BlendBlit.h"
 #include "../material/RndTextureOperator_RenderImmToTexture.h"
-#include "../material/RndTextureOperator_RenderProjectionToUV.h"
+#include "RndTextureOperator_RenderProjectionToUV.h"
 #include "../material/RndTextureProcedure_DynamicWater.h"
-#include "RndDisplayManager.h"
-#include "../../../Standard/StdDynArray.hpp"
-#include "../Scene/RndCamera.hpp"
+#include "System/RndDisplayManager.h"
+#include "StdDynArray.hpp"
+#include "Scene/RndCamera.hpp"
 #include "../Scene/RndDecalAgent.h"
 #include "../Scene/RndProcGeometryAgent.h"
 #include "../Components/rndComponent.h"
 #include "../MoviePlayer/RndPlaybackInterface.h"
-#include "../Scene/RndScene.h"
-#include "../material/RndTextureProcedureManager.h"
+#include "Scene/RndScene.h"
+#include "Material/RndTextureProcedureManager.h"
 #include "../material/RndDynamicTextureManager.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "../Scene/RndVolumetric.h"
-#include "RndMemory.h"
+#include "System/RndMemory.h"
 #include "RndResourceManager.h"
 #include "../Geometry/RndClothMeshInterface.h"
 #include "../Geometry/RndParticleGeom.h"
@@ -105,12 +105,12 @@ static const STD_CRITSEC_CATEGORY STD_CRITSEC_DEFERREDDEADLIST_PC = static_cast<
 #include "../Scene/RndShadowMapAgent.h"
 #include "RndShaderPak.h"
 #include "../Geometry/RndVtxFormat.h"
-#include "../Scene/RndLight.h"
+#include "Scene/rndLight.h"
 #define RndCurrentThreadID() Threading_GetCurrentThreadId()
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../Helpers/RndFont.h"
 #include "RndMemImage.h"
-#include "../VisualHints/RndVisualHint.h"
+#include "VisualHints/RndVisualHint.h"
 #include "../VisualHints/RndVisualHint_Debug.h"
 #include "RndCameraState.h"
 #include "../../../Standard/StdStatistics.h"
@@ -120,12 +120,12 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../Scene/RndRainSplashAgent.h"
 #include "../Scene/RndMotionBlurAgent.h"
 #include "RndResourceManagerStub.h"
-#include "../Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../Scene/RndCamera.h"
-#include "../Scene/RndConvexHull.h"
+#include "scene/RndConvexHull.h"
 #include "../Geometry/RndMesh.h"
-#include "../Geometry/rndModel.h"
-#include "../Geometry/RndClothMesh.h"
+#include "Geometry/rndModel.h"
+#include "RndClothMesh.h"
 bool DummyCollisionCallback(const TVector& srcPos, const TVector& destPos) // FUNCTION: SHH 0x11145d70
 {
 	return false;
@@ -336,11 +336,11 @@ bool TRndDeviceManager::Init(const TRndDeviceManagerParams& params, TRndWindowMa
 	s_currentTimeDeltaMs = 0.0f;
 	s_renderThreadID = 0;
 	s_bDoingSafeDelete = false;
-	s_deferredDeadRenderableIndex = 0;
+	s_deleteListIndex = 0;
 
-	s_deadRenderables.Reserve(64);
+	s_pendingDeadList.Reserve(64);
 	for (int i = 0; i < RND_DEFERRED_DEAD_LISTS; ++i)
-		s_deferredDeadRenderables[i].Reserve(64);
+		s_deleteList[i].Reserve(64);
 
 
 
@@ -477,7 +477,7 @@ bool TRndDeviceManager::Init(const TRndDeviceManagerParams& params, TRndWindowMa
 void TRndDeviceManager::AddDeadRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x111476d0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
-	s_deadRenderables.Add(pRenderable);
+	s_pendingDeadList.Add(pRenderable);
 
 }
 
@@ -485,14 +485,14 @@ void TRndDeviceManager::DeleteDeadRenderables() // FUNCTION: SHH 0x11147740
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
 
-	s_deferredDeadRenderableIndex = (s_deferredDeadRenderableIndex + 1) & (RND_DEFERRED_DEAD_LISTS - 1);
+	s_deleteListIndex = (s_deleteListIndex + 1) & (RND_DEFERRED_DEAD_LISTS - 1);
 
-	unsigned int numEntries = s_deadRenderables.Length();
+	unsigned int numEntries = s_pendingDeadList.Length();
 	unsigned int numDeleted = 0;
 	unsigned int numSeen = 0;
 	for (unsigned int i = 0; i < numEntries; ++i)
 	{
-		TRndRenderable* pRenderable = s_deadRenderables.At(i);
+		TRndRenderable* pRenderable = s_pendingDeadList.At(i);
 
 		if (pRenderable)
 		{
@@ -502,8 +502,8 @@ void TRndDeviceManager::DeleteDeadRenderables() // FUNCTION: SHH 0x11147740
 			{
 				++numDeleted;
 
-				s_deferredDeadRenderables[s_deferredDeadRenderableIndex].Add(pRenderable);
-				s_deadRenderables.At(i) = 0;
+				s_deleteList[s_deleteListIndex].Add(pRenderable);
+				s_pendingDeadList.At(i) = 0;
 			}
 		}
 	}
@@ -511,14 +511,14 @@ void TRndDeviceManager::DeleteDeadRenderables() // FUNCTION: SHH 0x11147740
 
 
 	if (numDeleted == numSeen)
-		s_deadRenderables.Clear();
+		s_pendingDeadList.Clear();
 }
 
 
 static void DeleteDeferredDeadRenderables() // FUNCTION: SHH 0x11147d70 static DeleteDeferredDeadRenderables
 {
 
-	TArray<TRndRenderable*>& deadList = s_deferredDeadRenderables[(s_deferredDeadRenderableIndex + 1) & (RND_DEFERRED_DEAD_LISTS - 1)];
+	TArray<TRndRenderable*>& deadList = s_deleteList[(s_deleteListIndex + 1) & (RND_DEFERRED_DEAD_LISTS - 1)];
 
 
 
@@ -543,11 +543,11 @@ void TRndDeviceManager::SetOwnerThread() // FUNCTION: SHH 0x11147870
 	s_ownerThreadID = Threading_GetCurrentThreadId();
 	if (s_ownerThreadID == g_mainThreadID)
 	{
-		s_bOwnerThreadIsMainThread = true;
+		s_bEnableStreamingSynchronization = true;
 	}
 	else
 	{
-		s_bOwnerThreadIsMainThread = false;
+		s_bEnableStreamingSynchronization = false;
 	}
 
 
@@ -631,12 +631,12 @@ bool TRndDeviceManager::BeginFrame() // FUNCTION: SHH 0x111478b0
 
 
 	ASSERT(IsActivated()==TRUE);
-	if (IStandard->base.pIF->Stream() && s_bOwnerThreadIsMainThread)
+	if (IStandard->base.pIF->Stream() && s_bEnableStreamingSynchronization)
 		IStandard->base.pIF->Stream()->SynchronizeWithRender();
-	if (s_bOwnerThreadIsMainThread)
+	if (s_bEnableStreamingSynchronization)
 		TRndLight::SychronizeRenderableAssociation();
 	TRndLight::DeleteDeferredLights();
-	if (s_bOwnerThreadIsMainThread)
+	if (s_bEnableStreamingSynchronization)
 		TRndShadowMapAgent::SynchronizeRegisteredProjectors();
 	TRndCamera::DeleteDeferredCameras();
 	DeleteDeadRenderables();
@@ -654,7 +654,7 @@ bool TRndDeviceManager::BeginFrame() // FUNCTION: SHH 0x111478b0
 	TRndProcGeometryAgent::BeginFrame();
 	TRndTextureProcedureManager::BeginFrame();
 	TRndReflectionAgent::BeginFrame();
-	if (!s_bMapUnloading)
+	if (!s_bDisableRendering)
 		TRndMoviePlayer::RenderAllCompositeFrames();
 	s_bReadyForRendering = true;
 	Mem_PopCategory("UNKNOWN");
@@ -743,12 +743,12 @@ void TRndDeviceManager::AddEndFrameCallback(void (*pCallback)()) // FUNCTION: SH
 
 
 
-	ASSERT(s_numEndFrameCallbacks < RND_MAX_END_FRAME_CALLBACKS);
+	ASSERT(s_numEndFrameCallbacks < RND_MAXENDFRAMECALLBACKS);
 	ASSERT(pCallback != NULL);
 
-	for (int i = 0; i < s_numEndFrameCallbacks; ++i)
+	for (int ndx = 0; ndx < s_numEndFrameCallbacks; ++ndx)
 	{
-		ASSERT(pCallback != s_EndFrameCallbacks[i]);
+		ASSERT(pCallback != s_EndFrameCallbacks[ndx]);
 	}
 	s_EndFrameCallbacks[s_numEndFrameCallbacks] = pCallback;
 	++s_numEndFrameCallbacks;
@@ -776,9 +776,9 @@ void TRndDeviceManager::RemoveEndFrameCallback(void (*pCallback)()) // FUNCTION:
 	{
 		return;
 	}
-	for (int i = removeCallbackAt; i < RND_MAX_END_FRAME_CALLBACKS; ++i)
+	for (int i = removeCallbackAt; i < RND_MAXENDFRAMECALLBACKS; ++i)
 	{
-		s_EndFrameCallbacks[i] = (i == RND_MAX_END_FRAME_CALLBACKS - 1) ? NULL : s_EndFrameCallbacks[i + 1];
+		s_EndFrameCallbacks[i] = (i == RND_MAXENDFRAMECALLBACKS - 1) ? NULL : s_EndFrameCallbacks[i + 1];
 	}
 }
 
@@ -860,12 +860,12 @@ bool RenderablesPendingDeletion() // FUNCTION: SHH 0x11147e20
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_RENDERABLEDEADLIST_PC));
 
-	if (s_deadRenderables.Length() > 0)
+	if (s_pendingDeadList.Length() > 0)
 		return true;
 
 	for (int i = 0; i < RND_DEFERRED_DEAD_LISTS; ++i)
 	{
-		if (s_deferredDeadRenderables[i].Length() > 0)
+		if (s_deleteList[i].Length() > 0)
 			return true;
 	}
 
@@ -883,7 +883,7 @@ void TRndDeviceManager::OnMapLoad() // FUNCTION: SHH 0x11147ef0
 void TRndDeviceManager::OnMapUnload() // FUNCTION: SHH 0x11147f00
 {
 
-	s_bMapUnloading = true;
+	s_bDisableRendering = true;
 
 	SyncRenderThreads();
 
@@ -926,7 +926,7 @@ void TRndDeviceManager::OnMapUnload() // FUNCTION: SHH 0x11147f00
 	s_currentTimeDeltaMs = 0.0f;
 	s_currentTimeDeltaSecs = 0.0f;
 
-	s_bMapUnloading = false;
+	s_bDisableRendering = false;
 
 
 
@@ -1286,7 +1286,7 @@ bool TRndDeviceManager::ShutDown() // FUNCTION: SHH 0x111480d0
 	for (unsigned int i = 0; i < RND_DEFERRED_DEAD_LISTS; ++i)
 	{
 		DeleteDeferredDeadRenderables();
-		s_deferredDeadRenderableIndex = (s_deferredDeadRenderableIndex + 1) & (RND_DEFERRED_DEAD_LISTS - 1);
+		s_deleteListIndex = (s_deleteListIndex + 1) & (RND_DEFERRED_DEAD_LISTS - 1);
 	}
 	TRndVFX::ShutDown();
 	TRndImmGeometry::ShutDown();
@@ -1309,9 +1309,9 @@ bool TRndDeviceManager::ShutDown() // FUNCTION: SHH 0x111480d0
 	TRndCamID::Shutdown();
 	TRndVtxFormat::ShutDown();
 	TRndMemImage::Shutdown();
-	s_deadRenderables.Reset();
+	s_pendingDeadList.Reset();
 	for (int j = 0; j < RND_DEFERRED_DEAD_LISTS; ++j)
-		s_deferredDeadRenderables[j].Reset();
+		s_deleteList[j].Reset();
 	TRndHeap::ShutdownPreAllocated();
 	return true;
 }

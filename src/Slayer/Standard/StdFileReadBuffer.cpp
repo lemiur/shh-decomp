@@ -2,7 +2,7 @@
 #include "StdFileReadBuffer.h"
 #include "StdAssert.h"
 #include <stdio.h>
-
+#include <exception>
 
 
 

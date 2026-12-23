@@ -1,8 +1,8 @@
+#include "RenderAPI.h"
 #include "rndComponent.h"
-
+#include <exception>
 // GLOBAL: SHH 0x11e8a97c
 TRndComponent* TRndComponentManager::m_component;
-
 
 
 

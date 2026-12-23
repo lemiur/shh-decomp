@@ -1,3 +1,5 @@
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_IRadio.h"
 #include "InstanceManager.h"
 #include "GO.h"
@@ -7,11 +9,9 @@
 #include "StdMathInclude.h"
 #include "StdTimer.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
-
 // Names for the radio proximity and volume constants are inferred from their use.
 static const float RADIO_POLL_INTERVAL = 0.25f;
 enum { RADIO_RADIUS = 1200, RADIO_HEIGHT = 72 };
-
 #define RADIO_MIN_VOLUME 0.05f
 #define RADIO_FADE_IN_RATE 4.0f
 #define RADIO_FADE_OUT_RATE 2.0f

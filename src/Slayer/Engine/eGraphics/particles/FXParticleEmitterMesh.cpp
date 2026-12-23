@@ -1,5 +1,5 @@
 // FXParticleEmitterMesh.cpp -- model-backed particle emitter
-
+#include "RenderAPI.h"
 #include "FXParticleEmitterMesh.h"
 #include "StdAssert.h"
 

@@ -6,7 +6,7 @@
 #include "StdFile.h"
 #include "StdSimple.h"
 #include "StdMathLineSeg.h"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include <float.h>
 
 // GLOBAL: SHH 0x11aa5050
@@ -344,7 +344,7 @@ void TNavMesh::Delete() // FUNCTION: SHH 0x108a7660
 
 namespace
 {
-	const float edgeTolerance = 0.010000001f;
+#define edgeTolerance 0.010000001f
 	const unsigned int NAVM_FLAG_NAMES_VERSION = 0x000b0007;
 }
 bool TNavMesh::EdgesMatch(TVector& Va1, TVector& Va2, TVector& Vb1, TVector& Vb2) // FUNCTION: SHH 0x108a76c0

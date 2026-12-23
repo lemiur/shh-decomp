@@ -1,6 +1,6 @@
 #include "SHV_NavDebugRender.h"
 #include "StdDynArray.hpp"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"

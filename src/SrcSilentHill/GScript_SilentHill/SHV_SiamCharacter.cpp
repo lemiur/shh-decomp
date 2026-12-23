@@ -5,7 +5,7 @@
 #include "SHV_BaseState_Interaction.h"
 #include "SHV_NightmareState_Stalk.h"
 #include "SHV_NightmareState_Death.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Slayer/Standard/StdMathTrig.h"
 #include "GO.h"
 #include "IObject.h"

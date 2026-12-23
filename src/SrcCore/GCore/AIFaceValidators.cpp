@@ -1,5 +1,5 @@
 #include "AIFaceValidators.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 #include "GObjects/IInteractiveMesh.h"
 #include "GObjects/TNavMeshOccupier.h"
@@ -9,7 +9,7 @@
 #include "GObjects/GO.h"
 #include "StdMathLineSeg.h"
 #include "GObjects/ICharacterCapsules.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 
 
 

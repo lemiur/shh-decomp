@@ -1,15 +1,15 @@
+#include "RenderAPI.h"
 #include "TLightFan.h"
 #include "InstanceManager.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "Scene/RndLight.hpp"
 #include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Geometry/RndImm.h"
+#include "Scene/RndScene.h"
 #include "GO.h"
 #include "IObject.h"
 #include "StdMathPlane.h"
 #include "StdMem_Track.h"
-
-static const char* s_attenuationTypes[RND_LIGHT_ATTENUATION_NUMTYPES] = { "None", "Linear", "Exponential" };
+static const char* ATTENUATION_TYPES[] = { "None", "Linear", "Exponential", 0 };
 
 
 
@@ -85,7 +85,7 @@ void TLightFanProjector::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107
 	pDef->Prop_AddFlt("FOV", m_fFOV, 0, 0.0f, 270.0f)->SetHelpText("Size of the projector, measured as a spread angle from the light source.");
 	pDef->Prop_AddFlt("Near Clip Distance", m_fNearClip, 0, 0.0f, 1.0f)->SetHelpText("Closest distance from the light source where the projector will be rendered.");
 	pDef->Prop_AddFlt("Far Clip Distance", m_fFarClip, 0, 0.0f, 1e38f)->SetHelpText("Farthest distance from the light source where the projector will be rendered.");
-	pDef->Prop_AddDrp("Attenuation Type", *(unsigned int*)&m_attenuationType, 0, s_attenuationTypes, RND_LIGHT_ATTENUATION_NUMTYPES);
+	pDef->Prop_AddDrp("Attenuation Type", *(unsigned int*)&m_attenuationType, 0, ATTENUATION_TYPES, RND_LIGHT_ATTENUATION_NUMTYPES);
 }
 
 

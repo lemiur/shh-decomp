@@ -1,9 +1,9 @@
 #include "StdDynArray.hpp"
 #include "AIEnumValues.h"
 #include "IAIHint.h"
-#include "StdRTTI.h"
-#include "GObjects/AI.h"
-#include "GObjects/ICharacter.h"
+#include "StdRtti.h"
+#include "AI.h"
+#include "ICharacter.h"
 #include "AISensorMgr.h"
 #include "AIStateBase.h"
 

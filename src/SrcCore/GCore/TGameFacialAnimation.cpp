@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include <Slayer\standard\StdEmotion.h>
 #include "TGameFacialAnimation.h"
 #include "../../Slayer/Engine/EAnimation/SceneFacialAnimation.h"
@@ -18,14 +19,13 @@ TPhonemeInfo TGameFacialAnimation::m_phonemeInfo[256];
 #include "XMLDataLoader.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdTextReader.h"
 #include <stdio.h>
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 // include: c:\slayer\PC
 #include "GSound.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
 bool TGameFacialAnimation::m_bHeadTrackDebug = false;
 bool TGameFacialAnimation::m_bFacialDebug = false;
 

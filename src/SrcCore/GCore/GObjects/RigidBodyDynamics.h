@@ -2,7 +2,7 @@
 #define RIGIDBODYDYNAMICS_H
 
 #include "IEntity.h"
-#include "../../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 
 struct TInstRenderData;
 struct TEventParams_Touch;

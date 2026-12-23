@@ -1,7 +1,7 @@
 #ifndef TTARGETCONDITIONBASE_H
 #define TTARGETCONDITIONBASE_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 struct ICharacter;
 struct IObject;

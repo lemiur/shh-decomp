@@ -1,7 +1,7 @@
 #ifndef BREAKPROPERTIES_H
 #define BREAKPROPERTIES_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdDynArray.hpp"
 #include "TProperty.h"
 #include "ChunkMeshTemplate.h"

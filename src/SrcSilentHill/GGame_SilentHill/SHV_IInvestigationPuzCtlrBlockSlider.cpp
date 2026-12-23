@@ -1,13 +1,13 @@
+#include "RenderAPI.h"
 #include "SHV_IInvestigationFocusState_Puzzles.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "SHV_IInvestigationPuzCtlrBlockSlider.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include <limits.h>
 #include "StdSimple.h"
@@ -28,7 +28,7 @@ IInvestigationPuzzle_BlockSlider::~IInvestigationPuzzle_BlockSlider() // FUNCTIO
 
 #include "SHV_UIScript.h"
 #include "StdMathBound.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 void IInvestigationPuzzle_BlockSlider::Prop_Serialize() // FUNCTION: SHH 0x10e76900
 {
 	Parent::Prop_Serialize();
@@ -1087,21 +1087,21 @@ void TXMLBlockSliderPiece::Remove_DescriptionTID() // FUNCTION: SHH 0x10e7a350
 	}
 }
 
-// GLOBAL: SHH 0x118fc82c
-static const char* g_pCurPieceSliderPieceOrientationStrings[] =
-{
-	"Forward",
-	"Right",
-	"Backward",
-	"Left",
-	0
-};
+
+
+
+
+
+
+
+
+
 
 EBlockSliderPieceOrientation TXMLBlockSliderPiece::GetOrientationFromString(const char* orientation) // FUNCTION: SHH 0x10e79cf0 // Open. The original-path check must resolve the file-local orientation string table.
 {
-	for (int i = 0; g_pCurPieceSliderPieceOrientationStrings[i]; ++i)
+	for (int i = 0; g_pBlockSliderPieceOrientationStrings[i]; ++i)
 	{
-		if (StrICmp(g_pCurPieceSliderPieceOrientationStrings[i], orientation) == 0)
+		if (StrICmp(g_pBlockSliderPieceOrientationStrings[i], orientation) == 0)
 			return static_cast<EBlockSliderPieceOrientation>(i);
 	}
 	return INVALID_ORIENTATION;
@@ -1399,7 +1399,7 @@ void IInvestigationPuzzle_BlockSlider::ProcessPieceMovement(float elapsed) // FU
 // FUNCTION: SHH 0x10e7f500 ??$XML_Element@UTRGBA@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTRGBA@@11@Z
 // FUNCTION: SHH 0x10e804e0 ??4TXMLFocusPointGrid@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10e7e150 ??$XML_Element@UTXMLFocusPointGrid@@@TXMLPropertyFormatter@@QAEXPBDAAUTXMLFocusPointGrid@@00@Z
-#include "XMLDataLoader.hpp"
+
 
 // FUNCTION: SHH 0x10e7ead0 ??$XML_Element@UTXMLFocusPointGrid@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLFocusPointGrid@@11@Z
 

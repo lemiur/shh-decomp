@@ -1,7 +1,7 @@
 #ifndef RNDCAMERA_H
 #define RNDCAMERA_H
 
-#include "RndConvexHull.h"
+#include "scene/RndConvexHull.h"
 #include "../../../Standard/StdMathMatrix.h"
 
 struct TRndSMData

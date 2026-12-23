@@ -1,7 +1,7 @@
 #include "IInterestPoint.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "AIDatabase.h"
-
+#include "VariableOperationNames.h"
 
 
 

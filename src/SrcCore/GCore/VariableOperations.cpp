@@ -6,15 +6,15 @@
 #include "StdAssert.h"
 
 
-static const char* s_variableUpdateActionNames[] =
-{
-	"Set", "Increment", "Decrement", "Multiply", "Divide", 0
-};
+#include "VariableOperationNames.h"
+#include "XMLHeader.h"
 
-static const char* s_variableTestOpNames[] =
-{
-	"Greater Than", "Less Than", "Equal To", "Not Equal To", 0
-};
+
+
+
+
+
+
 
 
 

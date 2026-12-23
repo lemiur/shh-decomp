@@ -2,7 +2,7 @@
 #define ITEXTURESWAP_H
 
 #include "IEntity.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndTexture;
 struct ITextureSwap : public IEntity

@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "IPickup.h"
 #include "InstanceManager.h"
 #include "TCapsuleDef.h"
@@ -16,7 +17,6 @@
 #include "TargetFinder.h"
 #include "../../GMesh/GMMesh.h"
 #include "IFXGroup.h"
-#include "StdMathInclude.h"
 #include "StdMemory.h"
 #include "../../GMesh/GMAttachment.h"
 #include "ReactionSystem.h"
@@ -25,14 +25,14 @@
 #include "StdMathQuat.h"
 #include "CharScriptImplement.h"
 #include "ICharacterCapsules.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "AI.h"
 #include "GameCharState.h"
-#include "../../GScriptCore/ScriptCharacter.h"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "TInstRenderData.h"
+#include "AIDebugStateNames.h"
 // flags: /D RND_EXTERNAL
 template<bool bEnabled> struct TCrashDataGuard {
 	TCrashDataGuard(TCrashArea crashArea, int crashId, const char* crashData) : m_savedContext(crashArea, crashId, crashData) { m_savedContext = IStandard->base.pIF->PushCrashDataContext(TCrashDataContext(crashArea, crashId, crashData)); }
@@ -41,7 +41,7 @@ private:
 	TCrashDataContext m_savedContext;
 };
 #include "GAttackCollision.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 
 
@@ -174,7 +174,7 @@ static float s_rootRelFallbackLerpTime = 0.1f;
 
 static TMatrix4 s_dTestMatrices[64];
 static int s_nTestMatrixCount;
-static IPickup* s_pTestMatrixPickup;
+static IPickup* s_pHeldRenderer;
 void AddTestMatrix(IPickup* pThis, const TMatrix4& target, float elapsedTime) // FUNCTION: SHH 0x1042c9a0
 {
 }
@@ -1769,7 +1769,7 @@ void IPickup::SetCollision(bool bEnable, bool bIgnoreCharacters, bool bAllowSelf
 
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pDynamicParams->drawDebug.drawHeldPhysics && bEnable && IsHeld())
 	{
-		s_pTestMatrixPickup = this;
+		s_pHeldRenderer = this;
 		s_nTestMatrixCount = 0;
 		AddTestMatrix(this, Mtx_GetWorld(), 0.03f);
 	}
@@ -2065,7 +2065,7 @@ void IPickup::Event_BumpEnv(const TEventParams_Bump& params, TEventOutput_Bump& 
 	}
 	else if (m_moveMode == 1)
 	{
-		PhysicsLog(this, 0, TString("::Event_BumpEnv : Hit %s", params.m_pTouched ? params.m_pTouched->GetScriptName() : "world"));
+		PhysicsLog(this, 0, TString("::Event_BumpEnv : Hit %s.", params.m_pTouched ? params.m_pTouched->GetScriptName() : "world"));
 
 
 

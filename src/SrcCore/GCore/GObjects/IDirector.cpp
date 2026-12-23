@@ -1,6 +1,6 @@
 // include: c:\slayer\PC
 #include "StdDynArray.hpp"
-#include "Slayer/standard/TPropertySystem.h"
+#include "Slayer\standard\TPropertySystem.h"
 #include "IDirector.h"
 #include "StdHash.h"
 #include "InstanceManager.h"
@@ -10,12 +10,12 @@
 #include "TCinematics.h"
 #include "TCinematic.h"
 #include "GO.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "ICutscene.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "StdMathTrig.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "ICinematicsManager.h"
 #include "TInstRenderData.h"
 int TDirectorItem::TItemList::ChildIdx(IObject* pObject, const char* pszName) // FUNCTION: SHH 0x10761b90
@@ -610,7 +610,7 @@ void IDirector::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTIO
 	IStreamedCinematicManager::SlayEd_QueryDrawInfo(dList);
 }
 
-static const char* s_aszCineStateNames[] = { "CINESTATE_STOP", "CINESTATE_PLAY", "CINESTATE_RESUME" };
+static const char* CINE_STATES[] = { "CINESTATE_STOP", "CINESTATE_PLAY", "CINESTATE_RESUME", 0 };
 
 void IDirector::Prop_Serialize() // FUNCTION: SHH 0x10763600
 {
@@ -629,8 +629,8 @@ void IDirector::Prop_Serialize() // FUNCTION: SHH 0x10763600
 	GetClassScriptDef()->Prop_AddInt("Hold Fade Out Ticks", m_numHoldFadeOutTicks, 0, 0, 0x7fffffff)->SetHelpText("The number of frames to hold the solid color before fading back into the game (We use this to hide ugly frames that are needed to get the player and world back in order before we see the game again)");
 	GetClassScriptDef()->Prop_AddFlt("End Fade In Time", m_endFadeInTime, 0, -1e38f, 1e38f)->SetHelpText("Once the solid color is done being held, the time it takes to fade back into the game");
 	GetClassScriptDef()->Prop_AddInstPtrList("Trigger When Finished", m_dTriggerWhenDone, 12, 0);
-	GetClassScriptDef()->Prop_AddDrp("State When Triggered", *(unsigned int*)&m_eStateWhenTriggered, 0, s_aszCineStateNames, 3);
-	GetClassScriptDef()->Prop_AddDrp("State When UnTriggered", *(unsigned int*)&m_eStateWhenUntriggered, 0, s_aszCineStateNames, 3);
+	GetClassScriptDef()->Prop_AddDrp("State When Triggered", *(unsigned int*)&m_eStateWhenTriggered, 0, CINE_STATES, 3);
+	GetClassScriptDef()->Prop_AddDrp("State When UnTriggered", *(unsigned int*)&m_eStateWhenUntriggered, 0, CINE_STATES, 3);
 }
 
 void IDirector::Trigger() // FUNCTION: SHH 0x10763a20

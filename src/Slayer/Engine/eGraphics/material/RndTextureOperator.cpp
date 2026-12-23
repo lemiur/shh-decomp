@@ -1,7 +1,7 @@
+#include "RenderAPI.h"
 #include "RndTextureOperator_BlendBlit.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMem_Track.h"
-
 
 
 

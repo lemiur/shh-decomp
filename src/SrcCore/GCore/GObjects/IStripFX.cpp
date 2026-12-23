@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include <StdGlobalResource.h>
 #include "IStripFX.h"
 #include "InstanceManager.h"
@@ -6,7 +7,6 @@
 #include "GO.h"
 #include "TFXStripTracer.h"
 // include: c:\slayer\pc\slayer\stdglobal
-
 
 
 

@@ -1,3 +1,4 @@
+#include "XMLHeader.h"
 #include "AISquadMgr.h"
 #include "StdDynArray.hpp"
 #include "AISquad.h"
@@ -5,11 +6,10 @@
 #include "StdTimer.h"
 #include "AIDatabase.h"
 #include "AIAttributes.h"
-#include "GObjects/AI.h"
-#include "GObjects/ICharacter.h"
+#include "AI.h"
+#include "ICharacter.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
 
 
 

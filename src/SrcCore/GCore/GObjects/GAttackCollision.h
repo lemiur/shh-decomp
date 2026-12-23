@@ -1,6 +1,6 @@
 #ifndef GATTACKCOLLISION_H
 #define GATTACKCOLLISION_H
-
+#include "VariableOperationNames.h"
 #include "StdDynArray.h"
 #include "StdString.h"
 #include "StdMathVector.h"

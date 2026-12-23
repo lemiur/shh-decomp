@@ -1,13 +1,13 @@
+#include "RenderAPI.h"
 #include "RndMotionBlurAgent.h"
-
-
-
-
-
-
-
-
-
+float g_MotionBlurCorrectionFactor; // GLOBAL: SHH 0x11e55b44
+// Retail holds these names; no retail code reads them.
+static const char* gpMotionBlurVShaderNames[2] = { "VS_CalculateMotionS", "VS_CalculateMotionU" };
+static const char* gpMotionBlurPShaderNames[6] = { "PS_AddCameraVectors", "PS_ApplyTextureBlur", "PS_ApplyTexBlurNoCam", "PS_RenderModelVel", "PS_CopyBBufferAndMask", "PS_OverlayBlurAlpha" };
+// Retail reserves these; nothing uses them on PC. Names and types: Xbox 360 debug build.
+static int s_ActiveVelocityBuffer = 0;
+static TRndRenderTargetGroup* s_pRenderTargetGroup = 0;
+static unsigned int gRefCounter = 0;
 
 
 

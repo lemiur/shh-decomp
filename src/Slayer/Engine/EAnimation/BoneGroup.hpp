@@ -1,11 +1,11 @@
 #ifndef BONEGROUP_HPP
 #define BONEGROUP_HPP
-
+#include "XMLHeader.h"
 #include "BoneGroup.h"
 #include "StdAssert.h"
 #include "SceneBoneAnimAPI.h"
 #include "StdMem_Track.h"
-
+#include "../../Tools/HavokTools/BoneGroupFileNames.h"
 
 
 

@@ -1,6 +1,6 @@
 #ifndef STDAUDIOCUE_H
 #define STDAUDIOCUE_H
-
+#include "XMLHeader.h"
 #include "StdAudioGroup.h"
 
 struct TVector;

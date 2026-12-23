@@ -1,12 +1,12 @@
 #include "AIActionUseHint.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AITools.h"
 #include "IAIHint.h"
 #include "AIWorldState.h"
 #include "AIBrain.h"
 #include "AIStateUseHint.h"
 #include "AIDatabase.h"
-
+#include "VariableOperationNames.h"
 
 
 

@@ -10,7 +10,7 @@
 #include "AIMovement.h"
 #include "AIWorldState.h"
 #include "AIDatabase.h"
-
+#include "HintBoundTypeNames.h"
 
 
 

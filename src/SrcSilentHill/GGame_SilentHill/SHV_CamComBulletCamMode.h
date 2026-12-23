@@ -66,5 +66,5 @@ struct TDeathCamPositionController
 	TCamComBulletCamMode::TDeathCamPos* operator()(TXMLPropertyFormatter& f, const char* name) const;
 	TCamComBulletCamMode* m_pOwner;
 };
-
+#include "CameraPriorityNames.h"
 #endif

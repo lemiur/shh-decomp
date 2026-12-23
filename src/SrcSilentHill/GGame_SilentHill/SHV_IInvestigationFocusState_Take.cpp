@@ -4,7 +4,7 @@
 #include "../../SrcCore/GCore/GObjects/IWeapon.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "InstanceManager.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
 
 

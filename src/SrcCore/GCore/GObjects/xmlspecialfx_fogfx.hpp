@@ -88,7 +88,7 @@ inline void TFogFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10366db0
 }
 
 #include "ICameraControl.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 
 inline void TFogFX::SetCameraAttributes(ICameraControlManager* pMCam) // FUNCTION: SHH 0x10366f60
 {

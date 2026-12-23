@@ -12,7 +12,7 @@
 #include "StdSimple.h"
 #include "TSystemsManager.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "AIConditionMgr.h"
 #include "TGCoreInterface.h"
 #include "../GMesh/GMBoneGroup.h"
@@ -32,7 +32,7 @@ static inline TEInterface* IEngine()
 #include "AIEnumStrings.h"
 #include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 #include "../GScriptCore/ScriptBind.h"
-#include "GObjects/TMeshInfo.h"
+#include "TMeshInfo.h"
 #include "AIStateGoto.h"
 #include "AIStateSequence.h"
 #include "AIStateUseHint.h"
@@ -42,10 +42,10 @@ static inline TEInterface* IEngine()
 #include "AIActivityOrderlySearch.h"
 #include "AIMovementControllerAvoidCharacters.h"
 #include "AIMovementControllerIMSInteract.h"
-#include "GObjects/InstanceManager.h"
-
-
-
+#include "InstanceManager.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include <new>
 
 
 // GLOBAL: SHH 0x11aa5024

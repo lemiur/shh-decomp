@@ -1,6 +1,7 @@
+#include "XMLHeader.h"
 #include "AIGoalCover.h"
 #include "AIWorldState.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIWorkingMemory.h"
 #include "IAIHint.h"
 #include "AITools.h"
@@ -8,7 +9,6 @@
 #include "AIAttributes.h"
 #include "AIDatabase.h"
 #include "GObjects/GO.h"
-
 
 
 

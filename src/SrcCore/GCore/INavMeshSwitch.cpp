@@ -1,15 +1,15 @@
 // include: c:\slayer\PC
 #include <Slayer\standard\TPropertySystem.h>
 #include "INavMeshSwitch.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "GObjects/GO.h"
 #include <StdDynArray.hpp>
 
-static const char* s_szFlagOps[3] =
+static const char* s_flagOpNames[] =
 {
 	"Set",
 	"Unset",
-	"Do Nothing"
+	"Do Nothing", 0
 };
 #include "AIDatabase.h"
 #include "AINavMeshFloodFiller.h"
@@ -332,8 +332,8 @@ void INavMeshSwitch::TNavMeshSwitchEvent::Prop_Serialize(TScriptDef* pScriptDef)
 		m_dFlagNames.Add(idsNone);
 
 	pScriptDef->Prop_AddDataDrpIDStr("Flag Name", m_flagName, 0, m_dFlagNames)->SetHelpText("The flag to be switched on/off based on op.");
-	pScriptDef->Prop_AddDrp("On Trigger", m_eOpOnTrigger, 0, s_szFlagOps, 3)->SetHelpText("The effect on the flag when INavMeshSwitch is Triggered.");
-	pScriptDef->Prop_AddDrp("On UnTrigger", m_eOpOnUnTrigger, 0, s_szFlagOps, 3)->SetHelpText("The effect on the flag when INavMeshSwitch is UnTriggered.");
+	pScriptDef->Prop_AddDrp("On Trigger", m_eOpOnTrigger, 0, s_flagOpNames, 3)->SetHelpText("The effect on the flag when INavMeshSwitch is Triggered.");
+	pScriptDef->Prop_AddDrp("On UnTrigger", m_eOpOnUnTrigger, 0, s_flagOpNames, 3)->SetHelpText("The effect on the flag when INavMeshSwitch is UnTriggered.");
 	Refresh();
 }
 

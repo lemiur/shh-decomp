@@ -1,5 +1,5 @@
 // FXInstance.cpp -- effect instance state and transforms
-
+#include "RenderAPI.h"
 #include "FXInstance.h"
 #include "StdAssert.h"
 

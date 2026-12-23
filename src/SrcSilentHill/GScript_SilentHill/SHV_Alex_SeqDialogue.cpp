@@ -1,8 +1,8 @@
 // SHV_Alex_SeqDialogue.cpp
 #include "SHV_AlexCharacter.h"
 #include "AutoGenCharSeq.h"
-
-
+// Declared ahead of its definition in retail: its .bss order shows it (the Xbox 360 build agrees). The form is inferred.
+namespace seq_AL_C_M_LookDownHold_namespace { struct seq_AL_C_M_LookDownHold; }
 
 
 

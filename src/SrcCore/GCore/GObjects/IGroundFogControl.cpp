@@ -1,6 +1,6 @@
 // include: c:\slayer\pc\slayer\stdglobal
 // include: c:\slayer\pc\slayer\engine\egraphics\geometry
-#include "StdGlobalResource.h"
+#include "RenderAPI.h"
 #include "IGroundFogControl.h"
 #include "InstanceManager.h"
 #include "GO.h"

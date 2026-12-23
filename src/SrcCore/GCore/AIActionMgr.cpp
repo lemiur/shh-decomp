@@ -2,7 +2,7 @@
 #include "AIActionBase.h"
 #include "AIAttributes.h"
 #include "AIDatabase.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "StdDynArray.hpp"
 #include "TGCoreInterface.h"
 // GLOBAL: SHH 0x11a9d450

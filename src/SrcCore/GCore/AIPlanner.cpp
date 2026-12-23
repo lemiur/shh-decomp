@@ -11,7 +11,7 @@
 #include "AIBrain.h"
 #include "AIDatabase.h"
 #include "AIDebug.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "StdAssert.h"
 #include "StdString.h"
 

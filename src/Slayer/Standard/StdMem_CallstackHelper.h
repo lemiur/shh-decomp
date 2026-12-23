@@ -1,6 +1,6 @@
 #ifndef STDMEM_CALLSTACKHELPER_H
 #define STDMEM_CALLSTACKHELPER_H
-
+#include <exception>
 struct TStdMem_MapFileInterface
 {
 	struct TStackEntry

@@ -3,7 +3,7 @@
 #include "SHV_SequenceCategories.h"
 #include "AutoGenCharSeq.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 
 
 
@@ -1278,7 +1278,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_180)
 
 short sq_idx_Feral_TurnR_180_Hop;
 SCRIPT_SEQUENCE(seq_Feral_TurnR_180_Hop, char_script_Feral, "Feral_TurnR_180_Hop", sq_idx_Feral_TurnR_180_Hop) // FUNCTION: SHH 0x1097b2c0
-bool bRotating;
+bool bRotating = false;
 
 SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR_180_Hop) // FUNCTION: SHH 0x1097b310
 	m_defaultCategory.Set(_sqcat_looped);
@@ -1323,7 +1323,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_180_Hop)
 
 short sq_idx_Feral_TurnR_90_Hop;
 SCRIPT_SEQUENCE(seq_Feral_TurnR_90_Hop, char_script_Feral, "Feral_TurnR_90_Hop", sq_idx_Feral_TurnR_90_Hop) // FUNCTION: SHH 0x1097b6c0
-bool bRotating;
+bool bRotating = false;
 
 
 SCRIPT_SEQUENCE_INIT(seq_Feral_TurnR_90_Hop) // FUNCTION: SHH 0x1097b710
@@ -1403,7 +1403,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_180_Hop)
 
 short sq_idx_Feral_TurnL_90_Hop;
 SCRIPT_SEQUENCE(seq_Feral_TurnL_90_Hop, char_script_Feral, "Feral_TurnL_90_Hop", sq_idx_Feral_TurnL_90_Hop) // FUNCTION: SHH 0x1097bd90
-bool bRotating;
+bool bRotating = false;
 
 
 SCRIPT_SEQUENCE_INIT(seq_Feral_TurnL_90_Hop) // FUNCTION: SHH 0x1097bde0

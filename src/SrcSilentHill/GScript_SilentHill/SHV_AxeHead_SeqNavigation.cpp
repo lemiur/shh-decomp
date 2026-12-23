@@ -1,7 +1,7 @@
 // SHV_AxeHead_SeqNavigation.cpp
 #include "SHV_AxeHeadCharacter.h"
 #include "AutoGenCharSeq.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 
 
 

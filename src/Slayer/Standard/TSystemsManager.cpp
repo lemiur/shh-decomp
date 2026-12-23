@@ -1,6 +1,6 @@
 #include "TSystemsManager.h"
 #include "StdDynArray.hpp"
-
+#include <exception>
 struct TSystemsManagerData
 {
 	TSystemsManagerData() : m_pFirst(0), m_pLast(0), m_nInitCount(0), m_nRefCount(0) {}

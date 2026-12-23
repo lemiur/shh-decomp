@@ -1,5 +1,5 @@
 #include "SHV_IInvestigationPuzCtlrObjPlace.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "StdDynArray.hpp"
 INSTANCE_IMPLEMENT(IInvestigationPuzzle_ObjPlacement, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e8b900 // FUNCTION: SHH 0x10e8b910 // FUNCTION: SHH 0x10e8b920 // FUNCTION: SHH 0x10e8b930 // FUNCTION: SHH 0x10e8b940
 

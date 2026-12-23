@@ -1,20 +1,20 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "XMLSpecialFXObjects.h"
+
+
+
+
+
+
+
+
+
 #include "IXMLSpecialFXManager.h"
 #include "InstanceManager.h"
 #include "ILevelProperties.h"
 #include "TInstRenderData.h"
-#include "StdMem_Track.h"
-#include "StdDynArray.hpp"
 #include "XMLSpecialFXManager.h"
-
-
-
-
-
-
-
-
-
-
 
 
 INSTANCE_IMPLEMENT(IXMLSpecialFXTrigger, IEntity) // FUNCTION: SHH 0x1073c530 // FUNCTION: SHH 0x1073c540 // FUNCTION: SHH 0x1073c550 // FUNCTION: SHH 0x1073c560 // FUNCTION: SHH 0x1073c570

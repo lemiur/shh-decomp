@@ -1,13 +1,13 @@
 #include "AIGoalSuppressWhileExposed.h"
 #include "AIWorldState.h"
 #include "AITools.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AIAttributes.h"
 #include "AIStateGoto.h"
 #include "IAIHint.h"
 #include "AIDatabase.h"
-
+#include "VariableOperationNames.h"
 
 
 

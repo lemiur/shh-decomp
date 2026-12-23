@@ -6,7 +6,7 @@
 #include "StdMathMatrix.h"
 #include "StdCollision.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 template <class T> struct TArray;
 struct TRndTexture;
 struct TCamComConstantBlur : public TCameraControlComponentBase /* +0x0 */, public TControllerItemInterface<TCamComConstantBlur> /* +0x8 */ {

@@ -1,7 +1,7 @@
 // SHV_BloodBoss_Functions.cpp -- BloodBoss state and targeting helpers
 #include "SHV_BloodBossCharacter.h"
 #include "AutoGenCharSeq.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 
 // The score declared by TScriptState_bloodboss_stun.
 static const int kBloodBossStunScore = 11;

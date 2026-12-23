@@ -15,8 +15,8 @@
 #include "CharacterInventory.h"
 #include "CharScriptImplement.h"
 #include "AI.h"
-#include "../AIBrain.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "AIBrain.h"
+#include "ScriptCharacter.h"
 enum
 {
 	SEQUENCE_SEQUENTIAL,

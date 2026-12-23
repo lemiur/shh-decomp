@@ -1,16 +1,16 @@
 #ifndef RNDRENDERABLE_H
 #define RNDRENDERABLE_H
 
-#include "../Scene/RndScene.h"
-#include "../system/RndDisplayManager.h"
-#include "../VisualHints/RndVisualHint.h"
+#include "Scene/RndScene.h"
+#include "System/RndDisplayManager.h"
+#include "VisualHints/RndVisualHint.h"
 #include "../Scene/RndCamera.h"
-#include "../Scene/RndConvexHull.h"
+#include "scene/RndConvexHull.h"
 #include "../../../Standard/StdMathBound.h"
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdIDString.hpp"
 #include "../system/rndDeviceManager.h"
-#include "../material/RndTextureProcedureManager.h"
+#include "Material/RndTextureProcedureManager.h"
 
 template <class T> struct TResource;
 struct TRndDynamicRenderable;

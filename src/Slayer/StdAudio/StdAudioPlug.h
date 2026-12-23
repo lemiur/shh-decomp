@@ -1,6 +1,6 @@
 #ifndef STDAUDIOPLUG_H
 #define STDAUDIOPLUG_H
-
+#include "XMLHeader.h"
 #include "StdAudioItem.h"
 #include "StdAudioPatchType.h"
 #include "StdAudioError.h"

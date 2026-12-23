@@ -1,6 +1,6 @@
 #ifndef IPROJECTILEMANAGER_H
 #define IPROJECTILEMANAGER_H
-
+#include "VariableOperationNames.h"
 #include "IObject.h"
 #include "StdDynArray.h"
 

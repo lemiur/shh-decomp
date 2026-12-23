@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "../../system/RndResourceManager.h"
 #include "RndResource_DX9.h"
 #include <d3d9.h>
@@ -6,7 +7,6 @@
 #include "../../../../Standard/StdSimple.h"
 #include "../../../../Standard/StdMem_util.h"
 #include "../../../../Standard/StdMem_Track.h"
-
 
 
 

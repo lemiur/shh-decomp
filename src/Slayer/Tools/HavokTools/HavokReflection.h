@@ -1,6 +1,6 @@
 #ifndef HAVOKREFLECTION_H
 #define HAVOKREFLECTION_H
-
+#include <exception>
 // ABI declarations for the Havok reflection objects used by HavokMaterial.cpp.
 class hkClass;
 class hkStatisticsCollector;

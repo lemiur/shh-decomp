@@ -1,13 +1,14 @@
+#include "RenderAPI.h"
 #include "ICharacter.h"
 #include "ICharacterPhysics.h"
 #include "GO.h"
 #include "GPhysicsInterface.h"
 #include "HavokCharacterPhysics.h"
-#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "StdAssert.h"
 #include "StdMem_Track.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 // include: c:\slayer\PC\SrcCore\GHavokPhysics
 #include "CharScriptImplement.h"
 #include "StdTimer.h"
@@ -19,18 +20,17 @@
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "GCharGrappling.h"
 #include "ICharacterParameters.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "ICharacterProfile.h"
 #include "TMeshInfo.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "TargetFinder.h"
 #include "IInteractiveMesh.h"
 #include "ICharacterCapsules.h"
 #include "IStatic.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-
 
 
 

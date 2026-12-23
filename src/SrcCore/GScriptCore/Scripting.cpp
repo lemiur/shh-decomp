@@ -4,11 +4,11 @@
 #include "Style.h"
 #include "../GMesh/GMAnimMeshAHO.h"
 #include <algorithm>
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "ScriptCharacter.h"
 #include "ICharacter.h"
 #include "CharEventManager.h"
-#include "../GCore/GObjects/ICameraAnim.h"
+#include "ICameraAnim.h"
 #include "../GCore/GObjects/TPoseBlendViewMapper.h"
 namespace scripting { TSequence* TSequence::m_sequenceList; }
 
@@ -40,9 +40,9 @@ namespace scripting
 // GLOBAL: SHH 0x11eb36a0
 TSequence** TSequenceTable::m_table;
 // GLOBAL: SHH 0x11eb36a4
-int TSequenceTable::m_numSequences;
+int TSequenceTable::m_numSequences = 0;
 // GLOBAL: SHH 0x11eb36a8
-bool TSequenceTable::m_initted;
+bool TSequenceTable::m_initted = false;
 
 
 void TSequenceTable::Init() // FUNCTION: SHH 0x111a52e0

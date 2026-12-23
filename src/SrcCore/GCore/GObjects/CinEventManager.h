@@ -2,7 +2,7 @@
 #define CINEVENTMANAGER_H
 
 #include "StdDynArray.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 struct IStreamedCinematicManager;
 struct TFileName;

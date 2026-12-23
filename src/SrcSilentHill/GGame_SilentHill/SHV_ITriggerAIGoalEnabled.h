@@ -4,7 +4,7 @@
 #include "IEntity.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 #include "StdDynArray.hpp"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 struct TScriptDef;
 struct ICharacter;

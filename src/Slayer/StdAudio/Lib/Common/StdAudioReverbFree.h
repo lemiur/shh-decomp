@@ -1,6 +1,6 @@
 #ifndef STDAUDIOREVERBFREE_H
 #define STDAUDIOREVERBFREE_H
-
+#include "XMLHeader.h"
 #include "../../StdAudioFilter.h"
 
 struct TXMLPropertyFormatter;

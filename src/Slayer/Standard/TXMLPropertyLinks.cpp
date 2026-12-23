@@ -3,7 +3,7 @@
 #include "StdArchive.h"
 #include "StdDynArray.hpp"
 #include "StdMem_Helper.h"
-
+#include <exception>
 // GLOBAL: SHH 0x11de52d1
 bool TXMLPropNodeLink::sm_bAttrsOnSeparateLines;
 

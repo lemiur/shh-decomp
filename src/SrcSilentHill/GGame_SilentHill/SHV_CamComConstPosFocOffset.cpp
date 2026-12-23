@@ -1,12 +1,12 @@
-#include <TXMLPropertyFormatter.h>
-// include: c:\slayer\PC\Slayer\standard
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "Slayer\standard\TXMLPropertyFormatter.h"
+// include: c:\slayer\PC
 #include "SHV_CamComConstPosFocOffset.h"
-#include "StdDynArray.hpp"
-#include <TXMLPropertyFormatter.hpp>
-#include "InstanceManager.h"
-#include <limits.h>
 #include "../../SrcCore/GCore/GObjects/GO.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
 #include "../../SrcCore/GCore/GObjects/IWeapon.h"
 

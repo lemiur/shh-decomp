@@ -1,7 +1,7 @@
 #ifndef RNDSIMPLEPARTICLE_H
 #define RNDSIMPLEPARTICLE_H
 
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Standard/StdMathVector.h"
 #include "../../../Standard/StdColor.h"
 

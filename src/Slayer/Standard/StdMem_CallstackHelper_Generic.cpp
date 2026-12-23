@@ -11,8 +11,8 @@
 HANDLE m_thread;
 HANDLE m_process;
 HMODULE m_dbgHelp;
-bool s_bCallstackWalkInitialized;
-bool s_bInitializationAttempted;
+bool s_bCallstackWalkInitialized = false;
+bool s_bInitializationAttempted = false;
 
 static BOOL (WINAPI *pSymInitialize)(HANDLE, PCSTR, BOOL);
 static BOOL (WINAPI *pStackWalk64)(DWORD, HANDLE, HANDLE, LPSTACKFRAME64, PVOID, PREAD_PROCESS_MEMORY_ROUTINE64, PFUNCTION_TABLE_ACCESS_ROUTINE64, PGET_MODULE_BASE_ROUTINE64, PTRANSLATE_ADDRESS_ROUTINE64);
@@ -23,7 +23,7 @@ static BOOL (WINAPI *pSymCleanup)(HANDLE);
 static DWORD (WINAPI *pSymSetOptions)(DWORD);
 static DWORD64 (WINAPI *pSymGetModuleBase64)(HANDLE, DWORD64);
 
-static char s_szSymbolPath[2048];
+
 
 
 
@@ -520,7 +520,7 @@ char* BuildSymbolPath() // FUNCTION: SHH 0x10cb3d80
 {
 	unsigned int pos = 0;
 	HMODULE hModule = GetModuleHandleA(0);
-	unsigned int k;
+	unsigned int k; static char s_szSymbolPath[MAX_PATH];
 	GetModuleFileNameA(hModule, s_szSymbolPath, 260);
 	StrCat(s_szSymbolPath, ";.\\");
 	char* szEnv = getenv("SYSTEMROOT");

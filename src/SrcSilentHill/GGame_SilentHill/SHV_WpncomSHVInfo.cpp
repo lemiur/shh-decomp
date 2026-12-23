@@ -1,8 +1,11 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_WpncomSHVInfo.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "StdFileName.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "SHV_ICharacterSilentHill.h"
@@ -10,9 +13,6 @@
 #include "../../SrcCore/GCore/GObjects/ICharacterCapsules.h"
 #include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
 #include "StdString.h"
-
-
-
 
 
 

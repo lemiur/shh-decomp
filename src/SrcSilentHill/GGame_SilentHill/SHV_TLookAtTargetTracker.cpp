@@ -1,11 +1,12 @@
+#include "RenderAPI.h"
 #include "SHV_TLookAtTargetTracker.h"
 #include "ICharacter.h"
 #include "StdDynArray.hpp"
 #include "StdMathTrig.h"
 namespace
 {
-	const double PREFERRED_ANGLE = 15.0;
-	const double PREFERRED_RANGE_DELTA = 2.25;
+#define PREFERRED_ANGLE 15.0
+#define PREFERRED_RANGE_DELTA 2.25
 }
 #include "SHV_ICharacterSilentHill.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
@@ -14,7 +15,6 @@ namespace
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../SrcCore/GCore/GObjects/GPhysicsData.h"
 #include "StdAssert.h"
-
 
 bool TObjectTrackingInfo::IsVisible() // FUNCTION: SHH 0x10df16d0
 {

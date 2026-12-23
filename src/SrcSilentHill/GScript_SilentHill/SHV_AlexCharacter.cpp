@@ -1,7 +1,12 @@
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+// include: c:\slayer\PC
+#include "Slayer\Standard\StdBitField.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "ScriptCharacter.h"
 #include "StdDynArray.hpp"
 #include "SHV_SepulcherCharacter.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "SHV_AlexCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_HumanState_Wade.h"
@@ -13,17 +18,12 @@
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 #include "../../SrcCore/GCore/VariableDefinition.h"
 #include "AutoGenCharSeq.h"
+#include "CameraDebugModes.h"
 struct TScrWatch;
 struct TRTTI;
-
 static TIDString Variable_elevatorBrokenL = TIDStringLiteral("ElevatorBrokenL");
 static TIDString Variable_elevatorBrokenR = TIDStringLiteral("ElevatorBrokenR");
 static TIDString Variable_elevatorBrokenF = TIDStringLiteral("ElevatorBrokenF");
-
-
-
-
-
 
 static scripting::TScriptCharacterDefImpl<char_script_Alex> tmp_cs_Alex_("Alex");
 bool char_script_Alex::m_unDeadStripped;

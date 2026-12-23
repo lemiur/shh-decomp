@@ -7,7 +7,7 @@
 #include "StdIDString.hpp"
 #include "StdMathMatrix.h"
 #include "StdString.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../SrcCore/GMesh/GMMeshSpec.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 

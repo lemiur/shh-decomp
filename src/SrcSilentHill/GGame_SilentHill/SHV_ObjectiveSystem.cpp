@@ -15,7 +15,7 @@ TSilentHillObjectiveDatabase* ISilentHillObjectiveManager::m_pDatabase; // GLOBA
 
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 
 

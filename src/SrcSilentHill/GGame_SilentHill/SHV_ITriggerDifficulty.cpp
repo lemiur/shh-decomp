@@ -2,7 +2,7 @@
 #include "InstanceManager.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
+#include "SHV_CharClassNames.h"
 
 
 
@@ -14,7 +14,7 @@ void ITriggerDifficulty::Prop_Serialize() // FUNCTION: SHH 0x10e38800
 	const char* difficultyNames[] = { "Normal", "Hard" };
 	GetClassScriptDef()->Prop_AddDrp("Trigger on Difficulty", m_difficulty, 0, difficultyNames,
 		sizeof(difficultyNames) / sizeof(difficultyNames[0]))
-		->SetHelpText("Triggers are only sent if the difficulty is equal to this level.\n");
+		->SetHelpText("Triggers are only sent if the difficulty is equal to this level.");
 }
 
 bool ITriggerDifficulty::ShouldObjectRespondToTrigger() // FUNCTION: SHH 0x10e38860

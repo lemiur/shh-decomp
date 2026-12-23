@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "FXInstanceManager.h"
 #include "FXParticleInstance.h"
 #include "FXMeshInstance.h"
@@ -5,7 +6,6 @@
 #include "StdMem_Helper.h"
 #include "StdMemory.h"
 #include "StdSimple.h"
-
 template <class T>
 struct TEffectInstanceFixedPool
 {
@@ -58,7 +58,7 @@ public:
 
 
 template <class T>
-typename TEffectInstanceFixedPool<T>::TDustinIsShit* TEffectInstanceFixedPool<T>::GetItem(unsigned short nIndex)
+inline typename TEffectInstanceFixedPool<T>::TDustinIsShit* TEffectInstanceFixedPool<T>::GetItem(unsigned short nIndex)
 {
 	if (nIndex == INVALID_INDEX)
 		return 0;

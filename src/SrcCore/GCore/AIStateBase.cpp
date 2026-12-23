@@ -7,7 +7,7 @@
 #include "AI.h"
 #include "GO.h"
 #include "StdAssert.h"
-
+#include "VariableOperationNames.h"
 
 
 

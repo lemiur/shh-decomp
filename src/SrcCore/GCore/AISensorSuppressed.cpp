@@ -9,7 +9,7 @@
 #include "AITriggers.h"
 #include "AIEvents.h"
 #include "AIBrain.h"
-#include "GObjects/ICharacter.h"
+#include "gobjects\ICharacter.h"
 #include "AIDatabase.h"
 #include "AIWeaponTools.h"
 

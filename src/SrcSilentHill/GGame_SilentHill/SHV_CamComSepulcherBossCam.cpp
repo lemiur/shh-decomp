@@ -1,10 +1,10 @@
+#include "RenderAPI.h"
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComSepulcherBossCam.h"
 #include "StdDynArray.hpp"
-#include <Slayer\standard\TXMLPropertyFormatter.hpp>
+#include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 // include: c:\slayer\PC
-#include <limits.h>
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 #include "GO.h"
 #include "ICharacter.h"
@@ -12,7 +12,7 @@
 void TSHVCamComSepulcherBossCam::ResetVariables() // FUNCTION: SHH 0x10ede8b0
 {
 }
-
+#include "CameraPriorityNames.h"
 void TSHVCamComSepulcherBossCam::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10ede8c0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -48,7 +48,7 @@ void TSHVCamComSepulcherBossCam::ModifyCameraData(TCamData& modified, TControlIn
 	f.XML_Element("FarOffset", m_farOffset);
 	f.XML_Attr("FarDistance", m_farDistance);
 }
-
+#include "SHV_CharClassNames.h"
 void TSHVCamComSepulcherBossCam::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10edece0
 {
 	TRnd3DPrim::Sphere(m_position, 2.5f, g_colorWhite, 6, 6, false, false, -1);
@@ -56,12 +56,12 @@ void TSHVCamComSepulcherBossCam::GetDebugStrings(TArray<TColorString>& dStrings)
 }TSHVCamComSepulcherBossCam::TSHVCamComSepulcherBossCam() : m_center(0.0f, 0.0f, 0.0f), m_nearOffset(0.0f, 0.0f, 0.0f), m_nearDistance(0.0f), m_farOffset(0.0f, 0.0f, 0.0f), m_farDistance(0.0f) // FUNCTION: SHH 0x10eded40
 {
 }
-
-
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
 TSHVCamComSepulcherBossCam::~TSHVCamComSepulcherBossCam() // FUNCTION: SHH 0x10edee30
 {
 }
-
+#include "VariableOperationNames.h"
 
 void TSHVCamComSepulcherBossCam::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10edee50
 {

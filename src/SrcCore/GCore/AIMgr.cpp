@@ -18,6 +18,7 @@ struct TAI;
 // FUNCTION: SHH 0x10607280 ?Erase@?$TArray@PAUTAI@@@@QAEXPAPAUTAI@@0@Z
 // FUNCTION: SHH 0x10607360 ?SetAllocLength@?$TArray@PAUTAI@@@@QAEXH@Z
 // FUNCTION: SHH 0x10607510 ?Allocate@?$TArray@PAUTAI@@@@CAPAPAUTAI@@H@Z
+#include "../../Slayer/Engine/eShellManager/console/consolebase.h"
 
 
 
@@ -34,8 +35,7 @@ struct TAI;
 
 
 
-
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStimulusMgr.h"
 #include "AINavMeshFloodFiller.h"
 #include "AIDebug.h"
@@ -52,7 +52,7 @@ struct TAI;
 #include "AIDatabase.h"
 #include "AITools.h"
 #include "GO.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 
 TAITimeMgr::TAITimeMgr() // FUNCTION: SHH 0x10605510
 {
@@ -83,15 +83,15 @@ void TAITimeMgr::Tick(float fElapsed) // FUNCTION: SHH 0x10605550
 #include "../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 
-TAISquadMgr* TAIMgr::s_pSquadMgr = 0;
 TAIPlanner* TAIMgr::s_pPlanner = 0;
 TAIStimulusMgr* TAIMgr::s_pStimulusMgr = 0;
-TAIWorkingMemory* TAIMgr::s_pWorkingMemoryCentral = 0;
 TAITimeMgr* TAIMgr::s_pTimeMgr = 0;
+TAIWorkingMemory* TAIMgr::s_pWorkingMemoryCentral = 0;
 TAIActionMgr* TAIMgr::s_pActionMgr = 0;
-TAIPathFinder* TAIMgr::s_pPathFinder = 0;
-TNavMeshRenderer* TAIMgr::s_pNavMeshRenderer = 0;
 TArray<TAI*>* TAIMgr::s_pdRegisteredAIs = 0;
+TAIPathFinder* TAIMgr::s_pPathFinder = 0;
+TAISquadMgr* TAIMgr::s_pSquadMgr = 0;
+TNavMeshRenderer* TAIMgr::s_pNavMeshRenderer = 0;
 int TAIMgr::s_iNextAIToProcess = 0;
 static TArray<IObject*>* s_pCharacterCache = 0;
 

@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_SPECULAR_H
 #define RNDMATERIAL_SPECULAR_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_Specular : public TRndMaterial

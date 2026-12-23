@@ -1,6 +1,6 @@
 #ifndef TXMLPROPERTYFORMATTER_HPP
 #define TXMLPROPERTYFORMATTER_HPP
-
+#include <exception>
 #include "TXMLPropertyFormatter.h"
 #include "TXMLPropertyLinks.h"
 #include "StdArchive.h"

@@ -2,7 +2,7 @@
 #include "../../StdAudioCue.h"
 #include "../../StdAudioCurve.h"
 #include "StdAudioMemory.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../StdAudioFilter.h"
 using namespace StdAudio;
 

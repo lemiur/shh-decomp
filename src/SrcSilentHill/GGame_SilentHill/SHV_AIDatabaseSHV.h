@@ -2,7 +2,7 @@
 #define SHV_AIDATABASESHV_H
 
 #include "SHV_AIAttributesSHV.h"
-#include "../../SrcCore/GCore/AIDatabase.h"
+#include "AIDatabase.h"
 
 struct TAIDB_AttributeSetRecordSHV : public TAIDB_AttributeSetRecord
 {

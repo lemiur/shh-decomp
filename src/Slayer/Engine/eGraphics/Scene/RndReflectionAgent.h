@@ -2,7 +2,7 @@
 #define RNDREFLECTIONAGENT_H
 #include <new>
 #include "RndAgent.h"
-#include "RndConvexHull.h"
+#include "scene/RndConvexHull.h"
 #include "../../../Standard/StdMem_Track.h"
 
 struct TRndCamera;

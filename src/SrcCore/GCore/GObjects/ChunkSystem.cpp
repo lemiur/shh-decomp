@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "ChunkSystem.h"
 #include "StdDynArray.hpp"
 #include "../../GMesh/GMMesh.h"
@@ -10,8 +11,7 @@
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-
+#include "RndModel.hpp"
 
 
 

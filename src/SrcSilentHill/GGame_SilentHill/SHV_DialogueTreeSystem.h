@@ -4,7 +4,7 @@
 #include "IPoint.h"
 #include "StdDynArray.h"
 #include "StdIDString.hpp"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdString.h"
 
 struct ICharacterSilentHill;

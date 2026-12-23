@@ -1,9 +1,9 @@
 #ifndef RNDVISUALHINT_MOTIONBLURNUDGE_H
 #define RNDVISUALHINT_MOTIONBLURNUDGE_H
 
-#include "RndVisualHint.h"
-#include "../system/RndMemory.h"
-#include "../Geometry/RndRenderable.h"
+#include "VisualHints/RndVisualHint.h"
+#include "System/RndMemory.h"
+#include "Geometry/rndRenderable.h"
 #include "../../../Standard/StdMathVector.h"
 
 struct TRndVisualHint_MotionBlurNudge : public TRndVisualHint

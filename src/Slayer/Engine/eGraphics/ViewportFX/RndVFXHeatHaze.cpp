@@ -1,6 +1,7 @@
+#include "RenderAPI.h"
 #include "../material/RndMaterial.hpp"
 #include "RndVFXHeatHaze.h"
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../../../Standard/StdMathVector.h"
 #include "../material/RndTexture.h"
@@ -8,8 +9,8 @@
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../Standard/StdFileName.h"
 #include "../system/rndDeviceManager.h"
-#include "../system/RndDisplayManager.h"
-#include "../Scene/RndCamera.hpp"
+#include "System/RndDisplayManager.h"
+#include "Scene/RndCamera.hpp"
 #pragma intrinsic(cos)
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
 namespace
@@ -17,12 +18,11 @@ namespace
 	unsigned int gs_shadersReferenceCounter;
 	unsigned int gs_referenceCounter;
 	TResource<TRndTexture> gs_pPerlinTexture;
-	TRndVShader* gs_pVFXHeatHaze_VSPassThru;
-	TRndPShader* gs_pVFXHeatHaze_PS;
+	TRndPShader* gs_pVFXHeatHaze_PS = 0;
+	TRndVShader* gs_pVFXHeatHaze_VSPassThru = 0;
 	const float gs_turbulenceSpeed[] = { 0.07f, 0.02f, 0.02f, 0.03f };
 	const float gs_octaveBlendWeightBases[] = { 0.1f, 0.15f, 0.35f, 0.62f };
 }
-
 
 
 

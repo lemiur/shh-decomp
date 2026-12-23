@@ -487,7 +487,7 @@ void char_script_Nurse::Stalk_UpdateState() // FUNCTION: SHH 0x10a1bf30
 
 
 
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 
 
 

@@ -5,11 +5,11 @@
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "IWoundManager.h"
 #include "ICameraAnim.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "SHV_ScriptMessage.h"
 #include "StdMathTrig.h"
-
-
+// Declared ahead of its definition in retail: its .bss order shows it (the Xbox 360 build agrees). The form is inferred.
+namespace seq_Sentinel_Struggle_Fail_namespace { struct seq_Sentinel_Struggle_Fail; }
 
 
 

@@ -1,33 +1,33 @@
-#include "Slayer/Standard/StdHashString.h"
-#include "Slayer/Standard/TXMLPropertyFormatter.h"
+#include "Slayer\Standard\StdStringTable.h"
+#include "Slayer\Standard\StdHashString.h"
+#include "Slayer\Standard\TXMLPropertyFormatter.h"
 #include "AssetTree.h"
 #include "AssetConfiguration.h"
 #include "DirectoryTree.h"
 #include "ScanContext.h"
-#include "../Standard/StdDynArray.hpp"
-#include "../Standard/StdFile.h"
+#include "StdDynArray.hpp"
+#include "StdFile.h"
 #include "../Standard/StdFileName.h"
-#include "Slayer/Standard/StdHashMulti.h"
+#include "Slayer\Standard\StdHashMulti.h"
 #include "../Standard/StdTrivialMemoryPool.h"
 #include "TXMLPropertyFormatter.hpp"
 #include <stdio.h>
 #include "../Standard/StdTimer.h"
 #include <algorithm>
 // include: c:\slayer\PC
+static const char g_ResourceConfiguration[] = "Resource.cfg"; // GLOBAL: SHH 0x116ddacc
 using namespace PackageSystem;
 using namespace PackageSystem::Helpers;
 namespace PackageSystem
 {
-	// GLOBAL: SHH 0x11b7a2c0
-	unsigned char* memoryBuffer1;
+	unsigned char* memoryBuffer1; // GLOBAL: SHH 0x11b7a2c0
 	// GLOBAL: SHH 0x11b7a2c4
-	unsigned char* memoryBuffer2;
+	unsigned char* memoryBuffer2 = 0;
 	struct TDuplicateTracker
 	{
 		const char* pName;
 		TArray<const char*> dLocation;
 	};
-
 	bool AreFilesDifferent(TDuplicateTracker* pEntry);
 }
 
@@ -696,9 +696,9 @@ bool TAssetTree::Scan(TScanContext& context) // FUNCTION: SHH 0x10bd15d0
 bool TAssetTree::ReadConfiguration(TScanContext& context) const // FUNCTION: SHH 0x10bd1750
 {
 	TAssetConfiguration config(context.m_Platform);
-	if (StdFile::Exists(TFileName("Resource.cfg", LOWERCASE).GetFilePath(KEEP_EXT), false))
+	if (StdFile::Exists(TFileName(g_ResourceConfiguration, LOWERCASE).GetFilePath(KEEP_EXT), false))
 	{
-		if (config.Read("Resource.cfg"))
+		if (config.Read(g_ResourceConfiguration))
 		{
 			TAssetConfiguration::TAssetTypeList settings;
 			if (!config.EnumerateEntries(context.m_Platform, settings))

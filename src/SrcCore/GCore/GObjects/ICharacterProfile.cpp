@@ -4,6 +4,8 @@
 #include "StdDynArray.hpp"
 #include "StdAssert.h"
 #include "GO.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 
 
@@ -24,18 +26,16 @@
 
 
 
-
-
-static const char* pActiveProfilerDesc[ACTIVEPROF_COUNT + 1] =
-{
-	"Tick", "FixedTick", "CapsuleTick", "Render", 0,
-};
 
 static const char* pProfilerDesc[PROFILER_MAX + 1] =
 {
 	"WaterCheck", "Drop", "SnapUp", "LedgeCheck", "SlideOff", "Bumping", "Collide", 0,
 };
 
+static const char* pActiveProfilerDesc[ACTIVEPROF_COUNT + 1] =
+{
+	"Tick", "FixedTick", "CapsuleTick", "Render", 0,
+};
 
 
 INSTANCE_IMPLEMENT(IActiveCharacterProfileManager, IEntity) // FUNCTION: SHH 0x10575640 // FUNCTION: SHH 0x10575650 // FUNCTION: SHH 0x10575660 // FUNCTION: SHH 0x10575670 // FUNCTION: SHH 0x10575680

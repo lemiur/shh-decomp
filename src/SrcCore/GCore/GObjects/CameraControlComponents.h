@@ -1,7 +1,7 @@
 #ifndef CAMERACONTROLCOMPONENTS_H
 #define CAMERACONTROLCOMPONENTS_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "TProperty.h"
 #include "../TCameraInterp.h"
 #include "StdCollision.h"

@@ -4,7 +4,7 @@
 #include "StdMem_Helper.h"
 #include "StdDynArray.hpp"
 #include "AITools.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "GObjects/GameCharState.h"
 #include "GObjects/GO.h"
 #include "AISquad.h"
@@ -13,7 +13,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include <float.h>
-
+#include "VariableOperationNames.h"
 
 
 

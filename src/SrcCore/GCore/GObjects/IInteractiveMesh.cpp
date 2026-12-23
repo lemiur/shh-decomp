@@ -1,11 +1,12 @@
-#include "StdIDString.hpp"
+#include "TInstRenderData.h"
+#include "HavokAnimationAPI.h"
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include <Slayer\standard\TPropertySystem.h>
 #include "../IInstancePtr.hpp"
 #include "IPickup.h"
 #include "StdList.h"
-#include "TInstRenderData.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "../../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
 #include "IObject.h"
 #include "IInteractiveMesh.h"
@@ -15,7 +16,6 @@
 #include "TProperty.h"
 #include "InstanceManager.h"
 #include "IMesh.h"
-#include "../../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
 #include "StdArchive.h"
 // path: SrcCore\GCore\gobjects\IInteractiveMesh.cpp
 // include: c:\slayer\PC
@@ -30,7 +30,7 @@ enum { SLAYED_UPDATE_DRAW_INFO = 2 };
 #include "../../GMesh/GMAttachment.h"
 #include "../AIAttributes.h"
 #include "../../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
-#include "../AIMgr.h"
+#include "AIMgr.h"
 #include "../AIPathFinder.h"
 #include "../../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
 #include "../AIMovement.h"
@@ -41,7 +41,7 @@ enum { SLAYED_UPDATE_DRAW_INFO = 2 };
 struct TXMLPropertyFormatter; struct TArchive;
 struct TProperty;
 #include "../../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_UVMod.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 struct TInteractiveMeshAnimation;
 struct TInteractiveMeshMount;
 #include "IFXHandleManager.h"
@@ -3959,7 +3959,7 @@ TInternalLinkedMesh::TInternalLinkedMesh() : m_animationSpeed(1.0f), m_totalAnim
 
 
 #include "../../GMesh/GMAnimMeshAHO.h"
-#include "../../GHavokPhysics/HavokCollisionSystem.h"
+#include "SrcCore\GHavokPhysics\HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokPhantom.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "../../GHavokPhysics/HavokShapes.h"
@@ -6419,7 +6419,7 @@ void IInteractiveMesh::ResetState() // FUNCTION: SHH 0x103a75c0
 
 
 
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 void IInteractiveMesh::Prop_Serialize() // FUNCTION: SHH 0x103a6cb0
 {
 	IMesh::Prop_Serialize();
@@ -8796,7 +8796,7 @@ void IInteractiveMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x103b3
 
 
 
-#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 void IInteractiveMesh::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x103b3ae0
@@ -14341,7 +14341,7 @@ void TInteractionFailedSequence::Cleanup() // FUNCTION: SHH 0x10388390
 #include "../../GScriptCore/Scripting.h"
 #include "../AIPathFinder.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-#include "Slayer/standard/StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 
 // FUNCTION: SHH 0x103d94e0 ?Set@?$TBitField@$0EA@@@QAEXI@Z
 

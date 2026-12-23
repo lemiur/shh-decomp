@@ -3,7 +3,7 @@
 
 #include "HavokCharacterProxyApi.h"
 #include "../../Slayer/Tools/HavokTools/HavokMaterial.h"
-#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "HavokAnimationAPI.h"
 
 // ABI declarations for the Havok shape classes used by HavokShapes.cpp.
 extern const hkClass hkpConvexShapeClass;

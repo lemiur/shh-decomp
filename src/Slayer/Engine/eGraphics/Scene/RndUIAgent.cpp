@@ -1,14 +1,14 @@
+#include "RenderAPI.h"
 #include "RndUIAgent.h"
-#include "RndScene.h"
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdTimer.h"
-#include "../system/RndDisplayManager.h"
+#include "System/RndDisplayManager.h"
 TRndUIAgent::TRndUIAgent() // FUNCTION: SHH 0x1113f800
 {
 	InitLists(1, 0, 1);
 }
-
+// path: Slayer\Engine\eGraphics\scene\RndUIAgent.cpp
 TRndUIAgent::~TRndUIAgent() // FUNCTION: SHH 0x1113f8a0
 {
 }
@@ -23,7 +23,7 @@ void TRndUIAgent::Execute() // FUNCTION: SHH 0x1113f930
 	if (m_pInputLists[0]->m_renderableList.GetHead())
 	{
 
-		ASSERTMSG(camera, "No camera is Set for the list!!!");
+		ASSERTMSG(camera, "No camera is Set for the list!!!\n");
 	}
 
 	enum { DEBUG_MODES = RND_DEBUGMODE_DISABLEOPAQUES | RND_DEBUGMODE_DISABLETRANSPARENCIES };

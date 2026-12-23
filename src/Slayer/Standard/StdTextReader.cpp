@@ -522,19 +522,19 @@ void TTextReader::Dump(const TFileName& pfnFileOut) const // FUNCTION: SHH 0x100
 			TString strLine;
 			for (unsigned int j = 0; j < dLine[i].indexStringCount; ++j)
 				strLine += TString((char*)"\"%s\" ", GetString(dLine[i].indexFirstString + j));
-			StdFile::Serialize(pFile, strLine.Length(), const_cast<char*>(*strLine));
+			StdFile::Serialize(pFile, strLine.Length(), const_cast<char*>(strLine.GetBufPtr()));
 		}
 	}
 	else
 	{
 		TString strError("*** TTextReader not initialized ***\n");
-		StdFile::Serialize(pFile, strError.Length(), const_cast<char*>(*strError));
+		StdFile::Serialize(pFile, strError.Length(), const_cast<char*>(strError.GetBufPtr()));
 	}
 
 	TString strErrors("\n\nErrors:\n");
-	StdFile::Serialize(pFile, strErrors.Length(), const_cast<char*>(*strErrors));
+	StdFile::Serialize(pFile, strErrors.Length(), const_cast<char*>(strErrors.GetBufPtr()));
 	for (int i = 0; i < m_dErrors.Length(); ++i)
-		StdFile::Serialize(pFile, m_dErrors[i].Length(), const_cast<char*>(*m_dErrors[i]));
+		StdFile::Serialize(pFile, m_dErrors[i].Length(), const_cast<char*>(m_dErrors[i].GetBufPtr()));
 	StdFile::Close(pFile);
 }
 

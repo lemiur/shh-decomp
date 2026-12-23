@@ -1,7 +1,7 @@
 #ifndef RNDTEXTUREPROCEDUREDATA_H
 #define RNDTEXTUREPROCEDUREDATA_H
 
-#include "../../../Standard/StdList.h"
+#include "StdList.h"
 #include "RndDynamicTextureManager.h"
 struct TRndDynamicTexture;
 struct TRndTextureProcedureDataList;

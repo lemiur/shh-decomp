@@ -1,25 +1,25 @@
 // include: c:\slayer\PC
 // include: c:\slayer\pc\slayer\stdglobal
+#include "RenderAPI.h"
 #include <Slayer\standard\TPropertySystem.h>
-#include <StdGlobalResource.h>
 #include <limits.h>
 #include "../../Slayer/StdGlobal/StdGlobalMovieSubtitles.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "IMovieTrigger.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "GObjects/IMesh.h"
 #include "GObjects/GO.h"
 #include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "GObjects/ICinematicsManager.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "Scene/RndScene.h"
+#include "RndModel.hpp"
+#include "Geometry/RndImm.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
 #include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
@@ -28,8 +28,8 @@
 #include "../../Slayer/StdGlobal/EGInterface.h"
 // flags: /D RND_EXTERNAL
 struct TRTTI; struct TMovieMesh;
-// GLOBAL: SHH 0x11a95aac
-TArray<TString> s_MovieNames;
+
+
 // FUNCTION: SHH 0x10378050 ??0?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAE@XZ
 // FUNCTION: SHH 0x103780d0 ??1?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAE@XZ
 // FUNCTION: SHH 0x103781d0 ?Clear@?$TArray@UTLineEntry@TMovieSubtitleManager@@@@QAEXXZ
@@ -125,7 +125,7 @@ TArray<TString> s_MovieNames;
 // FUNCTION: SHH 0x10378600 ??_E?$TArray@UTLineEntry@TMovieSubtitleManager@@@@UAEPAXI@Z
 
 INSTANCE_IMPLEMENT(IMovieTrigger, ITrigger) // FUNCTION: SHH 0x10373910 // FUNCTION: SHH 0x10373920 // FUNCTION: SHH 0x10373930 // FUNCTION: SHH 0x10373940 // FUNCTION: SHH 0x10373950
-
+TArray<TString> s_MovieNames; // GLOBAL: SHH 0x11a95aac
 TMovieMesh::TMovieMesh() // FUNCTION: SHH 0x10373990
 {
 	m_textureIndex = 0;
@@ -552,7 +552,7 @@ void IMovieTrigger::LoadMovie() // FUNCTION: SHH 0x103759a0
 
 
 
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 
 void IMovieTrigger::StopMovie() // FUNCTION: SHH 0x10375ca0
 {
@@ -760,7 +760,7 @@ const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac
 	return "movieplayer";
 }
 
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
 #include "GObjects/IMessenger.h"

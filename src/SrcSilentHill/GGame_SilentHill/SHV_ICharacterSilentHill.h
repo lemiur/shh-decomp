@@ -1,7 +1,7 @@
 #ifndef SHV_ICHARACTERSILENTHILL_H
 #define SHV_ICHARACTERSILENTHILL_H
 
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../../SrcCore/GHavokPhysics/HavokIKFoot.h"
 #include "../../SrcCore/GHavokPhysics/HavokIKTwoJoint.h"
 #include "SHV_TLookAtTargetTracker.h"

@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "../../Geometry/RndGeometry.h"
 #include "../../Geometry/RndVtxFormat.h"
 #include "RndResource_DX9.h"
@@ -6,9 +7,8 @@
 #include "../../../../Standard/StdMem_Track.h"
 #include "../../../../Standard/StdAssert.h"
 #include <string.h>
-
+// path: Slayer\Engine\eGraphics\platform_specific\Dx9\RndGeometry_DX9.cpp
 #include <d3d9.h>
-
 
 
 

@@ -1,15 +1,15 @@
+#include "RenderAPI.h"
 #include "RndRainSplashAgent.h"
 #include "../material/RndDynamicTexture.h"
 #include "../../../Standard/StdMem_Track.h"
-#include "RndLight.hpp"
-#include "../Geometry/RndIMM.h"
+#include "Scene/RndLight.hpp"
+#include "Geometry/RndImm.h"
 #include "../VisualHints/RndVisualHint_RainSplash.h"
-#include "../system/RndCameraState.hpp"
-
+#include "System/RndCameraState.hpp"
 static unsigned int s_ReferenceCount; // GLOBAL: SHH 0x11e56154
-static TRndTexture* s_pSharedDepthBuffer; // GLOBAL: SHH 0x11e56158
-static TRndTexture* s_pRenderTarget; // GLOBAL: SHH 0x11e5615c
-static TRndProjectorLight* s_pGridProjector; // GLOBAL: SHH 0x11e56160
+static TRndTexture* s_pSharedDepthBuffer = 0; // GLOBAL: SHH 0x11e56158
+static TRndTexture* s_pRenderTarget = 0; // GLOBAL: SHH 0x11e5615c
+static TRndProjectorLight* s_pGridProjector = 0; // GLOBAL: SHH 0x11e56160
 
 
 

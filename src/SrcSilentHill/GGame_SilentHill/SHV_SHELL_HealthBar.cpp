@@ -1,5 +1,6 @@
+#include "RenderAPI.h"
 #include "../../SrcCore/GCore/UIControllers.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "SHV_SHELL_HealthBar.h"
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/UIScreenItems.h"
@@ -11,7 +12,6 @@
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "StdMathTrig.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
 
 
 

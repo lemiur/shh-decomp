@@ -1,5 +1,5 @@
 #include "AIActionArmWeapon.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIWeaponTools.h"
 #include "AIStateBase.h"
 

@@ -1,27 +1,27 @@
-#include "../../../Standard/StdDynArray.hpp"
+#include "RenderAPI.h"
+#include "StdDynArray.hpp"
 #include "RndTextureProcedure_DynamicWater.h"
 #include "RndDynamicTextureManager.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "StdMem_Track.h"
-
 static unsigned int gs_ShaderReferenceCount;
-static TRndPShader* gs_pUpdateWaterSimPixelShader;
-static TRndPShader* gs_pInitializeTexturesPixelShader;
-static TRndPShader* gs_pUpdateHeightmapPixelShader;
-static TRndPShader* gs_pPerturbWaterPixelShader;
+static TRndPShader* gs_pUpdateWaterSimPixelShader = 0;
+static TRndPShader* gs_pInitializeTexturesPixelShader = 0;
+static TRndPShader* gs_pUpdateHeightmapPixelShader = 0;
+static TRndPShader* gs_pPerturbWaterPixelShader = 0;
 
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
 #include "StdStatistics.h"
 #include "StdSimple.h"
 #include "StdColor.h"
 #include "../ViewportFX/RndVFXManager.h"
-#include "../Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "../platform_specific/dx9/RndStateStack_DX9.hpp"
-#include "../Geometry/RndModel.h"
-#include "../../../Standard/StdContainerManager.h"
-static TRndCamera gs_projectionCamera;
+#include "Geometry/rndModel.h"
+#include "StdContainerManager.h"
+static TRndCamera gs_Cam(RND_CAMERA_2D);
 
 
 
@@ -516,7 +516,7 @@ void TRndTextureProcedure_DynamicWater::PeturbWaterPrivate(TRndTextureProcedure_
 		return;
 
 	m_projectionOperator.m_Texture = splat.m_pSplatTexture.GetPtr();
-	TRndCamera* gs_pCam = &gs_projectionCamera;
+	TRndCamera* gs_pCam = &gs_Cam;
 	gs_pCam->SetViewport(TRectangle(0.0f, 0.0f, (float)splat.m_pSplatTexture->Width(), (float)splat.m_pSplatTexture->Height()));
 	gs_pCam->SetLookAtMatrix(splat.position, splat.position + splat.direction);
 	gs_pCam->SetFOV(splat.width);

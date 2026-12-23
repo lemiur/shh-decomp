@@ -1,7 +1,7 @@
 #include "SHV_AIActionDestroyBreakables.h"
 #include "AI.h"
 #include "SHV_AIEnumValues.h"
-
+#include "SHV_CharClassNames.h"
 
 
 

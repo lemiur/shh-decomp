@@ -1,13 +1,13 @@
-#include <TXMLPropertyFormatter.h>
+#include "Slayer\standard\TXMLPropertyFormatter.h"
 #include "SHV_CamComAnchor.h"
 #include "StdDynArray.hpp"
-#include "InstanceManager.h"
-// include: c:\slayer\PC\Slayer\standard
-#include <limits.h>
+
+// include: c:\slayer\PC
 #include "GO.h"
 #include "IObject.h"
-#include "StdColor.h"
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "SHV_CharClassNames.h"
 TCamComAnchor::TCamComAnchor() : m_Offset(0.0f, 0.0f, 0.0f), m_bRotateWithCharacter(true) // FUNCTION: SHH 0x10cfb180
 {
 }
@@ -68,7 +68,7 @@ void TCamComAnchor::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION:
 	}
 }
 
-#include <TXMLPropertyFormatter.hpp>
+#include "TXMLPropertyFormatter.hpp"
 
 
 

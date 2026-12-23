@@ -1,12 +1,12 @@
 #ifndef IUIMANAGER_H
 #define IUIMANAGER_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdIDString.hpp"
 #include "StdDynArray.h"
 #include "StdColor.h"
 #include "StdMathMatrix.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "GObjects/IEntity.h"
 
 struct TOptionsList;

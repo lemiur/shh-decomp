@@ -1,8 +1,9 @@
+#include "RenderAPI.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "IUVScrollControl.h"
 #include "StdSequenceOptimizers.hpp"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "TCine_Events.h"
 #include "InstanceManager.h"
 #include "GO.h"
@@ -16,8 +17,7 @@ INSTANCE_IMPLEMENT(IUVScrollControl, IEntity) // FUNCTION: SHH 0x102b8830 // FUN
 #include "TInstRenderData.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../GMesh/GMMeshSpec.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
+#include "RndModel.hpp"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndWorld.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 static inline TEInterface* Interface_GetGameInterface() { return IStandard->base.pIF; }

@@ -4,13 +4,13 @@
 #include "IBreakable.h"
 #include "SHV_AIEnumValues.h"
 #include "../../SrcCore/GCore/AIAttributes.h"
-#include "../../SrcCore/GCore/AIDatabase.h"
+#include "AIDatabase.h"
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/AIWorldState.h"
 #include "ICharacter.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 #undef GetObject
-
-
 
 
 

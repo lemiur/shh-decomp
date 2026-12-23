@@ -1,5 +1,6 @@
-#include "rndWorld.h"
+#include "RenderAPI.h"
 #include "RndSector.h"
+#include "rndWorld.h"
 #include "RndReflectionPlane.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../Standard/StdSimple.h"
@@ -8,15 +9,14 @@
 #include "../../../Standard/StdMem_Track.h"
 #include "RndPortal.h"
 #include "RndPortalAgent.h"
-#include "../system/RndDisplayManager.h"
+#include "System/RndDisplayManager.h"
 #include "../system/RndDirectory.h"
 #include "../../../Standard/StdArchive.h"
-#include "../../../Standard/StdFile.h"
+#include "StdFile.h"
 #include "../../../StdGlobal/StdGlobalStream.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 TResource<TRndWorld> TRndWorld::s_world; // GLOBAL: SHH 0x11e0da90
-
-
+// path: Slayer\Engine\eGraphics\scene\rndWorld.cpp
 TRndWorld::TRndWorld() // FUNCTION: SHH 0x110ff750
 {
 	m_nSectors = 0;

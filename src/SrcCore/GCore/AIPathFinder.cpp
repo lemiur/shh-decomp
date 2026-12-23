@@ -4,7 +4,7 @@
 #include "AIAStarBase.hpp"
 #include "AIAStarNavMesh.h"
 #include "AIAStarNavMeshFace.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AIPathKnowledgeMgr.h"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
@@ -15,8 +15,8 @@
 #include "AIFaceValidators.h"
 #include "StdTimer.h"
 #include "GObjects/GO.h"
-#include "GObjects/ICharacter.h"
-
+#include "ICharacter.h"
+#include "VariableOperationNames.h"
 
 
 

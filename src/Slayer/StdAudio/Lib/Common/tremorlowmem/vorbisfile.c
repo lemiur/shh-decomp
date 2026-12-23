@@ -28,7 +28,7 @@
 
 #include "os.h"
 #include "misc.h"
-
+static int s_unnamed=-1; /* retail has this word after misc.c's start_time; no code reads it, and its name and file are not recorded */
 #define  NOTOPEN   0
 #define  PARTOPEN  1
 #define  OPENED    2

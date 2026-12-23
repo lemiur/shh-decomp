@@ -1,6 +1,6 @@
+#include "XMLHeader.h"
 #include "StdAudioObject.h"
 #include "../../StdAudioFilter.h"
-
 
 
 

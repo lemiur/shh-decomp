@@ -3,7 +3,7 @@
 #define RNDMESH_H
 
 #include "../../../Standard/StdIDString.hpp"
-#include "RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 
 template <class T> struct TResource;
 struct TRndMaterial;
@@ -155,7 +155,7 @@ public:
 struct TRndSector;
 struct TPlane;
 
-#include "../Scene/RndConvexHull.h"
+#include "scene/RndConvexHull.h"
 
 struct TRndMeshStatic : public TRndMesh, public TRndStaticRenderable
 {

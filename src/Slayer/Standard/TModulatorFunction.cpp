@@ -7,7 +7,7 @@
 // GLOBAL: SHH 0x11de5050
 float TModulatorFunction::m_fCollision;
 // GLOBAL: SHH 0x11de5054
-float* TModulatorFunction::m_fCollisionList;
+float* TModulatorFunction::m_fCollisionList = 0;
 
 
 

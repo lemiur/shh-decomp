@@ -1,9 +1,13 @@
+// include: c:\slayer\PC
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "IObject.h"
 #include "../GScript_SilentHill/SHV_BaseCharacter.h"
 #include "GO.h"
 #include "StdDynArray.hpp"
 #include "SHV_CamComGrapple.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "SHV_CamComAlignedMelee.h"
 #include "SHV_ISilentHillGuiManager.h"
 #include "SHV_UIScript.h"
@@ -23,7 +27,7 @@ struct TSortProspectsStalkStateSHV
 	}
 	ICharacter* pMe;
 };
-#include "StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 #include "SHV_DialogueTreeSystem.h"
 #include "SHV_SHELL_OnScreenText.h"
 // include: c:\slayer\PC\Slayer\StdOs
@@ -46,7 +50,7 @@ struct TSortProspectsStalkStateSHV
 // Names inferred from the camera components' GetComponentId overrides.
 enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 #include "SHV_IInvestigation.h"
 #include "SHV_ISilentHillTextMessageBound.h"
 #include "SHV_AIMovementControllerFormationBase.h"
@@ -60,17 +64,13 @@ enum { CAMERA_COMPONENT_GRAPPLE = 0x20, CAMERA_COMPONENT_ALIGNED_MELEE = 0x15 };
 #include "../../SrcCore/GCore/AIWorldState.h"
 #include <float.h>
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
-#include "../../SrcCore/GCore/AIDatabase.h"
+#include "AIDatabase.h"
 #include "SHV_WpncomSHVInfo.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "Scene/RndLight.hpp"
 #include "SHV_IBossBreakable.h"
 #include "SHV_AIStateFeralStalk.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "ICharacterCapsules.h"
-
-
-
-
 
 
 

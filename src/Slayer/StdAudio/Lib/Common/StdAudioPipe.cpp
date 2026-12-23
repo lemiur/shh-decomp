@@ -1,6 +1,6 @@
 #include "StdAudioPipe.h"
-#include "../../StdAudioContext.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioContext.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioPlug.h"
 #include "../../StdAudioGroup.h"
 #include "../../../Standard/StdMemory.h"

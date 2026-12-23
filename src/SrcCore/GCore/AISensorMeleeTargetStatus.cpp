@@ -1,14 +1,14 @@
 #include "AISensorMeleeTargetStatus.h"
 #include "AIWorldState.h"
-#include "GObjects/AI.h"
-#include "GObjects/ICharacter.h"
+#include "AI.h"
+#include "ICharacter.h"
 #include "GObjects/CharScriptImplement.h"
 #include "GObjects/GCharGrappling.h"
 #include "GObjects/GameCharState.h"
 #include "AITools.h"
 #include "AIBrain.h"
 #include "AIAttributes.h"
-
+#include "VariableOperationNames.h"
 
 
 

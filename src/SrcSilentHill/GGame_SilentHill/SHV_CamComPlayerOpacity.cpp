@@ -1,15 +1,15 @@
-#include <TXMLPropertyFormatter.h>
-// include: c:\slayer\PC\Slayer\standard
+#include "Slayer\standard\TXMLPropertyFormatter.h"
+// include: c:\slayer\PC
 #include "SHV_CamComPlayerOpacity.h"
 #include "StdDynArray.hpp"
-#include <TXMLPropertyFormatter.hpp>
+#include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 #include <limits.h>
 #include "GO.h"
-
-
-
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 
 
 

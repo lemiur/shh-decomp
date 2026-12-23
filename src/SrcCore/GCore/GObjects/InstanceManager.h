@@ -1,10 +1,10 @@
 
 #ifndef INSTANCEMANAGER_H
 #define INSTANCEMANAGER_H
-
+#include <exception>
 #include "IInstance.h"
 #include "../../../Slayer/Standard/TPropertySystem.h"
-#include "../../../Slayer/Standard/TProperty.h"
+#include "TProperty.h"
 #include "../../../Slayer/Standard/StdDynArray.h"
 #include "../../../Slayer/Standard/StdAssert.h"
 #include "../../../Slayer/Standard/StdMem_Track.h"
@@ -373,12 +373,12 @@ TProperty* TScriptDef::Prop_AddInstPtrList(const char* pFieldName, TArray<IInsta
 
 
 
-
-#define INSTANCE_IMPLEMENT_ROOT(Class) INSTANCE_IMPLEMENT_NAMED(Class, 0) // the root of the script def tree: retail passes no parent
+#define INSTANCE_IMPLEMENT_MP(Class, ParentClass) INSTANCE_IMPLEMENT_NAMED(Class, #ParentClass, 1)
+#define INSTANCE_IMPLEMENT_ROOT(Class) INSTANCE_IMPLEMENT_NAMED(Class, 0, 0) // the root of the script def tree: retail passes no parent
 // The members INSTANCE_DECLARE (IInstance.h) declares. The macro's name is not recorded; INSTANCE_IMPLEMENT
 // is invented. __s_<Class>ScriptDef is the recorded name of the script definition.
-#define INSTANCE_IMPLEMENT_NAMED(Class, pszParent) 	TScriptDefTemplate<Class> __s_##Class##ScriptDef(#Class, pszParent, sizeof(Class), 0); 	TScriptDef* Class::GetClassScriptDef() { return &__s_##Class##ScriptDef; } 	TScriptDef* Class::GetScriptDef() { return &__s_##Class##ScriptDef; } 	unsigned int Class::GetScriptSize() { return sizeof(Class); } 	const char* Class::GetScriptName() const { return #Class; } 	IInstance* Class::GetSingleton() 	{ 		IInstance* pInstance = GetClassScriptDef()->m_pInstanceDefault; 		return (pInstance && (pInstance->managerFlags & MANAGERFLAG_SINGLETON)) ? pInstance : 0; 	}
-#define INSTANCE_IMPLEMENT(Class, ParentClass) INSTANCE_IMPLEMENT_NAMED(Class, #ParentClass)
+#define INSTANCE_IMPLEMENT_NAMED(Class, pszParent, isMultiplayerInstance) 	TScriptDefTemplate<Class> __s_##Class##ScriptDef(#Class, pszParent, sizeof(Class), isMultiplayerInstance); 	TScriptDef* Class::GetClassScriptDef() { return &__s_##Class##ScriptDef; } 	TScriptDef* Class::GetScriptDef() { return &__s_##Class##ScriptDef; } 	unsigned int Class::GetScriptSize() { return sizeof(Class); } 	const char* Class::GetScriptName() const { return #Class; } 	IInstance* Class::GetSingleton() 	{ 		IInstance* pInstance = GetClassScriptDef()->m_pInstanceDefault; 		return (pInstance && (pInstance->managerFlags & MANAGERFLAG_SINGLETON)) ? pInstance : 0; 	}
+#define INSTANCE_IMPLEMENT(Class, ParentClass) INSTANCE_IMPLEMENT_NAMED(Class, #ParentClass, 0)
 template <class T>
 struct TScriptDefTemplate : public TScriptDef
 {

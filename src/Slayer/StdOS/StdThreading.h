@@ -1,6 +1,6 @@
 #ifndef STDTHREADING_H
 #define STDTHREADING_H
-
+#include <exception>
 // Partial: only what this tree calls so far (stdos\pc\stdthreading_pcxbox.cpp). The thread, mutex and event
 // classes are in the platform header (the X360 PDB's home for TThread is stdos\pc\stdthreading_pcxbox.h).
 int Threading_GetCurrentThreadIndex();

@@ -1,13 +1,13 @@
+#include "XMLHeader.h"
 #include "IAmbushHint.h"
 #include "GObjects/GOTypes.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "StdDynArray.hpp"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "GObjects/TInstRenderData.h"
 #include "GObjects/GO.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "AIBrain.h"
-
 
 
 

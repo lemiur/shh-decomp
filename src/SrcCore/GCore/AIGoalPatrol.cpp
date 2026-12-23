@@ -1,6 +1,7 @@
+#include "XMLHeader.h"
 #include "AIGoalPatrol.h"
 #include "AIWorldState.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
 #include "AIStateBase.h"
@@ -11,7 +12,6 @@
 #include "GO.h"
 #include "AIAttributes.h"
 #include "AIDatabase.h"
-
 inline void TAIBrain::Set_PatrolPath(IPatrolPath* pPath) { m_pPatrolPath = pPath; }
 
 

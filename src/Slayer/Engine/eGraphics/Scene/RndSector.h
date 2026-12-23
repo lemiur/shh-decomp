@@ -1,9 +1,9 @@
 #ifndef RNDSECTOR_H
 #define RNDSECTOR_H
 
-#include "RndScene.h"
-#include "../Geometry/RndRenderable.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "Scene/RndScene.h"
+#include "Geometry/rndRenderable.h"
+#include "StdGlobalResource.h"
 #include "../../../Standard/StdIDString.hpp"
 #include "../../../Standard/StdColor.h"
 

@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include "IMesh.h"
 #include "../IInstancePtr.hpp"
@@ -5,7 +6,7 @@
 #include "IMaterialBlendControl.h"
 #include "StdSequenceOptimizers.hpp"
 #include "InstanceManager.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "GO.h"
 // include: c:\slayer\PC
 #include "../../GMesh/GMMesh.h"
@@ -13,8 +14,7 @@
 #include "StdTimer.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
 #include "../../../Slayer/Engine/eGraphics/Scene/RndSector.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
+#include "RndModel.hpp"
 #include "StdMathInclude.h"
 #include "StdAssert.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"

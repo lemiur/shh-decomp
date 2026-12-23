@@ -1,6 +1,6 @@
 #ifndef WPNCOMHIGHLIGHT_H
 #define WPNCOMHIGHLIGHT_H
-
+#include "VariableOperationNames.h"
 #include "IWeapon.h"
 #include "StdIDString.hpp"
 #include "TOnOffCycle.h"

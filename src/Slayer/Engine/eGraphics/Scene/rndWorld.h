@@ -1,8 +1,8 @@
 #ifndef RNDWORLD_H
 #define RNDWORLD_H
 
-#include "../Geometry/RndRenderable.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "Geometry/rndRenderable.h"
+#include "StdGlobalResource.h"
 #include "../../../Standard/StdFileName.h"
 #include "../../../Standard/StdDynArray.h"
 

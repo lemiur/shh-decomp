@@ -1,6 +1,6 @@
 #ifndef STDAUDIOKNOB_H
 #define STDAUDIOKNOB_H
-
+#include "XMLHeader.h"
 #include "StdAudioProcess.h"
 #include "StdAudioError.h"
 

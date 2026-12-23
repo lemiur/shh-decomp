@@ -1,5 +1,8 @@
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 // include: c:\slayer\pc\srccore\gcore
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_AISensorNurseSeeCharacter.h"
 #include "AI.h"
 #include "AIActionBase.h"
@@ -12,11 +15,8 @@
 #include "AITools.h"
 #include "AIWorkingMemory.h"
 #include "GO.h"
-#include "ICharacter.h"
+#include "gobjects\ICharacter.h"
 #include "StdCollision.h"
-
-
-
 
 
 

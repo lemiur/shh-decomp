@@ -8,7 +8,7 @@
 #include "../../Standard/StdSimple.h"
 #include "../../Standard/StdAssert.h"
 #include "../../Standard/StdCriticalSection.h"
-#include "../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Standard/StdMathTransform.h"
 #include "../../Standard/StdMathTrig.h"
 #include "../../StdOS/StdThreading.h"
@@ -22,7 +22,7 @@ namespace
 	const double SEND_TIMEOUT = 3.0;
 	const float CAMERA_OFFSET = 80.0f;
 	const int TEXT_BUFFER_SIZE = 1024;
-	TCriticalSection s_csConnection;
+	static TCriticalSection s_csConnection;
 }
 
 TGameNetDebugClient::TGameNetDebugClient() // FUNCTION: SHH 0x111b5af0

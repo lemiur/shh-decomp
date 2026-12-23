@@ -1,6 +1,6 @@
 #ifndef STDRANDOM_H
 #define STDRANDOM_H
-
+#include <exception>
 struct TVector;
 struct TVector2;
 

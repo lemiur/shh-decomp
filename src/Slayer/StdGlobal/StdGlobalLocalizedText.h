@@ -1,7 +1,7 @@
 #ifndef STDGLOBALLOCALIZEDTEXT_H
 #define STDGLOBALLOCALIZEDTEXT_H
 
-#include "../Standard/StdContainerManager.h"
+#include "StdContainerManager.h"
 #include "../Standard/StdString.h"
 
 namespace localization

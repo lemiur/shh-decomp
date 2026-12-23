@@ -1,12 +1,12 @@
+#include "RenderAPI.h"
 #include <IDynamicLight.h>
 #include "InstanceManager.h"
-#include "StdMem_Track.h"
 #include "StdTimer.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include <RndLight.hpp>
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 // include: c:\slayer\pc\slayer\engine\egraphics\scene
-static inline TEInterface* IEngine() { return IStandard->base.pIF; } static const char* s_attenuationTypes[RND_LIGHT_ATTENUATION_NUMTYPES] = { "None", "Linear", "Exponential" };
+static inline TEInterface* IEngine() { return IStandard->base.pIF; } static const char* ATTENUATION_TYPES[] = { "None", "Linear", "Exponential", 0 };
 INSTANCE_IMPLEMENT(IDynamicLight, IEntity) // FUNCTION: SHH 0x10295160 // FUNCTION: SHH 0x10295170 // FUNCTION: SHH 0x10295180 // FUNCTION: SHH 0x10295190 // FUNCTION: SHH 0x102951a0
 
 IDynamicLight::IDynamicLight() // FUNCTION: SHH 0x102951e0
@@ -28,7 +28,7 @@ void IDynamicLight::Prop_Serialize() // FUNCTION: SHH 0x10295340
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddClr("Color", m_color, 0);
 	GetClassScriptDef()->Prop_AddFlt("Intensity", m_intensity, 0, 0.0f, 1e38f);
-	GetClassScriptDef()->Prop_AddDrp("Attenuation Type", *(unsigned int*)&m_attenuationType, 0, s_attenuationTypes, RND_LIGHT_ATTENUATION_NUMTYPES);
+	GetClassScriptDef()->Prop_AddDrp("Attenuation Type", *(unsigned int*)&m_attenuationType, 0, ATTENUATION_TYPES, RND_LIGHT_ATTENUATION_NUMTYPES);
 	GetClassScriptDef()->Prop_AddInstPtr("Attach To Object", m_attachTo, 0)->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddIDStr("Attachment Point Name", m_attachmentName, 0);
 	GetClassScriptDef()->Prop_AddBool("Orient To Attachment?", m_attachOrientation, 0);
@@ -126,7 +126,7 @@ bool IDynamicLight::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mo
 			text.color = TColor(255, 0, 0, 255);
 			text.string = TString("Intensity: %f", m_intensity);
 			dList.Add(text);
-			text.string = TString("Attenuation: %s", s_attenuationTypes[m_attenuationType]);
+			text.string = TString("Attenuation: %s", ATTENUATION_TYPES[m_attenuationType]);
 			dList.Add(text);
 			text.string = TString("Color: R=%.2f G=%.2f B=%.2f", m_color.r, m_color.g, m_color.b);
 			dList.Add(text);

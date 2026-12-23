@@ -10,7 +10,7 @@
 #include "XMLSaxParser.h"
 #include "StdTextReader.h"
 static const int XML_BINARY_MAGIC_NUMBER = 0x18;
-static const char* XML_HEADER = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n";
+#include "XMLHeader.h"
 // Kept here rather than TXMLPropertyFormatter.h because PackageManager.cpp currently defines it out of line.
 inline TXMLPropertyFormatter::TXMLPropertyFormatter(TArchive& archive)
 	: m_format(archive.IsReading() ? FORMAT_BinaryRead : FORMAT_BinaryWrite),

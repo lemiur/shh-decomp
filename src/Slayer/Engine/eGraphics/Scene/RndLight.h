@@ -5,9 +5,9 @@
 #include "../../../Standard/StdIDString.hpp"
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdMathVector.h"
-#include "RndCamera.hpp"
-#include "../system/RndShadowMapResource.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "Scene/RndCamera.hpp"
+#include "System/RndShadowMapResource.h"
+#include "StdGlobalResource.h"
 
 enum TRndLightType
 {

@@ -4,7 +4,7 @@
 #include "GO.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
 #include "SHV_SequenceCategories.h"
 #include "SHV_NightmareState_Death.h"
@@ -27,7 +27,7 @@
 
 // FUNCTION: SHH 0x109b06e0 ?DuringCommitted@?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEXM@Z
 
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 
 // FUNCTION: SHH 0x109b0810 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Lurker@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 

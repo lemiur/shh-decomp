@@ -8,7 +8,7 @@
 #include "../TUtilityMatrix.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../GMesh/GMAnimMesh.h"
-
+#include "VariableOperationNames.h"
 
 
 

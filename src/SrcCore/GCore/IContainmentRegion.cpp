@@ -4,7 +4,7 @@
 #include "ICharacter.h"
 #include "GO.h"
 #include "AIBrain.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "StdArchive.h"
 #include "AIAttributes.h"
 #include "GObjects/TInstRenderData.h"

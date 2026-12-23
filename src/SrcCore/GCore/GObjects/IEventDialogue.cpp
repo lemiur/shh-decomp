@@ -6,7 +6,7 @@
 #include "GO.h"
 #include "ICharacter.h"
 #include "../../../Slayer/Standard/StdMem_Helper.h"
-
+#include "VariableOperationNames.h"
 
 enum
 {

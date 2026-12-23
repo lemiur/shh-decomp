@@ -1,14 +1,14 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "XMLSpecialFXObjects.h"
+
+
+
+
+
+
+
 #include "XMLSpecialFXDisplayObject.h"
-#include "../../../Slayer/Engine/eGraphics/Components/rndWeatherMgr.h"
-#include "StdMemory.h"
-
-
-
-
-
-
-
-
 void TXML_SFX_WeatherTexture_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // FUNCTION: SHH 0x10807ee0
 {
 	if (m_Initialised)

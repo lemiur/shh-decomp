@@ -1,10 +1,10 @@
+#include "RenderAPI.h"
 #include "FXParticleInstance.h"
 #include "RndParticle.h"
 #include "../Geometry/RndParticleGeom.h"
 #include "StdMem_Track.h"
 #include "StdDynArray.hpp"
 enum { FXPARTICLE_FIRST_TICK = 1 }; // Inferred name for the flag set by Reset and ResetAge.
-
 // GLOBAL: SHH 0x11dfcfb0
 static TParticlePageManager gParticlePageManager;
 bool TFXParticleInstance::sm_processAttributeUsingLUTTime;
@@ -32,7 +32,7 @@ float LENGTH_RECIPROCAL(const TVector& vec) // FUNCTION: SHH 0x10ffe4e0
 
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "../../../StdGlobal/StdGlobalParams.h"
-#include "../Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "StdTimer.h"
 
 TParticleRenderAttributes TFXParticleInstance::sm_RenderAttribs;

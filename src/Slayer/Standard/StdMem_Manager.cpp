@@ -1,9 +1,9 @@
 // StdMem_Manager.cpp -- memory system state and heap transition.
 #include "StdMem_Manager.h"
-
+#include <exception>
 // GLOBAL: SHH 0x11de52d4
 EStdMemState gStdMemState;
-
+void (*g_OSReportPreInitAllocations)(void*); // GLOBAL: SHH 0x11de52d8
 
 
 

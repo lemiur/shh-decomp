@@ -1,10 +1,10 @@
 #include "AIActionCoverInSuppressed.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AITools.h"
 #include "IAIHint.h"
 #include "AIWorkingMemory.h"
-
+#include "VariableOperationNames.h"
 
 
 

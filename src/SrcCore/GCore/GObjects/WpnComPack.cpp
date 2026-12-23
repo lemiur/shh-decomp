@@ -1,7 +1,7 @@
 #include "WpnComPack.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "StdSimple.h"
-
+#include "VariableOperationNames.h"
 
 
 

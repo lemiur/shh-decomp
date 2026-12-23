@@ -6,7 +6,7 @@
 #include "StdDynArray.h"
 #include "StdColor.h"
 #include "../../Slayer/StdGlobal/StdGlobalMovieSubtitles.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "GObjects/ITrigger.h"
 
 struct TScriptDef;

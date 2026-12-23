@@ -1,24 +1,24 @@
+#include "RenderAPI.h"
 #include "rndParticleSynthImplement.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "StdMemory.h"
 #include "StdSimple.h"
 #include "../material/RndTexture.h"
-
 #include "StdDynArray.hpp"
 
 namespace { enum { TEMPLATE_CACHE_DIVISOR = 1009 }; }
 
 // GLOBAL: SHH 0x11dfc824
 TRndParticleGroup* TParticleSynthSlayerInterface::s_particleGroup;
-#include "../Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "StdAssert.h"
 #include "RndParticle.h"
 #include "../Geometry/RndParticleGeom.h"
 #include "../material/RndMaterial_Particle.h"
 #include "StdTimer.h"
 
-const TRndParticleInstanceAttributes* TParticleSynthSlayerInterface::s_pInstanceAttributes;
-bool TParticleSynthSlayerInterface::s_shouldApplyNoSectoringHint;
+const TRndParticleInstanceAttributes* TParticleSynthSlayerInterface::s_pInstanceAttributes = 0;
+bool TParticleSynthSlayerInterface::s_shouldApplyNoSectoringHint = false;
 
 
 

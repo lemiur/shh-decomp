@@ -3,7 +3,7 @@
 
 #include "SHV_HumanCharacter.h"
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 
 struct TTypeInfoPrim;
 namespace scripting{ struct TScriptCharacterDef; }

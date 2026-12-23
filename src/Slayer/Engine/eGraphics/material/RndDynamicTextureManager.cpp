@@ -1,16 +1,16 @@
+#include "RenderAPI.h"
 #include "StdMemory.h"
 #include "RndDynamicTextureManager.hpp"
 #include "StdIDString.hpp"
 #include "StdHash.h"
-
 // GLOBAL: SHH 0x11dfed98
 TRndDynamicTexturePool* TRndDynamicTextureManager::m_pTexturePool[RND_PROCTEXTURE_FORMAT_NUMTYPES];
 // GLOBAL: SHH 0x11dfee10
-bool TRndDynamicTextureManager::m_bInitialized;
+bool TRndDynamicTextureManager::m_bInitialized = false;
 // GLOBAL: SHH 0x11dfee11
-bool TRndDynamicTextureManager::m_bPoolsInitialized;
+bool TRndDynamicTextureManager::m_bPoolsInitialized = false;
 // GLOBAL: SHH 0x11dfee14
-THash<TRndDynamicTexture*>* TRndDynamicTextureManager::m_pExternalTextureHash;
+THash<TRndDynamicTexture*>* TRndDynamicTextureManager::m_pExternalTextureHash = 0;
 
 inline unsigned int TRndDynamicTextureManager::GetHashKey(const void* pData)
 {

@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include <standard\TPropertySystem.h>
 #include "SHV_IInvestigation.h"
 #include "SHV_IInvestigationPuzzleController.h"
@@ -6,10 +7,9 @@
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 #include "../../SrcCore/GMesh/GMMesh.h"
-#include "StdIDString.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "ICameraControl.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
@@ -63,14 +63,14 @@
 // FUNCTION: SHH 0x10e5cbc0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@AAEXXZ
 
 // FUNCTION: SHH 0x10e5e040 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIInvestigationFocusPoint@@@@@@QAEXH@Z
-
 #include "../../Slayer/StdGlobal/EGInterface.h"
 // FUNCTION: SHH 0x10e5ea50 ??$Move@PAU?$IInstancePtr@UIInvestigationFocusPoint@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIInvestigationFocusPoint@@@@00@Z
-
 #include "SHV_Swarm.h"
 #include "TInstRenderData.h"
 #include <float.h>
 #include "../../SrcCore/GMesh/GMAttachment.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 struct TRTTI;
 // FUNCTION: SHH 0x10e5c1c0 ??0?$TArray@UTInvestigationAnimationEvent@@@@QAE@XZ
 
@@ -1575,7 +1575,7 @@ IInvestigation::TInvestigationStateEnum IInvestigation::NextState() // FUNCTION:
 }
 
 #include "../../SrcCore/GCore/MouseCursor.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 
 bool IInvestigation::Init() // FUNCTION: SHH 0x10e52990
 {
@@ -2846,7 +2846,7 @@ void IInvestigation::GhostAllPlacedItems() // FUNCTION: SHH 0x10e59570
 			m_dPointsOfFocus.At(i)->GetState()->GetObject()->Ghost();
 }
 
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 
 static const double DEGREES_TO_RADIANS = 0.017453292f;
 

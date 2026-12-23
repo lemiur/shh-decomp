@@ -1,5 +1,5 @@
 #include "SHV_IInvestigationPuzCtlrDigitLock.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "StdDynArray.hpp"
 INSTANCE_IMPLEMENT(IInvestigationPuzzle_DigitLock, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e81070 // FUNCTION: SHH 0x10e81080 // FUNCTION: SHH 0x10e81090 // FUNCTION: SHH 0x10e810a0 // FUNCTION: SHH 0x10e810b0
 
@@ -216,7 +216,7 @@ void IInvestigationPuzzle_DigitLock::RequestSolutionTest() // FUNCTION: SHH 0x10
 // FUNCTION: SHH 0x10e824f0 ??$Move@PAU?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIInvestigationPuzzle_DigitLock@@@@00@Z
 
 #include "SHV_IInvestigationFocusState_Puzzles.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 // FUNCTION: SHH 0x10e81e60 ??$rtti_cast@UTPuzzleDigitLockStateMachineMessage@@@@YAPAUTPuzzleDigitLockStateMachineMessage@@PAUTRTTI@@@Z
 

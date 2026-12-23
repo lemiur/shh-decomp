@@ -1,16 +1,16 @@
+#include "XMLHeader.h"
 #include "AIGoalUseHint.h"
 #include "AIWorldState.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AITools.h"
 #include "IAIHint.h"
 #include "AIStateBase.h"
 #include "AIBrain.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "StdSimple.h"
 #include "IContainmentRegion.h"
 #include "AIAttributes.h"
 #include "AIDatabase.h"
-
 
 
 

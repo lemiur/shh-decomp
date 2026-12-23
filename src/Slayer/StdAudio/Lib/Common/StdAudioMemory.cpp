@@ -1,3 +1,4 @@
+#include "XMLHeader.h"
 #include "StdAudioMemory.h"
 #include "StdAudioRest.h"
 #include "StdAudioMalloc.h"
@@ -11,12 +12,11 @@ namespace
 // Inferred name for the PC audio mspace.
 const int M_TRIM_THRESHOLD = -1;
 // GLOBAL: SHH 0x11b7d49c
-mspace s_AudioSpace;
+static mspace s_mspGenericAudio;
 // GLOBAL: SHH 0x11b7d4b4
-StdAudioLock s_MemoryLock;
+static StdAudioLock s_MemoryLock;
 }
 }
-
 
 
 
@@ -150,7 +150,7 @@ void StdAudio::StdAudioMemory::Initialize() // FUNCTION: SHH 0x10c7dab0
 {
 	Mem_PushCategory("StdAudio generic memory pool", MEMORYGROUP_AUDIO);
 	dl_mspace_mallopt(M_TRIM_THRESHOLD, 1024 * 1024 * 1024);
-	s_AudioSpace = create_mspace(32 * 1024 * 1024, 0);
+	s_mspGenericAudio = create_mspace(32 * 1024 * 1024, 0);
 	Mem_PopCategory("StdAudio generic memory pool");
 
 
@@ -188,7 +188,7 @@ void StdAudio::StdAudioMemory::Initialize() // FUNCTION: SHH 0x10c7dab0
 void StdAudio::StdAudioMemory::ResetHeap() // FUNCTION: SHH 0x10c7db00
 {
 	s_bAudioSoftHeapReset = 1;
-	dl_mspace_malloc_stats(s_AudioSpace);
+	dl_mspace_malloc_stats(s_mspGenericAudio);
 	Initialize();
 
 
@@ -196,13 +196,13 @@ void StdAudio::StdAudioMemory::ResetHeap() // FUNCTION: SHH 0x10c7db00
 
 void StdAudio::StdAudioMemory::DisplayMemoryUsage() // FUNCTION: SHH 0x10c7db30
 {
-	dl_mspace_malloc_stats(s_AudioSpace);
+	dl_mspace_malloc_stats(s_mspGenericAudio);
 }
 
 void StdAudio::StdAudioMemory::Shutdown() // FUNCTION: SHH 0x10c7db50
 {
-	if (s_AudioSpace)
-		destroy_mspace(s_AudioSpace);
+	if (s_mspGenericAudio)
+		destroy_mspace(s_mspGenericAudio);
 }
 
 
@@ -213,7 +213,7 @@ void* StdAudio::StdAudioMemory::Malloc(unsigned int size) // FUNCTION: SHH 0x10c
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
 		StdAudioRest::Rest();
-	void* p = dl_mspace_malloc(s_AudioSpace, size);
+	void* p = dl_mspace_malloc(s_mspGenericAudio, size);
 	s_MemoryLock.Unlock();
 	if (!p)
 	{
@@ -229,7 +229,7 @@ void* StdAudio::StdAudioMemory::Malloc(unsigned int size) // FUNCTION: SHH 0x10c
 
 
 		STDAUDIO_DEBUG("Out of memory condition!");
-		dl_mspace_malloc_stats(s_AudioSpace);
+		dl_mspace_malloc_stats(s_mspGenericAudio);
 	}
 	return p;
 
@@ -240,7 +240,7 @@ void* StdAudio::StdAudioMemory::Memalign(unsigned int alignment, unsigned int si
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
 		StdAudioRest::Rest();
-	void* p = dl_mspace_memalign(s_AudioSpace, alignment, size);
+	void* p = dl_mspace_memalign(s_mspGenericAudio, alignment, size);
 	s_MemoryLock.Unlock();
 	if (!p)
 	{
@@ -251,7 +251,7 @@ void* StdAudio::StdAudioMemory::Memalign(unsigned int alignment, unsigned int si
 
 
 		STDAUDIO_DEBUG("Out of memory condition!");
-		dl_mspace_malloc_stats(s_AudioSpace);
+		dl_mspace_malloc_stats(s_mspGenericAudio);
 	}
 	return p;
 
@@ -262,7 +262,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioMemory::Free(void* p) // FUNCTION: SHH 0x10
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
 		StdAudioRest::Rest();
-	dl_mspace_free(s_AudioSpace, p);
+	dl_mspace_free(s_mspGenericAudio, p);
 	s_MemoryLock.Unlock();
 	return SA_ERROR_OK;
 }
@@ -288,7 +288,7 @@ void* StdAudio::StdAudioObject::operator new(unsigned int size) // FUNCTION: SHH
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
 		StdAudioRest::Rest();
-	void* p = dl_mspace_malloc(s_AudioSpace, size);
+	void* p = dl_mspace_malloc(s_mspGenericAudio, size);
 	s_MemoryLock.Unlock();
 	if (!p)
 	{
@@ -299,7 +299,7 @@ void* StdAudio::StdAudioObject::operator new(unsigned int size) // FUNCTION: SHH
 
 
 		STDAUDIO_DEBUG("Out of memory condition!");
-		dl_mspace_malloc_stats(s_AudioSpace);
+		dl_mspace_malloc_stats(s_mspGenericAudio);
 	}
 	return p;
 
@@ -309,7 +309,7 @@ void* StdAudio::StdAudioObject::operator new(unsigned int size, const char* file
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
 		StdAudioRest::Rest();
-	void* p = dl_mspace_malloc(s_AudioSpace, size);
+	void* p = dl_mspace_malloc(s_mspGenericAudio, size);
 	s_MemoryLock.Unlock();
 	if (!p)
 	{
@@ -320,7 +320,7 @@ void* StdAudio::StdAudioObject::operator new(unsigned int size, const char* file
 
 
 		STDAUDIO_DEBUG("Out of memory condition!");
-		dl_mspace_malloc_stats(s_AudioSpace);
+		dl_mspace_malloc_stats(s_mspGenericAudio);
 	}
 	return p;
 
@@ -330,7 +330,7 @@ void StdAudio::StdAudioObject::operator delete(void* p) // FUNCTION: SHH 0x10c7d
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
 		StdAudioRest::Rest();
-	dl_mspace_free(s_AudioSpace, p);
+	dl_mspace_free(s_mspGenericAudio, p);
 	s_MemoryLock.Unlock();
 
 
@@ -343,7 +343,7 @@ void StdAudio::StdAudioObject::operator delete(void* p, const char* file, int li
 {
 	while (s_MemoryLock.Lock(reinterpret_cast<int>(&s_MemoryLock)) == SA_ERROR_CANNOT_LOCK)
 		StdAudioRest::Rest();
-	dl_mspace_free(s_AudioSpace, p);
+	dl_mspace_free(s_mspGenericAudio, p);
 	s_MemoryLock.Unlock();
 
 

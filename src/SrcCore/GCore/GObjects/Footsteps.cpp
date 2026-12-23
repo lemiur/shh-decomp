@@ -16,11 +16,11 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "XMLDataLoader.hpp"
+#include "VariableOperationNames.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-// The PC platform name is recorded in the data. The pointer's original name is unknown.
-static const char* s_pPlatformName = "PC"; // GLOBAL: SHH 0x118e56bc
+static const char* PLATFORM_PS2 = "PS2"; static const char* PLATFORM_XBOX = "Xbox";
+static const char* PLATFORM_PC = "PC"; // GLOBAL: SHH 0x118e56bc
 static const char* COMMON_FOOTSTEP_RULE_FILE = "meshes\\chars\\common\\common.fts"; // GLOBAL: SHH 0x118e56c0
-
 
 
 
@@ -73,7 +73,7 @@ void TFootstepManager::TFootstepRules::TRuleSet::XML_Serialize(TXMLPropertyForma
 		{
 			TRule& rule = m_rules[i];
 
-			if (!rule.m_platform.IsEmpty() && StrICmp(s_pPlatformName, *rule.m_platform))
+			if (!rule.m_platform.IsEmpty() && StrICmp(PLATFORM_PC, *rule.m_platform))
 				m_rules.Remove(i);
 		}
 	}

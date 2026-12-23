@@ -18,13 +18,13 @@ enum
 
 TTrivialMemoryPool* TTrivialMemoryPool::s_dInstances[64]; // GLOBAL: SHH 0x11a72038
 unsigned int TTrivialMemoryPool::s_dBoundedMemory[64][2]; // GLOBAL: SHH 0x11a71e38
-unsigned int TTrivialMemoryPool::s_nBoundedMemory; // GLOBAL: SHH 0x11a721b8
+unsigned int TTrivialMemoryPool::s_nBoundedMemory = 0; // GLOBAL: SHH 0x11a721b8
 TTrivialMemoryPool::TPoolThreadLink TTrivialMemoryPool::s_dPoolThreadLinks[10]; // GLOBAL: SHH 0x11a721c8
-unsigned int TTrivialMemoryPool::s_nPoolThreadLinks; // GLOBAL: SHH 0x11a721bc
-bool TTrivialMemoryPool::s_measurePeak; // GLOBAL: SHH 0x11a721c0
+unsigned int TTrivialMemoryPool::s_nPoolThreadLinks = 0; // GLOBAL: SHH 0x11a721bc
+bool TTrivialMemoryPool::s_measurePeak = false; // GLOBAL: SHH 0x11a721c0
 unsigned int TTrivialMemoryPool::s_dMeasureBytes[32]; // GLOBAL: SHH 0x11a72138
 int TTrivialMemoryPool::s_iMaxMeasureSegment = -1; // GLOBAL: SHH 0x118e22c8
-unsigned int TTrivialMemoryPool::s_iBytesForSingleSegmentAtScale1; // GLOBAL: SHH 0x11a721c4
+unsigned int TTrivialMemoryPool::s_iBytesForSingleSegmentAtScale1 = 0; // GLOBAL: SHH 0x11a721c4
 
 
 

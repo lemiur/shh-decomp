@@ -6,7 +6,7 @@
 #include "StdDynArray.hpp"
 #include "StdString.h"
 #include "../../Slayer/Standard/StdMathVector.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 
 struct TXMLPropertyFormatter;

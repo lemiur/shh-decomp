@@ -1,3 +1,4 @@
+#include "XMLHeader.h"
 #include "TargetFinder.h"
 #include "ICharacter.h"
 #include "AI.h"
@@ -10,12 +11,11 @@
 #include "ITriggerActivate.h"
 #include "../AIAttributes.h"
 #include "../AIWorkingMemory.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../../Slayer/Standard/StdMathTrig.h"
 #ifdef GetObject
 #undef GetObject
 #endif
-
 
 
 

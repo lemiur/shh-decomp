@@ -1,12 +1,12 @@
 #include "AIActionTargetScripted.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AITools.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
 #include "GObjects/GO.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "StdAssert.h"
-
+#include "VariableOperationNames.h"
 
 
 

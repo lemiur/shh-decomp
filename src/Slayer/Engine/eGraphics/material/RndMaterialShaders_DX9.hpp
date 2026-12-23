@@ -1,7 +1,7 @@
 #ifndef RNDMATERIALSHADERS_DX9_HPP
 #define RNDMATERIALSHADERS_DX9_HPP
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndMode.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"

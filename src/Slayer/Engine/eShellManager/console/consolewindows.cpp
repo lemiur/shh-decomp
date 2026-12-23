@@ -1,9 +1,9 @@
+#include "RenderAPI.h"
 #include "consolewindows.h"
 #include "consoleascii.h"
 #include "../../eGraphics/system/rndDeviceManager.h"
 #include "../../eGraphics/Helpers/RndFont.h"
 #include "../../eGraphics/Helpers/Rnd2DPrim.h"
-
 
 
 

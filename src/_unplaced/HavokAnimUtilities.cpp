@@ -1,11 +1,11 @@
 #include "../Slayer/Standard/StdOperatorNew.h"
 #include "../Slayer/Tools/HavokTools/HavokSystemApi.h"
 #include "../Slayer/Standard/StdString.h"
-#include "../Slayer/Standard/StdFile.h"
+#include "StdFile.h"
 #include "../Slayer/Standard/StdSimple.h"
-#include "../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "HavokAnimationAPI.h"
 #include "../SrcCore/GHavokPhysics/HavokDebugger.h"
-
+#include "../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
 class hkLoader : public hkReferencedObject
 {
 public:

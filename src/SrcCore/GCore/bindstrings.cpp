@@ -1,5 +1,5 @@
 #include "bindstrings.h"
-
+#include <exception>
 // GLOBAL: SHH 0x118e22ec
 const char* g_rgpszInputDevices[] =
 {

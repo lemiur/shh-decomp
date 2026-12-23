@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include "GOPhysics.h"
 #include <HavokPhysicsManager.h>
@@ -14,14 +15,13 @@
 #include "../GHavokPhysics/HavokWorldApi.h"
 #include "THavokRagdollManager.h"
 #include "../GHavokPhysics/HavokRagdoll.h"
-#include "../GHavokPhysics/HavokCharacterPhysics.h"
-#include "GObjects/ICharacter.h"
+#include "HavokCharacterPhysics.h"
+#include "ICharacter.h"
 #include "../GMesh/GMMesh.h"
 #include "../GHavokPhysics/HavokCharacterProxyApi.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 namespace physics { namespace sim { bool GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocity); } }
-
-
-
 
 
 

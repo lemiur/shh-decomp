@@ -1,4 +1,5 @@
 // TCinematic.cpp -- cinematic event lists and timeline playback
+#include "RenderAPI.h"
 #include "TCinematic.h"
 #include "StdDynArray.hpp"
 #include "StdMathHomogeneousMatrix.h"
@@ -9,12 +10,11 @@
 #include "StdMathTrig.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "ICameraControl.h"
 #include "ICinematicsManager.h"
-
-
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 
 
 
@@ -2343,23 +2343,23 @@ TVector TCinematic::GetLocalRotation(float fTime) // FUNCTION: SHH 0x107aa5f0
 
 
 
-static const TVector s_unitScale(1.0f, 1.0f, 1.0f);
+static const TVector NOSCALE(1.0f, 1.0f, 1.0f);
 
 TVector TCinematic::GetScale(float fTime) // FUNCTION: SHH 0x107aa6f0
 {
 	if (m_noScalePresent)
-		return s_unitScale;
+		return NOSCALE;
 	int nLength = m_aCineScaleList.Length();
 	if (nLength == 1)
 	{
 		TVector ret = static_cast<TCine_Scale*>(*m_aCineScaleList.Begin())->GetScale();
-		m_noScalePresent = ret.Compare(s_unitScale, 0.001f);
+		m_noScalePresent = ret.Compare(NOSCALE, 0.001f);
 		return ret;
 	}
 	else if (nLength == 0)
 	{
 		m_noScalePresent = true;
-		return s_unitScale;
+		return NOSCALE;
 	}
 	return m_aCineScaleList.GetScale(GetElapseTime(fTime));
 }

@@ -1,15 +1,15 @@
+#include "XMLHeader.h"
 #include "IPatrolPath.h"
-#include "GObjects/InstanceManager.h"
-#include "GObjects/ICharacter.h"
+#include "InstanceManager.h"
+#include "ICharacter.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "IPatrolNode.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "GObjects/TInstRenderData.h"
 #include "StdAssert.h"
-
-static const char* s_onCompleteActionNames[] = { "End Patrol", "Loop", "Reverse" };
+static const char* s_OnCompleteActions[] = { "End Patrol", "Loop", "Reverse", 0 };
 inline void TAIBrain::Set_PatrolPath(IPatrolPath* pPath) { m_pPatrolPath = pPath; }
 
 
@@ -99,7 +99,7 @@ void IPatrolPath::Prop_Serialize() // FUNCTION: SHH 0x106d14f0
 	IObject::Prop_Serialize();
 
 	GetClassScriptDef()->Prop_AddInstPtr("Patrol On Trigger", m_pTriggerPatroller, 0)->SetHelpText("Character will be assigned to this patrol path when IPatrolPath is triggered.");
-	GetClassScriptDef()->Prop_AddDrp("On Complete", m_eOnCompleteAction, 0, s_onCompleteActionNames, 3)->SetHelpText("What to do when patrol path is complete.");
+	GetClassScriptDef()->Prop_AddDrp("On Complete", m_eOnCompleteAction, 0, s_OnCompleteActions, 3)->SetHelpText("What to do when patrol path is complete.");
 
 	TArray<TTypeInfoPrim> focusTypes;
 	focusTypes.Add(IPatrolNode::GetRTTI());

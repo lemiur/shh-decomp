@@ -1,5 +1,5 @@
 // FXStripSupport.cpp -- wave deformation for particle strips
-
+#include "RenderAPI.h"
 #include "FXStripSupport.h"
 #include "StdDynArray.hpp"
 

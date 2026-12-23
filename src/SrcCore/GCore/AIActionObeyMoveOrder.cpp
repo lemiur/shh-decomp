@@ -1,13 +1,13 @@
 #include "AIActionObeyMoveOrder.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
 #include "AIStateGoto.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "AIMgr.h"
 #include "AIPathFinder.h"
 #include "AITools.h"
-
+#include "VariableOperationNames.h"
 
 
 

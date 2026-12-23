@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "SHV_SHELL_QuickInventory.h"
 #include "SHV_ISilentHillGuiManager.h"
 #include "IWeapon.h"
@@ -14,7 +15,7 @@
 #include "CharacterInventory.h"
 #include "CommandManager.h"
 #include "GO.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
 #include "StdMathInclude.h"
@@ -24,7 +25,6 @@
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
 #define _NUMBER_OF_INVENTORY_NODES 12
 #include "SHV_ISilentHillQuickInventoryBound.h"
-
 
 
 

@@ -1,7 +1,7 @@
 #include "EdgeOptions.h"
 #include "SurfaceMaterial.h"
 #include "../../Standard/StdSimple.h"
-#include "../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 
 TEdgeOptions::TEdgeOptions() // FUNCTION: SHH 0x108af5c0
 {
@@ -14,7 +14,7 @@ TEdgeOptions::TEdgeOptions() // FUNCTION: SHH 0x108af5c0
 void TEdgeOptions::CloseLastPropGroup(unsigned int nPropType, TArray<TString>& dFlagNames) // FUNCTION: SHH 0x108af630
 {
 	CRASH_TRACE();
-	static unsigned int s_lastType = 0;
+	static unsigned int s_lastType = (unsigned int)-1;
 	if (s_lastType == nPropType)
 	{
 		s_lastType = nPropType;
@@ -38,7 +38,7 @@ void TEdgeOptions::CloseLastPropGroup(unsigned int nPropType, TArray<TString>& d
 void TEdgeOptions::OpenNewPropGroup(unsigned int nPropType) // FUNCTION: SHH 0x108af770
 {
 	CRASH_TRACE();
-	static unsigned int s_lastType = 0;
+	static unsigned int s_lastType = (unsigned int)-1;
 	if (s_lastType != nPropType)
 	{
 		switch (nPropType)

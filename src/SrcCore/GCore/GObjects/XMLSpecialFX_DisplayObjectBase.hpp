@@ -184,10 +184,10 @@ protected:
 			return XMLSpecialFXConstants::DISABLED_CHANNEL;
 
 		for (int i = XMLSpecialFXConstants::NUMBER_OF_CHANNELS - 1; i >= XMLSpecialFXConstants::DISABLED_CHANNEL; --i)
-		{
-			if ((1 << i) & m_ChannelEnabled)
+			if (((1 << i) & m_ChannelEnabled) != 0)
 				return i;
-		}
+
+
 		ASSERT(false);
 
 		return XMLSpecialFXConstants::DISABLED_CHANNEL;

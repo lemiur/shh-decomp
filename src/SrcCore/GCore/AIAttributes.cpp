@@ -6,7 +6,7 @@
 #include "AIMovementControllerBase.h"
 #include "AIConfidence.h"
 #include "IInstancePtr.hpp"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "GObjects/TInstRenderData.h"
 #include "StdDynArray.hpp"
 #include "StdMap.h"
@@ -14,7 +14,7 @@
 #include "StdSimple.h"
 #include "StdAssert.h"
 #include <float.h>
-
+#include "VariableOperationNames.h"
 TAIAttributes::TAIAttributes_Data::TAIAttributes_Data() // FUNCTION: SHH 0x105edff0
 	: m_bAlwaysSeeEnemy(false),
 	  m_fDefaultConfidence(0.0f),

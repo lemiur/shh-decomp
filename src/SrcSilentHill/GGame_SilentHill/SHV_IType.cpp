@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "SHV_IType.h"
 #include "InstanceManager.h"
 #include "../../SrcCore/GCore/GObjects/TWeaponManager.h"
@@ -6,7 +7,6 @@
 #include "StdDynArray.hpp"
 IAsphyxia* IAsphyxia::s_pGlobalAsphyxia = 0;
 #include "SHV_Swarm.h"
-
 
 
 

@@ -2,7 +2,7 @@
 #define RNDPARTICLESYNTHIMPLEMENT_H
 
 #include "RndParticleInterface.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdHash.h"
 #include "StdDynArray.h"
 

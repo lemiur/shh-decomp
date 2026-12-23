@@ -5,7 +5,7 @@
 #include "AutoGenCharSeq.h"
 #include "IWoundManager.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 
 
 

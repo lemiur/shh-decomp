@@ -1,14 +1,14 @@
+#include "RenderAPI.h"
 #include "SHV_IScreenFilterMgr.h"
 #include "InstanceManager.h"
 #include "GOTypes.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
-
+#include "SHV_CharClassNames.h"
 // The timer group is named for its owner.
 enum { SCREEN_FILTER_TIMER_GROUP = 21 };
 #include "StdAssert.h"
-
 
 
 
@@ -58,7 +58,7 @@ void IScreenFilterMgr::SetScreenFilter(const TRGBA& color, float time_overall_in
 {
 	ASSERT(time_fadein >= 0);
 	ASSERT(time_fadeout >= 0);
-	ASSERT(time_overall_including_in_out >= time_fadein + time_fadeout);
+	ASSERT(time_overall_including_in_out >= (time_fadein + time_fadeout));
 
 	m_bActive = true;
 

@@ -1,13 +1,13 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include "IClothMesh.h"
 #include "InstanceManager.h"
 #include "GO.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "StdSequenceOptimizers.hpp"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndClothMeshInterface.h"
-#include "StdAssert.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
+#include "SHV_CharClassNames.h"
 INSTANCE_IMPLEMENT(IClothMesh, IMesh) // FUNCTION: SHH 0x10ed9b50 // FUNCTION: SHH 0x10ed9b60 // FUNCTION: SHH 0x10ed9b70 // FUNCTION: SHH 0x10ed9b80 // FUNCTION: SHH 0x10ed9b90
 
 

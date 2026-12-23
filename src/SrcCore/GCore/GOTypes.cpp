@@ -696,7 +696,7 @@ inline bool TInstRenderDataCollisionBoundHandler::OnHandleUpdate(TInstHandleData
 // FUNCTION: SHH 0x10222770 ??$rtti_cast@UTInstRenderDataBox@@@@YAPAUTInstRenderDataBox@@PAUTRTTI@@@Z
 
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 // FUNCTION: SHH 0x102227e0 ??$rtti_cast@UTPhantom@physics@@@@YAPAUTPhantom@physics@@PAUTRTTI@@@Z
 
 

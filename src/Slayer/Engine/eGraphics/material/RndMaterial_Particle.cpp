@@ -1,21 +1,21 @@
+#include "RenderAPI.h"
 #include "RndMaterial_Particle.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "../Geometry/RndVtxFormat.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
 #include "RndMaterial_Particle_PointSprite.h"
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
-#include "../system/RndCameraState.hpp"
+#include "RndDriver_DX9.hpp"
+#include "System/RndCameraState.hpp"
 #include "RndMaterial.hpp"
-
 #include "../VisualHints/RndVisualHint_AddLight.h"
 #include "../VisualHints/RndVisualHint_Texture.h"
 #include "../VisualHints/RndVisualHint_Tint.h"
 #include "../VisualHints/RndVisualHint_UVMod.h"
 #include "../VisualHints/RndVisualHint_RainSplash.h"
-#include "../system/RndDisplayManager.h"
-#include "../Scene/RndCamera.hpp"
-#include "../Scene/RndLight.h"
+#include "System/RndDisplayManager.h"
+#include "Scene/RndCamera.hpp"
+#include "Scene/rndLight.h"
 #include "../Geometry/RndParticleGeom.h"
 inline void TRndMaterial_Particle::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110c53d0
 {
@@ -208,9 +208,9 @@ inline void TRndParticleShader::Destroy() // FUNCTION: SHH 0x110c51f0
 
 static TRndParticleMaterialGroup s_materialGroup[RND_MATERIAL_NUMTYPES];
 static TRndParticleShader s_shaders[RND_MATERIAL_NUMTYPES];
-static bool s_depthTest[RND_PARTICLE_DEPTH_NUM_CASES];
-static TRndFinalBlendType s_finalBlend[RND_PARTICLE_BLEND_NUM_CASES]; static float s_softParticleConstants[4];
-static unsigned int s_shaderReferenceCount;
+static bool s_depthCase[RND_PARTICLE_DEPTH_NUM_CASES];
+static TRndFinalBlendType s_blendCase[RND_PARTICLE_BLEND_NUM_CASES]; static float s_screenScale[4];
+static unsigned int gNumTimesRun = 0;
 
 
 
@@ -230,8 +230,8 @@ void TRndParticleMaterialGroup::Create(const TRndMaterialType matType) // FUNCTI
 				pMaterial->m_backfaceCull = false;
 				pMaterial->m_pUAddressModes[0] = RND_UVADDRESS_WRAP;
 				pMaterial->m_pVAddressModes[0] = RND_UVADDRESS_WRAP;
-				pMaterial->m_zTest = s_depthTest[iDepth];
-				pMaterial->m_finalBlendMode = s_finalBlend[iBlend];
+				pMaterial->m_zTest = s_depthCase[iDepth];
+				pMaterial->m_finalBlendMode = s_blendCase[iBlend];
 				pMaterial->m_shadowmapCastEnable = false;
 				m_materialCase[iDepth][iBlend][iShader].m_pMaterial.Allocate(pMaterial, RESOURCETYPE_MATERIAL);
 				switch (matType)
@@ -269,10 +269,10 @@ void TRndMaterial_Particle::ShutDown() // FUNCTION: SHH 0x110c3370
 
 void TRndMaterial_Particle::Init() // FUNCTION: SHH 0x110c33b0
 {
-	s_depthTest[RND_PARTICLE_DEPTH_DISABLED] = false;
-	s_depthTest[RND_PARTICLE_DEPTH_ENABLED] = true;
-	s_finalBlend[RND_PARTICLE_BLEND_AVERAGE] = RND_FINALBLEND_ALPHA;
-	s_finalBlend[RND_PARTICLE_BLEND_ADD] = RND_FINALBLEND_ADD_ALPHA;
+	s_depthCase[RND_PARTICLE_DEPTH_DISABLED] = false;
+	s_depthCase[RND_PARTICLE_DEPTH_ENABLED] = true;
+	s_blendCase[RND_PARTICLE_BLEND_AVERAGE] = RND_FINALBLEND_ALPHA;
+	s_blendCase[RND_PARTICLE_BLEND_ADD] = RND_FINALBLEND_ADD_ALPHA;
 
 	for (unsigned int i = 0; i < RND_MATERIAL_NUMTYPES; ++i)
 	{
@@ -312,13 +312,13 @@ TResource<TRndMaterial>& TRndMaterial_Particle::GetMaterial(TRndMaterialType typ
 
 void TRndMaterial_Particle::LoadShaders() // FUNCTION: SHH 0x110c3510
 {
-	if (s_shaderReferenceCount)
+	if (gNumTimesRun)
 	{
-		++s_shaderReferenceCount;
+		++gNumTimesRun;
 	}
 	else
 	{
-		++s_shaderReferenceCount;
+		++gNumTimesRun;
 		s_shaders[RND_MATERIAL_PARTICLE_BILLBOARD].Create("M_PART_B");
 		s_shaders[RND_MATERIAL_PARTICLE_NORMAL].Create("M_PART_N");
 		s_shaders[RND_MATERIAL_PARTICLE_VELOCITY].Create("M_PART_V");
@@ -333,7 +333,7 @@ void TRndMaterial_Particle::LoadShaders() // FUNCTION: SHH 0x110c3510
 
 void TRndMaterial_Particle::UnloadShaders() // FUNCTION: SHH 0x110c35b0
 {
-	if (--s_shaderReferenceCount != 0)
+	if (--gNumTimesRun != 0)
 	{
 		return;
 	}
@@ -412,9 +412,9 @@ void TRndMaterial_Particle::Enable() // FUNCTION: SHH 0x110c3830
 		// and the fade distance, which Render fills in per renderable.
 		TRndTexture* pDepthBuffer = TRndDisplayManager::m_pDefaultDepthBuffer;
 		SetTextureDepth(4, pDepthBuffer);
-		s_softParticleConstants[0] = 1.0 / (static_cast<float>(pDepthBuffer->Width()) - 1.0);
-		s_softParticleConstants[1] = 1.0 / (static_cast<float>(pDepthBuffer->Height()) - 1.0);
-		s_softParticleConstants[2] = 0.0f;
+		s_screenScale[0] = 1.0 / (static_cast<float>(pDepthBuffer->Width()) - 1.0);
+		s_screenScale[1] = 1.0 / (static_cast<float>(pDepthBuffer->Height()) - 1.0);
+		s_screenScale[2] = 0.0f;
 
 		float depthCoefficients[4];
 		TRndCameraState::GetDepthCoefficients(depthCoefficients[0], depthCoefficients[1], depthCoefficients[2], depthCoefficients[3]);
@@ -591,9 +591,9 @@ void TRndMaterial_Particle::Render(TRndRenderable* pRenderable) // FUNCTION: SHH
 
 			TRndDriver::SetVertexShaderMatrix4x3(249, &TRndCameraState::GetShaderCameraMatrix().rx.x, 0, 1);
 
-			s_softParticleConstants[2] = pParticleGeom->GetRefractionScale();
+			s_screenScale[2] = pParticleGeom->GetRefractionScale();
 
-			TRndDriver::SetPixelShaderConstant(108, s_softParticleConstants, 0, 1, 1);
+			TRndDriver::SetPixelShaderConstant(108, s_screenScale, 0, 1, 1);
 
 
 

@@ -2,7 +2,7 @@
 #define RNDSHADOWMAPAGENTINTERNAL_H
 
 #include "../../../Standard/StdSimple.h"
-#include "../system/RndShadowMapResource.h"
+#include "System/RndShadowMapResource.h"
 #include "../../../Standard/StdMathMatrix.h"
 
 struct TVector2;
@@ -241,18 +241,18 @@ inline TRndAtlasMap::TRndAtlasMap()
 
 inline TRndAtlasMap::TRndAtlasMap(const TRectangle& atlasWorldMap, const TRectangle& atlasTextureMap) // FUNCTION: SHH 0x11136850
 {
-	static const double worldSize = 9.0;
-	static const double atlasSize = 6.0;
+#define ATLAS_WORLD_SIZE 9.0 // the names of the two sizes are not recorded
+#define ATLAS_SIZE 6.0
 	float yoffsetworld = atlasWorldMap.y;
 	float yoffsetatlas = atlasTextureMap.y;
-	x = -atlasWorldMap.x / worldSize;
-	y = -yoffsetworld / worldSize;
-	z = atlasTextureMap.width * worldSize / (atlasWorldMap.width * atlasSize);
-	w = atlasTextureMap.height * worldSize / (atlasWorldMap.height * atlasSize);
+	x = -atlasWorldMap.x / ATLAS_WORLD_SIZE;
+	y = -yoffsetworld / ATLAS_WORLD_SIZE;
+	z = atlasTextureMap.width * ATLAS_WORLD_SIZE / (atlasWorldMap.width * ATLAS_SIZE);
+	w = atlasTextureMap.height * ATLAS_WORLD_SIZE / (atlasWorldMap.height * ATLAS_SIZE);
 	x = static_cast<double>(x) * z;
 	y = static_cast<double>(y) * w;
-	x += atlasTextureMap.x / atlasSize;
-	y += yoffsetatlas / atlasSize;
+	x += atlasTextureMap.x / ATLAS_SIZE;
+	y += yoffsetatlas / ATLAS_SIZE;
 }
 
 inline TRndAtlasClamp::TRndAtlasClamp()
@@ -261,12 +261,12 @@ inline TRndAtlasClamp::TRndAtlasClamp()
 
 inline TRndAtlasClamp::TRndAtlasClamp(const TRectangle& area) // FUNCTION: SHH 0x11136a10
 {
-	static const double atlasSize = 6.0;
+
 	float offsety = area.y;
-	x = area.x / atlasSize + 0.5 / s_gridResTotalWidth;
-	y = offsety / atlasSize + 0.5 / s_gridResTotalHeight;
-	z = static_cast<float>(area.x + static_cast<double>(area.width)) / atlasSize - 0.5 / s_gridResTotalWidth;
-	w = static_cast<float>(offsety + static_cast<double>(area.height)) / atlasSize - 0.5 / s_gridResTotalHeight;
+	x = area.x / ATLAS_SIZE + 0.5 / s_gridResTotalWidth;
+	y = offsety / ATLAS_SIZE + 0.5 / s_gridResTotalHeight;
+	z = static_cast<float>(area.x + static_cast<double>(area.width)) / ATLAS_SIZE - 0.5 / s_gridResTotalWidth;
+	w = static_cast<float>(offsety + static_cast<double>(area.height)) / ATLAS_SIZE - 0.5 / s_gridResTotalHeight;
 }
 
 inline TRndAtlasOverlay::TRndAtlasOverlay(unsigned int maxWidth, unsigned int maxHeight, unsigned int unitSize, unsigned int xoffset, unsigned int yoffset)

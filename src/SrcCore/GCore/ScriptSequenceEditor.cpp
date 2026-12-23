@@ -1,3 +1,6 @@
+#include "RenderAPI.h"
+#include "CharTickEventTypeNames.h"
+#include "CharLoadEventTypeNames.h"
 #include <ScriptSequenceEditor.h>
 #include "TXMLPropertyFormatter.h"
 #include "StdDynArray.hpp"
@@ -11,10 +14,10 @@
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 // include: c:\slayer\pc\srccore\gcore
 #include "XMLDataLoader.hpp"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-#include "../GScriptCore/ScriptCharacter.h"
+#include "Scene/RndScene.h"
+#include "ScriptCharacter.h"
 #include "GObjects/GO.h"
 #include "GObjects/ICameraControl.h"
 #include "../../Slayer/StdAudio/StdAudioHierarchy.h"
@@ -22,12 +25,9 @@
 TInGameSequenceEditor* TInGameSequenceEditor::ms_pInstance;
 #include "GObjects/CameraTools.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
-
-
-
-
-
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 
 TInGameSequenceEditor::TInGameSequenceEditor() // FUNCTION: SHH 0x10853fc0
 	: m_pSelectedCharacter(NULL)
@@ -2412,7 +2412,7 @@ void TInGameSoundListGroup::DrawDebugInfo(const TRectangle& rectangle, const TVe
 
 
 
-static const char* g_tickEventTypeNames[] = { "Play Sound", "Footstep", 0 };
+
 
 
 
@@ -2441,7 +2441,7 @@ bool TInGameCreateTickEventGroup::Init() // FUNCTION: SHH 0x10863480
 		return false;
 	}
 
-	TI_C_D_D_ElementToggleEnum* pEventType = new TI_C_D_D_ElementToggleEnum(this, TString("Event Types"), reinterpret_cast<unsigned int&>(m_eCreateEventType), g_tickEventTypeNames, 0);
+	TI_C_D_D_ElementToggleEnum* pEventType = new TI_C_D_D_ElementToggleEnum(this, TString("Event Types"), reinterpret_cast<unsigned int&>(m_eCreateEventType), s_ppCharTickEventTypeNames, 0);
 	TI_C_D_D_ElementToggleEnum::SetStandard(pEventType, true);
 	AddElementToMainGroup(pEventType);
 
@@ -2610,7 +2610,7 @@ TCharEvent_TickEvent* TInGameCreateTickEventGroup::CreateTickEventFromEnum(const
 
 	return 0;
 }
-static const char* g_loadEventTypeNames[] = { "Load Sound", 0 };
+
 
 
 
@@ -2639,7 +2639,7 @@ bool TInGameCreateLoadEventGroup::Init() // FUNCTION: SHH 0x108642d0
 		return false;
 	}
 
-	TI_C_D_D_ElementToggleEnum* pEventType = new TI_C_D_D_ElementToggleEnum(this, TString("Event Types"), reinterpret_cast<unsigned int&>(m_eCreateEventType), g_loadEventTypeNames, 0);
+	TI_C_D_D_ElementToggleEnum* pEventType = new TI_C_D_D_ElementToggleEnum(this, TString("Event Types"), reinterpret_cast<unsigned int&>(m_eCreateEventType), s_ppCharLoadEventTypeNames, 0);
 	TI_C_D_D_ElementToggleEnum::SetStandard(pEventType, true);
 	AddElementToMainGroup(pEventType);
 

@@ -4,7 +4,7 @@
 #include "StdMem_Helper.h"
 #include "StdMem_Track.h"
 #include "StdMemory.h"
-
+#include <exception>
 // The names of these constants are not recorded; they are invented.
 #define PATHLIST_INITIAL_SIZE 1280
 #define PATHLIST_EXPAND_SIZE 256

@@ -1,6 +1,6 @@
 #ifndef TXMLLEAFDATA_H
 #define TXMLLEAFDATA_H
-
+#include <exception>
 namespace xml { struct TSaxParserImpl; }
 
 struct TXMLLeafData

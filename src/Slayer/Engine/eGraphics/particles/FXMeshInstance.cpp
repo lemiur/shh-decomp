@@ -1,10 +1,10 @@
 // FXMeshInstance.cpp -- mesh effect instance state and rendering
-
+#include "RenderAPI.h"
 #include "FXMeshInstance.h"
 #include "FXMeshTemplate.h"
-#include "../Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 #include "StdMathQuat.h"
-#include "../material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../material/RndTexture.h"
 
 

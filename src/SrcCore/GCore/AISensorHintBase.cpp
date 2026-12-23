@@ -1,13 +1,13 @@
+#include "XMLHeader.h"
 #include "AISensorHintBase.h"
 #include "StdDynArray.hpp"
 #include "StdDynArray.hpp"
 #include "IAIHint.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIWorkingMemory.h"
 #include "AIDatabase.h"
 #include "AITools.h"
-
-
+#include "HintBoundTypeNames.h"
 
 
 

@@ -13,23 +13,23 @@
 #include <string.h>
 #include "StdTrivialMemoryPool.h"
 unsigned int g_DefaultAlignment;
-bool g_bAllocatingLevelHeap;
-static bool s_bUseDualHeapScheme;
-static bool s_bAllocatingFromLevelHeap;
+static unsigned int s_lowHeapBound; struct TRefinementTracker; static TRefinementTracker* s_pTracker;
 static bool bIgnoreOutOfMemory;
 static bool bAssertOnFreeingMemoryFromOtherHeap;
-static unsigned int s_lowHeapBound;
-static unsigned int s_highHeapBound;
 static unsigned int s_baseMemorySize;
-int g_memAllocForTimers;
-int g_memFreeForTimers;
-int g_memBytesLoaded;
-int g_memAtomsLoaded;
-int g_memBytesLoaded_2; int g_memAtomsLoaded_2;
+static unsigned int s_highHeapBound;
+int g_memoryFreeState = 0; // GLOBAL: SHH 0x11a65180
+unsigned int g_memoryFreePtr = 0; // GLOBAL: SHH 0x11a65184
+unsigned int g_memoryPeakAllocation = 0; // GLOBAL: SHH 0x11a65188
+unsigned int g_memoryPeakAllocation_Physical = 0;
+bool g_bAllocatingLevelHeap = false;
+static bool s_bAllocatingFromLevelHeap = false; // GLOBAL: SHH 0x11a65191
+int g_memAllocForTimers = 0;
+static bool s_bUseDualHeapScheme = true; // GLOBAL: SHH 0x118e22c0
 TStdMem_CallstackHelper TStdMem_CallstackHelper::s_instance;
-int g_memAllocs;
-int g_memFrees;
-float g_timeDiskSerialize;
+int g_memFreeForTimers = 0;
+int g_memBytesLoaded = 0;
+int g_memAtomsLoaded = 0;
 void TPersistentDataPrim::DebugLog(const char* pszDebug, const char* pszFile, int nLine) // FUNCTION: SHH 0x100fcd20
 {
 	Trace(TErrorString("%s - file: %s, line: %d", pszDebug, pszFile, nLine));
@@ -38,9 +38,9 @@ void TPersistentDataPrim::VerifyReady(int nUseCount, void* pPersistentData, cons
 {
 	ASSERTMSG(nUseCount && pPersistentData, TErrorString("Failed to verify persistent data - file: %s, line: %d", pszFile, nLine));
 }
-unsigned int g_memoryPeakAllocation_Physical;
-
-
+int g_memBytesLoaded_2 = 0; int g_memAtomsLoaded_2 = 0;
+int g_memAllocs = 0;
+int g_memFrees = 0;
 
 
 
@@ -117,8 +117,8 @@ TMemCategoryStats s_MemCategoryStats; // GLOBAL: SHH 0x11a651c8
 
 
 
-TMemCategoryNode* pMemList; // GLOBAL: SHH 0x11a651b8
-unsigned int g_memoryPeakAllocation; // GLOBAL: SHH 0x11a65188
+float g_timeDiskSerialize = 0.0f;
+TMemCategoryNode* pMemList = 0; // GLOBAL: SHH 0x11a651b8
 
 inline TMemCategoryStats::TMemCategoryStats() // FUNCTION: SHH 0x100fced0
 {
@@ -394,7 +394,7 @@ short Mem_GetCurrentRefinementCategory() // FUNCTION: SHH 0x100fd330
 	return 0;
 }
 #include <stdlib.h>
-static int s_numHeapTrackNodes;
+static int s_numHeapTrackNodes = 0;
 // FUNCTION: SHH 0x100fcc80 ??0MemHeapTracker@@QAE@XZ
 // FUNCTION: SHH 0x100fedc0 ?IsInGlobalHeap@MemHeapTracker@@QAE_NPBX@Z
 
@@ -1161,34 +1161,34 @@ unsigned int Mem_GetBaseMemory() // FUNCTION: SHH 0x100fe760
 	return s_baseMemorySize;
 }
 
+// The Xbox 360 debug build has both functions. On PC nothing calls them; retail keeps only the pointer's storage.
+struct TRefinementTracker
+{
+	static bool Count(int _size, short refinement, short category, const char* pFile, int line)
+	{
+		s_pTracker->count++;
+		s_pTracker->size += (_size + 15) & ~15;
+		s_pTracker->category = category;
+		return true;
+	}
+	static bool Output(int size, short refinement, short category, const char* pFile, int line)
+	{
+		char buffer[256];
+		sprintf(buffer, "%s(%d) : ", pFile ? pFile : "<Unkown>", line);
+		int len = StrLen(buffer);
+		if (len < 70)
+			MemSet(buffer + len, ' ', 70 - len);
+		buffer[70] = 0;
+		sprintf(buffer + StrLen(buffer), "%d bytes <%s>", size, G_GetMemoryGroupName(static_cast<TMemoryGroup>(category)));
+		IStandard->base.pLog(buffer);
+		return true;
+	}
+	TRefinementTracker() : count(0), size(0) {}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int count;
+	int size;
+	int category;
+};
 
 
 
@@ -1528,8 +1528,8 @@ void MemHeapTracker::RemoveAllocation(unsigned int start, unsigned int size) // 
 			prev->end += size;
 		if (next && prev->end == next->start)
 		{
-			static char szBuf[256];
-			sprintf(szBuf, "Joining two heap track nodes. Now %i total nodes", --s_numHeapTrackNodes);
+			static char szBuf[100];
+			sprintf(szBuf, "Joining two heap track nodes. Now %i total nodes\n", --s_numHeapTrackNodes);
 			IStandard->base.pLog(szBuf);
 			prev->end = next->end;
 			prev->next = next->next;

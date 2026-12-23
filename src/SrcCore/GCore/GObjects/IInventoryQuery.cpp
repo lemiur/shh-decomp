@@ -9,7 +9,7 @@
 INSTANCE_IMPLEMENT(IInventoryQuery, IEntity) // FUNCTION: SHH 0x10848140 // FUNCTION: SHH 0x10848150 // FUNCTION: SHH 0x10848160 // FUNCTION: SHH 0x10848170 // FUNCTION: SHH 0x10848180
 #include "CharacterInventory.h"
 #include "GO.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "IWeapon.h"
 
 enum

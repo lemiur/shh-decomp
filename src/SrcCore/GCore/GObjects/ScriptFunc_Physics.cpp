@@ -1,4 +1,6 @@
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "ScriptCharacter.h"
 #include "ICharacter.h"
 #include "CharScriptImplement.h"
 #include "ICharacterCapsules.h"
@@ -9,10 +11,8 @@
 #include "ICharacterPhysics.h"
 #include "IProjectileManager.h"
 #include "TWeaponProjectile.h"
-#include "../../GHavokPhysics/HavokCharacterPhysics.h"
-
+#include "HavokCharacterPhysics.h"
 static const double DEGREES_TO_RADIANS = 0.017453292f;
-
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "TargetFinder.h"
 #include "IInteractiveMesh.h"

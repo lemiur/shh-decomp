@@ -2,7 +2,7 @@
 #include "AI.h"
 #include "SHV_AIEnumValues.h"
 #include "../../SrcCore/GCore/AIStateBase.h"
-
+#include "SHV_CharClassNames.h"
 
 
 

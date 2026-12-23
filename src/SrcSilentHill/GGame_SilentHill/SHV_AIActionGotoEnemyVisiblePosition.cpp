@@ -1,18 +1,18 @@
 // include: c:\slayer\PC
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_AIActionGotoEnemyVisiblePosition.h"
-#include "SrcCore/GCore/GObjects/AI.h"
+#include "SrcCore\GCore\GObjects\AI.h"
 #include "SHV_AIEnumValues.h"
 #include "SHV_AISensorEnemyVisiblePosition.h"
 #include "../../SrcCore/GCore/AIWorkingMemory.h"
 #include "../../SrcCore/GCore/AISensorMgr.h"
 #include "../../SrcCore/GCore/AITools.h"
-#include "../../SrcCore/GCore/AIMgr.h"
+#include "AIMgr.h"
 #include "../../SrcCore/GCore/AIPathFinder.h"
 #include "../../SrcCore/GCore/AITriggers.h"
 #include "../../SrcCore/GCore/AIEvents.h"
 #include "../../SrcCore/GCore/AIStateGoto.h"
-
-
 
 
 

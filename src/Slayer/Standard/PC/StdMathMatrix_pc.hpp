@@ -1,6 +1,6 @@
 #ifndef STDMATHMATRIX_PC_HPP
 #define STDMATHMATRIX_PC_HPP
-
+#include <exception>
 #include "../StdMathMatrix.h"
 #include "../StdMathTrig.h"
 #include "../StdAssert.h"

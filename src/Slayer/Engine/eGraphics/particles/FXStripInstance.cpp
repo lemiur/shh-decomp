@@ -1,13 +1,13 @@
+#include "RenderAPI.h"
 #include "FXStripInstance.h"
 #include "FXStripTemplate.h"
 #include "../material/RndTexture.h"
 #include "StdDynArray.hpp"
 #include "../Helpers/Rnd3DPrim.h"
-#include "../Geometry/RndIMM.h"
-#include "../Scene/RndScene.h"
-
+#include "Geometry/RndImm.h"
+#include "Scene/RndScene.h"
 // GLOBAL: SHH 0x11dfd2f0
-static TMatrix4 s_heatHazeView;
+static TMatrix4 s_mView;
 
 
 
@@ -390,8 +390,8 @@ inline void TFXStripInstance::RecordSegmentJoint(const TFXStripSegment& seg, con
 	{
 		const float frequency = 0.19634955f;
 		TVector projectedV1, projectedV2;
-		Matrix4Transform(&projectedV1, &s_heatHazeView, &v1);
-		Matrix4Transform(&projectedV2, &s_heatHazeView, &v2);
+		Matrix4Transform(&projectedV1, &s_mView, &v1);
+		Matrix4Transform(&projectedV2, &s_mView, &v2);
 		const float u1 = MSin(projectedV1.y * frequency);
 		const float u2 = MSin(projectedV2.y * frequency);
 		const float v1Offset = MSin(projectedV1.x * frequency);

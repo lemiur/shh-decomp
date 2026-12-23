@@ -1,7 +1,7 @@
 
 #include "../../StdAudioEffect.h"
 #include "../../StdAudioEvent.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioMath.h"
 #include "StdAudioProperty.h"
 #include <TXMLPropertyFormatter.hpp>

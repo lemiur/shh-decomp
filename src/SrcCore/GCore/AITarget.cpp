@@ -1,6 +1,6 @@
 #include "AITarget.h"
 #include "AIWorldState.h"
-#include "SrcCore/GCore/GObjects/AI.h"
+#include "SrcCore\GCore\GObjects\AI.h"
 #include "StdMemory.h"
 #include "AIBrain.h"
 #include "AIAttributes.h"
@@ -13,7 +13,7 @@
 #include "StdDynArray.hpp"
 #include <float.h>
 #include "StdAssert.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "AIEvents.h"
 #include "AITriggers.h"
 #include "AIWeaponTools.h"
@@ -22,7 +22,7 @@
 #include "StdMathTrig.h"
 #include "GObjects/GO.h"
 // include: c:\slayer\PC
-
+#include "HintBoundTypeNames.h"
 
 
 

@@ -1,9 +1,9 @@
+#include "RenderAPI.h"
 #include "RndTextureProcedure.h"
-#include "RndTextureProcedureManager.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "Material/RndTextureProcedureManager.h"
+#include "StdDynArray.hpp"
 #include "../../../Standard/StdString.h"
-
-
+#include "XMLHeader.h"
 
 namespace
 {
@@ -18,7 +18,7 @@ namespace
 		}
 	};
 
-	const ProcedureTypeStringMapping s_procedureTypeMapping[] =
+	const ProcedureTypeStringMapping ProcedureTypeStrings[] =
 	{
 		ProcedureTypeStringMapping(TRndTextureProcedure::TYPE_BASE, "RND_TEXTUREPROCEDURE_TYPE_BASE"),
 		ProcedureTypeStringMapping(TRndTextureProcedure::TYPE_DAMAGE, "RND_TEXTUREPROCEDURE_TYPE_DAMAGE"),
@@ -136,11 +136,11 @@ TRndTextureProcedure::ProcedureType TRndTextureProcedure::GetProcedureTypeFromSt
 {
 	TString typeName(pStrProcedureType);
 	typeName.ToUpper();
-	for (unsigned int i = 0; i < sizeof(s_procedureTypeMapping) / sizeof(s_procedureTypeMapping[0]); ++i)
+	for (unsigned int i = 0; i < sizeof(ProcedureTypeStrings) / sizeof(ProcedureTypeStrings[0]); ++i)
 	{
-		if (typeName == s_procedureTypeMapping[i].name)
+		if (typeName == ProcedureTypeStrings[i].name)
 		{
-			return s_procedureTypeMapping[i].type;
+			return ProcedureTypeStrings[i].type;
 		}
 	}
 	return TYPE_INVALID;

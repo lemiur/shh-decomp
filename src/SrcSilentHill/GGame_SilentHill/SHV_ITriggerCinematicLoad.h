@@ -1,6 +1,6 @@
 #ifndef SHV_ITRIGGERCINEMATICLOAD_H
 #define SHV_ITRIGGERCINEMATICLOAD_H
-
+#include "SHV_CharClassNames.h"
 #include "IEntity.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 

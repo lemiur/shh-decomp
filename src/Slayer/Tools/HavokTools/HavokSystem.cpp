@@ -11,14 +11,14 @@
 namespace physics
 {
 int g_nFinalPoolSizeMB;
-void* g_pHavokStack;
-void* g_pHavokFixedMem;
-THavokMemoryManager* g_pHavokMemoryManager;
-hkFixedMemoryBlockServer* g_pHavokMemoryBlockServer;
-hkThreadMemory* g_pHavokThreadMemory;
-THavokMemoryListener* g_pHavokLowMemoryListener;
+void* g_pHavokStack = 0;
+void* g_pHavokFixedMem = 0;
+THavokMemoryManager* g_pHavokMemoryManager = 0;
+hkFixedMemoryBlockServer* g_pHavokMemoryBlockServer = 0;
+hkThreadMemory* g_pHavokThreadMemory = 0;
+THavokMemoryListener* g_pHavokLowMemoryListener = 0;
 
-enum { HAVOK_ALIGNMENT = 16, HAVOK_OUTPUT_BUFFER_SIZE = 2048 };
+enum { HAVOK_ALIGNMENT = 16, HAVOK_OUTPUT_BUFFER = 2048 };
 
 
 
@@ -212,13 +212,13 @@ void CheckMemoryHealth() // FUNCTION: SHH 0x108b55a0
 
 void HavokOutput(const char* str, void* vargs) // FUNCTION: SHH 0x108b55b0
 {
-	char buffer[HAVOK_OUTPUT_BUFFER_SIZE];
+	char buffer[HAVOK_OUTPUT_BUFFER];
 	sprintf(buffer, "HAVOK: ");
 
 
 
 
-	ASSERT(StrLen( buffer ) + StrLen( str ) < sizeof( buffer ));
+	ASSERT(StrLen( buffer ) + StrLen( str ) < HAVOK_OUTPUT_BUFFER);
 	sprintf(buffer + StrLen(buffer), str, vargs);
 	LOG_HAVOK_MESSAGE(buffer)
 }
@@ -509,7 +509,7 @@ void DebugDisplayCoordSystem(const hkMatrix3& coordsys, const hkVector4& pos) //
 
 void DebugOutput(const char* str, void* vargs) // FUNCTION: SHH 0x108b5c50
 {
-	char buffer[HAVOK_OUTPUT_BUFFER_SIZE];
+	char buffer[HAVOK_OUTPUT_BUFFER];
 	sprintf(buffer, str, vargs);
 	LOG_HAVOK_MESSAGE(buffer) }
 

@@ -1,8 +1,8 @@
 #ifndef RNDVISUALHINT_DEBUG_H
 #define RNDVISUALHINT_DEBUG_H
 
-#include "RndVisualHint.h"
-#include "../system/RndMemory.h"
+#include "VisualHints/RndVisualHint.h"
+#include "System/RndMemory.h"
 
 template <class T> struct TResource;
 struct TRndTexture;

@@ -3,8 +3,8 @@
 #include "StdDynArray.hpp"
 #include "ICharacter.h"
 #include "GO.h"
-
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 INSTANCE_IMPLEMENT(ITriggerRumble, IEntity) // FUNCTION: SHH 0x104f5680 // FUNCTION: SHH 0x104f5690 // FUNCTION: SHH 0x104f56a0 // FUNCTION: SHH 0x104f56b0 // FUNCTION: SHH 0x104f56c0
 

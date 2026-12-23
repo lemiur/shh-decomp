@@ -1,7 +1,7 @@
 #ifndef TINSTRENDERDATAPRIM_H
 #define TINSTRENDERDATAPRIM_H
-
-#include "../../../Slayer/Standard/StdRTTI.h"
+#include <exception>
+#include "StdRtti.h"
 #include "../../../Slayer/Standard/StdColor.h"
 #include "../../../Slayer/Standard/StdMathVector.h"
 

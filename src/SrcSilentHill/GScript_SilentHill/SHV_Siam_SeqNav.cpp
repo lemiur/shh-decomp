@@ -2,8 +2,8 @@
 #include "SHV_SiamCharacter.h"
 #include "AutoGenCharSeq.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
-
-
+// Declared ahead of its definition in retail: its .bss order shows it (the Xbox 360 build agrees). The form is inferred.
+namespace seq_SAM_IMS_StepDown8ft_namespace { struct seq_SAM_IMS_StepDown8ft; }
 
 
 

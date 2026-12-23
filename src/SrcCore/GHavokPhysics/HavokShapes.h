@@ -3,7 +3,7 @@
 
 #include "../GCore/GObjects/GPhysicsData.h"
 #include "../GCore/GObjects/GPhysicsInterface.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdDynArray.hpp"
 #include "StdMathMatrix.h"
 

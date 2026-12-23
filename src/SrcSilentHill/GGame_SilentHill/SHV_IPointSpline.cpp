@@ -1,15 +1,15 @@
 // include: c:\slayer\PC
+#include "RenderAPI.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include "SHV_IPointSpline.h"
 #include <SrcCore\GCore\GObjects\InstanceManager.h>
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include <limits.h>
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdDynArray.hpp"
 #include "SHV_TGSilentHillInterface.h"
 #include "SHV_TSilentHillOptions.h"
-#include "TInstRenderData.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 struct TControlPoint;
 struct TSplineCR;

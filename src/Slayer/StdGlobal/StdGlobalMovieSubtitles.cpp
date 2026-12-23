@@ -1,10 +1,11 @@
+#include "Slayer\Standard\StdStringTable.h"
+#include "Slayer\Standard\StdHashString.h"
 #include "StdGlobalMovieSubtitles.h"
 #include "EGInterface.h"
 #include "StdGlobalResource.h"
-#include "../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../Standard/StdTextReader.h"
-#include "../Standard/StdSimple.h"
-// include: c:\slayer\PC\Slayer\Standard
+// include: c:\slayer\PC
 bool TMovieSubtitleManager::Query(const char* pMovieName, TArray<TMovieSubtitleManager::TLineEntry>& dEntry) // FUNCTION: SHH 0x10f091d0
 {
 	TMovieData* pDst;
@@ -14,7 +15,6 @@ bool TMovieSubtitleManager::Query(const char* pMovieName, TArray<TMovieSubtitleM
 	dEntry = pDst->m_dEntry;
 	return true;
 }
-
 
 const char* TMovieSubtitleManager::String(unsigned short idx) // FUNCTION: SHH 0x10f09210
 {

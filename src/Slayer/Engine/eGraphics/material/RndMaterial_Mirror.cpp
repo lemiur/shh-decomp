@@ -1,9 +1,9 @@
+#include "RenderAPI.h"
 #include "RndMaterial_Mirror.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "RndMaterialShaders_DX9.hpp"
 #include "../system/RndDriver.hpp"
 #include "RndMaterial.hpp"
-
 #include "../../../Standard/StdMathHomogeneousMatrix.h"
 #include "../Scene/RndReflectionPlane.h"
 
@@ -11,9 +11,9 @@
 #include "../VisualHints/RndVisualHint_Texture.h"
 #include "../VisualHints/RndVisualHint_Tint.h"
 #include "../VisualHints/RndVisualHint_UVMod.h"
-#include "../Scene/RndCamera.hpp"
-#include "../system/RndDisplayManager.h"
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
+#include "Scene/RndCamera.hpp"
+#include "System/RndDisplayManager.h"
+#include "RndDriver_DX9.hpp"
 
 
 

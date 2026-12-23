@@ -1,6 +1,6 @@
 #include "../../StdAudioEffect.h"
 #include "../../StdAudioEvent.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "StdAudioProperty.h"
 #include "StdAudioDebug.h"
 #include <TXMLPropertyFormatter.hpp>
@@ -9,7 +9,7 @@ namespace
 // Inferred names for the filter defaults and the XML enumeration table.
 const float s_DefaultFrequency = 0.85f;
 const float s_DefaultQ = 0.5f;
-const char* s_FilterTypeNames[] = { "LowPass", "BandPass", "HighPass", "Notch", 0 };
+static const char* s_FilterTypeNames[] = { "LowPass", "BandPass", "HighPass", "Notch", 0 };
 }
 
 

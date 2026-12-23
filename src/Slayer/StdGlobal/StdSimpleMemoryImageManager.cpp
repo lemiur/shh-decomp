@@ -1,9 +1,9 @@
 #include "StdSimpleMemoryImageManager.h"
-#include "../Standard/StdDynArray.hpp"
-#include "../Standard/StdFile.h"
+#include "StdDynArray.hpp"
+#include "StdFile.h"
 #include "../Standard/StdFileName.h"
 #include "../Standard/StdMem_Track.h"
-
+#include <new>
 // GLOBAL: SHH 0x11df47b4
 TMemoryImageAsset_Base* TMemoryImageAsset_Base::s_pAllList;
 

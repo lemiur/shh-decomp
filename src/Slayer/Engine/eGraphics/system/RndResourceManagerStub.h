@@ -1,7 +1,7 @@
 #ifndef RNDRESOURCEMANAGERSTUB_H
 #define RNDRESOURCEMANAGERSTUB_H
 
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TEInterface;
 struct TStreamManager;

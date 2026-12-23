@@ -1,11 +1,11 @@
+// include: c:\slayer\PC
+#include "slayer\standard\TXMLPropertyFormatter.h"
 #include "GMBoneGroup.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "StdSimple.h"
-#include "StdMem_Track.h"
 #include "XMLDataLoader.h"
-#include "StdFileName.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 const TIDString& BONE_GROUP_NAMES(int index) // FUNCTION: SHH 0x10bfebb0
 {

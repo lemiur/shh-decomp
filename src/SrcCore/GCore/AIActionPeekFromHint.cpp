@@ -1,5 +1,5 @@
 #include "AIActionPeekFromHint.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AIDatabase.h"
 #include "AIBrain.h"
@@ -8,7 +8,7 @@
 #include "AIWorldState.h"
 #include "AITools.h"
 #include "IAIHint.h"
-
+#include "VariableOperationNames.h"
 
 
 

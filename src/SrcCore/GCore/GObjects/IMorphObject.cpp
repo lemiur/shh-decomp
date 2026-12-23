@@ -1,12 +1,12 @@
+#include "RenderAPI.h"
 #include "IMorphObject.h"
 #include "InstanceManager.h"
 #include "IMaterialBlendControl.h"
 #include "TInstRenderData.h"
 #include "StdDynArray.hpp"
 #include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-
+#include "RndModel.hpp"
+#include "Scene/RndScene.h"
 INSTANCE_IMPLEMENT(IMorphObject, IAnimatedMesh) // FUNCTION: SHH 0x102affa0 // FUNCTION: SHH 0x102affb0 // FUNCTION: SHH 0x102affc0 // FUNCTION: SHH 0x102affd0 // FUNCTION: SHH 0x102affe0
 
 

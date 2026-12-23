@@ -2,7 +2,7 @@
 #define RNDTEXTUREPROCEDURE_DYNAMICTEXTURESOURCE_H
 
 #include "RndTextureProcedure.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndMaterial;
 

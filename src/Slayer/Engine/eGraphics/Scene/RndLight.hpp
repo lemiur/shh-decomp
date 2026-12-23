@@ -1,7 +1,7 @@
 #ifndef RNDLIGHT_HPP
 #define RNDLIGHT_HPP
 
-#include "RndLight.h"
+#include "Scene/rndLight.h"
 #include "../../../Standard/StdMathTrig.h"
 
 

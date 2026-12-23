@@ -1,7 +1,7 @@
 #include "TExceptionHandlerBase.h"
 #include "../Standard/StdSimple.h"
 #include "../Standard/StdMem_Helper.h"
-
+#include <exception>
 static TIF_Standard** s_ppStandard;
 static unsigned char* s_hModule;
 static char s_szBinPath[260];

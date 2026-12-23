@@ -1,11 +1,11 @@
 // include: c:\slayer\pc\srccore\gcore
+#include "RenderAPI.h"
 #include "SHV_AIMovementControllerFormationScript.h"
 #include "AI.h"
 #include "AIXML.h"
 #include "ICharacter.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
-
-
+#include "VariableOperationNames.h"
 
 
 

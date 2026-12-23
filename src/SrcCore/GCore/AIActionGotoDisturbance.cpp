@@ -1,15 +1,15 @@
 #include "AIActionGotoDisturbance.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AITools.h"
 #include "AIWeaponTools.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "AIStateGoto.h"
 #include "AIWorkingMemory.h"
 #include "AIMgr.h"
 #include "AIPathFinder.h"
 #include "IAIHint.h"
-
+#include "VariableOperationNames.h"
 
 
 

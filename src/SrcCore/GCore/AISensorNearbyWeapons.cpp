@@ -1,14 +1,14 @@
 #include "AISensorNearbyWeapons.h"
 #include "AIWorldState.h"
 #include "StdDynArray.hpp"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIAttributes.h"
 #include "AIWorkingMemory.h"
 #include "GObjects/GO.h"
 #include "GObjects/IWeapon.h"
 #include "AITools.h"
 #include "GObjects/IObject.h"
-
+#include "VariableOperationNames.h"
 
 
 

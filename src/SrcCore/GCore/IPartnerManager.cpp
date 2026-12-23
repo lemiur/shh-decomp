@@ -5,13 +5,13 @@
 #include "IInstancePtr.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "ICharacter.h"
 #include "AI.h"
 #include "IPartnerCheckpoint.h"
 #include "IAIHint.h"
 #include "GO.h"
-TArray<IPartnerManager*> IPartnerManager::s_dPartnerManagers; // GLOBAL: SHH 0x11a9f034
+
 // include: c:\slayer\PC
 #include "AIDebug.h"
 #include "StdTimer.h"
@@ -20,7 +20,7 @@ TArray<IPartnerManager*> IPartnerManager::s_dPartnerManagers; // GLOBAL: SHH 0x1
 #include "AIBrain.h"
 #include "GObjects/TInstRenderData.h"
 INSTANCE_IMPLEMENT(IPartnerManager, IEntity) // FUNCTION: SHH 0x106cafd0 // FUNCTION: SHH 0x106cafe0 // FUNCTION: SHH 0x106caff0 // FUNCTION: SHH 0x106cb000 // FUNCTION: SHH 0x106cb010
-
+TArray<IPartnerManager*> IPartnerManager::s_dPartnerManagers; // GLOBAL: SHH 0x11a9f034
 
 
 

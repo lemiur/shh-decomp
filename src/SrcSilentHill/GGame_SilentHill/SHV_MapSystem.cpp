@@ -1,3 +1,6 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include <InstanceManager.h>
 #include "SHV_MapSystem.h"
 #include "StdArchive.h"
@@ -11,9 +14,9 @@
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../SrcCore/GMesh/GMMeshSpec.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint.h"
+#include "Geometry/rndModel.h"
+#include "Scene/RndScene.h"
+#include "VisualHints/RndVisualHint.h"
 #include "TInstRenderData.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
@@ -25,15 +28,10 @@
 #include "../../SrcCore/GCore/TFontManager.h"
 #undef GetObject
 // FUNCTION: SHH 0x10d7a7f0 ??1?$IInstancePtr@UIMapCorner@@@@QAE@XZ
-
 // FUNCTION: SHH 0x10d7a800 ??1?$IInstancePtr@UIMapPositionOffset@@@@QAE@XZ
+const char* g_MapNotationTypes[11] = { "MapNotation_OpenDoor", "MapNotation_LockedDoor", "MapNotation_DeadDoor", "MapNotation_Barrier", "MapNotation_Impassible", "MapNotation_ActionRequired", "MapNotation_IncompleteObjective", "MapNotation_CompleteObjective", "MapNotation_SavePoint", "MapNotation_Custom", 0 }; // GLOBAL: SHH 0x118f8b64
 
-
-const char* g_MapStates[2] = { "Locked", "Unlocked" }; // GLOBAL: SHH 0x118f8bbc
-
-const char* g_MapNotationTypes[10] = { "MapNotation_OpenDoor", "MapNotation_LockedDoor", "MapNotation_DeadDoor", "MapNotation_Barrier", "MapNotation_Impassible", "MapNotation_ActionRequired", "MapNotation_IncompleteObjective", "MapNotation_CompleteObjective", "MapNotation_SavePoint", "MapNotation_Custom" }; // GLOBAL: SHH 0x118f8b64
-
-const char* g_MapNotationFileNames[10] = // GLOBAL: SHH 0x118f8b90
+const char* g_MapNotationFileNames[11] = // GLOBAL: SHH 0x118f8b90
 {
 	"map_green_arrow",
 	"map_key",
@@ -44,10 +42,12 @@ const char* g_MapNotationFileNames[10] = // GLOBAL: SHH 0x118f8b90
 	"map_red_circle",
 	"map_red_circle_complete",
 	"map_cult_symbol",
-	"invalid"
+	"invalid", 0
 };
+const char* g_MapStates[2] = { "Locked", "Unlocked" }; // GLOBAL: SHH 0x118f8bbc
+
 ICurrentMap* ICurrentMap::m_spCurrentMap = 0; // GLOBAL: SHH 0x11dea8e8
-TSilentHillMapDatabase* ISilentHillMapManager::m_pDatabase; // GLOBAL: SHH 0x11dea8ec
+TSilentHillMapDatabase* ISilentHillMapManager::m_pDatabase = 0; // GLOBAL: SHH 0x11dea8ec
 
 TMapNotation::TMapNotation() : m_xRotation(90.0f), m_yRotation(0.0f), m_zRotation(0.0f), m_scale(1.0f) // FUNCTION: SHH 0x10d754e0
 {

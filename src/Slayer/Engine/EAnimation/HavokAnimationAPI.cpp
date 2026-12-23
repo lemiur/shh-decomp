@@ -1,6 +1,7 @@
 // include: c:\slayer\pc\slayer\engine\eanimation
+#include "RenderAPI.h"
+#include "../../Tools/HavokTools/BoneGroupFileNames.h"
 #include <BoneGroup.hpp>
-#include "../../StdGlobal/StdGlobalResource.h"
 #include "HavokAnimationAPI.h"
 #include "SceneBoneAnimAPI.h"
 #include "StdSequenceOptimizers.hpp"
@@ -11,7 +12,6 @@
 class hkaAnimationBinding;
 #include "StdMathQuat.h"
 #include "../../../SrcCore/GHavokPhysics/HavokRigidBodyApi.h"
-#include "StdMemory.h"
 // FUNCTION: SHH 0x10fcb550 ??0?$TArray@PAVhkaAnimationBinding@@@@QAE@XZ
 // FUNCTION: SHH 0x10fcb5d0 ??1?$TArray@PAVhkaAnimationBinding@@@@UAE@XZ
 // FUNCTION: SHH 0x10fcb6c0 ?Clear@?$TArray@PAVhkaAnimationBinding@@@@QAEXXZ
@@ -56,7 +56,7 @@ class hkaAnimationBinding;
 
 
 
-#include "../eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 // FUNCTION: SHH 0x10fcb0b0 ??0?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@QAE@XZ
 
 // FUNCTION: SHH 0x10fcb130 ??1?$TArray@U?$TResource@$$CBUTHavokSkeletonData@HavokAnimationAPI@@@@@@UAE@XZ
@@ -655,7 +655,7 @@ void CustomAnimatedSkeleton::customSampleAndCombineAnimations(hkQsTransform* pos
 }
 #include "../../StdGlobal/EGInterface.h"
 #include "StdOperatorNew.h"
-class hkTypeInfoRegistry; namespace hkNativePackfileUtils { int getRequiredBufferSize(const void* packfileData, int dataSize); void* load(const void* packfileData, int dataSize, void* outBuffer, int outBufferSize, const hkTypeInfoRegistry* userRegistry = 0); void unload(void* outBuffer, int outBufferSize); } inline void Error(const TErrorString& msg) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(msg.GetBuffer()); }
+class hkTypeInfoRegistry; namespace hkNativePackfileUtils { int getRequiredBufferSize(const void* packfileData, int dataSize); void* load(const void* packfileData, int dataSize, void* outBuffer, int outBufferSize, const hkTypeInfoRegistry* userRegistry = 0); void unload(void* outBuffer, int outBufferSize); } 
 void* TAnimationAPI::CreateNativeSkeletonData(TArchive& archive, int archiveLength, const TFileName& file) // FUNCTION: SHH 0x10fbc230
 {
 	Mem_PushCategory("Skeleton Data", MEMORYGROUP_CHARACTER_ART);
@@ -2397,9 +2397,9 @@ void HavokAnimationAPI::ExtractEulerFunc(TEulerRotationOrder eRotOrder, const hk
 
 
 
+static const char* sBlendShapeNames[28] = { "LSmile", "RSmile", "LNarrow", "RNarrow", "LFrown", "RFrown", "LSneer", "RSneer", "LUprLip_Up", "RUprLip_Up", "LUprLip_Dn", "RUprLip_Dn", "LLwrLip_Up", "RLwrLip_Up", "LLwrLip_Dn", "RLwrLip_Dn", "LMouth", "RMouth", "LBrowOut_Up", "RBrowOut_Up", "LBrows_Dn", "RBrows_Dn", "LSquint", "RSquint", "BrowsMid_Up", "BrowsMid_Dn", "BrowsSqueeze", 0 };
 static const char* sFacialWeightBonePrefix = "faceAnimJoint";
 static const char* sEyeBonePrefix = "eye";
-static const char* sBlendShapeNames[27] = { "LSmile", "RSmile", "LNarrow", "RNarrow", "LFrown", "RFrown", "LSneer", "RSneer", "LUprLip_Up", "RUprLip_Up", "LUprLip_Dn", "RUprLip_Dn", "LLwrLip_Up", "RLwrLip_Up", "LLwrLip_Dn", "RLwrLip_Dn", "LMouth", "RMouth", "LBrowOut_Up", "RBrowOut_Up", "LBrows_Dn", "RBrows_Dn", "LSquint", "RSquint", "BrowsMid_Up", "BrowsMid_Dn", "BrowsSqueeze" };
 
 
 

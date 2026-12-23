@@ -3,7 +3,7 @@
 #include "HavokWorld.h"
 #include "../../Slayer/Tools/HavokTools/HavokSystem.h"
 #include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
-#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "HavokAnimationAPI.h"
 #include "../GCore/GObjects/GPhysicsData.h"
 #include "StdDynArray.hpp"
 #include "HavokCollisionTests.h"
@@ -17,7 +17,7 @@
 #include "HavokCharacterPhysics.h"
 #include "HavokDebugger.h"
 #include "StdTimer.h"
-
+#include "../../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
 
 
 

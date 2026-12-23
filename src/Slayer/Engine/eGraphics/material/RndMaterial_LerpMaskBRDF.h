@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_LERPMASKBRDF_H
 #define RNDMATERIAL_LERPMASKBRDF_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_LerpMaskBRDF : public TRndMaterial

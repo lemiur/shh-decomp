@@ -7,7 +7,7 @@
 #include "StdColor.h"
 #include "StdSimple.h"
 #include "RndParticle.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TArchive;
 struct TFXParticleCommonParams

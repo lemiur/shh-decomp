@@ -898,7 +898,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_TurnL)
 
 short sq_idx_Nurse_TurnR_180;
 SCRIPT_SEQUENCE(seq_Nurse_TurnR_180, char_script_Nurse, "Nurse_TurnR_180", sq_idx_Nurse_TurnR_180) // FUNCTION: SHH 0x10a30680
-bool bRotating;
+bool bRotating = false;
 
 SCRIPT_SEQUENCE_INIT(seq_Nurse_TurnR_180) // FUNCTION: SHH 0x10a306d0
 	m_defaultCategory.Set(_sqcat_idle);
@@ -947,7 +947,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_TurnR_180)
 
 short sq_idx_Nurse_TurnL_180;
 SCRIPT_SEQUENCE(seq_Nurse_TurnL_180, char_script_Nurse, "Nurse_TurnL_180", sq_idx_Nurse_TurnL_180) // FUNCTION: SHH 0x10a30a90
-bool bRotating;
+bool bRotating = false;
 
 SCRIPT_SEQUENCE_INIT(seq_Nurse_TurnL_180) // FUNCTION: SHH 0x10a30ae0
 	m_defaultCategory.Set(_sqcat_idle);

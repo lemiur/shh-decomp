@@ -1,10 +1,10 @@
+#include "RenderAPI.h"
 #include "RndVFXManager.h"
-#include "../system/RndDisplayManager.h"
+#include "System/RndDisplayManager.h"
 #include "../system/rndDeviceManager.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdCriticalSection.h"
 #include "../../../Standard/StdMem_Track.h"
-
 
 static TCriticalSection s_vfxListCriticalSection;
 
@@ -13,8 +13,8 @@ TRndVFX* TRndVFX::s_pFXList;
 TRndVFX** TRndVFX::s_ppFXList = &s_pFXList;
 bool TRndVFX::s_bRefreshAll = true;
 float TRndVFX::s_currentDepthCoeffs[4];
-TRndVFXLink* TRndVFXLink::s_pFXList;
-TRndVFXLink* TRndVFXLink::s_pNextFX;
+TRndVFXLink* TRndVFXLink::s_pFXList = 0;
+TRndVFXLink* TRndVFXLink::s_pNextFX = 0;
 
 
 

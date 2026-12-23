@@ -1,7 +1,7 @@
-// include: c:\slayer\PC\Slayer\standard
-// include: c:\slayer\pc
+// include: c:\slayer\PC
+#include "Slayer\standard\TXMLPropertyFormatter.h"
 #include "InstanceProperties.h"
-#include <slayer/standard/TXMLPropertyFormatter.hpp>
+#include "TXMLPropertyFormatter.hpp"
 #include "IInstance.h"
 #include "TProperty.h"
 #include "InstanceManager.h"
@@ -76,7 +76,7 @@ void TXMLPropertyTemplateContainer::XML_PostSerialize() // FUNCTION: SHH 0x102b1
 	}
 }
 }
-#include <slayer/standard/StdDynArray.hpp>
+#include "StdDynArray.hpp"
 
 // FUNCTION: SHH 0x102b1ba0 ??0?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@QAE@XZ
 // FUNCTION: SHH 0x102b1c20 ??1?$TArray@PAUTXMLPropertyBase@InstanceTemplates@@@@UAE@XZ
@@ -142,4 +142,4 @@ void TXMLPropertyTemplateContainer::XML_PostSerialize() // FUNCTION: SHH 0x102b1
 // FUNCTION: SHH 0x102b2440 ??$XML_ElementList@UTXMLPropertyTemplate@InstanceTemplates@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@ABUTXMLPropertyTemplate@InstanceTemplates@@H@Z
 // FUNCTION: SHH 0x102b2510 ??$XML_ElementList@UTXMLPropertyTemplate@InstanceTemplates@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@ABUTXMLPropertyTemplate@InstanceTemplates@@H@Z
 // FUNCTION: SHH 0x102b1780 static ValidateName
-#include "XMLDataLoader.hpp"
+

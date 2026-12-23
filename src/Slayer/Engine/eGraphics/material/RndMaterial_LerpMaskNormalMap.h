@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_LERPMASKNORMALMAP_H
 #define RNDMATERIAL_LERPMASKNORMALMAP_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndVisualHint;
@@ -26,7 +26,7 @@ public:
 	virtual void Enable();
 	static void LoadShaders();
 	static void UnloadShaders();
-	static const int MaskTextureIndex;
+	static const int MaskTextureIndex = 6;
 	virtual void AttachToRenderable(TRndRenderable* pRenderable);
 	virtual void DetachFromRenderable(TRndRenderable* pRenderable);
 	virtual void Render(TRndRenderable* pRenderable);

@@ -4,8 +4,8 @@
 #include "../../../Standard/StdTrivialMemoryPool.h"
 #include <string.h>
 #include "../../StdAudioFilter.h"
+#include "XMLHeader.h"
 using namespace StdAudio;
-
 namespace StdAudio
 {
 // GLOBAL: SHH 0x11b7c18c

@@ -1,3 +1,5 @@
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include <stdio.h>
 #include "SHV_IPersistentData.h"
 #include "../../Slayer/Standard/StdAssert.h"
@@ -5,15 +7,13 @@
 #include "../../Slayer/Standard/StdMem_Helper.h"
 #include "../../Slayer/Standard/StdString.h"
 #include "../../SrcCore/GCore/GObjects/IObject.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
-#include "../../SrcCore/GCore/IInstancePtrGOInterface.h"
-#include "../../Slayer/Standard/StdFile.h"
+#include "InstanceManager.h"
+#include "StdFile.h"
 #include "../../Slayer/Standard/StdFileHandle.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "SHV_IAlex.h"
-#include "SHV_TFlashlight.h"
 #include "SHV_ObjectiveSystem.h"
 #include "SHV_JournalSystem.h"
 #include "SHV_MapSystem.h"
@@ -26,7 +26,7 @@
 INSTANCE_IMPLEMENT(ISilentHillPersistentData, IEntity) // FUNCTION: SHH 0x10e2f110 // FUNCTION: SHH 0x10e2f120 // FUNCTION: SHH 0x10e2f130 // FUNCTION: SHH 0x10e2f140 // FUNCTION: SHH 0x10e2f150
 
 TSilentHillPersistentDataManager* TSilentHillPersistentDataManager::s_pInstance;
-unsigned char* TSilentHillPersistentDataManager::s_staticPersistentData;
+unsigned char* TSilentHillPersistentDataManager::s_staticPersistentData = 0;
 
 ISilentHillPersistentData::ISilentHillPersistentData() // FUNCTION: SHH 0x10e2f190
 {
@@ -35,7 +35,7 @@ ISilentHillPersistentData::ISilentHillPersistentData() // FUNCTION: SHH 0x10e2f1
 void ISilentHillPersistentData::Prop_Serialize() // FUNCTION: SHH 0x10e2f1f0
 {
 	IObject::Prop_Serialize();
-	GetClassScriptDef()->Prop_AddInstPtrList<IObject>("Persistent Object List", m_dPersistentDataList, 0x200, 0)->SetHelpText("The list of objects which have data to persist");
+	GetClassScriptDef()->Prop_AddInstPtrList<IObject>("Persistent Object List", m_dPersistentDataList, 0x200, 0)->SetHelpText("The list of objects which have data that needs to be persistent.");
 }
 
 void ISilentHillPersistentData::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e2f240
@@ -636,7 +636,7 @@ void TLevelData::Serialize(TArchive& archive) // FUNCTION: SHH 0x10e314a0
 	archive.Serialize(m_levelName, sizeof(m_levelName));
 	if (archive.IsReading())
 	{
-		printf("Read level name at offset 0x%x as '%s'", offset, m_levelName);
+		printf("Read level name at offset 0x%x as '%s'\n", offset, m_levelName);
 	}
 }
 
@@ -744,7 +744,7 @@ void TLevelList::Serialize(TArchive& archive) // FUNCTION: SHH 0x10e31630
 // FUNCTION: SHH 0x10e323b0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillPersistentData@@@@MAEPAUIInstance@@XZ
 
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 // FUNCTION: SHH 0x10e32190 ??$rtti_cast@UISilentHillPersistentData@@@@YAPAUISilentHillPersistentData@@PAUTRTTI@@@Z
 

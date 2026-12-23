@@ -1,7 +1,8 @@
+#include "RenderAPI.h"
 #include "SHV_ISepulcher.h"
 #include "SHV_TBossGlass.h"
 #include "SHV_IType.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdAssert.h"
 #include "GO.h"
 #include "InstanceManager.h"
@@ -9,14 +10,13 @@
 #include "AI.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 #include "StdDynArray.hpp"
-
 #include "IParticleSynthEffect.h"
 struct TRTTI;
 
 
 #include "../../SrcCore/GCore/GObjects/GameCharState.h"
 #include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../SrcCore/GCore/GObjects/GAttackCollision.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 

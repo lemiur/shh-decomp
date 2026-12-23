@@ -1,4 +1,6 @@
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "ScriptCharacter.h"
 #include "ICharacter.h"
 #include "GO.h"
 #include "IInfoBound.h"
@@ -10,18 +12,16 @@
 #include "../VariableSystem.h"
 #include "ICameraControl.h"
 #include "AI.h"
-#include "../AIBrain.h"
+#include "AIBrain.h"
 #include "ICharacterPhysics.h"
 #include "CharScriptImplement.h"
 #include "CharEventManager.h"
 #include "GCharGrappling.h"
 #include "TargetFinder.h"
 #include "TargetProspect.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
-
-
-
-
+#include "Scene/RndCamera.hpp"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 
 
 

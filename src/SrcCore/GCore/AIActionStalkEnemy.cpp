@@ -1,6 +1,6 @@
 // include: c:\slayer\PC
 #include "AIActionStalkEnemy.h"
-#include "SrcCore/GCore/GObjects/AI.h"
+#include "SrcCore\GCore\GObjects\AI.h"
 #include "AIStateBase.h"
 #include "AIStateStalk.h"
 #include "AIBrain.h"
@@ -10,7 +10,7 @@
 #include "AIPathFinder.h"
 #include "AITriggers.h"
 #include "AIEvents.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "GObjects/GO.h"
 #include <math.h>
 

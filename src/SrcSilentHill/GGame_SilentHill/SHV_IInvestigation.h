@@ -1,6 +1,6 @@
 #ifndef SHV_IINVESTIGATION_BASE_H
 #define SHV_IINVESTIGATION_BASE_H
-
+#include "SHV_CharClassNames.h"
 #include "StdString.h"
 #include "../../SrcCore/GCore/GObjects/ITriggerSequence.h"
 

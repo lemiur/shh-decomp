@@ -1,5 +1,5 @@
+#include "XMLHeader.h"
 #include "PackageUtilities.h"
-
 namespace
 {
 	const char pc[] = "pc";

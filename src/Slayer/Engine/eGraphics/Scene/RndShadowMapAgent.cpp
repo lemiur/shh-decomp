@@ -1,13 +1,14 @@
+#include "RenderAPI.h"
 #include "RndShadowMapAgent.h"
-#include "RndLight.hpp"
+#include "Scene/RndLight.hpp"
 #include "RndProcGeometryAgent.h"
 #include "../material/RndTexture.hpp"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../../Standard/StdCriticalSection.h"
-#include "../Geometry/RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "../system/RndDriver.h"
-#include "../system/RndCameraState.hpp"
-#include "../Geometry/RndModel.h"
+#include "System/RndCameraState.hpp"
+#include "Geometry/rndModel.h"
 // path: Slayer\Engine\eGraphics\scene\RndShadowMapAgent.cpp
 #include "../material/RndDynamicTexture.h"
 #include "../../../Standard/StdStatistics.h"
@@ -18,48 +19,63 @@ enum
 	RND_EXEC_PIXEL_LIGHT = 0x10180,
 	RND_MAX_PERSONALIZED_MEMBERS = 32
 };
-struct TRndPersonalizedProjectorClub
-{
-	TRndModel* m_pModel;
-	TRndSMData m_inclusionFlags;
-};
-static TGridData s_gridData[9]; // GLOBAL: SHH 0x11e56610
-static unsigned char s_numPersonalizedClubMembers; // GLOBAL: SHH 0x11e56277
-static TRndPersonalizedProjectorClub s_personalizedClubMember[RND_MAX_PERSONALIZED_MEMBERS]; // GLOBAL: SHH 0x11e56978
-static bool s_bRegistryEnabled = true; // GLOBAL: SHH 0x11901058
+static bool s_bDoubleBufferedGrid = false; // GLOBAL: SHH 0x11e56258
+static int s_gridUpdate = 1; static bool s_bRegistryEnabled = true; // GLOBAL: SHH 0x11901054 // GLOBAL: SHH 0x11901058
 static bool s_bLightMappedSunlight = true; // GLOBAL: SHH 0x11901059
-static bool s_bDoHiResShadowMapping; // GLOBAL: SHH 0x11e5625a
-static bool s_bUpdateGlobalProjector; // GLOBAL: SHH 0x11e5625b
-static bool s_bClearSharedShadowmaps; // GLOBAL: SHH 0x11e56274
-static TRndAtlas s_whiteTextureAtlas; // GLOBAL: SHH 0x11e562a0
+static bool s_bSunlightDirty = false; // GLOBAL: SHH 0x11e56259
+static bool s_bDoHiResShadowMapping = false; // GLOBAL: SHH 0x11e5625a
+static bool s_bResetShadowGrid = false; // GLOBAL: SHH 0x11e5625b
+static unsigned int s_bufferIdx = 0; // GLOBAL: SHH 0x11e5625c
+static unsigned int s_refCounter = 0; // GLOBAL: SHH 0x11e56260
+static TRndProjectorLight* s_pSunLightProjector = 0; // GLOBAL: SHH 0x11e56264
+static TRndPersonalizedProjectorGroup* s_pPersonalizedProjectorGroups = 0; // GLOBAL: SHH 0x11e56268
+static unsigned int s_numPersonalizedProjectorGroups = 0; // GLOBAL: SHH 0x11e5626c
+static unsigned int s_numPersonalizedProjectors = 0; // GLOBAL: SHH 0x11e56270
+static bool s_bClearSharedShadowmaps = false; // GLOBAL: SHH 0x11e56274
+
+
+
+static bool s_bAllocatedSharedShadowMap = false; // GLOBAL: SHH 0x11e56275
+static bool s_bAllocatedDBShadowMap = false; // GLOBAL: SHH 0x11e56276
+static unsigned char s_numPersonalizedClubMembers = 0; // GLOBAL: SHH 0x11e56277
+static int s_shadowMapScale = -1; // GLOBAL: SHH 0x1190105c
+static TRndTexture* s_pColourMap = 0; // GLOBAL: SHH 0x11e56278
+static TRndProjectorLight** s_ppProjectorList = 0; // GLOBAL: SHH 0x11e5627c
+static float s_personalizedCameraHeightRatio = 1.15f; static float s_personalizedProjectorHeightRatio = 1.5f; // GLOBAL: SHH 0x11901060
+
+
+
+static TRndProjectorLight* s_pPersonalizedProjectors[2]; // GLOBAL: SHH 0x11e56240
+static TRndProjectorLight* s_pLocalSunSamplerProjector; // GLOBAL: SHH 0x11e56248 // Name inferred from the grid update.
+static TRndProjectorLight* s_pCharacterProjector; // GLOBAL: SHH 0x11e56250
+static TRndProjectorLight* s_pGlobalSunCasterProjector; // GLOBAL: SHH 0x11e56254 // Name inferred from the grid update.
+static unsigned int s_numProjectorsToAllocate = 0; // GLOBAL: SHH 0x11e56280
+static int s_shadowMapScaleRequested = 0; // GLOBAL: SHH 0x11e56284
+static unsigned int s_pLowResSunProjector; // GLOBAL: SHH 0x11e5624c // The PC constructor clears this slot on the first instance.
+static int s_gridResResolution = 0; // GLOBAL: SHH 0x11e56288
+static int s_gridResTexStep = 0; // GLOBAL: SHH 0x11e5628c
+
+static unsigned int s_totalRes = 0; // GLOBAL: SHH 0x11e56290
+float TRndAtlasClamp::s_gridResTotalWidth = 0.0f; // GLOBAL: SHH 0x11e56294
+float TRndAtlasClamp::s_gridResTotalHeight = 0.0f; static TRndRenderTargetGroup* s_pRenderTargetGroup = 0; // GLOBAL: SHH 0x11e56298
+static TRndSunlightGrid s_sunlightGrid; // GLOBAL: SHH 0x11e56970
+static TVector s_camPos; // GLOBAL: SHH 0x11e56560
+static TRndShadowMapResource s_gridProjResource; // GLOBAL: SHH 0x11e567d4
 static TRndShadowMapCache s_gridProjCache[3]; // GLOBAL: SHH 0x11e56320
 static TRndProjectorRegistry s_projectorRegistry[2]; // GLOBAL: SHH 0x11e56540
-static TRndPersonalizedProjectorGroup* s_pPersonalizedProjectorGroups; // GLOBAL: SHH 0x11e56268
-static unsigned int s_numPersonalizedProjectorGroups; // GLOBAL: SHH 0x11e5626c
-static bool s_bAllocatedSharedShadowMap; // GLOBAL: SHH 0x11e56275
-static TRndProjectorLight** s_ppProjectorList; // GLOBAL: SHH 0x11e5627c
-static TRectangle s_masterLightViewport; // GLOBAL: SHH 0x11e56c90
-static int s_gridResResolution; // GLOBAL: SHH 0x11e56288
-static unsigned int s_totalRes; // GLOBAL: SHH 0x11e56290
-static unsigned int s_numProjectorsToAllocate; // GLOBAL: SHH 0x11e56280
-static float s_parallelDepthBias = 1.0f; // GLOBAL: SHH 0x11901070
-static float s_parallelSlopeBias = 4.5f; // GLOBAL: SHH 0x11901074
-static float s_spotDepthBias = 1.0f; // GLOBAL: SHH 0x11901078
-static float s_spotSlopeBias = 4.5f; // GLOBAL: SHH 0x1190107c
-float TRndAtlasClamp::s_gridResTotalWidth; // GLOBAL: SHH 0x11e56294
-float TRndAtlasClamp::s_gridResTotalHeight; // GLOBAL: SHH 0x11e56298
-static int s_shadowMapScaleRequested; // GLOBAL: SHH 0x11e56284
-static int s_shadowMapScale = -1; // GLOBAL: SHH 0x1190105c
-static int s_gridResTexStep; // GLOBAL: SHH 0x11e5628c
-static bool s_bGridCreated; // GLOBAL: SHH 0x11e56276
-static TRndShadowMapResource s_gridProjResource; // GLOBAL: SHH 0x11e567d4
 static TRndAtlasOverlay s_colourMapAtlas(1024, 512, 64, 0, 0); // GLOBAL: SHH 0x11e56838
 enum { SUN_GRID_RESOLUTION = 1024, SUN_ATLAS_BLOCK_SIZE = 128, SUN_ATLAS_INITIAL_SIZE = 3072 };
 static TRndAtlasOverlay s_shadowMapAtlas(SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_BLOCK_SIZE, 0, 0); // GLOBAL: SHH 0x11e56bf8
 static TRndAtlasOverlay s_staticShadowMapAtlas(SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_INITIAL_SIZE, SUN_ATLAS_BLOCK_SIZE, 0, 0); // GLOBAL: SHH 0x11e56408
-static TRndAtlasMap s_sunAtlasScalesAndOffset[10]; // GLOBAL: SHH 0x11e568d0
-static TVector4 s_sunAtlasClamp[10]; // GLOBAL: SHH 0x11e564a0
-static float s_personalizedCameraHeightRatio = 1.15f; // GLOBAL: SHH 0x11901060
+static TRectangle s_masterLightViewport; // GLOBAL: SHH 0x11e56c90
+static TRndShadowMapResource s_gridProjDBResource; // GLOBAL: SHH 0x11e567c0
+static TRndAtlas s_whiteTextureAtlas; // GLOBAL: SHH 0x11e562a0
+struct TRndPersonalizedProjectorClub
+{
+	TRndModel* m_pModel;
+	TRndSMData m_inclusionFlags; TRndPersonalizedProjectorClub() : m_pModel(0), m_inclusionFlags(0) {}
+};
+static TRndPersonalizedProjectorClub s_personalizedClubMember[RND_MAX_PERSONALIZED_MEMBERS]; // GLOBAL: SHH 0x11e56978
 static TRectangle s_sunWorldToAtlasMapper[10] = // GLOBAL: SHH 0x11e56368
 {
 	TRectangle(0, 0, 1, 1),
@@ -73,7 +89,6 @@ static TRectangle s_sunWorldToAtlasMapper[10] = // GLOBAL: SHH 0x11e56368
 	TRectangle(0, 6, 6, 3),
 	TRectangle(0, 0, 3, 6)
 };
-
 static TRectangle s_sunAtlasAssignment[10] = // GLOBAL: SHH 0x11e56570
 {
 	TRectangle(0, 0, 2, 2),
@@ -87,7 +102,6 @@ static TRectangle s_sunAtlasAssignment[10] = // GLOBAL: SHH 0x11e56570
 	TRectangle(2, 5, 2, 1),
 	TRectangle(0, 2, 1, 2)
 };
-
 static TVector2 s_sunStaticCacheAssignment[10] = // GLOBAL: SHH 0x11e567e8
 {
 	TVector2(0, 0),
@@ -101,23 +115,9 @@ static TVector2 s_sunStaticCacheAssignment[10] = // GLOBAL: SHH 0x11e567e8
 	TVector2(0, 3),
 	TVector2(4, 2)
 };
-
-static TRndProjectorLight* s_pPersonalizedProjectors[2]; // GLOBAL: SHH 0x11e56240
-static TRndProjectorLight* s_pSunlightNearProjector; // GLOBAL: SHH 0x11e56248 // Name inferred from the grid update.
-static TRndProjectorLight* s_pSunlightProjector50; // GLOBAL: SHH 0x11e56250
-static TRndProjectorLight* s_pSunlightFarProjector; // GLOBAL: SHH 0x11e56254 // Name inferred from the grid update.
-static unsigned int s_refCounter; // GLOBAL: SHH 0x11e56260
-static TRndTexture* s_pColourMap; // GLOBAL: SHH 0x11e56278
-static TRndShadowMapResource s_gridProjDBResource; // GLOBAL: SHH 0x11e567c0
-static TRndSunlightGrid s_sunlightGrid; // GLOBAL: SHH 0x11e56970
-static unsigned int s_unk11e5624c; // GLOBAL: SHH 0x11e5624c // The PC constructor clears this slot on the first instance.
-static unsigned int s_numPersonalizedProjectors; // GLOBAL: SHH 0x11e56270
-static unsigned int s_sunBufferIndex; // GLOBAL: SHH 0x11e5625c
-static TVector s_sunFocusPos; // GLOBAL: SHH 0x11e56560
-static int s_sunlightFrozen = 1; // GLOBAL: SHH 0x11901054
-static bool s_bDoubleBufferedGrid; // GLOBAL: SHH 0x11e56258
-static bool s_bSunlightDirty; // GLOBAL: SHH 0x11e56259
-static TRndProjectorLight* s_pMasterSunlight; // GLOBAL: SHH 0x11e56264
+static TRndAtlasMap s_sunAtlasScalesAndOffset[10]; // GLOBAL: SHH 0x11e568d0
+static TVector4 s_sunAtlasClamp[10]; // GLOBAL: SHH 0x11e564a0
+static TGridData s_gridData[9]; // GLOBAL: SHH 0x11e56610
 
 
 
@@ -196,12 +196,12 @@ inline bool TRndAtlas::SetResolution(int res)
 #include "../Helpers/RndPrimitives.h"
 #include "../Helpers/Rnd2DPrim.h"
 #include "../ViewportFX/RndVFXManager.h"
-#include "../system/RndDisplayManager.h"
-#include "../Geometry/RndIMM.h"
+#include "System/RndDisplayManager.h"
+#include "Geometry/RndImm.h"
 
 #include "../../../Standard/StdTimer.h"
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
-#include "../material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 
 inline TRectangle* TRndShadowMapCache::GetAtlasArea(eRndShadowMapID id)
 {
@@ -579,10 +579,10 @@ TRndShadowMapAgent::TRndShadowMapAgent() // FUNCTION: SHH 0x11128790
 			pProjector->SetName(TErrorString("Character Light %d", i).GetBuffer());
 			s_pPersonalizedProjectors[i] = pProjector;
 		}
-		s_pSunlightFarProjector = 0;
-		s_pSunlightNearProjector = 0;
-		s_pSunlightProjector50 = 0;
-		s_unk11e5624c = 0;
+		s_pGlobalSunCasterProjector = 0;
+		s_pLocalSunSamplerProjector = 0;
+		s_pCharacterProjector = 0;
+		s_pLowResSunProjector = 0;
 		s_numPersonalizedProjectors = 0;
 
 		s_pColourMap = new TRndTexture;
@@ -618,9 +618,9 @@ TRndShadowMapAgent::~TRndShadowMapAgent() // FUNCTION: SHH 0x11128a70
 	if (--s_refCounter == 0)
 	{
 
-		delete s_pSunlightFarProjector;
-		delete s_pSunlightNearProjector;
-		delete s_pSunlightProjector50;
+		delete s_pGlobalSunCasterProjector;
+		delete s_pLocalSunSamplerProjector;
+		delete s_pCharacterProjector;
 
 		for (unsigned int i = 0; i < sizeof(s_pPersonalizedProjectors) / sizeof(s_pPersonalizedProjectors[0]); ++i)
 
@@ -963,7 +963,7 @@ void TRndShadowMapAgent::ResetEverything() // FUNCTION: SHH 0x11129080
 		s_masterLightViewport.y = 0.0f;
 		s_masterLightViewport.width = static_cast<float>(s_gridResResolution);
 		s_masterLightViewport.height = static_cast<float>(s_gridResResolution);
-		s_bGridCreated = false;
+		s_bAllocatedDBShadowMap = false;
 		TRndShadowMapResource::Init(sizeof(s_gridData) / sizeof(s_gridData[0]), static_cast<unsigned int>(gridResTotalWidth), static_cast<unsigned int>(gridResTotalHeight));
 		TRndShadowMapResource::CreateSunAtlasBufferData(sizeof(s_sunAtlasClamp) / sizeof(s_sunAtlasClamp[0]), s_sunAtlasScalesAndOffset, s_sunAtlasClamp);
 	}
@@ -984,7 +984,7 @@ bool TRndShadowMapAgent::HiResShadowMappingEnabled() // FUNCTION: SHH 0x11129500
 
 void TRndShadowMapAgent::ResetResources(const bool bDelete) // FUNCTION: SHH 0x11129510
 {
-	s_bUpdateGlobalProjector = true;
+	s_bResetShadowGrid = true;
 	s_projectorRegistry[0].m_mergeStateFlags = 1;
 	s_bClearSharedShadowmaps = true;
 }
@@ -1010,7 +1010,7 @@ void TRndGridProj::Allocate(TGridData& gridData) // FUNCTION: SHH 0x11129530
 			m_pSunSamplerProjector[i]->SetColor(TRGB(1.0f, 1.0f, 1.0f));
 			m_pSunSamplerProjector[i]->m_flags |= RND_LIGHT_FLAG_SUNLIGHT_ATLASTECH | RND_LIGHT_FLAG_SUNLIGHT | 0x40 | RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSSTATIC;
 			m_pSunSamplerProjector[i]->m_pSectorCache = new TRndSceneLinkPairManager();
-			m_pSunSamplerProjector[i]->m_updateStaticTick = s_sunlightFrozen;
+			m_pSunSamplerProjector[i]->m_updateStaticTick = s_gridUpdate;
 			m_pSunSamplerProjector[i]->m_updateDynamicTick = 1;
 			m_pSunSamplerProjector[i]->SetName(TErrorString("SLProj (%d,%d) %d", (int)gridData.m_staticAtlasArea.x, (int)gridData.m_staticAtlasArea.y, i).GetBuffer());
 			m_pSunSamplerProjector[i]->m_shadowMap.BorrowBuffer(RND_SHADOWMAP_STATIC, s_gridProjCache[i], RND_SHADOWMAP_STATIC);
@@ -1020,7 +1020,7 @@ void TRndGridProj::Allocate(TGridData& gridData) // FUNCTION: SHH 0x11129530
 		m_pSunSamplerProjector[i]->m_shadowMap.SetAtlasArea(RND_SHADOWMAP_DYNAMIC, &gridData.m_dynamicAtlasArea);
 		m_pSunSamplerProjector[i]->SetViewport(gridData.m_staticAtlasArea);
 	}
-	s_sunlightFrozen += 2;
+	s_gridUpdate += 2;
 
 
 
@@ -1079,16 +1079,16 @@ void TRndSunlightGrid::Update(TRndCamera* pCamera, TRndProjectorLight* pMasterLi
 	unsigned int numSegments = m_numSegments;
 	TRndGridProj* pSegment = m_pSegment;
 	TMatrix4 lightMtx(pMasterLight->GetMatrix());
-	unsigned int nextBuffer = (s_sunBufferIndex + 1) & 1;
+	unsigned int nextBuffer = (s_bufferIdx + 1) & 1;
 
-	TVector camToSun = lightMtx.rl - s_sunFocusPos;
+	TVector camToSun = lightMtx.rl - s_camPos;
 	TVector camToOurSunUnit(-lightMtx.rz.x, -lightMtx.rz.y, -lightMtx.rz.z);
 	float camToSunLength = camToSun.Normalize();
 	float cosTheta = camToSun ^ camToOurSunUnit;
 	float distToOurSun = camToSunLength * cosTheta;
 
 	TVector camToOurSun = camToOurSunUnit * distToOurSun;
-	lightMtx.rl = s_sunFocusPos + camToOurSun;
+	lightMtx.rl = s_camPos + camToOurSun;
 
 	float fnear;
 	float ffar;
@@ -1097,12 +1097,12 @@ void TRndSunlightGrid::Update(TRndCamera* pCamera, TRndProjectorLight* pMasterLi
 	while (numSegments--)
 	{
 		TRndProjectorLight** ppProjector = pSegment->m_pSunSamplerProjector;
-		TRndProjectorLight* pProjector = ppProjector[s_sunBufferIndex];
+		TRndProjectorLight* pProjector = ppProjector[s_bufferIdx];
 		TRndProjectorLight* pSampledProjector = ppProjector[nextBuffer];
 		TRndShadowMapCache& shadowMap = pProjector->m_shadowMap;
 		unsigned int updateFlags = 0;
 
-		if (!s_sunlightFrozen)
+		if (!s_gridUpdate)
 		{
 			TMatrix4 projMtx = pSegment->m_matrix * lightMtx;
 			ppLight[numLights++] = pProjector;
@@ -1160,9 +1160,9 @@ unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndP
 		else
 			s_bLightMappedSunlight = false;
 		// The PC path retains values from the Xbox 360 grid-buffer update.
-		unsigned int nextGridUpdate = s_sunlightFrozen - 1;
+		unsigned int nextGridUpdate = s_gridUpdate - 1;
 		bool updateGlobalMatrix = false;
-		unsigned int nextSampleIdx = (s_sunBufferIndex + 1) & 1;
+		unsigned int nextSampleIdx = (s_bufferIdx + 1) & 1;
 
 		if (!s_bDoubleBufferedGrid)
 		{
@@ -1195,7 +1195,7 @@ unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndP
 
 		if (TRndDeviceManager::RenderTargetsWereReset())
 		{
-			s_bUpdateGlobalProjector = true;
+			s_bResetShadowGrid = true;
 			pMasterLight->m_flags |= RND_LIGHT_FLAG_SM_UPDATESTATIC;
 		}
 
@@ -1203,7 +1203,7 @@ unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndP
 
 
 
-		s_sunlightFrozen = nextGridUpdate;
+		s_gridUpdate = nextGridUpdate;
 
 
 
@@ -1228,10 +1228,10 @@ unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndP
 
 
 
-		if (s_bUpdateGlobalProjector)
+		if (s_bResetShadowGrid)
 		{
 			s_projectorRegistry[0].m_mergeStateFlags = 1;
-			s_sunFocusPos = pCamera->GetMatrix().GetTranslation();
+			s_camPos = pCamera->GetMatrix().GetTranslation();
 			s_sunlightGrid.Update(pCamera, pMasterLight, numLights, ppLight);
 		}
 
@@ -1322,27 +1322,27 @@ unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndP
 
 			camDir.y = 0.0f;
 			camDir.Normalize();
-			camDir *= s_pSunlightFarProjector->GetFOV() * 0.5;
+			camDir *= s_pGlobalSunCasterProjector->GetFOV() * 0.5;
 			camPos += camDir;
 		}
 
 		TVector2 snapScale(5600.0 / static_cast<float>(s_gridResResolution), 2800.0 / static_cast<float>(s_gridResTexStep));
-		TVector newPos = s_pSunlightFarProjector->GetViewMatrix() * camPos;
+		TVector newPos = s_pGlobalSunCasterProjector->GetViewMatrix() * camPos;
 		int snapx = static_cast<int>(static_cast<double>(newPos.x) / snapScale.x);
 		int snapy = static_cast<int>(static_cast<double>(newPos.y) / snapScale.y);
 		float newx = static_cast<float>(snapx) * static_cast<double>(snapScale.x);
 		float newy = static_cast<float>(snapy) * static_cast<double>(snapScale.y);
-		s_sunFocusPos = s_pSunlightFarProjector->GetMatrix() * TVector(newx, newy, newPos.z);
+		s_camPos = s_pGlobalSunCasterProjector->GetMatrix() * TVector(newx, newy, newPos.z);
 
 
 		TMatrix4 lightMtx(pMasterLight->GetMatrix());
-		TVector camToSun = lightMtx.rl - s_sunFocusPos;
+		TVector camToSun = lightMtx.rl - s_camPos;
 		TVector camToOurSunUnit(-lightMtx.rz.x, -lightMtx.rz.y, -lightMtx.rz.z);
 		float camToSunLength = camToSun.Normalize();
 		float cosTheta = camToSun ^ camToOurSunUnit;
 		float distToOurSun = camToSunLength * cosTheta;
 		TVector camToOurSun = camToOurSunUnit * distToOurSun;
-		lightMtx.rl = s_sunFocusPos + camToOurSun;
+		lightMtx.rl = s_camPos + camToOurSun;
 
 
 		float fnear;
@@ -1353,37 +1353,37 @@ unsigned int TRndShadowMapAgent::UpdateGridProjectors(TRndCamera* pCamera, TRndP
 
 
 
-		s_pSunlightFarProjector->SetFarClip(ffar);
-		s_pSunlightFarProjector->SetMatrix(lightMtx);
-		s_pSunlightFarProjector->m_color[0] = pMasterLight->m_color[0];
-		s_pSunlightFarProjector->m_flags &= ~0x40;
-		s_pSunlightFarProjector->m_flags |= RND_LIGHT_FLAG_ACTIVELYSHADOWCASTING;
-		s_pSunlightFarProjector->m_flags |= pMasterLight->m_flags & (RND_LIGHT_FLAG_AFFECTSSTATIC | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_AFFECTS_SUBSURFACE_AND_RIM | RND_LIGHT_FLAG_AFFECTS_PARTICLES);
-		s_pSunlightFarProjector->m_flags |= RND_LIGHT_FLAG_AFFECTS_PARTICLES;
+		s_pGlobalSunCasterProjector->SetFarClip(ffar);
+		s_pGlobalSunCasterProjector->SetMatrix(lightMtx);
+		s_pGlobalSunCasterProjector->m_color[0] = pMasterLight->m_color[0];
+		s_pGlobalSunCasterProjector->m_flags &= ~0x40;
+		s_pGlobalSunCasterProjector->m_flags |= RND_LIGHT_FLAG_ACTIVELYSHADOWCASTING;
+		s_pGlobalSunCasterProjector->m_flags |= pMasterLight->m_flags & (RND_LIGHT_FLAG_AFFECTSSTATIC | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_AFFECTS_SUBSURFACE_AND_RIM | RND_LIGHT_FLAG_AFFECTS_PARTICLES);
+		s_pGlobalSunCasterProjector->m_flags |= RND_LIGHT_FLAG_AFFECTS_PARTICLES;
 
 		updateGlobalMatrix = true;
 
 
-		s_pSunlightNearProjector->SetFarClip(ffar);
-		s_pSunlightNearProjector->SetMatrix(lightMtx);
-		s_pSunlightNearProjector->m_color[0] = pMasterLight->m_color[0];
-		s_pSunlightNearProjector->m_flags |= RND_LIGHT_FLAG_SM_UPDATESTATIC;
+		s_pLocalSunSamplerProjector->SetFarClip(ffar);
+		s_pLocalSunSamplerProjector->SetMatrix(lightMtx);
+		s_pLocalSunSamplerProjector->m_color[0] = pMasterLight->m_color[0];
+		s_pLocalSunSamplerProjector->m_flags |= RND_LIGHT_FLAG_SM_UPDATESTATIC;
 
 		// Retail's bitwise OR makes this predicate true for every light.
-		if ((s_pSunlightNearProjector->m_flags & RND_LIGHT_FLAG_STENCIL_CONTAINS_DYNAMIC) | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC)
+		if ((s_pLocalSunSamplerProjector->m_flags & RND_LIGHT_FLAG_STENCIL_CONTAINS_DYNAMIC) | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC)
 		{
-			s_pSunlightNearProjector->m_flags |= RND_LIGHT_FLAG_SM_UPDATEDYNAMIC;
+			s_pLocalSunSamplerProjector->m_flags |= RND_LIGHT_FLAG_SM_UPDATEDYNAMIC;
 		}
-		ppLight[numLights++] = s_pSunlightNearProjector;
-		ppLight[numLights++] = s_pSunlightFarProjector;
+		ppLight[numLights++] = s_pLocalSunSamplerProjector;
+		ppLight[numLights++] = s_pGlobalSunCasterProjector;
 	}
 
-	s_pMasterSunlight = pMasterLight;
+	s_pSunLightProjector = pMasterLight;
 	return numLights;
 }
 void TRndShadowMapAgent::UpdateGlobalProjector() // FUNCTION: SHH 0x1112a940
 {
-	s_bUpdateGlobalProjector = false;
+	s_bResetShadowGrid = false;
 
 
 
@@ -1547,7 +1547,7 @@ void TRndShadowMapAgent::SetReservedSunAtlasData(TRndProjectorLight* pSunProject
 }
 void TRndShadowMapAgent::CreateGridPool() // FUNCTION: SHH 0x1112add0
 {
-	s_bGridCreated = true;
+	s_bAllocatedDBShadowMap = true;
 	if (!s_bAllocatedSharedShadowMap)
 	{
 		if (!s_bDoubleBufferedGrid)
@@ -1559,52 +1559,52 @@ void TRndShadowMapAgent::CreateGridPool() // FUNCTION: SHH 0x1112add0
 		s_bAllocatedSharedShadowMap = true;
 	}
 
-	if (!s_pSunlightFarProjector)
+	if (!s_pGlobalSunCasterProjector)
 	{
-		s_pSunlightFarProjector = new TRndProjectorLight(true);
-		s_pSunlightFarProjector->SetFOV(700.0f);
-		s_pSunlightFarProjector->SetAspectRatio(1.0f);
-		s_pSunlightFarProjector->SetLightType(RND_LIGHT_PARALLEL);
-		s_pSunlightFarProjector->SetNearClip(10.0f);
-		s_pSunlightFarProjector->SetFarClip(10000.0f);
-		s_pSunlightFarProjector->SetSlopeBias(4.5f);
-		s_pSunlightFarProjector->m_attenuationType = RND_LIGHT_ATTENUATION_NONE;
-		s_pSunlightFarProjector->m_color[0] = TRndColorConvert(10.0f, 1.0f, 1.0f, 1.0f);
-		s_pSunlightFarProjector->m_transformability = RND_LIGHT_TRANFORMABILITY_STATIC;
-		s_pSunlightFarProjector->m_flags &= ~(RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC);
-		s_pSunlightFarProjector->m_flags |= RND_LIGHT_FLAG_FADE_TO_FAKE_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSSTATIC;
-		s_pSunlightFarProjector->SetName("Global Sunlight");
+		s_pGlobalSunCasterProjector = new TRndProjectorLight(true);
+		s_pGlobalSunCasterProjector->SetFOV(700.0f);
+		s_pGlobalSunCasterProjector->SetAspectRatio(1.0f);
+		s_pGlobalSunCasterProjector->SetLightType(RND_LIGHT_PARALLEL);
+		s_pGlobalSunCasterProjector->SetNearClip(10.0f);
+		s_pGlobalSunCasterProjector->SetFarClip(10000.0f);
+		s_pGlobalSunCasterProjector->SetSlopeBias(4.5f);
+		s_pGlobalSunCasterProjector->m_attenuationType = RND_LIGHT_ATTENUATION_NONE;
+		s_pGlobalSunCasterProjector->m_color[0] = TRndColorConvert(10.0f, 1.0f, 1.0f, 1.0f);
+		s_pGlobalSunCasterProjector->m_transformability = RND_LIGHT_TRANFORMABILITY_STATIC;
+		s_pGlobalSunCasterProjector->m_flags &= ~(RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC);
+		s_pGlobalSunCasterProjector->m_flags |= RND_LIGHT_FLAG_FADE_TO_FAKE_SUNLIGHT | RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSSTATIC;
+		s_pGlobalSunCasterProjector->SetName("Global Sunlight");
 		s_staticShadowMapAtlas.Reserve(
 			static_cast<unsigned int>(s_masterLightViewport.x),
 			static_cast<unsigned int>(s_masterLightViewport.y),
 			static_cast<unsigned int>(s_masterLightViewport.width),
 			static_cast<unsigned int>(s_masterLightViewport.height));
-		SetReservedSunAtlasData(s_pSunlightFarProjector);
+		SetReservedSunAtlasData(s_pGlobalSunCasterProjector);
 	}
 
-	if (!s_pSunlightNearProjector)
+	if (!s_pLocalSunSamplerProjector)
 	{
-		s_pSunlightNearProjector = new TRndProjectorLight(true);
-		s_pSunlightNearProjector->SetFOV(700.0f);
-		s_pSunlightNearProjector->SetAspectRatio(1.0f);
-		s_pSunlightNearProjector->SetLightType(RND_LIGHT_PARALLEL);
-		s_pSunlightNearProjector->SetNearClip(10.0f);
-		s_pSunlightNearProjector->SetFarClip(10000.0f);
-		s_pSunlightNearProjector->SetSlopeBias(4.5f);
-		s_pSunlightNearProjector->m_attenuationType = RND_LIGHT_ATTENUATION_NONE;
-		const TRndColor sunColor = { 10.0f, 1.0f, 1.0f, 1.0f };	s_pSunlightNearProjector->m_color[0] = sunColor;
-		s_pSunlightNearProjector->m_transformability = RND_LIGHT_TRANFORMABILITY_STATIC;
-		s_pSunlightNearProjector->m_flags &= ~(RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSSTATIC);
-		s_pSunlightNearProjector->m_flags |= RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC;
-		s_pSunlightNearProjector->SetName("Local Sunlight");
-		SetReservedSunAtlasData(s_pSunlightNearProjector);
+		s_pLocalSunSamplerProjector = new TRndProjectorLight(true);
+		s_pLocalSunSamplerProjector->SetFOV(700.0f);
+		s_pLocalSunSamplerProjector->SetAspectRatio(1.0f);
+		s_pLocalSunSamplerProjector->SetLightType(RND_LIGHT_PARALLEL);
+		s_pLocalSunSamplerProjector->SetNearClip(10.0f);
+		s_pLocalSunSamplerProjector->SetFarClip(10000.0f);
+		s_pLocalSunSamplerProjector->SetSlopeBias(4.5f);
+		s_pLocalSunSamplerProjector->m_attenuationType = RND_LIGHT_ATTENUATION_NONE;
+		const TRndColor sunColor = { 10.0f, 1.0f, 1.0f, 1.0f };	s_pLocalSunSamplerProjector->m_color[0] = sunColor;
+		s_pLocalSunSamplerProjector->m_transformability = RND_LIGHT_TRANFORMABILITY_STATIC;
+		s_pLocalSunSamplerProjector->m_flags &= ~(RND_LIGHT_FLAG_AFFECTSPROPS | RND_LIGHT_FLAG_AFFECTSCHARACTERS | RND_LIGHT_FLAG_AFFECTSSTATIC);
+		s_pLocalSunSamplerProjector->m_flags |= RND_LIGHT_FLAG_SUNLIGHT | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_DYNAMIC | RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC;
+		s_pLocalSunSamplerProjector->SetName("Local Sunlight");
+		SetReservedSunAtlasData(s_pLocalSunSamplerProjector);
 	}
 
-	s_sunBufferIndex = 0;
-	s_sunlightFrozen = 1;
-	s_sunFocusPos = TVector(0.0f, 0.0f, 0.0f);
+	s_bufferIdx = 0;
+	s_gridUpdate = 1;
+	s_camPos = TVector(0.0f, 0.0f, 0.0f);
 	s_bSunlightDirty = false;
-	s_bUpdateGlobalProjector = true;
+	s_bResetShadowGrid = true;
 
 
 
@@ -1922,7 +1922,7 @@ bool TRndShadowMapAgent::RequestPersonalizedProjector(TRndModel* pModel, TRndPro
 
 		if (heightWithDistanceRatioScale < s_personalizedCameraHeightRatio)
 		{
-			TRndProjectorLight* pRuntimeProjector = (pProjector->m_flags & RND_LIGHT_FLAG_SUNLIGHT) ? s_pSunlightFarProjector : pProjector;
+			TRndProjectorLight* pRuntimeProjector = (pProjector->m_flags & RND_LIGHT_FLAG_SUNLIGHT) ? s_pGlobalSunCasterProjector : pProjector;
 			const TBoundSphere& boundSphere = *pModel->GetBoundingSphere();
 			const TMatrix4& projCamMtx = pProjector->GetViewMatrix();
 			const TMatrix4x4& projProjMtx = pProjector->GetProjMatrix();
@@ -2156,7 +2156,7 @@ TRndPersonalizedProjectorGroup::TCandidateLink* TRndShadowMapAgent::AddPersonali
 	{
 		TVector centre(concatBound.GetCenter());
 		float radius = concatBound.GetRadius();
-		TMatrix4 lightMtx(s_pMasterSunlight->GetMatrix());
+		TMatrix4 lightMtx(s_pSunLightProjector->GetMatrix());
 		TVector camToSun = lightMtx.rl - centre;
 		TVector camToOurSunUnit(-lightMtx.rz.x, -lightMtx.rz.y, -lightMtx.rz.z);
 		float camToSunLength = camToSun.Normalize();
@@ -2166,14 +2166,14 @@ TRndPersonalizedProjectorGroup::TCandidateLink* TRndShadowMapAgent::AddPersonali
 		TVector camToOurSun = camToOurSunUnit * distToOurSun;
 		lightMtx.rl = centre + camToOurSun;
 
-		pPersonalizedProjector->SetLightType(s_pMasterSunlight->m_type);
+		pPersonalizedProjector->SetLightType(s_pSunLightProjector->m_type);
 		pPersonalizedProjector->ClearProjMatrix();
 		pPersonalizedProjector->SetFOV(radius * 2.0f);
 		pPersonalizedProjector->SetAspectRatio(1.0f);
-		pPersonalizedProjector->SetNearAndFarClip(s_pMasterSunlight->GetNearClip(), distToOurSun + radius);
-		pPersonalizedProjector->SetAttenuationType(s_pMasterSunlight->m_attenuationType, s_pMasterSunlight->m_attenuationPower);
+		pPersonalizedProjector->SetNearAndFarClip(s_pSunLightProjector->GetNearClip(), distToOurSun + radius);
+		pPersonalizedProjector->SetAttenuationType(s_pSunLightProjector->m_attenuationType, s_pSunLightProjector->m_attenuationPower);
 		pPersonalizedProjector->SetMatrix(lightMtx);
-		pPersonalizedProjector->m_color[0] = s_pMasterSunlight->GetColor();
+		pPersonalizedProjector->m_color[0] = s_pSunLightProjector->GetColor();
 		pPersonalizedProjector->m_updateStaticTick = 1;
 		pPersonalizedProjector->m_updateDynamicTick = 1;
 		pPersonalizedProjector->m_flags &= ~0x7ff;
@@ -2956,7 +2956,7 @@ inline void TRndShadowMapAgent::BodgeNonShadowCasterAtlas(TRndProjectorLight* pL
 
 
 void TRndShadowMapAgent::AssignShadowBuffer(TRndProjectorLight* pLight) // FUNCTION: SHH 0x11131410
-{
+{ static float s_parallelDepthBias = 1.0f; static float s_parallelSlopeBias = 4.5f; static float s_spotDepthBias = 1.0f; static float s_spotSlopeBias = 4.5f; // GLOBAL: SHH 0x11901070 // GLOBAL: SHH 0x11901074 // GLOBAL: SHH 0x11901078 // GLOBAL: SHH 0x1190107c
 	if (!(pLight->m_flags & RND_LIGHT_FLAG_SUNLIGHT))
 	{
 		if (!(pLight->m_flags & (RND_LIGHT_FLAG_SHADOWMAP_CONTAINS_STATIC |
@@ -3777,16 +3777,16 @@ void TRndShadowMapAgent::GatherVisibleObjects(TRndLight* pLight, const TRndScene
 				float oldNear;
 				float oldFar;
 				TMatrix4 oldMatrix;
-				if (pProjectorLight == s_pSunlightFarProjector)
+				if (pProjectorLight == s_pGlobalSunCasterProjector)
 				{
 					oldFOV = pProjectorLight->GetFOV();
 					pProjectorLight->GetNearFarClip(oldNear, oldFar);
 					oldMatrix = pProjectorLight->GetMatrix();
 
-					pProjectorLight->SetFOV(s_pMasterSunlight->GetFOV());
-					pProjectorLight->SetNearClip(s_pMasterSunlight->GetNearClip());
-					pProjectorLight->SetFarClip(s_pMasterSunlight->GetFarClip());
-					pProjectorLight->SetMatrix(s_pMasterSunlight->GetMatrix());
+					pProjectorLight->SetFOV(s_pSunLightProjector->GetFOV());
+					pProjectorLight->SetNearClip(s_pSunLightProjector->GetNearClip());
+					pProjectorLight->SetFarClip(s_pSunLightProjector->GetFarClip());
+					pProjectorLight->SetMatrix(s_pSunLightProjector->GetMatrix());
 					pProjectorLight->m_flags |= 0x400000;
 				}
 
@@ -3916,7 +3916,7 @@ void TRndShadowMapAgent::GatherVisibleObjects(TRndLight* pLight, const TRndScene
 
 
 
-				if (pProjectorLight == s_pSunlightFarProjector)
+				if (pProjectorLight == s_pGlobalSunCasterProjector)
 				{
 					pProjectorLight->SetFOV(oldFOV);
 					pProjectorLight->SetNearClip(oldNear);

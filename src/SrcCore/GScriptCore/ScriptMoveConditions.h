@@ -1,7 +1,7 @@
 // ScriptMoveConditions.h -- the move-condition names of the reaction and attack tables, as their flag values.
 #ifndef SCRIPTMOVECONDITIONS_H
 #define SCRIPTMOVECONDITIONS_H
-
+#include "VariableOperationNames.h"
 #include "../../Slayer/Standard/StdMem_Helper.h"
 
 

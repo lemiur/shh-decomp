@@ -1,11 +1,12 @@
-#include "RndIMM.h"
+#include "RenderAPI.h"
+#include "Geometry/RndImm.h"
 #include "../Helpers/Rnd2DPrim.h"
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../system/rndDeviceManager.h"
 #include "../system/RndResourceManager.h"
 #include "StdMem_Track.h"
 #include "StdMemory.h"
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 #include <d3d9.h>
 #include "RndVtxFormat.h"
 enum eIMMBankType
@@ -23,7 +24,6 @@ enum
 	RND_IMM_UNUSED_HANDLE = 255,
 	RND_IMM_HAS_WORLD_MATRIX = 4
 };
-
 struct TRndImmBank
 {
 	unsigned int m_allocatedSpace;
@@ -98,15 +98,15 @@ struct TRndImmHandleCoordinator
 // GLOBAL: SHH 0x11dfd6c0
 TRndImmBankPool TRndImmStream::s_bankPool[IMMBANKTYPE_MAX][RND_IMM_NUM_BUFFER_SETS];
 // GLOBAL: SHH 0x11dfd9e4
-bool TRndImmStream::s_bDiscardDynamicBuffer[RND_IMM_NUM_BUFFER_SETS];
+bool TRndImmStream::s_bDiscardDynamicBuffer[RND_IMM_NUM_BUFFER_SETS] = { 0 };
 
 
 static unsigned int s_bankBufferIndex[RND_IMM_NUM_BUFFER_SETS];
 
 enum { RND_IMM_NUM_VTX_FORMATS = 7, IMMBUFFER_ONESHOT = 0, IMMBUFFER_STATIC = 1, IMMBUFFER_REUSABLE = 2, IMMBUFFER_EDITABLE = 4 };
-// GLOBAL: SHH 0x11dfda38
-TRndImmVtxFormat TRndImmGeometry::s_vtxFormats[RND_IMM_NUM_VTX_FORMATS];
-unsigned char TRndImmGeometry::s_vtxFmtLookup[8]; TMatrix4 TRndImmGeometry::s_coordSysMtx[3]; TRndImmPrim TRndImmGeometry::s_primTranslate[6];
+
+
+TRndImmPrim TRndImmGeometry::s_primTranslate[6] = { 0 }; unsigned char TRndImmGeometry::s_vtxFmtLookup[8] = { 0 };
 #define Int(value) static_cast<int>(value)
 
 enum { RND_IMM_CONSTRUCTED = 0x10 };
@@ -1434,7 +1434,7 @@ inline TRndImm::TRndImmHelperData::TRndImmHelperData() // FUNCTION: SHH 0x110495
 {
 }
 
-TRndImm::TRndImmHelperData TRndImm::s_helperData[RND_IMM_NUM_BUFFER_SETS];
+
 
 
 // Out-of-line instances owned by this object.
@@ -1458,3 +1458,6 @@ inline TRndImmHandleCoordinator::TRndImmHandleCoordinator() // FUNCTION: SHH 0x1
 	m_ppMaterialBatch = &m_pMaterialBatch;
 }
 TRndImmHandleCoordinator TRndImmGeometry::s_handleCoordinator[RND_IMM_NUM_BUFFER_SETS];
+TMatrix4 TRndImmGeometry::s_coordSysMtx[3]; // GLOBAL: SHH 0x11dfdd70
+TRndImmVtxFormat TRndImmGeometry::s_vtxFormats[RND_IMM_NUM_VTX_FORMATS]; // GLOBAL: SHH 0x11dfda38
+TRndImm::TRndImmHelperData TRndImm::s_helperData[RND_IMM_NUM_BUFFER_SETS];

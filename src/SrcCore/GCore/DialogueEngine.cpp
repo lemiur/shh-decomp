@@ -1,4 +1,8 @@
 // include: c:\slayer\pc
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 #include <slayer\stdglobal\StdGlobalResource.h>
 #include "DialogueEngine.h"
 #include "DialogueInput.h"
@@ -6,7 +10,7 @@
 #include "StdSequenceOptimizers.hpp"
 #include "StdDynArray.hpp"
 #include "IAnimatedMesh.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #undef GetObject
 #include "GO.h"
 #include "ICameraControl.h"
@@ -17,7 +21,7 @@ struct TTagList { unsigned int compare; TArray<ICharacter*> dCharacter; };
 // include: c:\slayer\PC\Slayer
 #include "SequenceUsageTracker.h"
 #include "TMeshInfo.h"
-#include <standard/StdPack.h>
+#include <standard\StdPack.h>
 #include "IStreamedCinematicManager.h"
 #include "ICharacter.h"
 #include "InstanceManager.h"
@@ -30,7 +34,7 @@ TFeedbackEngine g_feedbackEngine;
 #include "TGameFacialAnimation.h"
 #include "ICutscene.h"
 #include "GameCharState.h"
-#include "../../Slayer/Standard/StdThreading.h"
+#include "StdThreading.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "ILevelProperties.h"
 #include "ICinematicsManager.h"
@@ -44,7 +48,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "IDialogCondition.h"
 #include "CameraTools.h"
 #include "gameexec.h"
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "AI.h"
 #include "AIWorkingMemory.h"
 #include "AITools.h"
@@ -52,10 +56,6 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "IPickup.h"
 #include "TargetFinder.h"
 #include "TGCoreInterface.h"
-
-
-
-
 
 
 

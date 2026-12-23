@@ -3,7 +3,7 @@
 #include "AIBrain.h"
 #include "AIDebug.h"
 #include "AITools.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "StdDynArray.hpp"
 #include "StdAssert.h"
 #include "StdString.h"

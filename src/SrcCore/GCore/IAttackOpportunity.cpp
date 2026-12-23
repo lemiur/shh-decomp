@@ -1,7 +1,8 @@
+#include "XMLHeader.h"
 #include "IAttackOpportunity.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "IAIHintRegion.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AIGoalAttackOpportunity.h"
 #include "AITools.h"
@@ -9,7 +10,7 @@
 #include "GObjects/TInstRenderData.h"
 #include "StdMathBound.h"
 #include "StdMathTrig.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 static const char* s_szUsageFlagNames[] =
 {
 	"Requires LOS To Attacker",
@@ -18,7 +19,6 @@ static const char* s_szUsageFlagNames[] =
 	"Requires FOV To Attacker",
 	NULL
 };
-
 static const char* s_szUsageFlagHelp[] =
 {
 	"If Set, there must be line of sight from the IAttackOpportunity (or Object, if assigned) to the Attacker to be valid.",

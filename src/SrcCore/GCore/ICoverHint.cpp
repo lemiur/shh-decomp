@@ -1,22 +1,22 @@
 #include "ICoverHint.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "StdMathBound.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIWorldState.h"
 #include "AIEnumStrings.h"
 #include "AIHintDefines.h"
 #include "AIBrain.h"
 #include "GObjects/TInstRenderData.h"
 #include "GObjects/GO.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include <float.h>
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "AIWorkingMemory.h"
 #include "AITools.h"
 #include "AITarget.h"
 #include "StdTimer.h"
-
+#include "VariableOperationNames.h"
 
 
 

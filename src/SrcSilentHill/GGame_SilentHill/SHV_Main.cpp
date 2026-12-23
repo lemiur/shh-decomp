@@ -1,10 +1,11 @@
+#include "RenderAPI.h"
 #include "SHV_Main.h"
 #include "SHV_IPersistentData.h"
 #include "GO.h"
 #include "../../SrcCore/GCore/GObjects/GPhysicsInterface.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include "input.h"
 #include <dinput.h>
 #include "IMapTrigger.h"
 #include "../../SrcCore/GCore/AITestBed.h"
@@ -15,8 +16,7 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-
-
+#include "SHV_CharClassNames.h"
 
 
 
@@ -42,7 +42,7 @@ EGameMode TManager_SilentHill::m_gameMode = GAMEMODE_Game;
 // GLOBAL: SHH 0x11debd40
 TManager_SilentHill* TManager_SilentHill::m_pInstance;
 // GLOBAL: SHH 0x11debd44
-bool TManager_SilentHill::s_bIsCinematicLevel;
+bool TManager_SilentHill::s_bIsCinematicLevel = false;
 TManager_SilentHill::TManager_SilentHill() : TManager_Base(0) // FUNCTION: SHH 0x10dd90b0
 {
 	m_pInstance = this;

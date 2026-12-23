@@ -1,3 +1,7 @@
+#include "RenderAPI.h"
+#include "CameraPriorityNames.h"
+#include "SHV_CharClassNames.h"
+#include "CameraDebugModes.h"
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComCombatFixed.h"
 #include "StdDynArray.hpp"
@@ -13,18 +17,14 @@
 #include "ICharacter.h"
 #include "../../SrcCore/GCore/TGCoreInterface.h"
 #include "CameraTools.h"
-#include "StdMathTrig.h"
 #include "SHV_ICharacterSilentHill.h"
 #include "TMeshInfo.h"
 #include "TargetFinder.h"
 #include "GCharGrappling.h"
-#include "StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 #include "CharScriptImplement.h"
 #include "StdColor.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
-
-
 
 
 

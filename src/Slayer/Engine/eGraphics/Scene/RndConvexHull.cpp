@@ -1,11 +1,11 @@
-#include "RndConvexHull.h"
+#include "RenderAPI.h"
+#include "scene/RndConvexHull.h"
 #include "../../../Standard/StdMathPlane.h"
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../../Standard/StdArchive.h"
 #include <math.h>
 #include "RndPortal.h"
-#include "../system/RndMemory.h"
-
+#include "System/RndMemory.h"
 // Name inferred from the bounding-sphere dispatch.
 enum { HULL_IS_SPHERE = 0x4 };
 

@@ -1,22 +1,22 @@
-#include "RndScene.h"
-#include "RndCamera.hpp"
+#include "RenderAPI.h"
+#include "Scene/RndCamera.hpp"
 #include "RndAgent.h"
-#include "../Geometry/RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "RndPortalAgent.h"
 #include "RndWorldAgent.h"
 #include "RndSimpleWorldAgent.h"
 #include "RndUIAgent.h"
 #include "RndSector.h"
-#include "../Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 #include "../Geometry/RndMesh.h"
-#include "../system/RndDisplayManager.h"
+#include "System/RndDisplayManager.h"
 #include "../system/RndDeviceManager.h"
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 #include "../../../Standard/StdMem_Track.h"
-TRndSceneLink* TRndSceneLinkManager::s_pLink; // GLOBAL: SHH 0x11e0ced0
-TRndSceneLink** TRndSceneLinkManager::s_ppLink; // GLOBAL: SHH 0x11e0ced4
-TRndSceneLink** TRndSceneLinkManager::s_ppNextLink; // GLOBAL: SHH 0x11e0ced8
-unsigned short TRndScene::m_numActiveLists; // GLOBAL: SHH 0x11e0ceec
+TRndSceneLink* TRndSceneLinkManager::s_pLink = 0; // GLOBAL: SHH 0x11e0ced0
+TRndSceneLink** TRndSceneLinkManager::s_ppLink = 0; // GLOBAL: SHH 0x11e0ced4
+TRndSceneLink** TRndSceneLinkManager::s_ppNextLink = 0; // GLOBAL: SHH 0x11e0ced8
+TRndLink* TRndLinkManager::s_pLink = 0; TRndLink** TRndLinkManager::s_ppLink = 0; TRndLink** TRndLinkManager::s_ppNextLink = 0;
 TRndScene::TRndAgentInput TRndScene::m_agentInput[RND_SCENE_MAX_LISTS]; // GLOBAL: SHH 0x11e0cef0
 short TRndScene::m_debug3DList = -1; // GLOBAL: SHH 0x11900f6c
 short TRndScene::m_debug2DList = -1; // GLOBAL: SHH 0x11900f70
@@ -26,7 +26,7 @@ TRndCameraCache::TRndCameraCache() // FUNCTION: SHH 0x110f3120
 	m_pNext = 0;
 	m_complete = false;
 }
-
+// path: Slayer\Engine\eGraphics\scene\RndScene.cpp
 TRndCameraCache::~TRndCameraCache() // FUNCTION: SHH 0x110f31d0
 {
 	m_pCamera = 0;
@@ -36,7 +36,7 @@ TRndCameraCache::~TRndCameraCache() // FUNCTION: SHH 0x110f31d0
 
 unsigned short TRndScene::m_defaultWorldId = 0xFFFF; unsigned short TRndScene::m_defaultUI2DId = 0xFFFF; unsigned short TRndScene::m_defaultUI3DId = 0xFFFF;
 unsigned short TRndScene::m_defaultUI2DPost3DId = 0xFFFF; unsigned short TRndScene::m_defaultScreenFXID = 0xFFFF; unsigned short TRndScene::m_loadingScreenId = 0xFFFF;
-TRndLink* TRndLinkManager::s_pLink; TRndLink** TRndLinkManager::s_ppLink; TRndLink** TRndLinkManager::s_ppNextLink;
+static unsigned int s_numSynchronizeElements = 0; unsigned short TRndScene::m_numActiveLists = 0; // GLOBAL: SHH 0x11e0ceec
 
 TRndScene::TRndAgentInput::TRndAgentInput() // FUNCTION: SHH 0x110f3280
 {

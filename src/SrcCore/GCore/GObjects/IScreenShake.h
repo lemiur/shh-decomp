@@ -1,6 +1,6 @@
 #ifndef ISCREENSHAKE_H
 #define ISCREENSHAKE_H
-
+#include "VariableOperationNames.h"
 #include "IEntity.h"
 #include "../GSound.h"
 #include "StdMathPerlinNoise.h"

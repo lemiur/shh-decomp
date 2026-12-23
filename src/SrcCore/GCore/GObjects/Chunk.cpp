@@ -1,20 +1,20 @@
+#include "RenderAPI.h"
 #include "ChunkSystem.h"
 #include "IFXHandleManager.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "GPhysicsData.h"
 #include "StdMathMatrix.h"
 #include "StdDynArray.hpp"
 #include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 // flags: /D RND_EXTERNAL
-
-
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 
 

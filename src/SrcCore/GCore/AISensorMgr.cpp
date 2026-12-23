@@ -31,7 +31,7 @@ struct TAISensorBase;
 #include "TGCoreInterface.h"
 #include "AISensorBase.h"
 #include "AIStimulusMgr.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AIMgr.h"
 TAISensorMgr::TAISensorMgr() // FUNCTION: SHH 0x1060a8e0

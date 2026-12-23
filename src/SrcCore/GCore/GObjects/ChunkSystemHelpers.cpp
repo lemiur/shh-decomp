@@ -2,9 +2,9 @@
 #include "Chunk.h"
 #include "ICharacter.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "StdMathMatrix.h"
-
+#include "VariableOperationNames.h"
 
 
 

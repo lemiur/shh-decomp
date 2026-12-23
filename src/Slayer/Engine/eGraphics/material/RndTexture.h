@@ -3,7 +3,7 @@
 #define RNDTEXTURE_H
 
 #define ST_IMAGE_NAME_LEN 32
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../platform_specific/dx9/RndTexture_DX9.h"
 
 enum TRndPixelFormat;

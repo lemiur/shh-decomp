@@ -1,3 +1,7 @@
+#include "CameraPriorityNames.h"
+#include "SHV_CharClassNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
 #include <Slayer\standard\TXMLPropertyFormatter.h>
 #include "SHV_CamComAim.h"
 #include "StdDynArray.hpp"
@@ -14,10 +18,6 @@
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include <limits.h>
 // include: c:\slayer\PC
-
-
-
-
 
 
 

@@ -3,7 +3,7 @@
 #include "StdColor.h"
 #include "StdArchive.h"
 #include "Standard.h"
-
+#include <exception>
 // GLOBAL: SHH 0x118f41c4
 const TRGBA g_colorRed(1.0f, 1.0f, 0.0f, 0.0f);
 // GLOBAL: SHH 0x118f41d4

@@ -1,7 +1,7 @@
 #include "WpnComAmmoPool.h"
 #include "TXMLPropertyFormatter.hpp"
 #include "GObjects/ICharacterCapsules.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "GObjects/GO.h"
 #include "GObjects/GOTypes.h"
 #include "GObjects/CharacterInventory.h"

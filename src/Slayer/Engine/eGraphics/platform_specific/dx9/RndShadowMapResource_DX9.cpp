@@ -1,12 +1,12 @@
-#include "../../system/RndShadowMapResource.h"
+#include "RenderAPI.h"
+#include "System/RndShadowMapResource.h"
 #include "../../material/RndTexture.h"
 #include "../../material/RndDynamicTexture.h"
-#include "../../Scene/RndLight.h"
-#include "../../system/RndMemory.h"
+#include "Scene/rndLight.h"
+#include "System/RndMemory.h"
 #include "StdMathVector.h"
 #include "StdMemory.h"
 #include "StdMem_Track.h"
-
 struct TRndSunAtlasSegment
 {
 	TVector4 m_segment;
@@ -241,7 +241,7 @@ void TRndShadowMap::CopyBuffer(TRndShadowMap* pBuffer, eRndSurfaceUsage destUsag
 inline TRndSplat::TRndSplat(float val) // FUNCTION: SHH 0x11173020
 {
 	m_pad = 0.0f;
-	if (val == 0.0)
+	if (!val)
 		m_filterScale = 1.0f;
 	else if (val < 5.0)
 		m_filterScale = 0.5f;

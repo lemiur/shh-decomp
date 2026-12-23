@@ -1,8 +1,11 @@
+#include "RenderAPI.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
 #include "CamComAnimatedCamera.h"
-
+#include "VariableOperationNames.h"
 // GLOBAL: SHH 0x11a989f0
 TCamComAnimatedCameraState TCamComAnimatedCamera::sm_sharedState;
-
 #include "ICameraControl.h"
 #include "ICharacter.h"
 #include "GameCharState.h"
@@ -10,11 +13,8 @@ TCamComAnimatedCameraState TCamComAnimatedCamera::sm_sharedState;
 #include "GO.h"
 #include "StdAssert.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "StdTimer.h"
-
-
-
 TCamComAnimatedCamera::TCamComAnimatedCamera() : m_bTickThisComponenet(false) // FUNCTION: SHH 0x1046ffd0
 {
 }

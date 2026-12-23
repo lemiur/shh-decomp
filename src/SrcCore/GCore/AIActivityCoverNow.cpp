@@ -9,8 +9,8 @@
 #include "AIMgr.h"
 #include "IAIHint.h"
 #include "StdTimer.h"
-#include "GObjects/ICharacter.h"
-
+#include "ICharacter.h"
+#include "VariableOperationNames.h"
 
 
 

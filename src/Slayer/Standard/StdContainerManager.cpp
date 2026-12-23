@@ -1,7 +1,7 @@
 #include "StdContainerManager.h"
 #include "StdCriticalSection.h"
 #include "StdMemory.h"
-
+#include <exception>
 // GLOBAL: SHH 0x11a00bf8
 TStdContainerManager* TStdContainerManager::s_pInstance;
 

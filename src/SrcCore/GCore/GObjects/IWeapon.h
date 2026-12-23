@@ -4,7 +4,7 @@
 #include "StdDynArray.hpp"
 #include "IPickup.h"
 #include "StdIDString.hpp"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "CameraTools.h"
 #include "StdRtti.h"
 

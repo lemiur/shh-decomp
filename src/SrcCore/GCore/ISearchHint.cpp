@@ -5,8 +5,8 @@
 #include "StdMem_Track.h"
 #include "AIBrain.h"
 #include "AITools.h"
-#include "GObjects/AI.h"
-
+#include "AI.h"
+#include "VariableOperationNames.h"
 
 
 

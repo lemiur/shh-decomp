@@ -1,13 +1,14 @@
+#include "RenderAPI.h"
 #include "RndReflectionAgent.h"
 // path: Slayer\Engine\eGraphics\scene\RndReflectionAgent.cpp
-#include "RndCamera.hpp"
-#include "RndScene.h"
+#include "Scene/RndCamera.hpp"
+#include "Scene/RndScene.h"
 #include "../../../Standard/StdSimple.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../material/RndTexture.h"
 #include "rndWorld.h"
-#include "../system/RndDisplayManager.h"
-#include "../system/RndCameraState.hpp"
+#include "System/RndDisplayManager.h"
+#include "System/RndCameraState.hpp"
 #include "../ViewportFX/RndVFXManager.h"
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
 #include "../../../Standard/StdMem_Track.h"
@@ -15,19 +16,18 @@
 enum { MAX_REFLECTION_TEXTURES = 4 };
 static bool gReflectionTextureProcessed[MAX_REFLECTION_TEXTURES]; // GLOBAL: SHH 0x11e56190
 // Array names inferred from the camera and render-target assignments.
-static TRndCamera* gReflectionCameras[MAX_REFLECTION_TEXTURES]; // GLOBAL: SHH 0x11e56194
-static TRndTexture* gReflectionTextures[MAX_REFLECTION_TEXTURES]; // GLOBAL: SHH 0x11e561a4
-static unsigned int gNumUsedReflectionTextures; // GLOBAL: SHH 0x11e561b8
-static unsigned int s_refCounter; // GLOBAL: SHH 0x11e561b4
-static TRndTexture* gReflectionDepthTarget; // GLOBAL: SHH 0x11e561bc
-static TRndTexture* gReflectionBlurTarget; // GLOBAL: SHH 0x11e561c0
-static TRndTexture** gReflectionMipTargets; // GLOBAL: SHH 0x11e561c4
+static TRndCamera* gReflectionTextureOwner[MAX_REFLECTION_TEXTURES]; // GLOBAL: SHH 0x11e56194
+static TRndTexture* gpReflectionTextures[MAX_REFLECTION_TEXTURES]; // GLOBAL: SHH 0x11e561a4
+static unsigned int s_refCounter = 0; // GLOBAL: SHH 0x11e561b4
+static unsigned int gNumUsedReflectionTextures = 0; // GLOBAL: SHH 0x11e561b8
+static TRndTexture* gReflectionDepthBuffer = 0; // GLOBAL: SHH 0x11e561bc
+static TRndTexture* gpScratchTexture = 0; // GLOBAL: SHH 0x11e561c0
+static TRndTexture** gpScratchTextureMIPS = 0; // GLOBAL: SHH 0x11e561c4
 static unsigned int gNumReflectionMipLevels = 4; // GLOBAL: SHH 0x11901004
-static TRndPShader* gpPShaderBlur; // GLOBAL: SHH 0x11e561c8
-static TRndPShader* gpPShaderCopy; // GLOBAL: SHH 0x11e561cc
-static const TVector2 s_poissonTaps[8] = { TVector2(0.0f, 0.0f), TVector2(0.527837f, -0.085868f), TVector2(-0.040088f, 0.536087f), TVector2(-0.670445f, -0.179949f), TVector2(-0.419418f, -0.616039f), TVector2(0.440453f, -0.639399f), TVector2(-0.757088f, 0.349334f), TVector2(0.574619f, 0.685879f) }; // GLOBAL: SHH 0x11e561d8
-#include "../../../Standard/PC/StdMathMatrix_pc.hpp"
-
+static TRndPShader* gpPShaderBlur = 0; // GLOBAL: SHH 0x11e561c8
+static TRndPShader* gpPShaderCopy = 0; static TRndRenderTargetGroup* s_pRenderTargetGroup = 0; // GLOBAL: SHH 0x11e561cc
+static const TVector2 g_Poisson[8] = { TVector2(0.0f, 0.0f), TVector2(0.527837f, -0.085868f), TVector2(-0.040088f, 0.536087f), TVector2(-0.670445f, -0.179949f), TVector2(-0.419418f, -0.616039f), TVector2(0.440453f, -0.639399f), TVector2(-0.757088f, 0.349334f), TVector2(0.574619f, 0.685879f) }; // GLOBAL: SHH 0x11e561d8
+#include "./PC/StdMathMatrix_pc.hpp"
 
 
 
@@ -83,30 +83,30 @@ void TRndReflectionAgent::PreAllocateTextures() // FUNCTION: SHH 0x11124c70
 	}
 	gNumReflectionMipLevels = maxAllowableMip + 1;
 
-	gReflectionDepthTarget = new TRndTexture;
-	gReflectionDepthTarget->Allocate("Reflection depth", (unsigned short)(width >> 1), (unsigned short)(height >> 1), 0,
+	gReflectionDepthBuffer = new TRndTexture;
+	gReflectionDepthBuffer->Allocate("Reflection depth", (unsigned short)(width >> 1), (unsigned short)(height >> 1), 0,
 		ST_TEXTUREDIMENSION_2D, RND_PIXELFORMAT_32BIT_D24S8, RND_TEXTUREUSAGE_DEPTHBUFFER | RND_TEXTUREUSAGE_TEXTURE, 1);
 
 	for (unsigned int i = 0; i < MAX_REFLECTION_TEXTURES; ++i)
 	{
-		gReflectionTextures[i] = new TRndTexture;
-		gReflectionTextures[i]->Allocate("Reflection texture", (unsigned short)(width >> 1), (unsigned short)(height >> 1), 0,
+		gpReflectionTextures[i] = new TRndTexture;
+		gpReflectionTextures[i]->Allocate("Reflection texture", (unsigned short)(width >> 1), (unsigned short)(height >> 1), 0,
 			ST_TEXTUREDIMENSION_2D, pixFormat, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, (unsigned short)gNumReflectionMipLevels);
 		gReflectionTextureProcessed[i] = true;
 	}
 
-	gReflectionBlurTarget = new TRndTexture;
-	gReflectionBlurTarget->Allocate("Scratch Reflection texture", (unsigned short)(width >> 1), (unsigned short)(height >> 1), 0,
+	gpScratchTexture = new TRndTexture;
+	gpScratchTexture->Allocate("Scratch Reflection texture", (unsigned short)(width >> 1), (unsigned short)(height >> 1), 0,
 		ST_TEXTUREDIMENSION_2D, pixFormat, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, 1);
-	gReflectionBlurTarget->BindDepth(gReflectionDepthTarget);
+	gpScratchTexture->BindDepth(gReflectionDepthBuffer);
 
-	gReflectionMipTargets = new TRndTexture*[gNumReflectionMipLevels];
+	gpScratchTextureMIPS = new TRndTexture*[gNumReflectionMipLevels];
 	for (unsigned int i = 0; i < gNumReflectionMipLevels; ++i)
 	{
-		gReflectionMipTargets[i] = new TRndTexture;
+		gpScratchTextureMIPS[i] = new TRndTexture;
 		unsigned int dimx = width / (2 << i);
 		unsigned int dimy = height / (2 << i);
-		gReflectionMipTargets[i]->Allocate("Scratch Reflection texture MIP", (unsigned short)dimx, (unsigned short)dimy, 0,
+		gpScratchTextureMIPS[i]->Allocate("Scratch Reflection texture MIP", (unsigned short)dimx, (unsigned short)dimy, 0,
 			ST_TEXTUREDIMENSION_2D, pixFormat, RND_TEXTUREUSAGE_TEXTURE | RND_TEXTUREUSAGE_RENDERTARGET, 1);
 	}
 }
@@ -183,20 +183,20 @@ TRndReflectionAgent::~TRndReflectionAgent() // FUNCTION: SHH 0x11125110
 	{
 		for (unsigned int i = 0; i < MAX_REFLECTION_TEXTURES; ++i)
 		{
-			delete gReflectionTextures[i];
-			gReflectionTextures[i] = 0;
+			delete gpReflectionTextures[i];
+			gpReflectionTextures[i] = 0;
 		}
-		delete gReflectionDepthTarget;
-		gReflectionDepthTarget = 0;
-		delete gReflectionBlurTarget;
-		gReflectionBlurTarget = 0;
+		delete gReflectionDepthBuffer;
+		gReflectionDepthBuffer = 0;
+		delete gpScratchTexture;
+		gpScratchTexture = 0;
 		for (unsigned int i = 0; i < gNumReflectionMipLevels; ++i)
 		{
-			delete gReflectionMipTargets[i];
-			gReflectionMipTargets[i] = 0;
+			delete gpScratchTextureMIPS[i];
+			gpScratchTextureMIPS[i] = 0;
 		}
-		delete[] gReflectionMipTargets;
-		gReflectionMipTargets = 0;
+		delete[] gpScratchTextureMIPS;
+		gpScratchTextureMIPS = 0;
 	}
 }
 
@@ -208,9 +208,9 @@ TRndTexture* GetReflectionTexture(TRndCamera* pCamera) // FUNCTION: SHH 0x111252
 {
 	if (gNumUsedReflectionTextures < MAX_REFLECTION_TEXTURES)
 	{
-		TRndTexture* pReflectionTexture = gReflectionTextures[gNumUsedReflectionTextures];
+		TRndTexture* pReflectionTexture = gpReflectionTextures[gNumUsedReflectionTextures];
 		gReflectionTextureProcessed[gNumUsedReflectionTextures] = false;
-		gReflectionCameras[gNumUsedReflectionTextures] = pCamera;
+		gReflectionTextureOwner[gNumUsedReflectionTextures] = pCamera;
 		++gNumUsedReflectionTextures;
 		return pReflectionTexture;
 	}
@@ -291,7 +291,7 @@ TRndCameraCache* TRndReflectionAgent::InsertReflectionCameras(TRndCameraCache* p
 
 			TRndTexture* pReflectionTexture = GetReflectionTexture(pReflectionCamera);
 			pReflectionPlane->m_pTexture = pReflectionTexture;
-			pReflectionCamera->SetRenderTarget(gReflectionBlurTarget);
+			pReflectionCamera->SetRenderTarget(gpScratchTexture);
 
 			{
 				TMatrix4 cameraMatrix(pCurrentCamera->GetMatrix());
@@ -688,7 +688,7 @@ void TRndReflectionAgent::Execute() // FUNCTION: SHH 0x11126520
 {
 	for (unsigned int i = 0; i < MAX_REFLECTION_TEXTURES; ++i)
 	{
-		if (!gReflectionTextureProcessed[i] && TRndCameraState::GetCurrent() == gReflectionCameras[i])
+		if (gReflectionTextureProcessed[i] == false && TRndCameraState::GetCurrent() == gReflectionTextureOwner[i])
 		{
 			TRndProfile::BeginGPUSample("Reflection Splat");
 			TRndCameraState::PushCurrent(0);
@@ -717,32 +717,32 @@ void TRndReflectionAgent::Execute() // FUNCTION: SHH 0x11126520
 				TVector4 poissonScaled[8];
 				for (unsigned int k = 0; k < 8; ++k)
 				{
-					poissonScaled[k].x = (2.0f / (float)gReflectionMipTargets[j]->m_width) * s_poissonTaps[k].x;
-					poissonScaled[k].y = (2.0f / (float)gReflectionMipTargets[j]->m_height) * s_poissonTaps[k].y;
+					poissonScaled[k].x = (2.0f / (float)gpScratchTextureMIPS[j]->m_width) * g_Poisson[k].x;
+					poissonScaled[k].y = (2.0f / (float)gpScratchTextureMIPS[j]->m_height) * g_Poisson[k].y;
 				}
 				TRndDriver::SetPixelShaderConstant(6, (const float*)poissonScaled, 0, 8, 1);
 
 				if (j == 0)
 				{
-					TRndDriver::SetTexture(0, gReflectionBlurTarget);
+					TRndDriver::SetTexture(0, gpScratchTexture);
 				}
 				else
-				{
-					TRndDriver::SetTexture(0, gReflectionMipTargets[j - 1]);
-				}
+					TRndDriver::SetTexture(0, gpScratchTextureMIPS[j - 1]);
 
-				gReflectionMipTargets[j]->SetDiscardFlag();
-				TRndCameraState::SetRenderTarget(gReflectionMipTargets[j], true);
+
+
+				gpScratchTextureMIPS[j]->SetDiscardFlag();
+				TRndCameraState::SetRenderTarget(gpScratchTextureMIPS[j], true);
 				TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 			}
 
 			TRndDriver::SetPixelShader(gpPShaderCopy);
 			for (unsigned int j = 0; j < gNumReflectionMipLevels; ++j)
 			{
-				TRndDriver::SetTexture(0, gReflectionMipTargets[j]);
+				TRndDriver::SetTexture(0, gpScratchTextureMIPS[j]);
 				TRndFrameBuffer renderTarget;
-				renderTarget.SetRenderTarget(0, gReflectionTextures[i], j, (eRndCubeFaceID)0, true);
-				gReflectionMipTargets[j]->SetDiscardFlag();
+				renderTarget.SetRenderTarget(0, gpReflectionTextures[i], j, (eRndCubeFaceID)0, true);
+				gpScratchTextureMIPS[j]->SetDiscardFlag();
 				TRndCameraState::SetRenderTarget(renderTarget, true);
 				TRndVFX::DrawQuad(0.0f, 0.0f, 1.0f, 1.0f);
 			}

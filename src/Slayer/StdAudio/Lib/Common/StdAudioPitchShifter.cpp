@@ -1,6 +1,6 @@
 
 #include "../../StdAudioEffect.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "StdAudioProperty.h"
 #include "../../StdAudioMath.h"
 #include "../../StdAudioEvent.h"

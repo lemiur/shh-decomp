@@ -4,7 +4,7 @@
 #include "SHV_ICharacterSilentHill.h"
 #include "SHV_TAlexFlashlight.h"
 #include "../../SrcCore/GCore/TUtilityMatrix.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndModel;
 struct IInvestigation;

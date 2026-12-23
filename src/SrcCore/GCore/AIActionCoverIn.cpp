@@ -1,7 +1,7 @@
 #include "AIActionCoverIn.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
-
+#include "VariableOperationNames.h"
 
 
 

@@ -4,7 +4,7 @@
 #include "IObject.h"
 #include "StdDynArray.hpp"
 #include "StdMem_Helper.h"
-
+#include <exception>
 TTargetSelector::TTargetSelector() : m_lastValidCondition(0), m_targetID(-1) // FUNCTION: SHH 0x106f20e0
 {
 	m_dConditions.Clear();

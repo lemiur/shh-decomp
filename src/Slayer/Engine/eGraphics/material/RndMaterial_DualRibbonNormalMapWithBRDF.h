@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_DUALRIBBONNORMALMAPWITHBRDF_H
 #define RNDMATERIAL_DUALRIBBONNORMALMAPWITHBRDF_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_DualRibbonNormalMapWithBRDF : public TRndMaterial

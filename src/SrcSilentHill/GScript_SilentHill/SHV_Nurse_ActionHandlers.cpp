@@ -1,6 +1,6 @@
 // SHV_Nurse_ActionHandlers.cpp
 #include "SHV_NurseCharacter.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
 
 void char_script_Nurse::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10a1ac50

@@ -2,7 +2,7 @@
 #define CHARSCRIPTIMPLEMENT_H
 
 #include "../../GScriptCore/Scripting.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdString.h"
 #include "StdIDString.hpp"
 #include "StdDynArray.hpp"

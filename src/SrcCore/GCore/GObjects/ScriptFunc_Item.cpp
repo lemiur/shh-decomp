@@ -1,4 +1,5 @@
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "RenderAPI.h"
+#include "ScriptCharacter.h"
 #include "ICharacter.h"
 #include "TWeaponManager.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
@@ -17,11 +18,10 @@
 #include "WpnComAmmo.h"
 #include "TargetHoming.h"
 #include "GameCharState.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "TargetProspect.h"
-#include "../../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-
+#include "./PC/StdMathMatrix_pc.hpp"
 
 
 

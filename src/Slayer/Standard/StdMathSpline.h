@@ -1,11 +1,11 @@
 #ifndef STDMATHSPLINE_H
 #define STDMATHSPLINE_H
-
+#include <exception>
 #include "StdDynArray.h"
 #include "StdDynArray.hpp"
 #include "StdMathQuat.h"
 #include "StdMathTrig.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 struct T_Keyframe;
 struct TPosSegment;

@@ -1,13 +1,13 @@
+#include "RenderAPI.h"
 #include "SHV_TBlurJitter.h"
 #include "IObject.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 #include "../../SrcCore/GCore/GObjects/IWeapon.h"
 #include "../../SrcCore/GCore/GObjects/WpnComHighlight.h"
 #include "StdMathTrig.h"
 #include <math.h>
 // flags: /D RND_EXTERNAL
-
 
 
 

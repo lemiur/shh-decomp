@@ -1,5 +1,9 @@
 // SHV_UIScript.cpp -- Silent Hill UI script interfaces
 // include: c:\slayer\PC\Slayer\StdOs
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 #include "SHV_UIScript.h"
 #include "SHV_SHELL_PopupMessage.h"
 #include "SHV_SHELL_LoadingScreen.h"
@@ -12,9 +16,8 @@
 #include "SHV_SHELL_Journal.h"
 #include "SHV_SHELL_OnScreenText.h"
 #include "../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
-#include "StdMem_Track.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include "input.h"
 #include "../../SrcCore/GCore/UIControllers.h"
 // Repeated single-line dispatch in the Xbox 360 line table. The macro name is inferred.
 #define CALL_UI_SCRIPT(Type, Tag, Call) \
@@ -22,7 +25,6 @@
 	{ \
 		pScript->Call; \
 	}
-
 #include "../../SrcCore/GCore/GObjects/CommandManager.h"
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
@@ -41,8 +43,6 @@
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "../../SrcCore/GCore/GObjects/ICinematicsManager.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
-
 
 
 

@@ -1,7 +1,7 @@
+#include "XMLHeader.h"
 #include "StdAudioClockPCWin32.h"
 #include <windows.h>
 #include "../../StdAudioFilter.h"
-
 
 
 

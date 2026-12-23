@@ -1,4 +1,12 @@
 // flags: /D RND_EXTERNAL
+#include "Slayer\standard\TXMLPropertyFormatter.h"
+#include "RenderAPI.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
+#include "AIDebugStateNames.h"
+#include "CharTickEventTypeNames.h"
 #include "StdDynArray.hpp"
 #include "GameExec.h"
 #include "ControllerCheatDisplay.h"
@@ -25,11 +33,11 @@
 #include "InteractiveConsoleDebugDisplay.h"
 #include "XMLDataLoader.hpp"
 #include "../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
+#include "Geometry/rndModel.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
 #include "../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
 #include "IUIManager.h"
-#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include "input.h"
 #include <dinput.h>
 #include "Manager_Base.h"
 #include "AI.h"
@@ -43,7 +51,7 @@
 #include <stdio.h>
 #include "../GScriptCore/ScriptBind.h"
 #include "GameMapManager.h"
-#include "GOPhysics.h"
+#include "SrcCore\GCore\GOPhysics.h"
 #include "TCine_EventsDef.h"
 #include "DialogueEngine.h"
 #include "../../Slayer/StdGlobal/StdMapSequencer.h"
@@ -62,8 +70,8 @@
 #include "../../Slayer/Engine/eGraphics/Components/rndWeatherMgr.h"
 #include "TGameFacialAnimation.h"
 #include "../../Slayer/StdGlobal/StdGlobalMovieSubtitles.h"
-#include "SrcCore/GHavokPhysics/HavokPhysicsManager.h"
-TGame* gGame; // GLOBAL: SHH 0x11a90b24
+#include "SrcCore\GHavokPhysics\HavokPhysicsManager.h"
+static int call = 0; TGame* gGame = 0; bool g_flagDebug = false; // GLOBAL: SHH 0x11a90b24
 #include "GameNetDebug.h"
 #include "GameUI.h"
 #include "NetworkManager.h"
@@ -75,10 +83,10 @@ extern "C" void Inst_Term();
 #include "GObjects/Footsteps.h"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 #include "../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
-bool (*TGame::EngineAbort)(const char*); // GLOBAL: SHH 0x11a90b30
+void (*TGame::EngineWarning)(TWarningCategory, const char*) = 0;
 #include "../../Slayer/Engine/eGraphics/particles/FXGroupInstance.h"
 #include "InstanceManagerLog.h"
-#include "GObjects/IFXHandleManager.h"
+#include "IFXHandleManager.h"
 #include "GObjects/IInteractiveMesh.h"
 #include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 #include "AIDatabase.h"
@@ -100,19 +108,11 @@ static inline TEInterface* IEngine()
 #include "SrcCore/GHavokPhysics/HavokDebugger.h"
 #include "StdFileDiscAccess.h"
 #include "StdGlobalShell.h"
-
+#include "../../Slayer/Engine/eShellManager/gameconstants.h"
+#include "../../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
+#include "CharLoadEventTypeNames.h"
 TProfileSystem profileInfo;
-void (*TGame::EngineWarning)(TWarningCategory, const char*);
-
-
-
-
-
-
-
-
-
-
+bool (*TGame::EngineAbort)(const char*) = 0; // GLOBAL: SHH 0x11a90b30
 
 
 
@@ -356,7 +356,7 @@ bool L_PositionOrientationUp(float* pPosition, float* pOrientation, float* pUp, 
 
 	return true;
 }
-
+struct TPositionOrientation { bool (*PositionOrientation)(float*, float*, int); bool (*PositionOrientationUp)(float*, float*, float*, int); }; TPositionOrientation L_PositionUpdate = { L_PositionOrientation, L_PositionOrientationUp }; // GLOBAL: SHH 0x118e36e0
 
 // L_HoldingControl
 bool L_HoldingControl() // FUNCTION: SHH 0x101bda50
@@ -2544,7 +2544,7 @@ void TGame::FrameUpdate_Sound(float elapsed) // FUNCTION: SHH 0x101c6f30
 
 #include "GObjects/IStreamedCinematicManager.h"
 #include "GObjects/ICharacterProfile.h"
-#include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint.h"
+#include "VisualHints/RndVisualHint.h"
 
 
 
@@ -5821,7 +5821,7 @@ bool TGame::InitDebug() // FUNCTION: SHH 0x101d0d40
 
 #include "StdDynArray.hpp"
 #include "IPoint.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "../GScriptCore/ScriptBind.h"
 #include "Manager_Base.h"
 #include "StdSequenceOptimizers.hpp"

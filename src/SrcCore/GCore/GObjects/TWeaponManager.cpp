@@ -10,7 +10,7 @@ TWeaponManager* TWeaponManager::m_instance;
 #include "StdMemory.h"
 #include "StdFileName.h"
 #include "StdIDString.hpp"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "XMLDataLoader.hpp"

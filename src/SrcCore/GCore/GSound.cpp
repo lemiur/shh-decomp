@@ -8,7 +8,7 @@
 #include "GObjects/GO.h"
 #include "GObjects/IObject.h"
 #include "StdMathTrig.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "StdDynArray.hpp"
 
 

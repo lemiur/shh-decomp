@@ -1,7 +1,7 @@
 #include "GenericTable.h"
 #include "StdDynArray.hpp"
 #include "StdString.h"
-
+#include <exception>
 
 
 

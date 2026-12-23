@@ -1,6 +1,6 @@
 #ifndef QUADTREESUBDIVISIONSTRATEGY_H
 #define QUADTREESUBDIVISIONSTRATEGY_H
-
+#include <exception>
 #include "StdDynArray.h"
 
 struct TContainerQuadTree;

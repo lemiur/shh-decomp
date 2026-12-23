@@ -1,6 +1,6 @@
+#include "RenderAPI.h"
 #include "RndAgent.h"
-#include "RndScene.h"
-#include "../Geometry/RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMem_Track.h"
 TRndAgent::TRndAgent() // FUNCTION: SHH 0x110dd680
@@ -15,7 +15,7 @@ TRndAgent::TRndAgent() // FUNCTION: SHH 0x110dd680
 	m_eyeCameraFlags.SetBits(0);
 	m_reflectionCameraFlags.SetBits(0);
 }
-
+// path: Slayer\Engine\eGraphics\scene\RndAgent.cpp
 
 
 

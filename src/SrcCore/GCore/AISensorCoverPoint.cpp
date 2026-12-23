@@ -1,9 +1,9 @@
+#include "XMLHeader.h"
 #include "AISensorCoverPoint.h"
 #include "AIWorldState.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "IAIHint.h"
 #include "AIAttributes.h"
-
 
 
 

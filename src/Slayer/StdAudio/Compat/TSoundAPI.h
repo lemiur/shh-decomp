@@ -2,7 +2,7 @@
 #define TSOUNDAPI_H
 
 #include "../../Standard/StdDynArray.h"
-#include "../../Standard/StdHash.h"
+#include "StdHash.h"
 
 struct TArchive;
 struct TArchiveReadFile;

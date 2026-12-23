@@ -1,7 +1,7 @@
 #ifndef HAVOKIKLOOKAT_H
 #define HAVOKIKLOOKAT_H
 
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../Slayer/Standard/StdMathVector.h"
 
 namespace HavokAnimationAPI

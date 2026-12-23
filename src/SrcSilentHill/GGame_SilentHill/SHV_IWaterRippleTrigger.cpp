@@ -1,15 +1,16 @@
+#include "TInstRenderData.h"
+#include "RenderAPI.h"
 #include <standard\TPropertySystem.h>
 // include: c:\slayer\PC\Slayer
 #include "SHV_IWaterRippleTrigger.h"
 #include "TProperty.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "InstanceManager.h"
-#include "../../SrcCore/GCore/GObjects/IFXHandleManager.h"
-#include "StdMemory.h"
+#include "IFXHandleManager.h"
 #include "../../Slayer/Engine/eGraphics/material/RndTextureProcedureList.h"
-#include "../../Slayer/Engine/eGraphics/material/RndTextureProcedureManager.h"
+#include "Material/RndTextureProcedureManager.h"
 #include "../../Slayer/Engine/eGraphics/material/RndTextureProcedure_DynamicWater.h"
 #include <math.h>
 #include "../../SrcCore/GHavokPhysics/HavokCollisionSystem.h"
@@ -19,19 +20,18 @@
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "GO.h"
 #include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
-#include "TInstRenderData.h"
 #include "IMesh.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../Slayer/Engine/eGraphics/Scene/rndWorld.h"
 #include "../../Slayer/Engine/eGraphics/Scene/RndSector.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
-#include "../../SrcCore/GCore/GOPhysics.h"
 #include "../../SrcCore/GHavokPhysics/HavokShapes.h"
 #include "../../Slayer/Engine/eGraphics/material/RndTextureProcedure_TextureHint.h"
 #include "../../Slayer/Engine/eGraphics/material/RndMaterial_DynamicWater.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
+#include "SHV_CharClassNames.h"
+#include "VariableOperationNames.h"
 struct TRTTI;INSTANCE_IMPLEMENT(IWaterRippleTrigger, ITrigger) // FUNCTION: SHH 0x10e3bbb0 // FUNCTION: SHH 0x10e3bbc0 // FUNCTION: SHH 0x10e3bbd0 // FUNCTION: SHH 0x10e3bbe0 // FUNCTION: SHH 0x10e3bbf0
 INSTANCE_IMPLEMENT(IWaterRipplePoint, IPoint) // FUNCTION: SHH 0x10e3bc30 // FUNCTION: SHH 0x10e3bc40 // FUNCTION: SHH 0x10e3bc50 // FUNCTION: SHH 0x10e3bc60 // FUNCTION: SHH 0x10e3bc70
 

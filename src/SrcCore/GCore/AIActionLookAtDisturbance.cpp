@@ -1,5 +1,5 @@
 #include "AIActionLookAtDisturbance.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"
 #include "AIStateBase.h"

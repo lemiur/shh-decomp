@@ -2,7 +2,7 @@
 #define RNDTEXTUREOPERATOR_RENDERPROJECTIONTOUV_H
 #include "../../../Standard/StdAssert.h"
 #include "RndTextureOperator.h"
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 #include "../../../Standard/StdMathHomogeneousMatrix.h"
 template<class T> struct TArray;
@@ -30,7 +30,7 @@ struct TRndTextureOperator_OverrideModelRenderToTexture : public TRndTextureOper
 	int m_MappingChannel;
 	TRndColor m_TintColor;
 private:
-	static const int NumberOfPossibleMappingChannels;
+	static const int NumberOfPossibleMappingChannels = 3;
 	static TRndVShader* m_VertexShaderUnskinned[3];
 	static TRndVShader* m_VertexShaderSkinned[3];
 	static TRndPShader* m_PixelShader;

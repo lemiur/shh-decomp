@@ -1,23 +1,23 @@
 // include: c:\slayer\PC
+#include "RenderAPI.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "IAnimatedMesh.h"
 #include "InstanceManager.h"
 #include "../../GMesh/GMAnimMesh.h"
 #include "TProperty.h"
-#include "StdRTTI.h"
-#include "StdMathBound.h"
+#include "StdRtti.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "GPhysicsInterface.h"
 #include "../THavokRagdollManager.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "GO.h"
 #include "GWatchState.h"
 #include "IMessenger.h"
 #include "IPickup.h"
 #include "ICharacter.h"
 #include "../../../Slayer/Standard/StdTime.h"
-
+#include "VariableOperationNames.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 INSTANCE_IMPLEMENT(IAnimatedMesh, IMesh) // FUNCTION: SHH 0x1034b550 // FUNCTION: SHH 0x1034b560 // FUNCTION: SHH 0x1034b570 // FUNCTION: SHH 0x1034b580 // FUNCTION: SHH 0x1034b590
 

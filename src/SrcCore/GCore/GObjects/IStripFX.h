@@ -2,7 +2,7 @@
 #define ISTRIPFX_H
 
 #include "IEntity.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Slayer/Standard/StdMathMatrix.h"
 
 struct TGTickParams;

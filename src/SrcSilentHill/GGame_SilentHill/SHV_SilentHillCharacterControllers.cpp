@@ -1,7 +1,7 @@
 #include "SHV_IType.h"
 #include "SHV_IAlex.h"
 #include "SHV_ISepulcher.h"
-#include "../../SrcCore/GCore/GObjects/AI.h"
+#include "AI.h"
 #include "../../SrcCore/GCore/AIAttributes.h"
 
 // The macro names are not recorded. Each DefineControllers body opens with the character's attribute set,

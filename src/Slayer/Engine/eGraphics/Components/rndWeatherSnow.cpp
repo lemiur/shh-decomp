@@ -1,27 +1,27 @@
-
+#include "RenderAPI.h"
 #include "rndWeatherSnow.h"
 #include "../VisualHints/RndVisualHint_RainSplash.h"
 #include "rndWeatherMgr.h"
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include <math.h>
 #pragma intrinsic(exp)
 #include "../material/RndMaterial_Particle.h"
-#include "../Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../Standard/StdMem_Track.h"
 
 // GLOBAL: SHH 0x11ea0e28
 signed char TSnowParticleSystem::s_perlinTable[64][64][2];
-// GLOBAL: SHH 0x11ea2e2c
-TSnowParticleSystem* g_pSnowParticleSystem;
 // GLOBAL: SHH 0x11ea2e28
-TMatrix4* TSnowParticle::s_particleGrid;
+TMatrix4* TSnowParticle::s_particleGrid = 0;
+// GLOBAL: SHH 0x11ea2e2c
+TSnowParticleSystem* g_pSnowParticleSystem = 0;
 // GLOBAL: SHH 0x11ea2e30
 TVectorP TSnowParticle::s_lastGridPos;
 
 #pragma intrinsic(sin, cos)
 
-#include "../Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "../VisualHints/RndVisualHint_Texture.h"
 
 

@@ -1,16 +1,16 @@
 #include "../../StdAudioCue.h"
 #include "../../StdAudioEvent.h"
-#include "../../StdAudioContext.h"
+#include "StdAudioContext.h"
 #include <TXMLPropertyFormatter.hpp>
 #include "StdAudioDebug.h"
 #include "StdAudioLockAuto.h"
 #include "../../../Standard/StdMemory.h"
 #include "../../StdAudioFilter.h"
-namespace
-{
-// Inferred name for the time returned when no child is playing.
-const double s_UnknownTime = -1.0;
-}
+
+
+
+
+
 
 
 
@@ -58,7 +58,7 @@ void StdAudio::StdAudioTimeline::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 double StdAudio::StdAudioTimeline::GetOffset() // FUNCTION: SHH 0x10c629e0
 {
 	if (!m_pFavoriteChild)
-		return s_UnknownTime;
+		return SA_TIME_UNKNOWN;
 
 	return m_pFavoriteChild->GetOffset();
 }
@@ -66,7 +66,7 @@ double StdAudio::StdAudioTimeline::GetOffset() // FUNCTION: SHH 0x10c629e0
 double StdAudio::StdAudioTimeline::GetLength() // FUNCTION: SHH 0x10c62a20
 {
 	if (!m_pFavoriteChild)
-		return s_UnknownTime;
+		return SA_TIME_UNKNOWN;
 
 	return m_pFavoriteChild->GetLength();
 }

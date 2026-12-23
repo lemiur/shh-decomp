@@ -1,7 +1,7 @@
 // StdMathHomogeneousMatrix.cpp -- homogeneous transformations and matrix inversion.
 
 #include "StdMathHomogeneousMatrix.h"
-
+#include <exception>
 // GLOBAL: SHH 0x119f34d0
 const TMatrix4x4 TMatrix4x4::IDENTITY(true);
 

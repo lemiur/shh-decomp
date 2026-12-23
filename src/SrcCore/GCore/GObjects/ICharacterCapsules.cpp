@@ -1,19 +1,20 @@
+#include "XMLHeader.h"
 #include "ICharacterCapsules.h"
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
 #include "StdMemory.h"
 #include "StdTime.h"
 #include "../../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "StdTimer.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "ICharacter.h"
 #include "GameCharState.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../GHavokPhysics/HavokCollisionTests.h"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "ILevelProperties.h"
@@ -22,12 +23,11 @@
 #include "../../GHavokPhysics/HavokShapes.h"
 #include "../../GHavokPhysics/HavokRigidBodyApi.h"
 // include: c:\slayer\PC
-
 #include "CharScriptImplement.h"
 #include "TargetFinder.h"
 #include "AttackTable.h"
 #include "GAttackCollision.h"
-
+#include "AIDebugStateNames.h"
 
 
 

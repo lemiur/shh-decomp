@@ -5,7 +5,7 @@
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "../IAudioBound.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "ILevelProperties.h"
 #include "TInstRenderData.h"
 

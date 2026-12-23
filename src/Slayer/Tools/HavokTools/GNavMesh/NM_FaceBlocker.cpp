@@ -1,7 +1,7 @@
 // NM_FaceBlocker.cpp -- object IDs and per-face blocker lists.
 #include "nm_faceblocker.h"
 #include "StdDynArray.hpp"
-
+#include <exception>
 namespace { const unsigned int InvalidBlocker = -1; const unsigned short InvalidIndex = 0xffff; }
 unsigned int TNMBlockerObjectMgr::RegisterBlocker(IObject* pObj) // FUNCTION: SHH 0x10072820
 {

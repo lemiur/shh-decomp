@@ -1,5 +1,5 @@
 #include "AIActionIdle.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 
 
 

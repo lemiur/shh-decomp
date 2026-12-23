@@ -1,7 +1,7 @@
 #ifndef RNDMODEL_HPP
 #define RNDMODEL_HPP
 
-#include "rndModel.h"
+#include "Geometry/rndModel.h"
 #include "StdAssert.h"
 
 

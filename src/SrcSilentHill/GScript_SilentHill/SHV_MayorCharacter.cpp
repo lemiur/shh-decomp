@@ -1,6 +1,6 @@
 // SHV_MayorCharacter.cpp -- Mayor character script
 #include "SHV_MayorCharacter.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 static scripting::TScriptCharacterDefImpl<char_script_Mayor> tmp_cs_Mayor_("Mayor");
 
 bool char_script_Mayor::m_unDeadStripped;

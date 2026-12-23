@@ -1,4 +1,8 @@
 // include: c:\slayer\pc\srccore\gcore
+// include: c:\slayer\PC
+#include "Slayer\standard\StdMap.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_AISensorLights.h"
 #include "AI.h"
 #include "AIAttributes.h"
@@ -13,10 +17,6 @@
 #include "SHV_IAlex.h"
 #include "StdDynArray.hpp"
 #include "StdMathPlane.h"
-
-
-
-
 
 
 

@@ -1,6 +1,6 @@
 // flags: /O2 /Ob2
-#include "StdBitArray.h"
 #include "StdAssert.h"
+#include <exception>
 unsigned int GetBits(const unsigned char* pBits, int bitOffs, int bitLength) // FUNCTION: SHH 0x10c9b300
 {
 

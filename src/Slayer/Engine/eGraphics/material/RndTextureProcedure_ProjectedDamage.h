@@ -3,7 +3,7 @@
 #include "../../../Standard/StdColor.h"
 #include "RndTextureProcedure.h"
 #include "RndTextureOperator_RenderProjectionToUV.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Standard/StdSimple.h"
 struct TRndModel;
 

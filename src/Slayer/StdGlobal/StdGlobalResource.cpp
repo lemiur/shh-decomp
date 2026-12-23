@@ -1,9 +1,10 @@
+#include "XMLHeader.h"
 #include "StdGlobalResource.h"
 #include "StdGlobalStream.h"
 #include "EGInterface.h"
 #include "../Standard/StdTimer.h"
 #include "../Standard/StdMem_util.h"
-#include "../Engine/eGraphics/material/RndSTImageBase.h"
+#include "Material/RndSTImageBase.h"
 #include "StdGlobalParams.h"
 #include "StdDynArray.hpp"
 #include "../Standard/StdTextReader.h"
@@ -12,34 +13,33 @@
 #include "../StdOS/StdThreading.h"
 #include "StdSlayEdStreamingCache.h"
 bool TResourceManager::s_bUseResourceManager = true;
-unsigned int TResourceManager::s_streamingThread;
-TSynchronizationEvent* TResourceManager::s_pIOSyncEvent;
-bool TResourceManager::m_callbackSystemInitialized;
+static unsigned char* s_pAlignedReadBuffer;
+TResourceManager::TAssetStatCallback TResourceManager::m_callbackStat[RESOURCETYPE_COUNT];
+TResourceManager::TInitCallback TResourceManager::m_callbackInit[RESOURCETYPE_COUNT];
 bool TResourceManager::m_assetIsStandardText[RESOURCETYPE_COUNT];
 bool TResourceManager::m_assetIsRawData[RESOURCETYPE_COUNT];
+TResourceManager::TUnloadCallback TResourceManager::m_callbackUnload[RESOURCETYPE_COUNT];
 bool TResourceManager::m_assetRequiresEndianSwap[RESOURCETYPE_COUNT];
-bool TResourceManager::m_callbackIsInitialized[RESOURCETYPE_COUNT];
 bool TResourceManager::m_callbackCanBeImmediateApplied[RESOURCETYPE_COUNT];
 TResourceManager::TLoadCallback TResourceManager::m_callbackLoad[RESOURCETYPE_COUNT];
-TResourceManager::TInitCallback TResourceManager::m_callbackInit[RESOURCETYPE_COUNT];
-TResourceManager::TUnloadCallback TResourceManager::m_callbackUnload[RESOURCETYPE_COUNT];
-TResourceManager::TAssetStatCallback TResourceManager::m_callbackStat[RESOURCETYPE_COUNT];
-TResourceManager::TDependencyCallback TResourceManager::m_callbackDep[RESOURCETYPE_COUNT];
+bool TResourceManager::m_callbackIsInitialized[RESOURCETYPE_COUNT];
 TResourceManager::TMapUnloadCallback TResourceManager::m_callbackMapUnload[RESOURCETYPE_COUNT];
+TResourceManager* s_pResMgr = 0;
+TResourceManager::TDependencyCallback TResourceManager::m_callbackDep[RESOURCETYPE_COUNT];
+unsigned __int64 s_clocksStart = 0;
 enum { RESOURCEFLAG_PLATFORM_XENON = 4, RESOURCEFLAG_PLATFORM_PS3 = 8, RESOURCEFLAG_PLATFORM_ALL = 0xe, RESOURCEFLAG_FORCE_LOOSE = 0x2000 };
-bool s_bUnloadingMap;
-static unsigned int s_numGlobalResources;
+bool TResourceManager::m_callbackSystemInitialized = false;
+bool s_bUnloadingMap = false;
 static float s_gameTitleMemoryBudget[MEMORYGROUP_MAX] = { 175.0f, 50.0f, 25.0f, 10.0f, 5.0f, 10.0f, 10.0f, 15.0f, 100.0f, 0.0f, 0.0f };
-static unsigned char* s_pAlignedReadBuffer;
-TResource_Base* s_pLastResToLoad;
-static int s_globalPakLoadDepth;
-static int s_levelPakLoadDepth;
+TSynchronizationEvent* TResourceManager::s_pIOSyncEvent = 0;
+unsigned int TResourceManager::s_streamingThread = 0;
+static unsigned int s_iLevelResIndexBegin = 0;
+TResource_Base* s_pLastResToLoad = 0;
 #include "../Standard/StdFileHandle.h"
 bool g_isThisProgramExemptFromPrecaching = true;
-unsigned __int64 s_clocksStart;
+
 inline bool TFileName::IsValidPath() const { return pathIndex != -1; }
-
-
+const TResource<void> TResource<void>::Null; // GLOBAL: SHH 0x11df3a0c
 
 enum { PACKED_ASSET_PAD_BYTES = 2048, RESOURCE_KEY_GROUP_SHIFT = 24, MAX_SEGMENT_INIT_STACK = 64, PAK_FILE_VERSION = 1 };
 
@@ -67,7 +67,7 @@ static const char* s_resourceFlagNames[15] = {
 	"resourceflag_missing", "resourceflag_ignore", "resourceflag_dead",
 	"resourceflag_nofailmessage", "resourceflag_noautoload", "resourceflag_xboxcompressed"
 };
-TResourceManager* s_pResMgr;
+static const char* s_pakFlagNames[] = { "PreCached", "PC", "X360", "PS3", "Compressed", "Streaming", "ScriptBound", "Has Instances", "GlobalPak", "Missing", "Ignored", "Dead", "", "NoAutoLoad", "XboxCompressed" }; // GLOBAL: SHH 0x118ffaac
 
 
 
@@ -1357,7 +1357,7 @@ bool TResourceManager::LoadFromGlobalPakFile(const TStdFileHandle* pakHandle, TR
 {
 	if (resource->m_pData)
 		return true;
-
+	static int s_globalPakLoadDepth = 0;
 	++s_globalPakLoadDepth;
 	if (RunningFromMainThread == false)
 		s_pIOSyncEvent->WaitDone();
@@ -1386,7 +1386,7 @@ bool TResourceManager::LoadFromLevelPakFile(const TStdFileHandle* pakHandle, TRe
 {
 	if (resource->m_pData)
 		return true;
-
+	static int s_levelPakLoadDepth = 0;
 	++s_levelPakLoadDepth;
 	if (RunningFromMainThread == false)
 		s_pIOSyncEvent->WaitDone();
@@ -2762,12 +2762,12 @@ void TResourceManager::LoadAllResources(bool bGlobalOnly) // FUNCTION: SHH 0x10f
 
 
 
-// GLOBAL: SHH 0x118ffaac
-static const char* s_pakFlagNames[] =
-{
-	"PreCached", "PC", "X360", "PS3", "Compressed", "Streaming", "ScriptBound",
-	"Has Instances", "GlobalPak", "Missing", "Ignored", "Dead", "", "NoAutoLoad", "XboxCompressed"
-};
+
+
+
+
+
+
 
 
 #include "../StdOS/PC/StdFilePC.h"
@@ -3485,7 +3485,7 @@ void TResourceManager::BeginGlobalPreCachePhase() // FUNCTION: SHH 0x10f1ca80
 void TResourceManager::EndGlobalPreCachePhase() // FUNCTION: SHH 0x10f1caa0
 {
 	m_bIsGlobalPreCachePhase = false;
-	s_numGlobalResources = m_numResources;
+	s_iLevelResIndexBegin = m_numResources;
 }
 void* TResourceManager::Lock(const TFileName& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1cad0
 {
@@ -3580,7 +3580,7 @@ bool TResourceManager::QueryRegisterAssetType(unsigned int type, bool& canBeImme
 
 
 
-
+#include "TXMLPropertyArchiveHandler.hpp"
 // LoadAssetTree placed on its PC assert lines below.
 #include "../StdAssetManagement/PackageUtilities.h"
 #undef FindResource
@@ -4742,7 +4742,7 @@ void TResourceManager::Push_DepartmentWarningCategory(TWarningCategory category)
 
 void* TResourceManager::_StdText_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10f1e160
 {
-	ASSERTMSG(pExtendedData, TString("No extended data!  Unknown text reader parameters."));
+	ASSERTMSG(pExtendedData, TString("No extended data!  Unknown text processing method"));
 	TTimerManager::PushTimer(__FILE__, __LINE__, "LockTextFile");
 	TTextReader* pReader = new TTextReader(archive, archiveLength, *static_cast<TTextReaderParams*>(pExtendedData));
 	TTimerManager::PopTimer(__FILE__, __LINE__);
@@ -5360,7 +5360,7 @@ void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& ne
 				m_callbackMapUnload[res.GetType()](res.m_pData);
 		}
 
-		if (s_numGlobalResources <= i)
+		if (s_iLevelResIndexBegin <= i)
 		{
 			unsigned int key = (unsigned int)(res.m_filename.ToUlong() + res.GetType() + (unsigned int)((res.m_streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT));
 			m_resourceHash.Remove(key);
@@ -5369,7 +5369,7 @@ void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& ne
 		}
 	}
 
-	m_numResources = s_numGlobalResources;
+	m_numResources = s_iLevelResIndexBegin;
 	s_bUnloadingMap = false;
 }
 

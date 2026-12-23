@@ -1,6 +1,6 @@
 #ifndef FXPARTICLECOLLISIONSIM_H
 #define FXPARTICLECOLLISIONSIM_H
-
+#include <exception>
 #include "FXParticleSim.h"
 
 enum EFXPCollisionAngle

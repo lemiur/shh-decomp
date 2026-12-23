@@ -1,4 +1,5 @@
 // include: c:\slayer\pc\slayer\stdglobal
+#include "RenderAPI.h"
 #include <StdGlobalResource.h>
 #include "IParticleSynthEffect.h"
 #include "IFXHandleManager.h"
@@ -9,11 +10,10 @@
 #include "../../../Slayer/Engine/eGraphics/particles/FXGroupTemplate.h"
 #include "../../../Slayer/Engine/eGraphics/particles/rndParticleSynthImplement.h"
 #include "GWatchState.h"
-#include "../../../Slayer/Engine/eGraphics/material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "TInstRenderData.h"
 #include "StdDynArray.hpp"
 const float EFFECT_ACTIVE_CHECK_DELAY = 0.5f;
-
 
 
 

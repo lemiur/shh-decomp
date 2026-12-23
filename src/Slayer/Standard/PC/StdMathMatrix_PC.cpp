@@ -4,7 +4,7 @@
 #include "Standard.h"
 #include "StdTypes.h"
 // path: Slayer\Standard\pc\StdMathMatrix_PC.cpp
-
+#include <exception>
 
 
 

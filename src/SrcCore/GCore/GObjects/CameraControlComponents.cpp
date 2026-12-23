@@ -1,3 +1,8 @@
+
+#include "RenderAPI.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "TInstRenderData.h"
@@ -13,11 +18,6 @@
 // FUNCTION: SHH 0x10481df0 ?OnHeapReset@?$TArray@PAUTCameraControlComponentBase@@@@UAEXXZ
 // FUNCTION: SHH 0x10482b60 ??_E?$TArray@PAUTCameraControlComponentBase@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104831f0 ?At@?$TArray@PAUTCameraControlComponentBase@@@@QAEAAPAUTCameraControlComponentBase@@H@Z
-
-
-
-
-
 // FUNCTION: SHH 0x10481830 ??1?$IInstancePtr@UICameraControlHelper@@@@QAE@XZ
 
 // FUNCTION: SHH 0x10483120 ??1?$IInstancePtr@UICameraControl@@@@QAE@XZ
@@ -30,13 +30,13 @@
 // FUNCTION: SHH 0x10482520 ??$XML_Element@UTObjectPoint@@@TXMLPropertyFormatter@@QAEXPBDAAUTObjectPoint@@00@Z
 // FUNCTION: SHH 0x10484870 ??$XML_Element@UTObjectPoint@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTObjectPoint@@11@Z
 // FUNCTION: SHH 0x10486a80 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
-// GLOBAL: SHH 0x118e4b08
-const char* g_pDescFullscreenEffectType[6] = { "None", "Cross Fade", "Wipe", "Blur", "Radial Blur", 0 };
-// GLOBAL: SHH 0x118e4b20
-const char* g_pDescWipeDirection[5] = { "Left to Right", "Right to Left", "Top to Bottom", "Bottom to Top", 0 };
-// GLOBAL: SHH 0x118e4a54
-const char* g_pOffsetType[3] = { "Object Relative", "World Relative", 0 };
-#include "PC/StdMathMatrix_pc.hpp"
+
+
+
+
+
+
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "TXMLPropertyFormatter.hpp"
 
 
@@ -75,11 +75,11 @@ const char* g_pOffsetType[3] = { "Object Relative", "World Relative", 0 };
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "TCinematics.h"
 #include "TCinematic.h"
-
-
-
-
-
+#include "VariableOperationNames.h"
+#include "XMLSpecialFXObjects.h"
+const char* g_pOffsetType[3] = { "Object Relative", "World Relative", 0 }; // GLOBAL: SHH 0x118e4a54
+// GLOBAL: SHH 0x11a98bb8
+TArray<int> TCameraUtility::m_dFadedObjectIds;
 
 
 
@@ -1946,10 +1946,10 @@ TString TPrimaryFocus::GetDebugString() // FUNCTION: SHH 0x10479910
 const char* g_pDescBounds[6] = { "Point", "Cylinder", "Sphere", "Box", "Plane", 0 };
 // GLOBAL: SHH 0x118e4af8
 const char* g_pDescBlendDir[4] = { "In", "Out", "In and Out", 0 };
-
-
-
-
+// GLOBAL: SHH 0x118e4b08
+const char* g_pDescFullscreenEffectType[6] = { "None", "Cross Fade", "Wipe", "Blur", "Radial Blur", 0 };
+// GLOBAL: SHH 0x118e4b20
+const char* g_pDescWipeDirection[5] = { "Left to Right", "Right to Left", "Top to Bottom", "Bottom to Top", 0 };
 
 
 
@@ -2814,8 +2814,8 @@ void TCamComFirstPerson::GetDebugStrings(TArray<TColorString>& dStrings) // FUNC
 
 // FUNCTION: SHH 0x10482660 ??$InterpolateArbitrary@UTVector2@@@TGO@@SA?AUTVector2@@ABU1@0M@Z
 
-// GLOBAL: SHH 0x11a98bb8
-TArray<int> TCameraUtility::m_dFadedObjectIds;
+
+
 
 
 

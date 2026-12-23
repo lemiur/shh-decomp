@@ -1,5 +1,5 @@
 #include "consoleascii.h"
-
+#include <exception>
 // GLOBAL: SHH 0x118ffc60
 char g_rgcASCII[256] =
 {

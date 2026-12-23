@@ -1,12 +1,13 @@
 #ifndef SHV_BASECHARACTER_H
 #define SHV_BASECHARACTER_H
-
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "XMLHeader.h"
+#include "ScriptCharacter.h"
 #include "../../SrcCore/GScriptCore/ScriptTimer.h"
 #include "../../SrcCore/GCore/TCameraInterp.h"
+#include "StdDynArray.hpp"
 #define STICK_IS_ACTIVE(c, bLeftStick) \
 	((bLeftStick) ? !((c).replicatedControls.ctrlSpeed < (c).Walk_Stick_Min) : !((c).replicatedControls.ctrlCameraSpeed <= 0.1f))
-
+#include "VariableOperationNames.h"
 enum NAV_ANIM_STATE
 {
 	NO_ANIM_STATE = 0,
@@ -19,7 +20,7 @@ enum NAV_ANIM_STATE
 	PRECISION = 7,
 	MAX_ANIM_STATE = 8,
 };
-
+#include "../GGame_SilentHill/SHV_CharClassNames.h"
 enum EAIScriptNavMode
 {
 	SCRIPTNAV_Normal = 0,

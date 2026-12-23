@@ -1,6 +1,6 @@
 // SHV_Amnion_ActionHandlers.cpp
 #include "SHV_AmnionCharacter.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 
 
 

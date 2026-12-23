@@ -1,6 +1,6 @@
 #include "AISensorLostTarget.h"
 #include "AIWorldState.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
 #include "AITools.h"
 #include "AITarget.h"

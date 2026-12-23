@@ -1,13 +1,13 @@
 #include "../../StdAudioFilter.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "StdAudioProperty.h"
 #include <TXMLPropertyFormatter.hpp>
+#include "XMLHeader.h"
 namespace
 {
 const float defaultTrimmerValue = 0.0f;
 const float defaultTrimmerVelocity = 0.025f;
 }
-
 
 
 

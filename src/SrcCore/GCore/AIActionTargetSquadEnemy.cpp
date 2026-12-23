@@ -1,6 +1,6 @@
 // include: c:\slayer\PC
 #include "AIActionTargetSquadEnemy.h"
-#include "SrcCore/GCore/GObjects/AI.h"
+#include "SrcCore\GCore\GObjects\AI.h"
 #include "AITools.h"
 #include "AIBrain.h"
 #include "AIWorkingMemory.h"

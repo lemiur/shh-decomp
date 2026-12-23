@@ -1,14 +1,15 @@
 // include: c:\slayer\PC
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include <Slayer\standard\TPropertySystem.h>
 #include "../IInstancePtr.hpp"
 #include "ITeleport.h"
 #include "TInstRenderData.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "../../GScriptCore/Scripting.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "StdContainerManager.h"
-#include "Slayer/standard/StdHashString.h"
+#include "Slayer\standard\StdHashString.h"
 #include "ICharacter.h"
 #include "InstanceManager.h"
 #include "CharScriptImplement.h"
@@ -19,7 +20,7 @@
 #include "TMeshInfo.h"
 #include "DialogueEngine.h"
 #include "CharEventManager.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "../../../Slayer/StdGlobal/StdGlobalStream.h"
 struct TReactionGenericTable;
 struct TDodgeTable;
@@ -31,8 +32,8 @@ struct TCharacterLoadInfo;
 struct TCharacterBoneInfo;
 #include "Footsteps.h"
 #include "StdAssert.h"
-// GLOBAL: SHH 0x11a9c928
-ICharacterParams ICharacter::m_characterParams;
+
+
 #include "ICharacterCapsules.h"
 #include "CommandManager.h"
 #include "ITriggerSequence.h"
@@ -44,53 +45,53 @@ ICharacterParams ICharacter::m_characterParams;
 #include "IRumbleRecorder.h"
 #include "../../GHavokPhysics/HavokRigidBodyApi.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "StdGlobalResource.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "CharacterInventory.h"
 #include "../../GScriptCore/ScriptBind.h"
-#include "../ScriptSequenceEditor.h"
+#include "ScriptSequenceEditor.h"
 #include "ICharacterPhysics.h"
 #undef GetClassInfo
 #include "IPickup.h"
-#include "../../GHavokPhysics/HavokCollisionSystem.h"
-#include "../../GHavokPhysics/HavokCharacterPhysics.h"
+#include "SrcCore\GHavokPhysics\HavokCollisionSystem.h"
+#include "HavokCharacterPhysics.h"
 #include "../SequenceUsageTracker.h"
 #include "TCinematics.h"
 #include "../gameexec.h"
 #include "../GameMapManager.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
-#include "../AIBrain.h"
+#include "AIBrain.h"
 #include "../AIAttributes.h"
-static const TIDString g_idsDefault = TIDStringLiteral("Default");
+
 #include "../../GHavokPhysics/HavokPhantom.h"
 #include "../../GHavokPhysics/HavokShapes.h"
 #include "../../GScriptCore/ScriptTimer.h"
-#include "Slayer/standard/StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 #include "IStreamedCinematicManager.h"
 #include "GAttackCollision.h"
 #include "ScriptFX.h"
 #include "GameCharState.h"
 #include "ReactionSystem.h"
 #include "XMLDataLoader.hpp"
-
-static const char* g_pCharacterTextureSuffix = 0;
+static const char* s_pTextureSuffix = 0;
 #include "DodgeTable.h"
 #include "IFXHandleManager.h"
 #include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 #include "GCharGrappling.h"
-
 #include "IProjectileManager.h"
 #include "../../GScriptCore/ProjectileMacro.h"
 #include "IWeapon.h"
 #include "IInteractiveMesh.h"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "../../GScriptCore/ScriptAPIDefs.h"
 #include "../AIAttackMgr.h"
 #include "HitLocations.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "../../../Slayer/StdGlobal/StdGlobalIDStringTable.h"
-
+#include "CharTickEventTypeNames.h"
+#include "CharLoadEventTypeNames.h"
+static const char* pTeleportBehaviorDesc[] = { "Sequential", "Random", "Closest to player", "Farthest from player", 0 };
 const char* pWatchDesc[] =
 {
 	"Standard",
@@ -110,8 +111,7 @@ const char* pWatchDesc[] =
 	"Physics",
 	NULL
 };
-
-
+static const char* pControllerDesc[] = { "Input Stream 1", "Input Stream 2", "Input Stream 3", "Input Stream 4", "Null", 0 };
 
 
 
@@ -517,7 +517,7 @@ void IModifyCharacter::Trigger() // FUNCTION: SHH 0x10512ee0
 
 
 INSTANCE_IMPLEMENT(ICharacterVariationManager, IObject) // FUNCTION: SHH 0x10512f30 // FUNCTION: SHH 0x10512f40 // FUNCTION: SHH 0x10512f50 // FUNCTION: SHH 0x10512f60 // FUNCTION: SHH 0x10512f70
-
+static const TIDString g_idsDefault = TIDStringLiteral("Default");
 
 
 
@@ -542,7 +542,7 @@ bool ICharacterVariationManager::Init() // FUNCTION: SHH 0x105130f0
 
 void ICharacterVariationManager::PreCache() // FUNCTION: SHH 0x10513130
 {
-	TFileName finalFile("gameinfo\\FinalCharacterVariations.xml");
+	TFileName finalFile("gameinfo\\FinalCharacterVariation.xmb");
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
 		IStandard->base.pIF->pRes->QueryResourceExists(finalFile, RESOURCETYPE_BINARY_XML))
 	{
@@ -1267,7 +1267,7 @@ void ICharacterVariationManager::TXML::TBoneMap::XML_Serialize(TXMLPropertyForma
 
 
 INSTANCE_IMPLEMENT(ICharacter, IEntity) // FUNCTION: SHH 0x10516630 // FUNCTION: SHH 0x10516640 // FUNCTION: SHH 0x10516650 // FUNCTION: SHH 0x10516660 // FUNCTION: SHH 0x10516670
-
+ICharacterParams ICharacter::m_characterParams; // GLOBAL: SHH 0x11a9c928
 
 
 const char* ICharacter::ClassName() // FUNCTION: SHH 0x105166b0
@@ -1923,7 +1923,7 @@ void ICharacter::Prop_Serialize() // FUNCTION: SHH 0x10519ee0
 
 	GetClassScriptDef()->Prop_AddClr("Ambient light", reinterpret_cast<TRGB&>(m_ambient.r), 0)->SetHelpText("This is the ambient color applied to the materials of this entity (only applies to meshes)");
 
-	static const char* pControllerDesc[] = { "Input Stream 1", "Input Stream 2", "Input Stream 3", "Input Stream 4", "Null" };
+
 	GetClassScriptDef()->Prop_AddDrp("Controller Id", (unsigned int&)inputId, 0, pControllerDesc, 5);
 	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Hit", m_pTriggerWhenHit, 0);
 	GetClassScriptDef()->Prop_AddInstPtr("Trigger When Dying", m_pTriggerWhenDying, 0);
@@ -1946,8 +1946,8 @@ void ICharacter::Prop_Serialize() // FUNCTION: SHH 0x10519ee0
 	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 3", m_ddScriptTriggerEventList[3], 256, 0);
 	GetClassScriptDef()->Prop_AddInstPtrList("Triggered from script 4", m_ddScriptTriggerEventList[4], 256, 0);
 	GetClassScriptDef()->Prop_AddFlt("Delay Destroy", m_delayDestroy, 0, -1.0f, 1e38f)->SetHelpText("How long the character stays around after death.  Leave at 0 to use script defaults. Set to -1 to keep it around forever (not recommended).");
-	static const char* pTeleportDesc[] = { "Sequential", "Random", "Closest to player", "Farthest from player" };
-	GetClassScriptDef()->Prop_AddDrp("Teleport Target Determination", (unsigned int&)m_nTeleportBehavior, 0, pTeleportDesc, 4);
+
+	GetClassScriptDef()->Prop_AddDrp("Teleport Target Determination", (unsigned int&)m_nTeleportBehavior, 0, pTeleportBehaviorDesc, 4);
 	GetClassScriptDef()->Prop_AddInstPtrList("Teleport Targets", m_dTeleportTarget, 32, 0, ITeleportTarget::GetRTTI());
 	GetClassScriptDef()->Prop_AddFlt("Stun Override", m_StunMaxPoints, 0, 1.0f, 100000.0f)->SetHelpText("This is the stun points the character");
 
@@ -2254,11 +2254,11 @@ bool ICharacter::InitMinimal() // FUNCTION: SHH 0x1051bb40
 	TTimerManager::PushTimer(__FILE__, __LINE__, "InitCharMesh");
 	Mem_PushCategory("Char", (TMemoryGroup)1);
 	if (m_TextureIndexStart)
-		g_pCharacterTextureSuffix = pBaseInformation->m_textureSet[m_TextureIndexStart - 1];
+		s_pTextureSuffix = pBaseInformation->m_textureSet[m_TextureIndexStart - 1];
 	if (m_pTextureSuffixOverride)
-		g_pCharacterTextureSuffix = m_pTextureSuffixOverride;
+		s_pTextureSuffix = m_pTextureSuffixOverride;
 	bool loaded = Load_Mesh();
-	g_pCharacterTextureSuffix = 0;
+	s_pTextureSuffix = 0;
 
 
 

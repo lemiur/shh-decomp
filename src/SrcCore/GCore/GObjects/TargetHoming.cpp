@@ -6,12 +6,12 @@
 #include "CharScriptImplement.h"
 #include "GCharGrappling.h"
 #include "StdAssert.h"
-#include "StdMathTrig.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 #ifdef GetObject
 #undef GetObject
 #endif
 #define DEGREES_TO_RADIANS (3.14159265358979323846f / 180.0f)
-
 inline float TTargetHomer::NormalizeAngle(float angle)
 {
 	while (angle > 3.14159265358979323846f)

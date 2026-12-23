@@ -1,9 +1,9 @@
+#include "XMLHeader.h"
 #include "ICinematicsPlayer.h"
 #include "InstanceManager.h"
 #include "GO.h"
 #include "ICharacter.h"
 #include "TCinematics.h"
-
 #include "../SequenceUsageTracker.h"
 #include "../TGCoreInterface.h"
 #include "TInstRenderData.h"

@@ -2,7 +2,7 @@
 #define NETIP_HPP
 #include <stdlib.h>
 #include "../../Standard/StdString.h"
-
+#include <exception>
 namespace net_tools
 {
 struct TIPAddress

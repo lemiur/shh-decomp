@@ -1,16 +1,17 @@
+#include "RenderAPI.h"
 #include "RndRenderAgent.h"
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../platform_specific/dx9/RndDriver_DX9.h"
-#include "../material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../material/RndTexture.h"
-#include "../system/RndDisplayManager.h"
+#include "System/RndDisplayManager.h"
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
-#include "../Geometry/RndRenderable.h"
-#include "RndCamera.hpp"
-#include "RndScene.h"
+#include "Geometry/rndRenderable.h"
+#include "Scene/RndCamera.hpp"
+#include "Scene/RndScene.h"
 #include <d3d9.h>
 #include "../system/RndDriver.hpp"
-static const char* s_renderPassNames[RND_NUM_RENDERAGENTLISTS] =
+static const char* s_renderPassNames[] =
 {
 	"Render_GPU_ZPP_Opaque",
 	"Render_GPU_ZPP_Transparent",
@@ -20,9 +21,8 @@ static const char* s_renderPassNames[RND_NUM_RENDERAGENTLISTS] =
 	"Render_GPU_Skybox_Transparent",
 	"Render_GPU_Transparent",
 	"Render_GPU_ZPP_Fading",
-	"Render_GPU_Fading",
-	0,
-	0
+	"Render_GPU_Fading"
+
 };TRndRenderAgent::TRndRenderAgent() // FUNCTION: SHH 0x11127980
 {
 	InitLists(RND_NUM_RENDERAGENTLISTS, 0, 1);

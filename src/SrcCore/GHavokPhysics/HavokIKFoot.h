@@ -1,7 +1,7 @@
 #ifndef HAVOKIKFOOT_H
 #define HAVOKIKFOOT_H
 
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../Slayer/Standard/StdMathVector.h"
 
 class hkaFootPlacementIkSolver;

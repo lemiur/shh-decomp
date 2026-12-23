@@ -3,7 +3,7 @@
 #include "StdDynArray.hpp"
 #include "StdSimple.h"
 #include <StdStrHashNode.hpp>
-
+#include <exception>
 namespace StringsManager
 {
 	struct TStrEntry

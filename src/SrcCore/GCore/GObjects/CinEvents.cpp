@@ -1,38 +1,38 @@
 // CinEvents.cpp -- streamed cinematic event implementations
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "XMLSpecialFXObjects.h"
+
+
+
+
 #include "CinEvents.h"
 #include "ICharacter.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
-#include "TXMLPropertyTextStream.hpp"
-#include "TXMLPropertyBinaryStream.hpp"
 #undef GetObject
 #include "GO.h"
-#include "StdAssert.h"
 #include "IFXHandleManager.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "XMLSpecialFXManager.h"
-#include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "ICinematicsPlayer.h"
 #include "ICutscene.h"
 #include "ILetterBox.h"
 #define LETTERBOX_DEFAULT_SIZE 0.217f
 #include "IPickup.h"
 #include "Footsteps.h"
-#include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
-#include "../../../Slayer/Engine/eGraphics/material/RndMaterial.h"
+#include "RndModel.hpp"
+#include "Material/RndMaterial.h"
 static inline TResourceManager* IResource()
 {
 	return StdGetInterface()->base.pIF->pRes;
 }
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "CharacterInventory.h"
-
 #include "../../GMesh/GMAnimMesh.h"
 #include "../../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
-
 void TCinEvent_TickEvent::FrameTick(int tick, IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10749ab0
 {
 	if (tick == m_tick)

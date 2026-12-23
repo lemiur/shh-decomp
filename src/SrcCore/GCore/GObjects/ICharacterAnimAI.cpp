@@ -3,17 +3,17 @@
 #include "ICharacter.h"
 #include "../TGameFacialAnimation.h"
 #include <math.h>
-#include "Slayer/standard/StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 // include: c:\slayer\PC
 #include "GO.h"
 #include "GameCharState.h"
 #include "IStreamedCinematicManager.h"
 #include "StdMathTransform.h"
 #include "StdMathTrig.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "StdDynArray.hpp"
 #include "GOTypes.h"
-
+#include "VariableOperationNames.h"
 
 
 
@@ -162,8 +162,8 @@ inline float TSimpleLFO::GetValueAtTime(float time) // FUNCTION: SHH 0x1055e9d0
 
 
 
-static TSimpleADSR emotionADSR;
 static TRotator emotionRot;
+static TSimpleADSR emotionADSR;
 static TSimpleLFO emotionLFO;
 
 void SetHeadEmotion() // FUNCTION: SHH 0x1055d920

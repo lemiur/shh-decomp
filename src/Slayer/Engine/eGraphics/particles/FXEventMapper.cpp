@@ -1,5 +1,5 @@
 // FXEventMapper.cpp -- particle effect event mapping
-
+#include "RenderAPI.h"
 #include "FXEventMapper.h"
 #include "StdSimple.h"
 #include "StdArchive.h"

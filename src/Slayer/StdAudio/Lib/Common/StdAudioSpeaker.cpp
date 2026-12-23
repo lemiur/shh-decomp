@@ -1,16 +1,16 @@
 #include "StdAudioSpeaker.h"
 #include "../../StdAudioGroup.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioPlug.h"
 #include "StdAudioMemory.h"
 #include "../../../Standard/StdMathMatrix.h"
 #include "../../StdAudioFilter.h"
 
-namespace
-{
-// Inferred name for the default output string.
-const char defaultOutputName[] = "Default Output";
-}
+
+
+
+
+
 
 
 
@@ -122,7 +122,7 @@ StdAudio::StdAudioSpeaker::StdAudioSpeaker() // FUNCTION: SHH 0x10c5d6e0
 	if (m_pMatListener)
 		m_pMatListener->Identity();
 	SetID(SA_DEFAULT_OUTPUT_ID);
-	SetName(StdAudioString(defaultOutputName));
+	SetName(StdAudioString(SA_DEFAULT_OUTPUT_NAME));
 
 
 
@@ -284,7 +284,7 @@ StdAudio::SA_ERROR StdAudio::StdAudioSpeaker::SetupPatches() // FUNCTION: SHH 0x
 	const unsigned int* pnChannel = saiLegalChannels;
 	while (*pnChannel)
 	{
-		CreatePatchAndPlug(defaultOutputName, *pnChannel, &m_pPatch[*pnChannel], &m_pPlug[*pnChannel], m_pInputPlugs);
+		CreatePatchAndPlug(SA_DEFAULT_OUTPUT_NAME, *pnChannel, &m_pPatch[*pnChannel], &m_pPlug[*pnChannel], m_pInputPlugs);
 		pnChannel++;
 	}
 	Unlock();

@@ -1,27 +1,27 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "StdDynArray.hpp"
 #include <Slayer\standard\TPropertySystem.h>
 #include "../../SrcCore/GCore/GObjects/BreakProperties.h"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "../../SrcCore/GMesh/GMMeshSpec.h"
 #include "SHV_IBossBreakable.h"
 #include "../../SrcCore/GCore/GObjects/TargetFinder.h"
 #include "StdTimer.h"
 #include "InstanceManager.h"
-#include "../../SrcCore/GHavokPhysics/HavokCollisionSystem.h"
+#include "SrcCore\GHavokPhysics\HavokCollisionSystem.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.hpp"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "RndModel.hpp"
+#include "Scene/RndScene.h"
 #include "StdMemory.h"
 #include "StdMathBound.h"
 #include "StdAssert.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 // include: c:\slayer\PC
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
-
 INSTANCE_IMPLEMENT(IBossBreakable, IDynamicMesh) // FUNCTION: SHH 0x10e22ea0 // FUNCTION: SHH 0x10e22eb0 // FUNCTION: SHH 0x10e22ec0 // FUNCTION: SHH 0x10e22ed0 // FUNCTION: SHH 0x10e22ee0
 
 

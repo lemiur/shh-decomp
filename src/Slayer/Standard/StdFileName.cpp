@@ -156,7 +156,7 @@ void TFileName::InitRoot(const TString& root, bool ignoreCase) // FUNCTION: SHH 
 
 
 	ASSERT(root.Length() < 256);
-	StrCpy(temp, *root);
+	StrCpy(temp, root.GetBufPtr());
 
 	if (ignoreCase)
 		L_ConvertSeparators_MakeLowerCase(temp);
@@ -240,7 +240,7 @@ bool TFileName::RootChild(const TString& child) // FUNCTION: SHH 0x100b7020
 	char tmpBuffer[256];
 	char tmpRoot[256];
 	ASSERT(child.Length() < 256);
-	StrCpy(tmpBuffer, *child);
+	StrCpy(tmpBuffer, child.GetBufPtr());
 
 
 
@@ -407,7 +407,7 @@ void TFileName::SetRoot(const TString& root) // FUNCTION: SHH 0x100b7470
 	ASSERTMSG(root.Length()<MAX_ROOT_LEN, TString("FILEERROR: rootname overflows buffer"));
 
 
-	StrCpy(buffer, *root);
+	StrCpy(buffer, root.GetBufPtr());
 	_ConvertSeparators_and_Lowercase(buffer);
 
 	IStandard->base.SetRoot(buffer);
@@ -415,26 +415,26 @@ void TFileName::SetRoot(const TString& root) // FUNCTION: SHH 0x100b7470
 
 void TFileName::Set(const TString& path) // FUNCTION: SHH 0x100b9410
 {
-	Set(*path);
+	Set(path.GetBufPtr());
 }
 
 void TFileName::SetPath(const TString& path) // FUNCTION: SHH 0x100b8200
 {
-	SetPath(*path);
+	SetPath(path.GetBufPtr());
 }
 
 void TFileName::SetFile(const TString& file) // FUNCTION: SHH 0x100b9160
 {
-	SetFile(*file);
+	SetFile(file.GetBufPtr());
 }
 
 void TFileName::SetFileOnly(const TString& file) // FUNCTION: SHH 0x100b76e0
 {
-	SetFileOnly(*file);
+	SetFileOnly(file.GetBufPtr());
 }
 
 void TFileName::SetExt(const TString& ext) // FUNCTION: SHH 0x100b7700
-{	SetExt(*ext);
+{	SetExt(ext.GetBufPtr());
 }
 
 
@@ -772,7 +772,7 @@ bool TFileName::ChildPath(const char* child) // FUNCTION: SHH 0x100b8a50
 
 bool TFileName::ChildPath(const TString& child) // FUNCTION: SHH 0x100b8c60
 {
-	return ChildPath(*child);
+	return ChildPath(child.GetBufPtr());
 }
 
 void TFileName::PathAppend(int number) // FUNCTION: SHH 0x100b8c80
@@ -790,7 +790,7 @@ void TFileName::FileAppend(const TString& appendText) // FUNCTION: SHH 0x100b781
 {
 	ASSERTMSG(!bAbsolutePath, TString("FILEERROR: path is absolute, cannot modify"));
 
-	StrCat(fileComponent, *appendText);
+	StrCat(fileComponent, appendText.GetBufPtr());
 
 }
 

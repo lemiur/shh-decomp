@@ -1,12 +1,12 @@
+#include "RenderAPI.h"
 #include "../platform_specific/dx9/RndProfile_DX9.hpp"
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 #include "../../../Standard/StdIDString.hpp"
 #include "../../../Standard/StdTimer.h"
 #include <windows.h>
-
-TRndProfile* TRndProfile::s_pCurrent;
-TRndProfile* TRndProfile::s_pGPUNodes;
-unsigned int TRndProfile::s_bIsGPU;
+TRndProfile* TRndProfile::s_pNodes; TRndProfile* TRndProfile::s_pCurrent;
+TRndProfile* TRndProfile::s_pGPUNodes = 0;
+unsigned int TRndProfile::s_bIsGPU = 0;
 
 
 

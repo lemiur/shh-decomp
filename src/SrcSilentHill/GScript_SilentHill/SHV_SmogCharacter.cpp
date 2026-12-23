@@ -1,6 +1,6 @@
 #include "StdDynArray.hpp"
 #include "SHV_BaseCharacter.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "SHV_SmogCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_NightmareState_Death.h"
@@ -24,7 +24,7 @@
 // FUNCTION: SHH 0x109dbab0 ?DuringCommitted@?$TScriptState_nightmare_death@Uchar_script_Smog@@@@UAEXM@Z
 
 
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 namespace scripting { struct TScriptCharacter; }
 static scripting::TScriptCharacterDefImpl<char_script_Smog> tmp_cs_Smog_("Smog"); bool char_script_Smog::m_unDeadStripped;
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Smog) // FUNCTION: SHH 0x109d8830 // FUNCTION: SHH 0x109d88b0

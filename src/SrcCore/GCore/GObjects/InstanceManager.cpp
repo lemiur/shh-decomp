@@ -1,5 +1,5 @@
 // include: c:\slayer\PC
-#include "Slayer/standard/StdRTTI.h"
+#include "StdRtti.h"
 #include "InstanceManager.h"
 #include "TInstancePropertyTemplate.h"
 #include "StdHash.h"
@@ -23,8 +23,8 @@ struct TProperty_FlagBit;
 struct IInstance;
 #include "StdFile.h"
 #include "IObject.h"
+#include "XMLHeader.h"
 // include: c:\slayer\PC\Slayer\standard
-
 TScriptDef* TInstanceManager::sm_pScriptDefRoot = 0;
 TScriptDef* TInstanceManager::sm_pScriptDefLast = 0;
 THashString<TProperty*, 1513>* TInstanceManager::sm_property = 0;
@@ -594,10 +594,10 @@ TScriptDef::~TScriptDef() // FUNCTION: SHH 0x10311f00
 }
 
 
-static TScriptDef* s_initDefStack[16];
-static unsigned __int64 s_initStartClocks[16];
-static unsigned __int64 s_initChildClocks[16];
-static int s_initDepth;
+static TScriptDef* dScriptStack[16];
+static unsigned __int64 dClockStack[16];
+static unsigned __int64 dRemoveClocks[16];
+static int nClockStack = 0;
 
 static void L_AssignFileStats(TScriptDef* pDef) // FUNCTION: SHH 0x10312020 static L_AssignFileStats
 {
@@ -616,41 +616,41 @@ static void L_AssignFileStats(TScriptDef* pDef) // FUNCTION: SHH 0x10312020 stat
 
 void TScriptDef::Begin_Init() // FUNCTION: SHH 0x10311f90
 {
-	L_AssignFileStats(s_initDepth ? s_initDefStack[s_initDepth - 1] : 0);
-	s_initDefStack[s_initDepth] = this;
-	s_initChildClocks[s_initDepth] = 0;
-	s_initStartClocks[s_initDepth] = TTimerManager::GetClocks();
-	s_initDepth++;
+	L_AssignFileStats(nClockStack ? dScriptStack[nClockStack - 1] : 0);
+	dScriptStack[nClockStack] = this;
+	dRemoveClocks[nClockStack] = 0;
+	dClockStack[nClockStack] = TTimerManager::GetClocks();
+	nClockStack++;
 }
 
 void TScriptDef::EndTime_Init() // FUNCTION: SHH 0x103120e0
 {
-	L_AssignFileStats(s_initDefStack[s_initDepth - 1]);
+	L_AssignFileStats(dScriptStack[nClockStack - 1]);
 	m_initCount++;
-	s_initDepth--;
-	__int64 deltaClocks = TTimerManager::GetClocks() - s_initStartClocks[s_initDepth];
-	m_initTime += TTimerManager::ConvertClocksToMs(deltaClocks - s_initChildClocks[s_initDepth]);
-	for (int i = 0; i < s_initDepth; i++)
-		s_initChildClocks[i] += deltaClocks;
+	nClockStack--;
+	__int64 deltaClocks = TTimerManager::GetClocks() - dClockStack[nClockStack];
+	m_initTime += TTimerManager::ConvertClocksToMs(deltaClocks - dRemoveClocks[nClockStack]);
+	for (int i = 0; i < nClockStack; i++)
+		dRemoveClocks[i] += deltaClocks;
 }
 
 void TScriptDef::Begin_InitInLevel() // FUNCTION: SHH 0x103121c0
 {
-	L_AssignFileStats(s_initDepth ? s_initDefStack[s_initDepth - 1] : 0);
-	s_initDefStack[s_initDepth] = this;
-	s_initChildClocks[s_initDepth] = 0;
-	s_initStartClocks[s_initDepth] = TTimerManager::GetClocks();
-	s_initDepth++;
+	L_AssignFileStats(nClockStack ? dScriptStack[nClockStack - 1] : 0);
+	dScriptStack[nClockStack] = this;
+	dRemoveClocks[nClockStack] = 0;
+	dClockStack[nClockStack] = TTimerManager::GetClocks();
+	nClockStack++;
 }
 
 void TScriptDef::EndTime_InitInLevel() // FUNCTION: SHH 0x10312250
 {
-	L_AssignFileStats(s_initDefStack[s_initDepth - 1]);
-	s_initDepth--;
-	__int64 deltaClocks = TTimerManager::GetClocks() - s_initStartClocks[s_initDepth];
-	m_initInLevelTime += TTimerManager::ConvertClocksToMs(deltaClocks - s_initChildClocks[s_initDepth]);
-	for (int i = 0; i < s_initDepth; i++)
-		s_initChildClocks[i] += deltaClocks;
+	L_AssignFileStats(dScriptStack[nClockStack - 1]);
+	nClockStack--;
+	__int64 deltaClocks = TTimerManager::GetClocks() - dClockStack[nClockStack];
+	m_initInLevelTime += TTimerManager::ConvertClocksToMs(deltaClocks - dRemoveClocks[nClockStack]);
+	for (int i = 0; i < nClockStack; i++)
+		dRemoveClocks[i] += deltaClocks;
 }
 static bool AccumInitTimers(TScriptDef* pDef, int depth, void* pData);
 static int SortInitTimers(TScriptDef* const* a, TScriptDef* const* b);

@@ -4,7 +4,7 @@
 #include "SHV_AxeHeadState_Nav.h"
 #include "SHV_AxeHeadState_Stalk.h"
 #include "SHV_NightmareState_Death.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 // FUNCTION: SHH 0x10992e80 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_AxeHead@@@scripting@@UAEPAUTScriptCharacter@2@XZ
 static scripting::TScriptCharacterDefImpl<char_script_AxeHead> tmp_cs_AxeHead_("AxeHead"); bool char_script_AxeHead::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_AxeHead) // FUNCTION: SHH 0x1098fa40 // FUNCTION: SHH 0x1098fac0
 	m_classInfo->m_attackTable.Add("a_Axehead");
@@ -140,7 +140,7 @@ void char_script_AxeHead::InitScript() // FUNCTION: SHH 0x109901f0
 }
 void char_script_AxeHead::InitInLevel() // FUNCTION: SHH 0x10990430
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); }
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 void char_script_AxeHead::StartFX() // FUNCTION: SHH 0x10990450
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); }
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"

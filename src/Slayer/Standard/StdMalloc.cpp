@@ -3,7 +3,7 @@
 #include "StdMem_Track.h"
 #include "StdMem_Helper.h"
 #include "StdAssert.h"
-
+#include <exception>
 
 void* StdMalloc(unsigned int size) // FUNCTION: SHH 0x100faa20
 {

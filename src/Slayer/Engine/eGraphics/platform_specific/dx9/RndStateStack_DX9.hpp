@@ -1,7 +1,7 @@
 #ifndef RNDSTATESTACK_DX9_HPP
 #define RNDSTATESTACK_DX9_HPP
 
-#include "../../system/RndStateStack.hpp"
+#include "RndStateStack.hpp"
 #include "../../RndColor.h"
 #include "../../../../Standard/StdColor.h"
 

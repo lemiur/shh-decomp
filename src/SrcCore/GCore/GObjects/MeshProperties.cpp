@@ -1,6 +1,6 @@
 // include: c:\slayer\PC
 #include "StdDynArray.hpp"
-#include "Slayer/standard/TXMLPropertyFormatter.h"
+#include "Slayer\standard\TXMLPropertyFormatter.h"
 #include "MeshProperties.h"
 #include "StdTextReader.h"
 #include "StdMathQuat.h"
@@ -12,13 +12,13 @@
 #include "TXMLPropertyBinaryStream.hpp"
 #include "StdMem_Track.h"
 #include <limits.h>
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 struct TEInterface;
-
 static unsigned int stringCount;
 // GLOBAL: SHH 0x11a93adc
-TEInterface* _hackInterface;
-static char pReadingFile[256];
-
+TEInterface* _hackInterface = 0;
+static char pReadingFile[256] = { 0 };
 
 
 

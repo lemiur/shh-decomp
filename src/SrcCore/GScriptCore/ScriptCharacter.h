@@ -6,12 +6,12 @@
 #include "../GCore/TCameraInterp.h"
 #include "../GCore/GObjects/GPhysicsData.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXEventMapper.h"
-#include "../../Slayer/Standard/StdRTTI.h"
+#include "StdRtti.h"
 #include "../../Slayer/Standard/StdIDString.hpp"
 #include "../../Slayer/Standard/StdDynArray.h"
 #include "../../Slayer/Standard/StdMathVector.h"
 #include "../../Slayer/Standard/StdString.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../GCore/ScriptSystem.h"
 template <class T> struct TArray;
 struct TAIEvents; struct TScrCollision;

@@ -1,13 +1,13 @@
 #ifndef IINTERACTIVEMESH_H
 #define IINTERACTIVEMESH_H
-
+#include "VariableOperationNames.h"
 #include "StdDynArray.h"
 #include "IMesh.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "StdList.h"
 #include "../IInstancePtr.hpp"
 #include "StdIDString.hpp"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../AIEnumValues.h"
 #include "../../../Slayer/Standard/StdMathVector.h"
 #include "../../../Slayer/Standard/StdMathMatrix.h"

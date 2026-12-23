@@ -1,7 +1,7 @@
 #ifndef ISHELLCASINGMANAGER_H
 #define ISHELLCASINGMANAGER_H
 #include "IEntity.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 struct GSound;
 struct TRndModel;
 namespace physics { struct TRigidBody; }

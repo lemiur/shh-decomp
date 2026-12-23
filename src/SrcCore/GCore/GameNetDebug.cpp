@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "GameNetDebug.h"
 #include "StdString.h"
 #include "StdSimple.h"
@@ -10,8 +11,7 @@
 #include <stdio.h>
 #include "../../Slayer/Standard/StdMathTrig.h"
 // include: c:\slayer\pc\slayer\engine\egraphics\geometry
-
-
+#include "../../Slayer/StdAudio/StdAudioConfiguration.h"
 
 // GLOBAL: SHH 0x11a910c8
 TGameNetDebugServer* TGameNetDebugServer::s_pInstance;
@@ -26,20 +26,20 @@ TGameNetDebugServer* TGameNetDebugServer::s_pInstance;
 #include "IObject.h"
 #include "StdDynArray.hpp"
 #include "IMesh.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #undef FindResource
 #define STREAM_BUFFER_SIZE 4096
 #define DATA_BUFFER_SIZE 16384
-#include "GObjects/ICharacter.h"
-#include "rndModel.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "ICharacter.h"
+#include "Geometry/rndModel.h"
+#include "Scene/RndLight.hpp"
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "../GMesh/GMMesh.h"
 #include "../GMesh/GMAnimMeshAHO.h"
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 #undef FindResource
-
-
-
 
 
 
@@ -641,7 +641,7 @@ bool TGameNetDebugServer::IsKillCommand(TString& cmd) const // FUNCTION: SHH 0x1
 #include "InstanceManager.h"
 #include "gameexec.h"
 #include "Manager_Object.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "../../Slayer/StdAudio/Lib/Common/StdAudioReverbFree.h"
 
@@ -1009,7 +1009,7 @@ void TGameNetDebugServer::HandleRendererComplete() // FUNCTION: SHH 0x102085b0
 }
 
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 
 

@@ -1,12 +1,12 @@
 // flags: /O2 /Ob2
 #include "StdMathInterpolator.h"
 #include "StdDynArray.hpp"
-
-
-
-
-
-
+#include <exception>
+float m_tEnd; // GLOBAL: SHH 0x119f3520
+TQuat m_rotTo; // GLOBAL: SHH 0x119f3530
+TVector m_transTo; // GLOBAL: SHH 0x119f3540
+TVector m_transFrom; // GLOBAL: SHH 0x119f3550
+TQuat m_rotFrom; // GLOBAL: SHH 0x119f3560
 
 
 

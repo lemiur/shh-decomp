@@ -1,21 +1,21 @@
+#include "RenderAPI.h"
 #include "RndWeatherRainSplash.h"
 #include "rndWeatherMgr.h"
-#include "../Geometry/RndIMM.h"
-#include "../material/RndMaterial.h"
+#include "Geometry/RndImm.h"
+#include "Material/RndMaterial.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../VisualHints/RndVisualHint_Texture.h"
 #include "../VisualHints/RndVisualHint_RainSplash.h"
 #include "../material/RndMaterial_Particle.h"
 #include "../../../StdGlobal/EGInterface.h"
-#include "../Scene/RndScene.h"
-#include "../Geometry/rndModel.h"
+#include "Scene/RndScene.h"
+#include "Geometry/rndModel.h"
 #include "../../../Standard/StdRandom.h"
 enum { MAX_SPLASH_PARTICLES = 1700 };
 static unsigned short s_FreeParticleIndices[MAX_SPLASH_PARTICLES];
 static TSplashParticle* s_SplashParticlePool[MAX_SPLASH_PARTICLES];
 static TSplashParticleSystem* s_pSplashParticleSystem;
 #include <math.h>
-
 
 
 

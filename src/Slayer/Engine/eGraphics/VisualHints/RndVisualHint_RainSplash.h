@@ -1,8 +1,8 @@
 #ifndef RNDVISUALHINT_RAINSPLASH_H
 #define RNDVISUALHINT_RAINSPLASH_H
 
-#include "RndVisualHint.h"
-#include "../system/RndMemory.h"
+#include "VisualHints/RndVisualHint.h"
+#include "System/RndMemory.h"
 #include "../../../Standard/StdMathVector.h"
 
 struct TRndProjectorLight;

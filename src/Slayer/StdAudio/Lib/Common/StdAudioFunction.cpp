@@ -1,6 +1,6 @@
 #include "../../StdAudioEffect.h"
 #include "../../StdAudioPlug.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioCurve.h"
 #include "StdAudioDebug.h"
 #include <limits.h>

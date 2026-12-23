@@ -2,7 +2,7 @@
 #include "InstanceManager.h"
 #include "IWeapon.h"
 #include "TInstRenderData.h"
-#include "StdDynArray.hpp"
+#include "VariableOperationNames.h"
 INSTANCE_IMPLEMENT(IWeaponGlowControl, IEntity) // FUNCTION: SHH 0x1044da00 // FUNCTION: SHH 0x1044da10 // FUNCTION: SHH 0x1044da20 // FUNCTION: SHH 0x1044da30 // FUNCTION: SHH 0x1044da40
 
 IWeaponGlowControl::IWeaponGlowControl() // FUNCTION: SHH 0x1044da80

@@ -1,7 +1,7 @@
+#include "RenderAPI.h"
 #include "RndShaderPak.h"
 #include "../platform_specific/dx9/RndShaderLib_DX9.h"
 #include "../../../StdOS/PC/pcStdFile.h"
-#include "StdAssert.h"
 #include "StdDynArray.hpp"
 #include "StdFile.h"
 #include "StdFileName.h"
@@ -15,14 +15,14 @@
 char szConvertBuffer[128];
 #include "../../../StdGlobal/EGInterface.h"
 const TStdFileHandle* TRndShaderPak::m_pakHandle;
-bool TRndShaderPak::m_initialized;
-bool TRndShaderPak::m_divisorSet;
-char** TRndShaderPak::m_functionNames;
-char** TRndShaderPak::m_fileNames;
-int TRndShaderPak::m_allocatedCount;
+bool TRndShaderPak::m_initialized = false;
+bool TRndShaderPak::m_divisorSet = false;
+char** TRndShaderPak::m_functionNames = 0;
+char** TRndShaderPak::m_fileNames = 0;
+int TRndShaderPak::m_allocatedCount = 0;
 THash<TRndShaderPak::TPakFileEntry> TRndShaderPak::m_entries;
-TArray<TRndPShader*> TRndShaderPak::m_pixelShaders;
 TArray<TString> TRndShaderPak::m_entryNames;
+TArray<TRndPShader*> TRndShaderPak::m_pixelShaders;
 TArray<TRndVShader*> TRndShaderPak::m_vertexShaders;
 // The name is inferred from the timer label and the retail call to Mem_Verify_Ext.
 #define MEM_VERIFY(description) \
@@ -32,7 +32,7 @@ TArray<TRndVShader*> TRndShaderPak::m_vertexShaders;
 	TTimerManager::PopTimer(__FILE__, __LINE__); \
 	TTimerManager::PopGroup(TIMERCAT_DEBUG)
 #include "../../../StdGlobal/StdGlobalParams.h"
-const char* const s_shaderPakFile = "SHADERS.PAK";
+const char* s_shaderPakFile = "SHADERS.PAK";
 int CompareRefList(const TRefFile** ppFile1, const TRefFile** ppFile2) // FUNCTION: SHH 0x11155070
 {
 	bool greaterOrEqual = TString((*ppFile1)->name) >= TString((*ppFile2)->name);
@@ -108,7 +108,7 @@ void TRndShaderPak::Load(const char* pakPath) // FUNCTION: SHH 0x111551f0
 	Close();
 	m_initialized = true;
 }
-const char* const s_shaderPakFileLOW = "SHADERSL.PAK";
+const char* s_shaderPakFileLOW = "SHADERSL.PAK";
 bool TRndShaderPak::Open(const char* pakPath) // FUNCTION: SHH 0x11155700
 {
 	if (!m_divisorSet)

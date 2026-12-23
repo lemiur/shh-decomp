@@ -2,7 +2,7 @@
 #define WINMAIN_H
 
 #include <windows.h>
-#include "../ShellInclude.h"
+#include "..\ShellInclude.h"
 
 struct TString;
 

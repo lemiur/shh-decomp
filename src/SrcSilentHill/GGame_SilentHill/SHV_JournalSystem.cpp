@@ -1,3 +1,4 @@
+#include "XMLHeader.h"
 #include "SHV_JournalSystem.h"
 #include "InstanceManager.h"
 #include "StdArchive.h"
@@ -7,7 +8,6 @@
 #include "GO.h"
 #include "SHV_ISilentHillGuiManager.h"
 #include "SHV_UIScript.h"
-
 const char* g_JournalStates[2] = { "Locked", "Unlocked" }; // GLOBAL: SHH 0x118f8ab4
 
 const char* g_JournalTypes[5] = { "Clue", "Note", "Combat", "Photo", "Drawing" }; // GLOBAL: SHH 0x118f8abc
@@ -17,7 +17,7 @@ TSilentHillJournalDatabase* ISilentHillJournalManager::m_pDatabase; // GLOBAL: S
 
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "SHV_TSilentHillLoadSaveInterface.h"
 // include: c:\slayer\PC\Slayer\StdOs
 

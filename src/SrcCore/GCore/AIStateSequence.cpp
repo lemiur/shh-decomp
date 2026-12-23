@@ -1,15 +1,15 @@
 // include: c:\slayer\PC
 #include "AIStateSequence.h"
 #include "StdDynArray.hpp"
-#include "GObjects/AI.h"
-#include "GObjects/ICharacter.h"
+#include "AI.h"
+#include "ICharacter.h"
 #include "GObjects/GameCharState.h"
 #include "GObjects/CharScriptImplement.h"
-#include "../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../GScriptCore/Scripting.h"
 #include "StdAssert.h"
 #include "StdMem_Track.h"
-
+#include "VariableOperationNames.h"
 
 
 

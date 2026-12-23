@@ -1,5 +1,5 @@
 // include: c:\slayer\PC
-#include "Slayer/standard/TPropertySystem.h"
+#include "Slayer\standard\TPropertySystem.h"
 #include "StdDynArray.hpp"
 #include "../IInstancePtr.hpp"
 #include "ICharacter.h"
@@ -9,7 +9,7 @@
 #include "GOTypes.h"
 #include "StdSequenceOptimizers.hpp"
 #include "TProperty.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "GO.h"
 #include "InstanceManager.h"
 #include "StdMem_Track.h"
@@ -21,17 +21,20 @@
 #include "ICharacterGoto.h"
 #include "../IContainmentRegion.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "GameCharState.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "IMessenger.h"
 // GLOBAL: SHH 0x11a91a88
 TLogEngine* g_logEventEngine;
 // GLOBAL: SHH 0x11a91a8c
-TLogEngine* g_logErrorEngine;
+TLogEngine* g_logErrorEngine = 0;
+// GLOBAL: SHH 0x118e3d08
+const char* g_strStateType[] = { "Disabled", "Sleeping", "Ticking", "Trying", "Trying", "Spawning", NULL };
 // GLOBAL: SHH 0x118e3d24
-const char* g_strTriggerType[] = { "Trigger", "UnTrigger" };
-
+const char* g_strTriggerType[] = { "Trigger", "UnTrigger", NULL };
+// GLOBAL: SHH 0x118e3d30
+const char* g_strTriggerCommand[] = { "Pause Spawn Engines", "Resume Spawn Engines", "Adjust 'Shutdown' Counts", NULL };
 // GLOBAL: SHH 0x118e3d40
 const char* g_strEventType[] =
 {
@@ -41,16 +44,13 @@ const char* g_strEventType[] =
 	"On # Killed",
 	"On All Killed",
 	"On Each Killed",
+	NULL
 };
-
-// GLOBAL: SHH 0x118e3d30
-const char* g_strTriggerCommand[] = { "Pause Spawn Engines", "Resume Spawn Engines", "Adjust 'Shutdown' Counts" };
-
 // GLOBAL: SHH 0x118e3d5c
-const char* g_strUnTriggerType[] = { "Destroy All and Reset \\ Restart", "Release All and Reset \\ Restart" };
+const char* g_strUnTriggerType[] = { "Destroy All and Reset \\ Restart", "Release All and Reset \\ Restart", NULL };
+#include <new>
 
-// GLOBAL: SHH 0x118e3d08
-const char* g_strStateType[] = { "Disabled", "Sleeping", "Ticking", "Trying", "Trying", "Spawning", NULL };
+
 
 TRGBA g_spawnDebugColors[6] =
 {
@@ -210,9 +210,9 @@ TReceiveTriggerEvent::TReceiveTriggerEvent() // FUNCTION: SHH 0x10261dd0
 
 void TReceiveTriggerEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10261e80
 {
-	pScriptDef->Prop_AddDrp("When Receiving....", reinterpret_cast<unsigned int&>(m_triggerType), 0, g_strTriggerType, sizeof(g_strTriggerType) / sizeof(g_strTriggerType[0]))->SetHelpText("Trigger type");
-	pScriptDef->Prop_AddInstPtr("From this object....", m_pEventSender, 0)->SetHelpText("The object to listen for events from");
-	pScriptDef->Prop_AddDrp("Perform this command....", reinterpret_cast<unsigned int&>(m_command), 0, g_strTriggerCommand, sizeof(g_strTriggerCommand) / sizeof(g_strTriggerCommand[0]))->SetHelpText("Trigger Command");
+	pScriptDef->Prop_AddDrp("When Receiving...", reinterpret_cast<unsigned int&>(m_triggerType), 0, g_strTriggerType, sizeof(g_strTriggerType) / sizeof(g_strTriggerType[0]) - 1)->SetHelpText("Trigger type");
+	pScriptDef->Prop_AddInstPtr("From this object...", m_pEventSender, 0)->SetHelpText("The object to listen for events from");
+	pScriptDef->Prop_AddDrp("Perform this command...", reinterpret_cast<unsigned int&>(m_command), 0, g_strTriggerCommand, sizeof(g_strTriggerCommand) / sizeof(g_strTriggerCommand[0]) - 1)->SetHelpText("Trigger Command");
 
 	if (pScriptDef->Prop_AddGrpBegin_(this, "Shutdown Command Settings", 0, __FILE__, __LINE__))
 	{
@@ -267,8 +267,8 @@ TTriggerEvent::TTriggerEvent() // FUNCTION: SHH 0x10262030
 void TTriggerEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102620d0
 {
 	pScriptDef->Prop_AddInstPtr("Trigger Object", m_pTriggerTarget, 0)->SetHelpText("The object to trigger on this event")->nSlayEdPropType = 2;
-	pScriptDef->Prop_AddDrp("Type", reinterpret_cast<unsigned int&>(m_triggerType), 0, g_strTriggerType, sizeof(g_strTriggerType) / sizeof(g_strTriggerType[0]))->SetHelpText("Trigger type");
-	pScriptDef->Prop_AddDrp("Event", reinterpret_cast<unsigned int&>(m_eventType), 0, g_strEventType, sizeof(g_strEventType) / sizeof(g_strEventType[0]))->SetHelpText("Event type");
+	pScriptDef->Prop_AddDrp("Type", reinterpret_cast<unsigned int&>(m_triggerType), 0, g_strTriggerType, sizeof(g_strTriggerType) / sizeof(g_strTriggerType[0]) - 1)->SetHelpText("Trigger type");
+	pScriptDef->Prop_AddDrp("Event", reinterpret_cast<unsigned int&>(m_eventType), 0, g_strEventType, sizeof(g_strEventType) / sizeof(g_strEventType[0]) - 1)->SetHelpText("Event type");
 	pScriptDef->Prop_AddInt("Number", m_number, 0, 0, INT_MAX)->SetHelpText("Number for trigger types that require it.");
 }
 
@@ -1887,7 +1887,7 @@ void ICharacterManager::Prop_Serialize() // FUNCTION: SHH 0x10268d70
 {
 	TScriptDef* pScriptDef = GetClassScriptDef();
 
-	pScriptDef->Prop_AddDrp("UnTrigger\\Trigger Again Behavior?", reinterpret_cast<unsigned int&>(m_UnTriggerType), 0, g_strUnTriggerType, sizeof(g_strUnTriggerType) / sizeof(g_strUnTriggerType[0]))->SetHelpText("What to do when untriggered \\ then also potentially triggered again afterwards.");
+	pScriptDef->Prop_AddDrp("UnTrigger\\Trigger Again Behavior?", reinterpret_cast<unsigned int&>(m_UnTriggerType), 0, g_strUnTriggerType, sizeof(g_strUnTriggerType) / sizeof(g_strUnTriggerType[0]) - 1)->SetHelpText("What to do when untriggered \\ then also potentially triggered again afterwards.");
 
 
 

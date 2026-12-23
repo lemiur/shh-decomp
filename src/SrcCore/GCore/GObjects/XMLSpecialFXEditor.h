@@ -1,7 +1,7 @@
 #ifndef XMLSPECIALFXEDITOR_H
 #define XMLSPECIALFXEDITOR_H
 
-#include "../InteractiveConsoleDebugDisplay.h"
+#include "InteractiveConsoleDebugDisplay.h"
 #include "../../Slayer/Standard/StdColor.h"
 #include "../../Slayer/Standard/StdDynArray.h"
 #include "../../Slayer/Standard/StdString.h"

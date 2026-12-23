@@ -1,7 +1,7 @@
 #ifndef HAVOKCHARACTERPHYSICS_H
 #define HAVOKCHARACTERPHYSICS_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdAssert.h"
 #include "StdIDString.hpp"
 #include "StdMathMatrix.h"

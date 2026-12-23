@@ -5,7 +5,7 @@
 #include "StdMemory.h"
 #include "StdMem_Track.h"
 #include <math.h>
-
+#include <exception>
 
 
 

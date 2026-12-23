@@ -17,10 +17,10 @@ struct THREADNAME_INFO
 	DWORD dwFlags;
 };
 }
-
+#include "XMLHeader.h"
 const char* StdAudio::SA_HEARTBEAT_TIMER_NAME = "StdAudioHeartTimer"; // GLOBAL: SHH 0x118f36d0
 StdAudio::StdAudioSafeBool StdAudio::StdAudioHeart::m_bForceThreadContinuation; // GLOBAL: SHH 0x11b7c538
-#include "../../StdAudioContext.h"
+#include "StdAudioContext.h"
 #include "../Common/StdAudioReaper.h"
 #include "../PC-Win32/StdAudioClockPCWin32.h"
 #include "../../../Standard/StdCriticalSection.h"

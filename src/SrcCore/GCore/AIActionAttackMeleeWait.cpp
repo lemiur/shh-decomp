@@ -1,5 +1,5 @@
 #include "AIActionAttackMeleeWait.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AITools.h"
 #include "AIStateStalk.h"

@@ -1,10 +1,10 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "TPoseBlendViewMapper.h"
 #include "ICharacter.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "StdDynArray.hpp"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-
-
+#include "SceneBoneAnimAPI.h"
 
 
 

@@ -2,7 +2,7 @@
 #include "SHV_SepulcherState_Idle.h"
 #include "SHV_SepulcherState_Nav.h"
 #include "SHV_NightmareState_Death.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Slayer/Standard/StdMathTrig.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 #include "SHV_SequenceCategories.h"

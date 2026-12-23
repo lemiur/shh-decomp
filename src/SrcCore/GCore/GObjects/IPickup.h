@@ -1,6 +1,6 @@
 #ifndef IPICKUP_H
 #define IPICKUP_H
-
+#include "XMLHeader.h"
 #include "IMesh.h"
 #include "StdDynArray.hpp"
 #include "StdIDString.hpp"

@@ -1,6 +1,6 @@
 #ifndef XMLSPECIALFXOBJECTS_H
 #define XMLSPECIALFXOBJECTS_H
-
+#include "XMLHeader.h"
 #include "StdString.h"
 #include "StdColor.h"
 #include "StdMathVector.h"
@@ -11,7 +11,6 @@ struct TXMLPropertyFormatter;
 struct TDbgXmlPropertyReader;
 struct TRndVFX;
 struct ICameraControlManager;
-
 namespace XMLSpecialFXConstants
 {
 	enum
@@ -23,7 +22,6 @@ namespace XMLSpecialFXConstants
 		DISABLED_CHANNEL = -1
 	};
 }
-
 enum XMLSpecialFXType {
 	XML_SFX_NONE = -1,
 	XML_SFX_FIRST = 0,
@@ -51,7 +49,9 @@ static const char* XMLSpecialFXStrings[XML_SFX_COUNT + 1] =
 	"SFX_CinemaFilterTint", "SFX_CinemaFilterBrightness", "SFX_CinemaFilterToneMap", "SFX_CinemaFilterBloom", "SFX_CinemaFilterGrain",
 	"SFX_CinemaFilterDepthOfField", "SFX_MotionBlur", "SFX_HeatHaze", NULL
 };
-
+static const char* s_validCreateFX[] = { "SFX_DepthOfField", "SFX_Fog", "SFX_WeatherTextures", "SFX_WeatherRain", "SFX_WeatherSnow", "SFX_WeatherFog", "SFX_WeatherParticleFog", "SFX_CinemaFilterTint", "SFX_CinemaFilterBrightness", "SFX_CinemaFilterToneMap", "SFX_CinemaFilterBloom", "SFX_CinemaFilterGrain", "SFX_CinemaFilterDepthOfField", "SFX_MotionBlur", "SFX_HeatHaze", 0 };
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 struct TXMLSpecialFX {
 	// vfptr /* +0x000 */, 14-slot vtable
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10363080

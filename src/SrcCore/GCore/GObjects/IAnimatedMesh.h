@@ -1,7 +1,7 @@
 #ifndef IANIMATEDMESH_H
 #define IANIMATEDMESH_H
 
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "IMesh.h"
 
 struct TTypeInfoPrim;

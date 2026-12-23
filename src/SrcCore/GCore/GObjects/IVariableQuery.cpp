@@ -1,12 +1,12 @@
-#include <TPropertySystem.h>
+#include "Slayer\standard\TPropertySystem.h"
 #include "IVariableQuery.h"
 #include "InstanceManager.h"
 #include "GO.h"
-#include <slayer/standard/StdDynArray.hpp>
-#include "../VariableDefinition.h"
+#include "StdDynArray.hpp"
+#include "VariableOperationNames.h"
 INSTANCE_IMPLEMENT(IVariableQuery, IEntity) // FUNCTION: SHH 0x1084ceb0 // FUNCTION: SHH 0x1084cec0 // FUNCTION: SHH 0x1084ced0 // FUNCTION: SHH 0x1084cee0 // FUNCTION: SHH 0x1084cef0
-// include: c:\slayer\PC\Slayer\standard
-// include: c:\slayer\pc
+// include: c:\slayer\PC
+
 TArray<TString> IVariableQuery::s_dVariable1Array;
 #include <limits.h>
 #include "../VariableSystem.h"
@@ -45,7 +45,7 @@ const char* g_MathWithConstantString[] =
 const unsigned short VARIABLE_TYPE_READ_ONLY = 0x10;
 // The query editor refreshes its controls when the variable or mode changes.
 const unsigned short VARIABLE_QUERY_EDITOR_TYPE = 0x102;
-
+const char* g_RandString[] = { "Rand", 0 }; // GLOBAL: SHH 0x118e9448
 
 
 
@@ -532,7 +532,7 @@ void RandFloat(TVariableDefinition* pVariable1, IVariableQuery::TVariableQuery* 
 
 void (*g_SetToConstantFunc[3])(TVariableDefinition*, IVariableQuery::TVariableQuery*) = { BoolSetBoolConstant, IntSetIntConstant, FloatSetFloatConstant }; // GLOBAL: SHH 0x118e9450
 void (*g_SetToVariableFunc[3][3])(TVariableDefinition*, TVariableDefinition*) = { { BoolSetBool, 0, 0 }, { 0, IntSetInt, IntSetFloat }, { 0, FloatSetInt, FloatSetFloat } }; // GLOBAL: SHH 0x118e945c
-bool (*g_TestAgainstConstantFunc[3][6])(TVariableDefinition*, IVariableQuery::TVariableQuery*); // GLOBAL: SHH 0x118e9480
+bool (*g_TestAgainstConstantFunc[3][6])(TVariableDefinition*, IVariableQuery::TVariableQuery*) = { { 0, 0, 0, 0, BoolEqualBoolConstant, BoolNotEqualBoolConstant }, { IntLesserThanOrEqualIntConstant, IntGreaterThanOrEqualIntConstant, IntLessThanIntConstant, IntGreaterThanIntConstant, IntEqualIntConstant, IntNotEqualIntConstant }, { FloatLesserThanOrEqualFloatConstant, FloatGreaterThanOrEqualFloatConstant, FloatLessThanFloatConstant, FloatGreaterThanFloatConstant, FloatEqualFloatConstant, FloatNotEqualFloatConstant } }; // GLOBAL: SHH 0x118e9480
 bool (*g_TestAgainstVariable[3][3][6])(TVariableDefinition*, TVariableDefinition*) = // GLOBAL: SHH 0x118e94c8
 {
 	{ { 0, 0, 0, 0, BoolEqualBool, BoolNotEqualBool }, { 0 }, { 0 } },

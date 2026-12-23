@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "FXModulatorManager.h"
 #include "StdDynArray.hpp"
 #include "StdMemory.h"
@@ -6,7 +7,7 @@
 #include "TModulatorCos.h"
 #include "TModulatorCubic.h"
 #include "TModulatorLinear.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdArchive.h"
 #include "StdAssert.h"
 #include "StdSimple.h"
@@ -15,7 +16,6 @@
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../StdOS/PC/pcStdFile.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
 
 // GLOBAL: SHH 0x11dfd438
 TFXModulatorManagerPersistent* TFXModulatorManager::sm_pData;

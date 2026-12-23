@@ -1,9 +1,13 @@
-// include: c:\slayer\PC\Slayer\standard
-#include <TXMLPropertyFormatter.h>
+// include: c:\slayer\PC
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
+#include "Slayer\standard\TXMLPropertyFormatter.h"
 #include "SHV_CamComAlignedMelee.h"
 #include "SHV_CamComInterpPosOverride.h"
 #include "StdDynArray.hpp"
-#include <TXMLPropertyFormatter.hpp>
+#include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 #undef GetObject
 #include "GO.h"
@@ -14,13 +18,9 @@
 #include "../../SrcCore/GCore/AIAttributes.h"
 #include "StdColor.h"
 #include "StdAssert.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include <limits.h>
-
-
-
-
 
 
 

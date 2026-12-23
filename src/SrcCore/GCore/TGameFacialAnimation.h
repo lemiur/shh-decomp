@@ -1,6 +1,6 @@
 #ifndef TGAMEFACIALANIMATION_H
 #define TGAMEFACIALANIMATION_H
-
+#include "XMLHeader.h"
 #include "TDebugGrapher.h"
 #include "../../Slayer/Engine/EAnimation/TPoseSelector.h"
 #include "StdEmotion.h"

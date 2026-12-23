@@ -2,7 +2,7 @@
 #define SHV_SIAMSTATE_NAV_H
 
 #include "../../SrcCore/GScriptCore/Scripting.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
 
 template <class T>

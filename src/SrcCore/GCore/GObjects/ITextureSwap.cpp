@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "ITextureSwap.h"
 #include "InstanceManager.h"
 #include "TInstRenderData.h"
@@ -6,10 +7,9 @@
 INSTANCE_IMPLEMENT(ITextureSwap, IEntity) // FUNCTION: SHH 0x10381fc0 // FUNCTION: SHH 0x10381fd0 // FUNCTION: SHH 0x10381fe0 // FUNCTION: SHH 0x10381ff0 // FUNCTION: SHH 0x10382000
 // include: c:\slayer\pc\slayer\engine\egraphics
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/Engine/eGraphics/material/RndTexture.h"
 #include "Material/RndMaterial.h"
 #include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
 static inline TResourceManager* IResource() { return StdGetInterface()->base.pIF->pRes; }
 ITextureSwap::ITextureSwap() : m_TextureName(""), m_TextureNdx(0), m_MaterialNdx(0), m_MeshNdx(0), m_TextureHandle(0) // FUNCTION: SHH 0x10382040
@@ -20,7 +20,7 @@ ITextureSwap::~ITextureSwap() // FUNCTION: SHH 0x10382120
 	if (m_TextureHandle.IsPtrValid())
 		IResource()->Unlock(m_TextureHandle.m_pResBase, false, false);
 }
-
+#include "XMLHeader.h"
 bool ITextureSwap::Init() // FUNCTION: SHH 0x10382200
 {
 	TFileName fileName(m_TextureName.GetBufPtr());

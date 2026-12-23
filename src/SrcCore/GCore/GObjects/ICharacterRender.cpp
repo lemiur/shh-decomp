@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "ICharacter.h"
 #include "StdDynArray.hpp"
 #include "IStreamedCinematicManager.h"
@@ -8,14 +9,14 @@ static const unsigned int FADE_SEQUENCE_HOLD_FINAL = 0x1;
 // The first script interpolation channel scales the render alpha.
 static const int SCRIPT_INTERP_ALPHA = 0;
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
-#include "../../GHavokPhysics/HavokCharacterPhysics.h"
+#include "HavokCharacterPhysics.h"
 #include "ICameraControl.h"
 #include "ICharacterPhysics.h"
 #include "GO.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
@@ -24,9 +25,8 @@ inline TActiveProfilerGuard::TActiveProfilerGuard(ICharacter* pCharacter, EActiv
 #include "CharScriptImplement.h"
 #include "TargetFinder.h"
 #include "../AIAttributes.h"
-
-
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 
 
 

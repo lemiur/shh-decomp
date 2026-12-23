@@ -1,6 +1,6 @@
 #include "AIActionLoadWeaponCovered.h"
 #include "IAIHint.h"
-
+#include "XMLHeader.h"
 
 
 

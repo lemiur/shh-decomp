@@ -1,9 +1,9 @@
 // SHV_Needler_SeqNav.cpp
 #include "SHV_NeedlerCharacter.h"
 #include "AutoGenCharSeq.h"
-#include "../../SrcCore/GCore/AIBrain.h"
-
-
+#include "AIBrain.h"
+// Declared ahead of its definition in retail: its .bss order shows it (the Xbox 360 build agrees). The form is inferred.
+namespace seq_Needler_Ceil_Loop_namespace { struct seq_Needler_Ceil_Loop; }
 
 
 

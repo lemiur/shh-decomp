@@ -92,10 +92,10 @@ const TIDString g_idsCommandWeapon6 = TIDStringLiteral("COMMAND_WEAPON_6");
 const TIDString g_idsCommandWeapon7 = TIDStringLiteral("COMMAND_WEAPON_7");
 const TIDString g_idsCommandWeapon8 = TIDStringLiteral("COMMAND_WEAPON_8");
 
-static const TIDString s_idsCommand_0x59 = TIDStringLiteral("COMMAND_SWEET_HACK_TURN_LEFT"); // 0x11a9451c
-static const TIDString s_idsCommand_0x5a = TIDStringLiteral("COMMAND_SWEET_HACK_TURN_RIGHT"); // 0x11a943b4
-static const TIDString s_idsCommand_0x5b = TIDStringLiteral("COMMAND_SWEET_HACK_LOOK_UP"); // 0x11a9442c
-static const TIDString s_idsCommand_0x5c = TIDStringLiteral("COMMAND_SWEET_HACK_LOOK_DOWN"); // 0x11a94504
+const TIDString g_idsCommandSweetHackTurnLeft = TIDStringLiteral("COMMAND_SWEET_HACK_TURN_LEFT"); // 0x11a9451c
+const TIDString g_idsCommandSweetHackTurnRight = TIDStringLiteral("COMMAND_SWEET_HACK_TURN_RIGHT"); // 0x11a943b4
+const TIDString g_idsCommandSweetHackLookUp = TIDStringLiteral("COMMAND_SWEET_HACK_LOOK_UP"); // 0x11a9442c
+const TIDString g_idsCommandSweetHackLookDown = TIDStringLiteral("COMMAND_SWEET_HACK_LOOK_DOWN"); // 0x11a94504
 
 unsigned char TIDStringToCommand(const TIDString& id) // FUNCTION: SHH 0x1030d460
 {
@@ -180,10 +180,10 @@ unsigned char TIDStringToCommand(const TIDString& id) // FUNCTION: SHH 0x1030d46
 	else if (id == g_idsCommandWeapon6) return 0x56;
 	else if (id == g_idsCommandWeapon7) return 0x57;
 	else if (id == g_idsCommandWeapon8) return 0x58;
-	else if (id == s_idsCommand_0x59) return 0x59;
-	else if (id == s_idsCommand_0x5a) return 0x5a;
-	else if (id == s_idsCommand_0x5b) return 0x5b;
-	else if (id == s_idsCommand_0x5c) return 0x5c;
+	else if (id == g_idsCommandSweetHackTurnLeft) return 0x59;
+	else if (id == g_idsCommandSweetHackTurnRight) return 0x5a;
+	else if (id == g_idsCommandSweetHackLookUp) return 0x5b;
+	else if (id == g_idsCommandSweetHackLookDown) return 0x5c;
 	else return 0x5d;
 }
 
@@ -270,9 +270,9 @@ const TIDString& CommandToTIDString(unsigned char cmd) // FUNCTION: SHH 0x1030e0
 	else if (cmd == 0x56) return g_idsCommandWeapon6;
 	else if (cmd == 0x57) return g_idsCommandWeapon7;
 	else if (cmd == 0x58) return g_idsCommandWeapon8;
-	else if (cmd == 0x59) return s_idsCommand_0x59;
-	else if (cmd == 0x5a) return s_idsCommand_0x5a;
-	else if (cmd == 0x5b) return s_idsCommand_0x5b;
-	else if (cmd == 0x5c) return s_idsCommand_0x5c;
+	else if (cmd == 0x59) return g_idsCommandSweetHackTurnLeft;
+	else if (cmd == 0x5a) return g_idsCommandSweetHackTurnRight;
+	else if (cmd == 0x5b) return g_idsCommandSweetHackLookUp;
+	else if (cmd == 0x5c) return g_idsCommandSweetHackLookDown;
 	else return g_idsCommandInvalid;
 }

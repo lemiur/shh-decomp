@@ -1,9 +1,10 @@
 // include: c:\slayer\PC\Slayer\StdOs
+#include "RenderAPI.h"
 #include <StdGlobalSessionStorage.h>
 #include "SHV_TSilentHillLoadSaveInterface.h"
-#include "../../SrcCore/GCore/GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
@@ -12,16 +13,15 @@
 #include "SHV_UIScript.h"
 #include "SHV_SHELL_GameScript.h"
 #include "SHV_IAlex.h"
-
+const char* UNLOCKABLE_COSTUMES[] = { "UnlockableCostume_YoungAlex", "UnlockableCostume_Sheriff", "UnlockableCostume_Trucker", "UnlockableCostume_Orderly", "UnlockableCostume_OrderSoldier", "UnlockableCostume_PyramidHead", 0 }; // GLOBAL: SHH 0x118ff370
 namespace Sessions
 {
-
 static const unsigned int SAVE_SLOT_DATA_SIZE = 0xA5000;
 static const unsigned int SAVE_GAME_DATA_SIZE = 0x33A800;
 static const int CURRENT_SAVE_GAME_VERSION = 14;
 
-static const char* s_pcApplicationFolderName = "Silent Hill Homecoming";
-static const char* s_xboxThumbnailFileName = "interface\\XContentThumbnail.png";
+static const char* g_sPCapplicationFolderName = "Silent Hill Homecoming";
+static const char* g_sXboxThumbnailFileName = "interface\\XContentThumbnail.png";
 
 TSilentHillLoadSaveInterface* TSilentHillLoadSaveInterface::m_spInstance = 0;
 int TSilentHillLoadSaveInterface::m_scurrentUserId = -1;
@@ -741,12 +741,12 @@ void TSilentHillLoadSaveInterface::OnLoadGameFailed(Sessions::TSessionReturnCode
 
 const char* TSilentHillLoadSaveInterface::PC_GetApplicationFolderName() const // FUNCTION: SHH 0x10ee5900
 {
-	return s_pcApplicationFolderName;
+	return g_sPCapplicationFolderName;
 }
 
 const char* TSilentHillLoadSaveInterface::Xbox_GetThumbnailFileName() const // FUNCTION: SHH 0x10ee5910
 {
-	return s_xboxThumbnailFileName;
+	return g_sXboxThumbnailFileName;
 }
 
 } // namespace Sessions
@@ -800,14 +800,14 @@ void ISilentHillLoadSaveManager::Object_Remove() // FUNCTION: SHH 0x10ee5ad0
 // FUNCTION: SHH 0x10ee68e0 ?CreateDefaultInstance@?$TScriptDefTemplate@UISilentHillLoadSaveManager@@@@MAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10ee6a80 ??_G?$TScriptDefTemplate@UISilentHillLoadSaveManager@@@@UAEPAXI@Z
 
-// GLOBAL: SHH 0x118ff370
-const char* UNLOCKABLE_COSTUMES[] =
-{
-	"UnlockableCostume_YoungAlex",
-	"UnlockableCostume_Sheriff",
-	"UnlockableCostume_Trucker",
-	"UnlockableCostume_Orderly",
-	"UnlockableCostume_OrderSoldier",
-	"UnlockableCostume_PyramidHead",
-	0
-};
+
+
+
+
+
+
+
+
+
+
+

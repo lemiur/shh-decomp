@@ -11,7 +11,7 @@
 #include "GObjects/GO.h"
 #include "AISensorMgr.h"
 #include "AIWorkingMemory.h"
-#include "GObjects/ICharacter.h"
+#include "gobjects\ICharacter.h"
 #include "AITriggers.h"
 #include "AITools.h"
 #include "AIEvents.h"

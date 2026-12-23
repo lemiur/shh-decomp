@@ -16,7 +16,7 @@
 #define stricmp _stricmp
 #include "xmlcfg.h"
 #include "../../../Slayer/Standard/StdMalloc.h"
-
+static XMLCH *uriXMLNS = "http://www.w3.org/2000/xmlns/";
 /* CLEANUP_ATTS is used in ParseStartTag and XMLParser_Parse. The caller
    declares LPXMLRUNTIMEATT pAtt. */
 #define CLEANUP_ATTS \
@@ -30,7 +30,7 @@ if (RT->atts->length) { \
   } \
   XMLVector_Resize(RT->atts, 0); \
 }
-
+static XMLCH *uriXML = "http://www.w3.org/XML/1998/namespace";
 /* INIT_NSSCOPE is used in ParseAttributes.
    initializes new scope for pTag->Scope, copies namespaces from pTag->prevScope
    and sets RT->nsScope. After this we can refer to current namespace with

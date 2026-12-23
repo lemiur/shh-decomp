@@ -2,7 +2,7 @@
 #define WPNCOMCASING_H
 
 #include "IWeapon.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndModel;
 

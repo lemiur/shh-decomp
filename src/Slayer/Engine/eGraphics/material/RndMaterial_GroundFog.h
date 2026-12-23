@@ -1,7 +1,7 @@
 #ifndef RNDMATERIAL_GROUNDFOG_H
 #define RNDMATERIAL_GROUNDFOG_H
 
-#include "RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "../RndColor.h"
 
 struct TRndMaterial_GroundFog : public TRndMaterial

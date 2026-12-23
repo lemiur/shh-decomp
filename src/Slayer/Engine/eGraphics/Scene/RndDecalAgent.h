@@ -3,7 +3,7 @@
 
 #include "RndAgent.h"
 #include "RndPortalAgent.h"
-#include "RndDecalInterface.h"
+#include "Scene/RndDecalInterface.h"
 
 template <class T> struct TResource;
 struct TRndMaterial;

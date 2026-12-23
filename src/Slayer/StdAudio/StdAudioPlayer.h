@@ -1,13 +1,13 @@
 #ifndef STDAUDIOPLAYER_H
 #define STDAUDIOPLAYER_H
-
+#include "XMLHeader.h"
 #include "Lib/Common/StdAudioEmitter.h"
 #include "StdAudioString.h"
 #include "StdAudioError.h"
 #include "StdAudioGroup.h"
 #include "StdAudioPatchType.h"
 #include "StdAudioLock.h"
-#include "../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 namespace StdAudio { struct StdAudioEvent; }
 struct TXMLPropertyFormatter;

@@ -10,10 +10,10 @@ struct TArchive {
 	unsigned int minRequiredVersion; /* +0x008 */
 	bool m_bArchiveDefaults; /* +0x00C */
 	TString* errorMessage; /* +0x010 */
-	TArchive(); // stdarchive.h:46
-	virtual ~TArchive(); // vtbl slot 0, stdarchive.h:47
+	TArchive() { version = -1; m_bArchiveDefaults = false; minRequiredVersion = 0; errorMessage = 0; } // stdarchive.h:46
+	virtual ~TArchive() {} // vtbl slot 0, stdarchive.h:47
 	virtual bool IsReading() = 0; // vtbl slot 1
-	virtual bool GetRequiresEndianSwap() const; // vtbl slot 2, stdarchive.h:51
+	virtual bool GetRequiresEndianSwap() const { return false; } // vtbl slot 2, stdarchive.h:51
 	virtual TArchive& operator<<(bool&) = 0; // vtbl slot 13
 	virtual TArchive& operator<<(int&) = 0; // vtbl slot 12
 	virtual TArchive& operator<<(unsigned int&) = 0; // vtbl slot 11
@@ -50,5 +50,6 @@ struct TArchive {
 TArchive& operator<<(TArchive& archive, TString& string);
 
 unsigned int Version_GetTech(); // stdarchive.cpp:5
+#define TECH_VERSION Version_GetTech()
 
 #endif

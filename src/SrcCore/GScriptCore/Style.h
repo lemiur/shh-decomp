@@ -2,7 +2,7 @@
 #define STYLE_H
 
 #include "StdDynArray.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 namespace HavokAnimationAPI { struct THavokAnimData; }
 struct TAnimPlayState;

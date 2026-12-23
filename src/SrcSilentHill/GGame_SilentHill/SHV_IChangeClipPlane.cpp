@@ -1,12 +1,12 @@
+#include "RenderAPI.h"
 #include "SHV_IChangeClipPlane.h"
 #include "InstanceManager.h"
 #include "GO.h"
 #include "ICameraControl.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
-
+#include "CameraPriorityNames.h"
 INSTANCE_IMPLEMENT(IChangeClipPlane, IEntity) // FUNCTION: SHH 0x10e27e60 // FUNCTION: SHH 0x10e27e70 // FUNCTION: SHH 0x10e27e80 // FUNCTION: SHH 0x10e27e90 // FUNCTION: SHH 0x10e27ea0
-
-
+#include "SHV_CharClassNames.h"
+#include "CameraDebugModes.h"
 
 
 

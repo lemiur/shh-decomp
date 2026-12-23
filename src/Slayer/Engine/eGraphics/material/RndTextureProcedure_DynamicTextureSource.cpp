@@ -1,11 +1,11 @@
-#include <rndtextureprocedure.h>
-#include "../../../Standard/StdDynArray.hpp"
+#include "RenderAPI.h"
+#include <RndTextureProcedure.h>
+#include "StdDynArray.hpp"
 #include "RndDynamicTexture.h"
-#include "../Geometry/RndRenderable.h"
+#include "Geometry/rndRenderable.h"
 #include "../VisualHints/RndVisualHint_Texture.h"
 #include "RndTextureProcedure_DynamicTextureSource.h"
 // include: c:\slayer\pc\slayer\engine\egraphics\material
-
 
 
 

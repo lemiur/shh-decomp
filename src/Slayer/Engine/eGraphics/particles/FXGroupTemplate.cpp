@@ -1,12 +1,12 @@
+#include "RenderAPI.h"
 #include "FXGroupTemplate.h"
 #include "FXEventMapper.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "StdAssert.h"
 #include "StdDynArray.hpp"
 #include "StdMem_Track.h"
 #include "StdMathTrig.h"
 #include "StdSimple.h"
-
 #include "StdFile.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include <string.h>

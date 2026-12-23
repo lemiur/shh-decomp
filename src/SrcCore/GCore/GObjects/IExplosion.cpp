@@ -1,3 +1,4 @@
+#include "XMLHeader.h"
 #include "IExplosion.h"
 #include "InstanceManager.h"
 #include "GO.h"
@@ -23,7 +24,6 @@
 #include "GameCharState.h"
 #include "../../GHavokPhysics/HavokCollisionSystem.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
-
 
 
 

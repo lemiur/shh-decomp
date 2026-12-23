@@ -1,8 +1,13 @@
-#include <TXMLPropertyFormatter.h>
-// include: c:\slayer\PC\Slayer\standard
+#include "RenderAPI.h"
+#include "CameraPriorityNames.h"
+#include "SHV_CharClassNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "Slayer\standard\TXMLPropertyFormatter.h"
+// include: c:\slayer\PC
 #include "SHV_CamComFirstPerson.h"
 #include "StdDynArray.hpp"
-#include <TXMLPropertyFormatter.hpp>
+#include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 #include <limits.h>
 #include "GO.h"
@@ -10,18 +15,13 @@
 #include "CharacterInventory.h"
 #include "IPickup.h"
 #include "SHV_IAlex.h"
-#include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
-#include "StdMathTrig.h"
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-#include "CameraTools.h"
+#include "Geometry/rndModel.h"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
-#include <math.h>
-static float s_fMouseYawSensitivity = 40.0f;
-static float s_fMousePitchSensitivity = 22.5f;
+
 
 
 
@@ -116,7 +116,7 @@ void TSHVCamComFirstPerson::ModifyCameraData(TCamData& modified, TControlInput& 
 		float fRate = 0.0f;
 		if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 		{
-			fRate = MAbs(input.m_rotInput.y * s_fMousePitchSensitivity * modified.m_elapsed);
+			static float s_fMousePitchSensitivity = 22.5f; fRate = MAbs(input.m_rotInput.y * s_fMousePitchSensitivity * modified.m_elapsed);
 		}
 		else
 		{
@@ -143,7 +143,7 @@ void TSHVCamComFirstPerson::ModifyCameraData(TCamData& modified, TControlInput& 
 		float fRate = 0.0f;
 		if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 		{
-			fRate = MAbs(input.m_rotInput.x * s_fMouseYawSensitivity * modified.m_elapsed);
+			static float s_fMouseYawSensitivity = 40.0f; fRate = MAbs(input.m_rotInput.x * s_fMouseYawSensitivity * modified.m_elapsed);
 		}
 		else
 		{

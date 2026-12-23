@@ -1,7 +1,7 @@
 #include "StdAudioDecoder.h"
 #include "../../StdAudioPlayer.h"
 #include "../../StdAudioEvent.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioPlug.h"
 #include "../../StdAudioGroup.h"
 #include "../../../Standard/StdMemory.h"
@@ -9,8 +9,8 @@
 #include "../../StdAudioFilter.h"
 namespace
 {
-// Inferred name for the decoder's unset length and offset.
-const double unknownTime = -1.0;
+
+
 
 enum { SA_DEFAULT_DECODER_INPUT_PATCH_LENGTH = 32768 };
 }
@@ -24,8 +24,8 @@ StdAudio::StdAudioDecoder::StdAudioDecoder() // FUNCTION: SHH 0x10c31b80
 	m_pParentPlayer = 0;
 	m_nBytesProcessed = 0;
 	m_nBytesInSource = 0;
-	m_tOffset = unknownTime;
-	m_tLength = unknownTime;
+	m_tOffset = SA_TIME_UNKNOWN;
+	m_tLength = SA_TIME_UNKNOWN;
 	m_bZombie.Set(false);
 }
 StdAudio::StdAudioDecoder::~StdAudioDecoder() // FUNCTION: SHH 0x10c31c50
@@ -201,12 +201,12 @@ unsigned int StdAudio::StdAudioDecoder::GetSourceLength() // FUNCTION: SHH 0x10c
 
 double StdAudio::StdAudioDecoder::GetOffset() // FUNCTION: SHH 0x10c322d0
 {
-	return unknownTime;
+	return SA_TIME_UNKNOWN;
 }
 
 double StdAudio::StdAudioDecoder::GetLength() // FUNCTION: SHH 0x10c322f0
 {
-	return unknownTime;
+	return SA_TIME_UNKNOWN;
 }
 
 bool StdAudio::StdAudioDecoder::IsPlaying() // FUNCTION: SHH 0x10c32310

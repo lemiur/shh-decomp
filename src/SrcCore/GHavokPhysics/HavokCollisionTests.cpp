@@ -18,11 +18,11 @@
 namespace physics { namespace tests {
 // GLOBAL: SHH 0x11df5044
 TPhantom* sphereCaster; // GLOBAL: SHH 0x11df5048
-hkpSphereShape* sphereShape; // GLOBAL: SHH 0x11df504c
-TPhantom* cylinderCaster; // GLOBAL: SHH 0x11df5050
-hkpCylinderShape* cylinderShape; // GLOBAL: SHH 0x11df5054
-TPhantom* capsuleCaster; // GLOBAL: SHH 0x11df5058
-hkpCapsuleShape* capsuleShape; } }
+hkpSphereShape* sphereShape = 0; // GLOBAL: SHH 0x11df504c
+TPhantom* cylinderCaster = 0; // GLOBAL: SHH 0x11df5050
+hkpCylinderShape* cylinderShape = 0; // GLOBAL: SHH 0x11df5054
+TPhantom* capsuleCaster = 0; // GLOBAL: SHH 0x11df5058
+hkpCapsuleShape* capsuleShape = 0; } }
 void physics::tests::OnMapUnload() // FUNCTION: SHH 0x10f7d020
 {
 

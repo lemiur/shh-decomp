@@ -1,6 +1,6 @@
 #ifndef AISQUADMGR_H
 #define AISQUADMGR_H
-
+#include "VariableOperationNames.h"
 #include "AIDebug.h"
 #include "AIEnumValues.h"
 #include "StdDynArray.hpp"

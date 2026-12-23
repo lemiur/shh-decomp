@@ -1,3 +1,7 @@
+#include "RenderAPI.h"
+#include "AIDebugStateNames.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 #include "StdDynArray.hpp"
 #include "IInstancePtr.hpp"
 #include "IObject.h"
@@ -9,14 +13,14 @@
 #include "GameConsoleDebugDisplays.h"
 #include "GObjects/ICameraControl.h"
 #include "GObjects/ILetterBox.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "../../Slayer/Standard/StdRandom.h"
 #include "../../Slayer/Standard/StdTimer.h"
 #include "../../Slayer/Standard/StdMemory.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/StdMapSequencer.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "GObjects/GPhysicsData.h"
 #include "GObjects/ICutscene.h"
 #include "GameUI.h"
@@ -24,38 +28,34 @@
 #include "GObjects/CommandManager.h"
 #include "../../Slayer/Engine/eShellManager/gamemanager.h"
 #include "GObjects/IStreamedCinematicManager.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "TFontManager.h"
 #include "GOPhysics.h"
-float TGO::s_streamCinematicTime = 0.0f;
+static bool s_initialized = false;
 bool TGO::s_hudEnabled = true;
-int TGO::s_userCineIsRunningLock = 0;
-int TGO::s_nRunningDirectorCount = 0;
-TGO_Editor* TGO::s_pEditor = 0;
-
+bool TGO::s_bPlayerOnly = false;
+static int s_nSpawnStack = 0;
+static ILevelProperties* s_pCompareLevelProperties = 0;
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
 namespace
 {
 	enum { MultiplayerClient = 1, MultiplayerServer = 2 };
 }
-
 bool Editor_GetMapName(TString& name);
 #include "GObjects/GOTypes.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndClothMeshInterface.h"
-#include "../../Slayer/Engine/eShellManager/input/input.h"
+#include "input.h"
 #include "../../Slayer/Standard/StdTextReader.h"
 #include "../../SrcOptionalLibs/TSaxParser/TSaxParser.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
-
+#include "StdGlobalResource.h"
 #include "../../Slayer/Standard/StdMatrixList.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXParticleTemplate.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXParticleInstance.h"
-#include "../../Slayer/Engine/eGraphics/particles/FXModulatorManager.h"
+#include "particles\FXModulatorManager.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXTemplate.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXMeshTemplate.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXStripTemplate.h"
@@ -70,15 +70,15 @@ bool Editor_GetMapName(TString& name);
 #undef GetObject
 #endif
 
-static bool s_bGOInitialized = false;
-static int s_nSpawnCount1 = 0;
-static int s_nSpawnCount2 = 0;
+int TGO::s_userCineIsRunningLock = 0;
+int TGO::s_nRunningDirectorCount = 0;
+TGO_Editor* TGO::s_pEditor = 0;
 
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include <stdio.h>
 enum { MAX_SPAWN_RECURSE = 32 };
-static IObject* s_SpawnStack[MAX_SPAWN_RECURSE];
-static int s_nSpawnStack = 0;
+static IObject* s_dSpawnStack[MAX_SPAWN_RECURSE];
+
 
 #include "../GHavokPhysics/HavokCollisionTests.h"
 
@@ -111,7 +111,7 @@ TArray<IObject*> TGO::s_dDummyList;
 
 
 
-bool TGO::s_bPlayerOnly = false;
+float TGO::s_streamCinematicTime = 0.0f;
 
 TParticlePool<TFXParticleBasic> TGO::s_MasterParticleList;
 TFontManager* TGO::m_spFontManager = 0;
@@ -125,7 +125,7 @@ TArray<SaveState> TGO::s_saveStates;
 static void PushSpawnStack(IObject* pObject) // FUNCTION: SHH 0x10212d50 static PushSpawnStack
 {
 	ASSERTMSG(s_nSpawnStack < MAX_SPAWN_RECURSE, "You appear to have an infinite spawn recursion!");
-	s_SpawnStack[s_nSpawnStack++] = pObject;
+	s_dSpawnStack[s_nSpawnStack++] = pObject;
 }
 static void PopSpawnStack() // FUNCTION: SHH 0x10212e10 static PopSpawnStack
 {
@@ -140,7 +140,7 @@ static void PopSpawnStack() // FUNCTION: SHH 0x10212e10 static PopSpawnStack
 void TGO::Init() // FUNCTION: SHH 0x10211190
 {
 	s_pEditor = 0;
-	s_bGOInitialized = true;
+	s_initialized = true;
 	s_dDummyList.Clear();
 	Mem_PushCategory("Particle pool", MEMORYGROUP_PROGRAMMING);
 	TFXParticleBasic::s_nFixedParticleCount = 1000;
@@ -194,10 +194,10 @@ void TGO::CreateFontManager() // FUNCTION: SHH 0x10211290
 
 void TGO::Term() // FUNCTION: SHH 0x10211310
 {
-	s_bGOInitialized = false;
+	s_initialized = false;
 	s_dDummyList.Reset();
-	s_nSpawnCount2 = 0;
-	s_nSpawnCount1 = 0;
+	s_pCompareLevelProperties = 0;
+	s_nSpawnStack = 0;
 	s_MasterParticleList.Clear();
 	TMatrix4List::s_FixedMatrix4PoolMgr.Clear();
 	TMatrix4List::s_pFixedMatrix4Pool = 0;

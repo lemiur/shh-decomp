@@ -1,6 +1,6 @@
 #ifndef AIASTARNAVMESH_H
 #define AIASTARNAVMESH_H
-
+#include "XMLHeader.h"
 #include "AIAStarBase.h"
 #include "AIAStarGetNeighborCallback.h"
 #include "AIEnumValues.h"

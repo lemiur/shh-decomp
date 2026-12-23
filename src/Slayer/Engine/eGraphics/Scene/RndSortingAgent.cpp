@@ -1,7 +1,8 @@
+#include "RenderAPI.h"
 #include "RndSortingAgent.h"
 #include "../Geometry/RndGeometry.h"
 #include "../Geometry/RndMesh.h"
-#include "../material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include <d3d9.h>
 #include "../../../Standard/StdMem_Track.h"
 #include <new>
@@ -10,7 +11,7 @@ struct TRndSortNode
 {
 	TRndRenderable* m_pRenderable;
 };
-
+// path: Slayer\Engine\eGraphics\scene\RndSortingAgent.cpp
 struct TRndDepthNode : public TRndSortNode
 {
 	TRndLightBatch* m_pCurrentLightBatch;
@@ -18,7 +19,6 @@ struct TRndDepthNode : public TRndSortNode
 	TRndDepthNode* m_pNext;
 	TRndSceneList* m_pRenderList;
 };
-
 struct TRndSortBand
 {
 	unsigned int m_bias;
@@ -27,25 +27,32 @@ struct TRndSortBand
 	void Init(unsigned int numNodes);
 };
 
-// GLOBAL: SHH 0x11e57c90
-static TRndDepthNode* s_pNode;
-// GLOBAL: SHH 0x11e57c94
-static TRndSortNode* s_pFadeNode;
-// GLOBAL: SHH 0x11e57c9c
-static unsigned int s_refCounter;
-// GLOBAL: SHH 0x11e57ca0
-static TRndSortBand** s_ppNode;
-// GLOBAL: SHH 0x11e57ca4
-static TRndSortBand* s_sortingBands;
-static TRndSortBand* s_pCurrentSortBand; // GLOBAL: SHH 0x11e57ca8
-static TRndDepthNode* s_pCurrentDepthNode; // GLOBAL: SHH 0x11e57cac
+
+unsigned int TRndSortingAgent::s_maxSortingNodes = 0; // GLOBAL: SHH 0x11e57c8c
+
+static TRndDepthNode* s_pNode = 0; // GLOBAL: SHH 0x11e57c90
+
+static TRndSortNode* s_pFadeNode = 0; // GLOBAL: SHH 0x11e57c94
+
+static unsigned int s_numFadeNodes = 0; // GLOBAL: SHH 0x11e57c98
+
+static unsigned int s_refCounter = 0; // GLOBAL: SHH 0x11e57c9c
+static TRndSortBand** s_ppNode = 0; // GLOBAL: SHH 0x11e57ca0
+static TRndSortBand* s_sortingBands = 0; // GLOBAL: SHH 0x11e57ca4
 #include "../VisualHints/RndVisualHint_AddLight.h"
-#include "RndLight.h"
+#include "Scene/rndLight.h"
 #include "../system/RndCameraState.h"
 #include "../../../Standard/StdSimple.h"
 #include "../../../Standard/StdTimer.h"
 static unsigned char s_sortingGroupBias[RND_MATERIAL_SORTGROUP_NUMTYPES]; // GLOBAL: SHH 0x11e57864
 static TRndSortBand* s_sortingGroupBand[RND_MATERIAL_SORTGROUP_MAXNUMTYPES + 1]; // GLOBAL: SHH 0x11e57888
+struct TRndSortNodeShader
+{
+	TRndSortNodeCategorized* m_pNode;
+	TRndSortNodeCategorized** m_ppNode;
+	TRndSortNodeShader() { Clear(); } void Clear() { m_pNode = 0; m_ppNode = &m_pNode; }
+};
+static TRndSortNodeShader s_shaderGroups[RND_MATERIAL_NUMTYPES]; // GLOBAL: SHH 0x11e57cc0
 struct TRndSortingGroupMask
 {
 	unsigned int m_mask[8];
@@ -67,7 +74,7 @@ struct TRndSortingGroupMask
 		m_mask[index] |= 1u << shift;
 	}
 };
-static TRndSortingGroupMask s_usedSortingGroups; // GLOBAL: SHH 0x11e57de8
+static TRndSortingGroupMask s_sortGroupMask; // GLOBAL: SHH 0x11e57de8
 
 inline void TRndSortBand::Init(unsigned int bias)
 {
@@ -86,7 +93,7 @@ inline void TRndSortNodeBias::operator+=(unsigned char group)
 	data += static_cast<unsigned int>(group) << 24;
 }
 
-static unsigned int s_activeLightReceiverFlag; // GLOBAL: SHH 0x11e57c88
+static unsigned int s_lightingFlags; // GLOBAL: SHH 0x11e57c88
 
 struct TRndConcatenatedGeometry : public TRndGeometry
 {
@@ -153,16 +160,9 @@ inline void TRndSortNodeCategorized::Init(TRndMaterial* pMaterial) // FUNCTION: 
 
 }
 
-struct TRndSortNodeShader
-{
-	TRndSortNodeCategorized* m_pNode;
-	TRndSortNodeCategorized** m_ppNode;
-	TRndSortNodeShader() { Clear(); } void Clear() { m_pNode = 0; m_ppNode = &m_pNode; }
-};
-static TRndSortNodeShader s_shaderGroups[RND_MATERIAL_NUMTYPES]; // GLOBAL: SHH 0x11e57cc0
-static unsigned int s_numFadeNodes; // GLOBAL: SHH 0x11e57c98
+static TRndSortBand* s_pCurrentSortBand = 0; // GLOBAL: SHH 0x11e57ca8
 static unsigned int s_defaultLightingFlags; // GLOBAL: SHH 0x11e57860
-unsigned int TRndSortingAgent::s_maxSortingNodes; // GLOBAL: SHH 0x11e57c8c
+static TRndDepthNode* s_pCurrentDepthNode = 0; // GLOBAL: SHH 0x11e57cac
 TRndSortingAgent::TRndSortingAgent() // FUNCTION: SHH 0x111393f0
 {
 	InitLists(RND_SORTINPUTLIST_MAX, RND_SORTLIST_MAX, RND_NUM_RENDERPASSES);
@@ -177,7 +177,7 @@ TRndSortingAgent::TRndSortingAgent() // FUNCTION: SHH 0x111393f0
 		s_pNode = new TRndDepthNode[s_maxSortingNodes];
 		s_pFadeNode = new TRndSortNode[s_maxSortingNodes];
 		s_numFadeNodes = 0;
-		s_activeLightReceiverFlag = 0;
+		s_lightingFlags = 0;
 		s_defaultLightingFlags = 0;
 		for (unsigned int i = 0; i < RND_MATERIAL_NUMTYPES; ++i)
 			s_shaderGroups[i].Clear();
@@ -914,15 +914,15 @@ inline void TRndSortingAgent::ProcessConcatenatedGeometry(TRndMaterial* pMateria
 		}
 	}
 }
-
-
-
-
-
-
-
-
-
+inline void TRndSortingAgent::AddGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndSceneList* pRenderList, unsigned int sortingHint)
+{
+	if (m_pCurrentLightBatch)
+		m_pCurrentLightBatch->AddRenderable(pRenderList, pMaterial, pRenderable);
+	else
+	{
+		pRenderList->AddMaterial(pMaterial); pRenderList->AddRenderable(pRenderable, 1);
+	}
+}
 inline void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRenderable* pRenderable, TRndSortNodeBias depth, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, unsigned int sortingHint) // FUNCTION: SHH 0x1113eb20
 {
 	if (!pMaterial->PreProcessVisualHints(pRenderable))
@@ -934,14 +934,14 @@ inline void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRende
 		{
 			if (!pMaterial->m_shadowmapAlphaTestMode)
 			{
-				if (m_pCurrentLightBatch)
-					m_pCurrentLightBatch->AddRenderable(pRenderListOpaque, pMaterial, pRenderable);
-				else
-				{
-					pRenderListOpaque->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
-					pRenderListOpaque->AddRenderable(pRenderable, 1);
-				}
+				AddGeometry(pMaterial, pRenderable, pRenderListOpaque, sortingHint);
 			}
+
+
+
+
+
+
 			else
 			{
 				pRenderListTranslucent->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
@@ -954,15 +954,15 @@ inline void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRende
 	if (pRenderable->IsOpaque())
 	{
 		if (!(sortingHint & 0x80))
-		{
-			if (m_pCurrentLightBatch)
-				m_pCurrentLightBatch->AddRenderable(pRenderListOpaque, pMaterial, pRenderable);
-			else
-			{
-				pRenderListOpaque->m_renderableList.CreateAndAddLink(pMaterial, RND_SCENELINK_MATERIAL);
-				pRenderListOpaque->AddRenderable(pRenderable, 1);
-			}
-		}
+			AddGeometry(pMaterial, pRenderable, pRenderListOpaque, sortingHint);
+
+
+
+
+
+
+
+
 		return;
 	}
 
@@ -973,9 +973,9 @@ inline void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRende
 			unsigned char currentSortingGroup = s_sortingGroupBias[pMaterial->m_sortingGroup];
 			bool bNeedsNode = true;
 			TRndSortBand* pBand;
-			if (!s_usedSortingGroups.TestBit(currentSortingGroup))
+			if (!s_sortGroupMask.TestBit(currentSortingGroup))
 			{
-				s_usedSortingGroups.SetBit(currentSortingGroup);
+				s_sortGroupMask.SetBit(currentSortingGroup);
 				if (static_cast<unsigned int>(s_pCurrentSortBand - s_sortingBands) < s_maxSortingNodes)
 				{
 					depth += currentSortingGroup;
@@ -998,7 +998,7 @@ inline void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRende
 				}
 			}
 			else
-				pBand = s_sortingGroupBand[currentSortingGroup];
+			{ pBand = s_sortingGroupBand[currentSortingGroup]; }
 
 			if (bNeedsNode && static_cast<unsigned int>(s_pCurrentDepthNode - s_pNode) < s_maxSortingNodes)
 			{
@@ -1034,14 +1034,14 @@ inline void TRndSortingAgent::ProcessGeometry(TRndMaterial* pMaterial, TRndRende
 		}
 	}
 }
-#include "../Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 
 void TRndSortingAgent::ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, unsigned int sortingHint) // FUNCTION: SHH 0x1113a2b0
 {
 	TRndImmGeometry* pGeometry = static_cast<TRndImmGeometry*>(pRenderable);
 	TRndMaterial* pMaterial = &*pGeometry->GetMaterial();
 	TBoundSphere meshBound;
-	if ((pRenderable->m_stateFlags & s_activeLightReceiverFlag) && pGeometry->IsLightReceiver())
+	if ((pRenderable->m_stateFlags & s_lightingFlags) && pGeometry->IsLightReceiver())
 	{
 		pRenderable->VisualHint_Light(pCurrentLight, m_pCurrentProjectorShaderConstants);
 	}
@@ -1053,7 +1053,7 @@ void TRndSortingAgent::ProcessIMMMesh(TRndStaticRenderable* pRenderable, TRndSce
 	}
 	TVector centrePos = camMtx * TVector(meshBound.m_center);
 	TRndSortNodeBias depth(centrePos.z - meshBound.m_radius);
-	s_usedSortingGroups.Clear();
+	s_sortGroupMask.Clear();
 	ProcessGeometry(pMaterial, pRenderable, depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
 
 
@@ -1073,15 +1073,15 @@ void TRndSortingAgent::ProcessIMMInstanceMesh(TRndStaticRenderable* pRenderable,
 	TRndImmGeometry* pGeometry = pInstance->m_pTemplateGeometry;
 	TRndMaterial* pMaterial = &*pGeometry->GetMaterial();
 	TBoundSphere meshBound;
-	if ((pGeometry->m_stateFlags & s_activeLightReceiverFlag) && pGeometry->IsLightReceiver() && pCurrentLight && pCurrentLight->m_technique == RND_LIGHT_TECHNIQUE_PERPIXEL) pRenderable->VisualHint_Light(pCurrentLight, 0);
+	if ((pGeometry->m_stateFlags & s_lightingFlags) && pGeometry->IsLightReceiver() && pCurrentLight && pCurrentLight->m_technique == RND_LIGHT_TECHNIQUE_PERPIXEL) pRenderable->VisualHint_Light(pCurrentLight, 0);
 	pInstance->GetBoundSphere(meshBound);
 	TVector centrePos = camMtx * TVector(meshBound.m_center);
 	TRndSortNodeBias depth(centrePos.z - meshBound.m_radius);
-	s_usedSortingGroups.Clear();
+	s_sortGroupMask.Clear();
 	ProcessGeometry(pMaterial, pInstance, depth, pRenderListOpaque, pRenderListTranslucent, sortingHint);
 }
 #include "../Geometry/RndParticleGeom.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, TRndSMData& camIDMask, TRndSMData& eyeMask, unsigned int sortingHint) // FUNCTION: SHH 0x1113a890
 {
 	TRndParticleGroup* pParticleGroup = static_cast<TRndParticleGroup*>(pRenderable);
@@ -1106,7 +1106,7 @@ void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, T
 	pRenderable->GetBoundSphere(meshBound);
 	TVector centrePos = camMtx * TVector(meshBound.m_center);
 	TArray<TRndParticleGeom*>& particleList = pParticleGroup->m_particle[0];
-	s_usedSortingGroups.Clear();
+	s_sortGroupMask.Clear();
 	for (unsigned int i = 0; i < numParticleInstances; ++i)
 	{
 		TRndParticleGeom* pImmBatch = particleList.At(i);
@@ -1140,7 +1140,7 @@ void TRndSortingAgent::ProcessParticleGroup(TRndStaticRenderable* pRenderable, T
 
 bool TRndSortingAgent::ProcessMeshLightAndLOD(TRndStaticRenderable* pRenderable, const unsigned int meshFlags, const unsigned int lodBitMask, TRndLight* pCurrentLight, const unsigned int shadowExclusion, const float sunStrength) // FUNCTION: SHH 0x1113acf0
 {
-	if ((pRenderable->m_stateFlags & s_activeLightReceiverFlag) && (meshFlags & 0x10) &&
+	if ((pRenderable->m_stateFlags & s_lightingFlags) && (meshFlags & 0x10) &&
 		(!(pCurrentLight->m_flags & 0x80) || (meshFlags & 0x60)) &&
 		(!(pCurrentLight->m_flags & 0x80) || !(meshFlags & 0x40)))
 	{
@@ -1174,7 +1174,7 @@ void TRndSortingAgent::ProcessMeshRef(TRndStaticRenderable* pRenderable, TRndSce
 	{
 		TBoundSphere meshBound;
 		pRenderable->GetBoundSphere(meshBound);
-		s_usedSortingGroups.Clear();
+		s_sortGroupMask.Clear();
 		const TVectorP& centre = meshBound.m_center;
 		const float bias = meshBound.m_radius - pMesh->m_sortBias;
 		TVector centrePos = camMtx * TVector(centre);
@@ -1207,7 +1207,7 @@ void TRndSortingAgent::ProcessMesh(TRndMeshStatic* pMesh, TRndSceneList* pRender
 	bool bVisible = pMesh->IsStatic() ? pMesh->IsValidForCurrentCamera(TRndCameraState::GetCurrentBase()) : 1;
 	if (bVisible && ProcessMeshLightAndLOD(pMesh, pMesh->m_flags, pMesh->m_lodBitField, pCurrentLight, shadowExclusion, 1.0f))
 	{
-		s_usedSortingGroups.Clear();
+		s_sortGroupMask.Clear();
 		const unsigned int numGeometries = pMesh->GetNumGeometries();
 		if (!(sortingHint & 0x8004))
 		{
@@ -1234,8 +1234,8 @@ void TRndSortingAgent::ProcessMesh(TRndMeshStatic* pMesh, TRndSceneList* pRender
 
 
 }
-#include "../Geometry/rndModel.h"
-#include "../system/RndMemory.h"
+#include "Geometry/rndModel.h"
+#include "System/RndMemory.h"
 void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRenderListOpaque, TRndSceneList* pRenderListTranslucent, TRndLight* pCurrentLight, const TMatrix4& camMtx, const unsigned int shadowExclusion, const float sunStrength, unsigned int sortingHint) // FUNCTION: SHH 0x1113b4c0
 {
 	struct TBoneSortGroup
@@ -1276,7 +1276,7 @@ void TRndSortingAgent::ProcessSkinnedModel(TRndModel* pModel, TRndSceneList* pRe
 		{
 			TBoundSphere meshBound;
 			pMesh->GetBoundSphere(meshBound);
-			s_usedSortingGroups.Clear();
+			s_sortGroupMask.Clear();
 
 			const TVectorP& centre = meshBound.m_center;
 			const float bias = meshBound.m_radius - pMesh->m_sortBias;
@@ -1496,12 +1496,12 @@ inline TRndLight* TRndSortingAgent::CalculateModelLightValidity(TRndDynamicRende
 			if (!(*pLightReceiverExclusionFlags & m_lightCameraFlags))
 			{
 				pDefaultCurrentLight = pValidLight;
-				s_activeLightReceiverFlag = s_defaultLightingFlags;
+				s_lightingFlags = s_defaultLightingFlags;
 			}
 			else
 			{
 				pDefaultCurrentLight = 0;
-				s_activeLightReceiverFlag = 0;
+				s_lightingFlags = 0;
 			}
 		}
 	}
@@ -1538,7 +1538,7 @@ struct TRndOcclusionGeometry
 
 #include "RndSector.h"
 #include "platform_specific\dx9\RndDriver_DX9.hpp"
-#include "../system/RndDisplayManager.h"
+#include "System/RndDisplayManager.h"
 
 
 
@@ -1817,7 +1817,7 @@ void TRndSortingAgent::Execute() // FUNCTION: SHH 0x1113c220
 				{
 					pLastDynamicParent = pTransformParent;
 
-					s_activeLightReceiverFlag = 0;
+					s_lightingFlags = 0;
 					shadowCasterExclusion = 0;
 					sunStrength = 1.0f;
 					pCurrentLight = 0;
@@ -1832,7 +1832,7 @@ void TRndSortingAgent::Execute() // FUNCTION: SHH 0x1113c220
 						if (!(m_exclusionFlags & m_lightCameraFlags))
 						{
 							pCurrentLight = m_pCurrentLight;
-							s_activeLightReceiverFlag = s_defaultLightingFlags;
+							s_lightingFlags = s_defaultLightingFlags;
 						}
 
 						if (!pRenderable->IsStatic())

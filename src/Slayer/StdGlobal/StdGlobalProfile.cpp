@@ -1,6 +1,6 @@
 // flags: /O2 /Ob2
 #include "StdGlobalProfile.h"
-#include "../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../Standard/StdSimple.h"
 #include <intrin.h>
 #include <string.h>

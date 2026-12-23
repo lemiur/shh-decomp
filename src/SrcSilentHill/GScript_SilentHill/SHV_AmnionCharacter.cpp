@@ -3,8 +3,8 @@
 #include "SHV_AmnionState_Idle.h"
 #include "SHV_AmnionState_Nav.h"
 #include "SHV_NightmareState_Death.h"
-#include "../../SrcCore/GCore/AIBrain.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "AIBrain.h"
+#include "StdDynArray.hpp"
 #include "SHV_SequenceCategories.h"
 #include "GO.h"
 

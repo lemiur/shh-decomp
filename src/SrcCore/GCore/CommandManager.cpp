@@ -1,5 +1,6 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
-#include "Slayer/Engine/eShellManager/input/input.h"
+#include "Slayer\Engine\eShellManager\input\input.h"
 #include "CommandManager.h"
 #include "InstanceManager.h"
 #include "GO.h"
@@ -14,7 +15,6 @@ static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
 #define MAX_BUFFERED_EVENTS MAX_INPUT_FRAMES
 #include "IRumbleRecorder.h"
 #include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
@@ -27,15 +27,15 @@ float autoValue2 = 0.0f;
 #define INPUT_DEVICE_INVALID INPUT_DEVICE_COUNT
 #define COMMAND_INVALID COMMAND_COUNT
 // include: c:\slayer\PC
-
-
-
-
-
-
-
-
-
+// flags: /D RND_EXTERNAL
+// Retail's object also holds the constants of these headers' classes.
+#include "AIAStarNavMeshFace.h"
+#include "../../Slayer/Engine/eGraphics/material/RndMaterial_LerpMaskNormalMap.h"
+#include "../../Slayer/Engine/eGraphics/material/RndMaterial_LerpMaskSkin.h"
+#include "../../Slayer/Engine/eGraphics/ViewportFX/RndVFXHeatHaze.h"
+#include "Scene/RndDecalInterface.h"
+#include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
+#include "VariableOperationNames.h"
 
 
 
@@ -3511,7 +3511,7 @@ const char* IToggleCharacterInputDisable::SlayEd_QueryDrawSpriteID() // FUNCTION
 #include "IInstance.h"
 #include "IInstancePtr.hpp"
 #include "ICharacter.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 struct TInstRenderData;
 struct TRumble;

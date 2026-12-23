@@ -6,7 +6,7 @@
 #include "FXStripSupport.h"
 #include "TColorModel.h"
 #include "StdSimple.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TFXStripInstance;
 struct TRndTexture;

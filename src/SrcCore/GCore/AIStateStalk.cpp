@@ -1,13 +1,13 @@
+#include "RenderAPI.h"
 #include "AIStateStalk.h"
 #include "AITools.h"
 #include "AI.h"
 #include "StdMem_Track.h"
 #include <float.h>
 #include "AIAttackMgr.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "GObjects/GO.h"
 #include "AIAttributes.h"
-
 
 
 

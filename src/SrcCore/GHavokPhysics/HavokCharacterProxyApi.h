@@ -5,7 +5,7 @@
 #include "HavokWorld.h"
 #include "HavokWorldApi.h"
 #include "StdMathVector.h"
-#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "HavokAnimationAPI.h"
 
 template <class T> class hkArray;
 class hkpGskCache;

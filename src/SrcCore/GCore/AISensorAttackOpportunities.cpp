@@ -1,13 +1,13 @@
+#include "XMLHeader.h"
 #include "AISensorAttackOpportunities.h"
 #include "AIWorldState.h"
 #include "StdDynArray.hpp"
 #include "GObjects/GO.h"
 #include "IAttackOpportunity.h"
 #include "AIWorkingMemory.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
-#include "GObjects/ICharacter.h"
-
+#include "ICharacter.h"
 
 
 

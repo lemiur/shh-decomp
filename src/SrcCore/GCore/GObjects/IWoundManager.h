@@ -8,7 +8,7 @@
 #include "StdMathHomogeneousMatrix.h"
 #include "StdMathMatrix.h"
 #include "StdSimple.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct ICharacter;
 struct TRndCamera;

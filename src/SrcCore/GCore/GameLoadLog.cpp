@@ -1,17 +1,17 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include "GameLoadLog.h"
 // FUNCTION: SHH 0x101ed5d0 ?Clear@?$TArray@I@@QAEXXZ
 
 
-#include "StdColor.h"
-#include "Slayer/standard/STdStringTable.h"
+#include "Slayer\standard\STdStringTable.h"
 #include "Slayer/Engine/eGraphics/Helpers/RndFont.h"
-#include "Slayer/Engine/eGraphics/VisualHints/RndVisualHint.h"
-#include "Slayer/Engine/eGraphics/system/RndDisplayManager.h"
+#include "VisualHints/RndVisualHint.h"
+#include "System/RndDisplayManager.h"
+#include <exception>
 // include: c:\slayer\PC
 // GLOBAL: SHH 0x118e3734
 bool TGameLoadLog::m_enabled = true;
-
 
 
 
@@ -28,12 +28,12 @@ void (*TGameLoadLog::m_dCustomDrawCallbacks[24])(float, float, void*);
 unsigned short TGameLoadLog::m_dString[24];
 TGameLoadLog::EMsgType TGameLoadLog::m_dType[24];
 void* TGameLoadLog::m_dCustomDrawCallbackArg[24];
-bool TGameLoadLog::m_overwriteLatestMessage;
-TStrTable* TGameLoadLog::m_stringTable;
-int TGameLoadLog::m_nString;
+bool TGameLoadLog::m_overwriteLatestMessage = false;
+TStrTable* TGameLoadLog::m_stringTable = 0;
+int TGameLoadLog::m_nString = 0;
 TRGB TGameLoadLog::s_white(255.0f, 255.0f, 255.0f);
 TRGB TGameLoadLog::m_dColors[24];
-
+TTrivialMemoryPool* TGameLoadLog::m_persistentMemPool = 0; // GLOBAL: SHH 0x11a90e5c
 
 
 

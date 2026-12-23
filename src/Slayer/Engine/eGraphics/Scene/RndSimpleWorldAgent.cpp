@@ -1,13 +1,13 @@
+#include "RenderAPI.h"
 #include "RndSimpleWorldAgent.h"
-#include "RndScene.h"
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdTimer.h"
 TRndSimpleWorldAgent::TRndSimpleWorldAgent() // FUNCTION: SHH 0x11138eb0
 {
 	InitLists(1, 0, 1);
 }
-
+// path: Slayer\Engine\eGraphics\scene\RndSimpleWorldAgent.cpp
 
 TRndSimpleWorldAgent::~TRndSimpleWorldAgent() // FUNCTION: SHH 0x11138f50
 {
@@ -23,7 +23,7 @@ void TRndSimpleWorldAgent::Execute() // FUNCTION: SHH 0x11138fe0
 	if (m_pInputLists[0]->m_renderableList.GetHead())
 	{
 
-		ASSERTMSG(camera, "No camera is Set for the list!!!");
+		ASSERTMSG(camera, "No camera is Set for the list!!!\n");
 	}
 
 	while (camera)

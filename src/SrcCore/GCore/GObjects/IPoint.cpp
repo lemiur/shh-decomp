@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "ILightEffectsManager.h"
 #include "StdDynArray.hpp"
 #include "IPoint.h"
@@ -9,15 +10,14 @@
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../VariableSystem.h"
 #include "ILevelProperties.h"
-#include "IWoundManager.h"
 #include "../GameLoadLog.h"
 INSTANCE_IMPLEMENT(IPoint, IEntity) // FUNCTION: SHH 0x1046b880 // FUNCTION: SHH 0x1046b890 // FUNCTION: SHH 0x1046b8a0 // FUNCTION: SHH 0x1046b8b0 // FUNCTION: SHH 0x1046b8c0
-
+#include "XMLHeader.h"
 IPoint::IPoint() // FUNCTION: SHH 0x1046b900
 {
 	m_bShowDirection = false;
 }
-
+#include "VariableOperationNames.h"
 IPoint::~IPoint() // FUNCTION: SHH 0x1046b930
 {
 }

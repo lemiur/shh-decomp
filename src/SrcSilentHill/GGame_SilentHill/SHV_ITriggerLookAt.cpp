@@ -1,16 +1,16 @@
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_ITriggerLookAt.h"
 #include "InstanceManager.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include <limits.h>
 #include "TProperty.h"
 #include "StdDynArray.hpp"
-#include "ICharacter.h"
+#include "gobjects\ICharacter.h"
 #include "SHV_ICharacterSilentHill.h"
 #include "IMesh.h"
 #include "GO.h"
 #include "TInstRenderData.h"
-#include "StdMem_Helper.h"
-#include "StdAssert.h"
 INSTANCE_IMPLEMENT(ITriggerLookAt, IBound) // FUNCTION: SHH 0x10e39550 // FUNCTION: SHH 0x10e39560 // FUNCTION: SHH 0x10e39570 // FUNCTION: SHH 0x10e39580 // FUNCTION: SHH 0x10e39590
 
 

@@ -1,11 +1,11 @@
 #ifndef RNDVISUALHINT_TEXTURE_H
 #define RNDVISUALHINT_TEXTURE_H
 
-#include "RndVisualHint.h"
+#include "VisualHints/RndVisualHint.h"
 #include "../RndColor.h"
-#include "../system/RndMemory.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
-#include "../Geometry/RndRenderable.h"
+#include "System/RndMemory.h"
+#include "StdGlobalResource.h"
+#include "Geometry/rndRenderable.h"
 
 struct TRndTexture;
 

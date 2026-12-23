@@ -2,7 +2,7 @@
 #define TLIGHTFAN_H
 
 #include "ILensFlare.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndLight.h"
+#include "Scene/rndLight.h"
 
 struct TRndProjectorLight;
 

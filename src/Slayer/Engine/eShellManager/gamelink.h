@@ -76,7 +76,7 @@ private:
 	}
 
 public:
-	TGameLinkManager() : m_head(0), m_tail(0) {}
+	TGameLinkManager() { m_tail = 0; m_head = 0; }
 	~TGameLinkManager();
 	bool Add(char* name, void (*callback)(float&, unsigned int&), unsigned int type, const char* pTimerName, ETimerGroup group);
 	bool Insert(char* name, void (*callback)(float&, unsigned int&), char* insertto_name, bool insertBefore, unsigned int type);

@@ -1,15 +1,15 @@
+#include "RenderAPI.h"
 #include "RndVtxFormat.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "../../../Standard/StdArchive.h"
 #include "../../../Standard/StdAssert.h"
 #include "../../../Standard/StdMemory.h"
 #include "../../../Standard/StdTrivialMemoryPool.h"
-
 enum { MAX_REGISTERED_FORMATS = 256 };
 static TRndVtxFormat* s_vtxFormatDB[MAX_REGISTERED_FORMATS];
 static unsigned int s_vtxFormatCnt;
-static unsigned short s_currentAttributeID;
-static unsigned short s_numVtxAttributes;
+static unsigned short s_currentAttributeID = 0;
+static unsigned short s_numVtxAttributes = 0;
 
 enum { MAX_VTX_ATTRIBUTES = 64 };
 static TRndVtxAttribute s_pVtxAttributes[MAX_VTX_ATTRIBUTES];
@@ -17,12 +17,6 @@ static TRndVtxAttribute s_pVtxAttributes[MAX_VTX_ATTRIBUTES];
 
 
 
-// GLOBAL: SHH 0x11900924
-unsigned short gpVtxAttributeByteSizesLookupTable[RND_VTXATTRIBUTESIZE_NUMTYPES] =
-{
-	2, 4, 6, 8, 4, 8, 12, 16, 1, 2,
-	3, 4, 2, 4, 6, 8, 4, 4, 4, 8
-};
 
 
 
@@ -40,7 +34,13 @@ const char* s_vtxAttribSizeName[] =
 	"H1", "H2", "H3", "H4", "F1", "F2", "F3", "F4", "B1", "B2",
 	"B3", "B4", "S1", "S2", "S3", "S4", "DCB4N", "S2N", "S4N"
 };
-static TIDString s_vtxFormatName;
+// GLOBAL: SHH 0x11900924
+unsigned short gpVtxAttributeByteSizesLookupTable[RND_VTXATTRIBUTESIZE_NUMTYPES] =
+{
+	2, 4, 6, 8, 4, 8, 12, 16, 1, 2,
+	3, 4, 2, 4, 6, 8, 4, 4, 4, 8
+};
+static TIDString s_name;
 
 
 
@@ -178,7 +178,7 @@ static TIDString MakeVtxFormatName(const TRndVtxAttribute* pAttributes, int numA
 
 TRndVtxFormat* TRndVtxFormat::MemoryImagePostLoad() // FUNCTION: SHH 0x1105be20
 {
-	s_vtxFormatName = MakeVtxFormatName(m_pVtxAttributes, m_numVtxAttributes);
+	s_name = MakeVtxFormatName(m_pVtxAttributes, m_numVtxAttributes);
 	return Register(true, m_pVtxAttributes, m_numVtxAttributes, true);
 }
 
@@ -260,7 +260,7 @@ TRndVtxFormat* TRndVtxFormat::Register(bool createPlatformData, const TRndVtxAtt
 			unsigned int mid = (limit + lower) >> 1;
 			curFormat = s_vtxFormatDB[mid];
 			pos = mid;
-			if (s_vtxFormatName == curFormat->m_name)
+			if (s_name == curFormat->m_name)
 			{
 				TRndVtxFormat* pFound = s_vtxFormatDB[mid];
 				if (!pFound->m_platformSpecificHandle && createPlatformData)
@@ -270,12 +270,12 @@ TRndVtxFormat* TRndVtxFormat::Register(bool createPlatformData, const TRndVtxAtt
 				++pFound->m_refCount;
 				return pFound;
 			}
-			if (s_vtxFormatName < curFormat->m_name)
+			if (s_name < curFormat->m_name)
 				limit = mid;
 			else
 				lower = mid + 1;
 		}
-		if (s_vtxFormatDB[pos]->m_name < s_vtxFormatName)
+		if (s_vtxFormatDB[pos]->m_name < s_name)
 			++pos;
 		for (unsigned int i = s_vtxFormatCnt; i > pos; --i)
 			s_vtxFormatDB[i] = s_vtxFormatDB[i - 1];
@@ -287,7 +287,7 @@ TRndVtxFormat* TRndVtxFormat::Register(bool createPlatformData, const TRndVtxAtt
 	ASSERT(pVtxFormat);
 	unsigned int stream0Count = 0;
 	unsigned int stream0Inc = 1;
-	pVtxFormat->m_name = s_vtxFormatName;
+	pVtxFormat->m_name = s_name;
 	for (unsigned short i = 0; i < numAttributes; ++i)
 	{
 		pVtxFormat->m_pVtxAttributes[i].m_usage = pAttributes[i].m_usage;
@@ -311,7 +311,7 @@ TRndVtxFormat* TRndVtxFormat::Register(bool createPlatformData, const TRndVtxAtt
 	TTrivialMemoryPool::PopMemoryPool();
 	if (streamOffsets && stream0Count < (unsigned int)numAttributes)
 	{
-		s_vtxFormatName = MakeVtxFormatName(pAttributes, stream0Count);
+		s_name = MakeVtxFormatName(pAttributes, stream0Count);
 		pVtxFormat->unk1C = Register(createPlatformData, pAttributes, stream0Count, false);
 	}
 	return pVtxFormat;
@@ -360,7 +360,7 @@ TRndVtxFormat* TRndVtxFormat::LoadFromArchive(TArchive& archive, bool addToDB) /
 	TRndVtxFormat* pFormat = 0;
 	if (addToDB)
 	{
-		s_vtxFormatName = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
+		s_name = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
 		pFormat = Register(true, s_pVtxAttributes, s_numVtxAttributes, true);
 	}
 	return pFormat;
@@ -616,7 +616,7 @@ TRndVtxFormat* TRndVtxFormat::CreateStaticVtxFormat(const TRndVtxFormat* pSrcVtx
 	s_pVtxAttributes[i + 1].m_usage = RND_VTXATTRIBUTEUSAGE_NORMAL;
 	s_pVtxAttributes[i + 1].m_size = RND_VTXATTRIBUTESIZE_BYTE_4;
 	TRndVtxFormat* pFormat = 0;
-	s_vtxFormatName = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
+	s_name = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
 	pFormat = Register(true, s_pVtxAttributes, s_numVtxAttributes, true);
 	return pFormat;
 }
@@ -670,7 +670,7 @@ TRndVtxFormat* TRndVtxFormat::CreateStaticLightmappedVtxFormat(const TRndVtxForm
 	s_pVtxAttributes[i].m_usage = RND_VTXATTRIBUTEUSAGE_TEXCOORD;
 	s_pVtxAttributes[i].m_size = RND_VTXATTRIBUTESIZE_FLOAT32_2;
 	TRndVtxFormat* pFormat = 0;
-	s_vtxFormatName = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
+	s_name = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
 	pFormat = Register(true, s_pVtxAttributes, s_numVtxAttributes, true);
 	return pFormat;
 }
@@ -724,7 +724,7 @@ TRndVtxFormat* TRndVtxFormat::CreateSkinnedVtxFormat(const TRndVtxFormat* pSrcVt
 	s_pVtxAttributes[i + 1].m_usage = RND_VTXATTRIBUTEUSAGE_SKINNINGWEIGHTS;
 	s_pVtxAttributes[i + 1].m_size = RND_VTXATTRIBUTESIZE_FLOAT32_4;
 	TRndVtxFormat* pFormat = 0;
-	s_vtxFormatName = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
+	s_name = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
 	pFormat = Register(true, s_pVtxAttributes, s_numVtxAttributes, true);
 	return pFormat;
 }
@@ -759,7 +759,7 @@ TRndVtxFormat* TRndVtxFormat::CreateSkinnedVtxFormat(const TRndVtxFormat* pSrcVt
 TRndVtxFormat* TRndVtxFormat::EndAndRegister(bool createPlatformData, bool streamOffsets) // FUNCTION: SHH 0x1105bf90
 {
 	Mem_PushCategory("VtxFormat", MEMORYGROUP_RENDERER_SYSTEM);
-	s_vtxFormatName = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
+	s_name = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
 	TRndVtxFormat* pFormat = Register(createPlatformData, s_pVtxAttributes, s_numVtxAttributes, streamOffsets);
 	Mem_PopCategory("VtxFormat");
 	return pFormat;

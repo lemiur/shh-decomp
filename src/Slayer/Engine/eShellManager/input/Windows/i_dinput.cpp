@@ -1,8 +1,8 @@
-// include: c:\slayer\PC\Slayer\standard
+// include: c:\slayer\PC
 // include: c:\slayer\pc\slayer\engine\eshellmanager\input\windows\..
 #include <input.h>
 #include "i_dinput.h"
-#include <circularqueue.h>
+#include "Slayer\standard\circularqueue.h"
 #include <mmsystem.h>
 #include <limits.h>
 #include "../../../../Standard/StdMem_Track.h"
@@ -18,25 +18,25 @@ namespace
 	const unsigned int DEBUG_KEY_FIRST_DELAY = 25;
 	const unsigned int DEBUG_KEY_REPEAT_DELAY = 2;
 
+	// One object: retail stores these in declaration order with the queue's constructor call between them, which
+	// separate statics would not give. The map does not name it, so the names are invented.
 	// GLOBAL: SHH 0x11df47c8
-	HWND s_hWnd;
-	// GLOBAL: SHH 0x11df47cc
-	UINT s_uTimer;
-	// GLOBAL: SHH 0x11df47d0
-	IDirectInput8A* s_lpdi;
-	static int s_fUpdating;
-	// GLOBAL: SHH 0x11df47d8
-	TCircularQueue<unsigned char, MAX_INPUT_FRAMES> s_debugKeyQueue;
-	// GLOBAL: SHH 0x11df4824
-	unsigned char s_lastDebugKey;
-	// GLOBAL: SHH 0x11df4828
-	unsigned int s_debugKeyDelay;
-	// GLOBAL: SHH 0x11df482c
-	unsigned int s_keyHoldFrames[MAX_NUM_KEYS];
-	// GLOBAL: SHH 0x11df4c2c
-	unsigned int s_nDebugKeys;
-	// GLOBAL: SHH 0x11df4c30
-	unsigned char s_debugKeys[MAX_INPUT_FRAMES];
+	struct TDirectInputState
+	{
+		HWND m_hWnd;
+		UINT m_uTimer;
+		IDirectInput8A* m_lpdi;
+		int m_fUpdating;
+		TCircularQueue<unsigned char, MAX_INPUT_FRAMES> m_debugKeyQueue;
+		unsigned char m_lastDebugKey;
+		unsigned int m_debugKeyDelay;
+		unsigned int m_keyHoldFrames[MAX_NUM_KEYS];
+		unsigned int m_nDebugKeys;
+		unsigned char m_debugKeys[MAX_INPUT_FRAMES];
+	};
+	static TDirectInputState s_state;
+
+
 }
 void L_RemapControllers(TIF_Input_Implement* lpInput) // FUNCTION: SHH 0x10f48cf0
 {
@@ -189,7 +189,7 @@ void L_RemapControllers(TIF_Input_Implement* lpInput) // FUNCTION: SHH 0x10f48cf
 
 void CALLBACK InputTimerProc(UINT uTimer, UINT, DWORD_PTR dwUser, DWORD_PTR, DWORD_PTR) // FUNCTION: SHH 0x10f48f90 // Verify the timer and window referents.
 {
-	if (uTimer != s_uTimer || IsIconic(s_hWnd))
+	if (uTimer != s_state.m_uTimer || IsIconic(s_state.m_hWnd))
 		return;
 	TIF_Input_Implement* lpInput = reinterpret_cast<TIF_Input_Implement*>(dwUser);
 	// The retail callback validates the input pointer without polling.
@@ -251,13 +251,13 @@ TIF_Input_Implement::TIF_Input_Implement() // FUNCTION: SHH 0x10f491b0 // Verify
 
 TIF_Input_Implement::~TIF_Input_Implement() // FUNCTION: SHH 0x10f49220 // Verify the unit-local DirectInput and timer referents.
 {
-	if (s_uTimer)
-		timeKillEvent(s_uTimer);
-	s_uTimer = 0;
-	if (s_lpdi)
+	if (s_state.m_uTimer)
+		timeKillEvent(s_state.m_uTimer);
+	s_state.m_uTimer = 0;
+	if (s_state.m_lpdi)
 	{
-		s_lpdi->Release();
-		s_lpdi = 0;
+		s_state.m_lpdi->Release();
+		s_state.m_lpdi = 0;
 	}
 }
 
@@ -283,7 +283,7 @@ bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // FU
 	{
 		TInputDeviceController* lpDevice;
 		IDirectInputDevice8A* lpdid;
-		HRESULT hr = s_lpdi->CreateDevice(lpddi->guidInstance, &lpdid, 0);
+		HRESULT hr = s_state.m_lpdi->CreateDevice(lpddi->guidInstance, &lpdid, 0);
 		if (hr != DI_OK || !lpdid)
 			return true;
 
@@ -294,7 +294,7 @@ bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // FU
 			return true;
 		}
 
-		hr = lpdid->SetCooperativeLevel(s_hWnd, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
+		hr = lpdid->SetCooperativeLevel(s_state.m_hWnd, DISCL_EXCLUSIVE | DISCL_FOREGROUND);
 		if (hr != DI_OK)
 		{
 			lpdid->Release();
@@ -316,7 +316,7 @@ bool TIF_Input_Implement::CreateController(const DIDEVICEINSTANCEA* lpddi) // FU
 bool TIF_Input_Implement::InitKeyboard() // FUNCTION: SHH 0x10f494e0
 {
 	IDirectInputDevice8A* lpdid;
-	HRESULT hr = s_lpdi->CreateDevice(GUID_SysKeyboard, &lpdid, 0);
+	HRESULT hr = s_state.m_lpdi->CreateDevice(GUID_SysKeyboard, &lpdid, 0);
 	if (hr != DI_OK)
 	{
 		Warning(WARNING_Programming, TString("CreateDevice"));
@@ -330,7 +330,7 @@ bool TIF_Input_Implement::InitKeyboard() // FUNCTION: SHH 0x10f494e0
 		return false;
 	}
 
-	hr = lpdid->SetCooperativeLevel(s_hWnd, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
+	hr = lpdid->SetCooperativeLevel(s_state.m_hWnd, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
 	if (hr != DI_OK)
 	{
 		Warning(WARNING_Programming, TString("SetCooperativeLevel"));
@@ -345,7 +345,7 @@ bool TIF_Input_Implement::InitKeyboard() // FUNCTION: SHH 0x10f494e0
 bool TIF_Input_Implement::InitMouse() // FUNCTION: SHH 0x10f497c0
 {
 	IDirectInputDevice8A* lpdid;
-	HRESULT hr = s_lpdi->CreateDevice(GUID_SysMouse, &lpdid, 0);
+	HRESULT hr = s_state.m_lpdi->CreateDevice(GUID_SysMouse, &lpdid, 0);
 	if (hr != DI_OK)
 	{
 		Warning(WARNING_Programming, TString("CreateDevice"));
@@ -359,7 +359,7 @@ bool TIF_Input_Implement::InitMouse() // FUNCTION: SHH 0x10f497c0
 		return false;
 	}
 
-	hr = lpdid->SetCooperativeLevel(s_hWnd, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
+	hr = lpdid->SetCooperativeLevel(s_state.m_hWnd, DISCL_NONEXCLUSIVE | DISCL_FOREGROUND);
 	if (hr != DI_OK)
 	{
 		Warning(WARNING_Programming, TString("SetCooperativeLevel"));
@@ -375,7 +375,7 @@ bool TIF_Input_Implement::InitControllers() // FUNCTION: SHH 0x10f49aa0
 {
 	if (IStandard->base.pIF->pStaticParams->useDirectInputAPI)
 	{
-		HRESULT hr = s_lpdi->EnumDevices(DI8DEVCLASS_GAMECTRL, CreateControllers, this, DIEDFL_ATTACHEDONLY);
+		HRESULT hr = s_state.m_lpdi->EnumDevices(DI8DEVCLASS_GAMECTRL, CreateControllers, this, DIEDFL_ATTACHEDONLY);
 		if (hr != DI_OK)
 		{
 			Warning(WARNING_Programming, TString("EnumDevices"));
@@ -412,8 +412,8 @@ bool TIF_Input_Implement::InitControllers() // FUNCTION: SHH 0x10f49aa0
 
 bool TIF_Input_Implement::Init(void* lpvWindowHandle) // FUNCTION: SHH 0x10f49c90
 {
-	s_hWnd = static_cast<HWND>(lpvWindowHandle);
-	HRESULT hr = DirectInput8Create(GetModuleHandleA(0), DIRECTINPUT_VERSION, IID_IDirectInput8A, (void**)&s_lpdi, 0);
+	s_state.m_hWnd = static_cast<HWND>(lpvWindowHandle);
+	HRESULT hr = DirectInput8Create(GetModuleHandleA(0), DIRECTINPUT_VERSION, IID_IDirectInput8A, (void**)&s_state.m_lpdi, 0);
 	if (hr != DI_OK)
 	{
 		Warning(WARNING_Programming, TString("DirectInput8Create"));
@@ -429,28 +429,28 @@ bool TIF_Input_Implement::Init(void* lpvWindowHandle) // FUNCTION: SHH 0x10f49c9
 			IStandard->base.pIF->pStaticParams->useDirectInputAPI = true;
 	}
 	InitControllers();
-	s_uTimer = timeSetEvent(16, 0, InputTimerProc, (DWORD_PTR)this, TIME_PERIODIC);
-	if (!s_uTimer)
+	s_state.m_uTimer = timeSetEvent(16, 0, InputTimerProc, (DWORD_PTR)this, TIME_PERIODIC);
+	if (!s_state.m_uTimer)
 		Warning(WARNING_Programming, TString("Input could not initialize polling timer for keyboard"));
 	return TIF_Input::Init(lpvWindowHandle);
 }
 
 void TIF_Input_Implement::UpdateDebugKeys() // FUNCTION: SHH 0x10f49ed0 // Verify the debug queue and its inlined reset.
 {
-	s_nDebugKeys = s_debugKeyQueue.GetItemCount();
-	for (unsigned int i = 0; i < s_nDebugKeys; ++i)
-		s_debugKeys[i] = s_debugKeyQueue[i];
-	s_debugKeyQueue.Clear(false);
+	s_state.m_nDebugKeys = s_state.m_debugKeyQueue.GetItemCount();
+	for (unsigned int i = 0; i < s_state.m_nDebugKeys; ++i)
+		s_state.m_debugKeys[i] = s_state.m_debugKeyQueue[i];
+	s_state.m_debugKeyQueue.Clear(false);
 }
 
 void TIF_Input_Implement::Update(int lMinFrames) // FUNCTION: SHH 0x10f49f60
 {
-	s_fUpdating = 1;
+	s_state.m_fUpdating = 1;
 	TIF_Input::Update(lMinFrames);
 	UpdateDebugKeys();
 	if (!IStandard->base.pIF->pStaticParams->useDirectInputAPI)
 		m_XNAControllerManager.HandleDeviceChanges(m_rgdlpDevices[INPUT_DEVICE_CONTROLLER], this, m_pCallback);
-	s_fUpdating = 0;
+	s_state.m_fUpdating = 0;
 }
 
 
@@ -488,11 +488,11 @@ void TIF_Input_Implement::Update(int lMinFrames) // FUNCTION: SHH 0x10f49f60
 unsigned int TIF_Input_Implement::GetDebugKeys(unsigned char** lplpcKeys) // FUNCTION: SHH 0x10f49fe0 // Verify the debug buffer and count referents.
 {
 	ASSERT(lplpcKeys);
-	if (s_nDebugKeys)
-		*lplpcKeys = s_debugKeys;
+	if (s_state.m_nDebugKeys)
+		*lplpcKeys = s_state.m_debugKeys;
 	else
 		*lplpcKeys = 0;
-	return s_nDebugKeys;
+	return s_state.m_nDebugKeys;
 }
 
 bool TIF_Input_Implement::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevID, float rMotor1, float rMotor2) // FUNCTION: SHH 0x10f4a040
@@ -638,28 +638,28 @@ bool TInputDeviceKeyboard::Poll() // FUNCTION: SHH 0x10f4a5e0
 	{
 		if (keyState[i] & BUTTON_PRESSED)
 		{
-			++s_keyHoldFrames[i];
+			++s_state.m_keyHoldFrames[i];
 			if (i == DIK_LSHIFT || i == DIK_RSHIFT || i == DIK_LCONTROL || i == DIK_RCONTROL)
 				continue;
-			if (minFrames > s_keyHoldFrames[i])
+			if (minFrames > s_state.m_keyHoldFrames[i])
 			{
-				minFrames = s_keyHoldFrames[i];
+				minFrames = s_state.m_keyHoldFrames[i];
 				key = static_cast<unsigned char>(i);
 			}
 		}
 		else
-			s_keyHoldFrames[i] = 0;
+			s_state.m_keyHoldFrames[i] = 0;
 	}
 
-	if (s_debugKeyDelay > 0)
-		--s_debugKeyDelay;
+	if (s_state.m_debugKeyDelay > 0)
+		--s_state.m_debugKeyDelay;
 	if (minFrames == UINT_MAX)
 		return true;
-	if (minFrames == 1 || (key == s_lastDebugKey && s_debugKeyDelay == 0))
+	if (minFrames == 1 || (key == s_state.m_lastDebugKey && s_state.m_debugKeyDelay == 0))
 	{
-		s_lastDebugKey = key;
-		s_debugKeyQueue.Add(key);
-		s_debugKeyDelay = minFrames == 1 ? DEBUG_KEY_FIRST_DELAY : DEBUG_KEY_REPEAT_DELAY;
+		s_state.m_lastDebugKey = key;
+		s_state.m_debugKeyQueue.Add(key);
+		s_state.m_debugKeyDelay = minFrames == 1 ? DEBUG_KEY_FIRST_DELAY : DEBUG_KEY_REPEAT_DELAY;
 	}
 	return true;
 }

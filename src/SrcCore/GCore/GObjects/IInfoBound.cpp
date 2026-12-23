@@ -1,11 +1,11 @@
+#include "XMLHeader.h"
 #include "IInfoBound.h"
 #include "InstanceManager.h"
 #include "GWatchState.h"
-#include "../../../Slayer/Standard/TProperty.h"
+#include "TProperty.h"
 #include "GO.h"
 #include "StdDynArray.hpp"
 #include "TInstRenderData.h"
-
 
 
 

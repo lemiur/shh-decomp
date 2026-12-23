@@ -3,8 +3,8 @@
 #include "AutoGenCharSeq.h"
 // flags: /D GCORE_IMPORT
 #include "IWoundManager.h"
-
-
+// Declared ahead of its definition in retail: its .bss order shows it (the Xbox 360 build agrees). The form is inferred.
+namespace seq_Smog_Death_OnFront_namespace { struct seq_Smog_Death_OnFront; }
 
 
 

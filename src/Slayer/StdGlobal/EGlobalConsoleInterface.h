@@ -1,7 +1,7 @@
 #ifndef EGLOBALCONSOLEINTERFACE_H
 #define EGLOBALCONSOLEINTERFACE_H
 #include "../Standard/StdMathVector.h"
-#include "../Standard/StdRTTI.h"
+#include "StdRtti.h"
 
 #include "../Standard/StdString.h"
 

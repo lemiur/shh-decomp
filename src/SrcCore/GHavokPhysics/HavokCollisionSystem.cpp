@@ -16,7 +16,7 @@
 #include "HavokConstraints.h"
 #include "HavokConstraintApi.h"
 #include "HavokWorld.h"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "../../Slayer/Tools/HavokTools/HavokSerialization.h"
 
 

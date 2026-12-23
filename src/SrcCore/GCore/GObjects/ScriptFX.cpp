@@ -1,10 +1,10 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "ScriptFX.h"
 #include "GO.h"
 #include "StdAssert.h"
 #include "StdMathMatrix.h"
 #include "ReactionSystem.h"
-static int s_lastError = -1;
-static const char* s_errorMessages[] = { "Couldn't find effect name" };
 #include "GAttackCollision.h"
 #include "ICharacter.h"
 #include "ICharacterCapsules.h"
@@ -12,8 +12,8 @@ static const char* s_errorMessages[] = { "Couldn't find effect name" };
 #include "IFXGroup.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
-
-
+static int errorIndex = -1;
+static const char* pError[2] = { "Couldn't find effect name", 0 };
 
 
 
@@ -55,7 +55,7 @@ void TScriptFX::GetReactionMatrix(TMatrix4& wmOut, const TScriptFX::TCollisionIn
 
 bool TScriptFX::SpawnParticleFX(const TReactionExt& data, const TAttackCollisionBoneData* pBoneData, const TScriptFX::TCollisionInfo& info) // FUNCTION: SHH 0x105d0350
 {
-	s_lastError = 0;
+	errorIndex = 0;
 
 	if (data.effect.IsEmpty())
 		return true;
@@ -100,9 +100,9 @@ bool TScriptFX::SpawnParticleFX(const TReactionExt& data, const TAttackCollision
 
 bool TScriptFX::GetErrorMessage(TString& dst) // FUNCTION: SHH 0x105d06d0
 {
-	if (s_lastError == -1)
+	if (errorIndex == -1)
 		return false;
 
-	dst = s_errorMessages[s_lastError];
+	dst = pError[errorIndex];
 	return true;
 }

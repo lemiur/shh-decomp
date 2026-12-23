@@ -150,11 +150,11 @@ inline void TSystemMemoryTracker::LogGroup(const TMemoryGroup group, bool refine
 }
 inline void TSystemMemoryTracker::Allocate(unsigned int size, void* pBuffer) // FUNCTION: SHH 0x100fc7a0
 {
-	if (!m_initialized)
-		Init();
+	if (!m_initialized) Init();
 	if (!m_pFree)
+	{
 		CreateFreeBlocks();
-
+	}
 	unsigned int hash = reinterpret_cast<unsigned int>(pBuffer) % SYSTEM_MEMORY_HASH_BUCKETS;
 	TSystemMemoryNode* pNode = m_pFree;
 	m_pFree = m_pFree->m_pListNext;

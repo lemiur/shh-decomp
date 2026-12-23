@@ -1,6 +1,6 @@
 #ifndef TSPLINECOS_H
 #define TSPLINECOS_H
-
+#include <exception>
 #include "TSplineMaster.h"
 
 class TSplineCos : public TSplineMaster

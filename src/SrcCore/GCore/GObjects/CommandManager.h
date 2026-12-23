@@ -3,7 +3,7 @@
 
 #include "StdMathTrig.h"
 #include "IEntity.h"
-#include "../../../Slayer/Engine/eShellManager/input/input.h"
+#include "input.h"
 #include "GO.h"
 
 struct TCommandState

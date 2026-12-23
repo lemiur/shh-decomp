@@ -1,27 +1,27 @@
-#include <TXMLPropertyFormatter.h>
-// include: c:\slayer\PC\Slayer\standard
+#include "RenderAPI.h"
+#include "Slayer\standard\TXMLPropertyFormatter.h"
+// include: c:\slayer\PC
 #include "SHV_CamComConstantBlur.h"
 #include "StdDynArray.hpp"
-#include <TXMLPropertyFormatter.hpp>
+#include "TXMLPropertyFormatter.hpp"
 #include "InstanceManager.h"
 #include "GO.h"
 #include <limits.h>
-#include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
-
+#include "CameraPriorityNames.h"
 TCamComConstantBlur::TCamComConstantBlur() // FUNCTION: SHH 0x10d220d0
 {
 	m_curBlur = 0.0f;
 	m_maxBlur = 1.02f;
 	m_blurFadeInTime = 1.0f;
 }
-
+#include "CameraDebugModes.h"
 TCamComConstantBlur::~TCamComConstantBlur() // FUNCTION: SHH 0x10d22170
 {
 	TGO::RunningEditor(); // R36: retail queries editor state and discards the result.
 }
-
-
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 
 
 void TCamComConstantBlur::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d221d0

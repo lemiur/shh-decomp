@@ -1,5 +1,6 @@
 // include: c:\slayer\PC
-#include "Slayer/Standard/StdHashString.h"
+#include "RenderAPI.h"
+#include "Slayer\Standard\StdHashString.h"
 #include "FXGroupInstance.h"
 #include "FXGroupTemplate.h"
 #include "FXInstance.h"
@@ -24,26 +25,25 @@ short TParticleGroupAssetTrack::s_dTemplate[24];
 // GLOBAL: SHH 0x11dfc8f8
 int TParticleGroupAssetTrack::s_nTemplate;
 // GLOBAL: SHH 0x11dfc8fc
-bool TParticleGroupAssetTrack::s_Processing;
+bool TParticleGroupAssetTrack::s_Processing = false;
 // GLOBAL: SHH 0x11dfc8fd
-bool TParticleGroupAssetTrack::s_done;
+bool TParticleGroupAssetTrack::s_done = false;
 // GLOBAL: SHH 0x11dfc900
-const char* TParticleGroupAssetTrack::s_pGroup;
-// GLOBAL: SHH 0x11dfc904
-TIDString TParticleGroupAssetTrack::s_pID;
-// GLOBAL: SHH 0x11dfc910
-THashString<TParticleGroupAssetTrack::TEntryGroup*, 101> TParticleGroupAssetTrack::s_hId;
-// GLOBAL: SHH 0x11dfcab8
-THashString<TParticleGroupAssetTrack::TEntryGroup*, 101> TParticleGroupAssetTrack::s_hGroup;
-// GLOBAL: SHH 0x11dfcc80
-THashString<short, 101> TParticleGroupAssetTrack::s_hLookupTemplate;
-// GLOBAL: SHH 0x11dfce44
-TArray<TString*> TParticleGroupAssetTrack::s_dTemplateName;
+const char* TParticleGroupAssetTrack::s_pGroup = 0;
+
+
+
+
+
+
+
+
+
+
 #include "TOptionsList.h"
 #include "TOption.h"
 #include "rndParticleSynthImplement.h"
 #include "../Helpers/Rnd3DPrim.h"
-
 // FXParticleInstance.h in the X360 PDB. RenderSetup is the only known caller.
 inline void TFXParticleInstance::GetDimensions(TVector& center, float& radius)
 {
@@ -53,11 +53,11 @@ inline void TFXParticleInstance::GetDimensions(TVector& center, float& radius)
 
 TArray<TString> TFXGroupInstance::m_strMessages;
 TArray<TString> TFXGroupInstance::m_strSubMessages;
-
-
-
-
-
+TArray<TString*> TParticleGroupAssetTrack::s_dTemplateName; // GLOBAL: SHH 0x11dfce44
+THashString<short, 101> TParticleGroupAssetTrack::s_hLookupTemplate; // GLOBAL: SHH 0x11dfcc80
+THashString<TParticleGroupAssetTrack::TEntryGroup*, 101> TParticleGroupAssetTrack::s_hGroup; // GLOBAL: SHH 0x11dfcab8
+THashString<TParticleGroupAssetTrack::TEntryGroup*, 101> TParticleGroupAssetTrack::s_hId; // GLOBAL: SHH 0x11dfc910
+TIDString TParticleGroupAssetTrack::s_pID; // GLOBAL: SHH 0x11dfc904
 
 
 

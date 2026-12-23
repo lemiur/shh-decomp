@@ -30,7 +30,7 @@ void TPhonemeData::SwapEndian() // FUNCTION: SHH 0x10c9aa50
 		}
 	}
 }
-
+#include <exception>
 unsigned short TPhonemeData::GetVersion() // FUNCTION: SHH 0x10c9abf0
 {
 	TPhonemeHeader* header = reinterpret_cast<TPhonemeHeader*>(this);

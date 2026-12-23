@@ -1,7 +1,7 @@
 // SHV_Needler_SeqAttk.cpp
 #include "SHV_NeedlerCharacter.h"
 #include "AutoGenCharSeq.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
 

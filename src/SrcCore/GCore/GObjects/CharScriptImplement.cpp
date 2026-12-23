@@ -1,3 +1,5 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "StdDynArray.hpp"
 #include "CharScriptImplement.h"
 #include "TargetFinder.h"
@@ -13,19 +15,17 @@ struct TCapsuleRef;
 #include "ICameraControl.h"
 #include "IPickup.h"
 #include "InstanceManager.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "ChunkSystem.h"
 #include "../../GMesh/GMMeshSpec.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/RndModel.h"
+#include "Geometry/rndModel.h"
 #include "StdAssert.h"
 #include "../GOPhysics.h"
 TCharScriptData* TCharScriptData::pScriptDataList = 0; // GLOBAL: SHH 0x11a9d1c8
 #include "ChunkSystemHelpers.h"
-
-
-
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 
 
 

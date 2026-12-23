@@ -1,5 +1,5 @@
 #include "AIActionFaceTarget.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "IContainmentRegion.h"
 

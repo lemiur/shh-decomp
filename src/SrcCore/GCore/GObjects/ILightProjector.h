@@ -3,7 +3,7 @@
 
 #include "IEntity.h"
 #include "StdColor.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndTexture;
 struct TRndPixelLight;

@@ -1,6 +1,6 @@
+#include "XMLHeader.h"
 #include "WpnComShootBurst.h"
 #include "TXMLPropertyFormatter.hpp"
-
 
 
 

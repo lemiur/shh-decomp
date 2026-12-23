@@ -3,7 +3,7 @@
 #include "GO.h"
 #include "StdSimple.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "ICameraControl.h"
 #include "VariableSystem.h"
 #include "StdDynArray.hpp"
@@ -51,11 +51,11 @@ static inline TEInterface* IEngine()
 #include "IDynamicMesh.h"
 #include "IAnimatedMesh.h"
 #include "HitLocations.h"
-
-
-
-
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "AIDebugStateNames.h"
+#include "CharTickEventTypeNames.h"
+#include "CharLoadEventTypeNames.h"
 
 
 
@@ -2625,7 +2625,7 @@ bool TConsoleCommandAddAmmoToWeapon::Execute(const TArray<TString>& dArgs) // FU
 #include "StdDynArray.hpp"
 #include "StdContainerManager.h"
 #include "IObject.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "IPickup.h"
 #include "IStatic.h"
 #include "../../Slayer/StdOS/PC/pcStdFile.h"
@@ -2716,7 +2716,7 @@ struct TRefFile;
 
 
 #include "IDynamicMesh.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "CharScriptImplement.h"
 #include "StdDynArray.hpp"
 

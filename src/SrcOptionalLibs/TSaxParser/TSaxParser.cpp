@@ -1,7 +1,7 @@
 #include "TSaxParser.h"
 #include "../../Slayer/Standard/StdAssert.h"
 #include "../../Slayer/Standard/StdTextReader.h"
-
+#include <exception>
 
 
 
@@ -28,7 +28,7 @@
 
 
 TSaxParser* TSaxParser::s_pDefaultParser;
-int TSaxParser::s_numParserAllocs;
+int TSaxParser::s_numParserAllocs = 0;
 
 
 
@@ -54,7 +54,7 @@ void TSaxParser::Set_EventHandler(TSaxXMLHandlerInterface* pEventHandler) // FUN
 
 	m_pEventHandler = pEventHandler;
 	bool bSuccess = SetParserParameters();
-	ASSERTMSG(bSuccess, "TSaxParser: SetParserParameters failed on Set_EventHandler call\n");
+	ASSERTMSG(bSuccess, "TSaxParser: SetParserParameters failed on Set_EventHandler call");
 }
 
 

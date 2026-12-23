@@ -1,5 +1,5 @@
 #include "IAudioSpace.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "StdDynArray.hpp"
 #include "GObjects/TInstRenderData.h"

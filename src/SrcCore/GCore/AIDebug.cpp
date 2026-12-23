@@ -1,3 +1,5 @@
+// include: c:\slayer\PC
+#include "Slayer\standard\StdBitField.h"
 #include "StdDynArray.hpp"
 #include "IInstancePtr.hpp"
 #include "StdMap.h"
@@ -7,13 +9,11 @@
 #include "AIMgr.h"
 #include "AIDebug.h"
 #include "StdMemory.h"
-#include "StdMem_Track.h"
-#include "AITools.h"
 #include "AI.h"
 #include "GObjects/GO.h"
 #include "GObjects/TNavMeshRenderer.h"
 #include "AIDebugCommands.h"
-#include <string.h>
+#include "VariableOperationNames.h"
 inline TAIDebugMsg::TAIDebugMsg(int nDebugLevel, TAI* pAI, char* category, char* msg, char* fileName, int lineNum) : m_pNext(0)
 {
 	m_category = category;
@@ -48,8 +48,8 @@ void TAIDebugMgr::Cleanup() // FUNCTION: SHH 0x1066d710
 void TAIDebugMgr::OnMapUnload() // FUNCTION: SHH 0x1066d7b0
 { ClearMessages();
 }
-
-
+TMap<void*, TAIObjectBase*> TAIDebugMgr::m_dDebugRenderObjects; // GLOBAL: SHH 0x11a9d880
+TMap<void*, TAIObjectBase*> TAIDebugMgr::m_dDebugTextObjects; // GLOBAL: SHH 0x11a9d8c0
 void TAIDebugMgr::Initialize(unsigned int msgHashSize, char* logFileName) // FUNCTION: SHH 0x1066d7c0
 {
 
@@ -655,34 +655,34 @@ unsigned int TAIDebugMgr::GetNumWalkable(TAI* pAI) // FUNCTION: SHH 0x1066eb40
 
 // FUNCTION: SHH 0x1066fae0 ?Add@?$TArray@PAUTAIDebugMsg@@@@QAEXABU1@@Z
 
-// GLOBAL: SHH 0x11a9d800
-TMap<TAI*, unsigned int> TAIDebugMgr::m_dPathCounts;
-
-// GLOBAL: SHH 0x11a9d840
-TMap<TAI*, unsigned int> TAIDebugMgr::m_dPlanCounts;
-
-// GLOBAL: SHH 0x11a9d7c0
-TMap<TAI*, unsigned int> TAIDebugMgr::m_dCloseNodeCounts;
-
-// GLOBAL: SHH 0x11a9d900
-TMap<TAI*, unsigned int> TAIDebugMgr::m_dWalkableCounts;
 // GLOBAL: SHH 0x11a9d7b0
 TMap<TAI*, TAIDebugMsg*>* TAIDebugMgr::m_pMessageStorage;
-
 // GLOBAL: SHH 0x118e65b8
 char* TAIDebugMgr::m_logFilename = "AI_log.txt";
-
 // GLOBAL: SHH 0x11a9d7b4
-unsigned int TAIDebugMgr::m_nDebugLevelFlags;
-
+unsigned int TAIDebugMgr::m_nDebugLevelFlags = 0;
 // GLOBAL: SHH 0x11a9d7b8
-unsigned int TAIDebugMgr::m_nRenderDebugFlags;
+unsigned int TAIDebugMgr::m_nRenderDebugFlags = 0;
 
-// GLOBAL: SHH 0x11a9d880
-TMap<void*, TAIObjectBase*> TAIDebugMgr::m_dDebugRenderObjects;
 
-// GLOBAL: SHH 0x11a9d8c0
-TMap<void*, TAIObjectBase*> TAIDebugMgr::m_dDebugTextObjects;
+
+
+// GLOBAL: SHH 0x11a9d800
+TMap<TAI*, unsigned int> TAIDebugMgr::m_dPathCounts;
+// GLOBAL: SHH 0x11a9d7c0
+TMap<TAI*, unsigned int> TAIDebugMgr::m_dCloseNodeCounts;
+// GLOBAL: SHH 0x11a9d840
+TMap<TAI*, unsigned int> TAIDebugMgr::m_dPlanCounts;
+// GLOBAL: SHH 0x11a9d900
+TMap<TAI*, unsigned int> TAIDebugMgr::m_dWalkableCounts;
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1066f150 ?Get@?$TMap@PAXPAUTAIObjectBase@@@@QBE_NABQAXAAPAUTAIObjectBase@@@Z
 

@@ -7,7 +7,7 @@
 #include "../../../Slayer/Standard/StdDynArray.h"
 #include "../../../Slayer/Standard/StdMathMatrix.h"
 #include "../../../Slayer/Standard/StdMathBound.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TFXParticleBasic;
 struct TRndParticleGeom;

@@ -3,7 +3,7 @@
 
 #include "FXTemplate.h"
 #include "StdMathMatrix.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 enum EParticleEventMsg
 {

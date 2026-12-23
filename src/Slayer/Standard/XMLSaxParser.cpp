@@ -8,7 +8,7 @@
 // GLOBAL: SHH 0x11de5060
 char xml::TEMP_BUF[xml::TEMP_BUF_SIZE];
 
-const char* const xml::END_COMMENT = "-->";
+const char* xml::END_COMMENT = "-->";
 const char EQUALS_CHAR = '=';
 const char PARAN_CHAR = '"';
 const char OPEN_TAG = '<';

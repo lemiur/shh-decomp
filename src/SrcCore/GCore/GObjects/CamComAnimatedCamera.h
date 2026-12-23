@@ -1,12 +1,12 @@
 #ifndef CAMCOMANIMATEDCAMERA_H
 #define CAMCOMANIMATEDCAMERA_H
-
+#include "CameraPriorityNames.h"
 #include "CameraControlComponents.h"
 #include "ICameraAnim.h"
 struct ICharacter;
 struct TCameraPlaying;
 struct TCamComAnimatedCameraState;
-
+#include "CameraDebugModes.h"
 
 
 

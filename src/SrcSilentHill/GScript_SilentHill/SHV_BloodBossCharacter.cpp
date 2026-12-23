@@ -5,11 +5,11 @@
 #include "SHV_BloodBossState_Stalk.h"
 #include "SHV_BloodBossState_Stun.h"
 #include "SHV_NightmareState_Death.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "SHV_SequenceCategories.h"
 #include "GO.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "../../SrcCore/GCore/GObjects/IWoundManager.h"
 // flags: /D GCORE_IMPORT
 // FUNCTION: SHH 0x10942d40 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_BloodBoss@@@scripting@@UAEPAUTScriptCharacter@2@XZ

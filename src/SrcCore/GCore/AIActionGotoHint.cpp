@@ -1,5 +1,5 @@
 #include "AIActionGotoHint.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AIStateGoto.h"
 #include "IAIHint.h"
@@ -8,7 +8,7 @@
 #include "AIMgr.h"
 #include "AIPathFinder.h"
 #include "StdAssert.h"
-
+#include "VariableOperationNames.h"
 
 
 

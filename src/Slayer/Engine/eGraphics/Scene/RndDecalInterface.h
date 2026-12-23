@@ -1,10 +1,10 @@
 #ifndef RNDDECALINTERFACE_H
 #define RNDDECALINTERFACE_H
 
-#include "../../../StdGlobal/StdGlobalResource.h"
-#include "../Geometry/RndIMM.h"
+#include "StdGlobalResource.h"
+#include "Geometry/RndImm.h"
 #include "../../../Standard/StdAssert.h"
-
+#include "../RndAccess.h"
 struct TVector;
 struct TRndMaterial;
 struct TRndImmGeometry;
@@ -178,7 +178,7 @@ struct TRndDecalInterface
 		bool m_Processed;
 		int m_UsedDecalCount;
 	};
-	static const int s_MaxDecals = 64;
+RND_PRIVATE: static const int s_MaxDecals = 64; public:
 	static TRndDecalInterface::TDecal m_Decals[s_MaxDecals];
 };
 

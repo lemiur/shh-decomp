@@ -1,11 +1,11 @@
 #include "StdCinematics.h"
 #include "EGInterface.h"
 #include "StdGlobalResource.h"
-#include "../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../Standard/StdMathMatrix.h"
 #include "../Standard/StdSimple.h"
 #include "../Standard/StdAssert.h"
-#include "../Standard/StdFile.h"
+#include "StdFile.h"
 #include "../Standard/StdTextReader.h"
 #include "../Standard/StdTime.h"
 #include <stdlib.h>

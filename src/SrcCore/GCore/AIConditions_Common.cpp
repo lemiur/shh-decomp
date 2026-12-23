@@ -1,8 +1,8 @@
 #include "AIConditions_Common.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "GObjects/GO.h"
 #include "StdAssert.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "GObjects/CharacterInventory.h"
 #include "AITools.h"
 

@@ -3,7 +3,7 @@
 
 #include "rndWeatherParticles.h"
 #include "../../../Standard/StdColor.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndTexture;
 struct TRndImmStream;

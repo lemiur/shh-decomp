@@ -1,4 +1,5 @@
 // include: c:\slayer\pc
+#include "RenderAPI.h"
 #include <slayer\stdglobal\StdGlobalResource.h>
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "UIControllers.h"
@@ -7,17 +8,16 @@
 #include "TOptionsList.h"
 #include "StdDynArray.hpp"
 #include <limits.h>
-#include "IInstancePtr.hpp"
 #include "GObjects/GO.h"
 #include "../../Slayer/Engine/eGraphics/MoviePlayer/RndPlaybackInterface.h"
 #include "bindstrings.h"
 #include "MouseCursor.h"
-#include "../../Slayer/StdGlobal/EGInterface.h"
+
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "GObjects/DialogueEngine.h"
 #include "GObjects/XMLSpecialFXManager.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 using namespace _UI;
 _UI::TUIController::TUIController(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107e9460
 	: m_pScreen(pScreen), m_pParent(pParent)
@@ -1090,8 +1090,8 @@ bool _UI::TUIInputTrigger::ProcessInput() // FUNCTION: SHH 0x107ec920
 }
 
 float TUIControllerInputListener::m_sTimeSinceLastScan; // GLOBAL: SHH 0x11aa2dcc
-float TUIControllerInputListener::m_sTimeUntilNextScan; // GLOBAL: SHH 0x11aa2dd0
-int TUIControllerInputListener::m_sInputDisableCount; // GLOBAL: SHH 0x11aa2dd4
+float TUIControllerInputListener::m_sTimeUntilNextScan = 0.0f; // GLOBAL: SHH 0x11aa2dd0
+int TUIControllerInputListener::m_sInputDisableCount = 0; // GLOBAL: SHH 0x11aa2dd4
 unsigned char TUIControllerInputListener::m_seLastValidCommand = 93; // GLOBAL: SHH 0x118e8ea8
 
 
@@ -1105,7 +1105,7 @@ void _UI::TUIControllerInputListener::DisableInput(bool bDisable) // FUNCTION: S
 	
 	if (m_sInputDisableCount < 0)
 	{
-		Log(TString("UIERROR: Input Disable Count reduced below zero!"));
+		Log(TString("UIERROR: Input Disable Count reduced below 0"));
 		m_sInputDisableCount = 0;
 	}
 
@@ -2429,7 +2429,7 @@ void _UI::TUIControllerAdjustForPlatform::Init() // FUNCTION: SHH 0x107f0a50
 		Trigger(this);
 
 }
-bool TUIControllerStreamGroup::m_sbCallbackInitRegistered;
+bool TUIControllerStreamGroup::m_sbCallbackInitRegistered = false;
 void _UI::TUIControllerAdjustForPlatform::AdjustPosition(TVector& position) // FUNCTION: SHH 0x107f0ab0
 {
 	position += m_platformOffset;

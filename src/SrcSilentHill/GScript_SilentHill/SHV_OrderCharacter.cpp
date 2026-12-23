@@ -1,5 +1,5 @@
 #include "SHV_OrderCharacter.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "AutoGenCharSeq.h"
 static scripting::TScriptCharacterDefImpl<char_script_Order> tmp_cs_Order_("Order");
 bool char_script_Order::m_unDeadStripped;

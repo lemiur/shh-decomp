@@ -11,10 +11,10 @@
 #include "StdFileName.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
 #include "SHV_TSilentHillLoadSaveInterface.h"
-
+#include "SHV_CharClassNames.h"
 struct TSilentHillRP_LocationEntry;
 struct TSilentHillRP_Mode;
 struct TXMLPropertyFormatter;
@@ -104,11 +104,11 @@ void ISilentHillRichPresence::PreCache() // FUNCTION: SHH 0x10e443a0
 
 
 
+INSTANCE_IMPLEMENT(ISilentHillRichPresence, IEntity) // FUNCTION: SHH 0x10e44270 // FUNCTION: SHH 0x10e44280 // FUNCTION: SHH 0x10e44290 // FUNCTION: SHH 0x10e442a0 // FUNCTION: SHH 0x10e442b0
+
 TSilentHillRichPresenceDatabase ISilentHillRichPresence::m_Database;
 TArray<const char*> ISilentHillRichPresence::m_dRichPresenceList;
 TArray<const char*> ISilentHillRichPresence::m_dLocationList;
-
-INSTANCE_IMPLEMENT(ISilentHillRichPresence, IEntity) // FUNCTION: SHH 0x10e44270 // FUNCTION: SHH 0x10e44280 // FUNCTION: SHH 0x10e44290 // FUNCTION: SHH 0x10e442a0 // FUNCTION: SHH 0x10e442b0
 
 ISilentHillRichPresence::ISilentHillRichPresence() // FUNCTION: SHH 0x10e442f0
 {

@@ -1,6 +1,6 @@
 #ifndef EGINTERFACE_H
 #define EGINTERFACE_H
-
+#include <exception>
 enum TCrashArea {
 	CRASH_UNDEFINED = 0,
 	CRASH_TICK = 1,

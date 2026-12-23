@@ -1,12 +1,12 @@
 // path: Slayer\Engine\eGraphics\platform_specific\Dx9\RndIMM_DX9.cpp
-#include "../../Geometry/RndIMM.h"
+#include "RenderAPI.h"
 #include "../../system/RndResourceManager.h"
 #include "RndResource_DX9.h"
 #include "StdMemory.h"
 #include "StdMem_Track.h"
 #include "StdAssert.h"
 #include <d3d9.h>
-#include "../../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../../Geometry/RndVtxFormat.h"
 #include "StdStatistics.h"
 enum { IMM_BUFFER_OWNED = 1, IMM_BUFFER_SHARED = 8, IMMBUFFER_ONESHOT = 0, IMMBUFFER_STATIC = 1, IMMBUFFER_REUSABLE = 2, IMMBUFFER_EDITABLE = 4, IMMBUFFER_SHARED = 8 };

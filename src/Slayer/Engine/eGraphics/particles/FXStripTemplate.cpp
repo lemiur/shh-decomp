@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "FXStripTemplate.h"
 #include "RndParticleInterface.h"
 #include "../material/RndTexture.h"
@@ -5,7 +6,6 @@
 #include "StdDynArray.hpp"
 #include "StdArchive.h"
 #include "StdFileName.h"
-
 
 
 

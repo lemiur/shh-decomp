@@ -1,3 +1,5 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include "StdDynArray.hpp"
 #include <StdGlobalResource.h>
 #include "HavokWorld.h"
@@ -7,14 +9,14 @@
 // include: c:\slayer\pc\srccore\ghavokphysics
 // include: c:\slayer\pc\slayer\stdglobal
 #include <HavokPhysicsManager.h>
-#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Geometry/RndImm.h"
+#include "Scene/RndScene.h"
 #include <d3d9.h>
 #include "HavokRigidBody.h"
 #include "HavokCollisionProcessor.h"
 #include "HavokCharacterProxyApi.h"
 #include "../GCore/GObjects/ICharacterCapsules.h"
-#include "../GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../GCore/GObjects/GO.h"
 #include "../GCore/GObjects/ILevelProperties.h"
 #include <EGlobalPhysicsClasses.h>
@@ -25,13 +27,11 @@ namespace physics
 { namespace import {
 const TResource<TSectorCollisionData> ImportSceneSector(const TString& name);
 }
-
 namespace debug
 {
 static inline float ToSlayerScalar(float meters) { static const float METER_TO_INCH = 39.37007874f; return meters * METER_TO_INCH; }
 void AssignSectorCollision(TArray<TRndImmGeometry*>& geoList, const float* dVertexComponent, int nVertexComponent, const unsigned short* dIndexComponent, int nIndexComponent);
 }
-
 namespace factory
 {
 template <class T>

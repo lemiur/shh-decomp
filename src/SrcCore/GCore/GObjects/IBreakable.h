@@ -5,7 +5,7 @@
 #include "StdString.h"
 #include "IDynamicMesh.h"
 #include "IExplosion.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TScriptDef;
 struct IObject;

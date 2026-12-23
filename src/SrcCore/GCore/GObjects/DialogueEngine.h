@@ -1,6 +1,6 @@
 #ifndef DIALOGUEENGINE_H
 #define DIALOGUEENGINE_H
-
+#include "XMLHeader.h"
 #include "StdArchive.h"
 #include "GOTypes.h"
 #include "StdDynArray.h"
@@ -8,7 +8,7 @@
 #include "StdMathQuat.h"
 #include "../DialogueInput.h"
 #include "../../../Slayer/StdGlobal/StdGlobalLocalizedText.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TSequenceUsageTracker;
 struct ICharacter;

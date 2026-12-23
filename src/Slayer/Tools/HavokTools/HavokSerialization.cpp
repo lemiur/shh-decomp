@@ -1,7 +1,8 @@
 #include "HavokSerialization.h"
+#include "XMLHeader.h"
 #include "../../Standard/StdArchive.h"
 #include "../../Standard/StdAssert.h"
-#include "../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Standard/StdMem_Track.h"
 #include "../../Standard/StdSimple.h"
 #include "../../StdGlobal/EGInterface.h"
@@ -10,7 +11,6 @@
 #include "../../../SrcCore/GHavokPhysics/HavokShapeClasses.h"
 #include <stdio.h>
 using namespace physics;
-
 static const char* s_physClassNames[] =
 {
 	"Normal",
@@ -47,7 +47,7 @@ char physics::exporter::errorString[256];
 #include "SurfaceMaterial.h"
 #include "../../StdGlobal/StdGlobalMeshProperties.h"
 struct TPhysicsMeshMaterial : public hkpMeshMaterial { const TBaseProperty* m_pMaterial; };
-static int s_debugFaceIndex = 2724; inline void Error(const TErrorString& msg) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(msg.GetBuffer()); } // FUNCTION: SHH 0x108b3a70
+inline void Error(const TErrorString& msg) { TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_GLOBAL)); IStandard->base.pError(msg.GetBuffer()); } // FUNCTION: SHH 0x108b3a70
 
 
 PHYSICS_CLASS GetPhysClassFromFaceString(const char* physClassStr) // FUNCTION: SHH 0x108b02d0
@@ -188,7 +188,7 @@ hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<un
 	ASSERTMSG(NumberOfFaces < 0x0ffff, TString("WORLD COLLISION: The max number of surfaces for a collision mesh is %d, this mesh has %d. This will cause errors related to systems based on surface materials.", 0x0ffff, NumberOfFaces));
 
 
-
+	static int s_debugFaceIndex = 2724;
 	if (!pFaceContainer)
 	{
 		for (int i = 0, Count = NumberOfFaces; i < Count; ++i)

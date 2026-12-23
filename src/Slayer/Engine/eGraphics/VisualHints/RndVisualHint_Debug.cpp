@@ -1,8 +1,8 @@
+#include "RenderAPI.h"
 #include "RndVisualHint_Debug.h"
 #include "../material/RndTexture.h"
 #include "../../../StdGlobal/EGInterface.h"
 #include "../../../Standard/StdSimple.h"
-
 // GLOBAL: SHH 0x11e5b1cc
 TResource<TRndTexture> TRndVisualHintP_Debug::m_pWhiteTexture;
 TRndVisualHintP_Debug::TRndVisualHintP_Debug() // FUNCTION: SHH 0x1115b610

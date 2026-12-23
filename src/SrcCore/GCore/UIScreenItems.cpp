@@ -1,5 +1,5 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
-#include <StdGlobalResource.h>
 namespace _UI { struct TUIControllerComponent; }
 namespace _UI { struct TUITextLine; }
 namespace _UI { struct TUILightScreenItem; }
@@ -8,9 +8,9 @@ namespace _UI { struct TUILightScreenItem; }
 #include "StdAssert.h"
 #include "StdMathTrig.h"
 #include "TOptionsList.h"
-#include "../../Slayer/Engine/eGraphics/material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "TXMLPropertyFormatter.hpp"
-#include "../../Slayer/Engine/eGraphics/Scene/RndLight.hpp"
+#include "Scene/RndLight.hpp"
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "StdMathInclude.h"
 #include <limits.h>
@@ -25,19 +25,19 @@ namespace _UI { struct TUILightScreenItem; }
 #include "GObjects/IWeapon.h"
 #include "../GMesh/GMMesh.h"
 #include "../GMesh/GMAttachment.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndModel.hpp"
+#include "RndModel.hpp"
 #include <algorithm>
 #include "../GMesh/GMMeshSpec.h"
 #include "../GMesh/GMAnimMesh.h"
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Lerp.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "VariableOperationNames.h"
 // flags: /D RND_EXTERNAL
-
 namespace _UI
 {
 const char* FINALBLEND_TYPES[] = { "RND_FINALBLEND_REPLACE", "RND_FINALBLEND_ALPHA", "RND_FINALBLEND_MULTIPLY", "RND_FINALBLEND_ADD", "RND_FINALBLEND_SUBTRACT", "RND_FINALBLEND_ADD_ALPHA", "RND_FINALBLEND_MULTIPLY_ADD", NULL };
 }
-
-
 _UI::TUIScreenItem::TUIScreenItem(_UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107fabf0
 	: m_position(0.0f, 0.0f, 0.0f), m_alpha(1.0f), m_bVisible(true)
 {

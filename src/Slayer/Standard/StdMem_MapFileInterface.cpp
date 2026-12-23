@@ -10,16 +10,16 @@
 // GLOBAL: SHH 0x11a72490
 TStdMem_MapFileInterface::TStackEntry* TStdMem_MapFileInterface::m_pEntryHead;
 // GLOBAL: SHH 0x11a72494
-TStdMem_MapFileInterface::TStackEntry* TStdMem_MapFileInterface::m_pEntryTail;
+TStdMem_MapFileInterface::TStackEntry* TStdMem_MapFileInterface::m_pEntryTail = 0;
 // GLOBAL: SHH 0x11a72498
-bool TStdMem_MapFileInterface::m_bMapFileRead;
+bool TStdMem_MapFileInterface::m_bMapFileRead = false;
 // GLOBAL: SHH 0x11a7249c
-unsigned int TStdMem_MapFileInterface::m_nNumEntries;
+unsigned int TStdMem_MapFileInterface::m_nNumEntries = 0;
 // GLOBAL: SHH 0x11a724a0
-unsigned int TStdMem_MapFileInterface::m_preferredLoadAddress;
+unsigned int TStdMem_MapFileInterface::m_preferredLoadAddress = 0;
 
 // Bytes read by the Win32 map-file reader.
-static DWORD s_dummy;
+int s_dummy; // GLOBAL: SHH 0x11a7248c
 
 
 

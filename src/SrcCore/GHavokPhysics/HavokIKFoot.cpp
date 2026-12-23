@@ -4,13 +4,13 @@
 #include "../../Slayer/Standard/StdIDString.hpp"
 #include "../../Slayer/Standard/StdMathTrig.h"
 #include "../../Slayer/Standard/StdTimer.h"
-#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "HavokAnimationAPI.h"
 #include "HavokPhysicsManager.h"
 #include "HavokWorld.h"
 #include "HavokWorldApi.h"
 #include "HavokRigidBodyApi.h"
+#include "../../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
 using namespace HavokAnimationAPI;
-
 static const float INCH_TO_METER = 0.0254f;
 
 class hkaRaycastInterface

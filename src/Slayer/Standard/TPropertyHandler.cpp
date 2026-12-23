@@ -6,7 +6,7 @@
 #include "StdDynArray.hpp"
 #include "StdSimple.h"
 #include "StdAssert.h"
-
+#include <exception>
 enum { PROPERTY_READ_ONLY = 1, PROPERTY_WRITE_DEFAULT = 4, PROPERTY_NO_SERIALIZE = 0x100, PROPERTY_DATA_TYPE = 1 };
 
 unsigned char* TPropertyHandler::GetData(int nDataType, unsigned int& nSize) // FUNCTION: SHH 0x10cabf40
@@ -109,8 +109,16 @@ void TPropertyHandler::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 			if (pProperty && !(pProperty->flags & PROPERTY_READ_ONLY))
 			{
 				CRASH_TRACE();
+
+
+
+
+
+
+
 				pProperty->SerializeProperty(aArchive, Prop_GetPropertyDataPtr(), Prop_GetPropertyDataPtrDefault(), -1);
 			}
+
 			aArchive.SizePop();
 		}
 	}
@@ -119,52 +127,44 @@ void TPropertyHandler::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 
 		CRASH_TRACE();
 
 		TArray<TProperty*> aSerializePropertyArray;
-
 		TArray<TProperty*>& aPropertyArray = Prop_GetPropertyArray();
-		aSerializePropertyArray.Reserve(aPropertyArray.Length());
 
+		aSerializePropertyArray.Reserve(aPropertyArray.Length());
 
 		for (int ii = 0, nTotal = aPropertyArray.Length(); ii < nTotal; ++ii)
 		{
 			TProperty* pProperty = aPropertyArray[ii];
 
-
-
-
-
-
-
-
 			CRASH_TRACE(); CRASH_TRACE_LABEL(pProperty->pszDesc);
 
 			if (!(pProperty->flags & PROPERTY_NO_SERIALIZE)
-				&& (aArchive.m_bArchiveDefaults || (pProperty->flags & PROPERTY_WRITE_DEFAULT)
-					|| !pProperty->IsSameAsDefault(Prop_GetPropertyDataPtr(), Prop_GetPropertyDataPtrDefault(), -1))
+				&& (aArchive.m_bArchiveDefaults || (pProperty->flags & PROPERTY_WRITE_DEFAULT) || !pProperty->IsSameAsDefault(Prop_GetPropertyDataPtr(), Prop_GetPropertyDataPtrDefault(), -1))
 				&& !IsDefaultTemplateProperty(pProperty))
 			{
 				aSerializePropertyArray.Add(pProperty);
 			}
 		}
 
-
 		CRASH_TRACE();
-		int nLength = aSerializePropertyArray.Length();
-		aArchive << nLength;
 
+		int nLength = aSerializePropertyArray.Length();
+
+		aArchive << nLength;
 
 		for (int ii = 0, nTotal = aSerializePropertyArray.Length(); ii < nTotal; ++ii)
 		{
 			TProperty* pProperty = aSerializePropertyArray[ii];
 
 			CRASH_TRACE(); CRASH_TRACE_LABEL(pProperty->pszDesc);
+
 			TString strDesc(pProperty->pszDesc);
 
 			aArchive << strDesc;
+
 			aArchive.SizePush();
 			pProperty->SerializeProperty(aArchive, Prop_GetPropertyDataPtr(), Prop_GetPropertyDataPtrDefault(), -1);
 			aArchive.SizePop();
 		}
 	}
 }
-
 // FUNCTION: SHH 0x10cac3e0 ?Reserve@?$TArray@PAUTProperty@@@@QAEXH@Z

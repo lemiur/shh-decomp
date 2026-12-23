@@ -1,11 +1,11 @@
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_ITriggerKillSwarmOnPlayer.h"
 #include "InstanceManager.h"
 #include "SHV_IAlex.h"
 #include "SHV_Swarm.h"
 #include "GO.h"
-#include "StdRTTI.h"
-
-
+#include "StdRtti.h"
 
 
 

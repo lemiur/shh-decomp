@@ -1,7 +1,7 @@
 #ifndef ICHARACTERPHYSICS_H
 #define ICHARACTERPHYSICS_H
 
-#include "../../../Slayer/Standard/StdRTTI.h"
+#include "StdRtti.h"
 
 struct ICharacter;
 struct TVector;

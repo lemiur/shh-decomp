@@ -1,6 +1,7 @@
+#include "RenderAPI.h"
 #include "RndGeometry.h"
 #include "../system/RndResourceManager.h"
-#include "../system/RndCameraState.hpp"
+#include "System/RndCameraState.hpp"
 #include "../../../Standard/StdMem_Track.h"
 #include "RndMesh.h"
 #include "RndVtxFormat.h"
@@ -8,7 +9,6 @@
 #include "../../../Standard/StdArchive.h"
 #include <d3d9.h>
 enum TRndPrimitiveTypeCrossPlatform { RND_PTCP_TRIANGLELIST = 0, RND_PTCP_TRIANGLESTRIP = 1 };
-
 
 #include "../../../Standard/StdStatistics.h"
 #include "../system/RndDriver.h"
@@ -47,8 +47,8 @@ TRndVtxStream::~TRndVtxStream() // FUNCTION: SHH 0x11041170
 }
 
 
-#include "../system/RndMemory.h"
-#include "RndModel.h"
+#include "System/RndMemory.h"
+#include "Geometry/rndModel.h"
 
 
 

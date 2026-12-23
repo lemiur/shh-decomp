@@ -2,7 +2,7 @@
 #define MESHPROPERTIES_H
 
 #include "../../../Slayer/Standard/StdString.h"
-#include "../../../Slayer/Standard/StdRTTI.h"
+#include "StdRtti.h"
 
 struct TXMLPropertyFormatter;
 struct TScriptDef;

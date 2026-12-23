@@ -4,9 +4,9 @@
 #include "ICharacter.h"
 #include "../../GMesh/GMAttachment.h"
 #include "../../GMesh/GMAnimMeshAHO.h"
-#include "../../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-#include "../../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-
+#include "SceneBoneAnimAPI.h"
+#include "./PC/StdMathMatrix_pc.hpp"
+#include "VariableOperationNames.h"
 
 
 

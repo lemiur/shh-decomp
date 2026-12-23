@@ -1,15 +1,15 @@
+#include "RenderAPI.h"
 #include "RndParser.h"
 #include "../../../Standard/StdAssert.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #pragma intrinsic(strlen)
-
-const char* TRndParser::m_pCurrentBuffer;
-unsigned int TRndParser::m_currentChar;
+#include <exception>
+char TRndParser::m_pLastString[1024] = { 0 };
+const char* TRndParser::m_pCurrentBuffer = 0;
 unsigned int TRndParser::m_currentLine = 1;
-char TRndParser::m_pLastString[1024];
-
+unsigned int TRndParser::m_currentChar = 0;
 static const char* s_tokenNames[TOKEN_NUMTYPES] =
 {
 	"Name",

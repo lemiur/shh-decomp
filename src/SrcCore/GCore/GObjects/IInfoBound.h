@@ -1,6 +1,6 @@
 #ifndef IINFOBOUND_H
 #define IINFOBOUND_H
-
+#include "VariableOperationNames.h"
 #include "ITrigger.h"
 
 struct IObject;

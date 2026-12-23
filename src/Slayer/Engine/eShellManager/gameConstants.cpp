@@ -1,15 +1,15 @@
+// include: c:\slayer\PC
+#include "Slayer\Engine\eShellManager\console\consolevariables.h"
+#include "RenderAPI.h"
 #include "gamemanager.h"
 #include "gameconstants.h"
-#include "console/consolevariables.h"
-#include "../../Standard/StdDynArray.hpp"
+#include "console\consolevariables.h"
+#include "StdDynArray.hpp"
 #include <string.h>
-#include "../../Standard/StdFile.h"
+#include "StdFile.h"
 #include "../../Standard/StdTextReader.h"
 #include "../../StdGlobal/EGInterface.h"
 #include "../../StdGlobal/StdGlobalParams.h"
-
-
-
 
 
 

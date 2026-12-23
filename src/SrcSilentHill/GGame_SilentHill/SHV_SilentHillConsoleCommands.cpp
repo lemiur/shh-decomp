@@ -5,12 +5,12 @@
 #include "../../SrcCore/GCore/GOPhysics.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../SrcCore/GCore/GObjects/DialogueEngine.h"
-#include "../../SrcCore/GCore/GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "../../SrcCore/GCore/TGameFacialAnimation.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "StdString.h"
-#include "StdRTTI.h"
-
+#include "StdRtti.h"
+#include "VariableOperationNames.h"
 bool TConsoleCommandPhysicsSnapshot::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df6350
 {
 	return physics::debug::SnapshotWorld();

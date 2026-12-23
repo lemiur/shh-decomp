@@ -1,3 +1,5 @@
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 #include "ScriptCharacter.h"
 #include "StdDynArray.hpp"
 #include "Scripting.h"
@@ -13,16 +15,14 @@ namespace scripting { struct TStickyCapsule; }
 namespace scripting { struct TSequence; }
 struct TAttackTable;
 struct GSound;
-#include "StdMem_Track.h"
 #include <algorithm>
-// GLOBAL: SHH 0x11eb3678
-scripting::TScriptCharacterDef* scripting::TScriptCharacterDef::m_scriptDefList;
+
+namespace scripting { bool s_bInitializedAllClasses = false; }
 #include "ICharacter.h"
 #include "StdTimer.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
-#include "../GCore/GObjects/AI.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "AI.h"
+#include "SceneBoneAnimAPI.h"
 #include "../GCore/GObjects/GO.h"
 void DeleteSequenceStyles(const char* pName) { // FUNCTION: SHH 0x111988c0
 	int numSequences = scripting::TSequenceTable::GetNumSequences();
@@ -61,7 +61,7 @@ scripting::TScriptCharacterDef::TScriptCharacterDef(const char* scriptName) : m_
 }
 
 // GLOBAL: SHH 0x11eb3675
-namespace scripting { bool s_bInitializedAllClasses; }
+scripting::TScriptCharacterDef* scripting::TScriptCharacterDef::m_scriptDefList = 0; // GLOBAL: SHH 0x11eb3678
 scripting::TScriptCharacter* scripting::TScriptCharacterDef::Construct(const char* scriptName) // FUNCTION: SHH 0x111989a0
 {
 	if (!s_bInitializedAllClasses)

@@ -5,7 +5,7 @@
 #include "AIWorkingMemory.h"
 #include "AITools.h"
 #include "GObjects/GO.h"
-#include "GObjects/ICharacter.h"
+#include "gobjects\ICharacter.h"
 #include "AIStimulusMgr.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
 #include "AITriggers.h"

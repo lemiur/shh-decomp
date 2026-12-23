@@ -1,9 +1,9 @@
 #include "AIConfidence.h"
 #include "StdDynArray.hpp"
 #include "TXMLPropertyFormatter.hpp"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIBrain.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include <limits.h>
 
 

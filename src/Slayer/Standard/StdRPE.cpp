@@ -1,5 +1,6 @@
 // flags: /O2 /Ob2
 
+#include <exception>
 #include "StdRPE.h"
 #include "StdFile.h"
 #include "StdDynArray.hpp"
@@ -7,13 +8,12 @@
 #include "StdString.h"
 #include "StdAssert.h"
 #include <string.h>
-
 int TResourcePack::s_nRPEGroupId = 1;
 TArray<TResourcePack::TRPEGroup*> TResourcePack::s_dRPEGroup;
 TResourcePack::TLoadCallback TResourcePack::s_loadCallback;
 #include "StdSeparator.h"
 #include <stdio.h>
-TResourcePack::TUnloadCallback TResourcePack::s_unloadCallback;
+TResourcePack::TUnloadCallback TResourcePack::s_unloadCallback = 0;
 
 
 
@@ -190,7 +190,7 @@ void* TResourcePack::RPE_Lock(void* handle, const TFileName& name) // FUNCTION: 
 {
 	if (!handle)
 		return 0;
-	ASSERTMSG(s_dRPEGroup.Contains((TRPEGroup *) handle), TString("Invalid RPE handle!"));
+	ASSERTMSG(s_dRPEGroup.Contains((TRPEGroup *)handle), TString("Invalid RPE handle!"));
 
 
 	for (int i = 0; i < s_dRPEGroup.Length(); ++i)

@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "SHV_ITip.h"
 #include "SHV_ISilentHillGuiManager.h"
 #include "SHV_UIScript.h"
@@ -17,7 +18,6 @@ namespace _UI { struct TImbeddedTipIcon; }
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
 // include: c:\slayer\PC\SrcCore\GCore\GObjects
-
 // GLOBAL: SHH 0x118f89e4
 static const char* TIP_COMMANDS[] =
 {
@@ -478,7 +478,7 @@ void _UI::TUIControllerButtonIconChanger::Trigger(_UI::TUIElement* pCaller) // F
 // FUNCTION: SHH 0x10d6de50 ??_G?$TArray@PAUTTipIcon@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d6de90 ??_E?$TArray@PAUTImbeddedTipIcon@_UI@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10d6dcf0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyFormatter@@QAEXABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
-#include "XMLDataLoader.hpp"
+
 
 // FUNCTION: SHH 0x10d6e4d0 ??$XML_ElementInstanceList@UTTipIcon@_UI@@UTTipIconSerializer@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTTipIconSerializer@_UI@@AAU?$TArray@PAUTTipIcon@_UI@@@@H@Z
 

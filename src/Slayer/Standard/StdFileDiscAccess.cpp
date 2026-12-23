@@ -13,16 +13,16 @@ namespace
 	enum { FILE_END_OF_DATA = 2, FILE_COMPRESSED_EOF = 30, FILE_BLOCK_EOF = 38 };
 	enum { COMPRESSION_BLOCK_SIZE = 65536, MagicNumberCompressedBlockSize = 69699 };
 	enum { DISC_SECTOR_SIZE = 2048, COMPRESSION_HEADER_SIZE = 8 };
-
-	TFileDiscAccess* sg_pDFA;
-	unsigned char g_CompressedBlock[MagicNumberCompressedBlockSize];
-	unsigned char g_UncompressedBlock[MagicNumberCompressedBlockSize];
 }
+static unsigned char g_UncompressedBlock[MagicNumberCompressedBlockSize];
+static unsigned char g_CompressedBlock[MagicNumberCompressedBlockSize];
 
-// GLOBAL: SHH 0x11a35fec
-bool gEventSleepFlags[2];
-// GLOBAL: SHH 0x11a35fee
-bool TDiscAccessThread::m_shutdownThread;
+
+bool gEventSleepFlags[2]; // GLOBAL: SHH 0x11a35fec
+
+bool TDiscAccessThread::m_shutdownThread = false; // GLOBAL: SHH 0x11a35fee
+
+static TFileDiscAccess* sg_pDFA = 0;
 
 
 

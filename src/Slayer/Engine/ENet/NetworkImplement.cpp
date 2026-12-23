@@ -1,7 +1,7 @@
 // NetworkImplement.cpp -- networking interface for builds with networking disabled.
 #include "NetworkImplement.h"
 #include "../../Standard/StdString.h"
-
+#include <exception>
 namespace RakNet
 {
 	void GET_BASE_OBJECT_FROM_ID();

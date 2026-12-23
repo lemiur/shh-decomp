@@ -1,13 +1,13 @@
+#include "RenderAPI.h"
 #include "RndModel.hpp"
 #include "RndGeometry.h"
-#include "../system/RndCameraState.hpp"
-#include "../system/rndDeviceManager.h"
+#include "System/RndCameraState.hpp"
 #include "StdDynArray.hpp"
 #include <d3d9.h>
 #include <stdio.h>
 #include "../../../StdGlobal/StdGlobalParams.h"
 namespace { enum { RND_MESH_RENDER_LINKED = 0x200, HAS_VISUAL_HINTS = 0x200000 }; }
-#include "../material/RndMaterial.h"
+#include "Material/RndMaterial.h"
 #include "StdTrivialMemoryPool.h"
 TRndModel::TRndModel() // FUNCTION: SHH 0x110505c0
 {
@@ -323,7 +323,7 @@ TRndModel::~TRndModel() // FUNCTION: SHH 0x110507d0
 
 }
 #include "StdFile.h"
-#include "../../../Standard/PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "RndClothMesh.h"
 void TRndModel::CleanUpProceduralGeometryData() // FUNCTION: SHH 0x110515a0
 {
@@ -369,7 +369,7 @@ void TRndModel::CleanUpProceduralGeometryData() // FUNCTION: SHH 0x110515a0
 	}
 }
 #include "../system/RndMemImage.h"
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 
 unsigned short TRndModel::GetNumMeshes() const // FUNCTION: SHH 0x11051630
 {

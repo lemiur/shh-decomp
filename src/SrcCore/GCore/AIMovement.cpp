@@ -1,6 +1,7 @@
+#include "XMLHeader.h"
 #include "AIMovement.h"
 #include "StdDynArray.hpp"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "GObjects/IObject.h"
 #include "GObjects/GO.h"
 #include "AIDatabase.h"
@@ -9,10 +10,9 @@
 #include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/nm_pathnode.h"
 #include "StdMathLineSeg.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "AINavigationMgr_NavMesh.h"
-
-const char* s_urgencyValues[] = {
+const char* s_moveStateValues[] = { "Unset", "Set", "Done", 0 }; const char* s_faceTypeValues[] = { "None", "Object", "Dir", "Pos", 0 }; const char* s_moveToValues[] = { "None", "Object", "Pos", 0 }; const char* s_urgencyValues[] = {
 	"Stopped",
 	"None",
 	"Fast Walk",

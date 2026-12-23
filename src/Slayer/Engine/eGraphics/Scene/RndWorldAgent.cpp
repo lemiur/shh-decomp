@@ -1,8 +1,8 @@
+#include "RenderAPI.h"
 #include "RndWorldAgent.h"
 // path: Slayer\Engine\eGraphics\scene\RndWorldAgent.cpp
 #include "rndWorld.h"
 #include "../system/RndCameraState.h"
-#include "../system/RndDisplayManager.h"
 #include "../Components/rndWeatherParticleFog.h"
 #include "../../../Standard/StdTimer.h"
 TRndWorldAgent::TRndWorldAgent() // FUNCTION: SHH 0x11142380
@@ -137,7 +137,7 @@ void TRndWorldAgent::ExecuteZPrePassAndLightFrustumConditionalRendering(TRndCame
 
 
 #include "RndReflectionPlane.h"
-#include "RndCamera.hpp"
+#include "Scene/RndCamera.hpp"
 #include "../ViewportFX/RndVFXManager.h"
 
 void TRndWorldAgent::Execute() // FUNCTION: SHH 0x11142630 // MATCH-PENDING: R17, constant-false debug condition (X360 tests TRndPortalAgent::s_debugEnabledConditionalCull; PC compiled it out) and a zero sorting flag (X360 0x20); owner ruling pending

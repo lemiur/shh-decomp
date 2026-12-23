@@ -5,10 +5,10 @@
 #include "GO.h"
 #include "StdDynArray.hpp"
 #include "AI.h"
-#include "../AIBrain.h"
+#include "AIBrain.h"
 
 #include "../AITools.h"
-
+#include "VariableOperationNames.h"
 
 
 

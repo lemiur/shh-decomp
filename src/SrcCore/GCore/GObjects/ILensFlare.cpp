@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include <Slayer\standard\TPropertySystem.h>
 #include "StdDynArray.hpp"
 #include "ILensFlare.h"
@@ -18,12 +19,11 @@ namespace
 #include "../../../Slayer/Engine/eGraphics/material/RndMaterial_Particle.h"
 #include "TInstRenderData.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndParticleGeom.h"
-#include "../../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 #include "../../../Slayer/Engine/eGraphics/particles/RndParticle.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
-
+#include "Scene/RndScene.h"
 void TLens_GlowElement::Prop_Serialize(TPropertySystem* pPropertySystem) // FUNCTION: SHH 0x1072e230
 {
 	pPropertySystem->Prop_AddFlt("Alpha", m_fAlpha, 0, 0.0f, 1.0f)->SetHelpText("Rotation angle")->nSlayEdPropType = 3;

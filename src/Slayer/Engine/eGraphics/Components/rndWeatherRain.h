@@ -2,9 +2,9 @@
 #define RNDWEATHERRAIN_H
 
 #include "rndWeatherParticles.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Standard/StdColor.h"
-#include "../../../Standard/StdHash.h"
+#include "StdHash.h"
 
 struct TSimpleParticleMaterial;
 struct TRndMaterial;

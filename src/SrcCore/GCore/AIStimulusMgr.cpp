@@ -1,5 +1,5 @@
 // include: c:\slayer\PC
-#include "Slayer/standard/StdPool.h"
+#include "Slayer\standard\StdPool.h"
 #include "StdDynArray.hpp"
 #include "StdAssert.h"
 #include "StdMathTrig.h"
@@ -7,7 +7,7 @@
 #include "StdString.h"
 #include "AIStimulusMgr.h"
 #include "AIDatabase.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "StdTimer.h"
 #include "StdMathMatrix.h"
 

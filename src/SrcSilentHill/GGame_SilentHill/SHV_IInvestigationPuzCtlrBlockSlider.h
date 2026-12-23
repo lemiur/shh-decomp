@@ -14,7 +14,7 @@ enum EBlockSliderPieceOrientation
 	DEG270,
 	INVALID_ORIENTATION
 };
-
+static const char* g_pBlockSliderPieceOrientationStrings[] = { "Forward", "Right", "Backward", "Left", 0 };
 struct TXMLBlockSliderPiece
 {
 	TXML2DGridLocation m_location;

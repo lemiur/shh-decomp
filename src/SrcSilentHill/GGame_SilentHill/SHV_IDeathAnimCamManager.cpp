@@ -1,19 +1,19 @@
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_IDeathAnimCamManager.h"
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
 #include "ICharacter.h"
-#include "../../SrcCore/GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "../../SrcCore/GScriptCore/Scripting.h"
 #include "ICameraAnim.h"
 #include "GO.h"
 #include "SHV_ICharacterSilentHill.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
-#include "../../Slayer/Standard/PC/StdMathVector_pc.hpp"
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
-
-
+#include "./PC/StdMathMatrix_pc.hpp"
 INSTANCE_IMPLEMENT(IDeathCamAnimManager, IObject) // FUNCTION: SHH 0x10d32c90 // FUNCTION: SHH 0x10d32ca0 // FUNCTION: SHH 0x10d32cb0 // FUNCTION: SHH 0x10d32cc0 // FUNCTION: SHH 0x10d32cd0
 
 

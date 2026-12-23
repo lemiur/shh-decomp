@@ -1,6 +1,6 @@
 #ifndef TMINMAX_H
 #define TMINMAX_H
-
+#include <exception>
 struct TMinMax
 {
 	TMinMax();

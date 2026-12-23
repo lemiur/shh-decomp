@@ -1,9 +1,9 @@
 #include "HavokIKTwoJoint.h"
 #include "../../Slayer/Standard/StdAssert.h"
-#include "../../Slayer/Engine/EAnimation/HavokAnimationAPI.h"
+#include "HavokAnimationAPI.h"
 #include "HavokRigidBodyApi.h"
+#include "../../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
 using namespace HavokAnimationAPI;
-
 class hkaTwoJointsIkSolver : public hkReferencedObject {
 public:
 	static void operator delete(void* p) { hkReferencedObject* b = static_cast<hkReferencedObject*>(p); hkThreadMemory& mem = hkThreadMemory::getInstance(); mem.deallocateChunk(p, b->m_memSizeAndFlags, (HK_MEMORY_CLASS)0x3c); }

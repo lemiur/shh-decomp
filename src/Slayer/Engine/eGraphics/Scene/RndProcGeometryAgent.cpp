@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "RndProcGeometryAgent.h"
 #include "../Geometry/RndGeometry.h"
 #include "../Geometry/RndMesh.h"
@@ -7,28 +8,27 @@
 // GLOBAL: SHH 0x11e55de8
 TRndProcGeometryVtxBank TRndProcGeometryAgent::s_pBanks[MAX_NUM_PROC_GEOMETRY_VTX_BANKS];
 // GLOBAL: SHH 0x11e55ee8
-unsigned int TRndProcGeometryAgent::s_numInstances;
+unsigned int TRndProcGeometryAgent::s_numInstances = 0;
 // GLOBAL: SHH 0x11e55eec
-unsigned int TRndProcGeometryAgent::s_currentFrameID;
+unsigned int TRndProcGeometryAgent::s_currentFrameID = 0;
 // GLOBAL: SHH 0x11e55ef0
-THashMulti<TRndRenderable*>* TRndProcGeometryAgent::s_pRenderablesProcessed;
+THashMulti<TRndRenderable*>* TRndProcGeometryAgent::s_pRenderablesProcessed = 0;
 // GLOBAL: SHH 0x11e55ef4
-unsigned int TRndProcGeometryAgent::s_numBuffers;
+unsigned int TRndProcGeometryAgent::s_numBuffers = 0;
 // GLOBAL: SHH 0x11e55ef8
-unsigned int TRndProcGeometryAgent::s_bufferSize;
+unsigned int TRndProcGeometryAgent::s_bufferSize = 0;
 // GLOBAL: SHH 0x11e55efc
-unsigned int TRndProcGeometryAgent::s_currentBufferID;
-unsigned int TRndProcGeometryAgent::s_numBanks; // GLOBAL: SHH 0x11e55f00
-#include "../Geometry/RndModel.h"
+unsigned int TRndProcGeometryAgent::s_currentBufferID = 0;
+unsigned int TRndProcGeometryAgent::s_numBanks = 0; // GLOBAL: SHH 0x11e55f00
+#include "Geometry/rndModel.h"
 // path: Slayer\Engine\eGraphics\scene\RndProcGeometryAgent.cpp
-static THashMulti<TRndModel*>* s_pModelsProcessed; // GLOBAL: SHH 0x11e55f04
-
+static THashMulti<TRndModel*>* s_pCapsulesProcessed = 0; // GLOBAL: SHH 0x11e55f04
 static const unsigned int RND_GEOMETRY_BLEND_SHAPES = 0x400;
 #include <d3d9.h>
-#include "../system/RndMemory.h"
+#include "System/RndMemory.h"
 static const unsigned int RND_GEOMETRY_CLOTH = 0x800;
-#include "../Geometry/RndClothMesh.h"
-#include "../system/RndDisplayManager.h"
+#include "RndClothMesh.h"
+#include "System/RndDisplayManager.h"
 
 struct TRndCapsuleContainer
 {
@@ -46,10 +46,10 @@ struct TRndClothDeferredJob
 	TRndClothDeferredJob* m_pNext;
 };
 
-static TRndCapsuleContainer* s_pCapsules;
-static TRndCapsuleContainer** s_ppCapsules;
-static TRndClothDeferredJob* s_pClothJobs;
-static TRndClothDeferredJob** s_ppClothJobs = &s_pClothJobs;
+static TRndCapsuleContainer* s_pCapsules = 0;
+static TRndCapsuleContainer** s_ppCapsules = 0;
+static TRndClothDeferredJob* s_pClothBatch = 0;
+static TRndClothDeferredJob** s_ppClothJobs = &s_pClothBatch;
 #include "../../../Standard/StdTimer.h"
 #include "../platform_specific/dx9/RndResource_DX9.h"
 
@@ -93,8 +93,8 @@ TRndProcGeometryAgent::TRndProcGeometryAgent() // FUNCTION: SHH 0x11120790
 		s_pRenderablesProcessed = new THashMulti<TRndRenderable*>(AllocHashNode, DeleteHashNode, true);
 		s_pRenderablesProcessed->SetDivisor(1024);
 
-		s_pModelsProcessed = new THashMulti<TRndModel*>(AllocHashNode, DeleteHashNode, true);
-		s_pModelsProcessed->SetDivisor(1024);
+		s_pCapsulesProcessed = new THashMulti<TRndModel*>(AllocHashNode, DeleteHashNode, true);
+		s_pCapsulesProcessed->SetDivisor(1024);
 
 		s_numBuffers = 2;
 		s_bufferSize = 0x12a800;
@@ -106,8 +106,8 @@ TRndProcGeometryAgent::TRndProcGeometryAgent() // FUNCTION: SHH 0x11120790
 		}
 		AddBank();
 
-		s_pClothJobs = 0;
-		s_ppClothJobs = &s_pClothJobs;
+		s_pClothBatch = 0;
+		s_ppClothJobs = &s_pClothBatch;
 	}
 
 	++s_numInstances;
@@ -144,9 +144,9 @@ TRndProcGeometryAgent::~TRndProcGeometryAgent() // FUNCTION: SHH 0x111209f0
 		delete s_pRenderablesProcessed;
 		s_pRenderablesProcessed = 0;
 
-		s_pModelsProcessed->Purge();
-		delete s_pModelsProcessed;
-		s_pModelsProcessed = 0;
+		s_pCapsulesProcessed->Purge();
+		delete s_pCapsulesProcessed;
+		s_pCapsulesProcessed = 0;
 
 		for (unsigned int i = 0; i < s_numBanks; ++i)
 		{
@@ -184,7 +184,7 @@ void TRndProcGeometryAgent::BeginFrame() // FUNCTION: SHH 0x11120c00
 	++s_currentFrameID;
 	s_currentBufferID = s_currentFrameID % s_numBuffers;
 	s_pRenderablesProcessed->Clear();
-	s_pModelsProcessed->Clear();
+	s_pCapsulesProcessed->Clear();
 
 
 
@@ -263,7 +263,7 @@ void TRndProcGeometryAgent::OnMapUnload() // FUNCTION: SHH 0x11120d00
 		}
 	}
 	s_pRenderablesProcessed->Clear();
-	s_pModelsProcessed->Clear();
+	s_pCapsulesProcessed->Clear();
 
 
 
@@ -710,7 +710,7 @@ void TRndProcGeometryAgent::ProcessCapsules(TRndRenderable* pRenderable) // FUNC
 		{
 			TRndCapsuleContainer* pEntry;
 			unsigned int hash = reinterpret_cast<unsigned int>(pModel) >> 4;
-			if (s_pModelsProcessed->Contains(hash, pModel))
+			if (s_pCapsulesProcessed->Contains(hash, pModel))
 			{
 				return;
 			}
@@ -721,7 +721,7 @@ void TRndProcGeometryAgent::ProcessCapsules(TRndRenderable* pRenderable) // FUNC
 				pEntry->m_pNext = 0;
 				*s_ppCapsules = pEntry;
 				s_ppCapsules = &pEntry->m_pNext;
-				s_pModelsProcessed->Insert(hash, pModel);
+				s_pCapsulesProcessed->Insert(hash, pModel);
 			}
 		}
 	}
@@ -734,7 +734,7 @@ void TRndProcGeometryAgent::ProcessCapsules(TRndRenderable* pRenderable) // FUNC
 
 void TRndProcGeometryAgent::UpdateClothRenderableData() // FUNCTION: SHH 0x11121810
 {
-	TRndClothDeferredJob* pJob = s_pClothJobs;
+	TRndClothDeferredJob* pJob = s_pClothBatch;
 	while (pJob)
 	{
 		TRndGeometry* pGeometry = pJob->m_pGeometry;
@@ -885,8 +885,8 @@ void TRndProcGeometryAgent::Execute() // FUNCTION: SHH 0x11121a40
 	TRndSceneList* pFirstList = m_pInputLists[0];
 	bool bBlendShapesEnabled = !TRndDisplayManager::DebugRenderModeEnabled(static_cast<TRndDebugMode>(0x8000));
 
-	s_pClothJobs = 0;
-	s_ppClothJobs = &s_pClothJobs;
+	s_pClothBatch = 0;
+	s_ppClothJobs = &s_pClothBatch;
 	s_pCapsules = 0;
 	s_ppCapsules = &s_pCapsules;
 
@@ -957,10 +957,10 @@ void TRndProcGeometryAgent::Execute() // FUNCTION: SHH 0x11121a40
 			}
 		}
 
-		TRndClothMesh::UpdateExternalCollisionLists(s_pClothJobs, s_pCapsules);
-		TRndClothMesh::UpdateAllSimulations(s_pClothJobs);
+		TRndClothMesh::UpdateExternalCollisionLists(s_pClothBatch, s_pCapsules);
+		TRndClothMesh::UpdateAllSimulations(s_pClothBatch);
 		UpdateClothRenderableData();
-		TRndClothMesh::UpdateParentGeometryBoundingBoxes(s_pClothJobs);
+		TRndClothMesh::UpdateParentGeometryBoundingBoxes(s_pClothBatch);
 	}
 
 	m_currentIndex = 0;

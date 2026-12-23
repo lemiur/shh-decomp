@@ -1,3 +1,4 @@
+#include "XMLHeader.h"
 #include "../../StdAudioError.h"
 #include "../../StdAudioFilter.h"
 namespace StdAudio
@@ -6,7 +7,6 @@ const unsigned int SA_ERROR_MASK = 0xFFFF0000;
 const unsigned int SA_ERROR_SIGNATURE = 0xDEAF0000;
 const unsigned int FLOAT_EXPONENT_MASK = 0x7F800000;
 }
-
 
 
 

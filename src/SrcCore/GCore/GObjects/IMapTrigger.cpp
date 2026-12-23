@@ -1,4 +1,4 @@
-
+#include "RenderAPI.h"
 #include "IMapTrigger.h"
 #include "InstanceManager.h"
 #include "GO.h"
@@ -7,10 +7,10 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
-
-
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 
 
 
@@ -28,7 +28,7 @@
 bool IMapTrigger::s_saveInventory;
 bool IMapTrigger::s_mapWasCompleted;
 bool IMapTrigger::s_mapWasFailed;
-bool IMapTrigger::s_triggered;
+
 
 
 INSTANCE_IMPLEMENT(IMapTrigger, IEntity) // FUNCTION: SHH 0x104d9820 // FUNCTION: SHH 0x104d9830 // FUNCTION: SHH 0x104d9840 // FUNCTION: SHH 0x104d9850 // FUNCTION: SHH 0x104d9860
@@ -93,13 +93,13 @@ void IMapTrigger::Prop_Serialize() // FUNCTION: SHH 0x104d9b00
 {
 	Parent::Prop_Serialize();
 
-	GetScriptDef()->Prop_AddFlt("Fade Time", m_fFadeTime, 0, 0.0f, 100.0f)->SetHelpText("Seconds to fade out after being triggered");
+	GetScriptDef()->Prop_AddFlt("Fade Time", m_fFadeTime, 0, 0.0f, 100.0f)->SetHelpText("Seconds to fade out after being triggered.");
 
-	GetScriptDef()->Prop_AddStr("Target map", m_targetMap, 0)->SetHelpText("If a game wants non-linear level progression, you can set the name of the map to load here (optional)");
-	GetScriptDef()->Prop_AddInt("Target map spawn index", m_targetSpawn, 0, -1, 100)->SetHelpText("This must be set to allow for the non-linear level progression");
+	GetScriptDef()->Prop_AddStr("Target map", m_targetMap, 0)->SetHelpText("If a game wants non-linear level traversal, this must name the map that is to be transitioned to");
+	GetScriptDef()->Prop_AddInt("Target map spawn index", m_targetSpawn, 0, -1, 100)->SetHelpText("This must be set to allow for the target map field to be used");
 
-	GetClassScriptDef()->Prop_AddBool("Require Objectives To Be Completed", m_bObjectivesMustBeDone, 0)->SetHelpText("If this is set to TRUE, then this trigger will only work if all level objectives have been completed");
-	GetScriptDef()->Prop_AddBool("Save Inventory", m_bSaveInventory, 0)->SetHelpText("If this is set to TRUE, the player's inventory will be saved and carried to the next level");
+	GetClassScriptDef()->Prop_AddBool("Require Objectives To Be Completed?", m_bObjectivesMustBeDone, 0)->SetHelpText("If this is set to TRUE, then this indexer will not trigger when all objectives are not complete.");
+	GetScriptDef()->Prop_AddBool("Save Inventory", m_bSaveInventory, 0)->SetHelpText("If this is set to TRUE, the player's inventory will be saved to the start of the next map");
 }
 
 void IMapTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104d9c50

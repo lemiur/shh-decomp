@@ -1,6 +1,6 @@
 #ifndef STDTEXTREADER_H
 #define STDTEXTREADER_H
-
+#include <exception>
 #include "StdDynArray.h"
 #include "StdString.h"
 
@@ -82,35 +82,35 @@ protected:
 
 inline const char* TTextReaderParams::GetSeparators() const // FUNCTION: SHH 0x100bc080
 {
-	return *strFullSet;
+	return strFullSet.GetBufPtr();
 }
 
 inline bool TTextReaderParams::IsSeparator(char cChar) const // FUNCTION: SHH 0x100bc090
 {
 	if (!cChar)
 		return true;
-	return StrChr(*strFullSet, cChar) != 0;
+	return StrChr(strFullSet.GetBufPtr(), cChar) != 0;
 }
 
 inline bool TTextReaderParams::IsWhitespace(char cChar) const // FUNCTION: SHH 0x100bc0c0
 {
 	if (!cChar)
 		return false;
-	return StrChr(*strWhitespace, cChar) != 0;
+	return StrChr(strWhitespace.GetBufPtr(), cChar) != 0;
 }
 
 inline bool TTextReaderParams::IsDelimiter(char cChar) const // FUNCTION: SHH 0x100bc0f0
 {
 	if (!cChar)
 		return false;
-	return StrChr(*strDelimiters, cChar) != 0;
+	return StrChr(strDelimiters.GetBufPtr(), cChar) != 0;
 }
 
 inline bool TTextReaderParams::IsCommentor(char cChar) const // FUNCTION: SHH 0x100bc120
 {
 	if (!cChar)
 		return false;
-	return StrChr(*strCommentors, cChar) != 0;
+	return StrChr(strCommentors.GetBufPtr(), cChar) != 0;
 }
 
 inline TTextReader::TTextReader() // FUNCTION: SHH 0x100bd040

@@ -1,7 +1,7 @@
 #ifndef RNDSHADOWMAPRESOURCE_H
 #define RNDSHADOWMAPRESOURCE_H
 
-#include "RndMemory.h"
+#include "System/RndMemory.h"
 
 enum eRndSurfaceUsage
 {

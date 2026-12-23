@@ -1,18 +1,18 @@
+#include "RenderAPI.h"
+#include "CameraPriorityNames.h"
 #include "SHV_IInvestigationFocusState_Puzzles.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdDynArray.hpp"
 #include "SHV_IInvestigationPuzCtlrWireSwap.h"
 #include "StdSequenceOptimizers.hpp"
 #include "TXMLPropertyFormatter.hpp"
 #include "../../Slayer/Engine/eGraphics/material/RndTexture.h"
 #include "StdFileName.h"
-#include "StdSimple.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "InstanceManager.h"
-#include "StdMathBound.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.hpp"
+#include "RndModel.hpp"
 #include "SHV_IInvestigationFocus.h"
 #include "SHV_IInvestigation.h"
 #include "ICameraControl.h"
@@ -22,8 +22,8 @@
 #include "../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #undef FindResource
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
+#include "CameraDebugModes.h"
 // flags: /D RND_EXTERNAL
-
 void IInvestigationPuzzle_WireSwap::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e8c020
 {
 	TPuzzleWireSwapActionMessage* pActionMessage = rtti_cast<TPuzzleWireSwapActionMessage>(pMessage);
@@ -2287,7 +2287,7 @@ void TXMLWireSwapPuzzleControllerData::FlipFlopActiveFocusPoints() // FUNCTION: 
 	}
 }
 // FUNCTION: SHH 0x10e98980 ??$XML_ElementList@UTXMLWirePuzzleMeshData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleMeshData@@@@H@Z
-#include "XMLDataLoader.hpp"
+
 
 // FUNCTION: SHH 0x10e98b80 ??$XML_ElementList@UTXMLWirePuzzleWireData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTXMLWirePuzzleWireData@@@@H@Z
 

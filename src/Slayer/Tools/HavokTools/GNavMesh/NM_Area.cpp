@@ -1,11 +1,11 @@
+// include: c:\slayer\PC
 #include "nm_area.h"
-#include "../../../Standard/StdDynArray.hpp"
-#include "../../../Standard/StdBitField.h"
+#include "StdDynArray.hpp"
+#include "Slayer\standard\StdBitField.h"
 #include "../../../Standard/StdMathLineSeg.h"
 #include "../../../Standard/StdMathPlane.h"
 #include "../SurfaceOptions.h"
 #include "../EdgeOptions.h"
-#include "../../../Standard/StdSimple.h"
 #include <float.h>
 void TNMArea::FixEdgeListAreaIndexes() // FUNCTION: SHH 0x1089ca00
 {

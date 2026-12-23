@@ -1,13 +1,13 @@
+// include: c:\slayer\PC
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include "WpnComMelee.h"
 struct TAttackTable;
-
 // FUNCTION: SHH 0x10465700 ?At@?$TArray@PAUTAttackTable@@@@QBEABQAUTAttackTable@@H@Z
 
 
-
 #include "../../GHavokPhysics/HavokRigidBody.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 // FUNCTION: SHH 0x10465410 ??$rtti_cast@UTRigidBody@physics@@@@YAPAUTRigidBody@physics@@PAUTRTTI@@@Z
 
@@ -17,14 +17,14 @@ struct TAttackTable;
 #undef GetObject
 #include "GO.h"
 #include "../../GMesh/GMMesh.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
-#include "StdBitField.h"
+#include "Geometry/rndModel.h"
+#include "Slayer\standard\StdBitField.h"
 // GLOBAL: SHH 0x118e4794
 const char* damageTypeStrings[] = { "None", "Fire" };
 static const float DEFAULT_CAPSULE_RADIUS_RATIO = 0.33f;
 
 #include "../../GScriptCore/Scripting.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "GAttackCollision.h"
 #include "AttackTable.h"
 #include "GameCharState.h"
@@ -38,7 +38,7 @@ static const float DEFAULT_CAPSULE_RADIUS_RATIO = 0.33f;
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 
 bool TWeaponComponentMelee::s_bUseOldCollisionMethod = false;
 

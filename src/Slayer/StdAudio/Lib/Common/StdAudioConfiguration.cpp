@@ -18,7 +18,7 @@
 #include "StdAudioConfigItems.h"
 #include "StdAudioReaper.h"
 #include "StdAudioSpeaker.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../../Standard/StdSimple.h"
 namespace StdAudio { int s_nLowHungerChokePoint = 86; int s_nHighHungerChokePoint = 105; int s_nPriorityRange = -127; // GLOBAL: SHH 0x118f3558
 int s_nHungerScaleRange = s_nHighHungerChokePoint - s_nLowHungerChokePoint; // GLOBAL: SHH 0x11b7bf68

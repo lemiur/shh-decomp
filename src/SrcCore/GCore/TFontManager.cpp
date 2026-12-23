@@ -1,7 +1,7 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include "TFontManager.h"
 #include "TXMLPropertyFormatter.hpp"
-#include "StdMem_Track.h"
 #include "StdString.h"
 #include "XMLDataLoader.h"
 struct TFontCharacterSerializer
@@ -9,9 +9,9 @@ struct TFontCharacterSerializer
 	TFontCharacterSerializer();
 	TFontCharacter* operator()(TXMLPropertyFormatter& f, const char* name) const;
 };
-#include "../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-#include "../../Slayer/StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/Engine/eGraphics/material/RndTexture.h"
@@ -240,7 +240,7 @@ float TFont::GetStringWidth(const unsigned short* pString, float widthScale) con
 	return totalWidth;
 }
 #include "StdTimer.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 unsigned int TFont::GetRenderFlags() const // FUNCTION: SHH 0x107e3060 // The original-unit byte and referent check is pending.
 {
 	unsigned int renderFlags = 0x0f;

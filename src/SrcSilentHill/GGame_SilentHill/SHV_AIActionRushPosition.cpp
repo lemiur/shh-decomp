@@ -3,7 +3,7 @@
 #include "../../SrcCore/GCore/AIStateBase.h"
 #include "../../SrcCore/GCore/AIStateGoto.h"
 #include "../../SrcCore/GCore/AITools.h"
-#include "../../SrcCore/GCore/AIMgr.h"
+#include "AIMgr.h"
 #include "../../SrcCore/GCore/AIPathFinder.h"
 #include "../../SrcCore/GCore/AIWorkingMemory.h"
 

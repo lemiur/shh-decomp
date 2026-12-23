@@ -1,8 +1,8 @@
-#include "RndDecalInterface.h"
-#include "../material/RndMaterial.h"
+#include "RenderAPI.h"
+#include "Scene/RndDecalInterface.h"
+#include "Material/RndMaterial.h"
 TRndDecalInterface::TDecal TRndDecalInterface::m_Decals[s_MaxDecals]; // GLOBAL: SHH 0x11e06c10
-
-
+// path: Slayer\Engine\eGraphics\scene\RndDecalInterface.cpp
 
 
 
@@ -41,7 +41,7 @@ bool TRndDecalInterface::AddDecal(const TVector& position, const TVector& normal
 
 
 
-	ASSERT(surfaceNormalACosTolerance >= 0.0);
+	ASSERT(surfaceNormalACosTolerance >= 0.0f);
 	if (surfaceNormalACosTolerance < 0.0)
 		surfaceNormalACosTolerance = 0.0f;
 	ASSERT(normal!=up);

@@ -1,6 +1,8 @@
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "../GScript_SilentHill/SHV_AlexCharacter.h"
 #include "SHV_CamComInvestigation.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdSimple.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
@@ -9,14 +11,12 @@
 #include "SHV_IType.h"
 #include "SHV_ISepulcher.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
-#include "../../SrcCore/GCore/GObjects/AI.h"
+#include "AI.h"
 #include "../../SrcCore/GCore/GObjects/TargetFinder.h"
 #include "../../SrcCore/GCore/GObjects/CharScriptImplement.h"
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
-
-
-
-
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 
 
 

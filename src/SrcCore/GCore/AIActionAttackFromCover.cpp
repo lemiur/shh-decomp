@@ -1,9 +1,9 @@
 #include "AIActionAttackFromCover.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AIStateBase.h"
 #include "AIGoalBase.h"
 #include "AIWeaponTools.h"
-
+#include "VariableOperationNames.h"
 
 
 

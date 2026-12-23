@@ -1,4 +1,9 @@
 // include: c:\slayer\PC
+#include "RenderAPI.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "Slayer\standard\TXMLPropertyFormatter.h"
 #include "SHV_CamComInvestigation.h"
 #include "StdDynArray.hpp"
@@ -13,10 +18,9 @@
 #include "CharacterInventory.h"
 #include "IPickup.h"
 #include "../../SrcCore/GMesh/GMMesh.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
-#include "../../Slayer/Engine/EAnimation/SceneBoneAnimAPI.h"
+#include "Geometry/rndModel.h"
+#include "SceneBoneAnimAPI.h"
 #include "../../Slayer/Standard/StdMathMatrix.h"
-
 // GLOBAL: SHH 0x11de9110
 bool TCamComInvestigation::m_bNoFade = false;
 // GLOBAL: SHH 0x11de9111
@@ -33,10 +37,6 @@ bool TCamComInvestigation::m_bDrawViewMap = false;
 bool TCamComInvestigation::m_bTestHair = false;
 // GLOBAL: SHH 0x118f7e61
 bool TCamComInvestigation::m_bKeepLowerBodyHidden = true;
-
-
-
-
 
 
 

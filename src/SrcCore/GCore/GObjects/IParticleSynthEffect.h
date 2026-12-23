@@ -3,7 +3,7 @@
 
 #include "IFXGroup.h"
 #include "../GSound.h"
-#include "../../../Slayer/Standard/TProperty.h"
+#include "TProperty.h"
 #include "../../../Slayer/Engine/eGraphics/Geometry/RndParticleInstAttr.h"
 
 struct TFXHandle;

@@ -1,10 +1,10 @@
 #include "TXactInfoReader.h"
 #include "XMLUtils.h"
 #include "../../Standard/StdAssert.h"
-#include "../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../Standard/StdFileName.h"
 #include "../../Standard/StdMemory.h"
-
+#include <exception>
 TXactInfoReader::TXactInfoReader() : m_name(""), m_pDoc(0) // FUNCTION: SHH 0x10898690
 {
 }

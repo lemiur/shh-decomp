@@ -5,7 +5,7 @@
 #include "StdEndian.h"
 #include "StdMem_Helper.h"
 #include "StdPhoneme.h"
-
+#include <exception>
 
 
 

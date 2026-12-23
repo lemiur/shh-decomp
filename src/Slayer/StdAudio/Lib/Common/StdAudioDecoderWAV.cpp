@@ -1,7 +1,7 @@
 
 #include "../../StdAudioCoder.h"
 #include "../../StdAudioEvent.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioPlug.h"
 #include "StdAudioDebug.h"
 #include "StdAudioMemory.h"

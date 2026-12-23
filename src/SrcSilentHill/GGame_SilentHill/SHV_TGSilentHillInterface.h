@@ -1,6 +1,6 @@
 #ifndef SHV_TGSILENTHILLINTERFACE_H
 #define SHV_TGSILENTHILLINTERFACE_H
-
+#include "SHV_CharClassNames.h"
 #include "../../SrcCore/GCore/TGCoreInterface.h"
 #include "../../SrcCore/GCore/GameConsoleCommands.h"
 #include "StdAssert.h"

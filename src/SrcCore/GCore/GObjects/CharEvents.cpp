@@ -1,3 +1,6 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
 #include "CharEvents.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
@@ -6,28 +9,25 @@
 #include <string.h>
 #include "IFXHandleManager.h"
 #include "ICharacter.h"
-#include "../../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include <limits.h>
 #include "../../../Slayer/StdGlobal/StdGlobalParticleEvents.h"
 #include "../../../Slayer/Standard/StdTime.h"
 enum { TICK_EVENT_ENTER = 1, TICK_EVENT_EXIT = 2, TICK_EVENT_ALWAYS = 4 };
-#include "../ScriptSequenceEditor.h"
+#include "ScriptSequenceEditor.h"
 #include "../AITools.h"
-#include "../AIDatabase.h"
+#include "AIDatabase.h"
 #include "CharacterInventory.h"
 #include "IPickup.h"
 #include "IFXGroup.h"
 #include "CharScriptImplement.h"
 #include "GO.h"
-#include "../../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "../../GScriptCore/ScriptMoveConditions.h"
-
-
-
-
-
-
-
+#define CHAR_EVENT_POOL(type) template <> type* TCharEventPool<type>::m_pCurrentPool = 0; template <> int TCharEventPool<type>::m_numAllocated = 0; template <> int TCharEventPool<type>::m_totalNumAllocated = 0
+CHAR_EVENT_POOL(TCharEvent_LoadSound); CHAR_EVENT_POOL(TCharEvent_LoadFX); CHAR_EVENT_POOL(TCharEvent_Sequence); CHAR_EVENT_POOL(TCharEvent_PlaySound); CHAR_EVENT_POOL(TCharEvent_AINotifySound);
+CHAR_EVENT_POOL(TCharEvent_StopSound); CHAR_EVENT_POOL(TCharEvent_Footstep); CHAR_EVENT_POOL(TCharEvent_StopFootstep); CHAR_EVENT_POOL(TCharEvent_TriggerFX); CHAR_EVENT_POOL(TCharEvent_ExecuteScript);
+CHAR_EVENT_POOL(TCharEvent_ItemCollision); CHAR_EVENT_POOL(TCharEvent_ChangeVelocity); CHAR_EVENT_POOL(TCharEvent_ChangeHealth); CHAR_EVENT_POOL(TCharEvent_SetAnimSpeed); CHAR_EVENT_POOL(TCharEvent_AICounterOffer);
 
 
 

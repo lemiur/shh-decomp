@@ -1,12 +1,17 @@
+#include "RenderAPI.h"
+#include "XMLHeader.h"
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "HintBoundTypeNames.h"
 #include "StdDynArray.hpp"
-#include "StdSimple.h"
 // include: c:\slayer\PC
 #include <Slayer\standard\StdSortedArray.h>
 #include "GObjects/ICinematicsManager.h"
 #include "StdColor.h"
 #include "StdFuncProfiler.h"
 #include "ICharacterManager.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdStatistics.h"
 #include "../../Slayer/StdGlobal/StdGlobalStream.h"
 #include "StdMathVector.h"
@@ -20,23 +25,23 @@
 #include "StdTimer.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
 TConsoleDebugDisplayActiveFX* TConsoleDebugDisplayActiveFX::s_pGlobal;
-TConsoleDebugDisplayNetwork* TConsoleDebugDisplayNetwork::s_pGlobal;
-TConsoleDebugDisplayTimer* TConsoleDebugDisplayTimer::s_pGlobal;
-TConsoleDebugDisplayMemory* TConsoleDebugDisplayMemory::s_pGlobal;
-TConsoleDebugDisplayStatistics* TConsoleDebugDisplayStatistics::s_pGlobal;
-TConsoleDebugDisplaySound* TConsoleDebugDisplaySound::m_pInstance;
-bool TConsoleDebugDisplaySound::m_bShowMeters;
+int TConsoleLayeredAnimationDebugInfo::dumpMode = 0;
+bool TConsoleDebugDisplayTimer::s_bLogNextFrame = false;
+bool TConsoleDebugDisplayStreaming::s_forceRender = false;
+bool TConsoleDebugDisplayStreaming::s_bExpand = false;
+bool TConsoleDebugDisplayAnimatedCamera::m_atLeastOneCameraPlayed = false;
+TConsoleDebugDisplayTimer* TConsoleDebugDisplayTimer::s_pGlobal = 0;
 int TConsoleDebugDisplayActiveFX::s_nSortOrder;
 int TConsoleLayeredAnimationDebugInfo::expandIndex;
-int TConsoleLayeredAnimationDebugInfo::dumpMode;
-bool TConsoleDebugDisplayTimer::s_bLogNextFrame;
-bool TConsoleDebugDisplayAnimatedCamera::m_isShown;
-bool TConsoleDebugDisplayAnimatedCamera::m_isForcingPlay;
-int TConsoleDebugDisplayAnimatedCamera::m_curAttempt;
+TConsoleDebugDisplayNetwork* TConsoleDebugDisplayNetwork::s_pGlobal = 0;
+unsigned int TConsoleDebugDisplayTrigger::m_nLastEventID = 0;
+int TConsoleDebugDisplayDialogLoad::nTrack = 0;
+TConsoleDebugDisplayMemory* TConsoleDebugDisplayMemory::s_pGlobal = 0;
+TConsoleDebugDisplayStatistics* TConsoleDebugDisplayStatistics::s_pGlobal = 0;
 // include: c:\slayer\pc\slayer\engine\egraphics
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "Scene/RndScene.h"
-#include "../../Slayer/Engine/eGraphics/system/RndDisplayManager.h"
+#include "System/RndDisplayManager.h"
 #include <stdlib.h>
 #include "StdMathTrig.h"
 #include "StdMemory.h"
@@ -52,10 +57,7 @@ struct TStreamingBucketSizeMeter
 	bool bFill;
 };
 void Mem_QueryAllocations(unsigned int* pNews, unsigned int* pDeletes);
-bool TConsoleDebugDisplayStreaming::s_forceRender;
-
-
-
+void* TConsoleDebugDisplayStreaming::displayHandle = 0;
 #include "gameexec.h"
 #include "GameUI.h"
 #include "ICameraControl.h"
@@ -66,7 +68,7 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 #include "GObjects/CharacterInventory.h"
 #include "GObjects/IPickup.h"
 #include "StdTextReader.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 static void GetTextColor(TColor& color, bool bActive, bool bSelected);
 #include "../../Slayer/Engine/ENet/networkimplement.h"
 #undef GetObject
@@ -74,19 +76,17 @@ static void GetTextColor(TColor& color, bool bActive, bool bSelected);
 #include "StdThreadMgr.h"
 
 
-
-
 #undef GetClassName
 #include "GObjects/ICharacterProfile.h"
-#include "GObjects/IFXHandleManager.h"
+#include "IFXHandleManager.h"
 #include "GObjects/IFXGroup.h"
 #include "../../Slayer/Engine/eGraphics/particles/FXInstanceManager.h"
 #include "IAudioManager.h"
-#include "Slayer/standard/StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 #include "GObjects/TNavMeshRenderer.h"
-#include "GOPhysics.h"
+#include "SrcCore\GCore\GOPhysics.h"
 #include "AIMgr.h"
-#include "../../Slayer/Engine/eGraphics/Geometry/RndIMM.h"
+#include "Geometry/RndImm.h"
 #include "GameInfoManager.h"
 #include "GObjects/ILevelProperties.h"
 #include "GObjects/ICutscene.h"
@@ -116,7 +116,7 @@ static TSoundPeakMeter m_PeakMeterData;
 #include "GObjects/GCharGrappling.h"
 #include "../GScriptCore/Style.h"
 #include "../../Slayer/Tools/HavokTools/HavokSystem.h"
-#include "../../Slayer/Engine/eGraphics/system/RndMemory.h"
+#include "System/RndMemory.h"
 #include "TGCoreInterface.h"
 #include "StdMem_util.h"
 
@@ -771,7 +771,7 @@ void TConsoleDebugDisplayActiveCharacters::DrawDebugInfo(const TRectangle& rect,
 
 	TColor yellow(0xffffff00);
 
-	buf.Set("%-23s       Tick  FixedTick  CapTick  Render   Total", "Character");
+	buf.Set("%-23s       Tick  FixedTick  CapTick  Render    Total", "Character");
 	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, *buf, offset, yellow, DBGALIGN_LEFT);
 	offset.y += textExtent.y;
 
@@ -1088,7 +1088,7 @@ int TConsoleDebugDisplayGOAP::MessageSortFunction(const TAIDebugMsg** p1, const 
 
 
 
-static const char* s_aiDebugStateNames[] = { "Min", "Trce", "Pln", "Tgt", "Sns", "Trns", "Nav", NULL };
+
 
 
 void TConsoleDebugDisplayGOAP::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1015c5b0
@@ -5131,7 +5131,7 @@ void TConsoleDebugDisplayCinematics::DrawDebugInfo(const TRectangle& rcArea, con
 
 
 
-unsigned int TConsoleDebugDisplayTrigger::m_nLastEventID;
+TConsoleDebugDisplayStreaming* TConsoleDebugDisplayStreaming::s_pGlobalInst = 0;
 TArray<TTriggerInfo> TConsoleDebugDisplayTrigger::m_dTriggers;
 // GLOBAL: SHH 0x118e344c
 int TConsoleDebugDisplayTrigger::m_FilterToDisplay = -1;
@@ -6296,7 +6296,7 @@ void TConsoleDebugDisplayCharPhysics::DrawDebugInfo(const TRectangle& __formal, 
 
 
 TConsoleDebugDisplayDialogLoad::TTrackLine TConsoleDebugDisplayDialogLoad::dTrack[16];
-int TConsoleDebugDisplayDialogLoad::nTrack;
+int TConsoleDebugDisplayStreaming::s_groupFocus = 0;
 unsigned __int64 TConsoleDebugDisplayDialogLoad::timerClocks;
 
 
@@ -7593,12 +7593,12 @@ void TConsoleDebugDisplayPhysicsEngine::DrawDebugInfo(const TRectangle& __formal
 
 
 
-void* TConsoleDebugDisplayStreaming::displayHandle;
-bool TConsoleDebugDisplayStreaming::s_bExpand;
-int TConsoleDebugDisplayStreaming::s_groupFocus;
-TConsoleDebugDisplayStreaming* TConsoleDebugDisplayStreaming::s_pGlobalInst;
+float TConsoleDebugDisplayAnimatedCamera::m_messageAge = 0.0f; // GLOBAL: SHH 0x11a72aac
+int TConsoleDebugDisplayAnimatedCamera::m_numAttempts = 0;
+int TConsoleDebugDisplayAnimatedCamera::m_curAttempt = 0;
+int TConsoleDebugDisplayAnimatedCamera::m_arrowNdx = 0;
 TStreamingBucketSizeMeter TConsoleDebugDisplayStreaming::s_SizeMeters[16];
-
+bool TConsoleDebugDisplayAnimatedCamera::m_isForcingPlay = false;
 
 
 
@@ -7866,9 +7866,9 @@ void TConsoleDebugDisplayStreaming::Tick(float elapsed) // FUNCTION: SHH 0x1017f
 
 TAnimCamPlayAttempt TConsoleDebugDisplayAnimatedCamera::m_attempts[MAX_ATTEMPTS];
 TAnimCamTraceCollPt TConsoleDebugDisplayAnimatedCamera::m_dummyPt;
-bool TConsoleDebugDisplayAnimatedCamera::m_atLeastOneCameraPlayed;
-int TConsoleDebugDisplayAnimatedCamera::m_arrowNdx;
-int TConsoleDebugDisplayAnimatedCamera::m_numAttempts;
+bool TConsoleDebugDisplayAnimatedCamera::m_isShown = false;
+bool TInteractiveConsoleDisplay::ms_bUseControllerInput = false;
+bool TInteractiveConsoleDisplay::TElementGroup::ms_inputUsed = false;
 
 
 TConsoleDebugDisplayAnimatedCamera::TConsoleDebugDisplayAnimatedCamera() // FUNCTION: SHH 0x1017fe60
@@ -8283,10 +8283,10 @@ void TConsoleDebugDisplayAnimatedCamera::Tick(float elapsed) // FUNCTION: SHH 0x
 
 
 void* TInteractiveConsoleDisplay::ms_hDbgWnd;
-bool TInteractiveConsoleDisplay::ms_bUseControllerInput;
+unsigned int TInteractiveConsoleDisplay::TElement::ms_indent = 0;
 bool TInteractiveConsoleDisplay::TElement::ms_curElementHasFocus;
-unsigned int TInteractiveConsoleDisplay::TElement::ms_indent;
-bool TInteractiveConsoleDisplay::TElementGroup::ms_inputUsed;
+TConsoleDebugDisplaySound* TConsoleDebugDisplaySound::m_pInstance = 0;
+bool TConsoleDebugDisplaySound::m_bShowMeters = false;
 TVector2 TInteractiveConsoleDisplay::ms_textPosition;
 TVector2 TInteractiveConsoleDisplay::ms_textExtent;
 
@@ -11646,7 +11646,7 @@ void TConsoleDebugDisplaySound::TSoundDebugActiveSoundsElement::GetList(TArray<T
 #include "AIBrain.h"
 #include "../GMesh/GMAnimMesh.h"
 #include "AIPathFinder.h"
-#include "Slayer/standard/StdBitField.h"
+#include "Slayer\standard\StdBitField.h"
 // FUNCTION: SHH 0x1019ae30 ?IsSet@?$TBitField@$0BD@@@QBE_NI@Z
 
 // FUNCTION: SHH 0x1019aeb0 ?Set@?$TBitField@$0EB@@@QAEXI@Z

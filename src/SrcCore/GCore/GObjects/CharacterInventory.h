@@ -1,6 +1,6 @@
 #ifndef CHARACTERINVENTORY_H
 #define CHARACTERINVENTORY_H
-
+#include "VariableOperationNames.h"
 #include "StdDynArray.h"
 #include "StdString.h"
 

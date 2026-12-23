@@ -1,8 +1,8 @@
 #ifndef IAIHINTREGION_H
 #define IAIHINTREGION_H
-
+#include "XMLHeader.h"
 #include "IAIHint.h"
-
+#include "VariableOperationNames.h"
 struct TTypeInfoPrim;
 struct TScriptDef;
 struct IInstance;
@@ -10,7 +10,7 @@ struct TAI;
 struct TInstRenderData;
 struct TArchive;
 struct TBoundBox;
-
+#include "HintBoundTypeNames.h"
 // The enum's home is not recorded; it is declared with the class that stores it.
 enum EAIHintBoundType {
 	HINTBOUND_INVALID = -1,

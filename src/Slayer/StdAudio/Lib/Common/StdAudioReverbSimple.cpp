@@ -7,7 +7,7 @@ namespace
 const float s_DefaultWetness = 0.2f;
 }
 #include <TXMLPropertyFormatter.hpp>
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 
 
 

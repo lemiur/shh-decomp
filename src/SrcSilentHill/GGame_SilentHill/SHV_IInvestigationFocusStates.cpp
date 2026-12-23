@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "SHV_IInvestigationFocusStates.h"
 #include "SHV_IInvestigationPuzzleController.h"
 #include "SHV_IInvestigationFocus.h"
@@ -5,12 +6,11 @@
 #include "../../SrcCore/GCore/GObjects/IWeapon.h"
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../SrcCore/GCore/GObjects/TInstRenderData.h"
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
+#include "SHV_IInvestigationPuzCtlrBlockSlider.h"
 #undef GetObject
-
-
-
-
-
 
 
 

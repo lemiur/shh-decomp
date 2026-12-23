@@ -1,18 +1,19 @@
-#include "RndCameraState.hpp"
-#include "../platform_specific/dx9/RndDriver_DX9.hpp"
-#include "../../../Standard/PC/StdMathHomogeneousMatrix_pc.hpp"
-#include "RndDisplayManager.h"
+#include "RenderAPI.h"
+#include "System/RndCameraState.hpp"
+#include "RndDriver_DX9.hpp"
+#include "./PC/StdMathHomogeneousMatrix_pc.hpp"
+#include "System/RndDisplayManager.h"
 TRndCameraBase* TRndCameraState::s_ppCameraStack[8];
 TRndCameraBase** TRndCameraState::s_ppCurrentCamera = s_ppCameraStack;
-TRndCameraBase* TRndCameraState::s_pCurrentCamera;
-float TRndCameraState::s_zMin;
+TRndCameraBase* TRndCameraState::s_pCurrentCamera = 0;
+unsigned int TRndCameraState::s_mtxDirty = 0;
 float TRndCameraState::s_zMax = 1.0f;
 float TRndCameraState::s_zMatrixScale = 1.0f;
-float TRndCameraState::s_zMatrixOffset;
-float TRndCameraState::s_vpDepthScale;
-float TRndCameraState::s_vpDepthOffset;
-unsigned int TRndCameraState::s_mtxDirty;
-bool TRndCameraState::s_bWorldMtxIsIdentity;
+bool TRndCameraState::s_bWorldMtxIsIdentity = false;
+unsigned int TRndCameraState::s_hwDirty = 0;
+float TRndCameraState::s_zMatrixOffset = 0.0f;
+float TRndCameraState::s_zMin = 0.0f;
+float TRndCameraState::s_vpDepthScale = 0.0f;
 TMatrix4 TRndCameraState::s_worldMtx;
 TMatrix4 TRndCameraState::s_cameraMtx;
 TMatrix4 TRndCameraState::s_viewMtx;
@@ -39,13 +40,12 @@ TRectangle TRndCameraState::s_viewport;
 TRectangle TRndCameraState::s_scissor;
 float TRndCameraState::s_widthScale = 1.0f;
 float TRndCameraState::s_heightScale = 1.0f;
-unsigned int TRndCameraState::s_hwDirty;
-
+float TRndCameraState::s_vpDepthOffset = 0.0f;
 
 // FUNCTION: SHH 0x11145b60 ??0TRectangle@@QAE@MMMM@Z
-static float s_zMinForDepthTextureRendering = 0.1f;
-#include "../material/RndMaterial.h"
-#include "../Scene/RndCamera.hpp"
+
+#include "Material/RndMaterial.h"
+#include "Scene/RndCamera.hpp"
 
 
 
@@ -886,7 +886,7 @@ void TRndCameraState::GetDepthCoefficients(float& zMul, float& zAdd, float& minz
 
 void TRndCameraState::GetDepthCoefficientsForDepthTextureRendering(float& zMul, float& zAdd, float& minz, float& maxz) // FUNCTION: SHH 0x11145460
 {
-	minz = s_zMin;
+	static float s_zMinForDepthTextureRendering = 0.1f; minz = s_zMin;
 	maxz = s_zMax;
 	zMul = s_vpDepthScale;
 	zAdd = s_vpDepthOffset;

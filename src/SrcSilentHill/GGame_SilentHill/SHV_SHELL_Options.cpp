@@ -1,9 +1,11 @@
 // include: c:\slayer\pc\slayer\stdos
+#include "RenderAPI.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_SHELL_Options.h"
 #include "SHV_ControllerRemap.h"
 #include "SHV_SHELL_GameScript.h"
 #include "../../SrcCore/GCore/IUIManager.h"
-#include "../../Slayer/Engine/eGraphics/platform_specific/dx9/RndDriver_DX9.hpp"
+#include "RndDriver_DX9.hpp"
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/UIScreenItems.h"
@@ -20,27 +22,25 @@
 #include "SHV_IRadio.h"
 namespace _UI
 {
-static const char* s_sliderHoverNames[Slider_Count] =
-{
-	"BrightnessSliderHover",
-	"MusicSliderHover",
-	"VoiceSliderHover",
-	"EffectsSliderHover",
-	"RadioSliderHover",
-	"BrightnessSliderHover",
-	"SensitivitySliderHover"
-};
 
-static const char* s_sliderBarHoverNames[Slider_Count] =
-{
-	"BrightnessSliderBarHover",
-	"MusicSliderBarHover",
-	"VoiceSliderBarHover",
-	"EffectsSliderBarHover",
-	"RadioSliderBarHover",
-	"BrightnessSliderBarHover",
-	"SensitivitySliderBarHover"
-};
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // PC command values used by the options screen.
 enum
 {
@@ -508,7 +508,7 @@ void _UI::TUIOptionSliderScript::Tick(float elapsed) // FUNCTION: SHH 0x10dad260
 }
 
 void _UI::TUIOptionSliderScript::UpdateSliderList() // FUNCTION: SHH 0x10dad990
-{
+{	static const char* s_sliderHoverNames[Slider_Count] = { "BrightnessSliderHover", "MusicSliderHover", "VoiceSliderHover", "EffectsSliderHover", "RadioSliderHover", "BrightnessSliderHover", "SensitivitySliderHover" };	static const char* s_sliderBarHoverNames[Slider_Count] = { "BrightnessSliderBarHover", "MusicSliderBarHover", "VoiceSliderBarHover", "EffectsSliderBarHover", "RadioSliderBarHover", "BrightnessSliderBarHover", "SensitivitySliderBarHover" };
 	if (TManager_SilentHill::GameMode() == 0)
 	{
 		m_dOptionSliderList[Slider_Brightness] = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("VideoScreen"))->GetScreenItem("BrightnessSlider"));
@@ -1010,7 +1010,7 @@ void _UI::TUIControlsScript::UpdateText() // FUNCTION: SHH 0x10db1c30
 		TIDStringLiteral("PauseBindText"),
 		TIDStringLiteral("FireBindText"),
 	};
-	static const unsigned char s_commands[24] = {
+	static unsigned char s_commands[24] = {
 		0, 1, 3, 2, 34, 7, 5, 4, 6, 63, 29, 28,
 		10, 8, 9, 26, 68, 91, 92, 89, 90, 11, 22, 24,
 	};
@@ -1080,7 +1080,7 @@ void _UI::TUIControlsScript::RemapCommandWithBinding(unsigned char command, unsi
 	UpdateText();
 	if (m_controllerType == 1)
 	{
-		static const unsigned char s_linkedCommands[11][4] = {
+		static unsigned char s_linkedCommands[11][4] = {
 			{ 0, 44, 93, 93 },
 			{ 1, 45, 93, 93 },
 			{ 3, 43, 93, 93 },

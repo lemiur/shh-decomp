@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include <IFXHandleManager.h>
 #include "GO.h"
 #include "InstanceManager.h"
@@ -11,9 +12,8 @@
 TFXIDStringTable* IFXHandleManager::m_pIDTable;
 #include "IFXGroup.h"
 #include "../gameexec.h"
-#include "../Manager_Object.h"
+#include "Manager_Object.h"
 #include "../../../Slayer/Engine/eGraphics/particles/FXInstanceManager.h"
-
 
 
 

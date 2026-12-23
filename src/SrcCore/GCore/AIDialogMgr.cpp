@@ -1,11 +1,11 @@
+#include "XMLHeader.h"
 #include "AIDialogMgr.h"
 #include <AIMgr.h>
 #include <float.h>
 // include: c:\slayer\pc\srccore\gcore
-
-
-
-
+#include "VariableOperationNames.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 
 
 

@@ -33,8 +33,8 @@ public:
 	static void SubtractChildTime(TRndProfile* pChild);
 };
 
-#include "../../system/RndDisplayManager.h"
-#include "../../system/RndMemory.h"
+#include "System/RndDisplayManager.h"
+#include "System/RndMemory.h"
 #include "RndDriver_DX9.hpp"
 
 inline void TRndProfile::BeginGPUSample(const char* name)

@@ -3,7 +3,7 @@
 
 #include "StdDynArray.hpp"
 #include "StdIDString.hpp"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 
 struct TArchive;
 

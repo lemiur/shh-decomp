@@ -1,3 +1,5 @@
+#include "XMLHeader.h"
+#include "SHV_CharClassNames.h"
 #include "SHV_WpnComWallRecoil.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
@@ -10,12 +12,10 @@
 #include "GO.h"
 #include "GOTypes.h"
 #include "StdAssert.h"
-#include "../../Slayer/Standard/PC/StdMathMatrix_pc.hpp"
+#include "./PC/StdMathMatrix_pc.hpp"
 #include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
 #include "../../SrcCore/GHavokPhysics/HavokCollisionTests.h"
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
-
-
 
 
 

@@ -1,6 +1,6 @@
 #ifndef GAMECHARSTATE_H
 #define GAMECHARSTATE_H
-
+#include "XMLHeader.h"
 #include "TargetHoming.h"
 #include "StdString.h"
 #include "StdIDString.hpp"

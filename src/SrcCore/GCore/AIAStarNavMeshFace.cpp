@@ -3,15 +3,15 @@
 #include "AIFaceValidators.h"
 #include "AIAttributes.h"
 #include "AIBrain.h"
-#include "GObjects/AI.h"
-#include "GObjects/ICharacter.h"
+#include "AI.h"
+#include "ICharacter.h"
 #include "StdDynArray.hpp"
 #include "StdSequenceOptimizers.hpp"
 #include "StdAssert.h"
 #include "../../Slayer/Tools/HavokTools/GNavMesh/tnavmesh.h"
 #include <limits.h>
 #include <math.h>
-
+#include "VariableOperationNames.h"
 
 
 

@@ -1,7 +1,8 @@
-#include "StdHashMulti.h"
+#include "Slayer\Standard\TXMLPropertyFormatter.h"
+#include <Slayer\Standard\StdHashMulti.h>
 #include "StdAudioContext.h"
-#include <slayer/standard/TXMLPropertyFormatter.hpp>
-#include <StdDynArray.hpp>
+#include "TXMLPropertyFormatter.hpp"
+#include "StdDynArray.hpp"
 #include "StdAudioEvent.h"
 #include "StdAudioEventPool.h"
 #include "StdAudioFactory.h"
@@ -15,16 +16,15 @@
 #include "../../../Standard/StdTimer.h"
 #include "../PC-Win32/StdAudioClockPCWin32.h"
 #include "../../StdAudioFilter.h"
-// include: c:\slayer\PC\Slayer\Standard
+// include: c:\slayer\PC
 using namespace StdAudio;
 // include: c:\slayer\pc\slayer\stdaudio
 // GLOBAL: SHH 0x11b7bfc0
 StdAudioContext* StdAudio::g_pDefaultStdAudioContext;
-// include: c:\slayer\pc
 namespace {
 const int CONTEXT_ID = 0xFF00; const int FIRST_STATIC_ID = 0x10F00;
 const int FIRST_DYNAMIC_ID = 0x11F00; const unsigned int NUM_STARTUP_PASSES = 5;
-const unsigned int CONTEXT_HASH_DIVISOR = 0x7F80; const char EMPTY_NAME[] = "";
+const unsigned int CONTEXT_HASH_DIVISOR = 0x7F80;
 }
 namespace StdAudio
 {
@@ -335,7 +335,7 @@ SA_ERROR StdAudioContext::Insert(StdAudioItem* itemToInsert) // FUNCTION: SHH 0x
 	Mem_PushCategory("Hash table", MEMORYGROUP_AUDIO);
 	m_ItemHash.Insert(itemToInsert->m_Id, itemToInsert);
 	StdAudioString name = itemToInsert->GetName();
-	if (name != EMPTY_NAME && name != "Input" && name != "Output" && name != "None")
+	if (name != SA_DEFAULT_ITEM_NAME && name != "Input" && name != "Output" && name != "None")
 		m_NameHash.Insert(itemToInsert->GetName().GetHash(), itemToInsert->m_Id);
 	Mem_PopCategory("Hash table");
 	m_HashLock.Unlock();

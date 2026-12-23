@@ -1,6 +1,6 @@
 #ifndef SHV_IMASTERCAMERASILENTHILL_H
 #define SHV_IMASTERCAMERASILENTHILL_H
-
+#include "CameraDebugModes.h"
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 
 

@@ -1,6 +1,6 @@
+#include "XMLHeader.h"
 #include "../../StdAudioPatchType.h"
 #include "../../StdAudioFilter.h"
-
 namespace StdAudio
 {
 // GLOBAL: SHH 0x118f37e0

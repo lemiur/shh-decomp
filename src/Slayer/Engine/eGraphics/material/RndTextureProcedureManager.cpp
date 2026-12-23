@@ -1,12 +1,12 @@
-#include "RndTextureProcedureManager.h"
+#include "RenderAPI.h"
+#include "Material/RndTextureProcedureManager.h"
 #include "RndTextureProcedureList.h"
-#include "../Geometry/RndRenderable.h"
-#include "../Geometry/RndModel.hpp"
+#include "Geometry/rndRenderable.h"
+#include "RndModel.hpp"
 #include "../Geometry/RndMesh.h"
 #include "StdDynArray.hpp"
 #include "StdMem_Track.h"
 #include <windows.h>
-
 TRndTextureProcedureManager TRndTextureProcedureManager::s_Instance;
 enum { INITIAL_PROCEDURE_CAPACITY = 128 };
 

@@ -5,7 +5,7 @@
 #include "StdDynArray.h"
 #include "StdColor.h"
 #include "StdMathVector.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRGBA;
 struct TRndTexture;

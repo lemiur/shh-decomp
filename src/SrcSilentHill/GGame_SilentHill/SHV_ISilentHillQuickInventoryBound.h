@@ -1,9 +1,9 @@
 #ifndef SHV_ISILENTHILLQUICKINVENTORYBOUND_H
 #define SHV_ISILENTHILLQUICKINVENTORYBOUND_H
-
+#include "CameraPriorityNames.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 #include "StdString.h"
-
+#include "CameraDebugModes.h"
 struct TScriptDef;
 struct IObject;
 struct TQuickInventoryBoundData {

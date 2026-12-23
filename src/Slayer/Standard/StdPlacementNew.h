@@ -2,7 +2,7 @@
 #ifndef STDPLACEMENTNEW_H
 #define STDPLACEMENTNEW_H
 
-#include <new>
+#include <new.h>
 
 
 

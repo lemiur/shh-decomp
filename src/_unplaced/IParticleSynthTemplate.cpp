@@ -1,9 +1,9 @@
+#include "RenderAPI.h"
 #include "IParticleSynthTemplate.h"
 #include "InstanceManager.h"
 #include "GOTypes.h"
 #include "../Slayer/Engine/eGraphics/particles/RndParticleInterface.h"
 #include "../Slayer/StdGlobal/StdGlobalParams.h"
-
 INSTANCE_IMPLEMENT(IParticleSynthTemplate, IGroupEntity) // FUNCTION: SHH 0x10740ef0 // FUNCTION: SHH 0x10740f00 // FUNCTION: SHH 0x10740f10 // FUNCTION: SHH 0x10740f20 // FUNCTION: SHH 0x10740f30
 
 void IParticleSynthTemplate::Prop_Serialize() // FUNCTION: SHH 0x10740f70

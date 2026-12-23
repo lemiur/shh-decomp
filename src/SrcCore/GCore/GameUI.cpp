@@ -1,3 +1,4 @@
+#include "RenderAPI.h"
 #include "StdDynArray.hpp"
 #include "GameUI.h"
 #include "GameExec.h"
@@ -5,27 +6,26 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/RndFont.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-#include "../../Slayer/Engine/eGraphics/system/rndDeviceManager.h"
 #include "StdMem_util.h"
 #include "TGCoreInterface.h"
 #include "StdMemory.h"
 #include "StdTimer.h"
 #include "GObjects/GO.h"
-#include "GObjects/ICharacter.h"
+#include "ICharacter.h"
 #include "GObjects/CharScriptImplement.h"
 #include "GObjects/GameCharState.h"
-#include "../GScriptCore/ScriptCharacter.h"
+#include "ScriptCharacter.h"
 #include "GObjects/TargetFinder.h"
 #include "Manager_Object.h"
-#include "StdRTTI.h"
-
+#include "StdRtti.h"
+#include "CameraPriorityNames.h"
+#include "CameraDebugModes.h"
 struct TStatusBarColorSet
 {
 	TRGBA text;
 	TRGBA border;
 	TRGBA inner[2];
 };
-
 static int GetPolyDrawnCount(TProfilePoly& poly) // FUNCTION: SHH 0x1020b6d0 static GetPolyDrawnCount
 {
 	return 0;

@@ -1,5 +1,5 @@
 #include "../../StdAudioEffect.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../../Standard/StdMemory.h"
 #include "../../../Standard/StdMem_Track.h"
 #include "StdAudioMemory.h"

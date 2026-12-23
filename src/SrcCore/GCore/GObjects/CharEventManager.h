@@ -1,12 +1,12 @@
 #ifndef CHAREVENTMANAGER_H
 #define CHAREVENTMANAGER_H
 
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdString.h"
 #include "StdDynArray.hpp"
 #include "StdHash.h"
 #include "StdHashString.h"
-#include "../ScriptSequenceEditor.h"
+#include "ScriptSequenceEditor.h"
 
 struct GSound;
 struct TFileName;

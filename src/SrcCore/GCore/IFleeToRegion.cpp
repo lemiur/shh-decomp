@@ -1,5 +1,5 @@
 #include "IFleeToRegion.h"
-#include "GObjects/InstanceManager.h"
+#include "InstanceManager.h"
 #include "AIHintDefines.h"
 
 

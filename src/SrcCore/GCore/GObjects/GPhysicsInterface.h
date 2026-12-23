@@ -2,7 +2,7 @@
 #define GPHYSICSINTERFACE_H
 
 #include "GPhysicsData.h"
-#include "StdRTTI.h"
+#include "StdRtti.h"
 #include "StdDynArray.h"
 
 struct IObject;

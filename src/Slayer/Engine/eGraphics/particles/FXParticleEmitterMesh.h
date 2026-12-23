@@ -2,7 +2,7 @@
 #define FXPARTICLEEMITTERMESH_H
 
 #include "FXParticleEmitter.h"
-#include "../../../StdGlobal/StdGlobalResource.h"
+#include "StdGlobalResource.h"
 
 struct TRndModel;
 

@@ -34,14 +34,14 @@ const char* WARNING_CATEGORY_NAMES[WARNING_Count] =
 // GLOBAL: SHH 0x119f62a8
 int rootLength;
 // GLOBAL: SHH 0x119f62ac
-bool rootLocked;
+bool rootLocked = false;
 // GLOBAL: SHH 0x119f62b0
-char rootComponent[MAX_ROOT_PATH];
+char rootComponent[MAX_ROOT_PATH] = { 0 };
+// GLOBAL: SHH 0x119f63f8
+TIF_Standard InstStandard(0x10000, "Std (internal)", 0, sizeof(TIF_Standard));
+
 // GLOBAL: SHH 0x119f63b0
 TCrcPathList tfilenamePathList;
-
-// GLOBAL: SHH 0x119f63f8
-TIF_Standard InstStandard(1, "Std (internal)", 0, sizeof(TIF_Standard));
 // GLOBAL: SHH 0x118e219c
 TIF_Standard* IStandard = &InstStandard;
 

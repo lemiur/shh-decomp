@@ -1,28 +1,28 @@
-#include "../../StdAudioContext.h"
-#include <TXMLPropertyFormatter.hpp>
+// include: c:\slayer\PC
+#include "Slayer\Standard\TXMLPropertyFormatter.h"
+#include "Slayer\Standard\StdHashMulti.h"
+#include "StdAudioContext.h"
+#include "TXMLPropertyFormatter.hpp"
 #include "../../StdAudioCue.h"
 #include "../../StdAudioCurve.h"
 #include "../../StdAudioEffect.h"
 #include "../../StdAudioEvent.h"
 #include "../../StdAudioFilter.h"
-#include "../../StdAudioPatch.h"
+#include "StdAudioPatch.h"
 #include "../../StdAudioPlayer.h"
 #include "../../StdAudioPlug.h"
 #include "../../StdAudioPositioner.h"
 #include "StdAudioDebug.h"
 #include "StdAudioDecoder.h"
 #include "StdAudioSpeaker.h"
-
 using namespace StdAudio;
-
 static unsigned int s_nItems; // GLOBAL: SHH 0x11b7c58c
-
 namespace
 {
 const unsigned int ADLER_MODULUS = 65521;
 const unsigned int ADLER_BLOCK_LENGTH = 5550;
 const unsigned int DEFAULT_ITEM_PRIORITY = 127;
-const char s_EmptyName[] = "";
+
 }
 namespace StdAudio
 {
@@ -80,7 +80,7 @@ StdAudioItem::StdAudioItem() // FUNCTION: SHH 0x10c412b0
 	++s_nItems;
 	m_Type = SA_ITEM_ITEM;
 	m_Size = sizeof(StdAudioItem);
-	m_Name = s_EmptyName;
+	m_Name = SA_DEFAULT_ITEM_NAME;
 	m_bSerializeInContext = true;
 	StdAudioContext* pContext = StdAudioContext::GetDefaultContext();
 	if (pContext)
@@ -342,7 +342,7 @@ SA_ERROR StdAudioItem::SetID(int id) // FUNCTION: SHH 0x10c41ae0
 StdAudioString StdAudioItem::GetName() // FUNCTION: SHH 0x10c41bd0
 {
 	if (m_Name.IsEmpty())
-		return StdAudioString(s_EmptyName);
+		return StdAudioString(SA_DEFAULT_ITEM_NAME);
 	return m_Name;
 }
 
@@ -381,7 +381,7 @@ void StdAudioItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10
 		m_Name = name.GetBufPtr();
 	}
 	if (m_Name == "None")
-		m_Name = s_EmptyName;
+		m_Name = SA_DEFAULT_ITEM_NAME;
 
 	f.XML_Attr("ID", reinterpret_cast<unsigned int&>(m_Id));
 	// The PC serializer passes both fields through the unsigned integer attribute overload.

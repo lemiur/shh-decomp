@@ -2,7 +2,7 @@
 #define SHV_FERALSTATE_NAV_H
 
 #include "../../SrcCore/GScriptCore/Scripting.h"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "AIBrain.h"
 #include "AutoGenCharSeq.h"
 
 template <class T>

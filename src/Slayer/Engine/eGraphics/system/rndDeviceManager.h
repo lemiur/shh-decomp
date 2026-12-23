@@ -224,7 +224,7 @@ public: static void EnableMovieSynchronization(bool bEnable) { s_bEnableMovieSyn
 
 
 	static void SetReadyForRendering(bool enabled); // rnddevicemanager.h:169
-	static bool (*RayTrace)(const TVector&, const TVector&);
+public: static bool (*RayTrace)(const TVector&, const TVector&);
 	static void (*s_EndFrameCallbacks[3])();
 	static int s_numEndFrameCallbacks;
 public:

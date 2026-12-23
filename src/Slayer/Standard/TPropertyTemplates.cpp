@@ -4,8 +4,8 @@
 #include "StdMathTrig.h"
 #include <stdio.h>
 #include "StdMem_Track.h"
+#include <exception>
 static const int MAX_SERIALIZE_STRING_LENGTH = 256;
-
 
 
 

@@ -1,18 +1,18 @@
+#include "TInstRenderData.h"
 #include "InstanceManager.h"
 #include "StdGlobalResource.h"
 #include "IShellCasingManager.h"
 #include "GPhysicsData.h"
 #include "GOTypes.h"
+#include "RenderAPI.h"
 #include "GPhysicsInterface.h"
 #include "../GSound.h"
 #include "../../GHavokPhysics/HavokRigidBody.h"
 #include "../../GHavokPhysics/HavokShapes.h"
-#include "../../../Slayer/Engine/eGraphics/Geometry/rndModel.h"
 #include "StdMem_Track.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
+#include "Scene/RndScene.h"
 #include "GO.h"
 // include: c:\slayer\pc\slayer\stdglobal
-
 
 void TShellCasing::Init(int ndxInCasingsArray, TResource<TRndModel>& pModelTemplate, const TMatrix4& startMtx, const TVector& startLinVel, const TVector& startAngVel, float cylRadius, float cylHeight, float stopTime, float deathTime, float mass, float friction, float angularDamping, float linearDamping, const TString& sfxName, float minVelForSfx, float restitution) // FUNCTION: SHH 0x1023af60
 {

@@ -1,4 +1,6 @@
 // include: c:\slayer\PC
+#include "RenderAPI.h"
+#include "XMLHeader.h"
 #include <Slayer\standard\StdSortedArray.h>
 // ICinematicsManager.cpp -- cutscene registration and playback state
 #include "ICinematicsManager.h"
@@ -9,13 +11,11 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd2DPrim.h"
-#include "../../../Slayer/Engine/eGraphics/Scene/RndScene.h"
 #include "StdMathInclude.h"
 #include "ICharacter.h"
 #include "CommandManager.h"
 #include "IStreamedCinematicManager.h"
 #include "TCinematic.h"
-#include "TCine_EventsDef.h"
 #include "IProjectileManager.h"
 #include "ICutscene.h"
 INSTANCE_IMPLEMENT(ICinematicsManager, IEntity) // FUNCTION: SHH 0x10758910 // FUNCTION: SHH 0x10758920 // FUNCTION: SHH 0x10758930 // FUNCTION: SHH 0x10758940 // FUNCTION: SHH 0x10758950

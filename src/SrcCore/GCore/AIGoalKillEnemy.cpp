@@ -1,6 +1,6 @@
 #include "AIGoalKillEnemy.h"
 #include "AIWorldState.h"
-#include "GObjects/AI.h"
+#include "AI.h"
 #include "AITools.h"
 #include "AIBrain.h"
 #include "AIAttributes.h"

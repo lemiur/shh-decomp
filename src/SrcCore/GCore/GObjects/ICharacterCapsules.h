@@ -1,6 +1,6 @@
 #ifndef ICHARACTERCAPSULES_H
 #define ICHARACTERCAPSULES_H
-
+#include "VariableOperationNames.h"
 #include "IObject.h"
 #include "TCapsuleDef.h"
 #include "StdDynArray.hpp"

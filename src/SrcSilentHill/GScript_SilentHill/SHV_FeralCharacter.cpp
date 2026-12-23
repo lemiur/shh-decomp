@@ -4,8 +4,8 @@
 #include "SHV_FeralState_Nav.h"
 #include "SHV_FeralState_Stalk.h"
 #include "SHV_NightmareState_Death.h"
-#include "../../Slayer/Standard/StdDynArray.hpp"
-#include "../../SrcCore/GCore/AIBrain.h"
+#include "StdDynArray.hpp"
+#include "AIBrain.h"
 #include "../../SrcCore/GCore/AIAttributes.h"
 #include "SHV_SequenceCategories.h"
 // FUNCTION: SHH 0x10962f20 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Feral@@@scripting@@UAEPAUTScriptCharacter@2@XZ

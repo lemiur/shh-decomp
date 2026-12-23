@@ -1,7 +1,7 @@
 #include "StdLoadFileParser.h"
 #include "../Standard/StdTextReader.h"
 #include "../Standard/StdFileName.h"
-
+#include <exception>
 TLoadFileParser::TLoadFileParser() // FUNCTION: SHH 0x10f3fb20
 {
 }

@@ -3,7 +3,7 @@
 
 #include "../GCore/GOPhysics.h"
 #include "../../Slayer/Standard/StdDynArray.h"
-#include "../../Slayer/Standard/StdHash.h"
+#include "StdHash.h"
 
 
 

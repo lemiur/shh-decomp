@@ -1,8 +1,8 @@
 #ifndef INPUT_H
 #define INPUT_H
-
+#include <exception>
 #include "../../../Standard/StdAssert.h"
-#include "../../../Standard/StdDynArray.hpp"
+#include "StdDynArray.hpp"
 #include "../../../Standard/StdSimple.h"
 
 enum { MAX_INPUT_FRAMES = 60 };
@@ -35,7 +35,7 @@ enum
 };
 
 struct __declspec(align(16)) TInputData
-{
+{ static const unsigned char ANALOG_LOW_MAPPING = 0; static const unsigned char ANALOG_ZERO_MAPPING = 127; static const unsigned char ANALOG_HIGH_MAPPING = 254;
 	union
 	{
 		struct
@@ -330,7 +330,7 @@ inline bool TInputData::IsMouseButtonDown(int index) const
 
 inline unsigned char TInputData::MapFloat(float f) // FUNCTION: SHH 0x10f47cc0
 {
-	ASSERTMSG(f >= -1.0f && f <= 1.0f, TString("Joystick mapping (%.3f) out of range!\n", f));
+	ASSERTMSG(f >= -1.0f && f <= 1.0f, TString("Joystick mapping (%.3f) out of range!", f));
 
 	static const float half = 254.0f / 2; // R36: retail maps to 0..254 (127.0f), as MapChar divides by 254
 	return static_cast<unsigned char>(f * half + half);

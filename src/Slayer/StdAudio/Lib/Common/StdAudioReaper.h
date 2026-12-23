@@ -1,6 +1,6 @@
 #ifndef STDAUDIOREAPER_H
 #define STDAUDIOREAPER_H
-
+#include "XMLHeader.h"
 #include "../../StdAudioProcess.h"
 #include "../../StdAudioError.h"
 
