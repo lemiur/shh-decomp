@@ -271,10 +271,10 @@ bool IRumbleRecorder::PlayRumble(unsigned char stream, const char* pName, float 
 
 	return false;
 }
-
-
-
-
+bool IRumbleRecorder::StopRumble(unsigned char stream, const char* pName) // FUNCTION: SHH 0x1037bdf0
+{
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StopRumble(stream, pName);
+}
 void IRumbleRecorder::StartRecording(unsigned char stream, const char* pName) // FUNCTION: SHH 0x1037be20
 {
 	m_state = RR_Record;
@@ -478,7 +478,7 @@ void TRecordedRumble::Clear() // FUNCTION: SHH 0x1037c5b0
 
 
 // IRumbleRecorder::StopRumble
-bool IRumbleRecorder::StopRumble(unsigned char stream, const char* pName) // FUNCTION: SHH 0x1037bdf0
-{
-	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StopRumble(stream, pName);
-}
+
+
+
+

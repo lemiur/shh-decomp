@@ -13,6 +13,75 @@ INSTANCE_IMPLEMENT(IClothMesh, IMesh) // FUNCTION: SHH 0x10ed9b50 // FUNCTION: S
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 IClothMesh::IClothMesh() // FUNCTION: SHH 0x10ed9bd0
 	: m_bReleaseVertsRandomly(false), m_bAttachVertsRamdomly(false),
 	  m_releaseTime(0.00001f), m_attachTime(0.0f), m_bTriggered(false), m_pLinkedObject(0),
@@ -28,6 +97,10 @@ IClothMesh::IClothMesh() // FUNCTION: SHH 0x10ed9bd0
 		unk40C.Add(none);
 	}
 }
+
+#include "../../Slayer/StdGlobal/EGInterface.h"
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+
 
 void IClothMesh::Trigger() // FUNCTION: SHH 0x10ed9d70
 {
@@ -59,6 +132,7 @@ void IClothMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ed9e50
 		m_dClothMeshes[i].Tick(params.elapsed);
 	}
 }
+
 void IClothMesh::Prop_Serialize() // FUNCTION: SHH 0x10ed9ec0
 {
 	GetClassScriptDef()->Prop_AddBool("Release Random Vertices", m_bReleaseVertsRandomly, 0);
@@ -86,6 +160,7 @@ void IClothMesh::Prop_Serialize() // FUNCTION: SHH 0x10ed9ec0
 		GetClassScriptDef()->Prop_AddStrList("Sub Mesh Names", m_dSubMeshNames, 256, 0);
 	Parent::Prop_Serialize();
 }
+
 bool IClothMesh::Init() // FUNCTION: SHH 0x10eda0e0
 {
 	if (m_pLinkedObject.GetPtr())
@@ -98,8 +173,12 @@ bool IClothMesh::Init() // FUNCTION: SHH 0x10eda0e0
 	SetManagerFlags(MANAGERFLAG_UNK8);
 	return true;
 }
-#include "../../Slayer/StdGlobal/EGInterface.h"
-static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+
+bool IClothMesh::IsClothMesh(TRndMeshStatic* pRndMesh) // FUNCTION: SHH 0x10eda140
+{
+	return pRndMesh->GetClothMeshInterface() != 0;
+}
+
 void IClothMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10eda160
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -124,83 +203,6 @@ void IClothMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTI
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool IClothMesh::IsClothMesh(TRndMeshStatic* pRndMesh) // FUNCTION: SHH 0x10eda140
-{
-	return pRndMesh->GetClothMeshInterface() != 0;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TRndMeshStatic* IClothMesh::FindRndClothMeshByName(const TRndModel* pRndModel, const TString& meshName) // FUNCTION: SHH 0x10eda300
 {
 	for (int i = 0, count = pRndModel->GetNumMeshes(); i < count; ++i)
@@ -211,8 +213,6 @@ TRndMeshStatic* IClothMesh::FindRndClothMeshByName(const TRndModel* pRndModel, c
 	}
 	return 0;
 }
-
-
 
 IClothMesh::~IClothMesh() // FUNCTION: SHH 0x10eda440
 {

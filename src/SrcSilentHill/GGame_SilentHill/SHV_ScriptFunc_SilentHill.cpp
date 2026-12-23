@@ -2017,20 +2017,20 @@ void char_script_BaseCharacter::Hud_DeactivateHealthBar() // FUNCTION: SHH 0x10d
 void char_script_BaseCharacter::Hud_ActivateFlashlightBar() // FUNCTION: SHH 0x10de0170
 {
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void char_script_BaseCharacter::Hud_DeactivateFlashlightBar() // FUNCTION: SHH 0x10de0180 // Pending comparison with the retail body.
+{
+}
+void char_script_BaseCharacter::Hud_UpdateFlashlightPercentage(float percent) // FUNCTION: SHH 0x10de0190 // Pending comparison with the retail body.
+{
+}
+void char_script_BaseCharacter::Hud_SetLoadingScreenTip(const char* loadingScreenTip) // FUNCTION: SHH 0x10de01a0 // Pending comparison with the retail body.
+{
+	IStandard->base.pIF->pStaticParams->strLoadingScreenTip = TString(loadingScreenTip);
+}
+void char_script_BaseCharacter::Hud_TurnOffAmmoCountInstantly() // FUNCTION: SHH 0x10de0210 // Verify the PC-only HUD wrapper.
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->AmmoCount_TurnOffInstantly();
+}
 
 
 
@@ -3248,20 +3248,20 @@ namespace scripting { struct TScriptCharacter; }
 
 
 
-void char_script_BaseCharacter::Hud_DeactivateFlashlightBar() // FUNCTION: SHH 0x10de0180 // Pending comparison with the retail body.
-{
-}
-void char_script_BaseCharacter::Hud_UpdateFlashlightPercentage(float percent) // FUNCTION: SHH 0x10de0190 // Pending comparison with the retail body.
-{
-}
-void char_script_BaseCharacter::Hud_SetLoadingScreenTip(const char* loadingScreenTip) // FUNCTION: SHH 0x10de01a0 // Pending comparison with the retail body.
-{
-	IStandard->base.pIF->pStaticParams->strLoadingScreenTip = TString(loadingScreenTip);
-}
-void char_script_BaseCharacter::Hud_TurnOffAmmoCountInstantly() // FUNCTION: SHH 0x10de0210 // Verify the PC-only HUD wrapper.
-{
-	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->AmmoCount_TurnOffInstantly();
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -13,30 +13,6 @@
 #include "StdMathTrig.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 _UI::TUIHealthBarScript::TUIHealthBarScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d8e2d0
 	: TUISilentHillScript(pMasterScript), m_pHealthBarFill(0), m_activeTimeCountdown(0.0f), m_currentHealth(0.0f), m_bActive(false)
 {
@@ -45,7 +21,6 @@ _UI::TUIHealthBarScript::TUIHealthBarScript(TUISilentHillScriptInterface* pMaste
 _UI::TUIHealthBarScript::~TUIHealthBarScript() // FUNCTION: SHH 0x10d8e380
 {
 }
-
 
 void _UI::TUIHealthBarScript::Init() // FUNCTION: SHH 0x10d8e400
 {
@@ -65,6 +40,12 @@ void _UI::TUIHealthBarScript::InitInLevel() // FUNCTION: SHH 0x10d8e420
 	{
 		m_currentHealth = static_cast<float>(savedPlayerHealth);
 	}
+}
+
+void _UI::TUIHealthBarScript::OnMapUnload() // FUNCTION: SHH 0x10d8e480
+{
+	if (IsActive())
+		Deactivate();
 }
 
 void _UI::TUIHealthBarScript::Tick(float elapsed) // FUNCTION: SHH 0x10d8e4b0
@@ -161,9 +142,6 @@ void _UI::TUIHealthBarScript::Deactivate() // FUNCTION: SHH 0x10d8ea90
 	if (pController)
 		pController->Trigger(0);
 }
-
-
-
 
 void _UI::TUIHealthBarScript::IncreaseMax() // FUNCTION: SHH 0x10d8eb10
 {
@@ -340,11 +318,33 @@ void _UI::TUIHealthBarScript::InitHealthBarData() // FUNCTION: SHH 0x10d8f420
 	m_dHealthBarDataList[10].growControllerName = TIDStringLiteral("HealthBarGrow_Extra_Large");
 }
 
-void _UI::TUIHealthBarScript::OnMapUnload() // FUNCTION: SHH 0x10d8e480
-{
-	if (IsActive())
-		Deactivate();
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10d911a0 ??$rtti_cast@UTUIControllerTimer@_UI@@@@YAPAUTUIControllerTimer@_UI@@PAUTRTTI@@@Z
 

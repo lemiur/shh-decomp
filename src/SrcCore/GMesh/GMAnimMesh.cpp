@@ -369,6 +369,78 @@ void TAnimSlot::SetPartialBoneGroup(int id, TGMAnimMesh* pMesh) // FUNCTION: SHH
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TAnimSlot::FadeOutPlayingAnims(float fadeLength, float speedmod) // FUNCTION: SHH 0x10bee840
 {
 	float fadeRate = 1.0 / fadeLength;
@@ -427,95 +499,23 @@ void* TAnimSlot::CreatePartialBoneGroupHND(int boneGroupId, const TGMAnimMesh* p
 	return TAnimationAPI::Skel_DefineBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), boneIndices, boneWeights);
 }
 
-TGMAnimMesh::~TGMAnimMesh() // FUNCTION: SHH 0x10beef60
+TGMAnimMesh::TGMAnimMesh() // FUNCTION: SHH 0x10beed60
+	: m_updateIK(false)
+	, m_bSkipSkeletonUpdate(false)
+	, m_bSkipCinematicRenderBoundUpdate(false)
+	, m_fadeSpeedMod(1.0f)
 {
-	delete m_pSkeletonState;
-	for (int i = 0; i < m_slots.Length(); ++i)
-		m_slots.At(i).Reset();
+	m_pSkeletonState = 0;
+	m_pBoneGroups.Clear();
+	m_cinematicAnim = 0;
+	m_cinematicAnimTime = 0.0f;
+	m_bIsBlinking = false;
+	m_scaleFactor = 1.0f;
+	m_PSDDriverBoneGroup.m_nBones = 0;
+	m_bIsTalking = false;
+	m_bAnimDirty = false;
+	m_pBoneGroups.SetLength(34, TCBoneAnimTarget());
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 #include "GMMeshSpec.h"
 #include "../../Slayer/StdGlobal/EGInterface.h"
@@ -525,6 +525,18 @@ TGMAnimMesh::~TGMAnimMesh() // FUNCTION: SHH 0x10beef60
 
 
 
+
+
+
+
+
+
+TGMAnimMesh::~TGMAnimMesh() // FUNCTION: SHH 0x10beef60
+{
+	delete m_pSkeletonState;
+	for (int i = 0; i < m_slots.Length(); ++i)
+		m_slots.At(i).Reset();
+}
 
 bool TGMAnimMesh::Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10bef0c0
 {
@@ -556,12 +568,6 @@ bool TGMAnimMesh::Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10bef0c0
 	return false;
 }
 
-
-
-
-
-
-
 void TGMAnimMesh::FreeLevelData() // FUNCTION: SHH 0x10bef3f0 // Awaiting byte verification through the compile junction.
 {
 	TGMMesh::FreeLevelData();
@@ -576,14 +582,20 @@ void TGMAnimMesh::FreeLevelData() // FUNCTION: SHH 0x10bef3f0 // Awaiting byte v
 	m_cinematicAnimTime = 0.0f;
 }
 
+#include "GMMeshSpec.h"
+#include "Geometry/rndModel.h"
+
+
+
+
+
+
+
 void TGMAnimMesh::HandleStreamingUnload() // FUNCTION: SHH 0x10bef470
 {
 	TGMMesh::HandleStreamingUnload();
 	m_validBoneanimState = false;
 }
-
-#include "GMMeshSpec.h"
-#include "Geometry/rndModel.h"
 
 bool TGMAnimMesh::LoadSkeletonModel(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10bef490
 {
@@ -615,6 +627,32 @@ bool TGMAnimMesh::LoadSkeletonModel(const TGMMeshSpec& spec) // FUNCTION: SHH 0x
 	return true;
 }
 
+#include "Geometry/rndModel.h"
+
+
+
+
+
+
+
+void TGMAnimMesh::BindAttachmentsToSkeleton() // FUNCTION: SHH 0x10bef750
+{
+	if (m_pSkeletonState)
+	{
+		void* pSkelInst = m_pSkeletonState->GetInstanceData();
+		if (pSkelInst)
+		{
+			for (int i = 0; i < m_dAttachment.Length(); ++i)
+				m_dAttachment[i]->SetupBone(pSkelInst);
+		}
+	}
+}
+
+
+
+
+
+
 void TGMAnimMesh::AllocateSlots(int slot) // FUNCTION: SHH 0x10bef7d0
 {
 	if (slot >= m_slots.Length())
@@ -627,7 +665,6 @@ void TGMAnimMesh::AllocateSlots(int slot) // FUNCTION: SHH 0x10bef7d0
 		}
 	}
 }
-#include "Geometry/rndModel.h"
 
 void TGMAnimMesh::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCTION: SHH 0x10bef880
 {
@@ -647,43 +684,6 @@ void TGMAnimMesh::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNC
 		}
 	}
 }
-
-void TGMAnimMesh::ForceIKUpdate() // FUNCTION: SHH 0x10bf1a60
-{
-	TAnimationAPI::Skel_ProcessCallbacks(GetSkelInst(), 0.1f);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../GCore/GObjects/GO.h"
@@ -992,6 +992,36 @@ void TGMAnimMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float
 #include "../GCore/GObjects/IObject.h"
 #include "../GCore/GObjects/ICameraControl.h"
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TGMAnimMesh::UpdateSkeletonMatrixArray(const TMatrix4& World) // FUNCTION: SHH 0x10bf18d0
+{ if (m_pSkeletonState && m_pSkeletonState->GetInstanceData() && m_pModel.IsPtrValid() && m_pModel.IsResourceValid() && m_pModel->GetBoneMatrices() && m_pModel->GetBoneData()) TAnimationAPI::Skel_UpdateMatrixArray(m_pSkeletonState->GetInstanceData(), World, m_pModel->GetBoneMatrices());
+}
+
+void TGMAnimMesh::ForceIKUpdate() // FUNCTION: SHH 0x10bf1a60
+{
+	TAnimationAPI::Skel_ProcessCallbacks(GetSkelInst(), 0.1f);
+}
+
 void TGMAnimMesh::Render_Debug() // FUNCTION: SHH 0x10bf1a90
 {
 
@@ -1055,13 +1085,6 @@ void TGMAnimMesh::Render_Debug() // FUNCTION: SHH 0x10bf1a90
 
 }
 
-
-
-
-
-
-
-
 bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // FUNCTION: SHH 0x10bf2440
 {
 	TAnimSlot* slot = &GetSlotState(slotIndex);
@@ -1117,14 +1140,6 @@ bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animNam
 	return true;
 }
 
-
-
-
-
-
-
-
-
 void TGMAnimMesh::CinematicMode_SetAnimation(TResource<HavokAnimationAPI::THavokAnimData> anim, float time) // FUNCTION: SHH 0x10bf2910
 {
 	m_cinematicAnim = anim;
@@ -1174,19 +1189,6 @@ float TGMAnimMesh::GetAnimationTime(int index) const // FUNCTION: SHH 0x10bf2a70
 	return (*m_pSkeletonState)[index].GetTime();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TGMAnimMesh::InitAnimation(int slot, TResource<HavokAnimationAPI::THavokAnimData> anim, float offsetTicks, float startTime, float endTime, bool looping, float speed) // FUNCTION: SHH 0x10bf2ac0 // Awaiting comparison of the inlined slot accessors.
 {
 	m_validBoneanimState = true;
@@ -1205,8 +1207,6 @@ void TGMAnimMesh::InitAnimation(int slot, TResource<HavokAnimationAPI::THavokAni
 	animSlot.GetPlayState().m_looping = looping;
 	animSlot.m_active = true;
 }
-
-
 
 int TGMAnimMesh::AddAnimation(TAnimPlayState& playState, TResource<HavokAnimationAPI::THavokAnimData> anim, float weight, float offsetTicks, float startTime, float endTime, float speed) // FUNCTION: SHH 0x10bf2ba0
 {
@@ -1948,176 +1948,176 @@ void TGMAnimMesh::FacialAnimation_SetupHeadTracking(const char* SightJoint, cons
 	m_facialAnimation.InitHeadTracking(m_pSkeletonState->GetInstanceData(), nSightIndex, nHeadIndex, nLeftShoulderIndex, nRightShoulderIndex);
 }
 
-void TGMAnimMesh::UpdateHead(float time, float weight, float timeOld, float weightOld, float trackTime, float trackWeight, float fProceduralTween, bool bIsImportant) // FUNCTION: SHH 0x10bf6ab0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool TGMAnimMesh::InitFacialAnimation(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head, int* pEyeBallsID, int* pEyeBrowsID, int* pEyesID, int* pMouthID, int* pHeadID, int* pEyeBallsOldID, int* pEyeBrowsOldID, int* pEyesOldID, int* pMouthOldID, int* pHeadOldID, int* pEyeDartID) // FUNCTION: SHH 0x10bf5d10
 {
-	if (m_slots.Length() == 0)
-		return;
-	TAnimSlot& slot = m_slots.At(14);
-	slot.m_tweenInOutWeight = weight;
-	slot.m_stateTweenWeight = weight;
-	slot.m_stateIsTweening = false;
-	TAnimPlayState& playState = slot.m_playstate;
-	playState.m_entries[0].m_time = 0.0f;
-	playState.m_entries[0].m_weight = 1.0f;
-	playState.m_entries[0].m_additive = false;
-	playState.m_entries[1].m_time = timeOld;
-	playState.m_entries[1].m_weight = 0.0f;
-	playState.m_entries[1].m_additive = true;
-	playState.m_entries[2].m_time = trackTime;
-	playState.m_entries[2].m_weight = trackWeight;
-	playState.m_entries[2].m_additive = false;
-	float invTrackWeight = 1.0 - trackWeight;
-	MClamp(invTrackWeight, 0.0f, 1.0f); // the clamped value is not stored
-	playState.m_entries[0].m_weight = invTrackWeight;
-}
-
-// FUNCTION: SHH 0x10bf9500 ??0TSkeletonState@TAnimationAPI@@QAE@XZ
-// FUNCTION: SHH 0x10bf9540 ??0TAnimSlot@@QAE@XZ
-// FUNCTION: SHH 0x10bf9610 ??0TAnimPlayState@@QAE@XZ
-// FUNCTION: SHH 0x10bf9680 ??0TAnimFadeOutBuffer@@QAE@XZ
-// FUNCTION: SHH 0x10bf9720 ?AddRep@TSkeletonState@TAnimationAPI@@QAEXABUTAnimationRep@2@@Z
-
-// FUNCTION: SHH 0x10bf9b90 ?Clear@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXXZ
-
-// FUNCTION: SHH 0x10bf9c30 ?Add@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEHABUTAccumulatedMatrixData@TGMMesh@@@Z
-
-// FUNCTION: SHH 0x10bf9eb0 ??0?$TArray@UTAnimationRep@TAnimationAPI@@@@QAE@XZ
-
-// FUNCTION: SHH 0x10bf9f30 ?Clear@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXXZ
-
-// FUNCTION: SHH 0x10bf9fc0 ?OnHeapSwitch@?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEXXZ
-
-// FUNCTION: SHH 0x10bfa000 ?OnHeapReset@?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEXXZ
-
-// FUNCTION: SHH 0x10bfa0d0 ?Add@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEHABUTAnimationRep@TAnimationAPI@@@Z
-
-// FUNCTION: SHH 0x10bfa2b0 ??0?$TArray@UTCBoneAnimTarget@@@@QAE@XZ
-
-// FUNCTION: SHH 0x10bfa330 ??1?$TArray@UTCBoneAnimTarget@@@@UAE@XZ
-
-// FUNCTION: SHH 0x10bfa450 ?Clear@?$TArray@UTCBoneAnimTarget@@@@QAEXXZ
-
-// FUNCTION: SHH 0x10bfa500 ?OnHeapSwitch@?$TArray@UTCBoneAnimTarget@@@@UAEXXZ
-
-// FUNCTION: SHH 0x10bfa540 ?OnHeapReset@?$TArray@UTCBoneAnimTarget@@@@UAEXXZ
-
-// FUNCTION: SHH 0x10bfa630 ??0?$TArray@UTAnimSlot@@@@QAE@XZ
-
-// FUNCTION: SHH 0x10bfa6b0 ??1?$TArray@UTAnimSlot@@@@UAE@XZ
-
-// FUNCTION: SHH 0x10bfa7c0 ?OnHeapSwitch@?$TArray@UTAnimSlot@@@@UAEXXZ
-
-// FUNCTION: SHH 0x10bfa800 ?OnHeapReset@?$TArray@UTAnimSlot@@@@UAEXXZ
-
-// FUNCTION: SHH 0x10bfa8e0 ?SetLength@?$TArray@UTAnimSlot@@@@QAEXHABUTAnimSlot@@@Z
-
-// FUNCTION: SHH 0x10bfab10 ??1?$TArray@UTAnimationRep@TAnimationAPI@@@@UAE@XZ
-
-// FUNCTION: SHH 0x10bfac90 ?Expand@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@AAEXH@Z
-
-// FUNCTION: SHH 0x10bfad30 ?MoveToNewBuffer@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@AAEXXZ
-
-// FUNCTION: SHH 0x10bfadb0 ?At@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEAAUTAnimationRep@TAnimationAPI@@H@Z
-
-// FUNCTION: SHH 0x10bfaea0 ?Expand@?$TArray@UTAnimationRep@TAnimationAPI@@@@AAEXH@Z
-
-// FUNCTION: SHH 0x10bfaf40 ?MoveToNewBuffer@?$TArray@UTAnimationRep@TAnimationAPI@@@@AAEXXZ
-
-// FUNCTION: SHH 0x10bfb030 ??$Destroy@PAUTAnimationRep@TAnimationAPI@@@opt@@YAXPAUTAnimationRep@TAnimationAPI@@0@Z
-
-// FUNCTION: SHH 0x10bfb090 ?At@?$TArray@UTCBoneAnimTarget@@@@QBEABUTCBoneAnimTarget@@H@Z
-
-// FUNCTION: SHH 0x10bfb180 ?Erase@?$TArray@UTAnimSlot@@@@QAEXPAUTAnimSlot@@0@Z
-
-// FUNCTION: SHH 0x10bfb290 ?Expand@?$TArray@UTAnimSlot@@@@AAEXH@Z
-
-// FUNCTION: SHH 0x10bfb330 ??4TAnimSlot@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x10bfb4a0 ?SetAllocLength@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXH@Z
-
-// FUNCTION: SHH 0x10bfb650 ?Allocate@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@CAPAUTAccumulatedMatrixData@TGMMesh@@H@Z
-
-// FUNCTION: SHH 0x10bfb6a0 ??$UninitializedCopy@PAUTAccumulatedMatrixData@TGMMesh@@PAU12@@opt@@YAXPAUTAccumulatedMatrixData@TGMMesh@@00@Z
-// FUNCTION: SHH 0x10bfb770 ?SetAllocLength@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXH@Z
-
-// FUNCTION: SHH 0x10bfb950 ?Erase@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXPAUTAnimationRep@TAnimationAPI@@0@Z
-
-// FUNCTION: SHH 0x10bfba40 ?Allocate@?$TArray@UTAnimationRep@TAnimationAPI@@@@CAPAUTAnimationRep@TAnimationAPI@@H@Z
-
-// FUNCTION: SHH 0x10bfba90 ?SetAllocLength@?$TArray@UTAnimSlot@@@@QAEXH@Z
-
-// FUNCTION: SHH 0x10bfbce0 ?Erase@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXPAUTAccumulatedMatrixData@TGMMesh@@0@Z
-
-// FUNCTION: SHH 0x10bfbdf0 ??$Move@PAUTAccumulatedMatrixData@TGMMesh@@PAU12@@opt@@YAXPAUTAccumulatedMatrixData@TGMMesh@@00@Z
-// FUNCTION: SHH 0x10bfbf80 ?Allocate@?$TArray@UTAnimSlot@@@@CAPAUTAnimSlot@@H@Z
-
-// FUNCTION: SHH 0x10bfaad0 ??_E?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10bfac10 ??_E?$TArray@UTCBoneAnimTarget@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10bfac50 ??_G?$TArray@UTAnimSlot@@@@UAEPAXI@Z
-
-// FUNCTION: SHH 0x10bfbec0 ??$Move@PAUTAnimationRep@TAnimationAPI@@PAU12@@opt@@YAXPAUTAnimationRep@TAnimationAPI@@00@Z
-
-void TGMAnimMesh::BindAttachmentsToSkeleton() // FUNCTION: SHH 0x10bef750
-{
-	if (m_pSkeletonState)
+	if (m_slots.Length() < 14)
 	{
-		void* pSkelInst = m_pSkeletonState->GetInstanceData();
-		if (pSkelInst)
-		{
-			for (int i = 0; i < m_dAttachment.Length(); ++i)
-				m_dAttachment[i]->SetupBone(pSkelInst);
-		}
+		return false;
 	}
-}
 
-// FUNCTION: SHH 0x10bf92b0 ?GetTypeInfo@TGMAnimMesh@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10bf92e0 ?IsTypeOf@TGMAnimMesh@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x10bf9360 ?IsTypeOf@TGMMesh@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x10bf9400 ?GetParentTypeInfo@TGMAnimMesh@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10bf9430 ?GetTypeName@TGMAnimMesh@@UAEPBDXZ
-// FUNCTION: SHH 0x10bf9450 ?GetSkelInst@TGMAnimMesh@@UBEPAXXZ
-// FUNCTION: SHH 0x10bf94a0 ?GetRagdollMgr@TGMAnimMesh@@UAEPAUTHavokRagdollManager@@XZ
-// FUNCTION: SHH 0x10bf94c0 ??_ETGMAnimMesh@@UAEPAXI@Z
+	TAnimSlot* facialSlot_eyeBalls = &m_slots[10];
+	TAnimSlot* facialSlot_eyeBrows = &m_slots[11];
+	TAnimSlot* facialSlot_eyes = &m_slots[12];
+	TAnimSlot* facialSlot_mouth = &m_slots[13];
+	TAnimSlot* facialSlot_head = &m_slots[14];
 
-// FUNCTION: SHH 0x10bf9ab0 ??0?$TArray@M@@QAE@H@Z
+	facialSlot_eyeBalls->GetPlayState().Reset();
+	facialSlot_eyeBrows->GetPlayState().Reset();
+	facialSlot_eyes->GetPlayState().Reset();
+	facialSlot_mouth->GetPlayState().Reset();
+	facialSlot_head->GetPlayState().Reset();
 
-// FUNCTION: SHH 0x10bf99e0 ??0?$TArray@M@@QAE@HABM@Z
+	facialSlot_eyeBalls->m_stateIsTweening = false;
+	facialSlot_eyeBalls->m_stateTweenWeight = 1.0f;
+	facialSlot_eyeBalls->m_tweenInOutWeight = 0.0f;
+	facialSlot_eyeBalls->GetPlayState().m_looping = false;
+	facialSlot_eyeBalls->m_active = true;
+	facialSlot_eyeBalls->m_bIsProceduralFacial = true;
 
-// FUNCTION: SHH 0x10bfa9f0 ??0?$TArray@H@@QAE@H@Z
+	facialSlot_eyeBrows->m_stateIsTweening = false;
+	facialSlot_eyeBrows->m_stateTweenWeight = 1.0f;
+	facialSlot_eyeBrows->m_tweenInOutWeight = 0.0f;
+	facialSlot_eyeBrows->GetPlayState().m_looping = false;
+	facialSlot_eyeBrows->m_active = true;
+	facialSlot_eyeBrows->m_bIsProceduralFacial = true;
 
-// FUNCTION: SHH 0x10bf9890 ?IsResourceValid@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ
+	facialSlot_eyes->m_stateIsTweening = false;
+	facialSlot_eyes->m_stateTweenWeight = 1.0f;
+	facialSlot_eyes->m_tweenInOutWeight = 0.0f;
+	facialSlot_eyes->GetPlayState().m_looping = false;
+	facialSlot_eyes->m_active = true;
+	facialSlot_eyes->m_bIsProceduralFacial = true;
 
-// FUNCTION: SHH 0x10bf9940 ?IsLoaded@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ
+	facialSlot_mouth->m_stateIsTweening = false;
+	facialSlot_mouth->m_stateTweenWeight = 1.0f;
+	facialSlot_mouth->m_tweenInOutWeight = 0.0f;
+	facialSlot_mouth->GetPlayState().m_looping = false;
+	facialSlot_mouth->m_active = true;
+	facialSlot_mouth->m_bIsProceduralFacial = true;
 
+	facialSlot_head->m_stateIsTweening = false;
+	facialSlot_head->m_stateTweenWeight = 0.0f;
+	facialSlot_head->m_tweenInOutWeight = 0.0f;
+	facialSlot_head->GetPlayState().m_looping = false;
+	facialSlot_head->m_active = true;
+	facialSlot_head->m_bIsProceduralFacial = true;
 
-TGMAnimMesh::TGMAnimMesh() // FUNCTION: SHH 0x10beed60
-	: m_updateIK(false)
-	, m_bSkipSkeletonUpdate(false)
-	, m_bSkipCinematicRenderBoundUpdate(false)
-	, m_fadeSpeedMod(1.0f)
-{
-	m_pSkeletonState = 0;
-	m_pBoneGroups.Clear();
-	m_cinematicAnim = 0;
-	m_cinematicAnimTime = 0.0f;
-	m_bIsBlinking = false;
-	m_scaleFactor = 1.0f;
-	m_PSDDriverBoneGroup.m_nBones = 0;
-	m_bIsTalking = false;
-	m_bAnimDirty = false;
-	m_pBoneGroups.SetLength(34, TCBoneAnimTarget());
-}
+	facialSlot_eyeBalls->SetPartialBoneGroup(10, this);
+	facialSlot_eyeBrows->SetPartialBoneGroup(11, this);
+	facialSlot_eyes->SetPartialBoneGroup(12, this);
+	facialSlot_mouth->SetPartialBoneGroup(13, this);
+	facialSlot_head->SetPartialBoneGroup(14, this);
 
-void TGMAnimMesh::UpdateSkeletonMatrixArray(const TMatrix4& World) // FUNCTION: SHH 0x10bf18d0
-{ if (m_pSkeletonState && m_pSkeletonState->GetInstanceData() && m_pModel.IsPtrValid() && m_pModel.IsResourceValid() && m_pModel->GetBoneMatrices() && m_pModel->GetBoneData()) TAnimationAPI::Skel_UpdateMatrixArray(m_pSkeletonState->GetInstanceData(), World, m_pModel->GetBoneMatrices());
-}
+	float initWeight = 0.0f;
+	TResource<HavokAnimationAPI::THavokAnimData> anim;
 
-void TGMAnimMesh::RemapSkeleton() // FUNCTION: SHH 0x10bf6c10
-{
-	if (m_pModel.IsPtrValid() && m_pModel->GetBoneData())
+	*pEyeBallsID = *pEyeBrowsID = *pEyesID = *pMouthID = *pHeadID = -1;
+	*pEyeBallsOldID = *pEyeBrowsOldID = *pEyesOldID = *pMouthOldID = *pHeadOldID = -1;
+
+	if (strlen(EyeBalls))
 	{
-		TAnimationAPI::Skel_MapBones(m_pSkeletonState->GetInstanceData(), m_pModel, true);
+		IStandard->base.pIF->Res()->GetResource(anim, TIDString(EyeBalls), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
+		*pEyeBallsID = AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pEyeBallsOldID = AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pEyeDartID = AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
 	}
+	else
+	{
+		return false;
+	}
+
+	if (strlen(EyeBrows))
+	{
+		IStandard->base.pIF->Res()->GetResource(anim, TIDString(EyeBrows), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
+		*pEyeBrowsID = AddAnimation(facialSlot_eyeBrows->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pEyeBrowsOldID = AddAnimation(facialSlot_eyeBrows->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		AddAnimation(facialSlot_eyeBrows->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+	}
+	else
+	{
+		return false;
+	}
+
+	if (strlen(Eyes))
+	{
+		IStandard->base.pIF->Res()->GetResource(anim, TIDString(Eyes), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
+		*pEyesID = AddAnimation(facialSlot_eyes->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pEyesOldID = AddAnimation(facialSlot_eyes->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		AddAnimation(facialSlot_eyes->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+	}
+	else
+	{
+		return false;
+	}
+
+	if (strlen(Mouth))
+	{
+		IStandard->base.pIF->Res()->GetResource(anim, TIDString(Mouth), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
+		*pMouthID = AddAnimation(facialSlot_mouth->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pMouthOldID = AddAnimation(facialSlot_mouth->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		AddAnimation(facialSlot_mouth->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+	}
+	else
+	{
+		return false;
+	}
+
+	if (strlen(Head))
+	{
+		IStandard->base.pIF->Res()->GetResource(anim, TIDString(Head), RESOURCETYPE_SKELETON_ANIM);
+		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
+		*pHeadID = AddAnimation(facialSlot_head->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		*pHeadOldID = AddAnimation(facialSlot_head->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+		AddAnimation(facialSlot_head->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
+	}
+	else
+	{
+		return false;
+	}
+
+	return true;
 }
+
+
+
+
+
+
+
+
 
 void TGMAnimMesh::PlayFacialAnimation(int slot, int facialAnimId, float time, float weight, int facialAnimOldId, float timeOld, float weightOld, float fProceduralTween, bool bIsImportant) // FUNCTION: SHH 0x10bf67b0
 {
@@ -2311,137 +2311,138 @@ void TGMAnimMesh::PlayFacialAnimation(int slot, int facialAnimId, float time, fl
 	}
 }
 
-bool TGMAnimMesh::InitFacialAnimation(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head, int* pEyeBallsID, int* pEyeBrowsID, int* pEyesID, int* pMouthID, int* pHeadID, int* pEyeBallsOldID, int* pEyeBrowsOldID, int* pEyesOldID, int* pMouthOldID, int* pHeadOldID, int* pEyeDartID) // FUNCTION: SHH 0x10bf5d10
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10bf9500 ??0TSkeletonState@TAnimationAPI@@QAE@XZ
+// FUNCTION: SHH 0x10bf9540 ??0TAnimSlot@@QAE@XZ
+// FUNCTION: SHH 0x10bf9610 ??0TAnimPlayState@@QAE@XZ
+// FUNCTION: SHH 0x10bf9680 ??0TAnimFadeOutBuffer@@QAE@XZ
+// FUNCTION: SHH 0x10bf9720 ?AddRep@TSkeletonState@TAnimationAPI@@QAEXABUTAnimationRep@2@@Z
+// FUNCTION: SHH 0x10bf9b90 ?Clear@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXXZ
+// FUNCTION: SHH 0x10bf9c30 ?Add@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEHABUTAccumulatedMatrixData@TGMMesh@@@Z
+// FUNCTION: SHH 0x10bf9eb0 ??0?$TArray@UTAnimationRep@TAnimationAPI@@@@QAE@XZ
+// FUNCTION: SHH 0x10bf9f30 ?Clear@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXXZ
+// FUNCTION: SHH 0x10bf9fc0 ?OnHeapSwitch@?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEXXZ
+// FUNCTION: SHH 0x10bfa000 ?OnHeapReset@?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEXXZ
+// FUNCTION: SHH 0x10bfa0d0 ?Add@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEHABUTAnimationRep@TAnimationAPI@@@Z
+// FUNCTION: SHH 0x10bfa2b0 ??0?$TArray@UTCBoneAnimTarget@@@@QAE@XZ
+// FUNCTION: SHH 0x10bfa330 ??1?$TArray@UTCBoneAnimTarget@@@@UAE@XZ
+// FUNCTION: SHH 0x10bfa450 ?Clear@?$TArray@UTCBoneAnimTarget@@@@QAEXXZ
+// FUNCTION: SHH 0x10bfa500 ?OnHeapSwitch@?$TArray@UTCBoneAnimTarget@@@@UAEXXZ
+// FUNCTION: SHH 0x10bfa540 ?OnHeapReset@?$TArray@UTCBoneAnimTarget@@@@UAEXXZ
+// FUNCTION: SHH 0x10bfa630 ??0?$TArray@UTAnimSlot@@@@QAE@XZ
+// FUNCTION: SHH 0x10bfa6b0 ??1?$TArray@UTAnimSlot@@@@UAE@XZ
+// FUNCTION: SHH 0x10bfa7c0 ?OnHeapSwitch@?$TArray@UTAnimSlot@@@@UAEXXZ
+// FUNCTION: SHH 0x10bfa800 ?OnHeapReset@?$TArray@UTAnimSlot@@@@UAEXXZ
+// FUNCTION: SHH 0x10bfa8e0 ?SetLength@?$TArray@UTAnimSlot@@@@QAEXHABUTAnimSlot@@@Z
+// FUNCTION: SHH 0x10bfab10 ??1?$TArray@UTAnimationRep@TAnimationAPI@@@@UAE@XZ
+// FUNCTION: SHH 0x10bfac90 ?Expand@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@AAEXH@Z
+// FUNCTION: SHH 0x10bfad30 ?MoveToNewBuffer@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@AAEXXZ
+// FUNCTION: SHH 0x10bfadb0 ?At@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEAAUTAnimationRep@TAnimationAPI@@H@Z
+// FUNCTION: SHH 0x10bfaea0 ?Expand@?$TArray@UTAnimationRep@TAnimationAPI@@@@AAEXH@Z
+// FUNCTION: SHH 0x10bfaf40 ?MoveToNewBuffer@?$TArray@UTAnimationRep@TAnimationAPI@@@@AAEXXZ
+// FUNCTION: SHH 0x10bfb030 ??$Destroy@PAUTAnimationRep@TAnimationAPI@@@opt@@YAXPAUTAnimationRep@TAnimationAPI@@0@Z
+// FUNCTION: SHH 0x10bfb090 ?At@?$TArray@UTCBoneAnimTarget@@@@QBEABUTCBoneAnimTarget@@H@Z
+// FUNCTION: SHH 0x10bfb180 ?Erase@?$TArray@UTAnimSlot@@@@QAEXPAUTAnimSlot@@0@Z
+// FUNCTION: SHH 0x10bfb290 ?Expand@?$TArray@UTAnimSlot@@@@AAEXH@Z
+// FUNCTION: SHH 0x10bfb330 ??4TAnimSlot@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x10bfb4a0 ?SetAllocLength@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXH@Z
+// FUNCTION: SHH 0x10bfb650 ?Allocate@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@CAPAUTAccumulatedMatrixData@TGMMesh@@H@Z
+// FUNCTION: SHH 0x10bfb6a0 ??$UninitializedCopy@PAUTAccumulatedMatrixData@TGMMesh@@PAU12@@opt@@YAXPAUTAccumulatedMatrixData@TGMMesh@@00@Z
+// FUNCTION: SHH 0x10bfb770 ?SetAllocLength@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXH@Z
+// FUNCTION: SHH 0x10bfb950 ?Erase@?$TArray@UTAnimationRep@TAnimationAPI@@@@QAEXPAUTAnimationRep@TAnimationAPI@@0@Z
+// FUNCTION: SHH 0x10bfba40 ?Allocate@?$TArray@UTAnimationRep@TAnimationAPI@@@@CAPAUTAnimationRep@TAnimationAPI@@H@Z
+// FUNCTION: SHH 0x10bfba90 ?SetAllocLength@?$TArray@UTAnimSlot@@@@QAEXH@Z
+// FUNCTION: SHH 0x10bfbce0 ?Erase@?$TArray@UTAccumulatedMatrixData@TGMMesh@@@@QAEXPAUTAccumulatedMatrixData@TGMMesh@@0@Z
+// FUNCTION: SHH 0x10bfbdf0 ??$Move@PAUTAccumulatedMatrixData@TGMMesh@@PAU12@@opt@@YAXPAUTAccumulatedMatrixData@TGMMesh@@00@Z
+// FUNCTION: SHH 0x10bfbf80 ?Allocate@?$TArray@UTAnimSlot@@@@CAPAUTAnimSlot@@H@Z
+// FUNCTION: SHH 0x10bfaad0 ??_E?$TArray@UTAnimationRep@TAnimationAPI@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10bfac10 ??_E?$TArray@UTCBoneAnimTarget@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10bfac50 ??_G?$TArray@UTAnimSlot@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10bfbec0 ??$Move@PAUTAnimationRep@TAnimationAPI@@PAU12@@opt@@YAXPAUTAnimationRep@TAnimationAPI@@00@Z
+// FUNCTION: SHH 0x10bf92b0 ?GetTypeInfo@TGMAnimMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10bf92e0 ?IsTypeOf@TGMAnimMesh@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10bf9360 ?IsTypeOf@TGMMesh@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x10bf9400 ?GetParentTypeInfo@TGMAnimMesh@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10bf9430 ?GetTypeName@TGMAnimMesh@@UAEPBDXZ
+// FUNCTION: SHH 0x10bf9450 ?GetSkelInst@TGMAnimMesh@@UBEPAXXZ
+// FUNCTION: SHH 0x10bf94a0 ?GetRagdollMgr@TGMAnimMesh@@UAEPAUTHavokRagdollManager@@XZ
+// FUNCTION: SHH 0x10bf94c0 ??_ETGMAnimMesh@@UAEPAXI@Z
+// FUNCTION: SHH 0x10bf9ab0 ??0?$TArray@M@@QAE@H@Z
+// FUNCTION: SHH 0x10bf99e0 ??0?$TArray@M@@QAE@HABM@Z
+// FUNCTION: SHH 0x10bfa9f0 ??0?$TArray@H@@QAE@H@Z
+// FUNCTION: SHH 0x10bf9890 ?IsResourceValid@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ
+void TGMAnimMesh::UpdateHead(float time, float weight, float timeOld, float weightOld, float trackTime, float trackWeight, float fProceduralTween, bool bIsImportant) // FUNCTION: SHH 0x10bf6ab0
 {
-	if (m_slots.Length() < 14)
+	if (m_slots.Length() == 0)
+		return;
+	TAnimSlot& slot = m_slots.At(14);
+	slot.m_tweenInOutWeight = weight;
+	slot.m_stateTweenWeight = weight;
+	slot.m_stateIsTweening = false;
+	TAnimPlayState& playState = slot.m_playstate;
+	playState.m_entries[0].m_time = 0.0f;
+	playState.m_entries[0].m_weight = 1.0f;
+	playState.m_entries[0].m_additive = false;
+	playState.m_entries[1].m_time = timeOld;
+	playState.m_entries[1].m_weight = 0.0f;
+	playState.m_entries[1].m_additive = true;
+	playState.m_entries[2].m_time = trackTime;
+	playState.m_entries[2].m_weight = trackWeight;
+	playState.m_entries[2].m_additive = false;
+	float invTrackWeight = 1.0 - trackWeight;
+	MClamp(invTrackWeight, 0.0f, 1.0f); // the clamped value is not stored
+	playState.m_entries[0].m_weight = invTrackWeight;
+}
+// FUNCTION: SHH 0x10bf9940 ?IsLoaded@?$TResource@UTHavokAnimData@HavokAnimationAPI@@@@QBE_NXZ
+void TGMAnimMesh::RemapSkeleton() // FUNCTION: SHH 0x10bf6c10
+{
+	if (m_pModel.IsPtrValid() && m_pModel->GetBoneData())
 	{
-		return false;
+		TAnimationAPI::Skel_MapBones(m_pSkeletonState->GetInstanceData(), m_pModel, true);
 	}
-
-	TAnimSlot* facialSlot_eyeBalls = &m_slots[10];
-	TAnimSlot* facialSlot_eyeBrows = &m_slots[11];
-	TAnimSlot* facialSlot_eyes = &m_slots[12];
-	TAnimSlot* facialSlot_mouth = &m_slots[13];
-	TAnimSlot* facialSlot_head = &m_slots[14];
-
-	facialSlot_eyeBalls->GetPlayState().Reset();
-	facialSlot_eyeBrows->GetPlayState().Reset();
-	facialSlot_eyes->GetPlayState().Reset();
-	facialSlot_mouth->GetPlayState().Reset();
-	facialSlot_head->GetPlayState().Reset();
-
-	facialSlot_eyeBalls->m_stateIsTweening = false;
-	facialSlot_eyeBalls->m_stateTweenWeight = 1.0f;
-	facialSlot_eyeBalls->m_tweenInOutWeight = 0.0f;
-	facialSlot_eyeBalls->GetPlayState().m_looping = false;
-	facialSlot_eyeBalls->m_active = true;
-	facialSlot_eyeBalls->m_bIsProceduralFacial = true;
-
-	facialSlot_eyeBrows->m_stateIsTweening = false;
-	facialSlot_eyeBrows->m_stateTweenWeight = 1.0f;
-	facialSlot_eyeBrows->m_tweenInOutWeight = 0.0f;
-	facialSlot_eyeBrows->GetPlayState().m_looping = false;
-	facialSlot_eyeBrows->m_active = true;
-	facialSlot_eyeBrows->m_bIsProceduralFacial = true;
-
-	facialSlot_eyes->m_stateIsTweening = false;
-	facialSlot_eyes->m_stateTweenWeight = 1.0f;
-	facialSlot_eyes->m_tweenInOutWeight = 0.0f;
-	facialSlot_eyes->GetPlayState().m_looping = false;
-	facialSlot_eyes->m_active = true;
-	facialSlot_eyes->m_bIsProceduralFacial = true;
-
-	facialSlot_mouth->m_stateIsTweening = false;
-	facialSlot_mouth->m_stateTweenWeight = 1.0f;
-	facialSlot_mouth->m_tweenInOutWeight = 0.0f;
-	facialSlot_mouth->GetPlayState().m_looping = false;
-	facialSlot_mouth->m_active = true;
-	facialSlot_mouth->m_bIsProceduralFacial = true;
-
-	facialSlot_head->m_stateIsTweening = false;
-	facialSlot_head->m_stateTweenWeight = 0.0f;
-	facialSlot_head->m_tweenInOutWeight = 0.0f;
-	facialSlot_head->GetPlayState().m_looping = false;
-	facialSlot_head->m_active = true;
-	facialSlot_head->m_bIsProceduralFacial = true;
-
-	facialSlot_eyeBalls->SetPartialBoneGroup(10, this);
-	facialSlot_eyeBrows->SetPartialBoneGroup(11, this);
-	facialSlot_eyes->SetPartialBoneGroup(12, this);
-	facialSlot_mouth->SetPartialBoneGroup(13, this);
-	facialSlot_head->SetPartialBoneGroup(14, this);
-
-	float initWeight = 0.0f;
-	TResource<HavokAnimationAPI::THavokAnimData> anim;
-
-	*pEyeBallsID = *pEyeBrowsID = *pEyesID = *pMouthID = *pHeadID = -1;
-	*pEyeBallsOldID = *pEyeBrowsOldID = *pEyesOldID = *pMouthOldID = *pHeadOldID = -1;
-
-	if (strlen(EyeBalls))
-	{
-		IStandard->base.pIF->Res()->GetResource(anim, TIDString(EyeBalls), RESOURCETYPE_SKELETON_ANIM);
-		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
-		*pEyeBallsID = AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		*pEyeBallsOldID = AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		*pEyeDartID = AddAnimation(facialSlot_eyeBalls->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-	}
-	else
-	{
-		return false;
-	}
-
-	if (strlen(EyeBrows))
-	{
-		IStandard->base.pIF->Res()->GetResource(anim, TIDString(EyeBrows), RESOURCETYPE_SKELETON_ANIM);
-		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
-		*pEyeBrowsID = AddAnimation(facialSlot_eyeBrows->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		*pEyeBrowsOldID = AddAnimation(facialSlot_eyeBrows->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		AddAnimation(facialSlot_eyeBrows->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-	}
-	else
-	{
-		return false;
-	}
-
-	if (strlen(Eyes))
-	{
-		IStandard->base.pIF->Res()->GetResource(anim, TIDString(Eyes), RESOURCETYPE_SKELETON_ANIM);
-		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
-		*pEyesID = AddAnimation(facialSlot_eyes->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		*pEyesOldID = AddAnimation(facialSlot_eyes->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		AddAnimation(facialSlot_eyes->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-	}
-	else
-	{
-		return false;
-	}
-
-	if (strlen(Mouth))
-	{
-		IStandard->base.pIF->Res()->GetResource(anim, TIDString(Mouth), RESOURCETYPE_SKELETON_ANIM);
-		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
-		*pMouthID = AddAnimation(facialSlot_mouth->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		*pMouthOldID = AddAnimation(facialSlot_mouth->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		AddAnimation(facialSlot_mouth->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-	}
-	else
-	{
-		return false;
-	}
-
-	if (strlen(Head))
-	{
-		IStandard->base.pIF->Res()->GetResource(anim, TIDString(Head), RESOURCETYPE_SKELETON_ANIM);
-		IStandard->base.pIF->Res()->Lock(anim.m_pResBase, 0);
-		*pHeadID = AddAnimation(facialSlot_head->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		*pHeadOldID = AddAnimation(facialSlot_head->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-		AddAnimation(facialSlot_head->GetPlayState(), anim, initWeight, 0.0f, 0.0f, -1.0f, 1.0f);
-	}
-	else
-	{
-		return false;
-	}
-
-	return true;
 }

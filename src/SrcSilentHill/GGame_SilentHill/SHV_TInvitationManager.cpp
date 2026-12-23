@@ -44,11 +44,11 @@ void TInvitationManager::Pop() // FUNCTION: SHH 0x10ea6db0
 
 }
 
-
-
-
-
-
+void TInvitationManager::RemoveAll() // FUNCTION: SHH 0x10ea6df0
+{
+	int nRemaining = 10;
+	while (m_msgStack.Length() && nRemaining > 0) { m_msgStack.Pop(); --nRemaining; }
+}
 
 
 void TInvitationManager::RemoveTopItemFromDisplay() // FUNCTION: SHH 0x10ea6e30
@@ -118,11 +118,11 @@ void TInvitationManager::RemoveExpiredItems() // FUNCTION: SHH 0x10ea7150
 	}
 }
 
-void TInvitationManager::RemoveAll() // FUNCTION: SHH 0x10ea6df0
-{
-	int nRemaining = 10;
-	while (m_msgStack.Length() && nRemaining > 0) { m_msgStack.Pop(); --nRemaining; }
-}
+
+
+
+
+
 // FUNCTION: SHH 0x10ea7350 ??1TInvitation@@QAE@XZ
 
 // FUNCTION: SHH 0x10ea7780 ??0?$TArray@UTInvitation@@@@QAE@H@Z

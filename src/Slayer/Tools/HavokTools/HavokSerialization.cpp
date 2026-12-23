@@ -294,16 +294,16 @@ hkpMeshShape* CreateMeshShape(const TArray<float>& vertexBuffer, const TArray<un
 }
 }
 
+const char* physics::exporter::GetErrorString() // FUNCTION: SHH 0x108b08a0
+{
+	return errorString;
+}
 
-
-
-
-
-
-
-
-
-
+bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMeshBoundInfo& collisionData) // FUNCTION: SHH 0x108b08b0
+{
+	Warning(WARNING_MiscArt, "HCL collision for meshes is obsolete!");
+	return false;
+}
 
 
 
@@ -703,48 +703,48 @@ void physics::import::Shutdown() // FUNCTION: SHH 0x108b2730
 {
 }
 
+TFileStreamWriter::TFileStreamWriter(const TString& path) // FUNCTION: SHH 0x108b2740
+{
+	m_file = 0;
+	m_file = fopen(*path, "wb");
+}
 
+TFileStreamWriter::~TFileStreamWriter() // FUNCTION: SHH 0x108b27b0
+{
+	if (m_file)
+		fclose(m_file);
+}
 
+hkBool TFileStreamWriter::isOk() const // FUNCTION: SHH 0x108b27f0
+{
+	return m_file && !feof(m_file);
+}
 
+int TFileStreamWriter::write(const void* buf, int bytes) // FUNCTION: SHH 0x108b2840
+{
+	return fwrite(buf, bytes, 1, m_file);
+}
 
+void TFileStreamWriter::flush() // FUNCTION: SHH 0x108b2870
+{
+	fflush(m_file);
+}
 
+hkResult TFileStreamWriter::seek(int offset, SeekWhence whence) // FUNCTION: SHH 0x108b2890
+{
+	int origin = SEEK_CUR;
+	if (whence == STREAM_SET)
+		origin = SEEK_SET;
+	else if (whence == STREAM_END)
+		origin = SEEK_END;
 
+	return static_cast<hkResult>(fseek(m_file, offset, origin) != 0);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int TFileStreamWriter::tell() const // FUNCTION: SHH 0x108b28e0
+{
+	return ftell(m_file);
+}
 
 
 
@@ -859,10 +859,10 @@ void physics::ResetLoader() // FUNCTION: SHH 0x108b2cc0
 {
 }
 
-const char* physics::exporter::GetErrorString() // FUNCTION: SHH 0x108b08a0
-{
-	return errorString;
-}
+
+
+
+
 
 inline TSectorCollisionData::TSectorCollisionData() // FUNCTION: SHH 0x108b38b0
 {
@@ -898,59 +898,59 @@ inline hkBool TFileStreamReader::seekTellSupported() const // FUNCTION: SHH 0x10
 
 
 
-TFileStreamWriter::TFileStreamWriter(const TString& path) // FUNCTION: SHH 0x108b2740
-{
-	m_file = 0;
-	m_file = fopen(*path, "wb");
-}
 
-TFileStreamWriter::~TFileStreamWriter() // FUNCTION: SHH 0x108b27b0
-{
-	if (m_file)
-		fclose(m_file);
-}
 
-hkBool TFileStreamWriter::isOk() const // FUNCTION: SHH 0x108b27f0
-{
-	return m_file && !feof(m_file);
-}
 
-int TFileStreamWriter::write(const void* buf, int bytes) // FUNCTION: SHH 0x108b2840
-{
-	return fwrite(buf, bytes, 1, m_file);
-}
 
-void TFileStreamWriter::flush() // FUNCTION: SHH 0x108b2870
-{
-	fflush(m_file);
-}
 
-hkResult TFileStreamWriter::seek(int offset, SeekWhence whence) // FUNCTION: SHH 0x108b2890
-{
-	int origin = SEEK_CUR;
-	if (whence == STREAM_SET)
-		origin = SEEK_SET;
-	else if (whence == STREAM_END)
-		origin = SEEK_END;
 
-	return static_cast<hkResult>(fseek(m_file, offset, origin) != 0);
-}
 
-int TFileStreamWriter::tell() const // FUNCTION: SHH 0x108b28e0
-{
-	return ftell(m_file);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 inline hkBool TFileStreamWriter::seekTellSupported() const // FUNCTION: SHH 0x108b3bc0
 {
 	return true;
 }
 
-bool physics::exporter::ExportMeshCollision(const TString& outputFilename, TMeshBoundInfo& collisionData) // FUNCTION: SHH 0x108b08b0
-{
-	Warning(WARNING_MiscArt, "HCL collision for meshes is obsolete!");
-	return false;
-}
+
+
+
+
+
 
 
 

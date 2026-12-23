@@ -163,20 +163,7 @@ IChunkSystemManager::~IChunkSystemManager() // FUNCTION: SHH 0x10509e20 // The o
 {
 	CleanupSingleton();
 }
-bool IChunkSystemManager::Init() // FUNCTION: SHH 0x10509f50
-{
-	if (!IEntity::Init())
-		return false;
 
-
-
-	physics::TObjectParams params;
-
-	params.m_updateOwnerPosition = false;
-	physics::InitPhysics(this, params);
-	GetPhysics()->AllowInterEntityCollision(true);
-	return true;
-}
 void IChunkSystemManager::Singleton_OnMapEvent(const char* szMapName, EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10509ea0 // The original-unit byte and referent check is pending.
 {
 	if (eEvent == MAPEVENT_Unload)
@@ -196,7 +183,20 @@ void IChunkSystemManager::CleanupSingleton() // FUNCTION: SHH 0x10509ed0 // The 
 	}
 }
 
+bool IChunkSystemManager::Init() // FUNCTION: SHH 0x10509f50
+{
+	if (!IEntity::Init())
+		return false;
 
+
+
+	physics::TObjectParams params;
+
+	params.m_updateOwnerPosition = false;
+	physics::InitPhysics(this, params);
+	GetPhysics()->AllowInterEntityCollision(true);
+	return true;
+}
 
 void IChunkSystemManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10509fa0
 {

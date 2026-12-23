@@ -19,6 +19,388 @@
 #include "GObjects/XMLSpecialFXManager.h"
 #include "Geometry/RndImm.h"
 using namespace _UI;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIControllerComponent::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ea1e0
+{ TUIControllerScreenItemModifier::XML_Serialize(f); }
+
+
+
+void _UI::TUIControllerComponent::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ea200
+{ TUIControllerScreenItemModifier::GetOptions(aOptionsList); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void _UI::TUIControllerTimer::OnTimerFinished() // FUNCTION: SHH 0x107ea520
+{ GetScreen()->GetScreenList()->TriggerController(m_triggerWhenFinished, this); }
+
 _UI::TUIController::TUIController(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107e9460
 	: m_pScreen(pScreen), m_pParent(pParent)
 {
@@ -66,6 +448,9 @@ void _UI::TUIController::InitInLevel() // FUNCTION: SHH 0x107e9700
 		m_dChildren[i]->InitInLevel();
 	}
 }
+
+void _UI::TUIControllerInterpolationTimer::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ea820
+{ TUIControllerTimer::GetOptions(aOptionsList); }
 
 void _UI::TUIController::Tick(float elapsed) // FUNCTION: SHH 0x107e9760
 {
@@ -152,58 +537,6 @@ TUIController* TUIController::GetChild(TIDString name) const // FUNCTION: SHH 0x
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 _UI::TUIControllerScriptTrigger::TUIControllerScriptTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107e9ba0
 	: TUIController(pParent, pScreen)
 {
@@ -228,9 +561,6 @@ void _UI::TUIControllerScriptTrigger::Trigger(_UI::TUIElement* pCaller) // FUNCT
 	TUIController::Trigger(pCaller);
 	GetScreen()->GetScreenList()->GetManager()->TriggerScript(m_scriptFunctionName, m_scriptMessage);
 }
-
-
-
 
 _UI::TUIControllerConditionalTrigger::TUIControllerConditionalTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107e9d60
 	: TUIController(pParent, pScreen)
@@ -276,9 +606,6 @@ void _UI::TUIControllerConditionalTrigger::Trigger(_UI::TUIElement* pCaller) // 
 
 }
 
-
-
-
 _UI::TUIControllerScreenItemModifier::TUIControllerScreenItemModifier(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107e9fe0
 	: TUIController(pParent, pScreen)
 {
@@ -308,23 +635,10 @@ _UI::TUIScreenItem* _UI::TUIControllerScreenItemModifier::GetTargetScreenItem() 
 
 }
 
-
-
-
 _UI::TUIControllerComponent::TUIControllerComponent(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ea1b0
 	: TUIControllerScreenItemModifier(pParent, pScreen)
 {
 }
-
-void _UI::TUIControllerComponent::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ea1e0
-{ TUIControllerScreenItemModifier::XML_Serialize(f); }
-
-
-
-void _UI::TUIControllerComponent::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ea200
-{ TUIControllerScreenItemModifier::GetOptions(aOptionsList); }
-
-
 
 void _UI::TUIControllerComponent::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107ea220
 {
@@ -345,10 +659,6 @@ void _UI::TUIControllerComponent::Untrigger() // FUNCTION: SHH 0x107ea260
 		pScreenItem->RemoveComponent(this);
 	}
 }
-
-
-
-
 
 _UI::TUIControllerTimer::TUIControllerTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ea2a0
 	: TUIControllerComponent(pParent, pScreen), m_originalTime(1.0f), m_timeRemaining(1.0f), m_bTriggered(false)
@@ -398,15 +708,6 @@ void _UI::TUIControllerTimer::Tick(float elapsed) // FUNCTION: SHH 0x107ea4a0
 
 }
 
-void _UI::TUIControllerTimer::OnTimerFinished() // FUNCTION: SHH 0x107ea520
-{ GetScreen()->GetScreenList()->TriggerController(m_triggerWhenFinished, this); }
-
-
-
-
-
-
-
 _UI::TUIControllerRandomTimer::TUIControllerRandomTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ea560
 	: TUIControllerTimer(pParent, pScreen), m_minRandomTime(0.0f), m_maxRandomTime(1.0f)
 {
@@ -432,10 +733,6 @@ void _UI::TUIControllerRandomTimer::Trigger(_UI::TUIElement* pCaller) // FUNCTIO
 	SetTimeRemaining(TGO::Rand(m_maxRandomTime - m_minRandomTime) + m_minRandomTime);
 }
 
-
-
-
-
 _UI::TUIControllerInterpolationTimer::TUIControllerInterpolationTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ea770
 	: TUIControllerTimer(pParent, pScreen), m_eInterpolationType(UIInterpolation_Linear)
 {
@@ -448,11 +745,6 @@ void _UI::TUIControllerInterpolationTimer::XML_Serialize(TXMLPropertyFormatter& 
 	f.XML_EnumAttr("Transition", reinterpret_cast<int&>(m_eInterpolationType), UI_INTERPOLATION_TYPES);
 	f.XML_EnumAttr("Interpolation", reinterpret_cast<int&>(m_eInterpolationType), UI_INTERPOLATION_TYPES);
 }
-
-void _UI::TUIControllerInterpolationTimer::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ea820
-{ TUIControllerTimer::GetOptions(aOptionsList); }
-
-
 
 void _UI::TUIControllerInterpolationTimer::Tick(float elapsed) // FUNCTION: SHH 0x107ea840
 {
@@ -476,6 +768,7 @@ void _UI::TUIControllerInterpolationTimer::Tick(float elapsed) // FUNCTION: SHH 
 		break;
 	}
 }
+
 _UI::TUIControllerAlphaTimer::TUIControllerAlphaTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ea990
 	: TUIControllerInterpolationTimer(pParent, pScreen), m_startAlpha(0.0f), m_endAlpha(0.0f), m_currentAlpha(1.0f), m_bSetAlphaWhenStarted(false), m_bSetAlphaWhenFinished(false), m_bSetVisibleWhenStarted(false), m_bSetInvisibleWhenFinished(false)
 {
@@ -549,6 +842,11 @@ void _UI::TUIControllerAlphaTimer::OnTimerFinished() // FUNCTION: SHH 0x107ead10
 
 }
 
+void _UI::TUIControllerColorTimer::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ebe60
+{ TUIControllerInterpolationTimer::GetOptions(aOptionsList); }
+
+
+
 
 
 
@@ -602,15 +900,6 @@ void _UI::TUIControllerMovementTimer::InterpolateValue(float percentage) // FUNC
 	m_currentOffset = m_startOffset + (m_endOffset - m_startOffset) * percentage;
 }
 
-
-
-
-
-
-
-
-
-
 _UI::TUIControllerScaleTimer::TUIControllerScaleTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107eb2a0
 	: TUIControllerInterpolationTimer(pParent, pScreen), globalStartScale(0.0f), globalEndScale(0.0f), m_startScaleX(1.0f), m_startScaleY(1.0f), m_endScaleX(1.0f), m_endScaleY(1.0f), m_bSetStartScaleWhenStarted(false), m_bSetEndScaleWhenFinished(false)
 {
@@ -641,14 +930,6 @@ void _UI::TUIControllerScaleTimer::XML_Serialize(TXMLPropertyFormatter& f) // FU
 	f.XML_Attr("SetWhenFinished", m_bSetEndScaleWhenFinished);
 	f.XML_Attr("SetWhenStarted", m_bSetStartScaleWhenStarted);
 }
-
-
-
-
-
-
-
-
 
 void _UI::TUIControllerScaleTimer::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107eb4d0
 {
@@ -685,6 +966,30 @@ void _UI::TUIControllerScaleTimer::Trigger(_UI::TUIElement* pCaller) // FUNCTION
 
 
 }
+
+void _UI::TUIControllerScaleChanger::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ec310
+{ TUIControllerScreenItemModifier::GetOptions(aOptionsList); }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void _UI::TUIControllerScaleTimer::Untrigger() // FUNCTION: SHH 0x107eb6f0
 {
@@ -732,10 +1037,6 @@ void _UI::TUIControllerScaleTimer::OnTimerFinished() // FUNCTION: SHH 0x107eb810
 
 }
 
-
-
-
-
 _UI::TUIControllerRotationTimer::TUIControllerRotationTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107eb8f0
 	: TUIControllerInterpolationTimer(pParent, pScreen), m_startRotation(0), m_endRotation(360)
 {
@@ -776,10 +1077,6 @@ void _UI::TUIControllerRotationTimer::InterpolateValue(float percentage) // FUNC
 	m_currentRotation = static_cast<int>(m_startRotation + (m_endRotation - m_startRotation) * percentage);
 }
 
-
-
-
-
 _UI::TUIControllerLerpTimer::TUIControllerLerpTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ebae0
 	: TUIControllerInterpolationTimer(pParent, pScreen), m_startLerp(0.0f), m_endLerp(1.0f)
 {
@@ -791,6 +1088,16 @@ void _UI::TUIControllerLerpTimer::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 	f.XML_Attr("StartLerp", m_startLerp);
 	f.XML_Attr("EndLerp", m_endLerp);
 }
+
+float TUIControllerInputListener::m_sTimeSinceLastScan; // GLOBAL: SHH 0x11aa2dcc
+float TUIControllerInputListener::m_sTimeUntilNextScan = 0.0f; // GLOBAL: SHH 0x11aa2dd0
+int TUIControllerInputListener::m_sInputDisableCount = 0; // GLOBAL: SHH 0x11aa2dd4
+unsigned char TUIControllerInputListener::m_seLastValidCommand = 93; // GLOBAL: SHH 0x118e8ea8
+
+
+
+
+
 
 void _UI::TUIControllerLerpTimer::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ebb80
 {
@@ -821,10 +1128,6 @@ void _UI::TUIControllerLerpTimer::InterpolateValue(float percentage) // FUNCTION
 	m_currentLerp = m_startLerp + (m_endLerp - m_startLerp) * percentage;
 }
 
-
-
-
-
 _UI::TUIControllerColorTimer::TUIControllerColorTimer(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ebd60
 	: TUIControllerInterpolationTimer(pParent, pScreen), m_bSetColorWhenFinished(false)
 {
@@ -841,11 +1144,6 @@ void _UI::TUIControllerColorTimer::XML_Serialize(TXMLPropertyFormatter& f) // FU
 	f.XML_Attr("EndBlue", m_endColor.b);
 	f.XML_Attr("SetWhenFinished", m_bSetColorWhenFinished);
 }
-
-void _UI::TUIControllerColorTimer::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ebe60
-{ TUIControllerInterpolationTimer::GetOptions(aOptionsList); }
-
-
 
 void _UI::TUIControllerColorTimer::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107ebe80
 {
@@ -873,7 +1171,6 @@ void _UI::TUIControllerColorTimer::InterpolateValue(float percentage) // FUNCTIO
 	m_currentColor = TColor(currentColor);
 }
 
-
 void _UI::TUIControllerColorTimer::OnTimerFinished() // FUNCTION: SHH 0x107ebfc0
 {
 	TUIControllerTimer::OnTimerFinished();
@@ -888,10 +1185,6 @@ void _UI::TUIControllerColorTimer::OnTimerFinished() // FUNCTION: SHH 0x107ebfc0
 
 
 }
-
-
-
-
 
 _UI::TUIControllerOnOffSwitch::TUIControllerOnOffSwitch(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ec010
 	: TUIControllerScreenItemModifier(pParent, pScreen), m_bSetVisible(true)
@@ -920,10 +1213,6 @@ void _UI::TUIControllerOnOffSwitch::Trigger(_UI::TUIElement* pCaller) // FUNCTIO
 
 }
 
-
-
-
-
 _UI::TUIControllerAlphaChanger::TUIControllerAlphaChanger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ec110
 	: TUIControllerScreenItemModifier(pParent, pScreen), m_alphaValue(1.0f)
 {
@@ -934,6 +1223,15 @@ void _UI::TUIControllerAlphaChanger::XML_Serialize(TXMLPropertyFormatter& f) // 
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("Alpha", m_alphaValue);
 }
+
+void _UI::TUIControllerInputListener::OnGainedInputFocus() // FUNCTION: SHH 0x107ed0d0
+{ GetScreen()->GetScreenList()->TriggerController(m_triggerOnGainedInputFocus, this); }
+
+
+
+void _UI::TUIControllerInputListener::OnLostInputFocus() // FUNCTION: SHH 0x107ed110
+{ GetScreen()->GetScreenList()->TriggerController(m_triggerOnLostInputFocus, this); }
+
 
 void _UI::TUIControllerAlphaChanger::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ec190
 {
@@ -951,10 +1249,6 @@ void _UI::TUIControllerAlphaChanger::Trigger(_UI::TUIElement* pCaller) // FUNCTI
 
 }
 
-
-
-
-
 _UI::TUIControllerScaleChanger::TUIControllerScaleChanger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ec270
 	: TUIControllerScreenItemModifier(pParent, pScreen), m_heightScale(1.0f), m_widthScale(1.0f)
 {
@@ -966,11 +1260,6 @@ void _UI::TUIControllerScaleChanger::XML_Serialize(TXMLPropertyFormatter& f) // 
 	f.XML_Attr("HeightScale", m_heightScale);
 	f.XML_Attr("WidthScale", m_widthScale);
 }
-
-void _UI::TUIControllerScaleChanger::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ec310
-{ TUIControllerScreenItemModifier::GetOptions(aOptionsList); }
-
-
 
 void _UI::TUIControllerScaleChanger::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107ec330
 {
@@ -994,10 +1283,6 @@ void _UI::TUIControllerScaleChanger::Trigger(_UI::TUIElement* pCaller) // FUNCTI
 
 
 }
-
-
-
-
 
 _UI::TUIControllerPositionChanger::TUIControllerPositionChanger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ec400
 	: TUIControllerScreenItemModifier(pParent, pScreen), m_position(0.0f, 0.0f, 0.0f)
@@ -1030,11 +1315,6 @@ void _UI::TUIControllerPositionChanger::Trigger(_UI::TUIElement* pCaller) // FUN
 
 }
 
-
-
-
-
-
 TUIInputTrigger::TUIInputTrigger(TUIScreen* pScreen) // FUNCTION: SHH 0x107ec690
 	: m_pScreen(pScreen), m_timeToWaitBetweenScans(0.25f), m_bIgnoreUntilReleased(false)
 {
@@ -1049,6 +1329,7 @@ void _UI::TUIInputTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 	f.XML_EnumAttr("Command", m_eCommand, GetInpuCommandsStringArray());
 	f.XML_Attr("CursorBounds", m_cursorBounds);
 }
+
 void _UI::TUIInputTrigger::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ec7b0
 {
 	TUIElement::GetOptions(aOptionsList);
@@ -1058,6 +1339,7 @@ void _UI::TUIInputTrigger::GetOptions(TOptionsList& aOptionsList) // FUNCTION: S
 	aOptionsList.Opt_AddIntDropList("Command", m_eCommand, GetInpuCommandsStringArray(), 0);
 	aOptionsList.Opt_AddIDString("CursorBounds", m_cursorBounds, 0);
 }
+
 unsigned char TUIInputTrigger::GetInputStream() const // FUNCTION: SHH 0x107ec900
 {
 	return static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
@@ -1089,13 +1371,6 @@ bool _UI::TUIInputTrigger::ProcessInput() // FUNCTION: SHH 0x107ec920
 	return false;
 }
 
-float TUIControllerInputListener::m_sTimeSinceLastScan; // GLOBAL: SHH 0x11aa2dcc
-float TUIControllerInputListener::m_sTimeUntilNextScan = 0.0f; // GLOBAL: SHH 0x11aa2dd0
-int TUIControllerInputListener::m_sInputDisableCount = 0; // GLOBAL: SHH 0x11aa2dd4
-unsigned char TUIControllerInputListener::m_seLastValidCommand = 93; // GLOBAL: SHH 0x118e8ea8
-
-
-
 void _UI::TUIControllerInputListener::DisableInput(bool bDisable) // FUNCTION: SHH 0x107eca60
 {
 	if (bDisable)
@@ -1111,8 +1386,6 @@ void _UI::TUIControllerInputListener::DisableInput(bool bDisable) // FUNCTION: S
 
 
 }
-
-
 
 _UI::TUIControllerInputListener::TUIControllerInputListener(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ecb50
 	: TUIController(pParent, pScreen), m_bDisableDuringCinematics(true), m_bDisableDuringMovies(false)
@@ -1224,38 +1497,6 @@ void _UI::TUIControllerInputListener::ScanInput() // FUNCTION: SHH 0x107ecf30
 
 }
 
-void _UI::TUIControllerInputListener::OnGainedInputFocus() // FUNCTION: SHH 0x107ed0d0
-{ GetScreen()->GetScreenList()->TriggerController(m_triggerOnGainedInputFocus, this); }
-
-
-
-void _UI::TUIControllerInputListener::OnLostInputFocus() // FUNCTION: SHH 0x107ed110
-{ GetScreen()->GetScreenList()->TriggerController(m_triggerOnLostInputFocus, this); }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 _UI::TUIControllerInputDisable::TUIControllerInputDisable(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ed150
 	: TUIController(pParent, pScreen), m_bDisableInput(true)
 {
@@ -1278,10 +1519,6 @@ void _UI::TUIControllerInputDisable::Trigger(_UI::TUIElement* pCaller) // FUNCTI
 	TUIController::Trigger(pCaller);
 	TUIControllerInputListener::DisableInput(m_bDisableInput);
 }
-
-
-
-
 
 _UI::TUIControllerInputFocusChanger::TUIControllerInputFocusChanger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ed240
 	: TUIController(pParent, pScreen), m_bForceRefresh(false)
@@ -1306,9 +1543,6 @@ void _UI::TUIControllerInputFocusChanger::Trigger(_UI::TUIElement* pCaller) // F
 	TUIController::Trigger(pCaller);
 	GetScreen()->ChangeInputFocus(m_newFocus, m_bForceRefresh);
 }
-
-
-
 
 _UI::TUIControllerScreenChanger::TUIControllerScreenChanger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ed3a0
 	: TUIController(pParent, pScreen)
@@ -1336,10 +1570,6 @@ void _UI::TUIControllerScreenChanger::Trigger(_UI::TUIElement* pCaller) // FUNCT
 
 }
 
-
-
-
-
 _UI::TUIControllerSound::TUIControllerSound(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ed4f0
 	: TUIController(pParent, pScreen), m_bStopWhenTriggered(true)
 {
@@ -1358,7 +1588,6 @@ void _UI::TUIControllerSound::GetOptions(TOptionsList& aOptionsList) // FUNCTION
 	aOptionsList.Opt_AddString("SoundCueName", m_soundCueName, 0);
 	aOptionsList.Opt_AddBool("StopWhenTriggered", m_bStopWhenTriggered, 0);
 }
-
 
 void _UI::TUIControllerSound::InitInLevel() // FUNCTION: SHH 0x107ed630
 {
@@ -1387,10 +1616,6 @@ void _UI::TUIControllerSound::Untrigger() // FUNCTION: SHH 0x107ed6d0
 	if (m_sound.IsPlaying())
 		m_sound.Stop();
 }
-
-
-
-
 
 _UI::TUIControllerDialogue::TUIControllerDialogue(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ed700
 	: TUIController(pParent, pScreen), m_playingThread(0), m_bPlayAsUnmanaged(false)
@@ -1427,9 +1652,6 @@ void _UI::TUIControllerDialogue::Trigger(_UI::TUIElement* pCaller) // FUNCTION: 
 
 }
 
-
-
-
 void _UI::TUIControllerDialogue::PlayDialogue() // FUNCTION: SHH 0x107ed950
 {
 	if (TGO::Interface_DialogueEngine()->IsThreadPlaying(m_playingThread))
@@ -1439,17 +1661,10 @@ void _UI::TUIControllerDialogue::PlayDialogue() // FUNCTION: SHH 0x107ed950
 	m_playingThread = TGO::Interface_DialogueEngine()->PlayDialog(0, m_dialogueType, m_dialogueTag, listenerTag, speakerTag, m_lineID);
 }
 
-
-
-
-
 void _UI::TUIControllerDialogue::PlayDialogueAsUnmanaged() // FUNCTION: SHH 0x107eda00
 {
 	TGO::Interface_DialogueEngine()->PlayDialogAsUnmanagedSound(*m_recordingID);
 }
-
-
-
 
 _UI::TUIControllerTextSwitcher::TUIControllerTextSwitcher(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107eda30
 	: TUIControllerScreenItemModifier(pParent, pScreen)
@@ -1478,9 +1693,6 @@ void _UI::TUIControllerTextSwitcher::Trigger(_UI::TUIElement* pCaller) // FUNCTI
 
 }
 
-
-
-
 _UI::TUIControllerTextColorSwitcher::TUIControllerTextColorSwitcher(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107edb90
 	: TUIControllerScreenItemModifier(pParent, pScreen)
 {
@@ -1507,10 +1719,6 @@ void _UI::TUIControllerTextColorSwitcher::Trigger(_UI::TUIElement* pCaller) // F
 
 
 }
-
-
-
-
 
 _UI::TUIControllerTextFontSwitcher::TUIControllerTextFontSwitcher(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107edd30
 	: TUIControllerScreenItemModifier(pParent, pScreen)
@@ -1539,10 +1747,6 @@ void _UI::TUIControllerTextFontSwitcher::Trigger(_UI::TUIElement* pCaller) // FU
 
 }
 
-
-
-
-
 _UI::TUIControllerStartingLineChanger::TUIControllerStartingLineChanger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107edec0
 	: TUIControllerScreenItemModifier(pParent, pScreen), m_startingLineDiff(0)
 {
@@ -1559,6 +1763,13 @@ void _UI::TUIControllerStartingLineChanger::GetOptions(TOptionsList& aOptionsLis
 	TUIControllerScreenItemModifier::GetOptions(aOptionsList);
 	aOptionsList.Opt_AddInteger("ChangeAmount", m_startingLineDiff, -2147483646, 2147483647, 0);
 }
+
+void _UI::TUIControllerTextureColorSwitcher::Init() // FUNCTION: SHH 0x107ee9b0
+{ TUIController::Init(); }
+
+
+
+
 
 void _UI::TUIControllerStartingLineChanger::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107edf90
 {
@@ -1578,10 +1789,6 @@ void _UI::TUIControllerStartingLineChanger::Trigger(_UI::TUIElement* pCaller) //
 
 
 }
-
-
-
-
 
 _UI::TUIControllerForegroundScreenTrigger::TUIControllerForegroundScreenTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ee030
 	: TUIController(pParent, pScreen), m_bEnable(true)
@@ -1606,10 +1813,6 @@ void _UI::TUIControllerForegroundScreenTrigger::Trigger(_UI::TUIElement* pCaller
 	GetScreen()->GetScreenList()->SetForegroundScreenEnabled(m_bEnable);
 }
 
-
-
-
-
 _UI::TUIControllerBackgroundScreenTrigger::TUIControllerBackgroundScreenTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ee140
 	: TUIController(pParent, pScreen), m_bEnable(true)
 {
@@ -1632,10 +1835,6 @@ void _UI::TUIControllerBackgroundScreenTrigger::Trigger(_UI::TUIElement* pCaller
 	TUIController::Trigger(pCaller);
 	GetScreen()->GetScreenList()->SetBackgroundScreenEnabled(m_bEnable);
 }
-
-
-
-
 
 _UI::TUIControllerTextureSwitcher::TUIControllerTextureSwitcher(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ee250
 	: TUIControllerScreenItemModifier(pParent, pScreen), m_bDelayLockUntilTrigger(false)
@@ -1703,9 +1902,6 @@ void _UI::TUIControllerTextureSwitcher::Trigger(_UI::TUIElement* pCaller) // FUN
 
 }
 
-
-
-
 _UI::TUIControllerMeshSwitcher::TUIControllerMeshSwitcher(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ee700
 	: TUIControllerScreenItemModifier(pParent, pScreen)
 {
@@ -1741,9 +1937,6 @@ void _UI::TUIControllerMeshSwitcher::Trigger(_UI::TUIElement* pCaller) // FUNCTI
 
 }
 
-
-
-
 _UI::TUIControllerTextureColorSwitcher::TUIControllerTextureColorSwitcher(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ee8c0
 	: TUIControllerScreenItemModifier(pParent, pScreen)
 {
@@ -1764,11 +1957,6 @@ void _UI::TUIControllerTextureColorSwitcher::GetOptions(TOptionsList& aOptionsLi
 	aOptionsList.Opt_AddColor("Color", m_color, 0);
 }
 
-void _UI::TUIControllerTextureColorSwitcher::Init() // FUNCTION: SHH 0x107ee9b0
-{ TUIController::Init(); }
-
-
-
 void _UI::TUIControllerTextureColorSwitcher::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107ee9d0
 {
 	TUIController::Trigger(pCaller);
@@ -1778,11 +1966,6 @@ void _UI::TUIControllerTextureColorSwitcher::Trigger(_UI::TUIElement* pCaller) /
 
 
 }
-
-
-
-
-
 
 _UI::TUIControllerGameFreezeTrigger::TUIControllerGameFreezeTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107eea20
 	: TUIController(pParent, pScreen), m_bFreezeGame(false), m_bFreezeSound(false), m_bFreezeDialog(false), m_bFreezeMusic(false)
@@ -1816,11 +1999,6 @@ void _UI::TUIControllerGameFreezeTrigger::Trigger(_UI::TUIElement* pCaller) // F
 
 }
 
-
-
-
-
-
 _UI::TUIControllerGameOverrideFreezeTrigger::TUIControllerGameOverrideFreezeTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107eebe0
 	: TUIController(pParent, pScreen), m_bFreezeGame(false), m_bFreezeSound(false), m_bFreezeDialog(false), m_bFreezeMusic(false)
 {
@@ -1850,10 +2028,6 @@ void _UI::TUIControllerGameOverrideFreezeTrigger::Trigger(_UI::TUIElement* pCall
 	TGO::OverrideFreezeState(m_bFreezeGame, m_bFreezeSound, m_bFreezeDialog, m_bFreezeMusic);
 }
 
-
-
-
-
 _UI::TUIControllerGameResumeFreezeTrigger::TUIControllerGameResumeFreezeTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) : TUIController(pParent, pScreen) // FUNCTION: SHH 0x107eeda0
 {
 }
@@ -1874,15 +2048,28 @@ void _UI::TUIControllerGameResumeFreezeTrigger::Trigger(_UI::TUIElement* pCaller
 	TGO::ResumeFreezeState();
 }
 
-
-
-
-
-
 _UI::TUIControllerMapLaunchTrigger::TUIControllerMapLaunchTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107eee30
 	: TUIController(pParent, pScreen), m_bClearCheckPoint(false), m_bRelaunchCurrentMap(false)
 {
 }
+
+#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndMovieFile.h"
+void _UI::TUIControllerMovie::Init() // FUNCTION: SHH 0x107ef710
+{
+	TUIController::Init();
+	if (IsMemoryFile())
+	{
+		IStandard->base.pIF->pRes->GetResource(m_pMemoryFile, m_movieName, RESOURCETYPE_BINK_MOVIE);
+		IStandard->base.pIF->Res()->Lock(m_pMemoryFile.m_pResBase, 0);
+		TRndPlaybackInterface::PrepareMemoryFileMovie(m_pMemoryFile->m_pMovieFileData, m_pMemoryFile->m_movieFileSize);
+	}
+}void _UI::TUIControllerMovie::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107ef810
+{
+	TUIController::Trigger(pCaller);
+	PlayMovie();
+}
+
+
 
 void _UI::TUIControllerMapLaunchTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eeea0
 {
@@ -1914,19 +2101,6 @@ void _UI::TUIControllerMapLaunchTrigger::Trigger(_UI::TUIElement* pCaller) // FU
 	params.nextInSequence = false;
 	TGO::Map_Set(params);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 _UI::TUIControllerAnimatedTexture::TUIControllerAnimatedTexture(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ef070
 	: TUIController(pParent, pScreen), m_framesPerSecond(30), m_currentFrame(0), m_bTriggered(false)
@@ -2004,12 +2178,6 @@ void _UI::TUIControllerAnimatedTexture::Trigger(_UI::TUIElement* pCaller) // FUN
 
 }
 
-
-
-
-
-
-
 _UI::TUIControllerMovie::TUIControllerMovie(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ef3b0
 	: TUIController(pParent, pScreen), m_pMovieInterface(0), m_firstFrame(1), m_lastFrame(-1), m_bLooping(true), m_bFullScreen(false), m_bBackground(false), m_bMemoryFile(false)
 {
@@ -2053,22 +2221,6 @@ void _UI::TUIControllerMovie::PreCache() // FUNCTION: SHH 0x107ef690
 	}
 }
 
-#include "../../Slayer/Engine/eGraphics/MoviePlayer/RndMovieFile.h"
-void _UI::TUIControllerMovie::Init() // FUNCTION: SHH 0x107ef710
-{
-	TUIController::Init();
-	if (IsMemoryFile())
-	{
-		IStandard->base.pIF->pRes->GetResource(m_pMemoryFile, m_movieName, RESOURCETYPE_BINK_MOVIE);
-		IStandard->base.pIF->Res()->Lock(m_pMemoryFile.m_pResBase, 0);
-		TRndPlaybackInterface::PrepareMemoryFileMovie(m_pMemoryFile->m_pMovieFileData, m_pMemoryFile->m_movieFileSize);
-	}
-}void _UI::TUIControllerMovie::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107ef810
-{
-	TUIController::Trigger(pCaller);
-	PlayMovie();
-}
-
 void _UI::TUIControllerMovie::Untrigger() // FUNCTION: SHH 0x107ef840
 {
 	TUIController::Untrigger();
@@ -2103,9 +2255,6 @@ void _UI::TUIControllerMovie::Tick(float elapsed) // FUNCTION: SHH 0x107ef860
 		}
 	}
 }
-
-
-
 
 void _UI::TUIControllerMovie::FreeLevelData() // FUNCTION: SHH 0x107ef9e0
 {
@@ -2188,15 +2337,11 @@ void _UI::TUIControllerMovie::PauseMovie() // FUNCTION: SHH 0x107efca0
 		m_pMovieInterface->Pause();
 }
 
-
-
 void _UI::TUIControllerMovie::ResumeMovie() // FUNCTION: SHH 0x107efcd0
 {
 	if (IsMovieLoaded())
 		m_pMovieInterface->Play();
 }
-
-
 
 bool _UI::TUIControllerMovie::IsMovieFinished() const // FUNCTION: SHH 0x107efd00
 {
@@ -2215,9 +2360,6 @@ bool _UI::TUIControllerMovie::IsMovieFinished() const // FUNCTION: SHH 0x107efd0
 
 }
 
-
-
-
 _UI::TUIControllerVisualEffectTrigger::TUIControllerVisualEffectTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107efd90
 	: TUIController(pParent, pScreen)
 {
@@ -2235,85 +2377,84 @@ void _UI::TUIControllerVisualEffectTrigger::GetOptions(TOptionsList& aOptionsLis
 {
 	TUIController::GetOptions(aOptionsList);
 }
-
+// FUNCTION: SHH 0x107f3d20 ??_GTUIController@_UI@@UAEPAXI@Z
 void _UI::TUIControllerVisualEffectTrigger::Trigger(TUIElement* pCaller) // FUNCTION: SHH 0x107efe80
 {
 	TUIController::Trigger(pCaller);
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SetTriggerableEffect(*m_effectTypeName, *m_effectName, m_channel);
 }
-
+// FUNCTION: SHH 0x107f3e80 ??_GTUIControllerScriptTrigger@_UI@@UAEPAXI@Z
 void _UI::TUIControllerVisualEffectTrigger::Untrigger() // FUNCTION: SHH 0x107efed0
 {
 	TUIController::Untrigger();
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(m_channel);
 }
-
-
-
-
+// FUNCTION: SHH 0x107f4030 ??_ETUIControllerConditionalTrigger@_UI@@UAEPAXI@Z
 _UI::TUIControllerTriggerRandom::TUIControllerTriggerRandom(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107eff00
 	: TUIController(pParent, pScreen)
 {
 }
-
+// FUNCTION: SHH 0x107f4070 ??1TUIControllerConditionalTrigger@_UI@@UAE@XZ
 void _UI::TUIControllerTriggerRandom::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107eff70
 {
 	TUIController::XML_Serialize(f);
 	f.XML_ChildValueList("Trigger", m_dRandomTriggerList);
 }
-
+// FUNCTION: SHH 0x107f4210 ??_GTUIControllerScreenItemModifier@_UI@@UAEPAXI@Z
 void _UI::TUIControllerTriggerRandom::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107effc0
 {
 	TUIController::GetOptions(aOptionsList);
 }
-
+// FUNCTION: SHH 0x107f4460 ??_ETUIControllerComponent@_UI@@UAEPAXI@Z
 void _UI::TUIControllerTriggerRandom::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107effe0
 {
 	TUIController::Trigger(pCaller);
 	int randomIndex = TGO::RandInt(m_dRandomTriggerList.Length());
 	if (randomIndex < m_dRandomTriggerList.Length())
 		GetScreen()->GetScreenList()->TriggerController(m_dRandomTriggerList[randomIndex], this);
-
-
-
-
+// FUNCTION: SHH 0x107f4620 ??1TUIControllerComponent@_UI@@UAE@XZ
+// FUNCTION: SHH 0x107f4680 ??_GTUIControllerTimer@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107f4850 ??_GTUIControllerRandomTimer@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107f4a00 ??_ETUIControllerInterpolationTimer@_UI@@UAEPAXI@Z
 }
-
-
-
-
+// FUNCTION: SHH 0x107f4be0 ??_GTUIControllerAlphaTimer@_UI@@UAEPAXI@Z
 _UI::TUIControllerUntrigger::TUIControllerUntrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107f0060
 	: TUIController(pParent, pScreen)
 {
 }
-
+// FUNCTION: SHH 0x107f4dc0 ??_GTUIControllerMovementTimer@_UI@@UAEPAXI@Z
 void _UI::TUIControllerUntrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f00d0
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("TargetController", m_targetController);
 }
-
+// FUNCTION: SHH 0x107f4fa0 ??_ETUIControllerScaleTimer@_UI@@UAEPAXI@Z
+bool TUIControllerStreamGroup::m_sbCallbackInitRegistered = false;
+// FUNCTION: SHH 0x107f5180 ??_GTUIControllerRotationTimer@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107f5360 ??_ETUIControllerLerpTimer@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107f5540 ??_ETUIControllerColorTimer@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107f5700 ??_GTUIControllerOnOffSwitch@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107f58a0 ??_ETUIControllerAlphaChanger@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107f5a40 ??_GTUIControllerScaleChanger@_UI@@UAEPAXI@Z
 void _UI::TUIControllerUntrigger::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107f0110
 {
 	TUIController::GetOptions(aOptionsList);
 }
-
+// FUNCTION: SHH 0x107f5be0 ??_GTUIControllerPositionChanger@_UI@@UAEPAXI@Z
+TUIControllerStreamGroup* TUIControllerStreamGroup::m_spCurrentGroup = 0;
+// FUNCTION: SHH 0x107f5d80 ??_ETUIInputTrigger@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107f5f50 ??_GTUIControllerInputListener@_UI@@UAEPAXI@Z
 void _UI::TUIControllerUntrigger::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107f0130
 {
 	TUIController::Trigger(pCaller);
 	GetScreen()->GetScreenList()->UntriggerController(m_targetController, this);
 }
-
-
-
-
-
-
+// FUNCTION: SHH 0x107f6100 ??_ETUIControllerInputDisable@_UI@@UAEPAXI@Z
 _UI::TUIControllerAdjustForLanguage::TUIControllerAdjustForLanguage(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107f0170
 	: TUIControllerComponent(pParent, pScreen), m_languageOffset(0.0f, 0.0f, 0.0f), m_languageScale(1.0f)
 {
 }
-
+// FUNCTION: SHH 0x107f6260 ??_ETUIControllerInputFocusChanger@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForLanguage::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f01f0
 {
 	TUIControllerComponent::XML_Serialize(f);
@@ -2322,7 +2463,7 @@ void _UI::TUIControllerAdjustForLanguage::XML_Serialize(TXMLPropertyFormatter& f
 	f.XML_Attr("Scale", m_languageScale);
 	f.XML_EnumAttr("Language", reinterpret_cast<int&>(m_eLanguage), UI_LANGUAGES);
 }
-
+// FUNCTION: SHH 0x107f6400 ??_ETUIControllerScreenChanger@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForLanguage::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107f0270
 {
 	TUIControllerComponent::GetOptions(aOptionsList);
@@ -2331,36 +2472,31 @@ void _UI::TUIControllerAdjustForLanguage::GetOptions(TOptionsList& aOptionsList)
 	aOptionsList.Opt_AddFloat("Scale", m_languageScale, -1.0e38f, 1.0e38f, "%0.2f", 0);
 	aOptionsList.Opt_AddIntDropList("Language", reinterpret_cast<int&>(m_eLanguage), UI_LANGUAGES, 0);
 }
-
+// FUNCTION: SHH 0x107f65a0 ??_ETUIControllerSound@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForLanguage::Init() // FUNCTION: SHH 0x107f0410
 {
 	TUIController::Init();
 	if (GetScreen()->GetScreenList()->GetManager()->GetUILanguage() == m_eLanguage)
 		Trigger(this);
-
+// FUNCTION: SHH 0x107f6750 ??_GTUIControllerDialogue@_UI@@UAEPAXI@Z
 }
-
+// FUNCTION: SHH 0x107f6790 ??1TUIControllerDialogue@_UI@@UAE@XZ
 void _UI::TUIControllerAdjustForLanguage::AdjustPosition(TVector& position) // FUNCTION: SHH 0x107f0470
 {
 	position += m_languageOffset;
 }
-
+// FUNCTION: SHH 0x107f6950 ??1TUIControllerScreenItemModifier@_UI@@UAE@XZ
 void _UI::TUIControllerAdjustForLanguage::AdjustScale(float& xScale, float& yScale) // FUNCTION: SHH 0x107f0490
 {
 	xScale *= m_languageScale;
 	yScale *= m_languageScale;
 }
-
-
-
-
-
-
+// FUNCTION: SHH 0x107f69b0 ??_GTUIControllerTextSwitcher@_UI@@UAEPAXI@Z
 _UI::TUIControllerAdjustForAspectRatio::TUIControllerAdjustForAspectRatio(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107f04e0
 	: TUIControllerComponent(pParent, pScreen), m_aspectRatioOffset(0.0f, 0.0f, 0.0f), m_aspectRatioScale(1.0f)
 {
 }
-
+// FUNCTION: SHH 0x107f6b70 ??_ETUIControllerTextColorSwitcher@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForAspectRatio::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f0560
 {
 	TUIControllerComponent::XML_Serialize(f);
@@ -2368,7 +2504,7 @@ void _UI::TUIControllerAdjustForAspectRatio::XML_Serialize(TXMLPropertyFormatter
 	f.XML_Attr("YOffset", m_aspectRatioOffset.y);
 	f.XML_Attr("Scale", m_aspectRatioScale);
 }
-
+// FUNCTION: SHH 0x107f6d30 ??_GTUIControllerTextFontSwitcher@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForAspectRatio::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107f05c0
 {
 	TUIControllerComponent::GetOptions(aOptionsList);
@@ -2376,36 +2512,31 @@ void _UI::TUIControllerAdjustForAspectRatio::GetOptions(TOptionsList& aOptionsLi
 	aOptionsList.Opt_AddFloat("YOffset", m_aspectRatioOffset.y, -1.0e38f, 1.0e38f, "%0.2f", 0);
 	aOptionsList.Opt_AddFloat("Scale", m_aspectRatioScale, -1.0e38f, 1.0e38f, "%0.2f", 0);
 }
-
+// FUNCTION: SHH 0x107f6ef0 ??_GTUIControllerStartingLineChanger@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForAspectRatio::Init() // FUNCTION: SHH 0x107f0730
 {
 	TUIController::Init();
 	if (GetScreen()->GetScreenList()->GetManager()->GetUIAspectRatio() == m_eAspectRatio)
 		Trigger(this);
-
+// FUNCTION: SHH 0x107f7090 ??_GTUIControllerForegroundScreenTrigger@_UI@@UAEPAXI@Z
 }
-
+// FUNCTION: SHH 0x107f71f0 ??_ETUIControllerBackgroundScreenTrigger@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForAspectRatio::AdjustPosition(TVector& position) // FUNCTION: SHH 0x107f0790
 {
 	position += m_aspectRatioOffset;
 }
-
+// FUNCTION: SHH 0x107f7350 ??_GTUIControllerTextureSwitcher@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForAspectRatio::AdjustScale(float& xScale, float& yScale) // FUNCTION: SHH 0x107f07b0
 {
 	xScale *= m_aspectRatioScale;
 	yScale *= m_aspectRatioScale;
 }
-
-
-
-
-
-
+// FUNCTION: SHH 0x107f74b0 ??_ETUIControllerMeshSwitcher@_UI@@UAEPAXI@Z
 _UI::TUIControllerAdjustForPlatform::TUIControllerAdjustForPlatform(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107f0800
 	: TUIControllerComponent(pParent, pScreen), m_platformOffset(0.0f, 0.0f, 0.0f), m_platformScale(1.0f)
 {
 }
-
+// FUNCTION: SHH 0x107f7670 ??_ETUIControllerTextureColorSwitcher@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForPlatform::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f0880
 {
 	TUIControllerComponent::XML_Serialize(f);
@@ -2413,7 +2544,7 @@ void _UI::TUIControllerAdjustForPlatform::XML_Serialize(TXMLPropertyFormatter& f
 	f.XML_Attr("YOffset", m_platformOffset.y);
 	f.XML_Attr("Scale", m_platformScale);
 }
-
+// FUNCTION: SHH 0x107f7810 ??_ETUIControllerGameFreezeTrigger@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForPlatform::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107f08e0
 {
 	TUIControllerComponent::GetOptions(aOptionsList);
@@ -2421,76 +2552,69 @@ void _UI::TUIControllerAdjustForPlatform::GetOptions(TOptionsList& aOptionsList)
 	aOptionsList.Opt_AddFloat("YOffset", m_platformOffset.y, -1.0e38f, 1.0e38f, "%0.2f", 0);
 	aOptionsList.Opt_AddFloat("Scale", m_platformScale, -1.0e38f, 1.0e38f, "%0.2f", 0);
 }
-
+// FUNCTION: SHH 0x107f7970 ??_ETUIControllerGameOverrideFreezeTrigger@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForPlatform::Init() // FUNCTION: SHH 0x107f0a50
 {
 	TUIController::Init();
 	if (static_cast<int>(GetScreen()->GetScreenList()->GetManager()->GetUIAspectRatio()) == m_ePlatform)
 		Trigger(this);
-
+// FUNCTION: SHH 0x107f7ad0 ??_ETUIControllerGameResumeFreezeTrigger@_UI@@UAEPAXI@Z
 }
-bool TUIControllerStreamGroup::m_sbCallbackInitRegistered = false;
+// FUNCTION: SHH 0x107f7c30 ??_GTUIControllerMapLaunchTrigger@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForPlatform::AdjustPosition(TVector& position) // FUNCTION: SHH 0x107f0ab0
 {
 	position += m_platformOffset;
 }
-
+// FUNCTION: SHH 0x107f7df0 ??_GTUIControllerAnimatedTexture@_UI@@UAEPAXI@Z
 void _UI::TUIControllerAdjustForPlatform::AdjustScale(float& xScale, float& yScale) // FUNCTION: SHH 0x107f0ad0
 {
 	xScale *= m_platformScale;
 	yScale *= m_platformScale;
 }
-
-TUIControllerStreamGroup* TUIControllerStreamGroup::m_spCurrentGroup = 0;
-
-
-
-
-
-
+// FUNCTION: SHH 0x107f7fa0 ??_GTUIControllerMovie@_UI@@UAEPAXI@Z
 _UI::TUIControllerStreamGroup::TUIControllerStreamGroup(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107f0b20
 	: TUIController(pParent, pScreen), m_streamGroupIndex(-1)
 {
 }
-
+// FUNCTION: SHH 0x107f8100 ??_GTUIControllerVisualEffectTrigger@_UI@@UAEPAXI@Z
 _UI::TUIControllerStreamGroup::~TUIControllerStreamGroup() // FUNCTION: SHH 0x107f0ba0
 {
 	if (m_spCurrentGroup == this)
 		m_spCurrentGroup = 0;
-
-
+// FUNCTION: SHH 0x107f82b0 ??_GTUIControllerTriggerRandom@_UI@@UAEPAXI@Z
+// FUNCTION: SHH 0x107f8450 ??_ETUIControllerUntrigger@_UI@@UAEPAXI@Z
 }
-
+// FUNCTION: SHH 0x107f85f0 ??_GTUIControllerAdjustForLanguage@_UI@@UAEPAXI@Z
 void _UI::TUIControllerStreamGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f0c20
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("TriggerWhenLoaded", m_triggerWhenLoaded);
 }
-
+// FUNCTION: SHH 0x107f8790 ??_ETUIControllerAdjustForAspectRatio@_UI@@UAEPAXI@Z
 void _UI::TUIControllerStreamGroup::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107f0c60
 {
 	TUIController::GetOptions(aOptionsList);
 	aOptionsList.Opt_AddIDString("TriggerWhenLoaded", m_triggerWhenLoaded, 0);
 }
-
+// FUNCTION: SHH 0x107f8930 ??_ETUIControllerAdjustForPlatform@_UI@@UAEPAXI@Z
 void _UI::TUIControllerStreamGroup::PreCache() // FUNCTION: SHH 0x107f0cb0
 {
 	TUIController::PreCache();
 	RegisterStreamGroup();
 }
-
+// FUNCTION: SHH 0x107f8ad0 ??_ETUIControllerStreamGroup@_UI@@UAEPAXI@Z
 void _UI::TUIControllerStreamGroup::Init() // FUNCTION: SHH 0x107f0cd0
 {
 	TUIController::Init();
 	RegisterStreamGroup();
 	RegisterCallback();
 }
-
+// FUNCTION: SHH 0x107f8c80 ??_GTUICursorController@_UI@@UAEPAXI@Z
 void _UI::TUIControllerStreamGroup::AddStreamingScreenItem(_UI::TUIStreamingScreenItem* pItem) // FUNCTION: SHH 0x107f0d00
 {
 	m_dStreamingScreenItemList.Add(pItem);
 }
-
+// FUNCTION: SHH 0x107f8de0 ??_ETUICursorHoverController@_UI@@UAEPAXI@Z
 void _UI::TUIControllerStreamGroup::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x107f0d20
 {
 	if (m_spCurrentGroup != this && m_spCurrentGroup)
@@ -2503,24 +2627,22 @@ void _UI::TUIControllerStreamGroup::Trigger(_UI::TUIElement* pCaller) // FUNCTIO
 			OnStreamGroupLoaded();
 	}
 	m_spCurrentGroup = this;
-
-
-
-
-
+// FUNCTION: SHH 0x107f8f80 ??0?$TArray@PAUTUIInputTrigger@_UI@@@@QAE@XZ
+// FUNCTION: SHH 0x107f9000 ??1?$TArray@PAUTUIInputTrigger@_UI@@@@UAE@XZ
+// FUNCTION: SHH 0x107f90f0 ?OnHeapSwitch@?$TArray@PAUTUIInputTrigger@_UI@@@@UAEXXZ
+// FUNCTION: SHH 0x107f9130 ?OnHeapReset@?$TArray@PAUTUIInputTrigger@_UI@@@@UAEXXZ
+// FUNCTION: SHH 0x107f91f0 ??0?$TArray@PAUTUIStreamingScreenItem@_UI@@@@QAE@XZ
 }
-
+// FUNCTION: SHH 0x107f9270 ??1?$TArray@PAUTUIStreamingScreenItem@_UI@@@@UAE@XZ
 void _UI::TUIControllerStreamGroup::FreeLevelData() // FUNCTION: SHH 0x107f0db0
 {
-
-
+// FUNCTION: SHH 0x107f9360 ?OnHeapSwitch@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@UAEXXZ
+// FUNCTION: SHH 0x107f93a0 ?OnHeapReset@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@UAEXXZ
 	if (m_spCurrentGroup == this && m_spCurrentGroup)
-
+// FUNCTION: SHH 0x107f9460 ?Add@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@QAEHABQAUTUIStreamingScreenItem@_UI@@@Z
 		m_spCurrentGroup->Untrigger();
 }
-
-
-
+// FUNCTION: SHH 0x107f95c0 ??$rtti_cast@UTUITextScreenItem@_UI@@@@YAPAUTUITextScreenItem@_UI@@PAUTRTTI@@@Z
 void _UI::TUIControllerStreamGroup::Untrigger() // FUNCTION: SHH 0x107f0df0
 {
 	if (m_spCurrentGroup == this)
@@ -2531,14 +2653,14 @@ void _UI::TUIControllerStreamGroup::Untrigger() // FUNCTION: SHH 0x107f0df0
 			m_dStreamingScreenItemList[i]->OnStreamGroupUnloaded();
 		}
 	}
-
+// FUNCTION: SHH 0x107f9630 ??$rtti_cast@UTUIHeavyTextureScreenItem@_UI@@@@YAPAUTUIHeavyTextureScreenItem@_UI@@PAUTRTTI@@@Z
 }
-
+// FUNCTION: SHH 0x107f96a0 ??$ClearAndDelete@U?$TArray@PAUTUIInputTrigger@_UI@@@@@@YAXAAU?$TArray@PAUTUIInputTrigger@_UI@@@@@Z
 bool _UI::TUIControllerStreamGroup::IsRegistered() const // FUNCTION: SHH 0x107f0e60
 {
 	return m_streamGroupIndex != -1;
 }
-
+// FUNCTION: SHH 0x107f98c0 ??$rtti_cast@UTUIWordWrappedTextScreenItem@_UI@@@@YAPAUTUIWordWrappedTextScreenItem@_UI@@PAUTRTTI@@@Z
 void _UI::TUIControllerStreamGroup::RegisterStreamGroup() // FUNCTION: SHH 0x107f0e80
 {
 	if (IsRegistered())
@@ -2547,9 +2669,9 @@ void _UI::TUIControllerStreamGroup::RegisterStreamGroup() // FUNCTION: SHH 0x107
 	if (IStandard->base.pIF->pStreamMgr)
 		m_streamGroupIndex = IStandard->base.pIF->pStreamMgr->RegisterStreamGroup(
 			GetName(), GetScreen()->GetScreenList()->GetManager()->GetUIStreamingBucketName(), 4);
-
+// FUNCTION: SHH 0x107f9930 ??$rtti_cast@UTUITextureScreenItem@_UI@@@@YAPAUTUITextureScreenItem@_UI@@PAUTRTTI@@@Z
 }
-
+// FUNCTION: SHH 0x107f99a0 ??$rtti_cast@UTUIMeshScreenItem@_UI@@@@YAPAUTUIMeshScreenItem@_UI@@PAUTRTTI@@@Z
 void _UI::TUIControllerStreamGroup::RegisterCallback() // FUNCTION: SHH 0x107f0f90
 {
 	if (m_sbCallbackInitRegistered)
@@ -2557,10 +2679,9 @@ void _UI::TUIControllerStreamGroup::RegisterCallback() // FUNCTION: SHH 0x107f0f
 	m_sbCallbackInitRegistered = true;
 	if (IStandard->base.pIF->pStreamMgr)
 		IStandard->base.pIF->pStreamMgr->RegisterStreamingCallback(StreamGroupCallback, 0);
-
+// FUNCTION: SHH 0x107f9a10 ??_E?$TArray@PAUTUIInputTrigger@_UI@@@@UAEPAXI@Z
 }
-
-
+// FUNCTION: SHH 0x107f9a50 ??_G?$TArray@PAUTUIStreamingScreenItem@_UI@@@@UAEPAXI@Z
 void _UI::TUIControllerStreamGroup::OnStreamGroupLoaded() // FUNCTION: SHH 0x107f0fe0
 {
 	for (int i = 0; i < m_dStreamingScreenItemList.Length(); ++i)
@@ -2570,7 +2691,7 @@ void _UI::TUIControllerStreamGroup::OnStreamGroupLoaded() // FUNCTION: SHH 0x107
 	
 	GetScreen()->GetScreenList()->TriggerController(m_triggerWhenLoaded, this);
 }
-
+// FUNCTION: SHH 0x107f9a90 ?Clear@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEXXZ
 void _UI::TUIControllerStreamGroup::StreamGroupCallback(int groupIndex, void* pData) // FUNCTION: SHH 0x107f1060
 {
 	if (!m_spCurrentGroup)
@@ -2580,52 +2701,51 @@ void _UI::TUIControllerStreamGroup::StreamGroupCallback(int groupIndex, void* pD
 	if (m_spCurrentGroup->GetStreamGroupIndex() == groupIndex)
 		m_spCurrentGroup->OnStreamGroupLoaded();
 	Mem_PopCategory("Stream_UICallback");
-
-
+// FUNCTION: SHH 0x107f9b10 ?At@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEAAPAUTUIInputTrigger@_UI@@H@Z
+// FUNCTION: SHH 0x107f9c00 ?At@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@QAEAAPAUTUIStreamingScreenItem@_UI@@H@Z
 }
-
+// FUNCTION: SHH 0x107f9cf0 ?Expand@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@AAEXH@Z
 TUICursorController::TUICursorController(TUIController* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x107f10b0
 	: TUIControllerScreenItemModifier(pParent, pScreen)
 {
 	m_yOffset = 0.0f;
 	m_xOffset = 0.0f;
 }
-
+// FUNCTION: SHH 0x107f9d90 ?MoveToNewBuffer@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@AAEXXZ
 TUICursorController::~TUICursorController() // FUNCTION: SHH 0x107f1100
 {
 }
-
-TUICursorHoverController::TUICursorHoverController(TUIController* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x107f1450
-	: TUIControllerScreenItemModifier(pParent, pScreen), m_pScreenItem(0), m_bHovering(false), m_overrideWidth(0.0f), m_overrideHeight(0.0f)
-{
-}
-
-TUICursorHoverController::~TUICursorHoverController() // FUNCTION: SHH 0x107f1500
-{
-}
-
+// FUNCTION: SHH 0x107fa380 ?Add@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEHABQAUTUIInputTrigger@_UI@@@Z
 void TUICursorController::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f1160
 {
 	TUIControllerScreenItemModifier::XML_Serialize(f);
 	f.XML_Attr("XOffset", m_xOffset);
 	f.XML_Attr("YOffset", m_yOffset);
 }
-
-void TUICursorHoverController::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f1580
+// FUNCTION: SHH 0x107fa4e0 ?SetAllocLength@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@QAEXH@Z
+void TUICursorController::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107f11b0
 {
-	TUIControllerScreenItemModifier::XML_Serialize(f);
-	f.XML_Attr("EnterTrigger", m_enterTrigger);
-	f.XML_Attr("ExitTrigger", m_exitTrigger);
-	f.XML_Attr("OverrideWidth", m_overrideWidth);
-	f.XML_Attr("OverrideHeight", m_overrideHeight);
+	TUIControllerScreenItemModifier::GetOptions(aOptionsList);
+	aOptionsList.Opt_AddFloat("XOffset", m_xOffset, -1.0e38f, 1.0e38f, "%0.2f", 0);
+	aOptionsList.Opt_AddFloat("YOffset", m_yOffset, -1.0e38f, 1.0e38f, "%0.2f", 0);
 }
-
+// FUNCTION: SHH 0x107fa690 ?Allocate@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@CAPAPAUTUIStreamingScreenItem@_UI@@H@Z
+void TUICursorController::Trigger(TUIElement* pCaller) // FUNCTION: SHH 0x107f12c0
+{
+	TUIController::Trigger(pCaller);
+	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) ||
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
+	{
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->EnableCursor(true);
+	}
+}
+// FUNCTION: SHH 0x107fa6e0 ?Expand@?$TArray@PAUTUIInputTrigger@_UI@@@@AAEXH@Z
 void TUICursorController::Untrigger() // FUNCTION: SHH 0x107f1320
 {
 	TUIController::Untrigger();
 	static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->EnableCursor(false);
 }
-
+// FUNCTION: SHH 0x107fa780 ?MoveToNewBuffer@?$TArray@PAUTUIInputTrigger@_UI@@@@AAEXXZ
 void TUICursorController::Tick(float elapsed) // FUNCTION: SHH 0x107f1350
 {
 	TVector position(0.0f, 0.0f, 0.0f);
@@ -2639,22 +2759,49 @@ void TUICursorController::Tick(float elapsed) // FUNCTION: SHH 0x107f1350
 	if (pItem)
 		pItem->SetBasePosition(position);
 }
-
+// FUNCTION: SHH 0x107fa830 ?Erase@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@QAEXPAPAUTUIStreamingScreenItem@_UI@@0@Z
+TUICursorHoverController::TUICursorHoverController(TUIController* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x107f1450
+	: TUIControllerScreenItemModifier(pParent, pScreen), m_pScreenItem(0), m_bHovering(false), m_overrideWidth(0.0f), m_overrideHeight(0.0f)
+{
+}
+// FUNCTION: SHH 0x107fa910 ?SetAllocLength@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEXH@Z
+TUICursorHoverController::~TUICursorHoverController() // FUNCTION: SHH 0x107f1500
+{
+}
+// FUNCTION: SHH 0x107faac0 ?Allocate@?$TArray@PAUTUIInputTrigger@_UI@@@@CAPAPAUTUIInputTrigger@_UI@@H@Z
+void TUICursorHoverController::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107f1580
+{
+	TUIControllerScreenItemModifier::XML_Serialize(f);
+	f.XML_Attr("EnterTrigger", m_enterTrigger);
+	f.XML_Attr("ExitTrigger", m_exitTrigger);
+	f.XML_Attr("OverrideWidth", m_overrideWidth);
+	f.XML_Attr("OverrideHeight", m_overrideHeight);
+}
+// FUNCTION: SHH 0x107fab10 ?Erase@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEXPAPAUTUIInputTrigger@_UI@@0@Z
+void TUICursorHoverController::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107f15f0
+{
+	TUIControllerScreenItemModifier::GetOptions(aOptionsList);
+	aOptionsList.Opt_AddIDString("EnterTrigger", m_enterTrigger, 0);
+	aOptionsList.Opt_AddIDString("ExitTrigger", m_exitTrigger, 0);
+	aOptionsList.Opt_AddFloat("OverrideWidth", m_overrideWidth, -1.0e38f, 1.0e38f, "%0.2f", 0);
+	aOptionsList.Opt_AddFloat("OverrideHeight", m_overrideHeight, -1.0e38f, 1.0e38f, "%0.2f", 0);
+}
+// FUNCTION: SHH 0x107f8e20 ??C?$TResource@UTRndMovieFile@@@@QAEPAUTRndMovieFile@@XZ
 void TUICursorHoverController::Trigger(TUIElement* pCaller) // FUNCTION: SHH 0x107f1750
 {
 	TUIController::Trigger(pCaller);
 }
-
+// FUNCTION: SHH 0x107f9760 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyFormatter@@QAEXABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z
 void TUICursorHoverController::Untrigger() // FUNCTION: SHH 0x107f1770
 {
 	TUIController::Untrigger();
 }
-
+// FUNCTION: SHH 0x107f9e40 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 void TUICursorHoverController::InitInLevel() // FUNCTION: SHH 0x107f1790
 {
 	m_pScreenItem = GetTargetScreenItem();
 }
-
+// FUNCTION: SHH 0x107f9f30 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 void TUICursorHoverController::Tick(float elapsed) // FUNCTION: SHH 0x107f17b0
 {
 	TUIScreenItem* pItem = m_pScreenItem;
@@ -2691,152 +2838,6 @@ void TUICursorHoverController::Tick(float elapsed) // FUNCTION: SHH 0x107f17b0
 		m_bHovering = false;
 	}
 }
-
-void TUICursorController::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107f11b0
-{
-	TUIControllerScreenItemModifier::GetOptions(aOptionsList);
-	aOptionsList.Opt_AddFloat("XOffset", m_xOffset, -1.0e38f, 1.0e38f, "%0.2f", 0);
-	aOptionsList.Opt_AddFloat("YOffset", m_yOffset, -1.0e38f, 1.0e38f, "%0.2f", 0);
-}
-
-void TUICursorController::Trigger(TUIElement* pCaller) // FUNCTION: SHH 0x107f12c0
-{
-	TUIController::Trigger(pCaller);
-	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) ||
-		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
-	{
-		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->EnableCursor(true);
-	}
-}
-
-void TUICursorHoverController::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107f15f0
-{
-	TUIControllerScreenItemModifier::GetOptions(aOptionsList);
-	aOptionsList.Opt_AddIDString("EnterTrigger", m_enterTrigger, 0);
-	aOptionsList.Opt_AddIDString("ExitTrigger", m_exitTrigger, 0);
-	aOptionsList.Opt_AddFloat("OverrideWidth", m_overrideWidth, -1.0e38f, 1.0e38f, "%0.2f", 0);
-	aOptionsList.Opt_AddFloat("OverrideHeight", m_overrideHeight, -1.0e38f, 1.0e38f, "%0.2f", 0);
-}
-// FUNCTION: SHH 0x107f3d20 ??_GTUIController@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f3e80 ??_GTUIControllerScriptTrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f4030 ??_ETUIControllerConditionalTrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f4070 ??1TUIControllerConditionalTrigger@_UI@@UAE@XZ
-// FUNCTION: SHH 0x107f4210 ??_GTUIControllerScreenItemModifier@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f4460 ??_ETUIControllerComponent@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f4620 ??1TUIControllerComponent@_UI@@UAE@XZ
-// FUNCTION: SHH 0x107f4680 ??_GTUIControllerTimer@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f4850 ??_GTUIControllerRandomTimer@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f4a00 ??_ETUIControllerInterpolationTimer@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f4be0 ??_GTUIControllerAlphaTimer@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f4dc0 ??_GTUIControllerMovementTimer@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f4fa0 ??_ETUIControllerScaleTimer@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f5180 ??_GTUIControllerRotationTimer@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f5360 ??_ETUIControllerLerpTimer@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f5540 ??_ETUIControllerColorTimer@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f5700 ??_GTUIControllerOnOffSwitch@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f58a0 ??_ETUIControllerAlphaChanger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f5a40 ??_GTUIControllerScaleChanger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f5be0 ??_GTUIControllerPositionChanger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f5d80 ??_ETUIInputTrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f5f50 ??_GTUIControllerInputListener@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f6100 ??_ETUIControllerInputDisable@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f6260 ??_ETUIControllerInputFocusChanger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f6400 ??_ETUIControllerScreenChanger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f65a0 ??_ETUIControllerSound@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f6750 ??_GTUIControllerDialogue@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f6790 ??1TUIControllerDialogue@_UI@@UAE@XZ
-// FUNCTION: SHH 0x107f6950 ??1TUIControllerScreenItemModifier@_UI@@UAE@XZ
-// FUNCTION: SHH 0x107f69b0 ??_GTUIControllerTextSwitcher@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f6b70 ??_ETUIControllerTextColorSwitcher@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f6d30 ??_GTUIControllerTextFontSwitcher@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f6ef0 ??_GTUIControllerStartingLineChanger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f7090 ??_GTUIControllerForegroundScreenTrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f71f0 ??_ETUIControllerBackgroundScreenTrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f7350 ??_GTUIControllerTextureSwitcher@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f74b0 ??_ETUIControllerMeshSwitcher@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f7670 ??_ETUIControllerTextureColorSwitcher@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f7810 ??_ETUIControllerGameFreezeTrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f7970 ??_ETUIControllerGameOverrideFreezeTrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f7ad0 ??_ETUIControllerGameResumeFreezeTrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f7c30 ??_GTUIControllerMapLaunchTrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f7df0 ??_GTUIControllerAnimatedTexture@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f7fa0 ??_GTUIControllerMovie@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f8100 ??_GTUIControllerVisualEffectTrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f82b0 ??_GTUIControllerTriggerRandom@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f8450 ??_ETUIControllerUntrigger@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f85f0 ??_GTUIControllerAdjustForLanguage@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f8790 ??_ETUIControllerAdjustForAspectRatio@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f8930 ??_ETUIControllerAdjustForPlatform@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f8ad0 ??_ETUIControllerStreamGroup@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f8c80 ??_GTUICursorController@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f8de0 ??_ETUICursorHoverController@_UI@@UAEPAXI@Z
-
-// FUNCTION: SHH 0x107f8f80 ??0?$TArray@PAUTUIInputTrigger@_UI@@@@QAE@XZ
-
-// FUNCTION: SHH 0x107f9000 ??1?$TArray@PAUTUIInputTrigger@_UI@@@@UAE@XZ
-
-// FUNCTION: SHH 0x107f90f0 ?OnHeapSwitch@?$TArray@PAUTUIInputTrigger@_UI@@@@UAEXXZ
-
-// FUNCTION: SHH 0x107f9130 ?OnHeapReset@?$TArray@PAUTUIInputTrigger@_UI@@@@UAEXXZ
-
-// FUNCTION: SHH 0x107f91f0 ??0?$TArray@PAUTUIStreamingScreenItem@_UI@@@@QAE@XZ
-
-// FUNCTION: SHH 0x107f9270 ??1?$TArray@PAUTUIStreamingScreenItem@_UI@@@@UAE@XZ
-
-// FUNCTION: SHH 0x107f9360 ?OnHeapSwitch@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@UAEXXZ
-
-// FUNCTION: SHH 0x107f93a0 ?OnHeapReset@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@UAEXXZ
-
-// FUNCTION: SHH 0x107f9460 ?Add@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@QAEHABQAUTUIStreamingScreenItem@_UI@@@Z
-
-// FUNCTION: SHH 0x107f95c0 ??$rtti_cast@UTUITextScreenItem@_UI@@@@YAPAUTUITextScreenItem@_UI@@PAUTRTTI@@@Z
-
-// FUNCTION: SHH 0x107f9630 ??$rtti_cast@UTUIHeavyTextureScreenItem@_UI@@@@YAPAUTUIHeavyTextureScreenItem@_UI@@PAUTRTTI@@@Z
-
-// FUNCTION: SHH 0x107f96a0 ??$ClearAndDelete@U?$TArray@PAUTUIInputTrigger@_UI@@@@@@YAXAAU?$TArray@PAUTUIInputTrigger@_UI@@@@@Z
-
-// FUNCTION: SHH 0x107f98c0 ??$rtti_cast@UTUIWordWrappedTextScreenItem@_UI@@@@YAPAUTUIWordWrappedTextScreenItem@_UI@@PAUTRTTI@@@Z
-
-// FUNCTION: SHH 0x107f9930 ??$rtti_cast@UTUITextureScreenItem@_UI@@@@YAPAUTUITextureScreenItem@_UI@@PAUTRTTI@@@Z
-
-// FUNCTION: SHH 0x107f99a0 ??$rtti_cast@UTUIMeshScreenItem@_UI@@@@YAPAUTUIMeshScreenItem@_UI@@PAUTRTTI@@@Z
-
-// FUNCTION: SHH 0x107f9a10 ??_E?$TArray@PAUTUIInputTrigger@_UI@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f9a50 ??_G?$TArray@PAUTUIStreamingScreenItem@_UI@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x107f9a90 ?Clear@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEXXZ
-
-// FUNCTION: SHH 0x107f9b10 ?At@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEAAPAUTUIInputTrigger@_UI@@H@Z
-
-// FUNCTION: SHH 0x107f9c00 ?At@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@QAEAAPAUTUIStreamingScreenItem@_UI@@H@Z
-
-// FUNCTION: SHH 0x107f9cf0 ?Expand@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@AAEXH@Z
-
-// FUNCTION: SHH 0x107f9d90 ?MoveToNewBuffer@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@AAEXXZ
-
-// FUNCTION: SHH 0x107fa380 ?Add@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEHABQAUTUIInputTrigger@_UI@@@Z
-
-// FUNCTION: SHH 0x107fa4e0 ?SetAllocLength@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@QAEXH@Z
-
-// FUNCTION: SHH 0x107fa690 ?Allocate@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@CAPAPAUTUIStreamingScreenItem@_UI@@H@Z
-
-// FUNCTION: SHH 0x107fa6e0 ?Expand@?$TArray@PAUTUIInputTrigger@_UI@@@@AAEXH@Z
-
-// FUNCTION: SHH 0x107fa780 ?MoveToNewBuffer@?$TArray@PAUTUIInputTrigger@_UI@@@@AAEXXZ
-
-// FUNCTION: SHH 0x107fa830 ?Erase@?$TArray@PAUTUIStreamingScreenItem@_UI@@@@QAEXPAPAUTUIStreamingScreenItem@_UI@@0@Z
-
-// FUNCTION: SHH 0x107fa910 ?SetAllocLength@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEXH@Z
-
-// FUNCTION: SHH 0x107faac0 ?Allocate@?$TArray@PAUTUIInputTrigger@_UI@@@@CAPAPAUTUIInputTrigger@_UI@@H@Z
-
-// FUNCTION: SHH 0x107fab10 ?Erase@?$TArray@PAUTUIInputTrigger@_UI@@@@QAEXPAPAUTUIInputTrigger@_UI@@0@Z
-
-
-// FUNCTION: SHH 0x107f8e20 ??C?$TResource@UTRndMovieFile@@@@QAEPAUTRndMovieFile@@XZ
-// FUNCTION: SHH 0x107f9760 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyFormatter@@QAEXABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z
-// FUNCTION: SHH 0x107f9e40 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
-// FUNCTION: SHH 0x107f9f30 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z // Template body or instantiation still needed.
 // FUNCTION: SHH 0x107fa050 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z
-// FUNCTION: SHH 0x107fa250 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z
-
 // FUNCTION: SHH 0x107f1940 static ValidateName // XML-name validation helper from TXMLPropertyFormatter.h.
+// FUNCTION: SHH 0x107fa250 ??$XML_ElementInstanceList@UTUIInputTrigger@_UI@@UTUIInputTriggerSerializer@2@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTUIInputTriggerSerializer@_UI@@AAU?$TArray@PAUTUIInputTrigger@_UI@@@@H@Z

@@ -23,10 +23,10 @@ static TRndPShader* gs_pPerturbWaterPixelShader = 0;
 #include "StdContainerManager.h"
 static TRndCamera gs_Cam(RND_CAMERA_2D);
 
-
-
-
-
+void TRndTextureProcedure_DynamicWater::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x110798e0
+{
+	TRndTextureProcedure::XML_Serialize(formatter);
+}
 
 
 
@@ -83,10 +83,10 @@ TRndTextureProcedure* TRndTextureProcedure_DynamicWater::CreateInstance() const 
 
 
 
-void TRndTextureProcedure_DynamicWater::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x110798e0
-{
-	TRndTextureProcedure::XML_Serialize(formatter);
-}
+
+
+
+
 
 
 

@@ -28,6 +28,707 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TRndClothMesh::Integrate() // FUNCTION: SHH 0x11160ec0
 {
 	for (unsigned int i = 0; i < m_numOfVertices; ++i)
@@ -289,6 +990,7 @@ void TRndClothMesh::Integrate() // FUNCTION: SHH 0x11160ec0
 
 }
 
+static void PushPointOutOfSphere(TRndClothMeshVector* pPos, const TRndClothMeshVector& normal, const TVector& center, float radius, const TVector& gravity, bool bCapsuleExitingCorrection);
 
 
 
@@ -318,6 +1020,31 @@ void TRndClothMesh::Integrate() // FUNCTION: SHH 0x11160ec0
 
 
 
+static void PushPointOutOfSphere(TRndClothMeshVector* pPos, const TRndClothMeshVector& normal, const TVector& center, float radius, const TVector& gravity, bool bCapsuleExitingCorrection) // FUNCTION: SHH 0x11161890 static PushPointOutOfSphere
+{
+	TRndClothMeshVector delta = *pPos - center;
+	float dist = delta.Length();
+	dist = MClamp(dist, 0.0f, 1e38f);
+	float dot = delta ^ normal;
+	float scale = radius / dist;
+	if (bCapsuleExitingCorrection && dot < 0.0)
+	{
+		delta = normal;
+		scale = radius;
+	}
+	scale = MClamp(scale, 0.0f, radius);
+	if (dist < radius)
+	{
+		float w = pPos->GetW();
+		*pPos = center + delta * scale;
+		pPos->SetW(w);
+	}
+	TRndClothMeshVector vNext = *pPos + gravity;
+	delta = vNext - center;
+	float newDist = delta.Length();
+	if (newDist < radius)
+		pPos->SetW(0.0f);
+}
 
 
 
@@ -578,6 +1305,8 @@ void TRndClothMesh::Integrate() // FUNCTION: SHH 0x11160ec0
 
 
 
+static inline void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius);
+static void PushPointOutOfPlane(TRndClothMeshVector* pPos, const TVector& normal, float planeDist);
 
 
 
@@ -608,10 +1337,26 @@ void TRndClothMesh::Integrate() // FUNCTION: SHH 0x11160ec0
 
 
 
+static inline void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius) // FUNCTION: SHH 0x111621d0 static PushTriangleOutOfSphere
+{
+	TRndClothMeshVector normal = *pPos0 - center;
+	float planeDist = normal ^ normal;
+	if (planeDist > 0.0)
+	{
+		float dist = sqrt(planeDist);
+		normal *= 1.0 / dist;
+		planeDist = normal ^ (normal * radius + center);
+		PushPointOutOfPlane(pPos1, normal, planeDist);
+		PushPointOutOfPlane(pPos2, normal, planeDist);
+	}
+}
 
-
-
-
+static void PushPointOutOfPlane(TRndClothMeshVector* pPos, const TVector& normal, float planeDist) // FUNCTION: SHH 0x111622f0 static PushPointOutOfPlane
+{
+	float dist = (*pPos ^ normal) - planeDist;
+	if (dist < 0.0)
+		*pPos -= normal * dist;
+}
 
 
 
@@ -643,35 +1388,6 @@ void TRndClothMesh::ApplySphereConstraints() // FUNCTION: SHH 0x11161360
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TRndClothMesh::ApplyCapsuleConstraintPrivate(const TRndClothMeshCapsule* pConstraint) // FUNCTION: SHH 0x11161370
 {
@@ -946,8 +1662,6 @@ void TRndClothMesh::ApplyCapsuleConstraintPrivate(const TRndClothMeshCapsule* pC
 
 }
 
-
-
 void TRndClothMesh::ApplyCapsuleConstraints() // FUNCTION: SHH 0x11161380
 {
 
@@ -968,29 +1682,6 @@ void TRndClothMesh::ApplyCapsuleConstraints() // FUNCTION: SHH 0x11161380
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-static void PushPointOutOfSphere(TRndClothMeshVector* pPos, const TRndClothMeshVector& normal, const TVector& center, float radius, const TVector& gravity, bool bCapsuleExitingCorrection);
 
 void TRndClothMesh::ApplyTaperedCapsuleConstraintPrivate(const TRndClothMeshTaperedCapsule* pConstraint, bool bCapsuleExitingCorrection) // FUNCTION: SHH 0x11161390
 {
@@ -1020,211 +1711,6 @@ void TRndClothMesh::ApplyTaperedCapsuleConstraintPrivate(const TRndClothMeshTape
 	}
 }
 
-static void PushPointOutOfSphere(TRndClothMeshVector* pPos, const TRndClothMeshVector& normal, const TVector& center, float radius, const TVector& gravity, bool bCapsuleExitingCorrection) // FUNCTION: SHH 0x11161890 static PushPointOutOfSphere
-{
-	TRndClothMeshVector delta = *pPos - center;
-	float dist = delta.Length();
-	dist = MClamp(dist, 0.0f, 1e38f);
-	float dot = delta ^ normal;
-	float scale = radius / dist;
-	if (bCapsuleExitingCorrection && dot < 0.0)
-	{
-		delta = normal;
-		scale = radius;
-	}
-	scale = MClamp(scale, 0.0f, radius);
-	if (dist < radius)
-	{
-		float w = pPos->GetW();
-		*pPos = center + delta * scale;
-		pPos->SetW(w);
-	}
-	TRndClothMeshVector vNext = *pPos + gravity;
-	delta = vNext - center;
-	float newDist = delta.Length();
-	if (newDist < radius)
-		pPos->SetW(0.0f);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TRndClothMesh::ApplyTaperedCapsuleConstraints() // FUNCTION: SHH 0x11161c90
 {
 	for (unsigned int i = 0; i < m_numOfTaperedCapsuleConstraints; ++i)
@@ -1243,70 +1729,6 @@ void TRndClothMesh::ApplyTaperedCapsuleConstraints() // FUNCTION: SHH 0x11161c90
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-static inline void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius);
-static void PushPointOutOfPlane(TRndClothMeshVector* pPos, const TVector& normal, float planeDist);
 
 void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraintPrivate(const TRndClothMeshTaperedCapsule* pConstraint) // FUNCTION: SHH 0x11161ce0 // MATCH-PENDING: R17, inline on the PC-only PushTriangleOutOfSphere restores the Set call but lacks independent declaration evidence.
 {
@@ -1337,65 +1759,6 @@ void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraintPrivate(const TRndCloth
 	}
 }
 
-static inline void PushTriangleOutOfSphere(TRndClothMeshVector* pPos0, TRndClothMeshVector* pPos1, TRndClothMeshVector* pPos2, const TVector& center, float radius) // FUNCTION: SHH 0x111621d0 static PushTriangleOutOfSphere
-{
-	TRndClothMeshVector normal = *pPos0 - center;
-	float planeDist = normal ^ normal;
-	if (planeDist > 0.0)
-	{
-		float dist = sqrt(planeDist);
-		normal *= 1.0 / dist;
-		planeDist = normal ^ (normal * radius + center);
-		PushPointOutOfPlane(pPos1, normal, planeDist);
-		PushPointOutOfPlane(pPos2, normal, planeDist);
-	}
-}
-
-static void PushPointOutOfPlane(TRndClothMeshVector* pPos, const TVector& normal, float planeDist) // FUNCTION: SHH 0x111622f0 static PushPointOutOfPlane
-{
-	float dist = (*pPos ^ normal) - planeDist;
-	if (dist < 0.0)
-		*pPos -= normal * dist;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraints() // FUNCTION: SHH 0x11162350
 {
 	for (unsigned int i = 0; i < m_numOfTriangleTaperedCapsuleConstraints; ++i)
@@ -1414,245 +1777,6 @@ void TRndClothMesh::ApplyTriangleTaperedCapsuleConstraints() // FUNCTION: SHH 0x
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // FUNCTION: SHH 0x111623a0
 {
@@ -1692,33 +1816,6 @@ void TRndClothMesh::ApplyExternalTaperedCapsuleConstraints() // FUNCTION: SHH 0x
 
 
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TRndClothMesh::ApplyEdgeConstraints() // FUNCTION: SHH 0x11162480
 {
@@ -1865,101 +1962,6 @@ void TRndClothMesh::ApplyEdgeConstraints() // FUNCTION: SHH 0x11162480
 
 }
 
-
-
-void TRndClothMesh::ApplyBoundConstraints() // FUNCTION: SHH 0x111628a0
-{
-	for (unsigned int i = 0; i < m_numOfBoundConstraints; ++i)
-	{
-		TRndClothMeshConstraint* pConstraint = &m_pBoundConstraints[i];
-		TRndClothMeshVector* pPos0 = &m_pNewPositions[pConstraint->m_index0];
-		TRndClothMeshVector* pPos1 = &m_pNewPositions[pConstraint->m_index1];
-		TRndClothMeshVector* pNorm0 = &m_pNormals[pConstraint->m_index0];
-		TRndClothMeshVector* pNorm1 = &m_pNormals[pConstraint->m_index1];
-		TRndClothMeshVector* pTang0 = &m_pTangents[pConstraint->m_index0];
-		TRndClothMeshVector* pTang1 = &m_pTangents[pConstraint->m_index1];
-		TRndClothMeshVector* pBita0 = &m_pBitangents[pConstraint->m_index0];
-		TRndClothMeshVector* pBita1 = &m_pBitangents[pConstraint->m_index1];
-
-		TRndClothMeshVector vPos;
-		MVectorLerp(vPos, *pPos0, *pPos1, 0.5f);
-		*pPos0 = vPos;
-		*pPos1 = vPos;
-
-		TRndClothMeshVector vNorm;
-		TRndClothMeshVector vTang;
-		TRndClothMeshVector vBita;
-		MVectorLerp(vNorm, *pNorm0, *pNorm1, 0.5f);
-		MVectorLerp(vTang, *pTang0, *pTang1, 0.5f);
-		MVectorLerp(vBita, *pBita0, *pBita1, 0.5f);
-
-		*pNorm0 = vNorm;
-		*pNorm1 = vNorm;
-		// Original bug: writes bitangent lerp to tangents and tangent lerp to bitangents.
-		*pTang0 = vBita;
-		*pTang1 = vBita;
-		*pBita0 = vTang;
-		*pBita1 = vTang;
-	}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TRndClothMesh::ApplyStiffConstraints() // FUNCTION: SHH 0x11162680
 {
 	for (unsigned int i = 0; i < m_numOfStiffConstraints; ++i)
@@ -2105,9 +2107,146 @@ void TRndClothMesh::ApplyStiffConstraints() // FUNCTION: SHH 0x11162680
 
 }
 
-
-
 static unsigned int PackNormal(const TRndClothMeshVector* pVec);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TRndClothMesh::ApplyBoundConstraints() // FUNCTION: SHH 0x111628a0
+{
+	for (unsigned int i = 0; i < m_numOfBoundConstraints; ++i)
+	{
+		TRndClothMeshConstraint* pConstraint = &m_pBoundConstraints[i];
+		TRndClothMeshVector* pPos0 = &m_pNewPositions[pConstraint->m_index0];
+		TRndClothMeshVector* pPos1 = &m_pNewPositions[pConstraint->m_index1];
+		TRndClothMeshVector* pNorm0 = &m_pNormals[pConstraint->m_index0];
+		TRndClothMeshVector* pNorm1 = &m_pNormals[pConstraint->m_index1];
+		TRndClothMeshVector* pTang0 = &m_pTangents[pConstraint->m_index0];
+		TRndClothMeshVector* pTang1 = &m_pTangents[pConstraint->m_index1];
+		TRndClothMeshVector* pBita0 = &m_pBitangents[pConstraint->m_index0];
+		TRndClothMeshVector* pBita1 = &m_pBitangents[pConstraint->m_index1];
+
+		TRndClothMeshVector vPos;
+		MVectorLerp(vPos, *pPos0, *pPos1, 0.5f);
+		*pPos0 = vPos;
+		*pPos1 = vPos;
+
+		TRndClothMeshVector vNorm;
+		TRndClothMeshVector vTang;
+		TRndClothMeshVector vBita;
+		MVectorLerp(vNorm, *pNorm0, *pNorm1, 0.5f);
+		MVectorLerp(vTang, *pTang0, *pTang1, 0.5f);
+		MVectorLerp(vBita, *pBita0, *pBita1, 0.5f);
+
+		*pNorm0 = vNorm;
+		*pNorm1 = vNorm;
+		// Original bug: writes bitangent lerp to tangents and tangent lerp to bitangents.
+		*pTang0 = vBita;
+		*pTang1 = vBita;
+		*pBita0 = vTang;
+		*pBita1 = vTang;
+	}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
 
 void TRndClothMesh::UpdateRenderData(bool bNormalizeNormals) // FUNCTION: SHH 0x11162c20
 {
@@ -2172,145 +2311,6 @@ void TRndClothMesh::UpdateRenderData(bool bNormalizeNormals) // FUNCTION: SHH 0x
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 static unsigned int PackNormal(const TRndClothMeshVector* pVec) // FUNCTION: SHH 0x111634d0 static PackNormal
 {
 	unsigned char x = static_cast<unsigned char>((pVec->x + 1.0) * 127.5);
@@ -2318,6 +2318,8 @@ static unsigned int PackNormal(const TRndClothMeshVector* pVec) // FUNCTION: SHH
 	unsigned char z = static_cast<unsigned char>((pVec->z + 1.0) * 127.5);
 	return ((z & 0xFF) << 16) | ((y & 0xFF) << 8) | (x & 0xFF);
 }
+
+
 
 void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndVtxFormat* pVtxFormat, void* pVtxBuffer) // FUNCTION: SHH 0x11163560
 {
@@ -2986,4 +2988,3 @@ void TRndClothMesh::RenderToVertexBuffer(unsigned short streamIndex, const TRndV
 
 
 }
-

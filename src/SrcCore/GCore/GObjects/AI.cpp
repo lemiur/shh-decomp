@@ -184,19 +184,19 @@ bool TAI::Initialize(ICharacter* pCharacter) // FUNCTION: SHH 0x105d0c60
 	return true;
 }
 
+unsigned int TAI::GetCollisionFlags(bool bIncludeObjects) const // FUNCTION: SHH 0x105d10c0
+{
+	unsigned int flags = 1 << PHYSICS_CLASS_SCENE;
+	if (m_pCharacter == TGO::GetPlayer())
+		flags |= 1 << PHYSICS_CLASS_PLAYER_ONLY;
+	else
+		flags |= 1 << PHYSICS_CLASS_AI_ONLY;
 
+	if (bIncludeObjects)
+		flags |= 1 << PHYSICS_CLASS_DYNAMIC;
 
-
-
-
-
-
-
-
-
-
-
-
+	return flags;
+}
 
 
 
@@ -544,14 +544,14 @@ bool TAI::OfferDodge(ICharacter* pFromCharacter, const char* key, bool bActivate
 	return false;
 }
 
-
-
-
-
-
-
-
-
+void TAI::ClearDodgeStatus() // FUNCTION: SHH 0x105d1e60
+{
+	m_dodgeCharacterID = 0;
+	m_dDefensePending = -1;
+	m_pEnemySrcSequence = 0;
+	m_pCurrentDodge = 0;
+	m_dEntries.Clear();
+}
 
 
 
@@ -787,10 +787,10 @@ void TAI::AcceptCurrentDodge() // FUNCTION: SHH 0x105d2ef0
 	}
 }
 
-
-
-
-
+void TAI::ModifyAccuracy(float& accuracy) // FUNCTION: SHH 0x105d3240
+{
+	accuracy *= m_pCharacter->GetAI()->GetAttributes()->Get_Accuracy();
+}
 
 
 
@@ -967,14 +967,14 @@ void TAI::ClearControls() // FUNCTION: SHH 0x105d3b60
 		m_pCharacter->m_intendedFacingDir = m_pCharacter->Mtx_GetWorld().rz;
 }
 
-
-
-
-
-
-
-
-
+void TAI::Event_UnGhost() // FUNCTION: SHH 0x105d3c30
+{
+	if (!m_bRegistered && !TAITools::CharacterIsDead(m_pCharacter))
+	{
+		TAIMgr::RegisterAI(this);
+		m_bRegistered = true;
+	}
+}
 
 
 
@@ -1109,33 +1109,33 @@ void TAI::DebugGetInfo(TArray<TString>& dList) // FUNCTION: SHH 0x105d40a0
 	dList.Add("");
 }
 
+bool TAI::IsEnemyDown() const // FUNCTION: SHH 0x105d4870
+{
+	ICharacter* pEnemy = Enemy();
+	if (!pEnemy)
+		return false;
 
+	if (pEnemy->m_health.isDead)
+		return true;
 
+	if (Enemy()->pScriptData->m_grappleManager->IsFollower())
+		return !Enemy()->pScriptData->m_grappleManager->IsPartner(m_pCharacter->GetID());
 
+	if (IsEnemySequenceCat(_sqcat_reaction) && Enemy()->DLG.m_lastHitBy != m_pCharacter->GetID())
+		return true;
 
+	return IsEnemySequenceCat(_sqcat_knockdown, _sqcat_knockedfacedown);
+}
 
+ICharacter* TAI::Enemy() const // FUNCTION: SHH 0x105d49a0
+{
+	return TAITools::FastCharacterCast(GetBrain()->Get_TargetObject());
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+ICharacter* TAI::LastEnemy() const // FUNCTION: SHH 0x105d49d0
+{
+	return TAITools::FastCharacterCast(GetBrain()->Get_PreviousTargetObject());
+}
 
 
 
@@ -1226,23 +1226,23 @@ bool TAI::IsMoveSafe(const TVector& target, bool bCheckGround, float radiusOfChe
 	return true;
 }
 
-bool TAI::IsEnemyDown() const // FUNCTION: SHH 0x105d4870
-{
-	ICharacter* pEnemy = Enemy();
-	if (!pEnemy)
-		return false;
 
-	if (pEnemy->m_health.isDead)
-		return true;
 
-	if (Enemy()->pScriptData->m_grappleManager->IsFollower())
-		return !Enemy()->pScriptData->m_grappleManager->IsPartner(m_pCharacter->GetID());
 
-	if (IsEnemySequenceCat(_sqcat_reaction) && Enemy()->DLG.m_lastHitBy != m_pCharacter->GetID())
-		return true;
 
-	return IsEnemySequenceCat(_sqcat_knockdown, _sqcat_knockedfacedown);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool TAI::IsEnemySequenceCat(const TBitField<96>& seq) const // FUNCTION: SHH 0x105d5070
 {
@@ -1284,61 +1284,61 @@ bool TAI::IsEnemySequenceCat(unsigned int seq, unsigned int seq2, unsigned int s
 	return false;
 }
 
-unsigned int TAI::GetCollisionFlags(bool bIncludeObjects) const // FUNCTION: SHH 0x105d10c0
-{
-	unsigned int flags = 1 << PHYSICS_CLASS_SCENE;
-	if (m_pCharacter == TGO::GetPlayer())
-		flags |= 1 << PHYSICS_CLASS_PLAYER_ONLY;
-	else
-		flags |= 1 << PHYSICS_CLASS_AI_ONLY;
-
-	if (bIncludeObjects)
-		flags |= 1 << PHYSICS_CLASS_DYNAMIC;
-
-	return flags;
-}
-
-void TAI::ClearDodgeStatus() // FUNCTION: SHH 0x105d1e60
-{
-	m_dodgeCharacterID = 0;
-	m_dDefensePending = -1;
-	m_pEnemySrcSequence = 0;
-	m_pCurrentDodge = 0;
-	m_dEntries.Clear();
-}
-
-void TAI::ModifyAccuracy(float& accuracy) // FUNCTION: SHH 0x105d3240
-{
-	accuracy *= m_pCharacter->GetAI()->GetAttributes()->Get_Accuracy();
-}
-
-void TAI::Event_UnGhost() // FUNCTION: SHH 0x105d3c30
-{
-	if (!m_bRegistered && !TAITools::CharacterIsDead(m_pCharacter))
-	{
-		TAIMgr::RegisterAI(this);
-		m_bRegistered = true;
-	}
-}
 
 
 
 
 
-ICharacter* TAI::Enemy() const // FUNCTION: SHH 0x105d49a0
-{
-	return TAITools::FastCharacterCast(GetBrain()->Get_TargetObject());
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 struct TAIStateBase;
 struct TDodgeEntry;
 
 // FUNCTION: SHH 0x105d6590 ??0?$TArray@PAUTAIStateBase@@@@QAE@XZ
-ICharacter* TAI::LastEnemy() const // FUNCTION: SHH 0x105d49d0
-{
-	return TAITools::FastCharacterCast(GetBrain()->Get_PreviousTargetObject());
-}
+
+
+
+
 // FUNCTION: SHH 0x105d6610 ??1?$TArray@PAUTAIStateBase@@@@UAE@XZ
 // FUNCTION: SHH 0x105d6700 ?OnHeapSwitch@?$TArray@PAUTAIStateBase@@@@UAEXXZ
 // FUNCTION: SHH 0x105d6740 ?OnHeapReset@?$TArray@PAUTAIStateBase@@@@UAEXXZ

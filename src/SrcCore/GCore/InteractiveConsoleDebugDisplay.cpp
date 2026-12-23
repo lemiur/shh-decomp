@@ -264,123 +264,123 @@ TI_C_D_D_CommandList::~TI_C_D_D_CommandList() // FUNCTION: SHH 0x10224f60
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TI_C_D_D_CommandList::On(bool bInputUsed) // FUNCTION: SHH 0x10224fd0
+{
+	if (HasInputBeenUsed() || (m_dCommands.Length() == 0 && m_dKeys.Length() == 0) || !m_bEnabled)
+		return false;
+
+	bool bResult = GetInputStreams().Length() > 0;
+	for (int i = GetInputStreams().Length() - 1; i >= 0; --i)
+	{
+		for (int j = m_dCommands.Length() - 1; j >= 0 && GetInputStreams()[i] < INPUT_STREAM_COUNT; --j)
+		{
+			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(GetInputStreams()[i], m_dCommands[j], false, 0))
+			{
+				if (!m_bAndCommands)
+				{
+					SetInputHasBeenUsed(bInputUsed);
+					return true;
+				}
+			}
+			else
+			{
+				bResult = false;
+			}
+		}
+	}
+
+	for (int k = m_dKeys.Length() - 1; k >= 0; --k)
+	{
+		if (IEngine()->Input()->DebugKeyState(m_dKeys[k]) == 1)
+		{
+			if (!m_bAndCommands)
+			{
+				SetInputHasBeenUsed(bInputUsed);
+				return true;
+			}
+		}
+		else
+		{
+			bResult = false;
+		}
+	}
+
+	SetInputHasBeenUsed(bResult);
+	return bResult;
+}
+
+bool TI_C_D_D_CommandList::Held(bool bInputUsed) // FUNCTION: SHH 0x102252e0
+{
+	if (HasInputBeenUsed() || (m_dCommands.Length() == 0 && m_dKeys.Length() == 0) || !m_bEnabled)
+		return false;
+
+	bool bResult = GetInputStreams().Length() > 0;
+	for (int i = GetInputStreams().Length() - 1; i >= 0; --i)
+	{
+		for (int j = m_dCommands.Length() - 1; j >= 0 && GetInputStreams()[i] < INPUT_STREAM_COUNT; --j)
+		{
+			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandOn(GetInputStreams()[i], m_dCommands[j], true, 1))
+			{
+				if (!m_bAndCommands)
+				{
+					SetInputHasBeenUsed(bInputUsed);
+					if (m_commandThrottleTimer <= 0)
+					{
+						m_commandThrottleTimer = m_commandThrottle;
+						return true;
+					}
+					else
+					{
+						--m_commandThrottleTimer;
+					}
+				}
+			}
+			else
+			{
+				bResult = false;
+			}
+		}
+	}
+
+	for (int k = m_dKeys.Length() - 1; k >= 0; --k)
+	{
+		if (IEngine()->Input()->DebugKeyState(m_dKeys[k]) == 2)
+		{
+			if (!m_bAndCommands)
+			{
+				SetInputHasBeenUsed(bInputUsed);
+				if (m_commandThrottleTimer <= 0)
+				{
+					m_commandThrottleTimer = m_commandThrottle;
+					return true;
+				}
+				else
+				{
+					--m_commandThrottleTimer;
+				}
+			}
+		}
+		else
+		{
+			bResult = false;
+		}
+	}
+
+	if (bResult)
+	{
+		SetInputHasBeenUsed(bInputUsed);
+		if (m_commandThrottleTimer <= 0)
+		{
+			m_commandThrottleTimer = m_commandThrottle;
+			return true;
+		}
+		else
+		{
+			--m_commandThrottleTimer;
+		}
+	}
+	return false;
+}
 
 
 
@@ -604,11 +604,11 @@ void TI_C_D_D_Element::Tick() // FUNCTION: SHH 0x10226110
 	}
 }
 
-
-
-
-
-
+void TI_C_D_D_Element::UpdateIndent() // FUNCTION: SHH 0x102262d0
+{
+	if (m_bDrawFocusPrefix)
+		m_indent = MMax(m_indent, m_focusPrefix.Length());
+}
 
 
 
@@ -639,12 +639,12 @@ void TI_C_D_D_Element::SetStandardControllerInput(TI_C_D_D_Element* group) // FU
 
 }
 
-
-
-
-
-
-
+void TI_C_D_D_Element::SetStandardPrefixAndColor(TI_C_D_D_Element* group) // FUNCTION: SHH 0x10226380
+{
+	group->SetFocusPrefix(TString("->"));
+	group->SetCanHaveFocus(true);
+	group->SetColor(TColor(255, 255, 255, 255));
+}
 
 void TI_C_D_D_Element::SetStandard(TI_C_D_D_Element* group, bool bUseController) // FUNCTION: SHH 0x10226410
 {
@@ -1418,17 +1418,17 @@ void TI_C_D_D_FieldUnit::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10228
 	m_valueTick = otr->m_valueTick;
 }
 
+void TI_C_D_D_FieldUnit::ValueTickUp() // FUNCTION: SHH 0x102284d0
+{
+	m_field += m_valueTick;
+	m_field = MClamp(m_field, 0.0f, 1.0f);
+}
 
-
-
-
-
-
-
-
-
-
-
+void TI_C_D_D_FieldUnit::ValueTickDown() // FUNCTION: SHH 0x10228580
+{
+	m_field -= m_valueTick;
+	m_field = MClamp(m_field, 0.0f, 1.0f);
+}
 
 
 
@@ -1922,40 +1922,40 @@ void TI_C_D_D_ElementEdit::Tick() // FUNCTION: SHH 0x1022a700
 
 }
 
+void TI_C_D_D_ElementEdit::DeleteField(const TString& fieldName) // FUNCTION: SHH 0x1022a740
+{
+	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
+	{
+		if (fieldName == m_dUserFields[i]->GetFieldName())
+		{
+			delete m_dUserFields.At(i);
+			m_dUserFields.Remove(i);
+			break;
+		}
+	}
+}
 
+void TI_C_D_D_ElementEdit::DeleteField(TI_C_D_D_Field* field) // FUNCTION: SHH 0x1022a830
+{
+	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
+	{
+		if (field == m_dUserFields[i])
+		{
+			delete m_dUserFields.At(i);
+			m_dUserFields.Remove(i);
+			break;
+		}
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TI_C_D_D_ElementEdit::DeleteAllFields() // FUNCTION: SHH 0x1022a8d0
+{
+	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
+	{
+		delete m_dUserFields.At(i);
+	}
+	m_dUserFields.Clear();
+}
 
 
 void TI_C_D_D_ElementEdit::SetStandard(TI_C_D_D_ElementEdit* group, bool bUseController) // FUNCTION: SHH 0x1022a950
@@ -1967,16 +1967,16 @@ void TI_C_D_D_ElementEdit::SetStandard(TI_C_D_D_ElementEdit* group, bool bUseCon
 
 }
 
-
-
-
-
-
-
-
-
-
-
+void TI_C_D_D_ElementEdit::SetStandardPrefixAndColor(TI_C_D_D_ElementEdit* group) // FUNCTION: SHH 0x1022a990
+{
+	group->SetColor(TColor(255, 255, 255, 255));
+	group->SetEditColor(TColor(255, 255, 0, 0));
+	group->SetEditPrefix(TString("~"));
+	group->SetFocusPrefix(TString("->"));
+	group->SetSpacing(5);
+	group->SetIndent(5);
+	group->SetCursor(TString("_"));
+}
 
 
 void TI_C_D_D_ElementEdit::SetStandardControllerInput(TI_C_D_D_ElementEdit* group) // FUNCTION: SHH 0x1022aad0
@@ -1999,11 +1999,11 @@ void TI_C_D_D_ElementEdit::SetStandardKeyboardInput(TI_C_D_D_ElementEdit* group)
 	group->AddSelectInputCommand(DIK_LSHIFT);
 }
 
-
-
-
-
-
+void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
+{
+	m_indent = MMax(m_focusPrefix.Length(), m_indent);
+	m_indent = MMax(m_editPrefix.Length(), m_indent);
+}
 
 void TI_C_D_D_ElementEdit::EnableEdit(bool enable) // FUNCTION: SHH 0x1022abf0
 {
@@ -2115,96 +2115,96 @@ void TI_C_D_D_ElementGroup::DeleteAllElements() // FUNCTION: SHH 0x1022b400
 	m_filterString.Empty();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TI_C_D_D_ElementGroup::TickCollapsedOrNoElementsInput() // FUNCTION: SHH 0x1022b490
+{
+	if (m_dpElements.Length() == 0 || (m_bCollapsed && m_bCollapsable))
+	{
+		if (m_bFocus)
+		{
+			TString prefix;
+			prefix.Empty();
+			if (m_focusPrefix.Length() > 0 && m_bCollapsable)
+				prefix.Append(m_focusPrefix);
+			if (m_collapsedPrefix.Length() > 0 && m_bCollapsable && m_bCollapsed)
+				prefix.Append(m_collapsedPrefix);
+			else if (m_expandedPrefix.Length() > 0 && m_bCollapsable && !m_bCollapsed)
+				prefix.Append(m_expandedPrefix);
+
+			DrawLine(prefix, m_indent - prefix.Length(), m_color, false);
+			DrawSameLine();
+			m_bDrawFocusPrefix = false;
+			if (m_bDrawParent)
+				TI_C_D_D_Element::Tick();
+			m_bDrawFocusPrefix = true;
+			EndDrawSameLine();
+
+			if (m_expandCommands.On(false) && m_bCollapsed)
+			{
+				SetInputHasBeenUsed(true);
+				m_bCollapsed = false;
+			}
+			else if (m_collapseCommands.On(false) && !m_bCollapsed)
+			{
+				SetInputHasBeenUsed(true);
+				m_bCollapsed = true;
+			}
+		}
+		else
+		{
+			TString prefix;
+			prefix.Empty();
+			if (m_collapsedPrefix.Length() > 0 && m_bCollapsable && m_bCollapsed)
+				prefix.Append(m_collapsedPrefix);
+			else if (m_expandedPrefix.Length() > 0 && m_bCollapsable && !m_bCollapsed)
+				prefix.Append(m_expandedPrefix);
+
+			DrawLine(prefix, m_indent - prefix.Length(), m_color, false);
+			DrawSameLine();
+			if (m_bDrawParent)
+				TI_C_D_D_Element::Tick();
+			EndDrawSameLine();
+		}
+		return true;
+	}
+	return false;
+}
+
+void TI_C_D_D_ElementGroup::TickDrawElements() // FUNCTION: SHH 0x1022b820
+{
+	TString prefix;
+	prefix.Empty();
+	if (m_expandedPrefix.Length() > 0 && m_bCollapsable)
+	{
+		prefix.Append(m_expandedPrefix);
+		DrawLine(prefix, m_indent - prefix.Length(), m_color, false);
+		DrawSameLine();
+	}
+	if (m_bDrawParent)
+		TI_C_D_D_Element::Tick();
+	EndDrawSameLine();
+
+	if (m_pFilterByStringFunction)
+	{
+		prefix.Set("Filter String = ");
+		prefix.Append(m_filterString);
+		DrawLine(prefix, m_indent + m_elementIndent, m_color, false);
+	}
+
+	for (int i = 0; i < m_dpElements.Length(); ++i)
+	{
+		if (i == m_focus && m_bFocus)
+		{
+			StartDisplayAll();
+			m_dpElements[i]->SetFocus(true);
+			m_dpElements[i]->Tick();
+		}
+		else
+		{
+			m_dpElements[i]->SetFocus(false);
+			m_dpElements[i]->Tick();
+		}
+	}
+}
 
 
 
@@ -2376,15 +2376,15 @@ void TI_C_D_D_ElementGroup::SetStandard(TI_C_D_D_ElementGroup* group, bool bUseC
 
 }
 
-
-
-
-
-
-
-
-
-
+void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c1c0
+{
+	group->SetUseFocusPrefixForAll(true);
+	group->SetFocusPrefix(TString("->"));
+	group->SetColor(TColor(255, 255, 255, 255));
+	group->SetExpandedPrefix(TString("-"));
+	group->SetCollapsedPrefix(TString("+"));
+	group->SetElementIndent(5);
+}
 
 
 void TI_C_D_D_ElementGroup::SetStandardControllerInput(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c2f0
@@ -2403,56 +2403,56 @@ void TI_C_D_D_ElementGroup::SetStandardKeyboardInput(TI_C_D_D_ElementGroup* grou
 	group->AddCollapseCommand(DIK_LEFT);
 }
 
+void TI_C_D_D_ElementGroup::UpdateIndent() // FUNCTION: SHH 0x1022c370
+{
+	if (m_bCollapsable)
+	{
+		m_indent = MMax(m_expandedPrefix.Length() + m_focusPrefix.Length(), m_indent);
+		m_indent = MMax(m_collapsedPrefix.Length() + m_focusPrefix.Length(), m_indent);
+	}
+	else
+	{
+		TI_C_D_D_Element::UpdateIndent();
+	}
+	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
+	{
+		m_dpElements[i]->SetIndent(m_indent + m_elementIndent);
+		if (m_bUseFocusPrefixForAll)
+			m_dpElements[i]->SetFocusPrefix(m_focusPrefix);
+	}
+}
 
+void TI_C_D_D_ElementGroup::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1022c4e0
+{
+	m_pMaster = pMaster;
+	m_upCommands.SetMasterDisplay(pMaster);
+	m_downCommands.SetMasterDisplay(pMaster);
+	m_expandCommands.SetMasterDisplay(pMaster);
+	m_collapseCommands.SetMasterDisplay(pMaster);
+	m_keyboard.SetMasterDisplay(pMaster);
+	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
+		m_dpElements[i]->SetMasterDisplay(pMaster);
+}
 
+void TI_C_D_D_ElementGroup::SetColorForAllElement(const TColor& color) // FUNCTION: SHH 0x1022c5d0
+{
+	SetColor(color);
+	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
+	{
+		TI_C_D_D_ElementGroup* pGroup = rtti_cast<TI_C_D_D_ElementGroup>(m_dpElements[i]);
+		if (pGroup)
+			pGroup->SetColorForAllElement(color);
+		else
+			m_dpElements[i]->SetColor(color);
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // FUNCTION: SHH 0x1022c670
+{
+	SetFocusPrefix(focusPrefix);
+	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
+		m_dpElements[i]->SetFocusPrefix(focusPrefix);
+}
 
 
 
@@ -2583,11 +2583,11 @@ void TI_C_D_D_ElementToggle::SetStandardControllerInput(TI_C_D_D_ElementToggle* 
 	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
 }
 
-
-
-
-
-
+void TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(TI_C_D_D_ElementToggle* toggle) // FUNCTION: SHH 0x1022ccf0
+{
+	toggle->SetColor(TColor(255, 255, 255, 255));
+	toggle->SetFocusPrefix(TString("->"));
+}
 
 void TI_C_D_D_ElementToggle::SetStandard(TI_C_D_D_ElementToggle* toggle, bool bUseController) // FUNCTION: SHH 0x1022cd70
 {
@@ -2709,12 +2709,12 @@ void TI_C_D_D_ElementToggleFlags::SetStandardControllerInput(TI_C_D_D_ElementTog
 	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
 }
 
-
-
-
-
-
-
+void TI_C_D_D_ElementToggleFlags::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlags* toggle) // FUNCTION: SHH 0x1022d3f0
+{
+	toggle->SetColor(TColor(255, 255, 255, 255));
+	toggle->SetFlagIndent(5);
+	toggle->SetFocusPrefix(TString("->"));
+}
 
 void TI_C_D_D_ElementToggleFlags::SetStandard(TI_C_D_D_ElementToggleFlags* toggle, bool bUseController) // FUNCTION: SHH 0x1022d480
 {
@@ -2839,12 +2839,12 @@ void TI_C_D_D_ElementToggleFlagsByte::SetStandardControllerInput(TI_C_D_D_Elemen
 	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
 }
 
-
-
-
-
-
-
+void TI_C_D_D_ElementToggleFlagsByte::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlagsByte* toggle) // FUNCTION: SHH 0x1022db40
+{
+	toggle->SetColor(TColor(255, 255, 255, 255));
+	toggle->SetFlagIndent(5);
+	toggle->SetFocusPrefix(TString("->"));
+}
 
 void TI_C_D_D_ElementToggleFlagsByte::SetStandard(TI_C_D_D_ElementToggleFlagsByte* toggle, bool bUseController) // FUNCTION: SHH 0x1022dbd0
 {
@@ -2966,13 +2966,13 @@ void TI_C_D_D_ElementToggleEnum::SetStandardControllerInput(TI_C_D_D_ElementTogg
 	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
 }
 
-
-
-
-
-
-
-
+void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleEnum* toggle) // FUNCTION: SHH 0x1022e2e0
+{
+	toggle->SetColor(TColor(255, 255, 255, 255));
+	toggle->SetEnumIndent(5);
+	toggle->SetFocusPrefix(TString("->"));
+	toggle->SetSelectedColor(TColor(255, 255, 255, 0));
+}
 
 void TI_C_D_D_ElementToggleEnum::SetStandard(TI_C_D_D_ElementToggleEnum* toggle, bool bUseController) // FUNCTION: SHH 0x1022e390
 {
@@ -3155,6 +3155,7 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoResetParams() // FUNCTION: SH
 	m_startScroll = 0;
 	m_dLines.Clear();
 }
+
 void TInteractiveConsoleDebugDisplay::DrawDebugInfoLines(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022eed0
 {
 	int numberOfLinesPrinted = 0;
@@ -3199,28 +3200,11 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoLines(const TRectangle& recta
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TInteractiveConsoleDebugDisplay::DrawDebugInfoTickMainGroup() // FUNCTION: SHH 0x1022f3c0
 {
 	if (m_pMainGroup)
 		m_pMainGroup->Tick();
 }
-
-
-
 
 void TInteractiveConsoleDebugDisplay::DrawDebugInfoErrorMessages(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022f3f0
 {	if (!m_bDrawText)
@@ -3242,6 +3226,7 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoErrorMessages(const TRectangl
 		}
 	}
 }
+
 void TInteractiveConsoleDebugDisplay::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022f5b0
 {
 	if (!m_pMainGroup)
@@ -3253,11 +3238,6 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfo(const TRectangle& rectangle,
 	DrawDebugInfoErrorMessages(rectangle, textExtent);
 
 }
-
-
-
-
-
 
 void TInteractiveConsoleDebugDisplay::Reset() // FUNCTION: SHH 0x1022f630
 {	if (m_pMainGroup)
@@ -3274,7 +3254,6 @@ void TInteractiveConsoleDebugDisplay::Reset() // FUNCTION: SHH 0x1022f630
 	m_currentLine = 0;
 	m_align = DBGALIGN_LEFT;
 }
-
 
 void TInteractiveConsoleDebugDisplay::SetWindowPosition(const TVector2& windowPosition) // FUNCTION: SHH 0x1022f700
 {	m_position = windowPosition;
@@ -3295,7 +3274,6 @@ void TInteractiveConsoleDebugDisplay::SetDisplayName(const TString& name) // FUN
 	static_cast<TConsoleWindow*>(m_hDbgWnd)->SetDisplayName(name);
 }
 
-
 void TInteractiveConsoleDebugDisplay::AddSecondaryTitle(const TString& secondaryTitle, const TColor& color) // FUNCTION: SHH 0x1022f850
 {
 	m_secondaryTitle.m_text = secondaryTitle;
@@ -3313,45 +3291,42 @@ void TInteractiveConsoleDebugDisplay::SetStyle(unsigned int ulStyle) // FUNCTION
 	pWindow->SetStyle(ulStyle);
 }
 
-
 void TInteractiveConsoleDebugDisplay::SetFocus(bool bFocus) // FUNCTION: SHH 0x1022f8d0
 {
 	m_pMainGroup->SetFocus(bFocus);
 }
 
+void TBoneGroupConsoleDisplay::Show() // FUNCTION: SHH 0x1022f920
+{
+	TInteractiveConsoleDebugDisplay::Show();
+	if (!m_pMainGroup)
+		return;
 
+	m_pMainGroup->DeleteAllElements();
+	TArray<TSkeletonBoneGroupsDebugInfo> dInfo;
+	TAnimationAPI::GetBoneGroupDebugInfo(dInfo);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = dInfo.Length() - 1; i >= 0; --i)
+	{
+		TI_C_D_D_ElementGroup* pSkelGroup = new TI_C_D_D_ElementGroup(this, dInfo[i].m_name);
+		for (int j = dInfo[i].m_dBoneGroups.Length() - 1; j >= 0; --j)
+		{
+			TI_C_D_D_ElementGroup* pBoneGroup = new TI_C_D_D_ElementGroup(this, dInfo[i].m_dBoneGroups[j].m_name);
+			for (int k = dInfo[i].m_dBoneGroups[j].m_dBones.Length() - 1; k >= 0; --k)
+			{
+				TI_C_D_D_Element* pBone = new TI_C_D_D_Element(this);
+				pBone->SetText(dInfo[i].m_dBoneGroups[j].m_dBones[k].m_name + TString(" %d", dInfo[i].m_dBoneGroups[j].m_dBones[k].m_index));
+				pBoneGroup->AddElement(pBone);
+			}
+			TI_C_D_D_ElementGroup::SetStandard(pBoneGroup, false);
+			pBoneGroup->SetCollapsable(true);
+			pSkelGroup->AddElement(pBoneGroup);
+		}
+		TI_C_D_D_ElementGroup::SetStandard(pSkelGroup, false);
+		pSkelGroup->SetCollapsable(true);
+		m_pMainGroup->AddElement(pSkelGroup);
+	}
+}
 
 bool TTestDisplay::Init() // FUNCTION: SHH 0x1022fd50
 {
@@ -3370,12 +3345,37 @@ bool TTestDisplay::Init() // FUNCTION: SHH 0x1022fd50
 	return true;
 }
 
-
 void TTestDisplay::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022ff80
 {	bool oldFlag = m_flag; unsigned int oldFlags = m_flags; TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
 	if (oldFlag != m_flag) { int breakHere = 54; breakHere++; } // R36: test display, a place for a breakpoint
 	if (oldFlags != m_flags) { int breakHere = 54; breakHere++; }
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -3621,352 +3621,6 @@ struct TI_C_D_D_Element;
 
 
 
-bool TI_C_D_D_CommandList::On(bool bInputUsed) // FUNCTION: SHH 0x10224fd0
-{
-	if (HasInputBeenUsed() || (m_dCommands.Length() == 0 && m_dKeys.Length() == 0) || !m_bEnabled)
-		return false;
-
-	bool bResult = GetInputStreams().Length() > 0;
-	for (int i = GetInputStreams().Length() - 1; i >= 0; --i)
-	{
-		for (int j = m_dCommands.Length() - 1; j >= 0 && GetInputStreams()[i] < INPUT_STREAM_COUNT; --j)
-		{
-			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandWasOn(GetInputStreams()[i], m_dCommands[j], false, 0))
-			{
-				if (!m_bAndCommands)
-				{
-					SetInputHasBeenUsed(bInputUsed);
-					return true;
-				}
-			}
-			else
-			{
-				bResult = false;
-			}
-		}
-	}
-
-	for (int k = m_dKeys.Length() - 1; k >= 0; --k)
-	{
-		if (IEngine()->Input()->DebugKeyState(m_dKeys[k]) == 1)
-		{
-			if (!m_bAndCommands)
-			{
-				SetInputHasBeenUsed(bInputUsed);
-				return true;
-			}
-		}
-		else
-		{
-			bResult = false;
-		}
-	}
-
-	SetInputHasBeenUsed(bResult);
-	return bResult;
-}
-
-bool TI_C_D_D_CommandList::Held(bool bInputUsed) // FUNCTION: SHH 0x102252e0
-{
-	if (HasInputBeenUsed() || (m_dCommands.Length() == 0 && m_dKeys.Length() == 0) || !m_bEnabled)
-		return false;
-
-	bool bResult = GetInputStreams().Length() > 0;
-	for (int i = GetInputStreams().Length() - 1; i >= 0; --i)
-	{
-		for (int j = m_dCommands.Length() - 1; j >= 0 && GetInputStreams()[i] < INPUT_STREAM_COUNT; --j)
-		{
-			if (static_cast<TCommandManager*>(TCommandManager::GetSingleton())->CommandOn(GetInputStreams()[i], m_dCommands[j], true, 1))
-			{
-				if (!m_bAndCommands)
-				{
-					SetInputHasBeenUsed(bInputUsed);
-					if (m_commandThrottleTimer <= 0)
-					{
-						m_commandThrottleTimer = m_commandThrottle;
-						return true;
-					}
-					else
-					{
-						--m_commandThrottleTimer;
-					}
-				}
-			}
-			else
-			{
-				bResult = false;
-			}
-		}
-	}
-
-	for (int k = m_dKeys.Length() - 1; k >= 0; --k)
-	{
-		if (IEngine()->Input()->DebugKeyState(m_dKeys[k]) == 2)
-		{
-			if (!m_bAndCommands)
-			{
-				SetInputHasBeenUsed(bInputUsed);
-				if (m_commandThrottleTimer <= 0)
-				{
-					m_commandThrottleTimer = m_commandThrottle;
-					return true;
-				}
-				else
-				{
-					--m_commandThrottleTimer;
-				}
-			}
-		}
-		else
-		{
-			bResult = false;
-		}
-	}
-
-	if (bResult)
-	{
-		SetInputHasBeenUsed(bInputUsed);
-		if (m_commandThrottleTimer <= 0)
-		{
-			m_commandThrottleTimer = m_commandThrottle;
-			return true;
-		}
-		else
-		{
-			--m_commandThrottleTimer;
-		}
-	}
-	return false;
-}
-
-void TI_C_D_D_Element::UpdateIndent() // FUNCTION: SHH 0x102262d0
-{
-	if (m_bDrawFocusPrefix)
-		m_indent = MMax(m_indent, m_focusPrefix.Length());
-}
-
-void TI_C_D_D_Element::SetStandardPrefixAndColor(TI_C_D_D_Element* group) // FUNCTION: SHH 0x10226380
-{
-	group->SetFocusPrefix(TString("->"));
-	group->SetCanHaveFocus(true);
-	group->SetColor(TColor(255, 255, 255, 255));
-}
-
-
-
-
-void TI_C_D_D_FieldUnit::ValueTickUp() // FUNCTION: SHH 0x102284d0
-{
-	m_field += m_valueTick;
-	m_field = MClamp(m_field, 0.0f, 1.0f);
-}
-void TI_C_D_D_FieldUnit::ValueTickDown() // FUNCTION: SHH 0x10228580
-{
-	m_field -= m_valueTick;
-	m_field = MClamp(m_field, 0.0f, 1.0f);
-}
-
-void TI_C_D_D_ElementEdit::DeleteField(const TString& fieldName) // FUNCTION: SHH 0x1022a740
-{
-	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
-	{
-		if (fieldName == m_dUserFields[i]->GetFieldName())
-		{
-			delete m_dUserFields.At(i);
-			m_dUserFields.Remove(i);
-			break;
-		}
-	}
-}
-void TI_C_D_D_ElementEdit::DeleteField(TI_C_D_D_Field* field) // FUNCTION: SHH 0x1022a830
-{
-	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
-	{
-		if (field == m_dUserFields[i])
-		{
-			delete m_dUserFields.At(i);
-			m_dUserFields.Remove(i);
-			break;
-		}
-	}
-}
-void TI_C_D_D_ElementEdit::DeleteAllFields() // FUNCTION: SHH 0x1022a8d0
-{
-	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
-	{
-		delete m_dUserFields.At(i);
-	}
-	m_dUserFields.Clear();
-}
-
-void TI_C_D_D_ElementEdit::SetStandardPrefixAndColor(TI_C_D_D_ElementEdit* group) // FUNCTION: SHH 0x1022a990
-{
-	group->SetColor(TColor(255, 255, 255, 255));
-	group->SetEditColor(TColor(255, 255, 0, 0));
-	group->SetEditPrefix(TString("~"));
-	group->SetFocusPrefix(TString("->"));
-	group->SetSpacing(5);
-	group->SetIndent(5);
-	group->SetCursor(TString("_"));
-}
-
-void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
-{
-	m_indent = MMax(m_focusPrefix.Length(), m_indent);
-	m_indent = MMax(m_editPrefix.Length(), m_indent);
-}
-
-
-bool TI_C_D_D_ElementGroup::TickCollapsedOrNoElementsInput() // FUNCTION: SHH 0x1022b490
-{
-	if (m_dpElements.Length() == 0 || (m_bCollapsed && m_bCollapsable))
-	{
-		if (m_bFocus)
-		{
-			TString prefix;
-			prefix.Empty();
-			if (m_focusPrefix.Length() > 0 && m_bCollapsable)
-				prefix.Append(m_focusPrefix);
-			if (m_collapsedPrefix.Length() > 0 && m_bCollapsable && m_bCollapsed)
-				prefix.Append(m_collapsedPrefix);
-			else if (m_expandedPrefix.Length() > 0 && m_bCollapsable && !m_bCollapsed)
-				prefix.Append(m_expandedPrefix);
-
-			DrawLine(prefix, m_indent - prefix.Length(), m_color, false);
-			DrawSameLine();
-			m_bDrawFocusPrefix = false;
-			if (m_bDrawParent)
-				TI_C_D_D_Element::Tick();
-			m_bDrawFocusPrefix = true;
-			EndDrawSameLine();
-
-			if (m_expandCommands.On(false) && m_bCollapsed)
-			{
-				SetInputHasBeenUsed(true);
-				m_bCollapsed = false;
-			}
-			else if (m_collapseCommands.On(false) && !m_bCollapsed)
-			{
-				SetInputHasBeenUsed(true);
-				m_bCollapsed = true;
-			}
-		}
-		else
-		{
-			TString prefix;
-			prefix.Empty();
-			if (m_collapsedPrefix.Length() > 0 && m_bCollapsable && m_bCollapsed)
-				prefix.Append(m_collapsedPrefix);
-			else if (m_expandedPrefix.Length() > 0 && m_bCollapsable && !m_bCollapsed)
-				prefix.Append(m_expandedPrefix);
-
-			DrawLine(prefix, m_indent - prefix.Length(), m_color, false);
-			DrawSameLine();
-			if (m_bDrawParent)
-				TI_C_D_D_Element::Tick();
-			EndDrawSameLine();
-		}
-		return true;
-	}
-	return false;
-}
-
-void TI_C_D_D_ElementGroup::TickDrawElements() // FUNCTION: SHH 0x1022b820
-{
-	TString prefix;
-	prefix.Empty();
-	if (m_expandedPrefix.Length() > 0 && m_bCollapsable)
-	{
-		prefix.Append(m_expandedPrefix);
-		DrawLine(prefix, m_indent - prefix.Length(), m_color, false);
-		DrawSameLine();
-	}
-	if (m_bDrawParent)
-		TI_C_D_D_Element::Tick();
-	EndDrawSameLine();
-
-	if (m_pFilterByStringFunction)
-	{
-		prefix.Set("Filter String = ");
-		prefix.Append(m_filterString);
-		DrawLine(prefix, m_indent + m_elementIndent, m_color, false);
-	}
-
-	for (int i = 0; i < m_dpElements.Length(); ++i)
-	{
-		if (i == m_focus && m_bFocus)
-		{
-			StartDisplayAll();
-			m_dpElements[i]->SetFocus(true);
-			m_dpElements[i]->Tick();
-		}
-		else
-		{
-			m_dpElements[i]->SetFocus(false);
-			m_dpElements[i]->Tick();
-		}
-	}
-}
-
-
-
-void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c1c0
-{
-	group->SetUseFocusPrefixForAll(true);
-	group->SetFocusPrefix(TString("->"));
-	group->SetColor(TColor(255, 255, 255, 255));
-	group->SetExpandedPrefix(TString("-"));
-	group->SetCollapsedPrefix(TString("+"));
-	group->SetElementIndent(5);
-}
-
-void TI_C_D_D_ElementGroup::UpdateIndent() // FUNCTION: SHH 0x1022c370
-{
-	if (m_bCollapsable)
-	{
-		m_indent = MMax(m_expandedPrefix.Length() + m_focusPrefix.Length(), m_indent);
-		m_indent = MMax(m_collapsedPrefix.Length() + m_focusPrefix.Length(), m_indent);
-	}
-	else
-	{
-		TI_C_D_D_Element::UpdateIndent();
-	}
-	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
-	{
-		m_dpElements[i]->SetIndent(m_indent + m_elementIndent);
-		if (m_bUseFocusPrefixForAll)
-			m_dpElements[i]->SetFocusPrefix(m_focusPrefix);
-	}
-}
-void TI_C_D_D_ElementGroup::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1022c4e0
-{
-	m_pMaster = pMaster;
-	m_upCommands.SetMasterDisplay(pMaster);
-	m_downCommands.SetMasterDisplay(pMaster);
-	m_expandCommands.SetMasterDisplay(pMaster);
-	m_collapseCommands.SetMasterDisplay(pMaster);
-	m_keyboard.SetMasterDisplay(pMaster);
-	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
-		m_dpElements[i]->SetMasterDisplay(pMaster);
-}
-void TI_C_D_D_ElementGroup::SetColorForAllElement(const TColor& color) // FUNCTION: SHH 0x1022c5d0
-{
-	SetColor(color);
-	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
-	{
-		TI_C_D_D_ElementGroup* pGroup = rtti_cast<TI_C_D_D_ElementGroup>(m_dpElements[i]);
-		if (pGroup)
-			pGroup->SetColorForAllElement(color);
-		else
-			m_dpElements[i]->SetColor(color);
-	}
-}
-void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // FUNCTION: SHH 0x1022c670
-{
-	SetFocusPrefix(focusPrefix);
-	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
-		m_dpElements[i]->SetFocusPrefix(focusPrefix);
-}
 
 
 
@@ -3978,79 +3632,425 @@ void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // 
 
 
 
-void TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(TI_C_D_D_ElementToggle* toggle) // FUNCTION: SHH 0x1022ccf0
-{
-	toggle->SetColor(TColor(255, 255, 255, 255));
-	toggle->SetFocusPrefix(TString("->"));
-}
 
 
 
 
 
-void TI_C_D_D_ElementToggleFlags::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlags* toggle) // FUNCTION: SHH 0x1022d3f0
-{
-	toggle->SetColor(TColor(255, 255, 255, 255));
-	toggle->SetFlagIndent(5);
-	toggle->SetFocusPrefix(TString("->"));
-}
 
 
 
 
 
-void TI_C_D_D_ElementToggleFlagsByte::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlagsByte* toggle) // FUNCTION: SHH 0x1022db40
-{
-	toggle->SetColor(TColor(255, 255, 255, 255));
-	toggle->SetFlagIndent(5);
-	toggle->SetFocusPrefix(TString("->"));
-}
 
 
 
 
-void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleEnum* toggle) // FUNCTION: SHH 0x1022e2e0
-{
-	toggle->SetColor(TColor(255, 255, 255, 255));
-	toggle->SetEnumIndent(5);
-	toggle->SetFocusPrefix(TString("->"));
-	toggle->SetSelectedColor(TColor(255, 255, 255, 0));
-}
 
 
 
 
-void TBoneGroupConsoleDisplay::Show() // FUNCTION: SHH 0x1022f920
-{
-	TInteractiveConsoleDebugDisplay::Show();
-	if (!m_pMainGroup)
-		return;
 
-	m_pMainGroup->DeleteAllElements();
-	TArray<TSkeletonBoneGroupsDebugInfo> dInfo;
-	TAnimationAPI::GetBoneGroupDebugInfo(dInfo);
 
-	for (int i = dInfo.Length() - 1; i >= 0; --i)
-	{
-		TI_C_D_D_ElementGroup* pSkelGroup = new TI_C_D_D_ElementGroup(this, dInfo[i].m_name);
-		for (int j = dInfo[i].m_dBoneGroups.Length() - 1; j >= 0; --j)
-		{
-			TI_C_D_D_ElementGroup* pBoneGroup = new TI_C_D_D_ElementGroup(this, dInfo[i].m_dBoneGroups[j].m_name);
-			for (int k = dInfo[i].m_dBoneGroups[j].m_dBones.Length() - 1; k >= 0; --k)
-			{
-				TI_C_D_D_Element* pBone = new TI_C_D_D_Element(this);
-				pBone->SetText(dInfo[i].m_dBoneGroups[j].m_dBones[k].m_name + TString(" %d", dInfo[i].m_dBoneGroups[j].m_dBones[k].m_index));
-				pBoneGroup->AddElement(pBone);
-			}
-			TI_C_D_D_ElementGroup::SetStandard(pBoneGroup, false);
-			pBoneGroup->SetCollapsable(true);
-			pSkelGroup->AddElement(pBoneGroup);
-		}
-		TI_C_D_D_ElementGroup::SetStandard(pSkelGroup, false);
-		pSkelGroup->SetCollapsable(true);
-		m_pMainGroup->AddElement(pSkelGroup);
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10232ce0 ?GetTypeInfo@TI_C_D_D_Base@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10232d10 ?GetParentTypeInfo@TI_C_D_D_Base@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10232d40 ?GetTypeName@TI_C_D_D_Base@@UAEPBDXZ

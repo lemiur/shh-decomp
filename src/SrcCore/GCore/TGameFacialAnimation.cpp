@@ -1126,12 +1126,12 @@ void TGameFacialAnimation::TickEmotion(float elapsed) // FUNCTION: SHH 0x10875ed
 	}
 }
 
-
-
-
-
-
-
+void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNCTION: SHH 0x10876340
+{
+	TDialogueEngine* pDialogueEngine = TGO::Interface_DialogueEngine();
+	if (pDialogueEngine)
+		pDialogueEngine->GetExpressionList(names);
+}
 
 
 
@@ -1710,12 +1710,12 @@ void TGameFacialAnimation::HeadTrackingTempDisable(float seconds) // FUNCTION: S
 // FUNCTION: SHH 0x10881590 ??$Serialize@UTEmotionSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTEmotionSystem@@AAUTArchive@@@Z
 
 
-void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNCTION: SHH 0x10876340
-{
-	TDialogueEngine* pDialogueEngine = TGO::Interface_DialogueEngine();
-	if (pDialogueEngine)
-		pDialogueEngine->GetExpressionList(names);
-}
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10879390 ??0TRGBA@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1087e0d0 ??$XML_ElementList@UTEmotionSystem_FacialSequence@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTEmotionSystem_FacialSequence@@@@H@Z

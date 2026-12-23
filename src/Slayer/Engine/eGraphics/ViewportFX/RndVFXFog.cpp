@@ -4,31 +4,6 @@
 #include "../../../Standard/StdMathVector.h"
 #include "System/RndDisplayManager.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TRndVFXFog::TRndVFXFog() : m_tint(1.0f, 1.0f, 1.0f) // FUNCTION: SHH 0x1115f0f0
 {
 	m_type = RND_VFX_FOG;
@@ -43,6 +18,14 @@ TRndVFXFog::TRndVFXFog() : m_tint(1.0f, 1.0f, 1.0f) // FUNCTION: SHH 0x1115f0f0
 	m_scale = 1.0f;
 }
 
+void TRndVFXFog::Release() // FUNCTION: SHH 0x1115f1e0
+{
+	TRndMaterial::s_fogDensity = 0.0f;
+	TRndMaterial::s_fogColour = TVector4(0.0f, 0.0f, 0.0f, 1.0f);
+	TRndMaterial::s_fogCoeffs = TVector4(1.0f, 0.0f, 0.0f, 0.0f);
+	TRndMaterial::s_fogVolFarPlane = 0.0f;
+	TRndMaterial::s_fogVolNearPlane = 0.0f;
+}
 
 void TRndVFXFog::Render() // FUNCTION: SHH 0x1115f2e0
 {
@@ -78,11 +61,28 @@ void TRndVFXFog::SetScale(const float scale) // FUNCTION: SHH 0x1115f580
 }
 
 
-void TRndVFXFog::Release() // FUNCTION: SHH 0x1115f1e0
-{
-	TRndMaterial::s_fogDensity = 0.0f;
-	TRndMaterial::s_fogColour = TVector4(0.0f, 0.0f, 0.0f, 1.0f);
-	TRndMaterial::s_fogCoeffs = TVector4(1.0f, 0.0f, 0.0f, 0.0f);
-	TRndMaterial::s_fogVolFarPlane = 0.0f;
-	TRndMaterial::s_fogVolNearPlane = 0.0f;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

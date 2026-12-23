@@ -215,20 +215,20 @@ void TStreamManager::StreamingLog(TString logString) // FUNCTION: SHH 0x10f2a3e0
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResourceState eState) // FUNCTION: SHH 0x10f2a490
+{
+	switch (eState)
+	{
+	case StreamingStateIdle:
+	case StreamingStateDeactivateGroup:
+	case StreamingStateWait:
+	case StreamingStateResetGroup:
+	case StreamingStateActivateGroup:
+		return false;
+	default:
+		return true;
+	}
+}
 
 
 
@@ -2384,10 +2384,10 @@ void TStreamManager::Update(float& elapsedTime, unsigned int& flags) // FUNCTION
 	}
 }
 
-
-
-
-
+void TStreamManager::ForceShutDownImmediate() // FUNCTION: SHH 0x10f2f440
+{
+	m_ShutDownState = SD_Complete;
+}
 
 
 
@@ -4265,25 +4265,25 @@ bool TStreamManager::AllowDataDeletion(void* pData) // FUNCTION: SHH 0x10f33200
 // FUNCTION: SHH 0x10f392b0 ??4StreamingBucket@TStreamManager@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x10f3ace0 ??4StreamingGroup@TStreamManager@@QAEAAU01@ABU01@@Z
 
-void TStreamManager::ForceShutDownImmediate() // FUNCTION: SHH 0x10f2f440
-{
-	m_ShutDownState = SD_Complete;
-}
 
-bool TStreamManager::StateIsStreamThreadManaged(TStreamManager::eStreamingResourceState eState) // FUNCTION: SHH 0x10f2a490
-{
-	switch (eState)
-	{
-	case StreamingStateIdle:
-	case StreamingStateDeactivateGroup:
-	case StreamingStateWait:
-	case StreamingStateResetGroup:
-	case StreamingStateActivateGroup:
-		return false;
-	default:
-		return true;
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

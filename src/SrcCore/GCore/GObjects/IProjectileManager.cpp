@@ -26,13 +26,13 @@
 static const double DEGREES_TO_RADIANS = 0.017453292f;
 const char* BULLET_IMPACT_SOUND_BANK = "Bullets";
 
-
-
-
-
-
-
-
+TProjectileManager::TProjectileManager() // FUNCTION: SHH 0x104bb530
+	: m_projectileId(0), m_pReactionTable(0), m_CollidingProjectileTemplate(0), m_CollidingProjectile(0), m_CollidingObject(0), m_bPlayingSounds(false), m_bPlayingFX(false)
+{
+	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8 | MANAGERFLAG_UNK40;
+	m_timerGroup = TIMERCAT_AI;
+	m_bCanSleep = false;
+}
 
 
 
@@ -58,20 +58,6 @@ inline TProjectileTemplate* TProjectileTemplateController::operator()(TXMLProper
 	return 0;
 }
 
-
-
-
-
-
-
-
-TProjectileManager::TProjectileManager() // FUNCTION: SHH 0x104bb530
-	: m_projectileId(0), m_pReactionTable(0), m_CollidingProjectileTemplate(0), m_CollidingProjectile(0), m_CollidingObject(0), m_bPlayingSounds(false), m_bPlayingFX(false)
-{
-	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8 | MANAGERFLAG_UNK40;
-	m_timerGroup = TIMERCAT_AI;
-	m_bCanSleep = false;
-}
 TProjectileManager::~TProjectileManager() // FUNCTION: SHH 0x104bb650
 {
 	if (m_pReactionTable)
@@ -82,6 +68,16 @@ TProjectileManager::~TProjectileManager() // FUNCTION: SHH 0x104bb650
 	ClearAndDelete(m_dpTemplates);
 }
 
+void TProjectileManager::Singleton_OnMapEvent(const char* szMapName, EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x104bb740
+{
+	CleanupSingleton();
+}
+
+void TProjectileManager::CleanupSingleton() // FUNCTION: SHH 0x104bb760
+{
+	ClearAndDelete(m_dpProjectiles);
+	ClearAndDelete(m_dpDeadProjectiles);
+}
 
 void TProjectileManager::PreCache() // FUNCTION: SHH 0x104bb790
 {
@@ -96,34 +92,15 @@ void TProjectileManager::PreCache() // FUNCTION: SHH 0x104bb790
 
 }
 
-
 bool TProjectileManager::PreCache(unsigned int ulTemplate) // FUNCTION: SHH 0x104bb8f0
 {
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TProjectileManager* TProjectileManager::GetInstance() // FUNCTION: SHH 0x104bb900
 {
 	return static_cast<TProjectileManager*>(GetSingleton());
 }
-
 
 bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
 {
@@ -134,6 +111,29 @@ bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
 
 	return IObject::Init();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -675,10 +675,10 @@ struct TProjectileTemplate;
 // FUNCTION: SHH 0x104c1950 ??4?$TArray@PAUTProjectileTemplate@@@@QAEAAU0@ABU0@@Z
 
 
-void TProjectileManager::Singleton_OnMapEvent(const char* szMapName, EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x104bb740
-{
-	CleanupSingleton();
-}
+
+
+
+
 
 // FUNCTION: SHH 0x104be250 ??_ETProjectileManager@@UAEPAXI@Z
 
@@ -700,11 +700,11 @@ void TProjectileManager::Singleton_OnMapEvent(const char* szMapName, EMapEvent e
 // FUNCTION: SHH 0x104c27e0 ??$Serialize@UTProjectileManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTProjectileManager@@AAUTArchive@@@Z
 
 
-void TProjectileManager::CleanupSingleton() // FUNCTION: SHH 0x104bb760
-{
-	ClearAndDelete(m_dpProjectiles);
-	ClearAndDelete(m_dpDeadProjectiles);
-}
+
+
+
+
+
 // FUNCTION: SHH 0x104bfcc0 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyFormatter@@QAEXABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
 #include "XMLDataLoader.hpp"
 

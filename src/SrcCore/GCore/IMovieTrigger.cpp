@@ -261,51 +261,51 @@ void IMovieTrigger::Object_Remove() // FUNCTION: SHH 0x103747b0
 	m_pMovieTexture.Free(true);
 }
 
-void IMovieTrigger::UnloadMovie() // FUNCTION: SHH 0x10375a20
-{
-	if (IsMovieLoaded())
-	{
-		TRndPlaybackInterface::Free(m_pMovieInterface);
-		m_pMovieInterface = 0;
-	}
-}
 
-bool IMovieTrigger::IsMovieLoaded() const // FUNCTION: SHH 0x10375a60
-{
-	return m_pMovieInterface != 0;
-}
 
-void IMovieTrigger::PauseMovie() // FUNCTION: SHH 0x10375d50
-{
-	if (IsMovieLoaded())
-		m_pMovieInterface->Pause();
-}
 
-void IMovieTrigger::ResumeMovie() // FUNCTION: SHH 0x10375d90
-{
-	if (IsMovieLoaded())
-		m_pMovieInterface->Play();
-}
 
-bool IMovieTrigger::IsMoviePlaying() const // FUNCTION: SHH 0x10375dd0
-{
-	if (m_pMovieInterface)
-		return m_pMovieInterface->IsPlaying();
-	return false;
-}
 
-bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
-{
-	if (!IsMovieLoaded())
-		return true;
-	if (m_bLooping == true)
-		return false;
-	if (m_lastFrame == (int)m_pMovieInterface->GetCurrentFrameNumber())
-		return true;
-	if (m_pMovieInterface->GetNumFrames() == m_pMovieInterface->GetCurrentFrameNumber())
-		return true;
-	return false;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void IMovieTrigger::Trigger() // FUNCTION: SHH 0x10374810
 {
@@ -522,19 +522,19 @@ void IMovieTrigger::LoadMovie() // FUNCTION: SHH 0x103759a0
 	}
 }
 
+void IMovieTrigger::UnloadMovie() // FUNCTION: SHH 0x10375a20
+{
+	if (IsMovieLoaded())
+	{
+		TRndPlaybackInterface::Free(m_pMovieInterface);
+		m_pMovieInterface = 0;
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
+bool IMovieTrigger::IsMovieLoaded() const // FUNCTION: SHH 0x10375a60
+{
+	return m_pMovieInterface != 0;
+}
 
 
 
@@ -582,37 +582,37 @@ void IMovieTrigger::StopMovie() // FUNCTION: SHH 0x10375ca0
 	}
 }
 
+void IMovieTrigger::PauseMovie() // FUNCTION: SHH 0x10375d50
+{
+	if (IsMovieLoaded())
+		m_pMovieInterface->Pause();
+}
 
+void IMovieTrigger::ResumeMovie() // FUNCTION: SHH 0x10375d90
+{
+	if (IsMovieLoaded())
+		m_pMovieInterface->Play();
+}
 
+bool IMovieTrigger::IsMoviePlaying() const // FUNCTION: SHH 0x10375dd0
+{
+	if (m_pMovieInterface)
+		return m_pMovieInterface->IsPlaying();
+	return false;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
+{
+	if (!IsMovieLoaded())
+		return true;
+	if (m_bLooping == true)
+		return false;
+	if (m_lastFrame == (int)m_pMovieInterface->GetCurrentFrameNumber())
+		return true;
+	if (m_pMovieInterface->GetNumFrames() == m_pMovieInterface->GetCurrentFrameNumber())
+		return true;
+	return false;
+}
 
 
 
@@ -658,22 +658,22 @@ bool IMovieTrigger::CheckUserInput() const // FUNCTION: SHH 0x10375eb0
 	return false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IMovieTrigger::UpdateMeshListFromMovie() // FUNCTION: SHH 0x10375f30
+{
+	if (!IsMovieLoaded())
+		return;
+	if (IsFullScreen())
+		return;
+	m_pMovieTexture.SetPtr(m_pMovieInterface->GetCurrentFrame());
+	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
+	{
+		for (int j = 0, subLen = m_dMovieMeshList[i].m_dSubMesh.Length(); j < subLen; ++j)
+		{
+			TResource<TRndMaterial> mat;
+			m_dMovieMeshList[i].m_dSubMesh[j]->VisualHint_Texture(m_pMovieTexture, mat, m_dMovieMeshList[i].m_textureIndex, false);
+		}
+	}
+}
 
 
 #include "../../Slayer/StdOS/PC/pcStdFile.h"
@@ -755,10 +755,10 @@ void IMovieTrigger::Prop_Serialize() // FUNCTION: SHH 0x10376220
 	pProperty = pDef->Prop_AddFlt("End Fade Out Time", m_endFadeOutTime, 0, -1e38f, 1e38f)->SetHelpText("Once the solid color is done being held, the time it takes to fade back into the game");
 }
 
-const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac0
-{
-	return "movieplayer";
-}
+
+
+
+
 
 #include "RndModel.hpp"
 #include "../../Slayer/Engine/eGraphics/Geometry/RndMesh.h"
@@ -872,36 +872,22 @@ void IMovieTrigger::PlayMovie() // FUNCTION: SHH 0x10375a80
 	m_pMovieInterface->Play();
 }
 
-void IMovieTrigger::UpdateMeshListFromMovie() // FUNCTION: SHH 0x10375f30
-{
-	if (!IsMovieLoaded())
-		return;
-	if (IsFullScreen())
-		return;
-	m_pMovieTexture.SetPtr(m_pMovieInterface->GetCurrentFrame());
-	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
-	{
-		for (int j = 0, subLen = m_dMovieMeshList[i].m_dSubMesh.Length(); j < subLen; ++j)
-		{
-			TResource<TRndMaterial> mat;
-			m_dMovieMeshList[i].m_dSubMesh[j]->VisualHint_Texture(m_pMovieTexture, mat, m_dMovieMeshList[i].m_textureIndex, false);
-		}
-	}
-}
 
-void IMovieTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10376730
-{
-	ITrigger::SlayEd_QueryDrawInfo(dList);
-	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
-		m_dMovieMeshList[i].SlayEd_QueryDrawInfo();
-	if (m_pTriggerWhenFinished)
-		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenFinished, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
-	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
-	{
-		if (m_dMovieMeshList[i].m_pMesh)
-			dList.Add(new TInstRenderDataLink(this, m_dMovieMeshList[i].m_pMesh, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10377960 ??0TRndVisualHintP_Texture@@QAE@AAU?$TResource@UTRndTexture@@@@I_N@Z
 // FUNCTION: SHH 0x10377a60 ?Duplicate@TRndVisualHintP_Texture@@MAEPAUTRndVisualHint@@XZ
@@ -910,7 +896,6 @@ void IMovieTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FU
 // FUNCTION: SHH 0x10377b70 ?Duplicate@TRndVisualHintT_Texture@@MAEPAUTRndVisualHint@@XZ
 // FUNCTION: SHH 0x10377c30 ??_ETRndVisualHintT_Texture@@UAEPAXI@Z
 // FUNCTION: SHH 0x10377c70 ?Allocate@?$TResource@UTRndTexture@@@@QAE_NPAUTRndTexture@@W4RESOURCETYPE@@@Z
-
 // FUNCTION: SHH 0x10377740 ?WaitTriggerDelayEnded@ITrigger@@UAEXXZ
 // FUNCTION: SHH 0x10377750 ?GetTypeInfo@IMovieTrigger@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10377780 ?IsTypeOf@IMovieTrigger@@UBE_NUTTypeInfoPrim@@@Z
@@ -930,5 +915,21 @@ void IMovieTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FU
 // FUNCTION: SHH 0x10379d80 ??0TMovieMesh@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1037a220 ??$UninitializedCopy@PAUTMovieMesh@@PAU1@@opt@@YAXPAUTMovieMesh@@00@Z
 // FUNCTION: SHH 0x1037a2e0 ??$MoveOpt@PAUTMovieMesh@@PAU1@@detail@opt@@YAXPAUTMovieMesh@@00U?$IsPODTag@$0A@@01@@Z
+void IMovieTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10376730
+{
+	ITrigger::SlayEd_QueryDrawInfo(dList);
+	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
+		m_dMovieMeshList[i].SlayEd_QueryDrawInfo();
+	if (m_pTriggerWhenFinished)
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenFinished, TRGB(0.0f, 0.0f, 1.0f), true, 1.0f, false));
+	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
+	{
+		if (m_dMovieMeshList[i].m_pMesh)
+			dList.Add(new TInstRenderDataLink(this, m_dMovieMeshList[i].m_pMesh, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
+	}
+}
 // FUNCTION: SHH 0x10377db0 ?Free@?$TResource@UTRndTexture@@@@QAE_N_N@Z
-
+const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac0
+{
+	return "movieplayer";
+}

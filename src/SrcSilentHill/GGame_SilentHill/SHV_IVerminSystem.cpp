@@ -1144,23 +1144,23 @@ IVerminSystem::~IVerminSystem() // FUNCTION: SHH 0x10ec8480
 {
 }
 
+void IVerminSystem::SlayEd_Init() // FUNCTION: SHH 0x10ec8500
+{
+}
 
+void IVerminSystem::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ec8510
+{
+	IEntity::SlayEd_QueryDrawInfo(dList);
+	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; ++i)
+		m_dVerminTemplate[i].SlayEd_QueryDrawInfo(this, dList);
+	for (unsigned int i = 0, numi = m_dpReactTo.Length(); i < numi; ++i)
+		dList.Add(new TInstRenderDataLink(this, m_dpReactTo.At(i), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+const char* IVerminSystem::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ec8700
+{
+	return "verminsystem";
+}
 
 
 
@@ -1496,23 +1496,23 @@ void IVerminSystem::StreamingCallbackLoad(TResource_Base* pMasterResource, void*
 
 
 
-void IVerminSystem::SlayEd_Init() // FUNCTION: SHH 0x10ec8500
-{
-}
 
-void IVerminSystem::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ec8510
-{
-	IEntity::SlayEd_QueryDrawInfo(dList);
-	for (unsigned int i = 0, numi = m_dVerminTemplate.Length(); i < numi; ++i)
-		m_dVerminTemplate[i].SlayEd_QueryDrawInfo(this, dList);
-	for (unsigned int i = 0, numi = m_dpReactTo.Length(); i < numi; ++i)
-		dList.Add(new TInstRenderDataLink(this, m_dpReactTo.At(i), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
-}
 
-const char* IVerminSystem::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ec8700
-{
-	return "verminsystem";
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10ecc9a0 ??_EIVerminManager@@UAEPAXI@Z // Compiler-generated deleting destructor.
 // FUNCTION: SHH 0x10eccb50 ??_EIVerminSystem@@UAEPAXI@Z // Compiler-generated deleting destructor.

@@ -1124,41 +1124,41 @@ TCinematic::~TCinematic() // FUNCTION: SHH 0x107a6f10
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TCinematic& TCinematic::operator=(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a73e0
+{
+	m_isLocalIdentity = false;
+	m_noScalePresent = false;
+	m_firstEventTime = aCinematic.m_firstEventTime;
+	m_lastEventTime = aCinematic.m_lastEventTime;
+	m_nSingleEventCount = aCinematic.m_nSingleEventCount;
+	m_strName = aCinematic.m_strName;
+	m_vPivot = aCinematic.m_vPivot;
+	m_bLoop = aCinematic.m_bLoop;
+	m_bInvertRotations = aCinematic.m_bInvertRotations;
+	m_aCinePositionList = aCinematic.m_aCinePositionList;
+	m_aCineOrientationList = aCinematic.m_aCineOrientationList;
+	m_aCineLocalRotationList = aCinematic.m_aCineLocalRotationList;
+	m_aCineScaleList = aCinematic.m_aCineScaleList;
+	m_aCineFOVList = aCinematic.m_aCineFOVList;
+	m_aCineFadeList = aCinematic.m_aCineFadeList;
+	m_aCineTimeScaleList = aCinematic.m_aCineTimeScaleList;
+	m_aCineAlphaList = aCinematic.m_aCineAlphaList;
+	m_aCineAnimationTriggerList = aCinematic.m_aCineAnimationTriggerList;
+	m_aCineEventList = aCinematic.m_aCineEventList;
+	m_aCineDiffusePositionList = aCinematic.m_aCineDiffusePositionList;
+	m_aCineDiffuseRotationList = aCinematic.m_aCineDiffuseRotationList;
+	m_aCineDiffuseScaleList = aCinematic.m_aCineDiffuseScaleList;
+	m_aCineSpecularPositionList = aCinematic.m_aCineSpecularPositionList;
+	m_aCineSpecularRotationList = aCinematic.m_aCineSpecularRotationList;
+	m_aCineSpecularScaleList = aCinematic.m_aCineSpecularScaleList;
+	m_aCineNormalPositionList = aCinematic.m_aCineNormalPositionList;
+	m_aCineNormalRotationList = aCinematic.m_aCineNormalRotationList;
+	m_aCineNormalScaleList = aCinematic.m_aCineNormalScaleList;
+	m_aCineAlphaPositionList = aCinematic.m_aCineAlphaPositionList;
+	m_aCineAlphaRotationList = aCinematic.m_aCineAlphaRotationList;
+	m_aCineAlphaScaleList = aCinematic.m_aCineAlphaScaleList;
+	return *this;
+}
 
 
 
@@ -1324,6 +1324,712 @@ void TCinematic::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107a7c70
 	UpdateLargestSingleEventCount();
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x107ad7f0 ?EnableLooping@TCineList@@UAEX_N@Z
+// FUNCTION: SHH 0x107ad800 ?GetEventCount@TCineList@@UAEHXZ
+// FUNCTION: SHH 0x107adc90 ?GetName@TCineScrollingTextureSpecularRotationList@@UAEPBDXZ
+// FUNCTION: SHH 0x107adcb0 ?IsValidType@TCineScrollingTextureSpecularScaleList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adcd0 ?GetName@TCineScrollingTextureSpecularScaleList@@UAEPBDXZ
+// FUNCTION: SHH 0x107adcf0 ?IsValidType@TCineScrollingTextureNormalPositionList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ade70 ?IsValidType@TCinePhaseEventList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adec0 ?IsValidType@TCineInterpolatedEventList@@UAE_NH@Z
+// FUNCTION: SHH 0x107adf10 ??0TCinePositionList@@QAE@XZ
+// FUNCTION: SHH 0x107ae040 ?IsValidType@TCinePositionList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae060 ?GetName@TCinePositionList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae080 ??_GTCinePositionList@@UAEPAXI@Z // Needs the original inline TKBPosSpline destruction boundary.
+// FUNCTION: SHH 0x107ae130 ??1TCineInterpolatedEventList@@UAE@XZ
+// FUNCTION: SHH 0x107ae150 ??1TCinePositionList@@UAE@XZ // Needs the original inline TKBPosSpline destruction boundary.
+// FUNCTION: SHH 0x107ae1e0 ??_GTCineInterpolatedEventList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae220 ?IsValidType@TCineOrientationList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae270 ?GetName@TCineOrientationList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae290 ??_ETCineOrientationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae2d0 ??1TCineOrientationList@@UAE@XZ
+// FUNCTION: SHH 0x107ae2f0 ?IsValidType@TCineLocalRotationList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae310 ?GetName@TCineLocalRotationList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae330 ??_GTCineLocalRotationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae370 ??1TCineLocalRotationList@@UAE@XZ
+// FUNCTION: SHH 0x107ae390 ?IsValidType@TCineScaleList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae3b0 ?GetName@TCineScaleList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae3d0 ??_GTCineScaleList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae410 ??1TCineScaleList@@UAE@XZ
+// FUNCTION: SHH 0x107ae430 ?IsValidType@TCineFOVList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae450 ?GetName@TCineFOVList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae470 ??_ETCineFOVList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae4b0 ??1TCineFOVList@@UAE@XZ
+// FUNCTION: SHH 0x107ae4d0 ?IsValidType@TCineTimeScaleList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae4f0 ?GetName@TCineTimeScaleList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae510 ??_GTCineTimeScaleList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae550 ??1TCineTimeScaleList@@UAE@XZ
+// FUNCTION: SHH 0x107ae570 ?IsValidType@TCineAlphaList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae590 ?GetName@TCineAlphaList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae5b0 ??_ETCineAlphaList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae5f0 ??1TCineAlphaList@@UAE@XZ
+// FUNCTION: SHH 0x107ae610 ?IsValidType@TCineFadeList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae630 ?GetName@TCineFadeList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae650 ??_GTCineFadeList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107ae730 ??1TCineAnimationTriggerList@@UAE@XZ
+// FUNCTION: SHH 0x107ae750 ??_GTCinePhaseEventList@@UAEPAXI@Z
 void TCinematic::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x107a8220
 {
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
@@ -1331,11 +2037,11 @@ void TCinematic::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned in
 		m_aCineListList[i]->UpdateRefLinks(aRefLinkHash, nRefType);
 	}
 }
-
+// FUNCTION: SHH 0x107ae790 ??0TCineInstantEventList@@QAE@XZ
 bool TCinematic::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x107a8290
 {
 	bool bIsRef = false;
-
+// FUNCTION: SHH 0x107ae810 ??1TCineInstantEventList@@UAE@XZ
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
 	{
 		if (m_aCineListList[i]->IsRef(nRef, nRefType))
@@ -1344,10 +2050,10 @@ bool TCinematic::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: 
 			break;
 		}
 	}
-
+// FUNCTION: SHH 0x107ae830 ??_GTCineInstantEventList@@UAEPAXI@Z
 	return bIsRef;
 }
-
+// FUNCTION: SHH 0x107ae870 ?SetName@TCinematic@@UAEXPBD@Z
 void TCinematic::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x107a8310
 {
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
@@ -1355,7 +2061,7 @@ void TCinematic::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsig
 		m_aCineListList[i]->UpdateRef(nRefOld, nRefNew, nRefType);
 	}
 }
-
+// FUNCTION: SHH 0x107ae8a0 ?GetName@TCinematic@@UAEPBDXZ
 void TCinematic::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107a8380
 {
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
@@ -1363,65 +2069,24 @@ void TCinematic::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int n
 		m_aCineListList[i]->AccumulateRef(aRefArray, nRefType);
 	}
 }
-
+// FUNCTION: SHH 0x107ae8c0 ?GetTime@TCinematic@@UAEMXZ
 int TCinematic::GetEventCount() // FUNCTION: SHH 0x107a83f0
 {
 	int nEventCount = 0;
-
+// FUNCTION: SHH 0x107ae8e0 ?GetPivot@TCinematic@@UAE?AUTVector@@XZ
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
 	{
 		nEventCount += m_aCineListList[i]->GetEventCount();
 	}
-
+// FUNCTION: SHH 0x107ae930 ?begin@TCinematic@@UAE?AUiterator@1@XZ
 	return nEventCount;
 }
-
+// FUNCTION: SHH 0x107ae9f0 ?UpdateEventList@iterator@TCinematic@@QAEXXZ
 bool TCinematic::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a8460
 {
 	return AddEvent(pEvent, false, true);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// FUNCTION: SHH 0x107aea50 ?end@TCinematic@@UAE?AUiterator@1@XZ
 bool TCinematic::AddEvent(TCine_Event* pEvent, bool bMinTick, bool bUpdateLargest) // FUNCTION: SHH 0x107a8490
 {
 	bool bReturn = false;
@@ -1450,11 +2115,11 @@ bool TCinematic::AddEvent(TCine_Event* pEvent, bool bMinTick, bool bUpdateLarges
 	CacheFirstLastEventTimes();
 	return bReturn;
 }
-
+// FUNCTION: SHH 0x107aeb00 ?findnext@TCinematic@@UAE?AUiterator@1@M@Z
 void TCinematic::ApplyEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a85f0
 {
 	TCine_Event::AdjustTick(pEvent->m_fTime, true);
-
+// FUNCTION: SHH 0x107aebc0 ??_Giterator@TCinematic@@UAEPAXI@Z
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
 	{
 		if (m_aCineListList[i]->IsValidType(pEvent->GetEventType()))
@@ -1463,14 +2128,14 @@ void TCinematic::ApplyEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a85f0
 			break;
 		}
 	}
-
+// FUNCTION: SHH 0x107aec40 ??1TCineScrollingTextureDiffusePositionList@@UAE@XZ
 	pEvent->OnPropChanged(this);
-
-
+// FUNCTION: SHH 0x107aec60 ??1TCineScrollingTextureDiffuseRotationList@@UAE@XZ
+// FUNCTION: SHH 0x107aec80 ??1TCineScrollingTextureDiffuseScaleList@@UAE@XZ
 	UpdateLargestSingleEventCount();
 	CacheFirstLastEventTimes();
 }
-
+// FUNCTION: SHH 0x107aeca0 ??1TCineScrollingTextureSpecularPositionList@@UAE@XZ
 void TCinematic::RemoveEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a86c0
 {
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
@@ -1481,104 +2146,11 @@ void TCinematic::RemoveEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a86c0
 			break;
 		}
 	}
-
+// FUNCTION: SHH 0x107aecc0 ??1TCineScrollingTextureSpecularRotationList@@UAE@XZ
 	UpdateLargestSingleEventCount();
 	CacheFirstLastEventTimes();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// FUNCTION: SHH 0x107aece0 ??1TCineScrollingTextureSpecularScaleList@@UAE@XZ
 void TCinematic::ApplyPosition(TCine_Position& aCinePosition) // FUNCTION: SHH 0x107a8770
 {
 	bool shouldAdd = true;
@@ -1592,7 +2164,7 @@ void TCinematic::ApplyPosition(TCine_Position& aCinePosition) // FUNCTION: SHH 0
 	}
 	else
 		pPos = static_cast<TCine_Position*>(GetSimilarEvent(&aCinePosition, eventPrev));
-
+// FUNCTION: SHH 0x107aed00 ??1TCineScrollingTextureNormalPositionList@@UAE@XZ
 	if (shouldAdd)
 	{
 		if (pPos)
@@ -1605,7 +2177,7 @@ void TCinematic::ApplyPosition(TCine_Position& aCinePosition) // FUNCTION: SHH 0
 		ApplyEvent(pPos);
 	}
 }
-
+// FUNCTION: SHH 0x107aed20 ??1TCineScrollingTextureNormalRotationList@@UAE@XZ
 TCine_Event* TCinematic::GetSimilarEvent(TCine_Event* pEvent, TCinematic::EEventOrder eOrder) // FUNCTION: SHH 0x107a88d0
 {
 	TCine_Event* pReturn = 0;
@@ -1647,965 +2219,17 @@ TCine_Event* TCinematic::GetSimilarEvent(TCine_Event* pEvent, TCinematic::EEvent
 	}
 	return pReturn;
 }
-
+// FUNCTION: SHH 0x107aed40 ??1TCineScrollingTextureNormalScaleList@@UAE@XZ
 void TCinematic::EnableLooping(bool bEnable) // FUNCTION: SHH 0x107a8b60
 {
 	m_bLoop = bEnable;
-
+// FUNCTION: SHH 0x107aed60 ??1TCineScrollingTextureAlphaPositionList@@UAE@XZ
 	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
 	{
 		m_aCineListList[i]->EnableLooping(m_bLoop);
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-int TCinematic::GetSingleEventCount() // FUNCTION: SHH 0x107a9470
-{
-	return m_nSingleEventCount;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-int TCinematic::GetEventLevel(TCine_Event* pEvent) // FUNCTION: SHH 0x107a9490
-{
-	int nLevel = 0;
-	for (int i = 0, nCount = m_aCineListList.Length() - 1; i < nCount; ++i)
-	{
-		TCineList* pList = m_aCineListList.At(i);
-		if (pList->IsValidType(pEvent->GetEventType()))
-			break;
-		else if (pList->GetEventCount() != 0)
-			++nLevel;
-	}
-	if (pEvent->IsInstantEvent())
-	{
-		TArray<TCine_Event*> aEventList;
-		m_aCineEventList.UpdateEventList(aEventList, pEvent->m_fTime);
-		for (int i = 0, nCount = aEventList.Length(); i < nCount; ++i)
-		{
-			if (aEventList[i] == pEvent)
-				break;
-			++nLevel;
-		}
-	}
-	return nLevel;
-}
-
-float TCinematic::GetEventBeginTime(TCine_Event* pEvent) // FUNCTION: SHH 0x107a95f0
-{
-	return pEvent->GetBeginTime();
-}
-
-float TCinematic::GetEventEndTime(TCine_Event* pEvent) // FUNCTION: SHH 0x107a9610
-{
-	float fEndTime = pEvent->GetEndTime();
-	if (pEvent->IsInterpolatedEvent())
-	{
-		TCine_Event* pNextEvent = GetSimilarEvent(pEvent, eventNext);
-		if (pNextEvent)
-		{
-			TCine_Interp* pPrevious = static_cast<TCine_Interp*>(pEvent);
-			if (!pPrevious->m_bHoldToNextEvent && !pEvent->IsEventDataEqual(pNextEvent))
-				fEndTime = pNextEvent->GetBeginTime();
-		}
-	}
-	return fEndTime;
-}
-
-
-
-
-
-void TCinematic::CacheFirstLastEventTimes() // FUNCTION: SHH 0x107a96a0
-{
-	m_firstEventTime = FindFirstEventTime();
-	m_lastEventTime = FindLastEventTime();
-}
-
-float TCinematic::FindFirstEventTime() const // FUNCTION: SHH 0x107a96e0
-{
-	float fFirstTime = FLT_MAX;
-
-	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
-	{
-		fFirstTime = MMin(fFirstTime, m_aCineListList[i]->GetFirstEventTime());
-	}
-	return fFirstTime;
-}
-
-float TCinematic::FindLastEventTime() const // FUNCTION: SHH 0x107a9770
-{
-	float fLastTime = m_aCineListList.Length() ? -FLT_MAX : 0.0f;
-
-	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
-	{
-		fLastTime = MMax(fLastTime, m_aCineListList[i]->GetLastEventTime());
-	}
-	return fLastTime;
-}
-
-
-
-float TCinematic::GetNextEventTime(float fTime) // FUNCTION: SHH 0x107a9830
-{
-	float fNextTime = FLT_MAX;
-
-	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
-	{
-		fNextTime = MMin(fNextTime, m_aCineListList[i]->GetNextEventTime(fTime));
-	}
-
-	return fNextTime;
-}
-
-float TCinematic::GetPrevEventTime(float fTime) // FUNCTION: SHH 0x107a98d0
-{
-	float fPrevTime = m_aCineListList.Length() ? -FLT_MAX : 0.0f;
-
-	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
-	{
-		fPrevTime = MMax(fPrevTime, m_aCineListList[i]->GetPrevEventTime(fTime));
-	}
-
-	return fPrevTime;
-}
-
-bool TCinematic::UpdateEventList(TArray<TCine_Event*>& aEventList, float fTime) // FUNCTION: SHH 0x107a99a0
-{
-	bool bReturn = false;
-	aEventList.SetLength(0, 0);
-
-	if (fTime > -FLT_MAX && fTime < FLT_MAX)
-	{
-		for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
-		{
-			if (m_aCineListList[i]->UpdateEventList(aEventList, fTime))
-				bReturn = true;
-		}
-	}
-
-	return bReturn;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TCinematic::IsInterruptable(TCinematic* pCinematic, float& fTime) // FUNCTION: SHH 0x107a9a50
-{
-	bool bReturn = false;
-	if (pCinematic->IsPlaying(fTime))
-	{
-		if (!IsPlaying(fTime))
-		{
-			fTime = GetLastEventTime();
-			bReturn = true;
-		}
-		else if (GetFirstEventTime() < pCinematic->GetFirstEventTime())
-		{
-			fTime = pCinematic->GetFirstEventTime();
-			bReturn = true;
-		}
-	}
-	return bReturn;
-}
-
-bool TCinematic::Elapse(float fTime) // FUNCTION: SHH 0x107a9bb0
-{
-	return Elapse(m_pCineEventData->m_fTime + fTime, false);
-}
-
-void TCinematic::PausedTick() // FUNCTION: SHH 0x107a9bf0
-{
-	for (int iList = 0, nLists = m_aCineListList.Length(); iList < nLists; ++iList)
-		m_aCineListList[iList]->PausedTick();
-}
-
-bool TCinematic::SetTime(float fTime) // FUNCTION: SHH 0x107a9c50
-{
-	return Elapse(fTime, true);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TCinematic::Elapse(float fTime, bool bJog) // FUNCTION: SHH 0x107a9c70
-{
-	bool bReturn = false;
-	if ((!bJog && fTime == 0.0 && m_pCineEventData->m_fTime == 0.0) || m_pCineEventData->m_fTime != fTime)
-	{
-		TElapseZone aElapseZoneList[2];
-		int count = GetElapseZones(m_pCineEventData->m_fTime, fTime, aElapseZoneList);
-		float fElapsed = 0.0f;
-		for (int i = 0; i < count; ++i)
-			fElapsed += aElapseZoneList[i].m_fEndTime - aElapseZoneList[i].m_fBeginTime;
-		m_pCineEventData->m_pObject->m_pCinematics->GetAnimPreviewData().Tick(fElapsed);
-		TCineElapse aCineElapse;
-		aCineElapse.m_pEventData = m_pCineEventData;
-		aCineElapse.m_bJog = bJog;
-		m_pCineEventData->m_fTime = fTime;
-		for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
-		{
-			for (int j = 0; j < count; ++j)
-			{
-				aCineElapse.m_aElapseZone = aElapseZoneList[j];
-				if (m_aCineListList[i]->Elapse(aCineElapse))
-					bReturn = true;
-			}
-		}
-	}
-	return bReturn;
-}
-
-bool TCinematic::TriggerEvents(float TimeStart, float TimeEnd) // FUNCTION: SHH 0x107a9e30
-{
-	bool bReturn = false;
-	TElapseZone aElapseZoneList[2];
-	int nZoneCount = GetElapseZones(TimeStart, TimeEnd, aElapseZoneList);
-	TCineEventData CineEventData(*m_pCineEventData);
-	CineEventData.m_fTime = TimeEnd;
-	TCineElapse aCineElapse;
-	aCineElapse.m_pEventData = &CineEventData;
-	aCineElapse.m_bJog = false;
-	for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
-	{
-		for (int j = 0; j < nZoneCount; ++j)
-		{
-			aCineElapse.m_aElapseZone = aElapseZoneList[j];
-			if (m_aCineListList[i]->Elapse(aCineElapse))
-				bReturn = true;
-		}
-	}
-	return bReturn;
-}
-
-int TCinematic::GetElapseZones(float fPrevTime, float fNextTime, TElapseZone aElapseZoneList[2]) // FUNCTION: SHH 0x107a9f70
-{
-	int nReturn = 0;
-	if (TGO::RunningEditor() && MAbs(fPrevTime - fNextTime) > MathMax(MathMax(fPrevTime, fNextTime), GetLastEventTime()) * 0.75f)
-	{
-		float fTemp = fPrevTime;
-		fPrevTime = fNextTime;
-		fNextTime = fTemp;
-	}
-	float fBeginTime = GetElapseTime(fPrevTime);
-	float fEndTime = GetElapseTime(fNextTime);
-	if (fPrevTime <= fNextTime)
-	{
-		if (fBeginTime <= fEndTime)
-		{
-			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
-			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
-			++nReturn;
-		}
-		else
-		{
-			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
-			aElapseZoneList[nReturn].m_fEndTime = GetLastEventTime();
-			++nReturn;
-			aElapseZoneList[nReturn].m_fBeginTime = GetFirstEventTime();
-			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
-			++nReturn;
-		}
-	}
-	else
-	{
-		if (fBeginTime >= fEndTime)
-		{
-			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
-			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
-			++nReturn;
-		}
-		else
-		{
-			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
-			aElapseZoneList[nReturn].m_fEndTime = GetFirstEventTime();
-			++nReturn;
-			aElapseZoneList[nReturn].m_fBeginTime = GetLastEventTime();
-			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
-			++nReturn;
-		}
-	}
-	return nReturn;
-}
-
-float TCinematic::GetElapseTime(float fTime) // FUNCTION: SHH 0x107aa220
-{
-	if (m_bLoop && fTime > GetLastEventTime())
-	{
-		fTime = MathWrapRangeFloat(fTime, GetFirstEventTime(), GetLastEventTime());
-	}
-	TCine_Event::AdjustTick(fTime, false);
-	return fTime;
-}
-void TCinematic::Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x107aa2e0
-{
-	m_vPivot = tm * m_vPivot;
-	m_aCinePositionList.Transform(tm);
-}
-
-
-float TCinematic::GetArcLength(float Time) // FUNCTION: SHH 0x107aa340
-{
-	return m_aCinePositionList.GetArcLength(Time);
-}
-
-
-TVector TCinematic::GetVelocity(float Time) // FUNCTION: SHH 0x107aa360
-{
-	return m_aCinePositionList.GetVelocity(Time);
-}
-
-
-TVector TCinematic::GetAcceleration(float Time) // FUNCTION: SHH 0x107aa390
-{
-	return m_aCinePositionList.GetAcceleration(Time);
-}
-
-
-
-
-TVector TCinematic::GetPosition(float fTime) // FUNCTION: SHH 0x107aa3c0
-{
-	if (IStandard->base.pIF->pStaticParams && (!m_bLoop || fTime <= m_lastEventTime))
-	{
-		return m_aCinePositionList.GetPosition(fTime);
-	}
-	else
-	{
-		return m_aCinePositionList.GetPosition(GetElapseTime(fTime));
-	}
-}
-
-TVector TCinematic::GetRotation(float fTime) // FUNCTION: SHH 0x107aa450
-{
-	if (m_aCineOrientationList.Length() == 1)
-		return static_cast<TCine_Orientation*>(*m_aCineOrientationList.Begin())->GetOrientation();
-
-	TVector vReturn = m_aCineOrientationList.GetRotation(GetElapseTime(fTime));
-
-	if (IStandard->base.pIF->pStaticParams && m_bInvertRotations)
-		vReturn = -vReturn;
-
-	return vReturn;
-}
-
-
-
-
-TVector TCinematic::GetLocalRotation(float fTime) // FUNCTION: SHH 0x107aa5f0
-{
-	if (m_aCineLocalRotationList.Length() == 1)
-		return static_cast<TCine_Orientation*>(*m_aCineLocalRotationList.Begin())->GetOrientation();
-
-	TVector vReturn = m_aCineLocalRotationList.GetRotation(GetElapseTime(fTime));
-	return vReturn;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-static const TVector NOSCALE(1.0f, 1.0f, 1.0f);
-
-TVector TCinematic::GetScale(float fTime) // FUNCTION: SHH 0x107aa6f0
-{
-	if (m_noScalePresent)
-		return NOSCALE;
-	int nLength = m_aCineScaleList.Length();
-	if (nLength == 1)
-	{
-		TVector ret = static_cast<TCine_Scale*>(*m_aCineScaleList.Begin())->GetScale();
-		m_noScalePresent = ret.Compare(NOSCALE, 0.001f);
-		return ret;
-	}
-	else if (nLength == 0)
-	{
-		m_noScalePresent = true;
-		return NOSCALE;
-	}
-	return m_aCineScaleList.GetScale(GetElapseTime(fTime));
-}
-
-float TCinematic::GetFOV(float fTime) // FUNCTION: SHH 0x107aa8a0
-{
-	return m_aCineFOVList.GetFOV(GetElapseTime(fTime));
-}
-
-float TCinematic::GetTimeScale(float fTime) // FUNCTION: SHH 0x107aa8e0
-{
-	return m_aCineTimeScaleList.GetTimeScale(GetElapseTime(fTime));
-}
-
-TRGBA TCinematic::GetFade(float fTime) // FUNCTION: SHH 0x107aa920
-{
-	return m_aCineFadeList.GetFade(GetElapseTime(fTime));
-}
-
-float TCinematic::GetAlpha(float fTime) // FUNCTION: SHH 0x107aa960
-{
-	return m_aCineAlphaList.GetAlpha(GetElapseTime(fTime));
-}
-
-float TCinematic::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: SHH 0x107aa9a0
-{
-	return m_aCinePositionList.GetTimeFromClosestPosition(pos);
-}
-
-float TCinematic::GetTimeFromClosestPosition(const TVector& pos, float SearchPasses) // FUNCTION: SHH 0x107aa9c0
-{
-	return m_aCinePositionList.GetTimeFromClosestPosition(pos, SearchPasses);
-}
-
-void TCinematic::SetPivot(const TVector& vPivot) // FUNCTION: SHH 0x107aa9f0
-{
-	m_vPivot = vPivot;
-}
-
-// FUNCTION: SHH 0x107ad7f0 ?EnableLooping@TCineList@@UAEX_N@Z
-// FUNCTION: SHH 0x107ad800 ?GetEventCount@TCineList@@UAEHXZ
-TMatrix4 TCinematic::GetParentMatrix(float fTime) // FUNCTION: SHH 0x107aaa20
-{
-	IObject* pParent = m_pCineEventData->m_pObject->Hier_GetParent();
-
-	if (pParent)
-	{
-		float fParentTime = pParent->Cine_GetTime();
-
-		if (m_pCineEventData->m_fLastParentTime != fParentTime || TGO::RunningEditor())
-		{
-			m_pCineEventData->m_tmLastParent = pParent->Mtx_GetKeyframeHierarchyRelative(fParentTime, 0);
-			m_pCineEventData->m_fLastParentTime = fParentTime;
-		}
-	}
-
-	return m_pCineEventData->m_tmLastParent;
-}
-// FUNCTION: SHH 0x107adc90 ?GetName@TCineScrollingTextureSpecularRotationList@@UAEPBDXZ
-// FUNCTION: SHH 0x107adcb0 ?IsValidType@TCineScrollingTextureSpecularScaleList@@UAE_NH@Z
-// FUNCTION: SHH 0x107adcd0 ?GetName@TCineScrollingTextureSpecularScaleList@@UAEPBDXZ
-// FUNCTION: SHH 0x107adcf0 ?IsValidType@TCineScrollingTextureNormalPositionList@@UAE_NH@Z
-TMatrix4 TCinematic::Mtx_GetLocal(float fTime) // FUNCTION: SHH 0x107aab00
-{
-	if (m_isLocalIdentity)
-		return TMatrix4::IDENTITY;
-
-	TMatrix4 tm(true);
-	tm.InsertScale(GetScale(fTime));
-	m_isLocalIdentity = m_noScalePresent;
-
-	return tm;
-}
-// FUNCTION: SHH 0x107ade70 ?IsValidType@TCinePhaseEventList@@UAE_NH@Z
-// FUNCTION: SHH 0x107adec0 ?IsValidType@TCineInterpolatedEventList@@UAE_NH@Z
-// FUNCTION: SHH 0x107adf10 ??0TCinePositionList@@QAE@XZ
-// FUNCTION: SHH 0x107ae040 ?IsValidType@TCinePositionList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ae060 ?GetName@TCinePositionList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae080 ??_GTCinePositionList@@UAEPAXI@Z // Needs the original inline TKBPosSpline destruction boundary.
-// FUNCTION: SHH 0x107ae130 ??1TCineInterpolatedEventList@@UAE@XZ
-// FUNCTION: SHH 0x107ae150 ??1TCinePositionList@@UAE@XZ // Needs the original inline TKBPosSpline destruction boundary.
-// FUNCTION: SHH 0x107ae1e0 ??_GTCineInterpolatedEventList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107ae220 ?IsValidType@TCineOrientationList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ae270 ?GetName@TCineOrientationList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae290 ??_ETCineOrientationList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107ae2d0 ??1TCineOrientationList@@UAE@XZ
-// FUNCTION: SHH 0x107ae2f0 ?IsValidType@TCineLocalRotationList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ae310 ?GetName@TCineLocalRotationList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae330 ??_GTCineLocalRotationList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107ae370 ??1TCineLocalRotationList@@UAE@XZ
-// FUNCTION: SHH 0x107ae390 ?IsValidType@TCineScaleList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ae3b0 ?GetName@TCineScaleList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae3d0 ??_GTCineScaleList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107ae410 ??1TCineScaleList@@UAE@XZ
-// FUNCTION: SHH 0x107ae430 ?IsValidType@TCineFOVList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ae450 ?GetName@TCineFOVList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae470 ??_ETCineFOVList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107ae4b0 ??1TCineFOVList@@UAE@XZ
-// FUNCTION: SHH 0x107ae4d0 ?IsValidType@TCineTimeScaleList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ae4f0 ?GetName@TCineTimeScaleList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae510 ??_GTCineTimeScaleList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107ae550 ??1TCineTimeScaleList@@UAE@XZ
-// FUNCTION: SHH 0x107ae570 ?IsValidType@TCineAlphaList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ae590 ?GetName@TCineAlphaList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae5b0 ??_ETCineAlphaList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107ae5f0 ??1TCineAlphaList@@UAE@XZ
-// FUNCTION: SHH 0x107ae610 ?IsValidType@TCineFadeList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ae630 ?GetName@TCineFadeList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae650 ??_GTCineFadeList@@UAEPAXI@Z
-TMatrix4 TCinematic::Mtx_GetKeyframeRelative(float fTime) // FUNCTION: SHH 0x107aaba0
-{
-	TMatrix4 tmReturn(true);
-	tmReturn.rl = -(m_vPivot + m_pCineEventData->m_tmInitial.rl);
-	TVector vRotation = GetLocalRotation(fTime);
-	if (vRotation.IsNonZero())
-	{
-		if (vRotation.x != 0.0)
-			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rx.Normal(), vRotation.x * 0.017453292f);
-		if (vRotation.y != 0.0)
-			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.ry.Normal(), vRotation.y * 0.017453292f);
-		if (vRotation.z != 0.0)
-			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rz.Normal(), vRotation.z * 0.017453292f);
-	}
-	vRotation = GetRotation(fTime);
-	if (vRotation.IsNonZero())
-		ApplyRotationAnglesToMatrix(tmReturn, vRotation);
-	if (m_aCinePositionList.CanSkip())
-		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl;
-	else
-		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl + GetPosition(fTime);
-	if (GetOwner()->Hier_GetParent())
-		tmReturn *= GetParentMatrix(fTime);
-	return tmReturn;
-}
-
-TVector TCinematic::GetAnimationPivot(float fTime) // FUNCTION: SHH 0x107ab130
-{
-	return GetParentMatrix(fTime) * (m_pCineEventData->m_tmInitial.rl + m_vPivot + GetPosition(fTime));
-}
-// FUNCTION: SHH 0x107ae730 ??1TCineAnimationTriggerList@@UAE@XZ
-// FUNCTION: SHH 0x107ae750 ??_GTCinePhaseEventList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107ae790 ??0TCineInstantEventList@@QAE@XZ
-// FUNCTION: SHH 0x107ae810 ??1TCineInstantEventList@@UAE@XZ
-// FUNCTION: SHH 0x107ae830 ??_GTCineInstantEventList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107ae870 ?SetName@TCinematic@@UAEXPBD@Z
-// FUNCTION: SHH 0x107ae8a0 ?GetName@TCinematic@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae8c0 ?GetTime@TCinematic@@UAEMXZ
-// FUNCTION: SHH 0x107ae8e0 ?GetPivot@TCinematic@@UAE?AUTVector@@XZ
-// FUNCTION: SHH 0x107ae930 ?begin@TCinematic@@UAE?AUiterator@1@XZ
-// FUNCTION: SHH 0x107ae9f0 ?UpdateEventList@iterator@TCinematic@@QAEXXZ
-// FUNCTION: SHH 0x107aea50 ?end@TCinematic@@UAE?AUiterator@1@XZ
-// FUNCTION: SHH 0x107aeb00 ?findnext@TCinematic@@UAE?AUiterator@1@M@Z
-// FUNCTION: SHH 0x107aebc0 ??_Giterator@TCinematic@@UAEPAXI@Z
-// FUNCTION: SHH 0x107aec40 ??1TCineScrollingTextureDiffusePositionList@@UAE@XZ
-// FUNCTION: SHH 0x107aec60 ??1TCineScrollingTextureDiffuseRotationList@@UAE@XZ
-// FUNCTION: SHH 0x107aec80 ??1TCineScrollingTextureDiffuseScaleList@@UAE@XZ
-// FUNCTION: SHH 0x107aeca0 ??1TCineScrollingTextureSpecularPositionList@@UAE@XZ
-// FUNCTION: SHH 0x107aecc0 ??1TCineScrollingTextureSpecularRotationList@@UAE@XZ
-// FUNCTION: SHH 0x107aece0 ??1TCineScrollingTextureSpecularScaleList@@UAE@XZ
-// FUNCTION: SHH 0x107aed00 ??1TCineScrollingTextureNormalPositionList@@UAE@XZ
-// FUNCTION: SHH 0x107aed20 ??1TCineScrollingTextureNormalRotationList@@UAE@XZ
-// FUNCTION: SHH 0x107aed40 ??1TCineScrollingTextureNormalScaleList@@UAE@XZ
-// FUNCTION: SHH 0x107aed60 ??1TCineScrollingTextureAlphaPositionList@@UAE@XZ
 // FUNCTION: SHH 0x107aed80 ??1TCineScrollingTextureAlphaRotationList@@UAE@XZ
-// FUNCTION: SHH 0x107aeda0 ??1TCineScrollingTextureAlphaScaleList@@UAE@XZ
-// FUNCTION: SHH 0x107aedc0 ??_GTCineScrollingTextureDiffusePositionList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107aee00 ??_ETCineScrollingTextureDiffuseRotationList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107aee40 ??_GTCineScrollingTextureDiffuseScaleList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107aee80 ??_GTCineScrollingTextureSpecularPositionList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107aeec0 ??_ETCineScrollingTextureSpecularRotationList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107aef00 ??_ETCineScrollingTextureSpecularScaleList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107aef40 ??_ETCineScrollingTextureNormalPositionList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107aef80 ??_GTCineScrollingTextureNormalRotationList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107aefc0 ??_ETCineScrollingTextureNormalScaleList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107af000 ??_GTCineScrollingTextureAlphaPositionList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107af040 ??_GTCineScrollingTextureAlphaRotationList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107af080 ??_GTCineScrollingTextureAlphaScaleList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107af0c0 ??4TCinePositionList@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x107af1e0 ??Eiterator@TCinematic@@QAE?AU01@XZ
-// FUNCTION: SHH 0x107af280 ??1iterator@TCinematic@@UAE@XZ
-void TCinematic::OnPropChanged() // FUNCTION: SHH 0x107ab3c0
-{
-	for (int ii = 0, iTotal = m_aCineListList.Length(); ii < iTotal; ++ii)
-	{
-		TCineList* pCineList = m_aCineListList[ii];
-		if (pCineList)
-		{
-			for (TCineList::TEventIterator iEvent = pCineList->Begin(); iEvent != pCineList->End(); ++iEvent)
-			{
-				(*iEvent)->OnPropChanged(this);
-			}
-		}
-	}
-
-}
-
-TArchive& operator<<(TArchive& aArchive, TCinematic*& pCinematic) // FUNCTION: SHH 0x107ab480
-{
-	if (aArchive.IsReading())
-	{
-		pCinematic = new TCinematic;
-	}
-
-	pCinematic->Serialize(aArchive);
-	return aArchive;
-}
-// FUNCTION: SHH 0x107b0ba0 ?MoveToNewBuffer@?$TArray@PAUTCineList@@@@AAEXXZ
-// FUNCTION: SHH 0x107b0c50 ??$Add@PBQAUT_Keyframe@@@?$TArray@PAUT_Keyframe@@@@QAEXPBQAUT_Keyframe@@0@Z
-// FUNCTION: SHH 0x107b0c90 ??$Add@PBQAUTCine_Event@@@?$TArray@PAUTCine_Event@@@@QAEXPBQAUTCine_Event@@0@Z
-// FUNCTION: SHH 0x107b0cd0 ?SetAllocLength@?$TArray@PAUTCineList@@@@QAEXH@Z
-// FUNCTION: SHH 0x107b0e80 ?Allocate@?$TArray@PAUTCineList@@@@CAPAPAUTCineList@@H@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// FUNCTION: SHH 0x107b05f0 ?Add@?$TArray@PAUT_Keyframe@@@@QAEXABU1@@Z
-
-// FUNCTION: SHH 0x107b07b0 ?Add@?$TArray@PAUTCine_Event@@@@QAEXABU1@@Z
-
-// FUNCTION: SHH 0x107af960 ??4?$TArray@PAUT_Keyframe@@@@QAEAAU0@ABU0@@Z
-
-
-
-
-
-
-
-
-
-
-
 void TCinematic::UpdateLargestSingleEventCount() // FUNCTION: SHH 0x107a8bd0
 {
 	m_nSingleEventCount = 0;
@@ -2667,49 +2291,425 @@ void TCinematic::UpdateLargestSingleEventCount() // FUNCTION: SHH 0x107a8bd0
 	}
 	m_nSingleEventCount += nEventCount;
 }
-
-
-
-TCinematic& TCinematic::operator=(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a73e0
+// FUNCTION: SHH 0x107aeda0 ??1TCineScrollingTextureAlphaScaleList@@UAE@XZ
+int TCinematic::GetSingleEventCount() // FUNCTION: SHH 0x107a9470
 {
-	m_isLocalIdentity = false;
-	m_noScalePresent = false;
-	m_firstEventTime = aCinematic.m_firstEventTime;
-	m_lastEventTime = aCinematic.m_lastEventTime;
-	m_nSingleEventCount = aCinematic.m_nSingleEventCount;
-	m_strName = aCinematic.m_strName;
-	m_vPivot = aCinematic.m_vPivot;
-	m_bLoop = aCinematic.m_bLoop;
-	m_bInvertRotations = aCinematic.m_bInvertRotations;
-	m_aCinePositionList = aCinematic.m_aCinePositionList;
-	m_aCineOrientationList = aCinematic.m_aCineOrientationList;
-	m_aCineLocalRotationList = aCinematic.m_aCineLocalRotationList;
-	m_aCineScaleList = aCinematic.m_aCineScaleList;
-	m_aCineFOVList = aCinematic.m_aCineFOVList;
-	m_aCineFadeList = aCinematic.m_aCineFadeList;
-	m_aCineTimeScaleList = aCinematic.m_aCineTimeScaleList;
-	m_aCineAlphaList = aCinematic.m_aCineAlphaList;
-	m_aCineAnimationTriggerList = aCinematic.m_aCineAnimationTriggerList;
-	m_aCineEventList = aCinematic.m_aCineEventList;
-	m_aCineDiffusePositionList = aCinematic.m_aCineDiffusePositionList;
-	m_aCineDiffuseRotationList = aCinematic.m_aCineDiffuseRotationList;
-	m_aCineDiffuseScaleList = aCinematic.m_aCineDiffuseScaleList;
-	m_aCineSpecularPositionList = aCinematic.m_aCineSpecularPositionList;
-	m_aCineSpecularRotationList = aCinematic.m_aCineSpecularRotationList;
-	m_aCineSpecularScaleList = aCinematic.m_aCineSpecularScaleList;
-	m_aCineNormalPositionList = aCinematic.m_aCineNormalPositionList;
-	m_aCineNormalRotationList = aCinematic.m_aCineNormalRotationList;
-	m_aCineNormalScaleList = aCinematic.m_aCineNormalScaleList;
-	m_aCineAlphaPositionList = aCinematic.m_aCineAlphaPositionList;
-	m_aCineAlphaRotationList = aCinematic.m_aCineAlphaRotationList;
-	m_aCineAlphaScaleList = aCinematic.m_aCineAlphaScaleList;
-	return *this;
+	return m_nSingleEventCount;
 }
-
-
-
-
-
+// FUNCTION: SHH 0x107aedc0 ??_GTCineScrollingTextureDiffusePositionList@@UAEPAXI@Z
+int TCinematic::GetEventLevel(TCine_Event* pEvent) // FUNCTION: SHH 0x107a9490
+{
+	int nLevel = 0;
+	for (int i = 0, nCount = m_aCineListList.Length() - 1; i < nCount; ++i)
+	{
+		TCineList* pList = m_aCineListList.At(i);
+		if (pList->IsValidType(pEvent->GetEventType()))
+			break;
+		else if (pList->GetEventCount() != 0)
+			++nLevel;
+	}
+	if (pEvent->IsInstantEvent())
+	{
+		TArray<TCine_Event*> aEventList;
+		m_aCineEventList.UpdateEventList(aEventList, pEvent->m_fTime);
+		for (int i = 0, nCount = aEventList.Length(); i < nCount; ++i)
+		{
+			if (aEventList[i] == pEvent)
+				break;
+			++nLevel;
+		}
+	}
+	return nLevel;
+}
+// FUNCTION: SHH 0x107aee00 ??_ETCineScrollingTextureDiffuseRotationList@@UAEPAXI@Z
+float TCinematic::GetEventBeginTime(TCine_Event* pEvent) // FUNCTION: SHH 0x107a95f0
+{
+	return pEvent->GetBeginTime();
+}
+// FUNCTION: SHH 0x107aee40 ??_GTCineScrollingTextureDiffuseScaleList@@UAEPAXI@Z
+float TCinematic::GetEventEndTime(TCine_Event* pEvent) // FUNCTION: SHH 0x107a9610
+{
+	float fEndTime = pEvent->GetEndTime();
+	if (pEvent->IsInterpolatedEvent())
+	{
+		TCine_Event* pNextEvent = GetSimilarEvent(pEvent, eventNext);
+		if (pNextEvent)
+		{
+			TCine_Interp* pPrevious = static_cast<TCine_Interp*>(pEvent);
+			if (!pPrevious->m_bHoldToNextEvent && !pEvent->IsEventDataEqual(pNextEvent))
+				fEndTime = pNextEvent->GetBeginTime();
+		}
+	}
+	return fEndTime;
+}
+// FUNCTION: SHH 0x107aee80 ??_GTCineScrollingTextureSpecularPositionList@@UAEPAXI@Z
+static const TVector NOSCALE(1.0f, 1.0f, 1.0f);
+// FUNCTION: SHH 0x107aeec0 ??_ETCineScrollingTextureSpecularRotationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aef00 ??_ETCineScrollingTextureSpecularScaleList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aef40 ??_ETCineScrollingTextureNormalPositionList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aef80 ??_GTCineScrollingTextureNormalRotationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107aefc0 ??_ETCineScrollingTextureNormalScaleList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107af000 ??_GTCineScrollingTextureAlphaPositionList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107af040 ??_GTCineScrollingTextureAlphaRotationList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107af080 ??_GTCineScrollingTextureAlphaScaleList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107af0c0 ??4TCinePositionList@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x107af1e0 ??Eiterator@TCinematic@@QAE?AU01@XZ
+// FUNCTION: SHH 0x107af280 ??1iterator@TCinematic@@UAE@XZ
+// FUNCTION: SHH 0x107b0ba0 ?MoveToNewBuffer@?$TArray@PAUTCineList@@@@AAEXXZ
+// FUNCTION: SHH 0x107b0c50 ??$Add@PBQAUT_Keyframe@@@?$TArray@PAUT_Keyframe@@@@QAEXPBQAUT_Keyframe@@0@Z
+void TCinematic::CacheFirstLastEventTimes() // FUNCTION: SHH 0x107a96a0
+{
+	m_firstEventTime = FindFirstEventTime();
+	m_lastEventTime = FindLastEventTime();
+}
+// FUNCTION: SHH 0x107b0c90 ??$Add@PBQAUTCine_Event@@@?$TArray@PAUTCine_Event@@@@QAEXPBQAUTCine_Event@@0@Z
+float TCinematic::FindFirstEventTime() const // FUNCTION: SHH 0x107a96e0
+{
+	float fFirstTime = FLT_MAX;
+// FUNCTION: SHH 0x107b0cd0 ?SetAllocLength@?$TArray@PAUTCineList@@@@QAEXH@Z
+	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
+	{
+		fFirstTime = MMin(fFirstTime, m_aCineListList[i]->GetFirstEventTime());
+	}
+	return fFirstTime;
+}
+// FUNCTION: SHH 0x107b0e80 ?Allocate@?$TArray@PAUTCineList@@@@CAPAPAUTCineList@@H@Z
+float TCinematic::FindLastEventTime() const // FUNCTION: SHH 0x107a9770
+{
+	float fLastTime = m_aCineListList.Length() ? -FLT_MAX : 0.0f;
+// FUNCTION: SHH 0x107b05f0 ?Add@?$TArray@PAUT_Keyframe@@@@QAEXABU1@@Z
+	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
+	{
+		fLastTime = MMax(fLastTime, m_aCineListList[i]->GetLastEventTime());
+	}
+	return fLastTime;
+}
+// FUNCTION: SHH 0x107b07b0 ?Add@?$TArray@PAUTCine_Event@@@@QAEXABU1@@Z
+float TCinematic::GetNextEventTime(float fTime) // FUNCTION: SHH 0x107a9830
+{
+	float fNextTime = FLT_MAX;
+// FUNCTION: SHH 0x107af960 ??4?$TArray@PAUT_Keyframe@@@@QAEAAU0@ABU0@@Z
+	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
+	{
+		fNextTime = MMin(fNextTime, m_aCineListList[i]->GetNextEventTime(fTime));
+	}
+// FUNCTION: SHH 0x107aec00 ??_ETCinematic@@UAEPAXI@Z
+	return fNextTime;
+}
+// FUNCTION: SHH 0x107af160 ??4TSpline@@QAEAAU0@ABU0@@Z
+float TCinematic::GetPrevEventTime(float fTime) // FUNCTION: SHH 0x107a98d0
+{
+	float fPrevTime = m_aCineListList.Length() ? -FLT_MAX : 0.0f;
+// FUNCTION: SHH 0x107af2a0 ??0TCineEventData@@QAE@ABU0@@Z
+	for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
+	{
+		fPrevTime = MMax(fPrevTime, m_aCineListList[i]->GetPrevEventTime(fTime));
+	}
+// FUNCTION: SHH 0x107af3b0 ?ApplyRotationToMatrix@@YAXAAUTMatrix4@@ABUTVector@@M@Z
+	return fPrevTime;
+}
+// FUNCTION: SHH 0x107af7c0 ?ApplyRotationAnglesToMatrix@@YAXAAUTMatrix4@@ABUTVector@@@Z
+bool TCinematic::UpdateEventList(TArray<TCine_Event*>& aEventList, float fTime) // FUNCTION: SHH 0x107a99a0
+{
+	bool bReturn = false;
+	aEventList.SetLength(0, 0);
+// FUNCTION: SHH 0x107b0680 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@00@Z
+	if (fTime > -FLT_MAX && fTime < FLT_MAX)
+	{
+		for (int i = 0, count = m_aCineListList.Length(); i < count; ++i)
+		{
+			if (m_aCineListList[i]->UpdateEventList(aEventList, fTime))
+				bReturn = true;
+		}
+	}
+// FUNCTION: SHH 0x107af910 ??4?$TDList@PAUTCine_Event@@@@QAEAAU0@ABU0@@Z
+	return bReturn;
+}
+// FUNCTION: SHH 0x107afa40 ??1?$TDList@PAUTCine_Event@@@@QAE@XZ
+bool TCinematic::IsInterruptable(TCinematic* pCinematic, float& fTime) // FUNCTION: SHH 0x107a9a50
+{
+	bool bReturn = false;
+	if (pCinematic->IsPlaying(fTime))
+	{
+		if (!IsPlaying(fTime))
+		{
+			fTime = GetLastEventTime();
+			bReturn = true;
+		}
+		else if (GetFirstEventTime() < pCinematic->GetFirstEventTime())
+		{
+			fTime = pCinematic->GetFirstEventTime();
+			bReturn = true;
+		}
+	}
+	return bReturn;
+}
+// FUNCTION: SHH 0x107afa70 ?Clear@?$TDList@PAUTCine_Event@@@@QAEXXZ
+bool TCinematic::Elapse(float fTime) // FUNCTION: SHH 0x107a9bb0
+{
+	return Elapse(m_pCineEventData->m_fTime + fTime, false);
+}
+// FUNCTION: SHH 0x107afaf0 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@ABU1@@Z
+void TCinematic::PausedTick() // FUNCTION: SHH 0x107a9bf0
+{
+	for (int iList = 0, nLists = m_aCineListList.Length(); iList < nLists; ++iList)
+		m_aCineListList[iList]->PausedTick();
+}
+// FUNCTION: SHH 0x107afb50 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@ABQAUTCine_Event@@@Z
+bool TCinematic::SetTime(float fTime) // FUNCTION: SHH 0x107a9c50
+{
+	return Elapse(fTime, true);
+}
+// FUNCTION: SHH 0x107afc50 ?Remove@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@ABQAUTCine_Event@@@Z
+bool TCinematic::Elapse(float fTime, bool bJog) // FUNCTION: SHH 0x107a9c70
+{
+	bool bReturn = false;
+	if ((!bJog && fTime == 0.0 && m_pCineEventData->m_fTime == 0.0) || m_pCineEventData->m_fTime != fTime)
+	{
+		TElapseZone aElapseZoneList[2];
+		int count = GetElapseZones(m_pCineEventData->m_fTime, fTime, aElapseZoneList);
+		float fElapsed = 0.0f;
+		for (int i = 0; i < count; ++i)
+			fElapsed += aElapseZoneList[i].m_fEndTime - aElapseZoneList[i].m_fBeginTime;
+		m_pCineEventData->m_pObject->m_pCinematics->GetAnimPreviewData().Tick(fElapsed);
+		TCineElapse aCineElapse;
+		aCineElapse.m_pEventData = m_pCineEventData;
+		aCineElapse.m_bJog = bJog;
+		m_pCineEventData->m_fTime = fTime;
+		for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+		{
+			for (int j = 0; j < count; ++j)
+			{
+				aCineElapse.m_aElapseZone = aElapseZoneList[j];
+				if (m_aCineListList[i]->Elapse(aCineElapse))
+					bReturn = true;
+			}
+		}
+	}
+	return bReturn;
+}
+// FUNCTION: SHH 0x107afcd0 ?Remove@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@@Z
+bool TCinematic::TriggerEvents(float TimeStart, float TimeEnd) // FUNCTION: SHH 0x107a9e30
+{
+	bool bReturn = false;
+	TElapseZone aElapseZoneList[2];
+	int nZoneCount = GetElapseZones(TimeStart, TimeEnd, aElapseZoneList);
+	TCineEventData CineEventData(*m_pCineEventData);
+	CineEventData.m_fTime = TimeEnd;
+	TCineElapse aCineElapse;
+	aCineElapse.m_pEventData = &CineEventData;
+	aCineElapse.m_bJog = false;
+	for (int i = 0, nCount = m_aCineListList.Length(); i < nCount; ++i)
+	{
+		for (int j = 0; j < nZoneCount; ++j)
+		{
+			aCineElapse.m_aElapseZone = aElapseZoneList[j];
+			if (m_aCineListList[i]->Elapse(aCineElapse))
+				bReturn = true;
+		}
+	}
+	return bReturn;
+}
+// FUNCTION: SHH 0x107afdb0 ?Serialize@?$TDList@PAUTCine_Event@@@@UAEXAAUTArchive@@@Z
+int TCinematic::GetElapseZones(float fPrevTime, float fNextTime, TElapseZone aElapseZoneList[2]) // FUNCTION: SHH 0x107a9f70
+{
+	int nReturn = 0;
+	if (TGO::RunningEditor() && MAbs(fPrevTime - fNextTime) > MathMax(MathMax(fPrevTime, fNextTime), GetLastEventTime()) * 0.75f)
+	{
+		float fTemp = fPrevTime;
+		fPrevTime = fNextTime;
+		fNextTime = fTemp;
+	}
+	float fBeginTime = GetElapseTime(fPrevTime);
+	float fEndTime = GetElapseTime(fNextTime);
+	if (fPrevTime <= fNextTime)
+	{
+		if (fBeginTime <= fEndTime)
+		{
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
+			++nReturn;
+		}
+		else
+		{
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = GetLastEventTime();
+			++nReturn;
+			aElapseZoneList[nReturn].m_fBeginTime = GetFirstEventTime();
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
+			++nReturn;
+		}
+	}
+	else
+	{
+		if (fBeginTime >= fEndTime)
+		{
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
+			++nReturn;
+		}
+		else
+		{
+			aElapseZoneList[nReturn].m_fBeginTime = fBeginTime;
+			aElapseZoneList[nReturn].m_fEndTime = GetFirstEventTime();
+			++nReturn;
+			aElapseZoneList[nReturn].m_fBeginTime = GetLastEventTime();
+			aElapseZoneList[nReturn].m_fEndTime = fEndTime;
+			++nReturn;
+		}
+	}
+	return nReturn;
+}
+// FUNCTION: SHH 0x107b0710 ?PushBack@?$TDList@PAUTCine_Event@@@@QAEXABQAUTCine_Event@@@Z
+float TCinematic::GetElapseTime(float fTime) // FUNCTION: SHH 0x107aa220
+{
+	if (m_bLoop && fTime > GetLastEventTime())
+	{
+		fTime = MathWrapRangeFloat(fTime, GetFirstEventTime(), GetLastEventTime());
+	}
+	TCine_Event::AdjustTick(fTime, false);
+	return fTime;
+}
+// FUNCTION: SHH 0x107afef0 ??0?$TArray@PAUTCine_Event@@@@QAE@ABU0@@Z
+void TCinematic::Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x107aa2e0
+{
+	m_vPivot = tm * m_vPivot;
+	m_aCinePositionList.Transform(tm);
+}
+// FUNCTION: SHH 0x107affc0 ?SetLength@?$TArray@PAUTCine_Event@@@@QAEXHABQAUTCine_Event@@@Z
+float TCinematic::GetArcLength(float Time) // FUNCTION: SHH 0x107aa340
+{
+	return m_aCinePositionList.GetArcLength(Time);
+}
+// FUNCTION: SHH 0x107b00c0 ??0?$TArray@PAUTCineList@@@@QAE@XZ
+TVector TCinematic::GetVelocity(float Time) // FUNCTION: SHH 0x107aa360
+{
+	return m_aCinePositionList.GetVelocity(Time);
+}
+// FUNCTION: SHH 0x107b0140 ??1?$TArray@PAUTCineList@@@@UAE@XZ
+TVector TCinematic::GetAcceleration(float Time) // FUNCTION: SHH 0x107aa390
+{
+	return m_aCinePositionList.GetAcceleration(Time);
+}
+// FUNCTION: SHH 0x107ad850 ?Elapse@TCineList@@UAE_NAAUTCineElapse@@@Z
+TVector TCinematic::GetPosition(float fTime) // FUNCTION: SHH 0x107aa3c0
+{
+	if (IStandard->base.pIF->pStaticParams && (!m_bLoop || fTime <= m_lastEventTime))
+	{
+		return m_aCinePositionList.GetPosition(fTime);
+	}
+	else
+	{
+		return m_aCinePositionList.GetPosition(GetElapseTime(fTime));
+	}
+}
+// FUNCTION: SHH 0x107ad870 ?PausedTick@TCineList@@UAEXXZ
+TVector TCinematic::GetRotation(float fTime) // FUNCTION: SHH 0x107aa450
+{
+	if (m_aCineOrientationList.Length() == 1)
+		return static_cast<TCine_Orientation*>(*m_aCineOrientationList.Begin())->GetOrientation();
+// FUNCTION: SHH 0x107ad880 ?IsValidType@TCineList@@UAE_NH@Z
+	TVector vReturn = m_aCineOrientationList.GetRotation(GetElapseTime(fTime));
+// FUNCTION: SHH 0x107ad8a0 ?GetName@TCineList@@UAEPBDXZ
+	if (IStandard->base.pIF->pStaticParams && m_bInvertRotations)
+		vReturn = -vReturn;
+// FUNCTION: SHH 0x107ad8c0 ??_GTCineList@@UAEPAXI@Z
+	return vReturn;
+}
+// FUNCTION: SHH 0x107ada90 ??0TCineList@@QAE@XZ
+TVector TCinematic::GetLocalRotation(float fTime) // FUNCTION: SHH 0x107aa5f0
+{
+	if (m_aCineLocalRotationList.Length() == 1)
+		return static_cast<TCine_Orientation*>(*m_aCineLocalRotationList.Begin())->GetOrientation();
+// FUNCTION: SHH 0x107adb00 ?IsValidType@TCineInstantEventList@@UAE_NH@Z
+	TVector vReturn = m_aCineLocalRotationList.GetRotation(GetElapseTime(fTime));
+	return vReturn;
+}
+// FUNCTION: SHH 0x107adb50 ?GetName@TCineInstantEventList@@UAEPBDXZ
+TVector TCinematic::GetScale(float fTime) // FUNCTION: SHH 0x107aa6f0
+{
+	if (m_noScalePresent)
+		return NOSCALE;
+	int nLength = m_aCineScaleList.Length();
+	if (nLength == 1)
+	{
+		TVector ret = static_cast<TCine_Scale*>(*m_aCineScaleList.Begin())->GetScale();
+		m_noScalePresent = ret.Compare(NOSCALE, 0.001f);
+		return ret;
+	}
+	else if (nLength == 0)
+	{
+		m_noScalePresent = true;
+		return NOSCALE;
+	}
+	return m_aCineScaleList.GetScale(GetElapseTime(fTime));
+}
+// FUNCTION: SHH 0x107adb70 ?IsValidType@TCineScrollingTextureDiffusePositionList@@UAE_NH@Z
+float TCinematic::GetFOV(float fTime) // FUNCTION: SHH 0x107aa8a0
+{
+	return m_aCineFOVList.GetFOV(GetElapseTime(fTime));
+}
+// FUNCTION: SHH 0x107adb90 ?GetName@TCineScrollingTextureDiffusePositionList@@UAEPBDXZ
+float TCinematic::GetTimeScale(float fTime) // FUNCTION: SHH 0x107aa8e0
+{
+	return m_aCineTimeScaleList.GetTimeScale(GetElapseTime(fTime));
+}
+// FUNCTION: SHH 0x107adbb0 ?IsValidType@TCineScrollingTextureDiffuseRotationList@@UAE_NH@Z
+TRGBA TCinematic::GetFade(float fTime) // FUNCTION: SHH 0x107aa920
+{
+	return m_aCineFadeList.GetFade(GetElapseTime(fTime));
+}
+// FUNCTION: SHH 0x107adbd0 ?GetName@TCineScrollingTextureDiffuseRotationList@@UAEPBDXZ
+float TCinematic::GetAlpha(float fTime) // FUNCTION: SHH 0x107aa960
+{
+	return m_aCineAlphaList.GetAlpha(GetElapseTime(fTime));
+}
+// FUNCTION: SHH 0x107adbf0 ?IsValidType@TCineScrollingTextureDiffuseScaleList@@UAE_NH@Z
+float TCinematic::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: SHH 0x107aa9a0
+{
+	return m_aCinePositionList.GetTimeFromClosestPosition(pos);
+}
+// FUNCTION: SHH 0x107adc10 ?GetName@TCineScrollingTextureDiffuseScaleList@@UAEPBDXZ
+float TCinematic::GetTimeFromClosestPosition(const TVector& pos, float SearchPasses) // FUNCTION: SHH 0x107aa9c0
+{
+	return m_aCinePositionList.GetTimeFromClosestPosition(pos, SearchPasses);
+}
+// FUNCTION: SHH 0x107adc30 ?IsValidType@TCineScrollingTextureSpecularPositionList@@UAE_NH@Z
+void TCinematic::SetPivot(const TVector& vPivot) // FUNCTION: SHH 0x107aa9f0
+{
+	m_vPivot = vPivot;
+}
+// FUNCTION: SHH 0x107adc50 ?GetName@TCineScrollingTextureSpecularPositionList@@UAEPBDXZ
+TMatrix4 TCinematic::GetParentMatrix(float fTime) // FUNCTION: SHH 0x107aaa20
+{
+	IObject* pParent = m_pCineEventData->m_pObject->Hier_GetParent();
+// FUNCTION: SHH 0x107adc70 ?IsValidType@TCineScrollingTextureSpecularRotationList@@UAE_NH@Z
+	if (pParent)
+	{
+		float fParentTime = pParent->Cine_GetTime();
+// FUNCTION: SHH 0x107add10 ?GetName@TCineScrollingTextureNormalPositionList@@UAEPBDXZ
+		if (m_pCineEventData->m_fLastParentTime != fParentTime || TGO::RunningEditor())
+		{
+			m_pCineEventData->m_tmLastParent = pParent->Mtx_GetKeyframeHierarchyRelative(fParentTime, 0);
+			m_pCineEventData->m_fLastParentTime = fParentTime;
+		}
+	}
+// FUNCTION: SHH 0x107add30 ?IsValidType@TCineScrollingTextureNormalRotationList@@UAE_NH@Z
+	return m_pCineEventData->m_tmLastParent;
+}
+// FUNCTION: SHH 0x107add50 ?GetName@TCineScrollingTextureNormalRotationList@@UAEPBDXZ
+TMatrix4 TCinematic::Mtx_GetLocal(float fTime) // FUNCTION: SHH 0x107aab00
+{
+	if (m_isLocalIdentity)
+		return TMatrix4::IDENTITY;
+// FUNCTION: SHH 0x107add70 ?IsValidType@TCineScrollingTextureNormalScaleList@@UAE_NH@Z
+	TMatrix4 tm(true);
+	tm.InsertScale(GetScale(fTime));
+	m_isLocalIdentity = m_noScalePresent;
+// FUNCTION: SHH 0x107add90 ?GetName@TCineScrollingTextureNormalScaleList@@UAEPBDXZ
+	return tm;
+}
+// FUNCTION: SHH 0x107addb0 ?IsValidType@TCineScrollingTextureAlphaPositionList@@UAE_NH@Z
 inline TVector TMatrix4x4::operator*(const TVector& vec) const // FUNCTION: SHH 0x107ad900
 {
 	return TVector(
@@ -2717,20 +2717,54 @@ inline TVector TMatrix4x4::operator*(const TVector& vec) const // FUNCTION: SHH 
 		rx.y * vec.x + ry.y * vec.y + rz.y * vec.z + rl.y,
 		rx.z * vec.x + ry.z * vec.y + rz.z * vec.z + rl.z);
 }
-// FUNCTION: SHH 0x107aec00 ??_ETCinematic@@UAEPAXI@Z
-// FUNCTION: SHH 0x107af160 ??4TSpline@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x107af2a0 ??0TCineEventData@@QAE@ABU0@@Z
-
-// FUNCTION: SHH 0x107af3b0 ?ApplyRotationToMatrix@@YAXAAUTMatrix4@@ABUTVector@@M@Z
-// FUNCTION: SHH 0x107af7c0 ?ApplyRotationAnglesToMatrix@@YAXAAUTMatrix4@@ABUTVector@@@Z
-// FUNCTION: SHH 0x107b0680 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@00@Z
-
+// FUNCTION: SHH 0x107addd0 ?GetName@TCineScrollingTextureAlphaPositionList@@UAEPBDXZ
+// FUNCTION: SHH 0x107addf0 ?IsValidType@TCineScrollingTextureAlphaRotationList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ade10 ?GetName@TCineScrollingTextureAlphaRotationList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ade30 ?IsValidType@TCineScrollingTextureAlphaScaleList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ade50 ?GetName@TCineScrollingTextureAlphaScaleList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae690 ??1TCineFadeList@@UAE@XZ
+// FUNCTION: SHH 0x107ae6b0 ?IsValidType@TCineAnimationTriggerList@@UAE_NH@Z
+// FUNCTION: SHH 0x107ae6d0 ?GetName@TCineAnimationTriggerList@@UAEPBDXZ
+// FUNCTION: SHH 0x107ae6f0 ??_ETCineAnimationTriggerList@@UAEPAXI@Z
+// FUNCTION: SHH 0x107b0230 ?OnHeapSwitch@?$TArray@PAUTCineList@@@@UAEXXZ
+// FUNCTION: SHH 0x107b0270 ?OnHeapReset@?$TArray@PAUTCineList@@@@UAEXXZ
+TMatrix4 TCinematic::Mtx_GetKeyframeRelative(float fTime) // FUNCTION: SHH 0x107aaba0
+{
+	TMatrix4 tmReturn(true);
+	tmReturn.rl = -(m_vPivot + m_pCineEventData->m_tmInitial.rl);
+	TVector vRotation = GetLocalRotation(fTime);
+	if (vRotation.IsNonZero())
+	{
+		if (vRotation.x != 0.0)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rx.Normal(), vRotation.x * 0.017453292f);
+		if (vRotation.y != 0.0)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.ry.Normal(), vRotation.y * 0.017453292f);
+		if (vRotation.z != 0.0)
+			ApplyRotationToMatrix(tmReturn, m_pCineEventData->m_tmInitial.rz.Normal(), vRotation.z * 0.017453292f);
+	}
+	vRotation = GetRotation(fTime);
+	if (vRotation.IsNonZero())
+		ApplyRotationAnglesToMatrix(tmReturn, vRotation);
+	if (m_aCinePositionList.CanSkip())
+		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl;
+	else
+		tmReturn.rl += m_vPivot + m_pCineEventData->m_tmInitial.rl + GetPosition(fTime);
+	if (GetOwner()->Hier_GetParent())
+		tmReturn *= GetParentMatrix(fTime);
+	return tmReturn;
+}
+// FUNCTION: SHH 0x107b0330 ?Add@?$TArray@PAUTCineList@@@@QAEHABQAUTCineList@@@Z
+TVector TCinematic::GetAnimationPivot(float fTime) // FUNCTION: SHH 0x107ab130
+{
+	return GetParentMatrix(fTime) * (m_pCineEventData->m_tmInitial.rl + m_vPivot + GetPosition(fTime));
+}
+// FUNCTION: SHH 0x107b0490 ?Remove@?$TArray@PAUTCineList@@@@QAE_NH@Z
 bool TCinematic::IsTransformationApplicable() // FUNCTION: SHH 0x107ab210
 {
 	return m_pCineEventData->m_pObject->Hier_GetParent() || !m_aCinePositionList.IsEmpty()
 		|| !m_aCineOrientationList.IsEmpty() || !m_aCineScaleList.IsEmpty();
 }
-
+// FUNCTION: SHH 0x107b0500 ??_E?$TArray@PAUTCineList@@@@UAEPAXI@Z
 CINE_UPDATEMODE TCinematic::GetTranslationUpdateMode() // FUNCTION: SHH 0x107ab2a0
 {
 	CINE_UPDATEMODE mode = CINE_UPDATEMODE_LOCKED;
@@ -2746,7 +2780,7 @@ CINE_UPDATEMODE TCinematic::GetTranslationUpdateMode() // FUNCTION: SHH 0x107ab2
 	}
 	return mode;
 }
-
+// FUNCTION: SHH 0x107b0540 ?Reset@?$TArray@PAUT_Keyframe@@@@QAEXXZ
 CINE_UPDATEMODE TCinematic::GetOrientationUpdateMode() // FUNCTION: SHH 0x107ab330
 {
 	CINE_UPDATEMODE mode = CINE_UPDATEMODE_LOCKED;
@@ -2759,64 +2793,30 @@ CINE_UPDATEMODE TCinematic::GetOrientationUpdateMode() // FUNCTION: SHH 0x107ab3
 	}
 	return mode;
 }
-
-// FUNCTION: SHH 0x107af910 ??4?$TDList@PAUTCine_Event@@@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x107afa40 ??1?$TDList@PAUTCine_Event@@@@QAE@XZ
-// FUNCTION: SHH 0x107afa70 ?Clear@?$TDList@PAUTCine_Event@@@@QAEXXZ
-// FUNCTION: SHH 0x107afaf0 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@ABU1@@Z
-// FUNCTION: SHH 0x107afb50 ?Insert@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@ABQAUTCine_Event@@@Z
-// FUNCTION: SHH 0x107afc50 ?Remove@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@ABQAUTCine_Event@@@Z
-// FUNCTION: SHH 0x107afcd0 ?Remove@?$TDList@PAUTCine_Event@@@@QAE?AUiterator@1@U21@@Z
-// FUNCTION: SHH 0x107afdb0 ?Serialize@?$TDList@PAUTCine_Event@@@@UAEXAAUTArchive@@@Z
-// FUNCTION: SHH 0x107b0710 ?PushBack@?$TDList@PAUTCine_Event@@@@QAEXABQAUTCine_Event@@@Z
-
-
-
-// FUNCTION: SHH 0x107afef0 ??0?$TArray@PAUTCine_Event@@@@QAE@ABU0@@Z
-// FUNCTION: SHH 0x107affc0 ?SetLength@?$TArray@PAUTCine_Event@@@@QAEXHABQAUTCine_Event@@@Z
-// FUNCTION: SHH 0x107b00c0 ??0?$TArray@PAUTCineList@@@@QAE@XZ
-// FUNCTION: SHH 0x107b0140 ??1?$TArray@PAUTCineList@@@@UAE@XZ
-
-
-// FUNCTION: SHH 0x107ad850 ?Elapse@TCineList@@UAE_NAAUTCineElapse@@@Z
-// FUNCTION: SHH 0x107ad870 ?PausedTick@TCineList@@UAEXXZ
-// FUNCTION: SHH 0x107ad880 ?IsValidType@TCineList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ad8a0 ?GetName@TCineList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ad8c0 ??_GTCineList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107ada90 ??0TCineList@@QAE@XZ
-// FUNCTION: SHH 0x107adb00 ?IsValidType@TCineInstantEventList@@UAE_NH@Z
-// FUNCTION: SHH 0x107adb50 ?GetName@TCineInstantEventList@@UAEPBDXZ
-// FUNCTION: SHH 0x107adb70 ?IsValidType@TCineScrollingTextureDiffusePositionList@@UAE_NH@Z
-// FUNCTION: SHH 0x107adb90 ?GetName@TCineScrollingTextureDiffusePositionList@@UAEPBDXZ
-// FUNCTION: SHH 0x107adbb0 ?IsValidType@TCineScrollingTextureDiffuseRotationList@@UAE_NH@Z
-// FUNCTION: SHH 0x107adbd0 ?GetName@TCineScrollingTextureDiffuseRotationList@@UAEPBDXZ
-// FUNCTION: SHH 0x107adbf0 ?IsValidType@TCineScrollingTextureDiffuseScaleList@@UAE_NH@Z
-// FUNCTION: SHH 0x107adc10 ?GetName@TCineScrollingTextureDiffuseScaleList@@UAEPBDXZ
-// FUNCTION: SHH 0x107adc30 ?IsValidType@TCineScrollingTextureSpecularPositionList@@UAE_NH@Z
-// FUNCTION: SHH 0x107adc50 ?GetName@TCineScrollingTextureSpecularPositionList@@UAEPBDXZ
-// FUNCTION: SHH 0x107adc70 ?IsValidType@TCineScrollingTextureSpecularRotationList@@UAE_NH@Z
-// FUNCTION: SHH 0x107add10 ?GetName@TCineScrollingTextureNormalPositionList@@UAEPBDXZ
-// FUNCTION: SHH 0x107add30 ?IsValidType@TCineScrollingTextureNormalRotationList@@UAE_NH@Z
-// FUNCTION: SHH 0x107add50 ?GetName@TCineScrollingTextureNormalRotationList@@UAEPBDXZ
-// FUNCTION: SHH 0x107add70 ?IsValidType@TCineScrollingTextureNormalScaleList@@UAE_NH@Z
-// FUNCTION: SHH 0x107add90 ?GetName@TCineScrollingTextureNormalScaleList@@UAEPBDXZ
-// FUNCTION: SHH 0x107addb0 ?IsValidType@TCineScrollingTextureAlphaPositionList@@UAE_NH@Z
-// FUNCTION: SHH 0x107addd0 ?GetName@TCineScrollingTextureAlphaPositionList@@UAEPBDXZ
-// FUNCTION: SHH 0x107addf0 ?IsValidType@TCineScrollingTextureAlphaRotationList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ade10 ?GetName@TCineScrollingTextureAlphaRotationList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ade30 ?IsValidType@TCineScrollingTextureAlphaScaleList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ade50 ?GetName@TCineScrollingTextureAlphaScaleList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae690 ??1TCineFadeList@@UAE@XZ
-// FUNCTION: SHH 0x107ae6b0 ?IsValidType@TCineAnimationTriggerList@@UAE_NH@Z
-// FUNCTION: SHH 0x107ae6d0 ?GetName@TCineAnimationTriggerList@@UAEPBDXZ
-// FUNCTION: SHH 0x107ae6f0 ??_ETCineAnimationTriggerList@@UAEPAXI@Z
-// FUNCTION: SHH 0x107b0230 ?OnHeapSwitch@?$TArray@PAUTCineList@@@@UAEXXZ
-// FUNCTION: SHH 0x107b0270 ?OnHeapReset@?$TArray@PAUTCineList@@@@UAEXXZ
-// FUNCTION: SHH 0x107b0330 ?Add@?$TArray@PAUTCineList@@@@QAEHABQAUTCineList@@@Z
-// FUNCTION: SHH 0x107b0490 ?Remove@?$TArray@PAUTCineList@@@@QAE_NH@Z
-// FUNCTION: SHH 0x107b0500 ??_E?$TArray@PAUTCineList@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x107b0540 ?Reset@?$TArray@PAUT_Keyframe@@@@QAEXXZ
 // FUNCTION: SHH 0x107b0840 ?At@?$TArray@PAUTCineList@@@@QAEAAPAUTCineList@@H@Z
+void TCinematic::OnPropChanged() // FUNCTION: SHH 0x107ab3c0
+{
+	for (int ii = 0, iTotal = m_aCineListList.Length(); ii < iTotal; ++ii)
+	{
+		TCineList* pCineList = m_aCineListList[ii];
+		if (pCineList)
+		{
+			for (TCineList::TEventIterator iEvent = pCineList->Begin(); iEvent != pCineList->End(); ++iEvent)
+			{
+				(*iEvent)->OnPropChanged(this);
+			}
+		}
+	}
 // FUNCTION: SHH 0x107b0930 ?At@?$TArray@PAUTCineList@@@@QBEABQAUTCineList@@H@Z
+}
 // FUNCTION: SHH 0x107b0a20 ?Erase@?$TArray@PAUTCineList@@@@QAEXPAPAUTCineList@@0@Z
+TArchive& operator<<(TArchive& aArchive, TCinematic*& pCinematic) // FUNCTION: SHH 0x107ab480
+{
+	if (aArchive.IsReading())
+	{
+		pCinematic = new TCinematic;
+	}
 // FUNCTION: SHH 0x107b0b00 ?Expand@?$TArray@PAUTCineList@@@@AAEXH@Z
+	pCinematic->Serialize(aArchive);
+	return aArchive;
+}

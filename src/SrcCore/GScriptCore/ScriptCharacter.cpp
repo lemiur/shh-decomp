@@ -94,17 +94,17 @@ bool scripting::TScriptCharacter::s_transed[scripting::TScriptCharacter::MaxSequ
 // GLOBAL: SHH 0x1190169c
 int scripting::TScriptCharacter::s_currentSlot = -1;
 
+void scripting::TScriptCharacterDef::ConstructAll(TArray<TScriptCharacter*>& dCharacters) // FUNCTION: SHH 0x11198aa0
+{
+	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
+		dCharacters.Add(pDef->Construct());
+}
 
-
-
-
-
-
-
-
-
-
-
+void scripting::TScriptCharacterDef::GetAllNames(TArray<const char*>& dCharacterNames) // FUNCTION: SHH 0x11198ae0
+{
+	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
+		dCharacterNames.Add(pDef->m_scriptName);
+}
 
 
 
@@ -1004,19 +1004,19 @@ int scripting::TScriptCharacter::FindSequenceIndex(const char* seqName) const //
 		return pSeq->GetSeqIndex();
 	return -1;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
+scripting::TSequence* scripting::TScriptCharacter::FindSequence(const char* seqName) const // FUNCTION: SHH 0x1119c250
+{
+	return FindSequence(TIDStringLiteral(seqName));
+}
+scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString& seqName) const // FUNCTION: SHH 0x1119c2c0
+{
+	for (int i = 0; i < m_mySequences.Length(); ++i)
+	{
+		if (m_mySequences[i].IsValid() && m_mySequences[i].GetName() == seqName)
+			return m_mySequences[i].GetSequence();
+	}
+	return 0;
+}
 
 TResource<HavokAnimationAPI::THavokAnimData> scripting::TScriptCharacter::FindAnimationByName(const char* name) const // FUNCTION: SHH 0x1119c440
 {
@@ -1255,17 +1255,17 @@ void scripting::TScriptCharacter::NameAIState(EAIState eState, TIDString name) /
 
 // FUNCTION: SHH 0x1119d740 ??_GTScriptCharacter@scripting@@UAEPAXI@Z
 
-void scripting::TScriptCharacterDef::ConstructAll(TArray<TScriptCharacter*>& dCharacters) // FUNCTION: SHH 0x11198aa0
-{
-	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
-		dCharacters.Add(pDef->Construct());
-}
 
-void scripting::TScriptCharacterDef::GetAllNames(TArray<const char*>& dCharacterNames) // FUNCTION: SHH 0x11198ae0
-{
-	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
-		dCharacterNames.Add(pDef->m_scriptName);
-}
+
+
+
+
+
+
+
+
+
+
 
 inline void scripting::TScriptCharacter::GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1119d6a0
 {
@@ -1283,20 +1283,20 @@ inline void scripting::TScriptCharacter::GetHierarchyNames(TArray<const char*>& 
 // FUNCTION: SHH 0x111a4790 ??4TStickyCapsule@scripting@@QAEAAU01@ABU01@@Z
 // FUNCTION: SHH 0x111a4940 ??$MoveOpt@PAUTStickyCapsule@scripting@@PAU12@@detail@opt@@YAXPAUTStickyCapsule@scripting@@00U?$IsPODTag@$0A@@01@@Z
 
-scripting::TSequence* scripting::TScriptCharacter::FindSequence(const char* seqName) const // FUNCTION: SHH 0x1119c250
-{
-	return FindSequence(TIDStringLiteral(seqName));
-}
 
-scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString& seqName) const // FUNCTION: SHH 0x1119c2c0
-{
-	for (int i = 0; i < m_mySequences.Length(); ++i)
-	{
-		if (m_mySequences[i].IsValid() && m_mySequences[i].GetName() == seqName)
-			return m_mySequences[i].GetSequence();
-	}
-	return 0;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x111a3620 (no PDB evidence: ??$_Sort@PAPAUTScriptState@scripting@@HUTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@0HUTScoreSort@?A0x9d2ab680@2@@Z)
 // FUNCTION: SHH 0x111a3ff0 (no PDB evidence: ??$_Unguarded_partition@PAPAUTScriptState@scripting@@UTScoreSort@?A0x9d2ab680@2@@std@@YA?AU?$pair@PAPAUTScriptState@scripting@@PAPAU12@@0@PAPAUTScriptState@scripting@@0UTScoreSort@?A0x9d2ab680@3@@Z)
 // FUNCTION: SHH 0x111a44f0 (no PDB evidence: ??$make_heap@PAPAUTScriptState@scripting@@UTScoreSort@?A0x9d2ab680@2@@std@@YAXPAPAUTScriptState@scripting@@0UTScoreSort@?A0x9d2ab680@2@@Z)

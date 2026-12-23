@@ -25,10 +25,10 @@ inline const char* _UI::TUIControllerPopupMessageTrigger::XML_GetInstName() cons
 
 // FUNCTION: SHH 0x10db87b0 ??_ETUIControllerPopupMessageTrigger@_UI@@UAEPAXI@Z
 
-void _UI::TUIPopupMessageScript::OnMapUnload() // FUNCTION: SHH 0x10db6860
-{
-	ClearOutAllPopups();
-}
+
+
+
+
 
 #include "SHV_Main.h"
 #include "SHV_ISilentHillGuiManager.h"
@@ -45,15 +45,6 @@ namespace
 	const unsigned char COMMAND_UI_SELECT = 46;
 	const unsigned char COMMAND_MOUSE_LEFT_CLICK = 79;
 }
-
-
-
-
-
-
-
-
-
 
 _UI::TUIPopupMessageScript::TUIPopupMessageScript(_UI::TUIScriptInterface* pScriptInterface) // FUNCTION: SHH 0x10db5880
 	: TUIScript(pScriptInterface), m_pCurrentMessageData(0), m_cooldownBetweenMessages(0.0f)
@@ -109,7 +100,6 @@ TPopupMessageData* _UI::TUIPopupMessageScript::GetPopupMessage(TIDString textTag
 	return NULL;
 }
 
-
 void _UI::TUIPopupMessageScript::TickCurrentPopupMessage(float elapsed) // FUNCTION: SHH 0x10db5da0
 {
 	TPopupMessageData* pPopupMessage = GetCurrentPopupMessage();
@@ -125,7 +115,6 @@ void _UI::TUIPopupMessageScript::TickCurrentPopupMessage(float elapsed) // FUNCT
 			EndCurrentPopupMessage(false);
 	}
 }
-
 
 void _UI::TUIPopupMessageScript::CheckCurrentPopupInput() // FUNCTION: SHH 0x10db5e10
 {
@@ -185,7 +174,6 @@ void _UI::TUIPopupMessageScript::Tick(float elapsed) // FUNCTION: SHH 0x10db6350
 		}
 	}
 }
-
 
 void _UI::TUIPopupMessageScript::ForceRender() // FUNCTION: SHH 0x10db63d0
 {
@@ -266,6 +254,11 @@ void _UI::TUIPopupMessageScript::ClearOutAllPopups() // FUNCTION: SHH 0x10db6830
 	ClearAndDelete(m_dPopupMessageDataList);
 
 	EndCurrentPopupMessage(true);
+}
+
+void _UI::TUIPopupMessageScript::OnMapUnload() // FUNCTION: SHH 0x10db6860
+{
+	ClearOutAllPopups();
 }
 
 void _UI::TUIPopupMessageScript::TurnOnPopupUI() // FUNCTION: SHH 0x10db6880
@@ -411,14 +404,12 @@ void _UI::TUIPopupMessageScript::ActivateDecisionContainer() // FUNCTION: SHH 0x
 		pScreenItem->SetVisible(true);
 }
 
-
 void _UI::TUIPopupMessageScript::DeactivateDecisionContainer() // FUNCTION: SHH 0x10db7050
 {
 	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("PopupMessage_DecisionContainer"));
 	if (pScreenItem)
 		pScreenItem->SetVisible(false);
 }
-
 
 void _UI::TUIPopupMessageScript::ActivateButtonPrompt() // FUNCTION: SHH 0x10db7100
 {
@@ -427,14 +418,12 @@ void _UI::TUIPopupMessageScript::ActivateButtonPrompt() // FUNCTION: SHH 0x10db7
 		pScreenItem->SetVisible(true);
 }
 
-
 void _UI::TUIPopupMessageScript::DeactivateButtonPrompt() // FUNCTION: SHH 0x10db71b0
 {
 	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("PopupMessage_ButtonPrompt"));
 	if (pScreenItem)
 		pScreenItem->SetVisible(false);
 }
-
 
 void _UI::TUIPopupMessageScript::TurnYesOn() // FUNCTION: SHH 0x10db7260
 {
@@ -443,14 +432,12 @@ void _UI::TUIPopupMessageScript::TurnYesOn() // FUNCTION: SHH 0x10db7260
 		pController->Trigger(0);
 }
 
-
 void _UI::TUIPopupMessageScript::TurnYesOff() // FUNCTION: SHH 0x10db7320
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessage_YesOff"));
 	if (pController)
 		pController->Trigger(0);
 }
-
 
 void _UI::TUIPopupMessageScript::TurnNoOn() // FUNCTION: SHH 0x10db73e0
 {
@@ -459,14 +446,12 @@ void _UI::TUIPopupMessageScript::TurnNoOn() // FUNCTION: SHH 0x10db73e0
 		pController->Trigger(0);
 }
 
-
 void _UI::TUIPopupMessageScript::TurnNoOff() // FUNCTION: SHH 0x10db74a0
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessage_NoOff"));
 	if (pController)
 		pController->Trigger(0);
 }
-
 
 _UI::TUIWordWrappedTextScreenItem* _UI::TUIPopupMessageScript::GetTextScreenItem() const // FUNCTION: SHH 0x10db7560
 {
@@ -487,11 +472,6 @@ _UI::TUIController* _UI::TUIPopupMessageScript::GetPopupDeactivateController() c
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("PopupMessageDeactivate"));
 }
-
-
-
-
-
 
 _UI::TUIControllerPopupMessageTrigger::TUIControllerPopupMessageTrigger(_UI::TUIController* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x10db7820
 	: TUIController(pParent, pScreen), m_eStartState(PopupState_Denied), m_ePopupType(PopupType_Decision), m_activeTime(-1.0f)
@@ -528,6 +508,26 @@ void _UI::TUIControllerPopupMessageTrigger::Trigger(_UI::TUIElement* pCaller) //
 	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell) { if (ISilentHillShellManager::GetSingleton()) static_cast<ISilentHillShellManager*>(ISilentHillShellManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_Queue(popupData, false); }
 	else if (ISilentHillUIManager::GetSingleton()) static_cast<ISilentHillUIManager*>(ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_Queue(popupData, false);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10db8650 ??_GTUIPopupMessageScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10db90b0 ?Insert@?$TArray@PAUTPopupMessageData@@@@QAEPAPAUTPopupMessageData@@PAPAU2@ABQAU2@@Z

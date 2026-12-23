@@ -635,85 +635,6 @@ void IFXHandleManager::ReleaseHandleImpl(TFXHandle*& pFX, bool forceRelease) // 
 	pFX = 0;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void IFXHandleManager::ReleaseOwnedHandlesImpl(int ownerId) // FUNCTION: SHH 0x1072c570
 {
 	if (!ownerId)
@@ -755,6 +676,7 @@ void IFXHandleManager::FreeHandle(TFXHandle* pHandle) // FUNCTION: SHH 0x1072c71
 		m_fxHandlePool.Free(pHandle);
 	}
 }
+
 bool IFXHandleManager::PreCacheEffect(const TIDString& fxID) // FUNCTION: SHH 0x1072c7a0
 {
 	if (fxID.IsEmpty())
@@ -783,15 +705,19 @@ bool IFXHandleManager::PreCacheEffectByFile(const char* groupFile) // FUNCTION: 
 	return IFXGroup::PreCache(groupFile, TIDString(groupFile));
 }
 
+const TFXIDStringTable* IFXHandleManager::GetStringTable() // FUNCTION: SHH 0x1072c9a0
+{
+	LoadStringTable();
+	return m_pIDTable;
+}
 
-
-
-
-
-
-
-
-
+void IFXHandleManager::LoadStringTable() // FUNCTION: SHH 0x1072c9b0
+{
+	if (!m_pIDTable)
+	{
+		m_pIDTable = new TFXIDStringTable;
+	}
+}
 
 void IFXHandleManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x1072ca30
 {
@@ -821,7 +747,6 @@ void IFXHandleManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMap
 	TFXEffectsInstanceManager::Reset();
 }
 
-// TFXHandlePool::Reset
 void TFXHandlePool::Reset() // FUNCTION: SHH 0x1072cc70
 {
 	for (unsigned int i = 0; i < MaxHandles; ++i)
@@ -846,21 +771,96 @@ void TFXHandlePool::Reset() // FUNCTION: SHH 0x1072cc70
 
 
 
-const TFXIDStringTable* IFXHandleManager::GetStringTable() // FUNCTION: SHH 0x1072c9a0
-{
-	LoadStringTable();
-	return m_pIDTable;
-}
 
 
 
-void IFXHandleManager::LoadStringTable() // FUNCTION: SHH 0x1072c9b0
-{
-	if (!m_pIDTable)
-	{
-		m_pIDTable = new TFXIDStringTable;
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// TFXHandlePool::Reset
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #include "StdIDString.hpp"
 #include "StdDynArray.hpp"

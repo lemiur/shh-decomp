@@ -229,23 +229,23 @@ bool IInvestigationPuzzle_Keypad::TestForSolution() // FUNCTION: SHH 0x10e843d0
 	return m_bSolved;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzle_Keypad::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e843f0
+{
+	if (m_bSolved)
+		return;
+	TPuzzleWireSwapActionMessage* pAction = rtti_cast<TPuzzleWireSwapActionMessage>(pMessage);
+	if (pAction && !m_bSolutionTimerStarted && !m_bSolved)
+	{
+		pAction->m_bStartActionDelay = true;
+		PressButton(pAction->m_location);
+	}
+	TPuzzleWireSwapActionDelayOverMessage* pDelMsg = rtti_cast<TPuzzleWireSwapActionDelayOverMessage>(pMessage);
+	if (pDelMsg)
+		m_bMeshMovementPaused = false;
+	TPuzzleWireSwapHighlightMessage* pHighlight = rtti_cast<TPuzzleWireSwapHighlightMessage>(pMessage);
+	if (pHighlight)
+		m_pHighlightedButton = GetPuzzleControllerData()->GetButton(pHighlight->m_location);
+}
 
 
 
@@ -436,151 +436,151 @@ void IInvestigationPuzzle_Keypad::UnpressButton() // FUNCTION: SHH 0x10e84a60
 	m_bInAction = false;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void IInvestigationPuzzle_Keypad::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e85620
+{
+	IInvestigationPuzzleController::SlayEd_QueryDrawInfo(dList);
+	if (TGO::RunningEngine())
+		return;
+	float textHeight = GetTextHeight();
+	float textWidth = GetTextWidth();
+	TInstRenderDataBox* pBox = new TInstRenderDataBox(
+		TVector(textWidth, textHeight, 0.1f),
+		TVector((float)(m_textOffset.x - textWidth * 0.5), (float)(m_textOffset.y - textHeight * 0.5), 0.1f),
+		false);
+	dList.Add(pBox);
+
+	const TArray<TVariableDefinition>& dVarDefs = TVariableSystem::GetInstance()->GetDefinitionList();
+	if (!dVarDefs.IsEmpty())
+	{
+		s_dVariableArray.Reset();
+		s_dVariableArray.SetLength(dVarDefs.Length(), TString());
+		for (int i = 0, n = dVarDefs.Length(); i < n; ++i)
+		{
+			const TVariableDefinition& varDef = dVarDefs[i];
+			s_dVariableArray[i].Set("%s, %s", *varDef.m_name.ToString(), TVariableDefinition::VarTypeEnumToName(varDef.m_eType));
+		}
+	}
+	if (s_dVariableArray.IsEmpty())
+		s_dVariableArray.Add("none");
+}
+
+bool IInvestigationPuzzle_Keypad::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e859f0
+{
+	if (m_bSolved)
+	{
+		if (input == INPUT_BACK)
+			return true;
+		return false;
+	}
+	switch (input)
+	{
+	case INPUT_LSTICK_UP:
+	case INPUT_LSTICK_DN:
+	case INPUT_LSTICK_LT:
+	case INPUT_LSTICK_RT:
+	case INPUT_LDPAD_UP:
+	case INPUT_LDPAD_DN:
+	case INPUT_LDPAD_LT:
+	case INPUT_LDPAD_RT:
+	case INPUT_RSTICK_UP:
+	case INPUT_RSTICK_DN:
+	case INPUT_RSTICK_LT:
+	case INPUT_RSTICK_RT:
+		return true;
+	}
+	return false;
+}
+
+bool IInvestigationPuzzle_Keypad::DoesThisInputCauseAction(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e85a40
+{
+	if (m_bSolved)
+		return false;
+	switch (input)
+	{
+	case INPUT_LSTICK_UP:
+	case INPUT_LSTICK_DN:
+	case INPUT_LSTICK_LT:
+	case INPUT_LSTICK_RT:
+	case INPUT_LDPAD_UP:
+	case INPUT_LDPAD_DN:
+	case INPUT_LDPAD_LT:
+	case INPUT_LDPAD_RT:
+	case INPUT_RSTICK_UP:
+	case INPUT_RSTICK_DN:
+	case INPUT_RSTICK_LT:
+	case INPUT_RSTICK_RT:
+		m_LastInput = input;
+		return true;
+	}
+	return false;
+}
+
+void IInvestigationPuzzle_Keypad::ActionStart() // FUNCTION: SHH 0x10e85a90
+{
+	IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
+	TXML2DGridLocation location(1, 1);
+	if (pFP)
+	{
+		TXML2DGridLocation fpLoc = pFP->GetState()->GetLocation();
+		if (fpLoc.IsValidLocation())
+		{
+			TXML2DGridLocation newLoc = fpLoc;
+			switch (m_LastInput)
+			{
+			case INPUT_LSTICK_LT:
+			case INPUT_LDPAD_LT:
+			case INPUT_RSTICK_LT:
+				newLoc.SetXCoord(newLoc.GetXCoord() - 1);
+				if (newLoc == TXML2DGridLocation(1, 3))
+					newLoc.SetXCoord(newLoc.GetXCoord() - 1);
+				break;
+			case INPUT_LSTICK_RT:
+			case INPUT_LDPAD_RT:
+			case INPUT_RSTICK_RT:
+				newLoc.SetXCoord(newLoc.GetXCoord() + 1);
+				if (newLoc == TXML2DGridLocation(1, 3))
+					newLoc.SetXCoord(newLoc.GetXCoord() + 1);
+				break;
+			case INPUT_LSTICK_UP:
+			case INPUT_LDPAD_UP:
+			case INPUT_RSTICK_UP:
+				if (newLoc == TXML2DGridLocation(2, 3))
+					newLoc.SetXCoord(newLoc.GetXCoord() - 1);
+				newLoc.SetYCoord(newLoc.GetYCoord() - 1);
+				break;
+			case INPUT_LSTICK_DN:
+			case INPUT_LDPAD_DN:
+			case INPUT_RSTICK_DN:
+				newLoc.SetYCoord(newLoc.GetYCoord() + 1);
+				if (newLoc == TXML2DGridLocation(1, 3))
+					newLoc.SetXCoord(newLoc.GetXCoord() + 1);
+				break;
+			}
+			location = newLoc;
+		}
+	}
+	if (location.IsValidLocation())
+	{
+		m_pButton = GetPuzzleControllerData()->GetButton(location);
+		m_ActionTimer = 0.0f;
+		if (m_pButton)
+		{
+			IInvestigationFocusPoint* pNewFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(location)->GetFocusPoint();
+			m_pInvestigation->SelectNewFocus(pNewFP);
+			m_ActionTimer = 0.1f;
+		}
+	}
+}
+
+bool IInvestigationPuzzle_Keypad::ActionTick(float elapsed) // FUNCTION: SHH 0x10e85df0
+{
+	if (m_ActionTimer > 0.0)
+	{
+		m_ActionTimer -= elapsed;
+		return true;
+	}
+	return false;
+}
 
 
 
@@ -686,29 +686,29 @@ void IInvestigationPuzzle_Keypad::GhostButtons(bool bHidden) // FUNCTION: SHH 0x
 	}
 }
 
+bool IInvestigationPuzzle_Keypad::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e86180
+{
+	TXMLKeypadButton* pButton = 0;
+	TXMLFocusPointref* pFocusPointRef = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(pFocusPoint);
+	if (pFocusPointRef)
+		pButton = GetPuzzleControllerData()->GetButton(pFocusPointRef->GetLocation());
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (pButton)
+	{
+		TBoundBox bounds;
+		pButton->m_pMesh->GetLocalBounds(0, bounds);
+		bounds.m_vMin = pButton->m_pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMin);
+		bounds.m_vMax = pButton->m_pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMax);
+		TVector2 min;
+		TVector2 max;
+		ConvertToScreenBounds(bounds, min, max);
+		float x, y;
+		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPosScreenSpace(x, y);
+		if (x >= min.x && x < max.x && y >= min.y && y < max.y)
+			return true;
+	}
+	return false;
+}
 
 
 
@@ -854,38 +854,38 @@ bool TXMLKeypadPuzzleControllerData::ValidatePuzzleData() // FUNCTION: SHH 0x10e
 	return TXMLPuzzleControllerData::ValidatePuzzleData();
 }
 
+void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighlighted) // FUNCTION: SHH 0x10e87370
+{
+	if (!IInvestigation::AnInvestigationIsActive())
+		return;
+	if (!IInvestigation::GetActiveInvestigation()->IsOverInteractionTarget())
+		return;
+	if (IInvestigation::GetActiveInvestigation() != m_focusPointGrid.GetFocusPointRef(m_buttons[0].m_location)->GetFocusPoint()->GetInvestigationObject())
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int i = 0; i < m_buttons.Length(); ++i)
+	{
+		if (m_buttons[i].m_pMesh->m_pModel.IsResourceValid())
+		{
+			if (!m_pHighlighted || &m_buttons[i] != m_pHighlighted)
+			{
+				if (m_textureNSpec.IsPtrValid())
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureNSpec, TResource<TRndMaterial>(), 1, false);
+				if (m_textureNDiff.IsPtrValid())
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureNDiff, TResource<TRndMaterial>(), 0, false);
+			}
+			else
+			{
+				if (m_textureHSpec.IsPtrValid())
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureHSpec, TResource<TRndMaterial>(), 1, false);
+				if (m_textureHDiff.IsPtrValid())
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureHDiff, TResource<TRndMaterial>(), 0, false);
+				if (!m_textureHSpec.IsPtrValid() && !m_textureHDiff.IsPtrValid())
+					m_buttons[i].m_pMesh->m_pModel->VisualHint_Tint(1.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(0.0f, 0.0f, 0.0f, 0.0f), false);
+			}
+		}
+	}
+}
 
 
 
@@ -992,84 +992,84 @@ void TXMLKeypadButton::PreCacheDataFromXML() // FUNCTION: SHH 0x10e87ca0 // Open
 // FUNCTION: SHH 0x10e89f60 ??$rtti_cast@UTPuzzleWireSwapHighlightMessage@@@@YAPAUTPuzzleWireSwapHighlightMessage@@PAUTRTTI@@@Z
 
 
-void IInvestigationPuzzle_Keypad::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e843f0
-{
-	if (m_bSolved)
-		return;
-	TPuzzleWireSwapActionMessage* pAction = rtti_cast<TPuzzleWireSwapActionMessage>(pMessage);
-	if (pAction && !m_bSolutionTimerStarted && !m_bSolved)
-	{
-		pAction->m_bStartActionDelay = true;
-		PressButton(pAction->m_location);
-	}
-	TPuzzleWireSwapActionDelayOverMessage* pDelMsg = rtti_cast<TPuzzleWireSwapActionDelayOverMessage>(pMessage);
-	if (pDelMsg)
-		m_bMeshMovementPaused = false;
-	TPuzzleWireSwapHighlightMessage* pHighlight = rtti_cast<TPuzzleWireSwapHighlightMessage>(pMessage);
-	if (pHighlight)
-		m_pHighlightedButton = GetPuzzleControllerData()->GetButton(pHighlight->m_location);
-}
 
-bool IInvestigationPuzzle_Keypad::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e859f0
-{
-	if (m_bSolved)
-	{
-		if (input == INPUT_BACK)
-			return true;
-		return false;
-	}
-	switch (input)
-	{
-	case INPUT_LSTICK_UP:
-	case INPUT_LSTICK_DN:
-	case INPUT_LSTICK_LT:
-	case INPUT_LSTICK_RT:
-	case INPUT_LDPAD_UP:
-	case INPUT_LDPAD_DN:
-	case INPUT_LDPAD_LT:
-	case INPUT_LDPAD_RT:
-	case INPUT_RSTICK_UP:
-	case INPUT_RSTICK_DN:
-	case INPUT_RSTICK_LT:
-	case INPUT_RSTICK_RT:
-		return true;
-	}
-	return false;
-}
 
-bool IInvestigationPuzzle_Keypad::DoesThisInputCauseAction(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e85a40
-{
-	if (m_bSolved)
-		return false;
-	switch (input)
-	{
-	case INPUT_LSTICK_UP:
-	case INPUT_LSTICK_DN:
-	case INPUT_LSTICK_LT:
-	case INPUT_LSTICK_RT:
-	case INPUT_LDPAD_UP:
-	case INPUT_LDPAD_DN:
-	case INPUT_LDPAD_LT:
-	case INPUT_LDPAD_RT:
-	case INPUT_RSTICK_UP:
-	case INPUT_RSTICK_DN:
-	case INPUT_RSTICK_LT:
-	case INPUT_RSTICK_RT:
-		m_LastInput = input;
-		return true;
-	}
-	return false;
-}
 
-bool IInvestigationPuzzle_Keypad::ActionTick(float elapsed) // FUNCTION: SHH 0x10e85df0
-{
-	if (m_ActionTimer > 0.0)
-	{
-		m_ActionTimer -= elapsed;
-		return true;
-	}
-	return false;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TXMLKeypadButton::Init() // FUNCTION: SHH 0x10e87b50
 {
@@ -1096,114 +1096,114 @@ bool TXMLKeypadButton::ValidateData() // FUNCTION: SHH 0x10e87de0
 }
 // FUNCTION: SHH 0x10e87e30 static ValidateName
 
-void IInvestigationPuzzle_Keypad::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e85620
-{
-	IInvestigationPuzzleController::SlayEd_QueryDrawInfo(dList);
-	if (TGO::RunningEngine())
-		return;
-	float textHeight = GetTextHeight();
-	float textWidth = GetTextWidth();
-	TInstRenderDataBox* pBox = new TInstRenderDataBox(
-		TVector(textWidth, textHeight, 0.1f),
-		TVector((float)(m_textOffset.x - textWidth * 0.5), (float)(m_textOffset.y - textHeight * 0.5), 0.1f),
-		false);
-	dList.Add(pBox);
 
-	const TArray<TVariableDefinition>& dVarDefs = TVariableSystem::GetInstance()->GetDefinitionList();
-	if (!dVarDefs.IsEmpty())
-	{
-		s_dVariableArray.Reset();
-		s_dVariableArray.SetLength(dVarDefs.Length(), TString());
-		for (int i = 0, n = dVarDefs.Length(); i < n; ++i)
-		{
-			const TVariableDefinition& varDef = dVarDefs[i];
-			s_dVariableArray[i].Set("%s, %s", *varDef.m_name.ToString(), TVariableDefinition::VarTypeEnumToName(varDef.m_eType));
-		}
-	}
-	if (s_dVariableArray.IsEmpty())
-		s_dVariableArray.Add("none");
-}
 
-void IInvestigationPuzzle_Keypad::ActionStart() // FUNCTION: SHH 0x10e85a90
-{
-	IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
-	TXML2DGridLocation location(1, 1);
-	if (pFP)
-	{
-		TXML2DGridLocation fpLoc = pFP->GetState()->GetLocation();
-		if (fpLoc.IsValidLocation())
-		{
-			TXML2DGridLocation newLoc = fpLoc;
-			switch (m_LastInput)
-			{
-			case INPUT_LSTICK_LT:
-			case INPUT_LDPAD_LT:
-			case INPUT_RSTICK_LT:
-				newLoc.SetXCoord(newLoc.GetXCoord() - 1);
-				if (newLoc == TXML2DGridLocation(1, 3))
-					newLoc.SetXCoord(newLoc.GetXCoord() - 1);
-				break;
-			case INPUT_LSTICK_RT:
-			case INPUT_LDPAD_RT:
-			case INPUT_RSTICK_RT:
-				newLoc.SetXCoord(newLoc.GetXCoord() + 1);
-				if (newLoc == TXML2DGridLocation(1, 3))
-					newLoc.SetXCoord(newLoc.GetXCoord() + 1);
-				break;
-			case INPUT_LSTICK_UP:
-			case INPUT_LDPAD_UP:
-			case INPUT_RSTICK_UP:
-				if (newLoc == TXML2DGridLocation(2, 3))
-					newLoc.SetXCoord(newLoc.GetXCoord() - 1);
-				newLoc.SetYCoord(newLoc.GetYCoord() - 1);
-				break;
-			case INPUT_LSTICK_DN:
-			case INPUT_LDPAD_DN:
-			case INPUT_RSTICK_DN:
-				newLoc.SetYCoord(newLoc.GetYCoord() + 1);
-				if (newLoc == TXML2DGridLocation(1, 3))
-					newLoc.SetXCoord(newLoc.GetXCoord() + 1);
-				break;
-			}
-			location = newLoc;
-		}
-	}
-	if (location.IsValidLocation())
-	{
-		m_pButton = GetPuzzleControllerData()->GetButton(location);
-		m_ActionTimer = 0.0f;
-		if (m_pButton)
-		{
-			IInvestigationFocusPoint* pNewFP = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(location)->GetFocusPoint();
-			m_pInvestigation->SelectNewFocus(pNewFP);
-			m_ActionTimer = 0.1f;
-		}
-	}
-}
 
-bool IInvestigationPuzzle_Keypad::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e86180
-{
-	TXMLKeypadButton* pButton = 0;
-	TXMLFocusPointref* pFocusPointRef = GetPuzzleControllerData()->GetFocusPointGrid().GetFocusPointRef(pFocusPoint);
-	if (pFocusPointRef)
-		pButton = GetPuzzleControllerData()->GetButton(pFocusPointRef->GetLocation());
 
-	if (pButton)
-	{
-		TBoundBox bounds;
-		pButton->m_pMesh->GetLocalBounds(0, bounds);
-		bounds.m_vMin = pButton->m_pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMin);
-		bounds.m_vMax = pButton->m_pMesh->m_pModel->GetWorldTransform() * TVector(bounds.m_vMax);
-		TVector2 min;
-		TVector2 max;
-		ConvertToScreenBounds(bounds, min, max);
-		float x, y;
-		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->GetCursorPosScreenSpace(x, y);
-		if (x >= min.x && x < max.x && y >= min.y && y < max.y)
-			return true;
-	}
-	return false;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../Slayer/Engine/eGraphics/VisualHints/RndVisualHint_Texture.h"
@@ -1257,38 +1257,38 @@ void TXMLKeypadPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e86b
 		TXMLPuzzleControllerData::CreateXMLAssets();
 }
 
-void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighlighted) // FUNCTION: SHH 0x10e87370
-{
-	if (!IInvestigation::AnInvestigationIsActive())
-		return;
-	if (!IInvestigation::GetActiveInvestigation()->IsOverInteractionTarget())
-		return;
-	if (IInvestigation::GetActiveInvestigation() != m_focusPointGrid.GetFocusPointRef(m_buttons[0].m_location)->GetFocusPoint()->GetInvestigationObject())
-		return;
 
-	for (int i = 0; i < m_buttons.Length(); ++i)
-	{
-		if (m_buttons[i].m_pMesh->m_pModel.IsResourceValid())
-		{
-			if (!m_pHighlighted || &m_buttons[i] != m_pHighlighted)
-			{
-				if (m_textureNSpec.IsPtrValid())
-					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureNSpec, TResource<TRndMaterial>(), 1, false);
-				if (m_textureNDiff.IsPtrValid())
-					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureNDiff, TResource<TRndMaterial>(), 0, false);
-			}
-			else
-			{
-				if (m_textureHSpec.IsPtrValid())
-					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureHSpec, TResource<TRndMaterial>(), 1, false);
-				if (m_textureHDiff.IsPtrValid())
-					m_buttons[i].m_pMesh->m_pModel->VisualHint_Texture(m_textureHDiff, TResource<TRndMaterial>(), 0, false);
-				if (!m_textureHSpec.IsPtrValid() && !m_textureHDiff.IsPtrValid())
-					m_buttons[i].m_pMesh->m_pModel->VisualHint_Tint(1.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), TRGBA(0.0f, 0.0f, 0.0f, 0.0f), false);
-			}
-		}
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10e89ac0 ??0TRndVisualHintT_Texture@@QAE@AAU?$TResource@UTRndTexture@@@@I_N@Z
 // FUNCTION: SHH 0x10e89b10 ?Length@?$TSList@PAUIInvestigation@@@@QBEHXZ

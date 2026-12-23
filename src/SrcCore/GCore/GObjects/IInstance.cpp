@@ -19,6 +19,30 @@ static const char* NO_TEMPLATE_NAME = "[None]";
 
 INSTANCE_IMPLEMENT_ROOT(IInstance) // FUNCTION: SHH 0x10334840 // FUNCTION: SHH 0x10334850 // FUNCTION: SHH 0x10334860 // FUNCTION: SHH 0x10334870 // FUNCTION: SHH 0x10334880
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 IInstance::IInstance() // FUNCTION: SHH 0x103348c0
 {
 	id = -1;
@@ -72,6 +96,15 @@ void IInstance::SetID(int nID) // FUNCTION: SHH 0x10334b40
 	}
 }
 
+#include "GO.h"
+#include "../../../Slayer/StdGlobal/EGInterface.h"
+#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "StdGlobalResource.h"
+#include "TXMLPropertyFormatter.hpp"
+#include "XMLDataLoader.hpp"
+
+
+
 void IInstance::ResetNameToDefault() // FUNCTION: SHH 0x10334b70
 {
 	m_instanceName = GetDefaultName();
@@ -85,34 +118,6 @@ TIDString IInstance::GetDefaultName() // FUNCTION: SHH 0x10334be0
 void IInstance::OnNew() // FUNCTION: SHH 0x10334c30
 {
 }
-
-bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SHH 0x10335500
-{
-	const InstanceTemplates::TXMLPropertyTemplate* pTemplate = FindPropertyTemplate(m_templateName);
-	if (pTemplate)
-	{
-		return pTemplate->IsDefaultProperty(prop, Prop_GetPropertyDataPtr());
-	}
-	return false;
-}
-
-#include "GO.h"
-#include "../../../Slayer/StdGlobal/EGInterface.h"
-#include "../../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "StdGlobalResource.h"
-#include "TXMLPropertyFormatter.hpp"
-#include "XMLDataLoader.hpp"
-
-
-
-
-
-
-
-
-
-
-
 
 void IInstance::Prop_Serialize() // FUNCTION: SHH 0x10334c40 // MATCH-PENDING: R17, XML_Deserialize uses !StrICmp and nested tests. X360 separates the tests but does not establish the comparison spelling.
 {
@@ -169,14 +174,6 @@ void IInstance::Prop_Serialize() // FUNCTION: SHH 0x10334c40 // MATCH-PENDING: R
 	GetClassScriptDef()->Prop_AddDrpIDStr("Template", m_templateName, 0x40, templateNames)->nSlayEdPropType = 2;
 }
 
-
-
-
-
-
-
-
-
 void IInstance::AssignTemplateProperties() // FUNCTION: SHH 0x10335230
 {
 	static TIDString none_id = TIDStringLiteral(NO_TEMPLATE_NAME);
@@ -208,12 +205,15 @@ const InstanceTemplates::TXMLPropertyTemplate* IInstance::FindPropertyTemplate(c
 	return 0;
 }
 
-
-
-
-
-
-
+bool IInstance::IsDefaultTemplateProperty(const TProperty* prop) // FUNCTION: SHH 0x10335500
+{
+	const InstanceTemplates::TXMLPropertyTemplate* pTemplate = FindPropertyTemplate(m_templateName);
+	if (pTemplate)
+	{
+		return pTemplate->IsDefaultProperty(prop, Prop_GetPropertyDataPtr());
+	}
+	return false;
+}
 
 void IInstance::Serialize(TArchive& aArchive) { // FUNCTION: SHH 0x10335550
 	CRASH_TRACE();
@@ -342,23 +342,23 @@ bool operator<(const IInstance& lhs, const IInstance& rhs) // FUNCTION: SHH 0x10
 	return lhs.id < rhs.id;
 }
 
-int IInstance::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x103360c0
-{
-	return 0;
-}
 
-void IInstance::SlayEd_PropertyChanged(unsigned int propType) // FUNCTION: SHH 0x103360d0
-{
-	if (propType == 2 && m_templateName != unk28)
-	{
-		AssignTemplateProperties();
-		unk28 = m_templateName;
-	}
-}
 
-void IInstance::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10336120
-{
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -534,6 +534,16 @@ TArchive& operator<<(TArchive& aArchive, IInstance*& pInstance) // FUNCTION: SHH
 	return aArchive;
 }
 
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10336770 ?GetTypeInfo@TDataInterface@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x103367a0 ?GetParentTypeInfo@TDataInterface@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x103367d0 ?GetTypeName@TDataInterface@@UAEPBDXZ
@@ -553,7 +563,6 @@ TArchive& operator<<(TArchive& aArchive, IInstance*& pInstance) // FUNCTION: SHH
 // FUNCTION: SHH 0x103369a0 ??1TPropertyHandler@@UAE@XZ
 // FUNCTION: SHH 0x103369c0 ??_GTPropertyHandler@@UAEPAXI@Z
 // FUNCTION: SHH 0x10336a00 ??_GTDataInterface@@UAEPAXI@Z
-
 // FUNCTION: SHH 0x10336a40 ?Clear@?$TArray@UTIDString@@@@QAEXXZ
 // FUNCTION: SHH 0x10337890 ?Clear@?$TArray@PAUTScriptDef@@@@QAEXXZ
 // FUNCTION: SHH 0x103388e0 ?Reset@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QAEXXZ
@@ -561,41 +570,33 @@ TArchive& operator<<(TArchive& aArchive, IInstance*& pInstance) // FUNCTION: SHH
 // FUNCTION: SHH 0x10338fd0 ?CreateInstance@?$TScriptDefTemplate@UIInstance@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10339150 ?GetTypeInfo@?$TScriptDefTemplate@UIInstance@@@@UAE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10339180 ?CreateDefaultInstance@?$TScriptDefTemplate@UIInstance@@@@MAEPAUIInstance@@XZ
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x103389c0 ?Add@?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QAEXABU1@@Z
-
 // FUNCTION: SHH 0x10338380 ??4?$TArray@UTXMLPropertyTemplate@InstanceTemplates@@@@QAEAAU0@ABU0@@Z
-
-
 // FUNCTION: SHH 0x10339320 ??_G?$TScriptDefTemplate@UIInstance@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10338c90 ??$Serialize@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x10337910 ??$Res_DeserializeBinary@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-
 // FUNCTION: SHH 0x10337e50 ??$Res_DeserializeText@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-
 // FUNCTION: SHH 0x10338460 ??$XML_DeserializeBinary@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLPropertyTemplateContainer@InstanceTemplates@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x103386b0 ??$XML_DeserializeText@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-
 // FUNCTION: SHH 0x103387e0 ??$XML_SerializeBinary@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLPropertyArchiveHandler@@QAE_NAAUTXMLPropertyTemplateContainer@InstanceTemplates@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x10338a50 ??$Serialize@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x10338b60 ??$XML_DeserializeText@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-
 // FUNCTION: SHH 0x10338df0 ??$Deserialize@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLPropertyFormatter@@AAEXPBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@PBUTXMLPropNodeLink@@@Z
-
 // FUNCTION: SHH 0x10336ad0 ??$XML_Deserialize@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLDataLoader@@SA_NPBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@ABUTFileName@@_N@Z
-
+int IInstance::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x103360c0
+{
+	return 0;
+}
 // FUNCTION: SHH 0x10337ab0 ??$XML_DeserializeDelegate@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLDataLoader@@SA_NPBDAAUTXMLPropertyTemplateContainer@InstanceTemplates@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-
+void IInstance::SlayEd_PropertyChanged(unsigned int propType) // FUNCTION: SHH 0x103360d0
+{
+	if (propType == 2 && m_templateName != unk28)
+	{
+		AssignTemplateProperties();
+		unk28 = m_templateName;
+	}
+}
 // FUNCTION: SHH 0x10338010 ??$XML_SerializeBinaryOnlyIfNeeded@UTXMLPropertyTemplateContainer@InstanceTemplates@@@TXMLDataLoader@@SAXAAUTXMLPropertyTemplateContainer@InstanceTemplates@@ABUTFileName@@I@Z
-
+void IInstance::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10336120
+{
+}

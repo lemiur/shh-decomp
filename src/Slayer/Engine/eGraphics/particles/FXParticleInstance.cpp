@@ -383,10 +383,10 @@ inline TRGB TFXParticleInstance::CalcColor(float fColorPosition) // FUNCTION: SH
 	return cReturn;
 }
 
-
-
-
-
+void TFXParticleInstance::OnMapUnload() // FUNCTION: SHH 0x10ffebb0
+{
+	gParticlePageManager.Reset();
+}
 
 
 
@@ -2434,10 +2434,10 @@ void TFXParticleInstance::GetOptionsList(TOptionsList& aOptionsList) // FUNCTION
 
 }
 
-void TFXParticleInstance::OnMapUnload() // FUNCTION: SHH 0x10ffebb0
-{
-	gParticlePageManager.Reset();
-}
+
+
+
+
 
 inline void TParticlePageManager::Reset() // FUNCTION: SHH 0x11009520
 {

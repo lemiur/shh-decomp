@@ -3460,6 +3460,836 @@ void TConsoleDebugDisplayTimer::DrawTimer(const TRectangle& rcArea, TVector2& vO
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TArray<TNetworkInfo> TConsoleDebugDisplayNetwork::m_dNetworkInfo;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TConsoleDebugDisplayTimer::LoadBudgets() // FUNCTION: SHH 0x1016bfd0
 {
 	m_budgetLoaded = true;
@@ -3497,10 +4327,6 @@ void TConsoleDebugDisplayTimer::LoadBudgets() // FUNCTION: SHH 0x1016bfd0
 		}
 	}
 }
-
-
-
-
 
 void TConsoleDebugDisplayTimer::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1016c330
 {
@@ -3571,29 +4397,6 @@ void TConsoleDebugDisplayTimer::DrawDebugInfo(const TRectangle& rcArea, const TV
 		Log("-----------------------------------------------------------");
 	s_bLogNextFrame = false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TConsoleDebugDisplayTimer::Tick(float elapsed) // FUNCTION: SHH 0x1016c8e0
 {
@@ -3718,31 +4521,9 @@ void TConsoleDebugDisplayTimer::Tick(float elapsed) // FUNCTION: SHH 0x1016c8e0
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TConsoleDebugDisplayBoneUpdateInfo::TConsoleDebugDisplayBoneUpdateInfo() : m_NumberOfBonesUpdated_Pickups(0), m_NumberOfBonesUpdated_Capsules(0), 	  m_InTimeFreezeMode(false), m_Saved_Pickups(0), m_Saved_Capsules(0) // FUNCTION: SHH 0x1016d4d0
 {
 }
-
-
-
-
-
 
 void TConsoleDebugDisplayBoneUpdateInfo::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1016d5b0
 {
@@ -3796,50 +4577,9 @@ void TConsoleDebugDisplayBoneUpdateInfo::DrawDebugInfo(const TRectangle& rcArea,
 	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, Buffer, ScreenPosition, TextColor, DBGALIGN_LEFT);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TConsoleDebugDisplayBoneUpdateInfo::PostRender() // FUNCTION: SHH 0x1016d9b0
 {
 }
-
-
-
-
 
 void TConsoleDebugDisplayBoneUpdateInfo::ResetWorkingData() // FUNCTION: SHH 0x1016d9c0
 {
@@ -3854,14 +4594,6 @@ void TConsoleDebugDisplayBoneUpdateInfo::ResetWorkingData() // FUNCTION: SHH 0x1
 	m_NumberOfBonesUpdated_Pickups = 0;
 	m_NumberOfBonesUpdated_Capsules = 0;
 }
-
-
-
-
-
-
-
-
 
 void TConsoleDebugDisplayBoneUpdateInfo::UpdateSavedData() // FUNCTION: SHH 0x1016da40
 {
@@ -3898,9 +4630,6 @@ void TConsoleDebugDisplayBoneUpdateInfo::UpdateSavedData() // FUNCTION: SHH 0x10
 	m_Saved_Capsules = m_NumberOfBonesUpdated_Capsules;
 }
 
-
-
-
 TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter* TConsoleDebugDisplayBoneUpdateInfo::AddBoneUpdatesPerCharacter(const char* pName) // FUNCTION: SHH 0x1016dbe0 // Verify the inline record constructor and array insertion.
 {
 	TBoneUpdatesPerCharacter* pBoneUpdatesPerCharacter = new TBoneUpdatesPerCharacter(pName);
@@ -3909,10 +4638,6 @@ TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter* TConsoleDebugDispl
 
 	return pBoneUpdatesPerCharacter;
 }
-
-
-
-
 
 TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter* TConsoleDebugDisplayBoneUpdateInfo::GetBoneUpdatesPerCharacter(const char* pName) // FUNCTION: SHH 0x1016dc60
 {
@@ -3928,14 +4653,6 @@ TConsoleDebugDisplayBoneUpdateInfo::TBoneUpdatesPerCharacter* TConsoleDebugDispl
 	return 0;
 }
 
-
-
-
-
-
-
-
-
 bool TConsoleDebugDisplayBoneUpdateInfo::BoneUpdatesPerCharacterContains(const char* pName) // FUNCTION: SHH 0x1016dce0
 {
 	if (GetBoneUpdatesPerCharacter(pName))
@@ -3944,16 +4661,12 @@ bool TConsoleDebugDisplayBoneUpdateInfo::BoneUpdatesPerCharacterContains(const c
 
 }
 
-TArray<TNetworkInfo> TConsoleDebugDisplayNetwork::m_dNetworkInfo;
-
-
 TConsoleDebugDisplayNetwork::TConsoleDebugDisplayNetwork() // FUNCTION: SHH 0x1016dd10
 {
 	s_pGlobal = this;
 	m_expandIndex = 0;
 	m_showSub = true;
 }
-
 
 void TConsoleDebugDisplayNetwork::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1016dd90
 {
@@ -4105,7 +4818,6 @@ void TConsoleDebugDisplayNetwork::DrawDebugInfo(const TRectangle& rcArea, const 
 
 }
 
-
 void TConsoleDebugDisplayNetwork::Tick(float elapsed) // FUNCTION: SHH 0x1016dda0
 {
 	if (!TNetwork::IsActive())
@@ -4138,105 +4850,10 @@ void TConsoleDebugDisplayNetwork::Tick(float elapsed) // FUNCTION: SHH 0x1016dda
 	}
 }
 
-
-
-
-
 void TConsoleDebugDisplayNetwork::AddNewNetworkEvent(const int playerId, const TString& msg, const bool isImportant) // FUNCTION: SHH 0x1016e280
 {
 	m_dNetworkInfo.Add(TNetworkInfo(playerId, msg, isImportant, 0.0f));
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TConsoleDebugDisplayReaction::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1016e310
 {
@@ -4513,6 +5130,222 @@ void TConsoleDebugDisplayReaction::DrawDebugInfo(const TRectangle& rcArea, const
 		vOffset.y += vTextExtent.y;
 	}
 }
+
+TConsoleDebugDisplayStreaming* TConsoleDebugDisplayStreaming::s_pGlobalInst = 0;
+TArray<TTriggerInfo> TConsoleDebugDisplayTrigger::m_dTriggers;
+// GLOBAL: SHH 0x118e344c
+int TConsoleDebugDisplayTrigger::m_FilterToDisplay = -1;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10171f40
 {
 	static const char* buttonName[] =
@@ -4893,12 +5726,86 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 
 }
 
+TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dInfo; // GLOBAL: SHH 0x11a73250
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 void TConsoleDebugDisplayMusic::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10173580
 {
 }
-
 
 void TConsoleDebugDisplayCinematics::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10173590
 {
@@ -5026,121 +5933,9 @@ void TConsoleDebugDisplayCinematics::DrawDebugInfo(const TRectangle& rcArea, con
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-TConsoleDebugDisplayStreaming* TConsoleDebugDisplayStreaming::s_pGlobalInst = 0;
-TArray<TTriggerInfo> TConsoleDebugDisplayTrigger::m_dTriggers;
-// GLOBAL: SHH 0x118e344c
-int TConsoleDebugDisplayTrigger::m_FilterToDisplay = -1;
-
 TConsoleDebugDisplayTrigger::TConsoleDebugDisplayTrigger() // FUNCTION: SHH 0x10173b40
 {
 }
-
-
 
 void TConsoleDebugDisplayTrigger::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10173ba0
 {
@@ -5190,22 +5985,6 @@ void TConsoleDebugDisplayTrigger::DrawDebugInfo(const TRectangle& rcArea, const 
 			m_FilterToDisplay = -1;
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 unsigned int TConsoleDebugDisplayTrigger::AddNewTriggerEvent(const TTriggerInfo& aInfo) // FUNCTION: SHH 0x10174200
 {
@@ -5269,13 +6048,99 @@ int TConsoleDebugDisplayTrigger::GetIndexFromEventID(unsigned int nEventID) // F
 	return -1;
 }
 
-
-
 TTriggerInfo* TConsoleDebugDisplayTrigger::GetTriggerEvent(unsigned int nEventID) // FUNCTION: SHH 0x101744f0
 {
 	int i = GetIndexFromEventID(nEventID);
 	if (i >= 0)
 		return &m_dTriggers[i];
+	return 0;
+}
+
+static bool L_Gather(TScriptDef* pDef, int depth, void* pData) // FUNCTION: SHH 0x10178db0 static L_Gather
+{
+	((TArray<TScriptDef*>*)pData)->Add(pDef);
+	return true;
+}
+static bool L_Accumulate(TScriptDef* pDef, int depth, void* pData) // FUNCTION: SHH 0x10178dd0 static L_Accumulate
+{
+	TRTTI* pDisplay = (TRTTI*)pData;
+	TConsoleDebugDisplayRenderTime* pRenderDisplay = rtti_cast<TConsoleDebugDisplayRenderTime>(pDisplay);
+	TConsoleDebugDisplayTickTime* pTickTime = rtti_cast<TConsoleDebugDisplayTickTime>(pDisplay);
+
+	TScriptDef::TTimeProfile* pProfile = pRenderDisplay ? &pDef->m_renderProfile : &pDef->m_tickProfile;
+	float microSeconds = pProfile->m_microSeconds;
+	bool drawnLastFrame = pRenderDisplay ? pDef->m_renderProfile.m_drawnLastFrame : pDef->m_tickProfile.m_drawnLastFrame;
+	if ((int)microSeconds > IStandard->base.pIF->pDynamicParams->microsecondMin || pDef == TInstanceManager::GetScriptDefRoot() || drawnLastFrame)
+	{
+		TShowInfo info;
+		info.depth = (pDef != TInstanceManager::GetScriptDefRoot());
+		info.sortOrder = pProfile->m_sortOrder;
+		info.pClassName = pDef->m_szScript;
+		info.count = pProfile->m_objectCount;
+		info.time = pProfile->m_microSeconds;
+		info.spikeTime = pProfile->m_spikeTime;
+		info.spikeID = pProfile->m_spikeID;
+		if (pRenderDisplay)
+		{
+			pDef->m_renderProfile.m_drawnLastFrame = true;
+			pRenderDisplay->dInfo.Add(info);
+		}
+		if (pTickTime)
+		{
+			pDef->m_tickProfile.m_drawnLastFrame = true;
+			pTickTime->dInfo.Add(info);
+		}
+	}
+	return true;
+}
+static void L_RenderTimerInfo(TArray<TShowInfo>& dInfo, const TVector2& vTextExtent, void* hDbgWnd, TVector2& vOffset) // FUNCTION: SHH 0x10178f20 static L_RenderTimerInfo
+{
+	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
+	TString str;
+	str.Set("---------------------------------------------------------");
+	IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+
+	str.Set("%-35s Count    Time    High", "Class name");
+	IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+
+	str.Set("%-35s------  ------  ------", "--------------------------------");
+	IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
+	vOffset.y += vTextExtent.y;
+
+	for (int i = 0; i < dInfo.Length(); i++)
+	{
+		TShowInfo& info = dInfo.At(i);
+		str.SetLength(0);
+		for (int j = 0; j < info.depth; j++)
+			str.Append(" ");
+		str.Append(info.pClassName);
+		if (str.Length() < 35)
+		{
+			char buffer[36];
+			MemSet(buffer, ' ', 35 - str.Length());
+			buffer[35 - str.Length()] = 0;
+			str.Append(buffer);
+		}
+		else if (str.Length() > 35)
+		{
+			str.SetLength(35);
+		}
+		if (info.spikeTime != 0.0)
+			str.Append(TString("%6d  %6d  %6d (id=%d)", info.count, (int)info.time, (int)info.spikeTime, info.spikeID));
+		else
+			str.Append(TString("%6d  %6d  %6d", info.count, (int)info.time, (int)info.spikeTime));
+		IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
+		vOffset.y += vTextExtent.y;
+	}
+}
+static int L_SortInfo(const TShowInfo* p1, const TShowInfo* p2) // FUNCTION: SHH 0x10179360 static L_SortInfo
+{
+	if (p1->sortOrder > p2->sortOrder)
+		return -1;
+	if (p1->sortOrder < p2->sortOrder)
+		return 1;
 	return 0;
 }
 
@@ -5317,15 +6182,11 @@ void TConsoleDebugDisplayTrigger::Tick(float fElapsed) // FUNCTION: SHH 0x101746
 	}
 }
 
-
-
 void TConsoleDebugDisplayCamera::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174720
 {
 
 
 }
-
-
 
 void TConsoleDebugDisplayCameraControl::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174730
 {
@@ -5339,14 +6200,6 @@ void TConsoleDebugDisplayCameraControl::DrawDebugInfo(const TRectangle& rcArea, 
 		vPos.y += vTextExtent.y;
 	}
 }
-
-
-
-
-
-
-
-
 
 void TConsoleDebugDisplayCharacterManager::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174860
 {
@@ -5369,20 +6222,10 @@ void TConsoleDebugDisplayCharacterManager::DrawDebugInfo(const TRectangle& rcAre
 	}
 }
 
-
-
-
-
-
-
-
 void TConsoleDebugDisplayChunks::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174a80
 {
 
 }
-
-
-
 
 void TConsoleDebugDisplayDialogue::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174a90
 {
@@ -5451,6 +6294,51 @@ void TConsoleDebugDisplayDialogue::DrawDebugInfo(const TRectangle& rcArea, const
 	}
 
 }
+
+TConsoleDebugDisplayDialogLoad::TTrackLine TConsoleDebugDisplayDialogLoad::dTrack[16];
+int TConsoleDebugDisplayStreaming::s_groupFocus = 0;
+unsigned __int64 TConsoleDebugDisplayDialogLoad::timerClocks;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 void TConsoleDebugDisplayHeadTracking::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10175990
 {
@@ -5526,11 +6414,6 @@ void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __form
 	}
 }
 
-
-
-
-
-
 void TConsoleDebugDisplaySpawner::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10175b70
 {
 	float elapsed = TGO::GetElapsedTimeThisFrame();
@@ -5570,124 +6453,6 @@ void TConsoleDebugDisplaySpawner::DrawDebugInfo(const TRectangle& __formal, cons
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TConsoleDebugDisplayCinematicEvents::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10176090
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -5726,10 +6491,6 @@ void TConsoleDebugDisplayCinematicEvents::DrawDebugInfo(const TRectangle& __form
 		vOffset.y += vTextExtent.y;
 	}
 }
-TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dInfo; // GLOBAL: SHH 0x11a73250
-
-
-
 
 void TConsoleDebugDisplayDamage::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10176310
 {
@@ -5768,7 +6529,6 @@ void TConsoleDebugDisplayDamage::Tick(float fElapsed) // FUNCTION: SHH 0x1017651
 		}
 	}
 }
-
 
 void TConsoleDebugDisplayDamage::AddDamageInfo(const TGDamage& aDamage) // FUNCTION: SHH 0x101765e0
 {
@@ -5862,12 +6622,6 @@ void TConsoleDebugDisplayDamage::OnMapUnload() // FUNCTION: SHH 0x10177040
 	m_dInfo.Clear();
 }
 
-
-
-
-
-
-
 void TConsoleDebugDisplayScriptTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10177110
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -5907,19 +6661,6 @@ void TConsoleDebugDisplayScriptTime::DrawDebugInfo(const TRectangle& __formal, c
 	L_WriteProfilers(dAll, dPlayer, m_hDbgWnd, count, vTextExtent, accumTime, (float)execCount != 0.0 ? (float)((float)execCount / (float)totalCount) : 0.0f);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 TConsoleDebugDisplayFuncTime::TConsoleDebugDisplayFuncTime() : m_pProfiler(0), m_frozenList(false), m_frameFuncsOnly(false) // FUNCTION: SHH 0x10177e50
 {
 }
@@ -5940,8 +6681,6 @@ void TConsoleDebugDisplayFuncTime::Hide() // FUNCTION: SHH 0x10177f70
 	if (m_pProfiler && m_pProfiler->IsActive() && m_pProfiler->GetMaxTimedFrames() == TFunctionProfiler::RunUntilShutdown)
 		m_pProfiler->Stop(false);
 }
-
-
 
 void TConsoleDebugDisplayFuncTime::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x10177fd0
 {
@@ -6055,95 +6794,6 @@ TConsoleDebugDisplayGenericFuncTime::TConsoleDebugDisplayGenericFuncTime() // FU
 		m_pProfiler = IStandard->base.pIF->pFunctionProfilers->GetGenericProfiler();
 }
 
-
-static bool L_Gather(TScriptDef* pDef, int depth, void* pData) // FUNCTION: SHH 0x10178db0 static L_Gather
-{
-	((TArray<TScriptDef*>*)pData)->Add(pDef);
-	return true;
-}
-static bool L_Accumulate(TScriptDef* pDef, int depth, void* pData) // FUNCTION: SHH 0x10178dd0 static L_Accumulate
-{
-	TRTTI* pDisplay = (TRTTI*)pData;
-	TConsoleDebugDisplayRenderTime* pRenderDisplay = rtti_cast<TConsoleDebugDisplayRenderTime>(pDisplay);
-	TConsoleDebugDisplayTickTime* pTickTime = rtti_cast<TConsoleDebugDisplayTickTime>(pDisplay);
-
-	TScriptDef::TTimeProfile* pProfile = pRenderDisplay ? &pDef->m_renderProfile : &pDef->m_tickProfile;
-	float microSeconds = pProfile->m_microSeconds;
-	bool drawnLastFrame = pRenderDisplay ? pDef->m_renderProfile.m_drawnLastFrame : pDef->m_tickProfile.m_drawnLastFrame;
-	if ((int)microSeconds > IStandard->base.pIF->pDynamicParams->microsecondMin || pDef == TInstanceManager::GetScriptDefRoot() || drawnLastFrame)
-	{
-		TShowInfo info;
-		info.depth = (pDef != TInstanceManager::GetScriptDefRoot());
-		info.sortOrder = pProfile->m_sortOrder;
-		info.pClassName = pDef->m_szScript;
-		info.count = pProfile->m_objectCount;
-		info.time = pProfile->m_microSeconds;
-		info.spikeTime = pProfile->m_spikeTime;
-		info.spikeID = pProfile->m_spikeID;
-		if (pRenderDisplay)
-		{
-			pDef->m_renderProfile.m_drawnLastFrame = true;
-			pRenderDisplay->dInfo.Add(info);
-		}
-		if (pTickTime)
-		{
-			pDef->m_tickProfile.m_drawnLastFrame = true;
-			pTickTime->dInfo.Add(info);
-		}
-	}
-	return true;
-}
-static void L_RenderTimerInfo(TArray<TShowInfo>& dInfo, const TVector2& vTextExtent, void* hDbgWnd, TVector2& vOffset) // FUNCTION: SHH 0x10178f20 static L_RenderTimerInfo
-{
-	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
-	TString str;
-	str.Set("---------------------------------------------------------");
-	IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
-	vOffset.y += vTextExtent.y;
-
-	str.Set("%-35s Count    Time    High", "Class name");
-	IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
-	vOffset.y += vTextExtent.y;
-
-	str.Set("%-35s------  ------  ------", "--------------------------------");
-	IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
-	vOffset.y += vTextExtent.y;
-
-	for (int i = 0; i < dInfo.Length(); i++)
-	{
-		TShowInfo& info = dInfo.At(i);
-		str.SetLength(0);
-		for (int j = 0; j < info.depth; j++)
-			str.Append(" ");
-		str.Append(info.pClassName);
-		if (str.Length() < 35)
-		{
-			char buffer[36];
-			MemSet(buffer, ' ', 35 - str.Length());
-			buffer[35 - str.Length()] = 0;
-			str.Append(buffer);
-		}
-		else if (str.Length() > 35)
-		{
-			str.SetLength(35);
-		}
-		if (info.spikeTime != 0.0)
-			str.Append(TString("%6d  %6d  %6d (id=%d)", info.count, (int)info.time, (int)info.spikeTime, info.spikeID));
-		else
-			str.Append(TString("%6d  %6d  %6d", info.count, (int)info.time, (int)info.spikeTime));
-		IStandard->base.pIF->lpConsole->DrawDebugString(hDbgWnd, *str, vOffset, useColor, DBGALIGN_LEFT);
-		vOffset.y += vTextExtent.y;
-	}
-}
-static int L_SortInfo(const TShowInfo* p1, const TShowInfo* p2) // FUNCTION: SHH 0x10179360 static L_SortInfo
-{
-	if (p1->sortOrder > p2->sortOrder)
-		return -1;
-	if (p1->sortOrder < p2->sortOrder)
-		return 1;
-	return 0;
-}
-
 void TConsoleDebugDisplayRenderTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10178980
 {
 	bool bReset = false;
@@ -6186,6 +6836,7 @@ void TConsoleDebugDisplayRenderTime::DrawDebugInfo(const TRectangle& __formal, c
 	vOffset.y += vTextExtent.y;
 	L_RenderTimerInfo(dInfo, vTextExtent, m_hDbgWnd, vOffset);
 }
+
 void TConsoleDebugDisplayTickTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179390
 {
 	bool bReset = false;
@@ -6232,31 +6883,6 @@ void TConsoleDebugDisplayTickTime::DrawDebugInfo(const TRectangle& __formal, con
 	L_RenderTimerInfo(dInfo, vTextExtent, m_hDbgWnd, vOffset);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TConsoleDebugDisplayCharPhysics::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179850
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -6285,23 +6911,6 @@ void TConsoleDebugDisplayCharPhysics::DrawDebugInfo(const TRectangle& __formal, 
 	L_WriteProfilers(dAll, dPlayer, m_hDbgWnd, count, vTextExtent, 0.0f, 0.0f);
 }
 
-
-
-
-
-
-
-
-
-
-
-TConsoleDebugDisplayDialogLoad::TTrackLine TConsoleDebugDisplayDialogLoad::dTrack[16];
-int TConsoleDebugDisplayStreaming::s_groupFocus = 0;
-unsigned __int64 TConsoleDebugDisplayDialogLoad::timerClocks;
-
-
-
-
 void TConsoleDebugDisplayDialogLoad::BeginAddLine(IObject* pObject) // FUNCTION: SHH 0x10179ba0
 {
 	TTrackLine& line = dTrack[nTrack];
@@ -6321,6 +6930,7 @@ void TConsoleDebugDisplayDialogLoad::BeginAddLine(IObject* pObject) // FUNCTION:
 
 	timerClocks = TTimerManager::GetClocks();
 }
+
 void TConsoleDebugDisplayDialogLoad::EndAddLine() // FUNCTION: SHH 0x10179c30
 {
 	unsigned __int64 elapsedClocks = TTimerManager::GetClocks() - timerClocks;
@@ -6329,17 +6939,18 @@ void TConsoleDebugDisplayDialogLoad::EndAddLine() // FUNCTION: SHH 0x10179c30
 
 	nTrack = (nTrack + 1) & (sizeof(dTrack) / sizeof(dTrack[0]) - 1);
 }
+
 void TConsoleDebugDisplayDialogLoad::Line_SetFileName(const char* pName) // FUNCTION: SHH 0x10179ca0 // Verify the track stride and bounded copy.
 {
 	TTrackLine& line = dTrack[nTrack];
 	StrNCpy(line.filename, pName, sizeof(line.filename) - 1);
 }
+
 void TConsoleDebugDisplayDialogLoad::Line_SetText(const char* pText) // FUNCTION: SHH 0x10179cd0 // Verify the track stride and bounded copy.
 {
 	TTrackLine& line = dTrack[nTrack];
 	StrNCpy(line.text, pText, sizeof(line.text) - 1);
 }
-
 
 void TConsoleDebugDisplayDialogLoad::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179d00
 {
@@ -6365,8 +6976,6 @@ void TConsoleDebugDisplayDialogLoad::DrawDebugInfo(const TRectangle& __formal, c
 	}
 
 }
-
-
 
 void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179fb0
 {
@@ -6540,16 +7149,9 @@ void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const
 	}
 }
 
-
-
-
-
-
-
 void TConsoleDebugDisplayLightTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017b6a0
 {
 }
-
 
 void TConsoleDebugDisplayParticleProfile::DrawDebugInfo(const TRectangle&, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017b6b0
 {
@@ -6710,310 +7312,17 @@ void TConsoleDebugSKUMemory::DrawDebugInfo(const TRectangle& rcArea, const TVect
 {
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TConsoleDebugGPUPerfTracking::Show() // FUNCTION: SHH 0x1017cd10
 {
 }
-
-
-
-
-
-
 
 void TConsoleDebugGPUPerfTracking::Hide() // FUNCTION: SHH 0x1017cd20
 {
 }
 
-
-
-
-
-
-
-
-
 void TConsoleDebugGPUPerfTracking::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017cd30
 {
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 TConsoleDebugDisplayMemory::TConsoleDebugDisplayMemory() // FUNCTION: SHH 0x1017cd40
 {
@@ -7025,145 +7334,19 @@ TConsoleDebugDisplayMemory::TConsoleDebugDisplayMemory() // FUNCTION: SHH 0x1017
 	m_alloc_count = 0;
 	m_alloc_queue = 0;
 }
+
+void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
+{
+	m_alloc_count = 0;
+	m_alloc_queue = 0;
+	Mem_QueryAllocations(&news, &deletes);
+	int nString;
+	IStandard->base.QueryStringAllocs(nString, true);
+}
+
 void TConsoleDebugDisplayMemory::PostRender() // FUNCTION: SHH 0x1017ce60
 {
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TConsoleDebugDisplayMemory::Report(void (*output)(const char*, bool, bool), int groupIndex) // FUNCTION: SHH 0x1017ce70
 {
@@ -7263,6 +7446,7 @@ void TConsoleDebugDisplayMemory::Report(void (*output)(const char*, bool, bool),
 	sprintf(szDisplayBuffer, "StringPerFrame: %d", strCount / s_pGlobal->m_alloc_count);
 	output(szDisplayBuffer, false, false);
 }
+
 void TConsoleDebugDisplayMemory::ReportLog(const char* pBuffer, bool flagerror, bool rsxMemory) // FUNCTION: SHH 0x1017d9c0
 {
 	TColor okCol = rsxMemory ? TColor(255, 255, 255, 0) : TColor(255, 255, 255, 255);
@@ -7271,6 +7455,7 @@ void TConsoleDebugDisplayMemory::ReportLog(const char* pBuffer, bool flagerror, 
 	IStandard->base.pIF->lpConsole->DrawDebugString(s_pGlobal->m_hDbgWnd, pBuffer, s_pGlobal->vOffset, col, DBGALIGN_LEFT);
 	s_pGlobal->vOffset.y += s_pGlobal->vTextExtent.y;
 }
+
 void TConsoleDebugDisplayMemory::Tick(float elapsed) // FUNCTION: SHH 0x1017daf0
 {
 	unsigned int totalMemGroups = 12;
@@ -7291,9 +7476,6 @@ void TConsoleDebugDisplayMemory::Tick(float elapsed) // FUNCTION: SHH 0x1017daf0
 		s_pGlobal->showAll = !s_pGlobal->showAll;
 }
 
-
-
-
 void TConsoleDebugDisplayMemory::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017df00
 {
 	vOffset.x = 0.0f;
@@ -7303,13 +7485,6 @@ void TConsoleDebugDisplayMemory::DrawDebugInfo(const TRectangle& rcArea, const T
 
 	Report(ReportLog, showAll ? -1 : groupIndex);
 }
-
-
-
-
-
-
-
 
 TConsoleDebugDisplayStatistics::TConsoleDebugDisplayStatistics() : groupIndex(0) // FUNCTION: SHH 0x1017df90
 {
@@ -7365,8 +7540,6 @@ void TConsoleDebugDisplayStatistics::ShowGroup(EStatCategory cat, TVector2& vOff
 	vOffset.y += vTextExtent.y * 1.0f;
 }
 
-
-
 void TConsoleDebugDisplayStatistics::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017e520
 {
 	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -7408,190 +7581,17 @@ void TConsoleDebugDisplayStatistics::Tick(float elapsed) // FUNCTION: SHH 0x1017
 	}
 }
 
-
-
-
-
-
 void TConsoleDebugDisplayTrace::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017e9f0
 {
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void TConsoleDebugDisplayProfileMeshes::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017ea00
 {
 }
 
-
 void TConsoleDebugDisplayPhysicsEngine::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017ea10
 {
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 float TConsoleDebugDisplayAnimatedCamera::m_messageAge = 0.0f; // GLOBAL: SHH 0x11a72aac
 int TConsoleDebugDisplayAnimatedCamera::m_numAttempts = 0;
@@ -7599,8 +7599,6 @@ int TConsoleDebugDisplayAnimatedCamera::m_curAttempt = 0;
 int TConsoleDebugDisplayAnimatedCamera::m_arrowNdx = 0;
 TStreamingBucketSizeMeter TConsoleDebugDisplayStreaming::s_SizeMeters[16];
 bool TConsoleDebugDisplayAnimatedCamera::m_isForcingPlay = false;
-
-
 
 
 void TConsoleDebugDisplayStreaming::DrawLineString(TVector2& vOffset, const TVector2& vTextExtent, const TRGBA& color, const TString& str) // FUNCTION: SHH 0x1017ea20
@@ -7639,6 +7637,7 @@ void TConsoleDebugDisplayStreaming::DrawLineString(TVector2& vOffset, const TVec
 	}
 
 }
+
 void TConsoleDebugDisplayStreaming::Frame(float elapsed) // FUNCTION: SHH 0x1017ed00
 {
 	for (TMessage* pMessage = m_pMessage; pMessage; pMessage = pMessage->pNext)
@@ -7649,6 +7648,7 @@ void TConsoleDebugDisplayStreaming::Frame(float elapsed) // FUNCTION: SHH 0x1017
 	else
 		s_forceRender = false;
 }
+
 void TConsoleDebugDisplayStreaming::PostRender() // FUNCTION: SHH 0x1017ed80
 {
 
@@ -7666,6 +7666,7 @@ void TConsoleDebugDisplayStreaming::PostRender() // FUNCTION: SHH 0x1017ed80
 		meter.color.a = 0.0f;
 	}
 }
+
 void TConsoleDebugDisplayStreaming::DisplayWarning(const TString& str) // FUNCTION: SHH 0x1017ee10
 {
 	s_forceRender = true;
@@ -7705,7 +7706,6 @@ void TConsoleDebugDisplayStreaming::DisplayWarning(const TString& str) // FUNCTI
 	pNewMessage->message = str;
 	pNewMessage->timeShown = 0.0f;
 }
-
 
 enum { MAX_NUM_SIZE_METERS = 16 };
 static const float SIZE_METER_WIDTH = 30.0f;
@@ -8308,9 +8308,9 @@ void TInteractiveConsoleDisplay::TElement::AddLine(const TString& line, const TC
 	ms_textPosition.y += ms_textExtent.y;
 }
 
-
-
-
+void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10181f30
+{
+}
 
 
 
@@ -9481,10 +9481,10 @@ void TConsoleDebugDisplaySound::Show() // FUNCTION: SHH 0x10186570
 		Init();
 }
 
-
-
-
-
+void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
+{
+	Shutdown();
+}
 
 
 
@@ -10433,12 +10433,12 @@ void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::DrawLevels() // FUNCT
 		DrawFullCircle(rightSPos + peakOffset, 5.0f, 5.0f, 4, TRGBA(1.0f, 0.5f, 0.0f, 0.0f));
 }
 
-
-
-
-
-
-
+void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x1018a970
+{
+	TSoundDebugTextElement::Draw(bActive, vPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
+	if (m_pInstance && m_bShowMeters == true)
+		DrawLevels();
+}
 
 
 
@@ -11324,14 +11324,6 @@ struct TFXHandleRecord;
 
 
 
-void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
-{
-	m_alloc_count = 0;
-	m_alloc_queue = 0;
-	Mem_QueryAllocations(&news, &deletes);
-	int nString;
-	IStandard->base.QueryStringAllocs(nString, true);
-}
 
 
 
@@ -11351,9 +11343,6 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 
 
 
-void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10181f30
-{
-}
 
 
 
@@ -11383,10 +11372,6 @@ void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTIO
 
 
 
-void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
-{
-	Shutdown();
-}
 
 
 
@@ -11439,12 +11424,27 @@ void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 
 
 
-void TConsoleDebugDisplaySound::TSoundDebugVUMeterElement::Draw(bool bActive, const TVector2& vPosition, const TVector2& vTextExtents, int& nSkipLines, int& nMaxLines, int& nProcessedLines, TVector2& vDrawExtents) // FUNCTION: SHH 0x1018a970
-{
-	TSoundDebugTextElement::Draw(bActive, vPosition, vTextExtents, nSkipLines, nMaxLines, nProcessedLines, vDrawExtents);
-	if (m_pInstance && m_bShowMeters == true)
-		DrawLevels();
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

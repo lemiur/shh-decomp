@@ -1898,46 +1898,46 @@ void TAITools::OfferDialog(TAI* pAI, char* dialogType) // FUNCTION: SHH 0x106163
 		pAI->m_pCharacter->PlayDialogLine(dialogType, 0, false, false, 0);
 }
 
+bool TAITools::CanMoveToHint(TAI* pAI, IAIHint* pHint, float fRadius) // FUNCTION: SHH 0x106163f0
+{
+	if (!pHint)
+		return false;
 
+	TVector vPos = pHint->GetHintUsePosition(pAI);
 
+	TAIWMFact fact;
+	fact.SetFactType(FACT_Task, 1.0f);
+	fact.SetTaskType(TASK_UseHint, 1.0f);
+	fact.SetTargetObject(pHint->GetID(), 1.0f);
+	fact.SetFactFlags(1, 1.0f);
+	if (pAI->GetWorkingMemory()->FindWMFact(fact))
+		return true;
 
+	TAIStateUseHint* pUseHint = (TAIStateUseHint*)pAI->GetActiveState(STATE_UseHint);
+	if (pUseHint && pUseHint->GetHint() != pHint && pUseHint->IsPaused())
+		return false;
 
+	if (pAI->GetBrain()->Get_ContainmentRegion() && !pAI->GetBrain()->Get_ContainmentRegion()->PointInRegion(vPos, fRadius))
+		return false;
 
+	return true;
+}
 
+bool TAITools::CanMoveTo(TAI* pAI, const TVector& vLocation, float fBloat) // FUNCTION: SHH 0x10616620
+{
+	TAIStateUseHint* pUseHint = (TAIStateUseHint*)pAI->GetActiveState(STATE_UseHint);
+	if (pUseHint && pUseHint->IsPaused())
+		return false;
 
+	if (pAI->GetBrain()->Get_ContainmentRegion())
+	{
+		IContainmentRegion* pRegion = pAI->GetBrain()->Get_ContainmentRegion();
+		if (!pRegion->PointInRegion(vLocation, fBloat))
+			return false;
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return true;
+}
 
 
 
@@ -2242,45 +2242,45 @@ float TBezierCurve::GetClosestT(const TVector& vP, float* pfDistSq, const TPlane
 	return fBestT;
 }
 
-bool TAITools::CanMoveToHint(TAI* pAI, IAIHint* pHint, float fRadius) // FUNCTION: SHH 0x106163f0
-{
-	if (!pHint)
-		return false;
 
-	TVector vPos = pHint->GetHintUsePosition(pAI);
 
-	TAIWMFact fact;
-	fact.SetFactType(FACT_Task, 1.0f);
-	fact.SetTaskType(TASK_UseHint, 1.0f);
-	fact.SetTargetObject(pHint->GetID(), 1.0f);
-	fact.SetFactFlags(1, 1.0f);
-	if (pAI->GetWorkingMemory()->FindWMFact(fact))
-		return true;
 
-	TAIStateUseHint* pUseHint = (TAIStateUseHint*)pAI->GetActiveState(STATE_UseHint);
-	if (pUseHint && pUseHint->GetHint() != pHint && pUseHint->IsPaused())
-		return false;
 
-	if (pAI->GetBrain()->Get_ContainmentRegion() && !pAI->GetBrain()->Get_ContainmentRegion()->PointInRegion(vPos, fRadius))
-		return false;
 
-	return true;
-}
 
-bool TAITools::CanMoveTo(TAI* pAI, const TVector& vLocation, float fBloat) // FUNCTION: SHH 0x10616620
-{
-	TAIStateUseHint* pUseHint = (TAIStateUseHint*)pAI->GetActiveState(STATE_UseHint);
-	if (pUseHint && pUseHint->IsPaused())
-		return false;
 
-	if (pAI->GetBrain()->Get_ContainmentRegion())
-	{
-		IContainmentRegion* pRegion = pAI->GetBrain()->Get_ContainmentRegion();
-		if (!pRegion->PointInRegion(vLocation, fBloat))
-			return false;
-	}
 
-	return true;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10618cd0 ??0hkMatrix3@@QAE@ABV0@@Z

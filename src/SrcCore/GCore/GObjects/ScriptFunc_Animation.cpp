@@ -2019,12 +2019,12 @@ bool scripting::TScriptCharacter::AntiHoming(float level) // FUNCTION: SHH 0x105
 	return true;
 }
 
-
-
-
-
-
-
+void scripting::TScriptCharacter::Teleport(const TVector& vPosWorld) // FUNCTION: SHH 0x105a8200
+{
+	TMatrix4 mCurrent = m_owner->Mtx_GetWorld();
+	mCurrent.rl = vPosWorld;
+	m_owner->Teleport(mCurrent, true, false, false, false, true, true);
+}
 
 
 
@@ -2195,22 +2195,22 @@ float scripting::TScriptCharacter::Target_Distance(int TargetId, float dx, float
 	return diff.Length();
 }
 
+float scripting::TScriptCharacter::Target_GetVertDistanceToTarget(int targetId) // FUNCTION: SHH 0x105a89b0
+{
+	IObject* pTarget = NULL;
+	if (targetId == -1)
+	{
+		pTarget = TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false);
+		if (m_owner->AI())
+			pTarget = m_owner->AI()->Enemy();
+	}
+	else
+		pTarget = TGO::GetObject(targetId, false);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	if (!pTarget)
+		return 1.0e38f;
+	return pTarget->Mtx_GetPosition().y - m_owner->Mtx_GetPosition().y;
+}
 
 
 
@@ -3498,11 +3498,11 @@ void scripting::TScriptCharacter::RegisterBoneGroup(int slot, const char* boneGr
 	m_classInfo->m_boneGroups.Add(TScriptCharacterInfo::TBoneGroup(slot, boneGroup));
 }
 
-
-
-
-
-
+void scripting::TScriptCharacter::PlayLayeredSequence(short seqIndex, int boneGroup, int tweenTicks, int tweenOutTicks, int startTick, float tweenAnimSpeed, bool allowTransToSelf) // FUNCTION: SHH 0x105ad780
+{
+	TSequence* seq = GetSeqPtr(seqIndex);
+	ExecuteTransition(seq, tweenTicks, startTick, boneGroup, tweenOutTicks, tweenAnimSpeed, false, allowTransToSelf);
+}
 
 
 
@@ -3879,32 +3879,32 @@ bool scripting::TScriptCharacter::AnimCam_IsAnyPlaying() // FUNCTION: SHH 0x105a
 
 // FUNCTION: SHH 0x105b5cc0 ??$_Rotate@PAUTGTargetProspect@@HU1@@std@@YAXPAUTGTargetProspect@@00PAH0@Z // The VC8 STL instance still needs byte verification.
 
-float scripting::TScriptCharacter::Target_GetVertDistanceToTarget(int targetId) // FUNCTION: SHH 0x105a89b0
-{
-	IObject* pTarget = NULL;
-	if (targetId == -1)
-	{
-		pTarget = TGO::GetObject(m_scriptData->m_pTargetFinder->GetTarget(), false);
-		if (m_owner->AI())
-			pTarget = m_owner->AI()->Enemy();
-	}
-	else
-		pTarget = TGO::GetObject(targetId, false);
 
-	if (!pTarget)
-		return 1.0e38f;
-	return pTarget->Mtx_GetPosition().y - m_owner->Mtx_GetPosition().y;
-}
 
-void scripting::TScriptCharacter::PlayLayeredSequence(short seqIndex, int boneGroup, int tweenTicks, int tweenOutTicks, int startTick, float tweenAnimSpeed, bool allowTransToSelf) // FUNCTION: SHH 0x105ad780
-{
-	TSequence* seq = GetSeqPtr(seqIndex);
-	ExecuteTransition(seq, tweenTicks, startTick, boneGroup, tweenOutTicks, tweenAnimSpeed, false, allowTransToSelf);
-}
 
-void scripting::TScriptCharacter::Teleport(const TVector& vPosWorld) // FUNCTION: SHH 0x105a8200
-{
-	TMatrix4 mCurrent = m_owner->Mtx_GetWorld();
-	mCurrent.rl = vPosWorld;
-	m_owner->Teleport(mCurrent, true, false, false, false, true, true);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -197,14 +197,14 @@ void TRndVtxFormat::Begin(unsigned short numAttributes) // FUNCTION: SHH 0x1105b
 	s_currentAttributeID = 0;
 }
 
-
-
-
-
-
-
-
-
+TRndVtxFormat* TRndVtxFormat::EndAndRegister(bool createPlatformData, bool streamOffsets) // FUNCTION: SHH 0x1105bf90
+{
+	Mem_PushCategory("VtxFormat", MEMORYGROUP_RENDERER_SYSTEM);
+	s_name = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
+	TRndVtxFormat* pFormat = Register(createPlatformData, s_pVtxAttributes, s_numVtxAttributes, streamOffsets);
+	Mem_PopCategory("VtxFormat");
+	return pFormat;
+}
 
 
 
@@ -756,13 +756,13 @@ TRndVtxFormat* TRndVtxFormat::CreateSkinnedVtxFormat(const TRndVtxFormat* pSrcVt
 
 
 
-TRndVtxFormat* TRndVtxFormat::EndAndRegister(bool createPlatformData, bool streamOffsets) // FUNCTION: SHH 0x1105bf90
-{
-	Mem_PushCategory("VtxFormat", MEMORYGROUP_RENDERER_SYSTEM);
-	s_name = MakeVtxFormatName(s_pVtxAttributes, s_numVtxAttributes);
-	TRndVtxFormat* pFormat = Register(createPlatformData, s_pVtxAttributes, s_numVtxAttributes, streamOffsets);
-	Mem_PopCategory("VtxFormat");
-	return pFormat;
-}
+
+
+
+
+
+
+
+
 
 

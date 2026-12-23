@@ -10,54 +10,54 @@
 struct TRndLight;
 struct IPointSpawnPlayer;
 // include: c:\slayer\PC\Slayer\StdOS
-// FUNCTION: SHH 0x10cd1a70 ?Contains@?$TArray@PAUTRndLight@@@@QBE_NABQAUTRndLight@@@Z
-// FUNCTION: SHH 0x10cd1ad0 ?Clear@?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@QAEXXZ
-// FUNCTION: SHH 0x10cd1b60 ??0?$TArray@PAUIPointSpawnPlayer@@@@QAE@XZ
-// FUNCTION: SHH 0x10cd1be0 ??1?$TArray@PAUIPointSpawnPlayer@@@@UAE@XZ
-// FUNCTION: SHH 0x10cd1cd0 ?OnHeapSwitch@?$TArray@PAUIPointSpawnPlayer@@@@UAEXXZ
-// FUNCTION: SHH 0x10cd1d10 ?OnHeapReset@?$TArray@PAUIPointSpawnPlayer@@@@UAEXXZ
-// FUNCTION: SHH 0x10cd1f20 ??_G?$TArray@PAUIPointSpawnPlayer@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10cd1f60 ??$Destroy@PAUTSwarmBone@TSwarmAttachmentManager@@@opt@@YAXPAUTSwarmBone@TSwarmAttachmentManager@@0@Z
-// FUNCTION: SHH 0x10cd1fd0 ?At@?$TArray@PAUIPointSpawnPlayer@@@@QAEAAPAUIPointSpawnPlayer@@H@Z
 
 
 
 
-void IAlex::RenderReticle() // FUNCTION: SHH 0x10ccca90
-{
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 inline void IAlex::XML_ConstructDefaults() // FUNCTION: SHH 0x10cd18b0
 {
 }
 
-void IAlex::Replace_Mesh(int meshIndex) // FUNCTION: SHH 0x10cc9940
-{
-}
 
-bool IAlex::Load_Mesh() // FUNCTION: SHH 0x10cc9920
-{
-	bool unk1 = ICharacter::Load_Mesh();
-	return unk1;
-}
 
-bool IAlex::InitFlashlight() // FUNCTION: SHH 0x10ccc700
-{
-	m_LightFlashlight.Init();
-	return true;
-}
 
-bool IAlex::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) // FUNCTION: SHH 0x10cce780
-{
-	bool unk1 = ICharacterSilentHill::Reaction_Call(params, data, ppSequence);
-	return unk1;
-}
 
-void IAlex::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10ccc790
-{
-	ICharacter::RenderSetup(params);
-	RenderReticle();
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #include "SHV_IType.h"
 #include "StdTrivialMemoryPool.h"
 #include "../../SrcCore/GCore/GObjects/IStreamedCinematicManager.h"
@@ -65,6 +65,55 @@ void IAlex::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10ccc790
 #include "../../SrcCore/GCore/GObjects/IMessenger.h"
 int IAlex::m_sCostumeIndex = 0; // GLOBAL: SHH 0x11de6480
 #include "Geometry/rndModel.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "../../SrcCore/GMesh/GMMesh.h"
+#include "../../Slayer/StdGlobal/EGInterface.h"
+#include "../../SrcCore/GCore/GObjects/TWeaponManager.h"
+#include "../../Slayer/StdGlobal/StdSlayEdStreamingCache.h"
+#include "../../SrcCore/GCore/GObjects/GO.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 IAlex::IAlex() // FUNCTION: SHH 0x10cc90d0
 	: m_bSecondaryModelSet(false), m_bTertiaryModelSet(false), m_pInvestigationBound(0), m_pModelMemoryPool(0), m_bArtistFlashlightMode(false),
 	  m_additionalHeadPitchDeg(0.0f), m_additionalHeadPitchDegOrig(0.0f), m_additionalHeadYawDeg(0.0f), m_additionalHeadYawDegOrig(0.0f),
@@ -74,6 +123,7 @@ IAlex::IAlex() // FUNCTION: SHH 0x10cc90d0
 	m_UseHiResShadows = true;
 	m_pSwarmAttachmentManager = new TSwarmAttachmentManager(GetID());
 }
+
 IAlex::~IAlex() // FUNCTION: SHH 0x10cc9310
 {
 	delete m_pModelMemoryPool;
@@ -92,11 +142,19 @@ IAlex::~IAlex() // FUNCTION: SHH 0x10cc9310
 	}
 }
 
-#include "../../SrcCore/GMesh/GMMesh.h"
-#include "../../Slayer/StdGlobal/EGInterface.h"
-#include "../../SrcCore/GCore/GObjects/TWeaponManager.h"
-#include "../../Slayer/StdGlobal/StdSlayEdStreamingCache.h"
-#include "../../SrcCore/GCore/GObjects/GO.h"
+#include "../../SrcCore/GCore/GObjects/IWoundManager.h"
+#include "../../SrcCore/GCore/GObjects/WpnComAmmo.h"
+#include "SceneBoneAnimAPI.h"
+#include "../../Slayer/StdGlobal/StdGlobalParams.h"
+#include "../../SrcCore/GCore/GObjects/IWeapon.h"
+#include "../../SrcCore/GCore/GObjects/InstanceProperties.h"
+#include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
+#include "ScriptCharacter.h"
+
+
+
+
+
 void IAlex::PreCache() // FUNCTION: SHH 0x10cc94d0
 {
 	ICharacter::PreCache();
@@ -142,15 +200,6 @@ void IAlex::PreCache() // FUNCTION: SHH 0x10cc94d0
 	}
 }
 
-#include "../../SrcCore/GCore/GObjects/IWoundManager.h"
-#include "../../SrcCore/GCore/GObjects/WpnComAmmo.h"
-#include "SceneBoneAnimAPI.h"
-#include "../../Slayer/StdGlobal/StdGlobalParams.h"
-#include "../../SrcCore/GCore/GObjects/IWeapon.h"
-#include "../../SrcCore/GCore/GObjects/InstanceProperties.h"
-#include "../../SrcCore/GCore/GObjects/CharacterInventory.h"
-#include "ScriptCharacter.h"
-
 bool IAlex::Init() // FUNCTION: SHH 0x10cc96d0
 {
 	if (!ICharacterSilentHill::Init())
@@ -187,6 +236,113 @@ bool IAlex::Init() // FUNCTION: SHH 0x10cc96d0
 	}
 
 	return true;
+}
+
+static inline TEInterface* IEngine() { return IStandard->base.pIF; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+bool IAlex::Load_Mesh() // FUNCTION: SHH 0x10cc9920
+{
+	bool unk1 = ICharacter::Load_Mesh();
+	return unk1;
+}
+
+void IAlex::Replace_Mesh(int meshIndex) // FUNCTION: SHH 0x10cc9940
+{
 }
 
 void IAlex::LoadCostume() // FUNCTION: SHH 0x10cc9950
@@ -237,162 +393,6 @@ void IAlex::ReplaceModelWithCostume() // FUNCTION: SHH 0x10cc9b00
 	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->ResetCharacterWounds(this, false);
 	static_cast<IWoundManager*>(IWoundManager::GetSingleton())->InitCharacterWounds(this);
 }
-
-static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-void IAlex::LoadPickupsFromRelaunch() // FUNCTION: SHH 0x10cccaa0
-{
-	TString& savedPickups = IEngine()->pStaticParams->savedPickups;
-	if (savedPickups.IsEmpty())
-		return;
-
-	TArray<TString> dPickupList;
-	savedPickups.GetDelimited(dPickupList, ',', false);
-	Inventory()->IsLoading(true);
-
-	for (int i = 0, num = dPickupList.Length(); i < num; ++i)
-	{
-		TArray<TString> dPickupInfo;
-		dPickupList[i].GetDelimited(dPickupInfo, ':', false);
-		if (dPickupInfo.Length() < 4)
-			continue;
-
-		TIDString name(*dPickupInfo[0]);
-		int iWeaponId = TWeaponManager::GetInstance()->GetWeaponID(name);
-		IPickup* pPickup = LoadInventoryItem(iWeaponId, 0, false, true);
-		IWeapon* pWeapon = rtti_cast<IWeapon>(pPickup);
-		if (pWeapon && pWeapon->Weapon_HasRangedComponent())
-		{
-			int ammoInClip = AToI(*dPickupInfo[1]);
-			int unloadedAmmo = AToI(*dPickupInfo[2]);
-			int maxClipAmmo = AToI(*dPickupInfo[3]);
-			TArray<TWeaponComponentBase*> dComponentList;
-			pWeapon->GetComponents("Ammo", dComponentList);
-			if (dComponentList.Length() > 0)
-			{
-				TWeaponComponentAmmo* pAmmo = (TWeaponComponentAmmo*)dComponentList[0];
-				pAmmo->SetCurrentAmmoInClip(ammoInClip);
-				pAmmo->SetUnloadedAmmo(unloadedAmmo);
-				pAmmo->SetAmmoPerClip(maxClipAmmo);
-				pAmmo->SetAmmoToReload(maxClipAmmo);
-				pAmmo->SetMaxUnloadedAmmo(maxClipAmmo * 2);
-			}
-		}
-	}
-
-	Inventory()->IsLoading(false);
-}
-
-void IAlex::UpgradePickupsFromRelaunch() // FUNCTION: SHH 0x10ccce70
-{
-	if (Inventory()->FindByName("ceremonialdagger"))
-		m_script->Weapon_Upgrade("largeknife", "ceremonialdagger");
-	if (Inventory()->FindByName("crowbar"))
-		m_script->Weapon_Upgrade("pipe", "crowbar");
-	if (Inventory()->FindByName("pulaskiaxe"))
-		m_script->Weapon_Upgrade("axe", "pulaskiaxe");
-	if (Inventory()->FindByName("upgrade_pistol"))
-		m_script->Weapon_Upgrade("pistol", "upgrade_pistol");
-	if (Inventory()->FindByName("upgrade_shotgun"))
-		m_script->Weapon_Upgrade("shotgun", "upgrade_shotgun");
-	if (Inventory()->FindByName("upgrade_rifle"))
-		m_script->Weapon_Upgrade("rifle", "upgrade_rifle");
-}
-
-bool IAlex::PrecachePickupsFromRelaunch() // FUNCTION: SHH 0x10ccd0e0
-{
-	if (!IEngine()->pStaticParams)
-		return false;
-	TString& savedPickups = IEngine()->pStaticParams->savedPickups;
-	if (savedPickups.IsEmpty())
-		return false;
-
-	TArray<TString> dPickupList;
-	savedPickups.GetDelimited(dPickupList, ',', false);
-	for (int i = 0, num = dPickupList.Length(); i < num; ++i)
-	{
-		TArray<TString> dPickupInfo;
-		dPickupList[i].GetDelimited(dPickupInfo, ':', false);
-		if (dPickupInfo.Length() < 3)
-			continue;
-		TWeaponManager::GetInstance()->PreCache(*dPickupInfo[0]);
-	}
-	return true;
-}
-
-void IAlex::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x10ccd380
-{
-	IObject::XML_Serialize(t);
-	t.GetFormattter().XML_Element("Flashlight", m_LightFlashlight, 0, "id");
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 #include "../../SrcCore/GCore/GObjects/IPoint.h"
 #include "../../SrcCore/GCore/VariableSystem.h"
@@ -621,6 +621,164 @@ void IAlex::InitInLevel() // FUNCTION: SHH 0x10cc9da0
 #include "../../SrcCore/GCore/GObjects/TargetFinder.h"
 #include "ScriptSequenceEditor.h"
 #include "SHV_TSilentHillLoadSaveInterface.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IAlex::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10ccb830
 {
 	if (eEvent == MAPEVENT_Unload)
@@ -753,15 +911,17 @@ void IAlex::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEven
 	ICharacterSilentHill::Singleton_OnMapEvent(szMapName, eEvent, flags);
 }
 
+#include "input.h"
+#include <dinput.h>
+#include "../../SrcCore/GCore/GameExec.h"
 
 
 
-
-
-
-
-
-
+bool IAlex::InitFlashlight() // FUNCTION: SHH 0x10ccc700
+{
+	m_LightFlashlight.Init();
+	return true;
+}
 
 void IAlex::AddLightEffectToFlashlight() // FUNCTION: SHH 0x10ccc720
 {
@@ -771,149 +931,11 @@ void IAlex::AddLightEffectToFlashlight() // FUNCTION: SHH 0x10ccc720
 		m_LightFlashlight.AddSourceLightEffect(&m_dLightEffects.At(i));
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#include "input.h"
-#include <dinput.h>
-#include "../../SrcCore/GCore/GameExec.h"
+void IAlex::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10ccc790
+{
+	ICharacter::RenderSetup(params);
+	RenderReticle();
+}
 
 void IAlex::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ccc7c0
 {
@@ -974,6 +996,130 @@ void IAlex::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ccc7c0
 		}
 	}
 }
+
+static IStreamedCinematicManager* s_pCinematic = 0;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void IAlex::RenderReticle() // FUNCTION: SHH 0x10ccca90
+{
+}
+
+void IAlex::LoadPickupsFromRelaunch() // FUNCTION: SHH 0x10cccaa0
+{
+	TString& savedPickups = IEngine()->pStaticParams->savedPickups;
+	if (savedPickups.IsEmpty())
+		return;
+
+	TArray<TString> dPickupList;
+	savedPickups.GetDelimited(dPickupList, ',', false);
+	Inventory()->IsLoading(true);
+
+	for (int i = 0, num = dPickupList.Length(); i < num; ++i)
+	{
+		TArray<TString> dPickupInfo;
+		dPickupList[i].GetDelimited(dPickupInfo, ':', false);
+		if (dPickupInfo.Length() < 4)
+			continue;
+
+		TIDString name(*dPickupInfo[0]);
+		int iWeaponId = TWeaponManager::GetInstance()->GetWeaponID(name);
+		IPickup* pPickup = LoadInventoryItem(iWeaponId, 0, false, true);
+		IWeapon* pWeapon = rtti_cast<IWeapon>(pPickup);
+		if (pWeapon && pWeapon->Weapon_HasRangedComponent())
+		{
+			int ammoInClip = AToI(*dPickupInfo[1]);
+			int unloadedAmmo = AToI(*dPickupInfo[2]);
+			int maxClipAmmo = AToI(*dPickupInfo[3]);
+			TArray<TWeaponComponentBase*> dComponentList;
+			pWeapon->GetComponents("Ammo", dComponentList);
+			if (dComponentList.Length() > 0)
+			{
+				TWeaponComponentAmmo* pAmmo = (TWeaponComponentAmmo*)dComponentList[0];
+				pAmmo->SetCurrentAmmoInClip(ammoInClip);
+				pAmmo->SetUnloadedAmmo(unloadedAmmo);
+				pAmmo->SetAmmoPerClip(maxClipAmmo);
+				pAmmo->SetAmmoToReload(maxClipAmmo);
+				pAmmo->SetMaxUnloadedAmmo(maxClipAmmo * 2);
+			}
+		}
+	}
+
+	Inventory()->IsLoading(false);
+}
+
+void IAlex::UpgradePickupsFromRelaunch() // FUNCTION: SHH 0x10ccce70
+{
+	if (Inventory()->FindByName("ceremonialdagger"))
+		m_script->Weapon_Upgrade("largeknife", "ceremonialdagger");
+	if (Inventory()->FindByName("crowbar"))
+		m_script->Weapon_Upgrade("pipe", "crowbar");
+	if (Inventory()->FindByName("pulaskiaxe"))
+		m_script->Weapon_Upgrade("axe", "pulaskiaxe");
+	if (Inventory()->FindByName("upgrade_pistol"))
+		m_script->Weapon_Upgrade("pistol", "upgrade_pistol");
+	if (Inventory()->FindByName("upgrade_shotgun"))
+		m_script->Weapon_Upgrade("shotgun", "upgrade_shotgun");
+	if (Inventory()->FindByName("upgrade_rifle"))
+		m_script->Weapon_Upgrade("rifle", "upgrade_rifle");
+}
+
+bool IAlex::PrecachePickupsFromRelaunch() // FUNCTION: SHH 0x10ccd0e0
+{
+	if (!IEngine()->pStaticParams)
+		return false;
+	TString& savedPickups = IEngine()->pStaticParams->savedPickups;
+	if (savedPickups.IsEmpty())
+		return false;
+
+	TArray<TString> dPickupList;
+	savedPickups.GetDelimited(dPickupList, ',', false);
+	for (int i = 0, num = dPickupList.Length(); i < num; ++i)
+	{
+		TArray<TString> dPickupInfo;
+		dPickupList[i].GetDelimited(dPickupInfo, ':', false);
+		if (dPickupInfo.Length() < 3)
+			continue;
+		TWeaponManager::GetInstance()->PreCache(*dPickupInfo[0]);
+	}
+	return true;
+}
+
 void IAlex::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10ccd270
 {
 	static TIDString tidRenderFlashlight = TIDStringLiteral("RENDER_FLASHLIGHT");
@@ -984,21 +1130,11 @@ void IAlex::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10ccd27
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-static IStreamedCinematicManager* s_pCinematic = 0;
-
+void IAlex::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x10ccd380
+{
+	IObject::XML_Serialize(t);
+	t.GetFormattter().XML_Element("Flashlight", m_LightFlashlight, 0, "id");
+}
 
 void IAlex::Event_CineStart(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10ccd3d0
 {
@@ -1006,9 +1142,6 @@ void IAlex::Event_CineStart(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0
 	m_pMesh->m_updateIK = false;
 	s_pCinematic = pCine;
 }
-
-
-
 
 void IAlex::Event_CineEnd() // FUNCTION: SHH 0x10ccd410
 {
@@ -1018,139 +1151,6 @@ void IAlex::Event_CineEnd() // FUNCTION: SHH 0x10ccd410
 		ExecuteScript(TIDStringLiteral("SwitchToIdle"), 0.0f, 0);
 	s_pCinematic = 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void IAlex::RestoreInventroy() // FUNCTION: SHH 0x10ccd4d0
 {
@@ -1270,11 +1270,11 @@ void IAlex::RestoreInventoryItem(const TString& sWeaponName) // FUNCTION: SHH 0x
 	}
 }
 
-
-
-
-
-
+bool IAlex::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) // FUNCTION: SHH 0x10cce780
+{
+	bool unk1 = ICharacterSilentHill::Reaction_Call(params, data, ppSequence);
+	return unk1;
+}
 
 
 
@@ -1514,12 +1514,12 @@ bool IAlex::ReplicateObjectExclusions(IObject* pObj) // FUNCTION: SHH 0x10ccfa80
 
 	return true;
 }
-
-
-
-
-
-
+// FUNCTION: SHH 0x10cd1a70 ?Contains@?$TArray@PAUTRndLight@@@@QBE_NABQAUTRndLight@@@Z
+// FUNCTION: SHH 0x10cd1ad0 ?Clear@?$TArray@UTSwarmBone@TSwarmAttachmentManager@@@@QAEXXZ
+// FUNCTION: SHH 0x10cd1b60 ??0?$TArray@PAUIPointSpawnPlayer@@@@QAE@XZ
+// FUNCTION: SHH 0x10cd1be0 ??1?$TArray@PAUIPointSpawnPlayer@@@@UAE@XZ
+// FUNCTION: SHH 0x10cd1cd0 ?OnHeapSwitch@?$TArray@PAUIPointSpawnPlayer@@@@UAEXXZ
+// FUNCTION: SHH 0x10cd1d10 ?OnHeapReset@?$TArray@PAUIPointSpawnPlayer@@@@UAEXXZ
 // FUNCTION: SHH 0x10cd1620 ?CreateBoneInfo@ICharacterSilentHill@@MAEPAUTCharacterBoneInfo@@XZ
 // FUNCTION: SHH 0x10cd16c0 ?XML_Serialize@TAlexFlashlight@@UAEXAAUTXMLPropertyFormatter@@@Z
 // FUNCTION: SHH 0x10cd16e0 ?GetTypeInfo@IAlex@@UBE?AUTTypeInfoPrim@@XZ
@@ -1533,6 +1533,7 @@ bool IAlex::ReplicateObjectExclusions(IObject* pObj) // FUNCTION: SHH 0x10ccfa80
 // FUNCTION: SHH 0x10cd1920 ??4TFlashlightProperties@@QAEAAU0@ABU0@@Z
 // FUNCTION: SHH 0x10cd1dd0 ??$XML_Element@UTAlexFlashlight@@@TXMLPropertyFormatter@@QAEXPBDAAUTAlexFlashlight@@00@Z
 #include "XMLDataLoader.hpp"
-
+// FUNCTION: SHH 0x10cd1f20 ??_G?$TArray@PAUIPointSpawnPlayer@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10cd20c0 ??$XML_Element@UTAlexFlashlight@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAlexFlashlight@@11@Z
-
+// FUNCTION: SHH 0x10cd1f60 ??$Destroy@PAUTSwarmBone@TSwarmAttachmentManager@@@opt@@YAXPAUTSwarmBone@TSwarmAttachmentManager@@0@Z
+// FUNCTION: SHH 0x10cd1fd0 ?At@?$TArray@PAUIPointSpawnPlayer@@@@QAEAAPAUIPointSpawnPlayer@@H@Z

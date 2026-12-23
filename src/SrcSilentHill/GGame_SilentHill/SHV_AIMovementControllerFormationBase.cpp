@@ -1097,23 +1097,23 @@ void TAIMovementControllerFormationBase::RenderDebug(TAI* pAI) const // FUNCTION
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TAIMovementControllerFormationBase::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x10e0a000
+{
+	short iSector;
+	TAIMovementControllerFormationBase* pController = GetActiveControllerForSquad(m_eController, pAI->GetCurrentSquad(), NULL);
+	if (pController)
+	{
+		if (pController->GetOccupiedSector(pAI, iSector))
+		{
+			text.Add(TString("Leader: %d", pController->GetFormationLeader()));
+			text.Add(TString("Assigned to Sector: %d", iSector));
+			if (pController->IsPausingForStragglers())
+			{
+				text.Add(TString("Pausing for Stragglers..."));
+			}
+		}
+	}
+}
 
 
 
@@ -1196,23 +1196,23 @@ int TAIMovementControllerFormationBase::ParticipantSort_DotToAlignment(TAI* cons
 
 
 inline bool TAIMovementControllerFormationBase::GetOccupiedSector(TAI* pAI, short& iSector) const { unsigned int hAI = TAITools::GetAIObjectID(pAI); return GetOccupiedSector(hAI, iSector); }
-void TAIMovementControllerFormationBase::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x10e0a000
-{
-	short iSector;
-	TAIMovementControllerFormationBase* pController = GetActiveControllerForSquad(m_eController, pAI->GetCurrentSquad(), NULL);
-	if (pController)
-	{
-		if (pController->GetOccupiedSector(pAI, iSector))
-		{
-			text.Add(TString("Leader: %d", pController->GetFormationLeader()));
-			text.Add(TString("Assigned to Sector: %d", iSector));
-			if (pController->IsPausingForStragglers())
-			{
-				text.Add(TString("Pausing for Stragglers..."));
-			}
-		}
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 int TAIMovementControllerFormationBase::ParticipantSort_NearestToPoint(TAI* const* ppParticipant1, TAI* const* ppParticipant2) // FUNCTION: SHH 0x10e0aa20
 {
 	ASSERT(ppParticipant1 && ppParticipant2);

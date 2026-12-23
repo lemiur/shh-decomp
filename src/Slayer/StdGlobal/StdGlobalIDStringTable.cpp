@@ -179,17 +179,17 @@ inline void TStringTable_Implementation::TNameTable::AccumulateKeys(TArray<TIDSt
 		result.Add(m_Index[i].key);
 }
 
-void TStringTable_Implementation::UnloadLanguageTable(int tableID) // FUNCTION: SHH 0x10ef31a0
-{
-	if (tableID >= 0 && m_LanguageTables.Length() > tableID && m_LanguageTables[tableID])
-	{
-		if (!Mem_DataIsInGlobalHeap(m_LanguageTables[tableID]))
-		{
-			localization::TTextTable::Destroy(m_LanguageTables[tableID]);
-			m_LanguageTables[tableID] = 0;
-		}
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
 }
 
 namespace localization
@@ -443,17 +443,17 @@ inline const char* TStringTable_Implementation::TNameTable::operator[](const TID
 	return &m_Data[i->idx];
 }
 
-
-
-
-
-
-
-
-
-
-
-
+void TStringTable_Implementation::UnloadLanguageTable(int tableID) // FUNCTION: SHH 0x10ef31a0
+{
+	if (tableID >= 0 && m_LanguageTables.Length() > tableID && m_LanguageTables[tableID])
+	{
+		if (!Mem_DataIsInGlobalHeap(m_LanguageTables[tableID]))
+		{
+			localization::TTextTable::Destroy(m_LanguageTables[tableID]);
+			m_LanguageTables[tableID] = 0;
+		}
+	}
+}
 
 
 

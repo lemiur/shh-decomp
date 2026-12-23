@@ -11,26 +11,6 @@
 #include "CameraPriorityNames.h"
 #include "CameraDebugModes.h"
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void scripting::TScriptCharacter::L_CtrlToChar(const TVector& vCtrl, TVector& vChar) // FUNCTION: SHH 0x105bc7d0
 {
 	TVector vNormCtrl(vCtrl);
@@ -42,9 +22,6 @@ void scripting::TScriptCharacter::L_CtrlToChar(const TVector& vCtrl, TVector& vC
 	vChar.Normalize();
 }
 
-
-
-
 void scripting::TScriptCharacter::L_CharToCtrl(const TVector& vChar, TVector& vCtrl) // FUNCTION: SHH 0x105bc860
 {
 	TVector vNormChar(vChar);
@@ -55,9 +32,6 @@ void scripting::TScriptCharacter::L_CharToCtrl(const TVector& vChar, TVector& vC
 	Matrix3Transform(&vCtrl, &m_scriptData->inverse_omniMatrix, &vTemp);
 	vCtrl.Normalize();
 }
-
-
-
 
 float scripting::TScriptCharacter::IntendedFacingDirAngle() // FUNCTION: SHH 0x105bc8f0
 {
@@ -93,8 +67,6 @@ void scripting::TScriptCharacter::RotateIntendedFacingDir(float radians) // FUNC
 	v.Set(v.x * cosT + v.z * sinT, v.y, v.x * -sinT + v.z * cosT);
 	m_owner->m_intendedFacingDir = v;
 }
-
-
 
 void scripting::TScriptCharacter::RotateFacing(float rDegrees) // FUNCTION: SHH 0x105bcbd0
 {
@@ -148,6 +120,7 @@ const TVector& scripting::TScriptCharacter::grCharFacingDir(int* pOptionalID) //
 	}
 	return pOwner->Mtx_GetWorld().rz;
 }
+
 const TVector& scripting::TScriptCharacter::grCtrlFacingDir_CharRel(float X, float Z) // FUNCTION: SHH 0x105bcf40
 {
 	static TVector ctrl;
@@ -196,13 +169,20 @@ const TVector& scripting::TScriptCharacter::grCtrlFacingDir2(float X, float Y, f
 	return ctrl;
 }
 
-
 void scripting::TScriptCharacter::Command_FlushStream() // FUNCTION: SHH 0x105bd3b0
 {
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->FlushStream(m_owner->inputId, true);
 }
 
+bool scripting::TScriptCharacter::Command_MouseMovingLeft() // FUNCTION: SHH 0x105bd3e0
+{
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsMouseMovingLeft();
+}
 
+bool scripting::TScriptCharacter::Command_MouseMovingRight() // FUNCTION: SHH 0x105bd400
+{
+	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsMouseMovingRight();
+}
 
 float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // FUNCTION: SHH 0x105bd420
 {
@@ -223,6 +203,26 @@ float scripting::TScriptCharacter::grCtrlAngle(float x, float z) // FUNCTION: SH
 
 	return rAngle * 57.29578f;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1153,14 +1153,14 @@ bool scripting::TScriptCharacter::IsCinePlaying() // FUNCTION: SHH 0x105c0360
 {
 	return m_owner->Cine_IsPlaying();
 }
-bool scripting::TScriptCharacter::Command_MouseMovingLeft() // FUNCTION: SHH 0x105bd3e0
-{
-	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsMouseMovingLeft();
-}
-bool scripting::TScriptCharacter::Command_MouseMovingRight() // FUNCTION: SHH 0x105bd400
-{
-	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->IsMouseMovingRight();
-}
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x105c1270 ??0TRumbleSquare@@QAE@XZ // Retail body remains to be reconstructed.
 // FUNCTION: SHH 0x105c12f0 ??0TRumbleTriangle@@QAE@XZ // Retail body remains to be reconstructed.
 // FUNCTION: SHH 0x105c1370 ??0TRumbleSawToothUp@@QAE@XZ // Retail body remains to be reconstructed.

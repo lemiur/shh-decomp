@@ -346,10 +346,10 @@ bool TTriggerEvent::Trigger() // FUNCTION: SHH 0x10262380
 	return false;
 }
 
-
-
-
-
+void TTriggerEvent::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x102624b0
+{
+	dList.Add(new TInstRenderDataLink(pObject, m_pTriggerTarget, TRGB(0.7f, 0.7f, 0.0f), true, 1.0f, false));
+}
 
 
 
@@ -450,11 +450,11 @@ TString TTriggerThrottle::GetDebugString() // FUNCTION: SHH 0x102629a0
 		m_maxAliveAtOnce, m_killed, m_triggersSent, m_dEvents.Length());
 }
 
-
-
-
-
-
+void TTriggerThrottle::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x10262a20
+{
+	for (unsigned int i = 0, max = m_dEvents.Length(); i < max; ++i)
+		m_dEvents[i].SlayEd_QueryDrawInfo(dList, pObject);
+}
 
 
 
@@ -639,15 +639,15 @@ bool TPostSpawnSettings::InitContainToRegion(ICharacter* pCharacter) // FUNCTION
 	return false;
 }
 
-
-
-
-
-
-
-
-
-
+void TPostSpawnSettings::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x102632d0
+{
+	dList.Add(new TInstRenderDataLink(pObject, m_pGoto, TRGB(0.0f, 0.7f, 0.7f), true, 1.0f, false));
+	dList.Add(new TInstRenderDataLink(pObject, m_pContainToRegion, TRGB(0.0f, 0.7f, 0.7f), true, 1.0f, false));
+	for (unsigned int i = 0; i < m_dRandomHints.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dRandomHints[i], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
+	for (unsigned int i = 0; i < m_dRandomContainRegions.Length(); ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dRandomContainRegions[i], TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
+}
 
 
 
@@ -804,12 +804,12 @@ void TSpawnLocation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION
 		m_lastState = STE_NORMAL;
 }
 
-
-
-
-
-
-
+void TSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x10264260
+{
+	dList.Add(new TInstRenderDataLink(pObject, m_exclusiveCharacter, TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
+	m_triggerThrottle.SlayEd_QueryDrawInfo(dList, pObject);
+	m_postSpawnSettings.SlayEd_QueryDrawInfo(dList, pObject);
+}
 
 
 
@@ -963,15 +963,15 @@ void TCharacterTemplate::GetDebugStrings(TArray<TColorString>& dStrings) // FUNC
 		m_lastState = STE_NORMAL;
 }
 
-
-
-
-
-
-
-
-
-
+void TCharacterTemplate::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x10264d60
+{
+	dList.Add(new TInstRenderDataLink(pObject, m_pCharacter, TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
+	if (m_pCharacter != NULL)
+	{
+		m_triggerThrottle.SlayEd_QueryDrawInfo(dList, m_pCharacter);
+		m_postSpawnSettings.SlayEd_QueryDrawInfo(dList, m_pCharacter);
+	}
+}
 
 
 
@@ -1438,17 +1438,17 @@ void TSpawnEngine::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: 
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
+void TSpawnEngine::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject, int count, int index) // FUNCTION: SHH 0x102669e0
+{
+	for (unsigned int i = 0, max = m_dSpecificTriggerSenders.Length(); i < max; ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dSpecificTriggerSenders[i], TRGB(0.7f, 0.7f, 0.0f), true, 1.0f, false));
+	for (unsigned int i = 0, max = m_dSpecificCharacterLocations.Length(); i < max; ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dSpecificCharacterLocations[i], TRGB(0.0f, 0.0f, 0.7f), true, 1.0f, false));
+	for (unsigned int i = 0, max = m_dSpecificCharacters.Length(); i < max; ++i)
+		dList.Add(new TInstRenderDataLink(pObject, m_dSpecificCharacters[i], TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
+	m_triggerThrottle.SlayEd_QueryDrawInfo(dList, pObject);
+	m_postSpawnSettings.SlayEd_QueryDrawInfo(dList, pObject);
+}
 
 
 
@@ -1508,14 +1508,14 @@ void ICharacterSpawnLocation::Prop_Serialize() // FUNCTION: SHH 0x102671b0
 	IEntity::Prop_Serialize();
 }
 
-
-
-
-
-
-
-
-
+void ICharacterSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10267210
+{
+	dList.Add(new TInstRenderDataSprite("Spawner", 32.0f));
+	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_all));
+	dList.Add(new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, 60.0f, 0.0f), 10.0f, 4, false));
+	dList.Add(new TInstRenderDataLink(this, m_manager, TRGB(0.5f, 0.5f, 0.7f), true, 1.0f, false));
+	m_data.SlayEd_QueryDrawInfo(dList, this);
+}
 
 
 
@@ -1913,15 +1913,15 @@ void ICharacterManager::Prop_Serialize() // FUNCTION: SHH 0x10268d70
 	Parent::Prop_Serialize();
 }
 
-
-
-
-
-
-
-
-
-
+void ICharacterManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10268f30
+{
+	dList.Add(new TInstRenderDataSprite("CharacterManager", 32.0f));
+	for (unsigned int i = 0, max = m_dSpawnEngines.Length(); i < max; ++i)
+		m_dSpawnEngines[i].SlayEd_QueryDrawInfo(dList, this, m_dSpawnEngines.Length(), i);
+	for (unsigned int i = 0, max = m_dCharacterTemplates.Length(); i < max; ++i)
+		m_dCharacterTemplates[i].SlayEd_QueryDrawInfo(dList, this);
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -2349,75 +2349,75 @@ void ICharacterManager::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCT
 
 
 
-void TTriggerEvent::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x102624b0
-{
-	dList.Add(new TInstRenderDataLink(pObject, m_pTriggerTarget, TRGB(0.7f, 0.7f, 0.0f), true, 1.0f, false));
-}
-
-void TTriggerThrottle::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x10262a20
-{
-	for (unsigned int i = 0, max = m_dEvents.Length(); i < max; ++i)
-		m_dEvents[i].SlayEd_QueryDrawInfo(dList, pObject);
-}
-
-void TSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x10264260
-{
-	dList.Add(new TInstRenderDataLink(pObject, m_exclusiveCharacter, TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
-	m_triggerThrottle.SlayEd_QueryDrawInfo(dList, pObject);
-	m_postSpawnSettings.SlayEd_QueryDrawInfo(dList, pObject);
-}
-
-void TCharacterTemplate::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x10264d60
-{
-	dList.Add(new TInstRenderDataLink(pObject, m_pCharacter, TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
-	if (m_pCharacter != NULL)
-	{
-		m_triggerThrottle.SlayEd_QueryDrawInfo(dList, m_pCharacter);
-		m_postSpawnSettings.SlayEd_QueryDrawInfo(dList, m_pCharacter);
-	}
-}
-
-void ICharacterManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10268f30
-{
-	dList.Add(new TInstRenderDataSprite("CharacterManager", 32.0f));
-	for (unsigned int i = 0, max = m_dSpawnEngines.Length(); i < max; ++i)
-		m_dSpawnEngines[i].SlayEd_QueryDrawInfo(dList, this, m_dSpawnEngines.Length(), i);
-	for (unsigned int i = 0, max = m_dCharacterTemplates.Length(); i < max; ++i)
-		m_dCharacterTemplates[i].SlayEd_QueryDrawInfo(dList, this);
-	IEntity::SlayEd_QueryDrawInfo(dList);
-}
 
 
 
-void TPostSpawnSettings::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject) // FUNCTION: SHH 0x102632d0
-{
-	dList.Add(new TInstRenderDataLink(pObject, m_pGoto, TRGB(0.0f, 0.7f, 0.7f), true, 1.0f, false));
-	dList.Add(new TInstRenderDataLink(pObject, m_pContainToRegion, TRGB(0.0f, 0.7f, 0.7f), true, 1.0f, false));
-	for (unsigned int i = 0; i < m_dRandomHints.Length(); ++i)
-		dList.Add(new TInstRenderDataLink(pObject, m_dRandomHints[i], TRGB(1.0f, 1.0f, 0.0f), true, 1.0f, false));
-	for (unsigned int i = 0; i < m_dRandomContainRegions.Length(); ++i)
-		dList.Add(new TInstRenderDataLink(pObject, m_dRandomContainRegions[i], TRGB(0.0f, 1.0f, 1.0f), true, 1.0f, false));
-}
-void TSpawnEngine::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, IObject* pObject, int count, int index) // FUNCTION: SHH 0x102669e0
-{
-	for (unsigned int i = 0, max = m_dSpecificTriggerSenders.Length(); i < max; ++i)
-		dList.Add(new TInstRenderDataLink(pObject, m_dSpecificTriggerSenders[i], TRGB(0.7f, 0.7f, 0.0f), true, 1.0f, false));
-	for (unsigned int i = 0, max = m_dSpecificCharacterLocations.Length(); i < max; ++i)
-		dList.Add(new TInstRenderDataLink(pObject, m_dSpecificCharacterLocations[i], TRGB(0.0f, 0.0f, 0.7f), true, 1.0f, false));
-	for (unsigned int i = 0, max = m_dSpecificCharacters.Length(); i < max; ++i)
-		dList.Add(new TInstRenderDataLink(pObject, m_dSpecificCharacters[i], TRGB(0.7f, 0.0f, 0.0f), true, 1.0f, false));
-	m_triggerThrottle.SlayEd_QueryDrawInfo(dList, pObject);
-	m_postSpawnSettings.SlayEd_QueryDrawInfo(dList, pObject);
-}
 
-void ICharacterSpawnLocation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10267210
-{
-	dList.Add(new TInstRenderDataSprite("Spawner", 32.0f));
-	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_all));
-	dList.Add(new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, 60.0f, 0.0f), 10.0f, 4, false));
-	dList.Add(new TInstRenderDataLink(this, m_manager, TRGB(0.5f, 0.5f, 0.7f), true, 1.0f, false));
-	m_data.SlayEd_QueryDrawInfo(dList, this);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1026cc20 ??1TLogEntry@TLogEngine@@QAE@XZ
 // FUNCTION: SHH 0x1026cff0 ??_EICharacterSpawnLocation@@UAEPAXI@Z

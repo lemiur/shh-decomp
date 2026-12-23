@@ -180,34 +180,34 @@ bool ILevelProperties::Init() // FUNCTION: SHH 0x1035ca60
 	return true;
 }
 
+void ParseXMLFile(TString filename, TArray<TString>& effects) // FUNCTION: SHH 0x1035cb90
+{
+	TFileName file(filename, LOWERCASE);
+	TFileName path;
+	if (!(IStandard->base.pIF->pStaticParams &&
+		IStandard->base.pIF->pStaticParams->enableBinaryXML &&
+		IEngine()->Res()->QueryPath(file.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_XML, path)) &&
+		!IEngine()->Res()->QueryPath(file.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path))
+		return;
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	TXMLEffectsGroupManager groups;
+	TXMLDataLoader::XML_Deserialize("SpecialFX", groups, path, true);
+	for (int i = groups.m_effectsGroup.Length() - 1; i >= 0; --i)
+	{
+		if (groups.m_effectsGroup[i]->m_name == TString(TTriggerableEffectsList::XML_GetName()))
+		{
+			for (int j = groups.m_effectsGroup[i]->m_effects.Length() - 1; j >= 0; --j)
+			{
+				const char* pTypeName = TXMLSpecialFXManager::GetEffectGroupNameByType(groups.m_effectsGroup[i]->m_effects[j]->GetType());
+				if (pTypeName)
+				{
+					TString effectName("%s:%s", pTypeName, *groups.m_effectsGroup[i]->m_effects[j]->m_name);
+					effects.AddUnique(effectName);
+				}
+			}
+		}
+	}
+}
 
 
 
@@ -603,34 +603,34 @@ TArray<TString>& ILevelProperties::GetXMLEffectsList() // FUNCTION: SHH 0x1035dd
 	return TPersistentData<TLevelPropertiesPersistent>::Get_(__FILE__, __LINE__).m_xmlEffectsList;
 }
 
-void ParseXMLFile(TString filename, TArray<TString>& effects) // FUNCTION: SHH 0x1035cb90
-{
-	TFileName file(filename, LOWERCASE);
-	TFileName path;
-	if (!(IStandard->base.pIF->pStaticParams &&
-		IStandard->base.pIF->pStaticParams->enableBinaryXML &&
-		IEngine()->Res()->QueryPath(file.GetFile(REMOVE_EXT), RESOURCETYPE_BINARY_XML, path)) &&
-		!IEngine()->Res()->QueryPath(file.GetFile(REMOVE_EXT), RESOURCETYPE_XML, path))
-		return;
 
-	TXMLEffectsGroupManager groups;
-	TXMLDataLoader::XML_Deserialize("SpecialFX", groups, path, true);
-	for (int i = groups.m_effectsGroup.Length() - 1; i >= 0; --i)
-	{
-		if (groups.m_effectsGroup[i]->m_name == TString(TTriggerableEffectsList::XML_GetName()))
-		{
-			for (int j = groups.m_effectsGroup[i]->m_effects.Length() - 1; j >= 0; --j)
-			{
-				const char* pTypeName = TXMLSpecialFXManager::GetEffectGroupNameByType(groups.m_effectsGroup[i]->m_effects[j]->GetType());
-				if (pTypeName)
-				{
-					TString effectName("%s:%s", pTypeName, *groups.m_effectsGroup[i]->m_effects[j]->m_name);
-					effects.AddUnique(effectName);
-				}
-			}
-		}
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1035eb60 ?Contains@?$TArray@UTString@@@@QBE_NABUTString@@@Z
 // FUNCTION: SHH 0x1035ec00 ??0?$TArray@U?$IInstancePtr@UIStreamGroup@@@@@@QAE@XZ

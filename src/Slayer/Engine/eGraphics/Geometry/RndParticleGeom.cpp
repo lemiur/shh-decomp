@@ -24,100 +24,6 @@ static struct TRndHeap* s_pHeap = 0; static struct TRndPool* s_pPosPool = 0;
 static bool s_bIndicesInitialized = false; static unsigned int s_unknown_0x14 = 0;
 static TRndParticleGeom* s_pDummyParticleGeom = 0; static struct TMutex* s_pSyncMutex = 0; // GLOBAL: SHH 0x11dfe028
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TRndParticleGeom::Init(unsigned int particleBudget) // FUNCTION: SHH 0x1105a210
 {
 	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
@@ -140,6 +46,9 @@ void TRndParticleGeom::Init(unsigned int particleBudget) // FUNCTION: SHH 0x1105
 	}
 }
 
+void TRndParticleGeom::OnMapUnload() // FUNCTION: SHH 0x1105a380
+{
+}
 
 void TRndParticleGeom::ShutDown() // FUNCTION: SHH 0x1105a390
 {
@@ -162,7 +71,6 @@ void TRndParticleGeom::ShutDown() // FUNCTION: SHH 0x1105a390
 
 
 }
-
 
 TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION: SHH 0x1105a3b0
 {
@@ -199,36 +107,6 @@ TRndParticleGeom::TRndParticleGeom(bool bIsLit, bool bAllocFromPool) // FUNCTION
 	SetAsParticle();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, bool bIsLit, bool bAllocFromPool) // FUNCTION: SHH 0x1105a6e0
 {
 	Mem_PushCategory("ParticleGeom", MEMORYGROUP_PROGRAMMING);
@@ -244,31 +122,10 @@ TRndParticleGeom* TRndParticleGeom::Create(TResource<TRndMaterial>& pMaterial, b
 	return geom;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void TRndParticleGeom::MarkForDeletion() // FUNCTION: SHH 0x1105a800
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }
-
-
 
 void TRndParticleGeom::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1105a820
 {
@@ -302,9 +159,6 @@ void TRndParticleGeom::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1105a82
 
 }
 
-
-
-
 void TRndParticleGroup::Clear() // FUNCTION: SHH 0x1105a830
 {
 	if (m_renderListFlags == 0)
@@ -313,14 +167,10 @@ void TRndParticleGroup::Clear() // FUNCTION: SHH 0x1105a830
 	}
 }
 
-
-
 void TRndParticleGroup::MarkForDeletion() // FUNCTION: SHH 0x1105a860
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }
-
-
 
 void TRndParticleGroup::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1105a880
 {
@@ -360,6 +210,156 @@ void TRndParticleGroup::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1105a8
 
 
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -495,9 +495,9 @@ void TRndParticleGroup::AddToGroup(TRndParticleGeom* pGeom, unsigned short rende
 
 
 
-void TRndParticleGeom::OnMapUnload() // FUNCTION: SHH 0x1105a380
-{
-}
+
+
+
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x1105b720 ??_ETRndParticleGeom@@UAEPAXI@Z
 // FUNCTION: SHH 0x1105b770 ?Clear@?$TArray@PAUTRndParticleGeom@@@@QAEXXZ

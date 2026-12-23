@@ -15,52 +15,52 @@ using namespace PackageSystem;
 
 
 // FUNCTION: SHH 0x10be3ac0 ??$swap@UTSubDirPair@TDirectoryTree@PackageSystem@@@std@@YAXAAUTSubDirPair@TDirectoryTree@PackageSystem@@0@Z
+namespace PackageSystem {
+void ProcessDir(const char* pPath, const char* pExtension, void (*pProcess)(const char*, _finddata64i32_t*)) // FUNCTION: SHH 0x10bdf1c0
+{
+	char baseDir[_MAX_PATH];
+	char searchPath[_MAX_PATH];
+	_finddata64i32_t fileInfo;
+	int dirHandle;
 
+	strncpy(baseDir, pPath, sizeof(baseDir) - 1);
+	baseDir[sizeof(baseDir) - 1] = 0;
+	if (baseDir[strlen(baseDir) - 1] == '\\')
+		baseDir[strlen(baseDir) - 1] = 0;
 
+	sprintf(searchPath, "%s\\%s", baseDir, pExtension);
+	dirHandle = StdFile::FindFirst(searchPath, &fileInfo);
+	if (dirHandle != -1)
+	{
+		do
+		{
+			if (!(fileInfo.attrib & _A_SUBDIR))
+			{
+				char filename[_MAX_PATH];
+				sprintf(filename, "%s\\%s", baseDir, fileInfo.name);
+				pProcess(filename, &fileInfo);
+			}
+		} while (!StdFile::FindNext(dirHandle, &fileInfo));
+		StdFile::FindClose(dirHandle);
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	sprintf(searchPath, "%s\\*.*", baseDir);
+	dirHandle = StdFile::FindFirst(searchPath, &fileInfo);
+	if (dirHandle != -1)
+	{
+		do
+		{
+			if ((fileInfo.attrib & _A_SUBDIR) && fileInfo.name[0] != '.')
+			{
+				char subdir[_MAX_PATH];
+				sprintf(subdir, "%s\\%s", baseDir, fileInfo.name);
+				ProcessDir(subdir, pExtension, pProcess);
+			}
+		} while (!StdFile::FindNext(dirHandle, &fileInfo));
+		StdFile::FindClose(dirHandle);
+	}
+}
+}
 
 
 
@@ -518,50 +518,50 @@ void ProcessFile(const char* pFilename, _finddata64i32_t* pInfo) // FUNCTION: SH
 	g_TreeFileList.Add(fileItem);
 }
 
-void ProcessDir(const char* pPath, const char* pExtension, void (*pProcess)(const char*, _finddata64i32_t*)) // FUNCTION: SHH 0x10bdf1c0
-{
-	char baseDir[_MAX_PATH];
-	char searchPath[_MAX_PATH];
-	_finddata64i32_t fileInfo;
-	int dirHandle;
 
-	strncpy(baseDir, pPath, sizeof(baseDir) - 1);
-	baseDir[sizeof(baseDir) - 1] = 0;
-	if (baseDir[strlen(baseDir) - 1] == '\\')
-		baseDir[strlen(baseDir) - 1] = 0;
 
-	sprintf(searchPath, "%s\\%s", baseDir, pExtension);
-	dirHandle = StdFile::FindFirst(searchPath, &fileInfo);
-	if (dirHandle != -1)
-	{
-		do
-		{
-			if (!(fileInfo.attrib & _A_SUBDIR))
-			{
-				char filename[_MAX_PATH];
-				sprintf(filename, "%s\\%s", baseDir, fileInfo.name);
-				pProcess(filename, &fileInfo);
-			}
-		} while (!StdFile::FindNext(dirHandle, &fileInfo));
-		StdFile::FindClose(dirHandle);
-	}
 
-	sprintf(searchPath, "%s\\*.*", baseDir);
-	dirHandle = StdFile::FindFirst(searchPath, &fileInfo);
-	if (dirHandle != -1)
-	{
-		do
-		{
-			if ((fileInfo.attrib & _A_SUBDIR) && fileInfo.name[0] != '.')
-			{
-				char subdir[_MAX_PATH];
-				sprintf(subdir, "%s\\%s", baseDir, fileInfo.name);
-				ProcessDir(subdir, pExtension, pProcess);
-			}
-		} while (!StdFile::FindNext(dirHandle, &fileInfo));
-		StdFile::FindClose(dirHandle);
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 }
 
 void TDirectoryTree::CreateFileList(const char* path) // FUNCTION: SHH 0x10bdf400

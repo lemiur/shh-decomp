@@ -321,14 +321,14 @@ void TCamComPositioning::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
-
-
-
-
-
-
-
+void TCamComPositioning::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10472a80
+{
+    if (m_helper && pOwner)
+    {
+        dList.Add(new TInstRenderDataLink(pOwner, m_helper, g_colorMagenta, true, 1.0f, false));
+    }
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -499,10 +499,10 @@ void TCamComConstrainDistance::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
-
-
-
+void TCamComConstrainDistance::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104738b0
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -516,10 +516,10 @@ void TCamComConstrainDistance::XML_Serialize(TXMLPropertyFormatter& formatter) /
 	formatter.XML_Attr("MinimumDistance", m_min);
 	formatter.XML_Attr("MaximumDistance", m_max);
 }
-void TCamComConstrainDistance::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104738b0
-{
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
-}
+
+
+
+
 void TCamComConstrainDistance::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10473910
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONSTRAINDISTANCE_MODIFYCAMERADATA");
@@ -584,14 +584,14 @@ void TCamComConstrainPosition::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
-
-
-
-
-
-
-
+void TCamComConstrainPosition::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10473d20
+{
+    if (m_helper && pOwner)
+    {
+        dList.Add(new TInstRenderDataLink(pOwner, m_helper, g_colorMagenta, true, 1.0f, false));
+    }
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -608,9 +608,6 @@ void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInpu
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
-
-
 void TCamComConstrainPosition::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473f30
 {
 
@@ -620,10 +617,6 @@ void TCamComConstrainPosition::GetDebugStrings(TArray<TColorString>& dStrings) /
 
 }
 
-
-
-
-
 TCamComConstrainRotation::TCamComConstrainRotation() // FUNCTION: SHH 0x104740c0
 {
     m_maxPitch = 45.0f;
@@ -631,12 +624,6 @@ TCamComConstrainRotation::TCamComConstrainRotation() // FUNCTION: SHH 0x104740c0
     m_bKeepPositionFixed = true;
     m_helper = static_cast<ICameraControlHelper*>(0);
 }
-
-
-
-
-
-
 
 TCamComConstrainRotation::~TCamComConstrainRotation() // FUNCTION: SHH 0x10474190
 {
@@ -651,11 +638,14 @@ void TCamComConstrainRotation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
-
-
-
-
+void TCamComConstrainRotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10474290
+{
+    if (m_helper && pOwner)
+    {
+        dList.Add(new TInstRenderDataLink(pOwner, m_helper, g_colorMagenta, true, 1.0f, false));
+    }
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 void TCamComConstrainRotation::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10474410
 {
@@ -663,6 +653,16 @@ void TCamComConstrainRotation::XML_Serialize(TXMLPropertyFormatter& formatter) /
 	formatter.XML_Attr("MaximumYaw", m_maxYaw);
 	formatter.XML_Attr("KeepPositionFixed", m_bKeepPositionFixed);
 }
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -763,10 +763,10 @@ void TCamComConstrainFOV::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
     Parent::Prop_Serialize(pScriptDef);
 }
 
-
-
-
-
+void TCamComConstrainFOV::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10474c20
+{
+    Parent::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -852,10 +852,10 @@ void TCamComControlOrientation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTI
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
-
-
-
+void TCamComControlOrientation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104750c0
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -959,39 +959,39 @@ void TCamComControlPivot::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
+void TCamComControlPivot::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10475670
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
+void TCamComControlPivot::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10475690
+{
+	formatter.XML_Attr("YawRate", m_yawRate);
+	formatter.XML_Attr("PitchRate", m_pitchRate);
+	formatter.XML_Attr("YawMax", m_yawMax);
+	formatter.XML_Attr("PitchMax", m_pitchMax);
+	formatter.XML_Attr("Auto Center", m_AutoCenter);
+}
 
+void TCamComControlPivot::Trigger() // FUNCTION: SHH 0x10475710
+{
+	m_yaw = 0.0f;
+	m_pitch = 0.0f;
+	m_TargetPitch = 0.0f;
+	m_TargetYaw = 0.0f;
+	m_PitchSmooth = 0.0f;
+	m_YawSmooth = 0.0f;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TCamComControlPivot::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10475780
+{
+	m_yaw = 0.0f;
+	m_pitch = 0.0f;
+	m_TargetPitch = 0.0f;
+	m_TargetYaw = 0.0f;
+	m_PitchSmooth = 0.0f;
+	m_YawSmooth = 0.0f;
+}
 
 
 
@@ -1084,7 +1084,7 @@ void TCamComCollideGeometry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION:
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
+void TCamComCollideGeometry::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) { TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner); } // FUNCTION: SHH 0x10476640
 
 
 
@@ -1177,7 +1177,7 @@ void TCamComSmoothing::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
+void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) { TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner); } // FUNCTION: SHH 0x10476c60
 
 
 
@@ -1258,10 +1258,10 @@ void TCamComFraming::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
-
-
-
+void TCamComFraming::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10477340
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -1335,8 +1335,8 @@ void TCamComFraming::ModifyCameraData(TCamData& modified, TControlInput& input, 
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-void TCamComCollideGeometry::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) { TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner); } // FUNCTION: SHH 0x10476640
-void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) { TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner); } // FUNCTION: SHH 0x10476c60
+
+
 void TCamComFraming::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10477860
 {
 
@@ -1365,10 +1365,10 @@ void TCamComBlending::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
-
-
-
+void TCamComBlending::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10477ac0
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -1450,10 +1450,10 @@ void TCamComLookAhead::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
-
-
-
+void TCamComLookAhead::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10477eb0
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -1560,10 +1560,10 @@ void TCamComFirstPerson::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH
 	pScriptDef->Prop_AddGrp_("Focus Object", m_Focus, 0, __FILE__, __LINE__)->SetHelpText("A focal object.");
 }
 
-
-
-
-
+void TCamComFirstPerson::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10478580
+{
+    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+}
 
 
 
@@ -1598,44 +1598,44 @@ void TCamComFirstPerson::ModifyCameraData(TCamData& modified, TControlInput& inp
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-void TCamComControlOrientation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104750c0
+void TCamComFirstPerson::Trigger() // FUNCTION: SHH 0x104786c0
 {
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+	IObject* pObject = m_Focus.m_point.GetObject();
+	if (pObject->IsTypeOf(ICharacter::GetRTTI()))
+	{
+		ICharacter* pCharacter = static_cast<ICharacter*>(pObject);
+		pCharacter->Render_InitiateFadeSequence(1.0f, 0.0f, 0.4f, 1);
+	}
 }
 
-void TCamComControlPivot::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10475670
+void TCamComFirstPerson::UnTrigger() // FUNCTION: SHH 0x10478740
 {
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
+	IObject* pObject = m_Focus.m_point.GetObject();
+	if (pObject->IsTypeOf(ICharacter::GetRTTI()))
+	{
+		ICharacter* pCharacter = static_cast<ICharacter*>(pObject);
+		pCharacter->Render_InitiateFadeSequence(0.0f, 1.0f, 0.8f, 0);
+	}
 }
 
-void TCamComControlPivot::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10475690
+void TCamComFirstPerson::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104787c0
 {
-	formatter.XML_Attr("YawRate", m_yawRate);
-	formatter.XML_Attr("PitchRate", m_pitchRate);
-	formatter.XML_Attr("YawMax", m_yawMax);
-	formatter.XML_Attr("PitchMax", m_pitchMax);
-	formatter.XML_Attr("Auto Center", m_AutoCenter);
+	dStrings.Add(TColorString(g_colorCyan, "    << FIRST PERSON >>"));
 }
 
-void TCamComControlPivot::Trigger() // FUNCTION: SHH 0x10475710
-{
-	m_yaw = 0.0f;
-	m_pitch = 0.0f;
-	m_TargetPitch = 0.0f;
-	m_TargetYaw = 0.0f;
-	m_PitchSmooth = 0.0f;
-	m_YawSmooth = 0.0f;
-}
 
-void TCamComControlPivot::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10475780
-{
-	m_yaw = 0.0f;
-	m_pitch = 0.0f;
-	m_TargetPitch = 0.0f;
-	m_TargetYaw = 0.0f;
-	m_PitchSmooth = 0.0f;
-	m_YawSmooth = 0.0f;
-}
+
+
+
+
+
+
+
+
+
+
+
+
 TCamData::TCamData() // FUNCTION: SHH 0x10478870
 {
 	m_pos.Zero();
@@ -1647,25 +1647,25 @@ TString TCamData::GetDebugString() // FUNCTION: SHH 0x104789d0
 {	return TString("POS:<%.2f %.2f %.2f>  FOC:<%.2f %.2f %.2f>  Dist:%.2f  FOV:%.2f", m_pos.x, m_pos.y, m_pos.z, m_foc.x, m_foc.y, m_foc.z, (m_pos - m_foc).Length(), m_fov);
 }
 
-void TCamComFraming::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10477340
+TPropVector::TPropVector() // FUNCTION: SHH 0x10478b20
+	: m_v(0.0f, 0.0f, 0.0f)
 {
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
 }
 
-void TCamComBlending::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10477ac0
-{
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
-}
 
-void TCamComLookAhead::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10477eb0
-{
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
-}
 
-void TCamComFirstPerson::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10478580
-{
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
-}
+
+
+
+
+
+
+
+
+
+
+
+
 void TPropVector::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10478b60
 {
 	pScriptDef->Prop_AddFlt("X", m_v.x, 0, -1.0e38f, 1.0e38f)->SetHelpText("The X component (left (-x) to right (+x))");
@@ -1690,10 +1690,10 @@ TString TPropVector::GetDebugString() // FUNCTION: SHH 0x10478c20
 
 
 
-TPropVector::TPropVector() // FUNCTION: SHH 0x10478b20
-	: m_v(0.0f, 0.0f, 0.0f)
-{
-}
+
+
+
+
 TObjectPoint::TObjectPoint() // FUNCTION: SHH 0x10478c90
 {	m_bUsePlayer = true;
 	m_pObject = static_cast<IObject*>(0);
@@ -1841,52 +1841,10 @@ TString TObjectPoint::GetDebugString() // FUNCTION: SHH 0x10479410
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TPrimaryFocus::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104795d0
-{
-	pScriptDef->Prop_AddGrp_("Focal Point", m_point, 0, __FILE__, __LINE__);
-	pScriptDef->Prop_AddFlt("Reject Distance", m_rejectDistance, 0, 0.0f, 1e38f)->SetHelpText("The maximum distance this focal point can get from the primary focal point ('Focus Object 0') before releasing (0.0f = never release)");
-	pScriptDef->Prop_AddFlt("Clamp Distance", m_clampDistance, 0, 0.0f, 1e38f)->SetHelpText("The maximum distance this focal point can get from the primary focal point ('Focus Object 0') before clamping (0.0f = never clamp)");
-}
-
-
-
-
-
-
-
-
 IObject* TObjectPoint::GetObject() // FUNCTION: SHH 0x10479550
 {
 	return m_bUsePlayer ? TGO::GetPlayer() : TGO::GetObject(m_objId, false);
 }
-
-
-
-
-
-
 
 TPrimaryFocus::TPrimaryFocus() // FUNCTION: SHH 0x10479590
 {
@@ -1905,7 +1863,12 @@ TPrimaryFocus::TPrimaryFocus() // FUNCTION: SHH 0x10479590
 
 
 
-
+void TPrimaryFocus::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104795d0
+{
+	pScriptDef->Prop_AddGrp_("Focal Point", m_point, 0, __FILE__, __LINE__);
+	pScriptDef->Prop_AddFlt("Reject Distance", m_rejectDistance, 0, 0.0f, 1e38f)->SetHelpText("The maximum distance this focal point can get from the primary focal point ('Focus Object 0') before releasing (0.0f = never release)");
+	pScriptDef->Prop_AddFlt("Clamp Distance", m_clampDistance, 0, 0.0f, 1e38f)->SetHelpText("The maximum distance this focal point can get from the primary focal point ('Focus Object 0') before clamping (0.0f = never clamp)");
+}
 
 void TPrimaryFocus::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104796c0
 {
@@ -1914,12 +1877,11 @@ void TPrimaryFocus::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION:
 	formatter.XML_Attr("ClampDistance", m_clampDistance);
 }
 
-
-
 bool TPrimaryFocus::Init() // FUNCTION: SHH 0x10479710
 {
     return m_point.Init();
 }
+
 void TPrimaryFocus::Update(TVector* center) // FUNCTION: SHH 0x10479730
 {	m_bActive = m_point.Update();
 	if (m_bActive)
@@ -1937,39 +1899,26 @@ void TPrimaryFocus::Update(TVector* center) // FUNCTION: SHH 0x10479730
 		}
 	}
 }
+
 TString TPrimaryFocus::GetDebugString() // FUNCTION: SHH 0x10479910
 {
     return TString("%s Reject:%.2f Clamp:%.2f <%s>", m_bActive ? "[X]" : "[ ]", m_rejectDistance, m_clampDistance, *m_point.GetDebugString());
 }
 
-// GLOBAL: SHH 0x118e4ae0
-const char* g_pDescBounds[6] = { "Point", "Cylinder", "Sphere", "Box", "Plane", 0 };
-// GLOBAL: SHH 0x118e4af8
-const char* g_pDescBlendDir[4] = { "In", "Out", "In and Out", 0 };
-// GLOBAL: SHH 0x118e4b08
-const char* g_pDescFullscreenEffectType[6] = { "None", "Cross Fade", "Wipe", "Blur", "Radial Blur", 0 };
-// GLOBAL: SHH 0x118e4b20
-const char* g_pDescWipeDirection[5] = { "Left to Right", "Right to Left", "Top to Bottom", "Bottom to Top", 0 };
+THelperBound::THelperBound() // FUNCTION: SHH 0x104799e0
+{
+	m_radius = 16.0f;
+	m_height = 64.0f;
+	m_width = 64.0f;
+	m_length = 64.0f;
+	m_type = HB_POINT;
+	m_pOwner = 0;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void THelperBound::Init(IObject* pOwner) // FUNCTION: SHH 0x10479a50
+{
+    m_pOwner = pOwner;
+}
 
 void THelperBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10479a70
 {
@@ -1988,43 +1937,58 @@ void THelperBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104
 
 
 
-THelperBound::THelperBound() // FUNCTION: SHH 0x104799e0
+
+
+
+
+
+// GLOBAL: SHH 0x118e4ae0
+const char* g_pDescBounds[6] = { "Point", "Cylinder", "Sphere", "Box", "Plane", 0 };
+// GLOBAL: SHH 0x118e4af8
+const char* g_pDescBlendDir[4] = { "In", "Out", "In and Out", 0 };
+// GLOBAL: SHH 0x118e4b08
+const char* g_pDescFullscreenEffectType[6] = { "None", "Cross Fade", "Wipe", "Blur", "Radial Blur", 0 };
+// GLOBAL: SHH 0x118e4b20
+const char* g_pDescWipeDirection[5] = { "Left to Right", "Right to Left", "Top to Bottom", "Bottom to Top", 0 };
+
+void THelperBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int flags) // FUNCTION: SHH 0x10479b80
 {
-	m_radius = 16.0f;
-	m_height = 64.0f;
-	m_width = 64.0f;
-	m_length = 64.0f;
-	m_type = HB_POINT;
-	m_pOwner = 0;
+	unsigned int f = flags;
+	if (!f)
+		f = 5;
+	switch (m_type)
+	{
+	case HB_CYLINDER:
+	{
+		TInstRenderDataCylinder* pData = new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, m_height, 0.0f), m_radius, 4, false);
+		pData->m_nFilter = static_cast<ERenderFilter>(f);
+		dList.Add(pData);
+		break;
+	}
+	case HB_SPHERE:
+	{
+		TInstRenderDataSphere* pData = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_radius);
+		pData->m_nFilter = static_cast<ERenderFilter>(f);
+		dList.Add(pData);
+		break;
+	}
+	case HB_BOX:
+	{
+		TInstRenderDataBox* pData = new TInstRenderDataBox(TVector(m_length, m_height, m_width), false, TVector(0.0f, 0.0f, 0.0f));
+		pData->m_nFilter = static_cast<ERenderFilter>(f);
+		pData->originaAtBase = true;
+		dList.Add(pData);
+		break;
+	}
+	case HB_PLANE:
+	{
+		TInstRenderDataPlane* pData = new TInstRenderDataPlane(TVector2(m_length, m_height));
+		pData->m_nFilter = static_cast<ERenderFilter>(f);
+		dList.Add(pData);
+		break;
+	}
+	}
 }
-
-
-void THelperBound::Init(IObject* pOwner) // FUNCTION: SHH 0x10479a50
-{
-    m_pOwner = pOwner;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 bool THelperBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1047a1c0
 {
@@ -2045,6 +2009,42 @@ bool THelperBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1047
 	}
 	return false;
 }
+
+TString THelperBound::GetDebugString() // FUNCTION: SHH 0x1047ad60
+{	return TString("'%s' Rad:%.2f Height:%.2f Wid:%.2f Len:%.2f", g_pDescBounds[m_type], m_radius, m_height, m_width, m_length);
+}
+
+TControlInput::TControlInput() // FUNCTION: SHH 0x1047ade0
+{
+	m_bUsingMouse = false;
+	m_moveInput.Zero();
+	m_rotInput.Set(0.0f, 0.0f);
+	m_fovZoom.Set(0.0f, 0.0f);
+}
+
+void TControlInput::Interpolate(TControlInput& to, float t) // FUNCTION: SHH 0x1047ae80
+{
+    TVector moveInput = m_moveInput * (1.0 - t) + to.m_moveInput * t;
+    m_moveInput = moveInput;
+    m_rotInput = TGO::InterpolateArbitrary(m_rotInput, to.m_rotInput, t);
+    m_fovZoom = TGO::InterpolateArbitrary(m_fovZoom, to.m_fovZoom, t);
+}
+
+void TControlInput::GetInput(float smooth) // FUNCTION: SHH 0x1047af70
+{
+	TControlInput input;
+	TGO::GetCameraManager()->GetCameraInput(m_bUsingMouse, input.m_moveInput, input.m_rotInput, input.m_fovZoom, false, !TGO::InTimeFreezeMode(), INPUT_STREAM_COUNT);
+	MathRange(smooth, 0.001f, 1.0f); // Original quirk (R36): the clamp result is discarded.
+	Interpolate(input, smooth);
+}
+
+TActiveCameraControl::TActiveCameraControl() // FUNCTION: SHH 0x1047b040
+{
+    m_weight = 1.0f;
+    m_camera = 0;
+}
+
+
 
 
 void THelperBound::ConstrainPoint(TVector& pos, TVector* foc) // FUNCTION: SHH 0x1047a3a0
@@ -2110,98 +2110,17 @@ void THelperBound::ConstrainPoint(TVector& pos, TVector* foc) // FUNCTION: SHH 0
 	}
 	pos = newPos; }
 
-
-
-
-
-
-
-
-
-TString THelperBound::GetDebugString() // FUNCTION: SHH 0x1047ad60
-{	return TString("'%s' Rad:%.2f Height:%.2f Wid:%.2f Len:%.2f", g_pDescBounds[m_type], m_radius, m_height, m_width, m_length);
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TControlInput::Interpolate(TControlInput& to, float t) // FUNCTION: SHH 0x1047ae80
-{
-    TVector moveInput = m_moveInput * (1.0 - t) + to.m_moveInput * t;
-    m_moveInput = moveInput;
-    m_rotInput = TGO::InterpolateArbitrary(m_rotInput, to.m_rotInput, t);
-    m_fovZoom = TGO::InterpolateArbitrary(m_fovZoom, to.m_fovZoom, t);
-}
-
-void TControlInput::GetInput(float smooth) // FUNCTION: SHH 0x1047af70
-{
-	TControlInput input;
-	TGO::GetCameraManager()->GetCameraInput(m_bUsingMouse, input.m_moveInput, input.m_rotInput, input.m_fovZoom, false, !TGO::InTimeFreezeMode(), INPUT_STREAM_COUNT);
-	MathRange(smooth, 0.001f, 1.0f); // Original quirk (R36): the clamp result is discarded.
-	Interpolate(input, smooth);
-}
-
-
-
-
-
-
-
-
-
-
-TControlInput::TControlInput() // FUNCTION: SHH 0x1047ade0
-{
-	m_bUsingMouse = false;
-	m_moveInput.Zero();
-	m_rotInput.Set(0.0f, 0.0f);
-	m_fovZoom.Set(0.0f, 0.0f);
-}
-
-
-
-
-
-
-
-
-
-
-TActiveCameraControl::TActiveCameraControl() // FUNCTION: SHH 0x1047b040
-{
-    m_weight = 1.0f;
-    m_camera = 0;
-}
-
-
 TActiveCameraControl::TActiveCameraControl(ICameraControl* pCamera) // FUNCTION: SHH 0x1047b080
 {
     m_weight = 1.0f;
     m_camera = pCamera;
 }
 
-
-
-
-
-
-
 void TCameraControlBlender::Tick(float elapsed) // FUNCTION: SHH 0x1047b0c0
 {	m_elapsed += elapsed;
 	if (m_elapsed > m_time.GetDuration() || m_time.GetType() == ITP_NONE) m_bActive = false;
 }
+
 void TCameraControlBlender::Set(TInterpTime& time, ICameraControl* from, ICameraControl* to, TCamData& current) // FUNCTION: SHH 0x1047b130
 {	m_bCacheActive = m_bActive && m_elapsed != 0.0;
 	if (m_bCacheActive) m_cache = current;
@@ -2209,11 +2128,92 @@ void TCameraControlBlender::Set(TInterpTime& time, ICameraControl* from, ICamera
 	m_bActive = m_bCacheActive || m_time.GetType() != ITP_NONE;
 	m_elapsed = 0.0f;
 }
+
 void TCameraControlBlender::GetData(TCamData& data) // FUNCTION: SHH 0x1047b200
 {	float t = m_time.Get(m_elapsed);
 	if (m_bCacheActive) m_cache.Interp(m_to->GetCameraData(), t, data);
 	else m_from->GetCameraData().Interp(m_to->GetCameraData(), t, data);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 inline TCameraControlBlenderData::TCameraControlBlenderData() // FUNCTION: SHH 0x10483f90
 {	m_dir = BLEND_INANDOUT; m_specificCamera = static_cast<ICameraControl*>(0);
 	m_bScoreBoost = false; m_specificCameraName.Empty();
@@ -2225,6 +2225,7 @@ void TCameraControlBlenderData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTI
 	m_interpTime.Prop_Serialize(pScriptDef);
 	pScriptDef->Prop_AddGrp_("Effect", m_effectData, 0, __FILE__, __LINE__)->SetHelpText("A fullscreen effect to use during blend transition");
 }
+
 void TCameraControlBlenderData::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1047b3b0
 {	if (formatter.XML_IsReading())
 	{	TString BlendString;
@@ -2244,20 +2245,6 @@ void TCameraControlBlenderData::XML_Serialize(TXMLPropertyFormatter& formatter) 
 	formatter.XML_Attr("SpecificCameraName", m_specificCameraName);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TString TCameraControlBlenderData::GetDebugString() // FUNCTION: SHH 0x1047b520
 {
 
@@ -2267,7 +2254,6 @@ TString TCameraControlBlenderData::GetDebugString() // FUNCTION: SHH 0x1047b520
 	return TString("Dir:'%s'  Specific:'%s'  Dur:%.2f  Type:'%s'", g_pDescBlendDir[m_dir], m_specificCamera ? m_specificCamera->GetName() : "NULL", m_interpTime.GetDuration(), g_pInterpModes[m_interpTime.GetType()]);
 
 }
-
 
 int TCameraControlBlenderData::ScoreBlender(ICameraControl* owner, ICameraControl* from, ICameraControl* to) // FUNCTION: SHH 0x1047b5d0
 {
@@ -2309,46 +2295,6 @@ int TCameraControlBlenderData::ScoreBlender(ICameraControl* owner, ICameraContro
 	return score;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TFullscreenEffect::Set(TFullscreenEffectData& effect) // FUNCTION: SHH 0x1047b7e0
-{
-	m_data.Toggle(false);
-	m_elapsed = 0.0f;
-	m_data = effect;
-	m_bActive = m_data.Toggle(true);
-}
-
-
-
-
-
-
-
-
-
-
-
-
 void TFullscreenEffect::Tick(float elapsed) // FUNCTION: SHH 0x1047b780
 {
 	if (m_bActive)
@@ -2362,6 +2308,13 @@ void TFullscreenEffect::Tick(float elapsed) // FUNCTION: SHH 0x1047b780
 	}
 }
 
+void TFullscreenEffect::Set(TFullscreenEffectData& effect) // FUNCTION: SHH 0x1047b7e0
+{
+	m_data.Toggle(false);
+	m_elapsed = 0.0f;
+	m_data = effect;
+	m_bActive = m_data.Toggle(true);
+}
 
 void TFullscreenEffectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1047b860
 {
@@ -2369,9 +2322,6 @@ void TFullscreenEffectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: 
 	pScriptDef->Prop_AddDrp("Wipe Direction", reinterpret_cast<unsigned int&>(m_dir), 0, g_pDescWipeDirection, 4)->SetHelpText("The direction of the wipe if using the wipe effect");
 	pScriptDef->Prop_AddStr("Effect Name", m_EffectName, 0)->SetHelpText("The name of the effect to use for radial blurs or sequences.");
 }
-
-
-
 
 void TFullscreenEffectData::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1047b900
 {
@@ -2411,78 +2361,21 @@ void TFullscreenEffectData::XML_Serialize(TXMLPropertyFormatter& formatter) // F
 	formatter.XML_Attr("EffectName", m_EffectName);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool TFullscreenEffectData::Toggle(bool bOn) // FUNCTION: SHH 0x1047bb10
 {
     bool bResult = false;
     return bResult;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 TCameraControlComponentController::TCameraControlComponentController() // FUNCTION: SHH 0x1047bb30
 {
 	ICameraControlManager::GetCameraControlManager()->SetTrait(0, *this);
 }
 
-
 TCameraControlComponentController::TCameraControlComponentController(const TCameraControlComponentController& aController) // FUNCTION: SHH 0x1047bba0
 {
 	*this = aController;
 }
-
 
 TCameraControlComponentController::~TCameraControlComponentController() // FUNCTION: SHH 0x1047bc00
 {
@@ -2497,7 +2390,6 @@ TCameraControlComponentController::~TCameraControlComponentController() // FUNCT
 	}
 }
 
-
 TCameraControlComponentController& TCameraControlComponentController::operator=(const TCameraControlComponentController& aController) // FUNCTION: SHH 0x1047bc80
 {
 	if (aController.GetData())
@@ -2506,6 +2398,114 @@ TCameraControlComponentController& TCameraControlComponentController::operator=(
 	}
 	return *this;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 void TCameraControlComponentController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1047bce0
@@ -2725,38 +2725,38 @@ bool TCameraUtility::TraceLineFadeObjects(float elapsed, const TVector& _focus, 
 
 
 
-void TCamComPositioning::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10472a80
-{
-    if (m_helper && pOwner)
-    {
-        dList.Add(new TInstRenderDataLink(pOwner, m_helper, g_colorMagenta, true, 1.0f, false));
-    }
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
-}
-
-void TCamComConstrainPosition::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10473d20
-{
-    if (m_helper && pOwner)
-    {
-        dList.Add(new TInstRenderDataLink(pOwner, m_helper, g_colorMagenta, true, 1.0f, false));
-    }
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
-}
-
-void TCamComConstrainRotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10474290
-{
-    if (m_helper && pOwner)
-    {
-        dList.Add(new TInstRenderDataLink(pOwner, m_helper, g_colorMagenta, true, 1.0f, false));
-    }
-    TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
-}
 
 
-void TCamComConstrainFOV::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10474c20
-{
-    Parent::SlayEd_QueryDrawInfo(dList, pOwner);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x104806c0 ??_ETCamComConstrainFOV@@UAEPAXI@Z // Emitted by the component vtable.
 
@@ -2785,31 +2785,31 @@ void TCamComConstrainFOV::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, 
 
 
 
-void TCamComFirstPerson::Trigger() // FUNCTION: SHH 0x104786c0
-{
-	IObject* pObject = m_Focus.m_point.GetObject();
-	if (pObject->IsTypeOf(ICharacter::GetRTTI()))
-	{
-		ICharacter* pCharacter = static_cast<ICharacter*>(pObject);
-		pCharacter->Render_InitiateFadeSequence(1.0f, 0.0f, 0.4f, 1);
-	}
-}
-
-void TCamComFirstPerson::UnTrigger() // FUNCTION: SHH 0x10478740
-{
-	IObject* pObject = m_Focus.m_point.GetObject();
-	if (pObject->IsTypeOf(ICharacter::GetRTTI()))
-	{
-		ICharacter* pCharacter = static_cast<ICharacter*>(pObject);
-		pCharacter->Render_InitiateFadeSequence(0.0f, 1.0f, 0.8f, 0);
-	}
-}
 
 
-void TCamComFirstPerson::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104787c0
-{
-	dStrings.Add(TColorString(g_colorCyan, "    << FIRST PERSON >>"));
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // FUNCTION: SHH 0x10482660 ??$InterpolateArbitrary@UTVector2@@@TGO@@SA?AUTVector2@@ABU1@0M@Z
@@ -2867,44 +2867,44 @@ void TCamComFirstPerson::GetDebugStrings(TArray<TColorString>& dStrings) // FUNC
 // FUNCTION: SHH 0x10484db0 ??$XML_Element@UTFullscreenEffectData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFullscreenEffectData@@11@Z
 
 
-void THelperBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int flags) // FUNCTION: SHH 0x10479b80
-{
-	unsigned int f = flags;
-	if (!f)
-		f = 5;
-	switch (m_type)
-	{
-	case HB_CYLINDER:
-	{
-		TInstRenderDataCylinder* pData = new TInstRenderDataCylinder(TVector(0.0f, 0.0f, 0.0f), TVector(0.0f, m_height, 0.0f), m_radius, 4, false);
-		pData->m_nFilter = static_cast<ERenderFilter>(f);
-		dList.Add(pData);
-		break;
-	}
-	case HB_SPHERE:
-	{
-		TInstRenderDataSphere* pData = new TInstRenderDataSphere(TVector(0.0f, 0.0f, 0.0f), m_radius);
-		pData->m_nFilter = static_cast<ERenderFilter>(f);
-		dList.Add(pData);
-		break;
-	}
-	case HB_BOX:
-	{
-		TInstRenderDataBox* pData = new TInstRenderDataBox(TVector(m_length, m_height, m_width), false, TVector(0.0f, 0.0f, 0.0f));
-		pData->m_nFilter = static_cast<ERenderFilter>(f);
-		pData->originaAtBase = true;
-		dList.Add(pData);
-		break;
-	}
-	case HB_PLANE:
-	{
-		TInstRenderDataPlane* pData = new TInstRenderDataPlane(TVector2(m_length, m_height));
-		pData->m_nFilter = static_cast<ERenderFilter>(f);
-		dList.Add(pData);
-		break;
-	}
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10481470 ??_GTInstRenderDataPlane@@UAEPAXI@Z
 // FUNCTION: SHH 0x10485590 ?SetValue@?$TProperty_GroupList@UTPrimaryFocus@@@@UAEXPAXABQAUTPrimaryFocus@@F@Z
 

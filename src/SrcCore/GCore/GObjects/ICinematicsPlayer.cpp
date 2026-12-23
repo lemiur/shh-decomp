@@ -35,17 +35,17 @@ bool ICinematicsPlayer::Init() // FUNCTION: SHH 0x1075d1b0
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
+void ICinematicsPlayer::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1075d210
+{
+	TFileName file;
+	if (TGCoreInterface::GetGCoreInterface()->GetDefaultPlayerMeshPath(file))
+	{
+		dList.Add(new TInstRenderDataMesh(file.GetPath(), file.GetFile(REMOVE_EXT), false, 0));
+		if (dList.Length() == 0)
+			dList.Add(new TInstRenderDataDefault());
+	}
+	IObject::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -156,17 +156,17 @@ void ICinematicsPlayer::Prop_Serialize() // FUNCTION: SHH 0x1075d720
 
 }
 
-void ICinematicsPlayer::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1075d210
-{
-	TFileName file;
-	if (TGCoreInterface::GetGCoreInterface()->GetDefaultPlayerMeshPath(file))
-	{
-		dList.Add(new TInstRenderDataMesh(file.GetPath(), file.GetFile(REMOVE_EXT), false, 0));
-		if (dList.Length() == 0)
-			dList.Add(new TInstRenderDataDefault());
-	}
-	IObject::SlayEd_QueryDrawInfo(dList);
-}
+
+
+
+
+
+
+
+
+
+
+
 
 
 

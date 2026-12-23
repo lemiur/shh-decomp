@@ -20,6 +20,14 @@ TControllerCheatDisplay* TControllerCheatDisplay::ms_pInstance;
 #include "VariableOperationNames.h"
 
 // TControllerCheatDisplay::~TControllerCheatDisplay
+
+TControllerCheatDisplay::TControllerCheatDisplay() // FUNCTION: SHH 0x10118380
+	: m_displayCommand(0), m_cheatModeFlags(0), m_bIsMutualyExclusiveCheat(false), m_inputTimer(-1),
+	  m_pJustExecutedCheat(0), m_bCanDisplay(false), m_visibilityLockCount(0), m_bDoDisplay(false), m_bPhysicsCheatActive(false)
+{
+	m_displayCommand.SetMasterDisplay(this);
+}
+
 TControllerCheatDisplay::~TControllerCheatDisplay() // FUNCTION: SHH 0x10118470
 {
 	for (int i = 0; i < m_dCheats.Length(); i++)
@@ -27,6 +35,7 @@ TControllerCheatDisplay::~TControllerCheatDisplay() // FUNCTION: SHH 0x10118470
 		delete m_dCheats.At(i).m_pCheat;
 	}
 }
+
 void TControllerCheatDisplay::Tick() // FUNCTION: SHH 0x10118550
 {
 	if (!Instance()->CanDisplay())
@@ -83,18 +92,6 @@ void TControllerCheatDisplay::Tick() // FUNCTION: SHH 0x10118550
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
 bool TControllerCheatDisplay::Init() // FUNCTION: SHH 0x10118810
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
@@ -121,7 +118,6 @@ bool TControllerCheatDisplay::Init() // FUNCTION: SHH 0x10118810
 	return true;
 }
 
-
 TControllerCheatDisplay* TControllerCheatDisplay::Instance() // FUNCTION: SHH 0x10118b10
 {
 	if (!ms_pInstance)
@@ -131,6 +127,10 @@ TControllerCheatDisplay* TControllerCheatDisplay::Instance() // FUNCTION: SHH 0x
 	}
 	return ms_pInstance;
 }
+
+
+
+
 
 void TControllerCheatDisplay::AddCheat(TCheatDisplayEntry* pCheat) // FUNCTION: SHH 0x10118bb0
 {
@@ -362,10 +362,10 @@ void TCheatDisplayEntry::Tick() // FUNCTION: SHH 0x10119790
 
 }
 
-
-
-
-
+TCheatDisplayEntry::TCheatDisplayEntry() // FUNCTION: SHH 0x101197a0
+	: m_pCheatDisplay(0), m_bMutualyExclusive(false), m_bLockVisibility(false), m_bTick(false)
+{
+}
 
 // TCheatDisplayEntry::ContinueDisplay
 bool TCheatDisplayEntry::ContinueDisplay() // FUNCTION: SHH 0x101197f0
@@ -678,17 +678,17 @@ struct TI_C_D_D_Field;
 
 // FUNCTION: SHH 0x1011d250 ??$rtti_cast@UTI_C_D_D_ElementToggleFlags@@@@YAPAUTI_C_D_D_ElementToggleFlags@@PAUTRTTI@@@Z
 
-TControllerCheatDisplay::TControllerCheatDisplay() // FUNCTION: SHH 0x10118380
-	: m_displayCommand(0), m_cheatModeFlags(0), m_bIsMutualyExclusiveCheat(false), m_inputTimer(-1),
-	  m_pJustExecutedCheat(0), m_bCanDisplay(false), m_visibilityLockCount(0), m_bDoDisplay(false), m_bPhysicsCheatActive(false)
-{
-	m_displayCommand.SetMasterDisplay(this);
-}
 
-TCheatDisplayEntry::TCheatDisplayEntry() // FUNCTION: SHH 0x101197a0
-	: m_pCheatDisplay(0), m_bMutualyExclusive(false), m_bLockVisibility(false), m_bTick(false)
-{
-}
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x1011bc10 ?GetTypeInfo@TControllerCheatDisplay@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x1011bc40 ?IsTypeOf@TControllerCheatDisplay@@UBE_NUTTypeInfoPrim@@@Z

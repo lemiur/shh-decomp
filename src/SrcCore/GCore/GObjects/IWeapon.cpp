@@ -85,10 +85,10 @@ TWeaponComponentBase* TWeaponComponentPrecacheController::operator()(TXMLPropert
 	return TGCoreInterface::GetGCoreInterface()->PrecacheCustomWeaponComponents(f, name);
 }
 
-
-
-
-
+void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10439610
+{
+	f.XML_Attr("Name", m_animationName);
+}
 
 
 
@@ -1963,10 +1963,10 @@ void IWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1043ec3
 // FUNCTION: SHH 0x1044d190 ??$UninitializedCopy@PAUTAnimation@TWeaponXMLPreCacher@@PAU12@@opt@@YAXPAUTAnimation@TWeaponXMLPreCacher@@00@Z
 // FUNCTION: SHH 0x1044d590 ??$MoveOpt@PAUTAnimation@TWeaponXMLPreCacher@@PAU12@@detail@opt@@YAXPAUTAnimation@TWeaponXMLPreCacher@@00U?$IsPODTag@$0A@@01@@Z
 
-void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10439610
-{
-	f.XML_Attr("Name", m_animationName);
-}
+
+
+
+
 // FUNCTION: SHH 0x1044b650 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
 // FUNCTION: SHH 0x1044b920 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyFormatter@@QAEXABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x1044bf10 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z

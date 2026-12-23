@@ -547,10 +547,10 @@ bool IDirector::Init() // FUNCTION: SHH 0x107632c0
 	return true;
 }
 
-
-
-
-
+void IDirector::SlayEd_Init() // FUNCTION: SHH 0x10763370
+{
+	UpdateCinematicTree();
+}
 
 
 
@@ -1045,10 +1045,10 @@ void IDirector::RemoveCinematicItem(TDirectorItem* pItemParent, TDirectorItem* p
 	GetItemList(pItemParent).RemoveChild(GetItemList(pItemParent).Idx(pItem));
 }
 
-void IDirector::SlayEd_Init() // FUNCTION: SHH 0x10763370
-{
-	UpdateCinematicTree();
-}
+
+
+
+
 
 void IDirector::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107649d0
 {

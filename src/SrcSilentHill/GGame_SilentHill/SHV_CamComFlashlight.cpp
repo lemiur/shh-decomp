@@ -11,15 +11,14 @@
 #include "IPoint.h"
 #include "TInstRenderData.h"
 #include "ICameraControl.h"
+
 TSHVCamComFlashlight::TSHVCamComFlashlight() : m_pointSource(0), m_pointTarget(0) // FUNCTION: SHH 0x10d233e0
 {
 }
 
-
 TSHVCamComFlashlight::~TSHVCamComFlashlight() // FUNCTION: SHH 0x10d23430
 {
 }
-
 
 void TSHVCamComFlashlight::Trigger() // FUNCTION: SHH 0x10d23450
 {
@@ -39,42 +38,16 @@ void TSHVCamComFlashlight::Trigger() // FUNCTION: SHH 0x10d23450
 	}
 }
 
-
 void TSHVCamComFlashlight::UnTrigger() // FUNCTION: SHH 0x10d234f0
 {
 	char_script_Alex* pAlexScript = static_cast<char_script_Alex*>(static_cast<ICharacter*>(TGO::GetPlayer())->m_script);
 	pAlexScript->Flashlight_SetSourceAndTargetToDefault();
 }
 
-
-
 void TSHVCamComFlashlight::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d23520
 {
 	Parent::Prop_Serialize(pScriptDef);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-void TSHVCamComFlashlight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d23830
-{
-}
-
-
-void TSHVCamComFlashlight::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d23840
-{
-	dStrings.Add(TColorString(g_colorCyan, "    << Flashlight >>"));
-}
-
-
 
 void TSHVCamComFlashlight::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10d23540
 {
@@ -88,6 +61,33 @@ void TSHVCamComFlashlight::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList
 	}
 	Parent::SlayEd_QueryDrawInfo(dList, pOwner);
 }
+
+void TSHVCamComFlashlight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d23830
+{
+}
+
+void TSHVCamComFlashlight::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d23840
+{
+	dStrings.Add(TColorString(g_colorCyan, "    << Flashlight >>"));
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

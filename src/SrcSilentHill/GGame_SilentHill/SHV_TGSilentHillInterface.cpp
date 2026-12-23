@@ -402,19 +402,19 @@ void ResourcePostLoadCallback(TResource_Base&) // FUNCTION: SHH 0x10de7180
 
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10de7190
+{
+	g_GSilentHillInterface.ScriptAllocatorInit(IStandard, TString(""));
+	TGCoreInterface::CoreInterfaceCreate(IStandard);
+	TManager_Base::Game_SetManager(new TManager_SilentHill);
+	gGame = new TGame;
+	gGame->InitGameInstance();
+	if (IStandard->base.pIF->pRes)
+	{
+		IStandard->base.pIF->pRes->SetResourcePreLoadCallback(ResourcePreLoadCallback);
+		IStandard->base.pIF->pRes->SetResourcePostLoadCallback(ResourcePostLoadCallback);
+	}
+}
 
 
 void GameManager_CompleteSilentHillLoad(float&, unsigned int&) {} // FUNCTION: SHH 0x10de7300
@@ -566,11 +566,11 @@ void TGSilentHillInterface::Init() // FUNCTION: SHH 0x10de7730 // Verify counter
 	}
 }
 
-
-
-
-
-
+void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
+{
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_ClearAll();
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_ClearAll();
+}
 
 
 
@@ -814,11 +814,11 @@ _UI::ILoadingScreenManager* TGSilentHillInterface::CreateLoadingScreen() // FUNC
 	return new _UI::ISilentHillLoadingScreenManager;
 }
 
-
-
-
-
-
+void TGSilentHillInterface::DisplayDialogText(int nPriority, localization::TText text, localization::TText speakerName, IObject* pSpeaker, int nSlot, const char* pszVoiceFile, float fDuration) // FUNCTION: SHH 0x10de9460
+{
+	TGCoreInterface::DisplayDialogText(nPriority, text, speakerName, pSpeaker, nSlot, pszVoiceFile, fDuration);
+	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_Queue(text, speakerName, nSlot, fDuration);
+}
 
 
 
@@ -1114,22 +1114,12 @@ EAIActionType TGSilentHillInterface::AI_ActionStringToEnum(const char* actionNam
 	return ACTIONTYPE_INVALID;
 }
 
-
-
-
-
-
 const char* TGSilentHillInterface::AI_ActionEnumToString(int eAction) // FUNCTION: SHH 0x10deadb0
 {
 	if (eAction >= ACTIONTYPE_MAX_CORE && eAction < ACTIONTYPE_MAX_SHV)
 		return s_shvActionNames[eAction - ACTIONTYPE_MAX_CORE];
 	return "";
 }
-
-
-
-
-
 
 EAISensorType TGSilentHillInterface::AI_SensorStringToEnum(const char* sensorName) // FUNCTION: SHH 0x10deade0
 {
@@ -1141,18 +1131,12 @@ EAISensorType TGSilentHillInterface::AI_SensorStringToEnum(const char* sensorNam
 	return SENSORTYPE_INVALID;
 }
 
-
-
-
 const char* TGSilentHillInterface::AI_SensorEnumToString(int eSensor) // FUNCTION: SHH 0x10deae40
 {
 	if (eSensor >= SENSORTYPE_MAX_CORE && eSensor < SENSORTYPE_MAX_SHV)
 		return s_shvSensorNames[eSensor - SENSORTYPE_MAX_CORE];
 	return "";
 }
-
-
-
 
 EAIGoalType TGSilentHillInterface::AI_GoalStringToEnum(const char* goalName) // FUNCTION: SHH 0x10deae70
 {
@@ -1164,18 +1148,12 @@ EAIGoalType TGSilentHillInterface::AI_GoalStringToEnum(const char* goalName) // 
 	return GOALTYPE_INVALID;
 }
 
-
-
-
 const char* TGSilentHillInterface::AI_GoalEnumToString(int eGoal) // FUNCTION: SHH 0x10deaed0
 {
 	if (eGoal >= GOALTYPE_MAX_CORE && eGoal < GOALTYPE_MAX_SHV)
 		return s_shvGoalNames[eGoal - GOALTYPE_MAX_CORE];
 	return "";
 }
-
-
-
 
 EAIStimulusType TGSilentHillInterface::AI_StimulusStringToEnum(const char* string) // FUNCTION: SHH 0x10deaf00
 {
@@ -1187,9 +1165,6 @@ EAIStimulusType TGSilentHillInterface::AI_StimulusStringToEnum(const char* strin
 	return STIMTYPE_INVALID;
 }
 
-
-
-
 const char* TGSilentHillInterface::AI_StimulusEnumToString(int eStimType) // FUNCTION: SHH 0x10deaf60
 {
 	for (int i = 0; s_shvStimTypeNames[i]; i++)
@@ -1199,10 +1174,6 @@ const char* TGSilentHillInterface::AI_StimulusEnumToString(int eStimType) // FUN
 	}
 	return "";
 }
-
-
-
-
 
 TAIXMLAttributeSetList* TGSilentHillInterface::AI_AllocateAttributeXmlTemplate() // FUNCTION: SHH 0x10deafc0
 {
@@ -1219,59 +1190,43 @@ TAIDB_ConstantsRecord* TGSilentHillInterface::AI_AllocateConstantsRecord() // FU
 	return new TAIDB_ConstantsRecordSHV;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
+TAIMovementControllerBase* TGSilentHillInterface::AI_AllocateMovementController(int eController) // FUNCTION: SHH 0x10deb1b0
+{
+	switch (eController)
+	{
+	case MOVEMENTCONTROLLER_FormationScript:
+		{
+			TAIMovementControllerFormationScript* pCtrl = new TAIMovementControllerFormationScript;
+			pCtrl->m_eController = (EAIMovementController)MOVEMENTCONTROLLER_FormationScript;
+			return pCtrl;
+		}
+		break;
+	case MOVEMENTCONTROLLER_Melee:
+		{
+			TAIMovementControllerMelee* pCtrl = new TAIMovementControllerMelee;
+			pCtrl->m_eController = (EAIMovementController)MOVEMENTCONTROLLER_Melee;
+			return pCtrl;
+		}
+		break;
+	default:
+		return TGCoreInterface::AI_AllocateMovementController(eController);
+	}
+}
 
 int TGSilentHillInterface::AI_GetNumberOfActions() // FUNCTION: SHH 0x10deb2d0
 {
 	return 62;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 int TGSilentHillInterface::AI_GetNumberOfSensors() // FUNCTION: SHH 0x10deb2e0
 {
 	return 29;
 }
 
-
-
 int TGSilentHillInterface::AI_GetNumberOfGoals() // FUNCTION: SHH 0x10deb2f0
 {
 	return 27;
 }
-
-
 
 int TGSilentHillInterface::AI_GetNumberOfWorldStateProps() // FUNCTION: SHH 0x10deb300
 {
@@ -1282,6 +1237,7 @@ int TGSilentHillInterface::AI_GetNumberOfCharacterClasses() // FUNCTION: SHH 0x1
 {
 	return 26;
 }
+
 EAICharClass TGSilentHillInterface::AI_CharacterClassStringToEnum(const char* characterClassName) // FUNCTION: SHH 0x10deb320
 {
 	for (unsigned int i = CHARCLASS_MAX_CORE; i < CHARCLASS_MAX_SHV; i++)
@@ -1292,18 +1248,12 @@ EAICharClass TGSilentHillInterface::AI_CharacterClassStringToEnum(const char* ch
 	return CHARCLASS_INVALID;
 }
 
-
-
-
 const char* TGSilentHillInterface::AI_CharacterClassEnumToString(int eCharClass) // FUNCTION: SHH 0x10deb370
 {
 	if (eCharClass < CHARCLASS_MAX_CORE || eCharClass >= CHARCLASS_MAX_SHV)
 		return "";
 	return s_shvCharClassNames[eCharClass];
 }
-
-
-
 
 EAIMovementController TGSilentHillInterface::AI_MovementControllerStringToEnum(const char* movementControllerName) // FUNCTION: SHH 0x10deb3a0
 {
@@ -1315,9 +1265,6 @@ EAIMovementController TGSilentHillInterface::AI_MovementControllerStringToEnum(c
 	return MOVEMENTCONTROLLER_INVALID;
 }
 
-
-
-
 const char* TGSilentHillInterface::AI_MovementControllerEnumToString(int eController) // FUNCTION: SHH 0x10deb3f0
 {
 	if (eController < MOVEMENTCONTROLLER_MAX_CORE || eController >= MOVEMENTCONTROLLER_MAX_SHV)
@@ -1325,31 +1272,22 @@ const char* TGSilentHillInterface::AI_MovementControllerEnumToString(int eContro
 	return s_shvMovementControllerNames[eController - MOVEMENTCONTROLLER_MAX_CORE];
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TGSilentHillInterface::PlayOutroMovie() // FUNCTION: SHH 0x10deb420
+{
+	if (TGO::GetPlayer() && TGO::GetPlayer()->m_health.current > 0.0f)
+	{
+		TString& strOutro = IStandard->base.pIF->pStaticParams->strOutroMovie;
+		if (!strOutro.IsEmpty())
+		{
+			TManager_SilentHill::Instance()->PlayOutroMovie(*strOutro);
+		}
+	}
+}
 
 bool TGSilentHillInterface::DialogTreeActive() // FUNCTION: SHH 0x10deb4b0
 {
 	return IDialogueTreeManager::Instance()->IsDialogueTreeActive();
 }
-
-
-
 
 bool TConsoleCommandSpawnNew::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10deb4d0
 {
@@ -1365,10 +1303,6 @@ bool TConsoleCommandSpawnNew::Execute(const TArray<TString>& args) // FUNCTION: 
 	return false;
 }
 
-
-
-
-
 void TGSilentHillInterface::PlayGlobalRumble(const char* rumbleName, float duration, float fadeUpTime, float fadeDownTime, bool loop, int rumbleSource, float range) // FUNCTION: SHH 0x10deb530
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -1376,33 +1310,10 @@ void TGSilentHillInterface::PlayGlobalRumble(const char* rumbleName, float durat
 		pCharacter->Rumble(rumbleName, duration, fadeUpTime, fadeDownTime, loop, rumbleSource, range);
 }
 
-
-
-
-
-
-
-
-
-
 unsigned int TGSilentHillInterface::StateNameToBit(const char* StateName) // FUNCTION: SHH 0x10deb590
 {
 	return TGCoreInterface::StateNameToBit(StateName);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 unsigned int TGSilentHillInterface::SequenceCategoryToBit(const char* pCategoryName) // FUNCTION: SHH 0x10deb5b0
 {
@@ -1433,23 +1344,6 @@ unsigned int TGSilentHillInterface::SequenceCategoryToBit(const char* pCategoryN
 	if (!StrICmp(pCategoryName, "vulnerable")) return _sqcat_vulnerable;
 	return TGCoreInterface::SequenceCategoryToBit(pCategoryName);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 TString TGSilentHillInterface::BitsToSequenceCategoryString(TBitField<96> cats) // FUNCTION: SHH 0x10deb8d0
 {
@@ -1483,6 +1377,112 @@ TString TGSilentHillInterface::BitsToSequenceCategoryString(TBitField<96> cats) 
 	str.Append(TGCoreInterface::BitsToSequenceCategoryString(cats));
 	return str;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -1556,34 +1556,34 @@ struct IInstance;
 // FUNCTION: SHH 0x10dee970 ?GetNumAttribSets@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEHXZ
 // FUNCTION: SHH 0x10dee990 ?GetRecordByIndex@?$TAIXMLAttributeSetListBase@UTAIDB_AttributeSetRecordSHV@@@@UAEPAUTAIDB_AttributeSetRecord@@H@Z
 
-void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10de7190
-{
-	g_GSilentHillInterface.ScriptAllocatorInit(IStandard, TString(""));
-	TGCoreInterface::CoreInterfaceCreate(IStandard);
-	TManager_Base::Game_SetManager(new TManager_SilentHill);
-	gGame = new TGame;
-	gGame->InitGameInstance();
-	if (IStandard->base.pIF->pRes)
-	{
-		IStandard->base.pIF->pRes->SetResourcePreLoadCallback(ResourcePreLoadCallback);
-		IStandard->base.pIF->pRes->SetResourcePostLoadCallback(ResourcePostLoadCallback);
-	}
-}
-
-void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
-{
-	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_ClearAll();
-	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_ClearAll();
-}
 
 
 
 
-void TGSilentHillInterface::DisplayDialogText(int nPriority, localization::TText text, localization::TText speakerName, IObject* pSpeaker, int nSlot, const char* pszVoiceFile, float fDuration) // FUNCTION: SHH 0x10de9460
-{
-	TGCoreInterface::DisplayDialogText(nPriority, text, speakerName, pSpeaker, nSlot, pszVoiceFile, fDuration);
-	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_Queue(text, speakerName, nSlot, fDuration);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 TWeaponComponentBase* TGSilentHillInterface::ConstructCustomWeaponComponents(TXMLPropertyFormatter& formatter, const char* pComponentName) // FUNCTION: SHH 0x10de9b90
@@ -1823,39 +1823,39 @@ TAISensorBase* TGSilentHillInterface::AI_AllocateSensor(int eSensorType) // FUNC
 		return TGCoreInterface::AI_AllocateSensor(eSensorType);
 	}
 }
-TAIMovementControllerBase* TGSilentHillInterface::AI_AllocateMovementController(int eController) // FUNCTION: SHH 0x10deb1b0
-{
-	switch (eController)
-	{
-	case MOVEMENTCONTROLLER_FormationScript:
-		{
-			TAIMovementControllerFormationScript* pCtrl = new TAIMovementControllerFormationScript;
-			pCtrl->m_eController = (EAIMovementController)MOVEMENTCONTROLLER_FormationScript;
-			return pCtrl;
-		}
-		break;
-	case MOVEMENTCONTROLLER_Melee:
-		{
-			TAIMovementControllerMelee* pCtrl = new TAIMovementControllerMelee;
-			pCtrl->m_eController = (EAIMovementController)MOVEMENTCONTROLLER_Melee;
-			return pCtrl;
-		}
-		break;
-	default:
-		return TGCoreInterface::AI_AllocateMovementController(eController);
-	}
-}
-void TGSilentHillInterface::PlayOutroMovie() // FUNCTION: SHH 0x10deb420
-{
-	if (TGO::GetPlayer() && TGO::GetPlayer()->m_health.current > 0.0f)
-	{
-		TString& strOutro = IStandard->base.pIF->pStaticParams->strOutroMovie;
-		if (!strOutro.IsEmpty())
-		{
-			TManager_SilentHill::Instance()->PlayOutroMovie(*strOutro);
-		}
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

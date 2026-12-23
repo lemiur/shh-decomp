@@ -89,19 +89,19 @@ TRndMaterial_DynamicWater::TRndMaterial_DynamicWater() : // FUNCTION: SHH 0x1109
 	m_shadowmapCastEnable = false;
 }
 
+TRndMaterial_DynamicWater::~TRndMaterial_DynamicWater() // FUNCTION: SHH 0x11096100
+{
+}
 
+void TRndMaterial_DynamicWater::LoadShaders() // FUNCTION: SHH 0x11096120
+{
+	LoadMaterialShaders("M_DYNWATER");
+}
 
-
-
-
-
-
-
-
-
-
-
-
+void TRndMaterial_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x11096cd0
+{
+	UnloadMaterialShaders();
+}
 
 
 
@@ -218,25 +218,25 @@ void TRndMaterial_DynamicWater::LoadFromArchive(TArchive& archive, bool ignoreTe
 
 
 
-TRndMaterial_DynamicWater::~TRndMaterial_DynamicWater() // FUNCTION: SHH 0x11096100
-{
-}
 
 
 
 
-void TRndMaterial_DynamicWater::LoadShaders() // FUNCTION: SHH 0x11096120
-{
-	LoadMaterialShaders("M_DYNWATER");
-}
 
 
 
 
-void TRndMaterial_DynamicWater::UnloadShaders() // FUNCTION: SHH 0x11096cd0
-{
-	UnloadMaterialShaders();
-}
+
+
+
+
+
+
+
+
+
+
+
 
 
 void TRndMaterial_DynamicWater::Enable() // FUNCTION: SHH 0x110973a0
@@ -366,15 +366,15 @@ void TRndMaterial_DynamicWater::Enable() // FUNCTION: SHH 0x110973a0
 	}
 }
 
+void TRndMaterial_DynamicWater::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11098000
+{
+	AttachCommonToRenderable(pRenderable);
+	pRenderable->DisableZPrePass();
+}
 
-
-
-
-
-
-
-
-
+void TRndMaterial_DynamicWater::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11098040
+{
+}
 
 
 
@@ -506,19 +506,19 @@ void TRndMaterial_DynamicWater::Render(TRndRenderable* pRenderable) // FUNCTION:
 
 
 
-void TRndMaterial_DynamicWater::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11098000
-{
-	AttachCommonToRenderable(pRenderable);
-	pRenderable->DisableZPrePass();
-}
 
 
 
 
 
-void TRndMaterial_DynamicWater::DetachFromRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x11098040
-{
-}
+
+
+
+
+
+
+
+
 
 
 

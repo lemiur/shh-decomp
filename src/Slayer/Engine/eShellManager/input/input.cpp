@@ -38,34 +38,34 @@ bool TIF_Input::Init(void* lpvWindowHandle) // FUNCTION: SHH 0x10f43e30
 	}
 	return true;
 }
+void TIF_Input::BlockAllDevicesUntilRelease(INPUT_DEVICE device) // FUNCTION: SHH 0x10f43f00
+{
+	for (int device = 0; device < INPUT_DEVICE_COUNT; ++device)
+	{
+		for (int id = 0; id < m_rgdlpDevices[device].Length(); ++id)
+		{
+			if (m_rgdlpDevices[device][id])
+				m_rgdlpDevices[device][id]->BlockUntilRelease();
+		}
+	}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	for (int frame = 0; frame < m_lFrames; ++frame)
+	{
+		for (int device = 0; device < INPUT_DEVICE_COUNT; ++device)
+		{
+			if (device == INPUT_DEVICE_CONTROLLER)
+			{
+				TArray<TInputData>& events = m_rgFrames[frame].m_rgdEvents[device];
+				for (int id = 0; id < events.Length(); ++id)
+					events[id].ClearController();
+			}
+			else
+			{
+				MemSet(m_rgFrames[frame].m_rgdEvents[device].Begin(), 0, m_rgFrames[frame].m_rgdEvents[device].Length() * sizeof(TInputData));
+			}
+		}
+	}
+}
 void TIF_Input::UnBlockAllDevices() // FUNCTION: SHH 0x10f440b0
 {
 	for (int device = 0; device < INPUT_DEVICE_COUNT; ++device)
@@ -144,26 +144,26 @@ unsigned int TIF_Input::GetInput(TInputFrame** lplpFrame) // FUNCTION: SHH 0x10f
 	return m_lFrames;
 }
 
-
-
-
-
-
-
-
-
-
-
+unsigned char TIF_Input::GetDeviceCount(INPUT_DEVICE device) // FUNCTION: SHH 0x10f444b0
+{
+	unsigned char count = 0;
+	for (int id = 0; id < m_rgdlpDevices[device].Length(); ++id)
+	{
+		if (m_rgdlpDevices[device][id])
+			++count;
+	}
+	return count;
+}
 
 unsigned int TIF_Input::GetDebugKeys(unsigned char** __formal) // FUNCTION: SHH 0x10f44530
 {
 	return 0;
 }
 
-
-
-
-
+bool TIF_Input::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevID, float rMotor1, float rMotor2) // FUNCTION: SHH 0x10f44540
+{
+	return false;
+}
 
 void TIF_Input::Poll() // FUNCTION: SHH 0x10f44550
 {
@@ -191,10 +191,10 @@ void TIF_Input::GetControllerState(unsigned int* lpulState) // FUNCTION: SHH 0x1
 {
 }
 
-
-
-
-
+void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned char, bool)) // FUNCTION: SHH 0x10f44650
+{
+	m_pCallback = pCallback;
+}
 
 
 
@@ -345,55 +345,55 @@ void TInputDevice::AdjustValueToZones(float& value) // FUNCTION: SHH 0x10f44b10
 	value *= sign;
 }
 
-void TIF_Input::BlockAllDevicesUntilRelease(INPUT_DEVICE device) // FUNCTION: SHH 0x10f43f00
-{
-	for (int device = 0; device < INPUT_DEVICE_COUNT; ++device)
-	{
-		for (int id = 0; id < m_rgdlpDevices[device].Length(); ++id)
-		{
-			if (m_rgdlpDevices[device][id])
-				m_rgdlpDevices[device][id]->BlockUntilRelease();
-		}
-	}
 
-	for (int frame = 0; frame < m_lFrames; ++frame)
-	{
-		for (int device = 0; device < INPUT_DEVICE_COUNT; ++device)
-		{
-			if (device == INPUT_DEVICE_CONTROLLER)
-			{
-				TArray<TInputData>& events = m_rgFrames[frame].m_rgdEvents[device];
-				for (int id = 0; id < events.Length(); ++id)
-					events[id].ClearController();
-			}
-			else
-			{
-				MemSet(m_rgFrames[frame].m_rgdEvents[device].Begin(), 0, m_rgFrames[frame].m_rgdEvents[device].Length() * sizeof(TInputData));
-			}
-		}
-	}
-}
 
-unsigned char TIF_Input::GetDeviceCount(INPUT_DEVICE device) // FUNCTION: SHH 0x10f444b0
-{
-	unsigned char count = 0;
-	for (int id = 0; id < m_rgdlpDevices[device].Length(); ++id)
-	{
-		if (m_rgdlpDevices[device][id])
-			++count;
-	}
-	return count;
-}
 
-bool TIF_Input::SetMotorSpeed(INPUT_DEVICE device, unsigned char bDevID, float rMotor1, float rMotor2) // FUNCTION: SHH 0x10f44540
-{
-	return false;
-}
 
-void TIF_Input::SetDeviceChangeCallback(void (*pCallback)(INPUT_DEVICE, unsigned char, bool)) // FUNCTION: SHH 0x10f44650
-{
-	m_pCallback = pCallback;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // FUNCTION: SHH 0x10f45300 ??4?$TArray@UTInputData@@@@QAEAAU0@ABU0@@Z // The shared array assignment uses a different temporary order in the element copy.

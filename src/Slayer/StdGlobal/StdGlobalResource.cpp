@@ -69,14 +69,14 @@ static const char* s_resourceFlagNames[15] = {
 };
 static const char* s_pakFlagNames[] = { "PreCached", "PC", "X360", "PS3", "Compressed", "Streaming", "ScriptBound", "Has Instances", "GlobalPak", "Missing", "Ignored", "Dead", "", "NoAutoLoad", "XboxCompressed" }; // GLOBAL: SHH 0x118ffaac
 
-
-
-
-
-
-
-
-
+bool ShouldApplyDownRes(TResource_Base& resource) // FUNCTION: SHH 0x10f120a0
+{
+	if (resource.GetType() == RESOURCETYPE_TEXTURE &&
+		!(resource.m_flags & RESOURCEFLAG_NO_DOWNRES) &&
+		!(resource.m_flags & RESOURCEFLAG_ALREADY_DOWNRESSED))
+		return true;
+	return false;
+}
 
 
 
@@ -1013,12 +1013,12 @@ TResource_Base* TResourceManager::GetResource(const TIDString& filename, unsigne
 	return pRes;
 }
 
-
-
-
-
-
-
+void TResourceManager::DisableResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f14430
+{
+	TResource_Base* pResource = FindResource(filename, type);
+	if (pResource)
+		DisableResource(pResource);
+}
 
 
 
@@ -1071,12 +1071,12 @@ void TResourceManager::DisableResource(TResource_Base* pResource) // FUNCTION: S
 	pResource->m_flags |= RESOURCEFLAG_DISABLED;
 }
 
-void TResourceManager::DisableResource(const TIDString& filename, unsigned int type) // FUNCTION: SHH 0x10f14430
-{
-	TResource_Base* pResource = FindResource(filename, type);
-	if (pResource)
-		DisableResource(pResource);
-}
+
+
+
+
+
+
 
 void TResourceManager::DisableResource(void* pData) // FUNCTION: SHH 0x10f144c0
 {
@@ -2569,58 +2569,58 @@ void TResourceManager::LoadAllResources(bool bGlobalOnly) // FUNCTION: SHH 0x10f
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
+void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 0x10f17670
+{
+	unsigned int resCount = m_numResources;
+	while (resCount--)
+	{
+		TResource_Base* pRes = &m_resources[resCount];
+		if (pRes->m_flags & RESOURCEFLAG_GLOBALPAK)
+		{
+			if (pRes->m_flags & RESOURCEFLAG_STREAMING)
+				pRes->m_flags &= ~RESOURCEFLAG_GLOBALPAK;
+			else
+				pRes->m_streamGroup = -2;
+		}
+	}
 
+	TArray<TResource_Base*> sortedResources;
+	SortResourcesForPakFile(sortedResources);
 
+	TString mode(IStandard->base.pIF->pStaticParams->createPakMode);
+	mode.ToLower();
+	TString globalName("Pak\\");
+	if (mode == "pc")
+		globalName.Append("PC\\");
+	else if (mode == "x360")
+		globalName.Append("X360\\");
+	else if (mode == "ps3")
+		globalName.Append("PS3\\");
+	else
+		Abort(TErrorString("Invalid CreatePack string: %s", mode.GetBufPtr()));
 
+	TString strLevel(globalName);
+	globalName.Append("global");
+	strLevel.Append(mapName.GetFile(REMOVE_EXT));
+	strLevel.ToLower();
 
+	Log("\n\n");
+	if (IStandard->base.pIF->pStaticParams->createGlobalPak)
+	{
+		Log(TString("\n\n=================\n=== Creating pack file %s.\n=================\n\n", globalName.GetBufPtr()));
+		WritePakFile(sortedResources, globalName.GetBufPtr(), PakFileType_Global, -2);
+	}
+	Log(TString("\n\n=================\n=== Creating pack file %s.\n=================\n\n", strLevel.GetBufPtr()));
+	WritePakFile(sortedResources, strLevel.GetBufPtr(), PakFileType_Level, -1);
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	int numGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
+	for (int j = 0; j < numGroups; ++j)
+	{
+		Log(TString("\n\n=================\n=== Creating pack file %s_%d.\n=================\n\n", strLevel.GetBufPtr(), j));
+		WritePakFile(sortedResources, strLevel.GetBufPtr(), PakFileType_Streaming, j);
+	}
+	Log(TString("\n\nFinished writing pak files\n\n"));
+}
 
 
 
@@ -3464,84 +3464,84 @@ void TResourceManager::WritePakFile(TArray<TResource_Base*>& resources, const ch
 	StdFile::Close(hPakFileList);
 }
 
-void TResourceManager::InitPackMode(const char* szMapName) // FUNCTION: SHH 0x10f1c3d0
-{
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
-	{
-		TFileName mapName(szMapName);
-		mapName.SetExt(".pak");
-		unsigned int startNumResources = m_numResources; // unused in the PC build
-		TString pakPath("Pak\\PC\\");
-		mapName.SetPath(pakPath);
-		ReadPakFile(mapName, PakFileType_Level);
-		m_levelPakHandle = StdFile::Open(ReadAccess, mapName.GetFullFilePath(), false);
-	}
-}
-void TResourceManager::BeginGlobalPreCachePhase() // FUNCTION: SHH 0x10f1ca80
-{
-	m_bIsGlobalPreCachePhase = true;
-	m_isPrecaching = true;
-}
-void TResourceManager::EndGlobalPreCachePhase() // FUNCTION: SHH 0x10f1caa0
-{
-	m_bIsGlobalPreCachePhase = false;
-	s_iLevelResIndexBegin = m_numResources;
-}
-void* TResourceManager::Lock(const TFileName& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1cad0
-{
-	TResource_Base* pResource = GetResource(filename, type);
-	if (!pResource)
-		return 0;
-	Lock(pResource, 0);
-	return pResource->m_pData;
-}
-void* TResourceManager::Lock(const TIDString& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1cb70
-{
-	TResource_Base* pResource = GetResource(filename, type);
-	if (!pResource)
-		return 0;
-	Lock(pResource, 0);
-	return pResource->m_pData;
-}
-TTextReader* TResourceManager::Lock_Ext(const TFileName& filename, unsigned int type, unsigned int flags, TTextReaderParams& params) // FUNCTION: SHH 0x10f1cbb0
-{
-	TResource_Base* pResource = GetResource(filename, type);
-	if (!pResource)
-		return 0;
-	Lock(pResource, &params);
-	return static_cast<TTextReader*>(pResource->m_pData);
-}
-void TResourceManager::PrintResources() // FUNCTION: SHH 0x10f1b430
-{
-}
-void TResourceManager::AddAssetForDelete(TResource_Base* pBase) // FUNCTION: SHH 0x10f1b440
-{
-	if (pBase && pBase->m_pData)
-		m_callbackUnload[pBase->m_type](pBase->m_pData);
-}
-void TResourceManager::DeleteDeferredAssets() // FUNCTION: SHH 0x10f1b470
-{
-}
-bool TResourceManager::FlagAssetForEndianSwap(unsigned int type) // FUNCTION: SHH 0x10f1b480
-{
-	m_assetRequiresEndianSwap[type] = true;
-	return true;
-}
-bool TResourceManager::QueryAssetEndianSwap(unsigned int type) // FUNCTION: SHH 0x10f1b4a0
-{
-	return m_assetRequiresEndianSwap[type];
-}
-bool TResourceManager::QueryRegisterAssetType(unsigned int type, bool& canBeImmediatelyLoaded, void*(*& _load)(TArchive&, int, const TFileName&, void*), void (*& _init)(void*), void (*& _unload)(void*)) // FUNCTION: SHH 0x10f1bad0
-{
-	canBeImmediatelyLoaded = false;
-	if (!m_callbackSystemInitialized || type >= RESOURCETYPE_COUNT || !m_callbackIsInitialized[type])
-		return false;
-	canBeImmediatelyLoaded = m_callbackCanBeImmediateApplied[type];
-	_load = m_callbackLoad[type];
-	_init = m_callbackInit[type];
-	_unload = m_callbackUnload[type];
-	return true;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -3649,20 +3649,20 @@ void TResourceManager::HandlePakCreation() // FUNCTION: SHH 0x10f1a810
 	}
 }
 
-TResourceManager::~TResourceManager() // FUNCTION: SHH 0x10f1c210
-{
-	DestroyCompressionBuffers();
-	delete s_pIOSyncEvent;
-	s_pIOSyncEvent = 0;
 
-	if (s_pAlignedReadBuffer)
-	{
-		delete s_pAlignedReadBuffer;
-		s_pAlignedReadBuffer = 0;
-	}
 
-	delete m_pTree;
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool TResourceManager::ReadPakFile(TFileName filename, EPakFileType pakType) // FUNCTION: SHH 0x10f1abd0
 {
@@ -3776,69 +3776,69 @@ bool TResourceManager::ReadPakFile(TFileName filename, EPakFileType pakType) // 
 
 
 
-TTextReader* TResourceManager::Lock_Ext(const TIDString& filename, unsigned int type, unsigned int flags, TTextReaderParams& params) // FUNCTION: SHH 0x10f1cc50
-{
-	TResource_Base* pResource = GetResource(filename, type);
-	if (!pResource)
-		return 0;
-	Lock(pResource, &params);
-	return static_cast<TTextReader*>(pResource->m_pData);
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::PrintResources() // FUNCTION: SHH 0x10f1b430
+{
 }
 
-
-
-bool TResourceManager::Unlock(void* pData) // FUNCTION: SHH 0x10f1cca0
+void TResourceManager::AddAssetForDelete(TResource_Base* pBase) // FUNCTION: SHH 0x10f1b440
 {
-	m_unlocking = true;
-	for (unsigned int i = 0; i < m_numResources; ++i)
-	{
-		if (m_resources[i].m_pData == pData)
-		{
-			bool unlocked = Unlock(&m_resources[i], false, false);
-			m_unlocking = false;
-			return unlocked;
-		}
-	}
-	m_unlocking = false;
+	if (pBase && pBase->m_pData)
+		m_callbackUnload[pBase->m_type](pBase->m_pData);
+}
+
+void TResourceManager::DeleteDeferredAssets() // FUNCTION: SHH 0x10f1b470
+{
+}
+
+bool TResourceManager::FlagAssetForEndianSwap(unsigned int type) // FUNCTION: SHH 0x10f1b480
+{
+	m_assetRequiresEndianSwap[type] = true;
 	return true;
 }
 
-
-
-void* TResourceManager::_Legacy_FileManualArchive(const TFileName& filename, void*(*callback)(const TFileName&, TArchive&)) // FUNCTION: SHH 0x10f1cd30
+bool TResourceManager::QueryAssetEndianSwap(unsigned int type) // FUNCTION: SHH 0x10f1b4a0
 {
-	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, filename.GetFilePath(KEEP_EXT), false);
-	if (StdFile::GetError(fileHandle))
-		Abort(TErrorString("Can't manual archive file %s, as it can't be found on disk!", filename.GetFilePath(KEEP_EXT)));
-
-	TArchiveReadFile archiveRead(fileHandle, false);
-	void* pData = callback(filename, archiveRead);
-	StdFile::Close(fileHandle);
-	return pData;
+	return m_assetRequiresEndianSwap[type];
 }
 
-
-
-
-
-
-
-bool TResourceManager::_Legacy_QueryResourceLocations(const TFileName& filenameOnly, unsigned int type, TArray<TFileName>& dFullPaths) // FUNCTION: SHH 0x10f1ce60
+bool TResourceManager::RegisterAssetTypeAsStandardText(unsigned int type) // FUNCTION: SHH 0x10f1b4b0
 {
-	dFullPaths.Clear();
-	if (m_pTree)
-	{
-		m_pTree->QueryWildcards(filenameOnly.GetFilePath(REMOVE_EXT), type, dFullPaths);
-		return dFullPaths.Length() > 0;
-	}
-	else
-	{
-		Abort("NYI");
-		return false;
-	}
+	m_assetIsStandardText[type] = true;
+	m_assetIsRawData[type] = false;
+	return RegisterAssetType(type, false, _StdText_Load, 0, _StdText_Unload, 0, 0, 0);
 }
 
+bool TResourceManager::RegisterAssetTypeAsRawData(unsigned int type) // FUNCTION: SHH 0x10f1b4f0
+{
+	m_assetIsStandardText[type] = false;
+	m_assetIsRawData[type] = true;
+	return RegisterAssetType(type, false, _RawData_Load, 0, _RawData_Unload, 0, 0, 0);
+}
 
 void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // FUNCTION: SHH 0x10f1b530
 {
@@ -3900,37 +3900,37 @@ void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // FUN
 	}
 	return pTree;
 }
-void TResourceManager::SetDefaultResource(unsigned int type, void* pData) // FUNCTION: SHH 0x10f1cf30
-{
-	if (type < 0 || type >= RESOURCETYPE_COUNT) return;
-	m_pDefaultResource[type] = pData;
-}
-void* TResourceManager::GetDefaultResource(unsigned int type) // FUNCTION: SHH 0x10f1cf60
-{
-	if (type < 0 || type >= RESOURCETYPE_COUNT) return 0;
-	return m_pDefaultResource[type];
-}
-bool TResourceManager::IsLoadComplete() const // FUNCTION: SHH 0x10f1cf90
-{
-	return m_loadComplete;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // SetLoadComplete (0x10f1cfb0) defined below to preserve line numbers.
-void TResourceManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION: SHH 0x10f1d600
-{
-}
 
-int TResourceManager::QueryStreamingGroup() // FUNCTION: SHH 0x10f1d610
-{
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableStreaming)
-	{
-		unsigned short iThreadContext = Threading_GetCurrentThreadIndex() != 0;
-		int iStackTop;
-		if ((iStackTop = m_nStackSegment[iThreadContext] - 1) >= 0)
-			return m_dStackSegment[iThreadContext][iStackTop];
-	}
 
-	return -1;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 void TResourceManager::TrackObject(const char* className, int ID, const TIDString& instanceName, TRACKING_STAGE stage) // FUNCTION: SHH 0x10f1d690
@@ -3995,17 +3995,17 @@ bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileN
 		bFound = m_fnQueryLooseAssetPath(pResName, type, &filename);
 	return bFound;
 }
-
-
-
-
-
-
-
-
-
-
-
+bool TResourceManager::QueryRegisterAssetType(unsigned int type, bool& canBeImmediatelyLoaded, void*(*& _load)(TArchive&, int, const TFileName&, void*), void (*& _init)(void*), void (*& _unload)(void*)) // FUNCTION: SHH 0x10f1bad0
+{
+	canBeImmediatelyLoaded = false;
+	if (!m_callbackSystemInitialized || type >= RESOURCETYPE_COUNT || !m_callbackIsInitialized[type])
+		return false;
+	canBeImmediatelyLoaded = m_callbackCanBeImmediateApplied[type];
+	_load = m_callbackLoad[type];
+	_init = m_callbackInit[type];
+	_unload = m_callbackUnload[type];
+	return true;
+}
 
 TResourceManager::TResourceManager(TResourceManager::EResourceManagerMode eResourceManagerMode, unsigned int platform) // FUNCTION: SHH 0x10f1bb40
 	: m_numResources(0), m_isPrecaching(true), m_bIsGlobalPreCachePhase(true), m_levelPakHandle(0)
@@ -4079,139 +4079,139 @@ TResourceManager::TResourceManager(TResourceManager::EResourceManagerMode eResou
 	Mem_PopCategory("Resource manager");
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TResourceManager::QueryIsResourceAddress(const void* pData, unsigned int type) // FUNCTION: SHH 0x10f1da40
+TResourceManager::~TResourceManager() // FUNCTION: SHH 0x10f1c210
 {
-	for (unsigned int i = 0; i < m_numResources; ++i)
+	DestroyCompressionBuffers();
+	delete s_pIOSyncEvent;
+	s_pIOSyncEvent = 0;
+
+	if (s_pAlignedReadBuffer)
 	{
-		if (m_resources[i].m_pData == pData && m_resources[i].m_type == type)
-			return true;
+		delete s_pAlignedReadBuffer;
+		s_pAlignedReadBuffer = 0;
 	}
-	return false;
+
+	delete m_pTree;
 }
-const char* TResourceManager::QueryResourceTypeExtension(unsigned int type) // FUNCTION: SHH 0x10f1dab0
+
+void TResourceManager::InitPackMode(const char* szMapName) // FUNCTION: SHH 0x10f1c3d0
 {
-	if (m_pTree)
-		return m_pTree->QueryAssetExt(type);
-	Abort("NYI");
-	return 0;
-}
-bool TResourceManager::QueryTypeFromExtension(const char* pszExt, unsigned int& type) // FUNCTION: SHH 0x10f1dbb0
-{
-	if (m_pTree)
-		return m_pTree->QueryTypeExt(pszExt, type);
-	return false;
-}
-bool TResourceManager::QueryResourceExists(const TFileName& fullName, unsigned int type) // FUNCTION: SHH 0x10f1dbf0
-{
-	if (!m_pTree && !m_fnQueryLooseAssetPath)
-		Abort("NYI");
-	bool bFound = false;
-	if (m_pTree)
-		bFound = m_pTree->QueryAssetExists(fullName.GetFile(REMOVE_EXT), type);
-	if (!bFound && m_fnQueryLooseAssetPath)
-		bFound = m_fnQueryLooseAssetPath(fullName.GetFile(REMOVE_EXT), type, 0);
-	return bFound;
-}
-bool TResourceManager::QueryResourceNameFromData(TFileName& output, void* pData, unsigned int type) // FUNCTION: SHH 0x10f1dcf0
-{
-	for (unsigned int i = 0; i < m_numResources; ++i)
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->setPackMode)
 	{
-		if (m_resources[i].m_pData == pData && m_resources[i].m_type == type)
-		{
-			output = m_resources[i].m_resourceManagerFilename;
-			return true;
-		}
+		TFileName mapName(szMapName);
+		mapName.SetExt(".pak");
+		unsigned int startNumResources = m_numResources; // unused in the PC build
+		TString pakPath("Pak\\PC\\");
+		mapName.SetPath(pakPath);
+		ReadPakFile(mapName, PakFileType_Level);
+		m_levelPakHandle = StdFile::Open(ReadAccess, mapName.GetFullFilePath(), false);
 	}
-	return false;
 }
-TMemoryGroup TResourceManager::QueryMemoryCategoryFromResourcePath(const char* pPath) // FUNCTION: SHH 0x10f1dda0
-{
-	TMemoryGroup group = MEMORYGROUP_UNCATEGORIZED;
-	if (StrStr(pPath, "chars") || StrStr(pPath, "weapons"))
-		group = MEMORYGROUP_CHARACTER_ART;
-	else if (StrStr(pPath, "effects") || StrStr(pPath, "interface") ||
-		StrStr(pPath, "particlesynth") || StrStr(pPath, "renderdebug"))
-		group = MEMORYGROUP_FX_UI;
-	else
-		group = MEMORYGROUP_ENVIRONMENT_ART;
-	return group;
-}
-bool TResourceManager::QueryResourceMemCategory(const char* pPath, char* pCategoryName, TMemoryGroup& MemGroup) // FUNCTION: SHH 0x10f1de50
-{
-	MemGroup = MEMORYGROUP_UNCATEGORIZED;
-	bool bFound = false;
-	TMemoryCategory* pCategory = Mem_GetCurrentCategory();
-	if (pCategory)
-	{
-		MemGroup = QueryMemoryCategoryFromResourcePath(pPath);
-		if (pCategory->group != MemGroup || StrICmp(pCategoryName, pCategory->pName))
-			bFound = true;
-	}
-	return bFound;
-}
-TWarningCategory TResourceManager::GetCurrentDeparthmentWarningCategory(TWarningCategory defaultCat) // FUNCTION: SHH 0x10f1dfe0
-{
-	if (m_dWarningCategory.Length())
-		return m_dWarningCategory[m_dWarningCategory.Length() - 1];
-	return defaultCat;
-}
-void TResourceManager::_MissingAsset(const TIDString& name, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1e030
-{
-	if (flags & RESOURCEFLAG_SILENT)
-		return;
-	TWarningCategory category = WARNING_Programming;
-	if (m_dWarningCategory.Length())
-		category = m_dWarningCategory[m_dWarningCategory.Length() - 1];
-	Warning(category, TString("Couldn't load resource '%s' (extension=%s, type=%d)",
-		name.ToCharPtr(), QueryResourceTypeExtension(type), type));
-}
-void TResourceManager::_StdText_Unload(void* pData) // FUNCTION: SHH 0x10f1e2b0
-{
-	if (pData != &TTextReader::s_NullReader)
-		delete static_cast<TTextReader*>(pData);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TResourceManager::Reset() // FUNCTION: SHH 0x10f1c4e0
 {
 
@@ -4269,78 +4269,78 @@ void TResourceManager::EndStreamGroup() // FUNCTION: SHH 0x10f1c950
 	m_dStackSegment[iThreadContext][m_nStackSegment[iThreadContext]] = -1;
 }
 
-void TResourceManager::RegisterQueryLooseAssetPath(bool (*fnQueryLooseAssetPath)(const char*, unsigned int, TFileName*)) // FUNCTION: SHH 0x10f1e3b0
-{
-	m_fnQueryLooseAssetPath = fnQueryLooseAssetPath;
-}
-char* GetAssetSubcategoryString(int subcategory) // FUNCTION: SHH 0x10f1e510
-{
-	switch (subcategory)
-	{
-	case 2:
-		return "Character";
-	case 3:
-		return "Weapon";
-	case 1:
-		return "Level";
-	case 4:
-		return "Prop";
-	case 5:
-		return "FX";
-	case 6:
-		return "UI";
-	default:
-		return "Uncategorized elements";
-	}
-}
 
 
 
 
 
 
-void TResourceManager::ApproximateAggregateAssetTotals(TResourceManager::TApproximatedAggregates& approxAggregates) // FUNCTION: SHH 0x10f1e580
-{
-	for (unsigned int i = 0; i < m_numResources; ++i)
-	{
-
-		TResource_Base& res = m_resources[i];
-
-
-		int category = m_dRefinement[res.m_refinementCategory].category;
-
-
-		if (res.m_flags & RESOURCEFLAG_STREAMING)
-			continue;
 
 
 
-		if (!res.m_pData)
-			continue;
-
-		int numTextures = 0; // numTextures and nBytes are never read: the original kept them
-		int nBytes = 0;
-		switch (category)
-		{
-		case MEMORYGROUP_ENVIRONMENT_ART:
-			if (res.GetType() == RESOURCETYPE_TEXTURE)
-				approxAggregates.nGlobalEnvTextures += res.m_origSize;
-			break;
-		case MEMORYGROUP_CHARACTER_ART:
-			if (res.GetType() == RESOURCETYPE_TEXTURE)
-				approxAggregates.nGlobalCharTextures += res.m_origSize;
-			break;
-		case MEMORYGROUP_FX_UI:
-			if (res.GetType() == RESOURCETYPE_TEXTURE)
-				approxAggregates.nGlobalFXTextures += res.m_origSize;
-			break;
-		}
-	}
 
 
-	approxAggregates.nTotalApproxTextures = approxAggregates.nGlobalCharTextures + approxAggregates.nGlobalEnvTextures + approxAggregates.nGlobalFXTextures;
 
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -4369,188 +4369,188 @@ static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 
 void Mem_QueryRefinementCategory(short minIndex, short maxIndex, bool (*cbfn)(int, short, short)); // defined in StdMemory.cpp
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool TResourceManager::QueryRefinementCallback(int size, short refinement, short category) // FUNCTION: SHH 0x10f1e3f0
+void TResourceManager::BeginGlobalPreCachePhase() // FUNCTION: SHH 0x10f1ca80
 {
-	TResourceManager* pResMgr = IStandard->base.pIF->pRes;
-	if (pResMgr->m_dRefinement.Length() <= pResMgr->m_refinementCategory)
+	m_bIsGlobalPreCachePhase = true;
+	m_isPrecaching = true;
+}
+
+void TResourceManager::EndGlobalPreCachePhase() // FUNCTION: SHH 0x10f1caa0
+{
+	m_bIsGlobalPreCachePhase = false;
+	s_iLevelResIndexBegin = m_numResources;
+}
+
+void* TResourceManager::Lock(const TFileName& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1cad0
+{
+	TResource_Base* pResource = GetResource(filename, type);
+	if (!pResource)
+		return 0;
+	Lock(pResource, 0);
+	return pResource->m_pData;
+}
+
+void* TResourceManager::Lock(const TIDString& filename, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1cb70
+{
+	TResource_Base* pResource = GetResource(filename, type);
+	if (!pResource)
+		return 0;
+	Lock(pResource, 0);
+	return pResource->m_pData;
+}
+
+TTextReader* TResourceManager::Lock_Ext(const TFileName& filename, unsigned int type, unsigned int flags, TTextReaderParams& params) // FUNCTION: SHH 0x10f1cbb0
+{
+	TResource_Base* pResource = GetResource(filename, type);
+	if (!pResource)
+		return 0;
+	Lock(pResource, &params);
+	return static_cast<TTextReader*>(pResource->m_pData);
+}
+
+TTextReader* TResourceManager::Lock_Ext(const TIDString& filename, unsigned int type, unsigned int flags, TTextReaderParams& params) // FUNCTION: SHH 0x10f1cc50
+{
+	TResource_Base* pResource = GetResource(filename, type);
+	if (!pResource)
+		return 0;
+	Lock(pResource, &params);
+	return static_cast<TTextReader*>(pResource->m_pData);
+
+}
+
+bool TResourceManager::Unlock(void* pData) // FUNCTION: SHH 0x10f1cca0
+{
+	m_unlocking = true;
+	for (unsigned int i = 0; i < m_numResources; ++i)
 	{
-		int start = pResMgr->m_dRefinement.Length();
-		pResMgr->m_dRefinement.SetLength(pResMgr->m_refinementCategory + 1, TMemoryRefinement());
-		for (int i = start; i < pResMgr->m_dRefinement.Length(); ++i)
-			MemSet(&pResMgr->m_dRefinement[i], 0, sizeof(TMemoryRefinement));
+		if (m_resources[i].m_pData == pData)
+		{
+			bool unlocked = Unlock(&m_resources[i], false, false);
+			m_unlocking = false;
+			return unlocked;
+		}
 	}
-	pResMgr->m_dRefinement[refinement].bytes += (size + 31) & ~15;
-	pResMgr->m_dRefinement[refinement].category = category;
-	++pResMgr->m_dRefinement[refinement].allocs;
+	m_unlocking = false;
 	return true;
 }
+
+void* TResourceManager::_Legacy_FileManualArchive(const TFileName& filename, void*(*callback)(const TFileName&, TArchive&)) // FUNCTION: SHH 0x10f1cd30
+{
+	const TStdFileHandle* fileHandle = StdFile::Open(ReadAccess, filename.GetFilePath(KEEP_EXT), false);
+	if (StdFile::GetError(fileHandle))
+		Abort(TErrorString("Can't manual archive file %s, as it can't be found on disk!", filename.GetFilePath(KEEP_EXT)));
+
+	TArchiveReadFile archiveRead(fileHandle, false);
+	void* pData = callback(filename, archiveRead);
+	StdFile::Close(fileHandle);
+	return pData;
+}
+
+bool TResourceManager::_Legacy_QueryResourceLocations(const TFileName& filenameOnly, unsigned int type, TArray<TFileName>& dFullPaths) // FUNCTION: SHH 0x10f1ce60
+{
+	dFullPaths.Clear();
+	if (m_pTree)
+	{
+		m_pTree->QueryWildcards(filenameOnly.GetFilePath(REMOVE_EXT), type, dFullPaths);
+		return dFullPaths.Length() > 0;
+	}
+	else
+	{
+		Abort("NYI");
+		return false;
+	}
+}
+
+void TResourceManager::SetDefaultResource(unsigned int type, void* pData) // FUNCTION: SHH 0x10f1cf30
+{
+	if (type < 0 || type >= RESOURCETYPE_COUNT) return;
+	m_pDefaultResource[type] = pData;
+}
+
+void* TResourceManager::GetDefaultResource(unsigned int type) // FUNCTION: SHH 0x10f1cf60
+{
+	if (type < 0 || type >= RESOURCETYPE_COUNT) return 0;
+	return m_pDefaultResource[type];
+}
+
+bool TResourceManager::IsLoadComplete() const // FUNCTION: SHH 0x10f1cf90
+{
+	return m_loadComplete;
+}
+
+void TResourceManager::SetLoadComplete() // FUNCTION: SHH 0x10f1cfb0
+{
+	m_isPrecaching = false;
+	m_loadComplete = true;
+	if (m_debugOut)
+		StdFile::Close(m_debugOut);
+	m_debugOut = 0;
+
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logXML)
+	{
+		LogMemoryStats();
+		LogStreamGroups(IStandard->base.pIF->pStaticParams->strLevelName);
+		GenerateDummyLoadedFile();
+	}
+
+	if (IStandard->base.pIF->pStaticParams->logLoad)
+	{
+		float totalGameTime = TTimerManager::GetClocksDeltaAndConvertMs(s_clocksStart) * 0.001f;
+		float assetTime = 0.0f;
+		int totalBytes = 0;
+		Log(TString("\n<*** Logging disk transfer load times ***>\n"));
+		Log(TString("\tTp  Extension    Cnt  Second  Disk-Bytes"));
+		Log(TString("\t--  ----------   ---  ------  ----------"));
+		for (int i = 0; i < RESOURCETYPE_COUNT; ++i)
+		{
+			if (m_dLoadCount[i])
+			{
+				assetTime += m_dLoadTime[i];
+				totalBytes += m_dLoadBytes[i];
+				Log(TString("\t%2d  %-10s   %3d  %6.3f  %5d KB (%5d KB / sec)", i, m_pTree->QueryAssetExt(i), m_dLoadCount[i], m_dLoadTime[i], m_dLoadBytes[i] >> 10, (int)((float)(m_dLoadBytes[i] >> 10) / m_dLoadTime[i])));
+			}
+		}
+		Log(TString("\n\tTotal asset load time      : %.3f seconds", assetTime));
+		Log(TString("\tTotal game load time       : %.3f seconds", totalGameTime));
+		Log(TString("\tTotal bytes read from disk : %d KB\n", totalBytes >> 10));
+	}
+}
+
+void TResourceManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION: SHH 0x10f1d600
+{
+}
+
+int TResourceManager::QueryStreamingGroup() // FUNCTION: SHH 0x10f1d610
+{
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableStreaming)
+	{
+		unsigned short iThreadContext = Threading_GetCurrentThreadIndex() != 0;
+		int iStackTop;
+		if ((iStackTop = m_nStackSegment[iThreadContext] - 1) >= 0)
+			return m_dStackSegment[iThreadContext][iStackTop];
+	}
+
+	return -1;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileName& filename, void* pData) // FUNCTION: SHH 0x10f1d9e0
 {
@@ -4559,23 +4559,23 @@ bool TResourceManager::QueryPath(const char* pResName, unsigned int type, TFileN
 	return pTree->QueryAssetPath(pResName, type, filename);
 }
 
+bool TResourceManager::QueryIsResourceAddress(const void* pData, unsigned int type) // FUNCTION: SHH 0x10f1da40
+{
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+		if (m_resources[i].m_pData == pData && m_resources[i].m_type == type)
+			return true;
+	}
+	return false;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+const char* TResourceManager::QueryResourceTypeExtension(unsigned int type) // FUNCTION: SHH 0x10f1dab0
+{
+	if (m_pTree)
+		return m_pTree->QueryAssetExt(type);
+	Abort("NYI");
+	return 0;
+}
 
 
 
@@ -4594,69 +4594,69 @@ const char* TResourceManager::QueryResourceTypeExtension(unsigned int type, void
 	return pTree->QueryAssetExt(type);
 }
 
+bool TResourceManager::QueryTypeFromExtension(const char* pszExt, unsigned int& type) // FUNCTION: SHH 0x10f1dbb0
+{
+	if (m_pTree)
+		return m_pTree->QueryTypeExt(pszExt, type);
+	return false;
+}
 
+bool TResourceManager::QueryResourceExists(const TFileName& fullName, unsigned int type) // FUNCTION: SHH 0x10f1dbf0
+{
+	if (!m_pTree && !m_fnQueryLooseAssetPath)
+		Abort("NYI");
+	bool bFound = false;
+	if (m_pTree)
+		bFound = m_pTree->QueryAssetExists(fullName.GetFile(REMOVE_EXT), type);
+	if (!bFound && m_fnQueryLooseAssetPath)
+		bFound = m_fnQueryLooseAssetPath(fullName.GetFile(REMOVE_EXT), type, 0);
+	return bFound;
+}
 
+bool TResourceManager::QueryResourceNameFromData(TFileName& output, void* pData, unsigned int type) // FUNCTION: SHH 0x10f1dcf0
+{
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+		if (m_resources[i].m_pData == pData && m_resources[i].m_type == type)
+		{
+			output = m_resources[i].m_resourceManagerFilename;
+			return true;
+		}
+	}
+	return false;
+}
 
+void TResourceManager::GetResourceFilename(TResource_Base* pResource, TFileName& outFilename) // FUNCTION: SHH 0x10f1dd80
+{
+	outFilename = pResource->m_resourceManagerFilename;
+}
 
+TMemoryGroup TResourceManager::QueryMemoryCategoryFromResourcePath(const char* pPath) // FUNCTION: SHH 0x10f1dda0
+{
+	TMemoryGroup group = MEMORYGROUP_UNCATEGORIZED;
+	if (StrStr(pPath, "chars") || StrStr(pPath, "weapons"))
+		group = MEMORYGROUP_CHARACTER_ART;
+	else if (StrStr(pPath, "effects") || StrStr(pPath, "interface") ||
+		StrStr(pPath, "particlesynth") || StrStr(pPath, "renderdebug"))
+		group = MEMORYGROUP_FX_UI;
+	else
+		group = MEMORYGROUP_ENVIRONMENT_ART;
+	return group;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool TResourceManager::QueryResourceMemCategory(const char* pPath, char* pCategoryName, TMemoryGroup& MemGroup) // FUNCTION: SHH 0x10f1de50
+{
+	MemGroup = MEMORYGROUP_UNCATEGORIZED;
+	bool bFound = false;
+	TMemoryCategory* pCategory = Mem_GetCurrentCategory();
+	if (pCategory)
+	{
+		MemGroup = QueryMemoryCategoryFromResourcePath(pPath);
+		if (pCategory->group != MemGroup || StrICmp(pCategoryName, pCategory->pName))
+			bFound = true;
+	}
+	return bFound;
+}
 
 
 
@@ -4712,28 +4712,28 @@ void TResourceManager::Push_DepartmentWarningCategory(TWarningCategory category)
 	ASSERT(m_dWarningCategory.Length() < 8);
 }
 
+void TResourceManager::Pop_DepartmentWarningCategory() // FUNCTION: SHH 0x10f1dfc0
+{
+	m_dWarningCategory.Pop();
+}
 
+TWarningCategory TResourceManager::GetCurrentDeparthmentWarningCategory(TWarningCategory defaultCat) // FUNCTION: SHH 0x10f1dfe0
+{
+	if (m_dWarningCategory.Length())
+		return m_dWarningCategory[m_dWarningCategory.Length() - 1];
+	return defaultCat;
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TResourceManager::_MissingAsset(const TIDString& name, unsigned int type, unsigned int flags) // FUNCTION: SHH 0x10f1e030
+{
+	if (flags & RESOURCEFLAG_SILENT)
+		return;
+	TWarningCategory category = WARNING_Programming;
+	if (m_dWarningCategory.Length())
+		category = m_dWarningCategory[m_dWarningCategory.Length() - 1];
+	Warning(category, TString("Couldn't load resource '%s' (extension=%s, type=%d)",
+		name.ToCharPtr(), QueryResourceTypeExtension(type), type));
+}
 
 
 
@@ -4749,11 +4749,11 @@ void* TResourceManager::_StdText_Load(TArchive& archive, int archiveLength, cons
 	return pReader;
 }
 
-
-
-
-
-
+void TResourceManager::_StdText_Unload(void* pData) // FUNCTION: SHH 0x10f1e2b0
+{
+	if (pData != &TTextReader::s_NullReader)
+		delete static_cast<TTextReader*>(pData);
+}
 
 
 
@@ -4808,6 +4808,257 @@ static float QueryMemoryBudget(TMemoryGroup GroupIndex) // FUNCTION: SHH 0x10f22
 {
 	ASSERT(GroupIndex < MEMORYGROUP_MAX);
 	return s_gameTitleMemoryBudget[GroupIndex];
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::_RawData_Unload(void* pData) // FUNCTION: SHH 0x10f1e390
+{
+	if (pData)
+		Mem_Free(pData);
+}
+
+void TResourceManager::RegisterQueryLooseAssetPath(bool (*fnQueryLooseAssetPath)(const char*, unsigned int, TFileName*)) // FUNCTION: SHH 0x10f1e3b0
+{
+	m_fnQueryLooseAssetPath = fnQueryLooseAssetPath;
+}
+
+void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION: SHH 0x10f1e3d0
+{
+	MemCpy(s_gameTitleMemoryBudget, pBudget, sizeof(s_gameTitleMemoryBudget));
+}
+
+bool TResourceManager::QueryRefinementCallback(int size, short refinement, short category) // FUNCTION: SHH 0x10f1e3f0
+{
+	TResourceManager* pResMgr = IStandard->base.pIF->pRes;
+	if (pResMgr->m_dRefinement.Length() <= pResMgr->m_refinementCategory)
+	{
+		int start = pResMgr->m_dRefinement.Length();
+		pResMgr->m_dRefinement.SetLength(pResMgr->m_refinementCategory + 1, TMemoryRefinement());
+		for (int i = start; i < pResMgr->m_dRefinement.Length(); ++i)
+			MemSet(&pResMgr->m_dRefinement[i], 0, sizeof(TMemoryRefinement));
+	}
+	pResMgr->m_dRefinement[refinement].bytes += (size + 31) & ~15;
+	pResMgr->m_dRefinement[refinement].category = category;
+	++pResMgr->m_dRefinement[refinement].allocs;
+	return true;
+}
+
+char* GetAssetSubcategoryString(int subcategory) // FUNCTION: SHH 0x10f1e510
+{
+	switch (subcategory)
+	{
+	case 2:
+		return "Character";
+	case 3:
+		return "Weapon";
+	case 1:
+		return "Level";
+	case 4:
+		return "Prop";
+	case 5:
+		return "FX";
+	case 6:
+		return "UI";
+	default:
+		return "Uncategorized elements";
+	}
+}
+
+void TResourceManager::ApproximateAggregateAssetTotals(TResourceManager::TApproximatedAggregates& approxAggregates) // FUNCTION: SHH 0x10f1e580
+{
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+
+		TResource_Base& res = m_resources[i];
+
+
+		int category = m_dRefinement[res.m_refinementCategory].category;
+
+
+		if (res.m_flags & RESOURCEFLAG_STREAMING)
+			continue;
+
+
+
+		if (!res.m_pData)
+			continue;
+
+		int numTextures = 0; // numTextures and nBytes are never read: the original kept them
+		int nBytes = 0;
+		switch (category)
+		{
+		case MEMORYGROUP_ENVIRONMENT_ART:
+			if (res.GetType() == RESOURCETYPE_TEXTURE)
+				approxAggregates.nGlobalEnvTextures += res.m_origSize;
+			break;
+		case MEMORYGROUP_CHARACTER_ART:
+			if (res.GetType() == RESOURCETYPE_TEXTURE)
+				approxAggregates.nGlobalCharTextures += res.m_origSize;
+			break;
+		case MEMORYGROUP_FX_UI:
+			if (res.GetType() == RESOURCETYPE_TEXTURE)
+				approxAggregates.nGlobalFXTextures += res.m_origSize;
+			break;
+		}
+	}
+
+
+	approxAggregates.nTotalApproxTextures = approxAggregates.nGlobalCharTextures + approxAggregates.nGlobalEnvTextures + approxAggregates.nGlobalFXTextures;
+
 }
 
 void TResourceManager::LogMemoryStats() // FUNCTION: SHH 0x10f1e6e0
@@ -5304,257 +5555,6 @@ void TResourceManager::LogMemoryStats() // FUNCTION: SHH 0x10f1e6e0
 	m_dRefinement.Reset();
 }
 
-void TResourceManager::GenerateDummyLoadedFile() const // FUNCTION: SHH 0x10f22360
-{
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-}
-
-
-
-
-
-
-
-void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& newMapName) // FUNCTION: SHH 0x10f22370
-{
-	s_looseAssetOnlyFiles.Reset();
-	s_bUnloadingMap = true;
-
-	if (m_levelPakHandle)
-	{
-		StdFile::Close(m_levelPakHandle);
-		m_levelPakHandle = 0;
-	}
-
-	unsigned int nResourcesRemoved = 0;
-	unsigned int nLeakedResources = 0;
-	for (unsigned int i = 0; i < m_numResources; ++i)
-	{
-		TResource_Base& res = m_resources[i];
-		if (res.m_pData && !Mem_DataIsInGlobalHeap(res.m_pData))
-		{
-			if (!(res.m_flags & RESOURCEFLAG_STREAMING) && m_callbackUnload[res.GetType()])
-				m_callbackUnload[res.GetType()](res.m_pData);
-			res.m_lockCount = 0;
-			res.m_pData = 0;
-			++nLeakedResources;
-		}
-
-		if (res.m_flags & RESOURCEFLAG_GLOBALPAK)
-		{
-			res.m_flags &= ~(RESOURCEFLAG_DISABLED | RESOURCEFLAG_HAS_STREAMING_INSTANCES);
-			if (res.m_pData && m_callbackMapUnload[res.GetType()])
-				m_callbackMapUnload[res.GetType()](res.m_pData);
-		}
-
-		if (s_iLevelResIndexBegin <= i)
-		{
-			unsigned int key = (unsigned int)(res.m_filename.ToUlong() + res.GetType() + (unsigned int)((res.m_streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT));
-			m_resourceHash.Remove(key);
-			res = TResource_Base();
-			++nResourcesRemoved;
-		}
-	}
-
-	m_numResources = s_iLevelResIndexBegin;
-	s_bUnloadingMap = false;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f22650
-{
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStreamMgr && IStandard->base.pIF->pStaticParams->enableStreaming && IStandard->base.pIF->pStreamMgr->GetNumStreamGroups())
-	{
-		TString reportName("stream-groups-");
-		reportName.Append(LevelName);
-		reportName.Append(".csv");
-		const TStdFileHandle* outFile = StdFile::Open(CreateAccess, reportName.GetBufPtr(), false);
-		TString text;
-		text.Set("Bucket,Group,Type,Path,Name,Size (KB)\n");
-		StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
-
-		int numBuckets = IStandard->base.pIF->pStreamMgr->GetNumStreamBuckets();
-		for (int i = 0; i < numBuckets; ++i)
-		{
-			bool bShowSummary = true;
-			float fBucketSize = IStandard->base.pIF->pStreamMgr->GetStreamBucketSizeFromIndex(i);
-			if (fBucketSize > 0.0)
-			{
-				text.Set("\n\nBucket \"%s\"(%.2f MB)\n", IStandard->base.pIF->pStreamMgr->GetStreamBucketNameFromIndex(i), fBucketSize * 1.0 / (1024.0 * 1024.0));
-				StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
-
-				int numGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
-				if (bShowSummary)
-				{
-					bShowSummary = false;
-					for (int j = 0; j < numGroups; ++j)
-					{
-						int bucketIdx = IStandard->base.pIF->pStreamMgr->GetStreamBucketIndexFromGroupIndex(j);
-						if (bucketIdx == i)
-						{
-							text.Set(",Group %d: \"%s\" (%.2f MB)\n", j, IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(j), IStandard->base.pIF->pStreamMgr->GetStreamGroupEstimatedSizeFromIndex(j) * 1.0 / (1024.0 * 1024.0));
-							StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
-						}
-					}
-				}
-
-				for (int j = 0; j < numGroups; ++j)
-				{
-					int bucketIdx = IStandard->base.pIF->pStreamMgr->GetStreamBucketIndexFromGroupIndex(j);
-					if (bucketIdx == i)
-					{
-						text.Set("\n\n,Group %d: \"%s\" (%.2f MB)\n\n", j, IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(j), IStandard->base.pIF->pStreamMgr->GetStreamGroupEstimatedSizeFromIndex(j) * 1.0 / (1024.0 * 1024.0));
-						StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
-
-						int index, count;
-						IStandard->base.pIF->pStreamMgr->GetGroupOffsetAndCount(j, index, count);
-						for (int k = index; k < count; ++k)
-						{
-							TResource_Base* pRes = IStandard->base.pIF->pStreamMgr->GetStreamingResourceByIndex(k);
-							TFileName resFilename;
-							IStandard->base.pIF->pRes->QueryPath(pRes->m_filename.ToCharPtr(), pRes->m_type, resFilename);
-							TString filename(pRes->m_filename.ToCharPtr());
-							filename.Append(IStandard->base.pIF->pRes->QueryResourceTypeExtension(pRes->m_type));
-							filename.ToLower();
-							TString text(",,%d,\"%s\",\"%s\",%d\n", pRes->m_type, resFilename.GetFullPath(APPEND_SEPARATOR), filename.GetBufPtr(), (int)(pRes->m_origSize / 1024.0));
-							StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
-						}
-					}
-				}
-			}
-		}
-		StdFile::Close(outFile);
-	}
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 int AdjustTextureSizeForDownresing(int nSize, TSYTImageHeader& header) // FUNCTION: SHH 0x10f11d20
 {
 	bool bAutoDownRes = IStandard->base.pIF->pDynamicParams->AutoDownResTextures > 0;
@@ -5709,233 +5709,233 @@ bool CreateXBox360CompressedFile(unsigned short, TString& strInFile, TString& st
 	return true;
 }
 
-void TResourceManager::SetLoadComplete() // FUNCTION: SHH 0x10f1cfb0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::GenerateDummyLoadedFile() const // FUNCTION: SHH 0x10f22360
 {
-	m_isPrecaching = false;
-	m_loadComplete = true;
-	if (m_debugOut)
-		StdFile::Close(m_debugOut);
-	m_debugOut = 0;
 
-	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->logXML)
-	{
-		LogMemoryStats();
-		LogStreamGroups(IStandard->base.pIF->pStaticParams->strLevelName);
-		GenerateDummyLoadedFile();
-	}
 
-	if (IStandard->base.pIF->pStaticParams->logLoad)
-	{
-		float totalGameTime = TTimerManager::GetClocksDeltaAndConvertMs(s_clocksStart) * 0.001f;
-		float assetTime = 0.0f;
-		int totalBytes = 0;
-		Log(TString("\n<*** Logging disk transfer load times ***>\n"));
-		Log(TString("\tTp  Extension    Cnt  Second  Disk-Bytes"));
-		Log(TString("\t--  ----------   ---  ------  ----------"));
-		for (int i = 0; i < RESOURCETYPE_COUNT; ++i)
-		{
-			if (m_dLoadCount[i])
-			{
-				assetTime += m_dLoadTime[i];
-				totalBytes += m_dLoadBytes[i];
-				Log(TString("\t%2d  %-10s   %3d  %6.3f  %5d KB (%5d KB / sec)", i, m_pTree->QueryAssetExt(i), m_dLoadCount[i], m_dLoadTime[i], m_dLoadBytes[i] >> 10, (int)((float)(m_dLoadBytes[i] >> 10) / m_dLoadTime[i])));
-			}
-		}
-		Log(TString("\n\tTotal asset load time      : %.3f seconds", assetTime));
-		Log(TString("\tTotal game load time       : %.3f seconds", totalGameTime));
-		Log(TString("\tTotal bytes read from disk : %d KB\n", totalBytes >> 10));
-	}
+
+
+
+
+
+
+
+
+
+
+
+
 }
 
-void TResourceManager::WritePakFiles(const TFileName& mapName) // FUNCTION: SHH 0x10f17670
+void TResourceManager::OnMapUnload(const TString& prevMapName, const TString& newMapName) // FUNCTION: SHH 0x10f22370
 {
-	unsigned int resCount = m_numResources;
-	while (resCount--)
+	s_looseAssetOnlyFiles.Reset();
+	s_bUnloadingMap = true;
+
+	if (m_levelPakHandle)
 	{
-		TResource_Base* pRes = &m_resources[resCount];
-		if (pRes->m_flags & RESOURCEFLAG_GLOBALPAK)
+		StdFile::Close(m_levelPakHandle);
+		m_levelPakHandle = 0;
+	}
+
+	unsigned int nResourcesRemoved = 0;
+	unsigned int nLeakedResources = 0;
+	for (unsigned int i = 0; i < m_numResources; ++i)
+	{
+		TResource_Base& res = m_resources[i];
+		if (res.m_pData && !Mem_DataIsInGlobalHeap(res.m_pData))
 		{
-			if (pRes->m_flags & RESOURCEFLAG_STREAMING)
-				pRes->m_flags &= ~RESOURCEFLAG_GLOBALPAK;
-			else
-				pRes->m_streamGroup = -2;
+			if (!(res.m_flags & RESOURCEFLAG_STREAMING) && m_callbackUnload[res.GetType()])
+				m_callbackUnload[res.GetType()](res.m_pData);
+			res.m_lockCount = 0;
+			res.m_pData = 0;
+			++nLeakedResources;
+		}
+
+		if (res.m_flags & RESOURCEFLAG_GLOBALPAK)
+		{
+			res.m_flags &= ~(RESOURCEFLAG_DISABLED | RESOURCEFLAG_HAS_STREAMING_INSTANCES);
+			if (res.m_pData && m_callbackMapUnload[res.GetType()])
+				m_callbackMapUnload[res.GetType()](res.m_pData);
+		}
+
+		if (s_iLevelResIndexBegin <= i)
+		{
+			unsigned int key = (unsigned int)(res.m_filename.ToUlong() + res.GetType() + (unsigned int)((res.m_streamGroup + 1) << RESOURCE_KEY_GROUP_SHIFT));
+			m_resourceHash.Remove(key);
+			res = TResource_Base();
+			++nResourcesRemoved;
 		}
 	}
 
-	TArray<TResource_Base*> sortedResources;
-	SortResourcesForPakFile(sortedResources);
-
-	TString mode(IStandard->base.pIF->pStaticParams->createPakMode);
-	mode.ToLower();
-	TString globalName("Pak\\");
-	if (mode == "pc")
-		globalName.Append("PC\\");
-	else if (mode == "x360")
-		globalName.Append("X360\\");
-	else if (mode == "ps3")
-		globalName.Append("PS3\\");
-	else
-		Abort(TErrorString("Invalid CreatePack string: %s", mode.GetBufPtr()));
-
-	TString strLevel(globalName);
-	globalName.Append("global");
-	strLevel.Append(mapName.GetFile(REMOVE_EXT));
-	strLevel.ToLower();
-
-	Log("\n\n");
-	if (IStandard->base.pIF->pStaticParams->createGlobalPak)
-	{
-		Log(TString("\n\n=================\n=== Creating pack file %s.\n=================\n\n", globalName.GetBufPtr()));
-		WritePakFile(sortedResources, globalName.GetBufPtr(), PakFileType_Global, -2);
-	}
-	Log(TString("\n\n=================\n=== Creating pack file %s.\n=================\n\n", strLevel.GetBufPtr()));
-	WritePakFile(sortedResources, strLevel.GetBufPtr(), PakFileType_Level, -1);
-
-	int numGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
-	for (int j = 0; j < numGroups; ++j)
-	{
-		Log(TString("\n\n=================\n=== Creating pack file %s_%d.\n=================\n\n", strLevel.GetBufPtr(), j));
-		WritePakFile(sortedResources, strLevel.GetBufPtr(), PakFileType_Streaming, j);
-	}
-	Log(TString("\n\nFinished writing pak files\n\n"));
+	m_numResources = s_iLevelResIndexBegin;
+	s_bUnloadingMap = false;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// FUNCTION: SHH 0x10f28520 ?Remove@?$TArray@PAUTResource_Base@@@@QAE_NH@Z
-
 
 // Compiler-generated in this object:
-// FUNCTION: SHH 0x10f27640 ??_GTResourceManager@@UAEPAXI@Z
-// FUNCTION: SHH 0x10f28a40 ??_G?$TArray@UTMemoryRefinement@TResourceManager@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10f28a80 ??_G?$TArray@W4TWarningCategory@@@@UAEPAXI@Z
 
-bool TResourceManager::RegisterAssetTypeAsRawData(unsigned int type) // FUNCTION: SHH 0x10f1b4f0
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void TResourceManager::LogStreamGroups(TString LevelName) // FUNCTION: SHH 0x10f22650
 {
-	m_assetIsStandardText[type] = false;
-	m_assetIsRawData[type] = true;
-	return RegisterAssetType(type, false, _RawData_Load, 0, _RawData_Unload, 0, 0, 0);
-}
+	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStreamMgr && IStandard->base.pIF->pStaticParams->enableStreaming && IStandard->base.pIF->pStreamMgr->GetNumStreamGroups())
+	{
+		TString reportName("stream-groups-");
+		reportName.Append(LevelName);
+		reportName.Append(".csv");
+		const TStdFileHandle* outFile = StdFile::Open(CreateAccess, reportName.GetBufPtr(), false);
+		TString text;
+		text.Set("Bucket,Group,Type,Path,Name,Size (KB)\n");
+		StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
 
-void TResourceManager::_RawData_Unload(void* pData) // FUNCTION: SHH 0x10f1e390
-{
-	if (pData)
-		Mem_Free(pData);
-}
+		int numBuckets = IStandard->base.pIF->pStreamMgr->GetNumStreamBuckets();
+		for (int i = 0; i < numBuckets; ++i)
+		{
+			bool bShowSummary = true;
+			float fBucketSize = IStandard->base.pIF->pStreamMgr->GetStreamBucketSizeFromIndex(i);
+			if (fBucketSize > 0.0)
+			{
+				text.Set("\n\nBucket \"%s\"(%.2f MB)\n", IStandard->base.pIF->pStreamMgr->GetStreamBucketNameFromIndex(i), fBucketSize * 1.0 / (1024.0 * 1024.0));
+				StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
 
-unsigned int TResourceManager::GetPackedAssetPadBytes() // FUNCTION: SHH 0x10f22be0
-{
-	return PACKED_ASSET_PAD_BYTES;
-}
+				int numGroups = IStandard->base.pIF->pStreamMgr->GetNumStreamGroups();
+				if (bShowSummary)
+				{
+					bShowSummary = false;
+					for (int j = 0; j < numGroups; ++j)
+					{
+						int bucketIdx = IStandard->base.pIF->pStreamMgr->GetStreamBucketIndexFromGroupIndex(j);
+						if (bucketIdx == i)
+						{
+							text.Set(",Group %d: \"%s\" (%.2f MB)\n", j, IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(j), IStandard->base.pIF->pStreamMgr->GetStreamGroupEstimatedSizeFromIndex(j) * 1.0 / (1024.0 * 1024.0));
+							StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
+						}
+					}
+				}
 
-void TResourceManager::CreateCompressionBuffers() // FUNCTION: SHH 0x10f22c80
-{
-	Mem_PushCategory("Streaming Compression Buffers", MEMORYGROUP_FIXED_OVERHEAD);
-	Mem_PopCategory("Streaming Compression Buffers");
-}
+				for (int j = 0; j < numGroups; ++j)
+				{
+					int bucketIdx = IStandard->base.pIF->pStreamMgr->GetStreamBucketIndexFromGroupIndex(j);
+					if (bucketIdx == i)
+					{
+						text.Set("\n\n,Group %d: \"%s\" (%.2f MB)\n\n", j, IStandard->base.pIF->pStreamMgr->GetStreamGroupNameFromIndex(j), IStandard->base.pIF->pStreamMgr->GetStreamGroupEstimatedSizeFromIndex(j) * 1.0 / (1024.0 * 1024.0));
+						StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
 
-void TResourceManager::DestroyCompressionBuffers() // FUNCTION: SHH 0x10f22cb0
-{
-
-}
-
-unsigned int TResourceManager::GetCompressionBufferSize() // FUNCTION: SHH 0x10f22bf0
-{
-	return 0;
-}
-
-unsigned int TResourceManager::GetDecompressionBufferSize() // FUNCTION: SHH 0x10f22c00
-{
-	return 0;
-}
-
-unsigned int TResourceManager::GetTemporaryBufferSize() // FUNCTION: SHH 0x10f22c10
-{
-	return 0;
-}
-
-bool TResourceManager::LockCompressionBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c20
-{
-	return false;
-}
-
-bool TResourceManager::LockDecompressionBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c30
-{
-	return false;
-}
-
-bool TResourceManager::LockTemporaryBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c40
-{
-	return false;
-}
-
-void TResourceManager::ReleaseCompressionBuffer() // FUNCTION: SHH 0x10f22c50
-{
-
-}
-
-void TResourceManager::ReleaseDecompressionBuffer() // FUNCTION: SHH 0x10f22c60
-{
-
-}
-
-void TResourceManager::ReleaseTemporaryBuffer() // FUNCTION: SHH 0x10f22c70
-{
-
-}
-
-bool TResourceManager::RegisterAssetTypeAsStandardText(unsigned int type) // FUNCTION: SHH 0x10f1b4b0
-{
-	m_assetIsStandardText[type] = true;
-	m_assetIsRawData[type] = false;
-	return RegisterAssetType(type, false, _StdText_Load, 0, _StdText_Unload, 0, 0, 0);
+						int index, count;
+						IStandard->base.pIF->pStreamMgr->GetGroupOffsetAndCount(j, index, count);
+						for (int k = index; k < count; ++k)
+						{
+							TResource_Base* pRes = IStandard->base.pIF->pStreamMgr->GetStreamingResourceByIndex(k);
+							TFileName resFilename;
+							IStandard->base.pIF->pRes->QueryPath(pRes->m_filename.ToCharPtr(), pRes->m_type, resFilename);
+							TString filename(pRes->m_filename.ToCharPtr());
+							filename.Append(IStandard->base.pIF->pRes->QueryResourceTypeExtension(pRes->m_type));
+							filename.ToLower();
+							TString text(",,%d,\"%s\",\"%s\",%d\n", pRes->m_type, resFilename.GetFullPath(APPEND_SEPARATOR), filename.GetBufPtr(), (int)(pRes->m_origSize / 1024.0));
+							StdFile::Serialize(outFile, text.Length(), (void*)text.GetBufPtr());
+						}
+					}
+				}
+			}
+		}
+		StdFile::Close(outFile);
+	}
 }
 
 bool TResourceManager::RegisterAssetType(unsigned int type, bool canBeImmediatelyLoaded, void*(*_load)(TArchive&, int, const TFileName&, void*), void (*_init)(void*), void (*_unload)(void*), const char*(*_stat64i32)(void*, int, int, char*), void (*_dep)(TArchiveReadFile&, TArray<TFileDependency>&), void (*_mapUnload)(void*)) // FUNCTION: SHH 0x10f1b980
@@ -5968,20 +5968,27 @@ bool TResourceManager::RegisterAssetType(unsigned int type, bool canBeImmediatel
 	return true;
 }
 
-void TResourceManager::GetResourceFilename(TResource_Base* pResource, TFileName& outFilename) // FUNCTION: SHH 0x10f1dd80
-{
-	outFilename = pResource->m_resourceManagerFilename;
-}
 
-void TResourceManager::Pop_DepartmentWarningCategory() // FUNCTION: SHH 0x10f1dfc0
-{
-	m_dWarningCategory.Pop();
-}
 
-void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION: SHH 0x10f1e3d0
-{
-	MemCpy(s_gameTitleMemoryBudget, pBudget, sizeof(s_gameTitleMemoryBudget));
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x10f28520 ?Remove@?$TArray@PAUTResource_Base@@@@QAE_NH@Z
+// FUNCTION: SHH 0x10f27640 ??_GTResourceManager@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f28a40 ??_G?$TArray@UTMemoryRefinement@TResourceManager@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10f28a80 ??_G?$TArray@W4TWarningCategory@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f270b0 ?SwapEndian@TSYTImageHeader@@QAEXXZ
 // FUNCTION: SHH 0x10f27680 ??1?$THash@PAUTResource_Base@@@@QAE@XZ
 // FUNCTION: SHH 0x10f276d0 ?SetDivisor@?$THash@PAUTResource_Base@@@@QAEXI@Z
@@ -6006,78 +6013,72 @@ void TResourceManager::RegisterGameTitleMemoryBudget(float* pBudget) // FUNCTION
 // FUNCTION: SHH 0x10f28ac0 ??0iterator@?$THash@PAUTResource_Base@@@@QAE@PBU1@@Z
 // FUNCTION: SHH 0x10f28b10 ??Eiterator@?$THash@PAUTResource_Base@@@@QAE?AU01@H@Z
 // FUNCTION: SHH 0x10f28b80 ??Eiterator@?$THash@PAUTResource_Base@@@@QAEAAU01@XZ
+unsigned int TResourceManager::GetPackedAssetPadBytes() // FUNCTION: SHH 0x10f22be0
+{
+	return PACKED_ASSET_PAD_BYTES;
+}
 // FUNCTION: SHH 0x10f28c50 ?FindItem@?$THash@PAUTResource_Base@@@@QBE?AUiterator@1@I@Z
+#include "XMLDataLoader.hpp"
 // FUNCTION: SHH 0x10f28d10 ?AllocNode@?$THash@PAUTResource_Base@@@@IAEPAUTHashNode@1@XZ
 // FUNCTION: SHH 0x10f28d90 ?FreeNode@?$THash@PAUTResource_Base@@@@IAEXPAUTHashNode@1@@Z
 // FUNCTION: SHH 0x10f28e20 ?At@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEAAUTMemoryRefinement@TResourceManager@@H@Z
 // FUNCTION: SHH 0x10f28f10 ?Erase@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXPAUTMemoryRefinement@TResourceManager@@0@Z
 // FUNCTION: SHH 0x10f29020 ?Expand@?$TArray@UTMemoryRefinement@TResourceManager@@@@AAEXH@Z
+unsigned int TResourceManager::GetCompressionBufferSize() // FUNCTION: SHH 0x10f22bf0
+{
+	return 0;
+}
 // FUNCTION: SHH 0x10f290c0 ?At@?$TArray@W4TWarningCategory@@@@QAEAAW4TWarningCategory@@H@Z
+unsigned int TResourceManager::GetDecompressionBufferSize() // FUNCTION: SHH 0x10f22c00
+{
+	return 0;
+}
 // FUNCTION: SHH 0x10f291b0 ?Erase@?$TArray@W4TWarningCategory@@@@QAEXPAW4TWarningCategory@@0@Z
+// Template instances emitted by this object.
 // FUNCTION: SHH 0x10f292b0 ?Expand@?$TArray@W4TWarningCategory@@@@AAEXH@Z
 // FUNCTION: SHH 0x10f29350 ?MoveToNewBuffer@?$TArray@W4TWarningCategory@@@@AAEXXZ
-// FUNCTION: SHH 0x10f29420 ?At@?$TArray@UTResource_Base@@@@QAEAAUTResource_Base@@H@Z
-// FUNCTION: SHH 0x10f29520 ??$XML_DeserializeBinary@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAssetTree@PackageSystem@@ABUTFileName@@@Z
-#include "XMLDataLoader.hpp"
-// FUNCTION: SHH 0x10f297d0 ??$XML_DeserializeText@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAssetTree@PackageSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-
-// FUNCTION: SHH 0x10f298c0 ??$XML_SerializeBinary@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAssetTree@PackageSystem@@ABUTFileName@@@Z
-// FUNCTION: SHH 0x10f299f0 ?Clear@?$THash@PAUTResource_Base@@@@QAEXXZ
-// FUNCTION: SHH 0x10f29a90 ?SetAllocLength@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXH@Z
-// FUNCTION: SHH 0x10f29cd0 ?SetAllocLength@?$TArray@W4TWarningCategory@@@@QAEXH@Z
-// FUNCTION: SHH 0x10f29ef0 ?Allocate@?$TArray@W4TWarningCategory@@@@CAPAW4TWarningCategory@@H@Z
-// FUNCTION: SHH 0x10f29f40 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-
-// FUNCTION: SHH 0x10f2a050 ??$Deserialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@PBUTXMLPropNodeLink@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-
-// FUNCTION: SHH 0x10f2a230 ?Allocate@?$TArray@UTMemoryRefinement@TResourceManager@@@@CAPAUTMemoryRefinement@TResourceManager@@H@Z
-// FUNCTION: SHH 0x10f2a280 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
-
-
-// Template instances emitted by this object.
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-bool ShouldApplyDownRes(TResource_Base& resource) // FUNCTION: SHH 0x10f120a0
+unsigned int TResourceManager::GetTemporaryBufferSize() // FUNCTION: SHH 0x10f22c10
 {
-	if (resource.GetType() == RESOURCETYPE_TEXTURE &&
-		!(resource.m_flags & RESOURCEFLAG_NO_DOWNRES) &&
-		!(resource.m_flags & RESOURCEFLAG_ALREADY_DOWNRESSED))
-		return true;
+	return 0;
+}
+// FUNCTION: SHH 0x10f29420 ?At@?$TArray@UTResource_Base@@@@QAEAAUTResource_Base@@H@Z
+bool TResourceManager::LockCompressionBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c20
+{
 	return false;
 }
-
-
-
-
+// FUNCTION: SHH 0x10f29520 ??$XML_DeserializeBinary@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAssetTree@PackageSystem@@ABUTFileName@@@Z
+bool TResourceManager::LockDecompressionBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c30
+{
+	return false;
+}
+// FUNCTION: SHH 0x10f297d0 ??$XML_DeserializeText@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTAssetTree@PackageSystem@@AAUTTextReader@@PAUTSaxParserInterface@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+bool TResourceManager::LockTemporaryBuffer(unsigned char*& pBuffer, unsigned int& size) // FUNCTION: SHH 0x10f22c40
+{
+	return false;
+}
+// FUNCTION: SHH 0x10f298c0 ??$XML_SerializeBinary@UTAssetTree@PackageSystem@@@TXMLPropertyArchiveHandler@@QAE_NAAUTAssetTree@PackageSystem@@ABUTFileName@@@Z
+void TResourceManager::ReleaseCompressionBuffer() // FUNCTION: SHH 0x10f22c50
+{
+// FUNCTION: SHH 0x10f299f0 ?Clear@?$THash@PAUTResource_Base@@@@QAEXXZ
+}
+// FUNCTION: SHH 0x10f29a90 ?SetAllocLength@?$TArray@UTMemoryRefinement@TResourceManager@@@@QAEXH@Z
+void TResourceManager::ReleaseDecompressionBuffer() // FUNCTION: SHH 0x10f22c60
+{
+// FUNCTION: SHH 0x10f29cd0 ?SetAllocLength@?$TArray@W4TWarningCategory@@@@QAEXH@Z
+}
+// FUNCTION: SHH 0x10f29ef0 ?Allocate@?$TArray@W4TWarningCategory@@@@CAPAW4TWarningCategory@@H@Z
+void TResourceManager::ReleaseTemporaryBuffer() // FUNCTION: SHH 0x10f22c70
+{
+// FUNCTION: SHH 0x10f29f40 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+}
+// FUNCTION: SHH 0x10f2a050 ??$Deserialize@UTAssetTree@PackageSystem@@@TXMLPropertyFormatter@@AAEXPBDAAUTAssetTree@PackageSystem@@PBUTXMLPropNodeLink@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+void TResourceManager::CreateCompressionBuffers() // FUNCTION: SHH 0x10f22c80
+{
+	Mem_PushCategory("Streaming Compression Buffers", MEMORYGROUP_FIXED_OVERHEAD);
+	Mem_PopCategory("Streaming Compression Buffers");
+}
+// FUNCTION: SHH 0x10f2a230 ?Allocate@?$TArray@UTMemoryRefinement@TResourceManager@@@@CAPAUTMemoryRefinement@TResourceManager@@H@Z
+void TResourceManager::DestroyCompressionBuffers() // FUNCTION: SHH 0x10f22cb0
+{
+// FUNCTION: SHH 0x10f2a280 ??$Serialize@UTAssetTree@PackageSystem@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTAssetTree@PackageSystem@@AAUTArchive@@@Z // Open. The asset-tree XML specialization needs its PC serializer instantiation and caller.
+}

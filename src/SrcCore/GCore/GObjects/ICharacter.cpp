@@ -1961,64 +1961,64 @@ void ICharacter::Prop_Serialize() // FUNCTION: SHH 0x10519ee0
 	GetClassScriptDef()->Prop_AddBool("Use HiRes Shadows", m_UseHiResShadows, 0)->SetHelpText("TRUE means the character has much higher res shadows. Only use this for cinematic characters!");
 }
 
+void ICharacter::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1051a710
+{
+	if (pBaseInformation)
+	{
+		bool found = false;
+		for (int i = 0; pBaseInformation->m_dMeshData[i].m_Description; ++i)
+		{
+			if (i == m_MeshIdentifier)
+			{
+				found = true;
+				break;
+			}
+		}
+		if (!found)
+			m_MeshIdentifier = 0;
+		pBaseInformation->CreateMeshSpec(m_meshSpec, "Chars", m_MeshIdentifier, true);
+		if (m_SpeakerTag == "NPC")
+			m_SpeakerTag = pBaseInformation->Get_DialogueTag(m_MeshIdentifier);
+	}
 
+	IEntity::SlayEd_QueryDrawInfo(dList);
 
+	for (int i = dList.Length() - 1; i >= 0; --i)
+	{
+		if (rtti_cast<TInstRenderDataDefault>(dList[i]))
+		{
+			delete dList[i];
+			dList.Remove(i);
+		}
+		else
+		{
+			TInstRenderDataMesh* pMeshData = rtti_cast<TInstRenderDataMesh>(dList[i]);
+			if (pMeshData)
+				pMeshData->pTextureSetSuffix = pBaseInformation->Get_TextureSuffix(m_TextureIndexStart);
+		}
+	}
 
+	if (m_pTriggerWhenHit.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenHit, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
+	if (m_pTriggerWhenDying.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenDying, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
+	if (m_pTriggerWhenDyingFromPlayer.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenDyingFromPlayer, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
+	if (m_pTriggerWhenStunned.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenStunned, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
+	if (m_pTriggerWhenNoHealth.GetPtr())
+		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenNoHealth, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
 
+	if (ai)
+		ai->GetAttributes()->SlayEd_QueryDrawInfo(dList, this);
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
+{
+	IInstance::SlayEd_Tick(fElapsed);
+	m_animPreview.Tick(fElapsed);
+	return 0;
+}
 
 
 
@@ -3769,10 +3769,32 @@ void ICharacter::InformLeavingSequence(const scripting::TSequence* pSequence, in
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+void ICharacter::Event_ScriptFrame(int frame) // FUNCTION: SHH 0x10521960
+{
+	ASSERT(0);
+}
+
 void ICharacter::Event_HearNoise(TEventParams_HearNoise& params) // FUNCTION: SHH 0x105219a0
 {
 }
-
 
 void ICharacter::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x105219b0
 {
@@ -3787,42 +3809,20 @@ void ICharacter::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: 
 	if (!CanDieFromDamage(params.m_pDamage))
 		params.m_bDestroyObject = false;
 }
-void ICharacter::Event_ScriptFrame(int frame) // FUNCTION: SHH 0x10521960
-{
-	ASSERT(0);
-}
-
-
-
-
 
 void ICharacter::Event_DestroyedObject(IObject* pObject) // FUNCTION: SHH 0x10521a60
 {
 }
-
-
-
-
-
-
-
-
-
-
 
 void ICharacter::Event_KilledEnemy(ICharacter* pEnemy) // FUNCTION: SHH 0x10521a70
 {
 	PlayDialogLine("KIL", 0, false, false, 0);
 }
 
-
-
 bool ICharacter::IsThreadPlaying(int thread) // FUNCTION: SHH 0x10521aa0
 {
 	return TGO::Interface_DialogueEngine()->IsThreadPlaying(thread);
 }
-
-
 
 void ICharacter::Event_InitiateDeathFade() // FUNCTION: SHH 0x10521ac0
 {
@@ -3860,9 +3860,6 @@ void ICharacter::Event_InitiateDeathFade() // FUNCTION: SHH 0x10521ac0
 
 }
 
-
-
-
 void ICharacter::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNCTION: SHH 0x10521be0
 {
 	if (m_isDeathInitiated)
@@ -3887,11 +3884,6 @@ void ICharacter::Event_InitiateDeath(TEventParams_InitiateDeath& params) // FUNC
 	}
 }
 
-
-
-
-
-
 void ICharacter::Respawn(TEventParams_Die& params) // FUNCTION: SHH 0x10521d80
 {
 	TMatrix4 newPosition; newPosition = Mtx_GetWorld();
@@ -3911,21 +3903,11 @@ void ICharacter::Respawn(TEventParams_Die& params) // FUNCTION: SHH 0x10521d80
 	Phys_SetDeathCollision(false);
 }
 
-
-
-
-
-
-
-
-
 void ICharacter::KilledByDebugCommand() // FUNCTION: SHH 0x10521ee0
 {
 	if (m_pTriggerWhenDying)
 		SendTrigger(m_pTriggerWhenDying, false);
 }
-
-
 
 void ICharacter::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10521f30
 {
@@ -3949,6 +3931,7 @@ void ICharacter::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10521f30
 	if (TGO::GetPlayer() == this && !TGO::GodMode())
 		DieAsPlayer(params);
 }
+
 void ICharacter::Event_Delete() // FUNCTION: SHH 0x10522020
 {
 
@@ -3972,7 +3955,6 @@ void ICharacter::Event_Delete() // FUNCTION: SHH 0x10522020
 
 	IObject::Event_Delete();
 }
-
 
 void ICharacter::Object_Remove() // FUNCTION: SHH 0x105220b0
 {
@@ -3998,7 +3980,6 @@ void ICharacter::Object_Remove() // FUNCTION: SHH 0x105220b0
 			DumpData();
 	}
 }
-
 
 void ICharacter::DumpData() // FUNCTION: SHH 0x10522280
 {
@@ -4084,16 +4065,6 @@ void ICharacter::DumpData() // FUNCTION: SHH 0x10522280
 	m_profile = 0;
 }
 
-
-
-
-
-
-
-
-
-
-
 void ICharacter::PlayFootstep(const char* footstepType, const char* option, const TIDString& boneName, float volume, float range, const float pitch) // FUNCTION: SHH 0x10522880
 {
 	if (m_pFootstepManager)
@@ -4122,22 +4093,6 @@ void ICharacter::PlayFootstep(const char* footstepType, const char* option, cons
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void ICharacter::PlayLoopingFootstep(const char* loopID, const char* footstepType, const char* option, const TIDString& boneName, float volume, float range) // FUNCTION: SHH 0x10522dc0
 {
 	if (m_pFootstepManager)
@@ -4153,30 +4108,6 @@ void ICharacter::StopLoopingFootstep(const char* loopID) // FUNCTION: SHH 0x1052
 void ICharacter::Event_Footstep(unsigned int nType) // FUNCTION: SHH 0x10522e90
 {
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 bool ICharacter::Event_Timer(const TEventParams_Timer& params) // FUNCTION: SHH 0x10522ea0
 {
@@ -4199,6 +4130,75 @@ bool ICharacter::Event_Timer(const TEventParams_Timer& params) // FUNCTION: SHH 
 
 	return false;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -7229,6 +7229,34 @@ TGMAttachment* ICharacter::Attachment_AddWorld(const TIDString& strName, const T
 }
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+TGMAttachment* ICharacter::Attachment_AddLocal(const TIDString& strName, const TMatrix4& localPosition, short boneIndex) // FUNCTION: SHH 0x1052ed30
+{
+	ASSERTMSG(0, "ICharacter::Attachment_AddLocal is horribly broken.");
+	return 0;
+}
+void ICharacter::FX_Init() // FUNCTION: SHH 0x1052edd0
+{
+}
 ICharacter* ICharacter::GetEnemy(bool bIncludeSearchEnemy) // FUNCTION: SHH 0x1052ede0
 {
 	if (TGO::GetPlayer() == this)
@@ -7246,28 +7274,16 @@ ICharacter* ICharacter::GetEnemy(bool bIncludeSearchEnemy) // FUNCTION: SHH 0x10
 	ICharacter* pEnemy = AI() ? GetAI()->Enemy() : NULL;
 	return pEnemy;
 }
-
-
-
-TGMAttachment* ICharacter::Attachment_AddLocal(const TIDString& strName, const TMatrix4& localPosition, short boneIndex) // FUNCTION: SHH 0x1052ed30
+void ICharacter::SendTriggerEvent(int idx, bool untrigger) // FUNCTION: SHH 0x1052ef00
 {
-	ASSERTMSG(0, "ICharacter::Attachment_AddLocal is horribly broken.");
-	return 0;
+	if (idx >= 5 || idx < 0)
+		return;
+	for (int i = 0; i < m_ddScriptTriggerEventList[idx].Length(); i++)
+		SendTrigger(m_ddScriptTriggerEventList[idx].At(i), untrigger);
 }
-
-void ICharacter::FX_Init() // FUNCTION: SHH 0x1052edd0
-{
-}
-
-
 void ICharacter::GetCharacterAnimationData(const TString& scriptName, TArray<TString>& dName, TResourceManager* pRes) // FUNCTION: SHH 0x1052efa0
 {
 }
-
-
-
-
-
 void ICharacter::GetCharacterSequences(const TString& scriptName, TArray<const char*>& sequenceNames, TArray<const char*>& animationNames) // FUNCTION: SHH 0x1052efb0
 {
 	const scripting::TScriptCharacterSequenceInfo* info = GetScriptCharacterSequenceInfo();
@@ -7301,14 +7317,6 @@ void ICharacter::GetCharacterSequences(const TString& scriptName, TArray<const c
 	}
 	animationNames.Add("None");
 }
-
-
-
-
-
-
-
-
 void ICharacter::GetCharacterNames(TArray<const char*>& names) // FUNCTION: SHH 0x1052f0b0
 {
 	scripting::TScriptCharacterSequenceInfo* seqInfo = GetScriptCharacterSequenceInfo();
@@ -7322,11 +7330,6 @@ void ICharacter::GetCharacterNames(TArray<const char*>& names) // FUNCTION: SHH 
 		}
 	}
 }
-
-
-
-
-
 void ICharacter::GetScriptCharacterHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1052f100
 {
 	m_script->GetHierarchyNames(names);
@@ -7334,20 +7337,15 @@ void ICharacter::GetScriptCharacterHierarchyNames(TArray<const char*>& names) //
 void ICharacter::GetMeshAnimExpressionList(TArray<char const *>& names) // FUNCTION: SHH 0x1052f130
 {
 }
-
 bool ICharacter::GetMeshAnimFrameDescriptions(const TString& animName, TArray<char const *>& names) // FUNCTION: SHH 0x1052f140
 {
 	return false;
 }
-
 bool ICharacter::Mtx_GetCapsuleMatrix(TMatrix4& world) // FUNCTION: SHH 0x1052f150
 {
 	world = Mtx_GetWorld();
 	return false;
 }
-
-
-
 bool ICharacter::BlockVelocityChanges() // FUNCTION: SHH 0x1052f180
 {
 	if (inputId < INPUT_STREAM_COUNT)
@@ -7361,8 +7359,6 @@ bool ICharacter::BlockVelocityChanges() // FUNCTION: SHH 0x1052f180
 
 	return false;
 }
-
-
 void ICharacter::ExecuteScript(const TIDString& ScriptName, float delayTime, void* pData) // FUNCTION: SHH 0x1052f1f0
 {
 	if (ScriptName.IsEmpty())
@@ -7378,7 +7374,6 @@ void ICharacter::ExecuteScript(const TIDString& ScriptName, float delayTime, voi
 		pState->ExecuteScript(ScriptName, pData);
 	}
 }
-
 int ICharacter::FindCapsuleIndex(const TIDString& name) const // FUNCTION: SHH 0x1052f2c0
 {
 	if (name.IsEmpty())
@@ -7413,9 +7408,6 @@ void ICharacter::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCT
 {
 	m_pMesh->RegisterBoneGroup(slot, boneGroupName);
 }
-
-
-
 void ICharacter::UpdateCarryRule(int tween, bool bForceLayer) // FUNCTION: SHH 0x1052f460
 {
 	TMatrix4 tmAttachment;
@@ -7530,12 +7522,10 @@ void ICharacter::UpdateCarryRule(int tween, bool bForceLayer) // FUNCTION: SHH 0
 		}
 	}
 }
-
 localization::TText ICharacter::GetSpeakerName() // FUNCTION: SHH 0x1052fff0
 {
 	return m_pSpeakerName;
 }
-
 TVector ICharacter::GetAimAtPosition() // FUNCTION: SHH 0x10530060
 {
 	TMatrix4 aimMat;
@@ -7545,10 +7535,6 @@ TVector ICharacter::GetAimAtPosition() // FUNCTION: SHH 0x10530060
 
 	return aimMat.rl;
 }
-
-
-
-
 void ICharacter::GetAnimTime(float& time) const // FUNCTION: SHH 0x105300b0
 {
 	pState->GetAnimTime(time);
@@ -7562,10 +7548,6 @@ void ICharacter::GetAnimTime(float& time) const // FUNCTION: SHH 0x105300b0
 		time = (int)time + (m_script->GetTweenElapsed(0) + tickFraction) / m_script->GetTweenLength(0);
 	}
 }
-
-
-
-
 void ICharacter::Cinematic_Play(short idxBoneAnim) // FUNCTION: SHH 0x105301c0
 {
 
@@ -7589,6 +7571,24 @@ void ICharacter::Cinematic_Stop() // FUNCTION: SHH 0x10530250
 		if (WaitingForDeletion())
 			DumpData();
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 void ICharacter::ApplyMomentumDistance(bool horiz, bool vert, float time, float power, float scale) // FUNCTION: SHH 0x105302d0
@@ -8046,13 +8046,13 @@ void ICharacter::Script_Setup() // FUNCTION: SHH 0x10531ac0
 {
 }
 
-void ICharacter::SendTriggerEvent(int idx, bool untrigger) // FUNCTION: SHH 0x1052ef00
-{
-	if (idx >= 5 || idx < 0)
-		return;
-	for (int i = 0; i < m_ddScriptTriggerEventList[idx].Length(); i++)
-		SendTrigger(m_ddScriptTriggerEventList[idx].At(i), untrigger);
-}
+
+
+
+
+
+
+
 
 
 
@@ -8933,64 +8933,64 @@ inline TGCharConditionChecker::~TGCharConditionChecker()
 // FUNCTION: SHH 0x1053b400 ??_GTGCharConditionChecker@@UAEPAXI@Z
 
 
-void ICharacter::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1051a710
-{
-	if (pBaseInformation)
-	{
-		bool found = false;
-		for (int i = 0; pBaseInformation->m_dMeshData[i].m_Description; ++i)
-		{
-			if (i == m_MeshIdentifier)
-			{
-				found = true;
-				break;
-			}
-		}
-		if (!found)
-			m_MeshIdentifier = 0;
-		pBaseInformation->CreateMeshSpec(m_meshSpec, "Chars", m_MeshIdentifier, true);
-		if (m_SpeakerTag == "NPC")
-			m_SpeakerTag = pBaseInformation->Get_DialogueTag(m_MeshIdentifier);
-	}
 
-	IEntity::SlayEd_QueryDrawInfo(dList);
 
-	for (int i = dList.Length() - 1; i >= 0; --i)
-	{
-		if (rtti_cast<TInstRenderDataDefault>(dList[i]))
-		{
-			delete dList[i];
-			dList.Remove(i);
-		}
-		else
-		{
-			TInstRenderDataMesh* pMeshData = rtti_cast<TInstRenderDataMesh>(dList[i]);
-			if (pMeshData)
-				pMeshData->pTextureSetSuffix = pBaseInformation->Get_TextureSuffix(m_TextureIndexStart);
-		}
-	}
 
-	if (m_pTriggerWhenHit.GetPtr())
-		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenHit, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
-	if (m_pTriggerWhenDying.GetPtr())
-		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenDying, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
-	if (m_pTriggerWhenDyingFromPlayer.GetPtr())
-		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenDyingFromPlayer, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
-	if (m_pTriggerWhenStunned.GetPtr())
-		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenStunned, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
-	if (m_pTriggerWhenNoHealth.GetPtr())
-		dList.Add(new TInstRenderDataLink(this, m_pTriggerWhenNoHealth, TRGB(1.0f, 0.5f, 0.5f), true, 1.0f, false));
 
-	if (ai)
-		ai->GetAttributes()->SlayEd_QueryDrawInfo(dList, this);
-}
 
-int ICharacter::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x1051b1e0
-{
-	IInstance::SlayEd_Tick(fElapsed);
-	m_animPreview.Tick(fElapsed);
-	return 0;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10548220 ?At@?$TArray@UTRegisterCapsule@@@@QBEABUTRegisterCapsule@@H@Z
 

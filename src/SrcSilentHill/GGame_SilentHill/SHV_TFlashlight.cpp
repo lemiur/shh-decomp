@@ -20,6 +20,16 @@
 #include "CameraDebugModes.h"
 #undef GetObject
 // include: c:\slayer\pc\slayer\engine\egraphics\scene
+
+
+
+
+
+
+
+
+const char* LIGHT_ATTENUATION_TYPE_STRINGS[4] = { "None", "Linear", "Exponential", 0 };
+
 TFlashlightProperties::TFlashlightProperties() // FUNCTION: SHH 0x10e4b760
 	: m_nType(1), m_nAttenuation(1), m_fAttenuationPower(1.0f), m_bIsShadowCaster(true), m_rgbColor(1.0f, 1.0f, 1.0f),
 	m_fFOV(90.0f), m_fNearDistance(1.0f), m_fFarDistance(1440.0f), m_fProjectionDepthBias(1.0f), m_bUseCustomTexture(false),
@@ -27,8 +37,6 @@ TFlashlightProperties::TFlashlightProperties() // FUNCTION: SHH 0x10e4b760
 	m_bFlashOnce(false), m_fAspectRatio(1.0f), m_bEnabled(true), m_fZoffset(0.0f)
 {
 }
-
-const char* LIGHT_ATTENUATION_TYPE_STRINGS[4] = { "None", "Linear", "Exponential", 0 };
 
 void TFlashlightProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e4b890
 {
@@ -213,6 +221,18 @@ bool TFlashlight::Init() // FUNCTION: SHH 0x10e4c330
 	return true;
 }
 
+void TFlashlight::HandleModelDestruction(TRndModel* pModel) // FUNCTION: SHH 0x10e4c7b0
+{
+	if (m_omniProp.m_pOmniLight)
+		m_omniProp.m_pOmniLight->RemoveFromRenderable(pModel);
+}
+
+void TFlashlight::OnMapUnload() // FUNCTION: SHH 0x10e4c7e0
+{
+	m_omniProp.SynchronizeOmniRenderState(false);
+	m_omniProp.m_bRenderingNow = false;
+}
+
 void TFlashlight::InitInLevel() // FUNCTION: SHH 0x10e4c810
 {
 	if (m_pLight)
@@ -221,26 +241,6 @@ void TFlashlight::InitInLevel() // FUNCTION: SHH 0x10e4c810
 		m_omniProp.m_bRenderingNow = false;
 	}
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -475,6 +475,11 @@ void TFlashlight::UpdateOmniProperties() // FUNCTION: SHH 0x10e4d3c0
 	m_pSpotLight->SetColor(color);
 	s_fOverrideRange = (float)(m_aProjProps.m_fFarDistance / 12.0);
 	m_pSpotLight->SetRange(m_aProjProps.m_fFarDistance);
+}
+
+void TFlashlight::ClearSourceLightEffect() // FUNCTION: SHH 0x10e4d5a0
+{
+	m_dSourceLightEffects.Clear();
 }
 
 void TFlashlight::AddSourceLightEffect(TLightEffectInfo* pLEInfo) // FUNCTION: SHH 0x10e4d5c0
@@ -933,22 +938,17 @@ void TFlashlight::SetInterpTargetMode(bool val) // FUNCTION: SHH 0x10e4f4e0
 	m_interpTime = 0.2f;
 }
 
-void TFlashlight::HandleModelDestruction(TRndModel* pModel) // FUNCTION: SHH 0x10e4c7b0
-{
-	if (m_omniProp.m_pOmniLight)
-		m_omniProp.m_pOmniLight->RemoveFromRenderable(pModel);
-}
 
-void TFlashlight::OnMapUnload() // FUNCTION: SHH 0x10e4c7e0
-{
-	m_omniProp.SynchronizeOmniRenderState(false);
-	m_omniProp.m_bRenderingNow = false;
-}
 
-void TFlashlight::ClearSourceLightEffect() // FUNCTION: SHH 0x10e4d5a0
-{
-	m_dSourceLightEffects.Clear();
-}
+
+
+
+
+
+
+
+
+
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x10e50650 ??1TFlashlightProperties@@QAE@XZ

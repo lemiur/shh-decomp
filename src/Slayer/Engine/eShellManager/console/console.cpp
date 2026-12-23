@@ -866,23 +866,23 @@ bool Vars_Verify() // FUNCTION: SHH 0x10f4ebd0
 	return true;
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariables) const // FUNCTION: SHH 0x10f4ebe0
+{
+	const TVariableNode* lpNode;
+	for (int i = 0; i < m_Variables.TableSize(); ++i)
+	{
+		lpNode = m_Variables[i];
+		while (lpNode)
+		{
+			{
+				TString str(lpNode->m_lpszKey);
+				lpdVariables->Add(str);
+			}
+			lpNode = lpNode->m_lpNext;
+		}
+	}
+	lpdVariables->Sort(AlphaAscendingSortProc);
+}
 
 
 
@@ -2695,10 +2695,10 @@ void TConsole::SetCommandLine(const char* commandLine) // FUNCTION: SHH 0x10f55e
 	m_lpszPos = m_szCmd + iLength;
 }
 
-
-
-
-
+const char* TConsole::GetCommandLine() // FUNCTION: SHH 0x10f55ea0
+{
+	return m_szCmd;
+}
 
 int TConsole::GetCommandLength() // FUNCTION: SHH 0x10f55ec0
 {
@@ -2792,10 +2792,10 @@ void TConsole::RemoveDebugDisplayAndFreeMemoryAndFreeMemory(TConsoleDebugDisplay
 	}
 }
 
-const char* TConsole::GetCommandLine() // FUNCTION: SHH 0x10f55ea0
-{
-	return m_szCmd;
-}
+
+
+
+
 
 // FUNCTION: SHH 0x10f5fb90 (no PDB evidence: ?OnMapUnload@TConsole@@WFE@AEXXZ)
 // FUNCTION: SHH 0x10f5fba0 (no PDB evidence: ?Render@TConsole@@WFE@AEXXZ)
@@ -2821,23 +2821,23 @@ const char* TConsole::GetCommandLine() // FUNCTION: SHH 0x10f55ea0
 // FUNCTION: SHH 0x10f5dc50 ??0TTextWrap@TConsole@@QAE@ABU01@@Z
 // FUNCTION: SHH 0x10f5dd00 ??_E?$TArray@UTDebugString@TConsole@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f5fb80 ??_ETConsole@@WFE@AEPAXI@Z
-void TConsoleBase::VariableFinalImpl::GetSortedList(TArray<TString>* lpdVariables) const // FUNCTION: SHH 0x10f4ebe0
-{
-	const TVariableNode* lpNode;
-	for (int i = 0; i < m_Variables.TableSize(); ++i)
-	{
-		lpNode = m_Variables[i];
-		while (lpNode)
-		{
-			{
-				TString str(lpNode->m_lpszKey);
-				lpdVariables->Add(str);
-			}
-			lpNode = lpNode->m_lpNext;
-		}
-	}
-	lpdVariables->Sort(AlphaAscendingSortProc);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // cvcolor::setstring is defined in consolevariables.h.
 // FUNCTION: SHH 0x10f5a4e0 ?GetClientRect@TConsoleWindow@@UAEXPAUTRectangle@@@Z
 // FUNCTION: SHH 0x10f5a5c0 ?SetOffset@TConsoleWindow@@UAEXHH@Z

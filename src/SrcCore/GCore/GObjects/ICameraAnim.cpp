@@ -572,17 +572,29 @@ void IAnimCamManager::StopAll() // FUNCTION: SHH 0x1048ae80
 		Warning(WARNING_Scripting, "Attempting to stop an animated camera when the active camera does not have an animated camera component.");
 }
 
-
-
-
-
-
 int IAnimCamManager::WhatQuadIsAnimCamInAtTime(int cam, int path, float time) // FUNCTION: SHH 0x1048af70
 {
 	TMatrix4 outMtx;
 	float dummy_fov = 0.0f;
 	GetTimeData(cam, time, outMtx, dummy_fov, path);
 	return VectorToQuadrant(outMtx.GetTranslation());
+}
+
+bool IAnimCamManager::GetTimeData(int cam, float time, TMatrix4& out, float& fov, int path) // FUNCTION: SHH 0x1048afd0
+{
+	if (ValidHandle(cam))
+	{
+		TCineCameraNode nodeData;
+		if (TAnimationAPI::Anim_GetCameraData(m_camAnims[cam].GetHandle(), time, nodeData, path))
+		{
+			TQuat q(nodeData.rotation.x, nodeData.rotation.y, nodeData.rotation.z, nodeData.rotation.w);
+			out = MMatrixFromQuat(q);
+			out.rl = TVector(nodeData.translation);
+			fov = ConvertFOV(nodeData.fov);
+			return true;
+		}
+	}
+	return false;
 }
 
 float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
@@ -609,22 +621,10 @@ float IAnimCamManager::GetDuration(int cam) // FUNCTION: SHH 0x1048b210
 
 
 
-bool IAnimCamManager::GetTimeData(int cam, float time, TMatrix4& out, float& fov, int path) // FUNCTION: SHH 0x1048afd0
-{
-	if (ValidHandle(cam))
-	{
-		TCineCameraNode nodeData;
-		if (TAnimationAPI::Anim_GetCameraData(m_camAnims[cam].GetHandle(), time, nodeData, path))
-		{
-			TQuat q(nodeData.rotation.x, nodeData.rotation.y, nodeData.rotation.z, nodeData.rotation.w);
-			out = MMatrixFromQuat(q);
-			out.rl = TVector(nodeData.translation);
-			fov = ConvertFOV(nodeData.fov);
-			return true;
-		}
-	}
-	return false;
-}
+
+
+
+
 
 bool IAnimCamManager::IsPlaying() // FUNCTION: SHH 0x1048b2c0
 {

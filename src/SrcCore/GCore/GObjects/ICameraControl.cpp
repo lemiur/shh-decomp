@@ -3015,12 +3015,12 @@ bool ICameraControlHelper::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned
     return IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
 }
 
-
-
-
-
-
-
+void ICameraControlHelper::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1049aae0
+{
+	dList.Add(new TInstRenderDataSprite("target", 32.0f));
+	m_helperBound.SlayEd_QueryDrawInfo(dList, 0);
+	IEntity::SlayEd_QueryDrawInfo(dList);
+}
 
 
 
@@ -3418,12 +3418,12 @@ void ICameraControlTriggerBound::Resize(float units) // FUNCTION: SHH 0x1049b300
 
 #include "TInstRenderData.h"
 
-void ICameraControlHelper::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1049aae0
-{
-	dList.Add(new TInstRenderDataSprite("target", 32.0f));
-	m_helperBound.SlayEd_QueryDrawInfo(dList, 0);
-	IEntity::SlayEd_QueryDrawInfo(dList);
-}
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x104a8360 ??$Prop_Controller_Add__@UTCamComPrimaryFocusList@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAUTCamComPrimaryFocusList@@P6APAXXZP6AXPAX@Z0H@Z
 

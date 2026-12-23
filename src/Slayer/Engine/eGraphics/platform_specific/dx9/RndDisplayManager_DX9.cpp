@@ -1747,6 +1747,11 @@ void TRndDeviceManager::AddManagedTexture(TRndTexture* texture) // FUNCTION: SHH
 
 
 
+
+
+
+
+
 void TRndDeviceManager::RemoveManagedTexture(TRndTexture* texture) // FUNCTION: SHH 0x1116d910
 {
 	if (!gDisableTextureCaching)
@@ -1764,11 +1769,6 @@ void TRndDeviceManager::RemoveManagedTexture(TRndTexture* texture) // FUNCTION: 
 		}
 	}
 }
-
-
-
-
-
 
 static void ReleaseCachedResources() // FUNCTION: SHH 0x1116de40 static ReleaseCachedResources
 {
@@ -1792,50 +1792,6 @@ static void ReleaseCachedResources() // FUNCTION: SHH 0x1116de40 static ReleaseC
 	}
 }
 
-void TRndDeviceManager::OnDeactivate() // FUNCTION: SHH 0x1116dd70
-{
-	Trace("eGraphics: Application lost focus...");
-	if (!IsActivated())
-		return;
-	ReleaseCachedResources();
-	s_bActivated = false;
-	Trace("eGraphics: Done deactivating");
-}
-
-void TRndDeviceManager::ScanManagedTexturesForConsistency() // FUNCTION: SHH 0x1116dfb0
-{
-	// Original bug: non-static local resets to 0 on every call.
-	unsigned int lastScanTime = 0;
-	unsigned int currentTime = static_cast<unsigned int>(s_currentTimeMs);
-	if (IsActivated() && currentTime - lastScanTime > 2000)
-	{
-		bool bNeedReset = false;
-		for (unsigned int i = 0; i < gNumCachedTextures; ++i)
-		{
-			if (gCachedTextures[i])
-			{
-				if ((gCachedTextures[i]->m_flags & RND_TEXTUREUSAGE_RENDERTARGET) && !gCachedTextures[i]->m_platformSpecific.m_pDX9ColorSurfaceHandle)
-				{
-					bNeedReset = true;
-				}
-				if ((gCachedTextures[i]->m_flags & RND_TEXTUREUSAGE_DEPTHBUFFER) && !gCachedTextures[i]->m_platformSpecific.m_pDX9DepthSurfaceHandle)
-				{
-					bNeedReset = true;
-				}
-			}
-		}
-		if (bNeedReset)
-		{
-			Log("eGraphics Info: Some render targets could not be reallocated on app activate. Will retry every 2 secs...");
-			Log("Deactivating...");
-			OnDeactivate();
-			Log("Activating...");
-			OnActivate(false);
-			Log("Done!");
-		}
-		lastScanTime = currentTime;
-	}
-}
 
 
 
@@ -1895,4 +1851,49 @@ void TRndDeviceManager::OnActivate(bool bForce) // FUNCTION: SHH 0x1116d980
 	s_resetRenderTargets = bForce;
 	s_renderTargetsWereReset = true;
 	Trace("eGraphics: Done activating");
+}
+
+void TRndDeviceManager::OnDeactivate() // FUNCTION: SHH 0x1116dd70
+{
+	Trace("eGraphics: Application lost focus...");
+	if (!IsActivated())
+		return;
+	ReleaseCachedResources();
+	s_bActivated = false;
+	Trace("eGraphics: Done deactivating");
+}
+
+void TRndDeviceManager::ScanManagedTexturesForConsistency() // FUNCTION: SHH 0x1116dfb0
+{
+	// Original bug: non-static local resets to 0 on every call.
+	unsigned int lastScanTime = 0;
+	unsigned int currentTime = static_cast<unsigned int>(s_currentTimeMs);
+	if (IsActivated() && currentTime - lastScanTime > 2000)
+	{
+		bool bNeedReset = false;
+		for (unsigned int i = 0; i < gNumCachedTextures; ++i)
+		{
+			if (gCachedTextures[i])
+			{
+				if ((gCachedTextures[i]->m_flags & RND_TEXTUREUSAGE_RENDERTARGET) && !gCachedTextures[i]->m_platformSpecific.m_pDX9ColorSurfaceHandle)
+				{
+					bNeedReset = true;
+				}
+				if ((gCachedTextures[i]->m_flags & RND_TEXTUREUSAGE_DEPTHBUFFER) && !gCachedTextures[i]->m_platformSpecific.m_pDX9DepthSurfaceHandle)
+				{
+					bNeedReset = true;
+				}
+			}
+		}
+		if (bNeedReset)
+		{
+			Log("eGraphics Info: Some render targets could not be reallocated on app activate. Will retry every 2 secs...");
+			Log("Deactivating...");
+			OnDeactivate();
+			Log("Activating...");
+			OnActivate(false);
+			Log("Done!");
+		}
+		lastScanTime = currentTime;
+	}
 }

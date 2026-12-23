@@ -381,41 +381,6 @@ TVector IBound::GetRandomPointInBound() // FUNCTION: SHH 0x10e10300
 	return point;
 }
 
-TVector IBound::GetBottom() // FUNCTION: SHH 0x10e11b50
-{
-	return Mtx_GetPosition();
-}
-
-TVector IBound::GetCenter() // FUNCTION: SHH 0x10e11b90
-{
-	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight;
-}
-
-TVector IBound::GetTop() // FUNCTION: SHH 0x10e11be0
-{
-	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHeight;
-}
-
-TVector IBound::GetLeft() // FUNCTION: SHH 0x10e11c30
-{
-	return Mtx_GetPosition() + Mtx_GetWorld().rx * -m_BoundHalfDepth + Mtx_GetWorld().ry * m_BoundHalfHeight;
-}
-
-TVector IBound::GetRight() // FUNCTION: SHH 0x10e11cc0
-{
-	return Mtx_GetPosition() + Mtx_GetWorld().rx * m_BoundHalfDepth + Mtx_GetWorld().ry * m_BoundHalfHeight;
-}
-
-TVector IBound::GetFront() // FUNCTION: SHH 0x10e11d40
-{
-	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight + Mtx_GetWorld().rz * m_BoundHalfWidth;
-}
-
-TVector IBound::GetBack() // FUNCTION: SHH 0x10e11dd0
-{
-	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight + Mtx_GetWorld().rz * -m_BoundHalfWidth;
-}
-
 TInstRenderDataBoundHandler::TInstRenderDataBoundHandler(IBound* pBound) // FUNCTION: SHH 0x10e105f0
 {
 	m_pBound = pBound;
@@ -536,6 +501,41 @@ bool TInstRenderDataBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleDat
 	break;
 	}
 	return true;
+}
+
+TVector IBound::GetBottom() // FUNCTION: SHH 0x10e11b50
+{
+	return Mtx_GetPosition();
+}
+
+TVector IBound::GetCenter() // FUNCTION: SHH 0x10e11b90
+{
+	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight;
+}
+
+TVector IBound::GetTop() // FUNCTION: SHH 0x10e11be0
+{
+	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHeight;
+}
+
+TVector IBound::GetLeft() // FUNCTION: SHH 0x10e11c30
+{
+	return Mtx_GetPosition() + Mtx_GetWorld().rx * -m_BoundHalfDepth + Mtx_GetWorld().ry * m_BoundHalfHeight;
+}
+
+TVector IBound::GetRight() // FUNCTION: SHH 0x10e11cc0
+{
+	return Mtx_GetPosition() + Mtx_GetWorld().rx * m_BoundHalfDepth + Mtx_GetWorld().ry * m_BoundHalfHeight;
+}
+
+TVector IBound::GetFront() // FUNCTION: SHH 0x10e11d40
+{
+	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight + Mtx_GetWorld().rz * m_BoundHalfWidth;
+}
+
+TVector IBound::GetBack() // FUNCTION: SHH 0x10e11dd0
+{
+	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight + Mtx_GetWorld().rz * -m_BoundHalfWidth;
 }
 
 ISpecialTriggerBound::ISpecialTriggerBound() // FUNCTION: SHH 0x10e11e60

@@ -51,6 +51,19 @@ struct TXMLPropertyFormatter;
 
 // FUNCTION: SHH 0x10e48b20 ?SetLength@?$TArray@UTSilentHillRP_Mode@@@@QAEXHABUTSilentHillRP_Mode@@@Z
 
+ISilentHillRichPresence::ISilentHillRichPresence() // FUNCTION: SHH 0x10e442f0
+{
+	m_RichPresenceId = 1;
+	m_LocationId = 0;
+	m_EnemyId = 0;
+	m_bNightmare = false;
+}
+
+ISilentHillRichPresence::~ISilentHillRichPresence() // FUNCTION: SHH 0x10e44340
+{
+	CleanupSingleton();
+}
+
 void ISilentHillRichPresence::PreCache() // FUNCTION: SHH 0x10e443a0
 {
 	TFileName RichPresenceXMLFile("RichPresence.xml", LOWERCASE);
@@ -65,26 +78,13 @@ void ISilentHillRichPresence::PreCache() // FUNCTION: SHH 0x10e443a0
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+bool ISilentHillRichPresence::Init() // FUNCTION: SHH 0x10e44480
+{
+	if (!Parent::Init())
+		return false;
+	LoadIfNeeded();
+	return true;
+}
 
 
 
@@ -109,27 +109,6 @@ INSTANCE_IMPLEMENT(ISilentHillRichPresence, IEntity) // FUNCTION: SHH 0x10e44270
 TSilentHillRichPresenceDatabase ISilentHillRichPresence::m_Database;
 TArray<const char*> ISilentHillRichPresence::m_dRichPresenceList;
 TArray<const char*> ISilentHillRichPresence::m_dLocationList;
-
-ISilentHillRichPresence::ISilentHillRichPresence() // FUNCTION: SHH 0x10e442f0
-{
-	m_RichPresenceId = 1;
-	m_LocationId = 0;
-	m_EnemyId = 0;
-	m_bNightmare = false;
-}
-
-ISilentHillRichPresence::~ISilentHillRichPresence() // FUNCTION: SHH 0x10e44340
-{
-	CleanupSingleton();
-}
-
-bool ISilentHillRichPresence::Init() // FUNCTION: SHH 0x10e44480
-{
-	if (!Parent::Init())
-		return false;
-	LoadIfNeeded();
-	return true;
-}
 
 void ISilentHillRichPresence::Prop_Serialize() // FUNCTION: SHH 0x10e444b0
 {
@@ -287,6 +266,14 @@ void TSilentHillRP_LocationEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 	f.XML_Attr("ID", m_Id);
 }
 
+void TSilentHillRP_LocationEntry::Set(bool bNightmare) // FUNCTION: SHH 0x10e44df0
+{
+	if (bNightmare)
+		Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RichPresence(2, m_Id, true);
+	else
+		Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RichPresence(1, m_Id, false);
+}
+
 TSilentHillRichPresenceDatabase::TSilentHillRichPresenceDatabase() // FUNCTION: SHH 0x10e44e70
 {
 	m_dLocation.Clear();
@@ -357,15 +344,28 @@ void TSilentHillRichPresenceDatabase::SlayEd_GetNameList(TArray<const char*>& dE
 		dEntryNameList.Add(m_dMode[i].GetName());
 }
 
+void TSilentHillRichPresenceDatabase::SlayEd_GetLocationList(TArray<char const *>& dEntryNameList) // FUNCTION: SHH 0x10e45180
+{
+	dEntryNameList.Clear();
+	for (int i = 0; i < m_dLocation.Length(); ++i)
+		dEntryNameList.Add(m_dLocation[i].GetName());
+}
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10e45740 ?GetTypeInfo@ISilentHillRichPresence@@UBE?AUTTypeInfoPrim@@XZ
 // FUNCTION: SHH 0x10e45770 ?IsTypeOf@ISilentHillRichPresence@@UBE_NUTTypeInfoPrim@@@Z
-void TSilentHillRP_LocationEntry::Set(bool bNightmare) // FUNCTION: SHH 0x10e44df0
-{
-	if (bNightmare)
-		Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RichPresence(2, m_Id, true);
-	else
-		Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RichPresence(1, m_Id, false);
-}
+
+
+
+
+
+
+
 
 
 
@@ -470,12 +470,12 @@ void TSilentHillRP_LocationEntry::Set(bool bNightmare) // FUNCTION: SHH 0x10e44d
 
 
 
-void TSilentHillRichPresenceDatabase::SlayEd_GetLocationList(TArray<char const *>& dEntryNameList) // FUNCTION: SHH 0x10e45180
-{
-	dEntryNameList.Clear();
-	for (int i = 0; i < m_dLocation.Length(); ++i)
-		dEntryNameList.Add(m_dLocation[i].GetName());
-}
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10e49110 ?Reset@?$TArray@UTSilentHillRP_LocationEntry@@@@QAEXXZ
 

@@ -172,16 +172,16 @@ void _UI::TUIOptionToggleScript::SwitchToggle(_UI::EOptionsScreenToggleType eTyp
 	UpdateToggle(eType, bValue);
 }
 
-
-
-
-
-
-
-
-
-
-
+_UI::TUIOptionSliderScript::TUIOptionSliderScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dac290
+	: TUISilentHillScript(pMasterScript)
+{
+	for (int i = 0; i < Slider_Count; ++i)
+	{
+		m_dOptionSliderList[i] = 0;
+		m_dSliderLeftArrowList[i] = 0;
+		m_dSliderRightArrowList[i] = 0;
+	}
+}
 
 
 
@@ -285,16 +285,16 @@ bool _UI::TUIOptionSliderScript::Call(TIDString message) // FUNCTION: SHH 0x10da
 	return true;
 }
 
-_UI::TUIOptionSliderScript::TUIOptionSliderScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dac290
-	: TUISilentHillScript(pMasterScript)
-{
-	for (int i = 0; i < Slider_Count; ++i)
-	{
-		m_dOptionSliderList[i] = 0;
-		m_dSliderLeftArrowList[i] = 0;
-		m_dSliderRightArrowList[i] = 0;
-	}
-}
+
+
+
+
+
+
+
+
+
+
 
 _UI::TUIVideoScript::TUIVideoScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dae8e0
 	: TUISilentHillScript(pMasterScript), m_bSettingsChanged(false)

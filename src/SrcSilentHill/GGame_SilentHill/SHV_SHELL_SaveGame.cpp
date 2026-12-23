@@ -14,6 +14,237 @@ namespace
 	const float TIME_UNTIL_CAN_END_ATTRACT = 2.0f;
 }
 // include: c:\slayer\PC\Slayer\StdOs
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "SHV_TSilentHillLoadSaveInterface.h"
+#include "SHV_SHELL_GameScript.h"
+#define QUEUE_POPUP_MESSAGE(textTagName, time, type, startState, scriptOnConfirmed, scriptOnDenied, messageOnConfirmed, messageOnDenied) { TPopupMessageData popupMessage; popupMessage.textTag = TIDStringLiteral(textTagName); popupMessage.activeTime = time; popupMessage.eType = type; popupMessage.eState = startState; popupMessage.triggerScriptOnConfirmed = TIDStringLiteral(scriptOnConfirmed); popupMessage.triggerScriptOnDenied = TIDStringLiteral(scriptOnDenied); popupMessage.triggerScriptMessageOnConfirmed = TIDStringLiteral(messageOnConfirmed); popupMessage.triggerScriptMessageOnDenied = TIDStringLiteral(messageOnDenied); GetSilentHillScriptInterface()->PopupMessage_Queue(popupMessage, false); ResetPopupTimer(); }
+
+#include "CommandManager.h"
+namespace
+{
+	const unsigned char COMMAND_UI_LEFT = 38;
+	const unsigned char COMMAND_UI_RIGHT = 39;
+	const unsigned char COMMAND_UI_UP = 40;
+	const unsigned char COMMAND_UI_DOWN = 41;
+	const unsigned char COMMAND_UI_SELECT = 46;
+	const unsigned char COMMAND_UI_BACK = 49;
+	const unsigned char COMMAND_UI_X = 54;
+	const unsigned char COMMAND_UI_Y = 55;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void GetTextTagNameFromLevelName(TIDString& textTag, const TString& levelName) // FUNCTION: SHH 0x10dc1920
 {
 	if (StrICmp(levelName.GetBufPtr(), "M01_Nightmare") == 0)
@@ -135,84 +366,9 @@ void ConvertDateTimeToString(const Sessions::TSessionDateTime& dateTime, TString
 		dateTimeString = TString("%d/%d/%d  %d:%d %s", dateTime.month, dateTime.day, dateTime.year, hour, dateTime.minute, pszAMPM);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-#include "SHV_TSilentHillLoadSaveInterface.h"
-#include "SHV_SHELL_GameScript.h"
-#define QUEUE_POPUP_MESSAGE(textTagName, time, type, startState, scriptOnConfirmed, scriptOnDenied, messageOnConfirmed, messageOnDenied) { TPopupMessageData popupMessage; popupMessage.textTag = TIDStringLiteral(textTagName); popupMessage.activeTime = time; popupMessage.eType = type; popupMessage.eState = startState; popupMessage.triggerScriptOnConfirmed = TIDStringLiteral(scriptOnConfirmed); popupMessage.triggerScriptOnDenied = TIDStringLiteral(scriptOnDenied); popupMessage.triggerScriptMessageOnConfirmed = TIDStringLiteral(messageOnConfirmed); popupMessage.triggerScriptMessageOnDenied = TIDStringLiteral(messageOnDenied); GetSilentHillScriptInterface()->PopupMessage_Queue(popupMessage, false); ResetPopupTimer(); }
-
-#include "CommandManager.h"
-namespace
+_UI::TCheatCodeChecker::TCheatCodeChecker() // FUNCTION: SHH 0x10dc2ea0
 {
-	const unsigned char COMMAND_UI_LEFT = 38;
-	const unsigned char COMMAND_UI_RIGHT = 39;
-	const unsigned char COMMAND_UI_UP = 40;
-	const unsigned char COMMAND_UI_DOWN = 41;
-	const unsigned char COMMAND_UI_SELECT = 46;
-	const unsigned char COMMAND_UI_BACK = 49;
-	const unsigned char COMMAND_UI_X = 54;
-	const unsigned char COMMAND_UI_Y = 55;
+	m_bFailed = false;
 }
 
 void _UI::TCheatCodeChecker::Update() // FUNCTION: SHH 0x10dc2f00
@@ -261,6 +417,200 @@ void _UI::TCheatCodeChecker::Update() // FUNCTION: SHH 0x10dc2f00
 	}
 }
 
+void _UI::TCheatCodeChecker::Init(int inputStream, const TArray<int> cheatStack) // FUNCTION: SHH 0x10dc30b0
+{
+	m_inputStream = inputStream;
+	m_dCheatStack = cheatStack;
+	m_dOriginalCheatStack = m_dCheatStack;
+}
+
+void _UI::TCheatCodeChecker::Reset() // FUNCTION: SHH 0x10dc3120
+{
+	m_dCheatStack = m_dOriginalCheatStack;
+	m_bFailed = false;
+}
+
+bool _UI::TCheatCodeChecker::IsEntered() // FUNCTION: SHH 0x10dc3150
+{
+	return m_dCheatStack.IsEmpty();
+}
+
+bool _UI::TCheatCodeChecker::IsFailed() // FUNCTION: SHH 0x10dc3170
+{
+	return m_bFailed;
+}
+
+_UI::TUISaveGameScript::TUISaveGameScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dc3190
+	: TUISilentHillScript(pMasterScript), m_bDeviceWasRemoved(false), m_bDeviceWasSelected(false), m_bSelectedNewGame(false)
+{
+}
+
+_UI::TUISaveGameScript::~TUISaveGameScript() // FUNCTION: SHH 0x10dc31d0
+{
+}
+
+void _UI::TUISaveGameScript::Init() // FUNCTION: SHH 0x10dc3200
+{
+	ClearSaveGameState();
+}
+
+bool _UI::TUISaveGameScript::Call(TIDString message) // FUNCTION: SHH 0x10dc3220
+{
+	ParseScriptMessage(message);
+	return true;
+}
+
+void _UI::TUISaveGameScript::Tick(float elapsed) // FUNCTION: SHH 0x10dc3290
+{
+	DecrementPopupTimer(elapsed);
+}
+
+void _UI::TUISaveGameScript::ResetPopupTimer() // FUNCTION: SHH 0x10dc32b0
+{
+	m_popupMessageTimer = POPUP_MESSAGE_DURATION;
+}
+
+void _UI::TUISaveGameScript::DecrementPopupTimer(float elapsed) // FUNCTION: SHH 0x10dc32d0
+{
+	if (m_popupMessageTimer - elapsed > 0.0)
+	{
+		m_popupMessageTimer -= elapsed;
+	}
+}
+
+void _UI::TUISaveGameScript::ClearSaveGameState() // FUNCTION: SHH 0x10dc3320
+{
+	m_eSaveGameState = SaveGameState_None;
+	m_bDeviceWasRemoved = false;
+	m_bDeviceWasSelected = false;
+
+	TUIControllerInputListener::SetTimeUntilNextScane(0.5f);
+}
+
+bool _UI::TUISaveGameScript::IsShellVersion() const // FUNCTION: SHH 0x10dc3360
+{
+	return TManager_SilentHill::GameMode() == GAMEMODE_Shell;
+}
+
+void _UI::TUISaveGameScript::OnUserSignedIn() // FUNCTION: SHH 0x10dc3380
+{
+	if (m_eSaveGameState == SaveGameState_Loading)
+	{
+		ClearSaveGameState();
+		StartLoadGame();
+	}
+}
+
+void _UI::TUISaveGameScript::OnDeviceSelected() // FUNCTION: SHH 0x10dc33b0
+{
+	if (m_eSaveGameState == SaveGameState_Loading)
+	{
+		ClearSaveGameState();
+		m_bDeviceWasSelected = true;
+		StartLoadGame();
+	}
+}
+
+void _UI::TUISaveGameScript::OnDeviceChanged() // FUNCTION: SHH 0x10dc33e0
+{
+	if (m_eSaveGameState == SaveGameState_Saving)
+	{
+		if (!Sessions::TSilentHillLoadSaveInterface::Instance()->IsDeviceConnected(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentDeviceId()))
+			m_bDeviceWasRemoved = true;
+	}
+	else if (m_eSaveGameState == SaveGameState_Loading)
+	{
+		if (!Sessions::TSilentHillLoadSaveInterface::Instance()->IsDeviceConnected(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentDeviceId()))
+			m_bDeviceWasRemoved = true;
+	}
+}
+
+void _UI::TUISaveGameScript::OnGuideDeactivated() // FUNCTION: SHH 0x10dc3470
+{
+	if (m_eSaveGameState == SaveGameState_Loading)
+	{
+		if (!Sessions::TSilentHillLoadSaveInterface::Instance()->IsUserSignedIn(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentUserId()))
+		{
+			if (IsShellVersion())
+			{
+				if (m_bSelectedNewGame)
+				{
+					QUEUE_POPUP_MESSAGE("IDS_SHELL_NOT_SIGNED_IN_START", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+				}
+				else
+				{
+					QUEUE_POPUP_MESSAGE("IDS_SHELL_NOT_SIGNED_IN_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+				}
+			}
+			else
+			{
+				QUEUE_POPUP_MESSAGE("IDS_SHELL_NOT_SIGNED_IN_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+			}
+
+			ClearSaveGameState();
+		}
+		else if (!Sessions::TSilentHillLoadSaveInterface::Instance()->IsDeviceConnected(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentDeviceId()))
+		{
+			if (m_bDeviceWasSelected)
+			{
+				if (IsShellVersion())
+				{
+					if (m_bSelectedNewGame)
+					{
+						QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_NEW_GAME", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+					}
+					else
+					{
+						QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+					}
+				}
+				else
+				{
+					QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+				}
+			}
+			else
+			{
+				if (IsShellVersion())
+				{
+					if (m_bSelectedNewGame)
+					{
+						QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_NEW_GAME", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+					}
+					else
+					{
+						QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+					}
+				}
+				else
+				{
+					QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+				}
+			}
+
+			ClearSaveGameState();
+		}
+	}
+}
+
+void _UI::TUISaveGameScript::OnContinueWithoutSaving() // FUNCTION: SHH 0x10dc46f0
+{
+	if (m_bSelectedNewGame)
+	{
+		GetScriptInterface()->GetManager()->GetScreenList()->ChangeCurrentScreen(TIDStringLiteral("DifficultyScreen"));
+		ClearSaveGameState();
+	}
+	else
+	{
+		ForceExitSaveGameScreen();
+	}
+}
+
+void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
+{
+	ClearSaveGameState();
+	StartLoadGame();
+}
 
 void _UI::TUISaveGameScript::StartLoadGame() // FUNCTION: SHH 0x10dc47d0
 {
@@ -286,263 +636,6 @@ void _UI::TUISaveGameScript::StartLoadGame() // FUNCTION: SHH 0x10dc47d0
 		QUEUE_POPUP_MESSAGE("IDS_SHELL_ACCESSING_SAVE_GAME", -1.0f, PopupType_Automatic, PopupState_Confirmed, "SaveGameScript", "SaveGameScript", "FinishLoadGame", "");
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-_UI::TCheatCodeChecker::TCheatCodeChecker() // FUNCTION: SHH 0x10dc2ea0
-{
-	m_bFailed = false;
-}
-
-
-
-
-
-
-
-
-bool _UI::TUISaveGameScript::IsShellVersion() const // FUNCTION: SHH 0x10dc3360
-{
-	return TManager_SilentHill::GameMode() == GAMEMODE_Shell;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void _UI::TCheatCodeChecker::Init(int inputStream, const TArray<int> cheatStack) // FUNCTION: SHH 0x10dc30b0
-{
-	m_inputStream = inputStream;
-	m_dCheatStack = cheatStack;
-	m_dOriginalCheatStack = m_dCheatStack;
-}
-
-void _UI::TCheatCodeChecker::Reset() // FUNCTION: SHH 0x10dc3120
-{
-	m_dCheatStack = m_dOriginalCheatStack;
-	m_bFailed = false;
-}
-
-bool _UI::TCheatCodeChecker::IsEntered() // FUNCTION: SHH 0x10dc3150
-{
-	return m_dCheatStack.IsEmpty();
-}
-
-bool _UI::TCheatCodeChecker::IsFailed() // FUNCTION: SHH 0x10dc3170
-{
-	return m_bFailed;
-}
-
-
-
-
-
-
-
-_UI::TUISaveGameScript::TUISaveGameScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dc3190
-	: TUISilentHillScript(pMasterScript), m_bDeviceWasRemoved(false), m_bDeviceWasSelected(false), m_bSelectedNewGame(false)
-{
-}
-
-_UI::TUISaveGameScript::~TUISaveGameScript() // FUNCTION: SHH 0x10dc31d0
-{
-}
-
-
-void _UI::TUISaveGameScript::Init() // FUNCTION: SHH 0x10dc3200
-{
-	ClearSaveGameState();
-}
-
-
-bool _UI::TUISaveGameScript::Call(TIDString message) // FUNCTION: SHH 0x10dc3220
-{
-	ParseScriptMessage(message);
-	return true;
-}
-
-void _UI::TUISaveGameScript::Tick(float elapsed) // FUNCTION: SHH 0x10dc3290
-{
-	DecrementPopupTimer(elapsed);
-}
-
-
-
-
-
-
-
-
-
-void _UI::TUISaveGameScript::ResetPopupTimer() // FUNCTION: SHH 0x10dc32b0
-{
-	m_popupMessageTimer = POPUP_MESSAGE_DURATION;
-}
-void _UI::TUISaveGameScript::DecrementPopupTimer(float elapsed) // FUNCTION: SHH 0x10dc32d0
-{
-	if (m_popupMessageTimer - elapsed > 0.0)
-	{
-		m_popupMessageTimer -= elapsed;
-	}
-}
-
-void _UI::TUISaveGameScript::ClearSaveGameState() // FUNCTION: SHH 0x10dc3320
-{
-	m_eSaveGameState = SaveGameState_None;
-	m_bDeviceWasRemoved = false;
-	m_bDeviceWasSelected = false;
-
-	TUIControllerInputListener::SetTimeUntilNextScane(0.5f);
-}
-
-
-
-
-
-
-
-void _UI::TUISaveGameScript::OnUserSignedIn() // FUNCTION: SHH 0x10dc3380
-{
-	if (m_eSaveGameState == SaveGameState_Loading)
-	{
-		ClearSaveGameState();
-		StartLoadGame();
-	}
-}
-
-void _UI::TUISaveGameScript::OnDeviceSelected() // FUNCTION: SHH 0x10dc33b0
-{
-	if (m_eSaveGameState == SaveGameState_Loading)
-	{
-		ClearSaveGameState();
-		m_bDeviceWasSelected = true;
-		StartLoadGame();
-	}
-}
-
-
-void _UI::TUISaveGameScript::OnDeviceChanged() // FUNCTION: SHH 0x10dc33e0
-{
-	if (m_eSaveGameState == SaveGameState_Saving)
-	{
-		if (!Sessions::TSilentHillLoadSaveInterface::Instance()->IsDeviceConnected(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentDeviceId()))
-			m_bDeviceWasRemoved = true;
-	}
-	else if (m_eSaveGameState == SaveGameState_Loading)
-	{
-		if (!Sessions::TSilentHillLoadSaveInterface::Instance()->IsDeviceConnected(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentDeviceId()))
-			m_bDeviceWasRemoved = true;
-	}
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void _UI::TUISaveGameScript::StartSaveGame() // FUNCTION: SHH 0x10dc4c90
 {
 	m_eSaveGameState = SaveGameState_Saving;
@@ -552,68 +645,231 @@ void _UI::TUISaveGameScript::StartSaveGame() // FUNCTION: SHH 0x10dc4c90
 	Sessions::TSilentHillLoadSaveInterface::Instance()->SaveCurrentGame();
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-void _UI::TUISaveGameScript::OnContinueWithoutSaving() // FUNCTION: SHH 0x10dc46f0
+void _UI::TUISaveGameScript::OnLoadGameFailed(int returnCode) // FUNCTION: SHH 0x10dc4ea0
 {
-	if (m_bSelectedNewGame)
+	GetSilentHillScriptInterface()->PopupMessage_AdjustTime(TIDStringLiteral("IDS_SHELL_ACCESSING_SAVE_GAME"), m_popupMessageTimer);
+
+	if (m_bDeviceWasRemoved == true)
 	{
-		GetScriptInterface()->GetManager()->GetScreenList()->ChangeCurrentScreen(TIDStringLiteral("DifficultyScreen"));
+		Sessions::TSilentHillLoadSaveInterface::Instance()->ResetCurrentDeviceId();
+		if (IsShellVersion())
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+		}
+		else
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+		}
+
 		ClearSaveGameState();
+		return;
 	}
-	else
+	else if (m_bDeviceWasSelected && !Sessions::TSilentHillLoadSaveInterface::Instance()->IsDeviceConnected(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentDeviceId()))
 	{
-		ForceExitSaveGameScreen();
+		Sessions::TSilentHillLoadSaveInterface::Instance()->ResetCurrentDeviceId();
+		if (IsShellVersion())
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+		}
+		else
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+		}
+
+		ClearSaveGameState();
+		return;
 	}
+	else if (returnCode == Sessions::SRC_DeviceNotAttached || !Sessions::TSilentHillLoadSaveInterface::Instance()->IsDeviceConnected(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentDeviceId()))
+	{
+		Sessions::TSilentHillLoadSaveInterface::Instance()->ResetCurrentDeviceId();
+		if (IsShellVersion())
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+		}
+		else
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+		}
+
+		ClearSaveGameState();
+		return;
+	}
+	else if (returnCode == Sessions::SRC_ContentNotFound || returnCode == Sessions::SRC_CreateFileFailed)
+	{
+		if (IsShellVersion() && !m_bSelectedNewGame)
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_SAVED_GAMES_FOUND", -1.0f, PopupType_Confirmation, PopupState_Confirmed, "SaveGameScript", "SaveGameScript", "", "");
+		}
+		else
+		{
+			return;
+		}
+	}
+	else if (returnCode == Sessions::SRC_CorruptData)
+	{
+		if (m_bSelectedNewGame)
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD_NEW_GAME", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "ConfirmCorruptLoad");
+			ClearSaveGameState();
+			return;
+		}
+		else if (IsShellVersion())
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD", -1.0f, PopupType_Confirmation, PopupState_Confirmed, "SaveGameScript", "SaveGameScript", "", "");
+		}
+		else
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD_OVERWRITE", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ConfirmCorruptLoadOverwrite", "ContinueWithoutSaving");
+			ClearSaveGameState();
+			return;
+		}
+	}
+	else if (returnCode == Sessions::SRC_DataSizeMismatch)
+	{
+		if (m_bSelectedNewGame)
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD_NEW_GAME", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "ConfirmCorruptLoad");
+			ClearSaveGameState();
+			return;
+		}
+		else if (IsShellVersion())
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD", -1.0f, PopupType_Confirmation, PopupState_Confirmed, "SaveGameScript", "SaveGameScript", "", "");
+		}
+		else
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD_OVERWRITE", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ConfirmCorruptLoadOverwrite", "ContinueWithoutSaving");
+			ClearSaveGameState();
+			return;
+		}
+	}
+	else if (returnCode == Sessions::SRC_UserNotSignedIn)
+	{
+		if (IsShellVersion())
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+		}
+		else
+		{
+			QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
+		}
+
+		ClearSaveGameState();
+		return;
+	}
+
+	ForceExitSaveGameScreen();
 }
 
-void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
-{
-	ClearSaveGameState();
-	StartLoadGame();
-}
+#include "SHV_IPersistentData.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "SHV_ControllerRemap.h"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -761,7 +1017,7 @@ void _UI::TUISaveGameScript::GetMapNameToLaunch(int slotIndex, TString& mapToLau
 	if (slotIndex < dSlotLevelNameList.Length())
 		mapToLaunch = dSlotLevelNameList[slotIndex];
 }
-#include "SHV_IPersistentData.h"
+
 void _UI::TUISaveGameScript::LaunchGame(int slotIndex) // FUNCTION: SHH 0x10dc82a0
 {
 	if (Sessions::TSilentHillLoadSaveInterface::Instance()->GetGameData()->IsSlotEmpty(slotIndex))
@@ -802,7 +1058,7 @@ bool _UI::TUISaveGameScript::CopyCurrentDataToSlot(int slotIndex, bool bVerified
 
 	return true;
 }
-#include "SHV_ControllerRemap.h"
+
 bool _UI::TUISaveGameScript::CopySlotToCurrentData(int slotIndex) // FUNCTION: SHH 0x10dc88b0
 {
 	if (Sessions::TSilentHillLoadSaveInterface::Instance()->GetGameData()->IsSlotEmpty(slotIndex))
@@ -820,43 +1076,37 @@ bool _UI::TUISaveGameScript::CopySlotToCurrentData(int slotIndex) // FUNCTION: S
 	return true;
 }
 
+void _UI::TUISaveGameScript::GetSaveGameScreenItemList(TArray<TUITextScreenItem*>& dSaveGameScreenItemList) // FUNCTION: SHH 0x10dc8940
+{
+	TUIScreenItem* pList = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetScreenItem("SaveSlotList"));
+	if (pList)
+	{
+		TArray<TUIScreenItem*> dChildren;
+		pList->GetChildren(dChildren, false);
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			TUITextScreenItem* pTextItem = rtti_cast<TUITextScreenItem>(dChildren[i]);
+			if (pTextItem)
+				dSaveGameScreenItemList.Add(pTextItem);
+		}
+	}
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUISaveGameScript::GetDateAndTimeScreenItemList(TArray<TUINonLocalizedTextScreenItem*>& dDateAndTimeScreenItemList) // FUNCTION: SHH 0x10dc8a80
+{
+	TUIScreenItem* pList = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetScreenItem("DateAndTimeList"));
+	if (pList)
+	{
+		TArray<TUIScreenItem*> dChildren;
+		pList->GetChildren(dChildren, false);
+		for (int i = 0; i < dChildren.Length(); ++i)
+		{
+			TUINonLocalizedTextScreenItem* pTextItem = rtti_cast<TUINonLocalizedTextScreenItem>(dChildren[i]);
+			if (pTextItem)
+				dDateAndTimeScreenItemList.Add(pTextItem);
+		}
+	}
+}
 
 void _UI::TUISaveGameScript::PopulateSaveGameList() // FUNCTION: SHH 0x10dc8bc0
 {
@@ -889,13 +1139,12 @@ void _UI::TUISaveGameScript::PopulateSaveGameList() // FUNCTION: SHH 0x10dc8bc0
 	}
 }
 
-
-
-
-
-
-
-
+void _UI::TUISaveGameScript::ActivateSaveGameList() // FUNCTION: SHH 0x10dc8ea0
+{
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetController("ActivateSaveSlotList"));
+	if (pController)
+		pController->Trigger(0);
+}
 
 void _UI::TUISaveGameScript::ActivateCorrectInputListener() // FUNCTION: SHH 0x10dc8f60
 {
@@ -917,27 +1166,22 @@ void _UI::TUISaveGameScript::ActivateCorrectInputListener() // FUNCTION: SHH 0x1
 		pController->Trigger(NULL);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void _UI::TUISaveGameScript::ForceExitSaveGameScreen() // FUNCTION: SHH 0x10dc91f0
+{
+	if (GetSilentHillScriptInterface()->IsScreenActive(TIDStringLiteral("SaveGameScreen")))
+	{
+		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetController(TIDStringLiteral("LeaveSaveGameScreen")));
+		if (pController)
+			pController->Trigger(0);
+	}
+	else
+	{
+		if (!IsShellVersion())
+			TGO::ResumeFreezeState();
+		ParseScriptMessage(TIDStringLiteral("LeaveSaveGameScreen"));
+	}
+	ClearSaveGameState();
+}
 
 void _UI::TUISaveGameScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10dc93a0
 {
@@ -1091,78 +1335,69 @@ void _UI::TUISaveGameScript::ParseScriptMessage(TIDString scriptMessage) // FUNC
 	}
 }
 
-
-
-
-
-
-void _UI::TUISaveGameScript::OnGuideDeactivated() // FUNCTION: SHH 0x10dc3470
+_UI::TUIStartScreenScript::TUIStartScreenScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dcac10
+	: TUISilentHillScript(pMasterScript), m_bDisabled(false), m_bAttractActive(false)
 {
-	if (m_eSaveGameState == SaveGameState_Loading)
-	{
-		if (!Sessions::TSilentHillLoadSaveInterface::Instance()->IsUserSignedIn(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentUserId()))
-		{
-			if (IsShellVersion())
-			{
-				if (m_bSelectedNewGame)
-				{
-					QUEUE_POPUP_MESSAGE("IDS_SHELL_NOT_SIGNED_IN_START", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-				}
-				else
-				{
-					QUEUE_POPUP_MESSAGE("IDS_SHELL_NOT_SIGNED_IN_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-				}
-			}
-			else
-			{
-				QUEUE_POPUP_MESSAGE("IDS_SHELL_NOT_SIGNED_IN_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-			}
-
-			ClearSaveGameState();
-		}
-		else if (!Sessions::TSilentHillLoadSaveInterface::Instance()->IsDeviceConnected(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentDeviceId()))
-		{
-			if (m_bDeviceWasSelected)
-			{
-				if (IsShellVersion())
-				{
-					if (m_bSelectedNewGame)
-					{
-						QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_NEW_GAME", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-					}
-					else
-					{
-						QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-					}
-				}
-				else
-				{
-					QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-				}
-			}
-			else
-			{
-				if (IsShellVersion())
-				{
-					if (m_bSelectedNewGame)
-					{
-						QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_NEW_GAME", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-					}
-					else
-					{
-						QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-					}
-				}
-				else
-				{
-					QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-				}
-			}
-
-			ClearSaveGameState();
-		}
-	}
 }
+
+_UI::TUIStartScreenScript::~TUIStartScreenScript() // FUNCTION: SHH 0x10dcac90
+{
+}
+
+void _UI::TUIStartScreenScript::Init() // FUNCTION: SHH 0x10dcad10
+{
+	m_attractCountdown = ATTRACT_MODE_COUNTDOWN;
+
+	TArray<int> dCheatCode;
+	dCheatCode.Add(40);
+	dCheatCode.Add(40);
+	dCheatCode.Add(41);
+	dCheatCode.Add(41);
+	dCheatCode.Add(38);
+	dCheatCode.Add(39);
+	dCheatCode.Add(38);
+	dCheatCode.Add(39);
+
+	for (int i = 0; i < 4; ++i)
+		m_cheatCodeChecker[i].Init(i, dCheatCode);
+}
+
+bool _UI::TUIStartScreenScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10dcae50
+{
+	if (scriptMessage == TIDStringLiteral("ResetSplashScreen"))
+	{
+		m_bDisabled = false;
+		return true;
+	}
+	else if (scriptMessage == TIDStringLiteral("EndAttractMode"))
+	{
+		m_bAttractActive = false;
+		m_attractCountdown = ATTRACT_MODE_COUNTDOWN;
+		return true;
+	}
+	return true;
+}
+
+void _UI::TUIStartScreenScript::StartAttractMode() // FUNCTION: SHH 0x10dcb030
+{
+	m_bAttractActive = true;
+	m_timeUntilCanEndAttract = TIME_UNTIL_CAN_END_ATTRACT;
+
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SplashScreen"))->GetController("StartAttractMode"));
+	if (pController)
+		pController->Trigger(0);
+}
+
+void _UI::TUIStartScreenScript::EndAttractMode() // FUNCTION: SHH 0x10dcb100
+{
+	m_bAttractActive = false;
+	m_attractCountdown = ATTRACT_MODE_COUNTDOWN;
+
+	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SplashScreen"))->GetController("EndAttractMode"));
+	if (pController)
+		pController->Trigger(0);
+}
+
 void _UI::TUIStartScreenScript::Tick(float elapsed) // FUNCTION: SHH 0x10dcb1d0
 {
 	if (!GetSilentHillScriptInterface()->IsScreenActive(TIDStringLiteral("SplashScreen")))
@@ -1258,244 +1493,23 @@ void _UI::TUIStartScreenScript::Tick(float elapsed) // FUNCTION: SHH 0x10dcb1d0
 	}
 }
 
-void _UI::TUISaveGameScript::GetSaveGameScreenItemList(TArray<TUITextScreenItem*>& dSaveGameScreenItemList) // FUNCTION: SHH 0x10dc8940
-{
-	TUIScreenItem* pList = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetScreenItem("SaveSlotList"));
-	if (pList)
-	{
-		TArray<TUIScreenItem*> dChildren;
-		pList->GetChildren(dChildren, false);
-		for (int i = 0; i < dChildren.Length(); ++i)
-		{
-			TUITextScreenItem* pTextItem = rtti_cast<TUITextScreenItem>(dChildren[i]);
-			if (pTextItem)
-				dSaveGameScreenItemList.Add(pTextItem);
-		}
-	}
-}
-
-void _UI::TUISaveGameScript::GetDateAndTimeScreenItemList(TArray<TUINonLocalizedTextScreenItem*>& dDateAndTimeScreenItemList) // FUNCTION: SHH 0x10dc8a80
-{
-	TUIScreenItem* pList = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetScreenItem("DateAndTimeList"));
-	if (pList)
-	{
-		TArray<TUIScreenItem*> dChildren;
-		pList->GetChildren(dChildren, false);
-		for (int i = 0; i < dChildren.Length(); ++i)
-		{
-			TUINonLocalizedTextScreenItem* pTextItem = rtti_cast<TUINonLocalizedTextScreenItem>(dChildren[i]);
-			if (pTextItem)
-				dDateAndTimeScreenItemList.Add(pTextItem);
-		}
-	}
-}
-
-void _UI::TUISaveGameScript::ActivateSaveGameList() // FUNCTION: SHH 0x10dc8ea0
-{
-	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetController("ActivateSaveSlotList"));
-	if (pController)
-		pController->Trigger(0);
-}
-
-void _UI::TUISaveGameScript::ForceExitSaveGameScreen() // FUNCTION: SHH 0x10dc91f0
-{
-	if (GetSilentHillScriptInterface()->IsScreenActive(TIDStringLiteral("SaveGameScreen")))
-	{
-		TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetController(TIDStringLiteral("LeaveSaveGameScreen")));
-		if (pController)
-			pController->Trigger(0);
-	}
-	else
-	{
-		if (!IsShellVersion())
-			TGO::ResumeFreezeState();
-		ParseScriptMessage(TIDStringLiteral("LeaveSaveGameScreen"));
-	}
-	ClearSaveGameState();
-}
-
-_UI::TUIStartScreenScript::TUIStartScreenScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dcac10
-	: TUISilentHillScript(pMasterScript), m_bDisabled(false), m_bAttractActive(false)
-{
-}
-
-_UI::TUIStartScreenScript::~TUIStartScreenScript() // FUNCTION: SHH 0x10dcac90
-{
-}
-
-void _UI::TUIStartScreenScript::Init() // FUNCTION: SHH 0x10dcad10
-{
-	m_attractCountdown = ATTRACT_MODE_COUNTDOWN;
-
-	TArray<int> dCheatCode;
-	dCheatCode.Add(40);
-	dCheatCode.Add(40);
-	dCheatCode.Add(41);
-	dCheatCode.Add(41);
-	dCheatCode.Add(38);
-	dCheatCode.Add(39);
-	dCheatCode.Add(38);
-	dCheatCode.Add(39);
-
-	for (int i = 0; i < 4; ++i)
-		m_cheatCodeChecker[i].Init(i, dCheatCode);
-}
-
-bool _UI::TUIStartScreenScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10dcae50
-{
-	if (scriptMessage == TIDStringLiteral("ResetSplashScreen"))
-	{
-		m_bDisabled = false;
-		return true;
-	}
-	else if (scriptMessage == TIDStringLiteral("EndAttractMode"))
-	{
-		m_bAttractActive = false;
-		m_attractCountdown = ATTRACT_MODE_COUNTDOWN;
-		return true;
-	}
-	return true;
-}
-
-void _UI::TUIStartScreenScript::StartAttractMode() // FUNCTION: SHH 0x10dcb030
-{
-	m_bAttractActive = true;
-	m_timeUntilCanEndAttract = TIME_UNTIL_CAN_END_ATTRACT;
-
-	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SplashScreen"))->GetController("StartAttractMode"));
-	if (pController)
-		pController->Trigger(0);
-}
-
-void _UI::TUIStartScreenScript::EndAttractMode() // FUNCTION: SHH 0x10dcb100
-{
-	m_bAttractActive = false;
-	m_attractCountdown = ATTRACT_MODE_COUNTDOWN;
-
-	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SplashScreen"))->GetController("EndAttractMode"));
-	if (pController)
-		pController->Trigger(0);
-}
-
-void _UI::TUISaveGameScript::OnLoadGameFailed(int returnCode) // FUNCTION: SHH 0x10dc4ea0
-{
-	GetSilentHillScriptInterface()->PopupMessage_AdjustTime(TIDStringLiteral("IDS_SHELL_ACCESSING_SAVE_GAME"), m_popupMessageTimer);
-
-	if (m_bDeviceWasRemoved == true)
-	{
-		Sessions::TSilentHillLoadSaveInterface::Instance()->ResetCurrentDeviceId();
-		if (IsShellVersion())
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-		}
-		else
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-		}
-
-		ClearSaveGameState();
-		return;
-	}
-	else if (m_bDeviceWasSelected && !Sessions::TSilentHillLoadSaveInterface::Instance()->IsDeviceConnected(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentDeviceId()))
-	{
-		Sessions::TSilentHillLoadSaveInterface::Instance()->ResetCurrentDeviceId();
-		if (IsShellVersion())
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-		}
-		else
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_DEVICE_REMOVED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-		}
-
-		ClearSaveGameState();
-		return;
-	}
-	else if (returnCode == Sessions::SRC_DeviceNotAttached || !Sessions::TSilentHillLoadSaveInterface::Instance()->IsDeviceConnected(Sessions::TSilentHillLoadSaveInterface::Instance()->GetCurrentDeviceId()))
-	{
-		Sessions::TSilentHillLoadSaveInterface::Instance()->ResetCurrentDeviceId();
-		if (IsShellVersion())
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-		}
-		else
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-		}
-
-		ClearSaveGameState();
-		return;
-	}
-	else if (returnCode == Sessions::SRC_ContentNotFound || returnCode == Sessions::SRC_CreateFileFailed)
-	{
-		if (IsShellVersion() && !m_bSelectedNewGame)
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_SAVED_GAMES_FOUND", -1.0f, PopupType_Confirmation, PopupState_Confirmed, "SaveGameScript", "SaveGameScript", "", "");
-		}
-		else
-		{
-			return;
-		}
-	}
-	else if (returnCode == Sessions::SRC_CorruptData)
-	{
-		if (m_bSelectedNewGame)
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD_NEW_GAME", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "ConfirmCorruptLoad");
-			ClearSaveGameState();
-			return;
-		}
-		else if (IsShellVersion())
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD", -1.0f, PopupType_Confirmation, PopupState_Confirmed, "SaveGameScript", "SaveGameScript", "", "");
-		}
-		else
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD_OVERWRITE", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ConfirmCorruptLoadOverwrite", "ContinueWithoutSaving");
-			ClearSaveGameState();
-			return;
-		}
-	}
-	else if (returnCode == Sessions::SRC_DataSizeMismatch)
-	{
-		if (m_bSelectedNewGame)
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD_NEW_GAME", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "ConfirmCorruptLoad");
-			ClearSaveGameState();
-			return;
-		}
-		else if (IsShellVersion())
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD", -1.0f, PopupType_Confirmation, PopupState_Confirmed, "SaveGameScript", "SaveGameScript", "", "");
-		}
-		else
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_CORRUPT_LOAD_OVERWRITE", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ConfirmCorruptLoadOverwrite", "ContinueWithoutSaving");
-			ClearSaveGameState();
-			return;
-		}
-	}
-	else if (returnCode == Sessions::SRC_UserNotSignedIn)
-	{
-		if (IsShellVersion())
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_LOADING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-		}
-		else
-		{
-			QUEUE_POPUP_MESSAGE("IDS_SHELL_NO_DEVICE_SELECTED_SAVING", -1.0f, PopupType_Decision, PopupState_Denied, "SaveGameScript", "SaveGameScript", "ContinueWithoutSaving", "TryToSaveAgain");
-		}
-
-		ClearSaveGameState();
-		return;
-	}
-
-	ForceExitSaveGameScreen();
-}
-
 #include "StdDynArray.hpp"
 
 namespace _UI { struct TUINonLocalizedTextScreenItem; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10dce250 ??1?$TArray@PAUTUINonLocalizedTextScreenItem@_UI@@@@UAE@XZ
 // FUNCTION: SHH 0x10dce340 ?OnHeapSwitch@?$TArray@PAUTUINonLocalizedTextScreenItem@_UI@@@@UAEXXZ
@@ -1507,22 +1521,9 @@ namespace _UI { struct TUINonLocalizedTextScreenItem; }
 // FUNCTION: SHH 0x10dce820 ?SetAllocLength@?$TArray@PAUTUINonLocalizedTextScreenItem@_UI@@@@QAEXH@Z
 // FUNCTION: SHH 0x10dce9d0 ?Allocate@?$TArray@PAUTUINonLocalizedTextScreenItem@_UI@@@@CAPAPAUTUINonLocalizedTextScreenItem@_UI@@H@Z
 // FUNCTION: SHH 0x10dcea20 ?Erase@?$TArray@PAUTUINonLocalizedTextScreenItem@_UI@@@@QAEXPAPAUTUINonLocalizedTextScreenItem@_UI@@0@Z
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x10dce5a0 ??_G?$TArray@PAUTUINonLocalizedTextScreenItem@_UI@@@@UAEPAXI@Z
-
 // FUNCTION: SHH 0x10dce030 ??_GTUISaveGameScript@_UI@@UAEPAXI@Z
 // FUNCTION: SHH 0x10dce1b0 ??_GTUIStartScreenScript@_UI@@UAEPAXI@Z
-// FUNCTION: SHH 0x10dce1f0 ??1TCheatCodeChecker@_UI@@QAE@XZ
-
 // GLOBAL: SHH 0x11deb89f
 bool _UI::TUIStartScreenScript::m_bYoungAlexUnlocked = false;
+// FUNCTION: SHH 0x10dce1f0 ??1TCheatCodeChecker@_UI@@QAE@XZ

@@ -128,10 +128,10 @@ StdAudio::SA_ERROR StdAudio::StdAudioTimeline::Detach() // FUNCTION: SHH 0x10c62
 	return StdAudioGroup::Detach();
 }
 
-
-
-
-
+StdAudio::SA_ERROR StdAudio::StdAudioTimeline::DeleteDependents() // FUNCTION: SHH 0x10c62ba0
+{
+	return StdAudioGroup::DeleteDependents();
+}
 
 StdAudio::SA_ERROR StdAudio::StdAudioTimeline::EnqueueEvent(StdAudio::StdAudioEvent& theEvent) // FUNCTION: SHH 0x10c62bc0
 {
@@ -494,10 +494,10 @@ void StdAudio::StdAudioTimeline::GetPlayingCues(StdAudio::StdAudioArray<StdAudio
 
 }
 
-StdAudio::SA_ERROR StdAudio::StdAudioTimeline::DeleteDependents() // FUNCTION: SHH 0x10c62ba0
-{
-	return StdAudioGroup::DeleteDependents();
-}
+
+
+
+
 
 
 // Compiler-generated in this object:

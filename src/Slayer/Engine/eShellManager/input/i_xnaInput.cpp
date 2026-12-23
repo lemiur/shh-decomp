@@ -4,17 +4,6 @@
 #include <math.h>
 #include "../../../Standard/StdMathTrig.h"
 
-
-
-
-
-
-
-
-
-
-
-
 TInputDevice_Xbox::TInputDevice_Xbox(INPUT_DEVICE device, unsigned char bDevID, TIF_Input_Implement* lpInput) : TInputDevice(device, bDevID, lpInput) // FUNCTION: SHH 0x10f46560
 {
 }
@@ -23,7 +12,6 @@ TInputDevice_Xbox::~TInputDevice_Xbox() // FUNCTION: SHH 0x10f46590
 {
 	m_hDevice = 0;
 }
-
 
 TInputDeviceXboxController::TInputDeviceXboxController(unsigned char bDevID, unsigned long dwPort, TIF_Input_Implement* lpInput) : TInputDevice_Xbox(INPUT_DEVICE_CONTROLLER, bDevID, lpInput), m_dwSubType(0) // FUNCTION: SHH 0x10f465c0
 {
@@ -36,6 +24,7 @@ TInputDeviceXboxController::TInputDeviceXboxController(unsigned char bDevID, uns
 	TObjectState state;
 	m_dStates.SetLength(CONTROLLER_AXES + CONTROLLER_BUTTONS, state);
 }
+
 void TInputDeviceXboxController::Set(unsigned char bDevID, unsigned long dwPort, TIF_Input_Implement* lpInput) // FUNCTION: SHH 0x10f46690
 {
 	m_device = INPUT_DEVICE_CONTROLLER;
@@ -45,7 +34,6 @@ void TInputDeviceXboxController::Set(unsigned char bDevID, unsigned long dwPort,
 	ClearEvents();
 	MemSet(m_rgEvents, 0, sizeof(m_rgEvents));
 }
-
 
 void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // FUNCTION: SHH 0x10f466f0
 {
@@ -69,11 +57,23 @@ void TInputDeviceXboxController::UpdateState(TInputFrame* lpFrame) // FUNCTION: 
 	}
 }
 
+TObjectState* TInputDeviceXboxController::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier) // FUNCTION: SHH 0x10f46b90
+{
+	if (object >= INPUT_OBJECT_COUNT)
+		return 0;
+	if (object == INPUT_OBJECT_AXIS)
+	{
+		if (ulIdentifier >= CONTROLLER_AXES)
+			return 0;
+		return &m_dStates.At(ulIdentifier);
+	}
 
-
-
-
-
+	if (ulIdentifier >= CONTROLLER_BUTTONS)
+		return 0;
+	if (!m_dStates.Length())
+		return 0;
+	return &m_dStates.At(ulIdentifier + CONTROLLER_AXES);
+}
 
 
 
@@ -177,7 +177,6 @@ inline void TInputDeviceConvertThumbstickValue(short sThumbstickValueX, short sT
 	thumbstickValueXOut = ClampThumbstickAxis(thumbstickValueXOut);
 	thumbstickValueYOut = ClampThumbstickAxis(thumbstickValueYOut);
 }
-
 
 bool TInputDeviceXboxController::Poll() // FUNCTION: SHH 0x10f46c60
 {
@@ -338,6 +337,7 @@ void TXNAControllerManager::PreAllocateDevices(TArray<TInputDevice *>& devices) 
 
 
 
+
 void TXNAControllerManager::HandleDeviceChanges(TArray<TInputDevice*>& devices, TIF_Input* lpInput, void (*pCallback)(INPUT_DEVICE, unsigned char, bool)) // FUNCTION: SHH 0x10f47350
 {
 	m_ulControllerRemovals = 0;
@@ -409,23 +409,23 @@ void TXNAControllerManager::HandleDeviceChanges(TArray<TInputDevice*>& devices, 
 // FUNCTION: SHH 0x10f47c80 ??_GTInputDeviceXboxController@@UAEPAXI@Z
 // FUNCTION: SHH 0x10f481f0 ??_ETXNAControllerManager@@UAEPAXI@Z
 
-TObjectState* TInputDeviceXboxController::GetObjectState(INPUT_OBJECT object, unsigned int ulIdentifier) // FUNCTION: SHH 0x10f46b90
-{
-	if (object >= INPUT_OBJECT_COUNT)
-		return 0;
-	if (object == INPUT_OBJECT_AXIS)
-	{
-		if (ulIdentifier >= CONTROLLER_AXES)
-			return 0;
-		return &m_dStates.At(ulIdentifier);
-	}
 
-	if (ulIdentifier >= CONTROLLER_BUTTONS)
-		return 0;
-	if (!m_dStates.Length())
-		return 0;
-	return &m_dStates.At(ulIdentifier + CONTROLLER_AXES);
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 // FUNCTION: SHH 0x10f48230 ?SetLength@?$TArray@UTObjectState@@@@QAEXHABUTObjectState@@@Z
 // FUNCTION: SHH 0x10f48340 ?SetLength@?$TArray@PAUTInputDevice@@@@QAEXHABQAUTInputDevice@@@Z
 // FUNCTION: SHH 0x10f48440 ?At@?$TArray@UTObjectState@@@@QAEAAUTObjectState@@H@Z

@@ -1315,13 +1315,13 @@ void TRndMoviePlayer::Shutdown() // FUNCTION: SHH 0x11178520
 }
 
 
-void TRndMoviePlayer::OnMapLoad() // FUNCTION: SHH 0x111788e0
-{
-}
-void TRndMoviePlayer::OnMapUnload() // FUNCTION: SHH 0x111788f0
-{
-	DeleteDeferredTextures();
-}
+
+
+
+
+
+
+
 
 
 
@@ -1336,7 +1336,16 @@ void TRndMoviePlayer::BinkDummyOpen() // FUNCTION: SHH 0x111787d0
 	ASSERTMSG(binkHandle != NULL, "Bink was unable to load movie! Make sure the movie you're trying to load exists on disk!");
 	BinkClose(binkHandle);
 }
-
+void TRndMoviePlayer::FreeGlobals() // FUNCTION: SHH 0x111788d0
+{
+}
+void TRndMoviePlayer::OnMapLoad() // FUNCTION: SHH 0x111788e0
+{
+}
+void TRndMoviePlayer::OnMapUnload() // FUNCTION: SHH 0x111788f0
+{
+	DeleteDeferredTextures();
+}
 void TRndMoviePlayer::DeleteDeferredTextures() // FUNCTION: SHH 0x11178900
 {
 	for (TSList<TRndTexture*>::iterator it = m_pTexturesToBeDeletedList->begin(); it != m_pTexturesToBeDeletedList->end(); ++it)
@@ -1347,7 +1356,6 @@ void TRndMoviePlayer::DeleteDeferredTextures() // FUNCTION: SHH 0x11178900
 	}
 	m_pTexturesToBeDeletedList->Clear();
 }
-
 void TRndMoviePlayer::SetFilenameToOpen(const char* pFilename) // FUNCTION: SHH 0x111789a0
 {
 	m_bOpenFromMemory = false;
@@ -1363,22 +1371,16 @@ void TRndMoviePlayer::SetFilenameToOpen(const char* pFilename) // FUNCTION: SHH 
 
 
 }
-
 void TRndMoviePlayer::SetMemoryFileToOpen(const void* pMemoryFile) // FUNCTION: SHH 0x11178a20
 {
 	m_bOpenFromMemory = true;
 	m_pMemoryFile = pMemoryFile;
 
 }
-
-
 void TRndMoviePlayer::Open() // FUNCTION: SHH 0x11178a40
 {
 	m_playerCommand |= RND_MOVIEPLAYER_COMMAND_OPEN;
 }
-
-
-
 void TRndMoviePlayer::OpenPreview() // FUNCTION: SHH 0x11178a60
 {
 	if (m_bOpenFromMemory)
@@ -1394,27 +1396,25 @@ void TRndMoviePlayer::OpenPreview() // FUNCTION: SHH 0x11178a60
 			m_movieNumFrames, m_movieFramerate, false);
 	}
 }
-
 void TRndMoviePlayer::Close() // FUNCTION: SHH 0x11178b30
 {
 	m_playerCommand |= RND_MOVIEPLAYER_COMMAND_CLOSE;
 }
-
-
-
 void TRndMoviePlayer::Play() // FUNCTION: SHH 0x11178b50
 {
 	m_playerCommand &= ~RND_MOVIEPLAYER_COMMAND_PAUSE;
 	m_playerCommand |= RND_MOVIEPLAYER_COMMAND_PLAY;
 }
-
-
-
 void TRndMoviePlayer::Pause() // FUNCTION: SHH 0x11178b80
 {
 	m_playerCommand &= ~RND_MOVIEPLAYER_COMMAND_PLAY;
 	m_playerCommand |= RND_MOVIEPLAYER_COMMAND_PAUSE;
 }
+
+
+
+
+
 
 
 
@@ -1554,9 +1554,9 @@ TRndTexture* TRndMoviePlayer::GetCurrentFrame() // FUNCTION: SHH 0x11178e60
 
 
 
-void TRndMoviePlayer::FreeGlobals() // FUNCTION: SHH 0x111788d0
-{
-}
+
+
+
 
 
 // Compiler-generated in this object:

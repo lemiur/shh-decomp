@@ -6,9 +6,9 @@
 #include "StdMathQuat.h"
 #include "Material/RndMaterial.h"
 #include "../material/RndTexture.h"
-
-
-
+TFXMeshInstance::TFXMeshInstance() // FUNCTION: SHH 0x10ffc9b0
+{
+}
 
 
 
@@ -16,9 +16,9 @@
 
 
 // TFXMeshInstance::TFXMeshInstance
-TFXMeshInstance::TFXMeshInstance() // FUNCTION: SHH 0x10ffc9b0
-{
-}
+
+
+
 // TFXMeshInstance::~TFXMeshInstance
 TFXMeshInstance::~TFXMeshInstance() // FUNCTION: SHH 0x10ffca00
 {
@@ -30,6 +30,17 @@ TFXMeshInstance::~TFXMeshInstance() // FUNCTION: SHH 0x10ffca00
 
 }
 // TFXMeshInstance::Init
+void TFXMeshInstance::FreeData() // FUNCTION: SHH 0x10ffca60
+{
+	Cleanup();
+	if (m_pModel.IsPtrValid())
+	{
+		if (m_pModel.GetResourceBase()->m_flags & 0x8000)
+			m_pModel.Free(false);
+	}
+	m_pModelTemplate = TResource<TRndModel>::Null;
+}
+// TFXMeshInstance::SetTemplate
 bool TFXMeshInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffcaf0
 {
 	m_fAge = 0.0f;
@@ -40,7 +51,42 @@ bool TFXMeshInstance::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0
 	return SetTemplate(pTemplate);
 }
 
-// TFXMeshInstance::SetTemplate
+
+
+
+
+
+
+// TFXMeshInstance::Reset
+
+
+
+
+
+
+// TFXMeshInstance::SetRenderOptions
+
+
+
+// TFXMeshInstance::Finish
+
+
+
+
+
+
+
+// TFXMeshInstance::IsFinished
+bool TFXMeshInstance::IsFinished() const // FUNCTION: SHH 0x10ffcd30
+{ return TFXInstance::IsFinished(); }
+
+
+// TFXMeshInstance::ChangeState
+void TFXMeshInstance::ChangeState(unsigned char aState, float fTimeToChange) // FUNCTION: SHH 0x10ffcd50
+{ TFXInstance::ChangeState(aState, fTimeToChange); }
+
+
+// TFXMeshInstance::IsActive
 bool TFXMeshInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x10ffcbe0
 {
 	if (!TFXInstance::SetTemplate(pTemplate))
@@ -55,38 +101,20 @@ bool TFXMeshInstance::SetTemplate(TResource<TFXTemplate>& pTemplate) // FUNCTION
 	m_pModelTemplate = pMeshTemplate->m_pModelTemplate;
 	return true;
 }
-
-
-// TFXMeshInstance::Reset
 void TFXMeshInstance::Reset(const TMatrix4& ptmParent) // FUNCTION: SHH 0x10ffccd0
 {
 	TFXInstance::Reset(ptmParent);
 
 	m_fAge = 0.0f;
 }
-// TFXMeshInstance::SetRenderOptions
 void TFXMeshInstance::SetRenderOptions(unsigned int flgOptions) // FUNCTION: SHH 0x10ffcd00
 {
 }
-// TFXMeshInstance::Finish
 void TFXMeshInstance::Finish(float fTimeToFinish) // FUNCTION: SHH 0x10ffcd10
 {
 	FreeData();
 
 }
-
-
-// TFXMeshInstance::IsFinished
-bool TFXMeshInstance::IsFinished() const // FUNCTION: SHH 0x10ffcd30
-{ return TFXInstance::IsFinished(); }
-
-
-// TFXMeshInstance::ChangeState
-void TFXMeshInstance::ChangeState(unsigned char aState, float fTimeToChange) // FUNCTION: SHH 0x10ffcd50
-{ TFXInstance::ChangeState(aState, fTimeToChange); }
-
-
-// TFXMeshInstance::IsActive
 bool TFXMeshInstance::IsActive() const // FUNCTION: SHH 0x10ffcd70
 {
 	return GetState() == FXACTIVE || m_aNextState == FXACTIVATE;
@@ -193,8 +221,6 @@ int TFXMeshInstance::Tick(float fTimeElapsed, const TMatrix4& ptmParent) // FUNC
 
 	return 0;
 }
-
-
 int TFXMeshInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, float fFade) // FUNCTION: SHH 0x10ffd6b0
 {
 	TResource<TFXMeshTemplate> pTemplate = m_pTemplate.m_pResBase;
@@ -224,38 +250,12 @@ int TFXMeshInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, 
 	}
 	return 1;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+TString TFXMeshInstance::toString() const // FUNCTION: SHH 0x10ffda90
+{
+	TString str("Instance = TFXMeshInstance (0x%x)\n");
+	str = str + TFXInstance::toString();
+	return str;
+}
 
 
 
@@ -264,12 +264,12 @@ int TFXMeshInstance::Render(const TMatrix4& tmCamera, const TMatrix4& tmObject, 
 
 
 // TFXMeshInstance::toString
-TString TFXMeshInstance::toString() const // FUNCTION: SHH 0x10ffda90
-{
-	TString str("Instance = TFXMeshInstance (0x%x)\n");
-	str = str + TFXInstance::toString();
-	return str;
-}
+
+
+
+
+
+
 // TFXMeshInstance::GetNormalizedAge
 float TFXMeshInstance::GetNormalizedAge() // FUNCTION: SHH 0x10ffdb60 // The typed resource conversion produces a different frame.
 {
@@ -285,16 +285,16 @@ float TFXMeshInstance::GetNormalizedAge() // FUNCTION: SHH 0x10ffdb60 // The typ
 
 
 // TFXMeshInstance::FreeData
-void TFXMeshInstance::FreeData() // FUNCTION: SHH 0x10ffca60
-{
-	Cleanup();
-	if (m_pModel.IsPtrValid())
-	{
-		if (m_pModel.GetResourceBase()->m_flags & 0x8000)
-			m_pModel.Free(false);
-	}
-	m_pModelTemplate = TResource<TRndModel>::Null;
-}
+
+
+
+
+
+
+
+
+
+
 
 
 // Compiler-generated in this object:

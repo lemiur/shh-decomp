@@ -40,7 +40,6 @@ StdAudio::StdAudioReverbFree::StdAudioReverbFree() // FUNCTION: SHH 0x10c57940
 
 
 }
-
 StdAudio::StdAudioReverbFree::~StdAudioReverbFree() // FUNCTION: SHH 0x10c57ac0
 {
 	if (pReverbEngine)
@@ -53,7 +52,6 @@ StdAudio::StdAudioReverbFree::~StdAudioReverbFree() // FUNCTION: SHH 0x10c57ac0
 
 
 }
-
 StdAudio::SA_ERROR StdAudio::StdAudioReverbFree::Attach() // FUNCTION: SHH 0x10c57ba0
 {
 	m_ppfInput = CacheInputPatch<StdAudioPatchFloat>("Input");
@@ -69,7 +67,6 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbFree::Attach() // FUNCTION: SHH 0x10c
 
 
 }
-
 StdAudio::SA_ERROR StdAudio::StdAudioReverbFree::Detach() // FUNCTION: SHH 0x10c57cf0
 {
 	m_ppfInput = 0;
@@ -116,12 +113,10 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbFree::PollControlPatches() // FUNCTIO
 
 
 }
-
 unsigned int StdAudio::StdAudioReverbFree::CalculateRequestedInputSamples(unsigned int nActualOutputSamples) // FUNCTION: SHH 0x10c57ed0
 {
 	return nActualOutputSamples;
 }
-
 unsigned int StdAudio::StdAudioReverbFree::CalculateRequestedOutputSamples(const double& timeToWork) // FUNCTION: SHH 0x10c57ee0
 {
 	if (!m_bIsBusProcess)
@@ -129,8 +124,113 @@ unsigned int StdAudio::StdAudioReverbFree::CalculateRequestedOutputSamples(const
 	return DetermineFramesToProcess(timeToWork) * m_MinorType.m_NumChannels * 5 / 8;
 
 }
+void StdAudio::StdAudioReverbFree::RenderMono(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c57f40
+{
+	pReverbEngine->processmixmono(pfInput, pfOutput, nActualInputSamples, 1);
+	pfInput += nActualInputSamples;
+	pfOutput += nActualInputSamples;
+	nActualOutputSamples -= nActualInputSamples;
+	nActualInputSamples = 0;
+}
+void StdAudio::StdAudioReverbFree::RenderStereo(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c57fb0
+{
+	unsigned int nInputSamples = nActualInputSamples;
+	float* pfTempInput = pfInput;
+	float* pfTempOutput = pfOutput;
+	while (nInputSamples--)
+	{
+		*pfTempOutput += *pfTempInput;
+		++pfTempInput;
+		++pfTempOutput;
+	}
+	pReverbEngine->processmix(pfInput, pfInput + 1, pfOutput, pfOutput + 1, nActualInputSamples / 2, 2);
+	pfInput += nActualInputSamples;
+	pfOutput += nActualInputSamples;
+	nActualOutputSamples -= nActualInputSamples;
+	nActualInputSamples = 0;
+}
+void StdAudio::StdAudioReverbFree::Render6Channel(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c58090
+{
+	unsigned int nOriginalIncomingMultiSamples = nActualInputSamples / 6;
+	unsigned int nIncomingMultiSamples = nOriginalIncomingMultiSamples;
+	float* pfStereoSignal = m_pfStereoIn;
+	float* pfInputTemp = pfInput;
+	while (nIncomingMultiSamples--)
+	{
+		*pfStereoSignal++ = pfInputTemp[0] * 0.7f + pfInputTemp[6] * -0.7f + pfInputTemp[1] * 0.9;
+		*pfStereoSignal++ = pfInputTemp[2] * 0.7f + pfInputTemp[7] * -0.7f + pfInputTemp[1] * 0.9;
+		pfInputTemp += 6;
+	}
 
+	pReverbEngine->processreplace(m_pfStereoIn, m_pfStereoIn + 1, m_pfStereoOut, m_pfStereoOut + 1, nOriginalIncomingMultiSamples, 2);
+	if (IsError(*m_pfStereoOut))
+	{
+		pReverbEngine->mute();
+		return;
+	}
 
+	nIncomingMultiSamples = nOriginalIncomingMultiSamples;
+	pfStereoSignal = m_pfStereoOut;
+	float fFrontMix = m_Params.m_fMode * 1.0;
+	float fBackMix = (1.0 - m_Params.m_fMode) * -1.0;
+	while (nIncomingMultiSamples--)
+	{
+		pfOutput[1] += pfInput[1];
+		pfOutput[5] += pfInput[5];
+		pfOutput[0] += pfInput[0] + fFrontMix * *pfStereoSignal;
+		pfOutput[3] += pfInput[3] + fBackMix * *pfStereoSignal;
+		++pfStereoSignal;
+		pfOutput[2] += pfInput[2] + fFrontMix * *pfStereoSignal;
+		pfOutput[4] += pfInput[4] + fBackMix * *pfStereoSignal;
+		++pfStereoSignal;
+		pfInput += 6;
+		pfOutput += 6;
+		nActualInputSamples -= 6;
+		nActualOutputSamples -= 6;
+	}
+}
+void StdAudio::StdAudioReverbFree::Render8Channel(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c583e0
+{
+	unsigned int nOriginalIncomingMultiSamples = nActualInputSamples / m_MinorType.m_NumChannels;
+	unsigned int nIncomingMultiSamples = nOriginalIncomingMultiSamples;
+	float* pfStereoSignal = m_pfStereoIn;
+	float* pfInputTemp = pfInput;
+	while (nIncomingMultiSamples--)
+	{
+		*pfStereoSignal++ = pfInputTemp[0] * 0.7f + pfInputTemp[1] * 0.9;
+		*pfStereoSignal++ = pfInputTemp[2] * 0.7f + pfInputTemp[1] * 0.9;
+		pfInputTemp += 8;
+	}
+
+	pReverbEngine->processreplace(m_pfStereoIn, m_pfStereoIn + 1, m_pfStereoOut, m_pfStereoOut + 1, nOriginalIncomingMultiSamples, 2);
+	if (IsError(*m_pfStereoOut))
+	{
+		pReverbEngine->mute();
+		return;
+	}
+
+	nIncomingMultiSamples = nOriginalIncomingMultiSamples;
+	pfStereoSignal = m_pfStereoOut;
+	float fFrontMix = m_Params.m_fMode * 1.0;
+	float fBackMix = (1.0 - m_Params.m_fMode) * -1.0;
+	while (nIncomingMultiSamples--)
+	{
+		pfOutput[1] += pfInput[1];
+		pfOutput[5] += pfInput[5];
+		pfOutput[0] += pfInput[0] + fFrontMix * *pfStereoSignal;
+		pfOutput[3] += pfInput[3] + fBackMix * *pfStereoSignal;
+		pfOutput[6] += pfInput[6] + fBackMix * *pfStereoSignal;
+		++pfStereoSignal;
+		pfOutput[2] += pfInput[2] + fFrontMix * *pfStereoSignal;
+		pfOutput[4] += pfInput[4] + fBackMix * *pfStereoSignal;
+		pfOutput[7] += pfInput[7] + fBackMix * *pfStereoSignal;
+		++pfStereoSignal;
+		pfInput += 8;
+		pfOutput += 8;
+		nActualInputSamples -= 8;
+		nActualOutputSamples -= 8;
+	}
+}
 void StdAudio::StdAudioReverbFree::Render(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c58770
 {
 	switch (m_MinorType.m_NumChannels)
@@ -260,7 +360,6 @@ void StdAudio::StdAudioReverbFree::Render(unsigned int& nActualInputSamples, flo
 
 
 }
-
 StdAudio::SA_ERROR StdAudio::StdAudioReverbFree::CreatePatches() // FUNCTION: SHH 0x10c58850
 {
 	SA_ERROR error = StdAudioPipe::CreatePatches();
@@ -320,7 +419,6 @@ StdAudio::SA_ERROR StdAudio::StdAudioReverbFree::CreatePlugs() // FUNCTION: SHH 
 
 
 }
-
 float StdAudio::StdAudioReverbFree::GetPlugControlVariable(StdAudio::StdAudioString plugName) const // FUNCTION: SHH 0x10c58bc0
 {
 	if (plugName == "Dry")
@@ -338,7 +436,6 @@ float StdAudio::StdAudioReverbFree::GetPlugControlVariable(StdAudio::StdAudioStr
 	return StdAudioProcess::GetPlugControlVariable(plugName);
 
 }
-
 void StdAudio::StdAudioReverbFree::SetPlugControlVariable(StdAudio::StdAudioString plugName, float fValue) // FUNCTION: SHH 0x10c58d80
 {
 	if (plugName == "Dry")
@@ -373,7 +470,6 @@ void StdAudio::StdAudioReverbFree::SetPlugControlVariable(StdAudio::StdAudioStri
 	else
 		StdAudioProcess::SetPlugControlVariable(plugName, fValue);
 }
-
 void StdAudio::StdAudioReverbFree::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c58f40
 {
 	StdAudioProcess::XML_Serialize(f);
@@ -419,7 +515,6 @@ void StdAudio::StdAudioReverbFree::SerializeProperties(TXMLPropertyFormatter& f)
 		pReverbEngine->setdamp(m_Params.m_fDamp);
 	}
 }
-
 long StdAudio::StdAudioReverbFree::SetProperties(const char* pProperties) // FUNCTION: SHH 0x10c592e0
 {
 	const StdAudioReverbParams* pParams = reinterpret_cast<const StdAudioReverbParams*>(pProperties);
@@ -435,7 +530,6 @@ long StdAudio::StdAudioReverbFree::SetProperties(const char* pProperties) // FUN
 
 
 }
-
 long StdAudio::StdAudioReverbFree::GetProperties(char* pProperties, bool bSwapEndian) const // FUNCTION: SHH 0x10c593b0
 {
 	StdAudioReverbParams* pParams = reinterpret_cast<StdAudioReverbParams*>(pProperties);
@@ -446,8 +540,6 @@ long StdAudio::StdAudioReverbFree::GetProperties(char* pProperties, bool bSwapEn
 
 
 }
-
-
 StdAudio::StdAudioReverbParams::StdAudioReverbParams() // FUNCTION: SHH 0x10c59410
 {
 	m_fWet = initialwet;
@@ -457,7 +549,6 @@ StdAudio::StdAudioReverbParams::StdAudioReverbParams() // FUNCTION: SHH 0x10c594
 	m_fRoomSize = s_DefaultRoomSize;
 	m_fDamp = s_DefaultDamp;
 }
-
 bool StdAudio::StdAudioReverbParams::operator==(const StdAudio::StdAudioReverbParams& ref) const // FUNCTION: SHH 0x10c59480
 {
 	return m_fDry == ref.m_fDry &&
@@ -471,7 +562,6 @@ bool StdAudio::StdAudioReverbParams::operator!=(const StdAudio::StdAudioReverbPa
 {
 	return !(*this == ref);
 }
-
 void StdAudio::StdAudioReverbParams::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10c59570 // The existing XML_Attr dispatch expands differently from the retail stream helpers.
 {
 	formatter.XML_Attr("Dry", m_fDry);
@@ -481,7 +571,6 @@ void StdAudio::StdAudioReverbParams::XML_Serialize(TXMLPropertyFormatter& format
 	formatter.XML_Attr("RoomSize", m_fRoomSize);
 	formatter.XML_Attr("Damp", m_fDamp);
 }
-
 void StdAudio::StdAudioReverbParams::SwapEndian() // FUNCTION: SHH 0x10c59600
 {
 	SA_SWAP_PROPERTY_ENDIAN(reinterpret_cast<char*>(&m_fDry));
@@ -492,116 +581,27 @@ void StdAudio::StdAudioReverbParams::SwapEndian() // FUNCTION: SHH 0x10c59600
 	SwapPropertyEndian(reinterpret_cast<char*>(&m_fDamp));
 }
 
-void StdAudio::StdAudioReverbFree::RenderMono(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c57f40
-{
-	pReverbEngine->processmixmono(pfInput, pfOutput, nActualInputSamples, 1);
-	pfInput += nActualInputSamples;
-	pfOutput += nActualInputSamples;
-	nActualOutputSamples -= nActualInputSamples;
-	nActualInputSamples = 0;
-}
 
-void StdAudio::StdAudioReverbFree::RenderStereo(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c57fb0
-{
-	unsigned int nInputSamples = nActualInputSamples;
-	float* pfTempInput = pfInput;
-	float* pfTempOutput = pfOutput;
-	while (nInputSamples--)
-	{
-		*pfTempOutput += *pfTempInput;
-		++pfTempInput;
-		++pfTempOutput;
-	}
-	pReverbEngine->processmix(pfInput, pfInput + 1, pfOutput, pfOutput + 1, nActualInputSamples / 2, 2);
-	pfInput += nActualInputSamples;
-	pfOutput += nActualInputSamples;
-	nActualOutputSamples -= nActualInputSamples;
-	nActualInputSamples = 0;
-}
 
-void StdAudio::StdAudioReverbFree::Render6Channel(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c58090
-{
-	unsigned int nOriginalIncomingMultiSamples = nActualInputSamples / 6;
-	unsigned int nIncomingMultiSamples = nOriginalIncomingMultiSamples;
-	float* pfStereoSignal = m_pfStereoIn;
-	float* pfInputTemp = pfInput;
-	while (nIncomingMultiSamples--)
-	{
-		*pfStereoSignal++ = pfInputTemp[0] * 0.7f + pfInputTemp[6] * -0.7f + pfInputTemp[1] * 0.9;
-		*pfStereoSignal++ = pfInputTemp[2] * 0.7f + pfInputTemp[7] * -0.7f + pfInputTemp[1] * 0.9;
-		pfInputTemp += 6;
-	}
 
-	pReverbEngine->processreplace(m_pfStereoIn, m_pfStereoIn + 1, m_pfStereoOut, m_pfStereoOut + 1, nOriginalIncomingMultiSamples, 2);
-	if (IsError(*m_pfStereoOut))
-	{
-		pReverbEngine->mute();
-		return;
-	}
 
-	nIncomingMultiSamples = nOriginalIncomingMultiSamples;
-	pfStereoSignal = m_pfStereoOut;
-	float fFrontMix = m_Params.m_fMode * 1.0;
-	float fBackMix = (1.0 - m_Params.m_fMode) * -1.0;
-	while (nIncomingMultiSamples--)
-	{
-		pfOutput[1] += pfInput[1];
-		pfOutput[5] += pfInput[5];
-		pfOutput[0] += pfInput[0] + fFrontMix * *pfStereoSignal;
-		pfOutput[3] += pfInput[3] + fBackMix * *pfStereoSignal;
-		++pfStereoSignal;
-		pfOutput[2] += pfInput[2] + fFrontMix * *pfStereoSignal;
-		pfOutput[4] += pfInput[4] + fBackMix * *pfStereoSignal;
-		++pfStereoSignal;
-		pfInput += 6;
-		pfOutput += 6;
-		nActualInputSamples -= 6;
-		nActualOutputSamples -= 6;
-	}
-}
 
-void StdAudio::StdAudioReverbFree::Render8Channel(unsigned int& nActualInputSamples, float*& pfInput, unsigned int& nActualOutputSamples, float*& pfOutput) // FUNCTION: SHH 0x10c583e0
-{
-	unsigned int nOriginalIncomingMultiSamples = nActualInputSamples / m_MinorType.m_NumChannels;
-	unsigned int nIncomingMultiSamples = nOriginalIncomingMultiSamples;
-	float* pfStereoSignal = m_pfStereoIn;
-	float* pfInputTemp = pfInput;
-	while (nIncomingMultiSamples--)
-	{
-		*pfStereoSignal++ = pfInputTemp[0] * 0.7f + pfInputTemp[1] * 0.9;
-		*pfStereoSignal++ = pfInputTemp[2] * 0.7f + pfInputTemp[1] * 0.9;
-		pfInputTemp += 8;
-	}
 
-	pReverbEngine->processreplace(m_pfStereoIn, m_pfStereoIn + 1, m_pfStereoOut, m_pfStereoOut + 1, nOriginalIncomingMultiSamples, 2);
-	if (IsError(*m_pfStereoOut))
-	{
-		pReverbEngine->mute();
-		return;
-	}
 
-	nIncomingMultiSamples = nOriginalIncomingMultiSamples;
-	pfStereoSignal = m_pfStereoOut;
-	float fFrontMix = m_Params.m_fMode * 1.0;
-	float fBackMix = (1.0 - m_Params.m_fMode) * -1.0;
-	while (nIncomingMultiSamples--)
-	{
-		pfOutput[1] += pfInput[1];
-		pfOutput[5] += pfInput[5];
-		pfOutput[0] += pfInput[0] + fFrontMix * *pfStereoSignal;
-		pfOutput[3] += pfInput[3] + fBackMix * *pfStereoSignal;
-		pfOutput[6] += pfInput[6] + fBackMix * *pfStereoSignal;
-		++pfStereoSignal;
-		pfOutput[2] += pfInput[2] + fFrontMix * *pfStereoSignal;
-		pfOutput[4] += pfInput[4] + fBackMix * *pfStereoSignal;
-		pfOutput[7] += pfInput[7] + fBackMix * *pfStereoSignal;
-		++pfStereoSignal;
-		pfInput += 8;
-		pfOutput += 8;
-		nActualInputSamples -= 8;
-		nActualOutputSamples -= 8;
-	}
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 // Compiler-generated in this object:
