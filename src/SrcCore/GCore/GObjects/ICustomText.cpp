@@ -1170,7 +1170,7 @@ void ICustomTextManager::LoadFontData() // FUNCTION: SHH 0x10287540
 // FUNCTION: SHH 0x10290970 ?Expand@?$TArray@UTXMLFontGroup@@@@AAEXH@Z
 
 // FUNCTION: SHH 0x10290ce0 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
-
+template void TXMLPropertyTextStreamReader::XML_ElementList<TXMLFontGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontGroup>&, int);
 // FUNCTION: SHH 0x10291050 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
 
 // FUNCTION: SHH 0x102914e0 ??$XML_ElementList@UTXMLCharacter@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLCharacter@@@@H@Z
@@ -1186,9 +1186,9 @@ void ICustomTextManager::LoadFontData() // FUNCTION: SHH 0x10287540
 // FUNCTION: SHH 0x10291d10 ??$XML_ElementList@UTXMLFontTexture@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontTexture@@@@H@Z
 
 // FUNCTION: SHH 0x10291de0 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
-
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<TXMLFontGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontGroup>&, int);
 // FUNCTION: SHH 0x10291f70 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
-
+template void TXMLPropertyTextStreamWriter::XML_ElementList<TXMLFontGroup>(TXMLPropertyFormatter&, char const*, TArray<TXMLFontGroup>&, int);
 // FUNCTION: SHH 0x10292190 ??$XML_ElementList@UTXMLFontGroup@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTXMLFontGroup@@@@H@Z
 
 // FUNCTION: SHH 0x102922e0 ??0?$TArray@UTXMLCharacter@@@@QAE@XZ

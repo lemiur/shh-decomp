@@ -46,7 +46,7 @@ struct TMatrix4 {
 	TVector operator*(const TVector& vec) const;
 	TMatrix4& operator*=(const TMatrix4& p);
 	void GenerateReflectionMatrix(const TPlane& plane);
-	bool ValidNumbers() const { return rx.ValidNumbers() && ry.ValidNumbers() && rz.ValidNumbers() && rl.ValidNumbers(); } // FUNCTION: SHH 0x1021bc10
+	bool ValidNumbers() const { return rx.ValidNumbers() && ry.ValidNumbers() && rz.ValidNumbers() && rl.ValidNumbers(); } // FUNCTION: SHH 0x1021bc10
 	void ExtractScale(TVector* pDst);
 	void InsertScale(const TVector& vSrc); void Normalize();
 	bool IsEqualTo(const TMatrix4& other, float threshold);

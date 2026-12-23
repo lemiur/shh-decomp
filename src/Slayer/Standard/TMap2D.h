@@ -2,10 +2,10 @@
 #define TMAP2D_H
 
 #include "StdAssert.h"
+#include "StdMem_Track.h"
+#include <string.h>
 
 struct TArchive;
-
-
 
 
 
@@ -258,11 +258,11 @@ struct TMap2DBit
 	void Set(int nX, int nY, bool bSet);
 	bool Get(int nX, int nY);
 	bool Init(int nWidth, int nHeight, bool bClear);
-	void Free();
+	void Free() { if (m_pData) { Mem_Free(m_pData); m_pData = 0; } }
 	void Serialize(TArchive& aArchive);
 	int GetWidth() { return m_nWidth; }
 	int GetDepth() { return m_nHeight; }
-	void Zero();
+	void Zero() { memset(m_pData, 0, m_nCells); }
 	bool Contains(int nX, int nY);
 	int Index(int nX, int nY);
 	unsigned char* GetData();

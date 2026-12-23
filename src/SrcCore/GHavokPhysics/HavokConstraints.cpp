@@ -204,116 +204,116 @@ TConstraint* physics::constraints::CreatePrismatic(TRigidBody* ra, TRigidBody* r
 
 
 
+TConstraint* physics::constraints::CreateConstraint(IObject* owner, const TMeshConstraintInfo::TBaseConstraint* constraintInfo) // FUNCTION: SHH 0x10f84170
+{
+
+	TArray<TRigidBody*> rigidBodies = owner->m_physicsRep->GetRigidBodies();
+
+	unsigned int numRigids = rigidBodies.Length();
+	TRigidBody* bodyA = 0;
+
+	TRigidBody* bodyB = 0;
+	for (int i = 0; i < numRigids; i++)
+	{
+		TRigidBody* body = rigidBodies[i];
+
+		if (constraintInfo->m_rigidBodyA == TIDString(body->GetRigidBody()->getName()))
+		{
+
+			bodyA = body;
+		}
+
+		if (constraintInfo->m_rigidBodyB == TIDString(body->GetRigidBody()->getName()))
+		{
+			bodyB = body;
+		}
+	}
+
+	ASSERTMSG(bodyA, TString("BodyA could not be found for this constraint"));
+	ASSERTMSG(bodyB, TString("BodyB could not be found for this constraint"));
+
+
+	switch (constraintInfo->GetType())
+	{
+	case TMeshConstraintInfo::MESHCONSTRAINT_BALL:
+		{
+			hkpBallAndSocketConstraintData* bs = factory::InstantiateHavokClass<hkpBallAndSocketConstraintData>();
+			bs->setInBodySpace(ToHavokVector(constraintInfo->m_pivotA), ToHavokVector(constraintInfo->m_pivotB));
+			TConstraint* constraint = new TConstraint(bodyA, bodyB, bs);
+			bodyA->AddConstraint(constraint);
+			bodyB->AddConstraint(constraint);
+			return constraint;
+		}
+		break;
+	case TMeshConstraintInfo::MESHCONSTRAINT_HINGE:
+		{
+			const TMeshConstraintInfo::THinge* hingeInfo = static_cast<const TMeshConstraintInfo::THinge*>(constraintInfo);
+			hkpHingeConstraintData* hinge = factory::InstantiateHavokClass<hkpHingeConstraintData>();
+			hinge->setInBodySpace(ToHavokVector(hingeInfo->m_pivotA), ToHavokVector(hingeInfo->m_pivotB),
+				CastVector(hingeInfo->m_AxisA), CastVector(hingeInfo->m_AxisB));
+			TConstraint* constraint = new TConstraint(bodyA, bodyB, hinge);
+			bodyA->AddConstraint(constraint);
+			bodyB->AddConstraint(constraint);
+			return constraint;
+		}
+		break;
+	case TMeshConstraintInfo::MESHCONSTRAINT_LIMITEDHINGE:
+		{
+			const TMeshConstraintInfo::TLimitedHinge* limitedHingeInfo = static_cast<const TMeshConstraintInfo::TLimitedHinge*>(constraintInfo);
+			hkpLimitedHingeConstraintData* limitedHinge = factory::InstantiateHavokClass<hkpLimitedHingeConstraintData>();
+			hkVector4 AxisA = CastVector(limitedHingeInfo->m_AxisA);
+			TVector axisPerp(TVector::UNITY);
+			if (limitedHingeInfo->m_AxisA == axisPerp)
+				axisPerp = TVector::UNITZ;
+			TVector crossVec = limitedHingeInfo->m_AxisA % axisPerp;
+			hkVector4 perpAxisA = CastVector(crossVec);
+			hkVector4 AxisB = CastVector(limitedHingeInfo->m_AxisB);
+			axisPerp = TVector::UNITY;
+			if (limitedHingeInfo->m_AxisB == axisPerp)
+				axisPerp = TVector::UNITZ;
+			crossVec = limitedHingeInfo->m_AxisB % axisPerp;
+			hkVector4 perpAxisB = CastVector(crossVec);
+
+			limitedHinge->setInBodySpace(ToHavokVector(limitedHingeInfo->m_pivotA), ToHavokVector(limitedHingeInfo->m_pivotB), AxisA, AxisB, perpAxisA, perpAxisB);
+			limitedHinge->setAngularLimitsTauFactor(limitedHingeInfo->m_angularLimitsTau);
+			limitedHinge->setMaxAngularLimit(limitedHingeInfo->m_maxAngle);
+			limitedHinge->setMaxFrictionTorque(limitedHingeInfo->m_maxFrictionTorque);
+			limitedHinge->setMinAngularLimit(limitedHingeInfo->m_minAngle);
+			TConstraint* constraint = new TConstraint(bodyA, bodyB, limitedHinge);
+			bodyA->AddConstraint(constraint);
+			bodyB->AddConstraint(constraint);
+			return constraint;
+		}
+		break;
+	case TMeshConstraintInfo::MESHCONSTRAINT_RAGDOLL:
+		{
+			const TMeshConstraintInfo::TRagdollConstraint* ragdollInfo = static_cast<const TMeshConstraintInfo::TRagdollConstraint*>(constraintInfo);
+			hkpRagdollConstraintData* ragdoll = factory::InstantiateHavokClass<hkpRagdollConstraintData>();
+			ragdoll->setInBodySpace(ToHavokVector(ragdollInfo->m_pivotA), ToHavokVector(ragdollInfo->m_pivotB),
+				CastVector(ragdollInfo->m_PlaneAxisA), CastVector(ragdollInfo->m_PlaneAxisB),
+				CastVector(ragdollInfo->m_TwistAxisA), CastVector(ragdollInfo->m_TwistAxisB));
+			ragdoll->setAngularLimitsTauFactor(ragdollInfo->m_AngularLimitsTauFactor);
+			ragdoll->setConeAngularLimit(ragdollInfo->m_ConeAngularLimit);
+			ragdoll->setMaxFrictionTorque(ragdollInfo->m_MaxTorqueFriction);
+			ragdoll->setPlaneMaxAngularLimit(ragdollInfo->m_PlaneMax);
+			ragdoll->setPlaneMinAngularLimit(ragdollInfo->m_PlaneMin);
+			ragdoll->setTwistMaxAngularLimit(ragdollInfo->m_TwistMax);
+			ragdoll->setTwistMinAngularLimit(ragdollInfo->m_TwistMin);
+			TConstraint* constraint = new TConstraint(bodyA, bodyB, ragdoll);
+			bodyA->AddConstraint(constraint);
+			bodyB->AddConstraint(constraint);
+			return constraint;
+		}
+		break;
 
+	default:
+		ASSERTMSG(FALSE, TString("Trying to create a type of constraint not implemented yet"));
+		break;
+	}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+	return 0;
+}
 
 TConstraint::TConstraint(TRigidBody* body1, TRigidBody* body2, hkpConstraintData* constraintData) // FUNCTION: SHH 0x10f85740
 	: m_enabled(false), m_body1(body1), m_body2(body2), m_data(constraintData)

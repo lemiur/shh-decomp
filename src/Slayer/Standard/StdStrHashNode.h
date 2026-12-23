@@ -29,8 +29,8 @@ namespace StringsManager
 		friend TStrHashNode& EmptyStrHashNode();
 		friend void CreateStrHashNode(TStrHashNode** p, const char* value, int length);
 		friend void DestroyStrHashNode(TStrHashNode** p);
-		TStrHashNode(empty_ctor_helper); // stdstrhashnode.cpp:715
-		TStrHashNode(const char* value, int length); // stdstrhashnode.cpp:671
+		TStrHashNode(empty_ctor_helper); // stdstrhashnode.cpp:715
+		TStrHashNode(const char* value, int length); // stdstrhashnode.cpp:671
 
 		TStrHashNode(const TStrHashNode&);
 		~TStrHashNode(); // stdstrhashnode.cpp:679

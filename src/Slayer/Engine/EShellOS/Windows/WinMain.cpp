@@ -347,7 +347,10 @@ void TShellImplementation::GetWindowRectangle(TRectangle& rectangle) // FUNCTION
 	GetClientRect(hwndApp, &rect);
 	POINT origin = { 0, 0 };
 	ClientToScreen(hwndApp, &origin);
-	rectangle.Set((float)origin.x, (float)origin.y, (float)rect.right, (float)rect.bottom);
+	rectangle.x = (float)origin.x;
+	rectangle.y = (float)origin.y;
+	rectangle.width = (float)rect.right;
+	rectangle.height = (float)rect.bottom;
 }
 
 void* TShellImplementation::GetWindowHandle() // FUNCTION: SHH 0x1118ca00
@@ -444,11 +447,8 @@ void TShellImplementation::GetEngineWindowRect(long& X, long& Y, long& width, lo
 void ShellGetDirectory(char* lpszDir, unsigned int ulDirType) // FUNCTION: SHH 0x1118d400
 {
 	// Directory selectors inferred from the two PC paths.
-	enum
-	{
-		SHELL_DIR_CURRENT = 1,
-		SHELL_DIR_MODULE = 2
-	};
+	enum { SHELL_DIR_CURRENT = 1, SHELL_DIR_MODULE = 2 };
+
 
 	switch (ulDirType)
 	{

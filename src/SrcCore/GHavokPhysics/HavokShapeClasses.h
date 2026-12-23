@@ -245,7 +245,6 @@ public:
 class hkpConvexVerticesShape : public hkpConvexShape
 {
 public: virtual void getAabbImpl(const class hkTransform&, float, class hkAabb&) const; virtual hkBool castRayImpl(const struct hkpShapeRayCastInput&, struct hkpShapeRayCastOutput&) const;
-	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	hkpConvexVerticesShape(const hkStridedVertices& vertsIn, const hkArray<hkVector4>& planeEquations, float radius = hkConvexShapeDefaultRadius);
 	void getOriginalVertices(hkArray<hkVector4>& vertices) const;
 

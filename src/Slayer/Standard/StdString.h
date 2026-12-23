@@ -11,16 +11,16 @@ struct TString {
 	friend TArchive& operator<<(TArchive& archive, TString& string); // it serializes pData in place
 	struct static_initialization_helper; // used before its definition
 protected:
-	public: TString(); // stdstring.cpp:298
+	public: TString(); // stdstring.cpp:298
  protected:
 public:
 	TString(const TString& ws); // stdstring.cpp:444
 	TString(const char* cs); // stdstring.cpp:345
 	explicit TString(const unsigned short* cs); // stdstring.cpp:354; explicit, so THashString<TString,N>::Find can return 0
 	TString(int len, const unsigned short* cs); // stdstring.cpp:383
-	TString(int len, const char* cs); // stdstring.cpp:420
-	explicit TString(char* fmt, ...); // stdstring.cpp:467
-	protected: TString(TString::static_initialization_helper); // stdstring.cpp:310
+	TString(int len, const char* cs); // stdstring.cpp:420
+	explicit TString(char* fmt, ...); // stdstring.cpp:467
+	protected: TString(TString::static_initialization_helper); // stdstring.cpp:310
  public:
 	~TString(); // stdstring.cpp:449
 	TString& SetLength(int _len); // stdstring.cpp:853
@@ -35,7 +35,7 @@ public:
 	TString Right(int count) const; // stdstring.cpp:970
 	TString Caps() const; // stdstring.cpp:976
 	const char* operator*() const { return GetBufPtr(); }
-	TString& operator=(const TString& src); // stdstring.cpp:983
+	TString& operator=(const TString& src); // stdstring.cpp:983
 	TString& operator=(const char* pSrc); // stdstring.cpp:990
 	TString operator+(const TString& str) const; // stdstring.cpp:996
 	TString& operator+=(const TString& str); // stdstring.cpp:1003
@@ -43,7 +43,7 @@ public:
 	bool operator>(const TString& str) const; // stdstring.cpp:1015
 	bool operator<(const TString& str) const; // stdstring.cpp:1020
 	bool operator>=(const TString& str) const; // stdstring.cpp:1025
-	bool operator<=(const TString& str) const; // stdstring.cpp:1030
+	bool operator<=(const TString& str) const; // stdstring.cpp:1030
 	bool operator==(const char* pSrc) const; // stdstring.cpp:1035
 	bool operator==(const TString&) const;
 	bool operator!=(const char* pSrc) const; // stdstring.cpp:1040

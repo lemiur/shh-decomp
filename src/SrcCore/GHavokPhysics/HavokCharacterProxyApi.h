@@ -152,7 +152,6 @@ public: virtual void getAabbImpl(const class hkTransform&, float, class hkAabb&)
 		int m_numChildShapes; /* +0x00c */
 	};
 
-	HK_DECLARE_CLASS_ALLOCATOR(HK_MEMORY_CLASS_COLLIDE);
 	hkpListShape(const hkpShape* const* shapeArray, int numShapes);
 	const hkpShape* getChildShapeInl(int i) const { return m_childInfo[i].m_shape; }
 	virtual int getNumChildShapes() const;

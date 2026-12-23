@@ -106,9 +106,9 @@ void TQuat::Set(const TAxisAngle& aa) // FUNCTION: SHH 0x100870a0
 	}
 
 	float omega = angle * 0.5;
-	float s = sin(omega);
+	float s = sinf(omega);
 
-	*this = TQuat(s * axis.x, s * axis.y, s * axis.z, cos(omega));
+	*this = TQuat(s * axis.x, s * axis.y, s * axis.z, cosf(omega));
 }
 
 
@@ -1139,7 +1139,7 @@ TQuat MQuatCompA(const TQuat& qprev, const TQuat& q, const TQuat& qnext) // FUNC
 	qm = MQuatLnDif(q, qprev);
 	qp = MQuatLnDif(q, qnext);
 
-	r = (qm + qp) * -0.25f;
+	r = TQuat(qm.x + qp.x, qm.y + qp.y, qm.z + qp.z, qm.w + qp.w) * -0.25f;
 	return q * MQuatExp(r);
 }
 
@@ -1157,7 +1157,7 @@ TQuat MQuatSquad(const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q,
 
 TQuat MQuatOrthog(const TQuat& p, const TVector& axis) // FUNCTION: SHH 0x10088df0
 {
-	return p * axis;
+	return p * TQuat(axis.x, axis.y, axis.z, 0.0f);
 }
 
 TQuat MQuatSquadrev(float angle, const TVector& axis, const TQuat& p, const TQuat& a, const TQuat& b, const TQuat& q, float t) // FUNCTION: SHH 0x10088f90
@@ -1279,12 +1279,12 @@ TQuat MQuatFromMatrix3(const TMatrix3& mat) // FUNCTION: SHH 0x10089ca0
 	mat4.ry = mat.ry;
 	mat4.rz = mat.rz;
 	// RULE-EXCEPTION: R36, retail leaves translation unset because quaternion conversion reads the basis only.
-	return TQuat(TMatrix4(mat4));
+	return MQuatFromMatrix(TMatrix4(mat4));
 }
 
 TMatrix4 MMatrixFromQuatConjugate(const TQuat& q) // FUNCTION: SHH 0x10089dd0
 {
-	return MMatrixFromQuat(~q);
+	return MMatrixFromQuat(TQuat(-q.x, -q.y, -q.z, q.w));
 }
 
 TMatrix3 MMatrix3FromQuat(const TQuat& q) // FUNCTION: SHH 0x10086780
@@ -1411,19 +1411,19 @@ bool MQuatValid(TQuat& q) // FUNCTION: SHH 0x10086d70
 
 float MQuatError(TQuat& q1, TQuat& q2) // FUNCTION: SHH 0x10089f80
 {
-	float maxError = 0.0f;
-	TVector4 error = (q1 - q2).Abs();
-	if (error.x > maxError)
-		maxError = error.x;
-	if (error.y > maxError)
-		maxError = error.y;
-	if (error.z > maxError)
-		maxError = error.z;
-	if (error.w > maxError)
-		maxError = error.w;
-	return maxError;
+	float worstError = 0.0f;
+	TVector4 diff(q1.x - q2.x, q1.y - q2.y, q1.z - q2.z, q1.w - q2.w);
+	diff = diff.Abs();
+	if (diff.x > worstError)
+		worstError = diff.x;
+	if (diff.y > worstError)
+		worstError = diff.y;
+	if (diff.z > worstError)
+		worstError = diff.z;
+	if (diff.w > worstError)
+		worstError = diff.w;
+	return worstError;
 }
-
 void MVectMAXToSlayer(TVector& Vect) // FUNCTION: SHH 0x1008a0e0
 {
 	TMatrix4 MaxToSlayerTM(TVector(-1.0f, 0.0f, 0.0f), TVector(0.0f, 0.0f, -1.0f),

@@ -9,7 +9,7 @@ __declspec(align(16)) struct TPlane
 	float d;
 
 	TPlane() {}
-	TPlane(const TPlane& pSrc) { n = pSrc.n; d = pSrc.d; } // FUNCTION: SHH 0x10c8d230
+	TPlane(const TPlane& pSrc) { n = pSrc.n; d = pSrc.d; } // FUNCTION: SHH 0x10c8d230
 	TPlane(const TVector& pN, float pD) { Set(pN, pD); } // FUNCTION: SHH 0x10c91950
 	TPlane(const TVector& pNormal, const TVector& pPoint) { n = pNormal; d = pNormal ^ pPoint; } TPlane(const TVector& pA, const TVector& pB, const TVector& pC) { Compute(pA, pB, pC, 0.0f); } TVector* Get_Vector3() { return reinterpret_cast<TVector*>(this); } const TVector* Get_Vector3() const { return reinterpret_cast<const TVector*>(this); }
 	void Set(const TVector& pN, float pD);
@@ -20,7 +20,7 @@ __declspec(align(16)) struct TPlane
 	}
 	float operator*(const TVector& pVec) const;
 	void Invert() { n *= -1.0f; d *= -1.0; } // stdmathplane.h:54
-	float DistanceToPlane(const TVector& Point) const { return Dot(n, Point) - d; } // stdmathplane.h:56
+	float DistanceToPlane(const TVector& Point) const { return Dot(n, Point) - d; } // stdmathplane.h:56
 	void PointOnPlane(TVector& pResult, const TVector& pPoint) const;
 	void ProjectVector(TVector& Projected, const TVector& Vector) const // FUNCTION: SHH 0x103d8920
 	{

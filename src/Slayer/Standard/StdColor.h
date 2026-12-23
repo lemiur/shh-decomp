@@ -53,10 +53,10 @@ struct TRGB {
 	float g; /* +0x004 */
 	float b;
 	TRGB() { r = 1.0f; g = 1.0f; b = 1.0f; } // stdcolor.h:136
-	TRGB(const TRGB& source) { r = source.r; g = source.g; b = source.b; } // stdcolor.h:137
+	TRGB(const TRGB& source) { r = source.r; g = source.g; b = source.b; } // stdcolor.h:137
 	TRGB(const TRGBA& source); // stdcolor.h:382
 	TRGB(const TRGBAI&);
-	TRGB(float _r, float _g, float _b) { r = _r; g = _g; b = _b; } // stdcolor.h:140
+	TRGB(float _r, float _g, float _b) { r = _r; g = _g; b = _b; } // stdcolor.h:140
 	TRGB(unsigned short);
 	TRGB(unsigned int); /* +0x008 */
 	TRGB(const TColor& tcColor); // stdcolor.h:143
@@ -64,29 +64,29 @@ struct TRGB {
 	void Set(float _r, float _g, float _b); // stdcolor.h:146
 	void Set(unsigned short nColor); // stdcolor.h:147
 	void Set(unsigned int nColor); // stdcolor.h:148
-	void Set(const TColor& tcColor); // stdcolor.h:150
+	void Set(const TColor& tcColor); // stdcolor.h:150
 	void Cap();
 	void Clamp(); // stdcolor.h:158
 	unsigned short ConvertToShort() const; // stdcolor.h:160
 	unsigned int ConvertToLong() const; // stdcolor.h:161
 	bool operator==(const TRGB& other) const { return r == other.r && g == other.g && b == other.b; } // stdcolor.h:163
-	bool operator!=(const TRGB& other) const { return r != other.r || g != other.g || b != other.b; } // stdcolor.h:164
+	bool operator!=(const TRGB& other) const { return r != other.r || g != other.g || b != other.b; } // stdcolor.h:164
 	TRGB& operator+=(const TRGB&);
 	TRGB& operator+=(float);
 	TRGB& operator-=(const TRGB&);
 	TRGB& operator-=(float);
 	TRGB& operator*=(const TRGB&);
-	TRGB& operator*=(float fMul); // stdcolor.h:173
+	TRGB& operator*=(float fMul); // stdcolor.h:173
 	TRGB& operator/=(const TRGB&);
 	TRGB& operator/=(float);
-	TRGB operator+(const TRGB& rgbColor) const; // stdcolor.h:176
+	TRGB operator+(const TRGB& rgbColor) const; // stdcolor.h:176
 	TRGB operator+(float) const;
 	TRGB operator-(const TRGB& rgbColor) const; // stdcolor.h:177
 	TRGB operator-(float) const;
 	TRGB operator*(const TRGB&) const;
 	TRGB operator*(float fMul) const; // stdcolor.h:183
 	TRGB operator/(const TRGB&) const;
-	TRGB operator/(float fDiv) const { return TRGB(r / fDiv, g / fDiv, b / fDiv); } // FUNCTION: SHH 0x10366e80
+	TRGB operator/(float fDiv) const { return TRGB(r / fDiv, g / fDiv, b / fDiv); } // FUNCTION: SHH 0x10366e80
 	void SerializeShort(TArchive& aArchive); // stdcolor.cpp:21
 	void SerializeLong(TArchive& aArchive); // stdcolor.cpp:28
 	void Serialize3Byte(TArchive& aArchive); // stdcolor.cpp:35

@@ -13,7 +13,7 @@ namespace physics
 {
 struct TCharacterProxyListener : public hkReferencedObject, public hkpCharacterProxyListener
 {
-	HK_DECLARE_CLASS_ALLOCATOR((HK_MEMORY_CLASS)0x14); TCharacterProxyListener(TCharacterProxy* owner) : m_owner(owner) {}
+	TCharacterProxyListener(TCharacterProxy* owner) : m_owner(owner) {}
 	virtual void processConstraintsCallback(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input);
 	virtual void objectInteractionCallback(hkpCharacterProxy* proxy, const hkpCharacterObjectInteractionEvent& input, hkpCharacterObjectInteractionResult& output);
 	virtual void characterInteractionCallback(hkpCharacterProxy* proxy, hkpCharacterProxy* otherProxy, const hkContactPoint& contact);

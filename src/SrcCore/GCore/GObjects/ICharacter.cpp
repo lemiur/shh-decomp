@@ -8429,15 +8429,15 @@ void ICharacter::SendTriggerEvent(int idx, bool untrigger) // FUNCTION: SHH 0x10
 // FUNCTION: SHH 0x1054aaa0 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 
 // FUNCTION: SHH 0x1054ac70 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>&, int);
 // FUNCTION: SHH 0x1054add0 ??$XML_ElementList@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
-
+template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationManager::TXML::TCharacter::TVariation>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TCharacter::TVariation>&, int);
 // FUNCTION: SHH 0x1054afa0 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z
-
+template void TXMLPropertyTextStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TIKTuningParameters>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
 // FUNCTION: SHH 0x1054b0e0 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z
-
+template void TXMLPropertyBinaryStreamReader::XML_ElementList<ICharacterVariationManager::TXML::TIKTuningParameters>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
 // FUNCTION: SHH 0x1054b1b0 ??$XML_ElementList@UTIKTuningParameters@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTIKTuningParameters@TXML@ICharacterVariationManager@@@@H@Z
-
+template void TXMLPropertyTextStreamWriter::XML_ElementList<ICharacterVariationManager::TXML::TIKTuningParameters>(TXMLPropertyFormatter&, char const*, TArray<ICharacterVariationManager::TXML::TIKTuningParameters>&, int);
 // FUNCTION: SHH 0x1054b380 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z
 
 // FUNCTION: SHH 0x1054b510 ??$XML_ElementList@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTRandomPickPartOff@TVariation@TCharacter@TXML@ICharacterVariationManager@@@@H@Z

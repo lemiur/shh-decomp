@@ -90,10 +90,6 @@ int BufferedIStream_ResetBuf(LPBUFFEREDISTREAM r,
 LPBUFFEREDISTREAM BufferedIStream_Init(LPBUFFEREDISTREAM r, 
 						int blocksize);
 
-int BufferedIStream_AppendBytes(LPBUFFEREDISTREAM r, 
-						 const BYTE *bytes, 
-						 int len);
-
 void BufferedIStream_Free(LPBUFFEREDISTREAM r);
 
 #ifdef __cplusplus

@@ -26,7 +26,7 @@ struct TTypeInfoPrim {
 	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } \
 	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } \
 	static const char* GetRTTIName() { return #Class; } \
-	virtual const char* GetTypeName() { return GetRTTIName(); } \
+	virtual const char* GetTypeName() { return #Class; } \
 	static const Class* CheckRTTI();
 
 // The PC name identifies these types without a separate ID pointer.
@@ -37,7 +37,7 @@ struct TTypeInfoPrim {
 	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } \
 	virtual TTypeInfoPrim GetParentTypeInfo() const { return Parent::GetRTTI(); } \
 	static const char* GetRTTIName() { return #Class; } \
-	virtual const char* GetTypeName() { return GetRTTIName(); } \
+	virtual const char* GetTypeName() { return #Class; } \
 	static const Class* CheckRTTI();
 
 struct TRTTI {
@@ -46,7 +46,7 @@ struct TRTTI {
 	virtual bool IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo; }
 	virtual TTypeInfoPrim GetParentTypeInfo() const { return TTypeInfoPrim(); }
 	static const char* GetRTTIName() { return "TRTTI"; }
-	virtual const char* GetTypeName() { return GetRTTIName(); }
+	virtual const char* GetTypeName() { return "TRTTI"; }
 	static const TRTTI* CheckRTTI();
 	TRTTI() {}
 	virtual ~TRTTI() {}

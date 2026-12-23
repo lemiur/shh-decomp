@@ -72,16 +72,16 @@ void TKBPosSpline::InsertKeyframe(float time, const TVector& position, TKBParame
 	keyframe->position = position;
 	keyframe->time = time;
 	if (parameters)
-		keyframe->parameters = *parameters;
+	{
+		keyframe->parameters.tension = parameters->tension;
+		keyframe->parameters.continuity = parameters->continuity;
+		keyframe->parameters.bias = parameters->bias;
+	}
 
 	frames->InsertAtIndex(index, keyframe);
 	if (frames == &userFrames)
 		Initialize();
 }
-
-
-
-
 
 
 
@@ -907,16 +907,16 @@ void TKBRotSpline::InsertKeyframe(float time, const TQuat& orientation, TKBParam
 	keyframe->rotation = TAxisAngle(orientation);
 	keyframe->time = time;
 	if (parameters)
-		keyframe->parameters = *parameters;
+	{
+		keyframe->parameters.tension = parameters->tension;
+		keyframe->parameters.continuity = parameters->continuity;
+		keyframe->parameters.bias = parameters->bias;
+	}
 
 	frames->InsertAtIndex(index, keyframe);
 	if (frames == &userFrames)
 		Initialize();
 }
-
-
-
-
 
 
 

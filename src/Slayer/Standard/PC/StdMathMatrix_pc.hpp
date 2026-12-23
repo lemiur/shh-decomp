@@ -78,7 +78,7 @@ inline void TMatrix3::ExtractScale(TVector* pDst)
 
 inline void TMatrix4::ExtractScale(TVector* pDst)
 {
-	Get_Matrix3()->ExtractScale(pDst);
+	reinterpret_cast<TMatrix3*>(this)->ExtractScale(pDst);
 }
 
 

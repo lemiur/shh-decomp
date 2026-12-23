@@ -740,8 +740,8 @@ inline void ApplyRotationAnglesToMatrix(TMatrix4x4& applyTo, const TVector& vAng
 
 inline void TRotator::Set(const TVector& v) // FUNCTION: SHH 0x10c8d270
 {
-	m_pitch = -(float)atan2(v.y, sqrtf(v.z * v.z + v.x * v.x));
-	m_yaw = (float)atan2(v.x, v.z);
+	m_pitch = -atan2f(v.y, sqrtf(v.z * v.z + v.x * v.x));
+	m_yaw = atan2f(v.x, v.z);
 	m_roll = 0.0f;
 }
 
@@ -841,7 +841,7 @@ TRotator::TRotator(const TMatrix3& matrix) // FUNCTION: SHH 0x10c907e0
 {
 	Set(matrix.rz);
 	TMatrix3 tm = ToMatrix3(1, 2, 3);
-	m_roll = (float)atan2(tm.rx ^ matrix.ry, tm.rx ^ matrix.rx);
+	m_roll = atan2f(tm.rx ^ matrix.ry, tm.rx ^ matrix.rx);
 }
 
 

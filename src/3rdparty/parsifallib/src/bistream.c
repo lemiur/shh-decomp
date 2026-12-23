@@ -102,19 +102,6 @@ int BufferedIStream_Peek(LPBUFFEREDISTREAM r,  // FUNCTION: SHH 0x10f6ca30
 	return ((tok) ? (BIS_MEMNEQ(r->buf + pos, tok, len) ? -1 : 0) : 0);
 }
 
-int BufferedIStream_AppendBytes(LPBUFFEREDISTREAM r, const BYTE *bytes, int len)
-{
-	if (r->bytesavail + len > r->bufsize) {
-		int NewBufSize;
-		BISFIXBUF(r->bytesavail + len);
-	}
-	if (r->bytesavail && r->pos<r->bytesavail)
-		memmove(r->buf+r->pos+len, r->buf+r->pos, r->bytesavail-r->pos);
-	memcpy(r->buf+r->pos, bytes, len);
-	r->bytesavail+=len;
-	return 0;
-}
-
 /*===========================================================================
   FUNCTION
     BufferedIStream_ResetBuf

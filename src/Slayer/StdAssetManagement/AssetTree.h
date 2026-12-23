@@ -52,7 +52,7 @@ struct TAssetTree {
 	void XML_Serialize(TXMLPropertyFormatter& formatter); // assettree.cpp:507
 	void SerializeBinary(TArchive& archive); // assettree.cpp:299
 	bool Scan(PackageSystem::Helpers::TScanContext& context); // assettree.cpp:665
-	bool FoundDuplicates() const;
+	bool FoundDuplicates() const { return m_foundDuplicates; }
 	TStrTable& GetFileStringTable(); // assettree.h:100
 	char* GetStringData(); // assettree.h:101
 protected:

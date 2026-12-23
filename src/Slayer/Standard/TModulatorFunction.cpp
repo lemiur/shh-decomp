@@ -53,7 +53,7 @@ void TModulatorFunction::GetValueList(int count, float* list) // FUNCTION: SHH 0
 
 		for (int i = 0; i < count; ++i)
 		{
-			double sine = sin(list[i]);
+			double sine = sinf(list[i]);
 			list[i] = (float)(sine * sine);
 		}
 		break;

@@ -76,7 +76,7 @@ struct TArray : public TArrayManaged /* +0x0 */ {
 	typedef T* iterator;
 	typedef T const* const_iterator;
 	typedef int (*CmpProc)(T const*, T const*);
-	TArray(); // stddynarray.hpp:38
+	TArray(); // stddynarray.hpp:38
 	TArray(int);
 	TArray(int, T const&);
 	TArray(const TArray<T>&);
@@ -93,30 +93,30 @@ struct TArray : public TArrayManaged /* +0x0 */ {
 	void Reserve(int lengthToReserve); // stddynarray.hpp:212
 	int Capacity() const; // stddynarray.hpp:223
 	void Shrink();
-	T const* Begin() const; // stddynarray.hpp:243
+	T const* Begin() const; // stddynarray.hpp:243
 	T* Begin(); // stddynarray.hpp:263
 	T const* End() const; // stddynarray.hpp:253
-	T* End(); // stddynarray.hpp:273
+	T* End(); // stddynarray.hpp:273
 	T const& Front() const;
 	T& Front();
 	T const& Back() const;
 	T& Back(); // stddynarray.hpp:313
-	T const& operator[](int _idx) const; // stddynarray.hpp:323
+	T const& operator[](int _idx) const; // stddynarray.hpp:323
 	T& operator[](int _idx); // stddynarray.hpp:333
 	T const& At(int _idx) const; // stddynarray.hpp:343
-	T& At(int _idx); // stddynarray.hpp:354
+	T& At(int _idx); // stddynarray.hpp:354
 	int Add(T const& value = T()); // stddynarray.hpp:364
 	void Add(const TArray<T>&); // stddynarray.hpp:399
 	template <class Iterator> void Add(Iterator first, Iterator last);
 	int AddUnique(T const& value) { return Contains(value) ? -1 : Add(value); }
 	T& AddAndGet(T const& = T());
-	T* Insert(T*, T const&); // stddynarray.hpp:419
+	T* Insert(T*, T const&); // stddynarray.hpp:419
 	void Insert(T*, const TArray<T>&);
 	void Erase(T*);
-	void Erase(T* first, T* last); // stddynarray.hpp:511
-	T* Data(); // stddynarray.hpp:614
+	void Erase(T* first, T* last); // stddynarray.hpp:511
+	T* Data(); // stddynarray.hpp:614
 	T const* Data() const;
-	void InsertAtIndex(int, T const&); // stddynarray.hpp:633
+	void InsertAtIndex(int, T const&); // stddynarray.hpp:633
 	bool Remove(int);
 	bool Remove(int, int);
 	bool RemoveItem(T const&);

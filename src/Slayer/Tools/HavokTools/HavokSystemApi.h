@@ -612,6 +612,13 @@ inline hkThreadMemory& hkThreadMemory::getInstance()
 	return *hkThreadMemory__s_threadMemoryInstance.getData();
 }
 
+inline void* hkReferencedObject::operator new(unsigned int nbytes)
+{
+	hkReferencedObject* b = static_cast<hkReferencedObject*>(hkThreadMemory::getInstance().allocateChunk(static_cast<int>(nbytes), HK_MEMORY_CLASS_OBJECT));
+	b->m_memSizeAndFlags = static_cast<unsigned short>(nbytes);
+	return b;
+}
+
 inline void hkReferencedObject::operator delete(void* p)
 {
 	hkReferencedObject* b = static_cast<hkReferencedObject*>(p);

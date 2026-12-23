@@ -1,6 +1,8 @@
 #ifndef HAVOKCONSTRAINTS_H
 #define HAVOKCONSTRAINTS_H
 
+#include "../../Slayer/StdGlobal/StdGlobalMeshProperties.h"
+
 struct IObject;
 struct TMatrix4;
 struct TVector;
@@ -48,6 +50,7 @@ TConstraint* CreateStiffSpring(TRigidBody* ra, TRigidBody* rb, const TMatrix4& t
 TConstraint* CreateStiffSpring(IObject* bodyA, IObject* bodyB, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivotA, const TVector& pivotB);
 TConstraint* CreatePrismatic(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot, const TVector& axis, float minLinearLimit, float maxLinearLimit, float breakThreshold);
 TConstraint* CreatePrismatic(IObject* bodyA, IObject* bodyB, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot, const TVector& axis, float minLinearLimit, float maxLinearLimit, float breakThreshold);
+TConstraint* CreateConstraint(IObject* owner, const TMeshConstraintInfo::TBaseConstraint* constraintInfo);
 }
 }
 

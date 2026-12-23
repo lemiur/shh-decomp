@@ -403,7 +403,7 @@ bool TArchiveReadFile::Tag(const char* value) // FUNCTION: SHH 0x100a8610
 		{
 			TString str;
 			*this << str;
-			if (StrCmp(value, *str) == 0)
+			if (StrCmp(value, str.GetBufPtr()) == 0)
 				bResult = true;
 			else
 

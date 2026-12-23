@@ -22,18 +22,18 @@ TInterpolator::TInterpolator(float tickTime) // FUNCTION: SHH 0x1007c6b0
 {
 	m_anyDelta = false;
 	m_matrix.Identity();
-	SetInterpTime(tickTime);
+	m_tEnd = tickTime;
+	m_tEndRcp = 1.0 / m_tEnd;
 }
-
 
 
 void TInterpolator::Reset(const TMatrix4& matrix) // FUNCTION: SHH 0x1007bb60
 {
 	m_matrix = matrix;
 	m_tNow = 0.0f;
-	m_posFrom = m_matrix.GetTranslation();
+	m_posFrom = m_matrix.rl;
 	m_anyDelta = false;
-	m_posTo = m_matrix.GetTranslation();
+	m_posTo = m_matrix.rl;
 	m_quatFrom = m_quatTo = MQuatFromMatrix(m_matrix);
 }
 
@@ -41,16 +41,16 @@ void TInterpolator::Reset(const TMatrix4& matrix) // FUNCTION: SHH 0x1007bb60
 void TInterpolator::Reset(float tickTime, const TMatrix4& matrix) // FUNCTION: SHH 0x1007bc20
 {
 	Reset(matrix);
-	SetInterpTime(tickTime);
+	m_tEnd = tickTime;
+	m_tEndRcp = 1.0 / m_tEnd;
 }
-
 
 
 void TInterpolator::SetTarget(const TMatrix4& to) // FUNCTION: SHH 0x1007bc70
 {
 	m_anyDelta = true;
-	m_posTo = to.GetTranslation();
-	m_posFrom = m_matrix.GetTranslation();
+	m_posTo = to.rl;
+	m_posFrom = m_matrix.rl;
 	m_quatTo = MQuatFromMatrix(to);
 	m_quatTo.MakeClosest(m_quatFrom);
 }
@@ -60,10 +60,10 @@ void TInterpolator::SetTarget(const TQuat& to_orient, const TVector& to_pos) // 
 {
 	m_anyDelta = true;
 	m_quatTo = to_orient;
-	m_posFrom = m_matrix.GetTranslation();
+	m_posFrom = m_matrix.rl;
 	m_posTo = to_pos;
-	*m_matrix.Get_Matrix3() = MMatrix3FromQuat(m_quatFrom);
-	m_matrix.GetTranslation() = m_posFrom;
+	*reinterpret_cast<TMatrix3*>(&m_matrix) = MMatrix3FromQuat(m_quatFrom);
+	m_matrix.rl = m_posFrom;
 	m_quatTo.MakeClosest(m_quatFrom);
 }
 
@@ -77,8 +77,8 @@ void TInterpolator::SetTargetPos(const TVector& vector) // FUNCTION: SHH 0x1007b
 }
 void TInterpolator::GetFullTarget(TMatrix4& target) const // FUNCTION: SHH 0x1007bfb0
 {
-	*target.Get_Matrix3() = MMatrix3FromQuat(m_quatTo);
-	target.GetTranslation() = m_posTo; }
+	*reinterpret_cast<TMatrix3*>(&target) = MMatrix3FromQuat(m_quatTo);
+	target.rl = m_posTo; }
 
 const TMatrix4& TInterpolator::Elapse(float time) // FUNCTION: SHH 0x1007c760
 {
@@ -91,11 +91,11 @@ const TMatrix4& TInterpolator::Elapse(float time) // FUNCTION: SHH 0x1007c760
 	m_tNow += time;
 	float t = m_tNow * m_tEndRcp;
 	TQuat q = MQuatSlerp(m_quatFrom, m_quatTo, t, true);
-	*m_matrix.Get_Matrix3() = MMatrix3FromQuat(q);
+	*reinterpret_cast<TMatrix3*>(&m_matrix) = MMatrix3FromQuat(q);
 
 
 
-	m_matrix.GetTranslation() = m_posFrom + (m_posTo - m_posFrom) * t;
+	m_matrix.rl = m_posFrom + (m_posTo - m_posFrom) * t;
 	if (m_tNow >= m_tEnd)
 		m_anyDelta = false;
 	return m_matrix;
@@ -116,11 +116,11 @@ void TInterpolator::ElapseToTarget() // FUNCTION: SHH 0x1007c9e0
 	m_tNow = m_tEnd;
 	float t = m_tNow * m_tEndRcp;
 	TQuat q = MQuatSlerp(m_quatFrom, m_quatTo, t, true);
-	*m_matrix.Get_Matrix3() = MMatrix3FromQuat(q);
+	*reinterpret_cast<TMatrix3*>(&m_matrix) = MMatrix3FromQuat(q);
 
 
 
-	m_matrix.GetTranslation() = m_posFrom + (m_posTo - m_posFrom) * t;
+	m_matrix.rl = m_posFrom + (m_posTo - m_posFrom) * t;
 	if (m_tNow >= m_tEnd)
 		m_anyDelta = false;
 }

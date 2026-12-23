@@ -70,7 +70,11 @@ bool TMap2DBit::Init(int nWidth, int nHeight, bool bClear) // FUNCTION: SHH 0x10
 	{
 		if (bClear || m_nCells > nOldCells)
 		{
-			Free();
+			if (m_pData)
+			{
+				Mem_Free(m_pData);
+				m_pData = 0;
+			}
 			m_pData = new unsigned char[m_nCells];
 			if (m_pData)
 				return true;
@@ -79,19 +83,14 @@ bool TMap2DBit::Init(int nWidth, int nHeight, bool bClear) // FUNCTION: SHH 0x10
 	}
 	else
 	{
-		Free();
+		if (m_pData)
+		{
+			Mem_Free(m_pData);
+			m_pData = 0;
+		}
 	}
 
 	return m_pData ? true : false;
-}
-
-inline void TMap2DBit::Free()
-{
-	if (m_pData)
-	{
-		Mem_Free(m_pData);
-		m_pData = 0;
-	}
 }
 
 void TMap2DBit::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10c9ba10
@@ -107,7 +106,3 @@ void TMap2DBit::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10c9ba10
 	aArchive.Serialize(GetData(), GetBytes());
 }
 
-void TMap2DBit::Zero()
-{
-	memset(m_pData, 0, m_nCells);
-}

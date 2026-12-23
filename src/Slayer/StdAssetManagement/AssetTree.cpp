@@ -1161,10 +1161,10 @@ inline char* TAssetTree::GetStringData()
 	return m_pStringData;
 }
 
-bool TAssetTree::FoundDuplicates() const
-{
-	return m_foundDuplicates;
-}
+
+
+
+
 
 // FUNCTION: SHH 0x10bd4d10 ??_F?$THashString@G$0BDN@@@QAEXXZ
 // FUNCTION: SHH 0x10bd4d90 ??1TSubEntry@TAssetSubtree@TAssetTree@PackageSystem@@QAE@XZ

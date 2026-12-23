@@ -43,6 +43,7 @@ typedef struct {
 long global_bytes=0;
 long start_time=-1;
 
+#ifdef _VDBG_GRAPHFILE /* retail has neither _VDBG_malloc nor _VDBG_free: VC8 rejects their void * arithmetic */
 static void *_insert(void *ptr,long bytes,char *file,long line){
   ((head *)ptr)->file=file;
   ((head *)ptr)->line=line;
@@ -118,7 +119,7 @@ static void *_insert(void *ptr,long bytes,char *file,long line){
 
   global_bytes+=(bytes-HEAD_ALIGN);
 
-  return((char *)ptr+HEAD_ALIGN); /* VC8: no void * arithmetic */
+  return(ptr+HEAD_ALIGN);
 }
 
 static void _ripremove(void *ptr){
@@ -176,6 +177,7 @@ static void _ripremove(void *ptr){
 
   pointers[insert]=NULL;
 }
+#endif
 
 void _VDBG_dump(void){ // FUNCTION: SHH 0x10c708a0
   int i;
@@ -188,10 +190,11 @@ void _VDBG_dump(void){ // FUNCTION: SHH 0x10c708a0
 
 }
 
+#ifdef _VDBG_GRAPHFILE
 extern void *_VDBG_malloc(void *ptr,long bytes,char *file,long line){
   bytes+=HEAD_ALIGN;
   if(ptr){
-    ptr=(char *)ptr-HEAD_ALIGN; /* VC8: no void * arithmetic */
+    ptr-=HEAD_ALIGN;
     _ripremove(ptr);
     ptr=realloc(ptr,bytes);
   }else{
@@ -203,9 +206,10 @@ extern void *_VDBG_malloc(void *ptr,long bytes,char *file,long line){
 
 extern void _VDBG_free(void *ptr,char *file,long line){
   if(ptr){
-    ptr=(char *)ptr-HEAD_ALIGN; /* VC8: no void * arithmetic */
+    ptr-=HEAD_ALIGN;
     _ripremove(ptr);
     free(ptr);
   }
 }
+#endif
 

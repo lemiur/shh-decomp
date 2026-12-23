@@ -941,7 +941,7 @@ struct TProperty_Material : public TProperty_EngineResource
 	inline bool Class::IsTypeOf(TTypeInfoPrim aTypeInfo) const { return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo); } \
 	inline TTypeInfoPrim Class::GetParentTypeInfo() const { return Parent::GetRTTI(); } \
 	inline const char* Class::GetRTTIName() { return #Class; } \
-	inline const char* Class::GetTypeName() { return GetRTTIName(); }
+	inline const char* Class::GetTypeName() { return #Class; }
 
 PROPERTY_TEMPLATE_RTTI(TProperty_Bool)
 PROPERTY_TEMPLATE_RTTI(TProperty_Integer)
