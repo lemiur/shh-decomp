@@ -14,12 +14,12 @@
 
 
 INSTANCE_IMPLEMENT(IEntity, IObject) // FUNCTION: SHH 0x10333dc0 // FUNCTION: SHH 0x10333dd0 // FUNCTION: SHH 0x10333de0 // FUNCTION: SHH 0x10333df0 // FUNCTION: SHH 0x10333e00
-
+// Adds no settings of its own to a new object.
 IEntity::IEntity() // FUNCTION: SHH 0x10333e40
 {
 
 }
-
+// Nothing to release beyond the members.
 IEntity::~IEntity() // FUNCTION: SHH 0x10333e60
 {
 }

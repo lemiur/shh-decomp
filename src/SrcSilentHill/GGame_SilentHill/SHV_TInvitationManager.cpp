@@ -5,12 +5,12 @@
 TInvitationManager::TInvitationManager() // FUNCTION: SHH 0x10ea6c00
 {
 }
-
+// Drops all waiting messages.
 TInvitationManager::~TInvitationManager() // FUNCTION: SHH 0x10ea6c30
 {
 	RemoveAll();
 }
-
+// Shows a new prompt on top of the current one. A display time of 0 keeps it up until it is popped.
 void TInvitationManager::Push(TIDString tidMessage, float disptime) // FUNCTION: SHH 0x10ea6c90
 {
 	if (tidMessage.IsEmpty() || PushingTheSameTIDTwice(tidMessage))
@@ -28,7 +28,7 @@ void TInvitationManager::Push(TIDString tidMessage, float disptime) // FUNCTION:
 
 	DisplayTopItem();
 }
-
+// Drops the newest prompt and shows an untimed one below it again. A timed prompt still on screen stays up.
 void TInvitationManager::Pop() // FUNCTION: SHH 0x10ea6db0
 {
 	if (!m_msgStack.Length())
@@ -43,14 +43,14 @@ void TInvitationManager::Pop() // FUNCTION: SHH 0x10ea6db0
 
 
 }
-
+// Forgets up to 10 stacked prompts. A prompt that is already on screen is not taken down.
 void TInvitationManager::RemoveAll() // FUNCTION: SHH 0x10ea6df0
 {
 	int nRemaining = 10;
 	while (m_msgStack.Length() && nRemaining > 0) { m_msgStack.Pop(); --nRemaining; }
 }
 
-
+// Takes the top prompt off the screen if it has no time limit or its time is up.
 void TInvitationManager::RemoveTopItemFromDisplay() // FUNCTION: SHH 0x10ea6e30
 {
 
@@ -67,7 +67,7 @@ void TInvitationManager::RemoveTopItemFromDisplay() // FUNCTION: SHH 0x10ea6e30
 		}
 	}
 }
-
+// Shows the top prompt and notes the time. A timed prompt that was already shown is not started again.
 void TInvitationManager::DisplayTopItem() // FUNCTION: SHH 0x10ea6f00
 {
 	_UI::IUIManager* pUImgr = _UI::IUIManager::Instance();
@@ -89,7 +89,7 @@ void TInvitationManager::DisplayTopItem() // FUNCTION: SHH 0x10ea6f00
 		}
 	}
 }
-
+// Returns true if the message is the same as the prompt on top of the stack.
 bool TInvitationManager::PushingTheSameTIDTwice(TIDString newmsg) // FUNCTION: SHH 0x10ea7050
 {
 	if (m_msgStack.Length())
@@ -100,7 +100,7 @@ bool TInvitationManager::PushingTheSameTIDTwice(TIDString newmsg) // FUNCTION: S
 	}
 	return false;
 }
-
+// Drops timed prompts from the top of the stack once their time is up, stopping at the first live one.
 void TInvitationManager::RemoveExpiredItems() // FUNCTION: SHH 0x10ea7150
 {
 

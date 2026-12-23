@@ -52,7 +52,7 @@
 
 
 
-
+// Placeholder for references that stop the linker from removing unused classes. It is empty here.
 void TGSilentHillInterface::UnDeadstrip(bool bAlwaysTrue) // FUNCTION: SHH 0x10de7160
 {
 

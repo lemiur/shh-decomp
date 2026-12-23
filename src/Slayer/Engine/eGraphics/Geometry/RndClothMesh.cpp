@@ -55,20 +55,20 @@ bool TRndClothMeshInterface::m_bEnableRenderCollisionPrimitives;
 
 
 
-
+// Has no state of its own; an instanced cloth mesh joins the list of live cloths in CreateFromTemplate().
 TRndClothMeshInterface::TRndClothMeshInterface() // FUNCTION: SHH 0x11030e50
 {
 }
 
 
-
+// Takes this cloth mesh off the list of live cloths.
 TRndClothMeshInterface::~TRndClothMeshInterface() // FUNCTION: SHH 0x11030e70
 {
 	RemoveClothMeshFromList(this);
 }
 
-
-
+// Adds a cloth mesh to the list that is synchronized every frame. Templates are ignored; only instances are
+// listed.
 void TRndClothMeshInterface::AddClothMeshToList(TRndClothMeshInterface* pClothMesh) // FUNCTION: SHH 0x11030e90
 {
 	if (static_cast<TRndClothMesh*>(pClothMesh)->m_bInstanced)
@@ -82,7 +82,7 @@ void TRndClothMeshInterface::AddClothMeshToList(TRndClothMeshInterface* pClothMe
 
 
 
-
+// Takes an instanced cloth mesh off the list of live cloths. Templates are never on it, so they are ignored.
 void TRndClothMeshInterface::RemoveClothMeshFromList(TRndClothMeshInterface* pClothMesh) // FUNCTION: SHH 0x11030ec0
 {
 	if (static_cast<TRndClothMesh*>(pClothMesh)->m_bInstanced)
@@ -96,7 +96,7 @@ void TRndClothMeshInterface::RemoveClothMeshFromList(TRndClothMeshInterface* pCl
 
 
 
-
+// Turns cloth simulation on and sizes the table of shared cloth data.
 void TRndClothMeshInterface::Init() // FUNCTION: SHH 0x11030ef0
 {
 	for (unsigned int i = 0; i < sizeof(m_bGlobalClothEnable) / sizeof(m_bGlobalClothEnable[0]); ++i)
@@ -110,14 +110,14 @@ void TRndClothMeshInterface::Init() // FUNCTION: SHH 0x11030ef0
 
 
 
-
+// Forgets all listed cloth meshes and shared cloth data.
 void TRndClothMeshInterface::Shutdown() // FUNCTION: SHH 0x11030f30
 {
 	ClearAllLists();
 }
 
 
-
+// Turns cloth simulation back on for the next map and forgets the cloth meshes and shared data of the old one.
 void TRndClothMeshInterface::OnMapUnload() // FUNCTION: SHH 0x11030f40
 {
 	for (unsigned int i = 0; i < sizeof(m_bGlobalClothEnable) / sizeof(m_bGlobalClothEnable[0]); ++i)
@@ -132,7 +132,7 @@ void TRndClothMeshInterface::OnMapUnload() // FUNCTION: SHH 0x11030f40
 
 
 
-
+// Empties the list of live cloths and the table of shared data. It does not free the shared arrays themselves.
 void TRndClothMeshInterface::ClearAllLists() // FUNCTION: SHH 0x11030f80
 {
 	m_currentListOfInterfaces.Clear();
@@ -141,7 +141,7 @@ void TRndClothMeshInterface::ClearAllLists() // FUNCTION: SHH 0x11030f80
 
 
 
-
+// Applies the reset, enable and attachment requests that were made on each live cloth mesh since the last call.
 void TRndClothMeshInterface::SynchronizeAllForMultithreading() // FUNCTION: SHH 0x11030fa0
 {
 	enum { GameBuffer = 0, SimulationBuffer = 0 };
@@ -155,7 +155,7 @@ void TRndClothMeshInterface::SynchronizeAllForMultithreading() // FUNCTION: SHH 
 	}
 }
 
-
+// Adds one reference to a shared cloth array, registering it on first use, and returns the same pointer.
 void* TRndClothMeshInterface::AcquireSharedResource(void* pResource, bool bDeleteOnRelease) // FUNCTION: SHH 0x11031010
 {
 	unsigned int hashKey = reinterpret_cast<unsigned int>(pResource) >> 4;
@@ -173,8 +173,8 @@ void* TRndClothMeshInterface::AcquireSharedResource(void* pResource, bool bDelet
 
 
 
-
-
+// Drops one reference to a shared cloth array. When the last one is gone, the array is freed if it was
+// registered with bDeleteOnRelease, and forgotten.
 void TRndClothMeshInterface::ReleaseSharedResource(void* pResource) // FUNCTION: SHH 0x110310b0
 {
 	unsigned int hashKey = reinterpret_cast<unsigned int>(pResource) >> 4;
@@ -203,14 +203,14 @@ void TRndClothMeshInterface::ReleaseSharedResource(void* pResource) // FUNCTION:
 
 
 
-
+// Turns the simulation of all cloth in the game on or off at once.
 void TRndClothMeshInterface::SetEnabledAllClothMeshes(bool enable) // FUNCTION: SHH 0x110311e0
 {
 	m_bGlobalClothEnable[0] = enable;
 }
 
 
-
+// Returns whether cloth simulation is switched on for the whole game.
 bool TRndClothMeshInterface::GetEnabledAllClothMeshes() // FUNCTION: SHH 0x110311f0
 {
 	return m_bGlobalClothEnable[0];
@@ -218,7 +218,7 @@ bool TRndClothMeshInterface::GetEnabledAllClothMeshes() // FUNCTION: SHH 0x11031
 
 
 
-
+// Allocates cloth memory aligned to 16 bytes, for vector data. Release it with FreeMemoryAlignedForCloth().
 void* TRndClothMesh::AllocMemoryAlignedForCloth(unsigned int sizeInBytesRequested) // FUNCTION: SHH 0x11031200
 {
 	TTrivialMemoryPool::Enable();
@@ -230,15 +230,15 @@ void* TRndClothMesh::AllocMemoryAlignedForCloth(unsigned int sizeInBytesRequeste
 
 
 
-
+// Frees a block that came from AllocMemoryAlignedForCloth().
 void TRndClothMesh::FreeMemoryAlignedForCloth(void* pMemoryBlock) // FUNCTION: SHH 0x11031230
 {
 	Mem_Free(pMemoryBlock);
 }
 
 
-
-
+// Starts as an active but empty cloth: no vertices, no constraints, no wind and no gravity. It counts as a
+// template until CreateFromTemplate() marks a copy as an instance.
 TRndClothMesh::TRndClothMesh() // FUNCTION: SHH 0x11031250
 {
 	m_pParentMesh = 0;
@@ -322,8 +322,8 @@ TRndClothMesh::TRndClothMesh() // FUNCTION: SHH 0x11031250
 
 
 
-
-
+// Drops the references to the arrays shared with other instances and frees the arrays that belong to this cloth
+// alone.
 TRndClothMesh::~TRndClothMesh() // FUNCTION: SHH 0x110319f0
 {
 	ReleaseSharedResources();
@@ -422,8 +422,8 @@ TRndClothMesh::~TRndClothMesh() // FUNCTION: SHH 0x110319f0
 
 
 
-
-
+// Points this cloth at the template's read-only arrays (bind pose, constraints, triangles, texture coordinates)
+// and adds a reference to each. Arrays inside a memory image are not freed when the last reference goes.
 void TRndClothMesh::AcquireSharedResources(TRndClothMesh* pTemplateClothMesh, bool bIsMemoryImage) // FUNCTION: SHH 0x11031ca0
 {
 	bool bDeleteOnRelease = !bIsMemoryImage;
@@ -473,7 +473,7 @@ void TRndClothMesh::AcquireSharedResources(TRndClothMesh* pTemplateClothMesh, bo
 
 
 
-
+// Drops this cloth's references to the arrays it shares with other instances of the same template.
 void TRndClothMesh::ReleaseSharedResources() // FUNCTION: SHH 0x11031df0
 {
 	if (m_pBindPoseVertices)
@@ -520,7 +520,7 @@ void TRndClothMesh::ReleaseSharedResources() // FUNCTION: SHH 0x11031df0
 }
 
 #define CLOTH_SIZE_ERROR "Cloth mesh structure sizes have changed. It's used in mem images and the size change will invalidate them."
-
+// Asserts that the cloth structures still have the sizes that saved memory images were built with.
 void TRndClothMesh::VerifyStructSizesCorrect() // FUNCTION: SHH 0x11031f30 // The retail assertions require a fresh cloth layout and byte check.
 {
 
@@ -544,14 +544,14 @@ void TRndClothMesh::VerifyStructSizesCorrect() // FUNCTION: SHH 0x11031f30 // Th
 #undef CLOTH_SIZE_ERROR
 
 
-
+// Asks for the cloth to return to its bind pose. The request takes effect after the next synchronization.
 void TRndClothMesh::Reset() // FUNCTION: SHH 0x11032490
 {
 	m_interfaceFlags |= CLOTH_RESET_REQUEST;
 }
 
 
-
+// Asks for this cloth's simulation to be switched on or off at the next synchronization.
 void TRndClothMesh::SetEnabled(bool enable) // FUNCTION: SHH 0x110324b0
 {
 	if (enable)
@@ -567,15 +567,15 @@ void TRndClothMesh::SetEnabled(bool enable) // FUNCTION: SHH 0x110324b0
 }
 
 
-
+// Returns whether this cloth is simulated. A request made with SetEnabled() shows only after synchronization.
 bool TRndClothMesh::GetEnabled() const // FUNCTION: SHH 0x11032510
 {
 	return m_bIsActive;
 }
 
 
-
-
+// Asks for one attachment point to be pinned or released at the next synchronization. A released point no
+// longer follows the skeleton.
 void TRndClothMesh::SetEnableAttachmentBinding(unsigned int bindingIndex, bool enable) // FUNCTION: SHH 0x11032530
 {
 	ASSERT(bindingIndex < m_numOfAttachmentBindings);
@@ -585,8 +585,8 @@ void TRndClothMesh::SetEnableAttachmentBinding(unsigned int bindingIndex, bool e
 }
 
 
-
-
+// Applies the requests made since the last call: reset, enable or disable, and attachment changes. A reset goes
+// first and postpones the others to the next call.
 void TRndClothMesh::SynchronizeForMultithreading() // FUNCTION: SHH 0x110325d0
 {
 	if (m_interfaceFlags & CLOTH_RESET_REQUEST)
@@ -641,9 +641,9 @@ void TRndClothMesh::SynchronizeForMultithreading() // FUNCTION: SHH 0x110325d0
 
 
 
-
-
-
+// Creates a live cloth from a loaded template and adds it to the list of live cloths. The constant arrays are
+// shared with the template; positions, bindings, collision shapes and normals are copied. The caller owns the
+// result.
 TRndClothMesh* TRndClothMesh::CreateFromTemplate(const TRndClothMesh* pTemplateClothMesh) // FUNCTION: SHH 0x110326f0
 {
 	ASSERTMSG(!pTemplateClothMesh->m_bInstanced, "This should only be called by templates!");
@@ -752,7 +752,7 @@ TRndClothMesh* TRndClothMesh::CreateFromTemplate(const TRndClothMesh* pTemplateC
 
 
 
-
+// Copies the four bone weights and bone indices of one point from the loaded data into a binding.
 static inline void CopySkinningWeightsAndIndices(const float* pSrcWeights, const int* pSrcIndices, float* pDstWeights, unsigned int* pDstIndices)
 {
 	for (unsigned int i = 0; i < 4; ++i)
@@ -765,8 +765,8 @@ static inline void CopySkinningWeightsAndIndices(const float* pSrcWeights, const
 
 
 
-
-
+// Builds the list of pinned vertices, the ones that follow the skeleton instead of the simulation. Every point
+// starts enabled in its bind pose.
 void TRndClothMesh::ExtractAttachmentBindings(const TRndClothMeshData* pClothMeshData) // FUNCTION: SHH 0x11032ca0
 {
 	ASSERT(m_pAttachmentBindings == NULL);
@@ -809,8 +809,8 @@ void TRndClothMesh::ExtractAttachmentBindings(const TRndClothMeshData* pClothMes
 
 
 
-
-
+// Allocates the normals and tangents, and copies the texture coordinates, render triangles and collision
+// triangles from the loaded data. Then computes the first normals and tangents.
 void TRndClothMesh::ExtractRenderData(const TRndClothMeshData* pClothMeshData) // FUNCTION: SHH 0x110330a0
 {
 	TTrivialMemoryPool::Enable();
@@ -866,8 +866,8 @@ void TRndClothMesh::ExtractRenderData(const TRndClothMeshData* pClothMeshData) /
 	TTrivialMemoryPool::Disable();
 }
 
-
-
+// Loads a cloth template: simulation settings, wind, vertices, pinned points, distance constraints and the
+// spheres and capsules it collides with.
 void TRndClothMesh::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x11033480
 {
 
@@ -1117,8 +1117,8 @@ void TRndClothMesh::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110334
 
 }
 
-
-
+// Finishes a cloth that was loaded as part of a memory image. Its shared arrays live in the image, so they are
+// never freed one by one.
 void TRndClothMesh::MemoryImagePostLoad() // FUNCTION: SHH 0x11035280
 {
 	SetEnabled(m_bIsActive);
@@ -1141,7 +1141,7 @@ void TRndClothMesh::MemoryImagePostLoad() // FUNCTION: SHH 0x11035280
 
 
 
-
+// Detaches the cloth from the live list and the shared data before its memory image is unloaded.
 void TRndClothMesh::MemoryImagePreUnload() // FUNCTION: SHH 0x110352b0
 {
 	RemoveClothMeshFromList(this);
@@ -1155,8 +1155,8 @@ void TRndClothMesh::MemoryImagePreUnload() // FUNCTION: SHH 0x110352b0
 
 
 
-
-
+// Prepares the forces of the next simulation step: wind, with a random change in strength up to half the
+// turbulence either way, plus gravity and damping. Without wind only the last two apply.
 void TRndClothMesh::UpdateGlobalForces(float deltaTime) // FUNCTION: SHH 0x110352d0
 {
 	if (m_bUseWind)
@@ -1189,13 +1189,13 @@ void TRndClothMesh::UpdateGlobalForces(float deltaTime) // FUNCTION: SHH 0x11035
 
 
 
-
+// Returns the larger of two iteration counts.
 static inline unsigned int MaxClothIterations(unsigned int a, unsigned int b)
 {
 	return a >= b ? a : b;
 }
 
-
+// Adds iterations (up to 32) with smaller steps if the frame time grew by over 16 ms since the last call.
 void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIterations, float& newTimeStep) // FUNCTION: SHH 0x11035540
 {
 	newNumIterations = m_numOfIterations;
@@ -1236,7 +1236,7 @@ void TRndClothMesh::GetCurrentIterationsAndTimestep(unsigned int& newNumIteratio
 
 
 
-
+// Moves the collision spheres and capsules to the current positions of the bone-bound points that define them.
 void TRndClothMesh::UpdateWithCurrentBindingPositions() // FUNCTION: SHH 0x11035730
 {
 	for (unsigned int i = 0; i < m_numOfSphereBindings; ++i)
@@ -1321,7 +1321,7 @@ void TRndClothMesh::UpdateWithCurrentBindingPositions() // FUNCTION: SHH 0x11035
 
 
 static inline void InterpolateBindingsInlined(TRndClothMeshSkinnedBinding* __restrict pBindings, unsigned int numBindings, float lerpAmount);
-
+// Remembers where the points were at the end of the last frame, as the start for interpolation.
 void TRndClothMesh::UpdatePreviousPositionsForBindings(TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings) // FUNCTION: SHH 0x11035ca0
 {
 	for (unsigned int i = 0; i < numBindings; ++i)
@@ -1333,7 +1333,7 @@ void TRndClothMesh::UpdatePreviousPositionsForBindings(TRndClothMeshSkinnedBindi
 
 
 
-
+// Moves each point between its previous position (lerpAmount 0) and its final position (lerpAmount 1).
 static inline void InterpolateBindingsInlined(TRndClothMeshSkinnedBinding* __restrict pBindings, unsigned int numBindings, float lerpAmount)
 {
 	for (unsigned int i = 0; i < numBindings; ++i)
@@ -1342,7 +1342,7 @@ static inline void InterpolateBindingsInlined(TRndClothMeshSkinnedBinding* __res
 		MVectorLerp(binding.m_currentPosition, binding.m_previousPosition, binding.m_finalPosition, lerpAmount);
 	}
 }
-
+// Moves each point between its previous position (lerpAmount 0) and its final position (lerpAmount 1).
 void TRndClothMesh::InterpolateBindings(TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings, float lerpAmount) // FUNCTION: SHH 0x11035d00
 {
 	InterpolateBindingsInlined(pBindings, numBindings, lerpAmount);
@@ -1438,8 +1438,8 @@ void TRndClothMesh::InterpolateBindings(TRndClothMeshSkinnedBinding* pBindings, 
 
 
 
-
-
+// Moves the pinned points and collision shapes part of the way from last frame's pose to this frame's pose.
+// lerpAmount runs from 0 to 1, so fast movement is spread over the simulation iterations.
 void TRndClothMesh::InterpolateAllBindings(float lerpAmount) // FUNCTION: SHH 0x11035d60
 {
 	InterpolateBindingsInlined(m_pAttachmentBindings, m_numOfAttachmentBindings, lerpAmount);
@@ -1453,8 +1453,8 @@ void TRndClothMesh::InterpolateAllBindings(float lerpAmount) // FUNCTION: SHH 0x
 
 
 
-
-
+// Adds a collision capsule of another cloth or of a model, which can be the one this cloth belongs to. The
+// capsule is silently dropped when the fixed-size list is full.
 void TRndClothMesh::AddExternalTaperedCapsule(const TRndClothMeshExternalTaperedCapsule& taperedCapsule) // FUNCTION: SHH 0x11035f70
 {
 	if (m_numOfExternalTaperedCapsules < sizeof(m_externalTaperedCapsules) / sizeof(m_externalTaperedCapsules[0]))
@@ -1466,7 +1466,7 @@ void TRndClothMesh::AddExternalTaperedCapsule(const TRndClothMeshExternalTapered
 
 
 
-
+// Moves the capsules of other objects part of the way from their previous to their final position.
 void TRndClothMesh::InterpolateExternalTaperedCapsuleConstraints(float lerpAmount) // FUNCTION: SHH 0x11035fd0
 {
 	for (unsigned int i = 0; i < m_numOfExternalTaperedCapsules; ++i)
@@ -1480,8 +1480,8 @@ void TRndClothMesh::InterpolateExternalTaperedCapsuleConstraints(float lerpAmoun
 
 
 
-
-
+// Poses this cloth's own collision spheres and capsules for the new frame, following one bone each if the
+// parent is skinned, or just the parent's transform if not. Does nothing without a parent.
 void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderable* pParentRenderable) // FUNCTION: SHH 0x11036060
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateInternalCollisionPrimitives");
 	const unsigned int numSkinningInfluences = 1;
@@ -1603,8 +1603,8 @@ void TRndClothMesh::UpdateInternalCollisionPrimitives(const TRndDynamicRenderabl
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
-
+// Computes where the pinned vertices should be this frame, from the parent's transform or, when boneGroupID is
+// valid, from its bones. Released points are skipped.
 void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentRenderable, unsigned int boneGroupID) // FUNCTION: SHH 0x11036a80 // MATCH-PENDING: R17, grouped matrix products preserve 0x111253a0 only with an unconfirmed TVector(n) conversion in one TPlane::Compute branch.
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "Cloth_UpdateAttachmentPoints");
@@ -1650,7 +1650,7 @@ void TRndClothMesh::UpdateAttachmentPoints(const TRndDynamicRenderable* pParentR
 
 
 
-
+// Returns true if the given vertex has an attachment binding, even one that is currently disabled.
 bool TRndClothMesh::IsAnAttachmentPoint(unsigned int vertIndex) const // FUNCTION: SHH 0x11036c50
 {
 	for (unsigned int i = 0; i < m_numOfAttachmentBindings; ++i)
@@ -1668,15 +1668,15 @@ bool TRndClothMesh::IsAnAttachmentPoint(unsigned int vertIndex) const // FUNCTIO
 
 
 
-
+// Blends from a to b; an amount of 0 gives a and 1 gives b.
 float TRndClothMesh::LerpFloat(float a, float b, float amount) // FUNCTION: SHH 0x11036cb0
 {
 	float invAmount = 1.0f - amount;
 	return a * invAmount + b * amount;
 }
 
-
-
+// Returns true if any collision sphere or capsule moved more than 5 units this frame. Only the first end of
+// each capsule is checked.
 bool TRndClothMesh::HasChangedSuddenly() // FUNCTION: SHH 0x11036cf0
 {
 
@@ -1725,8 +1725,8 @@ bool TRndClothMesh::HasChangedSuddenly() // FUNCTION: SHH 0x11036cf0
 		return false;
 }
 
-
-
+// Returns the largest movement of any tapered capsule end this frame, as a multiple of its radius, rounded
+// down. The caller uses it as a number of iterations. Spheres and plain capsules are ignored.
 unsigned int TRndClothMesh::ComputeNumOfAdditionalIterationsRequiredForSuddenChanges() const // FUNCTION: SHH 0x110370a0
 {
 	unsigned int iterationsSpheres = 0, iterationsCapsules = 0, iterationsTaperedCapsules = 0, iterationsTriangleTaperedCapsules = 0;
@@ -1781,8 +1781,8 @@ unsigned int TRndClothMesh::ComputeNumOfAdditionalIterationsRequiredForSuddenCha
 
 
 
-
-
+// Drags the pinned vertices to their new places in small steps, then rebuilds the old positions so that each
+// vertex keeps the speed it had before. This stops a sudden move from adding energy to the cloth.
 void TRndClothMesh::PrepareClothForSuddenChange(unsigned int numFixupIterations) // FUNCTION: SHH 0x11037520
 {
 	for (unsigned int i = 0; i < m_numOfVertices; ++i)
@@ -1809,8 +1809,8 @@ void TRndClothMesh::PrepareClothForSuddenChange(unsigned int numFixupIterations)
 
 
 
-
-
+// Sets the weight of every vertex back to 1 before the collision tests of an iteration. The weight scales
+// gravity in Integrate().
 void TRndClothMesh::ClearCurrentPositionWeights() // FUNCTION: SHH 0x11037770
 {
 	for (unsigned int i = 0; i < m_numOfVertices; ++i)
@@ -1819,7 +1819,7 @@ void TRndClothMesh::ClearCurrentPositionWeights() // FUNCTION: SHH 0x11037770
 		position.SetW(1.0f);
 	}
 }
-
+// Puts the given points back in their bind pose, with no movement left over from earlier frames.
 void TRndClothMesh::ResetBindingsToBindPose(TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings) // FUNCTION: SHH 0x110377d0
 {
 	for (unsigned int i = 0; i < numBindings; ++i)
@@ -1831,7 +1831,7 @@ void TRndClothMesh::ResetBindingsToBindPose(TRndClothMeshSkinnedBinding* pBindin
 	}
 }
 
-
+// Puts the pinned points and all collision shapes back in their bind pose.
 void TRndClothMesh::ResetAllBindingsToBindPose() // FUNCTION: SHH 0x11037870
 {
 	ResetBindingsToBindPose(m_pAttachmentBindings, m_numOfAttachmentBindings);
@@ -1856,8 +1856,8 @@ void TRndClothMesh::ResetAllBindingsToBindPose() // FUNCTION: SHH 0x11037870
 
 
 
-
-
+// Puts all vertices back in their bind pose, in model space and at rest. The caller then has to move them to
+// the world with TeleportClothMesh().
 void TRndClothMesh::ResetClothMesh() // FUNCTION: SHH 0x11037910
 {
 	for (unsigned int i = 0; i < m_numOfVertices; ++i)
@@ -1867,7 +1867,7 @@ void TRndClothMesh::ResetClothMesh() // FUNCTION: SHH 0x11037910
 		m_pOldPositions[i] = position;
 	}
 }
-
+// Places the given points at their transformed bind pose at once, with nothing to interpolate.
 static void TeleportBindings(const TMatrix4& worldTransform, TRndClothMeshSkinnedBinding* pBindings, unsigned int numBindings) // FUNCTION: SHH 0x11037be0 static TeleportBindings
 {
 	for (unsigned int i = 0; i < numBindings; ++i)
@@ -1879,7 +1879,7 @@ static void TeleportBindings(const TMatrix4& worldTransform, TRndClothMeshSkinne
 		binding.m_finalPosition = pos;
 	}
 }
-
+// Moves the whole cloth from model space to the given world transform in one jump, without adding speed.
 void TRndClothMesh::TeleportClothMesh(const TMatrix4& worldTransform) // FUNCTION: SHH 0x110379b0
 {
 	for (unsigned int i = 0; i < m_numOfVertices; ++i)
@@ -1895,7 +1895,7 @@ void TRndClothMesh::TeleportClothMesh(const TMatrix4& worldTransform) // FUNCTIO
 	TeleportBindings(worldTransform, m_pTaperedCapsuleBindings, m_numOfTaperedCapsuleBindings);
 	TeleportBindings(worldTransform, m_pTriangleTaperedCapsuleBindings, m_numOfTriangleTaperedCapsuleBindings);
 }
-
+// Puts every enabled pinned vertex exactly where its bone or parent holds it.
 void TRndClothMesh::ApplyAttachmentConstraints() // FUNCTION: SHH 0x11037d50
 {
 	for (unsigned int i = 0; i < m_numOfAttachmentBindings; ++i)
@@ -1909,7 +1909,7 @@ void TRndClothMesh::ApplyAttachmentConstraints() // FUNCTION: SHH 0x11037d50
 	}
 }
 
-
+// Makes the old positions equal to the new ones, which stops all movement of the cloth.
 void TRndClothMesh::CopyCurrentPositionsToPrevious() // FUNCTION: SHH 0x11037de0
 {
 	MemCpy(m_pOldPositions, m_pNewPositions, sizeof(TRndClothMeshVector) * m_numOfVertices);
@@ -1920,7 +1920,7 @@ void TRndClothMesh::CopyCurrentPositionsToPrevious() // FUNCTION: SHH 0x11037de0
 
 
 
-
+// Draws the cloth's own tapered capsules as blue wireframes on the 3D debug list, if that debug option is on.
 void TRndClothMesh::RenderDebugCollisionPrimitives() // FUNCTION: SHH 0x11037e20
 {
 	if (!m_bEnableRenderCollisionPrimitives)
@@ -1944,7 +1944,7 @@ void TRndClothMesh::RenderDebugCollisionPrimitives() // FUNCTION: SHH 0x11037e20
 
 
 
-
+// Recomputes the smallest and largest vertex coordinates, from which the cloth's bounding volumes are made.
 void TRndClothMesh::UpdateMinMaxPositions() // FUNCTION: SHH 0x11038170
 {
 	enum { extent = 5000000 };
@@ -1967,9 +1967,9 @@ void TRndClothMesh::UpdateMinMaxPositions() // FUNCTION: SHH 0x11038170
 
 
 
-
-
-
+// Gives the geometry and mesh of every simulated cloth new bounds that fit the moved vertices. The box is
+// relative to the parent's position, the sphere is in world space. A model that has no other mesh gets the same
+// bounds.
 void TRndClothMesh::UpdateParentGeometryBoundingBoxes(TRndClothDeferredJob* pRootJob) // FUNCTION: SHH 0x11038310
 {
 	TRndClothDeferredJob* pCurrentJob = pRootJob;
@@ -2018,13 +2018,13 @@ void TRndClothMesh::UpdateParentGeometryBoundingBoxes(TRndClothDeferredJob* pRoo
 		pCurrentJob = pCurrentJob->m_pNext;
 	}
 }
-
+// One entry in the list of models whose capsules can collide with cloth.
 struct TRndCapsuleContainer
 {
 	TRndModel* m_pModel;
 	TRndCapsuleContainer* m_pNext;
 };
-
+// Gives each cloth with collision flag 4 the capsules of the cloths and models whose boxes touch its own.
 void TRndClothMesh::UpdateExternalCollisionLists(TRndClothDeferredJob* pRootJob, TRndCapsuleContainer* pCapsules) // FUNCTION: SHH 0x11038690
 {
 	TRndCapsuleContainer* pCurrentCapsule = pCapsules;
@@ -2161,8 +2161,8 @@ void TRndClothMesh::UpdateExternalCollisionLists(TRndClothDeferredJob* pRootJob,
 
 
 
-
-
+// Carries out a reset that was asked for with Reset(): puts the cloth back in its bind pose at its last world
+// position, at rest, and turns every attachment point on again.
 void TRndClothMesh::HandleDeferredReset() // FUNCTION: SHH 0x11039050
 {
 	if (m_bDeferReset)
@@ -2193,9 +2193,9 @@ void TRndClothMesh::HandleDeferredReset() // FUNCTION: SHH 0x11039050
 
 
 
-
-
-
+// Simulates every queued cloth for one frame and refreshes the vertices it is drawn with. A cloth that was
+// teleported first gets 16 iterations to settle, then loses the speed it gained and is simulated as usual.
+// Disabled cloth is skipped, but its vertices are still filled in once.
 void TRndClothMesh::UpdateAllSimulations(TRndClothDeferredJob* pJob) // FUNCTION: SHH 0x11039120
 {
 	while (pJob != NULL)

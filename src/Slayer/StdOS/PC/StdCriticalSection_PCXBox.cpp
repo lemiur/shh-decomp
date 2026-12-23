@@ -23,14 +23,14 @@
 
 
 
-
-
+// Returns the Windows critical section stored in the object's raw buffer. Asserts that the buffer is large
+// enough for one.
 inline _RTL_CRITICAL_SECTION* GetCriticalSectionData(TCriticalSection* pCriticalSection) // FUNCTION: SHH 0x10cbd100
 {
 	ASSERTMSG(sizeof(CRITICAL_SECTION) <= sizeof(pCriticalSection->m_bCriticalSectionData), TString("sizeof(CRITICAL_SECTION = %d) is not less than sizeof(pCriticalSection->m_bCriticalSectionData = %d)", sizeof(CRITICAL_SECTION), sizeof(pCriticalSection->m_bCriticalSectionData)));
 	return reinterpret_cast<CRITICAL_SECTION*>(pCriticalSection->m_bCriticalSectionData);
 }
-
+// Creates the lock; spinCount is how often to retry before a blocked thread goes to sleep.
 TCriticalSection::TCriticalSection(int spinCount) // FUNCTION: SHH 0x10cbced0
 {
 
@@ -39,7 +39,7 @@ TCriticalSection::TCriticalSection(int spinCount) // FUNCTION: SHH 0x10cbced0
 	m_bValid = true;
 	InitializeCriticalSectionAndSpinCount(GetCriticalSectionData(this), spinCount);
 }
-
+// Deletes the lock and marks it invalid, so later Enter and Exit calls do nothing.
 TCriticalSection::~TCriticalSection() // FUNCTION: SHH 0x10cbcf00
 {
 	if (m_bValid)
@@ -48,20 +48,20 @@ TCriticalSection::~TCriticalSection() // FUNCTION: SHH 0x10cbcf00
 		m_bValid = false;
 	}
 }
-
+// Waits for the lock and takes it. Does nothing once the object has been destroyed.
 void TCriticalSection::Enter() // FUNCTION: SHH 0x10cbcf40
 {
 	if (m_bValid)
 		EnterCriticalSection(GetCriticalSectionData(this));
 }
 
-
-
+// Tries to take the lock without waiting. Returns nonzero on success, 0 if another thread holds it and -1 if
+// the lock is no longer valid.
 int TCriticalSection::TryEnter() // FUNCTION: SHH 0x10cbcf70
 {
 	return m_bValid ? TryEnterCriticalSection(GetCriticalSectionData(this)) : -1;
 }
-
+// Releases the lock taken by Enter() or TryEnter(). Does nothing once the object has been destroyed.
 void TCriticalSection::Exit() // FUNCTION: SHH 0x10cbcfb0
 {
 	if (m_bValid)
@@ -70,8 +70,8 @@ void TCriticalSection::Exit() // FUNCTION: SHH 0x10cbcfb0
 
 
 
-
-
+// Returns the engine-wide lock for the given category, such as the memory manager or the timers. All of them
+// are created on the first call.
 TCriticalSection& TCriticalSection::StdCriticalSection(STD_CRITSEC_CATEGORY eCategory) // FUNCTION: SHH 0x10cbcfe0
 {
 	static TCriticalSection s_aCriticalSection[STD_CRITSEC_NUMCATEGORIES];

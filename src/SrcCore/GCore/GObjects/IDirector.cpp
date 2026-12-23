@@ -39,13 +39,13 @@ int TDirectorItem::TItemList::ChildIdx(IObject* pObject, const char* pszName) //
 
 	return nReturn;
 }
-
+// Deletes the item at nIndex, with everything below it, and takes it off the list.
 void TDirectorItem::TItemList::RemoveChild(int nIndex) // FUNCTION: SHH 0x10761c20
 {
 	delete (*this)[nIndex];
 	Remove(nIndex);
 }
-
+// Adds every item that has an object to the flat runtime list, then does the same for the items below it.
 void TDirectorItem::TItemList::Init(TDirectorItem::TItemList& aRuntimeList) // FUNCTION: SHH 0x10761c90
 {
 	for (int ii = 0, nTotal = Length(); ii < nTotal; ++ii)
@@ -66,7 +66,7 @@ void TDirectorItem::TItemList::Init(TDirectorItem::TItemList& aRuntimeList) // F
 		pItem->GetItemList().Init(aRuntimeList);
 	}
 }
-
+// Moves an item to the place right after pItemAfter, or to the front if pItemAfter is not in the list.
 void TDirectorItem::TItemList::Reorder(TDirectorItem* pItemChild, TDirectorItem* pItemAfter) // FUNCTION: SHH 0x10761d50
 {
 	Remove(Idx(pItemChild));
@@ -78,7 +78,7 @@ void TDirectorItem::TItemList::Reorder(TDirectorItem* pItemChild, TDirectorItem*
 
 
 
-
+// Refers to one cinematic of an object by its name. Init looks up the cinematic itself later.
 TDirectorItem::TDirectorItem(IObject* pObject, const char* pszName) // FUNCTION: SHH 0x10761d90
 {
 	m_pObject = pObject;
@@ -87,7 +87,7 @@ TDirectorItem::TDirectorItem(IObject* pObject, const char* pszName) // FUNCTION:
 	m_pCinematic = 0;
 
 }
-
+// Copies an item and looks up its cinematic again. The child items are shared with the original, not copied.
 TDirectorItem::TDirectorItem(const TDirectorItem& aItem) // FUNCTION: SHH 0x10761e80
 {
 	m_pObject = aItem.m_pObject;
@@ -99,7 +99,7 @@ TDirectorItem::TDirectorItem(const TDirectorItem& aItem) // FUNCTION: SHH 0x1076
 
 	Init();
 }
-
+// Deletes all the items below this one.
 TDirectorItem::~TDirectorItem() // FUNCTION: SHH 0x10761f70
 {
 	ClearAndDelete(m_aItemList);
@@ -114,7 +114,7 @@ void TDirectorItem::Init() // FUNCTION: SHH 0x10761ff0
 			m_pCinematic = m_pObject->m_pCinematics->GetCinematic(m_nCinematicIndex);
 	}
 }
-
+// Returns the item's cinematic, or null. The editor looks it up by name each time, as it may have changed.
 TCinematic* TDirectorItem::GetCinematic() // FUNCTION: SHH 0x10762180
 {
 
@@ -162,7 +162,7 @@ void TDirectorItem::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10762240
 
 	aArchive << m_aItemList;
 }
-
+// Swaps the stored object reference for the relinked object. Returns false if the object was not found.
 bool TDirectorItem::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, int nRefType) // FUNCTION: SHH 0x10762340
 {
 	bool bReturn = false;
@@ -212,7 +212,7 @@ bool TDirectorItem::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, int nRe
 	}
 	return bReturn;
 }
-
+// Returns true if this item or any item below it refers to the given object.
 bool TDirectorItem::IsRef(unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x10762470
 {
 	bool bReturn = false;
@@ -241,7 +241,7 @@ bool TDirectorItem::IsRef(unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x
 	}
 	return bReturn;
 }
-
+// Replaces one object by another here and in the items below. Returns false if this item lost its object.
 bool TDirectorItem::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // FUNCTION: SHH 0x10762520
 {
 
@@ -285,7 +285,7 @@ bool TDirectorItem::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, in
 	return bReturn;
 }
 
-
+// Adds the objects of this item and all items below it to aRefArray. Child objects are added twice.
 void TDirectorItem::AccumulateRef(TArray<unsigned char *>& aRefArray, int nRefType) // FUNCTION: SHH 0x107626f0
 {
 	if (nRefType == 1) // ertiInstance
@@ -302,7 +302,7 @@ void TDirectorItem::AccumulateRef(TArray<unsigned char *>& aRefArray, int nRefTy
 		}
 	}
 }
-
+// Deletes child items whose object is gone, and clears the names of cinematics that no longer exist.
 void TDirectorItem::UpdateCinematicTree() // FUNCTION: SHH 0x107627d0
 {
 	if (m_pObject)
@@ -346,8 +346,8 @@ void TDirectorItem::UpdateCinematicTree() // FUNCTION: SHH 0x107627d0
 	}
 }
 
-
-
+// Brings the object's cinematic to the director's time. A looping cinematic first plays to its end when it
+// wraps around. If the time went backwards, the cinematic jumps to it without playing the part between.
 void TDirectorItem::Run(float fTime) // FUNCTION: SHH 0x107629b0
 {
 	IObject* pObject = m_pObject;
@@ -379,7 +379,7 @@ void TDirectorItem::Run(float fTime) // FUNCTION: SHH 0x107629b0
 
 
 
-
+// Reads or writes one director item. Reading creates a new item, which the caller then owns.
 TArchive& operator<<(TArchive& aArchive, TDirectorItem*& pItem) // FUNCTION: SHH 0x10762b10
 {
 	if (aArchive.IsReading())
@@ -398,7 +398,7 @@ TArchive& operator<<(TArchive& aArchive, TDirectorItem*& pItem) // FUNCTION: SHH
 
 
 
-
+// Reads or writes the whole tree of items. Reading deletes the old items first.
 void TDirectorItemListImpl::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10762bc0
 {
 	if (aArchive.IsReading())
@@ -411,7 +411,7 @@ void TDirectorItemListImpl::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107
 	aArchive << aList;
 
 }
-
+// Relinks every item to its object after loading or copying. Deletes the items whose object was not found.
 void TDirectorItemListImpl::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, int nRefType) // FUNCTION: SHH 0x10762c10
 {
 	for (int ii = Length() - 1; ii >= 0; --ii)
@@ -424,7 +424,7 @@ void TDirectorItemListImpl::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash,
 		}
 	}
 }
-
+// Returns true if any item in the tree refers to the given object.
 bool TDirectorItemListImpl::IsRef(unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x10762c80
 {
 	bool bReturn = false;
@@ -440,7 +440,7 @@ bool TDirectorItemListImpl::IsRef(unsigned char* nRef, int nRefType) // FUNCTION
 
 	return bReturn;
 }
-
+// Replaces one object by another in the whole tree. Deletes the items left without an object.
 void TDirectorItemListImpl::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // FUNCTION: SHH 0x10762d00
 {
 	for (int ii = Length() - 1; ii >= 0; --ii)
@@ -451,7 +451,7 @@ void TDirectorItemListImpl::UpdateRef(unsigned char* nRefOld, unsigned char* nRe
 		}
 	}
 }
-
+// Adds every object that the tree refers to, to aRefArray.
 void TDirectorItemListImpl::AccumulateRef(TArray<unsigned char *>& aRefArray, int nRefType) // FUNCTION: SHH 0x10762d80
 {
 	for (int ii = 0, iTotal = Length(); ii < iTotal; ++ii)
@@ -498,8 +498,8 @@ INSTANCE_IMPLEMENT(IDirector, IStreamedCinematicManager) // FUNCTION: SHH 0x1076
 
 
 
-
-
+// Controls its child cinematics by default: plays them when triggered and stops them when untriggered. It fades
+// to black at the end, half a second each way, but not at the start. It never sleeps.
 IDirector::IDirector() // FUNCTION: SHH 0x10762e60
 {
 	m_bDirectChildren = true;
@@ -524,12 +524,12 @@ IDirector::IDirector() // FUNCTION: SHH 0x10762e60
 	m_bIsFadingOnEnd = false;
 	Sleep_Allow(false);
 }
-
+// Deletes the tree of director items.
 IDirector::~IDirector() // FUNCTION: SHH 0x107631e0
 {
 	ClearAndDelete(m_aItemList);
 }
-
+// Builds the runtime list of items. A streamed cinematic without camera data does not fade out at the end.
 bool IDirector::Init() // FUNCTION: SHH 0x107632c0
 {
 	UpdateCinematicTree();
@@ -546,7 +546,7 @@ bool IDirector::Init() // FUNCTION: SHH 0x107632c0
 
 	return true;
 }
-
+// Removes outdated entries from the item tree before the director is edited.
 void IDirector::SlayEd_Init() // FUNCTION: SHH 0x10763370
 {
 	UpdateCinematicTree();
@@ -598,7 +598,7 @@ void IDirector::SlayEd_Init() // FUNCTION: SHH 0x10763370
 
 
 
-
+// Shows the director icon in the editor, with links to the objects it triggers when it finishes.
 void IDirector::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10763390
 {
 	dList.Add(new TInstRenderDataSprite("Director", 32.0f));
@@ -611,7 +611,7 @@ void IDirector::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTIO
 }
 
 static const char* CINE_STATES[] = { "CINESTATE_STOP", "CINESTATE_PLAY", "CINESTATE_RESUME", 0 };
-
+// Exposes the item tree, the start and end fades, what to trigger at the end and the trigger behaviour.
 void IDirector::Prop_Serialize() // FUNCTION: SHH 0x10763600
 {
 	IStreamedCinematicManager::Prop_Serialize();
@@ -632,7 +632,7 @@ void IDirector::Prop_Serialize() // FUNCTION: SHH 0x10763600
 	GetClassScriptDef()->Prop_AddDrp("State When Triggered", *(unsigned int*)&m_eStateWhenTriggered, 0, CINE_STATES, 3);
 	GetClassScriptDef()->Prop_AddDrp("State When UnTriggered", *(unsigned int*)&m_eStateWhenUntriggered, 0, CINE_STATES, 3);
 }
-
+// Starts the cinematics, after a fade-out if set. Does nothing if the player is dead and that is not allowed.
 void IDirector::Trigger() // FUNCTION: SHH 0x10763a20
 {
 	if (!m_playIfPlayerIsDead && TGO::GetPlayer() && TGO::GetPlayer()->m_health.current <= 0.0f)
@@ -669,7 +669,7 @@ void IDirector::UnTrigger() // FUNCTION: SHH 0x10763cb0
 	IObject::UnTrigger();
 	Cine_Play(m_eStateWhenUntriggered, false);
 }
-
+// Selects the item's cinematic on its object, and moves it to the director's time unless it is already later.
 void IDirector::StartRunning(TDirectorItem* pItem, float fSplitTime) // FUNCTION: SHH 0x10763ce0
 {
 	fSplitTime = MMax(pItem->GetObject()->Cine_GetTime(), fSplitTime);
@@ -677,12 +677,12 @@ void IDirector::StartRunning(TDirectorItem* pItem, float fSplitTime) // FUNCTION
 	pItem->GetObject()->Cine_Select(pItem->m_nCinematicIndex);
 	pItem->GetObject()->Cine_SetTime(fSplitTime);
 }
-
+// Plays the item up to the given time. The director does this for every item when it finishes.
 void IDirector::StopRunning(TDirectorItem* pItem, float fSplitTime) // FUNCTION: SHH 0x10763d80
 {
 	pItem->Run(fSplitTime);
 }
-
+// Advances the director's clock and brings all items to it. A skipped director runs to its end in one tick.
 void IDirector::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x10763da0
 {
 	if (m_bDirectChildren)
@@ -849,7 +849,7 @@ void IDirector::Cine_Tick(float fElapsed) // FUNCTION: SHH 0x10763da0
 
 
 
-
+// Returns the length of the streamed cinematic in seconds, or 0 if none is loaded.
 float IDirector::GetLastEventTime() // FUNCTION: SHH 0x107642c0 (x87 divide operand order)
 {
 
@@ -875,7 +875,7 @@ float IDirector::GetLastEventTime() // FUNCTION: SHH 0x107642c0 (x87 divide oper
 
 	return TTickTime::TicksToTime(GetStreamedCinematicLength());
 }
-
+// Skips the director: on the next tick it runs to its end. Marks its linked follow-up cinematic as aborted.
 void IDirector::ElapseToEnd() // FUNCTION: SHH 0x107642f0
 {
 
@@ -890,7 +890,7 @@ void IDirector::ElapseToEnd() // FUNCTION: SHH 0x107642f0
 	if (m_pStreamingCinToSkipIfSkipped)
 		m_pStreamingCinToSkipIfSkipped->m_abortedCinematicByPredecessor = true;
 }
-
+// Starts the streamed cinematic and puts every item's cinematic under the director's control.
 void IDirector::Event_CineStart(IStreamedCinematicManager* cine) // FUNCTION: SHH 0x10764340
 {
 	if (m_bDirectChildren)
@@ -958,7 +958,7 @@ void IDirector::Event_CineEnd() // FUNCTION: SHH 0x10764560
 
 	m_isPlaying = false;
 }
-
+// Accepts only the events that suit a director: field of view, fade, time scale, triggers and dialog.
 bool IDirector::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x107646a0
 {
 	bool bReturn = false;
@@ -980,7 +980,7 @@ bool IDirector::Cine_IsEventTypeSupported(int nType) // FUNCTION: SHH 0x107646a0
 
 	return bReturn;
 }
-
+// Returns true once a director that does not loop reaches its end. Plays its items up to that time first.
 bool IDirector::Cine_IsFinished() // FUNCTION: SHH 0x10764700
 {
 
@@ -1009,14 +1009,14 @@ bool IDirector::Cine_IsFinished() // FUNCTION: SHH 0x10764700
 	return bReturn;
 }
 
-
-
+// Reports the streamed cinematic's length as the end time, instead of the time of the director's own last
+// event.
 float IDirector::Cine_GetLastEventTime() // FUNCTION: SHH 0x10764800
 {
 	return GetLastEventTime();
 }
 
-
+// Removes outdated entries from every top-level item's part of the tree.
 void IDirector::UpdateCinematicTree() // FUNCTION: SHH 0x10764820
 {
 	for (int ii = 0, iTotal = m_aItemList.Length(); ii < iTotal; ++ii)
@@ -1024,12 +1024,12 @@ void IDirector::UpdateCinematicTree() // FUNCTION: SHH 0x10764820
 		m_aItemList[ii]->UpdateCinematicTree();
 	}
 }
-
+// Returns the items below pItem, or the director's top-level items if pItem is null.
 TDirectorItem::TItemList& IDirector::GetItemList(TDirectorItem* pItem) // FUNCTION: SHH 0x10764880
 {
 	return pItem ? pItem->GetItemList() : m_aItemList;
 }
-
+// Adds an item for an object's cinematic below pItem, right after pItemAfter. Returns the new item.
 TDirectorItem* IDirector::AddCinematicItem(TDirectorItem* pItem, const char* pszName, IObject* pObject, TDirectorItem* pItemAfter) // FUNCTION: SHH 0x107648c0
 {
 	TDirectorItem* pReturn = new TDirectorItem(pObject, pszName);
@@ -1039,7 +1039,7 @@ TDirectorItem* IDirector::AddCinematicItem(TDirectorItem* pItem, const char* psz
 
 	return pReturn;
 }
-
+// Deletes an item, and all items below it, from its parent's list. A null parent means the top level.
 void IDirector::RemoveCinematicItem(TDirectorItem* pItemParent, TDirectorItem* pItem) // FUNCTION: SHH 0x10764980
 {
 	GetItemList(pItemParent).RemoveChild(GetItemList(pItemParent).Idx(pItem));
@@ -1047,9 +1047,9 @@ void IDirector::RemoveCinematicItem(TDirectorItem* pItemParent, TDirectorItem* p
 
 
 
-
-
-
+// Runs the director's screen fades. Near the end of the cinematics it fades out, holds the colour for a few
+// ticks and fades back into the game. With a starting fade, the cinematics start only after the screen has been
+// covered for the set number of ticks.
 void IDirector::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107649d0
 {
 	if (m_bFadeOnEnd)
@@ -1111,7 +1111,7 @@ void IDirector::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107649d0
 
 	IStreamedCinematicManager::Tick(params);
 }
-
+// Stops the streamed cinematic. If it ends before its end fade and was not skipped, fades back into the game.
 void IDirector::StopStreamedCinematic(bool skipAll, bool allowLoop, bool bDeleting) // FUNCTION: SHH 0x10764fc0
 {
 	if (m_bFadeOnEnd && HasCinematic() && IsPlaying() && !m_bIsFadingOnEnd && !m_looping && !m_pCinematics->IsLooping() && !m_skipStream)

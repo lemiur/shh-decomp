@@ -13,11 +13,11 @@
 
 
 
-
+// Starts without a bone. The weapon's XML file names the one to use.
 TWeaponComponentSHVWear::TWeaponComponentSHVWear() : m_attachBone(""), m_pAttachment(0) // FUNCTION: SHH 0x10ee80b0
 {
 }
-
+// Attaches the item to its bone when equipped, unless it is busy. Also answers where the item is held.
 bool TWeaponComponentSHVWear::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10ee8120
 {
 
@@ -55,7 +55,7 @@ bool TWeaponComponentSHVWear::BeginAction(const int actionToFulfill, void* actio
 
 	return true;
 }
-
+// Stops following the bone when the item is taken off or picked up.
 bool TWeaponComponentSHVWear::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10ee83b0
 {
 
@@ -78,7 +78,7 @@ bool TWeaponComponentSHVWear::EndAction(const int actionToFinish) // FUNCTION: S
 	return true;
 }
 
-
+// Returns true only for equipping, the one action a worn item offers.
 bool TWeaponComponentSHVWear::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10ee8410
 {
 	if (actionToFulfill == WEAPON_ACTION_EQUIP)
@@ -86,14 +86,14 @@ bool TWeaponComponentSHVWear::HasActionAvailable(const int actionToFulfill, void
 
 	return false;
 }
-
+// Registers the component with its weapon.
 bool TWeaponComponentSHVWear::Init(IWeapon* owner) // FUNCTION: SHH 0x10ee8430
 {
 	Parent::Init(owner);
 
 	return true;
 }
-
+// Keeps the worn item on its bone while it is in use.
 void TWeaponComponentSHVWear::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ee8450
 {
 	if (GetInUse())
@@ -101,7 +101,7 @@ void TWeaponComponentSHVWear::Tick(const TGTickParams& params) // FUNCTION: SHH 
 
 
 }
-
+// Moves the item onto its bone and returns the new position. An item without an owner is dropped.
 TMatrix4 TWeaponComponentSHVWear::UpdateHeldPosition() // FUNCTION: SHH 0x10ee8490
 {
 	TMatrix4 tmReturn = GetOwner()->Mtx_GetWorld();
@@ -136,7 +136,7 @@ TMatrix4 TWeaponComponentSHVWear::UpdateHeldPosition() // FUNCTION: SHH 0x10ee84
 	return tmReturn;
 }
 
-
+// Reads or writes the name of the bone the item is worn on.
 void TWeaponComponentSHVWear::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee8710
 {
 	f.XML_Attr("Bone", m_attachBone);

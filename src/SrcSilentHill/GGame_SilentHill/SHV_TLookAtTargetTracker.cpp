@@ -15,7 +15,7 @@ namespace
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../SrcCore/GCore/GObjects/GPhysicsData.h"
 #include "StdAssert.h"
-
+// Returns false only when the target is ghosted and this entry is not allowed to track ghosted objects.
 bool TObjectTrackingInfo::IsVisible() // FUNCTION: SHH 0x10df16d0
 {
 	if (m_pTarget.GetPtr() && !m_bTrackGhosted)
@@ -31,13 +31,13 @@ bool TObjectTrackingInfo::IsVisible() // FUNCTION: SHH 0x10df16d0
 
 
 
-
+// Starts with no target. The head tracker updates this condition only when it tests it.
 TLookAtTargetTracker::TLookAtTargetTracker() // FUNCTION: SHH 0x10df1730
 	: TTargetConditionBase(UPDATE_WHEN_TESTED), m_currentTarget(0), m_fTimer(0.0f)
 {
 }
 
-
+// Forgets all targets and stops the blur highlight on the current one.
 void TLookAtTargetTracker::Reset() // FUNCTION: SHH 0x10df17e0
 {
 	m_dTargetList.Clear();
@@ -50,14 +50,14 @@ void TLookAtTargetTracker::Reset() // FUNCTION: SHH 0x10df17e0
 
 }
 
-
+// Remembers which character is looking, then picks the best thing for it to look at.
 void TLookAtTargetTracker::UpdateCondition(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x10df1850
 {
 	m_MasterTrackingInfo.m_pTarget = rtti_cast<IObject>(pChar);
 	TickHeadTracker(elapsed);
 }
 
-
+// Returns true while there is something to look at.
 bool TLookAtTargetTracker::IsConditionGood() // FUNCTION: SHH 0x10df18c0
 {
 	if (GetCurrentTarget())
@@ -66,12 +66,12 @@ bool TLookAtTargetTracker::IsConditionGood() // FUNCTION: SHH 0x10df18c0
 	return false;
 }
 
-
+// Returns the object the character should look at now, or null.
 IObject* TLookAtTargetTracker::GetTarget(ICharacter* pChar) // FUNCTION: SHH 0x10df18e0
 {
 	return GetCurrentTarget();
 }
-
+// Draws a light blue line from the character to each object it could look at.
 void TLookAtTargetTracker::RenderDebug() // FUNCTION: SHH 0x10df1900
 {
 	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(m_MasterTrackingInfo.m_pTarget.GetPtr());
@@ -97,8 +97,8 @@ void TLookAtTargetTracker::RenderDebug() // FUNCTION: SHH 0x10df1900
 
 
 
-
-
+// Adds an object the character may look at. The entry starts inactive and its look delay begins once it can be
+// seen.
 void TLookAtTargetTracker::AddTrackable(TObjectTrackingInfo& NewTarget) // FUNCTION: SHH 0x10df1b10
 {
 	if (!NewTarget.m_pTarget.GetPtr())
@@ -126,7 +126,7 @@ void TLookAtTargetTracker::AddTrackable(TObjectTrackingInfo& NewTarget) // FUNCT
 	AddTargetToList(NewTarget);
 	m_fTimer = 0.0f;
 }
-
+// Removes every entry for the given object, and stops looking at it if it is the current target.
 void TLookAtTargetTracker::RemoveTrackable(TObjectTrackingInfo& NewTarget) // FUNCTION: SHH 0x10df1b80
 {
 	if (!NewTarget.m_pTarget)
@@ -151,9 +151,9 @@ void TLookAtTargetTracker::RemoveTrackable(TObjectTrackingInfo& NewTarget) // FU
 
 
 
-
-
-
+// Chooses what the character looks at. It checks range, view angle and line of sight for each entry, drops the
+// current target when it fails them, and may switch to a better one after the minimum stare time. Also updates
+// the blur highlight and the timers.
 void TLookAtTargetTracker::TickHeadTracker(float elapsed) // FUNCTION: SHH 0x10df1bc0
 {
 	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(m_MasterTrackingInfo.m_pTarget);
@@ -383,7 +383,7 @@ void TLookAtTargetTracker::TickHeadTracker(float elapsed) // FUNCTION: SHH 0x10d
 
 
 
-
+// Returns the object being looked at, or null if there is none or it no longer exists.
 IObject* TLookAtTargetTracker::GetCurrentTarget() // FUNCTION: SHH 0x10df2440
 {
 	if (m_dTargetList.Length() == 0 || !m_currentTarget)
@@ -392,8 +392,8 @@ IObject* TLookAtTargetTracker::GetCurrentTarget() // FUNCTION: SHH 0x10df2440
 }
 
 
-
-
+// Returns true if the target is within its view angle to either side of the character's facing direction.
+// Height is ignored. Stores the angle in degrees on the entry.
 bool TLookAtTargetTracker::TargetInFOV(ICharacter* pChar, TObjectTrackingInfo* target) // FUNCTION: SHH 0x10df2490
 {
 	ASSERT(pChar);
@@ -420,7 +420,7 @@ bool TLookAtTargetTracker::TargetInFOV(ICharacter* pChar, TObjectTrackingInfo* t
 
 	return false;
 }
-
+// Checks horizontal distance, and height from 20 below to 120 above. A tracking distance of 0 has no limit.
 bool TLookAtTargetTracker::TargetInTrackingRange(ICharacter* pChar, TObjectTrackingInfo* target) // FUNCTION: SHH 0x10df27c0
 {
 
@@ -439,7 +439,7 @@ bool TLookAtTargetTracker::TargetInTrackingRange(ICharacter* pChar, TObjectTrack
 
 	return false;
 }
-
+// Returns true if nothing blocks a line from the character's head height to the target.
 bool TLookAtTargetTracker::TargetInLineOfSight(ICharacter* pChar, TObjectTrackingInfo* target) // FUNCTION: SHH 0x10df28d0
 {
 	TCollision CollisionInfo;
@@ -467,9 +467,9 @@ bool TLookAtTargetTracker::TargetInLineOfSight(ICharacter* pChar, TObjectTrackin
 
 
 
-
-
-
+// Returns true if the new target is a better choice than the best so far, or if there is none yet. It must be
+// closer to straight ahead. If it is also nearer, it must be nearer by more than a small margin and its signed
+// angle must be under 15 degrees, so any target on the negative side passes that test.
 bool TLookAtTargetTracker::IsBestTarget(TObjectTrackingInfo& NewTarget, TObjectTrackingInfo* CurrentBestTarget) // FUNCTION: SHH 0x10df2a90
 {
 	if (!CurrentBestTarget)
@@ -543,8 +543,8 @@ bool TLookAtTargetTracker::IsBestTarget(TObjectTrackingInfo& NewTarget, TObjectT
 
 }
 
-
-
+// Puts a new entry at the front of the list. The array may move in memory, so the pointer to the current target
+// is looked up again.
 void TLookAtTargetTracker::AddTargetToList(TObjectTrackingInfo& NewTarget) // FUNCTION: SHH 0x10df2c00
 {
 
@@ -588,8 +588,8 @@ void TLookAtTargetTracker::AddTargetToList(TObjectTrackingInfo& NewTarget) // FU
 
 }
 
-
-
+// Removes every entry that refers to the same object. If one of them is the current target, the character stops
+// looking at it and its blur ends.
 void TLookAtTargetTracker::RemoveAllMatchingTarget(TObjectTrackingInfo& TargetToRemove) // FUNCTION: SHH 0x10df2d10
 {
 	TObjectTrackingInfo* target = m_dTargetList.Begin();

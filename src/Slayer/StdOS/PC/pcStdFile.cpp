@@ -62,8 +62,8 @@ static unsigned char s_seekScratch[512] = { 0 };
 
 
 
-
-
+// Sets the root folder that all game file names are relative to. The path is made absolute first. Always
+// returns true.
 bool Dir_SetRoot(const char* pszRoot) // FUNCTION: SHH 0x10c15ad0
 {
 
@@ -86,17 +86,17 @@ bool Dir_SetRoot(const char* pszRoot) // FUNCTION: SHH 0x10c15ad0
 
 	return true;
 }
-
+// Creates the folder. Returns false on failure, also when the folder already exists.
 bool Dir_Create(const TFileName& dir) // FUNCTION: SHH 0x10c15b70
 {
 	return _mkdir(dir.GetFullFilePath()) == 0;
 }
-
+// Deletes the folder, which must be empty. Returns true on success.
 bool Dir_Delete(const TFileName& dir) // FUNCTION: SHH 0x10c15b90
 {
 	return _rmdir(dir.GetFullFilePath()) == 0;
 }
-
+// Makes the folder the process's current working directory. Returns true on success.
 bool Dir_Change(const TFileName& dir) // FUNCTION: SHH 0x10c15bb0
 {
 
@@ -210,9 +210,9 @@ bool Dir_Change(const TFileName& dir) // FUNCTION: SHH 0x10c15bb0
 
 
 
-
-
-
+// Replaces dDstList with the files and folders that match filespec; the flags choose whether files, folders and
+// hidden entries are included. The caller owns the entries. Returns false if nothing matched. The "." and ".."
+// folders are always left out.
 bool Dir_Find(TArray<TRefFile *>& dDstList, const TFileName& filespec, bool getFiles, bool getDirs, bool getHidden) // FUNCTION: SHH 0x10c15bd0
 {
 	ClearAndDelete(dDstList);
@@ -255,7 +255,7 @@ bool Dir_Find(TArray<TRefFile *>& dDstList, const TFileName& filespec, bool getF
 
 
 }
-
+// Like Dir_Find(), but sorts the entries by name, ignoring upper and lower case.
 bool Dir_FindSorted(TArray<TRefFile *>& dDstList, const TString& filespec, bool getFiles, bool getDirs, bool getHidden) // FUNCTION: SHH 0x10c15e40
 {
 	bool found = Dir_Find(dDstList, filespec, getFiles, getDirs, getHidden);
@@ -280,7 +280,7 @@ bool Dir_FindSorted(TArray<TRefFile *>& dDstList, const TString& filespec, bool 
 	}
 	return found;
 }
-
+// Returns the process's current working directory in dir. Always returns true.
 bool Dir_GetCurrent(TString& dir) // FUNCTION: SHH 0x10c15fc0
 {
 	char path[256];

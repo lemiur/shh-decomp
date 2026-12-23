@@ -40,7 +40,7 @@
 
 INSTANCE_IMPLEMENT_MP(IDynamicMesh, IMesh) // FUNCTION: SHH 0x10298970 // FUNCTION: SHH 0x10298980 // FUNCTION: SHH 0x10298990 // FUNCTION: SHH 0x102989a0 // FUNCTION: SHH 0x102989b0
 
-
+// Starts as a dynamic physics object that may sleep, with its mass worked out from its shape.
 IDynamicMesh::IDynamicMesh() // FUNCTION: SHH 0x102989f0
 	: m_fLastImpactStimulus(0.0f)
 	, m_fDeactivateTimer(-1.0f)
@@ -54,7 +54,7 @@ IDynamicMesh::IDynamicMesh() // FUNCTION: SHH 0x102989f0
 	m_physicsProps.m_angularDamping = 0.3f;
 	m_myClass = PHYSICS_CLASS_DYNAMIC;
 }
-
+// Exposes the collision sound table and the ragdoll option, and stores the ragdoll attachment points.
 void IDynamicMesh::Prop_Serialize() // FUNCTION: SHH 0x10298b00
 {
 	IMesh::Prop_Serialize();
@@ -62,14 +62,14 @@ void IDynamicMesh::Prop_Serialize() // FUNCTION: SHH 0x10298b00
 	GetClassScriptDef()->Prop_AddBool("StartRagdoll", m_bStartRagdoll, 0);
 	GetClassScriptDef()->Prop_AddInstPtrList("Attachment Point", m_dAttachmentPoints, 256, 2);
 }
-
+// Precaches the mesh and the sounds it makes in collisions.
 void IDynamicMesh::PreCache() // FUNCTION: SHH 0x10298b90
 {
 	IMesh::PreCache();
 	if (!m_collisionSoundEntry.IsEmpty())
 		static_cast<ICollisionSoundManager*>(ICollisionSoundManager::GetSingleton())->PreCacheSoundEntry(m_collisionSoundEntry);
 }
-
+// Starts the mesh as a ragdoll if it is set to or has attachment points. It then hangs from the first one.
 bool IDynamicMesh::Init() // FUNCTION: SHH 0x10298c00
 {
 	memory::TScopeMemTracker memTracker("DynamicMesh", MEMORYGROUP_ENVIRONMENT_ART);
@@ -106,7 +106,7 @@ bool IDynamicMesh::Init() // FUNCTION: SHH 0x10298c00
 	physics::ClearAllocationMark();
 	return true;
 }
-
+// Plays a collision sound when hit while moving, and at most every 3 seconds makes a noise the AI can hear.
 void IDynamicMesh::Event_Bump(const TEventParams_Bump& bump, TEventOutput_Bump& output) // FUNCTION: SHH 0x10298e80
 {
 	if (!m_collisionSoundEntry.IsEmpty())
@@ -130,7 +130,7 @@ void IDynamicMesh::Event_Bump(const TEventParams_Bump& bump, TEventOutput_Bump& 
 		}
 	}
 }
-
+// Hides the mesh and turns off its collision.
 void IDynamicMesh::Ghost() // FUNCTION: SHH 0x102990d0
 {
 	IMesh::Ghost();
@@ -143,7 +143,7 @@ void IDynamicMesh::Ghost() // FUNCTION: SHH 0x102990d0
 		m_pMesh->m_pModel->SetVisible(false);
 	}
 }
-
+// Shows the mesh again and turns its collision back on.
 void IDynamicMesh::UnGhost() // FUNCTION: SHH 0x102991b0
 {
 	IMesh::UnGhost();
@@ -156,7 +156,7 @@ void IDynamicMesh::UnGhost() // FUNCTION: SHH 0x102991b0
 		m_pMesh->m_pModel->SetVisible(true);
 	}
 }
-
+// Counts down after the player has pushed the mesh, and puts its physics to rest when 15 seconds are over.
 void IDynamicMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10299290
 {
 	IMesh::Tick(params);
@@ -171,13 +171,13 @@ void IDynamicMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10299290
 		}
 	}
 }
-
+// Starts ticking the mesh as soon as its physics wakes up.
 void IDynamicMesh::Event_ActivatedByPhysics() // FUNCTION: SHH 0x10299320
 {
 	IMesh::Event_ActivatedByPhysics();
 	SetManagerFlags(managerFlags | 8);
 }
-
+// Stops ticking the mesh once its physics comes to rest, unless it started as a ragdoll.
 void IDynamicMesh::Event_DeactivatedByPhysics() // FUNCTION: SHH 0x10299350
 {
 	IMesh::Event_DeactivatedByPhysics();
@@ -186,14 +186,14 @@ void IDynamicMesh::Event_DeactivatedByPhysics() // FUNCTION: SHH 0x10299350
 		SetManagerFlags(managerFlags & ~8);
 	}
 }
-
+// Fixes one ragdoll bone in place. Always returns false, even if the bone was found.
 bool IDynamicMesh::FreezeTranslationOnRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x10299390
 {
 	if (m_pMesh && m_pMesh->GetRagdollMgr())
 		return m_pMesh->GetRagdollMgr()->FreezeTranslationOfRagdollBone(boneName);
 	return false;
 }
-
+// Moves a fixed ragdoll bone, and the mesh with it, to the given place. bZeroVelocities has no effect.
 void IDynamicMesh::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, const TMatrix4& modelToWorld, bool bZeroVelocities) // FUNCTION: SHH 0x102993f0
 {
 	if (m_pMesh && m_pMesh->GetRagdollMgr())
@@ -202,14 +202,14 @@ void IDynamicMesh::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, 
 		Mtx_SetWorld(modelToWorld, true);
 	}
 }
-
+// Lets a fixed ragdoll bone move freely again. Always returns false, even if the bone was found.
 bool IDynamicMesh::UnFreezeTranslationOnRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x10299470
 {
 	if (m_pMesh && m_pMesh->GetRagdollMgr())
 		return m_pMesh->GetRagdollMgr()->UnfreezeTranslationOfRagdollBone(boneName);
 	return false;
 }
-
+// Replaces the list with the names of all ragdoll bones. Leaves it unchanged if the mesh has no ragdoll.
 void IDynamicMesh::GetRagdollBoneNames(TArray<TIDString>& dBonenames) // FUNCTION: SHH 0x102994d0
 {
 	if (m_pMesh && m_pMesh->GetRagdollMgr())
@@ -217,26 +217,26 @@ void IDynamicMesh::GetRagdollBoneNames(TArray<TIDString>& dBonenames) // FUNCTIO
 		m_pMesh->GetRagdollMgr()->GetRagdollBoneNames(dBonenames);
 	}
 }
-
+// Adds a point that the ragdoll hangs from. A point is listed only once.
 void IDynamicMesh::AddAttachmentPoint(IInstancePtr<IRagdollAttachment> pAttachment) // FUNCTION: SHH 0x10299530
 {
 	m_dAttachmentPoints.AddUnique(pAttachment);
 }
-
+// Removes a point that the ragdoll hangs from.
 void IDynamicMesh::RemoveAttachmentPoint(IInstancePtr<IRagdollAttachment> pAttachment) // FUNCTION: SHH 0x102995b0
 {
 	m_dAttachmentPoints.RemoveItem(pAttachment);
 }
 
 INSTANCE_IMPLEMENT_MP(IRagdollAttachment, IEntity) // FUNCTION: SHH 0x10299610 // FUNCTION: SHH 0x10299620 // FUNCTION: SHH 0x10299630 // FUNCTION: SHH 0x10299640 // FUNCTION: SHH 0x10299650
-
+// Exposes the ragdoll mesh to hold and the name of the bone to hold it by.
 void IRagdollAttachment::Prop_Serialize() // FUNCTION: SHH 0x10299690
 {
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddInstPtr("Linked Ragdoll Mesh", m_pDynamicMesh, 0)->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddIDStr("Bone Name", m_idsBoneName, 0);
 }
-
+// Fixes the mesh's bone to this point. Without a linked mesh it warns and deletes itself.
 void IRagdollAttachment::InitInLevel() // FUNCTION: SHH 0x102996f0
 {
 	if (!m_pDynamicMesh)
@@ -250,7 +250,7 @@ void IRagdollAttachment::InitInLevel() // FUNCTION: SHH 0x102996f0
 		IObject::InitInLevel();
 	}
 }
-
+// Moves the attachment point. In the game, the ragdoll bone fixed to it moves along.
 void IRagdollAttachment::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x102997d0
 {
 	if (!TGO::RunningEditor())
@@ -266,20 +266,20 @@ void IRagdollAttachment::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBo
 
 
 
-
+// Lets go of the ragdoll bone, so that the body falls or hangs only from its other points.
 void IRagdollAttachment::Trigger() // FUNCTION: SHH 0x10299870
 {
 	UnfreezeRagdollBone();
 	IObject::Trigger();
 }
 
-
+// Does not take hold of the bone again. Only passes the event on to IObject.
 void IRagdollAttachment::UnTrigger() // FUNCTION: SHH 0x10299890
 {
 	IObject::UnTrigger();
 }
 
-
+// Moves the mesh here and fixes its bone. Always warns and returns false: the freeze call never returns true.
 bool IRagdollAttachment::FreezeRagdollBone() // FUNCTION: SHH 0x102998b0
 {
 	m_pDynamicMesh->Mtx_SetWorld(Mtx_GetWorld(), true);
@@ -291,13 +291,13 @@ bool IRagdollAttachment::FreezeRagdollBone() // FUNCTION: SHH 0x102998b0
 	m_pDynamicMesh->SetTranslationOfFrozenRagdollBone(m_idsBoneName, Mtx_GetWorld(), false);
 	return true;
 }
-
+// Lets the bone move freely again. Always returns false.
 bool IRagdollAttachment::UnfreezeRagdollBone() // FUNCTION: SHH 0x102999e0
 {
 	IDynamicMesh* pDynamicMesh = m_pDynamicMesh;
 	return pDynamicMesh->UnFreezeTranslationOnRagdollBone(m_idsBoneName);
 }
-
+// Keeps the linked mesh's list of attachment points up to date when a designer links another mesh.
 void IRagdollAttachment::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10299a20
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);

@@ -26,7 +26,7 @@
 
 
 
-
+// Reads or writes one recoil entry: a surface material and the reaction to play when the weapon hits it.
 void TWeaponRecoilData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee8bf0
 {
 	f.XML_Attr("SurfaceMaterial", m_surfaceMaterial);
@@ -34,7 +34,7 @@ void TWeaponRecoilData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 }
 TWeaponComponentWallRecoil::TWeaponComponentWallRecoil() {} // FUNCTION: SHH 0x10ee8c30
 TWeaponComponentWallRecoil::~TWeaponComponentWallRecoil() {} // FUNCTION: SHH 0x10ee8c90
-
+// Returns true for characters, breakable objects and animated meshes, which a swing should not bounce off.
 bool TWeaponComponentWallRecoil::IgnoreRecoilOnObject(IObject* pHitObject) // FUNCTION: SHH 0x10ee8cf0
 {
 	if (rtti_cast<ICharacterCapsules>(pHitObject))
@@ -45,7 +45,7 @@ bool TWeaponComponentWallRecoil::IgnoreRecoilOnObject(IObject* pHitObject) // FU
 		return true;
 	return false;
 }
-
+// When a swing hits a listed surface, plays the matching recoil on its user, if the user's script agrees.
 void TWeaponComponentWallRecoil::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10ee8d40
 {
 	if (GetOwner()->m_currentState != WEAPONSTATE_USE)
@@ -87,7 +87,7 @@ void TWeaponComponentWallRecoil::Event_Bump(const TEventParams_Bump& params, TEv
 		}
 	}
 }
-
+// Reads or writes the list of recoil reactions, one per surface material.
 void TWeaponComponentWallRecoil::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee9330
 {
 	TWeaponComponentBase::XML_Serialize(f);

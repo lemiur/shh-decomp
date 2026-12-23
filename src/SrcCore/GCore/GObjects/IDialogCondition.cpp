@@ -16,7 +16,7 @@ INSTANCE_IMPLEMENT(IDialogCondition, IEntity) // FUNCTION: SHH 0x104d7f60 // FUN
 
 
 
-
+// Starts as false, toggles on each trigger, and is called "Untitled" until a designer describes it.
 IDialogCondition::IDialogCondition() // FUNCTION: SHH 0x104d7fe0
 {
 	managerFlags |= MANAGERFLAG_UNK200000;
@@ -24,7 +24,7 @@ IDialogCondition::IDialogCondition() // FUNCTION: SHH 0x104d7fe0
 	m_triggerMode = TRIGGER_TOGGLE;
 	m_description = "Untitled";
 }
-
+// Names the object after its description.
 bool IDialogCondition::Init() // FUNCTION: SHH 0x104d8080
 {
 	if (!Parent::Init())
@@ -34,7 +34,7 @@ bool IDialogCondition::Init() // FUNCTION: SHH 0x104d8080
 
 	return true;
 }
-
+// Toggles the condition or sets it to true or false, depending on the trigger mode.
 void IDialogCondition::Trigger() // FUNCTION: SHH 0x104d8110
 {
 	switch (m_triggerMode)
@@ -52,13 +52,13 @@ void IDialogCondition::Trigger() // FUNCTION: SHH 0x104d8110
 	Parent::Trigger();
 }
 
-
+// Sets the condition to false, whatever the trigger mode is.
 void IDialogCondition::UnTrigger() // FUNCTION: SHH 0x104d8180
 {
 	m_bState = false;
 	Parent::UnTrigger();
 }
-
+// Exposes the trigger mode, the starting state and the description that dialogue uses to find the condition.
 void IDialogCondition::Prop_Serialize() // FUNCTION: SHH 0x104d81a0
 {
 

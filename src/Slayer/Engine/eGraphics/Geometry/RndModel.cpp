@@ -42,7 +42,7 @@ TRndModel::TRndModel() // FUNCTION: SHH 0x110505c0
 }
 #include "../../../StdGlobal/EGInterface.h"
 #include "../system/RndResourceManager.h"
-
+// Releases the lightmap, the meshes and all other data that this model does not share with a template.
 TRndModel::~TRndModel() // FUNCTION: SHH 0x110507d0
 {
 	if (!(m_flags & 2))
@@ -370,21 +370,21 @@ void TRndModel::CleanUpProceduralGeometryData() // FUNCTION: SHH 0x110515a0
 }
 #include "../system/RndMemImage.h"
 #include "System/RndMemory.h"
-
+// Returns the number of meshes, whether or not they are being drawn.
 unsigned short TRndModel::GetNumMeshes() const // FUNCTION: SHH 0x11051630
 {
 	return m_numMeshes;
 }
 
-
-
+// Returns whether the model as a whole passed the visibility test for the current camera. Single meshes can
+// still be hidden.
 bool TRndModel::IsCurrentlyVisibleToCamera() const // FUNCTION: SHH 0x11051650
 {
 	TRndSMData eyeMask(0);
 	eyeMask.SetBit(127);
 	return (m_smFlags & eyeMask) != 0;
 }
-
+// Chooses the reflection plane that the model and all its meshes take their mirror image from.
 void TRndModel::SetReflectionPlane(TRndReflectionPlane* plane) // FUNCTION: SHH 0x110516f0
 {
 	for (int i = 0; i < m_numMeshes; ++i)
@@ -396,7 +396,7 @@ void TRndModel::SetReflectionPlane(TRndReflectionPlane* plane) // FUNCTION: SHH 
 
 
 }
-
+// Creates the meshes of the model; those of a static model get no transform, except in a skybox.
 void TRndModel::SetNumMeshes(unsigned short numMeshes) // FUNCTION: SHH 0x11051770
 {
 
@@ -427,7 +427,7 @@ void TRndModel::SetNumMeshes(unsigned short numMeshes) // FUNCTION: SHH 0x110517
 }
 
 
-
+// Draws all meshes of the model at once, each geometry with its own material.
 void TRndModel::Render() // FUNCTION: SHH 0x11051970
 {
 	for (unsigned int i = 0; i < m_numMeshes; ++i)
@@ -435,7 +435,7 @@ void TRndModel::Render() // FUNCTION: SHH 0x11051970
 
 
 }
-
+// Loads a model file, or its .pc_mdl version if memory images are on. NULL if it cannot be opened.
 TRndModel* TRndModel::LoadFromFileAndReturnNewModel(const char* name) // FUNCTION: SHH 0x110519e0
 {
 	TRndModel* pNewModel = 0;
@@ -472,8 +472,8 @@ TRndModel* TRndModel::LoadFromFileAndReturnNewModel(const char* name) // FUNCTIO
 
 
 
-
-
+// Loads the model file with exactly this name into an existing resource. Returns false if the file cannot be
+// opened.
 bool TRndModel::LoadFromFileIntoResource(const char* name, TResource<TRndModel>& returnedResource) // FUNCTION: SHH 0x11051af0
 {
 
@@ -499,8 +499,8 @@ bool TRndModel::LoadFromFileIntoResource(const char* name, TResource<TRndModel>&
 }
 
 
-
-
+// Loads a model in the format that the game is set to use: ready-made memory images by default, or the slower
+// intermediate format if memory images are disabled.
 TRndModel* TRndModel::LoadFromArchive(TArchive& archive, bool ignoreMaterials) // FUNCTION: SHH 0x11051bb0
 {
 	TRndModel* pNewModel = 0;
@@ -518,8 +518,8 @@ TRndModel* TRndModel::LoadFromArchive(TArchive& archive, bool ignoreMaterials) /
 
 
 
-
-
+// Returns the triangle strip geometry whose part of the shared index buffer starts at the given index, or NULL
+// if there is none.
 TRndGeometry* TRndModel::FindGeometryStaringAtIndexLocation(unsigned int indexLocation) // FUNCTION: SHH 0x11051c30
 {
 
@@ -541,7 +541,7 @@ TRndGeometry* TRndModel::FindGeometryStaringAtIndexLocation(unsigned int indexLo
 #include "../platform_specific/dx9/RndResource_DX9.h"
 #include "../system/RndDriver.h"
 
-
+// Makes a triangle list of all strips and adjusts the geometries to it. The caller deletes the result.
 unsigned char* TRndModel::ConvertIndexBufferFromTriStripToTriList(unsigned char* pOriginalIndexBufferData, unsigned int numOriginalIndices, bool index16, unsigned int& convertedLength) // FUNCTION: SHH 0x11051ce0
 {
 	unsigned char* pNewIndexBufferData = NULL;
@@ -674,7 +674,7 @@ unsigned char* TRndModel::ConvertIndexBufferFromTriStripToTriList(unsigned char*
 	convertedLength = index16 ? numTriListTriangles * 3 * sizeof(unsigned short) : numTriListTriangles * 3 * sizeof(unsigned int);
 	return pNewIndexBufferData;
 }
-
+// Loads a ready-made memory image of a model, then creates its shared vertex and index buffers.
 TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreMaterials) // FUNCTION: SHH 0x11052160
 {
 	enum { RND_MODEL_MEM_IMAGE_VERSION = 4 };
@@ -971,9 +971,9 @@ TRndModel* TRndModel::LoadFromArchiveMemoryImage(TArchive& archive, bool ignoreM
 
 
 
-
-
-
+// Finishes a model that was loaded as a memory image. Allocates the data that changes at run time (bone
+// matrices, blend shape weights, driver angles), loads the materials and the lightmap by name, and completes
+// the meshes.
 void TRndModel::MemoryImagePostLoad(bool ignoreMaterials) // FUNCTION: SHH 0x11052d20
 {
 	m_flags |= 0x80;
@@ -1083,8 +1083,8 @@ void TRndModel::MemoryImagePostLoad(bool ignoreMaterials) // FUNCTION: SHH 0x110
 
 }
 
-
-
+// Loads a model from the intermediate format, item by item: materials, meshes, bones, blend shapes, the bones
+// that drive blend shapes, and collision capsules.
 void TRndModel::LoadFromArchiveIntermediate(TArchive& archive, bool ignoreMaterials) // FUNCTION: SHH 0x110531d0
 {
 	if (IStandard->base.pIF->pStaticParams && !IStandard->base.pIF->pStaticParams->disableMemoryImages)
@@ -1460,9 +1460,9 @@ void TRndModel::LoadFromArchiveIntermediate(TArchive& archive, bool ignoreMateri
 
 
 
-
-
-
+// Makes this model an instance of a template: names, bone names and materials are shared, while the meshes,
+// bone matrices, blend shape weights and capsules are its own. If the template is streamed and not in memory
+// yet, only the link and the name are set, and the call must be repeated after it has loaded.
 void TRndModel::CreateFromTemplate(TResource<TRndModel>& pTemplateModel, char* pStreamingName) // FUNCTION: SHH 0x11054740
 {
 
@@ -1625,8 +1625,8 @@ void TRndModel::CreateFromTemplate(TResource<TRndModel>& pTemplateModel, char* p
 	TRndTextureProcedureManager::InstantiateTemplatesForModel(this);
 }
 
-
-
+// Drops the meshes, bones and blend shapes this instance took from a streamed template that is being unloaded.
+// The model object stays, so CreateFromTemplate() can fill it again. Does nothing for other models.
 void TRndModel::ReleaseStreamingInstance() // FUNCTION: SHH 0x11055480
 {
 	if (!m_resource.CanBeStreamed() || !(m_flags & 2))
@@ -1711,8 +1711,8 @@ void TRndModel::ReleaseStreamingInstance() // FUNCTION: SHH 0x11055480
 
 }
 
-
-
+// Called by the resource system to load a model file. Its memory is counted under "Models", in the memory group
+// that belongs to the file's folder.
 void* TRndModel::Resource_Load(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x110557a0
 {
 	TMemoryGroup group;
@@ -1725,7 +1725,7 @@ void* TRndModel::Resource_Load(TArchive& archive, int archiveLength, const TFile
 	return model;
 }
 
-
+// Called by the resource system to drop a model; it is queued for deletion, not deleted at once.
 void TRndModel::Resource_Unload(void* pData) // FUNCTION: SHH 0x11055830
 {
 	TRndModel* pModel = static_cast<TRndModel*>(pData);
@@ -1734,7 +1734,7 @@ void TRndModel::Resource_Unload(void* pData) // FUNCTION: SHH 0x11055830
 
 }
 
-
+// Writes statistic number iter (1 to 4) into output and returns its label, or 0 if there are no more.
 const char* TRndModel::Resource_Stat(void* pData, int bytes, int iter, char* output) // FUNCTION: SHH 0x11055850
 {
 	TRndModel* pModel = static_cast<TRndModel*>(pData);
@@ -1761,8 +1761,8 @@ const char* TRndModel::Resource_Stat(void* pData, int bytes, int iter, char* out
 	return 0;
 }
 
-
-
+// Called by the resource system to read which other files a model needs, without loading the model. Older files
+// have no such list and give none.
 void TRndModel::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFileDependency>& fileDependencies) // FUNCTION: SHH 0x110559d0
 {
 	if (archive.IsFileEIFF())
@@ -1809,7 +1809,7 @@ void TRndModel::Resource_GetDependencies(TArchiveReadFile& archive, TArray<TFile
 
 
 
-
+// Makes this object's transform the world matrix for the geometry that is drawn next.
 void TRndDynamicRenderable::SetUpMatrix() const // FUNCTION: SHH 0x11055c00
 {
 	TRndCameraState::SetWorldMtx(m_worldTransform);
@@ -1817,7 +1817,7 @@ void TRndDynamicRenderable::SetUpMatrix() const // FUNCTION: SHH 0x11055c00
 
 
 }
-
+// Adds the model to the render list with index groupBitVector, for one frame only if addPerFrame is set.
 bool TRndModel::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // FUNCTION: SHH 0x11055c70
 {
 	TRndSceneList* pList = TRndScene::GetSceneList(groupBitVector);
@@ -1832,8 +1832,8 @@ bool TRndModel::AddToRenderList(unsigned int groupBitVector, unsigned int addPer
 
 }
 
-
-
+// Finds a mesh by name and puts its index in meshOut. Returns false, and leaves meshOut unchanged, if the model
+// has no such mesh.
 bool TRndModel::GetMesh(const TIDString& name, unsigned short& meshOut) const // FUNCTION: SHH 0x11055cb0
 {
 	unsigned short numMeshes = m_numMeshes;
@@ -1855,7 +1855,7 @@ bool TRndModel::GetMesh(const TIDString& name, unsigned short& meshOut) const //
 
 
 
-
+// Lists the meshes that are linked for drawing (see RenderMeshLink), starting at baseIndex.
 void TRndModel::GetRenderableMeshes(unsigned short baseIndex, TArray<unsigned short>& dOut) const // FUNCTION: SHH 0x11055d30
 {
 	unsigned short numMeshes = m_numMeshes;
@@ -1868,7 +1868,7 @@ void TRndModel::GetRenderableMeshes(unsigned short baseIndex, TArray<unsigned sh
 
 }
 
-
+// Shows or hides all meshes for all cameras except reflection cameras.
 void TRndModel::SetVisibilityForNormalCameras(bool bIsVisible) // FUNCTION: SHH 0x11055da0
 {
 	for (unsigned int i = 0; i < m_numMeshes; ++i)
@@ -1876,7 +1876,7 @@ void TRndModel::SetVisibilityForNormalCameras(bool bIsVisible) // FUNCTION: SHH 
 
 
 }
-
+// Shows or hides all meshes in reflections.
 void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: SHH 0x11055e10
 {
 	for (unsigned int i = 0; i < m_numMeshes; ++i)
@@ -1885,8 +1885,8 @@ void TRndModel::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: 
 
 }
 
-
-
+// Moves a point from the bind pose to the current pose, as the weighted sum of the bones that influence it.
+// With pBoneIndices, the point's bone numbers refer to that list instead of directly to the skeleton.
 void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBoneIndices, const float* pSkinningWeights, const unsigned int* pSkinningIndices, unsigned int numInfluences, const TVector* pSrcPos, TVector* pOutPos) // FUNCTION: SHH 0x11055e80 // MATCH-PENDING: R17, grouped matrix products preserve 0x111253a0 only with an unconfirmed TVector(n) conversion in one TPlane::Compute branch.
 {
 
@@ -1924,7 +1924,7 @@ void TRndModel::SkinPoint(const TRndBoneData* pBoneData, const unsigned int* pBo
 	}
 }
 
-
+// Moves the collision capsules to the current pose or transform, and keeps their previous positions.
 void TRndModel::SkinCapsules() // FUNCTION: SHH 0x11056080
 {
 	if (!m_numCapsules)
@@ -1971,8 +1971,8 @@ void TRndModel::SkinCapsules() // FUNCTION: SHH 0x11056080
 }
 
 
-
-
+// Links mesh linkTo for drawing: GetRenderableMeshes() lists it and Update() keeps its bounds current. base is
+// not used.
 void TRndModel::RenderMeshLink(unsigned short base, unsigned short& linkTo) // FUNCTION: SHH 0x11056340
 {
 	m_pMeshes[linkTo].m_flags |= RND_MESH_RENDER_LINKED;
@@ -2027,8 +2027,8 @@ void TRndModel::Update() // FUNCTION: SHH 0x11056450
 
 }
 
-
-
+// Sets every blend shape weight that is driven by the angle of a bone to zero. ProcessPSDs() then adds the new
+// values.
 void TRndModel::ClearPSDs() // FUNCTION: SHH 0x110566f0
 {
 	if (!m_pPSDData)
@@ -2056,7 +2056,7 @@ void TRndModel::ClearPSDs() // FUNCTION: SHH 0x110566f0
 	}
 }
 
-
+// Adds to each driven blend shape the weight that its table gives for the driver bone's current angle.
 void TRndModel::ProcessPSDs() // FUNCTION: SHH 0x110569a0
 {
 	if (!m_pPSDData)
@@ -2108,14 +2108,14 @@ void TRndModel::ProcessPSDs() // FUNCTION: SHH 0x110569a0
 }
 
 
-
+// Not implemented: does nothing and always returns true, so materials cannot be hidden this way.
 bool TRndModel::SetMaterialVisibility(const TIDString& name, bool) // FUNCTION: SHH 0x11056d70
 {
 	return true;
 
 
 }
-
+// Marks the model and its meshes as belonging to a character instead of a prop or static object.
 void TRndModel::SetAsCharacter() // FUNCTION: SHH 0x11056d80
 {
 	unsigned short numMeshes = m_numMeshes;
@@ -2134,8 +2134,8 @@ void TRndModel::SetAsCharacter() // FUNCTION: SHH 0x11056d80
 
 }
 
-
-
+// Adds a render override, such as a tint, to the geometry in every mesh that uses the given material; the hint
+// is copied for each further mesh. Without a material it applies to the whole model.
 void TRndModel::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x11056e10
 {
 	const unsigned int threadIdx = 0;
@@ -2185,8 +2185,8 @@ void TRndModel::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial
 
 
 
-
-
+// Removes the hints of one type from the geometries that use the given material, or from all geometries if no
+// material is given. The hints of the meshes and the model itself are removed in both cases.
 void TRndModel::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x11056f90
 {
 	unsigned short numMeshes = m_numMeshes;
@@ -2228,7 +2228,7 @@ void TRndModel::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMat
 
 
 
-
+// Drops the visual hints of the model, its meshes and their geometries when the map is unloaded.
 void TRndModel::MapUnloadCleanup() // FUNCTION: SHH 0x11057120
 {
 	enum { NUM_VISUAL_HINT_MANAGERS = sizeof(m_visualHints) / sizeof(m_visualHints[0]) };
@@ -2256,13 +2256,13 @@ void TRndModel::MapUnloadCleanup() // FUNCTION: SHH 0x11057120
 	for (int i = 0; i < NUM_VISUAL_HINT_MANAGERS; ++i)
 		m_visualHints[i].OnMapUnload();
 }
-
+// Queues the model for deletion by the device manager instead of deleting it at once.
 void TRndModel::MarkForDeletion() // FUNCTION: SHH 0x110571f0
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }
 
-
+// Picks 1 of 8 detail levels as a bit (1 is nearest). blendScale fades from 1 to 0 within level 1.
 inline unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION: SHH 0x11059790
 {
 	union
@@ -2290,7 +2290,7 @@ inline unsigned int CalcLODBit(float inputScale, float& blendScale) // FUNCTION:
 
 
 }
-
+// Returns the camera depth divided by the projected radius, or 0 for objects without detail levels.
 inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& camMtx, const float yProj) // FUNCTION: SHH 0x11059860
 {
 	if (pRenderable->m_lodBitField != static_cast<unsigned int>(-1))
@@ -2309,7 +2309,7 @@ inline float CalcLODScale(TRndStaticRenderable* pRenderable, const TMatrix4& cam
 
 }
 
-
+// Selects which meshes are drawn at this distance, and how strongly their blend shapes still show.
 void TRndModel::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float verticalScale) // FUNCTION: SHH 0x11057210
 {
 	if (!IsGhosted() && m_lodBitField != static_cast<unsigned int>(-1))
@@ -2341,7 +2341,7 @@ void TRndModel::CalculateLODAndBlendScale(const TMatrix4& camMtx, const float ve
 
 
 }
-
+// Does nothing on PC.
 void TRndModel::SynchronizeForMultiThreading() // FUNCTION: SHH 0x11057390
 {
 }
@@ -2465,8 +2465,8 @@ void TRndModel::SynchronizeForMultiThreading() // FUNCTION: SHH 0x11057390
 
 
 
-
-
+// Clears the "transparent" and "nearly invisible" flags of the model and all its meshes. A tint sets them
+// according to its opacity.
 void TRndModel::ClearTemporaryFlags() // FUNCTION: SHH 0x110573a0
 {
 	enum { TEMPORARY_STATE_FLAGS = 0x3 };
@@ -2484,7 +2484,7 @@ void TRndModel::ClearTemporaryFlags() // FUNCTION: SHH 0x110573a0
 }
 
 
-
+// Clears the visibility results of all cameras, for the model and all its meshes.
 void TRndModel::ClearSceneManagementFlags() // FUNCTION: SHH 0x11057440
 {
 	m_smFlags.SetBits(0);
@@ -2497,7 +2497,7 @@ void TRndModel::ClearSceneManagementFlags() // FUNCTION: SHH 0x11057440
 }
 
 
-
+// Sets state flags on the model, its meshes and their geometries.
 void TRndModel::AddStateFlag(unsigned int flag, const unsigned int threadIndex) // FUNCTION: SHH 0x110574f0
 {
 	m_stateFlags[threadIndex] += flag;
@@ -2509,7 +2509,7 @@ void TRndModel::AddStateFlag(unsigned int flag, const unsigned int threadIndex) 
 
 
 }
-
+// Clears state flags on the model, its meshes and their geometries.
 void TRndModel::RemoveStateFlag(unsigned int flag, const unsigned int threadIndex) // FUNCTION: SHH 0x11057580
 {
 	m_stateFlags[threadIndex] -= flag;
@@ -2521,7 +2521,7 @@ void TRndModel::RemoveStateFlag(unsigned int flag, const unsigned int threadInde
 
 
 }
-
+// Clears one set of state flags, then sets another, on the model, its meshes and their geometries.
 void TRndModel::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex) // FUNCTION: SHH 0x11057610
 {
 	m_stateFlags[threadIndex] -= removeFlag;
@@ -2535,7 +2535,7 @@ void TRndModel::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeF
 
 
 }
-
+// Passes a light to the meshes that receive dynamic light; skips hidden meshes of a visible model.
 void TRndModel::VisualHint_Light(const TRndLight* pLight, TRndProjectorLightShaderConstants* pProjectorConstants) // FUNCTION: SHH 0x110576c0
 {
 	TRndSMData eyeMask(0);

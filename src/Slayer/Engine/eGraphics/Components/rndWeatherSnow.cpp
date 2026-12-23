@@ -80,7 +80,7 @@ TVectorP TSnowParticle::s_lastGridPos;
 
 
 
-
+// Puts every snowflake back on the free list, so the whole pool can be launched again.
 void TSnowParticleSystem::Reset() // FUNCTION: SHH 0x11187dd0
 {
 	if (m_pMaterials)
@@ -284,9 +284,9 @@ TSnowParticleSystem::TSnowParticleSystem(const unsigned short availableParticles
 
 
 
-
-
-
+// Moves all falling flakes and refills the point sprite buffer. Besides its own velocity, each flake drifts
+// along a precomputed noise table, which gives the swirling motion. Flakes whose life is over return to the
+// free list.
 void TSnowParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x11188850
 {
 	signed char (&motionTable)[64][64][2] = s_perlinTable;
@@ -382,7 +382,7 @@ void TSnowParticleSystem::Update(const float elapsedTime) // FUNCTION: SHH 0x111
 
 }
 
-
+// Draws the same set of flakes in each visible cell of a 43-cell grid that follows the camera.
 void TSnowParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCamera* camera) // FUNCTION: SHH 0x11188b80
 {
 	if (!camera)
@@ -533,8 +533,8 @@ void TSnowParticle::RenderParticles(TSimpleParticleMaterial* pMaterial, TRndCame
 }
 
 
-
-
+// Starts disabled, without a texture or material, and with default ranges for flake size, fall speed, density
+// and life span.
 TRndWeatherSnow::TRndWeatherSnow() // FUNCTION: SHH 0x11189470
 {
 	m_enable = false;
@@ -555,13 +555,13 @@ TRndWeatherSnow::TRndWeatherSnow() // FUNCTION: SHH 0x11189470
 
 }
 
-
+// Frees the snow particle system and the texture reference.
 TRndWeatherSnow::~TRndWeatherSnow() // FUNCTION: SHH 0x111895c0
 {
 	Release();
 }
 
-
+// Drops the snow geometry of the map being unloaded and disables the snow particles.
 void TRndWeatherSnow::OnMapUnload() // FUNCTION: SHH 0x11189620
 {
 	if (m_pParticleMaterial->m_pRenderable)
@@ -574,7 +574,7 @@ void TRndWeatherSnow::OnMapUnload() // FUNCTION: SHH 0x11189620
 
 }
 
-
+// Creates the snow geometry for the new map and fills it with 1000 flakes parked far outside the world.
 void TRndWeatherSnow::OnMapLoad() // FUNCTION: SHH 0x11189680
 {
 	TRndImmGeometry* pGeometry = TRndImmGeometry::Create(4, 1000, 2, 3, static_cast<eRndCoordSystem>(0));
@@ -598,7 +598,7 @@ void TRndWeatherSnow::OnMapLoad() // FUNCTION: SHH 0x11189680
 	m_pOcclusionHint = static_cast<TRndVisualHintP_WeatherData*>(pGeometry->m_visualHints[0].GetFirstHintOfType(RND_VISUALHINT_WEATHER_DATA, RND_VISUALHINTLIFE_PERSISTENT));
 }
 
-
+// Disables snow, unlocks its texture and deletes the snow particle system.
 void TRndWeatherSnow::Release() // FUNCTION: SHH 0x11189870
 {
 	m_enable = false;
@@ -614,7 +614,7 @@ void TRndWeatherSnow::Release() // FUNCTION: SHH 0x11189870
 
 }
 
-
+// Creates the 1000-flake particle system and its depth-tested, blended material. Always returns true.
 bool TRndWeatherSnow::Init() // FUNCTION: SHH 0x11189930
 {
 	enum { MAX_SNOW_PARTICLES = 1000 };
@@ -649,30 +649,30 @@ bool TRndWeatherSnow::Init() // FUNCTION: SHH 0x11189930
 }
 
 
-
+// Draws nothing itself; only returns whether snow is enabled and its texture and particle material are set.
 bool TRndWeatherSnow::Render() // FUNCTION: SHH 0x11189a00
 {
 	if (!m_texHandle.IsPtrValid() || !m_enable || !m_pParticleMaterial)
 		return false;
 	return true;
 }
-
+// Does nothing. Tick() calls it once the last flake is gone after snowfall was told to stop.
 void TRndWeatherSnow::TurnOff() // FUNCTION: SHH 0x11189a60
 {
 }
 
 
-
+// Returns a random flake size within the configured range, in 1/32 units.
 inline float TRndWeatherSnow::GetSnowSize() const // FUNCTION: SHH 0x1118a8f0
 {
 	return TRndWeatherManager::RandInRange(int((m_snowSizeMin) * 32.0), int((m_snowSizeMax) * 32.0));
 }
-
+// Returns a random fall speed within the configured range, scaled by 40.
 inline float TRndWeatherSnow::GetSnowGravity() const
 {
 	return TRndWeatherManager::RandInRange(m_snowGravityMin, m_snowGravityMax) * 40.0;
 }
-
+// Returns a random density factor within the configured range; it scales how many flakes are launched.
 inline float TRndWeatherSnow::GetSnowDensity() const
 {
 	return TRndWeatherManager::RandInRange(m_snowDensityMin, m_snowDensityMax);
@@ -691,9 +691,9 @@ inline float TRndWeatherSnow::GetSnowDensity() const
 
 
 
-
-
-
+// Launches new flakes at the top of the snow cells, carried by the current wind. When snowfall has been told to
+// stop, it launches none and disables the snow once the last flake is gone. Returns false if snow is off, not
+// set up, or no time has passed.
 bool TRndWeatherSnow::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // FUNCTION: SHH 0x11189a70
 {
 	if (!m_texHandle.IsPtrValid() || !m_enable || !m_pParticleMaterial)
@@ -819,7 +819,7 @@ bool TRndWeatherSnow::Tick(const TMatrix4& cameraMatrix, float elapsedTime) // F
 
 
 }
-
+// Sets the flake texture on the material and the particles. Warns if Init() has not run yet.
 void TRndWeatherSnow::SetSnowTexture(TResource<TRndTexture>& texture) // FUNCTION: SHH 0x11189eb0
 {
 	m_texHandle = texture;

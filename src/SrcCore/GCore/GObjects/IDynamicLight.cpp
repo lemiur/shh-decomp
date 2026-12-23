@@ -8,7 +8,7 @@
 // include: c:\slayer\pc\slayer\engine\egraphics\scene
 static inline TEInterface* IEngine() { return IStandard->base.pIF; } static const char* ATTENUATION_TYPES[] = { "None", "Linear", "Exponential", 0 };
 INSTANCE_IMPLEMENT(IDynamicLight, IEntity) // FUNCTION: SHH 0x10295160 // FUNCTION: SHH 0x10295170 // FUNCTION: SHH 0x10295180 // FUNCTION: SHH 0x10295190 // FUNCTION: SHH 0x102951a0
-
+// Starts as a white light of normal strength with linear falloff, attached to nothing.
 IDynamicLight::IDynamicLight() // FUNCTION: SHH 0x102951e0
 	: m_color(1.0f, 1.0f, 1.0f)
 	, m_intensity(1.0f)
@@ -22,7 +22,7 @@ IDynamicLight::IDynamicLight() // FUNCTION: SHH 0x102951e0
 	m_timerGroup = TIMERCAT_RENDERING;
 	managerFlags |= MANAGERFLAG_UNK80;
 }
-
+// Exposes the colour, intensity and falloff, and the object, attachment point and offset to follow.
 void IDynamicLight::Prop_Serialize() // FUNCTION: SHH 0x10295340
 {
 	IObject::Prop_Serialize();
@@ -36,7 +36,7 @@ void IDynamicLight::Prop_Serialize() // FUNCTION: SHH 0x10295340
 	GetClassScriptDef()->Prop_AddFlt("Attachment Offset Y", m_attachmentOffset.y, 0, -1e38f, 1e38f);
 	GetClassScriptDef()->Prop_AddFlt("Attachment Offset Z", m_attachmentOffset.z, 0, -1e38f, 1e38f);
 }
-
+// Creates the render light and sets its colour. It is on from the start only if it has an object to follow.
 bool IDynamicLight::Init() { // FUNCTION: SHH 0x10295500
 	if (!IObject::Init())
 		return false;
@@ -62,7 +62,7 @@ bool IDynamicLight::Init() { // FUNCTION: SHH 0x10295500
 #include "GWatchState.h"
 #include "../../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
 #include "StdDynArray.hpp"
-
+// Binds the light to the named attachment point of its object, or else to the named bone, or the object itself.
 void IDynamicLight::InitInLevel() // FUNCTION: SHH 0x10295640
 {
 	IObject::InitInLevel();
@@ -90,29 +90,29 @@ void IDynamicLight::InitInLevel() // FUNCTION: SHH 0x10295640
 		}
 	}
 }
-
+// Adds the light to this frame's list of lights for the world view.
 void IDynamicLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10295910
 {
 	m_light->AddToRenderList(TRndScene::GetDefaultWorldListID());
 }
-
+// Switches the light on. A dynamic light is only added to the scene while it ticks.
 void IDynamicLight::Trigger() // FUNCTION: SHH 0x10295940
 {
 	IObject::Trigger();
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 }
-
+// Switches the light off by stopping its tick.
 void IDynamicLight::UnTrigger() // FUNCTION: SHH 0x10295970
 {
 	IObject::UnTrigger();
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
-
+// Shows the light icon in the editor.
 void IDynamicLight::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x102959a0
 {
 	renderList.Add(new TInstRenderDataSprite("Light", 32.0f));
 }
-
+// Lists the light's intensity, falloff type and colour, and draws a small white sphere at its position.
 bool IDynamicLight::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10295ab0
 {
 	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -138,26 +138,26 @@ bool IDynamicLight::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mo
 }
 
 INSTANCE_IMPLEMENT(IOmniLight, IDynamicLight) // FUNCTION: SHH 0x10295cf0 // FUNCTION: SHH 0x10295d00 // FUNCTION: SHH 0x10295d10 // FUNCTION: SHH 0x10295d20 // FUNCTION: SHH 0x10295d30
-
+// Starts with a range of 128 units. Init creates the render light.
 IOmniLight::IOmniLight() // FUNCTION: SHH 0x10295d70
 	: m_light(0)
 	, m_range(128.0f)
 {
 }
-
+// Deletes the point light. Despite its name, MarkForDeletion deletes it at once.
 IOmniLight::~IOmniLight() // FUNCTION: SHH 0x10295db0
 {
 	if (m_light)
 		m_light->MarkForDeletion();
 	m_light = 0;
 }
-
+// Exposes the light's range, besides the settings of every dynamic light.
 void IOmniLight::Prop_Serialize() // FUNCTION: SHH 0x10295e50
 {
 	GetClassScriptDef()->Prop_AddFlt("Range", m_range, 0, 0.0f, 1e38f)->nSlayEdPropType = 2;
 	IDynamicLight::Prop_Serialize();
 }
-
+// Creates the point light and gives it its range.
 bool IOmniLight::Init() // FUNCTION: SHH 0x10295ea0
 {
 	if (!IDynamicLight::Init())
@@ -165,7 +165,7 @@ bool IOmniLight::Init() // FUNCTION: SHH 0x10295ea0
 	m_light->SetRange(m_range);
 	return true;
 }
-
+// Moves the light to its own position or to the object it follows, then adds it to this frame's lights.
 void IOmniLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10295f00
 {
 	TMatrix4 lightMatrix(Mtx_GetWorld());
@@ -185,12 +185,12 @@ void IOmniLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x1029
 	m_light->SetMatrix(lightMatrix);
 	IDynamicLight::RenderSetup(params);
 }
-
+// Creates the per-pixel point light that does the actual lighting, for Init to set up.
 TRndLight* IOmniLight::CreateLight() // FUNCTION: SHH 0x10295fa0
 {
 	return m_light = new TRndPixelLight();
 }
-
+// Shows the light's range in the editor as a sphere in the light's colour.
 void IOmniLight::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x10296030
 {
 	IDynamicLight::SlayEd_QueryDrawInfo(renderList);
@@ -201,7 +201,7 @@ void IOmniLight::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // F
 }
 
 INSTANCE_IMPLEMENT(IProjectorLight, IDynamicLight) // FUNCTION: SHH 0x102961a0 // FUNCTION: SHH 0x102961b0 // FUNCTION: SHH 0x102961c0 // FUNCTION: SHH 0x102961d0 // FUNCTION: SHH 0x102961e0
-
+// Starts with a 90 degree beam that reaches 128 units and casts no shadows.
 IProjectorLight::IProjectorLight() // FUNCTION: SHH 0x10296220
 	: m_light(0)
 	, m_fov(90.0f)
@@ -211,14 +211,14 @@ IProjectorLight::IProjectorLight() // FUNCTION: SHH 0x10296220
 	, m_castShadowsDynamic(false)
 {
 }
-
+// Deletes the spotlight and unregisters it from shadow mapping.
 IProjectorLight::~IProjectorLight() // FUNCTION: SHH 0x102962f0
 {
 	if (m_light)
 		m_light->MarkForDeletion();
 	m_light = 0;
 }
-
+// Exposes the shadow options, the beam angle and its clip distances, and an optional texture to project.
 void IProjectorLight::Prop_Serialize() // FUNCTION: SHH 0x102963a0
 {
 	IDynamicLight::Prop_Serialize();
@@ -229,7 +229,7 @@ void IProjectorLight::Prop_Serialize() // FUNCTION: SHH 0x102963a0
 	GetClassScriptDef()->Prop_AddFlt("Far Clip Distance", m_farClip, 0, 0.0f, 1e38f)->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddImg("Custom Texture", "Textures", m_texturePath, 0)->nSlayEdPropType = 2;
 }
-
+// Precaches the texture that the light projects, if it has one.
 void IProjectorLight::PreCache() // FUNCTION: SHH 0x102964f0
 {
 	if (!m_texturePath.IsEmpty())
@@ -238,7 +238,7 @@ void IProjectorLight::PreCache() // FUNCTION: SHH 0x102964f0
 		IEngine()->pRes->PreCache(m_texturePath, RESOURCETYPE_TEXTURE, 0);
 	}
 }
-
+// Creates the spotlight and sets its beam and projected texture. A missing texture only gives a warning.
 bool IProjectorLight::Init() // FUNCTION: SHH 0x102965b0
 {
 	if (!IDynamicLight::Init())
@@ -264,7 +264,7 @@ bool IProjectorLight::Init() // FUNCTION: SHH 0x102965b0
 	m_light->SetFOV(static_cast<float>(m_fov * 3.14159265358979323846f / 180.0));
 	return true;
 }
-
+// Aims the light from its own transform or from the object it follows, then adds it to this frame's lights.
 void IProjectorLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x102968d0
 {
 	TMatrix4 lightMatrix(Mtx_GetWorld());
@@ -284,18 +284,18 @@ void IProjectorLight::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0
 	m_light->SetMatrix(lightMatrix);
 	IDynamicLight::RenderSetup(params);
 }
-
+// Creates the spotlight, with shadows for static and moving objects as set in the editor.
 TRndLight* IProjectorLight::CreateLight() // FUNCTION: SHH 0x10296970
 {
 	return m_light = new TRndProjectorLight(RND_LIGHT_SPOT, m_attenuationType, m_castShadowsStatic, m_castShadowsDynamic, true);
 }
-
+// Shows which way the light points in the editor, along its positive Z axis.
 void IProjectorLight::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x10296a20
 {
 	IDynamicLight::SlayEd_QueryDrawInfo(renderList);
 	renderList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
 }
-
+// Adds the shadow options, clip distances and projected texture to the debug text of the light.
 bool IProjectorLight::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x10296b10
 {
 	IDynamicLight::GetDebugWatchInfo(dList, mode, worldOrigin);

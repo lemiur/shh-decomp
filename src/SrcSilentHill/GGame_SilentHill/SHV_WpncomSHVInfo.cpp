@@ -23,7 +23,7 @@ const char* SHV_PICKUP_TYPES[] = { "item", "weapon", "photo", "clue", "none", 0 
 
 
 
-
+// Defaults: no pickup type, a stackable item that leaves the inventory when used, and the standard pickup text.
 TWeaponComponentSHVInfo::TWeaponComponentSHVInfo() // FUNCTION: SHH 0x10ee6ad0
 	: m_ePickupType(PICKUP_TYPE_NONE), m_inspectionDepth(20.0f), m_inspectionXRotation(0.0f), m_inspectionYRotation(0.0f), m_inspectionZRotation(0.0f),
 	  m_bBeingInspected(false), m_bDeleteOnUse(false), m_bRemoveFromInventoryOnUse(true), m_bStackItem(true), m_bQuickInventoryItem(false), m_bAddedToCharacterLookAt(false), m_bStopped(false)
@@ -33,7 +33,7 @@ TWeaponComponentSHVInfo::~TWeaponComponentSHVInfo() // FUNCTION: SHH 0x10ee6c50
 {
 
 }
-
+// Loads the item's inventory icon ahead of time, if it has one.
 void TWeaponComponentSHVInfo::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee6d00
 {
 
@@ -44,7 +44,7 @@ void TWeaponComponentSHVInfo::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SH
 	if (f.XML_IsReading() && iconFileName.Length())
 		IStandard->base.pIF->pRes->PreCache(iconFileName, RESOURCETYPE_TEXTURE, 0);
 }
-
+// Locks the inventory icon in memory and starts with no inspection or head tracking active.
 bool TWeaponComponentSHVInfo::Init(IWeapon* owner) // FUNCTION: SHH 0x10ee6db0
 {
 	Parent::Init(owner);
@@ -60,7 +60,7 @@ bool TWeaponComponentSHVInfo::Init(IWeapon* owner) // FUNCTION: SHH 0x10ee6db0
 
 	return true;
 }
-
+// Forgets any inspection and head tracking, so that tracking can start afresh. Always returns true.
 bool TWeaponComponentSHVInfo::ReInitialize() // FUNCTION: SHH 0x10ee6f00
 {
 	m_bAddedToCharacterLookAt = false;
@@ -68,7 +68,7 @@ bool TWeaponComponentSHVInfo::ReInitialize() // FUNCTION: SHH 0x10ee6f00
 	m_bStopped = false;
 	return true;
 }
-
+// Answers whether the item is being inspected right now. All other questions get false.
 bool TWeaponComponentSHVInfo::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x10ee6f30
 {
 	switch (questionAsked)
@@ -79,12 +79,12 @@ bool TWeaponComponentSHVInfo::Question(eWeaponQuestions questionAsked, void* que
 	return false;
 }
 
-
+// Gives the item's inventory icon, which is empty if the item has none.
 void TWeaponComponentSHVInfo::GetSmallIconTexture(TResource<TRndTexture>& pTexture) // FUNCTION: SHH 0x10ee6f60
 {
 	pTexture = m_pSmallIconTexture;
 }
-
+// Reads or writes the pickup type, icon, texts, use and pickup scripts, close-up view and inventory rules.
 void TWeaponComponentSHVInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee6f80
 {
 	f.XML_EnumAttr("PickupType", reinterpret_cast<int&>(m_ePickupType), SHV_PICKUP_TYPES);
@@ -106,7 +106,7 @@ void TWeaponComponentSHVInfo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 	f.XML_Attr("StackItem", m_bStackItem);
 	f.XML_Attr("QuickInventoryItem", m_bQuickInventoryItem);
 }
-
+// Makes the player look at the item once it lies loose in the world, unless tracking was stopped.
 void TWeaponComponentSHVInfo::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ee70c0
 {
 	if (m_bAddedToCharacterLookAt)
@@ -115,7 +115,7 @@ void TWeaponComponentSHVInfo::Tick(const TGTickParams& params) // FUNCTION: SHH 
 	if (!GetOwner()->IsHeld() && !m_bStopped && GetOwner()->CanBeDropped() && !GetOwner()->HasOwner())
 		StartHeadTracking();
 }
-
+// Stops the player looking at the item once it is taken. Also turns head tracking on or off, or inspection on.
 bool TWeaponComponentSHVInfo::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10ee7160
 {
 	switch (actionToFulfill)
@@ -140,7 +140,7 @@ bool TWeaponComponentSHVInfo::BeginAction(const int actionToFulfill, void* actio
 	}
 	return Parent::BeginAction(actionToFulfill, actionData);
 }
-
+// Makes the player look at a dropped item, or undoes a head-tracking or inspection request.
 bool TWeaponComponentSHVInfo::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10ee7210
 {
 	switch (actionToFinish)
@@ -172,7 +172,7 @@ bool TWeaponComponentSHVInfo::EndAction(const int actionToFinish) // FUNCTION: S
 
 	return Parent::EndAction(actionToFinish);
 }
-
+// Takes the item off the list of things the player's head turns to. Tick will not put it back.
 void TWeaponComponentSHVInfo::StopHeadTracking() // FUNCTION: SHH 0x10ee72c0
 {
 	if (!m_bAddedToCharacterLookAt)
@@ -195,7 +195,7 @@ void TWeaponComponentSHVInfo::StopHeadTracking() // FUNCTION: SHH 0x10ee72c0
 		pCharSHV->m_LookAtTracker.RemoveTrackable(TrackingInfo);
 	}
 }
-
+// Lets the player's head turn to the item and highlights it, within a horizontal distance of 145 units.
 void TWeaponComponentSHVInfo::StartHeadTracking() // FUNCTION: SHH 0x10ee7430
 {
 	m_bAddedToCharacterLookAt = true;
@@ -225,21 +225,21 @@ void TWeaponComponentSHVInfo::StartHeadTracking() // FUNCTION: SHH 0x10ee7430
 
 
 
-
+// Starts with no weapon names, which means it refills any gun.
 TWeaponComponentAmmoSource::TWeaponComponentAmmoSource() // FUNCTION: SHH 0x10ee75a0
 {
 }
-
+// Nothing to release beyond the members.
 TWeaponComponentAmmoSource::~TWeaponComponentAmmoSource() // FUNCTION: SHH 0x10ee7600
 {
 }
-
+// Reads or writes the names of the weapons this ammo is for.
 void TWeaponComponentAmmoSource::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ee7660
 {
 	Parent::XML_Serialize(f);
 	f.XML_ChildValueList("ReloadWeaponName", m_dReloadWeaponNames);
 }
-
+// When a character touches the ammo, fills the clip and the reserve of every matching gun they carry.
 void TWeaponComponentAmmoSource::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10ee76b0
 {
 	Parent::Event_Bump(params, output);
@@ -277,7 +277,7 @@ void TWeaponComponentAmmoSource::Event_Bump(const TEventParams_Bump& params, TEv
 		}
 	}
 }
-
+// Returns true if the weapon is on the list, or if the list is empty and the weapon is a gun.
 bool TWeaponComponentAmmoSource::ShouldReloadWeapon(IWeapon* pWeapon) // FUNCTION: SHH 0x10ee7850
 {
 

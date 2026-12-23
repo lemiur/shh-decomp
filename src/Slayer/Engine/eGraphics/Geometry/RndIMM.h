@@ -14,7 +14,7 @@ struct TRndInstancedImmGeometry;
 enum eRndCoordSystem;
 struct TRndImmPrim { unsigned int m_primitiveType; float m_scale; int m_add; void SetData(const unsigned int primType, const float scale, const int add) { m_primitiveType = primType; m_scale = scale; m_add = add; } }; struct TRndVtxFormat; enum TRndVtxAttributeUsage;
 enum eIMMStream { IMMSTREAM_VERTEX = 0, IMMSTREAM_CONTROL = 1, IMMSTREAM_MAX = 2 };
-
+// Where one vertex attribute sits inside a vertex, and how many bytes it takes.
 struct TRndImmVtxElementData
 {
 	unsigned char m_offset;
@@ -22,7 +22,7 @@ struct TRndImmVtxElementData
 };
 
 enum { IMM_INVALID_OFFSET = 0xFF }; enum { IMMMATERIAL_INVALID = -1 };
-
+// The memory layout of one vertex: the place of every attribute, and the vertex size in bytes.
 struct TRndImmStreamFormat
 {
 	TRndImmVtxElementData m_element[13][4];
@@ -31,14 +31,14 @@ struct TRndImmStreamFormat
 	void Clean();
 	void SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID);
 };
-
+// A vertex format together with its precomputed layout for writing vertices.
 struct TRndImmVtxFormat
 {
 	TRndVtxFormat* m_pVtxFormat;
 	TRndImmStreamFormat m_streamData;
 	TRndImmVtxFormat() { m_pVtxFormat = 0; } void Destroy() { m_pVtxFormat = 0; } void SetFormat(TRndVtxFormat* pVtxFmt) { m_streamData.SetStreamFormat(pVtxFmt, 0); m_pVtxFormat = pVtxFmt; }
 };
-
+// The writer that code uses to fill a batch: set the attributes of a vertex, then call Next().
 struct TRndImmStreamAPI : public TRndImmPlatformStream
 {
 	void SetPosition(const TVector& position);
@@ -136,7 +136,7 @@ public:
 	TRndImmStream& GetStream(eIMMStream streamID) { return m_dataStream[m_renderBufferIndex][streamID]; } // rndimm.h:372
 	void AddToRenderList(int renderList, int sortGroup); TResource<TRndTexture> GetLightmap() const { return m_pLightmap; } void SetLightmap(const TResource<TRndTexture>& pLightmap) { m_pLightmap = pLightmap; }
 };
-
+// Returns whether the batch is lit like a static object, which primitive type flag 0x100 asks for.
 inline bool TRndImmGeometry::IsLightAsStatic()
 {
 	enum { LIGHT_AS_STATIC = 0x2 };
@@ -157,7 +157,7 @@ struct TRndInstancedImmGeometry : public TRndDynamicRenderable
 	virtual void PrepareRender();
 	virtual void SynchronizeForMultiThreading();
 };
-
+// Starts as a static, never culled instance without a template, and without radiance grid lighting.
 inline TRndInstancedImmGeometry::TRndInstancedImmGeometry() // FUNCTION: SHH 0x10fe8c50
 {
 	SetRenderableType(RND_RENDERABLE_INSTANCEDIMMBATCH);
@@ -170,7 +170,7 @@ inline TRndInstancedImmGeometry::TRndInstancedImmGeometry() // FUNCTION: SHH 0x1
 }
 
 enum eRndCoordSystem;
-
+// Draws simple geometry in one go: SetMaterial(), Begin(), write the vertices, End().
 struct TRndImm : protected TRndImmGeometry
 {
 	struct TRndImmHelperData
@@ -204,7 +204,7 @@ public:
 
 #include "RndImm.hpp"
 #include "RndImm_DX9.hpp"
-
+// Gives access to the full stream behind this vertex writer.
 inline TRndImmStreamAPI::operator TRndImmStream*()
 {
 	return static_cast<TRndImmStream*>(this);

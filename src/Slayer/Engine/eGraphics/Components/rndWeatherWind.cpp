@@ -12,9 +12,9 @@ static const double TWO_PI = 2.0f * 3.1415927f;
 
 
 
-
-
-
+// Sets the steady wind (direction 0 to 359 degrees, strength 0 to 1) and how often the varying wind picks a new
+// target, in seconds. An oddity: the given maximum time is ignored when it is not below the minimum, so the
+// previous maximum stays in use.
 void TRndWthrWind::SetWind(float windDirInDegrees, float windMagnitude, float windChangeMinInSecond, float windChangeMaxInSecond) // FUNCTION: SHH 0x1118a970
 {
 	m_constWindDir = windDirInDegrees;
@@ -66,8 +66,8 @@ void TRndWthrWind::SetWind(float windDirInDegrees, float windMagnitude, float wi
 
 
 
-
-
+// Starts with a steady wind of strength 0.25 at 90 degrees, a varying wind that changes every 3 to 12 seconds,
+// and short gusts every 1 to 4 seconds.
 TRndWthrWind::TRndWthrWind() // FUNCTION: SHH 0x1118abc0
 {
 	m_constWindMag = 0.25f;
@@ -102,7 +102,7 @@ TRndWthrWind::TRndWthrWind() // FUNCTION: SHH 0x1118abc0
 		m_chopDelayMax = m_chopDelayMin;
 }
 
-
+// Adds steady wind, slow variation and gusts into the wind vector; the smooth one omits the gusts.
 void TRndWthrWind::Tick(const float elapseTime) // FUNCTION: SHH 0x1118aea0
 {
 	TVector2 vChopNoise(0.0f, 0.0f);

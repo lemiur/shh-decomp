@@ -117,7 +117,7 @@ static const int SHV_FIRST_STIMULUS_BIT = 13;
 
 
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
+// Reads or writes the object behind an owned pointer. Newer archives can also store a null pointer.
 template <class T>
 inline TArchive& operator<<(TArchive& aArchive, T*& pElem)
 {
@@ -343,7 +343,7 @@ inline TArchive& operator<<(TArchive& aArchive, T*& pElem)
 
 
 
-
+// Called by the resource system before a resource loads. The game has nothing to do at that point.
 void ResourcePreLoadCallback(TResource_Base&) // FUNCTION: SHH 0x10de7170
 {
 
@@ -363,7 +363,7 @@ void ResourcePreLoadCallback(TResource_Base&) // FUNCTION: SHH 0x10de7170
 
 }
 
-
+// Called by the resource system after a resource has loaded. The game has nothing to do at that point.
 void ResourcePostLoadCallback(TResource_Base&) // FUNCTION: SHH 0x10de7180
 {
 
@@ -386,8 +386,8 @@ void ResourcePostLoadCallback(TResource_Base&) // FUNCTION: SHH 0x10de7180
 
 }
 
-
-
+// Startup step of the game module: creates the core interface, the Silent Hill manager and the global TGame
+// object, then hooks the resource load callbacks.
 void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10de7190
 {
 	g_GSilentHillInterface.ScriptAllocatorInit(IStandard, TString(""));
@@ -406,17 +406,17 @@ void GameManager_CreateSilentHill(float& elapse, unsigned int& flags) // FUNCTIO
 
 
 
-
+// Last loading step of the game module. Silent Hill has nothing left to do here.
 void GameManager_CompleteSilentHillLoad(float&, unsigned int&) {} // FUNCTION: SHH 0x10de7300
 
 
-
+// Shutdown step of the game module: destroys the core interface, which also deletes the global TGame object.
 void GameManager_TermSilentHill(float&, unsigned int&) // FUNCTION: SHH 0x10de7310
 {
 	TGCoreInterface::CoreInterfaceDestroy();
 }
 
-
+// Runs one game frame, and asks the game manager for a reload if the game has been set to relaunch.
 void GameManager_TickSilentHill(float& elapse, unsigned int& flags) // FUNCTION: SHH 0x10de7320 // Awaits comparison against the retail callback.
 {
 	if (gGame)
@@ -427,9 +427,9 @@ void GameManager_TickSilentHill(float& elapse, unsigned int& flags) // FUNCTION:
 }
 
 
-
-
-
+// Loads a level file: reads its level properties and its object instances, and hands them to the map manager.
+// Returns the map manager, which becomes the data of the scene resource. The older format without file chunks
+// is still coded here but never chosen.
 void* SlayEdScene_Serialize(TArchive& archive, int archiveLength, const TFileName& filename, void* pExtendedData) // FUNCTION: SHH 0x10de7360
 {
 	bool isEIFFFile = true;
@@ -501,8 +501,8 @@ void* SlayEdScene_Serialize(TArchive& archive, int archiveLength, const TFileNam
 
 
 
-
-
+// Plugs the Silent Hill create, finish, shut-down and tick steps into the engine's "GAME" module, and registers
+// the loader for level files.
 bool TGameManager::SetupGameSpecificModules() // FUNCTION: SHH 0x10de7580 // Awaits comparison of the loader callbacks and asset registration.
 {
 	m_loaders.Modify("GAME", GameManager_CreateSilentHill);
@@ -516,8 +516,8 @@ bool TGameManager::SetupGameSpecificModules() // FUNCTION: SHH 0x10de7580 // Awa
 }
 
 
-
-
+// Makes this object the interface through which the shared game core reaches Silent Hill code. The console
+// options are created later, in InitConsole.
 TGSilentHillInterface::TGSilentHillInterface() // FUNCTION: SHH 0x10de7600
 {
 	SetGCoreInterface(this);
@@ -525,7 +525,7 @@ TGSilentHillInterface::TGSilentHillInterface() // FUNCTION: SHH 0x10de7600
 }
 
 
-
+// Unregisters the interface from the game core and frees the console options.
 TGSilentHillInterface::~TGSilentHillInterface() // FUNCTION: SHH 0x10de7670
 {
 	SetGCoreInterface(0);
@@ -535,14 +535,14 @@ TGSilentHillInterface::~TGSilentHillInterface() // FUNCTION: SHH 0x10de7670
 
 
 
-
+// Lets a game choose the order in which singleton objects start up. Silent Hill keeps the order it is given.
 void TGSilentHillInterface::SortSingletonsForInit(TArray<IObject*>& dObject) // FUNCTION: SHH 0x10de7720
 {}
 
 
 
-
-
+// Sets up the game core, then adds the counter that script binds use to see which characters and interactive
+// meshes are in the level. Also lowers the default strength of facial animation to 0.45.
 void TGSilentHillInterface::Init() // FUNCTION: SHH 0x10de7730 // Verify counter construction and registration.
 {
 	TGCoreInterface::Init();
@@ -556,30 +556,30 @@ void TGSilentHillInterface::Init() // FUNCTION: SHH 0x10de7730 // Verify counter
 	}
 }
 
-
+// Clears all popup messages and subtitles when a level is unloaded, so none carry over to the next one.
 void TGSilentHillInterface::OnMapUnload() // FUNCTION: SHH 0x10de7820
 {
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->PopupMessage_ClearAll();
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Subtitle_ClearAll();
 }
-
+// Shuts down the game core. Silent Hill has nothing of its own to release here.
 void TGSilentHillInterface::DeInit() // FUNCTION: SHH 0x10de7860
 {
 	TGCoreInterface::DeInit();
 }
-
+// Prepares the game core for use inside the level editor, with no setup specific to Silent Hill.
 void TGSilentHillInterface::SlayEd_Init() // FUNCTION: SHH 0x10de7880
 {
 	TGCoreInterface::SlayEd_Init();
 }
-
+// Shuts down the game core when it was running inside the level editor.
 void TGSilentHillInterface::SlayEd_Deinit() // FUNCTION: SHH 0x10de78a0
 {
 	TGCoreInterface::SlayEd_Deinit();
 }
 
-
-
+// Points this module at the engine's standard interface and starts the core's game systems. The game name is
+// not used.
 void TGSilentHillInterface::ScriptAllocatorInit(TIF_Standard* pStandard, const TString& gameName) // FUNCTION: SHH 0x10de78c0
 {
 	StdInterfaceAssign(pStandard->base);
@@ -587,7 +587,7 @@ void TGSilentHillInterface::ScriptAllocatorInit(TIF_Standard* pStandard, const T
 }
 
 
-
+// Shuts down the core's game systems, then reassigns the engine's standard interface.
 void TGSilentHillInterface::ScriptAllocatorDeinit(TIF_Standard* pStandard) // FUNCTION: SHH 0x10de78f0
 {
 	TGCoreInterface::ScriptAllocatorDeinit(pStandard);
@@ -608,21 +608,21 @@ void TGSilentHillInterface::ScriptAllocatorDeinit(TIF_Standard* pStandard) // FU
 
 
 
-
+// Empty body of the "test" console command, a spare slot for trying out code. Always reports success.
 bool TConsoleCommandTest::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10de7920
 {
 	return true;
 }
 
 
-
+// Returns the kinds of thing a script bind can depend on: level, character, interactive mesh (IMS) or weapon.
 void TGSilentHillInterface::GetScriptBindTypeNames(const char**& ppszTypeNames, int& lNumTypes) const // FUNCTION: SHH 0x10de7930
 {
 	ppszTypeNames = sg_ScriptBindTypeNames;
 	lNumTypes = sizeof(sg_ScriptBindTypeNames) / sizeof(*sg_ScriptBindTypeNames);
 }
 
-
+// Matches no bind type of its own, so a bind passed here loads its sequence only if it is an exclude bind.
 void TGSilentHillInterface::LevelInitScriptBind(TScriptBind& rBind) // FUNCTION: SHH 0x10de7950
 {
 	bool bStringsMatch = false;
@@ -640,9 +640,9 @@ void TGSilentHillInterface::LevelInitScriptBind(TScriptBind& rBind) // FUNCTION:
 	rBind.m_bLoadSequence = bStringsMatch ^ rBind.m_bExclude;
 }
 
-
-
-
+// Creates the Silent Hill debug options and registers the game's console commands and variables: spawning,
+// story-ending flags, splines, vermin, aiming, stun values, the flashlight, the investigation camera and
+// puzzles.
 void TGSilentHillInterface::InitConsole() // FUNCTION: SHH 0x10de7a60
 {
 	m_pSilentHillOptions = new TSilentHillOptions;
@@ -745,7 +745,7 @@ void TGSilentHillInterface::InitConsole() // FUNCTION: SHH 0x10de7a60
 
 
 
-
+// Creates the objects the game core needs per game instance, which is the weapon manager.
 void TGSilentHillInterface::InstanceInit() // FUNCTION: SHH 0x10de8ef0
 {
 	TGCoreInterface::InstanceInit();
@@ -753,14 +753,14 @@ void TGSilentHillInterface::InstanceInit() // FUNCTION: SHH 0x10de8ef0
 
 
 
-
+// Creates the camera manager that adds the Silent Hill cameras. The caller owns it.
 ICameraControlManager* TGSilentHillInterface::CreateCameraManager() // FUNCTION: SHH 0x10de8f10
 {
 	return new ICameraControlManagerSilentHill;
 }
 
-
-
+// Creates a character from its class name, with or without the leading "I". An unknown or unusable class logs a
+// warning and gives an Alex instead, so the result is never null.
 ICharacter* TGSilentHillInterface::CreateCharacter(const char* ClassName) // FUNCTION: SHH 0x10de8f90
 {
 	IInstance* pCharacterInst = 0;
@@ -804,14 +804,14 @@ ICharacter* TGSilentHillInterface::CreateCharacter(const char* ClassName) // FUN
 
 
 
-
+// Creates the loading screen manager with the Silent Hill loading screens. The caller owns it.
 _UI::ILoadingScreenManager* TGSilentHillInterface::CreateLoadingScreen() // FUNCTION: SHH 0x10de93e0
 {
 	return new _UI::ISilentHillLoadingScreenManager;
 }
 
-
-
+// Shows a line of dialogue: as a debug message through the core, and as a queued on-screen subtitle. Callers
+// pass the speaker first and the spoken line second, despite the parameter names.
 void TGSilentHillInterface::DisplayDialogText(int nPriority, localization::TText text, localization::TText speakerName, IObject* pSpeaker, int nSlot, const char* pszVoiceFile, float fDuration) // FUNCTION: SHH 0x10de9460
 {
 	TGCoreInterface::DisplayDialogText(nPriority, text, speakerName, pSpeaker, nSlot, pszVoiceFile, fDuration);
@@ -820,20 +820,20 @@ void TGSilentHillInterface::DisplayDialogText(int nPriority, localization::TText
 
 
 
-
+// Does nothing. Silent Hill adds no extra parameters when the game relaunches itself.
 void TGSilentHillInterface::AddRelaunchParameters(const TString&) // FUNCTION: SHH 0x10de9610
 {
 }
 
 
-
+// Collects the command line used when the game restarts itself for another map. Uses the core's list unchanged.
 void TGSilentHillInterface::GetRelaunchParameters(TArray<TString>& dOutputParam, TArray<TString>& dClearParam, const TString& mapname) // FUNCTION: SHH 0x10de9620
 {
 	TGCoreInterface::GetRelaunchParameters(dOutputParam, dClearParam, mapname);
 }
 
-
-
+// Gives the path of Alex's high-detail mesh. The level editor draws it to show where a cinematic player object
+// stands.
 bool TGSilentHillInterface::GetDefaultPlayerMeshPath(TFileName& playerMeshFileName) // FUNCTION: SHH 0x10de9650
 {
 	playerMeshFileName.Clear();
@@ -842,8 +842,8 @@ bool TGSilentHillInterface::GetDefaultPlayerMeshPath(TFileName& playerMeshFileNa
 	return true;
 }
 
-
-
+// Gives "SilentHill" as the default player script. Cinematics use it for the editor's animation preview, and
+// for animation events whose owner has no script.
 bool TGSilentHillInterface::GetDefaultPlayerScript(TString& data) // FUNCTION: SHH 0x10de96a0
 {
 	data = "SilentHill";
@@ -851,7 +851,7 @@ bool TGSilentHillInterface::GetDefaultPlayerScript(TString& data) // FUNCTION: S
 }
 
 
-
+// Returns the names of the environmental attack types, such as steam, fire and acid. The list ends with a null.
 const char** TGSilentHillInterface::GetEnvAttackNames() { return g_envAttackNames; } // FUNCTION: SHH 0x10de96c0
 
 
@@ -859,15 +859,15 @@ const char** TGSilentHillInterface::GetEnvAttackNames() { return g_envAttackName
 
 
 
-
+// Returns the single game interface object.
 TGSilentHillInterface* TGSilentHillInterface::GetInterface() { return &g_GSilentHillInterface; } // FUNCTION: SHH 0x10de96d0
 
-
+// Shortcut to the engine interface.
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
-
-
+// Creates a weapon by type name and places it in the world in front of the player, or of the camera when there
+// is no player. Shows a message on screen. Returns null if the type is unknown.
 IWeapon* TGSilentHillInterface::SpawnWeapon(const char* TypeName) // FUNCTION: SHH 0x10de96e0
 {
 	IWeapon* pWeaponCreated = 0;
@@ -910,7 +910,7 @@ IWeapon* TGSilentHillInterface::SpawnWeapon(const char* TypeName) // FUNCTION: S
 
 
 
-
+// Spawns the weapon named by the first argument of a console command.
 IWeapon* TGSilentHillInterface::SpawnWeapon(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10de9b60
 {
 	return SpawnWeapon(dArgs[1].GetBufPtr());
@@ -919,7 +919,7 @@ IWeapon* TGSilentHillInterface::SpawnWeapon(const TArray<TString>& dArgs) // FUN
 // One line per component in the Xbox 360 line tables; the macro names are ours.
 #define CONSTRUCT_WEAPON_COMPONENT(Component, Name) if (!StrICmp(name, Name)) { Component* p = new Component; p->XML_Serialize(f); return p; }
 #define PRECACHE_WEAPON_COMPONENT(Component, Name) if (!StrICmp(name, Name)) { Component* p = new Component; p->PreCache(f); delete p; return 0; }
-
+// Creates and loads the weapon components that exist only in this game. Returns null for any other name.
 TWeaponComponentBase* TGSilentHillInterface::ConstructCustomWeaponComponents(TXMLPropertyFormatter& f, const char* name) // FUNCTION: SHH 0x10de9b90
 {
 	CONSTRUCT_WEAPON_COMPONENT(TWeaponComponentSHVInfo, "SHVInfo")
@@ -928,7 +928,7 @@ TWeaponComponentBase* TGSilentHillInterface::ConstructCustomWeaponComponents(TXM
 	CONSTRUCT_WEAPON_COMPONENT(TWeaponComponentSHVWear, "SHVWear")
 	return 0;
 }
-
+// Loads the resources of an "SHVInfo" weapon component ahead of time. Always returns null.
 TWeaponComponentBase* TGSilentHillInterface::PrecacheCustomWeaponComponents(TXMLPropertyFormatter& f, const char* name) // FUNCTION: SHH 0x10de9da0
 {
 	PRECACHE_WEAPON_COMPONENT(TWeaponComponentSHVInfo, "SHVInfo")
@@ -936,7 +936,7 @@ TWeaponComponentBase* TGSilentHillInterface::PrecacheCustomWeaponComponents(TXML
 }
 
 
-
+// Lists the game modes with their bit values: 1 for the shell, 2 for the game, 3 for both.
 void TGSilentHillInterface::GetGameModeNames(TArray<TString>& modeNames, TArray<int>& modeFlags) // FUNCTION: SHH 0x10de9e80
 {
 	modeNames.Add("Shell");
@@ -947,8 +947,8 @@ void TGSilentHillInterface::GetGameModeNames(TArray<TString>& modeNames, TArray<
 	modeFlags.Add(3);
 }
 
-
-
+// Returns the version text found between the first pair of quotes in version.txt, at most 15 characters. The
+// file is read only once; the result is empty if it is missing.
 char* TGSilentHillInterface::GetVersionNumber() // FUNCTION: SHH 0x10de9f80
 {
 	static char versionStr[16];
@@ -992,7 +992,7 @@ char* TGSilentHillInterface::GetVersionNumber() // FUNCTION: SHH 0x10de9f80
 
 
 
-
+// Returns the memory budget of each memory category. The two platform flags have no effect.
 const float* TGSilentHillInterface::QueryMemoryBudgets(bool forcePS2, bool forceXbox) // FUNCTION: SHH 0x10dea0e0
 {
 	return S_GetEp3Budgets(forcePS2, forceXbox);
@@ -1000,13 +1000,13 @@ const float* TGSilentHillInterface::QueryMemoryBudgets(bool forcePS2, bool force
 
 
 
-
+// Returns the fixed table of memory budgets, one entry per category. Both platform flags are ignored.
 const float* TGSilentHillInterface::S_GetEp3Budgets(bool, bool) // FUNCTION: SHH 0x10dea100
 {
 	static float s_Budgets[13] = { 133, 30, 25, 3, 5, 15, 20, 15, 0, 0, 0 };
 	return s_Budgets;
 }
-
+// Creates one of the game's own AI actions, such as Follow or RushPosition, or asks the core for the others.
 TAIActionBase* TGSilentHillInterface::AI_AllocateAction(int eAction) // FUNCTION: SHH 0x10dea110
 {
 	switch (eAction)
@@ -1018,7 +1018,7 @@ TAIActionBase* TGSilentHillInterface::AI_AllocateAction(int eAction) // FUNCTION
 		return TGCoreInterface::AI_AllocateAction(eAction);
 	}
 }
-
+// Creates the DestroyBreakable, Follow or DodgeGunfire goal, and leaves every other goal to the core.
 TAIGoalBase* TGSilentHillInterface::AI_AllocateGoal(int eGoal) // FUNCTION: SHH 0x10dea500
 {
 	switch (eGoal)
@@ -1030,7 +1030,7 @@ TAIGoalBase* TGSilentHillInterface::AI_AllocateGoal(int eGoal) // FUNCTION: SHH 
 		return TGCoreInterface::AI_AllocateGoal(eGoal);
 	}
 }
-
+// Creates one of the game's own AI sensors, such as those for lights and nurses, or asks the core for it.
 TAISensorBase* TGSilentHillInterface::AI_AllocateSensor(int eSensor) // FUNCTION: SHH 0x10dea680
 {
 	switch (eSensor)
@@ -1093,7 +1093,7 @@ TAISensorBase* TGSilentHillInterface::AI_AllocateSensor(int eSensor) // FUNCTION
 
 
 
-
+// Creates the AI states that are kept ready for reuse: those of the core, plus one feral stalk state.
 void TGSilentHillInterface::AI_PreAllocateStates() // FUNCTION: SHH 0x10deac00
 {
 	TGCoreInterface::AI_PreAllocateStates();
@@ -1103,7 +1103,7 @@ void TGSilentHillInterface::AI_PreAllocateStates() // FUNCTION: SHH 0x10deac00
 	pState->m_sStateName = TIDStringLiteral("FeralStalk");
 	m_dStateCache[STATE_Stalk].Add(pState);
 }
-
+// Finds a Silent Hill AI action by name, ignoring case. Names of core actions give ACTIONTYPE_INVALID.
 EAIActionType TGSilentHillInterface::AI_ActionStringToEnum(const char* actionName) // FUNCTION: SHH 0x10dead60
 {
 	for (int i = ACTIONTYPE_MAX_CORE; i < ACTIONTYPE_MAX_SHV; i++)
@@ -1115,7 +1115,7 @@ EAIActionType TGSilentHillInterface::AI_ActionStringToEnum(const char* actionNam
 }
 
 
-
+// Returns the name of a Silent Hill AI action, or an empty string for core actions and unknown values.
 const char* TGSilentHillInterface::AI_ActionEnumToString(int eAction) // FUNCTION: SHH 0x10deadb0
 {
 	if (eAction >= ACTIONTYPE_MAX_CORE && eAction < ACTIONTYPE_MAX_SHV)
@@ -1127,7 +1127,7 @@ const char* TGSilentHillInterface::AI_ActionEnumToString(int eAction) // FUNCTIO
 
 
 
-
+// Finds a Silent Hill AI sensor by name, ignoring case. Names of core sensors give SENSORTYPE_INVALID.
 EAISensorType TGSilentHillInterface::AI_SensorStringToEnum(const char* sensorName) // FUNCTION: SHH 0x10deade0
 {
 	for (unsigned short i = SENSORTYPE_MAX_CORE; i < SENSORTYPE_MAX_SHV; i++)
@@ -1140,7 +1140,7 @@ EAISensorType TGSilentHillInterface::AI_SensorStringToEnum(const char* sensorNam
 
 
 
-
+// Returns the name of a Silent Hill AI sensor, or an empty string for core sensors and unknown values.
 const char* TGSilentHillInterface::AI_SensorEnumToString(int eSensor) // FUNCTION: SHH 0x10deae40
 {
 	if (eSensor >= SENSORTYPE_MAX_CORE && eSensor < SENSORTYPE_MAX_SHV)
@@ -1150,7 +1150,7 @@ const char* TGSilentHillInterface::AI_SensorEnumToString(int eSensor) // FUNCTIO
 
 
 
-
+// Finds a Silent Hill AI goal by name, ignoring case. Names of core goals give GOALTYPE_INVALID.
 EAIGoalType TGSilentHillInterface::AI_GoalStringToEnum(const char* goalName) // FUNCTION: SHH 0x10deae70
 {
 	for (unsigned short i = GOALTYPE_MAX_CORE; i < GOALTYPE_MAX_SHV; i++)
@@ -1163,7 +1163,7 @@ EAIGoalType TGSilentHillInterface::AI_GoalStringToEnum(const char* goalName) // 
 
 
 
-
+// Returns the name of a Silent Hill AI goal, or an empty string for core goals and unknown values.
 const char* TGSilentHillInterface::AI_GoalEnumToString(int eGoal) // FUNCTION: SHH 0x10deaed0
 {
 	if (eGoal >= GOALTYPE_MAX_CORE && eGoal < GOALTYPE_MAX_SHV)
@@ -1172,8 +1172,8 @@ const char* TGSilentHillInterface::AI_GoalEnumToString(int eGoal) // FUNCTION: S
 }
 
 
-
-
+// Finds a Silent Hill stimulus by name, ignoring case, and returns its bit. The game's stimuli start at bit 13.
+// An unknown name gives STIMTYPE_INVALID.
 EAIStimulusType TGSilentHillInterface::AI_StimulusStringToEnum(const char* string) // FUNCTION: SHH 0x10deaf00
 {
 	for (int i = 0; s_shvStimTypeNames[i]; i++)
@@ -1185,8 +1185,8 @@ EAIStimulusType TGSilentHillInterface::AI_StimulusStringToEnum(const char* strin
 }
 
 
-
-
+// Returns the name of a Silent Hill stimulus from its single bit, or an empty string if the game does not
+// define it.
 const char* TGSilentHillInterface::AI_StimulusEnumToString(int eStimType) // FUNCTION: SHH 0x10deaf60
 {
 	for (int i = 0; s_shvStimTypeNames[i]; i++)
@@ -1199,22 +1199,22 @@ const char* TGSilentHillInterface::AI_StimulusEnumToString(int eStimType) // FUN
 
 
 
-
+// Creates the attribute set list that reads the game's AI attributes from XML. The caller owns it.
 TAIXMLAttributeSetList* TGSilentHillInterface::AI_AllocateAttributeXmlTemplate() // FUNCTION: SHH 0x10deafc0
 {
 	return new TAIXMLAttributeSetListSHV;
 }
-
+// Creates an AI attribute record that has the extra Silent Hill fields. The caller owns it.
 TAIDB_AttributeSetRecord* TGSilentHillInterface::AI_AllocateAttributeDBRecord() // FUNCTION: SHH 0x10deb060
 {
 	return new TAIDB_AttributeSetRecordSHV;
 }
-
+// Creates an AI constants record that has the extra Silent Hill fields. The caller owns it.
 TAIDB_ConstantsRecord* TGSilentHillInterface::AI_AllocateConstantsRecord() // FUNCTION: SHH 0x10deb0e0
 {
 	return new TAIDB_ConstantsRecordSHV;
 }
-
+// Creates the scripted-formation or melee movement controller, and leaves the other types to the core.
 TAIMovementControllerBase* TGSilentHillInterface::AI_AllocateMovementController(int eController) // FUNCTION: SHH 0x10deb1b0
 {
 	switch (eController)
@@ -1237,7 +1237,7 @@ TAIMovementControllerBase* TGSilentHillInterface::AI_AllocateMovementController(
 		return TGCoreInterface::AI_AllocateMovementController(eController);
 	}
 }
-
+// Returns the number of AI actions, counting those of the core.
 int TGSilentHillInterface::AI_GetNumberOfActions() // FUNCTION: SHH 0x10deb2d0
 {
 	return 62;
@@ -1254,31 +1254,31 @@ int TGSilentHillInterface::AI_GetNumberOfActions() // FUNCTION: SHH 0x10deb2d0
 
 
 
-
+// Returns the number of AI sensors, counting those of the core.
 int TGSilentHillInterface::AI_GetNumberOfSensors() // FUNCTION: SHH 0x10deb2e0
 {
 	return 29;
 }
 
 
-
+// Returns the number of AI goals, counting those of the core.
 int TGSilentHillInterface::AI_GetNumberOfGoals() // FUNCTION: SHH 0x10deb2f0
 {
 	return 27;
 }
 
 
-
+// Returns the number of properties in an AI world state, counting those of the core.
 int TGSilentHillInterface::AI_GetNumberOfWorldStateProps() // FUNCTION: SHH 0x10deb300
 {
 	return 22;
 }
-
+// Returns the number of AI character classes. The core defines none, so all of them are Silent Hill's.
 int TGSilentHillInterface::AI_GetNumberOfCharacterClasses() // FUNCTION: SHH 0x10deb310
 {
 	return 26;
 }
-
+// Finds an AI character class by name, ignoring case. An unknown name gives CHARCLASS_INVALID.
 EAICharClass TGSilentHillInterface::AI_CharacterClassStringToEnum(const char* characterClassName) // FUNCTION: SHH 0x10deb320
 {
 	for (unsigned int i = CHARCLASS_MAX_CORE; i < CHARCLASS_MAX_SHV; i++)
@@ -1291,7 +1291,7 @@ EAICharClass TGSilentHillInterface::AI_CharacterClassStringToEnum(const char* ch
 
 
 
-
+// Returns the name of an AI character class, or an empty string for a value out of range.
 const char* TGSilentHillInterface::AI_CharacterClassEnumToString(int eCharClass) // FUNCTION: SHH 0x10deb370
 {
 	if (eCharClass < CHARCLASS_MAX_CORE || eCharClass >= CHARCLASS_MAX_SHV)
@@ -1300,8 +1300,8 @@ const char* TGSilentHillInterface::AI_CharacterClassEnumToString(int eCharClass)
 }
 
 
-
-
+// Finds a Silent Hill movement controller by name, ignoring case. Names of core controllers give
+// MOVEMENTCONTROLLER_INVALID.
 EAIMovementController TGSilentHillInterface::AI_MovementControllerStringToEnum(const char* movementControllerName) // FUNCTION: SHH 0x10deb3a0
 {
 	for (unsigned int i = MOVEMENTCONTROLLER_MAX_CORE; i < MOVEMENTCONTROLLER_MAX_SHV; i++)
@@ -1314,7 +1314,7 @@ EAIMovementController TGSilentHillInterface::AI_MovementControllerStringToEnum(c
 
 
 
-
+// Returns the name of a Silent Hill movement controller, or an empty string for core and unknown values.
 const char* TGSilentHillInterface::AI_MovementControllerEnumToString(int eController) // FUNCTION: SHH 0x10deb3f0
 {
 	if (eController < MOVEMENTCONTROLLER_MAX_CORE || eController >= MOVEMENTCONTROLLER_MAX_SHV)
@@ -1326,8 +1326,8 @@ const char* TGSilentHillInterface::AI_MovementControllerEnumToString(int eContro
 
 
 
-
-
+// Asks the game manager to play the outro movie set in the startup parameters. Does nothing if the player is
+// dead or no movie is set.
 void TGSilentHillInterface::PlayOutroMovie() // FUNCTION: SHH 0x10deb420
 {
 	if (TGO::GetPlayer() && TGO::GetPlayer()->m_health.current > 0.0f)
@@ -1339,14 +1339,14 @@ void TGSilentHillInterface::PlayOutroMovie() // FUNCTION: SHH 0x10deb420
 		}
 	}
 }
-
+// Returns true while a conversation with dialogue choices is running.
 bool TGSilentHillInterface::DialogTreeActive() // FUNCTION: SHH 0x10deb4b0
 {
 	return IDialogueTreeManager::Instance()->IsDialogueTreeActive();
 }
 
-
-
+// Spawns the named type, trying it as a weapon first and then through the original spawn command. Does nothing
+// when no type is given.
 bool TConsoleCommandSpawnNew::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10deb4d0
 {
 	if (args.Length() < 2)
@@ -1364,7 +1364,7 @@ bool TConsoleCommandSpawnNew::Execute(const TArray<TString>& args) // FUNCTION: 
 
 
 
-
+// Makes the controller rumble through the player character. Does nothing if there is no player.
 void TGSilentHillInterface::PlayGlobalRumble(const char* rumbleName, float duration, float fadeUpTime, float fadeDownTime, bool loop, int rumbleSource, float range) // FUNCTION: SHH 0x10deb530
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -1380,7 +1380,7 @@ void TGSilentHillInterface::PlayGlobalRumble(const char* rumbleName, float durat
 
 
 
-
+// Turns a character state name into its bit. Silent Hill adds no states, so the core's names are the only ones.
 unsigned int TGSilentHillInterface::StateNameToBit(const char* StateName) // FUNCTION: SHH 0x10deb590
 {
 	return TGCoreInterface::StateNameToBit(StateName);
@@ -1398,8 +1398,8 @@ unsigned int TGSilentHillInterface::StateNameToBit(const char* StateName) // FUN
 
 
 
-
-
+// Finds the category flag for an animation sequence category name, ignoring case. Covers the game's attack,
+// defense and weapon-held categories first, then the core's.
 unsigned int TGSilentHillInterface::SequenceCategoryToBit(const char* pCategoryName) // FUNCTION: SHH 0x10deb5b0
 {
 	if (!StrICmp(pCategoryName, "defenseOffer")) return _sqcat_defenseOffer;
@@ -1445,8 +1445,8 @@ unsigned int TGSilentHillInterface::SequenceCategoryToBit(const char* pCategoryN
 
 
 
-
-
+// Lists the names of all categories set in the given bits, separated by commas. The core's own category names
+// are added at the end, with no comma between the two groups.
 TString TGSilentHillInterface::BitsToSequenceCategoryString(TBitField<96> cats) // FUNCTION: SHH 0x10deb8d0
 {
 	TString str;

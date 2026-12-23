@@ -11,13 +11,13 @@ IEnabler::IEnabler() : m_triggerObject(0), m_startEnabled(false), m_triggerToggl
 {
 	managerFlags |= MANAGERFLAG_UNK80;
 }
-
+// Takes the starting state from the editor setting.
 bool IEnabler::Init() // FUNCTION: SHH 0x104d89b0
 {
 	m_enabled = m_startEnabled;
 	return Parent::Init();
 }
-
+// Exposes the starting state, the toggle option and the object to trigger when the state is set.
 void IEnabler::Prop_Serialize() // FUNCTION: SHH 0x104d89e0
 {
 	Parent::Prop_Serialize();
@@ -25,7 +25,7 @@ void IEnabler::Prop_Serialize() // FUNCTION: SHH 0x104d89e0
 	GetClassScriptDef()->Prop_AddBool("Trigger Toggles State", m_triggerToggles, 0)->SetHelpText("Set true and trigger events will toggle enabler from on to off or off to on.");
 	GetClassScriptDef()->Prop_AddInstPtr("Trigger Object", m_triggerObject, 0)->SetHelpText("Trigger sent when enabler is activated.");
 }
-
+// Saves or restores the current state. A restored state also becomes the new starting state.
 bool IEnabler::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x104d8a80
 {
 	Parent::SerializePersistentData(aArchive);
@@ -38,34 +38,34 @@ bool IEnabler::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10
 
 	return aArchive.errorMessage == 0;
 }
-
+// Records a static object that this enabler controls. The object asks for the state itself when it needs it.
 void IEnabler::RegisterListener(IObject* listener) // FUNCTION: SHH 0x104d8af0
 {
 	ASSERTMSG(listener, "NULL listener supplied to IEnabler!");
 	ASSERTMSG(listener->spawnCategory == SPAWNCATEGORY_STATIC, TErrorString("Listener (%s_%d) supplied to IEnabler is not a static instance!", listener->GetScriptName(), listener->GetID()));
 	m_listeners.Add(listener);
 }
-
+// Sets the state, and triggers the linked object when it is on or untriggers it when it is off.
 void IEnabler::SetEnabled(bool enabled) // FUNCTION: SHH 0x104d8c60
 {
 
 	m_enabled = enabled;
 	if (m_triggerObject) SendTrigger(m_triggerObject, !m_enabled);
 }
-
+// Turns the enabler on, or switches between on and off if it is set to toggle.
 void IEnabler::Trigger() // FUNCTION: SHH 0x104d8cd0
 {
 	Parent::Trigger();
 	SetEnabled(m_triggerToggles ? !m_enabled : true);
 }
-
+// Turns the enabler off.
 void IEnabler::UnTrigger() // FUNCTION: SHH 0x104d8d20
 {
 	Parent::UnTrigger();
 	SetEnabled(false);
 }
 
-
+// Adds the enabler's name and state to the debug text: green when it is on and red when it is off.
 bool IEnabler::GetDebugWatchInfo(TArray<TWatchText>& list, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x104d8d40
 {
 

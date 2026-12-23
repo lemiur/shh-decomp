@@ -26,14 +26,14 @@ static const char* g_sXboxThumbnailFileName = "interface\\XContentThumbnail.png"
 TSilentHillLoadSaveInterface* TSilentHillLoadSaveInterface::m_spInstance = 0;
 int TSilentHillLoadSaveInterface::m_scurrentUserId = -1;
 int TSilentHillLoadSaveInterface::m_scurrentDeviceId = -1;
-
+// Allocates a cleared block for one saved game. The empty level name marks the slot as unused.
 TSilentHillSaveSlotData::TSilentHillSaveSlotData() // FUNCTION: SHH 0x10ee4180
 {
 	m_slotData = new unsigned char[SAVE_SLOT_DATA_SIZE];
 	MemSet(m_slotData, 0, SAVE_SLOT_DATA_SIZE);
 	StrCpy(m_currentLevelName, "");
 }
-
+// Frees the saved game block.
 TSilentHillSaveSlotData::~TSilentHillSaveSlotData() // FUNCTION: SHH 0x10ee4210
 {
 	delete[] m_slotData;
@@ -81,8 +81,8 @@ TSilentHillSaveSlotData::~TSilentHillSaveSlotData() // FUNCTION: SHH 0x10ee4210
 
 
 
-
-
+// Fills the slot with the player's current progress and stamps it with the time and the level name. The m15
+// maps are recorded as M14_Lair, so loading such a save puts the player back in the lair.
 void TSilentHillSaveSlotData::CopyPersistentDataIntoSlotData(const unsigned char* pData) // FUNCTION: SHH 0x10ee4240 // Save-slot level naming and date capture await byte verification.
 {
 	TString currentLevelName;
@@ -118,7 +118,7 @@ void TSilentHillSaveSlotData::CopyPersistentDataIntoSlotData(const unsigned char
 	TSilentHillLoadSaveInterface::Instance()->GetCurrentDateAndTime(m_lastSaveTime);
 	MemCpy(m_slotData, pData, SAVE_SLOT_DATA_SIZE);
 }
-
+// Reads or writes the save time, level name and progress data. Returns false on an archive error.
 bool TSilentHillSaveSlotData::Serialize(TArchive& arch) // FUNCTION: SHH 0x10ee43e0
 {
 	m_lastSaveTime.Serialize(arch);
@@ -126,13 +126,13 @@ bool TSilentHillSaveSlotData::Serialize(TArchive& arch) // FUNCTION: SHH 0x10ee4
 	arch.Serialize(m_slotData, SAVE_SLOT_DATA_SIZE);
 	return arch.errorMessage == 0;
 }
-
+// Returns true if nothing was ever saved here, which shows as an empty level name.
 bool TSilentHillSaveSlotData::IsEmpty() const // FUNCTION: SHH 0x10ee4440
 {
 	TString currentLevelName(m_currentLevelName);
 	return currentLevelName.IsEmpty();
 }
-
+// Starts as an empty save file of the current version, with no endings seen and no costumes unlocked.
 TSilentHillSaveGameData::TSilentHillSaveGameData(const char* fileName, const unsigned short* displayName, int displayNameLength, unsigned int dataSize) // FUNCTION: SHH 0x10ee44c0
 	: TSaveGameData(fileName, displayName, displayNameLength, dataSize),
 	  m_bGameHasBeenBeaten(false),
@@ -162,8 +162,8 @@ TSilentHillSaveGameData::TSilentHillSaveGameData(const char* fileName, const uns
 
 
 
-
-
+// Reads or writes the whole save file: checksum, version, ending flags, the five slots and the unlocked
+// costumes. Returns false on an archive error. The checksum itself is not verified here.
 bool TSilentHillSaveGameData::Serialize(TArchive& arch) // FUNCTION: SHH 0x10ee4590 // Version assertion and archive order await byte verification.
 {
 	if (!SerializeHash(arch))
@@ -194,7 +194,7 @@ bool TSilentHillSaveGameData::Serialize(TArchive& arch) // FUNCTION: SHH 0x10ee4
 
 	return arch.errorMessage == 0;
 }
-
+// Appends the level name of each of the five slots. An unused slot gives an empty name.
 void TSilentHillSaveGameData::GetSlotLevelNameList(TArray<TString>& dSlotNameList) const // FUNCTION: SHH 0x10ee4760
 {
 	for (int i = 0; i < 5; ++i)
@@ -204,53 +204,53 @@ void TSilentHillSaveGameData::GetSlotLevelNameList(TArray<TString>& dSlotNameLis
 		dSlotNameList.Add(slotLevelName);
 	}
 }
-
+// Returns true if the slot has never been saved to.
 bool TSilentHillSaveGameData::IsSlotEmpty(int slotIndex) const // FUNCTION: SHH 0x10ee47f0
 {
 	return m_dSlotList[slotIndex].IsEmpty();
 }
-
+// Saves the player's progress into the given slot and makes it the current slot.
 void TSilentHillSaveGameData::CopyPersistentDataIntoSlotData(int slotIndex, const unsigned char* pData) // FUNCTION: SHH 0x10ee4820
 {
 	m_currentSlotIndex = slotIndex;
 	m_dSlotList[slotIndex].CopyPersistentDataIntoSlotData(pData);
 }
-
+// Returns the raw progress data of a slot. The slot keeps ownership.
 const unsigned char* TSilentHillSaveGameData::GetSlotData(int slotIndex) const // FUNCTION: SHH 0x10ee4860
 {
 	return m_dSlotList[slotIndex].GetSlotData();
 }
-
+// Gives the date and time at which the slot was last saved.
 void TSilentHillSaveGameData::GetSlotSaveTime(int slotIndex, Sessions::TSessionDateTime& dateTime) const // FUNCTION: SHH 0x10ee4890
 {
 	m_dSlotList[slotIndex].GetLastSaveTime(dateTime);
 }
-
+// Sets whether a bonus costume is unlocked in this save file.
 void TSilentHillSaveGameData::SetCostume(unsigned int costumeIndex, bool unlock) // FUNCTION: SHH 0x10ee48c0
 {
 	m_dUnlockedCostumes[costumeIndex] = unlock;
 }
-
+// Returns true if the bonus costume is unlocked in this save file.
 bool TSilentHillSaveGameData::IsCostumeUnlocked(unsigned int costumeIndex) const // FUNCTION: SHH 0x10ee48e0
 {
 	return m_dUnlockedCostumes[costumeIndex];
 }
-
+// Creates the single load/save object. Any earlier one is not freed.
 void TSilentHillLoadSaveInterface::Create() // FUNCTION: SHH 0x10ee4900
 {
 	m_spInstance = new TSilentHillLoadSaveInterface;
 }
-
+// Deletes the single load/save object and clears the pointer to it.
 void TSilentHillLoadSaveInterface::Destroy() // FUNCTION: SHH 0x10ee4980
 {
 	delete m_spInstance;
 	m_spInstance = 0;
 }
-
+// Does nothing.
 void TSilentHillLoadSaveInterface::Reset() // FUNCTION: SHH 0x10ee49e0
 {
 }
-
+// Frees the save file data when a level unloads, unless it was allocated on the global heap.
 void TSilentHillLoadSaveInterface::OnMapUnload() // FUNCTION: SHH 0x10ee49f0
 {
 	TSilentHillLoadSaveInterface* pInst = m_spInstance;
@@ -263,12 +263,12 @@ void TSilentHillLoadSaveInterface::OnMapUnload() // FUNCTION: SHH 0x10ee49f0
 		pInst->m_pGameData = 0;
 	}
 }
-
+// Reads and writes nothing. Returns true while the archive has no error.
 bool TSilentHillLoadSaveInterface::Serialize(TArchive& archive) // FUNCTION: SHH 0x10ee4a80
 {
 	return archive.errorMessage == 0;
 }
-
+// Creates the platform's save storage manager. Starts with an empty dummy save file and no costumes.
 TSilentHillLoadSaveInterface::TSilentHillLoadSaveInterface() // FUNCTION: SHH 0x10ee4aa0
 	: m_pGameData(0),
 	  m_bGameHasBeenBeaten(false),
@@ -281,14 +281,14 @@ TSilentHillLoadSaveInterface::TSilentHillLoadSaveInterface() // FUNCTION: SHH 0x
 	MemSet(m_dUnlockedCostumes, 0, sizeof(m_dUnlockedCostumes));
 	CreateCurrentGame("Dummy", reinterpret_cast<const unsigned short*>(L"Dummy"));
 }
-
+// Frees the save file data, then calls Destroy. For the shared instance, that deletes the same object again.
 TSilentHillLoadSaveInterface::~TSilentHillLoadSaveInterface() // FUNCTION: SHH 0x10ee4b50
 {
 	delete m_pGameData;
 	m_pGameData = 0;
 	Destroy();
 }
-
+// Starts the save storage the first time it is called. Later calls do nothing.
 void TSilentHillLoadSaveInterface::Init() // FUNCTION: SHH 0x10ee4bf0
 {
 	if (!m_bInitialized)
@@ -297,7 +297,7 @@ void TSilentHillLoadSaveInterface::Init() // FUNCTION: SHH 0x10ee4bf0
 	}
 	m_bInitialized = true;
 }
-
+// If a level starts and no user is chosen yet, takes the user of the controller being played with.
 void TSilentHillLoadSaveInterface::InitInLevel() // FUNCTION: SHH 0x10ee4c20
 {
 	if (TManager_SilentHill::GameMode() == GAMEMODE_Game && m_scurrentUserId == -1)
@@ -305,12 +305,12 @@ void TSilentHillLoadSaveInterface::InitInLevel() // FUNCTION: SHH 0x10ee4c20
 		SetUserAsCurrent(static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream));
 	}
 }
-
+// Unlocks a bonus costume for this session. It reaches the save file through CopyCostumeDataToGameData.
 void TSilentHillLoadSaveInterface::UnlockCostume(unsigned int costumeIndex) // FUNCTION: SHH 0x10ee4c60
 {
 	m_dUnlockedCostumes[costumeIndex] = true;
 }
-
+// Adds this session's costumes and ending flags to the save file data. Nothing is ever locked again.
 void TSilentHillLoadSaveInterface::CopyCostumeDataToGameData() // FUNCTION: SHH 0x10ee4c80
 {
 	for (unsigned int i = 0; i < 6; ++i)
@@ -331,7 +331,7 @@ void TSilentHillLoadSaveInterface::CopyCostumeDataToGameData() // FUNCTION: SHH 
 		GetGameData()->SetGameBeaten();
 	}
 }
-
+// Adds the costumes and ending flags of the save file to those of this session, after loading.
 void TSilentHillLoadSaveInterface::CopyGameDataToCostumeData() // FUNCTION: SHH 0x10ee4d40
 {
 	if (GetGameData())
@@ -355,7 +355,7 @@ void TSilentHillLoadSaveInterface::CopyGameDataToCostumeData() // FUNCTION: SHH 
 		}
 	}
 }
-
+// Replaces the save file data with a new, empty save file of the given file name and title.
 void TSilentHillLoadSaveInterface::CreateCurrentGame(const char* fileName, const unsigned short* displayName) // FUNCTION: SHH 0x10ee4df0
 {
 	if (m_pGameData)
@@ -364,7 +364,7 @@ void TSilentHillLoadSaveInterface::CreateCurrentGame(const char* fileName, const
 	}
 	m_pGameData = new TSilentHillSaveGameData(fileName, displayName, MAX_DISPLAY_NAME_LENGTH, SAVE_GAME_DATA_SIZE);
 }
-
+// Discards the current save file data and starts over with an empty "shv_save" file.
 void TSilentHillLoadSaveInterface::DestroyCurrentGame() // FUNCTION: SHH 0x10ee4ed0
 {
 	if (m_pGameData)
@@ -374,13 +374,13 @@ void TSilentHillLoadSaveInterface::DestroyCurrentGame() // FUNCTION: SHH 0x10ee4
 	}
 	CreateCurrentGame("shv_save", reinterpret_cast<const unsigned short*>(L"Silent Hill: Homecoming"));
 }
-
+// Starts writing the save file and returns at once. Success or failure is reported later by a callback.
 TSessionReturnCode TSilentHillLoadSaveInterface::SaveCurrentGame() // FUNCTION: SHH 0x10ee4f50
 {
 	m_pSessionStorageManager->SaveGame(m_pGameData, m_scurrentUserId, m_scurrentDeviceId);
 	return SRC_Pending;
 }
-
+// Starts reading the save file. Asks for a sign-in or a storage device first if either one is missing.
 TSessionReturnCode TSilentHillLoadSaveInterface::LoadCurrentGame(bool bLoading) // FUNCTION: SHH 0x10ee4f90
 {
 	if (!IsUserSignedIn(m_scurrentUserId))
@@ -406,7 +406,7 @@ TSessionReturnCode TSilentHillLoadSaveInterface::LoadCurrentGame(bool bLoading) 
 	m_pSessionStorageManager->LoadGame(m_pGameData, m_scurrentUserId, m_scurrentDeviceId);
 	return SRC_Pending;
 }
-
+// Tells the save screen, in the main menu or in the game, that a user has signed in.
 void TSilentHillLoadSaveInterface::OnUserSignedIn(int userIndex) // FUNCTION: SHH 0x10ee5060
 {
 	if (m_scurrentUserId == userIndex)
@@ -429,12 +429,12 @@ void TSilentHillLoadSaveInterface::OnUserSignedIn(int userIndex) // FUNCTION: SH
 		}
 	}
 }
-
+// Makes this user the one whose saved games are read and written.
 void TSilentHillLoadSaveInterface::SetUserAsCurrent(int userIndex) // FUNCTION: SHH 0x10ee50d0
 {
 	m_scurrentUserId = userIndex;
 }
-
+// When the current user signs out, drops their costumes and save data, freezes the game and shows a notice.
 void TSilentHillLoadSaveInterface::OnUserSignedOut(int userIndex) // FUNCTION: SHH 0x10ee50f0
 {
 	TLoadSaveInterface::OnUserSignedOut(userIndex);
@@ -495,7 +495,7 @@ void TSilentHillLoadSaveInterface::OnUserSignedOut(int userIndex) // FUNCTION: S
 		}
 	}
 }
-
+// Freezes the game, movies and menu input and shows the pause sign while the system guide is open.
 void TSilentHillLoadSaveInterface::OnGuideActivated() // FUNCTION: SHH 0x10ee5360
 {
 	if (!m_bGuidePausedGame)
@@ -535,7 +535,7 @@ void TSilentHillLoadSaveInterface::OnGuideActivated() // FUNCTION: SHH 0x10ee536
 		}
 	}
 }
-
+// Ends the pause for the system guide. If the start screen's sign-in was not done, asks the player again.
 void TSilentHillLoadSaveInterface::OnGuideDeactivated() // FUNCTION: SHH 0x10ee5420
 {
 	if (m_bGuidePausedGame)
@@ -621,15 +621,15 @@ void TSilentHillLoadSaveInterface::OnGuideDeactivated() // FUNCTION: SHH 0x10ee5
 		}
 	}
 }
-
+// Does nothing when the user starts their own music.
 void TSilentHillLoadSaveInterface::OnCustomMusicStarted() // FUNCTION: SHH 0x10ee56d0
 {
 }
-
+// Does nothing when the user stops their own music.
 void TSilentHillLoadSaveInterface::OnCustomMusicStopped() // FUNCTION: SHH 0x10ee56e0
 {
 }
-
+// Remembers the storage device the user chose, and tells the save screen so that it can go on.
 void TSilentHillLoadSaveInterface::OnStorageDeviceSelected(int deviceId) // FUNCTION: SHH 0x10ee56f0
 {
 	m_scurrentDeviceId = deviceId;
@@ -648,7 +648,7 @@ void TSilentHillLoadSaveInterface::OnStorageDeviceSelected(int deviceId) // FUNC
 		}
 	}
 }
-
+// Tells the save screen that the connected storage devices have changed.
 void TSilentHillLoadSaveInterface::OnStorageDeviceChanged() // FUNCTION: SHH 0x10ee5750
 {
 	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
@@ -666,7 +666,7 @@ void TSilentHillLoadSaveInterface::OnStorageDeviceChanged() // FUNCTION: SHH 0x1
 		}
 	}
 }
-
+// Tells the save screen that the save file was written.
 void TSilentHillLoadSaveInterface::OnSaveGameSuccess() // FUNCTION: SHH 0x10ee57a0
 {
 	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
@@ -684,7 +684,7 @@ void TSilentHillLoadSaveInterface::OnSaveGameSuccess() // FUNCTION: SHH 0x10ee57
 		}
 	}
 }
-
+// Tells the save screen that the save file was read.
 void TSilentHillLoadSaveInterface::OnLoadGameSuccess() // FUNCTION: SHH 0x10ee57f0
 {
 	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
@@ -702,7 +702,7 @@ void TSilentHillLoadSaveInterface::OnLoadGameSuccess() // FUNCTION: SHH 0x10ee57
 		}
 	}
 }
-
+// Tells the save screen why writing the save file failed. The system error code is dropped.
 void TSilentHillLoadSaveInterface::OnSaveGameFailed(Sessions::TSessionReturnCode returnCode, int lastError) // FUNCTION: SHH 0x10ee5840
 {
 	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
@@ -720,7 +720,7 @@ void TSilentHillLoadSaveInterface::OnSaveGameFailed(Sessions::TSessionReturnCode
 		}
 	}
 }
-
+// Tells the save screen why reading the save file failed. The system error code is dropped.
 void TSilentHillLoadSaveInterface::OnLoadGameFailed(Sessions::TSessionReturnCode returnCode, int lastError) // FUNCTION: SHH 0x10ee58a0
 {
 	if (TManager_SilentHill::GameMode() == GAMEMODE_Shell)
@@ -738,12 +738,12 @@ void TSilentHillLoadSaveInterface::OnLoadGameFailed(Sessions::TSessionReturnCode
 		}
 	}
 }
-
+// Returns the name of the folder that holds the saved games on PC.
 const char* TSilentHillLoadSaveInterface::PC_GetApplicationFolderName() const // FUNCTION: SHH 0x10ee5900
 {
 	return g_sPCapplicationFolderName;
 }
-
+// Returns the picture shown for the save file in the Xbox 360 storage menu.
 const char* TSilentHillLoadSaveInterface::Xbox_GetThumbnailFileName() const // FUNCTION: SHH 0x10ee5910
 {
 	return g_sXboxThumbnailFileName;
@@ -752,7 +752,7 @@ const char* TSilentHillLoadSaveInterface::Xbox_GetThumbnailFileName() const // F
 } // namespace Sessions
 
 INSTANCE_IMPLEMENT(ISilentHillLoadSaveManager, IEntity) // FUNCTION: SHH 0x10ee5920 // FUNCTION: SHH 0x10ee5930 // FUNCTION: SHH 0x10ee5940 // FUNCTION: SHH 0x10ee5950 // FUNCTION: SHH 0x10ee5960
-
+// Creates the load/save interface along with this object and starts it.
 ISilentHillLoadSaveManager::ISilentHillLoadSaveManager() // FUNCTION: SHH 0x10ee59a0
 {
 	managerFlags |= 0x8408;
@@ -760,7 +760,7 @@ ISilentHillLoadSaveManager::ISilentHillLoadSaveManager() // FUNCTION: SHH 0x10ee
 	Sessions::TSilentHillLoadSaveInterface::Create();
 	Sessions::TSilentHillLoadSaveInterface::Instance()->Init();
 }
-
+// Makes sure the load/save interface exists and is started. Returns false if the object setup fails.
 bool ISilentHillLoadSaveManager::Init() // FUNCTION: SHH 0x10ee5a30
 {
 	if (!IObject::Init())
@@ -776,17 +776,17 @@ bool ISilentHillLoadSaveManager::Init() // FUNCTION: SHH 0x10ee5a30
 	Sessions::TSilentHillLoadSaveInterface::Instance()->Init();
 	return true;
 }
-
+// Lets the load/save interface choose the current user once a level has started.
 void ISilentHillLoadSaveManager::InitInLevel() // FUNCTION: SHH 0x10ee5a80
 {
 	Sessions::TSilentHillLoadSaveInterface::Instance()->InitInLevel();
 }
-
+// Keeps the save storage running, so that pending loads and saves can finish.
 void ISilentHillLoadSaveManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ee5aa0
 {
 	Sessions::TSilentHillLoadSaveInterface::Instance()->Tick();
 }
-
+// Leaves the load/save interface alive, since its Reset does nothing.
 void ISilentHillLoadSaveManager::Object_Remove() // FUNCTION: SHH 0x10ee5ad0
 {
 	Sessions::TSilentHillLoadSaveInterface::Reset();

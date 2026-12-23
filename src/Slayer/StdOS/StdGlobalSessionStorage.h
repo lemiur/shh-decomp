@@ -61,7 +61,7 @@ enum
 };
 
 
-
+// Date and time of a save. All fields are zero until they are filled in.
 struct TSessionDateTime
 {
 	TSessionDateTime() : year(0), month(0), day(0), hour(0), minute(0), second(0) {}
@@ -83,7 +83,7 @@ struct TSessionDateTime
 	unsigned char minute;
 	unsigned char second;
 };
-
+// What the load menu needs to know about one save file: its names, date and header bytes.
 struct TSessionPreview
 {
 	TSessionPreview();
@@ -111,7 +111,7 @@ private:
 
 
 
-
+// Base for the short summary at the start of a save file, which can be read without loading the whole game.
 struct TSaveGameHeader
 {
 	virtual bool Serialize(TArchive&) = 0;
@@ -125,8 +125,8 @@ struct TSaveGameHeader
 
 
 
-
-
+// Builds the preview of one save file from its first 1024 bytes and its date. The displayName argument is
+// ignored: the display name is the file name converted to wide characters.
 inline TSessionPreview::TSessionPreview(const char* fileName, const char* displayName, int deviceId, TSessionDateTime& dateTime, const unsigned char* headerData) // FUNCTION: SHH 0x10c143b0
 {
 	m_deviceId = deviceId;
@@ -167,8 +167,8 @@ inline TSessionPreview::TSessionPreview(const char* fileName, const char* displa
 
 
 
-
-
+// Base for a complete saved game: owns the buffer that goes to disk and the checksum that detects a corrupt
+// save. The derived class serializes the actual game state.
 struct TSaveGameData
 {
 	TSaveGameData(const char* fileName, const unsigned short* displayName, int displayNameLength, unsigned int dataSize) // FUNCTION: SHH 0x10ee6200
@@ -228,8 +228,8 @@ private:
 
 
 
-
-
+// The game's side of saving and loading. The derived class overrides the callbacks to react to finished jobs
+// and to sign-in and storage device changes.
 struct TLoadSaveInterface
 {
 	TLoadSaveInterface();
@@ -242,27 +242,27 @@ struct TLoadSaveInterface
 	bool IsUserSignedIn(int userId);
 	bool IsDeviceConnected(int deviceId);
 
-
+	// Returns -1, meaning no user, unless a derived class overrides it.
 	virtual int GetActiveUser() const { return -1; } // FUNCTION: SHH 0x10c18150
 	void ForceUserSignIn();
 	void ForceSelectDevice(int userId, int bytesRequested);
 	void GetCurrentDateAndTime(TSessionDateTime& dateTime);
 
-
+	// Called when the console's guide menu opens over the game; ignored by default.
 	virtual void OnGuideActivated() {} // FUNCTION: SHH 0x10c18170
 	virtual void OnGuideDeactivated() {} // FUNCTION: SHH 0x10c18180
-
+	// Called when the player starts his own background music on the console; ignored by default.
 	virtual void OnCustomMusicStarted() {} // FUNCTION: SHH 0x10c18190
 	virtual void OnCustomMusicStopped() {} // FUNCTION: SHH 0x10c181a0
-
+	// Called when the player has picked a storage device for the saves; ignored by default.
 	virtual void OnStorageDeviceSelected(int deviceId) {} // FUNCTION: SHH 0x10c181b0
 	virtual void OnStorageDeviceChanged() {} // FUNCTION: SHH 0x10c181c0
-
+	// Called when a save has been written completely; ignored by default.
 	virtual void OnSaveGameSuccess() {} // FUNCTION: SHH 0x10c181d0
 	virtual void OnDeleteGameSuccess() {} // FUNCTION: SHH 0x10c181e0
 	virtual void OnLoadGameSuccess() {} // FUNCTION: SHH 0x10c181f0
 	virtual void OnGetPreviewsSuccess(TArray<TSessionPreview>& dPreviewList) {} // FUNCTION: SHH 0x10c18200
-
+	// Called when a save could not be written, with the reason and the system error code; ignored by default.
 	virtual void OnSaveGameFailed(TSessionReturnCode returnCode, int lastError) {} // FUNCTION: SHH 0x10c18210
 	virtual void OnLoadGameFailed(TSessionReturnCode returnCode, int lastError) {} // FUNCTION: SHH 0x10c18220
 	virtual void OnDeleteGameFailed(TSessionReturnCode returnCode, int lastError) {} // FUNCTION: SHH 0x10c18230
@@ -277,7 +277,7 @@ struct TLoadSaveInterface
 protected:
 	TSessionStorageManager* m_pSessionStorageManager;
 };
-
+// Interface of the platform code that stores saves and reports the results to a TLoadSaveInterface.
 struct TSessionStorageManager
 {
 	TSessionStorageManager(TLoadSaveInterface* pInterface) : m_pInterface(pInterface) {}

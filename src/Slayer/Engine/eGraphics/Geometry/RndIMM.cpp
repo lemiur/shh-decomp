@@ -32,7 +32,7 @@ struct TRndImmBank
 	void Create(int allocatedBytes, eIMMBankType bankType);
 	void Destroy(eIMMBankType bankType);
 };
-
+// A set of large dynamic vertex or index buffers, from which one-frame batches take their space.
 struct TRndImmBankPool
 {
 	TRndImmBank m_bank[RND_IMM_NUM_BUFFER_SETS][RND_IMM_MAX_BANKS];
@@ -43,7 +43,7 @@ struct TRndImmBankPool
 	void OnMapUnload();
 	unsigned int GetBuffer(unsigned int numElements, int elementSize, void** ppBuffer);
 };
-
+// A block of batch objects that are allocated together and handed out from a free list.
 struct TRndImmGeometryBatch
 {
 	TRndImmGeometry* m_pHandles;
@@ -52,7 +52,7 @@ struct TRndImmGeometryBatch
 	TRndImmGeometryBatch(unsigned int numHandles);
 	~TRndImmGeometryBatch();
 };
-
+// A material from the pool that simple textured batches use, linked into the free list.
 struct TRndImmMaterial
 {
 	TResource<TRndMaterial> m_pMaterial;
@@ -60,7 +60,7 @@ struct TRndImmMaterial
 };
 
 struct TRndMaterial_IMM;
-
+// A block of pool materials that are allocated together.
 struct TRndImmMaterialBatch
 {
 	TRndImmMaterial* m_pImmMaterials;
@@ -70,7 +70,7 @@ struct TRndImmMaterialBatch
 	TRndImmMaterialBatch(unsigned int numMaterials);
 	~TRndImmMaterialBatch();
 };
-
+// Keeps the free lists of batches and materials, and the list of batches that live for one frame only.
 struct TRndImmHandleCoordinator
 {
 	TRndImmGeometry* m_pFreeHandle;
@@ -112,7 +112,7 @@ TRndImmPrim TRndImmGeometry::s_primTranslate[6] = { 0 }; unsigned char TRndImmGe
 enum { RND_IMM_CONSTRUCTED = 0x10 };
 enum { IMM_MAX_ORDINALS = 4 };
 
-
+// Allocates raw memory for numHandles batches and links them into a free list; no constructor runs yet.
 TRndImmGeometryBatch::TRndImmGeometryBatch(unsigned int numHandles) // FUNCTION: SHH 0x11044e80
 {
 	m_pHandles = reinterpret_cast<TRndImmGeometry*>(new unsigned char[numHandles * sizeof(TRndImmGeometry)]);
@@ -146,7 +146,7 @@ TRndImmGeometryBatch::TRndImmGeometryBatch(unsigned int numHandles) // FUNCTION:
 
 }
 
-
+// Destroys the batches that are still in use, then frees the block of memory.
 TRndImmGeometryBatch::~TRndImmGeometryBatch() // FUNCTION: SHH 0x11044f70
 {
 	TRndImmGeometry* pHandle = m_pHandles;
@@ -173,7 +173,7 @@ TRndImmGeometryBatch::~TRndImmGeometryBatch() // FUNCTION: SHH 0x11044f70
 }
 
 
-
+// Sets the size of the bank in bytes. The buffer itself is created on first use, in GetBuffer().
 void TRndImmBank::Create(const int allocatedBytes, eIMMBankType bankType) // FUNCTION: SHH 0x11045020
 {
 	m_totalSpace = allocatedBytes;
@@ -181,7 +181,7 @@ void TRndImmBank::Create(const int allocatedBytes, eIMMBankType bankType) // FUN
 	m_pBuffer = 0;
 }
 
-
+// Releases the bank's vertex or index buffer and leaves the bank with no space.
 void TRndImmBank::Destroy(eIMMBankType bankType) // FUNCTION: SHH 0x11045050
 {
 	if (bankType == IMMBANKTYPE_VERTEX)
@@ -214,7 +214,7 @@ void TRndImmBankPool::Create(const unsigned int allocatedBanks, const int alloca
 
 
 }
-
+// Releases the buffers of all banks in the pool.
 void TRndImmBankPool::Destroy() // FUNCTION: SHH 0x11045150
 {
 	for (unsigned int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
@@ -228,7 +228,7 @@ void TRndImmBankPool::Destroy() // FUNCTION: SHH 0x11045150
 
 }
 
-
+// Releases the buffers that do not live in the global heap; they are created again when next needed.
 void TRndImmBankPool::OnMapUnload() // FUNCTION: SHH 0x110451d0
 {
 	for (unsigned int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
@@ -249,7 +249,7 @@ void TRndImmBankPool::OnMapUnload() // FUNCTION: SHH 0x110451d0
 
 }
 
-
+// Reserves space in the first bank with room; returns the first element's index. No room: *ppBuffer = 0.
 unsigned int TRndImmBankPool::GetBuffer(const unsigned int numElements, const int elementSize, void** ppBuffer) // FUNCTION: SHH 0x110452c0
 {
 	const unsigned int bufferIndex = s_bankBufferIndex[0];
@@ -306,8 +306,8 @@ unsigned int TRndImmBankPool::GetBuffer(const unsigned int numElements, const in
 
 }
 
-
-
+// Splits memoryAllowance bytes of vertex data into banks of 128 KB, plus a smaller last one for the rest, and
+// gives each an index bank to match. No buffer is created yet.
 void TRndImmStream::Init(const int memoryAllowance) // FUNCTION: SHH 0x11045420
 {
 	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
@@ -348,7 +348,7 @@ void TRndImmStream::Init(const int memoryAllowance) // FUNCTION: SHH 0x11045420
 }
 
 
-
+// Releases all shared vertex and index buffers.
 void TRndImmStream::ShutDown() // FUNCTION: SHH 0x11045540
 {
 	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
@@ -359,7 +359,7 @@ void TRndImmStream::ShutDown() // FUNCTION: SHH 0x11045540
 
 }
 
-
+// Releases the shared buffers that were allocated for the map being unloaded.
 void TRndImmStream::OnMapUnload() // FUNCTION: SHH 0x11045590
 {
 	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
@@ -369,8 +369,8 @@ void TRndImmStream::OnMapUnload() // FUNCTION: SHH 0x11045590
 	}
 }
 
-
-
+// Sets up immediate mode drawing: pools of batches and materials, matrices for the two screen coordinate
+// systems, vertex banks, the five vertex formats and the table of primitive types. numHandles is not used.
 void TRndImmGeometry::Init(const int numHandles, const int numPreAllocHandles, const int numPreAllocMaterials, const int memoryAllowance, const int resolutionWidth, const int resolutionHeight, const int virtualScreenWidth, const int virtualScreenHeight) // FUNCTION: SHH 0x110455e0
 {
 	Mem_PushCategory("IMM Handles", MEMORYGROUP_RENDERER_SYSTEM);
@@ -498,7 +498,7 @@ void TRndImmGeometry::Init(const int numHandles, const int numPreAllocHandles, c
 
 }
 
-
+// Deletes all batches and materials, including those still in use, and forgets the vertex formats.
 void TRndImmGeometry::ShutDown() // FUNCTION: SHH 0x11045bf0
 {
 	for (int i = 0; i < RND_IMM_NUM_BUFFER_SETS; ++i)
@@ -541,7 +541,7 @@ void TRndImmGeometry::ShutDown() // FUNCTION: SHH 0x11045bf0
 
 }
 
-
+// Deletes the one-frame batches and every pool block that was allocated for the map, not globally.
 void TRndImmGeometry::OnMapUnload() // FUNCTION: SHH 0x11045d30
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_HANDLE));
@@ -673,7 +673,7 @@ void TRndImmGeometry::OnMapUnload() // FUNCTION: SHH 0x11045d30
 
 }
 
-
+// Starts as an empty batch: no material or vertices, static, and never culled by view or sector.
 TRndImmGeometry::TRndImmGeometry() // FUNCTION: SHH 0x11046050
 {
 	m_pImmMaterial = 0;
@@ -701,7 +701,7 @@ TRndImmGeometry::TRndImmGeometry() // FUNCTION: SHH 0x11046050
 	DisableSectorable();
 	SetAsStatic();
 }
-
+// Puts the batch back on the free list of its pool and releases its vertices and material.
 TRndImmGeometry::~TRndImmGeometry() // FUNCTION: SHH 0x11046240
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_HANDLE));
@@ -728,7 +728,7 @@ TRndImmGeometry::~TRndImmGeometry() // FUNCTION: SHH 0x11046240
 	m_pNextToDie = 0;
 }
 
-
+// Releases the material and the vertex streams. Does nothing for a batch that is not from the pool.
 void TRndImmGeometry::FreeVtxData() // FUNCTION: SHH 0x11046330
 {
 	if (m_handlePoolIndex != RND_IMM_UNUSED_HANDLE)
@@ -745,7 +745,7 @@ void TRndImmGeometry::FreeVtxData() // FUNCTION: SHH 0x11046330
 
 }
 
-
+// Gives the pool material back to the free list, if this batch uses one.
 inline void TRndImmGeometry::FreeMaterial() // FUNCTION: SHH 0x11048d90
 {
 	if (m_pImmMaterial)
@@ -761,13 +761,13 @@ inline void TRndImmGeometry::FreeMaterial() // FUNCTION: SHH 0x11048d90
 
 }
 
-
+// Queues the batch for deletion by the device manager instead of deleting it at once.
 void TRndImmGeometry::MarkForDeletion() // FUNCTION: SHH 0x110463a0
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }
 
-
+// Marks every vertex attribute as absent.
 void TRndImmStreamFormat::Clean() // FUNCTION: SHH 0x110463c0
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_element) / sizeof(m_element[0])); ++i)
@@ -781,7 +781,7 @@ void TRndImmStreamFormat::Clean() // FUNCTION: SHH 0x110463c0
 
 }
 
-
+// Looks up the offset and size of each vertex attribute in one stream of the format, and the vertex size.
 void TRndImmStreamFormat::SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned short streamID) // FUNCTION: SHH 0x11046420
 {
 	if (pVtxFormat)
@@ -837,7 +837,7 @@ void TRndImmStreamFormat::SetStreamFormat(TRndVtxFormat* pVtxFormat, unsigned sh
 
 }
 
-
+// Switches to a custom vertex format; a second stream in the format also makes the batch indexed.
 void TRndImmGeometry::SetVertexFormat(const TRndVtxFormat* pFormat) // FUNCTION: SHH 0x11046610
 {
 	TRndVtxFormat* pVtxFormat = const_cast<TRndVtxFormat*>(pFormat);
@@ -856,7 +856,7 @@ void TRndImmGeometry::SetVertexFormat(const TRndVtxFormat* pFormat) // FUNCTION:
 
 }
 
-
+// Sets the transform of a 3D batch, or removes it for 0. Ignored for batches in screen coordinates.
 void TRndImmGeometry::SetWorldMtx(const TMatrix4* pMatrix) // FUNCTION: SHH 0x11046690
 {
 	if (m_coordSystem == RND3DCOORD)
@@ -883,7 +883,7 @@ void TRndImmGeometry::SetWorldMtx(const TMatrix4* pMatrix) // FUNCTION: SHH 0x11
 
 }
 
-
+// Sets the bounding sphere and marks it as changed.
 void TRndImmGeometry::SetBound(const TBoundSphere& bound) // FUNCTION: SHH 0x110467a0
 {
 	m_boundSphere[m_renderBufferIndex] = bound;
@@ -893,7 +893,7 @@ void TRndImmGeometry::SetBound(const TBoundSphere& bound) // FUNCTION: SHH 0x110
 
 }
 
-
+// Takes a pool material and sets its texture, blending and render states. 0 if no memory is left.
 TRndImmMaterial* TRndImmGeometry::CreateMaterial(TRndTexture* pTexture, const unsigned int renderStateFlags, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold) // FUNCTION: SHH 0x11046830
 {
 	TCriticalSectionLocker locker(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_MATERIAL));
@@ -959,7 +959,7 @@ TRndImmMaterial* TRndImmGeometry::CreateMaterial(TRndTexture* pTexture, const un
 	return pImmMaterial;
 }
 
-
+// Prepares a new batch: primitive type and its flag bits, vertex format, buffer type and coordinate system.
 void TRndImmGeometry::InitialiseBatch(const unsigned int primType, const int maxVertices, const unsigned int buffType, const unsigned int vtxComponents, const eRndCoordSystem coordSystem) // FUNCTION: SHH 0x11046af0
 {
 	const unsigned int multiStripMask = primType & 0x40;
@@ -1014,7 +1014,7 @@ void TRndImmGeometry::InitialiseBatch(const unsigned int primType, const int max
 
 }
 
-
+// Takes a batch from the pool. With buffType 0 it lasts one frame. Returns 0 if no memory is left.
 TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const int maxVertices, const unsigned int buffType, const unsigned int vtxComponents, const eRndCoordSystem coordSystem) // FUNCTION: SHH 0x11046e60
 {
 
@@ -1103,7 +1103,7 @@ TRndImmGeometry* TRndImmGeometry::CreateBatch(const unsigned int primType, const
 	return pGeom;
 }
 
-
+// Sets the material: pImmMaterial from the pool if given, otherwise pMaterial. Frees the previous one.
 void TRndImmGeometry::SetMaterial(const TResource<TRndMaterial>& pMaterial, TRndImmMaterial* pImmMaterial) // FUNCTION: SHH 0x110470a0
 {
 	FreeMaterial();
@@ -1130,13 +1130,13 @@ void TRndImmGeometry::AddToRenderList(const int renderPipeID, const int numVerts
 
 
 
-
+// Sets the world matrix for drawing, or none if the batch has no transform of its own.
 void TRndImmGeometry::PrepareRender() // FUNCTION: SHH 0x11047310
 {
 	TRndCameraState::SetWorldMtx((m_flags & RND_IMM_HAS_WORLD_MATRIX) ? m_worldTransform : 0);
 }
 
-
+// Called at the end of a frame: empties the shared vertex banks and deletes the one-frame batches.
 void TRndImmGeometry::SwapBuffers() // FUNCTION: SHH 0x110473a0
 {
 	TCriticalSectionLocker lock(TCriticalSection::StdCriticalSection(STD_CRITSEC_IMMEDIATEMODE_HANDLE));
@@ -1181,7 +1181,7 @@ void TRndImmGeometry::SwapBuffers() // FUNCTION: SHH 0x110473a0
 
 
 
-
+// Does nothing on PC, which has a single set of buffers.
 void TRndImmGeometry::SynchronizeForMultiThreading() // FUNCTION: SHH 0x11047520
 {
 
@@ -1212,7 +1212,7 @@ void TRndImmGeometry::SynchronizeForMultiThreading() // FUNCTION: SHH 0x11047520
 }
 
 
-
+// Queues the instance for drawing in the given render list, at most once per list.
 void TRndInstancedImmGeometry::AddToRenderList(const int renderPipeID) // FUNCTION: SHH 0x11047530
 {
 	ASSERTMSG((renderPipeID > -1) && (renderPipeID < Int(TRndScene::GetNumActiveLists())), TString("Invalid render list!"));
@@ -1228,19 +1228,19 @@ void TRndInstancedImmGeometry::AddToRenderList(const int renderPipeID) // FUNCTI
 
 
 
-
+// Draws the template's vertices with the world matrix that PrepareRender() has set.
 void TRndInstancedImmGeometry::Render() // FUNCTION: SHH 0x11047660
 {
 	m_pTemplateGeometry->Render();
 }
 
-
+// Sets the world matrix of this instance, which replaces that of the template.
 void TRndInstancedImmGeometry::PrepareRender() // FUNCTION: SHH 0x11047690
 {
 	TRndCameraState::SetWorldMtx(m_worldTransform);
 }
 
-
+// Does nothing on PC.
 void TRndInstancedImmGeometry::SynchronizeForMultiThreading() // FUNCTION: SHH 0x11047700
 {
 
@@ -1266,8 +1266,8 @@ void TRndInstancedImmGeometry::SynchronizeForMultiThreading() // FUNCTION: SHH 0
 }
 
 
-
-
+// Creates numMaterials materials with one texture slot each and no shadow casting, and links them into a free
+// list. If memory runs out, the block stays empty with m_numMaterials at 0.
 TRndImmMaterialBatch::TRndImmMaterialBatch(unsigned int numMaterials) // FUNCTION: SHH 0x11047710
 {
 	TRndImmMaterial* pImmMat = new TRndImmMaterial[numMaterials];
@@ -1326,7 +1326,7 @@ TRndImmMaterialBatch::TRndImmMaterialBatch(unsigned int numMaterials) // FUNCTIO
 
 }
 
-
+// Frees the materials outside the global heap and the allocated texture slots, but not the textures.
 TRndImmMaterialBatch::~TRndImmMaterialBatch() // FUNCTION: SHH 0x11047a00
 {
 	for (unsigned int i = 0; i < m_numMaterials; ++i)
@@ -1360,8 +1360,8 @@ TRndImmMaterialBatch::~TRndImmMaterialBatch() // FUNCTION: SHH 0x11047a00
 }
 
 
-
-
+// Adds a quad to the batch that Begin() opened, as four vertices in triangle strip order (p0, p1, p3, p2). The
+// corners are given in order around the quad.
 void TRndImm::AddSquare(const TVector& p0, const TVector& p1, const TVector& p2, const TVector& p3, const TColor& c0, const TColor& c1, const TColor& c2, const TColor& c3, const TVector2& uv0, const TVector2& uv1, const TVector2& uv2, const TVector2& uv3) // FUNCTION: SHH 0x11047b60
 {
 	TRndImmHelperData& helperData = s_helperData[0];
@@ -1388,7 +1388,7 @@ void TRndImm::AddSquare(const TVector& p0, const TVector& p1, const TVector& p2,
 	pStream->Next();
 }
 
-
+// Adds a quad to this batch as two separate triangles, for batches that draw a triangle list.
 void TRndImmGeometry::AddSquare(const TVector& p0, const TVector& p1, const TVector& p2, const TVector& p3, const TColor& c0, const TColor& c1, const TColor& c2, const TColor& c3, const TVector2& uv0, const TVector2& uv1, const TVector2& uv2, const TVector2& uv3) // FUNCTION: SHH 0x11047d90
 {
 	TRndImmStreamAPI* pStream = &GetStream(IMMSTREAM_VERTEX);
@@ -1427,7 +1427,7 @@ void TRndImmGeometry::AddSquare(const TVector& p0, const TVector& p1, const TVec
 
 // Compiler-generated in this object:
 // FUNCTION: SHH 0x11048d70 ??_GTRndImmGeometry@@UAEPAXI@Z
-
+// Starts with no open batch and no material chosen.
 inline TRndImm::TRndImmHelperData::TRndImmHelperData() // FUNCTION: SHH 0x11049510
 	: m_pIMMTexture(0), m_IMMMaterialType(-1), m_pIMMGeom(0), m_IMMRenderPipe(0), m_pIMMStream(0),
 	  m_FinalBlendType(RND_FINALBLEND_INVALID), m_alphaTestType(RND_ALPHATEST_NONE), m_alphaTestThreshold(0.0f)
@@ -1442,7 +1442,7 @@ inline TRndImm::TRndImmHelperData::TRndImmHelperData() // FUNCTION: SHH 0x110495
 // FUNCTION: SHH 0x11048e80 ??C?$TResource@UTRndMaterial_IMM@@@@QAEPAUTRndMaterial_IMM@@XZ
 // FUNCTION: SHH 0x11048fe0 ?Allocate@?$TResource@UTRndMaterial_IMM@@@@QAE_NW4RESOURCETYPE@@@Z
 // FUNCTION: SHH 0x110491c0 ?Free@?$TResource@UTRndMaterial_IMM@@@@QAE_N_N@Z
-
+// Starts with empty free lists; TRndImmGeometry::Init() fills them.
 inline TRndImmHandleCoordinator::TRndImmHandleCoordinator() // FUNCTION: SHH 0x11049460
 {
 	m_pFreeHandle = 0;

@@ -51,8 +51,8 @@ INSTANCE_IMPLEMENT(ICollisionPrimitive, IEntity) // FUNCTION: SHH 0x10280110 // 
 
 
 
-
-
+// Starts as an invulnerable box, 64 units on each side, in the scene collision class with the "Default" surface
+// material. The radius of 16 only matters if the shape is changed to a sphere or cylinder.
 ICollisionPrimitive::ICollisionPrimitive() // FUNCTION: SHH 0x10280190
 	: m_Invulnerable(true)
 	, m_BoundRadius(16.0f)
@@ -71,7 +71,7 @@ ICollisionPrimitive::ICollisionPrimitive() // FUNCTION: SHH 0x10280190
 
 
 
-
+// Names the icon that marks a collision primitive in the editor.
 const char* ICollisionPrimitive::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x102802f0
 {
 	return "CollisionPrimitive";
@@ -80,7 +80,7 @@ const char* ICollisionPrimitive::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x1
 
 
 
-
+// Adds the shape's outline and its drag handles to the editor view.
 void ICollisionPrimitive::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10280300
 {
 	dList.Add(new TCollisionPrimitiveShapeHandler(this));
@@ -91,8 +91,8 @@ void ICollisionPrimitive::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) 
 
 
 
-
-
+// Exposes the shape and its size, the collision filter, the surface material, invulnerability and the objects
+// to trigger. "Width" edits the depth member and "Depth" edits the width member.
 void ICollisionPrimitive::Prop_Serialize() // FUNCTION: SHH 0x102803a0
 {
 	IObject::Prop_Serialize();
@@ -174,8 +174,8 @@ void ICollisionPrimitive::Prop_Serialize() // FUNCTION: SHH 0x102803a0
 }
 
 
-
-
+// Saves or restores the world transform. Init raises a sphere by its radius and a box by half its height, so
+// saving takes that offset off again. Returns false if the archive reports an error.
 bool ICollisionPrimitive::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10280670
 {
 	IEntity::SerializePersistentData(aArchive);
@@ -282,7 +282,7 @@ bool ICollisionPrimitive::Init() // FUNCTION: SHH 0x10280780
 
 	return true;
 }
-
+// Hides the primitive and turns off all its collision.
 void ICollisionPrimitive::Ghost() // FUNCTION: SHH 0x102814c0
 {
 	IEntity::Ghost();
@@ -295,7 +295,7 @@ void ICollisionPrimitive::Ghost() // FUNCTION: SHH 0x102814c0
 
 
 
-
+// Brings the primitive back and turns its collision on again.
 void ICollisionPrimitive::UnGhost() // FUNCTION: SHH 0x10281500
 {
 	IEntity::UnGhost();
@@ -308,7 +308,7 @@ void ICollisionPrimitive::UnGhost() // FUNCTION: SHH 0x10281500
 
 
 
-
+// Fires the "Trigger When Hit" object each time something bumps into the primitive.
 void ICollisionPrimitive::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10281540
 {
 	IEntity::Event_Bump(params, output);
@@ -318,9 +318,9 @@ void ICollisionPrimitive::Event_Bump(const TEventParams_Bump& params, TEventOutp
 }
 
 
-
-
-
+// Leaves the health unchanged if the primitive is invulnerable. Otherwise damage fires the hit trigger, and
+// running out of health also fires the death trigger, but only if a hit trigger is set. The separate "Trigger
+// When Take Damage" object is never used.
 void ICollisionPrimitive::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x102815a0
 {
 
@@ -349,8 +349,8 @@ void ICollisionPrimitive::Event_TakeDamage(TEventParams_TakeDamage& params) // F
 
 
 
-
-
+// Lists the physics class, the surface material, and whether the rigid body is active and its shape type. The
+// class is shown in red, with the actual one beside it, if the body ended up in a different class.
 bool ICollisionPrimitive::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x102816c0
 {
 	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -442,7 +442,7 @@ struct TWatchText;
 
 // FUNCTION: SHH 0x10283d60 ??0TInstHandleData@@QAE@XZ
 // FUNCTION: SHH 0x10283dc0 ??_GTCollisionPrimitiveShapeHandler@@UAEPAXI@Z
-
+// Builds the editor outline of the primitive's shape, with one drag handle for each of its dimensions.
 TCollisionPrimitiveShapeHandler::TCollisionPrimitiveShapeHandler(ICollisionPrimitive* pBound) // FUNCTION: SHH 0x10281b30
 {
 	m_pBound = pBound;
@@ -499,7 +499,7 @@ TCollisionPrimitiveShapeHandler::TCollisionPrimitiveShapeHandler(ICollisionPrimi
 		break;
 	}
 }
-
+// Resizes the primitive and its outline as a designer drags a handle. No dimension goes below 1 unit.
 bool TCollisionPrimitiveShapeHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x10282950
 {
 	switch (m_pBound->GetBoundType())

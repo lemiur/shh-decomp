@@ -12,7 +12,7 @@ enum TRndPrimitiveTypeCrossPlatform { RND_PTCP_TRIANGLELIST = 0, RND_PTCP_TRIANG
 
 #include "../../../Standard/StdStatistics.h"
 #include "../system/RndDriver.h"
-
+// Starts as an empty stream without a vertex buffer.
 TRndVtxStream::TRndVtxStream() // FUNCTION: SHH 0x11041110
 {
 	m_vtxSize = 0;
@@ -26,7 +26,7 @@ TRndVtxStream::TRndVtxStream() // FUNCTION: SHH 0x11041110
 }
 
 
-
+// Releases the vertex buffers and the copy of the original vertex data that this stream still points to.
 TRndVtxStream::~TRndVtxStream() // FUNCTION: SHH 0x11041170
 {
 	if (m_pVertexBuffer)
@@ -57,7 +57,7 @@ TRndVtxStream::~TRndVtxStream() // FUNCTION: SHH 0x11041170
 
 
 
-
+// Starts empty: no vertices, no index buffer, and a render range that means "draw everything".
 TRndGeometry::TRndGeometry() // FUNCTION: SHH 0x110411f0
 {
 	SetRenderableType(RND_RENDERABLE_GEOMETRY);
@@ -83,9 +83,9 @@ TRndGeometry::TRndGeometry() // FUNCTION: SHH 0x110411f0
 
 
 
-
-
-
+// Clears the stream pointers that must not be released with this geometry: all buffers of an instance, which
+// belong to its template, and the buffer that merely repeats the original one of a cloth or blend shape
+// geometry. Also releases the vertex format, unless this is an instance.
 void TRndGeometry::PreDeleteVtxStreamCleanup() // FUNCTION: SHH 0x11041330
 {
 	if ((m_stateFlags & 0x200) || (m_flags & 1))
@@ -125,8 +125,8 @@ void TRndGeometry::PreDeleteVtxStreamCleanup() // FUNCTION: SHH 0x11041330
 
 
 
-
-
+// Releases the vertex streams. The index buffer, blend shapes and small bounding boxes are released only if
+// this is not an instance, because an instance shares them with its template.
 TRndGeometry::~TRndGeometry() // FUNCTION: SHH 0x11041440
 {
 	PreDeleteVtxStreamCleanup();
@@ -180,8 +180,8 @@ TRndGeometry::~TRndGeometry() // FUNCTION: SHH 0x11041440
 
 
 
-
-
+// Reads the blend shapes, which store how far each affected vertex moves and how its normal changes. If there
+// are any, the geometry, its mesh and its model are marked as needing vertex updates.
 void TRndGeometry::LoadBlendShapeData(TArchive& archive) // FUNCTION: SHH 0x11041600
 {
 	archive << m_blendShapeData.m_numBlendShapes;
@@ -233,8 +233,8 @@ void TRndGeometry::LoadBlendShapeData(TArchive& archive) // FUNCTION: SHH 0x1104
 
 
 
-
-
+// Finishes a geometry that was loaded as part of a memory image: resolves the vertex format, converts the
+// primitive type to its Direct3D value and looks up the vertex offsets that blend shapes need.
 void TRndGeometry::MemoryImagePostLoad() // FUNCTION: SHH 0x110418a0
 {
 	m_pVtxFormat = m_pVtxFormat->MemoryImagePostLoad();
@@ -275,9 +275,9 @@ void TRndGeometry::MemoryImagePostLoad() // FUNCTION: SHH 0x110418a0
 
 
 
-
-
-
+// Reads one geometry from a model file: vertex format, bone group, blend shapes, bounds, vertices and indices.
+// Triangle strips become triangle lists if the client settings ask for it. Without a Direct3D device the
+// vertices and indices are read but dropped; only the polygon count is kept.
 void TRndGeometry::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x11041aa0
 {
 	unsigned int tag;
@@ -811,7 +811,7 @@ void TRndGeometry::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x11041aa
 
 
 
-
+// Does nothing on PC.
 void TRndGeometry::LoadHackForVertexBufferSkinning() // FUNCTION: SHH 0x11042fc0
 {
 
@@ -856,8 +856,8 @@ void TRndGeometry::LoadHackForVertexBufferSkinning() // FUNCTION: SHH 0x11042fc0
 
 }
 
-
-
+// Returns whether the blend shapes must be applied this frame, which is when any of them has a visible weight.
+// Also true once after all weights have dropped to zero, so that the vertices return to their original shape.
 bool TRndGeometry::BlendShapesActive() // FUNCTION: SHH 0x11042fd0
 {
 	if (m_blendShapeData.m_numBlendShapes)
@@ -909,8 +909,8 @@ bool TRndGeometry::BlendShapesActive() // FUNCTION: SHH 0x11042fd0
 
 
 
-
-
+// Sets the world matrix for drawing: the parent's transform, or none if the vertices are already in world space
+// or there is no parent.
 void TRndGeometry::PrepareRender() // FUNCTION: SHH 0x11043110
 {
 	const TRndDynamicRenderable* pParent = GetTransformParent();
@@ -1056,7 +1056,7 @@ void TRndGeometry::Render() // FUNCTION: SHH 0x110431a0
 
 
 
-
+// Starts without a template; SetTemplate() must be called before it is rendered.
 TRndGeometryRef::TRndGeometryRef() // FUNCTION: SHH 0x11043d20
 {
 	m_type = RND_RENDERABLE_GEOMETRY;
@@ -1065,7 +1065,7 @@ TRndGeometryRef::TRndGeometryRef() // FUNCTION: SHH 0x11043d20
 }
 
 
-
+// Sets the world matrix of this reference, not of its template, so each reference is drawn in its own place.
 void TRndGeometryRef::PrepareRender() // FUNCTION: SHH 0x11043d60
 {
 	const TRndDynamicRenderable* pParent = GetTransformParent();
@@ -1080,7 +1080,7 @@ void TRndGeometryRef::PrepareRender() // FUNCTION: SHH 0x11043d60
 	}
 }
 
-
+// Draws the template geometry with the world matrix that PrepareRender() has set.
 void TRndGeometryRef::Render() // FUNCTION: SHH 0x11043df0
 {
 	m_pTemplate->Render();

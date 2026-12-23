@@ -35,7 +35,7 @@ TArray<const char*> g_FontNameMessages; // GLOBAL: SHH 0x11a92124
 
 
 
-
+// Reads one glyph of a font texture: its character and its rectangle in pixels.
 inline void TXMLCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10291450
 {
 	f.XML_Attr("character", m_ch);
@@ -51,7 +51,7 @@ inline void TXMLCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-
+// Reads the file name of one font texture and the glyphs on it.
 inline void TXMLFontTexture::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_Attr("filename", m_name);
@@ -63,7 +63,7 @@ inline void TXMLFontTexture::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
-
+// Reads the name of one font and the textures that hold its glyphs.
 inline void TXMLFontGroup::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_Attr("name", m_name);
@@ -74,7 +74,7 @@ inline void TXMLFontGroup::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
-
+// Reads the list of fonts from the custom text file.
 inline void TXMLFont::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_ElementList("fontgroup", m_fontList, INT_MAX);
@@ -82,8 +82,8 @@ inline void TXMLFont::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
-
-
+// Collects the font names from CustomText.xml for the editor's font drop-down list. Adds "none" if the file has
+// no fonts. The copied names are never freed.
 static void SlayEd_GetFontNames() // FUNCTION: SHH 0x102860b0 static SlayEd_GetFontNames
 {
 	TXMLFont aXMLData;
@@ -108,7 +108,7 @@ static void SlayEd_GetFontNames() // FUNCTION: SHH 0x102860b0 static SlayEd_GetF
 
 
 
-
+// Starts with no glyphs and with '?' as the stand-in for characters that the font does not have.
 TFontData::TFontData() // FUNCTION: SHH 0x10284a70
 	: m_numChars(0), m_invalidChar('?'), m_used(false)
 {
@@ -116,7 +116,7 @@ TFontData::TFontData() // FUNCTION: SHH 0x10284a70
 		m_charData[i] = 0;
 }
 
-
+// Loads the font's textures and stores their sizes. Always returns true, even if a texture is missing.
 bool TFontData::LoadTextures() // FUNCTION: SHH 0x10284b10
 {
 
@@ -146,7 +146,7 @@ void TFontData::PreCacheTextures() // FUNCTION: SHH 0x10284d00
 		StdGetInterface()->base.pIF->pRes->PreCache(static_cast<const TFileName&>(strTexture), RESOURCETYPE_TEXTURE, 0);
 	}
 }
-
+// Converts the glyph rectangles from pixels to texture coordinates. Must run only once for each font.
 void TFontData::CalculateUVs() // FUNCTION: SHH 0x10284e00
 {
 
@@ -174,14 +174,14 @@ void TFontData::CalculateUVs() // FUNCTION: SHH 0x10284e00
 
 
 
-
+// Starts as white, managed text with no font and no parent object.
 TCustomText::TCustomText() // FUNCTION: SHH 0x10284f30
 	: m_pObject(0), m_fontNum(-1), m_fontData(0), m_color(1.0f, 1.0f, 1.0f), m_pAttach(0), m_bManaged(true)
 {
 	m_text.Empty();
 	m_world.Identity();
 }
-
+// Builds one textured quad for each visible character, laid out left to right from the text's origin.
 void TCustomText::ConstructTexture() // FUNCTION: SHH 0x10285060
 {
 	TMatrix4 mtx(true);
@@ -256,9 +256,9 @@ void TCustomText::ConstructTexture() // FUNCTION: SHH 0x10285060
 
 
 
-
-
-
+// Draws the text with its glyph quads. A font with one texture is drawn in one batch, any other font one
+// character at a time. Unmanaged text is not drawn while its text point is ghosted. The wireframe option is
+// ignored.
 void TCustomText::Render(const TMatrix4& tmLocalToWorld, bool bWireframe) // FUNCTION: SHH 0x10285680
 {
 	if (!m_bManaged && m_pCustomTextPoint && m_pCustomTextPoint->Ghosted())
@@ -400,7 +400,7 @@ void TCustomText::Render(const TMatrix4& tmLocalToWorld, bool bWireframe) // FUN
 
 
 
-
+// Stores the text, its height and colour, its parent object and attachment point, and its world transform.
 void TCustomText::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10285a80
 {
 	pScriptDef->Prop_AddStr("Text", m_text, 6);
@@ -418,7 +418,7 @@ void TCustomText::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1028
 
 
 
-
+// Starts as white, managed text with characters 6 units high and no parent object.
 ICustomTextPoint::ICustomTextPoint() // FUNCTION: SHH 0x10285b50
 {
 	m_height = 6.0f;
@@ -426,7 +426,7 @@ ICustomTextPoint::ICustomTextPoint() // FUNCTION: SHH 0x10285b50
 	m_color = TColor(255, 255, 255, 255);
 	m_bManaged = true;
 }
-
+// Asks the text manager to precache the fonts.
 void ICustomTextPoint::PreCache() // FUNCTION: SHH 0x10285cc0
 {
 
@@ -435,7 +435,7 @@ void ICustomTextPoint::PreCache() // FUNCTION: SHH 0x10285cc0
 }
 
 
-
+// Loads the fonts if needed and hands a copy of this text to the manager, which draws it from then on.
 bool ICustomTextPoint::Init() // FUNCTION: SHH 0x10285cf0
 {
 	if (!Parent::Init())
@@ -447,8 +447,8 @@ bool ICustomTextPoint::Init() // FUNCTION: SHH 0x10285cf0
 	return true;
 }
 
-
-
+// Estimates the text's size by treating every character as a square. The exact measurement from glyph widths
+// never runs, because the font is never looked up.
 void ICustomTextPoint::CalculateSize(float& width, float& height) // FUNCTION: SHH 0x10285d40
 {
 	width = 0.0f;
@@ -485,7 +485,7 @@ void ICustomTextPoint::CalculateSize(float& width, float& height) // FUNCTION: S
 	}
 }
 
-
+// Meant to check that the font has every character of the text. Always returns false: no font is looked up.
 bool ICustomTextPoint::ValidString() // FUNCTION: SHH 0x10285e80
 {
 	int i;
@@ -502,7 +502,7 @@ bool ICustomTextPoint::ValidString() // FUNCTION: SHH 0x10285e80
 	return true;
 }
 
-
+// Exposes the font, text, height, colour, parent object, attachment point and managed option.
 void ICustomTextPoint::Prop_Serialize() // FUNCTION: SHH 0x10285ef0
 {
 	Parent::Prop_Serialize();
@@ -545,8 +545,8 @@ void ICustomTextPoint::Prop_Serialize() // FUNCTION: SHH 0x10285ef0
 
 
 
-
-
+// Shows an arrow for the direction the text faces, a box for its estimated size and a blue link to its parent
+// object.
 void ICustomTextPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10286230
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -576,7 +576,7 @@ void ICustomTextPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) //
 
 
 
-
+// Registers as the single text manager, with no texts yet. It never sleeps.
 ICustomTextManager::ICustomTextManager() // FUNCTION: SHH 0x10286690
 {
 
@@ -587,7 +587,7 @@ ICustomTextManager::ICustomTextManager() // FUNCTION: SHH 0x10286690
 
 
 }
-
+// Frees the font glyphs.
 ICustomTextManager::~ICustomTextManager() // FUNCTION: SHH 0x10286730
 {
 	CleanupSingleton();
@@ -597,7 +597,7 @@ ICustomTextManager::~ICustomTextManager() // FUNCTION: SHH 0x10286730
 
 
 
-
+// Loads the font textures for the editor.
 void ICustomTextManager::SlayEd_Init() // FUNCTION: SHH 0x102867b0
 {
 
@@ -607,7 +607,7 @@ void ICustomTextManager::SlayEd_Init() // FUNCTION: SHH 0x102867b0
 		m_fonts[i].LoadTextures();
 }
 
-
+// Copies a text point's settings into the manager's list. Returns true only if the point is managed.
 bool ICustomTextManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION: SHH 0x10286810
 {
 	if (pObject->IsTypeOf(ICustomTextPoint::GetRTTI()))
@@ -657,7 +657,7 @@ bool ICustomTextManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION: SHH 0x
 
 
 
-
+// Marks the manager in the editor with the "Director" icon.
 void ICustomTextManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10286b00
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -667,8 +667,8 @@ void ICustomTextManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) 
 
 
 
-
-
+// Precaches the custom text file, in binary form if there is one, then loads the fonts and precaches their
+// textures.
 void ICustomTextManager::PreCache() // FUNCTION: SHH 0x10286c20
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
@@ -686,7 +686,7 @@ void ICustomTextManager::PreCache() // FUNCTION: SHH 0x10286c20
 }
 
 
-
+// Stops ticking if the level has no custom text so far.
 bool ICustomTextManager::Init() // FUNCTION: SHH 0x10286de0
 {
 
@@ -724,7 +724,7 @@ bool ICustomTextManager::Init() // FUNCTION: SHH 0x10286de0
 
 }
 
-
+// Gives every text its font (the first one if the name is unknown), its attachment and its quads.
 void ICustomTextManager::InitInLevel() // FUNCTION: SHH 0x10286e40
 {
 	for (int i = 0; i < m_fonts.Length(); ++i)
@@ -776,7 +776,7 @@ void ICustomTextManager::InitInLevel() // FUNCTION: SHH 0x10286e40
 
 
 
-
+// Draws every text at its attachment point, relative to its parent object, or at its own fixed position.
 void ICustomTextManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10287210
 {
 	TScopeTimer st_ICustomTextManager(__FILE__, __LINE__, "ICustomTextManager");
@@ -818,18 +818,18 @@ void ICustomTextManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x102
 }
 
 
-
+// Stores the list of custom texts, up to 10,000 of them.
 void ICustomTextManager::Prop_Serialize() // FUNCTION: SHH 0x10287400
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddGrpList_("MGR_CustomTextPoints", m_customText, 10000, 6, __FILE__, __LINE__);
 }
 
-
+// Ignores trigger messages.
 void ICustomTextManager::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10287460
 {
 }
-
+// Frees every font's glyphs and clears the editor's list of font names.
 void ICustomTextManager::CleanupSingleton() // FUNCTION: SHH 0x10287470
 {
 	for (int i = 0; i < m_fonts.Length(); ++i)

@@ -9,7 +9,7 @@
 struct IObject;
 struct IMesh;
 struct ICharacter;
-
+// One object a character may look at: the limits for looking at it, and how it measured up last time.
 struct TObjectTrackingInfo
 {
 	float m_fDelayBeforeLook;
@@ -22,7 +22,7 @@ struct TObjectTrackingInfo
 	float m_fTrackingDistSq;
 	bool m_bTestLineOfSight;
 	TVector m_offset;
-
+	// Defaults: 115 degrees to each side, any distance, line of sight needed, at least 3 seconds of staring.
 	TObjectTrackingInfo() // FUNCTION: SHH 0x10df33d0
 		: m_fDelayBeforeLook(0.0f), m_fMinStareTime(3.0f), m_fLookDuration(-1.0f),
 		  m_bTrackGhosted(false), m_fFOV(115.0f), m_pTarget(0), m_pBlurTarget(0),
@@ -72,7 +72,7 @@ private:
 	float m_fAngleToChar;
 	float m_fRangeToChar;
 };
-
+// Head-tracking condition that turns a character's head toward the best nearby object of interest.
 struct TLookAtTargetTracker : public TTargetConditionBase {
 	RTTI_DECLARE_NO_ID(TLookAtTargetTracker, TTargetConditionBase) // FUNCTION: SHH 0x10df3530 // FUNCTION: SHH 0x10df3560 // FUNCTION: SHH 0x10df3600 // FUNCTION: SHH 0x10df3630
 	TLookAtTargetTracker(); // shv_tlookattargettracker.cpp:36

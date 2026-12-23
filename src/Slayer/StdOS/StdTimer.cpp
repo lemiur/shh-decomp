@@ -26,12 +26,12 @@ static TTimerManagerContext* s_pManager = 0;
 
 // The context macro name is descriptive.
 #define CURRENT_TIMER_CONTEXT() (s_timerManagerContext[Threading_GetCurrentThreadIndex() + 1])
-
+// Returns the calling thread's slot in the context table; slot 0 is left free for the GPU timings.
 inline int TTimerManager::GetTimerContextIndex()
 {
 	return Threading_GetCurrentThreadIndex() + 1;
 }
-
+// Returns the current value of the high-resolution performance counter, in ticks.
 inline unsigned __int64 TTimerManager::GetTimeStamp()
 {
 	LARGE_INTEGER counter;
@@ -70,7 +70,7 @@ inline unsigned __int64 TTimerManager::GetTimeStamp()
 
 
 
-
+// Clock speed measurements that are kept in one shared object and made when that object is created.
 struct TTimerManagerPersistent
 {
 	TTimerManagerPersistent()
@@ -87,8 +87,8 @@ struct TTimerManagerPersistent
 	float cpuClocksPerMillisecondRcp;
 };
 
-
-
+// Reads the frequency of the performance counter and logs it as the CPU speed. It is not the real clock speed
+// of the processor.
 inline void TTimerManagerPersistent::DetectCPUSpeed() // FUNCTION: SHH 0x10c1d140
 {
 	LARGE_INTEGER frequency;
@@ -169,8 +169,8 @@ inline void TTimerManagerPersistent::DetectCPUSpeed() // FUNCTION: SHH 0x10c1d14
 
 
 
-
-
+// Reads the counter frequency, creates a timer context for every thread slot and switches timing on. Calling it
+// again discards all existing timers.
 void TTimerManager::Init() // FUNCTION: SHH 0x10c18250
 {
 	LARGE_INTEGER freq;
@@ -238,8 +238,8 @@ void TTimerManager::Shutdown() // FUNCTION: SHH 0x10c18380
 
 
 
-
-
+// Removes every timer that lives in the level heap from all contexts and their stacks, and deletes it. Must run
+// before the level heap is reset, or the timer trees would point to freed memory.
 void TTimerManager::OnMapUnload() // FUNCTION: SHH 0x10c18460 // The frame reservation and final cleanup temporary differ from retail.
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
@@ -354,8 +354,8 @@ void TTimerManager::OnMapUnload() // FUNCTION: SHH 0x10c18460 // The frame reser
 
 
 
-
-
+// Moves the calling thread's current group, and the groups on its stacks, from Init to System. Called once the
+// level heap has been reset on a map change.
 void TTimerManager::OnHeapReset() // FUNCTION: SHH 0x10c18710
 {
 	TTimerManagerContext* pContext = CURRENT_TIMER_CONTEXT();
@@ -377,7 +377,7 @@ void TTimerManager::OnHeapReset() // FUNCTION: SHH 0x10c18710
 		}
 	}
 }
-
+// Unlinks level-heap timers from the lists below and next to pTimer, without deleting them.
 void TTimerManagerContext::RemoveLevelHeapTimers(TTimer* pTimer) // FUNCTION: SHH 0x10c18800
 {
 	TTimer* pChild = pTimer->pChild;
@@ -403,7 +403,7 @@ void TTimerManagerContext::RemoveLevelHeapTimers(TTimer* pTimer) // FUNCTION: SH
 	if (!Mem_DataIsInGlobalHeap(pTimer->pChild))
 		pTimer->pChild = 0;
 }
-
+// Makes this the calling thread's timer group until the matching PopGroup(). Does nothing if timing is off.
 void TTimerManager::PushGroup(char* pFile, int line, ETimerGroup group) // FUNCTION: SHH 0x10c188b0
 {
 	if (s_bTimingEnabled)
@@ -411,7 +411,7 @@ void TTimerManager::PushGroup(char* pFile, int line, ETimerGroup group) // FUNCT
 		CURRENT_TIMER_CONTEXT()->PushGroup(pFile, line, group);
 	}
 }
-
+// Returns the calling thread to the group that was active before the matching PushGroup().
 void TTimerManager::PopGroup(ETimerGroup group) // FUNCTION: SHH 0x10c188e0
 {
 	if (s_bTimingEnabled)
@@ -419,7 +419,7 @@ void TTimerManager::PopGroup(ETimerGroup group) // FUNCTION: SHH 0x10c188e0
 		CURRENT_TIMER_CONTEXT()->PopGroup(group);
 	}
 }
-
+// Remembers the calling thread's running timer and, if pValue is given, switches to the timer of that name.
 void TTimerManager::PushTimer(char* pFile, int line, const char* pValue) // FUNCTION: SHH 0x10c18910
 {
 	if (s_bTimingEnabled)
@@ -427,7 +427,7 @@ void TTimerManager::PushTimer(char* pFile, int line, const char* pValue) // FUNC
 		CURRENT_TIMER_CONTEXT()->PushTimer(pFile, line, pValue);
 	}
 }
-
+// Same as PushTimer() on PC.
 void TTimerManager::XboxPushTimer(char* pFile, int line, const char* pValue) // FUNCTION: SHH 0x10c18940
 {
 	if (s_bTimingEnabled)
@@ -435,7 +435,7 @@ void TTimerManager::XboxPushTimer(char* pFile, int line, const char* pValue) // 
 		CURRENT_TIMER_CONTEXT()->XboxPushTimer(pFile, line, pValue);
 	}
 }
-
+// Goes back to the timer that was running before the calling thread's last PushTimer().
 void TTimerManager::PopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c18970
 {
 	if (s_bTimingEnabled)
@@ -443,7 +443,7 @@ void TTimerManager::PopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c18970
 		CURRENT_TIMER_CONTEXT()->PopTimer(pFile, line);
 	}
 }
-
+// Same as PopTimer() on PC.
 void TTimerManager::XboxPopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c189a0
 {
 	if (s_bTimingEnabled)
@@ -451,7 +451,7 @@ void TTimerManager::XboxPopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c18
 		CURRENT_TIMER_CONTEXT()->XboxPopTimer(pFile, line);
 	}
 }
-
+// Switches the calling thread to the named timer, creating it if needed. Returns false if timing is off.
 bool TTimerManager::SetTimer(const char* pDesc) // FUNCTION: SHH 0x10c189d0
 {
 	if (s_bTimingEnabled)
@@ -460,7 +460,7 @@ bool TTimerManager::SetTimer(const char* pDesc) // FUNCTION: SHH 0x10c189d0
 	}
 	return false;
 }
-
+// Stores a time measured elsewhere, in clock ticks. A negative contextIndex means the calling thread.
 void TTimerManager::SetTimerExplicit(ETimerGroup group, const char* pDesc, int numHits, unsigned __int64 value, int contextIndex) // FUNCTION: SHH 0x10c18a00
 {
 	if (s_bTimingEnabled)
@@ -477,7 +477,7 @@ void TTimerManager::SetTimerExplicit(ETimerGroup group, const char* pDesc, int n
 		}
 	}
 }
-
+// Switches the calling thread to a timer that is already known, without a search by name.
 bool TTimerManager::MakeTimerActive(TTimer* pTimer) // FUNCTION: SHH 0x10c18a90
 {
 	if (s_bTimingEnabled)
@@ -486,7 +486,7 @@ bool TTimerManager::MakeTimerActive(TTimer* pTimer) // FUNCTION: SHH 0x10c18a90
 	}
 	return false;
 }
-
+// Returns the timer that is running on the calling thread, or null if timing is off.
 TTimer* TTimerManager::GetCurrent() // FUNCTION: SHH 0x10c18ac0
 {
 	if (s_bTimingEnabled)
@@ -495,7 +495,7 @@ TTimer* TTimerManager::GetCurrent() // FUNCTION: SHH 0x10c18ac0
 	}
 	return 0;
 }
-
+// While locked, PushGroup() and PopGroup() no longer change the group; used to count start-up as Init.
 void TTimerManager::LockGroup(bool locked) // FUNCTION: SHH 0x10c18af0
 {
 	if (s_bTimingEnabled)
@@ -503,7 +503,7 @@ void TTimerManager::LockGroup(bool locked) // FUNCTION: SHH 0x10c18af0
 		CURRENT_TIMER_CONTEXT()->LockGroup(locked);
 	}
 }
-
+// Finds or creates a timer without starting it, for later use with MakeTimerActive().
 TTimer* TTimerManager::CacheTimer(ETimerGroup group, const char* pDesc) // FUNCTION: SHH 0x10c18b20
 {
 	if (s_bTimingEnabled)
@@ -512,7 +512,7 @@ TTimer* TTimerManager::CacheTimer(ETimerGroup group, const char* pDesc) // FUNCT
 	}
 	return 0;
 }
-
+// Leaves a timer group of the calling thread out of the totals. Setting a timer in that group then asserts.
 void TTimerManager::DisableGroup(ETimerGroup group) // FUNCTION: SHH 0x10c18b50
 {
 	if (s_bTimingEnabled)
@@ -520,7 +520,7 @@ void TTimerManager::DisableGroup(ETimerGroup group) // FUNCTION: SHH 0x10c18b50
 		CURRENT_TIMER_CONTEXT()->DisableGroup(group);
 	}
 }
-
+// Writes the calling thread's timers of one group to a file, or to the log if pOutputFile is null.
 void TTimerManager::LogTimer(ETimerGroup group, const TFileName* pOutputFile) // FUNCTION: SHH 0x10c18b80
 {
 	if (s_bTimingEnabled)
@@ -528,7 +528,7 @@ void TTimerManager::LogTimer(ETimerGroup group, const TFileName* pOutputFile) //
 		CURRENT_TIMER_CONTEXT()->LogTimer(group, pOutputFile);
 	}
 }
-
+// Adds up a context's times and clears them for the next frame. A negative index means the calling thread.
 void TTimerManager::Update(int contextIndex) // FUNCTION: SHH 0x10c18bb0
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
@@ -539,7 +539,7 @@ void TTimerManager::Update(int contextIndex) // FUNCTION: SHH 0x10c18bb0
 		s_timerManagerContext[actualContextIndex]->Clear();
 	}
 }
-
+// Sets the measured times of the calling thread's timers back to zero.
 void TTimerManager::Clear() // FUNCTION: SHH 0x10c18c60
 {
 	if (s_bTimingEnabled)
@@ -547,7 +547,7 @@ void TTimerManager::Clear() // FUNCTION: SHH 0x10c18c60
 		CURRENT_TIMER_CONTEXT()->Clear();
 	}
 }
-
+// Selects the timer to profile by name, in the current group. Returns false if there is no such timer.
 bool TTimerManager::SetProfileTimerName(const char* pName) // FUNCTION: SHH 0x10c18c90
 {
 	if (s_bTimingEnabled)
@@ -556,7 +556,7 @@ bool TTimerManager::SetProfileTimerName(const char* pName) // FUNCTION: SHH 0x10
 	}
 	return false;
 }
-
+// Returns true if the calling thread is profiling its selected timer; false if timing is off.
 bool TTimerManager::IsProfiling() // FUNCTION: SHH 0x10c18cc0
 {
 	if (s_bTimingEnabled)
@@ -566,7 +566,7 @@ bool TTimerManager::IsProfiling() // FUNCTION: SHH 0x10c18cc0
 	}
 	return false;
 }
-
+// Returns the name of the timer selected for profiling, or null if there is none.
 const char* TTimerManager::GetProfileName() // FUNCTION: SHH 0x10c18d00
 {
 	if (s_bTimingEnabled)
@@ -576,7 +576,7 @@ const char* TTimerManager::GetProfileName() // FUNCTION: SHH 0x10c18d00
 	}
 	return 0;
 }
-
+// Lists the names of the calling thread's active timers, for crash reports. Returns false if timing is off.
 bool TTimerManager::GetTimerStack(const char** dDesc, int& count, int maxCount) // FUNCTION: SHH 0x10c18d50
 {
 	if (s_bTimingEnabled)
@@ -585,17 +585,17 @@ bool TTimerManager::GetTimerStack(const char** dDesc, int& count, int maxCount) 
 	}
 	return false;
 }
-
+// Returns the calling thread's timer context, or null before Init() and after Shutdown().
 TTimerManagerContext* TTimerManager::GetTimerContext() // FUNCTION: SHH 0x10c18d90
 {
 	return s_timerManagerContext[Threading_GetCurrentThreadIndex() + 1];
 }
-
+// Returns the timer context in the given slot: 0 for the GPU, otherwise the thread index plus one.
 TTimerManagerContext* TTimerManager::GetOtherTimerContext(int index) // FUNCTION: SHH 0x10c18db0
 {
 	return s_timerManagerContext[index];
 }
-
+// Returns today's date as text in the form MM/DD/YY.
 TString TTimerManager::GetDate() // FUNCTION: SHH 0x10c18dc0
 {
 	char buf[128];
@@ -604,7 +604,7 @@ TString TTimerManager::GetDate() // FUNCTION: SHH 0x10c18dc0
 	ret.Set("%s", buf);
 	return ret;
 }
-
+// Returns the short display name of a timer group. Aborts if the group has no name.
 const char* TTimerManager::CategoryEnumName(ETimerGroup group) // FUNCTION: SHH 0x10c18e60
 {
 	switch (group)
@@ -706,13 +706,13 @@ const char* TTimerManager::CategoryEnumName(ETimerGroup group) // FUNCTION: SHH 
 
 
 
-
+// Clears the time and hit count but keeps the average and the peak values.
 void TTimerInfo::Reset() // FUNCTION: SHH 0x10c18fd0
 {
 	time = 0.0f;
 	count = 0;
 }
-
+// Creates an unnamed timer without a parent, as used for the groups and their default timers.
 TTimer::TTimer() // FUNCTION: SHH 0x10c19000
 {
 	pChild = 0;
@@ -729,7 +729,7 @@ TTimer::TTimer() // FUNCTION: SHH 0x10c19000
 	results.Reset();
 	ownedInfo.Reset();
 }
-
+// Hashes a timer name to a number from 0 to 100, ignoring upper and lower case, to speed up searches.
 static unsigned int L_HashKey(const char* lpszKey) // FUNCTION: SHH 0x10c192e0 static L_HashKey
 {
 	const unsigned char* lpszTmp = reinterpret_cast<const unsigned char*>(lpszKey);
@@ -749,7 +749,7 @@ static unsigned int L_HashKey(const char* lpszKey) // FUNCTION: SHH 0x10c192e0 s
 
 
 
-
+// Creates a named timer and links it in as the first child of pParent. The name is cut to 63 characters.
 TTimer::TTimer(TTimer* pParent, const char* pDesc, ETimerGroup _group) // FUNCTION: SHH 0x10c19160
 {
 	pChild = 0;
@@ -768,7 +768,7 @@ TTimer::TTimer(TTimer* pParent, const char* pDesc, ETimerGroup _group) // FUNCTI
 	enabled = true;
 	depth = pParent->depth + 1;
 }
-
+// Does nothing; the check is a place for a breakpoint when the running timer is destroyed.
 TTimer::~TTimer() // FUNCTION: SHH 0x10c19360
 {
 	if (TTimerManager::GetCurrent() == this)
@@ -777,7 +777,7 @@ TTimer::~TTimer() // FUNCTION: SHH 0x10c19360
 		int i = 1;
 	}
 }
-
+// Totals the time of this timer and all timers below it, and lets the average follow it by 5% per update.
 void TTimer::Update() // FUNCTION: SHH 0x10c19380
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
@@ -797,7 +797,7 @@ void TTimer::Update() // FUNCTION: SHH 0x10c19380
 	results.Accumulate(ownedInfo, true);
 	results.aveTime = results.aveTime * 0.95f + results.time * 0.05f;
 }
-
+// Clears the measured time and hit count of this timer and of all timers below it.
 void TTimer::Clear() // FUNCTION: SHH 0x10c19500
 {
 	ownedInfo.Reset();
@@ -806,7 +806,7 @@ void TTimer::Clear() // FUNCTION: SHH 0x10c19500
 		p->Clear();
 	}
 }
-
+// Sorts the children by time, longest first, or by name. The group's default timer always comes first.
 void TTimer::SortChildren(TTimerManagerContext* pManager, bool sortByTime) // FUNCTION: SHH 0x10c19540
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
@@ -843,7 +843,7 @@ void TTimer::SortChildren(TTimerManagerContext* pManager, bool sortByTime) // FU
 		pDefault->pSibling = pTimer;
 	}
 }
-
+// Builds the timer tree of one thread: a root, the 16 groups and an "[Uncategorized]" timer in each.
 TTimerManagerContext::TTimerManagerContext() // FUNCTION: SHH 0x10c19820
 {
 	trackLoadStats = true;
@@ -884,7 +884,7 @@ TTimerManagerContext::TTimerManagerContext() // FUNCTION: SHH 0x10c19820
 
 
 
-
+// Deletes the timers that were created by name; the groups and default timers are members.
 TTimerManagerContext::~TTimerManagerContext() // FUNCTION: SHH 0x10c19aa0
 {
 	s_pManager = 0;
@@ -910,8 +910,8 @@ TTimerManagerContext::~TTimerManagerContext() // FUNCTION: SHH 0x10c19aa0
 
 
 
-
-
+// Saves the current group and timer on the stacks and switches to the default timer of the new group. While the
+// group is locked, it only saves them. Aborts if too many groups are on the stack.
 void TTimerManagerContext::PushGroup(char* pFile, int line, ETimerGroup group) // FUNCTION: SHH 0x10c19b50
 {
 	if (iTimerGroupStackCount >= TIMER_STACK_SIZE)
@@ -937,8 +937,8 @@ void TTimerManagerContext::PushGroup(char* pFile, int line, ETimerGroup group) /
 
 
 
-
-
+// Restores the group and timer saved by the matching PushGroup(). Asserts if another group is popped than the
+// current one. While the group is locked, it only shortens the stacks.
 void TTimerManagerContext::PopGroup(ETimerGroup group) // FUNCTION: SHH 0x10c19d90
 {
 	ASSERTMSG(iTimerGroupStackCount > 0, TString("Attempting to pop from empty timer GROUP stack!  Last set timer was %d", currentGroup));
@@ -960,12 +960,12 @@ void TTimerManagerContext::PopGroup(ETimerGroup group) // FUNCTION: SHH 0x10c19d
 	currentGroup = oldGrp;
 	ActivateTimer(pCur, false);
 }
-
+// Same as PushTimer().
 void TTimerManagerContext::XboxPushTimer(char* pFile, int line, const char* pValue) // FUNCTION: SHH 0x10c1a000
 {
 	PushTimer(pFile, line, pValue);
 }
-
+// Saves the running timer on the stack and starts the named one, if any. Aborts if the stack is full.
 void TTimerManagerContext::PushTimer(char* pFile, int line, const char* pValue) // FUNCTION: SHH 0x10c1a030
 {
 	if (iTimerStackCount >= TIMER_STACK_SIZE)
@@ -982,7 +982,7 @@ void TTimerManagerContext::PushTimer(char* pFile, int line, const char* pValue) 
 	iTimerStackCount++;
 	if (pValue) SetTimer(pValue);
 }
-
+// Same as PopTimer().
 void TTimerManagerContext::XboxPopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c1a1f0
 {
 	PopTimer(pFile, line);
@@ -1040,8 +1040,8 @@ void TTimerManagerContext::XboxPopTimer(char* pFile, int line) // FUNCTION: SHH 
 
 
 
-
-
+// Resumes the timer that was running before the matching PushTimer(). Asserts if the stack is empty, or if the
+// push was made in a different source file.
 void TTimerManagerContext::PopTimer(char* pFile, int line) // FUNCTION: SHH 0x10c1a210
 {
 	ASSERTMSG(iTimerStackCount > 0, TString("Attempting to pop from empty timer stack!  Last set timer was '%s'", pCurrent->desc));
@@ -1068,8 +1068,8 @@ void TTimerManagerContext::PopTimer(char* pFile, int line) // FUNCTION: SHH 0x10
 
 
 
-
-
+// Switches to the named timer in the current group, creating it if needed. The time spent on the search is not
+// charged to any timer. Asserts if the group is disabled. Always returns true.
 bool TTimerManagerContext::SetTimer(const char* pDesc) // FUNCTION: SHH 0x10c1a470
 {
 	SuspendTimer();
@@ -1091,8 +1091,8 @@ bool TTimerManagerContext::SetTimer(const char* pDesc) // FUNCTION: SHH 0x10c1a4
 
 
 
-
-
+// Overwrites the time and hit count of the named timer with values measured elsewhere, creating the timer if
+// needed. delta is in clock ticks and is stored in milliseconds.
 void TTimerManagerContext::SetTimerExplicit(const char* pDesc, int numHits, unsigned __int64 delta) // FUNCTION: SHH 0x10c1a640
 {
 	TTimer* pFind = Find(pDesc);
@@ -1131,23 +1131,23 @@ void TTimerManagerContext::SetTimerExplicit(const char* pDesc, int numHits, unsi
 
 
 
-
+// Switches to the given timer and counts a hit for it. Always returns true.
 bool TTimerManagerContext::MakeTimerActive(TTimer* pTimer) // FUNCTION: SHH 0x10c1a840
 {
 	ActivateTimer(pTimer, true);
 	return true;
 }
-
+// Returns the running timer, to which the elapsed time is being charged.
 TTimer* TTimerManagerContext::GetCurrent() // FUNCTION: SHH 0x10c1a860
 {
 	return pCurrent;
 }
-
+// Locks or unlocks the current group; see TTimerManager::LockGroup().
 void TTimerManagerContext::LockGroup(bool locked) // FUNCTION: SHH 0x10c1a880
 {
 	groupLocked = locked;
 }
-
+// Finds a timer in the given group, or creates it there, without starting it or changing the current group.
 TTimer* TTimerManagerContext::CacheTimer(ETimerGroup group, const char* pDesc) // FUNCTION: SHH 0x10c1a8a0
 {
 	ETimerGroup previousGroup = currentGroup;
@@ -1161,12 +1161,12 @@ TTimer* TTimerManagerContext::CacheTimer(ETimerGroup group, const char* pDesc) /
 	currentGroup = previousGroup;
 	return pRet;
 }
-
+// Marks the group as disabled, which leaves it out of the totals; there is no call to enable it again.
 void TTimerManagerContext::DisableGroup(ETimerGroup group) // FUNCTION: SHH 0x10c1a980
 {
 	dGroup[group].enabled = false;
 }
-
+// Writes a group's timers, times in seconds, to a file or the log. Only the log version adds a total line.
 void TTimerManagerContext::LogTimer(ETimerGroup group, const TFileName* pOutputFile) // FUNCTION: SHH 0x10c1a9a0
 {
 	TTimer* pTimer = &dGroup[group];
@@ -1223,7 +1223,7 @@ void TTimerManagerContext::LogTimer(ETimerGroup group, const TFileName* pOutputF
 	}
 	trackLoadStats = false;
 }
-
+// Returns the time in milliseconds of all timers below pTimer, without the time of pTimer itself.
 float TTimerManagerContext::SumChildrenTime(TTimer* pTimer) // FUNCTION: SHH 0x10c1b1e0
 {
 	float total = 0.0f;
@@ -1235,7 +1235,7 @@ float TTimerManagerContext::SumChildrenTime(TTimer* pTimer) // FUNCTION: SHH 0x1
 	}
 	return total;
 }
-
+// Writes an indented line for each timer from pTimer down that has any time, and adds them all to dOutTimer.
 void TTimerManagerContext::LogTimer(TArray<TTimer*>& dOutTimer, TTimer* pTimer, int indent, const TStdFileHandle** pFileHandle) // FUNCTION: SHH 0x10c1b230
 {
 	TString display;
@@ -1271,18 +1271,18 @@ void TTimerManagerContext::LogTimer(TArray<TTimer*>& dOutTimer, TTimer* pTimer, 
 		}
 	}
 }
-
+// Charges the time up to now to the running timer and then totals the whole timer tree.
 void TTimerManagerContext::Update() // FUNCTION: SHH 0x10c1b550
 {
 	ActivateTimer(pCurrent, true);
 	root.Update();
 }
-
+// Clears the measured times and hit counts of the whole timer tree.
 void TTimerManagerContext::Clear() // FUNCTION: SHH 0x10c1b580
 {
 	root.Clear();
 }
-
+// Selects the timer to profile and stops profiling if the choice changed. False if there is no such timer.
 bool TTimerManagerContext::SetProfileTimerName(const char* pName) // FUNCTION: SHH 0x10c1b5a0
 {
 	TTimer* pTimer = Find(pName);
@@ -1297,7 +1297,7 @@ bool TTimerManagerContext::SetProfileTimerName(const char* pName) // FUNCTION: S
 	}
 	return pProfileTimer != 0;
 }
-
+// Lists the running timer and then the stacked ones, newest first, up to maxCount names. Returns true.
 bool TTimerManagerContext::GetTimerStack(const char** dDesc, int& count, int maxCount) // FUNCTION: SHH 0x10c1b620
 {
 	count = 0;
@@ -1425,8 +1425,8 @@ bool TTimerManagerContext::GetTimerStack(const char** dDesc, int& count, int max
 
 
 
-
-
+// Returns the timer with this exact name in the current group, or null. The timer found moves to the front of
+// the list, so that frequently used timers are found faster.
 TTimer* TTimerManagerContext::Find(const char* pName) // FUNCTION: SHH 0x10c1b720
 {
 	TCriticalSectionLocker __aStdCriticalSectionLocker__(TCriticalSection::StdCriticalSection(STD_CRITSEC_STDTIMER_THREAD_START));
@@ -1450,7 +1450,7 @@ TTimer* TTimerManagerContext::Find(const char* pName) // FUNCTION: SHH 0x10c1b72
 	}
 	return 0;
 }
-
+// Charges the time since the last switch to the running timer and makes pTimer the running one.
 void TTimerManagerContext::ActivateTimer(TTimer* pTimer, bool incCounter) // FUNCTION: SHH 0x10c1b860
 {
 	float elapsed = 0.0f;
@@ -1484,12 +1484,12 @@ void TTimerManagerContext::ActivateTimer(TTimer* pTimer, bool incCounter) // FUN
 		pCurrent->ownedInfo.count++;
 	}
 }
-
+// Stops charging time to the running timer from this moment until the next timer is activated.
 void TTimerManagerContext::SuspendTimer() // FUNCTION: SHH 0x10c1ba30
 {
 	suspend = TTimerManager::GetTimeStamp();
 }
-
+// Only sets the flag that IsProfiling() returns.
 void TTimerManagerContext::StartProfiling() // FUNCTION: SHH 0x10c1ba60
 {
 	if (isProfiling)
@@ -1499,7 +1499,7 @@ void TTimerManagerContext::StartProfiling() // FUNCTION: SHH 0x10c1ba60
 
 	isProfiling = true;
 }
-
+// Clears the flag that StartProfiling() sets.
 void TTimerManagerContext::StopProfiling() // FUNCTION: SHH 0x10c1ba90
 {
 	if (!isProfiling)
@@ -1509,50 +1509,50 @@ void TTimerManagerContext::StopProfiling() // FUNCTION: SHH 0x10c1ba90
 
 	isProfiling = false;
 }
-
+// Converts milliseconds to ticks of the performance counter.
 unsigned __int64 TTimerManager::ConvertMsToClocks(float ms) // FUNCTION: SHH 0x10c1bac0
 {
 	return (unsigned __int64)(ms * s_cpuClocksPerMillisecond);
 }
-
+// Converts clock ticks to frames at the given frame rate; 1.0 is one full frame.
 float TTimerManager::ConvertClocksToFrame(unsigned __int64 clocks, unsigned int fps) // FUNCTION: SHH 0x10c1bae0
 {
 	return (float)clocks * fps * s_cpuClocksPerSecondRcp;
 }
-
+// Returns the number of clock ticks since clocksStart.
 unsigned __int64 TTimerManager::GetClocksDelta(unsigned __int64 clocksStart) // FUNCTION: SHH 0x10c1bb40
 {
 	return GetTimeStamp() - clocksStart;
 }
-
+// Returns the number of milliseconds since clocksStart, which is in clock ticks.
 float TTimerManager::GetClocksDeltaAndConvertMs(unsigned __int64 clocksStart) // FUNCTION: SHH 0x10c1bb60
 {
 	unsigned __int64 clocks = GetTimeStamp() - clocksStart;
 	return (float)clocks * s_cpuClocksPerMillisecondRcp;
 }
-
+// Returns the time between two clock values in milliseconds.
 float TTimerManager::ConvertDeltaClocksToMs(unsigned __int64 endTime, unsigned __int64 startTime) // FUNCTION: SHH 0x10c1bbd0
 {
 	unsigned __int64 clocks = endTime - startTime;
 	return (float)clocks * s_cpuClocksPerMillisecondRcp;
 }
-
+// Returns the time between two clock values in seconds.
 float TTimerManager::ConvertDeltaClocksToSec(unsigned __int64 endTime, unsigned __int64 startTime) // FUNCTION: SHH 0x10c1bc30
 {
 	unsigned __int64 clocks = endTime - startTime;
 	return (float)clocks * s_cpuClocksPerSecondRcp;
 }
-
+// Returns the number of performance counter ticks per millisecond, not real CPU cycles.
 float TTimerManager::GetCPUClocksPerMillisecond() // FUNCTION: SHH 0x10c1bc90
 {
 	return s_cpuClocksPerMillisecond;
 }
-
+// Returns the current time in clock ticks, for use with the conversion functions here.
 unsigned __int64 TTimerManager::GetClocks() // FUNCTION: SHH 0x10c1bca0
 {
 	return GetTimeStamp();
 }
-
+// Returns 256 times the number of counter ticks per second, so it does not match the unit of GetClocks().
 unsigned __int64 TTimerManager::GetClocksPerSecond() // FUNCTION: SHH 0x10c1bcc0
 {
 	return (unsigned __int64)(s_cpuClocksPerMillisecond * 1000.0 * 256.0);

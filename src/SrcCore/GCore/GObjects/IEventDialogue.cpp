@@ -20,7 +20,7 @@ enum
 INSTANCE_IMPLEMENT(IEventDialogue, IEntity) // FUNCTION: SHH 0x104ba150 // FUNCTION: SHH 0x104ba160 // FUNCTION: SHH 0x104ba170 // FUNCTION: SHH 0x104ba180 // FUNCTION: SHH 0x104ba190
 
 
-
+// Starts with no dialogue playing, no speaker object and every option off.
 IEventDialogue::IEventDialogue() // FUNCTION: SHH 0x104ba1d0
 {
 	m_pObject = static_cast<IObject*>(0);
@@ -32,12 +32,12 @@ IEventDialogue::IEventDialogue() // FUNCTION: SHH 0x104ba1d0
 	m_forceAudioToCutOffOnUnTrigger = false;
 }
 
-
+// Nothing to release beyond the members.
 IEventDialogue::~IEventDialogue() // FUNCTION: SHH 0x104ba310
 {
 }
 
-
+// When the dialogue ends, triggers the "Trigger On Finish" objects once and stops ticking.
 void IEventDialogue::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104ba3c0
 {
 	if (m_playingThread && !TGO::Interface_DialogueEngine()->IsThreadPlaying(m_playingThread))
@@ -53,7 +53,7 @@ void IEventDialogue::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104ba3c
 	}
 }
 
-
+// Plays the dialogue if enabled and not playing yet. If no line can play, the finish triggers fire at once.
 void IEventDialogue::Trigger() // FUNCTION: SHH 0x104ba4a0
 {
 	if (!EnablerEnabled())
@@ -101,7 +101,7 @@ void IEventDialogue::Trigger() // FUNCTION: SHH 0x104ba4a0
 	}
 }
 
-
+// Stops the dialogue, after the line now playing or at once if it is set to cut off the audio.
 void IEventDialogue::UnTrigger() // FUNCTION: SHH 0x104ba790
 {
 	if (m_playingThread)
@@ -110,8 +110,8 @@ void IEventDialogue::UnTrigger() // FUNCTION: SHH 0x104ba790
 
 }
 
-
-
+// Exposes the tags that pick the line, speaker and listener, how the dialogue plays (camera, letterbox, frozen
+// cinematics), and the objects to trigger when it ends.
 void IEventDialogue::Prop_Serialize() // FUNCTION: SHH 0x104ba7d0
 {
 	Parent::Prop_Serialize();
@@ -131,7 +131,7 @@ void IEventDialogue::Prop_Serialize() // FUNCTION: SHH 0x104ba7d0
 
 
 
-
+// Shows the dialogue icon in the editor, with a white link to the speaker object.
 void IEventDialogue::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x104baa80
 {
 	dList.Add(new TInstRenderDataSprite("EventDialogue", 32.0f));

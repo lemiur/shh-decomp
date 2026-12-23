@@ -10,7 +10,7 @@ namespace Sessions
 {
 
 struct TPCSessionStorageManager;
-
+// One save-storage job (save, load, delete, list) that the manager ticks until it succeeds or fails.
 struct TPCSessionStorageProcess
 {
 	TPCSessionStorageProcess(TPCSessionStorageManager* pManager);
@@ -38,7 +38,7 @@ protected:
 	int m_lastError; /* +0x0C */
 	int m_processId; /* +0x10 */
 };
-
+// Writes one block of data to a save file on disk.
 struct TPCWriteProcess : public TPCSessionStorageProcess
 {
 	TPCWriteProcess(TPCSessionStorageManager* pManager);
@@ -50,7 +50,7 @@ protected:
 	HANDLE m_hFile; /* +0x28 */
 	int m_dataSize; /* +0x2C */
 };
-
+// Reads one save file from disk into a buffer supplied by the caller.
 struct TPCReadProcess : public TPCSessionStorageProcess
 {
 	TPCReadProcess(TPCSessionStorageManager* pManager);
@@ -62,14 +62,14 @@ protected:
 	HANDLE m_hFile; /* +0x28 */
 	int m_dataSize; /* +0x2C */
 };
-
+// Lists the .bin files in the saves folder.
 struct TPCGetContentListProcess : public TPCSessionStorageProcess
 {
 	TPCGetContentListProcess(TPCSessionStorageManager* pManager);
 	bool Start(TArray<TRefFile*>& dFileList);
 	virtual void Tick();
 };
-
+// Collects a preview (name, date and header bytes) of every save file for the load/save menu.
 struct TPCGetPreviewsProcess : public TPCSessionStorageProcess
 {
 	TPCGetPreviewsProcess(TPCSessionStorageManager* pManager);
@@ -83,7 +83,7 @@ private:
 	TArray<TSessionPreview> m_dPreviews;
 	TPCGetContentListProcess* m_pContentListProcess;
 };
-
+// Deletes one save file.
 struct TPCDeleteProcess : public TPCSessionStorageProcess
 {
 	TPCDeleteProcess(TPCSessionStorageManager* pManager);
@@ -91,7 +91,7 @@ struct TPCDeleteProcess : public TPCSessionStorageProcess
 	virtual void Tick();
 	virtual void ReportToInterface(TLoadSaveInterface* pInterface);
 };
-
+// Serializes the game data and writes it to its save file.
 struct TPCSaveProcess : public TPCSessionStorageProcess
 {
 	TPCSaveProcess(TPCSessionStorageManager* pManager);
@@ -104,7 +104,7 @@ protected:
 	TSaveGameData* m_pGameData; /* +0x14 */
 	TPCWriteProcess* m_pWriteProcess; /* +0x18 */
 };
-
+// Reads a save file and deserializes it into the game data.
 struct TPCLoadProcess : public TPCSessionStorageProcess
 {
 	TPCLoadProcess(TPCSessionStorageManager* pManager);
@@ -118,7 +118,7 @@ protected:
 	TSaveGameData* m_pGameData; /* +0x14 */
 	TPCReadProcess* m_pReadProcess; /* +0x18 */
 };
-
+// PC version of the save storage: saves are .bin files in a folder under the shared documents.
 struct TPCSessionStorageManager : public TSessionStorageManager
 {
 	TPCSessionStorageManager(TLoadSaveInterface* pInterface);
@@ -154,7 +154,7 @@ protected:
 };
 
 static int s_nextProcessId = 0;
-
+// Starts in the ready state and takes the next process id.
 TPCSessionStorageProcess::TPCSessionStorageProcess(TPCSessionStorageManager* pManager) // FUNCTION: SHH 0x10c11e50
 	: m_status(SRC_Ready),
 	  m_lastError(0)
@@ -163,25 +163,25 @@ TPCSessionStorageProcess::TPCSessionStorageProcess(TPCSessionStorageManager* pMa
 	m_processId = s_nextProcessId;
 	m_pManager = pManager;
 }
-
+// Marks the job as pending: started, but not finished yet.
 void TPCSessionStorageProcess::OnProcessStart() // FUNCTION: SHH 0x10c11ea0
 {
 	m_status = SRC_Pending;
 }
-
+// Releases the job's resources, then stores the failure code and the Windows error (0 if there is none).
 void TPCSessionStorageProcess::OnProcessFail(TSessionReturnCode returnCode, int lastError) // FUNCTION: SHH 0x10c11ec0
 {
 	PostProcessCleanup();
 	m_status = returnCode;
 	m_lastError = lastError;
 }
-
+// Releases the job's resources and marks the job as succeeded.
 void TPCSessionStorageProcess::OnProcessSuccess() // FUNCTION: SHH 0x10c11ef0
 {
 	PostProcessCleanup();
 	m_status = SRC_Success;
 }
-
+// Returns true only for sizes that are a multiple of 512 bytes.
 bool TPCSessionStorageProcess::IsDataSizeValid(int dataSize) // FUNCTION: SHH 0x10c11f20
 {
 	if ((dataSize % 512) == 0)
@@ -190,16 +190,16 @@ bool TPCSessionStorageProcess::IsDataSizeValid(int dataSize) // FUNCTION: SHH 0x
 	}
 	return false;
 }
-
+// Starts with no active jobs; pInterface receives the result of every job.
 TPCSessionStorageManager::TPCSessionStorageManager(TLoadSaveInterface* pInterface) // FUNCTION: SHH 0x10c11f50
 	: TSessionStorageManager(pInterface)
 {
 }
-
+// Frees only the job list; save jobs that are still active are not deleted.
 TPCSessionStorageManager::~TPCSessionStorageManager() // FUNCTION: SHH 0x10c11f90
 {
 }
-
+// Returns the documents folder shared by all Windows users, not the current user's own folder.
 void TPCSessionStorageManager::GetMyDocumentsFolder(TString& folder) // FUNCTION: SHH 0x10c11fc0
 {
 	HWND hParent = 0;
@@ -208,44 +208,44 @@ void TPCSessionStorageManager::GetMyDocumentsFolder(TString& folder) // FUNCTION
 	HRESULT hResult = SHGetFolderPathA(hParent, CSIDL_COMMON_DOCUMENTS, 0, SHGFP_TYPE_CURRENT, path);
 	folder = TString(path);
 }
-
+// Returns the folder that holds the save files: the shared documents plus the game's folder name.
 void TPCSessionStorageManager::GetSavesFolder(TString& folder) // FUNCTION: SHH 0x10c12070
 {
 	GetMyDocumentsFolder(folder);
 	folder.Append("\\");
 	folder.Append(TString(m_pInterface->PC_GetApplicationFolderName()));
 }
-
+// Builds the full path of a save file from its bare name: "<saves folder>\<name>.bin".
 void TPCSessionStorageManager::GetFullFileName(const char* fileName, TString& fullFileName) // FUNCTION: SHH 0x10c12120
 {
 	TString suffix((char*)"\\%s.bin", fileName);
 	GetSavesFolder(fullFileName);
 	fullFileName.Append(suffix);
 }
-
+// Creates the saves folder on disk; an existing folder or an error is ignored.
 void TPCSessionStorageManager::CreateSavesFolder() // FUNCTION: SHH 0x10c121a0
 {
 	TString folder;
 	GetSavesFolder(folder);
 	Dir_Create(TFileName(folder, (CaseType)0));
 }
-
+// Makes sure the saves folder exists before the first save or load.
 void TPCSessionStorageManager::Init() // FUNCTION: SHH 0x10c12230
 {
 	CreateSavesFolder();
 }
-
+// Lets a finished job tell the load/save interface whether it succeeded.
 void TPCSessionStorageManager::HandleFinishedProcess(TPCSessionStorageProcess* pProcess) // FUNCTION: SHH 0x10c12250
 {
 	pProcess->ReportToInterface(m_pInterface);
 }
-
+// Takes a finished job off the active list and deletes it.
 void TPCSessionStorageManager::RemoveFinishedProcess(TPCSessionStorageProcess* pProcess) // FUNCTION: SHH 0x10c12280
 {
 	m_dActiveProcesses.Erase(std::find(m_dActiveProcesses.Begin(), m_dActiveProcesses.End(), pProcess));
 	delete pProcess;
 }
-
+// Advances every pending job, then reports and deletes the ones that have finished.
 void TPCSessionStorageManager::Tick() // FUNCTION: SHH 0x10c12340
 {
 	for (int i = m_dActiveProcesses.Length() - 1; i >= 0; --i)
@@ -263,7 +263,7 @@ void TPCSessionStorageManager::Tick() // FUNCTION: SHH 0x10c12340
 		}
 	}
 }
-
+// Writes the save file at once; a success is reported on the next tick, a failure immediately.
 void TPCSessionStorageManager::SaveGame(TSaveGameData* pGameData, int userId, int deviceId) // FUNCTION: SHH 0x10c12470
 {
 	TPCSaveProcess* pProcess = new TPCSaveProcess(this);
@@ -277,7 +277,7 @@ void TPCSessionStorageManager::SaveGame(TSaveGameData* pGameData, int userId, in
 		delete pProcess;
 	}
 }
-
+// Queues a load into pGameData; the file is read on the next ticks. The user and device are ignored.
 void TPCSessionStorageManager::LoadGame(TSaveGameData* pGameData, int userId, int deviceId) // FUNCTION: SHH 0x10c12570
 {
 	TPCLoadProcess* pProcess = new TPCLoadProcess(this);
@@ -291,7 +291,7 @@ void TPCSessionStorageManager::LoadGame(TSaveGameData* pGameData, int userId, in
 		delete pProcess;
 	}
 }
-
+// Deletes the named save file at once; a success is reported on the next tick, a failure immediately.
 void TPCSessionStorageManager::DeleteGame(const char* fileName, int userId, int deviceId) // FUNCTION: SHH 0x10c12670
 {
 	TPCDeleteProcess* pProcess = new TPCDeleteProcess(this);
@@ -305,7 +305,7 @@ void TPCSessionStorageManager::DeleteGame(const char* fileName, int userId, int 
 		delete pProcess;
 	}
 }
-
+// Starts collecting previews of all save files; the interface gets the list when the job is done.
 void TPCSessionStorageManager::GetPreviews(int userId, int deviceId) // FUNCTION: SHH 0x10c12740
 {
 	TPCGetPreviewsProcess* pProcess = new TPCGetPreviewsProcess(this);
@@ -319,17 +319,17 @@ void TPCSessionStorageManager::GetPreviews(int userId, int deviceId) // FUNCTION
 		delete pProcess;
 	}
 }
-
+// Always true: PC saves go to a folder on disk, so there is no storage device to check.
 bool TPCSessionStorageManager::IsDeviceConnected(int deviceId) // FUNCTION: SHH 0x10c12830
 {
 	return true;
 }
-
+// Always true: the PC version has no user sign-in.
 bool TPCSessionStorageManager::IsUserSignedIn(int userId) // FUNCTION: SHH 0x10c12840
 {
 	return true;
 }
-
+// Returns the total size of the current disk, cut to its low 32 bits, rather than the free space.
 TSessionReturnCode TPCSessionStorageManager::GetDeviceFreeSpace(int deviceId, int& freeSpace) // FUNCTION: SHH 0x10c12850 // The 64-bit size conversion awaits byte verification.
 {
 	ULARGE_INTEGER numberOfFreeBytes;
@@ -340,14 +340,14 @@ TSessionReturnCode TPCSessionStorageManager::GetDeviceFreeSpace(int deviceId, in
 	freeSpace = (int)diskSize.QuadPart;
 	return SRC_Success;
 }
-
+// Returns the fixed name "Hard Drive". maxLength is used as a number of bytes, not characters.
 TSessionReturnCode TPCSessionStorageManager::GetDeviceName(int deviceId, unsigned short* const deviceName, int maxLength) // FUNCTION: SHH 0x10c12880
 {
 	const wchar_t* name = L"Hard Drive";
 	MemCpy(deviceName, name, maxLength);
 	return SRC_Success;
 }
-
+// Fills in the current local date and time, for stamping a save.
 void TPCSessionStorageManager::GetCurrentDateAndTime(TSessionDateTime& dateTime) // FUNCTION: SHH 0x10c128b0
 {
 	SYSTEMTIME st;
@@ -359,20 +359,20 @@ void TPCSessionStorageManager::GetCurrentDateAndTime(TSessionDateTime& dateTime)
 	dateTime.minute = (unsigned char)st.wMinute;
 	dateTime.second = (unsigned char)st.wSecond;
 }
-
+// Creates the PC save storage for the given interface; the caller owns it.
 TSessionStorageManager* CreateSessionStorageManager(TLoadSaveInterface* pInterface) // FUNCTION: SHH 0x10c12900
 {
 	TSessionStorageManager* pManager = new TPCSessionStorageManager(pInterface);
 	return pManager;
 }
-
+// Starts with no file open and a cleared overlapped structure.
 TPCWriteProcess::TPCWriteProcess(TPCSessionStorageManager* pManager) // FUNCTION: SHH 0x10c12980
 	: TPCSessionStorageProcess(pManager),
 	  m_hFile(0)
 {
 	ZeroMemory(&m_overlapped, sizeof(OVERLAPPED));
 }
-
+// Creates the file, replacing an old one, and writes all the data before it returns. False on any failure.
 bool TPCWriteProcess::Start(const char* fileName, const unsigned char* pData, int dataSize) // FUNCTION: SHH 0x10c129d0
 {
 	OnProcessStart();
@@ -399,12 +399,12 @@ bool TPCWriteProcess::Start(const char* fileName, const unsigned char* pData, in
 	OnProcessFail(SRC_Failed, GetLastError());
 	return false;
 }
-
+// Reports success, because Start() has already written everything.
 void TPCWriteProcess::Tick() // FUNCTION: SHH 0x10c12ac0
 {
 	OnProcessSuccess();
 }
-
+// Closes the file handle, and the overlapped event if there is one.
 void TPCWriteProcess::PostProcessCleanup() // FUNCTION: SHH 0x10c12ae0
 {
 	if (m_overlapped.hEvent)
@@ -416,14 +416,14 @@ void TPCWriteProcess::PostProcessCleanup() // FUNCTION: SHH 0x10c12ae0
 		CloseHandle(m_hFile);
 	}
 }
-
+// Starts with no file open and a cleared overlapped structure, ready to read.
 TPCReadProcess::TPCReadProcess(TPCSessionStorageManager* pManager) // FUNCTION: SHH 0x10c12b20
 	: TPCSessionStorageProcess(pManager),
 	  m_hFile(0)
 {
 	ZeroMemory(&m_overlapped, sizeof(OVERLAPPED));
 }
-
+// Opens the file and reads exactly dataSize bytes into pData before it returns. False on any failure.
 bool TPCReadProcess::Start(const char* fileName, const unsigned char* pData, int dataSize) // FUNCTION: SHH 0x10c12b70
 {
 	OnProcessStart();
@@ -450,12 +450,12 @@ bool TPCReadProcess::Start(const char* fileName, const unsigned char* pData, int
 	OnProcessFail(SRC_Failed, GetLastError());
 	return false;
 }
-
+// Reports success, because Start() has already read everything.
 void TPCReadProcess::Tick() // FUNCTION: SHH 0x10c12c70
 {
 	OnProcessSuccess();
 }
-
+// Closes the file that was read, and the overlapped event if there is one.
 void TPCReadProcess::PostProcessCleanup() // FUNCTION: SHH 0x10c12c90
 {
 	if (m_overlapped.hEvent)
@@ -467,12 +467,12 @@ void TPCReadProcess::PostProcessCleanup() // FUNCTION: SHH 0x10c12c90
 		CloseHandle(m_hFile);
 	}
 }
-
+// Has no state of its own; Start() does the search.
 TPCGetContentListProcess::TPCGetContentListProcess(TPCSessionStorageManager* pManager) // FUNCTION: SHH 0x10c12cd0
 	: TPCSessionStorageProcess(pManager)
 {
 }
-
+// Fills dFileList with the .bin files in the saves folder. Always returns true, even if none are found.
 bool TPCGetContentListProcess::Start(TArray<TRefFile*>& dFileList) // FUNCTION: SHH 0x10c12d00 // Save-file enumeration awaits byte verification.
 {
 	OnProcessStart();
@@ -483,23 +483,23 @@ bool TPCGetContentListProcess::Start(TArray<TRefFile*>& dFileList) // FUNCTION: 
 	Dir_Find(dFileList, fileName, true, false, false);
 	return true;
 }
-
+// Reports success, because Start() has already listed the files.
 void TPCGetContentListProcess::Tick() // FUNCTION: SHH 0x10c12de0
 {
 	OnProcessSuccess();
 }
-
+// Creates the file-listing job that this job depends on.
 TPCGetPreviewsProcess::TPCGetPreviewsProcess(TPCSessionStorageManager* pManager) // FUNCTION: SHH 0x10c12e00
 	: TPCSessionStorageProcess(pManager)
 {
 	m_pContentListProcess = new TPCGetContentListProcess(pManager);
 }
-
+// Deletes the file-listing job.
 TPCGetPreviewsProcess::~TPCGetPreviewsProcess() // FUNCTION: SHH 0x10c12ec0
 {
 	delete m_pContentListProcess;
 }
-
+// Starts by listing the save files; the previews themselves are built in Tick().
 bool TPCGetPreviewsProcess::Start() // FUNCTION: SHH 0x10c12f30
 {
 	OnProcessStart();
@@ -510,7 +510,7 @@ bool TPCGetPreviewsProcess::Start() // FUNCTION: SHH 0x10c12f30
 	}
 	return true;
 }
-
+// Once the file list is ready, reads each save's last write time and first 1024 bytes into a preview.
 void TPCGetPreviewsProcess::Tick() // FUNCTION: SHH 0x10c12fa0
 {
 	if (m_pContentListProcess->IsPending())
@@ -564,7 +564,7 @@ void TPCGetPreviewsProcess::Tick() // FUNCTION: SHH 0x10c12fa0
 		}
 	}
 }
-
+// Hands the previews to the interface, or the error code if the files could not be listed.
 void TPCGetPreviewsProcess::ReportToInterface(TLoadSaveInterface* pInterface) // FUNCTION: SHH 0x10c13330
 {
 	if (IsSuccess() == true)
@@ -576,12 +576,12 @@ void TPCGetPreviewsProcess::ReportToInterface(TLoadSaveInterface* pInterface) //
 		pInterface->OnGetPreviewsFailed(GetStatus(), GetLastError());
 	}
 }
-
+// Has no state of its own; Start() does the deletion.
 TPCDeleteProcess::TPCDeleteProcess(TPCSessionStorageManager* pManager) // FUNCTION: SHH 0x10c13390
 	: TPCSessionStorageProcess(pManager)
 {
 }
-
+// Deletes the named save file immediately. Returns false if Windows could not delete it.
 bool TPCDeleteProcess::Start(const char* fileName) // FUNCTION: SHH 0x10c133c0 // The manager accessor expansion and string cleanup await byte verification.
 {
 	OnProcessStart();
@@ -596,11 +596,11 @@ bool TPCDeleteProcess::Start(const char* fileName) // FUNCTION: SHH 0x10c133c0 /
 	OnProcessSuccess();
 	return true;
 }
-
+// Does nothing, because Start() has already deleted the file.
 void TPCDeleteProcess::Tick() // FUNCTION: SHH 0x10c13490
 {
 }
-
+// Reports the result; a failed deletion is reported through the "get previews failed" callback.
 void TPCDeleteProcess::ReportToInterface(TLoadSaveInterface* pInterface) // FUNCTION: SHH 0x10c134a0
 {
 	if (GetStatus() == SRC_Success)
@@ -613,18 +613,18 @@ void TPCDeleteProcess::ReportToInterface(TLoadSaveInterface* pInterface) // FUNC
 		pInterface->OnGetPreviewsFailed(GetStatus(), GetLastError());
 	}
 }
-
+// Creates the file-writing job that this job depends on.
 TPCSaveProcess::TPCSaveProcess(TPCSessionStorageManager* pManager) // FUNCTION: SHH 0x10c13500
 	: TPCSessionStorageProcess(pManager)
 {
 	m_pWriteProcess = new TPCWriteProcess(pManager);
 }
-
+// Deletes the file-writing job.
 TPCSaveProcess::~TPCSaveProcess() // FUNCTION: SHH 0x10c135a0
 {
 	delete m_pWriteProcess;
 }
-
+// Serializes the game data into its buffer and writes that buffer to the save file.
 bool TPCSaveProcess::Start(TSaveGameData* pGameData) // FUNCTION: SHH 0x10c135d0 // The manager accessor expansion and write failure cleanup await byte verification.
 {
 	OnProcessStart();
@@ -640,7 +640,7 @@ bool TPCSaveProcess::Start(TSaveGameData* pGameData) // FUNCTION: SHH 0x10c135d0
 	}
 	return true;
 }
-
+// Advances the file write and passes its result on to this job.
 void TPCSaveProcess::TickWriteProcess() // FUNCTION: SHH 0x10c136f0
 {
 	m_pWriteProcess->Tick();
@@ -656,7 +656,7 @@ void TPCSaveProcess::TickWriteProcess() // FUNCTION: SHH 0x10c136f0
 		}
 	}
 }
-
+// Waits for the file write to finish.
 void TPCSaveProcess::Tick() // FUNCTION: SHH 0x10c137b0
 {
 	if (m_pWriteProcess->IsPending())
@@ -664,7 +664,7 @@ void TPCSaveProcess::Tick() // FUNCTION: SHH 0x10c137b0
 		TickWriteProcess();
 	}
 }
-
+// Tells the interface that the save succeeded, or why it failed.
 void TPCSaveProcess::ReportToInterface(TLoadSaveInterface* pInterface) // FUNCTION: SHH 0x10c137e0
 {
 	if (IsSuccess())
@@ -676,25 +676,25 @@ void TPCSaveProcess::ReportToInterface(TLoadSaveInterface* pInterface) // FUNCTI
 		pInterface->OnSaveGameFailed(GetStatus(), GetLastError());
 	}
 }
-
+// Creates the file-reading job that this job depends on.
 TPCLoadProcess::TPCLoadProcess(TPCSessionStorageManager* pManager) // FUNCTION: SHH 0x10c13840
 	: TPCSessionStorageProcess(pManager)
 {
 	m_pReadProcess = new TPCReadProcess(pManager);
 }
-
+// Deletes the file-reading job.
 TPCLoadProcess::~TPCLoadProcess() // FUNCTION: SHH 0x10c138e0
 {
 	delete m_pReadProcess;
 }
-
+// Only remembers the game data to fill; the file is opened on the first tick.
 bool TPCLoadProcess::Start(TSaveGameData* pGameData) // FUNCTION: SHH 0x10c13910
 {
 	OnProcessStart();
 	m_pGameData = pGameData;
 	return true;
 }
-
+// Reads the save file into the game data's buffer, or fails the load if that is not possible.
 void TPCLoadProcess::StartReadProcess() // FUNCTION: SHH 0x10c13940 // The filename and manager temporaries await byte verification.
 {
 	TString fullFileName;
@@ -706,7 +706,7 @@ void TPCLoadProcess::StartReadProcess() // FUNCTION: SHH 0x10c13940 // The filen
 		return;
 	}
 }
-
+// Advances the file read and passes its result on to this job.
 void TPCLoadProcess::TickReadProcess() // FUNCTION: SHH 0x10c13a30
 {
 	m_pReadProcess->Tick();
@@ -722,7 +722,7 @@ void TPCLoadProcess::TickReadProcess() // FUNCTION: SHH 0x10c13a30
 		}
 	}
 }
-
+// Starts the file read on the first tick and completes it on the next one.
 void TPCLoadProcess::Tick() // FUNCTION: SHH 0x10c13af0
 {
 	if (m_pReadProcess->IsPending())
@@ -734,7 +734,7 @@ void TPCLoadProcess::Tick() // FUNCTION: SHH 0x10c13af0
 		StartReadProcess();
 	}
 }
-
+// On success, deserializes the loaded buffer and tells the interface; otherwise reports the error.
 void TPCLoadProcess::ReportToInterface(TLoadSaveInterface* pInterface) // FUNCTION: SHH 0x10c13b30
 {
 	if (IsSuccess())

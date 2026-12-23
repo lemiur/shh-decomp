@@ -3,7 +3,7 @@
 
 #include "RndClothMeshData.h"
 #include "StdDynArray.hpp"
-
+// Starts with the default simulation settings (one iteration, light gravity, no wind) and no geometry.
 TRndClothMeshData::TRndClothMeshData() // FUNCTION: SHH 0x1102f010
 	: AutoBiasCompute(true), SkipDisjointGeometryValidation(false), SkipAttatchmentDistanceComputation(false),
 	  BuildEdgeConstraintsForBoundVertPairs(false), StitchUpSeams(false), IsClothMeshActive(true),
@@ -23,7 +23,7 @@ TRndClothMeshData::TRndClothMeshData() // FUNCTION: SHH 0x1102f010
 {
 	WindDirection = TVector(0.0f, 0.0f, 0.0f);
 }
-
+// Frees all loaded vertices, triangles, constraints and collision shapes.
 TRndClothMeshData::~TRndClothMeshData() // FUNCTION: SHH 0x1102f2e0
 {
 	ClearDataArrays();
@@ -63,7 +63,7 @@ TRndClothMeshData::~TRndClothMeshData() // FUNCTION: SHH 0x1102f2e0
 
 
 
-
+// Empties all lists and frees the memory blocks that their elements live in.
 void TRndClothMeshData::ClearDataArrays() // FUNCTION: SHH 0x1102f400
 {
 	Vertices.Clear();
@@ -140,8 +140,8 @@ void TRndClothMeshData::ClearDataArrays() // FUNCTION: SHH 0x1102f400
 
 
 
-
-
+// Reads or writes one cloth vertex: position, attachment, bone weights and texture coordinates. The stiffness
+// and bias values exist only in files newer than version 0xb0031.
 static TArchive& operator<<(TArchive& archive, TRndClothMeshData_Vertex& vertex) // FUNCTION: SHH 0x1102fe50 static ??6@YAAAUTArchive@@AAU0@AAUTRndClothMeshData_Vertex@@@Z
 {
 	archive << vertex.VertexInModelSpace.x;
@@ -169,7 +169,7 @@ static TArchive& operator<<(TArchive& archive, TRndClothMeshData_Vertex& vertex)
 
 
 
-
+// Reads or writes the three vertex indices of a triangle.
 static TArchive& operator<<(TArchive& archive, TRndClothMeshData_Triangle& triangle) // FUNCTION: SHH 0x1102ffa0 static ??6@YAAAUTArchive@@AAU0@AAUTRndClothMeshData_Triangle@@@Z
 {
 	archive << triangle.Indices[0];
@@ -178,7 +178,7 @@ static TArchive& operator<<(TArchive& archive, TRndClothMeshData_Triangle& trian
 	return archive;
 }
 
-
+// Reads or writes a distance constraint: its two vertices, their distance and the bias of each vertex.
 static TArchive& operator<<(TArchive& archive, TRndClothMeshData_Constraint& constraint) // FUNCTION: SHH 0x1102fff0 static ??6@YAAAUTArchive@@AAU0@AAUTRndClothMeshData_Constraint@@@Z
 {
 	archive << constraint.VertexIndices[0];
@@ -189,7 +189,7 @@ static TArchive& operator<<(TArchive& archive, TRndClothMeshData_Constraint& con
 	return archive;
 }
 
-
+// Reads or writes a collision sphere: center, radius and the bones that move it.
 static TArchive& operator<<(TArchive& archive, TRndClothMeshData_Sphere& sphere) // FUNCTION: SHH 0x11030060 static ??6@YAAAUTArchive@@AAU0@AAUTRndClothMeshData_Sphere@@@Z
 {
 	archive << sphere.CenterPosition.x;
@@ -203,7 +203,7 @@ static TArchive& operator<<(TArchive& archive, TRndClothMeshData_Sphere& sphere)
 	return archive;
 }
 
-
+// Reads or writes a collision capsule: both end points, one radius and the bones that move each end.
 static TArchive& operator<<(TArchive& archive, TRndClothMeshData_Capsule& capsule) // FUNCTION: SHH 0x11030120 static ??6@YAAAUTArchive@@AAU0@AAUTRndClothMeshData_Capsule@@@Z
 {
 	archive << capsule.CenterPositions[0].x;
@@ -226,7 +226,7 @@ static TArchive& operator<<(TArchive& archive, TRndClothMeshData_Capsule& capsul
 	return archive;
 }
 
-
+// Reads or writes a tapered capsule, which has a separate radius and set of bones for each end.
 static TArchive& operator<<(TArchive& archive, TRndClothMeshData_TaperedCapsule& capsule) // FUNCTION: SHH 0x11030260 static ??6@YAAAUTArchive@@AAU0@AAUTRndClothMeshData_TaperedCapsule@@@Z
 {
 	archive << capsule.CenterPositions[0].x;
@@ -253,7 +253,7 @@ static TArchive& operator<<(TArchive& archive, TRndClothMeshData_TaperedCapsule&
 
 
 
-
+// Writes the cloth settings and geometry in the newest file layout, behind a "CLTH" tag.
 void TRndClothMeshData::SaveToArchive(TArchive& archive) // FUNCTION: SHH 0x1102f720
 {
 	unsigned int tag = RNDTCLOTHMESHDATA_MAKE_TAG('C', 'L', 'T', 'H');
@@ -375,8 +375,8 @@ void TRndClothMeshData::SaveToArchive(TArchive& archive) // FUNCTION: SHH 0x1102
 
 
 
-
-
+// Reads a cloth written by SaveToArchive(). Files of older versions lack some settings, collision triangles,
+// bound constraints and triangle capsules; those keep their defaults or stay empty.
 void TRndClothMeshData::LoadFromArchive(TArchive& archive) // FUNCTION: SHH 0x110303c0
 {
 	unsigned int tag;

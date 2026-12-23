@@ -19,7 +19,7 @@
 #include "IProjectileManager.h"
 #include "ICutscene.h"
 INSTANCE_IMPLEMENT(ICinematicsManager, IEntity) // FUNCTION: SHH 0x10758910 // FUNCTION: SHH 0x10758920 // FUNCTION: SHH 0x10758930 // FUNCTION: SHH 0x10758940 // FUNCTION: SHH 0x10758950
-
+// Starts unpaused with no fade active. An elapsed time of -1 means that no cutscene is running.
 ICinematicsManager::ICinematicsManager() // FUNCTION: SHH 0x10758990
 {
 	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8;
@@ -32,7 +32,7 @@ ICinematicsManager::ICinematicsManager() // FUNCTION: SHH 0x10758990
 	m_fadeTime = 0.0f;
 	m_timerGroup = 18;
 }
-
+// Forgets every tracked cinematic object before the normal entity start-up.
 bool ICinematicsManager::Init() // FUNCTION: SHH 0x10758ae0
 {
 	m_dInfo.Reset();
@@ -41,9 +41,9 @@ bool ICinematicsManager::Init() // FUNCTION: SHH 0x10758ae0
 #include "DialogueEngine.h"
 #include "../../../Slayer/StdAudio/Compat/TSoundAPI.h"
 
-
-
-
+// Returns true on the first tick that the player holds the skip button, unless a fade is on screen. The press
+// is then swallowed, so the same button does not also kick, start the game or operate a menu until it is
+// released.
 bool ICinematicsManager::DoesUserWantToSkip() // FUNCTION: SHH 0x10758b00
 {
 	if (IsSkipCommandOn() && !m_bSkipCommandOnLastTick)
@@ -106,7 +106,7 @@ bool ICinematicsManager::IsSkipCommandOn() // FUNCTION: SHH 0x10758bf0
 	}
 	return false;
 }
-
+// Returns the input command that skips a cutscene.
 unsigned char ICinematicsManager::GetSkipCommand() // FUNCTION: SHH 0x10758d60
 {
 	enum { SKIP_CUTSCENE = 0x45 };
@@ -245,7 +245,7 @@ void ICinematicsManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107
 
 
 
-
+// Adds a streamed cinematic to the list of those now playing. Does nothing if it is already listed.
 void ICinematicsManager::AddStreamedCinematic(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10759530
 {
 	if (!m_playingStreamedCinematics.Contains(pCine))
@@ -253,12 +253,12 @@ void ICinematicsManager::AddStreamedCinematic(IStreamedCinematicManager* pCine) 
 }
 
 
-
+// Takes a streamed cinematic off the playing list once it has stopped.
 void ICinematicsManager::RemoveStreamedCinematic(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10759570
 {
 	m_playingStreamedCinematics.RemoveItem(pCine);
 }
-
+// Starts tracking an object whose cinematic has begun, and logs the start. Ignores objects already tracked.
 void ICinematicsManager::AddObject(IObject* pNew) // FUNCTION: SHH 0x107595a0
 {
 	if (!m_dInfo.Contains(pNew))
@@ -280,7 +280,7 @@ void ICinematicsManager::AddObject(IObject* pNew) // FUNCTION: SHH 0x107595a0
 
 
 
-
+// Does nothing. Callers report time and time-scale changes here, but they are not recorded.
 void ICinematicsManager::_LogObjEvent(const char* pszDesc, IObject* pObject, TCineEventInfo::EVENTTYPE nType) // FUNCTION: SHH 0x10759680
 {}
 
@@ -292,7 +292,7 @@ void ICinematicsManager::_LogObjEvent(const char* pszDesc, IObject* pObject, TCi
 
 
 
-
+// Stops tracking an object whose cinematic has ended, and logs the stop if the object was tracked.
 void ICinematicsManager::RemoveObject(IObject* pObject) // FUNCTION: SHH 0x10759690
 {
 	if (m_dInfo.RemoveKey(pObject))
@@ -307,8 +307,8 @@ void ICinematicsManager::RemoveObject(IObject* pObject) // FUNCTION: SHH 0x10759
 
 
 
-
-
+// Tells the projectile manager and every character that a cutscene has started, and restarts the cutscene
+// clock. Cinematics that are already running are marked, so that pausing the cutscene does not pause them.
 void ICinematicsManager::Event_CutsceneStart(ICutscene* pCutscene) // FUNCTION: SHH 0x10759770
 {
 	TCineEventInfo aEventInfo;
@@ -335,7 +335,7 @@ void ICinematicsManager::Event_CutsceneStart(ICutscene* pCutscene) // FUNCTION: 
 
 	m_fCurrentCutsceneElapsed = 0.0f;
 }
-
+// Untriggers the objects waiting for the cutscene's end and tells every character that it has stopped.
 void ICinematicsManager::Event_CutsceneStop(ICutscene* pCutscene) // FUNCTION: SHH 0x10759980
 {
 	TCineEventInfo aEventInfo;
@@ -361,7 +361,7 @@ void ICinematicsManager::Event_CutsceneStop(ICutscene* pCutscene) // FUNCTION: S
 
 	m_fCurrentCutsceneElapsed = -1.0f;
 }
-
+// Replaces the contents of dObjects with every object that is now playing a cinematic.
 void ICinematicsManager::GetActiveCinematicObjects(TArray<IObject*>& dObjects) // FUNCTION: SHH 0x10759b80
 {
 	dObjects.Clear();
@@ -374,7 +374,7 @@ void ICinematicsManager::GetActiveCinematicObjects(TArray<IObject*>& dObjects) /
 		dObjects.Add(pObject);
 	}
 }
-
+// Clears all cutscene and fade state for a level change, and stops any streamed cinematic still playing.
 void ICinematicsManager::CleanupSingleton() // FUNCTION: SHH 0x10759bf0
 {
 	static_cast<ICinematicsManager*>(GetSingleton())->m_dInfo.Clear();
@@ -397,14 +397,14 @@ void ICinematicsManager::CleanupSingleton() // FUNCTION: SHH 0x10759bf0
 
 	IStreamedCinematicManager::ClearDeletableMeshes();
 }
-
+// Pauses or resumes the cinematics started by the current cutscene. Returns the previous pause state.
 bool ICinematicsManager::Pause(bool bPause) // FUNCTION: SHH 0x10759de0
 {
 	bool bWasPaused = m_bPaused;
 	m_bPaused = bPause;
 	return bWasPaused;
 }
-
+// Returns true if the object's cinematic is paused. Those running before the cutscene are never paused.
 bool ICinematicsManager::IsPaused(IObject* pObject) // FUNCTION: SHH 0x10759e10
 {
 	bool bReturn = false;
@@ -420,7 +420,7 @@ bool ICinematicsManager::IsPaused(IObject* pObject) // FUNCTION: SHH 0x10759e10
 
 	return bReturn;
 }
-
+// Queues objects to be untriggered when the current cutscene ends. Ignored if no cutscene is running.
 void ICinematicsManager::AddCutsceneUntriggerItems(TArray<IInstancePtr<IObject> >& dObjects) // FUNCTION: SHH 0x10759e90
 {
 	if (TGO::Cine_IsCutsceneRunning())
@@ -428,12 +428,12 @@ void ICinematicsManager::AddCutsceneUntriggerItems(TArray<IInstancePtr<IObject> 
 }
 
 
-
+// Records a cutscene of this level. Each cutscene registers itself when it initializes.
 void ICinematicsManager::RegisterCutscene(ICutscene* pCutscene) // FUNCTION: SHH 0x10759ec0
 {
 	m_dCutscene.Add(pCutscene);
 }
-
+// Appends every cutscene of the level to dCutscene. Returns false if the resulting list is empty.
 bool ICinematicsManager::GetCutsceneList(TArray<ICutscene *>& dCutscene) // FUNCTION: SHH 0x10759ee0
 {
 	dCutscene.Add(m_dCutscene);
@@ -442,7 +442,7 @@ bool ICinematicsManager::GetCutsceneList(TArray<ICutscene *>& dCutscene) // FUNC
 
 
 
-
+// Logs a cinematic event with its value and its owner. Does nothing when there are no startup parameters.
 void ICinematicsManager::_LogEvent(TCine_Event* pEvent, const TCineElapse* pElapse) // FUNCTION: SHH 0x10759f20
 {
 	if (IStandard->base.pIF->pStaticParams && pEvent)
@@ -461,8 +461,8 @@ void ICinematicsManager::_LogEvent(TCine_Event* pEvent, const TCineElapse* pElap
 
 }
 
-
-
+// Adds an entry to the cinematic event history, which keeps the newest 20. The entry also goes to the game log
+// when cinematic logging is on. Does nothing when there are no startup parameters.
 void ICinematicsManager::AddEvent(TCineEventInfo& aEvent) // FUNCTION: SHH 0x1075a060
 {
 	enum { MAX_CINEMATIC_EVENTS = 20 };
@@ -482,7 +482,7 @@ void ICinematicsManager::GetEventList(const TArray<TCineEventInfo>*& pdEvent) //
 {
 	pdEvent = &m_dEvent;
 }
-
+// Draws the full-screen fade colour for this frame. Draws nothing once it has faded to transparent.
 void TFullScreenFade::Tick(float elapsed) // FUNCTION: SHH 0x1075a1c0
 {
 	if (m_time >= m_fadeTime && m_fadeToColor.a == 0.0)
@@ -494,7 +494,7 @@ void TFullScreenFade::Tick(float elapsed) // FUNCTION: SHH 0x1075a1c0
 	TRnd2DPrim::FullScreenRectangle(color, true, 0.0f, false, TRndScene::GetDefaultUI2DListID());
 	m_time += elapsed;
 }
-
+// Starts a fade from the previous target colour to a new one. A time of 0 or less jumps straight to it.
 void TFullScreenFade::SetUpFade(float fadeTime, const TRGBA& fadeToColor) // FUNCTION: SHH 0x1075a320
 {
 	if (fadeTime <= 0.0)
@@ -511,7 +511,7 @@ void TFullScreenFade::SetUpFade(float fadeTime, const TRGBA& fadeToColor) // FUN
 	m_fadeToColor = fadeToColor;
 }
 
-
+// Cancels any fade and sets both of its colours to black.
 void TFullScreenFade::Reset() // FUNCTION: SHH 0x1075a3c0
 {
 	m_time = 0.0f;

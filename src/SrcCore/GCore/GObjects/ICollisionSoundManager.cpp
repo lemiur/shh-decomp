@@ -31,21 +31,21 @@ const char* COLLISION_EVENT_TYPES[] = {
 
 
 
-
+// Prepares a sound cue for one object and one kind of collision. Play starts it.
 TActiveCollisionSound::TActiveCollisionSound(int objectID, TCollisionEventType eEventType, const TString& soundBankName, const TString& soundCueName) // FUNCTION: SHH 0x1083b3a0
 {
 	m_sound.Init(*soundBankName, *soundCueName);
 	m_objectID = objectID;
 	m_eEventType = eEventType;
 }
-
+// Plays the sound attached to the object, at a volume kept from 0.25 to 0.75. The position is not used.
 void TActiveCollisionSound::Play(const TMatrix4& position, float volume, int objectID) // FUNCTION: SHH 0x1083b420 // The clamp expansion needs original-path comparison.
 {
 	m_sound.LinkToObject(objectID);
 	m_sound.Play(MMin(MMax(volume, 0.25), 0.75));
 }
 
-
+// Returns true until the sound has finished.
 bool TActiveCollisionSound::IsPlaying() // FUNCTION: SHH 0x1083b4b0
 {
 	return m_sound.IsPlaying();
@@ -54,13 +54,13 @@ bool TActiveCollisionSound::IsPlaying() // FUNCTION: SHH 0x1083b4b0
 
 
 
-
+// Reads the sound bank and cue names of one possible collision sound.
 void TCollisionSound::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1083b4d0 // The shared XML formatter helpers leave different inline stack reservations.
 {
 	f.XML_Attr("SoundBankName", m_soundBankName);
 	f.XML_Attr("SoundCueName", m_soundCueName);
 }
-
+// Returns the sound bank and cue names of this sound.
 void TCollisionSound::DetermineSoundName(TString& soundBankName, TString& soundCueName) // FUNCTION: SHH 0x1083b510
 {
 	soundBankName = m_soundBankName;
@@ -70,13 +70,13 @@ void TCollisionSound::DetermineSoundName(TString& soundBankName, TString& soundC
 
 
 
-
+// Reads the kind of collision (bounce, slide, crash or roll) and the sounds to choose from for it.
 void TCollisionEvent::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1083b540
 {
 	f.XML_EnumAttr("EventName", reinterpret_cast<int&>(m_eEventType), COLLISION_EVENT_TYPES);
 	f.XML_ElementList("CollisionSound", m_dSoundList, 0x7fffffff);
 }
-
+// Picks one of the event's sounds at random. The list must not be empty.
 void TCollisionEvent::DetermineSoundName(TString& soundBankName, TString& soundCueName) // FUNCTION: SHH 0x1083b5a0
 {
 	int index = TGO::RandInt(m_dSoundList.Length());
@@ -85,13 +85,13 @@ void TCollisionEvent::DetermineSoundName(TString& soundBankName, TString& soundC
 
 
 
-
+// Reads the name of a surface material and the sounds for each kind of collision with it.
 void TCollisionMaterial::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1083b5f0
 {
 	f.XML_Attr("MaterialName", m_materialName);
 	f.XML_ElementList("CollisionEvent", m_dEventList, 0x7fffffff);
 }
-
+// Picks a sound for this kind of collision. Leaves the names unchanged if the material has none for it.
 void TCollisionMaterial::DetermineSoundName(TCollisionEventType eEventType, TString& soundBankName, TString& soundCueName) // FUNCTION: SHH 0x1083b640
 {
 	for (int i = 0, numEvents = m_dEventList.Length(); i < numEvents; ++i)
@@ -103,12 +103,12 @@ void TCollisionMaterial::DetermineSoundName(TCollisionEventType eEventType, TStr
 
 
 
-
+// Reads the list of surface materials that this kind of object has sounds for.
 void TCollisionSoundEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1083b6b0
 {
 	f.XML_ElementList("CollisionMaterial", m_dMaterialList, 0x7fffffff);
 }
-
+// Picks a sound for the surface that was hit. An unnamed surface uses the "default" material.
 void TCollisionSoundEntry::DetermineSoundName(const TIDString& materialName, TCollisionEventType eEventType, TString& soundBankName, TString& soundCueName) // FUNCTION: SHH 0x1083b6f0 // The material-name comparison emits more instructions than retail.
 {
 	for (int i = 0, numMaterials = m_dMaterialList.Length(); i < numMaterials; ++i)
@@ -124,24 +124,24 @@ void TCollisionSoundEntry::DetermineSoundName(const TIDString& materialName, TCo
 
 
 
-
+// Starts with no sounds loaded and no idle countdown running.
 ICollisionSoundManager::ICollisionSoundManager() // FUNCTION: SHH 0x1083b930
 {
 	m_TimeActive = 0.0f;
 	managerFlags |= MANAGERFLAG_SINGLETON;
 }
-
+// Frees the loaded sound tables.
 ICollisionSoundManager::~ICollisionSoundManager() // FUNCTION: SHH 0x1083b9c0
 {
 	CleanupSingleton();
 }
-
+// Deletes the sounds that have finished and every loaded sound table.
 void ICollisionSoundManager::CleanupSingleton() // FUNCTION: SHH 0x1083ba40
 {
 	CleanupStoppedSounds();
 	ClearAndDelete(m_dEntryList);
 }
-
+// Finds a loaded sound table by name, ignoring case. Returns null if it is not loaded.
 TCollisionSoundEntry* ICollisionSoundManager::FindEntry(const TString& entryName) const // FUNCTION: SHH 0x1083ba70
 {
 	for (int i = 0, numEntries = m_dEntryList.Length(); i < numEntries; ++i)
@@ -154,7 +154,7 @@ TCollisionSoundEntry* ICollisionSoundManager::FindEntry(const TString& entryName
 
 	return 0;
 }
-
+// Finds the sound an object is already playing for this kind of collision. Returns null if there is none.
 TActiveCollisionSound* ICollisionSoundManager::FindActiveSound(int objectID, TCollisionEventType eEventType) const // FUNCTION: SHH 0x1083bb00
 {
 	for (int i = 0, numActive = m_dActiveSoundList.Length(); i < numActive; ++i)
@@ -166,7 +166,7 @@ TActiveCollisionSound* ICollisionSoundManager::FindActiveSound(int objectID, TCo
 
 	return 0;
 }
-
+// Precaches a sound table's XML file, in binary form if there is one, and adds an empty table for it.
 void ICollisionSoundManager::PreCacheSoundEntry(const TString& entryName) // FUNCTION: SHH 0x1083bbb0
 {
 	if (FindEntry(entryName))
@@ -181,7 +181,7 @@ void ICollisionSoundManager::PreCacheSoundEntry(const TString& entryName) // FUN
 	TCollisionSoundEntry* pSoundEntry = new TCollisionSoundEntry(entryName);
 	m_dEntryList.Add(pSoundEntry);
 }
-
+// Fills every listed sound table from its XML file. Always returns true.
 bool ICollisionSoundManager::LoadCollisionEntryList() // FUNCTION: SHH 0x1083bdd0
 {
 	for (int i = 0, num = m_dEntryList.Length(); i < num; ++i)
@@ -192,7 +192,7 @@ bool ICollisionSoundManager::LoadCollisionEntryList() // FUNCTION: SHH 0x1083bdd
 
 	return true;
 }
-
+// Does only the normal entity start-up. The sound tables are loaded later, by InitInLevel.
 bool ICollisionSoundManager::Init() // FUNCTION: SHH 0x1083be80
 {
 	if (!IEntity::Init())
@@ -201,7 +201,7 @@ bool ICollisionSoundManager::Init() // FUNCTION: SHH 0x1083be80
 	return true;
 }
 
-
+// Loads the sound table of every dynamic mesh in the level that names one.
 void ICollisionSoundManager::InitInLevel() // FUNCTION: SHH 0x1083bea0
 {
 	TArray<IDynamicMesh*> dList;
@@ -218,7 +218,7 @@ void ICollisionSoundManager::InitInLevel() // FUNCTION: SHH 0x1083bea0
 	if (!LoadCollisionEntryList())
 		return;
 }
-
+// Deletes finished sounds, and stops ticking once no sound has played for about two seconds.
 void ICollisionSoundManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1083bff0 // The active-list check and time update need original-path comparison.
 {
 	CleanupStoppedSounds();
@@ -230,7 +230,7 @@ void ICollisionSoundManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0
 			SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 	}
 }
-
+// Deletes every collision sound that has finished playing.
 void ICollisionSoundManager::CleanupStoppedSounds() // FUNCTION: SHH 0x1083c080
 {
 	for (int i = m_dActiveSoundList.Length() - 1; i >= 0; --i)
@@ -243,7 +243,7 @@ void ICollisionSoundManager::CleanupStoppedSounds() // FUNCTION: SHH 0x1083c080
 		}
 	}
 }
-
+// Sorts a bump by its speed into the surface: over 40 crash, 100 and up bounce; a fast graze is a slide.
 void ICollisionSoundManager::DetermineEventType(const TEventParams_Bump& params, TCollisionEventType& eEventType) // FUNCTION: SHH 0x1083c150
 {
 	eEventType = CollisionEventType_None;
@@ -279,18 +279,18 @@ void ICollisionSoundManager::DetermineEventType(const TEventParams_Bump& params,
 	// Original dead store (kept under /Od; retail writes 1 to [esp+0xb]).
 	bool bNoEvent = true;
 }
-
+// Places the sound at the contact point, without any rotation.
 void ICollisionSoundManager::DetermineSoundPosition(const TEventParams_Bump& params, TMatrix4& matrix) // FUNCTION: SHH 0x1083c2f0
 {
 	matrix.Identity();
 	matrix.rl = params.m_contactPoint;
 }
-
+// Sets the volume to the impact speed divided by 200; Play() later limits it to between 0.25 and 0.75.
 void ICollisionSoundManager::DetermineSoundVolume(const TEventParams_Bump& params, float& volume) // FUNCTION: SHH 0x1083c330
 {
 	volume = params.m_incomingVelocity.Length() / 200.0;
 }
-
+// Plays the sound for a bump, except in the first 5 seconds, in cutscenes or if one of that kind is playing.
 void ICollisionSoundManager::PlaySound(int objectID, const TEventParams_Bump& params, const TString& entryName) // FUNCTION: SHH 0x1083c360
 {
 	if (TGO::GetTotalElapsedGameTime() < 5.0f)

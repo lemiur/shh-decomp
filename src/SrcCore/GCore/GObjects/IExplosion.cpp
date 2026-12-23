@@ -31,8 +31,8 @@
 
 
 
-
-
+// Describes a blast of 128 units that lasts half a second, does 10 damage and pushes hard, and explodes only
+// once. Damage and force do not fall off with distance by default.
 TExplosionProperties::TExplosionProperties() // FUNCTION: SHH 0x10357c50
 	: m_offset(0.0f, 0.0f, 0.0f), m_pParent(0), m_reactionName("EXPLOSION"), m_dealDamage(0),
 	  m_fxRotationOffset(0.0f, 0.0f, 0.0f), m_startRadius(128.0f), m_endRadius(128.0f),
@@ -57,7 +57,7 @@ void TExplosionProperties::Init(IObject* pParent) // FUNCTION: SHH 0x10357db0
 
 
 
-
+// Loads the reaction table for projectile hits and the particle effect of the explosion.
 void TExplosionProperties::PreCache(IObject* pParent) // FUNCTION: SHH 0x10357eb0
 {
 	TReactionTable::Cache("r_projectile", 0);
@@ -66,8 +66,8 @@ void TExplosionProperties::PreCache(IObject* pParent) // FUNCTION: SHH 0x10357eb
 }
 
 
-
-
+// Exposes the blast's radius, lifetime, damage and force and whether these fall off with distance, its effect,
+// sound and offset, and whether it can explode more than once.
 void TExplosionProperties::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10357f10
 {
 	pDef->Prop_AddBool("Attenuate Damage?", m_attenuateDamage, 0);
@@ -89,7 +89,7 @@ void TExplosionProperties::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x1
 
 	pDef->Prop_AddGrp_("Sound", mSound, 0, __FILE__, __LINE__);
 }
-
+// Shows the start radius as a green sphere and the end radius as a red one in the editor.
 void TExplosionProperties::SlayEd_QueryDrawInfo(IObject* pParent, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10358220
 {
 	TInstRenderDataSphere* pSphere = new TInstRenderDataSphere(m_offset, m_startRadius, TRGB(0.0f, 1.0f, 0.0f));
@@ -112,7 +112,7 @@ void TExplosionProperties::SlayEd_QueryDrawInfo(IObject* pParent, TArray<TInstRe
 
 INSTANCE_IMPLEMENT(IExplosion, IEntity) // FUNCTION: SHH 0x10358460 // FUNCTION: SHH 0x10358470 // FUNCTION: SHH 0x10358480 // FUNCTION: SHH 0x10358490 // FUNCTION: SHH 0x103584a0
 
-
+// Starts inactive, with nothing hit yet. Init loads the reaction data.
 IExplosion::IExplosion() // FUNCTION: SHH 0x103584e0
 	: m_active(false), m_deleteMe(false), m_elapsed(0.0f), m_radius(0.0f),
 	  m_pReaction(0), m_pReactionTable(0), m_explosionHandle(0), m_pOnlyDamageThisObject(0)
@@ -120,7 +120,7 @@ IExplosion::IExplosion() // FUNCTION: SHH 0x103584e0
 	managerFlags |= MANAGERFLAG_UNK40;
 }
 
-
+// Releases the reaction table and the attack data for the hit reactions.
 IExplosion::~IExplosion() // FUNCTION: SHH 0x103585d0
 {
 	if (m_pReactionTable)
@@ -129,7 +129,7 @@ IExplosion::~IExplosion() // FUNCTION: SHH 0x103585d0
 }
 
 
-
+// Exposes the settings of the blast.
 void IExplosion::Prop_Serialize() // FUNCTION: SHH 0x103586b0
 {
 	Parent::Prop_Serialize();
@@ -137,14 +137,14 @@ void IExplosion::Prop_Serialize() // FUNCTION: SHH 0x103586b0
 }
 
 
-
+// Precaches the particle group file of the explosion's effect.
 void IExplosion::PreCache() // FUNCTION: SHH 0x103586e0
 {
 	IStandard->base.pIF->pRes->PreCache(IFXHandleManager::GetStringTable()->GetGroupFilePath(m_props.m_fxID), RESOURCETYPE_PARTICLE_GROUP, 0);
 
 }
 
-
+// Prepares the hit reaction data and hides the explosion until it is triggered.
 bool IExplosion::Init() // FUNCTION: SHH 0x10358760
 {
 	if (!IObject::Init())
@@ -175,7 +175,7 @@ bool IExplosion::Init() // FUNCTION: SHH 0x10358760
 	return true;
 }
 
-
+// Moves the blast radius from its start to its end value over its lifetime, then ends the explosion.
 void IExplosion::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10358980
 {
 
@@ -211,7 +211,7 @@ void IExplosion::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10358980
 
 
 
-
+// Draws the current blast radius while projectile drawing is switched on for debugging.
 void IExplosion::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x10358b00 // Verify the debug flag load and inline color constructor.
 {
 
@@ -220,13 +220,13 @@ void IExplosion::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH
 			TRnd3DPrim::Sphere(Mtx_GetWorld(), m_radius, TRGBA(0.3f, 1.0f, 0.0f, 0.0f), 12, 12, true, false, -1);
 
 }
-
+// Limits the damage and push to one object. Null lets the blast affect everything again.
 void IExplosion::OnlyCauseDamageTo(IObject* onlyDamageThisObject) // FUNCTION: SHH 0x10358b90
 {
 	m_pOnlyDamageThisObject = onlyDamageThisObject;
 }
 
-
+// Moves by the offset and explodes. A repeatable explosion moves by the offset again each time.
 void IExplosion::Trigger() // FUNCTION: SHH 0x10358bb0 // Verify the matrix copy and translation helper.
 {
 	if (m_active)
@@ -241,7 +241,7 @@ void IExplosion::Trigger() // FUNCTION: SHH 0x10358bb0 // Verify the matrix copy
 	Explode();
 }
 
-
+// Starts the blast: sets up its collision at the end radius, and plays its particle effect and sound.
 void IExplosion::Explode() // FUNCTION: SHH 0x10358c20
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
@@ -288,7 +288,7 @@ void IExplosion::Explode() // FUNCTION: SHH 0x10358c20
 
 	UnGhost();
 }
-
+// Forgets that an object was already hit, so that this blast can hit it again.
 void IExplosion::RemoveFromVictimList(IObject* pObjToRemove) // FUNCTION: SHH 0x103593d0 // Verify the length reload in the loop condition.
 {
 	int victimID = pObjToRemove->GetID();
@@ -298,7 +298,7 @@ void IExplosion::RemoveFromVictimList(IObject* pObjToRemove) // FUNCTION: SHH 0x
 }
 
 
-
+// Ends the blast. A one-time explosion is deleted, while a repeatable one is hidden until its next trigger.
 void IExplosion::Extinguish() // FUNCTION: SHH 0x10359460
 {
 	m_active = false;
@@ -314,15 +314,15 @@ void IExplosion::Extinguish() // FUNCTION: SHH 0x10359460
 	}
 }
 
-
+// Tells the physics to ignore solid contact with the explosion. Hits are handled as touches instead.
 void IExplosion::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x103594c0
 {
 	output.m_ignoreCollision = true;
 }
 
-
-
-
+// Hurts and pushes each object that the blast reaches, once per explosion. Characters play a hit reaction. With
+// damage falloff on, objects near the centre take the least damage and those at the edge the most, while force
+// falloff weakens the push towards the edge.
 void IExplosion::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x103594e0
 {
 
@@ -453,13 +453,13 @@ void IExplosion::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 
 }
 
 
-
+// Keeps the explosion itself from being damaged or destroyed.
 void IExplosion::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x10359fa0
 {
 	*params.m_healthAfter = *params.m_healthBefore;
 	params.m_bDestroyObject = false;
 }
-
+// Shows the explosion icon in the editor, with spheres for its start and end radius.
 void IExplosion::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10359ff0
 {
 	dList.Add(new TInstRenderDataSprite("P_Fire", 32.0f));

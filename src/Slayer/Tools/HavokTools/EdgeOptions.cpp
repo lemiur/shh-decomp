@@ -2,15 +2,15 @@
 #include "SurfaceMaterial.h"
 #include "../../Standard/StdSimple.h"
 #include "StdDynArray.hpp"
-
+// Starts with an empty option list that is not for a scene; call Init() to fill it.
 TEdgeOptions::TEdgeOptions() // FUNCTION: SHH 0x108af5c0
 {
 	m_bScene = false;
 }
 
 
-
-
+// Closes the "Nav Edge Flags" group once the property type changes from flags to something else. The check
+// boxes are only added here, because they point into the flag array, which must have stopped growing.
 void TEdgeOptions::CloseLastPropGroup(unsigned int nPropType, TArray<TString>& dFlagNames) // FUNCTION: SHH 0x108af630
 {
 	CRASH_TRACE();
@@ -34,7 +34,7 @@ void TEdgeOptions::CloseLastPropGroup(unsigned int nPropType, TArray<TString>& d
 
 	s_lastType = nPropType;
 }
-
+// Opens the "Nav Edge Flags" group when the first flag property of a run is reached.
 void TEdgeOptions::OpenNewPropGroup(unsigned int nPropType) // FUNCTION: SHH 0x108af770
 {
 	CRASH_TRACE();
@@ -52,8 +52,8 @@ void TEdgeOptions::OpenNewPropGroup(unsigned int nPropType) // FUNCTION: SHH 0x1
 	s_lastType = nPropType;
 }
 
-
-
+// Rebuilds the option list for a navigation mesh edge: its cost, its association text and one check box per
+// flag, all taken from the edge property definitions.
 void TEdgeOptions::Init(bool bScene) // FUNCTION: SHH 0x108af820
 {
 	CRASH_TRACE();
@@ -140,7 +140,7 @@ void TEdgeOptions::Init(bool bScene) // FUNCTION: SHH 0x108af820
 }
 
 
-
+// Appends the names of all navigation mesh edge flags, in the order in which the flags are numbered.
 void TEdgeOptions::GetNavMeshEdgeFlagNames(TArray<TIDString>& dNames) // FUNCTION: SHH 0x108afe90
 {
 	CRASH_TRACE();

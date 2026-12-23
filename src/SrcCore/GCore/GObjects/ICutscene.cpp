@@ -55,15 +55,15 @@ INSTANCE_IMPLEMENT(ICutscene, IEntity) // FUNCTION: SHH 0x1075dfa0 // FUNCTION: 
 
 
 
-
-
+// Returns the display name of a skip mode, or null if it is out of range. The range check uses the size of the
+// table in bytes, so modes 7 to 27 pass the check and read beyond the end of the table.
 const char* ICutscene::GetSkipModeName(unsigned int nSkipMode) // FUNCTION: SHH 0x1075e020 // The table relocation and byte-count bounds check await matching.
 {
 	if (nSkipMode < sizeof(s_dSkipModeDesc)) // BUG: The original uses the table's byte size as the index limit.
 		return s_dSkipModeDesc[nSkipMode];
 	return 0;
 }
-
+// Makes pNew the current cutscene, after stopping the one that was running. Always returns true.
 bool ICutscene::SetCurrent(ICutscene* pNew) // FUNCTION: SHH 0x1075e040
 {
 
@@ -81,7 +81,7 @@ bool ICutscene::SetCurrent(ICutscene* pNew) // FUNCTION: SHH 0x1075e040
 	bResult = true;
 	return bResult;
 }
-
+// Returns true while the current cutscene is being skipped.
 bool ICutscene::IsCurrentSkipping() // FUNCTION: SHH 0x1075e090
 {
 
@@ -94,7 +94,7 @@ bool ICutscene::IsCurrentSkipping() // FUNCTION: SHH 0x1075e090
 	return bSkipping;
 }
 
-
+// Returns true while the current cutscene is being skipped by fast-forwarding through it.
 bool ICutscene::IsCurrentFastForwarding() // FUNCTION: SHH 0x1075e0c0 // The dynamic-parameter and skip-mode checks await matching.
 {
 
@@ -106,7 +106,7 @@ bool ICutscene::IsCurrentFastForwarding() // FUNCTION: SHH 0x1075e0c0 // The dyn
 
 	return bFastForwarding;
 }
-
+// Returns the skip mode of the current cutscene while it is being skipped, or 0 at any other time.
 unsigned int ICutscene::GetCurrentSkipMode() // FUNCTION: SHH 0x1075e130
 {
 
@@ -119,7 +119,7 @@ unsigned int ICutscene::GetCurrentSkipMode() // FUNCTION: SHH 0x1075e130
 	return nSkipMode;
 }
 
-
+// Skips the current cutscene if it is playing. Returns false if its directors must still run to their end.
 bool ICutscene::SkipCutscene() // FUNCTION: SHH 0x1075e170
 {
 	if (s_pCurrent && s_pCurrent->m_nState == CUTSCENE_PLAYING)
@@ -130,8 +130,8 @@ bool ICutscene::SkipCutscene() // FUNCTION: SHH 0x1075e170
 
 
 
-
-
+// Starts stopped. By default it hides the HUD, uses the letterbox, fades to black for half a second when
+// skipped, and is skipped by running its directors to their end.
 ICutscene::ICutscene() // FUNCTION: SHH 0x1075e1b0
 	: m_bPendingTrigger(false)
 {
@@ -170,7 +170,7 @@ ICutscene::ICutscene() // FUNCTION: SHH 0x1075e1b0
 
 
 
-
+// Stops the cutscene if it is still running, so that the HUD and the player's controls come back.
 ICutscene::~ICutscene() // FUNCTION: SHH 0x1075e540
 {
 	if (m_nState != CUTSCENE_STOPPED)
@@ -185,8 +185,8 @@ ICutscene::~ICutscene() // FUNCTION: SHH 0x1075e540
 
 
 
-
-
+// Exposes the HUD and letterbox options, how the cutscene is skipped and how the skip fades, what to trigger on
+// a skip, what happens to the player's held item, and whether combat goes on.
 void ICutscene::Prop_Serialize() // FUNCTION: SHH 0x1075e600
 {
 	IObject::Prop_Serialize();
@@ -212,7 +212,7 @@ void ICutscene::Prop_Serialize() // FUNCTION: SHH 0x1075e600
 	GetScriptDef()->Prop_AddInstPtr("Character With Item For Player", m_pCharWithItemForPlayer, 0)->SetHelpText("For Buffy to fix some bad cinematics.")->nSlayEdPropType = 2;
 	GetScriptDef()->Prop_AddBool("Allow Combat?", m_bAllowCombat, 0)->SetHelpText("If TRUE, ai combat continues.");
 }
-
+// Shows the cutscene icon in the editor, with links to the objects that a skip will trigger.
 void ICutscene::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x1075ec10
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -242,8 +242,8 @@ void ICutscene::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTIO
 
 
 
-
-
+// Registers the cutscene with the cinematics manager. If a skip should load a level but no map trigger is set,
+// the last map trigger in the "Trigger Upon Skip" list is taken off that list and used for it.
 bool ICutscene::Init() // FUNCTION: SHH 0x1075f1f0
 {
 
@@ -275,7 +275,7 @@ bool ICutscene::Init() // FUNCTION: SHH 0x1075f1f0
 	return false;
 }
 
-
+// Starts a cutscene that waited for the HUD. If another screen opens, returns to the HUD or skips the cutscene.
 void ICutscene::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1075f3d0
 {
 	if (m_bPendingTrigger)
@@ -325,7 +325,7 @@ void ICutscene::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1075f3d0
 		}
 	}
 }
-
+// Returns false only for a director that must not play while the player is dead.
 bool L_PlayIfPlayerIsDead(IObject* obj) // FUNCTION: SHH 0x1075f780 // The director cast's retail call boundary awaits matching.
 {
 	IDirector* pDirector = rtti_cast<IDirector>(obj);
@@ -333,7 +333,7 @@ bool L_PlayIfPlayerIsDead(IObject* obj) // FUNCTION: SHH 0x1075f780 // The direc
 		return pDirector->PlayIfPlayerIsDead();
 	return true;
 }
-
+// Starts the cutscene once the HUD is up, or stops a running one if set to. A dead player can prevent both.
 void ICutscene::Trigger() // FUNCTION: SHH 0x1075f7c0
 {
 	static bool s_bPauseHack = false;
@@ -389,7 +389,7 @@ bool ICutscene::StreamingEnabledSkip() // FUNCTION: SHH 0x1075fa10 // The instan
 
 	return false;
 }
-
+// Stops the cutscene if it is playing or being skipped.
 void ICutscene::UnTrigger() // FUNCTION: SHH 0x1075fac0 // The switch lowering and virtual call need byte verification.
 {
 	switch (m_nState)
@@ -401,8 +401,8 @@ void ICutscene::UnTrigger() // FUNCTION: SHH 0x1075fac0 // The switch lowering a
 	}
 }
 
-
-
+// Ends the current cutscene's hold on the HUD and controls but lets its cinematics run on. Returns false if
+// there is no current cutscene.
 bool ICutscene::StopCutsceneButDontStopCin() // FUNCTION: SHH 0x1075fb00
 {
 	if (s_pCurrent)
@@ -455,9 +455,9 @@ void ICutscene::DoStart() // FUNCTION: SHH 0x1075fb30
 
 
 
-
-
-
+// Ends the cutscene: brings back the HUD, the player's controls and the held item, and opens the letterbox.
+// During a skip that is still running its directors, the stop is put off for two ticks. With
+// bStopUnderlyingCinematic false, it stays the current cutscene and nobody is told that it stopped.
 void ICutscene::DoStop(bool bStopUnderlyingCinematic) // FUNCTION: SHH 0x1075fcd0
 {
 	if (m_bDelayStop)
@@ -538,7 +538,7 @@ void ICutscene::DoStop(bool bStopUnderlyingCinematic) // FUNCTION: SHH 0x1075fcd
 
 	IEngine()->Input()->UnBlockAllDevices();
 }
-
+// Fades out or packs away the player's held item when a cutscene starts. Only a faded item returns at the end.
 void ICutscene::UpdateHeldItem(bool bFadeDown) // FUNCTION: SHH 0x1075ff00
 {
 	ICharacter* pPlayer = static_cast<ICharacter*>(TGO::GetPlayer());
@@ -626,13 +626,13 @@ void ICutscene::UpdateHeldItem(bool bFadeDown) // FUNCTION: SHH 0x1075ff00
 
 
 
-
+// Hides the held item again if a cutscene is running. Meant for use after the inventory has been loaded.
 void ICutscene::UpdateAfterInventorySerialization() // FUNCTION: SHH 0x107603a0
 {
 	if (s_pCurrent)
 		s_pCurrent->UpdateHeldItem(true);
 }
-
+// Stops the cinematics that began after the cutscene did, except those that a director is running.
 void ICutscene::HaltCinematics() // FUNCTION: SHH 0x107603d0
 {
 
@@ -649,7 +649,7 @@ void ICutscene::HaltCinematics() // FUNCTION: SHH 0x107603d0
 		}
 	}
 }
-
+// Skips the cutscene as its skip mode says. Returns false if directors must still run to their end.
 bool ICutscene::DoSkip() // FUNCTION: SHH 0x107604b0
 {
 	s_bLastCutsceneWasSkipped = true;
@@ -761,12 +761,12 @@ bool ICutscene::DoSkip() // FUNCTION: SHH 0x107604b0
 
 
 
-
+// Pauses the cinematics that the current cutscene started.
 void ICutscene::Pause() // FUNCTION: SHH 0x10760940
 {
 	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->Pause(true);
 }
-
+// Resumes the cinematics that the current cutscene started.
 void ICutscene::UnPause() // FUNCTION: SHH 0x10760970
 {
 	static_cast<ICinematicsManager*>(ICinematicsManager::GetSingleton())->Pause(false);

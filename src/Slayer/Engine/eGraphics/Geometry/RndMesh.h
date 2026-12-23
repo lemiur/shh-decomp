@@ -156,7 +156,7 @@ struct TRndSector;
 struct TPlane;
 
 #include "scene/RndConvexHull.h"
-
+// A mesh that belongs to a model and moves with it.
 struct TRndMeshStatic : public TRndMesh, public TRndStaticRenderable
 {
 private:
@@ -186,7 +186,7 @@ public:
 	virtual bool IsCurrentlyVisibleToCamera() const;
 	virtual void SetReflectionPlane(TRndReflectionPlane* plane);
 };
-
+// A mesh with a transform of its own, which is culled and assigned to sectors separately from its model.
 struct TRndMeshDynamic : public TRndMesh, public TRndDynamicRenderable
 {
 	virtual void Render(); // override, rndmesh.cpp:285
@@ -230,16 +230,16 @@ public:
 	virtual void MarkForDeletion(); // override, rndmesh.cpp:1419
 	virtual bool IsCurrentlyVisibleToCamera() const; // override, rndmesh.cpp:166
 };
-
+// Returns the mesh name in the form that is fast to compare.
 inline const TIDString& TRndMesh::GetNameID() const { return m_name; }
 inline unsigned int TRndMesh::GetFlags(unsigned int flags) const { return m_flags & flags; }
-
+// Returns the mesh this one is an instance of, or NULL for an original mesh.
 inline const TRndMeshStatic* TRndMesh::GetTemplate() const { return m_pTemplate; }
 inline const char* TRndMesh::GetName() const { return m_pName; }
 inline unsigned short TRndMesh::GetNumGeometries() const { return m_numGeometries; }
 inline TRndGeometry* TRndMesh::GetGeometryList() const { return m_pGeometries; }
 inline TResource<TRndMaterial>* TRndMesh::GetMaterialList() const { return m_pMaterials; }
-
+// Nothing to prepare here: the world matrix is set for each geometry separately.
 inline void TRndMeshStatic::PrepareRender() {} // FUNCTION: SHH 0x1104f5b0
 inline void TRndMeshDynamic::PrepareRender() {} // FUNCTION: SHH 0x1104f6c0
 inline void TRndMeshRef::PrepareRender() {} // FUNCTION: SHH 0x1104f830

@@ -19,13 +19,13 @@ TRndMeshStatic::TRndMeshStatic() // FUNCTION: SHH 0x110495a0
 }
 #include "Geometry/rndModel.h"
 
-
+// Nothing to release beyond the members and what TRndMesh frees.
 TRndMeshStatic::~TRndMeshStatic() // FUNCTION: SHH 0x11049630
 {
 }
 
-
-
+// Returns whether this mesh passed the visibility test for the current camera. A mesh without its own
+// visibility data uses the result of its model.
 bool TRndMeshStatic::IsCurrentlyVisibleToCamera() const // FUNCTION: SHH 0x110496c0
 {
 	if (m_flags & MESH_SEPARATE_VISIBILITY)
@@ -40,8 +40,8 @@ bool TRndMeshStatic::IsCurrentlyVisibleToCamera() const // FUNCTION: SHH 0x11049
 
 
 
-
-
+// Returns false if this mesh is hidden from the given kind of camera: normal, reflection or any. Lights ignore
+// the general visibility flag, so a mesh can be invisible and still cast a shadow.
 bool TRndMesh::IsMeshValidForCamera(TRndCameraBase* pCamera) const // FUNCTION: SHH 0x11049780
 {
 	if (!pCamera->IsLight() && !(m_flags & MESH_VISIBLE))
@@ -58,7 +58,7 @@ bool TRndMesh::IsMeshValidForCamera(TRndCameraBase* pCamera) const // FUNCTION: 
 
 }
 
-
+// Only sets the renderable type; CreateFromTemplate() does the real setup.
 TRndMeshDynamic::TRndMeshDynamic() // FUNCTION: SHH 0x11049810
 {
 	SetRenderableType(RND_RENDERABLE_MESH);
@@ -121,8 +121,8 @@ TRndMeshRef::TRndMeshRef(const char* modelName, const char* meshName) // FUNCTIO
 
 
 
-
-
+// Creates a reference to the template of an existing mesh. It draws the same geometry and materials at a
+// position of its own, with no level of detail limits and no skinning.
 TRndMeshRef::TRndMeshRef(const TRndMeshStatic* pMesh) // FUNCTION: SHH 0x11049ec0
 {
 	m_lodBitField = 0xffffffff;
@@ -154,14 +154,14 @@ TRndMeshRef::TRndMeshRef(const TRndMeshStatic* pMesh) // FUNCTION: SHH 0x11049ec
 
 
 
-
+// Deletes the geometry references. The template mesh with the real vertex data is not touched.
 TRndMeshRef::~TRndMeshRef() // FUNCTION: SHH 0x1104a180
 {
 	delete[] m_pGeometries;
 }
 
 
-
+// Returns whether this reference passed the visibility test for the current camera.
 bool TRndMeshRef::IsCurrentlyVisibleToCamera() const // FUNCTION: SHH 0x1104a230
 {
 	TRndSMData mask(0);
@@ -170,7 +170,7 @@ bool TRndMeshRef::IsCurrentlyVisibleToCamera() const // FUNCTION: SHH 0x1104a230
 }
 
 
-
+// Starts as an empty mesh that is visible, receives light and casts shadows.
 TRndMesh::TRndMesh() // FUNCTION: SHH 0x1104a2d0
 {
 	m_pName = 0;
@@ -192,8 +192,8 @@ TRndMesh::TRndMesh() // FUNCTION: SHH 0x1104a2d0
 
 }
 
-
-
+// Frees the geometry and the cloth. The name and the materials are freed only by the original mesh, because
+// instances share them.
 TRndMesh::~TRndMesh() // FUNCTION: SHH 0x1104a360
 {
 
@@ -217,7 +217,7 @@ TRndMesh::~TRndMesh() // FUNCTION: SHH 0x1104a360
 }
 
 
-
+// Returns the material of one geometry. Every geometry has exactly one material, with the same index.
 TResource<TRndMaterial>& TRndMesh::GetMaterial(unsigned short idx) const // FUNCTION: SHH 0x1104a4c0
 {
 	ASSERTMSG(idx < m_numGeometries, TString("Invalid material index %d. The number of materials for this mesh is %d!!Trying to get out-of-range material", idx, m_numGeometries));
@@ -225,8 +225,8 @@ TResource<TRndMaterial>& TRndMesh::GetMaterial(unsigned short idx) const // FUNC
 	return m_pMaterials[idx];
 }
 
-
-
+// Replaces the material of one geometry. On an instance this changes the list it shares with its template,
+// unless EnableMaterialCustomization() was called first.
 void TRndMesh::SetMaterial(unsigned short idx, TResource<TRndMaterial>& pMaterial) // FUNCTION: SHH 0x1104a660
 {
 	ASSERTMSG(idx < m_numGeometries, TString("Invalid material index %d. The number of materials for this mesh is %d!!Trying to get out-of-range material", idx, m_numGeometries));
@@ -243,7 +243,7 @@ void TRndMesh::SetMaterial(unsigned short idx, TResource<TRndMaterial>& pMateria
 
 
 
-
+// Returns one geometry of this mesh; an index out of range asserts.
 TRndGeometry* TRndMesh::GetGeometry(unsigned short idx) // FUNCTION: SHH 0x1104a970
 {
 	ASSERTMSG(idx < m_numGeometries, TString("Invalid geometry index %d. The number of geometries for this mesh is %d!!Trying to get out-of-range geometry", idx, m_numGeometries));
@@ -252,7 +252,7 @@ TRndGeometry* TRndMesh::GetGeometry(unsigned short idx) // FUNCTION: SHH 0x1104a
 }
 
 
-
+// Returns one geometry of this mesh for reading; an index out of range asserts.
 const TRndGeometry* TRndMesh::GetGeometry(unsigned short idx) const // FUNCTION: SHH 0x1104ab20
 {
 	ASSERTMSG(idx < m_numGeometries, TString("Invalid geometry index %d. The number of geometries for this mesh is %d!!Trying to get out-of-range geometry", idx, m_numGeometries));
@@ -262,14 +262,14 @@ const TRndGeometry* TRndMesh::GetGeometry(unsigned short idx) const // FUNCTION:
 
 
 
-
+// Returns the cloth simulation of this mesh, or NULL if it is not made of cloth.
 TRndClothMeshInterface* TRndMesh::GetClothMeshInterface() // FUNCTION: SHH 0x1104acd0
 {
 	return m_pClothMesh;
 }
 
 
-
+// Draws every geometry of the mesh at once, each with its own material.
 void TRndMeshStatic::Render() // FUNCTION: SHH 0x1104acf0 // The material dereference helper gives the render loop a different frame.
 {
 	for (unsigned int i = 0; i < m_numGeometries; ++i)
@@ -280,7 +280,7 @@ void TRndMeshStatic::Render() // FUNCTION: SHH 0x1104acf0 // The material derefe
 }
 
 
-
+// Draws every geometry of the mesh at once, each with its own material.
 void TRndMeshDynamic::Render() // FUNCTION: SHH 0x1104ad70 // The material dereference helper gives the render loop a different frame.
 {
 	for (unsigned int i = 0; i < m_numGeometries; ++i)
@@ -291,7 +291,7 @@ void TRndMeshDynamic::Render() // FUNCTION: SHH 0x1104ad70 // The material deref
 }
 
 
-
+// Draws the geometry references, using the materials of the template mesh.
 void TRndMeshRef::Render() // FUNCTION: SHH 0x1104adf0
 {
 	for (unsigned int i = 0; i < m_pTemplate->m_numGeometries; ++i)
@@ -301,8 +301,8 @@ void TRndMeshRef::Render() // FUNCTION: SHH 0x1104adf0
 	}
 }
 
-
-
+// Finishes a mesh that was loaded as part of a memory image: turns the stored material indices into the
+// materials of the model, and completes its geometries and cloth.
 void TRndMeshStatic::MemoryImagePostLoad() // FUNCTION: SHH 0x1104ae90
 {
 	m_name = TIDString(m_pName);
@@ -354,8 +354,8 @@ void TRndMeshStatic::MemoryImagePostLoad() // FUNCTION: SHH 0x1104ae90
 
 
 
-
-
+// Marks a cloth mesh and everything above it as needing new vertices every frame, and connects the cloth to its
+// geometry. Its vertices are in world space, so it is not skinned. Does nothing for other meshes.
 void TRndMeshStatic::SetupFlagsAndPatchClothMeshes() // FUNCTION: SHH 0x1104b0a0
 {
 	if (m_pClothMesh)
@@ -388,9 +388,9 @@ void TRndMeshStatic::SetupFlagsAndPatchClothMeshes() // FUNCTION: SHH 0x1104b0a0
 
 
 
-
-
-
+// Reads one mesh from a model file: name, level of detail, lighting and shadow options, mirror visibility,
+// lightmap use, bounds, cloth and geometries. Each geometry gets its material from ppParentModelMaterials,
+// unless ignoreMaterials is set. Many options are missing in older file versions.
 void TRndMeshStatic::LoadFromArchive(TArchive& archive, TResource<TRndMaterial>* ppParentModelMaterials, bool ignoreMaterials) // FUNCTION: SHH 0x1104b1b0
 {
 	unsigned int meshTag;
@@ -754,9 +754,9 @@ void TRndMeshStatic::LoadFromArchive(TArchive& archive, TResource<TRndMaterial>*
 
 
 
-
-
-
+// Gives this instance its own copy of the template's material list, so that SetMaterial() no longer affects
+// other instances. An oddity: it never sets the flag that DisableMaterialCustomization() and
+// RestoreMaterialsFromTemplate() check in their asserts.
 void TRndMesh::EnableMaterialCustomization() // FUNCTION: SHH 0x1104c090
 { ASSERTMSG((m_flags & RND_MESH_FLAG_USES_CUSTOMIZED_MATERIAL)==0, TString("Material customization is already enabled"));
 	ASSERTMSG(m_pMaterials, TString("Cannot enable material customization on an unitialized object"));
@@ -772,7 +772,7 @@ void TRndMesh::EnableMaterialCustomization() // FUNCTION: SHH 0x1104c090
 
 
 
-
+// Deletes this instance's own material list and goes back to sharing the list of the template.
 void TRndMesh::DisableMaterialCustomization() // FUNCTION: SHH 0x1104c380
 { ASSERTMSG((m_flags & RND_MESH_FLAG_USES_CUSTOMIZED_MATERIAL)!=0, TString("Material customization is already disabled"));
 	ASSERTMSG(m_pMaterials, TString("Cannot disable material customization on an unitialized object"));
@@ -784,8 +784,8 @@ void TRndMesh::DisableMaterialCustomization() // FUNCTION: SHH 0x1104c380
 
 
 
-
-
+// Makes this mesh an instance of a template. Vertices, indices, name and materials are shared with the
+// template; the geometry objects are copied, and a cloth gets its own simulation.
 inline void TRndMesh::_CreateFromTemplate(const TRndMeshStatic* pTemplate) // FUNCTION: SHH 0x1104fad0
 {
 	m_flags = pTemplate->m_flags;
@@ -850,7 +850,7 @@ inline void TRndMesh::_CreateFromTemplate(const TRndMeshStatic* pTemplate) // FU
 
 
 
-
+// Does nothing on PC.
 void TRndMesh::CreatePlatformSpecificBlendShapeData() // FUNCTION: SHH 0x1104c5d0
 {
 
@@ -871,7 +871,7 @@ void TRndMesh::CreatePlatformSpecificBlendShapeData() // FUNCTION: SHH 0x1104c5d
 }
 
 
-
+// Does nothing on PC.
 void TRndMesh::DestroyPlatformSpecificBlendShapeData() // FUNCTION: SHH 0x1104c5e0
 {
 
@@ -882,8 +882,8 @@ void TRndMesh::DestroyPlatformSpecificBlendShapeData() // FUNCTION: SHH 0x1104c5
 
 }
 
-
-
+// Creates one geometry reference for each geometry of the template and connects them to its materials. The
+// references are not skinned and never get new vertices.
 void TRndMeshRef::CreateFromTemplate(const TRndMeshStatic* pTemplate) // FUNCTION: SHH 0x1104c5f0
 {
 	m_pTemplate = pTemplate;
@@ -911,7 +911,7 @@ void TRndMeshRef::CreateFromTemplate(const TRndMeshStatic* pTemplate) // FUNCTIO
 
 
 
-
+// Drops the visual hints of this mesh and of all its geometries when the map is unloaded.
 void TRndMeshRef::MapUnloadCleanup() // FUNCTION: SHH 0x1104c840
 {
 	unsigned short iGeom;
@@ -923,8 +923,8 @@ void TRndMeshRef::MapUnloadCleanup() // FUNCTION: SHH 0x1104c840
 }
 
 
-
-
+// Makes this mesh an instance of a template mesh inside the given model. The geometries move with the model,
+// and the fog setting is passed on to the model and the geometries.
 void TRndMeshStatic::CreateFromTemplate(const TRndMeshStatic* pTemplate, const TResource<TRndModel>& pParentModel) // FUNCTION: SHH 0x1104c8d0
 {
 	CopyFlags(pTemplate);
@@ -986,8 +986,8 @@ void TRndMeshStatic::CreateFromTemplate(const TRndMeshStatic* pTemplate, const T
 
 
 
-
-
+// Makes this mesh an instance of a template mesh that can move on its own: the geometries follow the mesh
+// instead of the model, and it is culled and assigned to sectors separately.
 void TRndMeshDynamic::CreateFromTemplate(const TRndMeshStatic* pTemplate, const TResource<TRndModel>& pParentModel) // FUNCTION: SHH 0x1104cdf0
 {
 	CopyFlags(pTemplate);
@@ -1043,7 +1043,7 @@ void TRndMeshDynamic::CreateFromTemplate(const TRndMeshStatic* pTemplate, const 
 
 
 
-
+// Undoes all SetMaterial() calls on an instance with its own material list, and keeps that list.
 void TRndMesh::RestoreMaterialsFromTemplate() // FUNCTION: SHH 0x1104d300
 { ASSERTMSG((m_flags & RND_MESH_FLAG_USES_CUSTOMIZED_MATERIAL)!=0, TString("Cannot restore materials. Call EnableMaterialCustomization first"));
 	ASSERTMSG(m_pTemplate, TString("m_pTemplate is NULL"));
@@ -1055,8 +1055,8 @@ void TRndMesh::RestoreMaterialsFromTemplate() // FUNCTION: SHH 0x1104d300
 
 
 
-
-
+// Adds a render override, such as a tint or an extra light, to the first geometry that uses the given material.
+// Without a material the hint applies to the whole mesh.
 void TRndMeshStatic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x1104d570
 {
 	const unsigned int threadIdx = 0;
@@ -1093,8 +1093,8 @@ void TRndMeshStatic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMat
 
 
 
-
-
+// Removes the hints of one type from the geometry that uses the given material, or from all geometries if no
+// material is given. The hints of the mesh itself are removed in both cases.
 void TRndMeshStatic::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x1104d670
 {
 	TResource<TRndMaterial>* ppMaterials = m_pMaterials;
@@ -1123,7 +1123,7 @@ void TRndMeshStatic::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>&
 
 
 
-
+// Chooses the reflection plane that the mesh and all its geometries take their mirror image from.
 void TRndMeshStatic::SetReflectionPlane(TRndReflectionPlane* plane) // FUNCTION: SHH 0x1104d7a0
 {
 	m_pReflectionPlane = plane;
@@ -1132,7 +1132,7 @@ void TRndMeshStatic::SetReflectionPlane(TRndReflectionPlane* plane) // FUNCTION:
 }
 
 
-
+// Does nothing on PC.
 void TRndMeshStatic::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104d810
 {
 
@@ -1170,7 +1170,7 @@ void TRndMeshStatic::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104d810
 }
 
 
-
+// Sets state flags on this mesh and on all its geometries.
 void TRndMeshStatic::AddStateFlag(unsigned int flag, const unsigned int threadIndex) // FUNCTION: SHH 0x1104d820
 {
 	m_stateFlags[threadIndex] += flag;
@@ -1182,7 +1182,7 @@ void TRndMeshStatic::AddStateFlag(unsigned int flag, const unsigned int threadIn
 }
 
 
-
+// Clears state flags on this mesh and on all its geometries.
 void TRndMeshStatic::RemoveStateFlag(unsigned int flag, const unsigned int threadIndex) // FUNCTION: SHH 0x1104d8a0
 {
 	m_stateFlags[threadIndex] -= flag;
@@ -1194,7 +1194,7 @@ void TRndMeshStatic::RemoveStateFlag(unsigned int flag, const unsigned int threa
 }
 
 
-
+// Clears one set of state flags and then sets another, on this mesh and on all its geometries.
 void TRndMeshStatic::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex) // FUNCTION: SHH 0x1104d920
 {
 	m_stateFlags[threadIndex] -= removeFlag;
@@ -1206,7 +1206,7 @@ void TRndMeshStatic::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int re
 
 }
 
-
+// Shows or hides the mesh for all cameras except reflection cameras.
 void TRndMeshStatic::SetVisibilityForNormalCameras(bool bIsVisible) // FUNCTION: SHH 0x1104d9c0
 {
 	if (bIsVisible)
@@ -1215,7 +1215,7 @@ void TRndMeshStatic::SetVisibilityForNormalCameras(bool bIsVisible) // FUNCTION:
 		m_flags |= MESH_HIDE_NORMAL_CAMERAS;
 }
 
-
+// Shows or hides the mesh in reflections.
 void TRndMeshStatic::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCTION: SHH 0x1104da00
 {
 	if (bIsVisible)
@@ -1224,8 +1224,8 @@ void TRndMeshStatic::SetVisibilityForReflectionCameras(bool bIsVisible) // FUNCT
 		m_flags |= MESH_HIDE_REFLECTION_CAMERAS;
 }
 
-
-
+// Adds the mesh to the render list with index groupBitVector. An oddity: it marks the mesh as listed first, so
+// AddRenderable() takes it for already added and skips it.
 bool TRndMeshDynamic::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // FUNCTION: SHH 0x1104da40
 {
 
@@ -1245,8 +1245,8 @@ bool TRndMeshDynamic::AddToRenderList(unsigned int groupBitVector, unsigned int 
 
 }
 
-
-
+// Adds a render override to the first geometry that uses the given material, or to the whole mesh if no
+// material is given.
 void TRndMeshDynamic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x1104dae0
 {
 	const unsigned int threadIdx = 0;
@@ -1283,8 +1283,8 @@ void TRndMeshDynamic::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMa
 
 
 
-
-
+// Removes the hints of one type from the geometry with the given material (or from all geometries), and always
+// from the mesh itself.
 void TRndMeshDynamic::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x1104dbe0
 {
 	TResource<TRndMaterial>* ppMaterials = m_pMaterials;
@@ -1316,7 +1316,7 @@ void TRndMeshDynamic::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>
 
 
 
-
+// Sets state flags on this mesh and on all its geometries.
 void TRndMeshDynamic::AddStateFlag(unsigned int flag, const unsigned int threadIndex) // FUNCTION: SHH 0x1104dd10
 {
 	m_stateFlags[threadIndex] += flag;
@@ -1328,7 +1328,7 @@ void TRndMeshDynamic::AddStateFlag(unsigned int flag, const unsigned int threadI
 }
 
 
-
+// Clears state flags on this mesh and on all its geometries.
 void TRndMeshDynamic::RemoveStateFlag(unsigned int flag, const unsigned int threadIndex) // FUNCTION: SHH 0x1104dd90
 {
 	m_stateFlags[threadIndex] -= flag;
@@ -1340,7 +1340,7 @@ void TRndMeshDynamic::RemoveStateFlag(unsigned int flag, const unsigned int thre
 }
 
 
-
+// Clears one set of state flags and then sets another, on this mesh and on all its geometries.
 void TRndMeshDynamic::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int removeFlag, const unsigned int threadIndex) // FUNCTION: SHH 0x1104de10
 {
 	m_stateFlags[threadIndex] -= removeFlag;
@@ -1353,7 +1353,7 @@ void TRndMeshDynamic::AddAndRemoveStateFlag(unsigned int addFlag, unsigned int r
 }
 
 
-
+// Chooses the reflection plane that the mesh and all its geometries take their mirror image from.
 void TRndMeshDynamic::SetReflectionPlane(TRndReflectionPlane* plane) // FUNCTION: SHH 0x1104deb0
 {
 	m_pReflectionPlane = plane;
@@ -1361,7 +1361,7 @@ void TRndMeshDynamic::SetReflectionPlane(TRndReflectionPlane* plane) // FUNCTION
 		m_pGeometries[i].SetReflectionPlane(plane);
 }
 
-
+// Does nothing on PC.
 void TRndMeshDynamic::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104df20
 {
 
@@ -1370,8 +1370,8 @@ void TRndMeshDynamic::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104df20
 
 
 
-
-
+// Adds the reference to the render list with index groupBitVector, for this frame only if addPerFrame is set,
+// otherwise until it is removed.
 bool TRndMeshRef::AddToRenderList(unsigned int groupBitVector, unsigned int addPerFrame) // FUNCTION: SHH 0x1104df30
 {
 
@@ -1386,8 +1386,8 @@ bool TRndMeshRef::AddToRenderList(unsigned int groupBitVector, unsigned int addP
 
 }
 
-
-
+// Adds a render override to the geometry reference whose template uses the given material, or to the whole
+// reference if no material is given. Other references to the same mesh are not affected.
 void TRndMeshRef::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMaterial, TRndVisualHint* pHint) // FUNCTION: SHH 0x1104df70
 {
 	const unsigned int threadIdx = 0;
@@ -1426,14 +1426,14 @@ void TRndMeshRef::AddVisualHintToMaterial(const TResource<TRndMaterial>& pMateri
 
 
 
-
+// Queues the reference for deletion by the device manager instead of deleting it at once.
 void TRndMeshRef::MarkForDeletion() // FUNCTION: SHH 0x1104e080
 {
 	TRndDeviceManager::AddDeadRenderable(this);
 }
 
-
-
+// Removes the hints of one type from the geometry reference with the given material (or from all of them), and
+// always from the mesh reference itself.
 void TRndMeshRef::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pMaterial, eRndVisualHintType hintType) // FUNCTION: SHH 0x1104e0a0
 {
 	const unsigned int threadIdx = 0;
@@ -1465,7 +1465,7 @@ void TRndMeshRef::RemoveVisualHintFromMaterial(const TResource<TRndMaterial>& pM
 
 
 
-
+// Does nothing on PC.
 void TRndMeshRef::SynchronizeForMultiThreading() // FUNCTION: SHH 0x1104e1d0
 {
 

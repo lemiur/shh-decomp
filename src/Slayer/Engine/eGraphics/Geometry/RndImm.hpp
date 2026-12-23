@@ -29,9 +29,9 @@ inline bool TRndImmGeometry::SetMaterial(TRndTexture* pTexture, const unsigned i
 
 
 
-
-
-
+// Opens a one-frame batch with the material chosen by SetMaterial() and returns the stream to write up to
+// maxVertices vertices to. Returns NULL if no batch, material or buffer space is available, and then End() must
+// not be called.
 inline TRndImmStreamAPI* TRndImm::Begin(const int renderPipeID, const unsigned int primType, const int maxVertices, const eRndCoordSystem coordSystem, const unsigned int vtxComponents) // FUNCTION: SHH 0x10199a40
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
@@ -76,8 +76,8 @@ inline TRndImmStreamAPI* TRndImm::Begin(const int renderPipeID, const unsigned i
 
 
 
-
-
+// Chooses the texture, render state bits, blending and alpha test for the next batch. Call it before Begin();
+// the choice stays in effect for later batches too.
 inline void TRndImm::SetMaterial(TRndTexture* pTexture, const unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold) // FUNCTION: SHH 0x107d5fa0
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
@@ -93,7 +93,7 @@ inline void TRndImm::SetMaterial(TRndTexture* pTexture, const unsigned int mater
 }
 
 
-
+// Same as the version with a plain texture pointer, for a texture resource. Call it before Begin().
 inline void TRndImm::SetMaterial(TResource<TRndTexture> pTexture, const unsigned int materialType, TRndFinalBlendType blendType, TRndAlphaTestType alphaTestType, float alphaTestThreshold) // FUNCTION: SHH 0x10199c60
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
@@ -108,8 +108,8 @@ inline void TRndImm::SetMaterial(TResource<TRndTexture> pTexture, const unsigned
 	tmpData.m_alphaTestThreshold = alphaTestThreshold;
 }
 
-
-
+// Chooses a complete material for the next batch, instead of a texture with render states. Call it before
+// Begin().
 inline void TRndImm::SetMaterial(TResource<TRndMaterial> pMaterial) // FUNCTION: SHH 0x102e2340
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
@@ -122,7 +122,7 @@ inline void TRndImm::SetMaterial(TResource<TRndMaterial> pMaterial) // FUNCTION:
 }
 
 
-
+// Closes the batch and queues it in the render list that was given to Begin().
 inline void TRndImm::End() // FUNCTION: SHH 0x10199d80
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
@@ -138,8 +138,8 @@ inline void TRndImm::End() // FUNCTION: SHH 0x10199d80
 }
 
 
-
-
+// Closes the batch and draws it immediately instead of queueing it. For code that already runs inside the
+// rendering of a frame.
 inline void TRndImm::EndAndRenderNow() // FUNCTION: SHH 0x1107cf10
 {
 	TRndImmHelperData& tmpData = s_helperData[0];
@@ -155,7 +155,7 @@ inline void TRndImm::EndAndRenderNow() // FUNCTION: SHH 0x1107cf10
 	tmpData.m_pIMMStream = NULL;
 }
 
-
+// A normal or similar vector packed into four bytes for a vertex.
 struct TRndImmPByte
 {
 	union
@@ -163,14 +163,14 @@ struct TRndImmPByte
 		unsigned char m_data[4];
 		unsigned int m_dataUlong;
 	};
-
+	// Packs a vector with components from -1 to 1 into bytes 0 to 255. The fourth byte is set to 255.
 	TRndImmPByte(const TVector& nrm) // FUNCTION: SHH 0x1110bad0
 	{
 		m_dataUlong = (static_cast<unsigned char>(nrm.z * 127.5 + 127.5) << 16) | 0xff000000
 			| (static_cast<unsigned char>(nrm.y * 127.5 + 127.5) << 8)
 			| static_cast<unsigned char>(nrm.x * 127.5 + 127.5);
 	}
-
+	// Packs x, y and z from -1..1 and w from 0..1 into bytes 0 to 255.
 	TRndImmPByte(const TVector4& nrm) // FUNCTION: SHH 0x101b1280
 	{
 		m_dataUlong = (static_cast<unsigned char>(nrm.w * 255.0) << 24)
@@ -188,7 +188,7 @@ struct TRndImmPByte
 
 
 
-
+// Sets the transform of the open batch; 0 removes it. Has no effect on batches in screen coordinates.
 inline void TRndImm::SetWorldMtx(const TMatrix4* pMatrix) // FUNCTION: SHH 0x10288720
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
@@ -198,7 +198,7 @@ inline void TRndImm::SetWorldMtx(const TMatrix4* pMatrix) // FUNCTION: SHH 0x102
 }
 
 
-
+// Turns wireframe drawing on or off for the open batch, for debugging.
 inline void TRndImm::SetDebugVisualHintWireFrame(bool w)
 {
 	TRndImmHelperData& tmpData = s_helperData[0]; // the PC build has one buffer set
@@ -238,7 +238,7 @@ inline void TRndImm::SetTextureOverride(TResource<TRndTexture>& pTexture)
 }
 
 
-
+// Sets the number of vertices of the stream. Allowed only once, before its buffer is created.
 inline void TRndImmStream::SetElementCount(const unsigned short num)
 {
 	ASSERTMSG(m_numVertsAllocated==0, "This stream has already been created!!!");
@@ -274,8 +274,8 @@ inline void TRndImmStream::SetElementCount(const unsigned short num)
 
 
 
-
-
+// Finishes the current vertex and moves on to the next one, writing its index if the batch is indexed. After
+// BreakStrip() it first repeats an index, so that the strips are joined by invisible triangles.
 inline void TRndImmStreamAPI::Next() // FUNCTION: SHH 0x10199e50
 {
 
@@ -302,7 +302,7 @@ inline void TRndImmStreamAPI::Next() // FUNCTION: SHH 0x10199e50
 
 }
 
-
+// Starts a new triangle strip in the same batch; the next two Next() calls write the joining indices.
 inline void TRndImmStreamAPI::BreakStrip()
 {
 
@@ -312,7 +312,7 @@ inline void TRndImmStreamAPI::BreakStrip()
 
 }
 
-
+// Finishes the last vertex of a strip and starts a new strip in the same batch.
 inline void TRndImmStreamAPI::NextAndBreakStrip()
 {
 
@@ -325,7 +325,7 @@ inline void TRndImmStreamAPI::NextAndBreakStrip()
 
 
 
-
+// Sets the position of the current vertex.
 inline void TRndImmStreamAPI::SetPosition(float x, float y, float z) // FUNCTION: SHH 0x10199fe0
 {
 	const TRndImmVtxElementData& element = m_format.m_element[RND_VTXATTRIBUTEUSAGE_POSITION][0];
@@ -342,13 +342,13 @@ inline void TRndImmStreamAPI::SetPosition(float x, float y, float z) // FUNCTION
 
 }
 
-
+// Sets the position of the current vertex.
 inline void TRndImmStreamAPI::SetPosition(const TVector& pos)
 {
 	SetPosition(pos.x, pos.y, pos.z);
 }
 
-
+// Sets the first pair of texture coordinates of the current vertex.
 inline void TRndImmStreamAPI::SetUV(float u, float v) // FUNCTION: SHH 0x1019a0d0
 {
 	const TRndImmVtxElementData& element = m_format.m_element[RND_VTXATTRIBUTEUSAGE_TEXCOORD][0];
@@ -364,7 +364,7 @@ inline void TRndImmStreamAPI::SetUV(float u, float v) // FUNCTION: SHH 0x1019a0d
 
 }
 
-
+// Sets the first pair of texture coordinates of the current vertex.
 inline void TRndImmStreamAPI::SetUV(const TVector2& uv)
 {
 	SetUV(uv.x, uv.y);
@@ -392,7 +392,7 @@ inline void TRndImmStreamAPI::SetUV(const TVector2& uv)
 
 
 
-
+// Copies a complete vertex, already in the layout of this stream, into the current vertex.
 inline void TRndImmStreamAPI::SetData(void* pData)
 {
 	ASSERT(m_pBuffer);
@@ -401,8 +401,8 @@ inline void TRndImmStreamAPI::SetData(void* pData)
 
 
 
-
-
+// Writes any attribute that consists of two floats, such as texture coordinates. ordinal selects one if the
+// vertex has several of the same kind.
 inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TVector2& attribute, unsigned int ordinal) // FUNCTION: SHH 0x101b1340
 {
 	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
@@ -419,7 +419,7 @@ inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TV
 }
 
 typedef float Float; // the engine's basic type names (Float, Float32, Uint32, ...) are not reconstructed yet
-
+// Writes any attribute of three floats. ordinal selects one if the vertex has several of the same kind.
 inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TVector& attribute, unsigned int ordinal) // FUNCTION: SHH 0x101b1460
 {
 	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
@@ -456,7 +456,7 @@ inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TV
 
 
 
-
+// Writes any attribute that is stored in four bytes, such as a packed normal.
 inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TRndImmPByte& attribute, unsigned int ordinal) // FUNCTION: SHH 0x101b1590
 {
 	const TRndImmVtxElementData& element = m_format.m_element[usage][ordinal];
@@ -472,7 +472,7 @@ inline void TRndImmStreamAPI::SetAttribute(TRndVtxAttributeUsage usage, const TR
 }
 
 
-
+// Writes a particle that is drawn as a point: position, color, and its size in the first texture coordinate.
 inline void TRndImmStreamAPI::SetPointSprite(const TVectorP& pos, const TColor& color, float size)
 {
 	ASSERT(m_pBuffer);

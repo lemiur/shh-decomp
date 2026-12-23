@@ -131,7 +131,7 @@ INSTANCE_IMPLEMENT(IFXGroup, IGroupEntity) // FUNCTION: SHH 0x107b4780 // FUNCTI
 
 
 
-
+// Starts hidden and attached to nothing. The effect only shows once it becomes active.
 IFXGroup::IFXGroup() // FUNCTION: SHH 0x107b4800
 	: m_nBoneIndex(-1),
 	  m_pMesh(0),
@@ -145,23 +145,23 @@ IFXGroup::IFXGroup() // FUNCTION: SHH 0x107b4800
 	Ghost();
 	Reset();
 }
-
+// Nothing to release beyond the members.
 IFXGroup::~IFXGroup() // FUNCTION: SHH 0x107b4900
 {
 }
-
+// Puts the effect back to its start and clears its offset from the object it follows.
 void IFXGroup::Reset() // FUNCTION: SHH 0x107b4980
 {
 	m_GroupInstance.Reset();
 	m_tmRotation.Identity();
 	m_vOffsetPos.Set(0.0f, 0.0f, 0.0f);
 }
-
+// Precaches the particle group and the templates it uses.
 void IFXGroup::PreCache() // FUNCTION: SHH 0x107b49f0
 {
 	m_GroupInstance.PreCache();
 }
-
+// Loads the particle group and creates its effects. In the game, a group for the UI is put at a fixed position.
 bool IFXGroup::Init() // FUNCTION: SHH 0x107b4a10 // The group lock, sleep flag and UI transform await byte verification.
 {
 	if (!IObject::Init())
@@ -188,17 +188,17 @@ bool IFXGroup::Init() // FUNCTION: SHH 0x107b4a10 // The group lock, sleep flag 
 		return false;
 	}
 }
-
+// Removes all living particles at once.
 void IFXGroup::KillParticles() // FUNCTION: SHH 0x107b4b80
 {
 	m_GroupInstance.KillParticles();
 }
-
+// Runs the effect nCount ticks ahead, so that it looks as if it had already been playing for a while.
 void IFXGroup::PreTick(float fElapsed, int nCount) // FUNCTION: SHH 0x107b4ba0
 {
 	m_GroupInstance.PreTick(fElapsed, nCount, Mtx_GetWorld(), m_tmLastPosition.rl - Mtx_GetWorld().rl, m_vMovementNorm, IsPositionDirty());
 }
-
+// Hides the effect and frees its instances, noting which ones to bring back.
 void IFXGroup::Ghost() // FUNCTION: SHH 0x107b4c20
 {
 	if (!Ghosted())
@@ -207,7 +207,7 @@ void IFXGroup::Ghost() // FUNCTION: SHH 0x107b4c20
 		Instance_Release();
 	}
 }
-
+// Shows the effect again and brings back the instances that were freed when it was hidden.
 void IFXGroup::UnGhost() // FUNCTION: SHH 0x107b4c60
 {
 	if (Ghosted())
@@ -216,34 +216,34 @@ void IFXGroup::UnGhost() // FUNCTION: SHH 0x107b4c60
 		Instance_Restore();
 	}
 }
-
+// Frees the effect's instances while the group sleeps.
 void IFXGroup::Event_Sleep() // FUNCTION: SHH 0x107b4ca0
 {
 	Instance_Release();
 }
-
+// Brings back the effect's instances when the group wakes up.
 void IFXGroup::Event_Wake() // FUNCTION: SHH 0x107b4cc0
 {
 	Instance_Restore();
 }
-
+// Frees the effect's instances, noting which ones were in use.
 void IFXGroup::Instance_Release() // FUNCTION: SHH 0x107b4ce0
 {
 	m_GroupInstance.Instance_Release();
 }
-
+// Brings back the freed instances and starts again from the current position, without counting a jump.
 void IFXGroup::Instance_Restore() // FUNCTION: SHH 0x107b4d00
 {
 	m_GroupInstance.Instance_Restore();
 	UpdateGroupPosition();
 	UpdateLastPosition();
 }
-
+// Allows the group to sleep, or keeps it awake.
 void IFXGroup::SetSleeper(bool bCanSleep) // FUNCTION: SHH 0x107b4d40
 {
 	m_sleepData.neverSleep = !bCanSleep;
 }
-
+// Prints each particle's pool index next to it on the screen, for debugging.
 void IFXGroup::RenderIndices(TFXParticleBasic* pList) // FUNCTION: SHH 0x107b4d70
 {
 	TFXParticleBasic* pParticle = pList;
@@ -259,12 +259,12 @@ void IFXGroup::RenderIndices(TFXParticleBasic* pList) // FUNCTION: SHH 0x107b4d7
 		pParticle = pParticle->Next();
 	}
 }
-
+// Sets the list of matrices that the particle system gets before drawing. The list is not copied.
 void IFXGroup::SetMatrixSeries(TMatrix4* pMatrixList, int numMatrices) // FUNCTION: SHH 0x107b4f10
 {
 	m_GroupInstance.SetMatrixSeries(pMatrixList, numMatrices);
 }
-
+// Prepares the effect for drawing, with its bounding sphere and particle axes if those debug options are on.
 void IFXGroup::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x107b4f40
 {
 	bool bDrawBoundSphere = IStandard->base.pIF->pDynamicParams->conRenderOptions.particleBoundSphere;
@@ -273,12 +273,12 @@ void IFXGroup::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x107b4f
 	const TMatrix4& tmCamera = TGO::GetCamera()->Mtx_GetWorld();
 	m_GroupInstance.RenderSetup(bDrawBoundSphere, tmCamera, Mtx_GetWorld(), bRenderParticleAxis, fParticleAxisSize);
 }
-
+// Passes the effect's matrix list, if it has one, to the particle system. Always returns true.
 bool IFXGroup::SetupMatrixSeries() // FUNCTION: SHH 0x107b4fd0
 {
 	return m_GroupInstance.SetupMatrixSeries();
 }
-
+// Moves the effect, except for UI effects in the game, which always stay at their fixed position.
 void IFXGroup::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x107b4ff0
 {
 	if (m_GroupInstance.GetGroupTemplate().IsPtrValid())
@@ -293,7 +293,7 @@ void IFXGroup::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // F
 		IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
 	}
 }
-
+// Adds the particle group's name to the debug text.
 bool IFXGroup::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, TVector& worldOrigin) // FUNCTION: SHH 0x107b50b0
 {
 	IObject::GetDebugWatchInfo(dList, mode, worldOrigin);
@@ -304,7 +304,7 @@ bool IFXGroup::GetDebugWatchInfo(TArray<TWatchText>& dList, unsigned int mode, T
 	dList.Add(text);
 	return true;
 }
-
+// Fits the effect's bounding sphere around the mesh or the attachment point that it follows.
 void IFXGroup::Render_UpdateAttachmentBoundSphere() // FUNCTION: SHH 0x107b5180
 {
 	IObject* pAttachedTo = TGO::GetObject(m_nObjectID, false);
@@ -344,7 +344,7 @@ void IFXGroup::Render_UpdateAttachmentBoundSphere() // FUNCTION: SHH 0x107b5180
 		break;
 	}
 }
-
+// Draws a small red sphere at the effect's position if its sphere display is on.
 void IFXGroup::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x107b5410
 {
 	if (m_GroupInstance.IsSphereEnabled())
@@ -352,7 +352,7 @@ void IFXGroup::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0
 		TRnd3DPrim::Sphere(Mtx_GetWorld(), 5.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), 5, 5, true, false, -1);
 	}
 }
-
+// Loads the particle group for the editor.
 void IFXGroup::SlayEd_Init() // FUNCTION: SHH 0x107b5490 // The editor resource lookup awaits byte verification.
 {
 	TParticleSynthInterface* pParticleSynth = TParticleSynthInterface::GetInterface();
@@ -361,7 +361,7 @@ void IFXGroup::SlayEd_Init() // FUNCTION: SHH 0x107b5490 // The editor resource 
 		SetGroupTemplate(pParticleSynth->Group_Lock(*m_GroupInstance.GetGroupName()));
 	}
 }
-
+// Plays the effect in the editor, and hides it once nothing in it is active. Always returns 2.
 int IFXGroup::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x107b5520
 {
 	IInstance::SlayEd_Tick(fElapsed);
@@ -374,7 +374,7 @@ int IFXGroup::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x107b5520
 		Ghost();
 	return 2;
 }
-
+// Shows the effect's icon and bounding sphere in the editor, with a preview of its particles and meshes.
 void IFXGroup::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x107b5630
 {
 	dList.Add(new TInstRenderDataSprite("Particle", 32.0f));
@@ -416,18 +416,18 @@ void IFXGroup::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION
 	}
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
-
+// Starts the effect when a designer triggers it in the editor.
 void IFXGroup::SlayEd_Trigger() // FUNCTION: SHH 0x107b5ce0
 {
 	m_GroupInstance.SendEvent(TFXEvent(PEM_TRIGGER));
 }
-
+// Exposes the particle group file to play.
 void IFXGroup::Prop_Serialize() // FUNCTION: SHH 0x107b5d10
 {
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddRes("Group Filename", "ParticleSynth", "ParticleSynth", ".pgp", m_GroupInstance.GetGroupNameRef(), 2)->nSlayEdPropType = 3;
 }
-
+// Follows its object, advances the effect and hides the group once nothing in it is active any more.
 void IFXGroup::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107b5d70
 { TScopeTimer st_IFXGroup_Tick(__FILE__, __LINE__, "IFXGroup_Tick");
 	IObject::Tick(params);
@@ -441,7 +441,7 @@ void IFXGroup::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107b5d70
 		Ghost();
 	Tick_PostProcess();
 }
-
+// Spawns a new effect from a particle group file. Returns null if there is no name or the spawn fails.
 IFXGroup* IFXGroup::Alloc(const char* pszFilename, const TIDString& pID) // FUNCTION: SHH 0x107b5f80
 {
 	if (!StrLen(pszFilename))
@@ -454,21 +454,21 @@ IFXGroup* IFXGroup::Alloc(const char* pszFilename, const TIDString& pID) // FUNC
 		pNewGroup = 0;
 	return pNewGroup;
 }
-
+// Releases the group's templates in the resource system.
 void IFXGroup::UnLock() // FUNCTION: SHH 0x107b60b0
 {
 	m_GroupInstance.UnLock();
 }
-
+// Loads a particle group and its templates ahead of use. Returns false if the group is missing.
 bool IFXGroup::PreCache(const char* pszFilename, const TIDString& pszKey) // FUNCTION: SHH 0x107b60d0
 {
 	return TFXGroupInstance::PreCache(pszFilename, pszKey);
 }
-
+// Does nothing.
 void IFXGroup::Validate() // FUNCTION: SHH 0x107b60f0
 {
 }
-
+// Sends an event to the effect. Shows the group if anything is active or on a creation event, else hides it.
 void IFXGroup::SendEvent(const TFXEvent& aEvent) // FUNCTION: SHH 0x107b6100
 {
 	bool bCreate = (aEvent.m_msg == PEM_CREATION);
@@ -489,17 +489,17 @@ void IFXGroup::SendEvent(const TFXEvent& aEvent) // FUNCTION: SHH 0x107b6100
 		}
 	}
 }
-
+// Returns true once every part of the effect has finished, or if no group is loaded.
 bool IFXGroup::IsFinished() // FUNCTION: SHH 0x107b61a0
 {
 	return m_GroupInstance.IsFinished();
 }
-
+// Returns true while any part of the effect is active. Also frees most parts that have become inactive.
 bool IFXGroup::IsActive() // FUNCTION: SHH 0x107b61c0
 {
 	return m_GroupInstance.IsActive(true);
 }
-
+// Moves the effect to a point. The first placement does not count as movement.
 void IFXGroup::UpdatePosition(const TVector& pos) // FUNCTION: SHH 0x107b61e0
 {
 	TMatrix4 mat(Mtx_GetWorld());
@@ -515,7 +515,7 @@ void IFXGroup::UpdatePosition(const TVector& pos) // FUNCTION: SHH 0x107b61e0
 		m_bPlaced = true;
 	}
 }
-
+// Sets the effect's position and rotation. The first placement does not count as movement.
 void IFXGroup::UpdatePosition(const TMatrix4& mat) // FUNCTION: SHH 0x107b6280
 {
 	Mtx_SetWorld(mat, true);
@@ -527,7 +527,7 @@ void IFXGroup::UpdatePosition(const TMatrix4& mat) // FUNCTION: SHH 0x107b6280
 		m_bPlaced = true;
 	}
 }
-
+// Places the effect at the object it follows. Only for the mesh origin type does it add the offset.
 void IFXGroup::UpdateGroupPosition_Mesh(IObject* pAttachedTo, bool bIsEPTMeshOrigin) // FUNCTION: SHH 0x107b62e0
 {
 	TMatrix4 tmObject(true);
@@ -560,7 +560,7 @@ void IFXGroup::UpdateGroupPosition_Mesh(IObject* pAttachedTo, bool bIsEPTMeshOri
 
 	Mtx_SetWorld(tmObject, true);
 }
-
+// Places the effect at a bone, turned with the bone or only with the whole object, and adds the offset.
 void IFXGroup::UpdateGroupPosition_Bone(IObject* pAttachedTo) // FUNCTION: SHH 0x107b64c0
 {
 	TGMMesh* mesh = pAttachedTo->Mesh();
@@ -593,7 +593,7 @@ void IFXGroup::UpdateGroupPosition_Bone(IObject* pAttachedTo) // FUNCTION: SHH 0
 		Mtx_SetWorld(tmObject, true);
 	}
 }
-
+// Places the effect at its attachment point, or at the object itself if the point is no longer valid.
 void IFXGroup::UpdateGroupPosition_Attachment(IObject* pAttachedTo) // FUNCTION: SHH 0x107b6780
 {
 	if (pAttachedTo)
@@ -614,7 +614,7 @@ void IFXGroup::UpdateGroupPosition_Attachment(IObject* pAttachedTo) // FUNCTION:
 		Mtx_SetWorld(tmAttachment, true);
 	}
 }
-
+// Finishes the effect once no chunks are left to emit from.
 void IFXGroup::UpdateGroupPosition_Chunks() // FUNCTION: SHH 0x107b6900
 {
 	if (m_dEmissionArray.IsEmpty())
@@ -622,7 +622,7 @@ void IFXGroup::UpdateGroupPosition_Chunks() // FUNCTION: SHH 0x107b6900
 		SendEvent(TFXEvent(PEM_FINISH));
 	}
 }
-
+// Moves the effect along with the object, bone, attachment point or chunks it is attached to.
 void IFXGroup::UpdateGroupPosition() // FUNCTION: SHH 0x107b6950 // Attachment dispatch awaits verification with the cached mesh reset on a valid parent.
 {
 	IObject* pAttachedTo = TGO::GetObject(m_nObjectID, false);
@@ -694,52 +694,52 @@ void IFXGroup::UpdateGroupPosition() // FUNCTION: SHH 0x107b6950 // Attachment d
 
 
 
-
+// Moves the effect to a point in the world. Same as UpdatePosition.
 void IFXGroup::SetAbsPosition(const TVector& pos) // FUNCTION: SHH 0x107b6a10
 {
 	UpdatePosition(pos);
 }
-
+// Sets the effect's transform in the world. Same as UpdatePosition.
 void IFXGroup::SetAbsPosition(const TMatrix4& pos) // FUNCTION: SHH 0x107b6a30
 {
 	UpdatePosition(pos);
 }
-
+// Switches the effect to another particle group. Returns false if that fails.
 bool IFXGroup::SetGroupTemplate(TResource<TFXGroupTemplate>& pGroup) // FUNCTION: SHH 0x107b6a50
 {
 	return m_GroupInstance.SetGroupTemplate(pGroup);
 }
-
+// Frees one part of the effect. Returns false if there is no part with that index.
 bool IFXGroup::RemoveInstance(int nIdx) // FUNCTION: SHH 0x107b6a70
 {
 	return m_GroupInstance.RemoveInstance(nIdx);
 }
-
+// Reads the offset of each part of the effect from its template again.
 void IFXGroup::UpdateOffsets() // FUNCTION: SHH 0x107b6a90
 {
 	m_GroupInstance.UpdateOffsets();
 }
-
+// Returns one part of the effect by its index, or null if the index is out of range.
 TFXInstance* IFXGroup::GetInstance(int nIdx) // FUNCTION: SHH 0x107b6ab0
 {
 	return m_GroupInstance.GetInstance(nIdx);
 }
-
+// Sets one of the inputs through which game code can vary the effect. Each of them starts at 1.
 void IFXGroup::SetProgrammableModulator(int nModIndex, float fValue) // FUNCTION: SHH 0x107b6ad0
 {
 	m_GroupInstance.SetProgrammableModulator(nModIndex, fValue);
 }
-
+// Sets the scale of one template of the group, and of the part made from it.
 void IFXGroup::SetTemplateScale(TFXEventMapper* pEventMapper, float fValue) // FUNCTION: SHH 0x107b6b00
 {
 	m_GroupInstance.SetTemplateScale(pEventMapper, fValue);
 }
-
+// Scales the whole effect.
 void IFXGroup::Scale(float fScale) // FUNCTION: SHH 0x107b6b30
 {
 	m_GroupInstance.Scale(fScale);
 }
-
+// Makes all particle parts emit from a mesh. The mesh passed in is not used.
 void IFXGroup::Attach_MeshToInstances(TGMMesh* pMeshInstance) // FUNCTION: SHH 0x107b6b60
 {
 	for (int i = 0, iMax = m_GroupInstance.GetInstanceCount(); i < iMax; ++i)
@@ -751,7 +751,7 @@ void IFXGroup::Attach_MeshToInstances(TGMMesh* pMeshInstance) // FUNCTION: SHH 0
 		}
 	}
 }
-
+// Makes the particles emit from an object's mesh. Not possible if the group has its own emitter meshes.
 void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pMesh, bool bSetAttachmentType) // FUNCTION: SHH 0x107b6be0
 {
 	if (m_nObjectID == GetID())
@@ -788,8 +788,8 @@ void IFXGroup::Attach_Mesh(int nObjectID, const TIDString& meshName, TGMMesh* pM
 
 
 
-
-
+// Makes the effect follow a bone of an object. With bBoneOrientation it also turns with the bone, otherwise it
+// turns with the object. The bone index must be valid.
 void IFXGroup::Attach_Bone(int nObjectID, short nBoneIndex, bool bBoneOrientation) // FUNCTION: SHH 0x107b6d70 // The bone-index assertion and attachment assignments await byte verification.
 {
 	ASSERTMSG(nBoneIndex!=-1, TString("IFXGroup::AttachBone: bad bone index %d", nBoneIndex));
@@ -800,7 +800,7 @@ void IFXGroup::Attach_Bone(int nObjectID, short nBoneIndex, bool bBoneOrientatio
 }
 
 static IObject* g_pLastAttached;
-
+// Returns the attachment point the effect follows, or null if its object is gone or has a different mesh.
 TGMAttachment* IFXGroup::Attachment() const // FUNCTION: SHH 0x107b6e80
 {
 	if (!m_attachmentObjectId)
@@ -822,7 +822,7 @@ TGMAttachment* IFXGroup::Attachment() const // FUNCTION: SHH 0x107b6e80
 	g_pLastAttached = pObject;
 	return m_pInternalAttachmentPtr;
 }
-
+// Makes the effect follow a named attachment point of an object. If there is none, the attachment type is kept.
 void IFXGroup::Attach_Attachment(int nObjectID, const TIDString& strAttachmentName) // FUNCTION: SHH 0x107b6f10
 {
 	m_nObjectID = nObjectID;
@@ -840,7 +840,7 @@ void IFXGroup::Attach_Attachment(int nObjectID, const TIDString& strAttachmentNa
 		}
 	}
 }
-
+// Makes the particles emit from an object's chunks. Returns false if the group has its own emitter meshes.
 bool IFXGroup::Attach_Chunks(int nObjectID, const TArray<int>& dChunkArray) // FUNCTION: SHH 0x107b70a0
 {
 	if (m_nObjectID == GetID())
@@ -871,7 +871,7 @@ bool IFXGroup::Attach_Chunks(int nObjectID, const TArray<int>& dChunkArray) // F
 
 	return true;
 }
-
+// Meant to bind a strip effect to an object, but only looks up the binding. Always returns false.
 bool IFXGroup::Attach_StripBindings(int nObjectID, const char* pszStripName, const char* pszBindingName, const TGObjectBind& aBinding) // FUNCTION: SHH 0x107b7290
 {
 	bool bReturn = false;
@@ -901,7 +901,7 @@ bool IFXGroup::Attach_StripBindings(int nObjectID, const char* pszStripName, con
 	}
 	return bReturn;
 }
-
+// Sets the offset and rotation that the effect keeps from the object, bone or point it follows.
 void IFXGroup::SetOffset(const TVector& vOffPos, const TVector& vOffRot) // FUNCTION: SHH 0x107b7450
 {
 	TMatrix4 tmRotation;

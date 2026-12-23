@@ -94,7 +94,7 @@ public:
 	void PreDeleteVtxStreamCleanup();
 	static void* operator new(unsigned int s, void* addr) { return addr; }
 };
-
+// A lightweight stand-in that draws another geometry at its own position, without copying any vertex data.
 struct TRndGeometryRef : public TRndRenderable
 {
 	TRndGeometry* m_pTemplate; void SetTemplate(TRndGeometry* pTemplate) { m_pTemplate = pTemplate; }
@@ -103,17 +103,17 @@ struct TRndGeometryRef : public TRndRenderable
 	virtual void PrepareRender();
 	virtual void Render();
 };
-
+// Starts without small bounding boxes.
 inline TRndGeometryBoundData::TRndGeometryBoundData() // FUNCTION: SHH 0x11044950
 	: m_numMiniBBoxes(0), m_pMiniBBoxes(0)
 {
 }
-
+// Returns the blend shapes of this geometry; the list is empty if it has none.
 inline const TRndBlendShapeMapper* TRndGeometry::GetBlendShapeMapper() const // FUNCTION: SHH 0x11044a60
 {
 	return &m_blendShapeData;
 }
-
+// Starts without blend shapes and with all vertex offsets at zero.
 inline TRndBlendShapeMapper::TRndBlendShapeMapper()
 	: m_numBlendShapes(0), m_pBlendShapes(0), m_positionOffset(0),
 	  m_normalAndAOOffset(0), m_binormalOffset(0), m_tangentOffset(0)

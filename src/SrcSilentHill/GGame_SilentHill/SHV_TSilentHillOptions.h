@@ -2,7 +2,7 @@
 #define SHV_TSILENTHILLOPTIONS_H
 
 #include "StdString.h"
-
+// Silent Hill settings that can be changed from the console, mostly debug drawing and aiming speeds.
 struct TSilentHillOptions
 {
 	bool m_RenderAHO;
@@ -46,7 +46,7 @@ struct TSilentHillOptions
 
 	TSilentHillOptions();
 };
-
+// Turns off all debug drawing and tips, sets the default aiming speeds, and selects no save or checkpoint.
 inline TSilentHillOptions::TSilentHillOptions() // FUNCTION: SHH 0x10dee1a0
 {
 	m_RenderAHO = false;
