@@ -44,7 +44,6 @@ struct TWeaponComponentController
 #include "../WpnComAmmoPool.h"
 #include "../TGCoreInterface.h"
 
-
 TWeaponComponentBase* TWeaponComponentController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10438270
 {
 	if (StrICmp(name, "WeaponComponentBase") == 0) { TWeaponComponentBase* p = new TWeaponComponentBase(); p->XML_Serialize(f); return p; }
@@ -63,8 +62,6 @@ TWeaponComponentBase* TWeaponComponentController::operator()(TXMLPropertyFormatt
 	if (StrICmp(name, "GlowSubMesh") == 0) { TWeaponComponentHighlight* p = new TWeaponComponentHighlight(); p->XML_Serialize(f); return p; }
 	return TGCoreInterface::GetGCoreInterface()->ConstructCustomWeaponComponents(f, name);
 }
-
-
 
 TWeaponComponentBase* TWeaponComponentPrecacheController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10438a50
 {
@@ -85,6 +82,11 @@ TWeaponComponentBase* TWeaponComponentPrecacheController::operator()(TXMLPropert
 	return TGCoreInterface::GetGCoreInterface()->PrecacheCustomWeaponComponents(f, name);
 }
 
+
+
+
+
+
 void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10439610
 {
 	f.XML_Attr("Name", m_animationName);
@@ -98,39 +100,6 @@ void TWeaponAnimationData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-static const char* g_dInitPhysDesc[4] = { "Dynamic", "Fixed", "Keyframed", 0 };
 // TWeaponComponentBase (home iweapon.h): the component base's own members, in IWeapon.obj.
 TWeaponComponentBase::TWeaponComponentBase() // FUNCTION: SHH 0x10439640
 	: m_type(0)
@@ -156,6 +125,12 @@ bool TWeaponComponentBase::EndAction(const int actionToFinished) // FUNCTION: SH
 void TWeaponComponentBase::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x104396c0
 {
 }
+
+
+
+
+
+static const char* g_dInitPhysDesc[4] = { "Dynamic", "Fixed", "Keyframed", 0 };
 
 bool TWeaponComponentBase::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x104396d0
 {
@@ -198,6 +173,31 @@ void TWeaponComponentBase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 {
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 inline const char* TWeaponComponentBase::XML_GetInstName() const // FUNCTION: SHH 0x10440c00
 {
 	return "WeaponComponentBase";
@@ -211,8 +211,6 @@ inline bool TWeaponComponentBase::Question(eWeaponQuestions questionAsked, void*
 {
 	return false;
 }
-
-// FUNCTION: SHH 0x10440d70 ??_GTWeaponComponentBase@@UAEPAXI@Z
 
 IWeapon::IWeapon() // FUNCTION: SHH 0x104397f0 // The initializer list and inline smoother reset need byte comparison.
 	: m_defaultFireGroup(0)
@@ -246,7 +244,6 @@ IWeapon::IWeapon() // FUNCTION: SHH 0x104397f0 // The initializer list and inlin
 	m_ammoLastFrame = 0;
 	m_physicsProps.m_options = 0;
 }
-
 
 IWeapon::~IWeapon() // FUNCTION: SHH 0x10439b10
 {
@@ -346,6 +343,9 @@ IWeapon& IWeapon::operator=(IWeapon& srcWeapon) // FUNCTION: SHH 0x10439da0
 	}
 	return *this;
 }
+
+
+
 bool IWeapon::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1043a3a0 // Awaiting byte comparison for the component dispatch.
 {
 	bool bSucceeded = true;
@@ -461,6 +461,11 @@ void IWeapon::BeHeld(ICharacter* pCharacter, bool bShow) // FUNCTION: SHH 0x1043
 		m_pMesh->Update_Base(Mtx_GetWorld(), 0.0f, Render_GetScale(), TVector::ZERO);
 	ReplicateObjectExclusions(pCharacter);
 }
+
+
+
+
+
 
 
 
@@ -593,25 +598,6 @@ void IWeapon::ChangeState(eWeaponStates newState) // FUNCTION: SHH 0x1043adb0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 bool IWeapon::DoesBallisticHitTarget(int targetID) // FUNCTION: SHH 0x1043ae90
 {
 	TVector dir = Mtx_GetWorld().rz;
@@ -665,6 +651,25 @@ bool IWeapon::DoesBallisticHitTarget(int targetID) // FUNCTION: SHH 0x1043ae90
 	}
 	return false;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -895,7 +900,6 @@ int IWeapon::HasActionAvailable(const int actionToFulfill, void* actionData) // 
 	return numAvailable;
 }
 
-
 bool IWeapon::Init() // FUNCTION: SHH 0x1043bdf0
 {
 	Mem_PushCategory("Weapons", MEMORYGROUP_PROGRAMMING);
@@ -999,6 +1003,41 @@ bool IWeapon::Init() // FUNCTION: SHH 0x1043bdf0
 	return componentsInitSuccessful;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void IWeapon::InitInLevel() // FUNCTION: SHH 0x1043c9e0
 {
 	if (!m_breakSoundFile.IsEmpty())
@@ -1038,77 +1077,6 @@ void IWeapon::InitInLevel() // FUNCTION: SHH 0x1043c9e0
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void IWeapon::Pack() // FUNCTION: SHH 0x1043cbc0
 {
 	EndAction(WEAPON_ACTION_EQUIP);
@@ -1119,6 +1087,8 @@ void IWeapon::Parent_Bump(const TEventParams_Bump& params, TEventOutput_Bump& ou
 {
 	IObject::Event_Bump(params, output);
 }
+
+
 void IWeapon::PlayAnimation(char* animName, bool loop, float speed, short skipTicks, float fTweenTime) // FUNCTION: SHH 0x1043cc10
 {
 	if (!m_pMesh)
@@ -1147,11 +1117,41 @@ void IWeapon::PlayAnimation(char* animName, bool loop, float speed, short skipTi
 		}
 	}
 }
+
+
+
+
+
+
+
+
 void IWeapon::PreCache() // FUNCTION: SHH 0x1043cf90
 {
 	IMesh::PreCache();
 	TWeaponManager::GetInstance()->PreCache(*m_fileName);
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 inline void TWeaponXMLPreCacher::TAnimation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1044b850
 {
 	f.XML_Attr("Name", m_strAnimName);
@@ -1200,6 +1200,14 @@ inline void TWeaponXMLPreCacher::Precache() // FUNCTION: SHH 0x10442db0
 			IStandard->base.pIF->pRes->PreCache(m_ChunkMesh, RESOURCETYPE_SKELETON_MODEL, 0);
 	}
 }
+
+
+
+
+
+
+
+
 void IWeapon::PreCache(const char* weaponName) // FUNCTION: SHH 0x1043cfd0
 {
 	if (!IStandard->base.pIF->pRes->IsPackMode())
@@ -1229,14 +1237,18 @@ void IWeapon::PreCache(const char* weaponName) // FUNCTION: SHH 0x1043cfd0
 
 
 
-
-
-
-
 void IWeapon::PreCache(const TString& weaponName) // FUNCTION: SHH 0x1043d210
 {
 	PreCache(*weaponName);
 }
+
+
+
+
+
+
+
+
 
 void IWeapon::Prop_Serialize() // FUNCTION: SHH 0x1043d230
 {
@@ -1249,6 +1261,11 @@ void IWeapon::Prop_Serialize() // FUNCTION: SHH 0x1043d230
 	pProperty->SetHelpText("Is the glow permanently disabled on this particular pickup.\nIPickupGlowControl can override this value temporarily.");
 	GetClassScriptDef()->Prop_AddBool("Serialize World Matrix", m_serializeWorldMatrix, 0)->SetHelpText("Should this weapon serialize it's world matrix at checkpoints.  For most weapons this should be false.");
 }
+
+
+
+
+
 
 bool IWeapon::ReInitialize() // FUNCTION: SHH 0x1043d330
 {
@@ -1265,13 +1282,12 @@ bool IWeapon::ReInitialize() // FUNCTION: SHH 0x1043d330
 }
 
 
-
-
 void IWeapon::SetShootFromMode(eShootFromMode shootFromMode, float param) // FUNCTION: SHH 0x1043d480
 {
 	sm_shootFromMode = shootFromMode;
 	sm_shootFromModeParam = param;
 }
+
 
 bool IWeapon::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x1043d4a0
 {
@@ -1286,6 +1302,8 @@ bool IWeapon::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x1043d4a0
 	}
 	return bSucceeded;
 }
+
+
 
 bool IWeapon::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x1043d5f0
 {
@@ -1308,24 +1326,6 @@ bool IWeapon::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x104
 	}
 	return aArchive.errorMessage == 0;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1359,100 +1359,6 @@ void IWeapon::SlayEd_Init() // FUNCTION: SHH 0x1043d710
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void IWeapon::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1043da90
 {
 	IPickup::SlayEd_QueryDrawInfo(dList);
@@ -1473,10 +1379,6 @@ void IWeapon::StopAnimation() // FUNCTION: SHH 0x1043dab0
 	m_animCurrentlyPlaying = false;
 	m_animIsLooping = false;
 }
-
-
-
-
 
 
 
@@ -1581,13 +1483,6 @@ void IWeapon::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1043db90
 
 
 
-
-
-
-
-
-
-
 void IWeapon::Ghost() // FUNCTION: SHH 0x1043e0a0
 {
 	BeginAction(WEAPON_ACTION_GHOSTED, 0);
@@ -1620,18 +1515,6 @@ TMatrix4 IWeapon::UpdateHeldPosition(float elapsedTime, bool bApplyNewMatrix) //
 		m_components[i]->BeginAction(WEAPON_ACTION_UPDATEHOLD, &wpnPos);
 	return wpnPos;
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1713,6 +1596,7 @@ void IWeapon::Weapon_GetAmmoAmount(int& ammoInClip, int& ammoLeft) // FUNCTION: 
 	ammoInClip = ammoInfo.m_out_clip_ammo;
 	ammoLeft = ammoInfo.m_out_unloaded_ammo;
 }
+
 void IWeapon::Weapon_GetAmmoMaximums(int& clipSize, int& maxAmmoUnloaded) // FUNCTION: SHH 0x1043e4d0 // Awaiting byte comparison for the component query.
 {
 	TWeaponAmmoQuestionInfo ammoInfo;
@@ -1724,6 +1608,7 @@ void IWeapon::Weapon_GetAmmoMaximums(int& clipSize, int& maxAmmoUnloaded) // FUN
 	clipSize = ammoInfo.m_out_clip_ammo;
 	maxAmmoUnloaded = ammoInfo.m_out_unloaded_ammo;
 }
+
 void IWeapon::Weapon_GetAmmoPerShot(int& ammoPerShot) // FUNCTION: SHH 0x1043e560 // Awaiting byte comparison for the component query.
 {
 	for (int i = 0, numComponents = m_components.Length(); i < numComponents; ++i)
@@ -1775,6 +1660,7 @@ float IWeapon::Weapon_GetAccuracy(int group, int mode, float distance) // FUNCTI
 	}
 	return accuracyInfo.accuracy;
 }
+
 int IWeapon::Weapon_GetRankingMelee() // FUNCTION: SHH 0x1043e720 // Awaiting byte comparison for the component query.
 {
 	int meleeRank = 0;
@@ -1809,8 +1695,6 @@ void IWeapon::Weapon_GetUpgradeLevel(int& level) // FUNCTION: SHH 0x1043e820 // 
 			break;
 	}
 }
-
-
 
 bool IWeapon::Weapon_HasAmmo() // FUNCTION: SHH 0x1043e890 // Awaiting byte comparison for the component dispatch.
 {
@@ -1943,30 +1827,394 @@ void IWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1043ec3
 	f.XML_ElementInstanceList(TWeaponComponentController(), m_components, INT_MAX);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #include "CameraTools.h"
 #include "BreakProperties.h"
 #include "StdRtti.h"
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "XMLDataLoader.hpp"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// blocked: TXMLPropertyTextStreamReader::XML_ElementList<TAnimation> at 10.8% (315/333 bytes), codegen differs
+
+
+// blocked: TXMLPropertyBinaryStreamReader::XML_ElementList<TAnimation> at 96.4%, one codegen difference
+
+
+// blocked: TXMLPropertyTextStreamWriter::XML_ElementList<TAnimation> at 97.0%, one codegen difference
+
+// FUNCTION: SHH 0x10440d70 ??_GTWeaponComponentBase@@UAEPAXI@Z
 // FUNCTION: SHH 0x10443410 ??1?$TSmoother@M@@QAE@XZ
-
 // FUNCTION: SHH 0x104461d0 ??$rtti_cast@UTBreakChunkTrait@ChunkSystem@@@@YAPAUTBreakChunkTrait@ChunkSystem@@PAUTRTTI@@@Z
-
 // FUNCTION: SHH 0x1044cf20 ??$Serialize@UIWeapon@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUIWeapon@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x1044d250 ??$Serialize@UTWeaponXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
-
-
-
 // FUNCTION: SHH 0x10448fa0 ??1TWeaponAnimationData@@QAE@XZ
 // FUNCTION: SHH 0x1044b000 ??1TAnimation@TWeaponXMLPreCacher@@QAE@XZ
 // FUNCTION: SHH 0x1044c900 ??$Move@PAUTWeaponAnimationData@@PAU1@@opt@@YAXPAUTWeaponAnimationData@@00@Z
 // FUNCTION: SHH 0x1044d190 ??$UninitializedCopy@PAUTAnimation@TWeaponXMLPreCacher@@PAU12@@opt@@YAXPAUTAnimation@TWeaponXMLPreCacher@@00@Z
 // FUNCTION: SHH 0x1044d590 ??$MoveOpt@PAUTAnimation@TWeaponXMLPreCacher@@PAU12@@detail@opt@@YAXPAUTAnimation@TWeaponXMLPreCacher@@00U?$IsPODTag@$0A@@01@@Z
-
-
-
-
-
 // FUNCTION: SHH 0x1044b650 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
 // FUNCTION: SHH 0x1044b920 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyFormatter@@QAEXABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
 // FUNCTION: SHH 0x1044bf10 ??$XML_ElementInstanceList@UTWeaponComponentBase@@UTWeaponComponentPrecacheController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTWeaponComponentPrecacheController@@AAU?$TArray@PAUTWeaponComponentBase@@@@H@Z
@@ -1999,53 +2247,28 @@ void IWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1043ec3
 // FUNCTION: SHH 0x10442c70 ??_GTWeaponComponentAttach@@UAEPAXI@Z
 // FUNCTION: SHH 0x10442cb0 ??_GGSound@@UAEPAXI@Z
 // FUNCTION: SHH 0x104460e0 ??$XML_DeserializeText@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUIWeapon@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-#include "XMLDataLoader.hpp"
-
 // FUNCTION: SHH 0x10446240 ??$XML_ElementList@UTWeaponAnimationData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTWeaponAnimationData@@@@H@Z
-
 // FUNCTION: SHH 0x10446e60 ??$Res_DeserializeBinary@UIWeapon@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-
 // FUNCTION: SHH 0x10447370 ??$Res_DeserializeText@UIWeapon@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-
 // FUNCTION: SHH 0x10447900 ??$Res_DeserializeBinary@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-
 // FUNCTION: SHH 0x10447e10 ??$Res_DeserializeText@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-
 // FUNCTION: SHH 0x10448340 ??$Deserialize@UIWeapon@@@TXMLPropertyFormatter@@AAEXPBDAAUIWeapon@@PBUTXMLPropNodeLink@@@Z
-
 // FUNCTION: SHH 0x10449440 ??$XML_DeserializeBinary@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NAAUIWeapon@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x10449690 ??$XML_DeserializeText@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUIWeapon@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-
 // FUNCTION: SHH 0x104497c0 ??$XML_SerializeBinary@UIWeapon@@@TXMLPropertyArchiveHandler@@QAE_NAAUIWeapon@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x104499a0 ??$XML_DeserializeBinary@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x10449c10 ??$XML_DeserializeText@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTWeaponXMLPreCacher@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-
 // FUNCTION: SHH 0x10449d40 ??$XML_SerializeBinary@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x1044abb0 ??$Serialize@UIWeapon@@@TXMLPropertyFormatter@@AAEXPBDAAUIWeapon@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x1044b310 ??$Serialize@UTWeaponXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTWeaponXMLPreCacher@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x1044c690 ??$XML_DeserializeText@UTWeaponXMLPreCacher@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTWeaponXMLPreCacher@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-
 // FUNCTION: SHH 0x1044d3b0 ??$Deserialize@UTWeaponXMLPreCacher@@@TXMLPropertyFormatter@@AAEXPBDAAUTWeaponXMLPreCacher@@PBUTXMLPropNodeLink@@@Z
-
 // FUNCTION: SHH 0x104442d0 ??$XML_Deserialize@UIWeapon@@@TXMLDataLoader@@SA_NPBDAAUIWeapon@@ABUTFileName@@_N@Z
-
 // FUNCTION: SHH 0x10447000 ??$XML_DeserializeDelegate@UIWeapon@@@TXMLDataLoader@@SA_NPBDAAUIWeapon@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-
 // FUNCTION: SHH 0x10447530 ??$XML_SerializeBinaryOnlyIfNeeded@UIWeapon@@@TXMLDataLoader@@SAXAAUIWeapon@@ABUTFileName@@I@Z
-
 // FUNCTION: SHH 0x10445320 ??$XML_Deserialize@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SA_NPBDAAUTWeaponXMLPreCacher@@ABUTFileName@@_N@Z
-
 // FUNCTION: SHH 0x10447aa0 ??$XML_DeserializeDelegate@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SA_NPBDAAUTWeaponXMLPreCacher@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-
 // FUNCTION: SHH 0x10447fd0 ??$XML_SerializeBinaryOnlyIfNeeded@UTWeaponXMLPreCacher@@@TXMLDataLoader@@SAXAAUTWeaponXMLPreCacher@@ABUTFileName@@I@Z
-
-
 // FUNCTION: SHH 0x104434a0 ??0?$TArray@I@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10443600 ??0?$TArray@PAUTWeaponComponentBase@@@@QAE@XZ
 // FUNCTION: SHH 0x10443680 ??1?$TArray@PAUTWeaponComponentBase@@@@UAE@XZ
@@ -2076,149 +2299,62 @@ void IWeapon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1043ec3
 // FUNCTION: SHH 0x1044cb40 ?Allocate@?$TArray@PAUTFXHandle@@@@CAPAPAUTFXHandle@@H@Z
 // FUNCTION: SHH 0x1044cb90 ?MoveToNewBuffer@?$TArray@PAUTFXHandle@@@@AAEXXZ
 // FUNCTION: SHH 0x1044d7e0 ?GetTypeInfo@?$TScriptDefTemplate@UIWeapon@@@@UAE?AUTTypeInfoPrim@@XZ
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x10443a80 ??0?$TArray@UTWeaponAnimationData@@@@QAE@XZ
-
 // FUNCTION: SHH 0x10443b00 ??1?$TArray@UTWeaponAnimationData@@@@UAE@XZ
-
 // FUNCTION: SHH 0x10443c00 ?OnHeapSwitch@?$TArray@UTWeaponAnimationData@@@@UAEXXZ
-
 // FUNCTION: SHH 0x10443c40 ?OnHeapReset@?$TArray@UTWeaponAnimationData@@@@UAEXXZ
-
 // FUNCTION: SHH 0x10443fd0 ??0?$TArray@UTShootRangeInformation@@@@QAE@ABU0@@Z
-
 // FUNCTION: SHH 0x104440a0 ??1?$TArray@UTShootRangeInformation@@@@UAE@XZ
-
 // FUNCTION: SHH 0x104441b0 ?OnHeapSwitch@?$TArray@UTShootRangeInformation@@@@UAEXXZ
-
 // FUNCTION: SHH 0x104441f0 ?OnHeapReset@?$TArray@UTShootRangeInformation@@@@UAEXXZ
-
 // FUNCTION: SHH 0x10446bf0 ?At@?$TArray@UTWeaponAnimationData@@@@QAEAAUTWeaponAnimationData@@H@Z
-
 // FUNCTION: SHH 0x10446ce0 ??$Destroy@PAUTWeaponAnimationData@@@opt@@YAXPAUTWeaponAnimationData@@0@Z
-
 // FUNCTION: SHH 0x104492a0 ?SetLength@?$TArray@UTWeaponAnimationData@@@@QAEXHABUTWeaponAnimationData@@@Z
-
 // FUNCTION: SHH 0x10449400 ??$Add@PBUTShootRangeInformation@@@?$TArray@UTShootRangeInformation@@@@QAEXPBUTShootRangeInformation@@0@Z
-
 // FUNCTION: SHH 0x10449fc0 ?Add@?$TArray@UTWeaponAnimationData@@@@QAEHABUTWeaponAnimationData@@@Z
-
 // FUNCTION: SHH 0x1044a180 ?Erase@?$TArray@UTWeaponAnimationData@@@@QAEXPAUTWeaponAnimationData@@0@Z
-
 // FUNCTION: SHH 0x1044a270 ?SetAllocLength@?$TArray@UTWeaponAnimationData@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x1044a450 ?Expand@?$TArray@UTWeaponAnimationData@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x1044a800 ?Add@?$TArray@UTShootRangeInformation@@@@QAEHABUTShootRangeInformation@@@Z
-
 // FUNCTION: SHH 0x1044a970 ?SetAllocLength@?$TArray@UTShootRangeInformation@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x1044c7c0 ?Allocate@?$TArray@UTWeaponAnimationData@@@@CAPAUTWeaponAnimationData@@H@Z
-
 // FUNCTION: SHH 0x1044c810 ?MoveToNewBuffer@?$TArray@UTWeaponAnimationData@@@@AAEXXZ
-
 // FUNCTION: SHH 0x1044cc40 ?Erase@?$TArray@UTShootRangeInformation@@@@QAEXPAUTShootRangeInformation@@0@Z
-
 // FUNCTION: SHH 0x1044cd50 ?Expand@?$TArray@UTShootRangeInformation@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x1044cdf0 ?Allocate@?$TArray@UTShootRangeInformation@@@@CAPAUTShootRangeInformation@@H@Z
-
 // FUNCTION: SHH 0x1044ce40 ?MoveToNewBuffer@?$TArray@UTShootRangeInformation@@@@AAEXXZ
-
 // FUNCTION: SHH 0x10446780 ??_G?$TArray@UTWeaponAnimationData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10446800 ??_E?$TArray@UTShootRangeInformation@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10443570 ?Add@?$TArray@I@@QAEXABU1@@Z
-
 // FUNCTION: SHH 0x10446d40 ?Add@?$TArray@PAUTFXHandle@@@@QAEXABU1@@Z
-
 // FUNCTION: SHH 0x10446dd0 ?Add@?$TArray@UTShootRangeInformation@@@@QAEXABU1@@Z
-
 // FUNCTION: SHH 0x10449e50 ?Add@?$TArray@PAUTWeaponComponentBase@@@@QAEXABU1@@Z
-
 // FUNCTION: SHH 0x10448fc0 ??4?$TArray@PAUTWeaponComponentBase@@@@QAEAAU0@ABU0@@Z
-
 // FUNCTION: SHH 0x10448520 ??$XML_ElementList@UTWeaponAnimationData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponAnimationData@@@@H@Z
-
 // FUNCTION: SHH 0x104486c0 ??$XML_ElementList@UTWeaponAnimationData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponAnimationData@@@@H@Z
-
 // FUNCTION: SHH 0x104487f0 ??$XML_ElementList@UTWeaponAnimationData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTWeaponAnimationData@@@@H@Z
-
-
 // FUNCTION: SHH 0x10445090 ??0?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAE@XZ
-
 // FUNCTION: SHH 0x10445110 ??1?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAE@XZ
-
 // FUNCTION: SHH 0x10445210 ?OnHeapSwitch@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEXXZ
-
 // FUNCTION: SHH 0x10445250 ?OnHeapReset@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEXXZ
-
 // FUNCTION: SHH 0x104478a0 ??$Destroy@PAUTAnimation@TWeaponXMLPreCacher@@@opt@@YAXPAUTAnimation@TWeaponXMLPreCacher@@0@Z
-
 // FUNCTION: SHH 0x104498c0 ??4?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEAAU0@ABU0@@Z
-
 // FUNCTION: SHH 0x1044ace0 ?Reset@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXXZ
-
 // FUNCTION: SHH 0x1044ada0 ?Add@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXABU1@@Z
-
 // FUNCTION: SHH 0x1044ae30 ?Add@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEHABUTAnimation@TWeaponXMLPreCacher@@@Z
-
 // FUNCTION: SHH 0x1044b020 ?Erase@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXPAUTAnimation@TWeaponXMLPreCacher@@0@Z
-
 // FUNCTION: SHH 0x1044b100 ?SetAllocLength@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x1044b270 ?Expand@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x1044ba80 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
-// blocked: TXMLPropertyTextStreamReader::XML_ElementList<TAnimation> at 10.8% (315/333 bytes), codegen differs
-
 // FUNCTION: SHH 0x1044bc20 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
-// blocked: TXMLPropertyBinaryStreamReader::XML_ElementList<TAnimation> at 96.4%, one codegen difference
-
 // FUNCTION: SHH 0x1044bd40 ??$XML_ElementList@UTAnimation@TWeaponXMLPreCacher@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@H@Z
-// blocked: TXMLPropertyTextStreamWriter::XML_ElementList<TAnimation> at 97.0%, one codegen difference
-
 // FUNCTION: SHH 0x1044c450 ?SetLength@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXHABUTAnimation@TWeaponXMLPreCacher@@@Z
-
 // FUNCTION: SHH 0x1044c5a0 ?At@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEAAUTAnimation@TWeaponXMLPreCacher@@H@Z
-
 // FUNCTION: SHH 0x1044d080 ?Allocate@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@CAPAUTAnimation@TWeaponXMLPreCacher@@H@Z
-
 // FUNCTION: SHH 0x1044d0d0 ?MoveToNewBuffer@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@AAEXXZ
-
 // FUNCTION: SHH 0x1044d150 ??$Add@PBUTAnimation@TWeaponXMLPreCacher@@@?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@QAEXPBUTAnimation@TWeaponXMLPreCacher@@0@Z
-
 // FUNCTION: SHH 0x1044d660 ?CreateInstance@?$TScriptDefTemplate@UIWeapon@@@@UAEPAUIInstance@@XZ
-
 // FUNCTION: SHH 0x1044d810 ?CreateDefaultInstance@?$TScriptDefTemplate@UIWeapon@@@@MAEPAUIInstance@@XZ
-
 // FUNCTION: SHH 0x10446840 ??_G?$TArray@UTAnimation@TWeaponXMLPreCacher@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104432b0 ??0TWeaponXMLPreCacher@@QAE@XZ
 // FUNCTION: SHH 0x10443360 ??1TWeaponXMLPreCacher@@QAE@XZ

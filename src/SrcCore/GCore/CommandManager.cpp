@@ -2721,7 +2721,7 @@ unsigned int TCommandManager::GetSector(float rAngle) // FUNCTION: SHH 0x1010f24
 }
 
 
-// Each binding-name table ends in an invalid entry, which an out-of-range binding reads.
+
 
 bool TCommandManager::StringToInputDevice(unsigned char* pid, const char* pszBuf) // FUNCTION: SHH 0x1010f2d0 // Verify the PC string-table search.
 {
@@ -2765,7 +2765,7 @@ const char* TCommandManager::CommandToString(unsigned char cmd) // FUNCTION: SHH
 		return GetInpuCommandsStringArray()[cmd];
 	return 0;
 }
-
+// Each binding-name table ends in an invalid entry, which an out-of-range binding reads.
 const char* TCommandManager::GetObjectBindString(unsigned char eObject, unsigned char bBinding) // FUNCTION: SHH 0x1010f3f0
 {
 	if (eObject == INPUT_OBJECT_KEY)

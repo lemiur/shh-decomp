@@ -19,6 +19,28 @@
 INSTANCE_IMPLEMENT_MP(IDynamicMesh, IMesh) // FUNCTION: SHH 0x10298970 // FUNCTION: SHH 0x10298980 // FUNCTION: SHH 0x10298990 // FUNCTION: SHH 0x102989a0 // FUNCTION: SHH 0x102989b0
 INSTANCE_IMPLEMENT_MP(IRagdollAttachment, IEntity) // FUNCTION: SHH 0x10299610 // FUNCTION: SHH 0x10299620 // FUNCTION: SHH 0x10299630 // FUNCTION: SHH 0x10299640 // FUNCTION: SHH 0x10299650
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 IDynamicMesh::IDynamicMesh() // FUNCTION: SHH 0x102989f0
 	: m_fLastImpactStimulus(0.0f)
 	, m_fDeactivateTimer(-1.0f)
@@ -47,6 +69,8 @@ void IDynamicMesh::PreCache() // FUNCTION: SHH 0x10298b90
 	if (!m_collisionSoundEntry.IsEmpty())
 		static_cast<ICollisionSoundManager*>(ICollisionSoundManager::GetSingleton())->PreCacheSoundEntry(m_collisionSoundEntry);
 }
+
+
 
 bool IDynamicMesh::Init() // FUNCTION: SHH 0x10298c00
 {
@@ -227,30 +251,6 @@ void IRagdollAttachment::InitInLevel() // FUNCTION: SHH 0x102996f0
 	}
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 void IRagdollAttachment::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x102997d0
 {
 	if (!TGO::RunningEditor())
@@ -261,16 +261,24 @@ void IRagdollAttachment::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBo
 	IObject::Mtx_SetWorld(input, bUpdateRigidBodies);
 }
 
+
+
+
+
+
+
 void IRagdollAttachment::Trigger() // FUNCTION: SHH 0x10299870
 {
 	UnfreezeRagdollBone();
 	IObject::Trigger();
 }
 
+
 void IRagdollAttachment::UnTrigger() // FUNCTION: SHH 0x10299890
 {
 	IObject::UnTrigger();
 }
+
 
 bool IRagdollAttachment::FreezeRagdollBone() // FUNCTION: SHH 0x102998b0
 {
@@ -308,6 +316,18 @@ void IRagdollAttachment::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) /
 	unk254 = m_pDynamicMesh;
 }
 
+
+
+
+
+
+
+
+
+
+
+namespace physics { struct TRigidBody; }
+
 // FUNCTION: SHH 0x1029a040 ?GetRenderPosition@IMesh@@UBEABUTMatrix4@@XZ
 // FUNCTION: SHH 0x1029a060 ?GetAlphaFadeConvergenceFactor@IMesh@@MAEMXZ
 // FUNCTION: SHH 0x1029a080 ?MeshIsLoaded@IMesh@@MAEXXZ
@@ -325,9 +345,6 @@ void IRagdollAttachment::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) /
 // FUNCTION: SHH 0x1029c3a0 ?GetTypeName@IRagdollAttachment@@UAEPBDXZ
 // FUNCTION: SHH 0x1029c3c0 ?IsEditorType@IRagdollAttachment@@UBE_NXZ
 // FUNCTION: SHH 0x1029c3d0 ??_GIRagdollAttachment@@UAEPAXI@Z
-
-namespace physics { struct TRigidBody; }
-
 // FUNCTION: SHH 0x1029a870 ??0?$TArray@PAUTRigidBody@physics@@@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x1029a940 ??1?$TArray@PAUTRigidBody@physics@@@@UAE@XZ
 // FUNCTION: SHH 0x1029aa30 ?OnHeapSwitch@?$TArray@PAUTRigidBody@physics@@@@UAEXXZ
@@ -339,75 +356,34 @@ namespace physics { struct TRigidBody; }
 // FUNCTION: SHH 0x1029b950 ?Expand@?$TArray@PAUTRigidBody@physics@@@@AAEXH@Z
 // FUNCTION: SHH 0x1029b9f0 ?Allocate@?$TArray@PAUTRigidBody@physics@@@@CAPAPAUTRigidBody@physics@@H@Z
 // FUNCTION: SHH 0x1029ba40 ?MoveToNewBuffer@?$TArray@PAUTRigidBody@physics@@@@AAEXXZ
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x1029ad00 ??_E?$TArray@PAUTRigidBody@physics@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1029a350 ??0?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAE@XZ
-
 // FUNCTION: SHH 0x1029a3d0 ??1?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@UAE@XZ
-
 // FUNCTION: SHH 0x1029a500 ?OnHeapSwitch@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@UAEXXZ
-
 // FUNCTION: SHH 0x1029a540 ?OnHeapReset@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@UAEXXZ
-
 // FUNCTION: SHH 0x1029abf0 ??1?$IInstancePtr@UIRagdollAttachment@@@@QAE@XZ
-
 // FUNCTION: SHH 0x1029ad40 ?At@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAEAAU?$IInstancePtr@UIRagdollAttachment@@@@H@Z
-
 // FUNCTION: SHH 0x1029ae30 ?Remove@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAE_NH@Z
-
 // FUNCTION: SHH 0x1029af30 ?Expand@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x1029b140 ?Erase@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAEXPAU?$IInstancePtr@UIRagdollAttachment@@@@0@Z
-
 // FUNCTION: SHH 0x1029b430 ?Allocate@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@CAPAU?$IInstancePtr@UIRagdollAttachment@@@@H@Z
-
 // FUNCTION: SHH 0x1029c4c0 ??1?$IInstancePtr@UIDynamicMesh@@@@QAE@XZ
-
 // FUNCTION: SHH 0x1029acc0 ??_E?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1029b0b0 ?Add@?$TArray@PAUTRigidBody@physics@@@@QAEXABU1@@Z
-
-
 // FUNCTION: SHH 0x1029a640 ?Add@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAEHABU?$IInstancePtr@UIRagdollAttachment@@@@@Z
-
 // FUNCTION: SHH 0x1029afd0 ?MoveToNewBuffer@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@AAEXXZ
-
 // FUNCTION: SHH 0x1029b260 ?SetAllocLength@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x1029b4c0 ??$Move@PAU?$IInstancePtr@UIRagdollAttachment@@@@PAU1@@opt@@YAXPAU?$IInstancePtr@UIRagdollAttachment@@@@00@Z
-
-
 // FUNCTION: SHH 0x1029a7e0 ?Contains@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QBE_NABU?$IInstancePtr@UIRagdollAttachment@@@@@Z
-
 // FUNCTION: SHH 0x1029ab30 ??$Prop_AddInstPtrList@UIRagdollAttachment@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@FG@Z
-
 // FUNCTION: SHH 0x1029ac00 ??$Prop_AddInstPtr@UIDynamicMesh@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UIDynamicMesh@@@@G@Z
-
 // FUNCTION: SHH 0x1029aea0 ?Idx@?$TArray@U?$IInstancePtr@UIRagdollAttachment@@@@@@QBEHABU?$IInstancePtr@UIRagdollAttachment@@@@@Z
-
 // FUNCTION: SHH 0x1029baf0 ?CreateInstance@?$TScriptDefTemplate@UIDynamicMesh@@@@UAEPAUIInstance@@XZ
-
 // FUNCTION: SHH 0x1029bc70 ?GetTypeInfo@?$TScriptDefTemplate@UIDynamicMesh@@@@UAE?AUTTypeInfoPrim@@XZ
-
 // FUNCTION: SHH 0x1029bca0 ?CreateDefaultInstance@?$TScriptDefTemplate@UIDynamicMesh@@@@MAEPAUIInstance@@XZ
-
 // FUNCTION: SHH 0x1029be90 ?CreateInstance@?$TScriptDefTemplate@UIRagdollAttachment@@@@UAEPAUIInstance@@XZ
-
 // FUNCTION: SHH 0x1029c010 ?GetTypeInfo@?$TScriptDefTemplate@UIRagdollAttachment@@@@UAE?AUTTypeInfoPrim@@XZ
-
 // FUNCTION: SHH 0x1029c040 ?CreateDefaultInstance@?$TScriptDefTemplate@UIRagdollAttachment@@@@MAEPAUIInstance@@XZ
-
-
 // FUNCTION: SHH 0x1029be40 ??_G?$TScriptDefTemplate@UIDynamicMesh@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1029c470 ??_G?$TScriptDefTemplate@UIRagdollAttachment@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x1029a330 ??1TScopeMemTracker@memory@@QAE@XZ

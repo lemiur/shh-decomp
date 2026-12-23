@@ -19,7 +19,7 @@ TControllerCheatDisplay* TControllerCheatDisplay::ms_pInstance;
 #include "StdMathTrig.h"
 #include "VariableOperationNames.h"
 
-// TControllerCheatDisplay::~TControllerCheatDisplay
+
 
 TControllerCheatDisplay::TControllerCheatDisplay() // FUNCTION: SHH 0x10118380
 	: m_displayCommand(0), m_cheatModeFlags(0), m_bIsMutualyExclusiveCheat(false), m_inputTimer(-1),
@@ -27,7 +27,7 @@ TControllerCheatDisplay::TControllerCheatDisplay() // FUNCTION: SHH 0x10118380
 {
 	m_displayCommand.SetMasterDisplay(this);
 }
-
+// TControllerCheatDisplay::~TControllerCheatDisplay
 TControllerCheatDisplay::~TControllerCheatDisplay() // FUNCTION: SHH 0x10118470
 {
 	for (int i = 0; i < m_dCheats.Length(); i++)

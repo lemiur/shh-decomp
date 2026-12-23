@@ -26,13 +26,13 @@
 static const double DEGREES_TO_RADIANS = 0.017453292f;
 const char* BULLET_IMPACT_SOUND_BANK = "Bullets";
 
-TProjectileManager::TProjectileManager() // FUNCTION: SHH 0x104bb530
-	: m_projectileId(0), m_pReactionTable(0), m_CollidingProjectileTemplate(0), m_CollidingProjectile(0), m_CollidingObject(0), m_bPlayingSounds(false), m_bPlayingFX(false)
-{
-	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8 | MANAGERFLAG_UNK40;
-	m_timerGroup = TIMERCAT_AI;
-	m_bCanSleep = false;
-}
+
+
+
+
+
+
+
 
 
 
@@ -56,6 +56,21 @@ inline TProjectileTemplate* TProjectileTemplateController::operator()(TXMLProper
 		return pTemplate;
 	}
 	return 0;
+}
+
+
+
+
+
+
+
+
+TProjectileManager::TProjectileManager() // FUNCTION: SHH 0x104bb530
+	: m_projectileId(0), m_pReactionTable(0), m_CollidingProjectileTemplate(0), m_CollidingProjectile(0), m_CollidingObject(0), m_bPlayingSounds(false), m_bPlayingFX(false)
+{
+	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8 | MANAGERFLAG_UNK40;
+	m_timerGroup = TIMERCAT_AI;
+	m_bCanSleep = false;
 }
 
 TProjectileManager::~TProjectileManager() // FUNCTION: SHH 0x104bb650
@@ -97,10 +112,18 @@ bool TProjectileManager::PreCache(unsigned int ulTemplate) // FUNCTION: SHH 0x10
 	return true;
 }
 
+
+
+
+
+
+
+
 TProjectileManager* TProjectileManager::GetInstance() // FUNCTION: SHH 0x104bb900
 {
 	return static_cast<TProjectileManager*>(GetSingleton());
 }
+
 
 bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
 {
@@ -111,29 +134,6 @@ bool TProjectileManager::Init() // FUNCTION: SHH 0x104bb910
 
 	return IObject::Init();
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -337,6 +337,7 @@ void TProjectileManager::AddTemplate(unsigned int ulTemplate, TProjectileTemplat
 	m_dpTemplates[ulTemplate] = pData;
 	m_dpszTemplates[ulTemplate] = *pData->m_strName;
 }
+
 void TProjectileManager::Event_Impact(const TEventParams_ProjImpact& params) // FUNCTION: SHH 0x104bc5f0
 {
 	const TBaseProperty* pMaterial = TSurfaceEdgePropertyManager::GetInstance()->GetBaseProperty(params.impactSurfaceMaterialId);
@@ -386,7 +387,6 @@ void TProjectileManager::Event_Impact(const TEventParams_ProjImpact& params) // 
 		}
 	}
 }
-
 
 
 
@@ -507,6 +507,7 @@ TWeaponProjectile* TProjectileManager::FindProjectileById(int Id, bool includeDe
 	}
 	return 0;
 }
+
 TProjectileTemplate* TProjectileManager::GetTemplate(unsigned int ulTemplate) // FUNCTION: SHH 0x104bd550
 {
 	if (ulTemplate >= m_dpTemplates.Length())
@@ -518,7 +519,6 @@ TProjectileTemplate* TProjectileManager::GetTemplate(unsigned int ulTemplate) //
 
 	return m_dpTemplates[ulTemplate];
 }
-
 
 TProjectileTemplate* TProjectileManager::GetProjectileId(const char* ProjectileName) // FUNCTION: SHH 0x104bd650
 {
@@ -540,6 +540,7 @@ void TProjectileManager::Event_Bump(const TEventParams_Bump& params, TEventOutpu
 			pWeaponProjectile->Event_Bump(params, output);
 	}
 }
+
 void TProjectileManager::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104bd730
 {
 	int i = params.m_handle;
@@ -549,6 +550,7 @@ void TProjectileManager::Event_Touch(const TEventParams_Touch& params) // FUNCTI
 			m_dpProjectiles[i]->Event_Touch(params);
 	}
 }
+
 unsigned int TProjectileManager::GetTemplateId(TString& name) // FUNCTION: SHH 0x104bd7a0
 {
 	if (name.IsEmpty())
@@ -592,12 +594,119 @@ unsigned int TProjectileManager::GetTemplateId(TString& name) // FUNCTION: SHH 0
 
 
 
-
-
 #include "StdDynArray.hpp"
 
 struct TWeaponProjectile;
 struct TProjectileTemplate;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "TWeaponProjectile.h"
+#include "TXMLPropertyFormatter.hpp"
+
+
+
+
+
+
+
+
+
+
+
+
+#include "XMLDataLoader.hpp"
 
 // FUNCTION: SHH 0x104be390 ??0?$TArray@PAUTWeaponProjectile@@@@QAE@XZ
 // FUNCTION: SHH 0x104be410 ??1?$TArray@PAUTWeaponProjectile@@@@UAE@XZ
@@ -633,110 +742,33 @@ struct TProjectileTemplate;
 // FUNCTION: SHH 0x104c2490 ?MoveToNewBuffer@?$TArray@PAUTProjectileTemplate@@@@AAEXXZ
 // FUNCTION: SHH 0x104c2760 ??$Add@PBQAUTWeaponProjectile@@@?$TArray@PAUTWeaponProjectile@@@@QAEXPBQAUTWeaponProjectile@@0@Z
 // FUNCTION: SHH 0x104c27a0 ??$Add@PBQAUTProjectileTemplate@@@?$TArray@PAUTProjectileTemplate@@@@QAEXPBQAUTProjectileTemplate@@0@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x104c2270 ?Add@?$TArray@PAUTWeaponProjectile@@@@QAEXABU1@@Z
-
 // FUNCTION: SHH 0x104c23b0 ?Add@?$TArray@PAUTProjectileTemplate@@@@QAEXABU1@@Z
-
 // FUNCTION: SHH 0x104c1820 ??4?$TArray@PAUTWeaponProjectile@@@@QAEAAU0@ABU0@@Z
-
 // FUNCTION: SHH 0x104c1950 ??4?$TArray@PAUTProjectileTemplate@@@@QAEAAU0@ABU0@@Z
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x104be250 ??_ETProjectileManager@@UAEPAXI@Z
-
 // FUNCTION: SHH 0x104bed20 ??$ClearAndDelete@U?$TArray@PAUTProjectileTemplate@@@@@@YAXAAU?$TArray@PAUTProjectileTemplate@@@@@Z
-
 // FUNCTION: SHH 0x104c2b20 ?CreateInstance@?$TScriptDefTemplate@UTProjectileManager@@@@UAEPAUIInstance@@XZ
-
 // FUNCTION: SHH 0x104c2ca0 ?GetTypeInfo@?$TScriptDefTemplate@UTProjectileManager@@@@UAE?AUTTypeInfoPrim@@XZ
-
 // FUNCTION: SHH 0x104c2cd0 ?CreateDefaultInstance@?$TScriptDefTemplate@UTProjectileManager@@@@MAEPAUIInstance@@XZ
-
 // FUNCTION: SHH 0x104c2e70 ??_G?$TScriptDefTemplate@UTProjectileManager@@@@UAEPAXI@Z
-
-#include "TWeaponProjectile.h"
-#include "TXMLPropertyFormatter.hpp"
-
 // FUNCTION: SHH 0x104bee40 ??$ClearAndDelete@U?$TArray@PAUTWeaponProjectile@@@@@@YAXAAU?$TArray@PAUTWeaponProjectile@@@@@Z
-
 // FUNCTION: SHH 0x104c27e0 ??$Serialize@UTProjectileManager@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTProjectileManager@@AAUTArchive@@@Z
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x104bfcc0 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyFormatter@@QAEXABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
-#include "XMLDataLoader.hpp"
-
 // FUNCTION: SHH 0x104c0660 ??$Res_DeserializeBinary@UTProjectileManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-
 // FUNCTION: SHH 0x104c0b70 ??$Res_DeserializeText@UTProjectileManager@@@TXMLDataLoader@@SAPAXAAUTArchive@@HABUTFileName@@PAX@Z
-
 // FUNCTION: SHH 0x104c10a0 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
-
 // FUNCTION: SHH 0x104c1270 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@ABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
-
 // FUNCTION: SHH 0x104c1390 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
-
 // FUNCTION: SHH 0x104c1590 ??$XML_ElementInstanceList@UTProjectileTemplate@@UTProjectileTemplateController@@@TXMLPropertyBinaryStreamWriter@@QAEXAAUTXMLPropertyFormatter@@ABUTProjectileTemplateController@@AAU?$TArray@PAUTProjectileTemplate@@@@H@Z
-
 // FUNCTION: SHH 0x104c1d40 ??$XML_DeserializeBinary@UTProjectileManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTProjectileManager@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x104c1f90 ??$XML_DeserializeText@UTProjectileManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTProjectileManager@@AAUTArchive@@HPAUTSaxParserInterface@@@Z
-
 // FUNCTION: SHH 0x104c20c0 ??$XML_SerializeBinary@UTProjectileManager@@@TXMLPropertyArchiveHandler@@QAE_NAAUTProjectileManager@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x104c2540 ??$Serialize@UTProjectileManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTProjectileManager@@AAUTArchive@@@Z
-
 // FUNCTION: SHH 0x104c2670 ??$XML_DeserializeText@UTProjectileManager@@@TXMLPropertyArchiveHandler@@QAE_NPBDAAUTProjectileManager@@AAUTTextReader@@PAUTSaxParserInterface@@@Z
-
 // FUNCTION: SHH 0x104c2940 ??$Deserialize@UTProjectileManager@@@TXMLPropertyFormatter@@AAEXPBDAAUTProjectileManager@@PBUTXMLPropNodeLink@@@Z
-
 // FUNCTION: SHH 0x104bef00 ??$XML_Deserialize@UTProjectileManager@@@TXMLDataLoader@@SA_NPBDAAUTProjectileManager@@ABUTFileName@@_N@Z
-
 // FUNCTION: SHH 0x104c0800 ??$XML_DeserializeDelegate@UTProjectileManager@@@TXMLDataLoader@@SA_NPBDAAUTProjectileManager@@ABUTFileName@@IP6APAXAAUTArchive@@H2PAX@Z@Z
-
 // FUNCTION: SHH 0x104c0d30 ??$XML_SerializeBinaryOnlyIfNeeded@UTProjectileManager@@@TXMLDataLoader@@SAXAAUTProjectileManager@@ABUTFileName@@I@Z
-
 // FUNCTION: SHH 0x104be370 ??1TAttachmentInfo@@QAE@XZ
 // FUNCTION: SHH 0x104c16c0 ??4TProjectileManager@@QAEAAU0@ABU0@@Z

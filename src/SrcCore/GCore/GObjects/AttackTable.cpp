@@ -1573,6 +1573,7 @@ TAttackTable* TAttackTable::LoadTable(const TString& fullPath) // FUNCTION: SHH 
 	return pDst;
 }
 
+
 // blocked: TAttackInfo::Clear 92.8% (488/488 bytes)
 void TAttackInfo::Clear() // FUNCTION: SHH 0x106f97c0
 {
@@ -1603,10 +1604,72 @@ void TAttackInfo::Clear() // FUNCTION: SHH 0x106f97c0
 	probability = 1.0f;
 }
 
-
 // Compiler-generated in this object:
 
 // Harvested template instances (TArray and opt helpers)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// blocked: ClearAndDelete<TArray<TTableField*>> 98.2% (168/168 bytes)
+
 // FUNCTION: SHH 0x106fdb30 ??0?$TArray@PAUTItemBase@@@@QAE@XZ
 // FUNCTION: SHH 0x106fdbb0 ??1?$TArray@PAUTItemBase@@@@UAE@XZ
 // FUNCTION: SHH 0x106fdca0 ?OnHeapSwitch@?$TArray@PAUTItemBase@@@@UAEXXZ
@@ -1632,61 +1695,21 @@ void TAttackInfo::Clear() // FUNCTION: SHH 0x106f97c0
 // FUNCTION: SHH 0x106ffa40 ?Allocate@?$TArray@PAUTTableField@@@@CAPAPAUTTableField@@H@Z
 // FUNCTION: SHH 0x106ffd30 ?Erase@?$TArray@PAUTItemBase@@@@QAEXPAPAUTItemBase@@0@Z
 // FUNCTION: SHH 0x106ffe10 ?Erase@?$TArray@PAUTTableField@@@@QAEXPAPAUTTableField@@0@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x106fe960 ??$ClearAndDelete@U?$TArray@PAUTItemBase@@@@@@YAXAAU?$TArray@PAUTItemBase@@@@@Z
-
-
 // FUNCTION: SHH 0x106fe2f0 ??0?$TArray@UTAttackEntry@@@@QAE@XZ
-
 // FUNCTION: SHH 0x106fe370 ??1?$TArray@UTAttackEntry@@@@UAE@XZ
-
 // FUNCTION: SHH 0x106fe470 ?OnHeapSwitch@?$TArray@UTAttackEntry@@@@UAEXXZ
-
 // FUNCTION: SHH 0x106fe4b0 ?OnHeapReset@?$TArray@UTAttackEntry@@@@UAEXXZ
-
 // FUNCTION: SHH 0x106fe580 ?Add@?$TArray@UTAttackEntry@@@@QAEHABUTAttackEntry@@@Z
-
-// blocked: ClearAndDelete<TArray<TTableField*>> 98.2% (168/168 bytes)
 // FUNCTION: SHH 0x106fe7f0 ??$ClearAndDelete@U?$TArray@PAUTTableField@@@@@@YAXAAU?$TArray@PAUTTableField@@@@@Z
-
 // FUNCTION: SHH 0x106ff410 ?At@?$TArray@UTAttackEntry@@@@QAEAAUTAttackEntry@@H@Z
-
 // FUNCTION: SHH 0x106ff510 ?Expand@?$TArray@UTAttackEntry@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x106ff5b0 ?MoveToNewBuffer@?$TArray@UTAttackEntry@@@@AAEXXZ
-
 // FUNCTION: SHH 0x106ff630 ??$Destroy@PAUTAttackEntry@@@opt@@YAXPAUTAttackEntry@@0@Z
-
 // FUNCTION: SHH 0x106ffa90 ?SetAllocLength@?$TArray@UTAttackEntry@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x106ffc10 ?Allocate@?$TArray@UTAttackEntry@@@@CAPAUTAttackEntry@@H@Z
-
 // FUNCTION: SHH 0x106ffef0 ?Erase@?$TArray@UTAttackEntry@@@@QAEXPAUTAttackEntry@@0@Z
-
 // FUNCTION: SHH 0x106feaa0 ??_E?$TArray@UTAttackEntry@@@@UAEPAXI@Z
-
 // FUNCTION: SHH 0x106fb430 ??1TGenericTable@@UAE@XZ
 // FUNCTION: SHH 0x106fb490 ??_GTAttackTable@@UAEPAXI@Z
 // FUNCTION: SHH 0x106fdaa0 ??1TAttackEntry@@QAE@XZ

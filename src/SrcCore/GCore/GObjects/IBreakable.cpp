@@ -28,13 +28,43 @@
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+INSTANCE_IMPLEMENT(IBreakable, IDynamicMesh) // FUNCTION: SHH 0x10352f00 // FUNCTION: SHH 0x10352f10 // FUNCTION: SHH 0x10352f20 // FUNCTION: SHH 0x10352f30 // FUNCTION: SHH 0x10352f40
+
 void TBreakableInclusionItem::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10352d50 // Verify the property helper and editor type store.
 {
 	pScriptDef->Prop_AddInstPtr("Linked Object", m_pObject, 0)->SetHelpText("Use this to link to a placed object in the world.");
 	pScriptDef->Prop_AddRes("Weapon", ".", "gameinfo\\weapons", ".xml", m_weaponFileName, 0)->SetHelpText("Use this to specify the file name of a certain type of weapon.")->nSlayEdPropType = 3;
 }
-
-
 
 bool TBreakableInclusionItem::Compare(IInstancePtr<IObject> pObject) // FUNCTION: SHH 0x10352dc0
 {
@@ -52,18 +82,6 @@ bool TBreakableInclusionItem::Compare(IInstancePtr<IObject> pObject) // FUNCTION
 	return false;
 }
 
-
-
-
-
-
-
-INSTANCE_IMPLEMENT(IBreakable, IDynamicMesh) // FUNCTION: SHH 0x10352f00 // FUNCTION: SHH 0x10352f10 // FUNCTION: SHH 0x10352f20 // FUNCTION: SHH 0x10352f30 // FUNCTION: SHH 0x10352f40
-
-
-
-
-
 IBreakable::IBreakable() // FUNCTION: SHH 0x10352f80
 	: m_offsetToCenter(0.0f, 0.0f, 0.0f), m_pOriginalMesh(0), m_pDestroyedMesh(0), m_destroyedStatic(0), m_triggerWhenHit(0),
 	  m_damageFlags(0), m_useDestroyedMesh(true), m_dead(false), m_IsFixed(false), m_explosionOnlyDamageAttacker(false),
@@ -76,7 +94,6 @@ IBreakable::IBreakable() // FUNCTION: SHH 0x10352f80
 IBreakable::~IBreakable() // FUNCTION: SHH 0x10353140
 {
 }
-
 
 void IBreakable::Object_Remove() // FUNCTION: SHH 0x10353230 // Verify the temporary mesh ownership and deleting destructor.
 {
@@ -95,10 +112,6 @@ void IBreakable::Object_Remove() // FUNCTION: SHH 0x10353230 // Verify the tempo
 	Parent::Object_Remove();
 }
 
-
-
-
-
 void IBreakable::PreCache() // FUNCTION: SHH 0x10353310
 {
 	Parent::PreCache();
@@ -106,18 +119,12 @@ void IBreakable::PreCache() // FUNCTION: SHH 0x10353310
 	m_explosionProps.PreCache(this);
 }
 
-
-
-
 bool IBreakable::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x103533a0
 {
 	Parent::SerializePersistentData(aArchive);
 	aArchive << m_dead;
 	return aArchive.errorMessage == 0;
 }
-
-
-
 
 bool IBreakable::Init() // FUNCTION: SHH 0x103533e0
 {
@@ -171,13 +178,6 @@ bool IBreakable::Init() // FUNCTION: SHH 0x103533e0
 	}
 	return true;
 }
-
-
-
-
-
-
-
 
 
 
@@ -492,6 +492,7 @@ void IBreakable::StreamingCallbackActivate(TResource_Base* pMasterResource, void
 	IMesh::StreamingCallbackActivate(pMasterResource, pThisInstance, pData);
 	pThis->m_pMesh = pPrevMesh;
 }
+
 void IBreakable::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10354ca0
 {
 
@@ -505,6 +506,42 @@ void IBreakable::StreamingCallbackDeactivate(TResource_Base* pMasterResource, vo
 	IMesh::StreamingCallbackDeactivate(pMasterResource, pThisInstance, pData);
 	pThis->m_pMesh = pPrevMesh;
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// Compiler-generated in this object:
+
+
+
+
+
+
+
+
+
+
+
+
+struct TArchive;
+struct TProperty;
+struct TRTTI;
+
+struct TBreakableInclusionItem;
+
 void IBreakable::StreamingCallbackUnload(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10354d40
 {
 
@@ -523,111 +560,74 @@ void IBreakable::StreamingCallbackUnload(TResource_Base* pMasterResource, void* 
 }
 
 
-// Compiler-generated in this object:
-// FUNCTION: SHH 0x10355740 ??_GIBreakable@@UAEPAXI@Z
-// FUNCTION: SHH 0x10355780 ??1IDynamicMesh@@UAE@XZ
-// FUNCTION: SHH 0x10355800 ??1TExplosionProperties@@QAE@XZ
-// FUNCTION: SHH 0x10355870 ??4TExplosionProperties@@QAEAAU0@ABU0@@Z
-// FUNCTION: SHH 0x103559d0 ??4GSound@@QAEAAU0@ABU0@@Z
 
 
-// FUNCTION: SHH 0x103562b0 ??1TBreakableInclusionItem@@QAE@XZ
 
-// FUNCTION: SHH 0x10356e50 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
-// FUNCTION: SHH 0x10357c00 ??_E?$TScriptDefTemplate@UIBreakable@@@@UAEPAXI@Z
 
-struct TArchive;
-struct TProperty;
-struct TRTTI;
 
-struct TBreakableInclusionItem;
 
-// FUNCTION: SHH 0x10355aa0 ??0?$TArray@UTBreakableInclusionItem@@@@QAE@XZ
 
-// FUNCTION: SHH 0x10355b20 ??1?$TArray@UTBreakableInclusionItem@@@@UAE@XZ
 
-// FUNCTION: SHH 0x10355c20 ?OnHeapSwitch@?$TArray@UTBreakableInclusionItem@@@@UAEXXZ
 
-// FUNCTION: SHH 0x10355c60 ?OnHeapReset@?$TArray@UTBreakableInclusionItem@@@@UAEXXZ
 
-// FUNCTION: SHH 0x10355de0 ?At@?$TArray@UTBreakableInclusionItem@@@@QAEAAUTBreakableInclusionItem@@H@Z
 
-// FUNCTION: SHH 0x10355ed0 ??$Destroy@PAUTBreakableInclusionItem@@@opt@@YAXPAUTBreakableInclusionItem@@0@Z
 
-// FUNCTION: SHH 0x10357220 ?Remove@?$TArray@UTBreakableInclusionItem@@@@QAE_NH@Z
 
-// FUNCTION: SHH 0x10357300 ?Erase@?$TArray@UTBreakableInclusionItem@@@@QAEXPAUTBreakableInclusionItem@@0@Z
 
-// FUNCTION: SHH 0x103573f0 ?Expand@?$TArray@UTBreakableInclusionItem@@@@AAEXH@Z
 
-// FUNCTION: SHH 0x10357490 ?MoveToNewBuffer@?$TArray@UTBreakableInclusionItem@@@@AAEXXZ
 
-// FUNCTION: SHH 0x10357510 ?SetAllocLength@?$TArray@UTBreakableInclusionItem@@@@QAEXH@Z
 
-// FUNCTION: SHH 0x10357680 ?Allocate@?$TArray@UTBreakableInclusionItem@@@@CAPAUTBreakableInclusionItem@@H@Z
 
-// FUNCTION: SHH 0x10355da0 ??_G?$TArray@UTBreakableInclusionItem@@@@UAEPAXI@Z
 
-// FUNCTION: SHH 0x10356290 ??1?$TProperty_GroupList@UTBreakableInclusionItem@@@@UAE@XZ
 
-// FUNCTION: SHH 0x10356310 ?GetTypeInfo@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBE?AUTTypeInfoPrim@@XZ
 
-// FUNCTION: SHH 0x10356340 ?IsTypeOf@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBE_NUTTypeInfoPrim@@@Z
 
-// FUNCTION: SHH 0x103563c0 ?GetParentTypeInfo@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBE?AUTTypeInfoPrim@@XZ
 
-// FUNCTION: SHH 0x103563f0 ?GetTypeName@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UAEPBDXZ
 
-// FUNCTION: SHH 0x10356410 ?NewProperty@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBEPAUTProperty@@XZ
 
-// FUNCTION: SHH 0x103564f0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBEPAXQAXF@Z
 
-// FUNCTION: SHH 0x10356520 ?GetValue@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBEPAUTBreakableInclusionItem@@QAXF@Z
 
-// FUNCTION: SHH 0x103565c0 ?SetValue@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UAEXPAXABQAUTBreakableInclusionItem@@F@Z
 
-// FUNCTION: SHH 0x103566e0 ?SerializeList@?$TProperty_GroupList@UTBreakableInclusionItem@@@@MAEXAAUTArchive@@PAX1@Z
 
-// FUNCTION: SHH 0x10356830 ?SerializeItem@?$TProperty_GroupList@UTBreakableInclusionItem@@@@MAEXAAUTArchive@@PAX1F@Z
 
-// FUNCTION: SHH 0x10356890 ?ConstrainItem@?$TProperty_GroupList@UTBreakableInclusionItem@@@@MAEXPAXF@Z
 
-// FUNCTION: SHH 0x103568d0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
 
-// FUNCTION: SHH 0x10356980 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
 
-// FUNCTION: SHH 0x10356a60 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
 
-// FUNCTION: SHH 0x10356aa0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
 
-// FUNCTION: SHH 0x10356ae0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
 
-// FUNCTION: SHH 0x10356b40 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
 
-// FUNCTION: SHH 0x10356bc0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
 
-// FUNCTION: SHH 0x10356c70 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTBreakableInclusionItem@@@@QAX@Z
 
-// FUNCTION: SHH 0x10356cd0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTBreakableInclusionItem@@QAXF@Z
 
-// FUNCTION: SHH 0x10356d90 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
 
-// FUNCTION: SHH 0x10357290 ??$rtti_cast@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@@@YAPAU?$TProperty_GroupList@UTBreakableInclusionItem@@@@PAUTRTTI@@@Z
 
-// FUNCTION: SHH 0x10356e10 ??_E?$TProperty_GroupList@UTBreakableInclusionItem@@@@UAEPAXI@Z
 
-// FUNCTION: SHH 0x10356e90 ?SetLength@?$TArray@UTBreakableInclusionItem@@@@QAEXHABUTBreakableInclusionItem@@@Z
 
-// FUNCTION: SHH 0x10357000 ?Add@?$TArray@UTBreakableInclusionItem@@@@QAEHABUTBreakableInclusionItem@@@Z
 
-// FUNCTION: SHH 0x10355610 ?GetTypeInfo@IBreakable@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10355640 ?IsTypeOf@IBreakable@@UBE_NUTTypeInfoPrim@@@Z
-// FUNCTION: SHH 0x103556e0 ?GetParentTypeInfo@IBreakable@@UBE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10355710 ?GetTypeName@IBreakable@@UAEPBDXZ
-// FUNCTION: SHH 0x10355730 ?IsEditorType@IBreakable@@UBE_NXZ
-// FUNCTION: SHH 0x103578b0 ?CreateInstance@?$TScriptDefTemplate@UIBreakable@@@@UAEPAUIInstance@@XZ
-// FUNCTION: SHH 0x10357a30 ?GetTypeInfo@?$TScriptDefTemplate@UIBreakable@@@@UAE?AUTTypeInfoPrim@@XZ
-// FUNCTION: SHH 0x10357a60 ?CreateDefaultInstance@?$TScriptDefTemplate@UIBreakable@@@@MAEPAUIInstance@@XZ
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 // FUNCTION: SHH 0x10354920
 void IBreakable::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
@@ -636,12 +636,68 @@ void IBreakable::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 	m_explosionProps.SlayEd_QueryDrawInfo(this, dList);
 }
 
-// FUNCTION: SHH 0x103576d0 ??$UninitializedCopy@PAUTBreakableInclusionItem@@PAU1@@opt@@YAXPAUTBreakableInclusionItem@@00@Z
 
-// FUNCTION: SHH 0x103577b0 ??$MoveOpt@PAUTBreakableInclusionItem@@PAU1@@detail@opt@@YAXPAUTBreakableInclusionItem@@00U?$IsPODTag@$0A@@01@@Z
+
+
 
 #include "IProjectileManager.h"
+
+// FUNCTION: SHH 0x10355740 ??_GIBreakable@@UAEPAXI@Z
+// FUNCTION: SHH 0x10355780 ??1IDynamicMesh@@UAE@XZ
+// FUNCTION: SHH 0x10355800 ??1TExplosionProperties@@QAE@XZ
+// FUNCTION: SHH 0x10355870 ??4TExplosionProperties@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103559d0 ??4GSound@@QAEAAU0@ABU0@@Z
+// FUNCTION: SHH 0x103562b0 ??1TBreakableInclusionItem@@QAE@XZ
+// FUNCTION: SHH 0x10356e50 ??_G?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10357c00 ??_E?$TScriptDefTemplate@UIBreakable@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10355aa0 ??0?$TArray@UTBreakableInclusionItem@@@@QAE@XZ
+// FUNCTION: SHH 0x10355b20 ??1?$TArray@UTBreakableInclusionItem@@@@UAE@XZ
+// FUNCTION: SHH 0x10355c20 ?OnHeapSwitch@?$TArray@UTBreakableInclusionItem@@@@UAEXXZ
+// FUNCTION: SHH 0x10355c60 ?OnHeapReset@?$TArray@UTBreakableInclusionItem@@@@UAEXXZ
+// FUNCTION: SHH 0x10355de0 ?At@?$TArray@UTBreakableInclusionItem@@@@QAEAAUTBreakableInclusionItem@@H@Z
+// FUNCTION: SHH 0x10355ed0 ??$Destroy@PAUTBreakableInclusionItem@@@opt@@YAXPAUTBreakableInclusionItem@@0@Z
+// FUNCTION: SHH 0x10357220 ?Remove@?$TArray@UTBreakableInclusionItem@@@@QAE_NH@Z
+// FUNCTION: SHH 0x10357300 ?Erase@?$TArray@UTBreakableInclusionItem@@@@QAEXPAUTBreakableInclusionItem@@0@Z
+// FUNCTION: SHH 0x103573f0 ?Expand@?$TArray@UTBreakableInclusionItem@@@@AAEXH@Z
+// FUNCTION: SHH 0x10357490 ?MoveToNewBuffer@?$TArray@UTBreakableInclusionItem@@@@AAEXXZ
+// FUNCTION: SHH 0x10357510 ?SetAllocLength@?$TArray@UTBreakableInclusionItem@@@@QAEXH@Z
+// FUNCTION: SHH 0x10357680 ?Allocate@?$TArray@UTBreakableInclusionItem@@@@CAPAUTBreakableInclusionItem@@H@Z
+// FUNCTION: SHH 0x10355da0 ??_G?$TArray@UTBreakableInclusionItem@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10356290 ??1?$TProperty_GroupList@UTBreakableInclusionItem@@@@UAE@XZ
+// FUNCTION: SHH 0x10356310 ?GetTypeInfo@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10356340 ?IsTypeOf@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103563c0 ?GetParentTypeInfo@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x103563f0 ?GetTypeName@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UAEPBDXZ
+// FUNCTION: SHH 0x10356410 ?NewProperty@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x103564f0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBEPAXQAXF@Z
+// FUNCTION: SHH 0x10356520 ?GetValue@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UBEPAUTBreakableInclusionItem@@QAXF@Z
+// FUNCTION: SHH 0x103565c0 ?SetValue@?$TProperty_GroupList@UTBreakableInclusionItem@@@@UAEXPAXABQAUTBreakableInclusionItem@@F@Z
+// FUNCTION: SHH 0x103566e0 ?SerializeList@?$TProperty_GroupList@UTBreakableInclusionItem@@@@MAEXAAUTArchive@@PAX1@Z
+// FUNCTION: SHH 0x10356830 ?SerializeItem@?$TProperty_GroupList@UTBreakableInclusionItem@@@@MAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x10356890 ?ConstrainItem@?$TProperty_GroupList@UTBreakableInclusionItem@@@@MAEXPAXF@Z
+// FUNCTION: SHH 0x103568d0 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
+// FUNCTION: SHH 0x10356980 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
+// FUNCTION: SHH 0x10356a60 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
+// FUNCTION: SHH 0x10356aa0 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
+// FUNCTION: SHH 0x10356ae0 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
+// FUNCTION: SHH 0x10356b40 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
+// FUNCTION: SHH 0x10356bc0 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
+// FUNCTION: SHH 0x10356c70 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTBreakableInclusionItem@@@@QAX@Z
+// FUNCTION: SHH 0x10356cd0 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTBreakableInclusionItem@@QAXF@Z
+// FUNCTION: SHH 0x10356d90 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@UTBreakableInclusionItem@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
+// FUNCTION: SHH 0x10357290 ??$rtti_cast@U?$TProperty_GroupList@UTBreakableInclusionItem@@@@@@YAPAU?$TProperty_GroupList@UTBreakableInclusionItem@@@@PAUTRTTI@@@Z
+// FUNCTION: SHH 0x10356e10 ??_E?$TProperty_GroupList@UTBreakableInclusionItem@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x10356e90 ?SetLength@?$TArray@UTBreakableInclusionItem@@@@QAEXHABUTBreakableInclusionItem@@@Z
+// FUNCTION: SHH 0x10357000 ?Add@?$TArray@UTBreakableInclusionItem@@@@QAEHABUTBreakableInclusionItem@@@Z
+// FUNCTION: SHH 0x10355610 ?GetTypeInfo@IBreakable@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10355640 ?IsTypeOf@IBreakable@@UBE_NUTTypeInfoPrim@@@Z
+// FUNCTION: SHH 0x103556e0 ?GetParentTypeInfo@IBreakable@@UBE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10355710 ?GetTypeName@IBreakable@@UAEPBDXZ
+// FUNCTION: SHH 0x10355730 ?IsEditorType@IBreakable@@UBE_NXZ
+// FUNCTION: SHH 0x103578b0 ?CreateInstance@?$TScriptDefTemplate@UIBreakable@@@@UAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x10357a30 ?GetTypeInfo@?$TScriptDefTemplate@UIBreakable@@@@UAE?AUTTypeInfoPrim@@XZ
+// FUNCTION: SHH 0x10357a60 ?CreateDefaultInstance@?$TScriptDefTemplate@UIBreakable@@@@MAEPAUIInstance@@XZ
+// FUNCTION: SHH 0x103576d0 ??$UninitializedCopy@PAUTBreakableInclusionItem@@PAU1@@opt@@YAXPAUTBreakableInclusionItem@@00@Z
+// FUNCTION: SHH 0x103577b0 ??$MoveOpt@PAUTBreakableInclusionItem@@PAU1@@detail@opt@@YAXPAUTBreakableInclusionItem@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10355d30 ??$rtti_cast@UTProjectileManager@@@@YAPAUTProjectileManager@@PAUTRTTI@@@Z
-
 // FUNCTION: SHH 0x10355f70 ??$Prop_AddGrpList__@UTBreakableInclusionItem@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTBreakableInclusionItem@@@@FG0H@Z // Bytes match; the referent at +0xca is a __FILE__ string (c:\slayer\pc\srccore\gcore\gobje...) that the unit's path spelling must reproduce.
-

@@ -477,7 +477,7 @@ void TRecordedRumble::Clear() // FUNCTION: SHH 0x1037c5b0
 // FUNCTION: SHH 0x1037d110 ??C?$TResource@UTTextReader@@@@QAEPAUTTextReader@@XZ
 
 
-// IRumbleRecorder::StopRumble
+
 
 
 

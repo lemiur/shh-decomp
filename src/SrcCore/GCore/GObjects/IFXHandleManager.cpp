@@ -746,7 +746,7 @@ void IFXHandleManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMap
 
 	TFXEffectsInstanceManager::Reset();
 }
-
+// TFXHandlePool::Reset
 void TFXHandlePool::Reset() // FUNCTION: SHH 0x1072cc70
 {
 	for (unsigned int i = 0; i < MaxHandles; ++i)
@@ -821,7 +821,7 @@ void TFXHandlePool::Reset() // FUNCTION: SHH 0x1072cc70
 
 
 
-// TFXHandlePool::Reset
+
 
 
 

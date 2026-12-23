@@ -3914,7 +3914,7 @@ void* TResourceManager::LoadAssetTree(void* pData, unsigned int platform) // FUN
 
 
 
-// SetLoadComplete (0x10f1cfb0) defined below to preserve line numbers.
+
 
 
 
@@ -4515,7 +4515,7 @@ void TResourceManager::SetLoadComplete() // FUNCTION: SHH 0x10f1cfb0
 		Log(TString("\tTotal bytes read from disk : %d KB\n", totalBytes >> 10));
 	}
 }
-
+// SetLoadComplete (0x10f1cfb0) defined below to preserve line numbers.
 void TResourceManager::Tick(float& elapsedTime, unsigned int& flags) // FUNCTION: SHH 0x10f1d600
 {
 }

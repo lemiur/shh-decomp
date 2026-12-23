@@ -12,24 +12,24 @@
 #undef GetObject
 #include "GO.h"
 #include "ICameraControl.h"
-// FUNCTION: SHH 0x10481c40 ??0?$TArray@PAUTCameraControlComponentBase@@@@QAE@XZ
-// FUNCTION: SHH 0x10481cc0 ??1?$TArray@PAUTCameraControlComponentBase@@@@UAE@XZ
-// FUNCTION: SHH 0x10481db0 ?OnHeapSwitch@?$TArray@PAUTCameraControlComponentBase@@@@UAEXXZ
-// FUNCTION: SHH 0x10481df0 ?OnHeapReset@?$TArray@PAUTCameraControlComponentBase@@@@UAEXXZ
-// FUNCTION: SHH 0x10482b60 ??_E?$TArray@PAUTCameraControlComponentBase@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x104831f0 ?At@?$TArray@PAUTCameraControlComponentBase@@@@QAEAAPAUTCameraControlComponentBase@@H@Z
-// FUNCTION: SHH 0x10481830 ??1?$IInstancePtr@UICameraControlHelper@@@@QAE@XZ
 
-// FUNCTION: SHH 0x10483120 ??1?$IInstancePtr@UICameraControl@@@@QAE@XZ
+
+
+
+
+
+
+
+
 
 // include: c:\slayer\PC
-// FUNCTION: SHH 0x104832e0 ??$Prop_AddGrpList__@UTPrimaryFocus@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTPrimaryFocus@@@@FG0H@Z
 
-// FUNCTION: SHH 0x10483c40 ??$Prop_AddGrpList__@UTCameraControlBlenderData@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@FG0H@Z
 
-// FUNCTION: SHH 0x10482520 ??$XML_Element@UTObjectPoint@@@TXMLPropertyFormatter@@QAEXPBDAAUTObjectPoint@@00@Z
-// FUNCTION: SHH 0x10484870 ??$XML_Element@UTObjectPoint@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTObjectPoint@@11@Z
-// FUNCTION: SHH 0x10486a80 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+
+
+
+
+
 
 
 
@@ -109,12 +109,11 @@ void TCameraControlComponentBase::Prop_Serialize(TScriptDef* pScriptDef) // FUNC
 {
 }
 
-
-
-
 void TCameraControlComponentBase::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x10471e50
 {
 }
+
+
 
 
 
@@ -132,7 +131,7 @@ void TCameraControlComponentBase::GetDebugStrings(TArray<TColorString>& dStrings
 
 
 
-// FUNCTION: SHH 0x1047fdb0 ??_ETCameraControlComponentBase@@UAEPAXI@Z
+
 
 
 
@@ -175,6 +174,7 @@ TCamComPrimaryFocusList::TCamComPrimaryFocusList() // FUNCTION: SHH 0x10471ed0
 {
 }
 
+
 TCamComPrimaryFocusList::~TCamComPrimaryFocusList() // FUNCTION: SHH 0x10471f80
 {
 }
@@ -198,10 +198,6 @@ void TCamComPrimaryFocusList::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
 
-
-
-
-
 void TCamComPrimaryFocusList::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) // FUNCTION: SHH 0x104720b0
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
@@ -209,11 +205,15 @@ void TCamComPrimaryFocusList::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dLi
 
 
 
+
+
+
+
+
 void TCamComPrimaryFocusList::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104720d0
 {
 	formatter.XML_ElementList("FocusList", m_dFocusList, m_dFocusList.Length());
 }
-
 
 
 
@@ -261,6 +261,7 @@ void TCamComPrimaryFocusList::ModifyCameraData(TCamData& modified, TControlInput
 
 	modified.m_foc = m_sphere.center; TTimerManager::PopTimer(__FILE__, __LINE__);
 }
+
 
 
 
@@ -314,7 +315,6 @@ TCamComPositioning::~TCamComPositioning() // FUNCTION: SHH 0x104729f0
 }
 
 
-
 void TCamComPositioning::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10472a10
 {	pScriptDef->Prop_AddDrp("Type", m_type, 0, g_pPresetDesc, 9)->SetHelpText("Positioning Type. Anything with 'Tracking' will adjust view vector to look at focal object(s) that were defined with a 'Focus Primary' list");
 	pScriptDef->Prop_AddInstPtr("Helper Object", m_helper, 0)->SetHelpText("Set this to a *keyframed* ICameraControlHelper to control rail positioning. The closest ICameraControlHelper keyframe to the player dictates the camera position along the rail. Both must have the same number of keyframes.");
@@ -329,6 +329,7 @@ void TCamComPositioning::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, I
     }
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
 }
+
 
 
 
@@ -358,7 +359,6 @@ void TCamComPositioning::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNC
 		formatter.XML_Attr("Type", TypeString);
 	}
 }
-
 
 
 void TCamComPositioning::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10472d20
@@ -492,6 +492,7 @@ TCamComConstrainDistance::~TCamComConstrainDistance() // FUNCTION: SHH 0x1047380
 {
 }
 
+
 void TCamComConstrainDistance::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10473820
 {
 	pScriptDef->Prop_AddFlt("Minimum Distance", m_min, 0, -1.0e38f, 1.0e38f)->SetHelpText("The minimum distance between the primary focal point and the camera position");
@@ -503,7 +504,6 @@ void TCamComConstrainDistance::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
 }
-
 
 
 
@@ -549,7 +549,6 @@ void TCamComConstrainDistance::ModifyCameraData(TCamData& modified, TControlInpu
 }
 
 
-
 void TCamComConstrainDistance::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473af0
 {
 
@@ -563,20 +562,16 @@ void TCamComConstrainDistance::GetDebugStrings(TArray<TColorString>& dStrings) /
 
 
 
-
-
-
-
-
-
 TCamComConstrainPosition::TCamComConstrainPosition() // FUNCTION: SHH 0x10473c20
 {
 	m_helper = static_cast<ICameraControlHelper*>(0);
 }
 
+
 TCamComConstrainPosition::~TCamComConstrainPosition() // FUNCTION: SHH 0x10473cc0
 {
 }
+
 
 void TCamComConstrainPosition::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10473ce0
 {
@@ -598,6 +593,11 @@ void TCamComConstrainPosition::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
 
 
 void TCamComConstrainPosition::XML_Serialize(TXMLPropertyFormatter& formatter) {} // FUNCTION: SHH 0x10473ea0
+
+
+
+
+
 void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10473eb0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONSTRAINPOSITION_MODIFYCAMERADATA");
@@ -608,6 +608,9 @@ void TCamComConstrainPosition::ModifyCameraData(TCamData& modified, TControlInpu
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
+
+
+
 void TCamComConstrainPosition::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10473f30
 {
 
@@ -617,6 +620,10 @@ void TCamComConstrainPosition::GetDebugStrings(TArray<TColorString>& dStrings) /
 
 }
 
+
+
+
+
 TCamComConstrainRotation::TCamComConstrainRotation() // FUNCTION: SHH 0x104740c0
 {
     m_maxPitch = 45.0f;
@@ -625,9 +632,11 @@ TCamComConstrainRotation::TCamComConstrainRotation() // FUNCTION: SHH 0x104740c0
     m_helper = static_cast<ICameraControlHelper*>(0);
 }
 
+
 TCamComConstrainRotation::~TCamComConstrainRotation() // FUNCTION: SHH 0x10474190
 {
 }
+
 
 void TCamComConstrainRotation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104741b0
 {
@@ -647,25 +656,16 @@ void TCamComConstrainRotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
 }
 
+
+
+
+
 void TCamComConstrainRotation::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10474410
 {
 	formatter.XML_Attr("MaximumPitch", m_maxPitch);
 	formatter.XML_Attr("MaximumYaw", m_maxYaw);
 	formatter.XML_Attr("KeepPositionFixed", m_bKeepPositionFixed);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -726,12 +726,6 @@ void TCamComConstrainRotation::GetDebugStrings(TArray<TColorString>& dStrings) /
 	dStrings.Add(TColorString(TempString));
 
 }
-
-
-
-
-
-
 
 
 
@@ -812,6 +806,7 @@ void TCamComConstrainFOV::GetDebugStrings(TArray<TColorString>& dStrings) // FUN
     dStrings.Add(TColorString(TempString));
 }
 
+
 void TCamComConstrainFOV::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10474f60
 {
     if (!pScriptMessage)
@@ -845,6 +840,7 @@ TCamComControlOrientation::~TCamComControlOrientation() // FUNCTION: SHH 0x10475
 {
 }
 
+
 void TCamComControlOrientation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10475030
 {
 	pScriptDef->Prop_AddFlt("Yaw Rate", m_yawRate, 0, -1.0e38f, 1.0e38f)->SetHelpText("The rate that the yaw is affected by input");
@@ -863,10 +859,14 @@ void TCamComControlOrientation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& d
 
 
 
-
 void TCamComControlOrientation::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104750e0
 {	formatter.XML_Attr("YawRate", m_yawRate); formatter.XML_Attr("PitchRate", m_pitchRate);
 }
+
+
+
+
+
 void TCamComControlOrientation::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10475120
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_CONTROLORIENTATION_MODIFYCAMERADATA");
 	TVector view = modified.m_pos - modified.m_foc;
@@ -907,17 +907,11 @@ void TCamComControlOrientation::ModifyCameraData(TCamData& modified, TControlInp
 
 
 
-
-
 void TCamComControlOrientation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104753b0
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << CONTROL ORIENTATION >>"));
 
 }
-
-
-
-
 
 
 
@@ -949,6 +943,7 @@ TCamComControlPivot::~TCamComControlPivot() // FUNCTION: SHH 0x10475530
 {
 }
 
+
 void TCamComControlPivot::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10475550
 {
 	pScriptDef->Prop_AddFlt("Yaw Rate", m_yawRate, 0, 0.0f, 1.0e38f)->SetHelpText("The rate at which the user pivots the camera left and right in degrees per second (Mouse only).");
@@ -964,6 +959,13 @@ void TCamComControlPivot::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, 
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
 }
 
+
+
+
+
+
+
+
 void TCamComControlPivot::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10475690
 {
 	formatter.XML_Attr("YawRate", m_yawRate);
@@ -972,6 +974,9 @@ void TCamComControlPivot::XML_Serialize(TXMLPropertyFormatter& formatter) // FUN
 	formatter.XML_Attr("PitchMax", m_pitchMax);
 	formatter.XML_Attr("Auto Center", m_AutoCenter);
 }
+
+
+
 
 void TCamComControlPivot::Trigger() // FUNCTION: SHH 0x10475710
 {
@@ -983,6 +988,7 @@ void TCamComControlPivot::Trigger() // FUNCTION: SHH 0x10475710
 	m_YawSmooth = 0.0f;
 }
 
+
 void TCamComControlPivot::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10475780
 {
 	m_yaw = 0.0f;
@@ -992,12 +998,6 @@ void TCamComControlPivot::Reset(TCamData& camData, float resetTime) // FUNCTION:
 	m_PitchSmooth = 0.0f;
 	m_YawSmooth = 0.0f;
 }
-
-
-
-
-
-
 
 
 void TCamComControlPivot::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x104757f0
@@ -1064,12 +1064,6 @@ void TCamComControlPivot::GetDebugStrings(TArray<TColorString>& dStrings) // FUN
 
 
 
-
-
-
-
-
-
 TCamComCollideGeometry::TCamComCollideGeometry() // FUNCTION: SHH 0x10476570
 {
     m_IsColliding = false; m_traceRadius = 0.0f; m_t0to1 = 0.0f;
@@ -1078,6 +1072,8 @@ TCamComCollideGeometry::TCamComCollideGeometry() // FUNCTION: SHH 0x10476570
 TCamComCollideGeometry::~TCamComCollideGeometry() // FUNCTION: SHH 0x104765c0
 {
 }
+
+
 void TCamComCollideGeometry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104765e0
 {
 	pScriptDef->Prop_AddFlt("Trace Radius", m_traceRadius, 0, -1.0e38f, 1.0e38f)->SetHelpText("The radius of the sphere to trace from focus to position");
@@ -1085,6 +1081,10 @@ void TCamComCollideGeometry::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION:
 }
 
 void TCamComCollideGeometry::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICameraControl* pOwner) { TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner); } // FUNCTION: SHH 0x10476640
+
+
+
+
 
 
 
@@ -1132,8 +1132,6 @@ void TCamComCollideGeometry::ModifyCameraData(TCamData& modified, TControlInput&
 
 
 
-
-
 void TCamComCollideGeometry::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104767f0
 {
 
@@ -1152,11 +1150,6 @@ void TCamComCollideGeometry::GetDebugStrings(TArray<TColorString>& dStrings) // 
 
 
 
-
-
-
-
-
 TCamComSmoothing::TCamComSmoothing() // FUNCTION: SHH 0x10476ae0
 {
 	m_focusSmoothing = 0.15f;
@@ -1168,6 +1161,7 @@ TCamComSmoothing::TCamComSmoothing() // FUNCTION: SHH 0x10476ae0
 TCamComSmoothing::~TCamComSmoothing() // FUNCTION: SHH 0x10476b70
 {
 }
+
 
 void TCamComSmoothing::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10476ba0
 {
@@ -1188,16 +1182,22 @@ void TCamComSmoothing::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICa
 
 
 
-
 void TCamComSmoothing::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10476c80
 {
     m_lastData = camData;
 }
+
+
+
 void TCamComSmoothing::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10476cb0
 {	formatter.XML_Attr("FocusSmoothing", m_focusSmoothing);
 	formatter.XML_Attr("PositionSmoothing", m_positionSmoothing);
 	formatter.XML_Attr("FOVSmoothing", m_fovSmoothing);
 }
+
+
+
+
 void TCamComSmoothing::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10476d00
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_SMOOTHING_MODIFYCAMERADATA");
 	if (!bFirstTime)
@@ -1214,6 +1214,9 @@ void TCamComSmoothing::ModifyCameraData(TCamData& modified, TControlInput& input
 }
 
 
+
+
+
 void TCamComSmoothing::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10476fa0
 {
 
@@ -1222,11 +1225,6 @@ void TCamComSmoothing::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTI
 	dStrings.Add(TColorString(TempString));
 
 }
-
-
-
-
-
 
 
 
@@ -1244,12 +1242,17 @@ TCamComFraming::TCamComFraming() // FUNCTION: SHH 0x104770e0
 TCamComFraming::~TCamComFraming() // FUNCTION: SHH 0x10477140
 {
 }
+
+
 void TCamComFraming::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10477160
 {	TCameraControlComponentBase::Init(pOwner);
 	TArray<TCameraControlComponentBase*> dList;
 	if (pOwner->GetComponents(1, dList)) m_focusList = rtti_cast<TCamComPrimaryFocusList>(dList[0]);
 	ASSERTMSG(m_focusList != NULL, TErrorString("Error in Camera Control Component 'Framing'. There must be a 'Focus Primary' component higher in the component list."));
 }
+
+
+
 void TCamComFraming::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10477270
 {
 	pScriptDef->Prop_AddFlt("Distance vs. FOV", m_distVsFov, 0, 0.0f, 1.0f)->SetHelpText("Ratio to adjust either distance or FOV in order to frame objects. 1.0f = just use distance, 0.0f = just use FOV, in between uses portion of both.");
@@ -1269,18 +1272,15 @@ void TCamComFraming::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICame
 
 
 
-
-
-
-
-
-
 void TCamComFraming::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10477360
 {
 	formatter.XML_Attr("DistanceVsFOV", m_distVsFov);
 	formatter.XML_Attr("DefaultFOV", m_defaultFov);
 	formatter.XML_Attr("FrameSize", m_frameSize);
 }
+
+
+
 void TCamComFraming::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x104773b0
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_FRAMING_MODIFYCAMERADATA");
 	float minAngle = 0.0f;
@@ -1337,6 +1337,7 @@ void TCamComFraming::ModifyCameraData(TCamData& modified, TControlInput& input, 
 }
 
 
+
 void TCamComFraming::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10477860
 {
 
@@ -1349,17 +1350,16 @@ void TCamComFraming::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION
 
 
 
-
-
-
-
-
 TCamComBlending::TCamComBlending() // FUNCTION: SHH 0x104779a0
 {
 }
+
+
 TCamComBlending::~TCamComBlending() // FUNCTION: SHH 0x10477a00
 {
 }
+
+
 void TCamComBlending::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10477a60
 {	pScriptDef->Prop_AddGrpList_("Blenders", m_dBlenderList, 8, 0, __FILE__, __LINE__)->SetHelpText("A list of blenders that effect universal or single camera specific ways of blending between cameras.");
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
@@ -1369,8 +1369,6 @@ void TCamComBlending::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICam
 {
     TCameraControlComponentBase::SlayEd_QueryDrawInfo(dList, pOwner);
 }
-
-
 
 
 
@@ -1395,10 +1393,15 @@ void TCamComBlending::ModifyCameraData(TCamData& modified, TControlInput& input,
 {
 }
 
+
 void TCamComBlending::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10477b40
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << BLENDING >>"));
 }
+
+
+
+
 void TCamComBlending::FindBestBlender(ICameraControl* from, ICameraControl* to, int& bestScore, TCameraControlBlenderData** bestBlender) // FUNCTION: SHH 0x10477bf0
 {
 	for (int i = 0, nBlenders = m_dBlenderList.Length(); i < nBlenders; ++i)
@@ -1416,11 +1419,6 @@ void TCamComBlending::FindBestBlender(ICameraControl* from, ICameraControl* to, 
 
 
 
-
-
-
-
-
 TCamComLookAhead::TCamComLookAhead() // FUNCTION: SHH 0x10477c80
 {
 	m_lookAngle = 30.0f;
@@ -1434,6 +1432,8 @@ TCamComLookAhead::TCamComLookAhead() // FUNCTION: SHH 0x10477c80
 TCamComLookAhead::~TCamComLookAhead() // FUNCTION: SHH 0x10477cf0
 {
 }
+
+
 void TCamComLookAhead::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10477d10
 {	TCameraControlComponentBase::Init(pOwner);
 	TArray<TCameraControlComponentBase*> dList;
@@ -1443,6 +1443,9 @@ void TCamComLookAhead::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10477d10
 	}
 	ASSERTMSG(m_objectPoint != NULL, TErrorString("Error in Camera Control Component 'Look Ahead'. There must be a 'Focus Primary' component higher in the component list that contains an object to focus on."));
 }
+
+
+
 void TCamComLookAhead::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10477e20
 {
 	pScriptDef->Prop_AddFlt("Look Angle", m_lookAngle, 0, 0.0f, 1.0e38f)->SetHelpText("Number of degrees to look ahead of focal object (usually player) when facing fully left or right.");
@@ -1461,22 +1464,19 @@ void TCamComLookAhead::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, ICa
 
 
 
-
-
-
-
-
-
-
 void TCamComLookAhead::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10477ed0
 {
     formatter.XML_Attr("LookAngle", m_lookAngle);
 }
+
+
+
 void TCamComLookAhead::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10477f00
 {
     m_accel = 0.0f;
     m_relDot = 0.0f;
 }
+
 
 void TCamComLookAhead::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10477f30
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "CAMCOM_LOOKAHEAD_MODIFYCAMERADATA");
@@ -1522,6 +1522,7 @@ void TCamComLookAhead::ModifyCameraData(TCamData& modified, TControlInput& input
 
 
 
+
 void TCamComLookAhead::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104782f0
 {
 
@@ -1540,20 +1541,19 @@ TCamComFirstPerson::TCamComFirstPerson() // FUNCTION: SHH 0x10478420
 
 
 
-
-
-
-
-
 TCamComFirstPerson::~TCamComFirstPerson() // FUNCTION: SHH 0x10478480
 {
 }
+
 
 void TCamComFirstPerson::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x104784b0
 {
     TCameraControlComponentBase::Init(pOwner);
     m_Focus.Init();
 }
+
+
+
 void TCamComFirstPerson::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104784e0
 {
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
@@ -1608,6 +1608,7 @@ void TCamComFirstPerson::Trigger() // FUNCTION: SHH 0x104786c0
 	}
 }
 
+
 void TCamComFirstPerson::UnTrigger() // FUNCTION: SHH 0x10478740
 {
 	IObject* pObject = m_Focus.m_point.GetObject();
@@ -1618,14 +1619,13 @@ void TCamComFirstPerson::UnTrigger() // FUNCTION: SHH 0x10478740
 	}
 }
 
+
+
+
 void TCamComFirstPerson::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x104787c0
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << FIRST PERSON >>"));
 }
-
-
-
-
 
 
 
@@ -1643,26 +1643,23 @@ TCamData::TCamData() // FUNCTION: SHH 0x10478870
 	m_roll = 0.0f;
 	m_fov = 45.0f;
 }
+
+
 TString TCamData::GetDebugString() // FUNCTION: SHH 0x104789d0
 {	return TString("POS:<%.2f %.2f %.2f>  FOC:<%.2f %.2f %.2f>  Dist:%.2f  FOV:%.2f", m_pos.x, m_pos.y, m_pos.z, m_foc.x, m_foc.y, m_foc.z, (m_pos - m_foc).Length(), m_fov);
 }
+
+
+
+
+
+
+
 
 TPropVector::TPropVector() // FUNCTION: SHH 0x10478b20
 	: m_v(0.0f, 0.0f, 0.0f)
 {
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -1672,14 +1669,13 @@ void TPropVector::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1047
 	pScriptDef->Prop_AddFlt("Y", m_v.y, 0, -1.0e38f, 1.0e38f)->SetHelpText("The Y component (down (-y) to up (+y))");
 	pScriptDef->Prop_AddFlt("Z", m_v.z, 0, -1.0e38f, 1.0e38f)->SetHelpText("The Z component (back (-z) to front (+z))");
 }
+
+
+
 TString TPropVector::GetDebugString() // FUNCTION: SHH 0x10478c20
 {
 	return TString("<X:%.2f Y:%.2f Z:%.2f>", m_v.x, m_v.y, m_v.z);
 }
-
-
-
-
 
 
 
@@ -1701,6 +1697,10 @@ TObjectPoint::TObjectPoint() // FUNCTION: SHH 0x10478c90
 	m_objectOrWorldRelative = 0;
 	m_bInitializedObjects = false;
 }
+
+
+
+
 
 void TObjectPoint::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10478e10
 {
@@ -1768,6 +1768,7 @@ void TObjectPoint::InitObjects() // FUNCTION: SHH 0x10479110
 	}
 }
 
+
 bool TObjectPoint::Update() // FUNCTION: SHH 0x104791c0
 {
 	if (!m_bInitializedObjects)
@@ -1830,7 +1831,6 @@ bool TObjectPoint::Update() // FUNCTION: SHH 0x104791c0
 
 
 
-
 TString TObjectPoint::GetDebugString() // FUNCTION: SHH 0x10479410
 {
 
@@ -1841,10 +1841,18 @@ TString TObjectPoint::GetDebugString() // FUNCTION: SHH 0x10479410
 
 }
 
+
+
 IObject* TObjectPoint::GetObject() // FUNCTION: SHH 0x10479550
 {
 	return m_bUsePlayer ? TGO::GetPlayer() : TGO::GetObject(m_objId, false);
 }
+
+
+
+
+
+
 
 TPrimaryFocus::TPrimaryFocus() // FUNCTION: SHH 0x10479590
 {
@@ -1855,20 +1863,16 @@ TPrimaryFocus::TPrimaryFocus() // FUNCTION: SHH 0x10479590
 
 
 
-
-
-
-
-
-
-
-
 void TPrimaryFocus::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104795d0
 {
 	pScriptDef->Prop_AddGrp_("Focal Point", m_point, 0, __FILE__, __LINE__);
 	pScriptDef->Prop_AddFlt("Reject Distance", m_rejectDistance, 0, 0.0f, 1e38f)->SetHelpText("The maximum distance this focal point can get from the primary focal point ('Focus Object 0') before releasing (0.0f = never release)");
 	pScriptDef->Prop_AddFlt("Clamp Distance", m_clampDistance, 0, 0.0f, 1e38f)->SetHelpText("The maximum distance this focal point can get from the primary focal point ('Focus Object 0') before clamping (0.0f = never clamp)");
 }
+
+
+
+
 
 void TPrimaryFocus::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x104796c0
 {
@@ -1877,10 +1881,14 @@ void TPrimaryFocus::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION:
 	formatter.XML_Attr("ClampDistance", m_clampDistance);
 }
 
+
+
 bool TPrimaryFocus::Init() // FUNCTION: SHH 0x10479710
 {
     return m_point.Init();
 }
+
+
 
 void TPrimaryFocus::Update(TVector* center) // FUNCTION: SHH 0x10479730
 {	m_bActive = m_point.Update();
@@ -1900,10 +1908,48 @@ void TPrimaryFocus::Update(TVector* center) // FUNCTION: SHH 0x10479730
 	}
 }
 
+
+
+
+
+
+
+
+
+
+
+
 TString TPrimaryFocus::GetDebugString() // FUNCTION: SHH 0x10479910
 {
     return TString("%s Reject:%.2f Clamp:%.2f <%s>", m_bActive ? "[X]" : "[ ]", m_rejectDistance, m_clampDistance, *m_point.GetDebugString());
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// GLOBAL: SHH 0x118e4ae0
+const char* g_pDescBounds[6] = { "Point", "Cylinder", "Sphere", "Box", "Plane", 0 };
+// GLOBAL: SHH 0x118e4af8
+const char* g_pDescBlendDir[4] = { "In", "Out", "In and Out", 0 };
+// GLOBAL: SHH 0x118e4b08
+const char* g_pDescFullscreenEffectType[6] = { "None", "Cross Fade", "Wipe", "Blur", "Radial Blur", 0 };
+// GLOBAL: SHH 0x118e4b20
+const char* g_pDescWipeDirection[5] = { "Left to Right", "Right to Left", "Top to Bottom", "Bottom to Top", 0 };
 
 THelperBound::THelperBound() // FUNCTION: SHH 0x104799e0
 {
@@ -1928,28 +1974,6 @@ void THelperBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x104
 	pScriptDef->Prop_AddFlt("Length", m_length, 0, 1.0f, 1e38f)->nSlayEdPropType = 2;
 	pScriptDef->Prop_AddDrp("Bound Type", reinterpret_cast<unsigned int&>(m_type), 0, g_pDescBounds, 5)->SetHelpText("Determines what geometry to use as the bounding area.")->nSlayEdPropType = 2;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-// GLOBAL: SHH 0x118e4ae0
-const char* g_pDescBounds[6] = { "Point", "Cylinder", "Sphere", "Box", "Plane", 0 };
-// GLOBAL: SHH 0x118e4af8
-const char* g_pDescBlendDir[4] = { "In", "Out", "In and Out", 0 };
-// GLOBAL: SHH 0x118e4b08
-const char* g_pDescFullscreenEffectType[6] = { "None", "Cross Fade", "Wipe", "Blur", "Radial Blur", 0 };
-// GLOBAL: SHH 0x118e4b20
-const char* g_pDescWipeDirection[5] = { "Left to Right", "Right to Left", "Top to Bottom", "Bottom to Top", 0 };
 
 void THelperBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList, unsigned int flags) // FUNCTION: SHH 0x10479b80
 {
@@ -2010,39 +2034,15 @@ bool THelperBound::ContainsPoint(const TVector& v) const // FUNCTION: SHH 0x1047
 	return false;
 }
 
-TString THelperBound::GetDebugString() // FUNCTION: SHH 0x1047ad60
-{	return TString("'%s' Rad:%.2f Height:%.2f Wid:%.2f Len:%.2f", g_pDescBounds[m_type], m_radius, m_height, m_width, m_length);
-}
 
-TControlInput::TControlInput() // FUNCTION: SHH 0x1047ade0
-{
-	m_bUsingMouse = false;
-	m_moveInput.Zero();
-	m_rotInput.Set(0.0f, 0.0f);
-	m_fovZoom.Set(0.0f, 0.0f);
-}
 
-void TControlInput::Interpolate(TControlInput& to, float t) // FUNCTION: SHH 0x1047ae80
-{
-    TVector moveInput = m_moveInput * (1.0 - t) + to.m_moveInput * t;
-    m_moveInput = moveInput;
-    m_rotInput = TGO::InterpolateArbitrary(m_rotInput, to.m_rotInput, t);
-    m_fovZoom = TGO::InterpolateArbitrary(m_fovZoom, to.m_fovZoom, t);
-}
 
-void TControlInput::GetInput(float smooth) // FUNCTION: SHH 0x1047af70
-{
-	TControlInput input;
-	TGO::GetCameraManager()->GetCameraInput(m_bUsingMouse, input.m_moveInput, input.m_rotInput, input.m_fovZoom, false, !TGO::InTimeFreezeMode(), INPUT_STREAM_COUNT);
-	MathRange(smooth, 0.001f, 1.0f); // Original quirk (R36): the clamp result is discarded.
-	Interpolate(input, smooth);
-}
 
-TActiveCameraControl::TActiveCameraControl() // FUNCTION: SHH 0x1047b040
-{
-    m_weight = 1.0f;
-    m_camera = 0;
-}
+
+
+
+
+
 
 
 
@@ -2110,16 +2110,72 @@ void THelperBound::ConstrainPoint(TVector& pos, TVector* foc) // FUNCTION: SHH 0
 	}
 	pos = newPos; }
 
+TString THelperBound::GetDebugString() // FUNCTION: SHH 0x1047ad60
+{	return TString("'%s' Rad:%.2f Height:%.2f Wid:%.2f Len:%.2f", g_pDescBounds[m_type], m_radius, m_height, m_width, m_length);
+}
+
+TControlInput::TControlInput() // FUNCTION: SHH 0x1047ade0
+{
+	m_bUsingMouse = false;
+	m_moveInput.Zero();
+	m_rotInput.Set(0.0f, 0.0f);
+	m_fovZoom.Set(0.0f, 0.0f);
+}
+
+
+void TControlInput::Interpolate(TControlInput& to, float t) // FUNCTION: SHH 0x1047ae80
+{
+    TVector moveInput = m_moveInput * (1.0 - t) + to.m_moveInput * t;
+    m_moveInput = moveInput;
+    m_rotInput = TGO::InterpolateArbitrary(m_rotInput, to.m_rotInput, t);
+    m_fovZoom = TGO::InterpolateArbitrary(m_fovZoom, to.m_fovZoom, t);
+}
+
+void TControlInput::GetInput(float smooth) // FUNCTION: SHH 0x1047af70
+{
+	TControlInput input;
+	TGO::GetCameraManager()->GetCameraInput(m_bUsingMouse, input.m_moveInput, input.m_rotInput, input.m_fovZoom, false, !TGO::InTimeFreezeMode(), INPUT_STREAM_COUNT);
+	MathRange(smooth, 0.001f, 1.0f); // Original quirk (R36): the clamp result is discarded.
+	Interpolate(input, smooth);
+}
+
+
+
+
+
+
+
+TActiveCameraControl::TActiveCameraControl() // FUNCTION: SHH 0x1047b040
+{
+    m_weight = 1.0f;
+    m_camera = 0;
+}
+
+
 TActiveCameraControl::TActiveCameraControl(ICameraControl* pCamera) // FUNCTION: SHH 0x1047b080
 {
     m_weight = 1.0f;
     m_camera = pCamera;
 }
 
+
+
+
+
+
+
 void TCameraControlBlender::Tick(float elapsed) // FUNCTION: SHH 0x1047b0c0
 {	m_elapsed += elapsed;
 	if (m_elapsed > m_time.GetDuration() || m_time.GetType() == ITP_NONE) m_bActive = false;
 }
+
+
+
+
+
+
+
+
 
 void TCameraControlBlender::Set(TInterpTime& time, ICameraControl* from, ICameraControl* to, TCamData& current) // FUNCTION: SHH 0x1047b130
 {	m_bCacheActive = m_bActive && m_elapsed != 0.0;
@@ -2129,76 +2185,20 @@ void TCameraControlBlender::Set(TInterpTime& time, ICameraControl* from, ICamera
 	m_elapsed = 0.0f;
 }
 
+
+
+
+
+
+
+
+
+
 void TCameraControlBlender::GetData(TCamData& data) // FUNCTION: SHH 0x1047b200
 {	float t = m_time.Get(m_elapsed);
 	if (m_bCacheActive) m_cache.Interp(m_to->GetCameraData(), t, data);
 	else m_from->GetCameraData().Interp(m_to->GetCameraData(), t, data);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2226,6 +2226,10 @@ void TCameraControlBlenderData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTI
 	pScriptDef->Prop_AddGrp_("Effect", m_effectData, 0, __FILE__, __LINE__)->SetHelpText("A fullscreen effect to use during blend transition");
 }
 
+
+
+
+
 void TCameraControlBlenderData::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1047b3b0
 {	if (formatter.XML_IsReading())
 	{	TString BlendString;
@@ -2245,6 +2249,15 @@ void TCameraControlBlenderData::XML_Serialize(TXMLPropertyFormatter& formatter) 
 	formatter.XML_Attr("SpecificCameraName", m_specificCameraName);
 }
 
+
+
+
+
+
+
+
+
+
 TString TCameraControlBlenderData::GetDebugString() // FUNCTION: SHH 0x1047b520
 {
 
@@ -2254,6 +2267,7 @@ TString TCameraControlBlenderData::GetDebugString() // FUNCTION: SHH 0x1047b520
 	return TString("Dir:'%s'  Specific:'%s'  Dur:%.2f  Type:'%s'", g_pDescBlendDir[m_dir], m_specificCamera ? m_specificCamera->GetName() : "NULL", m_interpTime.GetDuration(), g_pInterpModes[m_interpTime.GetType()]);
 
 }
+
 
 int TCameraControlBlenderData::ScoreBlender(ICameraControl* owner, ICameraControl* from, ICameraControl* to) // FUNCTION: SHH 0x1047b5d0
 {
@@ -2295,6 +2309,12 @@ int TCameraControlBlenderData::ScoreBlender(ICameraControl* owner, ICameraContro
 	return score;
 }
 
+
+
+
+
+
+
 void TFullscreenEffect::Tick(float elapsed) // FUNCTION: SHH 0x1047b780
 {
 	if (m_bActive)
@@ -2308,6 +2328,8 @@ void TFullscreenEffect::Tick(float elapsed) // FUNCTION: SHH 0x1047b780
 	}
 }
 
+
+
 void TFullscreenEffect::Set(TFullscreenEffectData& effect) // FUNCTION: SHH 0x1047b7e0
 {
 	m_data.Toggle(false);
@@ -2316,12 +2338,40 @@ void TFullscreenEffect::Set(TFullscreenEffectData& effect) // FUNCTION: SHH 0x10
 	m_bActive = m_data.Toggle(true);
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 void TFullscreenEffectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1047b860
 {
 	pScriptDef->Prop_AddDrp("Type", reinterpret_cast<unsigned int&>(m_type), 0, g_pDescFullscreenEffectType, 5)->SetHelpText("The type of effect to use");
 	pScriptDef->Prop_AddDrp("Wipe Direction", reinterpret_cast<unsigned int&>(m_dir), 0, g_pDescWipeDirection, 4)->SetHelpText("The direction of the wipe if using the wipe effect");
 	pScriptDef->Prop_AddStr("Effect Name", m_EffectName, 0)->SetHelpText("The name of the effect to use for radial blurs or sequences.");
 }
+
+
+
 
 void TFullscreenEffectData::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1047b900
 {
@@ -2361,21 +2411,78 @@ void TFullscreenEffectData::XML_Serialize(TXMLPropertyFormatter& formatter) // F
 	formatter.XML_Attr("EffectName", m_EffectName);
 }
 
+
+
+
+
+
+
+
 bool TFullscreenEffectData::Toggle(bool bOn) // FUNCTION: SHH 0x1047bb10
 {
     bool bResult = false;
     return bResult;
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 TCameraControlComponentController::TCameraControlComponentController() // FUNCTION: SHH 0x1047bb30
 {
 	ICameraControlManager::GetCameraControlManager()->SetTrait(0, *this);
 }
 
+
 TCameraControlComponentController::TCameraControlComponentController(const TCameraControlComponentController& aController) // FUNCTION: SHH 0x1047bba0
 {
 	*this = aController;
 }
+
 
 TCameraControlComponentController::~TCameraControlComponentController() // FUNCTION: SHH 0x1047bc00
 {
@@ -2398,113 +2505,6 @@ TCameraControlComponentController& TCameraControlComponentController::operator=(
 	}
 	return *this;
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
@@ -2546,7 +2546,6 @@ bool TCameraUtility::InterpolateCameraMatrix(float t, const TMatrix4& From, TMat
 	bool bSettled = (To.rl - From.rl).LengthSquared() < 0.0004f && MAbs(q1.x - q2.x) < 0.01f && MAbs(q1.y - q2.y) < 0.01f && MAbs(q1.z - q2.z) < 0.01f && MAbs(q1.w - q2.w) < 0.01f;
 	return bSettled;
 }
-
 
 
 
@@ -2594,6 +2593,7 @@ void TCameraUtility::ManageFadingObjects(float elapsed) // FUNCTION: SHH 0x1047c
         }
     }
 }
+
 #include "CharScriptImplement.h"
 #include "GCharGrappling.h"
 #include "IMesh.h"
@@ -2758,14 +2758,302 @@ bool TCameraUtility::TraceLineFadeObjects(float elapsed, const TVector& _focus, 
 
 
 
-// FUNCTION: SHH 0x104806c0 ??_ETCamComConstrainFOV@@UAEPAXI@Z // Emitted by the component vtable.
 
-// FUNCTION: SHH 0x104820b0 ??$Prop_AddInstPtr@UICameraControlHelper@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UICameraControlHelper@@@@G@Z
 
-// FUNCTION: SHH 0x104827a0 ??$Prop_AddInstPtr@UICameraControl@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UICameraControl@@@@G@Z
+
+
+
 
 
 // Template instances and compiler-generated functions emitted by the recovered code.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+#include "XMLDataLoader.hpp"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// FUNCTION: SHH 0x1047cf10 static ValidateName
+
+// FUNCTION: SHH 0x10481c40 ??0?$TArray@PAUTCameraControlComponentBase@@@@QAE@XZ
+// FUNCTION: SHH 0x10481cc0 ??1?$TArray@PAUTCameraControlComponentBase@@@@UAE@XZ
+// FUNCTION: SHH 0x10481db0 ?OnHeapSwitch@?$TArray@PAUTCameraControlComponentBase@@@@UAEXXZ
+// FUNCTION: SHH 0x10481df0 ?OnHeapReset@?$TArray@PAUTCameraControlComponentBase@@@@UAEXXZ
+// FUNCTION: SHH 0x10482b60 ??_E?$TArray@PAUTCameraControlComponentBase@@@@UAEPAXI@Z
+// FUNCTION: SHH 0x104831f0 ?At@?$TArray@PAUTCameraControlComponentBase@@@@QAEAAPAUTCameraControlComponentBase@@H@Z
+// FUNCTION: SHH 0x10481830 ??1?$IInstancePtr@UICameraControlHelper@@@@QAE@XZ
+// FUNCTION: SHH 0x10483120 ??1?$IInstancePtr@UICameraControl@@@@QAE@XZ
+// FUNCTION: SHH 0x104832e0 ??$Prop_AddGrpList__@UTPrimaryFocus@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTPrimaryFocus@@@@FG0H@Z
+// FUNCTION: SHH 0x10483c40 ??$Prop_AddGrpList__@UTCameraControlBlenderData@@UTScriptDef@@@TPropertySystem@@IAEPAUTProperty@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@FG0H@Z
+// FUNCTION: SHH 0x10482520 ??$XML_Element@UTObjectPoint@@@TXMLPropertyFormatter@@QAEXPBDAAUTObjectPoint@@00@Z
+// FUNCTION: SHH 0x10484870 ??$XML_Element@UTObjectPoint@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTObjectPoint@@11@Z
+// FUNCTION: SHH 0x10486a80 ??_E?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEPAXI@Z
+// FUNCTION: SHH 0x1047fdb0 ??_ETCameraControlComponentBase@@UAEPAXI@Z
+// FUNCTION: SHH 0x104806c0 ??_ETCamComConstrainFOV@@UAEPAXI@Z // Emitted by the component vtable.
+// FUNCTION: SHH 0x104820b0 ??$Prop_AddInstPtr@UICameraControlHelper@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UICameraControlHelper@@@@G@Z
+// FUNCTION: SHH 0x104827a0 ??$Prop_AddInstPtr@UICameraControl@@@TScriptDef@@QAEPAUTProperty@@PBDAAU?$IInstancePtr@UICameraControl@@@@G@Z
 // FUNCTION: SHH 0x10481eb0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTPrimaryFocus@@@@H@Z // The emitted function needs a retail comparison.
 // FUNCTION: SHH 0x104821e0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyFormatter@@QAEXPBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
 // FUNCTION: SHH 0x104823e0 ??$XML_Element@UTPrimaryFocus@@@TXMLPropertyFormatter@@QAEXPBDAAUTPrimaryFocus@@00@Z
@@ -2782,257 +3070,94 @@ bool TCameraUtility::TraceLineFadeObjects(float elapsed, const TVector& _focus, 
 // FUNCTION: SHH 0x104875c0 ??0TObjectPoint@@QAE@ABU0@@Z
 // FUNCTION: SHH 0x10487b20 ??$UninitializedCopy@PAUTPrimaryFocus@@PAU1@@opt@@YAXPAUTPrimaryFocus@@00@Z
 // FUNCTION: SHH 0x10487be0 ??$Move@PAUTPrimaryFocus@@PAU1@@opt@@YAXPAUTPrimaryFocus@@00@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x10482660 ??$InterpolateArbitrary@UTVector2@@@TGO@@SA?AUTVector2@@ABU1@0M@Z
-
-
-
-
-
-
 // FUNCTION: SHH 0x104814c0 ??1?$TControllerInterface@IUTCameraControlComponentBase@@@@QAE@XZ
-
 // FUNCTION: SHH 0x104814d0 ??0?$TArray@UTPrimaryFocus@@@@QAE@XZ
-
 // FUNCTION: SHH 0x10481550 ??1?$TArray@UTPrimaryFocus@@@@UAE@XZ
-
 // FUNCTION: SHH 0x10481680 ?OnHeapSwitch@?$TArray@UTPrimaryFocus@@@@UAEXXZ
-
 // FUNCTION: SHH 0x104816c0 ?OnHeapReset@?$TArray@UTPrimaryFocus@@@@UAEXXZ
-
 // FUNCTION: SHH 0x104817c0 ?Remove@?$TArray@UTPrimaryFocus@@@@QAE_NH@Z
-
 // FUNCTION: SHH 0x10482ba0 ?At@?$TArray@UTPrimaryFocus@@@@QAEAAUTPrimaryFocus@@H@Z
-
 // FUNCTION: SHH 0x10482c90 ?Erase@?$TArray@UTPrimaryFocus@@@@QAEXPAUTPrimaryFocus@@0@Z
-
 // FUNCTION: SHH 0x104836a0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTPrimaryFocus@@@@H@Z
-
 // FUNCTION: SHH 0x104838e0 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTPrimaryFocus@@@@H@Z
-
 // FUNCTION: SHH 0x10483a70 ??$XML_ElementList@UTPrimaryFocus@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTPrimaryFocus@@@@H@Z
-
 // FUNCTION: SHH 0x10485120 ??1?$TProperty_GroupList@UTPrimaryFocus@@@@UAE@XZ
-
 // FUNCTION: SHH 0x104852e0 ?GetTypeInfo@?$TProperty_GroupList@UTPrimaryFocus@@@@UBE?AUTTypeInfoPrim@@XZ
-
 // FUNCTION: SHH 0x10485310 ?IsTypeOf@?$TProperty_GroupList@UTPrimaryFocus@@@@UBE_NUTTypeInfoPrim@@@Z
-
 // FUNCTION: SHH 0x10485390 ?GetParentTypeInfo@?$TProperty_GroupList@UTPrimaryFocus@@@@UBE?AUTTypeInfoPrim@@XZ
-
 // FUNCTION: SHH 0x104853c0 ?GetTypeName@?$TProperty_GroupList@UTPrimaryFocus@@@@UAEPBDXZ
-
 // FUNCTION: SHH 0x104853e0 ?NewProperty@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAUTProperty@@XZ
-
 // FUNCTION: SHH 0x104854c0 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAXQAXF@Z
-
 // FUNCTION: SHH 0x104854f0 ?GetValue@?$TProperty_GroupList@UTPrimaryFocus@@@@UBEPAUTPrimaryFocus@@QAXF@Z
-
 // FUNCTION: SHH 0x10482860 ??$XML_Element@UTInterpTime@@@TXMLPropertyFormatter@@QAEXPBDAAUTInterpTime@@00@Z
-#include "XMLDataLoader.hpp"
-
 // FUNCTION: SHH 0x104829a0 ??$XML_Element@UTFullscreenEffectData@@@TXMLPropertyFormatter@@QAEXPBDAAUTFullscreenEffectData@@00@Z
-
 // FUNCTION: SHH 0x10484b10 ??$XML_Element@UTInterpTime@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTInterpTime@@11@Z
-
 // FUNCTION: SHH 0x10484db0 ??$XML_Element@UTFullscreenEffectData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAUTFullscreenEffectData@@11@Z
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // FUNCTION: SHH 0x10481470 ??_GTInstRenderDataPlane@@UAEPAXI@Z
 // FUNCTION: SHH 0x10485590 ?SetValue@?$TProperty_GroupList@UTPrimaryFocus@@@@UAEXPAXABQAUTPrimaryFocus@@F@Z
-
 // FUNCTION: SHH 0x10485740 ?SerializeList@?$TProperty_GroupList@UTPrimaryFocus@@@@MAEXAAUTArchive@@PAX1@Z
-
 // FUNCTION: SHH 0x104858c0 ?SerializeItem@?$TProperty_GroupList@UTPrimaryFocus@@@@MAEXAAUTArchive@@PAX1F@Z
-
 // FUNCTION: SHH 0x10485920 ?ConstrainItem@?$TProperty_GroupList@UTPrimaryFocus@@@@MAEXPAXF@Z
-
 // FUNCTION: SHH 0x10485960 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-
 // FUNCTION: SHH 0x10485a10 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-
 // FUNCTION: SHH 0x10485b00 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-
 // FUNCTION: SHH 0x10485b40 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-
 // FUNCTION: SHH 0x10485b80 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-
 // FUNCTION: SHH 0x10485be0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-
 // FUNCTION: SHH 0x10485c60 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-
 // FUNCTION: SHH 0x10485d10 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTPrimaryFocus@@@@QAX@Z
-
 // FUNCTION: SHH 0x10485d70 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTPrimaryFocus@@QAXF@Z
-
 // FUNCTION: SHH 0x10485e30 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTPrimaryFocus@@@@UTPrimaryFocus@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-
 // FUNCTION: SHH 0x10486ac0 ?SetLength@?$TArray@UTPrimaryFocus@@@@QAEXHABUTPrimaryFocus@@@Z
-
 // FUNCTION: SHH 0x10486c00 ?Add@?$TArray@UTPrimaryFocus@@@@QAEHABUTPrimaryFocus@@@Z
-
 // FUNCTION: SHH 0x10487320 ??$rtti_cast@U?$TProperty_GroupList@UTPrimaryFocus@@@@@@YAPAU?$TProperty_GroupList@UTPrimaryFocus@@@@PAUTRTTI@@@Z
-
 // FUNCTION: SHH 0x10487730 ?SetAllocLength@?$TArray@UTPrimaryFocus@@@@QAEXH@Z // The TPrimaryFocus allocator path differs.
-
 // FUNCTION: SHH 0x10487890 ?Expand@?$TArray@UTPrimaryFocus@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x10487930 ?MoveToNewBuffer@?$TArray@UTPrimaryFocus@@@@AAEXXZ
-
 // FUNCTION: SHH 0x10487ad0 ?Allocate@?$TArray@UTPrimaryFocus@@@@CAPAUTPrimaryFocus@@H@Z
-
 // FUNCTION: SHH 0x10482ae0 ??_E?$TArray@UTPrimaryFocus@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x104869c0 ??_G?$TProperty_GroupList@UTPrimaryFocus@@@@UAEPAXI@Z
-
 // FUNCTION: SHH 0x10481840 ??0?$TArray@UTCameraControlBlenderData@@@@QAE@XZ
-
 // FUNCTION: SHH 0x104818c0 ??1?$TArray@UTCameraControlBlenderData@@@@UAE@XZ
-
 // FUNCTION: SHH 0x104819c0 ?OnHeapSwitch@?$TArray@UTCameraControlBlenderData@@@@UAEXXZ
-
 // FUNCTION: SHH 0x10481a00 ?OnHeapReset@?$TArray@UTCameraControlBlenderData@@@@UAEXXZ
-
 // FUNCTION: SHH 0x10481ad0 ?SetAllocLength@?$TArray@UTCameraControlBlenderData@@@@QAEXH@Z
-
 // FUNCTION: SHH 0x10482170 ??$rtti_cast@UTCamComPrimaryFocusList@@@@YAPAUTCamComPrimaryFocusList@@PAUTRTTI@@@Z
-
 // FUNCTION: SHH 0x10482e10 ?At@?$TArray@UTCameraControlBlenderData@@@@QAEAAUTCameraControlBlenderData@@H@Z
-
 // FUNCTION: SHH 0x10482f00 ?Erase@?$TArray@UTCameraControlBlenderData@@@@QAEXPAUTCameraControlBlenderData@@0@Z
-
 // FUNCTION: SHH 0x10482ff0 ?Allocate@?$TArray@UTCameraControlBlenderData@@@@CAPAUTCameraControlBlenderData@@H@Z
-
 // FUNCTION: SHH 0x10483040 ??$Destroy@PAUTCameraControlBlenderData@@@opt@@YAXPAUTCameraControlBlenderData@@0@Z
-
 // FUNCTION: SHH 0x104840f0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyTextStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
-
 // FUNCTION: SHH 0x104842b0 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyBinaryStreamReader@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
-
 // FUNCTION: SHH 0x10484400 ??$XML_ElementList@UTCameraControlBlenderData@@@TXMLPropertyTextStreamWriter@@QAEXAAUTXMLPropertyFormatter@@PBDAAU?$TArray@UTCameraControlBlenderData@@@@H@Z
-
 // FUNCTION: SHH 0x10485140 ??1?$TProperty_GroupList@UTCameraControlBlenderData@@@@UAE@XZ
-
 // FUNCTION: SHH 0x10485eb0 ?GetTypeInfo@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UBE?AUTTypeInfoPrim@@XZ
-
 // FUNCTION: SHH 0x10485ee0 ?IsTypeOf@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UBE_NUTTypeInfoPrim@@@Z
-
 // FUNCTION: SHH 0x10485f60 ?GetParentTypeInfo@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UBE?AUTTypeInfoPrim@@XZ
-
 // FUNCTION: SHH 0x10485f90 ?GetTypeName@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UAEPBDXZ
-
 // FUNCTION: SHH 0x10485fb0 ?NewProperty@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UBEPAUTProperty@@XZ
-
 // FUNCTION: SHH 0x10486090 ?GetPropertyDataPtrForItem@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UBEPAXQAXF@Z
-
 // FUNCTION: SHH 0x104860c0 ?GetValue@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UBEPAUTCameraControlBlenderData@@QAXF@Z
-
 // FUNCTION: SHH 0x10486160 ?SetValue@?$TProperty_GroupList@UTCameraControlBlenderData@@@@UAEXPAXABQAUTCameraControlBlenderData@@F@Z
-
 // FUNCTION: SHH 0x10486270 ?SerializeList@?$TProperty_GroupList@UTCameraControlBlenderData@@@@MAEXAAUTArchive@@PAX1@Z
-
 // FUNCTION: SHH 0x104863d0 ?SerializeItem@?$TProperty_GroupList@UTCameraControlBlenderData@@@@MAEXAAUTArchive@@PAX1F@Z
-
 // FUNCTION: SHH 0x10486430 ?ConstrainItem@?$TProperty_GroupList@UTCameraControlBlenderData@@@@MAEXPAXF@Z
-
 // FUNCTION: SHH 0x10486470 ?NewProperty@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UBEPAUTProperty@@XZ
-
 // FUNCTION: SHH 0x10486520 ?AddItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEHQAX0@Z
-
 // FUNCTION: SHH 0x10486610 ?RemoveItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEXQAXF@Z
-
 // FUNCTION: SHH 0x10486650 ?GetListLength@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UBEHQAX@Z
-
 // FUNCTION: SHH 0x10486690 ?SetToDefault@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEXPAX0F@Z
-
 // FUNCTION: SHH 0x104866f0 ?Serialize@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEXAAUTArchive@@PAX1F@Z
-
 // FUNCTION: SHH 0x10486770 ?Constrain@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@UAEXPAXF@Z
-
 // FUNCTION: SHH 0x10486820 ?GetList@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@MBEAAU?$TArray@UTCameraControlBlenderData@@@@QAX@Z
-
 // FUNCTION: SHH 0x10486880 ?GetData@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@MBEAAUTCameraControlBlenderData@@QAXF@Z
-
 // FUNCTION: SHH 0x10486940 ?IsEqualItem@?$TPropertyTemplateBase@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@UTCameraControlBlenderData@@UTProperty_GroupInterface@@PAU2@@@MAE_NPAXPAUTProperty@@00F@Z
-
 // FUNCTION: SHH 0x10486e50 ?SetLength@?$TArray@UTCameraControlBlenderData@@@@QAEXHABUTCameraControlBlenderData@@@Z
-
 // FUNCTION: SHH 0x10486f90 ?Add@?$TArray@UTCameraControlBlenderData@@@@QAEHABUTCameraControlBlenderData@@@Z
-
 // FUNCTION: SHH 0x104871a0 ?Remove@?$TArray@UTCameraControlBlenderData@@@@QAE_NH@Z
-
 // FUNCTION: SHH 0x10487390 ??$rtti_cast@U?$TProperty_GroupList@UTCameraControlBlenderData@@@@@@YAPAU?$TProperty_GroupList@UTCameraControlBlenderData@@@@PAUTRTTI@@@Z
-
 // FUNCTION: SHH 0x104879b0 ?Expand@?$TArray@UTCameraControlBlenderData@@@@AAEXH@Z
-
 // FUNCTION: SHH 0x10487a50 ?MoveToNewBuffer@?$TArray@UTCameraControlBlenderData@@@@AAEXXZ
-
 // FUNCTION: SHH 0x10482b20 ??_E?$TArray@UTCameraControlBlenderData@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10486a00 ??_E?$TProperty_GroupList@UTCameraControlBlenderData@@@@UAEPAXI@Z
-// FUNCTION: SHH 0x1047cf10 static ValidateName

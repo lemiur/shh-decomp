@@ -47,20 +47,20 @@ struct DecalWorkData
 #include "../platform_specific/dx9/RndResource_DX9.h"
 #include "../../../Standard/StdTimer.h"
 #include "../../../Standard/StdStatistics.h"
-float Max3(float a, float b, float c) // FUNCTION: SHH 0x111029e0
-{
-	return MathMax(MathMax(a, b), c);
 
-}
-float Min3(float a, float b, float c) // FUNCTION: SHH 0x11102a40
-{
-	return MathMin(MathMin(a, b), c);
 
-}
-bool SpheresIntersect(const TVector& v1, const TVector& v2, float r1, float r2) // FUNCTION: SHH 0x11102aa0
-{
-	return (v1 - v2).LengthSquared() < r1 * r1 + 2.0 * r1 * r2 + r2 * r2;
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 struct WorkFace
@@ -169,40 +169,40 @@ static DecalVertexPool s_VertexScratchPool;
 
 #include "Geometry/RndImm.h"
 
-bool DecalVertexPool::AddVertex(WorkFace::Vertex& vertex) // FUNCTION: SHH 0x1110b760
+float Max3(float a, float b, float c) // FUNCTION: SHH 0x111029e0
 {
-	if (m_UsedVertexCount >= s_MaxVertices)
-		return false;
-	Vertex& newVertex = m_Vertices[m_UsedVertexCount];
-	++m_UsedVertexCount;
-	newVertex.m_position.x = vertex.m_position.x;
-	newVertex.m_position.y = vertex.m_position.y;
-	newVertex.m_position.z = vertex.m_position.z;
+	return MathMax(MathMax(a, b), c);
 
-	newVertex.m_normal = vertex.m_normal;
-	newVertex.m_binormal = vertex.m_binormal;
-	newVertex.m_tangent = vertex.m_tangent;
-
-	if (vertex.m_textureLightmapped)
-	{
-		newVertex.textureLightmap.m_lu = vertex.m_luv.x;
-		newVertex.textureLightmap.m_lv = vertex.m_luv.y;
-	}
-	else
-	{
-		newVertex.vertexLightmap.m_ambientVector = TRndImmPByte(vertex.m_ambientVector).m_dataUlong;
-		TVector4 color = vertex.m_ambientColor * 255.0f;
-		newVertex.vertexLightmap.m_ambientColor = TColor(static_cast<unsigned char>(color.w), static_cast<unsigned char>(color.x), static_cast<unsigned char>(color.y), static_cast<unsigned char>(color.z)).Data();
-	}
-
-	newVertex.m_u = static_cast<unsigned char>(MMin(MMax(vertex.m_uv.x, 0.0), 1.0) * 255.0);
-	newVertex.m_v = static_cast<unsigned char>(MMin(MMax(vertex.m_uv.y, 0.0), 1.0) * 255.0);
-
-	newVertex.m_ownerDecalSet = vertex.m_decalSetIndex;
-	newVertex.m_alpha = static_cast<unsigned char>(vertex.m_alpha);
-
-	return true;
 }
+
+float Min3(float a, float b, float c) // FUNCTION: SHH 0x11102a40
+{
+	return MathMin(MathMin(a, b), c);
+
+}
+
+bool SpheresIntersect(const TVector& v1, const TVector& v2, float r1, float r2) // FUNCTION: SHH 0x11102aa0
+{
+	return (v1 - v2).LengthSquared() < r1 * r1 + 2.0 * r1 * r2 + r2 * r2;
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
@@ -330,10 +330,10 @@ inline void VisibilityArray::UnitTest() // FUNCTION: SHH 0x1110ac80
 
 
 
-DecalWorkData::DecalWorkData() : numberOfStreams(-1) // FUNCTION: SHH 0x1110bc30
-{
-	for (int i = 0; i < 8; ++i) { vertexSizes[i] = 0; }
-}
+
+
+
+
 
 
 
@@ -839,7 +839,6 @@ void ExpandClippedVertices(const TRndDecalInterface::TDecal& decal, const WorkFa
 
 
 
-
 bool CheckGeometryMiniBoundingBoxes(TTRndMiniBBox** miniBBoxes, unsigned int& numMiniBBoxes, TRndGeometry* geometry, TRndDecalInterface::TDecal& decal, TBoundBox& decalBoundingBox, VisibilityArray& visibilityCache) // FUNCTION: SHH 0x11104480
 {
 
@@ -925,10 +924,6 @@ void CalculateTangentAndBinormal(const TRndDecalInterface::TDecal& decal, WorkFa
 
 
 
-
-
-
-
 TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRndDecalInterface::TDecal& decal) // FUNCTION: SHH 0x11104a40
 {
 	TResource<TRndTexture> pLightmapTexture = GetGeometryLightmap(geometry);
@@ -957,6 +952,10 @@ TRndDecalInterface::DecalDataSet* DetermineDecalSet(TRndGeometry* geometry, TRnd
 
 
 }
+
+
+
+
 
 bool ReadVertexComponentOffsets(DecalWorkData& workData, const TRndGeometry* geometry) // FUNCTION: SHH 0x11104b50
 {
@@ -1058,10 +1057,6 @@ void ReadFaceVertexPositionsAndBases(const DecalWorkData& workData, WorkFace& fa
 
 
 
-
-
-
-
 bool AngleCullTriangle(const TRndDecalInterface::TDecal& decal, const WorkFace& face) // FUNCTION: SHH 0x11104f50
 {
 	float faceDotNormal = face.m_faceNormal ^ -decal.m_decalMatrix.rz;
@@ -1071,6 +1066,10 @@ bool AngleCullTriangle(const TRndDecalInterface::TDecal& decal, const WorkFace& 
 	}
 	return faceDotNormal <= decal.m_surfaceNormalACosTolerance;
 }
+
+
+
+
 bool SphereCullTriangle(const DecalWorkData& workData, const WorkFace& face) // FUNCTION: SHH 0x11105060
 {
 	TVector min;
@@ -1102,6 +1101,7 @@ bool SphereCullTriangle(const DecalWorkData& workData, const WorkFace& face) // 
 
 	return distanceSquared > radius * radius;
 }
+
 
 
 
@@ -1771,10 +1771,6 @@ bool TRndDecalAgent::CalculateDecalVertexData(TRndDecalInterface::TDecal& decal)
 
 
 
-
-
-
-
 TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalDataSet& decalDataSet, TResource<TRndMaterial> rndMaterial) // FUNCTION: SHH 0x11108b20
 {
 	if (decalDataSet.m_TriangleCount == 0)
@@ -1915,13 +1911,53 @@ TRndImmGeometry* TRndDecalAgent::CreateImmGeometry(TRndDecalInterface::DecalData
 }
 
 
+
+
+
+
 // Compiler-generated in this object:
+
+bool DecalVertexPool::AddVertex(WorkFace::Vertex& vertex) // FUNCTION: SHH 0x1110b760
+{
+	if (m_UsedVertexCount >= s_MaxVertices)
+		return false;
+	Vertex& newVertex = m_Vertices[m_UsedVertexCount];
+	++m_UsedVertexCount;
+	newVertex.m_position.x = vertex.m_position.x;
+	newVertex.m_position.y = vertex.m_position.y;
+	newVertex.m_position.z = vertex.m_position.z;
+
+	newVertex.m_normal = vertex.m_normal;
+	newVertex.m_binormal = vertex.m_binormal;
+	newVertex.m_tangent = vertex.m_tangent;
+
+	if (vertex.m_textureLightmapped)
+	{
+		newVertex.textureLightmap.m_lu = vertex.m_luv.x;
+		newVertex.textureLightmap.m_lv = vertex.m_luv.y;
+	}
+	else
+	{
+		newVertex.vertexLightmap.m_ambientVector = TRndImmPByte(vertex.m_ambientVector).m_dataUlong;
+		TVector4 color = vertex.m_ambientColor * 255.0f;
+		newVertex.vertexLightmap.m_ambientColor = TColor(static_cast<unsigned char>(color.w), static_cast<unsigned char>(color.x), static_cast<unsigned char>(color.y), static_cast<unsigned char>(color.z)).Data();
+	}
+
+	newVertex.m_u = static_cast<unsigned char>(MMin(MMax(vertex.m_uv.x, 0.0), 1.0) * 255.0);
+	newVertex.m_v = static_cast<unsigned char>(MMin(MMax(vertex.m_uv.y, 0.0), 1.0) * 255.0);
+
+	newVertex.m_ownerDecalSet = vertex.m_decalSetIndex;
+	newVertex.m_alpha = static_cast<unsigned char>(vertex.m_alpha);
+
+	return true;
+}
+
+DecalWorkData::DecalWorkData() : numberOfStreams(-1) // FUNCTION: SHH 0x1110bc30
+{
+	for (int i = 0; i < 8; ++i) { vertexSizes[i] = 0; }
+}
+
+
 // FUNCTION: SHH 0x1110b560 ??_GTRndDecalAgent@@UAEPAXI@Z
 // FUNCTION: SHH 0x1110be00 ??0Vertex@WorkFace@@QAE@XZ
 // FUNCTION: SHH 0x1110bee0 ??0DecalVertexPool@@QAE@XZ
-
-
-
-
-
-
