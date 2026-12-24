@@ -10,12 +10,12 @@ INSTANCE_IMPLEMENT(IChangeClipPlane, IEntity) // FUNCTION: SHH 0x10e27e60 // FUN
 
 
 
-
+// Starts with both clip distances at 0, which means that triggering it changes nothing.
 IChangeClipPlane::IChangeClipPlane() : m_fNearClipValue(0.0f), m_fFarClipValue(0.0f), m_fOldNearClipValue(0.0f), m_fOldFarClipValue(0.0f), m_pSetOnCamera(0) // FUNCTION: SHH 0x10e27ee0
 {
 
 }
-
+// Sets the camera's near and far clip distances to the non-zero ones given here and remembers the old ones.
 void IChangeClipPlane::Trigger() // FUNCTION: SHH 0x10e27f60
 {
 	Parent::Trigger();
@@ -42,7 +42,7 @@ void IChangeClipPlane::Trigger() // FUNCTION: SHH 0x10e27f60
 		}
 	}
 }
-
+// Puts back the clip distances that Trigger replaced, on the same camera.
 void IChangeClipPlane::UnTrigger() // FUNCTION: SHH 0x10e28050
 {
 	Parent::UnTrigger();
@@ -56,7 +56,7 @@ void IChangeClipPlane::UnTrigger() // FUNCTION: SHH 0x10e28050
 			m_pSetOnCamera->SetNearClip(m_fOldNearClipValue);
 	}
 }
-
+// Exposes the near and far clip distances to the editor; 0 leaves the camera's own value alone.
 void IChangeClipPlane::Prop_Serialize() // FUNCTION: SHH 0x10e280e0
 {
 	Parent::Prop_Serialize();

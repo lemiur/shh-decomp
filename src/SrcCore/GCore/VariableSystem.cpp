@@ -39,7 +39,7 @@ TVariableSystem* TVariableSystem::s_pVariableSystem;
 
 
 
-
+// Starts without any variables. The definitions are loaded later from an XML file.
 TVariableSystem::TVariableSystem() : m_bDataLoaded(false) // FUNCTION: SHH 0x10257400
 {
 
@@ -54,7 +54,7 @@ void TVariableSystem::Destroy() // FUNCTION: SHH 0x102575f0
 {
 	ClearAllVariables();
 }
-
+// Deletes all definitions and all character variables. The registered callbacks and scripts stay.
 void TVariableSystem::ClearAllVariables() // FUNCTION: SHH 0x10257610
 {
 
@@ -82,8 +82,8 @@ void TVariableSystem::ClearAllVariables() // FUNCTION: SHH 0x10257610
 
 
 
-
-
+// Precaches the file with the variable definitions, GameInfo/Variables.xml unless another name is given. Takes
+// the binary version if binary XML is on and there is one.
 void TVariableSystem::PreCache(const char* pFilename) // FUNCTION: SHH 0x10257760
 {
 
@@ -107,8 +107,8 @@ void TVariableSystem::PreCache(const char* pFilename) // FUNCTION: SHH 0x1025776
 
 
 
-
-
+// Loads the variable definitions from a file, GameInfo/Variables.xml by default. This replaces all definitions
+// and values, but character variables that already exist stay. Returns false if the file cannot be read.
 bool TVariableSystem::LoadVariableDefinitions(const char* pFilename) // FUNCTION: SHH 0x10257880
 {
 	TXMLVariableList variableList;
@@ -140,7 +140,7 @@ bool TVariableSystem::LoadVariableDefinitions(const char* pFilename) // FUNCTION
 
 
 
-
+// Replaces all definitions with those from the file. Callbacks and scripts are not run.
 void TVariableSystem::CreateVariableMapFromXMLData(TXMLVariableList& xmlVarList) // FUNCTION: SHH 0x102579b0
 {
 	m_dVariableDefinitions.Clear();
@@ -158,8 +158,8 @@ void TVariableSystem::CreateVariableMapFromXMLData(TXMLVariableList& xmlVarList)
 
 
 
-
-
+// Sets the variables back to the values in the file, GameInfo/Variables.xml by default, and runs their
+// callbacks and scripts. Used when a checkpoint is cleared. Returns false if the file cannot be read.
 bool TVariableSystem::ReloadVariableDefinitions(const char* pFilename) // FUNCTION: SHH 0x10257a70
 {
 	TXMLVariableList variableList;
@@ -190,8 +190,8 @@ bool TVariableSystem::ReloadVariableDefinitions(const char* pFilename) // FUNCTI
 
 
 
-
-
+// Gives each variable in the file its value from there, and runs its callback and script. Asserts on a variable
+// that is not defined yet and skips it.
 void TVariableSystem::RestoreVariableMapFromXMLData(TXMLVariableList& xmlVarList) // FUNCTION: SHH 0x10257ba0
 {
 	for (unsigned int i = 0; i < xmlVarList.m_dVariables.Length(); ++i)
@@ -207,8 +207,8 @@ void TVariableSystem::RestoreVariableMapFromXMLData(TXMLVariableList& xmlVarList
 
 
 
-
-
+// Changes a variable that is already defined, then runs its callback and has the player run its script. Both
+// also run if the value stays the same. Asserts if there is no such variable.
 void TVariableSystem::UpdateGlobalVariable(const TVariableDefinition& varDef) // FUNCTION: SHH 0x10257c00
 {
 	ASSERTMSG(varDef.IsValid(), "Invalid variable definition.");
@@ -254,8 +254,8 @@ void TVariableSystem::UpdateGlobalVariable(const TVariableDefinition& varDef) //
 
 
 
-
-
+// Copies a variable's definition with its current value into varDef. Returns false if there is no variable with
+// that name. For a character variable, this gives the default value.
 bool TVariableSystem::GetVariableDefinition(const TIDString& idString, TVariableDefinition& varDef) // FUNCTION: SHH 0x10257fb0
 {
 	if (m_dVariableDefinitions.Get(idString.ToUlong(), varDef))
@@ -280,7 +280,7 @@ bool TVariableSystem::GetVariableDefinition(const TIDString& idString, TVariable
 
 
 
-
+// Finds a variable by the number of its name instead of the name itself. Returns false if there is none.
 bool TVariableSystem::GetVariableDefinition(unsigned __int64 idString, TVariableDefinition& varDef) // FUNCTION: SHH 0x10258010
 {
 	if (m_dVariableDefinitions.Get(idString, varDef))
@@ -296,9 +296,9 @@ bool TVariableSystem::GetVariableDefinition(unsigned __int64 idString, TVariable
 
 
 
-
-
-
+// Gets a character's own copy of a variable. If the character has none yet, it is created from what the caller
+// passes in varDef, so that must hold the variable's definition. Returns false only if the variable is not
+// defined.
 bool TVariableSystem::GetCharacterVariable(unsigned int hCharacter, const TIDString& idString, TVariableDefinition& varDef) // FUNCTION: SHH 0x10258040
 {
 
@@ -331,7 +331,7 @@ bool TVariableSystem::GetCharacterVariable(unsigned int hCharacter, const TIDStr
 
 
 
-
+// Creates an empty set of variables for a character that does not have one yet.
 void TVariableSystem::CreateCharacterVariableMap(unsigned int hCharacter) // FUNCTION: SHH 0x102582f0
 {
 	TMap<unsigned __int64, TVariableDefinition>* pCharacterVars = 0;
@@ -342,7 +342,7 @@ void TVariableSystem::CreateCharacterVariableMap(unsigned int hCharacter) // FUN
 
 	m_dCharacterVariables.Set(hCharacter, pCharacterVars);
 }
-
+// Stores a character's copy of a variable. The character must already have a set of variables.
 void TVariableSystem::SetCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // FUNCTION: SHH 0x10258430
 {
 	ASSERTMSG(varDef.IsValid(), "Invalid variable definition.");
@@ -353,8 +353,8 @@ void TVariableSystem::SetCharacterVariable(unsigned int hCharacter, const TVaria
 	pCharacterVars->Set(varDef.m_name.ToUlong(), varDef);
 }
 
-
-
+// Changes a character's copy of a variable, then runs its callback and the character's script for it. On the
+// first change the old value is empty. Always asserts, as it reads the old value into a global definition.
 void TVariableSystem::UpdateCharacterVariable(unsigned int hCharacter, const TVariableDefinition& varDef) // FUNCTION: SHH 0x102585b0
 {
 	TVariableDefinition globalVarDef;
@@ -414,7 +414,7 @@ void TVariableSystem::UpdateCharacterVariable(unsigned int hCharacter, const TVa
 
 
 
-
+// Returns all variables with their current values, including the defaults of the character variables.
 const TArray<TVariableDefinition>& TVariableSystem::GetDefinitionList() // FUNCTION: SHH 0x102589e0
 {
 	return m_dVariableDefinitions.EnumerateData();
@@ -427,8 +427,8 @@ const TArray<TVariableDefinition>& TVariableSystem::GetDefinitionList() // FUNCT
 
 
 
-
-
+// Writes all variables with their current values to an XML file in GameInfo, Variables_Current.xml by default.
+// Returns false if that fails.
 bool TVariableSystem::SaveVariableDefinitions(const char* pFilename) // FUNCTION: SHH 0x10258a00
 {
 	TXMLVariableList variableList;
@@ -463,8 +463,8 @@ bool TVariableSystem::SaveVariableDefinitions(const char* pFilename) // FUNCTION
 
 
 
-
-
+// Sets the function to call when the variable changes. There is one per variable, so it replaces an earlier
+// one. The function gets 0 as the character for a global variable.
 void TVariableSystem::RegisterVariableCallback(const TIDString& idString, void (*pfnCallback)(const TIDString&, int, const TVariableDefinition&, const TVariableDefinition&)) // FUNCTION: SHH 0x10258b90
 {
 	m_dCallbacks.Set(idString.ToUlong(), pfnCallback);
@@ -477,8 +477,8 @@ void TVariableSystem::RegisterVariableCallback(const TIDString& idString, void (
 
 
 
-
-
+// Sets the script to run when the variable changes. The player runs it for a global variable, and the character
+// itself for a character variable.
 void TVariableSystem::RegisterVariableScript(const TIDString& idString, const TIDString& scriptName) // FUNCTION: SHH 0x10258be0
 {
 	m_dScripts.Set(idString.ToUlong(), scriptName);
@@ -492,7 +492,7 @@ void TVariableSystem::RegisterVariableScript(const TIDString& idString, const TI
 
 
 
-
+// Writes a whole number as decimal digits. Zero gives an empty string, and negative numbers do not work.
 template <class T>
 void IToA(T number, char* pOutputBuffer) // FUNCTION: SHH 0x1025cd00
 {
@@ -561,9 +561,9 @@ void IToA(T number, char* pOutputBuffer) // FUNCTION: SHH 0x1025cd00
 
 
 
-
-
-
+// Reads the first whole number in a text. Spaces between the digits are skipped, and any other character ends
+// the number. Everything before the first digit is skipped as well, including a minus sign, so the result is
+// never negative.
 template <class T>
 void AToI(const char* pInputBuffer, T& result) // FUNCTION: SHH 0x1025ce20
 {
@@ -653,9 +653,9 @@ void AToI(const char* pInputBuffer, T& result) // FUNCTION: SHH 0x1025ce20
 
 
 
-
-
-
+// Appends all global variables to a string as "id:value," pairs, which the saved game then stores. Object
+// pointers and character variables are left out. A string value must not contain a comma, or the rest of it is
+// lost on loading.
 void TVariableSystem::SaveVariablesForRelaunch(TString& SaveData) // FUNCTION: SHH 0x10258c40
 {
 	char szId[256];
@@ -765,8 +765,8 @@ void TVariableSystem::SaveVariablesForRelaunch(TString& SaveData) // FUNCTION: S
 
 
 
-
-
+// Sets the global variables from a string written by SaveVariablesForRelaunch(), and runs their callbacks and
+// scripts. Warns about variables that no longer exist, and stops at an entry without a colon.
 void TVariableSystem::LoadVariablesFromRelaunch(const TString& SaveData) // FUNCTION: SHH 0x102594d0
 {
 	if (SaveData.IsEmpty())

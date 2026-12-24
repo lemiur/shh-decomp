@@ -23,11 +23,11 @@ TCamComBulletCamMode::TCamComBulletCamMode() : m_interpTime(10.0f), m_state(BCS_
 {
 }
 
-
+// Starts at the point of impact. The time scale and the linger time are not set until they are read.
 TCamComBulletCamMode::TDeathCamPos::TDeathCamPos() : m_pos(0.0f, 0.0f, 0.0f) // FUNCTION: SHH 0x10d01050
 {
 }
-
+// Reads the camera position, the time scale while watching from it, and how many seconds to stay there.
 void TCamComBulletCamMode::TDeathCamPos::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d010b0
 {
 	f.XML_Attr("x", m_pos.x);
@@ -39,8 +39,8 @@ void TCamComBulletCamMode::TDeathCamPos::XML_Serialize(TXMLPropertyFormatter& f)
 
 
 
-
-
+// Creates a camera position for watching a death and reads it, if the XML element has the matching name;
+// otherwise returns null. The caller owns the new object.
 inline TCamComBulletCamMode::TDeathCamPos* TDeathCamPositionController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d03280
 {
 	if (StrICmp(name, TCamComBulletCamMode::TDeathCamPos::XML_GetName()) == 0)
@@ -52,8 +52,8 @@ inline TCamComBulletCamMode::TDeathCamPos* TDeathCamPositionController::operator
 	return 0;
 }
 
-
-
+// Reads the bullet's travel time, the minimum distance for following a bullet (stored squared), and the camera
+// positions for watching the victim die.
 void TCamComBulletCamMode::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d01130
 {
 	f.XML_Attr("TravelTime", m_interpTime);
@@ -63,12 +63,12 @@ void TCamComBulletCamMode::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 	TCameraControlComponentBase::XML_Serialize(f);
 }
 
-
+// Marks the bullet camera as active. Setup() starts the actual sequence.
 void TCamComBulletCamMode::Trigger() // FUNCTION: SHH 0x10d011c0
 {
 	s_bIsActive = true;
 }
-
+// Marks the bullet camera as inactive.
 void TCamComBulletCamMode::UnTrigger() // FUNCTION: SHH 0x10d011e0
 {
 	s_bIsActive = false;
@@ -168,8 +168,8 @@ void TCamComBulletCamMode::GotoState(BulletCamModeState newState) // FUNCTION: S
 
 
 
-
-
+// Stops the bullet camera at once: goes back to the camera named in Setup(), and restores normal time and the
+// full picture without letterbox bars. Does nothing if the bullet camera is not active.
 void TCamComBulletCamMode::Abort() // FUNCTION: SHH 0x10d01a80
 {	if (s_bIsActive)
 	{
@@ -183,8 +183,8 @@ void TCamComBulletCamMode::Abort() // FUNCTION: SHH 0x10d01a80
 	}
 }
 
-
-
+// Starts the sequence with letterbox bars: follows the bullet to its target and then watches the victim die. A
+// short shot, or bForceWatch, skips the bullet's flight. Nothing calls this.
 void TCamComBulletCamMode::Setup(const char* pGoBackToCamera, int dyingCharacterObjID, const TVector& attackerPos, const TVector& bulletImpactPos, bool bForceWatch) // FUNCTION: SHH 0x10d01b70
 {	m_playerMatrix = TGO::GetPlayer()->Mtx_GetWorld();
 	m_pGoBackToCamera = pGoBackToCamera;
@@ -218,9 +218,9 @@ void TCamComBulletCamMode::Setup(const char* pGoBackToCamera, int dyingCharacter
 
 
 
-
-
-
+// Moves the camera along the bullet's path for at most one second while time stands still. Then watches the
+// dying character from the chosen position for its linger time, and finally switches back to the earlier
+// camera, normal time and the full picture.
 void TCamComBulletCamMode::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d01c80
 {	if (firstTime)
 	{
@@ -324,13 +324,13 @@ void TCamComBulletCamMode::ModifyCameraData(TCamData& modified, TControlInput& i
 
 
 
-
+// Draws nothing.
 void TCamComBulletCamMode::RenderCameraDebug() // FUNCTION: SHH 0x10d02050
 {
 }
 
 
-
+// Adds the title "RANGED MODE" and the camera's height to the debug text, but nothing about the bullet.
 void TCamComBulletCamMode::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d02060
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << RANGED MODE >>"));

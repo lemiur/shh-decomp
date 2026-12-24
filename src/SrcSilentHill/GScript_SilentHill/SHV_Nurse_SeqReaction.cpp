@@ -109,9 +109,9 @@
 
 
 
-
-
-
+// Lightest reaction (R1) to a high hit from the front, which pushes the nurse away from the attacker.
+// Afterwards an ally may lunge. The sequences directly below, from R1_Hit_Left to R3_Hit_Left, work the same
+// way for other clips and directions. The M13 nurse plays all of them at 1.3 times the speed.
 short sq_idx_Nurse_R1_Hit_Front;
 SCRIPT_SEQUENCE(seq_Nurse_R1_Hit_Front, char_script_Nurse, "Nurse_R1_Hit_Front", sq_idx_Nurse_R1_Hit_Front) SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_Hit_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R1_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_Hit_Front) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Front, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_Hit_Front, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_Hit_Front) short sq_idx_Nurse_R1_Hit_Left; // FUNCTION: SHH 0x10a33570 // FUNCTION: SHH 0x10a335c0 // FUNCTION: SHH 0x10a33600 // FUNCTION: SHH 0x10a336e0 // FUNCTION: SHH 0x10a33700 // FUNCTION: SHH 0x10a33780 // FUNCTION: SHH 0x10a337a0 // FUNCTION: SHH 0x10a337d0 // FUNCTION: SHH 0x10a337f0
 SCRIPT_SEQUENCE(seq_Nurse_R1_Hit_Left, char_script_Nurse, "Nurse_R1_Hit_Left", sq_idx_Nurse_R1_Hit_Left) SCRIPT_SEQUENCE_INIT(seq_Nurse_R1_Hit_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R1_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R1_Hit_Left) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R1_Hit_Left, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_Hit_Left, char_script_Nurse) SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_Hit_Left) short sq_idx_Nurse_R1_Hit_Right; // FUNCTION: SHH 0x10a33820 // FUNCTION: SHH 0x10a33870 // FUNCTION: SHH 0x10a338b0 // FUNCTION: SHH 0x10a33990 // FUNCTION: SHH 0x10a339b0 // FUNCTION: SHH 0x10a33a30 // FUNCTION: SHH 0x10a33a50 // FUNCTION: SHH 0x10a33a80 // FUNCTION: SHH 0x10a33aa0
@@ -127,7 +127,7 @@ SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Right, char_script_Nurse, "Nurse_R3_Hit_Right",
 SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Left, char_script_Nurse, "Nurse_R3_Hit_Left", sq_idx_Nurse_R3_Hit_Left) SCRIPT_SEQUENCE_INIT(seq_Nurse_R3_Hit_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NRS_R3_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Nurse_R3_Hit_Left) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.AI_NotifySound(8192, 1.0f, false, 0, 0, false); if (c.bNurseM13) { c.Anim_SetSpeed(1.3f, 0); }) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Random_BuddyTrans(); c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Nurse_R3_Hit_Left, char_script_Nurse, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Nurse_R3_Hit_Left, char_script_Nurse) if (c.Sequence_GetTick(0) > 35 && c.InReactionForAmountOfTime(3.0f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.AI_Blend(true, sq_idx_Nurse_SliceRight, 0, 10, false, 24); if (!c.IsMap("M01_Nightmare")) { c.AI_Blend(true, sq_idx_Nurse_WalkF_Attack, 0, 10, false, 24); } } SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R3_Hit_Left) // FUNCTION: SHH 0x10a350a0 // FUNCTION: SHH 0x10a350f0 // FUNCTION: SHH 0x10a35130 // FUNCTION: SHH 0x10a35210 // FUNCTION: SHH 0x10a35230 // FUNCTION: SHH 0x10a352b0 // FUNCTION: SHH 0x10a352d0 // FUNCTION: SHH 0x10a35300 // FUNCTION: SHH 0x10a35320
 
 
-
+// Heavy reaction (R3) to a hit from the front that also stuns the nurse. Goes on to Nurse_Stunned.
 short sq_idx_Nurse_R3_Hit_Front_Stunned;
 SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Front_Stunned, char_script_Nurse, "Nurse_R3_Hit_Front_Stunned", sq_idx_Nurse_R3_Hit_Front_Stunned) // FUNCTION: SHH 0x10a353d0
 
@@ -153,7 +153,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R3_Hit_Front_Stunned, char_script_Nurse) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R3_Hit_Front_Stunned)
 
 
-
+// The same as R3_Hit_Front_Stunned for a hit from the left.
 short sq_idx_Nurse_R3_Hit_Left_Stunned;
 SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Left_Stunned, char_script_Nurse, "Nurse_R3_Hit_Left_Stunned", sq_idx_Nurse_R3_Hit_Left_Stunned) // FUNCTION: SHH 0x10a35600
 
@@ -179,7 +179,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R3_Hit_Left_Stunned, char_script_Nurse) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R3_Hit_Left_Stunned)
 
 
-
+// The same as R3_Hit_Front_Stunned for a hit from the right.
 short sq_idx_Nurse_R3_Hit_Right_Stunned;
 SCRIPT_SEQUENCE(seq_Nurse_R3_Hit_Right_Stunned, char_script_Nurse, "Nurse_R3_Hit_Right_Stunned", sq_idx_Nurse_R3_Hit_Right_Stunned) // FUNCTION: SHH 0x10a35830
 
@@ -204,7 +204,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R3_Hit_Right_Stunned, char_script_Nurse) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R3_Hit_Right_Stunned)
 
-
+// Light hit in the right leg. bRightLegHit is set meanwhile, for moves that need a hit leg.
 short sq_idx_Nurse_R1_Hit_LegR;
 SCRIPT_SEQUENCE(seq_Nurse_R1_Hit_LegR, char_script_Nurse, "Nurse_R1_Hit_LegR", sq_idx_Nurse_R1_Hit_LegR) // FUNCTION: SHH 0x10a35a60
 
@@ -233,7 +233,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_Hit_LegR, char_script_Nurse) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_Hit_LegR)
 
 
-
+// Light hit in the left leg. bLeftLegHit is set while the clip runs, as a condition for other moves.
 short sq_idx_Nurse_R1_Hit_LegL;
 SCRIPT_SEQUENCE(seq_Nurse_R1_Hit_LegL, char_script_Nurse, "Nurse_R1_Hit_LegL", sq_idx_Nurse_R1_Hit_LegL) // FUNCTION: SHH 0x10a35cd0
 
@@ -261,7 +261,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_Hit_LegL, char_script_Nurse) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_Hit_LegL)
 
-
+// Light hit from the front while the nurse is stunned. Goes back to the stunned idle clip.
 short sq_idx_Nurse_R1_StunnedF;
 SCRIPT_SEQUENCE(seq_Nurse_R1_StunnedF, char_script_Nurse, "Nurse_R1_StunnedF", sq_idx_Nurse_R1_StunnedF) // FUNCTION: SHH 0x10a35f40
 
@@ -284,7 +284,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_StunnedF, char_script_Nurse) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_StunnedF)
 
 
-
+// Light hit from behind while the nurse is stunned. Goes back to the stunned idle clip.
 short sq_idx_Nurse_R1_StunnedB;
 SCRIPT_SEQUENCE(seq_Nurse_R1_StunnedB, char_script_Nurse, "Nurse_R1_StunnedB", sq_idx_Nurse_R1_StunnedB) // FUNCTION: SHH 0x10a36120
 
@@ -307,7 +307,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_StunnedB, char_script_Nurse) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_StunnedB)
 
 
-
+// Light hit from the left while the nurse is stunned. The only one of the four that makes a noise for the AI.
 short sq_idx_Nurse_R1_StunnedL;
 SCRIPT_SEQUENCE(seq_Nurse_R1_StunnedL, char_script_Nurse, "Nurse_R1_StunnedL", sq_idx_Nurse_R1_StunnedL) // FUNCTION: SHH 0x10a36300
 
@@ -333,7 +333,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_StunnedL, char_script_Nurse) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_StunnedL)
 
 
-
+// Light hit from the right while the nurse is stunned. Goes back to the stunned idle clip.
 short sq_idx_Nurse_R1_StunnedR;
 SCRIPT_SEQUENCE(seq_Nurse_R1_StunnedR, char_script_Nurse, "Nurse_R1_StunnedR", sq_idx_Nurse_R1_StunnedR) // FUNCTION: SHH 0x10a36540
 
@@ -355,8 +355,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R1_StunnedR, char_script_Nurse) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R1_StunnedR)
 
-
-
+// Heavy hit (R4) from the front that throws a stunned nurse on her back. The fall leads to OnBack_Death if she
+// has no health left at frame 5, otherwise to OnBack, from which she gets up.
 short sq_idx_Nurse_R4_StunnedF;
 SCRIPT_SEQUENCE(seq_Nurse_R4_StunnedF, char_script_Nurse, "Nurse_R4_StunnedF", sq_idx_Nurse_R4_StunnedF) // FUNCTION: SHH 0x10a36720
 
@@ -399,8 +399,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_StunnedF, char_script_Nurse) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_StunnedF)
 
-
-
+// Throws a stunned nurse on her back after a heavy hit from the left. Dead or alive, she goes on as in
+// R4_StunnedF.
 short sq_idx_Nurse_R4_StunnedL;
 SCRIPT_SEQUENCE(seq_Nurse_R4_StunnedL, char_script_Nurse, "Nurse_R4_StunnedL", sq_idx_Nurse_R4_StunnedL) // FUNCTION: SHH 0x10a36bd0
 
@@ -444,8 +444,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_StunnedL, char_script_Nurse) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_StunnedL)
 
-
-
+// Throws a stunned nurse on her back after a heavy hit from the right. Dead or alive, she goes on as in
+// R4_StunnedF.
 short sq_idx_Nurse_R4_StunnedR;
 SCRIPT_SEQUENCE(seq_Nurse_R4_StunnedR, char_script_Nurse, "Nurse_R4_StunnedR", sq_idx_Nurse_R4_StunnedR) // FUNCTION: SHH 0x10a370a0
 
@@ -490,7 +490,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_StunnedR, char_script_Nurse) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_StunnedR)
 
 
-
+// Heavy hit from behind that throws a stunned nurse on her face, where she either dies or later gets up.
 short sq_idx_Nurse_R4_StunnedB;
 SCRIPT_SEQUENCE(seq_Nurse_R4_StunnedB, char_script_Nurse, "Nurse_R4_StunnedB", sq_idx_Nurse_R4_StunnedB) // FUNCTION: SHH 0x10a37570
 
@@ -535,8 +535,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_StunnedB, char_script_Nurse) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_StunnedB)
 
-
-
+// The nurse staggers, turning towards her target at first, and sinks into the stunned idle clip. From frame 41
+// she counts as stunned.
 short sq_idx_Nurse_Stunned;
 SCRIPT_SEQUENCE(seq_Nurse_Stunned, char_script_Nurse, "Nurse_Stunned", sq_idx_Nurse_Stunned) // FUNCTION: SHH 0x10a37a40
 
@@ -573,7 +573,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Stunned, char_script_Nurse) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Stunned)
 
 
-
+// Waits in the stunned pose for one clip and then recovers. Gives back 50 stun points when it starts.
 short sq_idx_Nurse_Stunned_Idle;
 SCRIPT_SEQUENCE(seq_Nurse_Stunned_Idle, char_script_Nurse, "Nurse_Stunned_Idle", sq_idx_Nurse_Stunned_Idle) // FUNCTION: SHH 0x10a37e60
 
@@ -598,7 +598,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Stunned_Idle, char_script_Nurse) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Stunned_Idle)
 
-
+// Recovers from the stunned pose at double speed and returns to the normal behaviour.
 short sq_idx_Nurse_Stunned_Getup;
 SCRIPT_SEQUENCE(seq_Nurse_Stunned_Getup, char_script_Nurse, "Nurse_Stunned_Getup", sq_idx_Nurse_Stunned_Getup) // FUNCTION: SHH 0x10a38090
 
@@ -620,8 +620,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Stunned_Getup, char_script_Nurse) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Stunned_Getup)
 
-
-
+// Heavy high hit (R4) from the front that throws the nurse on her back. The fall leads to OnBack_Death if she
+// has no health left at frame 5, otherwise to OnBack, from which she gets up.
 short sq_idx_Nurse_R4_HighF;
 SCRIPT_SEQUENCE(seq_Nurse_R4_HighF, char_script_Nurse, "Nurse_R4_HighF", sq_idx_Nurse_R4_HighF) // FUNCTION: SHH 0x10a38260
 
@@ -664,8 +664,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_HighF, char_script_Nurse) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_HighF)
 
-
-
+// Heavy high hit from the left. The clip also turns the nurse, and she lands on her face, where she dies or
+// later gets up.
 short sq_idx_Nurse_R4_HighL;
 SCRIPT_SEQUENCE(seq_Nurse_R4_HighL, char_script_Nurse, "Nurse_R4_HighL", sq_idx_Nurse_R4_HighL) // FUNCTION: SHH 0x10a38710
 
@@ -709,8 +709,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_HighL, char_script_Nurse) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_HighL)
 
-
-
+// Heavy high hit from the right. The clip also turns the nurse, and she lands on her face, where she dies or
+// later gets up.
 short sq_idx_Nurse_R4_HighR;
 SCRIPT_SEQUENCE(seq_Nurse_R4_HighR, char_script_Nurse, "Nurse_R4_HighR", sq_idx_Nurse_R4_HighR) // FUNCTION: SHH 0x10a38bc0
 
@@ -755,8 +755,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_HighR, char_script_Nurse) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_HighR)
 
-
-
+// Heavy low hit from the front. The nurse falls on her face, where she dies if she has no health left, or later
+// gets up.
 short sq_idx_Nurse_R4_LowF;
 SCRIPT_SEQUENCE(seq_Nurse_R4_LowF, char_script_Nurse, "Nurse_R4_LowF", sq_idx_Nurse_R4_LowF) // FUNCTION: SHH 0x10a39090
 
@@ -801,8 +801,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_LowF, char_script_Nurse) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_LowF)
 
 
-
-
+// The fall of R4_LowF for a nurse who is sure to die: always ends in OnFront_Death, without looking at her
+// health.
 short sq_idx_Nurse_R4_LowF_Death;
 SCRIPT_SEQUENCE(seq_Nurse_R4_LowF_Death, char_script_Nurse, "Nurse_R4_LowF_Death", sq_idx_Nurse_R4_LowF_Death) // FUNCTION: SHH 0x10a39550
 
@@ -838,8 +838,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_LowF_Death, char_script_Nurse) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_LowF_Death)
 
 
-
-
+// Heavy high hit from behind that throws the nurse on her face. She dies there if she has no health left, or
+// later gets up.
 short sq_idx_Nurse_R4_HighB;
 SCRIPT_SEQUENCE(seq_Nurse_R4_HighB, char_script_Nurse, "Nurse_R4_HighB", sq_idx_Nurse_R4_HighB) // FUNCTION: SHH 0x10a398d0
 
@@ -884,7 +884,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_HighB, char_script_Nurse) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_HighB)
 
-
+// Heavy downward blow that knocks the nurse on her face, where she dies or later gets up.
 short sq_idx_Nurse_R4_Splat;
 SCRIPT_SEQUENCE(seq_Nurse_R4_Splat, char_script_Nurse, "Nurse_R4_Splat", sq_idx_Nurse_R4_Splat) // FUNCTION: SHH 0x10a39d90
 
@@ -928,7 +928,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_Splat, char_script_Nurse) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_Splat)
 
-
+// Heavy low hit from behind. The nurse falls on her back, where she dies or later gets up.
 short sq_idx_Nurse_R4_LowB;
 SCRIPT_SEQUENCE(seq_Nurse_R4_LowB, char_script_Nurse, "Nurse_R4_LowB", sq_idx_Nurse_R4_LowB) // FUNCTION: SHH 0x10a3a250
 
@@ -972,7 +972,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_R4_LowB, char_script_Nurse) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_R4_LowB)
 
-
+// Lies on her back for one clip, then gets up.
 short sq_idx_Nurse_OnBack;
 SCRIPT_SEQUENCE(seq_Nurse_OnBack, char_script_Nurse, "Nurse_OnBack", sq_idx_Nurse_OnBack) // FUNCTION: SHH 0x10a3a710
 
@@ -1005,8 +1005,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_OnBack, char_script_Nurse) // FUNCTION: SHH 0x10a
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_OnBack)
 
-
-
+// Hit while lying on her back. Without health left she goes to OnBack_Death at once. Otherwise she gets up,
+// starting at frame 71 of the get-up clip.
 short sq_idx_Nurse_OnBack_React;
 SCRIPT_SEQUENCE(seq_Nurse_OnBack_React, char_script_Nurse, "Nurse_OnBack_React", sq_idx_Nurse_OnBack_React) // FUNCTION: SHH 0x10a3aa80
 
@@ -1034,7 +1034,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_OnBack_React, char_script_Nurse) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_OnBack_React)
 
 
-
+// Dies while lying on her back. The death state freezes the clip 5 ticks before its end, so she stays down.
 short sq_idx_Nurse_OnBack_Death;
 SCRIPT_SEQUENCE(seq_Nurse_OnBack_Death, char_script_Nurse, "Nurse_OnBack_Death", sq_idx_Nurse_OnBack_Death) // FUNCTION: SHH 0x10a3ace0
 
@@ -1066,7 +1066,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_OnBack_Death, char_script_Nurse) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_OnBack_Death)
 
 
-
+// Gets up from her back. From frame 88 she no longer counts as knocked down.
 short sq_idx_Nurse_OnBack_Getup;
 SCRIPT_SEQUENCE(seq_Nurse_OnBack_Getup, char_script_Nurse, "Nurse_OnBack_Getup", sq_idx_Nurse_OnBack_Getup) // FUNCTION: SHH 0x10a3af50
 
@@ -1094,7 +1094,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_OnBack_Getup, char_script_Nurse) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_OnBack_Getup)
 
 
-
+// Lies on her face for one clip, then gets up.
 short sq_idx_Nurse_OnFront;
 SCRIPT_SEQUENCE(seq_Nurse_OnFront, char_script_Nurse, "Nurse_OnFront", sq_idx_Nurse_OnFront) // FUNCTION: SHH 0x10a3b220
 
@@ -1129,8 +1129,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_OnFront, char_script_Nurse) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_OnFront)
 
 
-
-
+// Hit while lying on her face. Without health left she goes to OnFront_Death at once. Otherwise she gets up,
+// starting at frame 71 of the get-up clip.
 short sq_idx_Nurse_OnFront_React;
 SCRIPT_SEQUENCE(seq_Nurse_OnFront_React, char_script_Nurse, "Nurse_OnFront_React", sq_idx_Nurse_OnFront_React) // FUNCTION: SHH 0x10a3b590
 
@@ -1158,7 +1158,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_OnFront_React, char_script_Nurse) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_OnFront_React)
 
 
-
+// Dies while lying on her face. Has no follow-up clip.
 short sq_idx_Nurse_OnFront_Death;
 SCRIPT_SEQUENCE(seq_Nurse_OnFront_Death, char_script_Nurse, "Nurse_OnFront_Death", sq_idx_Nurse_OnFront_Death) // FUNCTION: SHH 0x10a3b7f0
 
@@ -1184,7 +1184,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_OnFront_Death, char_script_Nurse) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_OnFront_Death)
 
 
-
+// Gets up from lying on her face. From frame 85 she no longer counts as knocked down.
 short sq_idx_Nurse_OnFront_Getup;
 SCRIPT_SEQUENCE(seq_Nurse_OnFront_Getup, char_script_Nurse, "Nurse_OnFront_Getup", sq_idx_Nurse_OnFront_Getup) // FUNCTION: SHH 0x10a3b9b0
 
@@ -1211,7 +1211,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_OnFront_Getup, char_script_Nurse) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_OnFront_Getup)
 
 
-
+// Default death clip: she falls to the ground from standing.
 short sq_idx_Nurse_Death;
 SCRIPT_SEQUENCE(seq_Nurse_Death, char_script_Nurse, "Nurse_Death", sq_idx_Nurse_Death) // FUNCTION: SHH 0x10a3bc80
 

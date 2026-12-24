@@ -30,8 +30,8 @@
 
 
 
-
-
+// Starts with default rates for how fast a nurse's certainty about footsteps rises and falls. A relaxed nurse
+// becomes certain more slowly than a suspicious or alert one.
 TAISensorNurseHearDisturbance::TAISensorNurseHearDisturbance() // FUNCTION: SHH 0x10dfd640
 {
 	m_fSuspiciousSetConf = 1.0f;
@@ -46,14 +46,14 @@ TAISensorNurseHearDisturbance::TAISensorNurseHearDisturbance() // FUNCTION: SHH 
 
 
 
-
+// Attaches the sensor to the nurse and reads its footstep rates from the AI database.
 void TAISensorNurseHearDisturbance::InitSensor(EAISensorType eSensorType, TAI* pAI) // FUNCTION: SHH 0x10dfd6c0
 {
 	Parent::InitSensor(eSensorType, pAI);
 
 	NotifyDatabaseRefreshed();
 }
-
+// Reads the footstep rates for a relaxed, suspicious or alert nurse. Missing fields keep the present values.
 void TAISensorNurseHearDisturbance::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10dfd6f0
 {
 	Parent::NotifyDatabaseRefreshed();
@@ -86,8 +86,8 @@ void TAISensorNurseHearDisturbance::NotifyDatabaseRefreshed() // FUNCTION: SHH 0
 
 
 
-
-
+// Raises the certainty for footsteps at a rate that depends on how alert the nurse is, and makes a suspicious
+// or alert nurse choose a new target if an enemy made them. Other sounds follow the normal rules.
 float TAISensorNurseHearDisturbance::IncreaseStimulation(float fCurrentStim, float fRateModifier, TAIStimulusRecord* pStimRecord, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x10dfda70
 {
 
@@ -143,8 +143,8 @@ float TAISensorNurseHearDisturbance::IncreaseStimulation(float fCurrentStim, flo
 
 
 
-
-
+// Lowers the certainty for footsteps at a rate that depends on how alert the nurse is, but not below 0. A
+// relaxed nurse forgets them almost at once. Other sounds follow the normal rules.
 float TAISensorNurseHearDisturbance::DecreaseStimulation(float fCurrentStim, TAIDB_StimulusRecord* pStimulus) // FUNCTION: SHH 0x10dfdd20
 {
 

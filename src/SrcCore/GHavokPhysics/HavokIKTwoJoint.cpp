@@ -29,14 +29,14 @@ THavokIKTwoJoint::THavokIKTwoJoint(void* skelInst) : TAnimationCallback(skelInst
 
 
 
-
+// Nothing to release beyond the members.
 THavokIKTwoJoint::~THavokIKTwoJoint() // FUNCTION: SHH 0x10f90df0
 {
 }
 
 
-
-
+// Bends a limb with two joints, such as an arm or a leg, so that its end bone reaches a target in model space.
+// The second joint is a hinge that stays within the given angles. Changes the current pose.
 void THavokIKTwoJoint::SolveTwoJointIK(const TTwoJointIKData& TwoJointIKData) // FUNCTION: SHH 0x10f90e30
 {
 	THavokSkeletonInst* pInst = static_cast<THavokSkeletonInst*>(m_SkelInst);
@@ -66,7 +66,7 @@ void THavokIKTwoJoint::SolveTwoJointIK(const TTwoJointIKData& TwoJointIKData) //
 
 
 
-
+// Solves the limb again for the target in m_TwoJointIKData. The elapsed time is not used.
 void THavokIKTwoJoint::Update(float Elapsed) // FUNCTION: SHH 0x10f91030
 {
 	SolveTwoJointIK(m_TwoJointIKData);

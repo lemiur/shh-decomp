@@ -5,7 +5,7 @@
 #include "SceneBoneAnimAPI.h"
 #include "VariableOperationNames.h"
 
-
+// Returns the world matrix of the character's joint, or the identity if character, mesh or joint is missing.
 TMatrix4 TUtilityMatrix::GetCharJointMtx() const // FUNCTION: SHH 0x10894ab0
 {
 	TMatrix4 mat(true);
@@ -20,7 +20,7 @@ TMatrix4 TUtilityMatrix::GetCharJointMtx() const // FUNCTION: SHH 0x10894ab0
 
 	return mat;
 }
-
+// Returns the character's world matrix, or the identity if there is no character.
 TMatrix4 TUtilityMatrix::GetCharMtx() const // FUNCTION: SHH 0x10894b70
 {
 	TMatrix4 mat(true);
@@ -29,7 +29,7 @@ TMatrix4 TUtilityMatrix::GetCharMtx() const // FUNCTION: SHH 0x10894b70
 	return mat;
 
 }
-
+// Returns the character's matrix with the pitch of the camera object, or the identity if either is missing.
 TMatrix4 TUtilityMatrix::GetCharMtxWithCamPitch() const // FUNCTION: SHH 0x10894bf0
 {
 	TMatrix4 mat(true);
@@ -62,7 +62,7 @@ TMatrix4 TUtilityMatrix::GetCharMtxWithCamPitch() const // FUNCTION: SHH 0x10894
 	}
 	return mat;
 }
-
+// Returns the object's world matrix, or the identity if there is no object.
 TMatrix4 TUtilityMatrix::GetObjMtx() const // FUNCTION: SHH 0x10894f40
 {
 	TMatrix4 mat(true);
@@ -71,7 +71,7 @@ TMatrix4 TUtilityMatrix::GetObjMtx() const // FUNCTION: SHH 0x10894f40
 	return mat;
 
 }
-
+// Returns the world matrix of the root matrix, or the identity if there is none.
 TMatrix4 TUtilityMatrix::GetRootMtx() const // FUNCTION: SHH 0x10894fc0
 {
 	TMatrix4 mat(true);
@@ -81,7 +81,7 @@ TMatrix4 TUtilityMatrix::GetRootMtx() const // FUNCTION: SHH 0x10894fc0
 
 }
 
-
+// Changes the object. A matrix that was relative to the old one becomes a world matrix at the same place.
 void TUtilityMatrix::SetObject(const IObject* pNewObj) // FUNCTION: SHH 0x10895030
 {
 	if (m_pObj != 0 && (m_eMode == OBJ_REL_MTX || m_eMode == CHAR_REL_WITH_CAM_PITCH_MTX))
@@ -107,7 +107,7 @@ void TUtilityMatrix::SetObject(const IObject* pNewObj) // FUNCTION: SHH 0x108950
 
 
 }
-
+// Changes the character. If the matrix was relative to the old one, it becomes a world matrix instead.
 void TUtilityMatrix::SetCharacter(const ICharacter* pNewChar) // FUNCTION: SHH 0x10895220
 {
 	if (m_pChar != 0 && (m_eMode == CHAR_REL_MTX || m_eMode == CHAR_JOINT_REL_MTX))
@@ -137,7 +137,7 @@ void TUtilityMatrix::SetCharacter(const ICharacter* pNewChar) // FUNCTION: SHH 0
 
 
 }
-
+// Changes the object or the character, whichever the matrix is relative to, or else just the character.
 void TUtilityMatrix::SetObjectAndCharacter(const IObject* pNewObj, const ICharacter* pNewChar) // FUNCTION: SHH 0x10895470
 {
 	if (m_pObj != 0 && m_eMode == OBJ_REL_MTX)
@@ -162,7 +162,7 @@ void TUtilityMatrix::SetObjectAndCharacter(const IObject* pNewObj, const ICharac
 	}
 
 }
-
+// Changes character and joint. If the matrix was relative to the old ones, it becomes a world matrix.
 void TUtilityMatrix::SetCharacterAndJoint(const ICharacter* pNewChar, const int nJointID) // FUNCTION: SHH 0x10895600
 {
 	if (m_pChar != 0 && (m_eMode == CHAR_REL_MTX || m_eMode == CHAR_JOINT_REL_MTX))
@@ -183,7 +183,7 @@ void TUtilityMatrix::SetCharacterAndJoint(const ICharacter* pNewChar, const int 
 	}
 
 }
-
+// Stores a world matrix as relative to a root matrix. The mode has to be set separately.
 void TUtilityMatrix::StoreRelative(const TMatrix4& rootMtx, const TMatrix4& wldMtx) // FUNCTION: SHH 0x10895780
 {
 	TMatrix4 inverse;
@@ -193,7 +193,7 @@ void TUtilityMatrix::StoreRelative(const TMatrix4& rootMtx, const TMatrix4& wldM
 
 
 }
-
+// Stores a matrix that is already relative to a character's joint.
 void TUtilityMatrix::StoreAsCharacterJointRelative(const TMatrix4& charJointRelMtx, const ICharacter* pChar, const int nJointID) // FUNCTION: SHH 0x108957f0
 {
 	m_pChar = const_cast<ICharacter*>(pChar);
@@ -215,14 +215,14 @@ void TUtilityMatrix::StoreAsCharacterJointRelative(const TMatrix4& charJointRelM
 
 
 }
-
+// Stores a matrix that is already relative to a character.
 void TUtilityMatrix::StoreAsCharacterRelative(const TMatrix4& charRelMtx, const ICharacter* pChar) // FUNCTION: SHH 0x10895860
 {
 	m_pChar = const_cast<ICharacter*>(pChar);
 	m_mtx = charRelMtx;
 	m_eMode = CHAR_REL_MTX;
 }
-
+// Stores a matrix that is already relative to a character with the pitch of a camera.
 void TUtilityMatrix::StoreAsCharacterRelativeWithCamPitch(const TMatrix4& camcharRelMtx, const ICharacter* pChar, const IObject* pCam) // FUNCTION: SHH 0x108958d0
 {
 	m_pChar = const_cast<ICharacter*>(pChar);
@@ -230,27 +230,27 @@ void TUtilityMatrix::StoreAsCharacterRelativeWithCamPitch(const TMatrix4& camcha
 	m_mtx = camcharRelMtx;
 	m_eMode = CHAR_REL_WITH_CAM_PITCH_MTX;
 }
-
+// Stores a matrix that is already relative to an object.
 void TUtilityMatrix::StoreAsObjectRelative(const TMatrix4& objRelMtx, const IObject* pObj) // FUNCTION: SHH 0x10895970
 {
 	m_pObj = const_cast<IObject*>(pObj);
 	m_mtx = objRelMtx;
 	m_eMode = OBJ_REL_MTX;
 }
-
+// Stores a matrix that is already relative to another utility matrix. Only a pointer to that one is kept.
 void TUtilityMatrix::StoreAsMatrixRelative(const TMatrix4& roolRelMtx, const TUtilityMatrix* pRootMtx) // FUNCTION: SHH 0x108959e0
 {
 	m_pRootMtx = const_cast<TUtilityMatrix*>(pRootMtx);
 	m_mtx = roolRelMtx;
 	m_eMode = MATRIX_REL_MTX;
 }
-
+// Stores a world matrix, relative to nothing.
 void TUtilityMatrix::StoreAsWorldRelative(const TMatrix4& wldMtx) // FUNCTION: SHH 0x10895a20
 {
 	m_mtx = wldMtx;
 	m_eMode = WORLD_MTX;
 }
-
+// Makes the matrix relative to something else without moving it in the world. The old mode is not kept.
 void TUtilityMatrix::ConvertToMode(const ENUM_MATRIX_MODE eMode, const ICharacter* pNewChar, const int nJointID, const IObject* pNewObj, const TUtilityMatrix* pNewRootMtx) // FUNCTION: SHH 0x10895a50
 {
 	ENUM_MATRIX_MODE eOldMode = m_eMode;
@@ -279,7 +279,7 @@ void TUtilityMatrix::ConvertToMode(const ENUM_MATRIX_MODE eMode, const ICharacte
 
 
 }
-
+// Makes the matrix relative to an object without moving it in the world.
 void TUtilityMatrix::ConvertToObjectRelative(const IObject* pNewObj) // FUNCTION: SHH 0x10895b00
 {
 	ENUM_MATRIX_MODE eOldMode = m_eMode;
@@ -299,7 +299,7 @@ void TUtilityMatrix::ConvertToObjectRelative(const IObject* pNewObj) // FUNCTION
 	}
 
 }
-
+// Makes the matrix relative to a character without moving it in the world, unless it already is.
 void TUtilityMatrix::ConvertToCharacterRelative(const ICharacter* pNewChar) // FUNCTION: SHH 0x10895c20
 {
 	ENUM_MATRIX_MODE eOldMode = m_eMode;
@@ -319,7 +319,7 @@ void TUtilityMatrix::ConvertToCharacterRelative(const ICharacter* pNewChar) // F
 		m_eLastMode = m_eMode;
 	}
 }
-
+// Makes the matrix relative to a character with a camera's pitch, without moving it in the world.
 void TUtilityMatrix::ConvertToCharacterRelativeWithCamPitch(const ICharacter* pNewChar, const IObject* pNewCam) // FUNCTION: SHH 0x10895d60
 {
 	ENUM_MATRIX_MODE eOldMode = m_eMode;
@@ -340,7 +340,7 @@ void TUtilityMatrix::ConvertToCharacterRelativeWithCamPitch(const ICharacter* pN
 		m_eLastMode = m_eMode;
 	}
 }
-
+// Makes the matrix relative to a character's joint without moving it in the world, unless it already is.
 void TUtilityMatrix::ConvertToCharacterJointRelative(const ICharacter* pNewChar, const int nJointID) // FUNCTION: SHH 0x10895f20
 {
 	ENUM_MATRIX_MODE eOldMode = m_eMode;
@@ -361,7 +361,7 @@ void TUtilityMatrix::ConvertToCharacterJointRelative(const ICharacter* pNewChar,
 		m_eLastMode = eOldMode;
 	}
 }
-
+// Makes the matrix relative to another utility matrix without moving it in the world.
 void TUtilityMatrix::ConvertToMatrixRelative(const TUtilityMatrix* pNewRootMtx) // FUNCTION: SHH 0x10896080
 {
 	ENUM_MATRIX_MODE eOldMode = m_eMode;
@@ -380,7 +380,7 @@ void TUtilityMatrix::ConvertToMatrixRelative(const TUtilityMatrix* pNewRootMtx) 
 		m_eLastMode = m_eMode;
 	}
 }
-
+// Turns the matrix into a world matrix at the same place. The old mode is not remembered.
 void TUtilityMatrix::ConvertToWorldRelative() // FUNCTION: SHH 0x10896140
 {
 	// Retail stores the new mode in both mode fields.
@@ -394,7 +394,7 @@ void TUtilityMatrix::ConvertToWorldRelative() // FUNCTION: SHH 0x10896140
 
 
 }
-
+// Converts to m_eLastMode. Most conversions set that to the current mode, so this often changes nothing.
 void TUtilityMatrix::RestoreToLastMode() // FUNCTION: SHH 0x108961a0
 {
 	// Retail overwrites the saved mode after conversion without reading it (R36).
@@ -410,7 +410,7 @@ void TUtilityMatrix::RestoreToLastMode() // FUNCTION: SHH 0x108961a0
 
 }
 
-
+// Returns the matrix in world space, based on where its character, object or root matrix is now.
 TMatrix4 TUtilityMatrix::Mtx_GetWorld() const // FUNCTION: SHH 0x10896210
 {
 	if (m_eMode == WORLD_MTX)
@@ -442,7 +442,7 @@ TMatrix4 TUtilityMatrix::Mtx_GetWorld() const // FUNCTION: SHH 0x10896210
 	wldMat = m_mtx * rootMtx;
 	return wldMat;
 }
-
+// Copies the matrix, its mode and what it is relative to.
 void TUtilityMatrix::Copy(const TUtilityMatrix& src) // FUNCTION: SHH 0x108963d0
 {
 	m_mtx = src.m_mtx;

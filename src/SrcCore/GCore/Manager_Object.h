@@ -8,7 +8,7 @@
 #include "GObjects/Manager_Base.h"
 #include "GObjects/CommandManager.h"
 #include "GObjects/GOTypes.h"
-
+// How many objects are awake and asleep, with a count per class for one of the two groups.
 struct TSleepStats
 {
 	struct TType
@@ -24,7 +24,7 @@ struct TSleepStats
 	TSleepStats() : nAwake(0), nAsleep(0) {}
 	~TSleepStats() {}
 };
-
+// The number of objects of one class and the memory they take, collected for the memory log.
 struct TClassType
 {
 	int countPlaced; /* +0x000 */
@@ -36,20 +36,20 @@ struct TClassType
 	TArray<unsigned int> statusFlags; /* +0x018 */
 	TArray<char const *> dSpawnedBy; /* +0x038 */
 }; // sizeof 0x58
-
+// A doubly linked list of objects. The links are stored in the objects themselves.
 struct TObjectLinkedList
 {
 	IObject* pHead; /* +0x000 */
 	IObject* pTail; /* +0x004 */
 	int length; /* +0x008 */
 }; // sizeof 0xC
-
+// The objects of one sector: the awake ones, and those that are asleep or disabled.
 struct TSectorList
 {
 	TObjectLinkedList awake; /* +0x000 */
 	TObjectLinkedList asleep; /* +0x00C */
 }; // sizeof 0x18
-
+// A list of objects sorted by origin: persistent ones first, then those placed in the map, then spawned ones.
 template <class T>
 struct T_TriSortList : public TStdContainerManaged
 {
@@ -83,7 +83,7 @@ struct IEntity;
 struct TDebugRender;
 struct TTimer;
 struct TPCollisionSystem;
-
+// Owns all game objects: adds, ticks, wakes and deletes them, and finds them by ID or manager flag.
 struct TManager_Object : public TManager_Base /* +0x0 */
 {
 	TCommandState curInput[4]; /* +0x008 */
@@ -215,7 +215,7 @@ private:
 #include "StdGlobalResource.h"
 
 struct TRndTexture;
-
+// A debug image named after a file in CommonAssets\ToolImages. It is never loaded, and Render() is empty.
 struct TDebugRender
 {
 	bool valid;
@@ -369,8 +369,8 @@ protected:
 
 
 
-
-
+// Adds an object in the section for its spawn category: persistent objects go to the front, map objects behind
+// the last static one, and spawned objects to the end.
 template <class T> inline void T_TriSortList<T>::Add(T* value) // FUNCTION: SHH 0x1024a590
 {
 	Managed_Register();
@@ -390,7 +390,7 @@ template <class T> inline void T_TriSortList<T>::Add(T* value) // FUNCTION: SHH 
 	}
 }
 
-
+// Removes an object, searching only the section for its spawn category. Does nothing if it isn't there.
 template <class T> inline void T_TriSortList<T>::RemoveItem(T* value) // FUNCTION: SHH 0x1024a690
 {
 	int i;
@@ -436,8 +436,8 @@ template <class T> inline void T_TriSortList<T>::RemoveItem(T* value) // FUNCTIO
 
 
 
-
-
+// Returns whether the object is in the list. Searches only where its spawn category belongs, so an object
+// without a category is never found.
 template <class T> inline bool T_TriSortList<T>::Contains(T* value) // FUNCTION: SHH 0x1024a800
 {
 	int i;
@@ -473,7 +473,7 @@ template <class T> inline bool T_TriSortList<T>::Contains(T* value) // FUNCTION:
 		return false;
 	}
 }
-
+// Empties the list. If pArray is given, the objects are appended to it first.
 template <class T> inline void T_TriSortList<T>::RemoveAll(TArray<T*>* pArray) // FUNCTION: SHH 0x1024a9e0
 {
 	if (pArray)
@@ -485,13 +485,13 @@ template <class T> inline void T_TriSortList<T>::RemoveAll(TArray<T*>* pArray) /
 	nStatic = 0;
 }
 
-
+// Remembers the current number of static objects, for OnHeapReset() to go back to.
 template <class T>
 void T_TriSortList<T>::OnHeapSwitch() // FUNCTION: SHH 0x1024aa60
 {
 	nStatic_Persistent = nStatic;
 }
-
+// Sets the number of static objects back to what it was at the last heap switch.
 template <class T>
 void T_TriSortList<T>::OnHeapReset() // FUNCTION: SHH 0x1024aa80
 {

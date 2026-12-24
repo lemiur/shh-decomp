@@ -6,8 +6,8 @@ short sq_idx_PH_Grapple;
 
 
 
-
-
+// Unfinished grapple: it has the attack category, but only plays the idle clip once and never switches on an
+// attack capsule, so it cannot hit anything.
 SCRIPT_SEQUENCE(seq_PH_Grapple, char_script_PyramidHead, "PH_Grapple", sq_idx_PH_Grapple) // FUNCTION: SHH 0x10a63150 ??0seq_PH_Grapple@seq_PH_Grapple_namespace@@QAE@XZ
 
 SCRIPT_SEQUENCE_INIT(seq_PH_Grapple) // FUNCTION: SHH 0x10a631a0 ?Init@seq_PH_Grapple@seq_PH_Grapple_namespace@@UAEXXZ

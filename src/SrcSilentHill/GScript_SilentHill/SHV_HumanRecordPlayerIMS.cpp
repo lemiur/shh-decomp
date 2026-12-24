@@ -2,7 +2,7 @@
 #include "SHV_HumanRecordPlayerIMS.h"
 #include "SHV_BaseCharacter.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
-
+// Turns stick rotation into the playing speed of the record player animation. bGoingBackward has no effect.
 void RecordPlayerVariables::UptateRotation(bool bGoingBackward) // FUNCTION: SHH 0x10bc2e20
 {
 	char_script_BaseCharacter* c = (char_script_BaseCharacter*)this; // RULE-EXCEPTION: R36, original casts this to script character to call grCtrlAngle

@@ -33,7 +33,7 @@ struct TObjectOverlapCallbackData // FUNCTION: SHH 0x10332320 ??0TObjectOverlapC
 	TVector corner2[4];
 	TVector AABEdge[4];
 	TNMFaceLocater objOnFace;
-
+	// Prepares the object's box for the overlap tests: its bottom corners, side planes and edge lengths.
 	void Set(IObject* pObject, TNavMeshOccupier* pOccupier) // FUNCTION: SHH 0x103318c0
 	{
 		pObj = pObject;
@@ -61,7 +61,7 @@ struct TObjectOverlapCallbackData // FUNCTION: SHH 0x10332320 ??0TObjectOverlapC
 		objOnFace.Set(0xff, 0xffff);
 	}
 };
-
+// Flood fill callback that remembers the face the object's position lies on.
 static void NavObjectOnFaceCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* pData) // FUNCTION: SHH 0x1032d1e0 static NavObjectOnFaceCallback
 {
 	TObjectOverlapCallbackData* pCallbackdata = static_cast<TObjectOverlapCallbackData*>(pData);
@@ -76,7 +76,7 @@ static void NavObjectOnFaceCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* pD
 		pCallbackdata->objOnFace = pFaceNode->m_FaceNode;
 	}
 }
-
+// Flood fill callback that blocks a face for the object if its box covers part of it at a similar height.
 static void NavFaceObjOverlapCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* pData) // FUNCTION: SHH 0x1032d460 static NavFaceObjOverlapCallback
 {
 	TObjectOverlapCallbackData* pCallbackdata = static_cast<TObjectOverlapCallbackData*>(pData);
@@ -277,8 +277,8 @@ static void NavFaceObjOverlapCallback(TAIAStarNodeNavMeshFace* pFaceNode, void* 
 
 
 
-
-
+// Starts without a face or a blocker ID and with updates off. The first timer value differs from object to
+// object, which spreads the work over several ticks.
 TNavMeshOccupier::TNavMeshOccupier() : // FUNCTION: SHH 0x1032ca40
 	m_bNMUpdateOnce(false),
 	m_bNMUpdateEveryTick(false),
@@ -299,19 +299,19 @@ TNavMeshOccupier::TNavMeshOccupier() : // FUNCTION: SHH 0x1032ca40
 	m_BlockedFaces()
 {
 }
-
+// Drops the list of blocked faces without unblocking them on the navmesh.
 TNavMeshOccupier::~TNavMeshOccupier() // FUNCTION: SHH 0x1032cc20
 {
 	m_BlockedFaces.Reset();
 }
-
+// Forgets the nearest face, the nearest edge and the blocked faces without unblocking them.
 void TNavMeshOccupier::Reset() // FUNCTION: SHH 0x1032cc80
 {
 	m_NM_NearestFace = TNMFaceLocater();
 	m_NM_NearestEdge = TNMEdgeLocater();
 	m_BlockedFaces.Clear();
 }
-
+// Gets a blocker ID for the object from the navmesh and the node shift distance from the AI database.
 void TNavMeshOccupier::RegisterObject(IObject* pObj) // FUNCTION: SHH 0x1032ccc0
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
@@ -326,7 +326,7 @@ void TNavMeshOccupier::RegisterObject(IObject* pObj) // FUNCTION: SHH 0x1032ccc0
 		m_fNodeShiftEdgeBuffer = pRecord->fDynBlocking_NodeShiftBuffer;
 	}
 }
-
+// Gives the blocker ID back to the navmesh, if there is one.
 void TNavMeshOccupier::UnregisterBlocker() // FUNCTION: SHH 0x1032cd20
 {
 	if (m_blockerID == -1)
@@ -340,7 +340,7 @@ void TNavMeshOccupier::UnregisterBlocker() // FUNCTION: SHH 0x1032cd20
 
 	m_blockerID = -1;
 }
-
+// Searches from the last nearest face for the one the object is on now; makes it invalid if none is found.
 void TNavMeshOccupier::FindNearestFace(IObject* pObj) // FUNCTION: SHH 0x1032cd70
 {
 	if (!m_NM_NearestFace.IsValid())
@@ -383,7 +383,7 @@ void TNavMeshOccupier::FindNearestFace(IObject* pObj) // FUNCTION: SHH 0x1032cd7
 		m_NM_NearestFace.Set(0xff, 0xffff);
 	}
 }
-
+// Blocks the faces under the object's box, or only the nearest one without flood fill, if blocking is allowed.
 void TNavMeshOccupier::BlockNavMesh(IObject* pObj) // FUNCTION: SHH 0x1032d250
 {
 	if (!m_NM_NearestFace.IsValid())
@@ -421,9 +421,9 @@ void TNavMeshOccupier::BlockNavMesh(IObject* pObj) // FUNCTION: SHH 0x1032d250
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
-
-
+// Marks the blocked faces and adjusts the path nodes on their edges, so that paths can still pass the object. A
+// node that collides moves toward an end of its edge, or is closed if there is no room; two closed nodes close
+// the face. If the object is an open door, nodes move into the opening and are never closed.
 void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // FUNCTION: SHH 0x1032ddc0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "ProcessBlockedNodes");
@@ -638,9 +638,9 @@ void TNavMeshOccupier::ProcessBlockedNodes(IObject* pObj) // FUNCTION: SHH 0x103
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
-
-
+// Clears the blocked marks of the faces in m_BlockedFaces, reopens their path nodes and moves shifted nodes
+// back to the middle of their edge. Empties the list, but leaves the object registered as a blocker of those
+// faces.
 void TNavMeshOccupier::ResetBlockedFaces(IObject* pObj) // FUNCTION: SHH 0x1032f4c0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "ResetBlockedFaces");
@@ -702,7 +702,7 @@ void TNavMeshOccupier::ResetBlockedFaces(IObject* pObj) // FUNCTION: SHH 0x1032f
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
+// Ends the object's blocking of its faces and restores their path nodes. Does nothing without a nearest face.
 void TNavMeshOccupier::UnBlockNavMesh(IObject* pObj) // FUNCTION: SHH 0x1032fa90
 {
 	if (!m_NM_NearestFace.IsValid())
@@ -721,7 +721,7 @@ void TNavMeshOccupier::UnBlockNavMesh(IObject* pObj) // FUNCTION: SHH 0x1032fa90
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Looks up the navmesh face nearest to the object, without changing what it blocks.
 void TNavMeshOccupier::UpdateCurrentFace(IObject* pObj) // FUNCTION: SHH 0x1032fb70
 {
 	m_NM_NearestFace.Set(-1, -1);
@@ -738,7 +738,7 @@ void TNavMeshOccupier::UpdateCurrentFace(IObject* pObj) // FUNCTION: SHH 0x1032f
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
+// Gets the object's position; for non-characters with physics, the middle of the box at the object's height.
 void TNavMeshOccupier::GetObjectPosition(IObject* pObj, TVector& vPos) // FUNCTION: SHH 0x1032fc30
 {
 	TBoundBox ObjBound;
@@ -754,9 +754,9 @@ void TNavMeshOccupier::GetObjectPosition(IObject* pObj, TVector& vPos) // FUNCTI
 }
 
 
-
-
-
+// Keeps the blocked faces in step with the object. They are renewed when the object leaves its face, when its
+// AI drops its path, and every few ticks while it moves. A ghosted object, or one more than 80 units from the
+// navmesh, blocks nothing. Updates stop for an object that finds no face, except for characters.
 void TNavMeshOccupier::UpdateNavmesh(IObject* pObj) // FUNCTION: SHH 0x1032fcd0
 {
 	TNavMesh* pNavMesh = TNavMesh::GetInstance();
@@ -875,7 +875,7 @@ void TNavMeshOccupier::UpdateNavmesh(IObject* pObj) // FUNCTION: SHH 0x1032fcd0
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
+// Updates the blocking each tick, unless the owner calls ManagedTick() itself or there is no navmesh.
 void TNavMeshOccupier::Tick(IObject* pObj) // FUNCTION: SHH 0x10330210
 {
 	if (m_bManagedTick)
@@ -885,7 +885,7 @@ void TNavMeshOccupier::Tick(IObject* pObj) // FUNCTION: SHH 0x10330210
 
 	ManagedTick(pObj);
 }
-
+// Updates the blocking if a single update was requested, updates are on, or the object is ghosted.
 void TNavMeshOccupier::ManagedTick(IObject* pObj) // FUNCTION: SHH 0x10330250
 {
 	if (m_bNMUpdateOnce)
@@ -899,8 +899,8 @@ void TNavMeshOccupier::ManagedTick(IObject* pObj) // FUNCTION: SHH 0x10330250
 	}
 }
 
-
-
+// Returns the total mass of the object's rigid bodies. Returns FLT_MAX for objects that count as immovable:
+// those without physics or mass, interactive meshes and pickups.
 float TNavMeshOccupier::GetObjectMass(IObject* pObj) // FUNCTION: SHH 0x103302b0
 {
 	ASSERT(pObj);
@@ -938,8 +938,8 @@ float TNavMeshOccupier::GetObjectMass(IObject* pObj) // FUNCTION: SHH 0x103302b0
 
 
 
-
-
+// Returns true if the object moves or, when rigid body velocities are used, if one of its bodies moves or
+// turns. Without physics such an object counts as standing still.
 bool TNavMeshOccupier::IsMoving(IObject* pObj) // FUNCTION: SHH 0x10330410
 {
 	ASSERT(pObj);

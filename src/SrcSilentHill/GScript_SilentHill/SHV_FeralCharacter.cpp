@@ -112,10 +112,10 @@ void char_script_Feral::InitInLevel() // FUNCTION: SHH 0x10960310
 }
 void char_script_Feral::StartFX() // FUNCTION: SHH 0x109603a0
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Feral); }
-
+// Does nothing: neither the Feral nor the classes it derives from have effects to stop here.
 void char_script_Feral::StopFX() // FUNCTION: SHH 0x109603c0
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Feral); }
-
+// Aims lock-on at the head, or the spine while it is down. Turns spline paths off within 200 of an enemy.
 void char_script_Feral::TickScript(float elapsed) // FUNCTION: SHH 0x109603e0
 {
 	parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
@@ -147,7 +147,7 @@ bool char_script_Feral::IsMoveConditionMet(unsigned int moveCondition, float dam
 
 
 }
-
+// Offers swipe, bite and grapple if no friend is in the way. Only the AI can start the left-stance grapple.
 void char_script_Feral::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10960550
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral); parent::ExecuteCommonMoves(elapsed);
@@ -192,8 +192,8 @@ bool char_script_Feral::Script_ExecuteScript(const TIDString& ScriptName, void* 
 		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
 
-
-
+// Leaves the choice of the wound's damage type to the nightmare class, unless it is already handled. The Feral
+// adds no rules of its own.
 void char_script_Feral::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10960840
 { SCRIPT_CHARACTER_CONTEXT(char_script_Feral); if (!bHandled)
 	parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }

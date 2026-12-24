@@ -243,8 +243,8 @@ namespace
 
 
 
-
-
+// Gives the text tag of the mission title for a level, as shown in the list of save slots. An empty name gives
+// the tag for an empty slot, and a name that is not listed the tag for an unknown mission.
 void GetTextTagNameFromLevelName(TIDString& textTag, const TString& levelName) // FUNCTION: SHH 0x10dc1920
 {
 	if (StrICmp(levelName.GetBufPtr(), "M01_Nightmare") == 0)
@@ -298,7 +298,7 @@ void GetTextTagNameFromLevelName(TIDString& textTag, const TString& levelName) /
 	else
 		textTag = TIDStringLiteral("IDS_SHELL_UNKNOWN_MISSION");
 }
-
+// Gives the text tag of the mission description for a level. The M15 levels count as unknown here.
 void GetDescTagNameFromLevelName(TIDString& textTag, const TString& levelName) // FUNCTION: SHH 0x10dc2490
 {
 	if (StrICmp(levelName.GetBufPtr(), "M01_Nightmare") == 0)
@@ -340,7 +340,7 @@ void GetDescTagNameFromLevelName(TIDString& textTag, const TString& levelName) /
 	else
 		textTag = TIDStringLiteral("IDS_SHELL_UNKNOWN_MISSION_DESC");
 }
-
+// Writes a date and a 12-hour time as text, month first. Leaves the text alone if the year is 0.
 void ConvertDateTimeToString(const Sessions::TSessionDateTime& dateTime, TString& dateTimeString) // FUNCTION: SHH 0x10dc2d40
 {
 	if (dateTime.year == 0)
@@ -365,12 +365,12 @@ void ConvertDateTimeToString(const Sessions::TSessionDateTime& dateTime, TString
 	else
 		dateTimeString = TString("%d/%d/%d  %d:%d %s", dateTime.month, dateTime.day, dateTime.year, hour, dateTime.minute, pszAMPM);
 }
-
+// Starts without a button sequence. Init has to set one before the first Update.
 _UI::TCheatCodeChecker::TCheatCodeChecker() // FUNCTION: SHH 0x10dc2ea0
 {
 	m_bFailed = false;
 }
-
+// Checks the next button of the sequence. Any other menu button marks the attempt as failed.
 void _UI::TCheatCodeChecker::Update() // FUNCTION: SHH 0x10dc2f00
 {
 	if (IsEntered())
@@ -416,60 +416,60 @@ void _UI::TCheatCodeChecker::Update() // FUNCTION: SHH 0x10dc2f00
 		m_bFailed = true;
 	}
 }
-
+// Sets the input stream to watch and the sequence of menu commands to enter.
 void _UI::TCheatCodeChecker::Init(int inputStream, const TArray<int> cheatStack) // FUNCTION: SHH 0x10dc30b0
 {
 	m_inputStream = inputStream;
 	m_dCheatStack = cheatStack;
 	m_dOriginalCheatStack = m_dCheatStack;
 }
-
+// Starts the sequence again from the first button.
 void _UI::TCheatCodeChecker::Reset() // FUNCTION: SHH 0x10dc3120
 {
 	m_dCheatStack = m_dOriginalCheatStack;
 	m_bFailed = false;
 }
-
+// Returns true once the whole sequence has been entered.
 bool _UI::TCheatCodeChecker::IsEntered() // FUNCTION: SHH 0x10dc3150
 {
 	return m_dCheatStack.IsEmpty();
 }
-
+// Returns true if a wrong button was pressed since the last reset.
 bool _UI::TCheatCodeChecker::IsFailed() // FUNCTION: SHH 0x10dc3170
 {
 	return m_bFailed;
 }
-
+// Starts with no storage device removed or selected and no new game chosen.
 _UI::TUISaveGameScript::TUISaveGameScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dc3190
 	: TUISilentHillScript(pMasterScript), m_bDeviceWasRemoved(false), m_bDeviceWasSelected(false), m_bSelectedNewGame(false)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUISaveGameScript::~TUISaveGameScript() // FUNCTION: SHH 0x10dc31d0
 {
 }
-
+// Starts with no loading or saving in progress.
 void _UI::TUISaveGameScript::Init() // FUNCTION: SHH 0x10dc3200
 {
 	ClearSaveGameState();
 }
-
+// Passes a message of the menus or of a popup on to ParseScriptMessage. Always returns true.
 bool _UI::TUISaveGameScript::Call(TIDString message) // FUNCTION: SHH 0x10dc3220
 {
 	ParseScriptMessage(message);
 	return true;
 }
-
+// Counts down the time for which the current "loading" or "saving" popup must still stay on screen.
 void _UI::TUISaveGameScript::Tick(float elapsed) // FUNCTION: SHH 0x10dc3290
 {
 	DecrementPopupTimer(elapsed);
 }
-
+// Restarts the 3.5 seconds for which a loading or saving popup stays on screen at least.
 void _UI::TUISaveGameScript::ResetPopupTimer() // FUNCTION: SHH 0x10dc32b0
 {
 	m_popupMessageTimer = POPUP_MESSAGE_DURATION;
 }
-
+// Counts the popup time down but keeps it above 0, because a popup with a time of 0 would stay open.
 void _UI::TUISaveGameScript::DecrementPopupTimer(float elapsed) // FUNCTION: SHH 0x10dc32d0
 {
 	if (m_popupMessageTimer - elapsed > 0.0)
@@ -477,7 +477,7 @@ void _UI::TUISaveGameScript::DecrementPopupTimer(float elapsed) // FUNCTION: SHH
 		m_popupMessageTimer -= elapsed;
 	}
 }
-
+// Marks loading or saving as finished, and ignores menu input for half a second.
 void _UI::TUISaveGameScript::ClearSaveGameState() // FUNCTION: SHH 0x10dc3320
 {
 	m_eSaveGameState = SaveGameState_None;
@@ -486,12 +486,12 @@ void _UI::TUISaveGameScript::ClearSaveGameState() // FUNCTION: SHH 0x10dc3320
 
 	TUIControllerInputListener::SetTimeUntilNextScane(0.5f);
 }
-
+// Returns true in the main menu, and false during the game.
 bool _UI::TUISaveGameScript::IsShellVersion() const // FUNCTION: SHH 0x10dc3360
 {
 	return TManager_SilentHill::GameMode() == GAMEMODE_Shell;
 }
-
+// Starts loading again if the player has just signed in while loading was waiting for it.
 void _UI::TUISaveGameScript::OnUserSignedIn() // FUNCTION: SHH 0x10dc3380
 {
 	if (m_eSaveGameState == SaveGameState_Loading)
@@ -500,7 +500,7 @@ void _UI::TUISaveGameScript::OnUserSignedIn() // FUNCTION: SHH 0x10dc3380
 		StartLoadGame();
 	}
 }
-
+// Starts loading again if the player has just picked a storage device while loading was waiting for it.
 void _UI::TUISaveGameScript::OnDeviceSelected() // FUNCTION: SHH 0x10dc33b0
 {
 	if (m_eSaveGameState == SaveGameState_Loading)
@@ -510,7 +510,7 @@ void _UI::TUISaveGameScript::OnDeviceSelected() // FUNCTION: SHH 0x10dc33b0
 		StartLoadGame();
 	}
 }
-
+// Notes if the storage device was pulled out while loading or saving, so that the error message fits.
 void _UI::TUISaveGameScript::OnDeviceChanged() // FUNCTION: SHH 0x10dc33e0
 {
 	if (m_eSaveGameState == SaveGameState_Saving)
@@ -524,7 +524,7 @@ void _UI::TUISaveGameScript::OnDeviceChanged() // FUNCTION: SHH 0x10dc33e0
 			m_bDeviceWasRemoved = true;
 	}
 }
-
+// If the system menu closed without a sign-in or a device during loading, offers to go on without saving.
 void _UI::TUISaveGameScript::OnGuideDeactivated() // FUNCTION: SHH 0x10dc3470
 {
 	if (m_eSaveGameState == SaveGameState_Loading)
@@ -592,7 +592,7 @@ void _UI::TUISaveGameScript::OnGuideDeactivated() // FUNCTION: SHH 0x10dc3470
 		}
 	}
 }
-
+// Goes on without a save file: to the difficulty screen for a new game, or else out of the save screen.
 void _UI::TUISaveGameScript::OnContinueWithoutSaving() // FUNCTION: SHH 0x10dc46f0
 {
 	if (m_bSelectedNewGame)
@@ -605,13 +605,13 @@ void _UI::TUISaveGameScript::OnContinueWithoutSaving() // FUNCTION: SHH 0x10dc46
 		ForceExitSaveGameScreen();
 	}
 }
-
+// Starts loading again after the player has chosen to retry.
 void _UI::TUISaveGameScript::OnTryToLoadAgain() // FUNCTION: SHH 0x10dc47b0
 {
 	ClearSaveGameState();
 	StartLoadGame();
 }
-
+// Starts reading the save file and shows a popup meanwhile. Warns the player if the device was removed.
 void _UI::TUISaveGameScript::StartLoadGame() // FUNCTION: SHH 0x10dc47d0
 {
 	if (m_eSaveGameState == SaveGameState_Loading)
@@ -635,7 +635,7 @@ void _UI::TUISaveGameScript::StartLoadGame() // FUNCTION: SHH 0x10dc47d0
 	if (m_eSaveGameState == SaveGameState_Loading)
 		QUEUE_POPUP_MESSAGE("IDS_SHELL_ACCESSING_SAVE_GAME", -1.0f, PopupType_Automatic, PopupState_Confirmed, "SaveGameScript", "SaveGameScript", "FinishLoadGame", "");
 }
-
+// Shows the "saving" popup and starts writing the save file.
 void _UI::TUISaveGameScript::StartSaveGame() // FUNCTION: SHH 0x10dc4c90
 {
 	m_eSaveGameState = SaveGameState_Saving;
@@ -644,7 +644,7 @@ void _UI::TUISaveGameScript::StartSaveGame() // FUNCTION: SHH 0x10dc4c90
 
 	Sessions::TSilentHillLoadSaveInterface::Instance()->SaveCurrentGame();
 }
-
+// Tells the player why loading failed, mostly with a choice. Ignores a missing file for a new game or a save.
 void _UI::TUISaveGameScript::OnLoadGameFailed(int returnCode) // FUNCTION: SHH 0x10dc4ea0
 {
 	GetSilentHillScriptInterface()->PopupMessage_AdjustTime(TIDStringLiteral("IDS_SHELL_ACCESSING_SAVE_GAME"), m_popupMessageTimer);
@@ -916,8 +916,8 @@ void _UI::TUISaveGameScript::OnLoadGameFailed(int returnCode) // FUNCTION: SHH 0
 
 
 
-
-
+// Lets the loading popup close, and checks the save file for damage. For a new game or a save it then asks what
+// to do, and in the main menu it only reports the damage.
 void _UI::TUISaveGameScript::OnLoadGameSuccess() // FUNCTION: SHH 0x10dc6e30
 {
 	GetSilentHillScriptInterface()->PopupMessage_AdjustTime(TIDStringLiteral("IDS_SHELL_ACCESSING_SAVE_GAME"), m_popupMessageTimer);
@@ -939,7 +939,7 @@ void _UI::TUISaveGameScript::OnLoadGameSuccess() // FUNCTION: SHH 0x10dc6e30
 		}
 	}
 }
-
+// Opens the difficulty screen for a new game, or the list of save slots, once the save file has been read.
 void _UI::TUISaveGameScript::FinishLoadGame() // FUNCTION: SHH 0x10dc74f0
 {
 	if (m_eSaveGameState != SaveGameState_Loading)
@@ -963,7 +963,7 @@ void _UI::TUISaveGameScript::FinishLoadGame() // FUNCTION: SHH 0x10dc74f0
 		ClearSaveGameState();
 	}
 }
-
+// Tells the player that saving failed. Offers a retry if the storage device is missing.
 void _UI::TUISaveGameScript::OnSaveGameFailed(int returnCode) // FUNCTION: SHH 0x10dc7680
 {
 	GetSilentHillScriptInterface()->PopupMessage_AdjustTime(TIDStringLiteral("IDS_SHELL_SAVING"), m_popupMessageTimer);
@@ -996,7 +996,7 @@ void _UI::TUISaveGameScript::OnSaveGameFailed(int returnCode) // FUNCTION: SHH 0
 
 	ForceExitSaveGameScreen();
 }
-
+// Confirms the save with a popup and refreshes the list of save slots.
 void _UI::TUISaveGameScript::OnSaveGameSuccess() // FUNCTION: SHH 0x10dc7f70
 {
 	GetSilentHillScriptInterface()->PopupMessage_AdjustTime(TIDStringLiteral("IDS_SHELL_SAVING"), m_popupMessageTimer);
@@ -1008,7 +1008,7 @@ void _UI::TUISaveGameScript::OnSaveGameSuccess() // FUNCTION: SHH 0x10dc7f70
 	ActivateCorrectInputListener();
 	ClearSaveGameState();
 }
-
+// Gives the name of the level stored in a save slot.
 void _UI::TUISaveGameScript::GetMapNameToLaunch(int slotIndex, TString& mapToLaunch) // FUNCTION: SHH 0x10dc8210
 {
 	TArray<TString> dSlotLevelNameList;
@@ -1017,7 +1017,7 @@ void _UI::TUISaveGameScript::GetMapNameToLaunch(int slotIndex, TString& mapToLau
 	if (slotIndex < dSlotLevelNameList.Length())
 		mapToLaunch = dSlotLevelNameList[slotIndex];
 }
-
+// Leaves the main menu and starts the level stored in the slot. An empty slot only shows a message.
 void _UI::TUISaveGameScript::LaunchGame(int slotIndex) // FUNCTION: SHH 0x10dc82a0
 {
 	if (Sessions::TSilentHillLoadSaveInterface::Instance()->GetGameData()->IsSlotEmpty(slotIndex))
@@ -1039,7 +1039,7 @@ void _UI::TUISaveGameScript::LaunchGame(int slotIndex) // FUNCTION: SHH 0x10dc82
 
 	TGO::Map_Set(mapParams);
 }
-
+// Copies the player's progress into a slot. Returns false if it first has to ask about overwriting the slot.
 bool _UI::TUISaveGameScript::CopyCurrentDataToSlot(int slotIndex, bool bVerifiedOverwrite) // FUNCTION: SHH 0x10dc8610
 {
 	if (!bVerifiedOverwrite && !Sessions::TSilentHillLoadSaveInterface::Instance()->GetGameData()->IsSlotEmpty(slotIndex))
@@ -1058,7 +1058,7 @@ bool _UI::TUISaveGameScript::CopyCurrentDataToSlot(int slotIndex, bool bVerified
 
 	return true;
 }
-
+// Makes the progress stored in a slot the current one, with its button settings. Returns false if it is empty.
 bool _UI::TUISaveGameScript::CopySlotToCurrentData(int slotIndex) // FUNCTION: SHH 0x10dc88b0
 {
 	if (Sessions::TSilentHillLoadSaveInterface::Instance()->GetGameData()->IsSlotEmpty(slotIndex))
@@ -1075,7 +1075,7 @@ bool _UI::TUISaveGameScript::CopySlotToCurrentData(int slotIndex) // FUNCTION: S
 
 	return true;
 }
-
+// Collects the text items for the mission names in the list of save slots.
 void _UI::TUISaveGameScript::GetSaveGameScreenItemList(TArray<TUITextScreenItem*>& dSaveGameScreenItemList) // FUNCTION: SHH 0x10dc8940
 {
 	TUIScreenItem* pList = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetScreenItem("SaveSlotList"));
@@ -1091,7 +1091,7 @@ void _UI::TUISaveGameScript::GetSaveGameScreenItemList(TArray<TUITextScreenItem*
 		}
 	}
 }
-
+// Collects the text items for the dates and times in the list of save slots.
 void _UI::TUISaveGameScript::GetDateAndTimeScreenItemList(TArray<TUINonLocalizedTextScreenItem*>& dDateAndTimeScreenItemList) // FUNCTION: SHH 0x10dc8a80
 {
 	TUIScreenItem* pList = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetScreenItem("DateAndTimeList"));
@@ -1107,7 +1107,7 @@ void _UI::TUISaveGameScript::GetDateAndTimeScreenItemList(TArray<TUINonLocalized
 		}
 	}
 }
-
+// Writes the mission name and the time of saving of each slot into the list.
 void _UI::TUISaveGameScript::PopulateSaveGameList() // FUNCTION: SHH 0x10dc8bc0
 {
 	TIDString textTag;
@@ -1138,14 +1138,14 @@ void _UI::TUISaveGameScript::PopulateSaveGameList() // FUNCTION: SHH 0x10dc8bc0
 		dDateAndTimeScreenItemList[i]->SetNonLocalizedText(lastSaveTimeString);
 	}
 }
-
+// Plays the controller that shows the list of save slots.
 void _UI::TUISaveGameScript::ActivateSaveGameList() // FUNCTION: SHH 0x10dc8ea0
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("SaveGameScreen"))->GetController("ActivateSaveSlotList"));
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Puts the menu selection on the slot that was saved last.
 void _UI::TUISaveGameScript::ActivateCorrectInputListener() // FUNCTION: SHH 0x10dc8f60
 {
 	int currentSlotIndex = Sessions::TSilentHillLoadSaveInterface::Instance()->GetGameData()->GetCurrentSlotIndex();
@@ -1165,7 +1165,7 @@ void _UI::TUISaveGameScript::ActivateCorrectInputListener() // FUNCTION: SHH 0x1
 	if (pController)
 		pController->Trigger(NULL);
 }
-
+// Leaves the save screen. If it is not open, unfreezes the game and ends the save prompt instead.
 void _UI::TUISaveGameScript::ForceExitSaveGameScreen() // FUNCTION: SHH 0x10dc91f0
 {
 	if (GetSilentHillScriptInterface()->IsScreenActive(TIDStringLiteral("SaveGameScreen")))
@@ -1182,7 +1182,7 @@ void _UI::TUISaveGameScript::ForceExitSaveGameScreen() // FUNCTION: SHH 0x10dc91
 	}
 	ClearSaveGameState();
 }
-
+// Runs a message of the save menus or of a popup answer, such as saving to a slot or starting a slot.
 void _UI::TUISaveGameScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10dc93a0
 {
 	if (scriptMessage == TIDStringLiteral("StartLoadGame"))
@@ -1334,16 +1334,16 @@ void _UI::TUISaveGameScript::ParseScriptMessage(TIDString scriptMessage) // FUNC
 		OnTryToLoadAgain();
 	}
 }
-
+// Starts enabled and with attract mode off.
 _UI::TUIStartScreenScript::TUIStartScreenScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dcac10
 	: TUISilentHillScript(pMasterScript), m_bDisabled(false), m_bAttractActive(false)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIStartScreenScript::~TUIStartScreenScript() // FUNCTION: SHH 0x10dcac90
 {
 }
-
+// Sets the 30 seconds until attract mode and the cheat code for all four input streams.
 void _UI::TUIStartScreenScript::Init() // FUNCTION: SHH 0x10dcad10
 {
 	m_attractCountdown = ATTRACT_MODE_COUNTDOWN;
@@ -1361,7 +1361,7 @@ void _UI::TUIStartScreenScript::Init() // FUNCTION: SHH 0x10dcad10
 	for (int i = 0; i < 4; ++i)
 		m_cheatCodeChecker[i].Init(i, dCheatCode);
 }
-
+// Makes the splash screen react to buttons again, or notes that attract mode is over. Always returns true.
 bool _UI::TUIStartScreenScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10dcae50
 {
 	if (scriptMessage == TIDStringLiteral("ResetSplashScreen"))
@@ -1377,7 +1377,7 @@ bool _UI::TUIStartScreenScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0
 	}
 	return true;
 }
-
+// Starts attract mode, which cannot be ended in the first two seconds.
 void _UI::TUIStartScreenScript::StartAttractMode() // FUNCTION: SHH 0x10dcb030
 {
 	m_bAttractActive = true;
@@ -1387,7 +1387,7 @@ void _UI::TUIStartScreenScript::StartAttractMode() // FUNCTION: SHH 0x10dcb030
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Ends attract mode and restarts the 30 seconds until the next one.
 void _UI::TUIStartScreenScript::EndAttractMode() // FUNCTION: SHH 0x10dcb100
 {
 	m_bAttractActive = false;
@@ -1397,7 +1397,7 @@ void _UI::TUIStartScreenScript::EndAttractMode() // FUNCTION: SHH 0x10dcb100
 	if (pController)
 		pController->Trigger(0);
 }
-
+// On the splash screen, waits for a button, watches for the cheat code and starts attract mode when idle.
 void _UI::TUIStartScreenScript::Tick(float elapsed) // FUNCTION: SHH 0x10dcb1d0
 {
 	if (!GetSilentHillScriptInterface()->IsScreenActive(TIDStringLiteral("SplashScreen")))

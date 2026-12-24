@@ -40,7 +40,7 @@ inline void physics::TPhantomOverlapListener::collidableAddedCallback(const hkpC
 	pPhantom->SetActive();
 	hkDebugDisplay::getInstance().setGeometryColor(hkColor::rgbFromChars(0xff, 0, 0, 0xff), (hkUlong)event.m_collidable, 0);
 }
-
+// Counts one overlapping body less. A phantom without any is no longer updated in each step.
 inline void physics::TPhantomOverlapListener::collidableRemovedCallback(const hkpCollidableRemovedEvent& event) // FUNCTION: SHH 0x10f948d0
 {
 	if (!event.m_collidableWasAdded)
@@ -78,9 +78,9 @@ inline void physics::TPhantomOverlapListener::collidableRemovedCallback(const hk
 
 
 
-
-
-
+// Creates a phantom at the owner's place, but does not add it to the world yet; Init() or Enable() does. It
+// takes over the shape, and moves it by the offset in props if there is one. Spheres and capsules without an
+// offset get Havok's simple phantom, everything else the caching one.
 physics::TPhantom::TPhantom(IObject* owner, const TPhantomProps& props, hkpShape* shape) // FUNCTION: SHH 0x10f92450
 	: TCollisionRep(owner), m_props(props), m_phantom(0), m_shape(shape), m_bActiveListCount(0)
 {
@@ -144,7 +144,7 @@ physics::TPhantom::TPhantom(IObject* owner, const TPhantomProps& props, hkpShape
 
 
 
-
+// Takes the phantom out of the world, which ends its touches, and releases it.
 physics::TPhantom::~TPhantom() // FUNCTION: SHH 0x10f92970
 {
 	Disable();
@@ -157,13 +157,13 @@ TMatrix4 physics::TPhantom::GetWorldTransform() const // FUNCTION: SHH 0x10f92a5
 {
 	return ToSlayerTransform(m_phantom->getTransform());
 }
-
+// Adds the phantom to the world if it is enabled.
 void physics::TPhantom::Init() // FUNCTION: SHH 0x10f92a90
 {
 	if (IsEnabled())
 		AddToWorld(m_phantom);
 }
-
+// Moves the phantom; without an offset it is not turned. Updates the touches if translation is true.
 void physics::TPhantom::Teleport(const TMatrix4& transform, bool translation) // FUNCTION: SHH 0x10f92ad0
 {
 	if (IsOffset())
@@ -174,7 +174,7 @@ void physics::TPhantom::Teleport(const TMatrix4& transform, bool translation) //
 	if (translation)
 		UpdateTouchList();
 }
-
+// Moves and turns the phantom, and updates the touches if translation is true.
 void physics::TPhantom::Teleport(const hkTransform& transform, bool translation) // FUNCTION: SHH 0x10f92bb0
 {
 	m_phantom->setTransform(transform);
@@ -190,7 +190,7 @@ void physics::TPhantom::Teleport(const hkTransform& transform, bool translation)
 
 
 
-
+// Moves the phantom to its owner, adds it to the world if it was disabled, and updates the touches.
 void physics::TPhantom::Enable() // FUNCTION: SHH 0x10f92be0
 {
 	const TMatrix4& transform = m_owner->Mtx_GetWorld();
@@ -211,7 +211,7 @@ void physics::TPhantom::Enable() // FUNCTION: SHH 0x10f92be0
 	UpdateTouchList();
 }
 
-
+// Takes the phantom out of the world and sends an untouch event for everything that it was touching.
 void physics::TPhantom::Disable() // FUNCTION: SHH 0x10f92d20
 {
 	if (m_enabled)
@@ -247,7 +247,7 @@ void physics::TPhantom::Disable() // FUNCTION: SHH 0x10f92d20
 
 
 
-
+// Updates the touches after a physics step, but only for a phantom that has an owner and something near it.
 void physics::TPhantom::PostStep(float elapsed) // FUNCTION: SHH 0x10f92eb0
 {
 	if (m_owner && IsEnabled() && GetActiveListFlag())
@@ -255,7 +255,7 @@ void physics::TPhantom::PostStep(float elapsed) // FUNCTION: SHH 0x10f92eb0
 		UpdateTouchList();
 	}
 }
-
+// Stores new settings. The collision class and offset of the Havok phantom itself don't change.
 void physics::TPhantom::UpdateProps(const TPhantomProps& props) // FUNCTION: SHH 0x10f92f00
 {
 	m_props = props;
@@ -264,12 +264,12 @@ void physics::TPhantom::UpdateProps(const TPhantomProps& props) // FUNCTION: SHH
 
 
 
-
+// Moves and turns the phantom without updating the touches.
 void physics::TPhantom::SetWorldTransform(const TMatrix4& world) // FUNCTION: SHH 0x10f92f30
 {
 	m_phantom->setTransform(ToHavokTransform(world));
 }
-
+// Tells both objects that they touch, unless they already know it for this pair of bounds.
 void physics::TPhantom::GenerateTouchEvent(TCollisionRep* rep, TCollisionRep* otherRep) // FUNCTION: SHH 0x10f92f70
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "PostStep_Phantoms_GenTouchEvent");
@@ -311,7 +311,7 @@ void physics::TPhantom::GenerateTouchEvent(TCollisionRep* rep, TCollisionRep* ot
 	}
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Tells both objects that this pair of bounds no longer touches, if they were told that it did.
 void physics::TPhantom::GenerateUnTouchEvent(TCollisionRep* rep, TCollisionRep* otherRep) // FUNCTION: SHH 0x10f930e0
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "PostStep_Phantoms_GenUntouch");
@@ -369,9 +369,9 @@ void physics::TPhantom::GenerateUnTouchEvent(TCollisionRep* rep, TCollisionRep* 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
-
-
+// Compares what the phantom overlaps with the last check, and sends touch and untouch events for the changes.
+// Bounds of the same owner or without an owner don't count. Does nothing if the settings ask for no touch
+// events.
 void physics::TPhantom::UpdateTouchList() // FUNCTION: SHH 0x10f932b0
 {
 	if (!m_props.m_generateTouchEvents)
@@ -456,8 +456,8 @@ void physics::TPhantom::UpdateTouchList() // FUNCTION: SHH 0x10f932b0
 
 
 
-
-
+// Counts one overlapping body less. After the last one has gone, updates the touches one final time and stops
+// the updates in each step.
 void physics::TPhantom::SetPassive() // FUNCTION: SHH 0x10f937c0
 {
 	if (m_bActiveListCount)
@@ -471,7 +471,7 @@ void physics::TPhantom::SetPassive() // FUNCTION: SHH 0x10f937c0
 	}
 }
 
-
+// Counts one more overlapping body. From the first one on, the phantom is updated after each step.
 void physics::TPhantom::SetActive() // FUNCTION: SHH 0x10f93840
 {
 	++m_bActiveListCount;

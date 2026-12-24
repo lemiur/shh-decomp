@@ -105,7 +105,7 @@ struct TStrippedIPointSpline;
 
 
 INSTANCE_IMPLEMENT(IPointSpline, IPoint) // FUNCTION: SHH 0x10ea8380 // FUNCTION: SHH 0x10ea8390 // FUNCTION: SHH 0x10ea83a0 // FUNCTION: SHH 0x10ea83b0 // FUNCTION: SHH 0x10ea83c0
-
+// Starts without a next point or any deviation. The editor draws it in steps of a quarter segment.
 IPointSpline::IPointSpline() // FUNCTION: SHH 0x10ea8400
 	: m_bLinear(false), unk231(false), m_deviationUp(0.0f), m_deviationDown(0.0f),
 	  m_deviationRight(0.0f), m_deviationLeft(0.0f), m_pNextPoint(0)
@@ -129,12 +129,12 @@ void IPointSpline::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNC
 		SlayEd_DrawSpline(dList);
 	}
 }
-
+// Names the editor icon for spline points.
 const char* IPointSpline::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ea87b0
 {
 	return "pointspline";
 }
-
+// Draws the spline from this point on and the space its deviations allow, including linked splines.
 void IPointSpline::SlayEd_DrawSpline(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ea87c0
 {
 	if (!m_pNextPoint)
@@ -280,7 +280,7 @@ void IPointSpline::SlayEd_DrawSpline(TArray<TInstRenderData*>& dList) // FUNCTIO
 		t += increment;
 	}
 }
-
+// Exposes the next point, straight segments, the allowed deviations and how the editor draws the spline.
 void IPointSpline::Prop_Serialize() // FUNCTION: SHH 0x10eab620
 {
 	IPoint::Prop_Serialize();
@@ -294,7 +294,7 @@ void IPointSpline::Prop_Serialize() // FUNCTION: SHH 0x10eab620
 	GetClassScriptDef()->Prop_AddFlt("RenderIncrement", m_renderIncrement, 0, 0.0f, 1e38f)->SetHelpText("How detailed the render of the spline is in SlayEd. Note: best result are incrment values that is evenly divides 1.0. like .01, .1, .25, .5, etc..")->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddBool("ForceDraw", m_bForceDraw, 0x100)->SetHelpText("Forces this spline to be drawn form this point forward.")->nSlayEdPropType = 2;
 }
-
+// Copies the point into the spline manager, creating the manager if there is none. Always returns false.
 bool IPointSpline::Init() // FUNCTION: SHH 0x10eab880
 {
 	Parent::Init();
@@ -303,7 +303,7 @@ bool IPointSpline::Init() // FUNCTION: SHH 0x10eab880
 	ISplineManager::GetSplineManager()->SlayEd_BorrowData(this);
 	return false;
 }
-
+// Asks for a redraw when this point moved or, with ForceDraw on, when a later point of the spline moved.
 int IPointSpline::SlayEd_Tick(float elapsed) // FUNCTION: SHH 0x10eab8e0
 {
 	if (Mtx_GetWorld() != unk240)
@@ -333,7 +333,7 @@ int IPointSpline::SlayEd_Tick(float elapsed) // FUNCTION: SHH 0x10eab8e0
 ISplineManager* ISplineManager::s_pSplineManager = 0;
 
 INSTANCE_IMPLEMENT(ISplineManager, IObject) // FUNCTION: SHH 0x10eab9e0 // FUNCTION: SHH 0x10eab9f0 // FUNCTION: SHH 0x10eaba00 // FUNCTION: SHH 0x10eaba10 // FUNCTION: SHH 0x10eaba20
-
+// Starts without splines. Ticks all the time, so that it can draw the splines for debugging.
 ISplineManager::ISplineManager() // FUNCTION: SHH 0x10eaba60
 {
 	m_nextID = 0;
@@ -341,7 +341,7 @@ ISplineManager::ISplineManager() // FUNCTION: SHH 0x10eaba60
 	managerFlags |= 8;
 	m_timerGroup = 9;
 }
-
+// Deletes all splines, and clears the global pointer if it refers to this manager.
 ISplineManager::~ISplineManager() // FUNCTION: SHH 0x10eabb10
 {
 	for (unsigned int i = 0, nSplines = m_dpSplines.Length(); i < nSplines; ++i)
@@ -354,7 +354,7 @@ ISplineManager::~ISplineManager() // FUNCTION: SHH 0x10eabb10
 }
 
 // Padding lines so ISplineManager::Prop_Serialize sits on its PDB line (387 = 0x183) for __LINE__.
-
+// Copies the settings of a spline point into the manager. Returns false for any other kind of object.
 bool ISplineManager::SlayEd_BorrowData(IObject* pObj) // FUNCTION: SHH 0x10eabc30
 {
 	s_pSplineManager = this;
@@ -380,7 +380,7 @@ bool ISplineManager::SlayEd_BorrowData(IObject* pObj) // FUNCTION: SHH 0x10eabc3
 	}
 	return false;
 }
-
+// Adds the list of copied spline points to the properties.
 void ISplineManager::Prop_Serialize() // FUNCTION: SHH 0x10eabe10
 {
 	IObject::Prop_Serialize();
@@ -475,9 +475,9 @@ void ISplineManager::Prop_Serialize() // FUNCTION: SHH 0x10eabe10
 
 
 
-
-
-
+// Builds the splines from the copied points: one for each point that starts a spline, followed to its end. A
+// chain that runs into a loop or has only one point is dropped with a warning; a closed ring has no starting
+// point and is dropped silently. The left and right deviations end up swapped.
 bool ISplineManager::Init() // FUNCTION: SHH 0x10eabe70
 {
 	if (!IObject::Init())
@@ -600,11 +600,11 @@ bool ISplineManager::Init() // FUNCTION: SHH 0x10eabe70
 
 	return true;
 }
-
+// Returns the smaller of two numbers.
 static inline int MinInt(int a, int b) { return a <= b ? a : b; }
 
 
-
+// Deletes all splines. Their entries stay in the list as null pointers.
 void ISplineManager::Event_Delete() // FUNCTION: SHH 0x10eac6e0
 {
 	for (unsigned int i = 0, nSplines = m_dpSplines.Length(); i < nSplines; ++i)
@@ -613,7 +613,7 @@ void ISplineManager::Event_Delete() // FUNCTION: SHH 0x10eac6e0
 		m_dpSplines.At(i) = 0;
 	}
 }
-
+// Draws the splines and volumes that have debug drawing on, if the DrawSpline option is set.
 void ISplineManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10eac790
 {
 	if (TGSilentHillInterface::GetInterface()->GetOptions().m_DrawSpline)
@@ -627,7 +627,7 @@ void ISplineManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10eac79
 		}
 	}
 }
-
+// Returns the spline with this id, or null. A spline built from level points has the id of its first point.
 TSplineCR* ISplineManager::GetSpline(int objectID) // FUNCTION: SHH 0x10eac950
 {
 	unsigned int i = 0;
@@ -638,7 +638,7 @@ TSplineCR* ISplineManager::GetSpline(int objectID) // FUNCTION: SHH 0x10eac950
 	}
 	return 0;
 }
-
+// Registers the spline and returns its new id. If it is registered already, returns the id it has.
 int ISplineManager::AddSpline(TSplineCR* pSpline) // FUNCTION: SHH 0x10eac9d0
 {
 	if (!pSpline)
@@ -649,7 +649,7 @@ int ISplineManager::AddSpline(TSplineCR* pSpline) // FUNCTION: SHH 0x10eac9d0
 	m_dpSplines.Add(pSpline);
 	return pSpline->m_id;
 }
-
+// Creates a spline with one up vector. The right/left deviations change places with the up/down deviations.
 TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, const TVector& up, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown) // FUNCTION: SHH 0x10eaca50
 {
 	if (dControlPoints.Length() < 2)
@@ -668,7 +668,7 @@ TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, const T
 	}
 	return pSpline;
 }
-
+// Creates a spline with an up vector for each point. Right/left and up/down deviations change places here too.
 TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, TArray<TVector>& dControlUp, bool bLinear, float DeviationRight, float DeviationLeft, float DeviationUp, float DeviationDown) // FUNCTION: SHH 0x10eacb50
 {
 	if (dControlPoints.Length() < 2)
@@ -686,7 +686,7 @@ TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, TArray<
 	}
 	return pSpline;
 }
-
+// Creates a spline with all settings given per point. Right/left and up/down deviations change places here too.
 TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, TArray<TVector>& dControlUp, TArray<bool>& dbLinear, TArray<float>& dDeviationRight, TArray<float>& dDeviationLeft, TArray<float>& dDeviationUp, TArray<float>& dDeviationDown) // FUNCTION: SHH 0x10eacc40
 {
 	if (dControlPoints.Length() < 2)
@@ -704,7 +704,7 @@ TSplineCR* ISplineManager::CreateSpline(TArray<TVector>& dControlPoints, TArray<
 	}
 	return pSpline;
 }
-
+// Returns a randomly varied copy of the spline with this id, or null if there is no such spline.
 TSplineCR* ISplineManager::CreateRandomSpline(int id) // FUNCTION: SHH 0x10eacd20
 {
 	if (id < 0)
@@ -714,7 +714,7 @@ TSplineCR* ISplineManager::CreateRandomSpline(int id) // FUNCTION: SHH 0x10eacd2
 		return 0;
 	return CreateRandomSpline(pSpline);
 }
-
+// Returns a randomly varied copy, but registers and measures the source spline instead of the copy.
 TSplineCR* ISplineManager::CreateRandomSpline(TSplineCR* pSpline) // FUNCTION: SHH 0x10eacd60
 {
 	if (!pSpline)
@@ -726,7 +726,7 @@ TSplineCR* ISplineManager::CreateRandomSpline(TSplineCR* pSpline) // FUNCTION: S
 	pSpline->ComputeArcLengths();
 	return pNewSpline;
 }
-
+// Deletes the spline with this id, if there is one.
 void ISplineManager::ReleaseSpline(int id) // FUNCTION: SHH 0x10eacdb0
 {
 	if (id < 0)
@@ -736,7 +736,7 @@ void ISplineManager::ReleaseSpline(int id) // FUNCTION: SHH 0x10eacdb0
 		return;
 	ReleaseSpline(pSpline);
 }
-
+// Removes the spline from the manager and deletes it. Splines that follow it are kept.
 void ISplineManager::ReleaseSpline(TSplineCR* pSpline) // FUNCTION: SHH 0x10eacdf0
 {
 	if (!pSpline)
@@ -748,7 +748,7 @@ void ISplineManager::ReleaseSpline(TSplineCR* pSpline) // FUNCTION: SHH 0x10eacd
 	}
 	delete pSpline;
 }
-
+// Starts as an invalid point at the origin, with no next point and Y as its up direction.
 TStrippedIPointSpline::TStrippedIPointSpline() // FUNCTION: SHH 0x10eaceb0
 {
 	m_id = -1;
@@ -763,7 +763,7 @@ TStrippedIPointSpline::TStrippedIPointSpline() // FUNCTION: SHH 0x10eaceb0
 	m_pNext = 0;
 	m_bNextPointIsNewSpline = false;
 }
-
+// Adds the point's id, next id, position, up vector, deviations and flags to the properties.
 void TStrippedIPointSpline::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10eacfa0
 {
 	pScriptDef->Prop_AddInt("MGR_THE_ID", m_id, 6, INT_MIN, INT_MAX);
@@ -781,7 +781,7 @@ void TStrippedIPointSpline::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: 
 	pScriptDef->Prop_AddBool("MGR_LINEAR", m_bLinear, 6);
 	pScriptDef->Prop_AddBool("MGR_NEXTPOINTISNEWSPLINE", m_bNextPointIsNewSpline, 6);
 }
-
+// Starts at the origin with no up vector, no deviations and no measured lengths.
 TControlPoint::TControlPoint() // FUNCTION: SHH 0x10ead200
 {
 	m_position.Zero();
@@ -801,7 +801,7 @@ TControlPoint::TControlPoint() // FUNCTION: SHH 0x10ead200
 	m_seventhEighthDistance = 0.0f;
 	m_eighthEighthDistance = 0.0f;
 }
-
+// Stores the given settings. The segment lengths stay 0 until ComputeArcLengths measures them.
 TControlPoint::TControlPoint(const TVector& position, const TVector& up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) // FUNCTION: SHH 0x10ead350
 {
 	m_distanceToNextPoint = 0.0f;
@@ -821,7 +821,7 @@ TControlPoint::TControlPoint(const TVector& position, const TVector& up, bool bL
 	m_deviationRight = DeviationRight;
 	m_deviationLeft = DeviationLeft;
 }
-
+// Starts without control points or a following spline, and with debug drawing off.
 TSplineCR::TSplineCR() : m_id(-1) // FUNCTION: SHH 0x10ead470
 {
 	m_bInited = false;
@@ -833,7 +833,7 @@ TSplineCR::TSplineCR() : m_id(-1) // FUNCTION: SHH 0x10ead470
 	m_pNextSpline = 0;
 	m_numCombinedSegments = 0;
 }
-
+// Creates a control point at each position, all with the same up vector, type and deviations.
 TSplineCR::TSplineCR(TArray<TVector>& dPosition, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) : m_id(-1) // FUNCTION: SHH 0x10ead4e0
 {
 	m_bInited = false;
@@ -849,7 +849,7 @@ TSplineCR::TSplineCR(TArray<TVector>& dPosition, const TVector& Up, bool bLinear
 		m_dpControlPoints.Add(new TControlPoint(dPosition[i], Up, bLinear, DeviationUp, DeviationDown, DeviationRight, DeviationLeft));
 	}
 }
-
+// Creates control points that share type and deviations. Stops at the end of the shorter of the two lists.
 TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) : m_id(-1) // FUNCTION: SHH 0x10ead640
 {
 	m_bInited = false;
@@ -865,7 +865,7 @@ TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, bool bLin
 		m_dpControlPoints.Add(new TControlPoint(dPosition[i], dUp[i], bLinear, DeviationUp, DeviationDown, DeviationRight, DeviationLeft));
 	}
 }
-
+// Creates control points with separate settings. Only the lengths of dPosition and dUp are checked.
 TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, TArray<bool>& dbLinear, TArray<float>& dDeviationUp, TArray<float>& dDeviationDown, TArray<float>& dDeviationRight, TArray<float>& dDeviationLeft) : m_id(-1) // FUNCTION: SHH 0x10ead7d0
 {
 	m_bInited = false;
@@ -881,7 +881,7 @@ TSplineCR::TSplineCR(TArray<TVector>& dPosition, TArray<TVector>& dUp, TArray<bo
 		m_dpControlPoints.Add(new TControlPoint(dPosition[i], dUp[i], dbLinear[i], dDeviationUp[i], dDeviationDown[i], dDeviationRight[i], dDeviationLeft[i]));
 	}
 }
-
+// Adds the extra point the curve needs at each end. False with under two points here or in a following spline.
 bool TSplineCR::Init() // FUNCTION: SHH 0x10ead9b0
 {
 	if (m_bInited)
@@ -922,7 +922,7 @@ bool TSplineCR::Init() // FUNCTION: SHH 0x10ead9b0
 	CalculateNumCombinedSegments();
 	return true;
 }
-
+// Measures each segment in eighths and adds up the length of this spline, without those that follow it.
 void TSplineCR::ComputeArcLengths() // FUNCTION: SHH 0x10eae110
 {
 	if (m_bArcLengthsCalculated)
@@ -945,7 +945,7 @@ void TSplineCR::ComputeArcLengths() // FUNCTION: SHH 0x10eae110
 		m_totalLength += m_dpControlPoints[i + 1]->m_distanceToNextPoint;
 	}
 }
-
+// Finds a near point of the spline, but searches one segment past the control point that is closest.
 void TSplineCR::GetNearestPointOnSpline(TVector& inputLocation, TSplineCRQueryParams& outputParams) // FUNCTION: SHH 0x10eae9a0
 {
 	float bestControlPointDistSq = 1e38f;
@@ -1202,8 +1202,8 @@ void TSplineCR::GetNearestPointOnSpline(TVector& inputLocation, TSplineCRQueryPa
 
 
 
-
-
+// Gives the position at a time on the spline and, unless ignoreDerivatives is set, the velocity and
+// acceleration there. Despite the name it does not search for a nearest point.
 void TSplineCR::GetNearestPointByTime(float time, TSplineCRQueryParams& outputParams, bool ignoreDerivatives) // FUNCTION: SHH 0x10eaee30
 {
 	outputParams.m_nearestSplinePoint = InterpVector(time);
@@ -1214,7 +1214,7 @@ void TSplineCR::GetNearestPointByTime(float time, TSplineCRQueryParams& outputPa
 		outputParams.m_acceleration = SecondDerivative(time);
 	}
 }
-
+// Returns null for every valid index: the test is the wrong way around.
 TControlPoint* TSplineCR::GetControlPoint(unsigned int index) // FUNCTION: SHH 0x10eaeef0
 {
 	// guess: the original returns a point only past the end of the array (the compare is unsigned, index > count)
@@ -1224,12 +1224,12 @@ TControlPoint* TSplineCR::GetControlPoint(unsigned int index) // FUNCTION: SHH 0
 	}
 	return 0;
 }
-
+// Meant to return the first point that is not an added end point, but GetControlPoint gives null.
 TControlPoint* TSplineCR::GetFirstTruControlPoint() // FUNCTION: SHH 0x10eaef30
 {
 	return GetControlPoint(1);
 }
-
+// Meant to return the last real point of the last linked spline, but GetControlPoint gives null.
 TControlPoint* TSplineCR::GetLastTruControlPoint() // FUNCTION: SHH 0x10eaef50
 {
 	if (m_pNextSpline)
@@ -1239,7 +1239,7 @@ TControlPoint* TSplineCR::GetLastTruControlPoint() // FUNCTION: SHH 0x10eaef50
 	int nCount = m_dpControlPoints.Length();
 	return GetControlPoint(nCount - 2);
 }
-
+// Returns just under the number of real control points in all linked splines, which is past the last segment.
 float TSplineCR::GetSplineTime() // FUNCTION: SHH 0x10eaef90
 {
 	float fTime = (float)m_dpControlPoints.Length() - (double)2.00001f;
@@ -1250,7 +1250,7 @@ float TSplineCR::GetSplineTime() // FUNCTION: SHH 0x10eaef90
 	}
 	return fTime;
 }
-
+// Meant to add a point at the start, but always fails. With under four points it also deletes the first one.
 bool TSplineCR::PrependControlPoint(TVector& Position, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) // FUNCTION: SHH 0x10eaf020
 {
 	if (!m_bInited || IsSplineValid())
@@ -1276,7 +1276,7 @@ bool TSplineCR::PrependControlPoint(TVector& Position, const TVector& Up, bool b
 
 	return true;
 }
-
+// Adds a point at the start and takes ownership of it. The segment lengths are not measured again.
 bool TSplineCR::PrependControlPoint(TControlPoint* pControlPoint) // FUNCTION: SHH 0x10eaf150
 {
 	if (!pControlPoint)
@@ -1298,7 +1298,7 @@ bool TSplineCR::PrependControlPoint(TControlPoint* pControlPoint) // FUNCTION: S
 	CalculateNumCombinedSegments();
 	return true;
 }
-
+// Meant to add a point at the end, but it fails for any spline that has the four points it needs.
 bool TSplineCR::AppendControlPoint(TVector& Position, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) // FUNCTION: SHH 0x10eaf3d0
 {
 	unsigned int nControlPoints = m_dpControlPoints.Length();
@@ -1322,7 +1322,7 @@ bool TSplineCR::AppendControlPoint(TVector& Position, const TVector& Up, bool bL
 	CalculateNumCombinedSegments();
 	return true;
 }
-
+// Adds a point at the end and takes ownership of it. The segment lengths are not measured again.
 bool TSplineCR::AppendControlPoint(TControlPoint* pControlPoint) // FUNCTION: SHH 0x10eaf8a0
 {
 	unsigned int nControlPoints = m_dpControlPoints.Length();
@@ -1342,7 +1342,7 @@ bool TSplineCR::AppendControlPoint(TControlPoint* pControlPoint) // FUNCTION: SH
 	CalculateNumCombinedSegments();
 	return true;
 }
-
+// Creates a point and inserts it before the given segment. Left and right deviation end up swapped.
 bool TSplineCR::InsertControlPoint(int segmentIndex, TVector& Position, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft) // FUNCTION: SHH 0x10eafc90
 {
 	unsigned int pointCount = m_dpControlPoints.Length();
@@ -1362,7 +1362,7 @@ bool TSplineCR::InsertControlPoint(int segmentIndex, TVector& Position, const TV
 	CalculateNumCombinedSegments();
 	return true;
 }
-
+// Inserts a point before the given segment. Past the end it goes to the next spline or is appended.
 bool TSplineCR::InsertControlPoint(int segmentIndex, TControlPoint* pControlPoint) // FUNCTION: SHH 0x10eafd90
 {
 	if (!IsSplineValid())
@@ -1394,7 +1394,7 @@ bool TSplineCR::InsertControlPoint(int segmentIndex, TControlPoint* pControlPoin
 		return true;
 	}
 }
-
+// Deletes all control points and also deletes the spline that follows.
 void TSplineCR::RemoveAll() // FUNCTION: SHH 0x10eafea0
 {
 	for (unsigned int i = 0, nPoints = m_dpControlPoints.Length(); i < nPoints; ++i)
@@ -1410,7 +1410,7 @@ void TSplineCR::RemoveAll() // FUNCTION: SHH 0x10eafea0
 	m_nextSplineID = -2;
 	m_numCombinedSegments = 0;
 }
-
+// Returns the position at a time, where one unit is one segment. Continues into the following spline.
 TVector TSplineCR::InterpVector(float time) // FUNCTION: SHH 0x10eaff40
 {
 	if (!m_bInited && !Init())
@@ -1430,7 +1430,7 @@ TVector TSplineCR::InterpVector(float time) // FUNCTION: SHH 0x10eaff40
 
 	return SplineCRInterp(time, m_dpControlPoints);
 }
-
+// Returns the orientation at a time, with Z along the spline, and gives the speed there.
 TMatrix3 TSplineCR::InterpMatrix3(float time, float& velocity) // FUNCTION: SHH 0x10eb00f0
 {
 	if (!m_bInited && !Init())
@@ -1450,7 +1450,7 @@ TMatrix3 TSplineCR::InterpMatrix3(float time, float& velocity) // FUNCTION: SHH 
 
 	return SplineCRMatrix3(time, m_dpControlPoints, velocity);
 }
-
+// Returns the position and orientation at a time, with Z along the spline, and gives the speed there.
 TMatrix4 TSplineCR::InterpMatrix4(float time, float& velocity) // FUNCTION: SHH 0x10eb02d0
 {
 	if (!m_bInited && !Init())
@@ -1470,7 +1470,7 @@ TMatrix4 TSplineCR::InterpMatrix4(float time, float& velocity) // FUNCTION: SHH 
 
 	return SplineCRMatrix4(time, m_dpControlPoints, velocity);
 }
-
+// Returns the velocity at a time, in units per segment. Continues into the following spline.
 TVector TSplineCR::FirstDerivative(float time) // FUNCTION: SHH 0x10eb0470
 {
 	if (!m_bInited && !Init())
@@ -1490,7 +1490,7 @@ TVector TSplineCR::FirstDerivative(float time) // FUNCTION: SHH 0x10eb0470
 
 	return SplineCRFirstDerivative(time, m_dpControlPoints);
 }
-
+// Returns the acceleration at a time. Treats straight segments as curves, unlike FirstDerivative.
 TVector TSplineCR::SecondDerivative(float time) // FUNCTION: SHH 0x10eb0620
 {
 	if (!m_bInited && !Init())
@@ -1510,7 +1510,7 @@ TVector TSplineCR::SecondDerivative(float time) // FUNCTION: SHH 0x10eb0620
 
 	return SplineCRSecondDerivative(time, m_dpControlPoints);
 }
-
+// Returns the length of spline between two times. It is negative if Time2 comes before Time1.
 float TSplineCR::ArcLength(float Time1, float Time2) // FUNCTION: SHH 0x10eb07d0
 {
 	if (!m_bInited && !Init())
@@ -1530,7 +1530,7 @@ float TSplineCR::ArcLength(float Time1, float Time2) // FUNCTION: SHH 0x10eb07d0
 		Time2 = numCombinedSegments - (double)0.001f;
 	return ArcLength(Time2) - ArcLength(Time1);
 }
-
+// Returns the length from the start to the given time, across the following splines if needed.
 float TSplineCR::ArcLength(float Time) // FUNCTION: SHH 0x10eb08f0
 {
 	if (!m_bInited && !Init())
@@ -1561,7 +1561,7 @@ float TSplineCR::ArcLength(float Time) // FUNCTION: SHH 0x10eb08f0
 
 	return len1 + len2;
 }
-
+// Returns the length of one segment, counting on into the following spline, or 0 past the end.
 float TSplineCR::SegmentArcLength(unsigned int seg) // FUNCTION: SHH 0x10eb0aa0
 {
 	if (!m_bInited && !Init())
@@ -1616,7 +1616,7 @@ float TSplineCR::SegmentArcLength(unsigned int seg) // FUNCTION: SHH 0x10eb0aa0
 
 
 // FUNCTION: SHH 0x10ebc1f0 ??0TControlPoint@@QAE@ABU0@@Z
-
+// Returns the time at which the given distance is covered. accuracy is the time step of the search.
 float TSplineCR::FindTime(float dist, float accuracy) // FUNCTION: SHH 0x10eb0b50
 {
 	if (!m_bInited && !Init())
@@ -1725,7 +1725,7 @@ float TSplineCR::FindTime(float dist, float accuracy) // FUNCTION: SHH 0x10eb0b5
 	lastTime = time;
 	return time;
 }
-
+// Turns debug drawing of the curve on or off, for this spline and all that follow it.
 void TSplineCR::SetRenderSpline(bool bEnable) // FUNCTION: SHH 0x10eb1590
 {
 	m_bRenderSpline = bEnable;
@@ -1734,7 +1734,7 @@ void TSplineCR::SetRenderSpline(bool bEnable) // FUNCTION: SHH 0x10eb1590
 		m_pNextSpline->SetRenderSpline(bEnable);
 	}
 }
-
+// Turns debug drawing of the deviation volume on or off, for this spline and all that follow it.
 void TSplineCR::SetRenderVolume(bool bEnable) // FUNCTION: SHH 0x10eb15c0
 {
 	m_bRenderVolume = bEnable;
@@ -1743,7 +1743,7 @@ void TSplineCR::SetRenderVolume(bool bEnable) // FUNCTION: SHH 0x10eb15c0
 		m_pNextSpline->SetRenderVolume(bEnable);
 	}
 }
-
+// Draws the curve and its up vectors. With bWholeSpline it also draws the next spline, but only that one.
 void TSplineCR::RenderSpline(float Increment, bool bWholeSpline) // FUNCTION: SHH 0x10eb15f0
 {
 	bool First = true;
@@ -1801,7 +1801,7 @@ void TSplineCR::RenderSpline(float Increment, bool bWholeSpline) // FUNCTION: SH
 		m_pNextSpline->RenderSpline(Increment, false);
 	}
 }
-
+// Draws the space within the deviations in green. bWholeSpline adds the next spline, but only that one.
 void TSplineCR::RenderVolume(float Increment, bool bWholeSpline) // FUNCTION: SHH 0x10eb1f40
 {
 	bool First = true;
@@ -1885,7 +1885,7 @@ void TSplineCR::RenderVolume(float Increment, bool bWholeSpline) // FUNCTION: SH
 		m_pNextSpline->RenderVolume(Increment, false);
 	}
 }
-
+// Gives how far one may stray from the spline in each direction at the given time.
 void TSplineCR::Deviation(float time, float& DeviationUp, float& DeviationDown, float& DeviationRight, float& DeviationLeft) // FUNCTION: SHH 0x10eb2e80
 {
 	if (!m_bInited && !Init())
@@ -1908,7 +1908,7 @@ void TSplineCR::Deviation(float time, float& DeviationUp, float& DeviationDown, 
 
 	SplineCRDeviation(time, m_dpControlPoints, DeviationUp, DeviationDown, DeviationRight, DeviationLeft);
 }
-
+// Counts the segments of this spline and of all that follow it, and stores the total.
 unsigned int TSplineCR::CalculateNumCombinedSegments() // FUNCTION: SHH 0x10eb3000
 {
 	m_numCombinedSegments = 0;
@@ -1927,7 +1927,7 @@ unsigned int TSplineCR::CalculateNumCombinedSegments() // FUNCTION: SHH 0x10eb30
 	}
 	return m_numCombinedSegments;
 }
-
+// Returns a random offset from the spline, not a position. A negative time picks a random place.
 TVector TSplineCR::GenerateRandomPoint(float time) // FUNCTION: SHH 0x10eb3070
 {
 	if (time < 0.0)
@@ -1941,7 +1941,7 @@ TVector TSplineCR::GenerateRandomPoint(float time) // FUNCTION: SHH 0x10eb3070
 	return mat.rx * TGO::Rand(DeviationRight) - mat.rx * TGO::Rand(DeviationLeft)
 		+ mat.ry * TGO::Rand(DeviationUp) - mat.ry * TGO::Rand(DeviationDown);
 }
-
+// Returns a control point that lies exactly on the spline. A negative time picks a random place.
 TControlPoint TSplineCR::GenerateRandomControlPoint(float time) // FUNCTION: SHH 0x10eb31e0
 {
 	if (time < 0.0)
@@ -1955,7 +1955,7 @@ TControlPoint TSplineCR::GenerateRandomControlPoint(float time) // FUNCTION: SHH
 	Deviation(time, ControlPoint.m_deviationUp, ControlPoint.m_deviationDown, ControlPoint.m_deviationRight, ControlPoint.m_deviationLeft);
 	return ControlPoint;
 }
-
+// Outputs the real control points, each shifted randomly within its deviations, and their up vectors.
 void TSplineCR::GenerateRandomSpline(TArray<TVector>& dControlPoint, TArray<TVector>& dControlUp) // FUNCTION: SHH 0x10eb3300
 {
 	for (unsigned int i = 1, len = m_dpControlPoints.Length() - 1; i < len; ++i)
@@ -2075,7 +2075,7 @@ struct TRTTI;
 
 // FUNCTION: SHH 0x10ebe8d0 ??_G?$TArray@UTStrippedIPointSpline@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ec02f0 ??_G?$TProperty_GroupList@UTStrippedIPointSpline@@@@UAEPAXI@Z
-
+// Outputs randomly shifted control points and their up vectors, but puts the first one exactly at startPoint.
 void TSplineCR::GenerateRandomSpline(TArray<TVector>& dControlPoint, TArray<TVector>& dControlUp, TVector& startPoint) // FUNCTION: SHH 0x10eb3560
 {
 	for (unsigned int i = 1, len = m_dpControlPoints.Length() - 1; i < len; ++i)
@@ -2127,7 +2127,7 @@ void TSplineCR::GenerateRandomSpline(TArray<TVector>& dControlPoint, TArray<TVec
 // FUNCTION: SHH 0x10ec1440 ??_G?$TScriptDefTemplate@UIPointSpline@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x10ec1490 ?CreateInstance@?$TScriptDefTemplate@UISplineManager@@@@UAEPAUIInstance@@XZ
 // FUNCTION: SHH 0x10ec1610 ?GetTypeInfo@?$TScriptDefTemplate@UISplineManager@@@@UAE?AUTTypeInfoPrim@@XZ
-
+// Returns a randomly shifted copy, linked to such copies of the following splines.
 TSplineCR* TSplineCR::GenerateRandomSpline() // FUNCTION: SHH 0x10eb37f0
 {
 	TArray<TVector> dControlPoint;
@@ -2144,7 +2144,7 @@ TSplineCR* TSplineCR::GenerateRandomSpline() // FUNCTION: SHH 0x10eb37f0
 	pNewSpline->Init();
 	return pNewSpline;
 }
-
+// Returns a randomly shifted copy that begins at startPoint, so that it joins the spline before it.
 TSplineCR* TSplineCR::GenerateRandomSpline(TVector& startPoint) // FUNCTION: SHH 0x10eb3950
 {
 	TArray<TVector> dControlPoint;
@@ -2161,7 +2161,7 @@ TSplineCR* TSplineCR::GenerateRandomSpline(TVector& startPoint) // FUNCTION: SHH
 	pNewSpline->Init();
 	return pNewSpline;
 }
-
+// Deletes the control points. The spline that follows is left alone.
 TSplineCR::~TSplineCR() // FUNCTION: SHH 0x10eb3ab0 // MATCH-PENDING: R17, one code-free statement (line 1626, after the loop) at X360 _d lines 1890-1895 (no code there; owner ruling 2026-12-11)
 {
 	for (unsigned int i = 0, num = m_dpControlPoints.Length(); i < num; ++i)
@@ -2171,14 +2171,14 @@ TSplineCR::~TSplineCR() // FUNCTION: SHH 0x10eb3ab0 // MATCH-PENDING: R17, one c
 	} if (0) {}
 	m_pNextSpline = 0;
 }
-
+// Reverses this spline and all that follow it. Returns the former last spline, which now comes first.
 TSplineCR* TSplineCR::Reverse() // FUNCTION: SHH 0x10eb3b60
 {
 	TSplineCR* pReversed = Reverse(0);
 	pReversed->CalculateNumCombinedSegments();
 	return pReversed;
 }
-
+// Reverses the points and links back to pPrevSpline. The segment lengths are not measured again.
 TSplineCR* TSplineCR::Reverse(TSplineCR* pPrevSpline) // FUNCTION: SHH 0x10eb3b90
 {
 	TSplineCR* pReturnSpline = this;
@@ -2205,7 +2205,7 @@ TSplineCR* TSplineCR::Reverse(TSplineCR* pPrevSpline) // FUNCTION: SHH 0x10eb3b9
 	}
 	return pReturnSpline;
 }
-
+// Returns the length from t1 to t2, using the stored eighths. Linear segments wrongly use ControlPoint3.
 float SplineCRArcLength(const float t1, const float t2, TControlPoint& ControlPoint0, TControlPoint& ControlPoint1, TControlPoint& ControlPoint2, TControlPoint& ControlPoint3, const float Increment) // FUNCTION: SHH 0x10eb3c90
 {
 	if (t1 == 0.0)
@@ -2536,7 +2536,7 @@ float SplineCRArcLength(const float t1, const float t2, TControlPoint& ControlPo
 			return SplineCRArcLength(t1, t2, ControlPoint0.m_position, ControlPoint1.m_position, ControlPoint2.m_position, ControlPoint3.m_position, Increment);
 	}
 }
-
+// Draws one curve segment as line pieces and, with bRenderUp, an up vector of 10 units at each step.
 void SplineCRRender(const float Increment, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const TVector& Up0, const TVector& Up1, const TVector& Up2, const TVector& Up3, const bool bRenderUp) // FUNCTION: SHH 0x10eb68f0
 {
 	bool first = true;

@@ -79,8 +79,8 @@ INSTANCE_IMPLEMENT(IAIHint, IEntity) // FUNCTION: SHH 0x106add00 // FUNCTION: SH
 
 
 
-
-
+// Starts as a hint without a type, open to all characters but only to one at a time. It snaps to a nearby
+// surface when the level starts, unless a subclass turns that off.
 IAIHint::IAIHint() // FUNCTION: SHH 0x106add80
 	: m_bAlignToGround(true), m_bEnabled(true), m_eHintType(HINTTYPE_INVALID), m_fOffset(12.0f), m_bAllCharacters(true), m_bOneAtATime(true), m_bObeyFacing(true), m_bRequiresArmedWeapon(false), m_bUseAutonomously(true), m_eUrgency(1), m_taskFlags(TASKFLAG_None), m_bTriggerOnce(false), m_bTriggered(false), m_fProhibitTimeAfterCompletionAll(0.0f), m_fProhibitTimeAfterCompletionMe(0.0f), m_fDisabledUntil(0.0f)
 {
@@ -98,7 +98,7 @@ IAIHint::~IAIHint() // FUNCTION: SHH 0x106adf40
 
 
 
-
+// Asks for a tick every frame if using the hint raises one of the AI's drives over time.
 bool IAIHint::Init() // FUNCTION: SHH 0x106ae040
 {
 	if (!IObject::Init())
@@ -123,7 +123,7 @@ bool IAIHint::Init() // FUNCTION: SHH 0x106ae040
 
 
 
-
+// Applies the changes per second to the drives of every character that is using the hint.
 void IAIHint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106ae090
 {
 	IObject::Tick(params);
@@ -147,9 +147,9 @@ void IAIHint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106ae090
 
 
 
-
-
-
+// Snaps the hint to a nearby surface if it is set to align: it tries down, up and then the four sides, and
+// stops 6 units in front of the first surface found. Warns the level designer if there is no surface, or no
+// navigation mesh below the hint.
 void IAIHint::InitInLevel() // FUNCTION: SHH 0x106ae130
 {
 	IObject::InitInLevel();
@@ -222,7 +222,7 @@ void IAIHint::InitInLevel() // FUNCTION: SHH 0x106ae130
 
 
 
-
+// Returns the direction in which the hint points, its local z axis in world space.
 const TVector& IAIHint::Facing() const // FUNCTION: SHH 0x106aea80
 {
 	return Mtx_GetWorld().rz;
@@ -234,9 +234,9 @@ const TVector& IAIHint::Facing() const // FUNCTION: SHH 0x106aea80
 
 
 
-
-
-
+// Returns true if the AI can use the hint now, and fills in the position and the distance at which to use it. A
+// hint that a script has assigned to the AI is always accepted, and then the response stays untouched. The
+// request and the strictness are ignored here.
 bool IAIHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106aeaa0
 {
 	if (!pAI)
@@ -291,8 +291,8 @@ bool IAIHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THi
 
 
 
-
-
+// Returns false if an attached object that breaks in stages has less health left than its minimum. Objects that
+// are gone, or that do not break in stages, are ignored.
 bool IAIHint::VerifyLiveObjects() // FUNCTION: SHH 0x106aebf0
 {
 	for (TLiveObjectData* it = m_dLiveObjects.Begin(); it != m_dLiveObjects.End(); it++)
@@ -341,8 +341,8 @@ bool IAIHint::VerifyLiveObjects() // FUNCTION: SHH 0x106aebf0
 
 
 
-
-
+// Fills in where and from what distance the AI should use the hint, without cover information. Always returns
+// true.
 bool IAIHint::GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUsageResponse& response) // FUNCTION: SHH 0x106aecb0
 {
 	TVector vPosition = GetHintUsePosition(pAI);
@@ -361,8 +361,8 @@ bool IAIHint::GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUs
 
 
 
-
-
+// Records that the AI is at this hint and triggers the objects listed for arrival. Does nothing if the
+// character may not use the hint.
 void IAIHint::HandleArrival(TAI* pAI) // FUNCTION: SHH 0x106aed50
 {
 
@@ -390,12 +390,12 @@ void IAIHint::HandleArrival(TAI* pAI) // FUNCTION: SHH 0x106aed50
 
 	AI_DEBUG_MSG(AIDEBUG_FLAG_ALL, pAI, "\"Hint\"", TString("Arrived at hint %d", GetID()));
 }
-
+// Does nothing.
 void IAIHint::HandleUseBegin(TAI* pAI) // FUNCTION: SHH 0x106aeed0
 {
 }
 
-
+// Changes the AI's drives, ends its task here, fires the triggers and may disable the hint for a while.
 void IAIHint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106aeee0
 {
 	pAI->GetWorldState()->SetWSProp(WSK_UsingNode, TAITools::GetAIObjectID(pAI), WST_HObject, id);
@@ -443,7 +443,7 @@ void IAIHint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106aeee0
 
 
 
-
+// Returns the position to go to, which is the position of the hint itself. Subclasses can choose another one.
 const TVector& IAIHint::GetHintUsePosition(TAI* pAI) // FUNCTION: SHH 0x106af0d0
 {
 	return Mtx_GetPosition();
@@ -456,7 +456,7 @@ const TVector& IAIHint::GetHintUsePosition(TAI* pAI) // FUNCTION: SHH 0x106af0d0
 
 
 
-
+// Returns true if the AI's character is registered as a user of the hint.
 bool IAIHint::IsClaimedBy(TAI* pAI) // FUNCTION: SHH 0x106af0f0
 {
 	return m_dCharactersUsingNode.Contains(pAI->m_pCharacter->GetID());
@@ -470,7 +470,7 @@ bool IAIHint::IsClaimedBy(TAI* pAI) // FUNCTION: SHH 0x106af0f0
 
 
 
-
+// Registers the AI's character as a user of the hint. Returns false if the character may not use it.
 bool IAIHint::ClaimHint(TAI* pAI) // FUNCTION: SHH 0x106af140
 {
 	if (!ValidForCharacter(pAI->m_pCharacter))
@@ -489,7 +489,7 @@ bool IAIHint::ClaimHint(TAI* pAI) // FUNCTION: SHH 0x106af140
 
 
 
-
+// Removes the AI's character from the users of the hint, if it is one.
 void IAIHint::UnclaimHint(TAI* pAI) // FUNCTION: SHH 0x106af1d0
 {
 	int index = 0;
@@ -508,8 +508,8 @@ void IAIHint::UnclaimHint(TAI* pAI) // FUNCTION: SHH 0x106af1d0
 
 
 
-
-
+// Releases the hint when the AI leaves it, and clears what the AI remembers about being there. If "Avoid After
+// Usage" is set, the AI will not use this hint again for that many seconds.
 void IAIHint::HandleDeparture(TAI* pAI) // FUNCTION: SHH 0x106af260
 {
 	UnclaimHint(pAI);
@@ -552,7 +552,7 @@ void IAIHint::HandleDeparture(TAI* pAI) // FUNCTION: SHH 0x106af260
 
 
 
-
+// Returns true if the AI's drives lie within the limits of the hint and all of the hint's conditions hold.
 bool IAIHint::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106af560
 {
 	if (!m_driveVars.VariableConditionsMet(pAI))
@@ -574,13 +574,13 @@ bool IAIHint::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106af560
 
 
 
-
-
+// Returns true if using the hint can lower one of the AI's drives. The search for the best hint prefers such
+// hints.
 bool IAIHint::SatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af5f0
 {
 	return m_driveVars.SatisfiesVariables(pAI);
 }
-
+// Returns true if using the hint can raise one of the AI's drives. The search avoids such hints.
 bool IAIHint::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af610
 {
 	return m_driveVars.DisatisfiesVariables(pAI);
@@ -591,10 +591,10 @@ bool IAIHint::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106af610
 
 
 
-
-
-
-
+// Returns true if the character may use the hint now. Nobody may while it is disabled for a time, nor may an AI
+// with a character as its target if the hint cancels on contact with an enemy. Otherwise a current user may go
+// on. Others are refused if the hint is taken, limited to other characters, fails its conditions or is one the
+// AI has to avoid. Removes dead users.
 bool IAIHint::ValidForCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106af630
 {
 
@@ -686,7 +686,7 @@ bool IAIHint::ValidForCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106af
 
 
 
-
+// Returns true only if the hint is open to all characters. The character class is not looked at.
 bool IAIHint::ValidForClass(EAICharClass eClass) // FUNCTION: SHH 0x106afb20
 {
 	if (AllCharactersAllowed())
@@ -706,12 +706,12 @@ bool IAIHint::ValidForClass(EAICharClass eClass) // FUNCTION: SHH 0x106afb20
 
 
 
-
+// Adds nothing to what the base class stores.
 void IAIHint::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x106afb50
 {
 	IObject::SerializeProperties(aArchive);
 }
-
+// Exposes who may use the hint and when, how to approach it, what to do there, and what it triggers.
 void IAIHint::Prop_Serialize() // FUNCTION: SHH 0x106afb70
 {
 	IObject::Prop_Serialize();
@@ -761,7 +761,7 @@ void IAIHint::Prop_Serialize() // FUNCTION: SHH 0x106afb70
 
 	GetClassScriptDef()->Prop_AddGrpList_("Live Objects", m_dLiveObjects, 0x10, 0, __FILE__, __LINE__)->SetHelpText("For this hint to be valid, all attached objects must be 'alive' (Applies to Multi-Stage Chunks Only).");
 }
-
+// Exposes an object that must stay intact, and the least health with which the hint is still valid.
 void IAIHint::TLiveObjectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b02d0 // The property registration and its cleanup need original-path comparison.
 {
 	TArray<TTypeInfoPrim> dTypes;
@@ -775,7 +775,7 @@ void IAIHint::TLiveObjectData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 
 
 
-
+// Does nothing.
 void IAIHint::Script_Setup() // FUNCTION: SHH 0x106b03a0
 {
 }
@@ -802,22 +802,22 @@ void IAIHint::Script_Setup() // FUNCTION: SHH 0x106b03a0
 
 
 
-
+// Brings the settings that depend on each other up to date when the hint is set up in the editor.
 void IAIHint::SlayEd_Init() // FUNCTION: SHH 0x106b03b0
 {
 	SlayEdRefresh();
 }
 
 
-
+// Brings the settings that depend on each other up to date when the hint is selected in the editor.
 void IAIHint::SlayEd_Select(bool bSelected) // FUNCTION: SHH 0x106b03d0
 {
 	if (bSelected)
 		SlayEdRefresh();
 }
 
-
-
+// In the editor, updates the dependencies and conditions and corrects conflicting settings: "Force Align to
+// Hint" turns on "Obey Facing", and more than one task character turns off "One At A Time".
 void IAIHint::SlayEdRefresh() // FUNCTION: SHH 0x106b03f0
 {
 	if (TGO::RunningEditor())
@@ -867,8 +867,8 @@ void IAIHint::SlayEdRefresh() // FUNCTION: SHH 0x106b03f0
 
 
 
-
-
+// Shows the hint's direction and links in the editor: green to the characters that get a task, gray to the
+// allowed characters, cyan to the objects triggered on completion and yellow to those triggered on arrival.
 void IAIHint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x106b0530
 {
 	if (m_bObeyFacing)
@@ -906,7 +906,7 @@ void IAIHint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION:
 
 
 
-
+// Uses the cover icon in the editor.
 const char* IAIHint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106b1020
 {
 	return "Cover";
@@ -920,7 +920,7 @@ const char* IAIHint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106b1020
 
 
 
-
+// Draws the hint's axes and its object id, if the hint is in view.
 void IAIHint::RenderDebug() // FUNCTION: SHH 0x106b1030
 {
 	ICameraControlManager* pCameraMgr = rtti_cast<ICameraControlManager>(TGO::GetCamera());
@@ -950,8 +950,8 @@ void IAIHint::RenderDebug() // FUNCTION: SHH 0x106b1030
 
 
 
-
-
+// Orders the characters listed under "Task Characters On Trigger" to use this hint. With "Send Tasks Only Once"
+// set, only the first trigger does this.
 void IAIHint::Trigger() // FUNCTION: SHH 0x106b1140
 {
 	IObject::Trigger();
@@ -979,7 +979,7 @@ void IAIHint::Trigger() // FUNCTION: SHH 0x106b1140
 
 
 
-
+// Orders a character to use this hint, in place of all tasks it has. NULL is ignored.
 void IAIHint::TriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b11f0
 {
 	if (pCharacter)
@@ -999,7 +999,7 @@ void IAIHint::TriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b11
 
 
 
-
+// Takes the order to use this hint back from all listed characters.
 void IAIHint::UnTrigger() // FUNCTION: SHH 0x106b1270
 {
 	IObject::UnTrigger();
@@ -1019,8 +1019,8 @@ void IAIHint::UnTrigger() // FUNCTION: SHH 0x106b1270
 
 
 
-
-
+// Clears a character's task at this hint, but only if the AI has already taken the hint on as its scripted
+// hint.
 void IAIHint::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b1300
 {
 	if (pCharacter)
@@ -1045,9 +1045,9 @@ void IAIHint::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106b
 
 
 
-
-
-
+// Checks whether a point suits an AI for a fight. It is refused if a known character is close to it, or if the
+// AI's target is within the safety radius or outside the hint's or the AI's field of view. Strict checking also
+// refuses points beyond the target, as seen from the AI. Always true for TACTICS_None.
 bool IAIHint::IsPointTacticallyValid(const IAIHint* pHint, float fSafetyRadius, float fHintFOV, TAI* pAI, const TVector& vPos, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106b1420
 {
 	if (eStrictness == TACTICS_None)
@@ -1152,7 +1152,7 @@ bool IAIHint::IsPointTacticallyValid(const IAIHint* pHint, float fSafetyRadius, 
 
 
 
-
+// Returns true for cover points, cover regions and ambush points.
 bool IAIHint::IsCombatHint() // FUNCTION: SHH 0x106b1770
 {
 	if (m_eHintType == HINTTYPE_CoverPoint ||
@@ -1170,17 +1170,17 @@ bool IAIHint::IsCombatHint() // FUNCTION: SHH 0x106b1770
 
 
 
-
+// Starts with the type "None", which has no data.
 TAIHintDependency::TAIHintDependency() // FUNCTION: SHH 0x106b17b0
 {
 	SetTrait(HINTDEP_None);
 }
-
+// Deletes the data that belongs to the current type.
 TAIHintDependency::~TAIHintDependency() // FUNCTION: SHH 0x106b1830
 {
 	SetTrait(HINTDEP_None);
 }
-
+// Exposes the kind of dependency with its own settings, and the conditions for it to run.
 void TAIHintDependency::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b18b0
 {
 	pScriptDef->Prop_Controller_Begin_("Dependency", *GetController(), 0, __FILE__, __LINE__);
@@ -1193,7 +1193,7 @@ void TAIHintDependency::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 
 
 	pScriptDef->Prop_AddGrpList_("Conditions", m_dConditions, 0x100, 0, __FILE__, __LINE__)->SetHelpText("Conditions that must succeed for this dependency to run.");
 }
-
+// Lists the kinds of dependency for the editor: play a sequence, pause, or use an interactive mesh.
 void TAIHintDependency::SerializeControllers(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1960
 {
 
@@ -1210,7 +1210,7 @@ void TAIHintDependency::SerializeControllers(TScriptDef* pScriptDef) // FUNCTION
 
 
 }
-
+// Changes the kind of dependency. The old data is deleted, and the new data starts with default values.
 void TAIHintDependency::SetTrait(EAIHintDependencyType eTrait) // FUNCTION: SHH 0x106b1aa0
 {
 	switch (m_nTrait) {
@@ -1237,13 +1237,13 @@ void TAIHintDependency::UpdateProperties() // FUNCTION: SHH 0x106b1bf0
 }
 
 
-
+// Exposes the animation and whether it plays once or until a script ends it.
 void TAIHintDependency::TAIHintDependencyInfo_PlaySequence::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1c30 // The play-mode table's data relocation needs verification.
 {
 	m_seqController.Prop_SerializeSequenceController(pScriptDef, "Animation", "controller");
 	pScriptDef->Prop_AddDrp("Play Mode", m_ePlayMode, 0, s_playModeValues, 2);
 }
-
+// Exposes the shortest and the longest pause. The actual length is random within these limits.
 void TAIHintDependency::TAIHintDependencyInfo_Pause::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1c80
 {
 	pScriptDef->Prop_AddFlt("Pause Time Min", m_fPauseTimeMin, 0, 0.0f, 1.0e38f)
@@ -1265,13 +1265,13 @@ void TAIHintDependency::TAIHintDependencyInfo_Interact::Prop_Serialize(TScriptDe
 	pScriptDef->Prop_AddBool("Cancel Hint Task On Failure", m_bCancelTaskOnFailure, 0)->SetHelpText("If true, AI will cancel associated hint task if IMS usage fails.");
 	pScriptDef->Prop_AddBool("Force Align to Hint", m_bForceAlignToHint, 0)->SetHelpText("If set, AI will align to hint prior to engaging IMS");
 }
-
+// Brings the stored name of the chosen animation up to date.
 void TAIHintDependency::TAIHintDependencyInfo_PlaySequence::UpdateProperties() // FUNCTION: SHH 0x106b1e50
 {
 	m_seqController.Serialize();
 }
 
-
+// In the editor, reads the state names again if another mesh was chosen or no states are listed yet.
 void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateProperties() // FUNCTION: SHH 0x106b1e70
 {
 	if (TGO::RunningEditor())
@@ -1289,7 +1289,7 @@ void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateProperties() // FU
 
 
 
-
+// Fills the list of state names for the editor with "(None)" and the states of the interactive mesh.
 void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateStates() // FUNCTION: SHH 0x106b1ef0
 {
 	static TIDString s_none = TIDStringLiteral("(None)");
@@ -1314,8 +1314,8 @@ void TAIHintDependency::TAIHintDependencyInfo_Interact::UpdateStates() // FUNCTI
 
 
 
-
-
+// Exposes the settings for the three drives alpha, beta and gamma: the range in which an AI may use the hint,
+// the change per second during use, and the change or the new value at the end of the use.
 void TDriveVariables::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106b1ff0
 {
 	pScriptDef->Prop_AddFlt("Alpha Delta", m_fAlphaDelta, 0, -1.0e38f, 1.0e38f)->SetHelpText("Alpha will change by this amount once hint usage is complete.");
@@ -1339,7 +1339,7 @@ void TDriveVariables::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x
 	pScriptDef->Prop_AddFlt("Gamma Change Rate", m_fGammaChangeRate, 0, -1.0e38f, 1.0e38f)->SetHelpText("If > 0, Gamma will change by this amount every second during hint usage.");
 
 }
-
+// Returns true if all three drives of the AI lie between the hint's minimum and maximum values.
 bool TDriveVariables::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106b2370
 {
 	float fAlpha = pAI->GetBrain()->Get_AlphaDrive();
@@ -1365,8 +1365,8 @@ bool TDriveVariables::VariableConditionsMet(TAI* pAI) // FUNCTION: SHH 0x106b237
 
 
 
-
-
+// Updates the AI's drives when it has finished with the hint: a "Set" value above 0 replaces the drive, then
+// the delta is added. No drive ends below 0.
 void TDriveVariables::UpdateVariables_Complete(TAI* pAI) // FUNCTION: SHH 0x106b2450
 {
 
@@ -1413,7 +1413,7 @@ void TDriveVariables::UpdateVariables_Complete(TAI* pAI) // FUNCTION: SHH 0x106b
 	pAI->GetBrain()->Set_GammaDrive(fCurGamma);
 }
 
-
+// Changes the AI's drives by their rates per second. Unlike at the end of a use, they can drop below 0.
 void TDriveVariables::UpdateVariables_Tick(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x106b27b0
 {
 	float fAlpha = pAI->GetBrain()->Get_AlphaDrive();
@@ -1437,9 +1437,9 @@ void TDriveVariables::UpdateVariables_Tick(TAI* pAI, float fElapsed) // FUNCTION
 
 
 
-
-
-
+// Returns true if using the hint can lower a drive that is above 0. A "Set" value left at 0 also counts as
+// lowering, although it has no effect later, so the default settings give true for any AI with a positive
+// drive.
 bool TDriveVariables::SatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106b2900
 {
 	if (pAI->GetBrain()->Get_AlphaDrive() > 0.0f && (m_fAlphaDelta < 0.0f || m_fAlphaInstant < pAI->GetBrain()->Get_AlphaDrive() || m_fAlphaChangeRate < 0.0f))
@@ -1464,8 +1464,8 @@ bool TDriveVariables::SatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106b2900
 
 
 
-
-
+// Returns true if using the hint can raise one of the AI's drives, through a delta, a "Set" value or a rate per
+// second.
 bool TDriveVariables::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106b2ab0
 {
 	if (m_fAlphaDelta > 0.0f || m_fAlphaInstant > pAI->GetBrain()->Get_AlphaDrive() || m_fAlphaChangeRate > 0.0f)
@@ -1486,8 +1486,8 @@ bool TDriveVariables::DisatisfiesVariables(TAI* pAI) // FUNCTION: SHH 0x106b2ab0
 
 
 
-
-
+// Returns true if a drive rises during the use of the hint. Negative rates are not considered, so a hint that
+// only lowers drives over time gets false.
 bool TDriveVariables::ShouldTick() // FUNCTION: SHH 0x106b2bc0
 {
 	if (m_fAlphaChangeRate > 0.0f || m_fBetaChangeRate > 0.0f || m_fGammaChangeRate > 0.0f)

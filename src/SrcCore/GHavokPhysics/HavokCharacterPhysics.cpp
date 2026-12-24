@@ -88,8 +88,8 @@ struct TCharacterProxyPointCollector : public hkpAllCdPointCollector { virtual v
 
 
 
-
-
+// Keeps a contact point only if it touches a rigid body or another character proxy. Other contacts, such as
+// those with plain phantoms, are dropped.
 void physics::TCharacterProxyPointCollector::addCdPoint(const hkpCdPoint& event) // FUNCTION: SHH 0x10f6db00
 {
 	const hkpCollidable* collidable = event.m_cdBodyB.getRootCollidable();
@@ -98,7 +98,7 @@ void physics::TCharacterProxyPointCollector::addCdPoint(const hkpCdPoint& event)
 		hkpAllCdPointCollector::addCdPoint(event);
 	}
 }
-
+// Lets the owner filter the contacts, then gives those with game objects priority 2 and all others priority 3.
 void physics::TCharacterProxyListener::processConstraintsCallback(const hkArray<hkpRootCdPoint>& manifold, hkpSimplexSolverInput& input) // FUNCTION: SHH 0x10f6db80
 {
 	m_owner->GetOwner()->Event_ProcessProxyConstraints(manifold, input);
@@ -159,7 +159,7 @@ void physics::TCharacterProxyListener::characterInteractionCallback(hkpCharacter
 
 
 }
-
+// Finds the named attachment or bone, if one is set, and creates the shape. Returns false on failure.
 bool physics::TBoundShapeSetupData::Init() // FUNCTION: SHH 0x10f6de80
 {
 	SetAllocationMark(12);
@@ -198,7 +198,7 @@ bool physics::TBoundShapeSetupData::Init() // FUNCTION: SHH 0x10f6de80
 }
 
 
-
+// Works out the BOUNDSHAPE_FLAG_ bits for this data: attachment, bone, offset, updating and valid.
 unsigned int physics::TBoundShapeSetupData::GetFlags() const // FUNCTION: SHH 0x10f6e190
 {
 
@@ -232,7 +232,7 @@ unsigned int physics::TBoundShapeSetupData::GetFlags() const // FUNCTION: SHH 0x
 
 
 }
-
+// Releases the shape, if there is one.
 void physics::TBoundShapeSetupData::RemoveShapeReference() // FUNCTION: SHH 0x10f6e2e0
 {
 	if (!m_pShape)
@@ -241,7 +241,7 @@ void physics::TBoundShapeSetupData::RemoveShapeReference() // FUNCTION: SHH 0x10
 	m_pShape->removeReference();
 	m_pShape = 0;
 }
-
+// Returns whether this is a cylinder, capsule or sphere, or BOUND_TYPE_INVALID for an unknown class.
 EBoundType physics::TBoundShapeSetupData::GetBoundType() // FUNCTION: SHH 0x10f6e3e0
 {
 	if (IsTypeOf(TBoundCylinderSetupData::GetRTTI()))
@@ -262,7 +262,7 @@ EBoundType physics::TBoundShapeSetupData::GetBoundType() // FUNCTION: SHH 0x10f6
 	ASSERTMSG(FALSE, TString("Get Bound Type FAILED you need to add to GetBoundType in struct TBoundShapeSetupData"));
 	return BOUND_TYPE_INVALID;
 }
-
+// Releases the shape and deletes the setup data, leaving the bound invalid.
 void physics::TBoundShape::RemoveBound() // FUNCTION: SHH 0x10f6e570
 {
 	ASSERTMSG(((m_operationFlags != BOUNDSHAPE_FLAG_NONE)&&(m_operationFlags & BOUNDSHAPE_FLAG_VALID)), TString("USE OF PROTECTED FLAG IN BOUND SHAPE functionName"));
@@ -275,7 +275,7 @@ void physics::TBoundShape::RemoveBound() // FUNCTION: SHH 0x10f6e570
 	}
 }
 
-
+// Returns the bound's world transform, relative to the owner's origin. An offset alone keeps its own rotation.
 void physics::TBoundShape::GetSlayerTransform(TMatrix4& chararacterLocalTransform) // FUNCTION: SHH 0x10f6e6b0
 {
 	TVector boundLocation;
@@ -333,13 +333,13 @@ void physics::TBoundShape::GetSlayerTransform(TMatrix4& chararacterLocalTransfor
 		chararacterLocalTransform.rl = TVector::ZERO;
 	}
 }
-
+// Takes ownership of the setup data, whose shape must already exist, and copies its flags.
 void physics::TBoundShape::SetUpBound(physics::TBoundShapeSetupData* pInitInfo) // FUNCTION: SHH 0x10f6efa0
 {
 	m_operationFlags = pInitInfo->GetFlags();
 	m_pSetupData = pInitInfo;
 }
-
+// Stores a new offset for the bound. An identity matrix counts as no offset.
 void physics::TBoundShape::UpdateBoundOffset(const TMatrix4& offset) // FUNCTION: SHH 0x10f6efd0
 {
 	ASSERTMSG(m_pSetupData, TString("Invalid access TBoundShape not yet inited in functionName"));
@@ -349,7 +349,7 @@ void physics::TBoundShape::UpdateBoundOffset(const TMatrix4& offset) // FUNCTION
 		m_operationFlags |= BOUNDSHAPE_FLAG_HAS_OFFSET;
 	m_pSetupData->SetOffset(offset);
 }
-
+// Takes ownership of a bound and wraps its shape in a Havok transform shape at the bound's current place.
 void physics::TBoundTransform::SetUpBoundTransfom(physics::TBoundShape* pBoundShape) // FUNCTION: SHH 0x10f6f100
 {
 	SetAllocationMark(12);
@@ -361,7 +361,7 @@ void physics::TBoundTransform::SetUpBoundTransfom(physics::TBoundShape* pBoundSh
 	m_pTransformShape = factory::InstantiateHavokClass<hkpTransformShape, hkpShape*, hkTransform>(pShape, havokTM);
 	ClearAllocationMark();
 }
-
+// Moves the Havok shape to follow its attachment, bone or owner. Does nothing if updating is off.
 void physics::TBoundTransform::UpdateTransformShape() // FUNCTION: SHH 0x10f6f190
 {
 
@@ -378,7 +378,7 @@ void physics::TBoundTransform::UpdateTransformShape() // FUNCTION: SHH 0x10f6f19
 		m_pTransformShape->setTransform(transform);
 	}
 }
-
+// Deletes the bound and releases its transform shape, which makes the slot free for reuse.
 void physics::TBoundTransform::RemoveBoundTransform() // FUNCTION: SHH 0x10f6f390
 {
 	if (m_pBoundShape)
@@ -392,7 +392,7 @@ void physics::TBoundTransform::RemoveBoundTransform() // FUNCTION: SHH 0x10f6f39
 		m_pTransformShape = 0;
 	}
 }
-
+// Turns the per-step following of the attachment, bone or owner on or off for this bound.
 void physics::TBoundTransform::SetBoundUpdating(bool bBoundUpdating) // FUNCTION: SHH 0x10f6f410
 {
 	ASSERTMSG(m_pTransformShape && m_pBoundShape, TString("TBoundTransform referenced without initialization"));
@@ -401,13 +401,13 @@ void physics::TBoundTransform::SetBoundUpdating(bool bBoundUpdating) // FUNCTION
 	else
 		m_pBoundShape->RemoveOperationFlag(BOUNDSHAPE_FLAG_UPDATING);
 }
-
+// Copies the two pointers without adding a reference. The shape key is not copied.
 physics::TBoundTransform::TBoundTransform(const physics::TBoundTransform& other) // FUNCTION: SHH 0x10f6f530
 {
 	m_pTransformShape = other.m_pTransformShape;
 	m_pBoundShape = other.m_pBoundShape;
 }
-
+// Marks the bound as part of the phantom or not. The phantom's shape itself is not rebuilt here.
 void physics::TBoundTransform::SetBoundInPhantom(bool bInPhantom) // FUNCTION: SHH 0x10f6f560
 {
 	if (!m_pBoundShape)
@@ -425,8 +425,8 @@ void physics::TBoundTransform::SetBoundInPhantom(bool bInPhantom) // FUNCTION: S
 }
 
 
-
-
+// Creates the Havok phantom that carries every bound marked as in the phantom, as one list shape. It starts at
+// the owner's position without rotation, and its user data points back to the character proxy.
 void physics::TBoundShapeManager::CreatePhantom() // FUNCTION: SHH 0x10f6f680
 {
 	SetupListShape(&m_pListShape);
@@ -462,7 +462,7 @@ void physics::TBoundShapeManager::CreatePhantom() // FUNCTION: SHH 0x10f6f680
 
 
 }
-
+// Stores a bound in the first free slot from the end and returns its handle. It is not in the phantom yet.
 int physics::TBoundShapeManager::AddBoundShape(physics::TBoundShapeSetupData* pBoundShapeSetupData) // FUNCTION: SHH 0x10f6f7e0
 {
 
@@ -487,7 +487,7 @@ int physics::TBoundShapeManager::AddBoundShape(physics::TBoundShapeSetupData* pB
 	m_dBoundTransforms[newHandle].SetUpBoundTransfom(pBoundShape);
 	return newHandle;
 }
-
+// Makes a stored bound part of the phantom and rebuilds the phantom's shape. Always returns true.
 bool physics::TBoundShapeManager::AddBoundShapeToPhantom(int boundHandle) // FUNCTION: SHH 0x10f6fa00
 {
 
@@ -512,7 +512,7 @@ bool physics::TBoundShapeManager::AddBoundShapeToPhantom(int boundHandle) // FUN
 
 
 }
-
+// Builds one list shape from the bounds in the phantom. With no bounds, destroys the phantom and gives null.
 void physics::TBoundShapeManager::SetupListShape(hkpListShape** ppListShape) // FUNCTION: SHH 0x10f6fc00
 {
 	SetAllocationMark(12);
@@ -568,7 +568,7 @@ void physics::TBoundShapeManager::RemoveBoundShapeFromPhantom(int boundHandle) /
 
 
 }
-
+// Returns true if the handle is in range and its slot holds a valid bound.
 bool physics::TBoundShapeManager::BoundShapeExists(int boundHandle) // FUNCTION: SHH 0x10f70130 // Verify the restored flag comparison and relocation to TArray::At.
 {
 	if (boundHandle < 0 || boundHandle >= m_dBoundTransforms.Length())
@@ -578,7 +578,7 @@ bool physics::TBoundShapeManager::BoundShapeExists(int boundHandle) // FUNCTION:
 
 
 }
-
+// Moves the shapes of all bounds that are in the phantom and set to follow their attachment, bone or owner.
 void physics::TBoundShapeManager::UpdateBounds() // FUNCTION: SHH 0x10f701a0
 {
 	for (int i = m_dBoundTransforms.Length() - 1; i >= 0; --i)
@@ -593,7 +593,7 @@ void physics::TBoundShapeManager::UpdateBounds() // FUNCTION: SHH 0x10f701a0
 
 
 }
-
+// Deletes all bounds and rebuilds the phantom's shape, which destroys the phantom as it is now empty.
 void physics::TBoundShapeManager::RemoveAllBounds() // FUNCTION: SHH 0x10f702a0
 {
 	for (unsigned int i = 0; i < (unsigned int)m_dBoundTransforms.Length(); i++)
@@ -603,7 +603,7 @@ void physics::TBoundShapeManager::RemoveAllBounds() // FUNCTION: SHH 0x10f702a0
 
 
 }
-
+// Rebuilds the phantom's list shape after a change to the bounds. Does nothing without a phantom.
 void physics::TBoundShapeManager::UpdatePhantomShape() // FUNCTION: SHH 0x10f70300
 {
 	if (m_pPhantom)
@@ -622,7 +622,7 @@ void physics::TBoundShapeManager::UpdatePhantomShape() // FUNCTION: SHH 0x10f703
 
 
 }
-
+// Releases the phantom and its list shape. The stored bounds are kept.
 void physics::TBoundShapeManager::DestroyPhantom() // FUNCTION: SHH 0x10f70360
 {
 	if (m_pPhantom)
@@ -636,7 +636,7 @@ void physics::TBoundShapeManager::DestroyPhantom() // FUNCTION: SHH 0x10f70360
 		m_pPhantom = 0;
 	}
 }
-
+// Changes the collision class of every valid bound in a group.
 void physics::TBoundShapeManager::ChangeGroupFilterInfo(unsigned int groupID, PHYSICS_CLASS myClass) // FUNCTION: SHH 0x10f703b0
 {
 	for (int i = m_dBoundTransforms.Length() - 1; i >= 0; --i)
@@ -647,7 +647,7 @@ void physics::TBoundShapeManager::ChangeGroupFilterInfo(unsigned int groupID, PH
 
 
 }
-
+// Returns true if any valid bound belongs to the group.
 bool physics::TBoundShapeManager::GroupIDExists(unsigned int groupID) // FUNCTION: SHH 0x10f70460
 {
 	for (int i = m_dBoundTransforms.Length() - 1; i >= 0; i--)
@@ -659,7 +659,7 @@ bool physics::TBoundShapeManager::GroupIDExists(unsigned int groupID) // FUNCTIO
 
 
 }
-
+// Computes a box around the shapes of a group in their own local space, ignoring the bounds' offsets.
 void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const // FUNCTION: SHH 0x10f704c0
 {
 	ASSERT(m_pListShape);
@@ -678,7 +678,7 @@ void physics::TBoundShapeManager::CalculateGroupBound(unsigned int groupID, TBou
 
 
 }
-
+// Changes the collision class of one bound, and passes it to Havok if the bound is in the phantom.
 void physics::TBoundShapeManager::ChangeFilterInfo(int boundHandle, PHYSICS_CLASS myClass) // FUNCTION: SHH 0x10f70720
 {
 	ASSERTMSG((boundHandle < m_dBoundTransforms.Length())&&(boundHandle >= 0), TString("Invalid TBoundHandle in functionName"));
@@ -688,14 +688,14 @@ void physics::TBoundShapeManager::ChangeFilterInfo(int boundHandle, PHYSICS_CLAS
 		m_pListShape->setCollisionFilterInfo(m_dBoundTransforms[boundHandle].GetShapeKey(), m_dBoundTransforms[boundHandle].GetPhysicsClass());
 	}
 }
-
+// Creates a Havok sphere with the stored radius.
 hkpShape* physics::TBoundSphereSetupData::CreateShape() // FUNCTION: SHH 0x10f708a0
 {
 	float radius = ToHavokUnits(m_radius);
 	hkpShape* pShape = factory::InstantiateHavokClass<hkpSphereShape>(radius);
 	return pShape;
 }
-
+// Creates a Havok capsule between the two end points, or returns null if a bone or attachment is missing.
 hkpShape* physics::TBoundCapsuleSetupData::CreateShape() // FUNCTION: SHH 0x10f708e0
 {
 
@@ -709,7 +709,7 @@ hkpShape* physics::TBoundCapsuleSetupData::CreateShape() // FUNCTION: SHH 0x10f7
 	hkpShape* pShape = factory::InstantiateHavokClass<hkpCapsuleShape>(ep1, ep2, radius);
 	return pShape;
 }
-
+// Creates a Havok cylinder between the two end points, or returns null if a bone or attachment is missing.
 hkpShape* physics::TBoundCylinderSetupData::CreateShape() // FUNCTION: SHH 0x10f70980
 {
 
@@ -723,7 +723,7 @@ hkpShape* physics::TBoundCylinderSetupData::CreateShape() // FUNCTION: SHH 0x10f
 	hkpShape* pShape = factory::InstantiateHavokClass<hkpCylinderShape>(ep1, ep2, radius);
 	return pShape;
 }
-
+// Works out the two end points for the subclasses. Returns 1 for success, not a real shape, or null.
 hkpShape* physics::TBoundCapsuleCylinderSetupData::CreateShape() // FUNCTION: SHH 0x10f70a20
 {
 	if (m_idsBoneOrAttachment2Name != TIDStringLiteral("THISISANINVALIDBOUNDNAME"))
@@ -800,19 +800,19 @@ hkpShape* physics::TBoundCapsuleCylinderSetupData::CreateShape() // FUNCTION: SH
 
 
 }
-
+// Starts without a Havok proxy; that is created when the first bound is added to the phantom.
 physics::TCharacterProxy::TCharacterProxy(IObject* owner, const physics::TCharacterProxyProps& props) // FUNCTION: SHH 0x10f71210
 	: TCollisionRep(owner), m_props(props), m_startingProps(props), m_disabledProps(props), m_proxy(0), m_boundShapeManager(owner, 0), m_newOffset(TVector::ZERO), m_timer(1.0f), m_totalTime(0.0f), m_OffsetSmoothing(0.0f), m_pListener(0), m_bTranslationEnabled(true)
 {
 	SetEntityNodeData(this);
 	m_boundShapeManager.SetCharacerProxy(this);
 }
-
+// Destroys the Havok proxy and with it all bounds.
 physics::TCharacterProxy::~TCharacterProxy() // FUNCTION: SHH 0x10f713e0
 {
 	DestroyHavokProxy();
 }
-
+// Creates the Havok proxy at the owner's position, with a maximum slope of 80 degrees, and its listener.
 void physics::TCharacterProxy::CreateHavokProxy() // FUNCTION: SHH 0x10f71470
 {
 	SetAllocationMark(12);
@@ -838,7 +838,7 @@ void physics::TCharacterProxy::CreateHavokProxy() // FUNCTION: SHH 0x10f71470
 
 
 }
-
+// Takes the proxy out of the physics world and destroys it, along with all bounds, phantom and listener.
 void physics::TCharacterProxy::DestroyHavokProxy() // FUNCTION: SHH 0x10f71730
 {
 
@@ -857,12 +857,12 @@ void physics::TCharacterProxy::DestroyHavokProxy() // FUNCTION: SHH 0x10f71730
 	m_proxy = 0;
 	m_pListener = 0;
 }
-
+// Always returns 2, the height by which a character's bounds are raised above its origin.
 float physics::TCharacterProxy::GetVerticalOffset() const // FUNCTION: SHH 0x10f71880
 {
 	return 2.0f;
 }
-
+// Makes a bound collide with the world, and creates the Havok proxy if there is none yet.
 bool physics::TCharacterProxy::AddBoundShapeToPhantom(int boundHandle) // FUNCTION: SHH 0x10f718a0
 {
 	if (!m_boundShapeManager.AddBoundShapeToPhantom(boundHandle))
@@ -876,7 +876,7 @@ bool physics::TCharacterProxy::AddBoundShapeToPhantom(int boundHandle) // FUNCTI
 
 
 }
-
+// Takes a bound out of the phantom. Before the last one goes, the Havok proxy and all bounds are destroyed.
 void physics::TCharacterProxy::RemoveBoundShapeFromPhantom(int boundHandle) // FUNCTION: SHH 0x10f71900
 {
 	if (m_boundShapeManager.GetNumberOfBoundsInPhantom() == 1 && ProxyInWorld())
@@ -885,7 +885,7 @@ void physics::TCharacterProxy::RemoveBoundShapeFromPhantom(int boundHandle) // F
 
 
 }
-
+// Stores new collision settings and has Havok filter the phantom again if it is in the world.
 void physics::TCharacterProxy::UpdateProps(const physics::TCharacterProxyProps& props) // FUNCTION: SHH 0x10f71960
 {
 	m_props = props;
@@ -928,9 +928,9 @@ void physics::TCharacterProxy::UpdateProps(const physics::TCharacterProxyProps& 
 
 
 
-
-
-
+// Moves the proxy through the world for one physics step, before the rest of the simulation. The velocity comes
+// from the owner's requested movement, plus its vertical speed and gravity while it is in the air. Also updates
+// the distance to the ground. A disabled proxy only follows its owner's position.
 void physics::TCharacterProxy::PreStep(float elapsed) // FUNCTION: SHH 0x10f71a40
 {
 	if (!IsEnabled())
@@ -995,7 +995,7 @@ void physics::TCharacterProxy::PreStep(float elapsed) // FUNCTION: SHH 0x10f71a4
 	m_proxy->setLinearVelocity(vel);
 	m_proxy->integrateWithCollectors(si, gravity, castCollector, startCollector);
 }
-
+// Moves the owner to where the proxy ended up, keeps the player's feet on the floor and updates the bounds.
 void physics::TCharacterProxy::PostStep(float elapsed) // FUNCTION: SHH 0x10f726c0
 {
 	if (!IsEnabled())
@@ -1100,11 +1100,11 @@ void physics::TCharacterProxy::PostStep(float elapsed) // FUNCTION: SHH 0x10f726
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
 
-
+// Does nothing.
 void physics::TCharacterProxy::Init() // FUNCTION: SHH 0x10f72d80
 {
 }
-
+// Restores the starting collision settings and puts the proxy back into the world at its owner's position.
 void physics::TCharacterProxy::Enable() // FUNCTION: SHH 0x10f72d90
 {
 	m_enabled = true;
@@ -1142,22 +1142,22 @@ void physics::TCharacterProxy::Disable() // FUNCTION: SHH 0x10f72e40
 	pChar->m_PhysicsOffset.y = 0.0f;
 	m_OffsetSmoothing = 0.0f;
 }
-
+// Moves the proxy to a position in game units, without clearing its velocity.
 void physics::TCharacterProxy::UpdatePosition(const TVector& position) // FUNCTION: SHH 0x10f72f40
 {
 	m_proxy->setPosition(ToHavokVector(position));
 }
-
+// Returns the proxy's position in game units. The Havok proxy must exist.
 TVector physics::TCharacterProxy::GetPosition() const // FUNCTION: SHH 0x10f72f80
 {
 	return ToSlayerVector(m_proxy->getPosition());
 }
-
+// Moves the proxy to a position in Havok units, without clearing its velocity.
 void physics::TCharacterProxy::UpdatePosition(const hkVector4& position) // FUNCTION: SHH 0x10f72fb0
 {
 	m_proxy->setPosition(position);
 }
-
+// Moves the proxy to a position, stops it, and checks again whether it stands on something.
 void physics::TCharacterProxy::Teleport(const TVector& position) // FUNCTION: SHH 0x10f72fd0
 {
 	m_proxy->setPosition(ToHavokVector(position));
@@ -1184,7 +1184,7 @@ void physics::TCharacterProxy::Teleport(const TVector& position) // FUNCTION: SH
 
 
 }
-
+// Converts Havok's ground support state to the engine's own enum.
 physics::TProxyMoveCheckInfo::TSupportedState physics::ConvertState(hkpSurfaceInfo::SupportedState state) // FUNCTION: SHH 0x10f73100
 {
 	switch (state)
@@ -1199,7 +1199,7 @@ physics::TProxyMoveCheckInfo::TSupportedState physics::ConvertState(hkpSurfaceIn
 	ASSERT(FALSE);
 	return TProxyMoveCheckInfo::Unsupported;
 }
-
+// Looks for a surface next to the proxy in a direction and gives its support state, normal and velocity.
 void physics::TCharacterProxy::CheckMovement(physics::TProxyMoveCheckInfo& output, const TVector& direction) const // FUNCTION: SHH 0x10f73170
 {
 	hkpSurfaceInfo groundInfo;
@@ -1211,17 +1211,17 @@ void physics::TCharacterProxy::CheckMovement(physics::TProxyMoveCheckInfo& outpu
 	output.m_surfaceVelocity = ToSlayerVector(groundInfo.m_surfaceVelocity);
 
 }
-
+// Returns the proxy's velocity in game units per second.
 TVector physics::TCharacterProxy::GetVelocity() const // FUNCTION: SHH 0x10f73290
 {
 	return ToSlayerVector(m_proxy->getLinearVelocity());
 }
-
+// Returns the length of the proxy's velocity, in game units per second.
 float physics::TCharacterProxy::GetSpeed() const // FUNCTION: SHH 0x10f732c0
 {
 	return GetVelocity().Length();
 }
-
+// Returns the radius of a sphere, cylinder or capsule bound in game units, or -1 for other shapes.
 float physics::TCharacterProxy::GetBoundRadius(int boundHandle) // FUNCTION: SHH 0x10f732f0
 {
 	const hkpShape* pShape = m_boundShapeManager.GetBoundShape(boundHandle);
@@ -1247,7 +1247,7 @@ float physics::TCharacterProxy::GetBoundRadius(int boundHandle) // FUNCTION: SHH
 
 
 }
-
+// Gives the first end point of a cylinder or capsule in its own space, or the origin for a sphere.
 void physics::TCharacterProxy::GetBoundEndPoint1(int boundHandle, TVector& ep1) // FUNCTION: SHH 0x10f73400
 {
 	const hkpShape* pShape = m_boundShapeManager.GetBoundShape(boundHandle);
@@ -1275,7 +1275,7 @@ void physics::TCharacterProxy::GetBoundEndPoint1(int boundHandle, TVector& ep1) 
 
 
 }
-
+// Gives the second end point of a cylinder or capsule in its own space, or the origin for a sphere.
 void physics::TCharacterProxy::GetBoundEndPoint2(int boundHandle, TVector& ep2) // FUNCTION: SHH 0x10f73580
 {
 	const hkpShape* pShape = m_boundShapeManager.GetBoundShape(boundHandle);
@@ -1305,7 +1305,7 @@ void physics::TCharacterProxy::GetBoundEndPoint2(int boundHandle, TVector& ep2) 
 
 
 }
-
+// Returns the proxy's position in game units, or zero if there is no Havok proxy.
 TVector physics::TCharacterProxy::GetSlayerPosition() const // FUNCTION: SHH 0x10f73700
 {
 	if (m_proxy)

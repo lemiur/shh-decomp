@@ -32,17 +32,17 @@
 
 
 
-
+// Starts with the objective list on the map screen closed.
 _UI::TUIObjectiveScript::TUIObjectiveScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d91210
 	: TUISilentHillScript(pMasterScript), m_bActive(false)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIObjectiveScript::~TUIObjectiveScript() // FUNCTION: SHH 0x10d91280
 {
 }
 
-
+// Returns how many objectives fit on the screen, which is the number of text items in the list.
 int _UI::TUIObjectiveScript::GetEntriesPerPage() const // FUNCTION: SHH 0x10d912f0
 {
 	TArray<TUITextScreenItem*> dObjectiveScreenItemList;
@@ -50,7 +50,7 @@ int _UI::TUIObjectiveScript::GetEntriesPerPage() const // FUNCTION: SHH 0x10d912
 	return dObjectiveScreenItemList.Length();
 }
 
-
+// Collects the objectives that are currently open, or a "no objectives available" line if there are none.
 void _UI::TUIObjectiveScript::SetupLocalObjectiveList() // FUNCTION: SHH 0x10d91350
 {
 	m_dLocalObjectiveList.Clear();
@@ -73,7 +73,7 @@ void _UI::TUIObjectiveScript::SetupLocalObjectiveList() // FUNCTION: SHH 0x10d91
 		m_dLocalObjectiveList.Add(dummyObjective);
 	}
 }
-
+// Writes the collected objectives into the text items, coloured by state. Those that do not fit are left out.
 void _UI::TUIObjectiveScript::UpdateCurrentPage() // FUNCTION: SHH 0x10d91500
 {
 	TArray<TUITextScreenItem *> dObjectiveScreenItemList;
@@ -106,7 +106,7 @@ void _UI::TUIObjectiveScript::UpdateCurrentPage() // FUNCTION: SHH 0x10d91500
 		++screenItemListIndex;
 	}
 }
-
+// Collects the open objectives and shows the list on the map screen. Does nothing if it is already open.
 void _UI::TUIObjectiveScript::Activate() // FUNCTION: SHH 0x10d91900
 {
 	if (IsActive())
@@ -122,7 +122,7 @@ void _UI::TUIObjectiveScript::Activate() // FUNCTION: SHH 0x10d91900
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Hides the objective list on the map screen.
 void _UI::TUIObjectiveScript::Deactivate() // FUNCTION: SHH 0x10d919e0
 {
 	if (!IsActive())
@@ -135,7 +135,7 @@ void _UI::TUIObjectiveScript::Deactivate() // FUNCTION: SHH 0x10d919e0
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Adds the text items directly under the "ObjectiveList" screen item to the array, one per objective line.
 void _UI::TUIObjectiveScript::GetObjectiveScreenItemList(TArray<_UI::TUITextScreenItem *>& dObjectiveScreenItemList) const // FUNCTION: SHH 0x10d91ab0
 {
 	TUIScreenItem* pObjectiveList = GetObjectiveListScreenItem();
@@ -154,7 +154,7 @@ void _UI::TUIObjectiveScript::GetObjectiveScreenItemList(TArray<_UI::TUITextScre
 			dObjectiveScreenItemList.Add(pTextScreenItem);
 	}
 }
-
+// Returns the item on the map screen that holds the objective lines.
 _UI::TUIScreenItem* _UI::TUIObjectiveScript::GetObjectiveListScreenItem() const // FUNCTION: SHH 0x10d91b80
 {
 	return rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem("ObjectiveList"));
@@ -165,17 +165,17 @@ _UI::TUIScreenItem* _UI::TUIObjectiveScript::GetObjectiveListScreenItem() const 
 
 
 
-
+// Starts with the journal closed, no photo shown and page turning allowed at once.
 _UI::TUIJournalScript::TUIJournalScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d91c30
 	: TUISilentHillScript(pMasterScript), m_pCurrentPhoto(0), m_countdownUntilNextInput(0.0f), m_bActive(false)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIJournalScript::~TUIJournalScript() // FUNCTION: SHH 0x10d91cc0
 {
 }
 
-
+// Opens the journal section named by the message (clues, notes, combat, photos or drawings), or closes it.
 bool _UI::TUIJournalScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10d91d40
 {
 	if (scriptMessage == TIDStringLiteral("Clues"))
@@ -204,7 +204,7 @@ bool _UI::TUIJournalScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10d
 	}
 	return true;
 }
-
+// Closes the journal when the map is unloaded.
 void _UI::TUIJournalScript::OnMapUnload() // FUNCTION: SHH 0x10d92260
 {
 	if (IsActive())
@@ -212,7 +212,7 @@ void _UI::TUIJournalScript::OnMapUnload() // FUNCTION: SHH 0x10d92260
 }
 
 
-
+// Opens the first page of one journal section, with its page arrows and the text for an empty section.
 void _UI::TUIJournalScript::Activate(EJournalEntryType eJournalEntryType) // FUNCTION: SHH 0x10d92290
 {
 	m_bActive = true;
@@ -224,7 +224,7 @@ void _UI::TUIJournalScript::Activate(EJournalEntryType eJournalEntryType) // FUN
 	UpdateArrows();
 	UpdateEmptyText(eJournalEntryType);
 }
-
+// Marks the journal as closed, so it no longer takes input. The screen items are left as they are.
 void _UI::TUIJournalScript::Deactivate() // FUNCTION: SHH 0x10d922f0
 {
 	if (!IsActive())
@@ -232,7 +232,7 @@ void _UI::TUIJournalScript::Deactivate() // FUNCTION: SHH 0x10d922f0
 
 	m_bActive = false;
 }
-
+// Collects the unlocked entries of one section, last in the database first. Warns about entries without text.
 void _UI::TUIJournalScript::PopulateLocalJournalEntryList(EJournalEntryType eJournalEntryType) // FUNCTION: SHH 0x10d92320
 {
 	m_dLocalJournalEntryList.Clear();
@@ -254,7 +254,7 @@ void _UI::TUIJournalScript::PopulateLocalJournalEntryList(EJournalEntryType eJou
 		m_dLocalJournalEntryList.Add(dEntireJournalEntryList[i]);
 	}
 }
-
+// Lays out the entries of the current page from top to bottom until it is full. A photo ends the page.
 void _UI::TUIJournalScript::UpdateJournalEntryScreenItems() // FUNCTION: SHH 0x10d925b0
 {
 	TArray<TUIWordWrappedTextScreenItem *> dJournalTextList;
@@ -302,7 +302,7 @@ void _UI::TUIJournalScript::UpdateJournalEntryScreenItems() // FUNCTION: SHH 0x1
 
 	m_dPageList[m_currentPage].lastEntry = currentEntry - 1;
 }
-
+// Adds a page to the page list. It starts at the entry after the last one of the previous page.
 void _UI::TUIJournalScript::CreatePage() // FUNCTION: SHH 0x10d92910
 {
 	if (m_dPageList.Length() < 1)
@@ -311,7 +311,7 @@ void _UI::TUIJournalScript::CreatePage() // FUNCTION: SHH 0x10d92910
 		m_dPageList.Add(TJournalPage(m_dPageList[m_currentPage - 1].lastEntry + 1, 0));
 }
 
-
+// Goes to the next page and plays the page animation. Returns false if this page holds the last entry.
 bool _UI::TUIJournalScript::IncrementPage() // FUNCTION: SHH 0x10d929a0
 {
 	if (m_dPageList[m_currentPage].lastEntry >= m_dLocalJournalEntryList.Length() - 1)
@@ -326,7 +326,7 @@ bool _UI::TUIJournalScript::IncrementPage() // FUNCTION: SHH 0x10d929a0
 	return true;
 }
 
-
+// Goes to the previous page and plays the page animation. Returns false on the first page.
 bool _UI::TUIJournalScript::DecrementPage() // FUNCTION: SHH 0x10d92a20
 {
 	if (m_dPageList[m_currentPage].firstEntry <= 0)
@@ -340,7 +340,7 @@ bool _UI::TUIJournalScript::DecrementPage() // FUNCTION: SHH 0x10d92a20
 
 	return true;
 }
-
+// Shows the photo with this name and starts streaming it in. Returns false if the entry has no photo.
 bool _UI::TUIJournalScript::UpdatePhoto(const TIDString& photoName) // FUNCTION: SHH 0x10d92a90
 {
 	m_pCurrentPhoto = rtti_cast<TUIMeshScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetScreenItem(photoName));
@@ -359,7 +359,7 @@ bool _UI::TUIJournalScript::UpdatePhoto(const TIDString& photoName) // FUNCTION:
 
 	return true;
 }
-
+// Hides the current photo and stops its streaming. A photo without a stream group is left as it is.
 void _UI::TUIJournalScript::ClearPhoto() // FUNCTION: SHH 0x10d92b80
 {
 	if (!m_pCurrentPhoto)
@@ -375,7 +375,7 @@ void _UI::TUIJournalScript::ClearPhoto() // FUNCTION: SHH 0x10d92b80
 
 
 
-
+// Shows the left arrow when there is an earlier page, and the right arrow when there are more entries.
 void _UI::TUIJournalScript::UpdateArrows() // FUNCTION: SHH 0x10d92be0
 {
 	TUIScreenItem* pLeftArrow = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetScreenItem("Journal_LeftArrow"));
@@ -397,7 +397,7 @@ void _UI::TUIJournalScript::UpdateArrows() // FUNCTION: SHH 0x10d92be0
 			pRightArrow->SetVisible(true);
 	}
 }
-
+// Shows a "none yet" text for the chosen section if it has no entries, and hides that text otherwise.
 void _UI::TUIJournalScript::UpdateEmptyText(EJournalEntryType eJournalEntryType) // FUNCTION: SHH 0x10d92d90
 {
 	TUITextScreenItem* pScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetScreenItem("Journal_Empty_Text"));
@@ -432,7 +432,7 @@ void _UI::TUIJournalScript::UpdateEmptyText(EJournalEntryType eJournalEntryType)
 		break;
 	}
 }
-
+// Turns pages with left and right, or by clicking the arrows with the mouse, at most once per half second.
 void _UI::TUIJournalScript::Tick(float elapsed) // FUNCTION: SHH 0x10d93090
 {
 	if (!IsActive())
@@ -506,7 +506,7 @@ void _UI::TUIJournalScript::Tick(float elapsed) // FUNCTION: SHH 0x10d93090
 		}
 	}
 }
-
+// Collects the children of the journal text container, which are the text blocks that entries are put in.
 void _UI::TUIJournalScript::GetJournalTextList(TArray<_UI::TUIWordWrappedTextScreenItem *>& dJournalTextList) const // FUNCTION: SHH 0x10d93390
 {
 	TUIScreenItem* pContainer = GetJournalTextContainer();
@@ -522,17 +522,17 @@ void _UI::TUIJournalScript::GetJournalTextList(TArray<_UI::TUIWordWrappedTextScr
 		dJournalTextList.Add(rtti_cast<TUIWordWrappedTextScreenItem>(dChildren[i]));
 	}
 }
-
+// Returns the item on the journal screen that holds the text blocks.
 _UI::TUIScreenItem* _UI::TUIJournalScript::GetJournalTextContainer() const // FUNCTION: SHH 0x10d93450
 {
 	return rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetScreenItem("Journal_Text_Container"));
 }
-
+// Returns the controller that plays the animation for turning to the next page.
 _UI::TUIController* _UI::TUIJournalScript::GetJournalIncrementController() const // FUNCTION: SHH 0x10d93500
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetController("IncrementJournal"));
 }
-
+// Returns the controller that plays the animation for turning to the previous page.
 _UI::TUIController* _UI::TUIJournalScript::GetJournalDecrementController() const // FUNCTION: SHH 0x10d935b0
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("JournalScreen"))->GetController("DecrementJournal"));

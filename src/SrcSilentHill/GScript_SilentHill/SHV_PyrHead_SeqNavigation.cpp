@@ -9,7 +9,7 @@
 
 
 
-
+// Pyramid Head's normal idle loop. The idle state and the end of a turn or a smash lead here.
 short sq_idx_PH_Idle;
 SCRIPT_SEQUENCE(seq_PH_Idle, char_script_PyramidHead, "PH_Idle", sq_idx_PH_Idle) // FUNCTION: SHH 0x10a63460
 
@@ -30,7 +30,7 @@ SCRIPT_SEQUENCE_TICK(seq_PH_Idle, char_script_PyramidHead) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_Idle)
 
 
-
+// Idle loop with the sword held in both hands. The navigation state starts with it.
 short sq_idx_PH_2Hand_Idle;
 SCRIPT_SEQUENCE(seq_PH_2Hand_Idle, char_script_PyramidHead, "PH_2Hand_Idle", sq_idx_PH_2Hand_Idle) // FUNCTION: SHH 0x10a63610
 
@@ -51,7 +51,7 @@ SCRIPT_SEQUENCE_TICK(seq_PH_2Hand_Idle, char_script_PyramidHead) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_2Hand_Idle)
 
 
-
+// Run loop. The code moves him forward a little faster than the clip does.
 short sq_idx_PH_RunF;
 SCRIPT_SEQUENCE(seq_PH_RunF, char_script_PyramidHead, "PH_RunF", sq_idx_PH_RunF) // FUNCTION: SHH 0x10a637c0
 
@@ -73,8 +73,8 @@ SCRIPT_SEQUENCE_TICK(seq_PH_RunF, char_script_PyramidHead) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_RunF)
 
-
-
+// Jog loop: the run clip with half the extra forward movement. Played instead of the walk and the run while
+// bPyramidHeadJog is set.
 short sq_idx_PH_JogF;
 SCRIPT_SEQUENCE(seq_PH_JogF, char_script_PyramidHead, "PH_JogF", sq_idx_PH_JogF) // FUNCTION: SHH 0x10a639a0
 
@@ -96,7 +96,7 @@ SCRIPT_SEQUENCE_TICK(seq_PH_JogF, char_script_PyramidHead) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_JogF)
 
-
+// Run loop with the sword held in both hands.
 short sq_idx_PH_2Hand_RunF;
 SCRIPT_SEQUENCE(seq_PH_2Hand_RunF, char_script_PyramidHead, "PH_2Hand_RunF", sq_idx_PH_2Hand_RunF) // FUNCTION: SHH 0x10a63b80
 
@@ -118,7 +118,7 @@ SCRIPT_SEQUENCE_TICK(seq_PH_2Hand_RunF, char_script_PyramidHead) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_2Hand_RunF)
 
 
-
+// Walk loop, used while the stick is between the walking and the running threshold.
 short sq_idx_PH_WalkF;
 SCRIPT_SEQUENCE(seq_PH_WalkF, char_script_PyramidHead, "PH_WalkF", sq_idx_PH_WalkF) // FUNCTION: SHH 0x10a63d40
 
@@ -139,8 +139,8 @@ SCRIPT_SEQUENCE_TICK(seq_PH_WalkF, char_script_PyramidHead) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_WalkF)
 
-
-
+// Quarter turn to the right with the clip's own rotation, then the idle. If the target is still more than 15
+// degrees off from tick 200 on, the code finishes the turn.
 short sq_idx_PH_TurnR;
 SCRIPT_SEQUENCE(seq_PH_TurnR, char_script_PyramidHead, "PH_TurnR", sq_idx_PH_TurnR) // FUNCTION: SHH 0x10a63f00
 
@@ -178,7 +178,7 @@ SCRIPT_SEQUENCE_TICK(seq_PH_TurnR, char_script_PyramidHead) // FUNCTION: SHH 0x1
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_TurnR)
 
-
+// Quarter turn to the left. From tick 200 on, the code finishes it if the target is over 15 degrees off.
 short sq_idx_PH_TurnL;
 SCRIPT_SEQUENCE(seq_PH_TurnL, char_script_PyramidHead, "PH_TurnL", sq_idx_PH_TurnL) // FUNCTION: SHH 0x10a642f0
 
@@ -222,7 +222,7 @@ SCRIPT_SEQUENCE_TICK(seq_PH_TurnL, char_script_PyramidHead) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_TurnL)
 
 
-
+// Brings the sword from the front back to the idle position after the overhead smash.
 short sq_idx_PH_Smash_Trans_Idle;
 SCRIPT_SEQUENCE(seq_PH_Smash_Trans_Idle, char_script_PyramidHead, "PH_Smash_Trans_Idle", sq_idx_PH_Smash_Trans_Idle) // FUNCTION: SHH 0x10a646e0
 

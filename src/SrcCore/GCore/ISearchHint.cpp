@@ -35,14 +35,14 @@ const double DEGREES_TO_RADIANS = 0.01745329238474369;
 
 
 
-
-
+// Starts as a search point whose direction characters obey. By default the target must have been out of sight
+// for 5 seconds if the AI is in cover, or for 1 second if not, and be within 240 units of the hint.
 ISearchHint::ISearchHint() : m_fLostTargetFOV(0.0f), m_fLostTargetFOVDot(0.0f), m_fTargetLostTimeCovered(5.0f), m_fTargetLostTimeExposed(1.0f), m_fMinTravelDistance(48.0f), m_fMinDistanceFromTarget(0.0f), m_fMaxDistanceFromTarget(240.0f) // FUNCTION: SHH 0x106d2b50
 {
 	m_eHintType = HINTTYPE_Search;
 	m_bObeyFacing = true;
 }
-
+// Nothing to release beyond the members.
 ISearchHint::~ISearchHint() // FUNCTION: SHH 0x106d2c10
 {
 
@@ -55,7 +55,7 @@ ISearchHint::~ISearchHint() // FUNCTION: SHH 0x106d2c10
 
 
 
-
+// Precomputes the cosine of half the field of view, which IsTacticallyValid compares with.
 bool ISearchHint::Init() // FUNCTION: SHH 0x106d2c30
 {
 	if (!Parent::Init())
@@ -78,7 +78,7 @@ bool ISearchHint::Init() // FUNCTION: SHH 0x106d2c30
 
 
 
-
+// Adds nothing to what every hint does on arrival.
 void ISearchHint::HandleArrival(TAI* pAI) // FUNCTION: SHH 0x106d2cb0
 {
 	Parent::HandleArrival(pAI);
@@ -91,7 +91,7 @@ void ISearchHint::HandleArrival(TAI* pAI) // FUNCTION: SHH 0x106d2cb0
 
 
 
-
+// Adds nothing to what every hint does at the end of its use.
 void ISearchHint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106d2cd0
 {
 	Parent::HandleUseComplete(pAI);
@@ -101,10 +101,10 @@ void ISearchHint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106d2cd0
 
 
 
-
-
-
-
+// Returns true if this is a good place to search for a target that has been out of sight long enough. The hint
+// must lie in the target's direction, not too close to the AI, not too far from the target and, if a field of
+// view is set, face the place where the target was last seen. "Min. Distance From Target" is not used; the
+// travel distance takes its place.
 bool ISearchHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106d2cf0
 {
 
@@ -189,8 +189,8 @@ bool ISearchHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest,
 
 
 
-
-
+// Exposes the limits for using the hint: field of view, distances to the target and to the AI, and how long the
+// target must have been out of sight in cover and in the open.
 void ISearchHint::Prop_Serialize() // FUNCTION: SHH 0x106d3050
 {
 	Parent::Prop_Serialize();
@@ -214,7 +214,7 @@ void ISearchHint::Prop_Serialize() // FUNCTION: SHH 0x106d3050
 
 	GetClassScriptDef()->Prop_AddFlt("Min. Travel Distance", m_fMinTravelDistance, 0, 0.0f, FLT_MAX)->SetHelpText("If non-zero, the AI will not select this search hint if he's already within this radius of it.");
 }
-
+// Also shows the hint's direction if it has a field of view but characters need not obey its facing.
 void ISearchHint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106d3200
 {
 	Parent::SlayEd_QueryDrawInfo(dList);

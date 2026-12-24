@@ -12,8 +12,8 @@
 
 
 
-
-
+// A swarm bug lands on the character: plays the first five frames of a light hit reaction and interrupts any
+// use of an interactive mesh. Then he returns to normal behavior.
 short sq_idx_Human_SwarmAttach_React;
 SCRIPT_SEQUENCE(seq_Human_SwarmAttach_React, char_script_Human, "Human_SwarmAttach_React", sq_idx_Human_SwarmAttach_React) // FUNCTION: SHH 0x10b8a7f0
 
@@ -112,9 +112,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Human_SwarmAttach_React)
 
 
 
-
-
-
+// Pulling a swarm bug off the body, one sequence per attachment point (head, arms, legs), one per line. The bug
+// plays the matching GR_ clip. Pressing the prompted button in time costs the bug 200 stun points; it is let go
+// in any case.
 short sq_idx_GA_Swarm_Remove_Head;
 SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_Head, char_script_Human, "GA_Swarm_Remove_Head", sq_idx_GA_Swarm_Remove_Head) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_Head) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_Face2"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_Head) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.swarmAttachID = c.Swarm_GetNextOccupiedAttachment(-1); c.swarmID = c.Swarm_GetBugOnAttachment(c.swarmAttachID); c.Swarm_DetachBugOnAttachment(c.swarmAttachID); c.Swarm_ClaimOrUnClaimBone(true, c.swarmAttachID, c.swarmID); c.Target_Trans("GR_Swarm_Remove_Head", 0, 0, false, c.swarmID, 1.0f, false, 0); c.Grapple_GrabTarget(c.swarmID, false, false, false); c.iButtonPressCounter = 0;) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(0, 59, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(60, 60, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(61, 110, -1), if (c.iButtonPressCounter == 0 && c.gbCommand_WasOn(c.iButtonPressID, 6, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; c.Stun_ChangeTarget(-200.0f, -1); c.DisplayButtonPressPrompt(false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(111, 111, 0), if (c.iButtonPressCounter == 0) { c.DisplayButtonPressPrompt(false, -1); } c.Grapple_Release(); c.Swarm_ClaimOrUnClaimBone(false, c.swarmAttachID, c.swarmID);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_Head, char_script_Human, TFrameRangeCondition condition(112, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_Head, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_Head) short sq_idx_GA_Swarm_Remove_RightArm; // FUNCTION: SHH 0x10b8a9f0 // FUNCTION: SHH 0x10b8aa40 // FUNCTION: SHH 0x10b8aae0 // FUNCTION: SHH 0x10b8ad00 // FUNCTION: SHH 0x10b8ad20 // FUNCTION: SHH 0x10b8ade0 // FUNCTION: SHH 0x10b8ae10 // FUNCTION: SHH 0x10b8ae40 // FUNCTION: SHH 0x10b8ae60 // FUNCTION: SHH 0x10b8ae90 // FUNCTION: SHH 0x10b8af00 // FUNCTION: SHH 0x10b8af60 // FUNCTION: SHH 0x10b8af80
 SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_RightArm, char_script_Human, "GA_Swarm_Remove_RightArm", sq_idx_GA_Swarm_Remove_RightArm) SCRIPT_SEQUENCE_INIT(seq_GA_Swarm_Remove_RightArm) m_ScriptBinds.Add(TString("charSwarm")); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_animName = "GA_Grapple_BugRemove_RightArm_MoCp"; SCRIPT_SEQUENCE_EVENTS(seq_GA_Swarm_Remove_RightArm) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.swarmAttachID = c.Swarm_GetNextOccupiedAttachment(-1); c.swarmID = c.Swarm_GetBugOnAttachment(c.swarmAttachID); c.Swarm_DetachBugOnAttachment(c.swarmAttachID); c.Swarm_ClaimOrUnClaimBone(true, c.swarmAttachID, c.swarmID); c.Target_Trans("GR_Swarm_Remove_RightArm", 0, 0, false, c.swarmID, 1.0f, false, 0); c.Grapple_GrabTarget(c.swarmID, false, false, false); c.iButtonPressCounter = 0;) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.DisplayButtonPressPrompt(false, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(0, 49, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(50, 50, 0), c.DisplayButtonPressPrompt(true, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(51, 80, -1), if (c.iButtonPressCounter == 0 && c.gbCommand_WasOn(c.iButtonPressID, 6, 0, 2)) { c.iButtonPressCounter = c.iButtonPressCounter + 1; c.Stun_ChangeTarget(-200.0f, -1); c.DisplayButtonPressPrompt(false, -1); }) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(81, 81, 0), if (c.iButtonPressCounter == 0) { c.DisplayButtonPressPrompt(false, -1); } c.Grapple_Release(); c.Swarm_ClaimOrUnClaimBone(false, c.swarmAttachID, c.swarmID);) SCRIPT_SEQUENCE_EVENT(seq_GA_Swarm_Remove_RightArm, char_script_Human, TFrameRangeCondition condition(82, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_Swarm_Remove_RightArm, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_GA_Swarm_Remove_RightArm) short sq_idx_GA_Swarm_Remove_LeftArm; // FUNCTION: SHH 0x10b8afb0 // FUNCTION: SHH 0x10b8b000 // FUNCTION: SHH 0x10b8b0a0 // FUNCTION: SHH 0x10b8b2c0 // FUNCTION: SHH 0x10b8b2e0 // FUNCTION: SHH 0x10b8b3a0 // FUNCTION: SHH 0x10b8b3d0 // FUNCTION: SHH 0x10b8b400 // FUNCTION: SHH 0x10b8b420 // FUNCTION: SHH 0x10b8b450 // FUNCTION: SHH 0x10b8b4c0 // FUNCTION: SHH 0x10b8b520 // FUNCTION: SHH 0x10b8b540
@@ -136,8 +136,8 @@ SCRIPT_SEQUENCE(seq_GA_Swarm_Remove_LeftLeg2, char_script_Human, "GA_Swarm_Remov
 
 
 
-
-
+// A Feral pounces on the character and goes for his arm. This is the victim's half of the grapple; the Feral's
+// sequences (ending in _GA) lead it on. The victim's growing collision bounds are on meanwhile.
 short sq_idx_Feral_ArmMaul_Takedown_Knife_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human, "Feral_ArmMaul_Takedown_Knife_GR", sq_idx_Feral_ArmMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b8d230
 
@@ -167,8 +167,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Takedown_Knife_GR, char_script_Human) // 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Takedown_Knife_GR)
 
-
-
+// The Feral shakes the victim's arm. Used for every weapon, not only the knife. Costs 0.6 health per update,
+// tears the arm open twice and counts the button presses; three of them let the victim strike back.
 short sq_idx_Feral_ArmMaul_Shake_Knife_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human, "Feral_ArmMaul_Shake_Knife_GR", sq_idx_Feral_ArmMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b8d520
 
@@ -204,8 +204,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake_Knife_GR, char_script_Human) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shake_Knife_GR)
 
-
-
+// The victim strikes the Feral for the first time, with any weapon that has no version of its own below. Counts
+// the button presses: 8 knock the Feral off, 3 lead to a second strike, fewer go back to the arm shake.
 short sq_idx_Feral_ArmMaul_Knife_Hit_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human, "Feral_ArmMaul_Knife_Hit_GR", sq_idx_Feral_ArmMaul_Knife_Hit_GR) // FUNCTION: SHH 0x10b8db50
 
@@ -235,8 +235,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit_GR, char_script_Human) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Knife_Hit_GR)
 
-
-
+// Second knife strike at the Feral on the arm. Here 6 button presses knock it off, 3 lead to the third strike,
+// and fewer go back to the arm shake.
 short sq_idx_Feral_ArmMaul_Knife_Hit2_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human, "Feral_ArmMaul_Knife_Hit2_GR", sq_idx_Feral_ArmMaul_Knife_Hit2_GR) // FUNCTION: SHH 0x10b8de10
 
@@ -266,8 +266,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit2_GR, char_script_Human) // FUNC
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Knife_Hit2_GR)
 
-
-
+// Third knife strike at the Feral on the arm, which always ends in knocking it off. Lets go of the grapple at
+// the end and costs no more health.
 short sq_idx_Feral_ArmMaul_Knife_Hit3_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human, "Feral_ArmMaul_Knife_Hit3_GR", sq_idx_Feral_ArmMaul_Knife_Hit3_GR) // FUNCTION: SHH 0x10b8e0d0
 
@@ -295,8 +295,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knife_Hit3_GR, char_script_Human) // FUNC
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Knife_Hit3_GR)
 
-
-
+// The victim strikes the Feral on the arm for the first time with a pipe, an axe or the sword. Health loss and
+// button presses count as in the knife version.
 short sq_idx_Feral_ArmMaul_Pipe_Hit_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human, "Feral_ArmMaul_Pipe_Hit_GR", sq_idx_Feral_ArmMaul_Pipe_Hit_GR) // FUNCTION: SHH 0x10b8e350
 
@@ -326,8 +326,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Pipe_Hit_GR, char_script_Human) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Pipe_Hit_GR)
 
-
-
+// Second strike with the pipe, axe or sword at the Feral on the arm. Costs a little health and counts the
+// button presses, like the second knife strike.
 short sq_idx_Feral_ArmMaul_Pipe_Hit2_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human, "Feral_ArmMaul_Pipe_Hit2_GR", sq_idx_Feral_ArmMaul_Pipe_Hit2_GR) // FUNCTION: SHH 0x10b8e610
 
@@ -357,8 +357,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Pipe_Hit2_GR, char_script_Human) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Pipe_Hit2_GR)
 
-
-
+// Third strike with the pipe, axe or sword, which always ends in knocking the Feral off. Lets go of the grapple
+// at the end.
 short sq_idx_Feral_ArmMaul_Pipe_Hit3_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Pipe_Hit3_GR, char_script_Human, "Feral_ArmMaul_Pipe_Hit3_GR", sq_idx_Feral_ArmMaul_Pipe_Hit3_GR) // FUNCTION: SHH 0x10b8e8d0
 
@@ -388,8 +388,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Pipe_Hit3_GR)
 
 
 
-
-
+// The victim strikes the Feral on the arm for the first time with a shotgun or rifle. Health loss and button
+// presses count as in the knife version.
 short sq_idx_Feral_ArmMaul_Shotgun_Hit_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human, "Feral_ArmMaul_Shotgun_Hit_GR", sq_idx_Feral_ArmMaul_Shotgun_Hit_GR) // FUNCTION: SHH 0x10b8eb50
 
@@ -419,8 +419,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit_GR, char_script_Human) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shotgun_Hit_GR)
 
-
-
+// Second strike with the shotgun or rifle at the Feral on the arm. Costs a little health and counts the button
+// presses, like the second knife strike.
 short sq_idx_Feral_ArmMaul_Shotgun_Hit2_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human, "Feral_ArmMaul_Shotgun_Hit2_GR", sq_idx_Feral_ArmMaul_Shotgun_Hit2_GR) // FUNCTION: SHH 0x10b8ee10
 
@@ -450,8 +450,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit2_GR, char_script_Human) // FU
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shotgun_Hit2_GR)
 
-
-
+// Third strike with the shotgun or rifle, which always ends in knocking the Feral off. Lets go of the grapple
+// at the end.
 short sq_idx_Feral_ArmMaul_Shotgun_Hit3_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human, "Feral_ArmMaul_Shotgun_Hit3_GR", sq_idx_Feral_ArmMaul_Shotgun_Hit3_GR) // FUNCTION: SHH 0x10b8f0d0
 
@@ -479,8 +479,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shotgun_Hit3_GR, char_script_Human) // FU
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shotgun_Hit3_GR)
 
 
-
-
+// The victim knocks the Feral off the arm, with the same clip for every weapon. He takes the lead in the
+// grapple, lets go at frame 73 and then gets up from his back.
 short sq_idx_Feral_ArmMaul_Knockoff_Knife_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Knockoff_Knife_GR, char_script_Human, "Feral_ArmMaul_Knockoff_Knife_GR", sq_idx_Feral_ArmMaul_Knockoff_Knife_GR) // FUNCTION: SHH 0x10b8f350
 
@@ -511,8 +511,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knockoff_Knife_GR, char_script_Human) // 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Knockoff_Knife_GR)
 
-
-
+// The Feral kills the victim it holds by the arm: it tears the throat at frame 60. The inventory wheel is
+// disabled from then on until the sequence ends. Leads to the death idle.
 short sq_idx_Feral_ArmMaul_Finisher_Knife_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human, "Feral_ArmMaul_Finisher_Knife_GR", sq_idx_Feral_ArmMaul_Finisher_Knife_GR) // FUNCTION: SHH 0x10b8f6c0
 
@@ -539,8 +539,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Finisher_Knife_GR, char_script_Human) // 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Finisher_Knife_GR)
 
-
-
+// The victim lies dead after the arm finisher. Kills the character on entry, without the normal death
+// animation.
 short sq_idx_Feral_ArmMaul_Death_Idle_GR;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Death_Idle_GR, char_script_Human, "Feral_ArmMaul_Death_Idle_GR", sq_idx_Feral_ArmMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b8fb10
 
@@ -566,8 +566,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Death_Idle_GR)
 
 
 
-
-
+// A Feral pounces on the character from the front, knife version. The victim stops sliding and his growing
+// collision bounds are on; the Feral's own sequence leads on.
 short sq_idx_Feral_FaceMaul_Takedown_Knife_GR;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human, "Feral_FaceMaul_Takedown_Knife_GR", sq_idx_Feral_FaceMaul_Takedown_Knife_GR) // FUNCTION: SHH 0x10b8fd30
 
@@ -594,8 +594,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_Knife_GR, char_script_Human) //
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Takedown_Knife_GR)
 
-
-
+// The Feral bites at the face of a victim on the ground, with blood from the neck. Costs 0.3 health per update
+// and counts the button presses; five knock the Feral off. Also used when no other weapon set fits.
 short sq_idx_Feral_FaceMaul_Shake_Knife_GR;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human, "Feral_FaceMaul_Shake_Knife_GR", sq_idx_Feral_FaceMaul_Shake_Knife_GR) // FUNCTION: SHH 0x10b8ffd0
 
@@ -627,8 +627,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Knife_GR, char_script_Human) // FU
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Shake_Knife_GR)
 
-
-
+// The victim knocks the Feral off his face, lets go of it and gets up from his back. For a knife, a pistol,
+// bare hands and any weapon without a version of its own.
 short sq_idx_Feral_FaceMaul_Knockoff_Knife_GR;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Knockoff_Knife_GR, char_script_Human, "Feral_FaceMaul_Knockoff_Knife_GR", sq_idx_Feral_FaceMaul_Knockoff_Knife_GR) // FUNCTION: SHH 0x10b904e0
 
@@ -658,8 +658,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Knockoff_Knife_GR, char_script_Human) //
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Knockoff_Knife_GR)
 
-
-
+// A Feral pounces on the character from the front, pipe version. Apart from the clip it is the same as the
+// knife version.
 short sq_idx_Feral_FaceMaul_Takedown_Pipe_GR;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human, "Feral_FaceMaul_Takedown_Pipe_GR", sq_idx_Feral_FaceMaul_Takedown_Pipe_GR) // FUNCTION: SHH 0x10b907b0
 
@@ -683,8 +683,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_Pipe_GR, char_script_Human) // 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Takedown_Pipe_GR)
 
-
-
+// The Feral bites at the face of a victim who holds a pipe, an axe or the sword. Health loss, blood and button
+// presses are the same as in the knife version, but the press counter is not reset on entry.
 short sq_idx_Feral_FaceMaul_Shake_Pipe_GR;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human, "Feral_FaceMaul_Shake_Pipe_GR", sq_idx_Feral_FaceMaul_Shake_Pipe_GR) // FUNCTION: SHH 0x10b90a50
 
@@ -715,8 +715,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Pipe_GR, char_script_Human) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Shake_Pipe_GR)
 
-
-
+// The victim knocks the Feral off his face with the pipe, axe or sword, lets go of it and gets up from his
+// back.
 short sq_idx_Feral_FaceMaul_Knockoff_Pipe_GR;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Knockoff_Pipe_GR, char_script_Human, "Feral_FaceMaul_Knockoff_Pipe_GR", sq_idx_Feral_FaceMaul_Knockoff_Pipe_GR) // FUNCTION: SHH 0x10b90f50
 
@@ -746,8 +746,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Knockoff_Pipe_GR, char_script_Human) // 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Knockoff_Pipe_GR)
 
-
-
+// A Feral pounces on the character from the front, shotgun version. Apart from the clip it is the same as the
+// knife version.
 short sq_idx_Feral_FaceMaul_Takedown_Shotgun_GR;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human, "Feral_FaceMaul_Takedown_Shotgun_GR", sq_idx_Feral_FaceMaul_Takedown_Shotgun_GR) // FUNCTION: SHH 0x10b91220
 
@@ -771,8 +771,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_Shotgun_GR, char_script_Human) 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Takedown_Shotgun_GR)
 
-
-
+// The Feral bites at the face of a victim who holds a shotgun or rifle. Health loss, blood and button presses
+// are the same as in the pipe version.
 short sq_idx_Feral_FaceMaul_Shake_Shotgun_GR;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human, "Feral_FaceMaul_Shake_Shotgun_GR", sq_idx_Feral_FaceMaul_Shake_Shotgun_GR) // FUNCTION: SHH 0x10b914c0
 
@@ -804,7 +804,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_Shotgun_GR, char_script_Human) // 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Shake_Shotgun_GR)
 
 
-
+// The victim knocks the Feral off his face with the shotgun or rifle, lets go of it and gets up from his back.
 short sq_idx_Feral_FaceMaul_Knockoff_Shotgun_GR;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Knockoff_Shotgun_GR, char_script_Human, "Feral_FaceMaul_Knockoff_Shotgun_GR", sq_idx_Feral_FaceMaul_Knockoff_Shotgun_GR) // FUNCTION: SHH 0x10b919c0
 
@@ -834,8 +834,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Knockoff_Shotgun_GR, char_script_Human) 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Knockoff_Shotgun_GR)
 
-
-
+// The Feral kills a victim from the front who holds a knife, a pistol, nothing or a weapon without a version of
+// its own: it tears the throat at frame 48, where the grapple ends. Leads to the death idle.
 short sq_idx_Feral_FaceMaul_Finisher_GR_Knife;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human, "Feral_FaceMaul_Finisher_GR_Knife", sq_idx_Feral_FaceMaul_Finisher_GR_Knife) // FUNCTION: SHH 0x10b91c90
 
@@ -864,7 +864,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Finisher_GR_Knife, char_script_Human) //
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Finisher_GR_Knife)
 
 
-
+// The Feral kills a victim who holds a pipe, an axe or the sword. Only the clip differs from the knife version.
 short sq_idx_Feral_FaceMaul_Finisher_GR_Pipe;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human, "Feral_FaceMaul_Finisher_GR_Pipe", sq_idx_Feral_FaceMaul_Finisher_GR_Pipe) // FUNCTION: SHH 0x10b920a0
 
@@ -894,7 +894,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Finisher_GR_Pipe, char_script_Human) // 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Finisher_GR_Pipe)
 
 
-
+// The Feral kills a victim who holds a shotgun or rifle. Only the clip differs from the knife version.
 short sq_idx_Feral_FaceMaul_Finisher_GR_Shotgun;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human, "Feral_FaceMaul_Finisher_GR_Shotgun", sq_idx_Feral_FaceMaul_Finisher_GR_Shotgun) // FUNCTION: SHH 0x10b924b0
 
@@ -923,8 +923,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Finisher_GR_Shotgun, char_script_Human) 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Finisher_GR_Shotgun)
 
-
-
+// The victim lies dead after the frontal finisher. Kills the character on entry, without the normal death
+// animation.
 short sq_idx_Feral_FaceMaul_Death_Idle_GR;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Death_Idle_GR, char_script_Human, "Feral_FaceMaul_Death_Idle_GR", sq_idx_Feral_FaceMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b928c0
 
@@ -950,8 +950,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Death_Idle_GR)
 
 
 
-
-
+// A Feral pounces on the character from behind. The victim's growing collision bounds are on meanwhile; the
+// Feral's own sequence leads on.
 short sq_idx_Feral_Back_Takedown_GR;
 SCRIPT_SEQUENCE(seq_Feral_Back_Takedown_GR, char_script_Human, "Feral_Back_Takedown_GR", sq_idx_Feral_Back_Takedown_GR) // FUNCTION: SHH 0x10b92ae0
 
@@ -971,8 +971,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Takedown_GR, char_script_Human) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Takedown_GR)
 
-
-
+// The Feral bites the back of the victim, who loses 1 health per update and cannot shake it off by pressing
+// buttons. The Feral then gets off, or kills him if he is Alex and down to 1 health.
 short sq_idx_Feral_Back_Shake_GR;
 SCRIPT_SEQUENCE(seq_Feral_Back_Shake_GR, char_script_Human, "Feral_Back_Shake_GR", sq_idx_Feral_Back_Shake_GR) // FUNCTION: SHH 0x10b92d70
 
@@ -1001,7 +1001,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Shake_GR, char_script_Human) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Shake_GR)
 
 
-
+// The Feral gets off the victim's back; afterwards he returns to normal behavior.
 short sq_idx_Feral_Back_Dismount_GR;
 SCRIPT_SEQUENCE(seq_Feral_Back_Dismount_GR, char_script_Human, "Feral_Back_Dismount_GR", sq_idx_Feral_Back_Dismount_GR) // FUNCTION: SHH 0x10b930e0
 
@@ -1025,8 +1025,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Dismount_GR, char_script_Human) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Dismount_GR)
 
-
-
+// The Feral kills the victim from behind. The grapple ends at frame 100, and a "PGH" dialog line plays before
+// the death idle.
 short sq_idx_Feral_Back_Finisher_GR;
 SCRIPT_SEQUENCE(seq_Feral_Back_Finisher_GR, char_script_Human, "Feral_Back_Finisher_GR", sq_idx_Feral_Back_Finisher_GR) // FUNCTION: SHH 0x10b93330
 
@@ -1052,8 +1052,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Finisher_GR, char_script_Human) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Finisher_GR)
 
-
-
+// The victim lies dead after the finisher from behind. Kills the character on entry, without the normal death
+// animation.
 short sq_idx_Feral_BackMaul_Death_Idle_GR;
 SCRIPT_SEQUENCE(seq_Feral_BackMaul_Death_Idle_GR, char_script_Human, "Feral_BackMaul_Death_Idle_GR", sq_idx_Feral_BackMaul_Death_Idle_GR) // FUNCTION: SHH 0x10b93680
 
@@ -1082,8 +1082,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_BackMaul_Death_Idle_GR)
 
 
 
-
-
+// The AxeHead grabs the character and lifts him up by the throat; his held item fades out of view. Leads to the
+// choke loop.
 short sq_idx_AxeHead_Suspend_Grab_GR;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Grab_GR, char_script_Human, "AxeHead_Suspend_Grab_GR", sq_idx_AxeHead_Suspend_Grab_GR) // FUNCTION: SHH 0x10b938a0
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Grab_GR) // FUNCTION: SHH 0x10b938f0
@@ -1101,8 +1101,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Grab_GR) // FUNCTION: SHH 0x10b93980
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Grab_GR, char_script_Human) // FUNCTION: SHH 0x10b93ae0
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Grab_GR)
 
-
-
+// The AxeHead chokes the character while a button prompt is shown. More than 6 presses before the clip ends
+// free him; otherwise the finisher follows.
 short sq_idx_AxeHead_Suspend_Loop_GR;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Loop_GR, char_script_Human, "AxeHead_Suspend_Loop_GR", sq_idx_AxeHead_Suspend_Loop_GR) // FUNCTION: SHH 0x10b93b10
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Loop_GR) // FUNCTION: SHH 0x10b93b60
@@ -1141,8 +1141,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Loop_GR, char_script_Human) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Loop_GR)
 
-
-
+// The AxeHead lets the character go. His held item fades back into view, the grapple ends and he returns to
+// normal behavior.
 short sq_idx_AxeHead_Suspend_Release_GR;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Release_GR, char_script_Human, "AxeHead_Suspend_Release_GR", sq_idx_AxeHead_Suspend_Release_GR) // FUNCTION: SHH 0x10b93e80
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Release_GR) // FUNCTION: SHH 0x10b93ed0
@@ -1165,8 +1165,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Release_GR) // FUNCTION: SHH 0x10b93f
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Release_GR, char_script_Human) // FUNCTION: SHH 0x10b94210
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Release_GR)
 
-
-
+// The AxeHead kills the character: his body is split at frame 101, his health is set to 1 and the inventory
+// wheel is disabled. The actual death follows in FinisherB.
 short sq_idx_AxeHead_Suspend_FinisherA_GR;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human, "AxeHead_Suspend_FinisherA_GR", sq_idx_AxeHead_Suspend_FinisherA_GR) // FUNCTION: SHH 0x10b94240
 
@@ -1200,8 +1200,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_FinisherA_GR) // FUNCTION: SHH 0x10b9
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_FinisherA_GR, char_script_Human) // FUNCTION: SHH 0x10b94ae0
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_FinisherA_GR)
 
-
-
+// The victim lies dead after the AxeHead's choke finisher. Kills the character on entry without a death
+// animation, with the death screen one tick later if it is the player, and ends the grapple.
 short sq_idx_AxeHead_Suspend_FinisherB_GR;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_FinisherB_GR, char_script_Human, "AxeHead_Suspend_FinisherB_GR", sq_idx_AxeHead_Suspend_FinisherB_GR) // FUNCTION: SHH 0x10b94b10
 
@@ -1226,8 +1226,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_FinisherB_GR)
 
 
 
-
-
+// The Needler grabs the character. It leads to the struggle, which the Needler starts from its own sequence.
+// Elle, or anyone whose attacker does not really play the grab, returns to normal behavior at once.
 short sq_idx_GR_NDL_Grab_Connect;
 SCRIPT_SEQUENCE(seq_GR_NDL_Grab_Connect, char_script_Human, "GR_NDL_Grab_Connect", sq_idx_GR_NDL_Grab_Connect) // FUNCTION: SHH 0x10b94d60
 
@@ -1257,8 +1257,8 @@ SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Grab_Connect, char_script_Human) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Grab_Connect)
 
-
-
+// Struggle with the Needler. Button presses speed the clip up, the Needler slows it down. If it ends within 200
+// ticks the character breaks free, otherwise the Needler wins. AI characters always count as pressing.
 short sq_idx_GR_NDL_Grab_Struggle;
 SCRIPT_SEQUENCE(seq_GR_NDL_Grab_Struggle, char_script_Human, "GR_NDL_Grab_Struggle", sq_idx_GR_NDL_Grab_Struggle) // FUNCTION: SHH 0x10b95000
 
@@ -1332,8 +1332,8 @@ SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Grab_Struggle, char_script_Human) // FUNCTION: S
 		c.Anim_SetSpeed(1.0f, 0);
 	}SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Grab_Struggle)
 
-
-
+// The character breaks free: "Fail" is meant from the Needler's side. He lets go at frame 60, can defend
+// himself from frame 61 to 75, and can move away from frame 76 on.
 short sq_idx_GR_NDL_Grab_Fail;
 SCRIPT_SEQUENCE(seq_GR_NDL_Grab_Fail, char_script_Human, "GR_NDL_Grab_Fail", sq_idx_GR_NDL_Grab_Fail) // FUNCTION: SHH 0x10b955e0
 
@@ -1366,9 +1366,9 @@ SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Grab_Fail, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Grab_Fail)
 
-
-
-
+// The Needler wins the struggle and stabs the character, for 40 points of damage at frame 44. He then lies on
+// his back. A player who presses a button just before frame 105, but not already at frame 95, gets up with a
+// handspring.
 short sq_idx_GR_NDL_Grab_Win;
 SCRIPT_SEQUENCE(seq_GR_NDL_Grab_Win, char_script_Human, "GR_NDL_Grab_Win", sq_idx_GR_NDL_Grab_Win) // FUNCTION: SHH 0x10b95a00
 
@@ -1420,8 +1420,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Grab_Win)
 
 
 
-
-
+// Death of an Order soldier, or of Curtis in level 14, by Alex's knife finisher. Other attacks cannot harm him
+// meanwhile, his saw stops, and he dies at the end without the normal death animation or cry.
 short sq_idx_Alex_Finisher_Order_Knife_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Order_Knife_GR, char_script_Human, "Alex_Finisher_Order_Knife_GR", sq_idx_Alex_Finisher_Order_Knife_GR) // FUNCTION: SHH 0x10b96470
 
@@ -1463,8 +1463,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Knife_GR, char_script_Human) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Order_Knife_GR)
 
-
-
+// Death of an Order soldier, or of Curtis in level 14, by Alex's pipe finisher, with wounds to the knee and
+// then the head. Otherwise the same as the knife version.
 short sq_idx_Alex_Finisher_Order_Pipe_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human, "Alex_Finisher_Order_Pipe_GR", sq_idx_Alex_Finisher_Order_Pipe_GR) // FUNCTION: SHH 0x10b96b80
 
@@ -1510,8 +1510,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Pipe_GR, char_script_Human) // FUNC
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Order_Pipe_GR)
 
-
-
+// Death of an Order soldier, or of Curtis in level 14, by Alex's axe finisher, with a wound to the head.
+// Otherwise the same as the knife version.
 short sq_idx_Alex_Finisher_Order_Axe_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Order_Axe_GR, char_script_Human, "Alex_Finisher_Order_Axe_GR", sq_idx_Alex_Finisher_Order_Axe_GR) // FUNCTION: SHH 0x10b97290
 
@@ -1554,8 +1554,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Axe_GR, char_script_Human) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Order_Axe_GR)
 
 
-
-
+// The character is cut up with the circular saw. He loses 2 health per update down to about 3, other attacks
+// cannot harm him, and 999 points of damage kill him when the clip ends or is left early.
 short sq_idx_Saw_HeavyEnder_GR;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_GR, char_script_Human, "Saw_HeavyEnder_GR", sq_idx_Saw_HeavyEnder_GR) // FUNCTION: SHH 0x10b977f0
 
@@ -1608,8 +1608,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_GR)
 
 
 
-
-
+// A Nurse grabs the character and stabs his right shoulder. Costs 15 health at once; the second stab at tick 45
+// only shows a wound. He then returns to normal behavior.
 short sq_idx_Nurse_Grapple_GR;
 SCRIPT_SEQUENCE(seq_Nurse_Grapple_GR, char_script_Human, "Nurse_Grapple_GR", sq_idx_Nurse_Grapple_GR) // FUNCTION: SHH 0x10b97d70
 

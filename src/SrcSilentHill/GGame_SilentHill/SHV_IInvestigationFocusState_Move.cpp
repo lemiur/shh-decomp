@@ -14,7 +14,7 @@
 
 
 
-
+// Starts with the standard "move" prompt, no target and a movement time of 0.78 seconds.
 IInvestigationFocusState_Move::IInvestigationFocusState_Move() // FUNCTION: SHH 0x10e6abb0
 	: m_pTargetFP(0), m_fMovementTime(0.78f), m_movementSound(""), m_eState(MOVE_WAITING_FOR_ACTION),
 	  m_targetmat(true), m_fTweenTime(0.0f)
@@ -24,7 +24,7 @@ IInvestigationFocusState_Move::IInvestigationFocusState_Move() // FUNCTION: SHH 
 	m_dSuccessDeactivateFPList.Clear();
 	m_tidInvitation = TIDStringLiteral("IDS_INVESTIGATION_INVITE_MOVE");
 }
-
+// Loads the movement sound when the game itself runs, and warns if that fails.
 void IInvestigationFocusState_Move::Init() // FUNCTION: SHH 0x10e6ad30
 {
 	if (TGO::RunningEngine() && !m_movementSound.IsEmpty())
@@ -33,7 +33,7 @@ void IInvestigationFocusState_Move::Init() // FUNCTION: SHH 0x10e6ad30
 			Warning(WARNING_Programming, TString("movement Sound Failed Init"));
 	}
 }
-
+// Exposes the prompt, the item, the target focus point, movement time, sound and triggers to the editor.
 void IInvestigationFocusState_Move::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e6ae70
 {
 	TProperty* pProp = 0;
@@ -67,7 +67,7 @@ void IInvestigationFocusState_Move::Prop_Serialize(TScriptDef* pDef) // FUNCTION
 
 
 }
-
+// Also saves or loads the step that the movement has reached.
 bool IInvestigationFocusState_Move::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e6b030
 {
 	IInvestigationFocusState::SerializePersistentData(aArchive);
@@ -84,7 +84,7 @@ bool IInvestigationFocusState_Move::SerializePersistentData(TArchive& aArchive) 
 	}
 	return aArchive.errorMessage == 0;
 }
-
+// Also draws a red link to the focus point that the item will move to.
 void IInvestigationFocusState_Move::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e6b0b0
 {
 	IInvestigationFocusState::SlayEd_QueryDrawInfo(dList);
@@ -92,12 +92,12 @@ void IInvestigationFocusState_Move::SlayEd_QueryDrawInfo(TArray<TInstRenderData*
 	dList.Add(new TInstRenderDataLink(m_pFP, m_pTargetFP.GetPtr(), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 }
 
-
+// Starts the delay that comes before the movement.
 void IInvestigationFocusState_Move::StartState() // FUNCTION: SHH 0x10e6b250
 {
 	NextState(INPUT_NONE);
 }
-
+// Moves on to the next step and restarts the delay. The last step, "done", is final.
 void IInvestigationFocusState_Move::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e6b270
 {
 	TMoveStateEnum eNextState = m_eState;
@@ -122,7 +122,7 @@ void IInvestigationFocusState_Move::NextState(TInvestigationInputEnum input) // 
 	m_eState = eNextState;
 	m_fDelayTimer = m_fActionDelay;
 }
-
+// Finishes a running movement at once and cancels one that has not begun. Always returns false.
 bool IInvestigationFocusState_Move::ProcessInterrupt() // FUNCTION: SHH 0x10e6b300
 {
 	switch (m_eState)
@@ -142,7 +142,7 @@ bool IInvestigationFocusState_Move::ProcessInterrupt() // FUNCTION: SHH 0x10e6b3
 	}
 	return false;
 }
-
+// Waits for the delay, starts the movement and advances it until the item has arrived.
 void IInvestigationFocusState_Move::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e6b380
 {
 	bool bContinue = true;
@@ -187,12 +187,12 @@ void IInvestigationFocusState_Move::ProcessState(TInvestigationInputEnum input, 
 
 
 
-
+// Returns true once the item has arrived or the movement was cancelled.
 bool IInvestigationFocusState_Move::IsDone() // FUNCTION: SHH 0x10e6b4a0
 {
 	return m_eState == MOVE_DONE_MOVING_ITEM;
 }
-
+// Moves the item on towards its target. On arrival, attaches it there, sends the triggers and returns false.
 bool IInvestigationFocusState_Move::TweenToTarget(float elapsed) // FUNCTION: SHH 0x10e6b4c0
 {
 	if (!m_pObject)
@@ -230,7 +230,7 @@ bool IInvestigationFocusState_Move::TweenToTarget(float elapsed) // FUNCTION: SH
 
 	return bResult;
 }
-
+// Starts the movement to the target focus point: freezes the item's physics and plays the sound.
 void IInvestigationFocusState_Move::StartMoveToTarget() // FUNCTION: SHH 0x10e6b8d0
 {
 	if (!m_pTargetFP || !m_pObject)
@@ -253,7 +253,7 @@ void IInvestigationFocusState_Move::StartMoveToTarget() // FUNCTION: SHH 0x10e6b
 		m_SndMovement.Play();
 	}
 }
-
+// Takes every input except the action button, although none of it has an effect here.
 bool IInvestigationFocusState_Move::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e6ba30
 {
 	if (input == INPUT_ACTION)
@@ -261,7 +261,7 @@ bool IInvestigationFocusState_Move::IsThisInputConsumed(TInvestigationInputEnum 
 	return true;
 }
 
-
+// Always returns false: none of the inputs this state takes for itself can start the movement.
 bool IInvestigationFocusState_Move::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e6ba50
 {
 	return false;

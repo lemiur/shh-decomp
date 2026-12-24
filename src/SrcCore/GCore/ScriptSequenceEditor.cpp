@@ -28,7 +28,7 @@ TInGameSequenceEditor* TInGameSequenceEditor::ms_pInstance;
 #include "VariableOperationNames.h"
 #include "CameraPriorityNames.h"
 #include "CameraDebugModes.h"
-
+// Creates all editor windows and fills the sequence window with its playback and event options.
 TInGameSequenceEditor::TInGameSequenceEditor() // FUNCTION: SHH 0x10853fc0
 	: m_pSelectedCharacter(NULL)
 	, m_eState(PREINIT_STATE)
@@ -189,7 +189,7 @@ TInGameSequenceEditor::TInGameSequenceEditor() // FUNCTION: SHH 0x10853fc0
 
 
 }
-
+// Removes the seven child windows from the console and frees them.
 TInGameSequenceEditor::~TInGameSequenceEditor() // FUNCTION: SHH 0x10856a10 // Verify the console-owned window removals and member unwind sequence.
 {
 	IStandard->base.pIF->lpConsole->RemoveDebugDisplayAndFreeMemoryAndFreeMemory(m_pCharacterSelectedGroup);
@@ -200,7 +200,7 @@ TInGameSequenceEditor::~TInGameSequenceEditor() // FUNCTION: SHH 0x10856a10 // V
 	IStandard->base.pIF->lpConsole->RemoveDebugDisplayAndFreeMemoryAndFreeMemory(m_pCreateEventGroup);
 	IStandard->base.pIF->lpConsole->RemoveDebugDisplayAndFreeMemoryAndFreeMemory(m_pCreateLoadEventGroup);
 }
-
+// Binds the editor's keys, sets up three of the child windows and loads the user options.
 bool TInGameSequenceEditor::Init() // FUNCTION: SHH 0x10856d00
 {
 	ASSERT(m_eState == PREINIT_STATE);
@@ -273,10 +273,10 @@ bool TInGameSequenceEditor::Init() // FUNCTION: SHH 0x10856d00
 
 
 
-
-
-
-
+// Runs the editor for one frame: draws its windows, reads the input that belongs to the current state, and
+// works out how far the selected character's sequence moves on (m_tickTime), including loops between the two
+// cursors. In window positioning mode the input only moves windows, but no key is bound that starts this mode.
+// While the console is open, the editor is just drawn.
 void TInGameSequenceEditor::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x10857920
 {
 
@@ -815,9 +815,9 @@ void TInGameSequenceEditor::DrawDebugInfo(const TRectangle& rectangle, const TVe
 
 
 
-
-
-
+// Goes back to choosing a character. A character that was selected gets its default sequence, normal ticking,
+// collision and movement back, the character list gets the focus, and the camera is unlocked. Always returns
+// true.
 bool TInGameSequenceEditor::SetVariableStateCharacterSelect() // FUNCTION: SHH 0x1085aff0
 {
 	if (m_pSelectedCharacter)
@@ -838,7 +838,7 @@ bool TInGameSequenceEditor::SetVariableStateCharacterSelect() // FUNCTION: SHH 0
 	m_bTicking = false;
 	return true;
 }
-
+// Puts the chosen character under editor control, points a locked camera at it and lists its sequences.
 bool TInGameSequenceEditor::SetVariableStateCharacterSelected() // FUNCTION: SHH 0x1085b380
 {
 	GetSelectedCharacter()->m_script->ExecuteTransition(GetSelectedCharacter()->m_script->GetDefaultSequence(), 0, 0, 0, 6, 0.0f, false, true);
@@ -874,7 +874,7 @@ bool TInGameSequenceEditor::SetVariableStateCharacterSelected() // FUNCTION: SHH
 	}
 	return true;
 }
-
+// Plays the chosen sequence and loads its events. Returns false if that fails, but true if none is chosen.
 bool TInGameSequenceEditor::SetVariableStateSequenceSelected() // FUNCTION: SHH 0x1085b890
 {
 	const char* szSeqName = GetCharacterSelectedGroup()->GetSequenceName();
@@ -906,7 +906,7 @@ bool TInGameSequenceEditor::SetVariableStateSequenceSelected() // FUNCTION: SHH 
 	else
 		return false;
 }
-
+// Puts the editor in the error state. Asserts on a fatal error, otherwise shows the message in the window.
 void TInGameSequenceEditor::CreateError(const TString& errorString, bool fatalError) // FUNCTION: SHH 0x1085bd60
 {
 	ChangeState(ERROR_STATE);
@@ -920,7 +920,7 @@ void TInGameSequenceEditor::CreateError(const TString& errorString, bool fatalEr
 	}
 	SetInputHasBeenUsed(true);
 }
-
+// Opens the editor windows, turns AI off while they are open and switches to the SlayEd debug camera.
 void TInGameSequenceEditor::Show() // FUNCTION: SHH 0x1085be40
 {
 	TInteractiveConsoleDebugDisplay::Show();
@@ -940,7 +940,7 @@ void TInGameSequenceEditor::Show() // FUNCTION: SHH 0x1085be40
 	if (pCameraManager)
 		pCameraManager->Debug_SetCameraMode(1);
 }
-
+// Closes all editor windows, restores the AI setting and the normal camera, and saves the user options.
 void TInGameSequenceEditor::Hide() // FUNCTION: SHH 0x1085c010
 {
 	TInteractiveConsoleDebugDisplay::Hide();
@@ -959,8 +959,8 @@ void TInGameSequenceEditor::Hide() // FUNCTION: SHH 0x1085c010
 	WriteOutUserOptions();
 }
 
-
-
+// Rebuilds the list of characters, leaving out disabled and ghosted ones. The character in focus becomes the
+// selected one, and a red cylinder is drawn around it.
 void TInGameSequenceEditor::GetListOfNearCharactersAndHighlightSelected() // FUNCTION: SHH 0x1085c2a0
 {
 	if (m_pMainGroup->GetNumberOfElements() > 0)
@@ -1034,7 +1034,7 @@ TInGameSequenceEditor* TInGameSequenceEditor::Instance() // FUNCTION: SHH 0x1085
 	return ms_pInstance;
 }
 
-
+// Removes the editor from the console and frees it. The next call to Instance() creates a new one.
 void TInGameSequenceEditor::Cleanup() // FUNCTION: SHH 0x1085c920
 {
 	if (ms_pInstance)
@@ -1043,7 +1043,7 @@ void TInGameSequenceEditor::Cleanup() // FUNCTION: SHH 0x1085c920
 		ms_pInstance = 0;
 	}
 }
-
+// Applies the options saved in SeqEdOpts.xml, or the defaults if asked to or if the file doesn't exist.
 void TInGameSequenceEditor::ReadInUserOptions(bool bResetToDefaults) // FUNCTION: SHH 0x1085c960
 {
 	TInGameSequenceEditorXMLUserOptions options;
@@ -1069,7 +1069,7 @@ void TInGameSequenceEditor::ReadInUserOptions(bool bResetToDefaults) // FUNCTION
 	GetCreateLoadEventGroup()->SetWindowPosition(options.m_createLoadEventWindowPostition);
 	m_initialCameraOffset = options.m_initialCameraOffset;
 }
-
+// Saves window positions, scrubber size, event move throttle and camera offset to SeqEdOpts.xml.
 void TInGameSequenceEditor::WriteOutUserOptions() // FUNCTION: SHH 0x1085cd80
 {
 	TInGameSequenceEditorXMLUserOptions options;
@@ -1094,10 +1094,10 @@ void TInGameSequenceEditor::WriteOutUserOptions() // FUNCTION: SHH 0x1085cd80
 
 
 
-
-
-
-
+// Moves the editor to a new state and gives the focus to the matching window. Normally only neighboring states
+// can follow each other: character, sequence, selected events, all events, and event creation. The error,
+// startup and file output states can be entered from almost anywhere. If a state can't be set up, the error
+// state follows.
 void TInGameSequenceEditor::ChangeState(EInGameSequenceEditorStates eNewState) // FUNCTION: SHH 0x1085d160
 {
 	if ((m_eState != PREINIT_STATE && eNewState == STARTUP_STATE) || eNewState == ERROR_STATE)
@@ -1320,7 +1320,7 @@ void TInGameSequenceEditor::ChangeWindowState(bool bAvtive, TInteractiveConsoleD
 		}
 	}
 }
-
+// Shows or hides the console window of a display.
 void TInGameSequenceEditor::AlterWindowVisibility(bool bVisible, TInteractiveConsoleDebugDisplay* pDisplay) // FUNCTION: SHH 0x1085e220
 {
 	static_cast<TConsoleWindow*>(pDisplay->m_hDbgWnd)->SetVisible(bVisible);
@@ -1328,7 +1328,7 @@ void TInGameSequenceEditor::AlterWindowVisibility(bool bVisible, TInteractiveCon
 
 
 
-
+// Moves the window that is currently being positioned, which can also be the time scrubber, by delta.
 void TInGameSequenceEditor::PositionWindowByDelta(const TVector2& delta) // FUNCTION: SHH 0x1085e240
 {
 	switch (m_ePositioningWindow)
@@ -1392,12 +1392,12 @@ void TInGameSequenceEditor::PositionWindowByDelta(const TVector2& delta) // FUNC
 		break;
 	}
 }
-
+// Moves the selected events by some frames. An event that leaves the sequence wraps to its other end.
 void TInGameSequenceEditor::MoveSelectedEvents(int frameDelta) // FUNCTION: SHH 0x1085e9f0
 {
 	m_timeScrubber.MoveSelectedEvents(frameDelta);
 }
-
+// Opens the editor or, if it is already open, goes on to saving the changed files. Closes the console.
 void TInGameSequenceEditor::ExecuteConsoleCommand() // FUNCTION: SHH 0x1085ea10
 {
 	if (!GetVisible())
@@ -1407,12 +1407,12 @@ void TInGameSequenceEditor::ExecuteConsoleCommand() // FUNCTION: SHH 0x1085ea10
 
 	IStandard->base.pIF->lpConsole->SetActive(false, false);
 }
-
+// Returns whether the editor's main window is open.
 bool TInGameSequenceEditor::GetVisible() // FUNCTION: SHH 0x1085ea70
 {
 	return static_cast<TConsoleWindow*>(m_hDbgWnd)->GetVisible();
 }
-
+// Lists the changed event files, with options to write them all or to finish. Returns true if there are none.
 bool TInGameSequenceEditor::SetVariableStateFinalOutput() // FUNCTION: SHH 0x1085ea90
 {
 	SetVariableStateCharacterSelect();
@@ -1439,8 +1439,8 @@ bool TInGameSequenceEditor::SetVariableStateFinalOutput() // FUNCTION: SHH 0x108
 	return dFileNames.Length() == 0;
 }
 
-
-
+// Opens the sound list to pick the reference ID of a loaded sound. SelectionDone() tells when that is done, and
+// GetRefID() returns the choice. Always returns true.
 bool TInGameSequenceEditor::SetSelectRefID() // FUNCTION: SHH 0x1085eda0 // Verify the inline group accessors and the editor state transition.
 {
 	AlterWindowVisibility(true, GetSoundListGroup());
@@ -1449,14 +1449,14 @@ bool TInGameSequenceEditor::SetSelectRefID() // FUNCTION: SHH 0x1085eda0 // Veri
 	GetSoundListGroup()->m_bSelectLoadedSound = true;
 	return true;
 }
-
+// Opens the sound list to pick a sound by name, which GetSoundName() returns later. Always returns true.
 bool TInGameSequenceEditor::SetSelectSoundName() // FUNCTION: SHH 0x1085eec0 // Verify both expansions of the sound-list group accessor.
 {
 	AlterWindowVisibility(true, GetSoundListGroup());
 	GetSoundListGroup()->m_bSelectSound = true;
 	return true;
 }
-
+// Hides the sound list, gives the focus back to the event list if it came from there, and returns the ID.
 const TString& TInGameSequenceEditor::GetRefID() // FUNCTION: SHH 0x1085ef70 // Verify the group accessor expansions and return to the events window.
 {
 	AlterWindowVisibility(false, GetSoundListGroup());
@@ -1466,23 +1466,23 @@ const TString& TInGameSequenceEditor::GetRefID() // FUNCTION: SHH 0x1085ef70 // 
 	}
 	return GetSoundListGroup()->m_selectedRefID;
 }
-
+// Hides the sound list and returns the name of the sound picked there.
 const TString& TInGameSequenceEditor::GetSoundName() // FUNCTION: SHH 0x1085f080 // Verify both expansions of the sound-list group accessor.
 {
 	AlterWindowVisibility(false, GetSoundListGroup());
 	return GetSoundListGroup()->m_selectedSound;
 }
-
+// Returns true once a sound was picked in the sound list, or if Escape was just pressed.
 bool TInGameSequenceEditor::SelectionDone() // FUNCTION: SHH 0x1085f130 // Verify the expanded sound selection predicate and exit command order.
 {
 	return GetSoundListGroup()->SelectionDone() || m_exitCommand.On(true);
 }
-
+// Returns the script of the selected character. A character must be selected.
 const scripting::TScriptCharacter* TInGameSequenceEditor::GetSelectedCharacterScriptCharacter() // FUNCTION: SHH 0x1085f1e0
 {
 	return GetSelectedCharacter()->m_script;
 }
-
+// Deletes the selected events that belong to the last event manager with this sequence, and refills the lists.
 void TInGameSequenceEditor::DeleteSelectedEvents() // FUNCTION: SHH 0x1085f240
 {
 	const char* szSeqName = GetSequenceSelectedGroup()->GetSequence()->GetName();
@@ -1521,14 +1521,14 @@ void TInGameSequenceEditor::DeleteSelectedEvents() // FUNCTION: SHH 0x1085f240
 
 
 
-
+// Creates a window that lists sequence events. Return and Enter on the number pad are its toggle keys.
 TInGameEditEventsGroup::TInGameEditEventsGroup(TInGameSequenceEditor* pMasterDisplay) : TInGameSequenceEditorBaseGroup(pMasterDisplay) // FUNCTION: SHH 0x1085f6b0
 {
 	m_toggleCommand.SetMasterDisplay(this);
 	m_toggleCommand.AddCommand(DIK_RETURN);
 	m_toggleCommand.AddCommand(DIK_NUMPADENTER);
 }
-
+// Sets the list's filter to take a tick number and show only the events at that tick.
 bool TInGameEditEventsGroup::Init() // FUNCTION: SHH 0x1085f7a0
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
@@ -1538,12 +1538,12 @@ bool TInGameEditEventsGroup::Init() // FUNCTION: SHH 0x1085f7a0
 }
 
 
-
+// Does nothing and returns true. The Extract functions fill the list.
 bool TInGameEditEventsGroup::StartUp() // FUNCTION: SHH 0x1085f7e0
 {
 	return true;
 }
-
+// Refills the list with the events that are selected on the scrubber, sorted by tick.
 void TInGameEditEventsGroup::ExtractSelectedEvents(const TTimeScrubber& timeScrubber) // FUNCTION: SHH 0x1085f7f0
 {
 	m_pMainGroup->DeleteAllElements();
@@ -1556,7 +1556,7 @@ void TInGameEditEventsGroup::ExtractSelectedEvents(const TTimeScrubber& timeScru
 	}
 	m_pMainGroup->SortElements(TInGameSequenceEditorEventElement::SortElementsByTick);
 }
-
+// Refills the list with all events on the scrubber, selected or not, sorted by tick.
 void TInGameEditEventsGroup::ExtractEvents(const TTimeScrubber& timeScrubber) // FUNCTION: SHH 0x1085f920
 {
 	m_pMainGroup->DeleteAllElements();
@@ -1569,7 +1569,7 @@ void TInGameEditEventsGroup::ExtractEvents(const TTimeScrubber& timeScrubber) //
 	}
 	m_pMainGroup->SortElements(TInGameSequenceEditorEventElement::SortElementsByTick);
 }
-
+// Draws the event list in the same way as the base class.
 void TInGameEditEventsGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1085fa50
 {
 	TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
@@ -1579,8 +1579,8 @@ void TInGameEditEventsGroup::DrawDebugInfo(const TRectangle& rectangle, const TV
 
 
 
-
-
+// Returns whether a value is being edited in this list. Follows the focus through nested groups to the
+// innermost element.
 bool TInGameEditEventsGroup::Editing() // FUNCTION: SHH 0x1085fa70
 {
 	TI_C_D_D_Element* pFocus = m_pMainGroup->GetFocusElement();
@@ -1598,12 +1598,12 @@ bool TInGameEditEventsGroup::Editing() // FUNCTION: SHH 0x1085fa70
 	return false;
 }
 
-
+// Creates the window that lists the sequences of the selected character. StartUp() fills it.
 TInGameCharacterSelectedGroup::TInGameCharacterSelectedGroup(TInGameSequenceEditor* pMasterDisplay) : TInGameSequenceEditorBaseGroup(pMasterDisplay) // FUNCTION: SHH 0x1085fb10
 {
 }
 
-
+// Sets the list's filter to show only the sequences whose name contains the typed text.
 bool TInGameCharacterSelectedGroup::Init() // FUNCTION: SHH 0x1085fb40
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
@@ -1612,8 +1612,8 @@ bool TInGameCharacterSelectedGroup::Init() // FUNCTION: SHH 0x1085fb40
 	return true;
 }
 
-
-
+// Refills the list with the names of the selected character's valid sequences, sorted by name. Always returns
+// true.
 bool TInGameCharacterSelectedGroup::StartUp() // FUNCTION: SHH 0x1085fb80
 {
 	m_pMainGroup->DeleteAllElements();
@@ -1633,7 +1633,7 @@ bool TInGameCharacterSelectedGroup::StartUp() // FUNCTION: SHH 0x1085fb80
 	m_pMainGroup->SortElements(TI_C_D_D_ElementGroup::SortElementsByTextField);
 	return true;
 }
-
+// Returns the name of the sequence in focus, even while the list is collapsed, or NULL if it is empty.
 const char* TInGameCharacterSelectedGroup::GetSequenceName() // FUNCTION: SHH 0x1085fd00
 {
 	if (!m_pMainGroup->GetNumberOfElements())
@@ -1652,7 +1652,7 @@ const char* TInGameCharacterSelectedGroup::GetSequenceName() // FUNCTION: SHH 0x
 		return GetFocusElement()->GetText().GetBufPtr();
 	}
 }
-
+// Draws the sequence list, unless the window's text is switched off.
 void TInGameCharacterSelectedGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1085fdf0 // Verify the draw-text guard.
 {
 	if (GetDrawText())
@@ -1661,17 +1661,17 @@ void TInGameCharacterSelectedGroup::DrawDebugInfo(const TRectangle& rectangle, c
 
 
 
-
+// Creates the window with the playback options, with looping on and no sequence set.
 TInGameSequenceSelectedGroup::TInGameSequenceSelectedGroup(TInGameSequenceEditor* pMasterDisplay) : TInGameSequenceEditorBaseGroup(pMasterDisplay), m_sequence(0), m_bLoopAnim(true) // FUNCTION: SHH 0x1085fe30
 {
 }
 
-
+// Nothing to release: the window does not own the sequence.
 TInGameSequenceSelectedGroup::~TInGameSequenceSelectedGroup() // FUNCTION: SHH 0x1085fe70
 {
 }
 
-
+// Needs no setup of its own beyond the base class.
 bool TInGameSequenceSelectedGroup::Init() // FUNCTION: SHH 0x1085fed0
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
@@ -1681,13 +1681,13 @@ bool TInGameSequenceSelectedGroup::Init() // FUNCTION: SHH 0x1085fed0
 	return true;
 }
 
-
+// Checks that a sequence was set, and returns true.
 bool TInGameSequenceSelectedGroup::StartUp() // FUNCTION: SHH 0x1085fef0
 {
 	GetDataFromSequence();
 	return true;
 }
-
+// Draws the playback options with the current frame number, and applies the loop option to the sequence.
 void TInGameSequenceSelectedGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1085ff10
 {
 	if (!GetDrawText())
@@ -1704,27 +1704,27 @@ void TInGameSequenceSelectedGroup::DrawDebugInfo(const TRectangle& rectangle, co
 
 	m_sequence->SetLooping(m_bLoopAnim);
 }
-
+// Only asserts that a sequence is set. Nothing is read from it.
 void TInGameSequenceSelectedGroup::GetDataFromSequence() // FUNCTION: SHH 0x10860000
 {
 	ASSERT(m_sequence);
 }
 
 
-
+// Closes the window and lets go of the sequence.
 void TInGameSequenceSelectedGroup::Hide() // FUNCTION: SHH 0x10860040
 {
 	TInteractiveConsoleDebugDisplay::Hide();
 	m_sequence = 0;
 }
 
-
-
+// Starts with no events or frames and with a size of zero. The editor sets size and position from the user
+// options.
 TTimeScrubber::TTimeScrubber() : m_extents(0.0f, 0.0f), m_numberOfFrames(0), m_startFrame(0), m_endFrame(0), m_currentFrame(0), m_currentStartOfRender(0), m_bEventSorted(false), m_bFocus(false), m_tickIncrement(10.0f), m_position(0.0f, 0.0f), m_backgroundColor(255, 255, 255, 255), m_cursorColor(125, 0, 0, 255), m_tickMarkColor(255, 255, 0, 0), m_markerColor(125, 255, 0, 255) // FUNCTION: SHH 0x10860060
 {
 }
 
-
+// Takes over the other scrubber's events, then resets it, which deletes those events: the copies dangle.
 TTimeScrubber::TTimeScrubber(TTimeScrubber& otr) // FUNCTION: SHH 0x10860210
 {
 
@@ -1754,12 +1754,12 @@ TTimeScrubber::TTimeScrubber(TTimeScrubber& otr) // FUNCTION: SHH 0x10860210
 	m_markerColor = otr.m_markerColor;
 	otr.Reset();
 }
-
+// Deletes the events.
 TTimeScrubber::~TTimeScrubber() // FUNCTION: SHH 0x108603e0
 {
 	Reset();
 }
-
+// Deletes all events, clears the selection and sets the frame count and the current frame to 0.
 void TTimeScrubber::ResetEvents() // FUNCTION: SHH 0x10860460 // Verify event ownership, array reset order, and frame defaults.
 {
 	for (int i = m_dpSequenceEvents.Length() - 1; i >= 0; --i)
@@ -1775,8 +1775,8 @@ void TTimeScrubber::ResetEvents() // FUNCTION: SHH 0x10860460 // Verify event ow
 	m_currentStartOfRender = 0;
 }
 
-
-
+// Deletes all events and sets the size, position and colors to defaults, which are not the constructor's
+// colors. Frame markers stay.
 void TTimeScrubber::Reset() // FUNCTION: SHH 0x10860520
 {
 	ResetEvents();
@@ -1787,7 +1787,7 @@ void TTimeScrubber::Reset() // FUNCTION: SHH 0x10860520
 	m_tickMarkColor = TColor(255, 255, 0, 255);
 	m_tickIncrement = 10.0f;
 }
-
+// Wraps a sound or footstep event for the scrubber. Returns NULL for any other kind of event.
 TTimeScrubberSequenceEventBase* TTimeScrubber::CreateTimeScrubberEventFromCharEventNode(TCharEvent_Sequence* pParent, TCharEvent_TickEvent* pEvent) // FUNCTION: SHH 0x108605f0
 {
 	TCharEvent_PlaySound* pPlaySoundEvent = rtti_cast<TCharEvent_PlaySound>(pEvent);
@@ -1802,7 +1802,7 @@ TTimeScrubberSequenceEventBase* TTimeScrubber::CreateTimeScrubberEventFromCharEv
 	}
 	return 0;
 }
-
+// Adds a tick event to the scrubber. Only sound and footstep events are accepted; others are ignored.
 void TTimeScrubber::AddSequenceEvent(TCharEvent_Sequence* pParent, TCharEvent_TickEvent* pEvent) // FUNCTION: SHH 0x108606f0
 {
 	TTimeScrubberSequenceEventBase* pNewEvent = CreateTimeScrubberEventFromCharEventNode(pParent, pEvent);
@@ -1813,7 +1813,7 @@ void TTimeScrubber::AddSequenceEvent(TCharEvent_Sequence* pParent, TCharEvent_Ti
 	}
 }
 
-
+// Sorts the events if needed, then draws the scrubber, its events and the cursor.
 void TTimeScrubber::Tick() // FUNCTION: SHH 0x10860740
 {
 	SortEvents();
@@ -1824,7 +1824,7 @@ void TTimeScrubber::Tick() // FUNCTION: SHH 0x10860740
 	RenderEvents();
 	RenderCursor();
 }
-
+// Draws the bar: the background, one tick mark per frame, longer at every tenth, and the marked frames.
 void TTimeScrubber::RenderScrubber() // FUNCTION: SHH 0x108607a0
 {
 	TRectangle rect(m_position.x, m_position.y, m_extents.x, m_extents.y);
@@ -1850,7 +1850,7 @@ void TTimeScrubber::RenderScrubber() // FUNCTION: SHH 0x108607a0
 		}
 	}
 }
-
+// Draws the events in view. Those on the same frame are stacked, but the later ones also cover the first.
 void TTimeScrubber::RenderEvents() // FUNCTION: SHH 0x10860b50
 {
 	int endFrame = Ceil((float)((double)m_extents.x / (double)m_tickIncrement)) + m_currentStartOfRender;
@@ -1891,7 +1891,7 @@ void TTimeScrubber::RenderEvents() // FUNCTION: SHH 0x10860b50
 
 
 
-
+// Draws the cursor over the current frame, or nothing if the current frame is -1.
 void TTimeScrubber::RenderCursor() // FUNCTION: SHH 0x10860fc0
 {
 	if (m_currentFrame < 0)
@@ -1901,7 +1901,7 @@ void TTimeScrubber::RenderCursor() // FUNCTION: SHH 0x10860fc0
 
 	TRnd2DPrim::Rectangle(rect, true, m_cursorColor, true, 4.0f, false, TRndScene::GetDefaultScreenFXListID());
 }
-
+// Sets the width of one frame so that the whole sequence fits the bar, or to 1 if there are no frames.
 void TTimeScrubber::UpdateSizeVars() // FUNCTION: SHH 0x108610b0
 {
 	if (m_numberOfFrames)
@@ -1940,8 +1940,8 @@ void TTimeScrubber::UpdateSizeVars() // FUNCTION: SHH 0x108610b0
 
 
 
-
-
+// Moves the cursor to a frame and passes the frame on to every event. From the last frame of the bar on, the
+// cursor is hidden and the events get -1.
 void TTimeScrubber::SetCurrentFrame(unsigned int currentFrame) // FUNCTION: SHH 0x10861100
 {
 
@@ -1968,7 +1968,7 @@ void TTimeScrubber::SelectAllEventsAtCurrentFrame() // FUNCTION: SHH 0x108611e0
 		}
 	}
 }
-
+// Takes the events on the current frame out of the selection.
 void TTimeScrubber::DeSelectAllEventsAtCurrentFrame() // FUNCTION: SHH 0x108612f0
 {
 	for (int i = m_dpSelectedSequenceEvents.Length() - 1; i >= 0; --i)
@@ -1981,7 +1981,7 @@ void TTimeScrubber::DeSelectAllEventsAtCurrentFrame() // FUNCTION: SHH 0x108612f
 		}
 	}
 }
-
+// Clears the selection.
 void TTimeScrubber::DeSelectAllEvents() // FUNCTION: SHH 0x108613d0 // Verify the reverse selection scan and selected-list clear.
 {
 	for (int i = m_dpSequenceEvents.Length() - 1; i >= 0; --i)
@@ -1993,7 +1993,7 @@ void TTimeScrubber::DeSelectAllEvents() // FUNCTION: SHH 0x108613d0 // Verify th
 	m_dpSelectedSequenceEvents.Clear();
 }
 
-
+// Adds every event that is not selected yet to the selection.
 void TTimeScrubber::SelectAllEvents() // FUNCTION: SHH 0x10861460 // Verify reverse insertion order and inline selection helpers.
 {
 	for (int i = m_dpSequenceEvents.Length() - 1; i >= 0; --i)
@@ -2005,21 +2005,21 @@ void TTimeScrubber::SelectAllEvents() // FUNCTION: SHH 0x10861460 // Verify reve
 		}
 	}
 }
-
+// Adds an event to the selection. It must not be selected already.
 void TTimeScrubber::SelectEvent(TTimeScrubberSequenceEventBase* pEvent) // FUNCTION: SHH 0x10861500 // Verify the assertion and selection order.
 {
 	ASSERT(!pEvent->IsSelected());
 	m_dpSelectedSequenceEvents.Add(pEvent);
 	pEvent->Select();
 }
-
+// Takes an event out of the selection. It must be selected.
 void TTimeScrubber::DeSelectEvent(TTimeScrubberSequenceEventBase* pEvent) // FUNCTION: SHH 0x10861570 // Verify removal by index and the selection assertion.
 {
 	ASSERT(pEvent->IsSelected());
 	m_dpSelectedSequenceEvents.RemoveItem(pEvent);
 	pEvent->Deselect();
 }
-
+// Moves the selected events by some frames, with a wrap at both ends, and marks their file as changed.
 void TTimeScrubber::MoveSelectedEvents(int frameDelta) // FUNCTION: SHH 0x108615f0
 {
 	for (int i = m_dpSelectedSequenceEvents.Length() - 1; i >= 0; --i)
@@ -2042,7 +2042,7 @@ void TTimeScrubber::MoveSelectedEvents(int frameDelta) // FUNCTION: SHH 0x108615
 	}
 	m_bEventSorted = false;
 }
-
+// Sort callback that puts events in the order of their frames.
 int TTimeScrubberSequenceEventBase::TickSort(TTimeScrubberSequenceEventBase* const* p1, TTimeScrubberSequenceEventBase* const* p2) // FUNCTION: SHH 0x108616e0
 {
 	if ((*p1)->GetTick() < (*p2)->GetTick())
@@ -2052,71 +2052,71 @@ int TTimeScrubberSequenceEventBase::TickSort(TTimeScrubberSequenceEventBase* con
 	return 0;
 }
 
-
+// Wraps an event of a sequence for the scrubber, not selected and at its normal size.
 TTimeScrubberSequenceEventBase::TTimeScrubberSequenceEventBase(TCharEvent_Sequence* pParent, TCharEvent_TickEvent* pEvent) : m_pParent(pParent), m_pEvent(pEvent), m_position(0.0f, 0.0f), m_bSelected(false), m_scale(1.0f) // FUNCTION: SHH 0x10861740
 {
 }
 
-
+// Adds input fields for this event's data to a group.
 void TTimeScrubberSequenceEventBase::CreateTI_C_D_D_Elements(TInGameSequenceEditorEventElement* pParentGroup) // FUNCTION: SHH 0x108617b0 // Verify the event-creator call and base conversion.
 {
 	TI_C_D_D_Creator::CreateTI_C_D_D_Elements(pParentGroup, m_pEvent);
 }
-
+// Returns the frame on which the event fires.
 unsigned short TTimeScrubberSequenceEventBase::GetTick() const // FUNCTION: SHH 0x108617d0
 {
 	return m_pEvent->GetTick();
 }
-
+// Marks the event file as changed, so that the editor offers to save it.
 void TTimeScrubberSequenceEventBase::SetUpdated() // FUNCTION: SHH 0x108617f0
 {
 	m_pParent->SetUpdated();
 }
-
+// Sets the frame on which the event fires. The sequence then has to be sorted again: see RequestReSort().
 void TTimeScrubberSequenceEventBase::SetTick(unsigned short frame) // FUNCTION: SHH 0x10861820
 {
 	m_pEvent->SetTick(frame);
 }
-
+// Sorts the events in the character's data by frame again.
 void TTimeScrubberSequenceEventBase::RequestReSort() // FUNCTION: SHH 0x10861850
 {
 	m_pParent->InGameSequenceEditorRequestReSort();
 }
-
+// Draws the sound event as a magenta rectangle.
 void TTimeScrubberSoundEvent::Render() // FUNCTION: SHH 0x10861870
 {
 	TRectangle rect(m_position.x, m_position.y, m_extents.x * m_scale, m_extents.y * m_scale);
 	TRnd2DPrim::Rectangle(rect, true, TColor(255, 255, 0, 255), true, 5.0f, false, TRndScene::GetDefaultScreenFXListID());
 }
-
+// Returns the size of the sound's rectangle before scaling.
 TVector2 TTimeScrubberSoundEvent::GetExtents() const // FUNCTION: SHH 0x10861950
 {
 	return m_extents;
 }
 
-
+// Wraps a sound event for the scrubber, with a rectangle of 10 by 10 units.
 TTimeScrubberSoundEvent::TTimeScrubberSoundEvent(TCharEvent_Sequence* pParent, TCharEvent_PlaySound* pSoundEvent) : TTimeScrubberSequenceEventBase(pParent, pSoundEvent), m_extents(10.0f, 10.0f) // FUNCTION: SHH 0x10861990
 {
 }
 
-
+// Draws the footstep event as a yellow rectangle.
 void TTimeScrubberFootstepEvent::Render() // FUNCTION: SHH 0x108619f0
 {
 	TRectangle rect(m_position.x, m_position.y, m_extents.x * m_scale, m_extents.y * m_scale);
 	TRnd2DPrim::Rectangle(rect, true, TColor(255, 255, 255, 0), true, 5.0f, false, TRndScene::GetDefaultScreenFXListID());
 }
-
+// Returns the size of the footstep's rectangle before scaling.
 TVector2 TTimeScrubberFootstepEvent::GetExtents() const // FUNCTION: SHH 0x10861ad0
 {
 	return m_extents;
 }
 
-
+// Wraps a footstep event for the scrubber, with the same 10 by 10 rectangle as a sound.
 TTimeScrubberFootstepEvent::TTimeScrubberFootstepEvent(TCharEvent_Sequence* pParent, TCharEvent_Footstep* pFootstepEvent) : TTimeScrubberSequenceEventBase(pParent, pFootstepEvent), m_extents(10.0f, 10.0f) // FUNCTION: SHH 0x10861b10
 {
 }
 
-
+// One frame after the event, sets the selected character's footstep state to the type of this footstep.
 void TTimeScrubberFootstepEvent::SetCurrentFrame(int currentFrame) // FUNCTION: SHH 0x10861b70
 {
 	if (m_pEvent->GetTick() == currentFrame - 1)
@@ -2125,7 +2125,7 @@ void TTimeScrubberFootstepEvent::SetCurrentFrame(int currentFrame) // FUNCTION: 
 	}
 }
 
-
+// A line in the character list that stands for one character.
 TInGameSequenceEditorCharacterElement::TInGameSequenceEditorCharacterElement(TInGameSequenceEditor* pMaster, ICharacter* pCharacter) : TI_C_D_D_Element(pMaster), m_pCharacter(pCharacter) // FUNCTION: SHH 0x10861c10
 {
 }
@@ -2164,8 +2164,8 @@ void TInGameSequenceEditorXMLUserOptions::XML_Serialize(TXMLPropertyFormatter& f
 
 
 
-
-
+// The default window layout, event move throttle and camera offset, for when there is no options file. The
+// position of the load event window is not set.
 TInGameSequenceEditorXMLUserOptions::TInGameSequenceEditorXMLUserOptions() : m_timerScrubberPosition(256.0f, 576.0f), m_timerScrubberExtent(1024.0f, 144.0f), m_sequenceSelectedWindowPosition(400.0f, 0.0f), m_characterSelectedWindowPosition(200.0f, 0.0f), m_userInputWindowPosition(600.0f, 0.0f), m_mainWindowPosition(0.0f, 0.0f), m_selectedEventsWindowPosition(800.0f, 0.0f), m_timeScrubberTickIncrement(10.0f), m_userOptionsWindowPosition(200.0f, 300.0f), m_soundListWindowPosition(0.0f, 300.0f), m_createTickEventWindowPostition(400.0f, 300.0f), m_eventMoveThrottle(10), m_initialCameraOffset(50.0f, 50.0f, 50.0f) // FUNCTION: SHH 0x10861e60
 {
 }
@@ -2173,12 +2173,12 @@ TInGameSequenceEditorXMLUserOptions::TInGameSequenceEditorXMLUserOptions() : m_t
 
 
 
-
+// Creates the list entry for one sequence event. pEvent is NULL in the windows that create a new event.
 TInGameSequenceEditorEventElement::TInGameSequenceEditorEventElement(TInteractiveConsoleDebugDisplay* pMaster, TTimeScrubberSequenceEventBase* pEvent) : TI_C_D_D_ElementGroup(pMaster, TString("")), m_pEvent(pEvent) // FUNCTION: SHH 0x10862050
 {
 }
 
-
+// Lets the user edit the event, marks its file as changed, and blocks other input while a sound is picked.
 void TInGameSequenceEditorEventElement::Tick() // FUNCTION: SHH 0x108620e0
 {
 	bool bEditingBefore = false;
@@ -2210,14 +2210,14 @@ void TInGameSequenceEditorEventElement::Tick() // FUNCTION: SHH 0x108620e0
 
 
 
-
+// List filter: accepts the events on the frame number that was typed.
 bool TInGameSequenceEditorEventElement::FilterByTick(TI_C_D_D_Element* pElement, const TString& tickString) // FUNCTION: SHH 0x10862210
 {
 	TInGameSequenceEditorEventElement* pEventElement = rtti_cast<TInGameSequenceEditorEventElement>(pElement);
 	ASSERT(pEventElement);
 	return pEventElement->m_pEvent->GetTick() == tickString.ToInt();
 }
-
+// Sort callback for the event lists, lowest frame first.
 int TInGameSequenceEditorEventElement::SortElementsByTick(TI_C_D_D_Element* const* e1, TI_C_D_D_Element* const* e2) // FUNCTION: SHH 0x10862280
 {
 	TInGameSequenceEditorEventElement* pElem1 = rtti_cast<TInGameSequenceEditorEventElement>(*e1);
@@ -2236,7 +2236,7 @@ int TInGameSequenceEditorEventElement::SortElementsByTick(TI_C_D_D_Element* cons
 
 	return 0;
 }
-
+// Creates the list of loaded sounds, the list of all sounds, the window's two options and the pick keys.
 TInGameSoundListGroup::TInGameSoundListGroup(TInGameSequenceEditor* pMasterDisplay) // FUNCTION: SHH 0x10862370
 	: TInGameSequenceEditorBaseGroup(pMasterDisplay), m_selectSoundCommand(0), m_bCreateNewLoadedSound(false), m_bSelectLoadedSound(false), m_bSelectSound(false), m_bLoad(true)
 {
@@ -2264,7 +2264,7 @@ TInGameSoundListGroup::~TInGameSoundListGroup() // FUNCTION: SHH 0x108628b0
 	delete m_pLoadedSoundList;
 	delete m_pSoundList;
 }
-
+// Sets the text filters of the two sound lists and fills the list of all sounds.
 bool TInGameSoundListGroup::Init() // FUNCTION: SHH 0x108629d0
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
@@ -2278,12 +2278,12 @@ bool TInGameSoundListGroup::Init() // FUNCTION: SHH 0x108629d0
 
 
 
-
+// Does nothing and returns true. DrawDebugInfo() fills the list of loaded sounds when it is needed.
 bool TInGameSoundListGroup::StartUp() // FUNCTION: SHH 0x10862a30
 {
 	return true;
 }
-
+// Adds the sounds below a node to a list, with a subgroup per group. Unknown cues are drawn nearly black.
 void TInGameSoundListGroup::GetChildNames(const StdAudio::StdAudioHierarchy& audioHierarchy, TI_C_D_D_ElementGroup* pGroup) // FUNCTION: SHH 0x10862a40
 {
 	for (int i = audioHierarchy.m_Children.Length() - 1; i >= 0; --i)
@@ -2311,13 +2311,13 @@ void TInGameSoundListGroup::GetChildNames(const StdAudio::StdAudioHierarchy& aud
 	pGroup->SortElements(TI_C_D_D_ElementGroup::SortElementsByTextField);
 }
 
-
-
+// Fills the list of all sounds from the global sound hierarchy. The list is not cleared first, so a second call
+// lists every sound twice.
 void TInGameSoundListGroup::LookUpSoundList() // FUNCTION: SHH 0x10862c80 // Verify the expanded sound hierarchy accessor.
 {
 	GetChildNames(TSoundAPI::GetSingleton()->GetGlobalHierarchy(), m_pSoundList);
 }
-
+// Refills the list of loaded sounds from the selected character's event managers, sorted by name.
 void TInGameSoundListGroup::GetLoadedSounds() // FUNCTION: SHH 0x10862cc0
 {
 	m_pLoadedSoundList->DeleteAllElements();
@@ -2339,7 +2339,7 @@ void TInGameSoundListGroup::GetLoadedSounds() // FUNCTION: SHH 0x10862cc0
 	}
 	m_pLoadedSoundList->SortElements(TInGameSequenceEditorSoundListElement::SortBySoundName);
 }
-
+// Shows the sound list to pick from, or the options. The picked "reference ID" is really the sound name.
 void TInGameSoundListGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x10862f40
 {
 	if (!GetDrawText())
@@ -2415,13 +2415,13 @@ void TInGameSoundListGroup::DrawDebugInfo(const TRectangle& rectangle, const TVe
 
 
 
-
+// Creates the window for adding a sound or footstep event to the current sequence. Escape cancels it.
 TInGameCreateTickEventGroup::TInGameCreateTickEventGroup(TInGameSequenceEditor* pMasterDisplay) : TInGameSequenceEditorBaseGroup(pMasterDisplay), m_pEventData(0), m_bDoneCreatingEvent(false), m_eCreateEventType(PLAYSOUNDEVENT), m_bCreateEvent(false), m_bEventCreated(false), m_pLastCreatedEvent(0), m_pLastEventManager(0), m_pLastCharEventSequence(0), m_exitCommand(0) // FUNCTION: SHH 0x108631f0 // Verify the member initialization and command-list expansion.
 {
 	m_exitCommand.SetMasterDisplay(this);
 	m_exitCommand.AddCommand(DIK_ESCAPE);
 }
-
+// Deletes all events created in this window, even though those that were accepted belong to a sequence.
 TInGameCreateTickEventGroup::~TInGameCreateTickEventGroup() // FUNCTION: SHH 0x10863330 // Verify the deletion loop and expanded base destructor.
 {
 	delete m_pEventData;
@@ -2433,7 +2433,7 @@ TInGameCreateTickEventGroup::~TInGameCreateTickEventGroup() // FUNCTION: SHH 0x1
 	m_dCreatedEvents.Clear();
 	m_pLastCreatedEvent = 0;
 }
-
+// Adds the choice of event type, the create button and an empty group for the new event's fields.
 bool TInGameCreateTickEventGroup::Init() // FUNCTION: SHH 0x10863480
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
@@ -2456,12 +2456,12 @@ bool TInGameCreateTickEventGroup::Init() // FUNCTION: SHH 0x10863480
 
 	return true;
 }
-
+// Has nothing to prepare, and returns true.
 bool TInGameCreateTickEventGroup::StartUp() // FUNCTION: SHH 0x108636f0
 {
 	return true;
 }
-
+// Returns true once the user is done or has cancelled. Adds the new event to its sequence if it is valid.
 bool TInGameCreateTickEventGroup::EventCreationDone() // FUNCTION: SHH 0x10863700 // Verify the virtual validation slot and event ownership transfer.
 {
 	if (m_bDoneCreatingEvent)
@@ -2493,7 +2493,7 @@ bool TInGameCreateTickEventGroup::EventCreationDone() // FUNCTION: SHH 0x1086370
 
 	return false;
 }
-
+// Draws the window. On request creates an event at the current frame and shows its fields; Escape drops it.
 void TInGameCreateTickEventGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x10863800
 {
 	if (!GetDrawText())
@@ -2594,7 +2594,7 @@ void TInGameCreateTickEventGroup::DrawDebugInfo(const TRectangle& rectangle, con
 
 
 
-
+// Creates an empty sound or footstep event, which the caller owns. Returns NULL for any other type.
 TCharEvent_TickEvent* TInGameCreateTickEventGroup::CreateTickEventFromEnum(const ECharTickEventTypes& eEventType) // FUNCTION: SHH 0x10863f70
 {
 	switch (eEventType)
@@ -2613,13 +2613,13 @@ TCharEvent_TickEvent* TInGameCreateTickEventGroup::CreateTickEventFromEnum(const
 
 
 
-
+// Creates the window for adding an event that loads a sound for the character. Escape cancels it.
 TInGameCreateLoadEventGroup::TInGameCreateLoadEventGroup(TInGameSequenceEditor* pMasterDisplay) : TInGameSequenceEditorBaseGroup(pMasterDisplay), m_pEventData(0), m_bDoneCreatingEvent(false), m_eCreateEventType(LOADSOUNDEVENT), m_bCreateEvent(false), m_bEventCreated(false), m_pLastEventManager(0), m_pLastCreatedEvent(0), m_exitCommand(0) // FUNCTION: SHH 0x10864050 // Verify the member initialization and command-list expansion.
 {
 	m_exitCommand.SetMasterDisplay(this);
 	m_exitCommand.AddCommand(DIK_ESCAPE);
 }
-
+// Deletes all load events created here, even though those that were accepted belong to an event file.
 TInGameCreateLoadEventGroup::~TInGameCreateLoadEventGroup() // FUNCTION: SHH 0x10864180 // Verify the deletion loop and expanded base destructor.
 {
 	delete m_pEventData;
@@ -2631,7 +2631,7 @@ TInGameCreateLoadEventGroup::~TInGameCreateLoadEventGroup() // FUNCTION: SHH 0x1
 	m_dCreatedEvents.Clear();
 	m_pLastCreatedEvent = 0;
 }
-
+// Adds the choice of load event type, the create button and an empty group for the event's fields.
 bool TInGameCreateLoadEventGroup::Init() // FUNCTION: SHH 0x108642d0
 {
 	if (!TInteractiveConsoleDebugDisplay::Init())
@@ -2654,12 +2654,12 @@ bool TInGameCreateLoadEventGroup::Init() // FUNCTION: SHH 0x108642d0
 
 	return true;
 }
-
+// Needs no preparation, and returns true.
 bool TInGameCreateLoadEventGroup::StartUp() // FUNCTION: SHH 0x10864540
 {
 	return true;
 }
-
+// Returns true once the user is done or has cancelled. Sets up a valid event and adds it to the event file.
 bool TInGameCreateLoadEventGroup::EventCreationDone() // FUNCTION: SHH 0x10864550
 {
 	if (m_bDoneCreatingEvent)
@@ -2691,7 +2691,7 @@ bool TInGameCreateLoadEventGroup::EventCreationDone() // FUNCTION: SHH 0x1086455
 	}
 	return false;
 }
-
+// Draws the window. On request creates a load event and shows its fields; Escape drops the event.
 void TInGameCreateLoadEventGroup::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x10864690
 {
 	if (!GetDrawText())
@@ -2788,7 +2788,7 @@ void TInGameCreateLoadEventGroup::DrawDebugInfo(const TRectangle& rectangle, con
 
 
 
-
+// Creates an empty event that loads a sound, the only type there is. Returns NULL for any other value.
 TCharEventNode* TInGameCreateLoadEventGroup::CreateLoadEventFromEnum(const ECharLoadEventTypes& eEventType) // FUNCTION: SHH 0x10864c90
 {
 	switch (eEventType)
@@ -2802,24 +2802,24 @@ TCharEventNode* TInGameCreateLoadEventGroup::CreateLoadEventFromEnum(const EChar
 	return 0;
 }
 
-
-
+// A text field for a sound name. SetRefID() or SetSoundName() makes it open the sound list instead of taking
+// typed text.
 TInGameSequenceEditorSoundNameField::TInGameSequenceEditorSoundNameField(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, TString& field) : TI_C_D_D_FieldTString(pMaster, fieldName, field), m_bRefID(false), m_bSoundName(false) // FUNCTION: SHH 0x10864d50
 {
 }
 
-
+// Creates a field that edits the same string as the other one.
 TInGameSequenceEditorSoundNameField::TInGameSequenceEditorSoundNameField(TInGameSequenceEditorSoundNameField& other) : TI_C_D_D_FieldTString(other.m_pMaster, other.m_fieldName, other.m_field) // FUNCTION: SHH 0x10864d90 // Verify the base initializer and cleanup.
 {
 	CopyThis(&other);
 }
-
+// Copies the other field, including the text it edits.
 TInGameSequenceEditorSoundNameField& TInGameSequenceEditorSoundNameField::operator=(TInGameSequenceEditorSoundNameField& other) // FUNCTION: SHH 0x10864e00
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies name, text, owner and the two sound list flags. The other field must be a sound name field too.
 void TInGameSequenceEditorSoundNameField::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10864e30 // Verify the typed copy and RTTI referent.
 {
 	TInGameSequenceEditorSoundNameField* source = rtti_cast<TInGameSequenceEditorSoundNameField>(other);
@@ -2830,12 +2830,12 @@ void TInGameSequenceEditorSoundNameField::CopyThis(TI_C_D_D_Base* other) // FUNC
 	m_bSoundName = source->m_bSoundName;
 }
 
-
+// A line in the list of loaded sounds, with the reference ID and the cue name of the sound.
 TInGameSequenceEditorSoundListElement::TInGameSequenceEditorSoundListElement(TInGameSoundListGroup* pMaster, const TString& refID, const TString& cueName) : TI_C_D_D_Element(pMaster), m_refID(refID), m_soundName(cueName) // FUNCTION: SHH 0x10864ea0
 {
 }
 
-
+// List filter: accepts sounds whose reference ID contains the typed text. A sound without an ID never matches.
 bool TInGameSequenceEditorSoundListElement::FilterByRefID(TI_C_D_D_Element* pElement, const TString& partialRefID) // FUNCTION: SHH 0x10864f20
 {
 	TInGameSequenceEditorSoundListElement* pSoundElement = rtti_cast<TInGameSequenceEditorSoundListElement>(pElement);
@@ -2847,7 +2847,7 @@ bool TInGameSequenceEditorSoundListElement::FilterByRefID(TI_C_D_D_Element* pEle
 	}
 	return false;
 }
-
+// List filter: accepts sounds whose cue name contains the typed text. A sound without a name never matches.
 bool TInGameSequenceEditorSoundListElement::FilterBySoundName(TI_C_D_D_Element* pElement, const TString& partialSoundName) // FUNCTION: SHH 0x10865010
 {
 	TInGameSequenceEditorSoundListElement* pSoundElement = rtti_cast<TInGameSequenceEditorSoundListElement>(pElement);
@@ -2859,7 +2859,7 @@ bool TInGameSequenceEditorSoundListElement::FilterBySoundName(TI_C_D_D_Element* 
 	}
 	return false;
 }
-
+// Sort callback: by reference ID, ignoring case. Sounds without an ID come last.
 int TInGameSequenceEditorSoundListElement::SortByRefID(TI_C_D_D_Element* const* p1, TI_C_D_D_Element* const* p2) // FUNCTION: SHH 0x10865100
 {
 	TInGameSequenceEditorSoundListElement* pSound1 = rtti_cast<TInGameSequenceEditorSoundListElement>(*p1);
@@ -2880,7 +2880,7 @@ int TInGameSequenceEditorSoundListElement::SortByRefID(TI_C_D_D_Element* const* 
 	}
 	return StrICmp(pSound1->m_refID.GetBufPtr(), pSound2->m_refID.GetBufPtr());
 }
-
+// Sort callback: by cue name, ignoring case. Sounds without a name come last.
 int TInGameSequenceEditorSoundListElement::SortBySoundName(TI_C_D_D_Element* const* p1, TI_C_D_D_Element* const* p2) // FUNCTION: SHH 0x10865330
 {
 	TInGameSequenceEditorSoundListElement* pSound1 = rtti_cast<TInGameSequenceEditorSoundListElement>(*p1);
@@ -2901,7 +2901,7 @@ int TInGameSequenceEditorSoundListElement::SortBySoundName(TI_C_D_D_Element* con
 	}
 	return StrICmp(pSound1->m_soundName.GetBufPtr(), pSound2->m_soundName.GetBufPtr());
 }
-
+// Edits the event's fields. For a cue name it opens the sound list and waits for a pick instead of typing.
 void TInGameSequenceEditorEventEditElement::Tick() // FUNCTION: SHH 0x10865560
 {
 	bool bWasGettingString = m_bGettingString;
@@ -2952,12 +2952,12 @@ void TInGameSequenceEditorEventEditElement::Tick() // FUNCTION: SHH 0x10865560
 
 
 
-
+// An edit element for the data of one event. The 4 key starts editing too.
 TInGameSequenceEditorEventEditElement::TInGameSequenceEditorEventEditElement(TInteractiveConsoleDebugDisplay* pMaster) : TI_C_D_D_ElementEdit(pMaster), m_bGettingString(false) // FUNCTION: SHH 0x108657b0
 {
 	AddStartCommand(DIK_4);
 }
-
+// Adds input fields for a sound, footstep or sound load event to a group. Returns false for other events.
 bool TI_C_D_D_Creator::CreateTI_C_D_D_Elements(TInGameSequenceEditorEventElement* pParentGroup, TCharEventNode* pEventNode) // FUNCTION: SHH 0x10865820
 {
 	TCharEvent_TickEvent* pTickEvent = rtti_cast<TCharEvent_TickEvent>(pEventNode);
@@ -3030,38 +3030,38 @@ bool TI_C_D_D_Creator::CreateTI_C_D_D_Elements(TInGameSequenceEditorEventElement
 
 	return false;
 }
-
+// Returns whether a toggle key was just pressed. Always false while the console is open.
 bool TInGameSequenceEditorBaseGroup::Toggled() // FUNCTION: SHH 0x108668a0 // Verify the command and console gates.
 {
 	return m_toggleCommand.On(false) && !IStandard->base.pIF->lpConsole->GetActive();
 }
-
+// Makes the main window ignore input while a value is edited here, or accept it again.
 void TInGameSequenceEditorBaseGroup::SetEditing(bool bEditing) // FUNCTION: SHH 0x10866900 // Verify the input flags written for editing.
 {
 	m_pMaster->SetIgnoreInput(bEditing);
 
 }
-
+// Sets whether this frame's input is used up. It stays used up if the main window has used it.
 void TInGameSequenceEditorBaseGroup::SetInputHasBeenUsed(const bool bInputUsed) // FUNCTION: SHH 0x10866940
 {
 	m_bInputUsed = bInputUsed || m_pMaster->HasInputBeenUsed();
 }
-
+// Returns whether this window or the main window has used up this frame's input.
 bool TInGameSequenceEditorBaseGroup::HasInputBeenUsed() const // FUNCTION: SHH 0x108669a0
 {
 	return m_bInputUsed || m_pMaster->HasInputBeenUsed();
 }
-
+// Returns the sequence editor that this window belongs to.
 TInGameSequenceEditor* TInGameSequenceEditorBaseGroup::GetMasterDisplay() // FUNCTION: SHH 0x108669f0
 {
 	return m_pMaster;
 }
-
+// Passes an error on to the sequence editor, which goes to its error state.
 void TInGameSequenceEditorBaseGroup::CreateError(const TString& errorString, bool bFatalError) // FUNCTION: SHH 0x10866a10
 {
 	m_pMaster->CreateError(errorString, bFatalError);
 }
-
+// Creates a child window of the sequence editor that also reacts to the controller.
 TInGameSequenceEditorBaseGroup::TInGameSequenceEditorBaseGroup(TInGameSequenceEditor* pMasterDisplay) : m_toggleCommand(0), m_pMaster(pMasterDisplay) // FUNCTION: SHH 0x10866a40
 {
 	m_toggleCommand.SetMasterDisplay(this);
@@ -3071,23 +3071,23 @@ ICharacter* TInGameSequenceEditorBaseGroup::GetSelectedCharacter() // FUNCTION: 
 {
 	return GetMasterDisplay()->GetSelectedCharacter();
 }
-
+// Returns the script of the character that is selected in the editor.
 const scripting::TScriptCharacter* TInGameSequenceEditorBaseGroup::GetSelectedCharacterScriptCharacter() // FUNCTION: SHH 0x10866b40 // Verify forwarding to the master editor.
 {
 	return GetMasterDisplay()->GetSelectedCharacterScriptCharacter();
 }
-
+// Returns the window that lists the selected character's sequences.
 TInGameCharacterSelectedGroup* TInGameSequenceEditorBaseGroup::GetCharacterSelectedGroup() // FUNCTION: SHH 0x10866b60
 {
 	return GetMasterDisplay()->GetCharacterSelectedGroup();
 }
-
+// Gives the window the focus or takes it away. The second title line only shows while it has the focus.
 void TInGameSequenceEditorBaseGroup::SetFocus(bool bFocus) // FUNCTION: SHH 0x10866bc0
 {
 	TInteractiveConsoleDebugDisplay::SetFocus(bFocus);
 	m_bDrawSecondaryTitle = bFocus;
 }
-
+// Also blocks the command while the camera is unlocked, in the editor states that expect it to be locked.
 bool TInGameSequenceEditorCommand::HasInputBeenUsed() const // FUNCTION: SHH 0x10866bf0
 {
 	return TI_C_D_D_Base::HasInputBeenUsed() || (!TGO::Interface_MasterCamera()->Debug_IsCameraLocked() && TInGameSequenceEditor::Instance()->InCameraInputLockedState());

@@ -40,7 +40,7 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Order) // FUNCTION: SHH 0x108f9220 // FU
 }
 
 
-
+// Adds the Order soldier's own states for wading, stalking and aiming to those that every human character has.
 void char_script_Order::AddStates() // FUNCTION: SHH 0x108f93f0
 {
 
@@ -53,11 +53,11 @@ void char_script_Order::AddStates() // FUNCTION: SHH 0x108f93f0
 }
 
 
-
+// Preloads nothing beyond what the Human class needs.
 void char_script_Order::PreCache() // FUNCTION: SHH 0x108f95d0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Order); }
 
-
+// Sets up health and stun points (more on hard difficulty), accuracy, debug watches and the growing bound.
 void char_script_Order::InitScript() // FUNCTION: SHH 0x108f95f0
 {
 	parent::InitScript();
@@ -110,26 +110,26 @@ void char_script_Order::InitScript() // FUNCTION: SHH 0x108f95f0
 }
 
 
-
+// Does nothing beyond the Human setup when the level starts.
 void char_script_Order::InitInLevel() // FUNCTION: SHH 0x108f98b0
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Order); }
 
 
-
+// Starts no effects of its own.
 void char_script_Order::StartFX() // FUNCTION: SHH 0x108f98d0
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Order); }
 
-
+// Stops no effects of its own.
 void char_script_Order::StopFX() // FUNCTION: SHH 0x108f98f0
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Order); }
 
 
-
+// Does nothing beyond the parent's tick.
 void char_script_Order::TickScript(float elapsed) // FUNCTION: SHH 0x108f9910
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Order); }
 
 
-
+// Adds no move conditions of its own; the Human class decides.
 bool char_script_Order::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x108f9940
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Order);
@@ -139,8 +139,8 @@ bool char_script_Order::IsMoveConditionMet(unsigned int moveCondition, float dam
 }
 
 
-
-
+// Offers the human attacks and defenses. A soldier who has been reacting to hits for 1.5 seconds or more is
+// offered the defenses without the usual check.
 void char_script_Order::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x108f9990
 {
 
@@ -151,9 +151,9 @@ void char_script_Order::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x108
 		c.Melee_OfferDefenses();
 }
 
-
-
-
+// Decides whether the AI may plan an action. Strafing dodges, attacks in the open and moving to a spot with a
+// view of the enemy need a rifle. Attacking in the open and reloading are only allowed outside the outer attack
+// zone, and backpedaling only without a melee weapon in hand.
 bool char_script_Order::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x108f99e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Order);
@@ -207,8 +207,8 @@ bool char_script_Order::CheckActionPreconditions(EAIActionType action, TAIBrain&
 
 }
 
-
-
+// Carries out the AI's actions. Arming counts as done at once. In a melee attack a saw carrier also presses the
+// heavy attack. Loading presses reload until the rifle has ammo. The rest goes to Human.
 void char_script_Order::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x108f9bf0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Order);
@@ -371,7 +371,7 @@ void char_script_Order::HandleAction(EAIActionType action, EAIScriptEvent event,
 
 
 
-
+// Adds no wound types for the Order soldier. The Human class chooses one unless that has been done already.
 void char_script_Order::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x108f9d60
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Order);
@@ -386,8 +386,8 @@ void char_script_Order::HandleWoundDamageType(bool& bHandled, EAICharClass& atta
 }
 
 
-
-
+// Runs a named script. "OrderFear" makes the soldier look for a target, turn to it and play a frightened
+// reaction; every other name goes to the Human class.
 bool char_script_Order::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x108f9e00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Order);
@@ -411,8 +411,8 @@ bool char_script_Order::Script_ExecuteScript(const TIDString& ScriptName, void* 
 
 
 
-
-
+// Updates the variables, ticks the states and runs the conditional scripts. On the first tick it also runs the
+// one-time script that arms the soldier.
 void char_script_Order::TickStateManager(float elapsed) // FUNCTION: SHH 0x108f9f30
 {
 
@@ -429,7 +429,7 @@ void char_script_Order::TickStateManager(float elapsed) // FUNCTION: SHH 0x108f9
 
 
 
-
+// Updates the Human variables and adds none of its own.
 void char_script_Order::UpdateVariables(float elapsed) // FUNCTION: SHH 0x108f9fb0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Order);
@@ -441,8 +441,8 @@ void char_script_Order::UpdateVariables(float elapsed) // FUNCTION: SHH 0x108f9f
 
 
 
-
-
+// Arms the soldier on the first tick with a pipe or a rifle, as set in the editor, or with one of the two at
+// random when the setting is neither of them nor "None". The ammo never runs out.
 void char_script_Order::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x108f9fe0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Order);
@@ -488,7 +488,7 @@ void char_script_Order::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0
 
 
 
-
+// Runs the parent's per-tick script and adds nothing.
 void char_script_Order::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x108fa0f0
 {
 
@@ -526,7 +526,7 @@ void char_script_Order::ExecuteConditionalScripts(float elapsed) // FUNCTION: SH
 
 // FUNCTION: SHH 0x108fc420 ??_Echar_script_Order@@UAEPAXI@Z
 // FUNCTION: SHH 0x108fc190 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Order@@@scripting@@UAEPAUTScriptCharacter@2@XZ
-
+// Sets the starting values of the script variables, with the human stunned animation for the stun.
 inline void char_script_Order::InitLocals() // FUNCTION: SHH 0x108fc3f0
 {
 	parent::InitLocals();

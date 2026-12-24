@@ -14,7 +14,7 @@
 #include "XMLHeader.h"
 #include "SHV_CharClassNames.h"
 #include "VariableOperationNames.h"
-
+// Starts with the same follow speed on all three axes: 5 times the distance, but at least 85 units per second.
 TCamComFocus::TCamComFocus() : m_FocusXUpdateRateScale(5.0f), m_FocusXUpdateRateMinimum(85.0f), m_FocusYUpdateRateScale(5.0f), m_FocusYUpdateRateMinimum(85.0f), m_FocusZUpdateRateScale(5.0f), m_FocusZUpdateRateMinimum(85.0f) // FUNCTION: SHH 0x10d23bd0
 {
 }
@@ -30,15 +30,15 @@ TCamComFocus::TCamComFocus() : m_FocusXUpdateRateScale(5.0f), m_FocusXUpdateRate
 
 
 
-
+// Nothing to release beyond the members.
 TCamComFocus::~TCamComFocus() // FUNCTION: SHH 0x10d23ca0
 {
 }
 
 
 
-
-
+// Exposes the object to focus on, and for each axis how fast the view follows it: a factor for the distance and
+// a minimum speed.
 void TCamComFocus::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d23cd0
 {
 
@@ -58,7 +58,7 @@ void TCamComFocus::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d
 
 
 
-
+// Reads or writes the focus object and the follow speeds of the three axes.
 void TCamComFocus::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d23e90
 {
 	f.XML_Element("Focus", m_Focus);
@@ -78,7 +78,7 @@ void TCamComFocus::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10
 
 
 
-
+// Looks up the focus object and starts with the view directly on it.
 void TCamComFocus::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d23f50
 {
 	Parent::Init(pOwner);
@@ -91,7 +91,7 @@ void TCamComFocus::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d23f50
 
 
 
-
+// Puts the view directly on the focus object, without a glide.
 void TCamComFocus::Trigger() // FUNCTION: SHH 0x10d23fb0
 {
 	m_Focus.Update(0);
@@ -100,17 +100,17 @@ void TCamComFocus::Trigger() // FUNCTION: SHH 0x10d23fb0
 
 
 
-
-
+// Continues from the point the camera looks at now, so that the view glides to the focus object from there. The
+// reset time is ignored.
 void TCamComFocus::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10d23ff0
 {
 	m_FocusPoint = camData.m_foc;
 }
 
 
-
-
-
+// Moves the point the camera looks at towards the focus object. The further away the object is, the faster the
+// view follows. If the object is a character that rides on a parent, the parent's movement is added to the
+// speed.
 void TCamComFocus::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d24030
 {
 	float fElapsed = TGO::GetElapsedTimeThisFrame();
@@ -159,7 +159,7 @@ void TCamComFocus::ModifyCameraData(TCamData& modified, TControlInput& input, bo
 
 
 
-
+// Adds the state of the focus object to the camera's debug text.
 void TCamComFocus::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d245d0
 {
 
@@ -175,7 +175,7 @@ void TCamComFocus::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: 
 
 
 
-
+// Draws a yellow sphere at the focus object, with the radius of the focus.
 void TCamComFocus::RenderCameraDebug() // FUNCTION: SHH 0x10d24710
 {
 	TMatrix4 mat(true);

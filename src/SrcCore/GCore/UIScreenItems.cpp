@@ -38,19 +38,19 @@ namespace _UI
 {
 const char* FINALBLEND_TYPES[] = { "RND_FINALBLEND_REPLACE", "RND_FINALBLEND_ALPHA", "RND_FINALBLEND_MULTIPLY", "RND_FINALBLEND_ADD", "RND_FINALBLEND_SUBTRACT", "RND_FINALBLEND_ADD_ALPHA", "RND_FINALBLEND_MULTIPLY_ADD", NULL };
 }
-
+// Starts visible and opaque at the origin of its parent. The parent is null for an item at the top level.
 _UI::TUIScreenItem::TUIScreenItem(_UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107fabf0
 	: m_position(0.0f, 0.0f, 0.0f), m_alpha(1.0f), m_bVisible(true)
 {
 	m_pParent = pParent;
 	m_pScreen = pScreen;
 }
-
+// Deletes the child items.
 _UI::TUIScreenItem::~TUIScreenItem() // FUNCTION: SHH 0x107facc0
 {
 	ClearAndDelete(m_dChildren);
 }
-
+// Reads or writes the position, visibility, alpha and child items.
 void _UI::TUIScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107fad40
 {
 	TUIElement::XML_Serialize(f);
@@ -61,7 +61,7 @@ void _UI::TUIScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 	f.XML_Attr("Alpha", m_alpha);
 	f.XML_ElementInstanceList(TUIScreenItemSerializer(this, m_pScreen, GetScreen()->GetScreenList()->GetManager()), m_dChildren, INT_MAX);
 }
-
+// Offers the position, visibility and alpha for editing.
 void _UI::TUIScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107fae10
 {
 	TUIElement::GetOptions(aOptionsList);
@@ -71,7 +71,7 @@ void _UI::TUIScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH
 	aOptionsList.Opt_AddBool("Visible", m_bVisible, 0);
 	aOptionsList.Opt_AddFloat("Alpha", m_alpha, -1.0e38f, 1.0e38f, "%0.2f", 0);
 }
-
+// Lets the child items precache their resources.
 void _UI::TUIScreenItem::PreCache() // FUNCTION: SHH 0x107fb010
 {
 	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
@@ -79,7 +79,7 @@ void _UI::TUIScreenItem::PreCache() // FUNCTION: SHH 0x107fb010
 		m_dChildren[i]->PreCache();
 	}
 }
-
+// Initializes the child items.
 void _UI::TUIScreenItem::Init() // FUNCTION: SHH 0x107fb070
 {
 	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
@@ -87,7 +87,7 @@ void _UI::TUIScreenItem::Init() // FUNCTION: SHH 0x107fb070
 		m_dChildren[i]->Init();
 	}
 }
-
+// Tells the child items that the level has started.
 void _UI::TUIScreenItem::InitInLevel() // FUNCTION: SHH 0x107fb0d0
 {
 	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
@@ -95,7 +95,7 @@ void _UI::TUIScreenItem::InitInLevel() // FUNCTION: SHH 0x107fb0d0
 		m_dChildren[i]->InitInLevel();
 	}
 }
-
+// Updates the child items.
 void _UI::TUIScreenItem::Tick(float elapsed) // FUNCTION: SHH 0x107fb130
 {
 	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
@@ -103,7 +103,7 @@ void _UI::TUIScreenItem::Tick(float elapsed) // FUNCTION: SHH 0x107fb130
 		m_dChildren[i]->Tick(elapsed);
 	}
 }
-
+// Deletes the child items that were allocated for the level. The others only free their own level data.
 void _UI::TUIScreenItem::FreeLevelData() // FUNCTION: SHH 0x107fb1a0
 {
 	for (int i = m_dChildren.Length() - 1; i >= 0; --i)
@@ -120,11 +120,11 @@ void _UI::TUIScreenItem::FreeLevelData() // FUNCTION: SHH 0x107fb1a0
 		}
 	}
 }
-
+// Draws nothing. A plain screen item only groups its children.
 void _UI::TUIScreenItem::Render() // FUNCTION: SHH 0x107fb250
 {
 }
-
+// Draws all items below this one, each parent before its children. Does not draw the item itself.
 void _UI::TUIScreenItem::RenderChildren() // FUNCTION: SHH 0x107fb260
 {
 	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
@@ -133,7 +133,7 @@ void _UI::TUIScreenItem::RenderChildren() // FUNCTION: SHH 0x107fb260
 		m_dChildren[i]->RenderChildren();
 	}
 }
-
+// Returns this item or the first descendant with the given name, or null.
 _UI::TUIElement* _UI::TUIScreenItem::Find(const TIDString& name) // FUNCTION: SHH 0x107fb2e0
 {
 	TUIElement* pElement = TUIElement::Find(name);
@@ -149,7 +149,7 @@ _UI::TUIElement* _UI::TUIScreenItem::Find(const TIDString& name) // FUNCTION: SH
 
 	return 0;
 }
-
+// Gives the position on the screen, with the offsets from controllers and from all parents added.
 void _UI::TUIScreenItem::GetRenderPosition(TVector& renderPosition) const // FUNCTION: SHH 0x107fb370
 {
 	renderPosition = m_position;
@@ -166,7 +166,7 @@ void _UI::TUIScreenItem::GetRenderPosition(TVector& renderPosition) const // FUN
 	m_pParent->GetRenderPosition(parentPosition);
 	renderPosition += parentPosition;
 }
-
+// Gives an empty rectangle at the item's position, because a plain screen item has no size.
 void _UI::TUIScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: SHH 0x107fb440
 {
 	TVector renderPosition;
@@ -176,7 +176,7 @@ void _UI::TUIScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: 
 	bounds.width = 0.0f;
 	bounds.height = 0.0f;
 }
-
+// Adds all descendants to the array, children before their parent, and this item last if asked.
 void _UI::TUIScreenItem::GetChildren(TArray<_UI::TUIScreenItem *>& dChildren, bool bIncludeRoot) // FUNCTION: SHH 0x107fb4a0
 {
 	int count = m_dChildren.Length();
@@ -187,7 +187,7 @@ void _UI::TUIScreenItem::GetChildren(TArray<_UI::TUIScreenItem *>& dChildren, bo
 		dChildren.Add(this);
 
 }
-
+// Returns the direct child with the given name, or null. Does not look further down.
 _UI::TUIScreenItem* _UI::TUIScreenItem::GetChild(TIDString name) const // FUNCTION: SHH 0x107fb510
 {
 	for (int i = 0, nChildren = m_dChildren.Length(); i < nChildren; ++i)
@@ -198,17 +198,17 @@ _UI::TUIScreenItem* _UI::TUIScreenItem::GetChild(TIDString name) const // FUNCTI
 
 	return 0;
 }
-
+// Shows or hides the item. Its children are hidden along with it.
 void _UI::TUIScreenItem::SetVisible(bool bVisible) // FUNCTION: SHH 0x107fb660
 {
 	m_bVisible = bVisible;
 }
-
+// Sets the item's own alpha, limited to 0 to 1, before parents and controllers are applied.
 void _UI::TUIScreenItem::SetBaseAlpha(float alpha) // FUNCTION: SHH 0x107fb680
 {
 	m_alpha = MMin(MMax(alpha, 0.0), 1.0);
 }
-
+// Returns whether the item and all its parents are visible.
 bool _UI::TUIScreenItem::IsVisible() const // FUNCTION: SHH 0x107fb700
 {
 	if (m_pParent && !m_pParent->IsVisible())
@@ -216,7 +216,7 @@ bool _UI::TUIScreenItem::IsVisible() const // FUNCTION: SHH 0x107fb700
 
 	return m_bVisible;
 }
-
+// Returns the alpha to draw with: the item's own, multiplied by its parents' and adjusted by controllers.
 float _UI::TUIScreenItem::GetRenderAlpha() const // FUNCTION: SHH 0x107fb730
 {
 	float alpha = GetBaseAlpha();
@@ -231,7 +231,7 @@ float _UI::TUIScreenItem::GetRenderAlpha() const // FUNCTION: SHH 0x107fb730
 
 	return alpha;
 }
-
+// Attaches a controller that adjusts how the item is drawn. Does nothing if it is attached already.
 void _UI::TUIScreenItem::AddComponent(TUIControllerComponent* pController) // FUNCTION: SHH 0x107fb7d0
 {
 	if (m_dComponents.Contains(pController) == true)
@@ -245,7 +245,7 @@ void _UI::TUIScreenItem::AddComponent(TUIControllerComponent* pController) // FU
 	m_dComponents.Add(pController);
 	pController->OnComponentAdded(this);
 }
-
+// Detaches a controller. Does nothing if it was not attached.
 void _UI::TUIScreenItem::RemoveComponent(_UI::TUIControllerComponent* pController) // FUNCTION: SHH 0x107fb820
 {
 
@@ -258,23 +258,23 @@ void _UI::TUIScreenItem::RemoveComponent(_UI::TUIControllerComponent* pControlle
 	m_dComponents.Erase(std::find(m_dComponents.Begin(), m_dComponents.End(), pController));
 	pController->OnComponentRemoved(this);
 }
-
+// Starts without text, aligned to the left and the top, at normal size.
 _UI::TUITextScreenItem::TUITextScreenItem(_UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107fb8f0
 	: TUIScreenItem(pParent, pScreen), m_eHorizontalJustification(Justify_Left), m_eVerticalJustification(Justify_Left), m_pText(0), m_heightScale(1.0f), m_widthScale(1.0f), m_bRenderPost3D(false)
 {
 }
-
+// Shows the text with the given tag in the current language.
 void _UI::TUITextScreenItem::SetText(TIDString textTag) // FUNCTION: SHH 0x107fb9d0
 {
 	m_textTag = textTag;
 	m_pText = IStandard->base.pIF->pStringTable->GetLocalText(textTag, 0).UnicodeString();
 }
-
+// Removes the text, so that nothing is drawn. The tag is kept.
 void _UI::TUITextScreenItem::ClearText() // FUNCTION: SHH 0x107fba90
 {
 	m_pText = 0;
 }
-
+// Reads or writes the text tag, font, color, alignment, scale and whether to draw after the 3D items.
 void _UI::TUITextScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107fbab0
 {
 	TUIScreenItem::XML_Serialize(f);
@@ -288,7 +288,7 @@ void _UI::TUITextScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_EnumAttr("HorizontalJustification", reinterpret_cast<int&>(m_eHorizontalJustification), _UI::UI_HORIZONTAL_TEXT_JUSTIFICATION);
 	f.XML_EnumAttr("VerticalJustification", reinterpret_cast<int&>(m_eVerticalJustification), _UI::UI_VERTICAL_TEXT_JUSTIFICATION);
 }
-
+// Offers the text tag, font, color, horizontal alignment and draw order for editing.
 void _UI::TUITextScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107fbba0
 {
 	TUIScreenItem::GetOptions(aOptionsList);
@@ -298,7 +298,7 @@ void _UI::TUITextScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION:
 	aOptionsList.Opt_AddBool("RenderPost3D", m_bRenderPost3D, 0);
 	aOptionsList.Opt_AddIntDropList("Justification", reinterpret_cast<int&>(m_eHorizontalJustification), _UI::UI_HORIZONTAL_TEXT_JUSTIFICATION, 0);
 }
-
+// Looks up the text for the tag. In Japanese the item always uses the Japanese font.
 void _UI::TUITextScreenItem::Init() // FUNCTION: SHH 0x107fbca0
 {
 	TUIScreenItem::Init();
@@ -309,12 +309,12 @@ void _UI::TUITextScreenItem::Init() // FUNCTION: SHH 0x107fbca0
 
 	SetText(m_textTag);
 }
-
+// Returns the name of the font.
 TIDString _UI::TUITextScreenItem::GetFontName() const // FUNCTION: SHH 0x107fbd80
 {
 	return m_fontName;
 }
-
+// Gives the named text color, or white if there is none, with the item's alpha applied.
 void _UI::TUITextScreenItem::GetColor(TColor& color) const // FUNCTION: SHH 0x107fbdc0
 {
 	TUITextColor* pColor = GetScreen()->GetScreenList()->GetTextColor(GetColorName());
@@ -326,12 +326,12 @@ void _UI::TUITextScreenItem::GetColor(TColor& color) const // FUNCTION: SHH 0x10
 	float alpha = GetRenderAlpha();
 	color.a = static_cast<unsigned char>(color.a * alpha);
 }
-
+// Returns the width of the text in its font, without the item's scale.
 int _UI::TUITextScreenItem::GetWidth() const // FUNCTION: SHH 0x107fbea0
 {
 	return (int)TGO::GetFontManager()->GetStringWidth(GetFontName(), GetText());
 }
-
+// Returns the height scale after the attached controllers have changed it.
 float _UI::TUITextScreenItem::GetHeightScale() const // FUNCTION: SHH 0x107fbf40
 {
 	float heightScale = m_heightScale;
@@ -342,7 +342,7 @@ float _UI::TUITextScreenItem::GetHeightScale() const // FUNCTION: SHH 0x107fbf40
 	}
 	return heightScale;
 }
-
+// Returns the width scale after the attached controllers have changed it.
 float _UI::TUITextScreenItem::GetWidthScale() const // FUNCTION: SHH 0x107fbfd0
 {
 	float heightScale = 0.0f;
@@ -353,7 +353,7 @@ float _UI::TUITextScreenItem::GetWidthScale() const // FUNCTION: SHH 0x107fbfd0
 	}
 	return widthScale;
 }
-
+// Draws the text, aligned around its position. Skips it when hidden, empty or fully transparent.
 void _UI::TUITextScreenItem::Render() // FUNCTION: SHH 0x107fc060
 {
 	if (!IsVisible())
@@ -390,7 +390,7 @@ void _UI::TUITextScreenItem::Render() // FUNCTION: SHH 0x107fc060
 	params.widthScale = GetWidthScale();
 	TGO::GetFontManager()->RenderString(params);
 }
-
+// Copies position, alpha, text, font, color, alignment and scale from another text item, but no children.
 void _UI::TUITextScreenItem::Clone(_UI::TUITextScreenItem* pScreenItem) // FUNCTION: SHH 0x107fc5e0
 {
 	if (!pScreenItem)
@@ -409,7 +409,7 @@ void _UI::TUITextScreenItem::Clone(_UI::TUITextScreenItem* pScreenItem) // FUNCT
 	SetHeightScale(pScreenItem->GetHeightScale());
 	SetWidthScale(pScreenItem->GetWidthScale());
 }
-
+// Gives the rectangle that the text covers, with alignment and scale included. A text must be set.
 void _UI::TUITextScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: SHH 0x107fc870
 {
 	TVector renderPosition;
@@ -433,37 +433,37 @@ void _UI::TUITextScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTI
 	bounds.width = TGO::GetFontManager()->GetStringWidth(GetFontName(), m_pText) * GetWidthScale();
 	bounds.height = TGO::GetFontManager()->GetStringHeight(GetFontName()) * GetHeightScale();
 }
-
+// A text item that shows a plain string instead of a translated text.
 _UI::TUINonLocalizedTextScreenItem::TUINonLocalizedTextScreenItem(_UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107fcd70
 	: TUITextScreenItem(pParent, pScreen)
 {
 }
-
+// Reads or writes the string to show.
 void _UI::TUINonLocalizedTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107fce20
 {
 	TUITextScreenItem::XML_Serialize(f);
 	f.XML_Attr("Text", m_text);
 }
-
+// Offers the string for editing.
 void _UI::TUINonLocalizedTextScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107fce60
 {
 	TUITextScreenItem::GetOptions(aOptionsList);
 	aOptionsList.Opt_AddString("Text", m_text, 0);
 }
-
+// Shows the given string as it is, without a translation. The item keeps its own copy.
 void _UI::TUINonLocalizedTextScreenItem::SetNonLocalizedText(TString text) // FUNCTION: SHH 0x107fceb0
 {
 	m_nonLocalizedText.Clear();
 	m_nonLocalizedText.AppendText(*text);
 	SetText(m_nonLocalizedText.UnicodeString());
 }
-
+// Shows the string from the settings in place of the text for the tag.
 void _UI::TUINonLocalizedTextScreenItem::Init() // FUNCTION: SHH 0x107fcf60
 {
 	TUITextScreenItem::Init();
 	SetNonLocalizedText(m_text);
 }
-
+// Frees the children's level data and forgets the string, whose memory goes away with the level.
 void _UI::TUINonLocalizedTextScreenItem::FreeLevelData() // FUNCTION: SHH 0x107fcfa0
 {
 	TUIScreenItem::FreeLevelData();
@@ -601,8 +601,8 @@ void _UI::TUINonLocalizedTextScreenItem::FreeLevelData() // FUNCTION: SHH 0x107f
 
 
 
-
-
+// Copies a piece of a longer text into one line of its own. The caller must keep the piece shorter than the
+// line buffer.
 _UI::TUITextLine::TUITextLine(const unsigned short* pSrc, unsigned short index, int count) // FUNCTION: SHH 0x107fcfd0
 {
 	ASSERTMSG(count < UI_TEXT_LINE_MAX_LENGTH, "More characters in one line of Word Wrapped Text than allowed");
@@ -618,17 +618,17 @@ _UI::TUITextLine::TUITextLine(const unsigned short* pSrc, unsigned short index, 
 	}
 	*pDest = 0;
 }
-
+// Has no text at first. Lines may be 2000 units wide, and at most 100 of them are shown.
 _UI::TUIWordWrappedTextScreenItem::TUIWordWrappedTextScreenItem(_UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107fd0d0
 	: TUITextScreenItem(pParent, pScreen), m_maxWidth(2000), m_maxLines(100), m_lineSpacing(0), m_startingLine(0)
 {
 }
-
+// Deletes the lines.
 _UI::TUIWordWrappedTextScreenItem::~TUIWordWrappedTextScreenItem() // FUNCTION: SHH 0x107fd170
 {
 	ClearAndDelete(m_dTextLines);
 }
-
+// Reads or writes the maximum width, number of lines, line spacing and first line to show.
 void _UI::TUIWordWrappedTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107fd1e0
 {
 	TUITextScreenItem::XML_Serialize(f);
@@ -637,7 +637,7 @@ void _UI::TUIWordWrappedTextScreenItem::XML_Serialize(TXMLPropertyFormatter& f) 
 	f.XML_Attr("LineSpacing", m_lineSpacing);
 	f.XML_Attr("StartingLine", m_startingLine);
 }
-
+// Offers the wrap width, line count, line spacing and first line for editing.
 void _UI::TUIWordWrappedTextScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107fd260
 {
 	TUITextScreenItem::GetOptions(aOptionsList);
@@ -646,7 +646,7 @@ void _UI::TUIWordWrappedTextScreenItem::GetOptions(TOptionsList& aOptionsList) /
 	aOptionsList.Opt_AddInteger("LineSpacing", m_lineSpacing, -2147483646, 2147483647, 0);
 	aOptionsList.Opt_AddInteger("StartingLine", m_startingLine, -2147483646, 2147483647, 0);
 }
-
+// Takes the line spacing from the height of the font if none is set.
 void _UI::TUIWordWrappedTextScreenItem::Init() // FUNCTION: SHH 0x107fd360
 {
 	TUITextScreenItem::Init();
@@ -660,7 +660,7 @@ void _UI::TUIWordWrappedTextScreenItem::Init() // FUNCTION: SHH 0x107fd360
 			m_lineSpacing = (int)pFont->GetCellHeight();
 	}
 }
-
+// Looks up the text with the given tag and splits it into lines.
 void _UI::TUIWordWrappedTextScreenItem::SetText(TIDString textTag) // FUNCTION: SHH 0x107fd420
 {
 	TUITextScreenItem::SetText(textTag);
@@ -671,9 +671,9 @@ void _UI::TUIWordWrappedTextScreenItem::SetText(TIDString textTag) // FUNCTION: 
 
 
 
-
-
-
+// Splits the text into lines no wider than the maximum width, breaking at the last space. Characters that the
+// font does not have count as spaces. A word that is too wide for a line loses its beginning, up to the
+// character that no longer fits, and leaves an empty line behind. If there is no text, the old lines stay.
 void _UI::TUIWordWrappedTextScreenItem::SetText(localization::TText text) // FUNCTION: SHH 0x107fd4c0
 {
 	TUITextScreenItem::SetText(text.UnicodeString());
@@ -740,7 +740,7 @@ void _UI::TUIWordWrappedTextScreenItem::SetText(localization::TText text) // FUN
 	TUITextLine* pLine = new TUITextLine(pText, lineStartIndex, currentIndex - lineStartIndex);
 	m_dTextLines.Add(pLine);
 }
-
+// Frees the children's level data and deletes the lines that were allocated for the level.
 void _UI::TUIWordWrappedTextScreenItem::FreeLevelData() // FUNCTION: SHH 0x107fda10
 {
 	TUIScreenItem::FreeLevelData();
@@ -754,7 +754,7 @@ void _UI::TUIWordWrappedTextScreenItem::FreeLevelData() // FUNCTION: SHH 0x107fd
 		}
 	}
 }
-
+// Skips a tag in angle brackets, or ends the line at a backslash with an n. Returns whether it found either.
 bool _UI::TUIWordWrappedTextScreenItem::OnCharacterEvent(unsigned short* pText, unsigned short pCharacter, int& currentIndex, int& lineWidth, int& lastSpaceIndex, int& totalStringLength, int& currentLine, int& lineStartIndex, bool& bSpaceFound) // FUNCTION: SHH 0x107fdab0
 {
 	if (pCharacter == L'<')
@@ -785,13 +785,13 @@ bool _UI::TUIWordWrappedTextScreenItem::OnCharacterEvent(unsigned short* pText, 
 	}
 	return false;
 }
-
+// Removes the text and all its lines.
 void _UI::TUIWordWrappedTextScreenItem::ClearText() // FUNCTION: SHH 0x107fdc20
 {
 	TUITextScreenItem::ClearText();
 	ClearAndDelete(m_dTextLines);
 }
-
+// Returns the width of the widest line, without the item's scale.
 int _UI::TUIWordWrappedTextScreenItem::GetWidth() const // FUNCTION: SHH 0x107fdc50
 {
 	int width = 0;
@@ -805,12 +805,12 @@ int _UI::TUIWordWrappedTextScreenItem::GetWidth() const // FUNCTION: SHH 0x107fd
 
 	return width;
 }
-
+// Returns the width of one line, without the item's scale. The index is not checked.
 int _UI::TUIWordWrappedTextScreenItem::GetLineWidth(int lineIndex) const // FUNCTION: SHH 0x107fdcc0
 {
 	return (int)TGO::GetFontManager()->GetStringWidth(GetFontName(), m_dTextLines[lineIndex]->lineInfo);
 }
-
+// Draws the lines from the starting line on, up to the maximum. The item's scale does not change the letters.
 void _UI::TUIWordWrappedTextScreenItem::Render() // FUNCTION: SHH 0x107fdd70
 {
 	if (!IsVisible())
@@ -853,29 +853,29 @@ void _UI::TUIWordWrappedTextScreenItem::Render() // FUNCTION: SHH 0x107fdd70
 		renderPosition.y += m_lineSpacing;
 	}
 }
-
+// Belongs to no stream group until the group is looked up by name.
 _UI::TUIStreamingScreenItem::TUIStreamingScreenItem(_UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107fe230
 	: TUIScreenItem(pParent, pScreen), m_pStreamGroup(0)
 {
 }
-
+// Only forgets the stream group, which belongs to its screen.
 _UI::TUIStreamingScreenItem::~TUIStreamingScreenItem() // FUNCTION: SHH 0x107fe2a0
 {
 	m_pStreamGroup = 0;
 }
-
+// Reads or writes the name of the stream group that loads the item's resources.
 void _UI::TUIStreamingScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107fe300
 {
 	TUIScreenItem::XML_Serialize(f);
 	f.XML_Attr("StreamGroupName", m_streamingGroupName);
 }
-
+// Offers the name of the stream group for editing.
 void _UI::TUIStreamingScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107fe340
 {
 	TUIScreenItem::GetOptions(aOptionsList);
 	aOptionsList.Opt_AddIDString("StreamGroupName", m_streamingGroupName, 0);
 }
-
+// Finds the stream group by name, registers it if needed, and joins it. Without one, nothing is streamed.
 void _UI::TUIStreamingScreenItem::SetupStreamGroup() // FUNCTION: SHH 0x107fe390
 {
 	m_pStreamGroup = rtti_cast<TUIControllerStreamGroup>(GetScreen()->GetController(m_streamingGroupName));
@@ -888,41 +888,41 @@ void _UI::TUIStreamingScreenItem::SetupStreamGroup() // FUNCTION: SHH 0x107fe390
 		m_pStreamGroup->AddStreamingScreenItem(this);
 	}
 }
-
+// Precaches the children and joins the stream group.
 void _UI::TUIStreamingScreenItem::PreCache() // FUNCTION: SHH 0x107fe400
 {
 	TUIScreenItem::PreCache();
 	SetupStreamGroup();
 }
-
+// Initializes the children and joins the stream group.
 void _UI::TUIStreamingScreenItem::Init() // FUNCTION: SHH 0x107fe420
 {
 	TUIScreenItem::Init();
 	SetupStreamGroup();
 }
-
+// Returns whether the item's stream group is loaded. Always true for an item that is not streamed.
 bool _UI::TUIStreamingScreenItem::IsLoaded() const // FUNCTION: SHH 0x107fe440
 {
 	if (IsStreamed())
 		return IStandard->base.pIF->pStreamMgr->IsStreamGroupLoaded(GetStreamGroup()->GetStreamGroupIndex());
 	return true;
 }
-
+// Returns the stream group, or null if the item is not streamed.
 _UI::TUIControllerStreamGroup* _UI::TUIStreamingScreenItem::GetStreamGroup() const // FUNCTION: SHH 0x107fe490
 {
 	return m_pStreamGroup;
 }
-
+// Has no texture yet, and is shown with and without a mouse.
 _UI::TUITextureScreenItem::TUITextureScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x107fe4b0
 	: TUIStreamingScreenItem(pParent, pScreen), m_bHideIfUsingMouse(false), m_bHideIfNotUsingMouse(false)
 {
 }
-
+// Releases the texture.
 _UI::TUITextureScreenItem::~TUITextureScreenItem() // FUNCTION: SHH 0x107fe580
 {
 	ClearTexture(false);
 }
-
+// Returns the width of the texture in pixels, or 0 without a texture.
 int _UI::TUITextureScreenItem::GetBaseWidth() const // FUNCTION: SHH 0x107fe620
 {
 	TResource<TRndTexture> pTexture = GetTexture();
@@ -932,7 +932,7 @@ int _UI::TUITextureScreenItem::GetBaseWidth() const // FUNCTION: SHH 0x107fe620
 
 	return 0;
 }
-
+// Returns the height of the texture in pixels, or 0 without a texture.
 int _UI::TUITextureScreenItem::GetBaseHeight() const // FUNCTION: SHH 0x107fe690
 {
 	TResource<TRndTexture> pTexture = GetTexture();
@@ -942,7 +942,7 @@ int _UI::TUITextureScreenItem::GetBaseHeight() const // FUNCTION: SHH 0x107fe690
 
 	return 0;
 }
-
+// Reads or writes the texture names and mouse options. A name for this platform replaces the general one.
 void _UI::TUITextureScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107fe700
 {
 	TUIStreamingScreenItem::XML_Serialize(f);
@@ -971,7 +971,7 @@ void _UI::TUITextureScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 	f.XML_Attr("HideIfUsingMouse", m_bHideIfUsingMouse);
 	f.XML_Attr("HideIfNotUsingMouse", m_bHideIfNotUsingMouse);
 }
-
+// Offers the general texture name and the mouse options for editing.
 void _UI::TUITextureScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107fe8b0
 {
 	TUIStreamingScreenItem::GetOptions(aOptionsList);
@@ -979,7 +979,7 @@ void _UI::TUITextureScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTI
 	aOptionsList.Opt_AddBool("HideIfUsingMouse", m_bHideIfUsingMouse, 0);
 	aOptionsList.Opt_AddBool("HideIfNotUsingMouse", m_bHideIfNotUsingMouse, 0);
 }
-
+// Precaches the texture in the item's stream group. The game's logo also brings in its Japanese version.
 void _UI::TUITextureScreenItem::PreCache() // FUNCTION: SHH 0x107fe950
 {
 	TUIStreamingScreenItem::PreCache();
@@ -997,13 +997,13 @@ void _UI::TUITextureScreenItem::PreCache() // FUNCTION: SHH 0x107fe950
 	if (IsStreamed())
 		IStandard->base.pIF->pRes->EndStreamGroup();
 }
-
+// Loads the texture that is named in the settings.
 void _UI::TUITextureScreenItem::Init() // FUNCTION: SHH 0x107feae0
 {
 	TUIStreamingScreenItem::Init();
 	SetTexture(m_textureFileName);
 }
-
+// Replaces the texture with another one, and keeps that one locked in memory.
 void _UI::TUITextureScreenItem::SetTexture(const TString& textureName) // FUNCTION: SHH 0x107feb10
 {
 	ClearTexture(false);
@@ -1015,7 +1015,7 @@ void _UI::TUITextureScreenItem::SetTexture(const TString& textureName) // FUNCTI
 	if (IsStreamed())
 		IStandard->base.pIF->pRes->EndStreamGroup();
 }
-
+// Unlocks and drops the texture. Can also forget its name.
 void _UI::TUITextureScreenItem::ClearTexture(bool bClearTextureName) // FUNCTION: SHH 0x107fec50
 {
 	if (IsValid())
@@ -1026,13 +1026,13 @@ void _UI::TUITextureScreenItem::ClearTexture(bool bClearTextureName) // FUNCTION
 	if (bClearTextureName)
 		m_textureFileName = "";
 }
-
+// Selects the frame of an animated texture. Does nothing without a texture.
 void _UI::TUITextureScreenItem::SetTextureFrame(unsigned int frameNumber) // FUNCTION: SHH 0x107fecf0
 {
 	if (m_pTexture.IsPtrValid())
 		m_pTexture->SetFrame(frameNumber);
 }
-
+// Returns the number of frames in the texture, or 0 without one.
 unsigned int _UI::TUITextureScreenItem::GetNumberOfTextureFrames() const // FUNCTION: SHH 0x107fed70
 {
 	if (m_pTexture.IsPtrValid())
@@ -1040,7 +1040,7 @@ unsigned int _UI::TUITextureScreenItem::GetNumberOfTextureFrames() const // FUNC
 
 	return 0;
 }
-
+// Draws the texture once it is loaded, unless the item is hidden or the mouse options rule it out.
 void _UI::TUITextureScreenItem::Render() // FUNCTION: SHH 0x107fede0
 {
 	if (!IsVisible())
@@ -1060,19 +1060,19 @@ void _UI::TUITextureScreenItem::Render() // FUNCTION: SHH 0x107fede0
 	GetRenderParams(params);
 	GetScreen()->GetScreenList()->GetManager()->RenderTexture(params);
 }
-
+// Returns the fixed render flags that all UI textures use.
 unsigned int _UI::TUITextureScreenItem::GetRenderFlags() const // FUNCTION: SHH 0x107fefb0
 {
 
 	unsigned int unk1 = 0x0c;
 	return unk1;
 }
-
+// Returns normal alpha blending.
 unsigned int _UI::TUITextureScreenItem::GetFinalBlendType() const // FUNCTION: SHH 0x107fefd0
 {
 	return RND_FINALBLEND_ALPHA;
 }
-
+// Returns the texture, or an empty reference if none is loaded.
 TResource<TRndTexture> _UI::TUITextureScreenItem::GetTexture() const // FUNCTION: SHH 0x107fefe0
 {
 	if (m_pTexture.IsPtrValid())
@@ -1080,7 +1080,7 @@ TResource<TRndTexture> _UI::TUITextureScreenItem::GetTexture() const // FUNCTION
 
 	return TResource<TRndTexture>();
 }
-
+// Fills in what is needed to draw the texture: position, size, alpha and blending.
 void _UI::TUITextureScreenItem::GetRenderParams(_UI::TUISimpleRenderParameters& params) const // FUNCTION: SHH 0x107ff050
 {
 	TVector renderPosition;
@@ -1088,7 +1088,7 @@ void _UI::TUITextureScreenItem::GetRenderParams(_UI::TUISimpleRenderParameters& 
 
 	params.Create(GetTexture(), GetRenderFlags(), GetFinalBlendType(), renderPosition, (float)GetRenderWidth(), (float)GetRenderHeight(), GetRenderAlpha(), false);
 }
-
+// Gives the rectangle centered on the item's position, though a plain item is drawn right of and below it.
 void _UI::TUITextureScreenItem::GetRenderBounds(TRectangle& bounds) const // FUNCTION: SHH 0x107ff100
 {
 	TVector renderPosition;
@@ -1098,7 +1098,7 @@ void _UI::TUITextureScreenItem::GetRenderBounds(TRectangle& bounds) const // FUN
 	bounds.x = renderPosition.x - bounds.width * 0.5f;
 	bounds.y = renderPosition.y - bounds.height * 0.5f;
 }
-
+// Shows the whole texture untinted, unscaled and unrotated, with alpha blending, unless set otherwise.
 _UI::TUIHeavyTextureScreenItem::TUIHeavyTextureScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x107ff1b0
 	: TUITextureScreenItem(pParent, pScreen), m_color(TColor::White()), m_pTextureOverride(0),
 	  m_heightScale(1.0f), m_widthScale(1.0f), m_upperLeftU(0.0f), m_upperLeftV(0.0f),
@@ -1108,7 +1108,7 @@ _UI::TUIHeavyTextureScreenItem::TUIHeavyTextureScreenItem(TUIScreenItem* pParent
 	  m_bAdditiveMode(false), m_bInvertVertically(false), m_bInvertHorizontally(false), m_bPost3D(false)
 {
 }
-
+// Reads or writes the UV corners, mirroring, rotation, scale, blending, alignment and color.
 void _UI::TUIHeavyTextureScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107ff330
 {
 	TUITextureScreenItem::XML_Serialize(f);
@@ -1136,7 +1136,7 @@ void _UI::TUIHeavyTextureScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // 
 	f.XML_Attr("Green", m_color.g);
 	f.XML_Attr("Blue", m_color.b);
 }
-
+// Offers the UV corners, mirroring, rotation, scale, blending, alignment and color for editing.
 void _UI::TUIHeavyTextureScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ff540
 {
 	TUITextureScreenItem::GetOptions(aOptionsList);
@@ -1159,14 +1159,14 @@ void _UI::TUIHeavyTextureScreenItem::GetOptions(TOptionsList& aOptionsList) // F
 	aOptionsList.Opt_AddIntDropList("VerticalJustification", reinterpret_cast<int&>(m_eVerticalJustification), UI_VERTICAL_TEXT_JUSTIFICATION, 0);
 	aOptionsList.Opt_AddColor("Color", m_color, 0);
 }
-
+// Returns the texture shown in place of the item's own, such as a movie frame, or null.
 TRndTexture* _UI::TUIHeavyTextureScreenItem::GetTextureOverride() const // FUNCTION: SHH 0x107ffb90
 {
 	if (m_pTextureOverride)
 		return m_pTextureOverride;
 	return 0;
 }
-
+// Builds the four corners from the UVs, mirrors, rotates and aligns them, and moves them into place.
 void _UI::TUIHeavyTextureScreenItem::GetRenderParams(TUISimpleRenderParameters& params) const // FUNCTION: SHH 0x107ffbc0
 {
 	TColor color;
@@ -1217,18 +1217,18 @@ void _UI::TUIHeavyTextureScreenItem::GetRenderParams(TUISimpleRenderParameters& 
 	GetRenderPosition(renderPosition);
 	params.AdjustRenderPosition(renderPosition);
 }
-
+// Returns the blend type from the settings. The additive option has no influence on it.
 unsigned int _UI::TUIHeavyTextureScreenItem::GetFinalBlendType() const // FUNCTION: SHH 0x107fff00
 {
 	return m_finalBlendType;
 }
-
+// Returns the same render flags as a plain texture item.
 unsigned int _UI::TUIHeavyTextureScreenItem::GetRenderFlags() const // FUNCTION: SHH 0x107fff20
 {
 	unsigned int flags = TUITextureScreenItem::GetRenderFlags();
 	return flags;
 }
-
+// Gives the item's color as changed by controllers. The alpha comes only from the item's render alpha.
 void _UI::TUIHeavyTextureScreenItem::GetColor(TColor& color) const // FUNCTION: SHH 0x107fff40
 {
 	color = m_color;
@@ -1240,7 +1240,7 @@ void _UI::TUIHeavyTextureScreenItem::GetColor(TColor& color) const // FUNCTION: 
 
 	color.a = (unsigned char)(GetRenderAlpha() * 255.0);
 }
-
+// Returns the texture's height scale, including the effect of attached controllers.
 float _UI::TUIHeavyTextureScreenItem::GetHeightScale() const // FUNCTION: SHH 0x107fffe0
 {
 	float heightScale = m_heightScale;
@@ -1251,7 +1251,7 @@ float _UI::TUIHeavyTextureScreenItem::GetHeightScale() const // FUNCTION: SHH 0x
 	}
 	return heightScale;
 }
-
+// Returns the texture's width scale, including the effect of attached controllers.
 float _UI::TUIHeavyTextureScreenItem::GetWidthScale() const // FUNCTION: SHH 0x10800070
 {
 	float widthScale = m_widthScale;
@@ -1262,7 +1262,7 @@ float _UI::TUIHeavyTextureScreenItem::GetWidthScale() const // FUNCTION: SHH 0x1
 	}
 	return widthScale;
 }
-
+// Returns the rotation in degrees, including the effect of attached controllers.
 int _UI::TUIHeavyTextureScreenItem::GetRotation() const // FUNCTION: SHH 0x10800100
 {
 	int degrees = m_rotation;
@@ -1272,7 +1272,7 @@ int _UI::TUIHeavyTextureScreenItem::GetRotation() const // FUNCTION: SHH 0x10800
 	}
 	return degrees;
 }
-
+// Returns the width to draw. An override texture is drawn in its own width, without scaling.
 int _UI::TUIHeavyTextureScreenItem::GetRenderWidth() const // FUNCTION: SHH 0x10800170
 {
 	if (m_pTextureOverride)
@@ -1281,7 +1281,7 @@ int _UI::TUIHeavyTextureScreenItem::GetRenderWidth() const // FUNCTION: SHH 0x10
 
 	return static_cast<int>(TUITextureScreenItem::GetRenderWidth() * GetWidthScale());
 }
-
+// Returns the height to draw. An override texture is drawn in its own height, without scaling.
 int _UI::TUIHeavyTextureScreenItem::GetRenderHeight() const // FUNCTION: SHH 0x108001d0
 {
 	if (m_pTextureOverride)
@@ -1290,7 +1290,7 @@ int _UI::TUIHeavyTextureScreenItem::GetRenderHeight() const // FUNCTION: SHH 0x1
 
 	return static_cast<int>(TUITextureScreenItem::GetRenderHeight() * GetHeightScale());
 }
-
+// Selects the part of the texture to show. The drawn size changes along with it.
 void _UI::TUIHeavyTextureScreenItem::SetUV(float minU, float maxU, float minV, float maxV) // FUNCTION: SHH 0x10800230
 {
 	m_upperLeftU = minU;
@@ -1302,7 +1302,7 @@ void _UI::TUIHeavyTextureScreenItem::SetUV(float minU, float maxU, float minV, f
 	m_lowerLeftV = maxV;
 	m_lowerRightV = maxV;
 }
-
+// Converts a position on the 1280 unit wide UI screen to pixels. Uses the width's factor for y as well.
 void _UI::ScaleForResolution(TVector& screenPositon) // FUNCTION: SHH 0x108002c0
 {
 	float scale = (float)IStandard->base.pIF->pDynamicParams->ScreenResWidth / 1280.0;
@@ -1310,7 +1310,7 @@ void _UI::ScaleForResolution(TVector& screenPositon) // FUNCTION: SHH 0x108002c0
 	screenPositon.x *= scale;
 	screenPositon.y *= scale;
 }
-
+// Creates a white light that shines in all directions, with a range of 100.
 _UI::TUILightScreenItem::TUILightScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x10800330 // The allocation cleanup lands at a different unwind frame offset.
 	: TUIScreenItem(pParent, pScreen), m_color(255, 255, 255, 255), m_pLight(0), m_range(100)
 {
@@ -1319,19 +1319,19 @@ _UI::TUILightScreenItem::TUILightScreenItem(TUIScreenItem* pParent, TUIScreen* p
 	m_pLight->SetInner(1.7453293f);
 	m_pLight->SetOuter(3.1415927f);
 }
-
+// Deletes the light.
 _UI::TUILightScreenItem::~TUILightScreenItem() // FUNCTION: SHH 0x10800450
 {
 	if (m_pLight)
 		m_pLight->MarkForDeletion();
 	m_pLight = 0;
 }
-
+// Returns the renderer's light. It stays owned by this item.
 TRndLight* _UI::TUILightScreenItem::GetLight() const // FUNCTION: SHH 0x108004c0
 {
 	return m_pLight;
 }
-
+// Reads or writes the light's color and range.
 void _UI::TUILightScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x108004e0
 {
 	TUIScreenItem::XML_Serialize(f);
@@ -1341,21 +1341,21 @@ void _UI::TUILightScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 	f.XML_Attr("Blue", m_color.b);
 	f.XML_Attr("Range", m_range);
 }
-
+// Offers the light's color and range for editing.
 void _UI::TUILightScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10800550
 {
 	TUIScreenItem::GetOptions(aOptionsList);
 	aOptionsList.Opt_AddColor("LightColor", m_color, 0);
 	aOptionsList.Opt_AddInteger("Range", m_range, 0, INT_MAX, 0);
 }
-
+// Gives the light the color and range from the settings.
 void _UI::TUILightScreenItem::Init() // FUNCTION: SHH 0x108005d0
 {
 	TUIScreenItem::Init();
 	m_pLight->SetColor(TRGB(m_color));
 	m_pLight->SetRange(static_cast<float>(m_range));
 }
-
+// Places the light in the UI camera's world so that it lies at the item's position on the screen.
 void _UI::TUILightScreenItem::Tick(float elapsed) // FUNCTION: SHH 0x10800690
 {
 	TUIScreenItem::Tick(elapsed);
@@ -1371,17 +1371,17 @@ void _UI::TUILightScreenItem::Tick(float elapsed) // FUNCTION: SHH 0x10800690
 	IUIManager::Instance()->GetCamera()->ProjectScreenToWorld(meshWorld.rl, meshScreen, false, renderPosition.z);
 	m_pLight->SetPosition(meshWorld.rl);
 }
-
+// Has no mesh or weapon yet. Drawn in the UI's 3D list by default.
 _UI::TUIMeshScreenItem::TUIMeshScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x10800740
 	: TUIStreamingScreenItem(pParent, pScreen), m_glowMeshIdx(0xffff), m_pMesh(0), m_pWeapon(0), m_xRotation(0.0f), m_yRotation(0.0f), m_zRotation(0.0f), m_scale(1.0f), m_bRenderInWorldList(false)
 {
 }
-
+// Deletes the mesh, or gives a borrowed weapon back.
 _UI::TUIMeshScreenItem::~TUIMeshScreenItem() // FUNCTION: SHH 0x10800850
 {
 	ReleaseMeshAndWeapon();
 }
-
+// Drops the mesh and unlinks its lights. A weapon is not deleted; if not held, it returns to its old place.
 void _UI::TUIMeshScreenItem::ReleaseMeshAndWeapon() // FUNCTION: SHH 0x108008e0
 {
 	if (m_pMesh)
@@ -1427,7 +1427,7 @@ void _UI::TUIMeshScreenItem::ReleaseMeshAndWeapon() // FUNCTION: SHH 0x108008e0
 		m_pMesh = 0;
 	}
 }
-
+// Reads or writes the model, rotation, scale, linked lights and which render list to use.
 void _UI::TUIMeshScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10800b70
 {
 	TUIStreamingScreenItem::XML_Serialize(f);
@@ -1439,7 +1439,7 @@ void _UI::TUIMeshScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("RenderInWorldList", m_bRenderInWorldList);
 	f.XML_ChildValueList("LightLink", m_dLightLinkList);
 }
-
+// Offers the model, rotation and linked lights for editing, but not the scale.
 void _UI::TUIMeshScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x10800c30
 {
 	TUIStreamingScreenItem::GetOptions(aOptionsList);
@@ -1449,7 +1449,7 @@ void _UI::TUIMeshScreenItem::GetOptions(TOptionsList& aOptionsList) // FUNCTION:
 	aOptionsList.Opt_AddFloat("ZRotation", m_zRotation, -1.0e38f, 1.0e38f, "%0.2f", 0);
 	aOptionsList.Opt_AddIDStringArray("LinkedLights", m_dLightLinkList, 0);
 }
-
+// Returns the mesh attachment with the given name, or null.
 TGMAttachment* _UI::TUIMeshScreenItem::GetAttachment(TIDString name) const // FUNCTION: SHH 0x10800e00
 {
 	if (!m_pMesh)
@@ -1464,7 +1464,7 @@ TGMAttachment* _UI::TUIMeshScreenItem::GetAttachment(TIDString name) const // FU
 
 	return 0;
 }
-
+// Loads and lights a new model, with its "Glow" part hidden. A mesh that outlives the level is never replaced.
 void _UI::TUIMeshScreenItem::SetMesh(const TString& meshName) // FUNCTION: SHH 0x10800f80
 {
 	if (m_pMesh && Mem_DataIsInGlobalHeap(m_pMesh))
@@ -1500,7 +1500,7 @@ void _UI::TUIMeshScreenItem::SetMesh(const TString& meshName) // FUNCTION: SHH 0
 	GetMeshCenter();
 	AddModelToLights();
 }
-
+// Shows a weapon from the game for inspection, or its upgrade if it is upgraded, with the glow part hidden.
 void _UI::TUIMeshScreenItem::SetWeapon(const IWeapon* pWeapon, TIDString& glowName) // FUNCTION: SHH 0x10801340
 {
 	if (!pWeapon)
@@ -1531,12 +1531,12 @@ void _UI::TUIMeshScreenItem::SetWeapon(const IWeapon* pWeapon, TIDString& glowNa
 
 	m_pWeapon->BeginAction(WEAPON_ACTION_INSPECT, 0);
 }
-
+// Lets go of the mesh or weapon.
 void _UI::TUIMeshScreenItem::Release() // FUNCTION: SHH 0x108014c0
 {
 	ReleaseMeshAndWeapon();
 }
-
+// Stores the center of the model, around which it is turned, and puts the mesh in place. Returns nothing.
 void _UI::TUIMeshScreenItem::GetMeshCenter() // FUNCTION: SHH 0x108014e0
 {
 	if (m_pMesh->m_pModel.IsResourceValid())
@@ -1547,7 +1547,7 @@ void _UI::TUIMeshScreenItem::GetMeshCenter() // FUNCTION: SHH 0x108014e0
 		UpdateMesh(0.0f);
 	}
 }
-
+// Lets all linked lights shine on the model.
 void _UI::TUIMeshScreenItem::AddModelToLights() // FUNCTION: SHH 0x108015a0
 {
 	if (m_pMesh->m_pModel.IsResourceValid())
@@ -1560,7 +1560,7 @@ void _UI::TUIMeshScreenItem::AddModelToLights() // FUNCTION: SHH 0x108015a0
 		}
 	}
 }
-
+// Precaches the model in the item's stream group, with its attachment and material files if they exist.
 void _UI::TUIMeshScreenItem::PreCache() // FUNCTION: SHH 0x108016a0
 {
 	TUIStreamingScreenItem::PreCache();
@@ -1585,7 +1585,7 @@ void _UI::TUIMeshScreenItem::PreCache() // FUNCTION: SHH 0x108016a0
 	if (IsStreamed())
 		IStandard->base.pIF->pRes->EndStreamGroup();
 }
-
+// Finds the linked lights by name on this screen. Logs an error for each name that is not a light.
 void _UI::TUIMeshScreenItem::CreateLightList() // FUNCTION: SHH 0x108018e0
 {
 	for (int i = 0, nLinks = m_dLightLinkList.Length(); i < nLinks; ++i)
@@ -1597,7 +1597,7 @@ void _UI::TUIMeshScreenItem::CreateLightList() // FUNCTION: SHH 0x108018e0
 			Log(TString("UIERROR: Invalid Light Link"));
 	}
 }
-
+// Links the lights and loads the model. For a streamed one, only locks the files that go with the model.
 void _UI::TUIMeshScreenItem::Init() // FUNCTION: SHH 0x10801a10
 {
 	TUIStreamingScreenItem::Init();
@@ -1630,7 +1630,7 @@ void _UI::TUIMeshScreenItem::Init() // FUNCTION: SHH 0x10801a10
 		SetMesh(m_meshFileName);
 	}
 }
-
+// Deletes the mesh if it was allocated for the level. The child items are not told.
 void _UI::TUIMeshScreenItem::FreeLevelData() // FUNCTION: SHH 0x10801d80
 {
 	if (m_pMesh)
@@ -1646,17 +1646,17 @@ void _UI::TUIMeshScreenItem::FreeLevelData() // FUNCTION: SHH 0x10801d80
 		}
 	}
 }
-
+// Loads the model now that its stream group is in memory.
 void _UI::TUIMeshScreenItem::OnStreamGroupLoaded() // FUNCTION: SHH 0x10801e10
 {
 	SetMesh(m_meshFileName);
 }
-
+// Drops the mesh or weapon when the stream group goes out of memory.
 void _UI::TUIMeshScreenItem::OnStreamGroupUnloaded() // FUNCTION: SHH 0x10801e30
 {
 	ReleaseMeshAndWeapon();
 }
-
+// Keeps the mesh in place on the screen, unless it is a weapon that the player is inspecting.
 void _UI::TUIMeshScreenItem::Tick(float elapsed) // FUNCTION: SHH 0x10801e50
 {
 	TUIScreenItem::Tick(elapsed);
@@ -1670,7 +1670,7 @@ void _UI::TUIMeshScreenItem::Tick(float elapsed) // FUNCTION: SHH 0x10801e50
 		UpdateMesh(elapsed);
 	}
 }
-
+// Returns the lerp value that a lerp controller has set, or 0 without one.
 float _UI::TUIMeshScreenItem::GetLerpPercent() const // FUNCTION: SHH 0x10801ec0
 {
 	float lerpPercent = 0.0f;
@@ -1680,7 +1680,7 @@ float _UI::TUIMeshScreenItem::GetLerpPercent() const // FUNCTION: SHH 0x10801ec0
 	}
 	return lerpPercent;
 }
-
+// Draws the mesh once it is loaded, with the lerp value and the item's alpha applied.
 void _UI::TUIMeshScreenItem::Render() // FUNCTION: SHH 0x10801f30
 {
 	if (!IsVisible())
@@ -1702,7 +1702,7 @@ void _UI::TUIMeshScreenItem::Render() // FUNCTION: SHH 0x10801f30
 			m_pMesh->m_pModel->AddToRenderList(TRndScene::GetDefaultUI3DListID(), 1);
 	}
 }
-
+// Places the mesh at its screen position, turned around its center and scaled with the resolution.
 void _UI::TUIMeshScreenItem::UpdateMesh(float elapsed) // FUNCTION: SHH 0x108020d0
 {
 	if (!IsValid())
@@ -1749,7 +1749,7 @@ void _UI::TUIMeshScreenItem::UpdateMesh(float elapsed) // FUNCTION: SHH 0x108020
 
 	m_pMesh->Update_Base(meshWorld, elapsed, m_scale * ((float)IStandard->base.pIF->pDynamicParams->ScreenResWidth * (1.0f / 1280.0f)), TVector::ZERO);
 }
-
+// Adds a light that shines on the mesh, unless it is linked already. The mesh must be loaded.
 void _UI::TUIMeshScreenItem::AddLight(_UI::TUILightScreenItem* pLight) // FUNCTION: SHH 0x10802610
 {
 	for (int i = 0, listLength = m_dLightList.Length(); i < listLength; ++i)
@@ -1760,16 +1760,16 @@ void _UI::TUIMeshScreenItem::AddLight(_UI::TUILightScreenItem* pLight) // FUNCTI
 	m_dLightList.Add(pLight);
 	pLight->GetLight()->AddToRenderable(m_pMesh->m_pModel.GetPtr());
 }
-
+// A texture item for the mouse cursor, with nothing set up yet.
 _UI::TUIMouseCursorScreenItem::TUIMouseCursorScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x108026e0
 	: TUIHeavyTextureScreenItem(pParent, pScreen)
 {
 }
-
+// Nothing to release beyond the texture.
 _UI::TUIMouseCursorScreenItem::~TUIMouseCursorScreenItem() // FUNCTION: SHH 0x10802710
 {
 }
-
+// Loads the cursor texture and starts hidden.
 void _UI::TUIMouseCursorScreenItem::Init() // FUNCTION: SHH 0x10802730
 {
 	TUITextureScreenItem::Init();

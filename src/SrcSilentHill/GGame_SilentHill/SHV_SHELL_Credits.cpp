@@ -29,17 +29,17 @@
 
 
 
-
+// Starts at the first line of the credits.
 _UI::TUICreditsScript::TUICreditsScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d8cc10
 	: TUISilentHillScript(pMasterScript), m_timeUntilNextCredit(0.0f), m_currentCreditIndex(0), m_currentCreditScreenItemIndex(0)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUICreditsScript::~TUICreditsScript() // FUNCTION: SHH 0x10d8cca0
 {
 }
 
-
+// Loads the credits text ahead of time.
 void _UI::TUICreditsScript::PreCache() // FUNCTION: SHH 0x10d8cd10
 {
 	IStandard->base.pIF->pRes->PreCache("SHVcredits", RESOURCETYPE_STANDARDTEXT, 0);
@@ -57,7 +57,7 @@ void _UI::TUICreditsScript::OnMapUnload() // FUNCTION: SHH 0x10d8cd80
 		}
 	}
 }
-
+// Reads the credits line by line from the "SHVcredits" text, blank lines included.
 void _UI::TUICreditsScript::Init() // FUNCTION: SHH 0x10d8cf70
 {
 	m_dCreditsList.Clear();
@@ -80,7 +80,7 @@ void _UI::TUICreditsScript::Init() // FUNCTION: SHH 0x10d8cf70
 
 	IStandard->base.pIF->Res()->Unlock(pTextReader.m_pResBase, false, false);
 }
-
+// Starts the credits over from the first line, whatever the message is. Always returns true.
 bool _UI::TUICreditsScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10d8d1a0
 {
 
@@ -91,7 +91,7 @@ bool _UI::TUICreditsScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10d
 
 	return true;
 }
-
+// Sends the next line up the credits screen when it is due. Ends 12 seconds after the last, or if skipped.
 void _UI::TUICreditsScript::Tick(float elapsed) // FUNCTION: SHH 0x10d8d220
 {
 	if (GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetName() != TIDStringLiteral("CreditsScreen"))
@@ -184,7 +184,7 @@ void _UI::TUICreditsScript::Tick(float elapsed) // FUNCTION: SHH 0x10d8d220
 	IncrementCreditScreenItemIndex();
 }
 
-
+// Moves on to the next text item of the credits list, and back to the first after the last one.
 void _UI::TUICreditsScript::IncrementCreditScreenItemIndex() // FUNCTION: SHH 0x10d8d800
 {
 	++m_currentCreditScreenItemIndex;
@@ -215,7 +215,7 @@ _UI::TUINonLocalizedTextScreenItem* _UI::TUICreditsScript::GetNextCredit() const
 
 	return 0;
 }
-
+// Returns the controller that moves the current text item, or 0 if there is none.
 _UI::TUIControllerMovementTimer* _UI::TUICreditsScript::GetNextCreditMover() const // FUNCTION: SHH 0x10d8d960
 {
 	TUIController* pCreditsMoverList = GetCreditsMoverListScreenItem();
@@ -231,7 +231,7 @@ _UI::TUIControllerMovementTimer* _UI::TUICreditsScript::GetNextCreditMover() con
 
 	return 0;
 }
-
+// Stops all moving credit lines and the Havok logo, so that the credits can start over.
 void _UI::TUICreditsScript::ResetCreditMovers() // FUNCTION: SHH 0x10d8da20
 {
 	TUIController* pCreditsListController = GetCreditsMoverListScreenItem();
@@ -253,12 +253,12 @@ void _UI::TUICreditsScript::ResetCreditMovers() // FUNCTION: SHH 0x10d8da20
 		pHavokLogoMover->Untrigger();
 	}
 }
-
+// Returns the screen item that contains the text items for the credit lines.
 _UI::TUIScreenItem* _UI::TUICreditsScript::GetCreditsListScreenItem() const // FUNCTION: SHH 0x10d8db60
 {
 	return rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("CreditsScreen"))->GetScreenItem("CreditsList"));
 }
-
+// Returns the controller that contains the movers for the credit lines.
 _UI::TUIController* _UI::TUICreditsScript::GetCreditsMoverListScreenItem() const // FUNCTION: SHH 0x10d8dc10
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("CreditsScreen"))->GetController("CreditsMoverList"));

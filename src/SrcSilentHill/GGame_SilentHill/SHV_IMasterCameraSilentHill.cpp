@@ -63,8 +63,8 @@ INSTANCE_IMPLEMENT(ICameraControlManagerSilentHill, ICameraControlManager) // FU
 
 
 
-
-
+// Follows the camera input more directly than the base class, and does not fade out objects that stand between
+// the camera and the player.
 ICameraControlManagerSilentHill::ICameraControlManagerSilentHill() // FUNCTION: SHH 0x10d35060
 {
 
@@ -74,15 +74,15 @@ ICameraControlManagerSilentHill::ICameraControlManagerSilentHill() // FUNCTION: 
 
 
 
-
+// Nothing to release beyond the members.
 ICameraControlManagerSilentHill::~ICameraControlManagerSilentHill() // FUNCTION: SHH 0x10d350a0
 {
 }
 
 
 
-
-
+// Adds the game's own camera components to the list the editor offers. The two placeholders keep each entry's
+// position equal to its component id.
 void ICameraControlManagerSilentHill::Prop_SerializeControllerItems(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d350c0
 {
 	ICameraControlManager::Prop_SerializeControllerItems(pScriptDef);
@@ -135,7 +135,7 @@ void ICameraControlManagerSilentHill::Prop_SerializeControllerItems(TScriptDef* 
 // The trait switch macros are recovered from the repeated destruction and construction sequences.
 #define DESTROY_CAMERA_TRAIT(Id, Component) case Id: if (TraitDestroy.GetData()) Component::Destructor(TraitDestroy.GetData()); TraitDestroy.SetData(0, 0); break;
 #define CONSTRUCT_CAMERA_TRAIT(Id, Component) case Id: TraitConstruct.SetData(Id, Component::Constructor()); ASSERT(TraitConstruct.GetData()); break;
-
+// Replaces the component in Dst with a new one of type nTrait. Types below 18 are left to the base class.
 void ICameraControlManagerSilentHill::SetTrait(unsigned int nTrait, TCameraControlComponentController& Dst) // FUNCTION: SHH 0x10d357b0
 {
 	if (nTrait < 18) return ICameraControlManager::SetTrait(nTrait, Dst);
@@ -267,7 +267,7 @@ TCameraControlComponentBase* ICameraControlManagerSilentHill::SetupInstanceContr
 
 
 
-
+// Loads the default cameras, then triggers the Navigation camera and makes it the default one.
 void ICameraControlManagerSilentHill::AddDefaultCameras() // FUNCTION: SHH 0x10d37ec0
 {
 	ICameraControlManager::AddDefaultCameras();
@@ -292,7 +292,7 @@ void ICameraControlManagerSilentHill::AddDefaultCameras() // FUNCTION: SHH 0x10d
 
 
 
-
+// When a map unloads, untriggers the Navigation camera and triggers it again, so that it starts afresh.
 void ICameraControlManagerSilentHill::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10d37f00
 {
 	switch (eEvent)

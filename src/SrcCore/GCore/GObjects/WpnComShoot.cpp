@@ -41,13 +41,13 @@
 
 
 
-
+// Starts with one second between shots and without a muzzle flash light or a rate read from XML.
 TWeaponComponentShoot::TWeaponComponentShoot() // FUNCTION: SHH 0x10467280
 	: m_FiringRate(1.0f), m_ElapsedSinceLastFire(0.0f), m_reticuleType(0), m_pLightMuzzleFlashForward(0), m_bInitialized(false), RoundsPerSec(0)
 {
 	SetType(WEAPON_COMPONENT_SHOOT);
 }
-
+// Releases the muzzle effects. Leaves the light for the muzzle flash in the level.
 TWeaponComponentShoot::~TWeaponComponentShoot() // FUNCTION: SHH 0x104673e0
 {
 	for (unsigned int i = 0; i < m_pMuzzleFireFX.Length(); ++i)
@@ -58,9 +58,9 @@ TWeaponComponentShoot::~TWeaponComponentShoot() // FUNCTION: SHH 0x104673e0
 }
 
 
-
-
-
+// Fires one shot with sound, muzzle flash and shell casing; an upgraded weapon uses those of the upgrade. In
+// the use state, actionData is an accuracy factor (float), otherwise the fire group to use (int, 0 for any).
+// The accuracy depends on the distance to the target. Returns false if the weapon can't fire now.
 bool TWeaponComponentShoot::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10467530
 {
 	switch (actionToFulfill)
@@ -236,7 +236,7 @@ bool TWeaponComponentShoot::BeginAction(const int actionToFulfill, void* actionD
 
 
 
-
+// Ends the shot and makes the weapon ready again if this component was in use. Always returns true.
 bool TWeaponComponentShoot::EndAction(const int actionFinished) // FUNCTION: SHH 0x10467f00
 {
 	switch (actionFinished)
@@ -254,12 +254,12 @@ bool TWeaponComponentShoot::EndAction(const int actionFinished) // FUNCTION: SHH
 }
 
 
-
+// Does nothing when the weapon bumps into something.
 void TWeaponComponentShoot::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10467f60
 {
 }
 
-
+// Returns true for the shoot action, if actionData is null or names this component's fire group.
 bool TWeaponComponentShoot::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10467f70
 {
 	if (actionToFulfill == WEAPON_ACTION_SHOOT)
@@ -278,8 +278,8 @@ bool TWeaponComponentShoot::HasActionAvailable(const int actionToFulfill, void* 
 }
 
 
-
-
+// Creates a white light at the muzzle that flashes once per trigger. The Uzi and the Scorpion get none. Always
+// returns true.
 bool TWeaponComponentShoot::Init(IWeapon* owner) // FUNCTION: SHH 0x10467fb0
 {
 	TWeaponComponentBase::Init(owner);
@@ -353,8 +353,8 @@ bool TWeaponComponentShoot::Init(IWeapon* owner) // FUNCTION: SHH 0x10467fb0
 
 
 
-
-
+// Attaches the muzzle effect to the gun, prepares the shell casings and loads the firing sound. Only the first
+// call does anything.
 void TWeaponComponentShoot::InitInLevel() // FUNCTION: SHH 0x10468230
 {
 	if (m_bInitialized)
@@ -411,9 +411,9 @@ void TWeaponComponentShoot::InitInLevel() // FUNCTION: SHH 0x10468230
 
 
 
-
-
-
+// Answers questions about accuracy, ammo per shot, range, muzzle velocity, ranking, reticule and readiness to
+// fire. Fills in range and muzzle velocity but returns false for them. For a target beyond the last range
+// entry, the accuracy answer reads past the end of the list.
 bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x104683f0
 {
 	switch (questionAsked)
@@ -534,18 +534,18 @@ bool TWeaponComponentShoot::Question(eWeaponQuestions questionAsked, void* quest
 
 
 
-
+// Has nothing to reset, and returns true.
 bool TWeaponComponentShoot::ReInitialize() // FUNCTION: SHH 0x10468780
 {
 	return true;
 }
-
+// Has nothing to save or load, and returns true.
 bool TWeaponComponentShoot::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x10468790
 {
 	return true;
 }
 
-
+// Counts the time since the last shot, which limits how fast the weapon can fire.
 void TWeaponComponentShoot::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104687a0
 {
 	m_ElapsedSinceLastFire += params.elapsed;
@@ -555,12 +555,12 @@ void TWeaponComponentShoot::Tick(const TGTickParams& params) // FUNCTION: SHH 0x
 
 
 
-
+// Ignores the state that the weapon enters.
 void TWeaponComponentShoot::WeaponStateEntering(const eWeaponStates) // FUNCTION: SHH 0x104687d0
 {
 }
 
-
+// Has no effect: only looks up the weapon while the component is in use.
 void TWeaponComponentShoot::WeaponStateExiting() // FUNCTION: SHH 0x104687e0
 {
 	bool bInUse = GetInUse();
@@ -583,9 +583,9 @@ void TWeaponComponentShoot::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 
 
 
 
-
-
-
+// Transfers the shooting settings to or from XML: fire group, rate, ammo, accuracy by range, effects, sounds,
+// reticule, rumble and ranking. The file gives the rate in shots per second; reading turns it into the seconds
+// between shots.
 void TWeaponComponentShoot::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104688b0
 {
 	f.XML_Attr("FireGroup", m_FireGroup);
@@ -616,20 +616,20 @@ void TWeaponComponentShoot::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 }
 
 
-
+// Transfers one range entry to or from XML: how far it reaches, the accuracy within it and the "to hit" speed.
 void TShootRangeInformation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10468ab0
 {
 	f.XML_Attr("RangeLimit", m_RangeLimit);
 	f.XML_Attr("AccuracyInRange", m_AccuracyInRange);
 	f.XML_Attr("ToHitSpeed", m_ToHitSpeed);
 }
-
+// Sets which effect to show for ejected shell casings and the attachment point where it appears.
 void TShellCasingsFX::Setup(const TIDString& shellCasingFXId, const TIDString& shellCasingAttachmentId) // FUNCTION: SHH 0x10468b00
 {
 	m_shellCasingFXId = shellCasingFXId;
 	m_shellCasingAttachmentId = shellCasingAttachmentId;
 }
-
+// Loads the shell casing effect, if one is set, and finds the point on the weapon where it appears.
 void TShellCasingsFX::Init(IObject* owner) // FUNCTION: SHH 0x10468b30
 {
 	if (!m_shellCasingFXId.IsEmpty())
@@ -638,7 +638,7 @@ void TShellCasingsFX::Init(IObject* owner) // FUNCTION: SHH 0x10468b30
 			m_shellCasingAttachmentPoint = owner->Attachment_Get(m_shellCasingAttachmentId, true);
 	}
 }
-
+// Shows the shell casing effect at its attachment point, or at the weapon's origin if there is none.
 void TShellCasingsFX::Trigger(const IObject* owner) // FUNCTION: SHH 0x10468ba0
 {
 	if (!m_shellCasingFXId.IsEmpty())

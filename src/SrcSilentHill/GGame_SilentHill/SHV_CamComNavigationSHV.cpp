@@ -70,8 +70,8 @@ static const double DEGREES_TO_RADIANS = (float)(3.14159265358979323846 / 180.0)
 
 
 
-
-
+// Starts 130 units from the player, looking 10 degrees down. The pitch limits start the wrong way round (89 to
+// -89), so the settings have to supply them.
 TCamComNavigationSHV::TCamComNavigationSHV() // FUNCTION: SHH 0x10d2a810
 	: m_InitialOffset(0.0f, 0.0f, 0.0f), m_CollisionOffset(0.0f, 0.0f, 0.0f), m_CameraFocus(0.0f, 0.0f, 1.0f), m_CameraFocusSmoothing(0.0f, 0.0f, 0.0f), m_CameraPosition(0.0f, 0.0f, 0.0f), m_CameraPositionSmoothing(0.0f, 0.0f, 0.0f), m_CameraFocusWorking(0.0f, 0.0f, 1.0f), m_CameraPositionWorking(0.0f, 0.0f, 0.0f), m_Pitch(-10.0f), m_TargetPitch(-10.0f), m_PitchMin(89.0f), m_PitchMax(-89.0f), m_PitchRate(1.0f), m_PitchSmoothing(0.0f), m_YawRate(0.0f), m_Yaw(0.0f), m_YawSmoothing(0.0f), m_CameraDistance(130.0f), m_CameraDistanceSmoothing(0.0f), m_TargetCameraDistance(0.0f), m_CameraDistanceSmoothingVelocity(0.0f), m_resetTimer(0.0f), m_resetTime(0.0f), m_eReturningFromAnimatedCameraState(DO_NOTHING), m_returningFromAnimCamDistance(0.0f), m_animCamInitialOffset(TVector::ZERO), m_animCamInitialFocusOffset(TVector::ZERO), m_t(0.0f), m_interpToDaveVModeTime(0.0f), m_lastPlayerPosition(TVector::ZERO), m_interpTimePerApplication(0.0f)
 {
@@ -79,15 +79,15 @@ TCamComNavigationSHV::TCamComNavigationSHV() // FUNCTION: SHH 0x10d2a810
 
 
 
-
+// Nothing to release beyond the members.
 TCamComNavigationSHV::~TCamComNavigationSHV() // FUNCTION: SHH 0x10d2ac80
 {
 }
 
 
-
-
-
+// Reads or writes the offsets from the player, pitch limits, distance, smoothing, the blend time after an
+// animated camera, and the list of camera modes. The yaw and pitch rates are stored too, but the camera does
+// not use them.
 void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d2acf0
 {
 	f.XML_Element("Offset", m_InitialOffset, 0, "id");
@@ -104,10 +104,10 @@ void TCamComNavigationSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 }
 
 
-
-
-
-
+// Follows the player from behind. The player's facing sets the yaw, and stick or mouse set the pitch. The
+// camera moves closer when something is in the way, and stays between 24 and 90 units above the player's
+// position. After an animated camera it can blend over from that camera's view. During a timed reset, the pitch
+// goes back to -10 degrees.
 void TCamComNavigationSHV::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d2adf0
 {
 
@@ -408,8 +408,8 @@ void TCamComNavigationSHV::Trigger() // FUNCTION: SHH 0x10d2c8e0
 
 
 
-
-
+// Puts the camera behind the player again. With a reset time, the pitch moves to -10 degrees over that many
+// seconds; without one, it jumps there.
 void TCamComNavigationSHV::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10d2c920
 {
 	if (resetTime > 0.0f)
@@ -432,8 +432,8 @@ void TCamComNavigationSHV::Reset(TCamData& camData, float resetTime) // FUNCTION
 
 
 
-
-
+// Places the camera straight behind the player at the current pitch, without smoothing, and moves it closer if
+// something is in the way. Also ends any blend from an animated camera.
 void TCamComNavigationSHV::ResetVariables() // FUNCTION: SHH 0x10d2c9e0
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -588,8 +588,8 @@ void TCamComNavigationSHV::GetDebugStrings(TArray<TColorString>& dStrings) // FU
 
 
 
-
-
+// Switches to a named camera mode, or prepares the blend from an animated camera back to this one. The message
+// may carry the blend time; without a message, the time from the settings is used.
 void TCamComNavigationSHV::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10d2e680
 {
 	if (pScriptMessage)
@@ -626,8 +626,8 @@ void TCamComNavigationSHV::ReceiveMessage(int MessageId, TScriptMessage* pScript
 
 
 
-
-
+// Takes over the offsets, pitch limits and distance of the named camera mode. The camera moves to the new
+// distance smoothly. An unknown name changes nothing.
 void TCamComNavigationSHV::SwitchCameraSettings(const TIDString& SettingsName) // FUNCTION: SHH 0x10d2e7b0
 {
 	for (int i = 0, Count = m_dCameraModes.Length(); i < Count; ++i)
@@ -647,13 +647,13 @@ void TCamComNavigationSHV::SwitchCameraSettings(const TIDString& SettingsName) /
 	}
 }
 
-
+// Ends the state in which the animated camera still counts as playing while the view blends back from it.
 void TCamComNavigationSHV::UnTrigger() // FUNCTION: SHH 0x10d2e8c0
 {
 	TCamComAnimatedCamera::sm_sharedState.m_bKeepHackingTillThisWorks = false;
 }
 
-
+// Starts in the camera mode "Idle".
 void TCamComNavigationSHV::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d2e8e0
 {
 	TCameraControlComponentBase::Init(pOwner);
@@ -675,8 +675,8 @@ void TCamComNavigationSHV::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d2e
 
 
 
-
-
+// Starts without a name, 130 units from the player. The pitch limits start the wrong way round (89 to -89), so
+// each mode has to set them.
 TCamComNavigationSHV::TCameraMode::TCameraMode() : m_InitialOffset(0.0f, 0.0f, 0.0f), m_CollisionOffset(0.0f, 0.0f, 0.0f), m_PitchMin(89.0f), m_PitchMax(-89.0f), m_PitchRate(60.0f), m_YawRate(0.0f), m_CameraDistance(130.0f) // FUNCTION: SHH 0x10d2e960
 {
 }
@@ -684,7 +684,7 @@ TCamComNavigationSHV::TCameraMode::TCameraMode() : m_InitialOffset(0.0f, 0.0f, 0
 
 
 
-
+// Reads or writes one camera mode: its name, offsets, pitch limits, rates and distance.
 void TCamComNavigationSHV::TCameraMode::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d2ea40
 {
 	f.XML_Attr("Name", m_Name);

@@ -17,7 +17,7 @@ enum EPopupState
 	PopupState_Denied,
 	PopupState_Count
 };
-
+// A pop-up message: its text, its type, how long it stays, and what to trigger on each answer.
 struct TPopupMessageData
 {
 	TPopupMessageData();
@@ -119,14 +119,14 @@ struct TPopupMessageData
 
 
 
-
-
+// Defaults to a yes or no question that counts as "no" until answered, pauses the game and blocks other input.
+// The time to stay is not set.
 inline TPopupMessageData::TPopupMessageData() // FUNCTION: SHH 0x10db4310
 	: eType(PopupType_Decision), eState(PopupState_Denied), bDisableInput(true), bPauseGame(true)
 {
 }
 
-
+// A button hint: the command whose button is shown, and the text next to it.
 struct TUIHelpButtonData
 {
 	TUIHelpButtonData(int eCommand, TIDString textTag);
@@ -157,7 +157,7 @@ struct TUIHelpButtonData
 
 
 
-
+// Creates a hint that shows the button for this command, with this text.
 inline TUIHelpButtonData::TUIHelpButtonData(int eCommand, TIDString textTag)
 {
 	m_eCommand = eCommand;

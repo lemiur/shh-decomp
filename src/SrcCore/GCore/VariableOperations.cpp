@@ -37,12 +37,12 @@ INSTANCE_IMPLEMENT(IVariableUpdate, IEntity) // FUNCTION: SHH 0x10253eb0 // FUNC
 
 
 
-
+// Starts with no variable chosen.
 TUpdateVariable::TUpdateVariable() // FUNCTION: SHH 0x10253f30
 {
 	m_nTrait = 0;
 }
-
+// Deletes the settings of the chosen variable.
 TUpdateVariable::~TUpdateVariable() // FUNCTION: SHH 0x10253fa0
 {
 	delete m_pData;
@@ -59,19 +59,19 @@ TUpdateVariable::~TUpdateVariable() // FUNCTION: SHH 0x10253fa0
 
 
 
-
+// Exposes the variable to change and how to change it.
 void IVariableUpdate::Prop_Serialize() // FUNCTION: SHH 0x10254060
 {
 	Parent::Prop_Serialize();
 	m_varUpdate.Prop_Serialize(GetClassScriptDef());
 }
-
+// Makes the change. A character variable is changed for the character set in the properties.
 void IVariableUpdate::Trigger() // FUNCTION: SHH 0x10254090
 {
 	m_varUpdate.DoUpdate(0);
 }
 
-
+// Saves or loads the properties, then stores the name of the chosen variable.
 void IVariableUpdate::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x102540b0
 {
 	Parent::SerializeProperties(aArchive);
@@ -80,12 +80,12 @@ void IVariableUpdate::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0
 
 
 
-
+// Settings for changing the given variable. By default the variable is set to a value, without a subject.
 TUpdateVariableController::TUpdateVariableController(const TIDString& varName) // FUNCTION: SHH 0x102540e0
 	: m_eUpdateAction(UPDATEACTION_Set), m_bValue(false), m_pSubject(0)
 { m_varNameTemp = varName;
 }
-
+// Exposes the action, a value of the variable's type and, for a character variable, whose copy to change.
 void TUpdateVariableController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10254170
 { TVariableDefinition varDef;
 	if (!TVariableSystem::GetInstance()->GetVariableDefinition(m_varNameTemp, varDef))
@@ -113,7 +113,7 @@ void TUpdateVariableController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTI
 	}
 }
 
-
+// Exposes the choice of one variable, or none, together with the settings for changing it.
 void TUpdateVariable::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10254330
 {	const TArray<TVariableDefinition>& dVariables = TVariableSystem::GetInstance()->GetDefinitionList();
 
@@ -139,7 +139,7 @@ void TUpdateVariable::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x
 
 }
 
-
+// Stores the name of the chosen variable, going by its place in the list. Does nothing if none is chosen.
 void TUpdateVariable::UpdateProps() // FUNCTION: SHH 0x10254470
 {
 	unsigned int nTrait = GetTrait();
@@ -150,7 +150,7 @@ void TUpdateVariable::UpdateProps() // FUNCTION: SHH 0x10254470
 		m_varName = pDef.m_name;
 	}
 }
-
+// Exposes a list of up to 256 variable changes.
 void TUpdateVariableArray::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x102544c0
 {	pScriptDef->Prop_ControllerList_Begin_("Variable Effects", reinterpret_cast<TArray<TControllerInterface<int, void> >&>(*this), 256, 0, __FILE__, __LINE__);
 
@@ -173,7 +173,7 @@ void TUpdateVariableArray::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: S
 
 }
 
-
+// Does nothing, so the variable names of the entries are not refreshed here.
 void TUpdateVariableArray::UpdateProps() // FUNCTION: SHH 0x102545e0
 {
 }
@@ -190,9 +190,9 @@ void TUpdateVariableArray::UpdateProps() // FUNCTION: SHH 0x102545e0
 
 
 
-
-
-
+// Sets, adds to, subtracts from, multiplies or divides the chosen variable, and stores the result. For a
+// character variable, pOverrideSubject replaces the character set in the properties, also for later calls.
+// Strings and bools can only be set. Always asserts first, because IVariableQuery is meant to be used instead.
 void TUpdateVariable::DoUpdate(ICharacter* pOverrideSubject) // FUNCTION: SHH 0x102545f0
 {
 
@@ -310,12 +310,12 @@ void TUpdateVariable::DoUpdate(ICharacter* pOverrideSubject) // FUNCTION: SHH 0x
 
 
 
-
+// Starts with no variable chosen, so there is nothing to test.
 TTestVariable::TTestVariable() // FUNCTION: SHH 0x10254af0
 {
 	m_nTrait = 0;
 }
-
+// Does not delete the settings of the chosen variable, unlike TUpdateVariable.
 TTestVariable::~TTestVariable() // FUNCTION: SHH 0x10254b60
 {
 }
@@ -329,24 +329,24 @@ TTestVariable::~TTestVariable() // FUNCTION: SHH 0x10254b60
 
 
 
-
+// Runs the test but ignores the result, so triggering this object changes nothing.
 void IVariableTest::Trigger() // FUNCTION: SHH 0x10254bb0
 {
 	m_varTest.DoTest(0);
 }
-
+// Exposes the variable to test and the condition.
 void IVariableTest::Prop_Serialize() // FUNCTION: SHH 0x10254bd0
 {
 	Parent::Prop_Serialize();
 	m_varTest.Prop_Serialize(GetClassScriptDef());
 }
-
+// Saves or loads the properties, then stores the name of the variable to test.
 void IVariableTest::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10254c00
 {
 	Parent::SerializeProperties(aArchive);
 	m_varTest.UpdateProps();
 }
-
+// Exposes the choice of one variable, or none, together with the condition it is tested for.
 void TTestVariable::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10254c30
 {	const TArray<TVariableDefinition>& dVariables = TVariableSystem::GetInstance()->GetDefinitionList();
 
@@ -372,7 +372,7 @@ void TTestVariable::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10
 
 }
 
-
+// Stores the name of the tested variable, going by its place in the list. Does nothing if none is chosen.
 void TTestVariable::UpdateProps() // FUNCTION: SHH 0x10254d80
 {
 	unsigned int nTrait = GetTrait();
@@ -383,7 +383,7 @@ void TTestVariable::UpdateProps() // FUNCTION: SHH 0x10254d80
 		m_varName = pDef.m_name;
 	}
 }
-
+// Exposes a list of up to 256 variable conditions.
 void TTestVariableArray::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10254dd0
 {	pScriptDef->Prop_ControllerList_Begin_("Variable Conditions", reinterpret_cast<TArray<TControllerInterface<int, void> >&>(*this), 256, 0, __FILE__, __LINE__);
 
@@ -406,7 +406,7 @@ void TTestVariableArray::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH
 
 }
 
-
+// Does nothing, so the names of the tested variables are not refreshed here.
 void TTestVariableArray::UpdateProps() // FUNCTION: SHH 0x10254ef0
 {
 }
@@ -420,12 +420,12 @@ void TTestVariableArray::UpdateProps() // FUNCTION: SHH 0x10254ef0
 
 
 
-
+// Settings for testing the given variable. By default the test is for equality, without a subject.
 TTestVariableController::TTestVariableController(const TIDString& varName) // FUNCTION: SHH 0x10254f00
 	: m_eOp(TESTOP_EqualTo), m_bTestValue(false), m_pSubject(0)
 { m_varNameTemp = varName;
 }
-
+// Exposes the comparison, a value of the variable's type and, for a character variable, whose copy to test.
 void TTestVariableController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10254f90
 { TVariableDefinition varDef;
 	if (!TVariableSystem::GetInstance()->GetVariableDefinition(m_varNameTemp, varDef))
@@ -461,9 +461,9 @@ void TTestVariableController::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION
 
 
 
-
-
-
+// Compares the chosen variable with the set value. "Greater Than" and "Less Than" are also true for equal
+// values. Bools and strings can only be tested for being equal or not, and strings ignore case. Returns false
+// if the variable cannot be read. Always asserts first, because IVariableQuery is meant to be used instead.
 bool TTestVariable::DoTest(ICharacter* pOverrideSubject) // FUNCTION: SHH 0x10255150
 {
 

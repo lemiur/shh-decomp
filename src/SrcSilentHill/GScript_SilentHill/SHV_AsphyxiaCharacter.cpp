@@ -3,7 +3,7 @@
 #include "SHV_AsphyxiaState_Nav.h"
 #include "SHV_NightmareState_Death.h"
 #include "StdDynArray.hpp"
-
+// Registers the Asphyxia with its attack, reaction and body tables and bone groups. Uses AxeHead's sounds.
 static scripting::TScriptCharacterDefImpl<char_script_Asphyxia> tmp_cs_Asphyxia_("Asphyxia"); bool char_script_Asphyxia::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Asphyxia) // FUNCTION: SHH 0x10a7a100 // FUNCTION: SHH 0x10a7a180
 	m_classInfo->m_attackTable.Add("a_Asphyxia");
 	m_classInfo->m_reactionTable.Add("r_Asphyxia");
@@ -17,7 +17,7 @@ static scripting::TScriptCharacterDefImpl<char_script_Asphyxia> tmp_cs_Asphyxia_
 	RegisterBoneGroup(19, "botharms");
 	RegisterBoneGroup(7, "fullbody");
 }
-
+// Gives the Asphyxia its three states: idle, navigation and the common nightmare death.
 void char_script_Asphyxia::AddStates() // FUNCTION: SHH 0x10a7a270
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
@@ -25,7 +25,7 @@ void char_script_Asphyxia::AddStates() // FUNCTION: SHH 0x10a7a270
 	TScriptState_asphyxia_navigation<char_script_Asphyxia>* new_state_asphyxia_navigation = new TScriptState_asphyxia_navigation<char_script_Asphyxia>(this); AddState(new_state_asphyxia_navigation);
 	TScriptState_nightmare_death<char_script_Asphyxia>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_Asphyxia>(this); AddState(new_state_nightmare_death);
 }
-
+// Defines the collision capsules of the legs, forearms, spine, neck and tail.
 void char_script_Asphyxia::InitCollision() // FUNCTION: SHH 0x10a7a440
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
@@ -43,7 +43,7 @@ void char_script_Asphyxia::InitCollision() // FUNCTION: SHH 0x10a7a440
 	m_capsule_DtailSpine9 = DefineCollisionCapsule("DtailSpine9", 0x8000);
 	m_capsule_DtailSpine14 = DefineCollisionCapsule("DtailSpine14", 0x8000);
 }
-
+// Loads the cameras of the grab struggle, the Asphyxia's effects and its sounds in advance.
 void char_script_Asphyxia::PreCache() // FUNCTION: SHH 0x10a7a5c0
 {
 	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
@@ -58,7 +58,7 @@ void char_script_Asphyxia::PreCache() // FUNCTION: SHH 0x10a7a5c0
 	c.FX_PreCache(TIDStringLiteral("IDS_FX_ASPHYXIA_SCREAM"));
 	c.SoundPreCache("asphyxia");
 }
-
+// Sets 300 health, critical at 50, and replaces the usual bound with a body sphere and a tail cylinder.
 void char_script_Asphyxia::InitScript() // FUNCTION: SHH 0x10a7a770
 {
 	parent::InitScript(); SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
@@ -78,25 +78,25 @@ void char_script_Asphyxia::InitScript() // FUNCTION: SHH 0x10a7a770
 	c.AddBoundToWorld(m_WBoundHandle);
 	c.AddBoundToWorld(TailCapsuleHandle);
 }
-
+// Only runs the parent's set-up; the Asphyxia adds nothing to it.
 void char_script_Asphyxia::InitInLevel() // FUNCTION: SHH 0x10a7aa80
 {
 	parent::InitInLevel();
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
 }
-
+// Starts no effects beyond those of the parent.
 void char_script_Asphyxia::StartFX() // FUNCTION: SHH 0x10a7aaa0
 {
 	parent::StartFX();
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
 }
-
+// Stops no effects beyond those of the parent.
 void char_script_Asphyxia::StopFX() // FUNCTION: SHH 0x10a7aac0
 {
 	parent::StopFX();
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
 }
-
+// Holds health at 49 once it is critical, and marks the Asphyxia as stunned while it can be finished off.
 void char_script_Asphyxia::TickScript(float elapsed) // FUNCTION: SHH 0x10a7aae0
 {
 	parent::TickScript(elapsed);
@@ -106,7 +106,7 @@ void char_script_Asphyxia::TickScript(float elapsed) // FUNCTION: SHH 0x10a7aae0
 	if (c.bFinishAsphyxia)
 		c.CurSequence_SetCategory(_sqcat_stunned, true, -1);
 }
-
+// Has no move conditions of its own; returns the parent's result.
 bool char_script_Asphyxia::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10a7ab40
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
@@ -114,7 +114,7 @@ bool char_script_Asphyxia::IsMoveConditionMet(unsigned int moveCondition, float 
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun);
 	return pass;
 }
-
+// Offers the AI the taunt that leads to the attacks of the current stage of the fight.
 void char_script_Asphyxia::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10a7ab90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia); parent::ExecuteCommonMoves(elapsed);
@@ -130,13 +130,13 @@ void char_script_Asphyxia::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x
 			c.AI_Blend(c.gbCommand_WasOn(5, 10, 0, 2), sq_idx_Asph_Taunt, 0, 10, false, 24);
 	}
 }
-
+// Has no conditions of its own for any AI action; returns the parent's result.
 bool char_script_Asphyxia::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10a7ac90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 }
-
+// Notes that a slash or scream has hit, and picks a loading screen tip after the Asphyxia killed somebody.
 bool char_script_Asphyxia::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10a7acc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
@@ -165,21 +165,21 @@ bool char_script_Asphyxia::Script_ExecuteScript(const TIDString& ScriptName, voi
 	else
 		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
-
+// Leaves the choice of wound type to the parent, unless it has been handled already.
 void char_script_Asphyxia::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10a7af70
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
 	if (!bHandled)
 		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Leaves the wound itself to the parent, unless it has been handled already.
 void char_script_Asphyxia::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10a7afc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
 	if (!bHandled)
 		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Updates the variables, ticks the states, and then runs the first-tick and conditional scripts.
 void char_script_Asphyxia::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a7b010
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
@@ -189,7 +189,7 @@ void char_script_Asphyxia::TickStateManager(float elapsed) // FUNCTION: SHH 0x10
 		c.ExecuteFirstScriptTick(elapsed);
 	c.ExecuteConditionalScripts(elapsed);
 }
-
+// Counts down the delay before the next attack and refills the stun points at every tick.
 void char_script_Asphyxia::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10a7b090
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
@@ -198,13 +198,13 @@ void char_script_Asphyxia::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10a
 		c.iAttackDelay--;
 	c.Stun_Change(1000.0f);
 }
-
+// Only runs the parent's first-tick step.
 void char_script_Asphyxia::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10a7b0f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);
 	parent::ExecuteFirstScriptTick(elapsed);
 }
-
+// Layers head and finger motion over the walk, starts the scream stage at 245 health, picks the homing bone.
 void char_script_Asphyxia::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10a7b120
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);

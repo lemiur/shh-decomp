@@ -5,21 +5,21 @@
 
 
 
-
-
+// Adds the given types to those that the property may refer to, and sets the bKeepID flag. Types from earlier
+// calls stay in the list.
 void TCoreProperty_Object::SetConstraints(const TArray<TTypeInfoPrim>& _aRuntimeIDList, bool _bKeepID) // FUNCTION: SHH 0x103223c0
 {
 	aRuntimeIDList.Add(_aRuntimeIDList);
 	bKeepID = _bKeepID;
 }
-
+// Copies another property's settings, including its allowed instance types and its bKeepID flag.
 void TCoreProperty_Object::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 0x103223f0
 {
 	Parent::InitProperty(pProperty);
 	const TCoreProperty_Object* pObjectProperty = static_cast<const TCoreProperty_Object*>(pProperty);
 	SetConstraints(pObjectProperty->aRuntimeIDList, pObjectProperty->bKeepID);
 }
-
+// Meant to compare all settings, but returns false unless bKeepID and the number of types both differ.
 bool TCoreProperty_Object::Equals(const TProperty* pProperty, bool bCompareDesc) const // FUNCTION: SHH 0x10322430
 {
 	bool bEqual = false;
@@ -45,13 +45,13 @@ bool TCoreProperty_Object::Equals(const TProperty* pProperty, bool bCompareDesc)
 	return bEqual;
 }
 
-
+// Sets the reference from an instance ID in text form, then clears it if the instance's type is not allowed.
 void TCoreProperty_Object::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x10322500
 {
 	SetValue(aPropertyDataPtr, IInstancePtr<IInstance>(strValue.ToInt()), nArrayIndex);
 	Constrain(aPropertyDataPtr, nArrayIndex);
 }
-
+// Returns the instance's name and ID for display, or "{ Undefined }" if there is no such instance.
 TString TCoreProperty_Object::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x10322590
 {
 
@@ -62,7 +62,7 @@ TString TCoreProperty_Object::GetString(void* const pCurrent, short nArrayIndex)
 
 }
 
-
+// Returns the script names of the allowed types, such as "{A + B}", followed by the item limit of a list.
 TString TCoreProperty_Object::GetConstraintsString() const // FUNCTION: SHH 0x103226e0
 {
 	TString strReturn("{");
@@ -89,8 +89,8 @@ TString TCoreProperty_Object::GetConstraintsString() const // FUNCTION: SHH 0x10
 }
 
 
-
-
+// Saves or loads the list as instance IDs. References to instances that do not exist are left out when saving,
+// so the loaded list can be shorter.
 void TCoreProperty_Object::SerializeList(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault) // FUNCTION: SHH 0x10322870
 {
 	TArray<IInstancePtr<IInstance> >& aDataList = GetList(aPropertyDataPtr);
@@ -119,7 +119,7 @@ void TCoreProperty_Object::SerializeList(TArchive& aArchive, void* aPropertyData
 	}
 
 }
-
+// Saves or loads one reference as an instance ID. Saves -1 if the instance does not exist.
 void TCoreProperty_Object::SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x10322a10
 {
 
@@ -138,7 +138,7 @@ void TCoreProperty_Object::SerializeItem(TArchive& aArchive, void* aPropertyData
 	}
 
 }
-
+// Replaces each instance ID with its value in the hash. IDs that are not in it are cleared or removed.
 void TCoreProperty_Object::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // FUNCTION: SHH 0x10322b20
 {
 	if (nRefType == 1)
@@ -166,7 +166,7 @@ void TCoreProperty_Object::UpdateRefLinks(void* const aPropertyDataPtr, THash<un
 		UpdateRef(aPropertyDataPtr, 0, 0, nRefType);
 	}
 }
-
+// Returns whether the property refers to the instance. With bKeepID, an ID is compared with a pointer.
 bool TCoreProperty_Object::IsRef(void* const aPropertyDataPtr, unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x10322c70
 {
 	bool bReturn = false;
@@ -187,7 +187,7 @@ bool TCoreProperty_Object::IsRef(void* const aPropertyDataPtr, unsigned char* nR
 
 	return bReturn;
 }
-
+// Meant to replace an instance, but mixes up ID and address: in the test or, with bKeepID, in the new value.
 void TCoreProperty_Object::UpdateRef(void* const aPropertyDataPtr, unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // FUNCTION: SHH 0x10322e10
 {
 	if (nRefType == 1)
@@ -242,8 +242,8 @@ void TCoreProperty_Object::UpdateRef(void* const aPropertyDataPtr, unsigned char
 	}
 }
 
-
-
+// Adds the instances that the property refers to to the array. A reference without an existing instance adds a
+// null entry.
 void TCoreProperty_Object::AccumulateRef(void* const aPropertyDataPtr, TArray<unsigned char*>& aRefArray, int nRefType) // FUNCTION: SHH 0x103231d0
 {
 	if (nRefType == 1)
@@ -254,7 +254,7 @@ void TCoreProperty_Object::AccumulateRef(void* const aPropertyDataPtr, TArray<un
 		}
 	}
 }
-
+// Clears the reference if its instance is not exactly of an allowed type. An empty list allows no type.
 void TCoreProperty_Object::ConstrainItem(void* aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x103232b0
 {
 	IInstance* pInstance = GetValue(aPropertyDataPtr, nArrayIndex);
@@ -285,8 +285,8 @@ void TCoreProperty_Object::ConstrainItem(void* aPropertyDataPtr, short nArrayInd
 
 
 
-
-
+// Registers an instance reference as an editable property and returns that property. aRuntimeIDList holds the
+// types that it accepts. Asserts if no properties are being defined at the moment.
 TCoreProperty_Object* TCorePropertyHandler::Prop_AddInst__(const char* pFieldName, int& field, bool bID, unsigned short flags, const TArray<TTypeInfoPrim>& aRuntimeIDList) // FUNCTION: SHH 0x103233e0
 {
 	ASSERTMSG(IsPropertyBeingDefined(), TString("You can't create a property now!"));

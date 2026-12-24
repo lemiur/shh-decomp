@@ -9,9 +9,9 @@
 
 
 
-
-
-
+// Stab with the left leg blade, which can hit from tick 34 to 40. The clip almost stands still just before the
+// stab, and the target can dodge from tick 17 to 25. The left foot cannot be hit after the stab until the clip
+// ends.
 short sq_idx_Needler_LegL_Stab;
 SCRIPT_SEQUENCE(seq_Needler_LegL_Stab, char_script_Needler, "Needler_LegL_Stab", sq_idx_Needler_LegL_Stab) // FUNCTION: SHH 0x109f98b0
 
@@ -67,7 +67,7 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_LegL_Stab, char_script_Needler) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_LegL_Stab)
 
 
-
+// Swipe with the right leg blade, which can hit from tick 28 to 39. The target can dodge from tick 3 to 18.
 short sq_idx_Needler_LegR_Swipe;
 SCRIPT_SEQUENCE(seq_Needler_LegR_Swipe, char_script_Needler, "Needler_LegR_Swipe", sq_idx_Needler_LegR_Swipe) // FUNCTION: SHH 0x109fa2e0
 
@@ -120,7 +120,7 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_LegR_Swipe, char_script_Needler) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_LegR_Swipe)
 
 
-
+// Quick strike to the left side with the left leg blade, which can hit from tick 15 to 19.
 short sq_idx_Needler_LegL_AttackL;
 SCRIPT_SEQUENCE(seq_Needler_LegL_AttackL, char_script_Needler, "Needler_LegL_AttackL", sq_idx_Needler_LegL_AttackL) // FUNCTION: SHH 0x109fab10
 
@@ -152,7 +152,7 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_LegL_AttackL, char_script_Needler) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_LegL_AttackL)
 
 
-
+// Quick strike to the right side with the right leg blade, which can hit from tick 15 to 19.
 short sq_idx_Needler_LegR_AttackR;
 SCRIPT_SEQUENCE(seq_Needler_LegR_AttackR, char_script_Needler, "Needler_LegR_AttackR", sq_idx_Needler_LegR_AttackR) // FUNCTION: SHH 0x109fb060
 
@@ -183,8 +183,8 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_LegR_AttackR, char_script_Needler) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_LegR_AttackR)
 
-
-
+// The Needler rears up for its heavy attack, which follows at the end. From tick 45 on its blades cannot be
+// hit, and the target may dodge with a roll from tick 32 to 52.
 short sq_idx_NDL_HeavyLegAtk_Start;
 SCRIPT_SEQUENCE(seq_NDL_HeavyLegAtk_Start, char_script_Needler, "NDL_HeavyLegAtk_Start", sq_idx_NDL_HeavyLegAtk_Start) // FUNCTION: SHH 0x109fb5b0
 
@@ -211,7 +211,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_HeavyLegAtk_Start, char_script_Needler) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_HeavyLegAtk_Start)
 
 
-
+// The Needler walks forward reared up, then makes its heavy leg attack.
 short sq_idx_NDL_HeavyLegAtk_Walk;
 SCRIPT_SEQUENCE(seq_NDL_HeavyLegAtk_Walk, char_script_Needler, "NDL_HeavyLegAtk_Walk", sq_idx_NDL_HeavyLegAtk_Walk) // FUNCTION: SHH 0x109fb890
 
@@ -232,8 +232,8 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_HeavyLegAtk_Walk, char_script_Needler) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_HeavyLegAtk_Walk)
 
-
-
+// Heavy attack with both leg blades: the right one can hit from tick 17 to 21, the left one from tick 21 to 25.
+// The world bounds of the blades are gone until tick 115.
 short sq_idx_NDL_HeavyLegAtk;
 SCRIPT_SEQUENCE(seq_NDL_HeavyLegAtk, char_script_Needler, "NDL_HeavyLegAtk", sq_idx_NDL_HeavyLegAtk) // FUNCTION: SHH 0x109fba60
 
@@ -297,7 +297,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_NDL_HeavyLegAtk)
 
 
 
-
+// The Needler rears up and then walks at its target with NDL_Kill_Order_Walk.
 short sq_idx_NDL_RaiseUp;
 SCRIPT_SEQUENCE(seq_NDL_RaiseUp, char_script_Needler, "NDL_RaiseUp", sq_idx_NDL_RaiseUp) // FUNCTION: SHH 0x109fc740
 
@@ -319,8 +319,8 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_RaiseUp, char_script_Needler) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_RaiseUp)
 
-
-
+// Reared-up walk at the target, in turns with NDL_Kill_Order_Walk2, which is the same. Within 100 units it may
+// lead to NDL_BackLeg_Stab. Ends when the target is no longer in front.
 short sq_idx_NDL_Kill_Order_Walk;
 SCRIPT_SEQUENCE(seq_NDL_Kill_Order_Walk, char_script_Needler, "NDL_Kill_Order_Walk", sq_idx_NDL_Kill_Order_Walk) // FUNCTION: SHH 0x109fc910
 
@@ -350,7 +350,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Kill_Order_Walk, char_script_Needler) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Kill_Order_Walk)
 
 
-
+// Second half of the endless reared-up walk. Works exactly like NDL_Kill_Order_Walk and leads back to it.
 short sq_idx_NDL_Kill_Order_Walk2;
 SCRIPT_SEQUENCE(seq_NDL_Kill_Order_Walk2, char_script_Needler, "NDL_Kill_Order_Walk2", sq_idx_NDL_Kill_Order_Walk2) // FUNCTION: SHH 0x109fcb60
 
@@ -380,7 +380,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Kill_Order_Walk2, char_script_Needler) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Kill_Order_Walk2)
 
 
-
+// Stab out of the reared-up walk. The right hand can hit from tick 38 to 46.
 short sq_idx_NDL_BackLeg_Stab;
 SCRIPT_SEQUENCE(seq_NDL_BackLeg_Stab, char_script_Needler, "NDL_BackLeg_Stab", sq_idx_NDL_BackLeg_Stab) // FUNCTION: SHH 0x109fcdb0
 
@@ -418,7 +418,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_NDL_BackLeg_Stab)
 
 
 
-
+// The Needler rears up before its leap forward, NDL_LeapF_Attack. Started by the script "LeapForward".
 short sq_idx_NDL_LeapF_Start;
 SCRIPT_SEQUENCE(seq_NDL_LeapF_Start, char_script_Needler, "NDL_LeapF_Start", sq_idx_NDL_LeapF_Start) // FUNCTION: SHH 0x109fd200
 
@@ -440,7 +440,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_LeapF_Start, char_script_Needler) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_LeapF_Start)
 
-
+// Leap forward. It only changes whether the blades can be hit, never whether they hit, so it does no damage.
 short sq_idx_NDL_LeapF_Attack;
 SCRIPT_SEQUENCE(seq_NDL_LeapF_Attack, char_script_Needler, "NDL_LeapF_Attack", sq_idx_NDL_LeapF_Attack) // FUNCTION: SHH 0x109fd3d0
 
@@ -486,7 +486,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_LeapF_Attack, char_script_Needler) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_LeapF_Attack)
 
 
-
+// The Needler rears up before the leap NDL_Kill_LeapF. Started by the script "KillOrder".
 short sq_idx_NDL_Kill_Start;
 SCRIPT_SEQUENCE(seq_NDL_Kill_Start, char_script_Needler, "NDL_Kill_Start", sq_idx_NDL_Kill_Start) // FUNCTION: SHH 0x109fd970
 
@@ -508,7 +508,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Kill_Start, char_script_Needler) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Kill_Start)
 
-
+// Same leap as NDL_LeapF_Attack, also without damage, but the reared-up walk at the target follows.
 short sq_idx_NDL_Kill_LeapF;
 SCRIPT_SEQUENCE(seq_NDL_Kill_LeapF, char_script_Needler, "NDL_Kill_LeapF", sq_idx_NDL_Kill_LeapF) // FUNCTION: SHH 0x109fdb40
 
@@ -557,8 +557,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Kill_LeapF)
 
 
 
-
-
+// The Needler hangs from the ceiling and lets go at tick 23. If the ceiling button is not held before that, it
+// stays up in its idle clip. Back in its ground form, it returns to the normal state.
 short sq_idx_Needler_Ceil_Drop;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_Drop, char_script_Needler, "Needler_Ceil_Drop", sq_idx_Needler_Ceil_Drop) // FUNCTION: SHH 0x109fe0e0
 
@@ -596,8 +596,8 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_Drop, char_script_Needler) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_Drop)
 
-
-
+// The Needler drops from the ceiling onto its target. It lets go at tick 14, and its right leg blade can hit
+// from tick 26 to 34. A player can call the drop off before tick 14 by letting go of the button.
 short sq_idx_Needler_Ceil_Attk;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_Attk, char_script_Needler, "Needler_Ceil_Attk", sq_idx_Needler_Ceil_Attk) // FUNCTION: SHH 0x109fe450
 
@@ -663,8 +663,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_Attk)
 
 
 
-
-
+// Attempt to grab the target with the left leg, which can hit from tick 33 to 40. Tick 33 also sets the AI's
+// aggression to level 1, too low for another grab, and its confidence to 100.
 short sq_idx_NDL_Grab_Attempt;
 SCRIPT_SEQUENCE(seq_NDL_Grab_Attempt, char_script_Needler, "NDL_Grab_Attempt", sq_idx_NDL_Grab_Attempt) // FUNCTION: SHH 0x109feb30
 
@@ -696,8 +696,8 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Grab_Attempt, char_script_Needler) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Grab_Attempt)
 
-
-
+// The Needler has caught its victim. Starts the victim's half of the grab, and at the end the struggle for
+// both.
 short sq_idx_GA_NDL_Grab_Connect;
 SCRIPT_SEQUENCE(seq_GA_NDL_Grab_Connect, char_script_Needler, "GA_NDL_Grab_Connect", sq_idx_GA_NDL_Grab_Connect) // FUNCTION: SHH 0x109fefb0
 SCRIPT_SEQUENCE_INIT(seq_GA_NDL_Grab_Connect) // FUNCTION: SHH 0x109ff000
@@ -722,8 +722,8 @@ SCRIPT_SEQUENCE_TICK(seq_GA_NDL_Grab_Connect, char_script_Needler) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Grab_Connect)
 
-
-
+// The Needler's half of the struggle, in slow motion. The victim's half decides how it goes on: with
+// NDL_Grab_Win or NDL_Grab_Fail.
 short sq_idx_GA_NDL_Grab_Struggle;
 SCRIPT_SEQUENCE(seq_GA_NDL_Grab_Struggle, char_script_Needler, "GA_NDL_Grab_Struggle", sq_idx_GA_NDL_Grab_Struggle) // FUNCTION: SHH 0x109ff200
 SCRIPT_SEQUENCE_INIT(seq_GA_NDL_Grab_Struggle) // FUNCTION: SHH 0x109ff250
@@ -745,8 +745,8 @@ SCRIPT_SEQUENCE_TICK(seq_GA_NDL_Grab_Struggle, char_script_Needler) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Grab_Struggle)
 
-
-
+// The victim breaks free from the Needler's grab, which leaves the Needler stunned for a while. Its right foot
+// cannot be hit until the clip ends.
 short sq_idx_GA_NDL_Grab_Fail;
 SCRIPT_SEQUENCE(seq_GA_NDL_Grab_Fail, char_script_Needler, "GA_NDL_Grab_Fail", sq_idx_GA_NDL_Grab_Fail) // FUNCTION: SHH 0x109ff3d0
 SCRIPT_SEQUENCE_INIT(seq_GA_NDL_Grab_Fail) // FUNCTION: SHH 0x109ff420
@@ -780,7 +780,7 @@ SCRIPT_SEQUENCE_TICK(seq_GA_NDL_Grab_Fail, char_script_Needler) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Grab_Fail)
 
 
-
+// The Needler wins the struggle; the victim's half does the damage. Returns to the normal state at the end.
 short sq_idx_GA_NDL_Grab_Win;
 SCRIPT_SEQUENCE(seq_GA_NDL_Grab_Win, char_script_Needler, "GA_NDL_Grab_Win", sq_idx_GA_NDL_Grab_Win) // FUNCTION: SHH 0x109ff810
 

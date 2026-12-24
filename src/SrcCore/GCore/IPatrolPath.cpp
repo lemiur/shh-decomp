@@ -31,19 +31,19 @@ INSTANCE_IMPLEMENT(IPatrolPath, IEntity) // FUNCTION: SHH 0x106d0db0 // FUNCTION
 
 
 
-
+// Starts without nodes and characters. By default, a patrol turns around at the end of the path.
 IPatrolPath::IPatrolPath() : m_iRecentNode(-1), m_eOnCompleteAction(Reverse), m_pTriggerPatroller(0), m_pCurrentPatroller(0) // FUNCTION: SHH 0x106d0e30
 {
 
 
 	m_dPatrolNodes.Reserve(8);
 }
-
+// Nothing to release beyond the members.
 IPatrolPath::~IPatrolPath() // FUNCTION: SHH 0x106d0f10
 {
 
 }
-
+// Sends the assigned character on patrol along this path, if he is alive.
 void IPatrolPath::Trigger() // FUNCTION: SHH 0x106d0f90
 {
 	if (m_pTriggerPatroller && m_pTriggerPatroller->m_health.current > 0.0)
@@ -51,7 +51,7 @@ void IPatrolPath::Trigger() // FUNCTION: SHH 0x106d0f90
 		OrderPatrol(m_pTriggerPatroller);
 	}
 }
-
+// Calls the assigned character off the patrol, if he is alive.
 void IPatrolPath::UnTrigger() // FUNCTION: SHH 0x106d1010
 {
 	if (m_pTriggerPatroller && m_pTriggerPatroller->m_health.current > 0.0)
@@ -59,34 +59,34 @@ void IPatrolPath::UnTrigger() // FUNCTION: SHH 0x106d1010
 		CancelPatrol(m_pTriggerPatroller);
 	}
 }
-
+// Gives a character this path to patrol and makes him choose a new action.
 void IPatrolPath::OrderPatrol(ICharacter* pCharacter) // FUNCTION: SHH 0x106d1090
 {
 	ASSERTMSG(pCharacter, "IPatrolPath::OrderPatrol() Requires a valid AI character.");
 	pCharacter->GetAI()->GetBrain()->Set_PatrolPath(this);
 	pCharacter->GetAI()->GetBrain()->Set_SelectAction(true);
 }
-
+// Takes the patrol path away from a character and makes him choose a new action.
 void IPatrolPath::CancelPatrol(ICharacter* pCharacter) // FUNCTION: SHH 0x106d11a0
 {
 	ASSERTMSG(pCharacter, "IPatrolPath::OrderPatrol() Requires a valid AI character.");
 	pCharacter->GetAI()->GetBrain()->Set_PatrolPath(0);
 	pCharacter->GetAI()->GetBrain()->Set_SelectAction(true);
 }
-
+// Remembers who is walking the path and which node he goes to.
 void IPatrolPath::NotifyStartPatrol(ICharacter* pCharacter, unsigned int iDestNode) // FUNCTION: SHH 0x106d12b0
 {
 	ASSERTMSG(pCharacter, "IPatrolPath::NotifyStartPatrol() Requires a valid AI character.");
 	m_pCurrentPatroller = pCharacter;
 	m_iRecentNode = iDestNode;
 }
-
+// Records that nobody is walking the path any more.
 void IPatrolPath::NotifyEndPatrol(ICharacter* pCharacter) // FUNCTION: SHH 0x106d1390
 {
 	ASSERTMSG(pCharacter, "IPatrolPath::NotifyEndPatrol() Requires a valid AI character.");
 	m_pCurrentPatroller = (ICharacter*)0;
 }
-
+// Triggers the objects listed for completion. On a looping path this can happen many times.
 void IPatrolPath::NotifyPatrolComplete() // FUNCTION: SHH 0x106d1470
 {
 	for (int unk1 = 0; unk1 < m_dTriggerWhenDone.Length(); unk1++)
@@ -106,7 +106,7 @@ void IPatrolPath::Prop_Serialize() // FUNCTION: SHH 0x106d14f0
 	GetClassScriptDef()->Prop_AddInstPtrList("Patrol Nodes", m_dPatrolNodes, 256, 0, focusTypes)->SetHelpText("The patrol nodes to include in this path upon spawning.");
 	GetClassScriptDef()->Prop_AddInstPtrList("Trigger When Complete", m_dTriggerWhenDone, 4, 0)->SetHelpText("Triggers when a patrol has been completed. These can trigger multiple times on looping paths.");
 }
-
+// Links the nodes in their order, the assigned character and the triggered objects in the editor.
 void IPatrolPath::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106d1650
 {
 
@@ -137,7 +137,7 @@ void IPatrolPath::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNC
 
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
-
+// Uses its own patrol path icon in the editor.
 const char* IPatrolPath::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106d1b40
 {
 	return "patrol_path";

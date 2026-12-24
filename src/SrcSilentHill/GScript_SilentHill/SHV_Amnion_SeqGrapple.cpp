@@ -7,9 +7,9 @@
 
 
 
-
-
-
+// Second form: tries to catch the player with both bottom arms for the throw, which can hit between frames 98
+// and 108. Attacks do not hurt the Amnion meanwhile, a block does not stop it, and the player can roll back out
+// of reach.
 short sq_idx_Amnion_BF_ThrowAttempt;
 SCRIPT_SEQUENCE(seq_Amnion_BF_ThrowAttempt, char_script_Amnion, "Amnion_BF_ThrowAttempt", sq_idx_Amnion_BF_ThrowAttempt) // FUNCTION: SHH 0x10aa1700
 
@@ -51,7 +51,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_ThrowAttempt, char_script_Amnion) // FUNCTION
 	c.Melee_OfferPerfectDefense("DodgeRoll_B", 90, 90, 60);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_ThrowAttempt)
-
+// The same throw attempt, but a little faster and with a longer reach of the hands at frame 102.
 short sq_idx_Amnion_BF_GroundThrowAttempt;
 SCRIPT_SEQUENCE(seq_Amnion_BF_GroundThrowAttempt, char_script_Amnion, "Amnion_BF_GroundThrowAttempt", sq_idx_Amnion_BF_GroundThrowAttempt) // FUNCTION: SHH 0x10aa1d20
 
@@ -94,7 +94,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_GroundThrowAttempt, char_script_Amnion) // FU
 	c.Melee_OfferPerfectDefense("DodgeRoll_B", 90, 90, 60);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_GroundThrowAttempt)
-
+// The Amnion holds and throws Alex, shown by its own camera, then taunts. No new throw for 10 seconds.
 short sq_idx_Amnion_BF_Throw_GA;
 SCRIPT_SEQUENCE(seq_Amnion_BF_Throw_GA, char_script_Amnion, "Amnion_BF_Throw_GA", sq_idx_Amnion_BF_Throw_GA) // FUNCTION: SHH 0x10aa2350
 

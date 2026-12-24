@@ -8,7 +8,7 @@
 #include "../Slayer/StdGlobal/EGInterface.h"
 #include "../Slayer/StdGlobal/StdGlobalParams.h"
 INSTANCE_IMPLEMENT(IMouseCursor, IEntity) // FUNCTION: SHH 0x107e1170 // FUNCTION: SHH 0x107e1180 // FUNCTION: SHH 0x107e1190 // FUNCTION: SHH 0x107e11a0 // FUNCTION: SHH 0x107e11b0
-
+// Starts with the cursor disabled, in the top left corner (0, 0). There is only one cursor object.
 IMouseCursor::IMouseCursor() // FUNCTION: SHH 0x107e11f0
 	: m_dragX(0.0f), m_dragY(0.0f), m_cursorX(0.0f), m_cursorY(0.0f)
 {
@@ -17,7 +17,7 @@ IMouseCursor::IMouseCursor() // FUNCTION: SHH 0x107e11f0
 	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8;
 	m_timerGroup = 0x17;
 }
-
+// Nothing to release beyond the members.
 IMouseCursor::~IMouseCursor() // FUNCTION: SHH 0x107e12a0
 {
 }
@@ -46,19 +46,19 @@ void IMouseCursor::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107e12c0
 		}
 	}
 }
-
+// Returns the cursor position as fractions of the screen, from 0 to 1 on each axis.
 void IMouseCursor::GetCursorPos(float& x, float& y) // FUNCTION: SHH 0x107e1520
 {
 	x = m_cursorX;
 	y = m_cursorY;
 }
-
+// Moves the cursor. The position is a fraction of the screen, and is limited to 0 to 1.
 void IMouseCursor::SetCursorPos(float x, float y) // FUNCTION: SHH 0x107e1550
 {
 	m_cursorX = MClamp(x, 0.0, 1.0);
 	m_cursorY = MClamp(y, 0.0, 1.0);
 }
-
+// Returns the cursor position in pixels of the current display resolution.
 void IMouseCursor::GetCursorPosScreenSpace(float& x, float& y) // FUNCTION: SHH 0x107e1630
 {
 	GetCursorPos(x, y);
@@ -68,7 +68,7 @@ void IMouseCursor::GetCursorPosScreenSpace(float& x, float& y) // FUNCTION: SHH 
 	x *= width;
 	y *= height;
 }
-
+// Moves the cursor to a pixel position, kept on the screen. Does nothing if the display size is unknown.
 void IMouseCursor::SetCursorPosScreenSpace(float x, float y) // FUNCTION: SHH 0x107e16a0
 {
 	float width, height;
@@ -81,41 +81,41 @@ void IMouseCursor::SetCursorPosScreenSpace(float x, float y) // FUNCTION: SHH 0x
 		m_cursorY = MClamp(y, 0.0, 1.0);
 	}
 }
-
+// Returns how far the mouse has moved since the left button went down, in fractions of the screen.
 void IMouseCursor::GetCursorDrag(float& x, float& y) // FUNCTION: SHH 0x107e17f0
 {
 	x = m_dragX;
 	y = m_dragY;
 }
-
+// Overwrites the drag distance, in fractions of the screen. It is not limited to 0 to 1.
 void IMouseCursor::SetCursorDrag(float x, float y) // FUNCTION: SHH 0x107e1820
 {
 	m_dragX = x;
 	m_dragY = y;
 }
-
+// Sets the drag distance back to zero.
 void IMouseCursor::ResetDrag() // FUNCTION: SHH 0x107e1850
 {
 	m_dragX = m_dragY = 0.0f;
 }
-
+// Puts the cursor in the middle of the screen.
 void IMouseCursor::ResetPosition() // FUNCTION: SHH 0x107e1890
 {
 	m_cursorX = 0.5f;
 	m_cursorY = 0.5f;
 }
-
+// Turns the cursor on or off. Turning it on also unlocks it, and turning it off locks it.
 void IMouseCursor::EnableCursor(bool bEnabled) // FUNCTION: SHH 0x107e18d0
 {
 	m_bCursorEnabled = bEnabled;
 	m_bCursorLocked = !bEnabled;
 }
-
+// Locks or unlocks the cursor position. A locked cursor stays in place, but drags are still measured.
 void IMouseCursor::LockCursor(bool bLocked) // FUNCTION: SHH 0x107e1920
 {
 	m_bCursorLocked = bLocked;
 }
-
+// Returns true if the cursor is in the rectangle, which is given in units of a 1280 x 720 screen.
 bool IMouseCursor::IsInBounds(TRectangle& bounds) // FUNCTION: SHH 0x107e1950
 {
 	TVector position(0.0f, 0.0f, 0.0f);

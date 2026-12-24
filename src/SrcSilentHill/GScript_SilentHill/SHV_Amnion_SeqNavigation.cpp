@@ -10,8 +10,8 @@
 
 
 
-
-
+// Idle loop of the Amnion in its first form. In the sequence names, HF means "head forward" (the first form)
+// and BF means "belly forward" (the form it changes to later in the fight).
 short sq_idx_Amnion_HF_Idle;
 SCRIPT_SEQUENCE(seq_Amnion_HF_Idle, char_script_Amnion, "Amnion_HF_Idle", sq_idx_Amnion_HF_Idle) // FUNCTION: SHH 0x10aa2990
 
@@ -26,7 +26,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_Idle) // FUNCTION: SHH 0x10aa2a10
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_Idle, char_script_Amnion) // FUNCTION: SHH 0x10aa2ad0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_Idle)
-
+// Head forward: first steps out of the idle, with sparks where the hands land, then the forward walk loop.
 short sq_idx_Amnion_HF_IdleToWalkF;
 SCRIPT_SEQUENCE(seq_Amnion_HF_IdleToWalkF, char_script_Amnion, "Amnion_HF_IdleToWalkF", sq_idx_Amnion_HF_IdleToWalkF) // FUNCTION: SHH 0x10aa2b00
 
@@ -53,7 +53,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_IdleToWalkF) // FUNCTION: SHH 0x10aa2b80
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_IdleToWalkF, char_script_Amnion) // FUNCTION: SHH 0x10aa31b0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_IdleToWalkF)
-
+// Head forward: first steps back out of the idle at 1.25 times normal speed, then the backward walk loop.
 short sq_idx_Amnion_HF_IdleToWalkB;
 SCRIPT_SEQUENCE(seq_Amnion_HF_IdleToWalkB, char_script_Amnion, "Amnion_HF_IdleToWalkB", sq_idx_Amnion_HF_IdleToWalkB) // FUNCTION: SHH 0x10aa31e0
 
@@ -71,7 +71,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_IdleToWalkB) // FUNCTION: SHH 0x10aa3270
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_IdleToWalkB, char_script_Amnion) // FUNCTION: SHH 0x10aa3380
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_IdleToWalkB)
-
+// Placeholder for a first step to the left. It only plays the head-forward idle clip.
 short sq_idx_Amnion_HF_IdleToWalkL;
 SCRIPT_SEQUENCE(seq_Amnion_HF_IdleToWalkL, char_script_Amnion, "Amnion_HF_IdleToWalkL", sq_idx_Amnion_HF_IdleToWalkL) // FUNCTION: SHH 0x10aa33b0
 
@@ -86,7 +86,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_IdleToWalkL) // FUNCTION: SHH 0x10aa3430
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_IdleToWalkL, char_script_Amnion) // FUNCTION: SHH 0x10aa34f0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_IdleToWalkL)
-
+// Placeholder for a first step to the right. It only plays the head-forward idle clip.
 short sq_idx_Amnion_HF_IdleToWalkR;
 SCRIPT_SEQUENCE(seq_Amnion_HF_IdleToWalkR, char_script_Amnion, "Amnion_HF_IdleToWalkR", sq_idx_Amnion_HF_IdleToWalkR) // FUNCTION: SHH 0x10aa3520
 
@@ -101,7 +101,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_IdleToWalkR) // FUNCTION: SHH 0x10aa35a0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_IdleToWalkR, char_script_Amnion) // FUNCTION: SHH 0x10aa3660
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_IdleToWalkR)
-
+// Forward walk loop, head forward. Sets off a spark effect at each of the six hands as it lands.
 short sq_idx_Amnion_HF_WalkF;
 SCRIPT_SEQUENCE(seq_Amnion_HF_WalkF, char_script_Amnion, "Amnion_HF_WalkF", sq_idx_Amnion_HF_WalkF) // FUNCTION: SHH 0x10aa3690
 
@@ -134,7 +134,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_WalkF) // FUNCTION: SHH 0x10aa3710
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_WalkF, char_script_Amnion) // FUNCTION: SHH 0x10aa4200
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_WalkF)
-
+// Backward walk loop, head forward, played at 1.25 times normal speed and without footstep sparks.
 short sq_idx_Amnion_HF_WalkB;
 SCRIPT_SEQUENCE(seq_Amnion_HF_WalkB, char_script_Amnion, "Amnion_HF_WalkB", sq_idx_Amnion_HF_WalkB) // FUNCTION: SHH 0x10aa4230
 
@@ -150,7 +150,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_WalkB) // FUNCTION: SHH 0x10aa42c0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_WalkB, char_script_Amnion) // FUNCTION: SHH 0x10aa4380
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_WalkB)
-
+// Placeholder for walking to the left. It only plays the head-forward idle clip and does not loop.
 short sq_idx_Amnion_HF_WalkL;
 SCRIPT_SEQUENCE(seq_Amnion_HF_WalkL, char_script_Amnion, "Amnion_HF_WalkL", sq_idx_Amnion_HF_WalkL) // FUNCTION: SHH 0x10aa43b0
 
@@ -165,7 +165,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_WalkL) // FUNCTION: SHH 0x10aa4430
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_WalkL, char_script_Amnion) // FUNCTION: SHH 0x10aa44f0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_WalkL)
-
+// Placeholder for walking to the right. It only plays the head-forward idle clip and does not loop.
 short sq_idx_Amnion_HF_WalkR;
 SCRIPT_SEQUENCE(seq_Amnion_HF_WalkR, char_script_Amnion, "Amnion_HF_WalkR", sq_idx_Amnion_HF_WalkR) // FUNCTION: SHH 0x10aa4520
 
@@ -180,7 +180,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_WalkR) // FUNCTION: SHH 0x10aa45a0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_WalkR, char_script_Amnion) // FUNCTION: SHH 0x10aa4660
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_WalkR)
-
+// Quarter turn to the left on the spot, head forward. The state then picks the next sequence.
 short sq_idx_Amnion_HF_TurnL90;
 SCRIPT_SEQUENCE(seq_Amnion_HF_TurnL90, char_script_Amnion, "Amnion_HF_TurnL90", sq_idx_Amnion_HF_TurnL90) // FUNCTION: SHH 0x10aa4690
 
@@ -235,7 +235,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_TurnL90) // FUNCTION: SHH 0x10aa4710
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_TurnL90, char_script_Amnion) // FUNCTION: SHH 0x10aa5d40
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_TurnL90)
-
+// Quarter turn to the right on the spot, head forward. The state then picks the next sequence.
 short sq_idx_Amnion_HF_TurnR90;
 SCRIPT_SEQUENCE(seq_Amnion_HF_TurnR90, char_script_Amnion, "Amnion_HF_TurnR90", sq_idx_Amnion_HF_TurnR90) // FUNCTION: SHH 0x10aa5d70
 
@@ -287,7 +287,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_TurnR90) // FUNCTION: SHH 0x10aa5df0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_TurnR90, char_script_Amnion) // FUNCTION: SHH 0x10aa7270
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_TurnR90)
-
+// Half turn to the left, head forward, for a player who is more than 155 degrees to the left.
 short sq_idx_Amnion_HF_TurnL180;
 SCRIPT_SEQUENCE(seq_Amnion_HF_TurnL180, char_script_Amnion, "Amnion_HF_TurnL180", sq_idx_Amnion_HF_TurnL180) // FUNCTION: SHH 0x10aa72a0
 
@@ -370,7 +370,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_TurnL180) // FUNCTION: SHH 0x10aa7320
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_TurnL180, char_script_Amnion) // FUNCTION: SHH 0x10aa9950
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_TurnL180)
-
+// Half turn to the right, head forward, for a player who is more than 155 degrees to the right.
 short sq_idx_Amnion_HF_TurnR180;
 SCRIPT_SEQUENCE(seq_Amnion_HF_TurnR180, char_script_Amnion, "Amnion_HF_TurnR180", sq_idx_Amnion_HF_TurnR180) // FUNCTION: SHH 0x10aa9980
 
@@ -454,7 +454,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_TurnR180) // FUNCTION: SHH 0x10aa9a00
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_TurnR180, char_script_Amnion) // FUNCTION: SHH 0x10aac0e0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_TurnR180)
-
+// Loop with the right arm stuck, until 10 seconds after rStartStunTime. Only the second form sets that time.
 short sq_idx_Amnion_HF_RArmImpale_StuckIdle;
 SCRIPT_SEQUENCE(seq_Amnion_HF_RArmImpale_StuckIdle, char_script_Amnion, "Amnion_HF_RArmImpale_StuckIdle", sq_idx_Amnion_HF_RArmImpale_StuckIdle) // FUNCTION: SHH 0x10aac110
 
@@ -493,7 +493,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmImpale_StuckIdle, char_script_Amnion) // 
 	}
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_RArmImpale_StuckIdle)
-
+// Loop of the Amnion struggling with its right arm stuck. Nothing in the sequence itself ends it.
 short sq_idx_Amnion_HF_RArmImpale_StuckFlurry;
 SCRIPT_SEQUENCE(seq_Amnion_HF_RArmImpale_StuckFlurry, char_script_Amnion, "Amnion_HF_RArmImpale_StuckFlurry", sq_idx_Amnion_HF_RArmImpale_StuckFlurry) // FUNCTION: SHH 0x10aac600
 
@@ -510,7 +510,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_RArmImpale_StuckFlurry) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmImpale_StuckFlurry, char_script_Amnion) // FUNCTION: SHH 0x10aac760
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_RArmImpale_StuckFlurry)
-
+// Pulls the stuck right arm out with a burst of dust. Attacks up to power level 99 do no damage meanwhile.
 short sq_idx_Amnion_HF_RArmStuckToIdle;
 SCRIPT_SEQUENCE(seq_Amnion_HF_RArmStuckToIdle, char_script_Amnion, "Amnion_HF_RArmStuckToIdle", sq_idx_Amnion_HF_RArmStuckToIdle) // FUNCTION: SHH 0x10aac790
 
@@ -541,7 +541,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_RArmStuckToIdle)
 
 
 
-
+// Idle loop of the Amnion in its second form, belly forward.
 short sq_idx_Amnion_BF_Idle;
 SCRIPT_SEQUENCE(seq_Amnion_BF_Idle, char_script_Amnion, "Amnion_BF_Idle", sq_idx_Amnion_BF_Idle) // FUNCTION: SHH 0x10aacb90
 
@@ -563,7 +563,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_Idle) // FUNCTION: SHH 0x10aacc20
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_Idle, char_script_Amnion) // FUNCTION: SHH 0x10aacce0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_Idle)
-
+// Belly forward: first steps out of the idle, with sparks where the hands land, then the forward walk loop.
 short sq_idx_Amnion_BF_IdleToWalkF;
 SCRIPT_SEQUENCE(seq_Amnion_BF_IdleToWalkF, char_script_Amnion, "Amnion_BF_IdleToWalkF", sq_idx_Amnion_BF_IdleToWalkF) // FUNCTION: SHH 0x10aacd10
 
@@ -590,7 +590,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_IdleToWalkF) // FUNCTION: SHH 0x10aacd90
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_IdleToWalkF, char_script_Amnion) // FUNCTION: SHH 0x10aad3c0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_IdleToWalkF)
-
+// Belly forward: first steps back out of the idle, then the backward walk loop. Fully committed meanwhile.
 short sq_idx_Amnion_BF_IdleToWalkB;
 SCRIPT_SEQUENCE(seq_Amnion_BF_IdleToWalkB, char_script_Amnion, "Amnion_BF_IdleToWalkB", sq_idx_Amnion_BF_IdleToWalkB) // FUNCTION: SHH 0x10aad3f0
 
@@ -609,7 +609,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_IdleToWalkB) // FUNCTION: SHH 0x10aad480
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_IdleToWalkB, char_script_Amnion) // FUNCTION: SHH 0x10aad590
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_IdleToWalkB)
-
+// Placeholder for a belly-forward first step to the left. It plays the idle clip of the head-forward form.
 short sq_idx_Amnion_BF_IdleToWalkL;
 SCRIPT_SEQUENCE(seq_Amnion_BF_IdleToWalkL, char_script_Amnion, "Amnion_BF_IdleToWalkL", sq_idx_Amnion_BF_IdleToWalkL) // FUNCTION: SHH 0x10aad5c0
 
@@ -625,7 +625,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_IdleToWalkL) // FUNCTION: SHH 0x10aad640
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_IdleToWalkL, char_script_Amnion) // FUNCTION: SHH 0x10aad700
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_IdleToWalkL)
-
+// Placeholder for a belly-forward first step to the right. It plays the idle clip of the head-forward form.
 short sq_idx_Amnion_BF_IdleToWalkR;
 SCRIPT_SEQUENCE(seq_Amnion_BF_IdleToWalkR, char_script_Amnion, "Amnion_BF_IdleToWalkR", sq_idx_Amnion_BF_IdleToWalkR) // FUNCTION: SHH 0x10aad730
 
@@ -641,7 +641,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_IdleToWalkR) // FUNCTION: SHH 0x10aad7b0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_IdleToWalkR, char_script_Amnion) // FUNCTION: SHH 0x10aad870
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_IdleToWalkR)
-
+// Forward walk loop, belly forward. Sets off a spark effect at each top and center hand as it lands.
 short sq_idx_Amnion_BF_WalkF;
 SCRIPT_SEQUENCE(seq_Amnion_BF_WalkF, char_script_Amnion, "Amnion_BF_WalkF", sq_idx_Amnion_BF_WalkF) // FUNCTION: SHH 0x10aad8a0
 
@@ -669,7 +669,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_WalkF) // FUNCTION: SHH 0x10aad930
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_WalkF, char_script_Amnion) // FUNCTION: SHH 0x10aae0c0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_WalkF)
-
+// Backward walk loop, belly forward, turned to the player. Taunts unless the target is knocked down.
 short sq_idx_Amnion_BF_WalkB;
 SCRIPT_SEQUENCE(seq_Amnion_BF_WalkB, char_script_Amnion, "Amnion_BF_WalkB", sq_idx_Amnion_BF_WalkB) // FUNCTION: SHH 0x10aae0f0
 
@@ -692,7 +692,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_WalkB, char_script_Amnion) // FUNCTION: SHH 0
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_WalkB)
-
+// Placeholder for walking left, belly forward. It plays the idle clip of the head-forward form.
 short sq_idx_Amnion_BF_WalkL;
 SCRIPT_SEQUENCE(seq_Amnion_BF_WalkL, char_script_Amnion, "Amnion_BF_WalkL", sq_idx_Amnion_BF_WalkL) // FUNCTION: SHH 0x10aae2f0
 
@@ -708,7 +708,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_WalkL) // FUNCTION: SHH 0x10aae370
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_WalkL, char_script_Amnion) // FUNCTION: SHH 0x10aae430
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_WalkL)
-
+// Placeholder for walking right, belly forward. It plays the idle clip of the head-forward form.
 short sq_idx_Amnion_BF_WalkR;
 SCRIPT_SEQUENCE(seq_Amnion_BF_WalkR, char_script_Amnion, "Amnion_BF_WalkR", sq_idx_Amnion_BF_WalkR) // FUNCTION: SHH 0x10aae460
 
@@ -724,7 +724,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_WalkR) // FUNCTION: SHH 0x10aae4e0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_WalkR, char_script_Amnion) // FUNCTION: SHH 0x10aae5a0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_WalkR)
-
+// Quarter turn to the left on the spot, belly forward. The state then picks the next sequence.
 short sq_idx_Amnion_BF_TurnL90;
 SCRIPT_SEQUENCE(seq_Amnion_BF_TurnL90, char_script_Amnion, "Amnion_BF_TurnL90", sq_idx_Amnion_BF_TurnL90) // FUNCTION: SHH 0x10aae5d0
 
@@ -761,7 +761,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TurnL90) // FUNCTION: SHH 0x10aae650
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TurnL90, char_script_Amnion) // FUNCTION: SHH 0x10aaf240
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_TurnL90)
-
+// Quarter turn to the right on the spot, belly forward. The state then picks the next sequence.
 short sq_idx_Amnion_BF_TurnR90;
 SCRIPT_SEQUENCE(seq_Amnion_BF_TurnR90, char_script_Amnion, "Amnion_BF_TurnR90", sq_idx_Amnion_BF_TurnR90) // FUNCTION: SHH 0x10aaf270
 
@@ -799,7 +799,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TurnR90) // FUNCTION: SHH 0x10aaf2f0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TurnR90, char_script_Amnion) // FUNCTION: SHH 0x10aaff80
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_TurnR90)
-
+// Half turn to the left, belly forward, for a player who is more than 155 degrees to the left.
 short sq_idx_Amnion_BF_TurnL180;
 SCRIPT_SEQUENCE(seq_Amnion_BF_TurnL180, char_script_Amnion, "Amnion_BF_TurnL180", sq_idx_Amnion_BF_TurnL180) // FUNCTION: SHH 0x10aaffb0
 
@@ -855,7 +855,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TurnL180) // FUNCTION: SHH 0x10ab0030
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TurnL180, char_script_Amnion) // FUNCTION: SHH 0x10ab1730
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_TurnL180)
-
+// Half turn to the right, belly forward, for a player who is more than 155 degrees to the right.
 short sq_idx_Amnion_BF_TurnR180;
 SCRIPT_SEQUENCE(seq_Amnion_BF_TurnR180, char_script_Amnion, "Amnion_BF_TurnR180", sq_idx_Amnion_BF_TurnR180) // FUNCTION: SHH 0x10ab1760
 
@@ -910,7 +910,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TurnR180) // FUNCTION: SHH 0x10ab17e0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TurnR180, char_script_Amnion) // FUNCTION: SHH 0x10ab2e50
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_TurnR180)
-
+// Stunned loop with both arms stuck after a two-arm smash. Breaks out after 10 seconds.
 short sq_idx_Amnion_BF_TwoArmsStuck;
 SCRIPT_SEQUENCE(seq_Amnion_BF_TwoArmsStuck, char_script_Amnion, "Amnion_BF_TwoArmsStuck", sq_idx_Amnion_BF_TwoArmsStuck) // FUNCTION: SHH 0x10ab2e80
 
@@ -940,7 +940,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TwoArmsStuck, char_script_Amnion) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_TwoArmsStuck)
 
-
+// Pulls both arms free after 100 points of damage while stuck, with a screen shake and blood on the camera.
 short sq_idx_Amnion_BF_TwoArmsStuckToIdle;
 SCRIPT_SEQUENCE(seq_Amnion_BF_TwoArmsStuckToIdle, char_script_Amnion, "Amnion_BF_TwoArmsStuckToIdle", sq_idx_Amnion_BF_TwoArmsStuckToIdle) // FUNCTION: SHH 0x10ab30d0
 
@@ -970,7 +970,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmsStuckToIdle) // FUNCTION: SHH 0x10ab
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TwoArmsStuckToIdle, char_script_Amnion) // FUNCTION: SHH 0x10ab3440
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_TwoArmsStuckToIdle)
-
+// Stun loop at critical health, in which the player can finish the Amnion. Recovers after 10 seconds.
 short sq_idx_Amnion_BF_Stunned;
 SCRIPT_SEQUENCE(seq_Amnion_BF_Stunned, char_script_Amnion, "Amnion_BF_Stunned", sq_idx_Amnion_BF_Stunned) // FUNCTION: SHH 0x10ab3470
 
@@ -997,7 +997,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_Stunned, char_script_Amnion) // FUNCTION: SHH
 	}
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_Stunned)
-
+// Recovers from the stun when the player did not finish the Amnion in time. Gives back 50 health points.
 short sq_idx_Amnion_BF_StunToIdle;
 SCRIPT_SEQUENCE(seq_Amnion_BF_StunToIdle, char_script_Amnion, "Amnion_BF_StunToIdle", sq_idx_Amnion_BF_StunToIdle) // FUNCTION: SHH 0x10ab36a0
 
@@ -1029,8 +1029,8 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_StunToIdle, char_script_Amnion) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_StunToIdle)
 
 
-
-
+// Taunt in the head-forward form, with which the Amnion starts when it is set up in the level. Fully committed
+// until the clip ends.
 short sq_idx_Amnion_HF_Taunt;
 SCRIPT_SEQUENCE(seq_Amnion_HF_Taunt, char_script_Amnion, "Amnion_HF_Taunt", sq_idx_Amnion_HF_Taunt) // FUNCTION: SHH 0x10ab3940
 
@@ -1048,7 +1048,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_Taunt) // FUNCTION: SHH 0x10ab39c0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_Taunt, char_script_Amnion) // FUNCTION: SHH 0x10ab3ad0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_Taunt)
-
+// Taunt in the belly-forward form. The beginning and the end of the clip play at half speed.
 short sq_idx_Amnion_BF_Taunt;
 SCRIPT_SEQUENCE(seq_Amnion_BF_Taunt, char_script_Amnion, "Amnion_BF_Taunt", sq_idx_Amnion_BF_Taunt) // FUNCTION: SHH 0x10ab3b00
 

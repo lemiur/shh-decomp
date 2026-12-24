@@ -881,7 +881,7 @@ TArray<const char*> ISilentHillRichPresence::m_dLocationList;
 
 
 #include "XMLDataLoader.hpp"
-
+// Defaults to presence 1 (the normal world) at location 0.
 ISilentHillRichPresence::ISilentHillRichPresence() // FUNCTION: SHH 0x10e442f0
 {
 	m_RichPresenceId = 1;
@@ -889,12 +889,12 @@ ISilentHillRichPresence::ISilentHillRichPresence() // FUNCTION: SHH 0x10e442f0
 	m_EnemyId = 0;
 	m_bNightmare = false;
 }
-
+// Releases nothing: the clean-up function it calls is empty.
 ISilentHillRichPresence::~ISilentHillRichPresence() // FUNCTION: SHH 0x10e44340
 {
 	CleanupSingleton();
 }
-
+// Loads RichPresence.xml ahead of time, in its binary form if that is enabled and exists.
 void ISilentHillRichPresence::PreCache() // FUNCTION: SHH 0x10e443a0
 {
 	TFileName RichPresenceXMLFile("RichPresence.xml", LOWERCASE);
@@ -908,7 +908,7 @@ void ISilentHillRichPresence::PreCache() // FUNCTION: SHH 0x10e443a0
 		IStandard->base.pIF->pRes->PreCache(RichPresenceXMLFile, RESOURCETYPE_XML, 0);
 	}
 }
-
+// Reads the presence database if it is not loaded yet. Returns false only if the base set-up fails.
 bool ISilentHillRichPresence::Init() // FUNCTION: SHH 0x10e44480
 {
 	if (!Parent::Init())
@@ -916,7 +916,7 @@ bool ISilentHillRichPresence::Init() // FUNCTION: SHH 0x10e44480
 	LoadIfNeeded();
 	return true;
 }
-
+// Exposes the presence, the location and a nightmare switch. In the editor, fills the lists from the XML.
 void ISilentHillRichPresence::Prop_Serialize() // FUNCTION: SHH 0x10e444b0
 {
 	IObject::Prop_Serialize();
@@ -936,7 +936,7 @@ void ISilentHillRichPresence::Prop_Serialize() // FUNCTION: SHH 0x10e444b0
 	GetClassScriptDef()->Prop_AddDrp("Location", m_LocationId, 0, m_dLocationList);
 	GetClassScriptDef()->Prop_AddBool("Nightmare", m_bNightmare, 0);
 }
-
+// Saves or loads the presence settings. For levels exported before these existed, only gives a warning.
 void ISilentHillRichPresence::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10e445c0
 {
 	Parent::Serialize(aArchive);
@@ -952,13 +952,13 @@ void ISilentHillRichPresence::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1
 		Warning(WARNING_LevelDesign, TString("Rich Presence for this level may not work correctly.  Please re-export this level."));
 	}
 }
-
+// Reads RichPresence.xml unless that has already been done.
 void ISilentHillRichPresence::LoadIfNeeded() // FUNCTION: SHH 0x10e44700
 {
 	if (!m_Database.HasLocations())
 		LoadXMLFile();
 }
-
+// Returns true if the presence ID exists in RichPresence.xml. Reads the file first if needed.
 bool ISilentHillRichPresence::VerifyPresence(unsigned int nPresenceId) // FUNCTION: SHH 0x10e44730
 {
 	if (!m_Database.HasLocations())
@@ -967,7 +967,7 @@ bool ISilentHillRichPresence::VerifyPresence(unsigned int nPresenceId) // FUNCTI
 		return m_Database.VerifyPresence(nPresenceId);
 	return false;
 }
-
+// Returns true if the location ID exists in RichPresence.xml. Reads the file first if needed.
 bool ISilentHillRichPresence::VerifyLocation(unsigned int nLocationId) // FUNCTION: SHH 0x10e44790
 {
 	if (!m_Database.HasLocations())
@@ -976,11 +976,11 @@ bool ISilentHillRichPresence::VerifyLocation(unsigned int nLocationId) // FUNCTI
 		return m_Database.VerifyLocation(nLocationId);
 	return false;
 }
-
+// Does nothing: the presence database stays loaded.
 void ISilentHillRichPresence::CleanupSingleton() // FUNCTION: SHH 0x10e447f0
 {
 }
-
+// Reads the presence database from RichPresence.xml, with a warning if that fails.
 void ISilentHillRichPresence::LoadXMLFile() // FUNCTION: SHH 0x10e44800
 {
 	if (m_Database.HasLocations())
@@ -990,7 +990,7 @@ void ISilentHillRichPresence::LoadXMLFile() // FUNCTION: SHH 0x10e44800
 	if (!TXMLDataLoader::XML_Deserialize("RichPresence", m_Database, xmlFilename, true))
 		Warning(WARNING_Programming, TString("RichPresence Database %s did not deserialize correctly", "RichPresence.xml"));
 }
-
+// Fills the list with the names of the presences, or with an error message, one word per entry.
 void ISilentHillRichPresence::SlayEd_GetNameList(TArray<const char*>& aList) // FUNCTION: SHH 0x10e44950
 {
 	if (!m_Database.HasLocations())
@@ -1011,7 +1011,7 @@ void ISilentHillRichPresence::SlayEd_GetNameList(TArray<const char*>& aList) // 
 		aList.Add("file");
 	}
 }
-
+// Fills the list with the names of the locations, or with an error message, one word per entry.
 void ISilentHillRichPresence::SlayEd_GetLocationList(TArray<const char*>& aList) // FUNCTION: SHH 0x10e44a40
 {
 	if (!m_Database.HasLocations())
@@ -1032,47 +1032,47 @@ void ISilentHillRichPresence::SlayEd_GetLocationList(TArray<const char*>& aList)
 		aList.Add("file");
 	}
 }
-
+// Marks the object in the editor with the "InterestPoints" icon.
 void ISilentHillRichPresence::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e44b30
 {
 	dList.Add(new TInstRenderDataSprite("InterestPoints", 32.0f));
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Reports the chosen presence and location as the player's online status. Has no effect on PC.
 void ISilentHillRichPresence::Trigger() // FUNCTION: SHH 0x10e44c50
 {
 	Parent::Trigger();
 	if (m_Database.HasLocations())
 		m_Database.Set(m_RichPresenceId, m_LocationId, m_bNightmare);
 }
-
+// Starts without a name and with ID 0.
 TSilentHillRP_Mode::TSilentHillRP_Mode() : m_Name("") // FUNCTION: SHH 0x10e44cb0
 {
 	m_Id = 0;
 }
-
+// Reads the presence's name and ID.
 void TSilentHillRP_Mode::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e44cf0
 {
 	f.XML_Attr("Name", m_Name);
 	f.XML_Attr("ID", m_Id);
 }
-
+// Reports this presence without a location. The PC version ignores the call.
 void TSilentHillRP_Mode::Set() // FUNCTION: SHH 0x10e44d30
 {
 	Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RichPresence(m_Id, 0, false);
 }
-
+// Starts as an unnamed location with ID 0.
 TSilentHillRP_LocationEntry::TSilentHillRP_LocationEntry() : m_Name("") // FUNCTION: SHH 0x10e44d70
 {
 	m_Id = 0;
 }
-
+// Reads the location's name and ID.
 void TSilentHillRP_LocationEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e44db0
 {
 	f.XML_Attr("Name", m_Name);
 	f.XML_Attr("ID", m_Id);
 }
-
+// Reports this location, in its normal or nightmare version. The PC version ignores the call.
 void TSilentHillRP_LocationEntry::Set(bool bNightmare) // FUNCTION: SHH 0x10e44df0
 {
 	if (bNightmare)
@@ -1080,19 +1080,19 @@ void TSilentHillRP_LocationEntry::Set(bool bNightmare) // FUNCTION: SHH 0x10e44d
 	else
 		Sessions::TSilentHillLoadSaveInterface::Instance()->GetStorageManager()->RichPresence(1, m_Id, false);
 }
-
+// Starts with no presences and no locations.
 TSilentHillRichPresenceDatabase::TSilentHillRichPresenceDatabase() // FUNCTION: SHH 0x10e44e70
 {
 	m_dLocation.Clear();
 	m_dMode.Clear();
 }
-
+// Reads the lists of presences and locations.
 void TSilentHillRichPresenceDatabase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e44ef0
 {
 	f.XML_ElementList("Presence", m_dMode, INT_MAX);
 	f.XML_ElementList("Location", m_dLocation, INT_MAX);
 }
-
+// Returns true if there is a presence with this ID.
 bool TSilentHillRichPresenceDatabase::VerifyPresence(unsigned int modeId) // FUNCTION: SHH 0x10e44f50
 {
 	for (unsigned int i = 0; i < (unsigned int)m_dMode.Length(); ++i)
@@ -1102,7 +1102,7 @@ bool TSilentHillRichPresenceDatabase::VerifyPresence(unsigned int modeId) // FUN
 	}
 	return false;
 }
-
+// Returns true if there is a location with this ID.
 bool TSilentHillRichPresenceDatabase::VerifyLocation(unsigned int locationId) // FUNCTION: SHH 0x10e44fb0
 {
 	for (unsigned int i = 0; i < (unsigned int)m_dLocation.Length(); ++i)
@@ -1112,7 +1112,7 @@ bool TSilentHillRichPresenceDatabase::VerifyLocation(unsigned int locationId) //
 	}
 	return false;
 }
-
+// Reports a location, or just the presence if modeId is 0. Presence 2 is the nightmare; bNightmare is ignored.
 void TSilentHillRichPresenceDatabase::Set(unsigned int modeId, unsigned int locationId, bool bNightmare) // FUNCTION: SHH 0x10e45010
 {
 	unsigned int i = 0;
@@ -1143,14 +1143,14 @@ void TSilentHillRichPresenceDatabase::Set(unsigned int modeId, unsigned int loca
 		}
 	}
 }
-
+// Fills the list with the names of all presences.
 void TSilentHillRichPresenceDatabase::SlayEd_GetNameList(TArray<const char*>& dEntryNameList) // FUNCTION: SHH 0x10e45110
 {
 	dEntryNameList.Clear();
 	for (int i = 0; i < m_dMode.Length(); ++i)
 		dEntryNameList.Add(m_dMode[i].GetName());
 }
-
+// Fills the list with the names of all locations.
 void TSilentHillRichPresenceDatabase::SlayEd_GetLocationList(TArray<char const *>& dEntryNameList) // FUNCTION: SHH 0x10e45180
 {
 	dEntryNameList.Clear();

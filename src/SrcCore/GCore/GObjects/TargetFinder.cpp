@@ -20,8 +20,8 @@
 
 
 
-
-
+// Starts without a target. Objects to break are searched for within 300 units of the character, and pickups and
+// usable triggers within 128 units.
 TTargetFinder::TTargetFinder(ICharacter* pCharacter) // FUNCTION: SHH 0x106e9e70
 {
 	m_defaultProspect.type = GTARGETTYPE_NONE;
@@ -36,9 +36,9 @@ TTargetFinder::TTargetFinder(ICharacter* pCharacter) // FUNCTION: SHH 0x106e9e70
 	m_proximity[1] = TProximity(m_pMe->Mtx_GetPosition(), 128.0f);
 }
 
-
-
-
+// Updates the character list without rebuilding it. Removes characters that are gone, dead, beyond the AI's
+// outer wait radius or not to be attacked, and adds known enemies within 50 units of height, at any distance.
+// The player skips enemies whose AI is off. Sorts the list again, best first, if it changed.
 void TTargetFinder::UpdateCharacters() // FUNCTION: SHH 0x106ea0b0
 {
 	bool bChanged = false;
@@ -120,7 +120,7 @@ void TTargetFinder::UpdateCharacters() // FUNCTION: SHH 0x106ea0b0
 
 
 }
-
+// Returns the ID of the listed character closest to straight ahead, within cosAngle and toward direction, or 0.
 int TTargetFinder::GetClosestTarget(const TVector& direction, float cosAngle, int excludeTarget) // FUNCTION: SHH 0x106ea600
 {
 	float bestDot = -1.0f;
@@ -155,7 +155,7 @@ int TTargetFinder::GetClosestTarget(const TVector& direction, float cosAngle, in
 
 
 }
-
+// Rebuilds the target list of a mode: 0 for combat, 1 for pickups and usable triggers.
 void TTargetFinder::FindProspects(unsigned int mode, unsigned int type) // FUNCTION: SHH 0x106ea780
 {
 	if (mode == 1)
@@ -163,13 +163,13 @@ void TTargetFinder::FindProspects(unsigned int mode, unsigned int type) // FUNCT
 	FindProspects(mode, m_dProspects[mode], type);
 }
 
-
+// Rebuilds the character list, unsorted: a player's known enemies, or only the brain's target for an AI.
 void TTargetFinder::FindCharacters() // FUNCTION: SHH 0x106ea7c0
 {
 	FindProspects(0, m_dCharacters, GTARGETTYPE_CHARACTER);
 }
 
-
+// Adds the object to the list if it presents itself as a character. Returns true if it was added.
 bool TTargetFinder::AddCharacterProspect(IObject* pObject, TGTargeterTransform& transform, TArray<TGTargetProspect>& prospectList) // FUNCTION: SHH 0x106ea7e0
 {
 	if (pObject)
@@ -192,7 +192,7 @@ bool TTargetFinder::AddCharacterProspect(IObject* pObject, TGTargeterTransform& 
 	return false;
 }
 
-
+// Adds a breakable object if no scenery blocks a level line to it. Returns true if it was added.
 bool TTargetFinder::AddBreakableProspect(IObject* pObject, TGTargeterTransform& transform, TArray<TGTargetProspect>& prospectList) // FUNCTION: SHH 0x106ea8d0
 {
 	if (pObject)
@@ -226,7 +226,7 @@ bool TTargetFinder::AddBreakableProspect(IObject* pObject, TGTargeterTransform& 
 
 
 }
-
+// Adds a pickup within 45 units or with a clear line to it. An AI only gets those it may pick up.
 bool TTargetFinder::AddPickupProspect(IObject* pObject, TGTargetProspect& prospect, TArray<TGTargetProspect>& prospectList) // FUNCTION: SHH 0x106eaa20
 {
 	IPickup* pPickup = rtti_cast<IPickup>(pObject);
@@ -282,10 +282,10 @@ bool TTargetFinder::AddPickupProspect(IObject* pObject, TGTargetProspect& prospe
 	return false;
 }
 
-
-
-
-
+// Clears the list and fills it with possible targets, unsorted. Mode 0 finds the character's known enemies and,
+// for the player only, breakable objects within 300 units; an AI gets only the character its brain targets.
+// Mode 1 finds pickups and usable triggers within 128 units and ignores the type parameter. Any other mode
+// leaves the list empty.
 void TTargetFinder::FindProspects(unsigned int mode, TArray<TGTargetProspect>& dProspects, unsigned int type) // FUNCTION: SHH 0x106eaf30
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "FindProspects");
@@ -381,12 +381,12 @@ void TTargetFinder::FindProspects(unsigned int mode, TArray<TGTargetProspect>& d
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Returns the current target if it is a character, else null. Unlike GetTarget(), ignores grapple partners.
 ICharacter* TTargetFinder::GetCharacterTarget() const // FUNCTION: SHH 0x106eb570
 {
 	return rtti_cast<ICharacter>(TGO::GetObject(m_idTarget, false));
 }
-
+// Returns the ID of the partner while grappling, otherwise of the chosen target, or 0 if there is none.
 int TTargetFinder::GetTarget() const // FUNCTION: SHH 0x106eb5a0
 {
 	if (m_pMe->pScriptData->m_grappleManager->IsGrappling())
@@ -394,7 +394,7 @@ int TTargetFinder::GetTarget() const // FUNCTION: SHH 0x106eb5a0
 			return pPartner->GetID();
 	return m_idTarget;
 }
-
+// Takes over the target object of the AI's brain, if it has one. Without AI control the target stays.
 void TTargetFinder::Tick(float elapsed) // FUNCTION: SHH 0x106eb610
 {
 	if (m_pMe->AI() && m_pMe->GetAI()->GetBrain()->Get_TargetObject() != 0)

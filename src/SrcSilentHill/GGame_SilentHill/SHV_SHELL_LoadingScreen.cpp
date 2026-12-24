@@ -14,12 +14,12 @@
 
 
 
-
+// Starts with no title screen showing. The memory pool for the tip images is created later, in Init.
 _UI::TUILoadingScreenScript::TUILoadingScreenScript(TUIScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d960f0
 	: TUIScript(pMasterScript), m_pLoadingScreenPool(0), m_bTitleScreenActive(false)
 {
 }
-
+// Frees the memory pool of the loading screen images.
 _UI::TUILoadingScreenScript::~TUILoadingScreenScript() // FUNCTION: SHH 0x10d96180
 {
 	if (m_pLoadingScreenPool)
@@ -28,7 +28,7 @@ _UI::TUILoadingScreenScript::~TUILoadingScreenScript() // FUNCTION: SHH 0x10d961
 		m_pLoadingScreenPool = 0;
 	}
 }
-
+// Creates the 768 KB memory pool that holds the loading screen images, unless it exists already.
 void _UI::TUILoadingScreenScript::Init() // FUNCTION: SHH 0x10d96260
 {
 	if (!m_pLoadingScreenPool)
@@ -37,12 +37,12 @@ void _UI::TUILoadingScreenScript::Init() // FUNCTION: SHH 0x10d96260
 		m_pLoadingScreenPool->Init();
 	}
 }
-
+// Does nothing. The loading screen has nothing to set up per level.
 void _UI::TUILoadingScreenScript::InitInLevel() // FUNCTION: SHH 0x10d96300
 {
 }
 
-
+// Adds the tips that fit the level, including those of earlier levels. The M15 levels get none.
 void _UI::TUILoadingScreenScript::GetTipListFromLevel(TArray<TIDString>& dPossibleTipList, const TString& levelName) // FUNCTION: SHH 0x10d96310
 {
 	if (!StrICmp(*levelName, "M01_Nightmare"))
@@ -171,7 +171,7 @@ void _UI::TUILoadingScreenScript::GetTipListFromLevel(TArray<TIDString>& dPossib
 	}
 }
 
-
+// Returns the tip requested by the level script, once, or else a random one from the list for this level.
 void _UI::TUILoadingScreenScript::GetNextTip(TIDString& nextTip) // FUNCTION: SHH 0x10d972f0
 {
 	if (IStandard->base.pIF->pStaticParams->strLoadingScreenTip.Length())
@@ -216,7 +216,7 @@ void _UI::TUILoadingScreenScript::GetNextTip(TIDString& nextTip) // FUNCTION: SH
 
 
 
-
+// Unlocks the textures of all current tips and empties the memory pool they were loaded into.
 void _UI::TUILoadingScreenScript::CleanupMemoryPool() // FUNCTION: SHH 0x10d973e0
 {
 	if (m_dPossibleTipList.Length())
@@ -247,7 +247,7 @@ void _UI::TUILoadingScreenScript::CleanupMemoryPool() // FUNCTION: SHH 0x10d973e
 		m_pLoadingScreenPool->Reset();
 	}
 }
-
+// Loads the textures of the chosen tips into the loading screen's own pool, and locks each one three times.
 void _UI::TUILoadingScreenScript::LockAllTipsIntoMemoryPool() // FUNCTION: SHH 0x10d97680
 {
 	for (int i = 0; i < m_dPossibleTipList.Length(); ++i)
@@ -276,7 +276,7 @@ void _UI::TUILoadingScreenScript::LockAllTipsIntoMemoryPool() // FUNCTION: SHH 0
 		}
 	}
 }
-
+// Loads the title screen images into the loading screen's own memory pool, then shows them.
 void _UI::TUILoadingScreenScript::LoadSplashScreenIntoMemoryPool() // FUNCTION: SHH 0x10d97950
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("LoadingScreen"))->GetController("LoadSplashScreenIntoMemoryPool"));
@@ -302,7 +302,7 @@ void _UI::TUILoadingScreenScript::LoadSplashScreenIntoMemoryPool() // FUNCTION: 
 		pController->Trigger(0);
 	}
 }
-
+// Unlocks the title screen images and empties the memory pool they were loaded into.
 void _UI::TUILoadingScreenScript::RemoveSplashScreenFromMemoryPool() // FUNCTION: SHH 0x10d97b90
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("LoadingScreen"))->GetController("LoadSplashScreenIntoMemoryPool"));
@@ -327,7 +327,7 @@ void _UI::TUILoadingScreenScript::RemoveSplashScreenFromMemoryPool() // FUNCTION
 
 	m_pLoadingScreenPool->Reset();
 }
-
+// Picks up to three random tips for the level, puts a tip requested by script among them, and loads them.
 void _UI::TUILoadingScreenScript::InitializeTips() // FUNCTION: SHH 0x10d97dd0
 {
 	CleanupMemoryPool();
@@ -351,7 +351,7 @@ void _UI::TUILoadingScreenScript::InitializeTips() // FUNCTION: SHH 0x10d97dd0
 
 	LockAllTipsIntoMemoryPool();
 }
-
+// Runs a loading screen command: title screen or tip set-up. Any other message shows a new random tip.
 bool _UI::TUILoadingScreenScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10d97f00
 {
 	if (scriptMessage == TIDStringLiteral("ShouldUseTitleScreen"))

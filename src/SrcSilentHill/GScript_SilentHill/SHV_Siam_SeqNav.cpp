@@ -11,7 +11,7 @@ namespace seq_SAM_IMS_StepDown8ft_namespace { struct seq_SAM_IMS_StepDown8ft; }
 
 
 
-
+// Idle loop of the Siam: the stalking idle clip at half speed.
 short sq_idx_SAM_Idle;
 SCRIPT_SEQUENCE(seq_SAM_Idle, char_script_Siam, "SAM_Idle", sq_idx_SAM_Idle) // FUNCTION: SHH 0x10a4b3e0
 
@@ -42,17 +42,17 @@ SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Idle)
 
 
 
-
-
-
+// Harmless moves of the Siam, one per line: a look to the left, a look to the right and a bobbing taunt. Each
+// plays once. An attacking Siam makes a nearby one play the taunt. They have the attack category but switch on
+// no attack capsules.
 short sq_idx_SAM_Fidget_LookL;
 SCRIPT_SEQUENCE(seq_SAM_Fidget_LookL, char_script_Siam, "SAM_Fidget_LookL", sq_idx_SAM_Fidget_LookL) SCRIPT_SEQUENCE_INIT(seq_SAM_Fidget_LookL) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Fidget_LookL"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Fidget_LookL) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookL, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookL, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookL, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Fidget_LookL, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Fidget_LookL) short sq_idx_SAM_Fidget_LookR; // FUNCTION: SHH 0x10a4b560 // FUNCTION: SHH 0x10a4b5b0 // FUNCTION: SHH 0x10a4b5e0 // FUNCTION: SHH 0x10a4b680 // FUNCTION: SHH 0x10a4b6a0 // FUNCTION: SHH 0x10a4b6d0 // FUNCTION: SHH 0x10a4b6f0
 SCRIPT_SEQUENCE(seq_SAM_Fidget_LookR, char_script_Siam, "SAM_Fidget_LookR", sq_idx_SAM_Fidget_LookR) SCRIPT_SEQUENCE_INIT(seq_SAM_Fidget_LookR) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Fidget_LookR"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Fidget_LookR) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookR, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookR, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Fidget_LookR, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Fidget_LookR, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Fidget_LookR) short sq_idx_SAM_Taunt_Bob; // FUNCTION: SHH 0x10a4b720 // FUNCTION: SHH 0x10a4b770 // FUNCTION: SHH 0x10a4b7a0 // FUNCTION: SHH 0x10a4b840 // FUNCTION: SHH 0x10a4b860 // FUNCTION: SHH 0x10a4b890 // FUNCTION: SHH 0x10a4b8b0
 SCRIPT_SEQUENCE(seq_SAM_Taunt_Bob, char_script_Siam, "SAM_Taunt_Bob", sq_idx_SAM_Taunt_Bob) SCRIPT_SEQUENCE_INIT(seq_SAM_Taunt_Bob) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "SAM_Stalk_Idle2"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_Taunt_Bob) SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Bob, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Bob, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_Taunt_Bob, char_script_Siam, TFrameRangeCondition condition(0, 120, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_Taunt_Bob, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Taunt_Bob) // FUNCTION: SHH 0x10a4b8e0 // FUNCTION: SHH 0x10a4b930 // FUNCTION: SHH 0x10a4b960 // FUNCTION: SHH 0x10a4ba00 // FUNCTION: SHH 0x10a4ba20 // FUNCTION: SHH 0x10a4ba50 // FUNCTION: SHH 0x10a4ba70
 
 
-
-
+// Pounds the ground twice with the left fist, with blood and a screen shake. Restores the Siam's armor as soon
+// as it starts. Breaks off when the target is within 200 units.
 short sq_idx_SAM_Taunt_Pound;
 SCRIPT_SEQUENCE(seq_SAM_Taunt_Pound, char_script_Siam, "SAM_Taunt_Pound", sq_idx_SAM_Taunt_Pound) // FUNCTION: SHH 0x10a4baa0
 SCRIPT_SEQUENCE_INIT(seq_SAM_Taunt_Pound) // FUNCTION: SHH 0x10a4baf0
@@ -110,9 +110,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Taunt_Pound)
 
 
 
-
-
-
+// Turns of the Siam on the spot, one per line: 90 degrees left and right, then 180 degrees left and right. The
+// code rotates the Siam by the angle it really needs. The left or right fist hits the ground with blood on the
+// way.
 short sq_idx_SAM_TurnL_90;
 SCRIPT_SEQUENCE(seq_SAM_TurnL_90, char_script_Siam, "SAM_TurnL_90", sq_idx_SAM_TurnL_90) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnL_90) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnL_90"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnL_90) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(0, 58, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(59, 59, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_leftHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_leftHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnL_90, char_script_Siam, TFrameRangeCondition condition(60, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnL_90, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnL_90) short sq_idx_SAM_TurnR_90; // FUNCTION: SHH 0x10a4c3e0 // FUNCTION: SHH 0x10a4c430 // FUNCTION: SHH 0x10a4c460 // FUNCTION: SHH 0x10a4c5e0 // FUNCTION: SHH 0x10a4c600 // FUNCTION: SHH 0x10a4c620 // FUNCTION: SHH 0x10a4c640 // FUNCTION: SHH 0x10a4c670 // FUNCTION: SHH 0x10a4c690 // FUNCTION: SHH 0x10a4c910 // FUNCTION: SHH 0x10a4c930
 SCRIPT_SEQUENCE(seq_SAM_TurnR_90, char_script_Siam, "SAM_TurnR_90", sq_idx_SAM_TurnR_90) SCRIPT_SEQUENCE_INIT(seq_SAM_TurnR_90) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "SAM_TurnR_90"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_TurnR_90) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(0, 59, -1), ) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(60, 60, 0), c.FX_SpawnTransient(c.fxSiamArmImpact1, TIDStringLiteral("IDS_FX_BLOOD_SIAM_FLOOR_SMASH")); c.FX_AttachBone(c.fxSiamArmImpact1, TIDStringLiteral("bind_rightHand"), false, 0); c.FX_SendEvent(c.fxSiamArmImpact1, PEM_TRIGGER); c.FX_CreateDecal("BloodDecal", TAttachmentInfo(c.GetMyID(), TIDString("bind_rightHand"), 0.0f, 20.0f, 0.0f), TXYZ(0.0f, -1.0f, 0.0f), 300.0f);) SCRIPT_SEQUENCE_EVENT(seq_SAM_TurnR_90, char_script_Siam, TFrameRangeCondition condition(61, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_TurnR_90, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_TurnR_90) short sq_idx_SAM_TurnL_180; // FUNCTION: SHH 0x10a4c960 // FUNCTION: SHH 0x10a4c9b0 // FUNCTION: SHH 0x10a4c9e0 // FUNCTION: SHH 0x10a4cb60 // FUNCTION: SHH 0x10a4cb80 // FUNCTION: SHH 0x10a4cba0 // FUNCTION: SHH 0x10a4cbc0 // FUNCTION: SHH 0x10a4cbf0 // FUNCTION: SHH 0x10a4cc10 // FUNCTION: SHH 0x10a4ce90 // FUNCTION: SHH 0x10a4ceb0
@@ -127,7 +127,7 @@ SCRIPT_SEQUENCE(seq_SAM_TurnR_180, char_script_Siam, "SAM_TurnR_180", sq_idx_SAM
 
 
 
-
+// Forward walk of the Siam: the forward stalking clip as a loop.
 short sq_idx_SAM_WalkF;
 SCRIPT_SEQUENCE(seq_SAM_WalkF, char_script_Siam, "SAM_WalkF", sq_idx_SAM_WalkF) // FUNCTION: SHH 0x10a4d9e0
 
@@ -172,10 +172,10 @@ SCRIPT_SEQUENCE_INSTANCE(seq_SAM_WalkF)
 
 
 
-
-
-
-
+// Run of the Siam, both as a charge and as a retreat to restore the armor. The arms can hit during the stride,
+// the forearms only while it retreats. The retreat time only counts down with the target over 100 units away,
+// and is over at once when the way is blocked. A committed charge can become SAM_Charge_Atk and ends when
+// another character is in the way.
 short sq_idx_SAM_RunF;
 SCRIPT_SEQUENCE(seq_SAM_RunF, char_script_Siam, "SAM_RunF", sq_idx_SAM_RunF) // FUNCTION: SHH 0x10a4db60
 
@@ -254,7 +254,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_SAM_RunF)
 
 
 
-
+// Stalking walk blended from five clips: forward, right, backward, left, and the idle for standing still.
 short sq_idx_SAM_Omni_Stalk;
 SCRIPT_SEQUENCE(seq_SAM_Omni_Stalk, char_script_Siam, "SAM_Omni_Stalk", sq_idx_SAM_Omni_Stalk) // FUNCTION: SHH 0x10a4eaa0
 
@@ -275,8 +275,8 @@ SCRIPT_SEQUENCE_TICK(seq_SAM_Omni_Stalk, char_script_Siam) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Omni_Stalk)
 
-
-
+// Start of the stalking walk out of the idle, blended from five clips like the walk itself. There is no special
+// start clip for walking backward.
 short sq_idx_SAM_Omni_IdleToStalk;
 SCRIPT_SEQUENCE(seq_SAM_Omni_IdleToStalk, char_script_Siam, "SAM_Omni_IdleToStalk", sq_idx_SAM_Omni_IdleToStalk) // FUNCTION: SHH 0x10a4ec20
 
@@ -322,9 +322,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_SAM_Omni_IdleToStalk)
 
 
 
-
-
-
+// Moves of the Siam at interactive meshes (IMS), one per line: a vault, a long jump over a gap, steps up of 4
+// and 8 feet and steps down of 4 and 8 feet. Its collisions are off meanwhile, and an interrupted move is still
+// played to the end.
 short sq_idx_SAM_IMS_Vault3ft;
 SCRIPT_SEQUENCE(seq_SAM_IMS_Vault3ft, char_script_Siam, "SAM_IMS_Vault3ft", sq_idx_SAM_IMS_Vault3ft) SCRIPT_SEQUENCE_INIT(seq_SAM_IMS_Vault3ft) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "IMS_SAM_VaultOver"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_IMS_Vault3ft) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_Vault3ft, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_Vault3ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions(); c.IMS_SetInterruptionMode(1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_Vault3ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.IMS_ClearIMS(); c.Phys_RestoreCollisions();) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_Vault3ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_Vault3ft, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_IMS_Vault3ft, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_IMS_Vault3ft) short sq_idx_SAM_IMS_JumpGap12ft; // FUNCTION: SHH 0x10a4eda0 // FUNCTION: SHH 0x10a4edf0 // FUNCTION: SHH 0x10a4ee20 // FUNCTION: SHH 0x10a4ef00 // FUNCTION: SHH 0x10a4ef20 // FUNCTION: SHH 0x10a4ef50 // FUNCTION: SHH 0x10a4ef80 // FUNCTION: SHH 0x10a4efb0 // FUNCTION: SHH 0x10a4efd0
 SCRIPT_SEQUENCE(seq_SAM_IMS_JumpGap12ft, char_script_Siam, "SAM_IMS_JumpGap12ft", sq_idx_SAM_IMS_JumpGap12ft) SCRIPT_SEQUENCE_INIT(seq_SAM_IMS_JumpGap12ft) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "IMS_SAM_Long_Jump"; SCRIPT_SEQUENCE_EVENTS(seq_SAM_IMS_JumpGap12ft) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_JumpGap12ft, char_script_Siam, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_JumpGap12ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions(); c.IMS_SetInterruptionMode(1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_JumpGap12ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::Exit), c.IMS_ClearIMS(); c.Phys_RestoreCollisions();) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_JumpGap12ft, char_script_Siam, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_SAM_IMS_JumpGap12ft, char_script_Siam, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_SAM_IMS_JumpGap12ft, char_script_Siam) SCRIPT_SEQUENCE_INSTANCE(seq_SAM_IMS_JumpGap12ft) short sq_idx_SAM_IMS_StepUp4ft; // FUNCTION: SHH 0x10a4f000 // FUNCTION: SHH 0x10a4f050 // FUNCTION: SHH 0x10a4f080 // FUNCTION: SHH 0x10a4f160 // FUNCTION: SHH 0x10a4f180 // FUNCTION: SHH 0x10a4f1b0 // FUNCTION: SHH 0x10a4f1e0 // FUNCTION: SHH 0x10a4f210 // FUNCTION: SHH 0x10a4f230

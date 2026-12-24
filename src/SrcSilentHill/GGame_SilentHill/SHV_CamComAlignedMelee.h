@@ -21,7 +21,7 @@ struct TCamComAlignedMelee : public TCameraControlComponentBase /* +0x0 */, publ
     virtual void XML_Serialize(TXMLPropertyFormatter& formatter); // override, shv_camcomalignedmelee.cpp:60
 
 
-
+    // Returns the ID by which ICameraControl::FindComponent() finds the aligned melee component.
     virtual int GetComponentId() const { return 0x15; } // override, shv_camcomalignedmelee.h:25 // FUNCTION: SHH 0x10cfb0b0
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // override, shv_camcomalignedmelee.cpp:130
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // override, shv_camcomalignedmelee.cpp:240

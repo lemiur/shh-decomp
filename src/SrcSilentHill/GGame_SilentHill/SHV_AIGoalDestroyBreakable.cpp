@@ -24,30 +24,30 @@
 
 
 
-
-
+// Starts without a breakable. Unless the database says otherwise, a breakable counts as being in the way up to
+// 360 units off and up to 45 degrees from the line to the target.
 TAIGoalDestroyBreakable::TAIGoalDestroyBreakable() // FUNCTION: SHH 0x10e02e00
 	: m_hBestBreakable(0), m_distanceThreshold(0.0f), m_maxAcceptableAngle(45.0f), m_maxAcceptableDistance(360.0f)
 {
 }
-
+// Has nothing to release beyond the base goal.
 TAIGoalDestroyBreakable::~TAIGoalDestroyBreakable() // FUNCTION: SHH 0x10e02e60
 {
 
 }
-
+// Binds the goal to its AI and reads the distance and angle limits from the database record.
 void TAIGoalDestroyBreakable::InitGoal(TAI* pAI, EAIGoalType eGoalType, TAIDB_GoalRecord* pRecord) // FUNCTION: SHH 0x10e02e80
 {
 	Parent::InitGoal(pAI, eGoalType, pRecord);
 	GetCustomXMLData();
 }
-
+// Reads the distance and angle limits again after the AI database has been reloaded.
 void TAIGoalDestroyBreakable::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10e02eb0
 {
 	Parent::NotifyDatabaseRefreshed();
 	GetCustomXMLData();
 }
-
+// Reads the arrival distance and the limits for angle and distance. Missing fields keep the present values.
 void TAIGoalDestroyBreakable::GetCustomXMLData() // FUNCTION: SHH 0x10e02ed0
 {
 	const TXMLCustomField* pFieldDistanceThreshold = m_pGoalRecord->GetCustomField(TIDStringLiteral("DistanceThreshold"));
@@ -69,7 +69,7 @@ void TAIGoalDestroyBreakable::GetCustomXMLData() // FUNCTION: SHH 0x10e02ed0
 		m_maxAcceptableDistance = pFieldMaxAcceptableDistance->GetAsFloat();
 	}
 }
-
+// Makes the breakable the AI's scripted target, has it drop its old target and run there.
 void TAIGoalDestroyBreakable::ActivateGoal() // FUNCTION: SHH 0x10e03100
 {
 	Parent::ActivateGoal();
@@ -79,7 +79,7 @@ void TAIGoalDestroyBreakable::ActivateGoal() // FUNCTION: SHH 0x10e03100
 	m_pAI->GetBrain()->Set_DestDistanceThreshold(m_distanceThreshold);
 	m_pAI->GetBrain()->Set_InvalidateTarget(true);
 }
-
+// Takes the breakable away as the scripted target and has the AI choose a target again.
 void TAIGoalDestroyBreakable::DeactivateGoal() // FUNCTION: SHH 0x10e03190
 {
 	Parent::DeactivateGoal();
@@ -88,7 +88,7 @@ void TAIGoalDestroyBreakable::DeactivateGoal() // FUNCTION: SHH 0x10e03190
 	m_pAI->GetBrain()->Set_ScriptedTargetObject(0);
 	m_pAI->GetBrain()->Set_InvalidateTarget(true);
 }
-
+// Makes the goal relevant while a known breakable stands in the way of the target, and remembers which one.
 void TAIGoalDestroyBreakable::CalculateGoalRelevance() // FUNCTION: SHH 0x10e031f0
 {
 	IBreakable* pBreakable = GetBestBlockingBreakable();
@@ -104,12 +104,12 @@ void TAIGoalDestroyBreakable::CalculateGoalRelevance() // FUNCTION: SHH 0x10e031
 		m_fGoalRelevance = m_pAI->GetAttributes()->Get_GoalRelevance(m_eGoalType);
 	}
 }
-
+// States what the plan must achieve: the chosen breakable is destroyed.
 void TAIGoalDestroyBreakable::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10e03270
 {
 	worldState.SetWSProp(static_cast<EAIWorldStatePropKey>(WSK_BreakableDestroyed), 0, WST_HObject, m_hBestBreakable);
 }
-
+// Returns true once the breakable is gone, destroyed or no longer in the way.
 bool TAIGoalDestroyBreakable::ReplanRequired() // FUNCTION: SHH 0x10e032a0
 {
 
@@ -131,7 +131,7 @@ bool TAIGoalDestroyBreakable::ReplanRequired() // FUNCTION: SHH 0x10e032a0
 
 	return false;
 }
-
+// Adds all facts about breakables in the AI's memory to the list.
 void TAIGoalDestroyBreakable::GetBreakableFactList(TArray<TAIWMFact *>& dBreakableFactList) // FUNCTION: SHH 0x10e03320
 {
 	const TArray<TAIWMFact *>& dFacts = m_pAI->GetWorkingMemory()->GetFactList();
@@ -144,7 +144,7 @@ void TAIGoalDestroyBreakable::GetBreakableFactList(TArray<TAIWMFact *>& dBreakab
 		}
 	}
 }
-
+// Adds every breakable that the AI knows of and that stands in the way of its target to the list.
 void TAIGoalDestroyBreakable::GetBlockingBreakableList(TArray<IBreakable *>& dBlockingBreakableList) // FUNCTION: SHH 0x10e033d0
 {
 
@@ -193,7 +193,7 @@ IBreakable* TAIGoalDestroyBreakable::GetBestBlockingBreakable() // FUNCTION: SHH
 
 	return dBlockingBreakableList.At(bestIndex);
 }
-
+// Returns the breakable that a remembered fact is about, or null if it is gone or something else.
 IBreakable* TAIGoalDestroyBreakable::GetBreakableFromFact(TAIWMFact* pFact) // FUNCTION: SHH 0x10e03600
 {
 	unsigned int hObject = pFact->GetTargetObject();
@@ -203,7 +203,7 @@ IBreakable* TAIGoalDestroyBreakable::GetBreakableFromFact(TAIWMFact* pFact) // F
 
 	return rtti_cast<IBreakable>(TGO::GetObject(hObject, false));
 }
-
+// Returns true if the breakable is between the AI and its target, within an angle that shrinks with distance.
 bool TAIGoalDestroyBreakable::IsBreakableBlockingTarget(IBreakable* pBreakable) // FUNCTION: SHH 0x10e03640
 {
 	ASSERT(pBreakable);

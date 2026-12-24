@@ -15,7 +15,7 @@
 
 
 
-
+// Standing idle with the saw, in a loop.
 short sq_idx_Saw_Idle;
 SCRIPT_SEQUENCE(seq_Saw_Idle, char_script_Human, "Saw_Idle", sq_idx_Saw_Idle) // FUNCTION: SHH 0x10b605c0
 
@@ -36,7 +36,7 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Idle, char_script_Human) // FUNCTION: SHH 0x10b6074
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Idle)
 
 
-
+// One look around while standing with the saw, at a random speed of 0.5 to 0.8, then back to the idle.
 short sq_idx_Saw_Idle_Look;
 SCRIPT_SEQUENCE(seq_Saw_Idle_Look, char_script_Human, "Saw_Idle_Look", sq_idx_Saw_Idle_Look) // FUNCTION: SHH 0x10b60770
 
@@ -54,8 +54,8 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Idle_Look, char_script_Human) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Idle_Look)
 
 
-
-
+// Raises the saw from the idle into the combat stance, turning towards the target, and leads into the stalk
+// movement.
 short sq_idx_Saw_Idle_ToStalk;
 SCRIPT_SEQUENCE(seq_Saw_Idle_ToStalk, char_script_Human, "Saw_Idle_ToStalk", sq_idx_Saw_Idle_ToStalk) // FUNCTION: SHH 0x10b609f0
 
@@ -74,7 +74,7 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Idle_ToStalk)
 
 
-
+// Lowers the saw from the combat stance and leads back to the idle.
 short sq_idx_Saw_Idle_FromStalk;
 SCRIPT_SEQUENCE(seq_Saw_Idle_FromStalk, char_script_Human, "Saw_Idle_FromStalk", sq_idx_Saw_Idle_FromStalk) // FUNCTION: SHH 0x10b60c90
 
@@ -92,9 +92,9 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Idle_FromStalk, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Idle_FromStalk)
 
-
-
-
+// Walking and running with the saw in the forward half of the movement directions. Blends between ten clips:
+// four directions and an idle, each for walking and running. Also plays the player's breathing sound when
+// running.
 short sq_idx_Saw_OmniNavF;
 SCRIPT_SEQUENCE(seq_Saw_OmniNavF, char_script_Human, "Saw_OmniNavF", sq_idx_Saw_OmniNavF) // FUNCTION: SHH 0x10b60ee0
 
@@ -116,7 +116,7 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_OmniNavF, char_script_Human) // FUNCTION: SHH 0x10b
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_OmniNavF)
 
 
-
+// Walking and running with the saw in the backward half of the movement directions, blended in the same way.
 short sq_idx_Saw_OmniNavB;
 SCRIPT_SEQUENCE(seq_Saw_OmniNavB, char_script_Human, "Saw_OmniNavB", sq_idx_Saw_OmniNavB) // FUNCTION: SHH 0x10b61070
 
@@ -139,7 +139,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_OmniNavB)
 
 
 
-
+// Turns left on the spot with the saw, in a loop. The animation's own movement is off meanwhile.
 short sq_idx_Saw_TurnL;
 SCRIPT_SEQUENCE(seq_Saw_TurnL, char_script_Human, "Saw_TurnL", sq_idx_Saw_TurnL) // FUNCTION: SHH 0x10b61200
 
@@ -165,7 +165,7 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_TurnL, char_script_Human) // FUNCTION: SHH 0x10b613
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_TurnL)
 
 
-
+// Turns right on the spot with the saw, in a loop. The animation's own movement is off meanwhile.
 short sq_idx_Saw_TurnR;
 SCRIPT_SEQUENCE(seq_Saw_TurnR, char_script_Human, "Saw_TurnR", sq_idx_Saw_TurnR) // FUNCTION: SHH 0x10b61420
 
@@ -217,8 +217,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_TurnR)
 
 
 
-
-
+// Quarter and half turns on the spot to the left and right with the saw. The turn is spread evenly over the
+// clip, but each step is cut to whole degrees, so the character can end up short of 90 or 180.
 short sq_idx_Saw_TurnL90;
 SCRIPT_SEQUENCE(seq_Saw_TurnL90, char_script_Human, "Saw_TurnL90", sq_idx_Saw_TurnL90) SCRIPT_SEQUENCE_INIT(seq_Saw_TurnL90) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Saw_TurnL90_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Saw_TurnL90) SCRIPT_SEQUENCE_EVENT(seq_Saw_TurnL90, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Saw_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Saw_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Saw_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Saw_TurnL90, char_script_Human, TFrameRangeCondition condition(0, -1, -1), int numTicks = c.GetAnimationLastFrame(c.CurSequence_GetIndex()); float degrees = (float)(90 / numTicks); c.Rotate(degrees);) SCRIPT_SEQUENCE_TICK(seq_Saw_TurnL90, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Saw_TurnL90) short sq_idx_Saw_TurnL180; // FUNCTION: SHH 0x10b61640 // FUNCTION: SHH 0x10b61690 // FUNCTION: SHH 0x10b616c0 // FUNCTION: SHH 0x10b617a0 // FUNCTION: SHH 0x10b617c0 // FUNCTION: SHH 0x10b617e0 // FUNCTION: SHH 0x10b61800 // FUNCTION: SHH 0x10b61830 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b61880
 SCRIPT_SEQUENCE(seq_Saw_TurnL180, char_script_Human, "Saw_TurnL180", sq_idx_Saw_TurnL180) SCRIPT_SEQUENCE_INIT(seq_Saw_TurnL180) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Saw_TurnL180_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Saw_TurnL180) SCRIPT_SEQUENCE_EVENT(seq_Saw_TurnL180, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Saw_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Saw_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Saw_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Saw_TurnL180, char_script_Human, TFrameRangeCondition condition(0, -1, -1), int numTicks = c.GetAnimationLastFrame(c.CurSequence_GetIndex()); float degrees = (float)(180 / numTicks); c.Rotate(degrees);) SCRIPT_SEQUENCE_TICK(seq_Saw_TurnL180, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Saw_TurnL180) short sq_idx_Saw_TurnR90; // FUNCTION: SHH 0x10b618b0 // FUNCTION: SHH 0x10b61900 // FUNCTION: SHH 0x10b61930 // FUNCTION: SHH 0x10b61a10 // FUNCTION: SHH 0x10b61a30 // FUNCTION: SHH 0x10b61a50 // FUNCTION: SHH 0x10b61a70 // FUNCTION: SHH 0x10b61aa0 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b61af0
@@ -229,7 +229,7 @@ SCRIPT_SEQUENCE(seq_Saw_TurnR180, char_script_Human, "Saw_TurnR180", sq_idx_Saw_
 
 
 
-
+// Moves in the combat stance with the saw. Blends between clips for four directions and one for standing still.
 short sq_idx_Saw_Omni_Stalk;
 SCRIPT_SEQUENCE(seq_Saw_Omni_Stalk, char_script_Human, "Saw_Omni_Stalk", sq_idx_Saw_Omni_Stalk) // FUNCTION: SHH 0x10b62000
 
@@ -250,7 +250,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Omni_Stalk)
 
 
 
-
+// Turns left on the spot in the combat stance with the saw. The animation's own movement is off meanwhile.
 short sq_idx_Saw_TurnL_Stalk;
 SCRIPT_SEQUENCE(seq_Saw_TurnL_Stalk, char_script_Human, "Saw_TurnL_Stalk", sq_idx_Saw_TurnL_Stalk) // FUNCTION: SHH 0x10b62180
 
@@ -276,7 +276,7 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_TurnL_Stalk, char_script_Human) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_TurnL_Stalk)
 
 
-
+// Turns right on the spot in the combat stance with the saw. The animation's own movement is off meanwhile.
 short sq_idx_Saw_TurnR_Stalk;
 SCRIPT_SEQUENCE(seq_Saw_TurnR_Stalk, char_script_Human, "Saw_TurnR_Stalk", sq_idx_Saw_TurnR_Stalk) // FUNCTION: SHH 0x10b623a0
 
@@ -308,8 +308,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_TurnR_Stalk)
 
 
 
-
-
+// Draws the saw, with the clip of the pipe. The item appears in the hand at tick 1, or on exit if that tick was
+// never reached.
 short sq_idx_Saw_Equip;
 SCRIPT_SEQUENCE(seq_Saw_Equip, char_script_Human, "Saw_Equip", sq_idx_Saw_Equip) // FUNCTION: SHH 0x10b625c0
 
@@ -327,8 +327,8 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Equip, char_script_Human) // FUNCTION: SHH 0x10b628
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Equip)
 
-
-
+// Puts the saw away, with the clip of the pipe. The item leaves the hand when the sequence ends or is
+// interrupted.
 short sq_idx_Saw_Pack;
 SCRIPT_SEQUENCE(seq_Saw_Pack, char_script_Human, "Saw_Pack", sq_idx_Saw_Pack) // FUNCTION: SHH 0x10b62860
 
@@ -352,8 +352,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Pack)
 
 
 
-
-
+// Stomps with the right foot; Alex does this to a swarm while he holds the saw. The foot can hit from tick 25
+// to 27 and is 30% larger then.
 short sq_idx_Saw_GroundStomp;
 SCRIPT_SEQUENCE(seq_Saw_GroundStomp, char_script_Human, "Saw_GroundStomp", sq_idx_Saw_GroundStomp) // FUNCTION: SHH 0x10b62a40
 
@@ -397,8 +397,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_GroundStomp)
 
 
 
-
-
+// First light swipe of the saw. Runs the saw's animation with sparks at the blade and smoke at the motor; the
+// blade can hit from tick 25 to 35. Light attack at ticks 45 to 50 leads to the second swipe.
 short sq_idx_Saw_Swipe_OpenerL;
 SCRIPT_SEQUENCE(seq_Saw_Swipe_OpenerL, char_script_Human, "Saw_Swipe_OpenerL", sq_idx_Saw_Swipe_OpenerL) // FUNCTION: SHH 0x10b62fa0
 
@@ -452,8 +452,8 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Swipe_OpenerL, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Swipe_OpenerL)
 
-
-
+// Second light swipe of the saw; the blade can hit from tick 20 to 30. Heavy attack then continues with the
+// heavy saw attack, in its low version against lurkers and ferals.
 short sq_idx_Saw_Swipe_LinkerR;
 SCRIPT_SEQUENCE(seq_Saw_Swipe_LinkerR, char_script_Human, "Saw_Swipe_LinkerR", sq_idx_Saw_Swipe_LinkerR) // FUNCTION: SHH 0x10b63a70
 
@@ -508,8 +508,8 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Swipe_LinkerR, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Swipe_LinkerR)
 
-
-
+// Raises the saw for the heavy attack. Letting go of the button before tick 22 cancels it, unless the target is
+// stunned. The blade can hit from tick 35 on. At the end, holding the button leads to the miss sequence.
 short sq_idx_Saw_HeavyEnder_Attempt;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Attempt, char_script_Human, "Saw_HeavyEnder_Attempt", sq_idx_Saw_HeavyEnder_Attempt) // FUNCTION: SHH 0x10b64490
 
@@ -570,8 +570,8 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_HeavyEnder_Attempt, char_script_Human) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_Attempt)
 
-
-
+// Low version of the heavy saw attack, for ferals and lurkers. Letting go of the button before tick 22 always
+// cancels it. The blade can hit from tick 35 on.
 short sq_idx_Saw_HeavyEnder_Attempt_Low;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Attempt_Low, char_script_Human, "Saw_HeavyEnder_Attempt_Low", sq_idx_Saw_HeavyEnder_Attempt_Low) // FUNCTION: SHH 0x10b64d40
 
@@ -632,9 +632,9 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_HeavyEnder_Attempt_Low, char_script_Human) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_Attempt_Low)
 
-
-
-
+// Keeps the saw running after a heavy attack that ended with the button still held, then lowers it. If the
+// target is 80 degrees or more to one side at tick 25, turns a little towards it; characters other than the
+// player then swipe at that side.
 short sq_idx_Saw_HeavyEnder_Miss;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Miss, char_script_Human, "Saw_HeavyEnder_Miss", sq_idx_Saw_HeavyEnder_Miss) // FUNCTION: SHH 0x10b655e0
 
@@ -681,7 +681,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_Miss)
 
 
 
-
+// Lowers the saw after a heavy attack. Stops the cutting sounds at tick 7 and the smoke and sparks at tick 35.
 short sq_idx_Saw_HeavyEnder_Out;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Out, char_script_Human, "Saw_HeavyEnder_Out", sq_idx_Saw_HeavyEnder_Out) // FUNCTION: SHH 0x10b659d0
 
@@ -753,9 +753,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_Out)
 
 
 
-
-
-
+// Heavy saw attack on a grabbed victim, one sequence for each kind: humans, axe heads, ferals, lurkers,
+// needlers from two sides, nurses, siams and smogs. The attacker cannot be hurt meanwhile. Runs the saw's
+// sounds, sparks and rumble, then lets go and lowers the saw.
 short sq_idx_Saw_HeavyEnder_GA;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_GA, char_script_Human, "Saw_HeavyEnder_GA", sq_idx_Saw_HeavyEnder_GA) SCRIPT_SEQUENCE_INIT(seq_Saw_HeavyEnder_GA) m_ScriptBinds.Add(TString("charAlex")); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_heavyAttack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "GA_ALX_Saw_Heavy"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_GA) SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GA, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GA, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); if (c.Item_IsWeaponInHand(6, -1)) { c.SoundPlay(c.sfxSawThrustLoop, 1.0f); } if (c.Item_IsWeaponInHand(6, -1)) { c.SoundPlay(c.sfxSawFleshLoop, 1.0f); } int iPickupID = c.Inventory_GetObjectIDOfPickup(0); if (1) { c.FX_SpawnTransient(c.fxSawEngineSpark, TIDStringLiteral("IDS_FX_SPARKS_SAW01")); c.FX_AttachAttachment(c.fxSawEngineSpark, iPickupID, TIDStringLiteral("blade")); c.FX_SetOffset(c.fxSawEngineSpark, 0.0f, 0.0f, 22.0f, 0.0f, 0.0f, 0.0f, 1); c.FX_SendEvent(c.fxSawEngineSpark, PEM_TRIGGER); } c.FX_SpawnTransient(c.fxSawEngineIdle, TIDStringLiteral("IDS_FX_SMOKE_SAW")); c.FX_AttachAttachment(c.fxSawEngineIdle, iPickupID, TIDStringLiteral("ripCord")); c.FX_SetOffset(c.fxSawEngineIdle, 0.0f, 0.0f, 9.0f, 0.0f, 0.0f, 0.0f, 1); c.FX_SendEvent(c.fxSawEngineIdle, PEM_TRIGGER); c.Inventory_PlayAnimation("Saw_Heavy_Cycle", c.IV.Current_PickupID, 0.0f, 0, false, 3.0f); c.bSawInHeavyAttack = true; c.Grapple_Grab(true, false, false); c.PlayRumble("FallHeavy", 1.6f, 0.0f, 0.0f, false, 60.0f); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { c.PlayRumble("SawLoop", 0.0f, 0.0f, 0.0f, false, 60.0f); }) SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GA, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.StopRumble("FallHeavy"); c.ClearImmunity(0); c.bSawInHeavyAttack = false; c.Grapple_Release(); c.SoundStop(c.sfxSawThrustLoop); c.SoundStop(c.sfxSawFleshLoop); c.FX_SendEvent(c.fxSawEngineIdle, PEM_UNTRIGGER); c.FX_SendEvent(c.fxSawEngineSpark, PEM_UNTRIGGER);) SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GA, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Saw_HeavyEnder_Out, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_GA, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Saw_HeavyEnder_GA, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_GA) short sq_idx_Saw_HeavyEnder_Axehead_GA; // FUNCTION: SHH 0x10b65e60 // FUNCTION: SHH 0x10b65eb0 // FUNCTION: SHH 0x10b65f70 // FUNCTION: SHH 0x10b66050 // FUNCTION: SHH 0x10b66070 // FUNCTION: SHH 0x10b663d0 // FUNCTION: SHH 0x10b66460 // FUNCTION: SHH 0x10b66490 // FUNCTION: SHH 0x10b664b0
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Axehead_GA, char_script_Human, "Saw_HeavyEnder_Axehead_GA", sq_idx_Saw_HeavyEnder_Axehead_GA) SCRIPT_SEQUENCE_INIT(seq_Saw_HeavyEnder_Axehead_GA) m_ScriptBinds.Add(TString("charAxehead")); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_heavyAttack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ga_alx_saw_ahd_heavy"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Saw_HeavyEnder_Axehead_GA) SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Axehead_GA, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Axehead_GA, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000); if (c.Item_IsWeaponInHand(6, -1)) { c.SoundPlay(c.sfxSawThrustLoop, 1.0f); } if (c.Item_IsWeaponInHand(6, -1)) { c.SoundPlay(c.sfxSawFleshLoop, 1.0f); } int iPickupID = c.Inventory_GetObjectIDOfPickup(0); if (1) { c.FX_SpawnTransient(c.fxSawEngineSpark, TIDStringLiteral("IDS_FX_SPARKS_SAW01")); c.FX_AttachAttachment(c.fxSawEngineSpark, iPickupID, TIDStringLiteral("blade")); c.FX_SetOffset(c.fxSawEngineSpark, 0.0f, 0.0f, 22.0f, 0.0f, 0.0f, 0.0f, 1); c.FX_SendEvent(c.fxSawEngineSpark, PEM_TRIGGER); } c.FX_SpawnTransient(c.fxSawEngineIdle, TIDStringLiteral("IDS_FX_SMOKE_SAW")); c.FX_AttachAttachment(c.fxSawEngineIdle, iPickupID, TIDStringLiteral("ripCord")); c.FX_SetOffset(c.fxSawEngineIdle, 0.0f, 0.0f, 9.0f, 0.0f, 0.0f, 0.0f, 1); c.FX_SendEvent(c.fxSawEngineIdle, PEM_TRIGGER); c.Inventory_PlayAnimation("Saw_Heavy_Cycle", c.IV.Current_PickupID, 0.0f, 0, false, 3.0f); c.bSawInHeavyAttack = true; c.Grapple_Grab(true, false, false); c.PlayRumble("FallHeavy", 1.6f, 0.0f, 0.0f, false, 60.0f); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { c.PlayRumble("SawLoop", 0.0f, 0.0f, 0.0f, false, 60.0f); }) SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Axehead_GA, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.StopRumble("FallHeavy"); c.ClearImmunity(0); c.bSawInHeavyAttack = false; c.Grapple_Release(); c.SoundStop(c.sfxSawThrustLoop); c.SoundStop(c.sfxSawFleshLoop); c.FX_SendEvent(c.fxSawEngineIdle, PEM_UNTRIGGER); c.FX_SendEvent(c.fxSawEngineSpark, PEM_UNTRIGGER);) SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Axehead_GA, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Saw_HeavyEnder_Out, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_Saw_HeavyEnder_Axehead_GA, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Saw_HeavyEnder_Axehead_GA, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_Axehead_GA) short sq_idx_Saw_HeavyEnder_Feral_GA; // FUNCTION: SHH 0x10b664e0 // FUNCTION: SHH 0x10b66530 // FUNCTION: SHH 0x10b665f0 // FUNCTION: SHH 0x10b666d0 // FUNCTION: SHH 0x10b666f0 // FUNCTION: SHH 0x10b66a50 // FUNCTION: SHH 0x10b66ae0 // FUNCTION: SHH 0x10b66b10 // FUNCTION: SHH 0x10b66b30
@@ -776,8 +776,8 @@ SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Smog_GA, char_script_Human, "Saw_HeavyEnder_S
 
 
 
-
-
+// Counterattack with the saw after a duck or a forward dodge. The blade can hit from tick 21 to 26. Unlike with
+// the other weapons, nothing switches the blade or the sparks off if the counterattack is interrupted.
 short sq_idx_Saw_Counter_Up;
 SCRIPT_SEQUENCE(seq_Saw_Counter_Up, char_script_Human, "Saw_Counter_Up", sq_idx_Saw_Counter_Up) // FUNCTION: SHH 0x10b698e0
 
@@ -816,7 +816,7 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Counter_Up, char_script_Human) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Counter_Up)
 
 
-
+// Counterattack with the saw after a backward dodge. The blade can hit from tick 21 to 26.
 short sq_idx_Saw_Counter_Down;
 SCRIPT_SEQUENCE(seq_Saw_Counter_Down, char_script_Human, "Saw_Counter_Down", sq_idx_Saw_Counter_Down) // FUNCTION: SHH 0x10b69f80
 
@@ -855,7 +855,7 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Counter_Down, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Counter_Down)
 
 
-
+// Counterattack with the saw after a dodge to the right. The blade can hit from tick 28 to 34.
 short sq_idx_Saw_Counter_Left;
 SCRIPT_SEQUENCE(seq_Saw_Counter_Left, char_script_Human, "Saw_Counter_Left", sq_idx_Saw_Counter_Left) // FUNCTION: SHH 0x10b6a620
 
@@ -894,7 +894,7 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Counter_Left, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Counter_Left)
 
 
-
+// Counterattack with the saw after a dodge to the left. The blade can hit from tick 23 to 28.
 short sq_idx_Saw_Counter_Right;
 SCRIPT_SEQUENCE(seq_Saw_Counter_Right, char_script_Human, "Saw_Counter_Right", sq_idx_Saw_Counter_Right) // FUNCTION: SHH 0x10b6acc0
 
@@ -944,8 +944,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Counter_Right)
 
 
 
-
-
+// Ducks under an attack with the saw without moving away. It also counts as a block for the first 16 ticks.
+// From tick 15 on it can lead into the upward counterattack; outside the combat stance it ends at tick 40.
 short sq_idx_Saw_Dodge_Duck;
 SCRIPT_SEQUENCE(seq_Saw_Dodge_Duck, char_script_Human, "Saw_Dodge_Duck", sq_idx_Saw_Dodge_Duck) // FUNCTION: SHH 0x10b6b360
 
@@ -987,8 +987,8 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Dodge_Duck, char_script_Human) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Dodge_Duck)
 
 
-
-
+// Saw dodge whose direction is chosen on entry, from the stick and the directions that avoid the attack. Back,
+// left and right switch to their own sequences at once; only the forward dodge plays here.
 short sq_idx_Saw_Dodge_Omni;
 SCRIPT_SEQUENCE(seq_Saw_Dodge_Omni, char_script_Human, "Saw_Dodge_Omni", sq_idx_Saw_Dodge_Omni) // FUNCTION: SHH 0x10b6b890
 
@@ -1038,8 +1038,8 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Dodge_Omni, char_script_Human) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Dodge_Omni)
 
 
-
-
+// Dodges to the left with the saw, pushed twice as hard in combat, and counts as a block for the first 16
+// ticks. Can lead into the right counterattack.
 short sq_idx_Saw_Dodge_Left;
 SCRIPT_SEQUENCE(seq_Saw_Dodge_Left, char_script_Human, "Saw_Dodge_Left", sq_idx_Saw_Dodge_Left) // FUNCTION: SHH 0x10b6bc90
 
@@ -1081,7 +1081,7 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Dodge_Left, char_script_Human) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Dodge_Left)
 
 
-
+// Dodges to the right with the saw, in the same way as to the left. Can lead into the left counterattack.
 short sq_idx_Saw_Dodge_Right;
 SCRIPT_SEQUENCE(seq_Saw_Dodge_Right, char_script_Human, "Saw_Dodge_Right", sq_idx_Saw_Dodge_Right) // FUNCTION: SHH 0x10b6c130
 
@@ -1122,8 +1122,8 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Dodge_Right, char_script_Human) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Dodge_Right)
 
 
-
-
+// Dodges forward with the saw. The push lasts only 10 ticks, not 16 as in the other directions. Can lead into
+// the upward counterattack.
 short sq_idx_Saw_Dodge_Forward;
 SCRIPT_SEQUENCE(seq_Saw_Dodge_Forward, char_script_Human, "Saw_Dodge_Forward", sq_idx_Saw_Dodge_Forward) // FUNCTION: SHH 0x10b6c5c0
 
@@ -1165,8 +1165,8 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_Dodge_Forward, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_Dodge_Forward)
 
-
-
+// Backward dodge with the saw in hand. Slides back and counts as a block for the first 16 ticks, can lead into
+// the downward counterattack from tick 15 to 45, then returns to the normal state.
 short sq_idx_Saw_Dodge_Back;
 SCRIPT_SEQUENCE(seq_Saw_Dodge_Back, char_script_Human, "Saw_Dodge_Back", sq_idx_Saw_Dodge_Back) // FUNCTION: SHH 0x10b6ca70
 

@@ -4,7 +4,7 @@
 #include "IGroupEntity.h"
 #include "TInstRenderDataPrim.h"
 #include "../Slayer/Engine/eGraphics/particles/FXParticleInstance.h"
-
+// Editor draw entry for one particle effect. It only points to the effect and does not own it.
 struct TInstRenderDataParticleSynth : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataParticleSynth, TInstRenderData) // FUNCTION: SHH 0x10741a20 // FUNCTION: SHH 0x10741a50 // FUNCTION: SHH 0x10741ad0 // FUNCTION: SHH 0x10741b00 // The original-unit byte and referent check is pending.
@@ -19,7 +19,7 @@ struct TInstRenderDataParticleSynth : public TInstRenderData
 	TFXParticleInstance* m_pParticleInstance;
 	TString m_strLoad;
 };
-
+// Entity that holds one particle template and plays it, in the game and, while enabled, in the editor.
 struct IParticleSynthTemplate : public IGroupEntity
 {
 	INSTANCE_DECLARE(IParticleSynthTemplate, IGroupEntity, false) // FUNCTION: SHH 0x10741830 // FUNCTION: SHH 0x10741860 // FUNCTION: SHH 0x10741900 // FUNCTION: SHH 0x10741930 // FUNCTION: SHH 0x10741950
@@ -32,7 +32,7 @@ struct IParticleSynthTemplate : public IGroupEntity
 	virtual void SlayEd_Init();
 	virtual int SlayEd_Tick(float elapsed);
 	virtual void SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList);
-
+	// Returns the entity's own template, the one its effect is made from.
 	virtual TFXParticleTemplate* GetTemplate() { return &m_template; } // FUNCTION: SHH 0x10741960
 	virtual TFXParticleInstance* GetParticleInstance() { return &m_instance; } // FUNCTION: SHH 0x10741980
 	virtual void RenderSetup(const TGTickParams& params, unsigned short renderList);
@@ -50,7 +50,7 @@ private:
 	TFXParticleInstance m_instance;
 	bool m_bEnabled;
 };
-
+// Instance with a definition that is kept persistent. It holds a particle template but does not use it.
 struct IParticleSynthSystemParams : public IInstance
 {
 	INSTANCE_DECLARE(IParticleSynthSystemParams, IInstance, true) // FUNCTION: SHH 0x10741bb0 // FUNCTION: SHH 0x10741be0 // FUNCTION: SHH 0x10741c60 // FUNCTION: SHH 0x10741c90 // FUNCTION: SHH 0x10741cb0

@@ -37,8 +37,8 @@
 
 
 
-
-
+// Starts with a distance of 36 units (stored squared) within which a nurse notices an enemy at once. The
+// distance for an alert, idle nurse is not set here.
 TAISensorNurseSeeCharacter::TAISensorNurseSeeCharacter() // FUNCTION: SHH 0x10dfe1a0
 {
 	m_fInstantSeeDistSqNotAttacking = 1296.0f;
@@ -51,7 +51,7 @@ TAISensorNurseSeeCharacter::TAISensorNurseSeeCharacter() // FUNCTION: SHH 0x10df
 
 
 
-
+// Attaches the sensor to the nurse and reads its distances from the AI database.
 void TAISensorNurseSeeCharacter::InitSensor(EAISensorType eSensorType, TAI* pAI) // FUNCTION: SHH 0x10dfe200
 {
 	Parent::InitSensor(eSensorType, pAI);
@@ -65,8 +65,8 @@ void TAISensorNurseSeeCharacter::InitSensor(EAISensorType eSensorType, TAI* pAI)
 
 
 
-
-
+// Reads the distances at which a nurse notices an enemy at once: while attacking, not attacking, investigating,
+// or alert but idle. They are stored squared. Missing fields keep the present values.
 void TAISensorNurseSeeCharacter::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10dfe230
 {
 	Parent::NotifyDatabaseRefreshed();
@@ -112,9 +112,9 @@ void TAISensorNurseSeeCharacter::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10
 
 
 
-
-
-
+// Returns true if an enemy is so close that the nurse notices it at once, even behind her or behind a wall. The
+// distance depends on what she is doing. Farther away, the normal sight check applies, but CheckVisibility()
+// makes it fail.
 bool TAISensorNurseSeeCharacter::DoComplexCheck(TAIStimulusRecord* pRecord, float& fRateModifier) // FUNCTION: SHH 0x10dfe600
 {
 
@@ -198,8 +198,8 @@ bool TAISensorNurseSeeCharacter::DoComplexCheck(TAIStimulusRecord* pRecord, floa
 
 
 
-
-
+// Always returns false, because the test whether the character stands in light was never filled in. Also makes
+// the nurse lose her certainty about the character and choose a new target if it was the current one.
 bool TAISensorNurseSeeCharacter::CheckVisibility(const TVector& vMyPos, float fSeeDistSq, unsigned int hObject, bool bHostile) // FUNCTION: SHH 0x10dfe940
 {
 

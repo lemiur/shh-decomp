@@ -11,7 +11,7 @@
 
 // macro expansion (lines 28-28): IContainmentRegion::GetClassScriptDef, IContainmentRegion::GetScriptDef, IContainmentRegion::GetScriptSize, IContainmentRegion::GetScriptName, IContainmentRegion::GetSingleton
 INSTANCE_IMPLEMENT(IContainmentRegion, IAIHintRegion) // FUNCTION: SHH 0x106bf020 // FUNCTION: SHH 0x106bf030 // FUNCTION: SHH 0x106bf040 // FUNCTION: SHH 0x106bf050 // FUNCTION: SHH 0x106bf060
-
+// Compares hints by their random number, so that sorting puts them in random order.
 int ShuffleHints(const THintSortInfo* pHint1, const THintSortInfo* pHint2) // FUNCTION: SHH 0x106bf0a0
 {
 	if (pHint1->fRandValue < pHint2->fRandValue)
@@ -23,7 +23,7 @@ int ShuffleHints(const THintSortInfo* pHint1, const THintSortInfo* pHint2) // FU
 		return 1;
 	}
 }
-
+// Starts as a 180-unit box that is enabled with the level and offers its hints in random order.
 IContainmentRegion::IContainmentRegion() // FUNCTION: SHH 0x106bf0d0
 	: m_bIgnoreAfterCombat(false), m_bFirstTick(true), m_bEnableInitially(true),
 	  m_bContainSenses(true), m_bSelectRandomHint(true)
@@ -39,11 +39,11 @@ IContainmentRegion::IContainmentRegion() // FUNCTION: SHH 0x106bf0d0
 	m_eUrgency = MOVEURGENCY_Run;
 	m_taskFlags |= TASKFLAG_CancelIfAttacked | TASKFLAG_CancelIfEnemyDetected;
 }
-
+// Nothing to release beyond the members.
 IContainmentRegion::~IContainmentRegion() // FUNCTION: SHH 0x106bf210
 {
 }
-
+// Registers the assigned characters as users. Warns the level designer if the region has no hints.
 bool IContainmentRegion::Init() // FUNCTION: SHH 0x106bf280
 {
 	if (!Parent::Init())
@@ -54,14 +54,14 @@ bool IContainmentRegion::Init() // FUNCTION: SHH 0x106bf280
 		m_dCharactersUsingNode.Add(m_dAssignedChars[i]->GetID());
 	return true;
 }
-
+// Enables the region when the level starts, if it is set to do so or is already marked as enabled.
 void IContainmentRegion::InitInLevel() // FUNCTION: SHH 0x106bf3f0
 {
 	Parent::InitInLevel();
 	if (m_bEnableInitially || m_bEnabled)
 		Trigger();
 }
-
+// Stores or restores whether the region is enabled. Returns false on an archive error.
 bool IContainmentRegion::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x106bf430
 {
 	if (!Parent::SerializePersistentData(aArchive))
@@ -70,7 +70,7 @@ bool IContainmentRegion::SerializePersistentData(TArchive& aArchive) // FUNCTION
 	aArchive << m_bEnabled;
 	return aArchive.errorMessage == 0;
 }
-
+// Enables the region for all characters assigned to it. Also brings the region back if it is ghosted.
 void IContainmentRegion::Trigger() // FUNCTION: SHH 0x106bf480
 {
 	if (Ghosted())
@@ -78,25 +78,25 @@ void IContainmentRegion::Trigger() // FUNCTION: SHH 0x106bf480
 	m_bEnabled = true;
 	SetEnabledForCharacters(IsEnabled());
 }
-
+// Disables the region, which frees all characters assigned to it.
 void IContainmentRegion::UnTrigger() // FUNCTION: SHH 0x106bf4e0
 {
 	m_bEnabled = false;
 	SetEnabledForCharacters(IsEnabled());
 }
-
+// Marks the region as enabled and confines this character to it, without adding him to its users.
 void IContainmentRegion::TriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106bf510
 {
 	m_bEnabled = true;
 	pCharacter->GetAI()->GetBrain()->Set_ContainmentRegion(this);
 }
-
+// Frees this character and marks the region as disabled. Other characters stay confined.
 void IContainmentRegion::UnTriggerCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106bf550
 {
 	m_bEnabled = false;
 	pCharacter->GetAI()->GetBrain()->Set_ContainmentRegion(0);
 }
-
+// Adds a character to the users. He is not confined until the region is enabled the next time.
 void IContainmentRegion::AssignCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106bf590
 {
 	if (!pCharacter)
@@ -106,11 +106,11 @@ void IContainmentRegion::AssignCharacter(ICharacter* pCharacter) // FUNCTION: SH
 	if (!m_dCharactersUsingNode.Contains(hCharacter))
 		m_dCharactersUsingNode.Add(hCharacter);
 }
-
+// Does nothing, so a character stays assigned to the region.
 void IContainmentRegion::UnclaimHint(TAI* pAI) // FUNCTION: SHH 0x106bf5f0
 {
 }
-
+// Confines all users to the region or frees them. Users that no longer exist are taken off the list.
 void IContainmentRegion::SetEnabledForCharacters(bool bEnabled) // FUNCTION: SHH 0x106bf600
 {
 	for (int i = m_dCharactersUsingNode.Length() - 1; i >= 0; i--)
@@ -127,12 +127,12 @@ void IContainmentRegion::SetEnabledForCharacters(bool bEnabled) // FUNCTION: SHH
 			pCharacter->GetAI()->GetBrain()->Set_ContainmentRegion(0);
 	}
 }
-
+// Applies the same rules as every AI hint.
 bool IContainmentRegion::ValidForCharacter(ICharacter* pCharacter) // FUNCTION: SHH 0x106bf700
 {
 	return Parent::ValidForCharacter(pCharacter);
 }
-
+// Frees an AI that got into a fight, if the region or the AI's attributes ask for it.
 void IContainmentRegion::NotifyAIInCombat(TAI* pAI) // FUNCTION: SHH 0x106bf720
 {
 	if (!pAI)
@@ -152,7 +152,7 @@ void IContainmentRegion::NotifyAIInCombat(TAI* pAI) // FUNCTION: SHH 0x106bf720
 		}
 	}
 }
-
+// Puts the region's hints into a new random order.
 void IContainmentRegion::ShuffleHintList() // FUNCTION: SHH 0x106bf810
 {
 	TArray<THintSortInfo> dSortList;
@@ -168,7 +168,7 @@ void IContainmentRegion::ShuffleHintList() // FUNCTION: SHH 0x106bf810
 	for (unsigned int j = 0, count = dSortList.Length(); j < count; j++)
 		m_dHintList.Add(dSortList[j].pHint);
 }
-
+// Returns the region's hint that the AI is heading for or using, or NULL if it has none of them.
 IAIHint* IContainmentRegion::GetCurrentlySelectedDelegate(TAI* pAI) // FUNCTION: SHH 0x106bf990
 {
 	IAIHint* pDelegate = pAI->GetBrain()->Get_DestinationHint();
@@ -179,7 +179,7 @@ IAIHint* IContainmentRegion::GetCurrentlySelectedDelegate(TAI* pAI) // FUNCTION:
 		return pDelegate;
 	return 0;
 }
-
+// Returns the first hint in the list that lies inside the region and suits the AI, or NULL.
 IAIHint* IContainmentRegion::GetFirstValidDelegate(TAI* pAI, bool bClaimAutomatically) // FUNCTION: SHH 0x106bfa50
 {
 	TArray<IInstancePtr<IAIHint> >& dHints = m_dHintList;
@@ -195,7 +195,7 @@ IAIHint* IContainmentRegion::GetFirstValidDelegate(TAI* pAI, bool bClaimAutomati
 	}
 	return 0;
 }
-
+// Returns the hint of this region that the AI already has, or else picks one. Ignores both positions.
 IAIHint* IContainmentRegion::SelectDelegateHint(TAI* pAI, const TVector* pAttractPos, const TVector* pRepelPos, bool bClaimAutomatically) // FUNCTION: SHH 0x106bfb40
 {
 	IAIHint* pHint = GetCurrentlySelectedDelegate(pAI);
@@ -207,11 +207,11 @@ IAIHint* IContainmentRegion::SelectDelegateHint(TAI* pAI, const TVector* pAttrac
 	}
 	return pHint;
 }
-
+// Does nothing.
 void IContainmentRegion::Script_Setup() // FUNCTION: SHH 0x106bfba0
 {
 }
-
+// Exposes the assigned characters, the hints to choose from, and when and how the region confines.
 void IContainmentRegion::Prop_Serialize() // FUNCTION: SHH 0x106bfbb0
 {
 	Parent::Prop_Serialize();
@@ -236,7 +236,7 @@ void IContainmentRegion::Prop_Serialize() // FUNCTION: SHH 0x106bfbb0
 	TProperty* pProp6 = GetClassScriptDef()->Prop_AddBool("Contain Senses", m_bContainSenses, 0);
 	pProp6->SetHelpText("When Set, characters will be unaware of stimuli outside their current containment region.");
 }
-
+// Links the region to its hints and characters in the editor. The character loop uses the wrong count.
 void IContainmentRegion::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106bfd50
 {
 	for (unsigned int i = 0; i < m_dHintList.Length(); i++)
@@ -249,7 +249,7 @@ void IContainmentRegion::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) 
 	}
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Uses its own containment region icon in the editor.
 const char* IContainmentRegion::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106c0090
 {
 	return "containment_region";

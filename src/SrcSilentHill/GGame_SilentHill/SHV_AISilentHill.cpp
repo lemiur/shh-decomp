@@ -36,7 +36,7 @@
 
 
 
-
+// Uses this game's own brain and attributes, and connects the brain and the events to this AI.
 TAISilentHill::TAISilentHill() // FUNCTION: SHH 0x10e067a0
 {
 	m_pBrain = &m_AIBrain;
@@ -47,7 +47,7 @@ TAISilentHill::TAISilentHill() // FUNCTION: SHH 0x10e067a0
 	m_AIEvents.Initialize(this);
 
 }
-
+// Sets up the base AI, and starts with no breakable destroyed and not at a retreat position.
 bool TAISilentHill::Initialize(ICharacter* pCharacter) // FUNCTION: SHH 0x10e06890
 {
 	if (!TAI::Initialize(pCharacter))
@@ -60,7 +60,7 @@ bool TAISilentHill::Initialize(ICharacter* pCharacter) // FUNCTION: SHH 0x10e068
 
 	return true;
 }
-
+// Logs a noise and tells the character's script about it. The script gets no details. Nothing calls this.
 void TAISilentHill::NotifyScript_NoiseHeard(const TVector& pos, int severity, float fVolume) // FUNCTION: SHH 0x10e06900
 {
 
@@ -70,8 +70,8 @@ void TAISilentHill::NotifyScript_NoiseHeard(const TVector& pos, int severity, fl
 }
 
 
-
-
+// Tells the character's script that a bullet hit nearby. The position is not passed on. Nothing calls this, and
+// no script reacts to it.
 void TAISilentHill::NotifyScript_NearMiss(const TVector& pos) // FUNCTION: SHH 0x10e06a40
 {
 	m_pCharacter->ExecuteScript(TIDStringLiteral("Notify_NearbyBulletHit"), 0.0f, 0);
@@ -79,19 +79,19 @@ void TAISilentHill::NotifyScript_NearMiss(const TVector& pos) // FUNCTION: SHH 0
 
 
 
-
+// Tells the character's script about the first enemy in sight. Nothing calls this, and no script reacts to it.
 void TAISilentHill::NotifyScript_FirstEnemySighted() // FUNCTION: SHH 0x10e06ac0
 {
 	m_pCharacter->ExecuteScript(TIDStringLiteral("Notify_FirstEnemySighted"), 0.0f, 0);
 }
-
+// Exposes the AI attributes and the AI events as groups in the editor.
 void TAISilentHill::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e06b40
 {
 	pScriptDef->Prop_AddGrp_("AI Attributes", m_AIAttributes, 0, __FILE__, __LINE__);
 	pScriptDef->Prop_AddGrp_("AI Events", m_AIEvents, 0, __FILE__, __LINE__);
 }
 
-
+// Returns the sight range. While Alex's flashlight is off, an AI that isn't alert uses its "unaware" radius.
 float TAISilentHill::GetSightRange() const // FUNCTION: SHH 0x10e06b90
 {
 	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
@@ -101,7 +101,7 @@ float TAISilentHill::GetSightRange() const // FUNCTION: SHH 0x10e06b90
 	return range;
 }
 
-
+// Returns the hearing range. While Alex's flashlight is off, an AI that isn't alert uses its "unaware" radius.
 float TAISilentHill::GetHearingRange() const // FUNCTION: SHH 0x10e06c30
 {
 	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
@@ -115,7 +115,7 @@ float TAISilentHill::GetHearingRange() const // FUNCTION: SHH 0x10e06c30
 
 
 
-
+// Does nothing: this AI registers no script functions or variables.
 void TAISilentHill::Script_Setup() // FUNCTION: SHH 0x10e06cd0
 {
 

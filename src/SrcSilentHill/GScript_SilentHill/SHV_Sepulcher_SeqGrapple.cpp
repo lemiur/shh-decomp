@@ -8,9 +8,9 @@
 
 
 
-
-
-
+// The upright Sepulcher reaches out with the left arm to grab the player. The hand can catch from frame 44 to
+// 51, at twice its normal thickness. The player can dodge roll back, left or right in ticks 18 to 39. A miss
+// leads back to the normal behavior.
 short sq_idx_Sepul_Grapple_Attempt;
 SCRIPT_SEQUENCE(seq_Sepul_Grapple_Attempt, char_script_Sepulcher, "Sepul_Grapple_Attempt", sq_idx_Sepul_Grapple_Attempt) // FUNCTION: SHH 0x10a741f0
 
@@ -37,8 +37,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Grapple_Attempt, char_script_Sepulcher) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Grapple_Attempt)
 
-
-
+// Lifts the grabbed player, with one of the grapple cameras picked at random. The player's own sequence starts
+// the struggle that follows.
 short sq_idx_GR_Sepul_GrappleLift;
 SCRIPT_SEQUENCE(seq_GR_Sepul_GrappleLift, char_script_Sepulcher, "GR_Sepul_GrappleLift", sq_idx_GR_Sepul_GrappleLift) // FUNCTION: SHH 0x10a74670
 SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleLift) // FUNCTION: SHH 0x10a746c0
@@ -57,8 +57,8 @@ SCRIPT_SEQUENCE_TICK(seq_GR_Sepul_GrappleLift, char_script_Sepulcher) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_Sepul_GrappleLift)
 
-
-
+// Holds the struggling player and keeps the camera path of the lift. The player's own sequence decides what
+// follows: more than 7 button presses free him, fewer lead to the finisher.
 short sq_idx_GR_Sepul_GrappleStruggleLoop;
 SCRIPT_SEQUENCE(seq_GR_Sepul_GrappleStruggleLoop, char_script_Sepulcher, "GR_Sepul_GrappleStruggleLoop", sq_idx_GR_Sepul_GrappleStruggleLoop) // FUNCTION: SHH 0x10a74860
 SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleStruggleLoop) // FUNCTION: SHH 0x10a748b0
@@ -81,8 +81,8 @@ SCRIPT_SEQUENCE_TICK(seq_GR_Sepul_GrappleStruggleLoop, char_script_Sepulcher) //
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_Sepul_GrappleStruggleLoop)
 
-
-
+// Throws the player down after a lost struggle and lets go of him at frame 50. Restarts the attack timer and
+// returns to the normal behavior at the end.
 short sq_idx_GR_Sepul_GrappleFinisher;
 SCRIPT_SEQUENCE(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher, "GR_Sepul_GrappleFinisher", sq_idx_GR_Sepul_GrappleFinisher) // FUNCTION: SHH 0x10a74b50
 SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleFinisher) // FUNCTION: SHH 0x10a74ba0
@@ -115,8 +115,8 @@ SCRIPT_SEQUENCE_TICK(seq_GR_Sepul_GrappleFinisher, char_script_Sepulcher) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_Sepul_GrappleFinisher)
 
-
-
+// Lets go of a player who has won the struggle. Restarts the attack timer and returns to the normal behavior at
+// the end.
 short sq_idx_GR_Sepul_GrappleRelease;
 SCRIPT_SEQUENCE(seq_GR_Sepul_GrappleRelease, char_script_Sepulcher, "GR_Sepul_GrappleRelease", sq_idx_GR_Sepul_GrappleRelease) // FUNCTION: SHH 0x10a74f80
 SCRIPT_SEQUENCE_INIT(seq_GR_Sepul_GrappleRelease) // FUNCTION: SHH 0x10a74fd0

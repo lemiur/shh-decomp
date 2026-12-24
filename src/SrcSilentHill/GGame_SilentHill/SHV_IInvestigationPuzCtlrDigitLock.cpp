@@ -5,19 +5,19 @@ INSTANCE_IMPLEMENT(IInvestigationPuzzle_DigitLock, IInvestigationPuzzleControlle
 
 
 
-
+// Exposes whether this is the master puzzle and which other digit locks the master waits for.
 void IInvestigationPuzzle_DigitLock::Prop_Serialize() // FUNCTION: SHH 0x10e810f0
 {
 	IInvestigationPuzzleController::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddBool("Is this the master puzzle", m_bIsMasterPuzzle, 0)->SetHelpText("Is this the digit lock puzzle that will query the others for success");
 	GetClassScriptDef()->Prop_AddInstPtrList("Other digit lock puzzles", m_dDigitPuzzles, 255, 0)->SetHelpText("If this is the master puzzle then all other digit lock puzzles in this list must be solved for this one to be solved");
 }
-
+// Does nothing; the version with parameters does the work.
 void IInvestigationPuzzle_DigitLock::Tick() // FUNCTION: SHH 0x10e81170
 {
 }
 
-
+// When the puzzle has just been solved, the master fires its triggers and can disable the other locks.
 void IInvestigationPuzzle_DigitLock::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e81180
 {
 	if (m_bSolved && !m_bAlreadySolved)
@@ -38,20 +38,20 @@ void IInvestigationPuzzle_DigitLock::Tick(const TGTickParams& params) // FUNCTIO
 		End();
 	}
 }
-
+// Does nothing and returns true.
 bool IInvestigationPuzzle_DigitLock::ProcessInterrupt() // FUNCTION: SHH 0x10e81260
 {
 	return true;
 }
-
+// Returns false, which leaves the turning of the dial to the focus point itself.
 bool IInvestigationPuzzle_DigitLock::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e81270
 {
 	return false;
 }
 
 
-
-
+// Returns true if all dials of this lock are right and, for the master, if the other locks are solved as well.
+// A solved lock that is not the master also asks the master to test itself.
 bool IInvestigationPuzzle_DigitLock::TestForSolution() // FUNCTION: SHH 0x10e81280
 {
 	if (m_dDigitPuzzles.Length() == 0 && !m_bIsMasterPuzzle)
@@ -75,7 +75,7 @@ bool IInvestigationPuzzle_DigitLock::TestForSolution() // FUNCTION: SHH 0x10e812
 
 	return m_bIsMasterPuzzleFocusPointSolved;
 }
-
+// Registers a dial or records whether it is right. Tests the puzzle only if it is, or if the puzzle was solved.
 void IInvestigationPuzzle_DigitLock::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e81490
 {
 	TPuzzleDigitLockStateMachineMessage* pDigitMessage = rtti_cast<TPuzzleDigitLockStateMachineMessage>(pMessage);
@@ -112,7 +112,7 @@ void IInvestigationPuzzle_DigitLock::PuzzleStateMachineMessage(TPuzzleStateMachi
 		}
 	}
 }
-
+// Always returns false; the mouse test for dials is in their focus points.
 bool IInvestigationPuzzle_DigitLock::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e815d0
 {
 	int i = 0; // the original counts and discards; the test itself is not written
@@ -120,7 +120,7 @@ bool IInvestigationPuzzle_DigitLock::IsCursorInBounds(IInvestigationFocusPoint* 
 
 	return false;
 }
-
+// Lets the master tell the other locks that it is their master. Only a master may disable focus points.
 bool IInvestigationPuzzle_DigitLock::Init() // FUNCTION: SHH 0x10e81600
 {
 	if (!IInvestigationPuzzleController::Init())
@@ -142,7 +142,7 @@ bool IInvestigationPuzzle_DigitLock::Init() // FUNCTION: SHH 0x10e81600
 	}
 	return true;
 }
-
+// Deactivates the lock's focus points, so that its dials can no longer be turned.
 void IInvestigationPuzzle_DigitLock::SetAllSolved() // FUNCTION: SHH 0x10e817a0
 {
 	for (int i = m_dPuzzleFPList.Length() - 1; i >= 0; --i)
@@ -150,13 +150,13 @@ void IInvestigationPuzzle_DigitLock::SetAllSolved() // FUNCTION: SHH 0x10e817a0
 		m_dPuzzleFPList.At(i)->Deactivate();
 	}
 }
-
+// Replaces the list of linked locks with the master alone.
 void IInvestigationPuzzle_DigitLock::AddMasterPuzzle(IInvestigationPuzzle_DigitLock* pMasterPuzzle) // FUNCTION: SHH 0x10e81800
 {
 	m_dDigitPuzzles.Clear();
 	m_dDigitPuzzles.Add(IInstancePtr<IInvestigationPuzzle_DigitLock>(pMasterPuzzle));
 }
-
+// Tests the master and fires its triggers if all is solved. Does nothing for another lock or during a test.
 void IInvestigationPuzzle_DigitLock::RequestSolutionTest() // FUNCTION: SHH 0x10e81890
 {
 	if (m_bTestingForSolution)

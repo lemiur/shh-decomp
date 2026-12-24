@@ -5,7 +5,7 @@
 
 
 
-
+// Starts with the standard "examine" prompt and no triggers.
 IInvestigationFocusState_Examine::IInvestigationFocusState_Examine() // FUNCTION: SHH 0x10e687c0
 {
 	m_dSuccessActivateFPList.Clear();
@@ -18,12 +18,12 @@ IInvestigationFocusState_Examine::IInvestigationFocusState_Examine() // FUNCTION
 
 
 
-
+// Returns false, so that an interrupted examination sends no triggers.
 bool IInvestigationFocusState_Examine::ProcessInterrupt() // FUNCTION: SHH 0x10e68870
 {
 	return false;
 }
-
+// Sends the success triggers at once; examining has no other steps. An interrupt suppresses them.
 void IInvestigationFocusState_Examine::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e68880
 {
 	bool bContinue = true;
@@ -32,7 +32,7 @@ void IInvestigationFocusState_Examine::ProcessState(TInvestigationInputEnum inpu
 	if (bContinue)
 		SendAllTriggers();
 }
-
+// Exposes the prompt, the item and what an examination activates, deactivates or triggers.
 void IInvestigationFocusState_Examine::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e688c0
 {
 	TProperty* pProp = 0;

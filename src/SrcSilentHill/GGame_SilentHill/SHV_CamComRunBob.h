@@ -24,7 +24,7 @@ struct TCamComRunBob : public TCameraControlComponentBase /* +0x0 */, public TCo
     virtual void XML_Serialize(TXMLPropertyFormatter& f); // override, shv_camcomrunbob.cpp:27
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime); // override, shv_camcomrunbob.cpp:34
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // override, shv_camcomrunbob.cpp:50
-
+    // Returns 0x22, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x22; } // override, shv_camcomrunbob.h:28 // FUNCTION: SHH 0x10d324f0
     virtual void Trigger(); // override, shv_camcomrunbob.cpp:22
 protected:

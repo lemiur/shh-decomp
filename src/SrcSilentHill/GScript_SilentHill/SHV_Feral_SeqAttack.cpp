@@ -11,9 +11,9 @@
 
 
 
-
-
-
+// Leaping bite from the front, labelled at random as an arm or a face maul. The head can hit from frame 21 on,
+// and the target gets a chance to dodge to the right just before. If nothing else takes over, the Feral lands
+// in Feral_Knockdown_AttemptL or R.
 short sq_idx_Feral_Grapple_Attempt;
 SCRIPT_SEQUENCE(seq_Feral_Grapple_Attempt, char_script_Feral, "Feral_Grapple_Attempt", sq_idx_Feral_Grapple_Attempt) // FUNCTION: SHH 0x10963830
 
@@ -79,8 +79,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Grapple_Attempt, char_script_Feral) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Grapple_Attempt)
 
-
-
+// Leaping bite during a run, like Feral_Grapple_Attempt but with extra forward push, a rumble at the start and
+// no maul label. The head can hit from frame 27 on. Lands in Feral_Knockdown_AttemptL or R.
 short sq_idx_Feral_BackGrapple_Attempt;
 SCRIPT_SEQUENCE(seq_Feral_BackGrapple_Attempt, char_script_Feral, "Feral_BackGrapple_Attempt", sq_idx_Feral_BackGrapple_Attempt) // FUNCTION: SHH 0x10963cd0
 
@@ -137,7 +137,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_BackGrapple_Attempt, char_script_Feral) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_BackGrapple_Attempt)
 
-
+// Leaping bite out of a side step to the right. The head can hit from frame 46 on.
 short sq_idx_Feral_Grapple_Attempt_StalkRight;
 SCRIPT_SEQUENCE(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral, "Feral_Grapple_Attempt_StalkRight", sq_idx_Feral_Grapple_Attempt_StalkRight) // FUNCTION: SHH 0x109641b0
 
@@ -200,8 +200,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Grapple_Attempt_StalkRight, char_script_Feral) //
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Grapple_Attempt_StalkRight)
 
-
-
+// Leaping bite out of a side step to the left, the mirror image of the one to the right. The head can hit from
+// frame 46 on.
 short sq_idx_Feral_Grapple_Attempt_StalkLeft;
 SCRIPT_SEQUENCE(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral, "Feral_Grapple_Attempt_StalkLeft", sq_idx_Feral_Grapple_Attempt_StalkLeft) // FUNCTION: SHH 0x10964690
 
@@ -264,8 +264,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Grapple_Attempt_StalkLeft, char_script_Feral) // 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Grapple_Attempt_StalkLeft)
 
-
-
+// Lands on the left after a leaping bite that did not turn into a grapple, then returns to normal behaviour.
+// The Feral counts as in the air until frame 26.
 short sq_idx_Feral_Knockdown_AttemptL;
 SCRIPT_SEQUENCE(seq_Feral_Knockdown_AttemptL, char_script_Feral, "Feral_Knockdown_AttemptL", sq_idx_Feral_Knockdown_AttemptL) // FUNCTION: SHH 0x10964b70
 
@@ -303,8 +303,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptL, char_script_Feral) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Knockdown_AttemptL)
 
-
-
+// Lands on the right after a leaping bite that did not turn into a grapple, then returns to normal behaviour.
+// The Feral counts as in the air until frame 26.
 short sq_idx_Feral_Knockdown_AttemptR;
 SCRIPT_SEQUENCE(seq_Feral_Knockdown_AttemptR, char_script_Feral, "Feral_Knockdown_AttemptR", sq_idx_Feral_Knockdown_AttemptR) // FUNCTION: SHH 0x10964fd0
 
@@ -342,8 +342,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Knockdown_AttemptR, char_script_Feral) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Knockdown_AttemptR)
 
-
-
+// Claw swipe from the front. Starts slowly (0.35 times normal speed) up to frame 9 and slides towards the
+// target from frame 18. The claws can hit from frame 23 to 36, and the Feral is marked as vulnerable meanwhile.
 short sq_idx_Feral_ClawSwipe;
 SCRIPT_SEQUENCE(seq_Feral_ClawSwipe, char_script_Feral, "Feral_ClawSwipe", sq_idx_Feral_ClawSwipe) // FUNCTION: SHH 0x10965430
 
@@ -419,8 +419,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ClawSwipe, char_script_Feral) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ClawSwipe)
 
-
-
+// Claw swipe out of a side step to the left. The claws can hit from frame 31 to 39, and the Feral is marked as
+// vulnerable meanwhile.
 short sq_idx_Feral_ClawSwipe_StalkLeft;
 SCRIPT_SEQUENCE(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral, "Feral_ClawSwipe_StalkLeft", sq_idx_Feral_ClawSwipe_StalkLeft) // FUNCTION: SHH 0x10965bc0
 
@@ -471,8 +471,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ClawSwipe_StalkLeft, char_script_Feral) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ClawSwipe_StalkLeft)
 
-
-
+// Claw swipe out of a side step to the right, with the same timing as the one to the left. The sound number it
+// picks at the start is never used.
 short sq_idx_Feral_ClawSwipe_StalkRight;
 SCRIPT_SEQUENCE(seq_Feral_ClawSwipe_StalkRight, char_script_Feral, "Feral_ClawSwipe_StalkRight", sq_idx_Feral_ClawSwipe_StalkRight) // FUNCTION: SHH 0x10966060
 
@@ -531,8 +531,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ClawSwipe_StalkRight)
 
 
 
-
-
+// Head butt to the left during a run. The clip almost stops at frame 17 while the Feral turns to its target,
+// unless the target is making a perfect dodge, and runs on from frame 19. The head can hit from frame 20 to 35.
 short sq_idx_Feral_HeadButt_Left;
 SCRIPT_SEQUENCE(seq_Feral_HeadButt_Left, char_script_Feral, "Feral_HeadButt_Left", sq_idx_Feral_HeadButt_Left) // FUNCTION: SHH 0x10966510
 
@@ -613,8 +613,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_HeadButt_Left, char_script_Feral) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_HeadButt_Left)
 
-
-
+// Head butt to the right during a run. Unlike the one to the left it does not slow down or turn towards the
+// target. The head can hit from frame 20 to 30.
 short sq_idx_Feral_HeadButt_Right;
 SCRIPT_SEQUENCE(seq_Feral_HeadButt_Right, char_script_Feral, "Feral_HeadButt_Right", sq_idx_Feral_HeadButt_Right) // FUNCTION: SHH 0x10966dc0
 
@@ -818,8 +818,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_HeadButt_Right)
 
 
 
-
-
+// Run towards the target from which the AI can go straight into a swipe or a leaping bite. Ends early when the
+// target is within 100 or behind the Feral; otherwise it speeds up into Feral_RunF_Attack2.
 short sq_idx_Feral_RunF_Attack;
 SCRIPT_SEQUENCE(seq_Feral_RunF_Attack, char_script_Feral, "Feral_RunF_Attack", sq_idx_Feral_RunF_Attack) // FUNCTION: SHH 0x109671e0
 
@@ -859,8 +859,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_RunF_Attack, char_script_Feral) // FUNCTION: SHH 
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_RunF_Attack)
 
-
-
+// The fast scurry after Feral_RunF_Attack, with the same attacks and the same early end. Returns to normal
+// behaviour after one clip.
 short sq_idx_Feral_RunF_Attack2;
 SCRIPT_SEQUENCE(seq_Feral_RunF_Attack2, char_script_Feral, "Feral_RunF_Attack2", sq_idx_Feral_RunF_Attack2) // FUNCTION: SHH 0x10967550
 
@@ -908,8 +908,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_RunF_Attack2)
 
 
 
-
-
+// Bite to the left during a run, aimed at the target at frame 17. The head can hit from frame 24 to 34. The
+// target gets no chance for a perfect dodge.
 short sq_idx_Feral_Chomp_Left;
 SCRIPT_SEQUENCE(seq_Feral_Chomp_Left, char_script_Feral, "Feral_Chomp_Left", sq_idx_Feral_Chomp_Left) // FUNCTION: SHH 0x109678b0
 
@@ -944,8 +944,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Chomp_Left, char_script_Feral) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Chomp_Left)
 
-
-
+// Bite to the right during a run, aimed at the target at frame 17. The head can hit from frame 24 to 34. The
+// target gets no chance for a perfect dodge.
 short sq_idx_Feral_Chomp_Right;
 SCRIPT_SEQUENCE(seq_Feral_Chomp_Right, char_script_Feral, "Feral_Chomp_Right", sq_idx_Feral_Chomp_Right) // FUNCTION: SHH 0x10967da0
 
@@ -989,9 +989,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Chomp_Right)
 
 
 
-
-
-
+// Pause before an attack, turned to the target. At frame 55 the AI can start a charge, a swipe or, outside
+// bounds that forbid Feral takedowns and with the target at about the same height, a leaping bite. Despite the
+// name it plays an idle clip and no howl.
 short sq_idx_Feral_Howl;
 SCRIPT_SEQUENCE(seq_Feral_Howl, char_script_Feral, "Feral_Howl", sq_idx_Feral_Howl) // FUNCTION: SHH 0x10968290
 
@@ -1054,8 +1054,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Howl, char_script_Feral) // FUNCTION: SHH 0x10968
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Howl)
 
-
-
+// Charges at the target. At frame 16 the AI can go into a quick bite, a swipe or, under the same limits as in
+// Feral_Howl, a leaping bite. Otherwise it goes on to Feral_Charge1.
 short sq_idx_Feral_Charge;
 SCRIPT_SEQUENCE(seq_Feral_Charge, char_script_Feral, "Feral_Charge", sq_idx_Feral_Charge) // FUNCTION: SHH 0x109686d0
 
@@ -1100,8 +1100,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Charge, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Charge)
 
-
-
+// Second leg of the charge, with the same clip and the same attacks to choose from, here between frames 8 and
+// 16. Returns to normal behaviour at the end.
 short sq_idx_Feral_Charge1;
 SCRIPT_SEQUENCE(seq_Feral_Charge1, char_script_Feral, "Feral_Charge1", sq_idx_Feral_Charge1) // FUNCTION: SHH 0x10968b60
 
@@ -1155,8 +1155,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Charge1)
 
 
 
-
-
+// Quick bite. The head can hit from frame 26 to 40, and the target gets its chance for a perfect dodge to the
+// left before that. The Feral is marked as vulnerable while it bites.
 short sq_idx_Feral_QuickBite;
 SCRIPT_SEQUENCE(seq_Feral_QuickBite, char_script_Feral, "Feral_QuickBite", sq_idx_Feral_QuickBite) // FUNCTION: SHH 0x10968ff0
 

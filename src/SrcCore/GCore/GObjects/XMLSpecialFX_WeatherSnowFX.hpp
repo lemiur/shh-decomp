@@ -2,11 +2,11 @@
 #define XMLSPECIALFX_WEATHERSNOWFX_HPP
 
 #include "XMLSpecialFXObjects.h"
-
+// Settings for snow: its strength and how that changes, the wind, and the size and fall of the flakes.
 struct TWeatherSnowFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x1036b100
 	static const char* XML_GetName() { return "WeatherSnow"; }
-
+	// Starts disabled, with light wind and flakes that live about 7 seconds. Geometry blocks the snow.
 	TWeatherSnowFX() // FUNCTION: SHH 0x1036af30
 		: TXMLSpecialFX(XML_SFX_WEATHER_SNOW),
 		  m_enableFog(false),
@@ -61,7 +61,7 @@ struct TWeatherSnowFX : public TXMLSpecialFX /* +0x0 */ {
 }; // sizeof 0x60
 
 #include "StdMem_Track.h"
-
+// Returns a new copy of the snow settings, which the caller must delete.
 inline TXMLSpecialFX* TWeatherSnowFX::CreateCopy() // FUNCTION: SHH 0x1036b7c0
 {
 	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
@@ -70,7 +70,7 @@ inline TXMLSpecialFX* TWeatherSnowFX::CreateCopy() // FUNCTION: SHH 0x1036b7c0
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
 }
-
+// Transfers the snow settings and limits the strengths of snow and fog to 0 to 1.
 template <class T>
 inline void TWeatherSnowFX::CommonSerialize(T& f)
 {
@@ -109,13 +109,13 @@ inline void TWeatherSnowFX::CommonSerialize(T& f)
 	else if (m_weatherFogIntensity > 1.0)
 		m_weatherFogIntensity = 1.0f;
 }
-
+// Transfers the snow settings to or from XML.
 inline void TWeatherSnowFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1036b120
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	CommonSerialize(f);
 }
-
+// Gives the snow settings to the effects editor.
 inline void TWeatherSnowFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x1036b150
 {
 	TXMLSpecialFX::Dbg_Serialize(f);
@@ -145,7 +145,7 @@ inline void TWeatherSnowFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION:
 
 
 
-
+// Copies all snow settings.
 inline TXMLSpecialFX& TWeatherSnowFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x1036b890
 {
 	AssertType(otherEffect.GetType());
@@ -174,7 +174,7 @@ inline TXMLSpecialFX& TWeatherSnowFX::operator=(const TXMLSpecialFX& otherEffect
 
 	return *this;
 }
-
+// Blends the snow settings. Switches count as on while either the old or the new setting is on.
 inline bool TWeatherSnowFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x1036b180
 {
 	if (MixRatio > 1.0)

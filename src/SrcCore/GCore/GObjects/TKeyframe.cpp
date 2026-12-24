@@ -16,7 +16,7 @@
 
 
 
-
+// Starts as an empty, linear track that plays once at normal speed and has its pivot at the origin.
 TKeyframe::TKeyframe() // FUNCTION: SHH 0x103288f0
 {
 	m_nInterpolationType = typeLinear;
@@ -33,13 +33,13 @@ TKeyframe::TKeyframe() // FUNCTION: SHH 0x103288f0
 }
 
 
-
+// Moves the playback position back to the start and forgets the last key that was looked up.
 void TKeyframe::InitKeyframeAnimation() // FUNCTION: SHH 0x10328a50
 {
 	SetKeyframeTime(0.0f);
 	m_nLastKeyIndex = -1;
 }
-
+// Switches between linear and spline movement. A change clears the tension, continuity and bias of every key.
 void TKeyframe::SetInterpolationType(unsigned int nInterpolationType) // FUNCTION: SHH 0x10328a80 // Verify the key traversal and reset call.
 {
 	if (m_nInterpolationType != nInterpolationType)
@@ -54,7 +54,7 @@ void TKeyframe::SetInterpolationType(unsigned int nInterpolationType) // FUNCTIO
 }
 
 
-
+// Turns looping on or off. A change also rebuilds the position spline.
 void TKeyframe::SetLoop(bool bLoop) // FUNCTION: SHH 0x10328b00
 {
 	if (m_bLoop != bLoop)
@@ -63,7 +63,7 @@ void TKeyframe::SetLoop(bool bLoop) // FUNCTION: SHH 0x10328b00
 		ResetData();
 	}
 }
-
+// Rebuilds the position spline from the keys, or leaves it empty for a linear track.
 void TKeyframe::ResetData() // FUNCTION: SHH 0x10328b40 // Verify spline reset and key traversal.
 {
 	m_aPosSpline.RemoveAll();
@@ -77,7 +77,7 @@ void TKeyframe::ResetData() // FUNCTION: SHH 0x10328b40 // Verify spline reset a
 	}
 }
 
-
+// Inserts a key by its time; a key with the same time is replaced. A key added at the end skips the spline.
 void TKeyframe::InsertKey(const TKeyData& aKeyData) // FUNCTION: SHH 0x10328be0
 {	int nLength = m_aKeyDataList.Length();
 
@@ -112,7 +112,7 @@ void TKeyframe::InsertKey(const TKeyData& aKeyData) // FUNCTION: SHH 0x10328be0
 	}
 }
 
-
+// Adds the key's position to the spline with its tension, continuity and bias.
 void TKeyframe::AddToSpline(const TKeyData& aKeyData) // FUNCTION: SHH 0x10328d30
 {
 	TKBParameters aParameters;
@@ -123,7 +123,7 @@ void TKeyframe::AddToSpline(const TKeyData& aKeyData) // FUNCTION: SHH 0x10328d3
 }
 
 
-
+// Removes the key at exactly this time from the track and the spline.
 void TKeyframe::RemoveKey(float fTime) // FUNCTION: SHH 0x10328e30 // Verify spline removal and the first equal-time key.
 {
 	m_aPosSpline.RemoveKeyframe(fTime);
@@ -137,7 +137,7 @@ void TKeyframe::RemoveKey(float fTime) // FUNCTION: SHH 0x10328e30 // Verify spl
 		}
 	}
 }
-
+// Gets the change in position and angle from a key to the next one. Returns false if either doesn't exist.
 bool TKeyframe::GetDeltas(int nIndex, TVector& vDeltaPosition, TVector& vDeltaAngle) // FUNCTION: SHH 0x10328ec0 // Verify the key reference locals and delta expression order.
 {	bool bResult = false;
 
@@ -155,7 +155,7 @@ bool TKeyframe::GetDeltas(int nIndex, TVector& vDeltaPosition, TVector& vDeltaAn
 	return bResult;
 }
 
-
+// Gets the interpolated key at a time. Its trigger ID is -1 unless playback is exactly at that key's time.
 void TKeyframe::GetKeyframeData(TKeyData& aKeyData, float fTime) // FUNCTION: SHH 0x10328fa0
 {	int nIndex = GetCurrentKeyIndex(fTime);
 
@@ -203,7 +203,7 @@ void TKeyframe::GetKeyframeData(TKeyData& aKeyData, float fTime) // FUNCTION: SH
 	}
 }
 
-
+// Advances playback by the scaled time step, loops or stops at the ends, and applies the pose to the matrix.
 void TKeyframe::GetKeyframeAnimation(TMatrix4& aMatrix, float fTimeDelta) // FUNCTION: SHH 0x10329190 // Verify the playback branches and loop-boundary rounding.
 {	if (m_isPlaying && fTimeDelta != 0.0f && m_timeScale != 0.0f)
 	{
@@ -251,15 +251,15 @@ void TKeyframe::GetKeyframeAnimation(TMatrix4& aMatrix, float fTimeDelta) // FUN
 	GetKeyframeData(aKeyData, m_fTime); GetKeyframeAnimation(aMatrix, aKeyData);
 }
 
-
+// Applies the key's angles around the track's pivot, and its position, to the matrix.
 void TKeyframe::GetKeyframeAnimation(TMatrix4& aMatrix, TKeyData& aKeyData) // FUNCTION: SHH 0x10329440
 {	ApplyTranslation(aMatrix, -m_vPivot);
 	ApplyRotation(aMatrix, aKeyData.m_vAngle);
 	ApplyTranslation(aMatrix, m_vPivot + aKeyData.m_vPosition);
 }
 
-
-
+// Reads or writes the length, loop flag, pivot, interpolation type and keys. Archives of old versions lack the
+// pivot or the type. Rebuilds the spline after reading.
 void TKeyframe::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10329510
 {
 	aArchive << m_fTotalTime;
@@ -282,7 +282,7 @@ void TKeyframe::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10329510
 
 
 
-
+// Multiplies the matrix by a translation.
 void TKeyframe::ApplyTranslation(TMatrix4& aMatrix, const TVector& vPoint) // FUNCTION: SHH 0x103295d0 // Verify the matrix translation and multiplication helper.
 {
 	TMatrix4 aMatrixTranslation(true);
@@ -290,14 +290,14 @@ void TKeyframe::ApplyTranslation(TMatrix4& aMatrix, const TVector& vPoint) // FU
 	aMatrix *= aMatrixTranslation;
 }
 
-
+// Rotates the matrix by angles in degrees, first around x, then y, then z.
 void TKeyframe::ApplyRotation(TMatrix4& aMatrix, const TVector& vAngle) // FUNCTION: SHH 0x10329650 // Verify the three axis temporaries.
 {	ApplyRotation(aMatrix, TVector(1.0f, 0.0f, 0.0f), vAngle.x);
 	ApplyRotation(aMatrix, TVector(0.0f, 1.0f, 0.0f), vAngle.y);
 	ApplyRotation(aMatrix, TVector(0.0f, 0.0f, 1.0f), vAngle.z);
 }
 
-
+// Multiplies the matrix by a rotation around vAxis, which must have length 1.
 void TKeyframe::ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fDegrees) // FUNCTION: SHH 0x10329740
 {	float fRadians = fDegrees * 3.14159265358979323846f / 180.0f;
 	float fSin = MSin(fRadians);
@@ -320,7 +320,7 @@ void TKeyframe::ApplyRotation(TMatrix4& aMatrix, const TVector& vAxis, float fDe
 	aMatrix *= aMatrixRotation;
 }
 
-
+// Returns the first key after the given time, or the last key if none follows, or -1 without keys.
 int TKeyframe::GetNextKeyIndex(float fTime) // FUNCTION: SHH 0x10329aa0 // Verify the end-of-list clamp and time comparison.
 {
 	int nIndex = -1;
@@ -336,8 +336,8 @@ int TKeyframe::GetNextKeyIndex(float fTime) // FUNCTION: SHH 0x10329aa0 // Verif
 	return MMin(nIndex, m_aKeyDataList.Length() - 1);
 }
 
-
-
+// Returns the last key at or before the given time, or -1 if there is none. Searches on from the key found last
+// time unless the time went back.
 int TKeyframe::GetCurrentKeyIndex(float fTime) // FUNCTION: SHH 0x10329b50
 {
 	if (m_aKeyDataList.Length())
@@ -366,8 +366,8 @@ int TKeyframe::GetCurrentKeyIndex(float fTime) // FUNCTION: SHH 0x10329b50
 	return m_nLastKeyIndex;
 }
 
-
-
+// Returns the last key before the given time, not counting one at exactly that time. Returns -1 if there is
+// none.
 int TKeyframe::GetPrevKeyIndex(float fTime) // FUNCTION: SHH 0x10329c40
 {
 	int nIndex = -1;
@@ -383,7 +383,7 @@ int TKeyframe::GetPrevKeyIndex(float fTime) // FUNCTION: SHH 0x10329c40
 	return nIndex;
 }
 
-
+// Changes the length: removes the keys past the new end if bCrop is set, otherwise rescales all key times.
 void TKeyframe::SetTotalTime(float fTime, bool bCrop) // FUNCTION: SHH 0x10329cc0
 {
 	if (bCrop)
@@ -408,7 +408,7 @@ void TKeyframe::SetTotalTime(float fTime, bool bCrop) // FUNCTION: SHH 0x10329cc
 	}
 	m_fTotalTime = fTime;
 }
-
+// Moves the keys in time so that the position travels at constant speed over the whole track.
 void TKeyframe::Normalize() // FUNCTION: SHH 0x10329e40
 {
 	int nCount = m_aKeyDataList.Length();
@@ -439,8 +439,8 @@ void TKeyframe::Normalize() // FUNCTION: SHH 0x10329e40
 
 
 
-
-
+// Returns true if playback is stopped, or a track that doesn't loop has reached its end (its start when it
+// plays backwards).
 bool TKeyframe::IsDonePlaying() // FUNCTION: SHH 0x1032a0b0 // Verify the playback directions and end-time tolerance.
 {
 	if (!m_isPlaying)
@@ -451,14 +451,14 @@ bool TKeyframe::IsDonePlaying() // FUNCTION: SHH 0x1032a0b0 // Verify the playba
 		return m_fTime >= m_fTotalTime - 0.0005f ? 1 : 0;
 	return m_fTime == 0.0f ? 1 : 0;
 }
-
+// Sets the playback position to the start and both reference keys to the first key.
 void TKeyframe::ResetToBeginning() // FUNCTION: SHH 0x1032a160
 {
 	m_fTime = 0.0f;
 	m_refKeyTo = 0;
 	m_refKeyFrom = 0;
 }
-
+// Shifts the key at fTime by fTimeAdjust, with all later keys and the total length if the flag is set.
 void TKeyframe::AdjustKey(float fTime, float fTimeAdjust, bool bAdjustFollowingKeys) // FUNCTION: SHH 0x1032a1a0
 {
 	if (bAdjustFollowingKeys)

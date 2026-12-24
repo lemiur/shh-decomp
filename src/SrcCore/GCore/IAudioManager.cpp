@@ -20,13 +20,13 @@
 
 
 
-
+// Starts with the player as the one who triggers sounds that are bound to an area.
 IAudioManager::IAudioManager() : mTriggeringItem(PLAYER) // FUNCTION: SHH 0x104b6850
 {
 
 }
 
-
+// Adds a sound object to those that are updated. Warns if it is already registered.
 void IAudioManager::Register(IAudio* pSound) // FUNCTION: SHH 0x104b68b0
 {
 	int index;
@@ -39,7 +39,7 @@ void IAudioManager::Register(IAudio* pSound) // FUNCTION: SHH 0x104b68b0
 		maSounds.Add(pSound);
 }
 
-
+// Takes a sound object off the list. Warns if it was not registered.
 void IAudioManager::UnRegister(IAudio* pSound) // FUNCTION: SHH 0x104b6960
 {
 	int index;
@@ -55,14 +55,14 @@ void IAudioManager::UnRegister(IAudio* pSound) // FUNCTION: SHH 0x104b6960
 
 }
 
-
+// Returns true if this sound object is on the list.
 bool IAudioManager::IsRegistered(IAudio* pSound) // FUNCTION: SHH 0x104b6a10
 {
 	int index;
 	return maSounds.FindItem(pSound, index);
 }
 
-
+// Adds a sound cue to those that are updated. Warns if it is already registered.
 void IAudioManager::Register(GSound* pSound) // FUNCTION: SHH 0x104b6a30
 {
 	int index;
@@ -75,7 +75,7 @@ void IAudioManager::Register(GSound* pSound) // FUNCTION: SHH 0x104b6a30
 		maGSounds.Add(pSound);
 }
 
-
+// Takes a sound cue off the list. Warns if it was not registered.
 void IAudioManager::UnRegister(GSound* pSound) // FUNCTION: SHH 0x104b6b30
 {
 	int index;
@@ -91,14 +91,14 @@ void IAudioManager::UnRegister(GSound* pSound) // FUNCTION: SHH 0x104b6b30
 
 }
 
-
+// Returns true if this sound cue is on the list.
 bool IAudioManager::IsRegistered(GSound* pSound) // FUNCTION: SHH 0x104b6bf0
 {
 	int index;
 	return maGSounds.FindItem(pSound, index);
 }
 
-
+// Starts and stops the sounds with audio bounds, advances fades and moves 3D cues along with their objects.
 void IAudioManager::Update(float fElapsed) // FUNCTION: SHH 0x104b6c20
 {
 	for (unsigned int i = 0; i < maSounds.Length(); i++)
@@ -107,19 +107,19 @@ void IAudioManager::Update(float fElapsed) // FUNCTION: SHH 0x104b6c20
 		maGSounds[i]->Update(fElapsed);
 }
 
-
+// Prepares every registered sound cue again after a map load, which gives it a new sound handle.
 void IAudioManager::OnMapLoad() // FUNCTION: SHH 0x104b6cd0
 {
 	for (unsigned int i = 0; i < maGSounds.Length(); i++)
 		maGSounds[i]->InvalidateHandle();
 }
 
-
+// Does nothing.
 void IAudioManager::OnHeapReset() // FUNCTION: SHH 0x104b6d20
 {
 }
 
-
+// Drops all sounds that do not live in the global heap when a map is unloaded.
 void IAudioManager::OnMapUnload() // FUNCTION: SHH 0x104b6d30
 {
 
@@ -142,19 +142,19 @@ void IAudioManager::OnMapUnload() // FUNCTION: SHH 0x104b6d30
 	}
 }
 
-
+// Returns the audio manager, which is created on first use.
 IAudioManager* IAudioManager::GetSingleton() // FUNCTION: SHH 0x104b6e20
 {
 	static IAudioManager* gpIAudioManager = new IAudioManager;
 	return gpIAudioManager;
 }
-
+// Returns true if the position of the matrix is inside the bound.
 bool IAudioManager::IsInBound(const TMatrix4& mat, TCollisionBound& bound) const // FUNCTION: SHH 0x104b6ec0
 {
 	return bound.ContainsWorldPoint(mat.GetTranslation());
 }
 
-
+// Returns true if the player, or the camera if so chosen, is inside the bound. Always false for NONE.
 bool IAudioManager::IsBoundTriggered(IAudioBound* pAudioBound) // FUNCTION: SHH 0x104b6ee0
 {
 	ASSERT(pAudioBound);
@@ -166,7 +166,7 @@ bool IAudioManager::IsBoundTriggered(IAudioBound* pAudioBound) // FUNCTION: SHH 
 		return IsInBound(TGO::GetCamera()->Mtx_GetWorld(), pAudioBound->GetBound());
 }
 
-
+// Chooses who triggers the audio bounds: the player, the camera or nobody.
 void IAudioManager::SetTriggeringItem(IAudioManager::TRIGGERINGITEM item) // FUNCTION: SHH 0x104b6f80
 {
 	mTriggeringItem = item;
@@ -259,7 +259,7 @@ void IAudioManager::SetTriggeringItem(IAudioManager::TRIGGERINGITEM item) // FUN
 
 
 
-
+// Draws the debug display of every registered sound object.
 void IAudioManager::DisplayDebugInfo() // FUNCTION: SHH 0x104b6fa0
 {
 	for (unsigned int i = 0; i < maSounds.Length(); i++)

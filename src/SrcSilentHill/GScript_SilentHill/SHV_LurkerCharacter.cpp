@@ -33,7 +33,7 @@
 
 static scripting::TScriptCharacterDefImpl<char_script_Lurker> tmp_cs_Lurker_("Lurker");
 bool char_script_Lurker::m_unDeadStripped;
-
+// Registers the Lurker with its attack, reaction, body and sound tables.
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Lurker) // FUNCTION: SHH 0x109aa9b0 // FUNCTION: SHH 0x109aaa30
 	m_classInfo->m_attackTable.Add("a_Lurker");
 	m_classInfo->m_reactionTable.Add("r_Lurker");
@@ -45,7 +45,7 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Lurker) // FUNCTION: SHH 0x109aa9b0 // F
 }
 
 
-
+// Gives the Lurker its three states: idle, navigation and the common nightmare death.
 void char_script_Lurker::AddStates() // FUNCTION: SHH 0x109aaae0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -134,17 +134,17 @@ void char_script_Lurker::InitScript() // FUNCTION: SHH 0x109ab4f0
 }
 void char_script_Lurker::InitInLevel() // FUNCTION: SHH 0x109aba10
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); }
-
+// Starts no effects beyond those of the parent.
 void char_script_Lurker::StartFX() // FUNCTION: SHH 0x109aba30
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); }
-
+// Stops no effects beyond those of the parent.
 void char_script_Lurker::StopFX() // FUNCTION: SHH 0x109aba50
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); }
-
+// Only runs the parent's tick.
 void char_script_Lurker::TickScript(float elapsed) // FUNCTION: SHH 0x109aba70
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); }
 
-
+// Has no move conditions of its own; returns the parent's result.
 bool char_script_Lurker::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109abaa0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
@@ -164,7 +164,7 @@ void char_script_Lurker::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10
 bool char_script_Lurker::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x109abbe0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
-
+// Decides when a hit takes the Lurker's head off. A pistol hit on the head kills even if it stays on.
 void char_script_Lurker::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109abc10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -304,7 +304,7 @@ void char_script_Lurker::DetermineWoundDamageType(bool& bHandled, EAICharClass& 
 	if (!bHandled)
 		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Leaves the wound itself to the parent, unless it has been handled already.
 void char_script_Lurker::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109ad1e0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); if (!bHandled)
 	parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
@@ -312,7 +312,7 @@ void char_script_Lurker::HandleWoundDamageType(bool& bHandled, EAICharClass& att
 
 
 
-
+// Updates the variables, ticks the states, and then runs the first-tick and conditional scripts.
 void char_script_Lurker::TickStateManager(float elapsed) // FUNCTION: SHH 0x109ad230
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -328,9 +328,9 @@ void char_script_Lurker::TickStateManager(float elapsed) // FUNCTION: SHH 0x109a
 
 }
 
-
-
-
+// Runs the attack and leap timers, and picks the death clips and the aim bone for a low or raised pose. Allows
+// a fake death at critical health if successive hits were never more than 240 ticks apart. A leap only ever
+// adds the large bound, because the check for the smaller two reads a timer that stays at 0.
 void char_script_Lurker::UpdateVariables(float elapsed) // FUNCTION: SHH 0x109ad2b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -396,7 +396,7 @@ void char_script_Lurker::UpdateVariables(float elapsed) // FUNCTION: SHH 0x109ad
 
 
 
-
+// Remembers where the Lurker starts, for the slime trail that it leaves behind.
 void char_script_Lurker::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x109ad5a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -407,8 +407,8 @@ void char_script_Lurker::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 
 }
 
 
-
-
+// Leaves slime on the ground every 12 units and lets the living Lurker drool. Without its head it spurts blood,
+// can no longer be hit there, and dies once the headless timer has run out.
 void char_script_Lurker::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x109ad5f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -490,7 +490,7 @@ void char_script_Lurker::UpdateLurkerFacing(float fDegsToFacing) // FUNCTION: SH
 		c.Blend(sTargetSequence, 0, 15, false);
 	}
 }
-
+// Returns the clip for a pause in the water. It is always the roar, whatever the random number says.
 short char_script_Lurker::SelectLurkerAmbientSequence() // FUNCTION: SHH 0x109ae320
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -514,7 +514,7 @@ short char_script_Lurker::SelectLurkerAmbientSequence() // FUNCTION: SHH 0x109ae
 	return sAmbientSequence;
 }
 
-
+// Returns one of the two crawl clips at random.
 short char_script_Lurker::RandomLurkerCrawlSequence() // FUNCTION: SHH 0x109ae380
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -537,7 +537,7 @@ short char_script_Lurker::RandomLurkerCrawlSequence() // FUNCTION: SHH 0x109ae38
 
 	return sCrawlSequence;
 }
-
+// Plays a splash sound and effect at a bone. Returns false on dry land, unless bGroundEffect is set.
 bool char_script_Lurker::LurkerSplashEffect(TString boneName, TString FXName, bool bGroundEffect) // FUNCTION: SHH 0x109ae3f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -553,7 +553,7 @@ bool char_script_Lurker::LurkerSplashEffect(TString boneName, TString FXName, bo
 	c.FX_SendEvent(c.fxWaterSplash, PEM_TRIGGER);
 	return true;
 }
-
+// Plays one of four voice sounds at random. One time in five it plays none.
 void char_script_Lurker::LurkerPlayNavSound() // FUNCTION: SHH 0x109ae5c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -574,7 +574,7 @@ void char_script_Lurker::LurkerPlayNavSound() // FUNCTION: SHH 0x109ae5c0
 		break;
 	}
 }
-
+// Plays dead with a chance of 1 in 4 if a fake death is allowed. Returns true if the Lurker does it.
 bool char_script_Lurker::LurkerFakeDeath() // FUNCTION: SHH 0x109ae670
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -590,7 +590,7 @@ bool char_script_Lurker::LurkerFakeDeath() // FUNCTION: SHH 0x109ae670
 
 		return false;
 }
-
+// Roars, or returns to the normal state if the Lurker is headless or at critical health.
 void char_script_Lurker::LurkerTauntAttempt() // FUNCTION: SHH 0x109ae6f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);
@@ -647,7 +647,7 @@ void char_script_Lurker::LurkerTauntAttempt() // FUNCTION: SHH 0x109ae6f0
 
 // FUNCTION: SHH 0x109b0790 ??_E?$TScriptState_nightmare_death@Uchar_script_Lurker@@@@UAEPAXI@Z
 // FUNCTION: SHH 0x109b07d0 ??_E?$TScriptStateImpl@Uchar_script_Lurker@@@scripting@@UAEPAXI@Z
-
+// Chooses the Lurker's clips, starts it in stealth, and sets the leap timer so that it may leap at once.
 inline void char_script_Lurker::InitLocals() // FUNCTION: SHH 0x109b0b40
 {
 	parent::InitLocals();

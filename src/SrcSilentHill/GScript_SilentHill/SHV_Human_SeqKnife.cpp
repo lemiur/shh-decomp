@@ -21,7 +21,7 @@
 
 
 
-
+// Standing idle with a knife in the hand, in a loop.
 short sq_idx_Knife_Idle;
 SCRIPT_SEQUENCE(seq_Knife_Idle, char_script_Human, "Knife_Idle", sq_idx_Knife_Idle) // FUNCTION: SHH 0x10b34da0
 
@@ -39,7 +39,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Idle, char_script_Human) // FUNCTION: SHH 0x10b34
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Idle)
 
 
-
+// One look around while standing with a knife, at a random speed of 0.5 to 0.8, then back to the knife idle.
 short sq_idx_Knife_Idle_Look;
 SCRIPT_SEQUENCE(seq_Knife_Idle_Look, char_script_Human, "Knife_Idle_Look", sq_idx_Knife_Idle_Look) // FUNCTION: SHH 0x10b34f10
 
@@ -56,8 +56,8 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Idle_Look, char_script_Human) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Idle_Look)
 
 
-
-
+// Raises the knife from the idle into the combat stance, turning towards the target, and leads into the stalk
+// movement.
 short sq_idx_Knife_Idle_ToStalk;
 SCRIPT_SEQUENCE(seq_Knife_Idle_ToStalk, char_script_Human, "Knife_Idle_ToStalk", sq_idx_Knife_Idle_ToStalk) // FUNCTION: SHH 0x10b35190
 
@@ -75,7 +75,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Idle_ToStalk, char_script_Human) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Idle_ToStalk)
 
 
-
+// Lowers the knife from the combat stance and leads back to the knife idle.
 short sq_idx_Knife_Idle_FromStalk;
 SCRIPT_SEQUENCE(seq_Knife_Idle_FromStalk, char_script_Human, "Knife_Idle_FromStalk", sq_idx_Knife_Idle_FromStalk) // FUNCTION: SHH 0x10b35430
 
@@ -92,9 +92,9 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Idle_FromStalk, char_script_Human) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Idle_FromStalk)
 
-
-
-
+// Walking and running with a knife in the forward half of the movement directions. Blends between ten clips:
+// four directions and an idle, each for walking and running. Also plays the player's breathing sound when
+// running.
 short sq_idx_Knife_OmniNavF;
 SCRIPT_SEQUENCE(seq_Knife_OmniNavF, char_script_Human, "Knife_OmniNavF", sq_idx_Knife_OmniNavF) // FUNCTION: SHH 0x10b35680
 
@@ -116,7 +116,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_OmniNavF, char_script_Human) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_OmniNavF)
 
 
-
+// Walking and running with a knife in the backward half of the movement directions, blended in the same way.
 short sq_idx_Knife_OmniNavB;
 SCRIPT_SEQUENCE(seq_Knife_OmniNavB, char_script_Human, "Knife_OmniNavB", sq_idx_Knife_OmniNavB) // FUNCTION: SHH 0x10b35810
 
@@ -138,7 +138,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Knife_OmniNavB)
 
 
 
-
+// Turns left on the spot with the knife, in a loop. The movement stored in the animation is off meanwhile.
 short sq_idx_Knife_TurnL;
 SCRIPT_SEQUENCE(seq_Knife_TurnL, char_script_Human, "Knife_TurnL", sq_idx_Knife_TurnL) // FUNCTION: SHH 0x10b359a0
 
@@ -163,7 +163,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_TurnL, char_script_Human) // FUNCTION: SHH 0x10b3
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_TurnL)
 
 
-
+// Turns right on the spot with the knife, in a loop. The movement stored in the animation is off meanwhile.
 short sq_idx_Knife_TurnR;
 SCRIPT_SEQUENCE(seq_Knife_TurnR, char_script_Human, "Knife_TurnR", sq_idx_Knife_TurnR) // FUNCTION: SHH 0x10b35bc0
 
@@ -189,7 +189,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Knife_TurnR)
 
 
 
-
+// Moves in the combat stance with a knife. Blends between clips for four directions and one for standing still.
 short sq_idx_Knife_Omni_Stalk;
 SCRIPT_SEQUENCE(seq_Knife_Omni_Stalk, char_script_Human, "Knife_Omni_Stalk", sq_idx_Knife_Omni_Stalk) // FUNCTION: SHH 0x10b35de0
 
@@ -209,7 +209,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Omni_Stalk)
 
 
 
-
+// Turns left on the spot in the combat stance with a knife. The animation's own movement is off meanwhile.
 short sq_idx_Knife_TurnL_Stalk;
 SCRIPT_SEQUENCE(seq_Knife_TurnL_Stalk, char_script_Human, "Knife_TurnL_Stalk", sq_idx_Knife_TurnL_Stalk) // FUNCTION: SHH 0x10b35f60
 
@@ -234,7 +234,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_TurnL_Stalk, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_TurnL_Stalk)
 
 
-
+// Turns right on the spot in the combat stance with a knife. The animation's own movement is off meanwhile.
 short sq_idx_Knife_TurnR_Stalk;
 SCRIPT_SEQUENCE(seq_Knife_TurnR_Stalk, char_script_Human, "Knife_TurnR_Stalk", sq_idx_Knife_TurnR_Stalk) // FUNCTION: SHH 0x10b36180
 
@@ -265,7 +265,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Knife_TurnR_Stalk)
 
 
 
-
+// Draws the knife. The selected item appears in the hand at tick 1, or on exit if that tick was never reached.
 short sq_idx_Knife_Equip;
 SCRIPT_SEQUENCE(seq_Knife_Equip, char_script_Human, "Knife_Equip", sq_idx_Knife_Equip) // FUNCTION: SHH 0x10b363a0
 
@@ -283,7 +283,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Equip, char_script_Human) // FUNCTION: SHH 0x10b3
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Equip)
 
 
-
+// Puts the knife away. The item leaves the hand when the sequence ends or is interrupted.
 short sq_idx_Knife_Pack;
 SCRIPT_SEQUENCE(seq_Knife_Pack, char_script_Human, "Knife_Pack", sq_idx_Knife_Pack) // FUNCTION: SHH 0x10b36640
 
@@ -307,7 +307,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Pack)
 
 
 
-
+// Light knife slash at a target on the ground. The blade can hit from tick 14 to 18.
 short sq_idx_Knife_Ground_Slash;
 SCRIPT_SEQUENCE(seq_Knife_Ground_Slash, char_script_Human, "Knife_Ground_Slash", sq_idx_Knife_Ground_Slash) // FUNCTION: SHH 0x10b36820
 
@@ -344,8 +344,8 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Ground_Slash, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Ground_Slash)
 
-
-
+// Heavy version of the ground slash, with the same clip. Holding heavy attack slows the wind-up to charge it.
+// Turns towards the target from tick 15 on, unless that is a swarm.
 short sq_idx_Knife_Ground_Slash_Heavy;
 SCRIPT_SEQUENCE(seq_Knife_Ground_Slash_Heavy, char_script_Human, "Knife_Ground_Slash_Heavy", sq_idx_Knife_Ground_Slash_Heavy) // FUNCTION: SHH 0x10b36d30
 
@@ -396,7 +396,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Ground_Slash_Heavy)
 
 
 
-
+// Light slash at Asphyxia's tail, with the clip of the ground slash. The blade can hit from tick 14 to 18.
 short sq_idx_Knife_Tail_Slash;
 SCRIPT_SEQUENCE(seq_Knife_Tail_Slash, char_script_Human, "Knife_Tail_Slash", sq_idx_Knife_Tail_Slash) // FUNCTION: SHH 0x10b370f0
 
@@ -434,7 +434,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Tail_Slash, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Tail_Slash)
 
 
-
+// Heavy slash at Asphyxia's tail. Can be charged by holding heavy attack, like the heavy ground slash.
 short sq_idx_Knife_Tail_Slash_Heavy;
 SCRIPT_SEQUENCE(seq_Knife_Tail_Slash_Heavy, char_script_Human, "Knife_Tail_Slash_Heavy", sq_idx_Knife_Tail_Slash_Heavy) // FUNCTION: SHH 0x10b37620
 
@@ -486,8 +486,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Tail_Slash_Heavy)
 
 
 
-
-
+// Stomps with the right foot; Alex does this to a swarm while he holds a knife. The foot can hit from tick 23
+// to 26 and is 30% larger then.
 short sq_idx_Knife_GroundStomp;
 SCRIPT_SEQUENCE(seq_Knife_GroundStomp, char_script_Human, "Knife_GroundStomp", sq_idx_Knife_GroundStomp) // FUNCTION: SHH 0x10b379e0
 
@@ -524,9 +524,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Knife_GroundStomp)
 
 
 
-
-
-
+// First light slash of the knife combo. Slows down at ticks 23 to 27 to give time for the next input: light
+// attack leads to the second slash, heavy attack to the second ender if heavy attacks are unlocked. Offers the
+// target a perfect dodge around the moment of the hit.
 short sq_idx_Knife_Opener;
 SCRIPT_SEQUENCE(seq_Knife_Opener, char_script_Human, "Knife_Opener", sq_idx_Knife_Opener) // FUNCTION: SHH 0x10b37f50
 
@@ -584,8 +584,8 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Opener, char_script_Human) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Opener)
 
-
-
+// Second slash of the combo. Light attack continues with the third slash and heavy attack with the third ender,
+// each only if that move is unlocked.
 short sq_idx_Knife_Combo2;
 SCRIPT_SEQUENCE(seq_Knife_Combo2, char_script_Human, "Knife_Combo2", sq_idx_Knife_Combo2) // FUNCTION: SHH 0x10b386e0
 
@@ -644,7 +644,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Combo2, char_script_Human) // FUNCTION: SHH 0x10b
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Combo2)
 
 
-
+// Third and last light slash of the combo. Heavy attack leads to the fourth ender, if it is unlocked.
 short sq_idx_Knife_Combo3;
 SCRIPT_SEQUENCE(seq_Knife_Combo3, char_script_Human, "Knife_Combo3", sq_idx_Knife_Combo3) // FUNCTION: SHH 0x10b38ef0
 
@@ -698,8 +698,8 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Combo3, char_script_Human) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Combo3)
 
-
-
+// Heavy knife attack from a standing start, without a combo before it. Holding the button slows the wind-up to
+// charge the blow; letting go speeds it up again.
 short sq_idx_Knife_Ender1;
 SCRIPT_SEQUENCE(seq_Knife_Ender1, char_script_Human, "Knife_Ender1", sq_idx_Knife_Ender1) // FUNCTION: SHH 0x10b396c0
 
@@ -755,7 +755,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Ender1, char_script_Human) // FUNCTION: SHH 0x10b
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Ender1)
 
 
-
+// Heavy finish after the first slash of the combo. Can be charged; the blade can hit from tick 20 to 27.
 short sq_idx_Knife_Ender2;
 SCRIPT_SEQUENCE(seq_Knife_Ender2, char_script_Human, "Knife_Ender2", sq_idx_Knife_Ender2) // FUNCTION: SHH 0x10b39ac0
 
@@ -806,7 +806,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Ender2, char_script_Human) // FUNCTION: SHH 0x10b
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Ender2)
 
 
-
+// Heavy finish after the second slash of the combo. Can be charged; the blade can hit from tick 27 to 33.
 short sq_idx_Knife_Ender3;
 SCRIPT_SEQUENCE(seq_Knife_Ender3, char_script_Human, "Knife_Ender3", sq_idx_Knife_Ender3) // FUNCTION: SHH 0x10b39e80
 
@@ -857,7 +857,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Ender3, char_script_Human) // FUNCTION: SHH 0x10b
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Ender3)
 
 
-
+// Heavy finish after the third slash of the combo. Its charge phase comes later, at ticks 16 to 25.
 short sq_idx_Knife_Ender4;
 SCRIPT_SEQUENCE(seq_Knife_Ender4, char_script_Human, "Knife_Ender4", sq_idx_Knife_Ender4) // FUNCTION: SHH 0x10b3a240
 
@@ -922,8 +922,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Ender4)
 
 
 
-
-
+// Ducks under an attack without moving away. For Alex it also counts as a block for the first 16 ticks. From
+// tick 15 on it can lead into the upward counterattack; outside the combat stance it ends at tick 40.
 short sq_idx_Knife_Dodge_Duck;
 SCRIPT_SEQUENCE(seq_Knife_Dodge_Duck, char_script_Human, "Knife_Dodge_Duck", sq_idx_Knife_Dodge_Duck) // FUNCTION: SHH 0x10b3a600
 
@@ -967,8 +967,8 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Dodge_Duck, char_script_Human) // FUNCTION: SHH 0
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Dodge_Duck)
 
-
-
+// Dodge whose direction is chosen on entry, from the stick and the directions that avoid the attack. Back, left
+// and right switch to their own sequences at once; only the forward dodge plays here.
 short sq_idx_Knife_Dodge_Omni;
 SCRIPT_SEQUENCE(seq_Knife_Dodge_Omni, char_script_Human, "Knife_Dodge_Omni", sq_idx_Knife_Dodge_Omni) // FUNCTION: SHH 0x10b3ac30
 
@@ -1018,8 +1018,8 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Dodge_Omni, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Dodge_Omni)
 
 
-
-
+// Dodges to the left, pushed twice as hard while the combat button is held with a target. Can lead into the
+// right counterattack, or into a tail slash against Asphyxia.
 short sq_idx_Knife_Dodge_Left;
 SCRIPT_SEQUENCE(seq_Knife_Dodge_Left, char_script_Human, "Knife_Dodge_Left", sq_idx_Knife_Dodge_Left) // FUNCTION: SHH 0x10b3b030
 
@@ -1062,8 +1062,8 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Dodge_Left, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Dodge_Left)
 
-
-
+// Dodges to the right, pushed twice as hard while the combat button is held with a target. Can lead into the
+// left counterattack.
 short sq_idx_Knife_Dodge_Right;
 SCRIPT_SEQUENCE(seq_Knife_Dodge_Right, char_script_Human, "Knife_Dodge_Right", sq_idx_Knife_Dodge_Right) // FUNCTION: SHH 0x10b3b5c0
 
@@ -1107,7 +1107,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Dodge_Right, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Dodge_Right)
 
 
-
+// Dodges forward, pushed harder in combat. Can lead into the upward counterattack.
 short sq_idx_Knife_Dodge_Forward;
 SCRIPT_SEQUENCE(seq_Knife_Dodge_Forward, char_script_Human, "Knife_Dodge_Forward", sq_idx_Knife_Dodge_Forward) // FUNCTION: SHH 0x10b3bb40
 
@@ -1153,7 +1153,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Dodge_Forward, char_script_Human) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Dodge_Forward)
 
 
-
+// Dodges backward, pushed harder in combat. Can lead into the downward counterattack.
 short sq_idx_Knife_Dodge_Back;
 SCRIPT_SEQUENCE(seq_Knife_Dodge_Back, char_script_Human, "Knife_Dodge_Back", sq_idx_Knife_Dodge_Back) // FUNCTION: SHH 0x10b3c0f0
 
@@ -1202,8 +1202,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Dodge_Back)
 
 
 
-
-
+// Counterattack with the knife after a duck or a forward dodge. Puts the character into the combat stance if
+// needed; the blade can hit from tick 10 to 16.
 short sq_idx_Knife_Counter_Up;
 SCRIPT_SEQUENCE(seq_Knife_Counter_Up, char_script_Human, "Knife_Counter_Up", sq_idx_Knife_Counter_Up) // FUNCTION: SHH 0x10b3c630
 
@@ -1248,7 +1248,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Counter_Up, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Counter_Up)
 
 
-
+// Counterattack with the knife after a backward dodge.
 short sq_idx_Knife_Counter_Down;
 SCRIPT_SEQUENCE(seq_Knife_Counter_Down, char_script_Human, "Knife_Counter_Down", sq_idx_Knife_Counter_Down) // FUNCTION: SHH 0x10b3cc90
 
@@ -1293,7 +1293,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Counter_Down, char_script_Human) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Counter_Down)
 
 
-
+// Counterattack with the knife after a dodge to the right. The blade can hit from tick 12 to 21.
 short sq_idx_Knife_Counter_Left;
 SCRIPT_SEQUENCE(seq_Knife_Counter_Left, char_script_Human, "Knife_Counter_Left", sq_idx_Knife_Counter_Left) // FUNCTION: SHH 0x10b3d2f0
 
@@ -1338,7 +1338,7 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_Counter_Left, char_script_Human) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_Counter_Left)
 
 
-
+// Counterattack with the knife after a dodge to the left. The blade can hit from tick 15 to 23.
 short sq_idx_Knife_Counter_Right;
 SCRIPT_SEQUENCE(seq_Knife_Counter_Right, char_script_Human, "Knife_Counter_Right", sq_idx_Knife_Counter_Right) // FUNCTION: SHH 0x10b3d950
 

@@ -6,11 +6,11 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.h"
 struct TRndTexture;
-
+// Settings for film grain: a noise texture that is laid over the picture and jumps around.
 struct TCinemaFilterGrainFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10364ae0
 	static const char* XML_GetName() { return "CinemaFilterGrain"; }
-
+	// Starts disabled and without a texture, with grain that would change 24 times per second.
 	TCinemaFilterGrainFX() // FUNCTION: SHH 0x103649c0
 		: TXMLSpecialFX(XML_SFX_CINEMAFILTERGRAIN),
 		  m_noiseIntensity(0.0f),
@@ -55,7 +55,7 @@ private:
 	float m_noiseHeightScale; /* +0x024 */
 	float m_framesPerSecond; /* +0x028 */
 }; // sizeof 0x2C
-
+// Counts this effect as a user of the cinema filters, only once.
 inline void TCinemaFilterGrainFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10364b60
 {
 	if (m_inited)
@@ -65,7 +65,7 @@ inline void TCinemaFilterGrainFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0
 	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
 	pCF->Init();
 }
-
+// Gives up one use of the cinema filters.
 inline void TCinemaFilterGrainFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x10364ba0
 {
 	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
@@ -73,7 +73,7 @@ inline void TCinemaFilterGrainFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x10364
 }
 
 #include "StdMem_Track.h"
-
+// Returns a new copy with its own lock on the noise texture, which the caller must delete.
 inline TXMLSpecialFX* TCinemaFilterGrainFX::CreateCopy() // FUNCTION: SHH 0x10365170
 {
 	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
@@ -82,7 +82,7 @@ inline TXMLSpecialFX* TCinemaFilterGrainFX::CreateCopy() // FUNCTION: SHH 0x1036
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
 }
-
+// Transfers the texture name, strength, size and frame rate of the grain.
 template <class T>
 inline void TCinemaFilterGrainFX::XML_SerializeCommon(T& f)
 {
@@ -92,19 +92,19 @@ inline void TCinemaFilterGrainFX::XML_SerializeCommon(T& f)
 	f.XML_Attr("GrainHeightScale", m_noiseHeightScale);
 	f.XML_Attr("FramesPerSecond", m_framesPerSecond);
 }
-
+// Transfers the film grain settings to or from XML.
 inline void TCinemaFilterGrainFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10364b00
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	XML_SerializeCommon(f);
 }
-
+// Gives the film grain settings to the effects editor.
 inline void TCinemaFilterGrainFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10364b30
 {
 	TXMLSpecialFX::Dbg_Serialize(f);
 	XML_SerializeCommon(f);
 }
-
+// Passes the film grain settings to the cinema filters, after loading the texture if necessary.
 inline void TCinemaFilterGrainFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10364bd0
 {
 	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
@@ -112,7 +112,7 @@ inline void TCinemaFilterGrainFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x
 	LockResources();
 	pCF->SetFilmGrainParams(m_noiseTexture, m_noiseIntensity, m_noiseWidthScale, m_noiseHeightScale, m_framesPerSecond);
 }
-
+// Blends the strength, size and frame rate of the grain. The texture changes only at the end.
 inline bool TCinemaFilterGrainFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10364c60
 {
 	if (MixRatio > 1.0)
@@ -140,7 +140,7 @@ inline bool TCinemaFilterGrainFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXM
 
 
 
-
+// Copies all film grain settings, lets go of the old texture and loads the new one.
 inline TXMLSpecialFX& TCinemaFilterGrainFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10365240
 {
 	AssertType(otherEffect.GetType());
@@ -157,7 +157,7 @@ inline TXMLSpecialFX& TCinemaFilterGrainFX::operator=(const TXMLSpecialFX& other
 
 	return *this;
 }
-
+// Loads the noise texture and keeps it in memory, if one is named and it is not loaded yet.
 inline void TCinemaFilterGrainFX::LockResources() // FUNCTION: SHH 0x10364eb0
 {
 	if (!m_noiseTextureName.IsEmpty() && !m_noiseTexture.IsPtrValid() && IStandard->base.pIF->pRes)
@@ -168,7 +168,7 @@ inline void TCinemaFilterGrainFX::LockResources() // FUNCTION: SHH 0x10364eb0
 		IStandard->base.pIF->Res()->Lock(m_noiseTexture.m_pResBase, 0);
 	}
 }
-
+// Loads the noise texture ahead of time, if one is named.
 inline void TCinemaFilterGrainFX::PreCacheResources() // FUNCTION: SHH 0x10365060
 {
 	if (!m_noiseTextureName.IsEmpty())

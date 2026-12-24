@@ -4,8 +4,8 @@
 #include "SHV_SequenceCategories.h"
 
 
-
-
+// Scratch with the left hand, which can hit from tick 16 to 24. The target can dodge until tick 19. At tick 24
+// a squad member nearby is offered a right scratch or a left swipe.
 short sq_idx_Lurker_Scratch_Left;
 SCRIPT_SEQUENCE(seq_Lurker_Scratch_Left, char_script_Lurker, "Lurker_Scratch_Left", sq_idx_Lurker_Scratch_Left) // FUNCTION: SHH 0x109b0f30
 
@@ -50,8 +50,8 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Scratch_Left, char_script_Lurker) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Scratch_Left)
 
-
-
+// Scratch with the right hand, which can hit from tick 16. The end of the attack switches off the left hand by
+// mistake. At tick 24 a squad member nearby is offered an attack.
 short sq_idx_Lurker_Scratch_Right;
 SCRIPT_SEQUENCE(seq_Lurker_Scratch_Right, char_script_Lurker, "Lurker_Scratch_Right", sq_idx_Lurker_Scratch_Right) // FUNCTION: SHH 0x109b1770
 
@@ -98,9 +98,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Scratch_Right)
 
 
 
-
-
-
+// Swipe with the left hand, which can hit from tick 23 to 28. The target can dodge from tick 3 to 28. If the
+// target is in a hit reaction at tick 56, the right swipe follows. A squad member at the side may be offered a
+// leap.
 short sq_idx_Lurker_Swipe_Left;
 SCRIPT_SEQUENCE(seq_Lurker_Swipe_Left, char_script_Lurker, "Lurker_Swipe_Left", sq_idx_Lurker_Swipe_Left) // FUNCTION: SHH 0x109b1fb0
 
@@ -146,8 +146,8 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Swipe_Left, char_script_Lurker) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Swipe_Left)
 
-
-
+// Swipe with the right hand, which can hit from tick 7 to 17. If the target answers with a perfect defense, the
+// Lurker tries to roar afterwards.
 short sq_idx_Lurker_Swipe_Right;
 SCRIPT_SEQUENCE(seq_Lurker_Swipe_Right, char_script_Lurker, "Lurker_Swipe_Right", sq_idx_Lurker_Swipe_Right) // FUNCTION: SHH 0x109b2860
 
@@ -189,8 +189,8 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Swipe_Right, char_script_Lurker) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Swipe_Right)
 
-
-
+// Leap at the target with a strong push forward at tick 40; the right hand can hit until tick 52. The Lurker
+// tries to roar if the target is in a hit reaction at the end.
 short sq_idx_Lurker_Leap;
 SCRIPT_SEQUENCE(seq_Lurker_Leap, char_script_Lurker, "Lurker_Leap", sq_idx_Lurker_Leap) // FUNCTION: SHH 0x109b2f60
 

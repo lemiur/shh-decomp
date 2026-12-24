@@ -40,7 +40,7 @@
 
 
 
-
+// Starts without a bone for the flesh sack. InitSensor() looks it up.
 TAISensorNeedlerFleshSack::TAISensorNeedlerFleshSack() // FUNCTION: SHH 0x10dfb7b0
 {
 	m_nFleshSackBoneIndex = -1;
@@ -57,7 +57,7 @@ TAISensorNeedlerFleshSack::~TAISensorNeedlerFleshSack() // FUNCTION: SHH 0x10dfb
 
 
 
-
+// Attaches the sensor to the Needler and looks up the bone of its flesh sack.
 void TAISensorNeedlerFleshSack::InitSensor(EAISensorType eSensorType, TAI* pAI) // FUNCTION: SHH 0x10dfb800
 {
 	Parent::InitSensor(eSensorType, pAI);
@@ -70,8 +70,8 @@ void TAISensorNeedlerFleshSack::InitSensor(EAISensorType eSensorType, TAI* pAI) 
 
 
 
-
-
+// Looks up the flesh sack's bone by the name in the AI database. Warns and keeps the old bone if the name is
+// missing or the character has no mesh.
 void TAISensorNeedlerFleshSack::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10dfb830
 {
 	Parent::NotifyDatabaseRefreshed();
@@ -94,8 +94,8 @@ void TAISensorNeedlerFleshSack::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10d
 
 
 
-
-
+// Checks whether the player points a gun at the flesh sack. If not, checks whether the Needler's aggression is
+// at level 0. Always returns true.
 bool TAISensorNeedlerFleshSack::UpdateSensor() // FUNCTION: SHH 0x10dfb9c0
 {
 	if (CheckAimingAtFleshSack())
@@ -123,9 +123,9 @@ bool TAISensorNeedlerFleshSack::UpdateSensor() // FUNCTION: SHH 0x10dfb9c0
 
 
 
-
-
-
+// Makes the Needler feel aimed at and in danger while Alex holds a ranged weapon and the camera points at the
+// flesh sack. The danger is forgotten after 5 seconds without aiming, but only while Alex still holds such a
+// weapon. Returns true if he does and the sack was aimed at in the last 5 seconds.
 bool TAISensorNeedlerFleshSack::CheckAimingAtFleshSack() // FUNCTION: SHH 0x10dfba00
 {
 
@@ -247,8 +247,8 @@ bool TAISensorNeedlerFleshSack::CheckAimingAtFleshSack() // FUNCTION: SHH 0x10df
 
 
 
-
-
+// At aggression level 0, makes the Needler treat its target as a danger, and returns true. At any other level,
+// forgets that danger and returns false.
 bool TAISensorNeedlerFleshSack::CheckAggressionLevel() // FUNCTION: SHH 0x10dfc120
 {
 

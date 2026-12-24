@@ -16,12 +16,12 @@
 
 
 
-
+// Deletes all of the object's cinematics.
 TCinematics::~TCinematics() // FUNCTION: SHH 0x107b0ed0
 {
 	ClearAndDelete(m_aCinematicList);
 }
-
+// Sets the owning object and takes its world matrix as the start. Does nothing if the owner is the same.
 void TCinematics::Init(IObject* pObject) // FUNCTION: SHH 0x107b0f50
 {
 	if (m_aCineEventData.m_pObject != pObject)
@@ -33,8 +33,8 @@ void TCinematics::Init(IObject* pObject) // FUNCTION: SHH 0x107b0f50
 
 
 
-
-
+// Lets each cinematic drop a position path that would not move the object, then clears the table that finds
+// cinematic events by ID. That table is shared by the cinematics of all objects.
 void TCinematics::InitInLevel() // FUNCTION: SHH 0x107b0f90 // The revised index and bound need comparison in the original unit.
 {
 	for (int i = 0, nCinematics = m_aCinematicList.Length(); i < nCinematics; ++i)
@@ -45,13 +45,13 @@ void TCinematics::InitInLevel() // FUNCTION: SHH 0x107b0f90 // The revised index
 	TCine_Event::ReleaseEventMap();
 }
 
-
+// Forgets the cached parent matrix, so that it is worked out again. The given position is not used.
 void TCinematics::SetInitialParentPosition(const TVector& vPosition) // FUNCTION: SHH 0x107b1000 // The original-unit byte and referent check is pending.
 {
 	m_aCineEventData.m_fLastParentTime = -FLT_MAX;
 	m_aCineEventData.m_tmLastParent.Identity();
 }
-
+// Reports the animations that the cinematics trigger. Each name is cut off at its first space.
 void TCinematics::GatherSequences(TSequenceUsageTracker* pSequences) // FUNCTION: SHH 0x107b1030
 {
 	TCinematicList& list = GetCinematicList();
@@ -81,38 +81,38 @@ void TCinematics::SetCurrentCinematic(int nIndex) // FUNCTION: SHH 0x107b1260
 {
 	m_nCurrentCinematic = nIndex;
 }
-
+// Returns the object's list of cinematics, which stays owned by this class.
 TCinematicList& TCinematics::GetCinematicList() // FUNCTION: SHH 0x107b1280
 {
 	return m_aCinematicList;
 }
-
+// Returns whether the current cinematic is known to leave the object's scale at 1.
 bool TCinematics::IsLocalIdentity() const // FUNCTION: SHH 0x107b12a0
 {
 	return GetCurrentCinematic()->IsLocalIdentity();
 }
-
+// Sets the world matrix that the cinematics move the object from. Scale and skew are removed.
 void TCinematics::Mtx_SetInitial(const TMatrix4& tmInitial) // FUNCTION: SHH 0x107b12d0
 {
 	m_aCineEventData.m_tmInitial = tmInitial;
 	m_aCineEventData.m_tmInitial.Normalize();
 }
-
+// Returns the world matrix that the cinematics move the object from.
 const TMatrix4& TCinematics::Mtx_GetInitial() const // FUNCTION: SHH 0x107b1300
 {
 	return m_aCineEventData.m_tmInitial;
 }
-
+// Returns the scale that the current cinematic gives the object at a time, as a matrix.
 TMatrix4 TCinematics::Mtx_GetLocal(float fTime) // FUNCTION: SHH 0x107b1320
 {
 	return GetCurrentCinematic()->Mtx_GetLocal(fTime);
 }
-
+// Returns the current cinematic's motion since its start at a time, including the parent's motion.
 TMatrix4 TCinematics::Mtx_GetKeyframeRelative(float fTime) // FUNCTION: SHH 0x107b1360
 {
 	return GetCurrentCinematic()->Mtx_GetKeyframeRelative(fTime);
 }
-
+// Gives the start position plus the path offset at a time. Position is unchanged without a valid cinematic.
 void TCinematics::Mtx_GetPosition(float Time, TVector& Position) // FUNCTION: SHH 0x107b13a0
 {
 	if (IsCurrentCinematicValid())
@@ -123,8 +123,8 @@ void TCinematics::Mtx_GetPosition(float Time, TVector& Position) // FUNCTION: SH
 	}
 }
 
-
-
+// Gives the current cinematic's offset from the start position at a time. Leaves Position unchanged if the
+// current index is not valid.
 void TCinematics::Mtx_GetRelativePosition(float Time, TVector& Position) // FUNCTION: SHH 0x107b13f0 // Verify the life of the first cinematic pointer and the returned vector temporary.
 {
 	if (IsCurrentCinematicValid())
@@ -135,8 +135,8 @@ void TCinematics::Mtx_GetRelativePosition(float Time, TVector& Position) // FUNC
 	}
 }
 
-
-
+// Adds a cinematic with the given name and returns its index. It starts with a position, a rotation and a local
+// rotation of zero at time 0, so it leaves the object where it is.
 int TCinematics::NewCinematic(const char* pszName) // FUNCTION: SHH 0x107b1470
 {
 	TCinematic* pCinematic = new TCinematic;
@@ -167,7 +167,7 @@ int TCinematics::NewCinematic(const char* pszName) // FUNCTION: SHH 0x107b1470
 	return m_aCinematicList.Add(pCinematic);
 }
 
-
+// Converts a keyframe animation to a cinematic and returns its index. Angles go to both rotation tracks.
 int TCinematics::NewCinematic(TKeyframe* pKeyframe) // FUNCTION: SHH 0x107b1750
 {
 	int nReturn = NewCinematic(*pKeyframe->m_strName);
@@ -227,7 +227,7 @@ int TCinematics::NewCinematic(TKeyframe* pKeyframe) // FUNCTION: SHH 0x107b1750
 	return nReturn;
 }
 
-
+// Gives every event in every cinematic a new ID.
 void TCinematics::NewIDs() // FUNCTION: SHH 0x107b1c00
 {
 	TCinematicList& aCinematicList = GetCinematicList();
@@ -251,37 +251,37 @@ IObject* TCinematics::GetOwner() // FUNCTION: SHH 0x107b1d90
 {
 	return m_aCineEventData.m_pObject;
 }
-
+// Returns whether the current index points to a cinematic in the list.
 bool TCinematics::IsCurrentCinematicValid() const // FUNCTION: SHH 0x107b1db0
 {
 	return IsCinematicValid(m_nCurrentCinematic);
 }
-
+// Returns the current cinematic. Check IsCurrentCinematicValid() first; the index is not checked here.
 TCinematic* TCinematics::GetCurrentCinematic() // FUNCTION: SHH 0x107b1dd0
 {
 	return m_aCinematicList[m_nCurrentCinematic];
 }
-
+// Read-only version of GetCurrentCinematic(). The index is not checked here either.
 const TCinematic* TCinematics::GetCurrentCinematic() const // FUNCTION: SHH 0x107b1e00
 {
 	return m_aCinematicList[m_nCurrentCinematic];
 }
-
+// Returns the index of the current cinematic. It is 0 at first, even if the list is empty.
 int TCinematics::GetCurrentCinematicIndex() const // FUNCTION: SHH 0x107b1e30
 {
 	return m_nCurrentCinematic;
 }
-
+// Returns whether the index is inside the list of cinematics.
 bool TCinematics::IsCinematicValid(int nIndex) const // FUNCTION: SHH 0x107b1e50
 {
 	return nIndex >= 0 && nIndex < m_aCinematicList.Length();
 }
-
+// Returns the cinematic at the index, which must be valid.
 TCinematic* TCinematics::GetCinematic(int nIndex) // FUNCTION: SHH 0x107b1e90
 {
 	return m_aCinematicList[nIndex];
 }
-
+// Returns a cinematic's index by name, or -1. An empty name means the only cinematic, or else "Default".
 int TCinematics::Find(const char* pszItem) // FUNCTION: SHH 0x107b1ec0
 {
 	int nIndex = -1;
@@ -313,12 +313,12 @@ int TCinematics::Find(const char* pszItem) // FUNCTION: SHH 0x107b1ec0
 
 
 
-
+// Returns the point that the current cinematic turns the object around, relative to the start position.
 TVector TCinematics::GetPivot() // FUNCTION: SHH 0x107b1f80
 {
 	return GetCurrentCinematic()->GetPivot();
 }
-
+// Rotates the paths and pivots of all cinematics by the matrix. Its scale and position are not applied.
 void TCinematics::Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x107b1fc0
 {
 	TCinematicList& aCinematicList = GetCinematicList();
@@ -342,47 +342,47 @@ void TCinematics::EnableLooping(bool bEnable) // FUNCTION: SHH 0x107b2120
 {
 	GetCurrentCinematic()->EnableLooping(bEnable);
 }
-
+// Returns whether the current cinematic starts over after its last event.
 bool TCinematics::IsLooping() // FUNCTION: SHH 0x107b2150
 {
 	return GetCurrentCinematic()->IsLooping();
 }
-
+// Returns whether the current cinematic can move, turn or scale the object, or the object has a parent.
 bool TCinematics::IsTransformationApplicable() // FUNCTION: SHH 0x107b2180
 {
 	return GetCurrentCinematic()->IsTransformationApplicable();
 }
-
+// Sets the playback speed that Elapse() uses. 1 is normal; a negative value plays backwards.
 void TCinematics::SetTimeScale(float fTimeScale) // FUNCTION: SHH 0x107b21b0
 {
 	m_aCineEventData.m_fTimeScale = fTimeScale;
 }
-
+// Returns the playback speed. 1 is normal; a negative value plays backwards.
 float TCinematics::GetTimeScale() const // FUNCTION: SHH 0x107b21d0
 {
 	return m_aCineEventData.m_fTimeScale;
 }
-
+// Advances the current cinematic by fTime times the playback speed and runs the events on the way.
 bool TCinematics::Elapse(float fTime) // FUNCTION: SHH 0x107b21f0
 {
 	return GetCurrentCinematic()->Elapse(fTime * m_aCineEventData.m_fTimeScale);
 }
-
+// Fills the screen with the current cinematic's starting fade colour while cinematics are paused.
 void TCinematics::PausedTick() // FUNCTION: SHH 0x107b2240
 {
 	GetCurrentCinematic()->PausedTick();
 }
-
+// Jumps to a time in the current cinematic. Events on the way run only if they are joggable.
 bool TCinematics::SetTime(float fTime) // FUNCTION: SHH 0x107b2270
 {
 	return GetCurrentCinematic()->SetTime(fTime);
 }
-
+// Returns the current playback time in seconds, which all of the object's cinematics share.
 float TCinematics::GetTime() const // FUNCTION: SHH 0x107b22b0
 {
 	return m_aCineEventData.m_fTime;
 }
-
+// Returns whether playback has passed the last event, or the first if backwards. Never true for a loop.
 bool TCinematics::IsDone() // FUNCTION: SHH 0x107b22d0
 {
 	bool bDone = false;
@@ -412,17 +412,17 @@ bool TCinematics::IsDone() // FUNCTION: SHH 0x107b22d0
 
 	return bDone;
 }
-
+// Returns how many event lists are in use, plus the most instant events that share one time.
 int TCinematics::GetSingleEventCount() // FUNCTION: SHH 0x107b2370
 {
 	return GetCurrentCinematic()->GetSingleEventCount();
 }
-
+// Returns the state of the animation preview that runs along with the cinematic.
 TAnimPreviewData& TCinematics::GetAnimPreviewData() // FUNCTION: SHH 0x107b23a0
 {
 	return m_aAnimPreviewData;
 }
-
+// Lists the events in a time range. A type other than 0 is compared only with the first event at each time.
 void TCinematics::GetEvents(float fTimeBegin, float fTimeEnd, TArray<TCine_Event*>& aEventPtrList, int nType) // FUNCTION: SHH 0x107b23c0
 {
 	aEventPtrList.Clear();
@@ -481,7 +481,7 @@ void TCinematics::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned i
 		m_aCinematicList[i]->UpdateRefLinks(aRefLinkHash, nRefType);
 	}
 }
-
+// Returns whether an event in any of the cinematics refers to the given object.
 bool TCinematics::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x107b2a20
 {
 	bool bIsRef = false;
@@ -496,8 +496,8 @@ bool TCinematics::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION:
 	return bIsRef;
 }
 
-
-
+// Makes the events that refer to nRefOld refer to nRefNew instead. nRefType is the kind of reference; 1 stands
+// for instances.
 void TCinematics::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x107b2aa0
 {
 	for (int i = 0, nCount = m_aCinematicList.Length(); i < nCount; ++i)
@@ -505,7 +505,7 @@ void TCinematics::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsi
 		m_aCinematicList[i]->UpdateRef(nRefOld, nRefNew, nRefType);
 	}
 }
-
+// Adds everything that the events refer to, of the given reference type, to the array.
 void TCinematics::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107b2b10
 {
 	for (int i = 0, nCount = m_aCinematicList.Length(); i < nCount; ++i)
@@ -534,7 +534,7 @@ void TCinematics::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107b2b80
 	}
 }
 
-
+// Saves or loads optional cinematics. Loading deletes the old ones first and gives 0 if none were saved.
 TArchive& operator<<(TArchive& aArchive, TCinematics*& pCinematics) // FUNCTION: SHH 0x107b2c60
 {
 	bool bValid = pCinematics;
@@ -563,9 +563,9 @@ TArchive& operator<<(TArchive& aArchive, TCinematics*& pCinematics) // FUNCTION:
 
 
 
-
-
-
+// Saves or loads the playback state: the current cinematic, its time and speed, the starting matrix and the
+// position and orientation locks. The cinematics themselves are not included, and the owner's ID is ignored on
+// loading. Returns false if the archive tag does not match.
 bool TCinematics::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x107b2da0
 {
 	bool bTag = aArchive.Tag("TCinematics");
@@ -593,8 +593,8 @@ bool TCinematics::SerializeSaveGame(TArchive& aArchive) // FUNCTION: SHH 0x107b2
 
 
 
-
-
+// Saves or loads the same playback state as SerializeSaveGame(), but without a tag to check. The owner's ID is
+// ignored on loading here too. Returns false on an archive error.
 bool TCinematics::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x107b2f90
 {
 	aArchive << m_cinematicSpeed;

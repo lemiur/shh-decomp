@@ -27,20 +27,20 @@
 
 
 
-
+// Starts with no object to hang on; the attach action names it later.
 TWeaponComponentAttach::TWeaponComponentAttach() : m_pAttachTo(0) // FUNCTION: SHH 0x1045ac80
 {
 	SetType(WEAPON_COMPONENT_ATTACH);
 	m_idsAttachPntName = TIDStringLiteral("[not attached]");
 }
-
+// Nothing to release; the object that the weapon hangs on is not owned.
 TWeaponComponentAttach::~TWeaponComponentAttach() // FUNCTION: SHH 0x1045ad30
 {
 }
 
-
-
-
+// The attach action fixes the weapon to an attachment point of another object, stops it and turns its collision
+// off. The update-hold action moves it back to that point and returns its world matrix in actionData. Always
+// returns true.
 bool TWeaponComponentAttach::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045ad90
 {
 	if (actionToFulfill == WEAPON_ACTION_ATTACH)
@@ -70,8 +70,8 @@ bool TWeaponComponentAttach::BeginAction(const int actionToFulfill, void* action
 }
 
 
-
-
+// Ending the attach action lets go of the object, but doesn't turn the weapon's collision on again. Always
+// returns true.
 bool TWeaponComponentAttach::EndAction(const int actionToFinish) // FUNCTION: SHH 0x1045aed0
 {
 	if (actionToFinish == WEAPON_ACTION_ATTACH)
@@ -88,12 +88,12 @@ bool TWeaponComponentAttach::EndAction(const int actionToFinish) // FUNCTION: SH
 
 }
 
-
+// Does nothing; an attached weapon ignores bumps.
 void TWeaponComponentAttach::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1045af70
 {
 }
 
-
+// Returns true for equipping and for updating the held position, but not for attaching.
 bool TWeaponComponentAttach::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045af80 // Verify generated code against retail.
 {
 	if (actionToFulfill == WEAPON_ACTION_EQUIP)
@@ -105,7 +105,7 @@ bool TWeaponComponentAttach::HasActionAvailable(const int actionToFulfill, void*
 
 }
 
-
+// Remembers the weapon that it can attach. Always returns true.
 bool TWeaponComponentAttach::Init(IWeapon* owner) // FUNCTION: SHH 0x1045afb0 // Verify generated code against retail.
 {
 	TWeaponComponentBase::Init(owner);
@@ -114,27 +114,27 @@ bool TWeaponComponentAttach::Init(IWeapon* owner) // FUNCTION: SHH 0x1045afb0 //
 
 
 }
-
+// Does nothing; the weapon is attached later, by an action.
 void TWeaponComponentAttach::InitInLevel() // FUNCTION: SHH 0x1045afd0
 {
 }
-
+// Has no answer to any question and always returns false.
 bool TWeaponComponentAttach::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x1045afe0
 {
 	return false;
 }
-
+// Always returns true and keeps an existing attachment.
 bool TWeaponComponentAttach::ReInitialize() // FUNCTION: SHH 0x1045aff0
 {
 	return true;
 }
-
+// Always returns true, but doesn't save what the weapon is attached to.
 bool TWeaponComponentAttach::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x1045b000
 {
 	return true;
 
 }
-
+// Keeps the weapon on its attachment point while it is attached.
 void TWeaponComponentAttach::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1045b010
 {
 	if (GetInUse())
@@ -143,7 +143,7 @@ void TWeaponComponentAttach::Tick(const TGTickParams& params) // FUNCTION: SHH 0
 
 
 }
-
+// Moves the weapon to its attachment point and returns its matrix. A weapon without an owner is dropped.
 TMatrix4 TWeaponComponentAttach::UpdateHeldPosition() // FUNCTION: SHH 0x1045b050
 {
 	TMatrix4 tmAdjustedForAttachment(GetOwner()->Mtx_GetWorld());
@@ -180,17 +180,17 @@ TMatrix4 TWeaponComponentAttach::UpdateHeldPosition() // FUNCTION: SHH 0x1045b05
 
 
 
-
+// Does nothing; the attachment doesn't depend on the weapon's state.
 void TWeaponComponentAttach::WeaponStateEntering(const eWeaponStates) // FUNCTION: SHH 0x1045b330
 {
 }
 
-
+// Does nothing; the attachment outlasts a change of state.
 void TWeaponComponentAttach::WeaponStateExiting() // FUNCTION: SHH 0x1045b340
 {
 }
 
-
+// Does nothing; the component has no settings.
 void TWeaponComponentAttach::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045b350
 {
 }

@@ -6,7 +6,7 @@
 #include "../../SrcCore/GCore/GObjects/GO.h"
 #include "../../SrcCore/GCore/GObjects/ICameraControl.h"
 #include <math.h>
-
+// Returns the X or Z axis closest to the vector, with its sign. A Y result is always overwritten.
 TVector NavDbg_Primitive::NearestWorldAxis(TVector& inputvec) // FUNCTION: SHH 0x10e16740
 {
 	TVector out;
@@ -35,7 +35,7 @@ TVector NavDbg_Primitive::NearestWorldAxis(TVector& inputvec) // FUNCTION: SHH 0
 	}
 	return out;
 }
-
+// Returns an axis at a right angle to the nearest world axis: Y for X, and X for Z.
 TVector NavDbg_Primitive::NearestOtherAxis(TVector& inputvec) // FUNCTION: SHH 0x10e169e0
 {
 	TVector NearestAAAxis = NearestWorldAxis(inputvec);
@@ -51,7 +51,7 @@ TVector NavDbg_Primitive::NearestOtherAxis(TVector& inputvec) // FUNCTION: SHH 0
 }
 
 
-
+// Draws the line, with its name just above the middle.
 void NavDbg_Line::Render() // FUNCTION: SHH 0x10e16b40
 {
 
@@ -74,7 +74,7 @@ void NavDbg_Line::Render() // FUNCTION: SHH 0x10e16b40
 }
 
 
-
+// Draws the sphere as a wireframe, with its name at the top.
 void NavDbg_Sphere::Render() // FUNCTION: SHH 0x10e16cb0
 {
 
@@ -97,7 +97,7 @@ void NavDbg_Sphere::Render() // FUNCTION: SHH 0x10e16cb0
 }
 
 
-
+// Draws the three axes in one color, with the name at the end of the Y axis.
 void NavDbg_Axis::Render() // FUNCTION: SHH 0x10e16e00
 {
 
@@ -122,7 +122,7 @@ void NavDbg_Axis::Render() // FUNCTION: SHH 0x10e16e00
 }
 
 
-
+// Draws the point as a tiny solid sphere, with its name above it.
 void NavDbg_Point::Render() // FUNCTION: SHH 0x10e16ff0
 {
 
@@ -148,7 +148,7 @@ void NavDbg_Point::Render() // FUNCTION: SHH 0x10e16ff0
 }
 
 
-
+// Draws the cylinder as a wireframe, with its name just above the origin.
 void NavDbg_Cylinder::Render() // FUNCTION: SHH 0x10e17180
 {
 
@@ -169,7 +169,7 @@ void NavDbg_Cylinder::Render() // FUNCTION: SHH 0x10e17180
 }
 
 
-
+// Draws the box as a wireframe, turned to the nearest world axes if set to do so, with its name above it.
 void NavDbg_Box::Render() // FUNCTION: SHH 0x10e172e0
 {
 
@@ -205,7 +205,7 @@ void NavDbg_Box::Render() // FUNCTION: SHH 0x10e172e0
 }
 
 
-
+// Draws the enabled primitives, and notes whether there were any.
 void NavDbg_Group::RenderPrimitives() // FUNCTION: SHH 0x10e175b0
 {
 	for (int i = 0; i < m_primatives.Length(); i++)
@@ -217,13 +217,13 @@ void NavDbg_Group::RenderPrimitives() // FUNCTION: SHH 0x10e175b0
 		}
 	}
 }
-
+// Draws the group, with its name on the first line of the on-screen list.
 void NavDbg_Group::Render() // FUNCTION: SHH 0x10e17640
 {
 	int nNameLine = 0;
 	Render(nNameLine);
 }
-
+// Draws the group, then lists its name on this line: gray if the group is off or empty. Advances the line.
 void NavDbg_Group::Render(int& nNameLine) // FUNCTION: SHH 0x10e17660
 {
 	bRendered = false;
@@ -244,7 +244,7 @@ void NavDbg_Group::Render(int& nNameLine) // FUNCTION: SHH 0x10e17660
 	nNameLine++;
 
 }
-
+// Empties the group without deleting its primitives, and switches it off.
 void NavDbg_Group::Reset() // FUNCTION: SHH 0x10e17860
 {
 	m_primatives.Reset();
@@ -254,7 +254,7 @@ void NavDbg_Group::Reset() // FUNCTION: SHH 0x10e17860
 
 
 
-
+// Switches a group on or off. Ignores numbers that do not exist.
 void NavDebugManager::SetGroupEnable(int nGrp, bool bEnable) // FUNCTION: SHH 0x10e17880
 {
 	if (nGrp >= 0 && nGrp < m_groups.Length())
@@ -262,7 +262,7 @@ void NavDebugManager::SetGroupEnable(int nGrp, bool bEnable) // FUNCTION: SHH 0x
 		m_groups[nGrp]->Enable(bEnable);
 	}
 }
-
+// Draws one group and remembers it. For -1, draws the remembered group, or all groups if there is none.
 void NavDebugManager::Render(int GrpNum) // FUNCTION: SHH 0x10e178d0
 {
 

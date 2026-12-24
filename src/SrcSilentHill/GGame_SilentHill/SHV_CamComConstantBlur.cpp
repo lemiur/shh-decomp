@@ -23,7 +23,7 @@ TCamComConstantBlur::~TCamComConstantBlur() // FUNCTION: SHH 0x10d22170
 #include "XMLHeader.h"
 #include "SHV_CharClassNames.h"
 
-
+// Exposes the blur's strength, texture and fade-in time to the editor. No code draws the blur.
 void TCamComConstantBlur::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d221d0
 {
 	pScriptDef->Prop_AddFlt("BlurAmount", m_maxBlur, 0, -1.0e38f, 1.0e38f);
@@ -31,7 +31,7 @@ void TCamComConstantBlur::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 	pScriptDef->Prop_AddFlt("BlurFadeInTime", m_blurFadeInTime, 0, -1.0e38f, 1.0e38f);
 	Parent::Prop_Serialize(pScriptDef);
 }
-
+// Reads or writes the blur's strength, texture and fade-in time.
 void TCamComConstantBlur::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10d22270 // XML helper locals, stack layout or inline boundaries differ from retail.
 {
 	formatter.XML_Attr("BlurAmount", m_maxBlur);
@@ -39,7 +39,7 @@ void TCamComConstantBlur::XML_Serialize(TXMLPropertyFormatter& formatter) // FUN
 	formatter.XML_Attr("BlurFadeInTime", m_blurFadeInTime);
 }
 
-
+// Loads the blur texture ahead of time, although nothing draws with it.
 void TCamComConstantBlur::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d222c0
 {
 	TCameraControlComponentBase::Init(pOwner);
@@ -53,7 +53,7 @@ void TCamComConstantBlur::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d222
 
 
 
-
+// Restarts the fade-in clock. Nothing reads it, because the blur is never drawn.
 void TCamComConstantBlur::Trigger() // FUNCTION: SHH 0x10d22320
 {
 	m_elapsed = 0.0f;
@@ -61,7 +61,7 @@ void TCamComConstantBlur::Trigger() // FUNCTION: SHH 0x10d22320
 
 
 
-
+// Does nothing: there is no blur to switch off.
 void TCamComConstantBlur::UnTrigger() // FUNCTION: SHH 0x10d22340
 {
 }
@@ -69,7 +69,7 @@ void TCamComConstantBlur::UnTrigger() // FUNCTION: SHH 0x10d22340
 
 
 
-
+// Leaves the camera as it is. The blur has no effect on the picture.
 void TCamComConstantBlur::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d22350
 {
 }
@@ -81,7 +81,7 @@ void TCamComConstantBlur::ModifyCameraData(TCamData& modified, TControlInput& in
 
 
 
-
+// Adds the current blur amount to the camera's debug text. It is always 0.
 void TCamComConstantBlur::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d22360
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << BLUR >>"));

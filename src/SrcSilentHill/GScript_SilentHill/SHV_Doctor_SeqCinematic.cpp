@@ -9,8 +9,8 @@
 
 
 
-
-
+// Loop of the doctor cutting himself with a scalpel, which is put in his hand at the start. Collision with the
+// level is off meanwhile.
 short sq_idx_CINE_Doctor_SelfMutilate;
 SCRIPT_SEQUENCE(seq_CINE_Doctor_SelfMutilate, char_script_Doctor, "CINE_Doctor_SelfMutilate", sq_idx_CINE_Doctor_SelfMutilate) // FUNCTION: SHH 0x109077a0
 
@@ -37,8 +37,8 @@ SCRIPT_SEQUENCE_TICK(seq_CINE_Doctor_SelfMutilate, char_script_Doctor) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_CINE_Doctor_SelfMutilate)
 
-
-
+// Loop of the doctor grieving in the graveyard, using frames 0 to 120 of the clip. Collision with the level is
+// off.
 short sq_idx_CINE_Doctor_Grieving_01;
 SCRIPT_SEQUENCE(seq_CINE_Doctor_Grieving_01, char_script_Doctor, "CINE_Doctor_Grieving_01", sq_idx_CINE_Doctor_Grieving_01) // FUNCTION: SHH 0x109079e0
 
@@ -63,8 +63,8 @@ SCRIPT_SEQUENCE_TICK(seq_CINE_Doctor_Grieving_01, char_script_Doctor) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_CINE_Doctor_Grieving_01)
 
-
-
+// Loop of the doctor grieving in the graveyard, using the clip from frame 120 to its end. Collision with the
+// level is off.
 short sq_idx_CINE_Doctor_Grieving_02;
 SCRIPT_SEQUENCE(seq_CINE_Doctor_Grieving_02, char_script_Doctor, "CINE_Doctor_Grieving_02", sq_idx_CINE_Doctor_Grieving_02) // FUNCTION: SHH 0x10907c10
 
@@ -90,7 +90,7 @@ SCRIPT_SEQUENCE_TICK(seq_CINE_Doctor_Grieving_02, char_script_Doctor) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_CINE_Doctor_Grieving_02)
 
 
-
+// The grieving doctor sends someone away. Plays once, with the level collision off; nothing in it leads on.
 short sq_idx_CINE_Doctor_Grieving_Dismissal;
 SCRIPT_SEQUENCE(seq_CINE_Doctor_Grieving_Dismissal, char_script_Doctor, "CINE_Doctor_Grieving_Dismissal", sq_idx_CINE_Doctor_Grieving_Dismissal) // FUNCTION: SHH 0x10907e40
 

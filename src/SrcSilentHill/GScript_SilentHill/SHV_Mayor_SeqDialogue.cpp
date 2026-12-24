@@ -5,7 +5,7 @@
 
 
 
-
+// Returns one of the four drunken idle clips of the Mayor at random.
 short char_script_Mayor::Mayor_GetRandom_Idle() // FUNCTION: SHH 0x109246d0
 {
 	char_script_Mayor& c = *this;
@@ -19,7 +19,7 @@ short char_script_Mayor::Mayor_GetRandom_Idle() // FUNCTION: SHH 0x109246d0
 		case 3: return sq_idx_Mayor_Drunk_Idle4;
 	}
 }
-
+// First of the Mayor's drunken idles, with the wine bottle in hand. A random idle follows, maybe the same.
 short sq_idx_Mayor_Drunk_Idle1;
 SCRIPT_SEQUENCE(seq_Mayor_Drunk_Idle1, char_script_Mayor, "Mayor_Drunk_Idle1", sq_idx_Mayor_Drunk_Idle1) // FUNCTION: SHH 0x10924730
 
@@ -43,7 +43,7 @@ SCRIPT_SEQUENCE_TICK(seq_Mayor_Drunk_Idle1, char_script_Mayor) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Mayor_Drunk_Idle1)
 
 
-
+// Second of the Mayor's drunken idles, which also ends in a random one.
 short sq_idx_Mayor_Drunk_Idle2;
 SCRIPT_SEQUENCE(seq_Mayor_Drunk_Idle2, char_script_Mayor, "Mayor_Drunk_Idle2", sq_idx_Mayor_Drunk_Idle2) // FUNCTION: SHH 0x109249a0
 
@@ -66,7 +66,7 @@ SCRIPT_SEQUENCE_TICK(seq_Mayor_Drunk_Idle2, char_script_Mayor) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Mayor_Drunk_Idle2)
 
 
-
+// Third of the Mayor's drunken idles, which also ends in a random one.
 short sq_idx_Mayor_Drunk_Idle3;
 SCRIPT_SEQUENCE(seq_Mayor_Drunk_Idle3, char_script_Mayor, "Mayor_Drunk_Idle3", sq_idx_Mayor_Drunk_Idle3) // FUNCTION: SHH 0x10924c10
 
@@ -90,7 +90,7 @@ SCRIPT_SEQUENCE_TICK(seq_Mayor_Drunk_Idle3, char_script_Mayor) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Mayor_Drunk_Idle3)
 
 
-
+// Fourth of the Mayor's drunken idles, which also ends in a random one.
 short sq_idx_Mayor_Drunk_Idle4;
 SCRIPT_SEQUENCE(seq_Mayor_Drunk_Idle4, char_script_Mayor, "Mayor_Drunk_Idle4", sq_idx_Mayor_Drunk_Idle4) // FUNCTION: SHH 0x10924e80
 
@@ -114,7 +114,7 @@ SCRIPT_SEQUENCE_TICK(seq_Mayor_Drunk_Idle4, char_script_Mayor) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Mayor_Drunk_Idle4)
 
 
-
+// The Mayor turns around with the wine bottle in his hand, and goes on with a random drunken idle.
 short sq_idx_Mayor_Turn_180;
 SCRIPT_SEQUENCE(seq_Mayor_Turn_180, char_script_Mayor, "Mayor_Turn_180", sq_idx_Mayor_Turn_180) // FUNCTION: SHH 0x109250f0
 
@@ -137,8 +137,8 @@ SCRIPT_SEQUENCE_TICK(seq_Mayor_Turn_180, char_script_Mayor) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Mayor_Turn_180)
 
-
-
+// The Mayor stands less drunk during the dialogue, in a loop: the pose between his gestures. Holds the wine
+// bottle.
 short sq_idx_Mayor_Drunk_Dialogue_Idle;
 SCRIPT_SEQUENCE(seq_Mayor_Drunk_Dialogue_Idle, char_script_Mayor, "Mayor_Drunk_Dialogue_Idle", sq_idx_Mayor_Drunk_Dialogue_Idle) // FUNCTION: SHH 0x10925360
 
@@ -181,8 +181,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Mayor_Drunk_Dialogue_Idle)
 
 
 
-
-
+// Gestures of the Mayor during the dialogue, starting with a look to the right. Each clip plays once with the
+// wine bottle in his hand, and returns to the dialogue idle loop.
 short sq_idx_MYR_C_M_LookR;
 SCRIPT_SEQUENCE(seq_MYR_C_M_LookR, char_script_Mayor, "MYR_C_M_LookR", sq_idx_MYR_C_M_LookR) SCRIPT_SEQUENCE_INIT(seq_MYR_C_M_LookR) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM05")); m_animName = "MYR_Cas_Medm_LkR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_MYR_C_M_LookR) SCRIPT_SEQUENCE_EVENT(seq_MYR_C_M_LookR, char_script_Mayor, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_MYR_C_M_LookR, char_script_Mayor, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EquipID(c.Weapon_GetID("M05_WineBottle"), true, 0, false);) SCRIPT_SEQUENCE_EVENT(seq_MYR_C_M_LookR, char_script_Mayor, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Mayor_Drunk_Dialogue_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_MYR_C_M_LookR, char_script_Mayor) SCRIPT_SEQUENCE_INSTANCE(seq_MYR_C_M_LookR) short sq_idx_MYR_C_S_HeadBobble; // FUNCTION: SHH 0x10925590 // FUNCTION: SHH 0x109255e0 // FUNCTION: SHH 0x10925670 // FUNCTION: SHH 0x109256f0 // FUNCTION: SHH 0x10925710 // FUNCTION: SHH 0x10925750 // FUNCTION: SHH 0x10925780
 SCRIPT_SEQUENCE(seq_MYR_C_S_HeadBobble, char_script_Mayor, "MYR_C_S_HeadBobble", sq_idx_MYR_C_S_HeadBobble) SCRIPT_SEQUENCE_INIT(seq_MYR_C_S_HeadBobble) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM05")); m_animName = "MYR_Cas_Subt_HdBble"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_MYR_C_S_HeadBobble) SCRIPT_SEQUENCE_EVENT(seq_MYR_C_S_HeadBobble, char_script_Mayor, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_MYR_C_S_HeadBobble, char_script_Mayor, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Inventory_EquipID(c.Weapon_GetID("M05_WineBottle"), true, 0, false);) SCRIPT_SEQUENCE_EVENT(seq_MYR_C_S_HeadBobble, char_script_Mayor, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Mayor_Drunk_Dialogue_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_MYR_C_S_HeadBobble, char_script_Mayor) SCRIPT_SEQUENCE_INSTANCE(seq_MYR_C_S_HeadBobble) short sq_idx_MYR_B_L_LeftHandSwingUp; // FUNCTION: SHH 0x109257b0 // FUNCTION: SHH 0x10925800 // FUNCTION: SHH 0x10925890 // FUNCTION: SHH 0x10925910 // FUNCTION: SHH 0x10925930 // FUNCTION: SHH 0x10925970 // FUNCTION: SHH 0x109259a0

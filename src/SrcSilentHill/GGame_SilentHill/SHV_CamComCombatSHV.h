@@ -212,7 +212,7 @@ public:
 
 
 
-
+    // Returns 0x1a, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x1a; } // override, shv_camcomcombatshv.h:216 // FUNCTION: SHH 0x10d17d10
     virtual void Trigger(); // override, shv_camcomcombatshv.cpp:898
     virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage); // override, shv_camcomcombatshv.cpp:652

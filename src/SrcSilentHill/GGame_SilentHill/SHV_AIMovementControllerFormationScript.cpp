@@ -27,8 +27,8 @@
 
 
 
-
-
+// Asks the character's setup script for the position, size and flags of one slot after another, until the
+// script stops asking to go on. Without a setup script or a formation name, no slots are defined.
 void TAIMovementControllerFormationScript::DefineFormation() // FUNCTION: SHH 0x10e0c3d0
 {
 

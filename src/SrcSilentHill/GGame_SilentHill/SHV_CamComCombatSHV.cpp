@@ -41,8 +41,8 @@
 
 
 
-
-
+// Reads or writes a named waypoint: where the camera sits and the point it looks at, both relative to the
+// player.
 void TCamComCombatSHV::TSHVCamComCombatWaypoint::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0d0f0
 {
 	f.XML_Attr("Name", m_name);
@@ -50,13 +50,13 @@ void TCamComCombatSHV::TSHVCamComCombatWaypoint::XML_Serialize(TXMLPropertyForma
 	f.XML_Element("TargetOffset", m_targetOffset, 0, "id");
 }
 
-
+// Starts with an invalid name and both offsets at the player's origin.
 TCamComCombatSHV::TSHVCamComCombatWaypoint::TSHVCamComCombatWaypoint() : m_name(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_offset(0.0f, 0.0f, 0.0f), m_targetOffset(0.0f, 0.0f, 0.0f) // FUNCTION: SHH 0x10d0d160
 {
 }
 
 
-
+// Moves the look-at point along its line of sight so that it lies exactly 150 units from the camera offset.
 void TCamComCombatSHV::TSHVCamComCombatWaypoint::SetTargetOffsetDistance() // FUNCTION: SHH 0x10d0d200
 {
 
@@ -70,7 +70,7 @@ void TCamComCombatSHV::TSHVCamComCombatPathPoint::XML_Serialize(TXMLPropertyForm
 	f.XML_Attr("WaypointName", m_waypointName);
 	f.XML_Attr("LoacationInRange", m_locationInRange);
 }
-
+// Finds the waypoint this path point names and remembers its index. Returns false if there is none.
 bool TCamComCombatSHV::TSHVCamComCombatPathPoint::CheckPathPoint(TArray<TSHVCamComCombatWaypoint>& dWaypoints) // FUNCTION: SHH 0x10d0d2c0
 {
 	for (int i = dWaypoints.Length() - 1; i >= 0; --i)
@@ -84,13 +84,13 @@ bool TCamComCombatSHV::TSHVCamComCombatPathPoint::CheckPathPoint(TArray<TSHVCamC
 	return false;
 }
 
-
+// Starts without a waypoint and with an invalid place (-1) on the path.
 TCamComCombatSHV::TSHVCamComCombatPathPoint::TSHVCamComCombatPathPoint() : m_waypointName(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_locationInRange(-1.0f), m_waypointIndex(-1) // FUNCTION: SHH 0x10d0d330
 {
 }
 
 
-
+// Sort order for path points: by their place on the path, lowest first.
 int TCamComCombatSHV::TSHVCamComCombatPathPoint::ComparePathPoints(const TSHVCamComCombatPathPoint* p1, const TSHVCamComCombatPathPoint* p2) // FUNCTION: SHH 0x10d0d370
 {
 	if (p1->m_locationInRange < p2->m_locationInRange)
@@ -112,7 +112,7 @@ void TCamComCombatSHV::TSHVCamComCombatPath::XML_Serialize(TXMLPropertyFormatter
 	if (f.XML_IsReading())
 		m_dPath.Sort(TSHVCamComCombatPathPoint::ComparePathPoints);
 }
-
+// Checks the points' range and waypoints and marks the path valid. Only warns if it ends far from the player.
 bool TCamComCombatSHV::TSHVCamComCombatPath::CheckPath(TArray<TSHVCamComCombatWaypoint>& dWaypoints) // FUNCTION: SHH 0x10d0d460
 {
 	for (int i = m_dPath.Length() - 1; i >= 0; --i)
@@ -145,12 +145,12 @@ bool TCamComCombatSHV::TSHVCamComCombatPath::CheckPath(TArray<TSHVCamComCombatWa
 
 
 
-
+// Starts as an unnamed, empty path that has not been checked yet.
 TCamComCombatSHV::TSHVCamComCombatPath::TSHVCamComCombatPath() : m_name(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_rangeMin(0.0f), m_rangeMax(0.0f), m_bPathValid(false) // FUNCTION: SHH 0x10d0d940
 {
 }
 
-
+// Returns the look-at offset at fraction t of the path, blended between the two neighbouring points.
 TVector TCamComCombatSHV::TSHVCamComCombatPath::GetTargetPositionByTValue(float t, TArray<TSHVCamComCombatWaypoint>& dWaypoints) // FUNCTION: SHH 0x10d0d9c0
 {
 	if (t * GetPathLength() < m_dPath[0].m_locationInRange)
@@ -168,8 +168,8 @@ TVector TCamComCombatSHV::TSHVCamComCombatPath::GetTargetPositionByTValue(float 
 
 
 
-
-
+// Returns the camera offset at fraction t of the path, blended between the two neighbouring points. Before the
+// first point and past the last one, that point's own offset is returned.
 TVector TCamComCombatSHV::TSHVCamComCombatPath::GetPositionByTValue(float t, TArray<TSHVCamComCombatWaypoint>& dWaypoints) // FUNCTION: SHH 0x10d0dc90
 {
 	if (t * GetPathLength() < m_dPath[0].m_locationInRange)
@@ -188,27 +188,27 @@ TVector TCamComCombatSHV::TSHVCamComCombatPath::GetPositionByTValue(float t, TAr
 
 
 
-
+// Returns how many points the path has.
 int TCamComCombatSHV::TSHVCamComCombatPath::GetNumberOfPathPoints() // FUNCTION: SHH 0x10d0df60
 {
 	return m_dPath.Length();
 }
-
+// Returns the camera offset of the waypoint that a path point uses.
 TVector TCamComCombatSHV::TSHVCamComCombatPath::GetPositionByPathPointIndex(int index, TArray<TSHVCamComCombatWaypoint>& dWaypoint) // FUNCTION: SHH 0x10d0df80
 {
 	return dWaypoint[m_dPath[index].m_waypointIndex].m_offset;
 }
-
+// Returns the look-at offset of the waypoint that a path point uses.
 TVector TCamComCombatSHV::TSHVCamComCombatPath::GetTargetPositionByPathPointIndex(int index, TArray<TSHVCamComCombatWaypoint>& dWaypoint) // FUNCTION: SHH 0x10d0dff0
 {
 	return dWaypoint[m_dPath[index].m_waypointIndex].m_targetOffset;
 }
-
+// Returns where a path point lies on the path, in the path's own range units.
 float TCamComCombatSHV::TSHVCamComCombatPath::GetLocationInRangeByPathPointIndex(int index) // FUNCTION: SHH 0x10d0e060
 {
 	return m_dPath.At(index).m_locationInRange;
 }
-
+// Returns the index of the point that starts the segment at fraction t, or -1 at or past the last point.
 int TCamComCombatSHV::TSHVCamComCombatPath::GetStartPointIndexByTValue(float t) // FUNCTION: SHH 0x10d0e090
 {
 
@@ -227,19 +227,19 @@ int TCamComCombatSHV::TSHVCamComCombatPath::GetStartPointIndexByTValue(float t) 
 
 	return -1;
 }
-
+// Reads or writes a path's name and the distance to the target at which the path takes over.
 void TCamComCombatSHV::TSHVCamComPathSetEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0e150
 {
 	f.XML_Attr("StartDistance", m_startDistanceToTarget);
 	f.XML_Attr("PathName", m_pathName);
 }
 
-
+// Starts at distance 0 with an invalid path name and no path found.
 TCamComCombatSHV::TSHVCamComPathSetEntry::TSHVCamComPathSetEntry() : m_startDistanceToTarget(0.0f), m_pathName(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_pathIndex(-1) // FUNCTION: SHH 0x10d0e190
 {
 }
 
-
+// Finds the path this entry names and remembers its index. Returns false if there is none.
 bool TCamComCombatSHV::TSHVCamComPathSetEntry::CheckPath(TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e1d0
 {
 	for (int i = 0, nPaths = dPaths.Length(); i < nPaths; ++i)
@@ -253,7 +253,7 @@ bool TCamComCombatSHV::TSHVCamComPathSetEntry::CheckPath(TArray<TSHVCamComCombat
 	return false;
 }
 
-
+// Sort order for the entries of a path set: by start distance, nearest first.
 int TCamComCombatSHV::TSHVCamComPathSetEntry::ComparePaths(const TSHVCamComPathSetEntry* p1, const TSHVCamComPathSetEntry* p2) // FUNCTION: SHH 0x10d0e240
 {
 	if (p1->m_startDistanceToTarget < p2->m_startDistanceToTarget)
@@ -275,7 +275,7 @@ void TCamComCombatSHV::TSHVCamComCombatPathSet::XML_Serialize(TXMLPropertyFormat
 		m_dPaths.Sort(TSHVCamComPathSetEntry::ComparePaths);
 	}
 }
-
+// Returns the camera offset at fraction t, blended between the set's near and far path by target distance.
 TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetPositionByTValue(float t, TArray<TSHVCamComCombatWaypoint>& dWaypoint, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e300
 {
 
@@ -283,7 +283,7 @@ TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetPositionByTValue(float t, 
 	ASSERT(m_bPathSetValid);
 	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetPositionByTValue(t, dWaypoint), dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetPositionByTValue(t, dWaypoint), m_t);
 }
-
+// Returns the look-at offset at fraction t, blended between the set's near and far path by target distance.
 TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetTargetPositionByTValue(float t, TArray<TSHVCamComCombatWaypoint>& dWaypoint, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e490
 {
 
@@ -291,7 +291,7 @@ TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetTargetPositionByTValue(flo
 	ASSERT(m_bPathSetValid);
 	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetTargetPositionByTValue(t, dWaypoint), dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetTargetPositionByTValue(t, dWaypoint), m_t);
 }
-
+// Returns the camera offset of a path point, blended between the set's near and far path.
 TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetPositionByPathPointIndex(int index, TArray<TSHVCamComCombatWaypoint>& dWaypoint, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e620
 {
 
@@ -299,7 +299,7 @@ TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetPositionByPathPointIndex(i
 	ASSERT(m_bPathSetValid);
 	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetPositionByPathPointIndex(index, dWaypoint), dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetPositionByPathPointIndex(index, dWaypoint), m_t);
 }
-
+// Returns the look-at offset of a path point, blended between the set's near and far path.
 TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetTargetPositionByPathPointIndex(int index, TArray<TSHVCamComCombatWaypoint>& dWaypoint, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e7a0
 {
 
@@ -307,7 +307,7 @@ TVector TCamComCombatSHV::TSHVCamComCombatPathSet::GetTargetPositionByPathPointI
 	ASSERT(m_bPathSetValid);
 	return TGO::Interpolate(dPaths[m_dPaths[m_nearPathIndex].m_pathIndex].GetTargetPositionByPathPointIndex(index, dWaypoint), dPaths[m_dPaths[m_farPathIndex].m_pathIndex].GetTargetPositionByPathPointIndex(index, dWaypoint), m_t);
 }
-
+// Returns the index of the entry whose start distance lies just below the given one, or 0 if none does.
 int TCamComCombatSHV::TSHVCamComCombatPathSet::GetNearPathIndexByDistance(float distance, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0e920 // Verify interval comparison order and the path-set assertion.
 {
 
@@ -355,12 +355,12 @@ int TCamComCombatSHV::TSHVCamComCombatPathSet::GetFarPathIndexByDistance(float d
 
 
 
-
+// Starts as an unnamed, empty set that has not been checked yet.
 TCamComCombatSHV::TSHVCamComCombatPathSet::TSHVCamComCombatPathSet() : m_name(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_nearPathIndex(0), m_farPathIndex(0), m_t(0.0f), m_bPathSetValid(false) // FUNCTION: SHH 0x10d0eb50
 {
 }
 
-
+// Resolves the paths of the set and marks it valid if all exist. They must have the same number of points.
 bool TCamComCombatSHV::TSHVCamComCombatPathSet::CheckPathSet(TArray<TSHVCamComCombatWaypoint>& dWaypoints, TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0ebe0
 {
 	bool bValid = true;
@@ -381,7 +381,7 @@ bool TCamComCombatSHV::TSHVCamComCombatPathSet::CheckPathSet(TArray<TSHVCamComCo
 	return bValid;
 }
 
-
+// Returns the path length, blended between the set's near and far path.
 float TCamComCombatSHV::TSHVCamComCombatPathSet::GetPathLength(TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0edf0
 {
 
@@ -436,7 +436,7 @@ void TCamComCombatSHV::TSHVCamComCombatPathSet::UpdateSetTAndIndices(TArray<TSHV
 }
 
 
-
+// Returns the number of path points. The first path stands for the set, since all its paths must have the same.
 int TCamComCombatSHV::TSHVCamComCombatPathSet::GetNumberOfPathPoints(TArray<TSHVCamComCombatPath>& dPaths) // FUNCTION: SHH 0x10d0f3b0
 {
 
@@ -444,13 +444,13 @@ int TCamComCombatSHV::TSHVCamComCombatPathSet::GetNumberOfPathPoints(TArray<TSHV
 	ASSERT(m_bPathSetValid);
 	return dPaths[m_dPaths[0].m_pathIndex].GetNumberOfPathPoints();
 }
-
+// Matches any player and target sequence until the settings name categories. No path set or trace radius yet.
 TCamComCombatSHV::TCombatTargetSequenceCategory::TCombatTargetSequenceCategory() : m_pathSetName(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_pathSetIndex(-1), m_collisionTraceRadius(-1.0f) // FUNCTION: SHH 0x10d0f430
 {
 	m_playerCategory.Set(_SQCAT_SHV_MAX);
 	m_targetCategory.Set(_SQCAT_SHV_MAX);
 }
-
+// Reads or writes the player and target sequence categories (comma lists), the trace radius and the path set.
 void TCamComCombatSHV::TCombatTargetSequenceCategory::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0f500
 {
 	f.XML_Attr("PlayerCategories", PlayerCategories);
@@ -501,7 +501,7 @@ void TCamComCombatSHV::TCombatTargetSequenceCategory::XML_Serialize(TXMLProperty
 
 
 
-
+// Finds the path set this entry names and remembers its index. Returns false if there is none.
 bool TCamComCombatSHV::TCombatTargetSequenceCategory::CheckCombatTargetSeqCat(const TArray<TSHVCamComCombatPathSet>& dPaths) // FUNCTION: SHH 0x10d0f8a0
 {
 	for (int i = dPaths.Length() - 1; i >= 0; --i)
@@ -514,7 +514,7 @@ bool TCamComCombatSHV::TCombatTargetSequenceCategory::CheckCombatTargetSeqCat(co
 	}
 	return false;
 }
-
+// Rates how well the entry fits both characters' sequences. An unset category fits anything but rates lower.
 TCamComCombatSHV::SEQUENCE_CATEGORY_PRIORITY TCamComCombatSHV::TCombatTargetSequenceCategory::CheckCategories(const TBitField<96>& playerCategory, const TBitField<96>& targetCategory) // FUNCTION: SHH 0x10d0f910 // Verify bitfield intersection and wildcard priority.
 {
 	if (m_playerCategory.IsSet(playerCategory))
@@ -542,12 +542,12 @@ TCamComCombatSHV::SEQUENCE_CATEGORY_PRIORITY TCamComCombatSHV::TCombatTargetSequ
 	}
 	return NO_MATCH;
 }
-
+// Starts without a name or default path set, and with a collision trace radius of 6.
 TCamComCombatSHV::TCombatTarget::TCombatTarget() : m_name(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_defaultPathSetName(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_defaultCollisionTraceRadius(6.0f), m_currentCategoryIndex(-1) // FUNCTION: SHH 0x10d0fa50
 {
 }
 
-
+// Reads or writes the target's name, its default path set and trace radius, and its per-category path sets.
 void TCamComCombatSHV::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d0fae0
 {
 	f.XML_Attr("Name", m_name);
@@ -555,7 +555,7 @@ void TCamComCombatSHV::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) //
 	f.XML_Attr("DefaultPathName", m_defaultPathSetName);
 	f.XML_Attr("DefaultCollisionTraceRadius", m_defaultCollisionTraceRadius);
 }
-
+// Returns true if the default path set and the path sets of all sequence categories exist.
 bool TCamComCombatSHV::TCombatTarget::CheckCombatTarget(const TArray<TSHVCamComCombatPathSet>& dPaths) // FUNCTION: SHH 0x10d0fb60 // Verify reverse traversal of default and category path sets.
 {
 	int pathIndex = -1;
@@ -584,7 +584,7 @@ bool TCamComCombatSHV::TCombatTarget::CheckCombatTarget(const TArray<TSHVCamComC
 
 	return true;
 }
-
+// Gives the path set that best fits both sequence categories, or the default. False if there is neither.
 bool TCamComCombatSHV::TCombatTarget::GetCurrentPath(const TBitField<96>& playerCategory, const TBitField<96>& targetCategory, TIDString& pathName) // FUNCTION: SHH 0x10d0fc30
 {
 	if (m_currentCategoryIndex >= 0 && m_dCategoryOffsets[m_currentCategoryIndex].CheckCategories(playerCategory, targetCategory) == MATCHED_BOTH)
@@ -617,12 +617,12 @@ bool TCamComCombatSHV::TCombatTarget::GetCurrentPath(const TBitField<96>& player
 
 
 
-
+// Always returns a zero offset.
 TVector TCamComCombatSHV::TCombatTarget::GetCurrentTargetOffset() // FUNCTION: SHH 0x10d0fe30
 {
 	return TVector::ZERO;
 }
-
+// Returns the trace radius of the current sequence category if it sets one, otherwise the target's default.
 float TCamComCombatSHV::TCombatTarget::GetCollisionTraceRadius() // FUNCTION: SHH 0x10d0fe70
 {
 	if (m_currentCategoryIndex >= 0 && m_dCategoryOffsets[m_currentCategoryIndex].m_collisionTraceRadius >= 0.0)
@@ -635,19 +635,19 @@ float TCamComCombatSHV::TCombatTarget::GetCollisionTraceRadius() // FUNCTION: SH
 
 
 
-
-
+// Starts with no target, default path, followed bone or smoothing. The camera is set to follow the direction
+// from the player to the target.
 TCamComCombatSHV::TCamComCombatSHV() // FUNCTION: SHH 0x10d0fee0
 	: m_pathInterpolationTime(0.0f), m_oldPathLocation(0.0f, 0.0f, 0.0f), m_pathInterpolationTimer(0.0f), m_currentTargetIndex(-1), m_offsetSmoothingTime(0.0f), m_targetOffsetSmoothingTime(0.0f), m_defualtPath(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_collisionCoolDownTime(0.0f), m_collisionCoolDownTimer(0.0f), m_playerZSmoothing(0.0f), m_playerZSmoothingVelocity(0.0f, 0.0f, 0.0f), m_bCalculatePlayerZ(true), m_bInterpolateOverTime(false), m_bDoFollowBone(true), m_boneFollowSmoothing(0.0f), m_boneName(TIDStringLiteral("INVALIDIDSNAMEADDSOMEEXTRACHARS")), m_boneIndex(-1)
 {
 }
-
+// Nothing to release beyond the members.
 TCamComCombatSHV::~TCamComCombatSHV() // FUNCTION: SHH 0x10d101a0
 {
 }
 
-
-
+// Message 7 chooses the camera's reference direction: from the player to the stalked target (true), or the way
+// the player faces (false).
 void TCamComCombatSHV::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10d10250
 {
 	if (pScriptMessage)
@@ -662,7 +662,7 @@ void TCamComCombatSHV::ReceiveMessage(int MessageId, TScriptMessage* pScriptMess
 			break;
 	}
 }
-
+// Reads or writes waypoints, paths, targets and smoothing times. After reading, it links and checks them.
 void TCamComCombatSHV::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d10290
 {
 	f.XML_ElementList("Waypoint", m_dWaypoints, INT_MAX);
@@ -891,13 +891,13 @@ void TCamComCombatSHV::ModifyCameraData(TCamData& modified, TControlInput& input
 
 
 
-
+// Restarts the camera: chooses the path again, clears the smoothing and moves straight to the new position.
 void TCamComCombatSHV::Trigger() // FUNCTION: SHH 0x10d11730
 {
 	ResetVariables();
 }
 
-
+// Lists the current path, offsets and target. Draws path points (green) and current offsets (red).
 void TCamComCombatSHV::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d11750
 {
 	TCameraControlComponentBase::GetDebugStrings(dStrings);
@@ -968,8 +968,8 @@ void TCamComCombatSHV::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTI
 }
 
 
-
-
+// Chooses the path set for the character the player is stalking, and blends its paths by the distance to it.
+// Without such a target, the default path is used.
 void TCamComCombatSHV::UpdateTargetAndPathInfo() // FUNCTION: SHH 0x10d12ff0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -991,8 +991,8 @@ void TCamComCombatSHV::UpdateTargetAndPathInfo() // FUNCTION: SHH 0x10d12ff0
 
 
 
-
-
+// Returns the current camera offset relative to the player. For a while after a change of path, it blends from
+// the old offset to the new path.
 TVector TCamComCombatSHV::GetCurrentPosition() // FUNCTION: SHH 0x10d130a0
 {
 	if (m_pathInterpolationTimer > 0.0f)
@@ -1003,7 +1003,7 @@ TVector TCamComCombatSHV::GetCurrentPosition() // FUNCTION: SHH 0x10d130a0
 	}
 	return m_dPathSets[m_currentPathIndex].GetPositionByTValue(m_t, m_dWaypoints, m_dPaths);
 }
-
+// Returns the current look-at offset relative to the player, blended from the old one after a change of path.
 TVector TCamComCombatSHV::GetCurrentTargetPosition() // FUNCTION: SHH 0x10d13270
 {
 	if (m_currentTargetIndex >= 0)
@@ -1029,7 +1029,7 @@ void TCamComCombatSHV::UpdatePathLocation(float pathDelta) // FUNCTION: SHH 0x10
 	m_t += pathDelta / m_dPathSets[m_currentPathIndex].GetPathLength(m_dPaths);
 	m_t = MathRange(m_t, 0.0f, 1.0f);
 }
-
+// Chooses the path again and clears the smoothing. The start search mixes world and player-relative positions.
 void TCamComCombatSHV::ResetVariables() // FUNCTION: SHH 0x10d13830
 {
 	m_currentPathIndex = -1;
@@ -1059,7 +1059,7 @@ void TCamComCombatSHV::ResetVariables() // FUNCTION: SHH 0x10d13830
 	m_followBoneDeltaSmoothed = TVector::ZERO;
 	m_pathInterpolationTimer = 0.0f;
 }
-
+// Switches to the named path set and starts the blend from the old one. False, with no path set, if unknown.
 bool TCamComCombatSHV::SetUsePath(const TIDString& pathName) // FUNCTION: SHH 0x10d13ad0
 {
 	for (int i = m_dPathSets.Length() - 1; i >= 0; --i)
@@ -1092,7 +1092,7 @@ bool TCamComCombatSHV::SetUsePath(const TIDString& pathName) // FUNCTION: SHH 0x
 	m_currentPathIndex = -1;
 	return false;
 }
-
+// Finds the settings for the target by its script name and uses their path set, or the default path set.
 void TCamComCombatSHV::SetTarget(ICharacter* pPlayer, ICharacter* pTarget) // FUNCTION: SHH 0x10d13d60
 {
 	TBitField<96> playerCategory = pPlayer->pState->CurCategoryWithOverrides();
@@ -1147,7 +1147,7 @@ TVector TCamComCombatSHV::GetPathBasePosition() // FUNCTION: SHH 0x10d14250
 	}
 	return TVector::ZERO;
 }
-
+// Returns the look-at offset of the path's first point, blended after a change of path, or zero without a path.
 TVector TCamComCombatSHV::GetPathBaseTargetPosition() // FUNCTION: SHH 0x10d14480
 {
 	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
@@ -1197,8 +1197,8 @@ void TCamComCombatSHV::FindClosestPointOnPathAndSetT(const TVector& position) //
 
 
 
-
-
+// Returns the radius of the collision traces between camera and look-at point: the current target's value, or 6
+// if there is no target.
 float TCamComCombatSHV::GetCollisionTraceRadius() // FUNCTION: SHH 0x10d14d00
 {
 
@@ -1209,7 +1209,7 @@ float TCamComCombatSHV::GetCollisionTraceRadius() // FUNCTION: SHH 0x10d14d00
 
 	return 6.0f;
 }
-
+// Returns the camera offset of the point that starts the current segment. At the end, it is the last point.
 TVector TCamComCombatSHV::GetCurrentStartPathPointPosition() // FUNCTION: SHH 0x10d14d50
 {
 	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
@@ -1223,7 +1223,7 @@ TVector TCamComCombatSHV::GetCurrentStartPathPointPosition() // FUNCTION: SHH 0x
 	}
 	return TVector::ZERO;
 }
-
+// Returns the camera offset of the point that ends the current segment. At the end, it is the last point.
 TVector TCamComCombatSHV::GetCurrentEndPathPointPosition() // FUNCTION: SHH 0x10d14ed0
 {
 	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
@@ -1237,7 +1237,7 @@ TVector TCamComCombatSHV::GetCurrentEndPathPointPosition() // FUNCTION: SHH 0x10
 	}
 	return TVector::ZERO;
 }
-
+// Moves the camera on to the next path point, or to the end of the path if there is none.
 void TCamComCombatSHV::GoToNextPathPosition() // FUNCTION: SHH 0x10d15050
 {
 	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
@@ -1261,8 +1261,8 @@ void TCamComCombatSHV::GoToNextPathPosition() // FUNCTION: SHH 0x10d15050
 }
 
 
-
-
+// Moves the camera back to the path point before the current segment, or to the start of the path. From the end
+// of the path it goes to the second to last point.
 void TCamComCombatSHV::GoToPreviousPathPosition() // FUNCTION: SHH 0x10d152c0
 {
 	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
@@ -1289,7 +1289,7 @@ void TCamComCombatSHV::GoToPreviousPathPosition() // FUNCTION: SHH 0x10d152c0
 		}
 	}
 }
-
+// Returns a path point's camera offset. During a change of path it blends from the old look-at offset.
 TVector TCamComCombatSHV::GetPathPointPositionByIndex(int index) // FUNCTION: SHH 0x10d154d0
 {
 	if (m_currentPathIndex >= 0 && m_dPathSets[m_currentPathIndex].GetNumberOfPathPoints(m_dPaths) > 0)
@@ -1312,13 +1312,13 @@ int TCamComCombatSHV::GetCurrentStartPointIndex() // FUNCTION: SHH 0x10d15700
 	}
 	return -1;
 }
-
+// Moves the camera along the path by t, a fraction of the path's length, but not past either end.
 void TCamComCombatSHV::AddToT(float t) // FUNCTION: SHH 0x10d15790
 {
 	m_t += t;
 	m_t = MathRange(m_t, 0.0f, 1.0f);
 }
-
+// Returns the number of points of the current path set, or 0 without one.
 int TCamComCombatSHV::GetNumberOfPathPoints() // FUNCTION: SHH 0x10d15840
 {
 	if (m_currentPathIndex >= 0)

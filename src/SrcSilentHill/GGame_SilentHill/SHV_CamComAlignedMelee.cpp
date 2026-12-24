@@ -32,15 +32,15 @@
 
 
 
-
-
+// Starts without a locked target or a script offset, for distances from 10 to 50 units. The far distance is
+// replaced by the target's inner attack zone radius as soon as there is a target.
 TCamComAlignedMelee::TCamComAlignedMelee() : m_horzOffsetDeg(0.0f), m_vertOffsetDeg(0.0f), m_horzRotSpeedDegPerSec(45.0f), m_vertRotSpeedDegPerSec(45.0f), m_farDist(50.0f), m_nearDist(10.0f), m_curDist(0.0f), m_scriptedOffset(0.0f, 0.0f, 0.0f), m_scriptedOffsetInterpSecs(0.0f), m_scriptedOffsetCurTime(0.0f), m_lockedTargetID(0) // FUNCTION: SHH 0x10cf8780
 {
 }
 
 
 
-
+// Has nothing to release beyond the base component.
 TCamComAlignedMelee::~TCamComAlignedMelee() // FUNCTION: SHH 0x10cf8880
 {
 }
@@ -48,7 +48,7 @@ TCamComAlignedMelee::~TCamComAlignedMelee() // FUNCTION: SHH 0x10cf8880
 
 
 
-
+// Exposes no settings: the base component has none either.
 void TCamComAlignedMelee::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10cf88a0
 {
 	Parent::Prop_Serialize(pScriptDef);
@@ -56,8 +56,8 @@ void TCamComAlignedMelee::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SH
 
 
 
-
-
+// Reads the camera and focus offsets for near and far enemies, the exit offset and the near distance. The stick
+// range and the rotation speeds are read as well, but nothing uses them.
 void TCamComAlignedMelee::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10cf88c0
 {
 	formatter.XML_Element("OffsetNear", m_relativeOffsetNear, 0, "id");
@@ -80,9 +80,9 @@ void TCamComAlignedMelee::XML_Serialize(TXMLPropertyFormatter& formatter) // FUN
 
 
 
-
-
-
+// Blends the camera and focus offsets between their near and far values by the player's distance to the target,
+// and adds the offset set by a script. Without a target, uses the last one; if that is gone, the offsets stay
+// as they are.
 void TCamComAlignedMelee::InterpRelOffsets() // FUNCTION: SHH 0x10cf89c0
 {
 
@@ -126,7 +126,7 @@ void TCamComAlignedMelee::InterpRelOffsets() // FUNCTION: SHH 0x10cf89c0
 	m_thisRelativeOffset += m_thisScriptedOffset;
 }
 
-
+// Places the camera relative to the player, facing the locked target or else the present one, if it is alive.
 void TCamComAlignedMelee::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10cf8e00 // MATCH-PENDING: R17, one code-free statement (line 139) at X360 _d lines 139-142 (no code there; owner ruling 2026-12-11)
 {
 	if (m_pOwner && !m_pOwner->m_bTriggered)
@@ -182,7 +182,7 @@ void TCamComAlignedMelee::ModifyCameraData(TCamData& modified, TControlInput& in
 }
 
 
-
+// Unlocks the target and starts from a script offset of zero.
 void TCamComAlignedMelee::Trigger() // FUNCTION: SHH 0x10cf91b0
 {
 
@@ -225,7 +225,7 @@ void TCamComAlignedMelee::LockTo(int objectID) // FUNCTION: SHH 0x10cf93d0
 {
 	m_lockedTargetID = objectID;
 }
-
+// Lets the camera follow the player's present target again.
 void TCamComAlignedMelee::UnlockTarget() // FUNCTION: SHH 0x10cf93f0
 {
 	m_lockedTargetID = 0;
@@ -233,8 +233,8 @@ void TCamComAlignedMelee::UnlockTarget() // FUNCTION: SHH 0x10cf93f0
 
 
 
-
-
+// Adds the distances, the near, far and blended offsets, the script offset and the target lock to the debug
+// text.
 void TCamComAlignedMelee::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10cf9410
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << ALIGNED MELEE >>"));

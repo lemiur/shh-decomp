@@ -9,7 +9,7 @@
 
 
 
-
+// Idle loop. Like nearly all the sequences in this file, it plays an "EBL" voice line when it starts.
 short sq_idx_AxeHead_Idle;
 SCRIPT_SEQUENCE(seq_AxeHead_Idle, char_script_AxeHead, "AxeHead_Idle", sq_idx_AxeHead_Idle) // FUNCTION: SHH 0x1099bec0
 
@@ -30,7 +30,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Idle, char_script_AxeHead) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Idle)
 
 
-
+// Second idle clip. Plays once, fully committed, and then lets the state pick the next sequence.
 short sq_idx_AxeHead_Idle_B;
 SCRIPT_SEQUENCE(seq_AxeHead_Idle_B, char_script_AxeHead, "AxeHead_Idle_B", sq_idx_AxeHead_Idle_B) // FUNCTION: SHH 0x1099c080
 
@@ -55,7 +55,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Idle_B, char_script_AxeHead) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Idle_B)
 
 
-
+// Third idle clip. Plays once like the second one.
 short sq_idx_AxeHead_Idle_C;
 SCRIPT_SEQUENCE(seq_AxeHead_Idle_C, char_script_AxeHead, "AxeHead_Idle_C", sq_idx_AxeHead_Idle_C) // FUNCTION: SHH 0x1099c290
 
@@ -80,8 +80,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Idle_C, char_script_AxeHead) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Idle_C)
 
 
-
-
+// First of the four forward walks. Whenever the clip ends, one of the four is picked at random to go on with,
+// as long as the stick speed is in the walking range.
 short sq_idx_AxeHead_WalkF_1;
 SCRIPT_SEQUENCE(seq_AxeHead_WalkF_1, char_script_AxeHead, "AxeHead_WalkF_1", sq_idx_AxeHead_WalkF_1) // FUNCTION: SHH 0x1099c4a0
 
@@ -108,7 +108,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_WalkF_1, char_script_AxeHead) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_WalkF_1)
 
 
-
+// Second forward walk. Goes on with a random one of the four when the clip ends.
 short sq_idx_AxeHead_WalkF_2;
 SCRIPT_SEQUENCE(seq_AxeHead_WalkF_2, char_script_AxeHead, "AxeHead_WalkF_2", sq_idx_AxeHead_WalkF_2) // FUNCTION: SHH 0x1099c700
 
@@ -135,7 +135,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_WalkF_2, char_script_AxeHead) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_WalkF_2)
 
 
-
+// Third forward walk. Goes on with a random one of the four when the clip ends.
 short sq_idx_AxeHead_WalkF_3;
 SCRIPT_SEQUENCE(seq_AxeHead_WalkF_3, char_script_AxeHead, "AxeHead_WalkF_3", sq_idx_AxeHead_WalkF_3) // FUNCTION: SHH 0x1099c960
 
@@ -162,7 +162,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_WalkF_3, char_script_AxeHead) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_WalkF_3)
 
 
-
+// Fourth forward walk. Goes on with a random one of the four when the clip ends.
 short sq_idx_AxeHead_WalkF_4;
 SCRIPT_SEQUENCE(seq_AxeHead_WalkF_4, char_script_AxeHead, "AxeHead_WalkF_4", sq_idx_AxeHead_WalkF_4) // FUNCTION: SHH 0x1099cbc0
 
@@ -189,7 +189,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_WalkF_4, char_script_AxeHead) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_WalkF_4)
 
 
-
+// Forward run loop, which the navigation state uses when the stick is pushed beyond the walking range.
 short sq_idx_AxeHead_RunF;
 SCRIPT_SEQUENCE(seq_AxeHead_RunF, char_script_AxeHead, "AxeHead_RunF", sq_idx_AxeHead_RunF) // FUNCTION: SHH 0x1099ce20
 
@@ -211,8 +211,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_RunF, char_script_AxeHead) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_RunF)
 
 
-
-
+// Walk in any direction. Blends between forward and backward walk clips, with the quarter-turn clips for right
+// and left and the idle clip in the center.
 short sq_idx_AxeHead_Omni_Walk;
 SCRIPT_SEQUENCE(seq_AxeHead_Omni_Walk, char_script_AxeHead, "AxeHead_Omni_Walk", sq_idx_AxeHead_Omni_Walk) // FUNCTION: SHH 0x1099cff0
 
@@ -235,8 +235,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Omni_Walk, char_script_AxeHead) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Omni_Walk)
 
-
-
+// Run in any direction. All four directions share the forward run clip, with the idle clip in the center. Plays
+// an "EBH" voice line when it starts.
 short sq_idx_AxeHead_Omni_Run;
 SCRIPT_SEQUENCE(seq_AxeHead_Omni_Run, char_script_AxeHead, "AxeHead_Omni_Run", sq_idx_AxeHead_Omni_Run) // FUNCTION: SHH 0x1099d1d0
 
@@ -261,7 +261,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Omni_Run)
 
 
 
-
+// Quarter turn to the left on the spot, played once.
 short sq_idx_AxeHead_TurnL;
 SCRIPT_SEQUENCE(seq_AxeHead_TurnL, char_script_AxeHead, "AxeHead_TurnL", sq_idx_AxeHead_TurnL) // FUNCTION: SHH 0x1099d3f0
 
@@ -282,7 +282,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_TurnL, char_script_AxeHead) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_TurnL)
 
 
-
+// Quarter turn to the right on the spot, played once.
 short sq_idx_AxeHead_TurnR;
 SCRIPT_SEQUENCE(seq_AxeHead_TurnR, char_script_AxeHead, "AxeHead_TurnR", sq_idx_AxeHead_TurnR) // FUNCTION: SHH 0x1099d5b0
 
@@ -302,8 +302,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_TurnR, char_script_AxeHead) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_TurnR)
 
-
-
+// Looping turn to the left while stalking. Uses the quarter-turn clip with the clip's own movement switched
+// off.
 short sq_idx_AxeHead_TurnL_Stalk;
 SCRIPT_SEQUENCE(seq_AxeHead_TurnL_Stalk, char_script_AxeHead, "AxeHead_TurnL_Stalk", sq_idx_AxeHead_TurnL_Stalk) // FUNCTION: SHH 0x1099d770
 
@@ -328,8 +328,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_TurnL_Stalk, char_script_AxeHead) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_TurnL_Stalk)
 
-
-
+// Looping turn to the right while stalking. Uses the quarter-turn clip with the clip's own movement switched
+// off.
 short sq_idx_AxeHead_TurnR_Stalk;
 SCRIPT_SEQUENCE(seq_AxeHead_TurnR_Stalk, char_script_AxeHead, "AxeHead_TurnR_Stalk", sq_idx_AxeHead_TurnR_Stalk) // FUNCTION: SHH 0x1099d9a0
 
@@ -354,8 +354,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_TurnR_Stalk, char_script_AxeHead) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_TurnR_Stalk)
 
-
-
+// Stalking in any direction. Blends between a forward walk, a backward walk, side steps to the right and left,
+// and the idle clip in the center.
 short sq_idx_AxeHead_Omni_Stalk;
 SCRIPT_SEQUENCE(seq_AxeHead_Omni_Stalk, char_script_AxeHead, "AxeHead_Omni_Stalk", sq_idx_AxeHead_Omni_Stalk) // FUNCTION: SHH 0x1099dbd0
 

@@ -56,8 +56,8 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-
-
+// Returns the index of the lowest set bit from startAtIndex upwards, or -1 if v is 0. Hangs if all the set bits
+// are below startAtIndex.
 static int L_GetLowestBitIndex(unsigned int v, int startAtIndex) // FUNCTION: SHH 0x10241180 static L_GetLowestBitIndex
 {
 	if (!v)
@@ -80,8 +80,8 @@ static int L_GetLowestBitIndex(unsigned int v, int startAtIndex) // FUNCTION: SH
 
 
 
-
-
+// Returns true if the object is in the list. pObjectDList is the member of pObject that holds its links for
+// this kind of list, such as the tick list or a sector list.
 static bool L_ListIn(IObject* pObject, TDListFields* pObjectDList, TObjectLinkedList& fullList) // FUNCTION: SHH 0x10241b50 static L_ListIn
 {
 	int offsetAddress = (char*)pObjectDList - (char*)pObject;
@@ -97,7 +97,7 @@ static bool L_ListIn(IObject* pObject, TDListFields* pObjectDList, TObjectLinked
 	return false;
 }
 
-
+// Links the object into the list, at the head or the tail. The object must not be in the list yet.
 static void L_ListAdd(IObject* pObject, TDListFields* pObjectDList, TObjectLinkedList& fullList, bool addToTail) // FUNCTION: SHH 0x10241990 static L_ListAdd
 {
 	int offsetAddress = (char*)pObjectDList - (char*)pObject;
@@ -197,7 +197,7 @@ static void L_ListRemove(IObject* pObject, TDListFields* pObjectDList, TObjectLi
 
 
 static const double worldUnitsPerPixel = 0.2f;
-
+// Works out the path of a tool image. The image is never loaded, so valid always stays false.
 TDebugRender::TDebugRender(const TString& name) // FUNCTION: SHH 0x1023e230
 {
 	this->name = name;
@@ -221,14 +221,14 @@ TDebugRender::TDebugRender(const TString& name) // FUNCTION: SHH 0x1023e230
 
 
 
-
+// Nothing to release beyond the members.
 TDebugRender::~TDebugRender() // FUNCTION: SHH 0x1023e3f0
 {
 }
 
 
 
-
+// Does nothing. Entity sprites are drawn by TManager_Object::RenderSingleEntity().
 void TDebugRender::Render(IEntity* pEntity) // FUNCTION: SHH 0x1023e410
 {
 }
@@ -243,8 +243,8 @@ void TDebugRender::Render(IEntity* pEntity) // FUNCTION: SHH 0x1023e410
 
 
 
-
-
+// Starts without objects or sectors and with physics off. Creates a named timer for each of the 26 timer groups
+// that objects can belong to.
 TManager_Object::TManager_Object(TGameStatus* pStatus) // FUNCTION: SHH 0x1023e420
 	: TManager_Base(pStatus)
 {
@@ -416,8 +416,8 @@ TManager_Object::TManager_Object(TGameStatus* pStatus) // FUNCTION: SHH 0x1023e4
 }
 
 
-
-
+// Cleans up the singletons and deletes the other objects. Objects that belong to another object are left to
+// their owner.
 TManager_Object::~TManager_Object() // FUNCTION: SHH 0x1023ee80
 {
 	ASSERT(m_dInitting.Length()== 0);
@@ -477,7 +477,7 @@ TManager_Object::~TManager_Object() // FUNCTION: SHH 0x1023ee80
 
 
 
-
+// Sorts classes by the total memory of their instances, largest first.
 int __cdecl L_SortGroup(TClassType* const* p1, TClassType* const* p2) // FUNCTION: SHH 0x1023f3f0
 {
 	int size1 = (*p1)->sizeTotal;
@@ -677,8 +677,8 @@ void TManager_Object::LogMemory() // FUNCTION: SHH 0x1023f430
 
 
 
-
-
+// Warns that an object could not be initialized, with its class, category, ID and owner, and the reason if the
+// object gave one.
 void TManager_Object::ReportInitFail(IObject* pObject) // FUNCTION: SHH 0x102407c0
 {
 
@@ -698,7 +698,7 @@ void TManager_Object::ReportInitFail(IObject* pObject) // FUNCTION: SHH 0x102407
 	Warning(WARNING_LevelDesign, TString("[*** INITFAIL ***] (%s, %s, %d)%s", pObject->GetScriptName(), pCategory[pObject->spawnCategory], pObject->id, *owner));
 }
 
-
+// Allocates the lists for the map's sectors, plus a list for sector -1. The old lists must be gone.
 void TManager_Object::SetSectorCount(int count) // FUNCTION: SHH 0x102409a0
 {
 	m_nSector = count;
@@ -717,7 +717,7 @@ void TManager_Object::SetSectorCount(int count) // FUNCTION: SHH 0x102409a0
 	m_dSleepInfoPerSector = new TSleepInfoPerSector[count];
 	MemSet(m_dSleepInfoPerSector, 0, count * sizeof(TSleepInfoPerSector));
 }
-
+// Notes that the object is being initialized. Objects it spawns meanwhile record its class as their source.
 void TManager_Object::Push_Initializing(IObject* pObject) // FUNCTION: SHH 0x10240bf0
 {
 	ASSERT(m_dInitStack.Length() < 8);
@@ -751,7 +751,7 @@ void TManager_Object::Reset() // FUNCTION: SHH 0x10240cc0
 	m_nSector = 0;
 
 }
-
+// Adds the object to the game, or puts it off until the tick loop is done. Ignores objects already added.
 void TManager_Object::QueueAddObject(IObject* pObject, bool ShouldInitialize) // FUNCTION: SHH 0x10240dd0
 {
 	AddToDirtySectorList(pObject);
@@ -801,8 +801,8 @@ void TManager_Object::QueueAddObject(IObject* pObject, bool ShouldInitialize) //
 	pObject->m_registeredWithObjectManager = true;
 }
 
-
-
+// Sorts the changed objects into the tick lists and sectors, and tells the object and both sectors about a
+// move. Disabled and sleeping objects leave the tick lists.
 void TManager_Object::SortPrioritizedObjects() // FUNCTION: SHH 0x102411d0
 {
 
@@ -932,7 +932,7 @@ void TManager_Object::SortPrioritizedObjects() // FUNCTION: SHH 0x102411d0
 	IStandard->base.pIF->PopCrashDataContext(saveContext);
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Adds a persistent object again, with a new ID, and initializes it again. Returns false if that fails.
 bool TManager_Object::ReAdd_Persistent(IObject* pObject) // FUNCTION: SHH 0x10241dd0
 {
 
@@ -949,8 +949,8 @@ bool TManager_Object::ReAdd_Persistent(IObject* pObject) // FUNCTION: SHH 0x1024
 	return true;
 }
 
-
-
+// Adds an object that outlives the map, initialized first if ShouldInitialize is set. If that fails, returns
+// false and, with deleteOnFail, deletes the object.
 bool TManager_Object::Add_Persistent(IObject* pObject, bool deleteOnFail, bool ShouldInitialize) // FUNCTION: SHH 0x10241e60
 {
 	if (pObject->id == -1)
@@ -987,7 +987,7 @@ bool TManager_Object::Add_Persistent(IObject* pObject, bool deleteOnFail, bool S
 
 
 
-
+// Adds an object that was placed in the map, which must already have an ID. Always returns true.
 bool TManager_Object::Add_Static(IObject* pObject) // FUNCTION: SHH 0x10242020
 {
 	ASSERT(pObject->id != -1);
@@ -999,7 +999,7 @@ bool TManager_Object::Add_Static(IObject* pObject) // FUNCTION: SHH 0x10242020
 	dUncheckedInstanceLinks.Add(pObject);
 	return true;
 }
-
+// Initializes and adds an object spawned during play. Outside the level heap, adds it as persistent instead.
 bool TManager_Object::Add_Dynamic(IObject* pObject, bool deleteOnFail, bool allowInitInLevel) // FUNCTION: SHH 0x10242090
 {
 	if (!Mem_IsInLevelHeap())
@@ -1067,8 +1067,8 @@ bool TManager_Object::Add_Dynamic(IObject* pObject, bool deleteOnFail, bool allo
 
 
 
-
-
+// Initializes an object and adds it as a child of pOwner, in the same spawn category. If that fails, returns
+// false and leaves the object to the caller.
 bool TManager_Object::Add_Owned(IObject* pMe, IObject* pOwner) // FUNCTION: SHH 0x10242390
 {
 	bool bDynamic = false;
@@ -1166,8 +1166,8 @@ bool TManager_Object::Add_Owned(IObject* pMe, IObject* pOwner) // FUNCTION: SHH 
 
 
 
-
-
+// Marks an object to be sorted into its sector again, along with the objects that are bound to it. Does nothing
+// if it is marked already or not registered.
 void TManager_Object::AddToDirtySectorList(IObject* pObject) // FUNCTION: SHH 0x102427e0
 {
 	if (!m_dDirtySector.Contains(pObject))
@@ -1210,7 +1210,7 @@ void TManager_Object::Sleep_SectorSleep(TSectorList& sectorList) // FUNCTION: SH
 
 
 
-
+// Wakes the sleeping objects in a sector's list and marks them to be sorted again.
 void TManager_Object::Sleep_SectorWake(TSectorList& list) // FUNCTION: SHH 0x102428c0
 {
 	for (IObject* pObject = list.asleep.pTail; pObject; pObject = pObject->m_lInSector.pPrev)
@@ -1415,8 +1415,8 @@ bool TManager_Object::DestroyObjectTimer(IObject* pObject, int handle) // FUNCTI
 }
 
 
-
-
+// Writes an object pointer as an ID, 0 for none, or reads an ID and looks up the object. After reading, the
+// pointer is 0 if the object doesn't exist or is disabled.
 void TManager_Object::SerializeObjectReference(TArchive& archive, IObject*& pObject) // FUNCTION: SHH 0x10243140 // Awaiting comparison of the archive and ID lookup calls.
 {
 	if (archive.IsReading())
@@ -1454,7 +1454,7 @@ void TManager_Object::SerializeObjectReferenceArray(TArchive& archive, TArray<IO
 		archive << dId;
 	}
 }
-
+// Removes only the first timer found for the object, despite the name. Returns false if there is none.
 bool TManager_Object::DestroyObjectTimers(IObject* pObject) // FUNCTION: SHH 0x102433c0
 {
 	TCallbackTimer* pPrev = 0;
@@ -1550,9 +1550,9 @@ bool TManager_Object::FinalizeDelete(IObject* pObject) // FUNCTION: SHH 0x102434
 
 
 
-
-
-
+// Hides an object and queues it for deletion at the end of the tick. Only dynamic objects and those with
+// m_canDeleteIfStatic are really deleted; the others are just disabled. Returns false if the object was queued
+// before or is not registered. Must not be used on the player.
 bool TManager_Object::Delete(IObject* pObject) { // FUNCTION: SHH 0x102436f0
 	ASSERT(pObject != TGO::GetPlayer());
 	pObject->SetWaitingForDeletion();
@@ -1614,8 +1614,8 @@ bool TManager_Object::Delete(IObject* pObject) { // FUNCTION: SHH 0x102436f0
 
 
 
-
-
+// Prepares an object to be added again: cleans it up if it is a singleton, and clears its ID and list links.
+// Does the same for the objects it owns.
 void TManager_Object::ResetSingleton(IObject* pObject) // FUNCTION: SHH 0x10243940
 {
 	if (pObject->managerFlags & MANAGERFLAG_SINGLETON)
@@ -1640,7 +1640,7 @@ void TManager_Object::DestroyAllOwned(IObject* pObject) // FUNCTION: SHH 0x10243
 	ClearAndDelete(dDelete);
 	pObject->m_ownership.child = 0;
 }
-
+// Empties the object lists for a map change. Deletes all objects but the singletons and dDoNotDelete.
 bool TManager_Object::Delete_All(const TArray<IObject *>& dDoNotDelete) // FUNCTION: SHH 0x10243ab0
 {
 	int i;
@@ -1723,8 +1723,8 @@ bool TManager_Object::Delete_All(const TArray<IObject *>& dDoNotDelete) // FUNCT
 
 
 
-
-
+// After the level heap was reset, adds the marked objects again that are no longer registered. The inner loop
+// also uses i, so after the first such object the search goes on from index 31, even in a shorter list.
 void TManager_Object::OnHeapReset() // FUNCTION: SHH 0x10243f20
 {
 	int i;
@@ -1751,7 +1751,7 @@ void TManager_Object::OnHeapReset() // FUNCTION: SHH 0x10243f20
 
 
 
-
+// Adds the objects whose addition was put off during the tick.
 void TManager_Object::AddQueuedInstances() // FUNCTION: SHH 0x10244060 // Awaiting comparison of the array access and queue call.
 {
 	for (int i = 0; i < m_dAddable.Length(); ++i)
@@ -1760,7 +1760,7 @@ void TManager_Object::AddQueuedInstances() // FUNCTION: SHH 0x10244060 // Awaiti
 	}
 	m_dAddable.Clear();
 }
-
+// Puts pFirst at the front of its tick list, unless pSecond was added at the back. False if one has no list.
 bool TManager_Object::SetTickOrder(IObject* pFirst, IObject* pSecond) // FUNCTION: SHH 0x102440d0
 {
 	if (pFirst->m_lPrioritized_Tick.inList && pSecond->m_lPrioritized_Tick.inList)
@@ -1774,7 +1774,7 @@ bool TManager_Object::SetTickOrder(IObject* pFirst, IObject* pSecond) // FUNCTIO
 	}
 	return false;
 }
-
+// Carries out the queued deletions and takes the deleted objects off their owners' lists.
 void TManager_Object::ClearDeletableInstances() // FUNCTION: SHH 0x10244180
 {
 	m_okayToDelete = true;
@@ -1832,9 +1832,9 @@ void TManager_Object::ClearDeletableInstances() // FUNCTION: SHH 0x10244180
 
 
 
-
-
-
+// Ticks the objects with manager flag 0x400, such as the special effects manager and movie triggers, by the
+// time that the game clock is behind real time. This keeps them at full speed in slow motion and while the game
+// is paused. Ghosted objects are skipped.
 void TManager_Object::AdditionalGameObjectTick(float elapsed) // FUNCTION: SHH 0x102446b0
 {
 	if (elapsed == 0.0)
@@ -1865,15 +1865,15 @@ void TManager_Object::AdditionalGameObjectTick(float elapsed) // FUNCTION: SHH 0
 
 
 
-
-
+// Returns the objects registered with a manager flag. If managerFlag has several bits set, only the lowest one
+// counts.
 TArray<IObject *>& TManager_Object::QueryGroup(unsigned int managerFlag) // FUNCTION: SHH 0x102448a0
 {
 	ASSERT(managerFlag);
 	return dGroupByManagerFlag[L_GetLowestBitIndex(managerFlag, 0)].dObject;
 }
 
-
+// After a map has loaded, binds objects to the sectors they are tied to and children to their parents.
 void TManager_Object::FixupInstancePointers() // FUNCTION: SHH 0x10244900
 {
 	dUncheckedInstanceLinks.Reset();
@@ -1931,9 +1931,9 @@ void TManager_Object::FixupInstancePointers() // FUNCTION: SHH 0x10244900
 }
 
 
-
-
-
+// Draws the debug text of the watched objects at their place on the screen. watchRange limits the distance,
+// with 0 for no limit. Hidden objects are skipped unless watchIfGosted is set. The objects choose their text by
+// mode.
 void TManager_Object::RenderWatches(unsigned int mode) // FUNCTION: SHH 0x10244f30
 {
 	TArray<IObject*>& dObjects = QueryGroup(0x80);
@@ -1978,7 +1978,7 @@ void TManager_Object::RenderWatches(unsigned int mode) // FUNCTION: SHH 0x10244f
 
 
 
-
+// Draws a sprite for every entity of an editor type, such as triggers, to make them visible in the game.
 void TManager_Object::RenderEntities() // FUNCTION: SHH 0x102453d0
 {
 	for (int i = 0; i < dObject.dObject.Length(); i++)
@@ -1994,8 +1994,8 @@ void TManager_Object::RenderEntities() // FUNCTION: SHH 0x102453d0
 
 
 
-
-
+// Draws the entity's editor sprite, 20 units in size and turned towards the camera. Does nothing if the entity
+// has no sprite or its texture can't be loaded.
 void TManager_Object::RenderSingleEntity(IEntity* pEntity) // FUNCTION: SHH 0x10245460
 {
 	TResource<TRndTexture> texture;
@@ -2084,15 +2084,15 @@ void TManager_Object::RenderSingleEntity(IEntity* pEntity) // FUNCTION: SHH 0x10
 
 
 }
-
+// Meant as the time to the next tick, but returns the full tick time, as m_timeIntoTick is always 0.
 float TManager_Object::QueryTimeToTickSynch() const // FUNCTION: SHH 0x10245f10
 {
 	float timeToSync = static_cast<double>(TTickTime::m_tickTime) - static_cast<double>(m_timeIntoTick);
 	return timeToSync;
 }
 
-
-
+// Runs a frame of commands, objects and physics. Commands wait while the console is open or Alt is held without
+// Ctrl. Draws editor sprites if the "entities" option is off. The first frame ticks objects twice.
 void TManager_Object::TickApply(float elapsed) { // FUNCTION: SHH 0x10245f40
 	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_SYSTEM);
 	TTimerManager::SetTimer("TickManager");
@@ -2194,8 +2194,8 @@ void TManager_Object::TickApply(float elapsed) { // FUNCTION: SHH 0x10245f40
 
 
 
-
-
+// Runs one frame. While a cutscene is being fast-forwarded, runs tick after tick of up to 0.08 seconds until
+// that ends, and aborts the game if it takes more than 250 seconds of game time.
 void TManager_Object::Frame_Tick(float elapsed) // FUNCTION: SHH 0x10246230
 {
 	if (elapsed > 0)
@@ -2236,9 +2236,9 @@ void TManager_Object::Frame_Tick(float elapsed) // FUNCTION: SHH 0x10246230
 
 
 
-
-
-
+// Runs the due object timers, ticks the objects list by list, carries out the queued deletions and additions,
+// and steps the physics. In player-only mode, only ticks the player and the camera. fixedTick and lastFixedTick
+// are ignored.
 void TManager_Object::CallAllTick(TObjectLinkedList* dListPrioritized, float elapsed, bool fixedTick, bool lastFixedTick, float interpolateElapsed) // FUNCTION: SHH 0x102463a0
 {
 	fixedTick = false;
@@ -2411,7 +2411,7 @@ void TManager_Object::ProcessObjectTimers(float elapsed) // FUNCTION: SHH 0x1024
 	for (int i = 0; i < m_dFunctionTemp.Length(); i++)
 		TGO::Object_Destroy(m_dFunctionTemp[i], 0, TGDamage(), false);
 }
-
+// Initializes the physics of the objects registered with MANAGERFLAG_UNK40.
 void TManager_Object::Physics_Init() // FUNCTION: SHH 0x10246bc0
 {
 	TArray<IObject *>& dObjects = QueryGroup(MANAGERFLAG_UNK40);
@@ -2422,7 +2422,7 @@ void TManager_Object::Physics_Init() // FUNCTION: SHH 0x10246bc0
 
 
 
-
+// Deletes the physics of the objects registered with MANAGERFLAG_UNK40.
 void TManager_Object::Physics_Term() // FUNCTION: SHH 0x10246c20
 {
 	TArray<IObject *>& dObjects = QueryGroup(MANAGERFLAG_UNK40);
@@ -2431,8 +2431,8 @@ void TManager_Object::Physics_Term() // FUNCTION: SHH 0x10246c20
 }
 
 
-
-
+// Finds an object by ID, also while it is still being initialized or waiting to be added. Returns 0 for the IDs
+// 0 and -1, during shutdown, and for disabled objects unless bIncludeDisabled is set.
 IObject* TManager_Object::ObjectById(int id, bool bIncludeDisabled) // FUNCTION: SHH 0x10246c80
 {
 	if (id == 0 || id == -1)
@@ -2475,8 +2475,8 @@ bool TManager_Object::IsObjectPersistent(IObject* pObject) // FUNCTION: SHH 0x10
 }
 
 
-
-
+// With valid set, initializes the physics of the objects again even if physics is already on. Otherwise turns
+// physics off.
 void TManager_Object::Physics_GlobalReEnable(bool valid) // FUNCTION: SHH 0x10246e80
 {
 	if (valid)
@@ -2484,8 +2484,8 @@ void TManager_Object::Physics_GlobalReEnable(bool valid) // FUNCTION: SHH 0x1024
 	Physics_GlobalEnable(valid);
 }
 
-
-
+// Turns physics on or off, and initializes or deletes the physics of the objects to match. Does nothing if
+// physics is already in that state.
 void TManager_Object::Physics_GlobalEnable(bool valid) // FUNCTION: SHH 0x10246eb0
 {
 	if (valid == m_validPhysics)
@@ -2509,7 +2509,7 @@ void TManager_Object::Physics_GlobalEnable(bool valid) // FUNCTION: SHH 0x10246e
 
 #include "HavokCollisionSystem.h"
 #include "../GHavokPhysics/HavokRigidBodyApi.h"
-
+// Initializes the object's physics if physics is on, the object takes part in it and it isn't disabled.
 void TManager_Object::Physics_InitObject(IObject* pObject) // FUNCTION: SHH 0x10246f00
 {
 	if (!m_validPhysics)
@@ -2528,7 +2528,7 @@ void TManager_Object::Physics_InitObject(IObject* pObject) // FUNCTION: SHH 0x10
 
 
 
-
+// Deletes the object's physics.
 void TManager_Object::Physics_TermObject(IObject* pObject) // FUNCTION: SHH 0x10246f70
 {
 	delete pObject->GetPhysics();
@@ -2548,9 +2548,9 @@ void TManager_Object::Physics_TermObject(IObject* pObject) // FUNCTION: SHH 0x10
 
 
 
-
-
-
+// Brings the per-flag object groups in line with the object's managerFlags, and creates or removes its physics
+// when the physics flag changes. bForceUpdate treats all its flags as new. While objects are ticking, a change
+// that includes the tick flag is only queued.
 void TManager_Object::UpdateInstanceManagerFlags(IObject* instance, bool bForceUpdate) // FUNCTION: SHH 0x10246fe0
 {
 	unsigned int newFlags = instance->managerFlags;
@@ -2612,8 +2612,8 @@ void TManager_Object::UpdateInstanceManagerFlags(IObject* instance, bool bForceU
 
 
 
-
-
+// Meant to return the debug texture with this name. No texture file is ever loaded, so every name gives the
+// default "Weapon" entry.
 TDebugRender* TManager_Object::GetCachedTexture(const TString& name) // FUNCTION: SHH 0x10247250
 {
 	for (TDebugRender* pDebug = m_pDebugRender; pDebug; pDebug = pDebug->pNext)

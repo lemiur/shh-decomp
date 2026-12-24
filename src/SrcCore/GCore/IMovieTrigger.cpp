@@ -44,17 +44,17 @@ INSTANCE_IMPLEMENT(IMovieTrigger, ITrigger) // FUNCTION: SHH 0x10373910 // FUNCT
 
 
 
-
-
+// Starts with texture 0 as the one to replace. In the editor, the list of mesh names holds "None" until a mesh
+// is chosen.
 TMovieMesh::TMovieMesh() // FUNCTION: SHH 0x10373990
 {
 	m_textureIndex = 0;
 	if (TGO::RunningEditor())
 		m_dMeshNameList.Add("None");
 }
-
+// Shorthand for the engine interface.
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
+// Refreshes the list of mesh names that the editor offers for the chosen mesh. Draws nothing.
 void TMovieMesh::SlayEd_QueryDrawInfo() // FUNCTION: SHH 0x10373a60
 {
 	m_dMeshNameList.Clear();
@@ -83,8 +83,8 @@ void TMovieMesh::SlayEd_QueryDrawInfo() // FUNCTION: SHH 0x10373a60
 }
 
 
-
-
+// Exposes the mesh that shows the movie, from an object or from the scene file, which of its parts to use, and
+// the index of the texture to replace.
 void TMovieMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10373c70
 {
 	TProperty* pProperty = NULL;
@@ -126,7 +126,7 @@ void TMovieMesh::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10373
 
 
 TArray<TString> s_MovieNames; // GLOBAL: SHH 0x11a95aac
-
+// Finds the meshes that will show the movie. Returns false if there are none or both sources are set.
 bool TMovieMesh::Setup() // FUNCTION: SHH 0x10373d80
 {
 	TResource<TRndModel> pRndModel;
@@ -188,7 +188,7 @@ bool TMovieMesh::Setup() // FUNCTION: SHH 0x10373d80
 		return false;
 	return true;
 }
-
+// Starts as a looping movie on meshes, played behind the UI, without fades, that cannot be skipped.
 IMovieTrigger::IMovieTrigger() // FUNCTION: SHH 0x10374340
 	: m_pMovieInterface(0)
 	, m_pTriggerWhenFinished(0)
@@ -219,11 +219,11 @@ IMovieTrigger::IMovieTrigger() // FUNCTION: SHH 0x10374340
 	m_fadingInTicks = -1;
 	m_bIsFadingOnEnd = false;
 }
-
+// Does nothing. The movie is loaded in Init or when it is played.
 void IMovieTrigger::PreCache() // FUNCTION: SHH 0x10374680
 {
 }
-
+// Loads the movie at level start if it is kept in memory. Warns if it is also a full-screen movie.
 bool IMovieTrigger::Init() // FUNCTION: SHH 0x10374690
 {
 	if (!Parent::Init())
@@ -237,7 +237,7 @@ bool IMovieTrigger::Init() // FUNCTION: SHH 0x10374690
 	}
 	return true;
 }
-
+// Stops and unloads the movie and frees its texture when the trigger is removed.
 void IMovieTrigger::Object_Remove() // FUNCTION: SHH 0x103747b0
 {
 	IObject::Object_Remove();
@@ -247,7 +247,7 @@ void IMovieTrigger::Object_Remove() // FUNCTION: SHH 0x103747b0
 		UnloadMovie();
 	m_pMovieTexture.Free(true);
 }
-
+// Plays the movie. With "Fade On Start" set, the screen first fades to the start color.
 void IMovieTrigger::Trigger() // FUNCTION: SHH 0x10374810
 {
 	Parent::Trigger();
@@ -262,7 +262,7 @@ void IMovieTrigger::Trigger() // FUNCTION: SHH 0x10374810
 	else
 		PlayMovie();
 }
-
+// Stops the movie and fires the finish trigger. With "Fade On End" set, the screen fades first.
 void IMovieTrigger::UnTrigger() // FUNCTION: SHH 0x103748e0
 {
 	Parent::UnTrigger();
@@ -284,8 +284,8 @@ void IMovieTrigger::UnTrigger() // FUNCTION: SHH 0x103748e0
 }
 
 
-
-
+// Plays, stops, pauses or resumes the movie when another object sends such a message. The fades are left out.
+// Stopping also fires the finish trigger.
 void IMovieTrigger::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10374a00
 {
 	if (pMessage->m_tag == TIDStringLiteral("PlayMovie"))
@@ -324,7 +324,7 @@ void IMovieTrigger::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0
 
 
 
-
+// Lists the messages that ReceiveMessage understands.
 void IMovieTrigger::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SHH 0x10374d90
 {
 	dMessageList.Add("PlayMovie");
@@ -332,7 +332,7 @@ void IMovieTrigger::QueryMessages(TArray<TString>& dMessageList) // FUNCTION: SH
 	dMessageList.Add("PauseMovie");
 	dMessageList.Add("ResumeMovie");
 }
-
+// Runs the fades, the subtitles, the looping and the skipping, shows the frame and ends the movie.
 void IMovieTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10374e80
 {
 	Parent::Tick(params);
@@ -454,8 +454,8 @@ void IMovieTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10374e80
 
 
 
-
-
+// Finds the meshes for all entries of the linked mesh list. At the first entry that is not usable it warns the
+// level designer and returns false.
 bool IMovieTrigger::SetupMeshList() // FUNCTION: SHH 0x10375760
 {
 	for (int i = 0, len = m_dMovieMeshList.Length(); i < len; ++i)
@@ -478,7 +478,7 @@ bool IMovieTrigger::SetupMeshList() // FUNCTION: SHH 0x10375760
 }
 
 
-
+// Opens the movie unless it is already loaded. Its sound is enabled only if the sound system is running.
 void IMovieTrigger::LoadMovie() // FUNCTION: SHH 0x103759a0
 {
 	if (!IsMovieLoaded())
@@ -495,7 +495,7 @@ void IMovieTrigger::LoadMovie() // FUNCTION: SHH 0x103759a0
 
 
 
-
+// Releases the movie, if it is loaded.
 void IMovieTrigger::UnloadMovie() // FUNCTION: SHH 0x10375a20
 {
 	if (IsMovieLoaded())
@@ -508,12 +508,12 @@ void IMovieTrigger::UnloadMovie() // FUNCTION: SHH 0x10375a20
 
 
 
-
+// Returns true if the movie is loaded, whether it is playing or not.
 bool IMovieTrigger::IsMovieLoaded() const // FUNCTION: SHH 0x10375a60
 {
 	return m_pMovieInterface != 0;
 }
-
+// Starts the movie and its subtitles, loading it if needed. A full-screen movie hides and pauses the game.
 void IMovieTrigger::PlayMovie() // FUNCTION: SHH 0x10375a80
 {
 	m_stoppedOnce = false;
@@ -568,8 +568,8 @@ void IMovieTrigger::PlayMovie() // FUNCTION: SHH 0x10375a80
 
 
 
-
-
+// Ends the movie. After a full-screen movie, the scene is shown again and the game continues. The movie is
+// unloaded unless it is kept in memory; in that case it is not paused either.
 void IMovieTrigger::StopMovie() // FUNCTION: SHH 0x10375ca0
 {
 	m_stoppedOnce = true;
@@ -597,7 +597,7 @@ void IMovieTrigger::StopMovie() // FUNCTION: SHH 0x10375ca0
 		UnloadMovie();
 	}
 }
-
+// Pauses the movie. Does nothing if it is not loaded.
 void IMovieTrigger::PauseMovie() // FUNCTION: SHH 0x10375d50
 {
 	if (IsMovieLoaded())
@@ -607,7 +607,7 @@ void IMovieTrigger::PauseMovie() // FUNCTION: SHH 0x10375d50
 
 
 
-
+// Continues a paused movie. Does nothing if it is not loaded.
 void IMovieTrigger::ResumeMovie() // FUNCTION: SHH 0x10375d90
 {
 	if (IsMovieLoaded())
@@ -619,7 +619,7 @@ void IMovieTrigger::ResumeMovie() // FUNCTION: SHH 0x10375d90
 
 
 
-
+// Returns true if the movie is loaded and playing.
 bool IMovieTrigger::IsMoviePlaying() const // FUNCTION: SHH 0x10375dd0
 {
 	if (m_pMovieInterface)
@@ -631,7 +631,7 @@ bool IMovieTrigger::IsMoviePlaying() const // FUNCTION: SHH 0x10375dd0
 
 #include "../../Slayer/StdGlobal/EGInterface.h"
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
-
+// Returns true at the last frame, or if no movie is loaded. A looping movie does not finish.
 bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
 {
 	if (!IsMovieLoaded())
@@ -648,8 +648,8 @@ bool IMovieTrigger::IsMovieFinished() const // FUNCTION: SHH 0x10375e10
 
 
 
-
-
+// Returns true if the player presses the button that skips cutscenes and the movie may be skipped. During the
+// fade at the end the button has no effect. The UI start command is then ignored until the button is released.
 bool IMovieTrigger::CheckUserInput() const // FUNCTION: SHH 0x10375eb0
 {
 
@@ -673,7 +673,7 @@ bool IMovieTrigger::CheckUserInput() const // FUNCTION: SHH 0x10375eb0
 
 	return false;
 }
-
+// Shows the current movie frame on the linked meshes. Does nothing for a full-screen movie.
 void IMovieTrigger::UpdateMeshListFromMovie() // FUNCTION: SHH 0x10375f30
 {
 	if (!IsMovieLoaded())
@@ -693,7 +693,7 @@ void IMovieTrigger::UpdateMeshListFromMovie() // FUNCTION: SHH 0x10375f30
 
 
 
-
+// Fills the list of movie names for the editor with the .bik files in the Movies folder.
 void IMovieTrigger::SlayEd_Init() // FUNCTION: SHH 0x103760f0
 {
 
@@ -713,7 +713,7 @@ void IMovieTrigger::SlayEd_Init() // FUNCTION: SHH 0x103760f0
 		}
 	}
 }
-
+// Exposes the movie, its frame range and playback options, the linked meshes and the fades.
 void IMovieTrigger::Prop_Serialize() // FUNCTION: SHH 0x10376220
 {
 	ITrigger::Prop_Serialize();
@@ -768,8 +768,8 @@ void IMovieTrigger::Prop_Serialize() // FUNCTION: SHH 0x10376220
 
 
 
-
-
+// Links the trigger in the editor to the object it triggers at the end (blue) and to the linked meshes (green).
+// Also refreshes the lists of mesh names.
 void IMovieTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10376730
 {
 	ITrigger::SlayEd_QueryDrawInfo(dList);
@@ -792,7 +792,7 @@ void IMovieTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FU
 
 
 
-
+// Uses the movie player icon in the editor.
 const char* IMovieTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10376ac0
 {
 	return "movieplayer";

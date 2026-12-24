@@ -49,7 +49,7 @@
 
 static scripting::TScriptCharacterDefImpl<char_script_Elle> tmp_cs_Elle_("Elle");
 bool char_script_Elle::m_unDeadStripped;
-
+// Sets up what Elle characters share: projectile reactions, body and sound tables, bones and face clips.
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Elle) // FUNCTION: SHH 0x1090d2e0 // FUNCTION: SHH 0x1090d360
 	m_classInfo->m_reactionTable.Add("r_projectile");
 	m_classInfo->m_bodyTable = "b_HumanFemale";
@@ -87,8 +87,8 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Elle) // FUNCTION: SHH 0x1090d2e0 // FUN
 
 
 
-
-
+// Gives Elle states for interaction, death and her own idle and navigation. The human states are not added, so
+// she has no separate state for walking while hurt.
 void char_script_Elle::AddStates() // FUNCTION: SHH 0x1090d4e0
 {
 
@@ -128,14 +128,14 @@ void char_script_Elle::InitCollision() // FUNCTION: SHH 0x1090d740
 
 }
 
-
+// Precaches the shared human sounds and effects. Elle has none of her own to add.
 void char_script_Elle::PreCache() // FUNCTION: SHH 0x1090d890
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Elle); }
 
 
 
-
-
+// Sets Elle's 125 health points, critical at 10, and picks her movement animations. In m06_SGTown3b and the
+// follow test map she gets the scared idle clips. The hurt versions are the ordinary female clips in every map.
 void char_script_Elle::InitScript() // FUNCTION: SHH 0x1090d8b0
 {
 	parent::InitScript();
@@ -194,40 +194,40 @@ void char_script_Elle::InitScript() // FUNCTION: SHH 0x1090d8b0
 }
 
 
-
+// Does only the human setup when the level starts. Elle needs nothing extra.
 void char_script_Elle::InitInLevel() // FUNCTION: SHH 0x1090da60
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Elle); }
 
 
 
 
-
+// Does nothing: neither Elle nor the classes she derives from have effects to start here.
 void char_script_Elle::StartFX() // FUNCTION: SHH 0x1090da80
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Elle); }
 
 
 
-
+// Does nothing: neither Elle nor the classes she derives from have effects to stop here.
 void char_script_Elle::StopFX() // FUNCTION: SHH 0x1090daa0
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Elle); }
 
 
 
 
-
+// Runs the human script for one tick and adds nothing to it.
 void char_script_Elle::TickScript(float elapsed) // FUNCTION: SHH 0x1090dac0
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Elle); }
 
 
 
 
-
+// Tests the condition of a table move as for any human. Elle has no conditions of her own.
 bool char_script_Elle::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x1090daf0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Elle); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
 
 
-
+// Adds no moves of her own to the common human moves.
 void char_script_Elle::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x1090db40
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Elle); parent::ExecuteCommonMoves(elapsed);
@@ -237,7 +237,7 @@ void char_script_Elle::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x1090
 
 
 
-
+// Adds no preconditions of her own to those of the human AI actions.
 bool char_script_Elle::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x1090db70
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
@@ -445,7 +445,7 @@ bool char_script_Elle::Script_ExecuteScript(const TIDString& ScriptName, void* _
 }
 
 
-
+// Elle has no damage types of her own, so the human class picks one, unless the wound is already handled.
 void char_script_Elle::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1090e690
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
@@ -464,8 +464,8 @@ void char_script_Elle::HandleWoundDamageType(bool& bHandled, EAICharClass& attac
 
 
 
-
-
+// Runs Elle's state machine for one tick. Updates her variables before it, and runs the first-tick script (on
+// the first tick only) and the conditional scripts after it.
 void char_script_Elle::TickStateManager(float elapsed) // FUNCTION: SHH 0x1090e730
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
@@ -482,7 +482,7 @@ void char_script_Elle::TickStateManager(float elapsed) // FUNCTION: SHH 0x1090e7
 
 
 
-
+// Updates only the variables of the human class. Elle has none of her own to update.
 void char_script_Elle::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1090e7b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Elle); parent::UpdateVariables(elapsed);
@@ -494,7 +494,7 @@ void char_script_Elle::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1090e7b
 
 
 
-
+// Adds nothing to the human setup on the first script tick.
 void char_script_Elle::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x1090e7e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Elle); parent::ExecuteFirstScriptTick(elapsed);
@@ -505,7 +505,7 @@ void char_script_Elle::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x
 
 
 
-
+// Runs the human per-tick checks only. The branch for a living Elle is empty.
 void char_script_Elle::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x1090e810
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Elle);
@@ -583,7 +583,7 @@ void char_script_Elle::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH
 
 // FUNCTION: SHH 0x10911cb0 ??_E?$TScriptStateImpl@Uchar_script_Elle@@@scripting@@UAEPAXI@Z
 
-
+// Selects the female walk and turn animations and clears the timer for turning towards the player.
 inline void char_script_Elle::InitLocals() // FUNCTION: SHH 0x10911f50
 {
 	parent::InitLocals();

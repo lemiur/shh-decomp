@@ -48,7 +48,7 @@ TXMLSpecialFXManager::TXMLSpecialFXManager() // FUNCTION: SHH 0x108181a0
 	m_timerGroup = 1;
 }
 
-
+// Releases the state manager, which holds the effects that are shown now.
 TXMLSpecialFXManager::~TXMLSpecialFXManager() // FUNCTION: SHH 0x10818260
 {	TPersistentData<TXMLStateManager>::Deinit_(__FILE__, __LINE__);
 }
@@ -62,8 +62,8 @@ TXMLSpecialFXManager::~TXMLSpecialFXManager() // FUNCTION: SHH 0x10818260
 
 
 
-
-
+// Prepares for loading effects: empties the list without deleting the old effects. EndSerialization() must
+// follow.
 void TXMLSpecialFXManager::BeginSerialization() // FUNCTION: SHH 0x10818300
 {
 
@@ -78,9 +78,9 @@ void TXMLSpecialFXManager::BeginSerialization() // FUNCTION: SHH 0x10818300
 
 
 
-
-
-
+// Merges the effects of one group, "Global" or "Triggerable", into the target. Effects of the same type (and
+// for triggerable ones, the same name) are overwritten; others are added as copies. Returns false if one of the
+// lists has no such group.
 bool TXMLSpecialFXManager::MergeEffectSubGroups(const char* pGroupName, TXMLEffectsGroupManager& targetGroup, const TXMLEffectsGroupManager& sourceGroup) // FUNCTION: SHH 0x10818330
 {
 
@@ -149,8 +149,8 @@ bool TXMLSpecialFXManager::MergeEffectSubGroups(const char* pGroupName, TXMLEffe
 	return true;
 }
 
-
-
+// Loads an XML file of effects. The first file fills the list and later ones are merged into it. With reload
+// set, always merges, which adds nothing to an empty list. Returns false if the file can't be read.
 bool TXMLSpecialFXManager::SerializeDataFromXML(const char* pFilename, bool reload) // FUNCTION: SHH 0x108186c0
 {
 	TFileName path(pFilename, LOWERCASE);
@@ -193,7 +193,7 @@ bool TXMLSpecialFXManager::SerializeDataFromXML(const char* pFilename, bool relo
 	return true;
 }
 
-
+// Finishes loading: loads the resources of all effects and starts the global ones.
 void TXMLSpecialFXManager::EndSerialization() // FUNCTION: SHH 0x10818920
 {
 
@@ -216,7 +216,7 @@ void TXMLSpecialFXManager::EndSerialization() // FUNCTION: SHH 0x10818920
 
 	Mem_PopCategory("XML SFXManager Data");
 }
-
+// Switches off all effects and deletes them when the manager is cleaned up.
 void TXMLSpecialFXManager::CleanupSingleton() // FUNCTION: SHH 0x108189e0
 {	TXMLStateManager& stateMgr = TPersistentData<TXMLStateManager>::Get_(__FILE__, __LINE__);
 
@@ -245,12 +245,12 @@ void TXMLSpecialFXManager::CleanupSingleton() // FUNCTION: SHH 0x108189e0
 
 
 
-
+// Does nothing; loading ahead of time needs no preparation.
 void TXMLSpecialFXManager::BeginPreCache() // FUNCTION: SHH 0x10818b50
 {
 }
 
-
+// Loads an effects file and the resources of its effects ahead of time. Warns if it can't be read.
 void TXMLSpecialFXManager::PreCacheDataFromXML(const char* pFilename) // FUNCTION: SHH 0x10818b60
 {
 	TFileName xmlFile(pFilename, LOWERCASE);
@@ -280,7 +280,7 @@ void TXMLSpecialFXManager::PreCacheDataFromXML(const char* pFilename) // FUNCTIO
 		}
 	}
 }
-
+// Does nothing; there is nothing to finish after loading ahead of time.
 void TXMLSpecialFXManager::EndPreCache() // FUNCTION: SHH 0x10818e20
 {
 }
@@ -295,14 +295,14 @@ void TXMLSpecialFXManager::EndPreCache() // FUNCTION: SHH 0x10818e20
 
 
 
-
+// Starts a triggerable effect on a channel. If several channels are in use, the highest one is shown.
 bool TXMLSpecialFXManager::SetTriggerableEffect(const char* effectTypeName, const char* effectName, int channel) // FUNCTION: SHH 0x10818e30
 {
 	return SetEffect(TTriggerableEffectsList::XML_GetName(), effectTypeName, effectName, channel);
 }
 
-
-
+// Starts the effects with this type and name from the given group on a channel. Returns false with a warning if
+// there are none.
 bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTypeName, const char* effectName, int channel) // FUNCTION: SHH 0x10818e60
 {
 	int subGroupID = GetEffectsGroup(groupName, m_effectsGroupMgr);
@@ -332,8 +332,8 @@ bool TXMLSpecialFXManager::SetEffect(const char* groupName, const char* effectTy
 }
 
 
-
-
+// Clears all channels except 0 for one type of effect, so that its global settings show again. With firstTime
+// set, sets up the effect with those settings first. Returns false if there are no global effects.
 bool TXMLSpecialFXManager::ResetTriggerableEffect(const char* effectTypeName, bool firstTime) // FUNCTION: SHH 0x10819100
 {
 
@@ -364,7 +364,7 @@ bool TXMLSpecialFXManager::ResetTriggerableEffect(const char* effectTypeName, bo
 	return true;
 }
 
-
+// Has nothing to set up, and returns true.
 bool TXMLSpecialFXManager::Init() // FUNCTION: SHH 0x10819320
 {
 	return true;
@@ -372,7 +372,7 @@ bool TXMLSpecialFXManager::Init() // FUNCTION: SHH 0x10819320
 
 
 
-
+// Starts all global effects again on channel 0, which every other channel overrides.
 void TXMLSpecialFXManager::ReInitEffects() // FUNCTION: SHH 0x10819330
 {
 	TXMLStateManager& stateMgr = TPersistentData<TXMLStateManager>::Get_(__FILE__, __LINE__);
@@ -393,17 +393,17 @@ void TXMLSpecialFXManager::ReInitEffects() // FUNCTION: SHH 0x10819330
 
 
 
-
+// Blends the effects towards their current settings.
 void TXMLSpecialFXManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10819410
 {	TPersistentData<TXMLStateManager>::Get_(__FILE__, __LINE__).Tick(params.elapsed);
 }
 
-
+// Stops all effects on the channel. Ignored for channel 0, which holds the global effects.
 void TXMLSpecialFXManager::ClearEffectChannel(int channel) // FUNCTION: SHH 0x10819450
 {	TPersistentData<TXMLStateManager>::Get_(__FILE__, __LINE__).ClearChannel(channel);
 }
 
-
+// Collects the indices of the effects of a type such as "SFX_Fog", with the given name unless it is null.
 void TXMLSpecialFXManager::GetEffectInGroup(TXMLEffectsGroup* pGroup, const char* groupName, const char* effectName, TArray<int>& indices) // FUNCTION: SHH 0x10819490
 {
 
@@ -435,7 +435,7 @@ void TXMLSpecialFXManager::SerializeConsoleDbgInfo(TDbgXmlPropertyReader& f) // 
 {
 	f.SerializeFXGroup(&m_effectsGroupMgr);
 }
-
+// Shows an effect on the editor's channel, which overrides the others. False only if there is no such group.
 bool TXMLSpecialFXManager::SetEditorEffect(bool triggerable, const char* groupName, const char* effectName) // FUNCTION: SHH 0x108195b0
 {
 	int subGroupID;
@@ -465,7 +465,7 @@ bool TXMLSpecialFXManager::SetEditorEffect(bool triggerable, const char* groupNa
 	return true;
 }
 
-
+// Adds an effect with default settings to the list. Always fails (null) for motion blur and heat haze.
 TXMLSpecialFX* TXMLSpecialFXManager::CreateNewFX(bool triggerable, const char* groupName, const char* effectName) // FUNCTION: SHH 0x10819700
 {
 	int groupIdx;
@@ -548,13 +548,13 @@ TXMLSpecialFX* TXMLSpecialFXManager::CreateNewFX(bool triggerable, const char* g
 
 
 
-
+// Always returns false, because no type of effect implements the test for its current settings.
 bool TXMLSpecialFXManager::IsActiveFX(TXMLSpecialFX* fx) // FUNCTION: SHH 0x10819df0
 {	TXMLStateManager& stateMgr = TPersistentData<TXMLStateManager>::Get_(__FILE__, __LINE__); return stateMgr.IsCurrentTarget(fx);
 }
 
 
-
+// Returns the name of an effect type, such as "SFX_Fog", or null for an unknown type.
 const char* TXMLSpecialFXManager::GetEffectGroupNameByType(int type) // FUNCTION: SHH 0x10819e40
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
@@ -569,8 +569,8 @@ const char* TXMLSpecialFXManager::GetEffectGroupNameByType(int type) // FUNCTION
 
 
 
-
-
+// Sets the depth of field directly, without an effect from XML. Negative values keep the last setting. With
+// bEnabled off, stops all effects on the channel instead.
 void TXMLSpecialFXManager::SHVDOFHackFunction(float Near, float FocusPoint, float Far, float Power, bool bEnabled, float rampTime, int channel) // FUNCTION: SHH 0x10819e80
 {
 	if (bEnabled)

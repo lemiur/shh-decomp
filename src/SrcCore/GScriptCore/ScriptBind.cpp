@@ -19,8 +19,8 @@
 
 
 
-
-
+// Starts as a bind of unknown type that lets its sequences load. A script bind names a condition, such as a
+// level or a character in use, under which animation sequences are needed.
 TScriptBind::TScriptBind() // FUNCTION: SHH 0x1118ee00
 {
 	m_bExclude = false;
@@ -28,7 +28,7 @@ TScriptBind::TScriptBind() // FUNCTION: SHH 0x1118ee00
 	m_lType = -1;
 }
 
-
+// Reads or writes the bind's name, its type, the text to match, and whether a match excludes.
 void TScriptBind::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1118ee80
 {
 	formatter.XML_Attr("Name", m_strBindName);
@@ -39,13 +39,13 @@ void TScriptBind::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: S
 
 
 
-
+// Reads or writes the list of script binds.
 void TScriptBindList::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x1118eee0
 {
 	formatter.XML_ElementList("ScriptBind", m_Binds, INT_MAX);
 }
 
-
+// Finds a bind by name, ignoring case. Returns null if there is none.
 const TScriptBind* TScriptBindList::FindScriptBind(const char* pszBindName) const // FUNCTION: SHH 0x1118ef20
 {
 	if (pszBindName)
@@ -64,7 +64,7 @@ const TScriptBind* TScriptBindList::FindScriptBind(const char* pszBindName) cons
 
 	return 0;
 }
-
+// Loads all script binds, from the binary file if possible, and resolves their type names.
 void TScriptBindSystem::Deserialize() // FUNCTION: SHH 0x1118ef90
 {
 	TFileName IMSSequenceBindsFilename;
@@ -137,8 +137,8 @@ void TScriptBindSystem::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCT
 	formatter.XML_Element("ScriptBindListVersion1", m_BindList, 0, "id");
 }
 
-
-
+// Checks each script bind against the current level. Binds with a type that only the game knows are passed on
+// to the game's own code.
 void TScriptBindSystem::LevelInit() // FUNCTION: SHH 0x1118f8c0
 {
 	TScriptBind* pBind = m_BindList.m_Binds.Begin();
@@ -157,7 +157,7 @@ void TScriptBindSystem::LevelInit() // FUNCTION: SHH 0x1118f8c0
 
 	}
 }
-
+// When pak files are being made, flags the animations of all sequences that have script binds.
 void TScriptBindSystem::FlagScriptBoundResources() // FUNCTION: SHH 0x1118f940
 {
 	if (!IStandard->base.pIF->pStaticParams || IStandard->base.pIF->pStaticParams->createPakMode.IsEmpty())
@@ -310,12 +310,12 @@ void TScriptBindSystem::FlagScriptBoundResources() // FUNCTION: SHH 0x1118f940
 
 
 
-
+// Starts with no sequence using the animation.
 inline TAnimBind::TAnimBind()
 {
 	m_refCount = 0;
 }
-
+// Excludes sequences that the level does not need, and disables the animations that only they use.
 void TScriptBindSystem::ExcludeSequences(TArray<unsigned int>* pCategoryArray) // FUNCTION: SHH 0x1118fb70
 {
 	TArray<TAnimBind> dAnimBind;
@@ -402,7 +402,7 @@ void TScriptBindSystem::ExcludeSequences(TArray<unsigned int>* pCategoryArray) /
 		}
 	}
 }
-
+// Excludes every sequence that has its own script binds, and includes all others again.
 void TScriptBindSystem::ExcludeAllScriptBindSequences() // FUNCTION: SHH 0x111901d0
 {
 	int numSequences = scripting::TSequenceTable::GetNumSequences();
@@ -413,7 +413,7 @@ void TScriptBindSystem::ExcludeAllScriptBindSequences() // FUNCTION: SHH 0x11190
 		sequence->m_bExcluded = sequence->GetScriptBinds().Length() > 0;
 	}
 }
-
+// Checks if the bind's level, character, mesh or weapon is in use. All level binds match in test levels.
 void TScriptBindSystem::LevelInitScriptBind(TScriptBind& rBind) // FUNCTION: SHH 0x11190230
 {
 	bool bMatched = false;
@@ -473,7 +473,7 @@ void TScriptBindSystem::LevelInitScriptBind(TScriptBind& rBind) // FUNCTION: SHH
 	}
 	rBind.m_bLoadSequence = bMatched ^ rBind.m_bExclude;
 }
-
+// Returns true if the binds of a sequence allow it in this level. Without binds it is always allowed.
 bool TScriptBindSystem::CheckScriptBind(scripting::TSequence* pSequence) // FUNCTION: SHH 0x11190670
 {
 	bool bLoadSequence = true;
@@ -788,7 +788,7 @@ bool TScriptBindSystem::CheckScriptBind(scripting::TSequence* pSequence) // FUNC
 
 
 
-
+// Adds a character name in lower case, unless the list already has it.
 void TScriptBindNameList::AddName(const char* pszName) // FUNCTION: SHH 0x11190ca0
 {
 	TString strName(pszName);
@@ -796,7 +796,7 @@ void TScriptBindNameList::AddName(const char* pszName) // FUNCTION: SHH 0x11190c
 	m_NameList.AddUnique(strName);
 }
 
-
+// Returns true if the name is in the list. With a test length, looks for a prefix that differs instead.
 bool TScriptBindNameList::ContainsName(const char* pszName, unsigned int ulTestLength) const // FUNCTION: SHH 0x11190d30
 {
 	TString strName(pszName);
@@ -819,13 +819,13 @@ bool TScriptBindNameList::ContainsName(const char* pszName, unsigned int ulTestL
 
 
 
-
+// Adds the name of an interactive mesh type, unless the list already has it.
 void TScriptBindNameIDList::AddName(const TIDString& idName) // FUNCTION: SHH 0x11190e40
 {
 	m_NameList.AddUnique(idName);
 }
 
-
+// Returns true if an interactive mesh type with this name was added.
 bool TScriptBindNameIDList::ContainsName(const TIDString& idName) const // FUNCTION: SHH 0x11190e80
 {
 	return m_NameList.Contains(idName);
@@ -835,12 +835,12 @@ bool TScriptBindNameIDList::ContainsName(const TIDString& idName) const // FUNCT
 
 
 
-
+// Starts without a sequence name and without binds.
 TInteractiveMeshScriptBind::TInteractiveMeshScriptBind() // FUNCTION: SHH 0x11190ea0
 {
 
 }
-
+// Reads or writes the sequence's name and the names of the script binds it depends on.
 void TInteractiveMeshScriptBind::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x11190ef0
 {
 	f.XML_Attr("SequenceName", m_idsSequenceName);
@@ -849,17 +849,17 @@ void TInteractiveMeshScriptBind::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 
 
 
-
+// Starts with an empty list.
 TInteractiveMeshScriptBindsXML::TInteractiveMeshScriptBindsXML() // FUNCTION: SHH 0x11190f40
 {
 
 }
-
+// Reads or writes the binds that interactive meshes add to sequences.
 void TInteractiveMeshScriptBindsXML::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x11190f60
 {
 	f.XML_ElementList("SequenceBindsIMS", m_dBind, INT_MAX);
 }
-
+// Returns the entry of a sequence. Adds an empty one if the sequence has none yet.
 TInteractiveMeshScriptBind* TInteractiveMeshScriptBindsXML::FindScriptBind(const TIDString& idsSequence) // FUNCTION: SHH 0x11190fa0
 {
 	for (unsigned int i = 0, nBinds = m_dBind.Length(); i < nBinds; ++i)
@@ -872,7 +872,7 @@ TInteractiveMeshScriptBind* TInteractiveMeshScriptBindsXML::FindScriptBind(const
 	pBind->m_idsSequenceName = idsSequence;
 	return pBind;
 }
-
+// Returns the binds that interactive meshes add to a sequence, or null if there are none.
 TInteractiveMeshScriptBind* TScriptBindSystem::GetIMSScriptBind(const TIDString& idsSequenceName) // FUNCTION: SHH 0x11191140
 {
 	for (unsigned int i = 0, nBinds = m_bindsXML.m_dBind.Length(); i < nBinds; ++i)

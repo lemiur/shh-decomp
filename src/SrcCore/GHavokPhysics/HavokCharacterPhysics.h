@@ -56,8 +56,8 @@ struct TProxyMoveCheckInfo;
 
 
 
-
-
+// Describes one collision bound of a character: its owner, collision class, group and offset, and the bone or
+// attachment it follows. Subclasses create the Havok shape and add its size.
 struct TBoundShapeSetupData : public TRTTI /* +0x0 */
 {
 	RTTI_DECLARE_NO_ID(TBoundShapeSetupData, TRTTI) // FUNCTION: SHH 0x10573400 // FUNCTION: SHH 0x10573430 // FUNCTION: SHH 0x105734d0 // FUNCTION: SHH 0x10573500
@@ -116,8 +116,8 @@ struct TBoundShapeSetupData : public TRTTI /* +0x0 */
 
 
 
-
-
+// One collision bound of a character: its setup data, which it owns, and flags that say whether it is valid,
+// follows its bone and is part of the phantom.
 struct TBoundShape
 {
 protected:
@@ -155,7 +155,7 @@ public:
 	void UpdateBoundOffset(const TMatrix4& offset); // havokcharacterphysics.cpp:336
 }; // sizeof 0x8
 
-
+// A bound together with the Havok transform shape that places it. An empty one is a free slot.
 struct TBoundTransform
 {
 protected:
@@ -190,8 +190,8 @@ public:
 
 
 
-
-
+// Owns the bounds of one character and the Havok phantom built from them. A bound is known by its handle, the
+// index in the list, and collides only once it is added to the phantom.
 struct TBoundShapeManager
 {
 protected:
@@ -217,7 +217,7 @@ public:
 	void CalculateGroupBound(unsigned int groupID, TBoundBox& bbox) const; // havokcharacterphysics.cpp:656
 	const hkpShapePhantom* GetPhantom() const { return m_pPhantom; }
 	int AddBoundShape(physics::TBoundShapeSetupData* pBoundShapeSetupData); // havokcharacterphysics.cpp:459
-
+	// Deletes a bound and frees its handle for reuse. The phantom keeps its old shape until it is rebuilt.
 	void RemoveBoundShape(int boundHandle) { ASSERTMSG((boundHandle < m_dBoundTransforms.Length())&&(boundHandle >= 0), TString("Invalid TBoundHandle in functionName")); m_dBoundTransforms.At(boundHandle).RemoveBoundTransform(); } // FUNCTION: SHH 0x105746b0
 	bool AddBoundShapeToPhantom(int boundHandle); // havokcharacterphysics.cpp:485
 	void RemoveBoundShapeFromPhantom(int boundHandle); // havokcharacterphysics.cpp:545
@@ -246,7 +246,7 @@ public:
 }; // sizeof 0x34
 
 
-
+// Setup data for a sphere bound with a radius.
 struct TBoundSphereSetupData : public physics::TBoundShapeSetupData /* +0x0 */
 {
 protected:
@@ -264,7 +264,7 @@ public:
 	{
 	}
 }; // sizeof 0x90
-
+// Shared base of the capsule and cylinder bounds: adds two end points and a second bone or attachment.
 struct TBoundCapsuleCylinderSetupData : public physics::TBoundSphereSetupData /* +0x0 */
 {
 protected:
@@ -300,7 +300,7 @@ public:
 		m_bBoundToAttachment = bBoundToAttachment;
 	}
 }; // sizeof 0xE0
-
+// Setup data for a capsule bound, given by two bone or attachment names or by two points.
 struct TBoundCapsuleSetupData : public physics::TBoundCapsuleCylinderSetupData /* +0x0 */
 {
 protected:
@@ -320,7 +320,7 @@ public:
 	{
 	}
 }; // sizeof 0xE0
-
+// Setup data for a cylinder bound, given by two bone or attachment names or by two points.
 struct TBoundCylinderSetupData : public physics::TBoundCapsuleCylinderSetupData /* +0x0 */
 {
 protected:
@@ -340,7 +340,7 @@ public:
 	{
 	}
 }; // sizeof 0xE0
-
+// A character's body in the physics world, which slides along obstacles and carries its collision bounds.
 struct TCharacterProxy : public physics::TCollisionRep /* +0x0 */, public TEntityNode<physics::TCharacterProxy> /* +0x1C */
 {
 	RTTI_DECLARE_NO_ID(TCharacterProxy, physics::TCollisionRep) // FUNCTION: SHH 0x10f76510 // FUNCTION: SHH 0x10f76540 // FUNCTION: SHH 0x10f765c0 // FUNCTION: SHH 0x10f765f0

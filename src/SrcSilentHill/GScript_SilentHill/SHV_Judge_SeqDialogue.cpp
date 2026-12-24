@@ -5,7 +5,7 @@
 namespace seq_JDG_F_LookL_HeadShake_namespace { struct seq_JDG_F_LookL_HeadShake; }
 
 
-
+// The Judge sits leaning back, in a loop. Attacks up to power level 100 do no damage to her.
 short sq_idx_JDG_Back_Idle;
 SCRIPT_SEQUENCE(seq_JDG_Back_Idle, char_script_Judge, "JDG_Back_Idle", sq_idx_JDG_Back_Idle) // FUNCTION: SHH 0x10928a30
 
@@ -25,8 +25,8 @@ SCRIPT_SEQUENCE_TICK(seq_JDG_Back_Idle, char_script_Judge) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Back_Idle)
 
 
-
-
+// The Judge leans forward and looks up, in a loop: the pose between her gestures. Attacks up to power level 100
+// do no damage to her.
 short sq_idx_JDG_Front_LookUp_Idle;
 SCRIPT_SEQUENCE(seq_JDG_Front_LookUp_Idle, char_script_Judge, "JDG_Front_LookUp_Idle", sq_idx_JDG_Front_LookUp_Idle) // FUNCTION: SHH 0x10928c60
 
@@ -46,8 +46,8 @@ SCRIPT_SEQUENCE_TICK(seq_JDG_Front_LookUp_Idle, char_script_Judge) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_LookUp_Idle)
 
 
-
-
+// The Judge moves from leaning back to leaning forward and starts to read the left page. The interactive mesh
+// she uses moves along from frame 1.
 short sq_idx_JDG_Back_Trans_Front;
 SCRIPT_SEQUENCE(seq_JDG_Back_Trans_Front, char_script_Judge, "JDG_Back_Trans_Front", sq_idx_JDG_Back_Trans_Front) // FUNCTION: SHH 0x10928e90
 
@@ -71,8 +71,8 @@ SCRIPT_SEQUENCE_TICK(seq_JDG_Back_Trans_Front, char_script_Judge) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Back_Trans_Front)
 
-
-
+// The Judge goes from looking up to leaning back and stays in that idle loop. The interactive mesh moves along
+// from frame 1.
 short sq_idx_JDG_Front_LookUp_Trans_Back;
 SCRIPT_SEQUENCE(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge, "JDG_Front_LookUp_Trans_Back", sq_idx_JDG_Front_LookUp_Trans_Back) // FUNCTION: SHH 0x10929200
 
@@ -97,7 +97,7 @@ SCRIPT_SEQUENCE_TICK(seq_JDG_Front_LookUp_Trans_Back, char_script_Judge) // FUNC
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_LookUp_Trans_Back)
 
 
-
+// The Judge lowers her eyes from looking up and starts to read the left page.
 short sq_idx_JDG_Front_LookUpToRead_Trans;
 SCRIPT_SEQUENCE(seq_JDG_Front_LookUpToRead_Trans, char_script_Judge, "JDG_Front_LookUpToRead_Trans", sq_idx_JDG_Front_LookUpToRead_Trans) // FUNCTION: SHH 0x10929570
 
@@ -118,7 +118,7 @@ SCRIPT_SEQUENCE_TICK(seq_JDG_Front_LookUpToRead_Trans, char_script_Judge) // FUN
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_LookUpToRead_Trans)
 
 
-
+// The Judge reads the left page, in a loop.
 short sq_idx_JDG_Front_Read_LeftPage;
 SCRIPT_SEQUENCE(seq_JDG_Front_Read_LeftPage, char_script_Judge, "JDG_Front_Read_LeftPage", sq_idx_JDG_Front_Read_LeftPage) // FUNCTION: SHH 0x109297e0
 
@@ -137,7 +137,7 @@ SCRIPT_SEQUENCE_TICK(seq_JDG_Front_Read_LeftPage, char_script_Judge) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_Read_LeftPage)
 
 
-
+// The Judge's eyes move from the left page to the right page, where she goes on reading.
 short sq_idx_JDG_Front_Read_LtoR_Page;
 SCRIPT_SEQUENCE(seq_JDG_Front_Read_LtoR_Page, char_script_Judge, "JDG_Front_Read_LtoR_Page", sq_idx_JDG_Front_Read_LtoR_Page) // FUNCTION: SHH 0x10929a10
 
@@ -158,7 +158,7 @@ SCRIPT_SEQUENCE_TICK(seq_JDG_Front_Read_LtoR_Page, char_script_Judge) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_Read_LtoR_Page)
 
 
-
+// The Judge turns the page and goes on with the left one. The interactive mesh moves along from frame 1.
 short sq_idx_JDG_Front_Read_PageTurn;
 SCRIPT_SEQUENCE(seq_JDG_Front_Read_PageTurn, char_script_Judge, "JDG_Front_Read_PageTurn", sq_idx_JDG_Front_Read_PageTurn) // FUNCTION: SHH 0x10929c80
 
@@ -183,7 +183,7 @@ SCRIPT_SEQUENCE_TICK(seq_JDG_Front_Read_PageTurn, char_script_Judge) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_Read_PageTurn)
 
 
-
+// The Judge reads the right page, in a loop.
 short sq_idx_JDG_Front_Read_Right_Page;
 SCRIPT_SEQUENCE(seq_JDG_Front_Read_Right_Page, char_script_Judge, "JDG_Front_Read_Right_Page", sq_idx_JDG_Front_Read_Right_Page) // FUNCTION: SHH 0x10929ff0
 
@@ -203,7 +203,7 @@ SCRIPT_SEQUENCE_TICK(seq_JDG_Front_Read_Right_Page, char_script_Judge) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_Read_Right_Page)
 
 
-
+// The Judge stops reading and looks up, then stays in the look-up idle loop.
 short sq_idx_JDG_Front_ReadLookUp_Trans;
 SCRIPT_SEQUENCE(seq_JDG_Front_ReadLookUp_Trans, char_script_Judge, "JDG_Front_ReadLookUp_Trans", sq_idx_JDG_Front_ReadLookUp_Trans) // FUNCTION: SHH 0x1092a220
 
@@ -223,8 +223,8 @@ SCRIPT_SEQUENCE_TICK(seq_JDG_Front_ReadLookUp_Trans, char_script_Judge) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_ReadLookUp_Trans)
 
-
-
+// The Judge goes from reading to leaning back and stays in that idle loop. The interactive mesh plays the clip
+// that belongs to the change from looking up.
 short sq_idx_JDG_Front_Trans_Back;
 SCRIPT_SEQUENCE(seq_JDG_Front_Trans_Back, char_script_Judge, "JDG_Front_Trans_Back", sq_idx_JDG_Front_Trans_Back) // FUNCTION: SHH 0x1092a490
 
@@ -269,8 +269,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_JDG_Front_Trans_Back)
 
 
 
-
-
+// Gestures of the Judge while she leans forward, starting with a head bobble. Each clip plays once and returns
+// to the look-up idle loop.
 short sq_idx_JDG_F_HeadBobble;
 SCRIPT_SEQUENCE(seq_JDG_F_HeadBobble, char_script_Judge, "JDG_F_HeadBobble", sq_idx_JDG_F_HeadBobble) SCRIPT_SEQUENCE_INIT(seq_JDG_F_HeadBobble) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM02")); m_animName = "JDG_FLn_HdBble1"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_JDG_F_HeadBobble) SCRIPT_SEQUENCE_EVENT(seq_JDG_F_HeadBobble, char_script_Judge, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_JDG_F_HeadBobble, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_LookUp_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_JDG_F_HeadBobble, char_script_Judge) SCRIPT_SEQUENCE_INSTANCE(seq_JDG_F_HeadBobble) short sq_idx_JDG_F_HeadBobbleVar; // FUNCTION: SHH 0x1092a800 // FUNCTION: SHH 0x1092a850 // FUNCTION: SHH 0x1092a8e0 // FUNCTION: SHH 0x1092a940 // FUNCTION: SHH 0x1092a960 // FUNCTION: SHH 0x1092a990
 SCRIPT_SEQUENCE(seq_JDG_F_HeadBobbleVar, char_script_Judge, "JDG_F_HeadBobbleVar", sq_idx_JDG_F_HeadBobbleVar) SCRIPT_SEQUENCE_INIT(seq_JDG_F_HeadBobbleVar) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM02")); m_animName = "JDG_FLn_HdBble"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_JDG_F_HeadBobbleVar) SCRIPT_SEQUENCE_EVENT(seq_JDG_F_HeadBobbleVar, char_script_Judge, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_JDG_F_HeadBobbleVar, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Front_LookUp_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_JDG_F_HeadBobbleVar, char_script_Judge) SCRIPT_SEQUENCE_INSTANCE(seq_JDG_F_HeadBobbleVar) short sq_idx_JDG_F_HeadNod; // FUNCTION: SHH 0x1092a9c0 // FUNCTION: SHH 0x1092aa10 // FUNCTION: SHH 0x1092aaa0 // FUNCTION: SHH 0x1092ab00 // FUNCTION: SHH 0x1092ab20 // FUNCTION: SHH 0x1092ab50
@@ -313,8 +313,8 @@ SCRIPT_SEQUENCE(seq_JDG_F_SlightHeadBobble, char_script_Judge, "JDG_F_SlightHead
 
 
 
-
-
+// Gestures of the Judge while she leans back, starting with a head bobble. Each clip plays once and returns to
+// the leaning-back idle loop.
 short sq_idx_JDG_B_HeadBobble;
 SCRIPT_SEQUENCE(seq_JDG_B_HeadBobble, char_script_Judge, "JDG_B_HeadBobble", sq_idx_JDG_B_HeadBobble) SCRIPT_SEQUENCE_INIT(seq_JDG_B_HeadBobble) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM02")); m_animName = "JDG_BLn_HdBble1"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_JDG_B_HeadBobble) SCRIPT_SEQUENCE_EVENT(seq_JDG_B_HeadBobble, char_script_Judge, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_JDG_B_HeadBobble, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Back_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_JDG_B_HeadBobble, char_script_Judge) SCRIPT_SEQUENCE_INSTANCE(seq_JDG_B_HeadBobble) short sq_idx_JDG_B_HeadBobbleVar; // FUNCTION: SHH 0x1092c940 // FUNCTION: SHH 0x1092c990 // FUNCTION: SHH 0x1092ca20 // FUNCTION: SHH 0x1092ca80 // FUNCTION: SHH 0x1092caa0 // FUNCTION: SHH 0x1092cad0
 SCRIPT_SEQUENCE(seq_JDG_B_HeadBobbleVar, char_script_Judge, "JDG_B_HeadBobbleVar", sq_idx_JDG_B_HeadBobbleVar) SCRIPT_SEQUENCE_INIT(seq_JDG_B_HeadBobbleVar) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM02")); m_animName = "JDG_BLn_HdBble"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_JDG_B_HeadBobbleVar) SCRIPT_SEQUENCE_EVENT(seq_JDG_B_HeadBobbleVar, char_script_Judge, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_JDG_B_HeadBobbleVar, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Back_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_JDG_B_HeadBobbleVar, char_script_Judge) SCRIPT_SEQUENCE_INSTANCE(seq_JDG_B_HeadBobbleVar) short sq_idx_JDG_B_HeadNod; // FUNCTION: SHH 0x1092cb00 // FUNCTION: SHH 0x1092cb50 // FUNCTION: SHH 0x1092cbe0 // FUNCTION: SHH 0x1092cc40 // FUNCTION: SHH 0x1092cc60 // FUNCTION: SHH 0x1092cc90
@@ -344,8 +344,8 @@ SCRIPT_SEQUENCE(seq_JDG_B_ShiftHeadShake, char_script_Judge, "JDG_B_ShiftHeadSha
 SCRIPT_SEQUENCE(seq_JDG_B_NodDownUpOnce, char_script_Judge, "JDG_B_NodDownUpOnce", sq_idx_JDG_B_NodDownUpOnce) SCRIPT_SEQUENCE_INIT(seq_JDG_B_NodDownUpOnce) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM02")); m_animName = "JDG_BLn_SingHdNodDwnUp1"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_JDG_B_NodDownUpOnce) SCRIPT_SEQUENCE_EVENT(seq_JDG_B_NodDownUpOnce, char_script_Judge, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_JDG_B_NodDownUpOnce, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Back_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_JDG_B_NodDownUpOnce, char_script_Judge) SCRIPT_SEQUENCE_INSTANCE(seq_JDG_B_NodDownUpOnce) short sq_idx_JDG_B_SlightHeadBobble; // FUNCTION: SHH 0x1092f500 // FUNCTION: SHH 0x1092f550 // FUNCTION: SHH 0x1092f5e0 // FUNCTION: SHH 0x1092f640 // FUNCTION: SHH 0x1092f660 // FUNCTION: SHH 0x1092f690
 SCRIPT_SEQUENCE(seq_JDG_B_SlightHeadBobble, char_script_Judge, "JDG_B_SlightHeadBobble", sq_idx_JDG_B_SlightHeadBobble) SCRIPT_SEQUENCE_INIT(seq_JDG_B_SlightHeadBobble) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM02")); m_animName = "JDG_BLn_SlightHdBble"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_JDG_B_SlightHeadBobble) SCRIPT_SEQUENCE_EVENT(seq_JDG_B_SlightHeadBobble, char_script_Judge, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_JDG_B_SlightHeadBobble, char_script_Judge, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_JDG_Back_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_JDG_B_SlightHeadBobble, char_script_Judge) SCRIPT_SEQUENCE_INSTANCE(seq_JDG_B_SlightHeadBobble) // FUNCTION: SHH 0x1092f6c0 // FUNCTION: SHH 0x1092f710 // FUNCTION: SHH 0x1092f7a0 // FUNCTION: SHH 0x1092f800 // FUNCTION: SHH 0x1092f820 // FUNCTION: SHH 0x1092f850
 
-
-
+// The Judge moves her chair and returns to the leaning-back idle loop. The interactive mesh plays its part
+// backward.
 short sq_idx_JDG_B_ChairReposition;
 SCRIPT_SEQUENCE(seq_JDG_B_ChairReposition, char_script_Judge, "JDG_B_ChairReposition", sq_idx_JDG_B_ChairReposition) // FUNCTION: SHH 0x1092f880
 

@@ -27,17 +27,17 @@ INSTANCE_IMPLEMENT(ISilentHillPersistentData, IEntity) // FUNCTION: SHH 0x10e2f1
 
 TSilentHillPersistentDataManager* TSilentHillPersistentDataManager::s_pInstance;
 unsigned char* TSilentHillPersistentDataManager::s_staticPersistentData = 0;
-
+// Starts with an empty list of persistent objects.
 ISilentHillPersistentData::ISilentHillPersistentData() // FUNCTION: SHH 0x10e2f190
 {
 }
-
+// Exposes the list of objects in the level whose state is to be kept.
 void ISilentHillPersistentData::Prop_Serialize() // FUNCTION: SHH 0x10e2f1f0
 {
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddInstPtrList<IObject>("Persistent Object List", m_dPersistentDataList, 0x200, 0)->SetHelpText("The list of objects which have data that needs to be persistent.");
 }
-
+// Draws a green link to every listed object in the editor.
 void ISilentHillPersistentData::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e2f240
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -45,7 +45,7 @@ void ISilentHillPersistentData::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& 
 	for (int i = 0; i < m_dPersistentDataList.Length(); i++)
 		dList.Add(new TInstRenderDataLink(this, m_dPersistentDataList.At(i), TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
 }
-
+// Reads or writes the persistent state of the listed objects, skipping empty entries.
 void ISilentHillPersistentData::SerializePersistentDataList(TArchive& aArchive) // FUNCTION: SHH 0x10e2f3e0
 {
 	for (int i = 0; i < m_dPersistentDataList.Length(); i++)
@@ -57,7 +57,7 @@ void ISilentHillPersistentData::SerializePersistentDataList(TArchive& aArchive) 
 		}
 	}
 }
-
+// Creates the manager and, if it does not exist yet, the buffer that keeps the data between maps.
 void TSilentHillPersistentDataManager::CreateInstance() // FUNCTION: SHH 0x10e2f460
 {
 	s_pInstance = new TSilentHillPersistentDataManager();
@@ -66,18 +66,18 @@ void TSilentHillPersistentDataManager::CreateInstance() // FUNCTION: SHH 0x10e2f
 		s_staticPersistentData = new unsigned char[0xA5000];
 	}
 }
-
+// Deletes the manager. The buffer that keeps the data between maps stays.
 void TSilentHillPersistentDataManager::DestroyInstance() // FUNCTION: SHH 0x10e2f510
 {
 	delete s_pInstance;
 	s_pInstance = 0;
 }
-
+// Returns the manager, or null if it has not been created.
 TSilentHillPersistentDataManager* TSilentHillPersistentDataManager::GetInstance() // FUNCTION: SHH 0x10e2f570
 {
 	return s_pInstance;
 }
-
+// Allocates and clears the persistent data of 675,840 bytes. Nothing counts as loaded yet.
 TSilentHillPersistentDataManager::TSilentHillPersistentDataManager() // FUNCTION: SHH 0x10e2f580
 {
 	m_bDataLoaded = false;
@@ -86,19 +86,19 @@ TSilentHillPersistentDataManager::TSilentHillPersistentDataManager() // FUNCTION
 	m_persistentData = new unsigned char[m_dataSize];
 	MemSet(m_persistentData, 0, m_dataSize);
 }
-
+// Frees the manager's copy of the persistent data.
 TSilentHillPersistentDataManager::~TSilentHillPersistentDataManager() // FUNCTION: SHH 0x10e2f610
 {
 	delete[] m_persistentData;
 	m_persistentData = 0;
 }
-
+// Records the player's health and items, then collects the whole state of the game.
 void TSilentHillPersistentDataManager::SaveCheckpoint() // FUNCTION: SHH 0x10e2f650
 {
 	UpdatePlayerInventoryString();
 	GatherPersistentData();
 }
-
+// Forgets the progress: resets the variables, items, health, costume and flashlight.
 void TSilentHillPersistentDataManager::ClearCheckpoint() // FUNCTION: SHH 0x10e2f670
 {
 	TVariableSystem::GetInstance()->ReloadVariableDefinitions(0);
@@ -108,13 +108,13 @@ void TSilentHillPersistentDataManager::ClearCheckpoint() // FUNCTION: SHH 0x10e2
 	IAlex::m_sCostumeIndex = 0;
 	TFlashlight::m_bOn = false;
 }
-
+// Takes over the data of a save game. DistributePersistentData then applies it to the game.
 void TSilentHillPersistentDataManager::CopySaveGameDataIntoPersistentData(const unsigned char* pData) // FUNCTION: SHH 0x10e2f6f0
 {
 	MemCpy(m_persistentData, pData, 0xA5000);
 	m_bDataLoaded = true;
 }
-
+// Takes over the data kept from the previous map, if the startup parameters ask for it.
 void TSilentHillPersistentDataManager::ReadInData() // FUNCTION: SHH 0x10e2f730
 {
 	if (IStandard->base.pIF->pStaticParams->loadPersistentData)
@@ -127,7 +127,7 @@ void TSilentHillPersistentDataManager::ReadInData() // FUNCTION: SHH 0x10e2f730
 		Temp_ClearDataFile();
 	}
 }
-
+// Keeps the data for the next map and sets the startup parameter that makes that map load it.
 void TSilentHillPersistentDataManager::WriteOutData() // FUNCTION: SHH 0x10e2f780
 {
 	IStandard->base.pIF->pStaticParams->loadPersistentData = true;
@@ -155,8 +155,8 @@ enum { PERSISTENT_DATA_LEVEL_SIZE = 0x7800, PERSISTENT_DATA_SIZE = 0xA5000 };
 
 
 
-
-
+// Collects the settings, player state, objectives, journal, variables and the state of the current level into
+// the persistent data, which has a fixed size.
 void TSilentHillPersistentDataManager::GatherPersistentData() // FUNCTION: SHH 0x10e2f7b0
 {
 
@@ -180,7 +180,7 @@ void TSilentHillPersistentDataManager::GatherPersistentData() // FUNCTION: SHH 0
 	MemCpy(m_persistentData, StdFile::MemoryFileQueryData(fileHandle), archiveLength);
 	StdFile::MemoryFileClose(fileHandle);
 }
-
+// Updates only the settings at the front of the persistent data. The recorded progress stays as it was.
 void TSilentHillPersistentDataManager::GatherSettings() // FUNCTION: SHH 0x10e2f950
 {
 	const TStdFileHandle* fileHandle = StdFile::MemoryFileOpen(WriteAccess, 0, 0);
@@ -196,7 +196,7 @@ void TSilentHillPersistentDataManager::GatherSettings() // FUNCTION: SHH 0x10e2f
 	MemCpy(m_persistentData, StdFile::MemoryFileQueryData(fileHandle), archiveLength);
 	StdFile::MemoryFileClose(fileHandle);
 }
-
+// Applies the loaded data to the game. If nothing was loaded, collects the current state instead.
 void TSilentHillPersistentDataManager::DistributePersistentData() // FUNCTION: SHH 0x10e2faf0
 {
 	if (!m_bDataLoaded)
@@ -210,7 +210,7 @@ void TSilentHillPersistentDataManager::DistributePersistentData() // FUNCTION: S
 	SerializeAllData(archive);
 	StdFile::MemoryFileClose(fileHandle);
 }
-
+// Reads or writes everything that is saved, in the fixed order of the save data.
 void TSilentHillPersistentDataManager::SerializeAllData(TArchive& archive) // FUNCTION: SHH 0x10e2fbb0
 {
 	SerializeSettings(archive);
@@ -220,7 +220,7 @@ void TSilentHillPersistentDataManager::SerializeAllData(TArchive& archive) // FU
 	SerializeVariableSystem(archive);
 	SerializeLevelData(archive);
 }
-
+// Reads or writes the radio volume, the controller settings and the loading screen tip.
 void TSilentHillPersistentDataManager::SerializeSettings(TArchive& archive) // FUNCTION: SHH 0x10e2fc10
 {
 	archive << ISilentHillRadio::s_globalRadioVolume;
@@ -242,7 +242,7 @@ void TSilentHillPersistentDataManager::SerializeSettings(TArchive& archive) // F
 			archive << loadingScreenTipString[i];
 	}
 }
-
+// Reads or writes the player's equipment, costume and health. Aborts if the save has another game version.
 void TSilentHillPersistentDataManager::SerializeRelevantParams(TArchive& archive) // FUNCTION: SHH 0x10e2fd50
 {
 
@@ -337,7 +337,7 @@ void TSilentHillPersistentDataManager::SerializeRelevantParams(TArchive& archive
 
 enum { MAX_INVENTORY_STRING_LENGTH = 2048 };
 enum { MAX_VARIABLESYSTEM_STRING_LENGTH = 4096 };
-
+// Reads or writes the text list of the player's items, always as 2048 characters.
 void TSilentHillPersistentDataManager::SerializePlayerInventory(TArchive& archive) // FUNCTION: SHH 0x10e30270
 {
 	char inventoryString[MAX_INVENTORY_STRING_LENGTH];
@@ -360,7 +360,7 @@ void TSilentHillPersistentDataManager::SerializePlayerInventory(TArchive& archiv
 			archive << inventoryString[i];
 	}
 }
-
+// Reads or writes the state of the objectives, the journal, the maps and the user interface.
 void TSilentHillPersistentDataManager::SerializePersistentSingletons(TArchive& archive) // FUNCTION: SHH 0x10e30420
 {
 	static_cast<ISilentHillObjectiveManager*>(ISilentHillObjectiveManager::GetSingleton())->SerializePersistentData(archive);
@@ -368,7 +368,7 @@ void TSilentHillPersistentDataManager::SerializePersistentSingletons(TArchive& a
 	static_cast<ISilentHillMapManager*>(ISilentHillMapManager::GetSingleton())->SerializePersistentData(archive);
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SerializePersistentData(archive);
 }
-
+// Reads or writes all game variables as one text, padded to 4096 characters.
 void TSilentHillPersistentDataManager::SerializeVariableSystem(TArchive& archive) // FUNCTION: SHH 0x10e304b0
 {
 	TString variableString;
@@ -391,7 +391,7 @@ void TSilentHillPersistentDataManager::SerializeVariableSystem(TArchive& archive
 		archive.Serialize(szFixedVarSpace, MAX_VARIABLESYSTEM_STRING_LENGTH);
 	}
 }
-
+// Reads or writes the state of the current level in that level's own slot. A few maps are not saved.
 void TSilentHillPersistentDataManager::SerializeLevelData(TArchive& archive) // FUNCTION: SHH 0x10e30660
 {
 	TString fullLevelName;
@@ -501,7 +501,7 @@ void TSilentHillPersistentDataManager::SerializeLevelData(TArchive& archive) // 
 
 	ASSERTMSG(archive.Pos() < levelArchivePosition + PERSISTENT_DATA_LEVEL_SIZE, "archive.Pos() %d levelArchivePosition %d");
 }
-
+// Records the player's health, items with their ammo, and equipped item. Does nothing in the shell.
 void TSilentHillPersistentDataManager::UpdatePlayerInventoryString() // FUNCTION: SHH 0x10e30e50
 {
 	TString fullLevelName;
@@ -555,7 +555,7 @@ void TSilentHillPersistentDataManager::UpdatePlayerInventoryString() // FUNCTION
 		}
 	}
 }
-
+// Does nothing: it returns before the call that would delete the data file.
 void TSilentHillPersistentDataManager::Temp_ClearDataFile() // FUNCTION: SHH 0x10e311a0
 {
 	// The PC build keeps the persistent data in memory, so the file is never deleted.
@@ -564,7 +564,7 @@ void TSilentHillPersistentDataManager::Temp_ClearDataFile() // FUNCTION: SHH 0x1
 
 	StdFile::Delete("persistentData.per");
 }
-
+// Copies the data kept in memory from the last map. The file is never read. Always returns true.
 bool TSilentHillPersistentDataManager::Temp_ReadDataFile() // FUNCTION: SHH 0x10e311d0
 {
 	bool bLoaded = false;
@@ -589,7 +589,7 @@ bool TSilentHillPersistentDataManager::Temp_ReadDataFile() // FUNCTION: SHH 0x10
 
 	return bLoaded;
 }
-
+// Copies the data to the buffer that outlives the map. The file is never written.
 void TSilentHillPersistentDataManager::Temp_WriteDataFile() // FUNCTION: SHH 0x10e31320
 {
 	bool bSaved = false;
@@ -608,11 +608,11 @@ void TSilentHillPersistentDataManager::Temp_WriteDataFile() // FUNCTION: SHH 0x1
 		}
 	}
 }
-
+// Leaves the level name unset.
 TLevelData::TLevelData() // FUNCTION: SHH 0x10e313b0
 {
 }
-
+// Stores the level name, cut to 19 characters.
 TLevelData::TLevelData(const TString& levelName) // FUNCTION: SHH 0x10e313c0
 {
 	TString modifiedLevelName(levelName);
@@ -623,12 +623,12 @@ TLevelData::TLevelData(const TString& levelName) // FUNCTION: SHH 0x10e313c0
 	}
 	StrCpy(m_levelName, *modifiedLevelName);
 }
-
+// Compares the names without regard to case. A name of 20 or more characters never matches.
 bool TLevelData::IsLevel(const TString& levelName) // FUNCTION: SHH 0x10e31470
 {
 	return StrNICmp(m_levelName, *levelName, sizeof(m_levelName)) == 0;
 }
-
+// Reads or writes the level name, and prints it after reading.
 void TLevelData::Serialize(TArchive& archive) // FUNCTION: SHH 0x10e314a0
 {
 	unsigned int offset = archive.Pos();
@@ -639,12 +639,12 @@ void TLevelData::Serialize(TArchive& archive) // FUNCTION: SHH 0x10e314a0
 		printf("Read level name at offset 0x%x as '%s'\n", offset, m_levelName);
 	}
 }
-
+// Starts an empty list.
 TLevelList::TLevelList() // FUNCTION: SHH 0x10e31500
 {
 	nextLevelData = 0;
 }
-
+// Returns the level's index, which is also the number of its slot in the save data, or -1 if not listed.
 int TLevelList::GetIndex(const TString& levelName) // FUNCTION: SHH 0x10e31550
 {
 	for (int i = 0; i < MAX_SILENT_HILL_LEVELS; i++)
@@ -716,14 +716,14 @@ int TLevelList::GetIndex(const TString& levelName) // FUNCTION: SHH 0x10e31550
 
 
 
-
+// Appends a level to the list. There is room for 18 names, but the assert already fails when the 18th is added.
 void TLevelList::AddLevel(const TString& levelName) // FUNCTION: SHH 0x10e315a0
 {
 	dLevelData[nextLevelData] = TLevelData(levelName);
 	nextLevelData++;
 	ASSERT(nextLevelData < MAX_SILENT_HILL_LEVELS);
 }
-
+// Reads or writes the number of listed levels and all 18 name fields.
 void TLevelList::Serialize(TArchive& archive) // FUNCTION: SHH 0x10e31630
 {
 	archive << nextLevelData;

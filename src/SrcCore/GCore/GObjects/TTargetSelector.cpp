@@ -11,7 +11,7 @@ TTargetSelector::TTargetSelector() : m_lastValidCondition(0), m_targetID(-1) // 
 }
 
 
-
+// Resets all conditions and forgets which one was in charge. The current target stays.
 void TTargetSelector::Reset() // FUNCTION: SHH 0x106f2150
 {
 	TTargetConditionBase** Condition = m_dConditions.Begin();
@@ -24,8 +24,8 @@ void TTargetSelector::Reset() // FUNCTION: SHH 0x106f2150
 	m_lastValidCondition = 0;
 }
 
-
-
+// Adds a condition with a lower priority than those already in the list. One that is already there isn't added
+// again.
 void TTargetSelector::AddCondition(TTargetConditionBase* pCondition) // FUNCTION: SHH 0x106f21b0
 {
 	if (m_dConditions.Contains(pCondition))
@@ -34,8 +34,8 @@ void TTargetSelector::AddCondition(TTargetConditionBase* pCondition) // FUNCTION
 	m_dConditions.Add(pCondition);
 }
 
-
-
+// Adds a condition just above the one with the lowest priority, which stays the last resort. One that is
+// already there isn't added again.
 void TTargetSelector::InsertBeforeLastCondition(TTargetConditionBase* pCondition) // FUNCTION: SHH 0x106f21e0
 {
 	if (m_dConditions.Contains(pCondition))
@@ -51,8 +51,8 @@ void TTargetSelector::InsertBeforeLastCondition(TTargetConditionBase* pCondition
 		m_dConditions.Add(pCondition);
 }
 
-
-
+// Updates the conditions in order of priority until one is true, and takes the target of that one, which can be
+// none. The later conditions aren't updated. If none is true, the old target stays.
 void TTargetSelector::RunConditions(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x106f2260
 {
 	bool bSuccess = false;
@@ -84,13 +84,13 @@ void TTargetSelector::RunConditions(ICharacter* pChar, float elapsed) // FUNCTIO
 
 }
 
-
+// Returns the current target, or 0 if there is none or it no longer exists.
 IObject* TTargetSelector::GetTarget() // FUNCTION: SHH 0x106f2360
 {
 	return TGO::GetObject(m_targetID, false);
 }
 
-
+// Lets the condition in charge draw its debug text.
 void TTargetSelector::RenderDebug(int nDebugLine) // FUNCTION: SHH 0x106f2380
 {
 	if (m_lastValidCondition)
@@ -105,7 +105,7 @@ void TTargetSelector::RenderDebug(int nDebugLine) // FUNCTION: SHH 0x106f2380
 
 }
 
-
+// Tells every condition which one is in charge now.
 void TTargetSelector::InformAllConditionsOfChange(TTargetConditionBase* pCondition) // FUNCTION: SHH 0x106f23b0
 {
 	TTargetConditionBase** Condition = m_dConditions.Begin();
@@ -116,7 +116,7 @@ void TTargetSelector::InformAllConditionsOfChange(TTargetConditionBase* pConditi
 		++Condition;
 	}
 }
-
+// Returns the first condition of the given type or of a type derived from it, or 0.
 TTargetConditionBase* TTargetSelector::GetConditionOfType(TTypeInfoPrim aTypeInfo) // FUNCTION: SHH 0x106f2410
 {
 	TTargetConditionBase** Condition = m_dConditions.Begin();
@@ -131,7 +131,7 @@ TTargetConditionBase* TTargetSelector::GetConditionOfType(TTypeInfoPrim aTypeInf
 
 	return 0;
 }
-
+// Returns the first condition whose type has the given name (upper or lower case doesn't matter), or 0.
 TTargetConditionBase* TTargetSelector::GetConditionWithName(const char* name) // FUNCTION: SHH 0x106f2480
 {
 	TTargetConditionBase** Condition = m_dConditions.Begin();

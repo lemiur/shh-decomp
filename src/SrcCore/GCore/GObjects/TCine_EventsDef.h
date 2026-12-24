@@ -135,8 +135,8 @@ struct TCinematic;
 
 
 
-
-
+// Something that happens at a given time in a cinematic, such as a new position, a trigger or a line of
+// dialogue. Each event has an ID that is unique among the loaded events.
 struct TCine_Event : public TCorePropertyHandler, public TRefLinkBase
 {
 
@@ -151,30 +151,30 @@ struct TCine_Event : public TCorePropertyHandler, public TRefLinkBase
 	void NewID(); // tcine_events.cpp:427
 
 
-
-
+	// Returns a copy of the event. Each class that can be placed in a cinematic must override it; this version
+	// raises an assert and returns 0.
 	virtual TCine_Event* Duplicate() { ASSERTMSG(false, "This should never be called!"); return 0; } // FUNCTION: SHH 0x1077f8a0
 	virtual bool IsEventDataEqual(TCine_Event* pEvent) { ASSERTMSG(false, "This should never be called!"); return false; } // FUNCTION: SHH 0x1077fe40
-
+	// Must be overridden with the type number of the class; this version raises an assert and returns -1.
 	virtual int GetEventType() { ASSERTMSG(false, "This should never be called!"); return -1; } // FUNCTION: SHH 0x1077f960
 	virtual TRGB GetColor() { ASSERTMSG(false, "This should never be called!"); return TRGB(0.0f, 0.0f, 0.0f); } // FUNCTION: SHH 0x1077fa20
-
+	// Must be overridden with the display name; this version raises an assert and returns an empty string.
 	virtual TString GetDescription() { ASSERTMSG(false, "This should never be called!"); return TString(""); } // FUNCTION: SHH 0x1077fb20
 	virtual TString GetValue() { ASSERTMSG(false, "This should never be called!"); return TString(""); } // FUNCTION: SHH 0x1077fc10
 	virtual void Serialize(TArchive& aArchive); // override, tcine_events.cpp:433
 
-
+	// Returns whether the event's value blends into that of the next event. False unless overridden.
 	virtual bool IsInterpolatedEvent() { return false; } // FUNCTION: SHH 0x1077e770
 	virtual bool IsPhaseEvent() { return false; } // FUNCTION: SHH 0x1077e780
 	virtual bool IsInstantEvent() { return false; } // FUNCTION: SHH 0x1077ed80
-
+	// Returns whether the event also runs when the cinematic's time is set directly. False unless overridden.
 	virtual bool IsJoggable() { return false; } // FUNCTION: SHH 0x1077e790
 	virtual bool DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) { return false; } // FUNCTION: SHH 0x1077ed90
 
 
 
 
-
+	// Returns the time in seconds at which the event starts.
 	virtual float GetBeginTime() const { return m_fTime; } // FUNCTION: SHH 0x1077e7a0
 	virtual float GetEndTime() const { return m_fTime; } // FUNCTION: SHH 0x1077e7c0
 	static void OnMapUnload(); // tcine_events.cpp:314

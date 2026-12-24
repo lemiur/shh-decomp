@@ -31,13 +31,13 @@ struct TUISimpleRenderParameters;
 struct TUIControllerStreamGroup;
 
 enum { UI_TEXT_LINE_MAX_LENGTH = 256, UI_WORD_WRAPPED_TEXT_MAX_LENGTH = 1024 };
-
+// One line of a word-wrapped text, stored as its own null-terminated string.
 struct TUITextLine
 {
 	TUITextLine(const unsigned short* pSrc, unsigned short index, int count);
 	unsigned short lineInfo[UI_TEXT_LINE_MAX_LENGTH];
 };
-
+// Base of everything a UI screen can show. An item is placed relative to its parent and can have children.
 struct TUIScreenItem : public TUIElement
 {
 	TUIScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
@@ -85,7 +85,7 @@ private:
 	float m_alpha;
 	bool m_bVisible;
 };
-
+// Shows one line of translated text, found by its tag.
 struct TUITextScreenItem : public TUIScreenItem
 {
 	TUITextScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
@@ -124,7 +124,7 @@ struct TUITextScreenItem : public TUIScreenItem
 	virtual void Render();
 	virtual void Clone(TUITextScreenItem* pScreenItem);
 	virtual void SetText(TIDString);
-
+	// Shows the given string directly. The string is not copied, so it must stay valid while it is shown.
 	virtual void SetText(const unsigned short* pText) { m_pText = pText; } // FUNCTION: SHH 0x10804a20
 	virtual void ClearText();
 	virtual int GetWidth() const;
@@ -135,7 +135,7 @@ struct TUITextScreenItem : public TUIScreenItem
 	void SetHorizontalJustification(UIJustification eJustification) { m_eHorizontalJustification = eJustification; }
 	void SetVerticalJustification(UIJustification eJustification) { m_eVerticalJustification = eJustification; }
 	TIDString GetFontName() const;
-
+	// Returns the name of the text color, which the screen list turns into an actual color.
 	TIDString GetColorName() const { return m_colorName; } // FUNCTION: SHH 0x10804b10
 	TIDString GetTextTag() const { return m_textTag; } // FUNCTION: SHH 0x10804b80
 
@@ -164,7 +164,7 @@ private:
 	float m_widthScale;
 	bool m_bRenderPost3D;
 };
-
+// Shows a longer text broken into lines, and can scroll through it.
 struct TUIWordWrappedTextScreenItem : public TUITextScreenItem
 {
 	TUIWordWrappedTextScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
@@ -233,7 +233,7 @@ protected:
 
 
 
-
+	// Extension point for a space in the text. Nothing calls it, or OnLineEndEvent() below.
 	virtual bool OnSpaceEvent() { return false; } // FUNCTION: SHH 0x10804ef0
 	virtual bool OnCharacterEvent(unsigned short* pText, unsigned short pCharacter, int& currentIndex, int& lineWidth, int& lastSpaceIndex, int& totalStringLength, int& currentLine, int& lineStartIndex, bool& bSpaceFound);
 	virtual bool OnLineEndEvent() { return false; } // FUNCTION: SHH 0x10804f00
@@ -244,7 +244,7 @@ private:
 	int m_startingLine;
 	TArray<TUITextLine *> m_dTextLines;
 };
-
+// Shows a string that is not in the translation tables, such as a number.
 struct TUINonLocalizedTextScreenItem : public TUITextScreenItem
 {
 	TUINonLocalizedTextScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
@@ -259,7 +259,7 @@ private:
 	localization::TTextModified m_nonLocalizedText;
 	TString m_text;
 };
-
+// A light that shines on the UI meshes that are linked to it. The light itself is not drawn.
 struct TUILightScreenItem : public TUIScreenItem
 {
 	TUILightScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
@@ -276,7 +276,7 @@ private:
 	TRndPixelLight* m_pLight;
 	int m_range;
 };
-
+// Base for items whose resources can be loaded by a stream group.
 struct TUIStreamingScreenItem : public TUIScreenItem
 {
 	TUIStreamingScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
@@ -288,7 +288,7 @@ struct TUIStreamingScreenItem : public TUIScreenItem
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void PreCache();
 	virtual void Init();
-
+	// Called when the item's stream group has been loaded. Does nothing by default.
 	virtual void OnStreamGroupLoaded() {} // FUNCTION: SHH 0x10805050
 	virtual void OnStreamGroupUnloaded() {} // FUNCTION: SHH 0x10805060
 	bool IsLoaded() const;
@@ -301,7 +301,7 @@ private:
 	TUIControllerStreamGroup* m_pStreamGroup;
 	TIDString m_streamingGroupName;
 };
-
+// Shows a texture in its own size, centered on the item's position.
 struct TUITextureScreenItem : public TUIStreamingScreenItem
 {
 	TUITextureScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
@@ -329,7 +329,7 @@ struct TUITextureScreenItem : public TUIStreamingScreenItem
 	virtual void GetRenderParams(TUISimpleRenderParameters& params) const;
 
 
-
+	// Returns the width at which the texture is drawn: its own width, as there is no scaling here.
 	virtual int GetRenderWidth() const { return GetBaseWidth(); } // FUNCTION: SHH 0x108051d0
 	virtual int GetRenderHeight() const { return GetBaseHeight(); } // FUNCTION: SHH 0x108051f0
 	virtual unsigned int GetRenderFlags() const;
@@ -345,7 +345,7 @@ private:
 	bool m_bHideIfUsingMouse;
 	bool m_bHideIfNotUsingMouse;
 };
-
+// A texture item that can be scaled, rotated, mirrored, colored and aligned, or show part of the texture.
 struct TUIHeavyTextureScreenItem : public TUITextureScreenItem
 {
 	TUIHeavyTextureScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
@@ -411,7 +411,7 @@ private:
 	bool m_bInvertHorizontally;
 	bool m_bPost3D;
 };
-
+// Shows a 3D model, or a weapon from the game, as part of the UI.
 struct TUIMeshScreenItem : public TUIStreamingScreenItem
 {
 	TUIMeshScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);
@@ -498,7 +498,7 @@ private:
 	float m_scale;
 	bool m_bRenderInWorldList;
 };
-
+// The mouse cursor. Hidden until something makes it visible.
 struct TUIMouseCursorScreenItem : public TUIHeavyTextureScreenItem
 {
 	TUIMouseCursorScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen);

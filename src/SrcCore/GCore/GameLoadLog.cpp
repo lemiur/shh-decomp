@@ -46,14 +46,14 @@ TTrivialMemoryPool* TGameLoadLog::m_persistentMemPool = 0; // GLOBAL: SHH 0x11a9
 
 
 
-
+// Removes all lines. The screen changes only when the log is drawn the next time.
 void TGameLoadLog::Clear() // FUNCTION: SHH 0x101ec4c0
 {
 	if (m_stringTable) m_stringTable->Reset();
 
 	m_nString = 0;
 }
-
+// Adds a line drawn by callback(x, y, pData). Once the log scrolls, the line no longer has its own callback.
 void TGameLoadLog::Custom(void (*callback)(float, float, void*), void* pData, bool treatAsTemporary, bool updateRender) // FUNCTION: SHH 0x101ec4f0
 {
 	if (!m_enabled)
@@ -86,7 +86,7 @@ void TGameLoadLog::Custom(void (*callback)(float, float, void*), void* pData, bo
 		Render();
 }
 
-
+// Adds a line, and drops the oldest of 24 if full. A temporary line is replaced by the next message.
 void TGameLoadLog::Message(const char* string, bool treatAsTemporary, bool updateRender, TRGB color) // FUNCTION: SHH 0x101ec670
 {
 	if (!m_enabled)
@@ -123,13 +123,13 @@ void TGameLoadLog::Message(const char* string, bool treatAsTemporary, bool updat
 		Render();
 }
 
-
-
+// Turns the loading log on or off. While it is off, new messages are dropped and nothing is drawn. Lines that
+// are already there are kept.
 void TGameLoadLog::SetEnabled(bool enable) // FUNCTION: SHH 0x101ec860
 {
 	m_enabled = enable;
 }
-
+// Draws the lines of the loading log and presents the frame at once. Does nothing while the log is off.
 void TGameLoadLog::Render() // FUNCTION: SHH 0x101ec870
 {
 	if (!m_enabled)

@@ -5,7 +5,7 @@ short sq_idx_Nightmare_Death;
 short sq_idx_Nightmare_DeathShort;
 
 
-
+// Falls dead with the clip for a shot in the head. At frame 88 the clip freezes and the death state takes over.
 SCRIPT_SEQUENCE(seq_Nightmare_Death, char_script_Nightmare, "Nightmare_Death", sq_idx_Nightmare_Death) // FUNCTION: SHH 0x10bc78f0
 
 SCRIPT_SEQUENCE_INIT(seq_Nightmare_Death) // FUNCTION: SHH 0x10bc7940
@@ -53,7 +53,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Nightmare_Death)
 
 
 
-
+// The same death clip, played to its end before it freezes and the death state takes over.
 SCRIPT_SEQUENCE(seq_Nightmare_DeathShort, char_script_Nightmare, "Nightmare_DeathShort", sq_idx_Nightmare_DeathShort) // FUNCTION: SHH 0x10bc7cd0
 
 SCRIPT_SEQUENCE_INIT(seq_Nightmare_DeathShort) // FUNCTION: SHH 0x10bc7d20

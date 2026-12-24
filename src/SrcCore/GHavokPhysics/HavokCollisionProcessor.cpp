@@ -89,22 +89,22 @@ void TGlobalCollisionListener::contactPointAddedCallback(hkpContactPointAddedEve
 
 
 
-
+// Does nothing when two bodies stop touching.
 void TGlobalCollisionListener::contactPointRemovedCallback(hkpContactPointRemovedEvent& event) // FUNCTION: SHH 0x10f78e70
 {
 
 }
-
+// Does nothing; contacts are not changed while Havok processes them.
 void TGlobalCollisionListener::contactProcessCallback(hkpContactProcessEvent& event) // FUNCTION: SHH 0x10f78e80
 {
 
 }
-
+// Does nothing when Havok confirms a new contact.
 void TGlobalCollisionListener::contactPointConfirmedCallback(hkpContactPointConfirmedEvent& event) // FUNCTION: SHH 0x10f78e90
 {
 
 }
-
+// Reports a ragdoll contact to the owners of both bodies, in the same way as the global listener.
 void TRagdollCollisionListener::contactPointAddedCallback(hkpContactPointAddedEvent& event) // FUNCTION: SHH 0x10f78ea0
 {
 	TGlobalCollisionListener::contactPointAddedCallback(event);
@@ -124,8 +124,8 @@ void TRagdollCollisionListener::contactPointAddedCallback(hkpContactPointAddedEv
 
 
 
-
-
+// Returns the shared listener for ragdoll bodies, creating it on the first call. Its constructor also registers
+// it for every contact in that world. The world passed in later calls is ignored.
 TRagdollCollisionListener* TRagdollCollisionListener::Instance(TWorld* world) // FUNCTION: SHH 0x10f78ec0
 {
 	if (!ms_pInstance)
@@ -142,7 +142,7 @@ TRagdollCollisionListener* TRagdollCollisionListener::Instance(TWorld* world) //
 
 // FUNCTION: SHH 0x10f791c0 // Compiler-generated global listener deleting destructor.
 // FUNCTION: SHH 0x10f79200 // Compiler-generated ragdoll listener deleting destructor.
-
+// Does nothing, so that a listener only has to override this if it wants to change contacts.
 inline void hkpCollisionListener::contactProcessCallback(hkpContactProcessEvent& event) // FUNCTION: SHH 0x10f79150
 {
 }

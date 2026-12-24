@@ -56,7 +56,7 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Smog) // FUNCTION: SHH 0x109d8830 // FUN
 
 
 
-
+// Adds the Smog's three states: idle, navigation and the common Nightmare death.
 void char_script_Smog::AddStates() // FUNCTION: SHH 0x109d89e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -66,8 +66,8 @@ void char_script_Smog::AddStates() // FUNCTION: SHH 0x109d89e0
 }
 
 
-
-
+// Defines the collision capsules for the legs, spine, ribs and forearms. Each lung has two: a normal one, and a
+// pivot one that takes the hits while the lungs are covered.
 void char_script_Smog::InitCollision() // FUNCTION: SHH 0x109d8bb0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -92,7 +92,7 @@ void char_script_Smog::InitCollision() // FUNCTION: SHH 0x109d8bb0
 
 
 
-
+// Preloads the Smog's smoke effects and sounds.
 void char_script_Smog::PreCache() // FUNCTION: SHH 0x109d8d60
 {
 	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -106,8 +106,8 @@ void char_script_Smog::PreCache() // FUNCTION: SHH 0x109d8d60
 	c.SoundPreCache("Smog_Vocal18");
 }
 
-
-
+// Sets up sounds, health and stun points (more on hard difficulty), the bounds and the debug watches. The bound
+// at the head is created but not put into the world here.
 void char_script_Smog::InitScript() // FUNCTION: SHH 0x109d8f40
 {
 	parent::InitScript(); SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -144,20 +144,20 @@ void char_script_Smog::InitScript() // FUNCTION: SHH 0x109d8f40
 }
 
 
-
+// Does nothing beyond the parent's setup when the level starts.
 void char_script_Smog::InitInLevel() // FUNCTION: SHH 0x109d94f0
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Smog); }
 
 
 
 
-
+// Starts no effects of its own.
 void char_script_Smog::StartFX() // FUNCTION: SHH 0x109d9510
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Smog); }
 
 
-
-
+// Stops the Smog's suck, bellow, cloud and spew effects as far as they are running. With the test flag that
+// disables the smog effects set, leaves suck and bellow alone.
 void char_script_Smog::StopFX() // FUNCTION: SHH 0x109d9530
 {
 	parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -173,14 +173,14 @@ void char_script_Smog::StopFX() // FUNCTION: SHH 0x109d9530
 
 
 
-
+// Does nothing beyond the parent's tick.
 void char_script_Smog::TickScript(float elapsed) // FUNCTION: SHH 0x109d95f0
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Smog); }
 
 
 
 
-
+// Adds one condition to the parent's: flag 0x1000000 holds only while the Smog is immune to shotguns.
 bool char_script_Smog::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109d9620
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog); bool pass = true;
@@ -189,8 +189,8 @@ bool char_script_Smog::IsMoveConditionMet(unsigned int moveCondition, float dama
 	return pass;
 }
 
-
-
+// Offers the attacks. A stunned target gets the rib attack or the vomit taunt. Otherwise the Smog uses its
+// smoke burst or bellow, and the rib attack only once the target has been close in front of it for 150 ticks.
 void char_script_Smog::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x109d9690
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog); parent::ExecuteCommonMoves(elapsed);
@@ -220,7 +220,7 @@ void char_script_Smog::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x109d
 
 
 
-
+// Adds no conditions of its own; the parent decides about every action.
 bool char_script_Smog::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x109d9910
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -298,8 +298,8 @@ void char_script_Smog::HandleAction(EAIActionType action, EAIScriptEvent event, 
 }
 
 
-
-
+// Moves the Smog towards its stalk target, slower the closer it is: full speed beyond 300 units, 0.4 within
+// 100. Within 100 units it only moves while it faces more than 22.5 degrees away.
 void char_script_Smog::Action_UpdateFaceTarget(TAIBrain& Brain) // FUNCTION: SHH 0x109d9b90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -312,8 +312,8 @@ void char_script_Smog::Action_UpdateFaceTarget(TAIBrain& Brain) // FUNCTION: SHH
 }
 
 
-
-
+// Runs a named script. "IsSmog" tells an interactive mesh that the character is a Smog; every other name goes
+// to the parent.
 bool char_script_Smog::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x109d9d00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -329,7 +329,7 @@ bool char_script_Smog::Script_ExecuteScript(const TIDString& ScriptName, void* _
 
 
 
-
+// Adds no wound types for the Smog. The parent chooses one unless that has been done already.
 void char_script_Smog::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109d9df0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Smog); if (!bHandled)
 	parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
@@ -353,14 +353,14 @@ void char_script_Smog::DetermineWoundDamageType(bool& bHandled, EAICharClass& at
 
 
 
-
+// Adds no wound effects for the Smog. The parent takes care of the wound unless that has been done already.
 void char_script_Smog::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x109d9e40
 { SCRIPT_CHARACTER_CONTEXT(char_script_Smog); if (!bHandled)
 	parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
 
 
-
-
+// Updates the variables, ticks the states and runs the conditional scripts. On the first tick it also runs the
+// one-time script before them.
 void char_script_Smog::TickStateManager(float elapsed) // FUNCTION: SHH 0x109d9e90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -376,8 +376,8 @@ void char_script_Smog::TickStateManager(float elapsed) // FUNCTION: SHH 0x109d9e
 }
 
 
-
-
+// Decides whether the Smog breathes smoke. It stops while stunned, during an attack (except for a time after a
+// smoke burst has started) and some time after death.
 void char_script_Smog::UpdateVariables(float elapsed) // FUNCTION: SHH 0x109d9f10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -392,7 +392,7 @@ void char_script_Smog::UpdateVariables(float elapsed) // FUNCTION: SHH 0x109d9f1
 
 
 
-
+// Runs the parent's first-tick script and adds nothing.
 void char_script_Smog::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x109d9ff0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog); parent::ExecuteFirstScriptTick(elapsed);
@@ -402,9 +402,9 @@ void char_script_Smog::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x
 
 
 
-
-
-
+// Exposes the lungs to hits while the current sequence is marked as vulnerable. Stun damage then counts a
+// quarter, otherwise one and a half times. After death, lets the smoke cloud run out. Also updates the smoke,
+// unless no time has passed, and the blisters.
 void char_script_Smog::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x109da020
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -448,7 +448,7 @@ void char_script_Smog::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH
 
 
 
-
+// Does nothing. The Smog keeps its bounds as they are.
 void char_script_Smog::Bounds_Update() // FUNCTION: SHH 0x109da1d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog); // NOTE: original declares c and never uses it
@@ -492,8 +492,8 @@ void char_script_Smog::Bounds_Update() // FUNCTION: SHH 0x109da1d0
 }
 
 
-
-
+// Plays the layer that moves the Smog's blisters, except during attacks and grabs. After death, starts the
+// death version of the layer once.
 void char_script_Smog::Anim_UpdateBlisters() // FUNCTION: SHH 0x109da1f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -514,9 +514,9 @@ void char_script_Smog::Anim_UpdateBlisters() // FUNCTION: SHH 0x109da1f0
 
 
 
-
-
-
+// Switches the smoke effects at the mouth on or off, following bSmokeBurstOn. The spew starts first and the
+// lasting cloud joins it 3 ticks later. While the cloud is on, asks for area damage about every 10 ticks, which
+// is switched off by default (see Damage_AreaEffect).
 void char_script_Smog::Effects_UpdateSmokeCloud() // FUNCTION: SHH 0x109da300
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);
@@ -582,9 +582,9 @@ void char_script_Smog::Effects_UpdateSmokeCloud() // FUNCTION: SHH 0x109da300
 }
 
 
-
-
-
+// Damages every living human character within the radius, and returns true if there was one. Does nothing by
+// default, because InitLocals sets the test flag bTest_DisableSmogAreaDamage and nothing in the code clears it.
+// The check for god mode has no effect.
 bool char_script_Smog::Damage_AreaEffect(float rAmount, float rRadius) // FUNCTION: SHH 0x109da750
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Smog);

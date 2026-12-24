@@ -33,12 +33,12 @@ TSilentHillObjectiveDatabase* ISilentHillObjectiveManager::m_pDatabase; // GLOBA
 
 INSTANCE_IMPLEMENT(ISilentHillObjectiveTrigger, IEntity) // FUNCTION: SHH 0x10d7fbd0 // FUNCTION: SHH 0x10d7fbe0 // FUNCTION: SHH 0x10d7fbf0 // FUNCTION: SHH 0x10d7fc00 // FUNCTION: SHH 0x10d7fc10
 
-
+// Defaults to switching the objective off and showing the objective icon on the HUD.
 ISilentHillObjectiveTrigger::ISilentHillObjectiveTrigger() : m_eObjectiveState(ObjectiveState_Off), m_bShowUIElement(true) // FUNCTION: SHH 0x10d7fc50
 {
 
 }
-
+// Exposes the objective, its new state and whether to show the icon. The editor offers a list of names.
 void ISilentHillObjectiveTrigger::Prop_Serialize() // FUNCTION: SHH 0x10d7fcd0
 {
 	Parent::Prop_Serialize();
@@ -58,7 +58,7 @@ void ISilentHillObjectiveTrigger::Prop_Serialize() // FUNCTION: SHH 0x10d7fcd0
 	GetClassScriptDef()->Prop_AddDrp("New State", reinterpret_cast<unsigned int&>(m_eObjectiveState), 0, g_ObjectiveStates, 4);
 	GetClassScriptDef()->Prop_AddBool("Show UI Element", m_bShowUIElement, 0)->SetHelpText("Should the UI Animation play when this object is triggered, to let the player know his objectives have been updated.");
 }
-
+// Gives the objective its new state, and tells the player with an icon on the HUD if set to do so.
 void ISilentHillObjectiveTrigger::Trigger() // FUNCTION: SHH 0x10d7fe00
 {
 	if (m_bShowUIElement)
@@ -70,25 +70,25 @@ void ISilentHillObjectiveTrigger::Trigger() // FUNCTION: SHH 0x10d7fe00
 
 
 
-
+// Starts as an objective that is off.
 TSilentHillObjective::TSilentHillObjective() : m_eObjectiveState(ObjectiveState_Off) // FUNCTION: SHH 0x10d7fe70
 {
 
 }
 
-
+// Starts as an objective with this name and text that is off.
 TSilentHillObjective::TSilentHillObjective(const TIDString& entryName, const TIDString& textTag) : m_eObjectiveState(ObjectiveState_Off) // FUNCTION: SHH 0x10d7fee0
 {
 	m_entryName = entryName;
 	m_textTag = textTag;
 }
-
+// Reads the objective's name and its text.
 void TSilentHillObjective::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d7ff70 // Stack reservation and this offset differ: retail has 8 more bytes and a zeroed dword (open, as TAssetTree::TFileDirPair::XML_Serialize).
 {
 	f.XML_Attr("Name", m_entryName);
 	f.XML_Attr("TextTag", m_textTag);
 }
-
+// Saves or loads the objective's state. Returns false if the archive reports an error.
 bool TSilentHillObjective::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d7ffb0
 {
 	aArchive << reinterpret_cast<int&>(m_eObjectiveState);
@@ -97,12 +97,12 @@ bool TSilentHillObjective::SerializePersistentData(TArchive& aArchive) // FUNCTI
 
 
 
-
+// Starts empty. The objectives come from the XML file.
 TSilentHillObjectiveDatabase::TSilentHillObjectiveDatabase() // FUNCTION: SHH 0x10d7ffe0
 {
 
 }
-
+// Changes the state of the objective with this name: off, on, complete or failed.
 void TSilentHillObjectiveDatabase::SetObjectiveState(TIDString entryName, EObjectiveState eState) // FUNCTION: SHH 0x10d80010
 {
 	for (int i = 0; i < m_dObjectiveList.Length(); i++)
@@ -113,7 +113,7 @@ void TSilentHillObjectiveDatabase::SetObjectiveState(TIDString entryName, EObjec
 		}
 	}
 }
-
+// Returns the state of the objective with this name. Unknown names count as off.
 EObjectiveState TSilentHillObjectiveDatabase::GetObjectiveState(TIDString entryName) const // FUNCTION: SHH 0x10d80150
 {
 	for (int i = 0; i < m_dObjectiveList.Length(); i++)
@@ -126,17 +126,17 @@ EObjectiveState TSilentHillObjectiveDatabase::GetObjectiveState(TIDString entryN
 
 	return ObjectiveState_Off;
 }
-
+// Copies all objectives into the list, whatever their state.
 void TSilentHillObjectiveDatabase::GetObjectiveList(TArray<TSilentHillObjective>& dObjectiveList) // FUNCTION: SHH 0x10d802a0
 {
 	dObjectiveList = m_dObjectiveList; }
 
-
+// Reads the list of objectives.
 void TSilentHillObjectiveDatabase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d802c0
 {
 	f.XML_ElementList<TSilentHillObjective>("Entry", m_dObjectiveList, 0x7fffffff); }
 
-
+// Saves or loads the state of all objectives, in list order. Returns false if the archive reports an error.
 bool TSilentHillObjectiveDatabase::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d80300
 {
 	for (int i = 0; i < m_dObjectiveList.Length(); i++)
@@ -146,7 +146,7 @@ bool TSilentHillObjectiveDatabase::SerializePersistentData(TArchive& aArchive) /
 
 	return aArchive.errorMessage == 0;
 }
-
+// Adds the names of all objectives to the list.
 void TSilentHillObjectiveDatabase::SlayEd_GetObjectiveNameList(TArray<TIDString>& dObjectiveNameList) // FUNCTION: SHH 0x10d80360
 {
 	for (int i = 0; i < m_dObjectiveList.Length(); i++)
@@ -154,7 +154,7 @@ void TSilentHillObjectiveDatabase::SlayEd_GetObjectiveNameList(TArray<TIDString>
 		dObjectiveNameList.Add(m_dObjectiveList[i].GetEntryName());
 	}
 }
-
+// Switches every objective off again.
 void TSilentHillObjectiveDatabase::Reset() // FUNCTION: SHH 0x10d80400
 {
 	for (int i = 0; i < m_dObjectiveList.Length(); i++)
@@ -169,12 +169,12 @@ void TSilentHillObjectiveDatabase::Reset() // FUNCTION: SHH 0x10d80400
 INSTANCE_IMPLEMENT(ISilentHillObjectiveManager, IEntity) // FUNCTION: SHH 0x10d80450 // FUNCTION: SHH 0x10d80460 // FUNCTION: SHH 0x10d80470 // FUNCTION: SHH 0x10d80480 // FUNCTION: SHH 0x10d80490
 
 
-
+// Marks the manager as a singleton.
 ISilentHillObjectiveManager::ISilentHillObjectiveManager() // FUNCTION: SHH 0x10d804d0
 {
 	managerFlags |= MANAGERFLAG_SINGLETON;
 }
-
+// Reads the objective database if that has not happened yet. Returns false only if the base set-up fails.
 bool ISilentHillObjectiveManager::Init() // FUNCTION: SHH 0x10d80510
 {
 	if (!Parent::Init())
@@ -185,13 +185,13 @@ bool ISilentHillObjectiveManager::Init() // FUNCTION: SHH 0x10d80510
 
 	return true;
 }
-
+// Switches every objective off again, if the database is loaded.
 void ISilentHillObjectiveManager::ResetDatabase() // FUNCTION: SHH 0x10d80540
 {
 	if (m_pDatabase) m_pDatabase->Reset();
 }
 
-
+// Saves or loads the state of all objectives. Reads the database first if needed.
 bool ISilentHillObjectiveManager::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d80560
 {
 	if (!m_pDatabase)
@@ -199,7 +199,7 @@ bool ISilentHillObjectiveManager::SerializePersistentData(TArchive& aArchive) //
 
 	return m_pDatabase->SerializePersistentData(aArchive);
 }
-
+// Adds the names of all objectives to the list. The editor reads the database first if needed.
 void ISilentHillObjectiveManager::SlayEd_GetObjectiveNameList(TArray<TIDString>& dObjectiveNameList) // FUNCTION: SHH 0x10d80590
 {
 	if (TGO::RunningEditor() && !m_pDatabase)
@@ -208,7 +208,7 @@ void ISilentHillObjectiveManager::SlayEd_GetObjectiveNameList(TArray<TIDString>&
 	if (m_pDatabase)
 		m_pDatabase->SlayEd_GetObjectiveNameList(dObjectiveNameList);
 }
-
+// Loads ObjectiveDatabase.xml ahead of time, in its binary form if that is enabled and exists.
 void ISilentHillObjectiveManager::PreCache() // FUNCTION: SHH 0x10d805d0
 {
 
@@ -224,13 +224,13 @@ void ISilentHillObjectiveManager::PreCache() // FUNCTION: SHH 0x10d805d0
 		IStandard->base.pIF->pRes->PreCache(objectiveXMLFile, RESOURCETYPE_XML, 0);
 	}
 }
-
+// Deletes the objective database.
 void ISilentHillObjectiveManager::Object_Remove() // FUNCTION: SHH 0x10d806b0
 {
 	delete m_pDatabase;
 	m_pDatabase = 0;
 }
-
+// Reads the objective database again from its XML file. If that fails, m_pDatabase points to deleted memory.
 void ISilentHillObjectiveManager::LoadXMLFile() // FUNCTION: SHH 0x10d80710
 {
 	if (m_pDatabase)

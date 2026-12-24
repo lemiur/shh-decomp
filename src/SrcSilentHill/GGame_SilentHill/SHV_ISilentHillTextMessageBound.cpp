@@ -38,7 +38,7 @@ const char* g_TextMessageLocations[] = { "Middle", "Bottom", 0 };
 #include "scene/RndConvexHull.h"
 #include "SHV_SHELL_GameScript.h"
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
+// Defaults to white text at the bottom of the screen that stays up until it is removed.
 TTextMessageBoundData::TTextMessageBoundData() // FUNCTION: SHH 0x10d5a580
 {
 	ColorName = TIDStringLiteral("White");
@@ -46,7 +46,7 @@ TTextMessageBoundData::TTextMessageBoundData() // FUNCTION: SHH 0x10d5a580
 	Justification = _UI::Justify_Center_Left_Aligned;
 	TimeToDisplay = -1.0f;
 }
-
+// Exposes one page of the message: text tag, color, screen location, justification and display time.
 void TTextMessageBoundData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5a640
 {
 	pScriptDef->Prop_AddIDStr("Text Tag", Tag, 0)->SetHelpText("The Text Tag from the strings file.");
@@ -80,12 +80,12 @@ ISilentHillTextMessageBound* ISilentHillTextMessageBound::m_spCurrentBound = 0;
 
 
 
-
+// Defaults: the player must face the same way as the bound within 45 degrees and has to press a button to read.
 ISilentHillTextMessageBound::ISilentHillTextMessageBound() // FUNCTION: SHH 0x10d5a7c0
 	: m_acceptableAngle(45.0f), m_linkedItemDepth(20.0f), m_linkedItemXRotation(0.0f), m_linkedItemYRotation(0.0f), m_linkedItemZRotation(0.0f), m_currentIndex(0),
 	  m_bDisplayAutomatically(false), m_bUnderLDControl(false), m_bImmobilizePlayer(false), m_bBlurScreen(false), m_bActive(false), m_bAllowStickInput(false), m_bRequiresBackButtonToExit(false), m_bCannotExitManually(false), m_bExitWhenCombatWheelActive(false), m_bExitWhenQuickInventoryActive(false), m_bCannotBackOut(false), m_bActivatedThisFrame(false)
 { m_dontManageIfReferenced = true; }
-
+// Adds nothing to the base set-up. Returns false if that fails.
 bool ISilentHillTextMessageBound::Init() // FUNCTION: SHH 0x10d5a980
 {
 	if (!IBound::Init())
@@ -93,7 +93,7 @@ bool ISilentHillTextMessageBound::Init() // FUNCTION: SHH 0x10d5a980
 	return true;
 }
 
-
+// Closes an open message when the bound is removed, without firing its "Trigger On Exit" object.
 void ISilentHillTextMessageBound::Object_Remove() // FUNCTION: SHH 0x10d5a9a0
 {
 	IObject::Object_Remove();
@@ -110,8 +110,8 @@ void ISilentHillTextMessageBound::Object_Remove() // FUNCTION: SHH 0x10d5a9a0
 
 
 
-
-
+// Exposes the text pages, the objects to trigger, the linked object to show with the text, the facing angle,
+// and the rules for opening, paging and leaving the message.
 void ISilentHillTextMessageBound::Prop_Serialize() // FUNCTION: SHH 0x10d5aa20
 {
 	IBound::Prop_Serialize(); GetClassScriptDef()->Prop_AddGrpList_("Text Data List", m_dTextTagList, 32, 0, __FILE__, __LINE__)->SetHelpText("Entries in the strings file.");
@@ -137,12 +137,12 @@ void ISilentHillTextMessageBound::Prop_Serialize() // FUNCTION: SHH 0x10d5aa20
 }
 
 
-
+// Returns the name of the icon that marks the bound in the editor.
 const char* ISilentHillTextMessageBound::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10d5af10
 {
 	return "text";
 }
-
+// Draws editor links to the linked object (blue) and to the object triggered on exit (red).
 void ISilentHillTextMessageBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10d5af20
 {
 	IBound::SlayEd_QueryDrawInfo(dList);
@@ -157,7 +157,7 @@ void ISilentHillTextMessageBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>
 		dList.Add(new TInstRenderDataLink(this, m_pTriggerOnExit, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 	}
 }
-
+// Shows the prompt, opens, pages and closes the message. Does nothing until touched or triggered.
 void ISilentHillTextMessageBound::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10d5b210
 {
 	if (!(managerFlags & 8))
@@ -262,7 +262,7 @@ void ISilentHillTextMessageBound::Tick(const TGTickParams& params) // FUNCTION: 
 		Activate();
 	}
 }
-
+// When the player walks in and no message is open, starts ticking and offers the action prompt.
 void ISilentHillTextMessageBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10d5b540
 {
 	IBound::Event_Touch(params);
@@ -277,8 +277,8 @@ void ISilentHillTextMessageBound::Event_Touch(const TEventParams_Touch& params) 
 
 
 
-
-
+// Closes the message and removes the prompt when the player leaves. Ignored if the message immobilizes the
+// player and was opened since the last tick.
 void ISilentHillTextMessageBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x10d5b5a0
 {
 	IBound::Event_UnTouch(params);
@@ -293,8 +293,8 @@ void ISilentHillTextMessageBound::Event_UnTouch(const TEventParams_UnTouch& para
 
 
 
-
-
+// Opens the message from a level script. It then ignores where the player looks and skips most of the checks
+// that can stop it from opening.
 void ISilentHillTextMessageBound::Trigger() // FUNCTION: SHH 0x10d5b610
 {
 	IBound::Trigger();
@@ -304,7 +304,7 @@ void ISilentHillTextMessageBound::Trigger() // FUNCTION: SHH 0x10d5b610
 }
 
 
-
+// Closes the message and stops ticking, but also runs the base Trigger rather than the base UnTrigger.
 void ISilentHillTextMessageBound::UnTrigger() // FUNCTION: SHH 0x10d5b640
 {
 	// This override also calls the base Trigger handler.
@@ -361,7 +361,7 @@ void ISilentHillTextMessageBound::Activate() // FUNCTION: SHH 0x10d5b670
 		m_bActivatedThisFrame = false;
 }
 
-
+// Closes the open message, undoes its effects on the player and screen, and fires "Trigger On Exit".
 void ISilentHillTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5b920
 {
 	if (!m_bActive)
@@ -384,7 +384,7 @@ void ISilentHillTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5b920
 	if (m_pTriggerOnExit.GetPtr())
 		GlobalSendTrigger(m_pTriggerOnExit.GetPtr(), false, 0, false, 0, false);
 }
-
+// Shows the linked object's model in front of the camera, over a veil. Without a model, only the veil.
 void ISilentHillTextMessageBound::SetupInspectItem() // FUNCTION: SHH 0x10d5b9e0
 {
 	if (!m_pLinkedObject.GetPtr())
@@ -411,7 +411,7 @@ void ISilentHillTextMessageBound::SetupInspectItem() // FUNCTION: SHH 0x10d5b9e0
 
 
 }
-
+// Takes the linked object's model and the background veil off the screen.
 void ISilentHillTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5bb60
 {
 	if (!m_pLinkedObject.GetPtr())
@@ -421,7 +421,7 @@ void ISilentHillTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5bb60
 
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
 }
-
+// For an immobilizing message, locks camera and player input, stops the player and plays the idle animation.
 void ISilentHillTextMessageBound::RemovePlayerControl() // FUNCTION: SHH 0x10d5bba0
 {
 	if (!m_bImmobilizePlayer) return;
@@ -439,7 +439,7 @@ void ISilentHillTextMessageBound::RemovePlayerControl() // FUNCTION: SHH 0x10d5b
 		pPlayer->TriggerToSequence(pPlayer, "Idle", 0.0f, 0, false, 1.0f, false);
 	}
 }
-
+// Unlocks the camera and the player's input again after a message that immobilizes the player.
 void ISilentHillTextMessageBound::ReturnPlayerControl() // FUNCTION: SHH 0x10d5bcc0
 {
 	if (!m_bImmobilizePlayer) return;
@@ -450,7 +450,7 @@ void ISilentHillTextMessageBound::ReturnPlayerControl() // FUNCTION: SHH 0x10d5b
 	unsigned char nInputStream = IStandard->base.pIF->pDynamicParams->inputstream;
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(nInputStream, false, false);
 }
-
+// Starts the investigation depth-of-field blur, if this message is set to blur the screen.
 void ISilentHillTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5bd20
 {
 	if (!m_bBlurScreen)
@@ -458,7 +458,7 @@ void ISilentHillTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5bd20
 
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SetTriggerableEffect("SFX_DepthOfField", "InvestigationBlur_UI", INVESTIGATION_BLUR_CHANNEL);
 }
-
+// Ends the blur that StartScreenBlur began, if this message is set to blur the screen.
 void ISilentHillTextMessageBound::ClearScreenBlur() // FUNCTION: SHH 0x10d5bd60
 {
 	if (!m_bBlurScreen)
@@ -466,17 +466,17 @@ void ISilentHillTextMessageBound::ClearScreenBlur() // FUNCTION: SHH 0x10d5bd60
 
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(INVESTIGATION_BLUR_CHANNEL);
 }
-
+// Sets the manager flag that lets Tick run for this bound.
 void ISilentHillTextMessageBound::EnableMessageTick() // FUNCTION: SHH 0x10d5bd90
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 }
-
+// Clears the manager flag, so that Tick does nothing for this bound.
 void ISilentHillTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5bdb0
 {
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
-
+// Queues the invitation text in white, if there is one, it is not up yet and the player faces the right way.
 void ISilentHillTextMessageBound::EnableActionPrompt() // FUNCTION: SHH 0x10d5bdd0
 {
 	if (m_actionPromptTag.IsEmpty())
@@ -491,14 +491,14 @@ void ISilentHillTextMessageBound::EnableActionPrompt() // FUNCTION: SHH 0x10d5bd
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_actionPromptTag, TIDStringLiteral("White"), 0.0f, 1, 3, false);
 }
 
-
+// Removes the invitation text from the screen and from the queue.
 void ISilentHillTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5bef0
 {
 	if (m_actionPromptTag.IsEmpty())
 		return;
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_actionPromptTag);
 }
-
+// Returns true if the invitation text is on screen or waiting for its turn.
 bool ISilentHillTextMessageBound::IsActionPromptDisplaying() // FUNCTION: SHH 0x10d5bf70
 {
 	if (m_actionPromptTag.IsEmpty())
@@ -512,7 +512,7 @@ bool ISilentHillTextMessageBound::IsActionPromptDisplaying() // FUNCTION: SHH 0x
 
 	return false;
 }
-
+// Queues the current page of text for display. Its Justification setting is ignored.
 void ISilentHillTextMessageBound::QueueTextMessage() // FUNCTION: SHH 0x10d5c030
 {
 	if (m_currentIndex >= m_dTextTagList.Length())
@@ -520,7 +520,7 @@ void ISilentHillTextMessageBound::QueueTextMessage() // FUNCTION: SHH 0x10d5c030
 
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_dTextTagList[m_currentIndex].Tag, m_dTextTagList[m_currentIndex].ColorName, m_dTextTagList[m_currentIndex].TimeToDisplay, m_dTextTagList[m_currentIndex].Location, 3, false);
 }
-
+// Removes the current page of text from the screen and from the queue.
 void ISilentHillTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5c140
 {
 	if (m_currentIndex >= m_dTextTagList.Length())
@@ -528,7 +528,7 @@ void ISilentHillTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5c14
 
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_dTextTagList[m_currentIndex].Tag);
 }
-
+// Closes the message on the player's request. On the last page, also fires "Trigger On Finished".
 void ISilentHillTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: SHH 0x10d5c1c0
 {
 	Deactivate();
@@ -539,7 +539,7 @@ void ISilentHillTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: S
 	if (m_pTriggerOnFinished.GetPtr() && m_currentIndex >= m_dTextTagList.Length() - 1)
 		GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
 }
-
+// Goes to the next page once this one shows. After the last, closes the message if the settings allow.
 void ISilentHillTextMessageBound::IncrementCurrentIndex() // FUNCTION: SHH 0x10d5c250
 {
 
@@ -582,12 +582,12 @@ void ISilentHillTextMessageBound::DecrementCurrentIndex() // FUNCTION: SHH 0x10d
 
 	QueueTextMessage();
 }
-
+// Goes back to the first page of text.
 void ISilentHillTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5c3f0
 {
 	m_currentIndex = 0;
 }
-
+// Shows the "next" button hint, and "back" if allowed, for a message that immobilizes the player.
 void ISilentHillTextMessageBound::EnableHelpButtons() // FUNCTION: SHH 0x10d5c410
 {
 	if (!m_bImmobilizePlayer)
@@ -601,7 +601,7 @@ void ISilentHillTextMessageBound::EnableHelpButtons() // FUNCTION: SHH 0x10d5c41
 
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Activate(dButtons);
 }
-
+// Hides the one or two button hints that EnableHelpButtons showed.
 void ISilentHillTextMessageBound::DisableHelpButtons() // FUNCTION: SHH 0x10d5c5f0
 {
 	if (!m_bImmobilizePlayer)
@@ -612,7 +612,7 @@ void ISilentHillTextMessageBound::DisableHelpButtons() // FUNCTION: SHH 0x10d5c5
 	else
 		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(1);
 }
-
+// Shows the veil behind an inspected object on the HUD.
 void ISilentHillTextMessageBound::EnableBackgroundVeil() // FUNCTION: SHH 0x10d5c650
 {
 	_UI::TUIScreenItem* pScreenItem = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("TextMessage_Background");
@@ -620,7 +620,7 @@ void ISilentHillTextMessageBound::EnableBackgroundVeil() // FUNCTION: SHH 0x10d5
 	if (pScreenItem)
 		pScreenItem->SetVisible(true);
 }
-
+// Hides the veil behind an inspected object on the HUD.
 void ISilentHillTextMessageBound::DisableBackgroundVeil() // FUNCTION: SHH 0x10d5c6f0
 {
 	_UI::TUIScreenItem* pScreenItem = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("TextMessage_Background");
@@ -628,12 +628,12 @@ void ISilentHillTextMessageBound::DisableBackgroundVeil() // FUNCTION: SHH 0x10d
 	if (pScreenItem)
 		pScreenItem->SetVisible(false);
 }
-
+// Returns true while this bound's message is open.
 bool ISilentHillTextMessageBound::IsTextMessageActive() // FUNCTION: SHH 0x10d5c790
 {
 	return m_bActive;
 }
-
+// Returns true if the player presses the button that opens the message and turns its pages.
 bool ISilentHillTextMessageBound::CheckActionButton() // FUNCTION: SHH 0x10d5c7b0
 {
 	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
@@ -642,7 +642,7 @@ bool ISilentHillTextMessageBound::CheckActionButton() // FUNCTION: SHH 0x10d5c7b
 		return true;
 	return false;
 }
-
+// Returns true if the player presses the back button and this message allows backing out.
 bool ISilentHillTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5c7f0
 {
 	if (m_bCannotExitManually)
@@ -657,7 +657,7 @@ bool ISilentHillTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5c7f0
 		return true;
 	return false;
 }
-
+// Turns pages with the previous and next buttons, or a stick pushed past a quarter, if the message allows it.
 void ISilentHillTextMessageBound::HandleStickInput() // FUNCTION: SHH 0x10d5c860
 {
 	enum { PREVIOUS_MESSAGE_BUTTON = 0x26, NEXT_MESSAGE_BUTTON = 0x27, PREVIOUS_MESSAGE_STICK = 0x2a, NEXT_MESSAGE_STICK = 0x2b };
@@ -674,7 +674,7 @@ void ISilentHillTextMessageBound::HandleStickInput() // FUNCTION: SHH 0x10d5c860
 
 
 }
-
+// Returns true if the player faces the same way as the bound, within the acceptable angle.
 bool ISilentHillTextMessageBound::CheckOrientation() // FUNCTION: SHH 0x10d5c910
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -697,7 +697,7 @@ bool ISilentHillTextMessageBound::CheckOrientation() // FUNCTION: SHH 0x10d5c910
 }
 
 INSTANCE_IMPLEMENT(ISHTextMessageBoundManager, IEntity) // FUNCTION: SHH 0x10d5ca50 // FUNCTION: SHH 0x10d5ca60 // FUNCTION: SHH 0x10d5ca70 // FUNCTION: SHH 0x10d5ca80 // FUNCTION: SHH 0x10d5ca90
-
+// Turns on ticking for the manager, which starts with no bounds collected.
 ISHTextMessageBoundManager::ISHTextMessageBoundManager() // FUNCTION: SHH 0x10d5cad0
 {
 	managerFlags |= MANAGERFLAG_UNK2000000 | MANAGERFLAG_UNK8;
@@ -759,14 +759,14 @@ ISHTextMessageBoundManager::ISHTextMessageBoundManager() // FUNCTION: SHH 0x10d5
 
 
 
-
+// Stores the collected bounds, and which of them lie in each world sector.
 void ISHTextMessageBoundManager::Prop_Serialize() // FUNCTION: SHH 0x10d5cb70
 {
 	IObject::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddGrpList_("SectorData", m_dSectors, 256, 0, __FILE__, __LINE__);
 	GetClassScriptDef()->Prop_AddGrpList_("BoundData", m_dBounds, 256, 0, __FILE__, __LINE__);
 }
-
+// Copies a message bound into the manager and files it by sector and hull. False if no sector contains it.
 bool ISHTextMessageBoundManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION: SHH 0x10d5cc00
 {
 	ISilentHillTextMessageBound* pBound = rtti_cast<ISilentHillTextMessageBound>(pObject);
@@ -830,7 +830,7 @@ bool ISHTextMessageBoundManager::SlayEd_BorrowData(IObject* pObject) // FUNCTION
 	}
 	return bAdded;
 }
-
+// Ticks each bound near the player and tells the ones he left that he is gone. Can also draw the bounds.
 void ISHTextMessageBoundManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10d5d1a0
 {
 	IObject::Tick(params);
@@ -971,7 +971,7 @@ void ISHTextMessageBoundManager::Tick(const TGTickParams& params) // FUNCTION: S
 
 
 
-
+// Prepares the size values of all stored bounds. Returns false if the base set-up fails.
 bool ISHTextMessageBoundManager::Init() // FUNCTION: SHH 0x10d5d840
 {
 	if (!IEntity::Init())
@@ -986,12 +986,12 @@ bool ISHTextMessageBoundManager::Init() // FUNCTION: SHH 0x10d5d840
 
 
 
-
+// Stores the sector's hulls, each with the bounds inside it.
 void TTextMessageBoundSector::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5d8b0
 {
 	pScriptDef->Prop_AddGrpList_("HullData", m_dHulls, 256, 0, __FILE__, __LINE__);
 }
-
+// Stores the indices of the bounds inside this hull.
 void TTextMessageBoundHull::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5d8f0
 {
 	// Keep the original spelling of the serialized property.
@@ -1015,17 +1015,17 @@ void TTextMessageBoundHull::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: 
 
 
 
-
+// Defaults: the player must face the same way as the bound within 45 degrees and has to press a button to read.
 TTextMessageBound::TTextMessageBound() // FUNCTION: SHH 0x10d5d930
 	: m_acceptableAngle(45.0f), m_linkedItemDepth(20.0f), m_linkedItemXRotation(0.0f), m_linkedItemYRotation(0.0f), m_linkedItemZRotation(0.0f), m_currentIndex(0),
 	  m_bDisplayAutomatically(false), m_bUnderLDControl(false), m_bImmobilizePlayer(false), m_bBlurScreen(false), m_bActive(false), m_bAllowStickInput(false), m_bRequiresBackButtonToExit(false), m_bCannotExitManually(false), m_bExitWhenCombatWheelActive(false), m_bExitWhenQuickInventoryActive(false), m_bCannotBackOut(false), m_TickEnabled(false), m_InBound(false)
 {}
-
+// Computes the size values that the inside test needs. Call it once the bound's dimensions are loaded.
 void TTextMessageBound::Init() // FUNCTION: SHH 0x10d5dae0
 {
 	m_bound.Init();
 }
-
+// Exposes the same settings as ISilentHillTextMessageBound, plus the shape and position of the bound.
 void TTextMessageBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5db00
 {
 	pScriptDef->Prop_AddGrpList_("Text Data List", m_dTextTagList, 32, 0, __FILE__, __LINE__)->SetHelpText("Entries in the strings file.");
@@ -1050,7 +1050,7 @@ void TTextMessageBound::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 
 	pScriptDef->Prop_AddIDStr("Invitation Message", m_actionPromptTag, 0)->SetHelpText("The Invitation Message to display to the player, from the strings file.");
 	m_bound.Prop_Serialize(pScriptDef);
 }
-
+// Detects the player entering or leaving, then shows the prompt and opens, pages or closes the message.
 void TTextMessageBound::Tick(const TMatrix4& playerMatrix) // FUNCTION: SHH 0x10d5dee0
 {
 	if (m_bound.PointInBound(TVector(playerMatrix.rl)))
@@ -1163,7 +1163,7 @@ void TTextMessageBound::Tick(const TMatrix4& playerMatrix) // FUNCTION: SHH 0x10
 	}
 }
 
-
+// Marks the player as inside, starts ticking and offers the prompt. Ignored while the message is open.
 void TTextMessageBound::Event_Touch() // FUNCTION: SHH 0x10d5e2f0
 {
 	if (m_bActive)
@@ -1177,8 +1177,8 @@ void TTextMessageBound::Event_Touch() // FUNCTION: SHH 0x10d5e2f0
 
 
 
-
-
+// Marks the player as outside, closes the message and removes the prompt. Ignored while an open message
+// immobilizes the player.
 void TTextMessageBound::Event_UnTouch() // FUNCTION: SHH 0x10d5e330
 {
 	if (m_bActive && m_bImmobilizePlayer)
@@ -1192,19 +1192,19 @@ void TTextMessageBound::Event_UnTouch() // FUNCTION: SHH 0x10d5e330
 
 
 
-
+// Lets Tick go beyond the check for the player entering or leaving.
 void TTextMessageBound::EnableMessageTick() // FUNCTION: SHH 0x10d5e380
 {
 	m_TickEnabled = true;
 }
 
-
+// Limits Tick to the check for the player entering or leaving.
 void TTextMessageBound::DisableMessageTick() // FUNCTION: SHH 0x10d5e3a0
 {
 	m_TickEnabled = false;
 }
 
-
+// Opens the message, unless the player is dead, busy or in a cutscene, or another text is in the way.
 void TTextMessageBound::Activate() // FUNCTION: SHH 0x10d5e3c0
 {
 	if (m_bActive)
@@ -1255,7 +1255,7 @@ void TTextMessageBound::Activate() // FUNCTION: SHH 0x10d5e3c0
 
 }
 
-
+// Closes the open message, undoes its effects on the player and screen, and fires "Trigger On Exit".
 void TTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5e630
 {
 	if (!m_bActive)
@@ -1275,7 +1275,7 @@ void TTextMessageBound::Deactivate() // FUNCTION: SHH 0x10d5e630
 	if (m_pTriggerOnExit.GetPtr())
 		IObject::GlobalSendTrigger(m_pTriggerOnExit.GetPtr(), false, 0, false, 0, false);
 }
-
+// Shows the linked object's model in front of the camera, over a veil. Without a model, only the veil.
 void TTextMessageBound::SetupInspectItem() // FUNCTION: SHH 0x10d5e6e0
 {
 	if (!m_pLinkedObject.GetPtr())
@@ -1298,7 +1298,7 @@ void TTextMessageBound::SetupInspectItem() // FUNCTION: SHH 0x10d5e6e0
 
 	IStandard->base.pIF->pRes->EndStreamGroup();
 }
-
+// Takes the linked object's model and the background veil off the screen.
 void TTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5e860
 {
 	if (!m_pLinkedObject.GetPtr())
@@ -1308,7 +1308,7 @@ void TTextMessageBound::ClearInspectItem() // FUNCTION: SHH 0x10d5e860
 
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
 }
-
+// For an immobilizing message, locks camera and player input, stops the player and plays the idle animation.
 void TTextMessageBound::RemovePlayerControl() // FUNCTION: SHH 0x10d5e8a0
 {
 	if (!m_bImmobilizePlayer) return;
@@ -1326,7 +1326,7 @@ void TTextMessageBound::RemovePlayerControl() // FUNCTION: SHH 0x10d5e8a0
 		pPlayer->TriggerToSequence(pPlayer, "Idle", 0.0f, 0, false, 1.0f, false);
 	}
 }
-
+// Unlocks the camera and the player's input again after a message that immobilizes the player.
 void TTextMessageBound::ReturnPlayerControl() // FUNCTION: SHH 0x10d5e9c0
 {
 	if (!m_bImmobilizePlayer) return;
@@ -1337,7 +1337,7 @@ void TTextMessageBound::ReturnPlayerControl() // FUNCTION: SHH 0x10d5e9c0
 	unsigned char nInputStream = IStandard->base.pIF->pDynamicParams->inputstream;
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->LockInputStream(nInputStream, false, false);
 }
-
+// Starts the investigation depth-of-field blur, if this message is set to blur the screen.
 void TTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5ea20
 {
 	if (!m_bBlurScreen)
@@ -1345,7 +1345,7 @@ void TTextMessageBound::StartScreenBlur() // FUNCTION: SHH 0x10d5ea20
 
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SetTriggerableEffect("SFX_DepthOfField", "InvestigationBlur_UI", INVESTIGATION_BLUR_CHANNEL);
 }
-
+// Ends the blur that StartScreenBlur began, if this message is set to blur the screen.
 void TTextMessageBound::ClearScreenBlur() // FUNCTION: SHH 0x10d5ea60
 {
 	if (!m_bBlurScreen)
@@ -1353,7 +1353,7 @@ void TTextMessageBound::ClearScreenBlur() // FUNCTION: SHH 0x10d5ea60
 
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(INVESTIGATION_BLUR_CHANNEL);
 }
-
+// Queues the invitation text in white, if there is one, it is not up yet and the player faces the right way.
 void TTextMessageBound::EnableActionPrompt() // FUNCTION: SHH 0x10d5ea90
 {
 	if (m_actionPromptTag.IsEmpty())
@@ -1368,14 +1368,14 @@ void TTextMessageBound::EnableActionPrompt() // FUNCTION: SHH 0x10d5ea90
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_actionPromptTag, TIDStringLiteral("White"), 0.0f, 1, 3, false);
 }
 
-
+// Removes the invitation text from the screen and from the queue.
 void TTextMessageBound::DisableActionPrompt() // FUNCTION: SHH 0x10d5ebb0
 {
 	if (m_actionPromptTag.IsEmpty())
 		return;
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_actionPromptTag);
 }
-
+// Returns true if the invitation text is on screen or waiting for its turn.
 bool TTextMessageBound::IsActionPromptDisplaying() // FUNCTION: SHH 0x10d5ec30
 {
 	if (m_actionPromptTag.IsEmpty())
@@ -1389,7 +1389,7 @@ bool TTextMessageBound::IsActionPromptDisplaying() // FUNCTION: SHH 0x10d5ec30
 
 	return false;
 }
-
+// Queues the current page of text for display. Its Justification setting is ignored.
 void TTextMessageBound::QueueTextMessage() // FUNCTION: SHH 0x10d5ecf0
 {
 	if (m_currentIndex >= m_dTextTagList.Length())
@@ -1397,7 +1397,7 @@ void TTextMessageBound::QueueTextMessage() // FUNCTION: SHH 0x10d5ecf0
 
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_dTextTagList[m_currentIndex].Tag, m_dTextTagList[m_currentIndex].ColorName, m_dTextTagList[m_currentIndex].TimeToDisplay, m_dTextTagList[m_currentIndex].Location, 3, false);
 }
-
+// Removes the current page of text from the screen and from the queue.
 void TTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5edf0
 {
 	if (m_currentIndex >= m_dTextTagList.Length())
@@ -1406,7 +1406,7 @@ void TTextMessageBound::RemoveTextMessage() // FUNCTION: SHH 0x10d5edf0
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_dTextTagList[m_currentIndex].Tag);
 }
 
-
+// Closes the message on the player's request. On the last page, also fires "Trigger On Finished".
 void TTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: SHH 0x10d5ee70
 {
 	Deactivate();
@@ -1414,7 +1414,7 @@ void TTextMessageBound::DeactivateThroughPlayerAction() // FUNCTION: SHH 0x10d5e
 	if (m_pTriggerOnFinished.GetPtr() && m_currentIndex >= m_dTextTagList.Length() - 1)
 		IObject::GlobalSendTrigger(m_pTriggerOnFinished.GetPtr(), false, 0, false, 0, false);
 }
-
+// Goes to the next page once this one shows. After the last, closes the message if the settings allow.
 void TTextMessageBound::IncrementCurrentIndex() // FUNCTION: SHH 0x10d5eee0
 {
 
@@ -1439,7 +1439,7 @@ void TTextMessageBound::IncrementCurrentIndex() // FUNCTION: SHH 0x10d5eee0
 
 	QueueTextMessage();
 }
-
+// Goes back one page. Does nothing on the first page, or while the current page is not on screen.
 void TTextMessageBound::DecrementCurrentIndex() // FUNCTION: SHH 0x10d5efd0
 {
 	if (m_dTextTagList.Length() != 0 && !static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_IsCurrent(m_dTextTagList[m_currentIndex].Tag))
@@ -1452,12 +1452,12 @@ void TTextMessageBound::DecrementCurrentIndex() // FUNCTION: SHH 0x10d5efd0
 	m_currentIndex--;
 	QueueTextMessage();
 }
-
+// Goes back to the first page of text.
 void TTextMessageBound::ResetCurrentIndex() // FUNCTION: SHH 0x10d5f080
 {
 	m_currentIndex = 0;
 }
-
+// Shows the "next" button hint, and "back" if allowed, for a message that immobilizes the player.
 void TTextMessageBound::EnableHelpButtons() // FUNCTION: SHH 0x10d5f0a0
 {
 	if (!m_bImmobilizePlayer)
@@ -1471,7 +1471,7 @@ void TTextMessageBound::EnableHelpButtons() // FUNCTION: SHH 0x10d5f0a0
 
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Activate(dButtons);
 }
-
+// Hides the one or two button hints that EnableHelpButtons showed.
 void TTextMessageBound::DisableHelpButtons() // FUNCTION: SHH 0x10d5f280
 {
 	if (!m_bImmobilizePlayer)
@@ -1482,7 +1482,7 @@ void TTextMessageBound::DisableHelpButtons() // FUNCTION: SHH 0x10d5f280
 	else
 		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->HelpButton_Deactivate(1);
 }
-
+// Shows the veil behind an inspected object on the HUD.
 void TTextMessageBound::EnableBackgroundVeil() // FUNCTION: SHH 0x10d5f2e0
 {
 	_UI::TUIScreenItem* pScreenItem = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("TextMessage_Background");
@@ -1490,7 +1490,7 @@ void TTextMessageBound::EnableBackgroundVeil() // FUNCTION: SHH 0x10d5f2e0
 	if (pScreenItem)
 		pScreenItem->SetVisible(true);
 }
-
+// Hides the veil behind an inspected object on the HUD.
 void TTextMessageBound::DisableBackgroundVeil() // FUNCTION: SHH 0x10d5f380
 {
 	_UI::TUIScreenItem* pScreenItem = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("TextMessage_Background");
@@ -1498,12 +1498,12 @@ void TTextMessageBound::DisableBackgroundVeil() // FUNCTION: SHH 0x10d5f380
 	if (pScreenItem)
 		pScreenItem->SetVisible(false);
 }
-
+// Returns true while this bound's message is open.
 bool TTextMessageBound::IsTextMessageActive() // FUNCTION: SHH 0x10d5f420
 {
 	return m_bActive;
 }
-
+// Returns true if the player presses the button that opens the message and turns its pages.
 bool TTextMessageBound::CheckActionButton() // FUNCTION: SHH 0x10d5f440
 {
 	unsigned char inputStream = static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream);
@@ -1515,7 +1515,7 @@ bool TTextMessageBound::CheckActionButton() // FUNCTION: SHH 0x10d5f440
 
 
 
-
+// Returns true if the player presses the back button and this message allows backing out.
 bool TTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5f480
 {
 	if (m_bCannotExitManually)
@@ -1532,8 +1532,8 @@ bool TTextMessageBound::CheckBackButton() // FUNCTION: SHH 0x10d5f480
 }
 
 
-
-
+// Turns pages with the previous and next controls, if the message allows it. The stick must be pushed at least
+// a quarter of the way.
 void TTextMessageBound::HandleStickInput() // FUNCTION: SHH 0x10d5f4f0
 {
 	enum { PREVIOUS_MESSAGE_BUTTON = 0x26, NEXT_MESSAGE_BUTTON = 0x27, PREVIOUS_MESSAGE_STICK = 0x2a, NEXT_MESSAGE_STICK = 0x2b };
@@ -1547,7 +1547,7 @@ void TTextMessageBound::HandleStickInput() // FUNCTION: SHH 0x10d5f4f0
 	else if (TGO::GetButton(NEXT_MESSAGE_BUTTON, inputStream, true) || TGO::GetControl(NEXT_MESSAGE_STICK, inputStream) > 0.25)
 		IncrementCurrentIndex();
 }
-
+// Returns true if the player faces the same way as the bound, within the acceptable angle.
 bool TTextMessageBound::CheckOrientation(const TMatrix4& playerMatrix) // FUNCTION: SHH 0x10d5f5a0
 {
 	TVector playerFacing = playerMatrix.rz;
@@ -1566,7 +1566,7 @@ bool TTextMessageBound::CheckOrientation(const TMatrix4& playerMatrix) // FUNCTI
 
 	return true;
 }
-
+// Copies the settings, shape and position of a placed bound. "Cannot Back Out" is not copied.
 void TTextMessageBound::SetData(ISilentHillTextMessageBound* pBound) // FUNCTION: SHH 0x10d5f6d0
 {
 	if (!pBound)
@@ -1605,7 +1605,7 @@ void TTextMessageBound::SetData(ISilentHillTextMessageBound* pBound) // FUNCTION
 
 	m_bound.m_matrix = pBound->Mtx_GetWorld();
 }
-
+// Returns true if the point is inside the box, cylinder or sphere, plus some slack at the sides and below.
 bool TBoundInfo::PointInBound(const TVector& point) // FUNCTION: SHH 0x10d5f910
 {
 	float fXZFudge = 15.0f;
@@ -1652,7 +1652,7 @@ bool TBoundInfo::PointInBound(const TVector& point) // FUNCTION: SHH 0x10d5f910
 		return vDiff.LengthSquared() <= fRad;
 	}
 }
-
+// Exposes the bound's dimensions, shape type and matrix.
 void TBoundInfo::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5fda0
 {
 	pScriptDef->Prop_AddFlt("Bound Radius", m_BoundRadius, 0, -1.0e38f, 1.0e38f);
@@ -1662,7 +1662,7 @@ void TBoundInfo::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d5f
 	pScriptDef->Prop_AddInt("Bounds Type", m_BoundType, 0, INT_MIN, INT_MAX);
 	pScriptDef->Prop_AddTfm("Matrix", m_matrix, 0);
 }
-
+// Computes the squared radius and the half sizes from the loaded dimensions.
 void TBoundInfo::Init() // FUNCTION: SHH 0x10d5feb0
 {
 	m_BoundRadiusSq = m_BoundRadius * m_BoundRadius;

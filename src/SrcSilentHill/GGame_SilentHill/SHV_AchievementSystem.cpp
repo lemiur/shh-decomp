@@ -36,13 +36,13 @@ ISilentHillTriggerSavePrompt* ISilentHillTriggerSavePrompt::m_sCurrentTriggerSav
 
 
 
-
+// Starts with the first achievement of the list selected.
 ISilentHillAchievement::ISilentHillAchievement() // FUNCTION: SHH 0x10e18430
 {
 	m_achievementId = 0;
 	m_achievementIdxHack = 0;
 }
-
+// Deletes the achievement list that all achievement objects share, even if others still exist.
 ISilentHillAchievement::~ISilentHillAchievement() // FUNCTION: SHH 0x10e18470
 {
 	delete m_pDatabase;
@@ -51,8 +51,8 @@ ISilentHillAchievement::~ISilentHillAchievement() // FUNCTION: SHH 0x10e18470
 
 
 
-
-
+// Loads Achievements.xml into memory ahead of time, as binary XML if that is enabled and exists, otherwise as
+// text. Does nothing if neither file exists.
 void ISilentHillAchievement::PreCache() // FUNCTION: SHH 0x10e18510
 {
 
@@ -71,7 +71,7 @@ void ISilentHillAchievement::PreCache() // FUNCTION: SHH 0x10e18510
 
 
 
-
+// Loads the shared achievement list if that has not been done yet. A missing list does not make Init() fail.
 bool ISilentHillAchievement::Init() // FUNCTION: SHH 0x10e185f0
 {
 	if (!IEntity::Init())
@@ -83,8 +83,8 @@ bool ISilentHillAchievement::Init() // FUNCTION: SHH 0x10e185f0
 
 
 
-
-
+// Exposes the choice of an achievement from a fixed list of names, and a copy of the chosen index that
+// Trigger() uses.
 void ISilentHillAchievement::Prop_Serialize() // FUNCTION: SHH 0x10e18620
 {
 	IObject::Prop_Serialize();
@@ -150,7 +150,7 @@ void ISilentHillAchievement::Prop_Serialize() // FUNCTION: SHH 0x10e18620
 		pDef->Prop_AddInt("HackAchievementIdx", m_achievementIdxHack, 0x46, INT_MIN, INT_MAX);
 	}
 }
-
+// Reads or writes the choice. Levels saved before the choice was stored only cause a warning.
 void ISilentHillAchievement::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10e189e0
 {
 	IObject::Serialize(aArchive);
@@ -171,7 +171,7 @@ void ISilentHillAchievement::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10
 }
 
 
-
+// Loads the shared achievement list unless it is loaded already.
 void ISilentHillAchievement::LoadIfNeeded() // FUNCTION: SHH 0x10e18b10
 {
 	if (!m_pDatabase)
@@ -179,8 +179,8 @@ void ISilentHillAchievement::LoadIfNeeded() // FUNCTION: SHH 0x10e18b10
 }
 
 
-
-
+// Loads the shared achievement list from gameinfo\Achievements.xml, replacing the old one. If that fails, it
+// warns and deletes the list, but leaves the pointer to it dangling.
 void ISilentHillAchievement::LoadXMLFile() // FUNCTION: SHH 0x10e18b30
 {
 	if (m_pDatabase)
@@ -200,8 +200,8 @@ void ISilentHillAchievement::LoadXMLFile() // FUNCTION: SHH 0x10e18b30
 }
 
 
-
-
+// Adds the names of all achievements to the list for the editor. The error message is never used: if the file
+// can't be loaded, LoadXMLFile() leaves a dangling pointer, and the deleted list is read instead.
 void ISilentHillAchievement::SlayEd_GetNameList(TArray<char const *>& dEntryNameList) // FUNCTION: SHH 0x10e18d80
 {
 	if (!m_pDatabase)
@@ -224,7 +224,7 @@ void ISilentHillAchievement::SlayEd_GetNameList(TArray<char const *>& dEntryName
 
 
 
-
+// Draws an icon in the editor and copies the chosen achievement to the index that Trigger() uses.
 void ISilentHillAchievement::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e18e50
 {
 	dList.Add(new TInstRenderDataSprite("InterestPoints", 32.0f));
@@ -236,8 +236,8 @@ void ISilentHillAchievement::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dLi
 
 
 
-
-
+// Unlocks the chosen achievement for the player. Does nothing if the achievement list is not loaded. On PC, the
+// storage manager ignores the request.
 void ISilentHillAchievement::Trigger() // FUNCTION: SHH 0x10e18f80
 {
 	IObject::Trigger();
@@ -443,7 +443,7 @@ void ISilentHillAchievement::Trigger() // FUNCTION: SHH 0x10e18f80
 
 
 
-
+// Returns true if the achievement list has an entry with this ID. Loads the list first if necessary.
 bool ISilentHillAchievement::VerifyID(unsigned int Id) // FUNCTION: SHH 0x10e19090
 {
 	LoadIfNeeded();
@@ -463,12 +463,12 @@ bool ISilentHillAchievement::VerifyID(unsigned int Id) // FUNCTION: SHH 0x10e190
 	}
 	return false;
 }
-
+// Starts without a name or a description, with ID 0 and value 0.
 TSilentHillAchievementEntry::TSilentHillAchievementEntry() // FUNCTION: SHH 0x10e19100
 	: Name(""), Desc(""), Id(0), Value(0)
 {
 }
-
+// Reads the name, the description, the ID and the value of an achievement.
 void TSilentHillAchievementEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e19180 // XML attribute calls agree, but the compiler reserves four additional bytes of stack.
 {
 	f.XML_Attr("Name", Name);

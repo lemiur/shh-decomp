@@ -104,16 +104,16 @@ void char_script_Siam::InitScript() // FUNCTION: SHH 0x10a3e7e0
 }
 void char_script_Siam::InitInLevel() // FUNCTION: SHH 0x10a3eed0
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Siam); }
-
+// Starts no effects of its own.
 void char_script_Siam::StartFX() // FUNCTION: SHH 0x10a3eef0
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Siam); }
-
+// Stops no effects of its own.
 void char_script_Siam::StopFX() // FUNCTION: SHH 0x10a3ef10
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Siam); }
-
+// Does nothing beyond the parent's tick.
 void char_script_Siam::TickScript(float elapsed) // FUNCTION: SHH 0x10a3ef30
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Siam); }
-
+// Adds conditions for the Siam's armor, its immunity to shotguns and a target (Alex) right behind it.
 bool char_script_Siam::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10a3ef60
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
@@ -240,8 +240,8 @@ void char_script_Siam::HandleWoundDamageType(bool& bHandled, EAICharClass& attac
 }
 
 
-
-
+// Updates the variables, ticks the states and runs the conditional scripts. On the first tick it also runs the
+// one-time script before them.
 void char_script_Siam::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a3fb30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
@@ -256,9 +256,9 @@ void char_script_Siam::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a3fb
 	c.ExecuteConditionalScripts(elapsed);
 }
 
-
-
-
+// Keeps the timers and the armor cycle up to date. Without armor points the Siam retreats; once the retreat
+// time has run out and it faces the player, it pounds the ground, which restores the armor. Also brings slowed
+// turn animations back to speed after a hit stun. rDegToRetreatFacing is only valid while it retreats.
 void char_script_Siam::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10a3fbb0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
@@ -311,7 +311,7 @@ void char_script_Siam::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10a3fbb
 
 
 
-
+// Runs the parent's first-tick script and adds nothing.
 void char_script_Siam::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10a400e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Siam); parent::ExecuteFirstScriptTick(elapsed);
@@ -320,9 +320,9 @@ void char_script_Siam::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x
 }
 
 
-
-
-
+// While the Siam lives, picks the death animation that fits: kneeling, one of the knife, pipe and axe
+// finishers, or the normal one. Once it is dead, takes its arm bounds out of the world and switches off its
+// gravity after 15 ticks.
 void char_script_Siam::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10a40110
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
@@ -353,10 +353,10 @@ void char_script_Siam::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH
 
 
 
-
-
-
-
+// Turns an idle, AI-controlled Siam to its retreat direction, its path or its target. Starts a 90 or 180 degree
+// turn when it is off by 45 degrees or more (25 while retreating), as an attack if the target is close on that
+// side and not down, reacting or dodging. While the turn plays, scales the rotation to the real angle. The
+// turn's data is static, so all Siams share it.
 void char_script_Siam::UpdateSiamFacing() // FUNCTION: SHH 0x10a40260
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);
@@ -479,10 +479,10 @@ void char_script_Siam::UpdateSiamFacing() // FUNCTION: SHH 0x10a40260
 
 
 
-
-
-
-
+// Turns a player-controlled Siam. With a free camera, left and right on the camera stick turn it; with a locked
+// camera it turns to where the movement stick points. The stick also sets the turn speed, between the limits
+// for standing, walking or running. Turn animations keep pace with it under a free camera, but play at double
+// speed under a locked one.
 void char_script_Siam::PlayerSiamFacingUpdate() // FUNCTION: SHH 0x10a40cb0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Siam);

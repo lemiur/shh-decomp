@@ -20,8 +20,8 @@ float dAnimPitchAngle[10] = { 0.0f, 45.0f, 45.0f, 45.0f, 0.0f, -48.0f, -45.0f, -
 
 
 
-
-
+// Gets the two ends of one of the eight sides that bound the range of head poses. x is the yaw and y the pitch,
+// in degrees. A side number above 7 starts over at 0.
 void GetSegmentEndPoints(int nSeg, TVector& start, TVector& end) // FUNCTION: SHH 0x108829d0 ?GetSegmentEndPoints@@YAXHAAUTVector@@0@Z
 {
 	if (nSeg > 7) nSeg %= 8;
@@ -30,8 +30,8 @@ void GetSegmentEndPoints(int nSeg, TVector& start, TVector& end) // FUNCTION: SH
 	end.Set(dAnimYawAngle[nSeg + 2], dAnimPitchAngle[nSeg + 2], 0.0f);
 }
 
-
-
+// Gets pitch and yaw of a direction in degrees. The yaw stays between -90 and 90, so a target behind the head
+// gives the same yaw as one in front.
 void GetPitchAndYaw(TVector& LocalToTarget, float& fPitchAngleDeg, float& fYawAngleDeg) // FUNCTION: SHH 0x10882a90
 {
 
@@ -55,8 +55,8 @@ void GetPitchAndYaw(TVector& LocalToTarget, float& fPitchAngleDeg, float& fYawAn
 
 }
 
-
-
+// Turns a direction, relative to the head, into a frame of the head pose animation and its weight. Frames 1 to
+// 9 go once around the edge of the range. The weight is 0 straight ahead, 1 at the edge and more beyond it.
 void GetFrameAndWeight(TVector& LocalVecToTarget, float& fFrame, float& fWeight) // FUNCTION: SHH 0x10882b80
 {
 

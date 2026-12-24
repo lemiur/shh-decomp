@@ -121,8 +121,8 @@
 
 
 
-
-
+// Lightest reaction (R1) to a high hit from behind. The hit pushes the Needler and lowers its AI's confidence
+// by 50. The R1 and R2 reactions below differ from it in the clip they play.
 short sq_idx_NDL_R1_HighB;
 SCRIPT_SEQUENCE(seq_NDL_R1_HighB, char_script_Needler, "NDL_R1_HighB", sq_idx_NDL_R1_HighB) SCRIPT_SEQUENCE_INIT(seq_NDL_R1_HighB) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "R1_NDL_HighB"; m_speed = 2.0f; SCRIPT_SEQUENCE_EVENTS(seq_NDL_R1_HighB) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.tTicksSpentInSeq = 0; if (false) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.AI_GetBrain().Add_Confidence(35.0f); } else { c.AI_GetBrain().Add_Confidence(-50.0f); }) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TFrameRangeCondition condition(0, 8, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TFrameRangeCondition condition(9, 9, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TLengthModCondition condition(5), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TFrameRangeCondition condition(10, 25, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TFrameRangeCondition condition(26, 26, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighB, char_script_Needler, TFrameRangeCondition condition(27, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_R1_HighB, char_script_Needler) c.tTicksSpentInSeq++; if (false) { if (c.Stun_GetCurrent() <= 0.0f && c.Sequence_GetTick(0) >= 0) { c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false); } } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_R1_HighB) short sq_idx_NDL_R1_HighF_D; // FUNCTION: SHH 0x10a09640 // FUNCTION: SHH 0x10a09690 // FUNCTION: SHH 0x10a096d0 // FUNCTION: SHH 0x10a09940 // FUNCTION: SHH 0x10a09960 // seqgen: functor statement // FUNCTION: SHH 0x10a099f0 // FUNCTION: SHH 0x10a09a10 // FUNCTION: SHH 0x10a09a40 // FUNCTION: SHH 0x10a09a60 // FUNCTION: SHH 0x10a09a80 // FUNCTION: SHH 0x10a09aa0 // FUNCTION: SHH 0x10a09ac0 // FUNCTION: SHH 0x10a09ae0 // FUNCTION: SHH 0x10a09b00 // FUNCTION: SHH 0x10a09b20 // seqgen: tick statement
 SCRIPT_SEQUENCE(seq_NDL_R1_HighF_D, char_script_Needler, "NDL_R1_HighF_D", sq_idx_NDL_R1_HighF_D) SCRIPT_SEQUENCE_INIT(seq_NDL_R1_HighF_D) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "R1_NDL_HighF_D"; m_speed = 2.0f; SCRIPT_SEQUENCE_EVENTS(seq_NDL_R1_HighF_D) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.tTicksSpentInSeq = 0; if (false) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.AI_GetBrain().Add_Confidence(35.0f); } else { c.AI_GetBrain().Add_Confidence(-50.0f); }) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TFrameRangeCondition condition(3, 3, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TLengthModCondition condition(4), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TFrameRangeCondition condition(4, 14, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TFrameRangeCondition condition(15, 15, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R1_HighF_D, char_script_Needler, TFrameRangeCondition condition(16, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_R1_HighF_D, char_script_Needler) c.tTicksSpentInSeq++; if (false) { if (c.Stun_GetCurrent() <= 0.0f && c.Sequence_GetTick(0) >= 0) { c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false); } } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_R1_HighF_D) short sq_idx_NDL_R1_HighF_L; // FUNCTION: SHH 0x10a09ba0 // FUNCTION: SHH 0x10a09bf0 // FUNCTION: SHH 0x10a09c30 // FUNCTION: SHH 0x10a09ea0 // FUNCTION: SHH 0x10a09ec0 // seqgen: functor statement // FUNCTION: SHH 0x10a09f50 // FUNCTION: SHH 0x10a09f70 // FUNCTION: SHH 0x10a09fa0 // FUNCTION: SHH 0x10a09fc0 // FUNCTION: SHH 0x10a09fe0 // FUNCTION: SHH 0x10a0a000 // FUNCTION: SHH 0x10a0a020 // FUNCTION: SHH 0x10a0a040 // FUNCTION: SHH 0x10a0a060 // FUNCTION: SHH 0x10a0a080 // seqgen: tick statement
@@ -134,12 +134,12 @@ SCRIPT_SEQUENCE(seq_NDL_R2_HighF_D, char_script_Needler, "NDL_R2_HighF_D", sq_id
 SCRIPT_SEQUENCE(seq_NDL_R2_HighF_L, char_script_Needler, "NDL_R2_HighF_L", sq_idx_NDL_R2_HighF_L) SCRIPT_SEQUENCE_INIT(seq_NDL_R2_HighF_L) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "R2_NDL_HighF_L"; m_speed = 2.0f; SCRIPT_SEQUENCE_EVENTS(seq_NDL_R2_HighF_L) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.tTicksSpentInSeq = 0; if (false) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.AI_GetBrain().Add_Confidence(35.0f); } else { c.AI_GetBrain().Add_Confidence(-50.0f); }) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TFrameRangeCondition condition(0, 1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TFrameRangeCondition condition(2, 2, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TLengthModCondition condition(5), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TFrameRangeCondition condition(3, 17, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TFrameRangeCondition condition(18, 18, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_L, char_script_Needler, TFrameRangeCondition condition(19, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_R2_HighF_L, char_script_Needler) c.tTicksSpentInSeq++; if (false) { if (c.Stun_GetCurrent() <= 0.0f && c.Sequence_GetTick(0) >= 0) { c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false); } } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_R2_HighF_L) short sq_idx_NDL_R2_HighF_R; // FUNCTION: SHH 0x10a0b680 // FUNCTION: SHH 0x10a0b6d0 // FUNCTION: SHH 0x10a0b710 // FUNCTION: SHH 0x10a0b980 // FUNCTION: SHH 0x10a0b9a0 // seqgen: functor statement // FUNCTION: SHH 0x10a0ba30 // FUNCTION: SHH 0x10a0ba50 // FUNCTION: SHH 0x10a0ba80 // FUNCTION: SHH 0x10a0baa0 // FUNCTION: SHH 0x10a0bac0 // FUNCTION: SHH 0x10a0bae0 // FUNCTION: SHH 0x10a0bb00 // FUNCTION: SHH 0x10a0bb20 // FUNCTION: SHH 0x10a0bb40 // FUNCTION: SHH 0x10a0bb60 // seqgen: tick statement
 SCRIPT_SEQUENCE(seq_NDL_R2_HighF_R, char_script_Needler, "NDL_R2_HighF_R", sq_idx_NDL_R2_HighF_R) SCRIPT_SEQUENCE_INIT(seq_NDL_R2_HighF_R) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "R2_NDL_HighF_R"; m_speed = 2.0f; SCRIPT_SEQUENCE_EVENTS(seq_NDL_R2_HighF_R) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.tTicksSpentInSeq = 0; if (false) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.AI_GetBrain().Add_Confidence(35.0f); } else { c.AI_GetBrain().Add_Confidence(-50.0f); }) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TFrameRangeCondition condition(0, 1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TFrameRangeCondition condition(2, 2, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TLengthModCondition condition(5), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TFrameRangeCondition condition(3, 17, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TFrameRangeCondition condition(18, 18, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_R, char_script_Needler, TFrameRangeCondition condition(19, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_R2_HighF_R, char_script_Needler) c.tTicksSpentInSeq++; if (false) { if (c.Stun_GetCurrent() <= 0.0f && c.Sequence_GetTick(0) >= 0) { c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false); } } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_R2_HighF_R) short sq_idx_NDL_R2_HighF_U; // FUNCTION: SHH 0x10a0bbe0 // FUNCTION: SHH 0x10a0bc30 // FUNCTION: SHH 0x10a0bc70 // FUNCTION: SHH 0x10a0bee0 // FUNCTION: SHH 0x10a0bf00 // seqgen: functor statement // FUNCTION: SHH 0x10a0bf90 // FUNCTION: SHH 0x10a0bfb0 // FUNCTION: SHH 0x10a0bfe0 // FUNCTION: SHH 0x10a0c000 // FUNCTION: SHH 0x10a0c020 // FUNCTION: SHH 0x10a0c040 // FUNCTION: SHH 0x10a0c060 // FUNCTION: SHH 0x10a0c080 // FUNCTION: SHH 0x10a0c0a0 // FUNCTION: SHH 0x10a0c0c0 // seqgen: tick statement
 SCRIPT_SEQUENCE(seq_NDL_R2_HighF_U, char_script_Needler, "NDL_R2_HighF_U", sq_idx_NDL_R2_HighF_U) SCRIPT_SEQUENCE_INIT(seq_NDL_R2_HighF_U) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "R2_NDL_HighF_U"; m_speed = 2.0f; SCRIPT_SEQUENCE_EVENTS(seq_NDL_R2_HighF_U) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.tTicksSpentInSeq = 0; if (false) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.AI_GetBrain().Add_Confidence(35.0f); } else { c.AI_GetBrain().Add_Confidence(-50.0f); }) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TFrameRangeCondition condition(0, 1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TFrameRangeCondition condition(2, 2, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TLengthModCondition condition(5), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TFrameRangeCondition condition(3, 17, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TFrameRangeCondition condition(18, 18, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighF_U, char_script_Needler, TFrameRangeCondition condition(19, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_R2_HighF_U, char_script_Needler) c.tTicksSpentInSeq++; if (false) { if (c.Stun_GetCurrent() <= 0.0f && c.Sequence_GetTick(0) >= 0) { c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false); } } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_R2_HighF_U) // FUNCTION: SHH 0x10a0c140 // FUNCTION: SHH 0x10a0c190 // FUNCTION: SHH 0x10a0c1d0 // FUNCTION: SHH 0x10a0c440 // FUNCTION: SHH 0x10a0c460 // seqgen: functor statement // FUNCTION: SHH 0x10a0c4f0 // FUNCTION: SHH 0x10a0c510 // FUNCTION: SHH 0x10a0c540 // FUNCTION: SHH 0x10a0c560 // FUNCTION: SHH 0x10a0c580 // FUNCTION: SHH 0x10a0c5a0 // FUNCTION: SHH 0x10a0c5c0 // FUNCTION: SHH 0x10a0c5e0 // FUNCTION: SHH 0x10a0c600 // FUNCTION: SHH 0x10a0c620 // seqgen: tick statement
-
+// Blocks a hit from the left and gains 35 confidence. After 2.5 seconds of reactions it strikes back.
 short sq_idx_NDL_BlockL;
 SCRIPT_SEQUENCE(seq_NDL_BlockL, char_script_Needler, "NDL_BlockL", sq_idx_NDL_BlockL) SCRIPT_SEQUENCE_INIT(seq_NDL_BlockL) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NDL_BlockL"; m_speed = 1.25f; SCRIPT_SEQUENCE_EVENTS(seq_NDL_BlockL) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.tTicksSpentInSeq = 0; if (1) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.AI_GetBrain().Add_Confidence(35.0f); } else { c.AI_GetBrain().Add_Confidence(-50.0f); }) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TFrameRangeCondition condition(0, 1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TFrameRangeCondition condition(2, 2, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TLengthModCondition condition(15), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TFrameRangeCondition condition(3, 17, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TFrameRangeCondition condition(18, 18, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockL, char_script_Needler, TFrameRangeCondition condition(19, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_BlockL, char_script_Needler) c.tTicksSpentInSeq++; if (false) { if (c.Stun_GetCurrent() <= 0.0f && c.Sequence_GetTick(0) >= 0) { c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false); } } if (c.Sequence_GetTick(0) > 18 && c.InReactionForAmountOfTime(2.5f)) { c.Blend(sq_idx_Needler_LegR_Swipe, 10, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_BlockL) short sq_idx_NDL_BlockR; // FUNCTION: SHH 0x10a0c6a0 // FUNCTION: SHH 0x10a0c6f0 // FUNCTION: SHH 0x10a0c730 // FUNCTION: SHH 0x10a0c9a0 // FUNCTION: SHH 0x10a0c9c0 // seqgen: functor statement // FUNCTION: SHH 0x10a0ca60 // FUNCTION: SHH 0x10a0ca80 // FUNCTION: SHH 0x10a0cab0 // FUNCTION: SHH 0x10a0cad0 // FUNCTION: SHH 0x10a0caf0 // FUNCTION: SHH 0x10a0cb10 // FUNCTION: SHH 0x10a0cb30 // FUNCTION: SHH 0x10a0cb50 // FUNCTION: SHH 0x10a0cb70 // FUNCTION: SHH 0x10a0cb90 // seqgen: tick statement
 SCRIPT_SEQUENCE(seq_NDL_BlockR, char_script_Needler, "NDL_BlockR", sq_idx_NDL_BlockR) SCRIPT_SEQUENCE_INIT(seq_NDL_BlockR) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NDL_BlockR"; m_speed = 1.25f; SCRIPT_SEQUENCE_EVENTS(seq_NDL_BlockR) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.tTicksSpentInSeq = 0; if (1) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.AI_GetBrain().Add_Confidence(35.0f); } else { c.AI_GetBrain().Add_Confidence(-50.0f); }) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TFrameRangeCondition condition(0, 1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TFrameRangeCondition condition(2, 2, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TLengthModCondition condition(15), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TFrameRangeCondition condition(3, 17, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TFrameRangeCondition condition(18, 18, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockR, char_script_Needler, TFrameRangeCondition condition(19, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_BlockR, char_script_Needler) c.tTicksSpentInSeq++; if (false) { if (c.Stun_GetCurrent() <= 0.0f && c.Sequence_GetTick(0) >= 0) { c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false); } } if (c.Sequence_GetTick(0) > 18 && c.InReactionForAmountOfTime(2.5f)) { c.Blend(sq_idx_Needler_LegR_Swipe, 10, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_BlockR) short sq_idx_NDL_BlockF; // FUNCTION: SHH 0x10a0cc50 // FUNCTION: SHH 0x10a0cca0 // FUNCTION: SHH 0x10a0cce0 // FUNCTION: SHH 0x10a0cf50 // FUNCTION: SHH 0x10a0cf70 // seqgen: functor statement // FUNCTION: SHH 0x10a0d010 // FUNCTION: SHH 0x10a0d030 // FUNCTION: SHH 0x10a0d060 // FUNCTION: SHH 0x10a0d080 // FUNCTION: SHH 0x10a0d0a0 // FUNCTION: SHH 0x10a0d0c0 // FUNCTION: SHH 0x10a0d0e0 // FUNCTION: SHH 0x10a0d100 // FUNCTION: SHH 0x10a0d120 // FUNCTION: SHH 0x10a0d140 // seqgen: tick statement
 SCRIPT_SEQUENCE(seq_NDL_BlockF, char_script_Needler, "NDL_BlockF", sq_idx_NDL_BlockF) SCRIPT_SEQUENCE_INIT(seq_NDL_BlockF) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "NDL_BlockF"; m_speed = 1.25f; SCRIPT_SEQUENCE_EVENTS(seq_NDL_BlockF) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockF, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockF, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.tTicksSpentInSeq = 0; if (1) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.AI_GetBrain().Add_Confidence(35.0f); } else { c.AI_GetBrain().Add_Confidence(-50.0f); }) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockF, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockF, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_BlockF, char_script_Needler, TFrameRangeCondition condition(0, 37, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_BlockF, char_script_Needler) c.tTicksSpentInSeq++; if (false) { if (c.Stun_GetCurrent() <= 0.0f && c.Sequence_GetTick(0) >= 0) { c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false); } } if (c.Sequence_GetTick(0) > 18 && c.InReactionForAmountOfTime(2.5f)) { c.Blend(sq_idx_Needler_LegR_Swipe, 10, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_BlockF) // FUNCTION: SHH 0x10a0d200 // FUNCTION: SHH 0x10a0d250 // FUNCTION: SHH 0x10a0d290 // FUNCTION: SHH 0x10a0d370 // FUNCTION: SHH 0x10a0d390 // seqgen: functor statement // FUNCTION: SHH 0x10a0d430 // FUNCTION: SHH 0x10a0d450 // FUNCTION: SHH 0x10a0d480 // FUNCTION: SHH 0x10a0d4a0 // seqgen: tick statement
-
+// Reaction (R2) to a high hit from behind. Like R1_HighB, but with a clip that plays at normal speed.
 short sq_idx_NDL_R2_HighB;
 SCRIPT_SEQUENCE(seq_NDL_R2_HighB, char_script_Needler, "NDL_R2_HighB", sq_idx_NDL_R2_HighB) SCRIPT_SEQUENCE_INIT(seq_NDL_R2_HighB) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "R2_NDL_HighB_D"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_NDL_R2_HighB) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.tTicksSpentInSeq = 0; if (false) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.AI_GetBrain().Add_Confidence(35.0f); } else { c.AI_GetBrain().Add_Confidence(-50.0f); }) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TFrameRangeCondition condition(0, 5, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TFrameRangeCondition condition(6, 6, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TLengthModCondition condition(10), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TFrameRangeCondition condition(7, 16, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TFrameRangeCondition condition(17, 17, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R2_HighB, char_script_Needler, TFrameRangeCondition condition(18, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_R2_HighB, char_script_Needler) c.tTicksSpentInSeq++; if (false) { if (c.Stun_GetCurrent() <= 0.0f && c.Sequence_GetTick(0) >= 0) { c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false); } } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_R2_HighB) short sq_idx_NDL_R3_HighF_D; // FUNCTION: SHH 0x10a0d560 // FUNCTION: SHH 0x10a0d5b0 // FUNCTION: SHH 0x10a0d5f0 // FUNCTION: SHH 0x10a0d860 // FUNCTION: SHH 0x10a0d880 // seqgen: functor statement // FUNCTION: SHH 0x10a0d910 // FUNCTION: SHH 0x10a0d930 // FUNCTION: SHH 0x10a0d960 // FUNCTION: SHH 0x10a0d980 // FUNCTION: SHH 0x10a0d9a0 // FUNCTION: SHH 0x10a0d9c0 // FUNCTION: SHH 0x10a0d9e0 // FUNCTION: SHH 0x10a0da00 // FUNCTION: SHH 0x10a0da20 // FUNCTION: SHH 0x10a0da40 // seqgen: tick statement
 SCRIPT_SEQUENCE(seq_NDL_R3_HighF_D, char_script_Needler, "NDL_R3_HighF_D", sq_idx_NDL_R3_HighF_D) SCRIPT_SEQUENCE_INIT(seq_NDL_R3_HighF_D) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "R3_NDL_HighF_D"; m_speed = 2.0f; SCRIPT_SEQUENCE_EVENTS(seq_NDL_R3_HighF_D) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f); c.tTicksSpentInSeq = 0; if (false) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.AI_GetBrain().Add_Confidence(35.0f); } else { c.AI_GetBrain().Add_Confidence(-50.0f); }) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TFrameRangeCondition condition(3, 3, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TLengthModCondition condition(4), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TFrameRangeCondition condition(4, 13, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TFrameRangeCondition condition(14, 14, 0), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_R3_HighF_D, char_script_Needler, TFrameRangeCondition condition(15, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_R3_HighF_D, char_script_Needler) c.tTicksSpentInSeq++; if (false) { if (c.Stun_GetCurrent() <= 0.0f && c.Sequence_GetTick(0) >= 0) { c.Blend(sq_idx_NDL_Stunned_Loop, 0, 30, false); } } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_R3_HighF_D) short sq_idx_NDL_R3_HighF_L; // FUNCTION: SHH 0x10a0dac0 // FUNCTION: SHH 0x10a0db10 // FUNCTION: SHH 0x10a0db50 // FUNCTION: SHH 0x10a0ddc0 // FUNCTION: SHH 0x10a0dde0 // seqgen: functor statement // FUNCTION: SHH 0x10a0de70 // FUNCTION: SHH 0x10a0de90 // FUNCTION: SHH 0x10a0dec0 // FUNCTION: SHH 0x10a0dee0 // FUNCTION: SHH 0x10a0df00 // FUNCTION: SHH 0x10a0df20 // FUNCTION: SHH 0x10a0df40 // FUNCTION: SHH 0x10a0df60 // FUNCTION: SHH 0x10a0df80 // FUNCTION: SHH 0x10a0dfa0 // seqgen: tick statement
@@ -159,7 +159,7 @@ SCRIPT_SEQUENCE(seq_NDL_R4_HighF_U, char_script_Needler, "NDL_R4_HighF_U", sq_id
 
 
 
-
+// Reaction to a hit while on the ceiling. Reuses the ceiling landing clip, without moving the Needler.
 short sq_idx_NDL_Ceil_React;
 SCRIPT_SEQUENCE(seq_NDL_Ceil_React, char_script_Needler, "NDL_Ceil_React", sq_idx_NDL_Ceil_React) // FUNCTION: SHH 0x10a11c00
 
@@ -194,8 +194,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Ceil_React)
 
 
 
-
-
+// Alex's knife finisher seen from the Needler's side. It gets a wound at three points of the clip and is immune
+// to other damage until frame 176, where it takes 999 points of damage.
 short sq_idx_GR_NDL_Knife_Finish;
 SCRIPT_SEQUENCE(seq_GR_NDL_Knife_Finish, char_script_Needler, "GR_NDL_Knife_Finish", sq_idx_GR_NDL_Knife_Finish) // FUNCTION: SHH 0x10a11e70
 
@@ -231,7 +231,7 @@ SCRIPT_SEQUENCE_TICK(seq_GR_NDL_Knife_Finish, char_script_Needler) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Knife_Finish)
 
 
-
+// Alex's pipe finisher seen from the Needler's side. Two wounds, then 999 points of damage at frame 151.
 short sq_idx_GR_NDL_Pipe_Finish;
 SCRIPT_SEQUENCE(seq_GR_NDL_Pipe_Finish, char_script_Needler, "GR_NDL_Pipe_Finish", sq_idx_GR_NDL_Pipe_Finish) // FUNCTION: SHH 0x10a12700
 
@@ -265,7 +265,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Pipe_Finish)
 
 
 
-
+// Alex's axe finisher seen from the Needler's side. Two wounds, then 999 points of damage at frame 158.
 short sq_idx_GR_NDL_Axe_Finish;
 SCRIPT_SEQUENCE(seq_GR_NDL_Axe_Finish, char_script_Needler, "GR_NDL_Axe_Finish", sq_idx_GR_NDL_Axe_Finish) // FUNCTION: SHH 0x10a12de0
 
@@ -299,8 +299,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_GR_NDL_Axe_Finish)
 
 
 
-
-
+// Stunned loop, broken up by Stunned_Fidget after a random 60 to 180 ticks. After 200 ticks of stun in both
+// clips together, the Needler gets 50 stun points back and returns to its normal behaviour.
 short sq_idx_NDL_Stunned_Loop;
 SCRIPT_SEQUENCE(seq_NDL_Stunned_Loop, char_script_Needler, "NDL_Stunned_Loop", sq_idx_NDL_Stunned_Loop) // FUNCTION: SHH 0x10a134c0
 
@@ -344,7 +344,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Stunned_Loop, char_script_Needler) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Stunned_Loop)
 
 
-
+// One pass of another stunned clip, then back to Stunned_Loop. Its ticks count towards the length of the stun.
 short sq_idx_NDL_Stunned_Fidget;
 SCRIPT_SEQUENCE(seq_NDL_Stunned_Fidget, char_script_Needler, "NDL_Stunned_Fidget", sq_idx_NDL_Stunned_Fidget) // FUNCTION: SHH 0x10a137b0
 
@@ -380,8 +380,8 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Stunned_Fidget, char_script_Needler) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Stunned_Fidget)
 
-
-
+// Lies on its back. Gets up after 240 ticks if it is still alive; otherwise it stays down and loses the
+// collision shapes of its blades. Also the death clip when it dies on its back.
 short sq_idx_NDL_OnBack_Loop;
 SCRIPT_SEQUENCE(seq_NDL_OnBack_Loop, char_script_Needler, "NDL_OnBack_Loop", sq_idx_NDL_OnBack_Loop) // FUNCTION: SHH 0x10a139e0
 
@@ -421,7 +421,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_OnBack_Loop, char_script_Needler) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnBack_Loop)
 
 
-
+// Reaction to a hit while lying on its back. Plays the lying clip once and then gets up quickly.
 short sq_idx_NDL_OnBack_React;
 SCRIPT_SEQUENCE(seq_NDL_OnBack_React, char_script_Needler, "NDL_OnBack_React", sq_idx_NDL_OnBack_React) // FUNCTION: SHH 0x10a13cb0
 
@@ -453,7 +453,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_OnBack_React, char_script_Needler) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnBack_React)
 short sq_idx_NDL_OnBack_GetUp_Fast;
 SCRIPT_SEQUENCE(seq_NDL_OnBack_GetUp_Fast, char_script_Needler, "NDL_OnBack_GetUp_Fast", sq_idx_NDL_OnBack_GetUp_Fast) // FUNCTION: SHH 0x10a13f60
-
+// Gets up from its back at double speed, and at normal speed from frame 24, when it stops being knocked down.
 SCRIPT_SEQUENCE_INIT(seq_NDL_OnBack_GetUp_Fast) // FUNCTION: SHH 0x10a13fb0
 	m_defaultCategory.Set(_sqcat_knockdown);
 	m_defaultCategory.Set(_sqcat_fullycommitted);
@@ -471,7 +471,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_OnBack_GetUp_Fast, char_script_Needler) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnBack_GetUp_Fast)
 
 
-
+// Gets up from its back. From frame 24 it no longer counts as knocked down.
 short sq_idx_NDL_OnBack_GetUp;
 SCRIPT_SEQUENCE(seq_NDL_OnBack_GetUp, char_script_Needler, "NDL_OnBack_GetUp", sq_idx_NDL_OnBack_GetUp) // FUNCTION: SHH 0x10a14280
 
@@ -499,8 +499,8 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_OnBack_GetUp, char_script_Needler) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnBack_GetUp)
 
-
-
+// Lies face down. Gets up after 240 ticks if it is still alive; otherwise it stays down, with the clip at full
+// speed, and loses the collision shapes of its blades.
 short sq_idx_NDL_OnFront_Loop;
 SCRIPT_SEQUENCE(seq_NDL_OnFront_Loop, char_script_Needler, "NDL_OnFront_Loop", sq_idx_NDL_OnFront_Loop) // FUNCTION: SHH 0x10a14590
 
@@ -540,7 +540,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_OnFront_Loop, char_script_Needler) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnFront_Loop)
 
 
-
+// Reaction to a hit while lying face down. Plays the lying clip once and then gets up at normal speed.
 short sq_idx_NDL_OnFront_React;
 SCRIPT_SEQUENCE(seq_NDL_OnFront_React, char_script_Needler, "NDL_OnFront_React", sq_idx_NDL_OnFront_React) // FUNCTION: SHH 0x10a14870
 
@@ -571,7 +571,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_OnFront_React, char_script_Needler) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnFront_React)
 short sq_idx_NDL_OnFront_GetUp_Fast;
 SCRIPT_SEQUENCE(seq_NDL_OnFront_GetUp_Fast, char_script_Needler, "NDL_OnFront_GetUp_Fast", sq_idx_NDL_OnFront_GetUp_Fast) // FUNCTION: SHH 0x10a14b20
-
+// Gets up from lying face down at double speed. From frame 27 the speed is normal and it is no longer down.
 SCRIPT_SEQUENCE_INIT(seq_NDL_OnFront_GetUp_Fast) // FUNCTION: SHH 0x10a14b70
 	m_defaultCategory.Set(_sqcat_fullycommitted);
 	m_defaultCategory.Set(_sqcat_knockedfacedown);
@@ -589,7 +589,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_OnFront_GetUp_Fast, char_script_Needler) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnFront_GetUp_Fast)
 
 
-
+// Gets up from lying face down. From frame 27 it no longer counts as knocked down.
 short sq_idx_NDL_OnFront_GetUp;
 SCRIPT_SEQUENCE(seq_NDL_OnFront_GetUp, char_script_Needler, "NDL_OnFront_GetUp", sq_idx_NDL_OnFront_GetUp) // FUNCTION: SHH 0x10a14e40
 
@@ -618,7 +618,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_OnFront_GetUp, char_script_Needler) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_OnFront_GetUp)
 
 
-
+// Dies while standing. The body hits the floor with an effect at frame 10.
 short sq_idx_NDL_Death;
 SCRIPT_SEQUENCE(seq_NDL_Death, char_script_Needler, "NDL_Death", sq_idx_NDL_Death) // FUNCTION: SHH 0x10a15150
 
@@ -639,8 +639,8 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Death, char_script_Needler) // FUNCTION: SHH 0x10a1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Death)
 
-
-
+// Is knocked off the elevator by a hit. It takes no damage until the clip ends and the fall starts. Its AI is
+// switched off and stays off.
 short sq_idx_NDL_Elev_Release;
 SCRIPT_SEQUENCE(seq_NDL_Elev_Release, char_script_Needler, "NDL_Elev_Release", sq_idx_NDL_Elev_Release) // FUNCTION: SHH 0x10a15460
 
@@ -668,8 +668,8 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Elev_Release, char_script_Needler) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Elev_Release)
 
-
-
+// Lets go of the ceiling because it has no health left: gravity turns back to normal, and once the body is
+// upright the fall starts.
 short sq_idx_NDL_Ceil_Release;
 SCRIPT_SEQUENCE(seq_NDL_Ceil_Release, char_script_Needler, "NDL_Ceil_Release", sq_idx_NDL_Ceil_Release) // FUNCTION: SHH 0x10a156a0
 
@@ -703,8 +703,8 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Ceil_Release, char_script_Needler) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Ceil_Release)
 
-
-
+// Is knocked off the ceiling by damage: gravity turns back to normal, and once the body is upright the fatal
+// fall starts.
 short sq_idx_NDL_Ceil_Death_Release;
 SCRIPT_SEQUENCE(seq_NDL_Ceil_Death_Release, char_script_Needler, "NDL_Ceil_Death_Release", sq_idx_NDL_Ceil_Death_Release) // FUNCTION: SHH 0x10a158e0
 
@@ -739,7 +739,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Ceil_Death_Release, char_script_Needler) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Ceil_Death_Release)
 
 
-
+// Falls face down after being knocked off the ceiling. It cannot be hit while it falls.
 short sq_idx_NDL_Ceil_Death_Fall;
 SCRIPT_SEQUENCE(seq_NDL_Ceil_Death_Fall, char_script_Needler, "NDL_Ceil_Death_Fall", sq_idx_NDL_Ceil_Death_Fall) // FUNCTION: SHH 0x10a15b20
 
@@ -771,7 +771,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Ceil_Death_Fall, char_script_Needler) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Ceil_Death_Fall)
 
 
-
+// Hits the floor face down after being knocked off the ceiling, and takes 1000 points of damage.
 short sq_idx_NDL_Ceil_Death_Land;
 SCRIPT_SEQUENCE(seq_NDL_Ceil_Death_Land, char_script_Needler, "NDL_Ceil_Death_Land", sq_idx_NDL_Ceil_Death_Land) // FUNCTION: SHH 0x10a15d90
 
@@ -799,8 +799,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Ceil_Death_Land)
 
 
 
-
-
+// Drops from a height on its feet, with its feet and blades set to hurt what they touch. Jumps forward if the
+// target is within 200 units. Shows an impact effect on the floor when it ends.
 short sq_idx_Needler_Fall;
 SCRIPT_SEQUENCE(seq_Needler_Fall, char_script_Needler, "Needler_Fall", sq_idx_Needler_Fall) // FUNCTION: SHH 0x10a15f60
 
@@ -855,7 +855,7 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_Fall, char_script_Needler) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Fall)
 
 
-
+// Falls on its back, for example from the elevator. It cannot be hit while it falls.
 short sq_idx_NDL_Fall_OnBack;
 SCRIPT_SEQUENCE(seq_NDL_Fall_OnBack, char_script_Needler, "NDL_Fall_OnBack", sq_idx_NDL_Fall_OnBack) // FUNCTION: SHH 0x10a16480
 
@@ -887,7 +887,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_Fall_OnBack, char_script_Needler) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_Fall_OnBack)
 
 
-
+// Lands on its feet after a fall and returns to its normal behaviour.
 short sq_idx_NDL_FallLand;
 SCRIPT_SEQUENCE(seq_NDL_FallLand, char_script_Needler, "NDL_FallLand", sq_idx_NDL_FallLand) // FUNCTION: SHH 0x10a166f0
 
@@ -909,7 +909,7 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_FallLand, char_script_Needler) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_FallLand)
 
 
-
+// Hits the floor on its back after a fall and takes 1000 points of damage.
 short sq_idx_NDL_FallLand_OnBack;
 SCRIPT_SEQUENCE(seq_NDL_FallLand_OnBack, char_script_Needler, "NDL_FallLand_OnBack", sq_idx_NDL_FallLand_OnBack) // FUNCTION: SHH 0x10a168c0
 
@@ -930,8 +930,8 @@ SCRIPT_SEQUENCE_TICK(seq_NDL_FallLand_OnBack, char_script_Needler) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_NDL_FallLand_OnBack)
 
-
-
+// Saw finisher seen from the Needler's side. It has a bleeding wound and is immune to other damage while the
+// clip runs. Leaving the clip deals it 999 points of damage.
 short sq_idx_Saw_HeavyEnder_NeedlerL_GR;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_NeedlerL_GR, char_script_Needler, "Saw_HeavyEnder_NeedlerL_GR", sq_idx_Saw_HeavyEnder_NeedlerL_GR) // FUNCTION: SHH 0x10a16a90
 
@@ -969,7 +969,7 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_HeavyEnder_NeedlerL_GR, char_script_Needler) // FUN
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_HeavyEnder_NeedlerL_GR)
 
 
-
+// The same saw finisher as NeedlerL, played with the clip for the other side.
 short sq_idx_Saw_HeavyEnder_NeedlerR_GR;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_NeedlerR_GR, char_script_Needler, "Saw_HeavyEnder_NeedlerR_GR", sq_idx_Saw_HeavyEnder_NeedlerR_GR) // FUNCTION: SHH 0x10a16fa0
 

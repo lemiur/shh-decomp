@@ -19,8 +19,8 @@ protected:
 	float m_gain;
 };
 
-
-
+// Creates an inverse kinematics solver for one skeleton. The bones, gain and goal in m_CcdIKData are not set
+// here and must be filled in before the first update.
 THavokIKCCD::THavokIKCCD(void* skelInst) : TAnimationCallback(skelInst) // FUNCTION: SHH 0x10f8d240
 
 {
@@ -29,14 +29,14 @@ THavokIKCCD::THavokIKCCD(void* skelInst) : TAnimationCallback(skelInst) // FUNCT
 
 
 
-
+// Nothing to release beyond the members.
 THavokIKCCD::~THavokIKCCD() // FUNCTION: SHH 0x10f8d280
 {
 }
 
-
-
-
+// Bends the chain of bones between the start bone and the end bone so that the end bone moves toward the goal,
+// a position in model space. Uses cyclic coordinate descent with at most 8 passes, and changes the current
+// pose.
 void THavokIKCCD::SolveCcdIK() // FUNCTION: SHH 0x10f8d2c0
 {
 	THavokSkeletonInst* pInst = static_cast<THavokSkeletonInst*>(m_SkelInst);
@@ -63,7 +63,7 @@ void THavokIKCCD::SolveCcdIK() // FUNCTION: SHH 0x10f8d2c0
 
 
 
-
+// Solves the bone chain again for the current goal. The elapsed time is not used.
 void THavokIKCCD::Update(float Elapsed) // FUNCTION: SHH 0x10f8d460
 {
 	SolveCcdIK();

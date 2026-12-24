@@ -51,7 +51,7 @@ void physics::tests::OnMapUnload() // FUNCTION: SHH 0x10f7d020
 	}
 }
 
-
+// Deletes the three shared phantoms that the shape traces use.
 void physics::tests::Shutdown() // FUNCTION: SHH 0x10f7d200
 {
 	ASSERT(!sphereShape || sphereShape->m_referenceCount == 1);
@@ -69,7 +69,7 @@ void physics::tests::Shutdown() // FUNCTION: SHH 0x10f7d200
 	capsuleCaster = 0;
 	capsuleShape = 0;
 }
-
+// Prepares the shared sphere phantom for a trace that only hits the given classes (a bit mask).
 void physics::tests::ActivateSphereCaster(float radius, unsigned int testAgainstClass) // FUNCTION: SHH 0x10f7d390
 {
 	Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
@@ -86,7 +86,7 @@ void physics::tests::ActivateSphereCaster(float radius, unsigned int testAgainst
 	sphereCaster->UpdateProps(props);
 	sphereShape->setRadius(ToHavokUnits(radius));
 }
-
+// Prepares the shared capsule phantom for a trace that only hits the given classes (a bit mask).
 void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVector& endPoint2, float radius, unsigned int testAgainstClass) // FUNCTION: SHH 0x10f7d570
 {
 	Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
@@ -105,7 +105,7 @@ void physics::tests::ActivateCapsuleCaster(const TVector& endPoint1, const TVect
 	capsuleShape->setVertex(1, ToHavokVector(endPoint2));
 	capsuleShape->setRadius(ToHavokUnits(radius));
 }
-
+// Prepares the shared upright cylinder phantom for a trace that only hits the given classes (a bit mask).
 void physics::tests::ActivateCylinderCaster(float radius, float height, unsigned int testAgainstClass) // FUNCTION: SHH 0x10f7d8e0
 {
 	Instance()->GetWorld()->SetWorldCollisionFilter(PHYSICS_CLASS_TEST, testAgainstClass);
@@ -269,10 +269,10 @@ bool ClampToBroadPhase(hkpWorld* world, TVector& from, TVector& to) // FUNCTION:
 
 
 
-
-
-
-
+// Finds the nearest thing on a line that belongs to one of the given classes (a bit mask) and is not owned by
+// an object in ignoreList. A line that leaves the physics world is first cut off at its edge, and the hit
+// fraction is measured on the shortened line. Past the +X, +Y and -Z edges the cut uses a plane on the wrong
+// side of the origin.
 bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f7eac0
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace");
 	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
@@ -331,8 +331,8 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, const TVector& from, c
 
 
 
-
-
+// Collects all hits on a line, nearest first, except those on objects in ignoreList. Without an ignoreList only
+// things that have no owner are reported, so pass an empty list to get everything.
 bool physics::tests::LineTrace(TArray<TWorldTraceOutput>& output, const TVector& from, const TVector& to, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f7f130
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace");
 	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
@@ -375,8 +375,8 @@ bool physics::tests::LineTrace(TArray<TWorldTraceOutput>& output, const TVector&
 
 
 
-
-
+// Finds where a line first hits one particular object, even if something else is in front of it. A ghosted
+// object is only tested if collideIfGhosted is set.
 bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, unsigned int testAgainstClass, bool collideIfGhosted) // FUNCTION: SHH 0x10f7f5c0
 {	TScopeTimer timer(__FILE__, __LINE__, "LineTrace_Against");
 	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
@@ -415,8 +415,8 @@ bool physics::tests::LineTrace(TWorldTraceOutput& output, IObject* testAgainst, 
 }
 
 
-
-
+// Moves a phantom's shape from one point to another and reports the nearest hit that is not on an object in
+// ignoreList. If the shape already touches something at the start, that is reported instead.
 bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f7fac0
 {
 	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
@@ -477,8 +477,8 @@ bool physics::tests::ShapeTrace(TWorldTraceOutput& output, hkpShapePhantom* phan
 }
 
 
-
-
+// Moves a phantom's shape from one point to another and collects all hits, nearest first. Contacts at the start
+// are not looked up separately. Without an ignoreList only things that have no owner are reported.
 bool physics::tests::ShapeTrace(TArray<TWorldTraceOutput>& output, hkpShapePhantom* phantom, const TVector& from, const TVector& to, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f80250
 {
 	hkpWorld* world = Instance()->GetWorld()->GetHavokWorld();
@@ -527,8 +527,8 @@ bool physics::tests::ShapeTrace(TArray<TWorldTraceOutput>& output, hkpShapePhant
 
 
 
-
-
+// Moves a sphere along a line and reports the nearest hit with one of the given classes (a bit mask). Returns
+// false if the way is clear.
 bool physics::tests::SphereTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f805e0
 {
 	TScopeTimer timer(__FILE__, __LINE__, "SphereTrace");
@@ -537,7 +537,7 @@ bool physics::tests::SphereTrace(TWorldTraceOutput& output, const TVector& from,
 	return hit;
 }
 
-
+// Moves a sphere along a line and collects all hits. With a null ignoreList, owned objects are left out.
 bool physics::tests::SphereTrace(TArray<TWorldTraceOutput>& output, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f806a0
 {
 	TScopeTimer timer(__FILE__, __LINE__, "SphereTrace");
@@ -546,8 +546,8 @@ bool physics::tests::SphereTrace(TArray<TWorldTraceOutput>& output, const TVecto
 	return hit;
 }
 
-
-
+// Finds where a moving sphere first hits one particular object, whatever else is in the way. Returns false if
+// the object has no physics (and logs that), or if it is ghosted and collideIfGhosted is not set.
 bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst, const TVector& from, const TVector& to, float radius, unsigned int testAgainstClass, bool collideIfGhosted) // FUNCTION: SHH 0x10f80760
 {	TScopeTimer timer(__FILE__, __LINE__, "SphereTrace_Against");
 	if (!testAgainst->m_physicsRep)
@@ -584,8 +584,8 @@ bool physics::tests::SphereTrace(TWorldTraceOutput& output, IObject* testAgainst
 
 
 
-
-
+// Moves a capsule along a line and reports the nearest hit with one of the given classes (a bit mask). The end
+// points give the capsule's shape relative to the moving point.
 bool physics::tests::CapsuleTrace(TWorldTraceOutput& output, const TVector& from, const TVector& to, const TVector& endPoint1, const TVector& endPoint2, float radius, unsigned int testAgainstClass, TArray<IObject*>* ignoreList) // FUNCTION: SHH 0x10f80bf0
 {
 	TScopeTimer timer(__FILE__, __LINE__, "CapsuleTrace");

@@ -22,17 +22,17 @@
 
 
 
-
+// Sets nothing up beyond the base action. InitAction() adds the weapon conditions and the dodge effects.
 TAIActionDodgeStrafe::TAIActionDodgeStrafe() // FUNCTION: SHH 0x10e00b80
 {
 
 }
-
+// Has nothing to release beyond the base action.
 TAIActionDodgeStrafe::~TAIActionDodgeStrafe() // FUNCTION: SHH 0x10e00ba0
 {
 
 }
-
+// Needs a loaded, drawn weapon. Gets the AI out of the target's aim, a disturbance or a friend's way.
 void TAIActionDodgeStrafe::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10e00bc0
 {
 	Parent::InitAction(pActionRecord);
@@ -52,7 +52,7 @@ void TAIActionDodgeStrafe::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNC
 
 
 }
-
+// Requires a ranged weapon, a target in the line of fire, no hint or task, and a safe spot over 12 units away.
 bool TAIActionDodgeStrafe::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10e00c40
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -105,7 +105,7 @@ bool TAIActionDodgeStrafe::ValidateContextPreconditions(TAI* pAI, TAIWorldState&
 
 
 }
-
+// Jogs to the safe firing position found by the sensor. If a move is already under way, cancels that instead.
 void TAIActionDodgeStrafe::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e00e10
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
@@ -137,7 +137,7 @@ void TAIActionDodgeStrafe::ActivateAction(TAI* pAI, TAIWorldState& worldState) /
 
 
 }
-
+// Returns true once the move has ended, even if it failed, and marks the disturbance as gone.
 bool TAIActionDodgeStrafe::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e00f00
 {
 	if (StateFailed(pAI, STATE_Goto) || StateComplete(pAI, STATE_Goto))
@@ -150,7 +150,7 @@ bool TAIActionDodgeStrafe::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e00f0
 
 
 }
-
+// Returns false if the AI can no longer shoot or has been given a task.
 bool TAIActionDodgeStrafe::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e00f70
 {
 	if (!TAIWeaponTools::CanShoot(pAI))

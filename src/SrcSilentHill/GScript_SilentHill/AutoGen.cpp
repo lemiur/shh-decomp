@@ -41,9 +41,9 @@
 
 
 
-
-
-
+// Writes one static flag in each listed character script and animation sequence. This reference keeps the
+// linker from dropping their files, since sequences are otherwise found only by name at run time. Nothing reads
+// the flags, and the parameter is ignored.
 void ScriptUnDeadStrip(bool pass) // FUNCTION: SHH 0x108bdda0 // MATCH-PENDING: R1, AutoGen.h redeclares each sequence struct (SCRIPT_SEQUENCE defines it inside its own .cpp)
 {
 	char_script_Adam::m_unDeadStripped = true;

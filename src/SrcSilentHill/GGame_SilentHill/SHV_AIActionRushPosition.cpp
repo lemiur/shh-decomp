@@ -33,12 +33,12 @@ TIDString TAIActionRushPosition::AGGRESSIVE_ID = TIDStringLiteral("Aggressive");
 
 
 
-
+// Sets nothing up beyond the base action. InitAction() adds the "target found" effect.
 TAIActionRushPosition::TAIActionRushPosition() // FUNCTION: SHH 0x10e02900
 {
 
 }
-
+// Has nothing to release beyond the base action.
 TAIActionRushPosition::~TAIActionRushPosition() // FUNCTION: SHH 0x10e02920
 {
 
@@ -52,7 +52,7 @@ TAIActionRushPosition::~TAIActionRushPosition() // FUNCTION: SHH 0x10e02920
 
 
 
-
+// Declares that rushing to the target's position ends with the target found.
 void TAIActionRushPosition::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10e02940
 {
 	Parent::InitAction(pActionRecord);
@@ -75,8 +75,8 @@ void TAIActionRushPosition::InitAction(TAIDB_ActionRecord* pActionRecord) // FUN
 
 
 
-
-
+// Runs toward the target's current position, with the head turned to the target. The move counts as finished
+// within 120 units.
 void TAIActionRushPosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e02970
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -102,8 +102,8 @@ void TAIActionRushPosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) 
 
 
 
-
-
+// Requires an alert AI without a task that is too aggressive to take cover, and a target position that it is
+// allowed to go to and can reach.
 bool TAIActionRushPosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10e02a10
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -156,7 +156,7 @@ bool TAIActionRushPosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState
 
 
 
-
+// Returns false once the move has failed. Without an active move, the action stays valid.
 bool TAIActionRushPosition::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e02bc0
 {
 	if (!Parent::ValidateAction(pAI))
@@ -184,7 +184,7 @@ bool TAIActionRushPosition::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e02bc0
 
 
 
-
+// Returns true once the AI has arrived, or as soon as it has a clear shot at the target.
 bool TAIActionRushPosition::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e02c10
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
@@ -211,8 +211,8 @@ bool TAIActionRushPosition::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e02c
 
 
 
-
-
+// Stops turning the head to the target. If the AI has a clear shot, also stops the move; otherwise the move
+// goes on.
 void TAIActionRushPosition::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10e02c70
 {
 	Parent::DeactivateAction(pAI);

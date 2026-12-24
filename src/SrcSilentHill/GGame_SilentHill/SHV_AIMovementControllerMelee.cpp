@@ -22,13 +22,13 @@
 
 
 
-
+// Turns off waiting for stragglers, so a melee formation never stops for members that lag behind.
 TAIMovementControllerMelee::TAIMovementControllerMelee() // FUNCTION: SHH 0x10e0d060
 {
 	m_bWaitForStragglers = false;
 }
 
-
+// Has nothing to release beyond the formation base.
 TAIMovementControllerMelee::~TAIMovementControllerMelee() // FUNCTION: SHH 0x10e0d090
 {
 
@@ -41,7 +41,7 @@ TAIMovementControllerMelee::~TAIMovementControllerMelee() // FUNCTION: SHH 0x10e
 
 
 
-
+// Adds nothing to the setup of the base formation.
 bool TAIMovementControllerMelee::Initialize(TAI* pAI, const TMovementControllerEntry& xmlData, TAIMovement* pMovement) // FUNCTION: SHH 0x10e0d0b0
 {
 	if (!Parent::Initialize(pAI, xmlData, pMovement))
@@ -57,9 +57,9 @@ bool TAIMovementControllerMelee::Initialize(TAI* pAI, const TMovementControllerE
 
 
 
-
-
-
+// Runs the melee formation while the AI has a target and either attacks in melee itself or belongs to a squad
+// with an active formation. A leader that may no longer attack gives up the lead if another member would be
+// better.
 unsigned int TAIMovementControllerMelee::Evaluate(bool bControllersBypassed) // FUNCTION: SHH 0x10e0d0e0
 {
 
@@ -97,9 +97,9 @@ unsigned int TAIMovementControllerMelee::Evaluate(bool bControllersBypassed) // 
 
 
 
-
-
-
+// Makes this AI the leader if it is the first valid squad member that may attack in melee, or, if none may, the
+// one closest to its enemy. Returns true if it leads. Fails as long as a squad member has not been set up
+// completely.
 bool TAIMovementControllerMelee::VerifyBestLeader(TAI* pAI) // FUNCTION: SHH 0x10e0d1f0
 {
 	TAISquad* pSquad = pAI->GetCurrentSquad();
@@ -192,8 +192,8 @@ bool TAIMovementControllerMelee::VerifyBestLeader(TAI* pAI) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Returns true if the AI has a target and stands still or can join the leader. While the leader stands still, a
+// moving AI must be headed to within 48 units of the leader's target.
 bool TAIMovementControllerMelee::IsValidParticipant(TAI* pAI, const TVector& vLeaderDest) // FUNCTION: SHH 0x10e0d3a0
 {
 
@@ -237,8 +237,8 @@ bool TAIMovementControllerMelee::IsValidParticipant(TAI* pAI, const TVector& vLe
 
 
 
-
-
+// Asks the character's setup script for the position and size of each slot; flags from the script are ignored.
+// Without a script, defines two slots of 36 by 36 units, to either side of the target and beyond it.
 void TAIMovementControllerMelee::DefineFormation() // FUNCTION: SHH 0x10e0d4a0
 {
 	TMovementControllerEntry& xmlData = m_xmlData;
@@ -300,8 +300,8 @@ void TAIMovementControllerMelee::DefineFormation() // FUNCTION: SHH 0x10e0d4a0
 
 
 
-
-
+// Returns true if the AI is attacking in melee or waiting for its turn. Always checks the controller's own AI
+// and ignores the argument.
 bool TAIMovementControllerMelee::InValidAction(TAI* pAI) // FUNCTION: SHH 0x10e0d9d0
 {
 	// The original checks the controller's AI regardless of the argument.
@@ -332,8 +332,8 @@ bool TAIMovementControllerMelee::InValidAction(TAI* pAI) // FUNCTION: SHH 0x10e0
 
 
 
-
-
+// Puts the formation's origin at the leader's target, facing the leader. With bInterp set, a turn of more than
+// about 25 degrees is made in steps of a tenth. Does nothing without a leader or a target character.
 void TAIMovementControllerMelee::UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp) // FUNCTION: SHH 0x10e0da30
 {
 	ICharacter* pLeader = TAITools::FastCharacterCast(m_hFormationLeader);
@@ -386,7 +386,7 @@ void TAIMovementControllerMelee::UpdateFormationMatrix(unsigned int hRelativeTo,
 
 
 
-
+// Draws the formation, and a red sphere at the first slot if this AI's controller is the active one.
 void TAIMovementControllerMelee::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x10e0dea0
 {
 	Parent::RenderDebug(pAI);

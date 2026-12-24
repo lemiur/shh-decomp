@@ -7,14 +7,14 @@
 // include: c:\slayer\pc\slayer\engine\egraphics\scene
 #include "VariableOperationNames.h"
 
-
-
+// Makes the weapon shine in all directions. The light is off, white and has a range of 90 unless set otherwise.
+// It is created in Init().
 TWeaponComponentOmniLight::TWeaponComponentOmniLight() // FUNCTION: SHH 0x10465d80
 	: m_bOn(false), m_bFlicker(false), m_omniLight(0), m_color(1.0f, 1.0f, 1.0f),
 	  m_brightness(1.0f), m_range(90.0f), m_innerDegrees(100.0f), m_outerDegrees(180.0f)
 {}
 
-
+// Has the light deleted by the renderer.
 TWeaponComponentOmniLight::~TWeaponComponentOmniLight() // FUNCTION: SHH 0x10465e40
 {
 	if (m_omniLight)
@@ -23,7 +23,7 @@ TWeaponComponentOmniLight::~TWeaponComponentOmniLight() // FUNCTION: SHH 0x10465
 		m_omniLight = 0;
 	}
 }
-
+// Creates the light from the settings. Always returns true.
 bool TWeaponComponentOmniLight::Init(IWeapon* owner) // FUNCTION: SHH 0x10465eb0
 {
 	TWeaponComponentBase::Init(owner);
@@ -37,11 +37,11 @@ bool TWeaponComponentOmniLight::Init(IWeapon* owner) // FUNCTION: SHH 0x10465eb0
 
 	return true;
 }
-
+// Does nothing, since the light is already complete after Init().
 void TWeaponComponentOmniLight::InitInLevel() // FUNCTION: SHH 0x104660e0
 {
 }
-
+// Moves the light with the weapon and draws it while it is on. A flickering light ignores the brightness.
 void TWeaponComponentOmniLight::Tick(const TGTickParams& params) // FUNCTION: SHH 0x104660f0
 {
 
@@ -59,7 +59,7 @@ void TWeaponComponentOmniLight::Tick(const TGTickParams& params) // FUNCTION: SH
 	if (fColorSum != 0.0f && m_bOn)
 		m_omniLight->AddToRenderList(TRndScene::GetDefaultWorldListID());
 }
-
+// Reads or writes the light's switch, flicker, color, brightness, range, cone angles and offset.
 void TWeaponComponentOmniLight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10466290
 {
 	f.XML_Attr("On", m_bOn);

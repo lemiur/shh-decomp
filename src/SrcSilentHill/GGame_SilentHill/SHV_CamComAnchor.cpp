@@ -11,11 +11,11 @@
 TCamComAnchor::TCamComAnchor() : m_Offset(0.0f, 0.0f, 0.0f), m_bRotateWithCharacter(true) // FUNCTION: SHH 0x10cfb180
 {
 }
-
+// Has nothing to release beyond the base component.
 TCamComAnchor::~TCamComAnchor() // FUNCTION: SHH 0x10cfb1e0
 {
 }
-
+// Reads the offset from the player and whether it turns with the player.
 void TCamComAnchor::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cfb200
 {
 	f.XML_Element("Offset", m_Offset, 0, "id");
@@ -23,7 +23,7 @@ void TCamComAnchor::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1
 	TCameraControlComponentBase::XML_Serialize(f);
 }
 
-
+// Places the camera at a fixed offset from the player. The offset turns with the player if so configured.
 void TCamComAnchor::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10cfb240
 {
 	IObject* pPlayer = TGO::GetPlayer(); // Local name reconstructed from its use.
@@ -41,7 +41,7 @@ void TCamComAnchor::ModifyCameraData(TCamData& modified, TControlInput& input, b
 		modified.m_pos = world.rl;
 	}
 }
-
+// Adds the rotation setting, the player's position, the offset and the camera's position to the debug text.
 void TCamComAnchor::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10cfb2f0
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << ANCHOR >>"));

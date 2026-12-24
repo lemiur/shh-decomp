@@ -24,7 +24,7 @@ enum { SCREEN_FILTER_TIMER_GROUP = 21 };
 INSTANCE_IMPLEMENT(IScreenFilterMgr, IObject) // FUNCTION: SHH 0x10edf3f0 // FUNCTION: SHH 0x10edf400 // FUNCTION: SHH 0x10edf410 // FUNCTION: SHH 0x10edf420 // FUNCTION: SHH 0x10edf430
 
 
-
+// Registers as a singleton that ticks all the time and never sleeps.
 IScreenFilterMgr::IScreenFilterMgr() // FUNCTION: SHH 0x10edf470
 {
 	managerFlags |= MANAGERFLAG_SINGLETON;
@@ -34,13 +34,13 @@ IScreenFilterMgr::IScreenFilterMgr() // FUNCTION: SHH 0x10edf470
 }
 
 
-
+// Nothing to release beyond the members.
 IScreenFilterMgr::~IScreenFilterMgr() // FUNCTION: SHH 0x10edf500
 {
 }
 
 
-
+// Sets up the base object and starts with no filter on the screen.
 bool IScreenFilterMgr::Init() // FUNCTION: SHH 0x10edf520
 {
 	bool bSuccess = true;
@@ -52,8 +52,8 @@ bool IScreenFilterMgr::Init() // FUNCTION: SHH 0x10edf520
 	return bSuccess;
 }
 
-
-
+// Covers the screen with a color for the given number of seconds, which includes both fades. If a filter is
+// still running, it blends over from the color shown last.
 void IScreenFilterMgr::SetScreenFilter(const TRGBA& color, float time_overall_including_in_out, float time_fadein, float time_fadeout) // FUNCTION: SHH 0x10edf570
 {
 	ASSERT(time_fadein >= 0);
@@ -79,14 +79,14 @@ void IScreenFilterMgr::SetScreenFilter(const TRGBA& color, float time_overall_in
 	m_timeFadeout = time_fadeout;
 }
 
-
+// Ends the current filter at once, without fading it out.
 void IScreenFilterMgr::StopScreenFilter() // FUNCTION: SHH 0x10edf710
 {
 	m_timeRemaining = 0.0f;
 }
 
 
-
+// Counts down the time that the filter has left.
 void IScreenFilterMgr::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10edf730
 {
 	Parent::Tick(params);
@@ -94,7 +94,7 @@ void IScreenFilterMgr::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10edf
 
 }
 
-
+// Works out the faded color for this frame and draws it over the whole screen while a filter is active.
 void IScreenFilterMgr::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10edf770
 {
 	if (!m_bActive)

@@ -13,7 +13,7 @@ namespace seq_Needler_Ceil_Loop_namespace { struct seq_Needler_Ceil_Loop; }
 
 
 
-
+// Idle loop on the floor. Entering it stops the Needler from switching its body between floor and ceiling.
 short sq_idx_Needler_Idle;
 SCRIPT_SEQUENCE(seq_Needler_Idle, char_script_Needler, "Needler_Idle", sq_idx_Needler_Idle) // FUNCTION: SHH 0x10a03990
 
@@ -36,7 +36,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Idle)
 
 
 
-
+// Stunned pose that plays after a failed grab. The Needler returns to its normal behaviour when the clip ends.
 short sq_idx_Needler_Idle_TempStun;
 SCRIPT_SEQUENCE(seq_Needler_Idle_TempStun, char_script_Needler, "Needler_Idle_TempStun", sq_idx_Needler_Idle_TempStun) // FUNCTION: SHH 0x10a03b50
 
@@ -78,8 +78,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Idle_TempStun)
 
 
 
-
-
+// Turns on the spot to the left, on the floor. Marks the Needler as turning until the clip is left. The right
+// turn below works the same way.
 short sq_idx_Needler_TurnL;
 SCRIPT_SEQUENCE(seq_Needler_TurnL, char_script_Needler, "Needler_TurnL", sq_idx_Needler_TurnL) SCRIPT_SEQUENCE_INIT(seq_Needler_TurnL) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "NDL_TurnL"; SCRIPT_SEQUENCE_EVENTS(seq_Needler_TurnL) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnL, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Needler_TurnL, char_script_Needler) SCRIPT_SEQUENCE_INSTANCE(seq_Needler_TurnL) short sq_idx_Needler_TurnR; // FUNCTION: SHH 0x10a03d10 // FUNCTION: SHH 0x10a03d60 // FUNCTION: SHH 0x10a03d90 // FUNCTION: SHH 0x10a03e70 // FUNCTION: SHH 0x10a03e90 // FUNCTION: SHH 0x10a03eb0 // FUNCTION: SHH 0x10a03ed0 // FUNCTION: SHH 0x10a03f00 // FUNCTION: SHH 0x10a03f20
 SCRIPT_SEQUENCE(seq_Needler_TurnR, char_script_Needler, "Needler_TurnR", sq_idx_Needler_TurnR) SCRIPT_SEQUENCE_INIT(seq_Needler_TurnR) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "NDL_TurnR"; SCRIPT_SEQUENCE_EVENTS(seq_Needler_TurnR) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.bNMareInTurnSeq = true;) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bNMareInTurnSeq = false;) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Needler_TurnR, char_script_Needler, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Needler_TurnR, char_script_Needler) SCRIPT_SEQUENCE_INSTANCE(seq_Needler_TurnR) // FUNCTION: SHH 0x10a03f50 // FUNCTION: SHH 0x10a03fa0 // FUNCTION: SHH 0x10a03fd0 // FUNCTION: SHH 0x10a040b0 // FUNCTION: SHH 0x10a040d0 // FUNCTION: SHH 0x10a040f0 // FUNCTION: SHH 0x10a04110 // FUNCTION: SHH 0x10a04140 // FUNCTION: SHH 0x10a04160
@@ -93,7 +93,7 @@ SCRIPT_SEQUENCE(seq_Needler_TurnR, char_script_Needler, "Needler_TurnR", sq_idx_
 
 
 
-
+// Walk loop on the floor. It uses the forward stalking clip.
 short sq_idx_Needler_WalkF;
 SCRIPT_SEQUENCE(seq_Needler_WalkF, char_script_Needler, "Needler_WalkF", sq_idx_Needler_WalkF) // FUNCTION: SHH 0x10a04190
 
@@ -114,7 +114,7 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_WalkF, char_script_Needler) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_WalkF)
 
 
-
+// Run loop on the floor.
 short sq_idx_Needler_RunF;
 SCRIPT_SEQUENCE(seq_Needler_RunF, char_script_Needler, "Needler_RunF", sq_idx_Needler_RunF) // FUNCTION: SHH 0x10a04310
 
@@ -140,7 +140,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Needler_RunF)
 
 
 
-
+// Stalking loop on the floor. Blends four directional clips and the idle clip by direction of movement.
 short sq_idx_Needler_Omni_Stalk;
 SCRIPT_SEQUENCE(seq_Needler_Omni_Stalk, char_script_Needler, "Needler_Omni_Stalk", sq_idx_Needler_Omni_Stalk) // FUNCTION: SHH 0x10a04490
 
@@ -212,9 +212,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Omni_Stalk)
 
 
 
-
-
-
+// Climbs a 4-foot wall with all collisions switched off, then lets go of the interactive mesh. The sequences
+// below work the same way for other walls, for holes in a wall, floor or ceiling, and for doors, but coming out
+// of a hole in the ceiling also reverses gravity, so that the Needler ends up on the ceiling.
 short sq_idx_NDL_IMS_4ftWall_Climb;
 SCRIPT_SEQUENCE(seq_NDL_IMS_4ftWall_Climb, char_script_Needler, "NDL_IMS_4ftWall_Climb", sq_idx_NDL_IMS_4ftWall_Climb) SCRIPT_SEQUENCE_INIT(seq_NDL_IMS_4ftWall_Climb) m_defaultCategory.Set(_sqcat_suspended); m_defaultCategory.Set(_sqcat_interaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_doNotSetFriction); m_animName = "NDL_Ledge_Up4"; SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_4ftWall_Climb) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Climb, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Climb, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Climb, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_RestoreCollisions(); c.IMS_ClearIMS();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Climb, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Climb, char_script_Needler, TFrameRangeCondition condition(0, 14, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Climb, char_script_Needler, TFrameRangeCondition condition(15, 15, 0), if (false) { c.bIsInvertedOnIMSFinish = true; c.bAllowCeilingBoundToggle = true; c.EnableInvertedGravity(false); c.bInvertedGravityDebug = true; }) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Climb, char_script_Needler, TFrameRangeCondition condition(16, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_IMS_4ftWall_Climb, char_script_Needler) if (c.bAllowCeilingBoundToggle && !c.bIsInvertedOnIMSFinish) { c.bAllowCeilingBoundToggle = false; } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_IMS_4ftWall_Climb) short sq_idx_NDL_IMS_4ftWall_Descend; // FUNCTION: SHH 0x10a04610 // FUNCTION: SHH 0x10a04660 // FUNCTION: SHH 0x10a046b0 // FUNCTION: SHH 0x10a04830 // FUNCTION: SHH 0x10a04850 // FUNCTION: SHH 0x10a04870 // FUNCTION: SHH 0x10a048a0 // FUNCTION: SHH 0x10a048d0 // FUNCTION: SHH 0x10a048f0 // FUNCTION: SHH 0x10a04940 // FUNCTION: SHH 0x10a04960
 SCRIPT_SEQUENCE(seq_NDL_IMS_4ftWall_Descend, char_script_Needler, "NDL_IMS_4ftWall_Descend", sq_idx_NDL_IMS_4ftWall_Descend) SCRIPT_SEQUENCE_INIT(seq_NDL_IMS_4ftWall_Descend) m_defaultCategory.Set(_sqcat_suspended); m_defaultCategory.Set(_sqcat_interaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_doNotSetFriction); m_animName = "NDL_Ledge_Down4"; SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_4ftWall_Descend) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Descend, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Descend, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Descend, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_RestoreCollisions(); c.IMS_ClearIMS();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Descend, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Descend, char_script_Needler, TFrameRangeCondition condition(0, 14, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Descend, char_script_Needler, TFrameRangeCondition condition(15, 15, 0), if (false) { c.bIsInvertedOnIMSFinish = true; c.bAllowCeilingBoundToggle = true; c.EnableInvertedGravity(false); c.bInvertedGravityDebug = true; }) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_4ftWall_Descend, char_script_Needler, TFrameRangeCondition condition(16, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_IMS_4ftWall_Descend, char_script_Needler) if (c.bAllowCeilingBoundToggle && !c.bIsInvertedOnIMSFinish) { c.bAllowCeilingBoundToggle = false; } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_IMS_4ftWall_Descend) short sq_idx_NDL_IMS_8ftWall_Climb; // FUNCTION: SHH 0x10a049b0 // FUNCTION: SHH 0x10a04a00 // FUNCTION: SHH 0x10a04a50 // FUNCTION: SHH 0x10a04bd0 // FUNCTION: SHH 0x10a04bf0 // FUNCTION: SHH 0x10a04c10 // FUNCTION: SHH 0x10a04c40 // FUNCTION: SHH 0x10a04c70 // FUNCTION: SHH 0x10a04c90 // FUNCTION: SHH 0x10a04ce0 // FUNCTION: SHH 0x10a04d00
@@ -223,7 +223,7 @@ SCRIPT_SEQUENCE(seq_NDL_IMS_12ftWall_Climb, char_script_Needler, "NDL_IMS_12ftWa
 SCRIPT_SEQUENCE(seq_NDL_IMS_WallHole_Emerge, char_script_Needler, "NDL_IMS_WallHole_Emerge", sq_idx_NDL_IMS_WallHole_Emerge) SCRIPT_SEQUENCE_INIT(seq_NDL_IMS_WallHole_Emerge) m_defaultCategory.Set(_sqcat_suspended); m_defaultCategory.Set(_sqcat_interaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_doNotSetFriction); m_animName = "IMS_NDL_HoleEmerge_Wall"; SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_WallHole_Emerge) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_WallHole_Emerge, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_WallHole_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_WallHole_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_RestoreCollisions(); c.IMS_ClearIMS();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_WallHole_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_WallHole_Emerge, char_script_Needler, TFrameRangeCondition condition(0, 14, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_WallHole_Emerge, char_script_Needler, TFrameRangeCondition condition(15, 15, 0), if (false) { c.bIsInvertedOnIMSFinish = true; c.bAllowCeilingBoundToggle = true; c.EnableInvertedGravity(false); c.bInvertedGravityDebug = true; }) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_WallHole_Emerge, char_script_Needler, TFrameRangeCondition condition(16, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_IMS_WallHole_Emerge, char_script_Needler) if (c.bAllowCeilingBoundToggle && !c.bIsInvertedOnIMSFinish) { c.bAllowCeilingBoundToggle = false; } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_IMS_WallHole_Emerge) short sq_idx_NDL_IMS_FloorHole_Emerge; // FUNCTION: SHH 0x10a05490 // FUNCTION: SHH 0x10a054e0 // FUNCTION: SHH 0x10a05530 // FUNCTION: SHH 0x10a056b0 // FUNCTION: SHH 0x10a056d0 // FUNCTION: SHH 0x10a056f0 // FUNCTION: SHH 0x10a05720 // FUNCTION: SHH 0x10a05750 // FUNCTION: SHH 0x10a05770 // FUNCTION: SHH 0x10a057c0 // FUNCTION: SHH 0x10a057e0
 SCRIPT_SEQUENCE(seq_NDL_IMS_FloorHole_Emerge, char_script_Needler, "NDL_IMS_FloorHole_Emerge", sq_idx_NDL_IMS_FloorHole_Emerge) SCRIPT_SEQUENCE_INIT(seq_NDL_IMS_FloorHole_Emerge) m_defaultCategory.Set(_sqcat_suspended); m_defaultCategory.Set(_sqcat_interaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_doNotSetFriction); m_animName = "IMS_NDL_HoleEmerge_Floor"; SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_FloorHole_Emerge) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_FloorHole_Emerge, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_FloorHole_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_FloorHole_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_RestoreCollisions(); c.IMS_ClearIMS();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_FloorHole_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_FloorHole_Emerge, char_script_Needler, TFrameRangeCondition condition(0, 14, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_FloorHole_Emerge, char_script_Needler, TFrameRangeCondition condition(15, 15, 0), if (false) { c.bIsInvertedOnIMSFinish = true; c.bAllowCeilingBoundToggle = true; c.EnableInvertedGravity(false); c.bInvertedGravityDebug = true; }) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_FloorHole_Emerge, char_script_Needler, TFrameRangeCondition condition(16, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_IMS_FloorHole_Emerge, char_script_Needler) if (c.bAllowCeilingBoundToggle && !c.bIsInvertedOnIMSFinish) { c.bAllowCeilingBoundToggle = false; } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_IMS_FloorHole_Emerge) short sq_idx_NDL_IMS_CeilHole_Emerge; // FUNCTION: SHH 0x10a05830 // FUNCTION: SHH 0x10a05880 // FUNCTION: SHH 0x10a058d0 // FUNCTION: SHH 0x10a05a50 // FUNCTION: SHH 0x10a05a70 // FUNCTION: SHH 0x10a05a90 // FUNCTION: SHH 0x10a05ac0 // FUNCTION: SHH 0x10a05af0 // FUNCTION: SHH 0x10a05b10 // FUNCTION: SHH 0x10a05b60 // FUNCTION: SHH 0x10a05b80
 SCRIPT_SEQUENCE(seq_NDL_IMS_CeilHole_Emerge, char_script_Needler, "NDL_IMS_CeilHole_Emerge", sq_idx_NDL_IMS_CeilHole_Emerge) SCRIPT_SEQUENCE_INIT(seq_NDL_IMS_CeilHole_Emerge) m_defaultCategory.Set(_sqcat_suspended); m_defaultCategory.Set(_sqcat_interaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_doNotSetFriction); m_animName = "IMS_NDL_HoleEmerge_Ceiling"; SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_CeilHole_Emerge) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilHole_Emerge, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilHole_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilHole_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_RestoreCollisions(); c.IMS_ClearIMS();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilHole_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilHole_Emerge, char_script_Needler, TFrameRangeCondition condition(0, 14, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilHole_Emerge, char_script_Needler, TFrameRangeCondition condition(15, 15, 0), if (1) { c.bIsInvertedOnIMSFinish = true; c.bAllowCeilingBoundToggle = true; c.EnableInvertedGravity(false); c.bInvertedGravityDebug = true; }) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilHole_Emerge, char_script_Needler, TFrameRangeCondition condition(16, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_IMS_CeilHole_Emerge, char_script_Needler) if (c.bAllowCeilingBoundToggle && !c.bIsInvertedOnIMSFinish) { c.bAllowCeilingBoundToggle = false; } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_IMS_CeilHole_Emerge) // FUNCTION: SHH 0x10a05bd0 // FUNCTION: SHH 0x10a05c20 // FUNCTION: SHH 0x10a05c70 // FUNCTION: SHH 0x10a05df0 // FUNCTION: SHH 0x10a05e10 // FUNCTION: SHH 0x10a05e30 // FUNCTION: SHH 0x10a05e60 // FUNCTION: SHH 0x10a05e90 // FUNCTION: SHH 0x10a05eb0 // FUNCTION: SHH 0x10a05f00 // FUNCTION: SHH 0x10a05f20
-
+// Crawls out of a tube in the ceiling. Gravity reverses at frame 15, so it ends up on the ceiling.
 short sq_idx_NDL_IMS_CeilTube_Emerge;
 SCRIPT_SEQUENCE(seq_NDL_IMS_CeilTube_Emerge, char_script_Needler, "NDL_IMS_CeilTube_Emerge", sq_idx_NDL_IMS_CeilTube_Emerge) SCRIPT_SEQUENCE_INIT(seq_NDL_IMS_CeilTube_Emerge) m_defaultCategory.Set(_sqcat_suspended); m_defaultCategory.Set(_sqcat_interaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_doNotSetFriction); m_animName = "NDL_Ceiling_Hole_Exit"; SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_CeilTube_Emerge) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilTube_Emerge, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilTube_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilTube_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_RestoreCollisions(); c.IMS_ClearIMS();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilTube_Emerge, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilTube_Emerge, char_script_Needler, TFrameRangeCondition condition(0, 14, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilTube_Emerge, char_script_Needler, TFrameRangeCondition condition(15, 15, 0), if (1) { c.bIsInvertedOnIMSFinish = true; c.bAllowCeilingBoundToggle = true; c.EnableInvertedGravity(false); c.bInvertedGravityDebug = true; }) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_CeilTube_Emerge, char_script_Needler, TFrameRangeCondition condition(16, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_IMS_CeilTube_Emerge, char_script_Needler) if (c.bAllowCeilingBoundToggle && !c.bIsInvertedOnIMSFinish) { c.bAllowCeilingBoundToggle = false; } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_IMS_CeilTube_Emerge) short sq_idx_NDL_IMS_DoorSqueezeL; // FUNCTION: SHH 0x10a05f70 // FUNCTION: SHH 0x10a05fc0 // FUNCTION: SHH 0x10a06010 // FUNCTION: SHH 0x10a06190 // FUNCTION: SHH 0x10a061b0 // FUNCTION: SHH 0x10a061d0 // FUNCTION: SHH 0x10a06200 // FUNCTION: SHH 0x10a06230 // FUNCTION: SHH 0x10a06250 // FUNCTION: SHH 0x10a062a0 // FUNCTION: SHH 0x10a062c0
 SCRIPT_SEQUENCE(seq_NDL_IMS_DoorSqueezeL, char_script_Needler, "NDL_IMS_DoorSqueezeL", sq_idx_NDL_IMS_DoorSqueezeL) SCRIPT_SEQUENCE_INIT(seq_NDL_IMS_DoorSqueezeL) m_defaultCategory.Set(_sqcat_suspended); m_defaultCategory.Set(_sqcat_interaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_doNotSetFriction); m_animName = "IMS_NDL_open_l_door"; SCRIPT_SEQUENCE_EVENTS(seq_NDL_IMS_DoorSqueezeL) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_DoorSqueezeL, char_script_Needler, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_DoorSqueezeL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_TurnOffAllCollisions();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_DoorSqueezeL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_RestoreCollisions(); c.IMS_ClearIMS();) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_DoorSqueezeL, char_script_Needler, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_DoorSqueezeL, char_script_Needler, TFrameRangeCondition condition(0, 14, -1), ) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_DoorSqueezeL, char_script_Needler, TFrameRangeCondition condition(15, 15, 0), if (false) { c.bIsInvertedOnIMSFinish = true; c.bAllowCeilingBoundToggle = true; c.EnableInvertedGravity(false); c.bInvertedGravityDebug = true; }) SCRIPT_SEQUENCE_EVENT(seq_NDL_IMS_DoorSqueezeL, char_script_Needler, TFrameRangeCondition condition(16, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_NDL_IMS_DoorSqueezeL, char_script_Needler) if (c.bAllowCeilingBoundToggle && !c.bIsInvertedOnIMSFinish) { c.bAllowCeilingBoundToggle = false; } SCRIPT_SEQUENCE_INSTANCE(seq_NDL_IMS_DoorSqueezeL) short sq_idx_NDL_IMS_DoorSqueezeR; // FUNCTION: SHH 0x10a06310 // FUNCTION: SHH 0x10a06360 // FUNCTION: SHH 0x10a063b0 // FUNCTION: SHH 0x10a06530 // FUNCTION: SHH 0x10a06550 // FUNCTION: SHH 0x10a06570 // FUNCTION: SHH 0x10a065a0 // FUNCTION: SHH 0x10a065d0 // FUNCTION: SHH 0x10a065f0 // FUNCTION: SHH 0x10a06640 // FUNCTION: SHH 0x10a06660
@@ -342,9 +342,9 @@ SCRIPT_SEQUENCE(seq_NDL_IMS_DoorSqueezeR, char_script_Needler, "NDL_IMS_DoorSque
 
 
 
-
-
-
+// Leaps from the floor to the ceiling. At frame 61 gravity turns upside down and the Needler gets a push
+// upwards. Goes on to Ceil_Idle once it is upside down, or to Ceil_Loop if the clip ends less than 50 units
+// above the ground.
 short sq_idx_Needler_Ceil_Leap;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_Leap, char_script_Needler, "Needler_Ceil_Leap", sq_idx_Needler_Ceil_Leap) // FUNCTION: SHH 0x10a06a50
 
@@ -406,8 +406,8 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_Leap, char_script_Needler) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_Leap)
 
-
-
+// Flies up to the ceiling after the leap, with gravity upside down. Once the body has flipped over it goes on
+// to Ceil_Land. A player who lets go of the button sends the Needler back to its floor idle.
 short sq_idx_Needler_Ceil_Loop;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_Loop, char_script_Needler, "Needler_Ceil_Loop", sq_idx_Needler_Ceil_Loop) // FUNCTION: SHH 0x10a06f20
 
@@ -458,8 +458,8 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_Loop, char_script_Needler) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_Loop)
 
-
-
+// Lands on the ceiling: snaps to a ceiling up to 400 units above, with an impact effect at the right blade.
+// Also sets the AI's aggression to level 1 and its confidence to 100, and requests a taunt.
 short sq_idx_Needler_Ceil_Land;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_Land, char_script_Needler, "Needler_Ceil_Land", sq_idx_Needler_Ceil_Land) // FUNCTION: SHH 0x10a072a0
 
@@ -498,7 +498,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_Land)
 
 
 
-
+// Idle loop while hanging from the ceiling.
 short sq_idx_Needler_Ceil_Idle;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_Idle, char_script_Needler, "Needler_Ceil_Idle", sq_idx_Needler_Ceil_Idle) // FUNCTION: SHH 0x10a076a0
 
@@ -521,7 +521,7 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_Idle, char_script_Needler) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_Idle)
 
 
-
+// Taunts from the ceiling. Leaving the clip clears the request for a taunt that Ceil_Land made.
 short sq_idx_Needler_Ceil_Taunt;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_Taunt, char_script_Needler, "Needler_Ceil_Taunt", sq_idx_Needler_Ceil_Taunt) // FUNCTION: SHH 0x10a07830
 
@@ -546,8 +546,8 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_Taunt, char_script_Needler) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_Taunt)
 
-
-
+// Turns left on the ceiling. The clip loops without moving the Needler, which is marked as turning for as long
+// as the clip plays.
 short sq_idx_Needler_Ceil_TurnL;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_TurnL, char_script_Needler, "Needler_Ceil_TurnL", sq_idx_Needler_Ceil_TurnL) // FUNCTION: SHH 0x10a07a50
 
@@ -573,7 +573,7 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_TurnL, char_script_Needler) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_TurnL)
 
 
-
+// Turns right on the ceiling, the mirror image of Ceil_TurnL.
 short sq_idx_Needler_Ceil_TurnR;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_TurnR, char_script_Needler, "Needler_Ceil_TurnR", sq_idx_Needler_Ceil_TurnR) // FUNCTION: SHH 0x10a07c80
 
@@ -599,7 +599,7 @@ SCRIPT_SEQUENCE_TICK(seq_Needler_Ceil_TurnR, char_script_Needler) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_TurnR)
 
 
-
+// Walk loop on the ceiling. It uses the forward stalking clip.
 short sq_idx_Needler_Ceil_WalkF;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_WalkF, char_script_Needler, "Needler_Ceil_WalkF", sq_idx_Needler_Ceil_WalkF) // FUNCTION: SHH 0x10a07eb0
 
@@ -622,7 +622,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_WalkF)
 
 
 
-
+// Run loop on the ceiling.
 short sq_idx_Needler_Ceil_RunF;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_RunF, char_script_Needler, "Needler_Ceil_RunF", sq_idx_Needler_Ceil_RunF) // FUNCTION: SHH 0x10a08040
 
@@ -644,7 +644,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Needler_Ceil_RunF)
 
 
 
-
+// Stalking loop on the ceiling. Blends four directional clips and the ceiling idle by direction of movement.
 short sq_idx_Needler_Ceil_Omni_Stalk;
 SCRIPT_SEQUENCE(seq_Needler_Ceil_Omni_Stalk, char_script_Needler, "Needler_Ceil_Omni_Stalk", sq_idx_Needler_Ceil_Omni_Stalk) // FUNCTION: SHH 0x10a081d0
 

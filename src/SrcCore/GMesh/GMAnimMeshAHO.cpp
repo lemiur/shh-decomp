@@ -41,18 +41,18 @@
 
 
 
-
-
+// Starts with positioning off. An AHO (animation helper object) is the reference object that an animation was
+// made around. The character is moved so that it stays in the right place relative to it.
 TGMAnimMeshAHO::TGMAnimMeshAHO() : m_AHOAnimSlot(0), m_TweenWeight(0.0f), m_AHOTweenTime(0.0f), m_GiveUpTimer(0.0f), m_lastGoodElapsed(0.0f), m_AHOWorldMtx(true), m_bUseAHO(false), m_bUseIdentityWhenNoAHO(false), m_bUpdateOnce(false), m_bAHORefreshed(false), m_bTransformRefreshed(false), m_bSmallTrans(true), m_bSmallRot(true) // FUNCTION: SHH 0x10bfbfd0
 {
 }
-
+// Nothing to release beyond the members.
 TGMAnimMeshAHO::~TGMAnimMeshAHO() // FUNCTION: SHH 0x10bfc140
 {
 }
 
-
-
+// Returns the character's movement for this update. While positioning is on, this is the step that puts the
+// character in the right place relative to the AHO; otherwise it is the plain root motion.
 void TGMAnimMeshAHO::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans, const TMatrix4& charMtx, float dt, float animTranslationOnlyScalingFactor) // FUNCTION: SHH 0x10bfc160
 {
 	TGMAnimMesh::ComputeAccumulatedMatrixDelta(dstRot, dstTrans, charMtx, dt);
@@ -74,9 +74,9 @@ void TGMAnimMeshAHO::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTr
 	}
 }
 
-
-
-
+// Computes the move, and the turn around the Y axis, from the character's current place to the place that the
+// animation has relative to the AHO. Also notes whether the tween is over. The turn counts as finished when it
+// is small or when the give-up timer has run out.
 void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4& charMtx, const float dt, float animTranslationOnlyScalingFactor) // FUNCTION: SHH 0x10bfc210
 {
 	TMatrix4 curAnimDeltaTM;
@@ -179,7 +179,7 @@ void TGMAnimMeshAHO::CalcDelta(TVector& dstTrans, TQuat& dstRot, const TMatrix4&
 
 }
 
-
+// Reads the AHO data of the playing animation, or uses an identity if allowed. With neither, positioning ends.
 void TGMAnimMeshAHO::RefreshAHOTransformMtx() // FUNCTION: SHH 0x10bfc720
 {
 	if (!m_bUseAHO)
@@ -294,7 +294,7 @@ void TGMAnimMeshAHO::StartPositioningUsingAHO(const TMatrix4& charMtx, const TMa
 	SetupTween(ahoWorldTargetMtx, tweenFrames);
 	m_TweenWeight = 0.0f;
 }
-
+// Takes the target rotation from the AHO's final transform again after the AHO data was refreshed.
 void TGMAnimMeshAHO::UpdateCharacterTarget(const TMatrix4& charMtx) // FUNCTION: SHH 0x10bfcb10
 {
 	m_AHOWorldMtxSource = m_AHOWorldMtx;
@@ -322,14 +322,14 @@ void TGMAnimMeshAHO::StopPositioningUsingAHO() // FUNCTION: SHH 0x10bfcbe0
 	m_AHOTweenTime = 0.0f;
 }
 
-
+// Returns where the AHO is now. Only valid while positioning is on.
 void TGMAnimMeshAHO::GetAHOWorldMtx(TMatrix4& dest) // FUNCTION: SHH 0x10bfcc40
 {
 	ASSERT(m_bUseAHO);
 	dest = m_AHOWorldMtx;
 }
 
-
+// Returns where the AHO will be at the end of the running tween, or where it is now without a tween.
 void TGMAnimMeshAHO::GetAHOTargetWorldMtx(TMatrix4& dest) // FUNCTION: SHH 0x10bfcca0
 {
 	if (m_AHOTweenTime > 0.0f)
@@ -342,19 +342,19 @@ void TGMAnimMeshAHO::GetAHOTargetWorldMtx(TMatrix4& dest) // FUNCTION: SHH 0x10b
 	}
 }
 
-
+// Returns the last target transform of the AHO, even when no tween is running.
 void TGMAnimMeshAHO::GetAHOTargetMeshMtx(TMatrix4& dest) // FUNCTION: SHH 0x10bfccf0
 {
 	dest = m_AHOWorldMtxFinal;
 }
 
-
+// Returns the character's transform relative to the AHO, as stored in the animation.
 void TGMAnimMeshAHO::GetCharInAHOSpace(TMatrix4& dest) // FUNCTION: SHH 0x10bfcd20
 {
 	dest = m_CharInAhoSpaceTM;
 }
 
-
+// Works out where the AHO is if the character stands at charMtx at the current animation time.
 void TGMAnimMeshAHO::GetAHOWorldFromCharacterMtx(const TMatrix4& charMtx, TMatrix4& dest) // FUNCTION: SHH 0x10bfcd50
 {
 	float animTime = GetSlotState(0).GetPlayState().m_entries[m_AHOAnimSlot].m_time;
@@ -372,25 +372,25 @@ void TGMAnimMeshAHO::GetAHOWorldFromCharacterMtx(const TMatrix4& charMtx, TMatri
 	dest = m_AhoInCharSpaceTM * CharTM_NoAnim;
 }
 
-
+// Returns true while positioning is on and the AHO is still moving to its target.
 bool TGMAnimMeshAHO::IsTweenTimeRemaining() const // FUNCTION: SHH 0x10bfce90
 {
 	return m_bUseAHO && m_AHOTweenTime > 0.0f;
 }
 
-
+// Returns true when the tween is over and the character no longer needs to turn, or has given up on it.
 bool TGMAnimMeshAHO::IsAHOTweenAtFinalTM() const // FUNCTION: SHH 0x10bfcee0
 {
 	return m_bUseAHO && m_AHOTweenTime == 0.0f && m_bSmallTrans && m_bSmallRot;
 }
 
-
+// Returns true while the character is positioned relative to an AHO.
 bool TGMAnimMeshAHO::IsAHOActive() const // FUNCTION: SHH 0x10bfcf50
 {
 	return m_bUseAHO;
 }
 
-
+// Turns positioning on and moves the AHO from its current place to a new one in tweenFrames ticks.
 void TGMAnimMeshAHO::SetAHOTargetMtx(const TMatrix4& charMtx, const TMatrix4& newAHOWorldMtx, unsigned int tweenFrames) // FUNCTION: SHH 0x10bfcf70
 {
 	GetAHOWorldFromCharacterMtx(charMtx, m_AHOWorldMtxSource);
@@ -403,14 +403,14 @@ void TGMAnimMeshAHO::SetAHOTargetMtx(const TMatrix4& charMtx, const TMatrix4& ne
 		m_bUpdateOnce = true;
 }
 
-
+// Moves the AHO to a new place in tweenFrames ticks. Positioning must be on already.
 void TGMAnimMeshAHO::SetAHOWorldPos(const TMatrix4& newWorldMtx, unsigned int tweenFrames) // FUNCTION: SHH 0x10bfd000
 {
 	ASSERT(m_bUseAHO);
 	SetupTween(newWorldMtx, tweenFrames);
 }
 
-
+// Turns positioning on, with the AHO placed so that the character stands at charMtx.
 void TGMAnimMeshAHO::PositionAHOSoThatCharacterIsAt(const TMatrix4& charMtx, unsigned int tweenFrames) // FUNCTION: SHH 0x10bfd060
 {
 	m_AHOWorldMtxSource = m_AhoInCharSpaceTM * charMtx;
@@ -425,8 +425,8 @@ void TGMAnimMeshAHO::PositionAHOSoThatCharacterIsAt(const TMatrix4& charMtx, uns
 }
 
 
-
-
+// Starts to move the AHO to a new world transform in tweenFrames ticks, or puts it there at once if that is 0.
+// The character gets twice as long to finish its turn before it gives up.
 void TGMAnimMeshAHO::SetupTween(const TMatrix4& newWorldMtx, unsigned int tweenFrames) // FUNCTION: SHH 0x10bfd160
 {
 	ASSERT(m_bUseAHO);
@@ -459,7 +459,7 @@ void TGMAnimMeshAHO::SetupTween(const TMatrix4& newWorldMtx, unsigned int tweenF
 	m_OrientationTargetQ = MQuatFromMatrix(targetWorldRot);
 	m_GiveUpTimer = tweenFrames * 2.0f * TTickTime::m_tickTime;
 }
-
+// Moves the AHO one step closer to its target, and puts it there when the tween time runs out.
 void TGMAnimMeshAHO::UpdateAHOTween(const TMatrix4& charMtx, float elapsed) // FUNCTION: SHH 0x10bfd320
 {
 	if (m_GiveUpTimer > 0.0f)

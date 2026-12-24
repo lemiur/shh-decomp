@@ -64,7 +64,7 @@ INSTANCE_IMPLEMENT(IInvestigation, ITriggerBound) // FUNCTION: SHH 0x10e51ce0 //
 
 
 
-
+// Returns the investigation that has been active the longest, or null if none is active.
 IInvestigation* IInvestigation::GetActiveInvestigation() // FUNCTION: SHH 0x10e51d60
 {
 	TNodeS_<IInvestigation*>* pHead = s_m_dActiveInvestigations.GetHead();
@@ -73,13 +73,13 @@ IInvestigation* IInvestigation::GetActiveInvestigation() // FUNCTION: SHH 0x10e5
 	return pHead->item;
 }
 
-
+// Adds the investigation to the end of the active list, unless it is already there.
 void IInvestigation::SetActiveInvestigation(IInvestigation* pInvestigation) // FUNCTION: SHH 0x10e51d80
 {
 	if (!s_m_dActiveInvestigations.Contains(pInvestigation))
 		s_m_dActiveInvestigations.PushBack(pInvestigation);
 }
-
+// Takes the investigation off the active list.
 void IInvestigation::RemoveActiveInvestigation(IInvestigation* pInvestigation) // FUNCTION: SHH 0x10e51de0
 {
 	s_m_dActiveInvestigations.Remove(pInvestigation);
@@ -116,8 +116,8 @@ void IInvestigation::RemoveActiveInvestigation(IInvestigation* pInvestigation) /
 
 
 
-
-
+// Starts switched off: Alex may only stand, focus points need a 12 degree aim and the flashlight is off. The
+// bound can be triggered any number of times and ends the investigation when the player leaves it.
 IInvestigation::IInvestigation() // FUNCTION: SHH 0x10e51e00
 	: m_eState(INVESTIGATION_STATE_OFF)
 	, m_bInterrupted(false)
@@ -156,14 +156,14 @@ IInvestigation::IInvestigation() // FUNCTION: SHH 0x10e51e00
 	m_untriggerUponExit = true;
 	m_timerGroup = 0x10;
 }
-
+// Takes itself off the active list and deletes the editor's rig mesh.
 IInvestigation::~IInvestigation() // FUNCTION: SHH 0x10e520a0
 {
 	RemoveActiveInvestigation(this);
 	delete m_pRigMesh;
 	m_pRigMesh = 0;
 }
-
+// Returns true if the active investigation highlights a place for an item and that place is still empty.
 bool IInvestigation::CanUseItemNow() // FUNCTION: SHH 0x10e52220
 {
 	IInvestigation* pInvestigation = GetActiveInvestigation();
@@ -179,7 +179,7 @@ bool IInvestigation::CanUseItemNow() // FUNCTION: SHH 0x10e52220
 		return !pFP->GetState()->HasObjectAttached();
 	return false;
 }
-
+// Puts an inventory item down at once: on the offered focus point, or on any suitable one when none is offered.
 bool IInvestigation::UseItemExternally(IWeapon* pItem) // FUNCTION: SHH 0x10e522d0
 {
 	IInvestigation* pInvestigation = GetActiveInvestigation();
@@ -201,7 +201,7 @@ bool IInvestigation::UseItemExternally(IWeapon* pItem) // FUNCTION: SHH 0x10e522
 	}
 	return false;
 }
-
+// Puts the item on the first empty place, or in M04_SGTown2 on the first place that expects this item.
 bool IInvestigation::UseItemOnAllFP(IWeapon* pItem) // FUNCTION: SHH 0x10e523e0
 {
 	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
@@ -236,7 +236,7 @@ bool IInvestigation::UseItemOnAllFP(IWeapon* pItem) // FUNCTION: SHH 0x10e523e0
 	}
 	return false;
 }
-
+// Places an item at the active focus point, or queues it until the player has entered. True if either worked.
 bool IInvestigation::UseItem(IWeapon* pItem) // FUNCTION: SHH 0x10e526a0
 {
 	IInvestigation* pInvestigation = GetActiveInvestigation();
@@ -287,8 +287,8 @@ bool IInvestigation::UseItem(IWeapon* pItem) // FUNCTION: SHH 0x10e526a0
 
 
 
-
-
+// Puts the item on the active focus point. Returns false if the point is not waiting for an item, the player
+// faces the wrong way or the item does not belong there.
 bool IInvestigation::PlaceItem(IWeapon* pItem) // FUNCTION: SHH 0x10e52810
 {
 	IInvestigation* pInvestigation = GetActiveInvestigation();
@@ -335,8 +335,8 @@ bool IInvestigation::PlaceItem(IWeapon* pItem) // FUNCTION: SHH 0x10e52810
 
 
 
-
-
+// Links the focus points to this investigation and adds a box that keeps loose physics objects out of the area.
+// In the editor it also loads the rig mesh; a missing mesh only gives a warning.
 bool IInvestigation::Init() // FUNCTION: SHH 0x10e52990
 {
 	Mem_PushCategory("IInvestigation", MEMORYGROUP_LEVEL_DESIGN);
@@ -383,12 +383,12 @@ bool IInvestigation::Init() // FUNCTION: SHH 0x10e52990
 
 
 
-
+// Adds nothing to the base object's data.
 void IInvestigation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10e52e60
 {
 	IObject::Serialize(aArchive);
 }
-
+// Also brings the sequence names in the animation controllers up to date.
 void IInvestigation::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x10e52e80
 {
 	for (int i = 0; i < m_dSequences.Length(); ++i)
@@ -396,7 +396,7 @@ void IInvestigation::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x
 	IObject::SerializeProperties(aArchive);
 }
 
-
+// Exposes focus points, triggers, poses, flashlight, angles, prompt, animations and puzzle to the editor.
 void IInvestigation::Prop_Serialize() // FUNCTION: SHH 0x10e52ee0
 {
 	ITriggerBound::Prop_Serialize();
@@ -440,7 +440,7 @@ void IInvestigation::Prop_Serialize() // FUNCTION: SHH 0x10e52ee0
 
 
 static const double DEGREES_TO_RADIANS = 0.017453292f;
-
+// Prepares the focus angle, puts the rig mesh (editor only) in the scene and sleeps until it is triggered.
 void IInvestigation::InitInLevel() // FUNCTION: SHH 0x10e53200
 {
 	m_pItemQueuedForFP = 0;
@@ -459,7 +459,7 @@ void IInvestigation::InitInLevel() // FUNCTION: SHH 0x10e53200
 	DeactivateTick();
 }
 
-
+// On an interrupt, goes back to the invitation or leaves first person. Returns true if there was one.
 bool IInvestigation::HandleInterrupt() // FUNCTION: SHH 0x10e53340
 {
 	bool bInterrupt = false;
@@ -536,8 +536,8 @@ bool IInvestigation::HandleInterrupt() // FUNCTION: SHH 0x10e53340
 
 
 
-
-
+// Returns the state that follows the current one, depending on the last input and on the puzzle controller. The
+// caller has to switch to it. A queued item is dropped from the queue when it leads to an action.
 IInvestigation::TInvestigationStateEnum IInvestigation::NextState() // FUNCTION: SHH 0x10e53470
 {
 	TInvestigationStateEnum eNext = m_eState;
@@ -666,9 +666,9 @@ IInvestigation::TInvestigationStateEnum IInvestigation::NextState() // FUNCTION:
 
 
 
-
-
-
+// Adds this to the active investigations and starts to offer it, taking down an invitation that is still up. If
+// it was waiting for an action, it looks for focus points again and goes on with the next animation, if any. An
+// investigation that has ended starts over if it has active focus points.
 void IInvestigation::HasBeenTriggered() // FUNCTION: SHH 0x10e53810
 {
 	SetActiveInvestigation(this);
@@ -699,8 +699,8 @@ void IInvestigation::HasBeenTriggered() // FUNCTION: SHH 0x10e53810
 
 
 
-
-
+// Ends the investigation: removes the prompt, gives the camera, the flashlight and the player's position back
+// and stops ticking.
 void IInvestigation::HasBeenUnTriggered() // FUNCTION: SHH 0x10e53900
 {
 	RemoveActiveInvestigation(this);
@@ -720,8 +720,8 @@ void IInvestigation::HasBeenUnTriggered() // FUNCTION: SHH 0x10e53900
 }
 
 
-
-
+// Runs the investigation while it is the active one. A cutscene ends it once the player has entered, and the
+// player's death ends it at any time. Both also ghost it, but only the cutscene fires the exit triggers.
 void IInvestigation::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e53970
 {
 	TScopeTimer st_IInvestigation_Tick(__FILE__, __LINE__, "IInvestigation_Tick");
@@ -767,7 +767,7 @@ void IInvestigation::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e5397
 	if (GetActiveFocusPoint())
 		GetActiveFocusPoint()->HighlightFocusPoint();
 }
-
+// Draws the rig, a facing arrow and links to focus points, triggers and puzzle controller in the editor.
 void IInvestigation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e53c60
 {
 	if (*m_RiggingMeshSpec.m_file.GetFile(REMOVE_EXT))
@@ -809,12 +809,12 @@ void IInvestigation::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FU
 		m_PuzzleController.GetPtr()->SetFocusPoints(m_dPointsOfFocus);
 	}
 }
-
+// Hides the investigation exactly like the base object.
 void IInvestigation::Ghost() // FUNCTION: SHH 0x10e54900
 {
 	IObject::Ghost();
 }
-
+// Shows it again. If it was asleep, it wakes up and is offered at once to a player inside the bound.
 void IInvestigation::UnGhost() // FUNCTION: SHH 0x10e54920
 {
 	if (Ghosted())
@@ -841,12 +841,12 @@ void IInvestigation::UnGhost() // FUNCTION: SHH 0x10e54920
 		}
 	}
 }inline bool IInvestigation::Camera_IsTweenDone() { return true; }
-
+// Makes the investigation tick every frame.
 void IInvestigation::ActivateTick() // FUNCTION: SHH 0x10e549e0
 {
 	SetManagerFlags(managerFlags | 8);
 }
-
+// Stops the investigation's ticks.
 void IInvestigation::DeactivateTick() // FUNCTION: SHH 0x10e54a00
 {
 	SetManagerFlags(managerFlags & ~8);
@@ -919,10 +919,10 @@ void IInvestigation::DeactivateTick() // FUNCTION: SHH 0x10e54a00
 
 
 
-
+// Returns true if the active focus point is not the one that was active before.
 inline bool IInvestigation::ActiveFPHasChanged() { return m_pLastFP != m_pActiveFocusPoint; }
 inline void IInvestigation::AcceptNewFP() { m_pLastFP = m_pActiveFocusPoint; m_lastHighlightedAction = m_pActiveFocusPoint->GetAction(); }
-
+// Runs the states of the investigation until one has to wait for the next tick, then forgets the input.
 void IInvestigation::ProcessState(float elapsed) // FUNCTION: SHH 0x10e54a20
 {
 	bool bDone = false;
@@ -1234,7 +1234,7 @@ void IInvestigation::ProcessState(float elapsed) // FUNCTION: SHH 0x10e54a20
 
 	m_input = INPUT_NONE;
 }
-
+// Returns true if the player faces the same way as the investigation, to within the acceptance angle.
 bool IInvestigation::CharWithinAcceptableAngle() // FUNCTION: SHH 0x10e55440
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -1245,26 +1245,26 @@ bool IInvestigation::CharWithinAcceptableAngle() // FUNCTION: SHH 0x10e55440
 
 	return false;
 }
-
+// Runs the player's "InvestigationActivate" script when the invitation comes up.
 void IInvestigation::Character_InformOfInvitation() // FUNCTION: SHH 0x10e554b0
 {
 	ICharacter* pChar = static_cast<ICharacter*>(TGO::GetPlayer());
 	pChar->ExecuteScript(m_idsScriptFn_Start, 0.0f, 0);
 }
-
+// Tells Alex which investigation he can enter; null for none.
 void IInvestigation::Character_SetInvestigationBound(IInvestigation* ptr) // FUNCTION: SHH 0x10e554e0
 {
 	IAlex* pAlex = static_cast<IAlex*>(TGO::GetPlayer());
 	pAlex->SetInvestigationBound(ptr);
 }
-
+// Makes Alex forget this investigation. Another one that he has been told about stays.
 void IInvestigation::Character_ClearInvestigationBound() // FUNCTION: SHH 0x10e55510
 {
 	IAlex* pAlex = static_cast<IAlex*>(TGO::GetPlayer());
 	if (pAlex->GetInvestigationBound() == this)
 		pAlex->SetInvestigationBound(0);
 }
-
+// Blocks the player's head tracking and runs the script that remembers the item in his hand.
 void IInvestigation::Character_StopHeadTracking() // FUNCTION: SHH 0x10e55550
 {
 	IAlex* pChar = static_cast<IAlex*>(TGO::GetPlayer());
@@ -1273,7 +1273,7 @@ void IInvestigation::Character_StopHeadTracking() // FUNCTION: SHH 0x10e55550
 
 	pChar->ExecuteScript(TIDString("Investigation_SaveHeldItem"), 0.0f, 0);
 }
-
+// Allows head tracking again and runs the script that gives the player his held item back.
 void IInvestigation::Character_StartHeadTracking() // FUNCTION: SHH 0x10e555d0
 {
 	IAlex* pChar = static_cast<IAlex*>(TGO::GetPlayer());
@@ -1283,7 +1283,7 @@ void IInvestigation::Character_StartHeadTracking() // FUNCTION: SHH 0x10e555d0
 
 
 }
-
+// Moves the player to the investigation's position at once, without a tween, and remembers where he stood.
 void IInvestigation::Character_BeginTween() // FUNCTION: SHH 0x10e55650
 {
 	ICharacter* pChar = static_cast<ICharacter*>(TGO::GetPlayer());
@@ -1298,7 +1298,7 @@ void IInvestigation::Character_BeginTween() // FUNCTION: SHH 0x10e55650
 
 	m_bPlayerPositioned = true;
 }
-
+// Teleports the player back to where he stood before the investigation, if it had moved him.
 void IInvestigation::Character_EndTween() // FUNCTION: SHH 0x10e556e0
 {
 	if (!m_bPlayerPositioned)
@@ -1315,7 +1315,7 @@ void IInvestigation::Character_EndTween() // FUNCTION: SHH 0x10e556e0
 
 	m_bPlayerPositioned = false;
 }
-
+// Makes this the active focus point (null for none) and remembers the one before it.
 void IInvestigation::SetNewActiveFP(IInvestigationFocusPoint* pNewFP) // FUNCTION: SHH 0x10e55750
 {
 	m_pLastFP = m_pActiveFocusPoint;
@@ -1323,7 +1323,7 @@ void IInvestigation::SetNewActiveFP(IInvestigationFocusPoint* pNewFP) // FUNCTIO
 		m_highlightedAction = IInvestigationFocusPoint::TYPE_NONE;
 	m_pActiveFocusPoint = pNewFP;
 }
-
+// Takes over the active focus point's action. Returns true if it differs from the last highlighted one.
 bool IInvestigation::UpdateActiveFPAction() // FUNCTION: SHH 0x10e557a0
 {
 	IInvestigationFocusPoint::TIPActionEnum eSavedLastAction = m_lastHighlightedAction;
@@ -1332,7 +1332,7 @@ bool IInvestigation::UpdateActiveFPAction() // FUNCTION: SHH 0x10e557a0
 		m_highlightedAction = m_pActiveFocusPoint->GetAction();
 	return m_highlightedAction != eSavedLastAction;
 }
-
+// Picks the focus point nearest to the aim, or the first one. True if any is active, even if none was picked.
 bool IInvestigation::FindActiveFocusPoint(bool bSelectClosestToCamera) // FUNCTION: SHH 0x10e55810
 {
 	if (m_FocusPointSelectionMode != FP_SELECTION_MODE_LOOK)
@@ -1378,7 +1378,7 @@ bool IInvestigation::FindActiveFocusPoint(bool bSelectClosestToCamera) // FUNCTI
 	SetNewActiveFP(pNewFP);
 	return false;
 }
-
+// Records the action button. Ignored while an item is queued or the short input lockout is running.
 void IInvestigation::PlayerInput_Action() // FUNCTION: SHH 0x10e55aa0
 {
 	if (m_pItemQueuedForFP)
@@ -1390,7 +1390,7 @@ void IInvestigation::PlayerInput_Action() // FUNCTION: SHH 0x10e55aa0
 	if (GetActiveFocusPoint() && m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION)
 		GetActiveFocusPoint()->PlayerInput(m_input);
 }
-
+// Records the second action button, under the same conditions as the first.
 void IInvestigation::PlayerInput_Action2() // FUNCTION: SHH 0x10e55b20
 {
 	if (m_pItemQueuedForFP)
@@ -1402,7 +1402,7 @@ void IInvestigation::PlayerInput_Action2() // FUNCTION: SHH 0x10e55b20
 	if (GetActiveFocusPoint() && m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION)
 		GetActiveFocusPoint()->PlayerInput(m_input);
 }
-
+// Records the back button. Ignored while an item is queued or the short input lockout is running.
 void IInvestigation::PlayerInput_Back() // FUNCTION: SHH 0x10e55ba0
 {
 	if (m_pItemQueuedForFP)
@@ -1414,7 +1414,7 @@ void IInvestigation::PlayerInput_Back() // FUNCTION: SHH 0x10e55ba0
 	if (GetActiveFocusPoint() && m_eState == INVESTIGATION_STATE_WAIT_FOR_ACTION)
 		GetActiveFocusPoint()->PlayerInput(m_input);
 }
-
+// Records a left stick direction as the current input, unless an item is queued.
 void IInvestigation::PlayerInput_SetLStickInputFromDirection(E_DIRECTION dir) // FUNCTION: SHH 0x10e55c20
 {
 	if (m_pItemQueuedForFP)
@@ -1435,7 +1435,7 @@ void IInvestigation::PlayerInput_SetLStickInputFromDirection(E_DIRECTION dir) //
 		break;
 	}
 }
-
+// Records a right stick direction as the current input, unless an item is queued.
 void IInvestigation::PlayerInput_SetRStickInputFromDirection(E_DIRECTION dir) // FUNCTION: SHH 0x10e55cb0
 {
 	if (m_pItemQueuedForFP)
@@ -1456,7 +1456,7 @@ void IInvestigation::PlayerInput_SetRStickInputFromDirection(E_DIRECTION dir) //
 		break;
 	}
 }
-
+// Records a d-pad direction as the current input, unless an item is queued.
 void IInvestigation::PlayerInput_LDPadInputFromDirection(E_DIRECTION dir) // FUNCTION: SHH 0x10e55d40
 {
 	if (m_pItemQueuedForFP)
@@ -1477,7 +1477,7 @@ void IInvestigation::PlayerInput_LDPadInputFromDirection(E_DIRECTION dir) // FUN
 		break;
 	}
 }
-
+// Gives a left stick step to the current puzzle or, in the stick selection modes, moves to another focus point.
 void IInvestigation::PlayerInput_LStick(E_DIRECTION dir) // FUNCTION: SHH 0x10e55dd0
 {
 	if (m_pItemQueuedForFP)
@@ -1498,7 +1498,7 @@ void IInvestigation::PlayerInput_LStick(E_DIRECTION dir) // FUNCTION: SHH 0x10e5
 		}
 	}
 }
-
+// Only records a right stick step; it does not change the selected focus point.
 void IInvestigation::PlayerInput_RStick(E_DIRECTION dir) // FUNCTION: SHH 0x10e55f20
 {
 	if (m_pItemQueuedForFP)
@@ -1507,7 +1507,7 @@ void IInvestigation::PlayerInput_RStick(E_DIRECTION dir) // FUNCTION: SHH 0x10e5
 		return;
 	PlayerInput_SetRStickInputFromDirection(dir);
 }
-
+// Records a d-pad step and passes it on to a puzzle focus point, even during the input lockout.
 void IInvestigation::PlayerInput_DPad(E_DIRECTION dir) // FUNCTION: SHH 0x10e55f70
 {
 	if (m_pItemQueuedForFP)
@@ -1521,7 +1521,7 @@ void IInvestigation::PlayerInput_DPad(E_DIRECTION dir) // FUNCTION: SHH 0x10e55f
 		GetActiveFocusPoint()->PlayerInput(m_input);
 
 }
-
+// Interrupts the investigation, along with a focus point action or puzzle that is in progress.
 void IInvestigation::SystemInput_Interrupt() // FUNCTION: SHH 0x10e56000
 {
 
@@ -1653,7 +1653,7 @@ static const unsigned char COMMAND_MOUSE_LEFT_CLICK = 79;
 static const unsigned char COMMAND_MOUSE_RIGHT_CLICK = 80;
 
 static void ExtractDirection(unsigned int input, E_DIRECTION& dir, int shift);
-
+// Selects the closest active focus point in the pressed direction, measured only along that axis.
 void IInvestigation::SelectNewFocusBasedOnLocation() // FUNCTION: SHH 0x10e560f0
 {
 	IInvestigationFocusPoint* pFP = GetActiveFocusPoint();
@@ -1757,8 +1757,8 @@ void IInvestigation::SelectNewFocusBasedOnLocation() // FUNCTION: SHH 0x10e560f0
 
 
 
-
-
+// Decodes a direction from four input bits: right at the given shift, then left, down and up above it. If
+// several are set, up wins, then down, then left. Gives NONE if no bit is set.
 static void ExtractDirection(unsigned int input, E_DIRECTION& dir, int shift) // FUNCTION: SHH 0x10e59250 static ExtractDirection
 {
 	dir = NONE;
@@ -1771,7 +1771,7 @@ static void ExtractDirection(unsigned int input, E_DIRECTION& dir, int shift) //
 	else if (input & (1 << shift))
 		dir = RIGHT;
 }
-
+// Selects the closest active focus point that lies further in the direction the sticks point to.
 void IInvestigation::SelectNewFocusBasedOnStick() // FUNCTION: SHH 0x10e56df0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -1888,7 +1888,7 @@ void IInvestigation::SelectNewFocusBasedOnStick() // FUNCTION: SHH 0x10e56df0
 		SelectNewFocus(dActive[bestIdx]);
 }
 
-
+// Selects the first active focus point that is under the mouse cursor, if there is one.
 void IInvestigation::SelectNewFocusBasedOnCursor() // FUNCTION: SHH 0x10e57de0
 {
 	IInvestigationFocusPoint* pCursorFocus = 0;
@@ -1915,7 +1915,7 @@ void IInvestigation::SelectNewFocusBasedOnCursor() // FUNCTION: SHH 0x10e57de0
 	if (pCursorFocus)
 		SelectNewFocus(pCursorFocus);
 }
-
+// Switches to another focus point and its action, and ignores most input for the next 0.17 seconds.
 void IInvestigation::SelectNewFocus(IInvestigationFocusPoint* pObj) // FUNCTION: SHH 0x10e57ee0
 {
 	if (m_pActiveFocusPoint == pObj)
@@ -1936,7 +1936,7 @@ void IInvestigation::SelectNewFocus(IInvestigationFocusPoint* pObj) // FUNCTION:
 	}
 	SetInputLockoutTimer();
 }
-
+// Makes all focus points of the investigation tick.
 void IInvestigation::WakeAllFocusPoints() // FUNCTION: SHH 0x10e57fd0
 {
 	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
@@ -1945,7 +1945,7 @@ void IInvestigation::WakeAllFocusPoints() // FUNCTION: SHH 0x10e57fd0
 		pFP->WakeUp();
 	}
 }
-
+// Stops the ticks of all focus points of the investigation.
 void IInvestigation::SleepAllFocusPoints() // FUNCTION: SHH 0x10e58040
 {
 	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
@@ -1954,7 +1954,7 @@ void IInvestigation::SleepAllFocusPoints() // FUNCTION: SHH 0x10e58040
 		pFP->Sleep();
 	}
 }
-
+// Deactivates all focus points, so that none of them can be selected.
 void IInvestigation::DisableAllFocusPoints() // FUNCTION: SHH 0x10e580b0
 {
 	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
@@ -1963,7 +1963,7 @@ void IInvestigation::DisableAllFocusPoints() // FUNCTION: SHH 0x10e580b0
 		pFP->Deactivate();
 	}
 }
-
+// Returns what the active focus point lets the player do, or TYPE_NONE without a focus point.
 IInvestigationFocusPoint::TIPActionEnum IInvestigation::GetActiveFocusPointAction() // FUNCTION: SHH 0x10e58120
 {
 	IInvestigationFocusPoint* pFocusPoint = GetActiveFocusPoint();
@@ -1971,7 +1971,7 @@ IInvestigationFocusPoint::TIPActionEnum IInvestigation::GetActiveFocusPointActio
 		return pFocusPoint->GetAction();
 	return IInvestigationFocusPoint::TYPE_NONE;
 }
-
+// Returns true while an inspect, place, wire, digit lock or block slider action is starting.
 bool IInvestigation::IsGrabInitiated() // FUNCTION: SHH 0x10e58160
 {
 	if (m_eState == INVESTIGATION_STATE_PERFORM_ACTION)
@@ -1988,7 +1988,7 @@ bool IInvestigation::IsGrabInitiated() // FUNCTION: SHH 0x10e58160
 		 m_highlightedAction == IInvestigationFocusPoint::TYPE_PUZZLE_BLOCK_SLIDER);
 	return bGrab;
 }
-
+// Returns true when an inspect, place, wire, digit lock or block slider action is about to be offered again.
 bool IInvestigation::IsGrabDone() // FUNCTION: SHH 0x10e581f0
 {
 	bool bGrabDone = false; // The original writes this initial value before assigning the result.
@@ -2000,14 +2000,14 @@ bool IInvestigation::IsGrabDone() // FUNCTION: SHH 0x10e581f0
 		 m_highlightedAction == IInvestigationFocusPoint::TYPE_PUZZLE_BLOCK_SLIDER);
 	return bGrabDone;
 }
-
+// Returns true while a take or move action is starting.
 bool IInvestigation::IsSwipeInitiated() // FUNCTION: SHH 0x10e58270
 {
 	return m_eState == INVESTIGATION_STATE_PERFORM_ACTION &&
 		(m_highlightedAction == IInvestigationFocusPoint::TYPE_TAKE ||
 		 m_highlightedAction == IInvestigationFocusPoint::TYPE_MOVE);
 }
-
+// Triggers every object on the surprise list; it can contain the investigation itself.
 void IInvestigation::SendSurpriseTriggers() // FUNCTION: SHH 0x10e582c0
 {
 	for (int i = 0; i < m_dSurpriseTriggerList.Length(); ++i)
@@ -2018,7 +2018,7 @@ void IInvestigation::SendSurpriseTriggers() // FUNCTION: SHH 0x10e582c0
 			SendTrigger(m_dSurpriseTriggerList.At(i).GetPtr(), false);
 	}
 }
-
+// Triggers every object on the exit list; it can contain the investigation itself.
 void IInvestigation::SendExitTriggers() // FUNCTION: SHH 0x10e58370
 {
 	for (int i = 0; i < m_dExitTriggerList.Length(); ++i)
@@ -2029,15 +2029,15 @@ void IInvestigation::SendExitTriggers() // FUNCTION: SHH 0x10e58370
 			SendTrigger(m_dExitTriggerList.At(i).GetPtr(), false);
 	}
 }
-
+// Does nothing.
 void IInvestigation::HideInactiveInvitations() // FUNCTION: SHH 0x10e58420
 {
 }
-
+// Does nothing.
 void IInvestigation::HideAllInvitations() // FUNCTION: SHH 0x10e58430
 {
 }
-
+// Shows the prompt of the whole investigation or of the active focus point, until it is removed.
 void IInvestigation::DisplayInvitation(IInvestigation::TInvestigationMessageEnum eMsg) // FUNCTION: SHH 0x10e58440
 {
 	switch (eMsg)
@@ -2052,24 +2052,24 @@ void IInvestigation::DisplayInvitation(IInvestigation::TInvestigationMessageEnum
 
 
 }
-
+// Takes the newest prompt off the screen.
 void IInvestigation::RemoveInvitation() // FUNCTION: SHH 0x10e58500
 {
 	m_InvitationMgr.Pop();
 }
-
+// Switches the investigation camera off.
 void IInvestigation::RestoreCamera() // FUNCTION: SHH 0x10e58520
 {
 	TGO::GetCameraManager()->UnTriggerDefaultCamera("Investigation");
 }
-
+// Switches to the investigation camera.
 void IInvestigation::StartFirstPersonCamera() // FUNCTION: SHH 0x10e58540
 {
 	// The original looks up the camera before triggering it by name.
 	ICameraControl* pCamera = TGO::GetCameraManager()->FindDefaultCamera("Investigation");
 	TGO::GetCameraManager()->TriggerDefaultCamera("Investigation", false, true);
 }
-
+// Saves the flashlight's state and sets the investigation's own brightness; 0 turns it off.
 void IInvestigation::StartFlashlight() // FUNCTION: SHH 0x10e58580
 {
 	if (m_bFlashlightStateSaved)
@@ -2098,7 +2098,7 @@ void IInvestigation::StartFlashlight() // FUNCTION: SHH 0x10e58580
 	}
 	m_bFlashlightStateSaved = true;
 }
-
+// Puts the flashlight back to the state and color that StartFlashlight saved.
 void IInvestigation::StopFlashlight() // FUNCTION: SHH 0x10e58690
 {
 	if (!m_bFlashlightStateSaved)
@@ -2122,7 +2122,7 @@ void IInvestigation::StopFlashlight() // FUNCTION: SHH 0x10e58690
 	}
 	m_bFlashlightStateSaved = false;
 }
-
+// Counts the focus points that are active.
 unsigned int IInvestigation::NumActiveFocusPoints() // FUNCTION: SHH 0x10e58760
 {
 	unsigned int nCount = 0;
@@ -2134,7 +2134,7 @@ unsigned int IInvestigation::NumActiveFocusPoints() // FUNCTION: SHH 0x10e58760
 	}
 	return nCount;
 }
-
+// Appends the active focus points to the array and returns how many it added.
 unsigned int IInvestigation::GetActiveFocusPoints(TArray<IInvestigationFocusPoint *>& active) // FUNCTION: SHH 0x10e587e0
 {
 	unsigned int nActive = 0;
@@ -2153,7 +2153,7 @@ unsigned int IInvestigation::GetActiveFocusPoints(TArray<IInvestigationFocusPoin
 
 	return nActive;
 }
-
+// Returns the focus point closest to the camera's line of sight, or null if none is close enough to it.
 IInvestigationFocusPoint* IInvestigation::GetNearestToCameraAim(TArray<IInvestigationFocusPoint *>& active) // FUNCTION: SHH 0x10e58890
 {
 	enum { INVESTIGATION_COMPONENT_ID = 0x24 };
@@ -2181,7 +2181,7 @@ IInvestigationFocusPoint* IInvestigation::GetNearestToCameraAim(TArray<IInvestig
 		pNearest = 0;
 	return pNearest;
 }
-
+// Starts the active focus point's action. Returns false if there is none or it is already running.
 bool IInvestigation::PerformAction() // FUNCTION: SHH 0x10e58a00
 {
 	if (GetActiveFocusPoint() && !GetActiveFocusPoint()->IsPerformingAction())
@@ -2191,7 +2191,7 @@ bool IInvestigation::PerformAction() // FUNCTION: SHH 0x10e58a00
 	}
 	return false;
 }
-
+// Asks the active focus point about changes from outside. No kind of focus point reports any, so it is false.
 bool IInvestigation::CheckForExternalActions() // FUNCTION: SHH 0x10e58a60
 {
 	IInvestigationFocusPoint* pFocusPoint = GetActiveFocusPoint();
@@ -2199,7 +2199,7 @@ bool IInvestigation::CheckForExternalActions() // FUNCTION: SHH 0x10e58a60
 		return GetActiveFocusPoint()->CheckForExternalActions();
 	return false;
 }
-
+// Always returns true and sets the input to "interrupt", because it assigns instead of comparing.
 bool IInvestigation::CheckForInterruption() // FUNCTION: SHH 0x10e58aa0
 {
 	// Original quirk: assignment instead of comparison.
@@ -2207,7 +2207,7 @@ bool IInvestigation::CheckForInterruption() // FUNCTION: SHH 0x10e58aa0
 		return true;
 	return false;
 }
-
+// Ends the investigation if the player has left the bound while it was offered or waited for a focus point.
 void IInvestigation::CheckForCharacterNotTouchingBound() // FUNCTION: SHH 0x10e58ad0
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -2228,7 +2228,7 @@ void IInvestigation::CheckForCharacterNotTouchingBound() // FUNCTION: SHH 0x10e5
 	}
 
 }
-
+// Returns the player's script sequence for the given investigation animation, or -1 if there is none.
 short IInvestigation::GetSequenceIndex(int index) // FUNCTION: SHH 0x10e58b80
 {
 	ICharacter* pChar = static_cast<ICharacter*>(TGO::GetPlayer());
@@ -2238,7 +2238,7 @@ short IInvestigation::GetSequenceIndex(int index) // FUNCTION: SHH 0x10e58b80
 
 	return pChar->m_script->FindSequenceIndex(m_dSequences[index].m_controller.GetSequence().GetBufPtr());
 }
-
+// Returns how many ticks the given investigation animation tweens in, or 0 if there is no such animation.
 int IInvestigation::GetSequenceTweenTicks(int index) // FUNCTION: SHH 0x10e58c50
 {
 	// Original quirk: unused local pChar kept under /Od.
@@ -2247,7 +2247,7 @@ int IInvestigation::GetSequenceTweenTicks(int index) // FUNCTION: SHH 0x10e58c50
 		return 0;
 	return (int)m_dSequences[index].m_TweenValue;
 }
-
+// Changes how many ticks the given investigation animation tweens in.
 void IInvestigation::SetSequenceTweenTicks(int index, int tween) // FUNCTION: SHH 0x10e58cb0
 {
 	// Original quirk: unused local pChar kept under /Od.
@@ -2256,7 +2256,7 @@ void IInvestigation::SetSequenceTweenTicks(int index, int tween) // FUNCTION: SH
 		return;
 	m_dSequences.At(index).m_TweenValue = (float)tween;
 }
-
+// Tells the focus points whether a take action really picks up its item. Other actions ignore this.
 void IInvestigation::SetPerformAction(bool bPerformAction) // FUNCTION: SHH 0x10e58d10
 {
 	for (int i = 0; i < m_dPointsOfFocus.Length(); ++i)
@@ -2264,7 +2264,7 @@ void IInvestigation::SetPerformAction(bool bPerformAction) // FUNCTION: SHH 0x10
 		m_dPointsOfFocus.At(i).GetPtr()->SetPerformAction(bPerformAction);
 	}
 }
-
+// Turns mouse, stick and d-pad input into investigation input, and switches the focus point selection mode.
 void IInvestigation::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10e58d90
 {
 	switch (MessageId)
@@ -2369,7 +2369,7 @@ void IInvestigation::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessag
 		break;
 	}
 }
-
+// Adds a focus point and passes the new list on to the puzzle controller, if there is one.
 void IInvestigation::AddFocusPoint(IInvestigationFocusPoint* pFP) // FUNCTION: SHH 0x10e592d0
 {
 	m_dPointsOfFocus.Add(pFP);
@@ -2378,21 +2378,21 @@ void IInvestigation::AddFocusPoint(IInvestigationFocusPoint* pFP) // FUNCTION: S
 		GetPuzzleController()->SetFocusPoints(m_dPointsOfFocus);
 	}
 }
-
+// Sets how long the active focus point waits before its action takes effect, in seconds.
 void IInvestigation::SetActionDelay(float actionDelay) // FUNCTION: SHH 0x10e593a0
 {
 	IInvestigationFocusPoint* pFocusPoint = GetActiveFocusPoint();
 	if (pFocusPoint)
 		GetActiveFocusPoint()->SetActionDelay(actionDelay);
 }
-
+// Sets the exit delay of the active focus point, in seconds.
 void IInvestigation::SetExitDelay(float exitDelay) // FUNCTION: SHH 0x10e593e0
 {
 	IInvestigationFocusPoint* pFocusPoint = GetActiveFocusPoint();
 	if (pFocusPoint)
 		GetActiveFocusPoint()->SetExitDelay(exitDelay);
 }
-
+// Preloads the model of the setup rig, if one is chosen.
 void IInvestigation::PreCache() // FUNCTION: SHH 0x10e59420
 {
 
@@ -2405,7 +2405,7 @@ void IInvestigation::PreCache() // FUNCTION: SHH 0x10e59420
 		StdGetInterface()->base.pIF->pRes->PreCache(lockName, RESOURCETYPE_MODEL, 0);
 	}
 }
-
+// Returns true if swarm creatures cling to the player or he is attacking, blocking, grabbing or being hit.
 bool IInvestigation::CharacterStatePreventsEntry() // FUNCTION: SHH 0x10e594c0
 {
 	ICharacterSilentHill* pChar = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
@@ -2422,7 +2422,7 @@ bool IInvestigation::CharacterStatePreventsEntry() // FUNCTION: SHH 0x10e594c0
 	}
 	return false;
 }
-
+// Hides the items that are attached to the focus points.
 void IInvestigation::GhostAllPlacedItems() // FUNCTION: SHH 0x10e59570
 {
 	for (int i = 0; i < m_dPointsOfFocus.Length(); i++)
@@ -2430,7 +2430,7 @@ void IInvestigation::GhostAllPlacedItems() // FUNCTION: SHH 0x10e59570
 			m_dPointsOfFocus.At(i)->GetState()->GetObject()->Ghost();
 }
 
-
+// Returns true if the mouse cursor is over the focus point's item, or over the area a puzzle gives for it.
 bool IInvestigation::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e59650
 {
 	bool bInBounds = false;
@@ -2464,13 +2464,13 @@ bool IInvestigation::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // 
 	}
 	return bInBounds;
 }
-
+// Offers only Alex's "Alex_Investigation_Enter_" animations and tweens over 12 ticks.
 TInvestigationAnimationEvent::TInvestigationAnimationEvent() : m_TweenValue(12.0f), m_LimitToChar("Alex") // FUNCTION: SHH 0x10e59ae0
 {
 	m_controller.LimitToSpecificCharacter(*m_LimitToChar);
 	m_controller.LimitToSpecificAnimations("Alex_Investigation_Enter_");
 }
-
+// Exposes the animation and its tween time to the editor.
 void TInvestigationAnimationEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e59b80
 {
 	m_controller.Prop_SerializeSequenceController(pScriptDef, "Animation", "m_controller");

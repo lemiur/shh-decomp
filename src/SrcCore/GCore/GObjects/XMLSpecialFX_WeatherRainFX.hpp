@@ -2,11 +2,11 @@
 #define XMLSPECIALFX_WEATHERRAINFX_HPP
 
 #include "XMLSpecialFXObjects.h"
-
+// Settings for rain: its strength and how that changes, the wind, and the splashes on the ground.
 struct TWeatherRainFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x1036a3e0
 	static const char* XML_GetName() { return "WeatherRain"; }
-
+	// Starts disabled, with light wind and default splashes. Geometry blocks the rain.
 	TWeatherRainFX() // FUNCTION: SHH 0x1036a1e0
 		: TXMLSpecialFX(XML_SFX_WEATHER_RAIN),
 		  m_enableFog(false),
@@ -60,7 +60,7 @@ struct TWeatherRainFX : public TXMLSpecialFX /* +0x0 */ {
 }; // sizeof 0x60
 
 #include "StdMem_Track.h"
-
+// Returns a new copy of the rain settings, which the caller must delete.
 inline TXMLSpecialFX* TWeatherRainFX::CreateCopy() // FUNCTION: SHH 0x1036aa80
 {
 	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
@@ -69,13 +69,13 @@ inline TXMLSpecialFX* TWeatherRainFX::CreateCopy() // FUNCTION: SHH 0x1036aa80
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
 }
-
+// Marks the rain and its fog as switched off. Ignores pFX.
 inline void TWeatherRainFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x1036aa50
 {
 	m_enable = false;
 	m_enableFog = false;
 }
-
+// Transfers the rain settings and limits the strengths of rain and fog to 0 to 1.
 template <class T>
 inline void TWeatherRainFX::SerializeCommon(T& f)
 {
@@ -114,13 +114,13 @@ inline void TWeatherRainFX::SerializeCommon(T& f)
 	else if (m_weatherFogIntensity > 1.0)
 		m_weatherFogIntensity = 1.0f;
 }
-
+// Transfers the rain settings to or from XML.
 inline void TWeatherRainFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1036a400
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	SerializeCommon(f);
 }
-
+// Gives the rain settings to the effects editor.
 inline void TWeatherRainFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x1036a430
 {
 	TXMLSpecialFX::Dbg_Serialize(f);
@@ -146,7 +146,7 @@ inline void TWeatherRainFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION:
 
 
 
-
+// Copies all rain settings.
 inline TXMLSpecialFX& TWeatherRainFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x1036ab50
 {
 	AssertType(otherEffect.GetType());
@@ -175,7 +175,7 @@ inline TXMLSpecialFX& TWeatherRainFX::operator=(const TXMLSpecialFX& otherEffect
 
 	return *this;
 }
-
+// Blends the rain settings. Switches count as on while either the old or the new setting is on.
 inline bool TWeatherRainFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x1036a460
 {
 	if (MixRatio > 1.0)

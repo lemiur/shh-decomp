@@ -11,7 +11,7 @@
 
 
 
-
+// Elle makes a gesture for help, then returns to normal behaviour.
 short sq_idx_Elle_Help;
 SCRIPT_SEQUENCE(seq_Elle_Help, char_script_Elle, "Elle_Help", sq_idx_Elle_Help) // FUNCTION: SHH 0x10912070
 
@@ -33,7 +33,7 @@ SCRIPT_SEQUENCE_TICK(seq_Elle_Help, char_script_Elle) // FUNCTION: SHH 0x1091225
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Help)
 
 
-
+// Elle points at something, then returns to normal behaviour.
 short sq_idx_Elle_Point;
 SCRIPT_SEQUENCE(seq_Elle_Point, char_script_Elle, "Elle_Point", sq_idx_Elle_Point) // FUNCTION: SHH 0x10912280
 
@@ -54,7 +54,7 @@ SCRIPT_SEQUENCE_TICK(seq_Elle_Point, char_script_Elle) // FUNCTION: SHH 0x109124
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Point)
 
 
-
+// Elle takes a look around, then returns to normal behaviour.
 short sq_idx_Elle_Look_Around;
 SCRIPT_SEQUENCE(seq_Elle_Look_Around, char_script_Elle, "Elle_Look_Around", sq_idx_Elle_Look_Around) // FUNCTION: SHH 0x10912490
 
@@ -73,8 +73,8 @@ SCRIPT_SEQUENCE_TICK(seq_Elle_Look_Around, char_script_Elle) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Look_Around)
 
-
-
+// First fidget of a scared Elle. Returns to normal behaviour at the end, or at once on a button press or a move
+// of the stick.
 short sq_idx_Elle_Scared_Fidget1;
 SCRIPT_SEQUENCE(seq_Elle_Scared_Fidget1, char_script_Elle, "Elle_Scared_Fidget1", sq_idx_Elle_Scared_Fidget1) // FUNCTION: SHH 0x10912650
 
@@ -95,8 +95,8 @@ SCRIPT_SEQUENCE_TICK(seq_Elle_Scared_Fidget1, char_script_Elle) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Scared_Fidget1)
 
-
-
+// Second fidget of a scared Elle. Returns to normal behaviour at the end, or at once on a button press or a
+// move of the stick.
 short sq_idx_Elle_Scared_Fidget2;
 SCRIPT_SEQUENCE(seq_Elle_Scared_Fidget2, char_script_Elle, "Elle_Scared_Fidget2", sq_idx_Elle_Scared_Fidget2) // FUNCTION: SHH 0x10912950
 
@@ -118,8 +118,8 @@ SCRIPT_SEQUENCE_TICK(seq_Elle_Scared_Fidget2, char_script_Elle) // FUNCTION: SHH
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Scared_Fidget2)
 
-
-
+// Idle of a scared Elle. In 5 of 12 cases it goes straight to a look around or a fidget instead, and at the end
+// of the clip it does so in 4 of 5 cases.
 short sq_idx_Elle_Scared_Idle;
 SCRIPT_SEQUENCE(seq_Elle_Scared_Idle, char_script_Elle, "Elle_Scared_Idle", sq_idx_Elle_Scared_Idle) // FUNCTION: SHH 0x10912c50
 
@@ -152,8 +152,8 @@ SCRIPT_SEQUENCE_TICK(seq_Elle_Scared_Idle, char_script_Elle) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Scared_Idle)
 
-
-
+// A scared Elle looks around. Returns to normal behaviour at the end, or at once on a button press or a move of
+// the stick.
 short sq_idx_Elle_Scared_Look;
 SCRIPT_SEQUENCE(seq_Elle_Scared_Look, char_script_Elle, "Elle_Scared_Look", sq_idx_Elle_Scared_Look) // FUNCTION: SHH 0x10912f50
 

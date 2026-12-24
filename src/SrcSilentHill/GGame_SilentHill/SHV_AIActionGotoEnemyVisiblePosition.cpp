@@ -23,17 +23,17 @@
 
 
 
-
+// Sets nothing up beyond the base action. InitAction() adds the "target found" effect.
 TAIActionGotoEnemyVisiblePosition::TAIActionGotoEnemyVisiblePosition() // FUNCTION: SHH 0x10e01d50
 {
 
 }
-
+// Has nothing to release beyond the base action.
 TAIActionGotoEnemyVisiblePosition::~TAIActionGotoEnemyVisiblePosition() // FUNCTION: SHH 0x10e01d70
 {
 
 }
-
+// Declares that the action ends with the target found. There are no preconditions in the world state.
 void TAIActionGotoEnemyVisiblePosition::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10e01d90
 {
 	Parent::InitAction(pActionRecord);
@@ -49,7 +49,7 @@ void TAIActionGotoEnemyVisiblePosition::InitAction(TAIDB_ActionRecord* pActionRe
 
 
 }
-
+// Requires a reachable spot with a view of the enemy, and no task or hint. If so, raises "can't path to enemy".
 bool TAIActionGotoEnemyVisiblePosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10e01dc0
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -97,7 +97,7 @@ bool TAIActionGotoEnemyVisiblePosition::ValidateContextPreconditions(TAI* pAI, T
 
 
 }
-
+// Runs to the spot from which the enemy can be seen, with the head turned to the target. Uses the spot up.
 void TAIActionGotoEnemyVisiblePosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e02070
 {
 	TAISensorEnemyVisiblePosition* pSensor = (TAISensorEnemyVisiblePosition*)pAI->GetSensorMgr()->FindSensor(static_cast<EAISensorType>(SENSORTYPE_EnemyVisiblePosition));
@@ -119,7 +119,7 @@ void TAIActionGotoEnemyVisiblePosition::ActivateAction(TAI* pAI, TAIWorldState& 
 	Parent::ActivateAction(pAI, worldState);
 
 }
-
+// Adds no checks of its own: the action stays valid as long as the AI exists.
 bool TAIActionGotoEnemyVisiblePosition::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e02140
 {
 	if (!Parent::ValidateAction(pAI))
@@ -129,7 +129,7 @@ bool TAIActionGotoEnemyVisiblePosition::ValidateAction(TAI* pAI) // FUNCTION: SH
 
 
 }
-
+// Returns true once the move has ended, whether it reached the spot or failed.
 bool TAIActionGotoEnemyVisiblePosition::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e02170
 {
 	if (StateFailed(pAI, STATE_Goto) || StateComplete(pAI, STATE_Goto))

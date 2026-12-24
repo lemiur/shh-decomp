@@ -8,9 +8,9 @@
 
 
 
-
-
-
+// Idle loop of the Feral facing forward, with drool at the mouth. In the sequence names of this file, IdleF is
+// this forward stance, and IdleL and IdleR are two sideways stances for stalking. IdleL plays the right-hand
+// clips ("FRL_IdleR") and IdleR the left-hand ones ("FRL_IdleL").
 short sq_idx_Feral_Idle;
 SCRIPT_SEQUENCE(seq_Feral_Idle, char_script_Feral, "Feral_Idle", sq_idx_Feral_Idle) // FUNCTION: SHH 0x109739c0
 
@@ -35,7 +35,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Idle, char_script_Feral) // FUNCTION: SHH 0x10973
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Idle)
 
 
-
+// Idle loop while stalking a target, facing forward, with drool at the mouth.
 short sq_idx_Feral_Stalk_Idle;
 SCRIPT_SEQUENCE(seq_Feral_Stalk_Idle, char_script_Feral, "Feral_Stalk_Idle", sq_idx_Feral_Stalk_Idle) // FUNCTION: SHH 0x10973c90
 
@@ -60,8 +60,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Stalk_Idle, char_script_Feral) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Stalk_Idle)
 
-
-
+// Sideways idle loop between steps of the right-hand stalk. Despite the L in its name, it plays the right-hand
+// clip.
 short sq_idx_Feral_IdleL;
 SCRIPT_SEQUENCE(seq_Feral_IdleL, char_script_Feral, "Feral_IdleL", sq_idx_Feral_IdleL) // FUNCTION: SHH 0x10973f70
 
@@ -87,8 +87,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleL, char_script_Feral) // FUNCTION: SHH 0x1097
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleL)
 
-
-
+// Sideways idle loop between steps of the left-hand stalk. Despite the R in its name, it plays the left-hand
+// clip.
 short sq_idx_Feral_IdleR;
 SCRIPT_SEQUENCE(seq_Feral_IdleR, char_script_Feral, "Feral_IdleR", sq_idx_Feral_IdleR) // FUNCTION: SHH 0x10974250
 
@@ -115,8 +115,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleR, char_script_Feral) // FUNCTION: SHH 0x1097
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleR)
 
-
-
+// Dazed loop, marked as a reaction and fully committed. Plays three times in a row, then lets the state pick
+// the next sequence.
 short sq_idx_Feral_Dazed_Idle;
 SCRIPT_SEQUENCE(seq_Feral_Dazed_Idle, char_script_Feral, "Feral_Dazed_Idle", sq_idx_Feral_Dazed_Idle) // FUNCTION: SHH 0x10974530
 
@@ -158,8 +158,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Dazed_Idle)
 
 
 
-
-
+// Walk blended from five clips: the forward walk serves for forward and both sides, the idle for backward and
+// for standing still.
 short sq_idx_Feral_Omni_Walk;
 SCRIPT_SEQUENCE(seq_Feral_Omni_Walk, char_script_Feral, "Feral_Omni_Walk", sq_idx_Feral_Omni_Walk) // FUNCTION: SHH 0x10974900
 
@@ -181,8 +181,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Omni_Walk, char_script_Feral) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Omni_Walk)
 
-
-
+// Run blended from five clips: the forward run serves for forward and both sides, the idle for backward and for
+// standing still.
 short sq_idx_Feral_Omni_Run;
 SCRIPT_SEQUENCE(seq_Feral_Omni_Run, char_script_Feral, "Feral_Omni_Run", sq_idx_Feral_Omni_Run) // FUNCTION: SHH 0x10974ae0
 
@@ -206,7 +206,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Omni_Run)
 
 
 
-
+// Forward stalking loop, with drool at the mouth.
 short sq_idx_Feral_StalkF;
 SCRIPT_SEQUENCE(seq_Feral_StalkF, char_script_Feral, "Feral_StalkF", sq_idx_Feral_StalkF) // FUNCTION: SHH 0x10974cc0
 
@@ -233,7 +233,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_StalkF, char_script_Feral) // FUNCTION: SHH 0x109
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_StalkF)
 
 
-
+// Backward stalking loop, with drool at the mouth.
 short sq_idx_Feral_StalkB;
 SCRIPT_SEQUENCE(seq_Feral_StalkB, char_script_Feral, "Feral_StalkB", sq_idx_Feral_StalkB) // FUNCTION: SHH 0x10974fd0
 
@@ -259,8 +259,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_StalkB, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_StalkB)
 
-
-
+// Sideways stalking loop, left-hand clip. Its category lets the Feral try the left claw swipe without an attack
+// command.
 short sq_idx_Feral_StalkL;
 SCRIPT_SEQUENCE(seq_Feral_StalkL, char_script_Feral, "Feral_StalkL", sq_idx_Feral_StalkL) // FUNCTION: SHH 0x109752e0
 
@@ -287,8 +287,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_StalkL, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_StalkL)
 
-
-
+// Sideways stalking loop, right-hand clip. Its category lets the Feral try the right claw swipe without an
+// attack command.
 short sq_idx_Feral_StalkR;
 SCRIPT_SEQUENCE(seq_Feral_StalkR, char_script_Feral, "Feral_StalkR", sq_idx_Feral_StalkR) // FUNCTION: SHH 0x10975600
 
@@ -316,7 +316,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_StalkR, char_script_Feral) // FUNCTION: SHH 0x109
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_StalkR)
 
 
-
+// Stalking walk blended from five clips: forward, left, backward and right, and the idle for standing still.
 short sq_idx_Feral_Omni_Stalk;
 SCRIPT_SEQUENCE(seq_Feral_Omni_Stalk, char_script_Feral, "Feral_Omni_Stalk", sq_idx_Feral_Omni_Stalk) // FUNCTION: SHH 0x10975920
 
@@ -337,8 +337,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Omni_Stalk, char_script_Feral) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Omni_Stalk)
 
-
-
+// Forward run at a stalked target. An attack command can turn it into a claw swipe or a quick bite. The state
+// can only change in frames 17 to 20 of the clip, the one time it is not fully committed.
 short sq_idx_Feral_RunF;
 SCRIPT_SEQUENCE(seq_Feral_RunF, char_script_Feral, "Feral_RunF", sq_idx_Feral_RunF) // FUNCTION: SHH 0x10975af0
 
@@ -375,8 +375,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_RunF, char_script_Feral) // FUNCTION: SHH 0x10975
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_RunF)
 
-
-
+// Forward run of the navigation state. Unlike the run of the stalk state, it is never fully committed and
+// starts no attacks itself.
 short sq_idx_Feral_RunF_Nav;
 SCRIPT_SEQUENCE(seq_Feral_RunF_Nav, char_script_Feral, "Feral_RunF_Nav", sq_idx_Feral_RunF_Nav) // FUNCTION: SHH 0x10975fa0
 
@@ -402,7 +402,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_RunF_Nav, char_script_Feral) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_RunF_Nav)
 
-
+// Forward walk loop with drool and the walking sound. It is put in the category of the runs.
 short sq_idx_Feral_WalkF;
 SCRIPT_SEQUENCE(seq_Feral_WalkF, char_script_Feral, "Feral_WalkF", sq_idx_Feral_WalkF) // FUNCTION: SHH 0x10976200
 
@@ -434,9 +434,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_WalkF)
 
 
 
-
-
-
+// Quarter turn to the left on the spot. The code turns the Feral towards its movement direction (or, without
+// one, the direction the AI wants to face) at 200 degrees per second. Within 15 degrees of it, the state picks
+// the next sequence.
 short sq_idx_Feral_TurnL;
 SCRIPT_SEQUENCE(seq_Feral_TurnL, char_script_Feral, "Feral_TurnL", sq_idx_Feral_TurnL) // FUNCTION: SHH 0x109764f0
 
@@ -488,8 +488,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL, char_script_Feral) // FUNCTION: SHH 0x1097
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL)
 
-
-
+// Quarter turn to the right on the spot, turned by code like the left one. Ends within 15 degrees of the wanted
+// direction.
 short sq_idx_Feral_TurnR;
 SCRIPT_SEQUENCE(seq_Feral_TurnR, char_script_Feral, "Feral_TurnR", sq_idx_Feral_TurnR) // FUNCTION: SHH 0x10976930
 
@@ -543,8 +543,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR, char_script_Feral) // FUNCTION: SHH 0x1097
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR)
 
-
-
+// For a target 70 to 130 degrees to the right while stalking: turns towards it, then plays the sideways idle
+// with the right-hand clip.
 short sq_idx_Feral_TurnL_Stalk;
 SCRIPT_SEQUENCE(seq_Feral_TurnL_Stalk, char_script_Feral, "Feral_TurnL_Stalk", sq_idx_Feral_TurnL_Stalk) // FUNCTION: SHH 0x10976d70
 
@@ -581,8 +581,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_Stalk, char_script_Feral) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_Stalk)
 
-
-
+// For a target 70 to 130 degrees to the left while stalking: turns towards it, then plays the sideways idle
+// with the left-hand clip.
 short sq_idx_Feral_TurnR_Stalk;
 SCRIPT_SEQUENCE(seq_Feral_TurnR_Stalk, char_script_Feral, "Feral_TurnR_Stalk", sq_idx_Feral_TurnR_Stalk) // FUNCTION: SHH 0x10977150
 
@@ -621,7 +621,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_Stalk)
 
 
 
-
+// Goes from the right-hand sideways idle back to the forward stance, then plays the stalking idle.
 short sq_idx_Feral_IdleL_Trans_IdleF;
 SCRIPT_SEQUENCE(seq_Feral_IdleL_Trans_IdleF, char_script_Feral, "Feral_IdleL_Trans_IdleF", sq_idx_Feral_IdleL_Trans_IdleF) // FUNCTION: SHH 0x10977530
 
@@ -650,7 +650,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleL_Trans_IdleF, char_script_Feral) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleL_Trans_IdleF)
 
 
-
+// Goes from the right-hand sideways idle to the left-hand one with a transition clip.
 short sq_idx_Feral_IdleL_Trans_IdleR;
 SCRIPT_SEQUENCE(seq_Feral_IdleL_Trans_IdleR, char_script_Feral, "Feral_IdleL_Trans_IdleR", sq_idx_Feral_IdleL_Trans_IdleR) // FUNCTION: SHH 0x10977880
 
@@ -679,7 +679,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleL_Trans_IdleR, char_script_Feral) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleL_Trans_IdleR)
 
 
-
+// Turns round from the right-hand sideways idle to the left-hand one, to stalk the other way.
 short sq_idx_Feral_IdleL_Turn_IdleR;
 SCRIPT_SEQUENCE(seq_Feral_IdleL_Turn_IdleR, char_script_Feral, "Feral_IdleL_Turn_IdleR", sq_idx_Feral_IdleL_Turn_IdleR) // FUNCTION: SHH 0x10977bd0
 
@@ -708,8 +708,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleL_Turn_IdleR, char_script_Feral) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleL_Turn_IdleR)
 
-
-
+// Breaks from the right-hand sideways idle into a forward run. From tick 27 on, the code turns the Feral to its
+// stalk target. Leaving the sequence switches to the stalk state.
 short sq_idx_Feral_IdleL_Trans_RunF;
 SCRIPT_SEQUENCE(seq_Feral_IdleL_Trans_RunF, char_script_Feral, "Feral_IdleL_Trans_RunF", sq_idx_Feral_IdleL_Trans_RunF) // FUNCTION: SHH 0x10977f20
 
@@ -750,7 +750,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleL_Trans_RunF, char_script_Feral) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleL_Trans_RunF)
 
 
-
+// Goes from the left-hand sideways idle back to the forward stance, then on to the forward walk.
 short sq_idx_Feral_IdleR_Trans_IdleF;
 SCRIPT_SEQUENCE(seq_Feral_IdleR_Trans_IdleF, char_script_Feral, "Feral_IdleR_Trans_IdleF", sq_idx_Feral_IdleR_Trans_IdleF) // FUNCTION: SHH 0x10978200
 
@@ -778,8 +778,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleR_Trans_IdleF, char_script_Feral) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleR_Trans_IdleF)
 
-
-
+// Goes from the forward stance to the sideways idle with the left-hand clip, by way of the forward-to-right
+// turn clip.
 short sq_idx_Feral_IdleF_Trans_IdleR;
 SCRIPT_SEQUENCE(seq_Feral_IdleF_Trans_IdleR, char_script_Feral, "Feral_IdleF_Trans_IdleR", sq_idx_Feral_IdleF_Trans_IdleR) // FUNCTION: SHH 0x10978550
 
@@ -809,8 +809,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Trans_IdleR, char_script_Feral) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleF_Trans_IdleR)
 
-
-
+// Goes from the forward stance to the sideways idle with the right-hand clip, by way of the forward-to-left
+// turn clip.
 short sq_idx_Feral_IdleF_Trans_IdleL;
 SCRIPT_SEQUENCE(seq_Feral_IdleF_Trans_IdleL, char_script_Feral, "Feral_IdleF_Trans_IdleL", sq_idx_Feral_IdleF_Trans_IdleL) // FUNCTION: SHH 0x10978880
 
@@ -843,8 +843,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Trans_IdleL, char_script_Feral) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleF_Trans_IdleL)
 
-
-
+// Quarter turn to the left with a running clip, then the left-hand sideways idle. From tick 40 on, the code
+// turns the Feral to a stalk target more than 15 degrees off. Leaving it switches to the stalk state.
 short sq_idx_Feral_IdleF_Turn_IdleR;
 SCRIPT_SEQUENCE(seq_Feral_IdleF_Turn_IdleR, char_script_Feral, "Feral_IdleF_Turn_IdleR", sq_idx_Feral_IdleF_Turn_IdleR) // FUNCTION: SHH 0x10978c90
 
@@ -886,8 +886,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Turn_IdleR, char_script_Feral) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleF_Turn_IdleR)
 
-
-
+// Quarter turn to the right with a running clip, then the right-hand sideways idle. From tick 40 on, the code
+// turns the Feral to a stalk target more than 15 degrees off. Leaving it switches to the stalk state.
 short sq_idx_Feral_IdleF_Turn_IdleL;
 SCRIPT_SEQUENCE(seq_Feral_IdleF_Turn_IdleL, char_script_Feral, "Feral_IdleF_Turn_IdleL", sq_idx_Feral_IdleF_Turn_IdleL) // FUNCTION: SHH 0x109790a0
 
@@ -929,8 +929,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Turn_IdleL, char_script_Feral) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleF_Turn_IdleL)
 
-
-
+// Breaks from the left-hand sideways idle into a forward run. From tick 27 on, the code turns the Feral to its
+// stalk target.
 short sq_idx_Feral_IdleR_Trans_RunF;
 SCRIPT_SEQUENCE(seq_Feral_IdleR_Trans_RunF, char_script_Feral, "Feral_IdleR_Trans_RunF", sq_idx_Feral_IdleR_Trans_RunF) // FUNCTION: SHH 0x109794b0
 
@@ -972,7 +972,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleR_Trans_RunF, char_script_Feral) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleR_Trans_RunF)
 
 
-
+// Goes from the left-hand sideways idle to the right-hand one with a transition clip.
 short sq_idx_Feral_IdleR_Trans_IdleL;
 SCRIPT_SEQUENCE(seq_Feral_IdleR_Trans_IdleL, char_script_Feral, "Feral_IdleR_Trans_IdleL", sq_idx_Feral_IdleR_Trans_IdleL) // FUNCTION: SHH 0x10979780
 
@@ -1001,7 +1001,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleR_Trans_IdleL, char_script_Feral) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleR_Trans_IdleL)
 
 
-
+// Turns round from the left-hand sideways idle to the right-hand one, to stalk the other way.
 short sq_idx_Feral_IdleR_Turn_IdleL;
 SCRIPT_SEQUENCE(seq_Feral_IdleR_Turn_IdleL, char_script_Feral, "Feral_IdleR_Turn_IdleL", sq_idx_Feral_IdleR_Turn_IdleL) // FUNCTION: SHH 0x10979ad0
 
@@ -1030,8 +1030,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleR_Turn_IdleL, char_script_Feral) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleR_Turn_IdleL)
 
 
-
-
+// Starts to run from the forward stance, then goes on to the blended run. The clip's own movement is off
+// meanwhile.
 short sq_idx_Feral_IdleF_Trans_RunF;
 SCRIPT_SEQUENCE(seq_Feral_IdleF_Trans_RunF, char_script_Feral, "Feral_IdleF_Trans_RunF", sq_idx_Feral_IdleF_Trans_RunF) // FUNCTION: SHH 0x10979e20
 
@@ -1058,7 +1058,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_IdleF_Trans_RunF, char_script_Feral) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_IdleF_Trans_RunF)
 
 
-
+// Quarter turn to the left during a run, with the clip's own rotation. Goes on to the blended run.
 short sq_idx_Feral_Run_TurnL90;
 SCRIPT_SEQUENCE(seq_Feral_Run_TurnL90, char_script_Feral, "Feral_Run_TurnL90", sq_idx_Feral_Run_TurnL90) // FUNCTION: SHH 0x1097a0a0
 
@@ -1080,7 +1080,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Run_TurnL90, char_script_Feral) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Run_TurnL90)
 
 
-
+// Quarter turn to the right during a run, with the clip's own rotation. Goes on to the blended run.
 short sq_idx_Feral_Run_TurnR90;
 SCRIPT_SEQUENCE(seq_Feral_Run_TurnR90, char_script_Feral, "Feral_Run_TurnR90", sq_idx_Feral_Run_TurnR90) // FUNCTION: SHH 0x1097a290
 
@@ -1103,7 +1103,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Run_TurnR90, char_script_Feral) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Run_TurnR90)
 
 
-
+// Half turn to the left while stalking. The code turns the Feral towards its target at 250 degrees per second.
 short sq_idx_Feral_TurnL_180;
 SCRIPT_SEQUENCE(seq_Feral_TurnL_180, char_script_Feral, "Feral_TurnL_180", sq_idx_Feral_TurnL_180) // FUNCTION: SHH 0x1097a480
 
@@ -1138,8 +1138,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_180, char_script_Feral) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_180)
 
-
-
+// Half turn to the right in the idle state. The code turns the Feral towards its movement direction (or,
+// without one, the direction the AI wants to face) and ends the sequence within 15 degrees of it.
 short sq_idx_Feral_TurnR_180_Nav;
 SCRIPT_SEQUENCE(seq_Feral_TurnR_180_Nav, char_script_Feral, "Feral_TurnR_180_Nav", sq_idx_Feral_TurnR_180_Nav) // FUNCTION: SHH 0x1097a780
 
@@ -1188,8 +1188,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180_Nav, char_script_Feral) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_180_Nav)
 
-
-
+// Half turn to the left in the idle state. The code turns the Feral towards its movement direction (or, without
+// one, the direction the AI wants to face) and ends the sequence within 15 degrees of it.
 short sq_idx_Feral_TurnL_180_Nav;
 SCRIPT_SEQUENCE(seq_Feral_TurnL_180_Nav, char_script_Feral, "Feral_TurnL_180_Nav", sq_idx_Feral_TurnL_180_Nav) // FUNCTION: SHH 0x1097aba0
 
@@ -1240,7 +1240,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_180_Nav, char_script_Feral) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_180_Nav)
 
 
-
+// Half turn to the right while stalking. The code turns the Feral towards its target at 250 degrees per second.
 short sq_idx_Feral_TurnR_180;
 SCRIPT_SEQUENCE(seq_Feral_TurnR_180, char_script_Feral, "Feral_TurnR_180", sq_idx_Feral_TurnR_180) // FUNCTION: SHH 0x1097afc0
 
@@ -1275,7 +1275,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180, char_script_Feral) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_180)
 
-
+// Half turn to the right with a hop. From frame 16 on, the code turns the Feral towards its target.
 short sq_idx_Feral_TurnR_180_Hop;
 SCRIPT_SEQUENCE(seq_Feral_TurnR_180_Hop, char_script_Feral, "Feral_TurnR_180_Hop", sq_idx_Feral_TurnR_180_Hop) // FUNCTION: SHH 0x1097b2c0
 bool bRotating = false;
@@ -1319,8 +1319,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_180_Hop, char_script_Feral) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_180_Hop)
 
-
-
+// Quarter turn to the right with a hop, then the idle. From frame 16 on, the code turns the Feral towards its
+// movement direction at 250 degrees per second.
 short sq_idx_Feral_TurnR_90_Hop;
 SCRIPT_SEQUENCE(seq_Feral_TurnR_90_Hop, char_script_Feral, "Feral_TurnR_90_Hop", sq_idx_Feral_TurnR_90_Hop) // FUNCTION: SHH 0x1097b6c0
 bool bRotating = false;
@@ -1371,8 +1371,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_TurnR_90_Hop, char_script_Feral) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnR_90_Hop)
 
 
-
-
+// Half turn to the left with a hop, then the idle. Unlike the hop to the right, the code does not turn the
+// Feral itself.
 short sq_idx_Feral_TurnL_180_Hop;
 SCRIPT_SEQUENCE(seq_Feral_TurnL_180_Hop, char_script_Feral, "Feral_TurnL_180_Hop", sq_idx_Feral_TurnL_180_Hop) // FUNCTION: SHH 0x1097bb10
 
@@ -1399,8 +1399,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_TurnL_180_Hop, char_script_Feral) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_180_Hop)
 
-
-
+// Quarter turn to the left with a hop, then the idle. From frame 16 on, the code turns the Feral towards its
+// movement direction. bRotating is never cleared, so after the first time the turning starts with the clip.
 short sq_idx_Feral_TurnL_90_Hop;
 SCRIPT_SEQUENCE(seq_Feral_TurnL_90_Hop, char_script_Feral, "Feral_TurnL_90_Hop", sq_idx_Feral_TurnL_90_Hop) // FUNCTION: SHH 0x1097bd90
 bool bRotating = false;
@@ -1453,7 +1453,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_TurnL_90_Hop)
 
 
 
-
+// Stride to the left during a run, marked as an attack and fully committed. Goes on to the attack run.
 short sq_idx_Feral_Stride_Left;
 SCRIPT_SEQUENCE(seq_Feral_Stride_Left, char_script_Feral, "Feral_Stride_Left", sq_idx_Feral_Stride_Left) // FUNCTION: SHH 0x1097c1d0
 
@@ -1475,7 +1475,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Stride_Left, char_script_Feral) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Stride_Left)
 
 
-
+// Stride to the right during a run, marked as an attack and fully committed. Goes on to the attack run.
 short sq_idx_Feral_Stride_Right;
 SCRIPT_SEQUENCE(seq_Feral_Stride_Right, char_script_Feral, "Feral_Stride_Right", sq_idx_Feral_Stride_Right) // FUNCTION: SHH 0x1097c3a0
 
@@ -1504,7 +1504,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Stride_Right)
 
 
 
-
+// Jump, part 1 of 3: the leap from the ground. Goes on to the clip in the air without a blend.
 short sq_idx_Feral_Jump_Launch;
 SCRIPT_SEQUENCE(seq_Feral_Jump_Launch, char_script_Feral, "Feral_Jump_Launch", sq_idx_Feral_Jump_Launch) // FUNCTION: SHH 0x1097c570
 
@@ -1525,8 +1525,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Jump_Launch, char_script_Feral) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Jump_Launch)
 
-
-
+// Jump, part 2 of 3: in the air. Lands when the Feral has ground under it after more than 10 ticks, or at the
+// end of the clip.
 short sq_idx_Feral_Jump_In_Air;
 SCRIPT_SEQUENCE(seq_Feral_Jump_In_Air, char_script_Feral, "Feral_Jump_In_Air", sq_idx_Feral_Jump_In_Air) // FUNCTION: SHH 0x1097c740
 
@@ -1554,7 +1554,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Jump_In_Air, char_script_Feral) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Jump_In_Air)
 
 
-
+// Jump, part 3 of 3: the landing. Fully committed until the clip ends; then the state picks the next sequence.
 short sq_idx_Feral_Jump_Landing;
 SCRIPT_SEQUENCE(seq_Feral_Jump_Landing, char_script_Feral, "Feral_Jump_Landing", sq_idx_Feral_Jump_Landing) // FUNCTION: SHH 0x1097c950
 
@@ -1582,9 +1582,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Jump_Landing)
 
 
 
-
-
-
+// Feeding loop, with drool at the mouth. When the stalk target comes within 400 units, the Feral looks up with
+// the alert clip for the side the target is on: front, left or right. For a target behind it, it uses the left
+// clip and starts to turn towards the target.
 short sq_idx_Feral_Feasting;
 SCRIPT_SEQUENCE(seq_Feral_Feasting, char_script_Feral, "Feral_Feasting", sq_idx_Feral_Feasting) // FUNCTION: SHH 0x1097cb20
 
@@ -1629,7 +1629,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Feasting, char_script_Feral) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Feasting)
 
 
-
+// Second feeding loop with another clip. Ends in the same way when the stalk target comes within 400 units.
 short sq_idx_Feral_Feasting2;
 SCRIPT_SEQUENCE(seq_Feral_Feasting2, char_script_Feral, "Feral_Feasting2", sq_idx_Feral_Feasting2) // FUNCTION: SHH 0x1097cf10
 
@@ -1675,7 +1675,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Feasting2, char_script_Feral) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Feasting2)
 
 
-
+// Looks up from feeding to a target on its left or behind it. The state then picks the next sequence.
 short sq_idx_Feral_Feasting_AlertL;
 SCRIPT_SEQUENCE(seq_Feral_Feasting_AlertL, char_script_Feral, "Feral_Feasting_AlertL", sq_idx_Feral_Feasting_AlertL) // FUNCTION: SHH 0x1097d300
 
@@ -1702,7 +1702,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Feasting_AlertL, char_script_Feral) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Feasting_AlertL)
 
 
-
+// Looks up from feeding to a target on its right. The state then picks the next sequence.
 short sq_idx_Feral_Feasting_AlertR;
 SCRIPT_SEQUENCE(seq_Feral_Feasting_AlertR, char_script_Feral, "Feral_Feasting_AlertR", sq_idx_Feral_Feasting_AlertR) // FUNCTION: SHH 0x1097d620
 
@@ -1729,7 +1729,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Feasting_AlertR, char_script_Feral) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Feasting_AlertR)
 
 
-
+// Looks up from feeding to a target in front of it. The state then picks the next sequence.
 short sq_idx_Feral_Feasting_AlertF;
 SCRIPT_SEQUENCE(seq_Feral_Feasting_AlertF, char_script_Feral, "Feral_Feasting_AlertF", sq_idx_Feral_Feasting_AlertF) // FUNCTION: SHH 0x1097d940
 
@@ -1763,7 +1763,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Feasting_AlertF)
 
 
 
-
+// Idle loop in which the Feral trembles. Nothing in the sequence itself ends it.
 short sq_idx_Feral_Shake;
 SCRIPT_SEQUENCE(seq_Feral_Shake, char_script_Feral, "Feral_Shake", sq_idx_Feral_Shake) // FUNCTION: SHH 0x1097dc60
 
@@ -1781,7 +1781,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Shake, char_script_Feral) // FUNCTION: SHH 0x1097
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Shake)
 
 
-
+// Head shake for the right-hand idle clip, looped at five times normal speed as an additive layer.
 short sq_idx_Feral_Shake_IdleR;
 SCRIPT_SEQUENCE(seq_Feral_Shake_IdleR, char_script_Feral, "Feral_Shake_IdleR", sq_idx_Feral_Shake_IdleR) // FUNCTION: SHH 0x1097ddd0
 
@@ -1800,7 +1800,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Shake_IdleR, char_script_Feral) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Shake_IdleR)
 
 
-
+// Head shake for the left-hand idle clip, looped at five times normal speed as an additive layer.
 short sq_idx_Feral_Shake_IdleL;
 SCRIPT_SEQUENCE(seq_Feral_Shake_IdleL, char_script_Feral, "Feral_Shake_IdleL", sq_idx_Feral_Shake_IdleL) // FUNCTION: SHH 0x1097df50
 
@@ -1819,7 +1819,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Shake_IdleL, char_script_Feral) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Shake_IdleL)
 
 
-
+// Loop that turns the head to the left during a walk, as an additive layer.
 short sq_idx_Feral_Walk_L;
 SCRIPT_SEQUENCE(seq_Feral_Walk_L, char_script_Feral, "Feral_Walk_L", sq_idx_Feral_Walk_L) // FUNCTION: SHH 0x1097e0d0
 

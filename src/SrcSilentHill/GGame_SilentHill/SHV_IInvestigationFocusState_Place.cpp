@@ -47,8 +47,8 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-
-
+// Starts out empty with the standard prompts. No item is expected, and an item that was placed cannot be taken
+// back.
 IInvestigationFocusState_Place::IInvestigationFocusState_Place() // FUNCTION: SHH 0x10e6bed0
 	: m_takeSound(""), m_tsExpectedObject("none"), m_bHoldInHand(true), m_eTakeMode(DONT_TAKE),
 	  m_placeSound(""), m_bExpectedItemIsPlaced(false), m_pQueuedObject(0), m_eState(PLACE_AVAILABLE)
@@ -60,7 +60,7 @@ IInvestigationFocusState_Place::IInvestigationFocusState_Place() // FUNCTION: SH
 	m_tidPlace = TIDStringLiteral("IDS_INVESTIGATION_INVITE_PLACE");
 	m_tidBadItem = TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD");
 }
-
+// Loads the sound for placing an item when the game itself runs, and warns if that fails.
 void IInvestigationFocusState_Place::Init() // FUNCTION: SHH 0x10e6c150
 {
 	if (TGO::RunningEngine() && !m_placeSound.IsEmpty())
@@ -69,7 +69,7 @@ void IInvestigationFocusState_Place::Init() // FUNCTION: SHH 0x10e6c150
 			Warning(WARNING_Programming, TString("Place Focus Point - Place Sound Failed Init"));
 	}
 }
-
+// Exposes the required and acceptable items, take mode, attachment, highlights, triggers and sounds.
 void IInvestigationFocusState_Place::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e6c290
 {
 	if (unk2C.Length() == 0)
@@ -275,7 +275,7 @@ void IInvestigationFocusState_Place::Prop_Serialize(TScriptDef* pDef) // FUNCTIO
 
 
 
-
+// Also saves or loads the step of the placement and whether the expected item is in place.
 bool IInvestigationFocusState_Place::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e6c810
 {
 	IInvestigationFocusState::SerializePersistentData(aArchive);
@@ -293,7 +293,7 @@ bool IInvestigationFocusState_Place::SerializePersistentData(TArchive& aArchive)
 	}
 	return !aArchive.errorMessage;
 }
-
+// Draws a green link to the object to attach to and lists that object's attachment points for the editor.
 void IInvestigationFocusState_Place::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e6c8b0
 {
 	if (m_pAttachTo.GetPtr())
@@ -553,8 +553,8 @@ void IInvestigationFocusState_Place::SlayEd_QueryDrawInfo(TArray<TInstRenderData
 
 
 
-
-
+// Queues an item that the player chose in the inventory; ProcessState then puts it down. An item that does not
+// belong here is refused with a message. Returns true if the item was accepted.
 bool IInvestigationFocusState_Place::PlaceItem(IInstancePtr<IWeapon> pItem) // FUNCTION: SHH 0x10e6cca0
 {
 	bool bPlaced = false;
@@ -598,7 +598,7 @@ bool IInvestigationFocusState_Place::PlaceItem(IInstancePtr<IWeapon> pItem) // F
 
 	return bPlaced;
 }
-
+// Puts the item down at once and turns this into a take point. Returns false if it does not belong here.
 bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pWpn) // FUNCTION: SHH 0x10e6ce90
 {
 	IPickup* pPickup = rtti_cast<IPickup>(pWpn);
@@ -667,7 +667,7 @@ bool IInvestigationFocusState_Place::PlaceItemImmediate(IInstancePtr<IWeapon> pW
 
 	return false;
 }
-
+// Takes every input while a placement is under way, and none before it has begun.
 bool IInvestigationFocusState_Place::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e6d550
 {
 	if (input == INPUT_BACK)
@@ -681,7 +681,7 @@ bool IInvestigationFocusState_Place::IsThisInputConsumed(TInvestigationInputEnum
 
 
 
-
+// Returns true right after an item was accepted or refused, when the placement has to go on.
 bool IInvestigationFocusState_Place::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e6d580
 {
 
@@ -690,7 +690,7 @@ bool IInvestigationFocusState_Place::DoesThisInputActivateThisFocusPoint() // FU
 
 	return false;
 }
-
+// Also removes the message that says the player has no items.
 void IInvestigationFocusState_Place::Remove_AllMessageTIDs() // FUNCTION: SHH 0x10e6d5c0
 {
 	IInvestigationFocusState::Remove_AllMessageTIDs();
@@ -698,12 +698,12 @@ void IInvestigationFocusState_Place::Remove_AllMessageTIDs() // FUNCTION: SHH 0x
 }
 
 
-
+// Takes the next step of the placement, which is to open the inventory if nothing has happened yet.
 void IInvestigationFocusState_Place::StartState() // FUNCTION: SHH 0x10e6d650
 {
 	NextState(INPUT_NONE);
 }
-
+// Moves on to the step that follows; only the choice of an item waits for input. Also restarts the delay.
 void IInvestigationFocusState_Place::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e6d670
 {
 	TPlaceStateEnum eNextState = m_eState;
@@ -754,7 +754,7 @@ void IInvestigationFocusState_Place::NextState(TInvestigationInputEnum input) //
 	m_eState = eNextState;
 	m_fDelayTimer = m_fActionDelay;
 }
-
+// Opens the quick inventory, waits for a choice, puts the item down and fires triggers for the expected one.
 void IInvestigationFocusState_Place::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e6d7a0
 {
 	bool bContinue = true;
@@ -1069,7 +1069,7 @@ void IInvestigationFocusState_Place::ProcessState(TInvestigationInputEnum input,
 
 
 
-
+// Returns true in the short moment after an item was placed that cannot be taken back.
 bool IInvestigationFocusState_Place::IsDone() // FUNCTION: SHH 0x10e6e030
 {
 	bool bDone = m_eState == PLACE_DONE;
@@ -1081,7 +1081,7 @@ void IInvestigationFocusState_Place::Display_BadItemTID() // FUNCTION: SHH 0x10e
 
 
 }
-
+// Returns true if the item's name or file name is that of the required item.
 bool IInvestigationFocusState_Place::ExpectedItem(IInstancePtr<IWeapon> pItem) // FUNCTION: SHH 0x10e6e0d0
 {
 	if (!*m_tsExpectedObject)
@@ -1096,7 +1096,7 @@ bool IInvestigationFocusState_Place::ExpectedItem(IInstancePtr<IWeapon> pItem) /
 
 	return false;
 }
-
+// Returns true if the item's name or file name is on the list of acceptable items.
 bool IInvestigationFocusState_Place::AcceptableItem(IInstancePtr<IWeapon> pItem) // FUNCTION: SHH 0x10e6e200
 {
 	if (m_dtsAcceptableObjects.Length() != 0)

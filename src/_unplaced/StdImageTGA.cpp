@@ -9,12 +9,12 @@ TStandardTgaFormat::TStandardTgaFormat() // FUNCTION: SHH 0x10105ad0
 {
 	m_pFile = NULL;
 }
-
+// Closes the file if one was opened, and closes it a second time if CloseFile was already called.
 TStandardTgaFormat::~TStandardTgaFormat() // FUNCTION: SHH 0x10105af0
 {
 	CloseFile();
 }
-
+// Opens the image file with an fopen mode string. Returns false if that fails.
 bool TStandardTgaFormat::OpenFile(const TFileName& fileName, char* mode) // FUNCTION: SHH 0x10105b10
 {
 	m_pFile = fopen(fileName.GetFullFilePath(), mode);
@@ -22,14 +22,14 @@ bool TStandardTgaFormat::OpenFile(const TFileName& fileName, char* mode) // FUNC
 		return false;
 	return true;
 }
-
+// Closes the file but keeps the old handle, so a second call would close it again.
 void TStandardTgaFormat::CloseFile() // FUNCTION: SHH 0x10105b50
 {
 	// Retail leaves the handle value in place after closing it.
 	if (m_pFile != NULL)
 		fclose(m_pFile);
 }
-
+// Reads the image header field by field. Always returns true, even if the file is too short.
 bool TStandardTgaFormat::ReadHeader() // FUNCTION: SHH 0x10105b80
 {
 	unsigned char colorMapOriginLow, highLength, originHigh, entryCountLow;
@@ -55,7 +55,7 @@ bool TStandardTgaFormat::ReadHeader() // FUNCTION: SHH 0x10105b80
 	fread(&m_descriptor, 1, 1, m_pFile);
 	return true;
 }
-
+// Writes the header for a compressed 24-bit image without a palette, whose first row is the bottom one.
 void TStandardTgaFormat::WriteHeader(int width, int height) // FUNCTION: SHH 0x10105d80
 {
 	m_idLength = 0;
@@ -84,14 +84,14 @@ void TStandardTgaFormat::WriteHeader(int width, int height) // FUNCTION: SHH 0x1
 	fwrite(&m_pixelDepth, 1, 1, m_pFile);
 	fwrite(&m_descriptor, 1, 1, m_pFile);
 }
-
+// Reads the whole palette into the buffer. Always returns true, even if the file is too short.
 bool TStandardTgaFormat::ReadPalette(unsigned char* palette) // FUNCTION: SHH 0x10105fb0
 {
 	int bytesPerEntry = m_colorMapDepth / kBitsPerByte;
 	fread(palette, bytesPerEntry, m_colorMapLength, m_pFile);
 	return true;
 }
-
+// Reads uncompressed pixels and puts the top left one first. Returns false if the file ends too early.
 bool TStandardTgaFormat::ReadIndexMap(unsigned char* indices) // FUNCTION: SHH 0x10106000
 {
 	char flipX = m_descriptor & kRightOrigin;
@@ -134,7 +134,7 @@ bool TStandardTgaFormat::ReadIndexMap(unsigned char* indices) // FUNCTION: SHH 0
 	}
 	return true;
 }
-
+// Expands a palette image to 32 bits per pixel. False without a palette or pixels, or on a read error.
 bool TStandardTgaFormat::ReadPalletizedData(unsigned char* pixels, unsigned char* palette) // FUNCTION: SHH 0x101061c0
 {
 	if (!palette)
@@ -179,7 +179,7 @@ bool TStandardTgaFormat::ReadPalletizedData(unsigned char* pixels, unsigned char
 	delete[] indexBuffer;
 	return true;
 }
-
+// Reads the image as 32-bit pixels, top row first. False on bad compressed data; 16-bit images give no pixels.
 bool TStandardTgaFormat::ReadData(unsigned char* pixels) // FUNCTION: SHH 0x101063c0
 {
 	int pixelSize = m_pixelDepth >> 3;
@@ -259,7 +259,7 @@ bool TStandardTgaFormat::ReadData(unsigned char* pixels) // FUNCTION: SHH 0x1010
 	delete[] image;
 	return true;
 }
-
+// Reads one run-length compressed row. Returns 0, or -1 if the file ends or a packet crosses the row end.
 int TStandardTgaFormat::DecodeScanLine(unsigned char* pixels, int byteCount, int bytesPerPixel) // FUNCTION: SHH 0x10106790
 {
 	unsigned int count, byteIndex;
@@ -304,7 +304,7 @@ int TStandardTgaFormat::DecodeScanLine(unsigned char* pixels, int byteCount, int
 	}
 	return 0;
 }
-
+// Compresses one row with run-length packets of up to 128 pixels. Returns the size in bytes.
 int TStandardTgaFormat::EncodeScanLine(unsigned char* pixels, unsigned char* encoded, int pixelCount, int bytesPerPixel) // FUNCTION: SHH 0x10106940
 {
 	int sameCount, differentCount;
@@ -351,7 +351,7 @@ int TStandardTgaFormat::EncodeScanLine(unsigned char* pixels, unsigned char* enc
 	}
 	return encodedSize;
 }
-
+// Packs the bytes of one pixel into a number, so that two pixels can be compared.
 unsigned long TStandardTgaFormat::GetPixel(unsigned char* pixels, int bytesPerPixel) // FUNCTION: SHH 0x10106b60
 {
 	unsigned long pixel = *pixels++;
@@ -362,7 +362,7 @@ unsigned long TStandardTgaFormat::GetPixel(unsigned char* pixels, int bytesPerPi
 	}
 	return pixel;
 }
-
+// Counts the pixels before the next equal pair. The last pixel of a row is left for a packet of its own.
 int TStandardTgaFormat::CountDiffPixels(unsigned char* pixels, int bytesPerPixel, int pixelCount) // FUNCTION: SHH 0x10106bc0
 {
 	int count = 0;
@@ -386,7 +386,7 @@ int TStandardTgaFormat::CountDiffPixels(unsigned char* pixels, int bytesPerPixel
 		return count;
 	return count + 1;
 }
-
+// Counts how many pixels from the start have the same value as the first one, which is included.
 int TStandardTgaFormat::CountSamePixels(unsigned char* pixels, int bytesPerPixel, int pixelCount) // FUNCTION: SHH 0x10106c50
 {
 	int count = 1;
@@ -403,7 +403,7 @@ int TStandardTgaFormat::CountSamePixels(unsigned char* pixels, int bytesPerPixel
 	}
 	return count;
 }
-
+// Removes every fourth byte in place, which turns 32-bit pixels into 24-bit ones.
 void TStandardTgaFormat::StripAlpha(unsigned char* pixels, int byteCount) // FUNCTION: SHH 0x10106cd0
 {
 	unsigned char* source = pixels;
@@ -415,7 +415,7 @@ void TStandardTgaFormat::StripAlpha(unsigned char* pixels, int byteCount) // FUN
 			*pixels++ = *source++;
 	}
 }
-
+// Writes 32-bit pixels as compressed 24-bit rows, without alpha. The second parameter is not used.
 bool TStandardTgaFormat::WriteData(unsigned char* pixels, unsigned char*) // FUNCTION: SHH 0x10106d40
 {
 	int encodedSize;

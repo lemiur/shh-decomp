@@ -53,8 +53,8 @@ INSTANCE_IMPLEMENT(ICoverHint, IAIHint) // FUNCTION: SHH 0x106c15e0 // FUNCTION:
 
 
 
-
-
+// Starts as a cover point 45 units wide, behind which a character fires over the top. It is refused if the
+// target is within 144 units or outside a field of view of 120 degrees. Characters run to it.
 ICoverHint::ICoverHint() // FUNCTION: SHH 0x106c1660 // Default values and derived layout await byte verification.
 	: m_fAfterUseAvoidForTime(0.0f), m_fSafetyRadius(144.0f), m_fFOV(120.0f),
 	  m_coverFlags(COVERFLAG_Over), m_bAllowStanding(false), m_fLastVisTestTime(0.0f),
@@ -68,16 +68,16 @@ ICoverHint::ICoverHint() // FUNCTION: SHH 0x106c1660 // Default values and deriv
 	if (m_bAllowStanding)
 		m_coverFlags |= COVERFLAG_Standing;
 }
-
+// Nothing to release beyond the members.
 ICoverHint::~ICoverHint() // FUNCTION: SHH 0x106c1770 // The derived vtable and base destructor call await matching.
 {
 }
-
+// Does only what every AI hint does.
 bool ICoverHint::Init() // FUNCTION: SHH 0x106c1790 // The base Init call awaits matching.
 {
 	return IAIHint::Init();
 }
-
+// Works out the cover flags if they are set to automatic. A hint without any flags is not used as cover.
 void ICoverHint::InitInLevel() // FUNCTION: SHH 0x106c17b0
 {
 	Parent::InitInLevel();
@@ -99,7 +99,7 @@ void ICoverHint::InitInLevel() // FUNCTION: SHH 0x106c17b0
 	}
 }
 
-
+// Also records that the AI has reached the cover but is not covered yet.
 void ICoverHint::HandleArrival(TAI* pAI) // FUNCTION: SHH 0x106c18c0
 {
 	Parent::HandleArrival(pAI);
@@ -108,7 +108,7 @@ void ICoverHint::HandleArrival(TAI* pAI) // FUNCTION: SHH 0x106c18c0
 
 	pAI->GetWorldState()->SetWSProp(WSK_CoverStatus, TAITools::GetAIObjectID(pAI), WST_EnumCoverStatus, WS_CS_Uncovered);
 }
-
+// Also records that the AI is no longer covered.
 void ICoverHint::HandleDeparture(TAI* pAI) // FUNCTION: SHH 0x106c1900
 {
 	Parent::HandleDeparture(pAI);
@@ -118,7 +118,7 @@ void ICoverHint::HandleDeparture(TAI* pAI) // FUNCTION: SHH 0x106c1900
 	pAI->GetWorldState()->SetWSProp(WSK_CoverStatus, TAITools::GetAIObjectID(pAI), WST_EnumCoverStatus, WS_CS_None);
 	pAI->GetWorldState()->SetWSProp(WSK_UsingNode, TAITools::GetAIObjectID(pAI), WST_HObject, 0);
 }
-
+// Also records that the AI is covered now.
 void ICoverHint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106c1970
 {
 	Parent::HandleUseComplete(pAI);
@@ -169,7 +169,7 @@ void ICoverHint::Prop_Serialize() // FUNCTION: SHH 0x106c19e0
 
 
 
-
+// Does nothing.
 void ICoverHint::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x106c1c20 // Retail's empty override awaits matching.
 {
 
@@ -190,10 +190,10 @@ void ICoverHint::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FU
 
 
 
-
-
-
-
+// Checks whether the AI can take cover here from its target, and fills in where and on which side. The hint
+// must offer all the cover flags in the request. Strict checking also needs a clear line from the cover to the
+// target; the same character gets that result again for 2 seconds. If a script sent the AI here, only the basic
+// checks of a hint apply.
 bool ICoverHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106c1c30
 {
 	if (!pAI)
@@ -604,9 +604,9 @@ bool ICoverHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, 
 
 
 
-
-
-
+// Fills in how the AI should use the cover, and which side it should favor for the position of its target.
+// Always returns true, even if the cover is not valid. With "Allow Standing" set, the hint loses its flag for
+// firing over the top.
 bool ICoverHint::GetUsageParams(TAI* pAI, const THintUsageRequest& request, THintUsageResponse& response) // FUNCTION: SHH 0x106c26f0
 {
 	if (m_bAllowStanding)
@@ -633,7 +633,7 @@ bool ICoverHint::GetUsageParams(TAI* pAI, const THintUsageRequest& request, THin
 	}
 	return true;
 }
-
+// Finds out with traces whether a character here can lean out to the left, to the right or over the top.
 void ICoverHint::CalculateCoverFlags() // FUNCTION: SHH 0x106c2820
 {
 	m_coverFlags = COVERFLAG_INVALID;
@@ -670,7 +670,7 @@ void ICoverHint::CalculateCoverFlags() // FUNCTION: SHH 0x106c2820
 	if ((m_coverFlags & (COVERFLAG_Left | COVERFLAG_Right)) && !(m_coverFlags & COVERFLAG_Over))
 		m_coverFlags |= COVERFLAG_Standing;
 }
-
+// Picks the side that faces the target, or the center if the target is nearly straight ahead.
 void ICoverHint::GetFavoredDirection(TAI* pAI, const THintUsageRequest* pRequest, const THintUsageResponse* pResponse, bool& bFavorLeft, bool& bFavorRight, bool& bFavorCenter) // FUNCTION: SHH 0x106c2c40
 {
 	if (m_coverFlags & (COVERFLAG_Left | COVERFLAG_Right))
@@ -693,7 +693,7 @@ void ICoverHint::GetFavoredDirection(TAI* pAI, const THintUsageRequest* pRequest
 		}
 	}
 }
-
+// Draws the hint, its field of view and the cover area, if it is in view and has any cover flags.
 void ICoverHint::RenderDebug() // FUNCTION: SHH 0x106c2e30
 {
 	if (!TGO::InViewFrustum(Mtx_GetPosition(), 0.0f))
@@ -719,7 +719,7 @@ void ICoverHint::RenderDebug() // FUNCTION: SHH 0x106c2e30
 	const TMatrix4& world = Mtx_GetWorld();
 	TRnd3DPrim::Box(&world, box, TRGBA(0.4f, 0.5f, 0.5f, 1.0f), false, false, -1);
 }
-
+// Adds the cover area to the box for display: 80 units high for standing cover, otherwise 32.
 void ICoverHint::GetRenderBox(TBoundBox& box) // FUNCTION: SHH 0x106c3320 // The aligned vector temporaries await matching.
 {
 	float fHeight = (m_coverFlags & COVERFLAG_Standing) ? 80.0f : 32.0f;
@@ -758,8 +758,8 @@ void ICoverHint::GetRenderBox(TBoundBox& box) // FUNCTION: SHH 0x106c3320 // The
 
 
 
-
-
+// Shows the field of view and the cover area in the editor. Also sets the flag for standing cover if "Allow
+// Standing" is on.
 void ICoverHint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x106c3420
 {
 	dList.Add(new TInstRenderDataFOV(m_fFOV, 36.0f, 0.0f));
@@ -770,7 +770,7 @@ void ICoverHint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTI
 		m_coverFlags |= COVERFLAG_Standing;
 	IAIHint::SlayEd_QueryDrawInfo(dList);
 }
-
+// Uses the cover icon in the editor.
 const char* ICoverHint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106c3730 // The sprite string referent awaits matching.
 {
 	return "Cover";

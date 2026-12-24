@@ -6,8 +6,8 @@
 #include "ICameraAnim.h"
 #include "AutoGenCharSeq.h"
 
-
-
+// The player drives the pipe into the stunned two-legged boss. Shows the button-mashing prompt at frame 104.
+// The player's own sequence starts the next one.
 short sq_idx_BloodBoss_Pipe_BiPry_Into_GR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss, "BloodBoss_Pipe_BiPry_Into_GR", sq_idx_BloodBoss_Pipe_BiPry_Into_GR) // FUNCTION: SHH 0x1094f380
 
@@ -36,7 +36,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Into_GR) // FUNCTION: SHH 0x1094
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Pipe_BiPry_Into_GR, char_script_BloodBoss) // FUNCTION: SHH 0x1094f880
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Pipe_BiPry_Into_GR)
-
+// Second half of the pry clip, while the player mashes the button to lever the pipe. Wounds the heart.
 short sq_idx_BloodBoss_Pipe_BiPry_Struggle_GR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss, "BloodBoss_Pipe_BiPry_Struggle_GR", sq_idx_BloodBoss_Pipe_BiPry_Struggle_GR) // FUNCTION: SHH 0x1094f8b0
 
@@ -68,7 +68,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Struggle_GR) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Pipe_BiPry_Struggle_GR, char_script_BloodBoss) // FUNCTION: SHH 0x1094fe50
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Pipe_BiPry_Struggle_GR)
-
+// The pry succeeded: the stun ends, and with bBiStunTwoPast set the boss changes to all fours.
 short sq_idx_BloodBoss_Pipe_BiPry_Suc_GR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Pipe_BiPry_Suc_GR, char_script_BloodBoss, "BloodBoss_Pipe_BiPry_Suc_GR", sq_idx_BloodBoss_Pipe_BiPry_Suc_GR) // FUNCTION: SHH 0x1094fe80
 
@@ -97,7 +97,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Suc_GR) // FUNCTION: SHH 0x1094f
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Pipe_BiPry_Suc_GR, char_script_BloodBoss) // FUNCTION: SHH 0x10950210
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Pipe_BiPry_Suc_GR)
-
+// The pry failed: the boss gets 35 health points back, leaves the stun and returns to normal behaviour.
 short sq_idx_BloodBoss_Pipe_BiPry_Fail_GR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Pipe_BiPry_Fail_GR, char_script_BloodBoss, "BloodBoss_Pipe_BiPry_Fail_GR", sq_idx_BloodBoss_Pipe_BiPry_Fail_GR) // FUNCTION: SHH 0x10950240
 
@@ -130,7 +130,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Pipe_BiPry_Fail_GR) // FUNCTION: SHH 0x1095
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Pipe_BiPry_Fail_GR, char_script_BloodBoss) // FUNCTION: SHH 0x10950520
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Pipe_BiPry_Fail_GR)
-
+// The player stabs the heart of the stunned four-legged boss. The third stab kills it with a cutscene.
 short sq_idx_BloodBoss_Pipe_QuadStunStab_GR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Pipe_QuadStunStab_GR, char_script_BloodBoss, "BloodBoss_Pipe_QuadStunStab_GR", sq_idx_BloodBoss_Pipe_QuadStunStab_GR) // FUNCTION: SHH 0x10950550
 

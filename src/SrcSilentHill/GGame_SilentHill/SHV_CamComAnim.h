@@ -88,7 +88,7 @@ public:
 
 
 
-
+    // Returns the ID by which ICameraControl::FindComponent() finds the animation component.
     virtual int GetComponentId() const { return 0x1c; } // override, shv_camcomanim.h:96 // FUNCTION: SHH 0x10cfe490
     virtual void Trigger(); // override, shv_camcomanim.cpp:220
     virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage); // override, shv_camcomanim.cpp:275

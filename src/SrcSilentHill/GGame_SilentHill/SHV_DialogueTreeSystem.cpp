@@ -56,7 +56,7 @@ struct TDialogueTreeVariableListenerSerializer
 	TDialogueTreeVariableListenerSerializer();
 	TDialogueTreeVariableListener* operator()(TXMLPropertyFormatter& f, const char* name) const;
 };
-
+// Creates the right kind of trigger for each trigger element in a dialogue tree file.
 struct TDialogueTreeTriggerSerializer
 {
 	TDialogueTreeTriggerSerializer();
@@ -66,7 +66,7 @@ TDialogueTreeResponseSerializer::TDialogueTreeResponseSerializer() // FUNCTION: 
 {
 
 }
-
+// Creates and reads a response if the element is one. Returns null for any other element.
 TDialogueTreeResponse* TDialogueTreeResponseSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d3f470
 {
 	if (StrICmp(name, TDialogueTreeResponse::XML_GetName()) == 0)
@@ -80,7 +80,7 @@ TDialogueTreeResponse* TDialogueTreeResponseSerializer::operator()(TXMLPropertyF
 TDialogueTreeTopicSerializer::TDialogueTreeTopicSerializer() // FUNCTION: SHH 0x10d3f510
 {
 }
-
+// Creates and reads a topic if the element is one. Returns null for any other element.
 TDialogueTreeTopic* TDialogueTreeTopicSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d3f520
 {
 	if (StrICmp(name, TDialogueTreeTopic::XML_GetName()) == 0)
@@ -94,7 +94,7 @@ TDialogueTreeTopic* TDialogueTreeTopicSerializer::operator()(TXMLPropertyFormatt
 TDialogueTreeConversationSerializer::TDialogueTreeConversationSerializer() // FUNCTION: SHH 0x10d3f5c0
 {
 }
-
+// Creates and reads a conversation if the element is one. Returns null for any other element.
 TDialogueTreeConversation* TDialogueTreeConversationSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d3f5d0
 {
 	if (StrICmp(name, TDialogueTreeConversation::XML_GetName()) == 0)
@@ -108,7 +108,7 @@ TDialogueTreeConversation* TDialogueTreeConversationSerializer::operator()(TXMLP
 TDialogueTreeVariableListenerSerializer::TDialogueTreeVariableListenerSerializer() // FUNCTION: SHH 0x10d3f670
 {
 }
-
+// Creates and reads a variable listener if the element is one. Returns null for any other element.
 TDialogueTreeVariableListener* TDialogueTreeVariableListenerSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d3f680
 {
 	if (StrICmp(name, TDialogueTreeVariableListener::XML_GetName()) == 0)
@@ -123,7 +123,7 @@ TDialogueTreeTriggerSerializer::TDialogueTreeTriggerSerializer() // FUNCTION: SH
 {
 }
 
-
+// Creates and reads the trigger type that the element names. Returns null for an unknown type.
 TDialogueTreeTrigger* TDialogueTreeTriggerSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d3f730
 {
 	DESERIALIZE_DIALOGUE_TRIGGER(TDialogueTreeTriggerStartConversation)
@@ -143,29 +143,29 @@ TDialogueTreeTrigger* TDialogueTreeTriggerSerializer::operator()(TXMLPropertyFor
 #undef DESERIALIZE_DIALOGUE_TRIGGER
 
 
-
+// Starts without a variable to watch and without triggers.
 TDialogueTreeVariableListener::TDialogueTreeVariableListener() // FUNCTION: SHH 0x10d3fd10
 {
 }
 
-
+// Deletes the triggers it owns.
 TDialogueTreeVariableListener::~TDialogueTreeVariableListener() // FUNCTION: SHH 0x10d3fd70
 {
 	ClearAndDelete(m_dTriggerList);
 }
-
+// Reads or writes the name of the watched game variable and the triggers that depend on it.
 void TDialogueTreeVariableListener::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d3fde0
 {
 	f.XML_Attr("VariableName", m_variableName);
 	f.XML_ElementInstanceList(TDialogueTreeTriggerSerializer(), m_dTriggerList, INT_MAX);
 }
-
+// Fires the triggers if the watched variable is true.
 void TDialogueTreeVariableListener::Stimulate() // FUNCTION: SHH 0x10d3fe40
 {
 	if (TestVariable() == true)
 		SendTriggers();
 }
-
+// Returns the variable's value. An unknown one, or one that is not a bool (with a warning), counts as false.
 bool TDialogueTreeVariableListener::TestVariable() const // FUNCTION: SHH 0x10d3fe70
 {
 	TVariableDefinition variable;
@@ -180,7 +180,7 @@ bool TDialogueTreeVariableListener::TestVariable() const // FUNCTION: SHH 0x10d3
 	return false;
 }
 
-
+// Fires all triggers of this listener.
 void TDialogueTreeVariableListener::SendTriggers() // FUNCTION: SHH 0x10d40000
 {
 	for (int iTrigger = 0, triggerCount = m_dTriggerList.Length(); iTrigger < triggerCount; ++iTrigger)
@@ -191,18 +191,18 @@ void TDialogueTreeVariableListener::SendTriggers() // FUNCTION: SHH 0x10d40000
 
 
 
-
+// Starts as a selectable answer on the A button that does not end the dialogue.
 TDialogueTreeResponse::TDialogueTreeResponse() // FUNCTION: SHH 0x10d40060
 	: m_eCommand(DTC_A), m_bGhosted(false), m_bIsExitResponse(false)
 {
 }
 
-
+// Deletes the triggers it owns.
 TDialogueTreeResponse::~TDialogueTreeResponse() // FUNCTION: SHH 0x10d400f0
 {
 	ClearAndDelete(m_dTriggerList);
 }
-
+// Reads or writes the answer: its text, triggers and flags. "Command" and "Button" both set the button.
 void TDialogueTreeResponse::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d40170
 {
 	f.XML_Attr("StartGhosted", m_bGhosted);
@@ -213,12 +213,12 @@ void TDialogueTreeResponse::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 	f.XML_EnumAttr("Button", reinterpret_cast<int&>(m_eCommand), NEW_DIALOGUE_TREE_COMMANDS);
 	f.XML_ElementInstanceList(TDialogueTreeTriggerSerializer(), m_dTriggerList, INT_MAX);
 }
-
+// Saves or restores whether the answer is ghosted, that is, not on offer.
 void TDialogueTreeResponse::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x10d40220
 {
 	archive << m_bGhosted;
 }
-
+// Plays the answer's "chosen" animation on the HUD and fires its triggers.
 void TDialogueTreeResponse::Select() // FUNCTION: SHH 0x10d40250
 {
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_AnimateResponse(GetButton());
@@ -244,17 +244,17 @@ int TDialogueTreeResponse::GetButton() const // FUNCTION: SHH 0x10d402d0
 
 
 
-
+// Starts without a line to speak and without triggers.
 TDialogueTreeConversation::TDialogueTreeConversation() // FUNCTION: SHH 0x10d40330
 {
 }
 
-
+// Deletes the triggers it owns.
 TDialogueTreeConversation::~TDialogueTreeConversation() // FUNCTION: SHH 0x10d403d0
 {
 	ClearAndDelete(m_dTriggerList);
 }
-
+// Reads or writes the spoken line (type, tag, line id, speaker), the name, and the triggers for its end.
 void TDialogueTreeConversation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d40480
 {
 	f.XML_Attr("DialogueType", m_dialogueType);
@@ -264,12 +264,12 @@ void TDialogueTreeConversation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 	f.XML_Attr("Name", m_conversationName);
 	f.XML_ElementInstanceList(TDialogueTreeTriggerSerializer(), m_dTriggerList, INT_MAX);
 }
-
+// Stores nothing: a conversation keeps no state in a saved game.
 void TDialogueTreeConversation::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x10d40510
 {
 }
 
-
+// Speaks the line, unless it already plays. If no speaker is named, the line is found by its tag alone.
 void TDialogueTreeConversation::Play() // FUNCTION: SHH 0x10d40520
 {
 	if (IsPlaying())
@@ -287,8 +287,8 @@ void TDialogueTreeConversation::Play() // FUNCTION: SHH 0x10d40520
 
 
 
-
-
+// Fires the triggers that follow the line, which can open the next topic or start another line. Does nothing
+// while the line is still being spoken.
 void TDialogueTreeConversation::End() // FUNCTION: SHH 0x10d40620
 {
 	if (IsPlaying())
@@ -304,7 +304,7 @@ void TDialogueTreeConversation::End() // FUNCTION: SHH 0x10d40620
 	}
 }
 
-
+// Cuts the line off without firing its triggers. Does nothing if it is not playing.
 void TDialogueTreeConversation::Abort() // FUNCTION: SHH 0x10d406a0
 {
 	if (!IsPlaying())
@@ -317,12 +317,12 @@ void TDialogueTreeConversation::Abort() // FUNCTION: SHH 0x10d406a0
 
 	TGO::Interface_DialogueEngine()->StopDialogLine(m_playingThread, false);
 }
-
+// Returns true while the line is being spoken.
 bool TDialogueTreeConversation::IsPlaying() const // FUNCTION: SHH 0x10d406f0
 {
 	return TGO::Interface_DialogueEngine()->IsThreadPlaying(m_playingThread);
 }
-
+// Returns the topic that the first topic-changing trigger leads to, or an empty name if there is none.
 TIDString TDialogueTreeConversation::GetNextTopicName() const // FUNCTION: SHH 0x10d40710
 {
 	for (int i = 0; i < m_dTriggerList.Length(); ++i)
@@ -346,19 +346,19 @@ TDialogueTreeTopic::TDialogueTreeTopic() // FUNCTION: SHH 0x10d407b0
 }
 
 
-
+// Deletes the responses it owns.
 TDialogueTreeTopic::~TDialogueTreeTopic() // FUNCTION: SHH 0x10d40850
 {
 	ClearAndDelete(m_dResponseList);
 }
-
+// Reads or writes the topic's name, description tag and responses.
 void TDialogueTreeTopic::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d408d0
 {
 	f.XML_Attr("Name", m_topicName);
 	f.XML_Attr("DescriptionTag", m_descriptionTag);
 	f.XML_ElementInstanceList(TDialogueTreeResponseSerializer(), m_dResponseList, INT_MAX);
 }
-
+// Saves or restores which of the topic's answers are ghosted.
 void TDialogueTreeTopic::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d40940
 {
 	for (int i = 0; i < m_dResponseList.Length(); ++i)
@@ -366,7 +366,7 @@ void TDialogueTreeTopic::SerializePersistentData(TArchive& aArchive) // FUNCTION
 }
 
 
-
+// Offers the topic's answers on the HUD. If none is left to choose, it closes the dialogue tree instead.
 void TDialogueTreeTopic::Activate() // FUNCTION: SHH 0x10d409a0
 {
 	UpdateResponses();
@@ -384,12 +384,12 @@ void TDialogueTreeTopic::Activate() // FUNCTION: SHH 0x10d409a0
 	else
 		UpdateUserInterface();
 }
-
+// Removes the answers from the HUD.
 void TDialogueTreeTopic::Deactivate() // FUNCTION: SHH 0x10d40a20
 {
 	ClearUserInterface();
 }
-
+// Refills each button that has no answer, or a ghosted one, with the next answer available for it.
 void TDialogueTreeTopic::UpdateResponses() // FUNCTION: SHH 0x10d40a40
 {
 	for (int i = 0; i < DTC_Count; ++i)
@@ -398,7 +398,7 @@ void TDialogueTreeTopic::UpdateResponses() // FUNCTION: SHH 0x10d40a40
 			m_dCurrentResponseList[i] = GetNextAvailableResponse(static_cast<TDialogueTreeCommand>(i));
 	}
 }
-
+// Returns the first answer for a button that is neither ghosted nor shown already, or null.
 TDialogueTreeResponse* TDialogueTreeTopic::GetNextAvailableResponse(TDialogueTreeCommand eCommand) const // FUNCTION: SHH 0x10d40ab0
 {
 	for (int i = 0, maxLength = m_dResponseList.Length(); i < maxLength; ++i)
@@ -426,7 +426,7 @@ TDialogueTreeResponse* TDialogueTreeTopic::GetNextAvailableResponse(TDialogueTre
 	}
 	return 0;
 }
-
+// Sends the text and button of the four current answers to the HUD. Unused places get an empty text.
 void TDialogueTreeTopic::UpdateUserInterface() // FUNCTION: SHH 0x10d40bb0
 {
 	TArray<TDialogueTreeUIData> dResponseList;
@@ -450,12 +450,12 @@ void TDialogueTreeTopic::UpdateUserInterface() // FUNCTION: SHH 0x10d40bb0
 }
 
 
-
+// Hides the answers on the HUD.
 void TDialogueTreeTopic::ClearUserInterface() // FUNCTION: SHH 0x10d40d00
 {
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_DeactivateResponseList();
 }
-
+// Selects the answer whose button is pressed or that the mouse clicks on. Returns true if one was chosen.
 bool TDialogueTreeTopic::ScanTopicInput() // FUNCTION: SHH 0x10d40d20
 {
 	bool bClicked = false;
@@ -487,7 +487,7 @@ TDialogueTreeResponse* TDialogueTreeTopic::GetResponse(TIDString name) const // 
 	return 0;
 }
 
-
+// Returns true if at least one answer is not ghosted.
 bool TDialogueTreeTopic::HasAvailableResponse() const // FUNCTION: SHH 0x10d410c0
 {
 	for (int i = 0; i < m_dResponseList.Length(); ++i)
@@ -498,7 +498,7 @@ bool TDialogueTreeTopic::HasAvailableResponse() const // FUNCTION: SHH 0x10d410c
 	return false;
 }
 
-
+// Returns true if an answer is left that does not simply end the dialogue.
 bool TDialogueTreeTopic::HasAvailableNonExitResponse() const // FUNCTION: SHH 0x10d41140
 {
 	for (int i = 0; i < m_dResponseList.Length(); ++i)
@@ -515,20 +515,20 @@ bool TDialogueTreeTopic::HasAvailableNonExitResponse() const // FUNCTION: SHH 0x
 
 
 
-
+// Starts empty and enabled, with the standard "talk" text as the prompt that invites the player.
 TDialogueTreeData::TDialogueTreeData() // FUNCTION: SHH 0x10d411e0
 	: m_pActiveTopic(0), m_pActiveConversation(0), m_refusalThread(-1), m_bDisabled(false)
 {
 	m_invitationTextTag = TIDStringLiteral("IDS_DIALOGUE_TREE_TALK");
 }
-
+// Deletes the topics, conversations and variable listeners it owns.
 TDialogueTreeData::~TDialogueTreeData() // FUNCTION: SHH 0x10d41350
 {
 	ClearAndDelete(m_dTopicList);
 	ClearAndDelete(m_dConversationList);
 	ClearAndDelete(m_dVariableListenerList);
 }
-
+// Reads or writes the whole tree: starting point, prompt, refusal line, topics, conversations and listeners.
 void TDialogueTreeData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d41480
 {
 	f.XML_Attr("FirstTopic", m_firstTopic);
@@ -545,8 +545,8 @@ void TDialogueTreeData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 	f.XML_ElementInstanceList(TDialogueTreeVariableListenerSerializer(), m_dVariableListenerList, INT_MAX);
 }
 
-
-
+// Saves or restores what the dialogue has changed so far: the starting topic and conversation, whether the tree
+// is disabled, and which answers are ghosted.
 void TDialogueTreeData::SerializePersistentData(TArchive& archive) // FUNCTION: SHH 0x10d415b0
 {
 	m_firstTopic.Serialize(archive);
@@ -563,14 +563,14 @@ void TDialogueTreeData::SerializePersistentData(TArchive& archive) // FUNCTION: 
 		m_dConversationList[i]->SerializePersistentData(archive);
 	}
 }
-
+// Ends the current conversation once its line is over, and counts down its minimum time.
 void TDialogueTreeData::Tick(float elapsed) // FUNCTION: SHH 0x10d41680
 {
 	TickActiveConversation();
 	m_minimumConversationCountdown -= elapsed;
 }
 
-
+// Ends the current conversation when it no longer plays, but not before its minimum time is over.
 void TDialogueTreeData::TickActiveConversation() // FUNCTION: SHH 0x10d416c0
 {
 	if (!GetActiveConversation())
@@ -583,7 +583,7 @@ void TDialogueTreeData::TickActiveConversation() // FUNCTION: SHH 0x10d416c0
 		EndActiveConversation();
 }
 
-
+// Ends the current conversation and lets its triggers run, which may already have started another one.
 void TDialogueTreeData::EndActiveConversation() // FUNCTION: SHH 0x10d41720
 {
 	TDialogueTreeConversation* pConversation = m_pActiveConversation;
@@ -597,7 +597,7 @@ void TDialogueTreeData::EndActiveConversation() // FUNCTION: SHH 0x10d41720
 
 
 
-
+// Lets every variable listener check its game variable and fire its triggers if the variable is true.
 void TDialogueTreeData::StimulateVariableListeners() // FUNCTION: SHH 0x10d41760
 {
 	for (int i = 0, nListeners = m_dVariableListenerList.Length(); i < nListeners; ++i)
@@ -605,7 +605,7 @@ void TDialogueTreeData::StimulateVariableListeners() // FUNCTION: SHH 0x10d41760
 }
 
 
-
+// Returns true if the tree is switched off, or if its first topic is missing or has nothing left to talk about.
 bool TDialogueTreeData::IsDisabled() const // FUNCTION: SHH 0x10d417b0
 {
 	if (m_bDisabled)
@@ -621,7 +621,7 @@ bool TDialogueTreeData::IsDisabled() const // FUNCTION: SHH 0x10d417b0
 	return false;
 }
 
-
+// Speaks the line that turns the player away when the tree has nothing to say.
 void TDialogueTreeData::PlayRefusal() // FUNCTION: SHH 0x10d41800
 {
 	IObject* pSpeaker = TGO::Interface_DialogueEngine()->GetActorFromTag(m_refusalSpeakerTag);
@@ -645,7 +645,7 @@ bool TDialogueTreeData::IsRefusalPlaying() const // FUNCTION: SHH 0x10d418d0
 	return false;
 }
 
-
+// Starts the dialogue and locks the controls. Returns false if the tree refuses to talk or is still refusing.
 bool TDialogueTreeData::Open() // FUNCTION: SHH 0x10d41900
 {
 	if (IsRefusalPlaying())
@@ -698,8 +698,8 @@ bool TDialogueTreeData::Open() // FUNCTION: SHH 0x10d41900
 
 
 
-
-
+// Ends the dialogue: hides the HUD elements, gives control over camera and character back to the player and
+// stops the directed head movement. The jump command has to be released once before it counts again.
 void TDialogueTreeData::Close() // FUNCTION: SHH 0x10d41b30
 {
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->DialogueTree_Deactivate();
@@ -740,7 +740,7 @@ void TDialogueTreeData::Close() // FUNCTION: SHH 0x10d41b30
 
 
 
-
+// Opens the topic with the given name.
 void TDialogueTreeData::SetActiveTopic(TIDString name) // FUNCTION: SHH 0x10d41cb0
 {
 	TDialogueTreeTopic* pTopic = GetTopic(name);
@@ -770,8 +770,8 @@ void TDialogueTreeData::SetActiveTopic(TIDString name) // FUNCTION: SHH 0x10d41c
 
 
 
-
-
+// Makes a topic the current one and offers its answers. If only answers that end the dialogue are left, it
+// closes the active tree instead.
 void TDialogueTreeData::SetActiveTopic(TDialogueTreeTopic* pTopic) // FUNCTION: SHH 0x10d41d30
 {
 	ASSERT(pTopic);
@@ -789,7 +789,7 @@ void TDialogueTreeData::SetActiveTopic(TDialogueTreeTopic* pTopic) // FUNCTION: 
 	}
 }
 
-
+// Starts the conversation with the given name. The name must exist.
 void TDialogueTreeData::SetActiveConversation(TIDString name) // FUNCTION: SHH 0x10d41dd0
 {
 	TDialogueTreeConversation* pConversation = GetConversation(name);
@@ -798,7 +798,7 @@ void TDialogueTreeData::SetActiveConversation(TIDString name) // FUNCTION: SHH 0
 	SetActiveConversation(pConversation);
 }
 
-
+// Starts a conversation, which lasts at least half a second, and leaves the current topic.
 void TDialogueTreeData::SetActiveConversation(TDialogueTreeConversation* pConversation) // FUNCTION: SHH 0x10d41ef0
 {
 	ASSERT(pConversation);
@@ -813,7 +813,7 @@ void TDialogueTreeData::SetActiveConversation(TDialogueTreeConversation* pConver
 
 	m_minimumConversationCountdown = 0.5f;
 }
-
+// Lets the current topic check the player's input. Returns true if an answer was chosen.
 bool TDialogueTreeData::ScanTreeInput() // FUNCTION: SHH 0x10d41f70
 {
 	if (!GetActiveTopic())
@@ -832,7 +832,7 @@ TDialogueTreeTopic* TDialogueTreeData::GetTopic(TIDString name) const // FUNCTIO
 	}
 	return 0;
 }
-
+// Returns the conversation with the given name, or null.
 TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) const // FUNCTION: SHH 0x10d42100
 {
 	for (int i = 0, maxLength = m_dConversationList.Length(); i < maxLength; ++i)
@@ -842,7 +842,7 @@ TDialogueTreeConversation* TDialogueTreeData::GetConversation(TIDString name) co
 	}
 	return 0;
 }
-
+// Returns the first topic to offer: the one the first conversation leads to, if set, or else the first topic.
 TDialogueTreeTopic* TDialogueTreeData::GetFirstTopic() const // FUNCTION: SHH 0x10d42250
 {
 	if (!m_firstConversation.IsEmpty())
@@ -865,18 +865,18 @@ TDialogueTreeTopic* TDialogueTreeData::GetFirstTopic() const // FUNCTION: SHH 0x
 
 
 INSTANCE_IMPLEMENT(IDialogueTree, IEntity) // FUNCTION: SHH 0x10d42380 // FUNCTION: SHH 0x10d42390 // FUNCTION: SHH 0x10d423a0 // FUNCTION: SHH 0x10d423b0 // FUNCTION: SHH 0x10d423c0
-
+// Starts without a loaded dialogue tree.
 IDialogueTree::IDialogueTree() // FUNCTION: SHH 0x10d42400
 	: m_pTree(0)
 {
 	m_timerGroup = 22;
 }
-
+// Deletes the dialogue tree and signs off as the active one.
 IDialogueTree::~IDialogueTree() // FUNCTION: SHH 0x10d424b0
 {
 	UnloadDialogueTree();
 }
-
+// Closes the dialogue if it is open, without firing the close trigger, before the object is removed.
 void IDialogueTree::Object_Remove() // FUNCTION: SHH 0x10d42530
 {
 	if (IDialogueTreeManager::Instance()->GetActiveTree() == this)
@@ -896,7 +896,7 @@ void IDialogueTree::Prop_Serialize() // FUNCTION: SHH 0x10d425b0
 	GetClassScriptDef()->Prop_AddInstPtr("TriggerOnOpenTree", m_pTriggerOnOpenTree, 0);
 	GetClassScriptDef()->Prop_AddInstPtr("TriggerOnCloseTree", m_pTriggerOnCloseTree, 0);
 }
-
+// Draws a blue link to the object triggered on opening and a red one to the object triggered on closing.
 void IDialogueTree::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10d42650
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -905,7 +905,7 @@ void IDialogueTree::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUN
 	if (m_pTriggerOnCloseTree)
 		dList.Add(new TInstRenderDataLink(this, m_pTriggerOnCloseTree, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 }
-
+// Loads the tree's file ahead of time, in the binary version if that is allowed and exists.
 void IDialogueTree::PreCache() // FUNCTION: SHH 0x10d42940
 {
 	if (IStandard->base.pIF->pStaticParams &&
@@ -920,8 +920,8 @@ void IDialogueTree::PreCache() // FUNCTION: SHH 0x10d42940
 	}
 }
 
-
-
+// Saves or restores the progress of the dialogue. Loads the tree from its file first if necessary. Returns
+// false on an archive error.
 bool IDialogueTree::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d42b10
 {
 	if (!m_pTree)
@@ -931,7 +931,7 @@ bool IDialogueTree::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH
 }
 
 
-
+// Loads the dialogue tree from its file, unless that has already happened.
 bool IDialogueTree::Init() // FUNCTION: SHH 0x10d42b60
 {
 	if (!Parent::Init())
@@ -940,7 +940,7 @@ bool IDialogueTree::Init() // FUNCTION: SHH 0x10d42b60
 		LoadDialogueTreeFromXML();
 	return true;
 }
-
+// Updates the open dialogue and, for players with keyboard and mouse, makes sure the cursor is visible.
 void IDialogueTree::TickTree(float elapsed) // FUNCTION: SHH 0x10d42ba0
 {
 	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
@@ -948,12 +948,12 @@ void IDialogueTree::TickTree(float elapsed) // FUNCTION: SHH 0x10d42ba0
 			_UI::IUIManager::Instance()->EnableCursor();
 	m_pTree->Tick(elapsed);
 }
-
+// Returns true if this tree is the dialogue that is open now.
 bool IDialogueTree::IsDialogueTreeActive() const // FUNCTION: SHH 0x10d42c20
 {
 	return this == IDialogueTreeManager::Instance()->GetActiveTree();
 }
-
+// Removes the "talk" prompt from the screen and opens the dialogue.
 void IDialogueTree::Trigger() // FUNCTION: SHH 0x10d42c50
 {
 	IObject::Trigger();
@@ -966,7 +966,7 @@ void IDialogueTree::Trigger() // FUNCTION: SHH 0x10d42c50
 
 	OpenTree();
 }
-
+// Closes the dialogue and turns off the head tracking and facial settings that belong to it.
 void IDialogueTree::UnTrigger() // FUNCTION: SHH 0x10d42e10
 {
 	g_bHackStickyHeadTracking = false;
@@ -974,7 +974,7 @@ void IDialogueTree::UnTrigger() // FUNCTION: SHH 0x10d42e10
 	IObject::UnTrigger();
 	CloseTree();
 }
-
+// Reads the tree from its XML file. Warns if the result has no name, which means that the setup is wrong.
 void IDialogueTree::LoadDialogueTreeFromXML() // FUNCTION: SHH 0x10d42e40
 {
 	m_pTree = new TDialogueTreeData;
@@ -986,7 +986,7 @@ void IDialogueTree::LoadDialogueTreeFromXML() // FUNCTION: SHH 0x10d42e40
 		Warning(WARNING_LevelDesign, TString("Invalid Dialogue Tree setup in Dialogue Tree %d with file name %s", GetID(), m_treeFileName.GetBufPtr()));
 	}
 }
-
+// Deletes the loaded tree. If it was the active dialogue, there is none afterwards.
 void IDialogueTree::UnloadDialogueTree() // FUNCTION: SHH 0x10d43040
 {
 	if (IDialogueTreeManager::GetSingleton() &&
@@ -1027,7 +1027,7 @@ void IDialogueTree::OpenTree() // FUNCTION: SHH 0x10d430d0
 		static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->QuickInventory_DisableWheel(false);
 	}
 }
-
+// If this dialogue is open, ends it: gives back the controls and HUD wheels and fires the close trigger.
 void IDialogueTree::CloseTree() // FUNCTION: SHH 0x10d431d0
 {
 	if (IDialogueTreeManager::Instance()->GetActiveTree() != this)
@@ -1048,7 +1048,7 @@ void IDialogueTree::CloseTree() // FUNCTION: SHH 0x10d431d0
 	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 		_UI::IUIManager::Instance()->DisableCursor();
 }
-
+// Lets the player answer; Ctrl+Alt+D reloads the open tree from its file. Returns true if either happened.
 bool IDialogueTree::ScanTreeInput() // FUNCTION: SHH 0x10d432f0
 {
 	if (!IsDialogueTreeActive())
@@ -1080,17 +1080,17 @@ bool IDialogueTree::ScanTreeInput() // FUNCTION: SHH 0x10d432f0
 
 INSTANCE_IMPLEMENT(IDialogueTreePoint, IPoint) // FUNCTION: SHH 0x10d43550 // FUNCTION: SHH 0x10d43560 // FUNCTION: SHH 0x10d43570 // FUNCTION: SHH 0x10d43580 // FUNCTION: SHH 0x10d43590
 
-
+// Starts with an allowed distance of 30 units from the player.
 IDialogueTreePoint::IDialogueTreePoint() // FUNCTION: SHH 0x10d435d0
 {
 	m_allowedDistanceFromPlayer = 30.0f;
 }
-
+// Nothing to release beyond the members.
 IDialogueTreePoint::~IDialogueTreePoint() // FUNCTION: SHH 0x10d43620
 {
 }
 
-
+// Exposes the linked dialogue tree and the distance from which the player can start it.
 void IDialogueTreePoint::Prop_Serialize() // FUNCTION: SHH 0x10d43640
 {
 	Parent::Prop_Serialize();
@@ -1100,8 +1100,8 @@ void IDialogueTreePoint::Prop_Serialize() // FUNCTION: SHH 0x10d43640
 
 
 
-
-
+// Returns true if the player presses the action button, but not in a first-person view. The press counts only
+// once, until the button is released.
 bool SimulateScriptInput() // FUNCTION: SHH 0x10d436b0
 {
 	enum { COMMAND_ROLL = 34, FIRST_PERSON_COMPONENT_ID = 37 };
@@ -1118,19 +1118,19 @@ IDialogueTreeManager* IDialogueTreeManager::m_spInstance;
 
 
 
-
+// Registers as a singleton, with no dialogue open or in reach.
 IDialogueTreeManager::IDialogueTreeManager() // FUNCTION: SHH 0x10d43770
 	: m_pCurrentBestMatch(0), m_pActiveTree(0), m_elapsedSinceLastUpdate(0.0f), m_elapsedSinceLastInput(0.0f)
 {
 	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8;
 	m_timerGroup = 22;
 }
-
+// Nothing to release beyond the members.
 IDialogueTreeManager::~IDialogueTreeManager() // FUNCTION: SHH 0x10d43830
 {
 }
 
-
+// Makes this object the instance that Instance() returns.
 bool IDialogueTreeManager::Init() // FUNCTION: SHH 0x10d43890
 {
 	if (!Parent::Init())
@@ -1140,7 +1140,7 @@ bool IDialogueTreeManager::Init() // FUNCTION: SHH 0x10d43890
 }
 
 
-
+// Forgets the open dialogue and the one in reach, and resets the timers.
 void IDialogueTreeManager::CleanupSingleton() // FUNCTION: SHH 0x10d438c0
 {
 	m_pActiveTree = 0;
@@ -1148,7 +1148,7 @@ void IDialogueTreeManager::CleanupSingleton() // FUNCTION: SHH 0x10d438c0
 	m_elapsedSinceLastInput = 0.0f;
 	m_pCurrentBestMatch = 0;
 }
-
+// Runs the open dialogue or, on the action button, opens one in reach. Idle while frozen or without the HUD.
 void IDialogueTreeManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10d43910
 {
 	IObject::Tick(params);
@@ -1187,7 +1187,7 @@ void IDialogueTreeManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1
 
 
 
-
+// Opens the dialogue in reach, if there is one, by triggering its tree.
 void IDialogueTreeManager::ActivateBestMatch() // FUNCTION: SHH 0x10d43a20
 {
 	if (m_pCurrentBestMatch)
@@ -1197,37 +1197,37 @@ void IDialogueTreeManager::ActivateBestMatch() // FUNCTION: SHH 0x10d43a20
 		m_pCurrentBestMatch = 0;
 	}
 }
-
+// Returns the dialogue tree that is open now, or null.
 IDialogueTree* IDialogueTreeManager::GetActiveTree() const // FUNCTION: SHH 0x10d43a60
 {
 	return m_pActiveTree;
 }
-
+// Returns the dialogue tree in reach that the player could open now, or null.
 IDialogueTree* IDialogueTreeManager::GetBestMatch() const // FUNCTION: SHH 0x10d43a80
 {
 	return m_pCurrentBestMatch;
 }
-
+// Records which dialogue tree is open. Does not open it.
 void IDialogueTreeManager::SetActiveTree(IDialogueTree* pTree) // FUNCTION: SHH 0x10d43aa0
 {
 	m_pActiveTree = pTree;
 }
-
+// Records that no dialogue tree is open. Does not close it.
 void IDialogueTreeManager::ClearCurrentTree() // FUNCTION: SHH 0x10d43ac0
 {
 	m_pActiveTree = 0;
 }
-
+// Returns true while a dialogue tree is open.
 bool IDialogueTreeManager::IsDialogueTreeActive() const // FUNCTION: SHH 0x10d43ae0
 {
 	return m_pActiveTree != 0;
 }
-
+// Looks for a dialogue in reach at once, instead of waiting for the next quarter of a second.
 void IDialogueTreeManager::ForceUpdateBestMatch() // FUNCTION: SHH 0x10d43b00
 {
 	UpdateBestMatch();
 }
-
+// Looks for a dialogue in reach, characters before points, and shows or removes the "talk" prompt.
 void IDialogueTreeManager::UpdateBestMatch() // FUNCTION: SHH 0x10d43b20
 {
 
@@ -1276,7 +1276,7 @@ void IDialogueTreeManager::UpdateBestMatch() // FUNCTION: SHH 0x10d43b20
 		}
 	}
 }
-
+// Checks the player's input for the open dialogue. After an answer, input rests for 0.35 seconds.
 void IDialogueTreeManager::ScanInput() // FUNCTION: SHH 0x10d43db0
 {
 	if (!IsDialogueTreeActive())
@@ -1286,7 +1286,7 @@ void IDialogueTreeManager::ScanInput() // FUNCTION: SHH 0x10d43db0
 		m_elapsedSinceLastInput = 0.0f;
 }
 
-
+// Returns the first character near the player who is ready to talk, not necessarily the nearest, or null.
 ICharacterSilentHill* IDialogueTreeManager::FindBestCharacter() // FUNCTION: SHH 0x10d43e00
 {
 	TArray<ICharacterSilentHill*> dCharacterList;
@@ -1300,7 +1300,7 @@ ICharacterSilentHill* IDialogueTreeManager::FindBestCharacter() // FUNCTION: SHH
 
 	return dCharacterList[0];
 }
-
+// Returns the first dialogue point that the player can use from here, not necessarily the nearest, or null.
 IDialogueTreePoint* IDialogueTreeManager::FindBestDialoguePoint() // FUNCTION: SHH 0x10d43ea0
 {
 	TArray<IDialogueTreePoint*> dPointList;
@@ -1331,7 +1331,7 @@ void IDialogueTreeManager::FindCharacters(TArray<ICharacterSilentHill*>& dCharac
 	for (int i = 0, maxLength = m_dObjectList.Length(); i < maxLength; ++i) dCharacterList.Add(rtti_cast<ICharacterSilentHill>(m_dObjectList[i]));
 
 }
-
+// Keeps only characters with a dialogue on offer, and only if they and the player face each other (60 degrees).
 void IDialogueTreeManager::FilterCharacters(TArray<ICharacterSilentHill*>& dCharacterList) // FUNCTION: SHH 0x10d44050
 {
 	ICharacterSilentHill* pPlayer = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
@@ -1388,7 +1388,7 @@ void IDialogueTreeManager::FilterCharacters(TArray<ICharacterSilentHill*>& dChar
 		}
 	}
 }
-
+// Lists the dialogue points within 80 units of the player.
 void IDialogueTreeManager::FindDialoguePoints(TArray<IDialogueTreePoint*>& dPointList) // FUNCTION: SHH 0x10d44280
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -1406,7 +1406,7 @@ void IDialogueTreeManager::FindDialoguePoints(TArray<IDialogueTreePoint*>& dPoin
 	for (int i = 0, maxLength = m_dObjectList.Length(); i < maxLength; ++i) dPointList.Add(rtti_cast<IDialogueTreePoint>(m_dObjectList[i]));
 
 }
-
+// Keeps only points with a loaded tree that are within their own allowed distance and in the player's view.
 void IDialogueTreeManager::FilterDialoguePoints(TArray<IDialogueTreePoint*>& dPointList) // FUNCTION: SHH 0x10d44390
 {
 	ICharacterSilentHill* pPlayer = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
@@ -1453,12 +1453,12 @@ void IDialogueTreeManager::FilterDialoguePoints(TArray<IDialogueTreePoint*>& dPo
 
 
 
-
+// Starts without a name.
 TDialogueTreeTrigger::TDialogueTreeTrigger() // FUNCTION: SHH 0x10d44630
 {
 }
 
-
+// Reads or writes the trigger's name. Most kinds of trigger replace this and store no name.
 void TDialogueTreeTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44690
 {
 	f.XML_Attr("Name", m_triggerName);
@@ -1466,17 +1466,17 @@ void TDialogueTreeTrigger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-
+// Starts without a conversation to go to.
 TDialogueTreeTriggerStartConversation::TDialogueTreeTriggerStartConversation() // FUNCTION: SHH 0x10d446c0
 {
 }
 
-
+// Reads or writes the name of the conversation to start.
 void TDialogueTreeTriggerStartConversation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44720
 {
 	f.XML_Attr("TargetConversation", m_targetConversationName);
 }
-
+// Starts the named conversation of the open dialogue.
 void TDialogueTreeTriggerStartConversation::Trigger() // FUNCTION: SHH 0x10d44750
 {
 	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->SetActiveConversation(m_targetConversationName);
@@ -1484,17 +1484,17 @@ void TDialogueTreeTriggerStartConversation::Trigger() // FUNCTION: SHH 0x10d4475
 
 
 
-
+// Starts without a topic to go to.
 TDialogueTreeTriggerChangeTopic::TDialogueTreeTriggerChangeTopic() // FUNCTION: SHH 0x10d447a0
 {
 }
 
-
+// Reads or writes the name of the topic to open.
 void TDialogueTreeTriggerChangeTopic::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44800
 {
 	f.XML_Attr("TargetTopic", m_targetTopicName);
 }
-
+// Opens the named topic of the open dialogue.
 void TDialogueTreeTriggerChangeTopic::Trigger() // FUNCTION: SHH 0x10d44830
 {
 	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->SetActiveTopic(m_targetTopicName);
@@ -1502,18 +1502,18 @@ void TDialogueTreeTriggerChangeTopic::Trigger() // FUNCTION: SHH 0x10d44830
 
 
 
-
+// Starts without a response to ghost.
 TDialogueTreeTriggerGhostResponse::TDialogueTreeTriggerGhostResponse() // FUNCTION: SHH 0x10d44880
 {
 }
 
-
+// Reads or writes the names of the response to ghost and of its topic.
 void TDialogueTreeTriggerGhostResponse::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d448f0
 {
 	f.XML_Attr("TargetTopic", m_targetTopicName);
 	f.XML_Attr("TargetResponse", m_targetResponseName);
 }
-
+// Takes the named response off the list of answers on offer. It must exist in the open dialogue.
 void TDialogueTreeTriggerGhostResponse::Trigger() // FUNCTION: SHH 0x10d44930
 {
 	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->GetTopic(m_targetTopicName)->GetResponse(m_targetResponseName)->Ghost();
@@ -1521,18 +1521,18 @@ void TDialogueTreeTriggerGhostResponse::Trigger() // FUNCTION: SHH 0x10d44930
 
 
 
-
+// Starts without a response to bring back.
 TDialogueTreeTriggerUnghostResponse::TDialogueTreeTriggerUnghostResponse() // FUNCTION: SHH 0x10d449b0
 {
 }
 
-
+// Reads or writes the names of the response to bring back and of its topic.
 void TDialogueTreeTriggerUnghostResponse::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44a20
 {
 	f.XML_Attr("TargetTopic", m_targetTopicName);
 	f.XML_Attr("TargetResponse", m_targetResponseName);
 }
-
+// Puts the named response back on offer. It must exist in the open dialogue.
 void TDialogueTreeTriggerUnghostResponse::Trigger() // FUNCTION: SHH 0x10d44a60
 {
 	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->GetTopic(m_targetTopicName)->GetResponse(m_targetResponseName)->Unghost();
@@ -1540,12 +1540,12 @@ void TDialogueTreeTriggerUnghostResponse::Trigger() // FUNCTION: SHH 0x10d44a60
 
 
 
-
+// Needs no settings, since it always closes the open dialogue.
 TDialogueTreeTriggerExitTree::TDialogueTreeTriggerExitTree() // FUNCTION: SHH 0x10d44ae0
 {
 }
 
-
+// Closes the open dialogue, if there is one.
 void TDialogueTreeTriggerExitTree::Trigger() // FUNCTION: SHH 0x10d44b00
 {
 	if (IDialogueTreeManager::Instance()->GetActiveTree())
@@ -1554,12 +1554,12 @@ void TDialogueTreeTriggerExitTree::Trigger() // FUNCTION: SHH 0x10d44b00
 
 
 
-
+// Starts without an object to trigger.
 TDialogueTreeTriggerGameObject::TDialogueTreeTriggerGameObject() // FUNCTION: SHH 0x10d44b50
 {
 }
 
-
+// Reads or writes the name of the game object to trigger.
 void TDialogueTreeTriggerGameObject::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44bb0
 {
 	f.XML_Attr("GameObjectName", m_gameObjectName);
@@ -1584,17 +1584,17 @@ void TDialogueTreeTriggerGameObject::Trigger() // FUNCTION: SHH 0x10d44be0
 
 
 
-
+// Needs no settings, since it always acts on the open dialogue.
 TDialogueTreeTriggerDisableTree::TDialogueTreeTriggerDisableTree() // FUNCTION: SHH 0x10d44ce0
 {
 }
 
-
+// Stores nothing: the trigger has no settings.
 void TDialogueTreeTriggerDisableTree::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44d00
 {
 }
 
-
+// Switches the open dialogue tree off, so that the next attempt to talk only gets the refusal.
 void TDialogueTreeTriggerDisableTree::Trigger() // FUNCTION: SHH 0x10d44d10
 {
 	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->DisableTree();
@@ -1602,17 +1602,17 @@ void TDialogueTreeTriggerDisableTree::Trigger() // FUNCTION: SHH 0x10d44d10
 
 
 
-
+// Needs no settings, since it always acts on the open dialogue.
 TDialogueTreeTriggerEnableTree::TDialogueTreeTriggerEnableTree() // FUNCTION: SHH 0x10d44d50
 {
 }
 
-
+// Stores nothing: the trigger has no settings.
 void TDialogueTreeTriggerEnableTree::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44d70
 {
 }
 
-
+// Switches the open dialogue tree on again.
 void TDialogueTreeTriggerEnableTree::Trigger() // FUNCTION: SHH 0x10d44d80
 {
 	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->EnableTree();
@@ -1620,17 +1620,17 @@ void TDialogueTreeTriggerEnableTree::Trigger() // FUNCTION: SHH 0x10d44d80
 
 
 
-
+// Starts without a conversation name, which would remove the first conversation.
 TDialogueTreeTriggerChangeFirstConversation::TDialogueTreeTriggerChangeFirstConversation() // FUNCTION: SHH 0x10d44dc0
 {
 }
 
-
+// Reads or writes the name of the new first conversation.
 void TDialogueTreeTriggerChangeFirstConversation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44e20
 {
 	f.XML_Attr("NewFirstConversation", m_newFirstConversation);
 }
-
+// Sets the conversation that the open dialogue tree starts with the next time.
 void TDialogueTreeTriggerChangeFirstConversation::Trigger() // FUNCTION: SHH 0x10d44e50
 {
 	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->ChangeFirstConversation(m_newFirstConversation);
@@ -1638,17 +1638,17 @@ void TDialogueTreeTriggerChangeFirstConversation::Trigger() // FUNCTION: SHH 0x1
 
 
 
-
+// Starts without a topic name.
 TDialogueTreeTriggerChangeFirstTopic::TDialogueTreeTriggerChangeFirstTopic() // FUNCTION: SHH 0x10d44ee0
 {
 }
 
-
+// Reads or writes the name of the new first topic.
 void TDialogueTreeTriggerChangeFirstTopic::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d44f40
 {
 	f.XML_Attr("NewFirstTopic", m_newFirstTopic);
 }
-
+// Sets the topic that the open dialogue tree starts with the next time, if it has no first conversation.
 void TDialogueTreeTriggerChangeFirstTopic::Trigger() // FUNCTION: SHH 0x10d44f70
 {
 	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->ChangeFirstTopic(m_newFirstTopic);
@@ -1656,12 +1656,12 @@ void TDialogueTreeTriggerChangeFirstTopic::Trigger() // FUNCTION: SHH 0x10d44f70
 
 
 
-
+// Starts with an empty refusal line.
 TDialogueTreeTriggerChangeRefusal::TDialogueTreeTriggerChangeRefusal() // FUNCTION: SHH 0x10d45000
 {
 }
 
-
+// Reads or writes the new refusal line: its type, tag, line id, speaker and listener.
 void TDialogueTreeTriggerChangeRefusal::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d450a0
 {
 	f.XML_Attr("NewRefusalDialogueType", m_newRefusalDialogueType);
@@ -1670,7 +1670,7 @@ void TDialogueTreeTriggerChangeRefusal::XML_Serialize(TXMLPropertyFormatter& f) 
 	f.XML_Attr("NewRefusalSpeakerTag", m_newRefusalSpeakerTag);
 	f.XML_Attr("NewRefusalListenerTag", m_newRefusalListenerTag);
 }
-
+// Replaces the line that the open dialogue tree speaks when it refuses to talk.
 void TDialogueTreeTriggerChangeRefusal::Trigger() // FUNCTION: SHH 0x10d45120
 {
 	IDialogueTreeManager::Instance()->GetActiveTree()->GetTreeData()->ChangeRefusal(m_newRefusalDialogueType, m_newRefusalDialogueTag, m_newRefusalLineID, m_newRefusalSpeakerTag, m_newRefusalListenerTag);

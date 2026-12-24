@@ -74,7 +74,7 @@ const char* ExplosionTriggerTypeStrings[3] = { "contact", "timer", "proximity" }
 
 
 
-
+// Starts as a single bullet per shot without spread, with a muzzle velocity of 1000 and bullet decals.
 TWeaponProjectileTemplate::TWeaponProjectileTemplate() // FUNCTION: SHH 0x104c2ec0
 	: m_numRoundsPerShot(1), m_SpreadEffect(false), m_MaxSpreadConeAngle(0.0f),
 	  m_MuzzleVelocity(1000.0f), coneAngle(0.0f)
@@ -83,12 +83,12 @@ TWeaponProjectileTemplate::TWeaponProjectileTemplate() // FUNCTION: SHH 0x104c2e
 }
 
 
-
+// Nothing to release beyond the members; the round information deletes its own behaviors.
 TWeaponProjectileTemplate::~TWeaponProjectileTemplate() // FUNCTION: SHH 0x104c2fd0
 {
 }
 
-
+// Precaches the mesh, effects and textures of the round. Always returns true.
 bool TWeaponProjectileTemplate::PreCache() // FUNCTION: SHH 0x104c3050
 {
 	m_RoundInfo.PreCache();
@@ -97,9 +97,9 @@ bool TWeaponProjectileTemplate::PreCache() // FUNCTION: SHH 0x104c3050
 
 
 
-
-
-
+// Fires all rounds of one shot, each as a projectile of its own. With spread on, every round of a weapon gets
+// its own random deviation from the target direction. Returns the last projectile, or NULL if the shot has no
+// rounds.
 TProjectile* TWeaponProjectileTemplate::Spawn(IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pobjTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner, IProjectileFX* pExplosion) // FUNCTION: SHH 0x104c3070
 {
 
@@ -172,7 +172,7 @@ TWeaponProjectile::TWeaponProjectile() // FUNCTION: SHH 0x104c3400
 {
 }
 
-
+// Deletes the projectile's mesh and light.
 TWeaponProjectile::~TWeaponProjectile() // FUNCTION: SHH 0x104c35b0
 {
 	if (m_Mesh)
@@ -187,7 +187,7 @@ TWeaponProjectile::~TWeaponProjectile() // FUNCTION: SHH 0x104c35b0
 		m_pLight = 0;
 	}
 }
-
+// Clears the projectile for reuse: deletes the mesh, ends the trail effect, zeroes the timers. Keeps any light.
 void TWeaponProjectile::Reset() // FUNCTION: SHH 0x104c3680
 {
 
@@ -231,7 +231,7 @@ void TWeaponProjectile::Reset() // FUNCTION: SHH 0x104c3680
 	m_collisionRep = 0;
 	m_deleteLight = false;
 }
-
+// Tells the AI about a bullet that flew from start to end, as a danger it can see.
 void TWeaponProjectile::BroadcastAILineEvent(const TVector& start, const TVector& end) // FUNCTION: SHH 0x104c3870
 {
 
@@ -253,7 +253,7 @@ void TWeaponProjectile::BroadcastAILineEvent(const TVector& start, const TVector
 
 
 
-
+// Explodes if the explosive is armed; otherwise, or if the projectile is about to be deleted, nothing happens.
 void TWeaponProjectile::Detonate() // FUNCTION: SHH 0x104c3930
 {
 	if (m_proximityArmed || m_explosiveArmed)
@@ -265,12 +265,12 @@ void TWeaponProjectile::Detonate() // FUNCTION: SHH 0x104c3930
 
 
 
-
+// Does nothing; hits leave no mesh on a character.
 void TWeaponProjectile::DoImpactMesh(ICharacter* pChar, TRegisterCapsule* capsuleHit, const TVector& vPoint) // FUNCTION: SHH 0x104c3970
 {
 
 }
-
+// Reacts to a collision: explodes if armed and makes a hit character react. The shooter is ignored.
 void TWeaponProjectile::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x104c3980
 {
 	if (m_bDeleteMe)
@@ -332,7 +332,7 @@ void TWeaponProjectile::Event_Bump(const TEventParams_Bump& params, TEventOutput
 
 
 
-
+// Explodes when the projectile itself is damaged, but only if its explosive is armed.
 void TWeaponProjectile::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x104c3b00
 {
 	if (m_proximityArmed || m_explosiveArmed)
@@ -349,7 +349,7 @@ void TWeaponProjectile::Event_TakeDamage(TEventParams_TakeDamage& params) // FUN
 
 
 
-
+// Has no effect: it looks up the touched character's capsule and then doesn't use it.
 void TWeaponProjectile::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x104c3b40
 {
 	if (m_bDeleteMe)
@@ -419,8 +419,8 @@ void TWeaponProjectile::Event_Touch(const TEventParams_Touch& params) // FUNCTIO
 
 
 
-
-
+// Makes a character react to being hit by this projectile, with the projectile's name as the forced reaction. A
+// character that is already in a hit reaction is left alone. pUseLabel can name the attack.
 void TWeaponProjectile::ExecuteHitCharacter(ICharacter* pCharacter, TRegisterCapsule* pCapsule, const char* pUseLabel) // FUNCTION: SHH 0x104c3bc0
 {
 	TAttackCollision data;
@@ -460,7 +460,7 @@ void TWeaponProjectile::ExecuteHitCharacter(ICharacter* pCharacter, TRegisterCap
 		TProjectileManager::GetInstance()->SetCollidingObject(NULL);
 	}
 }
-
+// Meant to damage a breakable object, but the damage is never set and stays 0, so nothing happens.
 void TWeaponProjectile::ExecuteHitObject(IObject* pObject) // FUNCTION: SHH 0x104c3e50
 {
 	IBreakable* pBreakable = rtti_cast<IBreakable>(pObject);
@@ -495,7 +495,7 @@ void TWeaponProjectile::ExecuteHitObject(IObject* pObject) // FUNCTION: SHH 0x10
 
 
 
-
+// Starts fading out the light, unless the projectile has none or the fade has already begun.
 void TWeaponProjectile::FadeLight() // FUNCTION: SHH 0x104c3ec0
 {
 	if (!m_pLight)
@@ -509,7 +509,7 @@ void TWeaponProjectile::FadeLight() // FUNCTION: SHH 0x104c3ec0
 }
 
 
-
+// Does nothing.
 void TWeaponProjectile::Fizzle() // FUNCTION: SHH 0x104c3f10
 {
 
@@ -534,7 +534,7 @@ ICharacter* TWeaponProjectile::GetAttackOwningCharacter() const // FUNCTION: SHH
 	return 0;
 }
 
-
+// Does nothing; OnHitSomething() deals with hits on targets.
 void TWeaponProjectile::HitTarget(const TMatrix4& collMat, const TVector& collNormal, IObject* pTarget, TRegisterCapsule* pCapsule, int SubIndex) // FUNCTION: SHH 0x104c3f90
 {
 
@@ -722,7 +722,7 @@ void TWeaponProjectile::HitTarget(const TMatrix4& collMat, const TVector& collNo
 
 
 }
-
+// Does nothing; OnHitSomething() deals with hits on walls.
 void TWeaponProjectile::HitWall(const TVector& hitPoint, const TVector& hitNormal, const TVector& hitVelocity, const TIDString& materialType) // FUNCTION: SHH 0x104c3fa0
 {
 
@@ -833,7 +833,7 @@ void TWeaponProjectile::HitWall(const TVector& hitPoint, const TVector& hitNorma
 
 
 }
-
+// Does nothing; Tick() passes hits on water to the water object.
 void TWeaponProjectile::HitWater(const TVector& hitPoint, const TVector& hitNormal, int surfaceID) // FUNCTION: SHH 0x104c3fb0
 {
 
@@ -898,7 +898,7 @@ bool TWeaponProjectile::Ignores(IObject* pObject) // FUNCTION: SHH 0x104c3fc0
 
 	return false;
 }
-
+// Makes the projectile's current health its maximum health. Always returns true.
 bool TWeaponProjectile::Init() // FUNCTION: SHH 0x104c4090
 {
 	m_health.Init();
@@ -907,7 +907,7 @@ bool TWeaponProjectile::Init() // FUNCTION: SHH 0x104c4090
 
 
 
-
+// Does nothing.
 void TWeaponProjectile::InitImpact(const TEventParams_ProjImpact& params) // FUNCTION: SHH 0x104c40c0
 {
 
@@ -966,7 +966,7 @@ void TWeaponProjectile::InitImpact(const TEventParams_ProjImpact& params) // FUN
 
 }
 
-
+// Returns true if the projectile has no light, or no longer has one.
 bool TWeaponProjectile::IsLightOff() // FUNCTION: SHH 0x104c40d0
 {
 	if (!m_pLight)
@@ -975,7 +975,7 @@ bool TWeaponProjectile::IsLightOff() // FUNCTION: SHH 0x104c40d0
 
 
 }
-
+// Always returns false, because projectiles don't home in on targets.
 bool TWeaponProjectile::IsTargeting(IObject* pTarget) // FUNCTION: SHH 0x104c40f0
 {
 
@@ -983,13 +983,13 @@ bool TWeaponProjectile::IsTargeting(IObject* pTarget) // FUNCTION: SHH 0x104c40f
 
 	return false;
 }
-
+// Always returns false without testing anything.
 bool TWeaponProjectile::LineTrace(TCollision& output, const TVector& p1, const TVector& p2, float radius, unsigned int physicsClass, IObject** pHitObject, TSurfaceMini* pOutput, TArray<IObject *>* pdpIgnore) // FUNCTION: SHH 0x104c4100
 {
 
 	return false;
 }
-
+// Draws the tracer strip from v1 to v2. Only the first call for each shot has an effect.
 void TWeaponProjectile::UpdateTracerTrail(TVector& v1, TVector& v2) // FUNCTION: SHH 0x104c4110
 {
 	if (!m_trailDrawn)
@@ -1039,10 +1039,10 @@ void TWeaponProjectile::UpdateTracerTrail(TVector& v1, TVector& v2) // FUNCTION:
 
 
 
-
-
-
-
+// Applies a hit found by the line trace. Damage and push depend on the distance flown. A living character
+// reacts; another object takes damage and shows an impact effect, as scenery does; fixed scenery also gets a
+// decal. An armed explosive goes off. A shot that touches a character but misses its hit capsules only pushes
+// it.
 void TWeaponProjectile::OnHitSomething(TVector& v1, TVector& v2, physics::tests::TWorldTraceOutput& coll, IObject* pObject, TArray<IObject*>& dpIgnore, float rElapsed) // FUNCTION: SHH 0x104c4350
 {	TTimerManager::PushTimer(__FILE__, __LINE__, "OnHitSomething");
 	ICharacter* pChar = 0;
@@ -1313,7 +1313,7 @@ void TWeaponProjectile::OnHitSomething(TVector& v1, TVector& v2, physics::tests:
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Adds the name of the projectile type to the names by which reactions recognize the attacker.
 bool TWeaponProjectile::QueryAttackerClassify(TArray<TString>& dList) const // FUNCTION: SHH 0x104c5710 // Awaiting byte comparison for the classifier's array insertion.
 {
 	dList.Add(m_templateData->m_strName);
@@ -1355,9 +1355,9 @@ void GetRBBounds(TArray<TMeshBoundInfo::TBound const *>& dBound, const TMeshBoun
 
 
 
-
-
-
+// Launches the projectile: sets its start and direction and creates the mesh, trail effect and light it needs.
+// A round with mass gets a rigid body that flies at muzzle velocity, shaped like the mesh or else a small
+// sphere. A round without mass is moved by line traces in Tick().
 void TWeaponProjectile::SetData(const TWeaponProjectileTemplate* data, IObject* pobjOrigin, const TProjectileInfo& origin, IObject* pobjTarget, const TProjectileInfo& target, int lFXType, IObject* pobjOwner) // FUNCTION: SHH 0x104c5940
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "ProjectileSetData");
@@ -1495,9 +1495,9 @@ void TWeaponProjectile::SetData(const TWeaponProjectileTemplate* data, IObject* 
 
 
 
-
-
-
+// Moves the projectile and applies what it hits. A round without mass or muzzle velocity covers its whole range
+// at once. The projectile is marked for deletion when its lifetime or range runs out or it has hit enough
+// objects. Of these, only the end of its lifetime sets off an explosive. Always returns true.
 bool TWeaponProjectile::Tick(float elapsed) // FUNCTION: SHH 0x104c6390
 {
 	if (m_pLight && !m_deleteLight)
@@ -1865,9 +1865,9 @@ bool TWeaponProjectile::Tick(float elapsed) // FUNCTION: SHH 0x104c6390
 
 
 
-
-
-
+// Starts as a plain round without mesh file or behaviors, that can hit one object and has no lifetime limit.
+// The tracer is off, but its width, lifetime and texture length have defaults. The m_Mesh pointer is not set
+// here, although the destructor deletes it.
 TRoundTemplate::TRoundTemplate() // FUNCTION: SHH 0x104c8030
 	: m_lifeTime(0.0f), m_maxNumCanHit(1), m_RoundDamageType(0), m_motionBehavior(0), m_bHasHoming(false), m_homingBehavior(0), m_bHasStick(false), m_stickBehavior(0), m_bHasExplosive(false), m_explosiveBehavior(0)
 	, m_bHasCollision(false), m_collisionBehavior(0), m_bHasGrow(false), m_growBehavior(0), m_bHasLight(false), m_lightBehavior(0), m_TracerRate(0.0f), m_tracerWidth(1.0f), m_tracerLifetime(0.4f), m_tracerTexLength(30.0f)
@@ -1900,7 +1900,7 @@ TRoundTemplate::~TRoundTemplate() // FUNCTION: SHH 0x104c8210
 	delete m_lightBehavior;
 	m_lightBehavior = 0;
 }
-
+// Loads the mesh and precaches the trail effect, the tracer texture and the explosion effects.
 bool TRoundTemplate::PreCache() // FUNCTION: SHH 0x104c8400
 {
 	if (m_MeshInfo.m_file.GetFileLen() > 0)
@@ -1922,7 +1922,7 @@ bool TRoundTemplate::PreCache() // FUNCTION: SHH 0x104c8400
 		m_explosiveBehavior->PreCache();
 	return true;
 }
-
+// Lets every behavior of the round update the projectile. Only the explosive and the light do anything.
 void TRoundTemplate::UpdateProjectile(TWeaponProjectile* proj, float elapsed) const // FUNCTION: SHH 0x104c8620
 {
 
@@ -1967,9 +1967,9 @@ void TRoundTemplate::UpdateProjectile(TWeaponProjectile* proj, float elapsed) co
 
 
 
-
-
-
+// Reads or writes the round's mesh, lifetime, damage type, tracer, ranges and trail effect. The motion, homing,
+// explosive, collision, grow and light behaviors are created only if the file has them. The stick behavior is
+// never read.
 void TRoundTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104c8720
 {
 	f.XML_Attr("Mesh", meshFile);
@@ -2216,7 +2216,7 @@ void TRoundTemplate::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x
 
 
 
-
+// Reads or writes one range step: the distance it reaches and the damage and push within it.
 void TRoundRangeInformation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104c96e0 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("RangeLimit", m_RangeLimit);
@@ -2229,7 +2229,7 @@ void TRoundRangeInformation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 
 
 
-
+// Reads or writes the damage, radius, falloff, duration, effect, sound, force and screen shake of a blast.
 void TAreaInformation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104c9730 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("Damage", m_Damage);
@@ -2244,7 +2244,7 @@ void TAreaInformation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 
 	f.XML_Attr("Force", m_Force);
 	f.XML_Attr("Opacity", m_Opacity);
 }
-
+// Gives the projectile a light, which starts out dark if there is a fade-in time.
 void TRoundBehaviorLight::BeginUpdate(TWeaponProjectile* proj) // FUNCTION: SHH 0x104c9820
 {
 	if (!proj->GetLight())
@@ -2266,8 +2266,8 @@ void TRoundBehaviorLight::BeginUpdate(TWeaponProjectile* proj) // FUNCTION: SHH 
 
 
 
-
-
+// Fades the projectile's light in, keeps it on for its lifetime and fades it out. With a lifetime of 0 it stays
+// on until the projectile is finished. Once dark, the light is deleted.
 void TRoundBehaviorLight::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // FUNCTION: SHH 0x104c9aa0
 {
 	if (proj->GetLightFadeUp())
@@ -2326,7 +2326,7 @@ void TRoundBehaviorLight::UpdateProjectile(TWeaponProjectile* proj, float elapse
 
 
 
-
+// Reads or writes the light's lifetime, range, intensity, fade times and color.
 void TRoundBehaviorLight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104c9f80 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("Lifetime", m_lightLifetime);
@@ -2345,7 +2345,7 @@ void TRoundBehaviorLight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-
+// Starts with the contact trigger. The other values are not set until the settings are read.
 TRoundBehaviorExplosive::TRoundBehaviorExplosive() // FUNCTION: SHH 0x104ca030
 	: triggertype(0)
 {
@@ -2360,9 +2360,9 @@ TRoundBehaviorExplosive::TRoundBehaviorExplosive() // FUNCTION: SHH 0x104ca030
 
 
 
-
-
-
+// Sets off the primary blast where the projectile is, with its damage, force, effect and sound, and a screen
+// shake if wanted. The projectile is then disarmed and deleted on the next tick. The secondary blast is never
+// used. Does nothing if the projectile is already finished.
 void TRoundBehaviorExplosive::BeginUpdate(TWeaponProjectile* proj) // FUNCTION: SHH 0x104ca090
 {
 	if (proj->m_bDeleteMe)
@@ -2430,7 +2430,7 @@ void TRoundBehaviorExplosive::BeginUpdate(TWeaponProjectile* proj) // FUNCTION: 
 
 
 
-
+// Precaches the effects of both blasts, but not their sounds. Always returns true.
 bool TRoundBehaviorExplosive::PreCache() // FUNCTION: SHH 0x104ca580
 {
 	if (!m_PrimaryBlast.m_Explosion.IsEmpty())
@@ -2444,7 +2444,7 @@ bool TRoundBehaviorExplosive::PreCache() // FUNCTION: SHH 0x104ca580
 
 	return true;
 }
-
+// Arms the explosive or sets it off. Distances are measured from the world origin, not the projectile.
 void TRoundBehaviorExplosive::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // FUNCTION: SHH 0x104ca620
 {
 	TMatrix4 world(true);
@@ -2507,8 +2507,8 @@ void TRoundBehaviorExplosive::UpdateProjectile(TWeaponProjectile* proj, float el
 
 
 
-
-
+// Reads or writes the trigger type, the arming delay, both blasts and an optional light. The fuse time, arming
+// distance and sensor distance share one field, so a file should only give the one for its trigger type.
 void TRoundBehaviorExplosive::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104ca8d0
 {
 
@@ -2546,12 +2546,12 @@ void TRoundBehaviorExplosive::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 
 
 
-
+// Does nothing; physics moves the rounds with mass and TWeaponProjectile::Tick() the others.
 void TRoundBehaviorMotion::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // FUNCTION: SHH 0x104caaa0
 {
 
 }
-
+// Reads or writes gravity, mass, steering and speeds. Only the mass is used.
 void TRoundBehaviorMotion::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104caab0 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("GravityScale", m_GravityScale);
@@ -2570,12 +2570,12 @@ void TRoundBehaviorMotion::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-
+// Does nothing; projectiles don't stick to what they hit.
 void TRoundBehaviorStick::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // FUNCTION: SHH 0x104cab70
 {
 
 }
-
+// Reads and writes nothing, as there are no settings.
 void TRoundBehaviorStick::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104cab80
 {
 }
@@ -2585,7 +2585,7 @@ void TRoundBehaviorStick::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-
+// Does nothing; projectiles don't follow a target.
 void TRoundBehaviorHoming::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // FUNCTION: SHH 0x104cab90
 {
 
@@ -2594,7 +2594,7 @@ void TRoundBehaviorHoming::UpdateProjectile(TWeaponProjectile* proj, float elaps
 
 
 }
-
+// Reads or writes the homing angle, turning speed and distance. None of them is used.
 void TRoundBehaviorHoming::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104caba0 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("MaxHomingAngle", m_MaxHomingAngle);
@@ -2607,14 +2607,14 @@ void TRoundBehaviorHoming::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 
 
 
-
+// Does nothing; projectiles keep their size.
 void TRoundBehaviorGrow::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // FUNCTION: SHH 0x104cabf0
 {
 
 
 
 }
-
+// Reads or writes the growth time and the start and final scale. None of them is used.
 void TRoundBehaviorGrow::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104cac00 // The XML attribute helpers reserve less stack space than retail.
 {
 	f.XML_Attr("GrowTime", m_growTime);
@@ -2631,7 +2631,7 @@ void TRoundBehaviorGrow::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 
 
 
-
+// Starts with nothing to hit but projectile blockers and a radius of 0.
 TRoundBehaviorCollision::TRoundBehaviorCollision() // FUNCTION: SHH 0x104cac50
 	: hitObjects(false), hitScene(false), hitPickups(false)
 	, hitProjectiles(false), hitCharacters(false), hitGenericBounds(false)
@@ -2639,12 +2639,12 @@ TRoundBehaviorCollision::TRoundBehaviorCollision() // FUNCTION: SHH 0x104cac50
 {
 }
 
-
+// Does nothing; Tick() and the physics engine test for collisions.
 void TRoundBehaviorCollision::UpdateProjectile(TWeaponProjectile* proj, float elapsed) // FUNCTION: SHH 0x104cacb0
 {
 
 }
-
+// Reads or writes what the round can hit and its radius. The pickup, player-only and reaction flags are unused.
 void TRoundBehaviorCollision::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104cacc0
 {
 

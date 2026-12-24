@@ -34,19 +34,19 @@ const char* pickupActions[] =
 
 
 
-
+// Starts as a weapon that is equipped when it is picked up, with a pickup power of 0.
 TWeaponComponentPickup::TWeaponComponentPickup() : m_WeaponPickupPowerLevel(0), m_ePickupAction(PICKUP_ACTION_EQUIP), pickupAction(0) // FUNCTION: SHH 0x10466df0
 {
 	SetType(WEAPON_COMPONENT_PICKUP);
 }
-
+// Nothing to release beyond the members.
 TWeaponComponentPickup::~TWeaponComponentPickup() // FUNCTION: SHH 0x10466e40
 {
 }
 
 
-
-
+// Picks the weapon up: a weapon lying in the world becomes ready. Returns false if it is in any other state.
+// Accepts other actions without doing anything.
 bool TWeaponComponentPickup::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10466e60
 {
 	if (actionToFulfill == WEAPON_ACTION_PICKUP)
@@ -89,7 +89,7 @@ bool TWeaponComponentPickup::BeginAction(const int actionToFulfill, void* action
 
 }
 
-
+// Puts a picked up weapon back into the world state, whichever action has ended. Always returns true.
 bool TWeaponComponentPickup::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10466ec0
 {
 	if (GetInUse())
@@ -100,7 +100,7 @@ bool TWeaponComponentPickup::EndAction(const int actionToFinish) // FUNCTION: SH
 	return true;
 }
 
-
+// Has no effect: only looks up the weapon while the component is not in use.
 void TWeaponComponentPickup::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10466f10
 {
 	bool inUse = GetInUse();
@@ -109,7 +109,7 @@ void TWeaponComponentPickup::Event_Bump(const TEventParams_Bump& params, TEventO
 
 }
 
-
+// Returns true for the pickup action only.
 bool TWeaponComponentPickup::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10466f40
 {
 	if (actionToFulfill == WEAPON_ACTION_PICKUP)
@@ -118,7 +118,7 @@ bool TWeaponComponentPickup::HasActionAvailable(const int actionToFulfill, void*
 
 }
 
-
+// Remembers the weapon that the component belongs to. Always returns true.
 bool TWeaponComponentPickup::Init(IWeapon* owner) // FUNCTION: SHH 0x10466f60
 {
 	TWeaponComponentBase::Init(owner);
@@ -128,12 +128,12 @@ bool TWeaponComponentPickup::Init(IWeapon* owner) // FUNCTION: SHH 0x10466f60
 
 
 }
-
+// Does nothing; picking up needs no setup in the level.
 void TWeaponComponentPickup::InitInLevel() // FUNCTION: SHH 0x10466f80
 {
 }
 
-
+// Answers no questions; always returns false.
 bool TWeaponComponentPickup::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x10466f90
 {
 	return false;
@@ -141,12 +141,12 @@ bool TWeaponComponentPickup::Question(eWeaponQuestions questionAsked, void* ques
 
 }
 
-
+// Has nothing to reset, and returns true.
 bool TWeaponComponentPickup::ReInitialize() // FUNCTION: SHH 0x10466fa0
 {
 	return true;
 }
-
+// Has nothing to save or load, and returns true.
 bool TWeaponComponentPickup::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x10466fb0
 {
 	return true;
@@ -163,12 +163,12 @@ bool TWeaponComponentPickup::SerializeSaveGame(TArchive& archive) // FUNCTION: S
 
 
 
-
+// Ignores the state that the weapon enters.
 void TWeaponComponentPickup::WeaponStateEntering(const eWeaponStates) // FUNCTION: SHH 0x10466fc0
 {
 }
 
-
+// Has no effect: only looks up the weapon while the component is in use.
 void TWeaponComponentPickup::WeaponStateExiting() // FUNCTION: SHH 0x10466fd0
 {
 	bool inUse = GetInUse();
@@ -178,7 +178,7 @@ void TWeaponComponentPickup::WeaponStateExiting() // FUNCTION: SHH 0x10466fd0
 
 }
 
-
+// Transfers the pickup power and the action on pickup (equip, pack or both) to or from XML.
 void TWeaponComponentPickup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10467000
 {
 	f.XML_Attr("PickupPower", m_WeaponPickupPowerLevel);

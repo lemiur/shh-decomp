@@ -195,10 +195,10 @@ void char_script_Needler::StartFX() // FUNCTION: SHH 0x109f57d0
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
 void char_script_Needler::StopFX() // FUNCTION: SHH 0x109f57f0
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Needler); }
-
+// Only runs the parent's tick.
 void char_script_Needler::TickScript(float elapsed) // FUNCTION: SHH 0x109f5810
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Needler); }
-
+// Adds three tests: health at half or less, Alex in front of the Needler, and a recent shotgun hit.
 bool char_script_Needler::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109f5840
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler); bool pass = true;

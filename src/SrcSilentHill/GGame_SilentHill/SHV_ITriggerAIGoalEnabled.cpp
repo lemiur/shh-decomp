@@ -20,17 +20,17 @@ struct TRTTI;
 INSTANCE_IMPLEMENT(ITriggerAIGoalEnabled, IEntity) // FUNCTION: SHH 0x10e355e0 // FUNCTION: SHH 0x10e355f0 // FUNCTION: SHH 0x10e35600 // FUNCTION: SHH 0x10e35610 // FUNCTION: SHH 0x10e35620
 TArray<const char*> ITriggerAIGoalEnabled::TGoalSwitch::s_dGoalNames; // GLOBAL: SHH 0x11dedb60
 
-
+// Starts with no characters and no goal changes.
 ITriggerAIGoalEnabled::ITriggerAIGoalEnabled() // FUNCTION: SHH 0x10e35660
 {
 
 }
-
+// Nothing to release beyond the members.
 ITriggerAIGoalEnabled::~ITriggerAIGoalEnabled() // FUNCTION: SHH 0x10e356d0
 {
 
 }
-
+// Exposes the characters and the list of goals to switch on or off for them.
 void ITriggerAIGoalEnabled::Prop_Serialize() // FUNCTION: SHH 0x10e35740
 {
 	IObject::Prop_Serialize();
@@ -47,7 +47,7 @@ void ITriggerAIGoalEnabled::Prop_Serialize() // FUNCTION: SHH 0x10e35740
 
 
 }
-
+// Gives the listed AI goals to the listed characters or takes them away. Each AI then chooses a new action.
 void ITriggerAIGoalEnabled::Trigger() // FUNCTION: SHH 0x10e357f0
 {
 	Parent::Trigger();
@@ -71,14 +71,14 @@ void ITriggerAIGoalEnabled::Trigger() // FUNCTION: SHH 0x10e357f0
 		}
 	}
 }
-
+// Makes sure that the editor has the goal names for its drop-down list.
 void ITriggerAIGoalEnabled::SlayEd_Init() // FUNCTION: SHH 0x10e35930
 {
 	CheckGoalNamesLoaded();
 
 }
 
-
+// Draws blue editor links to the affected characters.
 void ITriggerAIGoalEnabled::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e35950
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -94,7 +94,7 @@ void ITriggerAIGoalEnabled::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dLis
 
 
 }
-
+// Exposes one goal and whether the trigger enables or disables it.
 void ITriggerAIGoalEnabled::TGoalSwitch::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e35b30
 {
 
@@ -102,7 +102,7 @@ void ITriggerAIGoalEnabled::TGoalSwitch::Prop_Serialize(TScriptDef* pScriptDef) 
 
 	pScriptDef->Prop_AddBool("Enabled?", m_bEnable, 0)->SetHelpText("Whether the goal should be enabled or disabled on trigger.");
 }
-
+// Fills the shared list of goal names the first time it is needed.
 void ITriggerAIGoalEnabled::CheckGoalNamesLoaded() // FUNCTION: SHH 0x10e35b90
 {
 	if (TGoalSwitch::s_dGoalNames.Length() == 0)

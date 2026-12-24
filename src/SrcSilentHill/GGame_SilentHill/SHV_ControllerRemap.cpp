@@ -166,7 +166,7 @@ unsigned char ISilentHillControllerRemapManager::GetInputStreamID() const // FUN
 
 
 
-
+// Returns the input stream that the player is using now: keyboard and mouse (0) or controller.
 TInputStream* ISilentHillControllerRemapManager::GetInputStream() const // FUNCTION: SHH 0x10e1ff90
 {
 	return static_cast<TCommandManager*>(TCommandManager::GetSingleton())->GetInputStream(GetInputStreamID());
@@ -242,9 +242,9 @@ void ISilentHillControllerRemapManager::CreateBindingByCommand(unsigned char com
 
 
 
-
-
-
+// Gives every binding of the list to the command manager, so that remapped controls take effect. Also notes for
+// each camera axis whether buttons of the controller turn it instead of a stick; the last entry in the list
+// decides, even if it is unbound.
 void ISilentHillControllerRemapManager::UpdateManager() // FUNCTION: SHH 0x10e20380
 {
 	for (int i = 0, numBindings = m_dBindingList.Length(); i < numBindings; ++i)
@@ -298,7 +298,7 @@ void ISilentHillControllerRemapManager::RemapCommand(unsigned char stream, unsig
 
 	ASSERT(FALSE);
 }
-
+// Despite its name, returns true if a gameplay command has no entry. Entries without a key count as mapped.
 bool ISilentHillControllerRemapManager::AreAllCommandsMapped() const // FUNCTION: SHH 0x10e20790
 {
 	static unsigned char commands[] =
@@ -322,7 +322,7 @@ bool ISilentHillControllerRemapManager::AreAllCommandsMapped() const // FUNCTION
 	}
 	return false;
 }
-
+// Returns true for the commands that a stick steers: moving in the four directions and turning the camera.
 bool ISilentHillControllerRemapManager::IsStickCommand(unsigned char command) const // FUNCTION: SHH 0x10e20810
 {
 	if (command == COMMAND_FORWARD || command == COMMAND_BACKWARD || command == COMMAND_LEFT ||
@@ -330,7 +330,7 @@ bool ISilentHillControllerRemapManager::IsStickCommand(unsigned char command) co
 		return true;
 	return false;
 }
-
+// Picks the button icon for a command on the current input device. Null, with a warning, if there is none.
 const char* ISilentHillControllerRemapManager::GetIconFileNameFromCommand(unsigned char command, bool bStruggleIcon) const // FUNCTION: SHH 0x10e20860
 {
 	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
@@ -416,13 +416,13 @@ const char* ISilentHillControllerRemapManager::GetIconFileNameFromCommand(unsign
 	Warning(WARNING_Programming, TString("Command #%d not associated with button icon", command));
 	return 0;
 }
-
+// Puts the controls of the current input device back to their defaults, one binding per command.
 void ISilentHillControllerRemapManager::ResetAllCommandsToDefault() // FUNCTION: SHH 0x10e20c20
 {
 	for (int i = 0; i < m_dBindingList.Length(); ++i)
 		ResetCommandToDefault(m_dBindingList.At(i).GetCommand());
 }
-
+// Puts the first binding of a command on the current input device back to its default.
 void ISilentHillControllerRemapManager::ResetCommandToDefault(unsigned char command) // FUNCTION: SHH 0x10e20c80
 {
 	for (int i = 0, numBindings = m_dBindingList.Length(); i < numBindings; ++i)
@@ -486,7 +486,7 @@ unsigned char ISilentHillControllerRemapManager::FindCommandWithBinding(unsigned
 	}
 	return COMMAND_INVALID;
 }
-
+// Turns a command name, as written in the tip texts, into its number. Unknown names give COMMAND_INVALID.
 unsigned char ISilentHillControllerRemapManager::GetCommandFromString(const TString& commandString) const // FUNCTION: SHH 0x10e20ff0
 {
 	if (commandString == "COMMAND_KICK")

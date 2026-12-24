@@ -26,7 +26,7 @@ struct IPointSpawnPlayer;
 
 
 
-
+// Does nothing: the constructor has already set the defaults.
 inline void IAlex::XML_ConstructDefaults() // FUNCTION: SHH 0x10cd18b0
 {
 }
@@ -112,8 +112,8 @@ int IAlex::m_sCostumeIndex = 0; // GLOBAL: SHH 0x11de6480
 
 
 
-
-
+// Starts with Alex's character data, high-resolution shadows and a manager for the points where swarm creatures
+// can attach to him. No extra model is loaded, and no extra head turn is active.
 IAlex::IAlex() // FUNCTION: SHH 0x10cc90d0
 	: m_bSecondaryModelSet(false), m_bTertiaryModelSet(false), m_pInvestigationBound(0), m_pModelMemoryPool(0), m_bArtistFlashlightMode(false),
 	  m_additionalHeadPitchDeg(0.0f), m_additionalHeadPitchDegOrig(0.0f), m_additionalHeadYawDeg(0.0f), m_additionalHeadYawDegOrig(0.0f),
@@ -123,7 +123,7 @@ IAlex::IAlex() // FUNCTION: SHH 0x10cc90d0
 	m_UseHiResShadows = true;
 	m_pSwarmAttachmentManager = new TSwarmAttachmentManager(GetID());
 }
-
+// Releases the pool of model memory, and the secondary and tertiary models that were created for him.
 IAlex::~IAlex() // FUNCTION: SHH 0x10cc9310
 {
 	delete m_pModelMemoryPool;
@@ -153,8 +153,8 @@ IAlex::~IAlex() // FUNCTION: SHH 0x10cc9310
 
 
 
-
-
+// Loads ahead of time the pickups of a saved game and Alex's fixed list of weapons and story items. In the
+// editor, it also loads the pickups of the level, each group in its own part of the streaming cache.
 void IAlex::PreCache() // FUNCTION: SHH 0x10cc94d0
 {
 	ICharacter::PreCache();
@@ -199,7 +199,7 @@ void IAlex::PreCache() // FUNCTION: SHH 0x10cc94d0
 			pLevelCacheManager->PopArtificialGroup();
 	}
 }
-
+// Sets up the flashlight settings and the IK for feet and held items, unless the level heap is in use.
 bool IAlex::Init() // FUNCTION: SHH 0x10cc96d0
 {
 	if (!ICharacterSilentHill::Init())
@@ -237,7 +237,7 @@ bool IAlex::Init() // FUNCTION: SHH 0x10cc96d0
 
 	return true;
 }
-
+// Shorthand for the engine interface.
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
@@ -334,17 +334,17 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-
+// Loads Alex's mesh, just as the base class does.
 bool IAlex::Load_Mesh() // FUNCTION: SHH 0x10cc9920
 {
 	bool unk1 = ICharacter::Load_Mesh();
 	return unk1;
 }
-
+// Does nothing: the mesh is never replaced this way.
 void IAlex::Replace_Mesh(int meshIndex) // FUNCTION: SHH 0x10cc9940
 {
 }
-
+// Loads the model of the chosen costume. Does nothing for costume 0, the normal clothes.
 void IAlex::LoadCostume() // FUNCTION: SHH 0x10cc9950
 {
 	if (m_sCostumeIndex == 0)
@@ -364,7 +364,7 @@ void IAlex::LoadCostume() // FUNCTION: SHH 0x10cc9950
 	m_pCostumeModel.Allocate(RESOURCETYPE_MODEL);
 	m_pCostumeModel->CreateFromTemplate(pTemplate, 0);
 }
-
+// Puts the costume on Alex and sets up its variation and wounds. Does nothing for costume 0.
 void IAlex::ReplaceModelWithCostume() // FUNCTION: SHH 0x10cc9b00
 {
 	if (m_sCostumeIndex == 0)
@@ -398,7 +398,7 @@ void IAlex::ReplaceModelWithCostume() // FUNCTION: SHH 0x10cc9b00
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "../../SrcCore/GCore/VariableDefinition.h"
 #include "../GScript_SilentHill/SHV_ScriptMessage.h"
-
+// Prepares Alex for a level: costume, saved pickups, the weapons due by this map, flashlight and health.
 void IAlex::InitInLevel() // FUNCTION: SHH 0x10cc9da0
 {
 	if (m_dLightEffects.IsEmpty())
@@ -776,9 +776,9 @@ void IAlex::InitInLevel() // FUNCTION: SHH 0x10cc9da0
 
 
 
-
-
-
+// When a map is unloaded, separates Alex from everything that goes away with it: lights, targets, grapples, his
+// physics controller and items that only exist in the level. The costume and the other extra models are
+// released, and his original model comes back.
 void IAlex::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10ccb830
 {
 	if (eEvent == MAPEVENT_Unload)
@@ -916,13 +916,13 @@ void IAlex::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEven
 #include "../../SrcCore/GCore/GameExec.h"
 
 
-
+// Creates the flashlight's lights. Always returns true.
 bool IAlex::InitFlashlight() // FUNCTION: SHH 0x10ccc700
 {
 	m_LightFlashlight.Init();
 	return true;
 }
-
+// Gives the flashlight the light effects set for Alex, but no more than three.
 void IAlex::AddLightEffectToFlashlight() // FUNCTION: SHH 0x10ccc720
 {
 	m_LightFlashlight.ClearSourceLightEffect();
@@ -930,13 +930,13 @@ void IAlex::AddLightEffectToFlashlight() // FUNCTION: SHH 0x10ccc720
 	for (int i = 0; i < m_dLightEffects.Length() && i < 3; i++)
 		m_LightFlashlight.AddSourceLightEffect(&m_dLightEffects.At(i));
 }
-
+// Does the base class's render setup. The reticle call after it draws nothing.
 void IAlex::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10ccc790
 {
 	ICharacter::RenderSetup(params);
 	RenderReticle();
 }
-
+// Lets an extra head turn from a script fade out. Ctrl+Shift+Alt+/ ties the flashlight to the camera and back.
 void IAlex::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ccc7c0
 {
 
@@ -1035,11 +1035,11 @@ static IStreamedCinematicManager* s_pCinematic = 0;
 
 
 
-
+// Draws nothing: Alex has no reticle of his own here.
 void IAlex::RenderReticle() // FUNCTION: SHH 0x10ccca90
 {
 }
-
+// Puts the pickups of a saved game back into the inventory, with loaded and spare ammunition for guns.
 void IAlex::LoadPickupsFromRelaunch() // FUNCTION: SHH 0x10cccaa0
 {
 	TString& savedPickups = IEngine()->pStaticParams->savedPickups;
@@ -1082,7 +1082,7 @@ void IAlex::LoadPickupsFromRelaunch() // FUNCTION: SHH 0x10cccaa0
 
 	Inventory()->IsLoading(false);
 }
-
+// Marks each weapon as upgraded if the inventory holds its upgrade, such as the crowbar for the pipe.
 void IAlex::UpgradePickupsFromRelaunch() // FUNCTION: SHH 0x10ccce70
 {
 	if (Inventory()->FindByName("ceremonialdagger"))
@@ -1098,7 +1098,7 @@ void IAlex::UpgradePickupsFromRelaunch() // FUNCTION: SHH 0x10ccce70
 	if (Inventory()->FindByName("upgrade_rifle"))
 		m_script->Weapon_Upgrade("rifle", "upgrade_rifle");
 }
-
+// Loads the pickups of a saved game ahead of time. Returns false if there are none.
 bool IAlex::PrecachePickupsFromRelaunch() // FUNCTION: SHH 0x10ccd0e0
 {
 	if (!IEngine()->pStaticParams)
@@ -1119,7 +1119,7 @@ bool IAlex::PrecachePickupsFromRelaunch() // FUNCTION: SHH 0x10ccd0e0
 	}
 	return true;
 }
-
+// Draws the flashlight at the end of the frame when the message asks for it. Ignores all other messages.
 void IAlex::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10ccd270
 {
 	static TIDString tidRenderFlashlight = TIDStringLiteral("RENDER_FLASHLIGHT");
@@ -1129,20 +1129,20 @@ void IAlex::ReceiveMessage(TTriggerMessage* pMessage) // FUNCTION: SHH 0x10ccd27
 	}
 
 }
-
+// Reads or writes Alex's flashlight settings, after the properties that every object has.
 void IAlex::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x10ccd380
 {
 	IObject::XML_Serialize(t);
 	t.GetFormattter().XML_Element("Flashlight", m_LightFlashlight, 0, "id");
 }
-
+// Switches Alex's IK off for the length of a cinematic and remembers which one it is.
 void IAlex::Event_CineStart(IStreamedCinematicManager* pCine) // FUNCTION: SHH 0x10ccd3d0
 {
 	ICharacterSilentHill::Event_CineStart(pCine);
 	m_pMesh->m_updateIK = false;
 	s_pCinematic = pCine;
 }
-
+// Switches the IK back on. After the cinematic "m14_030_010", Alex also goes back to idle.
 void IAlex::Event_CineEnd() // FUNCTION: SHH 0x10ccd410
 {
 	ICharacterSilentHill::Event_CineEnd();
@@ -1151,7 +1151,7 @@ void IAlex::Event_CineEnd() // FUNCTION: SHH 0x10ccd410
 		ExecuteScript(TIDStringLiteral("SwitchToIdle"), 0.0f, 0);
 	s_pCinematic = 0;
 }
-
+// Gives Alex the weapons he lacks at this point of the story, but only in M06_SGTown3 and M14_Lair.
 void IAlex::RestoreInventroy() // FUNCTION: SHH 0x10ccd4d0
 {
 	TString mapName;
@@ -1213,8 +1213,8 @@ void IAlex::RestoreInventroy() // FUNCTION: SHH 0x10ccd4d0
 
 
 
-
-
+// Gives Alex one of the story weapons if he doesn't have it. The large knife comes with the ceremonial dagger,
+// and the pipe and axe are linked to their upgrades. Any other name is ignored.
 void IAlex::RestoreInventoryItem(const TString& sWeaponName) // FUNCTION: SHH 0x10ccda30
 {
 	TCharacterInventory* pInventory = Inventory();
@@ -1269,7 +1269,7 @@ void IAlex::RestoreInventoryItem(const TString& sWeaponName) // FUNCTION: SHH 0x
 			LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("saw"), 0, false, true);
 	}
 }
-
+// Chooses the reaction to a hit, just as the base class does.
 bool IAlex::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) // FUNCTION: SHH 0x10cce780
 {
 	bool unk1 = ICharacterSilentHill::Reaction_Call(params, data, ppSequence);
@@ -1291,7 +1291,7 @@ bool IAlex::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& dat
 
 
 
-
+// Loads the model and skeleton for the secondary model ahead of time.
 void IAlex::PreCacheSecondaryModel(const char* modelName) // FUNCTION: SHH 0x10cce7b0
 {
 
@@ -1300,7 +1300,7 @@ void IAlex::PreCacheSecondaryModel(const char* modelName) // FUNCTION: SHH 0x10c
 	IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(modelName), RESOURCETYPE_MODEL, 0);
 	IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(modelName), RESOURCETYPE_SKELETON_MODEL, 0);
 }
-
+// Creates the secondary model from the named file. Alex must not have one yet.
 void IAlex::LoadSecondaryModel(const char* modelName) // FUNCTION: SHH 0x10cce960
 {
 
@@ -1320,7 +1320,7 @@ void IAlex::LoadSecondaryModel(const char* modelName) // FUNCTION: SHH 0x10cce96
 
 	ASSERTMSG(m_pSecondaryModel.IsPtrValid(), TErrorString("Invalid Resource when loading Tertiary model"));
 }
-
+// Meant to show Alex with the secondary model, but by mistake puts the tertiary model on him.
 void IAlex::SwapForSecondaryModel() // FUNCTION: SHH 0x10ccec60
 {
 
@@ -1356,7 +1356,7 @@ void IAlex::SwapForSecondaryModel() // FUNCTION: SHH 0x10ccec60
 
 
 
-
+// Loads the model and skeleton for the tertiary model ahead of time.
 void IAlex::PreCacheTertiaryModel(const char* modelName) // FUNCTION: SHH 0x10ccef30
 {
 
@@ -1365,7 +1365,7 @@ void IAlex::PreCacheTertiaryModel(const char* modelName) // FUNCTION: SHH 0x10cc
 	IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(modelName), RESOURCETYPE_MODEL, 0);
 	IStandard->base.pIF->pRes->PreCache(static_cast<const TFileName&>(modelName), RESOURCETYPE_SKELETON_MODEL, 0);
 }
-
+// Creates the tertiary model from the named file. Alex must not have one yet.
 void IAlex::LoadTertiaryModel(const char* modelName) // FUNCTION: SHH 0x10ccf0e0
 {
 
@@ -1384,7 +1384,7 @@ void IAlex::LoadTertiaryModel(const char* modelName) // FUNCTION: SHH 0x10ccf0e0
 
 	ASSERTMSG(m_pTertiaryModel.IsPtrValid(), TErrorString("Invalid Resource when loading Tertiary model"));
 }
-
+// Shows Alex with the tertiary model and sets up its variation and wounds. Keeps the original model.
 void IAlex::SwapForTertiaryModel() // FUNCTION: SHH 0x10ccf3e0
 {
 
@@ -1417,8 +1417,8 @@ void IAlex::SwapForTertiaryModel() // FUNCTION: SHH 0x10ccf3e0
 
 
 
-
-
+// Stops a light from shining on Alex, on the item he holds and on his secondary and tertiary models. Returns
+// false if the light was already excluded or he has no model.
 bool IAlex::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10ccf6b0
 {
 	if (!ICharacter::AddLightExclusion(pLight))
@@ -1444,7 +1444,7 @@ bool IAlex::AddLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10ccf6b0
 
 	return true;
 }
-
+// Lets an excluded light shine on Alex and his extra models again. Returns false if it was not excluded.
 bool IAlex::RemoveLightExclusion(TRndLight* pLight) // FUNCTION: SHH 0x10ccf7e0
 {
 	if (!ICharacter::RemoveLightExclusion(pLight))

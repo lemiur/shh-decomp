@@ -93,7 +93,7 @@ bool char_script_BaseCharacter::bUseStageTwoSepulCam = false;
 
 
 
-
+// Points the script at the class data that all plain base characters share.
 void char_script_BaseCharacter::SetupClassInfo() // FUNCTION: SHH 0x10abfcc0
 { static scripting::TScriptCharacterInfo classInfo; m_classInfo = &classInfo; }
 void char_script_BaseCharacter::InitClassInfo() // FUNCTION: SHH 0x10abfd40
@@ -101,9 +101,9 @@ void char_script_BaseCharacter::InitClassInfo() // FUNCTION: SHH 0x10abfd40
 
 
 
-
-
-
+// Gives the character its "interaction" state, which is active while it uses an object such as a ladder, a
+// lever or a door, and during a dialogue. Derived classes either call this and add their own states, or replace
+// the whole list.
 void char_script_BaseCharacter::AddStates() // FUNCTION: SHH 0x10abfdd0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -703,8 +703,8 @@ void char_script_BaseCharacter::InitScript() // FUNCTION: SHH 0x10ac07d0
 
 
 
-
-
+// Sets the names of the AI's own states for going somewhere, playing a sequence, stalking and using a hint, and
+// looks up the sounds of a dodge and of a weapon hit in water.
 void char_script_BaseCharacter::InitInLevel() // FUNCTION: SHH 0x10ac2700
 {
 	parent::InitInLevel();
@@ -716,7 +716,7 @@ void char_script_BaseCharacter::InitInLevel() // FUNCTION: SHH 0x10ac2700
 	c.sfxSplashDodge = c.SoundCache("Alex_Dodge_Water", -1);
 	c.sfxSplashWeapon = c.SoundCache("hit_weapon_splash", -1);
 }
-
+// Does nothing. The overrides in the derived classes only call this one, so no effect is started here.
 void char_script_BaseCharacter::StartFX() // FUNCTION: SHH 0x10ac28c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter); // NOTE: original declares c and never uses it
@@ -725,14 +725,14 @@ void char_script_BaseCharacter::StopFX() // FUNCTION: SHH 0x10ac28e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter); // NOTE: original declares c and never uses it
 }
-
+// Runs the state manager, which picks the character's state and its moves for this tick.
 void char_script_BaseCharacter::TickScript(float elapsed) // FUNCTION: SHH 0x10ac2900
 {
 	parent::TickScript(elapsed);
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	TickStateManager(elapsed);
 }
-
+// Adds the conditions "would kill" and "would stun", checked against the health and stun points that are left.
 bool char_script_BaseCharacter::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10ac2940
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -747,7 +747,7 @@ bool char_script_BaseCharacter::IsMoveConditionMet(unsigned int moveCondition, f
 void char_script_BaseCharacter::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10ac29e0
 { SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter); // NOTE: original declares c and never uses it
 }
-
+// Returns true for every action: at this level nothing keeps the AI from choosing one.
 bool char_script_BaseCharacter::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10ac2a00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1161,10 +1161,10 @@ bool char_script_BaseCharacter::Script_ExecuteScript(const TIDString& ScriptName
 }
 
 
-
-
-
-
+// Names the wound that a hit leaves in damageType. The weapon decides first (slash, bruise, chop, gunshot;
+// blade, pipe and axe wounds also depend on the side and weight of the swing), then the attacker's class. A hit
+// on a blocking character counts as a block. Setting bHandled means no wound: for a dodge, a blocked smog
+// breath, or a second shotgun pellet within 0.2 seconds.
 void char_script_BaseCharacter::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10ac5740
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1489,7 +1489,7 @@ void char_script_BaseCharacter::HandleWoundDamageType(bool& bHandled, EAICharCla
 
 
 
-
+// Returns true if the character's sequence in the slot has the category (_sqcat_...). Slot -1 checks all slots.
 bool char_script_BaseCharacter::IsSqCat(unsigned int category, int slot) // FUNCTION: SHH 0x10ac9700
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1498,8 +1498,8 @@ bool char_script_BaseCharacter::IsSqCat(unsigned int category, int slot) // FUNC
 
 
 
-
-
+// Returns true if the character's sequence in the slot has at least one of the categories. Slot -1 checks all
+// slots.
 bool char_script_BaseCharacter::IsSqCat(const TBitField<96>& categories, int slot) // FUNCTION: SHH 0x10ac9730
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1510,7 +1510,7 @@ bool char_script_BaseCharacter::IsSqCat(const TBitField<96>& categories, int slo
 
 
 
-
+// Returns true if the current target's sequence in the slot has the category. Slot -1 checks all slots.
 bool char_script_BaseCharacter::Target_IsSqCat(unsigned int category, int slot) // FUNCTION: SHH 0x10ac9760
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1519,8 +1519,8 @@ bool char_script_BaseCharacter::Target_IsSqCat(unsigned int category, int slot) 
 
 
 
-
-
+// Returns true if the current target's sequence in the slot has at least one of the categories. Slot -1 checks
+// all slots.
 bool char_script_BaseCharacter::Target_IsSqCat(const TBitField<96>& categories, int slot) // FUNCTION: SHH 0x10ac9790
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1531,7 +1531,7 @@ bool char_script_BaseCharacter::Target_IsSqCat(const TBitField<96>& categories, 
 
 
 
-
+// Adds a category to the sequence in the main slot, or takes it away.
 void char_script_BaseCharacter::SetSqCat(unsigned int category, bool bAdd) // FUNCTION: SHH 0x10ac97c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1541,7 +1541,7 @@ void char_script_BaseCharacter::SetSqCat(unsigned int category, bool bAdd) // FU
 
 
 
-
+// Adds several categories to the sequence in the main slot, or takes them away.
 void char_script_BaseCharacter::SetSqCat(const TBitField<96>& categories, bool bAdd) // FUNCTION: SHH 0x10ac97f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1552,7 +1552,7 @@ void char_script_BaseCharacter::SetSqCat(const TBitField<96>& categories, bool b
 
 
 
-
+// Adds a category to the target's sequence in the main slot, or takes it away. There must be a target.
 void char_script_BaseCharacter::Target_SetSqCat(unsigned int category, bool bAdd) // FUNCTION: SHH 0x10ac9820
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1561,8 +1561,8 @@ void char_script_BaseCharacter::Target_SetSqCat(unsigned int category, bool bAdd
 
 
 
-
-
+// Adds several categories to the target's sequence in the main slot, or takes them away. There must be a
+// target.
 void char_script_BaseCharacter::Target_SetSqCat(const TBitField<96>& categories, bool bAdd) // FUNCTION: SHH 0x10ac9850
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1572,8 +1572,8 @@ void char_script_BaseCharacter::Target_SetSqCat(const TBitField<96>& categories,
 
 
 
-
-
+// Returns the index of the sequence in the main slot. If that one stands in for another through
+// OverrideSequence(), returns the index of the sequence it replaces.
 short char_script_BaseCharacter::GetBaseSeqIndex() // FUNCTION: SHH 0x10ac9880 // local names invented: the X360 PDB records no locals
 {
 
@@ -1593,8 +1593,8 @@ short char_script_BaseCharacter::GetBaseSeqIndex() // FUNCTION: SHH 0x10ac9880 /
 
 
 
-
-
+// Returns the index of the sequence that this one replaces through OverrideSequence(), or its own index if it
+// replaces none.
 short char_script_BaseCharacter::GetBaseSeqIndex(scripting::TSequence* pSequence) // FUNCTION: SHH 0x10ac98d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1612,17 +1612,17 @@ short char_script_BaseCharacter::GetBaseSeqIndex(scripting::TSequence* pSequence
 
 
 
-
+// Returns the index of the sequence that is playing in the main slot, even if it stands in for another one.
 short char_script_BaseCharacter::CurSequence_GetIndex() // FUNCTION: SHH 0x10ac9920
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	return c.GetSeqIndex(c.CurSequence_Get(0));
 }
 
-
-
-
-
+// Offers an attack by name to the nearest squad member in a cone around the given direction (degrees from this
+// character's facing) and within the distance; 0 means the AI's outer waiting radius. The member that is found
+// is kept until this character leaves its sequence. Returns true if that member is free and can reach this
+// character's AI target with the attack.
 bool char_script_BaseCharacter::AI_ScriptBuddyTrans(float direction, float angle, const char* iSeqName, int iStartFrame, int iTransFrames, float bias, float distance, float rTweenAnimSpeed) // FUNCTION: SHH 0x10ac9950
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1634,7 +1634,7 @@ bool char_script_BaseCharacter::AI_ScriptBuddyTrans(float direction, float angle
 
 
 
-
+// Same as AI_BuddyBlend(), but the squad member's new animation stands still until the transition is over.
 bool char_script_BaseCharacter::AI_BuddyTween(float direction, float angle, const char* iSeqName, int iStartFrame, int iTweenFrames, float bias, float distance) // FUNCTION: SHH 0x10ac99a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1645,7 +1645,7 @@ bool char_script_BaseCharacter::AI_BuddyTween(float direction, float angle, cons
 
 
 
-
+// Offers an attack to a nearby squad member. Its new animation already runs during the transition.
 bool char_script_BaseCharacter::AI_BuddyBlend(float direction, float angle, const char* iSeqName, int iStartFrame, int iBlendFrames, float bias, float distance) // FUNCTION: SHH 0x10ac99f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1657,8 +1657,8 @@ bool char_script_BaseCharacter::AI_BuddyBlend(float direction, float angle, cons
 
 
 
-
-
+// Offers an attack sequence to the AI, which may or may not use it. For a player character nothing happens
+// unless bInputCondition is true. Returns true if a target is in reach or the attack needs none.
 bool char_script_BaseCharacter::AI_ScriptTrans(bool bInputCondition, short iSeqIndex, int iStartFrame, int iTransFrames, int iTarget, float rTweenAnimSpeed, bool bTestStraightPath) // FUNCTION: SHH 0x10ac9a40
 {
 
@@ -1670,8 +1670,8 @@ bool char_script_BaseCharacter::AI_ScriptTrans(bool bInputCondition, short iSeqI
 
 
 
-
-
+// Offers an attack to the AI, or requests it for the player if the input condition is true. The new animation
+// stands still on its start frame until the transition is over.
 bool char_script_BaseCharacter::AI_Tween(bool bInputCondition, short iSeqIndex, int iStartFrame, int iTweenFrames, bool bTestStraightPath, int iTarget) // FUNCTION: SHH 0x10ac9ae0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1680,8 +1680,8 @@ bool char_script_BaseCharacter::AI_Tween(bool bInputCondition, short iSeqIndex, 
 
 
 
-
-
+// Offers an attack to the AI, or requests it for the player if the input condition is true. The new animation
+// already runs during the transition.
 bool char_script_BaseCharacter::AI_Blend(bool bInputCondition, short iSeqIndex, int iStartFrame, int iBlendFrames, bool bTestStraightPath, int iTarget) // FUNCTION: SHH 0x10ac9b20
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1691,8 +1691,8 @@ bool char_script_BaseCharacter::AI_Blend(bool bInputCondition, short iSeqIndex, 
 
 
 
-
-
+// Changes to another sequence. The new animation stands still on its start frame until the transition is over.
+// bTransToSelf allows a restart of the sequence that is already playing.
 void char_script_BaseCharacter::Tween(short iSeqIndex, int iStartFrame, int iTweenFrames, bool bTransToSelf) // FUNCTION: SHH 0x10ac9b60
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1702,8 +1702,8 @@ void char_script_BaseCharacter::Tween(short iSeqIndex, int iStartFrame, int iTwe
 
 
 
-
-
+// Changes to another sequence whose animation already runs during the transition. Also restores the full
+// strength of the nudges that keep a reacting character off the walls.
 void char_script_BaseCharacter::Blend(short iSeqIndex, int iStartFrame, int iBlendFrames, bool bTransToSelf) // FUNCTION: SHH 0x10ac9ba0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1717,7 +1717,7 @@ void char_script_BaseCharacter::Blend(short iSeqIndex, int iStartFrame, int iBle
 
 
 
-
+// Starts a sequence on one bone group (slot) on top of the others. It stands still until it is tweened in.
 void char_script_BaseCharacter::TweenLayer(short iSeqIndex, int iSlot, int iStartFrame, int iTweenInFrames, int iTweenOutFrames, bool bTransToSelf) // FUNCTION: SHH 0x10ac9bf0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1728,7 +1728,7 @@ void char_script_BaseCharacter::TweenLayer(short iSeqIndex, int iSlot, int iStar
 
 
 
-
+// Starts a sequence on one bone group (slot) on top of the others. It already runs while it is blended in.
 void char_script_BaseCharacter::BlendLayer(short iSeqIndex, int iSlot, int iStartFrame, int iTweenInFrames, int iTweenOutFrames, bool bTransToSelf) // FUNCTION: SHH 0x10ac9c30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1738,9 +1738,9 @@ void char_script_BaseCharacter::BlendLayer(short iSeqIndex, int iSlot, int iStar
 
 
 
-
-
-
+// Makes another character play a sequence, found by name: the grapple partner or else the target, unless an ID
+// is given. rTweenAnimSpeed is how fast the new animation runs during the transition. Returns false if there is
+// no such character or it lacks the sequence.
 bool char_script_BaseCharacter::TransTarget(const char* sSequenceName, int iStartFrame, int iTweenFrames, float rTweenAnimSpeed, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // FUNCTION: SHH 0x10ac9c70
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1750,8 +1750,8 @@ bool char_script_BaseCharacter::TransTarget(const char* sSequenceName, int iStar
 }
 
 
-
-
+// Makes the grapple partner or target play a sequence, which stands still until the transition is over.
+// bTargetMustTargetUs refuses a character that is after somebody else.
 bool char_script_BaseCharacter::TweenTarget(const char* sSequenceName, int iStartFrame, int iTweenFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // FUNCTION: SHH 0x10ac9cb0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1761,8 +1761,8 @@ bool char_script_BaseCharacter::TweenTarget(const char* sSequenceName, int iStar
 }
 
 
-
-
+// Makes the grapple partner or target play a sequence, which already runs during the transition.
+// bTargetMustTargetUs refuses a character that is after somebody else.
 bool char_script_BaseCharacter::BlendTarget(const char* sSequenceName, int iStartFrame, int iBlendFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // FUNCTION: SHH 0x10ac9cf0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1773,8 +1773,8 @@ bool char_script_BaseCharacter::BlendTarget(const char* sSequenceName, int iStar
 
 
 
-
-
+// Makes the grapple partner or target play a sequence on one bone group. It stands still until the transition
+// is over.
 bool char_script_BaseCharacter::TweenTargetLayer(const char* sSequenceName, int iSlot, int iStartFrame, int iTweenFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // FUNCTION: SHH 0x10ac9d30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1785,7 +1785,7 @@ bool char_script_BaseCharacter::TweenTargetLayer(const char* sSequenceName, int 
 
 
 
-
+// Makes the grapple partner or target play a sequence on one bone group. It already runs during the transition.
 bool char_script_BaseCharacter::BlendTargetLayer(const char* sSequenceName, int iSlot, int iStartFrame, int iBlendFrames, int iOptionalTarget, bool bTargetMustTargetUs, bool bAllowTransToSelf) // FUNCTION: SHH 0x10ac9d70
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1796,8 +1796,8 @@ bool char_script_BaseCharacter::BlendTargetLayer(const char* sSequenceName, int 
 
 
 
-
-
+// Changes to the first state that wants control; the list is sorted with the highest score first. If that is
+// the current state, or if none wants control, the state only picks its animation again, and only with setAnim.
 void char_script_BaseCharacter::DetermineState(bool setAnim) // FUNCTION: SHH 0x10ac9db0
 {
 	scripting::TScriptState* best = 0;
@@ -1823,8 +1823,8 @@ void char_script_BaseCharacter::DetermineState(bool setAnim) // FUNCTION: SHH 0x
 
 
 
-
-
+// Changes to the state with this score (10 interaction, 13 death, ...). Does nothing if the character has no
+// such state.
 void char_script_BaseCharacter::SwitchState(int score, bool setAnim) // FUNCTION: SHH 0x10ac9ef0
 {
 	m_currentStateUnset = false;
@@ -1835,8 +1835,8 @@ void char_script_BaseCharacter::SwitchState(int score, bool setAnim) // FUNCTION
 
 
 
-
-
+// Leaves the current state and enters the next one; -1 means no state. With setAnim the new state first chooses
+// its animation. Remembers the scores of both states.
 void char_script_BaseCharacter::SetState(int nextState, bool setAnim) // FUNCTION: SHH 0x10ac9f30
 {
 	iNextStateScore = (nextState != -1) ? GetState(nextState)->GetScore() : 0;
@@ -1855,16 +1855,16 @@ void char_script_BaseCharacter::SetState(int nextState, bool setAnim) // FUNCTIO
 
 
 
-
-
+// Ends a committed sequence: picks the state anew and blends to its animation. -1 keeps the state's own frame
+// or blend time.
 void char_script_BaseCharacter::BlendFromCommittedState(int iPreferredStartFrame, int iPreferredTweenTicks) // FUNCTION: SHH 0x10aca080
 { ReturnFromCommittedState(iPreferredStartFrame, iPreferredTweenTicks, 1.0f);
 
 }
 
 
-
-
+// Ends a committed sequence: picks the state anew and changes to its animation with the given start frame,
+// blend time and animation speed during the blend, instead of the state's own values.
 void char_script_BaseCharacter::ReturnFromCommittedState(int iPreferredStartFrame, int iPreferredTweenTicks, float rPreferredBlendWeight) // FUNCTION: SHH 0x10aca0b0
 {
 	ForceTransParameters(iPreferredTweenTicks, iPreferredStartFrame, rPreferredBlendWeight);
@@ -1872,9 +1872,9 @@ void char_script_BaseCharacter::ReturnFromCommittedState(int iPreferredStartFram
 
 }
 
-
-
-
+// Returns true if the character may change state now. A fully committed sequence prevents it, unless a switch
+// is forced, and so does a cutscene, unless the character is on a scripted goto. The dead may change in both
+// cases, if their death state is allowed.
 bool char_script_BaseCharacter::AllowStateSwitch() // FUNCTION: SHH 0x10aca0e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -1914,8 +1914,8 @@ bool char_script_BaseCharacter::AllowStateSwitch() // FUNCTION: SHH 0x10aca0e0
 
 
 
-
-
+// Lets the current state move the character and choose its actions, after a check whether another state should
+// take over. During a committed sequence the state only gets its DuringCommitted() call.
 void char_script_BaseCharacter::TickStateManager(float elapsed) // FUNCTION: SHH 0x10aca190
 {
 	if (AllowStateSwitch())
@@ -1932,9 +1932,9 @@ void char_script_BaseCharacter::TickStateManager(float elapsed) // FUNCTION: SHH
 }
 
 
-
-
-
+// Refreshes what the script knows about the world this tick: input, positions, the ground, walls and ledges,
+// and shallow or deep water. Also counts down the short freeze after a hit and then restores the animation
+// speed.
 void char_script_BaseCharacter::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10aca2b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2052,7 +2052,7 @@ void char_script_BaseCharacter::UpdateVariables(float elapsed) // FUNCTION: SHH 
 
 
 
-
+// Notes that the first script tick has passed. Derived classes override it for work that must wait until then.
 void char_script_BaseCharacter::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10aca8e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2062,9 +2062,9 @@ void char_script_BaseCharacter::ExecuteFirstScriptTick(float elapsed) // FUNCTIO
 
 }
 
-
-
-
+// Per-tick work that does not depend on the state: footsteps, the stalk target and the collision bounds of a
+// living character, and the timers against repeated shotgun and smog hits. Plays the stun sequence once the
+// stun points drop below 1, unless the character is down or in a reaction.
 void char_script_BaseCharacter::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10aca900
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2127,7 +2127,7 @@ void char_script_BaseCharacter::ExecuteConditionalScripts(float elapsed) // FUNC
 
 
 
-
+// Returns true while the character is using an interactive mesh. Despite the name, it changes nothing.
 bool char_script_BaseCharacter::IMS_CheckDisengage() // FUNCTION: SHH 0x10acab90
 { if (IMS_IsUsingIMS(0))
 		return true;
@@ -2161,8 +2161,8 @@ bool char_script_BaseCharacter::IMS_CheckDisengage() // FUNCTION: SHH 0x10acab90
 }
 
 
-
-
+// Tells the interactive mesh in use that the character has changed to this sequence, so that it can follow.
+// Ignores a negative index.
 void char_script_BaseCharacter::IMS_NotifyTrans(short sIndex) // FUNCTION: SHH 0x10acabc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2177,7 +2177,7 @@ void char_script_BaseCharacter::IMS_NotifyTrans(short sIndex) // FUNCTION: SHH 0
 
 
 
-
+// Makes the player use an interactive mesh. Without an attachment name, Alex must be touching it.
 void char_script_BaseCharacter::IMS_PlayerUse(int idIMS, const char* sAttachment) // FUNCTION: SHH 0x10acac40
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2203,7 +2203,7 @@ void char_script_BaseCharacter::IMS_PlayerUse(int idIMS, const char* sAttachment
 
 
 
-
+// Sets how many degrees per second the character turns, and returns the same value. Must not be negative.
 float char_script_BaseCharacter::SetTurnSpeed(float rTurnSpeed) // FUNCTION: SHH 0x10acac90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2236,7 +2236,7 @@ float char_script_BaseCharacter::SetTurnSpeed(float rTurnSpeed) // FUNCTION: SHH
 
 
 
-
+// Returns how many degrees per second the character turns.
 float char_script_BaseCharacter::GetTurnSpeed() // FUNCTION: SHH 0x10acacf0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2245,7 +2245,7 @@ float char_script_BaseCharacter::GetTurnSpeed() // FUNCTION: SHH 0x10acacf0
 
 
 
-
+// Sets how hard the character turns, from 0 up; the turn speed is worked out from it. Negative values become 0.
 float char_script_BaseCharacter::SetTurnScale(float rTurnScale) // FUNCTION: SHH 0x10acad10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2259,7 +2259,7 @@ float char_script_BaseCharacter::SetTurnScale(float rTurnScale) // FUNCTION: SHH
 
 
 
-
+// Returns how hard the character turns; 0 means not at all.
 float char_script_BaseCharacter::GetTurnScale() // FUNCTION: SHH 0x10acad60
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2268,8 +2268,8 @@ float char_script_BaseCharacter::GetTurnScale() // FUNCTION: SHH 0x10acad60
 
 
 
-
-
+// Returns true if walls and ledges should stop this character: only for Alex, Elle and the sheriff, and not
+// while they examine something or use an object.
 bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // FUNCTION: SHH 0x10acad80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2307,9 +2307,9 @@ bool char_script_BaseCharacter::Nav_ObstructionDetectionAllowed() // FUNCTION: S
 
 
 
-
-
-
+// Checks for a wall or a ledge in the direction of movement (straight ahead for an attack) and stops the
+// character there. It counts as a wall if the way is blocked ahead and 25 degrees to both sides, unless the
+// obstacle slopes like stairs. At a ledge the animation can no longer move the character either.
 void char_script_BaseCharacter::Nav_DetectObstructions() // FUNCTION: SHH 0x10acaec0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2402,9 +2402,9 @@ void char_script_BaseCharacter::Nav_DetectObstructions() // FUNCTION: SHH 0x10ac
 
 
 
-
-
-
+// Keeps a dead or reacting character out of the walls: if one is too close on any side, it nudges the character
+// away and pushes the living characters nearby aside. Each check is made at another height. The nudge gets
+// weaker if it goes back and forth. Only for reactions above power level 1.
 void char_script_BaseCharacter::React_DetectObstructions() // FUNCTION: SHH 0x10acbc90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2557,8 +2557,8 @@ void char_script_BaseCharacter::React_DetectObstructions() // FUNCTION: SHH 0x10
 
 
 
-
-
+// Sets the wall distance and the only direction (0, 90, 180 or -90 degrees) that the wall check during a
+// reaction uses, instead of the defaults.
 void char_script_BaseCharacter::React_OverrideBumpParameters(float rWallDistOverride, float iDirectionOverride) // FUNCTION: SHH 0x10acc9e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2569,7 +2569,7 @@ void char_script_BaseCharacter::React_OverrideBumpParameters(float rWallDistOver
 
 
 
-
+// Puts the wall check for reactions back to its defaults: distance by power level, and all four directions.
 void char_script_BaseCharacter::React_ClearBumpParameters() // FUNCTION: SHH 0x10acca20
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2587,7 +2587,7 @@ void char_script_BaseCharacter::React_ClearBumpParameters() // FUNCTION: SHH 0x1
 
 
 
-
+// Turns the adjustment of the feet to the ground on or off.
 void char_script_BaseCharacter::FootLeveling_Enable(bool bEnable) // FUNCTION: SHH 0x10acca90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2597,8 +2597,8 @@ void char_script_BaseCharacter::FootLeveling_Enable(bool bEnable) // FUNCTION: S
 
 
 
-
-
+// Plays an animated camera on the path nearest to the present view. Only works if the player takes part: as
+// this character (bPlayerIsGA) or as Alex in the role of its stalk target. Returns -1 otherwise.
 int char_script_BaseCharacter::AnimCam_StandardPlay(int AnimCamID, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // FUNCTION: SHH 0x10accac0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2612,7 +2612,7 @@ int char_script_BaseCharacter::AnimCam_StandardPlay(int AnimCamID, float blendIn
 	return -1;
 }
 
-
+// Plays an animated camera with no preference among its five paths. -1 if the player does not take part.
 int char_script_BaseCharacter::AnimCam_RandomPlay(int AnimCamID, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // FUNCTION: SHH 0x10accc00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2629,7 +2629,7 @@ int char_script_BaseCharacter::AnimCam_RandomPlay(int AnimCamID, float blendIn, 
 	return -1;
 }
 
-
+// Plays an animated camera, preferably on the given path. Returns -1 if the player does not take part.
 int char_script_BaseCharacter::AnimCam_PreferLastPath(int AnimCamID, int nLastPath, float blendIn, float blendOut, bool bMoveWhileBlending, TINTERPTYPE interpType, bool bPlayerIsGA) // FUNCTION: SHH 0x10accdc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2648,8 +2648,8 @@ int char_script_BaseCharacter::AnimCam_PreferLastPath(int AnimCamID, int nLastPa
 
 
 
-
-
+// Picks the set of footstep sounds: a walk if the stick is pushed, or during a dodge or an interaction, and
+// "Idle" otherwise. Needlers always use their own set, and walking Order soldiers have one too.
 void char_script_BaseCharacter::Nav_UpdateFootsteps() // FUNCTION: SHH 0x10accf90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2674,9 +2674,9 @@ void char_script_BaseCharacter::Nav_UpdateFootsteps() // FUNCTION: SHH 0x10accf9
 
 
 
-
-
-
+// Fits the speed of the walk animation to how far the stick is pushed, within the limits of the present way of
+// moving. Then updates the rotation, the direction blend and, while the player aims, the character under the
+// crosshair.
 void char_script_BaseCharacter::Nav_UpdateStickControl() // FUNCTION: SHH 0x10acd0b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2795,7 +2795,7 @@ void char_script_BaseCharacter::Nav_UpdateStickControl() // FUNCTION: SHH 0x10ac
 
 
 
-
+// Stops the character's movement at once, without slowing down first.
 void char_script_BaseCharacter::Nav_ClearDecel() // FUNCTION: SHH 0x10acd880
 { SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
 	c.rLastNavZ = 0.0f; c.rLastNavX = 0.0f;
@@ -2804,8 +2804,8 @@ void char_script_BaseCharacter::Nav_ClearDecel() // FUNCTION: SHH 0x10acd880
 }
 
 
-
-
+// Stops the movement at once. During a committed sequence it also ends any pending turn and, except in a dodge,
+// puts the animation back to normal speed.
 void char_script_BaseCharacter::Nav_Reset() // FUNCTION: SHH 0x10acd8e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2823,8 +2823,8 @@ void char_script_BaseCharacter::Nav_Reset() // FUNCTION: SHH 0x10acd8e0
 
 
 
-
-
+// Slows one movement axis down towards 0, at the rate for the present way of moving. Changes rLastNav and also
+// returns it.
 float char_script_BaseCharacter::Nav_UpdateDecel(float& rLastNav) // FUNCTION: SHH 0x10acd940
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2852,8 +2852,8 @@ float char_script_BaseCharacter::Nav_UpdateDecel(float& rLastNav) // FUNCTION: S
 }
 
 
-
-
+// Returns the last movement value, moved one step towards the wanted one at the rate for the present way of
+// moving.
 float char_script_BaseCharacter::Nav_UpdateAccel(float rCurNav, float rLastNav) // FUNCTION: SHH 0x10acdab0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -2887,9 +2887,9 @@ float char_script_BaseCharacter::Nav_UpdateAccel(float rCurNav, float rLastNav) 
 
 
 
-
-
-
+// Turns the character for this tick. An aiming player follows the right stick or the mouse, and the stick is
+// slowed down while a target is under the crosshair. A stalking character turns to its target, faster the
+// further it is off. Otherwise it turns the way that the input points.
 void char_script_BaseCharacter::Nav_UpdateRotation() // FUNCTION: SHH 0x10acdc70
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3139,8 +3139,8 @@ void char_script_BaseCharacter::Nav_UpdateRotation() // FUNCTION: SHH 0x10acdc70
 
 
 
-
-
+// Turns the stick input into the direction blend of the walk animations, with acceleration and slowing down.
+// For human characters it also shifts the mix of walking and running gradually to the wanted one.
 void char_script_BaseCharacter::Nav_UpdateBlendRatio() // FUNCTION: SHH 0x10acf860
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3184,7 +3184,7 @@ void char_script_BaseCharacter::Nav_UpdateBlendRatio() // FUNCTION: SHH 0x10acf8
 
 
 
-
+// Passes the present movement direction and the walk and run mix on to the animation that is playing.
 void char_script_BaseCharacter::Nav_UpdateOmniBlend() // FUNCTION: SHH 0x10acfd60
 {
 
@@ -3197,8 +3197,8 @@ void char_script_BaseCharacter::Nav_UpdateOmniBlend() // FUNCTION: SHH 0x10acfd6
 
 
 
-
-
+// Pushes all living characters within the radius away from this one, horizontally, by the given distance.
+// Returns true if there was one; this character counts too while it is alive.
 bool char_script_BaseCharacter::Nav_PushCharacters(float rNudgeDist, float rRadius) // FUNCTION: SHH 0x10acfdf0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3239,9 +3239,9 @@ bool char_script_BaseCharacter::Nav_PushCharacters(float rNudgeDist, float rRadi
 }
 
 
-
-
-
+// Slows the swing down while the attack button is held between the start and end tick, so that a heavy attack
+// can be charged. After iChargedTick ticks it goes on at full speed and gets the label, which marks it as a
+// charged attack. The controller shakes meanwhile, harder once the attack is charged.
 void char_script_BaseCharacter::Melee_ChargeUpAttack(const char* sLabelName, int iStartTick, int iEndTick, int iChargedTick, float rMinAnimSpeed, float rMaxAnimSpeed, float rAnimAccel) // FUNCTION: SHH 0x10ad0010
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3309,8 +3309,8 @@ void char_script_BaseCharacter::Melee_ChargeUpAttack(const char* sLabelName, int
 }
 
 
-
-
+// Slows the block animation down while the player holds the dodge button, between the start and end tick. An AI
+// character holds it for 10 to 25 ticks at a time, again and again.
 void char_script_BaseCharacter::Melee_HoldBlockPose(int iStartTick, int iEndTick, float rMinAnimSpeed, float rMaxAnimSpeed, float rAnimAccel) // FUNCTION: SHH 0x10ad0460
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3365,9 +3365,9 @@ void char_script_BaseCharacter::Melee_HoldBlockPose(int iStartTick, int iEndTick
 }
 
 
-
-
-
+// Lets the target make a perfect dodge around the moment at which the attack hits: from
+// iBackFramesFromArmedFrame before it to 5 frames after it, or to the given end frame. Does nothing against
+// Alex while that is not unlocked for his weapon. During the tutorial it also shows the defense hint.
 void char_script_BaseCharacter::Melee_OfferPerfectDefense(const char* sDefenseTag, int iAttackArmedFrame, int iForceWindowEndFrame, int iBackFramesFromArmedFrame) // FUNCTION: SHH 0x10ad0840
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3431,7 +3431,7 @@ void char_script_BaseCharacter::Melee_OfferPerfectDefense(const char* sDefenseTa
 
 
 
-
+// Remembers a debug line for a melee hit on a wall. Only the last five are kept.
 void char_script_BaseCharacter::Melee_WallHitDebug_Set(const TVector& vFrom, const TVector& vTo) // FUNCTION: SHH 0x10ad0b40
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3475,8 +3475,8 @@ void char_script_BaseCharacter::Melee_WallHitDebug_Set(const TVector& vFrom, con
 
 
 
-
-
+// Draws the last five melee hits on walls as red lines, with a blue ball at the hit and a red one at the far
+// end.
 void char_script_BaseCharacter::Melee_WallHitDebug_Update() // FUNCTION: SHH 0x10ad0d60
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3493,9 +3493,9 @@ void char_script_BaseCharacter::Melee_WallHitDebug_Update() // FUNCTION: SHH 0x1
 		c.ScriptDebug_Barbell(c.vHitFrom_5, c.vHitTo_5, 0.5f, TRGB(0.0f, 0.0f, 1.0f), TRGB(1.0f, 0.0f, 0.0f), TRGB(1.0f, 0.0f, 0.0f));
 }
 
-
-
-
+// Chooses the animation for turning on the spot, by the angle to the stalk target or by the stick or mouse.
+// Returns false, and leaves sequence alone, if no turn is needed. Also allows rotation by the animation only
+// while it turns, attacks, reacts, blocks or grapples.
 bool char_script_BaseCharacter::Idle_SelectTurnSequence(short& sequence) // FUNCTION: SHH 0x10ad1500
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3575,8 +3575,8 @@ bool char_script_BaseCharacter::Idle_SelectTurnSequence(short& sequence) // FUNC
 }
 
 
-
-
+// Lets an armed human look around after a long wait: a chance of one in three at every 900th tick of idling, if
+// no button is pressed. Returns true if sequence is now something other than the plain idle.
 bool char_script_BaseCharacter::Idle_SelectIdleSequence(short& sequence) // FUNCTION: SHH 0x10ad2240
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3605,8 +3605,8 @@ bool char_script_BaseCharacter::Idle_SelectIdleSequence(short& sequence) // FUNC
 }
 
 
-
-
+// Chooses the idle animation: the plain one, a turn, looking around, a duck on the dodge button, or the way out
+// of the aiming pose. Injured characters have their own set.
 void char_script_BaseCharacter::Idle_UpdateState() // FUNCTION: SHH 0x10ad24b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3664,8 +3664,8 @@ void char_script_BaseCharacter::Idle_UpdateState() // FUNCTION: SHH 0x10ad24b0
 }
 
 
-
-
+// Walks the AI character towards its destination, at the speed of its urgency, or at rCloseSpeed within 36
+// units.
 void char_script_BaseCharacter::Idle_UpdateAIInput(TAIBrain& Brain, float rCloseSpeed) // FUNCTION: SHH 0x10ad27d0
 {
 
@@ -3677,8 +3677,8 @@ void char_script_BaseCharacter::Idle_UpdateAIInput(TAIBrain& Brain, float rClose
 
 
 
-
-
+// Keeps the stalk animation playing and moves the character with it. Leaves attacks, reactions, blocks,
+// knockdowns and other committed sequences alone, except that it stops the movement.
 void char_script_BaseCharacter::Stalk_UpdateState() // FUNCTION: SHH 0x10ad2880
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3725,8 +3725,8 @@ void char_script_BaseCharacter::Stalk_UpdateState() // FUNCTION: SHH 0x10ad2880
 
 
 
-
-
+// Finds a stalk target if there is none, and drops one that is dead, gone, a swarm, a meat sack, a needler on
+// the ceiling, no character, or not what the AI is after. Returns true if the target has changed.
 bool char_script_BaseCharacter::Stalk_UpdateAndValidateTarget() // FUNCTION: SHH 0x10ad2bb0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3776,8 +3776,8 @@ bool char_script_BaseCharacter::Stalk_UpdateAndValidateTarget() // FUNCTION: SHH
 
 
 
-
-
+// Makes the AI hold the stalk button. Once it is stalking, also moves it left, right, forwards or back as its
+// brain asks. Returns true if the character is in the stalk state.
 bool char_script_BaseCharacter::Stalk_UpdateAIInput(TAIBrain& Brain) // FUNCTION: SHH 0x10ad2f90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3805,7 +3805,7 @@ bool char_script_BaseCharacter::Stalk_UpdateAIInput(TAIBrain& Brain) // FUNCTION
 
 
 
-
+// Returns true if the character stands in water or blood that is shallow enough to walk in.
 bool char_script_BaseCharacter::InShallowLiquid() // FUNCTION: SHH 0x10ad31a0
 {
 
@@ -3815,8 +3815,8 @@ bool char_script_BaseCharacter::InShallowLiquid() // FUNCTION: SHH 0x10ad31a0
 
 
 
-
-
+// Returns the targetable status of a swarm: 0 means that it cannot be a stalk target. -1 if the ID is not a
+// swarm.
 int char_script_BaseCharacter::GetSwarmCombatStatus(int SwarmID) // FUNCTION: SHH 0x10ad31f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3833,9 +3833,9 @@ int char_script_BaseCharacter::GetSwarmCombatStatus(int SwarmID) // FUNCTION: SH
 		return -1;
 }
 
-
-
-
+// Returns true if a character is of a type: 1 Elle or the sheriff, 2 any human, 3 men except the mayor, 4 women
+// and the mayor, 5 monsters. An ID of -1 checks this character, and 0 always gives false. For this character
+// itself, type 4 misses Judge and Lillian.
 bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // FUNCTION: SHH 0x10ad3250
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -3978,8 +3978,8 @@ bool char_script_BaseCharacter::IsCharacterType(int bCharType, int iTarget) // F
 
 
 
-
-
+// Gives back a percentage of the maximum health, but not more than what is missing. Returns the hit points
+// restored.
 float char_script_BaseCharacter::Health_RestorePercent_UpToMax(float rRestorePercent) // FUNCTION: SHH 0x10ad38b0
 {
 
@@ -4001,7 +4001,7 @@ float char_script_BaseCharacter::Health_RestorePercent_UpToMax(float rRestorePer
 
 
 
-
+// Damages every living character within the radius, this one included. Returns true if there was one.
 bool char_script_BaseCharacter::Damage_AreaEffect(float rAmount, float rRadius) // FUNCTION: SHH 0x10ad3950
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4043,9 +4043,9 @@ bool char_script_BaseCharacter::Damage_AreaEffect(float rAmount, float rRadius) 
 
 
 
-
-
-
+// Takes the health that is left and plays the death cry. The player gets the death screen after 180 ticks,
+// unless iOverrideDeathTicks says otherwise. For all others the AI is switched off, and the body disappears
+// after 3600 ticks.
 void char_script_BaseCharacter::Death_Enter() // FUNCTION: SHH 0x10ad3a40
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4089,7 +4089,7 @@ void char_script_BaseCharacter::Death_Enter() // FUNCTION: SHH 0x10ad3a40
 
 
 
-
+// Turns collision, hit detection and gravity back on for a character that leaves the death state.
 void char_script_BaseCharacter::Death_Exit() // FUNCTION: SHH 0x10ad3b50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4104,8 +4104,8 @@ void char_script_BaseCharacter::Death_Exit() // FUNCTION: SHH 0x10ad3b50
 }
 
 
-
-
+// Blends to the death animation, unless a sequence has asked to keep its own. A Siam that is killed in a
+// grapple starts further into it, at the frame that fits the weapon of its killer.
 void char_script_BaseCharacter::Death_SetAnim() // FUNCTION: SHH 0x10ad3ba0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4129,9 +4129,9 @@ void char_script_BaseCharacter::Death_SetAnim() // FUNCTION: SHH 0x10ad3ba0
 	}
 }
 
-
-
-
+// Lays the body to rest: it can neither hit nor be hit, and once its animation has stopped on firm ground it no
+// longer moves or collides. Stops the animation shortly before its end, unless bPlayOnGroundDeath is set. For
+// the player it also counts down to the death screen. Waits while in a grapple.
 void char_script_BaseCharacter::Death_UpdateState() // FUNCTION: SHH 0x10ad3c60
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4208,7 +4208,7 @@ void char_script_BaseCharacter::Death_UpdateState() // FUNCTION: SHH 0x10ad3c60
 
 
 
-
+// Puts the character in the death state, with the death animation or in the pose that it has now.
 void char_script_BaseCharacter::Death_KillCharacter(bool bPlayDeathAnim) // FUNCTION: SHH 0x10ad3e20
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4219,8 +4219,8 @@ void char_script_BaseCharacter::Death_KillCharacter(bool bPlayDeathAnim) // FUNC
 
 
 
-
-
+// Measures how long the character has been under attack without a break. Only reactions to dodge, heavy and
+// ground attacks count, and light ones that it blocks. A pause of more than 60 ticks starts the count again.
 void char_script_BaseCharacter::UpdateReactionTimer() // FUNCTION: SHH 0x10ad3e60
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4250,8 +4250,8 @@ void char_script_BaseCharacter::UpdateReactionTimer() // FUNCTION: SHH 0x10ad3e6
 }
 
 
-
-
+// Returns true if the character has been under attack for at least this many seconds; see
+// UpdateReactionTimer().
 bool char_script_BaseCharacter::InReactionForAmountOfTime(float rTime) // FUNCTION: SHH 0x10ad3fa0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4264,7 +4264,7 @@ bool char_script_BaseCharacter::InReactionForAmountOfTime(float rTime) // FUNCTI
 }
 
 
-
+// Returns how far an AI character pushes its movement stick (0 to 1) for a given urgency.
 float char_script_BaseCharacter::UrgencyToMagnitude(EAIMoveUrgency eUrgency) // FUNCTION: SHH 0x10ad3fe0
 {
 	switch (eUrgency)
@@ -4306,8 +4306,8 @@ float char_script_BaseCharacter::UrgencyToMagnitude(EAIMoveUrgency eUrgency) // 
 
 
 
-
-
+// Returns true if a stick points to within half the width (in degrees) of the test angle: the movement stick if
+// bStick is true, otherwise the camera stick. Does not check whether the stick is pushed at all.
 bool char_script_BaseCharacter::Control_DetermineStickInput(bool bStick, float rTestAngle, float rAngleWidth) // FUNCTION: SHH 0x10ad4040
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4325,7 +4325,7 @@ bool char_script_BaseCharacter::Control_DetermineStickInput(bool bStick, float r
 		return true;
 	return false;
 }
-
+// Shows or hides the struggle prompt. An ID outside 0 to 3 stands for a random button.
 void char_script_BaseCharacter::DisplayButtonPressPrompt(bool bTrigger, int iButtonID) // FUNCTION: SHH 0x10ad4290
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4370,7 +4370,7 @@ bool char_script_BaseCharacter::IsCharacterHuman(int* pOptionalID) // FUNCTION: 
 
 
 
-
+// Returns true if this is an Order soldier who was set up with a pipe or holds one now.
 bool char_script_BaseCharacter::IsCharacterPipeOrder() // FUNCTION: SHH 0x10ad4420
 {
 
@@ -4384,7 +4384,7 @@ bool char_script_BaseCharacter::IsCharacterPipeOrder() // FUNCTION: SHH 0x10ad44
 
 
 
-
+// Returns true if this is an Order soldier who was set up with a rifle or holds one now.
 bool char_script_BaseCharacter::IsCharacterRifleOrder() // FUNCTION: SHH 0x10ad4480
 {
 
@@ -4398,7 +4398,7 @@ bool char_script_BaseCharacter::IsCharacterRifleOrder() // FUNCTION: SHH 0x10ad4
 
 
 
-
+// Returns true if this is an Order soldier who was set up without a weapon, even if he holds one now.
 bool char_script_BaseCharacter::IsCharacterBareHandsOrder() // FUNCTION: SHH 0x10ad44e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4412,7 +4412,7 @@ bool char_script_BaseCharacter::IsCharacterBareHandsOrder() // FUNCTION: SHH 0x1
 
 
 
-
+// Returns true if this is Curtis with his saw in hand.
 bool char_script_BaseCharacter::IsCharacterSawCurtis() // FUNCTION: SHH 0x10ad4510
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4425,8 +4425,8 @@ bool char_script_BaseCharacter::IsCharacterSawCurtis() // FUNCTION: SHH 0x10ad45
 
 
 
-
-
+// Returns true if this is the "SawOrder" variation of the Order soldier. The weapon in his hand is not looked
+// at.
 bool char_script_BaseCharacter::IsCharacterSawOrder() // FUNCTION: SHH 0x10ad4550
 {
 
@@ -4443,7 +4443,7 @@ bool char_script_BaseCharacter::IsCharacterSawOrder() // FUNCTION: SHH 0x10ad455
 }
 
 
-
+// Returns true if this is the "PistolWheeler" variation of the sheriff, whatever he holds now.
 bool char_script_BaseCharacter::IsCharacterPistolWheeler() // FUNCTION: SHH 0x10ad4680
 {
 
@@ -4460,7 +4460,7 @@ bool char_script_BaseCharacter::IsCharacterPistolWheeler() // FUNCTION: SHH 0x10
 }
 
 
-
+// Returns true if this is the "ShotgunWheeler" variation of the sheriff, whatever he holds now.
 bool char_script_BaseCharacter::IsCharacterShotgunWheeler() // FUNCTION: SHH 0x10ad47b0
 {
 
@@ -4476,7 +4476,7 @@ bool char_script_BaseCharacter::IsCharacterShotgunWheeler() // FUNCTION: SHH 0x1
 
 }
 
-
+// Sets off a splash at a bone, or dust for a roll or fall on dry ground. Returns false if there is no effect.
 bool char_script_BaseCharacter::GroundEffect(TString boneName, bool bAllowOnDryGround, int actionType) // FUNCTION: SHH 0x10ad48e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);
@@ -4518,7 +4518,7 @@ bool char_script_BaseCharacter::GroundEffect(TString boneName, bool bAllowOnDryG
 	return true;
 }
 
-
+// Returns the name of one of the seven blood decals, picked at random.
 const char* char_script_BaseCharacter::RandomBloodDecalStringID() // FUNCTION: SHH 0x10ad4d90 // local name invented: the X360 PDB records no locals
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BaseCharacter);

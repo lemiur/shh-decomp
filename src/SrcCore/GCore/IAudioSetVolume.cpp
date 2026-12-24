@@ -25,8 +25,8 @@ INSTANCE_IMPLEMENT(IAudioSetVolume, IEntity) // FUNCTION: SHH 0x104b8610 // FUNC
 
 
 
-
-
+// Limits both volumes to 102 dB up or down, and both ramp times to between 0 and 10 seconds. Always returns
+// true.
 bool IAudioSetVolume::Init() // FUNCTION: SHH 0x104b8690
 {
 	mfTriggerVolume = (mfTriggerVolume < MIN_VOLUME) ? MIN_VOLUME : mfTriggerVolume;
@@ -40,13 +40,13 @@ bool IAudioSetVolume::Init() // FUNCTION: SHH 0x104b8690
 	return true;
 }
 
-
+// Limits the settings to their valid ranges in the editor as well.
 void IAudioSetVolume::SlayEd_Init() // FUNCTION: SHH 0x104b88e0
 {
 	Init();
 }
 
-
+// Shows an audio icon in the editor, and a magenta link to each sound.
 void IAudioSetVolume::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104b8900
 {
 	dList.Add(new TInstRenderDataSprite("audio", 32.0f));
@@ -60,7 +60,7 @@ void IAudioSetVolume::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // 
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
 
-
+// Exposes the list of sounds, and a volume and a ramp time each for triggering and untriggering.
 void IAudioSetVolume::Prop_Serialize() // FUNCTION: SHH 0x104b8ba0
 {
 	TScriptDef* pScriptDef = GetClassScriptDef();
@@ -74,7 +74,7 @@ void IAudioSetVolume::Prop_Serialize() // FUNCTION: SHH 0x104b8ba0
 
 }
 
-
+// Adds a sound to the list when the user links it in the editor. Other objects are ignored.
 void IAudioSetVolume::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104b8cb0
 {
 	IAudio* pAudio = rtti_cast<IAudio>(pInstance);
@@ -88,7 +88,7 @@ void IAudioSetVolume::SlayEd_Link(IInstance* pInstance) // FUNCTION: SHH 0x104b8
 
 }
 
-
+// Sets the listed sounds to the trigger volume at once. The ramp time has no effect.
 void IAudioSetVolume::Trigger() // FUNCTION: SHH 0x104b8db0
 {
 	for (unsigned int i = 0; i < mSoundList.Length(); ++i)
@@ -100,7 +100,7 @@ void IAudioSetVolume::Trigger() // FUNCTION: SHH 0x104b8db0
 		}
 	}
 }
-
+// Sets the listed sounds to the untrigger volume at once. The ramp time has no effect.
 void IAudioSetVolume::UnTrigger() // FUNCTION: SHH 0x104b8e40
 {
 	for (unsigned int i = 0; i < mSoundList.Length(); ++i)

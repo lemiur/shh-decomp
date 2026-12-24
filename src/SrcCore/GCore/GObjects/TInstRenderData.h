@@ -16,7 +16,7 @@ struct TInstRenderDataSprite : public TInstRenderData /* +0x0 */ {
 	TInstRenderDataSprite(const TString& _name, float _size) : TInstRenderData(RENDER_DEFAULT) { name = _name; size = _size; } // tinstrenderdata.h:140
 	virtual ~TInstRenderDataSprite(); // override, tinstrenderdata.h:141
 }; // sizeof 0x50
-
+// Direction marker in the level editor, for one direction along an axis of the object or for all of them.
 struct TInstRenderDataDirection : public TInstRenderData /* +0x0 */ {
 	RTTI_DECLARE(TInstRenderDataDirection, TInstRenderData) // tinstrenderdata.h:113
 	enum {
@@ -106,7 +106,7 @@ struct TInstRenderDataLink : public TInstRenderData /* +0x0 */ {
 	TInstRenderDataLink(const TVector&, const TVector&, const TRGB&, bool, float, bool);
 	virtual ~TInstRenderDataLink() {} // override, tinstrenderdata.h:556
 }; // sizeof 0xC0
-
+// Sphere in the level editor, such as the range of a light or the radius of a trigger.
 struct TInstRenderDataSphere : public TInstRenderData /* +0x0 */ {
 	RTTI_DECLARE(TInstRenderDataSphere, TInstRenderData)
 	TVector center; /* +0x040 */
@@ -123,7 +123,7 @@ struct TInstRenderDataSphere : public TInstRenderData /* +0x0 */ {
 	}
 	virtual ~TInstRenderDataSphere() {}
 }; // sizeof 0x60
-
+// Straight line in the level editor between two points relative to the object.
 struct TInstRenderDataLine : public TInstRenderData /* +0x0 */ {
 	RTTI_DECLARE(TInstRenderDataLine, TInstRenderData) // FUNCTION: SHH 0x1030c2e0 // FUNCTION: SHH 0x1030c310 // FUNCTION: SHH 0x1030c390 // FUNCTION: SHH 0x1030c3c0
 	TVector v1; /* +0x040 */
@@ -136,9 +136,9 @@ struct TInstRenderDataLine : public TInstRenderData /* +0x0 */ {
 	}
 	virtual ~TInstRenderDataLine() {}
 }; // sizeof 0x60
-
+// Nothing to release beyond the members.
 inline TInstRenderDataSprite::~TInstRenderDataSprite() {}
-
+// Box in the level editor. originaAtBase puts the object's origin at the bottom of the box.
 struct TInstRenderDataBox : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataBox, TInstRenderData)
@@ -155,7 +155,7 @@ struct TInstRenderDataBox : public TInstRenderData
 	}
 	virtual ~TInstRenderDataBox() {}
 };
-
+// Cylinder in the level editor, given by the centres of its two ends and its radius.
 struct TInstRenderDataCylinder : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataCylinder, TInstRenderData)
@@ -167,7 +167,7 @@ struct TInstRenderDataCylinder : public TInstRenderData
 	TInstRenderDataCylinder(const TVector& _v1, const TVector& _v2, float _radius, int _nRadialSection, bool _allowNonVertical) : TInstRenderData(RENDER_DEFAULT) { v1 = _v1; v2 = _v2; radius = _radius; nRadialSection = _nRadialSection; m_allowNonVertical = _allowNonVertical; }
 	virtual ~TInstRenderDataCylinder() {}
 };
-
+// Base class of the handles that a designer drags in the level editor. Axis 1 is x, 2 is y and 4 is z.
 struct TInstHandleData : public TRTTI
 {
 	RTTI_DECLARE(TInstHandleData, TRTTI)
@@ -179,7 +179,7 @@ struct TInstHandleData : public TRTTI
 	float m_fScale;
 	bool m_bAxisAligned;
 };
-
+// Drag handle with a position relative to the object, for example at the top of a box.
 struct TInstHandleDataPosition : public TInstHandleData
 {
 	RTTI_DECLARE(TInstHandleDataPosition, TInstHandleData)
@@ -189,11 +189,11 @@ struct TInstHandleDataPosition : public TInstHandleData
 
 	TVector m_vPosition;
 };
-
+// Group of shapes and drag handles in the level editor. It owns them.
 struct TInstRenderDataHandler : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataHandler, TInstRenderData)
-
+	// Starts without shapes and handles; derived classes add their own.
 	TInstRenderDataHandler() : TInstRenderData(RENDER_DEFAULT) {} // FUNCTION: SHH 0x10221580
 	virtual ~TInstRenderDataHandler();
 	virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData) { return false; }
@@ -201,7 +201,7 @@ struct TInstRenderDataHandler : public TInstRenderData
 	TArray<TInstRenderData*> m_aInstRenderDataArray;
 	TArray<TInstHandleData*> m_aInstHandleDataArray;
 };
-
+// Deletes the handles and the shapes of the group.
 inline TInstRenderDataHandler::~TInstRenderDataHandler()
 {
 	for (int i = 0, n = m_aInstHandleDataArray.Length(); i < n; ++i)
@@ -218,7 +218,7 @@ inline TInstRenderDataHandler::~TInstRenderDataHandler()
 struct TLightFan;
 struct TLensFlare;
 struct TGlow;
-
+// Preview of a light fan in the level editor. It only points to the fan and does not own it.
 struct TInstRenderDataLightFan : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataLightFan, TInstRenderData) // FUNCTION: SHH 0x107c1770 // FUNCTION: SHH 0x107c17a0 // FUNCTION: SHH 0x107c1820 // FUNCTION: SHH 0x107c1850
@@ -231,7 +231,7 @@ struct TInstRenderDataLightFan : public TInstRenderData
 
 
 };
-
+// Preview of a lens flare or a set of glows in the level editor; m_aRenderMode tells which.
 struct TInstRenderDataLensFlare : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataLensFlare, TInstRenderData) // FUNCTION: SHH 0x1073acb0 // FUNCTION: SHH 0x1073ace0 // FUNCTION: SHH 0x1073ad60 // FUNCTION: SHH 0x1073ad90
@@ -270,7 +270,7 @@ struct TInstRenderDataLensFlare : public TInstRenderData
 	}
 	virtual ~TInstRenderDataLensFlare() {}
 };
-
+// Text label in the level editor, with a position and a 2D offset.
 struct TInstRenderData3DText : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderData3DText, TInstRenderData) // FUNCTION: SHH 0x103d81c0 // FUNCTION: SHH 0x103d81f0 // FUNCTION: SHH 0x103d8270 // FUNCTION: SHH 0x103d82a0
@@ -278,12 +278,12 @@ struct TInstRenderData3DText : public TInstRenderData
 	TString m_strText;
 	TVector m_vPosition;
 	TVector2 m_vOffset;
-
+	// Creates a label with the given text and 2D offset at position zero.
 	TInstRenderData3DText(const TString& strText, const TVector2& vOffset) : TInstRenderData(RENDER_DEFAULT), m_strText(strText), m_vPosition(0.0f, 0.0f, 0.0f), m_vOffset(vOffset) {} // FUNCTION: SHH 0x10e97070
 	TInstRenderData3DText(const char* strText, const TVector2& vOffset);
 	void UpdatePosition(const TVector& vPosition);
 };
-
+// Field of view in the level editor, given by an angle, a radius and an offset to the facing direction.
 struct TInstRenderDataFOV : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataFOV, TInstRenderData)
@@ -298,7 +298,7 @@ struct TInstRenderDataFOV : public TInstRenderData
 		m_facingOffset = facingOffset;
 	}
 };
-
+// Flat rectangle in the level editor, such as a bound that is a plane.
 struct TInstRenderDataPlane : public TInstRenderData
 {
 	RTTI_DECLARE(TInstRenderDataPlane, TInstRenderData) // FUNCTION: SHH 0x10481370 // FUNCTION: SHH 0x104813a0 // FUNCTION: SHH 0x10481420 // FUNCTION: SHH 0x10481450

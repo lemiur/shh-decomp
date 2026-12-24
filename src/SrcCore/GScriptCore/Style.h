@@ -7,7 +7,7 @@
 namespace HavokAnimationAPI { struct THavokAnimData; }
 struct TAnimPlayState;
 struct TString;
-
+// TStyle: how a sequence blends its animations, for example by direction, speed or aim.
 namespace scripting
 {
 struct TStyle
@@ -45,7 +45,7 @@ struct TStyle
 
 
 
-
+	// Starts without animations, as a style for a single one.
 	TStyle() { Reset(true); } // FUNCTION: SHH 0x111b42a0
 	~TStyle();
 	void Reset(bool clearrefs);

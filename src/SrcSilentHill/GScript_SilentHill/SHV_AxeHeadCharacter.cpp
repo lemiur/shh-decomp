@@ -146,10 +146,10 @@ void char_script_AxeHead::StartFX() // FUNCTION: SHH 0x10990450
 #include "../GGame_SilentHill/SHV_AIEnumValues.h"
 void char_script_AxeHead::StopFX() // FUNCTION: SHH 0x10990470
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); }
-
+// Does nothing beyond the parent's tick.
 void char_script_AxeHead::TickScript(float elapsed) // FUNCTION: SHH 0x10990490
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); }
-
+// Adds one condition to the parent's: flag 0x100000 holds only during the desperation attack.
 bool char_script_AxeHead::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109904c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); bool pass = true;
@@ -322,18 +322,18 @@ bool char_script_AxeHead::Script_ExecuteScript(const TIDString& ScriptName, void
 	else
 		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
-
+// Adds no wound types for the AxeHead. The parent chooses one unless that has been done already.
 void char_script_AxeHead::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10990f20
 { SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); if (!bHandled)
 	parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
-
+// Adds no wound effects for the AxeHead. The parent takes care of the wound unless that has been done already.
 void char_script_AxeHead::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10990f70
 { SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); if (!bHandled)
 	parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
 
 
-
-
+// Updates the variables and ticks the states. Then runs the conditional scripts, and on the first tick the
+// one-time script before them.
 void char_script_AxeHead::TickStateManager(float elapsed) // FUNCTION: SHH 0x10990fc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
@@ -349,8 +349,8 @@ void char_script_AxeHead::TickStateManager(float elapsed) // FUNCTION: SHH 0x109
 }
 
 
-
-
+// Counts up the time since the last taunt and picks the death animation: one for lying on the back, one for
+// lying on the front, and otherwise a fall away from the target.
 void char_script_AxeHead::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10991040
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
@@ -372,7 +372,7 @@ void char_script_AxeHead::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1099
 
 
 
-
+// Runs the parent's first-tick script and adds nothing.
 void char_script_AxeHead::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10991140
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); parent::ExecuteFirstScriptTick(elapsed);
@@ -381,9 +381,9 @@ void char_script_AxeHead::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH
 }
 
 
-
-
-
+// Tracks how long the AxeHead has been reacting to hits without being stunned. The count rises by one per tick,
+// and falls again once 12 ticks have passed without a reaction. The up and left slices speed up when it is
+// high.
 void char_script_AxeHead::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10991170
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);
@@ -428,7 +428,7 @@ void char_script_AxeHead::ExecuteConditionalScripts(float elapsed) // FUNCTION: 
 
 
 
-
+// Does nothing. The AxeHead keeps its bounds as they are.
 void char_script_AxeHead::Bounds_Update() // FUNCTION: SHH 0x10991260
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead); // NOTE: original declares c and never uses it
@@ -472,8 +472,8 @@ void char_script_AxeHead::Bounds_Update() // FUNCTION: SHH 0x10991260
 
 
 
-
-
+// Picks one of the four forward walks at random. Returns false and leaves the sequence alone when the stick
+// speed is outside the walking range.
 bool char_script_AxeHead::Nav_SelectWalkSequence(short& sequence) // FUNCTION: SHH 0x10991280
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_AxeHead);

@@ -6,7 +6,7 @@
 #include "ICameraAnim.h"
 
 
-
+// Alex lies strapped to the gurney, in a loop, before the player can struggle. Turns off his flashlight.
 short sq_idx_Gurney_Struggle_Pre_Idle;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle_Pre_Idle, char_script_Alex, "Gurney_Struggle_Pre_Idle", sq_idx_Gurney_Struggle_Pre_Idle) // FUNCTION: SHH 0x10bc9300
 
@@ -32,9 +32,9 @@ static bool s_bGurneyEnter = true; static bool s_bGurneyPrompt = true; static bo
 short sq_idx_Gurney_Struggle_Idle;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle_Idle, char_script_Alex, "Gurney_Struggle_Idle", sq_idx_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc94c0
 
-
-
-
+// Alex waits strapped to the gurney, in a loop, with player input blocked. After 11 seconds the first time, and
+// at once later, the struggle prompt appears and a press of the button (light attack or left mouse button)
+// starts the struggle.
 SCRIPT_SEQUENCE_INIT(seq_Gurney_Struggle_Idle) // FUNCTION: SHH 0x10bc9510
 	m_defaultCategory.Set(_sqcat_looped);
 	m_defaultCategory.Set(_sqcat_suspended);
@@ -85,8 +85,8 @@ SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle_Idle, char_script_Alex) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle_Idle)
 
-
-
+// Alex pulls at the gurney straps. He falls back to the idle if the player does not press the button for 15
+// ticks, and breaks free if the clip reaches its end.
 short sq_idx_Gurney_Struggle;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle, char_script_Alex, "Gurney_Struggle", sq_idx_Gurney_Struggle) // FUNCTION: SHH 0x10bc9980
 
@@ -117,8 +117,8 @@ SCRIPT_SEQUENCE_TICK(seq_Gurney_Struggle, char_script_Alex) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle)
 
-
-
+// Alex breaks free of the gurney, shown by an animated camera. Player input and normal control return when it
+// is over.
 short sq_idx_Gurney_Struggle_Success;
 SCRIPT_SEQUENCE(seq_Gurney_Struggle_Success, char_script_Alex, "Gurney_Struggle_Success", sq_idx_Gurney_Struggle_Success) // FUNCTION: SHH 0x10bc9d60
 
@@ -158,9 +158,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Gurney_Struggle_Success)
 
 
 
-
-
-
+// Alex sits in the torture chair while the Judge drills into his leg, in a loop that costs 0.25 health per
+// update. After 4 seconds in total a prompt appears and a press of the button starts the struggle with the
+// straps. At 2 health or less Alex dies, and the Judge is dealt deadly damage too.
 short sq_idx_IMS_Alex_Chair_Idle_GA;
 SCRIPT_SEQUENCE(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex, "IMS_Alex_Chair_Idle_GA", sq_idx_IMS_Alex_Chair_Idle_GA) // FUNCTION: SHH 0x10bca100
 
@@ -241,8 +241,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Idle_GA, char_script_Alex) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Chair_Idle_GA)
 
-
-
+// Alex pulls at the straps of the torture chair. He loses health until tick 220 and dies at 2 or less. Without
+// a press for 15 ticks the clip runs backward; from tick 265 success is certain. The end breaks the straps.
 short sq_idx_IMS_Alex_Chair_Struggle_Straps_GA;
 SCRIPT_SEQUENCE(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex, "IMS_Alex_Chair_Struggle_Straps_GA", sq_idx_IMS_Alex_Chair_Struggle_Straps_GA) // FUNCTION: SHH 0x10bca6c0
 
@@ -311,8 +311,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Struggle_Straps_GA, char_script_Alex) //
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Chair_Struggle_Straps_GA)
 
-
-
+// The strap struggle played backward at 1.5 times the speed. Alex keeps losing health, and at the start of the
+// clip he is back in the chair idle.
 short sq_idx_IMS_Alex_Chair_Straps_Reverse_GA;
 SCRIPT_SEQUENCE(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex, "IMS_Alex_Chair_Straps_Reverse_GA", sq_idx_IMS_Alex_Chair_Straps_Reverse_GA) // FUNCTION: SHH 0x10bcac10
 
@@ -368,8 +368,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Chair_Straps_Reverse_GA, char_script_Alex) // 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Chair_Straps_Reverse_GA)
 
-
-
+// Second stage of the torture chair: the Judge pushes the drill toward Alex. Tapping heavy attack slows the
+// clip down, and when it is slow enough Alex pushes back. If it reaches tick 188, Alex dies.
 short sq_idx_IMS_Alex_Losing_GA;
 SCRIPT_SEQUENCE(seq_IMS_Alex_Losing_GA, char_script_Alex, "IMS_Alex_Losing_GA", sq_idx_IMS_Alex_Losing_GA) // FUNCTION: SHH 0x10bcafa0
 
@@ -468,8 +468,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_GA, char_script_Alex) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Losing_GA)
 
-
-
+// Alex pushes the Judge back: the losing clip runs backward while the player taps heavy attack. If he slows
+// down too much he is losing again; reaching the start of the clip puts him in the lead.
 short sq_idx_IMS_Alex_Losing_Reverse_GA;
 SCRIPT_SEQUENCE(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex, "IMS_Alex_Losing_Reverse_GA", sq_idx_IMS_Alex_Losing_Reverse_GA) // FUNCTION: SHH 0x10bcb4c0
 
@@ -541,7 +541,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Losing_Reverse_GA, char_script_Alex) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Losing_Reverse_GA)
 
-
+// Alex has the lead over the Judge while the player taps heavy attack; at tick 100 the Judge dies.
 short sq_idx_IMS_Alex_Winning_GA;
 SCRIPT_SEQUENCE(seq_IMS_Alex_Winning_GA, char_script_Alex, "IMS_Alex_Winning_GA", sq_idx_IMS_Alex_Winning_GA) // FUNCTION: SHH 0x10bcb8f0
 
@@ -633,8 +633,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Alex_Winning_GA, char_script_Alex) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Alex_Winning_GA)
 
-
-
+// The Judge pushes back while Alex is in the lead: the winning clip runs backward until Alex is losing again.
+// The first time nothing stops it; later, tapping heavy attack slows it and returns the lead to Alex.
 short sq_idx_IMS_Alex_Winning_Reverse_GA;
 SCRIPT_SEQUENCE(seq_IMS_Alex_Winning_Reverse_GA, char_script_Alex, "IMS_Alex_Winning_Reverse_GA", sq_idx_IMS_Alex_Winning_Reverse_GA) // FUNCTION: SHH 0x10bcbf60
 

@@ -106,20 +106,20 @@ inline TSubtitleData::TSubtitleData() // FUNCTION: SHH 0x10da7fe0
 
 
 
-
-
+// Starts a message in the middle of the screen without a time limit, so it stays until it is removed. The
+// justification is not set.
 inline TTextMessageData::TTextMessageData() // FUNCTION: SHH 0x10da8250
 	: timeToDisplay(0.0f), elapsedDisplay(0.0f), eLocation(TML_Middle)
 {
 }
-
+// Links a weapon name to the HUD icon for its ammunition.
 struct TUIAmmoCountData
 {
 	TUIAmmoCountData() : weaponName(0) {} // FUNCTION: SHH 0x10da85f0
 	const char* weaponName;
 	TIDString screenItemName;
 };
-
+// Queues lines of dialogue and shows them on the HUD one after the other, with the speaker's name.
 struct TUISubtitleScript : public TUISilentHillScript
 {
 	TUISubtitleScript(TUISilentHillScriptInterface* pMasterScript);
@@ -150,7 +150,7 @@ private:
 	float m_cooldownBetweenSubtitles;
 	bool m_bSubtitleScreenItemActive;
 };
-
+// Queues short messages for the player, such as pickup texts, and shows them on the HUD one at a time.
 struct TUITextMessageScript : public TUISilentHillScript
 {
 	TUITextMessageScript(TUISilentHillScriptInterface* pMasterScript);
@@ -181,7 +181,7 @@ private:
 	float m_cooldownBetweenTextMessages;
 	bool m_bTextMessageScreenItemActive;
 };
-
+// Shows the button the player has to press during a struggle.
 struct TUIStrugglePromptScript : public TUISilentHillScript
 {
 	TUIStrugglePromptScript(TUISilentHillScriptInterface* pMasterScript);
@@ -200,7 +200,7 @@ protected:
 private:
 	bool m_bActive;
 };
-
+// Shows the answers the player can choose from in a conversation, one for each of four buttons.
 struct TUIDialogueTreeScript : public TUISilentHillScript
 {
 	TUIDialogueTreeScript(TUISilentHillScriptInterface* pMasterScript);
@@ -220,7 +220,7 @@ private:
 	bool m_bResponseListActive;
 	int m_lastSelectedResponse;
 };
-
+// Runs the close-up view of an object that the player picks up.
 struct TUIInspectionScript : public TUISilentHillScript
 {
 	TUIInspectionScript(TUISilentHillScriptInterface* pMasterScript);
@@ -241,7 +241,7 @@ private:
 	float m_timeUntilCanInteract;
 	bool m_bGamePaused;
 };
-
+// Makes the selected menu text flicker, using two extra copies of it on the foreground screen.
 struct TUISelectionAnimationScript : public TUIScript
 {
 	TUISelectionAnimationScript(TUIScriptInterface* pMasterScript);
@@ -273,7 +273,7 @@ private:
 	int m_numberOfSteps;
 	bool m_bDisabled;
 };
-
+// Shows the loaded and spare rounds of the player's gun on the HUD, with an icon for the weapon.
 struct TUIAmmoCountScript : public TUISilentHillScript
 {
 	TUIAmmoCountScript(TUISilentHillScriptInterface* pMasterScript);
@@ -307,7 +307,7 @@ private:
 	int m_lastKnownAmmoInClip;
 	int m_lastKnownWeaponID;
 };
-
+// Highlights the selected item of a menu screen.
 struct TUISelectionHighlightScript : public TUISilentHillScript
 {
 	TUISelectionHighlightScript(TUISilentHillScriptInterface* pMasterScript);
@@ -327,7 +327,7 @@ private:
 	TUIController* m_pSelectionHighlightOn;
 	TUIController* m_pSelectionHighlightOff;
 };
-
+// Shows four white, see-through copies of a text, shifted by 5 pixels each, as a burn-in effect.
 struct TUIBurnInTextScript : public TUISilentHillScript
 {
 	TUIBurnInTextScript(TUISilentHillScriptInterface* pMasterScript);
@@ -341,7 +341,7 @@ private:
 	TUIScreenItem* m_pBurnInText_Container;
 	TUIController* m_pBurnInText_AlphaTimer;
 };
-
+// Shows up to four button hints on the foreground screen, each with an icon and a text.
 struct TUIHelpButtonScript : public TUIScript
 {
 	TUIHelpButtonScript(TUIScriptInterface* pMasterScript);

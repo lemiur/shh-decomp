@@ -23,12 +23,12 @@
 INSTANCE_IMPLEMENT(IPartnerCheckpoint, IContainmentRegion) // FUNCTION: SHH 0x106c8cb0 // FUNCTION: SHH 0x106c8cc0 // FUNCTION: SHH 0x106c8cd0 // FUNCTION: SHH 0x106c8ce0 // FUNCTION: SHH 0x106c8cf0
 
 
-
+// Orders hints by the distance between their use position and a given place, closest first.
 struct TSortHintsDistance
 {
 	TSortHintsDistance(TAI* pAI, const TVector& location) : pAI(pAI), location(location) {}
 
-
+	// Returns true if the first hint is closer to the place than the second.
 	bool operator()(IInstancePtr<IAIHint>& pHint1, IInstancePtr<IAIHint>& pHint2) // FUNCTION: SHH 0x106c9c10
 	{
 		float fDistance1 = (location - pHint1->GetHintUsePosition(pAI)).Length();
@@ -42,8 +42,8 @@ struct TSortHintsDistance
 };
 
 
-
-
+// Starts as a checkpoint that confines the partners to its region, even after combat, and does not let them go
+// back to earlier checkpoints.
 IPartnerCheckpoint::IPartnerCheckpoint() // FUNCTION: SHH 0x106c8d30
 	: m_bForceContainment(true), m_bAllowRetreat(false), m_bSelectClosestHint(false)
 {
@@ -63,7 +63,7 @@ bool IPartnerCheckpoint::Init() // FUNCTION: SHH 0x106c8dc0
 	return true;
 }
 
-
+// Exposes whether partners may retreat, must stay inside, and take the hint closest to the leader.
 void IPartnerCheckpoint::Prop_Serialize() // FUNCTION: SHH 0x106c8e10
 {
 	Parent::Prop_Serialize();
@@ -72,22 +72,22 @@ void IPartnerCheckpoint::Prop_Serialize() // FUNCTION: SHH 0x106c8e10
 	GetClassScriptDef()->Prop_AddBool("Force Containment", m_bForceContainment, 0)->SetHelpText("If True, AIs won't venture outside the checkpoint (functions like an IContainmentRegion).");
 	GetClassScriptDef()->Prop_AddBool("Select Closest Hint", m_bSelectClosestHint, 0)->SetHelpText("If True, selects the closest delegate to the leader.");
 }
-
+// Shows the same as every containment region.
 void IPartnerCheckpoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x106c8ec0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Uses the containment region icon in the editor.
 const char* IPartnerCheckpoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106c8ee0
 {
 	return "containment_region";
 }
-
+// Sorts the checkpoint's hints by their distance to a place, closest first.
 void IPartnerCheckpoint::SortHintsByClosestDistance(TAI* pAI, const TVector& location) // FUNCTION: SHH 0x106c8ef0
 {
 	Std::Sort(m_dHintList.Begin(), m_dHintList.End(), TSortHintsDistance(pAI, location));
 }
-
+// With "Select Closest Hint", picks the usable hint closest to pAttractPos, else as every region does.
 IAIHint* IPartnerCheckpoint::SelectDelegateHint(TAI* pAI, const TVector* pAttractPos, const TVector* pRepelPos, bool bClaimAutomatically) // FUNCTION: SHH 0x106c8f90
 {
 	IAIHint* pHint = 0;

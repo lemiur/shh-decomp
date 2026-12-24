@@ -41,13 +41,13 @@
 
 
 
-
+// Returns the dot product of two 2D vectors.
 static inline float operator^(const TVector2& a, const TVector2& b) { return b.x * a.x + b.y * a.y; }
 _UI::TInventoryWheelNode::TInventoryWheelNode() : m_pWeapon(0), m_pWeaponInfo(0) // FUNCTION: SHH 0x10db97a0
 {
 
 }
-
+// Stores the names of the slot's icon and of the controllers that highlight, unhighlight and select it.
 void _UI::TInventoryWheelNode::Setup(const TIDString& screenItemName, const TIDString& turnOnController, const TIDString& turnOffController, const TIDString& selectController) // FUNCTION: SHH 0x10db9830
 {
 	m_screenItemName = screenItemName;
@@ -55,7 +55,7 @@ void _UI::TInventoryWheelNode::Setup(const TIDString& screenItemName, const TIDS
 	m_turnOffControllerName = turnOffController;
 	m_selectControllerName = selectController;
 }
-
+// Puts an item in this slot of the wheel and shows its small icon.
 void _UI::TInventoryWheelNode::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* pWeaponInfo) // FUNCTION: SHH 0x10db9880
 {
 	m_pWeapon = pWeapon;
@@ -69,7 +69,7 @@ void _UI::TInventoryWheelNode::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo
 		pScreenItem->SetTexture(pWeaponInfo->GetSmallIconFileName());
 	}
 }
-
+// Empties the slot, hides its icon and also releases the icon's texture.
 void _UI::TInventoryWheelNode::Reset() // FUNCTION: SHH 0x10db99b0
 {
 	TUITextureScreenItem* pScreenItem = rtti_cast<TUITextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
@@ -83,7 +83,7 @@ void _UI::TInventoryWheelNode::Reset() // FUNCTION: SHH 0x10db99b0
 	m_pWeapon = 0;
 	m_pWeaponInfo = 0;
 }
-
+// Empties the slot and hides its icon. Unlike Reset, it keeps the texture.
 void _UI::TInventoryWheelNode::Clear() // FUNCTION: SHH 0x10db9ab0
 {
 	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
@@ -94,7 +94,7 @@ void _UI::TInventoryWheelNode::Clear() // FUNCTION: SHH 0x10db9ab0
 	m_pWeapon = 0;
 	m_pWeaponInfo = 0;
 }
-
+// Plays the controller that highlights this slot.
 void _UI::TInventoryWheelNode::TurnOn() // FUNCTION: SHH 0x10db9ba0
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_turnOnControllerName));
@@ -102,7 +102,7 @@ void _UI::TInventoryWheelNode::TurnOn() // FUNCTION: SHH 0x10db9ba0
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Plays the controller that removes the highlight from this slot.
 void _UI::TInventoryWheelNode::TurnOff() // FUNCTION: SHH 0x10db9c60
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_turnOffControllerName));
@@ -110,7 +110,7 @@ void _UI::TInventoryWheelNode::TurnOff() // FUNCTION: SHH 0x10db9c60
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Plays the controller that shows this slot being chosen.
 void _UI::TInventoryWheelNode::Select() // FUNCTION: SHH 0x10db9d20
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(m_selectControllerName));
@@ -118,12 +118,12 @@ void _UI::TInventoryWheelNode::Select() // FUNCTION: SHH 0x10db9d20
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Returns true if there is an item in this slot.
 bool _UI::TInventoryWheelNode::IsAvailable() const // FUNCTION: SHH 0x10db9de0
 {
 	return m_pWeapon.GetPtr() != 0;
 }
-
+// Returns the script interface of the in-game UI.
 _UI::TUIScriptInterface* _UI::TInventoryWheelNode::GetScriptInterface() const // FUNCTION: SHH 0x10db9e00
 {
 	return ((ISilentHillUIManager*)ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript();
@@ -133,19 +133,19 @@ _UI::TUIScriptInterface* _UI::TInventoryWheelNode::GetScriptInterface() const //
 
 
 
-
+// Starts without an item. Setup says which pickup and which icon belong to it.
 _UI::TInventoryHealthItem::TInventoryHealthItem() : m_pWeapon(0), m_pWeaponInfo(0) // FUNCTION: SHH 0x10db9e20
 {
 
 }
-
+// Stores the pickup's name and its icon. The icon that was set before is dimmed first.
 void _UI::TInventoryHealthItem::Setup(const TString& pickupName, const TIDString& screenItemName) // FUNCTION: SHH 0x10db9e90
 {
 	Clear();
 	m_pickupName = pickupName;
 	m_screenItemName = screenItemName;
 }
-
+// Lights up the icon of the health item and shows how many of them the player carries.
 void _UI::TInventoryHealthItem::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* pWeaponInfo, int count) // FUNCTION: SHH 0x10db9ed0
 {
 	m_pWeapon = pWeapon;
@@ -166,13 +166,13 @@ void _UI::TInventoryHealthItem::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInf
 		}
 	}
 }
-
+// Forgets the item without changing its icon.
 void _UI::TInventoryHealthItem::Reset() // FUNCTION: SHH 0x10dba080
 {
 	m_pWeapon = 0;
 	m_pWeaponInfo = 0;
 }
-
+// Forgets the item, dims its icon and sets the number to 0.
 void _UI::TInventoryHealthItem::Clear() // FUNCTION: SHH 0x10dba0d0
 {
 	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
@@ -193,12 +193,12 @@ void _UI::TInventoryHealthItem::Clear() // FUNCTION: SHH 0x10dba0d0
 	m_pWeapon = 0;
 	m_pWeaponInfo = 0;
 }
-
+// Returns true if the player had this health item when the list was last filled.
 bool _UI::TInventoryHealthItem::IsAvailable() const // FUNCTION: SHH 0x10dba280
 {
 	return m_pWeapon.GetPtr() != 0;
 }
-
+// Returns the script interface of the in-game UI.
 _UI::TUIScriptInterface* _UI::TInventoryHealthItem::GetScriptInterface() const // FUNCTION: SHH 0x10dba2a0
 {
 	return ((ISilentHillUIManager*)ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript();
@@ -212,12 +212,12 @@ _UI::TUIScriptInterface* _UI::TInventoryHealthItem::GetScriptInterface() const /
 
 
 
-
+// Starts with the wheel closed, no slot selected and nothing blocking it.
 _UI::TUIInventoryWheelScript::TUIInventoryWheelScript(_UI::TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dba2c0
 	: TUISilentHillScript(pMasterScript), m_pInspectItem(0), m_wheelButtonHeldElapsed(0.0f), m_currentSelectedIndex(-1), m_wheelDisabledCounter(0), m_bWheelActive(false), m_bLockedOn(false)
 {
 }
-
+// Deletes the item that is being inspected, if any.
 _UI::TUIInventoryWheelScript::~TUIInventoryWheelScript() // FUNCTION: SHH 0x10dba3a0
 {
 	if (m_pInspectItem)
@@ -226,13 +226,13 @@ _UI::TUIInventoryWheelScript::~TUIInventoryWheelScript() // FUNCTION: SHH 0x10db
 		m_pInspectItem = 0;
 	}
 }
-
+// Names the twelve slots of the wheel and the two health items at the start of a level.
 void _UI::TUIInventoryWheelScript::InitInLevel() // FUNCTION: SHH 0x10dba4a0
 {
 	SetupNodeList();
 	SetupHealthItems();
 }
-
+// Blocks or allows the wheel. Calls are counted, so each block needs its own release.
 void _UI::TUIInventoryWheelScript::DisableWheel(bool bDisable) // FUNCTION: SHH 0x10dba4c0
 {
 	if (bDisable)
@@ -244,17 +244,17 @@ void _UI::TUIInventoryWheelScript::DisableWheel(bool bDisable) // FUNCTION: SHH 
 		Log(TString("UIError: Input Disable Count reduced below 0"));
 
 }
-
+// Returns true while at least one block set by DisableWheel is in force.
 bool _UI::TUIInventoryWheelScript::IsWheelDisabled() const // FUNCTION: SHH 0x10dba5b0
 {
 	return m_wheelDisabledCounter > 0;
 }
-
+// Opens the wheel so that it stays open without the button being held.
 void _UI::TUIInventoryWheelScript::Activate() // FUNCTION: SHH 0x10dba5d0
 {
 	TurnOnWheel(true);
 }
-
+// Returns false when the wheel must stay closed, such as in cutscenes, movies and fades, or for a dead player.
 bool _UI::TUIInventoryWheelScript::ShouldWheelTick() const // FUNCTION: SHH 0x10dba5f0
 {
 	if (!GetSilentHillScriptInterface()->IsHUDActive())
@@ -284,7 +284,7 @@ bool _UI::TUIInventoryWheelScript::ShouldWheelTick() const // FUNCTION: SHH 0x10
 		return false;
 	return true;
 }
-
+// Empties all slots and health items when the level is cleaned up, and releases the slots' textures.
 void _UI::TUIInventoryWheelScript::CleanupLevelData() // FUNCTION: SHH 0x10dba7b0
 {
 
@@ -299,14 +299,14 @@ void _UI::TUIInventoryWheelScript::CleanupLevelData() // FUNCTION: SHH 0x10dba7b
 		m_dHealthList[i].Reset();
 	}
 }
-
+// Closes the wheel when the map is unloaded, without using the selected item.
 void _UI::TUIInventoryWheelScript::OnMapUnload() // FUNCTION: SHH 0x10dba820
 {
 	if (IsWheelActive())
 		TurnOffWheel(false);
 }
 
-
+// Opens the wheel on a tap (stays open) or a hold (uses the item on release), and runs selection and use.
 void _UI::TUIInventoryWheelScript::Tick(float elapsed) // FUNCTION: SHH 0x10dba850
 {
 	if (elapsed == 0.0f)
@@ -451,7 +451,7 @@ void _UI::TUIInventoryWheelScript::Tick(float elapsed) // FUNCTION: SHH 0x10dba8
 		}
 	}
 }
-
+// Shows a close-up of the selected item with its name and description.
 void _UI::TUIInventoryWheelScript::EnterInspectionMode() // FUNCTION: SHH 0x10dbaf70
 {
 	m_pInspectItem = new TInspectItem;
@@ -473,7 +473,7 @@ void _UI::TUIInventoryWheelScript::EnterInspectionMode() // FUNCTION: SHH 0x10db
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Ends the close-up of the item, if there is one, and hides its text.
 void _UI::TUIInventoryWheelScript::ClearInspectionMode() // FUNCTION: SHH 0x10dbb350
 {
 	if (m_pInspectItem)
@@ -488,7 +488,7 @@ void _UI::TUIInventoryWheelScript::ClearInspectionMode() // FUNCTION: SHH 0x10db
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Shows the name of the selected item, or "no items" if the wheel is empty.
 void _UI::TUIInventoryWheelScript::UpdateCurrentItemTitle() // FUNCTION: SHH 0x10dbb4b0
 {
 	TUITextScreenItem* pTitle = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("QuickInventory_CurrentItem_Title"));
@@ -510,7 +510,7 @@ void _UI::TUIInventoryWheelScript::UpdateCurrentItemTitle() // FUNCTION: SHH 0x1
 		}
 	}
 }
-
+// Returns the filled slot nearest to this one, or -1 if there is none. Wraps round only upward, from 11 to 0.
 int _UI::TUIInventoryWheelScript::GetClosestSelectedIndex(int index) const // FUNCTION: SHH 0x10dbb670
 {
 	if (m_dNodeList[index].IsAvailable())
@@ -536,7 +536,7 @@ int _UI::TUIInventoryWheelScript::GetClosestSelectedIndex(int index) const // FU
 	}
 	return closestIndex;
 }
-
+// Returns the slot under the mouse cursor, or the one a stick points at (slot 0 is up). Returns -1 if none.
 int _UI::TUIInventoryWheelScript::GetSelectedIndex() const // FUNCTION: SHH 0x10dbb790
 {
 	if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
@@ -597,7 +597,7 @@ int _UI::TUIInventoryWheelScript::GetSelectedIndex() const // FUNCTION: SHH 0x10
 		return (int)(selection + 0.5) % 12;
 	}
 }
-
+// Returns the number of slots that hold an item.
 int _UI::TUIInventoryWheelScript::GetNumberOfActiveNodes() const // FUNCTION: SHH 0x10dbbd70
 {
 	int nActive = 0;
@@ -608,7 +608,7 @@ int _UI::TUIInventoryWheelScript::GetNumberOfActiveNodes() const // FUNCTION: SH
 	}
 	return nActive;
 }
-
+// Opens the wheel, fills it from the player's inventory, freezes the game and shows the health bar.
 void _UI::TUIInventoryWheelScript::TurnOnWheel(bool bLockOn) // FUNCTION: SHH 0x10dbbdd0
 {
 	if (IsWheelActive())
@@ -631,7 +631,7 @@ void _UI::TUIInventoryWheelScript::TurnOnWheel(bool bLockOn) // FUNCTION: SHH 0x
 	if (pTurnOn)
 		pTurnOn->Trigger(0);
 }
-
+// Closes the wheel and lets the game go on. If asked to, also uses the selected item.
 void _UI::TUIInventoryWheelScript::TurnOffWheel(bool bEquipSelectedItem) // FUNCTION: SHH 0x10dbbef0
 {
 	ClearInspectionMode();
@@ -656,25 +656,25 @@ void _UI::TUIInventoryWheelScript::TurnOffWheel(bool bEquipSelectedItem) // FUNC
 		GetSilentHillScriptInterface()->TextMessage_Remove(TIDStringLiteral("IDS_INVESTIGATION_PLACE_BAD"));
 	}
 }
-
+// Highlights a slot of the wheel. The index is not checked.
 void _UI::TUIInventoryWheelScript::TurnOnController(int nodeIndex) // FUNCTION: SHH 0x10dbc160
 {
 	m_dNodeList[nodeIndex].TurnOn();
 }
 
-
+// Removes the highlight from a slot. The index is not checked, though callers may pass -1 for no selection.
 void _UI::TUIInventoryWheelScript::TurnOffController(int nodeIndex) // FUNCTION: SHH 0x10dbc180
 {
 	m_dNodeList[nodeIndex].TurnOff();
 }
 
-
+// Plays the "chosen" animation of a slot. The index is not checked, though it is -1 if none is selected.
 void _UI::TUIInventoryWheelScript::AnimateSelectedWeapon(int nodeIndex) // FUNCTION: SHH 0x10dbc1a0
 {
 	m_dNodeList[nodeIndex].Select();
 }
 
-
+// Uses the selected item on the investigation, a bound object or the player. Returns false if it was not used.
 bool _UI::TUIInventoryWheelScript::UseCurrentItem() // FUNCTION: SHH 0x10dbc1c0
 {
 	if (m_currentSelectedIndex == -1)
@@ -919,8 +919,8 @@ bool _UI::TUIInventoryWheelScript::UseCurrentItem() // FUNCTION: SHH 0x10dbc1c0
 
 
 
-
-
+// Uses a health drink (0) or a first aid kit (1) by running its script, and then removes or deletes it as its
+// settings say. Returns false if the player has none or the script reports no success.
 bool _UI::TUIInventoryWheelScript::UseHealthItem(int healthItemIndex) // FUNCTION: SHH 0x10dbd180
 {
 	if (healthItemIndex < 0 || healthItemIndex >= 2)
@@ -953,7 +953,7 @@ bool _UI::TUIInventoryWheelScript::UseHealthItem(int healthItemIndex) // FUNCTIO
 
 	return true;
 }
-
+// Names the icon and the controllers for each of the twelve slots.
 void _UI::TUIInventoryWheelScript::SetupNodeList() // FUNCTION: SHH 0x10dbd400
 {
 	m_dNodeList[0].Setup(TIDStringLiteral("QuickInventory_Item_Container_1"), TIDStringLiteral("QuickInventory_Item_TurnOn_1"), TIDStringLiteral("QuickInventory_Item_TurnOff_1"), TIDStringLiteral("QuickInventory_Item_Select_1"));
@@ -969,13 +969,13 @@ void _UI::TUIInventoryWheelScript::SetupNodeList() // FUNCTION: SHH 0x10dbd400
 	m_dNodeList[10].Setup(TIDStringLiteral("QuickInventory_Item_Container_11"), TIDStringLiteral("QuickInventory_Item_TurnOn_11"), TIDStringLiteral("QuickInventory_Item_TurnOff_11"), TIDStringLiteral("QuickInventory_Item_Select_11"));
 	m_dNodeList[11].Setup(TIDStringLiteral("QuickInventory_Item_Container_12"), TIDStringLiteral("QuickInventory_Item_TurnOn_12"), TIDStringLiteral("QuickInventory_Item_TurnOff_12"), TIDStringLiteral("QuickInventory_Item_Select_12"));
 }
-
+// Empties all twelve slots and hides their icons.
 void _UI::TUIInventoryWheelScript::ClearNodeList() // FUNCTION: SHH 0x10dbe110
 {
 	for (int i = 0; i < 12; i++)
 		m_dNodeList[i].Clear();
 }
-
+// Puts the player's quick inventory items in the slots from the first one on. Serum goes in the last slot.
 void _UI::TUIInventoryWheelScript::PopulateNodeList() // FUNCTION: SHH 0x10dbe150
 {
 	ICharacter* pCharacter = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -1022,19 +1022,19 @@ void _UI::TUIInventoryWheelScript::PopulateNodeList() // FUNCTION: SHH 0x10dbe15
 			pNumberOfSerum->SetNonLocalizedText(stringNumberOfSerum);
 	}
 }
-
+// Assigns the health drink and the first aid kit to the two health items.
 void _UI::TUIInventoryWheelScript::SetupHealthItems() // FUNCTION: SHH 0x10dbe590
 {
 	m_dHealthList[0].Setup("pill_bottle", TIDStringLiteral("QuickInventory_HealthDrink"));
 	m_dHealthList[1].Setup("firstaid", TIDStringLiteral("QuickInventory_FirstAidKit"));
 }
-
+// Empties both health items, which dims their icons and sets their numbers to 0.
 void _UI::TUIInventoryWheelScript::ClearHealthItems() // FUNCTION: SHH 0x10dbe690
 {
 	for (int i = 0; i < 2; i++)
 		m_dHealthList[i].Clear();
 }
-
+// Fills in the health items the player carries, with their numbers.
 void _UI::TUIInventoryWheelScript::PopulateHealthItems() // FUNCTION: SHH 0x10dbe6d0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -1055,12 +1055,12 @@ void _UI::TUIInventoryWheelScript::PopulateHealthItems() // FUNCTION: SHH 0x10db
 		}
 	}
 }
-
+// Returns the HUD controller that opens the wheel.
 _UI::TUIController* _UI::TUIInventoryWheelScript::GetWheelTurnOnController() const // FUNCTION: SHH 0x10dbe8a0
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("QuickInventory_TurnOn"));
 }
-
+// Returns the HUD controller that closes the wheel.
 _UI::TUIController* _UI::TUIInventoryWheelScript::GetWheelTurnOffController() const // FUNCTION: SHH 0x10dbe950
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("QuickInventory_TurnOff"));

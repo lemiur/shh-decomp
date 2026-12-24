@@ -10,9 +10,9 @@
 
 
 
-
-
-
+// First form: a swipe with the front left arm, which can hit between frames 36 and 51. The player can dodge to
+// the right just before. The arm's collision is off during the swipe. At frame 75 a heavy attack input leads on
+// to the left stomp that ends the combo.
 short sq_idx_Amnion_HF_LArmSwipe;
 SCRIPT_SEQUENCE(seq_Amnion_HF_LArmSwipe, char_script_Amnion, "Amnion_HF_LArmSwipe", sq_idx_Amnion_HF_LArmSwipe) // FUNCTION: SHH 0x10a8e470
 
@@ -64,7 +64,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_LArmSwipe, char_script_Amnion) // FUNCTION: S
 	c.Melee_OfferPerfectDefense("Dodge_R_Amn", 34, 34, 19);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_LArmSwipe)
-
+// First form: a swipe with the front right arm. A heavy attack input at frame 80 adds the right-arm slam.
 short sq_idx_Amnion_HF_RArmSwipe;
 SCRIPT_SEQUENCE(seq_Amnion_HF_RArmSwipe, char_script_Amnion, "Amnion_HF_RArmSwipe", sq_idx_Amnion_HF_RArmSwipe) // FUNCTION: SHH 0x10a8ed10
 
@@ -116,7 +116,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmSwipe, char_script_Amnion) // FUNCTION: S
 	c.Melee_OfferPerfectDefense("Dodge_L_Amn", 34, 34, 19);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_RArmSwipe)
-
+// First form: sprays acid, one projectile every 0.15 s. It stops turning toward the player at tick 40.
 short sq_idx_Amnion_HF_AcidSpit;
 SCRIPT_SEQUENCE(seq_Amnion_HF_AcidSpit, char_script_Amnion, "Amnion_HF_AcidSpit", sq_idx_Amnion_HF_AcidSpit) // FUNCTION: SHH 0x10a8f5b0
 
@@ -230,7 +230,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_AcidSpit, char_script_Amnion) // FUNCTION: SH
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_AcidSpit)
-
+// First form: a hard slam with the right arm that a block does not stop. A sideways dodge roll avoids it.
 short sq_idx_Amnion_HF_RArmImpale;
 SCRIPT_SEQUENCE(seq_Amnion_HF_RArmImpale, char_script_Amnion, "Amnion_HF_RArmImpale", sq_idx_Amnion_HF_RArmImpale) // FUNCTION: SHH 0x10a904c0
 
@@ -307,7 +307,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmImpale, char_script_Amnion) // FUNCTION: 
 	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 36, 36, 19);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_RArmImpale)
-
+// First form: slow left stomp that ends the swipe combo. Most attacks then have to wait for 1.5 s.
 short sq_idx_Amnion_HF_LArmImpale_ComboEnder;
 SCRIPT_SEQUENCE(seq_Amnion_HF_LArmImpale_ComboEnder, char_script_Amnion, "Amnion_HF_LArmImpale_ComboEnder", sq_idx_Amnion_HF_LArmImpale_ComboEnder) // FUNCTION: SHH 0x10a91010
 
@@ -366,7 +366,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_LArmImpale_ComboEnder, char_script_Amnion) //
 	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 40, 40, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_LArmImpale_ComboEnder)
-
+// First form: slower right-arm slam that ends the swipe combo. Most attacks then have to wait for 1.5 s.
 short sq_idx_Amnion_HF_RArmImpale_ComboEnder;
 SCRIPT_SEQUENCE(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion, "Amnion_HF_RArmImpale_ComboEnder", sq_idx_Amnion_HF_RArmImpale_ComboEnder) // FUNCTION: SHH 0x10a91ae0
 
@@ -429,7 +429,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmImpale_ComboEnder, char_script_Amnion) //
 	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 36, 36, 19);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_RArmImpale_ComboEnder)
-
+// First form: stomp with the front left arm. The Amnion taunts afterwards if the hit made its target react.
 short sq_idx_Amnion_HF_GroundAttack;
 SCRIPT_SEQUENCE(seq_Amnion_HF_GroundAttack, char_script_Amnion, "Amnion_HF_GroundAttack", sq_idx_Amnion_HF_GroundAttack) // FUNCTION: SHH 0x10a92640
 
@@ -481,7 +481,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_GroundAttack, char_script_Amnion) // FUNCTION
 	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 40, 40, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_GroundAttack)
-
+// First form: opens the ground pound with a left stomp, unhurt by attacks, then slams with the right arm.
 short sq_idx_Amnion_HF_GroundPoundStarter;
 SCRIPT_SEQUENCE(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion, "Amnion_HF_GroundPoundStarter", sq_idx_Amnion_HF_GroundPoundStarter) // FUNCTION: SHH 0x10a92d10
 
@@ -536,7 +536,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_GroundPoundStarter, char_script_Amnion) // FU
 	c.Melee_OfferPerfectDefense("DodgeRoll_LR", 40, 40, 20);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_GroundPoundStarter)
-
+// First form: jumps and lands on its body, hitting all around it. It takes damage but is not pushed back.
 short sq_idx_Amnion_HF_ClearOut;
 SCRIPT_SEQUENCE(seq_Amnion_HF_ClearOut, char_script_Amnion, "Amnion_HF_ClearOut", sq_idx_Amnion_HF_ClearOut) // FUNCTION: SHH 0x10a935d0
 
@@ -653,7 +653,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_ClearOut, char_script_Amnion) // FUNCTION: SH
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_ClearOut)
-
+// Plays the first 45 frames of the body slam backward. It cannot hit, and attacks do not hurt it.
 short sq_idx_Amnion_HF_ClearOutFake;
 SCRIPT_SEQUENCE(seq_Amnion_HF_ClearOutFake, char_script_Amnion, "Amnion_HF_ClearOutFake", sq_idx_Amnion_HF_ClearOutFake) // FUNCTION: SHH 0x10a94610
 
@@ -683,8 +683,8 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_ClearOutFake, char_script_Amnion) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_ClearOutFake)
 
 
-
-
+// Second form: a swipe with the bottom left arm, which can hit between frames 32 and 53. At frame 58 the AI may
+// follow it with a backhand from the same arm, with or without a turn of the body.
 short sq_idx_Amnion_BF_LArmSwipe;
 SCRIPT_SEQUENCE(seq_Amnion_BF_LArmSwipe, char_script_Amnion, "Amnion_BF_LArmSwipe", sq_idx_Amnion_BF_LArmSwipe) // FUNCTION: SHH 0x10a948a0
 
@@ -735,7 +735,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LArmSwipe, char_script_Amnion) // FUNCTION: S
 	c.Melee_OfferPerfectDefense("Dodge_R_Amn", 29, 29, 21);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_LArmSwipe)
-
+// Second form: a swipe with the bottom right arm. At frame 54 the AI may follow it with a right backhand.
 short sq_idx_Amnion_BF_RArmSwipe;
 SCRIPT_SEQUENCE(seq_Amnion_BF_RArmSwipe, char_script_Amnion, "Amnion_BF_RArmSwipe", sq_idx_Amnion_BF_RArmSwipe) // FUNCTION: SHH 0x10a954c0
 
@@ -788,7 +788,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RArmSwipe, char_script_Amnion) // FUNCTION: S
 	c.Melee_OfferPerfectDefense("Dodge_L_Amn", 29, 29, 21);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_RArmSwipe)
-
+// Second form: backhand with the bottom left arm after the swipe. Most attacks then have to wait for 1.5 s.
 short sq_idx_Amnion_BF_LBackHand;
 SCRIPT_SEQUENCE(seq_Amnion_BF_LBackHand, char_script_Amnion, "Amnion_BF_LBackHand", sq_idx_Amnion_BF_LBackHand) // FUNCTION: SHH 0x10a96200
 
@@ -838,7 +838,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LBackHand, char_script_Amnion) // FUNCTION: S
 	c.Melee_OfferPerfectDefense("Dodge_L_Amn", 30, 30, 21);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_LBackHand)
-
+// Second form: left backhand with a turn of the body. It keeps turning toward the player after tick 57.
 short sq_idx_Amnion_BF_LBackHandTurn;
 SCRIPT_SEQUENCE(seq_Amnion_BF_LBackHandTurn, char_script_Amnion, "Amnion_BF_LBackHandTurn", sq_idx_Amnion_BF_LBackHandTurn) // FUNCTION: SHH 0x10a96e10
 
@@ -910,7 +910,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LBackHandTurn, char_script_Amnion) // FUNCTIO
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_LBackHandTurn)
-
+// Second form: backhand with the bottom right arm after the swipe. Most attacks then have to wait for 1.5 s.
 short sq_idx_Amnion_BF_RBackHand;
 SCRIPT_SEQUENCE(seq_Amnion_BF_RBackHand, char_script_Amnion, "Amnion_BF_RBackHand", sq_idx_Amnion_BF_RBackHand) // FUNCTION: SHH 0x10a97ff0
 
@@ -963,7 +963,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHand, char_script_Amnion) // FUNCTION: S
 	c.Melee_OfferPerfectDefense("Dodge_R_Amn", 30, 30, 21);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_RBackHand)
-
+// Second form: right backhand with a turn of the body. It keeps turning toward the player after tick 57.
 short sq_idx_Amnion_BF_RBackHandTurn;
 SCRIPT_SEQUENCE(seq_Amnion_BF_RBackHandTurn, char_script_Amnion, "Amnion_BF_RBackHandTurn", sq_idx_Amnion_BF_RBackHandTurn) // FUNCTION: SHH 0x10a98db0
 
@@ -1029,7 +1029,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RBackHandTurn, char_script_Amnion) // FUNCTIO
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_RBackHandTurn)
-
+// Second form: a snap with the bottom left arm. Another light attack input leads on to the right arm.
 short sq_idx_Amnion_BF_LArmSnap;
 SCRIPT_SEQUENCE(seq_Amnion_BF_LArmSnap, char_script_Amnion, "Amnion_BF_LArmSnap", sq_idx_Amnion_BF_LArmSnap) // FUNCTION: SHH 0x10a99c20
 
@@ -1072,7 +1072,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_LArmSnap, char_script_Amnion) // FUNCTION: SH
 	c.Melee_OfferPerfectDefense("Dodge_LR_Amn", 15, 15, 14);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_LArmSnap)
-
+// Second form: a snap with the bottom right arm. Another light attack input leads on to the left arm.
 short sq_idx_Amnion_BF_RArmSnap;
 SCRIPT_SEQUENCE(seq_Amnion_BF_RArmSnap, char_script_Amnion, "Amnion_BF_RArmSnap", sq_idx_Amnion_BF_RArmSnap) // FUNCTION: SHH 0x10a9a4b0
 
@@ -1115,7 +1115,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_RArmSnap, char_script_Amnion) // FUNCTION: SH
 	c.Melee_OfferPerfectDefense("Dodge_LR_Amn", 15, 15, 14);
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_RArmSnap)
-
+// Second form: spits a spread of five acid projectiles every 0.2 s. Attacks do not hurt it meanwhile.
 short sq_idx_Amnion_BF_AcidSpit;
 SCRIPT_SEQUENCE(seq_Amnion_BF_AcidSpit, char_script_Amnion, "Amnion_BF_AcidSpit", sq_idx_Amnion_BF_AcidSpit) // FUNCTION: SHH 0x10a9ae00
 
@@ -1205,7 +1205,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_AcidSpit, char_script_Amnion) // FUNCTION: SH
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_AcidSpit)
-
+// Second form: plays the two-arm close animation only. No arm can hit, and normal behavior follows.
 short sq_idx_Amnion_BF_TwoArmClose;
 SCRIPT_SEQUENCE(seq_Amnion_BF_TwoArmClose, char_script_Amnion, "Amnion_BF_TwoArmClose", sq_idx_Amnion_BF_TwoArmClose) // FUNCTION: SHH 0x10a9bf60
 
@@ -1224,7 +1224,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmClose) // FUNCTION: SHH 0x10a9bff0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TwoArmClose, char_script_Amnion) // FUNCTION: SHH 0x10a9c100
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_TwoArmClose)
-
+// Second form: smashes both bottom arms into the ground, unhurt by attacks. The arms then stay stuck.
 short sq_idx_Amnion_BF_TwoArmSmash;
 SCRIPT_SEQUENCE(seq_Amnion_BF_TwoArmSmash, char_script_Amnion, "Amnion_BF_TwoArmSmash", sq_idx_Amnion_BF_TwoArmSmash) // FUNCTION: SHH 0x10a9c130
 
@@ -1311,7 +1311,7 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TwoArmSmash, char_script_Amnion) // FUNCTION:
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_TwoArmSmash)
-
+// The 'ground' version of the two-arm smash. Attacks can hurt the Amnion here, unlike in the other version.
 short sq_idx_Amnion_BF_GroundTwoArmSmash;
 SCRIPT_SEQUENCE(seq_Amnion_BF_GroundTwoArmSmash, char_script_Amnion, "Amnion_BF_GroundTwoArmSmash", sq_idx_Amnion_BF_GroundTwoArmSmash) // FUNCTION: SHH 0x10a9cdc0
 

@@ -23,18 +23,18 @@ TDbgXmlPropertyReader::TDbgField::TDbgField(const char* fieldName) : m_name(fiel
 {
 
 }
-
+// Compares only the names of the fields, not their values.
 bool TDbgXmlPropertyReader::TDbgField::operator==(const TDbgXmlPropertyReader::TDbgField& other) // FUNCTION: SHH 0x1080afd0
 {
 	return m_name == other.m_name;
 }
 
-
+// Accepts any value; field types with limits override this.
 bool TDbgXmlPropertyReader::TDbgField::VerifyData() // FUNCTION: SHH 0x1080b020
 {
 	return true;
 }
-
+// Returns the name of the setting, which is also its XML attribute name.
 TString TDbgXmlPropertyReader::TDbgField::GetName() // FUNCTION: SHH 0x1080b030
 {
 	return m_name;
@@ -44,7 +44,7 @@ TString TDbgXmlPropertyReader::TDbgField::GetName() // FUNCTION: SHH 0x1080b030
 
 
 
-
+// Remembers a reference to the setting and its value now, so that later changes can be noticed.
 TDbgXmlPropertyReader::TDbgFieldBool::TDbgFieldBool(bool& data, const char* fieldName) : TDbgField(fieldName), m_data(data), m_oldValue(data) // FUNCTION: SHH 0x1080b070
 {
 
@@ -54,12 +54,12 @@ void TDbgXmlPropertyReader::TDbgFieldBool::SetDbgFieldValues(TSpecialFXFieldDbgD
 	TI_C_D_D_FieldBool* newField = new TI_C_D_D_FieldBool(field->GetMasterDisplay(), m_name, m_data);
 	field->AddField(newField);
 }
-
+// Returns true if the setting has changed since the editor read it.
 bool TDbgXmlPropertyReader::TDbgFieldBool::GetUpdated() // FUNCTION: SHH 0x1080b150
 {
 	return m_data != m_oldValue;
 }
-
+// Transfers the on/off setting to or from an XML attribute with the field's name.
 void TDbgXmlPropertyReader::TDbgFieldBool::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080b180 // Verify the bool attribute formatter and name conversion.
 { f.XML_Attr(*m_name, m_data);
 }
@@ -67,7 +67,7 @@ void TDbgXmlPropertyReader::TDbgFieldBool::XML_Serialize(TXMLPropertyFormatter& 
 
 
 
-
+// Remembers a reference to the setting, its value now and the limits for VerifyData().
 TDbgXmlPropertyReader::TDbgFieldInt::TDbgFieldInt(int& data, const char* fieldName, int min, int max) : TDbgField(fieldName), m_data(data), m_oldValue(data), m_min(min), m_max(max) // FUNCTION: SHH 0x1080b1c0
 {
 
@@ -77,17 +77,17 @@ void TDbgXmlPropertyReader::TDbgFieldInt::SetDbgFieldValues(TSpecialFXFieldDbgDi
 	TI_C_D_D_FieldSlong* newField = new TI_C_D_D_FieldSlong(field->GetMasterDisplay(), m_name, m_data, 1);
 	field->AddField(newField);
 }
-
+// Returns true if the number lies within its limits.
 bool TDbgXmlPropertyReader::TDbgFieldInt::VerifyData() // FUNCTION: SHH 0x1080b2c0
 {
 	return (m_data <= m_max && m_data >= m_min);
 }
-
+// Returns true if the number has changed since the editor read it.
 bool TDbgXmlPropertyReader::TDbgFieldInt::GetUpdated() // FUNCTION: SHH 0x1080b300
 {
 	return m_data != m_oldValue;
 }
-
+// Transfers the number to or from an XML attribute with the field's name.
 void TDbgXmlPropertyReader::TDbgFieldInt::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080b320
 { f.XML_Attr(*m_name, m_data);
 }
@@ -95,7 +95,7 @@ void TDbgXmlPropertyReader::TDbgFieldInt::XML_Serialize(TXMLPropertyFormatter& f
 
 
 
-
+// Remembers a reference to the unsigned setting, its value now and the limits for VerifyData().
 TDbgXmlPropertyReader::TDbgFieldUInt::TDbgFieldUInt(unsigned int& data, const char* fieldName, unsigned int min, unsigned int max) : TDbgField(fieldName), m_data(data), m_oldValue(data), m_min(min), m_max(max) // FUNCTION: SHH 0x1080b360
 {
 
@@ -105,17 +105,17 @@ void TDbgXmlPropertyReader::TDbgFieldUInt::SetDbgFieldValues(TSpecialFXFieldDbgD
 	TI_C_D_D_FieldUlong* newField = new TI_C_D_D_FieldUlong(field->GetMasterDisplay(), m_name, m_data, 1);
 	field->AddField(newField);
 }
-
+// Returns true if the unsigned number lies within its limits.
 bool TDbgXmlPropertyReader::TDbgFieldUInt::VerifyData() // FUNCTION: SHH 0x1080b460
 {
 	return (m_data <= m_max && m_data >= m_min);
 }
-
+// Returns true if the unsigned number has changed since the editor read it.
 bool TDbgXmlPropertyReader::TDbgFieldUInt::GetUpdated() // FUNCTION: SHH 0x1080b4a0
 {
 	return m_data != m_oldValue;
 }
-
+// Transfers the unsigned number to or from an XML attribute with the field's name.
 void TDbgXmlPropertyReader::TDbgFieldUInt::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080b4c0
 { f.XML_Attr(*m_name, m_data);
 }
@@ -123,28 +123,28 @@ void TDbgXmlPropertyReader::TDbgFieldUInt::XML_Serialize(TXMLPropertyFormatter& 
 
 
 
-
+// Remembers a reference to the setting and its value now. The limits are kept but never checked.
 TDbgXmlPropertyReader::TDbgFieldFlt::TDbgFieldFlt(float& data, const char* fieldName, float min, float max) : TDbgField(fieldName), m_data(data), m_oldValue(data), m_min(min), m_max(max) // FUNCTION: SHH 0x1080b500
 {
 
 }
-
+// Adds a line to the editor where the number can be changed in steps of 0.1.
 void TDbgXmlPropertyReader::TDbgFieldFlt::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // FUNCTION: SHH 0x1080b560
 {
 	TI_C_D_D_FieldFloat* newField = new TI_C_D_D_FieldFloat(field->GetMasterDisplay(), m_name, m_data, 0.1f);
 	field->AddField(newField);
 }
-
+// Returns true if the number has changed at all since the editor read it.
 bool TDbgXmlPropertyReader::TDbgFieldFlt::GetUpdated() // FUNCTION: SHH 0x1080b610
 {
 	return m_data != m_oldValue;
 }
-
+// Always returns true, even for a number outside the limits.
 bool TDbgXmlPropertyReader::TDbgFieldFlt::VerifyData() // FUNCTION: SHH 0x1080b650
 {
 	return true;
 }
-
+// Transfers the floating point number to or from an XML attribute with the field's name.
 void TDbgXmlPropertyReader::TDbgFieldFlt::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080b660 // Verify the float attribute formatter and name conversion.
 { f.XML_Attr(*m_name, m_data);
 }
@@ -152,23 +152,23 @@ void TDbgXmlPropertyReader::TDbgFieldFlt::XML_Serialize(TXMLPropertyFormatter& f
 
 
 
-
+// Remembers a reference to the text and a copy of it as it is now.
 TDbgXmlPropertyReader::TDbgFieldStr::TDbgFieldStr(TString& data, const char* fieldName) : TDbgField(fieldName), m_data(data), m_oldValue(data) // FUNCTION: SHH 0x1080b6a0
 {
 
 }
-
+// Adds a line to the editor where the text can be changed.
 void TDbgXmlPropertyReader::TDbgFieldStr::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // FUNCTION: SHH 0x1080b710
 {
 	TI_C_D_D_FieldTString* newField = new TI_C_D_D_FieldTString(field->GetMasterDisplay(), m_name, m_data);
 	field->AddField(newField);
 }
-
+// Returns true if the text has changed since the editor read it.
 bool TDbgXmlPropertyReader::TDbgFieldStr::GetUpdated() // FUNCTION: SHH 0x1080b7b0
 {
 	return m_data != m_oldValue;
 }
-
+// Transfers the text to or from an XML attribute with the field's name.
 void TDbgXmlPropertyReader::TDbgFieldStr::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080b810 // Verify the string attribute formatter and name conversion.
 { f.XML_Attr(*m_name, m_data);
 }
@@ -176,12 +176,12 @@ void TDbgXmlPropertyReader::TDbgFieldStr::XML_Serialize(TXMLPropertyFormatter& f
 
 
 
-
+// Remembers a reference to the color and a copy of it as it is now.
 TDbgXmlPropertyReader::TDbgFieldClr::TDbgFieldClr(TRGB& data, const char* fieldName) : TDbgField(fieldName), m_data(data), m_oldValue(data) // FUNCTION: SHH 0x1080b850
 {
 
 }
-
+// Adds three lines to the editor, for red, green and blue, each changed in steps of 0.1.
 void TDbgXmlPropertyReader::TDbgFieldClr::SetDbgFieldValues(TSpecialFXFieldDbgDisplay* field) // FUNCTION: SHH 0x1080b8b0
 {
 	TI_C_D_D_FieldFloat* red = new TI_C_D_D_FieldFloat(field->GetMasterDisplay(), m_name + TString(" Red"), m_data.r, 0.1f);
@@ -191,12 +191,12 @@ void TDbgXmlPropertyReader::TDbgFieldClr::SetDbgFieldValues(TSpecialFXFieldDbgDi
 	field->AddField(green);
 	field->AddField(blue);
 }
-
+// Returns true if the color has changed since the editor read it.
 bool TDbgXmlPropertyReader::TDbgFieldClr::GetUpdated() // FUNCTION: SHH 0x1080bc30
 {
 	return m_data != m_oldValue;
 }
-
+// Transfers the color to or from an XML element with the field's name.
 void TDbgXmlPropertyReader::TDbgFieldClr::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080bcb0
 { f.XML_Element(*m_name, m_data, 0, "id");
 }
@@ -205,12 +205,12 @@ void TDbgXmlPropertyReader::TDbgFieldClr::XML_Serialize(TXMLPropertyFormatter& f
 
 
 
-
+// Starts without fields: an existing effect that is not active and not due to be written.
 TDbgXmlPropertyReader::TDbgSpecialFX::TDbgSpecialFX(const char* FXname) : m_name(FXname), m_bActive(false), m_bOutput(false), m_bCreatedFX(false), m_outputCount(0) // FUNCTION: SHH 0x1080bcf0
 {
 
 }
-
+// Leaves the fields alive, because copies of this object share them. Clear() deletes them.
 TDbgXmlPropertyReader::TDbgSpecialFX::~TDbgSpecialFX() // FUNCTION: SHH 0x1080bd70
 {
 
@@ -287,22 +287,22 @@ void TDbgXmlPropertyReader::TDbgSpecialFX::SetDbgFieldValues(TSpecialFXDbgDispla
 		fx->AddElement(newField);
 	}
 }
-
+// Returns the name of the effect.
 TString TDbgXmlPropertyReader::TDbgSpecialFX::GetName() // FUNCTION: SHH 0x1080c4c0
 {
 	return m_name;
 }
-
+// Marks the effect as the one that is shown now, or not. The editor draws active effects in yellow.
 void TDbgXmlPropertyReader::TDbgSpecialFX::SetActive(bool active) // FUNCTION: SHH 0x1080c500
 {
 	m_bActive = active;
 }
-
+// Returns true if the effect is marked as the one that is shown now.
 bool TDbgXmlPropertyReader::TDbgSpecialFX::IsActive() // FUNCTION: SHH 0x1080c520
 {
 	return m_bActive;
 }
-
+// Writes all fields if one of them has changed or if output was requested, and clears the request.
 void TDbgXmlPropertyReader::TDbgSpecialFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080c540
 {
 	if (GetUpdated() || m_bOutput)
@@ -314,7 +314,7 @@ void TDbgXmlPropertyReader::TDbgSpecialFX::XML_Serialize(TXMLPropertyFormatter& 
 		m_bOutput = false;
 	}
 }
-
+// Returns true if any field of the effect has changed since the editor read it.
 bool TDbgXmlPropertyReader::TDbgSpecialFX::GetUpdated() // FUNCTION: SHH 0x1080c5c0
 {
 	for (int i = m_dFields.Length() - 1; i >= 0; i--)
@@ -331,7 +331,7 @@ bool TDbgXmlPropertyReader::TDbgSpecialFX::GetUpdated() // FUNCTION: SHH 0x1080c
 
 
 
-
+// Starts an empty group for the effects of one type, named after the type, such as "SFX_Fog".
 TDbgXmlPropertyReader::TDbgSpecialFXGroup::TDbgSpecialFXGroup(const char* grpName) : m_name(grpName) // FUNCTION: SHH 0x1080c630
 {
 
@@ -340,12 +340,12 @@ TDbgXmlPropertyReader::TDbgSpecialFXGroup::~TDbgSpecialFXGroup() // FUNCTION: SH
 {
 
 }
-
+// Adds a copy of the effect to the group. The copy shares the fields of the original.
 void TDbgXmlPropertyReader::TDbgSpecialFXGroup::AddEffect(TDbgXmlPropertyReader::TDbgSpecialFX& newFX) // FUNCTION: SHH 0x1080c6f0
 { m_dEffects.Add(newFX);
 }
 
-
+// Adds an entry to the editor for each effect in the group, in yellow for active ones.
 void TDbgXmlPropertyReader::TDbgSpecialFXGroup::SetDbgFieldValues(TSpecialFXGroupDbgDisplay* grp) // FUNCTION: SHH 0x1080c710
 {
 	for (int i = m_dEffects.Length() - 1; i >= 0; i--)
@@ -359,12 +359,12 @@ void TDbgXmlPropertyReader::TDbgSpecialFXGroup::SetDbgFieldValues(TSpecialFXGrou
 		grp->AddElement(newFX);
 	}
 }
-
+// Returns the name of the effect type, such as "SFX_Fog".
 TString TDbgXmlPropertyReader::TDbgSpecialFXGroup::GetName() // FUNCTION: SHH 0x1080c890
 {
 	return m_name;
 }
-
+// Deletes the fields of all effects in the group and empties it.
 void TDbgXmlPropertyReader::TDbgSpecialFXGroup::Clear() // FUNCTION: SHH 0x1080c8d0
 {
 	for (int i = m_dEffects.Length() - 1; i >= 0; i--)
@@ -374,7 +374,7 @@ void TDbgXmlPropertyReader::TDbgSpecialFXGroup::Clear() // FUNCTION: SHH 0x1080c
 	m_dEffects.Clear();
 	m_dEffects.Shrink();
 }
-
+// Writes the effects of this type that have changed.
 void TDbgXmlPropertyReader::TDbgSpecialFXGroup::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080c950
 {
 	for (int i = m_dEffects.Length() - 1; i >= 0; i--)
@@ -385,7 +385,7 @@ void TDbgXmlPropertyReader::TDbgSpecialFXGroup::XML_Serialize(TXMLPropertyFormat
 		}
 	}
 }
-
+// Returns true if any effect of this type has changed.
 bool TDbgXmlPropertyReader::TDbgSpecialFXGroup::GetUpdated() // FUNCTION: SHH 0x1080c9d0
 {
 	for (int i = m_dEffects.Length() - 1; i >= 0; i--)
@@ -402,7 +402,7 @@ bool TDbgXmlPropertyReader::TDbgSpecialFXGroup::GetUpdated() // FUNCTION: SHH 0x
 
 
 
-
+// Creates an empty group for each type of effect. The name is "Global" or "Triggerable".
 TDbgXmlPropertyReader::TDbgSpecialFXGroupList::TDbgSpecialFXGroupList(const char* grpName) : m_name(grpName), m_pCurrentFX(0) // FUNCTION: SHH 0x1080ca30
 {
 	for (int i = 0; i < XML_SFX_COUNT; i++)
@@ -416,7 +416,7 @@ TDbgXmlPropertyReader::TDbgSpecialFXGroupList::~TDbgSpecialFXGroupList() // FUNC
 
 }
 
-
+// Reads the fields of all effects in the list, sorted by type. Global effects that are on count as active.
 void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::SerializeGrpLst(TXMLEffectsGroup* grpLst, TDbgXmlPropertyReader& reader) // FUNCTION: SHH 0x1080cb50
 {
 	for (int i = grpLst->m_effects.Length() - 1; i >= 0; i--)
@@ -432,7 +432,7 @@ void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::SerializeGrpLst(TXMLEffectsG
 		m_pCurrentFX = 0;
 	}
 }
-
+// Adds an entry to the editor for each type of effect, including types without effects.
 void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::SetDbgFieldValues(TSpecialFXGroupListDbgDisplay* grpList) // FUNCTION: SHH 0x1080cd00
 {
 	for (int i = m_dEffectsGroups.Length() - 1; i >= 0; i--)
@@ -442,17 +442,17 @@ void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::SetDbgFieldValues(TSpecialFX
 		grpList->AddElement(newGrp);
 	}
 }
-
+// Returns the effect whose fields are being read, or null when none is.
 TDbgXmlPropertyReader::TDbgSpecialFX* TDbgXmlPropertyReader::TDbgSpecialFXGroupList::GetCurrentFX() // FUNCTION: SHH 0x1080ce40
 {
 	return m_pCurrentFX;
 }
-
+// Returns the name of the list, "Global" or "Triggerable".
 TString TDbgXmlPropertyReader::TDbgSpecialFXGroupList::GetName() // FUNCTION: SHH 0x1080ce60
 {
 	return m_name;
 }
-
+// Deletes the fields of all effects in the list, and the groups themselves.
 void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::Clear() // FUNCTION: SHH 0x1080cea0
 {
 	for (int i = m_dEffectsGroups.Length() - 1; i >= 0; i--)
@@ -462,7 +462,7 @@ void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::Clear() // FUNCTION: SHH 0x1
 	m_dEffectsGroups.Clear();
 	m_dEffectsGroups.Shrink();
 }
-
+// Writes the effect types that contain changes, each as an element named without the "SFX_" prefix.
 void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1080cf20
 {
 	for (int i = m_dEffectsGroups.Length() - 1; i >= 0; i--)
@@ -475,7 +475,7 @@ void TDbgXmlPropertyReader::TDbgSpecialFXGroupList::XML_Serialize(TXMLPropertyFo
 		}
 	}
 }
-
+// Returns true if any effect in the list has changed.
 bool TDbgXmlPropertyReader::TDbgSpecialFXGroupList::GetUpdated() // FUNCTION: SHH 0x1080d010
 {
 	for (int i = m_dEffectsGroups.Length() - 1; i >= 0; i--)
@@ -490,58 +490,58 @@ bool TDbgXmlPropertyReader::TDbgSpecialFXGroupList::GetUpdated() // FUNCTION: SH
 
 
 
-
+// Returns the list of effects that is being read, or null when none is.
 TDbgXmlPropertyReader::TDbgSpecialFXGroupList* TDbgXmlPropertyReader::GetCurrentGroup() // FUNCTION: SHH 0x1080d070
 {
 	return m_pCurrentGrp;
 }
-
+// Starts empty; GetDbgInfo() reads the effects and SetMasterDisplay() sets where errors are shown.
 TDbgXmlPropertyReader::TDbgXmlPropertyReader() : m_pCurrentGrp(0), m_pMasterDisplay(0), m_isCreating(false) // FUNCTION: SHH 0x1080d090
 {
 
 }
-
+// Deletes the fields that were made for the editor. The effects themselves stay.
 TDbgXmlPropertyReader::~TDbgXmlPropertyReader() // FUNCTION: SHH 0x1080d0d0
 {
 	Clear();
 }
-
+// Adds an on/off setting to the effect that is being read. In a newly created effect, also switches it off.
 bool TDbgXmlPropertyReader::XML_Attr(const char* attrName, bool& field) // FUNCTION: SHH 0x1080d120
 {
 	GetCurrentGroup()->GetCurrentFX()->AddBool(attrName, field);
 	return true;
 }
-
+// Adds a whole number with its limits to the effect that is being read.
 bool TDbgXmlPropertyReader::XML_Attr(const char* attrName, int& field, int min, int max) // FUNCTION: SHH 0x1080d150
 {
 	GetCurrentGroup()->GetCurrentFX()->AddInt(attrName, field, min, max);
 	return true;
 }
-
+// Adds an unsigned number with its limits to the effect that is being read.
 bool TDbgXmlPropertyReader::XML_Attr(const char* attrName, unsigned int& field, unsigned int min, unsigned int max) // FUNCTION: SHH 0x1080d190
 {
 	GetCurrentGroup()->GetCurrentFX()->AddUInt(attrName, field, min, max);
 	return true;
 }
-
+// Adds a floating point number with its limits to the effect that is being read.
 bool TDbgXmlPropertyReader::XML_Attr(const char* attrName, float& field, float min, float max) // FUNCTION: SHH 0x1080d1d0
 {
 	GetCurrentGroup()->GetCurrentFX()->AddFlt(attrName, field, min, max);
 	return true;
 }
-
+// Adds a text to the effect that is being read.
 bool TDbgXmlPropertyReader::XML_Attr(const char* attrName, TString& field) // FUNCTION: SHH 0x1080d210
 {
 	GetCurrentGroup()->GetCurrentFX()->AddStr(attrName, field);
 	return true;
 }
-
+// Adds a color to the effect that is being read.
 void TDbgXmlPropertyReader::XML_Element(const char* elementName, TRGB& field) // FUNCTION: SHH 0x1080d240
 { GetCurrentGroup()->GetCurrentFX()->AddClr(elementName, field);
 }
 
-
-
+// Reads the fields of all effect lists, last list first. The rest of the class expects the triggerable effects
+// at index 0 and the global ones at index 1.
 void TDbgXmlPropertyReader::SerializeFXGroup(TXMLEffectsGroupManager* groupManager) // FUNCTION: SHH 0x1080d270
 {
 	for (int i = groupManager->m_effectsGroup.Length() - 1; i >= 0; i--)
@@ -553,13 +553,13 @@ void TDbgXmlPropertyReader::SerializeFXGroup(TXMLEffectsGroupManager* groupManag
 		m_pCurrentGrp = 0;
 	}
 }
-
+// Reads the fields of all effects that the effects manager has loaded.
 void TDbgXmlPropertyReader::GetDbgInfo() // FUNCTION: SHH 0x1080d350
 {
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SerializeConsoleDbgInfo(*this);
 }
 
-
+// Adds an entry to the editor for each list of effects.
 void TDbgXmlPropertyReader::SetDbgFieldValues(TSpecialFXMainGroupDbgDisplay* grpList) // FUNCTION: SHH 0x1080d370
 {
 	for (int i = m_dEffects.Length() - 1; i >= 0; i--)
@@ -569,7 +569,7 @@ void TDbgXmlPropertyReader::SetDbgFieldValues(TSpecialFXMainGroupDbgDisplay* grp
 		grpList->AddElement(newGrpLst);
 	}
 }
-
+// Deletes everything that was read from the effects.
 void TDbgXmlPropertyReader::Clear() // FUNCTION: SHH 0x1080d4b0
 {
 	for (int i = m_dEffects.Length() - 1; i >= 0; i--)
@@ -580,7 +580,7 @@ void TDbgXmlPropertyReader::Clear() // FUNCTION: SHH 0x1080d4b0
 	m_dEffects.Shrink();
 }
 
-
+// Shows one effect and marks it as the only active one of its type. False if it can't be found.
 bool TDbgXmlPropertyReader::SetActiveFX(const TString& group, const TString& name, bool triggerable) // FUNCTION: SHH 0x1080d520
 {
 	TDbgSpecialFXGroup* grp = 0;
@@ -655,8 +655,8 @@ bool TDbgXmlPropertyReader::SetActiveFX(const TString& group, const TString& nam
 
 
 
-
-
+// Creates a new effect of the type given by group, with most settings at 0, and adds it to the console. Returns
+// false if the type is unknown, the type can't be created or the name is already taken.
 bool TDbgXmlPropertyReader::CreateFX(const TString& group, const TString& name, bool triggerable, TSpecialFXGroupDbgDisplay* consoleGrp) // FUNCTION: SHH 0x1080d8f0
 {
 	int trig;
@@ -730,13 +730,13 @@ bool TDbgXmlPropertyReader::CreateFX(const TString& group, const TString& name, 
 
 
 
-
+// Writes the changed effects to two XML files, one for the global effects and one for the triggerable ones.
 void TDbgXmlPropertyReader::XML_Serialize() // FUNCTION: SHH 0x1080dd30
 {
 	TXMLDataLoader::XML_Serialize("Temp_Global_FXData", m_dEffects[1], TFileName("Temp_Global_FX_Data.xml", LOWERCASE));
 	TXMLDataLoader::XML_Serialize("Temp_Triggerable_FX_Data", m_dEffects[0], TFileName("Temp_Triggerable_FX_Data.xml", LOWERCASE));
 }
-
+// Writes one effect to its own numbered XML file, even if it has not changed.
 void TDbgXmlPropertyReader::XML_SerializeByName(const TString& group, const TString& name, bool triggerable) // FUNCTION: SHH 0x1080de10
 {
 	TDbgSpecialFXGroup* grp; // Retail leaves grp uninitialized when no group name matches.
@@ -799,8 +799,8 @@ void TDbgXmlPropertyReader::XML_SerializeByName(const TString& group, const TStr
 
 
 
-
-
+// Meant to load the resources of effects that were created in the editor. In fact BeginSerialization() empties
+// the manager's list of effects, so nothing is loaded and no effect can be activated any more.
 void TDbgXmlPropertyReader::Dbg_LockResources() // FUNCTION: SHH 0x1080e1f0 // Verify the resource locking sequence.
 {
 	StdGetInterface()->base.pIF->pRes->BeginDebugLock();
@@ -808,7 +808,7 @@ void TDbgXmlPropertyReader::Dbg_LockResources() // FUNCTION: SHH 0x1080e1f0 // V
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->EndSerialization();
 	StdGetInterface()->base.pIF->pRes->EndDebugLock();
 }
-
+// Sets the console display that shows the error messages.
 void TDbgXmlPropertyReader::SetMasterDisplay(TSpecialFXConsoleDisplay* pMasterDisplay) // FUNCTION: SHH 0x1080e240
 {
 	m_pMasterDisplay = pMasterDisplay;
@@ -827,12 +827,12 @@ void TDbgXmlPropertyReader::SetMasterDisplay(TSpecialFXConsoleDisplay* pMasterDi
 
 
 
-
+// Starts with no effects read and nothing being edited. They are read when the display is shown.
 TSpecialFXConsoleDisplay::TSpecialFXConsoleDisplay() : m_eUserInputState(INVALID), m_bXMLInfoObtained(false), m_userInputDisplay(0, TString("")), m_userInput(""), m_bCreateFX(false), m_clearEditorEffectsCommands(0), m_triggerCommands(0), m_ouputAllCommands(0), m_outputSelectedCommands(0), m_createFXCommands(0) // FUNCTION: SHH 0x1080e260
 {
 	SetLockInput(true);
 }
-
+// Sets up the line for typing names and the keys: T show, Q clear, S write one, O write all, C create.
 void TSpecialFXConsoleDisplay::CreateMainGroup(TI_C_D_D_ElementGroup* pMainGroup) // FUNCTION: SHH 0x1080e3a0
 {
 	TSpecialFXMainGroupDbgDisplay* pMasterDisplay = new TSpecialFXMainGroupDbgDisplay(this, TString(""));
@@ -858,7 +858,7 @@ void TSpecialFXConsoleDisplay::CreateMainGroup(TI_C_D_D_ElementGroup* pMainGroup
 	m_reader.SetMasterDisplay(this);
 	m_userInputDisplay.SetFocus(true);
 }
-
+// Shows the effects editor. The first time, it also reads all effects and builds the list.
 void TSpecialFXConsoleDisplay::Show() // FUNCTION: SHH 0x1080e820
 {
 	TInteractiveConsoleDebugDisplay::Show();
@@ -871,12 +871,12 @@ void TSpecialFXConsoleDisplay::Show() // FUNCTION: SHH 0x1080e820
 		m_bXMLInfoObtained = true;
 	}
 }
-
+// Hides the effects editor. What was read stays, so later changes elsewhere are not noticed.
 void TSpecialFXConsoleDisplay::Hide() // FUNCTION: SHH 0x1080e8b0
 { TInteractiveConsoleDebugDisplay::Hide();
 }
 
-
+// Shows the selected effect in the game and colors it yellow, or displays an error if none is selected.
 void TSpecialFXConsoleDisplay::TriggerCurrentFX() // FUNCTION: SHH 0x1080e8d0
 {
 	TSpecialFXGroupListDbgDisplay* grpList = rtti_cast<TSpecialFXGroupListDbgDisplay>(m_pMainGroup->GetFocusElement());
@@ -916,8 +916,8 @@ void TSpecialFXConsoleDisplay::TriggerCurrentFX() // FUNCTION: SHH 0x1080e8d0
 }
 
 
-
-
+// Draws the editor and runs its keys, or the line for typing the name of a new effect. After a value was
+// changed, shows the selected effect again. If creating a new effect fails, tries again on every frame.
 void TSpecialFXConsoleDisplay::DrawDebugInfo(const TRectangle& rec, const TVector2& vec) // FUNCTION: SHH 0x1080eb70
 {
 	switch (m_eUserInputState)
@@ -1074,7 +1074,7 @@ void TSpecialFXConsoleDisplay::DrawDebugInfo(const TRectangle& rec, const TVecto
 
 
 }
-
+// Starts or ends the editing of a value. Must not be called while a new effect is being named.
 void TSpecialFXConsoleDisplay::SetEditing(bool bEditing) // FUNCTION: SHH 0x1080f5b0
 {
 	ASSERT((bEditing && m_eUserInputState==INVALID) || (!bEditing && m_eUserInputState == VARIABLE_EDIT));
@@ -1087,12 +1087,12 @@ void TSpecialFXConsoleDisplay::SetEditing(bool bEditing) // FUNCTION: SHH 0x1080
 		m_eUserInputState = INVALID;
 	}
 }
-
+// Returns true while the fields of an effect are being edited.
 bool TSpecialFXConsoleDisplay::Editing() const // FUNCTION: SHH 0x1080f640
 {
 	return m_eUserInputState == VARIABLE_EDIT;
 }
-
+// Starts and ends the editing of the effect's fields, and changes the selected value.
 void TSpecialFXDbgDisplay::Tick() // FUNCTION: SHH 0x1080f660
 {
 	TSpecialFXConsoleDisplay* pMaster = rtti_cast<TSpecialFXConsoleDisplay>(m_pMaster);
@@ -1155,8 +1155,8 @@ void TSpecialFXDbgDisplay::Tick() // FUNCTION: SHH 0x1080f660
 
 }
 
-
-
+// Creates the entry for one effect. Enter starts editing its fields, Esc ends it, and the Left and Right keys
+// lower and raise the selected value.
 TSpecialFXDbgDisplay::TSpecialFXDbgDisplay(TInteractiveConsoleDebugDisplay* pMaster, const TString& title) : TI_C_D_D_ElementGroup(pMaster, title), m_bEditing(false), m_startEditCommands(pMaster), m_endEditCommands(pMaster), m_valueTickUpCommands(pMaster), m_valueTickDownCommands(pMaster) // FUNCTION: SHH 0x1080fa50
 {
 	TI_C_D_D_ElementGroup::SetStandard(this, false);
@@ -1173,7 +1173,7 @@ void TSpecialFXDbgDisplay::AddElement(TI_C_D_D_Element* element) // FUNCTION: SH
 	TI_C_D_D_ElementGroup::AddElement(element);
 }
 
-
+// Updates the effects of one type. While a value is being edited, only the selected effect is drawn.
 void TSpecialFXGroupDbgDisplay::Tick() // FUNCTION: SHH 0x1080fc70 // Verify group command handling and inherited tick order.
 {
 	TSpecialFXConsoleDisplay* pMaster = rtti_cast<TSpecialFXConsoleDisplay>(m_pMaster);
@@ -1188,13 +1188,13 @@ void TSpecialFXGroupDbgDisplay::Tick() // FUNCTION: SHH 0x1080fc70 // Verify gro
 	}
 }
 
-
+// Creates the entry for one type of effect, which can be collapsed.
 TSpecialFXGroupDbgDisplay::TSpecialFXGroupDbgDisplay(TInteractiveConsoleDebugDisplay* pMaster, const TString& title) : TI_C_D_D_ElementGroup(pMaster, title) // FUNCTION: SHH 0x1080fd30
 {
 	TI_C_D_D_ElementGroup::SetStandard(this, false);
 	SetCollapsable(true);
 }
-
+// Colors the effects of one type, in the triggerable or the global list. The lists can be in either order.
 void TSpecialFXMainGroupDbgDisplay::SetColorForOtherGroup(bool triggerable, const TString& groupName, const TColor& color) // FUNCTION: SHH 0x1080fdb0
 {
 	if (m_dpElements[0]->GetText() == TString("Triggerable"))
@@ -1221,12 +1221,12 @@ void TSpecialFXMainGroupDbgDisplay::SetColorForOtherGroup(bool triggerable, cons
 	}
 }
 
-
+// Creates the top entry, which holds the global and the triggerable list and can't be collapsed.
 TSpecialFXMainGroupDbgDisplay::TSpecialFXMainGroupDbgDisplay(TInteractiveConsoleDebugDisplay* pMaster, const TString& title) : TI_C_D_D_ElementGroup(pMaster, title) // FUNCTION: SHH 0x1080ff40
 {
 	TI_C_D_D_ElementGroup::SetStandard(this, false);
 }
-
+// Updates both lists. While a value is being edited, only the list that contains it is drawn.
 void TSpecialFXMainGroupDbgDisplay::Tick() // FUNCTION: SHH 0x1080ffb0 // Verify main-group input and tick order.
 {
 	TSpecialFXConsoleDisplay* pMaster = rtti_cast<TSpecialFXConsoleDisplay>(m_pMaster);
@@ -1240,7 +1240,7 @@ void TSpecialFXMainGroupDbgDisplay::Tick() // FUNCTION: SHH 0x1080ffb0 // Verify
 		TI_C_D_D_ElementGroup::Tick();
 	}
 }
-
+// Colors all effects of the type with this name. Does nothing if there is no such type.
 void TSpecialFXGroupListDbgDisplay::SetColorForXMLGroupByName(const TString& groupName, const TColor& color) // FUNCTION: SHH 0x10810070
 {
 	for (int i = m_dpElements.Length() - 1; i >= 0; i--)
@@ -1252,13 +1252,13 @@ void TSpecialFXGroupListDbgDisplay::SetColorForXMLGroupByName(const TString& gro
 	}
 }
 
-
+// Creates the entry for the global or the triggerable effects, which can be collapsed.
 TSpecialFXGroupListDbgDisplay::TSpecialFXGroupListDbgDisplay(TInteractiveConsoleDebugDisplay* pMaster, const TString& title) : TI_C_D_D_ElementGroup(pMaster, title) // FUNCTION: SHH 0x10810140
 {
 	TI_C_D_D_ElementGroup::SetStandard(this, false);
 	SetCollapsable(true);
 }
-
+// Updates the effect types in this list. While a value is being edited, only its type is drawn.
 void TSpecialFXGroupListDbgDisplay::Tick() // FUNCTION: SHH 0x108101c0 // Verify group-list input and inherited tick order.
 {
 	TSpecialFXConsoleDisplay* pMaster = rtti_cast<TSpecialFXConsoleDisplay>(m_pMaster);
@@ -1273,31 +1273,31 @@ void TSpecialFXGroupListDbgDisplay::Tick() // FUNCTION: SHH 0x108101c0 // Verify
 	}
 }
 
-
+// Creates the entry for the lines of one field, without a title of its own.
 TSpecialFXFieldDbgDisplay::TSpecialFXFieldDbgDisplay(TInteractiveConsoleDebugDisplay* pMaster) : TI_C_D_D_ElementEdit(pMaster) // FUNCTION: SHH 0x10810280
 {
 	TI_C_D_D_ElementEdit::SetStandard(this, false);
 	DrawTitle(false);
 }
-
+// Puts the line into editing mode at once, without waiting for a key.
 void TSpecialFXUserInputElement::SetStartEditing() // FUNCTION: SHH 0x108102f0
 {
 	m_bEditing = true;
 	m_bWasCanceled = false;
 }
-
+// Returns true if the cancel key ended the typing in the last update.
 bool TSpecialFXUserInputElement::WasCanceled() // FUNCTION: SHH 0x10810310
 {
 	return m_bWasCanceled;
 }
-
+// Remembers whether the cancel key was pressed, then updates the line as usual.
 void TSpecialFXUserInputElement::Tick() // FUNCTION: SHH 0x10810330
 {
 	m_bWasCanceled = m_cancelEditCommands.On(false);
 	TI_C_D_D_ElementEdit::Tick();
 }
 
-
+// Creates the line where the name of a new effect is typed.
 TSpecialFXUserInputElement::TSpecialFXUserInputElement(TInteractiveConsoleDebugDisplay* pMaster) : TI_C_D_D_ElementEdit(pMaster), m_bWasCanceled(false) // FUNCTION: SHH 0x10810360
 {
 

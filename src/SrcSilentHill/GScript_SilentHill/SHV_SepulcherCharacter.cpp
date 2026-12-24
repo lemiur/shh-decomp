@@ -6,7 +6,7 @@
 #include "../../Slayer/Standard/StdMathTrig.h"
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 #include "SHV_SequenceCategories.h"
-
+// Names the Sepulcher's attack, reaction and body tables. For the sound table it borrows the AxeHead's.
 static scripting::TScriptCharacterDefImpl<char_script_Sepulcher> tmp_cs_Sepulcher_("Sepulcher"); bool char_script_Sepulcher::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Sepulcher) // FUNCTION: SHH 0x10a666d0 // FUNCTION: SHH 0x10a66750
 	m_classInfo->m_attackTable.Add("a_Sepulcher");
 	m_classInfo->m_reactionTable.Add("r_Sepulcher");
@@ -16,7 +16,7 @@ static scripting::TScriptCharacterDefImpl<char_script_Sepulcher> tmp_cs_Sepulche
 	m_classInfo->m_charType2 = "Sepulcher";
 	m_classInfo->m_categories.Add("Sepulcher");
 }
-
+// Adds the Sepulcher's three states: idle, navigation and the common Nightmare death.
 void char_script_Sepulcher::AddStates() // FUNCTION: SHH 0x10a66800
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -24,7 +24,7 @@ void char_script_Sepulcher::AddStates() // FUNCTION: SHH 0x10a66800
 	TScriptState_sepulcher_navigation<char_script_Sepulcher>* new_state_sepulcher_navigation = new TScriptState_sepulcher_navigation<char_script_Sepulcher>(this); AddState(new_state_sepulcher_navigation);
 	TScriptState_nightmare_death<char_script_Sepulcher>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_Sepulcher>(this); AddState(new_state_nightmare_death);
 }
-
+// Defines the collision capsules for the neck, spine, legs, tail and both arms.
 void char_script_Sepulcher::InitCollision() // FUNCTION: SHH 0x10a669d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -46,7 +46,7 @@ void char_script_Sepulcher::InitCollision() // FUNCTION: SHH 0x10a669d0
 	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x77000000);
 	m_capsule_Dbind_rightHandIndex1 = DefineCollisionCapsule("Dbind_rightHandIndex1", 0x77000000);
 }
-
+// Preloads the Sepulcher's sounds, the cameras of its grapple and the two dust effects.
 void char_script_Sepulcher::PreCache() // FUNCTION: SHH 0x10a66ba0
 {
 	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -58,7 +58,7 @@ void char_script_Sepulcher::PreCache() // FUNCTION: SHH 0x10a66ba0
 	c.FX_PreCache(TIDStringLiteral("IDS_FX_SEPUL_DUST_01"));
 	c.FX_PreCache(TIDStringLiteral("IDS_FX_SEPUL_DUST_02"));
 }
-
+// Loads sounds and grapple cameras, sets 200 health and the hanging moves, and creates the body's bounds.
 void char_script_Sepulcher::InitScript() // FUNCTION: SHH 0x10a66ca0
 {
 	parent::InitScript(); SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -95,25 +95,25 @@ void char_script_Sepulcher::InitScript() // FUNCTION: SHH 0x10a66ca0
 	c.GA_SP_GrappleFinisher_CAM = c.AnimCam_GetId("GA_SP_GrappleFinisher_CAM");
 	c.GA_SP_GrappleRelease_CAM = c.AnimCam_GetId("GA_SP_GrappleRelease_CAM");
 }
-
+// Does nothing beyond the parent's setup when the level starts.
 void char_script_Sepulcher::InitInLevel() // FUNCTION: SHH 0x10a674b0
 {
 	parent::InitInLevel();
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
 }
-
+// Starts no effects of its own.
 void char_script_Sepulcher::StartFX() // FUNCTION: SHH 0x10a674d0
 {
 	parent::StartFX();
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
 }
-
+// Stops no effects of its own.
 void char_script_Sepulcher::StopFX() // FUNCTION: SHH 0x10a674f0
 {
 	parent::StopFX();
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
 }
-
+// Drops the boss to the floor at 100 health or less: kills the meat sacks and changes to the upright moves.
 void char_script_Sepulcher::TickScript(float elapsed) // FUNCTION: SHH 0x10a67510
 {
 	parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -139,7 +139,7 @@ void char_script_Sepulcher::TickScript(float elapsed) // FUNCTION: SHH 0x10a6751
 		c.sTurnR = sq_idx_Sepul_Upr_RotateR;
 	}
 }
-
+// Adds conditions for the slam or smash in progress, and for whether the boss still hangs or stands upright.
 bool char_script_Sepulcher::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10a67660
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -159,7 +159,7 @@ bool char_script_Sepulcher::IsMoveConditionMet(unsigned int moveCondition, float
 		pass &= !c.bIsSuspended;
 	return pass;
 }
-
+// Offers hanging or upright attacks by stick direction and tAttackTimer, which not every attack resets.
 void char_script_Sepulcher::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10a67780
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -209,13 +209,13 @@ void char_script_Sepulcher::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0
 		}
 	}
 }
-
+// Adds no conditions of its own; the parent decides about every action.
 bool char_script_Sepulcher::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10a67cc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 }
-
+// Reacts to messages about sack hits, broken scenery, landed attacks, the death blow and a killed opponent.
 bool char_script_Sepulcher::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10a67cf0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -303,21 +303,21 @@ bool char_script_Sepulcher::Script_ExecuteScript(const TIDString& ScriptName, vo
 	else
 		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
-
+// Adds no wound types for the Sepulcher. The parent chooses one unless that has been done already.
 void char_script_Sepulcher::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10a68620
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
 	if (!bHandled)
 		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Adds no wound effects for the Sepulcher. The parent takes care of the wound unless that is already done.
 void char_script_Sepulcher::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10a68670
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
 	if (!bHandled)
 		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Updates the variables, ticks the states and runs the per-tick scripts, with a one-time one on the first tick.
 void char_script_Sepulcher::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a686c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -327,7 +327,7 @@ void char_script_Sepulcher::TickStateManager(float elapsed) // FUNCTION: SHH 0x1
 		c.ExecuteFirstScriptTick(elapsed);
 	c.ExecuteConditionalScripts(elapsed);
 }
-
+// Counts the attack timers, refills the stun points and, once upright, picks the bones attackers home in on.
 void char_script_Sepulcher::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10a68740
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
@@ -352,20 +352,20 @@ void char_script_Sepulcher::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10
 	c.tMeatSackHitTimer++;
 	c.Stun_Change(1000.0f);
 }
-
+// Runs the parent's first-tick script and adds nothing.
 void char_script_Sepulcher::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10a689e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
 	parent::ExecuteFirstScriptTick(elapsed);
 }
-
+// Runs the parent's per-tick script and adds nothing, dead or alive.
 void char_script_Sepulcher::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10a68a10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);
 	parent::ExecuteConditionalScripts(elapsed);
 	if (c.Health_GetPoints() > 0.0f) {}
 }
-
+// Makes the AI press left or right when its target is over 35 degrees off, except in attacks and recoveries.
 void char_script_Sepulcher::HandleSepulRotation() // FUNCTION: SHH 0x10a68a50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sepulcher);

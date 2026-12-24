@@ -27,8 +27,8 @@ void DefineDefaultControllers(ICharacter* pCharacter) // FUNCTION: SHH 0x10ce745
 
 }
 
-
-
+// Gives every Silent Hill character the basic human AI setup. Most of the classes below replace it with their
+// own.
 void ICharacterSilentHill::DefineControllers() // FUNCTION: SHH 0x10ce74d0
 {
 
@@ -44,7 +44,7 @@ void ICharacterSilentHill::DefineControllers() // FUNCTION: SHH 0x10ce74d0
 
 
 
-
+// Loads Alex's AI attributes on top of the basic human goals and actions.
 void IAlex::DefineControllers() // FUNCTION: SHH 0x10ce7550
 {
 
@@ -62,7 +62,7 @@ void IAlex::DefineControllers() // FUNCTION: SHH 0x10ce7550
 
 
 
-
+// Gives Elle her own goals, actions and AI attributes, and very poor aim (5 percent accuracy).
 void IElle::DefineControllers() // FUNCTION: SHH 0x10ce75e0
 {
 
@@ -82,7 +82,7 @@ void IElle::DefineControllers() // FUNCTION: SHH 0x10ce75e0
 }
 
 
-
+// Gives the sheriff his own goals, actions and AI attributes. His accuracy comes from the attribute set.
 void ISheriff::DefineControllers() // FUNCTION: SHH 0x10ce76d0
 {
 
@@ -109,7 +109,7 @@ void ISheriff::DefineControllers() // FUNCTION: SHH 0x10ce76d0
 
 
 
-
+// Gives the doctor his own goals, actions and AI attributes, with 5 percent accuracy.
 void IDoctor::DefineControllers() // FUNCTION: SHH 0x10ce77b0
 {
 
@@ -129,7 +129,7 @@ void IDoctor::DefineControllers() // FUNCTION: SHH 0x10ce77b0
 }
 
 
-
+// Gives Curtis his own goals, actions and AI attributes, with 5 percent accuracy.
 void ICurtis::DefineControllers() // FUNCTION: SHH 0x10ce78a0
 {
 
@@ -149,7 +149,7 @@ void ICurtis::DefineControllers() // FUNCTION: SHH 0x10ce78a0
 }
 
 
-
+// Gives Joshua his own goals, actions and AI attributes, with 5 percent accuracy.
 void IJoshua::DefineControllers() // FUNCTION: SHH 0x10ce7990
 {
 
@@ -167,7 +167,7 @@ void IJoshua::DefineControllers() // FUNCTION: SHH 0x10ce7990
 }
 
 
-
+// Adds nothing of its own: Adam keeps the basic human AI.
 void IAdam::DefineControllers() // FUNCTION: SHH 0x10ce7a80
 {
 
@@ -175,7 +175,7 @@ void IAdam::DefineControllers() // FUNCTION: SHH 0x10ce7a80
 
 }
 
-
+// Adds nothing of its own: the mayor keeps the basic human AI.
 void IMayor::DefineControllers() // FUNCTION: SHH 0x10ce7b00
 {
 
@@ -184,7 +184,7 @@ void IMayor::DefineControllers() // FUNCTION: SHH 0x10ce7b00
 }
 
 
-
+// Adds nothing of its own: the judge keeps the basic human AI.
 void IJudge::DefineControllers() // FUNCTION: SHH 0x10ce7b80
 {
 
@@ -193,7 +193,7 @@ void IJudge::DefineControllers() // FUNCTION: SHH 0x10ce7b80
 }
 
 
-
+// Adds nothing of its own: Lillian keeps the basic human AI.
 void ILillian::DefineControllers() // FUNCTION: SHH 0x10ce7c00
 {
 
@@ -208,7 +208,7 @@ void ILillian::DefineControllers() // FUNCTION: SHH 0x10ce7c00
 
 
 
-
+// Sets up the AI of the Feral: its own goals, actions, targeting and attribute set.
 void IFeral::DefineControllers() // FUNCTION: SHH 0x10ce7c80
 {
 
@@ -228,7 +228,7 @@ void IFeral::DefineControllers() // FUNCTION: SHH 0x10ce7c80
 }
 
 
-
+// Sets up the AI of the AxeHead: its own goals, actions, targeting and attribute set.
 void IAxeHead::DefineControllers() // FUNCTION: SHH 0x10ce7d70
 {
 
@@ -248,7 +248,7 @@ void IAxeHead::DefineControllers() // FUNCTION: SHH 0x10ce7d70
 }
 
 
-
+// Sets up the AI of the Lurker: its own goals, actions, targeting and attribute set.
 void ILurker::DefineControllers() // FUNCTION: SHH 0x10ce7e60
 {
 
@@ -268,7 +268,7 @@ void ILurker::DefineControllers() // FUNCTION: SHH 0x10ce7e60
 }
 
 
-
+// Sets up the AI of a swarm bug: its own goals, actions, targeting and attribute set.
 void ISwarm::DefineControllers() // FUNCTION: SHH 0x10ce7f50
 {
 
@@ -288,7 +288,7 @@ void ISwarm::DefineControllers() // FUNCTION: SHH 0x10ce7f50
 }
 
 
-
+// Sets up the AI of the Smog: its own goals, actions, targeting and attribute set.
 void ISmog::DefineControllers() // FUNCTION: SHH 0x10ce8040
 {
 
@@ -308,7 +308,7 @@ void ISmog::DefineControllers() // FUNCTION: SHH 0x10ce8040
 }
 
 
-
+// Sets up the AI of the Needler: its own goals, actions, targeting and attribute set.
 void INeedler::DefineControllers() // FUNCTION: SHH 0x10ce8130
 {
 
@@ -328,7 +328,7 @@ void INeedler::DefineControllers() // FUNCTION: SHH 0x10ce8130
 }
 
 
-
+// Sets up the AI of the Nurse: its own goals, actions, targeting and attribute set.
 void INurse::DefineControllers() // FUNCTION: SHH 0x10ce8220
 {
 
@@ -348,7 +348,7 @@ void INurse::DefineControllers() // FUNCTION: SHH 0x10ce8220
 }
 
 
-
+// Sets up the AI of an Order soldier: goals, actions, targeting and attributes, with 5 percent accuracy.
 void IOrder::DefineControllers() // FUNCTION: SHH 0x10ce8310
 {
 
@@ -368,7 +368,7 @@ void IOrder::DefineControllers() // FUNCTION: SHH 0x10ce8310
 }
 
 
-
+// Sets up the AI of the Siam: its own goals, actions, targeting and attribute set.
 void ISiam::DefineControllers() // FUNCTION: SHH 0x10ce8400
 {
 
@@ -395,7 +395,7 @@ void ISiam::DefineControllers() // FUNCTION: SHH 0x10ce8400
 
 
 
-
+// Sets up the AI of Pyramid Head: his own goals, actions, targeting and attribute set.
 void IPyramidHead::DefineControllers() // FUNCTION: SHH 0x10ce84f0
 {
 
@@ -415,7 +415,7 @@ void IPyramidHead::DefineControllers() // FUNCTION: SHH 0x10ce84f0
 }
 
 
-
+// Sets up the AI of the Sepulcher boss: its own goals, actions, targeting and attribute set.
 void ISepulcher::DefineControllers() // FUNCTION: SHH 0x10ce85e0
 {
 
@@ -435,7 +435,7 @@ void ISepulcher::DefineControllers() // FUNCTION: SHH 0x10ce85e0
 }
 
 
-
+// Sets up the AI of the meat sacks that hang around the Sepulcher boss.
 void IMeatsack::DefineControllers() // FUNCTION: SHH 0x10ce86d0
 {
 
@@ -453,7 +453,7 @@ void IMeatsack::DefineControllers() // FUNCTION: SHH 0x10ce86d0
 }
 
 
-
+// Sets up the AI of the BloodBoss: its own goals, actions, targeting and attribute set.
 void IBloodBoss::DefineControllers() // FUNCTION: SHH 0x10ce87c0
 {
 
@@ -473,7 +473,7 @@ void IBloodBoss::DefineControllers() // FUNCTION: SHH 0x10ce87c0
 }
 
 
-
+// Sets up the AI of the Asphyxia boss: its own goals, actions, targeting and attribute set.
 void IAsphyxia::DefineControllers() // FUNCTION: SHH 0x10ce88b0
 {
 
@@ -493,7 +493,7 @@ void IAsphyxia::DefineControllers() // FUNCTION: SHH 0x10ce88b0
 }
 
 
-
+// Sets up the AI of the Amnion boss: its own goals, actions, targeting and attribute set.
 void IAmnion::DefineControllers() // FUNCTION: SHH 0x10ce89a0
 {
 

@@ -9,7 +9,7 @@ void TGlobalCue::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FUNCTION
 	propFormatter.XML_Attr("Name", mCue);
 	propFormatter.XML_Attr("Path", mPath);
 }
-
+// Reads the list of sound cues that have a global name.
 void TGlobalAudioCues::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FUNCTION: SHH 0x10836770
 {
 	propFormatter.XML_ElementList("Cue", m_GlobalSounds, INT_MAX);
@@ -36,7 +36,7 @@ namespace
 	};
 }
 
-
+// Sets default debug camera commands, then loads gameinfo/GameInfo.xml, which can replace them.
 TGameInfoManager::TGameInfoManager() // FUNCTION: SHH 0x108367b0
 	: m_DEBUG_Camera_MoveSpeed(100.0f), m_DEBUG_Camera_RotateSpeed(1.0f),
 	  m_CHEATWINDOW_Start1(COMMAND_UNASSIGNED), m_CHEATWINDOW_Start2(COMMAND_UNASSIGNED),
@@ -66,7 +66,7 @@ TGameInfoManager::TGameInfoManager() // FUNCTION: SHH 0x108367b0
 #define READ_GAME_INFO_COMMAND(tag, command) \
 	propFormatter.XML_Attr((tag), CommandName); \
 	static_cast<TCommandManager*>(TCommandManager::GetSingleton())->StringToCommand(reinterpret_cast<unsigned char*>(&(command)), CommandName.GetBufPtr())
-
+// Reads the global audio files and cues, the gamma texture, and the debug camera and cheat window commands.
 void TGameInfoManager::XML_Serialize(TXMLPropertyFormatter& propFormatter) // FUNCTION: SHH 0x10836a10
 {
 	propFormatter.XML_Element("StdAudio", Audio, 0, "id");

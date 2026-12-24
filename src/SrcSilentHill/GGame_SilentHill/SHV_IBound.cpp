@@ -18,7 +18,7 @@
 INSTANCE_IMPLEMENT(IBound, IEntity) // FUNCTION: SHH 0x10e0e340 // FUNCTION: SHH 0x10e0e350 // FUNCTION: SHH 0x10e0e360 // FUNCTION: SHH 0x10e0e370 // FUNCTION: SHH 0x10e0e380
 
 INSTANCE_IMPLEMENT(ISpecialTriggerBound, IEntity) // FUNCTION: SHH 0x10e0e3c0 // FUNCTION: SHH 0x10e0e3d0 // FUNCTION: SHH 0x10e0e3e0 // FUNCTION: SHH 0x10e0e3f0 // FUNCTION: SHH 0x10e0e400
-
+// Editor drawing of an IBound: its shape plus the drag handles that resize it.
 struct TInstRenderDataBoundHandler : public TInstRenderDataHandler
 {
 private:
@@ -27,7 +27,7 @@ public:
 	TInstRenderDataBoundHandler(IBound* pBound);
 	virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData);
 };
-
+// Editor drawing of an ISpecialTriggerBound: its shape plus the drag handles that resize it.
 struct TInstRenderDataBoundHandlerSpecial : public TInstRenderDataHandler
 {
 private:
@@ -36,7 +36,7 @@ public:
 	TInstRenderDataBoundHandlerSpecial(ISpecialTriggerBound* pBound);
 	virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData);
 };
-
+// Starts as a box of 64 units on each side that creates its own touch collision.
 IBound::IBound() // FUNCTION: SHH 0x10e0e440
 {
 	m_CreateCollision = true;
@@ -47,19 +47,19 @@ IBound::IBound() // FUNCTION: SHH 0x10e0e440
 	m_BoundType = 2;
 	managerFlags = 0xC0;
 }
-
+// Adds the resizable shape and an arrow along the local +Z axis to what the editor draws.
 void IBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e0e4d0
 {
 	dList.Add(new TInstRenderDataBoundHandler(this));
 	dList.Add(new TInstRenderDataDirection(TInstRenderDataDirection::showDir_zPos));
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Returns the name of the editor icon for a bound.
 const char* IBound::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e0e640
 {
 	return "bound";
 }
-
+// Exposes the shape (sphere, cylinder or box), its dimensions and the "Create Collision" switch to the editor.
 void IBound::Prop_Serialize() // FUNCTION: SHH 0x10e0e650
 {
 	Parent::Prop_Serialize();
@@ -75,7 +75,7 @@ void IBound::Prop_Serialize() // FUNCTION: SHH 0x10e0e650
 	pSD->Prop_AddDrp("Bounds Type", (unsigned int&)m_BoundType, 0, BoundsType)->nSlayEdPropType = 2;
 	pSD->Prop_AddBool("Create Collision", m_CreateCollision, 0)->SetHelpText("Should this IBound create collision?");
 }
-
+// Caches the half sizes and the squared radius, then creates the collision. Fails if the size is not valid.
 bool IBound::Init() // FUNCTION: SHH 0x10e0e820
 {
 	SetRadius(m_BoundRadius);
@@ -91,7 +91,7 @@ bool IBound::Init() // FUNCTION: SHH 0x10e0e820
 
 	return true;
 }
-
+// Creates the touch volume, if enabled; cylinders are set upright first. False if every size is 0 or less.
 bool IBound::CreateCollision() // FUNCTION: SHH 0x10e0e950
 {
 	if (!m_CreateCollision)
@@ -145,15 +145,15 @@ bool IBound::CreateCollision() // FUNCTION: SHH 0x10e0e950
 
 	return true;
 }
-
+// Ignores objects that enter the bound; derived bounds react here.
 void IBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10e0f2f0
 {
 }
-
+// Ignores objects that leave the bound; derived bounds react here.
 void IBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x10e0f300
 {
 }
-
+// Draws the shape in translucent blue while nav drawing is on. A cylinder appears half its height too low.
 void IBound::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x10e0f310
 {
 	IObject::Render_Debug(options);
@@ -178,7 +178,7 @@ void IBound::Render_Debug(const TDebugDrawOptions& options) // FUNCTION: SHH 0x1
 		}
 	}
 }
-
+// Returns true if the point is inside the shape. The bound's position is the base of a box or cylinder.
 bool IBound::InBound(const TVector& point) // FUNCTION: SHH 0x10e0f540
 {
 	TMatrix4 world = Mtx_GetWorld();
@@ -221,7 +221,7 @@ bool IBound::InBound(const TVector& point) // FUNCTION: SHH 0x10e0f540
 		return delta.LengthSquared() <= m_BoundRadiusSq;
 	}
 }
-
+// Like InBound, but the shape has no floor: points below it also count as inside.
 bool IBound::InOpenBottomBound(const TVector& point) // FUNCTION: SHH 0x10e0f900
 {
 	TMatrix4 world = Mtx_GetWorld();
@@ -269,7 +269,7 @@ bool IBound::InOpenBottomBound(const TVector& point) // FUNCTION: SHH 0x10e0f900
 			return delta.LengthHorizSquared() <= m_BoundRadiusSq;
 	}
 }
-
+// Like InBound, but the shape has no ceiling: points above it also count as inside.
 bool IBound::InOpenTopBound(const TVector& point) // FUNCTION: SHH 0x10e0fcf0
 {
 	TMatrix4 world = Mtx_GetWorld();
@@ -317,7 +317,7 @@ bool IBound::InOpenTopBound(const TVector& point) // FUNCTION: SHH 0x10e0fcf0
 			return delta.LengthHorizSquared() <= m_BoundRadiusSq;
 	}
 }
-
+// Tests only the horizontal outline of the shape, so points at any height above or below it count as inside.
 bool IBound::InOpenTopAndBottomBound(const TVector& point) // FUNCTION: SHH 0x10e100c0
 {
 	TMatrix4 world = Mtx_GetWorld();
@@ -345,7 +345,7 @@ bool IBound::InOpenTopAndBottomBound(const TVector& point) // FUNCTION: SHH 0x10
 		return delta.LengthHorizSquared() <= m_BoundRadiusSq;
 	}
 }
-
+// Returns a random point of the bound, on the surface of a sphere. A cylinder never varies z; y can overshoot.
 TVector IBound::GetRandomPointInBound() // FUNCTION: SHH 0x10e10300
 {
 	const TMatrix4& world = Mtx_GetWorld();
@@ -380,7 +380,7 @@ TVector IBound::GetRandomPointInBound() // FUNCTION: SHH 0x10e10300
 
 	return point;
 }
-
+// Builds the editor outline and one drag handle for each dimension that the bound's shape has.
 TInstRenderDataBoundHandler::TInstRenderDataBoundHandler(IBound* pBound) // FUNCTION: SHH 0x10e105f0
 {
 	m_pBound = pBound;
@@ -435,7 +435,7 @@ TInstRenderDataBoundHandler::TInstRenderDataBoundHandler(IBound* pBound) // FUNC
 	break;
 	}
 }
-
+// Resizes the bound and its outline after a handle was dragged. No dimension can go below 1 unit.
 bool TInstRenderDataBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x10e11410
 {
 	switch (m_pBound->GetBoundType())
@@ -502,42 +502,42 @@ bool TInstRenderDataBoundHandler::OnHandleUpdate(TInstHandleData* pInstHandleDat
 	}
 	return true;
 }
-
+// Returns the bound's position, which is the middle of the base for a box or cylinder.
 TVector IBound::GetBottom() // FUNCTION: SHH 0x10e11b50
 {
 	return Mtx_GetPosition();
 }
-
+// Returns the point half the bound's height above its position, along the local up axis.
 TVector IBound::GetCenter() // FUNCTION: SHH 0x10e11b90
 {
 	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight;
 }
-
+// Returns the point at the bound's full height above its position, along the local up axis.
 TVector IBound::GetTop() // FUNCTION: SHH 0x10e11be0
 {
 	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHeight;
 }
-
+// Returns the middle of the face on the local -X side, half the depth from the centre.
 TVector IBound::GetLeft() // FUNCTION: SHH 0x10e11c30
 {
 	return Mtx_GetPosition() + Mtx_GetWorld().rx * -m_BoundHalfDepth + Mtx_GetWorld().ry * m_BoundHalfHeight;
 }
-
+// Returns the middle of the face on the local +X side, half the depth from the centre.
 TVector IBound::GetRight() // FUNCTION: SHH 0x10e11cc0
 {
 	return Mtx_GetPosition() + Mtx_GetWorld().rx * m_BoundHalfDepth + Mtx_GetWorld().ry * m_BoundHalfHeight;
 }
-
+// Returns the middle of the face on the local +Z side, half the width from the centre.
 TVector IBound::GetFront() // FUNCTION: SHH 0x10e11d40
 {
 	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight + Mtx_GetWorld().rz * m_BoundHalfWidth;
 }
-
+// Returns the middle of the face on the local -Z side, half the width from the centre.
 TVector IBound::GetBack() // FUNCTION: SHH 0x10e11dd0
 {
 	return Mtx_GetPosition() + Mtx_GetWorld().ry * m_BoundHalfHeight + Mtx_GetWorld().rz * -m_BoundHalfWidth;
 }
-
+// Starts as an untriggered box of 64 units on each side.
 ISpecialTriggerBound::ISpecialTriggerBound() // FUNCTION: SHH 0x10e11e60
 	: m_bTriggered(false)
 	, m_BoundRadius(16.0f)
@@ -548,7 +548,7 @@ ISpecialTriggerBound::ISpecialTriggerBound() // FUNCTION: SHH 0x10e11e60
 {
 	managerFlags = 0xC0;
 }
-
+// Adds the resizable shape, a +Z arrow and a magenta link to each object it triggers to the editor view.
 void ISpecialTriggerBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e11f30
 {
 	dList.Add(new TInstRenderDataBoundHandlerSpecial(this));
@@ -559,12 +559,12 @@ void ISpecialTriggerBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList)
 		dList.Add(new TInstRenderDataLink(this, m_dObjects[i], TRGB(1.0f, 0.0f, 1.0f), true, 1.0f, false));
 	}
 }
-
+// Returns the name of the editor icon, the same one as for a plain bound.
 const char* ISpecialTriggerBound::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e122a0
 {
 	return "bound";
 }
-
+// Exposes the shape, its dimensions and the list of objects to trigger to the editor.
 void ISpecialTriggerBound::Prop_Serialize() // FUNCTION: SHH 0x10e122b0
 {
 	Parent::Prop_Serialize();
@@ -580,7 +580,7 @@ void ISpecialTriggerBound::Prop_Serialize() // FUNCTION: SHH 0x10e122b0
 	pSD->Prop_AddDrp("Bounds Type", (unsigned int&)m_BoundType, 0, BoundsType)->nSlayEdPropType = 2;
 	pSD->Prop_AddInstPtrList("Objects", m_dObjects, 256, 0)->nSlayEdPropType = 2;
 }
-
+// Creates the touch volume; a cylinder is set upright first. Fails if every size of the shape is 0 or less.
 bool ISpecialTriggerBound::Init() // FUNCTION: SHH 0x10e12490
 {
 	if (!IObject::Init())
@@ -631,7 +631,7 @@ bool ISpecialTriggerBound::Init() // FUNCTION: SHH 0x10e12490
 
 	return true;
 }
-
+// Waits until the player is no longer grappling, then triggers the linked objects and stops ticking.
 void ISpecialTriggerBound::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e12e10
 {
 	IObject::Tick(params);
@@ -646,7 +646,7 @@ void ISpecialTriggerBound::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1
 		SetManagerFlags(managerFlags & ~8);
 	}
 }
-
+// Triggers the linked objects on the player's first touch only. During a grapple, Tick does it afterwards.
 void ISpecialTriggerBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10e12f00
 {
 	if (m_bTriggered)
@@ -669,7 +669,7 @@ void ISpecialTriggerBound::Event_Touch(const TEventParams_Touch& params) // FUNC
 		}
 	}
 }
-
+// Builds the editor outline and a drag handle for each dimension of the trigger's shape.
 TInstRenderDataBoundHandlerSpecial::TInstRenderDataBoundHandlerSpecial(ISpecialTriggerBound* pBound) // FUNCTION: SHH 0x10e13010
 {
 	m_pBound = pBound;
@@ -724,7 +724,7 @@ TInstRenderDataBoundHandlerSpecial::TInstRenderDataBoundHandlerSpecial(ISpecialT
 	break;
 	}
 }
-
+// Resizes the trigger and its outline after a handle was dragged, to at least 1 unit in each dimension.
 bool TInstRenderDataBoundHandlerSpecial::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x10e13e30
 {
 	switch (m_pBound->GetBoundType())

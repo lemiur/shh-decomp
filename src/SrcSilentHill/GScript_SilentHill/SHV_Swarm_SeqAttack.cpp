@@ -9,7 +9,7 @@ namespace seq_GR_Swarm_Remove_LeftArm_namespace { struct seq_GR_Swarm_Remove_Lef
 
 
 
-
+// The Swarm's default death animation, lying on its front. It does not lead on to another sequence.
 short sq_idx_Swarm_Death;
 SCRIPT_SEQUENCE(seq_Swarm_Death, char_script_Swarm, "Swarm_Death", sq_idx_Swarm_Death) // FUNCTION: SHH 0x109ca140
 
@@ -23,8 +23,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Death) // FUNCTION: SHH 0x109ca1d0
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Death, char_script_Swarm) // FUNCTION: SHH 0x109ca290
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Death)
 
-
-
+// Start of an attack: claims a free attachment point on the victim. A Swarm that can fly goes straight to
+// Swarm_Grapple_Attempt_Flying, any other gives a warning and then leaps. Without a free point it gives up.
 short sq_idx_Swarm_Grapple_Tell;
 SCRIPT_SEQUENCE(seq_Swarm_Grapple_Tell, char_script_Swarm, "Swarm_Grapple_Tell", sq_idx_Swarm_Grapple_Tell) // FUNCTION: SHH 0x109ca2c0
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Grapple_Tell) // FUNCTION: SHH 0x109ca310
@@ -55,8 +55,8 @@ SCRIPT_SEQUENCE_TICK(seq_Swarm_Grapple_Tell, char_script_Swarm) // FUNCTION: SHH
 	c.Rotate_FaceTarget(c.stalkTarget, 50.0f, 0, 0.0f);
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Grapple_Tell)
 
-
-
+// Leap onto the victim for a Swarm that cannot fly. From frame 35 it flies to the claimed point and attaches at
+// the end of the flight. If that fails, it goes on to Swarm_Hover.
 short sq_idx_Swarm_Grapple_Attempt;
 SCRIPT_SEQUENCE(seq_Swarm_Grapple_Attempt, char_script_Swarm, "Swarm_Grapple_Attempt", sq_idx_Swarm_Grapple_Attempt) // FUNCTION: SHH 0x109ca570
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Grapple_Attempt) // FUNCTION: SHH 0x109ca5c0
@@ -105,8 +105,8 @@ SCRIPT_SEQUENCE_TICK(seq_Swarm_Grapple_Attempt, char_script_Swarm) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Grapple_Attempt)
 
-
-
+// Leap toward the victim that breaks off just past halfway and goes on to Swarm_Hover. The claimed attachment
+// point is given up, so the Swarm never attaches here.
 short sq_idx_Swarm_Grapple_Attempt_Flying;
 SCRIPT_SEQUENCE(seq_Swarm_Grapple_Attempt_Flying, char_script_Swarm, "Swarm_Grapple_Attempt_Flying", sq_idx_Swarm_Grapple_Attempt_Flying) // FUNCTION: SHH 0x109caa30
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Grapple_Attempt_Flying) // FUNCTION: SHH 0x109caa80
@@ -229,7 +229,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Grapple_Attach)
 
 
 
-
+// A failed attack: gives up the attachment point and lands. Gravity comes back when the sequence ends.
 short sq_idx_Swarm_Grapple_Failed;
 SCRIPT_SEQUENCE(seq_Swarm_Grapple_Failed, char_script_Swarm, "Swarm_Grapple_Failed", sq_idx_Swarm_Grapple_Failed) // FUNCTION: SHH 0x109cb490
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Grapple_Failed) // FUNCTION: SHH 0x109cb4e0
@@ -330,9 +330,9 @@ SCRIPT_SEQUENCE(seq_Swarm_ATT_Land_LeftLeg2, char_script_Swarm, "Swarm_ATT_Land_
 
 
 
-
-
-
+// The victim pulls the Swarm off its head. The Swarm bleeds and collides again from frame 110, and at the end
+// it drops to the ground and goes on to Swarm_Stunned_OnBack. The other GR_Swarm_Remove sequences below do the
+// same for the arms and legs.
 short sq_idx_GR_Swarm_Remove_Head;
 SCRIPT_SEQUENCE(seq_GR_Swarm_Remove_Head, char_script_Swarm, "GR_Swarm_Remove_Head", sq_idx_GR_Swarm_Remove_Head) SCRIPT_SEQUENCE_INIT(seq_GR_Swarm_Remove_Head) m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grabreact); m_animName = "GR_Grapple_BugRemove_Face2"; SCRIPT_SEQUENCE_EVENTS(seq_GR_Swarm_Remove_Head) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_Head, char_script_Swarm, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_Head, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_Head, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_ScaleMyGravity(1.0f); c.SetStickToGround(true);) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_Head, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.nSwarmTargetableStatus = 1; c.FX_SpawnTransient(c.fxSWARMIMPACT, TIDStringLiteral("IDS_FX_DUST_SWARMIMPACT")); c.FX_AttachBone(c.fxSWARMIMPACT, TIDStringLiteral("bind_spine"), false, 0); c.FX_SendEvent(c.fxSWARMIMPACT, PEM_TRIGGER); c.Grapple_Release(); c.Blend(sq_idx_Swarm_Stunned_OnBack, 0, 8, false);) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_Head, char_script_Swarm, TFrameRangeCondition condition(0, 109, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_Head, char_script_Swarm, TFrameRangeCondition condition(110, 110, 0), c.Phys_RestoreCollisions(); c.FX_SpawnTransient(c.fxSWARMDETACH, TIDStringLiteral("IDS_FX_BLOOD_SWARMDETACH")); c.FX_AttachBone(c.fxSWARMDETACH, TIDStringLiteral("bind_face"), false, 0); c.FX_SendEvent(c.fxSWARMDETACH, PEM_TRIGGER);) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_Head, char_script_Swarm, TFrameRangeCondition condition(111, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GR_Swarm_Remove_Head, char_script_Swarm) SCRIPT_SEQUENCE_INSTANCE(seq_GR_Swarm_Remove_Head) short sq_idx_GR_Swarm_Remove_RightArm; // FUNCTION: SHH 0x109cef60 // FUNCTION: SHH 0x109cefb0 // FUNCTION: SHH 0x109cefe0 // FUNCTION: SHH 0x109cf160 // FUNCTION: SHH 0x109cf180 // FUNCTION: SHH 0x109cf1a0 // FUNCTION: SHH 0x109cf1d0 // FUNCTION: SHH 0x109cf2e0 // FUNCTION: SHH 0x109cf300 // FUNCTION: SHH 0x109cf3e0 // FUNCTION: SHH 0x109cf400
 SCRIPT_SEQUENCE(seq_GR_Swarm_Remove_RightArm, char_script_Swarm, "GR_Swarm_Remove_RightArm", sq_idx_GR_Swarm_Remove_RightArm) SCRIPT_SEQUENCE_INIT(seq_GR_Swarm_Remove_RightArm) m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_grabreact); m_animName = "Gr_Grapple_BugRemove_RightArm_MoCp"; SCRIPT_SEQUENCE_EVENTS(seq_GR_Swarm_Remove_RightArm) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_RightArm, char_script_Swarm, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_RightArm, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_RightArm, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_ScaleMyGravity(1.0f); c.SetStickToGround(true);) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_RightArm, char_script_Swarm, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.nSwarmTargetableStatus = 1; c.FX_SpawnTransient(c.fxSWARMIMPACT, TIDStringLiteral("IDS_FX_DUST_SWARMIMPACT")); c.FX_AttachBone(c.fxSWARMIMPACT, TIDStringLiteral("bind_spine"), false, 0); c.FX_SendEvent(c.fxSWARMIMPACT, PEM_TRIGGER); c.Grapple_Release(); c.Blend(sq_idx_Swarm_Stunned_OnBack, 0, 8, false);) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_RightArm, char_script_Swarm, TFrameRangeCondition condition(0, 79, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_RightArm, char_script_Swarm, TFrameRangeCondition condition(80, 80, 0), c.Phys_RestoreCollisions(); c.FX_SpawnTransient(c.fxSWARMDETACH, TIDStringLiteral("IDS_FX_BLOOD_SWARMDETACH")); c.FX_AttachBone(c.fxSWARMDETACH, TIDStringLiteral("bind_face"), false, 0); c.FX_SendEvent(c.fxSWARMDETACH, PEM_TRIGGER);) SCRIPT_SEQUENCE_EVENT(seq_GR_Swarm_Remove_RightArm, char_script_Swarm, TFrameRangeCondition condition(81, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GR_Swarm_Remove_RightArm, char_script_Swarm) SCRIPT_SEQUENCE_INSTANCE(seq_GR_Swarm_Remove_RightArm) short sq_idx_GR_Swarm_Remove_LeftArm; // FUNCTION: SHH 0x109cf430 // FUNCTION: SHH 0x109cf480 // FUNCTION: SHH 0x109cf4b0 // FUNCTION: SHH 0x109cf630 // FUNCTION: SHH 0x109cf650 // FUNCTION: SHH 0x109cf670 // FUNCTION: SHH 0x109cf6a0 // FUNCTION: SHH 0x109cf7b0 // FUNCTION: SHH 0x109cf7d0 // FUNCTION: SHH 0x109cf8b0 // FUNCTION: SHH 0x109cf8d0

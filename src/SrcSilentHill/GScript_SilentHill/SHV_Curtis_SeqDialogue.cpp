@@ -2,8 +2,8 @@
 #include "SHV_CurtisCharacter.h"
 #include "AutoGenCharSeq.h"
 
-
-
+// Curtis's idle loop while he talks to the player with the revolver at hand (level M04). The gestures below
+// return to it.
 short sq_idx_CUR_Gun_Dialogue_Idle;
 SCRIPT_SEQUENCE(seq_CUR_Gun_Dialogue_Idle, char_script_Curtis, "CUR_Gun_Dialogue_Idle", sq_idx_CUR_Gun_Dialogue_Idle) // FUNCTION: SHH 0x108fece0
 
@@ -22,7 +22,7 @@ SCRIPT_SEQUENCE_TICK(seq_CUR_Gun_Dialogue_Idle, char_script_Curtis) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_CUR_Gun_Dialogue_Idle)
 
 
-
+// Turns Curtis from the conversation back to the revolver, then goes on to the CUR_Gun_Examine_Idle loop.
 short sq_idx_CUR_Gun_Dialogue_To_Examine;
 SCRIPT_SEQUENCE(seq_CUR_Gun_Dialogue_To_Examine, char_script_Curtis, "CUR_Gun_Dialogue_To_Examine", sq_idx_CUR_Gun_Dialogue_To_Examine) // FUNCTION: SHH 0x108feeb0
 
@@ -42,8 +42,8 @@ SCRIPT_SEQUENCE_TICK(seq_CUR_Gun_Dialogue_To_Examine, char_script_Curtis) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_CUR_Gun_Dialogue_To_Examine)
 
-
-
+// Loop of Curtis examining the revolver when he is not talking. Puts the revolver in his hand and a cigarette
+// on him at the start.
 short sq_idx_CUR_Gun_Examine_Idle;
 SCRIPT_SEQUENCE(seq_CUR_Gun_Examine_Idle, char_script_Curtis, "CUR_Gun_Examine_Idle", sq_idx_CUR_Gun_Examine_Idle) // FUNCTION: SHH 0x108ff0c0
 
@@ -66,7 +66,7 @@ SCRIPT_SEQUENCE_TICK(seq_CUR_Gun_Examine_Idle, char_script_Curtis) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_CUR_Gun_Examine_Idle)
 
 
-
+// Turns Curtis from the revolver to the player for a conversation, then goes on to CUR_Gun_Dialogue_Idle.
 short sq_idx_CUR_Gun_Examine_To_Dialogue;
 SCRIPT_SEQUENCE(seq_CUR_Gun_Examine_To_Dialogue, char_script_Curtis, "CUR_Gun_Examine_To_Dialogue", sq_idx_CUR_Gun_Examine_To_Dialogue) // FUNCTION: SHH 0x108ff2f0
 
@@ -107,8 +107,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_CUR_Gun_Examine_To_Dialogue)
 
 
 
-
-
+// Curtis's gestures for the revolver conversation, one per line; each returns to CUR_Gun_Dialogue_Idle. In the
+// names, A, C and B stand for aggressive, casual and regular, and M and S for a medium or a subtle movement.
 short sq_idx_CUR_Gun_A_M_Shrug;
 SCRIPT_SEQUENCE(seq_CUR_Gun_A_M_Shrug, char_script_Curtis, "CUR_Gun_A_M_Shrug", sq_idx_CUR_Gun_A_M_Shrug) SCRIPT_SEQUENCE_INIT(seq_CUR_Gun_A_M_Shrug) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("charCurtis & levelM04")); m_animName = "cts_agg_medm_shrg"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_CUR_Gun_A_M_Shrug) SCRIPT_SEQUENCE_EVENT(seq_CUR_Gun_A_M_Shrug, char_script_Curtis, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_CUR_Gun_A_M_Shrug, char_script_Curtis, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_CUR_Gun_Dialogue_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_CUR_Gun_A_M_Shrug, char_script_Curtis) SCRIPT_SEQUENCE_INSTANCE(seq_CUR_Gun_A_M_Shrug) short sq_idx_CUR_Gun_C_M_DblPalmShrugNod; // FUNCTION: SHH 0x108ff500 // FUNCTION: SHH 0x108ff550 // FUNCTION: SHH 0x108ff5e0 // FUNCTION: SHH 0x108ff640 // FUNCTION: SHH 0x108ff660 // FUNCTION: SHH 0x108ff690
 SCRIPT_SEQUENCE(seq_CUR_Gun_C_M_DblPalmShrugNod, char_script_Curtis, "CUR_Gun_C_M_DblPalmShrugNod", sq_idx_CUR_Gun_C_M_DblPalmShrugNod) SCRIPT_SEQUENCE_INIT(seq_CUR_Gun_C_M_DblPalmShrugNod) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("charCurtis & levelM04")); m_animName = "cts_cas_medm_dblpalmshrgnod"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_CUR_Gun_C_M_DblPalmShrugNod) SCRIPT_SEQUENCE_EVENT(seq_CUR_Gun_C_M_DblPalmShrugNod, char_script_Curtis, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_CUR_Gun_C_M_DblPalmShrugNod, char_script_Curtis, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_CUR_Gun_Dialogue_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_CUR_Gun_C_M_DblPalmShrugNod, char_script_Curtis) SCRIPT_SEQUENCE_INSTANCE(seq_CUR_Gun_C_M_DblPalmShrugNod) short sq_idx_CUR_Gun_C_M_HeadTiltR_Hold; // FUNCTION: SHH 0x108ff6c0 // FUNCTION: SHH 0x108ff710 // FUNCTION: SHH 0x108ff7a0 // FUNCTION: SHH 0x108ff800 // FUNCTION: SHH 0x108ff820 // FUNCTION: SHH 0x108ff850
@@ -141,8 +141,8 @@ SCRIPT_SEQUENCE(seq_CUR_Gun_B_S_LeanBack, char_script_Curtis, "CUR_Gun_B_S_LeanB
 
 
 
-
-
+// Curtis examines the clock, with the clock in his hand and a cigarette on him. Alternates with
+// CUR_Clock_Examine_Idle2.
 short sq_idx_CUR_Clock_Examine_Idle;
 SCRIPT_SEQUENCE(seq_CUR_Clock_Examine_Idle, char_script_Curtis, "CUR_Clock_Examine_Idle", sq_idx_CUR_Clock_Examine_Idle) // FUNCTION: SHH 0x10902600
 
@@ -166,7 +166,7 @@ SCRIPT_SEQUENCE_TICK(seq_CUR_Clock_Examine_Idle, char_script_Curtis) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_CUR_Clock_Examine_Idle)
 
 
-
+// Second clip of Curtis examining the clock. Leads back to CUR_Clock_Examine_Idle.
 short sq_idx_CUR_Clock_Examine_Idle2;
 SCRIPT_SEQUENCE(seq_CUR_Clock_Examine_Idle2, char_script_Curtis, "CUR_Clock_Examine_Idle2", sq_idx_CUR_Clock_Examine_Idle2) // FUNCTION: SHH 0x10902870
 
@@ -206,8 +206,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_CUR_Clock_Examine_Idle2)
 
 
 
-
-
+// Curtis listens to the clock, ponders over it or tinkers with it, one per line. Each returns to
+// CUR_Clock_Examine_Idle.
 short sq_idx_CUR_Clock_Listen;
 SCRIPT_SEQUENCE(seq_CUR_Clock_Listen, char_script_Curtis, "CUR_Clock_Listen", sq_idx_CUR_Clock_Listen) SCRIPT_SEQUENCE_INIT(seq_CUR_Clock_Listen) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "cts_clock_listen"; m_speed = 1.0f; m_ScriptBinds.Add(TString("charCurtis & levelM04")); SCRIPT_SEQUENCE_EVENTS(seq_CUR_Clock_Listen) SCRIPT_SEQUENCE_EVENT(seq_CUR_Clock_Listen, char_script_Curtis, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_CUR_Clock_Listen, char_script_Curtis, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_CUR_Clock_Examine_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_CUR_Clock_Listen, char_script_Curtis) SCRIPT_SEQUENCE_INSTANCE(seq_CUR_Clock_Listen) short sq_idx_CUR_Clock_Ponder; // FUNCTION: SHH 0x10902a80 // FUNCTION: SHH 0x10902ad0 // FUNCTION: SHH 0x10902b60 // FUNCTION: SHH 0x10902bc0 // FUNCTION: SHH 0x10902be0 // FUNCTION: SHH 0x10902c10
 SCRIPT_SEQUENCE(seq_CUR_Clock_Ponder, char_script_Curtis, "CUR_Clock_Ponder", sq_idx_CUR_Clock_Ponder) SCRIPT_SEQUENCE_INIT(seq_CUR_Clock_Ponder) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "cts_clock_ponder"; m_speed = 1.0f; m_ScriptBinds.Add(TString("charCurtis & levelM04")); SCRIPT_SEQUENCE_EVENTS(seq_CUR_Clock_Ponder) SCRIPT_SEQUENCE_EVENT(seq_CUR_Clock_Ponder, char_script_Curtis, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_CUR_Clock_Ponder, char_script_Curtis, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_CUR_Clock_Examine_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_CUR_Clock_Ponder, char_script_Curtis) SCRIPT_SEQUENCE_INSTANCE(seq_CUR_Clock_Ponder) short sq_idx_CUR_Clock_Tinker; // FUNCTION: SHH 0x10902c40 // FUNCTION: SHH 0x10902c90 // FUNCTION: SHH 0x10902d20 // FUNCTION: SHH 0x10902d80 // FUNCTION: SHH 0x10902da0 // FUNCTION: SHH 0x10902dd0

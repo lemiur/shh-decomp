@@ -27,8 +27,8 @@ void TFontRenderParams::Initialize() // FUNCTION: SHH 0x107e2190
 	fontName = TIDStringLiteral("stdfont.xml");
 }
 
-
-
+// Sets up text on the 2D interface layer, at a position in virtual screen coordinates. Uses the standard font
+// in white; the caller still has to set the text.
 TFontRenderParams::TFontRenderParams(const TVector& position) // FUNCTION: SHH 0x107e2270
 {
 	Initialize();
@@ -37,7 +37,7 @@ TFontRenderParams::TFontRenderParams(const TVector& position) // FUNCTION: SHH 0
 	renderList = TRndScene::GetDefaultUI2DListID();
 	coordinateSystem = RND2DCOORD_VIRTUAL;
 }
-
+// Sets up text in the 3D world, placed by a matrix. The caller still has to set the text.
 TFontRenderParams::TFontRenderParams(const TMatrix4& position) // FUNCTION: SHH 0x107e2300
 {
 	Initialize();
@@ -49,12 +49,12 @@ TFontRenderParams::TFontRenderParams(const TMatrix4& position) // FUNCTION: SHH 
 
 
 
-
+// Starts as character 0 with an empty rectangle in the texture.
 TFontCharacter::TFontCharacter() // FUNCTION: SHH 0x107e2380
 {
 	m_character = 0;
 }
-
+// Reads or writes the character code and its rectangle in the font texture, in pixels.
 void TFontCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107e23d0 // The XML attribute calls need the retail formatter's inline expansion.
 {
 	f.XML_Attr("Character", m_character);
@@ -63,7 +63,7 @@ void TFontCharacter::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x
 	f.XML_Attr("BottomCord", m_Cords.bottomCord);
 	f.XML_Attr("TopCord", m_Cords.topCord);
 }
-
+// Works out the glyph's size, texture coordinates and hash index from its rectangle in the texture.
 void TFontCharacter::CreateUVs(float textureWidth, float textureHeight) // FUNCTION: SHH 0x107e2450
 {
 
@@ -80,11 +80,11 @@ void TFontCharacter::CreateUVs(float textureWidth, float textureHeight) // FUNCT
 	m_maxV = static_cast<float>(m_Cords.bottomCord) / textureHeight;
 }
 
-
+// Nothing to set up: the serializer has no data.
 TFontCharacterSerializer::TFontCharacterSerializer() // FUNCTION: SHH 0x107e2540
 {
 }
-
+// Reads a glyph from a "TNextGenCharacter" XML element. Returns NULL for any other element.
 TFontCharacter* TFontCharacterSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107e2550
 {
 	if (StrICmp(name, TFontCharacter::XML_GetName()) == 0)
@@ -102,8 +102,8 @@ TFontCharacter* TFontCharacterSerializer::operator()(TXMLPropertyFormatter& f, c
 
 
 
-
-
+// Loads a font's texture and glyphs from interface\fonts. The font is later found by its file name without the
+// path.
 TFont::TFont(const TString& fontName) : m_pFontTexture(0), m_textureHeight(0), m_textureWidth(0), m_loadCount(0) // FUNCTION: SHH 0x107e25f0
 {
 	TFileName path(TString("interface\\fonts\\%s", *fontName));
@@ -118,7 +118,7 @@ TFont::TFont(const TString& fontName) : m_pFontTexture(0), m_textureHeight(0), m
 	CreateHashTable(path.GetFullFilePath());
 }
 
-
+// Releases the texture. The glyphs leak, because CreateHashTable() has moved them out of the list.
 TFont::~TFont() // FUNCTION: SHH 0x107e27e0 // Verify resource unlock and the destructor's exception cleanup.
 {
 	if (m_pFontTexture)
@@ -137,7 +137,7 @@ void TFont::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107e2890 
 
 	f.XML_ElementInstanceList(TFontCharacterSerializer(), m_dCharacterList, INT_MAX);
 }
-
+// Loads the font texture and takes over its size. Only warns if there is no texture.
 void TFont::LoadTexture(const TString& textureFile) // FUNCTION: SHH 0x107e2950
 {
 	m_pFontTexture = static_cast<TRndTexture*>(IStandard->base.pIF->pRes->Lock(textureFile, RESOURCETYPE_TEXTURE, 0));
@@ -151,7 +151,7 @@ void TFont::LoadTexture(const TString& textureFile) // FUNCTION: SHH 0x107e2950
 		m_textureWidth = m_pFontTexture->Width();
 		m_textureHeight = m_pFontTexture->Height();
 }
-
+// Reads the font data, preferring the binary file if that is enabled, and sets the texture coordinates.
 void TFont::LoadResource(const TString& resourceFile) // FUNCTION: SHH 0x107e2ab0
 {
 
@@ -167,7 +167,7 @@ void TFont::LoadResource(const TString& resourceFile) // FUNCTION: SHH 0x107e2ab
 		m_dCharacterList[i]->CreateUVs((float)GetTextureWidth(), (float)GetTextureHeight());
 
 }
-
+// Moves the glyphs into a hash table for quick lookup. The space is left out, so it counts as no glyph.
 void TFont::CreateHashTable(const TString& resourceFile) // FUNCTION: SHH 0x107e2ce0
 {
 	int length = m_dCharacterList.Length();
@@ -191,7 +191,7 @@ void TFont::CreateHashTable(const TString& resourceFile) // FUNCTION: SHH 0x107e
 	m_dCharacterList.Clear();
 }
 
-
+// Returns the glyph of a character. A missing lowercase letter gives its capital; otherwise NULL.
 TFontCharacter* TFont::FindCharacter(unsigned short character) const // FUNCTION: SHH 0x107e2e70 // Verify bucket lookup and uppercase fallback codegen.
 {
 	int hashIndex = character % static_cast<int>(sizeof(m_dCharacterListHashTable) / sizeof(m_dCharacterListHashTable[0]));
@@ -209,7 +209,7 @@ TFontCharacter* TFont::FindCharacter(unsigned short character) const // FUNCTION
 
 	return 0;
 }
-
+// Returns the width of the text without its <...> tags. A character without a glyph counts as a space.
 float TFont::GetStringWidth(const unsigned short* pString, float widthScale) const // FUNCTION: SHH 0x107e2f30
 {
 	float totalWidth = 0.0f;
@@ -246,7 +246,7 @@ unsigned int TFont::GetRenderFlags() const // FUNCTION: SHH 0x107e3060 // The or
 	unsigned int renderFlags = 0x0f;
 	return renderFlags;
 }
-
+// Counts characters, with or without those that have no glyph, such as spaces, and those in <...> tags.
 int TFont::GetStringLength(const unsigned short* pString, bool bIncludeSpaces, bool bIncludeSpecialFormatting) const // FUNCTION: SHH 0x107e3080 // Verify the character count loop's branch layout.
 {
 	int length = 0;
@@ -265,7 +265,7 @@ int TFont::GetStringLength(const unsigned short* pString, bool bIncludeSpaces, b
 
 	return length;
 }
-
+// Moves nextChar to the end of a <...> tag. Returns false if no tag starts here.
 bool TFont::ClearSpecialFormatting(const unsigned short*& nextChar) const // FUNCTION: SHH 0x107e3100 // Verify the formatting scan and inline character accessor.
 {
 	if (*nextChar != '<')
@@ -285,7 +285,7 @@ bool TFont::ClearSpecialFormatting(const unsigned short*& nextChar) const // FUN
 
 	return true;
 }
-
+// Applies a <COLOR,r,g,b> or <CLEARCOLOR> tag. Returns true for any tag, and warns if it is not valid.
 bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned short*& nextChar) const // FUNCTION: SHH 0x107e3180
 {
 	if (*nextChar != '<')
@@ -353,7 +353,7 @@ bool TFont::ParseSpecialFormatting(TFontRenderParams& params, const unsigned sho
 
 	return true;
 }
-
+// Draws the text in one line, in 2D or in the world. Color tags change params.renderColor on the way.
 void TFont::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107e3520 // MATCH-PENDING: R17, X360 _d lines 395 and 430-431 show separate advances but do not distinguish assignment from +=.
 {
 	TScopeTimer st_TFontRenderString(__FILE__, __LINE__, "TFontRenderString");
@@ -437,19 +437,19 @@ void TFont::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107
 
 
 
-
+// Loads the standard font, which text uses unless it names another one.
 TFontManager::TFontManager() // FUNCTION: SHH 0x107e39f0
 {
 	LoadFont("stdfont.xml");
 }
 
 
-
+// Deletes all fonts that are still loaded, whatever their load counts.
 TFontManager::~TFontManager() // FUNCTION: SHH 0x107e3a40
 {
 	ClearAndDelete(m_dFontList);
 }
-
+// Draws text with the font that params names. If that font isn't loaded, it only warns.
 void TFontManager::RenderString(TFontRenderParams& params) const // FUNCTION: SHH 0x107e3a90 // Verify the warning temporary's unwind.
 {
 	TFont* pFont = GetFontByName(params.fontName);
@@ -475,7 +475,7 @@ float TFontManager::GetStringWidth(TIDString fontName, const unsigned short* pSt
 
 	return pFont->GetStringWidth(pString, 1.0f);
 }
-
+// Returns the height of a font's character cells, or 0 with a warning if the font isn't loaded.
 float TFontManager::GetStringHeight(TIDString fontName) const // FUNCTION: SHH 0x107e3cc0 // Verify the warning temporaries and the font-name parameter cleanup.
 {
 	TFont* pFont = GetFontByName(fontName);
@@ -488,7 +488,7 @@ float TFontManager::GetStringHeight(TIDString fontName) const // FUNCTION: SHH 0
 
 	return pFont->GetCellHeight();
 }
-
+// Adds a font to the list and raises its load count.
 void TFontManager::AddFont(TFont* pFont) // FUNCTION: SHH 0x107e3df0 // Verify the warning temporary's unwind.
 {
 	if (!pFont)
@@ -521,7 +521,7 @@ void TFontManager::RemoveFont(TFont* pFont) // FUNCTION: SHH 0x107e3ee0
 	if (pFont->GetLoadCount() <= 0)
 		m_dFontList.Remove(m_dFontList.Idx(pFont));
 }
-
+// Loads a font, or just raises its load count if it is loaded already. UnloadFont() is the counterpart.
 void TFontManager::LoadFont(const char* fontName) // FUNCTION: SHH 0x107e40a0
 {
 	TFont* pFont = GetFontByName(TIDString(fontName));
@@ -542,7 +542,7 @@ void TFontManager::LoadFont(const char* fontName) // FUNCTION: SHH 0x107e40a0
 
 		AddFont(pFont);
 }
-
+// Lowers a font's load count, and deletes the font when the count reaches 0.
 void TFontManager::UnloadFont(TIDString fontName) // FUNCTION: SHH 0x107e4270
 {
 	TFont* pFont = GetFontByName(fontName);
@@ -558,7 +558,7 @@ void TFontManager::UnloadFont(TIDString fontName) // FUNCTION: SHH 0x107e4270
 	if (pFont->GetLoadCount() <= 0)
 		delete pFont;
 }
-
+// Returns the loaded font with this file name, or NULL. The name has no path, as in "stdfont.xml".
 TFont* TFontManager::GetFontByName(TIDString fontName) const // FUNCTION: SHH 0x107e43e0
 {
 	int length = m_dFontList.Length();

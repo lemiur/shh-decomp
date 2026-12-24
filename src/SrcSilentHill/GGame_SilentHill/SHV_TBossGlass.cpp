@@ -31,21 +31,21 @@ INSTANCE_IMPLEMENT(TBossGlass, IObject) // FUNCTION: SHH 0x10e4acd0 // FUNCTION:
 
 
 
-
+// The pane of glass that the Sepulcher boss drops on the player. Starts still, with a hit radius of 36 units.
 TBossGlass::TBossGlass() // FUNCTION: SHH 0x10e4ad50
 	: m_pGlassMesh(0), m_projectileRadius(36.0f), m_velocity(0.0f), m_curDuration(0.0f), m_fallDuration(0.0f), m_bHitTarget(false)
 {
 	managerFlags |= MANAGERFLAG_UNK8;
 }
 
-
+// Does nothing: the glass has no resources of its own to load ahead.
 void TBossGlass::PreCache() // FUNCTION: SHH 0x10e4adf0
 {
 
 }
 
 
-
+// Adds nothing to the normal object setup.
 bool TBossGlass::Init() // FUNCTION: SHH 0x10e4ae00
 {
 	if (Parent::Init())
@@ -57,7 +57,7 @@ bool TBossGlass::Init() // FUNCTION: SHH 0x10e4ae00
 	return false;
 }
 
-
+// Looks ahead along the drop path while the glass falls; a hit ends the fall. The object itself stays put.
 void TBossGlass::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e4ae20
 {
 	Parent::Tick(params);
@@ -90,7 +90,7 @@ void TBossGlass::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e4ae20
 }
 
 
-
+// Frees the glass mesh, if there is one, and deletes the object.
 void TBossGlass::Event_Delete() // FUNCTION: SHH 0x10e4af80
 {
 	if (m_pGlassMesh)
@@ -103,7 +103,7 @@ void TBossGlass::Event_Delete() // FUNCTION: SHH 0x10e4af80
 }
 
 
-
+// Sets which way the glass falls and how fast, in units per second. Call this before SetTargetPos.
 void TBossGlass::SetDropDirection(const TVector& direction, float velocity) // FUNCTION: SHH 0x10e4aff0
 {
 	m_direction = direction;
@@ -111,7 +111,7 @@ void TBossGlass::SetDropDirection(const TVector& direction, float velocity) // F
 }
 
 
-
+// Starts a fall that lasts as long as the glass needs to reach this position at its current speed.
 void TBossGlass::SetTargetPos(const TVector& targetPos) // FUNCTION: SHH 0x10e4b030
 {
 	// Pending TVector::Length out of line: retail calls it, StdMathVector.h inlines it.
@@ -123,21 +123,21 @@ void TBossGlass::SetTargetPos(const TVector& targetPos) // FUNCTION: SHH 0x10e4b
 	m_curDuration = 0.0f;
 }
 
-
+// Sets how close to the path of the glass something must be to get hit.
 void TBossGlass::SetProjectileRadius(float radius) // FUNCTION: SHH 0x10e4b0f0
 {
 	m_projectileRadius = radius;
 }
 
 
-
+// Returns true if the glass has hit something since the flag was last cleared.
 bool TBossGlass::GetHitTarget() const // FUNCTION: SHH 0x10e4b110
 {
 	return m_bHitTarget;
 }
 
 
-
+// Sets or clears the hit flag. The Sepulcher clears it after it has passed the hit on to its target.
 void TBossGlass::SetHitTarget(bool hit) // FUNCTION: SHH 0x10e4b130
 {
 	m_bHitTarget = hit;

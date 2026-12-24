@@ -4530,7 +4530,7 @@ void TConsoleDebugDisplayReaction::DrawDebugInfo(const TRectangle& rcArea, const
 		vOffset.y += vTextExtent.y;
 	}
 }
-
+// Shows the player's recent button presses, stick speed and angle, camera stick input and tap counts.
 void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10171f40
 {
 	static const char* buttonName[] =
@@ -4910,11 +4910,11 @@ void TConsoleDebugInput::DrawDebugInfo(const TRectangle& rcArea, const TVector2&
 	}
 
 }
-
+// Draws nothing; there is no debug text for music.
 void TConsoleDebugDisplayMusic::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10173580
 {
 }
-
+// Lists the running cinematics with time, length and update modes, and the current cutscene if any.
 void TConsoleDebugDisplayCinematics::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10173590
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -5135,11 +5135,11 @@ TConsoleDebugDisplayStreaming* TConsoleDebugDisplayStreaming::s_pGlobalInst = 0;
 TArray<TTriggerInfo> TConsoleDebugDisplayTrigger::m_dTriggers;
 // GLOBAL: SHH 0x118e344c
 int TConsoleDebugDisplayTrigger::m_FilterToDisplay = -1;
-
+// Nothing to set up; the event list and the filter are static.
 TConsoleDebugDisplayTrigger::TConsoleDebugDisplayTrigger() // FUNCTION: SHH 0x10173b40
 {
 }
-
+// Lists the trigger events, newest first. Up and down choose one trigger filter (0 to 8) or all.
 void TConsoleDebugDisplayTrigger::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10173ba0
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -5203,9 +5203,9 @@ void TConsoleDebugDisplayTrigger::DrawDebugInfo(const TRectangle& rcArea, const 
 
 
 
-
-
-
+// Adds an event to the list and returns its new ID, or updates the listed event with the same ID. Only the last
+// 24 events are kept. An event that the window's current filter hides is not recorded. Also writes the event to
+// the log if trigger logging is on.
 unsigned int TConsoleDebugDisplayTrigger::AddNewTriggerEvent(const TTriggerInfo& aInfo) // FUNCTION: SHH 0x10174200
 {
 	if (m_FilterToDisplay != -1 && m_FilterToDisplay != aInfo.m_TriggerFilter)
@@ -5253,7 +5253,7 @@ unsigned int TConsoleDebugDisplayTrigger::AddNewTriggerEvent(const TTriggerInfo&
 
 
 }
-
+// Returns the list index of the event with this ID, or -1 if it is not listed or the ID is 0.
 int TConsoleDebugDisplayTrigger::GetIndexFromEventID(unsigned int nEventID) // FUNCTION: SHH 0x10174490
 {
 	if (nEventID)
@@ -5268,8 +5268,8 @@ int TConsoleDebugDisplayTrigger::GetIndexFromEventID(unsigned int nEventID) // F
 	return -1;
 }
 
-
-
+// Returns the event with this ID, or NULL if it is not listed. The pointer is only valid until the list
+// changes.
 TTriggerInfo* TConsoleDebugDisplayTrigger::GetTriggerEvent(unsigned int nEventID) // FUNCTION: SHH 0x101744f0
 {
 	int i = GetIndexFromEventID(nEventID);
@@ -5278,7 +5278,7 @@ TTriggerInfo* TConsoleDebugDisplayTrigger::GetTriggerEvent(unsigned int nEventID
 	return 0;
 }
 
-
+// Formats an event as ID, flags (F failed, U untrigger, C cinematic), source, target and sequence.
 void TConsoleDebugDisplayTrigger::GetTriggerInfoString(const TTriggerInfo& aInfo, TString& strInfo) // FUNCTION: SHH 0x10174530
 {
 	char pszDepthSpaces[65];
@@ -5299,7 +5299,7 @@ void TConsoleDebugDisplayTrigger::GetTriggerInfoString(const TTriggerInfo& aInfo
 	if (aInfo.bCinematicsTrigger)
 		strInfo.Append(TString(" : %s", *aInfo.strSequence));
 }
-
+// Ages the events and removes one that is older than 30 seconds, but never one of the ten oldest.
 void TConsoleDebugDisplayTrigger::Tick(float fElapsed) // FUNCTION: SHH 0x10174660
 {
 	for (int i = m_dTriggers.Length() - 1; i >= 0; --i)
@@ -5317,7 +5317,7 @@ void TConsoleDebugDisplayTrigger::Tick(float fElapsed) // FUNCTION: SHH 0x101746
 }
 
 
-
+// Draws nothing; the CameraControls window shows the camera data instead.
 void TConsoleDebugDisplayCamera::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174720
 {
 
@@ -5325,7 +5325,7 @@ void TConsoleDebugDisplayCamera::DrawDebugInfo(const TRectangle& rcArea, const T
 }
 
 
-
+// Shows the debug lines of the camera manager in their own colors.
 void TConsoleDebugDisplayCameraControl::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174730
 {
 	TVector2 vPos(0.0f, 0.0f);
@@ -5346,7 +5346,7 @@ void TConsoleDebugDisplayCameraControl::DrawDebugInfo(const TRectangle& rcArea, 
 
 
 
-
+// Shows the debug lines of the character managers that are active.
 void TConsoleDebugDisplayCharacterManager::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174860
 {
 	TVector2 vPos(0.0f, 0.0f);
@@ -5374,14 +5374,14 @@ void TConsoleDebugDisplayCharacterManager::DrawDebugInfo(const TRectangle& rcAre
 
 
 
-
+// Draws nothing; there is no debug text for chunks.
 void TConsoleDebugDisplayChunks::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174a80
 {
 
 }
 
-
-
+// Shows the dialogue engine's current camera, animation and event directions, the lines that are playing,
+// queued and stopped, and up to 20 recent feedback messages.
 void TConsoleDebugDisplayDialogue::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10174a90
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -5450,7 +5450,7 @@ void TConsoleDebugDisplayDialogue::DrawDebugInfo(const TRectangle& rcArea, const
 
 }
 
-
+// Draws nothing; the head tracking window stays empty.
 void TConsoleDebugDisplayHeadTracking::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x10175990
 {
 
@@ -5481,7 +5481,7 @@ void TConsoleDebugDisplayHeadTracking::DrawDebugInfo(const TRectangle& rcArea, c
 
 
 }
-
+// Draws nothing; the LayeredAnimations window shows the playing animations instead.
 void TConsoleDebugDisplayAnimation::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x101759a0
 {
 
@@ -5503,7 +5503,7 @@ void TConsoleDebugDisplayAnimation::DrawDebugInfo(const TRectangle& __formal, co
 
 
 }
-
+// Shows the class name and the current facial expression of the selected player character.
 void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x101759b0
 {
 	TVector2 vPos(0.0f, 0.0f);
@@ -5526,9 +5526,9 @@ void TConsoleDebugDisplayFacialAnimation::DrawDebugInfo(const TRectangle& __form
 }
 
 
-
-
-
+// Lists dynamically spawned objects, newest first, with age, ID and type, and drops them after 60 seconds. The
+// age starts at 0 when the window first sees the object, and only grows while the window is drawn. Shows at
+// most 31 objects. Empties the object manager's list of new spawns.
 void TConsoleDebugDisplaySpawner::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10175b70
 {
 	float elapsed = TGO::GetElapsedTimeThisFrame();
@@ -5684,8 +5684,8 @@ void TConsoleDebugDisplaySpawner::DrawDebugInfo(const TRectangle& __formal, cons
 
 
 
-
-
+// Lists the recent cinematic events, newest first, with the seconds since each one. The color shows the kind:
+// blue for a cutscene, green for a start, yellow for a stop, cyan for an adjustment and white for the rest.
 void TConsoleDebugDisplayCinematicEvents::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10176090
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -5728,7 +5728,7 @@ void TConsoleDebugDisplayCinematicEvents::DrawDebugInfo(const TRectangle& __form
 
 TArray<TConsoleDebugDisplayDamage::TDamageInfo> TConsoleDebugDisplayDamage::m_dInfo; // GLOBAL: SHH 0x11a73250
 
-
+// Lists the recent hits, newest first, with age, damage, attacker, target, impact point and velocity.
 void TConsoleDebugDisplayDamage::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10176310
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -5754,7 +5754,7 @@ void TConsoleDebugDisplayDamage::DrawDebugInfo(const TRectangle& __formal, const
 	}
 }
 
-
+// Ages the damage entries and removes those that are 10 seconds old.
 void TConsoleDebugDisplayDamage::Tick(float fElapsed) // FUNCTION: SHH 0x10176510
 {
 	for (int i = m_dInfo.Length() - 1; i >= 0; --i)
@@ -5767,7 +5767,7 @@ void TConsoleDebugDisplayDamage::Tick(float fElapsed) // FUNCTION: SHH 0x1017651
 		}
 	}
 }
-
+// Adds a hit to the damage list, which keeps only the last ten.
 void TConsoleDebugDisplayDamage::AddDamageInfo(const TGDamage& aDamage) // FUNCTION: SHH 0x101765e0
 {
 
@@ -5840,7 +5840,7 @@ void TConsoleDebugDisplayDamage::AddDamageInfo(const TGDamage& aDamage) // FUNCT
 
 }
 
-
+// Deletes the texts that are in the level heap and empties the list, because that heap goes away.
 void TConsoleDebugDisplayDamage::OnMapUnload() // FUNCTION: SHH 0x10177040
 {
 	for (unsigned int i = 0; i < m_dInfo.Length(); ++i)
@@ -5864,9 +5864,9 @@ void TConsoleDebugDisplayDamage::OnMapUnload() // FUNCTION: SHH 0x10177040
 
 
 
-
-
-
+// Meant to show the script time of all characters that are awake, enabled and not ghosted, with the player's
+// share in a separate column. Nothing starts the timers, so the only rows are those for sequences, animations
+// and interpolation, and they stay at 0.
 void TConsoleDebugDisplayScriptTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10177110
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -5918,11 +5918,11 @@ void TConsoleDebugDisplayScriptTime::DrawDebugInfo(const TRectangle& __formal, c
 
 
 
-
+// Starts without a profiler; the derived windows select one.
 TConsoleDebugDisplayFuncTime::TConsoleDebugDisplayFuncTime() : m_pProfiler(0), m_frozenList(false), m_frameFuncsOnly(false) // FUNCTION: SHH 0x10177e50
 {
 }
-
+// Takes a sorted list of the functions and starts the profiler. TFunctionProfiler::Start() is empty, though.
 void TConsoleDebugDisplayFuncTime::Show() // FUNCTION: SHH 0x10177f00
 {
 	if (m_pProfiler && !m_pProfiler->IsActive())
@@ -5933,15 +5933,15 @@ void TConsoleDebugDisplayFuncTime::Show() // FUNCTION: SHH 0x10177f00
 		m_pProfiler->Start(TFunctionProfiler::RunUntilShutdown);
 	}
 }
-
+// Stops the profiler without logging, if it is running without a frame limit.
 void TConsoleDebugDisplayFuncTime::Hide() // FUNCTION: SHH 0x10177f70
 {
 	if (m_pProfiler && m_pProfiler->IsActive() && m_pProfiler->GetMaxTimedFrames() == TFunctionProfiler::RunUntilShutdown)
 		m_pProfiler->Stop(false);
 }
 
-
-
+// Lists up to 30 functions with calls and times in this frame, longer than 1 ms in red. The list only updates
+// while the up key is held. Draws nothing in practice, because the profiler never becomes active.
 void TConsoleDebugDisplayFuncTime::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x10177fd0
 {
 	if (!m_pProfiler || !m_pProfiler->IsActive())
@@ -6041,13 +6041,13 @@ void TConsoleDebugDisplayFuncTime::DrawDebugInfo(const TRectangle& rect, const T
 	IStandard->base.pIF->lpConsole->DrawDebugString(m_hDbgWnd, "UP = Freeze List, RIGHT = Show only this frame", offset, TColor(TRGBA(1.0f, 0.75f, 0.75f, 0.75f)), DBGALIGN_LEFT);
 	offset.y += vTextExtent.y;
 }
-
+// Selects the profiler for script functions, if the engine has function profilers.
 TConsoleDebugDisplayScriptFuncTime::TConsoleDebugDisplayScriptFuncTime() // FUNCTION: SHH 0x101788e0
 {
 	if (IStandard->base.pIF->pFunctionProfilers)
 		m_pProfiler = IStandard->base.pIF->pFunctionProfilers->GetScriptFuncProfiler();
 }
-
+// Selects the generic function profiler, if the engine has function profilers.
 TConsoleDebugDisplayGenericFuncTime::TConsoleDebugDisplayGenericFuncTime() // FUNCTION: SHH 0x10178930
 {
 	if (IStandard->base.pIF->pFunctionProfilers)
@@ -6055,7 +6055,7 @@ TConsoleDebugDisplayGenericFuncTime::TConsoleDebugDisplayGenericFuncTime() // FU
 }
 
 
-
+// Callback for ForEachScriptDef: adds the class to the TArray<TScriptDef*> passed as pData and continues.
 static bool L_Gather(TScriptDef* pDef, int depth, void* pData) // FUNCTION: SHH 0x10178db0 static L_Gather
 {
 	((TArray<TScriptDef*>*)pData)->Add(pDef);
@@ -6148,9 +6148,9 @@ static int L_SortInfo(const TShowInfo* p1, const TShowInfo* p2) // FUNCTION: SHH
 
 
 
-
-
-
+// Shows for each script class how many objects were rendered, the time this took and the slowest object, in
+// microseconds. Classes at or below the "microsecondmin" setting are left out unless they were listed before.
+// The order stays fixed until the up key is pressed, which sorts by time again.
 void TConsoleDebugDisplayRenderTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10178980
 {
 	bool bReset = false;
@@ -6200,8 +6200,8 @@ void TConsoleDebugDisplayRenderTime::DrawDebugInfo(const TRectangle& __formal, c
 
 
 
-
-
+// Shows for each script class how many objects were ticked and how long that took, sorted and filtered like the
+// render time window. Also shows how many objects were sorted into sectors again in this frame.
 void TConsoleDebugDisplayTickTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179390
 {
 	bool bReset = false;
@@ -6254,8 +6254,8 @@ void TConsoleDebugDisplayTickTime::DrawDebugInfo(const TRectangle& __formal, con
 
 
 
-
-
+// Shows the time that awake characters spend on bumping, with the player's share in a separate column. The
+// other movement checks, such as drops and collision, are never timed, so they do not appear in the table.
 void TConsoleDebugDisplayCharPhysics::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179850
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -6299,8 +6299,8 @@ TConsoleDebugDisplayDialogLoad::TTrackLine TConsoleDebugDisplayDialogLoad::dTrac
 int TConsoleDebugDisplayStreaming::s_groupFocus = 0;
 unsigned __int64 TConsoleDebugDisplayDialogLoad::timerClocks;
 
-
-
+// Starts timing a dialogue line that is about to be played, and clears the slot it is stored in. EndAddLine()
+// ends the timing. The object may be NULL.
 void TConsoleDebugDisplayDialogLoad::BeginAddLine(IObject* pObject) // FUNCTION: SHH 0x10179ba0
 {
 	TTrackLine& line = dTrack[nTrack];
@@ -6320,7 +6320,7 @@ void TConsoleDebugDisplayDialogLoad::BeginAddLine(IObject* pObject) // FUNCTION:
 
 	timerClocks = TTimerManager::GetClocks();
 }
-
+// Stores the time since BeginAddLine() in milliseconds and moves on to the next of the 16 slots.
 void TConsoleDebugDisplayDialogLoad::EndAddLine() // FUNCTION: SHH 0x10179c30
 {
 	unsigned __int64 elapsedClocks = TTimerManager::GetClocks() - timerClocks;
@@ -6329,19 +6329,19 @@ void TConsoleDebugDisplayDialogLoad::EndAddLine() // FUNCTION: SHH 0x10179c30
 
 	nTrack = (nTrack + 1) & (sizeof(dTrack) / sizeof(dTrack[0]) - 1);
 }
-
+// Sets the file name of the line that is being timed, cut to 15 characters.
 void TConsoleDebugDisplayDialogLoad::Line_SetFileName(const char* pName) // FUNCTION: SHH 0x10179ca0 // Verify the track stride and bounded copy.
 {
 	TTrackLine& line = dTrack[nTrack];
 	StrNCpy(line.filename, pName, sizeof(line.filename) - 1);
 }
-
+// Sets the text of the line that is being timed, cut to 59 characters.
 void TConsoleDebugDisplayDialogLoad::Line_SetText(const char* pText) // FUNCTION: SHH 0x10179cd0 // Verify the track stride and bounded copy.
 {
 	TTrackLine& line = dTrack[nTrack];
 	StrNCpy(line.text, pText, sizeof(line.text) - 1);
 }
-
+// Lists the last 16 dialogue lines, newest first, with the time it took to start each and its speaker.
 void TConsoleDebugDisplayDialogLoad::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179d00
 {
 	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -6366,7 +6366,7 @@ void TConsoleDebugDisplayDialogLoad::DrawDebugInfo(const TRectangle& __formal, c
 	}
 
 }
-
+// Lists the streamed cinematics with play state, size and load state, and details of the one playing.
 void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const TVector2& vTextExtent) // FUNCTION: SHH 0x10179fb0
 {
 
@@ -6544,11 +6544,11 @@ void TConsoleDebugDisplayStreamCinematic::DrawDebugInfo(const TRectangle&, const
 
 
 
-
+// Draws nothing; no light times are measured for this window.
 void TConsoleDebugDisplayLightTime::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017b6a0
 {
 }
-
+// Shows time and particle counts of the recently active particle templates, and the particle pool use.
 void TConsoleDebugDisplayParticleProfile::DrawDebugInfo(const TRectangle&, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017b6b0
 {
 
@@ -6704,7 +6704,7 @@ void TConsoleDebugDisplayParticleProfile::DrawDebugInfo(const TRectangle&, const
 
 }
 
-
+// Draws nothing; the PlatformMemory window has no contents.
 void TConsoleDebugSKUMemory::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017cd00
 {
 }
@@ -6733,7 +6733,7 @@ void TConsoleDebugSKUMemory::DrawDebugInfo(const TRectangle& rcArea, const TVect
 
 
 
-
+// Does nothing; there is no GPU tracking to start.
 void TConsoleDebugGPUPerfTracking::Show() // FUNCTION: SHH 0x1017cd10
 {
 }
@@ -6743,7 +6743,7 @@ void TConsoleDebugGPUPerfTracking::Show() // FUNCTION: SHH 0x1017cd10
 
 
 
-
+// Does nothing; there is no GPU tracking to stop.
 void TConsoleDebugGPUPerfTracking::Hide() // FUNCTION: SHH 0x1017cd20
 {
 }
@@ -6755,7 +6755,7 @@ void TConsoleDebugGPUPerfTracking::Hide() // FUNCTION: SHH 0x1017cd20
 
 
 
-
+// Draws nothing; no GPU times are collected.
 void TConsoleDebugGPUPerfTracking::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017cd30
 {
 }
@@ -7012,8 +7012,8 @@ void TConsoleDebugGPUPerfTracking::DrawDebugInfo(const TRectangle& rcArea, const
 
 
 
-
-
+// Becomes the global instance. Starts with the Havok memory pool (index 11) selected and only one group in
+// detail.
 TConsoleDebugDisplayMemory::TConsoleDebugDisplayMemory() // FUNCTION: SHH 0x1017cd40
 {
 	deletes = 0;
@@ -7024,7 +7024,7 @@ TConsoleDebugDisplayMemory::TConsoleDebugDisplayMemory() // FUNCTION: SHH 0x1017
 	m_alloc_count = 0;
 	m_alloc_queue = 0;
 }
-
+// Clears the history of allocations per frame and takes the current counters as the new start.
 void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 {
 	m_alloc_count = 0;
@@ -7033,11 +7033,11 @@ void TConsoleDebugDisplayMemory::Show() // FUNCTION: SHH 0x1017ce10
 	int nString;
 	IStandard->base.QueryStringAllocs(nString, true);
 }
-
+// Does nothing.
 void TConsoleDebugDisplayMemory::PostRender() // FUNCTION: SHH 0x1017ce60
 {
 }
-
+// Sends the memory use per group, details of one group (-1 for all but Havok) and allocation rates to output.
 void TConsoleDebugDisplayMemory::Report(void (*output)(const char*, bool, bool), int groupIndex) // FUNCTION: SHH 0x1017ce70
 {
 	MemReport Report;
@@ -7259,8 +7259,8 @@ void TConsoleDebugDisplayMemory::Report(void (*output)(const char*, bool, bool),
 
 
 
-
-
+// Output callback for Report(): draws one line in the memory window and moves down to the next. Lines are
+// white, or red when flagerror is set; for rsxMemory they are yellow and magenta instead.
 void TConsoleDebugDisplayMemory::ReportLog(const char* pBuffer, bool flagerror, bool rsxMemory) // FUNCTION: SHH 0x1017d9c0
 {
 	TColor okCol = rsxMemory ? TColor(255, 255, 255, 0) : TColor(255, 255, 255, 255);
@@ -7269,7 +7269,7 @@ void TConsoleDebugDisplayMemory::ReportLog(const char* pBuffer, bool flagerror, 
 	IStandard->base.pIF->lpConsole->DrawDebugString(s_pGlobal->m_hDbgWnd, pBuffer, s_pGlobal->vOffset, col, DBGALIGN_LEFT);
 	s_pGlobal->vOffset.y += s_pGlobal->vTextExtent.y;
 }
-
+// Up and down pick the memory group, left and right switch between its details and those of all groups.
 void TConsoleDebugDisplayMemory::Tick(float elapsed) // FUNCTION: SHH 0x1017daf0
 {
 	unsigned int totalMemGroups = 12;
@@ -7291,8 +7291,8 @@ void TConsoleDebugDisplayMemory::Tick(float elapsed) // FUNCTION: SHH 0x1017daf0
 }
 
 
-
-
+// Draws the memory report, with details for the selected group, or for every group except the Havok pool.
+// Stores the window area and the text size first, because ReportLog() needs the text size.
 void TConsoleDebugDisplayMemory::DrawDebugInfo(const TRectangle& rcArea, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017df00
 {
 	vOffset.x = 0.0f;
@@ -7309,13 +7309,13 @@ void TConsoleDebugDisplayMemory::DrawDebugInfo(const TRectangle& rcArea, const T
 
 
 
-
+// Becomes the global instance and starts with the first statistics category selected.
 TConsoleDebugDisplayStatistics::TConsoleDebugDisplayStatistics() : groupIndex(0) // FUNCTION: SHH 0x1017df90
 {
 	s_pGlobal = this;
 
 }
-
+// Lists the statistics of one category with their values, sorted by name, and the total.
 void TConsoleDebugDisplayStatistics::ShowGroup(EStatCategory cat, TVector2& vOffset, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017e000
 {
 	char buffer[256];
@@ -7364,7 +7364,7 @@ void TConsoleDebugDisplayStatistics::ShowGroup(EStatCategory cat, TVector2& vOff
 	vOffset.y += vTextExtent.y * 1.0f;
 }
 
-
+// Lists the categories, the selected one with its values, and resets the counters that are not reset manually.
 void TConsoleDebugDisplayStatistics::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017e520
 {
 	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -7389,7 +7389,7 @@ void TConsoleDebugDisplayStatistics::DrawDebugInfo(const TRectangle& __formal, c
 
 	TStatisticsManager::ResetStandard();
 }
-
+// Up and down pick the statistics category that is shown in detail, going round at the ends.
 void TConsoleDebugDisplayStatistics::Tick(float elapsed) // FUNCTION: SHH 0x1017e7f0
 {
 	if (IEngine()->Input()->DebugKeyState(DIK_UP) == 1 || IEngine()->Input()->DebugKeyState(DIK_NUMPAD8) == 1)
@@ -7411,7 +7411,7 @@ void TConsoleDebugDisplayStatistics::Tick(float elapsed) // FUNCTION: SHH 0x1017
 
 
 
-
+// Draws nothing; the Traces window has no contents.
 void TConsoleDebugDisplayTrace::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017e9f0
 {
 }
@@ -7532,12 +7532,12 @@ void TConsoleDebugDisplayTrace::DrawDebugInfo(const TRectangle& __formal, const 
 
 
 
-
+// Draws nothing; the ProfileMeshes window has no contents.
 void TConsoleDebugDisplayProfileMeshes::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017ea00
 {
 }
 
-
+// Draws nothing. The Physics window is the one from physics::CreatePerformanceDebugDisplay().
 void TConsoleDebugDisplayPhysicsEngine::DrawDebugInfo(const TRectangle& __formal, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017ea10
 {
 }
@@ -7600,7 +7600,7 @@ int TConsoleDebugDisplayAnimatedCamera::m_arrowNdx = 0;
 TStreamingBucketSizeMeter TConsoleDebugDisplayStreaming::s_SizeMeters[16];
 bool TConsoleDebugDisplayAnimatedCamera::m_isForcingPlay = false;
 
-
+// Draws a message as a bullet point, wrapped at spaces into lines of about 58 characters.
 void TConsoleDebugDisplayStreaming::DrawLineString(TVector2& vOffset, const TVector2& vTextExtent, const TRGBA& color, const TString& str) // FUNCTION: SHH 0x1017ea20
 {
 	if (str.Length() < 60)
@@ -7637,7 +7637,7 @@ void TConsoleDebugDisplayStreaming::DrawLineString(TVector2& vOffset, const TVec
 	}
 
 }
-
+// Ages the messages, and forces the window to show while the newest is less than 3 seconds old.
 void TConsoleDebugDisplayStreaming::Frame(float elapsed) // FUNCTION: SHH 0x1017ed00
 {
 	for (TMessage* pMessage = m_pMessage; pMessage; pMessage = pMessage->pNext)
@@ -7648,7 +7648,7 @@ void TConsoleDebugDisplayStreaming::Frame(float elapsed) // FUNCTION: SHH 0x1017
 	else
 		s_forceRender = false;
 }
-
+// Draws the size meters that were added for this frame and then switches them off.
 void TConsoleDebugDisplayStreaming::PostRender() // FUNCTION: SHH 0x1017ed80
 {
 
@@ -7666,7 +7666,7 @@ void TConsoleDebugDisplayStreaming::PostRender() // FUNCTION: SHH 0x1017ed80
 		meter.color.a = 0.0f;
 	}
 }
-
+// Puts a message at the top and forces the window to show. Keeps three; a repeated one moves up.
 void TConsoleDebugDisplayStreaming::DisplayWarning(const TString& str) // FUNCTION: SHH 0x1017ee10
 {
 	s_forceRender = true;
@@ -7742,7 +7742,7 @@ void TConsoleDebugDisplayStreaming::AddSizeMeter(int index, float x, float y, fl
 
 
 }
-
+// Shows the stream groups with size meters, warnings and messages, or why streaming is disabled.
 void TConsoleDebugDisplayStreaming::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017f210
 {
 	TVector2 vOffset(0.0f, 0.0f);
@@ -7843,7 +7843,7 @@ void TConsoleDebugDisplayStreaming::DrawDebugInfo(const TRectangle& rect, const 
 		}
 	}
 }
-
+// Up and down move the focus between stream groups, left and right switch the expanded view on or off.
 void TConsoleDebugDisplayStreaming::Tick(float elapsed) // FUNCTION: SHH 0x1017fa90
 {
 	if (!s_pGlobalInst)
@@ -7870,11 +7870,11 @@ bool TConsoleDebugDisplayAnimatedCamera::m_isShown = false;
 bool TInteractiveConsoleDisplay::ms_bUseControllerInput = false;
 bool TInteractiveConsoleDisplay::TElementGroup::ms_inputUsed = false;
 
-
+// Nothing to set up; the recorded attempts are static.
 TConsoleDebugDisplayAnimatedCamera::TConsoleDebugDisplayAnimatedCamera() // FUNCTION: SHH 0x1017fe60
 {
 }
-
+// Returns a camera quadrant (0 to 4) as a Roman numeral from I to V, padded to three characters.
 const char* TConsoleDebugDisplayAnimatedCamera::QuadrantToRomanNumeral(int quadrant) // FUNCTION: SHH 0x1017fec0
 {
 	switch (quadrant)
@@ -7890,10 +7890,10 @@ const char* TConsoleDebugDisplayAnimatedCamera::QuadrantToRomanNumeral(int quadr
 	}
 }
 
-
-
-
-
+// Shows the camera's offset from the player, or from the character that the camera animation is relative to,
+// the camera quadrant and the progress of the animation. Below that it lists the camera paths that were tried
+// with result and blend settings, and draws the collision rays of the paths that have them switched on. Needs a
+// player.
 void TConsoleDebugDisplayAnimatedCamera::DrawDebugInfo(const TRectangle& rect, const TVector2& vTextExtent) // FUNCTION: SHH 0x1017ff50
 {
 	TRGBA useColor(1.0f, 1.0f, 1.0f, 1.0f);
@@ -8049,7 +8049,7 @@ void TConsoleDebugDisplayAnimatedCamera::DrawDebugInfo(const TRectangle& rect, c
 	}
 
 }
-
+// Returns the next ray slot of the current attempt, reusing old ones, or a dummy during a forced play.
 TAnimCamTraceCollPt& TConsoleDebugDisplayAnimatedCamera::GetNextTraceCollPt() // FUNCTION: SHH 0x101812a0
 {
 	if (m_isForcingPlay)
@@ -8060,7 +8060,7 @@ TAnimCamTraceCollPt& TConsoleDebugDisplayAnimatedCamera::GetNextTraceCollPt() //
 		m_attempts[m_curAttempt].m_nextCollPt = 0;
 	return pt;
 }
-
+// While the window is shown, up and down pick a path, C shows or hides its rays and P plays it.
 void TConsoleDebugDisplayAnimatedCamera::Tick(float elapsed) // FUNCTION: SHH 0x10181340
 {
 	if (!m_isShown) return;
@@ -8293,8 +8293,8 @@ TVector2 TInteractiveConsoleDisplay::ms_textExtent;
 
 
 
-
-
+// Draws an indented line at the current text position and moves the position down by one line. The line gets an
+// arrow in front if the element has the focus.
 void TInteractiveConsoleDisplay::TElement::AddLine(const TString& line, const TColor& color, DBGALIGN align) // FUNCTION: SHH 0x10181dd0
 {
 	TString spaces;
@@ -8308,13 +8308,13 @@ void TInteractiveConsoleDisplay::TElement::AddLine(const TString& line, const TC
 	IStandard->base.pIF->lpConsole->DrawDebugString(ms_hDbgWnd, (spaces + prefix + line).GetBufPtr(), ms_textPosition, color, align);
 	ms_textPosition.y += ms_textExtent.y;
 }
-
+// Does nothing; each kind of element draws itself.
 void TInteractiveConsoleDisplay::TElement::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10181f30
 {
 }
 
-
-
+// Makes a white, left-aligned line with a title and an optional text. It cannot have the focus unless that is
+// allowed later.
 TInteractiveConsoleDisplay::TElementText::TElementText(const TString& title, const TString& text) // FUNCTION: SHH 0x10181f40
 {
 	m_text = text;
@@ -8322,7 +8322,7 @@ TInteractiveConsoleDisplay::TElementText::TElementText(const TString& title, con
 	m_color = TColor(255, 255, 255, 255);
 	m_align = DBGALIGN_LEFT;
 }
-
+// Draws the title, followed by a colon and the text if there is one.
 void TInteractiveConsoleDisplay::TElementText::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10182000
 {
 	TElement::TickAndDraw(hasFocus);
@@ -8511,7 +8511,7 @@ static char s_dikToCharShift[] =
 	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
 	'7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.'
 };
-
+// Edits the text while focused: Enter confirms, Escape restores it. Enter starts editing even without focus.
 void TInteractiveConsoleDisplay::TElementTextEdit::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10182130
 {
 	if (hasFocus && m_userChangedText)
@@ -8568,12 +8568,12 @@ void TInteractiveConsoleDisplay::TElementTextEdit::TickAndDraw(bool hasFocus) //
 		TElementText::TickAndDraw(hasFocus);
 	}
 }
-
+// Makes a text field for a bool variable, which must live longer than the element.
 TInteractiveConsoleDisplay::TElementVarEdit_Bool::TElementVarEdit_Bool(TString& title, bool& var) : TElementTextEdit(title, TString("Unknown")), m_var(var) // FUNCTION: SHH 0x10182b90
 {
 	m_canHaveFocus = true;
 }
-
+// Shows TRUE or FALSE. During editing the variable is true if the text starts with a capital T.
 void TInteractiveConsoleDisplay::TElementVarEdit_Bool::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10182c20
 {
 	if (m_var)
@@ -8601,12 +8601,12 @@ void TInteractiveConsoleDisplay::TElementVarEdit_Bool::TickAndDraw(bool hasFocus
 
 
 
-
+// Makes a text field for a float variable, which must live longer than the element.
 TInteractiveConsoleDisplay::TElementVarEdit_Float::TElementVarEdit_Float(const TString& title, float& var) : TElementTextEdit(title, TString("%f", var)), m_var(var) // FUNCTION: SHH 0x10182cf0
 {
 	m_canHaveFocus = true;
 }
-
+// Shows the variable and copies the text back each frame, which rounds it to six significant digits.
 void TInteractiveConsoleDisplay::TElementVarEdit_Float::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10182d90
 {
 	m_text.Set("%g", m_var);
@@ -8615,12 +8615,12 @@ void TInteractiveConsoleDisplay::TElementVarEdit_Float::TickAndDraw(bool hasFocu
 }
 
 
-
+// Makes a text field for an int variable, which must live longer than the element.
 TInteractiveConsoleDisplay::TElementVarEdit_Slong::TElementVarEdit_Slong(const TString& title, int& var) : TElementTextEdit(title, TString("%i", var)), m_var(var) // FUNCTION: SHH 0x10182e00
 {
 	m_canHaveFocus = true;
 }
-
+// Shows the variable and copies the confirmed text back. Text that is not a number gives 0.
 void TInteractiveConsoleDisplay::TElementVarEdit_Slong::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10182ea0
 {
 	m_text.Set("%i", m_var);
@@ -8629,12 +8629,12 @@ void TInteractiveConsoleDisplay::TElementVarEdit_Slong::TickAndDraw(bool hasFocu
 }
 
 
-
+// Makes a text field for an unsigned int variable, which must live longer than the element.
 TInteractiveConsoleDisplay::TElementVarEdit_Ulong::TElementVarEdit_Ulong(const TString& title, unsigned int& var) : TElementTextEdit(title, TString("%i", var)), m_var(var) // FUNCTION: SHH 0x10182f00
 {
 	m_canHaveFocus = true;
 }
-
+// Like the int field: a value above INT_MAX is shown as a negative number, but keeps its value.
 void TInteractiveConsoleDisplay::TElementVarEdit_Ulong::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10182fa0
 {
 	m_text.Set("%i", m_var);
@@ -8643,12 +8643,12 @@ void TInteractiveConsoleDisplay::TElementVarEdit_Ulong::TickAndDraw(bool hasFocu
 }
 
 
-
+// Makes a text field for a string variable, which must live longer than the element.
 TInteractiveConsoleDisplay::TElementVarEdit_TString::TElementVarEdit_TString(const TString& title, TString& var) : TElementTextEdit(title, var), m_var(var) // FUNCTION: SHH 0x10183000
 {
 	m_canHaveFocus = true;
 }
-
+// Shows the string and copies the confirmed text back to it.
 void TInteractiveConsoleDisplay::TElementVarEdit_TString::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10183040
 {
 	m_text.Set("%s", m_var.GetBufPtr());
@@ -8657,7 +8657,7 @@ void TInteractiveConsoleDisplay::TElementVarEdit_TString::TickAndDraw(bool hasFo
 }
 
 
-
+// Makes a title line and a float field for each of R, G and B. The color must live longer than the element.
 TInteractiveConsoleDisplay::TElementVarEdit_TRGB::TElementVarEdit_TRGB(TString& title, TRGB& var) : m_var(var), m_userChangedText(false) // FUNCTION: SHH 0x101830a0
 {
 	m_canHaveFocus = true;
@@ -8666,7 +8666,7 @@ TInteractiveConsoleDisplay::TElementVarEdit_TRGB::TElementVarEdit_TRGB(TString& 
 	m_elements.Add(new TElementVarEdit_Float(TString("G"), m_var.g));
 	m_elements.Add(new TElementVarEdit_Float(TString("B"), m_var.b));
 }
-
+// Draws the fields with the focus on R, G or B, and notes whether one of them is being edited.
 void TInteractiveConsoleDisplay::TElementVarEdit_TRGB::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x101833d0
 {
 	m_focus = MClamp((int)m_focus, 1, 3);
@@ -8678,7 +8678,7 @@ void TInteractiveConsoleDisplay::TElementVarEdit_TRGB::TickAndDraw(bool hasFocus
 	}
 }
 
-
+// Makes a list to choose from, with its own copy of the entries, and selects the first one.
 TInteractiveConsoleDisplay::TElementList::TElementList(const TString& title, TArray<TString>& list) : TElementText(title, TString("")), m_selected(0) // FUNCTION: SHH 0x10183490
 {
 	m_canHaveFocus = true;
@@ -8687,7 +8687,7 @@ TInteractiveConsoleDisplay::TElementList::TElementList(const TString& title, TAr
 		m_text = m_list[0];
 }
 
-
+// Draws the selected entry. Left and right choose another one while the list has the focus.
 void TInteractiveConsoleDisplay::TElementList::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10183570
 {
 	if (hasFocus)
@@ -8715,8 +8715,8 @@ void TInteractiveConsoleDisplay::TElementList::TickAndDraw(bool hasFocus) // FUN
 }
 
 
-
-
+// Adds an element to the end of the group, which deletes it later. The first element that can have the focus
+// gets it. NULL is ignored.
 void TInteractiveConsoleDisplay::TElementGroup::AddElement(TElement* element) // FUNCTION: SHH 0x101838b0
 {
 	if (element)
@@ -8729,7 +8729,7 @@ void TInteractiveConsoleDisplay::TElementGroup::AddElement(TElement* element) //
 		}
 	}
 }
-
+// Deletes the elements that are not in the global heap and empties the group. The others are not freed.
 void TInteractiveConsoleDisplay::TElementGroup::DeleteElements() // FUNCTION: SHH 0x10183910
 {
 	for (int i = 0; i < m_elements.Length(); ++i)
@@ -8740,7 +8740,7 @@ void TInteractiveConsoleDisplay::TElementGroup::DeleteElements() // FUNCTION: SH
 	m_elements.Reset();
 }
 
-
+// Draws the elements. Up and down move the focus, unless a nested group has already moved its own.
 void TInteractiveConsoleDisplay::TElementGroup::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x101839b0
 {
 	for (int i = 0; i < m_elements.Length(); i++)
@@ -8799,7 +8799,7 @@ void TInteractiveConsoleDisplay::TElementGroup::TickAndDraw(bool hasFocus) // FU
 			ms_inputUsed = true;
 	}
 }
-
+// Moves the focus to the first element that can have it, or to the last one if fromTop is false.
 void TInteractiveConsoleDisplay::TElementGroup::GainedFocus(bool fromTop) // FUNCTION: SHH 0x10183e90
 {
 	m_focus = 0;
@@ -8832,7 +8832,7 @@ void TInteractiveConsoleDisplay::TElementGroup::GainedFocus(bool fromTop) // FUN
 	}
 }
 
-
+// Makes a closed group with a title line; the elements added after it are indented.
 TInteractiveConsoleDisplay::TElementCollapsibleGroup::TElementCollapsibleGroup(const TString& title) : m_collapsed(true) // FUNCTION: SHH 0x10183ff0
 {
 	m_canHaveFocus = true;
@@ -8842,7 +8842,7 @@ TInteractiveConsoleDisplay::TElementCollapsibleGroup::TElementCollapsibleGroup(c
 	AddElement(pTitle);
 }
 
-
+// Draws the title with + or - and, if open, the elements. On the title, left closes and right opens the group.
 void TInteractiveConsoleDisplay::TElementCollapsibleGroup::TickAndDraw(bool hasFocus) // FUNCTION: SHH 0x10184130
 {
 	if (hasFocus && (m_focus == 0 || m_collapsed))
@@ -8874,7 +8874,7 @@ void TInteractiveConsoleDisplay::TElementCollapsibleGroup::TickAndDraw(bool hasF
 		pTitle->m_title.Remove(0, 2);
 	}
 }
-
+// Draws all elements, and moves the focus to the other end of the list when it runs past the first or last.
 void TInteractiveConsoleDisplay::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x10184560
 {
 	ms_textExtent = textExtent;
@@ -8896,12 +8896,12 @@ void TInteractiveConsoleDisplay::DrawDebugInfo(const TRectangle& rect, const TVe
 	}
 	ms_bUseControllerInput = false;
 }
-
+// Fills the window with the example elements.
 TExampleConsoleDisplay::TExampleConsoleDisplay() // FUNCTION: SHH 0x10184830
 {
 	CreateElements();
 }
-
+// Adds samples of the element types, among them a list, edit fields and nested groups.
 void TExampleConsoleDisplay::CreateElements() // FUNCTION: SHH 0x10184890
 {
 	m_mainGroup.AddElement(new TElementText(TString("Testing text element"), TString("")));
@@ -9272,9 +9272,9 @@ void TExampleConsoleDisplay::CreateElements() // FUNCTION: SHH 0x10184890
 
 
 
-
-
-
+// Shows the gamma adjustment and the current gamma. Holding up or down changes the adjustment by 0.01 per
+// frame, within -1 to 1. Also covers the screen with the gamma test texture. If that fails to load, it is not
+// tried again.
 void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x10185820
 {
 	TVector2 offset(0.0f, 0.0f);
@@ -9373,7 +9373,7 @@ void TConsoleDebugDisplayGamma::DrawDebugInfo(const TRectangle& rect, const TVec
 		}
 	}
 }
-
+// Draws the red channel of the current gamma ramp as a graph inside the window.
 void TConsoleDebugDisplayGamma::PostRender() // FUNCTION: SHH 0x101860b0
 {
 	TRndGammaRamp ramp;
@@ -9409,7 +9409,7 @@ void TConsoleDebugDisplayGamma::PostRender() // FUNCTION: SHH 0x101860b0
 	}
 }
 
-
+// Saves the console variables to disk, and with them the chosen gamma.
 void TConsoleDebugDisplayGamma::Hide() // FUNCTION: SHH 0x10186440 // Verify the console preference save slot.
 {
 	IStandard->base.pIF->lpConsole->SaveVariables();
@@ -9452,7 +9452,7 @@ void TConsoleDebugDisplayGamma::Hide() // FUNCTION: SHH 0x10186440 // Verify the
 
 
 
-
+// Becomes the global instance. The menus are only built when the window is shown.
 TConsoleDebugDisplaySound::TConsoleDebugDisplaySound() // FUNCTION: SHH 0x10186470
 {
 	m_pInstance = this;
@@ -9467,7 +9467,7 @@ TConsoleDebugDisplaySound::TConsoleDebugDisplaySound() // FUNCTION: SHH 0x101864
 	m_bShowMeters = false;
 }
 
-
+// Prints the audio memory use, and builds the menus if the sound hierarchy has any entries.
 void TConsoleDebugDisplaySound::Show() // FUNCTION: SHH 0x10186570
 {
 	TSoundAPI::GetSingleton()->DisplayMemoryUsage();
@@ -9479,7 +9479,7 @@ void TConsoleDebugDisplaySound::Show() // FUNCTION: SHH 0x10186570
 		Init();
 }
 
-
+// Stops the preview sound and deletes the menus.
 void TConsoleDebugDisplaySound::Hide() // FUNCTION: SHH 0x101865b0
 {
 	Shutdown();

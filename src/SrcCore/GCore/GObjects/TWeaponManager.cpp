@@ -25,36 +25,36 @@ TWeaponManager* TWeaponManager::m_instance;
 
 
 
-
+// Starts without any weapons; Init() fills the list for the current map.
 TWeaponManager::TWeaponManager() : m_precachedAll(false) // FUNCTION: SHH 0x1044ed80
 {
 }
 
-
+// Copies nothing: the new manager starts empty and leaves m_precachedAll unset.
 TWeaponManager::TWeaponManager(const TWeaponManager& copyWpn) // FUNCTION: SHH 0x1044ee10
 {
 	// NOTE: Retail constructs fresh members and leaves m_precachedAll unset.
 }
-
+// Nothing to release beyond the lists; the weapon objects it created stay in the game.
 TWeaponManager::~TWeaponManager() // FUNCTION: SHH 0x1044ee90
 {
 }
 
-
+// Creates the one weapon manager. Asserts if it already exists.
 void TWeaponManager::CreateInstance() // FUNCTION: SHH 0x1044ef10
 {
 	ASSERT(!m_instance);
 	m_instance = new TWeaponManager;
 }
 
-
+// Returns the weapon manager, which must have been created with CreateInstance().
 TWeaponManager* TWeaponManager::GetInstance() // FUNCTION: SHH 0x1044efc0
 {
 	ASSERT(m_instance);
 	return m_instance;
 }
 
-
+// Deletes the weapon manager, if there is one.
 void TWeaponManager::DeleteInstance() // FUNCTION: SHH 0x1044f000
 {
 	if (m_instance)
@@ -63,7 +63,7 @@ void TWeaponManager::DeleteInstance() // FUNCTION: SHH 0x1044f000
 		m_instance = 0;
 	}
 }
-
+// Precaches the load rules file and all weapons that it lists for the current map.
 void TWeaponManager::PreCache() // FUNCTION: SHH 0x1044f060
 {
 	TFileName XMLFile("gameinfo\\weapons\\_PickupLoadRules.xml", LOWERCASE);
@@ -86,7 +86,7 @@ void TWeaponManager::PreCache() // FUNCTION: SHH 0x1044f060
 	}
 }
 
-
+// Precaches a single weapon. A null name is ignored.
 void TWeaponManager::PreCache(const char* weaponName) // FUNCTION: SHH 0x1044f1c0
 {
 	if (!weaponName)
@@ -100,14 +100,14 @@ void TWeaponManager::PreCache(const char* weaponName) // FUNCTION: SHH 0x1044f1c
 
 
 
-
+// Empties the three weapon lists and frees their memory. The manager itself stays.
 void TWeaponManager::CleanupSingleton() // FUNCTION: SHH 0x1044f1f0
 {
 	m_CurrentLevelWeapons.Reset();
 	m_WeaponsFoundInDirScan.Reset();
 	m_CreatedWeapons.Reset();
 }
-
+// Builds the list of weapons for the current map from the load rules. Does nothing in the editor.
 bool TWeaponManager::Init() // FUNCTION: SHH 0x1044f220
 {
 	Mem_PushCategory("Weapon Manager", MEMORYGROUP_PROGRAMMING);
@@ -143,7 +143,7 @@ bool TWeaponManager::Init() // FUNCTION: SHH 0x1044f220
 	return true;
 }
 
-
+// Reads a weapon's XML file and lists its name and equip type. Returns the index, or -1 on failure.
 int TWeaponManager::AddWeapon(const char* weaponName, int atIndex) // FUNCTION: SHH 0x1044f390
 {
 	TFileName PickUpLoadRules;
@@ -224,8 +224,8 @@ int TWeaponManager::AddWeapon(const char* weaponName, int atIndex) // FUNCTION: 
 
 
 
-
-
+// Returns true if the weapon file is among those the load rules name for this map; upper and lower case don't
+// matter.
 bool TWeaponManager::IsWeaponLoaded(const TString& WeaponName) // FUNCTION: SHH 0x1044f8a0
 {
 	for (int i = 0; i < m_WeaponsFoundInDirScan.Length(); ++i)
@@ -236,8 +236,8 @@ bool TWeaponManager::IsWeaponLoaded(const TString& WeaponName) // FUNCTION: SHH 
 	return false;
 }
 
-
-
+// Spawns a weapon from an entry of the current map's weapon list and remembers its ID. Returns NULL if the
+// index is out of range or the spawn fails.
 IWeapon* TWeaponManager::GetWeaponClone(int idx) // FUNCTION: SHH 0x1044f910
 {
 
@@ -269,7 +269,7 @@ IWeapon* TWeaponManager::GetWeaponClone(int idx) // FUNCTION: SHH 0x1044f910
 	return pWeapon;
 }
 
-
+// Returns how the weapon is equipped, or 0 for an invalid index.
 int TWeaponManager::GetWeaponEquipType(int idx) // FUNCTION: SHH 0x1044fa80
 {
 	if (idx == -1)
@@ -283,8 +283,8 @@ int TWeaponManager::GetWeaponEquipType(int idx) // FUNCTION: SHH 0x1044fa80
 
 
 
-
-
+// Returns the weapon's index in the list for the current map. A weapon that isn't in it yet is loaded by its
+// name; returns -1 if that fails or the name is empty.
 int TWeaponManager::GetWeaponIDAdd(const char* weaponName) // FUNCTION: SHH 0x1044fad0
 {
 
@@ -312,7 +312,7 @@ int TWeaponManager::GetWeaponIDAdd(const char* weaponName) // FUNCTION: SHH 0x10
 
 	return wpn_id;
 }
-
+// Returns the weapon's name in lower case, or an empty string for an invalid index.
 TString TWeaponManager::GetWeaponName(int idx) // FUNCTION: SHH 0x1044fd20
 {
 	TString unk1("");
@@ -320,7 +320,7 @@ TString TWeaponManager::GetWeaponName(int idx) // FUNCTION: SHH 0x1044fd20
 		unk1 = m_CurrentLevelWeapons.At(idx).m_name;
 	return unk1;
 }
-
+// Returns the weapon's name in lower case as an ID string, or an empty one for an invalid index.
 TIDString TWeaponManager::GetWeaponNameTIDString(int idx) // FUNCTION: SHH 0x1044fdc0
 {
 	TIDString unk1;
@@ -328,7 +328,7 @@ TIDString TWeaponManager::GetWeaponNameTIDString(int idx) // FUNCTION: SHH 0x104
 		unk1 = TIDStringLiteral(m_CurrentLevelWeapons.At(idx).m_name.GetBufPtr());
 	return unk1;
 }
-
+// Returns the index of the weapon with this name, ignoring case, or -1 if the current map does not have it.
 int TWeaponManager::GetWeaponID(const char* weaponName) // FUNCTION: SHH 0x1044fea0
 {
 
@@ -350,7 +350,7 @@ int TWeaponManager::GetWeaponID(const char* weaponName) // FUNCTION: SHH 0x1044f
 
 	return -1;
 }
-
+// Returns the index of the weapon with this name, or -1 if the current map doesn't have it.
 int TWeaponManager::GetWeaponID(const TIDString& weaponName) // FUNCTION: SHH 0x10450050
 {
 
@@ -384,7 +384,7 @@ int TWeaponManager::GetWeaponID(const TIDString& weaponName) // FUNCTION: SHH 0x
 
 
 
-
+// Reads or writes a level name and the weapon files that level needs.
 inline void TPickupLoadRules::TLevelPickups::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_Attr("Name", levelName);
@@ -394,15 +394,15 @@ inline void TPickupLoadRules::TLevelPickups::XML_Serialize(TXMLPropertyFormatter
 
 
 
-
+// Reads or writes the list of levels and their weapon files.
 inline void TPickupLoadRules::XML_Serialize(TXMLPropertyFormatter& f)
 {
 	f.XML_ElementList("Level", dLevelPickups, 256);
 }
 
 
-
-
+// Reads the load rules and adds the weapon files for the level to the list: those listed under its own name and
+// under "Global". A level in a test_levels folder, or no level name at all, gets the weapons of every entry.
 void TWeaponManager::FindWeaponsToLoad(const char* szLevelName, TArray<TString>& weapons) // FUNCTION: SHH 0x10450230
 {
 	TFileName fileName("gameinfo\\weapons\\_PickupLoadRules.xml", LOWERCASE);
@@ -432,12 +432,12 @@ void TWeaponManager::FindWeaponsToLoad(const char* szLevelName, TArray<TString>&
 }
 
 
-
+// Returns the number of weapons in the list for the current map.
 int TWeaponManager::GetNumWeapons() const // FUNCTION: SHH 0x104503e0
 {
 	return m_CurrentLevelWeapons.Length();
 }
-
+// Rebuilds the weapon list. Init() also clears the created weapons, so none of those is replaced.
 bool TWeaponManager::ReInitialize() // FUNCTION: SHH 0x10450400
 {
 	m_CurrentLevelWeapons.Reset();
@@ -487,7 +487,7 @@ bool TWeaponManager::ReInitialize() // FUNCTION: SHH 0x10450400
 
 	return true;
 }
-
+// Reloads one weapon, or the whole list for "all". Existing copies of one weapon are replaced by new ones.
 bool TWeaponManager::ReloadWeaponXML(const char* weaponName) // FUNCTION: SHH 0x104506b0
 {
 	TString fileName(weaponName);
@@ -584,8 +584,8 @@ bool TWeaponManager::ReloadWeaponXML(const char* weaponName) // FUNCTION: SHH 0x
 
 
 
-
-
+// Returns the names of the weapon files for the current map, reading the load rules if that hasn't happened
+// yet. The list holds just "None" when there are no weapons.
 TArray<TString>& TWeaponManager::GetAllWeaponsList() // FUNCTION: SHH 0x10450ac0
 {
 	if (m_WeaponsFoundInDirScan.IsEmpty())

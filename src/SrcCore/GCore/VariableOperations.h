@@ -29,7 +29,7 @@ enum EVariableTestOp
 	TESTOP_EqualTo = 2,
 	TESTOP_NotEqualTo = 3
 };
-
+// How to change one variable: the action, the value and the character it belongs to.
 struct TUpdateVariableController : public TControllerItemInterface<TUpdateVariableController>
 {
 	unsigned int m_eUpdateAction;
@@ -47,7 +47,7 @@ struct TUpdateVariableController : public TControllerItemInterface<TUpdateVariab
 	TUpdateVariableController(const TIDString& varName);
 	void Prop_Serialize(TScriptDef* pScriptDef);
 };
-
+// A variable picked in the editor, and the change to make to it.
 struct TUpdateVariable : public TControllerInterface<unsigned int, TUpdateVariableController>
 {
 	TUpdateVariable();
@@ -58,7 +58,7 @@ struct TUpdateVariable : public TControllerInterface<unsigned int, TUpdateVariab
 protected:
 	TIDString m_varName;
 };
-
+// A list of variable changes.
 struct TUpdateVariableArray : public TArray<TUpdateVariable>
 {
 	void Prop_Serialize(TScriptDef* pScriptDef);
@@ -82,7 +82,7 @@ struct TUpdateVariableArray : public TArray<TUpdateVariable>
 
 
 
-
+// An old object that changes a variable when it is triggered. Asserts on use; IVariableQuery replaces it.
 struct IVariableUpdate : public IEntity
 {
 	INSTANCE_DECLARE(IVariableUpdate, IEntity, true) // FUNCTION: SHH 0x10257210 // FUNCTION: SHH 0x10257240 // FUNCTION: SHH 0x102572d0 // FUNCTION: SHH 0x10257300 // FUNCTION: SHH 0x10257320 // Verify PC RTTI and editor flag.
@@ -92,7 +92,7 @@ struct IVariableUpdate : public IEntity
 protected:
 	TUpdateVariable m_varUpdate;
 };
-
+// How to test one variable: the comparison, the value and the character it belongs to.
 struct TTestVariableController : public TControllerItemInterface<TTestVariableController>
 {
 	TIDString m_varNameTemp;
@@ -113,10 +113,10 @@ public:
 
 
 
-
+	// Starts as a test for equality, without a variable or a subject.
 	TTestVariableController() : m_eOp(TESTOP_EqualTo), m_bTestValue(false), m_pSubject(0) {} // FUNCTION: SHH 0x102565a0 // Verify subject initialization and unwind states.
 };
-
+// A variable picked in the editor, and the condition to test it for.
 struct TTestVariable : public TControllerInterface<unsigned int, TTestVariableController>
 {
 	TTestVariable();
@@ -127,7 +127,7 @@ struct TTestVariable : public TControllerInterface<unsigned int, TTestVariableCo
 protected:
 	TIDString m_varName;
 };
-
+// A list of variable conditions.
 struct TTestVariableArray : public TArray<TTestVariable>
 {
 	void Prop_Serialize(TScriptDef* pScriptDef);
@@ -153,7 +153,7 @@ struct TTestVariableArray : public TArray<TTestVariable>
 
 
 
-
+// An old object that tests a variable when it is triggered. Asserts on use; IVariableQuery replaces it.
 struct IVariableTest : public IEntity
 {
 	INSTANCE_DECLARE(IVariableTest, IEntity, true) // FUNCTION: SHH 0x10256ca0 // FUNCTION: SHH 0x10256cd0 // FUNCTION: SHH 0x10256d60 // FUNCTION: SHH 0x10256d90 // FUNCTION: SHH 0x10256db0 // Verify PC RTTI and editor flag.

@@ -179,9 +179,9 @@ int StdFile::SetStreamedMode(const TStdFileHandle* fileHandle, bool bEnable) // 
 
 
 
-// Says whether the data from the current position on is compressed. For a synchronous file, a new type also
-// reads the compression header there. Returns 0 on success; -1 for a null handle, an unknown asynchronous file,
-// or a synchronous file that has this type already.
+// Says whether the data from the current position on is compressed. When a synchronous file changes to a
+// compressed type, this also reads the compression header there. Returns 0 on success; -1 for a null handle, an
+// unknown asynchronous file, or a synchronous file that has this compressed type already.
 int StdFile::SetFileCompressionType(const TStdFileHandle* fileHandle, ECompressionMethod Type) // FUNCTION: SHH 0x100afd20
 {
 	if (fileHandle)
@@ -1161,8 +1161,8 @@ void StdFile::MemoryFileClose(const TStdFileHandle* fileHandle) // FUNCTION: SHH
 
 
 
-// Returns the last error of an asynchronous file, or 0 when there was none. Always 0 for synchronous,
-// compressed and memory files, even after a failure; -1 for a null handle.
+// Returns the last error of an asynchronous file, or 0 when there was none or the file could not be opened.
+// Always 0 for synchronous, compressed and memory files, even after a failure; -1 for a null handle.
 int StdFile::GetError(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b2500
 {
 	if (!fileHandle)
@@ -1237,9 +1237,9 @@ const char* StdFile::GetFilePath(const TStdFileHandle* fileHandle) // FUNCTION: 
 
 
 
-// Returns the size of a file in bytes; for a compressed file, its unpacked size. For a file being written it is
-// usually the number of bytes written so far, but always 0 when the file is asynchronous. Returns 0 for a null
-// handle.
+// Returns the size of a file in bytes; for a compressed synchronous file, its unpacked size. For a file being
+// written it is usually the number of bytes written so far, but always 0 when the file is asynchronous. Returns
+// 0 for a null handle.
 unsigned int StdFile::Length(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b28d0
 {
 	if (!fileHandle)
@@ -1297,9 +1297,9 @@ unsigned int StdFile::Length(const TStdFileHandle* fileHandle) // FUNCTION: SHH 
 
 
 
-// Returns the current position in a file; for a compressed file, the position in the unpacked data. For a
-// memory file being written it is the length, whatever the real position is; for an asynchronous file being
-// written it is always 0.
+// Returns the current position in a file; for a compressed synchronous file, the position in the unpacked data.
+// For a memory file being written it is the length, whatever the real position is; for an asynchronous file
+// being written it is always 0.
 unsigned int StdFile::Pos(const TStdFileHandle* fileHandle) // FUNCTION: SHH 0x100b2b30
 {
 	if (!fileHandle)

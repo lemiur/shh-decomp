@@ -35,9 +35,9 @@
 
 
 
-
-
-
+// Marks the target as a danger and a disturbance when it comes closer than the safe distance for ranged combat
+// while facing, approaching or targeting the AI. Forgets the danger once this ends. Nothing changes while the
+// target is out of the line of fire or the AI uses a combat hint.
 bool TAISensorApproachingCharacter::UpdateSensor() // FUNCTION: SHH 0x10df8f50
 {
 

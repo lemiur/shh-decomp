@@ -27,20 +27,20 @@
 
 
 
-
-
-
+// Takes the weapon's spare ammo from a pool that its character carries, instead of from the weapon itself.
+// Characters only have empty stand-ins for these pools, so the pool always holds 0 and never changes. Unless
+// set otherwise, only the player's weapons use a pool.
 TWeaponComponentAmmoPool::TWeaponComponentAmmoPool() : m_ammoPoolID(-1), m_playerOnlyPool(true) // FUNCTION: SHH 0x104595f0
 {
 }
-
+// Nothing to release beyond the members.
 TWeaponComponentAmmoPool::~TWeaponComponentAmmoPool() // FUNCTION: SHH 0x10459620
 {
 }
 
-
-
-
+// Adds, picks up, reloads or sets ammo, with the character's pool as the spare ammo; a pickup empties the clip
+// into it. Without a pool, except when adding ammo, or for others if the pool is player-only, the weapon's own
+// ammo is used. Returns false if a reload finds no ammo or the weapon is too busy to set it.
 bool TWeaponComponentAmmoPool::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10459640
 {
 	switch (actionToFulfill)
@@ -235,7 +235,7 @@ bool TWeaponComponentAmmoPool::BeginAction(const int actionToFulfill, void* acti
 
 
 
-
+// Ends an action in the same way as the plain ammo component. After a reload the weapon is ready again.
 bool TWeaponComponentAmmoPool::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10459fe0
 {
 	return TWeaponComponentAmmo::EndAction(actionToFinish);
@@ -248,9 +248,9 @@ bool TWeaponComponentAmmoPool::EndAction(const int actionToFinish) // FUNCTION: 
 
 
 
-
-
-
+// Gives the player ammo for walking into a weapon that nobody owns. The rounds in its clip go to the player's
+// pool, up to the maximum; an empty clip counts as a fifth of a full one. This works once per weapon and only
+// if the pool is for the player only. The weapon is removed if the player already has one with the same name.
 void TWeaponComponentAmmoPool::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1045a000
 {
 	if (!params.m_pTouched || GetOwner()->GetOwnerID() != 0)
@@ -310,7 +310,7 @@ void TWeaponComponentAmmoPool::Event_Bump(const TEventParams_Bump& params, TEven
 
 }
 
-
+// Returns true only for reloading.
 bool TWeaponComponentAmmoPool::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045a280
 {
 	if (actionToFulfill == WEAPON_ACTION_RELOAD)
@@ -319,7 +319,7 @@ bool TWeaponComponentAmmoPool::HasActionAvailable(const int actionToFulfill, voi
 
 }
 
-
+// Sets up the clip and the muzzle in the same way as the plain ammo component. Always returns true.
 bool TWeaponComponentAmmoPool::Init(IWeapon* owner) // FUNCTION: SHH 0x1045a2a0
 {
 	TWeaponComponentAmmo::Init(owner);
@@ -327,11 +327,11 @@ bool TWeaponComponentAmmoPool::Init(IWeapon* owner) // FUNCTION: SHH 0x1045a2a0
 
 
 }
-
+// Has nothing to set up in the level.
 void TWeaponComponentAmmoPool::InitInLevel() // FUNCTION: SHH 0x1045a2c0
 {
 }
-
+// Tells how much ammo there is, with the pool as the spare ammo, and whether the weapon can be reloaded.
 bool TWeaponComponentAmmoPool::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x1045a2d0
 {
 	switch (questionAsked)
@@ -392,18 +392,18 @@ bool TWeaponComponentAmmoPool::Question(eWeaponQuestions questionAsked, void* qu
 
 
 }
-
+// Has nothing to reset, and returns true.
 bool TWeaponComponentAmmoPool::ReInitialize() // FUNCTION: SHH 0x1045a510
 {
 	return true;
 }
-
+// Saves nothing, not even the rounds in the clip, and returns true.
 bool TWeaponComponentAmmoPool::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x1045a520
 {
 	return true;
 
 }
-
+// Updates the debug display of the clip, as the plain ammo component does.
 void TWeaponComponentAmmoPool::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1045a530
 {
 	TWeaponComponentAmmo::Tick(params);
@@ -413,17 +413,17 @@ void TWeaponComponentAmmoPool::Tick(const TGTickParams& params) // FUNCTION: SHH
 
 
 
-
+// Ignores the state that the weapon enters.
 void TWeaponComponentAmmoPool::WeaponStateEntering(const eWeaponStates) // FUNCTION: SHH 0x1045a550
 {
 }
 
-
+// Ignores that the weapon leaves its state.
 void TWeaponComponentAmmoPool::WeaponStateExiting() // FUNCTION: SHH 0x1045a560
 {
 }
 
-
+// Reads or writes the ammo settings, the number of the pool and whether only the player uses it.
 void TWeaponComponentAmmoPool::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045a570
 {
 	TWeaponComponentAmmo::XML_Serialize(f);

@@ -14,8 +14,8 @@ static const int kBloodBossStunScore = 11;
 #include "StdMathTrig.h"
 
 
-
-
+// Changes the boss from two legs to all fours: other collision bounds, other idle, run and strafe sequences and
+// other attack ranges, and its heart as the point to aim at.
 void char_script_BloodBoss::SwitchToBBQuadStance() // FUNCTION: SHH 0x10937c90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -59,8 +59,8 @@ void char_script_BloodBoss::SwitchToBBQuadStance() // FUNCTION: SHH 0x10937c90
 
 
 
-
-
+// Sends the boss on all fours to the opposite side of the arena when the player enters the side that it is on,
+// but only if the boss is nearer to that other side than the player.
 void char_script_BloodBoss::BBQuadSetLevelSide() // FUNCTION: SHH 0x10937dc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -112,9 +112,9 @@ void char_script_BloodBoss::BBQuadSetLevelSide() // FUNCTION: SHH 0x10937dc0
 
 
 
-
-
-
+// Turns the boss on two legs towards the player once he is 45 degrees or more off to one side, with a quarter
+// turn or, beyond 155 degrees, a half turn. The rotation is fitted to the animation, so that the boss ends up
+// facing him. Does nothing while the AI is off.
 void char_script_BloodBoss::UpdateBBFacing() // FUNCTION: SHH 0x10938300
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -243,8 +243,8 @@ void char_script_BloodBoss::UpdateBBFacing() // FUNCTION: SHH 0x10938300
 
 
 
-
-
+// Keeps the boss side-stepping while it faces its target, walking or hopping at random. It changes direction
+// when the way is blocked within 100 units, and picks a side at random to begin with.
 void char_script_BloodBoss::BBQuadStrafeBehavior() // FUNCTION: SHH 0x109388c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -305,8 +305,8 @@ void char_script_BloodBoss::BBQuadStrafeBehavior() // FUNCTION: SHH 0x109388c0
 
 
 
-
-
+// Puts the boss on the ceiling or back on the floor. This sets its gravity, collision bound, attack ranges, and
+// idle and run sequences.
 void char_script_BloodBoss::SetQuadOnCeiling(bool bOnCeiling) // FUNCTION: SHH 0x10938de0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -376,9 +376,9 @@ void char_script_BloodBoss::SetQuadOnCeiling(bool bOnCeiling) // FUNCTION: SHH 0
 
 
 
-
-
-
+// Sends the boss to its next place in the arena, if at least 20 seconds have passed since rStartStalkTime. It
+// climbs a wall if its last move was not a climb and rWallCimbTimer is over 35 seconds old, and otherwise with
+// a chance of one in four. If it does not climb, it goes to the side that is farther from the player.
 void char_script_BloodBoss::TriggerAppropriateGoto() // FUNCTION: SHH 0x10938f50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -455,8 +455,8 @@ void char_script_BloodBoss::TriggerAppropriateGoto() // FUNCTION: SHH 0x10938f50
 
 
 
-
-
+// Makes others aim at the part of the boss that should be broken next: on two legs the feet, then the thighs,
+// and during a stun the forearms. On all fours it is the neck, or the torso during a stun. Nothing calls it.
 void char_script_BloodBoss::SetBBTargetBone() // FUNCTION: SHH 0x10939580
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -529,8 +529,8 @@ void char_script_BloodBoss::SetBBTargetBone() // FUNCTION: SHH 0x10939580
 
 
 
-
-
+// Returns which bones of the boss Alex should aim his melee attacks at: 0 lower legs, 1 thighs, 2 forearms, 3
+// torso. Depends on the stage of the fight, the parts that are already broken, and whether the boss is stunned.
 int char_script_BloodBoss::GetBBTargBoneSet() // FUNCTION: SHH 0x10939740
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -591,8 +591,8 @@ int char_script_BloodBoss::GetBBTargBoneSet() // FUNCTION: SHH 0x10939740
 
 
 
-
-
+// Lets blood drip from a random body part every 1 to 5 seconds. On two legs only the parts that are already
+// broken can bleed; on all fours any part can.
 void char_script_BloodBoss::UpdateBBAmbientFX() // FUNCTION: SHH 0x109398d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);

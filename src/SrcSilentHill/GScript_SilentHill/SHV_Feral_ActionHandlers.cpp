@@ -1,7 +1,7 @@
 // SHV_Feral_ActionHandlers.cpp
 #include "SHV_FeralCharacter.h"
 #include "AIBrain.h"
-
+// Turns the AI's attack, wait, approach and face-target actions into input. Other actions go to the parent.
 void char_script_Feral::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x1095d120
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);

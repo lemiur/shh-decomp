@@ -16,13 +16,13 @@ struct TCinematic;
 struct TMatrix4;
 struct TMatrix4x4;
 struct TCine_Event;
-
+// The cinematics of one object. The list does not delete them itself; TCinematics does.
 // FUNCTION: SHH 0x10345fe0
 // FUNCTION: SHH 0x10346000
 struct TCinematicList : public TArray<TCinematic *>
 {
 };
-
+// All cinematics of one object, with the state of the current one: its time, speed and starting matrix.
 struct TCinematics : public TRefLinkBase
 {
 	TCinematics() { m_nCurrentCinematic = 0; m_bPositionLocked = false; m_bOrientationLocked = false; } // FUNCTION: SHH 0x10345e60

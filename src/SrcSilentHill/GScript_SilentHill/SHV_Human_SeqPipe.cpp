@@ -16,7 +16,7 @@
 
 
 
-
+// Standing idle with a pipe or an axe, in a loop. The movement sequences below serve both weapons.
 short sq_idx_Pipe_Idle;
 SCRIPT_SEQUENCE(seq_Pipe_Idle, char_script_Human, "Pipe_Idle", sq_idx_Pipe_Idle) // FUNCTION: SHH 0x10b471d0
 
@@ -38,7 +38,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Idle, char_script_Human) // FUNCTION: SHH 0x10b474
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Idle)
 
 
-
+// One look around while standing with a pipe or an axe, at a random speed of 0.5 to 0.8, then back to the idle.
 short sq_idx_Pipe_Idle_Look;
 SCRIPT_SEQUENCE(seq_Pipe_Idle_Look, char_script_Human, "Pipe_Idle_Look", sq_idx_Pipe_Idle_Look) // FUNCTION: SHH 0x10b47450
 
@@ -60,8 +60,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Idle_Look, char_script_Human) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Idle_Look)
 
 
-
-
+// Raises the weapon from the idle into the combat stance, turning towards the target, and leads into the stalk
+// movement.
 short sq_idx_Pipe_Idle_ToStalk;
 SCRIPT_SEQUENCE(seq_Pipe_Idle_ToStalk, char_script_Human, "Pipe_Idle_ToStalk", sq_idx_Pipe_Idle_ToStalk) // FUNCTION: SHH 0x10b477e0
 
@@ -83,7 +83,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Idle_ToStalk)
 
 
-
+// Lowers the weapon from the combat stance and leads back to the idle.
 short sq_idx_Pipe_Idle_FromStalk;
 SCRIPT_SEQUENCE(seq_Pipe_Idle_FromStalk, char_script_Human, "Pipe_Idle_FromStalk", sq_idx_Pipe_Idle_FromStalk) // FUNCTION: SHH 0x10b47b80
 
@@ -103,9 +103,9 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Idle_FromStalk, char_script_Human) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Idle_FromStalk)
 
-
-
-
+// Walking and running with a pipe or an axe in the forward half of the movement directions. Blends between ten
+// clips: four directions and an idle, each for walking and running. Also plays the player's breathing sound
+// when running.
 short sq_idx_Pipe_OmniNavF;
 SCRIPT_SEQUENCE(seq_Pipe_OmniNavF, char_script_Human, "Pipe_OmniNavF", sq_idx_Pipe_OmniNavF) // FUNCTION: SHH 0x10b47ec0
 
@@ -129,8 +129,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_OmniNavF, char_script_Human) // FUNCTION: SHH 0x10
 	c.PlayBreathingSounds();
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_OmniNavF)
 
-
-
+// Walking and running with a pipe or an axe in the backward half of the movement directions, blended like
+// Pipe_OmniNavF.
 short sq_idx_Pipe_OmniNavB;
 SCRIPT_SEQUENCE(seq_Pipe_OmniNavB, char_script_Human, "Pipe_OmniNavB", sq_idx_Pipe_OmniNavB) // FUNCTION: SHH 0x10b48160
 
@@ -156,7 +156,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_OmniNavB)
 
 
 
-
+// Turns left on the spot with a pipe or an axe, in a loop. The animation's own movement is off meanwhile.
 short sq_idx_Pipe_TurnL;
 SCRIPT_SEQUENCE(seq_Pipe_TurnL, char_script_Human, "Pipe_TurnL", sq_idx_Pipe_TurnL) // FUNCTION: SHH 0x10b48400
 
@@ -185,7 +185,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_TurnL, char_script_Human) // FUNCTION: SHH 0x10b48
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_TurnL)
 
 
-
+// Turns right on the spot with a pipe or an axe, in a loop. The animation's own movement is off meanwhile.
 short sq_idx_Pipe_TurnR;
 SCRIPT_SEQUENCE(seq_Pipe_TurnR, char_script_Human, "Pipe_TurnR", sq_idx_Pipe_TurnR) // FUNCTION: SHH 0x10b48730
 
@@ -241,16 +241,16 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_TurnR)
 
 
 
-
-
+// Quarter and half turns on the spot to the left and right, with a pipe or an axe. The turn is spread evenly
+// over the clip, but each step is cut to whole degrees, so the character can end up short of 90 or 180.
 short sq_idx_Pipe_TurnL90;
 SCRIPT_SEQUENCE(seq_Pipe_TurnL90, char_script_Human, "Pipe_TurnL90", sq_idx_Pipe_TurnL90) SCRIPT_SEQUENCE_INIT(seq_Pipe_TurnL90) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnPipe")); m_ScriptBinds.Add(TString("wpnPipeUpg")); m_ScriptBinds.Add(TString("wpnAxe")); m_ScriptBinds.Add(TString("wpnAxeUpg")); m_animName = "ALX_Pipe_TurnL90_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Pipe_TurnL90) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnL90, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnL90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnL90, char_script_Human, TFrameRangeCondition condition(0, -1, -1), int numTicks = c.GetAnimationLastFrame(c.CurSequence_GetIndex()); float degrees = (float)(90 / numTicks); c.Rotate(degrees);) SCRIPT_SEQUENCE_TICK(seq_Pipe_TurnL90, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_TurnL90) short sq_idx_Pipe_TurnL180; // FUNCTION: SHH 0x10b48a60 // FUNCTION: SHH 0x10b48ab0 // FUNCTION: SHH 0x10b48bf0 // FUNCTION: SHH 0x10b48cd0 // FUNCTION: SHH 0x10b48cf0 // FUNCTION: SHH 0x10b48d10 // FUNCTION: SHH 0x10b48d30 // FUNCTION: SHH 0x10b48d60 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b48db0
 SCRIPT_SEQUENCE(seq_Pipe_TurnL180, char_script_Human, "Pipe_TurnL180", sq_idx_Pipe_TurnL180) SCRIPT_SEQUENCE_INIT(seq_Pipe_TurnL180) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnPipe")); m_ScriptBinds.Add(TString("wpnPipeUpg")); m_ScriptBinds.Add(TString("wpnAxe")); m_ScriptBinds.Add(TString("wpnAxeUpg")); m_animName = "ALX_Pipe_TurnL180_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Pipe_TurnL180) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnL180, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnL180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnL180, char_script_Human, TFrameRangeCondition condition(0, -1, -1), int numTicks = c.GetAnimationLastFrame(c.CurSequence_GetIndex()); float degrees = (float)(180 / numTicks); c.Rotate(degrees);) SCRIPT_SEQUENCE_TICK(seq_Pipe_TurnL180, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_TurnL180) short sq_idx_Pipe_TurnR90; // FUNCTION: SHH 0x10b48de0 // FUNCTION: SHH 0x10b48e30 // FUNCTION: SHH 0x10b48f70 // FUNCTION: SHH 0x10b49050 // FUNCTION: SHH 0x10b49070 // FUNCTION: SHH 0x10b49090 // FUNCTION: SHH 0x10b490b0 // FUNCTION: SHH 0x10b490e0 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b49130
 SCRIPT_SEQUENCE(seq_Pipe_TurnR90, char_script_Human, "Pipe_TurnR90", sq_idx_Pipe_TurnR90) SCRIPT_SEQUENCE_INIT(seq_Pipe_TurnR90) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnPipe")); m_ScriptBinds.Add(TString("wpnPipeUpg")); m_ScriptBinds.Add(TString("wpnAxe")); m_ScriptBinds.Add(TString("wpnAxeUpg")); m_animName = "ALX_Pipe_TurnR90_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Pipe_TurnR90) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnR90, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnR90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnR90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnR90, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnR90, char_script_Human, TFrameRangeCondition condition(0, -1, -1), int numTicks = c.GetAnimationLastFrame(c.CurSequence_GetIndex()); float degrees = (float)(-90 / numTicks); c.Rotate(degrees);) SCRIPT_SEQUENCE_TICK(seq_Pipe_TurnR90, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_TurnR90) short sq_idx_Pipe_TurnR180; // FUNCTION: SHH 0x10b49160 // FUNCTION: SHH 0x10b491b0 // FUNCTION: SHH 0x10b492f0 // FUNCTION: SHH 0x10b493d0 // FUNCTION: SHH 0x10b493f0 // FUNCTION: SHH 0x10b49410 // FUNCTION: SHH 0x10b49430 // FUNCTION: SHH 0x10b49460 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b494b0
 SCRIPT_SEQUENCE(seq_Pipe_TurnR180, char_script_Human, "Pipe_TurnR180", sq_idx_Pipe_TurnR180) SCRIPT_SEQUENCE_INIT(seq_Pipe_TurnR180) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnPipe")); m_ScriptBinds.Add(TString("wpnPipeUpg")); m_ScriptBinds.Add(TString("wpnAxe")); m_ScriptBinds.Add(TString("wpnAxeUpg")); m_animName = "ALX_Pipe_TurnR180_Head"; SCRIPT_SEQUENCE_EVENTS(seq_Pipe_TurnR180) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnR180, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnR180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnR180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnR180, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Pipe_TurnR180, char_script_Human, TFrameRangeCondition condition(0, -1, -1), int numTicks = c.GetAnimationLastFrame(c.CurSequence_GetIndex()); float degrees = (float)(-180 / numTicks); c.Rotate(degrees);) SCRIPT_SEQUENCE_TICK(seq_Pipe_TurnR180, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_TurnR180) // FUNCTION: SHH 0x10b494e0 // FUNCTION: SHH 0x10b49530 // FUNCTION: SHH 0x10b49670 // FUNCTION: SHH 0x10b49750 // FUNCTION: SHH 0x10b49770 // FUNCTION: SHH 0x10b49790 // FUNCTION: SHH 0x10b497b0 // FUNCTION: SHH 0x10b497e0 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x10b49830
 
-
-
+// Moves in the combat stance with a pipe or an axe. Blends between clips for four directions and one for
+// standing still.
 short sq_idx_Pipe_Omni_Stalk;
 SCRIPT_SEQUENCE(seq_Pipe_Omni_Stalk, char_script_Human, "Pipe_Omni_Stalk", sq_idx_Pipe_Omni_Stalk) // FUNCTION: SHH 0x10b49860
 
@@ -273,8 +273,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Omni_Stalk, char_script_Human) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Omni_Stalk)
 
 
-
-
+// Turns left on the spot in the combat stance with a pipe or an axe. The animation's own movement is off
+// meanwhile.
 short sq_idx_Pipe_TurnL_Stalk;
 SCRIPT_SEQUENCE(seq_Pipe_TurnL_Stalk, char_script_Human, "Pipe_TurnL_Stalk", sq_idx_Pipe_TurnL_Stalk) // FUNCTION: SHH 0x10b49af0
 
@@ -303,7 +303,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_TurnL_Stalk, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_TurnL_Stalk)
 
 
-
+// Turns right on the spot in the combat stance with a pipe or an axe.
 short sq_idx_Pipe_TurnR_Stalk;
 SCRIPT_SEQUENCE(seq_Pipe_TurnR_Stalk, char_script_Human, "Pipe_TurnR_Stalk", sq_idx_Pipe_TurnR_Stalk) // FUNCTION: SHH 0x10b49e20
 
@@ -337,8 +337,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_TurnR_Stalk)
 
 
 
-
-
+// Draws the pipe or axe. The selected item appears in the hand at tick 1, or on exit if that tick was never
+// reached.
 short sq_idx_Pipe_Equip;
 SCRIPT_SEQUENCE(seq_Pipe_Equip, char_script_Human, "Pipe_Equip", sq_idx_Pipe_Equip) // FUNCTION: SHH 0x10b4a150
 
@@ -360,7 +360,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Equip, char_script_Human) // FUNCTION: SHH 0x10b4a
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Equip)
 
 
-
+// Puts the pipe or axe away. The item leaves the hand when the sequence ends or is interrupted.
 short sq_idx_Pipe_Pack;
 SCRIPT_SEQUENCE(seq_Pipe_Pack, char_script_Human, "Pipe_Pack", sq_idx_Pipe_Pack) // FUNCTION: SHH 0x10b4a4f0
 
@@ -388,7 +388,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Pack)
 
 
 
-
+// Light pipe smash at a target on the ground. The pipe can hit from tick 26 to 33, and a hit shakes the screen.
 short sq_idx_Pipe_Ground_QuickSmash;
 SCRIPT_SEQUENCE(seq_Pipe_Ground_QuickSmash, char_script_Human, "Pipe_Ground_QuickSmash", sq_idx_Pipe_Ground_QuickSmash) // FUNCTION: SHH 0x10b4a7d0
 
@@ -431,8 +431,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Ground_QuickSmash, char_script_Human) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Ground_QuickSmash)
 
-
-
+// Heavy version of the ground smash, with the same clip. Holding heavy attack slows the wind-up to charge it.
+// Turns towards the target from tick 15 on, unless that is a swarm.
 short sq_idx_Pipe_Ground_QuickSmash_Heavy;
 SCRIPT_SEQUENCE(seq_Pipe_Ground_QuickSmash_Heavy, char_script_Human, "Pipe_Ground_QuickSmash_Heavy", sq_idx_Pipe_Ground_QuickSmash_Heavy) // FUNCTION: SHH 0x10b4ae20
 
@@ -486,8 +486,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Ground_QuickSmash_Heavy)
 
 
 
-
-
+// Slower ground smash with the same clip, without a charge. It is neither a light nor a heavy attack, so a hit
+// gives no screen shake although it asks for one.
 short sq_idx_Pipe_Ground_HardSmash;
 SCRIPT_SEQUENCE(seq_Pipe_Ground_HardSmash, char_script_Human, "Pipe_Ground_HardSmash", sq_idx_Pipe_Ground_HardSmash) // FUNCTION: SHH 0x10b4b270
 
@@ -531,8 +531,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Ground_HardSmash, char_script_Human) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Ground_HardSmash)
 
 
-
-
+// Stomps with the right foot; Alex does this to a swarm while he holds a pipe or an axe. The foot can hit from
+// tick 24 to 27 and is 30% larger then.
 short sq_idx_Pipe_GroundStomp;
 SCRIPT_SEQUENCE(seq_Pipe_GroundStomp, char_script_Human, "Pipe_GroundStomp", sq_idx_Pipe_GroundStomp) // FUNCTION: SHH 0x10b4b8c0
 
@@ -575,7 +575,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_GroundStomp)
 
 
 
-
+// Light pipe smash at Asphyxia's tail, with the clip of the ground smash. The pipe can hit from tick 26 to 33.
 short sq_idx_Pipe_Tail_QuickSmash;
 SCRIPT_SEQUENCE(seq_Pipe_Tail_QuickSmash, char_script_Human, "Pipe_Tail_QuickSmash", sq_idx_Pipe_Tail_QuickSmash) // FUNCTION: SHH 0x10b4bed0
 
@@ -620,7 +620,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Tail_QuickSmash, char_script_Human) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Tail_QuickSmash)
 
 
-
+// Heavy smash at Asphyxia's tail. Can be charged by holding heavy attack, like the heavy ground smash.
 short sq_idx_Pipe_Tail_QuickSmash_Heavy;
 SCRIPT_SEQUENCE(seq_Pipe_Tail_QuickSmash_Heavy, char_script_Human, "Pipe_Tail_QuickSmash_Heavy", sq_idx_Pipe_Tail_QuickSmash_Heavy) // FUNCTION: SHH 0x10b4c520
 
@@ -673,8 +673,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Tail_QuickSmash_Heavy, char_script_Human) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Tail_QuickSmash_Heavy)
 
 
-
-
+// First light blow of the pipe combo. Slows down at ticks 45 to 49 to give time for the next input: light
+// attack leads to the second blow and heavy attack to the uppercut, each only if that move is unlocked.
 short sq_idx_Pipe_Opener;
 SCRIPT_SEQUENCE(seq_Pipe_Opener, char_script_Human, "Pipe_Opener", sq_idx_Pipe_Opener) // FUNCTION: SHH 0x10b4c970
 
@@ -742,8 +742,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Opener, char_script_Human) // FUNCTION: SHH 0x10b4
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Opener)
 
-
-
+// Second and last light blow of the pipe combo. Pressing or holding heavy attack continues with the overhead
+// smash, if heavy attacks are unlocked.
 short sq_idx_Pipe_Combo2;
 SCRIPT_SEQUENCE(seq_Pipe_Combo2, char_script_Human, "Pipe_Combo2", sq_idx_Pipe_Combo2) // FUNCTION: SHH 0x10b4d360
 
@@ -807,8 +807,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Combo2, char_script_Human) // FUNCTION: SHH 0x10b4
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Combo2)
 
 
-
-
+// Heavy pipe attack from a standing start. Holding the button slows the wind-up to charge the blow; letting go
+// speeds it up again. Alex's attempted finisher on an axe head also ends with the last part of it.
 short sq_idx_Pipe_Heavy1;
 SCRIPT_SEQUENCE(seq_Pipe_Heavy1, char_script_Human, "Pipe_Heavy1", sq_idx_Pipe_Heavy1) // FUNCTION: SHH 0x10b4dc30
 
@@ -874,7 +874,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Heavy1, char_script_Human) // FUNCTION: SHH 0x10b4
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Heavy1)
 
 
-
+// Heavy uppercut after the first blow of the combo. Can be charged; the pipe can hit from tick 25 to 30.
 short sq_idx_Pipe_Heavy2;
 SCRIPT_SEQUENCE(seq_Pipe_Heavy2, char_script_Human, "Pipe_Heavy2", sq_idx_Pipe_Heavy2) // FUNCTION: SHH 0x10b4e2c0
 
@@ -940,7 +940,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Heavy2, char_script_Human) // FUNCTION: SHH 0x10b4
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Heavy2)
 
 
-
+// Heavy overhead smash after the second blow of the combo. Can be charged; the pipe can hit from tick 33 to 41.
 short sq_idx_Pipe_Heavy3;
 SCRIPT_SEQUENCE(seq_Pipe_Heavy3, char_script_Human, "Pipe_Heavy3", sq_idx_Pipe_Heavy3) // FUNCTION: SHH 0x10b4e990
 
@@ -1016,8 +1016,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Heavy3)
 
 
 
-
-
+// Ducks under an attack with a pipe without moving away. It also counts as a block for the first 16 ticks. From
+// tick 15 on it can lead into the upward counterattack; outside the combat stance it ends at tick 40.
 short sq_idx_Pipe_Dodge_Duck;
 SCRIPT_SEQUENCE(seq_Pipe_Dodge_Duck, char_script_Human, "Pipe_Dodge_Duck", sq_idx_Pipe_Dodge_Duck) // FUNCTION: SHH 0x10b4f060
 
@@ -1060,8 +1060,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Dodge_Duck, char_script_Human) // FUNCTION: SHH 0x
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Dodge_Duck)
 
-
-
+// Pipe dodge whose direction is chosen on entry, from the stick and the directions that avoid the attack. Back,
+// left and right switch to their own sequences at once; only the forward dodge plays here.
 short sq_idx_Pipe_Dodge_Omni;
 SCRIPT_SEQUENCE(seq_Pipe_Dodge_Omni, char_script_Human, "Pipe_Dodge_Omni", sq_idx_Pipe_Dodge_Omni) // FUNCTION: SHH 0x10b4f620
 
@@ -1147,9 +1147,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Dodge_Omni)
 
 
 
-
-
-
+// Dodges with a pipe to the left, right, front and back. Each moves the character for 16 ticks, twice as hard
+// while an enemy is targeted, and counts as a block meanwhile unless the direction was chosen automatically.
+// From tick 15 on each can lead into a counterattack.
 short sq_idx_Pipe_Dodge_Left;
 SCRIPT_SEQUENCE(seq_Pipe_Dodge_Left, char_script_Human, "Pipe_Dodge_Left", sq_idx_Pipe_Dodge_Left) SCRIPT_SEQUENCE_INIT(seq_Pipe_Dodge_Left) m_defaultCategory.Set(_sqcat_dodge); m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_leftAttack); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnPipe")); m_ScriptBinds.Add(TString("wpnPipeUpg")); m_animName = "ALX_Pipe_DodgeL"; SCRIPT_SEQUENCE_EVENTS(seq_Pipe_Dodge_Left) SCRIPT_SEQUENCE_EVENT(seq_Pipe_Dodge_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Pipe_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.CharEventManager_OverrideSequence("Dodge_Left", 0); c.rDodgeNavAngle = -90.0f; if (c.bAllowBlockingDuckTest && !c.bUsingAutoDodge) { c.CurSequence_SetCategory(_sqcat_block, true, -1); }) SCRIPT_SEQUENCE_EVENT(seq_Pipe_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rDodgeNavAngle = 0.0f; c.bUsingAutoDodge = false; c.Melee_DefenseHandleExit();) SCRIPT_SEQUENCE_EVENT(seq_Pipe_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Pipe_Dodge_Left, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(-((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0)), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) SCRIPT_SEQUENCE_EVENT(seq_Pipe_Dodge_Left, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) SCRIPT_SEQUENCE_EVENT(seq_Pipe_Dodge_Left, char_script_Human, TFrameRangeCondition condition(17, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Pipe_Dodge_Left, char_script_Human) c.Melee_DefenseOfferAttacks(15, 45, 4); c.Melee_DefenseOfferEarlyExit(-1); c.Melee_DefenseRotateScaled(false); SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Dodge_Left) // FUNCTION: SHH 0x10b4fb30 // FUNCTION: SHH 0x10b4fb80 // FUNCTION: SHH 0x10b4fc60 // FUNCTION: SHH 0x10b4fde0 // FUNCTION: SHH 0x10b4fe00 // FUNCTION: SHH 0x10b4fe70 // FUNCTION: SHH 0x10b4feb0 // FUNCTION: SHH 0x10b4fee0 // FUNCTION: SHH 0x10b4ffc0 // FUNCTION: SHH 0x10b4fff0 // FUNCTION: SHH 0x10b50010
 short sq_idx_Pipe_Dodge_Right;
@@ -1170,8 +1170,8 @@ SCRIPT_SEQUENCE(seq_Pipe_Dodge_Back, char_script_Human, "Pipe_Dodge_Back", sq_id
 
 
 
-
-
+// Counterattack after a duck or a forward dodge, also for axes. Puts the character into the combat stance if
+// needed; the weapon can hit from tick 11 to 18.
 short sq_idx_Pipe_Counter_Up;
 SCRIPT_SEQUENCE(seq_Pipe_Counter_Up, char_script_Human, "Pipe_Counter_Up", sq_idx_Pipe_Counter_Up) // FUNCTION: SHH 0x10b50f30
 
@@ -1229,7 +1229,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Counter_Up, char_script_Human) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Counter_Up)
 
 
-
+// Counterattack after a backward dodge, also for axes. The weapon can hit from tick 21 to 27.
 short sq_idx_Pipe_Counter_Down;
 SCRIPT_SEQUENCE(seq_Pipe_Counter_Down, char_script_Human, "Pipe_Counter_Down", sq_idx_Pipe_Counter_Down) // FUNCTION: SHH 0x10b51710
 
@@ -1290,7 +1290,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Counter_Down, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Counter_Down)
 
 
-
+// Counterattack after a dodge to the right, also for axes. The weapon can hit from tick 23 to 30.
 short sq_idx_Pipe_Counter_Left;
 SCRIPT_SEQUENCE(seq_Pipe_Counter_Left, char_script_Human, "Pipe_Counter_Left", sq_idx_Pipe_Counter_Left) // FUNCTION: SHH 0x10b51f60
 
@@ -1348,7 +1348,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_Counter_Left, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_Counter_Left)
 
 
-
+// Counterattack after a dodge to the left, also for axes. The weapon can hit from tick 23 to 30.
 short sq_idx_Pipe_Counter_Right;
 SCRIPT_SEQUENCE(seq_Pipe_Counter_Right, char_script_Human, "Pipe_Counter_Right", sq_idx_Pipe_Counter_Right) // FUNCTION: SHH 0x10b526b0
 

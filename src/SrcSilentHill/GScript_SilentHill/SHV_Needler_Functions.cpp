@@ -113,7 +113,7 @@ void char_script_Needler::UpdateVariables(float elapsed) // FUNCTION: SHH 0x109f
 
 
 
-
+// Only runs the parent's first-tick step.
 void char_script_Needler::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x109f2ab0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -122,9 +122,9 @@ void char_script_Needler::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH
 }
 
 
-
-
-
+// Picks the death clip that fits the Needler's pose, starts a pending taunt from the ceiling, and lets dust
+// fall from the right blade every 300 to 600 ticks while it is up there. Once the Needler is dead, takes the
+// bounds of the two blades out of the world.
 void char_script_Needler::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x109f2ae0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -193,9 +193,9 @@ void char_script_Needler::ExecuteConditionalScripts(float elapsed) // FUNCTION: 
 
 
 
-
-
-
+// Switches the Needler between its ground and ceiling form, but only while a sequence allows it. A Needler that
+// is set to start on the ceiling is moved up there on the first call. The change is made when it is 50 units or
+// more above the ground, or back when the ceiling is 40 to 400 units away.
 void char_script_Needler::Bounds_Update() // FUNCTION: SHH 0x109f3080
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -320,8 +320,8 @@ void char_script_Needler::Bounds_Update() // FUNCTION: SHH 0x109f3080
 
 
 
-
-
+// Puts the bound for the ceiling (true) or for the ground (false) into the world and takes the other one out.
+// The bound used for drawing is shifted too on the ceiling.
 void char_script_Needler::Bounds_SetEndPoints(bool bInvertedYValue) // FUNCTION: SHH 0x109f32a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -383,7 +383,7 @@ void char_script_Needler::Bounds_SetEndPoints(bool bInvertedYValue) // FUNCTION:
 
 
 
-
+// Chooses the idle, walk, run, turn and stalk clips for the ceiling or the ground, whichever the Needler is on.
 void char_script_Needler::HandleNeedlerNavSeqs() // FUNCTION: SHH 0x109f33b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -415,8 +415,8 @@ void char_script_Needler::HandleNeedlerNavSeqs() // FUNCTION: SHH 0x109f33b0
 }
 
 
-
-
+// Plays the ceiling taunt once the Needler faces the player within 25 degrees. If it does not and has left the
+// ceiling, the taunt is given up.
 void char_script_Needler::TauntFromCeiling() // FUNCTION: SHH 0x109f34f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -437,7 +437,7 @@ void char_script_Needler::TauntFromCeiling() // FUNCTION: SHH 0x109f34f0
 
 
 
-
+// Returns true while the Needler is in its ceiling form.
 bool char_script_Needler::Nav_IsOnCeiling() // FUNCTION: SHH 0x109f35d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -445,9 +445,9 @@ bool char_script_Needler::Nav_IsOnCeiling() // FUNCTION: SHH 0x109f35d0
 
 }
 
-
-
-
+// Returns true if the Needler wants to be on the ceiling. It goes up at aggression level 0 when its enemy is
+// more than 144 units away. It comes down when the enemy is within 100 units, aims at its flesh sack, or shines
+// the flashlight on it with no attack in 10 seconds.
 bool char_script_Needler::Nav_PrefersCeiling() // FUNCTION: SHH 0x109f35f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -504,7 +504,7 @@ bool char_script_Needler::Nav_PrefersCeiling() // FUNCTION: SHH 0x109f35f0
 
 
 
-
+// Only notes that the Needler should leave the ceiling. Nav_HandleCeilingTransition() starts the drop.
 void char_script_Needler::Nav_DropFromCeiling() // FUNCTION: SHH 0x109f3790
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -514,7 +514,7 @@ void char_script_Needler::Nav_DropFromCeiling() // FUNCTION: SHH 0x109f3790
 
 
 
-
+// Only notes that the Needler should go to the ceiling. Nav_HandleCeilingTransition() starts the leap.
 void char_script_Needler::Nav_JumpToCeiling() // FUNCTION: SHH 0x109f37b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -522,9 +522,9 @@ void char_script_Needler::Nav_JumpToCeiling() // FUNCTION: SHH 0x109f37b0
 
 }
 
-
-
-
+// Starts the leap to the ceiling or the attack from there when an AI Needler wants to change place. A leap
+// needs a ceiling 171 to 400 units away and an enemy more than 144 units off. Returns true during a change,
+// always false for a player.
 bool char_script_Needler::Nav_HandleCeilingTransition() // FUNCTION: SHH 0x109f37d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);
@@ -603,9 +603,9 @@ bool char_script_Needler::Nav_HandleCeilingTransition() // FUNCTION: SHH 0x109f3
 
 
 
-
-
-
+// Turns an AI Needler on the spot toward its path or, without one, its target. It starts a turn clip if it is
+// off by 30 degrees or more, rotates in step with the clip and then returns to idle. The start direction is
+// kept in static variables, so two Needlers that turn at the same time disturb each other.
 void char_script_Needler::UpdateNeedlerFacing() // FUNCTION: SHH 0x109f3990
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Needler);

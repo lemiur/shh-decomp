@@ -62,19 +62,19 @@ bool TWeaponComponentMelee::s_bUseOldCollisionMethod = false;
 
 
 
-
+// Starts with no damage type, all ratings and self damage at 0, and no swing in progress.
 TWeaponComponentMelee::TWeaponComponentMelee() // FUNCTION: SHH 0x10460800
 : m_DmgType(MELEE_DMG_TYPE_NONE), m_AttackTrample(0.0f), m_WeaponBlockThreshold(0.0f), m_WpnAtkHitSelfDamage(0.0f), m_WpnAtkMissSelfDamage(0.0f), m_WpnClassAtkPower(0), m_WpnClassBlkPower(0), m_MeleeHandedness(0), m_MeleeWpnRating(0), m_PowerLevel(0.0f), m_HitSomething(false), m_lastPosition(0.0f, 0.0f, 0.0f), m_bOnMoreTick(false), dmgType(0)
 {
 }
-
+// Nothing to release beyond the members.
 TWeaponComponentMelee::~TWeaponComponentMelee() // FUNCTION: SHH 0x10460950
 {
 }
 
 
-
-
+// Starts a melee swing: forgets the objects hit by the last swing and puts the weapon in the use state. Returns
+// false if the weapon isn't ready. Accepts other actions without doing anything.
 bool TWeaponComponentMelee::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x104609b0
 {
 	if (actionToFulfill == WEAPON_ACTION_MELEE)
@@ -113,8 +113,8 @@ bool TWeaponComponentMelee::BeginAction(const int actionToFulfill, void* actionD
 
 
 
-
-
+// Ends the melee swing and makes the weapon ready again. If a swing was in progress, one more tick still checks
+// for hits. Always returns true.
 bool TWeaponComponentMelee::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10460af0
 {
 	if (actionToFinish == WEAPON_ACTION_MELEE)
@@ -140,9 +140,9 @@ bool TWeaponComponentMelee::EndAction(const int actionToFinish) // FUNCTION: SHH
 
 
 
-
-
-
+// Applies a hit during a swing. A capsule of another character gives that character its attack reaction, unless
+// this swing already hit it. Another mesh takes the damage from the attacker's attack table. Both can damage
+// the weapon itself. A bump without an object gets the plain object reaction. Outside a swing, does nothing.
 void TWeaponComponentMelee::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10460b50
 {
 	if (m_bOnMoreTick || (GetInUse() && GetOwner()->m_currentState == WEAPONSTATE_USE))
@@ -383,7 +383,7 @@ void TWeaponComponentMelee::Event_Bump(const TEventParams_Bump& params, TEventOu
 }
 
 
-
+// Returns true for the melee action only.
 bool TWeaponComponentMelee::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10461d20
 {
 	if (actionToFulfill == WEAPON_ACTION_MELEE)
@@ -392,7 +392,7 @@ bool TWeaponComponentMelee::HasActionAvailable(const int actionToFulfill, void* 
 	return false;
 }
 
-
+// Returns true if this swing already hit the object, or the character that these capsules belong to.
 bool TWeaponComponentMelee::Ignores(const IObject* pObj) // FUNCTION: SHH 0x10461d40
 {
 	for (int i = 0; i < m_HitObjectIDs.Length(); ++i)
@@ -414,8 +414,8 @@ bool TWeaponComponentMelee::Ignores(const IObject* pObj) // FUNCTION: SHH 0x1046
 
 
 
-
-
+// Remembers the weapon and prepares its attack capsule, which is built from the mesh unless that is turned off.
+// Always returns true.
 bool TWeaponComponentMelee::Init(IWeapon* owner) // FUNCTION: SHH 0x10461de0
 {
 	TWeaponComponentBase::Init(owner);
@@ -428,12 +428,12 @@ bool TWeaponComponentMelee::Init(IWeapon* owner) // FUNCTION: SHH 0x10461de0
 	return true;
 }
 
-
+// Does nothing; melee needs no setup in the level.
 void TWeaponComponentMelee::InitInLevel() // FUNCTION: SHH 0x10461e20
 {
 }
 
-
+// Lowers damage by the block threshold, gives the melee rating, or confirms that this is a melee weapon.
 bool TWeaponComponentMelee::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x10461e30
 {
 	switch (questionAsked)
@@ -471,12 +471,12 @@ bool TWeaponComponentMelee::Question(eWeaponQuestions questionAsked, void* quest
 
 
 
-
+// Has nothing to reset, and returns true.
 bool TWeaponComponentMelee::ReInitialize() // FUNCTION: SHH 0x10461ec0
 {
 	return true;
 }
-
+// Has nothing to save or load, and returns true.
 bool TWeaponComponentMelee::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x10461ed0
 {
 	return true;
@@ -627,13 +627,13 @@ void TWeaponComponentMelee::Tick(const TGTickParams& params) // FUNCTION: SHH 0x
 
 
 
-
+// Ignores the state that the weapon enters.
 void TWeaponComponentMelee::WeaponStateEntering(const eWeaponStates) // FUNCTION: SHH 0x104637a0
 {
 }
 
-
-
+// Damages the weapon as for a miss when a swing ends, or when the weapon changes state during one. A hit makes
+// no difference, because nothing ever sets m_HitSomething.
 void TWeaponComponentMelee::WeaponStateExiting() // FUNCTION: SHH 0x104637b0
 {
 	if (m_bOnMoreTick || (GetInUse() == true && GetOwner()->m_currentState == WEAPONSTATE_USE))
@@ -653,7 +653,7 @@ void TWeaponComponentMelee::WeaponStateExiting() // FUNCTION: SHH 0x104637b0
 
 
 
-
+// Sets factors for the radius and the length of the attack capsule. A factor of 0 leaves that size unscaled.
 void TWeaponComponentMelee::ScaleAttackRadius(float fScaleRadius, float fScaleLength) // FUNCTION: SHH 0x10463870
 {
 	m_AttackCapsule.m_scaleRadiusOverride = fScaleRadius;
@@ -662,8 +662,8 @@ void TWeaponComponentMelee::ScaleAttackRadius(float fScaleRadius, float fScaleLe
 
 
 
-
-
+// Transfers the melee settings to or from XML: damage type, block threshold, the damage that the weapon takes
+// from hits and misses, power and rating values, and the attack capsule.
 void TWeaponComponentMelee::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104638a0
 {
 	f.XML_EnumAttr("DamageType", dmgType, damageTypeStrings);
@@ -684,7 +684,7 @@ void TWeaponComponentMelee::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 
 
 
-
+// Starts with a size of zero, to be built from the weapon's mesh, and without scaling.
 TWeaponAttackCapsule::TWeaponAttackCapsule() // FUNCTION: SHH 0x104639d0
 : m_originOffset(0.0f, 0.0f, 0.0f), m_endPoint(0.0f, 0.0f, 0.0f), m_radius(0.0f), m_autoGen(true), m_scaleRadiusOverride(0.0f), m_scaleLengthOverride(0.0f)
 {
@@ -696,8 +696,8 @@ TWeaponAttackCapsule::TWeaponAttackCapsule() // FUNCTION: SHH 0x104639d0
 
 
 
-
-
+// Builds the capsule from the bounding box of the weapon's mesh, unless m_autoGen is off. It runs from the
+// lowest corner of the box along the longest side. If no radius is set, it becomes a third of the length.
 void TWeaponAttackCapsule::Init(IWeapon* weapon) // FUNCTION: SHH 0x10463a80
 {
 	if (m_autoGen) {
@@ -733,8 +733,8 @@ void TWeaponAttackCapsule::Init(IWeapon* weapon) // FUNCTION: SHH 0x10463a80
 
 
 
-
-
+// Transfers the capsule's end points, radius and scale factors to or from XML, and whether to build it from the
+// mesh.
 void TWeaponAttackCapsule::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10463fa0
 {
 	f.XML_Attr("OriginOffsetX", m_originOffset.x);

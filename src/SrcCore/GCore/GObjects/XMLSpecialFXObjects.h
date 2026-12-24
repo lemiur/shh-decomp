@@ -62,9 +62,9 @@ struct TXMLSpecialFX {
 
 
 
-
+	// Starts as a disabled effect of the given type, without a name and without a time for blending.
 	TXMLSpecialFX(XMLSpecialFXType type) : m_enable(false), m_inited(false), m_rampTime(0.0f), m_type(type) {} // FUNCTION: SHH 0x10363020
-
+	// Nothing to release beyond the members.
 	virtual ~TXMLSpecialFX() {} // FUNCTION: SHH 0x103630a0
 	void SetupInterp(TXMLSpecialFX*);
 
@@ -73,27 +73,27 @@ struct TXMLSpecialFX {
 
 
 
-
+	// Transfers the name, the blend time (at least 0.05 seconds) and the on/off setting to or from XML.
 	virtual void XML_Serialize(TXMLPropertyFormatter& f) { XML_Serialize_Common(f); } // FUNCTION: SHH 0x103630d0
-
+	// Gives the same settings as XML_Serialize() to the effects editor.
 	virtual void Dbg_Serialize(TDbgXmlPropertyReader& f) { XML_Serialize_Common(f); } // FUNCTION: SHH 0x10363100
 	virtual void SetRnDEffect(TRndVFX*) = 0; // vtbl slot 4
 	virtual void InitRnDEffect(TRndVFX*) = 0; // vtbl slot 5
 
 
-
+	// Does nothing; effects that switch something off when they end override this.
 	virtual void Release(TRndVFX* pFX) {} // FUNCTION: SHH 0x10363120
 	virtual void SetCameraAttributes(ICameraControlManager* pMCam) {} // FUNCTION: SHH 0x10363130
 
 
-
-
+	// Moves this effect towards the target; MixRatio is the way from pPrevEntry (0) to the target (1). The base
+	// takes over the target at once. Returns true while there is more to blend.
 	virtual bool Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10363140
 	{
 		*this = *pTargetFXState;
 		return true;
 	}
-
+	// Copies the name, blend time and on/off setting. The type stays as it is.
 	virtual TXMLSpecialFX& operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10363170
 	{
 		m_inited = otherEffect.m_inited;

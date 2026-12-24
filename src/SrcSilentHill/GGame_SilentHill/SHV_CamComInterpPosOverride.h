@@ -23,7 +23,7 @@ struct TCamComInterpPosOverride : public TCameraControlComponentBase /* +0x0 */,
     virtual void XML_Serialize(TXMLPropertyFormatter& formatter); // override, shv_camcominterpposoverride.cpp:45
 
 
-
+    // Returns 0x1d, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x1d; } // override, shv_camcominterpposoverride.h:27 // FUNCTION: SHH 0x10d294a0
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // override, shv_camcominterpposoverride.cpp:55
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // override, shv_camcominterpposoverride.cpp:90

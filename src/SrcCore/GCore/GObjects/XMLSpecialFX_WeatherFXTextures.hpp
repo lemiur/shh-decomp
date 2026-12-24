@@ -6,15 +6,15 @@
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 
 struct TRndTexture;
-
+// The textures for snow, rain, splashes and fog. The effect keeps them locked while it exists.
 struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10368550
 	static const char* XML_GetName() { return "WeatherTextures"; }
-
+	// Starts disabled and without textures.
 	TWeatherFXTextures() // FUNCTION: SHH 0x103683e0
 		: TXMLSpecialFX(XML_SFX_WEATHER_TEXTURES)
 	{}
-
+	// Unlocks the weather textures.
 	virtual ~TWeatherFXTextures() // FUNCTION: SHH 0x10368ca0
 	{
 		UnlockResources();
@@ -30,7 +30,7 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 	virtual TXMLSpecialFX* CreateCopy();
 	static void Lock(TResource<TRndTexture>& res, TString& name);
 	static void Precache(TResource<TRndTexture>& res, TString& name);
-
+	// Unlocks a texture and clears the pointer to it, if there is one.
 	static void Unlock(TResource<TRndTexture>& res, TString& name) // FUNCTION: SHH 0x10368be0
 	{
 		if (res.IsPtrValid())
@@ -40,7 +40,7 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 			res = TResource<TRndTexture>::Null;
 		}
 	}
-
+	// Calls a function, such as Lock or Unlock, for each of the five textures and its file name.
 	void ToAllTextures(void (*func)(TResource<TRndTexture>&, TString&)) // FUNCTION: SHH 0x103689e0
 	{
 		func(m_SnowTexture, m_SnowName);
@@ -67,7 +67,7 @@ struct TWeatherFXTextures : public TXMLSpecialFX /* +0x0 */ {
 }; // sizeof 0x3C
 
 #include "StdMem_Track.h"
-
+// Returns a new copy with its own locks on the textures, which the caller must delete.
 inline TXMLSpecialFX* TWeatherFXTextures::CreateCopy() // FUNCTION: SHH 0x10368750
 {
 	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
@@ -76,7 +76,7 @@ inline TXMLSpecialFX* TWeatherFXTextures::CreateCopy() // FUNCTION: SHH 0x103687
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
 }
-
+// Transfers the five texture names and removes the file extensions from them.
 template <class T>
 inline void TWeatherFXTextures::CommonSerialize(T& f)
 {
@@ -92,19 +92,19 @@ inline void TWeatherFXTextures::CommonSerialize(T& f)
 	FormatFilenameForPlatform(m_SplashName);
 	FormatFilenameForPlatform(m_FogName);
 }
-
+// Transfers the names of the weather textures to or from XML.
 inline void TWeatherFXTextures::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10368570
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	CommonSerialize(f);
 }
-
+// Gives the names of the weather textures to the effects editor.
 inline void TWeatherFXTextures::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x103685a0
 {
 	TXMLSpecialFX::Dbg_Serialize(f);
 	CommonSerialize(f);
 }
-
+// Loads a texture and keeps it in memory. Does nothing without a name or if it is loaded already.
 inline void TWeatherFXTextures::Lock(TResource<TRndTexture>& res, TString& name) // FUNCTION: SHH 0x10368870
 {
 	if (!name.IsEmpty() && !res.IsPtrValid())
@@ -114,7 +114,7 @@ inline void TWeatherFXTextures::Lock(TResource<TRndTexture>& res, TString& name)
 		IStandard->base.pIF->Res()->Lock(res.m_pResBase, 0);
 	}
 }
-
+// Loads a texture ahead of time, if it has a name.
 inline void TWeatherFXTextures::Precache(TResource<TRndTexture>& res, TString& name) // FUNCTION: SHH 0x10368ac0
 {
 	if (!name.IsEmpty())
@@ -123,7 +123,7 @@ inline void TWeatherFXTextures::Precache(TResource<TRndTexture>& res, TString& n
 
 	}
 }
-
+// Loads the weather textures and keeps them in memory.
 inline void TWeatherFXTextures::LockResources() // FUNCTION: SHH 0x10368820
 {
 	Mem_PushCategory("Weather Textures", MEMORYGROUP_FX_UI);
@@ -132,18 +132,18 @@ inline void TWeatherFXTextures::LockResources() // FUNCTION: SHH 0x10368820
 }
 
 #include "../../../Slayer/Engine/eGraphics/Components/rndWeatherMgr.h"
-
+// Loads the weather textures ahead of time. The fog itself has nothing to load.
 inline void TWeatherFXTextures::PreCacheResources() // FUNCTION: SHH 0x10368a70
 {
 	ToAllTextures(Precache);
 	g_pRndWeatherMgr->GetFogManager().PreCache();
 }
-
+// Lets go of the weather textures.
 inline void TWeatherFXTextures::UnlockResources() // FUNCTION: SHH 0x10368bc0
 {
 	ToAllTextures(Unlock);
 }
-
+// Copies the texture names, lets go of the old textures and loads the new ones.
 inline TXMLSpecialFX& TWeatherFXTextures::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x103685d0
 {
 	AssertType(otherEffect.GetType());

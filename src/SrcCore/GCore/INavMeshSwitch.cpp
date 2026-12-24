@@ -40,7 +40,7 @@ TArray<TIDString> INavMeshSwitch::s_dFlagNames; // GLOBAL: SHH 0x11a9eb90
 
 
 
-
+// Starts without events, and does not apply them at level start by itself.
 INavMeshSwitch::INavMeshSwitch() : m_bTriggerOnStartup(false) // FUNCTION: SHH 0x106c5600 // blocked: IAIHint.h is partial (owned by another lane), so member offsets after IAIHint differ
 {
 }
@@ -52,7 +52,7 @@ INavMeshSwitch::INavMeshSwitch() : m_bTriggerOnStartup(false) // FUNCTION: SHH 0
 
 
 
-
+// Applies the "On Trigger" action of every event to the navigation mesh.
 void INavMeshSwitch::Trigger() // FUNCTION: SHH 0x106c5680
 {
 	ApplySwitchEvents(true);
@@ -65,7 +65,7 @@ void INavMeshSwitch::Trigger() // FUNCTION: SHH 0x106c5680
 
 
 
-
+// Applies the "On UnTrigger" action of every event to the navigation mesh.
 void INavMeshSwitch::UnTrigger() // FUNCTION: SHH 0x106c56a0
 {
 	ApplySwitchEvents(false);
@@ -77,9 +77,9 @@ void INavMeshSwitch::UnTrigger() // FUNCTION: SHH 0x106c56a0
 
 
 
-
-
-
+// Collects the faces of the navigation mesh inside the region, which the events will change, and looks up the
+// flag of each event. Triggers the switch at once if it is set to do so. The extra test of the first face
+// compares with 0 instead of -1, so that face is kept even if it lies outside the region.
 void INavMeshSwitch::InitInLevel() // FUNCTION: SHH 0x106c56c0
 {
 	Parent::InitInLevel();
@@ -164,7 +164,7 @@ void INavMeshSwitch::InitInLevel() // FUNCTION: SHH 0x106c56c0
 
 
 
-
+// Exposes the list of events, and whether they are applied at level start.
 void INavMeshSwitch::Prop_Serialize() // FUNCTION: SHH 0x106c5bf0
 {
 	Parent::Prop_Serialize();
@@ -183,8 +183,8 @@ void INavMeshSwitch::Prop_Serialize() // FUNCTION: SHH 0x106c5bf0
 
 
 
-
-
+// Sets or clears the flag of every valid event on all faces in the region. The special flag "[Enabled]" turns
+// the faces themselves on or off.
 void INavMeshSwitch::ApplySwitchEvents(bool bTriggered) // FUNCTION: SHH 0x106c5ca0
 {
 
@@ -248,7 +248,7 @@ void INavMeshSwitch::ApplySwitchEvents(bool bTriggered) // FUNCTION: SHH 0x106c5
 
 
 
-
+// Uses the containment region icon in the editor.
 const char* INavMeshSwitch::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106c5e80
 {
 	return "containment_region";
@@ -261,7 +261,7 @@ const char* INavMeshSwitch::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106c5e
 
 
 
-
+// Loads the names of the navigation mesh flags when the switch is set up in the editor.
 void INavMeshSwitch::SlayEd_Init() // FUNCTION: SHH 0x106c5e90
 {
 	CacheNavMeshFlags();
@@ -274,8 +274,8 @@ void INavMeshSwitch::SlayEd_Init() // FUNCTION: SHH 0x106c5e90
 
 
 
-
-
+// Builds the list of flag names that all switches share, once: "[None]", the names from the AI database and
+// "[Enabled]". Then passes the names on to the events of this switch.
 void INavMeshSwitch::CacheNavMeshFlags() // FUNCTION: SHH 0x106c5eb0
 {
 	if (s_dFlagNames.Length() <= 1)
@@ -312,8 +312,8 @@ void INavMeshSwitch::CacheNavMeshFlags() // FUNCTION: SHH 0x106c5eb0
 
 
 
-
-
+// Starts without a flag, doing nothing on trigger and untrigger. The event is invalid until CacheFlagIndex
+// finds its flag.
 INavMeshSwitch::TNavMeshSwitchEvent::TNavMeshSwitchEvent() : m_eOpOnTrigger(OP_DoNothing), m_eOpOnUnTrigger(OP_DoNothing), m_nFlagIndex(-1), m_bValid(false) // FUNCTION: SHH 0x106c5f50
 {
 }
@@ -325,7 +325,7 @@ INavMeshSwitch::TNavMeshSwitchEvent::TNavMeshSwitchEvent() : m_eOpOnTrigger(OP_D
 
 
 
-
+// Exposes the flag to change, and whether triggering and untriggering set it, clear it or leave it alone.
 void INavMeshSwitch::TNavMeshSwitchEvent::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106c5fd0
 {
 	if (m_dFlagNames.Length() == 0)
@@ -343,8 +343,8 @@ void INavMeshSwitch::TNavMeshSwitchEvent::Prop_Serialize(TScriptDef* pScriptDef)
 
 
 
-
-
+// Looks up the index of the event's flag by its name. If there is no such flag, it warns the level designer,
+// marks the event as invalid and returns false.
 bool INavMeshSwitch::TNavMeshSwitchEvent::CacheFlagIndex(const INavMeshSwitch* pParentSwitch, const TArray<TIDString>& dFlags) // FUNCTION: SHH 0x106c60a0
 {
 	int nFlagIndex = 0; // original dead store kept by /Od; bytes require [ebp-0x10] = 0
@@ -392,7 +392,7 @@ bool INavMeshSwitch::TNavMeshSwitchEvent::CacheFlagIndex(const INavMeshSwitch* p
 
 
 
-
+// Copies the shared flag names into the drop-down list of this event, once and only in the editor.
 void INavMeshSwitch::TNavMeshSwitchEvent::Refresh() // FUNCTION: SHH 0x106c6300
 {
 	if (TGO::RunningEditor() && m_dFlagNames.Length() <= 1)

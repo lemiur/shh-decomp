@@ -27,7 +27,7 @@ TArray<IPartnerManager*> IPartnerManager::s_dPartnerManagers; // GLOBAL: SHH 0x1
 
 
 
-
+// Starts without a checkpoint.
 TPartnerCheckpointInfo::TPartnerCheckpointInfo() // FUNCTION: SHH 0x106cb050
 	: m_pCheckpoint(0)
 {
@@ -35,12 +35,12 @@ TPartnerCheckpointInfo::TPartnerCheckpointInfo() // FUNCTION: SHH 0x106cb050
 TPartnerCheckpointInfo::~TPartnerCheckpointInfo() // FUNCTION: SHH 0x106cb070
 {
 }
-
+// Exposes the checkpoint of this entry.
 void TPartnerCheckpointInfo::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x106cb080
 {
 	pScriptDef->Prop_AddInstPtr("Partner Checkpoint", m_pCheckpoint, 0)->SetHelpText("The associated checkpoint.");
 }
-
+// Returns true if the object's chest is inside the checkpoint. Warns if no checkpoint is assigned.
 inline bool TPartnerCheckpointInfo::IsInCheckpoint(IObject* pObject) // FUNCTION: SHH 0x106cdb70
 {
 	if (!pObject)
@@ -62,7 +62,7 @@ inline bool TPartnerCheckpointInfo::IsInCheckpoint(IObject* pObject) // FUNCTION
 
 	return false;
 }
-
+// Does nothing and returns true.
 bool TPartnerCheckpointInfo::Init() // FUNCTION: SHH 0x106cb0b0
 {
 	return true;
@@ -79,14 +79,14 @@ bool TPartnerCheckpointInfo::Init() // FUNCTION: SHH 0x106cb0b0
 
 
 
-
+// Starts disabled and without a leader, and enters itself in the list of all partner managers.
 IPartnerManager::IPartnerManager() // FUNCTION: SHH 0x106cb0c0
 	: m_pLeader(0), m_idxLeaderCurrent(-1), m_idxLeaderPrevious(-1), m_idxFollowersCurrent(-1), m_bEnabled(false), m_fUpdateRate(0.0f), m_fNextFollowerUpdateTime(0.0f)
 {
 	managerFlags |= MANAGERFLAG_UNK8;
 	s_dPartnerManagers.Add(this);
 }
-
+// Takes itself off the list of all partner managers.
 IPartnerManager::~IPartnerManager() // FUNCTION: SHH 0x106cb1d0
 {
 
@@ -95,7 +95,7 @@ IPartnerManager::~IPartnerManager() // FUNCTION: SHH 0x106cb1d0
 		s_dPartnerManagers.Remove(index);
 
 }
-
+// Makes the player the leader if none is set, and warns of overlapping checkpoints. Needs followers.
 bool IPartnerManager::Init() // FUNCTION: SHH 0x106cb270
 {
 	if (!Parent::Init())
@@ -171,8 +171,8 @@ bool IPartnerManager::Init() // FUNCTION: SHH 0x106cb270
 
 
 
-
-
+// While enabled, keeps the followers assigned to the leader and moves them from checkpoint to checkpoint after
+// him.
 void IPartnerManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106cbc40
 {
 	Parent::Tick(params);
@@ -193,9 +193,9 @@ void IPartnerManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x106cbc
 
 
 
-
-
-
+// Sends the followers to the checkpoint that the leader has reached. If he goes back, they follow only until a
+// checkpoint, their own included, that does not allow a retreat. With an update rate set, they always go back
+// with him.
 void IPartnerManager::TickCheckpoints() // FUNCTION: SHH 0x106cbcb0
 {
 	if (!m_bEnabled)
@@ -237,7 +237,7 @@ void IPartnerManager::TickCheckpoints() // FUNCTION: SHH 0x106cbcb0
 
 	UpdateFollowerCheckpointIndex(idxCheckpoint);
 }
-
+// Finds the first checkpoint that contains the leader. If he is in none, the last one stays current.
 void IPartnerManager::UpdateLeaderCheckpointIndex() // FUNCTION: SHH 0x106cbdc0
 {
 
@@ -252,7 +252,7 @@ void IPartnerManager::UpdateLeaderCheckpointIndex() // FUNCTION: SHH 0x106cbdc0
 		}
 	}
 }
-
+// Sends the living followers to hints in a checkpoint. With -1 they only have to choose a new action.
 void IPartnerManager::UpdateFollowerCheckpointIndex(int idxCheckpoint) // FUNCTION: SHH 0x106cbe60
 {
 	if (m_idxFollowersCurrent == idxCheckpoint)
@@ -432,7 +432,7 @@ void IPartnerManager::Trigger() // FUNCTION: SHH 0x106cc8f0
 	Parent::Trigger();
 	m_bEnabled = true;
 }
-
+// Disables the manager; the followers forget their leader and choose a new action.
 void IPartnerManager::UnTrigger() // FUNCTION: SHH 0x106cc910
 {
 	Parent::UnTrigger();
@@ -441,7 +441,7 @@ void IPartnerManager::UnTrigger() // FUNCTION: SHH 0x106cc910
 	ClearLeaderForFollowers();
 	UpdateFollowerCheckpointIndex(-1);
 }
-
+// Makes all followers forget their leader.
 void IPartnerManager::ClearLeaderForFollowers() // FUNCTION: SHH 0x106cc940
 {
 	for (unsigned int i = 0; i < m_dFollowers.Length(); ++i)
@@ -453,7 +453,7 @@ void IPartnerManager::ClearLeaderForFollowers() // FUNCTION: SHH 0x106cc940
 		}
 	}
 }
-
+// Returns true if the object is one of the checkpoints or one of their hints.
 bool IPartnerManager::IsPartnerTaskObject(unsigned int hObject) // FUNCTION: SHH 0x106cc9d0
 {
 	for (unsigned int i = 0; i < m_dCheckpoints.Length(); ++i)
@@ -484,7 +484,7 @@ bool IPartnerManager::IsPartnerTaskObject(unsigned int hObject) // FUNCTION: SHH
 
 	return false;
 }
-
+// Links checkpoints and hints in the editor. With an update rate set, also turns off "Allow Retreat".
 void IPartnerManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106ccb00
 {
 	IObject* pFrom = this;
@@ -510,7 +510,7 @@ void IPartnerManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // 
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
 
-
+// Makes the followers follow a leader, with the first one as his main partner. NULL changes nothing.
 void IPartnerManager::AssignLeader(ICharacter* pLeader) // FUNCTION: SHH 0x106ccf40
 {
 
@@ -538,7 +538,7 @@ void IPartnerManager::AssignLeader(ICharacter* pLeader) // FUNCTION: SHH 0x106cc
 		pLeader->GetAI()->GetBrain()->Set_PrimaryPartner(0);
 	}
 }
-
+// Uses its own partner manager icon in the editor.
 const char* IPartnerManager::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106cd0a0
 {
 	return "PartnerManager";

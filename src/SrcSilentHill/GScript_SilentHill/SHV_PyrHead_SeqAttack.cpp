@@ -3,7 +3,7 @@
 #include "AutoGenCharSeq.h"
 
 
-
+// Two-handed upward stab. The sword can hit from frame 31 to 163, and the player is offered no perfect dodge.
 short sq_idx_PH_StabUp;
 SCRIPT_SEQUENCE(seq_PH_StabUp, char_script_PyramidHead, "PH_StabUp", sq_idx_PH_StabUp) // FUNCTION: SHH 0x10a614b0
 
@@ -37,8 +37,8 @@ SCRIPT_SEQUENCE_TICK(seq_PH_StabUp, char_script_PyramidHead) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_StabUp)
 
-
-
+// Two-handed forward stab. The sword can hit from frame 45 to 60. A perfect dodge roll to the right is offered
+// in ticks 20 to 35.
 short sq_idx_PH_StabForward;
 SCRIPT_SEQUENCE(seq_PH_StabForward, char_script_PyramidHead, "PH_StabForward", sq_idx_PH_StabForward) // FUNCTION: SHH 0x10a61900
 
@@ -73,8 +73,8 @@ SCRIPT_SEQUENCE_TICK(seq_PH_StabForward, char_script_PyramidHead) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_StabForward)
 
-
-
+// Overhead smash with the sword, which can hit from frame 85 to 94. A perfect dodge roll to the right is
+// offered in ticks 55 to 75. Then plays the move back to the idle.
 short sq_idx_PH_Smash;
 SCRIPT_SEQUENCE(seq_PH_Smash, char_script_PyramidHead, "PH_Smash", sq_idx_PH_Smash) // FUNCTION: SHH 0x10a61d60
 
@@ -109,8 +109,8 @@ SCRIPT_SEQUENCE_TICK(seq_PH_Smash, char_script_PyramidHead) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_Smash)
 
-
-
+// First half of the double swing. The sword can hit from frame 48 to 62, and a perfect dodge roll to the left
+// is offered in ticks 18 to 43. Always goes on to PH_Slice_Right when the clip ends.
 short sq_idx_PH_Slice_Left;
 SCRIPT_SEQUENCE(seq_PH_Slice_Left, char_script_PyramidHead, "PH_Slice_Left", sq_idx_PH_Slice_Left) // FUNCTION: SHH 0x10a621c0
 
@@ -144,8 +144,8 @@ SCRIPT_SEQUENCE_TICK(seq_PH_Slice_Left, char_script_PyramidHead) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PH_Slice_Left)
 
-
-
+// Second half of the double swing, from frame 100 of the same clip. A crawl until frame 103 leaves time for a
+// perfect dodge roll to the right. The sword can hit from frame 114 to 124.
 short sq_idx_PH_Slice_Right;
 SCRIPT_SEQUENCE(seq_PH_Slice_Right, char_script_PyramidHead, "PH_Slice_Right", sq_idx_PH_Slice_Right) // FUNCTION: SHH 0x10a62630
 

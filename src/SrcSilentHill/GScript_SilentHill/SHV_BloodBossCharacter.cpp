@@ -20,8 +20,8 @@ bool char_script_BloodBoss::m_unDeadStripped;
 
 
 
-
-
+// Names the boss's tables for attacks, reactions, body and sounds, and sets up its two bone groups: the whole
+// body, and the heart, which has an animation of its own.
 SCRIPT_CHARACTER_CLASS_INFO(char_script_BloodBoss) // FUNCTION: SHH 0x1093a8a0 // FUNCTION: SHH 0x1093a920
 	m_classInfo->m_attackTable.Add("a_BloodBoss");
 	m_classInfo->m_reactionTable.Add("r_BloodBoss");
@@ -143,10 +143,10 @@ void char_script_BloodBoss::InitInLevel() // FUNCTION: SHH 0x1093b9f0
 }
 void char_script_BloodBoss::StartFX() // FUNCTION: SHH 0x1093ba50
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss); }
-
+// Does nothing: neither the boss nor its parent classes have effects to stop here.
 void char_script_BloodBoss::StopFX() // FUNCTION: SHH 0x1093ba70
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss); }
-
+// Stuns the boss at set points of the fight, and starts the stage on all fours after the second stun.
 void char_script_BloodBoss::TickScript(float elapsed) // FUNCTION: SHH 0x1093ba90
 {
 	parent::TickScript(elapsed);
@@ -440,7 +440,7 @@ bool char_script_BloodBoss::Script_ExecuteScript(const TIDString& ScriptName, vo
 	else
 		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
-
+// Counts the hits on each limb, the hips and the chest, breaks parts that had enough, and names the wound.
 void char_script_BloodBoss::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1093ccf0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -834,7 +834,7 @@ void char_script_BloodBoss::DetermineWoundDamageType(bool& bHandled, EAICharClas
 	if (!bHandled)
 		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Puts the wound on the body if its type is known and nothing else has dealt with the hit yet.
 void char_script_BloodBoss::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1093fb80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -854,7 +854,7 @@ void char_script_BloodBoss::HandleWoundDamageType(bool& bHandled, EAICharClass& 
 
 
 
-
+// Refreshes the script variables, runs the boss's states, and then does the work that every state needs.
 void char_script_BloodBoss::TickStateManager(float elapsed) // FUNCTION: SHH 0x1093fcd0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -870,8 +870,8 @@ void char_script_BloodBoss::TickStateManager(float elapsed) // FUNCTION: SHH 0x1
 }
 
 
-
-
+// On all fours the boss is aimed at by its heart, except while it hangs from the ceiling. Also keeps the stun
+// points full, so that the ordinary stun never happens, and updates the dripping blood.
 void char_script_BloodBoss::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1093fd50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);
@@ -901,7 +901,7 @@ void char_script_BloodBoss::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10
 
 
 
-
+// The boss does nothing special on its first script tick.
 void char_script_BloodBoss::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x1093fdd0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss); parent::ExecuteFirstScriptTick(elapsed);
@@ -910,9 +910,9 @@ void char_script_BloodBoss::ExecuteFirstScriptTick(float elapsed) // FUNCTION: S
 }
 
 
-
-
-
+// Decides which limbs of the living boss can be hit. The hands never can. On two legs, and unless the player
+// holds a gun, the legs cannot be hit during the stun, and outside it neither the arms nor, once both are
+// broken, the lower legs.
 void char_script_BloodBoss::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x1093fe00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_BloodBoss);

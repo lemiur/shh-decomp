@@ -17,8 +17,8 @@
 
 
 
-
-
+// Picks up a one-handed item from the ground. The item is taken at once; the rest is only the knife idle, so
+// there is no real pickup animation.
 short sq_idx_One_Handed_Pickup_Ground;
 SCRIPT_SEQUENCE(seq_One_Handed_Pickup_Ground, char_script_Human, "One_Handed_Pickup_Ground", sq_idx_One_Handed_Pickup_Ground) // FUNCTION: SHH 0x10b45db0
 
@@ -50,7 +50,7 @@ SCRIPT_SEQUENCE_TICK(seq_One_Handed_Pickup_Ground, char_script_Human) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_One_Handed_Pickup_Ground)
 
 
-
+// Picks up a one-handed item from a high place. Takes it at once and shows only the knife idle.
 short sq_idx_One_Handed_Pickup_High;
 SCRIPT_SEQUENCE(seq_One_Handed_Pickup_High, char_script_Human, "One_Handed_Pickup_High", sq_idx_One_Handed_Pickup_High) // FUNCTION: SHH 0x10b45fb0
 
@@ -82,7 +82,7 @@ SCRIPT_SEQUENCE_TICK(seq_One_Handed_Pickup_High, char_script_Human) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_One_Handed_Pickup_High)
 
 
-
+// Picks up a one-handed item from a table. Takes it at once and shows only the knife idle.
 short sq_idx_One_Handed_Pickup_Table;
 SCRIPT_SEQUENCE(seq_One_Handed_Pickup_Table, char_script_Human, "One_Handed_Pickup_Table", sq_idx_One_Handed_Pickup_Table) // FUNCTION: SHH 0x10b461b0
 
@@ -114,7 +114,7 @@ SCRIPT_SEQUENCE_TICK(seq_One_Handed_Pickup_Table, char_script_Human) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_One_Handed_Pickup_Table)
 
 
-
+// Drops the temporary one-handed item. It leaves the hand when the sequence ends; the clip is the knife idle.
 short sq_idx_One_Handed_Drop;
 SCRIPT_SEQUENCE(seq_One_Handed_Drop, char_script_Human, "One_Handed_Drop", sq_idx_One_Handed_Drop) // FUNCTION: SHH 0x10b463b0
 
@@ -156,7 +156,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_One_Handed_Drop)
 
 
 
-
+// Picks up a two-handed item from the ground. Takes it at once and shows only the knife idle.
 short sq_idx_Two_Handed_Pickup_Ground;
 SCRIPT_SEQUENCE(seq_Two_Handed_Pickup_Ground, char_script_Human, "Two_Handed_Pickup_Ground", sq_idx_Two_Handed_Pickup_Ground) // FUNCTION: SHH 0x10b465c0
 
@@ -188,7 +188,7 @@ SCRIPT_SEQUENCE_TICK(seq_Two_Handed_Pickup_Ground, char_script_Human) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_Two_Handed_Pickup_Ground)
 
 
-
+// Picks up a two-handed item from a high place. Takes it at once and shows only the knife idle.
 short sq_idx_Two_Handed_Pickup_High;
 SCRIPT_SEQUENCE(seq_Two_Handed_Pickup_High, char_script_Human, "Two_Handed_Pickup_High", sq_idx_Two_Handed_Pickup_High) // FUNCTION: SHH 0x10b467c0
 
@@ -220,7 +220,7 @@ SCRIPT_SEQUENCE_TICK(seq_Two_Handed_Pickup_High, char_script_Human) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Two_Handed_Pickup_High)
 
 
-
+// Picks up a two-handed item from a table. Takes it at once and shows only the knife idle.
 short sq_idx_Two_Handed_Pickup_Table;
 SCRIPT_SEQUENCE(seq_Two_Handed_Pickup_Table, char_script_Human, "Two_Handed_Pickup_Table", sq_idx_Two_Handed_Pickup_Table) // FUNCTION: SHH 0x10b469c0
 
@@ -252,7 +252,7 @@ SCRIPT_SEQUENCE_TICK(seq_Two_Handed_Pickup_Table, char_script_Human) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Two_Handed_Pickup_Table)
 
 
-
+// Drops the temporary two-handed item. It leaves the hand when the sequence ends; the clip is the knife idle.
 short sq_idx_Two_Handed_Drop;
 SCRIPT_SEQUENCE(seq_Two_Handed_Drop, char_script_Human, "Two_Handed_Drop", sq_idx_Two_Handed_Drop) // FUNCTION: SHH 0x10b46bc0
 

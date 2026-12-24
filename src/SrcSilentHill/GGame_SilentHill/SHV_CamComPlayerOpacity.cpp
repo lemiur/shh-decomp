@@ -14,7 +14,7 @@
 
 
 
-
+// Starts with a fully opaque player.
 TCamComPlayerOpacity::TCamComPlayerOpacity() : m_opacity(1.0f) // FUNCTION: SHH 0x10d31510
 {
 }
@@ -22,7 +22,7 @@ TCamComPlayerOpacity::TCamComPlayerOpacity() : m_opacity(1.0f) // FUNCTION: SHH 
 
 
 
-
+// Nothing to release beyond the members.
 TCamComPlayerOpacity::~TCamComPlayerOpacity() // FUNCTION: SHH 0x10d31540
 {
 }
@@ -30,7 +30,7 @@ TCamComPlayerOpacity::~TCamComPlayerOpacity() // FUNCTION: SHH 0x10d31540
 
 
 
-
+// Adds no settings of its own to the editor. The opacity comes from XML.
 void TCamComPlayerOpacity::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d31560
 {
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
@@ -39,7 +39,7 @@ void TCamComPlayerOpacity::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: S
 
 
 
-
+// Reads or writes the player's opacity.
 void TCamComPlayerOpacity::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10d31580 // XML helper locals, stack layout or inline boundaries differ from retail.
 {
 	formatter.XML_Attr("Opacity", m_opacity);
@@ -50,8 +50,8 @@ void TCamComPlayerOpacity::XML_Serialize(TXMLPropertyFormatter& formatter) // FU
 
 
 
-
-
+// Gives the player and his linked objects the set opacity in every frame. During cutscenes they are fully
+// opaque.
 void TCamComPlayerOpacity::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d315b0
 {
 
@@ -61,11 +61,11 @@ void TCamComPlayerOpacity::ModifyCameraData(TCamData& modified, TControlInput& i
 
 
 
-
+// Does nothing: ModifyCameraData sets the opacity.
 void TCamComPlayerOpacity::Trigger() // FUNCTION: SHH 0x10d315e0
 {
 }
-
+// Does nothing. In particular, it does not make the player opaque again.
 void TCamComPlayerOpacity::UnTrigger() // FUNCTION: SHH 0x10d315f0
 {
 }
@@ -73,7 +73,7 @@ void TCamComPlayerOpacity::UnTrigger() // FUNCTION: SHH 0x10d315f0
 
 
 
-
+// Adds only a heading to the camera's debug text.
 void TCamComPlayerOpacity::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d31600
 {
 

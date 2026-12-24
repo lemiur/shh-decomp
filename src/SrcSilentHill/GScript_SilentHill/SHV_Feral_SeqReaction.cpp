@@ -85,9 +85,9 @@
 
 
 
-
-
-
+// Flinch from a hit to the head from the front. In the sequence names of this file, R1 to R3 are flinches that
+// push the Feral back and return to its state, and R4 are reactions that throw it to the ground. Head or Body
+// is the part that was hit, and F, B, L or R the side of the hit.
 short sq_idx_FRL_R1_HeadF;
 SCRIPT_SEQUENCE(seq_FRL_R1_HeadF, char_script_Feral, "FRL_R1_HeadF", sq_idx_FRL_R1_HeadF) SCRIPT_SEQUENCE_INIT(seq_FRL_R1_HeadF) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R1_Head_Up"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R1_HeadF) SCRIPT_SEQUENCE_EVENT(seq_FRL_R1_HeadF, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R1_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R1_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R1_HeadF, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R1_HeadF, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R1_HeadF, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R1_HeadF) short sq_idx_FRL_R1_HeadB; // FUNCTION: SHH 0x10980c70 // FUNCTION: SHH 0x10980cc0 // FUNCTION: SHH 0x10980d00 // FUNCTION: SHH 0x10980de0 // FUNCTION: SHH 0x10980e00 // FUNCTION: SHH 0x10980e40 // FUNCTION: SHH 0x10980e60 // FUNCTION: SHH 0x10980e90 // FUNCTION: SHH 0x10980eb0
 SCRIPT_SEQUENCE(seq_FRL_R1_HeadB, char_script_Feral, "FRL_R1_HeadB", sq_idx_FRL_R1_HeadB) SCRIPT_SEQUENCE_INIT(seq_FRL_R1_HeadB) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R1_Head_Down"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R1_HeadB) SCRIPT_SEQUENCE_EVENT(seq_FRL_R1_HeadB, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R1_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R1_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R1_HeadB, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R1_HeadB, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R1_HeadB, char_script_Feral) SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R1_HeadB) short sq_idx_FRL_R1_HeadL; // FUNCTION: SHH 0x10980ee0 // FUNCTION: SHH 0x10980f30 // FUNCTION: SHH 0x10980f70 // FUNCTION: SHH 0x10981050 // FUNCTION: SHH 0x10981070 // FUNCTION: SHH 0x109810b0 // FUNCTION: SHH 0x109810d0 // FUNCTION: SHH 0x10981100 // FUNCTION: SHH 0x10981120
@@ -117,7 +117,7 @@ SCRIPT_SEQUENCE(seq_FRL_R3_BodyL, char_script_Feral, "FRL_R3_BodyL", sq_idx_FRL_
 SCRIPT_SEQUENCE(seq_FRL_R3_BodyR, char_script_Feral, "FRL_R3_BodyR", sq_idx_FRL_R3_BodyR) SCRIPT_SEQUENCE_INIT(seq_FRL_R3_BodyR) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "FRL_R3_Mid_Right"; m_speed = 1.15f; SCRIPT_SEQUENCE_EVENTS(seq_FRL_R3_BodyR) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_FRL_R3_BodyR, char_script_Feral, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_FRL_R3_BodyR, char_script_Feral) if (c.Sequence_GetTick(0) > 25 && c.InReactionForAmountOfTime(1.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_Feral_ClawSwipe, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_BodyR) // FUNCTION: SHH 0x109846b0 // FUNCTION: SHH 0x10984700 // FUNCTION: SHH 0x10984740 // FUNCTION: SHH 0x10984820 // FUNCTION: SHH 0x10984840 // FUNCTION: SHH 0x10984880 // FUNCTION: SHH 0x109848a0 // FUNCTION: SHH 0x109848d0 // FUNCTION: SHH 0x109848f0
 
 
-
+// Strong flinch from a hit to the body from the front, with the clip that lifts the hindquarters.
 short sq_idx_FRL_R3_BodyF;
 SCRIPT_SEQUENCE(seq_FRL_R3_BodyF, char_script_Feral, "FRL_R3_BodyF", sq_idx_FRL_R3_BodyF) // FUNCTION: SHH 0x10984970
 
@@ -150,8 +150,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R3_BodyF, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R3_BodyF)
 
-
-
+// Knockdown from a hit to the head from the front; lands on the right side with a puff of dust. A Feral without
+// health at frame 5 goes on to the death on the ground instead of the usual death clip.
 short sq_idx_FRL_R4_HeadF;
 SCRIPT_SEQUENCE(seq_FRL_R4_HeadF, char_script_Feral, "FRL_R4_HeadF", sq_idx_FRL_R4_HeadF) // FUNCTION: SHH 0x10984be0
 
@@ -195,8 +195,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_HeadF, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_HeadF)
 
-
-
+// Knockdown from a hit to the head from behind; lands on the right side with a puff of dust and dies there if
+// its health is gone.
 short sq_idx_FRL_R4_HeadB;
 SCRIPT_SEQUENCE(seq_FRL_R4_HeadB, char_script_Feral, "FRL_R4_HeadB", sq_idx_FRL_R4_HeadB) // FUNCTION: SHH 0x10985100
 
@@ -239,8 +239,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_HeadB, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_HeadB)
 
-
-
+// Knockdown from a hit to the head from the left; lands on the right side with a puff of dust and dies there if
+// its health is gone.
 short sq_idx_FRL_R4_HeadL;
 SCRIPT_SEQUENCE(seq_FRL_R4_HeadL, char_script_Feral, "FRL_R4_HeadL", sq_idx_FRL_R4_HeadL) // FUNCTION: SHH 0x10985610
 
@@ -283,8 +283,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_HeadL, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_HeadL)
 
-
-
+// Knockdown from a hit to the head from the right; lands on the left side with a puff of dust and dies there if
+// its health is gone.
 short sq_idx_FRL_R4_HeadR;
 SCRIPT_SEQUENCE(seq_FRL_R4_HeadR, char_script_Feral, "FRL_R4_HeadR", sq_idx_FRL_R4_HeadR) // FUNCTION: SHH 0x10985b20
 
@@ -327,8 +327,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_HeadR, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_HeadR)
 
-
-
+// Knockdown from a hit to the body from the front; lands on the right side with a puff of dust and dies there
+// if its health is gone.
 short sq_idx_FRL_R4_BodyF;
 SCRIPT_SEQUENCE(seq_FRL_R4_BodyF, char_script_Feral, "FRL_R4_BodyF", sq_idx_FRL_R4_BodyF) // FUNCTION: SHH 0x10986030
 
@@ -371,8 +371,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_BodyF, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_BodyF)
 
-
-
+// Knockdown from a hit to the body from behind; lands on the right side with a late puff of dust and dies there
+// if its health is gone.
 short sq_idx_FRL_R4_BodyB;
 SCRIPT_SEQUENCE(seq_FRL_R4_BodyB, char_script_Feral, "FRL_R4_BodyB", sq_idx_FRL_R4_BodyB) // FUNCTION: SHH 0x10986540
 
@@ -415,8 +415,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_BodyB, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_BodyB)
 
-
-
+// Knockdown from a hit to the body from the left; lands on the right side with a puff of dust and dies there if
+// its health is gone.
 short sq_idx_FRL_R4_BodyL;
 SCRIPT_SEQUENCE(seq_FRL_R4_BodyL, char_script_Feral, "FRL_R4_BodyL", sq_idx_FRL_R4_BodyL) // FUNCTION: SHH 0x10986a50
 
@@ -459,8 +459,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_BodyL, char_script_Feral) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_BodyL)
 
-
-
+// Knockdown from a hit to the body from the right; lands on the left side with a puff of dust and dies there if
+// its health is gone.
 short sq_idx_FRL_R4_BodyR;
 SCRIPT_SEQUENCE(seq_FRL_R4_BodyR, char_script_Feral, "FRL_R4_BodyR", sq_idx_FRL_R4_BodyR) // FUNCTION: SHH 0x10986f60
 
@@ -504,7 +504,7 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_BodyR, char_script_Feral) // FUNCTION: SHH 0x109
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_BodyR)
 
 
-
+// Reaction to a hit while lying on the left side. Goes straight on to getting up.
 short sq_idx_FRL_R4_OnGround_Left;
 SCRIPT_SEQUENCE(seq_FRL_R4_OnGround_Left, char_script_Feral, "FRL_R4_OnGround_Left", sq_idx_FRL_R4_OnGround_Left) // FUNCTION: SHH 0x10987470
 
@@ -531,7 +531,7 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_OnGround_Left, char_script_Feral) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_OnGround_Left)
 
 
-
+// Reaction to a hit while lying on the right side. Goes straight on to getting up.
 short sq_idx_FRL_R4_OnGround_Right;
 SCRIPT_SEQUENCE(seq_FRL_R4_OnGround_Right, char_script_Feral, "FRL_R4_OnGround_Right", sq_idx_FRL_R4_OnGround_Right) // FUNCTION: SHH 0x109876d0
 
@@ -558,7 +558,7 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_OnGround_Right, char_script_Feral) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_OnGround_Right)
 
-
+// Twitches on the left side after a knockdown, then plays the stunned sequence for that side.
 short sq_idx_FRL_LeftSide_Ground;
 SCRIPT_SEQUENCE(seq_FRL_LeftSide_Ground, char_script_Feral, "FRL_LeftSide_Ground", sq_idx_FRL_LeftSide_Ground) // FUNCTION: SHH 0x10987930
 
@@ -581,8 +581,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_LeftSide_Ground, char_script_Feral) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_LeftSide_Ground)
 
-
-
+// Twitches on the left side while stunned, then gives back 60 stun points and gets up. Plays the death for that
+// side at once if the health is gone.
 short sq_idx_FRL_LeftSide_Ground_Stunned;
 SCRIPT_SEQUENCE(seq_FRL_LeftSide_Ground_Stunned, char_script_Feral, "FRL_LeftSide_Ground_Stunned", sq_idx_FRL_LeftSide_Ground_Stunned) // FUNCTION: SHH 0x10987b20
 
@@ -612,7 +612,7 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_LeftSide_Ground_Stunned, char_script_Feral) // FUNC
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_LeftSide_Ground_Stunned)
 
-
+// Gets up from the left side at 1.5 times normal speed. From frame 30 on it no longer counts as knocked down.
 short sq_idx_FRL_LeftSide_Recovery;
 SCRIPT_SEQUENCE(seq_FRL_LeftSide_Recovery, char_script_Feral, "FRL_LeftSide_Recovery", sq_idx_FRL_LeftSide_Recovery) // FUNCTION: SHH 0x10987dc0
 
@@ -642,8 +642,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_LeftSide_Recovery, char_script_Feral) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_LeftSide_Recovery)
 
-
-
+// Twitches on the right side after a knockdown, then plays the stunned sequence for that side. Plays the death
+// for that side at once if the health is gone.
 short sq_idx_FRL_RightSide_Ground;
 SCRIPT_SEQUENCE(seq_FRL_RightSide_Ground, char_script_Feral, "FRL_RightSide_Ground", sq_idx_FRL_RightSide_Ground) // FUNCTION: SHH 0x10988110
 
@@ -672,8 +672,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_RightSide_Ground, char_script_Feral) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_RightSide_Ground)
 
-
-
+// Twitches on the right side while stunned, then gives back 60 stun points and gets up. Plays the death for
+// that side at once if the health is gone.
 short sq_idx_FRL_RightSide_Ground_Stunned;
 SCRIPT_SEQUENCE(seq_FRL_RightSide_Ground_Stunned, char_script_Feral, "FRL_RightSide_Ground_Stunned", sq_idx_FRL_RightSide_Ground_Stunned) // FUNCTION: SHH 0x109883a0
 
@@ -703,7 +703,7 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_RightSide_Ground_Stunned, char_script_Feral) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_RightSide_Ground_Stunned)
 
-
+// Gets up from the right side at 1.5 times normal speed. From frame 30 on it no longer counts as knocked down.
 short sq_idx_FRL_RightSide_Recovery;
 SCRIPT_SEQUENCE(seq_FRL_RightSide_Recovery, char_script_Feral, "FRL_RightSide_Recovery", sq_idx_FRL_RightSide_Recovery) // FUNCTION: SHH 0x10988640
 
@@ -729,8 +729,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_RightSide_Recovery, char_script_Feral) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_RightSide_Recovery)
 
-
-
+// Knockdown in mid-air by a hit from the front. Counts as knocked down from frame 33 on, lands on the right
+// side and dies there if its health is gone.
 short sq_idx_FRL_R4_InAir_Front;
 SCRIPT_SEQUENCE(seq_FRL_R4_InAir_Front, char_script_Feral, "FRL_R4_InAir_Front", sq_idx_FRL_R4_InAir_Front) // FUNCTION: SHH 0x10988910
 
@@ -778,8 +778,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_InAir_Front, char_script_Feral) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_InAir_Front)
 
 
-
-
+// Knockdown in mid-air with the clip for the last hit of a knife combo. Counts as knocked down from frame 22
+// on, lands on the right side and dies there if its health is gone.
 short sq_idx_FRL_R4_InAir_Knife_Ender;
 SCRIPT_SEQUENCE(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral, "FRL_R4_InAir_Knife_Ender", sq_idx_FRL_R4_InAir_Knife_Ender) // FUNCTION: SHH 0x10988d80
 
@@ -823,7 +823,7 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_InAir_Knife_Ender, char_script_Feral) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_InAir_Knife_Ender)
 
-
+// Knockdown in mid-air, face down; ends on the right side. The health is checked at frame 11, not 5.
 short sq_idx_FRL_R4_InAir_Front_Splat;
 SCRIPT_SEQUENCE(seq_FRL_R4_InAir_Front_Splat, char_script_Feral, "FRL_R4_InAir_Front_Splat", sq_idx_FRL_R4_InAir_Front_Splat) // FUNCTION: SHH 0x109891f0
 
@@ -865,7 +865,7 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_InAir_Front_Splat, char_script_Feral) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_InAir_Front_Splat)
 
 
-
+// Flinch in mid-air from a hit from the front. The Feral hangs without gravity and is pushed back meanwhile.
 short sq_idx_FRL_R2_InAir_Front;
 SCRIPT_SEQUENCE(seq_FRL_R2_InAir_Front, char_script_Feral, "FRL_R2_InAir_Front", sq_idx_FRL_R2_InAir_Front) // FUNCTION: SHH 0x10989570
 
@@ -901,7 +901,7 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R2_InAir_Front, char_script_Feral) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R2_InAir_Front)
 
-
+// Flinch in mid-air from a hit from the front left. Pushes the Feral back but leaves gravity on.
 short sq_idx_FRL_R2_InAir_Left;
 SCRIPT_SEQUENCE(seq_FRL_R2_InAir_Left, char_script_Feral, "FRL_R2_InAir_Left", sq_idx_FRL_R2_InAir_Left) // FUNCTION: SHH 0x10989810
 
@@ -936,7 +936,7 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R2_InAir_Left, char_script_Feral) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R2_InAir_Left)
 
 
-
+// Flinch in mid-air from a hit from the front right. Pushes the Feral back but leaves gravity on.
 short sq_idx_FRL_R2_InAir_Right;
 SCRIPT_SEQUENCE(seq_FRL_R2_InAir_Right, char_script_Feral, "FRL_R2_InAir_Right", sq_idx_FRL_R2_InAir_Right) // FUNCTION: SHH 0x10989a90
 
@@ -971,8 +971,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R2_InAir_Right, char_script_Feral) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R2_InAir_Right)
 
-
-
+// Knockdown in mid-air by a hit from the front left; lands on the right side with a puff of dust and dies there
+// if its health is gone.
 short sq_idx_FRL_R4_InAir_Left;
 SCRIPT_SEQUENCE(seq_FRL_R4_InAir_Left, char_script_Feral, "FRL_R4_InAir_Left", sq_idx_FRL_R4_InAir_Left) // FUNCTION: SHH 0x10989d20
 
@@ -1016,8 +1016,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_InAir_Left, char_script_Feral) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_InAir_Left)
 
-
-
+// Knockdown in mid-air by a hit from the front right; lands on the left side with a puff of dust and dies there
+// if its health is gone.
 short sq_idx_FRL_R4_InAir_Right;
 SCRIPT_SEQUENCE(seq_FRL_R4_InAir_Right, char_script_Feral, "FRL_R4_InAir_Right", sq_idx_FRL_R4_InAir_Right) // FUNCTION: SHH 0x1098a240
 
@@ -1062,8 +1062,8 @@ SCRIPT_SEQUENCE_TICK(seq_FRL_R4_InAir_Right, char_script_Feral) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_FRL_R4_InAir_Right)
 
 
-
-
+// Death with the knockdown clip for a hit to the head from the front, with the push of the last hit. Nothing
+// follows it. The default death of the Feral is seq_Feral_DefaultDeath, not this one.
 short sq_idx_Feral_Death;
 SCRIPT_SEQUENCE(seq_Feral_Death, char_script_Feral, "Feral_Death", sq_idx_Feral_Death) // FUNCTION: SHH 0x1098a760
 
@@ -1094,8 +1094,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Death, char_script_Feral) // FUNCTION: SHH 0x1098
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Death)
 
-
-
+// Default death of the Feral. Plays the knockdown clip for a hit to the head from the front; nothing follows
+// it.
 short sq_idx_Feral_DefaultDeath;
 SCRIPT_SEQUENCE(seq_Feral_DefaultDeath, char_script_Feral, "Feral_DefaultDeath", sq_idx_Feral_DefaultDeath) // FUNCTION: SHH 0x1098aab0
 
@@ -1113,7 +1113,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_DefaultDeath, char_script_Feral) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_DefaultDeath)
 
 
-
+// Death of a Feral that already lies on its left side. Keeps the default death clip from replacing it.
 short sq_idx_Feral_Leftside_Death;
 SCRIPT_SEQUENCE(seq_Feral_Leftside_Death, char_script_Feral, "Feral_Leftside_Death", sq_idx_Feral_Leftside_Death) // FUNCTION: SHH 0x1098abd0
 
@@ -1135,7 +1135,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Leftside_Death, char_script_Feral) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Leftside_Death)
 
-
+// Death of a Feral that already lies on its right side. Keeps the default death clip from replacing it.
 short sq_idx_Feral_Rightside_Death;
 SCRIPT_SEQUENCE(seq_Feral_Rightside_Death, char_script_Feral, "Feral_Rightside_Death", sq_idx_Feral_Rightside_Death) // FUNCTION: SHH 0x1098ad80
 
@@ -1158,7 +1158,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Rightside_Death, char_script_Feral) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Rightside_Death)
 
-
+// Falls on its face out of a run and ends on the left side. Attacks up to power level 5 do nothing meanwhile.
 short sq_idx_Feral_R4_FacePlant;
 SCRIPT_SEQUENCE(seq_Feral_R4_FacePlant, char_script_Feral, "Feral_R4_FacePlant", sq_idx_Feral_R4_FacePlant) // FUNCTION: SHH 0x1098af30
 
@@ -1202,8 +1202,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_R4_FacePlant, char_script_Feral) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_R4_FacePlant)
 
-
-
+// Tumbles to the right out of a run and ends on the right side. Attacks up to power level 5 do nothing
+// meanwhile.
 short sq_idx_Feral_R4_TumbleR;
 SCRIPT_SEQUENCE(seq_Feral_R4_TumbleR, char_script_Feral, "Feral_R4_TumbleR", sq_idx_Feral_R4_TumbleR) // FUNCTION: SHH 0x1098b580
 
@@ -1247,7 +1247,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_R4_TumbleR, char_script_Feral) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_R4_TumbleR)
 
-
+// Tumbles to the left out of a run and ends on the left side. Attacks up to power level 5 do nothing meanwhile.
 short sq_idx_Feral_R4_TumbleL;
 SCRIPT_SEQUENCE(seq_Feral_R4_TumbleL, char_script_Feral, "Feral_R4_TumbleL", sq_idx_Feral_R4_TumbleL) // FUNCTION: SHH 0x1098bbd0
 
@@ -1290,8 +1290,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_R4_TumbleL, char_script_Feral) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_R4_TumbleL)
 
-
-
+// Loop while a saw cuts into the Feral, with a nudge back every 7 ticks. Ends in a strong flinch when the
+// target stops attacking or is over 60 units away, and at once when the health is gone.
 short sq_idx_Feral_Saw_React;
 SCRIPT_SEQUENCE(seq_Feral_Saw_React, char_script_Feral, "Feral_Saw_React", sq_idx_Feral_Saw_React) // FUNCTION: SHH 0x1098c220
 
@@ -1324,9 +1324,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Saw_React)
 
 
 
-
-
-
+// Knockdown by an electric fence, which leaves a wound on the back. Counts as knocked down from frame 33 on,
+// ends on the right side and dies there if its health is gone. Uses the clip of the mid-air knockdown from the
+// front.
 short sq_idx_Feral_R4_ElectricFence;
 SCRIPT_SEQUENCE(seq_Feral_R4_ElectricFence, char_script_Feral, "Feral_R4_ElectricFence", sq_idx_Feral_R4_ElectricFence) // FUNCTION: SHH 0x1098c480
 

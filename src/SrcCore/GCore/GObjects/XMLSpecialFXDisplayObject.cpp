@@ -17,7 +17,7 @@ void TXML_SFX_WeatherTexture_DisplayObj::Init(const TXMLSpecialFX* pInitialState
 	m_Initialised = true;
 	PushNewState(pInitialState, 0);
 }
-
+// Passes the snow and rain textures to the weather at once, without blending. Ignores the channel.
 void TXML_SFX_WeatherTexture_DisplayObj::PushNewState(const TXMLSpecialFX* pNewState, int channel) // FUNCTION: SHH 0x10807f20
 {
 	ASSERT(pNewState->IsType( XML_SFX_WEATHER_TEXTURES ));
@@ -38,8 +38,8 @@ void TXML_SFX_WeatherTexture_DisplayObj::PushNewState(const TXMLSpecialFX* pNewS
 	m_CurrentState = *pNewState;
 }
 
-
-
+// Passes the fog settings to the weather, with the color changed from 0-255 to 0-1. Has no visible effect,
+// because this type of fog is never drawn.
 void TXML_SFX_WeatherFog_DisplayObj::CopyParametersToFogManager(const TWeatherFogFX& data) // FUNCTION: SHH 0x10807fd0
 {
 	TRndWeatherFog& fog = g_pRndWeatherMgr->GetFogManager();
@@ -53,7 +53,7 @@ void TXML_SFX_WeatherFog_DisplayObj::CopyParametersToFogManager(const TWeatherFo
 	fog.ReplaceSettings(settings);
 }
 
-
+// Takes over the first fog settings and switches the fog on or off. This type of fog is never drawn.
 void TXML_SFX_WeatherFog_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // FUNCTION: SHH 0x10808090
 {
 	if (m_Initialised)
@@ -73,7 +73,7 @@ void TXML_SFX_WeatherFog_DisplayObj::Init(const TXMLSpecialFX* pInitialState) //
 
 	Mem_PopCategory("Weather Fog");
 }
-
+// Passes the blended fog settings on to the weather. This type of fog is never drawn.
 void TXML_SFX_WeatherFog_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808120
 {
 	g_pRndWeatherMgr->GetFogManager().SetEnabled(m_CurrentState.m_enable);
@@ -81,8 +81,8 @@ void TXML_SFX_WeatherFog_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808120
 }
 
 
-
-
+// Takes over the first particle fog settings and switches the fog on or off. Does nothing if that was already
+// done.
 void TXML_SFX_WeatherParticleFog_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // FUNCTION: SHH 0x10808170
 {
 	if (m_Initialised)
@@ -102,7 +102,7 @@ void TXML_SFX_WeatherParticleFog_DisplayObj::Init(const TXMLSpecialFX* pInitialS
 
 	Mem_PopCategory("Weather Particle Fog");
 }
-
+// Starts blending to the new particle fog settings.
 void TXML_SFX_WeatherParticleFog_DisplayObj::PushNewState(const TXMLSpecialFX* pNewState, int channel) // FUNCTION: SHH 0x10808250
 {
 	DisplayObjectBase<TWeatherParticleFogFX>::PushNewState(pNewState, channel);
@@ -113,7 +113,7 @@ void TXML_SFX_WeatherParticleFog_DisplayObj::PushNewState(const TXMLSpecialFX* p
 }
 
 
-
+// Passes the blended particle fog settings on to the weather, and the texture if there is one.
 void TXML_SFX_WeatherParticleFog_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808290
 {
 
@@ -125,12 +125,12 @@ void TXML_SFX_WeatherParticleFog_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x1
 
 }
 
-
+// Does nothing: the particle fog needs no extra setup.
 void TXML_SFX_WeatherParticleFog_DisplayObj::InitOnce() // FUNCTION: SHH 0x10808350
 {
 }
 
-
+// Applies the first rain settings, including wind and splashes, and switches the rain on or off at once.
 void TXML_SFX_WeatherRain_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // FUNCTION: SHH 0x10808360
 {
 	if (m_Initialised)
@@ -160,7 +160,7 @@ void TXML_SFX_WeatherRain_DisplayObj::Init(const TXMLSpecialFX* pInitialState) /
 
 	Mem_PopCategory("Weather Rain");
 }
-
+// Starts blending to new rain settings. The wind is set here too, but still from the current settings.
 void TXML_SFX_WeatherRain_DisplayObj::PushNewState(const TXMLSpecialFX* pNewState, int channel) // FUNCTION: SHH 0x10808620
 {
 	DisplayObjectBase<TWeatherRainFX>::PushNewState(pNewState, channel);
@@ -169,7 +169,7 @@ void TXML_SFX_WeatherRain_DisplayObj::PushNewState(const TXMLSpecialFX* pNewStat
 		InitOnce();
 	}
 }
-
+// Does nothing: the rain has no resources of its own to load.
 void TXML_SFX_WeatherRain_DisplayObj::LoadResources() // FUNCTION: SHH 0x10808660
 {
 }
@@ -177,8 +177,8 @@ void TXML_SFX_WeatherRain_DisplayObj::LoadResources() // FUNCTION: SHH 0x1080866
 
 
 
-
-
+// Passes the blended rain settings on to the weather: intensity, fog, splashes and whether geometry blocks the
+// rain. When the rain is switched off, the last drops still fall. Leaves the wind alone.
 void TXML_SFX_WeatherRain_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808670
 {
 
@@ -218,7 +218,7 @@ void TXML_SFX_WeatherRain_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808670
 	g_pRndWeatherMgr->SetRainSplashLifeSpanRange(m_CurrentState.m_rainSplashLifeSpanMin, m_CurrentState.m_rainSplashLifeSpanMax);
 	g_pRndWeatherMgr->SetRainSplashSpawningCharacterBias(m_CurrentState.m_rainSplashSpawningCharacterBias);
 }
-
+// Sets the wind, splashes and blocking by geometry from the current settings, before any blending.
 void TXML_SFX_WeatherRain_DisplayObj::InitOnce() // FUNCTION: SHH 0x10808870 // MATCH-PENDING: R17, two code-free statements (lines 231-232) at X360 _d lines 228-232 (no code there; owner ruling 2026-12-11)
 {
 
@@ -240,7 +240,7 @@ void TXML_SFX_WeatherRain_DisplayObj::InitOnce() // FUNCTION: SHH 0x10808870 // 
 	g_pRndWeatherMgr->SetRainSplashSpawningCharacterBias(m_CurrentState.m_rainSplashSpawningCharacterBias);
 }
 
-
+// Applies the first snow settings, including wind and flakes, and switches the snow on or off at once.
 void TXML_SFX_WeatherSnow_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // FUNCTION: SHH 0x10808a50
 {
 	if (m_Initialised)
@@ -275,7 +275,7 @@ void TXML_SFX_WeatherSnow_DisplayObj::PushNewState(const TXMLSpecialFX* pNewStat
 		InitOnce();
 	}
 }
-
+// Passes the blended snow settings on to the weather. Leaves the wind alone.
 void TXML_SFX_WeatherSnow_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808d80
 {
 
@@ -293,7 +293,7 @@ void TXML_SFX_WeatherSnow_DisplayObj::UpdateEffect() // FUNCTION: SHH 0x10808d80
 	g_pRndWeatherMgr->GetSnowManager().SetSnowGravity(m_CurrentState.m_snowGravityMin, m_CurrentState.m_snowGravityMax);
 	g_pRndWeatherMgr->GetSnowManager().SetSnowDensity(m_CurrentState.m_snowDensityMin, m_CurrentState.m_snowDensityMax);
 }
-
+// Sets the wind, flakes and blocking by geometry from the current settings, before any blending.
 void TXML_SFX_WeatherSnow_DisplayObj::InitOnce() // FUNCTION: SHH 0x10808fc0 // MATCH-PENDING: R17, two code-free statements (lines 305-306) at X360 _d lines 303-306 (no code there; owner ruling 2026-12-11)
 {
 
@@ -311,7 +311,7 @@ void TXML_SFX_WeatherSnow_DisplayObj::InitOnce() // FUNCTION: SHH 0x10808fc0 // 
 	g_pRndWeatherMgr->GetSnowManager().SetSnowGravity(m_CurrentState.m_snowGravityMin, m_CurrentState.m_snowGravityMax);
 	g_pRndWeatherMgr->GetSnowManager().SetSnowDensity(m_CurrentState.m_snowDensityMin, m_CurrentState.m_snowDensityMax);
 }
-
+// Takes over the first motion blur settings. Does nothing if that was already done.
 void TXML_SFX_MotionBlur_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // FUNCTION: SHH 0x108091b0
 {
 	if (m_Initialised)
@@ -320,7 +320,7 @@ void TXML_SFX_MotionBlur_DisplayObj::Init(const TXMLSpecialFX* pInitialState) //
 	m_Initialised = true;
 	m_CurrentState = *pInitialState;
 }
-
+// Blends the motion blur settings and passes them on. No blur is ever drawn. Always returns true.
 bool TXML_SFX_MotionBlur_DisplayObj::Tick(float elapsed) // FUNCTION: SHH 0x108091f0
 {
 	if (DisplayObjectBase<TMotionBlurFX>::Tick(elapsed))
@@ -330,8 +330,8 @@ bool TXML_SFX_MotionBlur_DisplayObj::Tick(float elapsed) // FUNCTION: SHH 0x1080
 	return true;
 }
 
-
-
+// Takes over the first heat haze settings. Does nothing if that was already done. Nothing uses this class; the
+// shared effect template shows the heat haze.
 void TXML_SFX_HeatHaze_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // FUNCTION: SHH 0x10809230
 {
 	if (m_Initialised)
@@ -340,7 +340,7 @@ void TXML_SFX_HeatHaze_DisplayObj::Init(const TXMLSpecialFX* pInitialState) // F
 	m_Initialised = true;
 	m_CurrentState = *pInitialState;
 }
-
+// Blends the haze settings, then applies them to a null effect, which would crash. Nothing uses this class.
 bool TXML_SFX_HeatHaze_DisplayObj::Tick(float elapsed) // FUNCTION: SHH 0x10809270
 {
 	if (DisplayObjectBase<THeatHazeFX>::Tick(elapsed))

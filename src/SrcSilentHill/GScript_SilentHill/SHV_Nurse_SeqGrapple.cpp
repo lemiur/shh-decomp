@@ -3,8 +3,8 @@
 
 short sq_idx_Nurse_Grapple_GA;
 
-
-
+// Grabs the target and stabs it. The target is released when the clip ends, and the nurse returns to her normal
+// behaviour.
 SCRIPT_SEQUENCE(seq_Nurse_Grapple_GA, char_script_Nurse, "Nurse_Grapple_GA", sq_idx_Nurse_Grapple_GA) // FUNCTION: SHH 0x10a2a620 ??0seq_Nurse_Grapple_GA@seq_Nurse_Grapple_GA_namespace@@QAE@XZ
 
 SCRIPT_SEQUENCE_INIT(seq_Nurse_Grapple_GA) // FUNCTION: SHH 0x10a2a670 ?Init@seq_Nurse_Grapple_GA@seq_Nurse_Grapple_GA_namespace@@UAEXXZ

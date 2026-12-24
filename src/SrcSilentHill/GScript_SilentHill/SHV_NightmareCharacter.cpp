@@ -34,7 +34,7 @@ void char_script_Nightmare::AddStates() // FUNCTION: SHH 0x10bc3960
 }
 void char_script_Nightmare::PreCache() // FUNCTION: SHH 0x10bc3bd0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare); }
-
+// Adds the walk/run blend ratios, the stick input and the smoothed navigation input to the debug watch list.
 void char_script_Nightmare::InitScript() // FUNCTION: SHH 0x10bc3bf0
 {
 	parent::InitScript();
@@ -78,16 +78,16 @@ void char_script_Nightmare::InitScript() // FUNCTION: SHH 0x10bc3bf0
 }
 void char_script_Nightmare::InitInLevel() // FUNCTION: SHH 0x10bc4300
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare); }
-
+// Adds nothing to the base class, which has no effects to start.
 void char_script_Nightmare::StartFX() // FUNCTION: SHH 0x10bc4320
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare); }
-
+// Adds nothing to the base class, which has no effects to stop.
 void char_script_Nightmare::StopFX() // FUNCTION: SHH 0x10bc4340
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare); }
-
+// Adds nothing to the base class's tick.
 void char_script_Nightmare::TickScript(float elapsed) // FUNCTION: SHH 0x10bc4360
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare); }
-
+// Tests the conditions of a move. Adds condition 1, critically low health, to those of the base class.
 bool char_script_Nightmare::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10bc4390
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nightmare);

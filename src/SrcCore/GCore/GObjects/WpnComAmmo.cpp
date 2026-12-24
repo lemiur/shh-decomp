@@ -52,11 +52,11 @@ struct TWeaponFirePointQuestionInfo {
 
 
 
-
+// Starts with no rounds and no projectile type; the weapon's XML supplies the real values.
 TWeaponComponentAmmo::TWeaponComponentAmmo() : m_projectileTemplateID(-1), m_CurrentAmmoInClip(0), m_AmmoPerClip(0), m_UnloadedAmmo(0), m_MaxUnloadedAmmo(0), m_AmmoToReload(0), m_LoseAmmoLeftInClipOnReload(false), m_debugDrawAmmo(false), m_stimulusGenTime(0.0f), m_pMuzzleAttachment(0) // FUNCTION: SHH 0x104563a0
 {
 }
-
+// Nothing to release beyond the members.
 TWeaponComponentAmmo::~TWeaponComponentAmmo() // FUNCTION: SHH 0x10456470
 {
 }
@@ -67,10 +67,10 @@ TWeaponComponentAmmo::~TWeaponComponentAmmo() // FUNCTION: SHH 0x10456470
 
 
 
-
-
-
-
+// Works out where a shot starts and which way it goes. The player's shots follow the global shoot-from mode, by
+// default 10 units in front of the camera; others start at the muzzle, or at the weapon itself without one.
+// firePoint is in world space and projectileOffset relative to the weapon. The path is in world space for the
+// muzzle, but relative to the weapon for the camera modes.
 void TWeaponComponentAmmo::GetFireFromPoint(TMatrix4& firePoint, TVector& projectilePath, TVector& projectileOffset) // FUNCTION: SHH 0x104564e0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -183,9 +183,9 @@ void TWeaponComponentAmmo::GetFireFromPoint(TMatrix4& firePoint, TVector& projec
 
 // }
 
-
-
-
+// Adds or sets rounds, reloads, or fires a projectile at the owner's aim point. Firing alerts the AI to the
+// sound, at most every half second. Returns false with too few rounds to fire, none left to reload (the weapon
+// is still busy until EndAction()), or if it is not ready for a reload or a new ammo count.
 bool TWeaponComponentAmmo::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10456fd0
 {
 	switch (actionToFulfill)
@@ -339,7 +339,7 @@ bool TWeaponComponentAmmo::BeginAction(const int actionToFulfill, void* actionDa
 	return true;
 }
 
-
+// Ends an ammo action. After a reload or a new ammo count, the weapon is ready again. Always returns true.
 bool TWeaponComponentAmmo::EndAction(const int actionToFinish) // FUNCTION: SHH 0x10458110
 {
 	switch (actionToFinish)
@@ -375,13 +375,13 @@ bool TWeaponComponentAmmo::EndAction(const int actionToFinish) // FUNCTION: SHH 
 	return true;
 }
 
-
+// Does nothing; ammunition doesn't react to bumps.
 void TWeaponComponentAmmo::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x10458210
 {
 
 }
 
-
+// Returns true only for reloading, whether or not there are rounds left to load.
 bool TWeaponComponentAmmo::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x10458220 // Verify generated code against retail.
 {
 	if (actionToFulfill == WEAPON_ACTION_RELOAD)
@@ -390,7 +390,7 @@ bool TWeaponComponentAmmo::HasActionAvailable(const int actionToFulfill, void* a
 
 }
 
-
+// Fills the clip and finds the muzzle attachment, or adds it if it is missing. Always returns true.
 bool TWeaponComponentAmmo::Init(IWeapon* owner) // FUNCTION: SHH 0x10458240
 {
 	TWeaponComponentBase::Init(owner);
@@ -403,11 +403,11 @@ bool TWeaponComponentAmmo::Init(IWeapon* owner) // FUNCTION: SHH 0x10458240
 
 
 }
-
+// Does nothing; Init() has already filled the clip.
 void TWeaponComponentAmmo::InitInLevel() // FUNCTION: SHH 0x104582a0
 {
 }
-
+// Answers questions about ammo counts, reloading, accuracy and the fire point. Returns false for all others.
 bool TWeaponComponentAmmo::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x104582b0
 {
 	switch (questionAsked)
@@ -489,18 +489,18 @@ bool TWeaponComponentAmmo::Question(eWeaponQuestions questionAsked, void* questi
 
 	return false;
 }
-
+// Does nothing and returns true; the ammo counts stay as they are.
 bool TWeaponComponentAmmo::ReInitialize() // FUNCTION: SHH 0x10458600
 {
 	return true;
 }
-
+// Always returns true and stores nothing; the ammo counts are not saved here.
 bool TWeaponComponentAmmo::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x10458610
 {
 	return true;
 
 }
-
+// Shows the rounds in the player's equipped weapon on screen if the drawweapon debug variable is on.
 void TWeaponComponentAmmo::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10458620
 {
 	if (m_debugDrawAmmo && IStandard->base.pIF->pDynamicParams->bDrawDebugWeapon && GetOwner()->GetOwnerID() == TGO::GetPlayer()->GetID())
@@ -512,17 +512,17 @@ void TWeaponComponentAmmo::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1
 
 
 
-
+// Does nothing; the ammo doesn't depend on the weapon's state.
 void TWeaponComponentAmmo::WeaponStateEntering(const eWeaponStates) // FUNCTION: SHH 0x10458780
 {
 }
 
-
+// Does nothing; leaving a state doesn't change the ammo.
 void TWeaponComponentAmmo::WeaponStateExiting() // FUNCTION: SHH 0x10458790
 {
 }
 
-
+// Reads or writes the projectile, ammo counts and muzzle name. LoseAmmoOnReload is loaded but never used.
 void TWeaponComponentAmmo::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x104587a0
 {
 	f.XML_Attr("ProjectileName", ProjectileName);

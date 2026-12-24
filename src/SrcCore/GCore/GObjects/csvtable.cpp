@@ -8,12 +8,12 @@
 #include "StdAssert.h"
 #include "StdMem_Track.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
-
+// Returns the interface to the engine's systems.
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
-
+// Sets up a text reader for lines of values separated by commas, in which empty values count as well.
 void TCSVTable::GetReaderParams(TTextReaderParams& output) // FUNCTION: SHH 0x10700430
 {
 	output.strSeparators = ",";
@@ -21,7 +21,7 @@ void TCSVTable::GetReaderParams(TTextReaderParams& output) // FUNCTION: SHH 0x10
 	output.bReturnDelimiters = false;
 	output.bReturnBlankEntries = true;
 }
-
+// Loads the table and starts at the first row. Returns false if there is no such file. Call it only once.
 bool TCSVTable::LoadTable(const TString& filename) // FUNCTION: SHH 0x10700460
 {
 	TTextReaderParams params(",", "'\"", " \t", "#");
@@ -45,7 +45,7 @@ TCSVTable::~TCSVTable() // FUNCTION: SHH 0x107006a0
 	if (pTableFile.IsPtrValid()) IEngine()->Res()->Unlock(pTableFile.m_pResBase, false, false);
 }
 
-
+// Adds the next row, without its comments, to dString. May give empty rows at the end before it returns false.
 bool TCSVTable::ReadRow(TArray<const char*>& dString) // FUNCTION: SHH 0x10700710
 {
 	ASSERTMSG(pTableFile.IsPtrValid(), "CSV file has not been loaded.");
@@ -65,7 +65,7 @@ bool TCSVTable::ReadRow(TArray<const char*>& dString) // FUNCTION: SHH 0x1070071
 
 	return true;
 }
-
+// Moves on to the next row that starts with the marker, or stays if this one does. False if there is none.
 bool TCSVTable::SeekTo(const char* marker) // FUNCTION: SHH 0x10700880
 {
 	ASSERTMSG(pTableFile.IsPtrValid(), "CSV file has not been loaded.");
@@ -85,7 +85,7 @@ bool TCSVTable::SeekTo(const char* marker) // FUNCTION: SHH 0x10700880
 
 
 
-
+// Starts with the empty string at index 0.
 TCSVStringTable::TCSVStringTable() // FUNCTION: SHH 0x107009c0
 {
 	m_table.TrackNullString();
@@ -143,7 +143,7 @@ unsigned short TCSVStringTable::Insert(const TString& source, bool toLowercase) 
 {	return Insert(*source, false);
 }
 
-
+// Returns the number of bytes that Compact() writes, rounded up to a multiple of 4.
 int TCSVStringTable::GetCompactedLength() const // FUNCTION: SHH 0x10700c40
 {
 
@@ -155,7 +155,7 @@ int TCSVStringTable::GetCompactedLength() const // FUNCTION: SHH 0x10700c40
 struct TStaticStringSort
 {
 	static TStrTable* s_pTable;
-
+	// Compares two strings of the table in s_pTable by their indices, ignoring upper and lower case.
 	static int Compare(const short* p1, const short* p2) // FUNCTION: SHH 0x10701140
 	{
 		const char* s1 = (*s_pTable)[*p1];
@@ -165,7 +165,7 @@ struct TStaticStringSort
 };
 TStrTable* TStaticStringSort::s_pTable = NULL;
 
-
+// Writes an offset for each string, then the string indices in alphabetical order, then the strings.
 void TCSVStringTable::Compact(void* pWrite) // FUNCTION: SHH 0x10700c80
 {
 	int nStrings = m_table.StringCount();

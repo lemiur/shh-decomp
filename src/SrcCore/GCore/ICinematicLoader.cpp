@@ -31,22 +31,22 @@ INSTANCE_IMPLEMENT(ICinematicLoader, IObject) // FUNCTION: SHH 0x10756ac0 // FUN
 
 
 
-
+// Returns the one cinematic loader.
 ICinematicLoader* GetCinematicLoader() // FUNCTION: SHH 0x10756b40
 {
 	return static_cast<ICinematicLoader*>(ICinematicLoader::GetSingleton());
 }
 
 
-
-
+// Starts with no cinematic loaded and without a memory pool. The loader is a singleton that is ticked every
+// frame.
 ICinematicLoader::ICinematicLoader() : m_CurrentCinematic(-1), m_MemorySize(0), m_MemoryPool(0) // FUNCTION: SHH 0x10756b50
 {
 	managerFlags |= MANAGERFLAG_SINGLETON | MANAGERFLAG_UNK8;
 	s_pLoadSync = new TSynchronizationEvent(true, true);
 	m_timerGroup = 18;
 }
-
+// Deletes the memory pool and the event that guards the loading.
 ICinematicLoader::~ICinematicLoader() // FUNCTION: SHH 0x10756c40
 {
 	delete m_MemoryPool;
@@ -57,7 +57,7 @@ ICinematicLoader::~ICinematicLoader() // FUNCTION: SHH 0x10756c40
 
 	m_Cinematics.Clear();
 }
-
+// Stores or restores which cinematic is the current one. Returns false on an archive error.
 bool ICinematicLoader::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10756d50
 {
 	IObject::SerializePersistentData(aArchive);
@@ -66,7 +66,7 @@ bool ICinematicLoader::SerializePersistentData(TArchive& aArchive) // FUNCTION: 
 
 	return aArchive.errorMessage == 0;
 }
-
+// Waits for a running load, frees the current cinematic and forgets all cinematics and the memory pool.
 void ICinematicLoader::CleanupSingleton() // FUNCTION: SHH 0x10756d90
 {
 
@@ -83,7 +83,7 @@ void ICinematicLoader::CleanupSingleton() // FUNCTION: SHH 0x10756d90
 	delete m_MemoryPool;
 	m_MemoryPool = 0;
 }
-
+// Collects the level's ordered cinematics, creates their pool and loads the first or the current one.
 void ICinematicLoader::InitInLevel() // FUNCTION: SHH 0x10756e70
 {
 	m_Cinematics.Clear();
@@ -141,8 +141,8 @@ void ICinematicLoader::InitInLevel() // FUNCTION: SHH 0x10756e70
 
 
 
-
-
+// Makes sure that a cinematic is in memory before it is needed: waits for a running load and, if this cinematic
+// is still not loaded, loads it at once. A negative index is ignored.
 void ICinematicLoader::EnsureLoaded(int cinematicIndex) // FUNCTION: SHH 0x107572e0
 {
 	if (cinematicIndex >= 0)
@@ -167,8 +167,8 @@ void ICinematicLoader::EnsureLoaded(int cinematicIndex) // FUNCTION: SHH 0x10757
 }
 
 
-
-
+// Streaming job that loads the animations of a cinematic into the memory pool. FinalizeAsyncLoad sets up the
+// objects of the cinematic afterwards, on the main thread.
 void ICinematicLoader::AsyncStreamFunc(const TIDString& jobID, void* pUserData) // FUNCTION: SHH 0x107573f0
 {
 	s_pLoadSync->WaitDone();
@@ -192,7 +192,7 @@ void ICinematicLoader::AsyncStreamFunc(const TIDString& jobID, void* pUserData) 
 	s_pLoadSync->Set();
 }
 
-
+// Finishes a background load as soon as its animations have arrived.
 void ICinematicLoader::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10757490
 {
 	FinalizeAsyncLoad();
@@ -201,8 +201,8 @@ void ICinematicLoader::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10757
 #define RunningFromMainThread (Threading_GetCurrentThreadIndex() == 0)
 
 
-
-
+// Sets up the objects of a cinematic whose animations were loaded in the background, if there is one. Only the
+// main thread may call it.
 void ICinematicLoader::FinalizeAsyncLoad() // FUNCTION: SHH 0x107574b0
 {
 	ASSERT(RunningFromMainThread);
@@ -217,7 +217,7 @@ void ICinematicLoader::FinalizeAsyncLoad() // FUNCTION: SHH 0x107574b0
 
 
 #undef RunningFromMainThread
-
+// Replaces the current cinematic with another one. Returns false if the index is just past the last.
 bool ICinematicLoader::LoadNext(int cinematicIndex, bool bAllowAsync) // FUNCTION: SHH 0x10757540
 {
 	while (s_bWaitingOnStreamTask)
@@ -271,8 +271,8 @@ TSynchronizationEvent* ICinematicLoader::s_pLoadSync = 0;
 
 
 
-
-
+// Creates the pool that holds the animations of one cinematic at a time. An existing pool is not released
+// first, because the test for it compares the member with itself.
 bool ICinematicLoader::CreateMemoryPool() // FUNCTION: SHH 0x10757770
 {
 	if (m_MemoryPool && m_MemoryPool != m_MemoryPool) // BUG: Retail compares the pool member with itself.
@@ -291,7 +291,7 @@ bool ICinematicLoader::CreateMemoryPool() // FUNCTION: SHH 0x10757770
 
 	return true;
 }
-
+// Makes the pool big enough for the largest cinematic, plus 50 KB.
 void ICinematicLoader::CalculatePoolSize() // FUNCTION: SHH 0x10757870
 {
 	m_MemorySize = 0;

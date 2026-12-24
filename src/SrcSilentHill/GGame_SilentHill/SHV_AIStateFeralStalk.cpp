@@ -34,13 +34,13 @@
 
 
 
-
-
+// Starts in the advancing state with an inner distance of 130 units, and asks to be told when the AI database
+// is reloaded.
 TAIStateFeralStalk::TAIStateFeralStalk() // FUNCTION: SHH 0x10df7540
 	: m_state(STALKSTATE_Advancing), m_fMoveOuterRadius(0.0f), m_fMoveInnerRadius(0.0f), m_fMinStalkRadius(130.0f) {
 	TAIDatabaseMgr::GetInstance()->RegisterNotifyOnRefresh(this);
 }
-
+// Stops listening for reloads of the AI database.
 TAIStateFeralStalk::~TAIStateFeralStalk() // FUNCTION: SHH 0x10df75e0
 {
 	TAIDatabaseMgr::GetInstance()->UnRegisterNotifyOnRefresh(this);
@@ -53,7 +53,7 @@ TAIStateFeralStalk::~TAIStateFeralStalk() // FUNCTION: SHH 0x10df75e0
 
 
 
-
+// Attaches the state to a Feral and reads its inner stalking distance.
 bool TAIStateFeralStalk::Initialize(TAI* pAI) // FUNCTION: SHH 0x10df7640
 {
 	if (!Parent::Initialize(pAI))
@@ -74,8 +74,8 @@ bool TAIStateFeralStalk::Initialize(TAI* pAI) // FUNCTION: SHH 0x10df7640
 
 
 
-
-
+// Allows retreating and reads the inner stalking distance from the Feral's attributes in the AI database. A
+// missing field keeps the present value. Does nothing before the state is attached to an AI.
 void TAIStateFeralStalk::RefreshCustomData() // FUNCTION: SHH 0x10df7670
 {
 	if (!m_pAI)
@@ -107,7 +107,7 @@ void TAIStateFeralStalk::RefreshCustomData() // FUNCTION: SHH 0x10df7670
 
 
 
-
+// Adds nothing to the base class, which ends the stalking and gives up the attack zone.
 void TAIStateFeralStalk::Uninitialize() // FUNCTION: SHH 0x10df7780
 {
 	Parent::Uninitialize();
@@ -120,8 +120,8 @@ void TAIStateFeralStalk::Uninitialize() // FUNCTION: SHH 0x10df7780
 
 
 
-
-
+// Decides whether to advance, circle or retreat, and then picks the matching move. Does nothing once the state
+// is complete.
 void TAIStateFeralStalk::Update() // FUNCTION: SHH 0x10df77a0
 {
 	ASSERT(m_fInnerRadius < m_fOuterRadius);
@@ -132,7 +132,7 @@ void TAIStateFeralStalk::Update() // FUNCTION: SHH 0x10df77a0
 		StalkEnemy();
 	}
 }
-
+// Switches between advancing, circling and retreating by the distance to the enemy.
 void TAIStateFeralStalk::DetermineStalkState() // FUNCTION: SHH 0x10df7800
 {
 
@@ -194,7 +194,7 @@ void TAIStateFeralStalk::DetermineStalkState() // FUNCTION: SHH 0x10df7800
 		ASSERTMSG(0, "State out of range!");
 	}
 }
-
+// Picks a random time for the next change of direction, within the range in the AI's attributes.
 void TAIStateFeralStalk::UpdateMotionChangeTime() // FUNCTION: SHH 0x10df7a50
 {
 	float fMinTime = m_pAI->GetAttributes()->Get_StalkMotionChangeTimeMin();
@@ -202,7 +202,7 @@ void TAIStateFeralStalk::UpdateMotionChangeTime() // FUNCTION: SHH 0x10df7a50
 
 	m_fNextMotionChangeTime = TAITools::GetElapsedTime() + TGO::RandInRange(fMinTime, fMaxTime);
 }
-
+// Picks a move: retreat if too close, approach if too far, otherwise circle and change sides from time to time.
 void TAIStateFeralStalk::StalkEnemy() // FUNCTION: SHH 0x10df7ac0
 {
 	EAIStalkMode eStalkMode = m_pAI->GetBrain()->Get_StalkMode();
@@ -357,8 +357,8 @@ void TAIStateFeralStalk::StalkEnemy() // FUNCTION: SHH 0x10df7ac0
 
 
 
-
-
+// Returns false if the way is blocked, or if a friend stands roughly in that direction and close enough to be
+// in the way.
 bool TAIStateFeralStalk::IsStalkDirectionValid(const TVector& origin, const TVector& dir, float height, float length) // FUNCTION: SHH 0x10df8160
 {
 	if (!Parent::IsStalkDirectionValid(origin, dir, height, length))
@@ -400,7 +400,7 @@ bool TAIStateFeralStalk::IsStalkDirectionValid(const TVector& origin, const TVec
 
 
 
-
+// Creates a new Feral stalk state with default values; the settings of this one are not copied.
 TAIStateBase* TAIStateFeralStalk::Clone() // FUNCTION: SHH 0x10df82e0
 {
 	TAIStateFeralStalk* pState = new TAIStateFeralStalk;
@@ -415,7 +415,7 @@ TAIStateBase* TAIStateFeralStalk::Clone() // FUNCTION: SHH 0x10df82e0
 
 
 
-
+// Adds the state and the current stalk move to the debug text, and draws a red line in the retreat direction.
 void TAIStateFeralStalk::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10df8360
 {
 	switch (m_state)

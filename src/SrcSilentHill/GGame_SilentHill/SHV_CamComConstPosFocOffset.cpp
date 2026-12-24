@@ -11,15 +11,15 @@
 #include "../../SrcCore/GCore/GObjects/IWeapon.h"
 
 
-
+// Starts with one second of smoothing for both changes, gun drawn and gun put away.
 TCamComConstPosFocOffset::TCamComConstPosFocOffset() : m_smoothTimeGunOut(1.0f), m_smoothTimeGunAway(1.0f) // FUNCTION: SHH 0x10d228c0
 {
 }
-
+// Nothing to release beyond the members.
 TCamComConstPosFocOffset::~TCamComConstPosFocOffset() // FUNCTION: SHH 0x10d22900
 {
 }
-
+// Reads or writes the camera offsets with and without a gun in hand, and the smoothing time for each change.
 void TCamComConstPosFocOffset::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d22920
 {
 	f.XML_Element("CamRelOffsetGun", m_camRelOffsetGun, 0, "id");
@@ -29,7 +29,7 @@ void TCamComConstPosFocOffset::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 	TCameraControlComponentBase::XML_Serialize(f);
 }
 
-
+// Returns true if the player holds a weapon that can shoot.
 bool TCamComConstPosFocOffset::IsGunOut() // FUNCTION: SHH 0x10d22990
 {
 	bool bGunOut = false;
@@ -56,7 +56,7 @@ void TCamComConstPosFocOffset::Trigger() // FUNCTION: SHH 0x10d22a30
 	m_curCamRelOffset = IsGunOut() ? m_camRelOffsetGun : m_camRelOffsetNoGun;
 
 }
-
+// Shifts camera and focus together by the current offset, which glides over when a gun is drawn or put away.
 void TCamComConstPosFocOffset::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d22ac0
 {
 	bool bGunOut = IsGunOut();

@@ -25,7 +25,7 @@
 
 
 
-
+// Sets the debug colors: light green for edges, green for cheap path nodes and orange for expensive ones.
 TNavMeshRenderer::TNavMeshRenderer() : m_pNavMesh(0) // FUNCTION: SHH 0x106729a0
 {
 	TRGB dimgreen(0.3f, 1.0f, 0.3f);
@@ -38,18 +38,18 @@ TNavMeshRenderer::TNavMeshRenderer() : m_pNavMesh(0) // FUNCTION: SHH 0x106729a0
 
 }
 
-
+// Nothing to release; the navmesh belongs to someone else.
 TNavMeshRenderer::~TNavMeshRenderer() // FUNCTION: SHH 0x10672b30
 {
 }
 
-
+// Sets the navmesh to draw.
 void TNavMeshRenderer::Initialize(TNavMesh* pNavMesh) // FUNCTION: SHH 0x10672b40
 {
 	m_pNavMesh = pNavMesh;
 }
 
-
+// Draws the parts of the navmesh that the render flags switch on. Generates the path nodes if needed.
 void TNavMeshRenderer::Render() // FUNCTION: SHH 0x10672b60
 {
 	if (!m_pNavMesh)
@@ -87,7 +87,7 @@ void TNavMeshRenderer::Render() // FUNCTION: SHH 0x10672b60
 	}
 }
 
-
+// Shades disabled faces black, closed ones red and other blocked ones blue, and labels faces near the camera.
 void TNavMeshRenderer::RenderFaces() // FUNCTION: SHH 0x10672c00
 {
 	if (m_pNavMesh)
@@ -194,7 +194,7 @@ void TNavMeshRenderer::RenderFaces() // FUNCTION: SHH 0x10672c00
 
 }
 
-
+// Draws the box of each navmesh sector; one in view also gets a label and red lines to its faces.
 void TNavMeshRenderer::RenderSectors() // FUNCTION: SHH 0x10673980
 {
 	static TArray<TVector> dRedLineList;
@@ -251,7 +251,7 @@ void TNavMeshRenderer::RenderSectors() // FUNCTION: SHH 0x10673980
 
 }
 
-
+// Draws the edges in view: gray if no usable face adjoins, red at the border, the rest in the edge color.
 void TNavMeshRenderer::RenderEdges() // FUNCTION: SHH 0x106740d0
 {
 	static TArray<TVector> dLineList;
@@ -345,7 +345,7 @@ void TNavMeshRenderer::RenderEdges() // FUNCTION: SHH 0x106740d0
 	}
 }
 
-
+// Sort order for path node indices: nearest to the camera first.
 int ComparePnodes(const int* arg1, const int* arg2) // FUNCTION: SHH 0x10674b80
 {
 	if (!arg1 || !arg2)
@@ -373,7 +373,7 @@ int ComparePnodes(const int* arg1, const int* arg2) // FUNCTION: SHH 0x10674b80
 	return 0;
 }
 
-
+// Labels up to 200 visible non-border nodes within 500 units by index and heat. Cost colors have no effect.
 void TNavMeshRenderer::RenderNodes() // FUNCTION: SHH 0x10674c70
 {
 	static TArray<int> dNodes;

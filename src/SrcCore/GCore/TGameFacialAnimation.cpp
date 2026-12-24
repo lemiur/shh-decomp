@@ -60,8 +60,8 @@ bool TGameFacialAnimation::m_bFacialDebug = false;
 
 
 
-
-
+// Preloads the table of mouth shapes and the emotion system data, the latter in binary form if that is enabled
+// and exists.
 void TGameFacialAnimation::PreCache() // FUNCTION: SHH 0x10872eb0
 {
 	IEngine()->pRes->PreCache("VisemeMapping.csv", RESOURCETYPE_CSVFILE, 0);
@@ -77,15 +77,15 @@ void TGameFacialAnimation::PreCache() // FUNCTION: SHH 0x10872eb0
 
 }
 
-
+// Loads the table of mouth shapes and the emotion system. Returns false as soon as one of them fails.
 bool TGameFacialAnimation::InitData() // FUNCTION: SHH 0x10873070
 {
 	return InitPhonemeData() && InitEmotionSystem();
 }
 
 
-
-
+// Reads the mouth shape, visibility and type of each phoneme from VisemeMapping.csv. A phoneme is a single
+// character; lines with a longer name are skipped. Returns false if the file can't be loaded.
 bool TGameFacialAnimation::InitPhonemeData() // FUNCTION: SHH 0x108730b0
 {
 	TString fileName("%s\\%s", "Animation\\FacialTables", "VisemeMapping.csv");
@@ -199,8 +199,8 @@ bool TGameFacialAnimation::InitPhonemeData() // FUNCTION: SHH 0x108730b0
 
 
 
-
-
+// Loads the moods from the EmotionSystem file, in binary form if that is enabled and exists, or else from XML.
+// Returns false if there is no such file.
 bool TGameFacialAnimation::InitEmotionSystem() // FUNCTION: SHH 0x108734e0
 {
 	TFileName filePath;
@@ -242,8 +242,8 @@ bool TGameFacialAnimation::InitEmotionSystem() // FUNCTION: SHH 0x108734e0
 
 
 
-
-
+// Starts without an owner, speech or head tracking, so nothing moves before Init() is called. The debug bars
+// stand in a row, with the mouth's bar first.
 TGameFacialAnimation::TGameFacialAnimation() // FUNCTION: SHH 0x108735e0
 	: m_rampOutInTime(0.1f), m_rampOutInRecip(10.0f), m_rampElapsed(0.0f),
 	  m_bCurMoodRampingOut(false), m_durationActive(false), m_durationRemaining(0.0f),
@@ -321,16 +321,16 @@ TGameFacialAnimation::TGameFacialAnimation() // FUNCTION: SHH 0x108735e0
 
 
 
-
+// Deletes the facial animation that Init() created.
 TGameFacialAnimation::~TGameFacialAnimation() // FUNCTION: SHH 0x10873df0
 {
 	delete m_pFacialAnimation;
 	m_pFacialAnimation = 0;
 }
 
-
-
-
+// Connects the face to a character's mesh, with a named animation for each of its five parts, and starts in the
+// first mood. Returns false if there is no owner or if it was connected before, but true even if the mesh
+// refuses.
 bool TGameFacialAnimation::Init(TGMAnimMesh* owner, const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head) // FUNCTION: SHH 0x10873ea0
 {
 	if (owner && !m_initialized)
@@ -356,7 +356,7 @@ bool TGameFacialAnimation::Init(TGMAnimMesh* owner, const char* EyeBalls, const 
 	}
 	return false;
 }
-
+// Sets the skeleton and the joints for head tracking, and enables it if all are valid. Ignores the shoulders.
 void TGameFacialAnimation::InitHeadTracking(void* hndSkelInstance, int nSightJoint, int nHeadJoint, int nLeftShoulderJoint, int nRightShoulderJoint) // FUNCTION: SHH 0x10873ff0
 {
 	m_hndSkelInstance = hndSkelInstance;
@@ -391,9 +391,9 @@ void TGameFacialAnimation::InitHeadTracking(void* hndSkelInstance, int nSightJoi
 
 
 
-
-
-
+// Updates speech, mood and head for this frame. In a cinematic, brows, eyes and eyelids are left to the
+// character animation, and the mouth too unless speech plays; afterwards the face is taken back. With the debug
+// option on, bars above the head show how far mouth, eyelids and head are under facial control.
 void TGameFacialAnimation::Tick(float elapsed) // FUNCTION: SHH 0x10874070
 {
 	if (m_bInCinematic && !m_bHandOnlyMode && m_pFacialAnimation)
@@ -482,8 +482,8 @@ void TGameFacialAnimation::Tick(float elapsed) // FUNCTION: SHH 0x10874070
 
 
 
-
-
+// Fades brows, glance and eyelids over to the character animation and remembers how they were blended before.
+// The mouth goes along only if no speech is playing. The head stays as it is.
 void TGameFacialAnimation::SwitchToHandAnimation(float tweenTime) // FUNCTION: SHH 0x108746e0
 {
 	m_savePrevInterp_Brows = -1.0f;
@@ -511,8 +511,8 @@ void TGameFacialAnimation::SwitchToHandAnimation(float tweenTime) // FUNCTION: S
 
 
 
-
-
+// Fades the parts of the face back to the blending that SwitchToHandAnimation() remembered. A part without a
+// remembered value (-1) stays as it is, which is always true of the head.
 void TGameFacialAnimation::RestoreFromHandAnimation(float tweenTime) // FUNCTION: SHH 0x10874870
 {
 	if (m_savePrevInterp_Brows != -1.0f)
@@ -543,8 +543,8 @@ void TGameFacialAnimation::RestoreFromHandAnimation(float tweenTime) // FUNCTION
 
 
 
-
-
+// Moves the mouth in time with the speech sound, from one phoneme to the next. A diphthong changes to its
+// second mouth shape after a third of its length. If the sound has ended, the speech data is dropped.
 void TGameFacialAnimation::TickPhonemePlayback(float elapsed) // FUNCTION: SHH 0x10874a40
 {
 	if (m_pPhonemeData)
@@ -714,10 +714,10 @@ void TGameFacialAnimation::TickPhonemePlayback(float elapsed) // FUNCTION: SHH 0
 
 
 
-
-
-
-
+// Moves on to the phoneme for the current time, and stops the speech as soon as the last one is reached.
+// Returns whether the mouth should change. It should not for a consonant with the same column number in
+// VisemeMapping.csv as the consonant before, or for a hardly visible sound after a hardly visible plosive or
+// fricative.
 bool TGameFacialAnimation::TickPhoneme() // FUNCTION: SHH 0x10874f60
 {
 	bool bChanged = false;
@@ -782,7 +782,7 @@ bool TGameFacialAnimation::TickPhoneme() // FUNCTION: SHH 0x10874f60
 
 
 
-
+// Moves on to the word that is being spoken at the current time. Returns true if that is a new word.
 bool TGameFacialAnimation::TickWord() // FUNCTION: SHH 0x108752d0
 {
 	bool bNewWord = false;
@@ -801,8 +801,8 @@ bool TGameFacialAnimation::TickWord() // FUNCTION: SHH 0x108752d0
 }
 
 
-
-
+// Starts moving the mouth to speech data, in time with pSound. Outside cinematics, the moods are told that the
+// character is in a dialog.
 void TGameFacialAnimation::PlayPhonemeData(TPhonemeData* pPhonemeData, GSound* pSound) // FUNCTION: SHH 0x10875390
 {
 	if (m_pFacialAnimation)
@@ -834,7 +834,7 @@ void TGameFacialAnimation::PlayPhonemeData(TPhonemeData* pPhonemeData, GSound* p
 	}
 }
 
-
+// Stops the speech, fades the mouth back to the character animation and ends the moods' dialog state.
 void TGameFacialAnimation::StopPhonemeData() // FUNCTION: SHH 0x10875480
 {
 	if (m_pFacialAnimation)
@@ -857,8 +857,8 @@ void TGameFacialAnimation::StopPhonemeData() // FUNCTION: SHH 0x10875480
 }
 
 
-
-
+// Moves the mouth to the shape of a phoneme. visemeIndex is the character code of the phoneme, not the number
+// of the shape.
 void TGameFacialAnimation::SetViseme(unsigned int visemeIndex, float tweenTime) // FUNCTION: SHH 0x10875560
 {
 	unsigned int frame = m_phonemeInfo[visemeIndex].m_iFrame;
@@ -868,8 +868,8 @@ void TGameFacialAnimation::SetViseme(unsigned int visemeIndex, float tweenTime) 
 
 
 
-
-
+// Fades one part of the face to a frame of its animation within interpTime seconds. While speech plays, the
+// mouth only accepts speech shapes. duration is ignored.
 void TGameFacialAnimation::Set(unsigned int group, unsigned int frame, float interpTime, float duration, bool bIsViseme) // FUNCTION: SHH 0x108755a0
 {
 	if (m_pFacialAnimation && (!m_pPhonemeData || group != FACIAL_GROUP_MOUTH || (group == FACIAL_GROUP_MOUTH && bIsViseme)))
@@ -887,8 +887,8 @@ void TGameFacialAnimation::Set(unsigned int group, unsigned int frame, float int
 
 
 
-
-
+// Hands the current frames and weights of the five parts of the face to the mesh, which plays them. During
+// speech the mouth is always fully under facial control.
 void TGameFacialAnimation::UpdateAnimation() // FUNCTION: SHH 0x10875610
 {
 	if (m_pFacialAnimation && m_initialized)
@@ -929,8 +929,8 @@ void TGameFacialAnimation::UpdateAnimation() // FUNCTION: SHH 0x10875610
 
 
 
-
-
+// Adds the name of the current expression for a debug display. It is always "Normal", because nothing changes
+// the expression index. Returns false if there is no facial animation.
 bool TGameFacialAnimation::GetDebugStrings(TArray<TString>& strings) // FUNCTION: SHH 0x10875af0
 {
 
@@ -952,7 +952,7 @@ bool TGameFacialAnimation::GetDebugStrings(TArray<TString>& strings) // FUNCTION
 
 
 
-
+// Does nothing: an expression can't be chosen by number. Use SetExpression() with a name.
 void TGameFacialAnimation::SetExpressionIndex(unsigned int index, float duration, float interpTime) // FUNCTION: SHH 0x10875bb0
 {
 }
@@ -993,9 +993,9 @@ void TGameFacialAnimation::SetExpressionIndex(unsigned int index, float duration
 
 
 
-
-
-
+// Changes to the mood with this name. The old mood goes on for half of interpTime before the new one takes
+// over. With a duration above 0, the first mood returns after that many seconds. An empty or unknown name is
+// ignored.
 void TGameFacialAnimation::SetExpression(const char* name, float duration, float interpTime) // FUNCTION: SHH 0x10875bc0
 {
 	if (m_pFacialAnimation && m_EmotionSystem.m_bInitialized && StrICmp(name, "") != 0)
@@ -1023,7 +1023,7 @@ void TGameFacialAnimation::SetExpression(const char* name, float duration, float
 		}
 	}
 }
-
+// Plays a facial sequence, found by name, on top of the current mood. iSpeed is in percent.
 void TGameFacialAnimation::PlaySequence(TString strSequence, unsigned char iSpeed) // FUNCTION: SHH 0x10875e10
 {
 	if (m_pFacialAnimation && m_EmotionSystem.m_bInitialized)
@@ -1044,9 +1044,9 @@ void TGameFacialAnimation::PlaySequence(TString strSequence, unsigned char iSpee
 
 
 
-
-
-
+// Runs the current mood and passes its poses to the parts of the face. A mood with a time limit gives way to
+// the first mood when its time is up. The mouth is left alone during speech, and in a cinematic no poses are
+// passed on. The fade weight between moods is worked out but not used.
 void TGameFacialAnimation::TickEmotion(float elapsed) // FUNCTION: SHH 0x10875ed0
 {
 	if (m_EmotionSystem.m_bInitialized && m_pFacialAnimation)
@@ -1125,7 +1125,7 @@ void TGameFacialAnimation::TickEmotion(float elapsed) // FUNCTION: SHH 0x10875ed
 		}
 	}
 }
-
+// Fills the list with the names of the dialog engine's expressions, replacing its old contents.
 void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNCTION: SHH 0x10876340
 {
 	TDialogueEngine* pDialogueEngine = TGO::Interface_DialogueEngine();
@@ -1175,12 +1175,12 @@ void TGameFacialAnimation::GetExpressionList(TArray<const char*>& names) // FUNC
 
 
 
-
+// Allows the head to follow a target.
 void TGameFacialAnimation::EnableHeadTracking() // FUNCTION: SHH 0x10876370
 {
 	m_bHeadTrackingEnabled = true;
 }
-
+// Stops the head from following a target and fades it back to the character animation.
 void TGameFacialAnimation::DisableHeadTracking() // FUNCTION: SHH 0x10876390
 {
 	if (m_bHeadTrackingEnabled)
@@ -1191,7 +1191,7 @@ void TGameFacialAnimation::DisableHeadTracking() // FUNCTION: SHH 0x10876390
 	}
 }
 
-
+// Works out random nods of the head during speech. Nothing uses the result, so the head does not move.
 void TGameFacialAnimation::UpdateHeadBob(float elapsed) // FUNCTION: SHH 0x10876400
 {
 	bool bDoIt = false;
@@ -1238,8 +1238,8 @@ void TGameFacialAnimation::UpdateHeadBob(float elapsed) // FUNCTION: SHH 0x10876
 
 
 
-
-
+// Sets the point to look at. The first point is taken at once and turns head tracking on; the head then moves
+// on to later points over time. Does nothing while head tracking is disabled.
 void TGameFacialAnimation::UpdateHeadTrackLookAtLocation(TVector& vLookAtPosition) // FUNCTION: SHH 0x108765d0
 {
 	if (!m_bHeadTrackingEnabled || !m_pFacialAnimation)
@@ -1469,22 +1469,22 @@ void TGameFacialAnimation::TickHead(float elapsed) // FUNCTION: SHH 0x10876670
 		}
 	}
 }
-
+// Lets the head turn to its target. This has no effect while head tracking is disabled or blocked.
 void TGameFacialAnimation::HeadTrackOn() // FUNCTION: SHH 0x10877db0
 {
 	m_bHeadTrackingOn = true;
 }
-
+// Lets the head ease back from its target to the character animation.
 void TGameFacialAnimation::HeadTrackOff() // FUNCTION: SHH 0x10877dd0
 {
 	m_bHeadTrackingOn = false;
 }
-
+// Blocks head tracking or allows it again, without changing whether it is on.
 void TGameFacialAnimation::SetHeadTrackBlocked(bool bBlocked) // FUNCTION: SHH 0x10877df0
 {
 	m_bHeadTrackBlocked = bBlocked;
 }
-
+// Suspends head tracking for some seconds. The head eases back to the character animation meanwhile.
 void TGameFacialAnimation::HeadTrackingTempDisable(float seconds) // FUNCTION: SHH 0x10877e10
 {
 	m_headTrackingTempDisableCountdown = seconds;

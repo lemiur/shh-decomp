@@ -12,16 +12,16 @@
 static const char* ATTENUATION_TYPES[] = { "None", "Linear", "Exponential", 0 };
 
 
-
+// Sets up a white projector with a 45 degree angle and a range from 1 to 400, but creates no light yet.
 TLightFanProjector::TLightFanProjector() : m_rgbColor(1.0f, 1.0f, 1.0f), m_fFOV(45.0f), m_fNearClip(1.0f), m_fFarClip(400.0f), m_intensity(1.0f), m_bCastShadows(true), m_attenuationType(RND_LIGHT_ATTENUATION_NONE), m_pProjectorLight(0) // FUNCTION: SHH 0x107c9b70
 {
 }
-
+// Deletes the projector light.
 TLightFanProjector::~TLightFanProjector() // FUNCTION: SHH 0x107c9c30
 {
 	Clear();
 }
-
+// Creates the projector light and loads its texture, if the engine runs and a texture is set.
 void TLightFanProjector::Init() // FUNCTION: SHH 0x107c9c80
 {
 	if (!m_strSpotLightTexture.IsEmpty() && TGO::RunningEngine())
@@ -45,7 +45,7 @@ void TLightFanProjector::Init() // FUNCTION: SHH 0x107c9c80
 
 
 }
-
+// Precaches the projector's texture if the engine runs and a texture is set.
 void TLightFanProjector::PreCache() // FUNCTION: SHH 0x107c9f90
 {
 	if (!m_strSpotLightTexture.IsEmpty() && TGO::RunningEngine())
@@ -53,7 +53,7 @@ void TLightFanProjector::PreCache() // FUNCTION: SHH 0x107c9f90
 		StdGetInterface()->base.pIF->pRes->PreCache(*m_strSpotLightTexture, RESOURCETYPE_TEXTURE, 0);
 	}
 }
-
+// Deletes the projector light, if there is one.
 void TLightFanProjector::Clear() // FUNCTION: SHH 0x107ca040
 {
 	if (m_pProjectorLight)
@@ -76,7 +76,7 @@ void TLightFanProjector::Clear() // FUNCTION: SHH 0x107ca040
 
 
 
-
+// Exposes the projector's texture, intensity, color, angle, clip distances and attenuation to the editor.
 void TLightFanProjector::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107ca080
 {
 	pDef->Prop_AddRes("Spotlight Texture", "textures\\lensflares", "textures\\lensflares", ".syt", m_strSpotLightTexture, 0)->SetHelpText("Texture resource used to render projector.");
@@ -96,24 +96,24 @@ void TLightFanProjector::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107
 
 
 
-
+// Sets up a white fan, 60 units long and widening from 0 to 30, with the projector light off.
 TLightFan::TLightFan() : m_rgbColor(1.0f, 1.0f, 1.0f), m_fAlpha(0.8f), m_fStartWidth(0.0f), m_fEndWidth(30.0f), m_fLength(60.0f), m_nWidthSegments(9), m_nLengthSegments(15), m_bEnableProjector(false), m_bDisableLightFan(false) // FUNCTION: SHH 0x107ca1e0
 {
 	m_rgbColor.Set(1.0f, 1.0f, 1.0f);
 	m_strTexture.Set("textures\\lensflares\\spotlightStrip");
 	m_nVerts = (m_nLengthSegments * 2 + 2) * m_nWidthSegments;
 }
-
+// Deletes the projector light; the texture handle releases itself.
 TLightFan::~TLightFan() // FUNCTION: SHH 0x107ca340
 {
 	Clear();
 }
-
+// Deletes the projector light and leaves the fan's settings alone.
 void TLightFan::Clear() // FUNCTION: SHH 0x107ca3a0
 {
 	m_aProjector.Clear();
 }
-
+// Exposes the fan's texture, color, alpha, size, segment counts and projector settings to the editor.
 void TLightFan::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107ca3c0
 {
 	pDef->Prop_AddRes("Texture", "textures\\lensflares\\", "textures\\lensflares\\", ".syt", m_strTexture, 0)->SetHelpText("Texture resource used to render spotlight.");
@@ -128,7 +128,7 @@ void TLightFan::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107ca3c0
 	pDef->Prop_AddBool("Disable Light Fan", m_bDisableLightFan, 0)->SetHelpText("Will disable the light fan but leave the projector light enable");
 	pDef->Prop_AddGrp_("Projector", m_aProjector, 0, __FILE__, __LINE__);
 }
-
+// Loads the fan's texture, creates the projector light if enabled, and computes the vertex count.
 void TLightFan::Init() // FUNCTION: SHH 0x107ca630
 {
 	Clear();
@@ -145,7 +145,7 @@ void TLightFan::Init() // FUNCTION: SHH 0x107ca630
 
 	m_nVerts = (m_nLengthSegments * 2 + 2) * m_nWidthSegments;
 }
-
+// Precaches the textures of the fan and the projector, even if the projector is not enabled.
 void TLightFan::PreCache() // FUNCTION: SHH 0x107ca6f0
 {
 	if (!m_strTexture.IsEmpty())
@@ -156,7 +156,7 @@ void TLightFan::PreCache() // FUNCTION: SHH 0x107ca6f0
 	m_aProjector.PreCache();
 }
 
-
+// Draws the fan turned to the camera; it fades as a camera in front of it gets within 100 units of its axis.
 void TLightFan::Render(const TMatrix4& tmWorld) // FUNCTION: SHH 0x107ca7a0
 {
 	struct TInline
@@ -245,7 +245,7 @@ void TLightFan::Render(const TMatrix4& tmWorld) // FUNCTION: SHH 0x107ca7a0
 		TRndImm::End();
 	}
 }
-
+// Does nothing.
 void TLightFan::Tick(float fTimeElapsed) // FUNCTION: SHH 0x107caed0
 {
 
@@ -258,15 +258,15 @@ void TLightFan::Tick(float fTimeElapsed) // FUNCTION: SHH 0x107caed0
 
 
 
-
+// Starts turned on, with the fan enabled and the lens flare disabled.
 TLightFanFlare::TLightFanFlare() : m_bEnableFan(true), m_bEnableFlare(false), m_bTurnedOn(true) // FUNCTION: SHH 0x107caee0
 {
 }
-
+// The fan and flare members release what they own.
 TLightFanFlare::~TLightFanFlare() // FUNCTION: SHH 0x107caf50
 {
 }
-
+// Exposes the light fan and the lens flare, each with a switch to enable it, to the editor.
 void TLightFanFlare::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107cafa0
 {
 	pDef->Prop_AddBool("Enable Light Fan", m_bEnableFan, 0);
@@ -274,19 +274,19 @@ void TLightFanFlare::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x107cafa
 	pDef->Prop_AddBool("Enable Light Flare", m_bEnableFlare, 0);
 	pDef->Prop_AddGrp_("Light Flare", m_aLensflare, 0, __FILE__, __LINE__);
 }
-
+// Sets up both the fan and the lens flare, whether they are enabled or not.
 void TLightFanFlare::Init() // FUNCTION: SHH 0x107cb080
 {
 	m_aFan.Init();
 	m_aLensflare.Init();
 }
-
+// Precaches the resources of both the fan and the lens flare.
 void TLightFanFlare::PreCache() // FUNCTION: SHH 0x107cb0a0
 {
 	m_aFan.PreCache();
 	m_aLensflare.PreCache();
 }
-
+// Draws the fan and the flare while turned on; it ignores the switches that enable each of them.
 void TLightFanFlare::Render(const TGTickParams& params, const TMatrix4& tmWorld) // FUNCTION: SHH 0x107cb0c0
 {
 	if (m_bTurnedOn)
@@ -306,7 +306,7 @@ void TLightFanFlare::Render(const TGTickParams& params, const TMatrix4& tmWorld)
 
 
 }
-
+// Does nothing.
 void TLightFanFlare::Tick(float fTimeElapsed) // FUNCTION: SHH 0x107cb160
 {
 }

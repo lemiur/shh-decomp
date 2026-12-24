@@ -17,7 +17,7 @@
 INSTANCE_IMPLEMENT(IDeathCamAnimManager, IObject) // FUNCTION: SHH 0x10d32c90 // FUNCTION: SHH 0x10d32ca0 // FUNCTION: SHH 0x10d32cb0 // FUNCTION: SHH 0x10d32cc0 // FUNCTION: SHH 0x10d32cd0
 
 
-
+// Marks the manager as a singleton.
 IDeathCamAnimManager::IDeathCamAnimManager() : m_bInitialized(false) // FUNCTION: SHH 0x10d32d10
 {
 	managerFlags |= MANAGERFLAG_SINGLETON;
@@ -25,7 +25,7 @@ IDeathCamAnimManager::IDeathCamAnimManager() : m_bInitialized(false) // FUNCTION
 }
 
 
-
+// Deletes the death camera sets.
 IDeathCamAnimManager::~IDeathCamAnimManager() // FUNCTION: SHH 0x10d32d90
 {
 	for (TDeathCamSpecification** pCamera = m_dDeathCams.Begin(); pCamera != m_dDeathCams.End(); ++pCamera)
@@ -53,7 +53,7 @@ IDeathCamAnimManager::~IDeathCamAnimManager() // FUNCTION: SHH 0x10d32d90
 
 
 
-
+// Loads the camera animations of all death camera sets, only once. Asserts for each animation that is missing.
 bool IDeathCamAnimManager::Init() // FUNCTION: SHH 0x10d32e70
 {
 	if (!IObject::Init())
@@ -77,7 +77,7 @@ bool IDeathCamAnimManager::Init() // FUNCTION: SHH 0x10d32e70
 	return true;
 }
 
-
+// Adds a camera animation to this set by name. IDeathCamAnimManager::Init loads it.
 void TDeathCamSpecification::AddCamera(const char* pszCameraCinName) // FUNCTION: SHH 0x10d33040
 {
 	m_dAvailableCameras.Add(TAvailableCamera(pszCameraCinName));
@@ -94,8 +94,8 @@ void TDeathCamSpecification::AddCamera(const char* pszCameraCinName) // FUNCTION
 
 
 
-
-
+// Follows the camera animation in steps of 0.03 seconds and checks the line from the character's root to the
+// camera. Returns true as soon as anything other than the character blocks it. Play does not use this.
 bool TDeathCamSpecification::TAvailableCamera::IsObscured(ICharacter* pCharacter) // FUNCTION: SHH 0x10d33070
 {
 	IAnimCamManager* pAnimCam = static_cast<IAnimCamManager*>(IAnimCamManager::GetSingleton());
@@ -166,8 +166,8 @@ bool TDeathCamSpecification::TAvailableCamera::IsObscured(ICharacter* pCharacter
 
 
 
-
-
+// Unfinished: picks a random camera to start from, asserts for each loaded one and plays nothing. Always
+// returns false.
 bool TDeathCamSpecification::Play(ICharacter* pCharacter) // FUNCTION: SHH 0x10d339d0
 {
 	if (m_dAvailableCameras.Length() == 0)

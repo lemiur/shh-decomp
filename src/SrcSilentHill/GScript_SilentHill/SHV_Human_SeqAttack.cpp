@@ -9,8 +9,8 @@
 
 
 
-
-
+// Pose layer that turns the body toward the aimed-at bone of the target during melee. While the character
+// dodges, the aim data is reset at every tick, so it does not stay on one bone.
 short sq_idx_Melee_AimBlend;
 SCRIPT_SEQUENCE(seq_Melee_AimBlend, char_script_Human, "Melee_AimBlend", sq_idx_Melee_AimBlend) // FUNCTION: SHH 0x10afd260
 
@@ -51,8 +51,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Melee_AimBlend)
 
 
 
-
-
+// Pose layer that tilts the arms and pistol up or down while aiming. For the player it starts from the camera's
+// pitch and follows the camera input; an AI character aims at its living stalk target.
 short sq_idx_Pistol_AimBlend;
 SCRIPT_SEQUENCE(seq_Pistol_AimBlend, char_script_Human, "Pistol_AimBlend", sq_idx_Pistol_AimBlend) // FUNCTION: SHH 0x10afd4b0
 
@@ -75,8 +75,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_AimBlend, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_AimBlend)
 
-
-
+// Pose layer that tilts the arms and gun up or down while aiming, for the shotgun and the rifle. It replaces
+// Pistol_AimBlend when one of them is the selected weapon.
 short sq_idx_Shotgun_AimBlend;
 SCRIPT_SEQUENCE(seq_Shotgun_AimBlend, char_script_Human, "Shotgun_AimBlend", sq_idx_Shotgun_AimBlend) // FUNCTION: SHH 0x10afd690
 

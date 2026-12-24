@@ -13,7 +13,7 @@ struct TRndTexture;
 namespace _UI
 {
 struct TUIStreamingScreenItem;
-
+// An input command and the controller it triggers. Owned by an input listener.
 struct TUIInputTrigger : public TUIElement
 {
 	TUIInputTrigger(TUIScreen* pScreen);
@@ -34,7 +34,7 @@ private:
 	float m_timeToWaitBetweenScans;
 	bool m_bIgnoreUntilReleased;
 };
-
+// Base of the invisible UI elements that make something happen. Controllers can have child controllers.
 struct TUIController : public TUIElement
 {
 	TUIController(TUIController* pParent, TUIScreen* pScreen);
@@ -60,7 +60,7 @@ struct TUIController : public TUIElement
 	virtual void Untrigger();
 
 
-
+	// Gives a controller the chance to free what belongs to the level. Does nothing by default.
 	virtual void FreeLevelData() {} // FUNCTION: SHH 0x107f3d10
 	void GetChildren(TArray<TUIController *>& dChildren, bool bIncludeRoot);
 	TUIController* GetChild(TIDString) const;
@@ -74,7 +74,7 @@ private:
 	TUIScreen* m_pScreen;
 	TUIController* m_pParent;
 };
-
+// Base for controllers that act on one screen item, found by name.
 struct TUIControllerScreenItemModifier : public TUIController
 {
 	TUIControllerScreenItemModifier(TUIController* pParent, TUIScreen* pScreen);
@@ -107,7 +107,7 @@ struct TUIControllerScreenItemModifier : public TUIController
 private:
 	TIDString m_targetScreenItemName;
 };
-
+// Base for controllers that adjust how a screen item is drawn while they are attached to it.
 struct TUIControllerComponent : public TUIControllerScreenItemModifier
 {
 	TUIControllerComponent(TUIController* pParent, TUIScreen* pScreen);
@@ -121,10 +121,10 @@ struct TUIControllerComponent : public TUIControllerScreenItemModifier
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void Untrigger();
 
-
+	// Called when the controller has been attached to a screen item. Does nothing by default.
 	virtual void OnComponentAdded(TUIScreenItem* pScreenItem) {} // FUNCTION: SHH 0x107f43e0
 	virtual void OnComponentRemoved(TUIScreenItem* pScreenItem) {} // FUNCTION: SHH 0x107f43f0
-
+	// Each Adjust function lets the controller change one value of its item. None does anything by default.
 	virtual void AdjustPosition(TVector& position) {} // FUNCTION: SHH 0x107f4400
 	virtual void AdjustScale(float& xScale, float& yScale) {} // FUNCTION: SHH 0x107f4410
 	virtual void AdjustAlpha(float& alpha) {} // FUNCTION: SHH 0x107f4420
@@ -132,7 +132,7 @@ struct TUIControllerComponent : public TUIControllerScreenItemModifier
 	virtual void AdjustRotation(int& rotation) {} // FUNCTION: SHH 0x107f4440
 	virtual void AdjustLerp(float& lerpPercent) {} // FUNCTION: SHH 0x107f4450
 };
-
+// Calls a function of the UI script.
 struct TUIControllerScriptTrigger : public TUIController
 {
 	TUIControllerScriptTrigger(TUIController* pParent, TUIScreen* pScreen);
@@ -152,7 +152,7 @@ private:
 	TIDString m_scriptFunctionName;
 	TIDString m_scriptMessage;
 };
-
+// Calls a function of the UI script and triggers one of two controllers, depending on the answer.
 struct TUIControllerConditionalTrigger : public TUIController
 {
 	TUIControllerConditionalTrigger(TUIController* pParent, TUIScreen* pScreen);
@@ -172,7 +172,7 @@ private:
 	TIDString m_triggerOnSuccess;
 	TIDString m_triggerOnFailure;
 };
-
+// Triggers a random controller from a list.
 struct TUIControllerTriggerRandom : public TUIController
 {
 	TUIControllerTriggerRandom(TUIController* pParent, TUIScreen* pScreen);
@@ -188,7 +188,7 @@ struct TUIControllerTriggerRandom : public TUIController
 private:
 	TArray<TIDString> m_dRandomTriggerList;
 };
-
+// Untriggers another controller.
 struct TUIControllerUntrigger : public TUIController
 {
 	TUIControllerUntrigger(TUIController* pParent, TUIScreen* pScreen);
@@ -202,7 +202,7 @@ struct TUIControllerUntrigger : public TUIController
 private:
 	TIDString m_targetController;
 };
-
+// Triggers another controller after a set time. Also the base of all animated adjustments.
 struct TUIControllerTimer : public TUIControllerComponent
 {
 	TUIControllerTimer(TUIController* pParent, TUIScreen* pScreen);
@@ -228,7 +228,7 @@ struct TUIControllerTimer : public TUIControllerComponent
 	float GetOriginalTime() const { return m_originalTime; }
 	void SetOriginalTime(float time) { m_originalTime = time; }
 	float GetElapsedPercent() const { return 1.0f - GetTimeRemaining() / GetOriginalTime(); }
-
+	// Returns whether the countdown is running.
 	virtual bool IsTriggered() const { return m_bTriggered; } // FUNCTION: SHH 0x107f4600
 	void SetTriggerWhenFinished(TIDString);
 protected:
@@ -241,7 +241,7 @@ private:
 	TIDString m_triggerWhenFinished;
 	bool m_bTriggered;
 };
-
+// A timer with a random duration.
 struct TUIControllerRandomTimer : public TUIControllerTimer
 {
 	TUIControllerRandomTimer(TUIController* pParent, TUIScreen* pScreen);
@@ -267,7 +267,7 @@ enum UIInterpolationType
 	UIInterpolation_Logarithmic = 3,
 	UIInterpolation_Count = 4
 };
-
+// Base for timers that move one value of a screen item from start to end.
 struct TUIControllerInterpolationTimer : public TUIControllerTimer
 {
 	TUIControllerInterpolationTimer(TUIController* pParent, TUIScreen* pScreen);
@@ -279,7 +279,7 @@ struct TUIControllerInterpolationTimer : public TUIControllerTimer
 private:
 	UIInterpolationType m_eInterpolationType;
 };
-
+// Fades a screen item in or out.
 struct TUIControllerAlphaTimer : public TUIControllerInterpolationTimer
 {
 	TUIControllerAlphaTimer(TUIController* pParent, TUIScreen* pScreen);
@@ -303,7 +303,7 @@ private:
 	bool m_bSetVisibleWhenStarted;
 	bool m_bSetInvisibleWhenFinished;
 };
-
+// Slides a screen item from one offset to another.
 struct TUIControllerMovementTimer : public TUIControllerInterpolationTimer
 {
 	TUIControllerMovementTimer(TUIController* pParent, TUIScreen* pScreen);
@@ -328,7 +328,7 @@ private:
 	TVector m_endOffset;
 	TVector m_currentOffset;
 };
-
+// Grows or shrinks a text or texture item over time.
 struct TUIControllerScaleTimer : public TUIControllerInterpolationTimer
 {
 	TUIControllerScaleTimer(TUIController* pParent, TUIScreen* pScreen);
@@ -355,7 +355,7 @@ private:
 	bool m_bSetStartScaleWhenStarted;
 	bool m_bSetEndScaleWhenFinished;
 };
-
+// Rotates a screen item over time.
 struct TUIControllerRotationTimer : public TUIControllerInterpolationTimer
 {
 	TUIControllerRotationTimer(TUIController* pParent, TUIScreen* pScreen);
@@ -379,7 +379,7 @@ private:
 	int m_endRotation;
 	int m_currentRotation;
 };
-
+// Changes the lerp value of a mesh item over time.
 struct TUIControllerLerpTimer : public TUIControllerInterpolationTimer
 {
 	TUIControllerLerpTimer(TUIController* pParent, TUIScreen* pScreen);
@@ -398,7 +398,7 @@ private:
 	float m_endLerp;
 	float m_currentLerp;
 };
-
+// Changes the color of a texture item over time.
 struct TUIControllerColorTimer : public TUIControllerInterpolationTimer
 {
 	TUIControllerColorTimer(TUIController* pParent, TUIScreen* pScreen);
@@ -419,7 +419,7 @@ private:
 	TColor m_currentColor;
 	bool m_bSetColorWhenFinished;
 };
-
+// Replaces the text of a text item.
 struct TUIControllerTextSwitcher : public TUIControllerScreenItemModifier
 {
 	TUIControllerTextSwitcher(TUIController* pParent, TUIScreen* pScreen);
@@ -441,7 +441,7 @@ struct TUIControllerTextSwitcher : public TUIControllerScreenItemModifier
 private:
 	TIDString m_newText;
 };
-
+// Changes the text color of a text item to another named color.
 struct TUIControllerTextColorSwitcher : public TUIControllerScreenItemModifier
 {
 	TUIControllerTextColorSwitcher(TUIController* pParent, TUIScreen* pScreen);
@@ -456,7 +456,7 @@ struct TUIControllerTextColorSwitcher : public TUIControllerScreenItemModifier
 private:
 	TIDString m_newTextColor;
 };
-
+// Changes the font of a text item.
 struct TUIControllerTextFontSwitcher : public TUIControllerScreenItemModifier
 {
 	TUIControllerTextFontSwitcher(TUIController* pParent, TUIScreen* pScreen);
@@ -471,7 +471,7 @@ struct TUIControllerTextFontSwitcher : public TUIControllerScreenItemModifier
 private:
 	TIDString m_newFont;
 };
-
+// Scrolls a word-wrapped text item by a number of lines.
 struct TUIControllerStartingLineChanger : public TUIControllerScreenItemModifier
 {
 	TUIControllerStartingLineChanger(TUIController* pParent, TUIScreen* pScreen);
@@ -486,7 +486,7 @@ struct TUIControllerStartingLineChanger : public TUIControllerScreenItemModifier
 private:
 	int m_startingLineDiff;
 };
-
+// Shows or hides a screen item.
 struct TUIControllerOnOffSwitch : public TUIControllerScreenItemModifier
 {
 	TUIControllerOnOffSwitch(TUIController* pParent, TUIScreen* pScreen);
@@ -502,7 +502,7 @@ struct TUIControllerOnOffSwitch : public TUIControllerScreenItemModifier
 private:
 	bool m_bSetVisible;
 };
-
+// Sets the alpha of a screen item at once.
 struct TUIControllerAlphaChanger : public TUIControllerScreenItemModifier
 {
 	TUIControllerAlphaChanger(TUIController* pParent, TUIScreen* pScreen);
@@ -518,7 +518,7 @@ struct TUIControllerAlphaChanger : public TUIControllerScreenItemModifier
 private:
 	float m_alphaValue;
 };
-
+// Sets the scale of a text or texture item at once.
 struct TUIControllerScaleChanger : public TUIControllerScreenItemModifier
 {
 	TUIControllerScaleChanger(TUIController* pParent, TUIScreen* pScreen);
@@ -534,7 +534,7 @@ private:
 	float m_heightScale;
 	float m_widthScale;
 };
-
+// Sets the position of a screen item at once.
 struct TUIControllerPositionChanger : public TUIControllerScreenItemModifier
 {
 	TUIControllerPositionChanger(TUIController* pParent, TUIScreen* pScreen);
@@ -550,7 +550,7 @@ struct TUIControllerPositionChanger : public TUIControllerScreenItemModifier
 private:
 	TVector m_position;
 };
-
+// Replaces the texture of a texture item.
 struct TUIControllerTextureSwitcher : public TUIControllerScreenItemModifier
 {
 	TUIControllerTextureSwitcher(TUIController* pParent, TUIScreen* pScreen);
@@ -578,7 +578,7 @@ private:
 	TString m_newPS3TextureFileName;
 	bool m_bDelayLockUntilTrigger;
 };
-
+// Replaces the model of a mesh item.
 struct TUIControllerMeshSwitcher : public TUIControllerScreenItemModifier
 {
 	TUIControllerMeshSwitcher(TUIController* pParent, TUIScreen* pScreen);
@@ -596,7 +596,7 @@ struct TUIControllerMeshSwitcher : public TUIControllerScreenItemModifier
 private:
 	TString m_newMeshFileName;
 };
-
+// Sets the color of a texture item at once.
 struct TUIControllerTextureColorSwitcher : public TUIControllerScreenItemModifier
 {
 	TUIControllerTextureColorSwitcher(TUIController* pParent, TUIScreen* pScreen);
@@ -612,7 +612,7 @@ struct TUIControllerTextureColorSwitcher : public TUIControllerScreenItemModifie
 private:
 	TColor m_color;
 };
-
+// Adjusts the position and scale of a screen item for one language.
 struct TUIControllerAdjustForLanguage : public TUIControllerComponent
 {
 	TUIControllerAdjustForLanguage(TUIController* pParent, TUIScreen* pScreen);
@@ -630,7 +630,7 @@ private:
 	float m_languageScale;
 	UILanguage m_eLanguage;
 };
-
+// Adjusts the position and scale of a screen item for one aspect ratio.
 struct TUIControllerAdjustForAspectRatio : public TUIControllerComponent
 {
 	TUIControllerAdjustForAspectRatio(TUIController* pParent, TUIScreen* pScreen);
@@ -649,7 +649,7 @@ private:
 	float m_aspectRatioScale;
 	UIAspectRatio m_eAspectRatio;
 };
-
+// Meant to adjust the position and scale of a screen item for one platform.
 struct TUIControllerAdjustForPlatform : public TUIControllerComponent
 {
 	TUIControllerAdjustForPlatform(TUIController* pParent, TUIScreen* pScreen);
@@ -668,7 +668,7 @@ private:
 	float m_platformScale;
 	UIPlatform m_ePlatform;
 };
-
+// Watches a list of inputs while it has its screen's input focus, and triggers controllers for them.
 struct TUIControllerInputListener : public TUIController
 {
 	TUIControllerInputListener(TUIController* pParent, TUIScreen* pScreen);
@@ -711,7 +711,7 @@ protected:
 
 
 
-
+	// Lets a listener react to an input or reject it. Returning false stops the input from triggering anything.
 	virtual bool OnInputDetected(TUIInputTrigger* pInputTrigger) { return true; } // FUNCTION: SHH 0x107f5f30
 private:
 	TArray<TUIInputTrigger *> m_dInputTriggerList;
@@ -724,7 +724,7 @@ private:
 	static int m_sInputDisableCount;
 	static unsigned char m_seLastValidCommand;
 };
-
+// Locks or unlocks input for the whole UI.
 struct TUIControllerInputDisable : public TUIController
 {
 	TUIControllerInputDisable(TUIController* pParent, TUIScreen* pScreen);
@@ -741,7 +741,7 @@ struct TUIControllerInputDisable : public TUIController
 private:
 	bool m_bDisableInput;
 };
-
+// Gives the input focus of the screen to another listener.
 struct TUIControllerInputFocusChanger : public TUIController
 {
 	TUIControllerInputFocusChanger(TUIController* pParent, TUIScreen* pScreen);
@@ -762,7 +762,7 @@ private:
 	TIDString m_newFocus;
 	bool m_bForceRefresh;
 };
-
+// Switches to another UI screen.
 struct TUIControllerScreenChanger : public TUIController
 {
 	TUIControllerScreenChanger(TUIController* pParent, TUIScreen* pScreen);
@@ -777,7 +777,7 @@ struct TUIControllerScreenChanger : public TUIController
 private:
 	TIDString m_newScreen;
 };
-
+// Turns the foreground screen, which is drawn over the current one, on or off.
 struct TUIControllerForegroundScreenTrigger : public TUIController
 {
 	TUIControllerForegroundScreenTrigger(TUIController* pParent, TUIScreen* pScreen);
@@ -792,7 +792,7 @@ struct TUIControllerForegroundScreenTrigger : public TUIController
 private:
 	bool m_bEnable;
 };
-
+// Turns the background screen, which is drawn behind the current one, on or off.
 struct TUIControllerBackgroundScreenTrigger : public TUIController
 {
 	TUIControllerBackgroundScreenTrigger(TUIController* pParent, TUIScreen* pScreen);
@@ -807,7 +807,7 @@ struct TUIControllerBackgroundScreenTrigger : public TUIController
 private:
 	bool m_bEnable;
 };
-
+// Plays or stops a sound cue.
 struct TUIControllerSound : public TUIController
 {
 	TUIControllerSound(TUIController* pParent, TUIScreen* pScreen);
@@ -831,7 +831,7 @@ private:
 	GSound m_sound;
 	bool m_bStopWhenTriggered;
 };
-
+// Plays a line of dialogue.
 struct TUIControllerDialogue : public TUIController
 {
 	TUIControllerDialogue(TUIController* pParent, TUIScreen* pScreen);
@@ -856,7 +856,7 @@ private:
 	int m_playingThread;
 	bool m_bPlayAsUnmanaged;
 };
-
+// Pauses or resumes the game, sound, dialogue and music.
 struct TUIControllerGameFreezeTrigger : public TUIController
 {
 	TUIControllerGameFreezeTrigger(TUIController* pParent, TUIScreen* pScreen);
@@ -877,7 +877,7 @@ private:
 	bool m_bFreezeDialog;
 	bool m_bFreezeMusic;
 };
-
+// Undoes the last override of the pause state.
 struct TUIControllerGameResumeFreezeTrigger : public TUIController
 {
 	TUIControllerGameResumeFreezeTrigger(TUIController* pParent, TUIScreen* pScreen);
@@ -891,7 +891,7 @@ struct TUIControllerGameResumeFreezeTrigger : public TUIController
 	virtual void GetOptions(TOptionsList& aOptionsList);
 	virtual void Trigger(TUIElement* pCaller);
 };
-
+// Overrides the pause state until a resume trigger brings the old one back.
 struct TUIControllerGameOverrideFreezeTrigger : public TUIController
 {
 	TUIControllerGameOverrideFreezeTrigger(TUIController* pParent, TUIScreen* pScreen);
@@ -912,7 +912,7 @@ private:
 	bool m_bFreezeDialog;
 	bool m_bFreezeMusic;
 };
-
+// Starts a map or restarts the current one.
 struct TUIControllerMapLaunchTrigger : public TUIController
 {
 	TUIControllerMapLaunchTrigger(TUIController* pParent, TUIScreen* pScreen);
@@ -930,7 +930,7 @@ private:
 	bool m_bClearCheckPoint;
 	bool m_bRelaunchCurrentMap;
 };
-
+// Plays the frames of an animated texture once.
 struct TUIControllerAnimatedTexture : public TUIController
 {
 	TUIControllerAnimatedTexture(TUIController* pParent, TUIScreen* pScreen);
@@ -944,7 +944,7 @@ struct TUIControllerAnimatedTexture : public TUIController
 	virtual void Trigger(TUIElement* pCaller);
 	virtual void Untrigger();
 	virtual void Tick(float elapsed);
-
+	// Returns whether the animation is playing.
 	virtual bool IsTriggered() const { return m_bTriggered; } // FUNCTION: SHH 0x107f7dd0
 private:
 	TIDString m_targetTextureScreenItem;
@@ -954,7 +954,7 @@ private:
 	float m_elapsedSinceLastFrame;
 	bool m_bTriggered;
 };
-
+// Plays a movie on the full screen or on a texture item.
 struct TUIControllerMovie : public TUIController
 {
 	TUIControllerMovie(TUIController* pParent, TUIScreen* pScreen);
@@ -1005,7 +1005,7 @@ private:
 	bool m_bBackground;
 	bool m_bMemoryFile;
 };
-
+// Starts and ends a visual effect.
 struct TUIControllerVisualEffectTrigger : public TUIController
 {
 	TUIControllerVisualEffectTrigger(TUIController* pParent, TUIScreen* pScreen);
@@ -1027,7 +1027,7 @@ private:
 	TString m_effectName;
 	unsigned int m_channel;
 };
-
+// Streams in the resources of a group of screen items. Only one group is current at a time.
 struct TUIControllerStreamGroup : public TUIController
 {
 	TUIControllerStreamGroup(TUIController* pParent, TUIScreen* pScreen);
@@ -1065,7 +1065,7 @@ private:
 	int m_streamGroupIndex;
 	TIDString m_triggerWhenLoaded;
 };
-
+// Makes a screen item follow the mouse cursor.
 struct TUICursorController : public TUIControllerScreenItemModifier
 {
 	TUICursorController(TUIController* pParent, TUIScreen* pScreen);
@@ -1082,7 +1082,7 @@ private:
 	float m_xOffset;
 	float m_yOffset;
 };
-
+// Watches whether the mouse cursor is over a screen item.
 struct TUICursorHoverController : public TUIControllerScreenItemModifier
 {
 	TUICursorHoverController(TUIController* pParent, TUIScreen* pScreen);

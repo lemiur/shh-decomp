@@ -12,7 +12,7 @@ struct TSplineCR;
 struct TStrippedIPointSpline;
 struct TControlPoint;
 struct TSplineCRQueryParams;
-
+// The result of a query for a point on a spline.
 struct TSplineCRQueryParams {
 	TVector m_nearestSplinePoint; /* +0x000 */
 	float m_nearestSplinePointTime; /* +0x010 */
@@ -22,7 +22,7 @@ struct TSplineCRQueryParams {
 	int m_nearestKeyframeIdx; /* +0x044 */
 	float m_dbgSegmentMin; /* +0x048 */
 }; // sizeof 0x50
-
+// A point of a spline with its settings and the measured length of the segment that starts there.
 struct TControlPoint {
 	TControlPoint(); // shv_ipointspline.cpp:724
 	TControlPoint(const TVector& position, const TVector& up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft); // shv_ipointspline.cpp:737
@@ -165,7 +165,7 @@ struct TControlPoint {
 	float FrontHalfDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
 	float BackHalfDistance(); // no body in the PDB (shv_ipointspline.h; body not recovered)
 }; // sizeof 0x60
-
+// A curve that runs through its control points and can continue in another spline.
 struct TSplineCR {
 	TSplineCR(); // shv_ipointspline.cpp:760
 	TSplineCR(TArray<TVector>& dPosition, const TVector& Up, bool bLinear, float DeviationUp, float DeviationDown, float DeviationRight, float DeviationLeft); // shv_ipointspline.cpp:773
@@ -226,7 +226,7 @@ struct TSplineCR {
 	TSplineCR* m_pNextSpline; /* +0x034 */
 	unsigned int m_numCombinedSegments; /* +0x038 */
 }; // sizeof 0x3C
-
+// A spline point's settings, copied from the level object for the spline manager.
 struct TStrippedIPointSpline {
 	TStrippedIPointSpline(); // shv_ipointspline.cpp:683
 	int m_id; /* +0x000 */
@@ -242,7 +242,7 @@ struct TStrippedIPointSpline {
 	bool m_bNextPointIsNewSpline; /* +0x04C */
 	void Prop_Serialize(TScriptDef* pScriptDef); // shv_ipointspline.cpp:687
 }; // sizeof 0x50
-
+// Editor object for one control point of a spline. It links to the next point.
 struct IPointSpline : public IPoint /* +0x0 */ {
 	INSTANCE_DECLARE(IPointSpline, IPoint, true)
 	IPointSpline();
@@ -265,7 +265,7 @@ struct IPointSpline : public IPoint /* +0x0 */ {
 	bool m_bForceDraw; /* +0x295 */
 	float m_renderIncrement; /* +0x298 */
 }; // sizeof 0x2A0
-
+// Builds the splines from the points placed in a level, owns them and finds them by id.
 struct ISplineManager : public IObject /* +0x0 */ {
 	static ISplineManager* s_pSplineManager;
 	static ISplineManager* GetSplineManager() { return s_pSplineManager; } // shv_ipointspline.h:354
@@ -293,7 +293,7 @@ struct ISplineManager : public IObject /* +0x0 */ {
 }; // sizeof 0x270
 
 float SplineCRArcLength(const float t1, const float t2, TControlPoint& ControlPoint0, TControlPoint& ControlPoint1, TControlPoint& ControlPoint2, TControlPoint& ControlPoint3, const float Increment);
-
+// Returns the length between t1 and t2 within one segment of a list of control points.
 inline float SplineCRArcLength(const float t1, const float t2, const unsigned int segment, const TArray<TControlPoint*>& dpControlPoints, const float Increment) // FUNCTION: SHH 0x10ebbe80
 {
 	TControlPoint& ControlPoint0 = *dpControlPoints[segment];
@@ -303,7 +303,7 @@ inline float SplineCRArcLength(const float t1, const float t2, const unsigned in
 
 	return SplineCRArcLength(t1, t2, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3, Increment);
 }
-
+// Blends four numbers along the curve: gives ControlPoint1 at t = 0 and ControlPoint2 at t = 1.
 inline float SplineCRInterp(const float t, const float ControlPoint0, const float ControlPoint1, const float ControlPoint2, const float ControlPoint3) // FUNCTION: SHH 0x10ebaaa0
 {
 	const float t2 = t * t;
@@ -314,7 +314,7 @@ inline float SplineCRInterp(const float t, const float ControlPoint0, const floa
 		+ (t * 0.5 + 2.0f * t2 - t3 * 1.5) * ControlPoint2
 		+ ((t3 - t2) * 0.5) * ControlPoint3;
 }
-
+// Returns the position on the curve, from ControlPoint1 at t = 0 to ControlPoint2 at t = 1.
 inline TVector SplineCRInterp(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3) // FUNCTION: SHH 0x10ebab80
 {
 	const float t2 = t * t;
@@ -325,7 +325,7 @@ inline TVector SplineCRInterp(const float t, const TVector& ControlPoint0, const
 		+ ControlPoint2 * (t * 0.5 + t2 * 2.0 - t3 * 1.5)
 		+ ControlPoint3 * ((t3 - t2) * 0.5);
 }
-
+// Returns the position at t within a segment, on a straight line if the segment is marked linear.
 inline TVector SplineCRInterp(const float t, const unsigned int segment, const TArray<TControlPoint*>& dpControlPoints) // FUNCTION: SHH 0x10ebb3b0
 {
 	if (dpControlPoints[segment + 1]->m_bLinear)
@@ -335,7 +335,7 @@ inline TVector SplineCRInterp(const float t, const unsigned int segment, const T
 	return SplineCRInterp(t, dpControlPoints[segment]->m_position, dpControlPoints[segment + 1]->m_position,
 		dpControlPoints[segment + 2]->m_position, dpControlPoints[segment + 3]->m_position);
 }
-
+// Returns the position for a time counted from the start of the list, one unit per segment.
 inline TVector SplineCRInterp(const float time, const TArray<TControlPoint*>& dpControlPoints)
 {
 	unsigned int segment = (unsigned int)time;
@@ -343,7 +343,7 @@ inline TVector SplineCRInterp(const float time, const TArray<TControlPoint*>& dp
 	float t = time - segment;
 	return SplineCRInterp(t, segment, dpControlPoints);
 }
-
+// Returns the velocity on the curve at t, which is the first derivative of the position.
 inline TVector SplineCRFirstDerivative(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3) // FUNCTION: SHH 0x10ebad40
 {
 	const float t2 = t * t;
@@ -353,7 +353,7 @@ inline TVector SplineCRFirstDerivative(const float t, const TVector& ControlPoin
 		+ ControlPoint2 * (t * 4.0 + 0.5 - t2 * 4.5)
 		+ ControlPoint3 * (t2 * 1.5 - t);
 }
-
+// Returns the velocity at t within a segment. It is constant if the segment is marked linear.
 inline TVector SplineCRFirstDerivative(const float t, const unsigned int segment, const TArray<TControlPoint*>& dpControlPoints) // FUNCTION: SHH 0x10ebbb90
 {
 	if (dpControlPoints[segment + 1]->m_bLinear)
@@ -362,7 +362,7 @@ inline TVector SplineCRFirstDerivative(const float t, const unsigned int segment
 	return SplineCRFirstDerivative(t, dpControlPoints[segment]->m_position, dpControlPoints[segment + 1]->m_position,
 		dpControlPoints[segment + 2]->m_position, dpControlPoints[segment + 3]->m_position);
 }
-
+// Returns the velocity for a time counted from the start of the list, one unit per segment.
 inline TVector SplineCRFirstDerivative(const float time, const TArray<TControlPoint*>& dpControlPoints)
 {
 	unsigned int segment = (unsigned int)time;
@@ -370,7 +370,7 @@ inline TVector SplineCRFirstDerivative(const float time, const TArray<TControlPo
 	float t = time - segment;
 	return SplineCRFirstDerivative(t, segment, dpControlPoints);
 }
-
+// Returns the orientation on the curve: Z points along it, Y towards Up. Also gives the speed.
 inline TMatrix3 SplineCRMatrix3(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, float& velocity, const TVector& Up) // FUNCTION: SHH 0x10ebb6d0
 {
 	TMatrix3 m;
@@ -381,13 +381,13 @@ inline TMatrix3 SplineCRMatrix3(const float t, const TVector& ControlPoint0, con
 	m.ry = m.rz % m.rx;
 	return m;
 }
-
+// Returns the orientation on the curve with an up vector blended from the four control points.
 inline TMatrix3 SplineCRMatrix3(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const TVector& Up0, const TVector& Up1, const TVector& Up2, const TVector& Up3, float& velocity) // FUNCTION: SHH 0x10ebaec0
 {
 	TVector up = SplineCRInterp(t, Up0, Up1, Up2, Up3);
 	return SplineCRMatrix3(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3, velocity, up);
 }
-
+// Returns the orientation at t within a segment. It follows the curve even in linear segments.
 inline TMatrix3 SplineCRMatrix3(const float t, const unsigned int segment, const TArray<TControlPoint*>& dpControlPoints, float& velocity) // FUNCTION: SHH 0x10ebb520
 {
 	return SplineCRMatrix3(t,
@@ -397,7 +397,7 @@ inline TMatrix3 SplineCRMatrix3(const float t, const unsigned int segment, const
 		dpControlPoints[segment + 2]->m_up, dpControlPoints[segment + 3]->m_up,
 		velocity);
 }
-
+// Returns the orientation for a time counted from the start of the list, one unit per segment.
 inline TMatrix3 SplineCRMatrix3(const float time, const TArray<TControlPoint*>& dpControlPoints, float& velocity)
 {
 	unsigned int segment = (unsigned int)time;
@@ -405,14 +405,14 @@ inline TMatrix3 SplineCRMatrix3(const float time, const TArray<TControlPoint*>& 
 	float t = time - segment;
 	return SplineCRMatrix3(t, segment, dpControlPoints, velocity);
 }
-
+// Returns both position and orientation on the curve at t, and gives the speed.
 inline TMatrix4 SplineCRMatrix4(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const TVector& Up0, const TVector& Up1, const TVector& Up2, const TVector& Up3, float& velocity)
 {
 	return TMatrix4(
 		SplineCRMatrix3(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3, Up0, Up1, Up2, Up3, velocity),
 		SplineCRInterp(t, ControlPoint0, ControlPoint1, ControlPoint2, ControlPoint3));
 }
-
+// Returns position and orientation at t within a segment, on the curve even if it is marked linear.
 inline TMatrix4 SplineCRMatrix4(const float t, const unsigned int segment, const TArray<TControlPoint*>& dpControlPoints, float& velocity) // FUNCTION: SHH 0x10ebb840
 {
 	return TMatrix4(
@@ -425,7 +425,7 @@ inline TMatrix4 SplineCRMatrix4(const float t, const unsigned int segment, const
 		SplineCRInterp(t, dpControlPoints[segment]->m_position, dpControlPoints[segment + 1]->m_position,
 			dpControlPoints[segment + 2]->m_position, dpControlPoints[segment + 3]->m_position));
 }
-
+// Returns position and orientation for a time counted from the start of the list, one unit per segment.
 inline TMatrix4 SplineCRMatrix4(const float time, const TArray<TControlPoint*>& dpControlPoints, float& velocity)
 {
 	unsigned int segment = (unsigned int)time;
@@ -433,7 +433,7 @@ inline TMatrix4 SplineCRMatrix4(const float time, const TArray<TControlPoint*>& 
 	float t = time - segment;
 	return SplineCRMatrix4(t, segment, dpControlPoints, velocity);
 }
-
+// Returns the acceleration on the curve at t, which is the second derivative of the position.
 inline TVector SplineCRSecondDerivative(const float t, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3) // FUNCTION: SHH 0x10ebbd50
 {
 	return ControlPoint0 * (2.0 - t * 3.0)
@@ -441,13 +441,13 @@ inline TVector SplineCRSecondDerivative(const float t, const TVector& ControlPoi
 		+ ControlPoint2 * (4.0 - t * 9.0)
 		+ ControlPoint3 * (t * 3.0 - 1.0);
 }
-
+// Returns the acceleration at t within a segment, for the curve even if the segment is marked linear.
 inline TVector SplineCRSecondDerivative(const float t, const unsigned int segment, const TArray<TControlPoint*>& dpControlPoints) // FUNCTION: SHH 0x10ebbcb0
 {
 	return SplineCRSecondDerivative(t, dpControlPoints[segment]->m_position, dpControlPoints[segment + 1]->m_position,
 		dpControlPoints[segment + 2]->m_position, dpControlPoints[segment + 3]->m_position);
 }
-
+// Returns the acceleration for a time counted from the start of the list, one unit per segment.
 inline TVector SplineCRSecondDerivative(const float time, const TArray<TControlPoint*>& dpControlPoints)
 {
 	unsigned int segment = (unsigned int)time;
@@ -455,7 +455,7 @@ inline TVector SplineCRSecondDerivative(const float time, const TArray<TControlP
 	float t = time - segment;
 	return SplineCRSecondDerivative(t, segment, dpControlPoints);
 }
-
+// Blends the allowed deviations of the control points at t within a segment.
 inline void SplineCRDeviation(const float t, const unsigned int segment, const TArray<TControlPoint*>& dpControlPoints, float& DeviationUp, float& DeviationDown, float& DeviationRight, float& DeviationLeft) // FUNCTION: SHH 0x10ebbf30
 {
 	DeviationUp = SplineCRInterp(t, dpControlPoints[segment]->m_deviationUp, dpControlPoints[segment + 1]->m_deviationUp,
@@ -467,7 +467,7 @@ inline void SplineCRDeviation(const float t, const unsigned int segment, const T
 	DeviationLeft = SplineCRInterp(t, dpControlPoints[segment]->m_deviationLeft, dpControlPoints[segment + 1]->m_deviationLeft,
 		dpControlPoints[segment + 2]->m_deviationLeft, dpControlPoints[segment + 3]->m_deviationLeft);
 }
-
+// Gives the allowed deviations for a time counted from the start of the list, one unit per segment.
 inline void SplineCRDeviation(const float time, const TArray<TControlPoint*>& dpControlPoints, float& DeviationUp, float& DeviationDown, float& DeviationRight, float& DeviationLeft)
 {
 	unsigned int segment = (unsigned int)time;
@@ -475,7 +475,7 @@ inline void SplineCRDeviation(const float time, const TArray<TControlPoint*>& dp
 
 	SplineCRDeviation(t, segment, dpControlPoints, DeviationUp, DeviationDown, DeviationRight, DeviationLeft);
 }
-
+// Measures the curve from t1 to t2 in straight steps of Increment. A last partial step is left out.
 inline float SplineCRArcLength(const float t1, const float t2, const TVector& ControlPoint0, const TVector& ControlPoint1, const TVector& ControlPoint2, const TVector& ControlPoint3, const float Increment) // FUNCTION: SHH 0x10ebb270
 {
 	float length = 0.0f;

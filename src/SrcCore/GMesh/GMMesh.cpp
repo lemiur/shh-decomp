@@ -29,7 +29,7 @@ namespace physics { namespace import { const TResource<TMeshCollisionData> Impor
 
 
 
-
+// Returns the resource for a file name. The first request loads and locks it; later ones use the cache.
 template <class T, unsigned int ResourceType, int Flags>
 inline TResource<T> TResourceCache<T, ResourceType, Flags>::Lock(const char* fileName)
 {
@@ -47,7 +47,7 @@ inline TResource<T> TResourceCache<T, ResourceType, Flags>::Lock(const char* fil
 	m_cache.Insert(*file, res);
 	return res;
 }
-
+// Empties the cache, without unlocking the resources.
 template <class T, unsigned int ResourceType, int Flags>
 inline void TResourceCache<T, ResourceType, Flags>::OnMapUnload()
 {
@@ -59,13 +59,13 @@ inline void TResourceCache<T, ResourceType, Flags>::OnMapUnload()
 TResourceCache<TMeshCapsuleInfo, RESOURCETYPE_CAP, 0> g_capsuleInfoCache;
 // GLOBAL: SHH 0x11b7a5a0
 TResourceCache<TMeshCapsuleInfo, RESOURCETYPE_BINARY_CAP, 0> g_binaryCapsuleInfoCache;
-
+// Empties both caches of capsule files, the XML one and the binary one.
 void TGMMesh::OnMapUnload() // FUNCTION: SHH 0x10c06400
 {
 	g_capsuleInfoCache.OnMapUnload();
 	g_binaryCapsuleInfoCache.OnMapUnload();
 }
-
+// Deletes the attachment points that are not on the global heap.
 void TGMMesh::FreeLevelData() // FUNCTION: SHH 0x10c06440
 {
 	for (int i = m_dAttachment.Length() - 1; i >= 0; --i)
@@ -78,13 +78,13 @@ void TGMMesh::FreeLevelData() // FUNCTION: SHH 0x10c06440
 		}
 	}
 }
-
+// Does nothing for a mesh without a skeleton.
 void TGMMesh::HandleStreamingUnload() // FUNCTION: SHH 0x10c06530
 {
 }
 
-
-
+// Moves the animation time on. At the ends it wraps around when looping, and stops otherwise. Returns how many
+// times it wrapped; the count is negative at the start of the range.
 int TAnimPlayStateEntry::AdvanceTime(float elapsed, bool looping) // FUNCTION: SHH 0x10c06540
 {
 	int loopCount = 0;
@@ -128,7 +128,7 @@ int TAnimPlayStateEntry::AdvanceTime(float elapsed, bool looping) // FUNCTION: S
 
 	return loopCount;
 }
-
+// Builds the full name of the model file, in the Levels or the Meshes folder.
 void TGMMeshSpec::GetResourceLockName(TFileName& name) const // FUNCTION: SHH 0x10c06740
 {
 	name.Clear();
@@ -153,7 +153,7 @@ void TGMMeshSpec::GetResourceLockName(TFileName& name) const // FUNCTION: SHH 0x
 	name.SetFileOnly(m_file);
 	name.SetExt(IStandard->base.pIF->pRes->QueryResourceTypeExtension(RESOURCETYPE_MODEL));
 }
-
+// Starts without a model and without an animation.
 TGMMesh::TGMMesh() // FUNCTION: SHH 0x10c06830
 	: m_StopCulling(false), m_validBoneanimState(false)
 {
@@ -181,8 +181,8 @@ TGMMesh::~TGMMesh() // FUNCTION: SHH 0x10c069b0
 
 
 
-
-
+// Creates this mesh's own copy of a model, or fills the copy again if it was streamed out. Then loads its
+// collision data, attachment points and capsules. Returns false if the model could not be loaded.
 bool TGMMesh::Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c06a90
 {
 	bool isLoaded; // R36: retail stores both flags but never reads them.
@@ -323,7 +323,7 @@ bool TGMMesh::Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c06a90
 
 
 
-
+// Loads only the collision data, for a mesh in the level editor.
 void TGMMesh::SlayEd_Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c07220
 {
 	if (LoadPhysics(spec))
@@ -331,7 +331,7 @@ void TGMMesh::SlayEd_Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c07220
 		InitPhysics();
 	}
 }
-
+// Loads the collision data of the mesh, or of the ragdoll named in the spec. False if there is no file.
 bool TGMMesh::LoadPhysics(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c07250
 {
 	TString filePath;
@@ -356,7 +356,7 @@ bool TGMMesh::LoadPhysics(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10c07250
 	}
 	return false;
 }
-
+// Loads the attachment points and the capsule files, in binary form if enabled. Always returns true.
 bool TGMMesh::LoadProperties(const char* fileName) // FUNCTION: SHH 0x10c073b0
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->enableBinaryXML &&
@@ -417,11 +417,11 @@ bool TGMMesh::LoadProperties(const char* fileName) // FUNCTION: SHH 0x10c073b0
 
 
 
-
+// Does nothing.
 void TGMMesh::InitPhysics() // FUNCTION: SHH 0x10c07840
 {
 }
-
+// Creates the attachment points from the loaded data and collects the capsules of all capsule files.
 void TGMMesh::InitProperties() // FUNCTION: SHH 0x10c07850
 {
 	InitPhysics();
@@ -458,7 +458,7 @@ TVector TGMMesh::GetMeshOrigin() // FUNCTION: SHH 0x10c07c40
 {
 	return m_pModel->GetWorldTransform().GetTranslation();
 }
-
+// Deletes the attachment points and unlocks the mesh's data. Always returns true.
 bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
 {
 	ClearAndDelete(m_dAttachment);
@@ -493,7 +493,7 @@ bool TGMMesh::Unload() // FUNCTION: SHH 0x10c07c90
 	m_dAttachment.Clear();
 	return true;
 }
-
+// Moves the model and sets its culling. Without a valid pose, all bones get the model's transform.
 void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float scale, const TVector& vRndBoundOffset) // FUNCTION: SHH 0x10c07f90
 {
 	if (!m_pModel.IsResourceValid())
@@ -537,7 +537,7 @@ void TGMMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float sca
 	else
 		m_pModel->EnableFrustumCulling();
 }
-
+// Combines the root motion collected since the last call into one move and one turn, and clears it.
 void TGMMesh::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans, const TMatrix4& charMtx, float dt) // FUNCTION: SHH 0x10c082d0
 {
 	dstRot.Identity();
@@ -562,40 +562,40 @@ void TGMMesh::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans, co
 	}
 	m_dAccumulatedMatrixDelta.Clear();
 }
-
+// Returns the bounding box of one part of the model. Leaves bbLocal unchanged if there are no parts.
 void TGMMesh::GetLocalBounds(unsigned short mesh, TBoundBox& bbLocal) // FUNCTION: SHH 0x10c08500
 {
 	if (m_pModel->GetNumMeshes() > 0)
 		m_pModel->GetLocalBoundBox(mesh, bbLocal);
 }
-
+// Returns the model's name as an id string. The model must be loaded.
 const TIDString& TGMMesh::GetNameID() const // FUNCTION: SHH 0x10c08580 // The retail TResource dereference still needs recovery.
 {
 	return m_pModel->GetNameID();
 }
-
+// Returns the model's name. The model must be loaded.
 const char* TGMMesh::GetName() const // FUNCTION: SHH 0x10c085b0 // The retail TResource dereference still needs recovery.
 {
 	return m_pModel->GetName();
 }
-
+// Adds the model to the scene list of the game world, so that it is drawn.
 bool TGMMesh::AddToDefaultWorldRenderList(unsigned int addPerFrame) // FUNCTION: SHH 0x10c085e0 // The retail TResource dereference still needs recovery.
 {
 	return m_pModel->AddToRenderList(TRndScene::GetDefaultWorldListID(), addPerFrame);
 }
-
+// Removes the model from all render lists, not only from that of the game world.
 bool TGMMesh::RemoveFromDefaultWorldRenderList() // FUNCTION: SHH 0x10c08620 // The retail TResource dereference still needs recovery.
 {
 	return m_pModel->RemoveFromAllRenderLists();
 }
-
+// Starts an animation at once. A mesh without a skeleton cannot blend, so the tween length is ignored.
 void TGMMesh::TweenToAnimation(int slot, TResource<HavokAnimationAPI::THavokAnimData> anim, float tweenLength, float offsetTicks, float startTime, float endTime, bool looping, float speed) // FUNCTION: SHH 0x10c08650
 {
 	SetupPlayStateEntry(m_simplePlayState.m_entry, anim, 1.0f, offsetTicks, startTime, endTime, speed);
 	m_simplePlayState.m_entry.m_additive = false;
 	m_simplePlayState.m_bLooping = looping;
 }
-
+// Fills in an animation entry. A negative time means the end; a negative offset starts at startTime.
 void TGMMesh::SetupPlayStateEntry(TAnimPlayStateEntry& entry, TResource<HavokAnimationAPI::THavokAnimData> anim, float weight, float offsetTicks, float startTime, float endTime, float speed) // FUNCTION: SHH 0x10c086b0
 {
 	float animLen = TAnimationAPI::Anim_GetLength(anim);
@@ -615,7 +615,7 @@ void TGMMesh::SetupPlayStateEntry(TAnimPlayStateEntry& entry, TResource<HavokAni
 	}
 	entry.m_time = time;
 }
-
+// Advances one animation and collects its root motion, scaled by matrixDeltaWeight.
 void TGMMesh::UpdatePlayStateEntry(TAnimPlayStateEntry& entry, float elapsed, bool looping, float matrixDeltaWeight) // FUNCTION: SHH 0x10c088e0
 {
 	bool bNoSkeleton = (GetSkelInst() == 0);
@@ -809,9 +809,9 @@ void TGMMesh::UpdatePlayStateEntry(TAnimPlayStateEntry& entry, float elapsed, bo
 
 
 
-
-
-
+// Moves the animation to a time given in ticks and collects the root motion on the way. A jump of more than
+// half the length goes the other way around, even if the animation does not loop. The other parameters are
+// ignored.
 void TGMMesh::UpdateSlotAnimTime(int slot, float ticks, bool isTweening, float tweenWeight, float elapsed) // FUNCTION: SHH 0x10c08dd0
 {
 	float length = m_simplePlayState.m_entry.Length();
@@ -824,7 +824,7 @@ void TGMMesh::UpdateSlotAnimTime(int slot, float ticks, bool isTweening, float t
 	if (MAbs(elapsed) > 0.001f)
 		UpdatePlayStateEntry(m_simplePlayState.m_entry, elapsed, m_simplePlayState.m_bLooping, 1.0f);
 }
-
+// Returns 1 after an animation has been started, otherwise 0.
 int TGMMesh::GetNumAnimations() const // FUNCTION: SHH 0x10c08f40
 {
 	if (m_simplePlayState.m_entry.m_weight <= 0.0)
@@ -832,7 +832,7 @@ int TGMMesh::GetNumAnimations() const // FUNCTION: SHH 0x10c08f40
 
 	return 1;
 }
-
+// Returns the animation that is playing, or null if the index is not 0 or nothing plays.
 TResource<HavokAnimationAPI::THavokAnimData> TGMMesh::GetAnimation(int index) const // FUNCTION: SHH 0x10c08f70
 {
 	if (index < 0 || index >= GetNumAnimations())
@@ -840,7 +840,7 @@ TResource<HavokAnimationAPI::THavokAnimData> TGMMesh::GetAnimation(int index) co
 
 	return m_simplePlayState.m_entry.m_animation;
 }
-
+// Returns the time of the animation in seconds, or 0 if the index is not 0 or nothing plays.
 float TGMMesh::GetAnimationTime(int index) const // FUNCTION: SHH 0x10c08fc0
 {
 	if (index < 0 || index >= GetNumAnimations())
@@ -848,7 +848,7 @@ float TGMMesh::GetAnimationTime(int index) const // FUNCTION: SHH 0x10c08fc0
 
 	return m_simplePlayState.m_entry.m_time;
 }
-
+// Computes the transform which, applied before "from", gives "to".
 void TGMMesh::MatrixDelta(TMatrix4& dst, const TMatrix4& from, const TMatrix4& to) // FUNCTION: SHH 0x10c08ff0
 {
 	TMatrix4 inverse;
@@ -861,7 +861,7 @@ void TGMMesh::MatrixDelta(TMatrix4& dst, const TMatrix4& from, const TMatrix4& t
 
 	Matrix4Mul(&dst, &to, &inverse);
 }
-
+// Draws the model's bounding sphere if that option is on and the camera is within the watch range.
 void TGMMesh::Render_Debug() // FUNCTION: SHH 0x10c09030
 {
 	if (!IStandard->base.pIF->pDynamicParams->drawRenderBounds)

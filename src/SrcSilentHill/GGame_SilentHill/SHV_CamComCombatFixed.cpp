@@ -43,14 +43,14 @@
 
 
 
-
+// Starts with the camera and its focus at the origin. Trigger() moves them to the player.
 TCamComCombatFixed::TCamComCombatFixed() // FUNCTION: SHH 0x10d06490
 	: m_InitialOffset(0.0f, 0.0f, 0.0f), m_InitialFocus(0.0f, 0.0f, 0.0f), m_CameraFocus(0.0f, 0.0f, 0.0f), m_CameraFocusSmoothing(0.0f, 0.0f, 0.0f), m_CameraPosition(0.0f, 0.0f, 0.0f), m_CameraPositionSmoothing(0.0f, 0.0f, 0.0f)
 {
 }
 
 
-
+// Has nothing to release beyond the members.
 TCamComCombatFixed::~TCamComCombatFixed() // FUNCTION: SHH 0x10d06670
 {
 }
@@ -58,7 +58,7 @@ TCamComCombatFixed::~TCamComCombatFixed() // FUNCTION: SHH 0x10d06670
 
 
 
-
+// Reads the named groups of animation categories, and the camera offsets for each kind of enemy.
 void TCamComCombatFixed::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d066e0
 {
 	f.XML_ElementList("CombatSequenceCategory", m_dTargetSequenceCategory, INT_MAX);
@@ -69,8 +69,8 @@ void TCamComCombatFixed::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 
 
 
-
-
+// Links every camera offset to the animation category group that it names. Offsets with an unknown name are
+// never used.
 void TCamComCombatFixed::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d06730
 {
 	TCameraControlComponentBase::Init(pOwner);
@@ -100,8 +100,8 @@ void TCamComCombatFixed::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d0673
 
 
 
-
-
+// Keeps the camera at an offset from the player that depends on the enemy and on what it is doing. A wall
+// between the focus and the camera moves the camera closer. Changes are smoothed.
 void TCamComCombatFixed::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d06820
 {	float Elapsed = TGO::Time_GetModifiedElapsed();
 
@@ -145,7 +145,7 @@ void TCamComCombatFixed::ModifyCameraData(TCamData& modified, TControlInput& inp
 
 
 
-
+// Puts the camera in its place for the present enemy at once, without smoothing.
 void TCamComCombatFixed::Trigger() // FUNCTION: SHH 0x10d06d10
 {
 	ResetVariables();
@@ -154,7 +154,7 @@ void TCamComCombatFixed::Trigger() // FUNCTION: SHH 0x10d06d10
 
 
 
-
+// Does nothing: the camera keeps its position and its smoothing.
 void TCamComCombatFixed::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10d06d30
 {
 }
@@ -171,8 +171,8 @@ void TCamComCombatFixed::Reset(TCamData& camData, float resetTime) // FUNCTION: 
 
 
 
-
-
+// Stops all smoothing and puts the camera and its focus where they belong for the present enemy. A wall between
+// the two moves the camera closer.
 void TCamComCombatFixed::ResetVariables() // FUNCTION: SHH 0x10d06d40
 {
 	m_CameraFocusSmoothing.Zero();
@@ -217,9 +217,9 @@ void TCamComCombatFixed::ResetVariables() // FUNCTION: SHH 0x10d06d40
 
 
 
-
-
-
+// Returns the camera and focus offsets for the player's target, or else for the player's grapple partner or the
+// first possible target. Uses the first entry for that enemy whose animation categories fit what the enemy is
+// doing. Without one, returns a default offset.
 void TCamComCombatFixed::GetOffsets(TVector& Position, TVector& Focus) // FUNCTION: SHH 0x10d070c0
 {	Position.Set(75.0f, 55.0f, -60.0f);
 	Focus.Set(0.0f, 25.0f, 50.0f);
@@ -280,8 +280,8 @@ void TCamComCombatFixed::GetOffsets(TVector& Position, TVector& Focus) // FUNCTI
 
 
 
-
-
+// Adds the target's name and the collision result to the debug text, and draws spheres at the camera's focus
+// and position.
 void TCamComCombatFixed::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d07550
 {
 
@@ -344,7 +344,7 @@ void TCamComCombatFixed::GetDebugStrings(TArray<TColorString>& dStrings) // FUNC
 
 
 
-
+// Does nothing: this component reacts to no messages.
 void TCamComCombatFixed::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10d07ec0
 {
 	if (pScriptMessage)
@@ -369,15 +369,15 @@ void TCamComCombatFixed::ReceiveMessage(int MessageId, TScriptMessage* pScriptMe
 
 
 
-
+// Starts without a name or categories. An empty group fits everything an enemy does.
 TCamComCombatFixed::TCombatTargetSequenceCategory::TCombatTargetSequenceCategory() // FUNCTION: SHH 0x10d07ef0
 {
 }
 
 
 
-
-
+// Reads the group's name and its comma-separated list of animation categories, and converts the list to flags.
+// Unknown category names are ignored.
 void TCamComCombatFixed::TCombatTargetSequenceCategory::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d07f60
 {
 	f.XML_Attr("Name", m_Name);
@@ -418,7 +418,7 @@ void TCamComCombatFixed::TCombatTargetSequenceCategory::XML_Serialize(TXMLProper
 
 
 
-
+// Starts with both offsets at zero and without a category group.
 TCamComCombatFixed::TCombatTargetOffset::TCombatTargetOffset() : m_PositionOffset(0.0f, 0.0f, 0.0f), m_FocusOffset(0.0f, 0.0f, 0.0f), m_pCategory(0) // FUNCTION: SHH 0x10d080f0
 {
 }
@@ -426,7 +426,7 @@ TCamComCombatFixed::TCombatTargetOffset::TCombatTargetOffset() : m_PositionOffse
 
 
 
-
+// Reads the name of the category group, and the camera and focus offsets that belong to it.
 void TCamComCombatFixed::TCombatTargetOffset::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d08190
 {
 	f.XML_Attr("Name", m_Name);
@@ -445,7 +445,7 @@ void TCamComCombatFixed::TCombatTargetOffset::XML_Serialize(TXMLPropertyFormatte
 
 
 
-
+// Starts without a name or offsets.
 TCamComCombatFixed::TCombatTarget::TCombatTarget() // FUNCTION: SHH 0x10d08200
 {
 }
@@ -453,7 +453,7 @@ TCamComCombatFixed::TCombatTarget::TCombatTarget() // FUNCTION: SHH 0x10d08200
 
 
 
-
+// Reads the enemy's script name and its list of camera offsets.
 void TCamComCombatFixed::TCombatTarget::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d08250
 {
 	f.XML_Attr("Name", m_Name);

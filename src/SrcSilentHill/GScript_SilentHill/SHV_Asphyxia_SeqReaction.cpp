@@ -7,9 +7,9 @@
 
 
 
-
-
-
+// Light reaction to a hit from the front, which takes one off the count of dodged slashes. In the scream stage
+// it leads to the coughing taunt; in the melee stage to a pause while that count is above zero, and otherwise
+// to the second taunt.
 short sq_idx_Asph_R1_Front;
 SCRIPT_SEQUENCE(seq_Asph_R1_Front, char_script_Asphyxia, "Asph_R1_Front", sq_idx_Asph_R1_Front) // FUNCTION: SHH 0x10a85410
 
@@ -49,7 +49,7 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_R1_Front, char_script_Asphyxia) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R1_Front)
 
 
-
+// Heavier reaction to a hit from the front, with the same follow-ups as the light one.
 short sq_idx_Asph_R2_Front;
 SCRIPT_SEQUENCE(seq_Asph_R2_Front, char_script_Asphyxia, "Asph_R2_Front", sq_idx_Asph_R2_Front) // FUNCTION: SHH 0x10a85690
 
@@ -90,7 +90,7 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_R2_Front, char_script_Asphyxia) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R2_Front)
 
 
-
+// Light reaction to a hit from the left, with the same follow-ups as the one from the front.
 short sq_idx_Asph_R1_Left;
 SCRIPT_SEQUENCE(seq_Asph_R1_Left, char_script_Asphyxia, "Asph_R1_Left", sq_idx_Asph_R1_Left) // FUNCTION: SHH 0x10a85910
 
@@ -131,7 +131,7 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_R1_Left, char_script_Asphyxia) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R1_Left)
 
 
-
+// Light reaction to a hit from the right, with the same follow-ups as the one from the front.
 short sq_idx_Asph_R1_Right;
 SCRIPT_SEQUENCE(seq_Asph_R1_Right, char_script_Asphyxia, "Asph_R1_Right", sq_idx_Asph_R1_Right) // FUNCTION: SHH 0x10a85b90
 
@@ -177,8 +177,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R1_Right)
 
 
 
-
-
+// Heavy reaction to a hit on the tail, which drops the Asphyxia into the stun loop. Counts toward the tail hits
+// that allow the player to finish it. Immune to attacks up to power level 5 meanwhile.
 short sq_idx_Asph_R2_Tail;
 SCRIPT_SEQUENCE(seq_Asph_R2_Tail, char_script_Asphyxia, "Asph_R2_Tail", sq_idx_Asph_R2_Tail) // FUNCTION: SHH 0x10a85e10
 
@@ -217,7 +217,7 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_R2_Tail, char_script_Asphyxia) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R2_Tail)
 
 
-
+// Light reaction to a hit on the tail. Counts as a tail hit but leads to the second taunt instead of the stun.
 short sq_idx_Asph_R1_Tail;
 SCRIPT_SEQUENCE(seq_Asph_R1_Tail, char_script_Asphyxia, "Asph_R1_Tail", sq_idx_Asph_R1_Tail) // FUNCTION: SHH 0x10a86090
 
@@ -251,7 +251,7 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_R1_Tail, char_script_Asphyxia) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R1_Tail)
 
-
+// Stun of about 400 ticks. Low health, 5 tail hits or 6 face hits let a target within 200 units finish it.
 short sq_idx_Asph_Stunned_Loop;
 SCRIPT_SEQUENCE(seq_Asph_Stunned_Loop, char_script_Asphyxia, "Asph_Stunned_Loop", sq_idx_Asph_Stunned_Loop) // FUNCTION: SHH 0x10a862b0
 
@@ -304,7 +304,7 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_Stunned_Loop, char_script_Asphyxia) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Stunned_Loop)
 
-
+// Flinch from a hit to the face during the stun. Every third one ends the stun with the second taunt.
 short sq_idx_Asph_R1_Face;
 SCRIPT_SEQUENCE(seq_Asph_R1_Face, char_script_Asphyxia, "Asph_R1_Face", sq_idx_Asph_R1_Face) // FUNCTION: SHH 0x10a86690
 
@@ -341,8 +341,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_R1_Face, char_script_Asphyxia) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R1_Face)
 
 
-
-
+// Flinch during the stun that uses the light face-hit clip but does not count as a face hit. Immune to damage
+// meanwhile, then back to the stun loop.
 short sq_idx_Asph_R_Stunned;
 SCRIPT_SEQUENCE(seq_Asph_R_Stunned, char_script_Asphyxia, "Asph_R_Stunned", sq_idx_Asph_R_Stunned) // FUNCTION: SHH 0x10a86910
 
@@ -373,8 +373,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_R_Stunned, char_script_Asphyxia) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_R_Stunned)
 
 
-
-
+// Heavy reaction to a hit to the face. Counts toward the hits that allow the player to finish the Asphyxia, and
+// ends in the second taunt rather than the stun loop.
 short sq_idx_Asph_R2_Face;
 SCRIPT_SEQUENCE(seq_Asph_R2_Face, char_script_Asphyxia, "Asph_R2_Face", sq_idx_Asph_R2_Face) // FUNCTION: SHH 0x10a86ba0
 

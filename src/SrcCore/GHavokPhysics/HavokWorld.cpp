@@ -45,7 +45,7 @@ T* InstantiateHavokClass(A1& a1)
 	return new T(a1);
 }
 }
-
+// The world's collision filter. It only uses Havok's layer and group rules and adds none of its own.
 struct TCollisionFilter : public hkpGroupFilter
 {
 	TCollisionFilter();
@@ -54,39 +54,39 @@ struct TCollisionFilter : public hkpGroupFilter
 	virtual hkBool isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const;
 	virtual hkBool isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const;
 };
-
+// Says what happens when a body leaves the world's bounds: Havok stops it, and a character is destroyed.
 struct TBroadPhaseBorder : public hkpBroadPhaseBorder
 {
 	TBroadPhaseBorder(hkpWorld* world, hkpWorldCinfo::BroadPhaseBorderBehaviour type) : hkpBroadPhaseBorder(world, type) {}
 	virtual void maxPositionExceededCallback(hkpEntity* body);
 };
 }
-
+// Leaves the filter as Havok sets it up. TWorld fills in which classes collide.
 inline physics::TCollisionFilter::TCollisionFilter() // FUNCTION: SHH 0x10fa4da0
 {
 	int i = 1;
 }
-
+// Decides by Havok's layer and group rules whether two bodies may collide.
 inline hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollidable& a, const hkpCollidable& b) const // FUNCTION: SHH 0x10fa4e40
 {
 	return hkpGroupFilter::isCollisionEnabled(a, b);
 }
-
+// Decides by Havok's layer and group rules whether a body may collide with one child of a larger shape.
 inline hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpCollisionInput& input, const hkpCdBody& a, const hkpCdBody& b, const hkpShapeContainer& bContainer, unsigned int bKey) const // FUNCTION: SHH 0x10fa4e70
 {
 	return hkpGroupFilter::isCollisionEnabled(input, a, b, bContainer, bKey);
 }
-
+// Decides by Havok's layer and group rules whether a ray may hit one child of a larger shape.
 inline hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpShapeRayCastInput& aInput, const hkpShape& bShape, const hkpShapeContainer& bContainer, unsigned int bKey) const // FUNCTION: SHH 0x10fa4eb0
 {
 	return hkpGroupFilter::isCollisionEnabled(aInput, bShape, bContainer, bKey);
 }
-
+// Decides by Havok's layer and group rules whether a ray may hit a body or phantom.
 inline hkBool physics::TCollisionFilter::isCollisionEnabled(const hkpWorldRayCastInput& a, const hkpCollidable& collidableB) const // FUNCTION: SHH 0x10fa4ef0
 {
 	return hkpGroupFilter::isCollisionEnabled(a, collidableB);
 }
-
+// Destroys the character whose hit capsule has left the world, then lets Havok fix the body in place.
 inline void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* body) // FUNCTION: SHH 0x10fa3db0
 {
 	TCollisionRep* rep = reinterpret_cast<TCollisionRep*>(body->getUserData());
@@ -105,7 +105,7 @@ inline void physics::TBroadPhaseBorder::maxPositionExceededCallback(hkpEntity* b
 	}
 	hkpBroadPhaseBorder::maxPositionExceededCallback(body);
 }
-
+// Loads the collision of a level or sector. If that fails, it only logs a warning and stays empty.
 inline physics::TSectorShape::TSectorShape(const TMeshProps& props) // FUNCTION: SHH 0x10fa3ea0
 	: m_moppShape(0), m_sector(0)
 {
@@ -154,9 +154,9 @@ inline physics::TSectorShape::TSectorShape(const TMeshProps& props) // FUNCTION:
 
 
 
-
-
-
+// Builds the debug geometry that shows the level's collision: green triangles, each in a slightly different
+// shade, and their edges as blue lines. The vertices are converted from metres to inches. Without the "White"
+// texture nothing is built.
 void physics::debug::AssignSectorCollision(TArray<TRndImmGeometry*>& geoList, const float* dVertexComponent, int nVertexComponent, const unsigned short* dIndexComponent, int nIndexComponent) // FUNCTION: SHH 0x10fa19b0
 {
 	TResource<TRndTexture> pTexture;
@@ -274,8 +274,8 @@ void physics::debug::AssignSectorCollision(TArray<TRndImmGeometry*>& geoList, co
 
 
 
-
-
+// Draws the level's collision mesh, both filled triangles and edges. Returns false if there is no geometry to
+// draw.
 bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 {
 	return TPhysicsManager::Instance()->GetWorld()->DrawWorldCollision(false);
@@ -436,9 +436,9 @@ bool physics::debug::DrawWorldCollision() // FUNCTION: SHH 0x10fa23e0
 
 
 
-
-
-
+// Creates an empty Havok world with normal gravity, 40200 inches wide and long and 12200 inches high. Bodies
+// that leave it are fixed in place. Which physics classes collide with each other comes from
+// g_CollisionFilterMap.
 physics::TWorld::TWorld() // FUNCTION: SHH 0x10fa2440
 	: m_initializedDebugData(false), m_bsp(0), m_pMultithreadingUtil(0), m_pCollisionCallbackUtil(0), m_pSpuUtil(0), m_pWorldFilter(0), m_collisionListener(0)
 {
@@ -523,7 +523,7 @@ physics::TWorld::~TWorld() // FUNCTION: SHH 0x10fa2a60
 
 
 
-
+// Asks the resource manager to load the level's collision ahead of time.
 void physics::TWorld::PreCache(const TString& map) // FUNCTION: SHH 0x10fa2bb0
 {
 	IStandard->base.pIF->pRes->PreCache(map, RESOURCETYPE_HAVOK_COLLISION, 0);
@@ -533,7 +533,7 @@ void physics::TWorld::Cleanup() // FUNCTION: SHH 0x10fa2c20
 {
 	DeallocateWorldCollision();
 }
-
+// Replaces the level's collision with that of the given map, as fixed bodies of the scene class.
 void physics::TWorld::Init(const TString& map) // FUNCTION: SHH 0x10fa2c40
 {
 	DeallocateWorldCollision();
@@ -580,8 +580,8 @@ void physics::TWorld::Init(const TString& map) // FUNCTION: SHH 0x10fa2c40
 
 
 
-
-
+// Sets which classes a physics class collides with, as a bit mask; bit 0 is always added. Traces use this for
+// PHYSICS_CLASS_TEST before each test. The masks of the other classes don't change.
 void physics::TWorld::SetWorldCollisionFilter(int PhysClass, unsigned int Value) // FUNCTION: SHH 0x10fa3220
 {
 	ASSERT(m_pWorldFilter);
@@ -594,7 +594,7 @@ void physics::TWorld::SetWorldCollisionFilter(int PhysClass, unsigned int Value)
 
 
 
-
+// Lets Havok simulate the world for the given number of seconds.
 void physics::TWorld::Tick(float elapsed) // FUNCTION: SHH 0x10fa3340
 {
 	if (m_world)
@@ -643,7 +643,7 @@ void physics::TWorld::Tick(float elapsed) // FUNCTION: SHH 0x10fa3340
 
 
 
-
+// Not implemented; always returns false.
 bool physics::TWorld::SnapshotWorld() // FUNCTION: SHH 0x10fa3370
 {
 	return false;
@@ -655,8 +655,8 @@ bool physics::TWorld::SnapshotWorld() // FUNCTION: SHH 0x10fa3370
 
 
 
-
-
+// Adds the level's collision mesh to the 3D debug drawing, or only its edges with bWireframeOnly. Builds the
+// geometry on the first call. Returns false if there is none.
 bool physics::TWorld::DrawWorldCollision(bool bWireframeOnly) // FUNCTION: SHH 0x10fa3380
 {
 	AllocateWorldCollision();
@@ -676,7 +676,7 @@ bool physics::TWorld::DrawWorldCollision(bool bWireframeOnly) // FUNCTION: SHH 0
 }
 
 
-
+// Deletes the level's collision bodies and shapes, and the geometry that was built to draw them.
 void physics::TWorld::DeallocateWorldCollision() // FUNCTION: SHH 0x10fa3430
 {
 	for (int i = 0, count = m_worldRenderGeo.Length(); i < count; ++i)

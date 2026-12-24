@@ -5,7 +5,7 @@
 
 
 
-
+// The doctor's idle loop while he kneels and talks. The gestures below return to it.
 short sq_idx_Doc_Kneeling_Idle;
 SCRIPT_SEQUENCE(seq_Doc_Kneeling_Idle, char_script_Doctor, "Doc_Kneeling_Idle", sq_idx_Doc_Kneeling_Idle) // FUNCTION: SHH 0x10908290
 
@@ -23,8 +23,8 @@ SCRIPT_SEQUENCE_TICK(seq_Doc_Kneeling_Idle, char_script_Doctor) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Doc_Kneeling_Idle)
 
-
-
+// Loop of the doctor cutting himself between conversations. Unlike CINE_Doctor_SelfMutilate it does not put the
+// scalpel in his hand.
 short sq_idx_Doc_Self_Mutilate;
 SCRIPT_SEQUENCE(seq_Doc_Self_Mutilate, char_script_Doctor, "Doc_Self_Mutilate", sq_idx_Doc_Self_Mutilate) // FUNCTION: SHH 0x10908400
 
@@ -44,7 +44,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Doc_Self_Mutilate)
 
 
 
-
+// Takes the doctor from the conversation back to cutting himself, then goes on to the Doc_Self_Mutilate loop.
 short sq_idx_Doc_Idle_Trans_Mutilate;
 SCRIPT_SEQUENCE(seq_Doc_Idle_Trans_Mutilate, char_script_Doctor, "Doc_Idle_Trans_Mutilate", sq_idx_Doc_Idle_Trans_Mutilate) // FUNCTION: SHH 0x10908570
 
@@ -64,7 +64,7 @@ SCRIPT_SEQUENCE_TICK(seq_Doc_Idle_Trans_Mutilate, char_script_Doctor) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_Doc_Idle_Trans_Mutilate)
 
 
-
+// The doctor stops cutting himself to talk, then goes on to Doc_Kneeling_Idle.
 short sq_idx_Doc_Mutilate_Trans_Idle;
 SCRIPT_SEQUENCE(seq_Doc_Mutilate_Trans_Idle, char_script_Doctor, "Doc_Mutilate_Trans_Idle", sq_idx_Doc_Mutilate_Trans_Idle) // FUNCTION: SHH 0x10908730
 
@@ -103,8 +103,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Doc_Mutilate_Trans_Idle)
 
 
 
-
-
+// The kneeling doctor's gestures for conversations, one per line; each returns to Doc_Kneeling_Idle. In the
+// names, A, C and B stand for aggressive, casual and regular, and M and S for a medium or a subtle movement.
 short sq_idx_DOC_A_M_PalmsOutHeadShake;
 SCRIPT_SEQUENCE(seq_DOC_A_M_PalmsOutHeadShake, char_script_Doctor, "DOC_A_M_PalmsOutHeadShake", sq_idx_DOC_A_M_PalmsOutHeadShake) SCRIPT_SEQUENCE_INIT(seq_DOC_A_M_PalmsOutHeadShake) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "DOC_Agg_Medm_PalmsOut_HdShke"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_DOC_A_M_PalmsOutHeadShake) SCRIPT_SEQUENCE_EVENT(seq_DOC_A_M_PalmsOutHeadShake, char_script_Doctor, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_DOC_A_M_PalmsOutHeadShake, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Doc_Kneeling_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_DOC_A_M_PalmsOutHeadShake, char_script_Doctor) SCRIPT_SEQUENCE_INSTANCE(seq_DOC_A_M_PalmsOutHeadShake) short sq_idx_DOC_A_M_Shrug; // FUNCTION: SHH 0x109088f0 // FUNCTION: SHH 0x10908940 // FUNCTION: SHH 0x10908980 // FUNCTION: SHH 0x109089e0 // FUNCTION: SHH 0x10908a00 // FUNCTION: SHH 0x10908a30
 SCRIPT_SEQUENCE(seq_DOC_A_M_Shrug, char_script_Doctor, "DOC_A_M_Shrug", sq_idx_DOC_A_M_Shrug) SCRIPT_SEQUENCE_INIT(seq_DOC_A_M_Shrug) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "DOC_Agg_Medm_Shrg"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_DOC_A_M_Shrug) SCRIPT_SEQUENCE_EVENT(seq_DOC_A_M_Shrug, char_script_Doctor, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_DOC_A_M_Shrug, char_script_Doctor, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Doc_Kneeling_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_DOC_A_M_Shrug, char_script_Doctor) SCRIPT_SEQUENCE_INSTANCE(seq_DOC_A_M_Shrug) short sq_idx_DOC_A_S_HandsForward; // FUNCTION: SHH 0x10908a60 // FUNCTION: SHH 0x10908ab0 // FUNCTION: SHH 0x10908af0 // FUNCTION: SHH 0x10908b50 // FUNCTION: SHH 0x10908b70 // FUNCTION: SHH 0x10908ba0

@@ -32,7 +32,7 @@
 
 
 
-
+// Starts without a remembered wish to flee.
 TAISensorPartnerIsInCombat::TAISensorPartnerIsInCombat() // FUNCTION: SHH 0x10dfedd0
 {
 	m_nFleeDesireMemFactID = static_cast<unsigned int>(-1);
@@ -44,8 +44,8 @@ TAISensorPartnerIsInCombat::TAISensorPartnerIsInCombat() // FUNCTION: SHH 0x10df
 
 
 
-
-
+// Makes the AI want to flee while its partner is in combat, and drops the wish afterwards. Without a primary
+// partner, the player counts as the partner unless the AI is hostile to the player.
 bool TAISensorPartnerIsInCombat::UpdateSensor() // FUNCTION: SHH 0x10dfee00
 {
 	bool bIsInCombat = false;
@@ -86,7 +86,7 @@ bool TAISensorPartnerIsInCombat::UpdateSensor() // FUNCTION: SHH 0x10dfee00
 
 
 
-
+// Stores a wish to flee in the AI's memory, unless there is one already.
 void TAISensorPartnerIsInCombat::CreateFleeDesire() // FUNCTION: SHH 0x10dfef40
 {
 	TAIWMFact factQuery;
@@ -108,7 +108,7 @@ void TAISensorPartnerIsInCombat::CreateFleeDesire() // FUNCTION: SHH 0x10dfef40
 
 
 
-
+// Removes the wish to flee from the AI's memory. An AI that is fleeing chooses its next action again.
 void TAISensorPartnerIsInCombat::ClearFleeDesire() // FUNCTION: SHH 0x10dff040
 {
 	TAIWMFact factQuery;

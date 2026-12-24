@@ -18,19 +18,19 @@
 
 
 
-
-
+// Starts with default speed, spin and physics values. Instant ejection is off, so no casings appear until the
+// weapon's XML turns it on.
 TWeaponComponentCasing::TWeaponComponentCasing() : m_ejectInstantly(false), m_speedMin(1.0f), m_speedMax(10.0f), m_cylRadius(0.25f), m_cylHeight(1.0f), m_spinMin(0.0f), m_spinMax(2.0f), m_stopTime(25.0f), m_deathTime(60.0f), m_mass(6.5f), m_friction(0.6f), m_angularDamping(0.75f), m_linearDamping(0.75f), m_minVelForSfx(70.0f), m_restitution(0.4f) // FUNCTION: SHH 0x1045b520
 {
 }
-
+// Precaches the model in the "modelName" attribute; XML_Serialize() reads "ModelName" instead.
 void TWeaponComponentCasing::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045b690
 {
 	TString modelName;
 	f.XML_Attr("modelName", modelName);
 	IStandard->base.pIF->pRes->PreCache(modelName, RESOURCETYPE_MODEL, 0);
 }
-
+// Reads or writes the casing's model, eject point, launch speed and spin, physics values and landing sound.
 void TWeaponComponentCasing::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045b720
 {
 	f.XML_Attr("EjectInstantly", m_ejectInstantly);
@@ -52,7 +52,7 @@ void TWeaponComponentCasing::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Attr("MinVelForSfx", m_minVelForSfx);
 	f.XML_Attr("Restitution", m_restitution);
 }
-
+// Loads the casing model and warns if it is missing or not specified. Always returns true.
 bool TWeaponComponentCasing::Init(IWeapon* owner) // FUNCTION: SHH 0x1045b8a0
 {
 	TWeaponComponentBase::Init(owner);
@@ -72,8 +72,8 @@ bool TWeaponComponentCasing::Init(IWeapon* owner) // FUNCTION: SHH 0x1045b8a0
 	return true;
 }
 
-
-
+// Throws a casing out of the weapon when it shoots, if instant ejection is on. The casing also gets the
+// shooter's velocity. Returns false for all other actions.
 bool TWeaponComponentCasing::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045bb50
 {
 	switch (actionToFulfill)
@@ -135,13 +135,13 @@ bool TWeaponComponentCasing::BeginAction(const int actionToFulfill, void* action
 
 
 
-
-
+// Does nothing and returns false, so IWeapon::EndAction() reports a failure for every weapon that has this
+// component.
 bool TWeaponComponentCasing::EndAction(const int actionToFinish) // FUNCTION: SHH 0x1045c440
 {
 	return false;
 }
-
+// Does nothing; the shell casing manager looks after the casings.
 void TWeaponComponentCasing::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1045c450
 {
 }

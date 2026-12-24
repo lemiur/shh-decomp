@@ -33,7 +33,7 @@ const char* s_varTypeNames[] =
 
 
 
-
+// Starts as an invalid, unnamed definition that counts as global.
 TVariableDefinition::TVariableDefinition() // FUNCTION: SHH 0x10253070
 	: m_eType(VARTYPE_INVALID), m_bGlobal(true), m_nValue(0)
 {}
@@ -44,8 +44,8 @@ TVariableDefinition::TVariableDefinition() // FUNCTION: SHH 0x10253070
 
 
 
-
-
+// Reads or writes the name, type, scope and value. An object pointer has no stored value and becomes null.
+// Asserts if the type name is unknown.
 void TVariableDefinition::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x102530f0
 {
 	f.XML_Attr("Name", m_name);
@@ -99,7 +99,7 @@ void TVariableDefinition::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 
 
 
-
+// Returns whether the definition has both a name and a known type.
 bool TVariableDefinition::IsValid() const // FUNCTION: SHH 0x102532d0
 {
 	if (m_name.ToUlong() == 0)
@@ -118,7 +118,7 @@ bool TVariableDefinition::IsValid() const // FUNCTION: SHH 0x102532d0
 
 
 
-
+// Turns a type name into the matching type, ignoring case. Returns VARTYPE_INVALID for an unknown name.
 EVariableType TVariableDefinition::VarTypeNameToEnum(const char* pName) // FUNCTION: SHH 0x10253330
 {
 	for (unsigned int i = 0; i < VARTYPE_COUNT; ++i)
@@ -129,7 +129,7 @@ EVariableType TVariableDefinition::VarTypeNameToEnum(const char* pName) // FUNCT
 
 	return VARTYPE_INVALID;
 }
-
+// Returns the name of a variable type, or an empty string for an invalid one.
 const char* TVariableDefinition::VarTypeEnumToName(EVariableType eType) // FUNCTION: SHH 0x10253380
 {
 	for (unsigned int i = 0; i < VARTYPE_COUNT; ++i)

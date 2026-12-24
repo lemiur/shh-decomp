@@ -12,8 +12,8 @@ namespace seq_TurnL_Tread_namespace { struct seq_TurnL_Tread; }
 
 
 
-
-
+// Default standing idle with empty hands, in a loop. Weapons replace this and the other default movements with
+// their own versions.
 short sq_idx_Idle;
 SCRIPT_SEQUENCE(seq_Idle, char_script_Human, "Idle", sq_idx_Idle) // FUNCTION: SHH 0x10b40430
 
@@ -31,8 +31,8 @@ SCRIPT_SEQUENCE_TICK(seq_Idle, char_script_Human) // FUNCTION: SHH 0x10b40570
 SCRIPT_SEQUENCE_INSTANCE(seq_Idle)
 
 
-
-
+// One look around while standing, at a random speed of 0.5 to 0.8, then back to the idle. Uses the clip of the
+// knife.
 short sq_idx_Idle_Look;
 SCRIPT_SEQUENCE(seq_Idle_Look, char_script_Human, "Idle_Look", sq_idx_Idle_Look) // FUNCTION: SHH 0x10b405a0
 
@@ -50,8 +50,8 @@ SCRIPT_SEQUENCE_TICK(seq_Idle_Look, char_script_Human) // FUNCTION: SHH 0x10b407
 SCRIPT_SEQUENCE_INSTANCE(seq_Idle_Look)
 
 
-
-
+// Goes from the idle into the combat stance while turning towards the target, then leads into the stalk
+// movement.
 short sq_idx_Idle_ToStalk;
 SCRIPT_SEQUENCE(seq_Idle_ToStalk, char_script_Human, "Idle_ToStalk", sq_idx_Idle_ToStalk) // FUNCTION: SHH 0x10b40820
 
@@ -69,7 +69,7 @@ SCRIPT_SEQUENCE_TICK(seq_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 0x10b
 SCRIPT_SEQUENCE_INSTANCE(seq_Idle_ToStalk)
 
 
-
+// Relaxes from the combat stance and leads back to the idle.
 short sq_idx_Idle_FromStalk;
 SCRIPT_SEQUENCE(seq_Idle_FromStalk, char_script_Human, "Idle_FromStalk", sq_idx_Idle_FromStalk) // FUNCTION: SHH 0x10b40ab0
 
@@ -87,8 +87,8 @@ SCRIPT_SEQUENCE_TICK(seq_Idle_FromStalk, char_script_Human) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Idle_FromStalk)
 
 
-
-
+// Default walking and running in the forward half of the movement directions. Blends between ten clips: four
+// directions and an idle, each for walking and running. Also plays the player's breathing sound when running.
 short sq_idx_Omni_NavigationF;
 SCRIPT_SEQUENCE(seq_Omni_NavigationF, char_script_Human, "Omni_NavigationF", sq_idx_Omni_NavigationF) // FUNCTION: SHH 0x10b40cf0
 
@@ -109,7 +109,7 @@ SCRIPT_SEQUENCE_TICK(seq_Omni_NavigationF, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Omni_NavigationF)
 
 
-
+// Default walking and running in the backward half of the movement directions, blended like Omni_NavigationF.
 short sq_idx_Omni_NavigationB;
 SCRIPT_SEQUENCE(seq_Omni_NavigationB, char_script_Human, "Omni_NavigationB", sq_idx_Omni_NavigationB) // FUNCTION: SHH 0x10b40e80
 
@@ -131,7 +131,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Omni_NavigationB)
 
 
 
-
+// Turns left on the spot with empty hands, in a loop. The animation's own movement is off meanwhile.
 short sq_idx_TurnL;
 SCRIPT_SEQUENCE(seq_TurnL, char_script_Human, "TurnL", sq_idx_TurnL) // FUNCTION: SHH 0x10b41010
 
@@ -156,7 +156,7 @@ SCRIPT_SEQUENCE_TICK(seq_TurnL, char_script_Human) // FUNCTION: SHH 0x10b41200
 SCRIPT_SEQUENCE_INSTANCE(seq_TurnL)
 
 
-
+// Turns right on the spot with empty hands, in a loop. The animation's own movement is off meanwhile.
 short sq_idx_TurnR;
 SCRIPT_SEQUENCE(seq_TurnR, char_script_Human, "TurnR", sq_idx_TurnR) // FUNCTION: SHH 0x10b41230
 
@@ -184,8 +184,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_TurnR)
 
 
 
-
-
+// Idle of an injured character, in a loop. The hurt sequences replace the normal ones below 25% health or
+// inside certain level areas, but not during a conversation.
 short sq_idx_Hurt_Idle;
 SCRIPT_SEQUENCE(seq_Hurt_Idle, char_script_Human, "Hurt_Idle", sq_idx_Hurt_Idle) // FUNCTION: SHH 0x10b41450
 
@@ -203,7 +203,7 @@ SCRIPT_SEQUENCE_TICK(seq_Hurt_Idle, char_script_Human) // FUNCTION: SHH 0x10b415
 SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_Idle)
 
 
-
+// Look around for an injured character. Never played: when hurt, the idle code picks the hurt idle instead.
 short sq_idx_Hurt_Idle_Look;
 SCRIPT_SEQUENCE(seq_Hurt_Idle_Look, char_script_Human, "Hurt_Idle_Look", sq_idx_Hurt_Idle_Look) // FUNCTION: SHH 0x10b415c0
 
@@ -223,7 +223,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_Idle_Look)
 
 
 
-
+// Goes from the hurt idle into the combat stance. Same clip and behavior as the uninjured version.
 short sq_idx_Hurt_Idle_ToStalk;
 SCRIPT_SEQUENCE(seq_Hurt_Idle_ToStalk, char_script_Human, "Hurt_Idle_ToStalk", sq_idx_Hurt_Idle_ToStalk) // FUNCTION: SHH 0x10b41840
 
@@ -242,7 +242,7 @@ SCRIPT_SEQUENCE_TICK(seq_Hurt_Idle_ToStalk, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_Idle_ToStalk)
 
 
-
+// Leaves the combat stance when injured. Same clip as the uninjured version.
 short sq_idx_Hurt_Idle_FromStalk;
 SCRIPT_SEQUENCE(seq_Hurt_Idle_FromStalk, char_script_Human, "Hurt_Idle_FromStalk", sq_idx_Hurt_Idle_FromStalk) // FUNCTION: SHH 0x10b41ad0
 
@@ -261,8 +261,8 @@ SCRIPT_SEQUENCE_TICK(seq_Hurt_Idle_FromStalk, char_script_Human) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_Idle_FromStalk)
 
 
-
-
+// Walking and running of an injured character in the forward half of the directions. The clip for running
+// backward is the walking one.
 short sq_idx_Hurt_Omni_NavigationF;
 SCRIPT_SEQUENCE(seq_Hurt_Omni_NavigationF, char_script_Human, "Hurt_Omni_NavigationF", sq_idx_Hurt_Omni_NavigationF) // FUNCTION: SHH 0x10b41d10
 
@@ -284,8 +284,8 @@ SCRIPT_SEQUENCE_TICK(seq_Hurt_Omni_NavigationF, char_script_Human) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_Omni_NavigationF)
 
-
-
+// Movement of an injured character in the backward half of the directions. All backward clips are walks, also
+// at running speed.
 short sq_idx_Hurt_Omni_NavigationB;
 SCRIPT_SEQUENCE(seq_Hurt_Omni_NavigationB, char_script_Human, "Hurt_Omni_NavigationB", sq_idx_Hurt_Omni_NavigationB) // FUNCTION: SHH 0x10b41ea0
 
@@ -309,7 +309,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_Omni_NavigationB)
 
 
 
-
+// Turns left on the spot when injured, in a loop. The animation's own movement is off meanwhile.
 short sq_idx_Hurt_TurnL;
 SCRIPT_SEQUENCE(seq_Hurt_TurnL, char_script_Human, "Hurt_TurnL", sq_idx_Hurt_TurnL) // FUNCTION: SHH 0x10b42030
 
@@ -334,7 +334,7 @@ SCRIPT_SEQUENCE_TICK(seq_Hurt_TurnL, char_script_Human) // FUNCTION: SHH 0x10b42
 SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_TurnL)
 
 
-
+// Turns right on the spot when injured, in a loop. The animation's own movement is off meanwhile.
 short sq_idx_Hurt_TurnR;
 SCRIPT_SEQUENCE(seq_Hurt_TurnR, char_script_Human, "Hurt_TurnR", sq_idx_Hurt_TurnR) // FUNCTION: SHH 0x10b42250
 
@@ -362,8 +362,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Hurt_TurnR)
 
 
 
-
-
+// Default movement in the combat stance. It borrows the knife clips and blends between four directions and one
+// clip for standing still.
 short sq_idx_Omni_Stalk;
 SCRIPT_SEQUENCE(seq_Omni_Stalk, char_script_Human, "Omni_Stalk", sq_idx_Omni_Stalk) // FUNCTION: SHH 0x10b42470
 
@@ -382,7 +382,7 @@ SCRIPT_SEQUENCE_TICK(seq_Omni_Stalk, char_script_Human) // FUNCTION: SHH 0x10b42
 SCRIPT_SEQUENCE_INSTANCE(seq_Omni_Stalk)
 
 
-
+// Default left turn on the spot in the combat stance, with the knife clip.
 short sq_idx_TurnL_Stalk;
 SCRIPT_SEQUENCE(seq_TurnL_Stalk, char_script_Human, "TurnL_Stalk", sq_idx_TurnL_Stalk) // FUNCTION: SHH 0x10b425f0
 
@@ -407,7 +407,7 @@ SCRIPT_SEQUENCE_TICK(seq_TurnL_Stalk, char_script_Human) // FUNCTION: SHH 0x10b4
 SCRIPT_SEQUENCE_INSTANCE(seq_TurnL_Stalk)
 
 
-
+// Default right turn on the spot in the combat stance, with the knife clip.
 short sq_idx_TurnR_Stalk;
 SCRIPT_SEQUENCE(seq_TurnR_Stalk, char_script_Human, "TurnR_Stalk", sq_idx_TurnR_Stalk) // FUNCTION: SHH 0x10b42810
 
@@ -436,7 +436,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_TurnR_Stalk)
 
 
 
-
+// Wades through water. Uses the same slow clips as the movement in the combat stance.
 short sq_idx_Omni_Wade;
 SCRIPT_SEQUENCE(seq_Omni_Wade, char_script_Human, "Omni_Wade", sq_idx_Omni_Wade) // FUNCTION: SHH 0x10b42a30
 
@@ -455,7 +455,7 @@ SCRIPT_SEQUENCE_TICK(seq_Omni_Wade, char_script_Human) // FUNCTION: SHH 0x10b42b
 SCRIPT_SEQUENCE_INSTANCE(seq_Omni_Wade)
 
 
-
+// Turns left on the spot in water, with the clip of the combat stance.
 short sq_idx_TurnL_Wade;
 SCRIPT_SEQUENCE(seq_TurnL_Wade, char_script_Human, "TurnL_Wade", sq_idx_TurnL_Wade) // FUNCTION: SHH 0x10b42ba0
 
@@ -480,7 +480,7 @@ SCRIPT_SEQUENCE_TICK(seq_TurnL_Wade, char_script_Human) // FUNCTION: SHH 0x10b42
 SCRIPT_SEQUENCE_INSTANCE(seq_TurnL_Wade)
 
 
-
+// Turns right on the spot in water, with the clip of the combat stance.
 short sq_idx_TurnR_Wade;
 SCRIPT_SEQUENCE(seq_TurnR_Wade, char_script_Human, "TurnR_Wade", sq_idx_TurnR_Wade) // FUNCTION: SHH 0x10b42db0
 
@@ -509,7 +509,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_TurnR_Wade)
 
 
 
-
+// Meant for treading water, with the clips of the combat stance. No state of the character ever starts it.
 short sq_idx_Omni_Tread;
 SCRIPT_SEQUENCE(seq_Omni_Tread, char_script_Human, "Omni_Tread", sq_idx_Omni_Tread) // FUNCTION: SHH 0x10b42fc0
 
@@ -528,7 +528,7 @@ SCRIPT_SEQUENCE_TICK(seq_Omni_Tread, char_script_Human) // FUNCTION: SHH 0x10b43
 SCRIPT_SEQUENCE_INSTANCE(seq_Omni_Tread)
 
 
-
+// Left turn for treading water. Not used by any state, like the movement above.
 short sq_idx_TurnL_Tread;
 SCRIPT_SEQUENCE(seq_TurnL_Tread, char_script_Human, "TurnL_Tread", sq_idx_TurnL_Tread) // FUNCTION: SHH 0x10b43130
 
@@ -553,7 +553,7 @@ SCRIPT_SEQUENCE_TICK(seq_TurnL_Tread, char_script_Human) // FUNCTION: SHH 0x10b4
 SCRIPT_SEQUENCE_INSTANCE(seq_TurnL_Tread)
 
 
-
+// Right turn for treading water. Not used by any state either.
 short sq_idx_TurnR_Tread;
 SCRIPT_SEQUENCE(seq_TurnR_Tread, char_script_Human, "TurnR_Tread", sq_idx_TurnR_Tread) // FUNCTION: SHH 0x10b43340
 
@@ -584,9 +584,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_TurnR_Tread)
 
 
 
-
-
-
+// Dodge roll whose direction is chosen on entry, from the stick and the directions that avoid the attack. Back,
+// left and right switch to their own sequences at once; only the forward roll plays here. Turns on the roll
+// camera, which goes off again at tick 75.
 short sq_idx_DodgeRoll_Omni;
 SCRIPT_SEQUENCE(seq_DodgeRoll_Omni, char_script_Human, "DodgeRoll_Omni", sq_idx_DodgeRoll_Omni) // FUNCTION: SHH 0x10b43550
 
@@ -648,9 +648,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_DodgeRoll_Omni)
 
 
 
-
-
-
+// Rolls forward to dodge. As Alex the player can steer the roll. It makes a faint noise for the AI and raises
+// dust or a splash at tick 24. Counterattacks are offered from tick 60 to 80 while the targeting button is
+// held. From tick 75 on, moving or holding almost any button ends it.
 short sq_idx_DodgeRoll_Forward;
 SCRIPT_SEQUENCE(seq_DodgeRoll_Forward, char_script_Human, "DodgeRoll_Forward", sq_idx_DodgeRoll_Forward) // FUNCTION: SHH 0x10b43910
 
@@ -699,8 +699,8 @@ SCRIPT_SEQUENCE_TICK(seq_DodgeRoll_Forward, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_DodgeRoll_Forward)
 
-
-
+// Rolls backward to dodge. The roll camera goes off at tick 55, and moving or holding almost any button ends
+// the roll from tick 60 on. Both come earlier than in the other rolls.
 short sq_idx_DodgeRoll_Backward;
 SCRIPT_SEQUENCE(seq_DodgeRoll_Backward, char_script_Human, "DodgeRoll_Backward", sq_idx_DodgeRoll_Backward) // FUNCTION: SHH 0x10b43d80
 
@@ -753,7 +753,7 @@ SCRIPT_SEQUENCE_TICK(seq_DodgeRoll_Backward, char_script_Human) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_DodgeRoll_Backward)
 
 
-
+// Rolls to the left to dodge. Raises dust or a splash at tick 48.
 short sq_idx_DodgeRoll_Left;
 SCRIPT_SEQUENCE(seq_DodgeRoll_Left, char_script_Human, "DodgeRoll_Left", sq_idx_DodgeRoll_Left) // FUNCTION: SHH 0x10b442f0
 
@@ -803,7 +803,7 @@ SCRIPT_SEQUENCE_TICK(seq_DodgeRoll_Left, char_script_Human) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_DodgeRoll_Left)
 
 
-
+// Rolls to the right to dodge, played 25% faster than the roll to the left.
 short sq_idx_DodgeRoll_Right;
 SCRIPT_SEQUENCE(seq_DodgeRoll_Right, char_script_Human, "DodgeRoll_Right", sq_idx_DodgeRoll_Right) // FUNCTION: SHH 0x10b44760
 

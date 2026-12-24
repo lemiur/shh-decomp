@@ -6,7 +6,7 @@
 struct TCinemaFilterBloomFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10363310
 	static const char* XML_GetName() { return "CinemaFilterBloom"; }
-
+	// Starts disabled, with bloom from a quarter-size and a 1/32-size image for pixels brighter than 0.8.
 	TCinemaFilterBloomFX() // FUNCTION: SHH 0x10363250
 		: TXMLSpecialFX(XML_SFX_CINEMAFILTERBLOOM),
 		  m_bloomBand1ID(2),
@@ -31,7 +31,7 @@ struct TCinemaFilterBloomFX : public TXMLSpecialFX /* +0x0 */ {
 	float m_bloomBand2Intensity; /* +0x020 */
 	float m_bloomLuminanceThreshold; /* +0x024 */
 }; // sizeof 0x28
-
+// Counts this effect as a user of the cinema filters, only once.
 inline void TCinemaFilterBloomFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10363650
 {
 	if (m_inited)
@@ -41,7 +41,7 @@ inline void TCinemaFilterBloomFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0
 	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
 	pCF->Init();
 }
-
+// Gives up one use of the cinema filters.
 inline void TCinemaFilterBloomFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x103637f0
 {
 	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
@@ -49,7 +49,7 @@ inline void TCinemaFilterBloomFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x10363
 }
 
 #include "StdMem_Track.h"
-
+// Returns a new copy of the bloom settings, which the caller must delete.
 inline TXMLSpecialFX* TCinemaFilterBloomFX::CreateCopy() // FUNCTION: SHH 0x10363a60
 {
 	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
@@ -58,7 +58,7 @@ inline TXMLSpecialFX* TCinemaFilterBloomFX::CreateCopy() // FUNCTION: SHH 0x1036
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
 }
-
+// Passes the bloom settings and the on/off switch to the cinema filters.
 inline void TCinemaFilterBloomFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10363690
 {
 	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
@@ -67,7 +67,7 @@ inline void TCinemaFilterBloomFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x
 	pCF->SetBloomLuminanceThreshold(m_bloomLuminanceThreshold);
 	pCF->SetActiveBloom(m_enable);
 }
-
+// Blends the bloom settings. The bloom counts as on while either the old or the new setting is on.
 inline bool TCinemaFilterBloomFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10363820
 {
 	if (MixRatio > 1.0)
@@ -87,7 +87,7 @@ inline bool TCinemaFilterBloomFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXM
 	m_enable = pPrev->m_enable || pTarget->m_enable;
 	return true;
 }
-
+// Transfers the two blur sizes, their strengths and the brightness threshold to or from XML, with limits.
 inline void TCinemaFilterBloomFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10363330
 {
 	TXMLSpecialFX::XML_Serialize(f);
@@ -119,7 +119,7 @@ inline void TCinemaFilterBloomFX::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 	else if (m_bloomLuminanceThreshold > 100.0)
 		m_bloomLuminanceThreshold = 100.0f;
 }
-
+// Gives the bloom settings to the effects editor, without limiting them.
 inline void TCinemaFilterBloomFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10363550
 {
 	TXMLSpecialFX::Dbg_Serialize(f);
@@ -130,7 +130,7 @@ inline void TCinemaFilterBloomFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUN
 	f.XML_Attr("BloomBand2Intensity", m_bloomBand2Intensity);
 	f.XML_Attr("BloomLuminanceThreshold", m_bloomLuminanceThreshold);
 }
-
+// Copies all bloom settings.
 inline TXMLSpecialFX& TCinemaFilterBloomFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10363b30
 {
 	AssertType(otherEffect.GetType());

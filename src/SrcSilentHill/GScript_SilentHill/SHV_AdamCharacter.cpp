@@ -5,7 +5,7 @@ static scripting::TScriptCharacterDefImpl<char_script_Adam> tmp_cs_Adam_("Adam")
 
 bool char_script_Adam::m_unDeadStripped;
 // FUNCTION: SHH 0x10937970 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Adam@@@scripting@@UAEPAUTScriptCharacter@2@XZ
-
+// Sets up the data that all Adams share: the human attack, reaction and dodge tables, and Alex's face.
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Adam) // FUNCTION: SHH 0x10937190 // FUNCTION: SHH 0x10937210
 
 	m_classInfo->m_attackTable.Add("a_Human");
@@ -44,18 +44,18 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Adam) // FUNCTION: SHH 0x10937190 // FUN
 	FacialAnimation_Setup("Alex_MeshAnim_EyeBalls", "Alex_MeshAnim_EyeBrows", "Alex_MeshAnim_Eyes", "Alex_MeshAnim_Mouth", "Alex_MeshAnim_Head");
 
 }
-
+// Adds no states of its own: Adam idles, walks, limps and dies like any human.
 void char_script_Adam::AddStates() // FUNCTION: SHH 0x109373b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Adam); parent::AddStates();
 }
 
 
-
+// Loads nothing beyond the sounds that every human character needs.
 void char_script_Adam::PreCache() // FUNCTION: SHH 0x109373d0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Adam); }
 
-
+// Gives Adam 150 hit points, with 10 or less counting as critical.
 void char_script_Adam::InitScript() // FUNCTION: SHH 0x109373f0
 {
 	parent::InitScript();
@@ -82,22 +82,22 @@ void char_script_Adam::InitScript() // FUNCTION: SHH 0x109373f0
 
 
 }
-
+// Adds nothing to what every human does when a level starts.
 void char_script_Adam::InitInLevel() // FUNCTION: SHH 0x10937450
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Adam); }
 
-
+// Starts no effects of its own.
 void char_script_Adam::StartFX() // FUNCTION: SHH 0x10937470
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Adam); }
-
+// Has no effects of its own to stop.
 void char_script_Adam::StopFX() // FUNCTION: SHH 0x10937490
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Adam); }
 
-
+// Does nothing of its own each frame.
 void char_script_Adam::TickScript(float elapsed) // FUNCTION: SHH 0x109374b0
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Adam); }
 
-
+// Has no move conditions of its own; the human ones decide.
 bool char_script_Adam::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x109374e0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Adam); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
@@ -107,14 +107,14 @@ void char_script_Adam::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x1093
 }
 
 
-
+// Adds no rules of its own for AI actions; the human ones decide whether an action may start.
 bool char_script_Adam::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10937560
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Adam);
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 
 }
-
+// Leaves every AI action to the human script. Only the invalid action is swallowed here.
 void char_script_Adam::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10937590
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Adam);
@@ -123,7 +123,7 @@ void char_script_Adam::HandleAction(EAIActionType action, EAIScriptEvent event, 
 	case ACTIONTYPE_INVALID: switch (event) { default: break; } break;
 	default: parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted); break;
 	} }
-
+// Knows no script commands of its own; passes each one on to the human script.
 bool char_script_Adam::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x109375f0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Adam); return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
@@ -139,8 +139,8 @@ void char_script_Adam::HandleWoundDamageType(bool& bHandled, EAICharClass& attac
 
 
 
-
-
+// Updates the variables, then picks and runs the current state. The first-tick script runs once, after the
+// first state update, and the conditional scripts run on every tick.
 void char_script_Adam::TickStateManager(float elapsed) // FUNCTION: SHH 0x109376c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Adam);
@@ -157,7 +157,7 @@ void char_script_Adam::TickStateManager(float elapsed) // FUNCTION: SHH 0x109376
 
 
 
-
+// Has no variables of its own to update beyond the human ones.
 void char_script_Adam::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10937740
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Adam);
@@ -169,7 +169,7 @@ void char_script_Adam::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1093774
 
 
 
-
+// Does nothing special on Adam's first tick.
 void char_script_Adam::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10937770
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Adam);
@@ -180,7 +180,7 @@ void char_script_Adam::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x
 
 
 
-
+// Has no conditional scripts of its own; the check for being alive has an empty body.
 void char_script_Adam::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x109377a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Adam);

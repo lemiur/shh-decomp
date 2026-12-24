@@ -14,26 +14,26 @@ struct TXMLPropertyFormatter;
 struct TXMLSpecialFX;
 struct TDbgXmlPropertyReader;
 struct TGTickParams;
-
+// Creates the effect that belongs to an XML element name, when a list of effects is read.
 struct TXMLSpecialFXGroupList
 {
 	TXMLSpecialFX* operator()(TXMLPropertyFormatter& f, const char* name) const;
 };
-
+// A named list of special effects from XML. The group owns its effects.
 struct TXMLEffectsGroup
 {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x1035eb40
 	static const char* XML_GetName() { return "EffectsGroup"; }
-
+	// Starts without effects.
 	TXMLEffectsGroup() {} // FUNCTION: SHH 0x10362140
-
+	// Deletes the effects in the group.
 	~TXMLEffectsGroup() // FUNCTION: SHH 0x1035ea40
 	{
 		for (int i = 0; i < m_effects.Length(); ++i)
 			delete m_effects[i];
 		m_effects.Clear();
 	}
-
+	// Transfers the name of the group and its effects to or from XML.
 	void XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103621b0
 	{
 		f.XML_Attr("Name", m_name);
@@ -44,21 +44,21 @@ struct TXMLEffectsGroup
 	TArray<TXMLSpecialFX *> m_effects; /* +0x008 */
 	virtual bool IsGlobal() = 0; // vtbl slot 1
 }; // sizeof 0x28
-
+// The effects that are always on, at most one of each type.
 struct TGlobalEffectsList : public TXMLEffectsGroup
 {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10362220
 	static const char* XML_GetName() { return "Global"; }
 	virtual bool IsGlobal() { return true; } // FUNCTION: SHH 0x10362240
 };
-
+// The effects that are started by name, such as the blur while the player inspects something.
 struct TTriggerableEffectsList : public TXMLEffectsGroup
 {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10362250
 	static const char* XML_GetName() { return "Triggerable"; }
 	virtual bool IsGlobal() { return false; } // FUNCTION: SHH 0x10362270
 };
-
+// Creates the group that belongs to an XML element name, when a list of groups is read.
 struct TXMLEffectsGroupList
 {
 	TXMLEffectsGroup* operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10361f90
@@ -78,7 +78,7 @@ struct TXMLEffectsGroupList
 		return 0;
 	}
 };
-
+// Holds the global and the triggerable effects, and deletes them in the end.
 struct TXMLEffectsGroupManager
 {
 	TXMLEffectsGroupManager() // FUNCTION: SHH 0x1081acc0
@@ -98,7 +98,7 @@ struct TXMLEffectsGroupManager
 	}
 	TArray<TXMLEffectsGroup *> m_effectsGroup; /* +0x000 */
 }; // sizeof 0x20
-
+// Loads the special effects (fog, weather, camera filters) from XML and starts and stops them.
 struct TXMLSpecialFXManager : public IObject /* +0x0 */ {
 	INSTANCE_DECLARE(TXMLSpecialFXManager, IObject, true) // FUNCTION: SHH 0x1081ab70 // FUNCTION: SHH 0x1081aba0 // FUNCTION: SHH 0x1081ac20 // FUNCTION: SHH 0x1081ac50 // FUNCTION: SHH 0x1081ac70
 	typedef IObject Parent;
@@ -154,7 +154,7 @@ private:
 		p->XML_Serialize(f); \
 		return p; \
 	}
-
+// Creates the effect with this XML element name and reads its settings. Returns null for an unknown name.
 inline TXMLSpecialFX* TXMLSpecialFXGroupList::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10362550
 {
 	XML_SPECIAL_FX(TDepthOfFieldFX)

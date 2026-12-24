@@ -33,7 +33,7 @@
 
 
 
-
+// Sets the default retreat distance of 240 units and then reads the value from the AI database.
 void TAISensorNeedlerRetreatPosition::InitSensor(EAISensorType eSensorType, TAI* pAI) // FUNCTION: SHH 0x10dfc720
 {
 	Parent::InitSensor(eSensorType, pAI);
@@ -48,9 +48,9 @@ void TAISensorNeedlerRetreatPosition::InitSensor(EAISensorType eSensorType, TAI*
 
 
 
-
-
-
+// When the target character is within 96 units, looks for a retreat position on the Needler's side of it:
+// reachable without passing the target, and below a ceiling of suitable height to jump to. Otherwise, or if
+// there is none, the Needler has no retreat position.
 bool TAISensorNeedlerRetreatPosition::UpdateSensor() // FUNCTION: SHH 0x10dfc760
 {
 
@@ -161,8 +161,8 @@ bool TAISensorNeedlerRetreatPosition::UpdateSensor() // FUNCTION: SHH 0x10dfc760
 
 
 
-
-
+// Reads the retreat distance from the sensor's database record. Keeps the present value if the field is
+// missing.
 void TAISensorNeedlerRetreatPosition::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10dfd260
 {
 	Parent::NotifyDatabaseRefreshed();

@@ -29,8 +29,8 @@ physics::TRagdoll::TGlobalMotorSettings physics::TRagdoll::m_globalMotorSettings
 
 
 
-
-
+// Keeps a reference to a Havok ragdoll. SetOwner() and SetupRagdoll() must follow before it can be started. A
+// null ragdoll only gives an assert and leaves m_RagdollInstance uninitialized.
 physics::TRagdoll::TRagdoll(hkaRagdollInstance* hvkRagdoll) // FUNCTION: SHH 0x10f96c20
 	: m_RagdollSetup(false), m_Owner(0), m_RagdollMgr(0), m_bActive(false)
 {
@@ -48,7 +48,7 @@ physics::TRagdoll::TRagdoll(hkaRagdollInstance* hvkRagdoll) // FUNCTION: SHH 0x1
 
 
 }
-
+// Takes the ragdoll out of the world if it is there, and deletes it.
 physics::TRagdoll::~TRagdoll() // FUNCTION: SHH 0x10f96d70
 {
 	if (m_RagdollInstance)
@@ -83,18 +83,18 @@ physics::TRagdoll::~TRagdoll() // FUNCTION: SHH 0x10f96d70
 
 
 
-
+// Returns the number of ragdoll bones; each of them has one rigid body.
 unsigned int physics::TRagdoll::GetNumRigidBodies() // FUNCTION: SHH 0x10f96e50
 {
 	return m_RagdollInstance->getNumBones();
 }
-
+// Copies the ragdoll's reference pose, with each bone relative to its parent.
 void physics::TRagdoll::GetReferencePoseInLocalSpace(hkLocalBuffer<hkQsTransform>& pose) // FUNCTION: SHH 0x10f96e70
 {
 	MemCpy(pose.begin(), m_RagdollInstance->m_skeleton->m_referencePose, m_RagdollInstance->m_skeleton->m_numBones * sizeof(hkQsTransform));
 }
 
-
+// Copies the current pose of the animated skeleton in metres, with each bone relative to its parent.
 void physics::TRagdoll::GetAnimationPoseInLocalSpace(hkLocalBuffer<hkQsTransform>& pose) // FUNCTION: SHH 0x10f96eb0
 {
 	hkaPose* pPose = m_hvkSkel->GetCurrentPose();
@@ -102,20 +102,20 @@ void physics::TRagdoll::GetAnimationPoseInLocalSpace(hkLocalBuffer<hkQsTransform
 	MemCpy(pose.begin(), pPose->getPoseLocalSpace().begin(), pSkel->m_numBones * sizeof(hkQsTransform));
 	ConvertPoseToMeters(pose, pPose->getSkeleton()->m_numBones);
 }
-
+// Gets the ragdoll's reference pose, both relative to the parent bones and in model space.
 void physics::TRagdoll::GetReferencePose(hkLocalBuffer<hkQsTransform>& localPose, hkLocalBuffer<hkQsTransform>& modelPose) // FUNCTION: SHH 0x10f96f30
 {
 	GetReferencePoseInLocalSpace(localPose);
 	hkaSkeletonUtils::transformLocalPoseToModelPose(m_RagdollInstance->m_skeleton->m_numBones, m_RagdollInstance->m_skeleton->m_parentIndices, localPose.begin(), modelPose.begin());
 }
-
+// Gets the animated skeleton's current pose in metres, both relative to the parent bones and in model space.
 void physics::TRagdoll::GetAnimationPose(hkLocalBuffer<hkQsTransform>& localPose, hkLocalBuffer<hkQsTransform>& modelPose) // FUNCTION: SHH 0x10f96f90
 {
 	hkaPose* pPose = m_hvkSkel->GetCurrentPose();
 	GetAnimationPoseInLocalSpace(localPose);
 	hkaSkeletonUtils::transformLocalPoseToModelPose(pPose->getSkeleton()->m_numBones, pPose->getSkeleton()->m_parentIndices, localPose.begin(), modelPose.begin());
 }
-
+// Converts the bone positions of a pose from inches to metres.
 void physics::TRagdoll::ConvertPoseToMeters(hkLocalBuffer<hkQsTransform>& pose, unsigned int numBones) // FUNCTION: SHH 0x10f97000 // Verify the three inch-to-meter constant relocations.
 {
 
@@ -126,7 +126,7 @@ void physics::TRagdoll::ConvertPoseToMeters(hkLocalBuffer<hkQsTransform>& pose, 
 		pose.begin()[i].m_translation(2) *= INCH_TO_METER;
 	}
 }
-
+// Converts the bone positions of a pose from metres to inches.
 void physics::TRagdoll::ConvertPoseToInches(hkLocalBuffer<hkQsTransform>& pose, unsigned int numBones) // FUNCTION: SHH 0x10f970f0 // Verify the three meter-to-inch constant relocations.
 {
 
@@ -137,7 +137,7 @@ void physics::TRagdoll::ConvertPoseToInches(hkLocalBuffer<hkQsTransform>& pose, 
 		pose.begin()[i].m_translation(2) *= METER_TO_INCH;
 	}
 }
-
+// Returns the number of bones in the animated skeleton.
 int physics::TRagdoll::GetNumAnimBones() // FUNCTION: SHH 0x10f971e0
 {
 	return m_hvkSkel->GetCurrentPose()->getSkeleton()->m_numBones;
@@ -145,17 +145,17 @@ int physics::TRagdoll::GetNumAnimBones() // FUNCTION: SHH 0x10f971e0
 
 
 }
-
+// Returns the number of bones in the ragdoll.
 int physics::TRagdoll::GetNumRagdollBones() // FUNCTION: SHH 0x10f97210
 {
 	return m_RagdollInstance->m_skeleton->m_numBones;
 }
-
+// Does nothing; the pose is left as it was.
 void physics::TRagdoll::GetRagdollPoseInLocalSpace(hkLocalBuffer<hkQsTransform>& pose) // FUNCTION: SHH 0x10f97230
 {
 
 }
-
+// Sets the default strength of the joint motors, which every ragdoll gets when it is set up.
 physics::TRagdoll::TGlobalMotorSettings::TGlobalMotorSettings() // FUNCTION: SHH 0x10f97240
 {
 	m_maxForce = 40.0f;
@@ -163,7 +163,7 @@ physics::TRagdoll::TGlobalMotorSettings::TGlobalMotorSettings() // FUNCTION: SHH
 	m_proportionalRecoveryVelocity = 2.0f;
 	m_constantRecoveryVelocity = 1.0f;
 }
-
+// Moves the ragdoll's free bodies to the current animation pose and stops them. Skips fixed and keyframed ones.
 void physics::TRagdoll::SetKeyframedBonesFromAnim(float elapsed, const TMatrix4& modelToWorld) // FUNCTION: SHH 0x10f97290
 {
 	hkLocalBuffer<hkQsTransform> ragdollModelSpace(GetNumRagdollBones());
@@ -198,7 +198,7 @@ void physics::TRagdoll::SetKeyframedBonesFromAnim(float elapsed, const TMatrix4&
 	}
 
 }
-
+// Copies the ragdoll's pose to the animated skeleton, and stops the ragdoll's keyframed bodies.
 void physics::TRagdoll::SetKeyframedBonesFromRagdoll(const TMatrix4& modelToWorld) // FUNCTION: SHH 0x10f97730
 {
 	hkLocalBuffer<hkQsTransform> ragdollModelSpace(GetNumRagdollBones());
@@ -239,7 +239,7 @@ void physics::TRagdoll::SetKeyframedBonesFromRagdoll(const TMatrix4& modelToWorl
 
 
 }
-
+// Prepares a new ragdoll once: its motors, inertia and collision filter, and the character's current pose.
 void physics::TRagdoll::SetupRagdoll() // FUNCTION: SHH 0x10f97c50
 {
 	if (m_RagdollSetup)
@@ -380,7 +380,7 @@ void physics::TRagdoll::SetupRagdoll() // FUNCTION: SHH 0x10f97c50
 
 
 }
-
+// Puts the ragdoll at the given place in its reference pose, not in the pose of the animation.
 void physics::TRagdoll::SetRagdollPosition(TMatrix4& worldTM) // FUNCTION: SHH 0x10f98940
 {
 	hkLocalBuffer<hkQsTransform> poseModelSpace(m_RagdollInstance->m_skeleton->m_numBones);
@@ -400,7 +400,7 @@ void physics::TRagdoll::SetRagdollPosition(TMatrix4& worldTM) // FUNCTION: SHH 0
 
 
 }
-
+// Copies the ragdoll's pose to the animated skeleton, so that the character is drawn as physics moves it.
 void physics::TRagdoll::Tick(float elapsed, const TMatrix4& modelToWorld) // FUNCTION: SHH 0x10f98b20
 {
 	if (!m_RagdollInstance || !m_bActive)
@@ -448,7 +448,7 @@ void physics::TRagdoll::Tick(float elapsed, const TMatrix4& modelToWorld) // FUN
 	pSkelPose->syncLocalSpace();
 	pSkelPose->syncModelSpace();
 }
-
+// Adds the ragdoll to the world in the current animation pose. Does nothing if it is already active.
 void physics::TRagdoll::StartRagdoll(float elapsed) // FUNCTION: SHH 0x10f990d0
 {
 	if (m_bActive)
@@ -473,7 +473,7 @@ void physics::TRagdoll::StartRagdoll(float elapsed) // FUNCTION: SHH 0x10f990d0
 
 
 }
-
+// Sets the object that the ragdoll belongs to, and looks up the ragdoll manager of its mesh.
 void physics::TRagdoll::SetOwner(IObject* pOwner) // FUNCTION: SHH 0x10f99180
 {
 	m_Owner = pOwner;
@@ -484,7 +484,7 @@ void physics::TRagdoll::SetOwner(IObject* pOwner) // FUNCTION: SHH 0x10f99180
 
 
 }
-
+// Looks up the animated skeleton of the owner's mesh.
 void physics::TRagdoll::InitSkel() // FUNCTION: SHH 0x10f99200
 {
 	if (m_Owner && m_Owner->Mesh())
@@ -492,7 +492,7 @@ void physics::TRagdoll::InitSkel() // FUNCTION: SHH 0x10f99200
 
 
 }
-
+// Returns the index of the ragdoll bone with this name, or -1 if there is none.
 int physics::TRagdoll::GetRagdollBoneByName(const TIDString& name) // FUNCTION: SHH 0x10f99260
 {
 	for (unsigned int i = 0; i < (unsigned int)m_RagdollInstance->m_skeleton->m_numBones; ++i)
@@ -502,25 +502,25 @@ int physics::TRagdoll::GetRagdollBoneByName(const TIDString& name) // FUNCTION: 
 	}
 	return -1;
 }
-
+// Returns the name of a ragdoll bone. The assert also rejects index 0, although that is a valid bone.
 const char* physics::TRagdoll::GetRagdollBoneName(int index) // FUNCTION: SHH 0x10f99350 // Open. Verify the assertion file and static relocations.
 {
 	ASSERT(index > 0 && index < m_RagdollInstance->m_skeleton->m_numBones);
 	return m_RagdollInstance->m_skeleton->m_bones[index]->m_name;
 }
-
+// Returns the instance name of the object that the ragdoll belongs to.
 const TIDString& physics::TRagdoll::GetOwnerInstanceName() const // FUNCTION: SHH 0x10f993c0
 {
 	return m_Owner->m_instanceName;
 }
-
+// Returns the world position of a ragdoll bone's body in game units.
 TVector physics::TRagdoll::GetPositionOfRagdollBone(int bone) // FUNCTION: SHH 0x10f993e0
 {
 	ASSERT(bone >= 0 && bone < m_RagdollInstance->m_skeleton->m_numBones);
 	return ToSlayerVector(m_RagdollInstance->m_rigidBodies[bone]->getTransform().getTranslation());
 
 }
-
+// Moves and turns the body of one bone, and wakes the ragdoll's other bodies so that they follow it.
 void physics::TRagdoll::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, const TMatrix4& modelToWorld) // FUNCTION: SHH 0x10f99470
 {
 	hkpRigidBody* pRigidBody = GetRidigBodyByBoneName(boneName);
@@ -542,7 +542,7 @@ void physics::TRagdoll::SetTranslationOfFrozenRagdollBone(const TIDString& boneN
 	}
 
 }
-
+// Lets physics move a frozen bone again. Always returns false.
 bool physics::TRagdoll::UnfreezeTranslationOfRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x10f99630
 {
 	hkpRigidBody* rb = GetRidigBodyByBoneName(boneName);
@@ -552,7 +552,7 @@ bool physics::TRagdoll::UnfreezeTranslationOfRagdollBone(const TIDString& boneNa
 
 
 }
-
+// Fixes one bone in the world, so that the ragdoll hangs from it. Always returns false, even on success.
 bool physics::TRagdoll::FreezeTranslationOfRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x10f99670
 {
 	hkpRigidBody* rb = GetRidigBodyByBoneName(boneName);
@@ -562,7 +562,7 @@ bool physics::TRagdoll::FreezeTranslationOfRagdollBone(const TIDString& boneName
 
 
 }
-
+// Returns the rigid body of the bone with this name, or null if there is none.
 hkpRigidBody* physics::TRagdoll::GetRidigBodyByBoneName(const TIDString& boneName) // FUNCTION: SHH 0x10f996b0
 {
 	for (int i = 0; i < m_RagdollInstance->m_skeleton->m_numBones; ++i)

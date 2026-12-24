@@ -15,7 +15,7 @@
 #include "input.h"
 #include <dinput.h>
 #include "GObjects/ILevelProperties.h"
-
+// Returns the engine interface.
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
@@ -30,19 +30,19 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-
+// Clears the render timings of one script class. Always returns true, to go on with the next class.
 static bool L_ClearProfileRender(TScriptDef* pDef, int depth, void* pAppData)
 {
 	pDef->m_renderProfile.Reset();
 	return true;
 }
-
+// Clears the tick timings of one script class, and returns true to go on with the next.
 static bool L_ClearProfileTick(TScriptDef* pDef, int depth, void* pAppData)
 {
 	pDef->m_tickProfile.Reset();
 	return true;
 }
-
+// Starts at normal speed, not frozen, with the game clocks at zero and the debug stopwatch stopped.
 TManager_Time::TManager_Time(TGameStatus* pStatus) : TManager_Base(pStatus) // FUNCTION: SHH 0x1024d9c0
 {
 
@@ -100,12 +100,12 @@ float TManager_Time::QueryModifyTimescale() // FUNCTION: SHH 0x1024dba0
 		scale = 0.0f;
 	return scale;
 }
-
+// Returns whether the debug freeze has stopped game time.
 bool TManager_Time::IsFrozen() // FUNCTION: SHH 0x1024de30
 {
 	return inTimeFreezeMode;
 }
-
+// Freezes game time or lets it run again. Letting it run also turns off the AI log (logTransInfo).
 void TManager_Time::SetFrozen(bool bState) // FUNCTION: SHH 0x1024de50
 {
 	inTimeFreezeMode = bState;
@@ -113,14 +113,14 @@ void TManager_Time::SetFrozen(bool bState) // FUNCTION: SHH 0x1024de50
 	if (!bState)
 		IStandard->base.pIF->pDynamicParams->logTransInfo = false;
 }
-
+// Cancels the hold and ramp-down of the last ScaleTime(). A ramp-up that is still running goes on.
 void TManager_Time::ResetTimeScale() // FUNCTION: SHH 0x1024de80
 {
 	m_rampDownTicks = 0;
 	m_holdTicks = 0;
 	m_rampDownTicks = 0; // NOTE: Retail clears the ramp-down count twice.
 }
-
+// Turns real frame time into game time: caps it at 0.5 s, then applies time scales and the debug freeze.
 void TManager_Time::Frame_Enter(float& elapsed) // FUNCTION: SHH 0x1024deb0
 {
 	totalElapsedGameTimeWithPause += elapsed;
@@ -322,7 +322,7 @@ void TManager_Time::Frame_Enter(float& elapsed) // FUNCTION: SHH 0x1024deb0
 	totalElapsedGameTime += elapsed;
 	modifiedElapsedTime = elapsed;
 }
-
+// Does nothing: game time can't be moved forward by hand.
 void TManager_Time::Advance_GameElapsed(float t) // FUNCTION: SHH 0x1024e8b0
 {
 
@@ -330,13 +330,13 @@ void TManager_Time::Advance_GameElapsed(float t) // FUNCTION: SHH 0x1024e8b0
 
 
 }
-
+// Drops the last pushed time scale and ends its countdown. Nothing starts such a countdown.
 void TManager_Time::ClearTimedTimeScale() // FUNCTION: SHH 0x1024e8c0
 {
 	TimeScalePop(m_lastInterpTicks);
 	m_timeToPop = 0.0f;
 }
-
+// Changes speed over rampUpTicks frames, stays for holdTicks, then returns to normal over rampDownTicks.
 void TManager_Time::ScaleTime(float scale, int rampUpTicks, int holdTicks, int rampDownTicks) // FUNCTION: SHH 0x1024e8f0
 {
 	m_targetTimeScale = scale;
@@ -344,7 +344,7 @@ void TManager_Time::ScaleTime(float scale, int rampUpTicks, int holdTicks, int r
 	m_holdTicks = holdTicks;
 	m_rampDownTicks = rampDownTicks;
 }
-
+// Gives real-time objects the time that slow motion took away, and runs the semicolon-key stopwatch.
 void TManager_Time::Frame_Tick(float elapsed) // FUNCTION: SHH 0x1024e930
 {
 	float trueElapsed = GetTrueElapsed();
@@ -375,7 +375,7 @@ void TManager_Time::Frame_Tick(float elapsed) // FUNCTION: SHH 0x1024e930
 		}
 	}
 }
-
+// Shows the debug stopwatch in seconds at the top left, while it runs or holds a stopped time.
 void TManager_Time::Frame_PostRender() // FUNCTION: SHH 0x1024eaf0
 {
 	if (m_stopwatchRunning || m_stopwatchLast != 0.0)

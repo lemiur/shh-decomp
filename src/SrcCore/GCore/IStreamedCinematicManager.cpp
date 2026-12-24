@@ -69,8 +69,8 @@ int IStreamedCinematicManager::m_cameraControlledCineCount = 0;
 
 
 
-
-
+// Shows an object by unghosting it, or hides it by ghosting it. Leaves it alone when it is already in that
+// state.
 static void Object_SetVisible(IObject* obj, bool visible) // FUNCTION: SHH 0x1076c8e0 static Object_SetVisible
 {
 	if (visible && obj->Ghosted())
@@ -85,7 +85,7 @@ static void Object_SetVisible(IObject* obj, bool visible) // FUNCTION: SHH 0x107
 
 
 
-
+// Deletes the meshes that were queued with AddDeletableMesh() and empties the queue.
 void IStreamedCinematicManager::ClearDeletableMeshes() // FUNCTION: SHH 0x10768620 // Verify the mesh-list storage, deletion slot, and clear call.
 {
 	for (int i = 0; i < s_dpMeshesToDelete.Length(); ++i)
@@ -108,7 +108,7 @@ void IStreamedCinematicManager::ClearDeletableMeshes() // FUNCTION: SHH 0x107686
 
 
 
-
+// Starts unbound: no object, mesh, character or animation, not hidden, and a saved render scale of 1.
 TStreamedCinematicObject::TStreamedCinematicObject() // FUNCTION: SHH 0x107686a0
 	: m_pCharacter(0), m_pObject(0), m_mesh(0), m_pAnimMesh(0), m_idxAnim(-1),
 	  m_startGhosted(false), m_startAnimGhosted(false), m_endGhosted(false), m_renderDisabled(false),
@@ -119,7 +119,7 @@ TStreamedCinematicObject::~TStreamedCinematicObject() // FUNCTION: SHH 0x1076878
 
 
 
-
+// Reads the name of the submesh to link.
 void TCinMeshRenderLink::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x107687e0 // Needs the original XML formatter expansion and property call sequence.
 {
 	formatter.XML_Attr("Name", m_subMeshName);
@@ -165,8 +165,8 @@ INSTANCE_IMPLEMENT(IStreamedCinematicManager, IEntity) // FUNCTION: SHH 0x107688
 
 
 
-
-
+// Starts idle, with no cinematic loaded. By default it can be triggered again, does not loop, and plays its
+// soundtrack automatically.
 IStreamedCinematicManager::IStreamedCinematicManager() // FUNCTION: SHH 0x10768890
 	: m_bMuteMusicBus(true), m_bMuteAmbianceBus(true), m_bMuteExplosionsBus(true),
 	  m_bMuteImpactsBus(true), m_bMuteAllOtherBusses(true), m_streamLevelDataWhilePlaying(false),
@@ -210,8 +210,8 @@ IStreamedCinematicManager::~IStreamedCinematicManager() // FUNCTION: SHH 0x10768
 
 
 
-
-
+// Exposes the stream name, the audio override, the sound settings, retriggering, looping, the ghosting of other
+// NPCs and the playing order to the editor.
 void IStreamedCinematicManager::Prop_Serialize() // FUNCTION: SHH 0x10768d40
 {
 	IObject::Prop_Serialize();
@@ -239,8 +239,8 @@ void IStreamedCinematicManager::Prop_Serialize() // FUNCTION: SHH 0x10768d40
 
 
 
-
-
+// Precaches the cinematic, its event XML and what the events need. The XML is taken in binary form when that is
+// enabled and exists. Cinematic m07_030_010 also gets its German event file.
 void IStreamedCinematicManager::PreCache() // FUNCTION: SHH 0x10768f10
 {
 	Mem_PushCategory("PreCacheCinematic", MEMORYGROUP_CINEMATIC);
@@ -277,13 +277,13 @@ void IStreamedCinematicManager::PreCache() // FUNCTION: SHH 0x10768f10
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 	Mem_PopCategory("PreCacheCinematic");
 }
-
+// Returns the size of the cinematic's animations in bytes. The cinematic must be loaded.
 int IStreamedCinematicManager::GetAnimSize() // FUNCTION: SHH 0x107691c0 // The reconstructed body still differs from retail in the compiler comparison.
 {
 	return m_assetData->GetAnimSize();
 }
 
-
+// Creates the event manager, which preloads what its events need. m07_030_010 gets one for German as well.
 void IStreamedCinematicManager::PreCacheStreamedCinematic() // FUNCTION: SHH 0x107691f0
 {
 	if (!m_strCinematicStream.IsEmpty())
@@ -299,7 +299,7 @@ void IStreamedCinematicManager::PreCacheStreamedCinematic() // FUNCTION: SHH 0x1
 		TTimerManager::PopTimer(__FILE__, __LINE__);
 	}
 }
-
+// Loads and locks the cinematic and creates its event manager. Returns false if the cinematic can't load.
 bool IStreamedCinematicManager::Init() // FUNCTION: SHH 0x10769300
 {
 	if (!IObject::Init())
@@ -346,7 +346,7 @@ bool IStreamedCinematicManager::Init() // FUNCTION: SHH 0x10769300
 	return true;
 }
 
-
+// Binds the cinematic to the level's objects, and loads its animations now unless it has a playing order.
 void IStreamedCinematicManager::InitInLevel() // FUNCTION: SHH 0x107695d0
 {
 	InitCinematic();
@@ -356,7 +356,7 @@ void IStreamedCinematicManager::InitInLevel() // FUNCTION: SHH 0x107695d0
 		InitializeObjects();
 	}
 }
-
+// Unlocks and drops the cinematic resource, unless the resource system is already gone.
 void IStreamedCinematicManager::CleanData() // FUNCTION: SHH 0x10769600
 {
 	if (m_assetData.IsPtrValid())
@@ -368,7 +368,7 @@ void IStreamedCinematicManager::CleanData() // FUNCTION: SHH 0x10769600
 		}
 	}
 }
-
+// Loads the cinematic's animations. Returns false if that fails, but true if there is no cinematic.
 bool IStreamedCinematicManager::LoadAnims() // FUNCTION: SHH 0x10769690
 {
 	if (m_assetData.IsPtrValid())
@@ -388,7 +388,7 @@ bool IStreamedCinematicManager::LoadAnims() // FUNCTION: SHH 0x10769690
 	return true;
 }
 
-
+// Frees the cinematic's animations and marks the cinematic as not loaded.
 void IStreamedCinematicManager::FreeAnims() // FUNCTION: SHH 0x10769750
 {
 	if (m_assetData.IsPtrValid())
@@ -402,7 +402,7 @@ void IStreamedCinematicManager::FreeAnims() // FUNCTION: SHH 0x10769750
 		m_isCinematicLoaded = false;
 	}
 }
-
+// Sets flags on the skeleton animations the resource depends on, including those of nested cinematics.
 void IStreamedCinematicManager::SetDependencyFlags(TResource_Base* resource, unsigned int flags) // FUNCTION: SHH 0x10769800
 {
 	if (!resource)
@@ -426,7 +426,7 @@ void IStreamedCinematicManager::SetDependencyFlags(TResource_Base* resource, uns
 		}
 	}
 }
-
+// Loads the animations, then poses the objects that start in place. Returns true even if loading fails.
 bool IStreamedCinematicManager::InitFinal() // FUNCTION: SHH 0x10769930
 {
 	LoadAnims();
@@ -437,8 +437,8 @@ bool IStreamedCinematicManager::InitFinal() // FUNCTION: SHH 0x10769930
 
 
 
-
-
+// Sets up the events, subtitles, objects and soundtrack of the cinematic. The soundtrack is the sound chosen in
+// the editor, or else the one named by the audio override or by the cinematic.
 void IStreamedCinematicManager::InitCinematic() // FUNCTION: SHH 0x10769950
 {
 	Mem_PushCategory("StreamedCinematic", MEMORYGROUP_CINEMATIC);
@@ -455,12 +455,12 @@ void IStreamedCinematicManager::InitCinematic() // FUNCTION: SHH 0x10769950
 	IObject::InitInLevel();
 	Mem_PopCategory("StreamedCinematic");
 }
-
+// Adds nothing of its own to what the entity draws in the editor.
 void IStreamedCinematicManager::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10769a60
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
-
+// Returns the cinematic's record of the object with this name, or 0 if there is none.
 TStreamedCinematicObject* IStreamedCinematicManager::FindObject(const TIDString& meshName) const // FUNCTION: SHH 0x10769a80
 {
 	for (int i = 0; i < m_dObject.Length(); ++i)
@@ -471,7 +471,7 @@ TStreamedCinematicObject* IStreamedCinematicManager::FindObject(const TIDString&
 	}
 	return 0;
 }
-
+// Ghosts or unghosts the level object bound to this name. Does nothing if no object is bound.
 void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide) // FUNCTION: SHH 0x10769af0 // Verify the PC ghost and unghost virtual slots.
 {
 	TStreamedCinematicObject* pObject = FindObject(meshName);
@@ -492,8 +492,8 @@ void IStreamedCinematicManager::HideObject(const TIDString& meshName, bool hide)
 
 
 
-
-
+// Moves every object marked for startup positioning to the start of the first shot that animates it, and puts
+// its animated mesh in the first pose of that shot.
 void IStreamedCinematicManager::InitializeObjects() // FUNCTION: SHH 0x10769b60
 {
 	for (int i = 0, n = m_dObject.Length(); i < n; ++i)
@@ -554,9 +554,9 @@ void IStreamedCinematicManager::InitializeObjects() // FUNCTION: SHH 0x10769b60
 
 
 
-
-
-
+// Adds a record for one of the cinematic's objects and binds it to the named level instance. If that instance
+// doesn't exist yet, the record stays unbound until AssignMeshInstance(). Returns false if the object already
+// has a record or is not in the cinematic.
 bool IStreamedCinematicManager::ReserveMeshInstance(const TIDString& meshName, bool setPositionAtStartup, const TString& instanceName) // FUNCTION: SHH 0x1076a030
 {
 	if (FindObject(meshName))
@@ -593,7 +593,7 @@ bool IStreamedCinematicManager::ReserveMeshInstance(const TIDString& meshName, b
 	return false;
 }
 
-
+// Snaps an instance to the object's last pose in its last animated shot. Shot 0 is never considered.
 bool IStreamedCinematicManager::SetMeshInstanceToFinalPosition(const TIDString& meshName, const TString& instanceName) // FUNCTION: SHH 0x1076a360
 {
 	TMatrix4 matrix;
@@ -650,9 +650,9 @@ bool IStreamedCinematicManager::SetMeshInstanceToFinalPosition(const TIDString& 
 
 
 
-
-
-
+// Binds a level instance to an object that already has a record; a cinematics player stands for the real
+// player. endGhosted hides the instance when the cinematic stops. Returns false if there is no record or the
+// instance has no mesh.
 bool IStreamedCinematicManager::AssignMeshInstance(const TIDString& meshName, IObject* pInstance, bool endGhosted) // FUNCTION: SHH 0x1076a9b0
 {
 	TStreamedCinematicObject* pObj = FindObject(meshName);
@@ -803,7 +803,7 @@ bool IStreamedCinematicManager::LoadMesh(const TIDString& meshName, const char* 
 		Warning(WARNING_Cinematics, TString("Cinematic %s: Object %s refers to auto-load-mesh named %s, but this could not be found!", *m_strCinematicStream, meshName.ToCharPtr(), targetName));
 	return success;
 }
-
+// Moves an effect group to position, turned about the X, Y and Z axes by the angles in rotation (radians).
 void L_SetOffset(IFXGroup* pGroup, const TVector& position, const TVector& rotation) // FUNCTION: SHH 0x1076b840
 {
 	TRotation rotX(g_vX, rotation.x);
@@ -818,8 +818,8 @@ void L_SetOffset(IFXGroup* pGroup, const TVector& position, const TVector& rotat
 	pGroup->UpdatePosition(mat4);
 }
 
-
-
+// Adds an effect to a bound object, on the named attachment point, bone or mesh. Without an attachment name the
+// effect is only placed at the offset. TriggerFX() finds the effect by refID.
 void IStreamedCinematicManager::LoadFX(const TIDString& meshName, TFXHandle* pFX, const char* refID, const TVector& offset, const TVector& rotationDegrees, const TIDString& attachmentName) // FUNCTION: SHH 0x1076bc60
 {
 	if (!pFX)
@@ -869,7 +869,7 @@ void IStreamedCinematicManager::LoadFX(const TIDString& meshName, TFXHandle* pFX
 	}
 }
 
-
+// Sends msg to the object's first effect with this refID, ignoring case. Unknown names do nothing.
 void IStreamedCinematicManager::TriggerFX(const TIDString& meshName, const char* refID, EParticleEventMsg msg) // FUNCTION: SHH 0x1076c0b0
 {
 	TStreamedCinematicObject* pObject = FindObject(meshName);
@@ -885,12 +885,12 @@ void IStreamedCinematicManager::TriggerFX(const TIDString& meshName, const char*
 		}
 	}
 }
-
+// Returns true if a cinematic is loaded and it has its own camera animation.
 bool IStreamedCinematicManager::ContainsCameraData() // FUNCTION: SHH 0x1076c170 // Verify expansion of the cinematic's camera predicate.
 {
 	return m_assetData.IsPtrValid() && m_assetData->ContainsCameraData();
 }
-
+// Returns the first playing cinematic that has its own camera, or 0 if there is none.
 IStreamedCinematicManager* IStreamedCinematicManager::IsStreamingCinePlaying() // FUNCTION: SHH 0x1076c1f0
 {
 	for (int i = 0; i < s_dCurrentlyPlaying.Length(); ++i)
@@ -898,7 +898,7 @@ IStreamedCinematicManager* IStreamedCinematicManager::IsStreamingCinePlaying() /
 			return s_dCurrentlyPlaying[i];
 	return 0;
 }
-
+// Always returns false, even while the cinematic shows a subtitle.
 bool IStreamedCinematicManager::IsSubtitleActive() // FUNCTION: SHH 0x1076c260
 {
 	return false;
@@ -937,9 +937,9 @@ bool IStreamedCinematicManager::IsSubtitleActive() // FUNCTION: SHH 0x1076c260
 
 
 
-
-
-
+// Switches to a shot: moves the objects that the shot animates to their starting positions, hides the ones it
+// doesn't use, and updates the camera. Objects that were teleported during the cinematic stay where they are,
+// unless they are characters.
 void IStreamedCinematicManager::CinObjects_SetShot(int shotIndex) // FUNCTION: SHH 0x1076c270
 {
 	ElapseCamera(shotIndex, 0.0f);
@@ -1010,8 +1010,8 @@ void IStreamedCinematicManager::CinObjects_SetShot(int shotIndex) // FUNCTION: S
 
 
 
-
-
+// Works out an object's world matrix at a time within a shot, from the starting position of the shot and the
+// movement in the animation. Returns the animation.
 TResource<HavokAnimationAPI::THavokAnimData> IStreamedCinematicManager::QueryObjectTargetMatrix(int iObjectIndex, int iShotIndex, float time, bool isSkinned, TMatrix4& matrix) // FUNCTION: SHH 0x1076c950
 {
 	TMatrix4 transform_start(true);
@@ -1024,7 +1024,7 @@ TResource<HavokAnimationAPI::THavokAnimData> IStreamedCinematicManager::QueryObj
 	return animation;
 }
 
-
+// Locks the game camera to the cinematic's view at fElapsed in the current shot. iShotIndex is ignored.
 void IStreamedCinematicManager::ElapseCamera(int iShotIndex, float fElapsed) // FUNCTION: SHH 0x1076cc50
 {
 	if (m_assetData->ContainsCameraData())
@@ -1110,9 +1110,9 @@ void IStreamedCinematicManager::ElapseCamera(int iShotIndex, float fElapsed) // 
 
 
 
-
-
-
+// Advances the objects of the current shot by thisFrameElapsed seconds: moves and poses them, plays facial
+// animation, applies texture overrides and ticks them. Also updates the camera, and moves startFrameShotElapsed
+// on to the new time.
 void IStreamedCinematicManager::CinObjects_Elapse(float& startFrameShotElapsed, float thisFrameElapsed, float thisTickOnly) // FUNCTION: SHH 0x1076d350
 {
 	float newElapsed = startFrameShotElapsed + thisFrameElapsed;
@@ -1253,9 +1253,9 @@ void IStreamedCinematicManager::CinObjects_Elapse(float& startFrameShotElapsed, 
 
 
 
-
-
-
+// Plays the cinematic: keeps it in step with its soundtrack, changes shots, shows subtitles, runs the events,
+// and stops or loops at the end. Stands still while cinematics are paused. A start that was put off until the
+// HUD screen is up happens here.
 void IStreamedCinematicManager::Tick(const TGTickParams& __params) // FUNCTION: SHH 0x1076d820
 {
 	if (unk230)
@@ -1372,8 +1372,8 @@ exitTick:
 	const int nSubtitles = m_subtitleLines.Length(); // R36: The PC build leaves the subtitle count unused.
 }
 
-
-
+// While the cinematic plays, gives each bound object a new world matrix. The matrix is never filled in, so the
+// position it sets is undefined.
 void IStreamedCinematicManager::Pre_ElapseDirector() // FUNCTION: SHH 0x1076e510
 {
 	if (!IsPlaying())
@@ -1389,7 +1389,7 @@ void IStreamedCinematicManager::Pre_ElapseDirector() // FUNCTION: SHH 0x1076e510
 	}
 }
 
-
+// Takes the cinematic off the list of playing cinematics.
 void IStreamedCinematicManager::ClearStreamedCinematic() // FUNCTION: SHH 0x1076e5b0
 {
 	if (s_dCurrentlyPlaying.Contains(this))
@@ -1507,8 +1507,8 @@ void IStreamedCinematicManager::InitStreamedCinematic() // FUNCTION: SHH 0x1076e
 
 
 
-
-
+// Creates the event manager from the event XML of the cinematic, unless there is one already. Asserts if the
+// file can't be loaded.
 void IStreamedCinematicManager::LoadEventManager(const TString& resource) // FUNCTION: SHH 0x1076eb30
 {
 	if (!m_pEventManager)
@@ -1583,9 +1583,9 @@ void IStreamedCinematicManager::PreCacheEventManager(const TString& resource) //
 
 
 
-
-
-
+// Starts the cinematic: puts its objects in cinematic mode, ghosts the other NPCs if asked to, and plays the
+// soundtrack. One with a camera turns on god mode, and waits for the HUD screen first. Returns false if it has
+// to wait, if a camera cinematic is already playing (unless this one loops), or if it can't be triggered again.
 bool IStreamedCinematicManager::PlayStreamedCinematic() // FUNCTION: SHH 0x1076ed00
 {
 	if (!m_strCinematicStream.IsEmpty() && ContainsCameraData())
@@ -1699,15 +1699,15 @@ bool IStreamedCinematicManager::PlayStreamedCinematic() // FUNCTION: SHH 0x1076e
 }
 
 
-
+// Sets a transform that is applied on top of every camera position of the cinematic, but not to its objects.
 void IStreamedCinematicManager::SetCameraTransformOffset(const TMatrix4& offset) // FUNCTION: SHH 0x1076f790
 {
 	m_cameraTransform = offset;
 	m_cameraTransformIsSet = true;
 }
 
-
-
+// Stops the cinematic, returns its objects and the ghosted NPCs to the game, and loads the next one in order.
+// With allowLoop, a looping cinematic starts again instead. skipAll is not used.
 void IStreamedCinematicManager::StopStreamedCinematic(bool skipAll, bool allowLoop, bool bDeleting) // FUNCTION: SHH 0x1076f7c0
 {
 	if (HasCinematic() && m_isPlaying)
@@ -1824,8 +1824,8 @@ void IStreamedCinematicManager::StopStreamedCinematic(bool skipAll, bool allowLo
 
 
 
-
-
+// If the cinematic had its own camera, resets and unlocks the game camera, removes the letterbox and stops
+// lowering the other sounds. Always turns off the depth of field set by a cinematic.
 void IStreamedCinematicManager::Event_CineEnd() // FUNCTION: SHH 0x1076fd10
 {
 	if ((m_assetData.IsPtrValid() && m_assetData->ContainsCameraData()) || m_resetCameraOnEnd)
@@ -1842,14 +1842,14 @@ void IStreamedCinematicManager::Event_CineEnd() // FUNCTION: SHH 0x1076fd10
 
 
 
-
+// Returns true from when the animations are loaded until they are freed.
 bool IStreamedCinematicManager::IsCinematicLoaded() const // FUNCTION: SHH 0x1076fe10
 {
 	return m_isCinematicLoaded;
 }
 
-
-
+// Fills in the load state and, while playing, the times, the shot number, the object counts and the names of
+// the objects that were not found in the level.
 void IStreamedCinematicManager::GetPlayInfo(TStreamCinematicStatus& status) // FUNCTION: SHH 0x1076fe30
 {
 	status.dynamicLoading = false;
@@ -1880,7 +1880,7 @@ void IStreamedCinematicManager::GetPlayInfo(TStreamCinematicStatus& status) // F
 			status.dUnfoundObjects.Add(TIDString(m_dUnfoundObjects[i].m_name));
 	}
 }
-
+// Returns the length of the cinematic in ticks, or 0 before it is set up.
 int IStreamedCinematicManager::GetStreamedCinematicLength() // FUNCTION: SHH 0x107701b0
 {
 	int length = 0;
@@ -1888,8 +1888,8 @@ int IStreamedCinematicManager::GetStreamedCinematicLength() // FUNCTION: SHH 0x1
 	return length;
 }
 
-
-
+// Unpauses cinematics once the soundtrack plays, or after one second when a file seek is pending. Tick() never
+// gets here, because nothing sets m_bWaitingForStreams.
 void IStreamedCinematicManager::UpdateStreamCheck(float fElapsed) // FUNCTION: SHH 0x107701e0
 {
 	if (m_fileSeek)
@@ -1928,7 +1928,7 @@ void IStreamedCinematicManager::UpdateStreamCheck(float fElapsed) // FUNCTION: S
 
 
 
-
+// Returns the size of the cinematic's animations in bytes. The value is kept after the first call.
 int IStreamedCinematicManager::GetCineSize() // FUNCTION: SHH 0x10770320 // The reconstructed body still differs from retail in the compiler comparison.
 {
 	if (m_cineSize == -1)
@@ -1941,7 +1941,7 @@ void IStreamedCinematicManager::OnStreamsBegin() // FUNCTION: SHH 0x10770360
 	m_bWaitingForStreams = false;
 }
 
-
+// Marks the soundtrack as ended, cutting it off only after a skip, and stops lowering the other sounds.
 void IStreamedCinematicManager::OnStreamsStop() // FUNCTION: SHH 0x107703a0
 {
 	m_cineMusic.Stop();
@@ -1955,7 +1955,7 @@ void IStreamedCinematicManager::OnStreamsStop() // FUNCTION: SHH 0x107703a0
 
 
 
-
+// Starts with no music playing and no saved volume.
 TCineMusic::TCineMusic() // FUNCTION: SHH 0x107703d0
 {
 	m_MusicStarted = false;
@@ -1967,13 +1967,13 @@ TCineMusic::TCineMusic() // FUNCTION: SHH 0x107703d0
 
 
 
-
+// Nothing to release beyond the members.
 TCineMusic::~TCineMusic() // FUNCTION: SHH 0x10770410
 {}
 
 
-
-
+// Remembers the cinematic and the name. With bAutoPlay, sets up the sound chosen in the editor, or the sound
+// called name if that one can't be used.
 void TCineMusic::Init(IStreamedCinematicManager* manager, const char* name, bool bAutoPlay) // FUNCTION: SHH 0x10770430
 {
 	m_manager = manager;
@@ -1995,7 +1995,7 @@ void TCineMusic::Init(IStreamedCinematicManager* manager, const char* name, bool
 
 
 
-
+// Restarts the count of seconds spent waiting for the music.
 void TCineMusic::Reset() // FUNCTION: SHH 0x107704d0
 {
 	m_fTimeWaitedForMusic = 0.0f;
@@ -2003,7 +2003,7 @@ void TCineMusic::Reset() // FUNCTION: SHH 0x107704d0
 
 
 
-
+// Starts the soundtrack, if automatic playback is on and the sound is valid.
 void TCineMusic::Play() // FUNCTION: SHH 0x107704f0 // Verify the sound and audio-manager call boundaries.
 {
 	if (m_bAutoPlay && mSound.IsValid())
@@ -2015,8 +2015,8 @@ void TCineMusic::Play() // FUNCTION: SHH 0x107704f0 // Verify the sound and audi
 
 }
 
-
-
+// Returns true once the soundtrack is playing, or right away if there is no valid sound. Counts the time
+// waited.
 bool TCineMusic::ReadyToStart(float elapsed) // FUNCTION: SHH 0x10770540 // Verify the sound validity and playback referents.
 {
 	if (mSound.IsValid())
@@ -2029,7 +2029,7 @@ bool TCineMusic::ReadyToStart(float elapsed) // FUNCTION: SHH 0x10770540 // Veri
 }
 
 
-
+// Marks the soundtrack as ended. The sound itself is only cut off when the cinematic was skipped.
 void TCineMusic::Stop() // FUNCTION: SHH 0x10770590 // Verify the stream-skip flag and playback stop sequence.
 {
 	IAudioManager::GetSingleton()->SetTriggeringItem(IAudioManager::PLAYER);
@@ -2055,7 +2055,7 @@ void TCineMusic::StoreVolume() // FUNCTION: SHH 0x107705e0
 }
 
 
-
+// Undoes StoreVolume(): sets the master volume to full and the music volume back to the saved value.
 void TCineMusic::RestoreVolume() // FUNCTION: SHH 0x10770680 // Verify the dynamic music-volume member and master-volume call.
 {
 
@@ -2249,7 +2249,7 @@ void TCineMusic::RestoreVolume() // FUNCTION: SHH 0x10770680 // Verify the dynam
 // FUNCTION: SHH 0x10775f30 ??$UninitializedCopy@PAUTFXRecord@@PAU1@@opt@@YAXPAUTFXRecord@@00@Z
 // FUNCTION: SHH 0x10776640 ??$MoveOpt@PAUTStreamedCinematicObject@@PAU1@@detail@opt@@YAXPAUTStreamedCinematicObject@@00U?$IsPODTag@$0A@@01@@Z
 // FUNCTION: SHH 0x10776700 ??$MoveOpt@PAUTFXRecord@@PAU1@@detail@opt@@YAXPAUTFXRecord@@00U?$IsPODTag@$0A@@01@@Z
-
+// Lengthens elapsed to catch up with the soundtrack, or sets it to 0 while the sound has not started.
 void TCineMusic::AdjustElapsed(float time, float& elapsed, float& m_audioTimeElapsedLastFrame) // FUNCTION: SHH 0x107706c0
 {
 	if (!mSound.IsValid())

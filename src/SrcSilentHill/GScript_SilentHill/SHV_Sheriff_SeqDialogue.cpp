@@ -5,7 +5,7 @@
 namespace seq_SHF_C_S_LeanBackHold_namespace { struct seq_SHF_C_S_LeanBackHold; }
 
 
-
+// Idle loop of Sheriff Wheeler in the jail cell.
 short sq_idx_Sheriff_JailCell_Idle;
 SCRIPT_SEQUENCE(seq_Sheriff_JailCell_Idle, char_script_Sheriff, "Sheriff_JailCell_Idle", sq_idx_Sheriff_JailCell_Idle) // FUNCTION: SHH 0x109166e0
 
@@ -24,7 +24,7 @@ SCRIPT_SEQUENCE_TICK(seq_Sheriff_JailCell_Idle, char_script_Sheriff) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sheriff_JailCell_Idle)
 
-
+// Talking pose with the shotgun, ready to fight. The SHF_S_ gestures return to it. Bound to level M06a.
 short sq_idx_Sheriff_Dialogue_Stalk_Idle;
 SCRIPT_SEQUENCE(seq_Sheriff_Dialogue_Stalk_Idle, char_script_Sheriff, "Sheriff_Dialogue_Stalk_Idle", sq_idx_Sheriff_Dialogue_Stalk_Idle) // FUNCTION: SHH 0x10916860
 
@@ -43,8 +43,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sheriff_Dialogue_Stalk_Idle, char_script_Sheriff) // FU
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sheriff_Dialogue_Stalk_Idle)
 
-
-
+// Relaxed talking pose with the shotgun. The other gestures, casual (C), aggressive (A) and regular (B), return
+// to this loop. Bound to level M06a.
 short sq_idx_Sheriff_Dialogue_Idle;
 SCRIPT_SEQUENCE(seq_Sheriff_Dialogue_Idle, char_script_Sheriff, "Sheriff_Dialogue_Idle", sq_idx_Sheriff_Dialogue_Idle) // FUNCTION: SHH 0x10916a30
 
@@ -84,8 +84,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Sheriff_Dialogue_Idle)
 
 
 
-
-
+// Gestures for the sheriff's stalking pose in dialogue (SHF_S_), one per line: medium (M) or subtle (S) head
+// bobbles, nods, shakes, shrugs and leans. Each plays once and returns to Sheriff_Dialogue_Stalk_Idle.
 short sq_idx_SHF_S_M_HeadBobble;
 SCRIPT_SEQUENCE(seq_SHF_S_M_HeadBobble, char_script_Sheriff, "SHF_S_M_HeadBobble", sq_idx_SHF_S_M_HeadBobble) SCRIPT_SEQUENCE_INIT(seq_SHF_S_M_HeadBobble) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM06a")); m_animName = "WHL_Stlk_Medm_HdBble"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_SHF_S_M_HeadBobble) SCRIPT_SEQUENCE_EVENT(seq_SHF_S_M_HeadBobble, char_script_Sheriff, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SHF_S_M_HeadBobble, char_script_Sheriff, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Sheriff_Dialogue_Stalk_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_SHF_S_M_HeadBobble, char_script_Sheriff) SCRIPT_SEQUENCE_INSTANCE(seq_SHF_S_M_HeadBobble) short sq_idx_SHF_S_M_HeadBobbleSnap; // FUNCTION: SHH 0x10916c00 // FUNCTION: SHH 0x10916c50 // FUNCTION: SHH 0x10916ce0 // FUNCTION: SHH 0x10916d40 // FUNCTION: SHH 0x10916d60 // FUNCTION: SHH 0x10916d90
 SCRIPT_SEQUENCE(seq_SHF_S_M_HeadBobbleSnap, char_script_Sheriff, "SHF_S_M_HeadBobbleSnap", sq_idx_SHF_S_M_HeadBobbleSnap) SCRIPT_SEQUENCE_INIT(seq_SHF_S_M_HeadBobbleSnap) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM06a")); m_animName = "WHL_Stlk_Medm_HdBbleSnap"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_SHF_S_M_HeadBobbleSnap) SCRIPT_SEQUENCE_EVENT(seq_SHF_S_M_HeadBobbleSnap, char_script_Sheriff, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SHF_S_M_HeadBobbleSnap, char_script_Sheriff, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Sheriff_Dialogue_Stalk_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_SHF_S_M_HeadBobbleSnap, char_script_Sheriff) SCRIPT_SEQUENCE_INSTANCE(seq_SHF_S_M_HeadBobbleSnap) short sq_idx_SHF_S_M_HeadNod; // FUNCTION: SHH 0x10916dc0 // FUNCTION: SHH 0x10916e10 // FUNCTION: SHH 0x10916ea0 // FUNCTION: SHH 0x10916f00 // FUNCTION: SHH 0x10916f20 // FUNCTION: SHH 0x10916f50
@@ -134,8 +134,8 @@ SCRIPT_SEQUENCE(seq_SHF_S_S_HeadShakeOnce, char_script_Sheriff, "SHF_S_S_HeadSha
 
 
 
-
-
+// Gestures for the sheriff's relaxed pose in dialogue, one per line: casual (C), aggressive (A) or regular (B),
+// and medium (M) or subtle (S). Each plays once and returns to Sheriff_Dialogue_Idle.
 short sq_idx_SHF_C_S_HeadBobble;
 SCRIPT_SEQUENCE(seq_SHF_C_S_HeadBobble, char_script_Sheriff, "SHF_C_S_HeadBobble", sq_idx_SHF_C_S_HeadBobble) SCRIPT_SEQUENCE_INIT(seq_SHF_C_S_HeadBobble) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM06a")); m_animName = "WHL_Cas_Subt_HdBble2"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_SHF_C_S_HeadBobble) SCRIPT_SEQUENCE_EVENT(seq_SHF_C_S_HeadBobble, char_script_Sheriff, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SHF_C_S_HeadBobble, char_script_Sheriff, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Sheriff_Dialogue_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_SHF_C_S_HeadBobble, char_script_Sheriff) SCRIPT_SEQUENCE_INSTANCE(seq_SHF_C_S_HeadBobble) short sq_idx_SHF_C_S_HeadTiltR; // FUNCTION: SHH 0x10919600 // FUNCTION: SHH 0x10919650 // FUNCTION: SHH 0x109196e0 // FUNCTION: SHH 0x10919740 // FUNCTION: SHH 0x10919760 // FUNCTION: SHH 0x10919790
 SCRIPT_SEQUENCE(seq_SHF_C_S_HeadTiltR, char_script_Sheriff, "SHF_C_S_HeadTiltR", sq_idx_SHF_C_S_HeadTiltR) SCRIPT_SEQUENCE_INIT(seq_SHF_C_S_HeadTiltR) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM06a")); m_animName = "WHL_Cas_Subt_HdTiltR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_SHF_C_S_HeadTiltR) SCRIPT_SEQUENCE_EVENT(seq_SHF_C_S_HeadTiltR, char_script_Sheriff, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_SHF_C_S_HeadTiltR, char_script_Sheriff, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Sheriff_Dialogue_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_SHF_C_S_HeadTiltR, char_script_Sheriff) SCRIPT_SEQUENCE_INSTANCE(seq_SHF_C_S_HeadTiltR) short sq_idx_SHF_C_S_HeadShakeOnce; // FUNCTION: SHH 0x109197c0 // FUNCTION: SHH 0x10919810 // FUNCTION: SHH 0x109198a0 // FUNCTION: SHH 0x10919900 // FUNCTION: SHH 0x10919920 // FUNCTION: SHH 0x10919950

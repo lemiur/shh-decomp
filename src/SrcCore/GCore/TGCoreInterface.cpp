@@ -331,22 +331,22 @@ void TGCoreInterface::PrecacheCharacters() // FUNCTION: SHH 0x10884110
 
 
 
-
+// Lets PrecacheCharacters() do its work again the next time. Frees nothing itself.
 void TGCoreInterface::UncacheCharacters() // FUNCTION: SHH 0x108842c0
 {
 	bCachedCharacters = false;
 }
-
+// Makes a map the current one in the map sequence. Returns false if no entry matches map and spawn point.
 bool TGCoreInterface::SetSequencerMap(const char* pMap, int spawnIndex) // FUNCTION: SHH 0x108842e0
 {
 	return IEngine()->pMapSequencer->SetCurrentMap(pMap, spawnIndex);
 }
-
+// Queues a change to the next map of the map sequence, or to the main menu if there is none.
 void TGCoreInterface::Nextmap() // FUNCTION: SHH 0x10884360
 {
 	gGame->m_pManager_Map->Queue_MapChange("", false, true, "", false);
 }
-
+// Adds the game modes "Shell" (flag 1) and "Action" (flag 2) to the lists.
 void TGCoreInterface::GetGameModeNames(TArray<TString>& dModeNames, TArray<int>& dModeFlags) // FUNCTION: SHH 0x108843f0
 {
 	dModeNames.Add(TString(static_cast<const char*>("Shell")));
@@ -354,7 +354,7 @@ void TGCoreInterface::GetGameModeNames(TArray<TString>& dModeNames, TArray<int>&
 	dModeNames.Add(TString(static_cast<const char*>("Action")));
 	dModeFlags.Add(2);
 }
-
+// Returns a property reader by ID. Only ID 1, the weapon property reader, exists; others give NULL.
 TGPropertyReader* TGCoreInterface::GetPropReader(int readerID) // FUNCTION: SHH 0x108844c0
 {
 	switch (readerID)
@@ -366,24 +366,24 @@ TGPropertyReader* TGCoreInterface::GetPropReader(int readerID) // FUNCTION: SHH 
 	}
 }
 
-
+// Copies 11 budgets from the other overload. A derived class must supply that one: here it returns NULL.
 void TGCoreInterface::QueryMemoryBudgets(float* pDst, bool forcePS2, bool forceXbox) // FUNCTION: SHH 0x108844f0
 {
 	const float* pBudgets = QueryMemoryBudgets(forcePS2, forceXbox);
 	MemCpy(pDst, pBudgets, 11 * sizeof(float));
 }
 
-
+// Makes the controller rumble through the primary character. There must be one.
 void TGCoreInterface::PlayGlobalRumble(const char* rumbleName, float duration, float fadeUpTime, float fadeDownTime, bool loop, int rumbleSource, float range) // FUNCTION: SHH 0x10884530
 {
 	TGO::GetPrimaryCharacter()->Rumble(rumbleName, duration, fadeUpTime, fadeDownTime, loop, rumbleSource, range);
 }
-
+// Stops a rumble that was started on the primary character under this name.
 void TGCoreInterface::StopGlobalRumble(const char* rumbleName) // FUNCTION: SHH 0x10884580
 {
 	TGO::GetPrimaryCharacter()->StopRumble(rumbleName);
 }
-
+// Adds the player to the list, if there is one. Existing entries stay.
 void TGCoreInterface::Query_Players(TArray<IObject*>& players) // FUNCTION: SHH 0x108845a0
 {
 	if (TGO::GetPlayer())
@@ -395,12 +395,12 @@ void TGCoreInterface::Query_Players(TArray<IObject*>& players) // FUNCTION: SHH 
 
 
 
-
+// Creates the AI condition manager.
 TAIConditionMgr* TGCoreInterface::AI_AllocateConditionManager() // FUNCTION: SHH 0x108845d0
 {
 	return new TAIConditionMgr;
 }
-
+// Creates an AI action of one of the core types. Returns NULL for any other type.
 TAIActionBase* TGCoreInterface::AI_AllocateAction(int eAction) // FUNCTION: SHH 0x10884650
 {
 	switch (eAction)
@@ -411,7 +411,7 @@ TAIActionBase* TGCoreInterface::AI_AllocateAction(int eAction) // FUNCTION: SHH 
 	}
 	return 0;
 }
-
+// Creates an AI goal of one of the core types. Returns NULL for any other type.
 TAIGoalBase* TGCoreInterface::AI_AllocateGoal(int eGoal) // FUNCTION: SHH 0x10885830
 {
 	switch (eGoal)
@@ -422,7 +422,7 @@ TAIGoalBase* TGCoreInterface::AI_AllocateGoal(int eGoal) // FUNCTION: SHH 0x1088
 	}
 	return 0;
 }
-
+// Creates an AI sensor of one of the core types. Returns NULL for any other type.
 TAISensorBase* TGCoreInterface::AI_AllocateSensor(int eSensor) // FUNCTION: SHH 0x10886130
 {
 	switch (eSensor)
@@ -439,8 +439,8 @@ TAISensorBase* TGCoreInterface::AI_AllocateSensor(int eSensor) // FUNCTION: SHH 
 
 
 
-
-
+// Copies the AI state with this type and name that was created at startup. Returns NULL if there is none with
+// that name.
 TAIStateBase* TGCoreInterface::AI_AllocateState(int eState, TIDString stateName) // FUNCTION: SHH 0x10886a30
 {
 	ASSERTMSG(m_dStateCache.Length() == AI_GetNumberOfStates(), "State cache size is incorrect. Tell Graeme.");
@@ -460,7 +460,7 @@ TAIStateBase* TGCoreInterface::AI_AllocateState(int eState, TIDString stateName)
 
 #define PREALLOCATE_STATE(id, cls, name) { ASSERTMSG(id < AI_GetNumberOfStates(), "State out of range!"); TAIStateBase* pState = new cls; pState->m_eStateType = id; pState->m_sStateName = TIDStringLiteral(name); m_dStateCache.At(id).Add(pState); }
 
-
+// Creates the core AI states Goto, Sequence, UseHint and Stalk, from which AI_AllocateState() makes copies.
 void TGCoreInterface::AI_PreAllocateStates() // FUNCTION: SHH 0x10886cc0
 {
 	ASSERTMSG(m_dStateCache.Length() == AI_GetNumberOfStates(), "State cache size is incorrect. Tell Graeme.");
@@ -470,7 +470,7 @@ void TGCoreInterface::AI_PreAllocateStates() // FUNCTION: SHH 0x10886cc0
 	PREALLOCATE_STATE(STATE_UseHint, TAIStateUseHint, "UseHint");
 	PREALLOCATE_STATE(STATE_Stalk, TAIStateStalk, "Stalk");
 }
-
+// Creates the AI activity CoverNow, Brawl or OrderlySearch. Returns NULL for any other type.
 TAIActivity* TGCoreInterface::AI_AllocateActivity(int eActivityType) // FUNCTION: SHH 0x108872a0
 {
 	switch (eActivityType)
@@ -481,7 +481,7 @@ TAIActivity* TGCoreInterface::AI_AllocateActivity(int eActivityType) // FUNCTION
 	}
 	return 0;
 }
-
+// Creates the movement controller AvoidCharacters or IMSInteract. Returns NULL for any other type.
 TAIMovementControllerBase* TGCoreInterface::AI_AllocateMovementController(int eController) // FUNCTION: SHH 0x10887430
 {
 	switch (eController)
@@ -496,57 +496,57 @@ TAIMovementControllerBase* TGCoreInterface::AI_AllocateMovementController(int eC
 
 
 
-
+// Creates the empty list into which the AI attribute sets are read from XML.
 TAIXMLAttributeSetList* TGCoreInterface::AI_AllocateAttributeXmlTemplate() // FUNCTION: SHH 0x10887540
 {
 	return new TAIDatabaseMgr::TAIXMLAttributeSetListCore;
 }
-
+// Creates an empty database record for one AI attribute set.
 TAIDB_AttributeSetRecord* TGCoreInterface::AI_AllocateAttributeDBRecord() // FUNCTION: SHH 0x108875e0
 {
 	return new TAIDB_AttributeSetRecord;
 }
-
+// Creates the empty database record for the AI constants.
 TAIDB_ConstantsRecord* TGCoreInterface::AI_AllocateConstantsRecord() // FUNCTION: SHH 0x10887660
 {
 	return new TAIDB_ConstantsRecord;
 }
-
+// Returns the number of AI actions in the core.
 int TGCoreInterface::AI_GetNumberOfActions() // FUNCTION: SHH 0x108876e0
 {
 	return ACTIONTYPE_MAX_CORE;
 }
-
+// Returns the number of AI sensors in the core.
 int TGCoreInterface::AI_GetNumberOfSensors() // FUNCTION: SHH 0x108876f0
 {
 	return SENSORTYPE_MAX_CORE;
 }
-
+// Returns the number of AI goals in the core.
 int TGCoreInterface::AI_GetNumberOfGoals() // FUNCTION: SHH 0x10887700
 {
 	return GOALTYPE_MAX_CORE;
 }
-
+// Returns 0: the core has no AI character classes of its own.
 int TGCoreInterface::AI_GetNumberOfCharacterClasses() // FUNCTION: SHH 0x10887710
 {
 	return CHARCLASS_MAX_CORE;
 }
-
+// Returns the number of AI states in the core.
 int TGCoreInterface::AI_GetNumberOfStates() // FUNCTION: SHH 0x10887720
 {
 	return STATE_MAX_CORE;
 }
-
+// Returns the number of AI activities in the core.
 int TGCoreInterface::AI_GetNumberOfActivities() // FUNCTION: SHH 0x10887730
 {
 	return ACTIVITYTYPE_MAX_CORE;
 }
-
+// Returns the number of properties in an AI world state of the core.
 int TGCoreInterface::AI_GetNumberOfWorldStateProps() // FUNCTION: SHH 0x10887740
 {
 	return 20;
 }
-
+// Lists the 15 core AI events. Only the first, "First Threat Detected", has a dialog type, "FSE".
 void TGCoreInterface::AI_GetEvents(TArray<TAIEventDef>& dEventDefs) // FUNCTION: SHH 0x10887750
 {
 	dEventDefs.Clear();
@@ -573,7 +573,7 @@ void TGCoreInterface::AI_GetEvents(TArray<TAIEventDef>& dEventDefs) // FUNCTION:
 
 
 
-
+// Creates the network manager. The caller owns it.
 TNetworkManager* TGCoreInterface::CreateNetworkManager() // FUNCTION: SHH 0x10887850
 {
 	return new TNetworkManager;
@@ -584,8 +584,8 @@ TNetworkManager* TGCoreInterface::CreateNetworkManager() // FUNCTION: SHH 0x1088
 
 
 
-
-
+// Converts a character state name, such as "WALK", to its flag, ignoring case. "ALL" gives every flag, an
+// unknown name 0.
 unsigned int TGCoreInterface::StateNameToBit(const char* StateName) // FUNCTION: SHH 0x108878d0
 {
 	if (!StrICmp(StateName, "ALL")) return ~0u;
@@ -614,8 +614,8 @@ unsigned int TGCoreInterface::StateNameToBit(const char* StateName) // FUNCTION:
 
 
 
-
-
+// Converts a sequence category name to its _sqcat_ value, ignoring case. The value is a bit number, not a mask,
+// and an unknown name gives 0. Some categories can't be looked up, such as allowIK and aiunreachable.
 unsigned int TGCoreInterface::SequenceCategoryToBit(const char* pCategoryName) // FUNCTION: SHH 0x10887a30
 {
 	if (!StrICmp(pCategoryName, "fullycommitted")) return _sqcat_fullycommitted;
@@ -673,7 +673,7 @@ unsigned int TGCoreInterface::SequenceCategoryToBit(const char* pCategoryName) /
 
 
 
-
+// Returns the names of all core sequence categories that are set, separated by commas. Used in debug displays.
 TString TGCoreInterface::BitsToSequenceCategoryString(TBitField<96> cats) // FUNCTION: SHH 0x10887e90
 {
 	TString str;

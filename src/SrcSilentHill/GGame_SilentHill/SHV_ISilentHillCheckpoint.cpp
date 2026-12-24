@@ -44,7 +44,7 @@ INSTANCE_IMPLEMENT(ISilentHillCheckpoint, IPointSpawnPlayer) // FUNCTION: SHH 0x
 
 
 
-
+// Defaults to a bound of 36 units radius and 64 units height that saves only once.
 ISilentHillCheckpoint::ISilentHillCheckpoint() // FUNCTION: SHH 0x10e32620
 {
 	m_radius = 36.0f;
@@ -56,7 +56,7 @@ ISilentHillCheckpoint::ISilentHillCheckpoint() // FUNCTION: SHH 0x10e32620
 	m_bIgnoreBound = false;
 	managerFlags |= MANAGERFLAG_UNK40;
 }
-
+// Sets up the spawn point and creates the bound that the player can walk into.
 bool ISilentHillCheckpoint::Init() // FUNCTION: SHH 0x10e326b0
 {
 	if (!Parent::Init())
@@ -64,14 +64,14 @@ bool ISilentHillCheckpoint::Init() // FUNCTION: SHH 0x10e326b0
 	CreateBound();
 	return true;
 }
-
+// Creates an invisible cylinder that only notices the player.
 void ISilentHillCheckpoint::CreateBound() // FUNCTION: SHH 0x10e326e0
 {
 	physics::InitPhysics(this, physics::TObjectParams());
 
 	physics::collision::CreatePhantom(this, physics::TPhantomProps(PHYSICS_CLASS_PLAYER_ONLY), physics::CreateShape(physics::TCylinderProps(m_radius, m_height)));
 }
-
+// Saves the checkpoint, unless it may only be used once and already has been.
 void ISilentHillCheckpoint::Trigger() // FUNCTION: SHH 0x10e328f0
 {
 	Parent::Trigger();
@@ -80,7 +80,7 @@ void ISilentHillCheckpoint::Trigger() // FUNCTION: SHH 0x10e328f0
 	m_bTriggered = true;
 	SaveCheckpoint();
 }
-
+// Saves when the player walks into the bound, except right after spawning here. Save points do not do this.
 void ISilentHillCheckpoint::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10e32940
 {
 	if (Ghosted())
@@ -105,14 +105,14 @@ void ISilentHillCheckpoint::Event_Touch(const TEventParams_Touch& params) // FUN
 
 
 }
-
+// Reads or writes whether the checkpoint was used. Returns false if the archive has an error.
 bool ISilentHillCheckpoint::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e329d0
 {
 	IObject::SerializePersistentData(aArchive);
 	aArchive << m_bTriggered;
 	return aArchive.errorMessage == 0;
 }
-
+// Does nothing, so no checkpoint message appears and the Silent option has no effect.
 void ISilentHillCheckpoint::SendMessageToUserInterface() // FUNCTION: SHH 0x10e32a10
 {
 	// blocked: scores MATCH in match.exe; unit vtables MISMATCH (IPointSpawnPlayer is partial in IPoint.h), so it stays STUB
@@ -120,7 +120,7 @@ void ISilentHillCheckpoint::SendMessageToUserInterface() // FUNCTION: SHH 0x10e3
 
 
 }
-
+// Makes this the point where the player spawns and saves the state of the game.
 void ISilentHillCheckpoint::SaveCheckpoint() // FUNCTION: SHH 0x10e32a20
 {
 	SendMessageToUserInterface();
@@ -134,14 +134,14 @@ void ISilentHillCheckpoint::SaveCheckpoint() // FUNCTION: SHH 0x10e32a20
 
 	TSilentHillPersistentDataManager::GetInstance()->SaveCheckpoint();
 }
-
+// Spawns the player here and marks the next touch as part of the spawning, so that it does not save.
 void ISilentHillCheckpoint::SpawnPlayer(ICharacter* pPlayer) // FUNCTION: SHH 0x10e32b00
 {
 	m_bSpawningPlayer = true;
 	Parent::SpawnPlayer(pPlayer);
 }
 
-
+// Exposes whether it saves only once, the size and use of the bound, and the unused Silent option.
 void ISilentHillCheckpoint::Prop_Serialize() // FUNCTION: SHH 0x10e32b30
 {
 	Parent::Prop_Serialize();
@@ -151,7 +151,7 @@ void ISilentHillCheckpoint::Prop_Serialize() // FUNCTION: SHH 0x10e32b30
 	GetClassScriptDef()->Prop_AddFlt("Radius", m_radius, 0, 0.0f, 256.0f)->SetHelpText("The radius of the bound.");
 	GetClassScriptDef()->Prop_AddFlt("Height", m_height, 0, 0.0f, 256.0f)->SetHelpText("The height of the bound.");
 }
-
+// Draws the cylinder of the bound in the editor.
 void ISilentHillCheckpoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e32c60
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -161,7 +161,7 @@ void ISilentHillCheckpoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dLis
 	pData->m_nFilter = RENDER_BOUND;
 	dList.Add(pData);
 }
-
+// Names the editor icon for checkpoints.
 const char* ISilentHillCheckpoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e32e10
 {
 	return "checkpoint";
@@ -172,11 +172,11 @@ const char* ISilentHillCheckpoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0
 
 INSTANCE_IMPLEMENT(ISilentHillSavePoint, ISilentHillCheckpoint) // FUNCTION: SHH 0x10e32e20 // FUNCTION: SHH 0x10e32e30 // FUNCTION: SHH 0x10e32e40 // FUNCTION: SHH 0x10e32e50 // FUNCTION: SHH 0x10e32e60
 
-
+// Starts without an object to trigger.
 ISilentHillSavePoint::ISilentHillSavePoint() : m_pTriggerWhenPlayerSaves(0) // FUNCTION: SHH 0x10e32ea0
 {
 }
-
+// Exposes the object that is triggered when the player saves here.
 void ISilentHillSavePoint::Prop_Serialize() // FUNCTION: SHH 0x10e32ee0
 {
 	Parent::Prop_Serialize();
@@ -188,7 +188,7 @@ void ISilentHillSavePoint::Prop_Serialize() // FUNCTION: SHH 0x10e32ee0
 	pProperty->nSlayEdPropType = 2;
 	pProperty->SetHelpText("The object to trigger when the player uses this save point.");
 }
-
+// Saves and opens the save screen on the action button, but not in menus, cutscenes, swarm attacks or death.
 void ISilentHillSavePoint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e32f40
 {
 	IObject::Tick(params);
@@ -235,7 +235,7 @@ void ISilentHillSavePoint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1
 		TGO::OverrideFreezeState(true, true, true, false);
 	}
 }
-
+// Shows the save prompt when the player comes close.
 void ISilentHillSavePoint::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10e33110
 {
 	Parent::Event_Touch(params);
@@ -251,7 +251,7 @@ void ISilentHillSavePoint::Event_Touch(const TEventParams_Touch& params) // FUNC
 
 
 }
-
+// Removes the save prompt when the player walks away.
 void ISilentHillSavePoint::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x10e33170
 {
 	if (params.m_pObject != TGO::GetPlayer())
@@ -261,32 +261,32 @@ void ISilentHillSavePoint::Event_UnTouch(const TEventParams_UnTouch& params) // 
 
 
 }
-
+// Shows the save prompt and turns ticking on, so that Tick can wait for the button.
 void ISilentHillSavePoint::Activate() // FUNCTION: SHH 0x10e331a0
 {
 	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(TIDStringLiteral("IDS_SHELL_SAVE_PROMPT"), TIDStringLiteral("White"), -1.0f, 1, 3, false);
 
 	SetManagerFlags(managerFlags | 8);
 }
-
+// Removes the save prompt and turns ticking off.
 void ISilentHillSavePoint::Deactivate() // FUNCTION: SHH 0x10e33290
 {
 	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(TIDStringLiteral("IDS_SHELL_SAVE_PROMPT"));
 
 	SetManagerFlags(managerFlags & ~8);
 }
-
+// Meant to return whether the point is ticking, but returns true if any manager flag is set.
 bool ISilentHillSavePoint::IsActive() // FUNCTION: SHH 0x10e33330
 {
 	// Original quirk (R36): uses logical && instead of bitwise &
 	return (managerFlags && 8);
 }
-
+// Starts the save screen, which begins by loading the save file.
 void ISilentHillSavePoint::LaunchSaveScreen() // FUNCTION: SHH 0x10e33370
 {
 	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->SaveGame_StartLoadGame();
 }
-
+// Names the editor icon for save points.
 const char* ISilentHillSavePoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e33390
 {
 	return "save_point";
@@ -296,19 +296,19 @@ const char* ISilentHillSavePoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x
 
 
 INSTANCE_IMPLEMENT(ISilentHillGameOver, IEntity) // FUNCTION: SHH 0x10e333a0 // FUNCTION: SHH 0x10e333b0 // FUNCTION: SHH 0x10e333c0 // FUNCTION: SHH 0x10e333d0 // FUNCTION: SHH 0x10e333e0
-
+// Shows the death screen. The message set in the editor is not used.
 void ISilentHillGameOver::Trigger() // FUNCTION: SHH 0x10e33420
 {
 	Parent::Trigger();
 	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->Death_TriggerScreen();
 }
-
+// Exposes the tag of a game over message, which Trigger does not use.
 void ISilentHillGameOver::Prop_Serialize() // FUNCTION: SHH 0x10e33450
 {
 	IObject::Prop_Serialize();
 	GetScriptDef()->Prop_AddIDStr("Game Over Message", m_textTag, 0)->SetHelpText("The tag from the strings file to send to the game over screen.");
 }
-
+// Names the editor icon for game over objects.
 const char* ISilentHillGameOver::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e334b0
 {
 	return "game_over";

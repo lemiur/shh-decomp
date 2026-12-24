@@ -22,7 +22,7 @@ INSTANCE_IMPLEMENT(ISilentHillStreamTrigger, ITrigger) // FUNCTION: SHH 0x10ee01
 
 
 
-
+// Starts idle, with the names of the UI's standard streaming fades.
 ISilentHillStreamTrigger::ISilentHillStreamTrigger() // FUNCTION: SHH 0x10ee0180
 	: m_pCurrentStreamGroup(0), m_pInitialStreamGroup(0), m_iCurrentGroupIndex(-1), m_elapsedSinceStateChange(0.0f), m_eState(STS_None)
 {
@@ -30,7 +30,7 @@ ISilentHillStreamTrigger::ISilentHillStreamTrigger() // FUNCTION: SHH 0x10ee0180
 	m_fadeInControllerName = TIDStringLiteral("StreamingScreenFadeIn");
 	m_fadeOutControllerName = TIDStringLiteral("StreamingScreenFadeOut");
 }
-
+// Sets up the base trigger and returns whether that worked.
 bool ISilentHillStreamTrigger::Init() // FUNCTION: SHH 0x10ee0320
 {
 	if (!Parent::Init())
@@ -38,7 +38,7 @@ bool ISilentHillStreamTrigger::Init() // FUNCTION: SHH 0x10ee0320
 	return true;
 
 }
-
+// Blocks UI input and starts the fade out, unless a streaming sequence is already running.
 void ISilentHillStreamTrigger::Trigger() // FUNCTION: SHH 0x10ee0340
 {
 	Parent::Trigger();
@@ -55,7 +55,7 @@ void ISilentHillStreamTrigger::Trigger() // FUNCTION: SHH 0x10ee0340
 
 
 }
-
+// Steps through the sequence: fade out, load the stream groups one by one, and fade in again.
 void ISilentHillStreamTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ee03c0
 {
 	Parent::Tick(params);
@@ -123,7 +123,7 @@ void ISilentHillStreamTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH
 
 
 
-
+// Returns the index of the current stream group, or -1 if there is none.
 int ISilentHillStreamTrigger::GetStreamGroupIndex() const // FUNCTION: SHH 0x10ee05b0
 {
 	if (m_pCurrentStreamGroup)
@@ -131,7 +131,7 @@ int ISilentHillStreamTrigger::GetStreamGroupIndex() const // FUNCTION: SHH 0x10e
 
 	return -1;
 }
-
+// Starts the UI fade that hides the screen.
 void ISilentHillStreamTrigger::StartFadeOut() // FUNCTION: SHH 0x10ee05f0
 {
 	_UI::TUIController* pController = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetCurrentScreen()->GetController(m_fadeOutControllerName);
@@ -142,7 +142,7 @@ void ISilentHillStreamTrigger::StartFadeOut() // FUNCTION: SHH 0x10ee05f0
 	m_eState = STS_FadingOut;
 	m_elapsedSinceStateChange = 0.0f;
 }
-
+// Triggers the objects that are set to react to the start of loading.
 void ISilentHillStreamTrigger::StartStreamGroupPreLoading() // FUNCTION: SHH 0x10ee0670
 {
 	m_eState = STS_PreLoading;
@@ -155,7 +155,7 @@ void ISilentHillStreamTrigger::StartStreamGroupPreLoading() // FUNCTION: SHH 0x1
 			GlobalSendTrigger(m_dTriggerWhenStart[triggerIndex], false, 0, false, 0, false);
 	}
 }
-
+// Triggers the current stream group. Meanwhile freezes the game and draws only the UI and debug lists.
 void ISilentHillStreamTrigger::StartStreamGroupLoading() // FUNCTION: SHH 0x10ee0730
 {
 	if (m_pCurrentStreamGroup)
@@ -173,7 +173,7 @@ void ISilentHillStreamTrigger::StartStreamGroupLoading() // FUNCTION: SHH 0x10ee
 	m_eState = STS_Loading;
 	m_elapsedSinceStateChange = 0.0f;
 }
-
+// Ends the freeze and draws the whole scene again after a stream group has been loaded.
 void ISilentHillStreamTrigger::StartStreamGroupPostLoading() // FUNCTION: SHH 0x10ee0810
 {
 	TGO::ResumeFreezeState();
@@ -188,7 +188,7 @@ void ISilentHillStreamTrigger::StartStreamGroupPostLoading() // FUNCTION: SHH 0x
 	m_eState = STS_PostLoading;
 	m_elapsedSinceStateChange = 0.0f;
 }
-
+// Triggers the completion objects and starts the fade in. Does nothing while game time stands still.
 void ISilentHillStreamTrigger::StartFadeIn() // FUNCTION: SHH 0x10ee08a0
 {
 
@@ -225,7 +225,7 @@ void ISilentHillStreamTrigger::FinishProcess() // FUNCTION: SHH 0x10ee09b0
 	static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->SetInputEnabled(true);
 }
 
-
+// Exposes the stream groups to load, the objects to trigger at each stage and the names of the fades.
 void ISilentHillStreamTrigger::Prop_Serialize() // FUNCTION: SHH 0x10ee0a70
 {
 	Parent::Prop_Serialize();
@@ -257,7 +257,7 @@ void ISilentHillStreamTrigger::Prop_Serialize() // FUNCTION: SHH 0x10ee0a70
 	pProperty = pDef->Prop_AddIDStr("Fade In Controller Name", m_fadeInControllerName, 0);
 	pProperty->SetHelpText("The name of the UI Controller to Trigger when fading in.  Leave as default unless special behavior is desired.");
 }
-
+// Draws blue links to the stream groups and green ones to the start and completion objects.
 void ISilentHillStreamTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ee0c10
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -291,7 +291,7 @@ void ISilentHillStreamTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
 		}
 	}
 }
-
+// Uses the movie player icon in the editor.
 const char* ISilentHillStreamTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ee1390
 {
 	return "movieplayer";

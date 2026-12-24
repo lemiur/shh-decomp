@@ -5,7 +5,7 @@
 #include "StdString.h"
 
 #include "TXMLPropertyFormatter.h"
-
+// Gives a sound cue path a global name.
 struct TGlobalCue
 {
 	TGlobalCue() // FUNCTION: SHH 0x108387b0
@@ -17,7 +17,7 @@ struct TGlobalCue
 	TString mCue; /* +0x000 */
 	TString mPath; /* +0x004 */
 }; // sizeof 0x8
-
+// The global sound files: the cue hierarchy and the audio configuration that is loaded for every map.
 struct TGlobalAudioInfo
 {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x108372a0
@@ -30,7 +30,7 @@ struct TGlobalAudioInfo
 		propFormatter.XML_Attr("GlobalConfig", GlobalConfigSAC);
 	}
 }; // sizeof 0xC
-
+// Looks up sound cue paths by their global name.
 struct TGlobalAudioCues
 {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x108372c0
@@ -39,7 +39,7 @@ struct TGlobalAudioCues
 	void XML_Serialize(TXMLPropertyFormatter& propFormatter); // gameinfomanager.cpp:13
 	TString GetCue(const TString& Cue); // gameinfomanager.h:61
 }; // sizeof 0x24
-
+// Settings from GameInfo.xml that hold for the whole game. Loaded when GetSingleton is first called.
 struct TGameInfoManager
 {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x108372e0
@@ -80,7 +80,7 @@ struct TGameInfoManager
 private:
 	TGameInfoManager(); // gameinfomanager.cpp:46
 }; // sizeof 0x98
-
+// Returns the path of the cue with the given global name, or an empty string if there is none.
 inline TString TGlobalAudioCues::GetCue(const TString& Cue) // FUNCTION: SHH 0x10437b80
 {
 	for (int i = 0; i < m_GlobalSounds.Length(); i++)

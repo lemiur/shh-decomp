@@ -31,7 +31,7 @@
 
 
 
-
+// Adds a class, its depth in the class tree and whether it was ever spawned to the array in pAppData.
 bool TInstanceManagerLog::ScriptDefCallback(TScriptDef* pDef, int depth, void* pAppData) // FUNCTION: SHH 0x10320cf0
 {
 	TArray<TTrackScriptDef>* pDefinitions = static_cast<TArray<TTrackScriptDef>*>(pAppData);
@@ -44,7 +44,7 @@ bool TInstanceManagerLog::ScriptDefCallback(TScriptDef* pDef, int depth, void* p
 
 	return true;
 }
-
+// With logClassUsage set, logs the used classes to ClassUsage.log; preserveBackBuffer adds earlier loads.
 void TInstanceManagerLog::Execute() // FUNCTION: SHH 0x10320d30
 {
 	if (!IStandard->base.pIF->pStaticParams->logClassUsage)

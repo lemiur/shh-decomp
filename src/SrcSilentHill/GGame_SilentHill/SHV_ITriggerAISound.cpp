@@ -21,11 +21,11 @@ TArray<const char*> ITriggerAISound::sm_dStimTypeNames; // GLOBAL: SHH 0x11dedd1
 
 
 
-
+// Defaults to full volume and no stimulus type, which means that the trigger does nothing.
 ITriggerAISound::ITriggerAISound() : m_pNoiseMaker(0), m_fVolume(100.0f), m_iStimType(0) // FUNCTION: SHH 0x10e37c40
 {
 }
-
+// Makes the player the source of the noise if no other object is assigned.
 void ITriggerAISound::InitInLevel() // FUNCTION: SHH 0x10e37ca0
 {
 	Parent::InitInLevel();
@@ -35,7 +35,7 @@ void ITriggerAISound::InitInLevel() // FUNCTION: SHH 0x10e37ca0
 		m_pNoiseMaker = TGO::GetPlayer();
 	}
 }
-
+// Lets the AI hear a noise at the source's position. It plays no sound, and does nothing without a type.
 void ITriggerAISound::Trigger() // FUNCTION: SHH 0x10e37d20
 {
 	Parent::Trigger();
@@ -50,7 +50,7 @@ void ITriggerAISound::Trigger() // FUNCTION: SHH 0x10e37d20
 		}
 	}
 }
-
+// Turns the drop-down choice into a stimulus flag. "[None]" gives STIMTYPE_INVALID.
 EAIStimulusType ITriggerAISound::GetStimType() // FUNCTION: SHH 0x10e37db0
 {
 	EAIStimulusType eType = STIMTYPE_INVALID;
@@ -62,7 +62,7 @@ EAIStimulusType ITriggerAISound::GetStimType() // FUNCTION: SHH 0x10e37db0
 
 
 }
-
+// Exposes the stimulus type, the volume and the object that makes the noise.
 void ITriggerAISound::Prop_Serialize() // FUNCTION: SHH 0x10e37df0
 {
 	Parent::Prop_Serialize();
@@ -78,7 +78,7 @@ void ITriggerAISound::Prop_Serialize() // FUNCTION: SHH 0x10e37df0
 	pProp = GetClassScriptDef()->Prop_AddInstPtr("Optional Noisemaker", m_pNoiseMaker, 0);
 	pProp->SetHelpText("The assigned object will be the source of the sound, otherwise the player will be.");
 }
-
+// Draws a green editor link to the object that makes the noise.
 void ITriggerAISound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e37ed0
 {
 	if (m_pNoiseMaker)
@@ -88,14 +88,14 @@ void ITriggerAISound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // 
 
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Makes sure that the stimulus names are loaded when the object is selected or deselected in the editor.
 void ITriggerAISound::SlayEd_Select(bool bSelected) // FUNCTION: SHH 0x10e38050
 {
 	LoadStimulusTypes();
 
 }
 
-
+// Fills the drop-down list with "[None]", the engine's stimulus names and the game's own one.
 void ITriggerAISound::LoadStimulusTypes() // FUNCTION: SHH 0x10e38070
 {
 	if (sm_dStimTypeNames.Length() <= 1)

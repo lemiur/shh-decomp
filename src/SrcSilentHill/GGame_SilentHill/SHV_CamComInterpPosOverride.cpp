@@ -14,7 +14,7 @@
 
 
 
-
+// Starts with zero vectors, which means that nothing is overridden.
 TCamComInterpPosOverride::TCamComInterpPosOverride() // FUNCTION: SHH 0x10d28e20
 {
 	m_startPos = m_startFoc = TVector(0.0f, 0.0f, 0.0f);
@@ -23,7 +23,7 @@ TCamComInterpPosOverride::TCamComInterpPosOverride() // FUNCTION: SHH 0x10d28e20
 
 
 
-
+// Nothing to release beyond the members.
 TCamComInterpPosOverride::~TCamComInterpPosOverride() // FUNCTION: SHH 0x10d28ec0
 {
 }
@@ -32,7 +32,7 @@ TCamComInterpPosOverride::~TCamComInterpPosOverride() // FUNCTION: SHH 0x10d28ec
 
 
 
-
+// Adds no settings of its own to the editor.
 void TCamComInterpPosOverride::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d28ee0
 {
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
@@ -40,7 +40,7 @@ void TCamComInterpPosOverride::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 
 
 
-
+// Stores nothing: the positions are set at run time.
 void TCamComInterpPosOverride::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d28f00
 {
 }
@@ -49,8 +49,8 @@ void TCamComInterpPosOverride::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-
-
+// While the camera manager blends to this component's camera, puts position and focus at the given start
+// values. A value of zero length is left out.
 void TCamComInterpPosOverride::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d28f10
 {
 	if (TGO::GetCameraManager()->m_blender.IsActive() && m_pOwner == TGO::GetCameraManager()->m_blender.m_to)
@@ -63,7 +63,7 @@ void TCamComInterpPosOverride::ModifyCameraData(TCamData& modified, TControlInpu
 	}
 }
 
-
+// Sets the position and focus to use during the blend to this camera. A zero vector means no override.
 void TCamComInterpPosOverride::SetStartPosAndFoc(const TVector& startPos, const TVector& startFoc) // FUNCTION: SHH 0x10d28fd0
 {
 	m_startPos = startPos;
@@ -71,11 +71,11 @@ void TCamComInterpPosOverride::SetStartPosAndFoc(const TVector& startPos, const 
 }
 
 
-
+// Does nothing. The start values must be set separately.
 void TCamComInterpPosOverride::Trigger() // FUNCTION: SHH 0x10d29020
 {
 }
-
+// Clears the start values, so that the next blend to this camera is not overridden.
 void TCamComInterpPosOverride::UnTrigger() // FUNCTION: SHH 0x10d29030
 {
 	m_startPos.Set(0.0f, 0.0f, 0.0f);
@@ -85,7 +85,7 @@ void TCamComInterpPosOverride::UnTrigger() // FUNCTION: SHH 0x10d29030
 
 
 
-
+// Adds the start position and focus to the camera's debug text.
 void TCamComInterpPosOverride::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d290b0
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << INTERP POS OVERRIDE >>"));

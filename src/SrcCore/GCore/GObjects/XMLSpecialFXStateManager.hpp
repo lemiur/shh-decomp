@@ -8,7 +8,7 @@
 #include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXHeatHaze.h"
 #include "StdAssert.h"
 #include "StdSimple.h"
-
+// Keeps the special effects that are shown now, one display object for each type of effect.
 struct TXMLStateManager
 {
 	TXMLStateManager() // FUNCTION: SHH 0x1081ae00
@@ -77,7 +77,7 @@ private:
 };
 
 
-
+// Returns the display object for a type of effect. For an unknown type, returns one that does nothing.
 IDisplayObject& TXMLStateManager::GetDisplayObjectByEffectType(XMLSpecialFXType type) // FUNCTION: SHH 0x108179a0
 {
 	switch (type)
@@ -139,7 +139,7 @@ IDisplayObject& TXMLStateManager::GetDisplayObjectByEffectType(XMLSpecialFXType 
 		return nullObject;
 	}
 }
-
+// Sets up the display of an effect with its first settings.
 void TXMLStateManager::Init(const TXMLSpecialFX* effect) // FUNCTION: SHH 0x10817b90
 {
 	if (!IsValidXMLSpecialFXType(effect->GetType()))
@@ -148,31 +148,31 @@ void TXMLStateManager::Init(const TXMLSpecialFX* effect) // FUNCTION: SHH 0x1081
 
 	GetDisplayObjectByEffectType(effect->GetType()).Init(effect);
 }
-
+// Clears the settings of all effects, so that they switch themselves off.
 void TXMLStateManager::Reset() // FUNCTION: SHH 0x10817c30
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		GetDisplayObjectByEffectType(static_cast<XMLSpecialFXType>(i)).Reset();
 }
-
+// Lets all effects give up what they use for drawing.
 void TXMLStateManager::ReleaseAll() // FUNCTION: SHH 0x10817c80
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		GetDisplayObjectByEffectType(static_cast<XMLSpecialFXType>(i)).Release();
 }
-
+// Clears all effects when a level is unloaded, so that they must be set up again.
 void TXMLStateManager::HandleMapUnload() // FUNCTION: SHH 0x10817cd0
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		GetDisplayObjectByEffectType(static_cast<XMLSpecialFXType>(i)).OnMapUnload();
 }
-
+// Only checks the type of the effect; nothing is loaded ahead of time here.
 void TXMLStateManager::PreCache(const TXMLSpecialFX* effect) // FUNCTION: SHH 0x10817d20
 {
 	if (!IsValidXMLSpecialFXType(effect->GetType()))
 		return;
 }
-
+// Shows an effect on a channel. The highest channel in use decides what is seen.
 void TXMLStateManager::Push(const TXMLSpecialFX* effect, int channel) // FUNCTION: SHH 0x10817d90
 {
 	if (!IsValidXMLSpecialFXType(effect->GetType()))
@@ -181,7 +181,7 @@ void TXMLStateManager::Push(const TXMLSpecialFX* effect, int channel) // FUNCTIO
 
 	GetDisplayObjectByEffectType(effect->GetType()).PushNewState(effect, channel);
 }
-
+// Always returns false, because no display object implements the test.
 bool TXMLStateManager::IsCurrentTarget(const TXMLSpecialFX* effect) // FUNCTION: SHH 0x10817e30
 {
 	if (!IsValidXMLSpecialFXType(effect->GetType()))
@@ -190,13 +190,13 @@ bool TXMLStateManager::IsCurrentTarget(const TXMLSpecialFX* effect) // FUNCTION:
 
 	return GetDisplayObjectByEffectType(effect->GetType()).IsCurrentTarget(effect);
 }
-
+// Stops the effects of all types on one channel.
 void TXMLStateManager::ClearChannel(int channel) // FUNCTION: SHH 0x10817ed0
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)
 		ClearChannel(static_cast<XMLSpecialFXType>(i), channel);
 }
-
+// Stops one type of effect on a channel. Channel 0 holds the global effect and can't be cleared.
 void TXMLStateManager::ClearChannel(XMLSpecialFXType type, int channel) // FUNCTION: SHH 0x10817f10
 {
 	if (channel == 0)
@@ -207,14 +207,14 @@ void TXMLStateManager::ClearChannel(XMLSpecialFXType type, int channel) // FUNCT
 
 	GetDisplayObjectByEffectType(type).ClearChannel(channel);
 }
-
+// Clears all channels except 0 for one type of effect, so that the global effect shows again.
 void TXMLStateManager::ClearEffectToGlobal(XMLSpecialFXType type) // FUNCTION: SHH 0x10817fc0
 {
 	IDisplayObject& displayObj = GetDisplayObjectByEffectType(type);
 	for (int i = 1; i < XMLSpecialFXConstants::NUMBER_OF_CHANNELS; ++i)
 		displayObj.ClearChannel(i);
 }
-
+// Moves the blending of all effects forward.
 void TXMLStateManager::Tick(float elapsed) // FUNCTION: SHH 0x10818010
 {
 	for (int i = XML_SFX_FIRST; i < XML_SFX_COUNT; ++i)

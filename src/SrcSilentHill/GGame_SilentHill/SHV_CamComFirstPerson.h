@@ -48,7 +48,7 @@ public:
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // override, shv_camcomfirstperson.cpp:234
 
 
-
+    // Returns 0x25, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x25; } // override, shv_camcomfirstperson.h:51 // FUNCTION: SHH 0x10ede850
     virtual void Trigger(); // override, shv_camcomfirstperson.cpp:240
     virtual void UnTrigger(); // override, shv_camcomfirstperson.cpp:246

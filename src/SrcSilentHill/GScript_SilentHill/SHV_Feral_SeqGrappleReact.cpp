@@ -5,8 +5,8 @@
 #include "ICameraAnim.h"
 
 
-
-
+// Alex kills the Feral with the knife: its head is cut off at frame 102 and comes flying off at frame 162. It
+// is immune to other damage meanwhile and dies at the end of the clip.
 short sq_idx_Alex_Finisher_Feral_Knife_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Feral_Knife_GR, char_script_Feral, "Alex_Finisher_Feral_Knife_GR", sq_idx_Alex_Finisher_Feral_Knife_GR) // FUNCTION: SHH 0x109703e0
 
@@ -46,8 +46,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Feral_Knife_GR, char_script_Feral) // FUN
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Feral_Knife_GR)
 
 
-
-
+// Alex kills the Feral with the pipe, with blows to the jaw at frames 20 and 83. It is immune to other damage
+// meanwhile and dies at the end of the clip.
 short sq_idx_Alex_Finisher_Feral_Pipe_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Feral_Pipe_GR, char_script_Feral, "Alex_Finisher_Feral_Pipe_GR", sq_idx_Alex_Finisher_Feral_Pipe_GR) // FUNCTION: SHH 0x10970b60
 
@@ -123,8 +123,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Feral_Pipe_GR)
 
 
 
-
-
+// Alex kills the Feral with the axe, seen through an animated camera. Its head is cut off at frame 63, and it
+// dies at the end of the clip.
 short sq_idx_Alex_Finisher_Feral_Axe_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Feral_Axe_GR, char_script_Feral, "Alex_Finisher_Feral_Axe_GR", sq_idx_Alex_Finisher_Feral_Axe_GR) // FUNCTION: SHH 0x10971130
 
@@ -161,8 +161,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Feral_Axe_GR, char_script_Feral) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Feral_Axe_GR)
 
 
-
-
+// The Feral is sawn open at the neck by a heavy saw attack. It is immune to other damage meanwhile, and takes
+// 999 damage when the sequence ends, even if it is cut short.
 short sq_idx_Saw_HeavyEnder_Feral_GR;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Feral_GR, char_script_Feral, "Saw_HeavyEnder_Feral_GR", sq_idx_Saw_HeavyEnder_Feral_GR) // FUNCTION: SHH 0x10971680
 

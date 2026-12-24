@@ -82,8 +82,8 @@ CINE_EVENT_POOL(TCine_AlphaRotation); CINE_EVENT_POOL(TCine_DiffuseScale); CINE_
 
 
 
-
-
+// Creates one default event of each registered class, whose properties describe that class. The next free event
+// ID is 1.
 inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // FUNCTION: SHH 0x10796e80
 {
 	m_nNextID = 1;
@@ -96,7 +96,7 @@ inline TCine_EventPersistent::TCine_EventPersistent() : m_aEventIDMap(111) // FU
 }
 
 
-
+// Deletes the default events. Events in the ID map belong to their cinematics and are left alone.
 inline TCine_EventPersistent::~TCine_EventPersistent() // FUNCTION: SHH 0x10796ff0
 {
 	ClearAndDelete(m_aDefaultCineEventArray);
@@ -112,8 +112,8 @@ inline TCine_EventPersistent::~TCine_EventPersistent() // FUNCTION: SHH 0x10796f
 
 
 
-
-
+// Returns whether the number is a known event type. The old short numbers that NewEvent() still accepts, such
+// as 1 for a position, do not count as valid.
 bool TCine_Event::IsValidEvent(int nEventType) // FUNCTION: SHH 0x10776e30
 {
 	// The family boundary names are reconstructed.
@@ -293,13 +293,13 @@ TCine_Event* TCine_Event::NewEvent(int nEventType) // FUNCTION: SHH 0x10776ea0 /
 	return pReturn;
 }
 
-
+// Returns the shared root that the event classes register under.
 TFactoryBase* TCine_Event::GetFactoryBase() // FUNCTION: SHH 0x10777260
 {
 	static TFactoryBase factory;
 	return &factory;
 }
-
+// Returns the default event of each class, created by Init().
 TArray<TCine_Event*>& TCine_Event::GetDefaultCineEventArray() // FUNCTION: SHH 0x107772a0
 {
 	return TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aDefaultCineEventArray;
@@ -309,7 +309,7 @@ TArray<TCine_Event*>& TCine_Event::GetDefaultCineEventArray() // FUNCTION: SHH 0
 
 
 
-
+// Removes the entries of the event ID map that the unloaded level allocated, and deletes their events.
 void TCine_Event::OnMapUnload() // FUNCTION: SHH 0x107772d0
 {
 	THash<TCine_Event*>& eventMap = TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap;
@@ -331,7 +331,7 @@ void TCine_Event::OnMapUnload() // FUNCTION: SHH 0x107772d0
 
 
 
-
+// Creates the shared event data, and builds the property lists of the default events the first time.
 void TCine_Event::Init() // FUNCTION: SHH 0x10777310
 {
 	if (TPersistentData<TCine_EventPersistent>::Init_(__FILE__, __LINE__))
@@ -348,7 +348,7 @@ void TCine_Event::Init() // FUNCTION: SHH 0x10777310
 
 
 
-
+// Gives up one use of the shared event data that Init() created.
 void TCine_Event::Deinit() // FUNCTION: SHH 0x107773a0
 {
 	TPersistentData<TCine_EventPersistent>::Deinit_(__FILE__, __LINE__);
@@ -358,37 +358,37 @@ void TCine_Event::ReleaseEventMap() // FUNCTION: SHH 0x107773d0
 {
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Clear();
 }
-
+// Registers the event under its ID, in place of any other event with the same ID.
 void TCine_Event::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x10777410
 {
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Replace(pEvent->GetID(), pEvent);
 }
-
+// Removes the event's ID from the map. The event itself is not deleted.
 void TCine_Event::RemoveEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x10777460
 {
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Remove(pEvent->GetID());
 }
-
+// Returns the registered event with this ID, or 0 if there is none.
 TCine_Event* TCine_Event::FindEvent(int nID) // FUNCTION: SHH 0x107774b0
 {
 	return TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_aEventIDMap.Find(nID);
 }
-
+// Sets how many ticks one step has when the editor snaps event times.
 void TCine_Event::SetAdjustTickMul(float fMul) // FUNCTION: SHH 0x10777500
 {
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_fMul = fMul;
 }
-
+// Returns how many ticks one step has when the editor snaps event times.
 float TCine_Event::GetAdjustTickMul() // FUNCTION: SHH 0x10777540
 {
 	return TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_fMul;
 }
-
+// Returns the length of one snapping step in seconds; a tick is 1/60 s.
 float TCine_Event::GetTickTime() // FUNCTION: SHH 0x10777570
 {
 	return GetAdjustTickMul() * (1.0f / 60.0f);
 }
-
+// In the editor, rounds a time towards zero to a whole tick, or with bMul to a whole step. No effect in game.
 void TCine_Event::AdjustTick(float& fTime, bool bMul) // FUNCTION: SHH 0x10777590
 {
 	if (TGO::RunningEditor())
@@ -411,24 +411,24 @@ void TCine_Event::AdjustTick(float& fTime, bool bMul) // FUNCTION: SHH 0x1077759
 
 
 
-
+// Returns whether the event's time is a real number and no more than 60000 seconds from zero.
 bool TCine_Event::IsValidTime(TCine_Event* pEvent) // FUNCTION: SHH 0x10777680
 {
 	return MValidFloat(pEvent->m_fTime) && MathAbs(pEvent->m_fTime) <= 60000.0;
 }
-
+// Sets the event's ID and makes sure that IDs given out later are higher.
 void TCine_Event::SetID(int nID) // FUNCTION: SHH 0x10777710
 {
 	m_nID = nID;
 	TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID = MMax(TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID, m_nID + 1);
 }
-
+// Gives the event the next free ID and registers it.
 void TCine_Event::NewID() // FUNCTION: SHH 0x107777b0
 {
 	SetID(TPersistentData<TCine_EventPersistent>::Get_(__FILE__, __LINE__).m_nNextID);
 	AddEvent(this);
 }
-
+// Reads or writes the event's time and ID. Events from old files that have no ID get a new one.
 void TCine_Event::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10777800
 {
 	aArchive << m_fTime;
@@ -442,7 +442,7 @@ void TCine_Event::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10777800
 	else
 		NewID();
 }
-
+// Reads or writes an event with its type number. Reading creates a new event of that type.
 TArchive& operator<<(TArchive& aArchive, TCine_Event*& pEvent) // FUNCTION: SHH 0x10777880
 {
 	int nType;
@@ -465,13 +465,13 @@ TArchive& operator<<(TArchive& aArchive, TCine_Event*& pEvent) // FUNCTION: SHH 
 
 	return aArchive;
 }
-
+// Exposes the event's start time and its ID to the editor.
 void TCine_Event::Prop_Serialize() // FUNCTION: SHH 0x10777910
 {
 	Prop_AddFlt("Time", m_fTime, 0, -64000.0f, 64000.0f)->SetHelpText("The beginning time frame");
 	Prop_AddInt("ID", m_nID, 16, INT_MIN, INT_MAX)->SetHelpText("A unique ID");
 }
-
+// Adds the easing amount and the hold flag to the base event data, if the file is new enough to have them.
 void TCine_Interp::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10777990
 {
 	TCine_Event::Serialize(aArchive);
@@ -482,12 +482,12 @@ void TCine_Interp::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10777990
 	if (aArchive.version >= 0x52001)
 		aArchive << m_bHoldToNextEvent;
 }
-
+// Always returns true, because the base class has no value to compare.
 bool TCine_Interp::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x107779f0
 {
 	return true;
 }
-
+// Returns the display name of an update mode: "Free", "Relative" or "Locked".
 const char* TCine_Interp::GetModeDesc(CINE_UPDATEMODE nMode) // FUNCTION: SHH 0x10777a00
 {
 	const char* pszDesc;
@@ -500,14 +500,14 @@ const char* TCine_Interp::GetModeDesc(CINE_UPDATEMODE nMode) // FUNCTION: SHH 0x
 	}
 	return pszDesc;
 }
-
+// Exposes how much the motion eases at the end points, and whether the value holds until the next event.
 void TCine_Interp::Prop_Serialize() // FUNCTION: SHH 0x10777a50
 {
 	TCine_Event::Prop_Serialize();
 	Prop_AddFlt("Time Interpolation", m_fTimeInterp, 0, 0.0f, 1.0f)->SetHelpText("0.0 means time is linear. 1.0 means time is slows at the end points");
 	Prop_AddBool("Hold To Next Event", m_bHoldToNextEvent, 0);
 }
-
+// Reads or writes the position, spline amount and update mode, and converts the spline values of old files.
 void TCine_Position::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10777ac0
 {
 	TCine_Interp::Serialize(aArchive);
@@ -541,12 +541,12 @@ void TCine_Position::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10777ac0
 	if (aArchive.IsReading() && aArchive.version < 0x90034)
 		m_fContinuity += 1.0;
 }
-
+// Describes the event for display: spline or linear, the position, the hold flag and the update mode.
 TString TCine_Position::GetValue() // FUNCTION: SHH 0x10777bc0
 {
 	return TString("%s(%0.2f, %0.2f, %0.2f)%s %s", m_fContinuity != 0.0 ? "Spline" : "Linear", m_vPosition.x, m_vPosition.y, m_vPosition.z, m_bHoldToNextEvent ? " [Hold]" : "", GetModeDesc(static_cast<CINE_UPDATEMODE>(m_nUpdateMode)));
 }
-
+// Returns whether the other event has the same position and hold flag.
 bool TCine_Position::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10777c80
 {
 	bool bEqual = false;
@@ -563,7 +563,7 @@ bool TCine_Position::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10
 	}
 	return bEqual;
 }
-
+// Exposes the position, the spline smoothness and the update mode to the editor.
 void TCine_Position::Prop_Serialize() // FUNCTION: SHH 0x10777d70
 {
 	const char* modes[] = { "Free", "Relative", "Locked", 0 };
@@ -575,12 +575,12 @@ void TCine_Position::Prop_Serialize() // FUNCTION: SHH 0x10777d70
 		->SetHelpText("0.0 means linear interpolation into and out of the event. 1.0 means completely smooth curver into and out of the event");
 	Prop_AddDrp("Update Mode", m_nUpdateMode, 0, modes, CINE_UPDATEMODE_COUNT);
 }
-
+// Describes the event for display: the three angles, the hold flag and the update mode.
 TString TCine_Rotation::GetValue() // FUNCTION: SHH 0x10777ea0
 {
 	return TString("(%0.2f, %0.2f, %0.2f)%s %s", m_vRotation.x, m_vRotation.y, m_vRotation.z, m_bHoldToNextEvent ? " [Hold]" : "", GetModeDesc(static_cast<CINE_UPDATEMODE>(m_nUpdateMode)));
 }
-
+// Returns whether the other event is a rotation with the same angles. The update mode is not compared.
 bool TCine_Rotation::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10777f40
 {
 	bool bEqual = false;
@@ -594,7 +594,7 @@ bool TCine_Rotation::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10
 	}
 	return bEqual;
 }
-
+// Reads or writes the angles and, in newer files, the update mode.
 void TCine_Rotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778010
 {
 
@@ -607,7 +607,7 @@ void TCine_Rotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778010
 		aArchive << m_nUpdateMode;
 	}
 }
-
+// Exposes pitch, yaw, roll and the update mode to the editor.
 void TCine_Rotation::Prop_Serialize() // FUNCTION: SHH 0x10778060
 {
 	const char* modes[] = { "Free", "Relative", "Locked", 0 };
@@ -617,12 +617,12 @@ void TCine_Rotation::Prop_Serialize() // FUNCTION: SHH 0x10778060
 	Prop_AddFlt("Roll", m_vRotation.z, 0, -36000.0f, 36000.0f);
 	Prop_AddDrp("Update Mode", m_nUpdateMode, 0, modes, CINE_UPDATEMODE_COUNT);
 }
-
+// Describes the event for display: the three local angles and the hold flag.
 TString TCine_LocalRotation::GetValue() // FUNCTION: SHH 0x10778160
 {
 	return TString("(%0.2f, %0.2f, %0.2f)%s", m_vRotation.x, m_vRotation.y, m_vRotation.z, m_bHoldToNextEvent ? " [Hold]" : "");
 }
-
+// Returns whether the other event is a local rotation with the same angles.
 bool TCine_LocalRotation::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x107781f0
 {
 	bool bEqual = false;
@@ -636,13 +636,13 @@ bool TCine_LocalRotation::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH
 	}
 	return bEqual;
 }
-
+// Reads or writes the local angles after the common data.
 void TCine_LocalRotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107782c0
 {
 	TCine_Interp::Serialize(aArchive);
 	aArchive << m_vRotation;
 }
-
+// Exposes pitch, yaw and roll to the editor. Local rotations have no update mode.
 void TCine_LocalRotation::Prop_Serialize() // FUNCTION: SHH 0x107782f0
 {
 	TCine_Interp::Prop_Serialize();
@@ -650,7 +650,7 @@ void TCine_LocalRotation::Prop_Serialize() // FUNCTION: SHH 0x107782f0
 	Prop_AddFlt("Yaw", m_vRotation.y, 0, -36000.0f, 36000.0f);
 	Prop_AddFlt("Roll", m_vRotation.z, 0, -36000.0f, 36000.0f);
 }
-
+// Reads or writes the target's ID. Reading is faulty: it uses the ID as a pointer, which fails unless it is 0.
 void TCine_LookAt::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107783a0
 {
 	TCine_Interp::Serialize(aArchive);
@@ -670,7 +670,7 @@ void TCine_LookAt::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107783a0
 		aArchive << nID;
 	}
 }
-
+// Turns the target ID that was read from the file into a pointer to the object.
 void TCine_LookAt::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x10778480
 {
 
@@ -685,7 +685,7 @@ void TCine_LookAt::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned 
 		}
 	}
 }
-
+// Returns whether the event refers to this instance as its look-at target.
 bool TCine_LookAt::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x10778510
 {
 	bool bIsRef = false;
@@ -698,7 +698,7 @@ bool TCine_LookAt::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION
 
 	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
 }
-
+// Replaces the look-at target if it is the old instance.
 void TCine_LookAt::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x10778570
 {
 
@@ -714,7 +714,7 @@ void TCine_LookAt::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, uns
 		}
 	}
 }
-
+// Adds the look-at target to the list of referenced instances, even if there is none.
 void TCine_LookAt::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107785f0
 {
 
@@ -723,7 +723,7 @@ void TCine_LookAt::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int
 		aRefArray.Add(InstToRefLinkCast(m_pLookAtObject.GetPtr()));
 	}
 }
-
+// Describes the event for display: the name and ID of the target, or "Undefined (-1)".
 TString TCine_LookAt::GetValue() // FUNCTION: SHH 0x10778640
 {
 
@@ -737,25 +737,25 @@ TString TCine_LookAt::GetValue() // FUNCTION: SHH 0x10778640
 		return TString("Undefined (-1)");
 	}
 }
-
+// Always returns zero. The direction depends on the target object and is not stored in the event.
 TVector TCine_LookAt::GetOrientation() // FUNCTION: SHH 0x107786f0
 {
 
 	return TVector(0.0f, 0.0f, 0.0f);
 }
-
+// Returns whether the other event looks at the same object.
 bool TCine_LookAt::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10778730
 {
 	TCine_LookAt* pLookAt = rtti_cast<TCine_LookAt>(pEvent);
 	return pLookAt ? pLookAt->m_pLookAtObject == m_pLookAtObject : false;
 }
-
+// Exposes the object to look at until the next orientation event.
 void TCine_LookAt::Prop_Serialize() // FUNCTION: SHH 0x10778790
 {
 	TCine_Interp::Prop_Serialize();
 	Prop_AddInstPtr("Look At Object", m_pLookAtObject, 0)->SetHelpText("Pick the object to look at until the next orientation event");
 }
-
+// Reads or writes the scale. Older files also hold an update mode, which is read and dropped.
 void TCine_Scale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107787d0
 {
 
@@ -769,12 +769,12 @@ void TCine_Scale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107787d0
 		aArchive << nUpdateMode;
 	}
 }
-
+// Describes the event for display: the scale on each axis and the hold flag.
 TString TCine_Scale::GetValue() // FUNCTION: SHH 0x10778830
 {
 	return TString("(%0.2f, %0.2f, %0.2f)%s", m_vScale.x, m_vScale.y, m_vScale.z, m_bHoldToNextEvent ? " [Hold]" : "");
 }
-
+// Returns whether the other event has the same scale and hold flag.
 bool TCine_Scale::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x107788c0
 {
 	bool bEqual = false;
@@ -791,7 +791,7 @@ bool TCine_Scale::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10778
 	}
 	return bEqual;
 }
-
+// Exposes the width, height and depth factors to the editor.
 void TCine_Scale::Prop_Serialize() // FUNCTION: SHH 0x107789b0
 {
 	TCine_Interp::Prop_Serialize();
@@ -799,7 +799,7 @@ void TCine_Scale::Prop_Serialize() // FUNCTION: SHH 0x107789b0
 	Prop_AddFlt("Height", m_vScale.y, 0, 0.0f, 100.0f);
 	Prop_AddFlt("Depth", m_vScale.z, 0, 0.0f, 100.0f);
 }
-
+// Reads or writes the IDs of the objects to trigger and the flags. Old files hold a single object.
 void TCine_Trigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778a50
 {
 	TCine_Event::Serialize(aArchive);
@@ -857,7 +857,7 @@ void TCine_Trigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10778a50
 		aArchive << m_bUntriggerAtEndOfCutscene;
 	}
 }
-
+// Turns the object IDs read from the file into pointers, and drops the objects that no longer exist.
 void TCine_Trigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x10778cf0
 {
 	if (nRefType == ertiInstance)
@@ -880,7 +880,7 @@ void TCine_Trigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned
 		m_bObjectArrayContainsIDs = false;
 	}
 }
-
+// Returns whether the instance is one of the objects to trigger.
 bool TCine_Trigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x10778de0
 {
 	bool bIsRef = false;
@@ -900,7 +900,7 @@ bool TCine_Trigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTIO
 
 	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
 }
-
+// Replaces the old instance in the object list, or removes it if the new one is not an object.
 void TCine_Trigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x10778e80
 {
 
@@ -921,7 +921,7 @@ void TCine_Trigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, un
 		}
 	}
 }
-
+// Adds each object to trigger to the list of referenced instances.
 void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x10778fa0
 {
 
@@ -934,7 +934,7 @@ void TCine_Trigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned in
 		}
 	}
 }
-
+// Describes the event for display: the object or the number of objects, and the untrigger flag.
 TString TCine_Trigger::GetValue() // FUNCTION: SHH 0x10779020
 {
 
@@ -950,7 +950,7 @@ TString TCine_Trigger::GetValue() // FUNCTION: SHH 0x10779020
 	else
 		return TString("Undefined (-1)");
 }
-
+// Triggers or untriggers the objects, unless told not to while skipping. The editor only previews triggers.
 bool TCine_Trigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x10779170
 {
 	if (m_dTriggerObjects.Length())
@@ -978,13 +978,13 @@ bool TCine_Trigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) /
 
 	return false;
 }
-
+// Returns whether the other trigger is equal. False unless both untrigger at the end of the cutscene.
 bool TCine_Trigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10779290
 {
 	TCine_Trigger* pTrigger = rtti_cast<TCine_Trigger>(pEvent);
 	return pTrigger ? pTrigger->m_bObjectArrayContainsIDs == m_bObjectArrayContainsIDs && m_dTriggerObjects == pTrigger->m_dTriggerObjects && pTrigger->m_bUntrigger == m_bUntrigger && pTrigger->m_bDontTriggerWhenSkipping == m_bDontTriggerWhenSkipping && pTrigger->m_bUntriggerAtEndOfCutscene && m_bUntriggerAtEndOfCutscene : false; // NOTE: The original requires both end-of-cutscene flags to be set.
 }
-
+// Exposes the objects, untrigger, and what happens when the cutscene is skipped or ends.
 void TCine_Trigger::Prop_Serialize() // FUNCTION: SHH 0x10779350
 {
 	TCine_Event::Prop_Serialize();
@@ -993,7 +993,7 @@ void TCine_Trigger::Prop_Serialize() // FUNCTION: SHH 0x10779350
 	Prop_AddBool("Don't Trigger When Skipping", m_bDontTriggerWhenSkipping, 0);
 	Prop_AddBool("Untrigger At End Of Cutscene", m_bUntriggerAtEndOfCutscene, 0);
 }
-
+// Reads or writes the ID of the object, the name of its sequence and the relative flag.
 void TCine_SequenceTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10779400
 {
 	TCine_Event::Serialize(aArchive);
@@ -1027,7 +1027,7 @@ void TCine_SequenceTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x107
 		aArchive << m_bRelative;
 	}
 }
-
+// Turns the object ID read from the file into a pointer to the object that plays the sequence.
 void TCine_SequenceTrigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x10779510
 {
 
@@ -1042,7 +1042,7 @@ void TCine_SequenceTrigger::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, 
 		}
 	}
 }
-
+// Returns whether the instance is the object whose sequence is triggered.
 bool TCine_SequenceTrigger::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x107795a0
 {
 	bool bIsRef = false;
@@ -1055,7 +1055,7 @@ bool TCine_SequenceTrigger::IsRef(unsigned char* nRef, unsigned int nRefType) //
 
 	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
 }
-
+// Replaces the object whose sequence is triggered if it is the old instance.
 void TCine_SequenceTrigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x10779610
 {
 
@@ -1071,7 +1071,7 @@ void TCine_SequenceTrigger::UpdateRef(unsigned char* nRefOld, unsigned char* nRe
 		}
 	}
 }
-
+// Adds the object whose sequence is triggered to the list of referenced instances, even if there is none.
 void TCine_SequenceTrigger::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107796a0
 {
 
@@ -1080,7 +1080,7 @@ void TCine_SequenceTrigger::AccumulateRef(TArray<unsigned char*>& aRefArray, uns
 		aRefArray.Add(InstToRefLinkCast(m_pTriggerObject.GetPtr()));
 	}
 }
-
+// Describes the event for display: the object's name and ID and the sequence, or "Undefined (-1)".
 TString TCine_SequenceTrigger::GetValue() // FUNCTION: SHH 0x107796f0
 {
 
@@ -1093,7 +1093,7 @@ TString TCine_SequenceTrigger::GetValue() // FUNCTION: SHH 0x107796f0
 		return TString("Undefined (-1)");
 	}
 }
-
+// Starts the named cinematic sequence on the target object. Does nothing without startup parameters.
 bool TCine_SequenceTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x107797b0
 {
 	if (m_pTriggerObject)
@@ -1106,14 +1106,14 @@ bool TCine_SequenceTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fEn
 
 	return false;
 }
-
+// Returns whether the other event starts the same sequence on the same object with the same relative flag.
 bool TCine_SequenceTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x10779830
 {
 	TCine_SequenceTrigger* pTrigger = rtti_cast<TCine_SequenceTrigger>(pEvent);
 
 	return pTrigger ? pTrigger->m_pTriggerObject == m_pTriggerObject && StrICmp(*pTrigger->m_strSequenceName, *m_strSequenceName) == 0 && pTrigger->m_bRelative == m_bRelative : false;
 }
-
+// Exposes the object, the name of its cinematic sequence and the relative flag.
 void TCine_SequenceTrigger::Prop_Serialize() // FUNCTION: SHH 0x107798f0
 {
 	TCine_Event::Prop_Serialize();
@@ -1121,7 +1121,7 @@ void TCine_SequenceTrigger::Prop_Serialize() // FUNCTION: SHH 0x107798f0
 	Prop_AddStr("Sequence Name", m_strSequenceName, 0);
 	Prop_AddBool("Relative", m_bRelative, 0);
 }
-
+// Reads or writes the animation, blend time, frames to skip and speed. Old files get -1 frames to skip.
 void TCine_AnimationTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10779970
 {
 	TCine_Event::Serialize(aArchive);
@@ -1145,7 +1145,7 @@ void TCine_AnimationTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10
 		aArchive << m_bDisableAutomaticPlaybackSpeedAdjustment;
 	}
 }
-
+// Describes the event for display: the animation, the blend time in seconds and the speed factor.
 TString TCine_AnimationTrigger::GetValue() // FUNCTION: SHH 0x10779a20
 {
 	TString strValue;
@@ -1153,7 +1153,7 @@ TString TCine_AnimationTrigger::GetValue() // FUNCTION: SHH 0x10779a20
 
 	return strValue;
 }
-
+// Plays the animation on the owner; an ICinematicsPlayer passes it to the player. In the editor, previews it.
 bool TCine_AnimationTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x10779ad0
 {
 	bool bReturn = false;
@@ -1205,7 +1205,7 @@ bool TCine_AnimationTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fE
 	}
 	return bReturn;
 }
-
+// Sets the frame that the editor's animation preview shows for this time. Returns false outside the editor.
 bool TCine_AnimationTrigger::UpdatePreview(IEntity* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x10779e10
 {
 	bool bReturn = false;
@@ -1258,14 +1258,14 @@ bool TCine_AnimationTrigger::UpdatePreview(IEntity* pOwner, float fBeginTime, fl
 	}
 	return bReturn;
 }
-
+// Returns whether the other event has the same animation, blend time, skipped frames and speed.
 bool TCine_AnimationTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077a150
 {
 	TCine_AnimationTrigger* pTrigger = rtti_cast<TCine_AnimationTrigger>(pEvent);
 
 	return pTrigger ? StrICmp(*pTrigger->m_strAnimationName, *m_strAnimationName) == 0 && pTrigger->m_fTweenSecs == m_fTweenSecs && pTrigger->m_nSkipFrames == m_nSkipFrames && pTrigger->m_fScriptSpeedScale == m_fScriptSpeedScale : false;
 }
-
+// Returns the length in seconds at the event's speed, assuming 3 for any animation. Aborts in the editor.
 float TCine_AnimationTrigger::GetAnimationTime() const // FUNCTION: SHH 0x1077a210
 {
 	float length = 3.0f;
@@ -1308,7 +1308,7 @@ float TCine_AnimationTrigger::GetAnimationTime() const // FUNCTION: SHH 0x1077a2
 	}
 	return length / (m_fScriptSpeedScale * scriptScale);
 }
-
+// Exposes the animation, blend time, frames to skip, speed factor and the automatic speed adjustment.
 void TCine_AnimationTrigger::Prop_Serialize() // FUNCTION: SHH 0x1077a5f0
 {
 	TCine_Event::Prop_Serialize();
@@ -1319,12 +1319,12 @@ void TCine_AnimationTrigger::Prop_Serialize() // FUNCTION: SHH 0x1077a5f0
 	Prop_AddFlt("Script Speed Scale", m_fScriptSpeedScale, 0, 0.01f, 50.0f);
 	Prop_AddBool("Disable Auto Speed Adjustment", m_bDisableAutomaticPlaybackSpeedAdjustment, 0);
 }
-
+// Refreshes the list of animation names after a property has changed.
 void TCine_AnimationTrigger::OnPropChanged(TCinematic* pCinematic) // FUNCTION: SHH 0x1077a700
 {
 	UpdateAnimationArray(pCinematic);
 }
-
+// Only empties the list of animation names. The script name that it looks up is not used.
 void TCine_AnimationTrigger::UpdateAnimationArray(TCinematic* pCinematic) // FUNCTION: SHH 0x1077a720
 {
 
@@ -1351,7 +1351,7 @@ void TCine_AnimationTrigger::UpdateAnimationArray(TCinematic* pCinematic) // FUN
 	m_aAnimationArray.Clear();
 	m_aAnimationArray.Sort(TInline::StringCompare);
 }
-
+// Reads or writes the expression, its blend time and, in newer files, how long it is held.
 void TCine_FacialTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077a860
 {
 
@@ -1365,7 +1365,7 @@ void TCine_FacialTrigger::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077a
 		aArchive << m_fDuration;
 	}
 }
-
+// Describes the event for display: the expression and the blend time in seconds.
 TString TCine_FacialTrigger::GetValue() // FUNCTION: SHH 0x1077a8c0
 {
 	TString strValue;
@@ -1373,7 +1373,7 @@ TString TCine_FacialTrigger::GetValue() // FUNCTION: SHH 0x1077a8c0
 
 	return strValue;
 }
-
+// Has no effect: it looks up the character but plays no expression.
 bool TCine_FacialTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077a960
 {
 	if (IStandard->base.pIF->pStaticParams)
@@ -1391,14 +1391,14 @@ bool TCine_FacialTrigger::DoEvent(IObject* pOwner, float fBeginTime, float fEndT
 	}
 	return false;
 }
-
+// Returns whether the other event has the same expression, blend time and duration.
 bool TCine_FacialTrigger::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077a9c0
 {
 	TCine_FacialTrigger* pTrigger = rtti_cast<TCine_FacialTrigger>(pEvent);
 
 	return pTrigger ? StrICmp(*pTrigger->m_strFacialName, *m_strFacialName) == 0 && pTrigger->m_fTweenTime == m_fTweenTime && pTrigger->m_fDuration == m_fDuration : false;
 }
-
+// Exposes the expression, its blend time and its duration. The list of expressions to pick from is empty.
 void TCine_FacialTrigger::Prop_Serialize() // FUNCTION: SHH 0x1077aa60
 {
 	TCine_Event::Prop_Serialize();
@@ -1418,7 +1418,7 @@ void TCine_FacialTrigger::Prop_Serialize() // FUNCTION: SHH 0x1077aa60
 	Prop_AddFlt("Tween Time", m_fTweenTime, 0, 0.0f, 100.0f)->SetHelpText("The time in seconds to merge into the next facial animation.");
 	Prop_AddFlt("Duration", m_fDuration, 0, 0.0f, 100000.0f)->SetHelpText("The time in seconds to hold the facial animation.");
 }
-
+// Starts with no expressions for the eyes, eyebrows, eyeballs and mouth, each at weight 1 and priority 5.
 TCine_FacialTriggerExt::TCine_FacialTriggerExt() // FUNCTION: SHH 0x1077aba0
 {
 	m_strEyes = m_strEyebrows = m_strEyeballs = m_strMouth = "";
@@ -1427,7 +1427,7 @@ TCine_FacialTriggerExt::TCine_FacialTriggerExt() // FUNCTION: SHH 0x1077aba0
 	m_fWeightEyes = m_fWeightEyebrows = m_fWeightEyeballs = m_fWeightMouth = 1.0f;
 	m_nPriorityEyes = m_nPriorityEyebrows = m_nPriorityEyeballs = m_nPriorityMouth = 5;
 }
-
+// Copies the four expressions with their blend times, hold times, weights and priorities.
 TCine_FacialTriggerExt::TCine_FacialTriggerExt(const TCine_FacialTriggerExt& aCineTrigger) // FUNCTION: SHH 0x1077ad60
 	: TPropertyDef<TCine_FacialTriggerExt, TCine_Instant>(aCineTrigger)
 {
@@ -1452,7 +1452,7 @@ TCine_FacialTriggerExt::TCine_FacialTriggerExt(const TCine_FacialTriggerExt& aCi
 	m_nPriorityEyebrows = aCineTrigger.m_nPriorityEyebrows;
 	m_nPriorityMouth = aCineTrigger.m_nPriorityMouth;
 }
-
+// Reads or writes the settings of the four face parts, as far as the file's version has them.
 void TCine_FacialTriggerExt::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077af20
 {
 	TCine_Event::Serialize(aArchive);
@@ -1491,7 +1491,7 @@ void TCine_FacialTriggerExt::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10
 		}
 	}
 }
-
+// Describes the event for display: the expressions of the eyes, eyeballs, eyebrows and mouth.
 TString TCine_FacialTriggerExt::GetValue() // FUNCTION: SHH 0x1077b1a0
 {
 	TString strValue;
@@ -1499,7 +1499,7 @@ TString TCine_FacialTriggerExt::GetValue() // FUNCTION: SHH 0x1077b1a0
 
 	return strValue;
 }
-
+// Has no effect: it looks up the character but does not change its face.
 bool TCine_FacialTriggerExt::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077b250
 {
 	struct TInline
@@ -1535,7 +1535,7 @@ bool TCine_FacialTriggerExt::DoEvent(IObject* pOwner, float fBeginTime, float fE
 	}
 	return false;
 }
-
+// Returns whether the other event has the same settings for all four face parts.
 bool TCine_FacialTriggerExt::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077b330
 {
 	bool bEqual = false;
@@ -1568,22 +1568,22 @@ bool TCine_FacialTriggerExt::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: 
 
 	return bEqual;
 }
-
+// Exposes nothing to the editor, not even the common time and ID.
 void TCine_FacialTriggerExt::Prop_Serialize() // FUNCTION: SHH 0x1077b5c0
 {
 }
-
+// Starts with a field of view of 45 degrees.
 TCine_FOV::TCine_FOV() // FUNCTION: SHH 0x1077b5d0
 {
 	m_fFOV = 45.0f;
 }
-
+// Returns whether the other event sets the same field of view.
 bool TCine_FOV::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077b620
 {
 	TCine_FOV* pCineFOV = rtti_cast<TCine_FOV>(pEvent);
 	return pCineFOV ? pCineFOV->m_fFOV == m_fFOV : false;
 }
-
+// Reads or writes the field of view. Old files lack the data for blending between events.
 void TCine_FOV::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b680
 {
 	if (aArchive.IsReading() && aArchive.version < 0x52006)
@@ -1592,19 +1592,19 @@ void TCine_FOV::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b680
 		TCine_Interp::Serialize(aArchive);
 	aArchive << m_fFOV;
 }
-
+// Exposes the camera's field of view, from 0 to 180 degrees.
 void TCine_FOV::Prop_Serialize() // FUNCTION: SHH 0x1077b6e0
 {
 	TCine_Interp::Prop_Serialize();
 	Prop_AddFlt("Field Of View", m_fFOV, 0, 0.0f, 180.0f);
 }
-
+// Returns whether the other event sets the same time scale.
 bool TCine_TimeScale::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077b730
 {
 	TCine_TimeScale* pCineTimeScale = rtti_cast<TCine_TimeScale>(pEvent);
 	return pCineTimeScale ? pCineTimeScale->m_fTimeScale == m_fTimeScale : false;
 }
-
+// Reads or writes the time scale. Old files lack the data for blending between events.
 void TCine_TimeScale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b790
 {
 	if (aArchive.IsReading() && aArchive.version < 0x52006)
@@ -1613,19 +1613,19 @@ void TCine_TimeScale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b790
 		TCine_Interp::Serialize(aArchive);
 	aArchive << m_fTimeScale;
 }
-
+// Exposes the time scale, from 0.01 to 10.
 void TCine_TimeScale::Prop_Serialize() // FUNCTION: SHH 0x1077b7f0
 {
 	TCine_Interp::Prop_Serialize();
 	Prop_AddFlt("Time Scale", m_fTimeScale, 0, 0.01f, 10.0f);
 }
-
+// Returns whether the other event sets the same alpha.
 bool TCine_Alpha::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077b840
 {
 	TCine_Alpha* pCineAlpha = rtti_cast<TCine_Alpha>(pEvent);
 	return pCineAlpha ? pCineAlpha->m_fAlpha == m_fAlpha : false;
 }
-
+// Reads or writes the alpha. Old files lack the data for blending between events.
 void TCine_Alpha::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b8a0
 {
 	if (aArchive.IsReading() && aArchive.version < 0x52006)
@@ -1634,20 +1634,20 @@ void TCine_Alpha::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b8a0
 		TCine_Interp::Serialize(aArchive);
 	aArchive << m_fAlpha;
 }
-
+// Exposes the alpha, from 0 to 1.
 void TCine_Alpha::Prop_Serialize() // FUNCTION: SHH 0x1077b900
 {
 	TCine_Interp::Prop_Serialize();
 	Prop_AddFlt("Alpha", m_fAlpha, 0, 0.0f, 1.0f);
 }
-
+// Returns whether the other fade has the same color. Always false if this one holds until the next event.
 bool TCine_Fade::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077b940
 {
 	TCine_Fade* pCineFade = rtti_cast<TCine_Fade>(pEvent);
 
 	return !m_bHoldToNextEvent && (pCineFade ? pCineFade->m_rgbaColor == m_rgbaColor : false);
 }
-
+// Reads or writes the fade color. Old files lack the data for blending between events.
 void TCine_Fade::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b9b0
 {
 	if (aArchive.IsReading() && aArchive.version < 0x52006)
@@ -1656,14 +1656,14 @@ void TCine_Fade::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077b9b0
 		TCine_Interp::Serialize(aArchive);
 	aArchive << m_rgbaColor;
 }
-
+// Exposes the color of the screen fade and its alpha.
 void TCine_Fade::Prop_Serialize() // FUNCTION: SHH 0x1077ba10
 {
 	TCine_Interp::Prop_Serialize();
 	Prop_AddClr("Color", reinterpret_cast<TRGB&>(m_rgbaColor.r), 0);
 	Prop_AddFlt("Alpha", m_rgbaColor.a, 0, 0.0f, 1.0f);
 }
-
+// Removes the render offset that smooths the character's motion, so that it appears at its real position.
 bool TCine_CharInterpReset::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077ba70
 {
 	if (IStandard->base.pIF->pStaticParams)
@@ -1688,12 +1688,12 @@ bool TCine_CharInterpReset::DoEvent(IObject* pOwner, float fBeginTime, float fEn
 
 	return false;
 }
-
+// Exposes only the common time and ID.
 void TCine_CharInterpReset::Prop_Serialize() // FUNCTION: SHH 0x1077bae0
 {
 	TCine_Event::Prop_Serialize();
 }
-
+// Reads or writes the dialogue type, tags and flags, as far as the file's version has them.
 void TCine_Dialog::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077bb00
 {
 	TCine_Event::Serialize(aArchive);
@@ -1716,7 +1716,7 @@ void TCine_Dialog::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077bb00
 		aArchive << m_bUseDialogueEngineCamera;
 	}
 }
-
+// Starts the dialogue line, unless its last one still plays or the cutscene is being skipped.
 bool TCine_Dialog::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077bbc0
 {
 	if (IStandard->base.pIF->pStaticParams && !TGO::Cine_IsCutsceneSkipping())
@@ -1753,13 +1753,13 @@ bool TCine_Dialog::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) //
 
 	return false;
 }
-
+// Returns whether the other event has the same type and tags. The two flags are not compared.
 bool TCine_Dialog::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077bd00
 {
 	TCine_Dialog* pCineDialog = rtti_cast<TCine_Dialog>(pEvent);
 	return pCineDialog ? m_strType == pCineDialog->m_strType && m_strSpeakerTag == pCineDialog->m_strSpeakerTag && m_strListenerTag == pCineDialog->m_strListenerTag && m_strLineTag == pCineDialog->m_strLineTag : false;
 }
-
+// Describes the event for display: the type, speaker, line and listener, leaving out the empty ones.
 TString TCine_Dialog::GetValue() // FUNCTION: SHH 0x1077be70
 {
 	TString strReturn;
@@ -1795,7 +1795,7 @@ TString TCine_Dialog::GetValue() // FUNCTION: SHH 0x1077be70
 
 	return strReturn;
 }
-
+// Exposes the dialogue type, the tags, and the options to freeze the cinematic and to use the dialogue camera.
 void TCine_Dialog::Prop_Serialize() // FUNCTION: SHH 0x1077c1b0
 {
 	TCine_Event::Prop_Serialize();
@@ -1806,7 +1806,7 @@ void TCine_Dialog::Prop_Serialize() // FUNCTION: SHH 0x1077c1b0
 	Prop_AddBool("Freeze Cinematic", m_bFreezeCinematic, 0);
 	Prop_AddBool("Use Dialog Engine Camera", m_bUseDialogueEngineCamera, 0);
 }
-
+// Returns "[Unghost]" for an event that brings the object back, and an empty string otherwise.
 TString TCine_Ghost::GetValue() // FUNCTION: SHH 0x1077c290
 {
 	TString strValue;
@@ -1815,13 +1815,13 @@ TString TCine_Ghost::GetValue() // FUNCTION: SHH 0x1077c290
 
 	return strValue;
 }
-
+// Returns whether the other event also ghosts, or also unghosts, its object.
 bool TCine_Ghost::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077c320
 {
 	TCine_Ghost* pCineGhost = rtti_cast<TCine_Ghost>(pEvent);
 	return pCineGhost ? m_bUnghost == pCineGhost->m_bUnghost : false;
 }
-
+// Hides the owner and stops it from updating, or undoes that if the event is set to unghost.
 bool TCine_Ghost::DoEvent(IObject* pObject, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077c370
 {
 	if (IStandard->base.pIF->pStaticParams && pObject)
@@ -1837,13 +1837,13 @@ bool TCine_Ghost::DoEvent(IObject* pObject, float fBeginTime, float fEndTime) //
 	}
 	return false;
 }
-
+// Exposes whether the event brings the object back instead of ghosting it.
 void TCine_Ghost::Prop_Serialize() // FUNCTION: SHH 0x1077c3c0
 {
 	TCine_Event::Prop_Serialize();
 	Prop_AddBool("Unghost", m_bUnghost, 0);
 }
-
+// Reads or writes the sequence, its settings and the enabler's ID. Reading wrongly uses the ID as a pointer.
 void TCine_SequenceSwitch::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077c400
 {
 	TCine_Event::Serialize(aArchive);
@@ -1863,7 +1863,7 @@ void TCine_SequenceSwitch::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077
 		aArchive << nID;
 	}
 }
-
+// Turns the enabler ID read from the file into a pointer.
 void TCine_SequenceSwitch::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x1077c520
 {
 
@@ -1878,7 +1878,7 @@ void TCine_SequenceSwitch::UpdateRefLinks(THash<unsigned char*>& aRefLinkHash, u
 		}
 	}
 }
-
+// Returns whether the instance is this event's enabler.
 bool TCine_SequenceSwitch::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x1077c5b0
 {
 	bool bIsRef = false;
@@ -1891,7 +1891,7 @@ bool TCine_SequenceSwitch::IsRef(unsigned char* nRef, unsigned int nRefType) // 
 
 	return bIsRef || TRefLinkBase::IsRef(nRef, nRefType);
 }
-
+// Replaces the enabler if it is the old instance.
 void TCine_SequenceSwitch::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x1077c620
 {
 
@@ -1907,7 +1907,7 @@ void TCine_SequenceSwitch::UpdateRef(unsigned char* nRefOld, unsigned char* nRef
 		}
 	}
 }
-
+// Adds the enabler to the list of referenced instances, even if there is none.
 void TCine_SequenceSwitch::AccumulateRef(TArray<unsigned char*>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x1077c6b0
 {
 
@@ -1916,7 +1916,7 @@ void TCine_SequenceSwitch::AccumulateRef(TArray<unsigned char*>& aRefArray, unsi
 		aRefArray.Add(InstToRefLinkCast(m_pEnabler.GetPtr()));
 	}
 }
-
+// Describes the event for display: the sequence, the enabler's ID and the probability.
 TString TCine_SequenceSwitch::GetValue() // FUNCTION: SHH 0x1077c700
 {
 	TString strEnabler;
@@ -1925,7 +1925,7 @@ TString TCine_SequenceSwitch::GetValue() // FUNCTION: SHH 0x1077c700
 
 	return TString("%s%s %.2f", *m_strSequence, *strEnabler, m_fProbability);
 }
-
+// Switches the owner to another sequence, at random by probability, or always if the enabler is on.
 bool TCine_SequenceSwitch::DoEvent(IObject* pOwner, float fBeginTime, float fEndTime) // FUNCTION: SHH 0x1077c7e0
 {
 	bool bResult = false;
@@ -1943,13 +1943,13 @@ bool TCine_SequenceSwitch::DoEvent(IObject* pOwner, float fBeginTime, float fEnd
 	}
 	return bResult;
 }
-
+// Returns whether the other event has the same sequence, enabler and probability.
 bool TCine_SequenceSwitch::IsEventDataEqual(TCine_Event* pEvent) // FUNCTION: SHH 0x1077c890
 {
 	TCine_SequenceSwitch* pSwitch = rtti_cast<TCine_SequenceSwitch>(pEvent);
 	return pSwitch && StrCmp(*m_strSequence, *pSwitch->m_strSequence) == 0 && m_pEnabler == pSwitch->m_pEnabler && m_fProbability == pSwitch->m_fProbability;
 }
-
+// Exposes the sequence to switch to, its probability, the spline time flag and the enabler.
 void TCine_SequenceSwitch::Prop_Serialize() // FUNCTION: SHH 0x1077c940
 {
 	TCine_Event::Prop_Serialize();
@@ -1966,12 +1966,12 @@ void TCine_SequenceSwitch::Prop_Serialize() // FUNCTION: SHH 0x1077c940
 
 // GLOBAL: SHH 0x118e8c94
 bool TCine_Dialog::b_dummy_world_load = true;
-
+// Refreshes the list of sequence names after a property has changed.
 void TCine_SequenceSwitch::OnPropChanged(TCinematic* pCinematic) // FUNCTION: SHH 0x1077c9f0
 {
 	UpdateSequenceArray(pCinematic);
 }
-
+// Lists the sequences of the cinematic's owner in alphabetical order, or nothing without a cinematic.
 void TCine_SequenceSwitch::UpdateSequenceArray(TCinematic* pCinematic) // FUNCTION: SHH 0x1077ca10
 {
 	struct TInline
@@ -1994,7 +1994,7 @@ void TCine_SequenceSwitch::UpdateSequenceArray(TCinematic* pCinematic) // FUNCTI
 		m_aSequenceArray.Sort(TInline::StringCompare);
 	}
 }
-
+// Reads or writes the texture offset. Old files lack the data for blending between events.
 void TCine_ScrollingTexturePosition::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077cb30
 {
 	if (aArchive.version < 0xb001e)
@@ -2004,19 +2004,19 @@ void TCine_ScrollingTexturePosition::Serialize(TArchive& aArchive) // FUNCTION: 
 
 	aArchive << m_Position;
 }
-
+// Describes the event for display: the texture offset.
 TString TCine_ScrollingTexturePosition::GetValue() // FUNCTION: SHH 0x1077cba0
 {
 	return TString("(%0.2f, %0.2f)", m_Position.x, m_Position.y);
 }
-
+// Exposes the texture offset along both axes.
 void TCine_ScrollingTexturePosition::Prop_Serialize() // FUNCTION: SHH 0x1077cc00
 {
 	TCine_Interp::Prop_Serialize();
 	Prop_AddFlt("X", m_Position.x, 0, -64000.0f, 64000.0f);
 	Prop_AddFlt("Y", m_Position.y, 0, -64000.0f, 64000.0f);
 }
-
+// Reads or writes the texture angle. Old files lack the data for blending between events.
 void TCine_ScrollingTextureRotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077cc80
 {
 	if (aArchive.version < 0xb001e)
@@ -2026,18 +2026,18 @@ void TCine_ScrollingTextureRotation::Serialize(TArchive& aArchive) // FUNCTION: 
 
 	aArchive << m_Angle;
 }
-
+// Describes the event for display: the texture angle.
 TString TCine_ScrollingTextureRotation::GetValue() // FUNCTION: SHH 0x1077ccd0
 {
 	return TString("%0.2f", m_Angle);
 }
-
+// Exposes the texture angle, without limits.
 void TCine_ScrollingTextureRotation::Prop_Serialize() // FUNCTION: SHH 0x1077cd20
 {
 	TCine_Interp::Prop_Serialize();
 	Prop_AddFlt("Angle", m_Angle, 0, -1.0e38f, 1.0e38f);
 }
-
+// Reads or writes the texture scale. Old files lack the data for blending between events.
 void TCine_ScrollingTextureScale::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1077cd70
 {
 	if (aArchive.version < 0xb001e)
@@ -2047,12 +2047,12 @@ void TCine_ScrollingTextureScale::Serialize(TArchive& aArchive) // FUNCTION: SHH
 
 	aArchive << m_Scale;
 }
-
+// Describes the event for display: the texture scale on both axes.
 TString TCine_ScrollingTextureScale::GetValue() // FUNCTION: SHH 0x1077cde0
 {
 	return TString("(%0.2f, %0.2f)", m_Scale.x, m_Scale.y);
 }
-
+// Exposes the texture scale along both axes.
 void TCine_ScrollingTextureScale::Prop_Serialize() // FUNCTION: SHH 0x1077ce40
 {
 	TCine_Interp::Prop_Serialize();

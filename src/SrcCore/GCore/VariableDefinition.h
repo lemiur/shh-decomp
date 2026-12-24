@@ -20,7 +20,7 @@ enum EVariableType
 	VARTYPE_InstancePtr,
 	VARTYPE_COUNT
 };
-
+// A named game variable with its type and value. It is either global or kept separately for each character.
 struct TVariableDefinition
 {
 	TString typeName;
@@ -43,7 +43,7 @@ struct TVariableDefinition
 	static EVariableType VarTypeNameToEnum(const char* pName);
 	static const char* VarTypeEnumToName(EVariableType eType);
 };
-
+// The list of variables as it stands in the XML file.
 struct TXMLVariableList
 {
 	virtual void XML_Serialize(TXMLPropertyFormatter& f);
@@ -82,7 +82,7 @@ extern const char* s_varTypeNames[];
 
 
 
-
+// Reads or writes one "Variable" element for each variable.
 inline void TXMLVariableList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1025ab70
 {
 	f.XML_ElementList("Variable", m_dVariables, INT_MAX);

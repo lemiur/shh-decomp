@@ -86,9 +86,9 @@
 
 
 
-
-
-
+// Returns the flag for the name of a move condition, as written in the reaction, attack and dodge tables, or 0
+// for an unknown name. The names from INAIR on use the same flags as earlier ones, for example INAIR and
+// STUN_INSTANT.
 inline unsigned int MoveCondition_Get(const char* pName) // FUNCTION: SHH 0x106fd100
 {
 	if (StrICmp(pName, "CRITICAL") == 0) return 0x1;

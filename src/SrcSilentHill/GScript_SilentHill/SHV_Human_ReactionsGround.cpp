@@ -15,8 +15,8 @@
 
 
 
-
-
+// The character lies on his back for a moment (65 ticks), then gets up. The player can shorten it with a button
+// or the stick. With no health left he goes to OnBack_Dead instead.
 short sq_idx_OnBack_Idle;
 SCRIPT_SEQUENCE(seq_OnBack_Idle, char_script_Human, "OnBack_Idle", sq_idx_OnBack_Idle) // FUNCTION: SHH 0x10b9b820
 SCRIPT_SEQUENCE_INIT(seq_OnBack_Idle) // FUNCTION: SHH 0x10b9b870
@@ -41,8 +41,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_OnBack_Idle)
 
 
 
-
-
+// The character lies on his face for a moment (65 ticks), then gets up. The player can shorten it with a button
+// or the stick. With no health left he goes to OnFront_Dead instead.
 short sq_idx_OnFront_Idle;
 SCRIPT_SEQUENCE(seq_OnFront_Idle, char_script_Human, "OnFront_Idle", sq_idx_OnFront_Idle) // FUNCTION: SHH 0x10b9bc30
 SCRIPT_SEQUENCE_INIT(seq_OnFront_Idle) // FUNCTION: SHH 0x10b9bc80
@@ -69,8 +69,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_OnFront_Idle)
 
 
 
-
-
+// Death of a character who already lies on his back. If he holds the saw, it stalls. The death of Curtis is
+// shown by an animated camera until frame 71.
 short sq_idx_OnBack_Death;
 SCRIPT_SEQUENCE(seq_OnBack_Death, char_script_Human, "OnBack_Death", sq_idx_OnBack_Death) // FUNCTION: SHH 0x10b9c040
 
@@ -115,8 +115,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_OnBack_Death)
 
 
 
-
-
+// Death of a character who already lies on his face. If he holds the saw, it stalls. Curtis gets an animated
+// camera until frame 71, unless the one for this death is already running.
 short sq_idx_OnFront_Death;
 SCRIPT_SEQUENCE(seq_OnFront_Death, char_script_Human, "OnFront_Death", sq_idx_OnFront_Death) // FUNCTION: SHH 0x10b9c400
 
@@ -164,8 +164,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_OnFront_Death)
 
 
 
-
-
+// The character lies dead on his back. After about 120 ticks the animation is frozen. The normal death
+// animation stays off while this plays.
 short sq_idx_OnBack_Dead;
 SCRIPT_SEQUENCE(seq_OnBack_Dead, char_script_Human, "OnBack_Dead", sq_idx_OnBack_Dead) // FUNCTION: SHH 0x10b9c7c0
 
@@ -191,8 +191,8 @@ SCRIPT_SEQUENCE_TICK(seq_OnBack_Dead, char_script_Human) // FUNCTION: SHH 0x10b9
 
 SCRIPT_SEQUENCE_INSTANCE(seq_OnBack_Dead)
 
-
-
+// The character lies dead on his face. After about 120 ticks the animation is frozen. The normal death
+// animation stays off while this plays.
 short sq_idx_OnFront_Dead;
 SCRIPT_SEQUENCE(seq_OnFront_Dead, char_script_Human, "OnFront_Dead", sq_idx_OnFront_Dead) // FUNCTION: SHH 0x10b9caa0
 
@@ -223,8 +223,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_OnFront_Dead)
 
 
 
-
-
+// The character is hit while he lies on his back. If the hit kills him, he goes to OnBack_Death at frame 41,
+// for Curtis with an animated camera. Otherwise he gets up: Order soldiers at normal speed, everyone else fast.
 short sq_idx_R_OnBack;
 SCRIPT_SEQUENCE(seq_R_OnBack, char_script_Human, "R_OnBack", sq_idx_R_OnBack) // FUNCTION: SHH 0x10b9cd80
 
@@ -275,8 +275,8 @@ SCRIPT_SEQUENCE_TICK(seq_R_OnBack, char_script_Human) // FUNCTION: SHH 0x10b9d26
 
 SCRIPT_SEQUENCE_INSTANCE(seq_R_OnBack)
 
-
-
+// The character is hit while he lies on his face. If the hit kills him, he goes to OnFront_Death at frame 41,
+// for Curtis with an animated camera. Otherwise he gets up as in R_OnBack.
 short sq_idx_R_OnFront;
 SCRIPT_SEQUENCE(seq_R_OnFront, char_script_Human, "R_OnFront", sq_idx_R_OnFront) // FUNCTION: SHH 0x10b9d290
 
@@ -327,8 +327,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_R_OnFront)
 
 
 
-
-
+// The character gets up from his back and turns around by 180 degrees. For the player it is shown by an
+// animated camera.
 short sq_idx_OnBack_GetUp_180;
 SCRIPT_SEQUENCE(seq_OnBack_GetUp_180, char_script_Human, "OnBack_GetUp_180", sq_idx_OnBack_GetUp_180) // FUNCTION: SHH 0x10b9d750
 
@@ -356,9 +356,9 @@ SCRIPT_SEQUENCE_TICK(seq_OnBack_GetUp_180, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_OnBack_GetUp_180)
 
-
-
-
+// The character gets up from his back; the player speeds it up by mashing buttons. He can defend himself from
+// frame 55 on and no longer counts as knocked down from frame 80 on. AI characters who have been in reactions
+// for half a second cannot be harmed meanwhile.
 short sq_idx_OnBack_GetUp;
 SCRIPT_SEQUENCE(seq_OnBack_GetUp, char_script_Human, "OnBack_GetUp", sq_idx_OnBack_GetUp) // FUNCTION: SHH 0x10b9d9e0
 
@@ -404,8 +404,8 @@ SCRIPT_SEQUENCE_TICK(seq_OnBack_GetUp, char_script_Human) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_INSTANCE(seq_OnBack_GetUp)
 
-
-
+// The character gets up from his face at normal speed; from frame 78 on he no longer counts as knocked face
+// down. AI characters who have been in reactions for 2 seconds cannot be harmed meanwhile.
 short sq_idx_OnFront_GetUp;
 SCRIPT_SEQUENCE(seq_OnFront_GetUp, char_script_Human, "OnFront_GetUp", sq_idx_OnFront_GetUp) // FUNCTION: SHH 0x10b9dea0
 
@@ -440,8 +440,8 @@ SCRIPT_SEQUENCE_TICK(seq_OnFront_GetUp, char_script_Human) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_OnFront_GetUp)
 
 
-
-
+// Gets the character up from his back at 1.5 times normal speed; from frame 65 on he no longer counts as
+// knocked down. AI characters who have been in reactions for 2 seconds cannot be harmed meanwhile.
 short sq_idx_OnBack_GetUp_Fast;
 SCRIPT_SEQUENCE(seq_OnBack_GetUp_Fast, char_script_Human, "OnBack_GetUp_Fast", sq_idx_OnBack_GetUp_Fast) // FUNCTION: SHH 0x10b9e260
 
@@ -476,8 +476,8 @@ SCRIPT_SEQUENCE_TICK(seq_OnBack_GetUp_Fast, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_OnBack_GetUp_Fast)
 
-
-
+// Gets the character up from his face at 1.5 times normal speed; from frame 54 on he no longer counts as
+// knocked face down. The protection for AI characters is the same as in OnBack_GetUp_Fast.
 short sq_idx_OnFront_GetUp_Fast;
 SCRIPT_SEQUENCE(seq_OnFront_GetUp_Fast, char_script_Human, "OnFront_GetUp_Fast", sq_idx_OnFront_GetUp_Fast) // FUNCTION: SHH 0x10b9e630
 
@@ -514,8 +514,8 @@ SCRIPT_SEQUENCE_TICK(seq_OnFront_GetUp_Fast, char_script_Human) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_OnFront_GetUp_Fast)
 
 
-
-
+// Quick recovery from the back with a handspring, the reward for a well-timed button press after a knockdown.
+// From frame 48 on he no longer counts as knocked down, and from frame 77 on he can defend himself.
 short sq_idx_OnBack_GetUp_Handspring;
 SCRIPT_SEQUENCE(seq_OnBack_GetUp_Handspring, char_script_Human, "OnBack_GetUp_Handspring", sq_idx_OnBack_GetUp_Handspring) // FUNCTION: SHH 0x10b9ea00
 SCRIPT_SEQUENCE_INIT(seq_OnBack_GetUp_Handspring) // FUNCTION: SHH 0x10b9ea50
@@ -536,8 +536,8 @@ SCRIPT_SEQUENCE_TICK(seq_OnBack_GetUp_Handspring, char_script_Human) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_OnBack_GetUp_Handspring)
 
 
-
-
+// Quick recovery from the face with a handspring. From frame 57 on the character no longer counts as knocked
+// face down, and from frame 77 on he can defend himself.
 short sq_idx_OnFront_GetUp_Handspring;
 SCRIPT_SEQUENCE(seq_OnFront_GetUp_Handspring, char_script_Human, "OnFront_GetUp_Handspring", sq_idx_OnFront_GetUp_Handspring) // FUNCTION: SHH 0x10b9ed40
 SCRIPT_SEQUENCE_INIT(seq_OnFront_GetUp_Handspring) // FUNCTION: SHH 0x10b9ed90

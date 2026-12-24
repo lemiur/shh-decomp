@@ -4,11 +4,11 @@
 #include "XMLSpecialFXObjects.h"
 
 struct TRndVFXHeatHaze;
-
+// Settings for hot, shimmering air that distorts the image.
 struct THeatHazeFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x1036c240
 	static const char* XML_GetName() { return "HeatHaze"; }
-
+	// Starts disabled, with the same default distortion and speed as the effect that draws the haze.
 	THeatHazeFX() // FUNCTION: SHH 0x1036c160
 		: TXMLSpecialFX(XML_SFX_HEAT_HAZE),
 		  m_pHeatHazeEffect(0),
@@ -39,7 +39,7 @@ struct THeatHazeFX : public TXMLSpecialFX /* +0x0 */ {
 }; // sizeof 0x2C
 
 #include "StdMem_Track.h"
-
+// Returns a new copy of the heat haze settings, which the caller must delete.
 inline TXMLSpecialFX* THeatHazeFX::CreateCopy() // FUNCTION: SHH 0x1036c420
 {
 	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
@@ -50,7 +50,7 @@ inline TXMLSpecialFX* THeatHazeFX::CreateCopy() // FUNCTION: SHH 0x1036c420
 }
 
 #include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXHeatHaze.h"
-
+// Transfers the falloff, strength, speed, noise scale and skybox blending to or from XML.
 inline void THeatHazeFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1036c260
 {
 	TXMLSpecialFX::XML_Serialize(f);
@@ -60,7 +60,7 @@ inline void THeatHazeFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 	f.XML_Attr("PerlinUVScale", m_perlinUVScale);
 	f.XML_Attr("SkyboxBlendFactor", m_skyboxBlendFactor);
 }
-
+// Gives the haze settings to the effects editor.
 inline void THeatHazeFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x1036c300
 {
 	TXMLSpecialFX::Dbg_Serialize(f);
@@ -70,7 +70,7 @@ inline void THeatHazeFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SH
 	f.XML_Attr("PerlinUVScale", m_perlinUVScale);
 	f.XML_Attr("SkyboxBlendFactor", m_skyboxBlendFactor);
 }
-
+// Passes the haze settings and the on/off switch to the effect that draws it. pFX must not be null.
 inline void THeatHazeFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x1036c4f0
 {
 	m_pHeatHazeEffect = static_cast<TRndVFXHeatHaze*>(pFX);
@@ -81,28 +81,28 @@ inline void THeatHazeFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x1036c4f0
 	m_pHeatHazeEffect->SetPerinUVScale(m_perlinUVScale);
 	m_pHeatHazeEffect->SetSkyboxBlendFactor(m_skyboxBlendFactor);
 }
-
+// Remembers the effect that draws the haze, without loading anything for it.
 inline void THeatHazeFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x1036c610
 {
 	m_pHeatHazeEffect = static_cast<TRndVFXHeatHaze*>(pFX);
 }
-
+// Gives up one use of the noise texture of the haze.
 inline void THeatHazeFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x1036c630
 {
 	pFX->Release();
 }
-
+// Loads the noise texture for the haze ahead of time.
 inline void THeatHazeFX::PreCacheResources() // FUNCTION: SHH 0x1036c7e0
 {
 	TRndVFXHeatHaze::PreCacheResources();
 }
-
+// Loads the shaders and texture of the haze, but only if the effect that draws it is known.
 inline void THeatHazeFX::LockResources() // FUNCTION: SHH 0x1036c800
 {
 	if (m_pHeatHazeEffect)
 		m_pHeatHazeEffect->Initialize();
 }
-
+// Keeps the old haze without any blending; the new settings appear when the blend time is over.
 inline bool THeatHazeFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x1036c650
 {
 	if (MixRatio > 1.0)
@@ -116,7 +116,7 @@ inline bool THeatHazeFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialF
 	THeatHazeFX* pPrev = static_cast<THeatHazeFX*>(pPrevEntry);
 	return true;
 }
-
+// Copies all haze settings, and the pointer to the effect that draws the haze.
 inline TXMLSpecialFX& THeatHazeFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x1036c6b0
 {
 	AssertType(otherEffect.GetType());

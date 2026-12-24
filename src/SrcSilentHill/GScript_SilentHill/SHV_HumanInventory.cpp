@@ -7,9 +7,9 @@
 
 
 
-
-
-
+// Gives the character a melee, a ranged and a temporary weapon (-1 for none) and selects the starting slot, or
+// the melee slot if the starting one is empty. A weapon in the starting slot is drawn if bEquipNow or the
+// character's "start armed" option asks for it. Does nothing while a weapon is equipped.
 void HumanInventoryVariables::SetLoadout(int iMeleeID, int iRangedID, int iTemporaryID, int iStartingSlot, bool bEquipNow) // FUNCTION: SHH 0x10bc1130
 {
 	if (IsEquipped)
@@ -53,8 +53,8 @@ void HumanInventoryVariables::SetLoadout(int iMeleeID, int iRangedID, int iTempo
 }
 
 
-
-
+// Puts a weapon in the melee slot, or empties it with -1. bEquipNow also selects the slot and asks to draw the
+// weapon. The weapon does not change while the one from this slot is equipped.
 void HumanInventoryVariables::SetMelee(int iMeleeID, bool bEquipNow) // FUNCTION: SHH 0x10bc12e0
 {
 	bEquipNow &= (iMeleeID != -1);
@@ -77,7 +77,7 @@ void HumanInventoryVariables::SetMelee(int iMeleeID, bool bEquipNow) // FUNCTION
 
 
 
-
+// Puts a weapon in the ranged slot, or empties it with -1. Works like SetMelee(), with slot 2.
 void HumanInventoryVariables::SetRanged(int iRangedID, bool bEquipNow) // FUNCTION: SHH 0x10bc1390
 {
 	bEquipNow &= (iRangedID != -1);
@@ -99,8 +99,8 @@ void HumanInventoryVariables::SetRanged(int iRangedID, bool bEquipNow) // FUNCTI
 }
 
 
-
-
+// Puts a temporary weapon in slot 3, or empties the slot with -1. With bEquipNow the old slot is remembered, so
+// that the character can go back to it later.
 void HumanInventoryVariables::SetTemporary(int iTemporaryID, bool bEquipNow) // FUNCTION: SHH 0x10bc1440
 {
 	bEquipNow &= (iTemporaryID != -1);
@@ -126,7 +126,7 @@ void HumanInventoryVariables::SetTemporary(int iTemporaryID, bool bEquipNow) // 
 
 
 
-
+// Records whether a weapon is equipped. It does not draw or put away anything.
 void HumanInventoryVariables::SetEquipped(bool bIsEquipped) // FUNCTION: SHH 0x10bc14e0
 {
 	IsEquipped = bIsEquipped;
@@ -134,8 +134,8 @@ void HumanInventoryVariables::SetEquipped(bool bIsEquipped) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Returns true if the character can change to a slot (1 melee, 2 ranged, 3 temporary): the slot holds a weapon
+// that is not already equipped, and he is not busy with an attack, a shot, a reload or a weapon change.
 bool HumanInventoryVariables::CanSelectSlot(int iSlot) // FUNCTION: SHH 0x10bc1500
 {
 	const bool bInvalidSlot = iSlot <= 0 || iSlot >= 4;
@@ -152,8 +152,8 @@ bool HumanInventoryVariables::CanSelectSlot(int iSlot) // FUNCTION: SHH 0x10bc15
 }
 
 
-
-
+// Makes a slot the selected one and clears ForceMelee, ForceRanged and ForceTemporary, the forced requests to
+// change weapons. Going to the temporary slot remembers the old slot.
 void HumanInventoryVariables::SelectSlot(int iSlot) // FUNCTION: SHH 0x10bc1600
 {
 	if (iSlot == 3)
@@ -170,7 +170,7 @@ void HumanInventoryVariables::SelectSlot(int iSlot) // FUNCTION: SHH 0x10bc1600
 
 
 
-
+// Refreshes the ID and equip type of the selected weapon from the selected slot, and clears its fire delay.
 void HumanInventoryVariables::UpdateSelected() // FUNCTION: SHH 0x10bc1650
 {
 	switch (Selected_Slot)
@@ -202,8 +202,8 @@ void HumanInventoryVariables::UpdateSelected() // FUNCTION: SHH 0x10bc1650
 
 
 
-
-
+// Checks which weapons the character carries. The totals start at 1 (melee) and 11 (ranged), the first
+// inventory numbers of each kind, and grow by one for each weapon owned. The branch is not checked.
 void HumanInventoryVariables::UpdateAvailabilties() // FUNCTION: SHH 0x10bc16f0
 {
 	Inventory_MeleeTotal = 1;
@@ -228,8 +228,8 @@ void HumanInventoryVariables::UpdateAvailabilties() // FUNCTION: SHH 0x10bc16f0
 }
 
 
-
-
+// Records whether a weapon is carried and, if so, adds one to the total. Unknown pickup IDs leave both as they
+// are.
 void HumanInventoryVariables::SetAvailability(int iPickupID, bool& bPickupOwned, int& iWeaponTypeMax) // FUNCTION: SHH 0x10bc18f0
 {
 	if (iPickupID != -1)
@@ -252,7 +252,7 @@ void HumanInventoryVariables::SetAvailability(int iPickupID, bool& bPickupOwned,
 
 
 
-
+// Returns the pickup name of a weapon, such as "largeknife", or null if the ID is not one of the known weapons.
 const char* HumanInventoryVariables::GetNameFromID(int iPickupID) // FUNCTION: SHH 0x10bc1950
 {
 	const char* unk1 = 0;
@@ -292,7 +292,7 @@ const char* HumanInventoryVariables::GetNameFromID(int iPickupID) // FUNCTION: S
 
 
 
-
+// Returns the name of a weapon for on-screen messages, or "NO WEAPON" for an ID that is not in the list.
 const char* HumanInventoryVariables::GetDebugTextFromID(int iPickupID) // FUNCTION: SHH 0x10bc1ab0
 {
 	const char* unk1 = "NO WEAPON";
@@ -329,8 +329,8 @@ const char* HumanInventoryVariables::GetDebugTextFromID(int iPickupID) // FUNCTI
 }
 
 
-
-
+// Converts a pickup ID to an inventory number: 1 to 9 for melee weapons, 11 to 14 for firearms. Unknown IDs
+// give 1, which is also the number of the bare hands.
 int HumanInventoryVariables::GetInventoryFromID(int iPickupID) // FUNCTION: SHH 0x10bc1bf0
 {
 	int unk1 = 1;
@@ -367,8 +367,8 @@ int HumanInventoryVariables::GetInventoryFromID(int iPickupID) // FUNCTION: SHH 
 }
 
 
-
-
+// Returns true if the weapon was carried at the last availability check. Always false for the branch and
+// unknown IDs.
 bool HumanInventoryVariables::GetAvailabilityFromID(int iPickupID) // FUNCTION: SHH 0x10bc1d30
 {
 	if (iPickupID == BareHands_ID) return BareHands_Owned;
@@ -403,8 +403,8 @@ bool HumanInventoryVariables::GetAvailabilityFromID(int iPickupID) // FUNCTION: 
 }
 
 
-
-
+// Converts an inventory number (1 to 9 melee, 11 to 14 ranged) back to a pickup ID, or returns -1 for any other
+// number.
 int HumanInventoryVariables::GetIDFromInventory(int iInventory) // FUNCTION: SHH 0x10bc1ec0
 {
 	int unk1 = -1;
@@ -443,7 +443,7 @@ int HumanInventoryVariables::GetIDFromInventory(int iInventory) // FUNCTION: SHH
 
 
 
-
+// Puts the weapons that are chosen in the inventory into the melee and ranged slots.
 void HumanInventoryVariables::UpdateIDsToInventory() // FUNCTION: SHH 0x10bc1fe0
 {
 	Melee_PickupID = Inventory_MeleeID;
@@ -452,7 +452,7 @@ void HumanInventoryVariables::UpdateIDsToInventory() // FUNCTION: SHH 0x10bc1fe0
 
 
 
-
+// Like UpdateIDsToInventory(), but also refreshes the selected weapon if its slot now holds another one.
 void HumanInventoryVariables::UpdateSelectedToInventory() // FUNCTION: SHH 0x10bc2010
 {
 	UpdateIDsToInventory();
@@ -464,8 +464,8 @@ void HumanInventoryVariables::UpdateSelectedToInventory() // FUNCTION: SHH 0x10b
 
 
 
-
-
+// Turns the chosen ranged inventory number into a pickup ID and shows a message with the weapon's name. Unknown
+// numbers give the pistol.
 void HumanInventoryVariables::UpdateRanged() // FUNCTION: SHH 0x10bc2070
 {
 	switch (Inventory_Ranged)
@@ -483,7 +483,7 @@ void HumanInventoryVariables::UpdateRanged() // FUNCTION: SHH 0x10bc2070
 
 
 
-
+// Chooses the firearm that the player picked on the combat wheel, and asks to change to the ranged slot.
 void HumanInventoryVariables::GUI_SetRanged() // FUNCTION: SHH 0x10bc21a0
 {
 	ForceRanged = true;
@@ -493,8 +493,8 @@ void HumanInventoryVariables::GUI_SetRanged() // FUNCTION: SHH 0x10bc21a0
 }
 
 
-
-
+// Goes on to the next firearm that the character owns, in the order pistol, shotgun, rifle, laser. If no
+// firearm is drawn, it only asks to draw the current one.
 void HumanInventoryVariables::QuickSwap_RangedNext() // FUNCTION: SHH 0x10bc21e0
 {
 	ForceRanged = true;
@@ -518,8 +518,8 @@ void HumanInventoryVariables::QuickSwap_RangedNext() // FUNCTION: SHH 0x10bc21e0
 }
 
 
-
-
+// Goes back to the previous firearm that the character owns. If no firearm is drawn, it only asks to draw the
+// current one.
 void HumanInventoryVariables::QuickSwap_RangedPrevious() // FUNCTION: SHH 0x10bc22b0
 {
 	ForceRanged = true;
@@ -544,8 +544,8 @@ void HumanInventoryVariables::QuickSwap_RangedPrevious() // FUNCTION: SHH 0x10bc
 
 
 
-
-
+// Turns the chosen melee inventory number into a pickup ID and shows a message with the weapon's name. Unknown
+// numbers give the bare hands.
 void HumanInventoryVariables::UpdateMelee() // FUNCTION: SHH 0x10bc2380
 {
 	switch (Inventory_Melee)
@@ -567,7 +567,7 @@ void HumanInventoryVariables::UpdateMelee() // FUNCTION: SHH 0x10bc2380
 
 
 
-
+// Chooses the melee weapon that the player picked on the combat wheel, and asks to change to the melee slot.
 void HumanInventoryVariables::GUI_SetMelee() // FUNCTION: SHH 0x10bc2520
 {
 	ForceMelee = true;
@@ -577,8 +577,8 @@ void HumanInventoryVariables::GUI_SetMelee() // FUNCTION: SHH 0x10bc2520
 }
 
 
-
-
+// Goes on to the next melee weapon that the character owns, and from the sword back to the bare hands. If no
+// melee weapon is drawn, it only asks to draw the current one.
 void HumanInventoryVariables::QuickSwap_MeleeNext() // FUNCTION: SHH 0x10bc2560
 {
 	ForceMelee = true;
@@ -602,8 +602,8 @@ void HumanInventoryVariables::QuickSwap_MeleeNext() // FUNCTION: SHH 0x10bc2560
 }
 
 
-
-
+// Goes back to the previous melee weapon that the character owns. If none is drawn, it only asks to draw the
+// current one.
 void HumanInventoryVariables::QuickSwap_MeleePrevious() // FUNCTION: SHH 0x10bc2630
 {
 	ForceMelee = true;
@@ -628,16 +628,16 @@ void HumanInventoryVariables::QuickSwap_MeleePrevious() // FUNCTION: SHH 0x10bc2
 
 
 
-
-
+// Returns true if an item should be taken in hand when it is picked up. In fact true for every weapon that has
+// an equip type.
 bool HumanInventoryVariables::Pickup_EquipOnPickup(int iPickupID) // FUNCTION: SHH 0x10bc2700
 {
 	return pMe->Weapon_GetEquipType(iPickupID) > 0;
 }
 
 
-
-
+// Returns true if an item can be equipped, that is, if it has an equip type. The same test as
+// Pickup_EquipOnPickup().
 bool HumanInventoryVariables::Pickup_IsEquippable(int iPickupID) // FUNCTION: SHH 0x10bc2730
 {
 	return pMe->Weapon_GetEquipType(iPickupID) > 0;
@@ -645,7 +645,7 @@ bool HumanInventoryVariables::Pickup_IsEquippable(int iPickupID) // FUNCTION: SH
 
 
 
-
+// Returns true if a pickup has equip type 7. By the name, such an item is equipped and then packed away.
 bool HumanInventoryVariables::Pickup_IsEquipAndPack(int iPickupID) // FUNCTION: SHH 0x10bc2760
 {
 	return pMe->Weapon_GetEquipType(iPickupID) == 7;
@@ -655,7 +655,7 @@ bool HumanInventoryVariables::Pickup_IsEquipAndPack(int iPickupID) // FUNCTION: 
 
 
 
-
+// Returns true if a pickup is a one-handed or two-handed firearm.
 bool HumanInventoryVariables::Pickup_IsRanged(int iPickupID) // FUNCTION: SHH 0x10bc2790
 {
 	int iEquipType = pMe->Weapon_GetEquipType(iPickupID);
@@ -665,7 +665,7 @@ bool HumanInventoryVariables::Pickup_IsRanged(int iPickupID) // FUNCTION: SHH 0x
 
 
 
-
+// Returns true if a pickup is a one-handed or two-handed melee weapon. Temporary weapons do not count.
 bool HumanInventoryVariables::Pickup_IsMelee(int iPickupID) // FUNCTION: SHH 0x10bc27d0
 {
 	int iEquipType = pMe->Weapon_GetEquipType(iPickupID);
@@ -675,7 +675,7 @@ bool HumanInventoryVariables::Pickup_IsMelee(int iPickupID) // FUNCTION: SHH 0x1
 
 
 
-
+// Returns true if a pickup is a one-handed or two-handed temporary weapon.
 bool HumanInventoryVariables::Pickup_IsTemp(int iPickupID) // FUNCTION: SHH 0x10bc2810
 {
 	int iEquipType = pMe->Weapon_GetEquipType(iPickupID);

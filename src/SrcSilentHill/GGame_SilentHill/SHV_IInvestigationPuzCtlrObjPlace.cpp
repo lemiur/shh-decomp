@@ -2,7 +2,7 @@
 #include "InstanceManager.h"
 #include "StdDynArray.hpp"
 INSTANCE_IMPLEMENT(IInvestigationPuzzle_ObjPlacement, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e8b900 // FUNCTION: SHH 0x10e8b910 // FUNCTION: SHH 0x10e8b920 // FUNCTION: SHH 0x10e8b930 // FUNCTION: SHH 0x10e8b940
-
+// Has no settings beyond those of every puzzle controller.
 void IInvestigationPuzzle_ObjPlacement::Prop_Serialize() // FUNCTION: SHH 0x10e8b980
 {
 	Parent::Prop_Serialize();

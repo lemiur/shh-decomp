@@ -52,8 +52,8 @@ INSTANCE_IMPLEMENT(IAIHintRegion, IAIHint) // FUNCTION: SHH 0x106b8a00 // FUNCTI
 
 
 
-
-
+// Starts as a box with sides of 24 units that an AI uses from within 72 units. Unlike a plain hint, it does not
+// snap to the ground and has no facing to obey.
 IAIHintRegion::IAIHintRegion() : m_eBoundType(HINTBOUND_Box), m_fWidth(24.0f), m_fHeight(24.0f), m_fDepth(24.0f) // FUNCTION: SHH 0x106b8a80
 {
 	m_fOffset = 72.0f;
@@ -66,7 +66,7 @@ IAIHintRegion::IAIHintRegion() : m_eBoundType(HINTBOUND_Box), m_fWidth(24.0f), m
 
 
 }
-
+// Nothing to release beyond the members.
 IAIHintRegion::~IAIHintRegion() // FUNCTION: SHH 0x106b8b90
 {
 
@@ -79,8 +79,8 @@ IAIHintRegion::~IAIHintRegion() // FUNCTION: SHH 0x106b8b90
 
 
 
-
-
+// Looks for the ground below the region's origin and puts the use position 6 units above it. If there is no
+// ground within 42 units, or it lies outside the region, the use position is 6 units above the origin.
 void IAIHintRegion::InitInLevel() // FUNCTION: SHH 0x106b8bb0
 {
 	Parent::InitInLevel();
@@ -107,7 +107,7 @@ void IAIHintRegion::InitInLevel() // FUNCTION: SHH 0x106b8bb0
 		m_vGroundPosition = Mtx_GetPosition() + TVector(0.0f, 6.0f, 0.0f);
 	}
 }
-
+// Returns the use position near the ground that InitInLevel found, not the origin of the region.
 const TVector& IAIHintRegion::GetHintUsePosition(TAI* pAI) // FUNCTION: SHH 0x106b8e10
 {
 	return m_vGroundPosition;
@@ -120,12 +120,12 @@ const TVector& IAIHintRegion::GetHintUsePosition(TAI* pAI) // FUNCTION: SHH 0x10
 
 
 
-
+// Adds nothing to what the base class stores.
 void IAIHintRegion::SerializeProperties(TArchive& aArchive) // FUNCTION: SHH 0x106b8e30
 {
 	Parent::SerializeProperties(aArchive);
 }
-
+// Exposes the shape, a box or a cylinder, and its size. Radius and width are the same value.
 void IAIHintRegion::Prop_Serialize() // FUNCTION: SHH 0x106b8e50
 {
 	Parent::Prop_Serialize();
@@ -144,7 +144,7 @@ void IAIHintRegion::Prop_Serialize() // FUNCTION: SHH 0x106b8e50
 
 
 
-
+// Draws an AI region in the editor and lets the user drag handles to change its size.
 struct TInstRenderDataAIRegionHandler : public TInstRenderDataHandler
 {
 private:
@@ -153,13 +153,13 @@ public:
 	TInstRenderDataAIRegionHandler(IAIHintRegion* pRegion);
 	virtual bool OnHandleUpdate(TInstHandleData* pInstHandleData);
 };
-
+// Shows the region's shape with its resize handles in the editor, besides what every hint shows.
 void IAIHintRegion::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106b8fa0
 {
 	dList.Add(new TInstRenderDataAIRegionHandler(this));
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Uses the AI region icon in the editor.
 const char* IAIHintRegion::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106b9040
 {
 	return "AIRegion";
@@ -176,8 +176,8 @@ const char* IAIHintRegion::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106b904
 
 
 
-
-
+// Creates the outline of the region and its handles: radius and height for a cylinder; depth, height and width
+// for a box.
 TInstRenderDataAIRegionHandler::TInstRenderDataAIRegionHandler(IAIHintRegion* pRegion) // FUNCTION: SHH 0x106b9050
 	: m_pRegion(pRegion)
 {
@@ -220,7 +220,7 @@ TInstRenderDataAIRegionHandler::TInstRenderDataAIRegionHandler(IAIHintRegion* pR
 		break;
 	}
 }
-
+// Applies a dragged handle to the region and its outline. No dimension gets smaller than 1 unit.
 bool TInstRenderDataAIRegionHandler::OnHandleUpdate(TInstHandleData* pInstHandleData) // FUNCTION: SHH 0x106b9b80
 {
 	switch (m_pRegion->GetBoundType())
@@ -353,7 +353,7 @@ bool TInstRenderDataAIRegionHandler::OnHandleUpdate(TInstHandleData* pInstHandle
 
 
 
-
+// Draws the region's shape in white, besides the axes and the id that every hint draws.
 void IAIHintRegion::RenderDebug() // FUNCTION: SHH 0x106ba0d0
 {
 	Parent::RenderDebug();
@@ -377,7 +377,7 @@ void IAIHintRegion::RenderDebug() // FUNCTION: SHH 0x106ba0d0
 		break;
 	}
 }
-
+// Returns true if a world position is inside the region enlarged by fBloat. A cylinder stands upright.
 bool IAIHintRegion::PointInRegion(const TVector& vPoint, float fBloat) // FUNCTION: SHH 0x106ba360
 {
 	TVector vBoxCorner1((float)(-m_fDepth * 0.5), 0.0f, (float)(-m_fWidth * 0.5));
@@ -412,7 +412,7 @@ bool IAIHintRegion::PointInRegion(const TVector& vPoint, float fBloat) // FUNCTI
 
 	return false;
 }
-
+// Returns the world bounds. Too small for a rotated box; a cylinder gets half its radius, at the origin.
 void IAIHintRegion::GetAABB(TBoundBox& AABB) // FUNCTION: SHH 0x106ba7e0
 {
 	TVector vBoxCorner1((float)(-m_fDepth * 0.5), 0.0f, (float)(-m_fWidth * 0.5));

@@ -44,12 +44,12 @@ TSilentHillJournalDatabase* ISilentHillJournalManager::m_pDatabase; // GLOBAL: S
 
 INSTANCE_IMPLEMENT(ISilentHillJournalTrigger, IEntity) // FUNCTION: SHH 0x10d6f520 // FUNCTION: SHH 0x10d6f530 // FUNCTION: SHH 0x10d6f540 // FUNCTION: SHH 0x10d6f550 // FUNCTION: SHH 0x10d6f560
 
-
+// Defaults to locking the entry and showing the journal icon on the HUD.
 ISilentHillJournalTrigger::ISilentHillJournalTrigger() : m_eJournalEntryState(JournalEntryState_Locked), m_bShowUIElement(true) // FUNCTION: SHH 0x10d6f5a0
 {
 
 }
-
+// Exposes the journal entry, its new state and whether to show the icon. The editor offers a list of entries.
 void ISilentHillJournalTrigger::Prop_Serialize() // FUNCTION: SHH 0x10d6f620
 {
 	Parent::Prop_Serialize();
@@ -69,7 +69,7 @@ void ISilentHillJournalTrigger::Prop_Serialize() // FUNCTION: SHH 0x10d6f620
 	GetClassScriptDef()->Prop_AddDrp("New State", reinterpret_cast<unsigned int&>(m_eJournalEntryState), 0, g_JournalStates, 2);
 	GetClassScriptDef()->Prop_AddBool("Show UI Element", m_bShowUIElement, 0)->SetHelpText("Should the UI Animation play when this object is triggered, to let the player know his journal has been updated.");
 }
-
+// Locks or unlocks the journal entry, and tells the player with an icon on the HUD if set to do so.
 void ISilentHillJournalTrigger::Trigger() // FUNCTION: SHH 0x10d6f750
 {
 	if (m_bShowUIElement)
@@ -82,19 +82,19 @@ void ISilentHillJournalTrigger::Trigger() // FUNCTION: SHH 0x10d6f750
 
 
 
-
+// Starts as a locked note.
 TSilentHillJournalEntry::TSilentHillJournalEntry() : m_eJournalEntryState(JournalEntryState_Locked), m_eJournalEntryType(JournalEntryType_Note) // FUNCTION: SHH 0x10d6f7c0
 {
 
 }
-
+// Reads the entry's name, its text and its type, such as clue, photo or drawing.
 void TSilentHillJournalEntry::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d6f830 // Stack reservation differs: ours sub esp 0x64, retail sub esp 0x50 (open, as the objective XML_Serialize).
 {
 	f.XML_Attr("Name", m_entryName);
 	f.XML_Attr("TextTag", m_textTag);
 	f.XML_EnumAttr("Type", reinterpret_cast<int&>(m_eJournalEntryType), g_JournalTypes);
 }
-
+// Saves or loads whether the entry is unlocked. Returns false if the archive reports an error.
 bool TSilentHillJournalEntry::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d6f880
 {
 	aArchive << reinterpret_cast<int&>(m_eJournalEntryState);
@@ -103,12 +103,12 @@ bool TSilentHillJournalEntry::SerializePersistentData(TArchive& aArchive) // FUN
 
 
 
-
+// Starts empty. The entries come from the XML file.
 TSilentHillJournalDatabase::TSilentHillJournalDatabase() // FUNCTION: SHH 0x10d6f8b0
 {
 
 }
-
+// Locks or unlocks the entry with this name, and checks the photo achievements.
 void TSilentHillJournalDatabase::SetJournalEntryState(TIDString entryName, EJournalEntryState eState) // FUNCTION: SHH 0x10d6f8e0
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -121,7 +121,7 @@ void TSilentHillJournalDatabase::SetJournalEntryState(TIDString entryName, EJour
 		}
 	}
 }
-
+// Returns whether the entry with this name is unlocked. Unknown names count as locked.
 EJournalEntryState TSilentHillJournalDatabase::GetJournalEntryState(TIDString entryName) const // FUNCTION: SHH 0x10d6fa30
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -134,7 +134,7 @@ EJournalEntryState TSilentHillJournalDatabase::GetJournalEntryState(TIDString en
 
 	return JournalEntryState_Locked;
 }
-
+// Returns how many entries of this type there are, and counts the unlocked ones in nUnlocked.
 int TSilentHillJournalDatabase::GetJournalEntryTypeCount(EJournalEntryType eType, int& nUnlocked) // FUNCTION: SHH 0x10d6fb80
 {
 	int nCount = 0;
@@ -152,17 +152,17 @@ int TSilentHillJournalDatabase::GetJournalEntryTypeCount(EJournalEntryType eType
 	}
 	return nCount;
 }
-
+// Copies all entries into the list, the locked ones included.
 void TSilentHillJournalDatabase::GetJournalEntryList(TArray<TSilentHillJournalEntry>& dJournalEntryList) // FUNCTION: SHH 0x10d6fc30
 {
 	dJournalEntryList = m_dEntries; }
 
-
+// Reads the list of journal entries.
 void TSilentHillJournalDatabase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d6fc50
 {
 	f.XML_ElementList<TSilentHillJournalEntry>("Entry", m_dEntries, 0x7fffffff); }
 
-
+// Saves or loads the state of all entries, in list order. Returns false if the archive reports an error.
 bool TSilentHillJournalDatabase::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d6fc90
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -172,7 +172,7 @@ bool TSilentHillJournalDatabase::SerializePersistentData(TArchive& aArchive) // 
 
 	return aArchive.errorMessage == 0;
 }
-
+// Adds the names of all entries to the list.
 void TSilentHillJournalDatabase::SlayEd_GetJournalEntryNameList(TArray<TIDString>& dJournalEntryNameList) // FUNCTION: SHH 0x10d6fcf0
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -180,7 +180,7 @@ void TSilentHillJournalDatabase::SlayEd_GetJournalEntryNameList(TArray<TIDString
 		dJournalEntryNameList.Add(m_dEntries[i].GetEntryName());
 	}
 }
-
+// Locks every entry again.
 void TSilentHillJournalDatabase::Reset() // FUNCTION: SHH 0x10d6fd90
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -196,12 +196,12 @@ INSTANCE_IMPLEMENT(ISilentHillJournalManager, IEntity) // FUNCTION: SHH 0x10d6fd
 
 
 
-
+// Marks the manager as a singleton that has not read its database yet.
 ISilentHillJournalManager::ISilentHillJournalManager() : m_bInitialized(false) // FUNCTION: SHH 0x10d6fe60
 {
 	managerFlags |= MANAGERFLAG_SINGLETON;
 }
-
+// Loads JournalDatabase.xml ahead of time, in its binary form if that is enabled and exists.
 void ISilentHillJournalManager::PreCache() // FUNCTION: SHH 0x10d6fea0
 {
 
@@ -217,7 +217,7 @@ void ISilentHillJournalManager::PreCache() // FUNCTION: SHH 0x10d6fea0
 		IStandard->base.pIF->pRes->PreCache(journalXMLFile, RESOURCETYPE_XML, 0);
 	}
 }
-
+// Reads the journal database the first time. Returns false only if the base set-up fails.
 bool ISilentHillJournalManager::Init() // FUNCTION: SHH 0x10d6ff80
 {
 	if (!Parent::Init())
@@ -232,13 +232,13 @@ bool ISilentHillJournalManager::Init() // FUNCTION: SHH 0x10d6ff80
 	return true;
 }
 
-
+// Locks every journal entry again, if the database is loaded.
 void ISilentHillJournalManager::ResetDatabase() // FUNCTION: SHH 0x10d6ffd0
 {
 	if (m_pDatabase) m_pDatabase->Reset();
 }
 
-
+// Saves or loads which entries are unlocked. Reads the database first if needed.
 bool ISilentHillJournalManager::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d6fff0
 {
 	if (!m_pDatabase)
@@ -246,7 +246,7 @@ bool ISilentHillJournalManager::SerializePersistentData(TArchive& aArchive) // F
 
 	return m_pDatabase->SerializePersistentData(aArchive);
 }
-
+// Adds the names of all entries to the list. The editor reads the database first if needed.
 void ISilentHillJournalManager::SlayEd_GetJournalEntryNameList(TArray<TIDString>& dJournalEntryNameList) // FUNCTION: SHH 0x10d70020
 {
 	if (TGO::RunningEditor() && !m_pDatabase)
@@ -255,13 +255,13 @@ void ISilentHillJournalManager::SlayEd_GetJournalEntryNameList(TArray<TIDString>
 	if (m_pDatabase)
 		m_pDatabase->SlayEd_GetJournalEntryNameList(dJournalEntryNameList);
 }
-
+// Deletes the journal database.
 void ISilentHillJournalManager::Object_Remove() // FUNCTION: SHH 0x10d70060
 {
 	delete m_pDatabase;
 	m_pDatabase = 0;
 }
-
+// Reads the journal database again from its XML file. If that fails, m_pDatabase points to deleted memory.
 void ISilentHillJournalManager::LoadXMLFile() // FUNCTION: SHH 0x10d700c0
 {
 	if (m_pDatabase)
@@ -284,12 +284,12 @@ void ISilentHillJournalManager::LoadXMLFile() // FUNCTION: SHH 0x10d700c0
 
 
 INSTANCE_IMPLEMENT(ISilentHillTriggerJournalScreen, IEntity) // FUNCTION: SHH 0x10d70310 // FUNCTION: SHH 0x10d70320 // FUNCTION: SHH 0x10d70330 // FUNCTION: SHH 0x10d70340 // FUNCTION: SHH 0x10d70350
-
+// Nothing to set up: the trigger has no settings.
 ISilentHillTriggerJournalScreen::ISilentHillTriggerJournalScreen() // FUNCTION: SHH 0x10d70390
 {
 
 }
-
+// Opens the journal screen.
 void ISilentHillTriggerJournalScreen::Trigger() // FUNCTION: SHH 0x10d703b0
 {
 	IObject::Trigger();
@@ -299,8 +299,8 @@ void ISilentHillTriggerJournalScreen::Trigger() // FUNCTION: SHH 0x10d703b0
 
 
 
-
-
+// Reports the photo achievements after a photo is unlocked: one for the first photo and one for the complete
+// set. Has no effect on PC, where reported achievements are ignored.
 void TriggerJournalAchievements(TSilentHillJournalEntry* pEntry, EJournalEntryState eState) // FUNCTION: SHH 0x10d703e0
 {
 	if (pEntry->GetJournalEntryType() == JournalEntryType_Photo && eState == JournalEntryState_Unlocked)

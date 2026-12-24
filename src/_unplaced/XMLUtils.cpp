@@ -17,7 +17,7 @@ MSXML2::IXMLDOMDocument2Ptr XMLUtils::CreateDOM() // FUNCTION: SHH 0x10899a50
 		pDoc->async = VARIANT_FALSE;
 	return pDoc;
 }
-
+// Returns the value of an attribute of the node, or an empty string if it is missing.
 TString XMLUtils::GetAttribute(MSXML2::IXMLDOMNodePtr pNode, TString attributeName) // FUNCTION: SHH 0x10899b90
 {
 	MSXML2::IXMLDOMNamedNodeMapPtr pAttributeMap;
@@ -26,7 +26,7 @@ TString XMLUtils::GetAttribute(MSXML2::IXMLDOMNodePtr pNode, TString attributeNa
 	MSXML2::IXMLDOMNodePtr pItem = pAttributeMap->getNamedItem(bstrName);
 	return GetNodeValue(pItem);
 }
-
+// Returns the text of a node, or an empty string if the node is null.
 TString XMLUtils::GetNodeValue(MSXML2::IXMLDOMNodePtr pNode) // FUNCTION: SHH 0x10899d50
 {
 	if (pNode == NULL)
@@ -36,7 +36,7 @@ TString XMLUtils::GetNodeValue(MSXML2::IXMLDOMNodePtr pNode) // FUNCTION: SHH 0x
 	_bstr_t bstrText(text);
 	return (char*)bstrText;
 }
-
+// Returns an attribute of a named facet in the node's schema "restriction" child, or an empty string.
 TString XMLUtils::GetRestriction(MSXML2::IXMLDOMNodePtr pNode, TString restrictionName, TString attributeName) // FUNCTION: SHH 0x10899e70
 {
 	TString value;
@@ -49,7 +49,7 @@ TString XMLUtils::GetRestriction(MSXML2::IXMLDOMNodePtr pNode, TString restricti
 		value = GetAttribute(pRestriction, attributeName);
 	return value;
 }
-
+// Finds the first direct child with this name, ignoring case. Returns false if there is none.
 bool XMLUtils::GetChildNodeByName(MSXML2::IXMLDOMNodePtr pParent, TString name, MSXML2::IXMLDOMNodePtr& pChild) // FUNCTION: SHH 0x1089a0b0
 {
 	MSXML2::IXMLDOMNodePtr pNode;
@@ -86,7 +86,7 @@ MSXML2::IXMLDOMNodePtr XMLUtils::CreateElement(MSXML2::IXMLDOMDocument2Ptr pDoc,
 		pParent->appendChild(pNewNode);
 	return pNewNode;
 }
-
+// Returns the child with this name, or adds one. An existing child is found without checking its namespace.
 MSXML2::IXMLDOMNodePtr XMLUtils::FindOrCreateElement(MSXML2::IXMLDOMDocument2Ptr pDoc, MSXML2::IXMLDOMNodePtr pParent, TString namespaceURI, TString name) // FUNCTION: SHH 0x1089a5f0
 {
 	MSXML2::IXMLDOMNodePtr pChild;
@@ -94,7 +94,7 @@ MSXML2::IXMLDOMNodePtr XMLUtils::FindOrCreateElement(MSXML2::IXMLDOMDocument2Ptr
 		pChild = CreateElement(pDoc, pParent, namespaceURI, name);
 	return pChild;
 }
-
+// Sets an attribute on the node and replaces one with the same name. Always returns true.
 bool XMLUtils::AddAttributeToNode(MSXML2::IXMLDOMDocument2Ptr pDoc, MSXML2::IXMLDOMNodePtr pNode, TString name, TString value) // FUNCTION: SHH 0x1089a7f0
 {
 	bool bSuccess = false;
@@ -108,7 +108,7 @@ bool XMLUtils::AddAttributeToNode(MSXML2::IXMLDOMDocument2Ptr pDoc, MSXML2::IXML
 	bSuccess = true;
 	return bSuccess;
 }
-
+// Removes nodes with neither children nor text, pNode included, even with attributes. Returns the count.
 int XMLUtils::RemoveEmptyNodesRecursive(MSXML2::IXMLDOMNodePtr pNode) // FUNCTION: SHH 0x1089aa70
 {
 	int nRemoved = 0;
@@ -147,12 +147,12 @@ bool XMLUtils::UseXPath(MSXML2::IXMLDOMDocument2Ptr pDoc) // FUNCTION: SHH 0x108
 	_variant_t value("XPath");
 	return SUCCEEDED(pDoc->setProperty(name, value));
 }
-
+// Turns on the newer MSXML parser for this document. A failure throws a COM error instead of returning false.
 bool XMLUtils::UseNewParser(MSXML2::IXMLDOMDocument2Ptr pDoc) // FUNCTION: SHH 0x1089af20
 {
 	return SUCCEEDED(pDoc->setProperty("NewParser", VARIANT_TRUE));
 }
-
+// Makes the document keep white space when it is loaded. Returns false if that fails.
 bool XMLUtils::PreserveWhitespace(MSXML2::IXMLDOMDocument2Ptr pDoc) // FUNCTION: SHH 0x1089b0b0
 {
 	return SUCCEEDED(pDoc->put_preserveWhiteSpace(VARIANT_TRUE));
@@ -195,7 +195,7 @@ void XMLUtils::MovePathUpOneNode(TString& path) // FUNCTION: SHH 0x1089b540
 	if (bAppendSeparator)
 		path += '\\';
 }
-
+// Returns true if the path contains a backslash, so that it has a parent.
 bool XMLUtils::CanGoUpOneNode(const TString& path) // FUNCTION: SHH 0x1089b5b0
 {
 	return path.Contains('\\');

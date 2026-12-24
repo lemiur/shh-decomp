@@ -3,7 +3,7 @@
 #include "AutoGenCharSeq.h"
 #include "SHV_SequenceCategories.h"
 
-
+// Knife slash from the left. At frame 60 she can follow up with a right slash, or an ally with a lunge.
 short sq_idx_Nurse_SliceLeft;
 SCRIPT_SEQUENCE(seq_Nurse_SliceLeft, char_script_Nurse, "Nurse_SliceLeft", sq_idx_Nurse_SliceLeft) // FUNCTION: SHH 0x10a21890
 
@@ -49,7 +49,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_SliceLeft, char_script_Nurse) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_SliceLeft)
 
 
-
+// Lowers the knife after a left slash and returns to the normal behaviour.
 short sq_idx_Nurse_SliceLeft_Trans;
 SCRIPT_SEQUENCE(seq_Nurse_SliceLeft_Trans, char_script_Nurse, "Nurse_SliceLeft_Trans", sq_idx_Nurse_SliceLeft_Trans) // FUNCTION: SHH 0x10a21e90
 
@@ -71,7 +71,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_SliceLeft_Trans, char_script_Nurse) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_SliceLeft_Trans)
 
-
+// Left slash with a step forward. It almost stops at frames 13 and 14, shortly before the blow.
 short sq_idx_Nurse_SliceLeft_Step;
 SCRIPT_SEQUENCE(seq_Nurse_SliceLeft_Step, char_script_Nurse, "Nurse_SliceLeft_Step", sq_idx_Nurse_SliceLeft_Step) // FUNCTION: SHH 0x10a22060
 
@@ -124,7 +124,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_SliceLeft_Step, char_script_Nurse) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_SliceLeft_Step)
 
 
-
+// Left slash with which a relaxed nurse answers a new threat. She turns to her target until frame 20.
 short sq_idx_Nurse_SliceLeft_Rotate;
 SCRIPT_SEQUENCE(seq_Nurse_SliceLeft_Rotate, char_script_Nurse, "Nurse_SliceLeft_Rotate", sq_idx_Nurse_SliceLeft_Rotate) // FUNCTION: SHH 0x10a227d0
 
@@ -170,7 +170,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_SliceLeft_Rotate, char_script_Nurse) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_SliceLeft_Rotate)
 
 
-
+// Knife slash from the right. At frame 50 she or an ally can follow up with a lunge.
 short sq_idx_Nurse_SliceRight;
 SCRIPT_SEQUENCE(seq_Nurse_SliceRight, char_script_Nurse, "Nurse_SliceRight", sq_idx_Nurse_SliceRight) // FUNCTION: SHH 0x10a22e60
 
@@ -212,7 +212,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_SliceRight, char_script_Nurse) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_SliceRight)
 
 
-
+// Right slash with a step forward. At frame 60 she can follow up with a lunge.
 short sq_idx_Nurse_SliceRight_Step;
 SCRIPT_SEQUENCE(seq_Nurse_SliceRight_Step, char_script_Nurse, "Nurse_SliceRight_Step", sq_idx_Nurse_SliceRight_Step) // FUNCTION: SHH 0x10a23440
 
@@ -252,7 +252,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_SliceRight_Step, char_script_Nurse) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_SliceRight_Step)
 
-
+// Stabs forward with a lunge. The knife can hurt from frame 49 to 53.
 short sq_idx_Nurse_Lunge;
 SCRIPT_SEQUENCE(seq_Nurse_Lunge, char_script_Nurse, "Nurse_Lunge", sq_idx_Nurse_Lunge) // FUNCTION: SHH 0x10a239b0
 
@@ -286,8 +286,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Lunge, char_script_Nurse) // FUNCTION: SHH 0x10a2
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Lunge)
 
-
-
+// Berserk walk: one slash while she walks at her target, in the first half of the clip. The chain goes on to
+// WalkF_Attack2 as long as the target is in front of her and more than 40 units away.
 short sq_idx_Nurse_WalkF_Attack;
 SCRIPT_SEQUENCE(seq_Nurse_WalkF_Attack, char_script_Nurse, "Nurse_WalkF_Attack", sq_idx_Nurse_WalkF_Attack) // FUNCTION: SHH 0x10a23de0
 
@@ -347,7 +347,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack, char_script_Nurse) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkF_Attack)
 
-
+// Second half of the berserk walk clip, entered at frame 50, with its slash at frame 70.
 short sq_idx_Nurse_WalkF_Attack2;
 SCRIPT_SEQUENCE(seq_Nurse_WalkF_Attack2, char_script_Nurse, "Nurse_WalkF_Attack2", sq_idx_Nurse_WalkF_Attack2) // FUNCTION: SHH 0x10a24340
 
@@ -408,7 +408,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack2, char_script_Nurse) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkF_Attack2)
 
-
+// First half of the berserk walk again. From here on the chain also ends once she has landed three hits.
 short sq_idx_Nurse_WalkF_Attack3;
 SCRIPT_SEQUENCE(seq_Nurse_WalkF_Attack3, char_script_Nurse, "Nurse_WalkF_Attack3", sq_idx_Nurse_WalkF_Attack3) // FUNCTION: SHH 0x10a24a90
 
@@ -470,7 +470,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack3, char_script_Nurse) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkF_Attack3)
 
-
+// Second half of the berserk walk again, entered at frame 50. Ends the chain like WalkF_Attack3.
 short sq_idx_Nurse_WalkF_Attack4;
 SCRIPT_SEQUENCE(seq_Nurse_WalkF_Attack4, char_script_Nurse, "Nurse_WalkF_Attack4", sq_idx_Nurse_WalkF_Attack4) // FUNCTION: SHH 0x10a25000
 
@@ -533,7 +533,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack4, char_script_Nurse) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkF_Attack4)
 
-
+// First half of the berserk walk for the third time. Ends the chain like WalkF_Attack3.
 short sq_idx_Nurse_WalkF_Attack5;
 SCRIPT_SEQUENCE(seq_Nurse_WalkF_Attack5, char_script_Nurse, "Nurse_WalkF_Attack5", sq_idx_Nurse_WalkF_Attack5) // FUNCTION: SHH 0x10a25770
 
@@ -594,7 +594,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack5, char_script_Nurse) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkF_Attack5)
 
-
+// Second half of the berserk walk for the last time, entered at frame 50. Always ends the chain.
 short sq_idx_Nurse_WalkF_Attack6;
 SCRIPT_SEQUENCE(seq_Nurse_WalkF_Attack6, char_script_Nurse, "Nurse_WalkF_Attack6", sq_idx_Nurse_WalkF_Attack6) // FUNCTION: SHH 0x10a25ce0
 
@@ -652,7 +652,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_Attack6, char_script_Nurse) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkF_Attack6)
 
-
+// Grapple attempt: a stab that can hurt from frame 37 to 41, with a push forward from frame 37 on.
 short sq_idx_Nurse_Grapple_Attempt;
 SCRIPT_SEQUENCE(seq_Nurse_Grapple_Attempt, char_script_Nurse, "Nurse_Grapple_Attempt", sq_idx_Nurse_Grapple_Attempt) // FUNCTION: SHH 0x10a26350
 
@@ -685,9 +685,9 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Grapple_Attempt, char_script_Nurse) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Grapple_Attempt)
 
-
-
-
+// Left slash of the M13 nurse, the variant for the church level (M13_Church). It plays at 1.5 times the speed
+// except during the blow. At frame 60 she can go on to a right slash, and allies at her sides may attack as
+// well.
 short sq_idx_Nurse_SliceLeftM13;
 SCRIPT_SEQUENCE(seq_Nurse_SliceLeftM13, char_script_Nurse, "Nurse_SliceLeftM13", sq_idx_Nurse_SliceLeftM13) // FUNCTION: SHH 0x10a267a0
 
@@ -743,8 +743,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_SliceLeftM13, char_script_Nurse) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_SliceLeftM13)
 
-
-
+// Left slash with a step forward for the M13 nurse. It slows down before the blow, and can lead to the same
+// follow-ups as the slash without a step.
 short sq_idx_Nurse_SliceLeftM13_Step;
 SCRIPT_SEQUENCE(seq_Nurse_SliceLeftM13_Step, char_script_Nurse, "Nurse_SliceLeftM13_Step", sq_idx_Nurse_SliceLeftM13_Step) // FUNCTION: SHH 0x10a26f00
 
@@ -806,7 +806,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_SliceLeftM13_Step, char_script_Nurse) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_SliceLeftM13_Step)
 
-
+// Right slash of the M13 nurse. Can go on to a left slash, a lunge or a grapple at frame 50.
 short sq_idx_Nurse_SliceRightM13;
 SCRIPT_SEQUENCE(seq_Nurse_SliceRightM13, char_script_Nurse, "Nurse_SliceRightM13", sq_idx_Nurse_SliceRightM13) // FUNCTION: SHH 0x10a27830
 
@@ -854,8 +854,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_SliceRightM13, char_script_Nurse) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_SliceRightM13)
 
-
-
+// Right slash with a step forward for the M13 nurse. At frame 47 it can go on to a left slash, a lunge or a
+// grapple attempt; without a follow-up the clip jumps to its last frame and ends.
 short sq_idx_Nurse_SliceRightM13_Step;
 SCRIPT_SEQUENCE(seq_Nurse_SliceRightM13_Step, char_script_Nurse, "Nurse_SliceRightM13_Step", sq_idx_Nurse_SliceRightM13_Step) // FUNCTION: SHH 0x10a27f10
 
@@ -902,7 +902,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_SliceRightM13_Step, char_script_Nurse) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_SliceRightM13_Step)
 
-
+// Lunge of the M13 nurse: the same stab, 1.5 times faster except during the blow.
 short sq_idx_Nurse_LungeM13;
 SCRIPT_SEQUENCE(seq_Nurse_LungeM13, char_script_Nurse, "Nurse_LungeM13", sq_idx_Nurse_LungeM13) // FUNCTION: SHH 0x10a28580
 

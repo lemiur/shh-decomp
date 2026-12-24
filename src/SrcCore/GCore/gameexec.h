@@ -204,7 +204,7 @@ extern TGame* gGame;
 bool BootToLauncher();
 
 struct TXMLPropertyFormatter;
-
+// Goes through a special effects file only to load the weather textures that it names ahead of time.
 struct TSpecialFXXMLPreCacher
 {
 	struct TWeatherTextures
@@ -237,7 +237,7 @@ struct TProfilePoly
 
 	TProfilePoly operator+(TProfilePoly& other); // stdglobal3dtypes.h:225
 };
-
+// Adds up two sets of render counters. Neither of the two is changed.
 inline TProfilePoly TProfilePoly::operator+(TProfilePoly& other) // FUNCTION: SHH 0x10197d20
 {
 	TProfilePoly result;
@@ -250,7 +250,7 @@ inline TProfilePoly TProfilePoly::operator+(TProfilePoly& other) // FUNCTION: SH
 	result.nLocked = nLocked + other.nLocked;
 	return result;
 }
-
+// Render statistics about textures: overdraw, memory use and switches.
 struct TProfileTexture
 {
 	float overdraw;
@@ -262,7 +262,7 @@ struct TProfileTexture
 	int nContextSwitch[4];
 	int nPaletteSwitch;
 };
-
+// Render statistics, kept separately for each kind of object, such as characters, particles or water.
 struct TProfileSystem
 {
 	int nScenePoly;

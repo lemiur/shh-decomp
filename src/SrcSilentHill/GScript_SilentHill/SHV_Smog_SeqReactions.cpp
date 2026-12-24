@@ -43,9 +43,9 @@ namespace seq_Smog_Death_OnFront_namespace { struct seq_Smog_Death_OnFront; }
 
 
 
-
-
-
+// Light hit reaction in the left leg. In the last 15 frames the Smog may strike back with one of the two rib
+// swings, chosen at random. The other R1, R2 and R3 reactions below work the same way, each with its own
+// animation.
 short sq_idx_Smog_R1_Leg_Left;
 SCRIPT_SEQUENCE(seq_Smog_R1_Leg_Left, char_script_Smog, "Smog_R1_Leg_Left", sq_idx_Smog_R1_Leg_Left) SCRIPT_SEQUENCE_INIT(seq_Smog_R1_Leg_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "Smog_R1_LegL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Smog_R1_Leg_Left) SCRIPT_SEQUENCE_EVENT(seq_Smog_R1_Leg_Left, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_R1_Leg_Left, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Smog_R1_Leg_Left, char_script_Smog, TFrameRangeCondition condition(0, -16, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_R1_Leg_Left, char_script_Smog, TFrameRangeCondition condition(-15, -1, -1), if (c.giRandom(0, 1)) { c.AI_Blend(true, sq_idx_Smog_RibAttack, 20, 10, false, 24); } else { c.AI_Blend(true, sq_idx_Smog_RibAttack_Desperation, 20, 10, false, 24); }) SCRIPT_SEQUENCE_TICK(seq_Smog_R1_Leg_Left, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_R1_Leg_Left) short sq_idx_Smog_R1_Leg_Right; // FUNCTION: SHH 0x109e4ae0 // FUNCTION: SHH 0x109e4b30 // FUNCTION: SHH 0x109e4b70 // FUNCTION: SHH 0x109e4c50 // FUNCTION: SHH 0x109e4c70 // FUNCTION: SHH 0x109e4ca0 // FUNCTION: SHH 0x109e4cc0 // FUNCTION: SHH 0x109e4d20
 SCRIPT_SEQUENCE(seq_Smog_R1_Leg_Right, char_script_Smog, "Smog_R1_Leg_Right", sq_idx_Smog_R1_Leg_Right) SCRIPT_SEQUENCE_INIT(seq_Smog_R1_Leg_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "Smog_R1_LegR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Smog_R1_Leg_Right) SCRIPT_SEQUENCE_EVENT(seq_Smog_R1_Leg_Right, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_R1_Leg_Right, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Smog_R1_Leg_Right, char_script_Smog, TFrameRangeCondition condition(0, -16, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_R1_Leg_Right, char_script_Smog, TFrameRangeCondition condition(-15, -1, -1), if (c.giRandom(0, 1)) { c.AI_Blend(true, sq_idx_Smog_RibAttack, 20, 10, false, 24); } else { c.AI_Blend(true, sq_idx_Smog_RibAttack_Desperation, 20, 10, false, 24); }) SCRIPT_SEQUENCE_TICK(seq_Smog_R1_Leg_Right, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_R1_Leg_Right) // FUNCTION: SHH 0x109e4d50 // FUNCTION: SHH 0x109e4da0 // FUNCTION: SHH 0x109e4de0 // FUNCTION: SHH 0x109e4ec0 // FUNCTION: SHH 0x109e4ee0 // FUNCTION: SHH 0x109e4f10 // FUNCTION: SHH 0x109e4f30 // FUNCTION: SHH 0x109e4f90
@@ -102,8 +102,8 @@ SCRIPT_SEQUENCE(seq_Smog_R3_Mid_Left, char_script_Smog, "Smog_R3_Mid_Left", sq_i
 SCRIPT_SEQUENCE(seq_Smog_R3_Mid_Right, char_script_Smog, "Smog_R3_Mid_Right", sq_idx_Smog_R3_Mid_Right) SCRIPT_SEQUENCE_INIT(seq_Smog_R3_Mid_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "Smog_R3_MidR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Smog_R3_Mid_Right) SCRIPT_SEQUENCE_EVENT(seq_Smog_R3_Mid_Right, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_R3_Mid_Right, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Smog_R3_Mid_Right, char_script_Smog, TFrameRangeCondition condition(0, -16, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Smog_R3_Mid_Right, char_script_Smog, TFrameRangeCondition condition(-15, -1, -1), if (c.giRandom(0, 1)) { c.AI_Blend(true, sq_idx_Smog_RibAttack, 20, 10, false, 24); } else { c.AI_Blend(true, sq_idx_Smog_RibAttack_Desperation, 20, 10, false, 24); }) SCRIPT_SEQUENCE_TICK(seq_Smog_R3_Mid_Right, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_R3_Mid_Right) // FUNCTION: SHH 0x109eb3b0 // FUNCTION: SHH 0x109eb400 // FUNCTION: SHH 0x109eb440 // FUNCTION: SHH 0x109eb520 // FUNCTION: SHH 0x109eb540 // FUNCTION: SHH 0x109eb570 // FUNCTION: SHH 0x109eb590 // FUNCTION: SHH 0x109eb5f0
 
 
-
-
+// Knocked over by a hit from behind: falls forward, counts as lying face down from frame 45, and goes on to
+// Smog_OnFront.
 short sq_idx_Smog_R4_Back;
 SCRIPT_SEQUENCE(seq_Smog_R4_Back, char_script_Smog, "Smog_R4_Back", sq_idx_Smog_R4_Back) // FUNCTION: SHH 0x109eb620
 
@@ -128,8 +128,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_R4_Back, char_script_Smog) // FUNCTION: SHH 0x109e
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_R4_Back)
 
-
-
+// Knocked over by a hit from the front: falls on its back, counts as knocked down from frame 30, and goes on to
+// Smog_OnBack.
 short sq_idx_Smog_R4_Front;
 SCRIPT_SEQUENCE(seq_Smog_R4_Front, char_script_Smog, "Smog_R4_Front", sq_idx_Smog_R4_Front) // FUNCTION: SHH 0x109eb8e0
 
@@ -161,8 +161,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_R4_Front)
 
 
 
-
-
+// Looping reaction to a saw attack: keeps facing the attacker and is pushed back a little every seventh tick.
+// Ends with a stagger as soon as the attacker stops attacking or is more than 65 units away.
 short sq_idx_Smog_Saw_React;
 SCRIPT_SEQUENCE(seq_Smog_Saw_React, char_script_Smog, "Smog_Saw_React", sq_idx_Smog_Saw_React) // FUNCTION: SHH 0x109ebba0
 
@@ -193,7 +193,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Saw_React)
 
 
 
-
+// Stunned idle loop. After 200 ticks the Smog gets 10 stun points back and returns to its normal state.
 short sq_idx_Smog_Stunned;
 SCRIPT_SEQUENCE(seq_Smog_Stunned, char_script_Smog, "Smog_Stunned", sq_idx_Smog_Stunned) // FUNCTION: SHH 0x109ebe00
 
@@ -229,8 +229,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Stunned)
 
 
 
-
-
+// Lies face down after a fall. Then it gets up with Smog_OnFront_Recover, or changes to the death sequence as
+// soon as it has no health left.
 short sq_idx_Smog_OnFront;
 SCRIPT_SEQUENCE(seq_Smog_OnFront, char_script_Smog, "Smog_OnFront", sq_idx_Smog_OnFront) // FUNCTION: SHH 0x109ec030
 
@@ -255,8 +255,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_OnFront, char_script_Smog) // FUNCTION: SHH 0x109e
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_OnFront)
 
-
-
+// Lies on its back after a fall. Then it gets up with Smog_OnBack_Recover, or changes to the death sequence as
+// soon as it has no health left.
 short sq_idx_Smog_OnBack;
 SCRIPT_SEQUENCE(seq_Smog_OnBack, char_script_Smog, "Smog_OnBack", sq_idx_Smog_OnBack) // FUNCTION: SHH 0x109ec260
 
@@ -281,8 +281,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_OnBack, char_script_Smog) // FUNCTION: SHH 0x109ec
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_OnBack)
 
-
-
+// Second version of lying on the back, with another animation. Oddity: if the Smog dies in the middle of it, it
+// changes to the face-down death sequence.
 short sq_idx_Smog_OnBack_Variant;
 SCRIPT_SEQUENCE(seq_Smog_OnBack_Variant, char_script_Smog, "Smog_OnBack_Variant", sq_idx_Smog_OnBack_Variant) // FUNCTION: SHH 0x109ec490
 
@@ -309,7 +309,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_OnBack_Variant)
 
 
 
-
+// Gets up from lying face down. From frame 135 it no longer counts as knocked down.
 short sq_idx_Smog_OnFront_Recover;
 SCRIPT_SEQUENCE(seq_Smog_OnFront_Recover, char_script_Smog, "Smog_OnFront_Recover", sq_idx_Smog_OnFront_Recover) // FUNCTION: SHH 0x109ec6c0
 
@@ -334,7 +334,7 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_OnFront_Recover, char_script_Smog) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_OnFront_Recover)
 
 
-
+// Gets up from lying on its back. From frame 163 it no longer counts as knocked down.
 short sq_idx_Smog_OnBack_Recover;
 SCRIPT_SEQUENCE(seq_Smog_OnBack_Recover, char_script_Smog, "Smog_OnBack_Recover", sq_idx_Smog_OnBack_Recover) // FUNCTION: SHH 0x109ec970
 
@@ -359,8 +359,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_OnBack_Recover, char_script_Smog) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_OnBack_Recover)
 
 
-
-
+// Faster way of getting up from the face-down position, used after a hit on the ground. At frame 85 it slows to
+// normal speed, and stops counting as knocked down if at least one stun point is left.
 short sq_idx_Smog_OnFront_RecoverFast;
 SCRIPT_SEQUENCE(seq_Smog_OnFront_RecoverFast, char_script_Smog, "Smog_OnFront_RecoverFast", sq_idx_Smog_OnFront_RecoverFast) // FUNCTION: SHH 0x109ecc20
 
@@ -390,8 +390,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_OnFront_RecoverFast, char_script_Smog) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_OnFront_RecoverFast)
 
-
-
+// Faster way of getting up from the back, used after a hit on the ground. It changes at frame 85 in the same
+// way as Smog_OnFront_RecoverFast.
 short sq_idx_Smog_OnBack_RecoverFast;
 SCRIPT_SEQUENCE(seq_Smog_OnBack_RecoverFast, char_script_Smog, "Smog_OnBack_RecoverFast", sq_idx_Smog_OnBack_RecoverFast) // FUNCTION: SHH 0x109ecf00
 
@@ -423,7 +423,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_OnBack_RecoverFast)
 
 
 
-
+// Hit reaction while lying face down. Leads to the fast get-up, or to the death sequence if no health is left.
 short sq_idx_Smog_R_OnFront;
 SCRIPT_SEQUENCE(seq_Smog_R_OnFront, char_script_Smog, "Smog_R_OnFront", sq_idx_Smog_R_OnFront) // FUNCTION: SHH 0x109ed1e0
 
@@ -448,8 +448,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_R_OnFront, char_script_Smog) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_R_OnFront)
 
-
-
+// Hit reaction while lying on the back. Leads to the fast get-up, or to the death sequence if no health is
+// left. On a dead Smog it sets the smoke to stop 100 ticks later.
 short sq_idx_Smog_R_OnBack;
 SCRIPT_SEQUENCE(seq_Smog_R_OnBack, char_script_Smog, "Smog_R_OnBack", sq_idx_Smog_R_OnBack) // FUNCTION: SHH 0x109ed400
 
@@ -477,8 +477,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_R_OnBack, char_script_Smog) // FUNCTION: SHH 0x109
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_R_OnBack)
 
-
-
+// Second version of the hit reaction on the back, with another animation. It leaves the smoke of a dead Smog
+// alone.
 short sq_idx_Smog_R_OnBack_Variant;
 SCRIPT_SEQUENCE(seq_Smog_R_OnBack_Variant, char_script_Smog, "Smog_R_OnBack_Variant", sq_idx_Smog_R_OnBack_Variant) // FUNCTION: SHH 0x109ed680
 
@@ -511,7 +511,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_R_OnBack_Variant)
 
 
 
-
+// Dies lying face down and then holds the last frame. While it plays, no other death animation is chosen.
 short sq_idx_Smog_Death_OnFront;
 SCRIPT_SEQUENCE(seq_Smog_Death_OnFront, char_script_Smog, "Smog_Death_OnFront", sq_idx_Smog_Death_OnFront) // FUNCTION: SHH 0x109ed8a0
 
@@ -539,7 +539,7 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_Death_OnFront, char_script_Smog) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Death_OnFront)
 
 
-
+// Dies lying on its back and then holds the last frame. While it plays, no other death animation is chosen.
 short sq_idx_Smog_Death_OnBack;
 SCRIPT_SEQUENCE(seq_Smog_Death_OnBack, char_script_Smog, "Smog_Death_OnBack", sq_idx_Smog_Death_OnBack) // FUNCTION: SHH 0x109edaf0
 
@@ -568,7 +568,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Death_OnBack)
 
 
 
-
+// Dies and falls on its back. This is the Smog's default death animation.
 short sq_idx_Smog_Death_FallBack;
 SCRIPT_SEQUENCE(seq_Smog_Death_FallBack, char_script_Smog, "Smog_Death_FallBack", sq_idx_Smog_Death_FallBack) // FUNCTION: SHH 0x109edd40
 
@@ -593,7 +593,7 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_Death_FallBack, char_script_Smog) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Death_FallBack)
 
 
-
+// Dies and falls forward onto its face.
 short sq_idx_Smog_Death_FallForward;
 SCRIPT_SEQUENCE(seq_Smog_Death_FallForward, char_script_Smog, "Smog_Death_FallForward", sq_idx_Smog_Death_FallForward) // FUNCTION: SHH 0x109edf40
 
@@ -623,8 +623,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Death_FallForward)
 
 
 
-
-
+// The Smog's side of the knife finisher: three knife wounds in the left lung, then death on its back. It is
+// immune to other attacks while this plays.
 short sq_idx_Alex_Finisher_Smog_Knife_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog, "Alex_Finisher_Smog_Knife_GR", sq_idx_Alex_Finisher_Smog_Knife_GR) // FUNCTION: SHH 0x109ee140
 
@@ -665,8 +665,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Smog_Knife_GR, char_script_Smog) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Smog_Knife_GR)
 
-
-
+// The Smog's side of the pipe finisher: three pipe wounds in the left lung, then death on its back. It is
+// immune to other attacks while this plays.
 short sq_idx_Alex_Finisher_Smog_Pipe_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog, "Alex_Finisher_Smog_Pipe_GR", sq_idx_Alex_Finisher_Smog_Pipe_GR) // FUNCTION: SHH 0x109ee920
 
@@ -708,8 +708,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Smog_Pipe_GR, char_script_Smog) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Smog_Pipe_GR)
 
-
-
+// The Smog's side of the axe finisher: two axe wounds in the left lung, then death on its back. It is immune to
+// other attacks while this plays.
 short sq_idx_Alex_Finisher_Smog_Axe_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog, "Alex_Finisher_Smog_Axe_GR", sq_idx_Alex_Finisher_Smog_Axe_GR) // FUNCTION: SHH 0x109ef100
 
@@ -747,8 +747,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Smog_Axe_GR, char_script_Smog) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Smog_Axe_GR)
 
-
-
+// The Smog's side of the heavy saw attack: saw wounds in the spine from start to end. It is killed when the
+// sequence ends, also when that happens early.
 short sq_idx_Saw_HeavyEnder_Smog_GR;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Smog_GR, char_script_Smog, "Saw_HeavyEnder_Smog_GR", sq_idx_Saw_HeavyEnder_Smog_GR) // FUNCTION: SHH 0x109ef720
 

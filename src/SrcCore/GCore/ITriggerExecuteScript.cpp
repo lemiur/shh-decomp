@@ -21,7 +21,7 @@ INSTANCE_IMPLEMENT(ITriggerExecuteScript, IEntity) // FUNCTION: SHH 0x1084c450 /
 
 
 
-
+// Starts without a character, which stands for the player.
 ITriggerExecuteScript::ITriggerExecuteScript() : m_pCharacter(0) // FUNCTION: SHH 0x1084c4d0
 {
 }
@@ -29,7 +29,7 @@ ITriggerExecuteScript::ITriggerExecuteScript() : m_pCharacter(0) // FUNCTION: SH
 
 
 
-
+// Draws a white line in the editor to the character that runs the script, if one is set.
 void ITriggerExecuteScript::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x1084c550
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -41,7 +41,7 @@ void ITriggerExecuteScript::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dLis
 
 
 
-
+// Exposes the name of the script and the character that runs it.
 void ITriggerExecuteScript::Prop_Serialize() // FUNCTION: SHH 0x1084c6d0
 {
 	Parent::Prop_Serialize();
@@ -55,7 +55,7 @@ void ITriggerExecuteScript::Prop_Serialize() // FUNCTION: SHH 0x1084c6d0
 
 
 
-
+// Runs the script on the chosen character, or on the player if none is set.
 void ITriggerExecuteScript::Trigger() // FUNCTION: SHH 0x1084c760
 {
 	ICharacter* pChar = m_pCharacter;

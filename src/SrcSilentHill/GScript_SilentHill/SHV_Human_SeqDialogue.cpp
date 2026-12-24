@@ -5,7 +5,7 @@
 namespace seq_ML_B_M_PalmsOutHeadBobble_namespace { struct seq_ML_B_M_PalmsOutHeadBobble; }
 namespace seq_ML_B_M_PalmsOutLeanIn_namespace { struct seq_ML_B_M_PalmsOutLeanIn; }
 
-
+// Conversation idle, leaning to the left. The ML gestures return here; the loop itself leads nowhere.
 short sq_idx_ML_Idle;
 SCRIPT_SEQUENCE(seq_ML_Idle, char_script_Human, "ML_Idle", sq_idx_ML_Idle) // FUNCTION: SHH 0x10b09640
 
@@ -24,7 +24,7 @@ SCRIPT_SEQUENCE_TICK(seq_ML_Idle, char_script_Human) // FUNCTION: SHH 0x10b09780
 SCRIPT_SEQUENCE_INSTANCE(seq_ML_Idle)
 
 
-
+// Conversation idle, leaning to the right. The MR gestures return here; the loop itself leads nowhere.
 short sq_idx_MR_Idle;
 SCRIPT_SEQUENCE(seq_MR_Idle, char_script_Human, "MR_Idle", sq_idx_MR_Idle) // FUNCTION: SHH 0x10b097b0
 
@@ -44,7 +44,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_MR_Idle)
 
 
 
-
+// Quick shift of weight from the right lean to the left lean during a conversation. Goes on to ML_Idle.
 short sq_idx_MR_Trans_ML_Short;
 SCRIPT_SEQUENCE(seq_MR_Trans_ML_Short, char_script_Human, "MR_Trans_ML_Short", sq_idx_MR_Trans_ML_Short) // FUNCTION: SHH 0x10b09920
 
@@ -64,7 +64,7 @@ SCRIPT_SEQUENCE_TICK(seq_MR_Trans_ML_Short, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_MR_Trans_ML_Short)
 
 
-
+// Slower version of MR_Trans_ML_Short: shifts from the right lean to the left lean, then goes on to ML_Idle.
 short sq_idx_MR_Trans_ML_Long;
 SCRIPT_SEQUENCE(seq_MR_Trans_ML_Long, char_script_Human, "MR_Trans_ML_Long", sq_idx_MR_Trans_ML_Long) // FUNCTION: SHH 0x10b09ae0
 
@@ -84,7 +84,7 @@ SCRIPT_SEQUENCE_TICK(seq_MR_Trans_ML_Long, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_MR_Trans_ML_Long)
 
 
-
+// Quick shift of weight from the left lean to the right lean during a conversation. Goes on to MR_Idle.
 short sq_idx_ML_Trans_MR_Short;
 SCRIPT_SEQUENCE(seq_ML_Trans_MR_Short, char_script_Human, "ML_Trans_MR_Short", sq_idx_ML_Trans_MR_Short) // FUNCTION: SHH 0x10b09ca0
 
@@ -104,7 +104,7 @@ SCRIPT_SEQUENCE_TICK(seq_ML_Trans_MR_Short, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_ML_Trans_MR_Short)
 
 
-
+// Slower version of ML_Trans_MR_Short: shifts from the left lean to the right lean, then goes on to MR_Idle.
 short sq_idx_ML_Trans_MR_Long;
 SCRIPT_SEQUENCE(seq_ML_Trans_MR_Long, char_script_Human, "ML_Trans_MR_Long", sq_idx_ML_Trans_MR_Long) // FUNCTION: SHH 0x10b09e60
 
@@ -168,9 +168,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_ML_Trans_MR_Long)
 
 
 
-
-
-
+// Conversation gestures from the right lean; each plays one clip and goes back to MR_Idle. The letters in the
+// names follow the clips: A is aggressive, B regular, C casual; then M is a medium gesture, S a subtle one. The
+// first one bows, shrugs and turns the palms out.
 short sq_idx_MR_A_M_BowShrugPalmsOut;
 SCRIPT_SEQUENCE(seq_MR_A_M_BowShrugPalmsOut, char_script_Human, "MR_A_M_BowShrugPalmsOut", sq_idx_MR_A_M_BowShrugPalmsOut) SCRIPT_SEQUENCE_INIT(seq_MR_A_M_BowShrugPalmsOut) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "alx_rln_agg_medm_bowshrgpalmsout"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_MR_A_M_BowShrugPalmsOut) SCRIPT_SEQUENCE_EVENT(seq_MR_A_M_BowShrugPalmsOut, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_MR_A_M_BowShrugPalmsOut, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_MR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_MR_A_M_BowShrugPalmsOut, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_MR_A_M_BowShrugPalmsOut) short sq_idx_MR_A_M_HandsForward; // FUNCTION: SHH 0x10b0a020 // FUNCTION: SHH 0x10b0a070 // FUNCTION: SHH 0x10b0a0b0 // FUNCTION: SHH 0x10b0a110 // FUNCTION: SHH 0x10b0a130 // FUNCTION: SHH 0x10b0a160
 SCRIPT_SEQUENCE(seq_MR_A_M_HandsForward, char_script_Human, "MR_A_M_HandsForward", sq_idx_MR_A_M_HandsForward) SCRIPT_SEQUENCE_INIT(seq_MR_A_M_HandsForward) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "alx_rln_agg_medm_hndsfwd"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_MR_A_M_HandsForward) SCRIPT_SEQUENCE_EVENT(seq_MR_A_M_HandsForward, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_MR_A_M_HandsForward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_MR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_MR_A_M_HandsForward, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_MR_A_M_HandsForward) short sq_idx_MR_A_M_PalmsOutHeadShake; // FUNCTION: SHH 0x10b0a190 // FUNCTION: SHH 0x10b0a1e0 // FUNCTION: SHH 0x10b0a220 // FUNCTION: SHH 0x10b0a280 // FUNCTION: SHH 0x10b0a2a0 // FUNCTION: SHH 0x10b0a2d0
@@ -213,8 +213,8 @@ SCRIPT_SEQUENCE(seq_MR_B_M_ShrugLookDownHeadShake, char_script_Human, "MR_B_M_Sh
 SCRIPT_SEQUENCE(seq_MR_B_S_LeanBack, char_script_Human, "MR_B_S_LeanBack", sq_idx_MR_B_S_LeanBack) SCRIPT_SEQUENCE_INIT(seq_MR_B_S_LeanBack) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "alx_rln_reg_subt_leanbck"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_MR_B_S_LeanBack) SCRIPT_SEQUENCE_EVENT(seq_MR_B_S_LeanBack, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_MR_B_S_LeanBack, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_MR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_MR_B_S_LeanBack, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_MR_B_S_LeanBack) short sq_idx_MR_B_S_LeanBackVar; // FUNCTION: SHH 0x10b0d6c0 // FUNCTION: SHH 0x10b0d710 // FUNCTION: SHH 0x10b0d750 // FUNCTION: SHH 0x10b0d7b0 // FUNCTION: SHH 0x10b0d7d0 // FUNCTION: SHH 0x10b0d800
 SCRIPT_SEQUENCE(seq_MR_B_S_LeanBackVar, char_script_Human, "MR_B_S_LeanBackVar", sq_idx_MR_B_S_LeanBackVar) SCRIPT_SEQUENCE_INIT(seq_MR_B_S_LeanBackVar) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "alx_rln_reg_subt_leanbck1"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_MR_B_S_LeanBackVar) SCRIPT_SEQUENCE_EVENT(seq_MR_B_S_LeanBackVar, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_MR_B_S_LeanBackVar, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_MR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_MR_B_S_LeanBackVar, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_MR_B_S_LeanBackVar) // FUNCTION: SHH 0x10b0d830 // FUNCTION: SHH 0x10b0d880 // FUNCTION: SHH 0x10b0d8c0 // FUNCTION: SHH 0x10b0d920 // FUNCTION: SHH 0x10b0d940 // FUNCTION: SHH 0x10b0d970
 
-
-
+// Conversation gestures from the left lean, the counterparts of the MR ones above; each plays one clip and goes
+// back to ML_Idle. The first one bows, shrugs and turns the palms out.
 short sq_idx_ML_A_M_BowShrugPalmsOut;
 SCRIPT_SEQUENCE(seq_ML_A_M_BowShrugPalmsOut, char_script_Human, "ML_A_M_BowShrugPalmsOut", sq_idx_ML_A_M_BowShrugPalmsOut) SCRIPT_SEQUENCE_INIT(seq_ML_A_M_BowShrugPalmsOut) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "alx_lln_agg_medm_bowshrgpalmsout"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_ML_A_M_BowShrugPalmsOut) SCRIPT_SEQUENCE_EVENT(seq_ML_A_M_BowShrugPalmsOut, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_ML_A_M_BowShrugPalmsOut, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_ML_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_ML_A_M_BowShrugPalmsOut, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_ML_A_M_BowShrugPalmsOut) short sq_idx_ML_A_M_HandsForward; // FUNCTION: SHH 0x10b0d9a0 // FUNCTION: SHH 0x10b0d9f0 // FUNCTION: SHH 0x10b0da30 // FUNCTION: SHH 0x10b0da90 // FUNCTION: SHH 0x10b0dab0 // FUNCTION: SHH 0x10b0dae0
 SCRIPT_SEQUENCE(seq_ML_A_M_HandsForward, char_script_Human, "ML_A_M_HandsForward", sq_idx_ML_A_M_HandsForward) SCRIPT_SEQUENCE_INIT(seq_ML_A_M_HandsForward) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "alx_lln_agg_medm_hndsfwd"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_ML_A_M_HandsForward) SCRIPT_SEQUENCE_EVENT(seq_ML_A_M_HandsForward, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_ML_A_M_HandsForward, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_ML_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_ML_A_M_HandsForward, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_ML_A_M_HandsForward) short sq_idx_ML_A_M_PalmsOutHeadShake; // FUNCTION: SHH 0x10b0db10 // FUNCTION: SHH 0x10b0db60 // FUNCTION: SHH 0x10b0dba0 // FUNCTION: SHH 0x10b0dc00 // FUNCTION: SHH 0x10b0dc20 // FUNCTION: SHH 0x10b0dc50

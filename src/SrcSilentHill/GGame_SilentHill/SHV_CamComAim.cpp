@@ -54,18 +54,18 @@
 
 
 
-
-
+// Returns how much of the path's angle range lies between this path point and the next, from 0 to 1. Nothing
+// uses it.
 float GetPercentageOfRange(const TCamComAim::TSHVCamComAimPath& path, int index) // FUNCTION: SHH 0x10ceeb00
 {
 	return (path.m_dPath[index + 1].m_locationInRange - path.m_dPath[index].m_locationInRange) / (path.m_rangeMax - path.m_rangeMin);
 }
-
+// Returns the angle between this path point and the next. It serves as the length of the interpolation.
 float GetInterpT(const TCamComAim::TSHVCamComAimPath& path, int index) // FUNCTION: SHH 0x10ceeb60
 {
 	return path.m_dPath[index + 1].m_locationInRange - path.m_dPath[index].m_locationInRange;
 }
-
+// Prepares the interpolation of the camera's offset and angles from path point "index" to the next one.
 void SetUpInterp(TCameraInterpPRF& interp, const TCamComAim::TSHVCamComAimPath& path, const TArray<TCamComAim::TSHVCamComAimWaypoint> dWaypoints, int index) // FUNCTION: SHH 0x10ceebb0
 {	TCameraPRF start;
 	TCameraPRF end;
@@ -85,7 +85,7 @@ void SetUpInterp(TCameraInterpPRF& interp, const TCamComAim::TSHVCamComAimPath& 
 
 
 
-
+// Returns the interpolation type with this name, ignoring case, or ITP_NONE if the name is unknown.
 TINTERPTYPE GetInterpTypeFromString(const TString& interType) // FUNCTION: SHH 0x10ceef20
 {
 	for (int i = 0; g_pInterpModes[i]; ++i)
@@ -99,7 +99,7 @@ TINTERPTYPE GetInterpTypeFromString(const TString& interType) // FUNCTION: SHH 0
 	return ITP_NONE;
 }
 
-
+// Sort callback that orders path points by their location. Asserts if two points have the same location.
 int CompareSHVCamComAimPathEntry(const TCamComAim::TSHVCamComAimPathPoint* path1, const TCamComAim::TSHVCamComAimPathPoint* path2) // FUNCTION: SHH 0x10ceef80
 {
 	if (path1->m_locationInRange < path2->m_locationInRange)
@@ -159,7 +159,7 @@ int CompareSHVCamComAimPathEntry(const TCamComAim::TSHVCamComAimPathPoint* path1
 
 
 
-
+// Starts without a default path; Init() looks for one. The player is not turned toward the camera at first.
 TCamComAim::TCamComAim() : m_path(0), m_defaultPath(-1), m_pathPointIndex(0), m_bRotatePlayerToFaceCamera(false), m_playerRotationTime(0.0f), m_timer(0.0f), m_scaledRotationTime(10.0f) // FUNCTION: SHH 0x10cef0a0
 {
 }
@@ -167,15 +167,15 @@ TCamComAim::TCamComAim() : m_path(0), m_defaultPath(-1), m_pathPointIndex(0), m_
 
 
 
-
+// Has nothing to release beyond the members.
 TCamComAim::~TCamComAim() // FUNCTION: SHH 0x10cef180
 {
 }
 
 
 
-
-
+// Reads the paths (one for each weapon), the waypoints that they run through, and the time the player takes to
+// turn.
 void TCamComAim::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cef200
 {
 	f.XML_ElementList("Path", m_dPaths, INT_MAX);
@@ -530,7 +530,7 @@ void TCamComAim::ModifyCameraData(TCamData& modified, TControlInput& input, bool
 
 
 
-
+// Starts aiming: chooses the path for the player's weapon, beginning at the present pitch of the camera.
 void TCamComAim::Trigger() // FUNCTION: SHH 0x10cefba0
 {
 	ResetVariables();
@@ -544,7 +544,7 @@ void TCamComAim::Trigger() // FUNCTION: SHH 0x10cefba0
 
 
 
-
+// Does nothing: the next Trigger() sets everything up again.
 void TCamComAim::UnTrigger() // FUNCTION: SHH 0x10cefbc0
 {
 }
@@ -557,7 +557,7 @@ void TCamComAim::UnTrigger() // FUNCTION: SHH 0x10cefbc0
 
 
 
-
+// Chooses the path for the player's weapon again, just like Trigger(). The arguments are not used.
 void TCamComAim::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10cefbd0
 {
 	ResetVariables();
@@ -569,9 +569,9 @@ void TCamComAim::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10
 
 
 
-
-
-
+// Chooses the path for the weapon that the player holds, or else the default path, and places the camera on it
+// according to its present pitch. Also remembers which way the player and the camera face, for turning the
+// player. Does nothing if the player holds nothing.
 void TCamComAim::ResetVariables() // FUNCTION: SHH 0x10cefbf0
 {
 	ASSERT(m_dPaths.Length() > 0);
@@ -704,8 +704,8 @@ void TCamComAim::ResetVariables() // FUNCTION: SHH 0x10cefbf0
 
 
 
-
-
+// Adds the weapon name, the camera's offset, focus and angles, and the present and next path point to the debug
+// text. Also draws spheres at the camera's position on the path and at its focus.
 void TCamComAim::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10cf07d0
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -782,7 +782,7 @@ void TCamComAim::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SH
 
 
 
-
+// Does nothing when a blend from or to this camera ends.
 void TCamComAim::BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10cf1730
 {
 }
@@ -793,9 +793,9 @@ void TCamComAim::BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10cf1730
 
 
 
-
-
-
+// Moves the camera along its path to the aim angle in the message, stopping at the ends of the path. Another
+// message switches the turning of the player toward the camera on or off, and gives the camera a higher
+// priority while it is on.
 void TCamComAim::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10cf1740
 {
 	if (pScriptMessage)
@@ -969,7 +969,7 @@ void TCamComAim::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) /
 
 
 
-
+// Does nothing: this component has only one set of settings.
 void TCamComAim::SwitchCameraSettings(const TIDString& SettingsName) // FUNCTION: SHH 0x10cf1e00
 {
 }
@@ -991,8 +991,8 @@ void TCamComAim::SwitchCameraSettings(const TIDString& SettingsName) // FUNCTION
 
 
 
-
-
+// Checks all paths, which also converts their angles to radians, and remembers the path for the weapon
+// "Default" as the default path. Warns if there is more than one.
 void TCamComAim::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10cf1e10
 {
 	TCameraControlComponentBase::Init(pOwner);
@@ -1014,7 +1014,7 @@ void TCamComAim::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10cf1e10
 
 
 
-
+// Reads the name, the pitch, the yaw and the offset of a waypoint. The angles are in degrees.
 void TCamComAim::TSHVCamComAimWaypoint::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cf1fc0
 {
 	f.XML_Attr("Name", m_name);
@@ -1023,12 +1023,12 @@ void TCamComAim::TSHVCamComAimWaypoint::XML_Serialize(TXMLPropertyFormatter& f) 
 	f.XML_Attr("Yaw", m_yaw);
 }
 
-
+// Starts without a name, at the player's position and with no rotation.
 TCamComAim::TSHVCamComAimWaypoint::TSHVCamComAimWaypoint() : m_name(""), m_offset(0.0f, 0.0f, 0.0f), m_pitch(0.0f), m_yaw(0.0f) // FUNCTION: SHH 0x10cf2030
 {
 }
 
-
+// Reads which waypoint the point uses, its location on the path in degrees, and the interpolation type.
 void TCamComAim::TSHVCamComAimPathPoint::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cf20b0
 {
 	f.XML_Attr("WaypointName", m_waypointName);
@@ -1036,12 +1036,12 @@ void TCamComAim::TSHVCamComAimPathPoint::XML_Serialize(TXMLPropertyFormatter& f)
 	f.XML_Attr("InterpolationType", m_interpName);
 }
 
-
+// Starts unchecked, without a waypoint and with linear interpolation.
 TCamComAim::TSHVCamComAimPathPoint::TSHVCamComAimPathPoint() : m_waypointName(""), m_locationInRange(0.0f), m_waypointIndex(-1), m_interpName("Linear"), m_eInterpType(ITP_NONE), m_bAlreadyChecked(false) // FUNCTION: SHH 0x10cf2100
 {
 }
 
-
+// Finds the waypoint and converts its angles to radians, again for each point that uses it. False if invalid.
 bool TCamComAim::TSHVCamComAimPathPoint::CheckPathPoint(TArray<TSHVCamComAimWaypoint>& dWaypoints) // FUNCTION: SHH 0x10cf2190
 {
 	if (m_bAlreadyChecked)
@@ -1079,7 +1079,7 @@ bool TCamComAim::TSHVCamComAimPathPoint::CheckPathPoint(TArray<TSHVCamComAimWayp
 }
 
 
-
+// Reads a weapon's path points, its angle range in degrees, the distance to the focus and the smoothing times.
 void TCamComAim::TSHVCamComAimPath::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cf2470
 {
 	f.XML_ElementList("PathPoint", m_dPath, INT_MAX);
@@ -1164,7 +1164,7 @@ bool TCamComAim::TSHVCamComAimPath::CheckPath(TArray<TSHVCamComAimWaypoint>& dWa
 
 
 
-
+// Starts valid but empty: without a weapon or an angle range, and with the focus 1 unit ahead.
 TCamComAim::TSHVCamComAimPath::TSHVCamComAimPath() : m_weaponName(""), m_rangeMin(0.0f), m_rangeMax(0.0f), m_lengthToTarget(1.0f), m_yawSmoothingTime(0.0f), m_collisionSmoothingTime(0.0f), m_bPathValid(true) // FUNCTION: SHH 0x10cf2b20
 {
 }

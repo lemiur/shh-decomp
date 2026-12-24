@@ -32,9 +32,9 @@ bool char_script_Alex::m_unDeadStripped;
 
 
 
-
-
-
+// Sets up the data that belongs to Alex as a character type: the human attack, reaction and dodge tables plus
+// his own attack table, his bone groups, and the parts of the face and spine used for expressions and head
+// tracking.
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Alex) // FUNCTION: SHH 0x108c2e70 // FUNCTION: SHH 0x108c2ef0
 	m_classInfo->m_attackTable.Add("a_Human");
 	m_classInfo->m_reactionTable.Add("r_Human");
@@ -80,8 +80,8 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Alex) // FUNCTION: SHH 0x108c2e70 // FUN
 
 
 
-
-
+// Adds the states that only Alex has on top of the human ones: wading in water, looking around in first person,
+// stalking an enemy, precise aiming and investigating.
 void char_script_Alex::AddStates() // FUNCTION: SHH 0x108c30e0
 {
 
@@ -96,7 +96,7 @@ void char_script_Alex::AddStates() // FUNCTION: SHH 0x108c30e0
 }
 
 
-
+// Loads the sounds of the radio switch, the flashlight click and the drill of the torture chair ahead of time.
 void char_script_Alex::PreCache() // FUNCTION: SHH 0x108c33e0
 {
 	parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -117,8 +117,8 @@ void char_script_Alex::PreCacheLevelSpecific() // FUNCTION: SHH 0x108c3430
 
 }
 
-
-
+// Prepares Alex's script: caches his switch sounds, sets his health, opens debug and unlock settings to the
+// console, and listens for level variables such as a broken elevator side or a forced knife.
 void char_script_Alex::InitScript() // FUNCTION: SHH 0x108c3470
 {
 	char_script_Human::InitScript();
@@ -264,9 +264,9 @@ void char_script_Alex::InitScript() // FUNCTION: SHH 0x108c3470
 
 
 
-
-
-
+// Prepares Alex for the level that was just loaded: creates the extra collision bounds on his arm and hand that
+// are used while he aims a gun, sets up his health and caches the sounds of the radio, the flashlight and the
+// torture chair. In the church (M13_Church) it also loads his third model, "alexorder".
 void char_script_Alex::InitLevelSpecific() // FUNCTION: SHH 0x108c4070
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -302,7 +302,7 @@ void char_script_Alex::InitLevelSpecific() // FUNCTION: SHH 0x108c4070
 }
 
 
-
+// Sets up the flashlight when Alex enters a level, unless that has already happened since the last map unload.
 void char_script_Alex::InitInLevel() // FUNCTION: SHH 0x108c4270
 {
 	parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -319,19 +319,19 @@ void char_script_Alex::InitInLevel() // FUNCTION: SHH 0x108c4270
 }
 
 
-
+// Starts no effects of its own.
 void char_script_Alex::StartFX() // FUNCTION: SHH 0x108c42b0
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Alex); }
 
 
 
-
+// Has no effects of its own to stop.
 void char_script_Alex::StopFX() // FUNCTION: SHH 0x108c42d0
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Alex); }
 
 
-
-
+// While the aiming reticle is on screen, notes how the character in the line of fire feels about Alex. It tries
+// the exact body capsules first and falls back to the simple collision shape.
 void char_script_Alex::TickScript(float elapsed) // FUNCTION: SHH 0x108c42f0
 {
 	parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -349,7 +349,7 @@ void char_script_Alex::TickScript(float elapsed) // FUNCTION: SHH 0x108c42f0
 
 
 
-
+// Has no move conditions of its own; the human ones decide.
 bool char_script_Alex::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x108c4380
 { SCRIPT_CHARACTER_CONTEXT(char_script_Alex); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
@@ -363,8 +363,8 @@ bool char_script_Alex::IsMoveConditionMet(unsigned int moveCondition, float dama
 
 
 
-
-
+// Offers the moves that Alex can make in any state: the last blow to a beaten Asphyxia, finishers on the other
+// bosses, and pulling a bug off his body with the dodge button. The rest comes from the human moves.
 void char_script_Alex::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x108c43d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -458,7 +458,7 @@ void char_script_Alex::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x108c
 
 
 
-
+// Adds no rules of its own for AI actions; the human ones decide whether an action may start.
 bool char_script_Alex::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x108c4550
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -479,19 +479,19 @@ void char_script_Alex::HandleAction(EAIActionType action, EAIScriptEvent event, 
 }
 
 
-
+// Has no wound rules of its own; unless the hit is already handled, the human ones decide the damage type.
 void char_script_Alex::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x108c45e0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Alex); if (!bHandled)
 	parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
-
+// Has no wound effects of its own; unless the hit is already handled, the human ones apply it.
 void char_script_Alex::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x108c4630
 { SCRIPT_CHARACTER_CONTEXT(char_script_Alex); if (!bHandled)
 	parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
 
-
-
-
-
+// Runs a named command that the level, the UI or another object sends to Alex: switching the flashlight,
+// restoring or removing weapons, saving the held item during an investigation, being hit by the Sepulcher's
+// glass, or a cinematic that starts or stops. Unknown names go to the human script. Returns true if the name
+// was known.
 bool char_script_Alex::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x108c4680
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -845,7 +845,7 @@ bool char_script_Alex::Script_ExecuteScript(const TIDString& ScriptName, void* _
 
 
 
-
+// Never reacts to the navigation results: always returns false.
 bool char_script_Alex::ScriptReactToNavigationResults() // FUNCTION: SHH 0x108c6820
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -856,8 +856,8 @@ bool char_script_Alex::ScriptReactToNavigationResults() // FUNCTION: SHH 0x108c6
 
 
 
-
-
+// Returns false while Alex reacts to a hit or is held in a grapple and is not attacking at the same time; true
+// in all other cases. It sets up no tests, although the name says so.
 bool char_script_Alex::SetNavigationTestsFromScriptRequests() // FUNCTION: SHH 0x108c6840
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -895,8 +895,8 @@ bool char_script_Alex::SetNavigationTestsFromScriptRequests() // FUNCTION: SHH 0
 
 
 
-
-
+// Updates the variables, then picks and runs the current state. The first-tick script runs once, after the
+// first state update, and the conditional scripts run on every tick.
 void char_script_Alex::TickStateManager(float elapsed) // FUNCTION: SHH 0x108c68e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -926,9 +926,9 @@ void char_script_Alex::TickStateManager(float elapsed) // FUNCTION: SHH 0x108c68
 	c.ExecuteConditionalScripts(elapsed);
 }
 
-
-
-
+// Blocks the dodge button for a moment after leaving an investigation. While the player controls Alex, it also
+// copies the console settings into the script's variables, and works out whether perfect defense is unlocked
+// for the held weapon and whether Alex is free to fight.
 void char_script_Alex::UpdateVariables(float elapsed) // FUNCTION: SHH 0x108c6960
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1011,8 +1011,8 @@ void char_script_Alex::UpdateVariables(float elapsed) // FUNCTION: SHH 0x108c696
 }
 
 
-
-
+// Gives Alex his first loadout with bare hands and a pistol, if he owns them, and clears every console override
+// of the unlockable melee moves, so that the real unlock state counts.
 void char_script_Alex::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x108c6fd0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1077,8 +1077,8 @@ void char_script_Alex::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x
 
 
 
-
-
+// Puts Alex back into a clean state when the map is unloaded: script variables reset, navigation camera, idle
+// animation, flashlight to be set up again, health set up again, death screen and struggle prompt gone.
 void char_script_Alex::OnMapUnload() // FUNCTION: SHH 0x108c7270
 {
 	parent::OnMapUnload(); SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1106,8 +1106,8 @@ void char_script_Alex::OnMapUnload() // FUNCTION: SHH 0x108c7270
 
 
 
-
-
+// Fills up Alex's hit points: 100 on normal and 50 on hard difficulty, plus a tenth for each health upgrade
+// that he has found. 10 or less counts as critical. He gets no hit points while he is dead or dying.
 void char_script_Alex::SetupHealth() // FUNCTION: SHH 0x108c7310
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1126,8 +1126,8 @@ void char_script_Alex::SetupHealth() // FUNCTION: SHH 0x108c7310
 
 
 
-
-
+// Takes down the death screen and the health bar, turns the AI back on, sets up Alex's health again and
+// reapplies his current look. One extra state update with only idling allowed then brings him to rest.
 void char_script_Alex::RecoverFromDeath() // FUNCTION: SHH 0x108c7390
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1153,9 +1153,9 @@ void char_script_Alex::RecoverFromDeath() // FUNCTION: SHH 0x108c7390
 	bIdleOnly = false;
 }
 
-
-
-
+// Runs the checks that Alex needs on every tick: flashlight, hidden meshes, rotation lock and camera. With the
+// sword in hand, it also slows each new attack down to 75 percent speed. Once he has no health left, only the
+// camera is still updated.
 void char_script_Alex::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x108c7470
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1231,8 +1231,8 @@ void char_script_Alex::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH
 
 
 
-
-
+// Applies a console override to one unlockable move: 1 unlocks it, any other value locks it, and -1 leaves it
+// as the game has set it.
 void char_script_Alex::Unlockable_OverrideStatus(bool& bUnlockableFlag, int& iDebugFlag) // FUNCTION: SHH 0x108c7770
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1243,8 +1243,8 @@ void char_script_Alex::Unlockable_OverrideStatus(bool& bUnlockableFlag, int& iDe
 
 
 
-
-
+// Hides the walkie-talkie on Alex's model during precise aiming and shows it again afterwards. Also fades out
+// the held item while that is his bare hands, and fades the held item in once it is something else.
 void char_script_Alex::Mesh_UpdateHiddenStatus() // FUNCTION: SHH 0x108c77a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1299,8 +1299,8 @@ void char_script_Alex::Mesh_UpdateHiddenStatus() // FUNCTION: SHH 0x108c77a0
 
 
 
-
-
+// Ends the animated camera of a finisher, cuts back to the navigation camera behind Alex and drops his current
+// enemy as target.
 void char_script_Alex::AnimCam_StopFinisherCam() // FUNCTION: SHH 0x108c7910
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1315,9 +1315,9 @@ void char_script_Alex::AnimCam_StopFinisherCam() // FUNCTION: SHH 0x108c7910
 	c.stalkTarget = 0;
 }
 
-
-
-
+// Picks the camera that fits what Alex is doing: Sepulcher boss, elevator, precise aiming, first person, combat
+// or navigation. For navigation it also picks the settings for idling, walking or running, with separate ones
+// for medium and small spaces and for when swarm bugs are around.
 void char_script_Alex::Camera_UpdateMode() // FUNCTION: SHH 0x108c7980
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1576,8 +1576,8 @@ void char_script_Alex::Camera_UpdateMode() // FUNCTION: SHH 0x108c7980
 }
 
 
-
-
+// Stops Alex from turning while the camera input is locked, and lets him turn again afterwards. Only undoes a
+// block that it has set itself.
 void char_script_Alex::Camera_UpdateRotationLock() // FUNCTION: SHH 0x108c8ce0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1594,9 +1594,9 @@ void char_script_Alex::Camera_UpdateRotationLock() // FUNCTION: SHH 0x108c8ce0
 
 
 
-
-
-
+// Decides what the flashlight points at: straight ahead, the point he aims at, a bone of the enemy he fights or
+// grapples, or simply where its joint on his body faces, as in scripted moves, hit reactions and falls. If the
+// camera jumps by more than 15 degrees in a tick, the beam jumps along instead of swinging over.
 void char_script_Alex::Item_UpdateTarget() // FUNCTION: SHH 0x108c8d50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1763,8 +1763,8 @@ void char_script_Alex::Item_UpdateTarget() // FUNCTION: SHH 0x108c8d50
 
 
 
-
-
+// Offers the attacks that depend on the enemy before the normal human ones: finishers, a stomp on a swarm bug
+// (class 15) and low strikes at the tail of Asphyxia (class 24).
 void char_script_Alex::Melee_OfferAttacks() // FUNCTION: SHH 0x108c94c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -1866,10 +1866,10 @@ void char_script_Alex::Melee_OfferAttacks() // FUNCTION: SHH 0x108c94c0
 	parent::Melee_OfferAttacks();
 }
 
-
-
-
-
+// Offers a finisher on the current enemy with the heavy attack button; on Curtis the light attack works as
+// well. Stunned bosses have their own; other enemies need the finisher move unlocked for the held weapon.
+// Because of missing breaks, the choice for a Needler also offers the finishers for the Siam and the Nurse, and
+// the one for a Siam that for the Nurse.
 void char_script_Alex::Melee_OfferFinishers() // FUNCTION: SHH 0x108c9810
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);
@@ -2056,8 +2056,8 @@ void char_script_Alex::Melee_OfferFinishers() // FUNCTION: SHH 0x108c9810
 
 
 
-
-
+// Offers no dodges or counters of its own: the check for each weapon is empty, and the human script offers its
+// moves for all of them.
 void char_script_Alex::Melee_OfferDefenses() // FUNCTION: SHH 0x108ca090
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Alex);

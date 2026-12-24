@@ -2,11 +2,11 @@
 #define XMLSPECIALFX_CINEMAFILTERTONEMAPFX_HPP
 
 #include "XMLSpecialFXObjects.h"
-
+// Settings for tone mapping, which adapts the brightness of the picture as an eye does.
 struct TCinemaFilterToneMapFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10365dc0
 	static const char* XML_GetName() { return "CinemaFilterToneMap"; }
-
+	// Starts disabled, with all limits at 0.
 	TCinemaFilterToneMapFX() // FUNCTION: SHH 0x10365cf0
 		: TXMLSpecialFX(XML_SFX_CINEMAFILTERTONEMAP),
 		  m_toneMappingDarkThreshold(0.0f),
@@ -33,7 +33,7 @@ struct TCinemaFilterToneMapFX : public TXMLSpecialFX /* +0x0 */ {
 }; // sizeof 0x28
 
 #include "../../../Slayer/Engine/eGraphics/ViewportFX/RndVFXCinemaFilters.h"
-
+// Counts this filter as a user of the cinema filters, only once.
 inline void TCinemaFilterToneMapFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10365e40
 {
 	if (m_inited)
@@ -43,7 +43,7 @@ inline void TCinemaFilterToneMapFX::InitRnDEffect(TRndVFX* pFX) // FUNCTION: SHH
 	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
 	pCF->Init();
 }
-
+// Gives up one use of the cinema filters.
 inline void TCinemaFilterToneMapFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x10365f60
 {
 	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
@@ -51,7 +51,7 @@ inline void TCinemaFilterToneMapFX::Release(TRndVFX* pFX) // FUNCTION: SHH 0x103
 }
 
 #include "StdMem_Track.h"
-
+// Returns a new copy of the tone mapping settings, which the caller must delete.
 inline TXMLSpecialFX* TCinemaFilterToneMapFX::CreateCopy() // FUNCTION: SHH 0x103661a0
 {
 	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
@@ -60,7 +60,7 @@ inline TXMLSpecialFX* TCinemaFilterToneMapFX::CreateCopy() // FUNCTION: SHH 0x10
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
 }
-
+// Transfers the dark and bright limits (0 to 100) and how fast the brightness adapts (0 to 1).
 template <class T>
 inline void TCinemaFilterToneMapFX::XML_SerializeCommon(T& f)
 {
@@ -91,19 +91,19 @@ inline void TCinemaFilterToneMapFX::XML_SerializeCommon(T& f)
 	else if (m_toneMappingDampening > 1.0)
 		m_toneMappingDampening = 1.0f;
 }
-
+// Transfers the tone mapping settings to or from XML.
 inline void TCinemaFilterToneMapFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10365de0
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	XML_SerializeCommon(f);
 }
-
+// Gives the tone mapping settings to the effects editor.
 inline void TCinemaFilterToneMapFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10365e10
 {
 	TXMLSpecialFX::Dbg_Serialize(f);
 	XML_SerializeCommon(f);
 }
-
+// Passes the tone mapping settings and the on/off switch to the cinema filters.
 inline void TCinemaFilterToneMapFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 0x10365e80
 {
 	TRndVFXCinemaFilters* pCF = static_cast<TRndVFXCinemaFilters*>(pFX);
@@ -112,7 +112,7 @@ inline void TCinemaFilterToneMapFX::SetRnDEffect(TRndVFX* pFX) // FUNCTION: SHH 
 	pCF->SetToneMappingBrightThreshold(m_toneMappingBrightThreshold, m_toneMappingBrightClamp);
 	pCF->SetToneMappingDampening(m_toneMappingDampening);
 }
-
+// Blends the tone mapping settings. It counts as on while either the old or the new setting is on.
 inline bool TCinemaFilterToneMapFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10365f90
 {
 	if (MixRatio > 1.0)
@@ -132,7 +132,7 @@ inline bool TCinemaFilterToneMapFX::Interpolate(TXMLSpecialFX* pTargetFXState, T
 	m_enable = pPrev->m_enable || pTarget->m_enable;
 	return true;
 }
-
+// Copies all tone mapping settings.
 inline TXMLSpecialFX& TCinemaFilterToneMapFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10366270
 {
 	AssertType(otherEffect.GetType());

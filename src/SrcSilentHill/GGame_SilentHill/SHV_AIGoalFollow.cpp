@@ -30,8 +30,8 @@
 
 
 
-
-
+// Starts with distances at which the AI sets off after its partner (160 units) and stops (120). Both are
+// shorter, 120 and 90, when the AI is not sure to see the partner.
 TAIGoalFollow::TAIGoalFollow() // FUNCTION: SHH 0x10e04a50
 	: m_hFollowPartner(0), m_fFollowDistOuter(160.0f), m_fFollowDistInner(120.0f),
 	  m_fFollowDistOuter_NoSight(120.0f), m_fFollowDistInner_NoSight(90.0f), m_fCurrentFollowDistInner(m_fFollowDistInner)
@@ -43,7 +43,7 @@ void TAIGoalFollow::InitGoal(TAI* pAI, EAIGoalType eGoalType, TAIDB_GoalRecord* 
 
 	NotifyDatabaseRefreshed();
 }
-
+// Reads the four follow distances from the database record. Missing fields keep the present values.
 void TAIGoalFollow::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10e04b00
 {
 	Parent::NotifyDatabaseRefreshed();
@@ -75,7 +75,7 @@ void TAIGoalFollow::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10e04b00
 
 
 
-
+// States what the plan must achieve: the AI is at its partner's position.
 void TAIGoalFollow::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SHH 0x10e04ee0
 {
 	worldState.SetWSProp(WSK_AtObjectPos, 0, WST_HObject, m_hFollowPartner);
@@ -87,9 +87,9 @@ void TAIGoalFollow::SetWSSatisfaction(TAIWorldState& worldState) // FUNCTION: SH
 
 
 
-
-
-
+// Makes the goal relevant when the player is farther away than the outer distance, and keeps it relevant until
+// the inner distance is reached. It is never relevant for an AI with a primary partner, or while the player
+// uses an interactive mesh.
 void TAIGoalFollow::CalculateGoalRelevance() // FUNCTION: SHH 0x10e04f10
 {
 	if (m_pAI->GetBrain()->Get_PrimaryPartner())
@@ -167,8 +167,8 @@ void TAIGoalFollow::CalculateGoalRelevance() // FUNCTION: SHH 0x10e04f10
 
 
 
-
-
+// Starts following: the AI stops at the current inner distance and looks for a new path when the partner has
+// moved 36 units.
 void TAIGoalFollow::ActivateGoal() // FUNCTION: SHH 0x10e05370
 {
 	Parent::ActivateGoal();
@@ -184,13 +184,13 @@ void TAIGoalFollow::ActivateGoal() // FUNCTION: SHH 0x10e05370
 
 
 
-
+// Adds nothing to the deactivation of the base goal.
 void TAIGoalFollow::DeactivateGoal() // FUNCTION: SHH 0x10e053d0
 {
 	Parent::DeactivateGoal();
 }
 
-
+// Returns true when the partner starts to use an interactive mesh, which ends the following.
 bool TAIGoalFollow::ReplanRequired() // FUNCTION: SHH 0x10e053f0
 {
 	if (Parent::ReplanRequired())

@@ -12,9 +12,9 @@
 
 
 
-
-
-
+// Changes the Amnion to its second, belly-forward form. Sets the health for this form with a big reaction at
+// every quarter of it, removes the collision of the back legs, and swaps the idle and walk animations. The
+// player now aims at the spine.
 void char_script_Amnion::SwitchToAmnBellyForward() // FUNCTION: SHH 0x10a87680
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -50,9 +50,9 @@ void char_script_Amnion::SwitchToAmnBellyForward() // FUNCTION: SHH 0x10a87680
 
 
 
-
-
-
+// Turns the Amnion toward the player with 90 or 180 degree turn animations, and corrects the rotation so that
+// it ends up facing him. A turn starts only when he is at least 45 degrees off. Returns true while a turn is
+// running.
 bool char_script_Amnion::UpdateAmnionFacing() // FUNCTION: SHH 0x10a877b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -205,9 +205,9 @@ bool char_script_Amnion::UpdateAmnionFacing() // FUNCTION: SHH 0x10a877b0
 
 
 
-
-
-
+// Counts hits on the armored legs of the first form, with stronger weapons counting more (knife 1, rifle 5). At
+// 15 points the armor breaks: the Amnion plays its big head reaction and its health drops to the next
+// threshold. Otherwise it recovers from the hit. Does nothing in the second form.
 void char_script_Amnion::CheckForLegArmorBreakThrough() // FUNCTION: SHH 0x10a87f00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -256,8 +256,8 @@ void char_script_Amnion::CheckForLegArmorBreakThrough() // FUNCTION: SHH 0x10a87
 
 
 
-
-
+// Updates the Amnion's drool and acid drips. It drools from the mouth only in the first form, and not while
+// attacking or reacting to a hit. Every few seconds acid drips from a random arm.
 void char_script_Amnion::UpdateAmnionAmbientFX() // FUNCTION: SHH 0x10a880b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);

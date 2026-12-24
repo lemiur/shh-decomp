@@ -21,17 +21,17 @@ struct TRTTI;
 
 
 
-
+// Starts without an item name or an object to trigger.
 TQuickInventoryBoundData::TQuickInventoryBoundData() // FUNCTION: SHH 0x10d57740
 {
 }
 
-
+// Nothing to release beyond the members.
 TQuickInventoryBoundData::~TQuickInventoryBoundData() // FUNCTION: SHH 0x10d57790
 {
 }
 
-
+// Exposes an item name and the object it triggers. The editor offers a list of weapon names.
 void TQuickInventoryBoundData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d577e0
 {
 	if (TGO::RunningEditor())
@@ -55,12 +55,12 @@ ISilentHillQuickInventoryBound* ISilentHillQuickInventoryBound::s_pActiveBound;
 INSTANCE_IMPLEMENT(ISilentHillQuickInventoryBound, IBound) // FUNCTION: SHH 0x10d57880 // FUNCTION: SHH 0x10d57890 // FUNCTION: SHH 0x10d578a0 // FUNCTION: SHH 0x10d578b0 // FUNCTION: SHH 0x10d578c0
 
 
-
+// Returns true while the player is inside one of these bounds.
 bool ISilentHillQuickInventoryBound::CanUseItemNow() // FUNCTION: SHH 0x10d57900
 {
 	return s_pActiveBound != 0;
 }
-
+// Uses the item in the bound the player is in and sends its trigger. Returns false if it does not fit there.
 bool ISilentHillQuickInventoryBound::UseItem(IWeapon* pWeapon) // FUNCTION: SHH 0x10d57920
 {
 	if (!s_pActiveBound)
@@ -105,12 +105,12 @@ bool ISilentHillQuickInventoryBound::UseItem(IWeapon* pWeapon) // FUNCTION: SHH 
 
 	return false;
 }
-
+// Starts without any usable items.
 ISilentHillQuickInventoryBound::ISilentHillQuickInventoryBound() // FUNCTION: SHH 0x10d57b90
 {
 }
 
-
+// Adds the single usable pickup to the list of usable pickups, so that UseItem finds it there.
 bool ISilentHillQuickInventoryBound::Init() // FUNCTION: SHH 0x10d57c30
 {
 	if (!IBound::Init())
@@ -123,7 +123,7 @@ bool ISilentHillQuickInventoryBound::Init() // FUNCTION: SHH 0x10d57c30
 }
 
 
-
+// Stops being the active bound when it is removed from the level.
 void ISilentHillQuickInventoryBound::Object_Remove() // FUNCTION: SHH 0x10d57ca0
 {
 	IObject::Object_Remove();
@@ -132,8 +132,8 @@ void ISilentHillQuickInventoryBound::Object_Remove() // FUNCTION: SHH 0x10d57ca0
 		s_pActiveBound = 0;
 }
 
-
-
+// Exposes the usable items, the objects they trigger and one common trigger for success. The editor offers a
+// list of weapon names.
 void ISilentHillQuickInventoryBound::Prop_Serialize() // FUNCTION: SHH 0x10d57cd0
 {
 	IBound::Prop_Serialize();
@@ -159,7 +159,7 @@ void ISilentHillQuickInventoryBound::Prop_Serialize() // FUNCTION: SHH 0x10d57cd
 
 	GetClassScriptDef()->Prop_AddInstPtr("Trigger On Success", m_pTriggerOnSuccess, 0)->SetHelpText("The object to trigger when the player uses the correct item.");
 }
-
+// Draws a red link to the common success trigger in the editor.
 void ISilentHillQuickInventoryBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10d57e70
 {
 	IBound::SlayEd_QueryDrawInfo(dList);
@@ -169,7 +169,7 @@ void ISilentHillQuickInventoryBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData
 		dList.Add(new TInstRenderDataLink(this, m_pTriggerOnSuccess, TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 	}
 }
-
+// Becomes the active bound when the player enters it.
 void ISilentHillQuickInventoryBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10d57ff0
 {
 	IBound::Event_Touch(params);
@@ -179,7 +179,7 @@ void ISilentHillQuickInventoryBound::Event_Touch(const TEventParams_Touch& param
 
 	s_pActiveBound = this;
 }
-
+// Clears the active bound when the player leaves, even if that is another bound by now.
 void ISilentHillQuickInventoryBound::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x10d58020
 {
 	IBound::Event_UnTouch(params);

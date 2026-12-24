@@ -44,8 +44,8 @@ const char* g_pInterpModes[] =
 
 
 
-
-
+// Returns how far the interpolation has come after elapsedTime seconds, from 0 to 1 along the chosen curve.
+// Without interpolation (ITP_NONE) it is 1 from the start.
 float TInterpTime::Get(float elapsedTime) const // FUNCTION: SHH 0x10870f60
 {
 	if (elapsedTime < 0.0f) return 0.0f;
@@ -73,7 +73,7 @@ float TInterpTime::Get(float elapsedTime) const // FUNCTION: SHH 0x10870f60
 }
 
 
-
+// Exposes the interpolation curve and its duration in seconds to the editor.
 void TInterpTime::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10871070
 {
 	pScriptDef->Prop_AddDrp("Interpolation Mode", (unsigned int&)m_type, 0, g_pInterpModes, 5)->SetHelpText("The type of interpolation curve to use.");
@@ -81,8 +81,8 @@ void TInterpTime::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x1087
 }
 
 
-
-
+// Reads or writes the curve, by its display name, and the duration. When reading, an unknown name leaves the
+// curve unchanged.
 void TInterpTime::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x108710f0
 {
 	if (formatter.XML_IsReading())
@@ -127,8 +127,8 @@ void TInterpTime::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: S
 
 
 
-
-
+// Blends from this camera (t = 0) to another (t = 1). The rotation takes the shorter way round; position and
+// field of view change in a straight line.
 void TCameraPRF::Interp(const TCameraPRF& to, float t, TCameraPRF& out) const // FUNCTION: SHH 0x10871220
 {
 	out.m_pos = m_pos + (to.m_pos - m_pos) * t;
@@ -137,14 +137,14 @@ void TCameraPRF::Interp(const TCameraPRF& to, float t, TCameraPRF& out) const //
 }
 
 
-
+// Builds a matrix from the camera's rotation and position.
 void TCameraPRF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871300
 {
 	m_rot.MakeMatrix(out);
 	out.rl = m_pos;
 }
 
-
+// Blends position, focus point and field of view in a straight line, from this camera to another.
 void TCameraPFF::Interp(const TCameraPFF& to, float t, TCameraPFF& out) const // FUNCTION: SHH 0x10871340
 {
 	out.m_pos = m_pos + (to.m_pos - m_pos) * t;
@@ -153,12 +153,12 @@ void TCameraPFF::Interp(const TCameraPFF& to, float t, TCameraPFF& out) const //
 }
 
 
-
+// Returns the cross product of two camera axes.
 static inline TVector CrossCameraAxes(const TVector& lhs, const TVector& rhs)
 {
 	return lhs % rhs;
 }
-
+// Builds a matrix that looks at the focus point. Up is Y, or Z if the view is almost straight up or down.
 void TCameraPFF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871430
 {
 
@@ -178,15 +178,15 @@ void TCameraPFF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871430
 
 
 
-
+// Blends the same values as TCameraPFF and also the roll angle.
 void TCameraPFFR::Interp(const TCameraPFFR& to, float t, TCameraPFFR& out) const // FUNCTION: SHH 0x108715f0
 {
 	TCameraPFF::Interp(to, t, out);
 	out.m_roll = m_roll + (to.m_roll - m_roll) * t;
 }
 
-
-
+// Builds the matrix that looks at the focus point and tilts it by the roll angle, in degrees. A roll of 0.1
+// degrees or less is ignored.
 void TCameraPFFR::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871650
 {
 	TCameraPFF::GetMat(out);
@@ -205,8 +205,8 @@ void TCameraPFFR::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871650
 
 
 
-
-
+// Blends from this camera matrix to another. The rotation takes the shorter way round; position and field of
+// view change in a straight line.
 void TCameraMat::Interp(const TCameraMat& to, float t, TCameraMat& out) const // FUNCTION: SHH 0x10871950
 {
 	TQuat q1 = MQuatFromMatrix(m_mat);
@@ -247,7 +247,7 @@ void TCameraMat::Interp(const TCameraMat& to, float t, TCameraMat& out) const //
 
 
 
-
+// Starts a camera move given by position and rotation, which takes duration seconds along the chosen curve.
 void TCameraInterpPRF::Init(TCameraPRF& start, TCameraPRF& end, TINTERPTYPE type, float duration) // FUNCTION: SHH 0x10871a80
 {
 	m_elapsed = 0.0f;
@@ -256,14 +256,14 @@ void TCameraInterpPRF::Init(TCameraPRF& start, TCameraPRF& end, TINTERPTYPE type
 	m_end = end;
 }
 
-
+// Gets position, rotation and field of view for the current time of the move.
 void TCameraInterpPRF::Get(TCameraPRF& out) const // FUNCTION: SHH 0x10871ae0
 {
 	float t = m_interp.Get(m_elapsed);
 	m_start.Interp(m_end, t, out);
 }
 
-
+// Gets the camera matrix for the current time, without the field of view.
 void TCameraInterpPRF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871b30
 {
 	TCameraPRF camera;
@@ -275,7 +275,7 @@ void TCameraInterpPRF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871b30
 
 
 
-
+// Starts a camera move given by position and focus point, which takes duration seconds along the chosen curve.
 void TCameraInterpPFF::Init(TCameraPFF& start, TCameraPFF& end, TINTERPTYPE type, float duration) // FUNCTION: SHH 0x10871ba0
 {
 	m_elapsed = 0.0f;
@@ -284,14 +284,14 @@ void TCameraInterpPFF::Init(TCameraPFF& start, TCameraPFF& end, TINTERPTYPE type
 	m_end = end;
 }
 
-
+// Gets position, focus point and field of view for the current time of the move.
 void TCameraInterpPFF::Get(TCameraPFF& out) const // FUNCTION: SHH 0x10871c00
 {
 	float t = m_interp.Get(m_elapsed);
 	m_start.Interp(m_end, t, out);
 }
 
-
+// Gets a matrix that looks from the current position at the current focus point.
 void TCameraInterpPFF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871c50
 {
 	TCameraPFF camera;
@@ -303,7 +303,7 @@ void TCameraInterpPFF::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871c50
 
 
 
-
+// Starts a camera move with position, focus point and roll, which takes duration seconds.
 void TCameraInterpPFFR::Init(TCameraPFFR& start, TCameraPFFR& end, TINTERPTYPE type, float duration) // FUNCTION: SHH 0x10871d50
 {
 	m_elapsed = 0.0f;
@@ -312,14 +312,14 @@ void TCameraInterpPFFR::Init(TCameraPFFR& start, TCameraPFFR& end, TINTERPTYPE t
 	m_end = end;
 }
 
-
+// Gets position, focus point, field of view and roll for the current time of the move.
 void TCameraInterpPFFR::Get(TCameraPFFR& out) const // FUNCTION: SHH 0x10871db0
 {
 	float t = m_interp.Get(m_elapsed);
 	m_start.Interp(m_end, t, out);
 }
 
-
+// Gets a matrix that looks at the current focus point, tilted by the current roll.
 void TCameraInterpPFFR::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871e00
 {
 	TCameraPFFR camera;
@@ -331,7 +331,7 @@ void TCameraInterpPFFR::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871e00
 
 
 
-
+// Starts a camera move between two matrices, which takes duration seconds along the chosen curve.
 void TCameraInterpMat::Init(TCameraMat& start, TCameraMat& end, TINTERPTYPE type, float duration) // FUNCTION: SHH 0x10871f10
 {
 	m_elapsed = 0.0f;
@@ -340,14 +340,14 @@ void TCameraInterpMat::Init(TCameraMat& start, TCameraMat& end, TINTERPTYPE type
 	m_end = end;
 }
 
-
+// Gets the blended matrix and field of view for the current time of the move.
 void TCameraInterpMat::Get(TCameraMat& out) const // FUNCTION: SHH 0x10871f70
 {
 	float t = m_interp.Get(m_elapsed);
 	m_start.Interp(m_end, t, out);
 }
 
-
+// Gets only the blended matrix for the current time of the move.
 void TCameraInterpMat::GetMat(TMatrix4& out) const // FUNCTION: SHH 0x10871fc0
 {
 	TCameraMat camera;

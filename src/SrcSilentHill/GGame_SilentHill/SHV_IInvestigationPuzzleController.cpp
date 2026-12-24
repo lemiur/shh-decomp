@@ -45,25 +45,25 @@ bool IInvestigationPuzzleController::m_bDrawDebug = false;
 
 
 
-
+// Deletes the puzzle data that was read from XML, if the puzzle uses any.
 IInvestigationPuzzleController::~IInvestigationPuzzleController() // FUNCTION: SHH 0x10e9f760
 {
 	delete m_pXMLData;
 	m_pXMLData = 0;
 }
-
+// Forgets the focus points selected so far.
 void IInvestigationPuzzleController::Reset() // FUNCTION: SHH 0x10e9f8d0
 {
 	m_dSelectedFPList.Clear();
 }
-
+// Activates the focus points that should become usable once the puzzle is solved.
 void IInvestigationPuzzleController::SendActivateFPTriggers() // FUNCTION: SHH 0x10e9f8f0
 {
 
 	for (int i = 0; i < m_dSuccessActivateFPList.Length(); ++i)
 		m_dSuccessActivateFPList.At(i)->Activate();
 }
-
+// Deactivates the focus points chosen for this on success, and all of the puzzle's own ones.
 void IInvestigationPuzzleController::SendDeactivateFPTriggers() // FUNCTION: SHH 0x10e9f950
 {
 
@@ -85,7 +85,7 @@ void IInvestigationPuzzleController::SendSuccessTriggers() // FUNCTION: SHH 0x10
 	for (int i = 0; i < m_dSuccessTriggerList.Length(); ++i)
 		SendTrigger(m_dSuccessTriggerList.At(i).GetPtr(), false);
 }
-
+// Sends everything that follows a solved puzzle: focus points on and off, and the success triggers.
 void IInvestigationPuzzleController::SendAllTriggers() // FUNCTION: SHH 0x10e9fa90
 {
 
@@ -99,7 +99,7 @@ void IInvestigationPuzzleController::SendAllTriggers() // FUNCTION: SHH 0x10e9fa
 
 	SendSuccessTriggers();
 }
-
+// Shows the puzzle grid and colored links to focus points and triggers. Rereads the XML if the file changed.
 void IInvestigationPuzzleController::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e9fad0
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -166,8 +166,8 @@ void IInvestigationPuzzleController::SlayEd_QueryDrawInfo(TArray<TInstRenderData
 
 
 
-
-
+// Asks the editor to refresh the drawing once after the controller was moved. Only controllers that opted in do
+// this, such as the keypad and the wire puzzle.
 int IInvestigationPuzzleController::SlayEd_Tick(float elapsed) // FUNCTION: SHH 0x10ea09c0
 {
 	enum { SLAYED_UPDATE_DRAW_INFO = 2 };
@@ -179,7 +179,7 @@ int IInvestigationPuzzleController::SlayEd_Tick(float elapsed) // FUNCTION: SHH 
 	}
 	return IEntity::SlayEd_Tick(elapsed);
 }
-
+// Moves the controller and gives the puzzle the chance to move its focus points along with it.
 void IInvestigationPuzzleController::Mtx_SetWorld(const TMatrix4& input, bool bUpdateRigidBodies) // FUNCTION: SHH 0x10ea0a10
 {
 
@@ -200,17 +200,17 @@ void IInvestigationPuzzleController::SelectFocusPoint(IInstancePtr<IInvestigatio
 		m_dSelectedFPList.Clear();
 	}
 }
-
+// Called once enough focus points are selected. Does nothing here.
 void IInvestigationPuzzleController::PerformSelectionAction() // FUNCTION: SHH 0x10ea0b10
 {
 }
 
-
+// Does nothing here. Meant for showing the selected focus points.
 void IInvestigationPuzzleController::DisplaySelection() // FUNCTION: SHH 0x10ea0b20
 {
 }
 
-
+// Returns true if the puzzle was solved before, or if it is in its solved position right now.
 bool IInvestigationPuzzleController::IsSolved() // FUNCTION: SHH 0x10ea0b30
 {
 	if (m_bSolved)
@@ -220,7 +220,7 @@ bool IInvestigationPuzzleController::IsSolved() // FUNCTION: SHH 0x10ea0b30
 	return bSolved;
 }
 
-
+// Passes the input on to the state of the active focus point. Returns false if none is active.
 bool IInvestigationPuzzleController::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10ea0b70
 {
 	if (m_pInvestigation->GetActiveFocusPoint())
@@ -233,7 +233,7 @@ bool IInvestigationPuzzleController::ProcessState(TInvestigationInputEnum input,
 		return false;
 	}
 }
-
+// Exposes the investigation, the focus points, what happens on success and, for XML puzzles, file and scale.
 void IInvestigationPuzzleController::Prop_Serialize() // FUNCTION: SHH 0x10ea0c00
 {
 	IObject::Prop_Serialize();
@@ -266,7 +266,7 @@ void IInvestigationPuzzleController::SetFocusPoints(const TArray<IInstancePtr<II
 		}
 	}
 }
-
+// Advances mesh moves and fades. Once solved, ends the puzzle and, if set to, disables its focus points.
 void IInvestigationPuzzleController::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ea0fb0
 {
 	ProcessMeshMovement(params.elapsed);
@@ -298,7 +298,7 @@ void IInvestigationPuzzleController::Tick(const TGTickParams& params) // FUNCTIO
 		End();
 	}
 }
-
+// Reads the puzzle file early and requests the assets it names. Does nothing in the editor.
 void IInvestigationPuzzleController::PreCache() // FUNCTION: SHH 0x10ea10d0
 {
 	if (TGO::RunningEditor())
@@ -330,15 +330,15 @@ void IInvestigationPuzzleController::PreCache() // FUNCTION: SHH 0x10ea10d0
 }
 
 
-
-
+// Reads the puzzle XML file, if one is set, and remembers whether that worked. The controller must already have
+// its data object.
 void IInvestigationPuzzleController::LoadXML() // FUNCTION: SHH 0x10ea1230
 {
 	TFileName fileName(m_puzzleXMLFile);
 	if (!m_puzzleXMLFile.IsEmpty())
 		m_bPuzzleValid = TXMLDataLoader::XML_Deserialize("Puzzle", *m_pXMLData, fileName, true);
 }
-
+// Hands the puzzle scale to the grid and returns whether the puzzle data is valid. True if there is no data.
 bool IInvestigationPuzzleController::ValidateXML() // FUNCTION: SHH 0x10ea12f0
 {
 	if (!m_pXMLData)
@@ -351,17 +351,17 @@ bool IInvestigationPuzzleController::ValidateXML() // FUNCTION: SHH 0x10ea12f0
 
 	return m_bPuzzleValid;
 }
-
+// Requests the assets named in the puzzle's XML data ahead of time.
 void IInvestigationPuzzleController::PreCacheDataFromXML() // FUNCTION: SHH 0x10ea13b0
 {
 	m_pXMLData->PreCacheDataFromXML();
 }
-
+// Creates the assets named in the puzzle's XML data.
 void IInvestigationPuzzleController::CreateXMLAssets() // FUNCTION: SHH 0x10ea13e0
 {
 	m_pXMLData->CreateXMLAssets();
 }
-
+// Loads and checks the puzzle data, then creates its assets and focus points. False if the check fails.
 bool IInvestigationPuzzleController::Init() // FUNCTION: SHH 0x10ea1410
 {
 	if (!m_bPuzzleValid)
@@ -417,7 +417,7 @@ bool IInvestigationPuzzleController::Init() // FUNCTION: SHH 0x10ea1410
 	return true;
 }
 
-
+// Turns ticking on once the player looks at the puzzle in first person, if it does not tick all the time.
 void IInvestigationPuzzleController::Start() // FUNCTION: SHH 0x10ea16f0
 {
 	if (!m_bTickAlways)
@@ -427,7 +427,7 @@ void IInvestigationPuzzleController::Start() // FUNCTION: SHH 0x10ea16f0
 }
 
 
-
+// Turns ticking off again, unless the controller ticks all the time.
 void IInvestigationPuzzleController::End() // FUNCTION: SHH 0x10ea1720
 {
 	if (!m_bTickAlways)
@@ -436,7 +436,7 @@ void IInvestigationPuzzleController::End() // FUNCTION: SHH 0x10ea1720
 	}
 }
 
-
+// Returns true if this is the controller of the active investigation and its puzzle is active.
 bool IInvestigationPuzzleController::IsThisControllerActive() // FUNCTION: SHH 0x10ea1750
 {
 	if (!IInvestigation::GetActiveInvestigation())
@@ -451,7 +451,7 @@ bool IInvestigationPuzzleController::IsThisControllerActive() // FUNCTION: SHH 0
 	return true;
 }
 
-
+// Turns ticking off, unless the controller ticks all the time. Always returns true.
 bool IInvestigationPuzzleController::ProcessInterrupt() // FUNCTION: SHH 0x10ea17b0
 {
 	bool bPlayerDying = TGO::GetPlayer()->IsDeathInitiated(); // the original reads it and never uses it
@@ -461,7 +461,7 @@ bool IInvestigationPuzzleController::ProcessInterrupt() // FUNCTION: SHH 0x10ea1
 
 	return true;
 }
-
+// If the puzzle was solved earlier, sends the success triggers and, if set to, disables its focus points.
 void IInvestigationPuzzleController::InitInLevel() // FUNCTION: SHH 0x10ea1800
 {
 	IObject::InitInLevel();
@@ -480,7 +480,7 @@ void IInvestigationPuzzleController::InitInLevel() // FUNCTION: SHH 0x10ea1800
 		SendSuccessTriggers();
 	}
 }
-
+// Starts moving a mesh from one transform to another, over moveTime seconds.
 void IInvestigationPuzzleController::MoveMesh(TGMMesh* pMesh, const TMatrix4& from, const TMatrix4& to, float moveTime) // FUNCTION: SHH 0x10ea18b0
 {
 	TMeshMovementData newData;
@@ -514,7 +514,7 @@ void IInvestigationPuzzleController::ProcessMeshMovement(float elapsed) // FUNCT
 			m_dMeshMovementData.Remove(i);
 	}
 }
-
+// Returns true while the mesh is being moved by MoveMesh.
 bool IInvestigationPuzzleController::MeshMoving(TGMMesh* pMesh) // FUNCTION: SHH 0x10ea1b80
 {
 	for (int i = m_dMeshMovementData.Length() - 1; i >= 0; --i)
@@ -526,7 +526,7 @@ bool IInvestigationPuzzleController::MeshMoving(TGMMesh* pMesh) // FUNCTION: SHH
 
 	return false;
 }
-
+// Starts fading a mesh out, or in when bFadeOut is false, over the given number of seconds.
 void IInvestigationPuzzleController::FadeMesh(TGMMesh* pMesh, bool bFadeOut, float fadeOutTime) // FUNCTION: SHH 0x10ea1be0
 {
 	TMeshFadeData newData;
@@ -538,7 +538,7 @@ void IInvestigationPuzzleController::FadeMesh(TGMMesh* pMesh, bool bFadeOut, flo
 	newData.m_bFadingOut = bFadeOut;
 	m_dMeshFadeData.Add(newData);
 }
-
+// Advances the mesh fades unless paused, and hides each mesh that has faded out completely.
 void IInvestigationPuzzleController::ProcessMeshFade(float elapsed) // FUNCTION: SHH 0x10ea1c60
 {
 	for (int i = m_dMeshFadeData.Length() - 1; i >= 0; --i)
@@ -582,8 +582,8 @@ void IInvestigationPuzzleController::ProcessMeshFade(float elapsed) // FUNCTION:
 
 
 
-
-
+// Meant to return whether the mesh is fading, but it uses the length of the movement list to search the fade
+// list. It can therefore miss a fading mesh or read past the end of the list.
 bool IInvestigationPuzzleController::MeshFading(TGMMesh* pMesh) // FUNCTION: SHH 0x10ea22a0
 {
 	// The original uses the movement list's length to scan the fade list.
@@ -596,7 +596,7 @@ bool IInvestigationPuzzleController::MeshFading(TGMMesh* pMesh) // FUNCTION: SHH
 
 	return false;
 }
-
+// Sets the investigation that this puzzle belongs to.
 void IInvestigationPuzzleController::SetInvestigationObject(IInstancePtr<IInvestigation> pInvestigation) // FUNCTION: SHH 0x10ea2300
 {
 	m_pInvestigation = pInvestigation;
@@ -609,7 +609,7 @@ bool IInvestigationPuzzleController::SerializePersistentData(TArchive& aArchive)
 
 	return aArchive.errorMessage == 0;
 }
-
+// Gives the screen rectangle between the projected minimum and maximum corners of a world-space box.
 void IInvestigationPuzzleController::ConvertToScreenBounds(TBoundBox& bounds, TVector2& min, TVector2& max) // FUNCTION: SHH 0x10ea2370
 {
 	TVector2 p1;
@@ -621,37 +621,37 @@ void IInvestigationPuzzleController::ConvertToScreenBounds(TBoundBox& bounds, TV
 	max.x = MathMax(p1.x, p2.x);
 	max.y = MathMax(p1.y, p2.y);
 }
-
+// Reads or writes the focus point grid, the part that all XML puzzles share.
 void TXMLPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ea2540
 {
 	f.XML_Element("puzzles:FocusPointGrid", m_focusPointGrid, 0, "id");
 }
-
+// Removes all focus points and focus point blocks from the grid.
 void TXMLPuzzleControllerData::Clear() // FUNCTION: SHH 0x10ea2580
 {
 	m_focusPointGrid.Clear();
 }
-
+// Returns true if the focus point grid is valid, for example with all locations inside the grid.
 bool TXMLPuzzleControllerData::ValidatePuzzleData() // FUNCTION: SHH 0x10ea25a0
 {
 	return m_focusPointGrid.ValidateXMLData();
 }
-
+// Does nothing here. Puzzles with their own models, textures or effects override it.
 void TXMLPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x10ea25c0
 {
 }
-
+// Expands the focus point blocks of the puzzle file into single focus points.
 void TXMLPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10ea25d0
 {
 	m_focusPointGrid.CreateXMLAssets();
 }
 
-
+// Draws debug information for the focus points of the grid.
 void TXMLPuzzleControllerData::DebugRender() // FUNCTION: SHH 0x10ea25f0
 {
 	m_focusPointGrid.DebugRender();
 }
-
+// Adds the grid's focus points, and its direction arrow if that is on, to the editor's drawing.
 void TXMLPuzzleControllerData::SlayEdRender(TArray<TInstRenderData*>& renderData, const TMatrix4& worldMat) // FUNCTION: SHH 0x10ea2610
 {
 	m_focusPointGrid.SlayEdRender(renderData, worldMat);
@@ -664,13 +664,13 @@ void TXMLPuzzleControllerData::SlayEdRender(TArray<TInstRenderData*>& renderData
 
 
 
-
+// Creates the grid's focus points in the level and adds them to the given investigation.
 bool TXMLPuzzleControllerData::CreateFocusPoints(IInvestigation* pInvestigationObject) // FUNCTION: SHH 0x10ea2630
 {
 	ASSERT(pInvestigationObject);
 	return m_focusPointGrid.CreateFocusPoints(m_eFocusPointType, pInvestigationObject);
 }
-
+// Attaches all focus points of the grid to the given object.
 void TXMLPuzzleControllerData::SetFocusPointParent(IObject* pParent) // FUNCTION: SHH 0x10ea2690
 {
 	m_focusPointGrid.SetFocusPointParent(pParent);

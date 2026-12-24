@@ -7,7 +7,7 @@ INSTANCE_IMPLEMENT(IPickupSilentHill, IPickup) // FUNCTION: SHH 0x10dd6f40 // FU
 
 
 
-
+// Adds no state of its own to the engine's pickup.
 IPickupSilentHill::IPickupSilentHill() // FUNCTION: SHH 0x10dd6fc0
 {
 
@@ -15,7 +15,7 @@ IPickupSilentHill::IPickupSilentHill() // FUNCTION: SHH 0x10dd6fc0
 
 
 
-
+// Sets up the base pickup and returns whether that worked.
 bool IPickupSilentHill::Init() // FUNCTION: SHH 0x10dd6fe0
 {
 	if (!Parent::Init())
@@ -26,7 +26,7 @@ bool IPickupSilentHill::Init() // FUNCTION: SHH 0x10dd6fe0
 
 
 
-
+// Exposes only the settings of the base pickup.
 void IPickupSilentHill::Prop_Serialize() // FUNCTION: SHH 0x10dd7000
 {
 	Parent::Prop_Serialize();
@@ -34,7 +34,7 @@ void IPickupSilentHill::Prop_Serialize() // FUNCTION: SHH 0x10dd7000
 
 
 
-
+// Draws only what the base pickup draws in the editor.
 void IPickupSilentHill::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10dd7020
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -44,7 +44,7 @@ void IPickupSilentHill::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) /
 
 
 
-
+// Passes the call on to the base pickup when a character takes the item in hand.
 void IPickupSilentHill::BeHeld(ICharacter* pCharacter, bool bShow) // FUNCTION: SHH 0x10dd7040
 {
 	Parent::BeHeld(pCharacter, bShow);

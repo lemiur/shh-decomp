@@ -73,7 +73,7 @@ const char* pExtraStrings[] = {
 
 
 
-
+// Starts with the standard "inspect" prompt, no extra action and a viewing distance of 20.
 IInvestigationFocusState_Inspect::IInvestigationFocusState_Inspect() // FUNCTION: SHH 0x10e68a80
 	: m_eExtraMode(INSPECT_EXTRA_NONE), m_bNoBackup(false), m_bUIMode(false), m_bInspectFromInventory(false),
 	  m_XInitialRot(0.0f), m_YInitialRot(0.0f), m_fObjectDistance(20.0f), m_eState(INSPECT_HAND_SETUP),
@@ -86,7 +86,7 @@ IInvestigationFocusState_Inspect::IInvestigationFocusState_Inspect() // FUNCTION
 	m_dSuccessTriggerList.Clear();
 	m_tidInvitation = TIDStringLiteral("IDS_INVESTIGATION_INVITE_INSPECT");
 }
-
+// Exposes the prompt, the item, the extra action, triggers, delay, viewing distance and starting rotation.
 void IInvestigationFocusState_Inspect::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e68c50
 {
 	TProperty* pProp = 0;
@@ -161,7 +161,7 @@ void IInvestigationFocusState_Inspect::Prop_Serialize(TScriptDef* pDef) // FUNCT
 
 
 
-
+// Also saves or loads the step that the inspection has reached.
 bool IInvestigationFocusState_Inspect::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e68ee0
 {
 	IInvestigationFocusState::SerializePersistentData(aArchive);
@@ -178,7 +178,7 @@ bool IInvestigationFocusState_Inspect::SerializePersistentData(TArchive& aArchiv
 	}
 	return aArchive.errorMessage == 0;
 }
-
+// Moves on to the step that follows, depending on the input and the extra action, and restarts the delay.
 void IInvestigationFocusState_Inspect::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e68f60
 {
 	TInspectStateEnum eNextState = m_eState;
@@ -229,8 +229,8 @@ void IInvestigationFocusState_Inspect::NextState(TInvestigationInputEnum input) 
 }
 
 
-
-
+// Skips to the clean-up step, or straight to the end if the object is not on the screen yet. Always returns
+// true.
 bool IInvestigationFocusState_Inspect::ProcessInterrupt() // FUNCTION: SHH 0x10e690b0
 {
 	switch (m_eState)
@@ -263,7 +263,7 @@ bool IInvestigationFocusState_Inspect::ProcessInterrupt() // FUNCTION: SHH 0x10e
 	m_fDelayTimer = m_fActionDelay;
 	return true;
 }
-
+// Runs one step: waits for the hand, shows and turns the object, then takes it or puts it back.
 void IInvestigationFocusState_Inspect::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e69170
 {
 	bool bContinue = true;
@@ -387,7 +387,7 @@ void IInvestigationFocusState_Inspect::ProcessState(TInvestigationInputEnum inpu
 
 
 
-
+// Clears the rotation of the inspected object and the speed at which it turns.
 void IInvestigationFocusState_Inspect::ResetRotation() // FUNCTION: SHH 0x10e69340
 {
 	m_RotYVel = 0.0f;
@@ -403,7 +403,7 @@ void IInvestigationFocusState_Inspect::ResetRotation() // FUNCTION: SHH 0x10e693
 
 
 }
-
+// Remembers where the object is and freezes its rigid bodies there.
 void IInvestigationFocusState_Inspect::SaveObjTM() // FUNCTION: SHH 0x10e693f0
 {
 	if (!m_pObject)
@@ -419,7 +419,7 @@ void IInvestigationFocusState_Inspect::SaveObjTM() // FUNCTION: SHH 0x10e693f0
 			rigidBodies[i]->SetMotionType(physics::TRigidBodyProps::Keyframed);
 	}
 }
-
+// Puts the object back to where SaveObjTM found it and lets its rigid bodies move freely again.
 void IInvestigationFocusState_Inspect::RestorObjTM() // FUNCTION: SHH 0x10e694e0
 {
 	if (!m_pObject)
@@ -438,7 +438,7 @@ void IInvestigationFocusState_Inspect::RestorObjTM() // FUNCTION: SHH 0x10e694e0
 		}
 	}
 }
-
+// Turns the object's collision on or off and sets how its rigid bodies move. bWake is not used.
 void IInvestigationFocusState_Inspect::SetCollision(bool bEnable, bool bKeyframe, bool bWake) // FUNCTION: SHH 0x10e695f0
 {
 	if (!bEnable && m_pObject.GetPtr())
@@ -466,7 +466,7 @@ void IInvestigationFocusState_Inspect::SetCollision(bool bEnable, bool bKeyframe
 	if (bEnable && m_pObject.GetPtr())
 		m_pObject->GetPhysics()->EnableAllCollision(bEnable);
 }
-
+// Shows the object in the inspection view and turns off its collision. Weapons bring their own view values.
 void IInvestigationFocusState_Inspect::MoveObjectToScreen() // FUNCTION: SHH 0x10e697d0
 {
 	if (!m_pObject)
@@ -649,9 +649,9 @@ void IInvestigationFocusState_Inspect::MoveObjectToScreen() // FUNCTION: SHH 0x1
 
 
 
-
-
-
+// Closes the inspection view and turns the object's collision on again, with its bodies still keyframed.
+// Optionally unhides the object. A weapon that is not inspected from the inventory also ends its inspect
+// action.
 void IInvestigationFocusState_Inspect::RestoreObjectToInvestigationScene(bool bUnGhost) // FUNCTION: SHH 0x10e69b40
 {
 	if (!m_pObject)
@@ -673,7 +673,7 @@ void IInvestigationFocusState_Inspect::RestoreObjectToInvestigationScene(bool bU
 
 
 
-
+// Blurs and tints the scene behind the inspected object. The UI mode has a blur setting of its own.
 void IInvestigationFocusState_Inspect::EnableScreenEffects() // FUNCTION: SHH 0x10e69c00
 {
 	enum { INVESTIGATION_BLUR_CHANNEL = 6 };
@@ -689,13 +689,13 @@ void IInvestigationFocusState_Inspect::EnableScreenEffects() // FUNCTION: SHH 0x
 
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->SetTriggerableEffect("SFX_CinemaFilterTint", "InvestigationTint", INVESTIGATION_BLUR_CHANNEL);
 }
-
+// Removes the blur and the tint of the inspection.
 void IInvestigationFocusState_Inspect::DisableScreenEffects() // FUNCTION: SHH 0x10e69c70
 {
 	enum { INVESTIGATION_BLUR_CHANNEL = 6 };
 	static_cast<TXMLSpecialFXManager*>(TXMLSpecialFXManager::GetSingleton())->ClearEffectChannel(INVESTIGATION_BLUR_CHANNEL);
 }
-
+// Turns the inspected object with the mouse or sticks, at most 6 degrees per call around each axis.
 void IInvestigationFocusState_Inspect::UpdateObjectRotation(float elapsed) // FUNCTION: SHH 0x10e69c90
 {
 	if (!m_pObject)
@@ -821,8 +821,8 @@ void IInvestigationFocusState_Inspect::UpdateObjectRotation(float elapsed) // FU
 
 
 
-
-
+// Shows the prompt to take the object, if it can go into the inventory. In UI mode there is no prompt. The
+// focus point will also deactivate itself when it sends its triggers.
 void IInvestigationFocusState_Inspect::InviteToExtraAction() // FUNCTION: SHH 0x10e6a210
 {
 	_UI::ISilentHillUIManager* pUIManager = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton());
@@ -839,7 +839,7 @@ void IInvestigationFocusState_Inspect::InviteToExtraAction() // FUNCTION: SHH 0x
 			pUIManager->TriggerTip(tidMsg, 0.0f, false, 0x5D);
 	}
 }
-
+// Takes the prompt for taking the object off the screen.
 void IInvestigationFocusState_Inspect::RemoveInviteToExtraAction() // FUNCTION: SHH 0x10e6a310
 {
 	_UI::ISilentHillUIManager* pUIManager = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton());
@@ -854,7 +854,7 @@ void IInvestigationFocusState_Inspect::RemoveInviteToExtraAction() // FUNCTION: 
 			pUIManager->UntriggerTip(tidMsg);
 	}
 }
-
+// Hides the object, packs a pickup into the inventory and, inside an investigation, sends the triggers.
 void IInvestigationFocusState_Inspect::TakeItem() // FUNCTION: SHH 0x10e6a3f0
 {
 	if (m_pObject.GetPtr())

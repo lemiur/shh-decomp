@@ -3,8 +3,8 @@
 #include "AutoGenCharSeq.h"
 #include "SHV_SequenceCategories.h"
 
-
-
+// Upward slice with both axe blades. After a long run of hit reactions the wind-up plays 1.4 times as fast. The
+// player can dodge back, left or right.
 short sq_idx_AxeHead_SliceUp;
 SCRIPT_SEQUENCE(seq_AxeHead_SliceUp, char_script_AxeHead, "AxeHead_SliceUp", sq_idx_AxeHead_SliceUp) // FUNCTION: SHH 0x109933f0
 
@@ -42,8 +42,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceUp, char_script_AxeHead) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_SliceUp)
 
-
-
+// Slice to the left with both axe blades, with the same faster wind-up after a long run of hit reactions. The
+// player can dodge back or left.
 short sq_idx_AxeHead_SliceLeft;
 SCRIPT_SEQUENCE(seq_AxeHead_SliceLeft, char_script_AxeHead, "AxeHead_SliceLeft", sq_idx_AxeHead_SliceLeft) // FUNCTION: SHH 0x10993900
 
@@ -81,8 +81,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceLeft, char_script_AxeHead) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_SliceLeft)
 
-
-
+// Slice to the right with both axe blades. From frame 64 to 73 the AI can go straight on to the slice to the
+// left. The player can dodge back or right.
 short sq_idx_AxeHead_SliceRight;
 SCRIPT_SEQUENCE(seq_AxeHead_SliceRight, char_script_AxeHead, "AxeHead_SliceRight", sq_idx_AxeHead_SliceRight) // FUNCTION: SHH 0x10993e10
 
@@ -133,7 +133,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_SliceRight, char_script_AxeHead) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_SliceRight)
 
 
-
+// Claw swipe with the right arm. Clears the momentum when the swing is over. The player can dodge left.
 short sq_idx_AxeHead_ClawSwipe;
 SCRIPT_SEQUENCE(seq_AxeHead_ClawSwipe, char_script_AxeHead, "AxeHead_ClawSwipe", sq_idx_AxeHead_ClawSwipe) // FUNCTION: SHH 0x10994460
 
@@ -182,8 +182,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_ClawSwipe, char_script_AxeHead) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_ClawSwipe)
 
-
-
+// Reaches out with the right arm to grab the player by the throat. The player can roll back, left or right to
+// avoid it.
 short sq_idx_AxeHead_GrappleAttempt;
 SCRIPT_SEQUENCE(seq_AxeHead_GrappleAttempt, char_script_AxeHead, "AxeHead_GrappleAttempt", sq_idx_AxeHead_GrappleAttempt) // FUNCTION: SHH 0x10994930
 
@@ -225,8 +225,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_GrappleAttempt, char_script_AxeHead) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_GrappleAttempt)
 
-
-
+// Shriek that the AxeHead uses as a taunt while stalking. It has the attack category but switches on no attack
+// capsules, so it cannot hit anything itself.
 short sq_idx_AxeHead_Scream;
 SCRIPT_SEQUENCE(seq_AxeHead_Scream, char_script_AxeHead, "AxeHead_Scream", sq_idx_AxeHead_Scream) // FUNCTION: SHH 0x10994dc0
 
@@ -249,8 +249,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Scream, char_script_AxeHead) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Scream)
 
-
-
+// Desperate chomp with both axe blades, for an AxeHead at 60 health points or less. It counts as vulnerable
+// from frame 8 until the blades are switched off again.
 short sq_idx_AxeHead_Desperation;
 SCRIPT_SEQUENCE(seq_AxeHead_Desperation, char_script_AxeHead, "AxeHead_Desperation", sq_idx_AxeHead_Desperation) // FUNCTION: SHH 0x10994fd0
 
@@ -292,7 +292,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Desperation, char_script_AxeHead) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Desperation)
 
 
-
+// Smashes a door or another breakable object with both axe blades, which reach 20% wider than usual.
 short sq_idx_AxeHead_DoorChop;
 SCRIPT_SEQUENCE(seq_AxeHead_DoorChop, char_script_AxeHead, "AxeHead_DoorChop", sq_idx_AxeHead_DoorChop) // FUNCTION: SHH 0x109955f0
 
@@ -325,7 +325,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_DoorChop, char_script_AxeHead) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_DoorChop)
 
 
-
+// Crouched idle loop. Offers the crouched attack to the AI at every tick, and ends when the AI takes it.
 short sq_idx_AxeHead_Crouch_Idle;
 SCRIPT_SEQUENCE(seq_AxeHead_Crouch_Idle, char_script_AxeHead, "AxeHead_Crouch_Idle", sq_idx_AxeHead_Crouch_Idle) // FUNCTION: SHH 0x10995aa0
 
@@ -346,7 +346,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Crouch_Idle, char_script_AxeHead) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Crouch_Idle)
 
 
-
+// Attack out of the crouch with the right arm. Gives the AI its default awareness radii back.
 short sq_idx_AxeHead_Crouch_Attack;
 SCRIPT_SEQUENCE(seq_AxeHead_Crouch_Attack, char_script_AxeHead, "AxeHead_Crouch_Attack", sq_idx_AxeHead_Crouch_Attack) // FUNCTION: SHH 0x10995c80
 

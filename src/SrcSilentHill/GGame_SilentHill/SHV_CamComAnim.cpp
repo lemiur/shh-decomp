@@ -47,7 +47,7 @@ TArray<TString> TCamComAnim::TCameraAnim::s_dAnimationNames;
 
 
 
-
+// Starts at the beginning of the first animation, without any blending.
 TCamComAnim::TCamComAnim() : m_CurrentAnimation(0), m_ElapsedTime(0.0f), m_AnimationTweenTime(0.0f), m_AnimationTotalTweenTime(0.0f), m_CameraTweenTime(0.0f), m_CameraTotalTweenTime(0.0f), m_AnimationMatrix(true), m_LastAnimationMatrix(true), m_bTweenFov(false) // FUNCTION: SHH 0x10cfbbb0
 {
 }
@@ -55,7 +55,7 @@ TCamComAnim::TCamComAnim() : m_CurrentAnimation(0), m_ElapsedTime(0.0f), m_Anima
 
 
 
-
+// Has nothing to release beyond the members.
 TCamComAnim::~TCamComAnim() // FUNCTION: SHH 0x10cfbcb0
 {
 }
@@ -63,7 +63,7 @@ TCamComAnim::~TCamComAnim() // FUNCTION: SHH 0x10cfbcb0
 
 
 
-
+// Reads the list of camera animations.
 void TCamComAnim::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cfbd10
 {
 	f.XML_ElementList("CameraAnimation", m_dAnimations, INT_MAX);
@@ -74,8 +74,8 @@ void TCamComAnim::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10c
 
 
 
-
-
+// Loads every camera animation in the list. A missing or corrupt file only causes a warning; that animation
+// then has no effect.
 void TCamComAnim::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10cfbd40
 {
 	TCameraControlComponentBase::Init(pOwner);
@@ -109,7 +109,7 @@ void TCamComAnim::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10cfbd40
 
 }
 
-
+// Loads the animations in the list into memory ahead of time. Missing files are skipped without a warning.
 void TCamComAnim::PreCache(ICameraControl* pOwner) // FUNCTION: SHH 0x10cfc0c0
 {
 
@@ -128,7 +128,7 @@ void TCamComAnim::PreCache(ICameraControl* pOwner) // FUNCTION: SHH 0x10cfc0c0
 	}
 }
 
-
+// Turns the view and sets the field of view as the animation says. When it ends, the first one starts again.
 void TCamComAnim::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10cfc220
 {
 	if (m_CurrentAnimation >= m_dAnimations.Length())
@@ -216,7 +216,7 @@ void TCamComAnim::ModifyCameraData(TCamData& modified, TControlInput& input, boo
 
 
 
-
+// Starts the current animation from the beginning and blends the camera into it over half a second.
 void TCamComAnim::Trigger() // FUNCTION: SHH 0x10cfc860
 {
 	ResetVariables();
@@ -230,7 +230,7 @@ void TCamComAnim::Trigger() // FUNCTION: SHH 0x10cfc860
 
 
 
-
+// Starts the current animation from the beginning. The arguments are not used.
 void TCamComAnim::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10cfc8a0
 {
 	ResetVariables();
@@ -238,8 +238,8 @@ void TCamComAnim::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Goes back to the start of the animation and of the blend into it, and lets the field of view follow the
+// animation directly instead of blending.
 void TCamComAnim::ResetVariables() // FUNCTION: SHH 0x10cfc8c0
 {
 	m_ElapsedTime = 0.0f;
@@ -251,8 +251,8 @@ void TCamComAnim::ResetVariables() // FUNCTION: SHH 0x10cfc8c0
 
 
 
-
-
+// Adds the name and time of the current animation, and its present offset, field of view and rotation, to the
+// debug text.
 void TCamComAnim::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10cfc900
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << Anim >>"));
@@ -271,7 +271,7 @@ void TCamComAnim::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: S
 
 
 
-
+// Does nothing: this component reacts to no messages.
 void TCamComAnim::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10cfcd50
 {
 	// The original extracts the message ID but defines no handlers here.
@@ -280,7 +280,7 @@ void TCamComAnim::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) 
 }
 
 
-
+// Starts the animation with this name. Does nothing if the list does not contain it.
 void TCamComAnim::PlayAnimation(const TString& AnimationName) // FUNCTION: SHH 0x10cfcd70
 {
 	for (int i = 0, Count = m_dAnimations.Length(); i < Count; ++i)
@@ -295,8 +295,8 @@ void TCamComAnim::PlayAnimation(const TString& AnimationName) // FUNCTION: SHH 0
 
 
 
-
-
+// Starts an animation and blends into it from the current one over half a second. Does nothing if it is not
+// loaded or holds no camera data. The index is not checked.
 void TCamComAnim::PlayAnimation(int Index) // FUNCTION: SHH 0x10cfce10
 {
 	TCameraAnim& CamAnim = m_dAnimations[Index];
@@ -323,7 +323,7 @@ void TCamComAnim::PlayAnimation(int Index) // FUNCTION: SHH 0x10cfce10
 
 
 
-
+// Exposes the list of camera animations to the editor.
 void TCamComAnim::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10cfcef0
 {
 	pScriptDef->Prop_AddGrpList_("Camera Animations", m_dAnimations, 256, 0, __FILE__, __LINE__);
@@ -342,7 +342,7 @@ void TCamComAnim::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10cf
 
 
 
-
+// Starts at normal speed, without an animation or an object to trigger.
 TCamComAnim::TCameraAnim::TCameraAnim() : m_TimeScale(1.0f), m_pTriggerWhenAnimationIsDone(0) // FUNCTION: SHH 0x10cfcf30
 {
 }
@@ -350,7 +350,7 @@ TCamComAnim::TCameraAnim::TCameraAnim() : m_TimeScale(1.0f), m_pTriggerWhenAnima
 
 
 
-
+// Reads the file name of the animation and its speed. The object to trigger is not read.
 void TCamComAnim::TCameraAnim::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10cfcf80 // XML helper locals, stack layout or inline boundaries differ from retail.
 {
 	f.XML_Attr("Name", m_AnimationName);
@@ -359,8 +359,8 @@ void TCamComAnim::TCameraAnim::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTI
 
 
 
-
-
+// Exposes the animation, its speed and the object to trigger when it ends. In the editor, the animation is
+// chosen from the names listed in the navigation camera's file.
 void TCamComAnim::TCameraAnim::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10cfcfc0
 {
 	if (TGO::RunningEditor())
@@ -414,11 +414,11 @@ void TCamComAnim::TCameraAnim::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 
 
 
-
+// Starts without a camera, which means the player's camera.
 ITriggerCamComAnim::ITriggerCamComAnim() : m_pCamera(0) // FUNCTION: SHH 0x10cfd330
 {
 }
-
+// Draws a link to the chosen camera and adds the animation names; if "None" is first, adds them on every call.
 void ITriggerCamComAnim::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10cfd3c0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -454,8 +454,8 @@ void ITriggerCamComAnim::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) /
 
 
 
-
-
+// Exposes the camera to use and the name of the animation. In the editor, the name is chosen from the list that
+// SlayEd_QueryDrawInfo() fills.
 void ITriggerCamComAnim::Prop_Serialize() // FUNCTION: SHH 0x10cfd830
 {
 	Parent::Prop_Serialize();
@@ -483,8 +483,8 @@ void ITriggerCamComAnim::Prop_Serialize() // FUNCTION: SHH 0x10cfd830
 
 
 
-
-
+// Plays the animation on the primary camera, but only if that is the "Navigation" camera. If another camera was
+// chosen in the editor, nothing happens.
 void ITriggerCamComAnim::Trigger() // FUNCTION: SHH 0x10cfd970
 {
 	Parent::Trigger();

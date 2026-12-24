@@ -26,7 +26,7 @@ struct TCamComUnroller : public TCameraControlComponentBase /* +0x0 */, public T
     virtual void XML_Serialize(TXMLPropertyFormatter& f); // override, shv_camcomunroller.cpp:20
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime); // override, shv_camcomunroller.cpp:26
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // override, shv_camcomunroller.cpp:36
-
+    // Returns 0x21, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x21; } // override, shv_camcomunroller.h:30 // FUNCTION: SHH 0x10d32c30
 protected:
     float m_divisor; /* +0x008 */

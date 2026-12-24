@@ -145,7 +145,7 @@ INSTANCE_IMPLEMENT(IAmnion, INightmareCharacter) // FUNCTION: SHH 0x10cd9f30 // 
 
 
 
-
+// Gives Elle her stapler. Returns false if the base set-up fails.
 bool IElle::Init() // FUNCTION: SHH 0x10cd9fb0
 {
 	if (!ICharacterSilentHill::Init())
@@ -154,7 +154,7 @@ bool IElle::Init() // FUNCTION: SHH 0x10cd9fb0
 	LoadInventoryItem(TWeaponManager::GetInstance()->GetWeaponID("M04_Stapler"), 0, false, true);
 	return true;
 }
-
+// Loads Elle's stapler ahead of time.
 void IElle::PreCache() // FUNCTION: SHH 0x10cda000
 {
 	ICharacter::PreCache();
@@ -200,7 +200,7 @@ void IElle::PreCache() // FUNCTION: SHH 0x10cda000
 
 
 
-
+// Loads the sheriff's weapons ahead of time: bare hands, pistol and shotgun.
 void ISheriff::PreCache() // FUNCTION: SHH 0x10cda030
 {
 	ICharacter::PreCache();
@@ -215,7 +215,7 @@ void ISheriff::PreCache() // FUNCTION: SHH 0x10cda030
 	TWeaponManager::GetInstance()->PreCache("shotgun");
 }
 
-
+// Gives the sheriff bare hands, a pistol and a shotgun, unless he already has them.
 bool ISheriff::Init() // FUNCTION: SHH 0x10cda080
 {
 	if (!ICharacterSilentHill::Init())
@@ -283,7 +283,7 @@ bool ISheriff::Init() // FUNCTION: SHH 0x10cda080
 
 
 
-
+// Gives the doctor his scalpel. Returns false if the base set-up fails.
 bool IDoctor::Init() // FUNCTION: SHH 0x10cda250
 {
 	if (!ICharacterSilentHill::Init())
@@ -294,7 +294,7 @@ bool IDoctor::Init() // FUNCTION: SHH 0x10cda250
 
 	return true;
 }
-
+// Loads the doctor's scalpel ahead of time.
 void IDoctor::PreCache() // FUNCTION: SHH 0x10cda2a0
 {
 	ICharacter::PreCache();
@@ -334,8 +334,8 @@ void IDoctor::PreCache() // FUNCTION: SHH 0x10cda2a0
 
 
 
-
-
+// Gives Curtis bare hands, a saw, a cigarette, a clock and a revolver, and sets up the arm IK for two-handed
+// items.
 bool ICurtis::Init() // FUNCTION: SHH 0x10cda2d0
 {
 	if (!ICharacterSilentHill::Init())
@@ -361,7 +361,7 @@ bool ICurtis::Init() // FUNCTION: SHH 0x10cda2d0
 
 	return true;
 }
-
+// Loads the items that Curtis carries ahead of time.
 void ICurtis::PreCache() // FUNCTION: SHH 0x10cda480
 {
 	ICharacter::PreCache();
@@ -405,7 +405,7 @@ void ICurtis::PreCache() // FUNCTION: SHH 0x10cda480
 
 
 
-
+// Gives Joshua his crayon and sets up the arm IK for two-handed items.
 bool IJoshua::Init() // FUNCTION: SHH 0x10cda4f0
 {
 	if (!ICharacterSilentHill::Init())
@@ -427,7 +427,7 @@ bool IJoshua::Init() // FUNCTION: SHH 0x10cda4f0
 
 	return true;
 }
-
+// Loads Joshua's crayon ahead of time.
 void IJoshua::PreCache() // FUNCTION: SHH 0x10cda600
 {
 	ICharacter::PreCache();
@@ -492,7 +492,7 @@ void IJoshua::PreCache() // FUNCTION: SHH 0x10cda600
 
 
 
-
+// Gives the mayor his wine bottle and sets up the arm IK for two-handed items.
 bool IMayor::Init() // FUNCTION: SHH 0x10cda630
 {
 	if (!ICharacterSilentHill::Init())
@@ -514,7 +514,7 @@ bool IMayor::Init() // FUNCTION: SHH 0x10cda630
 
 	return true;
 }
-
+// Loads the mayor's wine bottle ahead of time.
 void IMayor::PreCache() // FUNCTION: SHH 0x10cda740
 {
 	ICharacter::PreCache();
@@ -580,7 +580,7 @@ void IMayor::PreCache() // FUNCTION: SHH 0x10cda740
 
 
 
-
+// Gives the judge her power drill. Returns false if the base set-up fails.
 bool IJudge::Init() // FUNCTION: SHH 0x10cda770
 {
 	if (!ICharacterSilentHill::Init())
@@ -591,7 +591,7 @@ bool IJudge::Init() // FUNCTION: SHH 0x10cda770
 
 	return true;
 }
-
+// Loads the judge's power drill ahead of time.
 void IJudge::PreCache() // FUNCTION: SHH 0x10cda7c0
 {
 	ICharacter::PreCache();
@@ -746,7 +746,7 @@ void IJudge::PreCache() // FUNCTION: SHH 0x10cda7c0
 
 
 
-
+// Creates the attachment manager with which the bug claims a spot to cling to, unless it already has one.
 bool ISwarm::Init() // FUNCTION: SHH 0x10cda7f0
 {
 	if (!ICharacterSilentHill::Init())
@@ -815,7 +815,7 @@ bool ISwarm::Init() // FUNCTION: SHH 0x10cda7f0
 
 
 
-
+// Exposes whether the needler starts on the ceiling.
 void INeedler::Prop_Serialize() // FUNCTION: SHH 0x10cda8a0
 {
 	ICharacterSilentHill::Prop_Serialize();
@@ -823,7 +823,7 @@ void INeedler::Prop_Serialize() // FUNCTION: SHH 0x10cda8a0
 }
 
 
-
+// Gives the nurse her knife, unless she already has it, and adds spring physics to her chest.
 bool INurse::Init() // FUNCTION: SHH 0x10cda8f0
 {
 	if (!ICharacterSilentHill::Init())
@@ -857,7 +857,7 @@ bool INurse::Init() // FUNCTION: SHH 0x10cda8f0
 
 	return true;
 }
-
+// Loads the nurse's knife ahead of time.
 void INurse::PreCache() // FUNCTION: SHH 0x10cdae20
 {
 	ICharacter::PreCache();
@@ -898,7 +898,7 @@ void INurse::PreCache() // FUNCTION: SHH 0x10cdae20
 
 
 
-
+// Gives the Order soldier bare hands, a pipe and a rifle, and sets up the arm IK for two-handed items.
 bool IOrder::Init() // FUNCTION: SHH 0x10cdae50
 {
 	if (!ICharacterSilentHill::Init())
@@ -931,7 +931,7 @@ bool IOrder::Init() // FUNCTION: SHH 0x10cdae50
 
 	return true;
 }
-
+// Loads the Order soldier's weapons ahead of time: bare hands, pipe and rifle.
 void IOrder::PreCache() // FUNCTION: SHH 0x10cdafb0
 {
 	ICharacter::PreCache();
@@ -974,7 +974,7 @@ void IOrder::PreCache() // FUNCTION: SHH 0x10cdafb0
 
 
 
-
+// Exposes the weapon this Order soldier uses: none, pipe or rifle.
 void IOrder::Prop_Serialize() // FUNCTION: SHH 0x10cdb000
 {
 	TArray<const char*> aOrderWeaponArray;
@@ -1133,7 +1133,7 @@ void IOrder::Prop_Serialize() // FUNCTION: SHH 0x10cdb000
 
 
 
-
+// Exposes the cinematics for the change from two legs to four, and for the boss's death.
 void IBloodBoss::Prop_Serialize() // FUNCTION: SHH 0x10cdb0d0
 {
 	ICharacterSilentHill::Prop_Serialize();
@@ -1178,7 +1178,7 @@ void IBloodBoss::Prop_Serialize() // FUNCTION: SHH 0x10cdb0d0
 
 
 #define ADD_HAVOK_SPRING(skel, bone, a, b, c, d, dir) { HavokAnimationAPI::THavokSpring* pBreast = new HavokAnimationAPI::THavokSpring(skel, TIDStringLiteral(bone), a, b, c, d, dir); TAnimationAPI::Skel_RegisterCallback(skel, pBreast); }
-
+// Adds spring physics to the breasts on her body, so that they sway as she moves.
 bool IAsphyxia::Init() // FUNCTION: SHH 0x10cdb150
 {
 	if (!ICharacterSilentHill::Init())
@@ -1210,7 +1210,7 @@ bool IAsphyxia::Init() // FUNCTION: SHH 0x10cdb150
 
 	return true;
 }
-
+// Exposes the cinematic to play just as her death grapple ends.
 void IAsphyxia::Prop_Serialize() // FUNCTION: SHH 0x10cdccd0
 {
 	ICharacterSilentHill::Prop_Serialize();
@@ -1279,7 +1279,7 @@ void IAsphyxia::Prop_Serialize() // FUNCTION: SHH 0x10cdccd0
 
 
 
-
+// Adds spring physics to Amnion's breasts and stomach, so that they sway as it moves.
 bool IAmnion::Init() // FUNCTION: SHH 0x10cdcd10
 {
 	if (!ICharacterSilentHill::Init())
@@ -1308,7 +1308,7 @@ bool IAmnion::Init() // FUNCTION: SHH 0x10cdcd10
 
 	return true;
 }
-
+// Exposes the cinematic for the change from head forward to belly forward.
 void IAmnion::Prop_Serialize() // FUNCTION: SHH 0x10cddd10
 {
 	ICharacterSilentHill::Prop_Serialize();

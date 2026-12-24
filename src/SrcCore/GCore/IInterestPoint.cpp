@@ -34,23 +34,23 @@ INSTANCE_IMPLEMENT(IInterestPoint, IAIHint) // FUNCTION: SHH 0x106c4dd0 // FUNCT
 
 
 
-
+// Starts as an interest point whose direction characters have to obey.
 IInterestPoint::IInterestPoint() // FUNCTION: SHH 0x106c4e50
 {
 	m_eHintType = HINTTYPE_InterestPoint;
 	m_bObeyFacing = true;
 }
-
+// Nothing to release beyond the members.
 IInterestPoint::~IInterestPoint() // FUNCTION: SHH 0x106c4ed0
 {
 
 }
-
+// Adds nothing to what every hint does at the end of its use.
 void IInterestPoint::HandleUseComplete(TAI* pAI) // FUNCTION: SHH 0x106c4f30
 {
 	Parent::HandleUseComplete(pAI);
 }
-
+// Exposes the type of interest point, chosen from the list in the AI database.
 void IInterestPoint::Prop_Serialize() // FUNCTION: SHH 0x106c4f50
 {
 	Parent::Prop_Serialize();
@@ -66,12 +66,12 @@ void IInterestPoint::Prop_Serialize() // FUNCTION: SHH 0x106c4f50
 
 
 
-
+// Shows the same as every AI hint.
 void IInterestPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106c4fb0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Uses its own interest point icon in the editor.
 const char* IInterestPoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106c4fd0
 {
 	return "InterestPoints";

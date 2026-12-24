@@ -32,7 +32,7 @@ TVector TDebugGraph_Locator_Relative::GetRelativeAxisVecN() // FUNCTION: SHH 0x1
 	axis.Normalize();
 	return axis;
 }
-
+// Places this graph beside its parent, along the chosen axis of the parent, so that the two just touch.
 void TDebugGraph_Locator_Relative::CalcRelativePos() // FUNCTION: SHH 0x10872aa0
 {
 	TMatrix4 parentMtx = m_parent.GetMatrix();
@@ -43,14 +43,14 @@ void TDebugGraph_Locator_Relative::CalcRelativePos() // FUNCTION: SHH 0x10872aa0
 
 	m_mtx.Set(parentMtx.Get_Matrix3()->rx, parentMtx.Get_Matrix3()->ry, parentMtx.Get_Matrix3()->rz, parentMtx.rl + dirVec);
 }
-
+// Draws the bar for a value, which is first limited to the range from 0 to 1.
 void TDebugGraph_Bar::RenderNormalizedValue(float value) // FUNCTION: SHH 0x10872bf0
 {
 	value = MClamp(value, 0.0f, 1.0f);
 	RenderValue(value);
 }
 
-
+// Draws the bar as a line from the graph's position along its Y axis. A negative value points down.
 void TDebugGraph_Bar::RenderValue(float value) // FUNCTION: SHH 0x10872c70
 {
 	TMatrix4 mtx = m_location.GetMatrix();

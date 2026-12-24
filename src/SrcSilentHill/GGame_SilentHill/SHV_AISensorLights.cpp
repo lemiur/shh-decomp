@@ -38,7 +38,7 @@
 
 
 
-
+// Starts with all times at 0. InitSensor() reads the intervals from the AI database.
 TAISensorLights::TAISensorLights() // FUNCTION: SHH 0x10dfa700
 {
 	m_fLastUpdateTime = 0.0f;
@@ -57,7 +57,7 @@ TAISensorLights::~TAISensorLights() // FUNCTION: SHH 0x10dfa760
 
 
 
-
+// Reads how often the AI looks for lights, and how long it remembers the player's flashlight once it is off.
 void TAISensorLights::InitSensor(EAISensorType eSensorType, TAI* pAI) // FUNCTION: SHH 0x10dfa780
 {
 	Parent::InitSensor(eSensorType, pAI);
@@ -84,8 +84,8 @@ void TAISensorLights::InitSensor(EAISensorType eSensorType, TAI* pAI) // FUNCTIO
 
 
 
-
-
+// Makes the AI notice the player's flashlight while it is on and in view, and forget it some time after it was
+// turned off. At a set interval, also looks for other lights nearby. Does nothing unless the player is Alex.
 bool TAISensorLights::UpdateSensor() // FUNCTION: SHH 0x10dfa930
 {
 
@@ -214,7 +214,7 @@ bool TAISensorLights::UpdateSensor() // FUNCTION: SHH 0x10dfa930
 
 
 
-
+// Removes lights that are switched off and lights that the AI can't see from the list.
 void TAISensorLights::FilterLights(TArray<IObject *>& dList) // FUNCTION: SHH 0x10dfaf70
 {
 	TVector vMyEyePos = TGO::GetEyeLocation(m_pAI->GetCharacter());
@@ -251,8 +251,8 @@ void TAISensorLights::FilterLights(TArray<IObject *>& dList) // FUNCTION: SHH 0x
 
 
 
-
-
+// Stores each light as a disturbance in the AI's memory, less certain the farther away it is. Each one makes
+// the AI alert and lets it choose a new target.
 void TAISensorLights::CreateLightMemoryFacts(const TArray<IObject *>& dList) // FUNCTION: SHH 0x10dfb090
 {
 	IDynamicLight* pLight = 0;

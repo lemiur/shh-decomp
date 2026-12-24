@@ -36,14 +36,14 @@ struct TRTTI;
 
 
 
-
+// Uses the character information of the Sepulcher boss and starts without a glass attack.
 ISepulcher::ISepulcher() : m_idGlass(0), m_pGlassAttack(0), m_nGlassAttackBlend(4), m_nGlassAttackSkip(4) // FUNCTION: SHH 0x10cd73b0
 {
 	pBaseInformation = &Info_Sepulcher;
 }
 
 
-
+// Lets the boss always see its enemy and remembers its position, where Tick then keeps it.
 void ISepulcher::InitInLevel() // FUNCTION: SHH 0x10cd7470
 {
 	ICharacterSilentHill::InitInLevel();
@@ -54,7 +54,7 @@ void ISepulcher::InitInLevel() // FUNCTION: SHH 0x10cd7470
 }
 
 
-
+// Sets up the character and returns whether that worked.
 bool ISepulcher::Init() // FUNCTION: SHH 0x10cd74d0
 {
 	if (ICharacterSilentHill::Init())
@@ -66,7 +66,7 @@ bool ISepulcher::Init() // FUNCTION: SHH 0x10cd74d0
 }
 
 
-
+// Requests the falling glass and the effects of its breaking ahead of time.
 void ISepulcher::PreCache() // FUNCTION: SHH 0x10cd74f0
 {
 	ICharacter::PreCache();
@@ -80,7 +80,7 @@ void ISepulcher::PreCache() // FUNCTION: SHH 0x10cd74f0
 }
 
 
-
+// Exposes the effects of the breaking glass and the particle effects that go with a glass attack.
 void ISepulcher::Prop_Serialize() // FUNCTION: SHH 0x10cd7590
 {
 	ICharacterSilentHill::Prop_Serialize();
@@ -90,8 +90,8 @@ void ISepulcher::Prop_Serialize() // FUNCTION: SHH 0x10cd7590
 	GetClassScriptDef()->Prop_AddInstPtrList("Ambient Glass Particles", m_ambientSceneParticles, 8, 0);
 }
 
-
-
+// Keeps the boss at its starting place and starts a waiting glass attack, except during a fully committed move.
+// Also lets the boss's target react when the falling glass has hit it.
 void ISepulcher::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10cd76c0
 {
 	ICharacterSilentHill::Tick(params);
@@ -139,8 +139,8 @@ void ISepulcher::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10cd76c0
 }
 
 
-
-
+// Applies damage or healing as long as the boss survives it. A deadly hit starts the death blow script instead
+// and leaves the health unchanged.
 void ISepulcher::Health_Change(float delta, bool overrideGodMode, IObject* pAttacker) // FUNCTION: SHH 0x10cd7900
 {
 
@@ -155,7 +155,7 @@ void ISepulcher::Health_Change(float delta, bool overrideGodMode, IObject* pAtta
 }
 
 
-
+// Deletes the falling glass, if there is one, before the boss dies.
 void ISepulcher::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10cd79b0
 {
 	if (m_idGlass)
@@ -173,7 +173,7 @@ void ISepulcher::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10cd79b0
 }
 
 
-
+// Stores an attack that Tick starts as soon as possible. Returns false if another one is still waiting.
 bool ISepulcher::QueueGlassAttack(scripting::TSequence* pAttack, int blend, int skip) // FUNCTION: SHH 0x10cd7a20
 {
 	if (m_pGlassAttack == 0)
@@ -189,14 +189,14 @@ bool ISepulcher::QueueGlassAttack(scripting::TSequence* pAttack, int blend, int 
 }
 
 
-
+// Forgets the waiting glass attack.
 void ISepulcher::UnqueueGlassAttack() // FUNCTION: SHH 0x10cd7a70
 {
 	m_pGlassAttack = 0;
 }
 
-
-
+// Breaks the glass and starts its fall along the boss's downward axis, for as long as the way to the target
+// takes. Returns false if the target does not exist, but the glass is broken by then.
 bool ISepulcher::DoGlassAttack(TBossGlass* pGlass, float radius, int targetID) // FUNCTION: SHH 0x10cd7a90
 {
 	if (pGlass)
@@ -226,8 +226,8 @@ bool ISepulcher::DoGlassAttack(TBossGlass* pGlass, float radius, int targetID) /
 	return false;
 }
 
-
-
+// Creates the glass at the given place, or moves the existing one there and makes it breakable again, and then
+// starts the attack.
 bool ISepulcher::SpawnGlassAttack(const TVector& location, float radius, int targetID) // FUNCTION: SHH 0x10cd7c70
 {
 
@@ -272,7 +272,7 @@ bool ISepulcher::SpawnGlassAttack(const TVector& location, float radius, int tar
 }
 
 
-
+// Kills the boss at once, without the death blow script that a deadly hit would start.
 void ISepulcher::Kill() // FUNCTION: SHH 0x10cd7eb0
 {
 	TEventParams_Die params;
@@ -292,14 +292,14 @@ void ISepulcher::Kill() // FUNCTION: SHH 0x10cd7eb0
 
 
 
-
+// Uses the character information of the meat sack and does not know its Sepulcher yet.
 IMeatsack::IMeatsack() : m_sepulcherID(0) // FUNCTION: SHH 0x10cd7f00
 {
 	pBaseInformation = &Info_Meatsack;
 }
 
 
-
+// Finds the Sepulcher within 800 units that this sack belongs to. There should be exactly one.
 void IMeatsack::InitInLevel() // FUNCTION: SHH 0x10cd7f40
 {
 	ICharacterSilentHill::InitInLevel();
@@ -316,8 +316,8 @@ void IMeatsack::InitInLevel() // FUNCTION: SHH 0x10cd7f40
 	}
 }
 
-
-
+// Reacts to a hit, unless it comes from the Sepulcher itself. After a reaction, tells the Sepulcher how much
+// damage the sack took and on which side of the boss it hangs.
 bool IMeatsack::Reaction_Call(const TEventParams_Bump* params, TAttackCollision& data, scripting::TSequence** ppSequence) // FUNCTION: SHH 0x10cd80d0
 {
 	ASSERTMSG(TGO::GetObject(m_sepulcherID) != NULL, "Out of Sepulchers!");

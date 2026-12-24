@@ -51,7 +51,7 @@ void TXMLFocusPointref::SlayEdRender(TArray<TInstRenderData*>& renderData, const
 
 
 
-
+// Draws a green sphere at the focus point while it is the selected one of the active investigation.
 void TXMLFocusPointref::DebugRender() // FUNCTION: SHH 0x10e62a70
 {
 	ASSERT(m_pFP);
@@ -70,8 +70,8 @@ void TXMLFocusPointref::DebugRender() // FUNCTION: SHH 0x10e62a70
 
 
 
-
-
+// Spawns the focus point at the given position, sets its kind and grid location and adds it to the
+// investigation. Asserts if the spawn fails, but returns true in any case.
 bool TXMLFocusPointref::CreateFocusPoints(EFocusPointTypes eFocusPointType, IInvestigation* pInvestigationObject, const TMatrix4& worldMat) // FUNCTION: SHH 0x10e62b90
 {
 	m_pFP = rtti_cast<IInvestigationFocusPoint>(TGO::Object_SpawnBegin(IInvestigationFocusPoint::GetClassScriptDef()));
@@ -96,7 +96,7 @@ bool TXMLFocusPointref::CreateFocusPoints(EFocusPointTypes eFocusPointType, IInv
 
 	return true;
 }
-
+// Changes the prompt of the spawned focus point; does nothing before it was spawned.
 void TXMLFocusPointref::SetInvitation(TIDString invitation) // FUNCTION: SHH 0x10e62d40
 {
 	if (!m_pFP)
@@ -108,7 +108,7 @@ void TXMLFocusPointref::SetInvitation(TIDString invitation) // FUNCTION: SHH 0x1
 
 
 
-
+// Reads a rectangle of focus points: the base name, the steps, two corners and the locations to leave out.
 void TMXLFocusPointBlock::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e62dd0
 {
 	f.XML_Attr("BaseName", m_baseName);
@@ -118,7 +118,7 @@ void TMXLFocusPointBlock::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: S
 	f.XML_Element("puzzles:LowerRight", m_lowerRight, 0, "id");
 	f.XML_ElementList("puzzles:ExcludedLocation", m_dExcludedLocations, INT_MAX);
 }
-
+// Checks the locations against the grid size. A lower right corner outside the grid goes unnoticed.
 bool TMXLFocusPointBlock::ValidateData(int maxX, int maxY) // FUNCTION: SHH 0x10e62e70
 {
 	// The original rejects an invalid upper-left corner only when the lower-right is valid.
@@ -132,7 +132,7 @@ bool TMXLFocusPointBlock::ValidateData(int maxX, int maxY) // FUNCTION: SHH 0x10
 	}
 	return true;
 }
-
+// Adds a focus point entry for each step of the rectangle, except at the locations to leave out.
 void TMXLFocusPointBlock::CreateFocusPointRefs(TArray<TXMLFocusPointref>& focusPoints) // FUNCTION: SHH 0x10e62f90
 {
 	int dy = m_lowerRight.GetYCoord() - m_upperLeft.GetYCoord();
@@ -173,7 +173,7 @@ void TMXLFocusPointBlock::CreateFocusPointRefs(TArray<TXMLFocusPointref>& focusP
 
 
 
-
+// Returns true if the location is on the list of those to leave out.
 bool TMXLFocusPointBlock::IsProtectedLocation(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e631a0
 {
 	for (int i = m_dExcludedLocations.Length() - 1; i >= 0; --i)
@@ -191,7 +191,7 @@ bool TMXLFocusPointBlock::IsProtectedLocation(const TXML2DGridLocation& location
 
 
 
-
+// Reads the grid size and the single focus points and rectangles in it.
 void TXMLFocusPointGrid::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e63220
 {
 	f.XML_Attr("NumberOfXGridPoints", m_gridSizeX);
@@ -199,7 +199,7 @@ void TXMLFocusPointGrid::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 	f.XML_ElementList("puzzles:FocusPoint", m_dFocusPoints, INT_MAX);
 	f.XML_ElementList("puzzles:FocusPointBlock", m_dFocusPointBlocks, INT_MAX);
 }
-
+// False if a location is off the grid or, when names must be unique, if two points share a name or place.
 bool TXMLFocusPointGrid::ValidateXMLData() // FUNCTION: SHH 0x10e632a0
 {
 	for (int i = m_dFocusPointBlocks.Length() - 1; i >= 0; --i)
@@ -229,7 +229,7 @@ bool TXMLFocusPointGrid::ValidateXMLData() // FUNCTION: SHH 0x10e632a0
 
 
 
-
+// Expands the rectangles into single focus point entries.
 void TXMLFocusPointGrid::CreateXMLAssets() // FUNCTION: SHH 0x10e634a0
 {
 	for (int i = m_dFocusPointBlocks.Length() - 1; i >= 0; --i)
@@ -237,7 +237,7 @@ void TXMLFocusPointGrid::CreateXMLAssets() // FUNCTION: SHH 0x10e634a0
 		m_dFocusPointBlocks.At(i).CreateFocusPointRefs(m_dFocusPoints);
 	}
 }
-
+// Draws a red sphere for each focus point in the editor and, if enabled, an arrow for the facing.
 void TXMLFocusPointGrid::SlayEdRender(TArray<TInstRenderData*>& renderData, const TMatrix4& worldMat) // FUNCTION: SHH 0x10e634f0
 {
 	if (m_bShowArrow)
@@ -254,7 +254,7 @@ void TXMLFocusPointGrid::SlayEdRender(TArray<TInstRenderData*>& renderData, cons
 }
 
 
-
+// Marks the selected focus point of the grid with a sphere.
 void TXMLFocusPointGrid::DebugRender() // FUNCTION: SHH 0x10e636c0
 {
 	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
@@ -265,8 +265,8 @@ void TXMLFocusPointGrid::DebugRender() // FUNCTION: SHH 0x10e636c0
 
 
 
-
-
+// Spawns all focus points of the grid around the puzzle controller. Columns run along its -X axis and rows
+// along its -Y axis, spaced by the puzzle scale.
 bool TXMLFocusPointGrid::CreateFocusPoints(EFocusPointTypes eFocusPointType, IInvestigation* pInvestigationObject) // FUNCTION: SHH 0x10e63710
 {
 	ASSERT(pInvestigationObject->GetPuzzleController());
@@ -283,13 +283,13 @@ bool TXMLFocusPointGrid::CreateFocusPoints(EFocusPointTypes eFocusPointType, IIn
 	return true;
 }
 
-
+// Makes the object the parent of all spawned focus points.
 void TXMLFocusPointGrid::SetFocusPointParent(IObject* pParent) // FUNCTION: SHH 0x10e63980
 {
 	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
 		m_dFocusPoints.At(i).GetFocusPoint()->Hier_SetParent(pParent);
 }
-
+// Returns the last entry with this name, or null.
 TXMLFocusPointref* TXMLFocusPointGrid::GetFocusPointRef(const TString& name) // FUNCTION: SHH 0x10e639e0
 {
 	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
@@ -301,7 +301,7 @@ TXMLFocusPointref* TXMLFocusPointGrid::GetFocusPointRef(const TString& name) // 
 }
 
 
-
+// Returns the entry at this grid location, or null if the grid has no focus point there.
 TXMLFocusPointref* TXMLFocusPointGrid::GetFocusPointRef(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e63a80
 {
 	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
@@ -313,7 +313,7 @@ TXMLFocusPointref* TXMLFocusPointGrid::GetFocusPointRef(const TXML2DGridLocation
 }
 
 
-
+// Returns the entry whose spawned focus point is the given one, or null.
 TXMLFocusPointref* TXMLFocusPointGrid::GetFocusPointRef(IInvestigationFocusPoint* m_pFP) // FUNCTION: SHH 0x10e63b10
 {
 	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)
@@ -326,13 +326,13 @@ TXMLFocusPointref* TXMLFocusPointGrid::GetFocusPointRef(IInvestigationFocusPoint
 
 
 
-
+// Forgets all entries and rectangles. Focus points that were already spawned stay in the game.
 void TXMLFocusPointGrid::Clear() // FUNCTION: SHH 0x10e63b80
 {
 	m_dFocusPoints.Clear();
 	m_dFocusPointBlocks.Clear();
 }
-
+// Gives all spawned focus points the same prompt.
 void TXMLFocusPointGrid::SetInvitation(TIDString invitation) // FUNCTION: SHH 0x10e63bb0
 {
 	for (int i = m_dFocusPoints.Length() - 1; i >= 0; --i)

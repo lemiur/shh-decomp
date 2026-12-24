@@ -7,7 +7,7 @@
 
 
 INSTANCE_IMPLEMENT(ITriggerDifficulty, ITrigger) // FUNCTION: SHH 0x10e38780 // FUNCTION: SHH 0x10e38790 // FUNCTION: SHH 0x10e387a0 // FUNCTION: SHH 0x10e387b0 // FUNCTION: SHH 0x10e387c0
-
+// Exposes the difficulty level, Normal or Hard, on which the trigger works.
 void ITriggerDifficulty::Prop_Serialize() // FUNCTION: SHH 0x10e38800
 {
 	Parent::Prop_Serialize();
@@ -16,7 +16,7 @@ void ITriggerDifficulty::Prop_Serialize() // FUNCTION: SHH 0x10e38800
 		sizeof(difficultyNames) / sizeof(difficultyNames[0]))
 		->SetHelpText("Triggers are only sent if the difficulty is equal to this level.");
 }
-
+// Lets the trigger fire only on the chosen difficulty, and only if the base trigger rules allow it too.
 bool ITriggerDifficulty::ShouldObjectRespondToTrigger() // FUNCTION: SHH 0x10e38860
 {
 	if (m_difficulty != static_cast<unsigned int>(IStandard->base.pIF->pDynamicParams->nDifficultyLevel))
@@ -26,7 +26,7 @@ bool ITriggerDifficulty::ShouldObjectRespondToTrigger() // FUNCTION: SHH 0x10e38
 
 }
 
-
+// Returns the name of the icon that marks the trigger in the editor.
 const char* ITriggerDifficulty::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e38890
 {
 	return "TriggerBound";

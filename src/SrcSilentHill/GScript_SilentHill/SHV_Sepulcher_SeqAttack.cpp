@@ -8,9 +8,9 @@
 
 static TIDString s_idsHitWithSlam = TIDStringLiteral("HitWithSlam");
 
-
-
-
+// Left punch of the hanging Sepulcher; the arm can hit from frame 43 to 58, at twice its normal thickness. The
+// meat sacks in front pull themselves up first. A punch that hits is followed by a taunt. The player can dodge
+// roll left or right in ticks 14 to 38.
 short sq_idx_Sepul_Susp_LeftPunch;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher, "Sepul_Susp_LeftPunch", sq_idx_Sepul_Susp_LeftPunch) // FUNCTION: SHH 0x10a6a1f0
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_LeftPunch) // FUNCTION: SHH 0x10a6a240
@@ -56,8 +56,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_LeftPunch, char_script_Sepulcher) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_LeftPunch)
 
-
-
+// Right punch of the hanging Sepulcher, the mirror image of the left one: makes the meat sacks in front pull
+// up, can hit from frame 43 to 58, and leads to a taunt when it hits.
 short sq_idx_Sepul_Susp_RightPunch;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_RightPunch, char_script_Sepulcher, "Sepul_Susp_RightPunch", sq_idx_Sepul_Susp_RightPunch) // FUNCTION: SHH 0x10a6ac10
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_RightPunch) // FUNCTION: SHH 0x10a6ac60
@@ -103,8 +103,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RightPunch, char_script_Sepulcher) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_RightPunch)
 
-
-
+// Backhand with the right arm while hanging. It can hit from frame 36 to 55, and the player can dodge left or
+// right in ticks 14 to 35. Does not reset the attack timer.
 short sq_idx_Sepul_Susp_RightBackhand;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher, "Sepul_Susp_RightBackhand", sq_idx_Sepul_Susp_RightBackhand) // FUNCTION: SHH 0x10a6b630
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_RightBackhand) // FUNCTION: SHH 0x10a6b680
@@ -132,7 +132,7 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RightBackhand, char_script_Sepulcher) // FUN
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_RightBackhand)
 
 
-
+// Backhand with the left arm while hanging, with the same timing and dodges as the right one.
 short sq_idx_Sepul_Susp_LeftBackhand;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_LeftBackhand, char_script_Sepulcher, "Sepul_Susp_LeftBackhand", sq_idx_Sepul_Susp_LeftBackhand) // FUNCTION: SHH 0x10a6bb00
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_LeftBackhand) // FUNCTION: SHH 0x10a6bb50
@@ -165,8 +165,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_LeftBackhand)
 
 
 
-
-
+// Pause after a punch against breakable scenery, played once. The boss does not turn to its target meanwhile.
+// Goes on to Sepul_Susp_Punch_Recovery_Out.
 short sq_idx_Sepul_Susp_Punch_Recovery;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_Punch_Recovery, char_script_Sepulcher, "Sepul_Susp_Punch_Recovery", sq_idx_Sepul_Susp_Punch_Recovery) // FUNCTION: SHH 0x10a6bfd0
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_Punch_Recovery) // FUNCTION: SHH 0x10a6c020
@@ -185,7 +185,7 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_Punch_Recovery, char_script_Sepulcher) // FU
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_Punch_Recovery)
 
 
-
+// Brings the hanging boss from the punch recovery back to its idle pose, then to its normal behavior.
 short sq_idx_Sepul_Susp_Punch_Recovery_Out;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_Punch_Recovery_Out, char_script_Sepulcher, "Sepul_Susp_Punch_Recovery_Out", sq_idx_Sepul_Susp_Punch_Recovery_Out) // FUNCTION: SHH 0x10a6c200
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_Punch_Recovery_Out) // FUNCTION: SHH 0x10a6c250
@@ -202,8 +202,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_Punch_Recovery_Out, char_script_Sepulcher) /
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_Punch_Recovery_Out)
 
-
-
+// The left punch bounces off breakable scenery. Leads to the punch recovery and holds back the next timed
+// attack by 5 more seconds.
 short sq_idx_Sepul_Susp_RecoilLeftPunch;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_RecoilLeftPunch, char_script_Sepulcher, "Sepul_Susp_RecoilLeftPunch", sq_idx_Sepul_Susp_RecoilLeftPunch) // FUNCTION: SHH 0x10a6c3c0
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_RecoilLeftPunch) // FUNCTION: SHH 0x10a6c410
@@ -222,8 +222,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RecoilLeftPunch, char_script_Sepulcher) // F
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_RecoilLeftPunch)
 
-
-
+// The right punch bounces off breakable scenery. Like the left one, it leads to the recovery and a 5 second
+// penalty on the attack timer.
 short sq_idx_Sepul_Susp_RecoilRightPunch;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_RecoilRightPunch, char_script_Sepulcher, "Sepul_Susp_RecoilRightPunch", sq_idx_Sepul_Susp_RecoilRightPunch) // FUNCTION: SHH 0x10a6c5b0
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_RecoilRightPunch) // FUNCTION: SHH 0x10a6c600
@@ -242,8 +242,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RecoilRightPunch, char_script_Sepulcher) // 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_RecoilRightPunch)
 
-
-
+// The right backhand bounces off breakable scenery. Unlike a punch, it returns to normal at once, without a
+// recovery.
 short sq_idx_Sepul_Susp_RecoilRightBackhand;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_RecoilRightBackhand, char_script_Sepulcher, "Sepul_Susp_RecoilRightBackhand", sq_idx_Sepul_Susp_RecoilRightBackhand) // FUNCTION: SHH 0x10a6c7a0
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_RecoilRightBackhand) // FUNCTION: SHH 0x10a6c7f0
@@ -261,7 +261,7 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_RecoilRightBackhand, char_script_Sepulcher) 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_RecoilRightBackhand)
 
 
-
+// The left backhand bounces off breakable scenery and returns to normal at once.
 short sq_idx_Sepul_Susp_RecoilLeftBackhand;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_RecoilLeftBackhand, char_script_Sepulcher, "Sepul_Susp_RecoilLeftBackhand", sq_idx_Sepul_Susp_RecoilLeftBackhand) // FUNCTION: SHH 0x10a6c960
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_RecoilLeftBackhand) // FUNCTION: SHH 0x10a6c9b0
@@ -282,9 +282,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_RecoilLeftBackhand)
 
 
 
-
-
-
+// Shatters glass above the player. The boss gets glass wounds in both hands, the screen shakes, and at frame 60
+// all nearby meat sacks pull up and glass falls from 120 units above the target. The player can dodge roll left
+// or right in ticks 34 to 62. The next timed attack waits a second longer.
 short sq_idx_Sepul_Susp_GlassAttack;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher, "Sepul_Susp_GlassAttack", sq_idx_Sepul_Susp_GlassAttack) // FUNCTION: SHH 0x10a6cb20
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_GlassAttack) // FUNCTION: SHH 0x10a6cb70
@@ -324,8 +324,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Susp_GlassAttack, char_script_Sepulcher) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_GlassAttack)
 
-
-
+// Taunt that beats back a player who comes too close: four times both arms can hit for a moment, four times as
+// thick as usual. Each time a living target within 220 units is forced into a hit reaction.
 short sq_idx_Sepul_Susp_ClearAttack;
 SCRIPT_SEQUENCE(seq_Sepul_Susp_ClearAttack, char_script_Sepulcher, "Sepul_Susp_ClearAttack", sq_idx_Sepul_Susp_ClearAttack) // FUNCTION: SHH 0x10a6d4d0
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Susp_ClearAttack) // FUNCTION: SHH 0x10a6d520
@@ -394,8 +394,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Susp_ClearAttack)
 
 
 
-
-
+// Left punch of the upright Sepulcher. The arm can hit from frame 43 to 58, at twice its normal thickness, and
+// the player can dodge roll left or right in ticks 14 to 38. Restarts the attack timer.
 short sq_idx_Sepul_Upr_LeftPunch;
 SCRIPT_SEQUENCE(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher, "Sepul_Upr_LeftPunch", sq_idx_Sepul_Upr_LeftPunch) // FUNCTION: SHH 0x10a6e680
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_LeftPunch) // FUNCTION: SHH 0x10a6e6d0
@@ -425,7 +425,7 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftPunch, char_script_Sepulcher) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_LeftPunch)
 
 
-
+// Right punch of the upright Sepulcher, with the same timing and dodges as the left one.
 short sq_idx_Sepul_Upr_RightPunch;
 SCRIPT_SEQUENCE(seq_Sepul_Upr_RightPunch, char_script_Sepulcher, "Sepul_Upr_RightPunch", sq_idx_Sepul_Upr_RightPunch) // FUNCTION: SHH 0x10a6eb70
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightPunch) // FUNCTION: SHH 0x10a6ebc0
@@ -454,8 +454,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightPunch, char_script_Sepulcher) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_RightPunch)
 
-
-
+// Backhand with the right arm while upright, with the arm's capsules at double size. It can hit from frame 38
+// to 45, and the player can dodge right in ticks 21 to 37.
 short sq_idx_Sepul_Upr_RightBackhand;
 SCRIPT_SEQUENCE(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher, "Sepul_Upr_RightBackhand", sq_idx_Sepul_Upr_RightBackhand) // FUNCTION: SHH 0x10a6f060
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightBackhand) // FUNCTION: SHH 0x10a6f0b0
@@ -483,7 +483,7 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightBackhand, char_script_Sepulcher) // FUNC
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_RightBackhand)
 
 
-
+// Backhand with the left arm while upright, the mirror image of the right one. The player can dodge left.
 short sq_idx_Sepul_Upr_LeftBackhand;
 SCRIPT_SEQUENCE(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher, "Sepul_Upr_LeftBackhand", sq_idx_Sepul_Upr_LeftBackhand) // FUNCTION: SHH 0x10a6f540
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_LeftBackhand) // FUNCTION: SHH 0x10a6f590
@@ -510,8 +510,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftBackhand, char_script_Sepulcher) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_LeftBackhand)
 
-
-
+// Swipe with the whole right arm, upper arm included. It can hit from frame 43 to 48, and the player can dodge
+// left in ticks 23 to 39. Restarts the attack timer.
 short sq_idx_Sepul_Upr_RightSwipe;
 SCRIPT_SEQUENCE(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher, "Sepul_Upr_RightSwipe", sq_idx_Sepul_Upr_RightSwipe) // FUNCTION: SHH 0x10a6fa20
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightSwipe) // FUNCTION: SHH 0x10a6fa70
@@ -541,8 +541,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightSwipe, char_script_Sepulcher) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_RightSwipe)
 
-
-
+// Slams the left arm into the ground, where it stays stuck until frame 211. Attackers aim at that forearm
+// meanwhile. Can hit once, in frames 38 to 42; the player can dodge left in ticks 14 to 35.
 short sq_idx_Sepul_Upr_LeftSlam;
 SCRIPT_SEQUENCE(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher, "Sepul_Upr_LeftSlam", sq_idx_Sepul_Upr_LeftSlam) // FUNCTION: SHH 0x10a6ff30
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_LeftSlam) // FUNCTION: SHH 0x10a6ff80
@@ -580,8 +580,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftSlam, char_script_Sepulcher) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_LeftSlam)
 
-
-
+// Slams the right arm into the ground, where it stays stuck until frame 211 as a target for attackers. Has the
+// timing of the left slam, but the player dodges right.
 short sq_idx_Sepul_Upr_RightSlam;
 SCRIPT_SEQUENCE(seq_Sepul_Upr_RightSlam, char_script_Sepulcher, "Sepul_Upr_RightSlam", sq_idx_Sepul_Upr_RightSlam) // FUNCTION: SHH 0x10a707e0
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightSlam) // FUNCTION: SHH 0x10a70830
@@ -619,8 +619,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_RightSlam, char_script_Sepulcher) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_RightSlam)
 
-
-
+// Smash with the left arm: the same as the left slam apart from the clip and the wound effects. The arm stays
+// stuck in the ground until frame 211, as a target for attackers.
 short sq_idx_Sepul_Upr_LeftSmash;
 SCRIPT_SEQUENCE(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher, "Sepul_Upr_LeftSmash", sq_idx_Sepul_Upr_LeftSmash) // FUNCTION: SHH 0x10a71090
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_LeftSmash) // FUNCTION: SHH 0x10a710e0
@@ -658,8 +658,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sepul_Upr_LeftSmash, char_script_Sepulcher) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sepul_Upr_LeftSmash)
 
-
-
+// Smash with the right arm: the same as the right slam apart from the clip and the wound effects. The arm stays
+// stuck in the ground until frame 211, as a target for attackers.
 short sq_idx_Sepul_Upr_RightSmash;
 SCRIPT_SEQUENCE(seq_Sepul_Upr_RightSmash, char_script_Sepulcher, "Sepul_Upr_RightSmash", sq_idx_Sepul_Upr_RightSmash) // FUNCTION: SHH 0x10a71940
 SCRIPT_SEQUENCE_INIT(seq_Sepul_Upr_RightSmash) // FUNCTION: SHH 0x10a71990

@@ -18,16 +18,16 @@
 
 
 
-
+// Takes the events out of the shared ID map. It does not delete them.
 TCineList::~TCineList() // FUNCTION: SHH 0x107a2a30
 {
 	RemoveAllEvents();
 }
-
+// Does nothing. Only the position list has work to do at this point.
 void TCineList::InitInLevel() // FUNCTION: SHH 0x107a2a90
 {}
 
-
+// Empties the list and takes its events out of the shared ID map, without deleting them.
 void TCineList::RemoveAllEvents() // FUNCTION: SHH 0x107a2aa0
 {
 	for (iterator i = Begin(); i != End(); ++i)
@@ -40,7 +40,7 @@ void TCineList::RemoveAllEvents() // FUNCTION: SHH 0x107a2aa0
 	Clear();
 	m_iLastAccess = iterator();
 }
-
+// Lets each event turn the object IDs it read from the file into pointers.
 void TCineList::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, unsigned int nRefType) // FUNCTION: SHH 0x107a2b20
 {
 	for (iterator i = Begin(); i != End(); ++i)
@@ -48,7 +48,7 @@ void TCineList::UpdateRefLinks(THash<unsigned char *>& aRefLinkHash, unsigned in
 		(*i)->UpdateRefLinks(aRefLinkHash, nRefType);
 	}
 }
-
+// Returns whether any event in the list refers to this instance.
 bool TCineList::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: SHH 0x107a2ba0
 {
 	bool bIsRef = false;
@@ -64,7 +64,7 @@ bool TCineList::IsRef(unsigned char* nRef, unsigned int nRefType) // FUNCTION: S
 
 	return bIsRef;
 }
-
+// Replaces the old instance with the new one in each event that refers to it.
 void TCineList::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsigned int nRefType) // FUNCTION: SHH 0x107a2c30
 {
 	for (iterator i = Begin(); i != End(); ++i)
@@ -72,7 +72,7 @@ void TCineList::UpdateRef(unsigned char* nRefOld, unsigned char* nRefNew, unsign
 		(*i)->UpdateRef(nRefOld, nRefNew, nRefType);
 	}
 }
-
+// Collects the instances that the events in the list refer to.
 void TCineList::AccumulateRef(TArray<unsigned char *>& aRefArray, unsigned int nRefType) // FUNCTION: SHH 0x107a2cb0
 {
 	for (iterator i = Begin(); i != End(); ++i)
@@ -80,13 +80,13 @@ void TCineList::AccumulateRef(TArray<unsigned char *>& aRefArray, unsigned int n
 		(*i)->AccumulateRef(aRefArray, nRefType);
 	}
 }
-
+// Only registers the event under its ID. It does not add the event to the list.
 void TCineList::SerializeEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a2d30
 {
 	TCine_Event::AddEvent(pEvent);
 }
 
-
+// Inserts the event by time, after any at the same time. It gets a new ID if it has none or its ID is taken.
 void TCineList::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a2d50
 {
 	TCine_Event* pEventPrev = TCine_Event::FindEvent(pEvent->GetID());
@@ -114,7 +114,7 @@ void TCineList::ApplyEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a2eb0
 	RemoveEvent(pEvent, false);
 	AddEvent(pEvent);
 }
-
+// Takes the event out of the list and the ID map. bDelete is ignored: the event is never deleted.
 void TCineList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTION: SHH 0x107a2ef0
 {
 	TCine_Event::RemoveEvent(pEvent);
@@ -137,17 +137,17 @@ void TCineList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTION: SHH 
 
 
 
-
+// Returns the time of the first event, or FLT_MAX if the list is empty.
 float TCineList::GetFirstEventTime() const // FUNCTION: SHH 0x107a2f30
 { return !IsEmpty() ? Front()->GetBeginTime() : FLT_MAX; }
 
 
-
+// Returns the time at which the last event ends, or 0 if the list is empty.
 float TCineList::GetLastEventTime() const // FUNCTION: SHH 0x107a2f80
 { return !IsEmpty() ? Back()->GetEndTime() : 0.0f; }
 
 
-
+// Returns the time of the first event after fTime, or FLT_MAX if there is none.
 float TCineList::GetNextEventTime(float fTime) // FUNCTION: SHH 0x107a2fd0
 {
 	float fNextTime = FLT_MAX;
@@ -170,7 +170,7 @@ float TCineList::GetNextEventTime(float fTime) // FUNCTION: SHH 0x107a2fd0
 	return fNextTime;
 }
 
-
+// Returns the time of the last event before fTime, or -FLT_MAX if there is none.
 float TCineList::GetPrevEventTime(float fTime) // FUNCTION: SHH 0x107a30e0
 {
 	float fPrevTime = -FLT_MAX;
@@ -193,7 +193,7 @@ float TCineList::GetPrevEventTime(float fTime) // FUNCTION: SHH 0x107a30e0
 	return fPrevTime;
 }
 
-
+// Returns the time of the event at this index, or of the last event if the index is too high.
 float TCineList::GetEventTimeFromIndex(unsigned int index) // FUNCTION: SHH 0x107a31f0
 {
 	int i = 0;
@@ -210,7 +210,7 @@ float TCineList::GetEventTimeFromIndex(unsigned int index) // FUNCTION: SHH 0x10
 
 	return pEvent ? pEvent->m_fTime : 0.0f;
 }
-
+// Appends the events at this time to the array. Returns whether there is any event at or after this time.
 bool TCineList::UpdateEventList(TArray<TCine_Event *>& aEventList, float fTime) // FUNCTION: SHH 0x107a32a0
 {
 	bool bReturn = false;
@@ -233,7 +233,7 @@ bool TCineList::UpdateEventList(TArray<TCine_Event *>& aEventList, float fTime) 
 
 	return bReturn;
 }
-
+// Returns the position of the event with the same ID, or End() if it is not in this list.
 TCineList::iterator TCineList::FindEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a33c0
 {
 	iterator iReturn = Begin();
@@ -268,7 +268,7 @@ TCineList::iterator TCineList::GetFirstEvent(float fTime) // FUNCTION: SHH 0x107
 
 	return m_iLastAccess;
 }
-
+// Returns the last event at or before the given time, or End() if there is none.
 TCineList::iterator TCineList::GetLastEvent(float fTime) // FUNCTION: SHH 0x107a3560
 {
 	TCine_Event::AdjustTick(fTime, false);
@@ -289,7 +289,7 @@ TCineList::iterator TCineList::GetLastEvent(float fTime) // FUNCTION: SHH 0x107a
 
 	return m_iLastAccess;
 }
-
+// Searches forward for an event of this type, starting with the last event at or before fTime.
 TCineList::iterator TCineList::GetFirstEventOfType(float fTime, int nType) // FUNCTION: SHH 0x107a3670
 {
 	iterator iEvent = GetLastEvent(fTime);
@@ -304,7 +304,7 @@ TCineList::iterator TCineList::GetFirstEventOfType(float fTime, int nType) // FU
 
 	return iEvent;
 }
-
+// Returns the last event of this type at or before fTime, or End() if there is none.
 TCineList::iterator TCineList::GetLastEventOfType(float fTime, int nType) // FUNCTION: SHH 0x107a3700
 {
 	iterator iEvent = GetLastEvent(fTime);
@@ -322,8 +322,8 @@ TCineList::iterator TCineList::GetLastEventOfType(float fTime, int nType) // FUN
 
 
 
-
-
+// Runs the events that lie in the stretch of time that has just passed, forwards or backwards. If the time was
+// set directly instead of played, only joggable events run. Returns whether any event reported a change.
 bool TCineInstantEventList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a3790
 {
 	bool bReturn = false;
@@ -411,8 +411,8 @@ bool TCineInstantEventList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x
 
 
 
-
-
+// Runs the animation triggers. In the editor, the animation preview is cleared when no trigger covers the
+// current time.
 bool TCineAnimationTriggerList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a3ba0
 {
 	bool bElapsed = TCineInstantEventList::Elapse(aCineElapse);
@@ -430,8 +430,8 @@ bool TCineAnimationTriggerList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SH
 
 
 
-
-
+// Adds an event of the type that this list holds. An event at the same time is replaced, and the new one takes
+// over its ID. The old event is not deleted.
 void TCineInterpolatedEventList::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a3c00
 {
 	if (IsValidType(pEvent->GetEventType()))
@@ -446,8 +446,8 @@ void TCineInterpolatedEventList::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 
 	}
 }
 
-
-
+// Finds the events before and after this time and how far the blend between them is, from 0 to 1 with easing.
+// While an event holds, the blend stays at 0. Returns false if the list is empty.
 bool TCineInterpolatedEventList::GetInterpolation(float fTime, TCineInterpolatedEventList::TEventInterp& aEventInterp) // FUNCTION: SHH 0x107a3d40
 {
 	bool bReturn = false;
@@ -498,9 +498,9 @@ bool TCineInterpolatedEventList::GetInterpolation(float fTime, TCineInterpolated
 
 
 
-
-
-
+// Removes a spline that has only a single key at the origin, since it would not move the object. Playback still
+// does not skip the empty spline: IsEmpty() is true only while that one key exists, so m_canSkip always ends up
+// false.
 void TCinePositionList::InitInLevel() // FUNCTION: SHH 0x107a3f90
 {
 	if (m_aSpline.userFrames.Length() == 1 && m_aSpline.userFrames[0]->time == 0.0 && static_cast<TKBPosKeyframe*>(m_aSpline.userFrames[0])->position.IsZero())
@@ -512,19 +512,19 @@ void TCinePositionList::InitInLevel() // FUNCTION: SHH 0x107a3f90
 
 
 
-
+// Adds the position event, in place of any other at the same time, and rebuilds the path.
 void TCinePositionList::AddEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a4080
 {
 	TCineInterpolatedEventList::AddEvent(pEvent);
 	ResetSpline();
 }
-
+// Moves a changed event to its new place in time and rebuilds the path.
 void TCinePositionList::ApplyEvent(TCine_Event* pEvent) // FUNCTION: SHH 0x107a40b0
 {
 	TCineList::ApplyEvent(pEvent);
 	ResetSpline();
 }
-
+// Rebuilds the path with one key per event, evenly spaced, unless EnableSplineReset() has turned this off.
 void TCinePositionList::ResetSpline() // FUNCTION: SHH 0x107a40e0
 {
 	if (m_bSplineResetEnabled)
@@ -539,7 +539,7 @@ void TCinePositionList::ResetSpline() // FUNCTION: SHH 0x107a40e0
 		}
 	}
 }
-
+// Adds a key to the path. The event's spline amount sets how smoothly the path goes through it.
 void TCinePositionList::InsertKeyframe(TCine_Position* pPosition, float fTime) // FUNCTION: SHH 0x107a41a0
 {
 	TKBParameters aParameters;
@@ -550,13 +550,13 @@ void TCinePositionList::InsertKeyframe(TCine_Position* pPosition, float fTime) /
 
 	m_aSpline.InsertKeyframe(fTime, pPosition->m_vPosition, &aParameters, false, 0);
 }
-
+// Takes the event out of the list and rebuilds the path without it.
 void TCinePositionList::RemoveEvent(TCine_Event* pEvent, bool bDelete) // FUNCTION: SHH 0x107a4270
 {
 	TCineList::RemoveEvent(pEvent, bDelete);
 	ResetSpline();
 }
-
+// Transforms the positions of all events by the matrix and rebuilds the path.
 void TCinePositionList::Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x107a42a0
 {
 	for (iterator i = Begin(); i != End(); ++i)
@@ -569,7 +569,7 @@ void TCinePositionList::Transform(TMatrix4x4& tm) // FUNCTION: SHH 0x107a42a0
 	ResetSpline();
 }
 
-
+// Returns the path length up to the end of this time's segment, or 0 from the last key on. Needs two events.
 float TCinePositionList::GetArcLength(float Time) // FUNCTION: SHH 0x107a4350
 {
 	int len = Length();
@@ -599,8 +599,8 @@ float TCinePositionList::GetArcLength(float Time) // FUNCTION: SHH 0x107a4350
 	return 0.0f;
 }
 
-
-
+// Returns the direction of travel along the path at this time, measured per path segment, not per second. With
+// only one event, it returns that event's position instead. Zero if there is no path.
 TVector TCinePositionList::GetVelocity(float Time) // FUNCTION: SHH 0x107a4460
 {
 	TVector vReturn(0.0f, 0.0f, 0.0f);
@@ -632,8 +632,8 @@ TVector TCinePositionList::GetVelocity(float Time) // FUNCTION: SHH 0x107a4460
 }
 
 
-
-
+// Returns how the direction of travel changes at this time, measured per path segment, not per second. With
+// only one event, it returns that event's position instead. Zero if there is no path.
 TVector TCinePositionList::GetAcceleration(float Time) // FUNCTION: SHH 0x107a4640
 {
 	TVector vReturn(0.0f, 0.0f, 0.0f);
@@ -665,8 +665,8 @@ TVector TCinePositionList::GetAcceleration(float Time) // FUNCTION: SHH 0x107a46
 	return vReturn;
 }
 
-
-
+// Returns the position on the path at this time, relative to the object's starting place. Zero if there is no
+// path.
 TVector TCinePositionList::GetPosition(float fTime) // FUNCTION: SHH 0x107a4820
 {
 	TVector vReturn(0.0f, 0.0f, 0.0f);
@@ -698,8 +698,8 @@ TVector TCinePositionList::GetPosition(float fTime) // FUNCTION: SHH 0x107a4820
 	return vReturn;
 }
 
-
-
+// Returns the approximate length of the path between two times, measured in nSteps straight pieces. Returns 0
+// if the second time is not later than the first.
 float TCinePositionList::GetDistance(float fPrevTime, float fNextTime, int nSteps) // FUNCTION: SHH 0x107a4a00
 {
 	float fReturn = 0.0f;
@@ -720,8 +720,8 @@ float TCinePositionList::GetDistance(float fPrevTime, float fNextTime, int nStep
 
 
 
-
-
+// Finds the last event at or before fTime and the one after it, which is 0 if there is none. There must be an
+// event at or before fTime; without one, the search for the next event goes through a null pointer.
 void TCinePositionList::GetSurroundingEvents(float fTime, TCine_Position*& pPrev, TCine_Position*& pNext) // FUNCTION: SHH 0x107a4b10
 {
 	iterator iEvent = GetLastEvent(fTime);
@@ -730,7 +730,7 @@ void TCinePositionList::GetSurroundingEvents(float fTime, TCine_Position*& pPrev
 	++iEvent;
 	pNext = iEvent != End() ? static_cast<TCine_Position*>(*iEvent) : 0;
 }
-
+// Estimates the time at which the path is closest to a point. It can be wrong near the first two events.
 float TCinePositionList::GetTimeFromClosestPosition(const TVector& pos) // FUNCTION: SHH 0x107a4bd0
 {
 	float tIndex = m_aSpline.GetTimeFromClosestPosition(pos);
@@ -743,7 +743,7 @@ float TCinePositionList::GetTimeFromClosestPosition(const TVector& pos) // FUNCT
 
 	return t;
 }
-
+// Returns the time at which the path is closest to a point. More passes are more exact. Needs two events.
 float TCinePositionList::GetTimeFromClosestPosition(const TVector& pos, float SearchPasses) // FUNCTION: SHH 0x107a4c70
 {
 	float tIndex = m_aSpline.GetTimeFromClosestPosition(pos, static_cast<int>(SearchPasses));
@@ -756,12 +756,12 @@ float TCinePositionList::GetTimeFromClosestPosition(const TVector& pos, float Se
 
 	return t;
 }
-
+// Only rebuilds the path. The flag is ignored.
 void TCinePositionList::EnableLooping(bool bEnable) // FUNCTION: SHH 0x107a4d10
 {
 	ResetSpline();
 }
-
+// Sets whether changes rebuild the path at once. Loading turns this off until all events are there.
 void TCinePositionList::EnableSplineReset(bool bEnable) // FUNCTION: SHH 0x107a4d30
 {
 	m_bSplineResetEnabled = bEnable;
@@ -770,8 +770,8 @@ void TCinePositionList::EnableSplineReset(bool bEnable) // FUNCTION: SHH 0x107a4
 
 
 
-
-
+// Returns the pitch, yaw and roll in degrees at this time, blended between the events around it. A single event
+// applies at any time. Look-at events count as no rotation.
 TVector TCineOrientationList::GetRotation(float fTime) // FUNCTION: SHH 0x107a4d50
 {
 	TVector vReturn(0.0f, 0.0f, 0.0f);
@@ -797,8 +797,8 @@ TVector TCineOrientationList::GetRotation(float fTime) // FUNCTION: SHH 0x107a4d
 
 
 
-
-
+// Returns the rotation around the object's own axes in degrees at this time, blended between the events around
+// it. A single event applies at any time.
 TVector TCineLocalRotationList::GetRotation(float fTime) // FUNCTION: SHH 0x107a4fa0
 {
 	TVector vReturn(0.0f, 0.0f, 0.0f);
@@ -824,7 +824,7 @@ TVector TCineLocalRotationList::GetRotation(float fTime) // FUNCTION: SHH 0x107a
 
 
 
-
+// Returns the scale at this time, blended between the events around it, or normal size if there are no events.
 TVector TCineScaleList::GetScale(float fTime) // FUNCTION: SHH 0x107a51f0
 {
 	TVector vReturn(1.0f, 1.0f, 1.0f);
@@ -844,8 +844,8 @@ TVector TCineScaleList::GetScale(float fTime) // FUNCTION: SHH 0x107a51f0
 
 
 
-
-
+// Passes the field of view for the time just reached to the master camera as a temporary value. Does nothing
+// without startup parameters. Always returns false.
 bool TCineFOVList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a5350
 {
 	if (Length() > 0)
@@ -862,7 +862,7 @@ bool TCineFOVList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a5350
 	return false;
 }
 
-
+// Returns the field of view in degrees at this time. An event with 0, or an empty list, gives 45.
 float TCineFOVList::GetFOV(float fTime) // FUNCTION: SHH 0x107a53e0
 {
 	float fReturn = 45.0f;
@@ -896,8 +896,8 @@ float TCineFOVList::GetFOV(float fTime) // FUNCTION: SHH 0x107a53e0
 
 
 
-
-
+// Sets the speed of the whole game for one tick. Does nothing while a cutscene is being skipped or the game is
+// frozen. Always returns false.
 bool TCineTimeScaleList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a54d0
 {
 	if (Length() > 0)
@@ -914,7 +914,7 @@ bool TCineTimeScaleList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107
 
 	return false;
 }
-
+// Returns the time scale at this time, blended between the events around it, or 1 if there are none.
 float TCineTimeScaleList::GetTimeScale(float fTime) // FUNCTION: SHH 0x107a5580
 {
 	float fReturn = 1.0f;
@@ -937,7 +937,7 @@ float TCineTimeScaleList::GetTimeScale(float fTime) // FUNCTION: SHH 0x107a5580
 
 
 
-
+// Returns the object's opacity at this time, blended between the events around it, or 1 if there are no events.
 float TCineAlphaList::GetAlpha(float fTime) // FUNCTION: SHH 0x107a5620
 {
 	float fReturn = 1.0f;
@@ -959,8 +959,8 @@ float TCineAlphaList::GetAlpha(float fTime) // FUNCTION: SHH 0x107a5620
 
 
 
-
-
+// Draws the fade color over the whole screen. Does nothing while the cinematics manager runs a fade of its own,
+// or when the time is set directly instead of played. Always returns false.
 bool TCineFadeList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a56c0
 {
 	if (Length() > 0)
@@ -979,8 +979,8 @@ bool TCineFadeList::Elapse(TCineElapse& aCineElapse) // FUNCTION: SHH 0x107a56c0
 
 
 
-
-
+// Keeps a color on the screen while the cinematic is paused. It uses the fade at time 0, not the one at the
+// moment of the pause.
 void TCineFadeList::PausedTick() // FUNCTION: SHH 0x107a57b0
 {
 	TRGBA fadeColor(0.0f, 0.0f, 0.0f, 0.0f);
@@ -997,7 +997,7 @@ void TCineFadeList::PausedTick() // FUNCTION: SHH 0x107a57b0
 	}
 }
 
-
+// Returns the fade color at this time, or a transparent black if there are no fades.
 TRGBA TCineFadeList::GetFade(float fTime) // FUNCTION: SHH 0x107a5880
 {
 	TRGBA aReturn(0.0f, 0.0f, 0.0f, 0.0f);
@@ -1023,8 +1023,8 @@ TRGBA TCineFadeList::GetFade(float fTime) // FUNCTION: SHH 0x107a5880
 
 
 
-
-
+// Starts without events, name or loop, and with the pivot at the origin. Registers the lists for each kind of
+// event, so that other functions can go through all of them.
 TCinematic::TCinematic() // FUNCTION: SHH 0x107a5a00
 {
 	m_isLocalIdentity = false;
@@ -1123,7 +1123,7 @@ TCinematic::~TCinematic() // FUNCTION: SHH 0x107a6f10
 		}
 	}
 }
-
+// Copies the settings and the event lists. The two cinematics then share their events; see Copy().
 TCinematic& TCinematic::operator=(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a73e0
 {
 	m_isLocalIdentity = false;
@@ -1168,8 +1168,8 @@ TCinematic& TCinematic::operator=(const TCinematic& aCinematic) // FUNCTION: SHH
 
 
 
-
-
+// Takes over the settings of another cinematic and fills the lists with duplicates of its events. The old
+// events are removed but not deleted.
 void TCinematic::Copy(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a7930
 {
 	m_isLocalIdentity = false;
@@ -1199,7 +1199,7 @@ void TCinematic::Copy(const TCinematic& aCinematic) // FUNCTION: SHH 0x107a7930
 
 
 
-
+// Returns whether the list is a member of this cinematic, in which case it must not be deleted.
 bool TCinematic::IsStatic(TCineList* pList) // FUNCTION: SHH 0x107a7ae0
 {
 	if (pList == &m_aCinePositionList ||
@@ -1230,7 +1230,7 @@ bool TCinematic::IsStatic(TCineList* pList) // FUNCTION: SHH 0x107a7ae0
 
 	return false;
 }
-
+// Prepares the path for playback. The other lists need no preparation.
 void TCinematic::InitInLevel() // FUNCTION: SHH 0x107a7c50
 {
 	m_aCinePositionList.InitInLevel();

@@ -3,8 +3,8 @@
 // flags: /D GCORE_IMPORT
 #include "IWoundManager.h"
 
-
-
+// Alex's knife finisher seen from the nurse's side. She is immune to other damage, bleeds from the neck at
+// frames 65 and 104, and dies when the clip ends.
 short sq_idx_Alex_Finisher_Nurse_Knife_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Nurse_Knife_GR, char_script_Nurse, "Alex_Finisher_Nurse_Knife_GR", sq_idx_Alex_Finisher_Nurse_Knife_GR) // FUNCTION: SHH 0x10a2a8e0
 
@@ -51,8 +51,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Nurse_Knife_GR)
 
 
 
-
-
+// Alex's pipe finisher seen from the nurse's side. She is immune to other damage, bleeds from the head at frame
+// 53 and from the neck at frame 166, and dies when the clip ends.
 short sq_idx_Alex_Finisher_Nurse_Pipe_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse, "Alex_Finisher_Nurse_Pipe_GR", sq_idx_Alex_Finisher_Nurse_Pipe_GR) // FUNCTION: SHH 0x10a2b030
 
@@ -96,8 +96,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Nurse_Pipe_GR, char_script_Nurse) // FUNC
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Nurse_Pipe_GR)
 
 
-
-
+// Alex's axe finisher seen from the nurse's side. The blow at frame 73 cuts off her head, and she counts as
+// dead when the clip ends.
 short sq_idx_Alex_Finisher_Nurse_Axe_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse, "Alex_Finisher_Nurse_Axe_GR", sq_idx_Alex_Finisher_Nurse_Axe_GR) // FUNCTION: SHH 0x10a2b750
 
@@ -132,8 +132,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Nurse_Axe_GR, char_script_Nurse) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Nurse_Axe_GR)
 
-
-
+// Saw finisher seen from the nurse's side. She has a bleeding wound while the clip runs, and dies when it is
+// left.
 short sq_idx_Saw_HeavyEnder_Nurse_GR;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Nurse_GR, char_script_Nurse, "Saw_HeavyEnder_Nurse_GR", sq_idx_Saw_HeavyEnder_Nurse_GR) // FUNCTION: SHH 0x10a2bb90
 

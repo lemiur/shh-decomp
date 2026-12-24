@@ -21,8 +21,8 @@ TIDString IInvestigationFocusState_Inspect::m_idsBackMsg = TIDStringLiteral("IDS
 
 
 
-
-
+// Moves the item to the focus point, without turning it, and stops the player from picking it up in the normal
+// way.
 void IInvestigationFocusState::Init() // FUNCTION: SHH 0x10e74420
 {
 	if (m_pObject && m_pFP)
@@ -35,7 +35,7 @@ void IInvestigationFocusState::Init() // FUNCTION: SHH 0x10e74420
 			pPickup->SetCanPickup(false);
 	}
 }
-
+// Sets the item. For a weapon spawned at run time, uses another weapon of the same name if there is one.
 void IInvestigationFocusState::SetObject(IObject* pObj) // FUNCTION: SHH 0x10e74510
 {
 	if (pObj && (pObj->id & 0x40000000))
@@ -57,14 +57,14 @@ void IInvestigationFocusState::SetObject(IObject* pObj) // FUNCTION: SHH 0x10e74
 	}
 	m_pObject = pObj;
 }
-
+// Activates the focus points that this action makes available.
 void IInvestigationFocusState::SendActivateFPTriggers() // FUNCTION: SHH 0x10e74720
 {
 
 	for (int i = 0; i < m_dSuccessActivateFPList.Length(); ++i)
 		m_dSuccessActivateFPList.At(i)->Activate();
 }
-
+// Deactivates the focus points on the list. Also this one, if asked to or if all three lists are empty.
 void IInvestigationFocusState::SendDeactivateFPTriggers() // FUNCTION: SHH 0x10e74780
 {
 
@@ -79,7 +79,7 @@ void IInvestigationFocusState::SendDeactivateFPTriggers() // FUNCTION: SHH 0x10e
 	if ((m_bDeactivateSelf && !bDeactivateSelf) || (m_dSuccessTriggerList.Length() == 0 && m_dSuccessDeactivateFPList.Length() == 0 && m_dSuccessActivateFPList.Length() == 0))
 		m_pFP->Deactivate();
 }
-
+// Triggers the objects on the success list, which can include the focus point itself.
 void IInvestigationFocusState::SendSuccessTriggers() // FUNCTION: SHH 0x10e74880
 {
 
@@ -89,7 +89,7 @@ void IInvestigationFocusState::SendSuccessTriggers() // FUNCTION: SHH 0x10e74880
 		else
 			m_pFP->SendTrigger(m_dSuccessTriggerList.At(i), false);
 }
-
+// Activates and deactivates the listed focus points and fires the success triggers.
 void IInvestigationFocusState::SendAllTriggers() // FUNCTION: SHH 0x10e74950
 {
 	SendActivateFPTriggers();
@@ -100,8 +100,8 @@ void IInvestigationFocusState::SendAllTriggers() // FUNCTION: SHH 0x10e74950
 
 
 
-
-
+// Gives the additional objects a pulsing golden tint while the focus point is selected. They pulse together
+// with the first one. The color parameter is not used.
 void IInvestigationFocusState::HighlightAdditionalObjects(float elapsed, const TRGB& color) // FUNCTION: SHH 0x10e74990
 {
 	if (m_dBlurJitters.Length() != m_dAdditionalHighlightObjects.Length())
@@ -134,7 +134,7 @@ void IInvestigationFocusState::HighlightAdditionalObjects(float elapsed, const T
 	}
 
 }
-
+// Does nothing.
 void IInvestigationFocusState::Display_InvitationTID() // FUNCTION: SHH 0x10e74c00
 {
 }
@@ -145,7 +145,7 @@ void IInvestigationFocusState::Display_InvitationTID() // FUNCTION: SHH 0x10e74c
 
 
 
-
+// Does nothing.
 void IInvestigationFocusState::Remove_InvitationTID() // FUNCTION: SHH 0x10e74c10
 {
 }
@@ -156,11 +156,11 @@ void IInvestigationFocusState::Remove_InvitationTID() // FUNCTION: SHH 0x10e74c1
 
 
 
-
+// Does nothing by default; place points override it.
 void IInvestigationFocusState::Remove_AllMessageTIDs() // FUNCTION: SHH 0x10e74c20
 {
 }
-
+// Draws links to the item and the focus points and objects on the lists. Weapons also become unpickable.
 void IInvestigationFocusState::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e74c30
 {
 	for (int i = 0; i < m_dSuccessActivateFPList.Length(); ++i)
@@ -195,7 +195,7 @@ void IInvestigationFocusState::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
 
 
 
-
+// Counts down the delay before the action, unless it is paused.
 void IInvestigationFocusState::ProcessActionDelay(float elapsed) // FUNCTION: SHH 0x10e75490
 {
 	if (m_fDelayTimer > 0.0 && !m_bDelayPaused)
@@ -203,7 +203,7 @@ void IInvestigationFocusState::ProcessActionDelay(float elapsed) // FUNCTION: SH
 }
 
 
-
+// Takes over the grid location that a puzzle gives this focus point; ignores any other message.
 void IInvestigationFocusState::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e754e0
 {
 	TFocusPointGridLocationMessage* pLocation = rtti_cast<TFocusPointGridLocationMessage>(pMessage);
@@ -212,7 +212,7 @@ void IInvestigationFocusState::PuzzleControllerMessage(TPuzzleControllerMessage*
 }
 
 // FUNCTION: SHH 0x10e75e60 ??$rtti_cast@UTFocusPointGridLocationMessage@@@@YAPAUTFocusPointGridLocationMessage@@PAUTRTTI@@@Z
-
+// Replaces the success triggers with a copy of the given list.
 void IInvestigationFocusState::ReplicateTriggerList(TArray<IInstancePtr<IObject> >& dSrcTriggerList) // FUNCTION: SHH 0x10e75530
 {
 	m_dSuccessTriggerList.Clear();
@@ -222,7 +222,7 @@ void IInvestigationFocusState::ReplicateTriggerList(TArray<IInstancePtr<IObject>
 }
 
 #include "SHV_TBlurJitter.h"
-
+// Saves or loads the item, the self-deactivation flag and the grid location.
 bool IInvestigationFocusState::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e75590
 {
 	if (!aArchive.IsReading())

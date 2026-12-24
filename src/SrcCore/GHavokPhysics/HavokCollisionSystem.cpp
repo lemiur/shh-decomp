@@ -27,8 +27,8 @@
 
 
 
-
-
+// Starts with no bodies, phantoms or character proxy. The physics manager only steps the object once it has a
+// phantom, a character proxy or a body that isn't fixed.
 physics::TObjectInterface::TObjectInterface(IObject* parent, const TObjectParams& params) // FUNCTION: SHH 0x10f79240
 	: m_allowInterEntityCollision(false), m_initialized(false), m_updating(false), m_linearDelta(0.0f, 0.0f, 0.0f), m_desiredVelocity(0.0f, 0.0f, 0.0f), m_params(params), m_characterProxy(NULL), m_parent(parent)
 {
@@ -39,7 +39,7 @@ physics::TObjectInterface::~TObjectInterface() // FUNCTION: SHH 0x10f79370
 	DestroyAllCollision();
 	TPhysicsManager::Instance()->RemoveEntity(this);
 }
-
+// Deletes the rigid bodies, phantoms and character proxy, but leaves the old pointers in the two lists.
 void physics::TObjectInterface::DestroyAllCollision() // FUNCTION: SHH 0x10f79420
 {
 	for (int i = 0; i < m_rigidBodies.Length(); ++i)
@@ -49,7 +49,7 @@ void physics::TObjectInterface::DestroyAllCollision() // FUNCTION: SHH 0x10f7942
 	delete m_characterProxy;
 	m_characterProxy = NULL;
 }
-
+// Puts the enabled bodies, constraints and phantoms into the world. Turns everything off for a ghosted object.
 void physics::TObjectInterface::Init() // FUNCTION: SHH 0x10f79530
 {
 	for (int i = 0; i < m_rigidBodies.Length(); ++i)
@@ -68,7 +68,7 @@ void physics::TObjectInterface::Init() // FUNCTION: SHH 0x10f79530
 	m_initialized = true;
 }
 
-
+// Turns all bodies, constraints, phantoms and the character proxy of the object on or off.
 void physics::TObjectInterface::EnableAllCollision(bool enable) // FUNCTION: SHH 0x10f79640
 {
 	if (enable)
@@ -106,7 +106,7 @@ bool physics::TObjectInterface::IsCollisionEnabled() const // FUNCTION: SHH 0x10
 	return enabled;
 }
 
-
+// Moves the character proxy along with its object, unless physics itself is turning the object.
 void physics::TObjectInterface::Teleport(const TMatrix4& transform, bool translation) // FUNCTION: SHH 0x10f798c0
 {
 	if (m_updating)
@@ -115,7 +115,7 @@ void physics::TObjectInterface::Teleport(const TMatrix4& transform, bool transla
 	if (m_characterProxy)
 		m_characterProxy->UpdatePosition(ToHavokVector(transform.rl));
 }
-
+// Turns the object at once by the given rotation, but only if it has an enabled character proxy.
 void physics::TObjectInterface::SetPostAngularDelta(const TRotation& angularDelta) // FUNCTION: SHH 0x10f79910
 {
 	if (angularDelta.angle == 0.0f)
@@ -174,7 +174,7 @@ void physics::TObjectInterface::SetPostAngularDelta(const TRotation& angularDelt
 
 
 
-
+// Returns the first body with the given Havok name, ignoring case, or null if there is none.
 static physics::TRigidBody* FindRigidBodyByName(const char* name, const TArray<physics::TRigidBody*>& rbs) // FUNCTION: SHH 0x10f79f60 static FindRigidBodyByName
 {
 	for (int i = 0; i < rbs.Length(); ++i)
@@ -184,7 +184,7 @@ static physics::TRigidBody* FindRigidBodyByName(const char* name, const TArray<p
 	}
 	return 0;
 }
-
+// Adds copies of all bodies and constraints in a mesh's collision data. Always returns true.
 bool physics::TObjectInterface::LoadPhysicsData(const physics::TRigidBodyProps& props, const physics::TMeshCollisionData* data, TArray<physics::TCollisionRep*>* entityList) // FUNCTION: SHH 0x10f79a80
 {
 	memory::TScopeMemTracker __scope_mem_tracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
@@ -244,7 +244,7 @@ bool physics::TObjectInterface::LoadPhysicsData(const physics::TRigidBodyProps& 
 	return true;
 }
 
-
+// Adds a copy of the first body whose name contains entityName and returns it, or null if none does.
 physics::TRigidBody* physics::TObjectInterface::CreateRigidBodyFromData(const char* entityName, const physics::TRigidBodyProps& props, const physics::TMeshCollisionData* data) // FUNCTION: SHH 0x10f79fe0
 {
 	const TArray<hkpPhysicsSystem*>& systems = data->m_physicsSystems;
@@ -271,7 +271,7 @@ physics::TRigidBody* physics::TObjectInterface::CreateRigidBodyFromData(const ch
 	}
 	return 0;
 }
-
+// Creates a rigid body with the given shape, adds it to this object and returns it.
 physics::TRigidBody* physics::TObjectInterface::CreateRigidBody(const TRigidBodyProps& props, const TShape& shape) // FUNCTION: SHH 0x10f7a1a0
 {
 	memory::TScopeMemTracker memTracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
@@ -279,7 +279,7 @@ physics::TRigidBody* physics::TObjectInterface::CreateRigidBody(const TRigidBody
 	AddRigidBody(pBody);
 	return pBody;
 }
-
+// Creates a phantom with the given shape, adds it to this object and returns it.
 physics::TPhantom* physics::TObjectInterface::CreatePhantom(const TPhantomProps& props, const TShape& shape) // FUNCTION: SHH 0x10f7a280
 {
 	memory::TScopeMemTracker memTracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
@@ -290,7 +290,7 @@ physics::TPhantom* physics::TObjectInterface::CreatePhantom(const TPhantomProps&
 	return pPhysicsPhantom;
 }
 
-
+// Creates the object's character proxy. A proxy that already exists is replaced without being deleted.
 physics::TCharacterProxy* physics::TObjectInterface::CreateCharacterProxy(const TCharacterProxyProps& props) // FUNCTION: SHH 0x10f7a3a0
 {
 	memory::TScopeMemTracker memTracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
@@ -321,13 +321,13 @@ physics::TCharacterProxy* physics::TObjectInterface::CreateCharacterProxy(const 
 
 
 
-
+// Stores a character proxy that was made elsewhere, or null to forget the current one, which is not deleted.
 void physics::TObjectInterface::SetCharacterProxy(TCharacterProxy* proxy) // FUNCTION: SHH 0x10f7a490
 {
 	ASSERTMSG(!m_characterProxy || !proxy, "Character proxy already exists!");
 	m_characterProxy = proxy;
 }
-
+// Adds a ragdoll's bodies and constraints to this object and listens to the contacts of the bodies.
 void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, const TRigidBodyProps& props) // FUNCTION: SHH 0x10f7a540
 {
 	memory::TScopeMemTracker __scope_mem_tracker("Havok_Physics", MEMORYGROUP_PROGRAMMING);
@@ -363,7 +363,7 @@ void physics::TObjectInterface::CreateRagdollSystem(const TRagdoll* ragdoll, con
 		}
 	}
 }
-
+// Deletes one body, phantom or proxy, and with it all ragdoll constraints of the object.
 void physics::TObjectInterface::DeleteCollision(TCollisionRep* rep) // FUNCTION: SHH 0x10f7a920
 {
 	for (int i = m_rigidBodies.Length() - 1; i >= 0; --i)
@@ -384,7 +384,7 @@ void physics::TObjectInterface::DeleteCollision(TCollisionRep* rep) // FUNCTION:
 	delete rep;
 	TPhysicsManager::Instance()->NotifyEntityRemoved(this);
 }
-
+// Adds a rigid body and returns its index. The object will follow the first body that is added.
 unsigned int physics::TObjectInterface::AddRigidBody(TRigidBody* body) // FUNCTION: SHH 0x10f7aad0
 {
 	TMatrix4 transform(m_parent->Mtx_GetWorld()); // The original fetches the transform and leaves the copy unused.
@@ -418,13 +418,13 @@ void physics::TObjectInterface::PreStepSimulation(float invElapsed) // FUNCTION:
 {
 	m_desiredVelocity = m_parent->m_velocity + m_linearDelta * invElapsed;
 }
-
+// Clears the movement that was requested for the step that just ended.
 void physics::TObjectInterface::PostStepSimulation(float elapsed) // FUNCTION: SHH 0x10f7acd0
 {
 	m_linearDelta.Zero();
 }
 
-
+// Returns true if there is a phantom, a character proxy or a body that isn't fixed.
 bool physics::TObjectInterface::RequiresSimulationUpdate() const // FUNCTION: SHH 0x10f7ad20
 {
 	if (!m_phantoms.IsEmpty() || m_characterProxy)
@@ -442,7 +442,7 @@ void physics::TObjectInterface::NotifyUpdate() // FUNCTION: SHH 0x10f7ada0
 	TPhysicsManager::Instance()->NotifyEntityAdded(this);
 }
 
-
+// Puts all rigid bodies of the object to sleep.
 void physics::TObjectInterface::DeactivateRigidBodies() // FUNCTION: SHH 0x10f7adf0
 {
 	for (int i = 0; i < m_rigidBodies.Length(); ++i)

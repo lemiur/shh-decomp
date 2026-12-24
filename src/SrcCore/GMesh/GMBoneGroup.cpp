@@ -47,17 +47,17 @@ const TIDString& BONE_GROUP_NAMES(int index) // FUNCTION: SHH 0x10bfebb0
 
 TBoneNameSerializer::TBoneGroupList* TGMBoneGroupFactory::m_pBoneGroupList = 0;
 TArray<TGMBoneGroupFactory::TBoneGroupsEntry> TGMBoneGroupFactory::m_boneGroups;
-
+// Reads or writes the name of a bone or of an included group.
 void TBoneNameSerializer::TBoneRef::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bfeed0
 {
 	formatter.XML_Attr("Name", m_name);
 }
-
+// Appends the bone's skeleton index to the target list, or -1 if the skeleton does not have the bone.
 void TBoneNameSerializer::TBoneRef::GetBone(void* skelInst, TCBoneAnimTarget& target) const // FUNCTION: SHH 0x10bfef00
 {
 	target.m_bones[target.m_nBones++] = TAnimationAPI::Skel_GetBoneIndex(skelInst, m_name);
 }
-
+// Reads or writes the group's name, its bones, the groups it includes and its root-relative flag.
 void TBoneNameSerializer::TBoneGroup::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bfef40
 {
 	formatter.XML_Attr("RootRel", m_rootRel);
@@ -65,7 +65,7 @@ void TBoneNameSerializer::TBoneGroup::XML_Serialize(TXMLPropertyFormatter& forma
 	formatter.XML_ElementList("BoneName", m_boneNames, 0x7fffffff);
 	formatter.XML_ElementList("BoneGroupRef", m_boneGroupRefs, 0x7fffffff);
 }
-
+// Returns the index of the group with this name, or -1.
 int L_FindBoneGroup(const TIDString& name, const TArray<TBoneNameSerializer::TBoneGroup>& groups) // FUNCTION: SHH 0x10bfefc0
 {
 	for (int i = 0; i < groups.Length(); i++)
@@ -73,7 +73,7 @@ int L_FindBoneGroup(const TIDString& name, const TArray<TBoneNameSerializer::TBo
 			return i;
 	return -1;
 }
-
+// Looks up the groups that this one includes. A name that does not exist only gives a warning.
 void TBoneNameSerializer::TBoneGroup::LinkRefGroups(const TArray<TBoneNameSerializer::TBoneGroup>& groups) // FUNCTION: SHH 0x10bff020
 {
 	m_groupRefs.Clear();
@@ -86,7 +86,7 @@ void TBoneNameSerializer::TBoneGroup::LinkRefGroups(const TArray<TBoneNameSerial
 			Warning(WARNING_Programming, TString("BoneGroupRef '%s' not found in BoneGroup '%s'", m_boneGroupRefs[i].GetName(), m_name.ToCharPtr()));
 	}
 }
-
+// Adds the bones of this group and of the groups it includes to the target list, which must have room.
 void TBoneNameSerializer::TBoneGroup::GetBones(void* skelInst, TCBoneAnimTarget& target) const // FUNCTION: SHH 0x10bff1a0
 {
 	target.m_bUseRootRel |= m_rootRel;
@@ -97,14 +97,14 @@ void TBoneNameSerializer::TBoneGroup::GetBones(void* skelInst, TCBoneAnimTarget&
 	for (int i = 0; i < m_groupRefs.Length(); i++)
 		m_groupRefs[i]->GetBones(skelInst, target);
 }
-
+// Reads or writes all bone groups. After reading, it links them to each other.
 void TBoneNameSerializer::TBoneGroupList::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10bff250
 {
 	formatter.XML_ElementList("BoneGroup", m_groups, 0x7fffffff);
 	if (formatter.XML_IsReading())
 		LinkRefGroups();
 }
-
+// Links the groups to each other and fills the lookup table in the order of BONE_GROUP_NAMES.
 void TBoneNameSerializer::TBoneGroupList::LinkRefGroups() // FUNCTION: SHH 0x10bff2c0
 {
 	int i;
@@ -125,14 +125,14 @@ void TBoneNameSerializer::TBoneGroupList::LinkRefGroups() // FUNCTION: SHH 0x10b
 }
 
 
-
+// Adds the bones of a standard group to the target list. Adds nothing if the file does not define the group.
 void TBoneNameSerializer::TBoneGroupList::GetBones(void* skelInst, TCBoneGroup group, TCBoneAnimTarget& target) const // FUNCTION: SHH 0x10bff4a0
 {
 	if (m_refList[group])
 		m_refList[group]->GetBones(skelInst, target);
 }
 
-
+// Loads the bone group definitions from the file GameInfo\BoneGroups. A failure aborts the game.
 void TGMBoneGroupFactory::InitializeTree() // FUNCTION: SHH 0x10bff4e0
 {
 	Mem_PushCategory("Bone Group Trees", MEMORYGROUP_CHARACTER_ART);
@@ -193,7 +193,7 @@ bool TGMBoneGroupFactory::GetBoneGroup(const char* boneGroupTextFile, void* skel
 
 	return true;
 }
-
+// Adds the bones of a standard group to out. InitializeTree() must have loaded the definitions before.
 void TGMBoneGroupFactory::GetBoneGroup(void* skelInst, TCBoneGroup group, TCBoneAnimTarget& out) // FUNCTION: SHH 0x10bffb70
 {
 	m_pBoneGroupList->GetBones(skelInst, group, out);

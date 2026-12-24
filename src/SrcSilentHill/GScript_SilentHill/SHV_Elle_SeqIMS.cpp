@@ -11,8 +11,8 @@
 
 
 
-
-
+// Elle stands on a chair with a stapler in her hand, idling. Goes on to Elle_Chair_Stand_Look at the end; the
+// three chair clips form a loop. On leaving, the stapler is put away or deleted.
 short sq_idx_Elle_Chair_Stand_Idle;
 SCRIPT_SEQUENCE(seq_Elle_Chair_Stand_Idle, char_script_Elle, "Elle_Chair_Stand_Idle", sq_idx_Elle_Chair_Stand_Idle) // FUNCTION: SHH 0x109136c0
 
@@ -45,7 +45,7 @@ SCRIPT_SEQUENCE_TICK(seq_Elle_Chair_Stand_Idle, char_script_Elle) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Chair_Stand_Idle)
 
 
-
+// Elle looks round from the chair, stapler in hand. Goes on to Elle_Chair_Stand_HeadShake.
 short sq_idx_Elle_Chair_Stand_Look;
 SCRIPT_SEQUENCE(seq_Elle_Chair_Stand_Look, char_script_Elle, "Elle_Chair_Stand_Look", sq_idx_Elle_Chair_Stand_Look) // FUNCTION: SHH 0x109139c0
 
@@ -78,7 +78,7 @@ SCRIPT_SEQUENCE_TICK(seq_Elle_Chair_Stand_Look, char_script_Elle) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Chair_Stand_Look)
 
 
-
+// Elle shakes her head on the chair, stapler in hand. Goes back to Elle_Chair_Stand_Idle.
 short sq_idx_Elle_Chair_Stand_HeadShake;
 SCRIPT_SEQUENCE(seq_Elle_Chair_Stand_HeadShake, char_script_Elle, "Elle_Chair_Stand_HeadShake", sq_idx_Elle_Chair_Stand_HeadShake) // FUNCTION: SHH 0x10913cc0
 
@@ -111,7 +111,7 @@ SCRIPT_SEQUENCE_TICK(seq_Elle_Chair_Stand_HeadShake, char_script_Elle) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_Elle_Chair_Stand_HeadShake)
 
 
-
+// Loop of Elle lying as if dead in the overturned police car. She cannot be hurt meanwhile.
 short sq_idx_IMS_Elle_Car_UpsideDown;
 SCRIPT_SEQUENCE(seq_IMS_Elle_Car_UpsideDown, char_script_Elle, "IMS_Elle_Car_UpsideDown", sq_idx_IMS_Elle_Car_UpsideDown) // FUNCTION: SHH 0x10913fc0
 

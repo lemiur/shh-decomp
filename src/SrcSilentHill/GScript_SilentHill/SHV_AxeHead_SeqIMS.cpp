@@ -12,9 +12,9 @@
 
 
 
-
-
-
+// Vaults over a three-foot obstacle. Like all the moves in this file, it uses an interactive mesh (IMS) of the
+// level. If the AxeHead is interrupted, the mesh finishes its own animation; leaving the sequence ends the use
+// of the mesh.
 short sq_idx_AxeHead_IMS_Vault_ThreeFeet;
 SCRIPT_SEQUENCE(seq_AxeHead_IMS_Vault_ThreeFeet, char_script_AxeHead, "AxeHead_IMS_Vault_ThreeFeet", sq_idx_AxeHead_IMS_Vault_ThreeFeet) // FUNCTION: SHH 0x1099ab10
 
@@ -37,7 +37,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_IMS_Vault_ThreeFeet) // FUNCTION: SHH 0x1099a
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_IMS_Vault_ThreeFeet, char_script_AxeHead) // FUNCTION: SHH 0x1099ad20
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_IMS_Vault_ThreeFeet)
-
+// Leaps across a six-foot gap.
 short sq_idx_AxeHead_IMS_JumpSixFeet;
 SCRIPT_SEQUENCE(seq_AxeHead_IMS_JumpSixFeet, char_script_AxeHead, "AxeHead_IMS_JumpSixFeet", sq_idx_AxeHead_IMS_JumpSixFeet) // FUNCTION: SHH 0x1099ad50
 
@@ -60,7 +60,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_IMS_JumpSixFeet) // FUNCTION: SHH 0x1099add0
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_IMS_JumpSixFeet, char_script_AxeHead) // FUNCTION: SHH 0x1099af60
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_IMS_JumpSixFeet)
-
+// Climbs up onto a four-foot ledge.
 short sq_idx_AxeHead_IMS_4ftClimbUp;
 SCRIPT_SEQUENCE(seq_AxeHead_IMS_4ftClimbUp, char_script_AxeHead, "AxeHead_IMS_4ftClimbUp", sq_idx_AxeHead_IMS_4ftClimbUp) // FUNCTION: SHH 0x1099af90
 
@@ -83,7 +83,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_IMS_4ftClimbUp) // FUNCTION: SHH 0x1099b010
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_IMS_4ftClimbUp, char_script_AxeHead) // FUNCTION: SHH 0x1099b1a0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_IMS_4ftClimbUp)
-
+// Drops down from a four-foot ledge.
 short sq_idx_AxeHead_IMS_4ftJumpDown;
 SCRIPT_SEQUENCE(seq_AxeHead_IMS_4ftJumpDown, char_script_AxeHead, "AxeHead_IMS_4ftJumpDown", sq_idx_AxeHead_IMS_4ftJumpDown) // FUNCTION: SHH 0x1099b1d0
 
@@ -106,7 +106,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_IMS_4ftJumpDown) // FUNCTION: SHH 0x1099b250
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_IMS_4ftJumpDown, char_script_AxeHead) // FUNCTION: SHH 0x1099b3e0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_IMS_4ftJumpDown)
-
+// Climbs up onto an eight-foot ledge.
 short sq_idx_AxeHead_IMS_8ftClimbUp;
 SCRIPT_SEQUENCE(seq_AxeHead_IMS_8ftClimbUp, char_script_AxeHead, "AxeHead_IMS_8ftClimbUp", sq_idx_AxeHead_IMS_8ftClimbUp) // FUNCTION: SHH 0x1099b410
 
@@ -130,7 +130,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_IMS_8ftClimbUp) // FUNCTION: SHH 0x1099b490
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_IMS_8ftClimbUp, char_script_AxeHead) // FUNCTION: SHH 0x1099b620
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_IMS_8ftClimbUp)
-
+// Drops down from an eight-foot ledge.
 short sq_idx_AxeHead_IMS_8ftJumpDown;
 SCRIPT_SEQUENCE(seq_AxeHead_IMS_8ftJumpDown, char_script_AxeHead, "AxeHead_IMS_8ftJumpDown", sq_idx_AxeHead_IMS_8ftJumpDown) // FUNCTION: SHH 0x1099b650
 
@@ -153,7 +153,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_IMS_8ftJumpDown) // FUNCTION: SHH 0x1099b6d0
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_IMS_8ftJumpDown, char_script_AxeHead) // FUNCTION: SHH 0x1099b860
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_IMS_8ftJumpDown)
-
+// Drops down from a twelve-foot ledge.
 short sq_idx_AxeHead_IMS_12ftJumpDown;
 SCRIPT_SEQUENCE(seq_AxeHead_IMS_12ftJumpDown, char_script_AxeHead, "AxeHead_IMS_12ftJumpDown", sq_idx_AxeHead_IMS_12ftJumpDown) // FUNCTION: SHH 0x1099b890
 

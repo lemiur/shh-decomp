@@ -69,7 +69,7 @@ struct TRTTI;
 
 
 
-
+// Class information shared by all human characters: they answer to the character type "Human".
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Human) // FUNCTION: SHH 0x10ada850 // FUNCTION: SHH 0x10ada8d0
 
 	m_classInfo->m_charType1 = "Human";
@@ -77,7 +77,7 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Human) // FUNCTION: SHH 0x10ada850 // FU
 
 
 
-
+// Adds the states of a human on top of the base states: idle, moving about, moving while hurt, and death.
 void char_script_Human::AddStates() // FUNCTION: SHH 0x10ada910
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -100,7 +100,7 @@ void char_script_Human::AddStates() // FUNCTION: SHH 0x10ada910
 
 
 static scripting::TScriptCharacterDefImpl<char_script_Human> tmp_cs_Human_("Human"); bool char_script_Human::m_unDeadStripped;
-
+// Defines the capsules that take hits on the hips, legs, feet, spine, neck, arms and hands.
 void char_script_Human::InitCollision() // FUNCTION: SHH 0x10adab80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -120,7 +120,7 @@ void char_script_Human::InitCollision() // FUNCTION: SHH 0x10adab80
 	m_capsule_Dbind_rightForearm = DefineCollisionCapsule("Dbind_rightForearm", 0x1000010);
 	m_capsule_Dbind_rightHand = DefineCollisionCapsule("Dbind_rightHand", 0x4000010);
 }
-
+// Loads the sounds and effects in advance that every human may need: weapons, saw, doors, breathing, items.
 void char_script_Human::PreCache() // FUNCTION: SHH 0x10adad30
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Human);
 	c.SoundPreCache("ELE100");
@@ -196,13 +196,13 @@ void char_script_Human::PreCache() // FUNCTION: SHH 0x10adad30
 
 
 
-
-
+// Returns true if the character already has something to do with the nearby object: pick it up, look at it, use
+// it for an animated interaction, set off its trigger, or put down a temporary weapon.
 inline bool char_script_Human::Interact_IsActionTypeSet() // FUNCTION: SHH 0x10afa8d0
 {
 	return bInteract_Pickup || bInteract_Investigation || bInteract_IMS || bInteract_Trigger || bInteract_DropTemporary;
 }
-
+// Lists the watch variables of debug pages 2 to 4, then runs the set-up of the particular character.
 void char_script_Human::InitScript() // FUNCTION: SHH 0x10adb140
 {
 	parent::InitScript();
@@ -439,8 +439,8 @@ void char_script_Human::InitScript() // FUNCTION: SHH 0x10adb140
 
 
 
-
-
+// Looks up the sounds and the weapon IDs of the human script once the character is in the level. The weapon IDs
+// in IV (the inventory variables) are compared with the item in the character's hand from then on.
 void char_script_Human::InitInLevel() // FUNCTION: SHH 0x10add940
 {
 	parent::InitInLevel();
@@ -548,16 +548,16 @@ void char_script_Human::InitInLevel() // FUNCTION: SHH 0x10add940
 
 
 
-
+// Humans have no effects of their own to start here; the base class has none either.
 void char_script_Human::StartFX() // FUNCTION: SHH 0x10adddf0
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Human); }
-
+// Humans have no effects of their own to stop here; the base class has none either.
 void char_script_Human::StopFX() // FUNCTION: SHH 0x10adde10
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Human); }
-
+// Adds nothing to the tick of the base class, which updates the state manager.
 void char_script_Human::TickScript(float elapsed) // FUNCTION: SHH 0x10adde30
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Human); }
-
+// Adds human conditions of an attack or reaction to the base ones, for example critical health or running.
 bool char_script_Human::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10adde60
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -576,7 +576,7 @@ bool char_script_Human::IsMoveConditionMet(unsigned int moveCondition, float dam
 	return pass;
 }
 
-
+// Offers the melee attacks and defenses that are possible at the moment to the move selection.
 void char_script_Human::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10addfc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -607,7 +607,7 @@ void char_script_Human::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10a
 
 
 
-
+// Adds one rule to the base ones: no exposed attack while the enemy is inside the outer attack zone.
 bool char_script_Human::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10ade020
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -625,7 +625,7 @@ bool char_script_Human::CheckActionPreconditions(EAIActionType action, TAIBrain&
 	return parent::CheckActionPreconditions(action, Brain);
 }
 
-
+// Turns the AI's current action into stick and button input, as if a player controlled the human.
 void char_script_Human::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10ade0d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -1257,10 +1257,10 @@ void char_script_Human::HandleAction(EAIActionType action, EAIScriptEvent event,
 
 
 
-
-
-
-
+// Carries out a script command that the engine, the game or a level sends by name: use and pick up items,
+// weapon and ammo upgrades, equipping, dialogue trees, hit effects, perfect dodges and weapons bouncing off
+// walls. The commands that ask a question ("Is...") answer yes by setting the script override. Returns false
+// for an unknown command or a wall hit outside the stalk state.
 bool char_script_Human::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10adfd80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2234,7 +2234,7 @@ bool char_script_Human::Script_ExecuteScript(const TIDString& ScriptName, void* 
 
 
 
-
+// Names a hit "defend" when the human blocks it with immunity on. The base class then works out the wound.
 void char_script_Human::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10ae4cc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2243,7 +2243,7 @@ void char_script_Human::DetermineWoundDamageType(bool& bHandled, EAICharClass& a
 	if (!bHandled)
 		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Leaves out the wound of an "Order" hit while the target plays the heavy saw ender.
 void char_script_Human::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10ae4d90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2258,7 +2258,7 @@ void char_script_Human::HandleWoundDamageType(bool& bHandled, EAICharClass& atta
 	if (!bHandled)
 		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Passes the tick on to the base class unchanged.
 void char_script_Human::TickStateManager(float elapsed) // FUNCTION: SHH 0x10ae4f80
 { SCRIPT_CHARACTER_CONTEXT(char_script_Human); parent::TickStateManager(elapsed); }
 
@@ -2266,9 +2266,9 @@ void char_script_Human::TickStateManager(float elapsed) // FUNCTION: SHH 0x10ae4
 
 
 
-
-
-
+// Updates the variables of the human script every tick: turn speeds of a player (faster with a locked camera),
+// smog reaction, inventory, unlimited ammo while the player holds the laser, attack and dodge input, defense
+// timers and running time. For an AI it also updates the pause between attacks.
 void char_script_Human::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10ae4fb0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2389,7 +2389,7 @@ void char_script_Human::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10ae4f
 
 
 
-
+// Passes the first script tick on to the base class unchanged.
 void char_script_Human::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10ae5320
 { SCRIPT_CHARACTER_CONTEXT(char_script_Human); parent::ExecuteFirstScriptTick(elapsed); }
 
@@ -2398,10 +2398,10 @@ void char_script_Human::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0
 
 
 
-
-
-
-
+// Updates what depends on the situation while the human is alive: interactions, item controls, head tracking,
+// the switch to the interaction state, the aim layer of melee attacks, the category for the weapon in hand, the
+// footstep noise that the AI can hear, and the slow healing of Elle and Wheeler. For a dead human it only turns
+// off the saw's engine effect and sound.
 void char_script_Human::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10ae5350
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2560,7 +2560,7 @@ void char_script_Human::ExecuteConditionalScripts(float elapsed) // FUNCTION: SH
 
 
 
-
+// Does nothing: humans keep their collision bounds as they are.
 void char_script_Human::Bounds_Update() // FUNCTION: SHH 0x10ae5d00
 { SCRIPT_CHARACTER_CONTEXT(char_script_Human); }
 
@@ -2637,10 +2637,10 @@ void char_script_Human::Bounds_Update() // FUNCTION: SHH 0x10ae5d00
 
 
 
-
-
-
-
+// Turns the head with the camera stick (player) or with the movement input (AI). While the camera stick is at
+// rest and there is a stalk target within about 79 degrees of straight ahead, the head turns to that target.
+// While walking, running or stalking, the head turns at most half as far to the side. Only the head of Alex
+// really moves.
 void char_script_Human::Head_UpdateTracking() // FUNCTION: SHH 0x10ae5d20
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2676,8 +2676,8 @@ void char_script_Human::Head_UpdateTracking() // FUNCTION: SHH 0x10ae5d20
 
 
 
-
-
+// Starts the coughing reaction when smog clouds have hit the human often enough (a count of 8). Below that, the
+// count goes down by one every 60 ticks. Does nothing during another reaction.
 void char_script_Human::UpdateSmokeReaction() // FUNCTION: SHH 0x10ae62c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2705,8 +2705,8 @@ void char_script_Human::UpdateSmokeReaction() // FUNCTION: SHH 0x10ae62c0
 
 
 
-
-
+// Returns true if the human should move as if hurt: below 25 percent health or inside a fire bound, but not
+// during a dialogue or while fighting (an attack, reaction, grab, block or counter).
 bool char_script_Human::Nav_HurtStateNeeded() // FUNCTION: SHH 0x10ae6390
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2720,8 +2720,8 @@ bool char_script_Human::Nav_HurtStateNeeded() // FUNCTION: SHH 0x10ae6390
 
 
 
-
-
+// Returns true if the human is free to dodge: not busy with the inventory, coughing, fighting or waiting after
+// the last defense.
 bool char_script_Human::Nav_DefenseValid() // FUNCTION: SHH 0x10ae6460
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2729,9 +2729,9 @@ bool char_script_Human::Nav_DefenseValid() // FUNCTION: SHH 0x10ae6460
 }
 
 
-
-
-
+// Lets the player steer Alex with the left stick during a dodge roll, at 75 degrees per second. The input is
+// turned to suit the direction of the roll. A stick held roughly along the roll changes nothing, and neither
+// does one held to the opposite side of a roll to the left, right or back.
 void char_script_Human::Nav_DodgeRollControl() // FUNCTION: SHH 0x10ae6540
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2790,8 +2790,8 @@ void char_script_Human::Nav_DodgeRollControl() // FUNCTION: SHH 0x10ae6540
 
 
 
-
-
+// Restores 0.025 of this character's own hit points per tick, up to full health, once 300 ticks have passed
+// since its last reaction or grab. Runs only for the allies Elle and Wheeler.
 void char_script_Human::Ally_RegenerateHealth() // FUNCTION: SHH 0x10ae6d10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2831,8 +2831,8 @@ void char_script_Human::Ally_RegenerateHealth() // FUNCTION: SHH 0x10ae6d10
 
 
 
-
-
+// Speeds up a ladder clip towards its middle and slows it down again to normal speed at its end. rBonusSpeedMax
+// is the extra speed at the middle: 0.5 means one and a half times normal speed.
 void char_script_Human::IMS_LadderSpeedScaler(const float rBonusSpeedMax) // FUNCTION: SHH 0x10ae6e50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2857,9 +2857,9 @@ void char_script_Human::IMS_LadderSpeedScaler(const float rBonusSpeedMax) // FUN
 
 
 
-
-
-
+// Walks and turns the human to the start position of an interactive mesh by replacing the stick input, then
+// starts using the mesh. Gives up on the exact position after 60 ticks (20 when running) and starts from where
+// the human is. A dead human never starts.
 void char_script_Human::IMS_HandleAttachAttempt() // FUNCTION: SHH 0x10ae6f00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2945,9 +2945,9 @@ void char_script_Human::IMS_HandleAttachAttempt() // FUNCTION: SHH 0x10ae6f00
 
 
 
-
-
-
+// Stores the melee input for this tick: attack buttons pressed in the last 10 ticks, the defense button in the
+// last 15, and the direction of the stick. Buttons do not count while the combat wheel button is held, nor the
+// defense button during an interaction.
 void char_script_Human::Melee_StoreInput() // FUNCTION: SHH 0x10ae74d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -2971,8 +2971,8 @@ void char_script_Human::Melee_StoreInput() // FUNCTION: SHH 0x10ae74d0
 
 
 
-
-
+// Makes an Order soldier with a pipe attack in short bursts: 10 ticks in which attacks are allowed, then a
+// pause of 50 to 100 ticks. No attacks are allowed while the target attacks. Does nothing for other characters.
 void char_script_Human::Melee_UpdateAttackDelay() // FUNCTION: SHH 0x10ae7970
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3008,9 +3008,9 @@ void char_script_Human::Melee_UpdateAttackDelay() // FUNCTION: SHH 0x10ae7970
 
 
 
-
-
-
+// Returns true if a melee attack may start: a weapon in hand, not busy, coughing or in a pause between attacks,
+// and in the stalk state, or in the precision aiming state with a gun. The player's Alex cannot attack while an
+// interaction is on offer.
 bool char_script_Human::Melee_AttackValid() // FUNCTION: SHH 0x10ae7ab0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3033,8 +3033,8 @@ bool char_script_Human::Melee_AttackValid() // FUNCTION: SHH 0x10ae7ab0
 
 
 
-
-
+// Returns true if a dodge may start: in the stalk state with a melee or temporary weapon in hand, not busy,
+// coughing or still waiting after the last defense. An AI may dodge only while its target attacks.
 bool char_script_Human::Melee_DefenseValid() // FUNCTION: SHH 0x10ae7d80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3051,9 +3051,9 @@ bool char_script_Human::Melee_DefenseValid() // FUNCTION: SHH 0x10ae7d80
 
 
 
-
-
-
+// Returns true if a kind of melee move is unlocked for a weapon. Moves: 1 heavy, 2 combo, 3 stun, 4 finisher, 5
+// defense, 6 perfect defense, 7 counterattack, 8 counter stun, 9 instant finisher. Only the player's Alex can
+// have locked moves.
 bool char_script_Human::Melee_IsMoveUnlocked(int iWeaponType, int iMove) // FUNCTION: SHH 0x10ae7f50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3161,9 +3161,9 @@ bool char_script_Human::Melee_IsMoveUnlocked(int iWeaponType, int iMove) // FUNC
 
 
 
-
-
-
+// Offers the opening attacks of the weapon in hand to the move selection: light and heavy for the knife, pipe,
+// axe and saw, and a blow with the gun on the heavy attack button. Heavy attacks must be unlocked, except with
+// a gun.
 void char_script_Human::Melee_OfferAttacks() // FUNCTION: SHH 0x10ae8260
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3302,8 +3302,8 @@ void char_script_Human::Melee_OfferAttacks() // FUNCTION: SHH 0x10ae8260
 
 
 
-
-
+// Offers the light and heavy attacks against an enemy on the ground for the knife, pipe and axe. The saw has
+// none here.
 void char_script_Human::Melee_OfferGroundAttacks() // FUNCTION: SHH 0x10ae85f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3357,8 +3357,8 @@ void char_script_Human::Melee_OfferGroundAttacks() // FUNCTION: SHH 0x10ae85f0
 
 
 
-
-
+// Turns the human towards the stalk target during a dodge, faster and faster as the clip goes on. In a dodge
+// roll the turn picks up speed much later and needs the stalk button to be held.
 void char_script_Human::Melee_DefenseRotateScaled(bool bDodgeRoll) // FUNCTION: SHH 0x10ae87a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3384,9 +3384,9 @@ void char_script_Human::Melee_DefenseRotateScaled(bool bDodgeRoll) // FUNCTION: 
 
 
 
-
-
-
+// Offers the dodges of the weapon in hand to the move selection: left, right, back and forward with the stick,
+// or a duck. Only Alex and Order soldiers with a pipe have them. With an obstacle or ledge in the way only the
+// duck is offered, and out of an attack the dodge blends in more slowly.
 void char_script_Human::Melee_OfferDefenses() // FUNCTION: SHH 0x10ae88c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3535,10 +3535,10 @@ void char_script_Human::Melee_OfferDefenses() // FUNCTION: SHH 0x10ae88c0
 
 
 
-
-
-
-
+// Offers finishers, ground attacks and the counterattack during a window of the dodge clip, while the stalk
+// button is held. The counter depends on the side of the dodge and must be unlocked. After a perfect defense
+// the human is also immune up to iImmunityLevel until 10 ticks after the window. During the tutorial it shows
+// the tip on countering.
 void char_script_Human::Melee_DefenseOfferAttacks(int iWindowStart, int iWindowEnd, int iImmunityLevel) // FUNCTION: SHH 0x10ae95e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3741,9 +3741,9 @@ void char_script_Human::Melee_DefenseOfferAttacks(int iWindowStart, int iWindowE
 
 
 
-
-
-
+// Lets most input, such as movement, camera, attack or stalk, cut a dodge short from iExitOverride on (below 0:
+// tick 75 for a roll, 35 for other dodges). Unless it was a perfect defense, a press of the defense button in
+// the last 10 ticks prevents this, and the next defense has to wait for the time that was cut.
 void char_script_Human::Melee_DefenseOfferEarlyExit(int iExitOverride) // FUNCTION: SHH 0x10ae9f30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3772,8 +3772,8 @@ void char_script_Human::Melee_DefenseOfferEarlyExit(int iExitOverride) // FUNCTI
 
 
 
-
-
+// Cleans up when a dodge ends: the perfect defense, its immunity and the tutorial tip on countering. Skips this
+// once when an omni dodge goes over into a dodge in one direction.
 void char_script_Human::Melee_DefenseHandleExit() // FUNCTION: SHH 0x10aea150
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3817,10 +3817,10 @@ void char_script_Human::Melee_DefenseHandleExit() // FUNCTION: SHH 0x10aea150
 
 
 
-
-
-
-
+// Starts a perfect defense if the defense button was pressed in the last 10 ticks, and returns true if so. The
+// directions (1 front, 2 back, 3 left, 4 right, 0 none) are stored as the ones that dodge the attack. Fails
+// during a dodge, a reaction or the wait after a defense, and outside the stalk state if bStalkNeeded is set.
+// Curtis with the saw and pipe soldiers can also react by chance; Elle and Wheeler always succeed against Alex.
 bool char_script_Human::Melee_ValidatePerfectDefense(int iDir1, int iDir2, int iDir3, int iDir4, bool bStalkNeeded) // FUNCTION: SHH 0x10aea250
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3914,8 +3914,8 @@ bool char_script_Human::Melee_ValidatePerfectDefense(int iDir1, int iDir2, int i
 
 
 
-
-
+// Decides whether an AI reacts to an opener or dodge attack of its target: with a chance of about 85 percent in
+// the first 20 ticks of the attack, and always when the target offers a perfect defense.
 bool char_script_Human::Melee_ValidateCharacterDefense() // FUNCTION: SHH 0x10aea720
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3945,9 +3945,9 @@ bool char_script_Human::Melee_ValidateCharacterDefense() // FUNCTION: SHH 0x10ae
 
 
 
-
-
-
+// Decides whether an Order soldier with a pipe dodges an opener or dodge attack of his target: with a chance of
+// about 50 percent in the first 20 ticks, and always when the target offers a perfect defense. False for
+// others.
 bool char_script_Human::Melee_ValidatePipeOrderDefense() // FUNCTION: SHH 0x10aea830
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -3981,7 +3981,7 @@ bool char_script_Human::Melee_ValidatePipeOrderDefense() // FUNCTION: SHH 0x10ae
 
 
 
-
+// Returns true if a dodge in this direction (1 front, 2 back, 3 left, 4 right) avoids the current attack.
 bool char_script_Human::Melee_IsDodgeDirectionPerfect(int iTestDirection) // FUNCTION: SHH 0x10aea950
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4013,8 +4013,8 @@ bool char_script_Human::Melee_IsDodgeDirectionPerfect(int iTestDirection) // FUN
 
 
 
-
-
+// Chooses the direction of a perfect dodge: 1 front, 2 back, 3 left or 4 right. Follows the stick if that
+// direction avoids the attack, otherwise takes one of the good directions at random.
 int char_script_Human::Melee_SelectDodgeDirection() // FUNCTION: SHH 0x10aeab10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4256,10 +4256,10 @@ int char_script_Human::Melee_SelectDodgeDirection() // FUNCTION: SHH 0x10aeab10
 
 
 
-
-
-
-
+// Selects the bone from dTargetBoneList that is horizontally closest to vSourcePos, targets it and returns its
+// position in vTargetPos. Changes nothing during an attack, without the stalk button, within 30 ticks of the
+// last change, or, once a bone is selected, while nobody moves. Without bAllowAnyBone it only moves to a bone
+// with a neighboring index. Always empties the list.
 void char_script_Human::Melee_SelectTargetBone(TVector& vSourcePos, TVector& vTargetPos, bool bAllowAnyBone) // FUNCTION: SHH 0x10aeb0d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4350,10 +4350,10 @@ void char_script_Human::Melee_SelectTargetBone(TVector& vSourcePos, TVector& vTa
 
 
 
-
-
-
-
+// Bends the upper body up or down towards the targeted bone of a living stalk target. The blood boss has its
+// own set of bones for each stage of the fight, a hanging Sepulcher is hit in the spine, and a Feral 20 units
+// lower. Changes in height of up to 20 units are ignored. Can also draw the target and its marker for
+// debugging.
 void char_script_Human::Melee_UpdateAimBlend() // FUNCTION: SHH 0x10aebb30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4651,8 +4651,8 @@ void char_script_Human::Melee_UpdateAimBlend() // FUNCTION: SHH 0x10aebb30
 
 
 
-
-
+// Forgets the targeted bone and the last positions, so that the next aim blend picks a new bone and turns to it
+// at once.
 void char_script_Human::Melee_ResetAimBlendData() // FUNCTION: SHH 0x10aed3a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4673,8 +4673,8 @@ void char_script_Human::Melee_ResetAimBlendData() // FUNCTION: SHH 0x10aed3a0
 
 
 
-
-
+// Lets the player get up faster by pressing buttons: the clip speeds up with each press, to at most 1.5 times
+// normal speed, and slowly falls back to normal speed without presses.
 void char_script_Human::Melee_HandleGetUpSpeed() // FUNCTION: SHH 0x10aed460
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4695,8 +4695,8 @@ void char_script_Human::Melee_HandleGetUpSpeed() // FUNCTION: SHH 0x10aed460
 
 
 
-
-
+// Like Melee_HandleGetUpSpeed, but for getting up against the Siam: the speed ranges from 0.4 to 1.25 and falls
+// faster without presses.
 void char_script_Human::Melee_HandleGetUpSpeedVsSiam() // FUNCTION: SHH 0x10aed620
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4719,7 +4719,7 @@ void char_script_Human::Melee_HandleGetUpSpeedVsSiam() // FUNCTION: SHH 0x10aed6
 
 
 
-
+// Sets the last aim angles to 0, so that aiming at a target starts from straight ahead.
 void char_script_Human::Ranged_Reset() // FUNCTION: SHH 0x10aed7e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4727,9 +4727,9 @@ void char_script_Human::Ranged_Reset() // FUNCTION: SHH 0x10aed7e0
 	c.lastAimX = 0.0f;
 }
 
-
-
-
+// Aims the gun up or down. The player moves the aim by up to 45 degrees with the camera stick or the mouse;
+// with the stick it slows down over a target. For anyone else it follows the targeted bone of a living stalk
+// target.
 void char_script_Human::Ranged_UpdateAimBlend() // FUNCTION: SHH 0x10aed820
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4832,9 +4832,9 @@ void char_script_Human::Ranged_UpdateAimBlend() // FUNCTION: SHH 0x10aed820
 
 
 
-
-
-
+// Presses the buttons of an AI with a gun: aims when it sees the target, fires with pauses when the target is
+// within 10 degrees of straight ahead, and circles or closes in as the stalk mode says. Shotgun and pistol
+// pause longer after each series of shots. Returns true in the precision aiming state.
 bool char_script_Human::Ranged_UpdateAIInput(TAIBrain& Brain) // FUNCTION: SHH 0x10aee2d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4937,8 +4937,8 @@ bool char_script_Human::Ranged_UpdateAIInput(TAIBrain& Brain) // FUNCTION: SHH 0
 
 
 
-
-
+// Counts down the aim, fire and recoil timers, then reloads or fires if the input asks for it. Reloading comes
+// first. Returns true if either was asked for, even when the shot could not be fired.
 bool char_script_Human::Ranged_ProcessControls() // FUNCTION: SHH 0x10aee9b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -4987,8 +4987,8 @@ bool char_script_Human::Ranged_ProcessControls() // FUNCTION: SHH 0x10aee9b0
 
 
 
-
-
+// Works out every 11 ticks how many ticks lie between two shots of a fully automatic gun: 2 to 5, more at a
+// higher frame rate. Other guns get 1.
 void char_script_Human::Ranged_UpdateAutomaticFireRate() // FUNCTION: SHH 0x10aeeb30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5015,8 +5015,8 @@ void char_script_Human::Ranged_UpdateAutomaticFireRate() // FUNCTION: SHH 0x10ae
 
 
 
-
-
+// Colors the player's aiming reticle: red for an enemy in the line of fire, blue for a friend, white for
+// anything else.
 void char_script_Human::Ranged_UpdateReticule() // FUNCTION: SHH 0x10aeec80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5040,9 +5040,9 @@ void char_script_Human::Ranged_UpdateReticule() // FUNCTION: SHH 0x10aeec80
 
 
 
-
-
-
+// Sets how accurately a gun shoots. The player loses accuracy by moving, turning the camera and recoil. Wheeler
+// always gets full accuracy as an AI; other AIs get 0.8, or 0.5 when someone moves or the target is fighting,
+// dodging or over 400 units away.
 void char_script_Human::Ranged_UpdateAccuracy() // FUNCTION: SHH 0x10aeee10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5111,7 +5111,7 @@ void char_script_Human::Ranged_UpdateAccuracy() // FUNCTION: SHH 0x10aeee10
 
 
 
-
+// Adds to the recoil timer that lowers the player's accuracy, and keeps it between 0 and 10.
 void char_script_Human::Ranged_IncrementInaccuracy(int& rAccuracyMod, int iIncrement) // FUNCTION: SHH 0x10aef3c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5120,8 +5120,8 @@ void char_script_Human::Ranged_IncrementInaccuracy(int& rAccuracyMod, int iIncre
 
 
 
-
-
+// Moves the inaccuracy caused by a stick towards the speed of the stick: up by 0.05 per tick, down by 0.1, at
+// most to 0.4.
 void char_script_Human::Ranged_CalculateStickInaccuracyMod(float& rAccuracyMod, float rStickSpeed) // FUNCTION: SHH 0x10aef420
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5150,9 +5150,9 @@ void char_script_Human::Ranged_CalculateStickInaccuracyMod(float& rAccuracyMod, 
 
 
 
-
-
-
+// Returns true if the character wants to fire and may: in the precision aiming state with a gun that is ready,
+// not busy or coughing, with the combat wheel button released and no friend in the line of fire. Only fully
+// automatic guns keep firing while the button is held.
 bool char_script_Human::Ranged_IsTryingToFire() // FUNCTION: SHH 0x10aef590
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5174,9 +5174,9 @@ bool char_script_Human::Ranged_IsTryingToFire() // FUNCTION: SHH 0x10aef590
 
 
 
-
-
-
+// Returns true if the character wants to reload and the gun allows it. For the player, pulling the trigger of
+// an empty gun counts as well. False while busy or coughing, with a melee weapon, or while the combat wheel
+// button is held.
 bool char_script_Human::Ranged_IsTryingToReload() // FUNCTION: SHH 0x10aef740
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5196,8 +5196,8 @@ bool char_script_Human::Ranged_IsTryingToReload() // FUNCTION: SHH 0x10aef740
 
 
 
-
-
+// Fires if the gun is raised and the aim timer has run out: plays the firing clip and, for a gun that is not
+// fully automatic, shoots at once. Returns false if the gun is not ready yet.
 bool char_script_Human::Ranged_Fire() // FUNCTION: SHH 0x10aef890
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5222,8 +5222,8 @@ bool char_script_Human::Ranged_Fire() // FUNCTION: SHH 0x10aef890
 
 
 
-
-
+// Fires one shot. For the player it also asks for a reload when the magazine is empty, and shakes the screen a
+// little while PrecisionMode is 0 (the aiming state sets it to 1).
 void char_script_Human::Ranged_FireWithPlayerEffects() // FUNCTION: SHH 0x10aef940
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5250,7 +5250,7 @@ void char_script_Human::Ranged_FireWithPlayerEffects() // FUNCTION: SHH 0x10aef9
 
 
 
-
+// Starts reloading with the clip for the first-person or the third-person view and stops automatic fire.
 void char_script_Human::Ranged_Reload() // FUNCTION: SHH 0x10aefa20
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5269,8 +5269,8 @@ void char_script_Human::Ranged_Reload() // FUNCTION: SHH 0x10aefa20
 
 
 
-
-
+// Shoots if a shot is due and returns true if one was fired. A gun that is not fully automatic fires once per
+// pull of the trigger.
 bool char_script_Human::Ranged_HandleWeaponFire() // FUNCTION: SHH 0x10aefab0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5301,8 +5301,8 @@ bool char_script_Human::Ranged_HandleWeaponFire() // FUNCTION: SHH 0x10aefab0
 
 
 
-
-
+// Fires a shotgun blast as 15 shots: 10 with the center spread, then 5 with the wild spread. Leaves the
+// inaccuracy at the wild spread. Nothing calls this.
 void char_script_Human::Ranged_HandleShotgunFire(float rCenterSpread, float rWildSpread) // FUNCTION: SHH 0x10aefb10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5318,9 +5318,9 @@ void char_script_Human::Ranged_HandleShotgunFire(float rCenterSpread, float rWil
 
 
 
-
-
-
+// Fires a fully automatic gun while the trigger is held, one shot every AutomaticFireRate ticks. Stops the
+// firing clip when the trigger is released, the ammo runs out or the combat wheel is open. Returns true if it
+// fired.
 bool char_script_Human::Ranged_HandleAutomaticFire() // FUNCTION: SHH 0x10aefb90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5358,8 +5358,8 @@ bool char_script_Human::Ranged_HandleAutomaticFire() // FUNCTION: SHH 0x10aefb90
 
 
 
-
-
+// Sets bActionDoubleTap when the action button is pressed twice within 35 ticks. The flag stays set until 35
+// ticks have passed since the last press.
 void char_script_Human::Interact_DetectActionDoubleTap() // FUNCTION: SHH 0x10aefcd0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5383,9 +5383,9 @@ void char_script_Human::Interact_DetectActionDoubleTap() // FUNCTION: SHH 0x10ae
 
 
 
-
-
-
+// Returns true if the character may interact now: the action button was pressed in the last 15 ticks (or a grab
+// is forced), and it is not busy, fighting, coughing, investigating or using a mesh, nor is the combat wheel
+// button held.
 bool char_script_Human::Interact_ValidateStatusAndInput() // FUNCTION: SHH 0x10aefd90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5421,8 +5421,8 @@ bool char_script_Human::Interact_ValidateStatusAndInput() // FUNCTION: SHH 0x10a
 
 
 
-
-
+// Chooses what the action button does, in this order: pick up an object, investigate (only the player's Alex),
+// use an interactive mesh, use a trigger, drop a temporary weapon. Returns false if there is nothing to do.
 bool char_script_Human::Interact_DetermineActionType() // FUNCTION: SHH 0x10aeff80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5473,9 +5473,9 @@ bool char_script_Human::Interact_DetermineActionType() // FUNCTION: SHH 0x10aeff
 
 
 
-
-
-
+// Looks each tick for something to interact with and carries out the action when the button is pressed. For the
+// player's Alex it also shows or hides the "take" prompt, and turns interactive meshes off while he aims,
+// fights or stalks a target.
 void char_script_Human::Interact_ProcessAction() // FUNCTION: SHH 0x10af0130
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5568,9 +5568,9 @@ void char_script_Human::Interact_ProcessAction() // FUNCTION: SHH 0x10af0130
 
 
 
-
-
-
+// Picks up the object in reach. The player first sees it in the pickup view; when the view has closed, an item
+// that is equipped on pickup goes into the inventory. If the item cannot be taken, the player gets a message
+// instead. Anyone else takes it at once.
 void char_script_Human::Interact_CheckReachForPickup() // FUNCTION: SHH 0x10af0990
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5670,8 +5670,8 @@ void char_script_Human::Interact_CheckReachForPickup() // FUNCTION: SHH 0x10af09
 
 
 
-
-
+// Takes the object from the world into the inventory and, if it is to be used at once, into the hand and its
+// weapon slot. If that fails, the character goes back to the weapon it had before.
 void char_script_Human::Interact_EquipPickupFromWorld() // FUNCTION: SHH 0x10af0c50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5755,7 +5755,7 @@ void char_script_Human::Interact_EquipPickupFromWorld() // FUNCTION: SHH 0x10af0
 
 
 
-
+// Returns true if nothing is equipped and an item is selected that could be taken into the hand.
 bool char_script_Human::Item_CanEquipSelected() // FUNCTION: SHH 0x10af0f60
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5767,8 +5767,8 @@ bool char_script_Human::Item_CanEquipSelected() // FUNCTION: SHH 0x10af0f60
 
 
 
-
-
+// Takes the selected item into the hand. With bPlayAnimation it only asks for it, and the equip controls play
+// the clip later. Without it, the item is in the hand at once, but a temporary weapon is not equipped this way.
 void char_script_Human::Item_EquipSelected(bool bPlayAnimation) // FUNCTION: SHH 0x10af0fa0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5797,8 +5797,8 @@ void char_script_Human::Item_EquipSelected(bool bPlayAnimation) // FUNCTION: SHH
 
 
 
-
-
+// Puts away the item in the hand; a temporary weapon is dropped instead. With bPlayAnimation it only asks for
+// it, and the equip controls play the clip later.
 void char_script_Human::Item_UnequipSelected(bool bPlayAnimation) // FUNCTION: SHH 0x10af10c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5820,8 +5820,8 @@ void char_script_Human::Item_UnequipSelected(bool bPlayAnimation) // FUNCTION: S
 
 
 
-
-
+// Updates everything about the item in the hand for this tick: status, target, reticle, accuracy and weapon
+// state.
 void char_script_Human::Item_ProcessControls() // FUNCTION: SHH 0x10af1160
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5843,8 +5843,8 @@ void char_script_Human::Item_ProcessControls() // FUNCTION: SHH 0x10af1160
 
 
 
-
-
+// Refreshes the flags that say whether the character is fighting, equipping, packing, aiming, firing or
+// reloading, and which weapons it owns.
 void char_script_Human::Item_UpdateEquipmentStatus() // FUNCTION: SHH 0x10af11b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5867,9 +5867,9 @@ void char_script_Human::Item_UpdateEquipmentStatus() // FUNCTION: SHH 0x10af11b0
 
 
 
-
-
-
+// Runs the weapon through its states: ready, firing, reloading and equipping. Only the ready state takes new
+// input, and not during fully committed sequences. Reloading and equipping also lower the accuracy. Does
+// nothing during a dialogue.
 void char_script_Human::Item_UpdateWeaponState() // FUNCTION: SHH 0x10af12a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5932,8 +5932,8 @@ void char_script_Human::Item_UpdateWeaponState() // FUNCTION: SHH 0x10af12a0
 
 
 
-
-
+// Sets the point that the weapon aims at: the targeted bone of the stalk target, else the position of the AI's
+// target, or for the player a point 500 units in front of the camera.
 void char_script_Human::Item_UpdateTarget() // FUNCTION: SHH 0x10af1440
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -5956,9 +5956,9 @@ void char_script_Human::Item_UpdateTarget() // FUNCTION: SHH 0x10af1440
 
 
 
-
-
-
+// Changes the weapon when the combat wheel or the script asks for it. A weapon in the hand is packed first, and
+// it is remembered whether to equip the next one again in the stalk or aiming state. Without a request, it
+// makes sure that the selected weapon matches the one in the hand.
 void char_script_Human::Item_ProcessEquipControls() // FUNCTION: SHH 0x10af1580
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6095,8 +6095,8 @@ void char_script_Human::Item_ProcessEquipControls() // FUNCTION: SHH 0x10af1580
 
 
 
-
-
+// Puts a weapon into the hand at once, without a clip, and selects its slot: ranged, melee or temporary. An ID
+// of -1 does nothing.
 void char_script_Human::Item_SwitchEquipTypeImmediate(int iPickupID) // FUNCTION: SHH 0x10af1c80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6137,8 +6137,8 @@ void char_script_Human::Item_SwitchEquipTypeImmediate(int iPickupID) // FUNCTION
 
 
 
-
-
+// Carries out a change between equipped and not equipped. Playing the clip, it packs or drops the old weapon,
+// or draws the new one; the animations of moving and aiming are changed to suit the weapon in both cases.
 void char_script_Human::Item_SwitchEquipType(bool bPlayAnimation) // FUNCTION: SHH 0x10af1dd0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6233,8 +6233,8 @@ void char_script_Human::Item_SwitchEquipType(bool bPlayAnimation) // FUNCTION: S
 
 
 
-
-
+// Plays the sound of the weapon that was just equipped, and starts the idling engine of the saw or stops it for
+// any other weapon. Upgraded guns have their own sound. Silent in the first frame.
 void char_script_Human::Item_PlayEquipSFX() // FUNCTION: SHH 0x10af2080
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6311,8 +6311,8 @@ void char_script_Human::Item_PlayEquipSFX() // FUNCTION: SHH 0x10af2080
 
 
 
-
-
+// Replaces the aiming, firing, equip and reload clips by those of the selected gun. The rifle shares most of
+// them with the shotgun; any other gun uses the pistol clips.
 void char_script_Human::Item_SwitchToRanged() // FUNCTION: SHH 0x10af24a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6369,8 +6369,8 @@ void char_script_Human::Item_SwitchToRanged() // FUNCTION: SHH 0x10af24a0
 
 
 
-
-
+// Replaces the equip, pack and stalking clips by those of the selected melee weapon. Axe and sword use the pipe
+// clips. Any other item gets the bare-hands equip and pack clips and leaves the stalking clips alone.
 void char_script_Human::Item_SwitchToMelee() // FUNCTION: SHH 0x10af2750
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6426,7 +6426,7 @@ void char_script_Human::Item_SwitchToMelee() // FUNCTION: SHH 0x10af2750
 
 
 
-
+// Restores the original equip, pack and stalking clips when no weapon is in the hand.
 void char_script_Human::Item_SwitchToBareHands() // FUNCTION: SHH 0x10af29b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6447,9 +6447,9 @@ void char_script_Human::Item_SwitchToBareHands() // FUNCTION: SHH 0x10af29b0
 
 
 
-
-
-
+// Swaps the idle, look, walk and turn animations for the set that fits the equipped weapon, or restores the
+// unarmed set. Then blends to the new version of the current animation over iTweenFrames, or, when pack and
+// equip animations are disabled, only sets a flag so that the idle and stalk states do it.
 void char_script_Human::Item_UpdateWeaponOverrides(int iTweenFrames) // FUNCTION: SHH 0x10af2a30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6592,8 +6592,8 @@ void char_script_Human::Item_UpdateWeaponOverrides(int iTweenFrames) // FUNCTION
 
 
 
-
-
+// Returns true while a weapon is being drawn on layer 1, or while one of the six pickup animations plays. The
+// other weapons' equip animations replace Pistol_Equip, so testing that one is enough.
 bool char_script_Human::Item_IsEquipping() // FUNCTION: SHH 0x10af30d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6610,8 +6610,8 @@ bool char_script_Human::Item_IsEquipping() // FUNCTION: SHH 0x10af30d0
 
 
 
-
-
+// Returns true while the pack animation plays, as the main sequence or on layer 1. Has a side effect: with
+// PackTweenOut set, a pack on layer 1 is cut short when a weapon is due to be equipped again.
 bool char_script_Human::Item_IsPacking() // FUNCTION: SHH 0x10af3360
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6638,8 +6638,8 @@ bool char_script_Human::Item_IsPacking() // FUNCTION: SHH 0x10af3360
 
 
 
-
-
+// Returns true if an equipped weapon is ready to fire: no shot, equip or pack in progress, the fire timer at 0
+// and no blending on animation slots 0, 1 and 7. Whether the character really aims is not checked.
 bool char_script_Human::Item_IsAiming() // FUNCTION: SHH 0x10af3410
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6650,7 +6650,7 @@ bool char_script_Human::Item_IsAiming() // FUNCTION: SHH 0x10af3410
 
 
 
-
+// Returns true while a recoil animation plays, as the main sequence or on layer 1.
 bool char_script_Human::Item_IsFiring() // FUNCTION: SHH 0x10af34b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6660,7 +6660,7 @@ bool char_script_Human::Item_IsFiring() // FUNCTION: SHH 0x10af34b0
 
 
 
-
+// Returns true while a reload animation, third-person or first-person, plays on layer 1.
 bool char_script_Human::Item_IsReloading() // FUNCTION: SHH 0x10af3500
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6672,7 +6672,7 @@ bool char_script_Human::Item_IsReloading() // FUNCTION: SHH 0x10af3500
 
 
 
-
+// Returns true if the character holds any item. The bare-hands pickup counts as an item here.
 bool char_script_Human::Item_IsAnythingInHand() // FUNCTION: SHH 0x10af3560
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6682,7 +6682,7 @@ bool char_script_Human::Item_IsAnythingInHand() // FUNCTION: SHH 0x10af3560
 
 
 
-
+// Returns true if the item in hand is the one that is selected in the inventory.
 bool char_script_Human::Item_IsSelectedInHand() // FUNCTION: SHH 0x10af35b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6693,7 +6693,7 @@ bool char_script_Human::Item_IsSelectedInHand() // FUNCTION: SHH 0x10af35b0
 
 
 
-
+// Returns true if the selected item is a one-handed temporary weapon (equip type 5).
 bool char_script_Human::Item_Is1HTempSelected() // FUNCTION: SHH 0x10af35e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6703,7 +6703,7 @@ bool char_script_Human::Item_Is1HTempSelected() // FUNCTION: SHH 0x10af35e0
 
 
 
-
+// Returns true if the selected item is a two-handed temporary weapon (equip type 6).
 bool char_script_Human::Item_Is2HTempSelected() // FUNCTION: SHH 0x10af3620
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6714,7 +6714,7 @@ bool char_script_Human::Item_Is2HTempSelected() // FUNCTION: SHH 0x10af3620
 
 
 
-
+// Returns true if the item in hand is a one-handed temporary weapon (equip type 5).
 bool char_script_Human::Item_Is1HTempInHand() // FUNCTION: SHH 0x10af3660
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6724,7 +6724,7 @@ bool char_script_Human::Item_Is1HTempInHand() // FUNCTION: SHH 0x10af3660
 
 
 
-
+// Returns true if the item in hand is a two-handed temporary weapon (equip type 6).
 bool char_script_Human::Item_Is2HTempInHand() // FUNCTION: SHH 0x10af36a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6735,7 +6735,7 @@ bool char_script_Human::Item_Is2HTempInHand() // FUNCTION: SHH 0x10af36a0
 
 
 
-
+// Returns true if the item in hand is a one-handed melee weapon (equip type 1).
 bool char_script_Human::Item_Is1HMeleeInHand() // FUNCTION: SHH 0x10af36e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6745,7 +6745,7 @@ bool char_script_Human::Item_Is1HMeleeInHand() // FUNCTION: SHH 0x10af36e0
 
 
 
-
+// Returns true if the item in hand is a two-handed melee weapon (equip type 2).
 bool char_script_Human::Item_Is2HMeleeInHand() // FUNCTION: SHH 0x10af3720
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6756,7 +6756,7 @@ bool char_script_Human::Item_Is2HMeleeInHand() // FUNCTION: SHH 0x10af3720
 
 
 
-
+// Returns true if the item in hand is a one-handed firearm (equip type 3).
 bool char_script_Human::Item_Is1HRangedInHand() // FUNCTION: SHH 0x10af3760
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6766,7 +6766,7 @@ bool char_script_Human::Item_Is1HRangedInHand() // FUNCTION: SHH 0x10af3760
 
 
 
-
+// Returns true if the item in hand is a two-handed firearm (equip type 4).
 bool char_script_Human::Item_Is2HRangedInHand() // FUNCTION: SHH 0x10af37a0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6777,7 +6777,7 @@ bool char_script_Human::Item_Is2HRangedInHand() // FUNCTION: SHH 0x10af37a0
 
 
 
-
+// Returns true if the item in hand is the shotgun. The rifle does not count.
 bool char_script_Human::Item_IsShotgunInHand() // FUNCTION: SHH 0x10af37e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6787,7 +6787,7 @@ bool char_script_Human::Item_IsShotgunInHand() // FUNCTION: SHH 0x10af37e0
 
 
 
-
+// Returns true if the weapon in hand can fire automatically.
 bool char_script_Human::Item_IsFullAutoInHand() // FUNCTION: SHH 0x10af3810
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6796,9 +6796,9 @@ bool char_script_Human::Item_IsFullAutoInHand() // FUNCTION: SHH 0x10af3810
 
 
 
-
-
-
+// Returns true if a character holds the given weapon: 1 bare hands, 2 large knife, 3 dagger, 4 pipe, 5 axe, 6
+// saw, 7 sword, 8 pistol, 9 shotgun, 10 rifle, 11 laser. An iTarget of -1 means this character, a positive one
+// is another character's ID, and 0 always gives false.
 bool char_script_Human::Item_IsWeaponInHand(int iWeaponType, int iTarget) // FUNCTION: SHH 0x10af3830
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6845,7 +6845,7 @@ bool char_script_Human::Item_IsWeaponInHand(int iWeaponType, int iTarget) // FUN
 	}
 	return bWeaponInHand;
 }
-
+// Turns a valve by button mashing. Without presses the turn stops, then valve and gate run backwards.
 void char_script_Human::Valve_TurnStruggle() // FUNCTION: SHH 0x10af3a20
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6889,8 +6889,8 @@ void char_script_Human::Valve_TurnStruggle() // FUNCTION: SHH 0x10af3a20
 
 
 
-
-
+// Button mashing while the valve spins back: presses slow it down until it stops and turns forward again.
+// Without presses it spins back ever faster. The dodge button (command 6) ends the interaction.
 void char_script_Human::Valve_TurnStruggleReverse() // FUNCTION: SHH 0x10af3c50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);
@@ -6939,8 +6939,8 @@ void char_script_Human::Valve_TurnStruggleReverse() // FUNCTION: SHH 0x10af3c50
 
 
 
-
-
+// Starts the out-of-breath sound for the player's character while he runs, once the current animation has
+// played for 52 ticks. Does nothing while the sound is still playing.
 void char_script_Human::PlayBreathingSounds() // FUNCTION: SHH 0x10af3e80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Human);

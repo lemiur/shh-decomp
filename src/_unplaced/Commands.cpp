@@ -96,7 +96,7 @@ const TIDString g_idsCommandSweetHackTurnLeft = TIDStringLiteral("COMMAND_SWEET_
 const TIDString g_idsCommandSweetHackTurnRight = TIDStringLiteral("COMMAND_SWEET_HACK_TURN_RIGHT"); // 0x11a943b4
 const TIDString g_idsCommandSweetHackLookUp = TIDStringLiteral("COMMAND_SWEET_HACK_LOOK_UP"); // 0x11a9442c
 const TIDString g_idsCommandSweetHackLookDown = TIDStringLiteral("COMMAND_SWEET_HACK_LOOK_DOWN"); // 0x11a94504
-
+// Converts an input command name to its command number. Unknown names give 0x5d, the invalid command.
 unsigned char TIDStringToCommand(const TIDString& id) // FUNCTION: SHH 0x1030d460
 {
 	if (id == g_idsCommandInvalid) return 0x5d;
@@ -186,7 +186,7 @@ unsigned char TIDStringToCommand(const TIDString& id) // FUNCTION: SHH 0x1030d46
 	else if (id == g_idsCommandSweetHackLookDown) return 0x5c;
 	else return 0x5d;
 }
-
+// Converts a command number to its name. Numbers without a command give COMMAND_INVALID.
 const TIDString& CommandToTIDString(unsigned char cmd) // FUNCTION: SHH 0x1030e050
 {
 	if (cmd == 0x5d) return g_idsCommandInvalid;

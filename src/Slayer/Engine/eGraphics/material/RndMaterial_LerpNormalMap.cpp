@@ -167,7 +167,7 @@ void TRndMaterial_LerpNormalMap::Enable() // FUNCTION: SHH 0x110b1450
 
 
 
-// Sets the object's opaque flag and always keeps it out of the depth pre-pass, whatever the blend mode.
+// Marks the object as opaque only if the material is, and always keeps it out of the depth pre-pass.
 void TRndMaterial_LerpNormalMap::AttachToRenderable(TRndRenderable* pRenderable) // FUNCTION: SHH 0x110b1ad0
 {
 	AttachCommonToRenderable(pRenderable);

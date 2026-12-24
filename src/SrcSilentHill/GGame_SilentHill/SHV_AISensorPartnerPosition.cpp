@@ -38,8 +38,8 @@
 
 
 
-
-
+// Attaches the sensor to the AI. The defaults (64 and 48 units) are set after the database was read, so they
+// replace the values from it until the database is reloaded.
 void TAISensorPartnerPosition::InitSensor(EAISensorType eSensorType, TAI* pAI) // FUNCTION: SHH 0x10dff290
 {
 	Parent::InitSensor(eSensorType, pAI);
@@ -56,8 +56,8 @@ void TAISensorPartnerPosition::InitSensor(EAISensorType eSensorType, TAI* pAI) /
 
 
 
-
-
+// Reads how close a partner may come before the AI makes room, and how far the AI then moves. Missing fields
+// keep the present values.
 void TAISensorPartnerPosition::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10dff2e0
 {
 	Parent::NotifyDatabaseRefreshed();
@@ -80,9 +80,9 @@ void TAISensorPartnerPosition::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10df
 
 
 
-
-
-
+// Checks whether the AI stands in its partner's way. Without a primary partner, the player counts as the
+// partner unless the AI is hostile to the player. If the AI has a goal other than following, it is also made to
+// choose an action again.
 bool TAISensorPartnerPosition::UpdateSensor() // FUNCTION: SHH 0x10dff460
 {
 
@@ -119,9 +119,9 @@ bool TAISensorPartnerPosition::UpdateSensor() // FUNCTION: SHH 0x10dff460
 
 
 
-
-
-
+// Makes a standing AI want to step aside when its moving partner comes too close. It tries straight away from
+// the partner first, then 30 and 90 degrees to either side. While the AI uses an interactive mesh, an existing
+// wish to move is dropped instead.
 void TAISensorPartnerPosition::CheckIfBlockingPartner(unsigned int hPartner) // FUNCTION: SHH 0x10dff540
 {
 

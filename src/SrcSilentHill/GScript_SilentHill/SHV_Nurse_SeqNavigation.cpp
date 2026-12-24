@@ -8,8 +8,8 @@
 
 
 
-
-
+// First of the three ordinary idle loops, in which she is not frozen in a pose. An alert nurse picks one at
+// random. She also goes to this one after waking from a pose.
 short sq_idx_Nurse_Idle;
 SCRIPT_SEQUENCE(seq_Nurse_Idle, char_script_Nurse, "Nurse_Idle", sq_idx_Nurse_Idle) // FUNCTION: SHH 0x10a2c680
 
@@ -30,7 +30,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Idle, char_script_Nurse) // FUNCTION: SHH 0x10a2c
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Idle)
 
 
-
+// Second ordinary idle loop, chosen at random by Nav_SelectIdleSequence().
 short sq_idx_Nurse_Idle1;
 SCRIPT_SEQUENCE(seq_Nurse_Idle1, char_script_Nurse, "Nurse_Idle1", sq_idx_Nurse_Idle1) // FUNCTION: SHH 0x10a2c830
 
@@ -51,7 +51,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Idle1, char_script_Nurse) // FUNCTION: SHH 0x10a2
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Idle1)
 
 
-
+// Third ordinary idle loop, chosen at random by Nav_SelectIdleSequence().
 short sq_idx_Nurse_Idle2;
 SCRIPT_SEQUENCE(seq_Nurse_Idle2, char_script_Nurse, "Nurse_Idle2", sq_idx_Nurse_Idle2) // FUNCTION: SHH 0x10a2c9e0
 
@@ -71,7 +71,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Idle2, char_script_Nurse) // FUNCTION: SHH 0x10a2
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Idle2)
 
-
+// Frozen pose 1 of a relaxed nurse. The bPose flags pick the matching twitch and wake-up clips.
 short sq_idx_Nurse_Pose1;
 SCRIPT_SEQUENCE(seq_Nurse_Pose1, char_script_Nurse, "Nurse_Pose1", sq_idx_Nurse_Pose1) // FUNCTION: SHH 0x10a2cb90
 
@@ -96,7 +96,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose1, char_script_Nurse) // FUNCTION: SHH 0x10a2
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose1)
 
 
-
+// Twitch in pose 1, played when a relaxed nurse hears running or an impact. Goes back to the pose.
 short sq_idx_Nurse_Pose1_Twitch;
 SCRIPT_SEQUENCE(seq_Nurse_Pose1_Twitch, char_script_Nurse, "Nurse_Pose1_Twitch", sq_idx_Nurse_Pose1_Twitch) // FUNCTION: SHH 0x10a2cd70
 
@@ -124,7 +124,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose1_Twitch, char_script_Nurse) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose1_Twitch)
 
-
+// Takes the nurse from an ordinary idle back into pose 1 after she has lost interest.
 short sq_idx_Nurse_Pose1_Cooldown;
 SCRIPT_SEQUENCE(seq_Nurse_Pose1_Cooldown, char_script_Nurse, "Nurse_Pose1_Cooldown", sq_idx_Nurse_Pose1_Cooldown) // FUNCTION: SHH 0x10a2cfa0
 
@@ -153,7 +153,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose1_Cooldown, char_script_Nurse) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose1_Cooldown)
 
 
-
+// Wakes the nurse from pose 1. Ends in the first ordinary idle loop.
 short sq_idx_Nurse_Pose1_Alert;
 SCRIPT_SEQUENCE(seq_Nurse_Pose1_Alert, char_script_Nurse, "Nurse_Pose1_Alert", sq_idx_Nurse_Pose1_Alert) // FUNCTION: SHH 0x10a2d1d0
 
@@ -182,7 +182,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose1_Alert, char_script_Nurse) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose1_Alert)
 
 
-
+// Frozen pose 2 of a relaxed nurse. Works like pose 1 with its own clips.
 short sq_idx_Nurse_Pose2;
 SCRIPT_SEQUENCE(seq_Nurse_Pose2, char_script_Nurse, "Nurse_Pose2", sq_idx_Nurse_Pose2) // FUNCTION: SHH 0x10a2d400
 
@@ -207,7 +207,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose2, char_script_Nurse) // FUNCTION: SHH 0x10a2
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose2)
 
 
-
+// Twitch in pose 2 after a noise that is not enough to wake her. Goes back to the pose.
 short sq_idx_Nurse_Pose2_Twitch;
 SCRIPT_SEQUENCE(seq_Nurse_Pose2_Twitch, char_script_Nurse, "Nurse_Pose2_Twitch", sq_idx_Nurse_Pose2_Twitch) // FUNCTION: SHH 0x10a2d5e0
 
@@ -235,7 +235,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose2_Twitch, char_script_Nurse) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose2_Twitch)
 
-
+// Calms the nurse down into pose 2.
 short sq_idx_Nurse_Pose2_Cooldown;
 SCRIPT_SEQUENCE(seq_Nurse_Pose2_Cooldown, char_script_Nurse, "Nurse_Pose2_Cooldown", sq_idx_Nurse_Pose2_Cooldown) // FUNCTION: SHH 0x10a2d810
 
@@ -264,7 +264,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose2_Cooldown, char_script_Nurse) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose2_Cooldown)
 
 
-
+// Wakes the nurse from pose 2, then plays the first ordinary idle loop.
 short sq_idx_Nurse_Pose2_Alert;
 SCRIPT_SEQUENCE(seq_Nurse_Pose2_Alert, char_script_Nurse, "Nurse_Pose2_Alert", sq_idx_Nurse_Pose2_Alert) // FUNCTION: SHH 0x10a2da40
 
@@ -293,7 +293,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose2_Alert, char_script_Nurse) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose2_Alert)
 
 
-
+// Frozen pose 3 of a relaxed nurse. Works like pose 1 with its own clips.
 short sq_idx_Nurse_Pose3;
 SCRIPT_SEQUENCE(seq_Nurse_Pose3, char_script_Nurse, "Nurse_Pose3", sq_idx_Nurse_Pose3) // FUNCTION: SHH 0x10a2dc70
 
@@ -319,7 +319,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose3, char_script_Nurse) // FUNCTION: SHH 0x10a2
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose3)
 
 
-
+// Twitch in pose 3 after a noise that is not enough to wake her. Goes back to the pose.
 short sq_idx_Nurse_Pose3_Twitch;
 SCRIPT_SEQUENCE(seq_Nurse_Pose3_Twitch, char_script_Nurse, "Nurse_Pose3_Twitch", sq_idx_Nurse_Pose3_Twitch) // FUNCTION: SHH 0x10a2de50
 
@@ -347,7 +347,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose3_Twitch, char_script_Nurse) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose3_Twitch)
 
-
+// Calms the nurse down into pose 3.
 short sq_idx_Nurse_Pose3_Cooldown;
 SCRIPT_SEQUENCE(seq_Nurse_Pose3_Cooldown, char_script_Nurse, "Nurse_Pose3_Cooldown", sq_idx_Nurse_Pose3_Cooldown) // FUNCTION: SHH 0x10a2e080
 
@@ -376,7 +376,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose3_Cooldown, char_script_Nurse) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose3_Cooldown)
 
 
-
+// Wakes the nurse from pose 3, then plays the first ordinary idle loop.
 short sq_idx_Nurse_Pose3_Alert;
 SCRIPT_SEQUENCE(seq_Nurse_Pose3_Alert, char_script_Nurse, "Nurse_Pose3_Alert", sq_idx_Nurse_Pose3_Alert) // FUNCTION: SHH 0x10a2e2b0
 
@@ -405,7 +405,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose3_Alert, char_script_Nurse) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose3_Alert)
 
 
-
+// Frozen pose 4 of a relaxed nurse. Works like pose 1 with its own clips.
 short sq_idx_Nurse_Pose4;
 SCRIPT_SEQUENCE(seq_Nurse_Pose4, char_script_Nurse, "Nurse_Pose4", sq_idx_Nurse_Pose4) // FUNCTION: SHH 0x10a2e4e0
 
@@ -430,7 +430,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose4, char_script_Nurse) // FUNCTION: SHH 0x10a2
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose4)
 
 
-
+// Twitch in pose 4 after a noise that is not enough to wake her. Goes back to the pose.
 short sq_idx_Nurse_Pose4_Twitch;
 SCRIPT_SEQUENCE(seq_Nurse_Pose4_Twitch, char_script_Nurse, "Nurse_Pose4_Twitch", sq_idx_Nurse_Pose4_Twitch) // FUNCTION: SHH 0x10a2e6c0
 
@@ -458,7 +458,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose4_Twitch, char_script_Nurse) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose4_Twitch)
 
-
+// Calms the nurse down into pose 4.
 short sq_idx_Nurse_Pose4_Cooldown;
 SCRIPT_SEQUENCE(seq_Nurse_Pose4_Cooldown, char_script_Nurse, "Nurse_Pose4_Cooldown", sq_idx_Nurse_Pose4_Cooldown) // FUNCTION: SHH 0x10a2e8f0
 
@@ -487,7 +487,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose4_Cooldown, char_script_Nurse) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose4_Cooldown)
 
 
-
+// Wakes the nurse from pose 4, then plays the first ordinary idle loop.
 short sq_idx_Nurse_Pose4_Alert;
 SCRIPT_SEQUENCE(seq_Nurse_Pose4_Alert, char_script_Nurse, "Nurse_Pose4_Alert", sq_idx_Nurse_Pose4_Alert) // FUNCTION: SHH 0x10a2eb20
 
@@ -516,7 +516,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose4_Alert, char_script_Nurse) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose4_Alert)
 
 
-
+// Frozen pose 5 of a relaxed nurse. Works like pose 1 with its own clips.
 short sq_idx_Nurse_Pose5;
 SCRIPT_SEQUENCE(seq_Nurse_Pose5, char_script_Nurse, "Nurse_Pose5", sq_idx_Nurse_Pose5) // FUNCTION: SHH 0x10a2ed50
 
@@ -541,7 +541,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose5, char_script_Nurse) // FUNCTION: SHH 0x10a2
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose5)
 
 
-
+// Twitch in pose 5 after a noise that is not enough to wake her. Goes back to the pose.
 short sq_idx_Nurse_Pose5_Twitch;
 SCRIPT_SEQUENCE(seq_Nurse_Pose5_Twitch, char_script_Nurse, "Nurse_Pose5_Twitch", sq_idx_Nurse_Pose5_Twitch) // FUNCTION: SHH 0x10a2ef30
 
@@ -569,7 +569,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose5_Twitch, char_script_Nurse) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose5_Twitch)
 
-
+// Calms the nurse down into pose 5.
 short sq_idx_Nurse_Pose5_Cooldown;
 SCRIPT_SEQUENCE(seq_Nurse_Pose5_Cooldown, char_script_Nurse, "Nurse_Pose5_Cooldown", sq_idx_Nurse_Pose5_Cooldown) // FUNCTION: SHH 0x10a2f160
 
@@ -598,7 +598,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose5_Cooldown, char_script_Nurse) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose5_Cooldown)
 
 
-
+// Wakes the nurse from pose 5, then plays the first ordinary idle loop.
 short sq_idx_Nurse_Pose5_Alert;
 SCRIPT_SEQUENCE(seq_Nurse_Pose5_Alert, char_script_Nurse, "Nurse_Pose5_Alert", sq_idx_Nurse_Pose5_Alert) // FUNCTION: SHH 0x10a2f390
 
@@ -626,8 +626,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Pose5_Alert, char_script_Nurse) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Pose5_Alert)
 
-
-
+// First forward walk clip. At the end of each loop it moves the shared choice of walk clips on by one, but does
+// not play the clip it gets.
 short sq_idx_Nurse_WalkF_1;
 SCRIPT_SEQUENCE(seq_Nurse_WalkF_1, char_script_Nurse, "Nurse_WalkF_1", sq_idx_Nurse_WalkF_1) // FUNCTION: SHH 0x10a2f5c0
 
@@ -661,7 +661,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_1, char_script_Nurse) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkF_1)
 
 
-
+// Sidestep to the left. The stalk code always chooses this clip when the nurse moves around her target.
 short sq_idx_Nurse_WalkL;
 SCRIPT_SEQUENCE(seq_Nurse_WalkL, char_script_Nurse, "Nurse_WalkL", sq_idx_Nurse_WalkL) // FUNCTION: SHH 0x10a2f800
 
@@ -695,7 +695,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkL, char_script_Nurse) // FUNCTION: SHH 0x10a2
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkL)
 
 
-
+// Sidestep to the right. The only code that would choose it is never reached.
 short sq_idx_Nurse_WalkR;
 SCRIPT_SEQUENCE(seq_Nurse_WalkR, char_script_Nurse, "Nurse_WalkR", sq_idx_Nurse_WalkR) // FUNCTION: SHH 0x10a2fa00
 
@@ -728,7 +728,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkR, char_script_Nurse) // FUNCTION: SHH 0x10a2
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkR)
 
-
+// Backward walk. The only code that would choose it is never reached.
 short sq_idx_Nurse_WalkB;
 SCRIPT_SEQUENCE(seq_Nurse_WalkB, char_script_Nurse, "Nurse_WalkB", sq_idx_Nurse_WalkB) // FUNCTION: SHH 0x10a2fc00
 
@@ -761,7 +761,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkB, char_script_Nurse) // FUNCTION: SHH 0x10a2
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkB)
 
-
+// Second forward walk clip. Moves the shared choice of walk clips on by one at the end of each loop.
 short sq_idx_Nurse_WalkF_2;
 SCRIPT_SEQUENCE(seq_Nurse_WalkF_2, char_script_Nurse, "Nurse_WalkF_2", sq_idx_Nurse_WalkF_2) // FUNCTION: SHH 0x10a2fe00
 
@@ -793,7 +793,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_2, char_script_Nurse) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkF_2)
 
 
-
+// Third forward walk clip. Moves the shared choice of walk clips on by one at the end of each loop.
 short sq_idx_Nurse_WalkF_3;
 SCRIPT_SEQUENCE(seq_Nurse_WalkF_3, char_script_Nurse, "Nurse_WalkF_3", sq_idx_Nurse_WalkF_3) // FUNCTION: SHH 0x10a30030
 
@@ -825,7 +825,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_WalkF_3, char_script_Nurse) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_WalkF_3)
 
 
-
+// Quarter turn to the right on the spot. Loops without the movement stored in the clip.
 short sq_idx_Nurse_TurnR;
 SCRIPT_SEQUENCE(seq_Nurse_TurnR, char_script_Nurse, "Nurse_TurnR", sq_idx_Nurse_TurnR) // FUNCTION: SHH 0x10a30260
 
@@ -859,7 +859,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_TurnR, char_script_Nurse) // FUNCTION: SHH 0x10a3
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_TurnR)
 
-
+// Quarter turn to the left on the spot. Loops without the movement stored in the clip.
 short sq_idx_Nurse_TurnL;
 SCRIPT_SEQUENCE(seq_Nurse_TurnL, char_script_Nurse, "Nurse_TurnL", sq_idx_Nurse_TurnL) // FUNCTION: SHH 0x10a30470
 
@@ -894,8 +894,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_TurnL, char_script_Nurse) // FUNCTION: SHH 0x10a3
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_TurnL)
 
-
-
+// Half turn to the right on the spot. The clip itself turns the nurse. From frame 55 she is also turned until
+// her back is towards the target.
 short sq_idx_Nurse_TurnR_180;
 SCRIPT_SEQUENCE(seq_Nurse_TurnR_180, char_script_Nurse, "Nurse_TurnR_180", sq_idx_Nurse_TurnR_180) // FUNCTION: SHH 0x10a30680
 bool bRotating = false;
@@ -944,7 +944,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_TurnR_180, char_script_Nurse) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_TurnR_180)
 
-
+// Half turn to the left on the spot. Works like TurnR_180, with its own copy of the rotation flag.
 short sq_idx_Nurse_TurnL_180;
 SCRIPT_SEQUENCE(seq_Nurse_TurnL_180, char_script_Nurse, "Nurse_TurnL_180", sq_idx_Nurse_TurnL_180) // FUNCTION: SHH 0x10a30a90
 bool bRotating = false;
@@ -993,7 +993,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_TurnL_180, char_script_Nurse) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_TurnL_180)
 
 
-
+// Forward run loop. Despite its name it plays a walk clip.
 short sq_idx_Nurse_RunF;
 SCRIPT_SEQUENCE(seq_Nurse_RunF, char_script_Nurse, "Nurse_RunF", sq_idx_Nurse_RunF) // FUNCTION: SHH 0x10a30ea0
 
@@ -1016,7 +1016,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_RunF)
 
 
 
-
+// Walk loop in every direction. Blends the four walk clips and the idle clip by direction of movement.
 short sq_idx_Nurse_Omni_Walk;
 SCRIPT_SEQUENCE(seq_Nurse_Omni_Walk, char_script_Nurse, "Nurse_Omni_Walk", sq_idx_Nurse_Omni_Walk) // FUNCTION: SHH 0x10a31060
 
@@ -1040,7 +1040,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Omni_Walk, char_script_Nurse) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Omni_Walk)
 
 
-
+// Run loop in every direction. It has exactly the same clips as Omni_Walk.
 short sq_idx_Nurse_Omni_Run;
 SCRIPT_SEQUENCE(seq_Nurse_Omni_Run, char_script_Nurse, "Nurse_Omni_Run", sq_idx_Nurse_Omni_Run) // FUNCTION: SHH 0x10a31230
 
@@ -1063,8 +1063,8 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Omni_Run, char_script_Nurse) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Omni_Run)
 
-
-
+// Stalk loop, which blends the four walk clips and the idle clip. She starts with it when she begins to stalk a
+// target.
 short sq_idx_Nurse_Omni_Stalk;
 SCRIPT_SEQUENCE(seq_Nurse_Omni_Stalk, char_script_Nurse, "Nurse_Omni_Stalk", sq_idx_Nurse_Omni_Stalk) // FUNCTION: SHH 0x10a31440
 
@@ -1087,7 +1087,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_Omni_Stalk, char_script_Nurse) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_Omni_Stalk)
 
 
-
+// Slashes a door open. All collisions are off until the clip ends and the nurse lets go of the door.
 short sq_idx_Nurse_IMS_Door_Open;
 SCRIPT_SEQUENCE(seq_Nurse_IMS_Door_Open, char_script_Nurse, "Nurse_IMS_Door_Open", sq_idx_Nurse_IMS_Door_Open) // FUNCTION: SHH 0x10a31600
 
@@ -1114,7 +1114,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_IMS_Door_Open, char_script_Nurse) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_IMS_Door_Open)
 
 
-
+// Opens a door with two slashes. The right-hand version uses the same clip as Door_Open_Bash.
 short sq_idx_Nurse_IMS_Door_Open_Bash_Right;
 SCRIPT_SEQUENCE(seq_Nurse_IMS_Door_Open_Bash_Right, char_script_Nurse, "Nurse_IMS_Door_Open_Bash_Right", sq_idx_Nurse_IMS_Door_Open_Bash_Right) // FUNCTION: SHH 0x10a31850
 
@@ -1141,7 +1141,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_IMS_Door_Open_Bash_Right, char_script_Nurse) // F
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_IMS_Door_Open_Bash_Right)
 
 
-
+// Slashes a door open. The right-hand version uses the same clip as Door_Open.
 short sq_idx_Nurse_IMS_Door_Open_Right;
 SCRIPT_SEQUENCE(seq_Nurse_IMS_Door_Open_Right, char_script_Nurse, "Nurse_IMS_Door_Open_Right", sq_idx_Nurse_IMS_Door_Open_Right) // FUNCTION: SHH 0x10a31aa0
 
@@ -1168,7 +1168,7 @@ SCRIPT_SEQUENCE_TICK(seq_Nurse_IMS_Door_Open_Right, char_script_Nurse) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_Nurse_IMS_Door_Open_Right)
 
 
-
+// Opens a door with two slashes. All collisions are off until the clip ends and the nurse lets go of the door.
 short sq_idx_Nurse_IMS_Door_Open_Bash;
 SCRIPT_SEQUENCE(seq_Nurse_IMS_Door_Open_Bash, char_script_Nurse, "Nurse_IMS_Door_Open_Bash", sq_idx_Nurse_IMS_Door_Open_Bash) // FUNCTION: SHH 0x10a31cf0
 

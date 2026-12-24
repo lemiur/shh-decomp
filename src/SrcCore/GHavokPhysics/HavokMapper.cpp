@@ -10,8 +10,8 @@ using namespace physics;
 
 
 
-
-
+// Compares two bone names without any "ragdoll_" in them, so that a ragdoll bone is paired with the skeleton
+// bone it stands for. Returns 0 if the names are the same.
 int physics::boneNameStringCompare(const char* _strA, const char* _strB) // FUNCTION: SHH 0x10f91330
 {
 	TString strA(_strA);
@@ -59,7 +59,7 @@ TRagdollMapper::TRagdollMapper(hkaSkeleton* pSkeletonA, hkaSkeleton* pSkeletonB)
 		pSkeletonA->m_referencePose[i].m_translation(2) *= METER_TO_INCH;
 	}
 }
-
+// Deletes both mappers and the mapping data.
 TRagdollMapper::~TRagdollMapper() // FUNCTION: SHH 0x10f91920
 {
 	if (m_pSkeletonMapperSkelToRag)
@@ -71,27 +71,27 @@ TRagdollMapper::~TRagdollMapper() // FUNCTION: SHH 0x10f91920
 	delete m_SkelToRag;
 }
 
-
+// Converts a pose of the animated skeleton to the ragdoll's bones.
 void TRagdollMapper::MapPoseStoR(const hkaPose* InPose, hkaPose* OutPose) // FUNCTION: SHH 0x10f919d0
 {
 	m_pSkeletonMapperSkelToRag->mapPose(*InPose, *OutPose, hkaSkeletonMapper::CURRENT_POSE);
 }
-
+// Converts a skeleton pose, given as model space transforms, to the ragdoll without applying constraints.
 void TRagdollMapper::MapPoseStoR(const hkQsTransform* poseAModel, const hkQsTransform* poseBOriginalLocal, hkQsTransform* poseBModelInOut) // FUNCTION: SHH 0x10f91a00
 {
 	m_pSkeletonMapperSkelToRag->mapPose(poseAModel, poseBOriginalLocal, poseBModelInOut, hkaSkeletonMapper::NO_CONSTRAINTS);
 }
-
+// Converts a pose of the ragdoll to the bones of the animated skeleton.
 void TRagdollMapper::MapPoseRtoS(const hkaPose* InPose, hkaPose* OutPose) // FUNCTION: SHH 0x10f91a30
 {
 	m_pSkeletonMapperRagToSkel->mapPose(*InPose, *OutPose, hkaSkeletonMapper::CURRENT_POSE);
 }
-
+// Converts a ragdoll pose, given as model space transforms, to the skeleton without applying constraints.
 void TRagdollMapper::MapPoseRtoS(const hkQsTransform* poseAModel, const hkQsTransform* poseBOriginalLocal, hkQsTransform* poseBModelInOut) // FUNCTION: SHH 0x10f91a60
 {
 	m_pSkeletonMapperRagToSkel->mapPose(poseAModel, poseBOriginalLocal, poseBModelInOut, hkaSkeletonMapper::NO_CONSTRAINTS);
 }
-
+// Returns the ragdoll bone that directly matches a skeleton bone, or -1 (unsigned) if there is none.
 unsigned int TRagdollMapper::MapSkelBoneToRagdollBone(unsigned int skelbone) // FUNCTION: SHH 0x10f91a90
 {
 	const hkaSkeletonMapperData::SimpleMapping* mapping = hkaSkeletonMapperUtils::findSimpleMapping(static_cast<short>(skelbone), *m_SkelToRag);

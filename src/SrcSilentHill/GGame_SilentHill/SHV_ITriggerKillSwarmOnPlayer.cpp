@@ -10,7 +10,7 @@
 
 
 INSTANCE_IMPLEMENT(ITriggerKillSwarmOnPlayer, IEntity) // FUNCTION: SHH 0x10e38e20 // FUNCTION: SHH 0x10e38e30 // FUNCTION: SHH 0x10e38e40 // FUNCTION: SHH 0x10e38e50 // FUNCTION: SHH 0x10e38e60
-
+// Kills the swarm bugs on or flying to the player, one shortly after the other. Only works while playing Alex.
 void ITriggerKillSwarmOnPlayer::Trigger() // FUNCTION: SHH 0x10e38ea0
 {
 	Parent::Trigger();
@@ -30,7 +30,7 @@ void ITriggerKillSwarmOnPlayer::Trigger() // FUNCTION: SHH 0x10e38ea0
 		}
 	}
 }
-
+// Returns the name of the icon that marks the trigger in the editor.
 const char* ITriggerKillSwarmOnPlayer::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e38fc0
 {
 	return "TriggerBound";

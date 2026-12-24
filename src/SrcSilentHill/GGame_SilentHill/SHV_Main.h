@@ -18,7 +18,7 @@ enum EGameMode
 
 
 
-
+// The game's own manager. Picks the game mode, carries saved data from map to map and draws the letterbox.
 struct TManager_SilentHill : public TManager_Base
 {
 	TManager_SilentHill();
@@ -41,7 +41,7 @@ struct TManager_SilentHill : public TManager_Base
 
 
 
-
+	// Does nothing. Called just before a map is unloaded.
 	virtual void Map_PreUnload() {} // FUNCTION: SHH 0x10dd9c80
 	virtual void Map_Unloaded();
 	virtual void Map_Completed();

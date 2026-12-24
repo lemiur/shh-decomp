@@ -25,12 +25,12 @@
 
 
 
-
+// Sets nothing up beyond the base action. InitAction() adds the "at object" effect.
 TAIActionFollow::TAIActionFollow() // FUNCTION: SHH 0x10e01a30
 {
 
 }
-
+// Has nothing to release beyond the base action.
 TAIActionFollow::~TAIActionFollow() // FUNCTION: SHH 0x10e01a50
 {
 
@@ -44,7 +44,7 @@ TAIActionFollow::~TAIActionFollow() // FUNCTION: SHH 0x10e01a50
 
 
 
-
+// Declares that the action brings the AI to whichever object the goal asks it to be at.
 void TAIActionFollow::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10e01a70
 {
 	Parent::InitAction(pActionRecord);
@@ -69,7 +69,7 @@ void TAIActionFollow::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION:
 
 
 
-
+// Starts walking to the partner named in the world state. The destination follows the partner as it moves.
 void TAIActionFollow::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e01aa0
 {
 	Parent::ActivateAction(pAI, worldState);
@@ -92,7 +92,7 @@ void TAIActionFollow::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUN
 
 
 
-
+// Stops the destination from following the partner.
 void TAIActionFollow::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10e01b10
 {
 	Parent::DeactivateAction(pAI);
@@ -106,8 +106,8 @@ void TAIActionFollow::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10e01b10
 
 
 
-
-
+// Returns true if the partner exists and there is a path to it. The containment region is checked with the
+// position of the AI's target, not with that of the partner.
 bool TAIActionFollow::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10e01b40
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -147,7 +147,7 @@ bool TAIActionFollow::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worl
 
 
 
-
+// Returns false once the move to the partner has failed or is no longer active.
 bool TAIActionFollow::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e01c10
 {
 	if (!Parent::ValidateAction(pAI))
@@ -173,7 +173,7 @@ bool TAIActionFollow::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e01c10
 
 
 
-
+// Returns true once the AI has reached the partner, or if no move is active.
 bool TAIActionFollow::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e01c50
 {
 	if (StateComplete(pAI, STATE_Goto))

@@ -23,8 +23,8 @@ using namespace physics; TRigidBody* physics::GetRigidBody(IObject* object) // F
 }
 
 
-
-
+// Joins two bodies at a point, around which they can turn freely. The point is given in world space. Returns
+// null if a body is missing.
 TConstraint* physics::constraints::CreateBallAndSocket(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot) // FUNCTION: SHH 0x10f82d80
 {
 	ASSERTMSG(ra && rb, TString("Could not create constraint: Rigid bodies not found."));
@@ -45,14 +45,14 @@ TConstraint* physics::constraints::CreateBallAndSocket(IObject* bodyA, IObject* 
 	TRigidBody* rb = GetRigidBody(bodyB);
 	return CreateBallAndSocket(ra, rb, transformA, transformB, pivot);
 }
-
+// Creates a hinge between two objects. For an object without a body, the world's first body is used.
 TConstraint* physics::constraints::CreateHinge(IObject* bodyA, IObject* bodyB, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot, const TVector& axis, float breakThreshold) // FUNCTION: SHH 0x10f83010
 {
 	TRigidBody* ra = GetRigidBody(bodyA);
 	TRigidBody* rb = GetRigidBody(bodyB);
 	return CreateHinge(ra, rb, transformA, transformB, pivot, axis, breakThreshold);
 }
-
+// Joins two bodies by a hinge around a world space axis. With a breakThreshold above 0 it can break.
 TConstraint* physics::constraints::CreateHinge(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot, const TVector& axis, float breakThreshold) // FUNCTION: SHH 0x10f83060
 {
 	ASSERTMSG(ra && rb, TString("Could not create hinge constraint: Rigid bodies not found."));
@@ -81,7 +81,7 @@ TConstraint* physics::constraints::CreateHinge(TRigidBody* ra, TRigidBody* rb, c
 	}
 	return 0;
 }
-
+// Creates a hinge around the Z axis of hingeTransform with angle limits, friction and optional breaking.
 TConstraint* physics::constraints::CreateLimitedHinge(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TMatrix4& hingeTransform, float minAngularLimit, float maxAngularLimit, float torqueFriction, float breakThreshold) // FUNCTION: SHH 0x10f83420
 {
 	ASSERTMSG(ra && rb, TString("Could not create limited hinge constraint: Rigid bodies not found."));
@@ -133,21 +133,21 @@ TConstraint* physics::constraints::CreateLimitedHinge(TRigidBody* ra, TRigidBody
 	}
 	return 0;
 }
-
+// Creates a hinge with angle limits between the first rigid bodies of two objects.
 TConstraint* physics::constraints::CreateLimitedHinge(IObject* bodyA, IObject* bodyB, const TMatrix4& transformA, const TMatrix4& transformB, const TMatrix4& hingeTransform, float minAngularLimit, float maxAngularLimit, float torqueFriction, float breakThreshold) // FUNCTION: SHH 0x10f83970
 {
 	TRigidBody* ra = GetRigidBody(bodyA);
 	TRigidBody* rb = GetRigidBody(bodyB);
 	return CreateLimitedHinge(ra, rb, transformA, transformB, hingeTransform, minAngularLimit, maxAngularLimit, torqueFriction, breakThreshold);
 }
-
+// Creates a stiff spring between the first rigid bodies of two objects.
 TConstraint* physics::constraints::CreateStiffSpring(IObject* bodyA, IObject* bodyB, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivotA, const TVector& pivotB) // FUNCTION: SHH 0x10f839d0
 {
 	TRigidBody* ra = GetRigidBody(bodyA);
 	TRigidBody* rb = GetRigidBody(bodyB);
 	return CreateStiffSpring(ra, rb, transformA, transformB, pivotA, pivotB);
 }
-
+// Keeps a point on one body at a fixed distance from a point on the other. Both are in world space.
 TConstraint* physics::constraints::CreateStiffSpring(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivotA, const TVector& pivotB) // FUNCTION: SHH 0x10f83a20
 {
 	ASSERTMSG(ra && rb, TString("Could not create stiff spring constraint: Rigid bodies not found."));
@@ -163,14 +163,14 @@ TConstraint* physics::constraints::CreateStiffSpring(TRigidBody* ra, TRigidBody*
 	return 0;
 }
 
-
+// Creates a sliding joint between the first rigid bodies of two objects.
 TConstraint* physics::constraints::CreatePrismatic(IObject* bodyA, IObject* bodyB, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot, const TVector& axis, float minLinearLimit, float maxLinearLimit, float breakThreshold) // FUNCTION: SHH 0x10f83ce0
 {
 	TRigidBody* ra = GetRigidBody(bodyA);
 	TRigidBody* rb = GetRigidBody(bodyB);
 	return CreatePrismatic(ra, rb, transformA, transformB, pivot, axis, minLinearLimit, maxLinearLimit, breakThreshold);
 }
-
+// Lets two bodies slide along an axis within limits. With a breakThreshold above 0 the joint can break.
 TConstraint* physics::constraints::CreatePrismatic(TRigidBody* ra, TRigidBody* rb, const TMatrix4& transformA, const TMatrix4& transformB, const TVector& pivot, const TVector& axis, float minLinearLimit, float maxLinearLimit, float breakThreshold) // FUNCTION: SHH 0x10f83d40
 {
 	ASSERTMSG(ra && rb, TString("Could not create prismatic constraint: Rigid bodies not found."));
@@ -202,8 +202,8 @@ TConstraint* physics::constraints::CreatePrismatic(TRigidBody* ra, TRigidBody* r
 	return 0;
 }
 
-
-
+// Builds a ball, hinge, limited hinge or ragdoll constraint from a mesh's data. It joins the two bodies of the
+// owner that have the stored names. Returns null for any other type.
 TConstraint* physics::constraints::CreateConstraint(IObject* owner, const TMeshConstraintInfo::TBaseConstraint* constraintInfo) // FUNCTION: SHH 0x10f84170
 {
 
@@ -314,7 +314,7 @@ TConstraint* physics::constraints::CreateConstraint(IObject* owner, const TMeshC
 
 	return 0;
 }
-
+// Creates the constraint and enables it if both bodies are enabled. With a null body it is never enabled.
 TConstraint::TConstraint(TRigidBody* body1, TRigidBody* body2, hkpConstraintData* constraintData) // FUNCTION: SHH 0x10f85740
 	: m_enabled(false), m_body1(body1), m_body2(body2), m_data(constraintData)
 {
@@ -328,14 +328,14 @@ TConstraint::TConstraint(TRigidBody* body1, TRigidBody* body2, hkpConstraintData
 		body1->IsEnabled() && body2->IsEnabled())
 		Enable();
 }
-
+// Wraps a Havok constraint that already exists, such as one of a ragdoll. It starts disabled.
 TConstraint::TConstraint(TRigidBody* body1, TRigidBody* body2, hkpConstraintData* constraintData, hkpConstraintInstance* constraintInstance) // FUNCTION: SHH 0x10f858b0
 	: m_enabled(false), m_body1(body1), m_body2(body2), m_data(constraintData), m_instance(constraintInstance)
 {
 	m_instance->setPriority(hkpConstraintInstance::PRIORITY_TOI);
 }
 
-
+// Takes the constraint out of the world and releases its Havok objects.
 TConstraint::~TConstraint() // FUNCTION: SHH 0x10f85900
 {
 	Disable();
@@ -344,7 +344,7 @@ TConstraint::~TConstraint() // FUNCTION: SHH 0x10f85900
 	if (m_instance)
 		m_instance->removeReference();
 }
-
+// Turns the constraint off when one of its bodies is destroyed, and deletes itself once both are gone.
 void TConstraint::RemoveReference(TRigidBody* body) // FUNCTION: SHH 0x10f85940
 {
 	if (m_body1 == body)
@@ -356,8 +356,8 @@ void TConstraint::RemoveReference(TRigidBody* body) // FUNCTION: SHH 0x10f85940
 		delete this;
 }
 
-
-
+// Adds the constraint to the physics world if both bodies exist and are enabled. It stays disabled if Havok
+// refuses it.
 void TConstraint::Enable() // FUNCTION: SHH 0x10f859e0
 {
 	if (!m_enabled && m_body1 && m_body2 && m_body1->IsEnabled() && m_body2->IsEnabled())
@@ -371,7 +371,7 @@ void TConstraint::Enable() // FUNCTION: SHH 0x10f859e0
 
 
 
-
+// Takes the constraint out of the physics world. The bodies are remembered, so that it can be enabled again.
 void TConstraint::Disable() // FUNCTION: SHH 0x10f85ad0
 {
 	if (m_enabled)

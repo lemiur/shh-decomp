@@ -5,8 +5,8 @@
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 
 
-
-
+// The AxeHead's side of Alex's pipe finisher. It takes two bleeding pipe blows and a last one to the neck, ends
+// up lying face down, and dies when the clip is over.
 short sq_idx_Alex_Finisher_AxeHead_Pipe_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_AxeHead_Pipe_GR, char_script_AxeHead, "Alex_Finisher_AxeHead_Pipe_GR", sq_idx_Alex_Finisher_AxeHead_Pipe_GR) // FUNCTION: SHH 0x10997e60
 
@@ -50,7 +50,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_AxeHead_Pipe_GR)
 static bool bGrappleGuard = false;
 short sq_idx_Alex_Finisher_AxeHead_Knife_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead, "Alex_Finisher_AxeHead_Knife_GR", sq_idx_Alex_Finisher_AxeHead_Knife_GR) // FUNCTION: SHH 0x109986a0
-
+// The AxeHead's side of Alex's knife finisher: its neck is cut, its head comes off, and then it dies.
 SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_AxeHead_Knife_GR) // FUNCTION: SHH 0x109986f0
 	m_defaultCategory.Set(_sqcat_reaction);
 	m_defaultCategory.Set(_sqcat_fullycommitted);
@@ -98,8 +98,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_AxeHead_Knife_GR, char_script_AxeHead) //
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_AxeHead_Knife_GR)
 
 
-
-
+// The AxeHead's side of Alex's axe finisher: two blows to the neck and a third that takes the head off. From
+// then on blood drips from the neck every 31 ticks, until the clip is over and the AxeHead dies.
 short sq_idx_Alex_Finisher_AxeHead_Axe_GR;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_AxeHead_Axe_GR, char_script_AxeHead, "Alex_Finisher_AxeHead_Axe_GR", sq_idx_Alex_Finisher_AxeHead_Axe_GR) // FUNCTION: SHH 0x10999270
 
@@ -146,8 +146,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_AxeHead_Axe_GR, char_script_AxeHead) // F
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_AxeHead_Axe_GR)
 
-
-
+// The AxeHead's side of the heavy saw attack. The saw wound effect runs for the whole sequence, with its own
+// version when Alex is the target it faces, and leaving the sequence deals deadly damage.
 short sq_idx_Saw_HeavyEnder_Axehead_GR;
 SCRIPT_SEQUENCE(seq_Saw_HeavyEnder_Axehead_GR, char_script_AxeHead, "Saw_HeavyEnder_Axehead_GR", sq_idx_Saw_HeavyEnder_Axehead_GR) // FUNCTION: SHH 0x10999d20
 

@@ -45,8 +45,8 @@ TAIMovementControllerFormationBase::TSortRef_NearestToPoint TAIMovementControlle
 
 
 
-
-
+// Starts inactive and without a leader, and asks to be told when the AI database is reloaded. By default, the
+// leader waits for members that lag behind.
 TAIMovementControllerFormationBase::TAIMovementControllerFormationBase() // FUNCTION: SHH 0x10e06fb0
 	: m_bIsActive(false), m_hFormationLeader(0), m_bPausingForStragglers(false),
 	  m_fPausingForStragglersTime(0.0f), m_bWaitForStragglers(true)
@@ -64,8 +64,8 @@ TAIMovementControllerFormationBase::~TAIMovementControllerFormationBase() // FUN
 
 
 
-
-
+// Has the derived class define the slots of the formation, sorts them by how close they are to the center line,
+// and reads the optional script that can forbid the formation. Returns false if no slots were defined.
 bool TAIMovementControllerFormationBase::Initialize(TAI* pAI, const TMovementControllerEntry& xmlData, TAIMovement* pMovement) // FUNCTION: SHH 0x10e07190
 {
 	if (!Parent::Initialize(pAI, xmlData, pMovement))
@@ -111,11 +111,11 @@ bool TAIMovementControllerFormationBase::Initialize(TAI* pAI, const TMovementCon
 
 
 
-
+// Does nothing: the formation keeps its settings when the AI database is reloaded.
 void TAIMovementControllerFormationBase::NotifyDatabaseRefreshed() // FUNCTION: SHH 0x10e07440
 {
 }
-
+// Returns true if an AI on the nav mesh heads to within 48 units of the leader's goal and its hint allows it.
 bool TAIMovementControllerFormationBase::IsValidParticipant(TAI* pAI, const TVector& vLeaderDest) // FUNCTION: SHH 0x10e07450
 {
 	if (!pAI->GetCharacter()->GetNearestFace().IsValid())
@@ -190,7 +190,7 @@ bool TAIMovementControllerFormationBase::IsValidParticipant(TAI* pAI, const TVec
 
 
 
-
+// Finds the slot that is assigned to this AI. Returns false and leaves iSector alone if it has none.
 bool TAIMovementControllerFormationBase::GetOccupiedSector(unsigned int hAI, short& iSector) const // FUNCTION: SHH 0x10e07590
 {
 
@@ -210,7 +210,7 @@ bool TAIMovementControllerFormationBase::GetOccupiedSector(unsigned int hAI, sho
 
 	return false;
 }
-
+// Leads or follows in the squad's formation. Stays out of it if the AI is alone or a script forbids it.
 unsigned int TAIMovementControllerFormationBase::Evaluate(bool bControllersBypassed) // FUNCTION: SHH 0x10e07610
 {
 	TAISquad* pCurrentSquad = m_pAI->GetCurrentSquad();
@@ -242,9 +242,9 @@ unsigned int TAIMovementControllerFormationBase::Evaluate(bool bControllersBypas
 
 
 
-
-
-
+// Steers a member to its slot: first to the center, then on to the front edge, where it stops. If the slot lies
+// behind the member, the slot's flags can make the member wait where it is or walk on by itself instead of
+// turning back. Returns "pass" for an AI without a slot.
 unsigned int TAIMovementControllerFormationBase::EvaluateAsFollower(TAISquad* pSquad, TAIMovementControllerFormationBase* pController) // FUNCTION: SHH 0x10e077d0
 {
 
@@ -325,8 +325,8 @@ unsigned int TAIMovementControllerFormationBase::EvaluateAsFollower(TAISquad* pS
 #include "../../SrcCore/GCore/AIPathFinder.h"
 #include <float.h>
 
-
-
+// As best leader, starts the formation unless near its goal, gives members free slots that they can walk
+// straight to, and stops for stragglers. After 2 seconds of waiting, the slots are assigned anew.
 unsigned int TAIMovementControllerFormationBase::EvaluateAsLeader(TAISquad* pSquad) // FUNCTION: SHH 0x10e07b30
 {
 	const TVector& vLeaderDest = m_pAI->GetBrain()->Get_DestPos();
@@ -694,8 +694,8 @@ unsigned int TAIMovementControllerFormationBase::EvaluateAsLeader(TAISquad* pSqu
 
 
 
-
-
+// Returns true if the AI has already passed the slot, that is, if it stands between the slot's front edge and
+// the origin of the formation.
 bool TAIMovementControllerFormationBase::SectorIsBehindMember(unsigned int hLeader, short iSectorIndex, TAI* pAI) // FUNCTION: SHH 0x10e08dd0
 {
 	TFormationSector& sector = m_dFormationSectors.At(iSectorIndex);
@@ -717,9 +717,9 @@ void TAIMovementControllerFormationBase::NotifyBypassed() // FUNCTION: SHH 0x10e
 	Reset();
 }
 
-
-
-
+// Puts the formation's origin at the character, facing the place it moves to, or its target if it stands still.
+// With bInterp set, a turn of more than about 25 degrees is made in steps of a tenth; smaller turns are taken
+// over at once.
 void TAIMovementControllerFormationBase::UpdateFormationMatrix(unsigned int hRelativeTo, bool bInterp) // FUNCTION: SHH 0x10e08ed0
 {
 
@@ -815,9 +815,9 @@ void TAIMovementControllerFormationBase::UpdateFormationMatrix(unsigned int hRel
 
 
 
-
-
-
+// Returns true and makes this AI the leader if, of all squad members that can take part, it is nearest to its
+// goal. Some formations accept only the squad's leader. Fails as long as a squad member has not been set up
+// completely.
 bool TAIMovementControllerFormationBase::VerifyBestLeader(TAI* pAI) // FUNCTION: SHH 0x10e09390
 {
 	TAISquad* pSquad = pAI->GetCurrentSquad();
@@ -866,7 +866,7 @@ TVector TAIMovementControllerFormationBase::GetSectorWorldPosition(unsigned int 
 	return FormationLocalToWorld(hRelativeTo, GetSectorLocalPosition(hRelativeTo, iSector, ePos));
 }
 
-
+// Returns the center, a corner or the middle of the front or back edge of a slot, in formation space.
 TVector TAIMovementControllerFormationBase::GetSectorLocalPosition(unsigned int hRelativeTo, short iSector, ESectorPosition ePos) const // FUNCTION: SHH 0x10e09620
 {
 
@@ -921,8 +921,8 @@ TVector TAIMovementControllerFormationBase::GetSectorLocalPosition(unsigned int 
 
 
 
-
-
+// Returns the active formation controller of the first squad member that has one, or null. pIgnoreAI is
+// skipped.
 TAIMovementControllerFormationBase* TAIMovementControllerFormationBase::GetActiveControllerForSquad(EAIMovementController eController, TAISquad* pSquad, TAI* pIgnoreAI) // FUNCTION: SHH 0x10e098a0
 {
 	if (!pSquad)
@@ -962,8 +962,8 @@ TAIMovementControllerFormationBase* TAIMovementControllerFormationBase::GetActiv
 
 
 
-
-
+// Returns true if the AI has a slot in its squad's active formation of the given kind. The leader has no slot
+// and so does not count.
 bool TAIMovementControllerFormationBase::IsInFormation(TAI* pAI, EAIMovementController eController) // FUNCTION: SHH 0x10e09940
 {
 	TAISquad* pSquad = pAI->GetCurrentSquad();
@@ -988,7 +988,7 @@ bool TAIMovementControllerFormationBase::IsInFormation(TAI* pAI, EAIMovementCont
 
 
 
-
+// Ends the formation: frees all slots and forgets its position and direction. The leader's ID is kept.
 void TAIMovementControllerFormationBase::Reset() // FUNCTION: SHH 0x10e099b0
 {
 	ResetConfiguration();
@@ -1002,7 +1002,7 @@ void TAIMovementControllerFormationBase::Reset() // FUNCTION: SHH 0x10e099b0
 
 
 
-
+// Frees all slots and makes every member that is controlled by the AI find a new path.
 void TAIMovementControllerFormationBase::ResetConfiguration() // FUNCTION: SHH 0x10e099e0
 {
 
@@ -1043,8 +1043,8 @@ void TAIMovementControllerFormationBase::ResetConfiguration() // FUNCTION: SHH 0
 
 
 
-
-
+// Draws the squad's active formation: a blue box for each slot and a green line from each member to its slot. A
+// follower also gets a small red box at its slot's selection position, but nothing ever sets that position.
 void TAIMovementControllerFormationBase::RenderDebug(TAI* pAI) const // FUNCTION: SHH 0x10e09ad0
 {
 	if (m_bIsActive)
@@ -1096,7 +1096,7 @@ void TAIMovementControllerFormationBase::RenderDebug(TAI* pAI) const // FUNCTION
 		}
 	}
 }
-
+// Adds the leader, this AI's slot and whether the leader is waiting for stragglers to the debug text.
 void TAIMovementControllerFormationBase::DebugText(TArray<TString>& text, TAI* pAI) const // FUNCTION: SHH 0x10e0a000
 {
 	short iSector;
@@ -1136,8 +1136,8 @@ void TAIMovementControllerFormationBase::DebugText(TArray<TString>& text, TAI* p
 
 
 
-
-
+// Sort callback for slots: those nearest to the center line come first, as seen from a point 1000 units ahead
+// of the formation. Never returns 0.
 int TAIMovementControllerFormationBase::FormationSectorSort_DotToAlignment(const unsigned short* pSectorIdx1, const unsigned short* pSectorIdx2) // FUNCTION: SHH 0x10e0a180
 { ASSERT(pSectorIdx1 && pSectorIdx2);
 
@@ -1171,8 +1171,8 @@ int TAIMovementControllerFormationBase::FormationSectorSort_DotToAlignment(const
 
 
 
-
-
+// Sort callback for members: those nearest to the formation's center line come first. The formation's position
+// is read only once, on the first call. Nothing uses this order.
 int TAIMovementControllerFormationBase::ParticipantSort_DotToAlignment(TAI* const* ppParticipant1, TAI* const* ppParticipant2) // FUNCTION: SHH 0x10e0a510
 { ASSERT(ppParticipant1 && ppParticipant2);
 	const TVector& vPosition1 = (*ppParticipant1)->GetPosition();
@@ -1194,7 +1194,7 @@ int TAIMovementControllerFormationBase::ParticipantSort_DotToAlignment(TAI* cons
 	if (fDot1 < fDot2) return 1; return -1; }
 
 
-
+// Finds the slot that is assigned to this AI. Returns false and leaves iSector alone if it has none.
 inline bool TAIMovementControllerFormationBase::GetOccupiedSector(TAI* pAI, short& iSector) const { unsigned int hAI = TAITools::GetAIObjectID(pAI); return GetOccupiedSector(hAI, iSector); }
 
 
@@ -1211,8 +1211,8 @@ inline bool TAIMovementControllerFormationBase::GetOccupiedSector(TAI* pAI, shor
 
 
 
-
-
+// Sort callback for members: those nearest to the reference point come first, after all positions have been
+// shifted by the same offset. Never returns 0.
 int TAIMovementControllerFormationBase::ParticipantSort_NearestToPoint(TAI* const* ppParticipant1, TAI* const* ppParticipant2) // FUNCTION: SHH 0x10e0aa20
 {
 	ASSERT(ppParticipant1 && ppParticipant2);

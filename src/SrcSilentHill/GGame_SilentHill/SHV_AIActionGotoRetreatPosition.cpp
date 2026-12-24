@@ -27,12 +27,12 @@
 
 
 
-
+// Sets nothing up beyond the base action. InitAction() adds the "at retreat position" effect.
 TAIActionGotoRetreatPosition::TAIActionGotoRetreatPosition() // FUNCTION: SHH 0x10e02310
 {
 
 }
-
+// Has nothing to release beyond the base action.
 TAIActionGotoRetreatPosition::~TAIActionGotoRetreatPosition() // FUNCTION: SHH 0x10e02330
 {
 
@@ -45,7 +45,7 @@ TAIActionGotoRetreatPosition::~TAIActionGotoRetreatPosition() // FUNCTION: SHH 0
 
 
 
-
+// Declares that the action brings the AI to its retreat position.
 void TAIActionGotoRetreatPosition::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10e02350
 {
 	Parent::InitAction(pActionRecord);
@@ -69,8 +69,8 @@ void TAIActionGotoRetreatPosition::InitAction(TAIDB_ActionRecord* pActionRecord)
 
 
 
-
-
+// Returns true if the AI has a retreat position that it is allowed to go to and can reach without passing close
+// to its target.
 bool TAIActionGotoRetreatPosition::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10e02380
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -109,7 +109,7 @@ bool TAIActionGotoRetreatPosition::ValidateContextPreconditions(TAI* pAI, TAIWor
 
 
 
-
+// Ends all running states and starts the move to the retreat position stored in the AI's brain.
 void TAIActionGotoRetreatPosition::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e02480
 {
 	TAIBrainSHV* pBrain = (TAIBrainSHV*)pAI->GetBrain();
@@ -131,7 +131,7 @@ void TAIActionGotoRetreatPosition::ActivateAction(TAI* pAI, TAIWorldState& world
 
 
 
-
+// Returns false once the move to the retreat position has failed or is no longer active.
 bool TAIActionGotoRetreatPosition::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e024e0
 {
 	if (!Parent::ValidateAction(pAI))
@@ -155,7 +155,7 @@ bool TAIActionGotoRetreatPosition::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x1
 
 
 
-
+// Returns true once the AI has arrived at the retreat position, or if no move is active.
 bool TAIActionGotoRetreatPosition::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e02520
 {
 	if (StateComplete(pAI, STATE_Goto))
@@ -173,7 +173,7 @@ bool TAIActionGotoRetreatPosition::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0
 
 
 
-
+// Adds a line with the coordinates of the retreat position to the AI's debug text.
 void TAIActionGotoRetreatPosition::DebugText(TArray<TString>& debugText, TAI* pAI) const // FUNCTION: SHH 0x10e02550
 {
 	Parent::DebugText(debugText, pAI);

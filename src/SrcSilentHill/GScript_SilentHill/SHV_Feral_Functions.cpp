@@ -9,8 +9,8 @@
 
 
 
-
-
+// Runs the Feral's state machine for one tick. Updates its variables before it, and runs the first-tick script
+// (on the first tick only) and the conditional scripts after it.
 void char_script_Feral::TickStateManager(float elapsed) // FUNCTION: SHH 0x1095d990
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
@@ -25,8 +25,8 @@ void char_script_Feral::TickStateManager(float elapsed) // FUNCTION: SHH 0x1095d
 
 }
 
-
-
+// Notes whether the current sequence is a change between the front, left and right stances (bInTransition) or a
+// turn (bInTurn). Stalk_UpdateState() leaves both kinds alone.
 void char_script_Feral::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1095da10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
@@ -85,7 +85,7 @@ void char_script_Feral::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1095da
 
 
 
-
+// Adds nothing to the parent's setup on the first script tick.
 void char_script_Feral::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x1095dd80
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
@@ -95,8 +95,8 @@ void char_script_Feral::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0
 
 
 
-
-
+// Lets drool drip from the jaw of a living Feral each time it has moved at least 25 units, except during an
+// attack.
 void char_script_Feral::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x1095ddb0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
@@ -149,9 +149,9 @@ void char_script_Feral::ExecuteConditionalScripts(float elapsed) // FUNCTION: SH
 
 
 
-
-
-
+// Picks the Feral's stalk animation: a turn if the target is 70 degrees or more to the side, else a side step,
+// run or retreat by the stick input. Leaves attacks, reactions, stance changes and turns alone. The two cases
+// for standing still in a side stance at the end can never be reached.
 void char_script_Feral::Stalk_UpdateState() // FUNCTION: SHH 0x1095e050
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
@@ -340,9 +340,9 @@ void char_script_Feral::Stalk_UpdateState() // FUNCTION: SHH 0x1095e050
 
 
 
-
-
-
+// Presses button 7 and turns the AI's stalk mode into stick input relative to the Feral: left, right, forward
+// to approach, or back to retreat, where the animation may play at 1.5 times normal speed. Any other mode
+// presses no direction. vRetreatDir is not used.
 void char_script_Feral::Action_UpdateAttackAIInput(int iStalkMode, TVector& vRetreatDir) // FUNCTION: SHH 0x1095eb30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
@@ -405,8 +405,8 @@ void char_script_Feral::Action_UpdateAttackAIInput(int iStalkMode, TVector& vRet
 
 
 
-
-
+// Turns the Feral's collision bounds sideways when it starts to stalk to the left or right, and back again when
+// it stops. The change is made at once: the 10-tick timer is reset whenever one is needed.
 void char_script_Feral::Bounds_Update() // FUNCTION: SHH 0x1095ed10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);
@@ -441,8 +441,8 @@ void char_script_Feral::Bounds_Update() // FUNCTION: SHH 0x1095ed10
 }
 
 
-
-
+// Lays the character bound across the Feral's body (bPerpendicular) or along it, and puts the matching combat
+// bound into the world. The combat bound gets the same end points, although its own height was looked up.
 void char_script_Feral::Bounds_SetEndPoints(bool bPerpendicular) // FUNCTION: SHH 0x1095ee50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Feral);

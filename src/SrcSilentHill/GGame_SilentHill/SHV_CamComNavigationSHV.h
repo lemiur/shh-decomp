@@ -128,7 +128,7 @@ public:
 
 
 
-
+    // Returns 0x19, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x19; } // override, shv_camcomnavigationshv.h:132 // FUNCTION: SHH 0x10d2fe50
     virtual void Trigger(); // override, shv_camcomnavigationshv.cpp:402
     virtual void UnTrigger(); // override, shv_camcomnavigationshv.cpp:652

@@ -70,8 +70,8 @@ TGameNetDebugServer* TGameNetDebugServer::s_pInstance;
 
 
 
-
-
+// Takes over a connected socket and starts to listen for the client's second connection, which carries binary
+// data, on port 35011 plus the client id. Tells the client that port number, even if listening failed.
 TGameNetDebugAttachedClient::TGameNetDebugAttachedClient(int nClientID, TGameNetDebugServer* pServer, net_tools::TSocket* pSocket) // FUNCTION: SHH 0x10205fe0
 : m_nAddr(0), m_pServer(pServer), m_pSocket(pSocket), m_nBufferPos(0), m_pBinaryStreamListener(NULL), m_pBinarySocket(NULL), m_pBinaryStream(NULL), m_nClientID(nClientID)
 {
@@ -95,7 +95,7 @@ TGameNetDebugAttachedClient::TGameNetDebugAttachedClient(int nClientID, TGameNet
 
 
 
-
+// Closes both connections of the client.
 TGameNetDebugAttachedClient::~TGameNetDebugAttachedClient() // FUNCTION: SHH 0x10206230
 {
 	CloseClient();
@@ -108,7 +108,7 @@ TGameNetDebugAttachedClient::~TGameNetDebugAttachedClient() // FUNCTION: SHH 0x1
 
 
 
-
+// Returns true while the client's text connection is open and usable. The binary connection is not checked.
 bool TGameNetDebugAttachedClient::IsStreamValid() const // FUNCTION: SHH 0x10206280
 {
 	if (!m_pSocket || !m_pStream || !m_pSocket->IsOpen() || !m_pSocket->IsValid())
@@ -127,8 +127,8 @@ bool TGameNetDebugAttachedClient::IsStreamValid() const // FUNCTION: SHH 0x10206
 
 
 
-
-
+// Sends one line of text to the client, ended by a zero byte and a line break. The line is dropped if the
+// connection is closed.
 void TGameNetDebugAttachedClient::SendCommand(const char* szCmd) // FUNCTION: SHH 0x102062e0 // The recovered body still needs a completed retail byte comparison.
 {
 	if (IsStreamValid())
@@ -137,7 +137,7 @@ void TGameNetDebugAttachedClient::SendCommand(const char* szCmd) // FUNCTION: SH
 		m_pStream->Write("\r\n", 2);
 	}
 }
-
+// Sends raw bytes over the client's text connection. Does nothing if the connection is closed.
 void TGameNetDebugAttachedClient::SendData(const char* pData, unsigned int nLen) // FUNCTION: SHH 0x10206350
 {
 	if (IsStreamValid())
@@ -153,7 +153,7 @@ void TGameNetDebugAttachedClient::SendData(const char* pData, unsigned int nLen)
 
 
 
-
+// Returns the client's network address and port, or NULL if there is no socket.
 const net_tools::TIPEndPoint* TGameNetDebugAttachedClient::GetRemoteEndpoint() // FUNCTION: SHH 0x10206390 // The recovered body still needs a completed retail byte comparison.
 {
 	if (m_pSocket)
@@ -168,8 +168,8 @@ const net_tools::TIPEndPoint* TGameNetDebugAttachedClient::GetRemoteEndpoint() /
 
 
 
-
-
+// Reads whatever the client has sent on both connections. Also accepts the client's binary connection when it
+// comes in, and drops it once it is broken.
 void TGameNetDebugAttachedClient::Update() // FUNCTION: SHH 0x102063c0
 {
 	if (m_pBinarySocket)
@@ -214,7 +214,7 @@ void TGameNetDebugAttachedClient::Update() // FUNCTION: SHH 0x102063c0
 
 
 
-
+// Closes both connections and deletes their streams and the listener.
 void TGameNetDebugAttachedClient::CloseClient() // FUNCTION: SHH 0x10206540
 {
 	net_tools::socket::Close(m_pSocket);
@@ -243,21 +243,21 @@ void TGameNetDebugAttachedClient::CloseClient() // FUNCTION: SHH 0x10206540
 
 
 
-
+// Empties the buffer that collects the characters of the next text command.
 void TGameNetDebugAttachedClient::FlushTextBuffer() // FUNCTION: SHH 0x10206650
 {
 	MemSet(m_aInputBuffer, 0, sizeof(m_aInputBuffer));
 	m_nBufferPos = 0;
 }
-
+// Empties the buffer for binary data, which receives the objects that a client sends.
 void TGameNetDebugAttachedClient::FlushBinaryBuffer() // FUNCTION: SHH 0x10206680
 {
 	MemSet(m_aDataBuffer, 0, sizeof(m_aDataBuffer));
 	m_nDataBufferPos = 0;
 }
 
-
-
+// Appends all waiting bytes of the binary connection to the data buffer. Asserts if they do not fit into its 16
+// KB.
 void TGameNetDebugAttachedClient::CheckForIncomingData_Binary() // FUNCTION: SHH 0x102066b0
 {
 	while (m_pBinarySocket->IsValid() && m_pBinaryStream->IsDataAvailable())
@@ -283,7 +283,7 @@ void TGameNetDebugAttachedClient::CheckForIncomingData_Binary() // FUNCTION: SHH
 
 
 
-
+// Splits the incoming text at line feeds and zero bytes, and queues every line that is not empty as a command.
 void TGameNetDebugAttachedClient::CheckForIncomingData_Text() // FUNCTION: SHH 0x10206800
 {
 	while (m_pStream->IsDataAvailable())
@@ -354,18 +354,18 @@ void TGameNetDebugAttachedClient::CheckForIncomingData_Text() // FUNCTION: SHH 0
 
 
 
-
+// Does nothing. The debug server registers it with the renderer as an end-of-frame callback.
 void OnEndFrameCallback() // FUNCTION: SHH 0x10206a30
 {
 }
 
-
+// Registers the end-of-frame callback. The server accepts no clients until Init is called.
 TGameNetDebugServer::TGameNetDebugServer() // FUNCTION: SHH 0x10206a40
 	: m_fTimeSinceHeartbeat(FLT_MAX), m_pClientListener(0), m_nNextClientID(1), m_nWaitFrames(0), m_pReloadingSector(0)
 {
 	TRndDeviceManager::AddEndFrameCallback(OnEndFrameCallback);
 }
-
+// Disconnects all clients, stops listening and removes the end-of-frame callback.
 TGameNetDebugServer::~TGameNetDebugServer() // FUNCTION: SHH 0x10206b00
 {
 	TRndDeviceManager::RemoveEndFrameCallback(OnEndFrameCallback);
@@ -375,8 +375,8 @@ TGameNetDebugServer::~TGameNetDebugServer() // FUNCTION: SHH 0x10206b00
 
 
 
-
-
+// Starts to listen for debug clients on the given TCP port. Returns false if the port cannot be opened. A
+// repeated call changes nothing and returns true, even if the first one failed.
 bool TGameNetDebugServer::Init(int nPort) // FUNCTION: SHH 0x10206bc0
 {
 	if (m_pClientListener)
@@ -408,7 +408,7 @@ bool TGameNetDebugServer::Init(int nPort) // FUNCTION: SHH 0x10206bc0
 
 
 
-
+// Deletes the debug server, which disconnects all clients. GetInstance would create a new one.
 void TGameNetDebugServer::Shutdown() // FUNCTION: SHH 0x10206c70
 {
 	delete s_pInstance;
@@ -421,8 +421,8 @@ void TGameNetDebugServer::Shutdown() // FUNCTION: SHH 0x10206c70
 
 
 
-
-
+// Accepts new clients, runs the commands of the connected ones and sends them a heartbeat about every 2
+// seconds. Does nothing before Init. Counts 1/60 second for a frame with no elapsed time.
 void TGameNetDebugServer::Update(float fElapsed) // FUNCTION: SHH 0x10206cd0
 {
 	if (!m_pClientListener)
@@ -445,7 +445,7 @@ void TGameNetDebugServer::Update(float fElapsed) // FUNCTION: SHH 0x10206cd0
 
 
 
-
+// Sends the name of the current map and the total elapsed game time to every client.
 void TGameNetDebugServer::SendHeartbeat() // FUNCTION: SHH 0x10206d60
 {
 	static char szHeartbeat[256];
@@ -475,7 +475,7 @@ void TGameNetDebugServer::SendHeartbeat() // FUNCTION: SHH 0x10206d60
 
 
 
-
+// Accepts every waiting connection and adds a client with a new id for each.
 void TGameNetDebugServer::CheckForNewClients() // FUNCTION: SHH 0x10206e20
 {
 	while (m_pClientListener->IsPending())
@@ -492,8 +492,8 @@ void TGameNetDebugServer::CheckForNewClients() // FUNCTION: SHH 0x10206e20
 
 
 
-
-
+// Receives and runs the commands of every client, and removes clients whose connection is closed. After such a
+// removal it starts again from the first client.
 void TGameNetDebugServer::UpdateAttachedClients() // FUNCTION: SHH 0x10206f00
 {
 	TNodeS_<TGameNetDebugAttachedClient*>* pNode = m_dAttachedClients.GetHead();
@@ -528,7 +528,7 @@ void TGameNetDebugServer::UpdateAttachedClients() // FUNCTION: SHH 0x10206f00
 
 
 
-
+// Says goodbye to all clients and disconnects them.
 void TGameNetDebugServer::KillAllClients() // FUNCTION: SHH 0x10206f70
 {
 	TNodeS_<TGameNetDebugAttachedClient*>* pNode = m_dAttachedClients.GetHead();
@@ -542,7 +542,7 @@ void TGameNetDebugServer::KillAllClients() // FUNCTION: SHH 0x10206f70
 
 
 
-
+// Takes a client off the list, sends it "Goodbye" and deletes it. A pointer that is not in the list is ignored.
 void TGameNetDebugServer::KillClient(TGameNetDebugAttachedClient* pClient) // FUNCTION: SHH 0x10206fb0
 {
 	if (!pClient)
@@ -580,8 +580,8 @@ void TGameNetDebugServer::KillClient(TGameNetDebugAttachedClient* pClient) // FU
 
 
 
-
-
+// Runs the queued commands of a client. A command that the server does not know goes to the game console. A
+// quit command disconnects and deletes the client, and drops the rest of its queue.
 void TGameNetDebugServer::ProcessClientCommands(TGameNetDebugAttachedClient* pClient) // FUNCTION: SHH 0x10207070
 {
 	TSList<TString>& dCmds = pClient->GetQueuedCommands();
@@ -623,7 +623,7 @@ void TGameNetDebugServer::ProcessClientCommands(TGameNetDebugAttachedClient* pCl
 
 
 
-
+// Returns true for "exit", "quit", "kill" and "goodbye", the commands that end a client's connection.
 bool TGameNetDebugServer::IsKillCommand(TString& cmd) const // FUNCTION: SHH 0x102071a0
 {
 
@@ -644,7 +644,7 @@ bool TGameNetDebugServer::IsKillCommand(TString& cmd) const // FUNCTION: SHH 0x1
 #include "StdGlobalResource.h"
 #include "../../Slayer/StdAudio/Compat/TSoundAPI.h"
 #include "../../Slayer/StdAudio/Lib/Common/StdAudioReverbFree.h"
-
+// Runs a remote editing or sound command. Returns false if it is unknown, and for some that fail.
 bool TGameNetDebugServer::ProcessInternalCommand(TGameNetDebugAttachedClient* pClient, const TString& cmd) // FUNCTION: SHH 0x10207230 // MATCH-PENDING: R17, one code-free statement (line 852) at X360 _d lines 849-852 (no code there; owner ruling 2026-12-11)
 {
 	static TArray<TString> dTokens;
@@ -972,8 +972,8 @@ bool TGameNetDebugServer::ProcessInternalCommand(TGameNetDebugAttachedClient* pC
 
 
 
-
-
+// Builds a matrix from six numbers given as text: a rotation axis whose length is the angle in degrees, then
+// the position.
 void TGameNetDebugServer::UnpackMatrix(const TString& s1, const TString& s2, const TString& s3, const TString& s4, const TString& s5, const TString& s6, TMatrix4& m) // FUNCTION: SHH 0x10208360
 {
 	TMatrix4 mTemp(true);
@@ -1003,7 +1003,7 @@ void TGameNetDebugServer::UnpackMatrix(const TString& s1, const TString& s2, con
 
 
 
-
+// Does nothing.
 void TGameNetDebugServer::HandleRendererComplete() // FUNCTION: SHH 0x102085b0
 {
 }
@@ -1050,8 +1050,8 @@ void TGameNetDebugServer::HandleRendererComplete() // FUNCTION: SHH 0x102085b0
 
 
 
-
-
+// Returns true if the named asset is a model. Returns false for all other types and for an asset the resource
+// manager does not know.
 bool TGameNetDebugServer::AssetRequiresPreparation(const TString& assetName) // FUNCTION: SHH 0x102085c0
 {
 	TResource_Base* pRes = GetAssetResource(assetName);
@@ -1074,8 +1074,8 @@ bool TGameNetDebugServer::AssetRequiresPreparation(const TString& assetName) // 
 
 
 
-
-
+// Disables the first world sector that contains the given model and remembers it, so that
+// HandleResourceLoadComplete can enable it again. Does nothing for assets that are not models.
 void TGameNetDebugServer::PrepareForAssetReload(const TString& assetName) // FUNCTION: SHH 0x10208610
 {
 	TResource_Base* pRes = GetAssetResource(assetName);
@@ -1120,8 +1120,8 @@ void TGameNetDebugServer::PrepareForAssetReload(const TString& assetName) // FUN
 
 
 
-
-
+// Enables the sector that PrepareForAssetReload disabled, if the loaded resource is one of that sector's
+// models. Does nothing otherwise.
 void TGameNetDebugServer::HandleResourceLoadComplete(TResource_Base* pRes) // FUNCTION: SHH 0x10208820
 {
 	if (!pRes)
@@ -1156,8 +1156,8 @@ void TGameNetDebugServer::HandleResourceLoadComplete(TResource_Base* pRes) // FU
 
 
 
-
-
+// Finds the resource that belongs to an asset's file name. Returns NULL if the type is not supported or the
+// resource is not known.
 TResource_Base* TGameNetDebugServer::GetAssetResource(const TString& assetName) // FUNCTION: SHH 0x102088d0
 {
 	int assetType = GetAssetType(assetName);
@@ -1180,8 +1180,8 @@ TResource_Base* TGameNetDebugServer::GetAssetResource(const TString& assetName) 
 
 
 
-
-
+// Returns the resource type for a file name: texture, material, model, particle template or particle group, or
+// -1 for anything else. "syt" anywhere in the name means a texture.
 int TGameNetDebugServer::GetAssetType(const TString& assetName) // FUNCTION: SHH 0x102089c0
 {
 	int type = -1;
@@ -1372,8 +1372,8 @@ void TGameNetDebugServer::ReloadAsset(const TString& assetName) // FUNCTION: SHH
 
 
 
-
-
+// Unloads a resource in spite of its locks, then loads it again and locks it as often as before. Also works for
+// streamed resources. A resource without locks is only unloaded.
 void TGameNetDebugServer::ReloadResource(TResource_Base* pRes, const TString& sResName) // FUNCTION: SHH 0x10208f80
 {
 	int type = pRes->GetType();
@@ -1399,8 +1399,8 @@ void TGameNetDebugServer::ReloadResource(TResource_Base* pRes, const TString& sR
 
 
 
-
-
+// Reloads a particle resource, then restarts the particle effects in the level so that they use the new data.
+// Disabled effects are left out.
 void TGameNetDebugServer::ReloadParticleOwners(TResource_Base* pResBase, const TString& sResName) // FUNCTION: SHH 0x10209040
 {
 	static TArray<IInstancePtr<IObject> > dParticleOwners;

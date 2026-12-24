@@ -24,12 +24,12 @@
 
 
 
-
+// Sets nothing up beyond the base sensor.
 TAISensorBreakables::TAISensorBreakables() // FUNCTION: SHH 0x10df96a0
 {
 
 }
-
+// Has nothing to release beyond the members and the base sensor.
 TAISensorBreakables::~TAISensorBreakables() // FUNCTION: SHH 0x10df9700
 {
 
@@ -40,8 +40,8 @@ TAISensorBreakables::~TAISensorBreakables() // FUNCTION: SHH 0x10df9700
 
 
 
-
-
+// Forgets all breakables that the AI remembered, looks for those within its sight radius, and remembers the
+// ones that are close enough, unbroken and in a place where it may go.
 bool TAISensorBreakables::UpdateSensor() // FUNCTION: SHH 0x10df9760
 {
 	m_dListTemp.Reserve(8);
@@ -68,8 +68,8 @@ bool TAISensorBreakables::UpdateSensor() // FUNCTION: SHH 0x10df9760
 
 
 
-
-
+// Stores each breakable in the AI's memory. The position is less certain the farther away the breakable is,
+// down to a confidence of 0 for the farthest one.
 void TAISensorBreakables::CreateBreakableMemoryFacts(const TArray<IObject *>& dList) // FUNCTION: SHH 0x10df9910
 {
 	IBreakable* pBreakable = 0;
@@ -108,8 +108,8 @@ void TAISensorBreakables::CreateBreakableMemoryFacts(const TArray<IObject *>& dL
 
 
 
-
-
+// Removes breakables that are beyond the distance at which the AI notices hints, already broken, or in a place
+// where the AI may not go.
 void TAISensorBreakables::FilterBreakables(TArray<IObject *>& dList) // FUNCTION: SHH 0x10df9af0
 {
 	IBreakable* pBreakable = 0;

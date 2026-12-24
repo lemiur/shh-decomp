@@ -16,7 +16,7 @@ struct TCamComCockpitHat : public TCameraControlComponentBase /* +0x0 */, public
     virtual void XML_Serialize(TXMLPropertyFormatter& formatter); // override, shv_camcomcockpithat.cpp:53
 
 
-
+    // Returns the ID by which ICameraControl::FindComponent() finds the cockpit hat component.
     virtual int GetComponentId() const { return 0x1f; } // override, shv_camcomcockpithat.h:20 // FUNCTION: SHH 0x10d05f70
     virtual void Init(ICameraControl* pOwner); // override, shv_camcomcockpithat.cpp:72
     virtual void Trigger(); // override, shv_camcomcockpithat.cpp:77

@@ -16,7 +16,7 @@ bool TConsoleCommandPhysicsSnapshot::Execute(const TArray<TString>& dArgs) // FU
 	return physics::debug::SnapshotWorld();
 }
 
-
+// Does nothing, although the command's help promises screenshots of all maps in the level.
 bool TConsoleCommandCreateMapScreenshots::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df6370
 {
 
@@ -31,7 +31,7 @@ bool TConsoleCommandCreateMapScreenshots::Execute(const TArray<TString>& dArgs) 
 
 	return true;
 }
-
+// Runs "emo TAG Emotion [duration] [interpTime]": changes the facial expression of a speaker.
 bool TConsoleCommandEmo::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10df6380
 {
 	if (args.Length() < 3)
@@ -58,7 +58,7 @@ bool TConsoleCommandEmo::Execute(const TArray<TString>& args) // FUNCTION: SHH 0
 	return true;
 
 }
-
+// Puts every dialogue tree in the level back to its first topic, with all of its answers available.
 bool TConsoleCommandResetDialogueTrees::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df6650
 {
 	TArray<IObject*> dList;
@@ -90,7 +90,7 @@ bool TConsoleCommandResetDialogueTrees::Execute(const TArray<TString>& dArgs) //
 	}
 	return true;
 }
-
+// Meant to set "KilledMom" for the ending, but only changes a local copy, so the variable stays as it was.
 bool TConsoleCommandSetMomKilled::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df68d0
 {
 	TIDString idVar = TIDStringLiteral("KilledMom");
@@ -105,7 +105,7 @@ bool TConsoleCommandSetMomKilled::Execute(const TArray<TString>& dArgs) // FUNCT
 	g_lpConsole->printf("Couldn't find \"KilledMom\" variable!");
 	return false;
 }
-
+// Meant to set "ForgaveDad" for the ending, but only changes a local copy, so nothing is saved.
 bool TConsoleCommandSetDadForgiven::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df69f0
 {
 	TIDString idVar = TIDStringLiteral("ForgaveDad");
@@ -120,7 +120,7 @@ bool TConsoleCommandSetDadForgiven::Execute(const TArray<TString>& dArgs) // FUN
 	g_lpConsole->printf("Couldn't find \"ForgaveDad\" variable!");
 	return false;
 }
-
+// Meant to set "SavedWheeler" for the ending, but only changes a local copy, so nothing is saved.
 bool TConsoleCommandSetWheelerSaved::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df6b10
 {
 	TIDString idVar = TIDStringLiteral("SavedWheeler");
@@ -136,7 +136,7 @@ bool TConsoleCommandSetWheelerSaved::Execute(const TArray<TString>& dArgs) // FU
 	g_lpConsole->printf("Couldn't find \"SavedWheeler\" variable!");
 	return false;
 }
-
+// Prints the three choices that decide the ending: Wheeler saved, Dad forgiven and Mom killed.
 bool TConsoleCommandShowEndingVars::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df6c30
 {
 	TVariableDefinition varDef;
@@ -168,7 +168,7 @@ bool TConsoleCommandShowEndingVars::Execute(const TArray<TString>& dArgs) // FUN
 	return true;
 }
 
-
+// Loads the cinematic with the number given as the first argument. Index 0 loads nothing.
 bool TConsoleCommandLoadCinematic::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10df6ef0
 {
 	if (dArgs.Length() < 2 || !dArgs[1].IsInt())

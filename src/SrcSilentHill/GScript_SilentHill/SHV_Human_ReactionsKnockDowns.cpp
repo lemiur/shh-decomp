@@ -6,9 +6,9 @@
 
 
 
-
-
-
+// Heavy hit high from the front: the character falls on his back and goes on to OnBack_Idle, or to OnBack_Death
+// if he is dead. A button press timed for frames 41 to 51 gives a handspring instead, but not if the player
+// already pressed one just before frame 36. The death of Curtis gets its own sounds and an animated camera.
 short sq_idx_R4_Hit_High_Front;
 SCRIPT_SEQUENCE(seq_R4_Hit_High_Front, char_script_Human, "R4_Hit_High_Front", sq_idx_R4_Hit_High_Front) // FUNCTION: SHH 0x10b9fe90
 
@@ -90,9 +90,9 @@ SCRIPT_SEQUENCE_TICK(seq_R4_Hit_High_Front, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_R4_Hit_High_Front)
 
-
-
-
+// Heavy hit high from behind: the character falls on his face and goes on to OnFront_Idle, or to OnFront_Death
+// if he is dead. The handspring window is frames 52 to 62, and it is lost if the player already pressed a
+// button just before frame 38.
 short sq_idx_R4_Hit_High_Back;
 SCRIPT_SEQUENCE(seq_R4_Hit_High_Back, char_script_Human, "R4_Hit_High_Back", sq_idx_R4_Hit_High_Back) // FUNCTION: SHH 0x10ba08f0
 
@@ -167,8 +167,8 @@ SCRIPT_SEQUENCE_TICK(seq_R4_Hit_High_Back, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_R4_Hit_High_Back)
 
-
-
+// Heavy hit in the middle from the front: the character falls on his back and goes on to OnBack_Idle, or
+// OnBack_Death if he is dead. The handspring window is frames 81 to 91.
 short sq_idx_R4_Hit_Mid_Front;
 SCRIPT_SEQUENCE(seq_R4_Hit_Mid_Front, char_script_Human, "R4_Hit_Mid_Front", sq_idx_R4_Hit_Mid_Front) // FUNCTION: SHH 0x10ba13c0
 
@@ -231,8 +231,8 @@ SCRIPT_SEQUENCE_TICK(seq_R4_Hit_Mid_Front, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_R4_Hit_Mid_Front)
 
 
-
-
+// Heavy hit low from the front: the character falls on his face and goes on to OnFront_Idle, or to
+// OnFront_Death if he is dead. The handspring window is frames 51 to 61.
 short sq_idx_R4_Hit_Low_Front;
 SCRIPT_SEQUENCE(seq_R4_Hit_Low_Front, char_script_Human, "R4_Hit_Low_Front", sq_idx_R4_Hit_Low_Front) // FUNCTION: SHH 0x10ba1b90
 
@@ -290,8 +290,8 @@ SCRIPT_SEQUENCE_TICK(seq_R4_Hit_Low_Front, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_R4_Hit_Low_Front)
 
-
-
+// Heavy hit low from behind: the character falls on his back and goes on to OnBack_Idle, or OnBack_Death if he
+// is dead. The handspring window is frames 48 to 58; the handspring then starts at its frame 25.
 short sq_idx_R4_Hit_Low_Back;
 SCRIPT_SEQUENCE(seq_R4_Hit_Low_Back, char_script_Human, "R4_Hit_Low_Back", sq_idx_R4_Hit_Low_Back) // FUNCTION: SHH 0x10ba2320
 
@@ -348,8 +348,8 @@ SCRIPT_SEQUENCE_TICK(seq_R4_Hit_Low_Back, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_R4_Hit_Low_Back)
 
-
-
+// Heavy hit low from the left: the character ends on his back in OnBack_Idle, even if he is dead. The
+// handspring window is frames 39 to 49. Leaves the normal death animation switched off.
 short sq_idx_R4_Hit_Low_Left;
 SCRIPT_SEQUENCE(seq_R4_Hit_Low_Left, char_script_Human, "R4_Hit_Low_Left", sq_idx_R4_Hit_Low_Left) // FUNCTION: SHH 0x10ba2ab0
 
@@ -398,8 +398,8 @@ SCRIPT_SEQUENCE_TICK(seq_R4_Hit_Low_Left, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_R4_Hit_Low_Left)
 
-
-
+// Heavy hit low from the right: the character ends on his face in OnFront_Idle, even if he is dead. The
+// handspring window is frames 43 to 53. Leaves the normal death animation switched off.
 short sq_idx_R4_Hit_Low_Right;
 SCRIPT_SEQUENCE(seq_R4_Hit_Low_Right, char_script_Human, "R4_Hit_Low_Right", sq_idx_R4_Hit_Low_Right) // FUNCTION: SHH 0x10ba31f0
 
@@ -451,8 +451,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_R4_Hit_Low_Right)
 
 
 
-
-
+// Default death of a standing human: he sinks to his knees and falls on his face, then the last frame is held
+// for 120 ticks and frozen. If he holds the saw, it stalls.
 short sq_idx_Death;
 SCRIPT_SEQUENCE(seq_Death, char_script_Human, "Death", sq_idx_Death) // FUNCTION: SHH 0x10ba3920
 
@@ -484,8 +484,8 @@ SCRIPT_SEQUENCE_TICK(seq_Death, char_script_Human) // FUNCTION: SHH 0x10ba3c20
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Death)
 
-
-
+// Another death, frozen at the end like Death. The names are swapped: this one plays the "FlopBack" clip, from
+// frame 15, although it counts as knocked face down.
 short sq_idx_Death_FlopFront;
 SCRIPT_SEQUENCE(seq_Death_FlopFront, char_script_Human, "Death_FlopFront", sq_idx_Death_FlopFront) // FUNCTION: SHH 0x10ba3c50
 
@@ -513,8 +513,8 @@ SCRIPT_SEQUENCE_TICK(seq_Death_FlopFront, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Death_FlopFront)
 
-
-
+// Another death, frozen at the end like Death. Despite the name, the character falls from his knees on his face
+// (clip KneesToFront, from frame 10).
 short sq_idx_Death_FlopBack;
 SCRIPT_SEQUENCE(seq_Death_FlopBack, char_script_Human, "Death_FlopBack", sq_idx_Death_FlopBack) // FUNCTION: SHH 0x10ba3f80
 
@@ -543,8 +543,8 @@ SCRIPT_SEQUENCE_TICK(seq_Death_FlopBack, char_script_Human) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Death_FlopBack)
 
-
-
+// An electric fence throws the character on his back, with a wound effect and rumble. He goes on to R_OnBack,
+// or OnBack_Death if he is dead. Within 7 seconds of the last shock he returns to normal instead.
 short sq_idx_R4_ElectricFence_Front;
 SCRIPT_SEQUENCE(seq_R4_ElectricFence_Front, char_script_Human, "R4_ElectricFence_Front", sq_idx_R4_ElectricFence_Front) // FUNCTION: SHH 0x10ba42b0
 

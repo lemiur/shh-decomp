@@ -45,23 +45,23 @@
 
 
 
-
+// Starts with no subtitle on screen and none waiting.
 _UI::TUISubtitleScript::TUISubtitleScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d9e1c0
 	: TUISilentHillScript(pMasterScript), m_pCurrentSubtitle(0), m_cooldownBetweenSubtitles(0.0f), m_bSubtitleScreenItemActive(false)
 {
 }
-
+// Deletes the current subtitle and those still waiting.
 _UI::TUISubtitleScript::~TUISubtitleScript() // FUNCTION: SHH 0x10d9e240
 {
 	delete m_pCurrentSubtitle;
 	ClearAndDelete(m_dSubtitleDataList);
 }
-
+// Runs one normal Tick on request, outside the regular update of the UI scripts.
 void _UI::TUISubtitleScript::ForceTick(float elapsed) // FUNCTION: SHH 0x10d9e330
 {
 	Tick(elapsed);
 }
-
+// Draws only the subtitle, which lets it appear while the HUD is switched off.
 void _UI::TUISubtitleScript::ForceRender() // FUNCTION: SHH 0x10d9e360
 {
 	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("SubtitleContainer"));
@@ -72,7 +72,7 @@ void _UI::TUISubtitleScript::ForceRender() // FUNCTION: SHH 0x10d9e360
 	}
 }
 
-
+// Shows queued subtitles one by one, each until its time is up and its sound ends. Drops them if turned off.
 void _UI::TUISubtitleScript::Tick(float elapsed) // FUNCTION: SHH 0x10d9e420
 {
 	if (!GetSilentHillScriptInterface()->IsHUDActive())
@@ -130,24 +130,24 @@ void _UI::TUISubtitleScript::Tick(float elapsed) // FUNCTION: SHH 0x10d9e420
 		}
 	}
 }
-
+// Returns the subtitle being shown, or NULL between subtitles.
 _UI::TSubtitleData* _UI::TUISubtitleScript::GetCurrentSubtitle() const // FUNCTION: SHH 0x10d9e5b0
 {
 	return m_pCurrentSubtitle;
 }
-
+// Returns true while a subtitle is current, even if an open weapon or inventory wheel hides it.
 bool _UI::TUISubtitleScript::IsSubtitleActive() const // FUNCTION: SHH 0x10d9e5d0
 {
 	return m_pCurrentSubtitle != 0;
 }
-
+// Deletes the waiting subtitles and ends the current one when the level is cleaned up.
 void _UI::TUISubtitleScript::CleanupLevelData() // FUNCTION: SHH 0x10d9e5f0
 {
 	ClearAndDelete(m_dSubtitleDataList);
 	if (m_pCurrentSubtitle)
 		EndSubtitle();
 }
-
+// Adds a line of dialogue to the queue if subtitles are on. Times under half a second become two seconds.
 void _UI::TUISubtitleScript::QueueSubtitle(localization::TText speakerTag, localization::TText dialogueTag, int mSoundHandle, float overrideTime) // FUNCTION: SHH 0x10d9e620
 {
 	if (!IStandard->base.pIF->pDynamicParams->subTitles)
@@ -164,7 +164,7 @@ void _UI::TUISubtitleScript::QueueSubtitle(localization::TText speakerTag, local
 
 	m_dSubtitleDataList.Add(pSubtitleData);
 }
-
+// Takes the first subtitle from the queue, places it and the speaker's name by text size, and shows it.
 void _UI::TUISubtitleScript::StartSubtitle() // FUNCTION: SHH 0x10d9e7a0
 {
 	TUITextScreenItem* pSpeakerText = GetSpeakerTextScreenItem();
@@ -196,7 +196,7 @@ void _UI::TUISubtitleScript::StartSubtitle() // FUNCTION: SHH 0x10d9e7a0
 
 
 
-
+// Deletes the current subtitle, hides the text and holds back the next one for half a second.
 void _UI::TUISubtitleScript::EndSubtitle() // FUNCTION: SHH 0x10d9e930
 {
 	delete m_pCurrentSubtitle;
@@ -206,7 +206,7 @@ void _UI::TUISubtitleScript::EndSubtitle() // FUNCTION: SHH 0x10d9e930
 
 	DeactivateSubtitleScreenItem();
 }
-
+// Plays the controller that shows the subtitle text, unless it is showing already.
 void _UI::TUISubtitleScript::ActivateSubtitleScreenItem() // FUNCTION: SHH 0x10d9ea00
 {
 	if (m_bSubtitleScreenItemActive)
@@ -218,8 +218,8 @@ void _UI::TUISubtitleScript::ActivateSubtitleScreenItem() // FUNCTION: SHH 0x10d
 		pController->Trigger(0);
 }
 
-
-
+// Plays the controller that hides the subtitle text, unless it is hidden already. The subtitle itself stays
+// current.
 void _UI::TUISubtitleScript::DeactivateSubtitleScreenItem() // FUNCTION: SHH 0x10d9ea50
 {
 	if (!m_bSubtitleScreenItemActive)
@@ -232,32 +232,32 @@ void _UI::TUISubtitleScript::DeactivateSubtitleScreenItem() // FUNCTION: SHH 0x1
 }
 
 
-
+// Returns the HUD item that holds the whole subtitle.
 _UI::TUIScreenItem* _UI::TUISubtitleScript::GetSubtitleContainer() const // FUNCTION: SHH 0x10d9eaa0
 {
 	return rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("SubtitleContainer"));
 }
-
+// Returns the HUD text item for the name of the speaker.
 _UI::TUITextScreenItem* _UI::TUISubtitleScript::GetSpeakerTextScreenItem() const // FUNCTION: SHH 0x10d9eb50
 {
 	return rtti_cast<TUITextScreenItem>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(TIDStringLiteral("SubtitleSpeaker")));
 }
-
+// Returns the HUD item that holds the speaker's name, which moves up when the dialogue has more lines.
 _UI::TUIScreenItem* _UI::TUISubtitleScript::GetSpeakerContainer() const // FUNCTION: SHH 0x10d9ec20
 {
 	return rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("SubtitleSpeakerContainer"));
 }
-
+// Returns the word-wrapped HUD text item for the spoken line.
 _UI::TUIWordWrappedTextScreenItem* _UI::TUISubtitleScript::GetDialogueTextScreenItem() const // FUNCTION: SHH 0x10d9ecd0
 {
 	return rtti_cast<TUIWordWrappedTextScreenItem>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(TIDStringLiteral("SubtitleText")));
 }
-
+// Returns the HUD controller that shows the subtitle.
 _UI::TUIController* _UI::TUISubtitleScript::GetSubtitleTurnOnController() const // FUNCTION: SHH 0x10d9eda0
 {
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("SubtitleOnController")));
 }
-
+// Returns the HUD controller that hides the subtitle.
 _UI::TUIController* _UI::TUISubtitleScript::GetSubtitleTurnOffController() const // FUNCTION: SHH 0x10d9ee70
 {
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("SubtitleOffController")));
@@ -268,18 +268,18 @@ _UI::TUIController* _UI::TUISubtitleScript::GetSubtitleTurnOffController() const
 
 
 
-
+// Starts with no text message on screen and none waiting.
 _UI::TUITextMessageScript::TUITextMessageScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d9ef40
 	: TUISilentHillScript(pMasterScript), m_pCurrentTextMessage(0), m_cooldownBetweenTextMessages(0.0f), m_bTextMessageScreenItemActive(false)
 {
 }
-
+// Deletes the current text message and those still waiting.
 _UI::TUITextMessageScript::~TUITextMessageScript() // FUNCTION: SHH 0x10d9efc0
 {
 	delete m_pCurrentTextMessage;
 	ClearAndDelete(m_dTextMessageDataList);
 }
-
+// Shows queued messages one by one, hiding them during subtitles and while a weapon or inventory wheel is open.
 void _UI::TUITextMessageScript::Tick(float elapsed) // FUNCTION: SHH 0x10d9f0a0
 {
 	if (m_pCurrentTextMessage == NULL && m_dTextMessageDataList.Length() == 0)
@@ -334,12 +334,12 @@ void _UI::TUITextMessageScript::Tick(float elapsed) // FUNCTION: SHH 0x10d9f0a0
 			StartTextMessage();
 	}
 }
-
+// Returns the text message being shown, or NULL if there is none.
 _UI::TTextMessageData* _UI::TUITextMessageScript::GetCurrentTextMessage() const // FUNCTION: SHH 0x10d9f220
 {
 	return m_pCurrentTextMessage;
 }
-
+// Returns true if a text message is current or waiting in the queue.
 bool _UI::TUITextMessageScript::IsTextMessgeActive() const // FUNCTION: SHH 0x10d9f240
 {
 	if (GetCurrentTextMessage())
@@ -350,7 +350,7 @@ bool _UI::TUITextMessageScript::IsTextMessgeActive() const // FUNCTION: SHH 0x10
 
 	return false;
 }
-
+// Returns true if the current message has this text tag. Queued messages do not count.
 bool _UI::TUITextMessageScript::IsTextMessageCurrent(TIDString textTag) const // FUNCTION: SHH 0x10d9f280
 {
 	if (!m_pCurrentTextMessage)
@@ -358,7 +358,7 @@ bool _UI::TUITextMessageScript::IsTextMessageCurrent(TIDString textTag) const //
 
 	return textTag == m_pCurrentTextMessage->textTag;
 }
-
+// Returns true if a message with this text tag is waiting. The one being shown does not count.
 bool _UI::TUITextMessageScript::IsTextMessageInQueue(TIDString textTag) const // FUNCTION: SHH 0x10d9f370
 {
 	int i = 0;
@@ -371,7 +371,7 @@ bool _UI::TUITextMessageScript::IsTextMessageInQueue(TIDString textTag) const //
 	return false;
 }
 
-
+// Ends the current message and deletes the queued ones that were not allocated from the global heap.
 void _UI::TUITextMessageScript::CleanupLevelData() // FUNCTION: SHH 0x10d9f490
 {
 	EndTextMessage();
@@ -386,7 +386,7 @@ void _UI::TUITextMessageScript::CleanupLevelData() // FUNCTION: SHH 0x10d9f490
 		}
 	}
 }
-
+// Queues a message. If forced to the top it shows next, and an interrupted one starts again after it.
 void _UI::TUITextMessageScript::QueueTextMessage(TIDString textTag, TIDString colorName, float timeToDisplay, TextMessageLocation eLocation, UIJustification eJustification, bool bForceToTop) // FUNCTION: SHH 0x10d9f580
 {
 	if (textTag.IsEmpty())
@@ -425,7 +425,7 @@ void _UI::TUITextMessageScript::QueueTextMessage(TIDString textTag, TIDString co
 
 
 
-
+// Ends the current message if it has this text tag, and removes the first queued message with the same tag.
 void _UI::TUITextMessageScript::RemoveTextMessage(TIDString textTag) // FUNCTION: SHH 0x10d9f810
 {
 	if (m_pCurrentTextMessage)
@@ -444,7 +444,7 @@ void _UI::TUITextMessageScript::RemoveTextMessage(TIDString textTag) // FUNCTION
 		}
 	}
 }
-
+// Takes the first message from the queue and shows it in the middle or at the bottom of the screen.
 void _UI::TUITextMessageScript::StartTextMessage() // FUNCTION: SHH 0x10d9fa20
 {
 	TUITextScreenItem* pScreenItem = GetTextMessageScreenItem();
@@ -470,7 +470,7 @@ void _UI::TUITextMessageScript::StartTextMessage() // FUNCTION: SHH 0x10d9fa20
 
 	ActivateTextMessageScreenItem();
 }
-
+// Deletes the current message and hides its text. If more are waiting, the next one comes half a second later.
 void _UI::TUITextMessageScript::EndTextMessage() // FUNCTION: SHH 0x10d9fb10
 {
 	if (!m_pCurrentTextMessage)
@@ -484,7 +484,7 @@ void _UI::TUITextMessageScript::EndTextMessage() // FUNCTION: SHH 0x10d9fb10
 
 	DeactivateTextMessageScreenItem();
 }
-
+// Plays the controller that shows the text message, unless it is showing already.
 void _UI::TUITextMessageScript::ActivateTextMessageScreenItem() // FUNCTION: SHH 0x10d9fbe0
 {
 	if (m_bTextMessageScreenItemActive)
@@ -496,8 +496,8 @@ void _UI::TUITextMessageScript::ActivateTextMessageScreenItem() // FUNCTION: SHH
 		pController->Trigger(0);
 }
 
-
-
+// Plays the controller that hides the text message, unless it is hidden already. The message itself stays
+// current.
 void _UI::TUITextMessageScript::DeactivateTextMessageScreenItem() // FUNCTION: SHH 0x10d9fc30
 {
 	if (!m_bTextMessageScreenItemActive)
@@ -509,8 +509,8 @@ void _UI::TUITextMessageScript::DeactivateTextMessageScreenItem() // FUNCTION: S
 		pController->Trigger(0);
 }
 
-
-
+// Moves a message at the bottom of the screen up by 100 pixels if subtitles are switched on, to leave room for
+// them. Nothing calls it.
 void _UI::TUITextMessageScript::AdjustForSubtitles() // FUNCTION: SHH 0x10d9fc80
 {
 	TUIScreenItem* pScreenItem = GetTextMessageContainerScreenItem();
@@ -526,22 +526,22 @@ void _UI::TUITextMessageScript::AdjustForSubtitles() // FUNCTION: SHH 0x10d9fc80
 	else
 		pScreenItem->SetBaseYCoordinate(0.0f);
 }
-
+// Returns the HUD item that holds the text message.
 _UI::TUIScreenItem* _UI::TUITextMessageScript::GetTextMessageContainerScreenItem() const // FUNCTION: SHH 0x10d9fcf0
 {
 	return rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("TextMessageContainer"));
 }
-
+// Returns the HUD text item in which the messages are written.
 _UI::TUITextScreenItem* _UI::TUITextMessageScript::GetTextMessageScreenItem() const // FUNCTION: SHH 0x10d9fda0
 {
 	return rtti_cast<TUITextScreenItem>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(TIDStringLiteral("TextMessage")));
 }
-
+// Returns the HUD controller that shows the text message.
 _UI::TUIController* _UI::TUITextMessageScript::GetTextMessageActivateController() const // FUNCTION: SHH 0x10d9fe70
 {
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("TextMessageActivate")));
 }
-
+// Returns the HUD controller that hides the text message.
 _UI::TUIController* _UI::TUITextMessageScript::GetTextMessageDeactivateController() const // FUNCTION: SHH 0x10d9ff40
 {
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("TextMessageDeactivate")));
@@ -550,17 +550,17 @@ _UI::TUIController* _UI::TUITextMessageScript::GetTextMessageDeactivateControlle
 
 
 
-
+// Starts with the button prompt for struggles hidden.
 _UI::TUIStrugglePromptScript::TUIStrugglePromptScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10da0010
 	: TUISilentHillScript(pMasterScript), m_bActive(false)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIStrugglePromptScript::~TUIStrugglePromptScript() // FUNCTION: SHH 0x10da0040
 {
 }
 
-
+// Shows the struggle prompt with the icon of this command's button. Does nothing if it is already showing.
 void _UI::TUIStrugglePromptScript::ActivateStrugglePrompt(int eCommand) // FUNCTION: SHH 0x10da0070
 {
 	if (IsStrugglePromptActive())
@@ -577,7 +577,7 @@ void _UI::TUIStrugglePromptScript::ActivateStrugglePrompt(int eCommand) // FUNCT
 
 	m_bActive = true;
 }
-
+// Hides the struggle prompt if it is showing.
 void _UI::TUIStrugglePromptScript::DeactivateStrugglePrompt() // FUNCTION: SHH 0x10da00e0
 {
 	if (!IsStrugglePromptActive())
@@ -590,27 +590,27 @@ void _UI::TUIStrugglePromptScript::DeactivateStrugglePrompt() // FUNCTION: SHH 0
 	m_bActive = false;
 }
 
-
+// Returns the HUD texture item that shows the button icon of the struggle prompt.
 _UI::TUITextureScreenItem* _UI::TUIStrugglePromptScript::GetStrugglePromptTexture() const // FUNCTION: SHH 0x10da0130
 {
 	return rtti_cast<TUITextureScreenItem>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(TIDStringLiteral("StrugglePrompt")));
 }
-
+// Returns the HUD controller that shows the struggle prompt.
 _UI::TUIController* _UI::TUIStrugglePromptScript::GetStrugglePromptActivateController() const // FUNCTION: SHH 0x10da0200
 {
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("StrugglePromptActivate")));
 }
-
+// Returns the HUD controller that hides the struggle prompt.
 _UI::TUIController* _UI::TUIStrugglePromptScript::GetStrugglePromptDeactivateController() const // FUNCTION: SHH 0x10da02d0
 {
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("StrugglePromptDeactivate")));
 }
-
+// Returns the HUD controller whose children are the button icons the struggle prompt can switch to.
 _UI::TUIController* _UI::TUIStrugglePromptScript::GetStrugglePromptAnimationListController() const // FUNCTION: SHH 0x10da03a0
 {
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("StrugglePromptAnimationList")));
 }
-
+// Finds the controller that sets the button icon for this command, or returns NULL if no icon matches.
 _UI::TUIControllerTextureSwitcher* _UI::TUIStrugglePromptScript::GetTextureSwitcherByCommand(int eCommand) const // FUNCTION: SHH 0x10da0470
 {
 	TUIController* pList = GetStrugglePromptAnimationListController();
@@ -644,7 +644,7 @@ _UI::TUIControllerTextureSwitcher* _UI::TUIStrugglePromptScript::GetTextureSwitc
 
 
 
-
+// Looks up the HUD items and controllers for one of the dialogue answers, and the command that chooses it.
 _UI::TResponseData::TResponseData(_UI::TUISilentHillScriptInterface* pScriptInterface, TIDString containerName, TIDString activateControllerName, TIDString deactivateControllerName, TIDString animateControllerName, int eCommand) // FUNCTION: SHH 0x10da05b0
 	: m_pScriptInterface(0), m_pContainer(0), m_pActivateController(0), m_pDeactivateController(0), m_pAnimateController(0), m_bActive(false), m_eCommand(0)
 {
@@ -655,12 +655,12 @@ _UI::TResponseData::TResponseData(_UI::TUISilentHillScriptInterface* pScriptInte
 	m_pDeactivateController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(deactivateControllerName));
 	m_pAnimateController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(animateControllerName));
 }
-
+// Returns the interface to the Silent Hill UI scripts that was given to the constructor.
 _UI::TUISilentHillScriptInterface* _UI::TResponseData::GetScriptInterface() // FUNCTION: SHH 0x10da08a0
 {
 	return m_pScriptInterface;
 }
-
+// Returns the text item of this answer, which is the second child of its container, or NULL.
 _UI::TUITextScreenItem* _UI::TResponseData::GetResponseText() // FUNCTION: SHH 0x10da08b0
 {
 	if (!m_pContainer)
@@ -681,16 +681,16 @@ _UI::TUITextScreenItem* _UI::TResponseData::GetResponseText() // FUNCTION: SHH 0
 
 namespace _UI { struct TSubtitleData; }
 namespace _UI { struct TTextMessageData; }
-
+// Starts with no list of answers on screen and none selected.
 _UI::TUIDialogueTreeScript::TUIDialogueTreeScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10da0960
 	: TUISilentHillScript(pMasterScript), m_bActive(false), m_bResponseListActive(false), m_lastSelectedResponse(-1)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIDialogueTreeScript::~TUIDialogueTreeScript() // FUNCTION: SHH 0x10da09e0
 {
 }
-
+// Sets up the four answers of a dialogue choice, each bound to its own button command.
 void _UI::TUIDialogueTreeScript::Init() // FUNCTION: SHH 0x10da0a50
 {
 	m_dResponseDataList.Add(TResponseData(GetSilentHillScriptInterface(), TIDStringLiteral("FirstResponse_Container"), TIDStringLiteral("FirstResponse_Activate"), TIDStringLiteral("FirstResponse_Deactivate"), TIDStringLiteral("FirstResponse_Animate"), 0x37));
@@ -698,7 +698,7 @@ void _UI::TUIDialogueTreeScript::Init() // FUNCTION: SHH 0x10da0a50
 	m_dResponseDataList.Add(TResponseData(GetSilentHillScriptInterface(), TIDStringLiteral("ThirdResponse_Container"), TIDStringLiteral("ThirdResponse_Activate"), TIDStringLiteral("ThirdResponse_Deactivate"), TIDStringLiteral("ThirdResponse_Animate"), 0x2e));
 	m_dResponseDataList.Add(TResponseData(GetSilentHillScriptInterface(), TIDStringLiteral("FourthResponse_Container"), TIDStringLiteral("FourthResponse_Activate"), TIDStringLiteral("FourthResponse_Deactivate"), TIDStringLiteral("FourthResponse_Animate"), 0x31));
 }
-
+// Takes the list of answers off the screen when the map is unloaded.
 void _UI::TUIDialogueTreeScript::OnMapUnload() // FUNCTION: SHH 0x10da1060
 {
 	if (m_bResponseListActive)
@@ -709,17 +709,17 @@ void _UI::TUIDialogueTreeScript::OnMapUnload() // FUNCTION: SHH 0x10da1060
 			pController->Trigger(0);
 	}
 }
-
+// Only marks the dialogue tree as active. Nothing reads the mark.
 void _UI::TUIDialogueTreeScript::Activate() // FUNCTION: SHH 0x10da1130
 {
 	m_bActive = true;
 }
-
+// Only marks the dialogue tree as inactive. Nothing reads the mark.
 void _UI::TUIDialogueTreeScript::Deactivate() // FUNCTION: SHH 0x10da1150
 {
 	m_bActive = false;
 }
-
+// Shows the answers the player can choose from, each in the slot of its button. Skips those without text.
 void _UI::TUIDialogueTreeScript::ActivateResponseList(const TArray<TDialogueTreeUIData>& dResponseList) // FUNCTION: SHH 0x10da1170
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("DialogueTreeActivate"));
@@ -750,7 +750,7 @@ void _UI::TUIDialogueTreeScript::ActivateResponseList(const TArray<TDialogueTree
 		}
 	}
 }
-
+// Hides the list of answers. The chosen one is skipped: it is not hidden here and stays marked as active.
 void _UI::TUIDialogueTreeScript::DeactivateResponseList() // FUNCTION: SHH 0x10da13a0
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("DialogueTreeDeactivate"));
@@ -776,7 +776,7 @@ void _UI::TUIDialogueTreeScript::DeactivateResponseList() // FUNCTION: SHH 0x10d
 		TUIController* pDeactivateController = m_dResponseDataList[i].m_pDeactivateController; if (pDeactivateController) pDeactivateController->Trigger(0);
 	}
 }
-
+// Plays the "chosen" animation on the answer with this command and remembers it for hiding the list.
 void _UI::TUIDialogueTreeScript::AnimateResponse(int eCommand) // FUNCTION: SHH 0x10da1500
 {
 	for (int i = 0; i < m_dResponseDataList.Length(); ++i)
@@ -800,7 +800,7 @@ void _UI::TUIDialogueTreeScript::AnimateResponse(int eCommand) // FUNCTION: SHH 
 
 
 
-
+// Starts hidden, and set to appear and disappear with the player's weapon.
 _UI::TUIAmmoCountScript::TUIAmmoCountScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10da1590
 	: TUISilentHillScript(pMasterScript),
 	  m_pCurrentAmmoScreenItem(0), m_pTotalAmmoScreenItem(0), m_pOldAmmoScreenItem(0), m_pAmmoSlashScreenItem(0),
@@ -809,11 +809,11 @@ _UI::TUIAmmoCountScript::TUIAmmoCountScript(TUISilentHillScriptInterface* pMaste
 	for (unsigned int i = 0; i < 4; ++i)
 		m_dAmmoDataListScreenItem[i] = 0;
 }
-
+// Nothing to release beyond the members.
 _UI::TUIAmmoCountScript::~TUIAmmoCountScript() // FUNCTION: SHH 0x10da1670
 {
 }
-
+// Looks up the ammo numbers on the HUD, and the icons for pistol, rifle, shotgun and laser.
 void _UI::TUIAmmoCountScript::Init() // FUNCTION: SHH 0x10da16f0
 {
 	m_dAmmoDataList[0].weaponName = "pistol";
@@ -834,8 +834,8 @@ void _UI::TUIAmmoCountScript::Init() // FUNCTION: SHH 0x10da16f0
 
 
 
-
-
+// Shows the ammo count while the player holds a ranged weapon, and hides it in cutscenes and full-screen
+// movies.
 void _UI::TUIAmmoCountScript::Tick(float elapsed) // FUNCTION: SHH 0x10da1c70
 {
 	if (!GetSilentHillScriptInterface()->IsHUDActive())
@@ -874,7 +874,7 @@ void _UI::TUIAmmoCountScript::Tick(float elapsed) // FUNCTION: SHH 0x10da1c70
 
 
 
-
+// Returns the weapon in the player's hands, or NULL if there is no player or the held item is no weapon.
 IWeapon* _UI::TUIAmmoCountScript::GetPlayerHeldWeapon() const // FUNCTION: SHH 0x10da1d80
 {
 	ICharacterSilentHill* pPlayer = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
@@ -884,7 +884,7 @@ IWeapon* _UI::TUIAmmoCountScript::GetPlayerHeldWeapon() const // FUNCTION: SHH 0
 	return rtti_cast<IWeapon>(pPlayer->Inventory()->HeldItem());
 }
 
-
+// Writes the loaded and spare rounds and picks the weapon's icon. The laser shows its icon without numbers.
 void _UI::TUIAmmoCountScript::UpdateAmmoCount() // FUNCTION: SHH 0x10da1dd0
 {
 	IWeapon* pWeapon = GetPlayerHeldWeapon();
@@ -974,7 +974,7 @@ void _UI::TUIAmmoCountScript::UpdateAmmoCount() // FUNCTION: SHH 0x10da1dd0
 
 
 
-
+// Plays the controller that shows the ammo count, and marks it as active.
 void _UI::TUIAmmoCountScript::ActivateAmmoCount() // FUNCTION: SHH 0x10da2190
 {
 	TUIController* pController = GetAmmoCountActivateController();
@@ -984,7 +984,7 @@ void _UI::TUIAmmoCountScript::ActivateAmmoCount() // FUNCTION: SHH 0x10da2190
 	m_bActive = true;
 }
 
-
+// Plays the controller that hides the ammo count, and marks it as inactive.
 void _UI::TUIAmmoCountScript::DeactivateAmmoCount() // FUNCTION: SHH 0x10da21d0
 {
 	TUIController* pController = GetAmmoCountDeactivateController();
@@ -993,7 +993,7 @@ void _UI::TUIAmmoCountScript::DeactivateAmmoCount() // FUNCTION: SHH 0x10da21d0
 
 	m_bActive = false;
 }
-
+// Hides the ammo count through its usual controller, and makes the player forget the weapon held last.
 void _UI::TUIAmmoCountScript::TurnOffInstantly() // FUNCTION: SHH 0x10da2210
 {
 	DeactivateAmmoCount();
@@ -1002,7 +1002,7 @@ void _UI::TUIAmmoCountScript::TurnOffInstantly() // FUNCTION: SHH 0x10da2210
 	if (pPlayer)
 		pPlayer->Inventory()->SetLastHeld(0);
 }
-
+// Animates the old number of rounds after a shot.
 void _UI::TUIAmmoCountScript::TurnOnFireAnimation() // FUNCTION: SHH 0x10da2260
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("OldAmmoCountAnimation_On"));
@@ -1010,43 +1010,43 @@ void _UI::TUIAmmoCountScript::TurnOnFireAnimation() // FUNCTION: SHH 0x10da2260
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Returns the text item for the rounds in the clip.
 _UI::TUINonLocalizedTextScreenItem* _UI::TUIAmmoCountScript::GetCurrentAmmoScreenItem() const // FUNCTION: SHH 0x10da2320
 {
 	return m_pCurrentAmmoScreenItem;
 }
-
+// Returns the text item for the spare rounds.
 _UI::TUINonLocalizedTextScreenItem* _UI::TUIAmmoCountScript::GetTotalAmmoScreenItem() const // FUNCTION: SHH 0x10da2340
 {
 	return m_pTotalAmmoScreenItem;
 }
-
+// Returns the text item for the number of rounds before the last shot, which is animated after firing.
 _UI::TUINonLocalizedTextScreenItem* _UI::TUIAmmoCountScript::GetOldAmmoScreenItem() const // FUNCTION: SHH 0x10da2360
 {
 	return m_pOldAmmoScreenItem;
 }
-
+// Returns the HUD controller that shows the ammo count.
 _UI::TUIController* _UI::TUIAmmoCountScript::GetAmmoCountActivateController() const // FUNCTION: SHH 0x10da2380
 {
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("AmmoCountActivate")));
 }
-
+// Returns the HUD controller that hides the ammo count.
 _UI::TUIController* _UI::TUIAmmoCountScript::GetAmmoCountDeactivateController() const // FUNCTION: SHH 0x10da2450
 {
 	return rtti_cast<TUIController>(GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController(TIDStringLiteral("AmmoCountDeactivate")));
 }
-
+// Starts with no item being inspected.
 _UI::TUIInspectionScript::TUIInspectionScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10da2520
 	: TUISilentHillScript(pMasterScript), m_pInspectItem(0), m_timeUntilCanInteract(0.0f), m_bGamePaused(false)
 {
 }
-
+// Deletes the item being inspected, if any.
 _UI::TUIInspectionScript::~TUIInspectionScript() // FUNCTION: SHH 0x10da25a0
 {
 	delete m_pInspectItem;
 	m_pInspectItem = 0;
 }
-
+// Ends an inspection when the map is unloaded, and hides the inspected mesh.
 void _UI::TUIInspectionScript::OnMapUnload() // FUNCTION: SHH 0x10da2670
 {
 	if (!IsActive())
@@ -1055,7 +1055,7 @@ void _UI::TUIInspectionScript::OnMapUnload() // FUNCTION: SHH 0x10da2670
 	static_cast<ISilentHillUIManager*>(ISilentHillUIManager::GetSingleton())->UntriggerInspectionMesh();
 	Deactivate();
 }
-
+// Updates the inspected item, unfreezes the game on the player's button press, and closes when it is done.
 void _UI::TUIInspectionScript::Tick(float elapsed) // FUNCTION: SHH 0x10da26a0
 {
 	if (!IsActive())
@@ -1111,8 +1111,8 @@ void _UI::TUIInspectionScript::Tick(float elapsed) // FUNCTION: SHH 0x10da26a0
 
 
 
-
-
+// Shows a close-up of a picked-up object, with its text and sound if it is a weapon. Can freeze the game
+// meanwhile. Other UI input is off until Deactivate.
 void _UI::TUIInspectionScript::Activate(int entityID, bool bPauseGame) // FUNCTION: SHH 0x10da28d0
 {
 	if (IsActive())
@@ -1175,8 +1175,8 @@ void _UI::TUIInspectionScript::Activate(int entityID, bool bPauseGame) // FUNCTI
 
 
 
-
-
+// Ends the inspection: unfreezes the game if it is still frozen, turns UI input back on and removes the pickup
+// text.
 void _UI::TUIInspectionScript::Deactivate() // FUNCTION: SHH 0x10da2d00
 {
 	if (!IsActive())
@@ -1197,7 +1197,7 @@ void _UI::TUIInspectionScript::Deactivate() // FUNCTION: SHH 0x10da2d00
 	delete m_pInspectItem;
 	m_pInspectItem = 0;
 }
-
+// Does nothing. The inspection view has no button hints.
 void _UI::TUIInspectionScript::EnableHelpButtons() // FUNCTION: SHH 0x10da2e10
 {
 }
@@ -1208,14 +1208,14 @@ void _UI::TUIInspectionScript::EnableHelpButtons() // FUNCTION: SHH 0x10da2e10
 
 
 
-
+// Does nothing, as there are no button hints to hide.
 void _UI::TUIInspectionScript::DisableHelpButtons() // FUNCTION: SHH 0x10da2e20
 {
 }
 
 
 
-
+// Returns true while an object is being inspected.
 bool _UI::TUIInspectionScript::IsActive() const // FUNCTION: SHH 0x10da2e30
 {
 	return m_pInspectItem != 0;
@@ -1232,17 +1232,17 @@ bool _UI::TUIInspectionScript::IsActive() const // FUNCTION: SHH 0x10da2e30
 
 
 
-
+// Starts with no menu text animated. The text copies and timers it needs are looked up in Init.
 _UI::TUISelectionAnimationScript::TUISelectionAnimationScript(TUIScriptInterface* pMasterScript) // FUNCTION: SHH 0x10da2e50
 	: TUIScript(pMasterScript), m_pCurrentScreenItem(0), m_pBackupTextScreenItem(0), m_pBackupTextScreenItem_2(0), m_pMovementTimer_Main(0), m_pMovementTimer_Backup(0), m_pMovementTimer_Backup_2(0), m_eSelectionAnimationState(SelectionAnimation_Flicker), m_cooldownUntilNextAnimation(0.0f), m_numberOfSteps(0), m_bDisabled(false)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUISelectionAnimationScript::~TUISelectionAnimationScript() // FUNCTION: SHH 0x10da2f20
 {
 }
 
-
+// Looks up the two text copies and the three movement timers used for the flicker of the selected text.
 void _UI::TUISelectionAnimationScript::Init() // FUNCTION: SHH 0x10da2f80
 {
 	m_pBackupTextScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("SelectionAnimationText"));
@@ -1252,7 +1252,7 @@ void _UI::TUISelectionAnimationScript::Init() // FUNCTION: SHH 0x10da2f80
 	m_pMovementTimer_Main = rtti_cast<TUIControllerMovementTimer>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("SelectionAnimationMovementTimer_Main"));
 }
 
-
+// Stops the animation on the message "Deactivate". Any other message names the text item to animate.
 bool _UI::TUISelectionAnimationScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10da3280
 {
 	if (scriptMessage == TIDStringLiteral("Deactivate"))
@@ -1266,7 +1266,7 @@ bool _UI::TUISelectionAnimationScript::Call(TIDString scriptMessage) // FUNCTION
 
 	return true;
 }
-
+// Returns true while the selected text or its first copy is still moving. The second copy is not checked.
 bool _UI::TUISelectionAnimationScript::IsAnimationPlaying() const // FUNCTION: SHH 0x10da3390
 {
 	if (m_pMovementTimer_Main && m_pMovementTimer_Main->IsTriggered())
@@ -1277,7 +1277,7 @@ bool _UI::TUISelectionAnimationScript::IsAnimationPlaying() const // FUNCTION: S
 
 	return false;
 }
-
+// Plays one step of the flicker: jolts the selected text and two copies of it a few pixels at random.
 void _UI::TUISelectionAnimationScript::PlayAnimation() // FUNCTION: SHH 0x10da33f0
 {
 	if (m_bDisabled)
@@ -1358,7 +1358,7 @@ void _UI::TUISelectionAnimationScript::PlayAnimation() // FUNCTION: SHH 0x10da33
 		break;
 	}
 }
-
+// Plays bursts of flicker steps on the selected text, with a random pause of two to four seconds between.
 void _UI::TUISelectionAnimationScript::Tick(float elapsed) // FUNCTION: SHH 0x10da4520
 {
 	if (!IsActive())
@@ -1387,14 +1387,14 @@ void _UI::TUISelectionAnimationScript::Tick(float elapsed) // FUNCTION: SHH 0x10
 // FUNCTION: SHH 0x10da9bc0 ?Add@?$TArray@UTResponseData@_UI@@@@QAEHABUTResponseData@_UI@@@Z
 	PlayAnimation();
 }
-
+// Prepares the next burst of the flicker, with a random number of steps from 10 to 24.
 void _UI::TUISelectionAnimationScript::ChangeState() // FUNCTION: SHH 0x10da45e0
 {
 	m_eSelectionAnimationState = SelectionAnimation_Blur;
 // FUNCTION: SHH 0x10da9e50 ??$ClearAndDelete@U?$TArray@PAUTTextMessageData@_UI@@@@@@YAXAAU?$TArray@PAUTTextMessageData@_UI@@@@@Z
 	m_numberOfSteps = TGO::RandInt(15) + 10;
 }
-
+// Starts animating the named item of the current screen, after a first pause of one to two seconds.
 void _UI::TUISelectionAnimationScript::Activate(TIDString screenItemName) // FUNCTION: SHH 0x10da4610
 {
 	if (IsActive())
@@ -1409,7 +1409,7 @@ void _UI::TUISelectionAnimationScript::Activate(TIDString screenItemName) // FUN
 // FUNCTION: SHH 0x10daad20 ?MoveToNewBuffer@?$TArray@UTResponseData@_UI@@@@AAEXXZ
 	m_cooldownUntilNextAnimation = (TGO::Rand(2.0f) + 2.0f) / 2.0f;
 }
-
+// Stops the movement, hides the two text copies and forgets the selected item.
 void _UI::TUISelectionAnimationScript::Deactivate() // FUNCTION: SHH 0x10da46f0
 {
 	if (m_pMovementTimer_Main && m_pMovementTimer_Main->IsTriggered())
@@ -1429,12 +1429,12 @@ void _UI::TUISelectionAnimationScript::Deactivate() // FUNCTION: SHH 0x10da46f0
 // FUNCTION: SHH 0x10da7fa0 ??_GTUISubtitleScript@_UI@@UAEPAXI@Z
 	m_pCurrentScreenItem = 0;
 }
-
+// Returns true if an item is selected for the animation and is visible.
 bool _UI::TUISelectionAnimationScript::IsActive() const // FUNCTION: SHH 0x10da47e0
 {
 	return m_pCurrentScreenItem && m_pCurrentScreenItem->IsVisible();
 }
-
+// Returns the selected item as a text item, or NULL if it is of another kind or nothing is selected.
 _UI::TUITextScreenItem* _UI::TUISelectionAnimationScript::GetCurrentScreenItem() const // FUNCTION: SHH 0x10da4820
 {
 	return rtti_cast<TUITextScreenItem>(m_pCurrentScreenItem);
@@ -1443,23 +1443,23 @@ _UI::TUITextScreenItem* _UI::TUISelectionAnimationScript::GetCurrentScreenItem()
 
 
 
-
+// Starts with no item highlighted.
 _UI::TUISelectionHighlightScript::TUISelectionHighlightScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10da4840
 	: TUISilentHillScript(pMasterScript), m_pCurrentScreenItem(0), m_pSelectionHighlightOn(0), m_pSelectionHighlightOff(0)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUISelectionHighlightScript::~TUISelectionHighlightScript() // FUNCTION: SHH 0x10da4890
 {
 }
 
-
+// Looks up the controllers that turn the highlight of a selected item on and off.
 void _UI::TUISelectionHighlightScript::Init() // FUNCTION: SHH 0x10da48c0
 {
 	m_pSelectionHighlightOn = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("SelectionHighlightOn"));
 	m_pSelectionHighlightOff = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("SelectionHighlightOff"));
 }
-
+// Removes the highlight on the message "Deactivate". Any other message names the item to highlight.
 bool _UI::TUISelectionHighlightScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10da49e0
 {
 	if (scriptMessage == TIDStringLiteral("Deactivate"))
@@ -1473,7 +1473,7 @@ bool _UI::TUISelectionHighlightScript::Call(TIDString scriptMessage) // FUNCTION
 // FUNCTION: SHH 0x10da8f50 ??_GTUIHelpButtonScript@_UI@@UAEPAXI@Z
 	return true;
 }
-
+// Moves the highlight to the named item of the current screen.
 void _UI::TUISelectionHighlightScript::Activate(TIDString screenItemName) // FUNCTION: SHH 0x10da4af0
 {
 	if (IsActive())
@@ -1488,7 +1488,7 @@ void _UI::TUISelectionHighlightScript::Activate(TIDString screenItemName) // FUN
 	if (m_pSelectionHighlightOn)
 		m_pSelectionHighlightOn->Trigger(0);
 }
-
+// Plays the controller that removes the highlight, and forgets the highlighted item.
 void _UI::TUISelectionHighlightScript::Deactivate() // FUNCTION: SHH 0x10da4bc0
 {
 	SetTargetScreenItem(m_pSelectionHighlightOff);
@@ -1497,8 +1497,8 @@ void _UI::TUISelectionHighlightScript::Deactivate() // FUNCTION: SHH 0x10da4bc0
 	m_pCurrentScreenItem = 0;
 }
 
-
-
+// Points the modifiers directly under a controller at the highlighted item, so that they act on it when
+// triggered.
 void _UI::TUISelectionHighlightScript::SetTargetScreenItem(_UI::TUIController* pController) // FUNCTION: SHH 0x10da4c10
 {
 	if (!m_pCurrentScreenItem)
@@ -1520,12 +1520,12 @@ void _UI::TUISelectionHighlightScript::SetTargetScreenItem(_UI::TUIController* p
 		}
 	}
 }
-
+// Returns true while an item is highlighted.
 bool _UI::TUISelectionHighlightScript::IsActive() const // FUNCTION: SHH 0x10da4d30
 {
 	return m_pCurrentScreenItem != 0;
 }
-
+// Returns the highlighted item as a text item, or NULL if it is of another kind or there is none.
 _UI::TUITextScreenItem* _UI::TUISelectionHighlightScript::GetCurrentScreenItem() const // FUNCTION: SHH 0x10da4d50
 {
 	return rtti_cast<TUITextScreenItem>(m_pCurrentScreenItem);
@@ -1533,17 +1533,17 @@ _UI::TUITextScreenItem* _UI::TUISelectionHighlightScript::GetCurrentScreenItem()
 
 
 
-
+// Starts without its text copies and their timer. Init looks them up.
 _UI::TUIBurnInTextScript::TUIBurnInTextScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10da4d70
 	: TUISilentHillScript(pMasterScript), m_pBurnInText_Container(0), m_pBurnInText_AlphaTimer(0)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIBurnInTextScript::~TUIBurnInTextScript() // FUNCTION: SHH 0x10da4db0
 {
 }
 
-
+// Looks up the container with the text copies for the burn-in effect, and the timer for their alpha.
 void _UI::TUIBurnInTextScript::Init() // FUNCTION: SHH 0x10da4de0
 {
 // FUNCTION: SHH 0x10da97a0 ?InsertAtIndex@?$TArray@PAUTTextMessageData@_UI@@@@QAEXHABQAUTTextMessageData@_UI@@@Z
@@ -1551,14 +1551,14 @@ void _UI::TUIBurnInTextScript::Init() // FUNCTION: SHH 0x10da4de0
 	m_pBurnInText_Container = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetScreenItem("BurnInText_Container"));
 	m_pBurnInText_AlphaTimer = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("ForegroundScreen"))->GetController("BurnInText_AlphaTimer"));
 }
-
+// Plays the burn-in effect on the text item named by the message. Always returns true.
 bool _UI::TUIBurnInTextScript::Call(TIDString message) // FUNCTION: SHH 0x10da4f00
 {
 	Activate(message);
 	return true;
 }
 
-
+// Puts white, see-through copies of a visible text 5 pixels to each side of it, and starts their alpha timer.
 void _UI::TUIBurnInTextScript::Activate(TIDString screenItemName) // FUNCTION: SHH 0x10da4f70
 {
 	TUIScreenItem* pItem = GetSilentHillScriptInterface()->GetManager()->GetScreenList()->GetCurrentScreen()->GetScreenItem(screenItemName);
@@ -1601,22 +1601,22 @@ void _UI::TUIBurnInTextScript::Activate(TIDString screenItemName) // FUNCTION: S
 
 
 
-
+// Nothing to set up. The button hints are looked up each time they are used.
 _UI::TUIHelpButtonScript::TUIHelpButtonScript(TUIScriptInterface* pMasterScript) // FUNCTION: SHH 0x10da5290
 	: TUIScript(pMasterScript)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIHelpButtonScript::~TUIHelpButtonScript() // FUNCTION: SHH 0x10da52c0
 {
 }
 
-
+// Hides all four button hints when the map is unloaded.
 void _UI::TUIHelpButtonScript::OnMapUnload() // FUNCTION: SHH 0x10da52f0
 {
 	Deactivate(4);
 }
-
+// Shows up to four button hints, each with the text and the button icon of its command.
 void _UI::TUIHelpButtonScript::Activate(TArray<TUIHelpButtonData>& dButtonList) // FUNCTION: SHH 0x10da5310
 {
 	for (int i = 0; i < dButtonList.Length(); ++i)
@@ -1634,13 +1634,13 @@ void _UI::TUIHelpButtonScript::Activate(TArray<TUIHelpButtonData>& dButtonList) 
 
 
 
-
-
+// Hides the button hints. The number must be that of the hints on screen, as each number has its own
+// controller.
 void _UI::TUIHelpButtonScript::Deactivate(int numberOfButtons) // FUNCTION: SHH 0x10da5430
 {
 	TurnOffButtons(numberOfButtons);
 }
-
+// Returns the text item of a button hint, with an index from 0 to 3, or NULL for any other index.
 _UI::TUITextScreenItem* _UI::TUIHelpButtonScript::GetButtonTextScreenItem(int buttonIndex) const // FUNCTION: SHH 0x10da5450
 {
 	switch (buttonIndex)
@@ -1653,7 +1653,7 @@ _UI::TUITextScreenItem* _UI::TUIHelpButtonScript::GetButtonTextScreenItem(int bu
 	return 0;
 }
 
-
+// Returns the icon item of a button hint, with an index from 0 to 3, or NULL for any other index.
 _UI::TUITextureScreenItem* _UI::TUIHelpButtonScript::GetButtonIconScreenItem(int buttonIndex) const // FUNCTION: SHH 0x10da56f0
 {
 	switch (buttonIndex)
@@ -1666,7 +1666,7 @@ _UI::TUITextureScreenItem* _UI::TUIHelpButtonScript::GetButtonIconScreenItem(int
 	return 0;
 }
 
-
+// Plays the controller that shows this many button hints. Does nothing unless the number is 1 to 4.
 void _UI::TUIHelpButtonScript::TurnOnButtons(int numberOfButtons) // FUNCTION: SHH 0x10da5990
 {
 	TUIController* pController = 0;
@@ -1682,7 +1682,7 @@ void _UI::TUIHelpButtonScript::TurnOnButtons(int numberOfButtons) // FUNCTION: S
 }
 
 
-
+// Plays the controller that hides this many button hints. Does nothing unless the number is 1 to 4.
 void _UI::TUIHelpButtonScript::TurnOffButtons(int numberOfButtons) // FUNCTION: SHH 0x10da5c50
 {
 	TUIController* pController = 0;

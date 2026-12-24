@@ -10,7 +10,7 @@ static const float CONVEX_RADIUS = 0.025f;
 
 
 
-
+// Holds a pointer to a Havok shape. Neither this nor the destructor changes the shape's reference count.
 physics::TShape::TShape(hkpShape* shape) : m_shape(shape) // FUNCTION: SHH 0x10f9e290
 {
 }
@@ -18,7 +18,7 @@ physics::TShape::~TShape() // FUNCTION: SHH 0x10f9e2b0
 {
 }
 
-
+// Creates a sphere around the origin. The radius is in game units.
 physics::TShape physics::CreateShape(const physics::TSphereProps& sphere, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e2c0
 {
 	float radius = ToHavokUnits(sphere.GetRadius());
@@ -26,7 +26,7 @@ physics::TShape physics::CreateShape(const physics::TSphereProps& sphere, const 
 	return TShape(shape);
 }
 
-
+// Creates a cylinder between two end points, all in game units.
 physics::TShape physics::CreateShape(const physics::TCylinderProps& cylinder, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e320
 {
 	hkVector4 ep1 = ToHavokVector(cylinder.GetEndPoint1());
@@ -36,7 +36,7 @@ physics::TShape physics::CreateShape(const physics::TCylinderProps& cylinder, co
 	return TShape(shape);
 }
 
-
+// Creates a box around the origin from its half extents, with a collision margin of 2.5 cm.
 physics::TShape physics::CreateShape(const physics::TBoxProps& box, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e3c0
 {
 	hkVector4 halfExtents = ToHavokVector(box.GetHalfExtents());
@@ -45,7 +45,7 @@ physics::TShape physics::CreateShape(const physics::TBoxProps& box, const physic
 	return TShape(shape);
 }
 
-
+// Creates a sphere away from the origin. The reference to the inner sphere is never released.
 physics::TShape physics::CreateShape(const physics::TSphereProps& sphere, const TVector& translation, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e430
 {
 	float radius = ToHavokUnits(sphere.GetRadius());
@@ -54,7 +54,7 @@ physics::TShape physics::CreateShape(const physics::TSphereProps& sphere, const 
 	hkpConvexTranslateShape* shape = factory::InstantiateHavokClass<hkpConvexTranslateShape>(sphereShape, trans);
 	return TShape(shape);
 }
-
+// Creates a cylinder moved by an offset. The reference to the inner cylinder is never released.
 physics::TShape physics::CreateShape(const physics::TCylinderProps& cylinder, const TVector& translation, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e4d0
 {
 	hkVector4 ep1 = ToHavokVector(cylinder.GetEndPoint1());
@@ -65,7 +65,7 @@ physics::TShape physics::CreateShape(const physics::TCylinderProps& cylinder, co
 	hkpConvexTranslateShape* shape = factory::InstantiateHavokClass<hkpConvexTranslateShape>(cylinderShape, trans);
 	return TShape(shape);
 }
-
+// Creates a box away from the origin, with a collision margin of 2.5 cm.
 physics::TShape physics::CreateShape(const physics::TBoxProps& box, const TVector& translation, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e5a0
 {
 	hkVector4 halfExtents = ToHavokVector(box.GetHalfExtents());
@@ -77,7 +77,7 @@ physics::TShape physics::CreateShape(const physics::TBoxProps& box, const TVecto
 	return TShape(shape);
 }
 
-
+// Creates a capsule between two end points, all in game units.
 physics::TShape physics::CreateShape(const physics::TCapsuleProps& capsule, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e650
 {
 	hkVector4 ep1 = ToHavokVector(capsule.GetEndPoint1());
@@ -119,8 +119,8 @@ physics::TShape physics::CreateShape(const physics::TConvexPolygonProps& poly, c
 }
 
 
-
-
+// Creates a shape from the triangles of a collision mesh. The mesh data is not copied, so it has to stay in
+// memory for as long as the shape is used.
 physics::TShape physics::CreateShape(const physics::TMeshProps& mesh, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9e9e0
 {
 	const TMeshBoundInfo::TMesh* meshData = mesh.GetMeshData();
@@ -144,8 +144,8 @@ physics::TShape physics::CreateShape(const physics::TMeshProps& mesh, const phys
 
 
 
-
-
+// Creates a convex shape from the points of a collision hull, with a margin of 2.5 cm. The temporary geometry
+// that is needed to find its planes is never freed.
 physics::TShape physics::CreateShape(const physics::TConvexHullProps& hull, const physics::TShapeProps& props) // FUNCTION: SHH 0x10f9eb80
 {
 	const TMeshBoundInfo::THull* hullData = hull.GetConvexHullData();
@@ -163,16 +163,16 @@ physics::TShape physics::CreateShape(const physics::TConvexHullProps& hull, cons
 	return TShape(shape);
 }
 
-
-
+// Starts a shape that is made of several others. Add the parts with AddShape(), and finish with
+// EndCustomShape(), which also deletes the creator.
 physics::TShapeCreator* physics::BeginCustomShape() // FUNCTION: SHH 0x10f9ece0
 {
 	return new TShapeCreatorImpl();
 }
 
 
-
-
+// Combines the parts that were added into one shape and deletes the creator. Without any parts, the result
+// holds a null shape.
 physics::TShape physics::EndCustomShape(physics::TShapeCreator* creator) // FUNCTION: SHH 0x10f9ed80
 {
 	TShapeCreatorImpl* c = rtti_cast<TShapeCreatorImpl>(creator);
@@ -181,7 +181,7 @@ physics::TShape physics::EndCustomShape(physics::TShapeCreator* creator) // FUNC
 	delete c;
 	return TShape(shape);
 }
-
+// Wraps a shape so that it is moved and turned. For convex shapes, turns up to 0.1 degrees are ignored.
 hkpShape* physics::ApplyTransform(hkpShape* shape, const TMatrix4& tm) // FUNCTION: SHH 0x10f9ee20
 {
 	if (tm != TMatrix4::IDENTITY)
@@ -212,7 +212,7 @@ hkpShape* physics::ApplyTransform(hkpShape* shape, const TMatrix4& tm) // FUNCTI
 	}
 	return shape;
 }
-
+// Returns the parts as one list shape, a single part on its own, or null if there are none.
 hkpShape* physics::TShapeCreatorImpl::ConstructShape() // FUNCTION: SHH 0x10f9ef80
 {
 	if (m_entries.Length() == 0)
@@ -232,7 +232,7 @@ hkpShape* physics::TShapeCreatorImpl::ConstructShape() // FUNCTION: SHH 0x10f9ef
 	return factory::InstantiateHavokClass<hkpListShape>(allShapes, size);
 }
 
-
+// Adds a part to the shape, with its own position and rotation.
 void physics::TShapeCreatorImpl::AddShape(const physics::TShape& shape, const TMatrix4& transform) // FUNCTION: SHH 0x10f9f0e0
 {
 	TEntry entry;

@@ -4,7 +4,7 @@
 #include "StdSequenceOptimizers.hpp"
 #include "../../Slayer/Tools/HavokTools/SurfaceOptions.h"
 #include "../../Slayer/Tools/HavokTools/SurfaceMaterial.h"
-
+// Starts as a collision mesh, with the first property of each surface group chosen and all flags off.
 TSurfaceOptions::TSurfaceOptions() // FUNCTION: SHH 0x10076260
 	: m_bScene(false), m_bCollisionMesh(true), m_bNavMesh(false)
 {
@@ -58,7 +58,7 @@ TSurfaceOptions::TSurfaceOptions() // FUNCTION: SHH 0x10076260
 		}
 	}
 }
-
+// Adds the names of all nav mesh face flags to the list.
 void TSurfaceOptions::GetNavMeshSurfaceFlagNames(TArray<TIDString>& flagNames) // FUNCTION: SHH 0x100766d0
 {
 	TSurfaceEdgePropertyManager* pMgr = TSurfaceEdgePropertyManager::GetToolInstance();
@@ -77,7 +77,7 @@ void TSurfaceOptions::GetNavMeshSurfaceFlagNames(TArray<TIDString>& flagNames) /
 		}
 	}
 }
-
+// Rebuilds the option list: collision surface properties and, for a scene, nav mesh flags too.
 void TSurfaceOptions::Init(bool bScene) // FUNCTION: SHH 0x10076780
 {
 	m_bScene = bScene;

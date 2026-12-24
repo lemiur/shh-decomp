@@ -2,7 +2,7 @@
 #include "SHV_NurseCharacter.h"
 #include "AIBrain.h"
 #include "../../Slayer/Standard/StdMathTrig.h"
-
+// Turns the nurse's AI actions into input: rushing, approaching, going to a disturbance and melee attacks.
 void char_script_Nurse::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10a1ac50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);

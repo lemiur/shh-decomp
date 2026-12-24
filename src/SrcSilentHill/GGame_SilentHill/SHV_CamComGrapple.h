@@ -63,7 +63,7 @@ private:
     friend struct TConsoleDebugDisplayGrappleCam;
 
 
-
+    // Returns 0x20, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x20; } // override, shv_camcomgrapple.h:67 // FUNCTION: SHH 0x10d271d0
     struct TBehavior {
 
@@ -75,11 +75,11 @@ private:
 
 
 
-
+        // Starts as an empty move. The tween time, interpolation and slots are not set.
         TBehavior() { Reset(); } // FUNCTION: SHH 0x10d271f0 // shv_camcomgrapple.h:79
         TBehavior(const TCamComGrapple::TBehaviorData&, float, TINTERPTYPE, unsigned int);
         TBehavior(const TCamComGrapple::TBehaviorData& data, const TCamComGrapple::TBehaviorData& secondary, float tweenTime, TINTERPTYPE interpolation, unsigned int slotFlags) : m_tweenTime(tweenTime), m_interpolation(interpolation), m_slotFlags(slotFlags) { Reset(); m_data[0] = data; m_data[1] = secondary; } // FUNCTION: SHH 0x10d27350 // shv_camcomgrapple.h:81
-
+        // Empties both parts and clears the flags that record how the choice went. The other fields stay.
         void Reset() { for (int i = 0; i < NUM_BEHAVIORS; ++i) { m_data[i].m_type = BEHAVIOR_Undefined; } active = false; failedCollision = false; allowed = false; } // FUNCTION: SHH 0x10d272b0 // shv_camcomgrapple.h:83
         static int SortDistance(TCamComGrapple::TBehavior** pObject1, TCamComGrapple::TBehavior** pObject2); // shv_camcomgrapple.cpp:394
         TCamComGrapple::TBehaviorData m_data[2]; /* +0x000 */ // check alignment (holds TVector)

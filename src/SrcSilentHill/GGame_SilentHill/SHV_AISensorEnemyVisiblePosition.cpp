@@ -24,27 +24,27 @@
 
 
 
-
+// Leaves the members unset, including the flag that tells whether a position has been found.
 TAISensorEnemyVisiblePosition::TAISensorEnemyVisiblePosition() // FUNCTION: SHH 0x10df9e20
 {
 
 }
-
+// Has nothing to release beyond the base sensor.
 TAISensorEnemyVisiblePosition::~TAISensorEnemyVisiblePosition() // FUNCTION: SHH 0x10df9e40
 {
 
 }
-
+// Adds nothing to the setup of the base sensor.
 void TAISensorEnemyVisiblePosition::InitSensor(EAISensorType eSensorType, TAI* pAI) // FUNCTION: SHH 0x10df9e60
 {
 	Parent::InitSensor(eSensorType, pAI);
 }
-
+// Marks the position as used up. The coordinates themselves are kept.
 void TAISensorEnemyVisiblePosition::ResetPosition() // FUNCTION: SHH 0x10df9e80
 {
 	m_bVisiblePositionValid = false;
 }
-
+// Looks to both sides for a spot with a view of the target. If neither side has one, keeps the last result.
 bool TAISensorEnemyVisiblePosition::UpdateSensor() // FUNCTION: SHH 0x10df9ea0
 {
 

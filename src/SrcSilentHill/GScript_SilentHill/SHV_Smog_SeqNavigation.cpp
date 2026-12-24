@@ -4,7 +4,7 @@
 
 
 
-
+// Picks one of the eleven idle animations at random. With bFast false it always returns the first one.
 short char_script_Smog::Nav_GetRandom_Idle(bool bFast) // FUNCTION: SHH 0x109e0c40
 {
 	char_script_Smog& c = *this;
@@ -33,7 +33,7 @@ short char_script_Smog::Nav_GetRandom_Idle(bool bFast) // FUNCTION: SHH 0x109e0c
 
 
 
-
+// Picks one of the six forward walk animations at random. With bFast false it always returns the first one.
 short char_script_Smog::Nav_GetRandom_Walk(bool bFast) // FUNCTION: SHH 0x109e0d10
 {
 	char_script_Smog& c = *this;
@@ -76,8 +76,8 @@ short char_script_Smog::Nav_GetRandom_Walk(bool bFast) // FUNCTION: SHH 0x109e0d
 
 
 
-
-
+// Basic standing idle. Each time it ends, another idle animation is picked at random. The other Idle_Base and
+// Idle_Lean sequences below work the same way.
 short sq_idx_Smog_Idle_Base1;
 SCRIPT_SEQUENCE(seq_Smog_Idle_Base1, char_script_Smog, "Smog_Idle_Base1", sq_idx_Smog_Idle_Base1) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_Base1) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_base1"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_Base1) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base1, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base1, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base1, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_Base1, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_Base1) short sq_idx_Smog_Idle_Base2; // FUNCTION: SHH 0x109e0da0 // FUNCTION: SHH 0x109e0df0 // FUNCTION: SHH 0x109e0e20 // FUNCTION: SHH 0x109e0ec0 // FUNCTION: SHH 0x109e0ee0 // FUNCTION: SHH 0x109e0f30 // FUNCTION: SHH 0x109e0f50
 SCRIPT_SEQUENCE(seq_Smog_Idle_Base2, char_script_Smog, "Smog_Idle_Base2", sq_idx_Smog_Idle_Base2) SCRIPT_SEQUENCE_INIT(seq_Smog_Idle_Base2) m_defaultCategory.Set(_sqcat_notmoving); m_defaultCategory.Set(_sqcat_looped); m_animName = "smog_idle_base2"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Idle_Base2) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base2, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.sIdle = c.Nav_GetRandom_Idle(true); c.Blend(c.sIdle, 0, 40, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Idle_Base2, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Idle_Base2, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Idle_Base2) short sq_idx_Smog_Idle_Base3; // FUNCTION: SHH 0x109e0f80 // FUNCTION: SHH 0x109e0fd0 // FUNCTION: SHH 0x109e1000 // FUNCTION: SHH 0x109e10a0 // FUNCTION: SHH 0x109e10c0 // FUNCTION: SHH 0x109e1110 // FUNCTION: SHH 0x109e1130
@@ -113,8 +113,8 @@ SCRIPT_SEQUENCE(seq_Smog_Idle_LeanR4, char_script_Smog, "Smog_Idle_LeanR4", sq_i
 
 
 
-
-
+// Forward walk. When it ends, one of the six walk animations is picked at random, so the gait varies. The other
+// WalkF sequences below work the same way.
 short sq_idx_Smog_WalkF1;
 SCRIPT_SEQUENCE(seq_Smog_WalkF1, char_script_Smog, "Smog_WalkF1", sq_idx_Smog_WalkF1) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF1) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF1"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF1) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF1, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF1, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.Nav_GetRandom_Walk(true), 0, 10, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF1, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF1, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF1) short sq_idx_Smog_WalkF2; // FUNCTION: SHH 0x109e2240 // FUNCTION: SHH 0x109e2290 // FUNCTION: SHH 0x109e22c0 // FUNCTION: SHH 0x109e2360 // FUNCTION: SHH 0x109e2380 // FUNCTION: SHH 0x109e23b0 // FUNCTION: SHH 0x109e23d0
 SCRIPT_SEQUENCE(seq_Smog_WalkF2, char_script_Smog, "Smog_WalkF2", sq_idx_Smog_WalkF2) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF2) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF2"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF2) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF2, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF2, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.Nav_GetRandom_Walk(true), 0, 10, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF2, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF2, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF2) short sq_idx_Smog_WalkF3; // FUNCTION: SHH 0x109e2400 // FUNCTION: SHH 0x109e2450 // FUNCTION: SHH 0x109e2480 // FUNCTION: SHH 0x109e2520 // FUNCTION: SHH 0x109e2540 // FUNCTION: SHH 0x109e2570 // FUNCTION: SHH 0x109e2590
@@ -124,8 +124,8 @@ SCRIPT_SEQUENCE(seq_Smog_WalkF5, char_script_Smog, "Smog_WalkF5", sq_idx_Smog_Wa
 SCRIPT_SEQUENCE(seq_Smog_WalkF6, char_script_Smog, "Smog_WalkF6", sq_idx_Smog_WalkF6) SCRIPT_SEQUENCE_INIT(seq_Smog_WalkF6) m_defaultCategory.Set(_sqcat_walk); m_defaultCategory.Set(_sqcat_smoothinterp); m_animName = "Smog_WalkF6"; SCRIPT_SEQUENCE_EVENTS(seq_Smog_WalkF6) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF6, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF6, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(c.Nav_GetRandom_Walk(true), 0, 10, true);) SCRIPT_SEQUENCE_EVENT(seq_Smog_WalkF6, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_WalkF6, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_WalkF6) // FUNCTION: SHH 0x109e2b00 // FUNCTION: SHH 0x109e2b50 // FUNCTION: SHH 0x109e2b80 // FUNCTION: SHH 0x109e2c20 // FUNCTION: SHH 0x109e2c40 // FUNCTION: SHH 0x109e2c70 // FUNCTION: SHH 0x109e2c90
 
 
-
-
+// Looping slow turn to the left. The animation's own movement is off while it plays, so the Smog stays in
+// place.
 short sq_idx_Smog_TurnL;
 SCRIPT_SEQUENCE(seq_Smog_TurnL, char_script_Smog, "Smog_TurnL", sq_idx_Smog_TurnL) // FUNCTION: SHH 0x109e2cc0
 
@@ -152,7 +152,7 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_TurnL, char_script_Smog) // FUNCTION: SHH 0x109e2e
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_TurnL)
 
 
-
+// Looping slow turn to the right, also with the animation's own movement off.
 short sq_idx_Smog_TurnR;
 SCRIPT_SEQUENCE(seq_Smog_TurnR, char_script_Smog, "Smog_TurnR", sq_idx_Smog_TurnR) // FUNCTION: SHH 0x109e2ee0
 
@@ -179,8 +179,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_TurnR, char_script_Smog) // FUNCTION: SHH 0x109e30
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_TurnR)
 
 
-
-
+// Additive layer that moves the blisters while the Smog is alive. It repeats itself, and changes to the faster
+// reaction layer as soon as the Smog plays a hit or grab reaction.
 short sq_idx_Smog_Blister_Layer;
 SCRIPT_SEQUENCE(seq_Smog_Blister_Layer, char_script_Smog, "Smog_Blister_Layer", sq_idx_Smog_Blister_Layer) // FUNCTION: SHH 0x109e3100
 
@@ -199,8 +199,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_Blister_Layer, char_script_Smog) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Blister_Layer)
 
-
-
+// Blister layer at five times the speed, started by a hit or grab reaction. At each end it is an even chance
+// whether it repeats or returns to the normal blister layer.
 short sq_idx_Smog_Blister_Layer_Reaction;
 SCRIPT_SEQUENCE(seq_Smog_Blister_Layer_Reaction, char_script_Smog, "Smog_Blister_Layer_Reaction", sq_idx_Smog_Blister_Layer_Reaction) // FUNCTION: SHH 0x109e3320
 
@@ -222,8 +222,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_Blister_Layer_Reaction, char_script_Smog) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Blister_Layer_Reaction)
 
 
-
-
+// First blister layer after death, at 2.5 times the speed. Plays twice, then goes on to
+// Smog_Blister_Layer_Death_2.
 short sq_idx_Smog_Blister_Layer_Death;
 SCRIPT_SEQUENCE(seq_Smog_Blister_Layer_Death, char_script_Smog, "Smog_Blister_Layer_Death", sq_idx_Smog_Blister_Layer_Death) // FUNCTION: SHH 0x109e3520
 
@@ -254,7 +254,7 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_Blister_Layer_Death, char_script_Smog) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Blister_Layer_Death)
 
 
-
+// Second blister layer after death, at half the speed of the first. Leads to Smog_Blister_Layer_Death_3.
 short sq_idx_Smog_Blister_Layer_Death_2;
 SCRIPT_SEQUENCE(seq_Smog_Blister_Layer_Death_2, char_script_Smog, "Smog_Blister_Layer_Death_2", sq_idx_Smog_Blister_Layer_Death_2) // FUNCTION: SHH 0x109e37a0
 
@@ -277,8 +277,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_Blister_Layer_Death_2, char_script_Smog) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Blister_Layer_Death_2)
 
-
-
+// Third blister layer after death, at half speed. At the end there is an even chance: either it fades out, or
+// the body jerks with a hit reaction on the ground and a last, fast blister layer starts.
 short sq_idx_Smog_Blister_Layer_Death_3;
 SCRIPT_SEQUENCE(seq_Smog_Blister_Layer_Death_3, char_script_Smog, "Smog_Blister_Layer_Death_3", sq_idx_Smog_Blister_Layer_Death_3) // FUNCTION: SHH 0x109e39b0
 
@@ -311,7 +311,7 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_Blister_Layer_Death_3, char_script_Smog) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Blister_Layer_Death_3)
 
 
-
+// Last blister layer after death: a short burst at five times the speed that starts to fade out at frame 100.
 short sq_idx_Smog_Blister_Layer_Death_4;
 SCRIPT_SEQUENCE(seq_Smog_Blister_Layer_Death_4, char_script_Smog, "Smog_Blister_Layer_Death_4", sq_idx_Smog_Blister_Layer_Death_4) // FUNCTION: SHH 0x109e3bf0
 

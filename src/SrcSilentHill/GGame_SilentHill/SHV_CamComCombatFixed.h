@@ -118,7 +118,7 @@ public:
 
 
 
-
+    // Returns the ID by which ICameraControl::FindComponent() finds the fixed combat camera component.
     virtual int GetComponentId() const { return 0x1b; } // override, shv_camcomcombatfixed.h:122 // FUNCTION: SHH 0x10d08cb0
     virtual void Trigger(); // override, shv_camcomcombatfixed.cpp:160
     virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage); // override, shv_camcomcombatfixed.cpp:350

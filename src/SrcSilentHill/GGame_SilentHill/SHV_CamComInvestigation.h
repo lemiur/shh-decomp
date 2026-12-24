@@ -35,7 +35,7 @@ struct TCamComInvestigation : public TCameraControlComponentBase /* +0x0 */, pub
     virtual void XML_Serialize(TXMLPropertyFormatter& f); // override, shv_camcominvestigation.cpp:99
 
 
-
+    // Returns 0x24, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x24; } // override, shv_camcominvestigation.h:39 // FUNCTION: SHH 0x10d2a7b0
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // override, shv_camcominvestigation.cpp:115
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // override, shv_camcominvestigation.cpp:154

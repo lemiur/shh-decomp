@@ -7,18 +7,18 @@
 #include "SHV_IInvestigation.h"
 #include "../../SrcCore/GCore/IInstancePtr.hpp"
 #include "../../SrcCore/GCore/GObjects/IEntity.h"
-
+// Base of the messages that a puzzle controller sends to the states of its focus points.
 struct TPuzzleControllerMessage : public TRTTI
 {
 	RTTI_DECLARE_NO_ID(TPuzzleControllerMessage, TRTTI) // FUNCTION: SHH 0x10e64390 // FUNCTION: SHH 0x10e643c0 // FUNCTION: SHH 0x10e64460 // FUNCTION: SHH 0x10e64490
 };
-
+// Tells a focus point its location in the puzzle grid.
 struct TFocusPointGridLocationMessage : public TPuzzleControllerMessage
 {
 	RTTI_DECLARE_NO_ID(TFocusPointGridLocationMessage, TPuzzleControllerMessage) // FUNCTION: SHH 0x10e644b0 // FUNCTION: SHH 0x10e644e0 // FUNCTION: SHH 0x10e64560 // FUNCTION: SHH 0x10e64590
 	TXML2DGridLocation m_location;
 };
-
+// The puzzle data read from an XML file. Each puzzle type adds its own data to the focus point grid.
 struct TXMLPuzzleControllerData
 {
 protected:
@@ -42,7 +42,7 @@ public:
 	EFocusPointTypes GetFocusPointType() { return m_eFocusPointType; }
 	void SetShowArrow(bool bShowArrow) { m_focusPointGrid.SetShowArrow(bShowArrow); }
 };
-
+// Interface for drawing a puzzle's own debug information.
 struct TXMLPuzzleControllerDebugInfo
 {
 	virtual void DrawDebugInfo() = 0;
@@ -51,7 +51,7 @@ struct TXMLPuzzleControllerDebugInfo
 struct TGMMesh;
 struct TBoundBox;
 struct TPuzzleStateMachineMessage;
-
+// Base of the puzzles inside an investigation: focus points, solved state, mesh animation and triggers.
 struct IInvestigationPuzzleController : public IEntity
 {
 	INSTANCE_DECLARE(IInvestigationPuzzleController, IEntity, true) // FUNCTION: SHH 0x10e7caf0 // FUNCTION: SHH 0x10e7c580 // FUNCTION: SHH 0x10e7cb20 // FUNCTION: SHH 0x10e7cb50 // FUNCTION: SHH 0x10e7cb70
@@ -155,7 +155,7 @@ public:
 	static bool m_bDrawDebug;
 	TXMLPuzzleControllerDebugInfo* m_pDebugInfo;
 };
-
+// Starts as an unsolved puzzle at normal scale that disables its focus points once it is solved.
 inline IInvestigationPuzzleController::IInvestigationPuzzleController() // FUNCTION: SHH 0x10e7c880
 	: m_bSolved(false), m_bDisableOnSuccess(true), m_bTickAlways(false),
 	  m_bAlreadySolved(false), m_bPuzzleValid(false), m_pXMLData(0),

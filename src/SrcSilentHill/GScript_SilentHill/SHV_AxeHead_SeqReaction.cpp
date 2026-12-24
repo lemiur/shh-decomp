@@ -115,9 +115,9 @@
 
 
 
-
-
-
+// Flinch from a light (level 1) high hit from behind, then back to normal behaviour. Unless the target is
+// making a light attack at the start, further level 1 hits still do damage, but only make the animation jump
+// instead of starting a new reaction.
 short sq_idx_AxeHead_R1_Hit_High_Back;
 SCRIPT_SEQUENCE(seq_AxeHead_R1_Hit_High_Back, char_script_AxeHead, "AxeHead_R1_Hit_High_Back", sq_idx_AxeHead_R1_Hit_High_Back) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R1_Hit_High_Back) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R1_HighB"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R1_Hit_High_Back) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R1_Hit_High_Back, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R1_Hit_High_Back, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), if (!c.Target_IsSqCat(50, -1)) c.Immunity(1, 1.0f, 1.0f, "R1_Hit_In_R1_Reaction", false, 536870912); c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R1_Hit_High_Back, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R1_Hit_High_Back, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R1_Hit_High_Back, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R1_Hit_High_Back, char_script_AxeHead) SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R1_Hit_High_Back) short sq_idx_AxeHead_R1_Hit_High_Left; // FUNCTION: SHH 0x1099e550 // FUNCTION: SHH 0x1099e5a0 // FUNCTION: SHH 0x1099e5e0 // FUNCTION: SHH 0x1099e6c0 // FUNCTION: SHH 0x1099e6e0 // FUNCTION: SHH 0x1099e750 // FUNCTION: SHH 0x1099e780 // FUNCTION: SHH 0x1099e7b0 // FUNCTION: SHH 0x1099e7d0
 SCRIPT_SEQUENCE(seq_AxeHead_R1_Hit_High_Left, char_script_AxeHead, "AxeHead_R1_Hit_High_Left", sq_idx_AxeHead_R1_Hit_High_Left) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R1_Hit_High_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R1_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R1_Hit_High_Left) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R1_Hit_High_Left, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R1_Hit_High_Left, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), if (!c.Target_IsSqCat(50, -1)) c.Immunity(1, 1.0f, 1.0f, "R1_Hit_In_R1_Reaction", false, 536870912); c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R1_Hit_High_Left, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R1_Hit_High_Left, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R1_Hit_High_Left, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R1_Hit_High_Left, char_script_AxeHead) SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R1_Hit_High_Left) short sq_idx_AxeHead_R1_Hit_High_Right; // FUNCTION: SHH 0x1099e800 // FUNCTION: SHH 0x1099e850 // FUNCTION: SHH 0x1099e890 // FUNCTION: SHH 0x1099e970 // FUNCTION: SHH 0x1099e990 // FUNCTION: SHH 0x1099ea00 // FUNCTION: SHH 0x1099ea30 // FUNCTION: SHH 0x1099ea60 // FUNCTION: SHH 0x1099ea80
@@ -137,8 +137,8 @@ short sq_idx_AxeHead_R2_Hit_From_Right;
 SCRIPT_SEQUENCE(seq_AxeHead_R2_Hit_From_Right, char_script_AxeHead, "AxeHead_R2_Hit_From_Right", sq_idx_AxeHead_R2_Hit_From_Right) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R2_Hit_From_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R2_HighR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R2_Hit_From_Right) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Right, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Right, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Right, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Right, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Right, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R2_Hit_From_Right, char_script_AxeHead) SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R2_Hit_From_Right) short sq_idx_AxeHead_R2_Hit_From_Left; // FUNCTION: SHH 0x109a0540 // FUNCTION: SHH 0x109a0590 // FUNCTION: SHH 0x109a05d0 // FUNCTION: SHH 0x109a06b0 // FUNCTION: SHH 0x109a06d0 // FUNCTION: SHH 0x109a0710 // FUNCTION: SHH 0x109a0730 // FUNCTION: SHH 0x109a0760 // FUNCTION: SHH 0x109a0780
 SCRIPT_SEQUENCE(seq_AxeHead_R2_Hit_From_Left, char_script_AxeHead, "AxeHead_R2_Hit_From_Left", sq_idx_AxeHead_R2_Hit_From_Left) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R2_Hit_From_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R2_HighL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R2_Hit_From_Left) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Left, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Left, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Left, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Left, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Left, char_script_AxeHead, TFrameRangeCondition condition(0, 24, -1), ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Left, char_script_AxeHead, TFrameRangeCondition condition(24, 48, -1), c.Anim_SetSpeed(2.0f, 0);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R2_Hit_From_Left, char_script_AxeHead, TFrameRangeCondition condition(49, -1, -1), c.Anim_SetSpeed(3.0f, 0);) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R2_Hit_From_Left, char_script_AxeHead) SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R2_Hit_From_Left) // FUNCTION: SHH 0x109a07b0 // FUNCTION: SHH 0x109a0800 // FUNCTION: SHH 0x109a0840 // FUNCTION: SHH 0x109a09c0 // FUNCTION: SHH 0x109a09e0 // FUNCTION: SHH 0x109a0a20 // FUNCTION: SHH 0x109a0a40 // FUNCTION: SHH 0x109a0a70 // FUNCTION: SHH 0x109a0a90 // FUNCTION: SHH 0x109a0ac0 // FUNCTION: SHH 0x109a0af0
 
-
-
+// Reaction to a level 3 upward hit. After 35 ticks, an AxeHead that has been reacting for a second or more
+// answers the target's dodge attack with AxeHead_SliceLeft.
 short sq_idx_AxeHead_R3_Hit_High_Up;
 SCRIPT_SEQUENCE(seq_AxeHead_R3_Hit_High_Up, char_script_AxeHead, "AxeHead_R3_Hit_High_Up", sq_idx_AxeHead_R3_Hit_High_Up) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R3_Hit_High_Up) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R3_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R3_Hit_High_Up) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Up, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Up, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Up, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Up, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Up, char_script_AxeHead, TFrameRangeCondition condition(0, 61, -1), ) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R3_Hit_High_Up, char_script_AxeHead) if (c.Sequence_GetTick(0) > 35 && c.InReactionForAmountOfTime(1.0f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_AxeHead_SliceLeft, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R3_Hit_High_Up) short sq_idx_AxeHead_R3_Hit_High_Right; // FUNCTION: SHH 0x109a0b20 // FUNCTION: SHH 0x109a0b70 // FUNCTION: SHH 0x109a0bb0 // FUNCTION: SHH 0x109a0c90 // FUNCTION: SHH 0x109a0cb0 // FUNCTION: SHH 0x109a0cf0 // FUNCTION: SHH 0x109a0d10 // FUNCTION: SHH 0x109a0d40 // FUNCTION: SHH 0x109a0d60
 SCRIPT_SEQUENCE(seq_AxeHead_R3_Hit_High_Right, char_script_AxeHead, "AxeHead_R3_Hit_High_Right", sq_idx_AxeHead_R3_Hit_High_Right) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R3_Hit_High_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R3_HighFR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R3_Hit_High_Right) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Right, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Right, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Right, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Right, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Right, char_script_AxeHead, TFrameRangeCondition condition(0, 53, -1), ) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R3_Hit_High_Right, char_script_AxeHead) if (c.Sequence_GetTick(0) > 35 && c.InReactionForAmountOfTime(1.0f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { c.Blend(sq_idx_AxeHead_SliceLeft, 0, 10, false); } SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R3_Hit_High_Right) short sq_idx_AxeHead_R3_Hit_High_Left; // FUNCTION: SHH 0x109a0de0 // FUNCTION: SHH 0x109a0e30 // FUNCTION: SHH 0x109a0e70 // FUNCTION: SHH 0x109a0f50 // FUNCTION: SHH 0x109a0f70 // FUNCTION: SHH 0x109a0fb0 // FUNCTION: SHH 0x109a0fd0 // FUNCTION: SHH 0x109a1000 // FUNCTION: SHH 0x109a1020
@@ -147,8 +147,8 @@ SCRIPT_SEQUENCE(seq_AxeHead_R3_Hit_High_Down, char_script_AxeHead, "AxeHead_R3_H
 short sq_idx_AxeHead_R3_Hit_High_Up_ToStun;
 SCRIPT_SEQUENCE(seq_AxeHead_R3_Hit_High_Up_ToStun, char_script_AxeHead, "AxeHead_R3_Hit_High_Up_ToStun", sq_idx_AxeHead_R3_Hit_High_Up_ToStun) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R3_Hit_High_Up_ToStun) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R3_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R3_Hit_High_Up_ToStun) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Up_ToStun, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Up_ToStun, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Phys_EnableMomentumDistance(true, false, 12, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Up_ToStun, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Up_ToStun, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AxeHead_Stunned, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R3_Hit_High_Up_ToStun, char_script_AxeHead, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R3_Hit_High_Up_ToStun, char_script_AxeHead) SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R3_Hit_High_Up_ToStun) // FUNCTION: SHH 0x109a15d0 // FUNCTION: SHH 0x109a1620 // FUNCTION: SHH 0x109a1660 // FUNCTION: SHH 0x109a1740 // FUNCTION: SHH 0x109a1760 // FUNCTION: SHH 0x109a17a0 // FUNCTION: SHH 0x109a17c0 // FUNCTION: SHH 0x109a17f0 // FUNCTION: SHH 0x109a1810
 
-
-
+// Knocked down by a level 4 high hit from the right. Raises dust when the body lands at frame 44, then lies on
+// its back (AxeHead_OnBack).
 short sq_idx_AxeHead_R4_Hit_High_Right;
 SCRIPT_SEQUENCE(seq_AxeHead_R4_Hit_High_Right, char_script_AxeHead, "AxeHead_R4_Hit_High_Right", sq_idx_AxeHead_R4_Hit_High_Right) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R4_Hit_High_Right) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R4_High_FR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R4_Hit_High_Right) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Right, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Right, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Right, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Right, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AxeHead_OnBack, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Right, char_script_AxeHead, TFrameRangeCondition condition(0, 43, -1), ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Right, char_script_AxeHead, TFrameRangeCondition condition(44, 44, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-LG")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("bind_spine3"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Right, char_script_AxeHead, TFrameRangeCondition condition(45, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R4_Hit_High_Right, char_script_AxeHead) SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R4_Hit_High_Right) short sq_idx_AxeHead_R4_Hit_High_Left; // FUNCTION: SHH 0x109a1840 // FUNCTION: SHH 0x109a1890 // FUNCTION: SHH 0x109a18d0 // FUNCTION: SHH 0x109a1a50 // FUNCTION: SHH 0x109a1a70 // FUNCTION: SHH 0x109a1a90 // FUNCTION: SHH 0x109a1ab0 // FUNCTION: SHH 0x109a1ae0 // FUNCTION: SHH 0x109a1b00 // FUNCTION: SHH 0x109a1be0 // FUNCTION: SHH 0x109a1c00
 SCRIPT_SEQUENCE(seq_AxeHead_R4_Hit_High_Left, char_script_AxeHead, "AxeHead_R4_Hit_High_Left", sq_idx_AxeHead_R4_Hit_High_Left) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R4_Hit_High_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R4_High_FL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R4_Hit_High_Left) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Left, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Left, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Left, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Left, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AxeHead_OnBack, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Left, char_script_AxeHead, TFrameRangeCondition condition(0, 39, -1), ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Left, char_script_AxeHead, TFrameRangeCondition condition(40, 40, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-LG")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("bind_spine3"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_High_Left, char_script_AxeHead, TFrameRangeCondition condition(41, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R4_Hit_High_Left, char_script_AxeHead) SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R4_Hit_High_Left) // FUNCTION: SHH 0x109a1c30 // FUNCTION: SHH 0x109a1c80 // FUNCTION: SHH 0x109a1cc0 // FUNCTION: SHH 0x109a1e40 // FUNCTION: SHH 0x109a1e60 // FUNCTION: SHH 0x109a1e80 // FUNCTION: SHH 0x109a1ea0 // FUNCTION: SHH 0x109a1ed0 // FUNCTION: SHH 0x109a1ef0 // FUNCTION: SHH 0x109a1fd0 // FUNCTION: SHH 0x109a1ff0
@@ -160,9 +160,9 @@ SCRIPT_SEQUENCE(seq_AxeHead_R4_Hit_Low_Back, char_script_AxeHead, "AxeHead_R4_Hi
 SCRIPT_SEQUENCE(seq_AxeHead_R4_Hit_LowL, char_script_AxeHead, "AxeHead_R4_Hit_LowL", sq_idx_AxeHead_R4_Hit_LowL) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R4_Hit_LowL) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R4_LowL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R4_Hit_LowL) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowL, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowL, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowL, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowL, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AxeHead_OnFront, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowL, char_script_AxeHead, TFrameRangeCondition condition(0, 24, -1), ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowL, char_script_AxeHead, TFrameRangeCondition condition(25, 25, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-LG")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("bind_spine3"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowL, char_script_AxeHead, TFrameRangeCondition condition(26, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R4_Hit_LowL, char_script_AxeHead) SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R4_Hit_LowL) short sq_idx_AxeHead_R4_Hit_LowR; // FUNCTION: SHH 0x109a2bf0 // FUNCTION: SHH 0x109a2c40 // FUNCTION: SHH 0x109a2c80 // FUNCTION: SHH 0x109a2e00 // FUNCTION: SHH 0x109a2e20 // FUNCTION: SHH 0x109a2e40 // FUNCTION: SHH 0x109a2e60 // FUNCTION: SHH 0x109a2e90 // FUNCTION: SHH 0x109a2eb0 // FUNCTION: SHH 0x109a2f90 // FUNCTION: SHH 0x109a2fb0
 SCRIPT_SEQUENCE(seq_AxeHead_R4_Hit_LowR, char_script_AxeHead, "AxeHead_R4_Hit_LowR", sq_idx_AxeHead_R4_Hit_LowR) SCRIPT_SEQUENCE_INIT(seq_AxeHead_R4_Hit_LowR) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "AHD_R4_LowR"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R4_Hit_LowR) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowR, char_script_AxeHead, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Enter), ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowR, char_script_AxeHead, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AxeHead_OnFront, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowR, char_script_AxeHead, TFrameRangeCondition condition(0, 21, -1), ) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowR, char_script_AxeHead, TFrameRangeCondition condition(22, 22, 0), c.FX_SpawnTransient(c.fxBodyFall, TIDStringLiteral("IDS_FX_DUST_BODY_FALL-LG")); c.FX_AttachBone(c.fxBodyFall, TIDStringLiteral("bind_spine3"), false, 0); c.FX_SendEvent(c.fxBodyFall, PEM_TRIGGER);) SCRIPT_SEQUENCE_EVENT(seq_AxeHead_R4_Hit_LowR, char_script_AxeHead, TFrameRangeCondition condition(23, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_AxeHead_R4_Hit_LowR, char_script_AxeHead) SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R4_Hit_LowR) // FUNCTION: SHH 0x109a2fe0 // FUNCTION: SHH 0x109a3030 // FUNCTION: SHH 0x109a3070 // FUNCTION: SHH 0x109a31f0 // FUNCTION: SHH 0x109a3210 // FUNCTION: SHH 0x109a3230 // FUNCTION: SHH 0x109a3250 // FUNCTION: SHH 0x109a3280 // FUNCTION: SHH 0x109a32a0 // FUNCTION: SHH 0x109a3380 // FUNCTION: SHH 0x109a33a0
 
-
-
-
+// Knocked onto its back by a level 4 high hit from the front, with dust when the body lands. Goes on to
+// AxeHead_OnBack, or to AxeHead_OnBack_Death if it has no health left. The normal death animation is held off
+// meanwhile.
 short sq_idx_AxeHead_R4_Hit_High_Front;
 SCRIPT_SEQUENCE(seq_AxeHead_R4_Hit_High_Front, char_script_AxeHead, "AxeHead_R4_Hit_High_Front", sq_idx_AxeHead_R4_Hit_High_Front) // FUNCTION: SHH 0x109a33d0
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_R4_Hit_High_Front) // FUNCTION: SHH 0x109a3420
@@ -196,8 +196,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_R4_Hit_High_Front, char_script_AxeHead) // FUNC
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R4_Hit_High_Front)
 
-
-
+// Knocked onto its face by a level 4 high hit from behind, with dust when the body lands. Goes on to
+// AxeHead_OnFront, or to AxeHead_OnFront_Death if it has no health left.
 short sq_idx_AxeHead_R4_Hit_High_Back;
 SCRIPT_SEQUENCE(seq_AxeHead_R4_Hit_High_Back, char_script_AxeHead, "AxeHead_R4_Hit_High_Back", sq_idx_AxeHead_R4_Hit_High_Back) // FUNCTION: SHH 0x109a3900
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_R4_Hit_High_Back) // FUNCTION: SHH 0x109a3950
@@ -233,8 +233,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_R4_Hit_High_Back, char_script_AxeHead) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R4_Hit_High_Back)
 
 
-
-
+// Thrown onto its back by a level 4 upward hit, with dust when the body lands. Goes on to AxeHead_OnBack, or to
+// AxeHead_OnBack_Death if it has no health left.
 short sq_idx_AxeHead_R4_Hit_High_Up;
 SCRIPT_SEQUENCE(seq_AxeHead_R4_Hit_High_Up, char_script_AxeHead, "AxeHead_R4_Hit_High_Up", sq_idx_AxeHead_R4_Hit_High_Up) // FUNCTION: SHH 0x109a3e40
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_R4_Hit_High_Up) // FUNCTION: SHH 0x109a3e90
@@ -271,8 +271,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R4_Hit_High_Up)
 
 
 
-
-
+// Goes down on its knees after a hit to the legs, and counts as vulnerable meanwhile. Returns to normal
+// behaviour when the clip ends.
 short sq_idx_AxeHead_R2_OnKnees;
 SCRIPT_SEQUENCE(seq_AxeHead_R2_OnKnees, char_script_AxeHead, "AxeHead_R2_OnKnees", sq_idx_AxeHead_R2_OnKnees) // FUNCTION: SHH 0x109a4380
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_R2_OnKnees) // FUNCTION: SHH 0x109a43d0
@@ -293,8 +293,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R2_OnKnees) // FUNCTION: SHH 0x109a4420
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_R2_OnKnees, char_script_AxeHead) // FUNCTION: SHH 0x109a45d0
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R2_OnKnees)
 
-
-
+// Stagger from a level 2 hit to the left leg, then back to normal behaviour. The clip it plays is the one named
+// for the right leg.
 short sq_idx_AxeHead_R2_LegL;
 SCRIPT_SEQUENCE(seq_AxeHead_R2_LegL, char_script_AxeHead, "AxeHead_R2_LegL", sq_idx_AxeHead_R2_LegL) // FUNCTION: SHH 0x109a4600
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_R2_LegL) // FUNCTION: SHH 0x109a4650
@@ -315,8 +315,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_R2_LegL) // FUNCTION: SHH 0x109a46a0
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_R2_LegL, char_script_AxeHead) // FUNCTION: SHH 0x109a4850
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R2_LegL)
 
-
-
+// Stagger from a level 2 hit to the right leg, then back to normal behaviour. The clip it plays is the one
+// named for the left leg.
 short sq_idx_AxeHead_R2_LegR;
 SCRIPT_SEQUENCE(seq_AxeHead_R2_LegR, char_script_AxeHead, "AxeHead_R2_LegR", sq_idx_AxeHead_R2_LegR) // FUNCTION: SHH 0x109a4880
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_R2_LegR) // FUNCTION: SHH 0x109a48d0
@@ -338,8 +338,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_R2_LegR, char_script_AxeHead) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R2_LegR)
 
 
-
-
+// Dazed loop once the stun points are used up. After 150 ticks it gets 27.5 stun points back, and either
+// strikes with AxeHead_SliceUp, if the AI can, or recovers through AxeHead_StunnedToIdle.
 short sq_idx_AxeHead_Stunned;
 SCRIPT_SEQUENCE(seq_AxeHead_Stunned, char_script_AxeHead, "AxeHead_Stunned", sq_idx_AxeHead_Stunned) // FUNCTION: SHH 0x109a4b00
 
@@ -373,7 +373,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Stunned, char_script_AxeHead) // FUNCTION: SHH 
 		c.Blend(sq_idx_AxeHead_StunnedToIdle, 0, 10, false);
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Stunned)
-
+// Shakes off the stun, then returns to normal behaviour.
 short sq_idx_AxeHead_StunnedToIdle;
 SCRIPT_SEQUENCE(seq_AxeHead_StunnedToIdle, char_script_AxeHead, "AxeHead_StunnedToIdle", sq_idx_AxeHead_StunnedToIdle) // FUNCTION: SHH 0x109a4d70
 
@@ -391,8 +391,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_StunnedToIdle, char_script_AxeHead) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_StunnedToIdle)
 
 
-
-
+// Test of a fall: plays the level 4 frontal knockdown clip and, at frame 14, turns off the collision with other
+// characters and the combat bounds. Nothing in the sequence itself leads on.
 short sq_idx_AxeHead_Ragdoll_Test;
 SCRIPT_SEQUENCE(seq_AxeHead_Ragdoll_Test, char_script_AxeHead, "AxeHead_Ragdoll_Test", sq_idx_AxeHead_Ragdoll_Test) // FUNCTION: SHH 0x109a4f30
 
@@ -415,8 +415,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Ragdoll_Test, char_script_AxeHead) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Ragdoll_Test)
 
 
-
-
+// Lies on its back, looped. Gets up through AxeHead_OnBack_Recovery after 30 ticks on the ground, or goes to
+// AxeHead_OnBack_Death if it has no health left.
 short sq_idx_AxeHead_OnBack;
 SCRIPT_SEQUENCE(seq_AxeHead_OnBack, char_script_AxeHead, "AxeHead_OnBack", sq_idx_AxeHead_OnBack) // FUNCTION: SHH 0x109a5190
 
@@ -459,8 +459,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_OnBack, char_script_AxeHead) // FUNCTION: SHH 0
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_OnBack)
 
-
-
+// Plays the clip of lying on the back at normal speed. Despite the name it is not marked as looped, and nothing
+// in the sequence itself leads on.
 short sq_idx_AxeHead_OnBack_Looped;
 SCRIPT_SEQUENCE(seq_AxeHead_OnBack_Looped, char_script_AxeHead, "AxeHead_OnBack_Looped", sq_idx_AxeHead_OnBack_Looped) // FUNCTION: SHH 0x109a5470
 
@@ -475,8 +475,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_OnBack_Looped) // FUNCTION: SHH 0x109a54f0
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_OnBack_Looped, char_script_AxeHead) // FUNCTION: SHH 0x109a55b0
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_OnBack_Looped)
 
-
-
+// Gets up slowly from its back, then returns to normal behaviour. From frame 65 on it no longer counts as
+// knocked down.
 short sq_idx_AxeHead_OnBack_Recovery;
 SCRIPT_SEQUENCE(seq_AxeHead_OnBack_Recovery, char_script_AxeHead, "AxeHead_OnBack_Recovery", sq_idx_AxeHead_OnBack_Recovery) // FUNCTION: SHH 0x109a55e0
 
@@ -520,8 +520,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_OnBack_Recovery, char_script_AxeHead) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_OnBack_Recovery)
 
-
-
+// Gets up quickly from its back; from frame 25 on it no longer counts as knocked down. At the end it asks for
+// AxeHead_Stunned if the stun points are below 0, but picks a new state in any case.
 short sq_idx_AxeHead_OnBack_RecoverFast;
 SCRIPT_SEQUENCE(seq_AxeHead_OnBack_RecoverFast, char_script_AxeHead, "AxeHead_OnBack_RecoverFast", sq_idx_AxeHead_OnBack_RecoverFast) // FUNCTION: SHH 0x109a5b20
 
@@ -560,8 +560,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_OnBack_RecoverFast, char_script_AxeHead) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_OnBack_RecoverFast)
 
-
-
+// Lies on its face, looped. Goes to AxeHead_OnFront_Death if it has no health left. Otherwise it gets up
+// through AxeHead_OnFront_Recovery at the end of a loop, once it has been down for 30 ticks.
 short sq_idx_AxeHead_OnFront;
 SCRIPT_SEQUENCE(seq_AxeHead_OnFront, char_script_AxeHead, "AxeHead_OnFront", sq_idx_AxeHead_OnFront) // FUNCTION: SHH 0x109a5ea0
 
@@ -598,8 +598,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_OnFront, char_script_AxeHead) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_OnFront)
 
-
-
+// Plays the clip of lying face down at normal speed. Despite the name it is not marked as looped, and nothing
+// in the sequence itself leads on.
 short sq_idx_AxeHead_OnFront_Looped;
 SCRIPT_SEQUENCE(seq_AxeHead_OnFront_Looped, char_script_AxeHead, "AxeHead_OnFront_Looped", sq_idx_AxeHead_OnFront_Looped) // FUNCTION: SHH 0x109a6190
 
@@ -614,8 +614,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_OnFront_Looped) // FUNCTION: SHH 0x109a6210
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_OnFront_Looped, char_script_AxeHead) // FUNCTION: SHH 0x109a62d0
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_OnFront_Looped)
 
-
-
+// Reaction to a hit while it lies on its face, played at 1.75 times normal speed. It then gets up through
+// AxeHead_OnFront_RecoverFast.
 short sq_idx_AxeHead_R_OnFront;
 SCRIPT_SEQUENCE(seq_AxeHead_R_OnFront, char_script_AxeHead, "AxeHead_R_OnFront", sq_idx_AxeHead_R_OnFront) // FUNCTION: SHH 0x109a6300
 
@@ -643,8 +643,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_R_OnFront, char_script_AxeHead) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R_OnFront)
 
-
-
+// Gets up slowly from its face; from frame 65 on it no longer counts as knocked down. If it has no health left
+// it goes to AxeHead_OnBack_Death, although it lies on its front.
 short sq_idx_AxeHead_OnFront_Recovery;
 SCRIPT_SEQUENCE(seq_AxeHead_OnFront_Recovery, char_script_AxeHead, "AxeHead_OnFront_Recovery", sq_idx_AxeHead_OnFront_Recovery) // FUNCTION: SHH 0x109a6580
 
@@ -690,8 +690,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_OnFront_Recovery, char_script_AxeHead) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_OnFront_Recovery)
 
-
-
+// Gets up quickly from its face, then returns to normal behaviour, or to AxeHead_Stunned if the stun points are
+// below 0. Goes to AxeHead_OnBack_Death if it has no health left.
 short sq_idx_AxeHead_OnFront_RecoverFast;
 SCRIPT_SEQUENCE(seq_AxeHead_OnFront_RecoverFast, char_script_AxeHead, "AxeHead_OnFront_RecoverFast", sq_idx_AxeHead_OnFront_RecoverFast) // FUNCTION: SHH 0x109a6ae0
 
@@ -735,8 +735,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_OnFront_RecoverFast)
 
 
 
-
-
+// Reaction to a hit while it lies on its back, with the growing collision bounds switched on. It then gets up
+// through AxeHead_OnBack_RecoverFast.
 short sq_idx_AxeHead_R_OnBack;
 SCRIPT_SEQUENCE(seq_AxeHead_R_OnBack, char_script_AxeHead, "AxeHead_R_OnBack", sq_idx_AxeHead_R_OnBack) // FUNCTION: SHH 0x109a6e80
 
@@ -767,8 +767,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_R_OnBack, char_script_AxeHead) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_R_OnBack)
 
 
-
-
+// Death of a standing AxeHead whose target is behind it: it falls on its face with the push of the last hit.
+// The growing collision bounds are on meanwhile.
 short sq_idx_AxeHead_Death_FallForward;
 SCRIPT_SEQUENCE(seq_AxeHead_Death_FallForward, char_script_AxeHead, "AxeHead_Death_FallForward", sq_idx_AxeHead_Death_FallForward) // FUNCTION: SHH 0x109a7130
 
@@ -796,8 +796,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Death_FallForward, char_script_AxeHead) // FUNC
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Death_FallForward)
 
-
-
+// Death of a standing AxeHead whose target is in front of it: it falls on its back with the push of the last
+// hit. The growing collision bounds are on meanwhile.
 short sq_idx_AxeHead_Death_FallBackward;
 SCRIPT_SEQUENCE(seq_AxeHead_Death_FallBackward, char_script_AxeHead, "AxeHead_Death_FallBackward", sq_idx_AxeHead_Death_FallBackward) // FUNCTION: SHH 0x109a73a0
 
@@ -825,8 +825,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Death_FallBackward, char_script_AxeHead) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Death_FallBackward)
 
-
-
+// Death of an AxeHead that already lies on its face. The body stops sliding, and the growing collision bounds
+// are on meanwhile.
 short sq_idx_AxeHead_OnFront_Death;
 SCRIPT_SEQUENCE(seq_AxeHead_OnFront_Death, char_script_AxeHead, "AxeHead_OnFront_Death", sq_idx_AxeHead_OnFront_Death) // FUNCTION: SHH 0x109a7610
 
@@ -852,8 +852,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_OnFront_Death, char_script_AxeHead) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_OnFront_Death)
 
-
-
+// Death of an AxeHead that already lies on its back. The body stops sliding, and the growing collision bounds
+// are on meanwhile.
 short sq_idx_AxeHead_OnBack_Death;
 SCRIPT_SEQUENCE(seq_AxeHead_OnBack_Death, char_script_AxeHead, "AxeHead_OnBack_Death", sq_idx_AxeHead_OnBack_Death) // FUNCTION: SHH 0x109a7840
 

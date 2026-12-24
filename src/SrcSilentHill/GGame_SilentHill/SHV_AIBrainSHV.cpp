@@ -20,7 +20,7 @@
 
 
 
-
+// Does nothing: the brain registers no script functions or variables.
 void TAIBrainSHV::Script_Setup() // FUNCTION: SHH 0x10e06790
 {
 

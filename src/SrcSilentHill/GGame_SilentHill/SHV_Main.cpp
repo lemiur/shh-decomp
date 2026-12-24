@@ -53,7 +53,7 @@ TManager_SilentHill::TManager_SilentHill() : TManager_Base(0) // FUNCTION: SHH 0
 }
 
 
-
+// Shuts the animation system down.
 TManager_SilentHill::~TManager_SilentHill() // FUNCTION: SHH 0x10dd9120
 {
 	TAnimationAPI::Shutdown();
@@ -117,19 +117,19 @@ void TManager_SilentHill::Startup(TStartupParameters& params) // FUNCTION: SHH 0
 }
 
 
-
+// Does nothing. Called first when the game shuts down.
 void TManager_SilentHill::PreShutdown() // FUNCTION: SHH 0x10dd93b0
 {
 }
 
 
-
+// Does nothing. Called during shutdown, before the map is cleared and the manager is deleted.
 void TManager_SilentHill::Shutdown() // FUNCTION: SHH 0x10dd93c0
 {
 }
 
 
-
+// Does nothing. Called early in a map load, before the level's data is read.
 void TManager_SilentHill::Map_PreLoad() // FUNCTION: SHH 0x10dd93d0
 {
 
@@ -142,33 +142,33 @@ void TManager_SilentHill::Map_PreLoad() // FUNCTION: SHH 0x10dd93d0
 }
 
 
-
+// Does nothing. Called once the map's objects exist, before Map_InstancesSet.
 void TManager_SilentHill::Map_ManageInstances(TMapSetParameters& params) // FUNCTION: SHH 0x10dd93e0
 {
 }
 
 
-
+// Makes the player start at a spawn point. This is already the default, and nothing reads the setting.
 void TManager_SilentHill::Map_InstancesSet(TMapSetParameters& params) // FUNCTION: SHH 0x10dd93f0
 {
 	params.applySpawnPoint = true;
 }
 
 
-
+// Does nothing. Called before the map's objects are initialized in the level.
 void TManager_SilentHill::Map_PreInitInLevel() // FUNCTION: SHH 0x10dd9410
 {
 
 }
 
 
-
+// Does nothing. Called after the map's objects have been initialized in the level.
 void TManager_SilentHill::Map_PostInitInLevel() // FUNCTION: SHH 0x10dd9420
 {
 
 }
 
-
+// Notes if this is a cutscene level, where characters do not collide, and hands out the saved game data.
 void TManager_SilentHill::Map_PreInit() // FUNCTION: SHH 0x10dd9430
 {
 	s_bIsCinematicLevel = false;
@@ -187,7 +187,7 @@ void TManager_SilentHill::Map_PostInit() // FUNCTION: SHH 0x10dd9550
 
 
 
-
+// Has no effect: it only asks for the default player spawn setting and ignores the answer.
 void TManager_SilentHill::Map_Loaded(TMapSetParameters& params) // FUNCTION: SHH 0x10dd9570
 {
 	if (TGO::GetPlayer())
@@ -205,21 +205,21 @@ void TManager_SilentHill::Map_Loaded(TMapSetParameters& params) // FUNCTION: SHH
 }
 
 
-
+// Deletes the persistent data manager, along with the data it holds.
 void TManager_SilentHill::Map_Unloaded() // FUNCTION: SHH 0x10dd9590
 {
 	TSilentHillPersistentDataManager::DestroyInstance();
 }
 
 
-
+// Does nothing. What a completed map needs is done in Map_Ended.
 void TManager_SilentHill::Map_Completed() // FUNCTION: SHH 0x10dd95a0
 {
 
 }
 
-
-
+// Passes game data on to the next map: everything if the map was completed, or else only the settings. Gathers
+// nothing new when leaving "m14_lair".
 void TManager_SilentHill::Map_Ended() // FUNCTION: SHH 0x10dd95b0
 {
 	if (TSilentHillPersistentDataManager::GetInstance())
@@ -243,14 +243,14 @@ void TManager_SilentHill::Map_Ended() // FUNCTION: SHH 0x10dd95b0
 }
 
 
-
+// Turns the drawing of the game back on at the start of every frame.
 void TManager_SilentHill::Frame_Enter(float& elapsed) // FUNCTION: SHH 0x10dd9670
 {
 	m_pGameStatus->renderGame = true;
 }
 
-
-
+// Draws the letterbox bars, if they are on, and asks the player character to draw the flashlight. The upper bar
+// is only one pixel high and the lower one sits one bar height too far up.
 void TManager_SilentHill::Frame_PreRender() // FUNCTION: SHH 0x10dd9690
 {
 	if (IStandard->base.pIF->pStaticParams->useLetterbox)
@@ -276,25 +276,25 @@ void TManager_SilentHill::Frame_PreRender() // FUNCTION: SHH 0x10dd9690
 }
 
 
-
+// Does nothing. Called at the end of drawing a frame.
 void TManager_SilentHill::Frame_Render() // FUNCTION: SHH 0x10dd9940
 {
 }
 
 
-
+// Does nothing. Called after a frame has been drawn.
 void TManager_SilentHill::Frame_PostRender() // FUNCTION: SHH 0x10dd9950
 {
 }
 
 
-
+// Does nothing. Called once a frame, after everything has been drawn.
 void TManager_SilentHill::Frame_Cleanup() // FUNCTION: SHH 0x10dd9960
 {
 }
 
 
-
+// Does nothing. Called every frame while a map is running.
 void TManager_SilentHill::Frame_Tick(float elapsed) // FUNCTION: SHH 0x10dd9970
 {
 
@@ -305,7 +305,7 @@ void TManager_SilentHill::Frame_Tick(float elapsed) // FUNCTION: SHH 0x10dd9970
 
 
 
-
+// Has no effect: works out the name of the movie file if the map was completed, but never plays it.
 void TManager_SilentHill::PlayOutroMovie(const char* outroMovie) // FUNCTION: SHH 0x10dd9980
 {
 	if (!IMapTrigger::MapWasCompleted())

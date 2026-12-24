@@ -4605,7 +4605,7 @@ static size_t release_unused_segments(malloc_state* m) // FUNCTION: SHH 0x10c7ae
 	}
 	return released;
 }
-// Gives unused memory at the end of the pool back, except for pad bytes. Returns 1 if any was freed.
+// Gives spare memory at the pool's end back, except for pad bytes. Cannot shrink a one-block pool: returns 0.
 static int sys_trim(malloc_state* m, size_t pad) // FUNCTION: SHH 0x10c7ac00 static sys_trim
 {
 	size_t released = 0;
@@ -6285,7 +6285,7 @@ void** dl_mspace_independent_comalloc(void* msp, size_t n_elements, size_t* size
 
 
 
-// Gives unused memory of the pool back, but keeps pad bytes at its end. Returns 1 if any memory was freed.
+// Gives unused memory back, but keeps pad bytes. Frees nothing and returns 0 for the one-block audio heap.
 int dl_mspace_trim(void* msp, size_t pad) // FUNCTION: SHH 0x10c7bfe0
 {
 	int result = 0;

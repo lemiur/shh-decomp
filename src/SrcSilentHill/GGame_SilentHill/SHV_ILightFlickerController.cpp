@@ -21,17 +21,17 @@ static const char* s_flickerPhaseTypes[] =
 
 
 INSTANCE_IMPLEMENT(ILightFlickerController, IEntity) // FUNCTION: SHH 0x10e29240 // FUNCTION: SHH 0x10e29250 // FUNCTION: SHH 0x10e29260 // FUNCTION: SHH 0x10e29270 // FUNCTION: SHH 0x10e29280
-
+// Starts without any lights.
 ILightFlickerController::ILightFlickerController() // FUNCTION: SHH 0x10e292c0
 {
 }
 
-
+// Nothing to release beyond the members.
 ILightFlickerController::~ILightFlickerController() // FUNCTION: SHH 0x10e29320
 {
 }
 
-
+// Fails with a warning if no lights are attached.
 bool ILightFlickerController::Init() // FUNCTION: SHH 0x10e29380
 {
 	if (m_dFlickeringLights.Length() == 0)
@@ -43,8 +43,8 @@ bool ILightFlickerController::Init() // FUNCTION: SHH 0x10e29380
 	return IObject::Init();
 }
 
-
-
+// Prepares the attached lights. Lights set to trigger on startup begin their first phase here, but the phases
+// only advance once the controller itself is triggered.
 void ILightFlickerController::InitInLevel() // FUNCTION: SHH 0x10e29470
 {
 	if (m_dFlickeringLights.Length() == 0)
@@ -60,7 +60,7 @@ void ILightFlickerController::InitInLevel() // FUNCTION: SHH 0x10e29470
 }
 
 
-
+// Turns on ticking and starts the lights that are not already in a phase.
 void ILightFlickerController::Trigger() // FUNCTION: SHH 0x10e295a0
 {
 	IEntity::Trigger();
@@ -73,7 +73,7 @@ void ILightFlickerController::Trigger() // FUNCTION: SHH 0x10e295a0
 
 
 
-
+// Stops ticking and untriggers the lights. Only a looping light built into the level can stay on.
 void ILightFlickerController::UnTrigger() // FUNCTION: SHH 0x10e29610
 {
 	IEntity::UnTrigger();
@@ -86,7 +86,7 @@ void ILightFlickerController::UnTrigger() // FUNCTION: SHH 0x10e29610
 
 
 
-
+// Advances the flicker of every attached light.
 void ILightFlickerController::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e29680
 {
 	for (unsigned int iLight = 0; iLight < static_cast<unsigned int>(m_dFlickeringLights.Length()); ++iLight)
@@ -102,7 +102,7 @@ void ILightFlickerController::Prop_Serialize() // FUNCTION: SHH 0x10e296e0
 	pProperty->SetHelpText("Lights controlled by this ILightFlickerController.");
 	pProperty->nSlayEdPropType = 2;
 }
-
+// Draws a link or line to every controlled light in the editor.
 void ILightFlickerController::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList) // FUNCTION: SHH 0x10e29750
 {
 	IEntity::SlayEd_QueryDrawInfo(renderList);
@@ -110,7 +110,7 @@ void ILightFlickerController::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& ren
 	for (int i = 0; i < m_dFlickeringLights.Length(); i++)
 		m_dFlickeringLights.At(i).SlayEd_QueryDrawInfo(renderList, this);
 }
-
+// Looks the light up and draws a green link to a light object, or a line for a light built into the level.
 void ILightFlickerController::TFlickeringLight::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& renderList, ILightFlickerController* pOwner) // FUNCTION: SHH 0x10e297c0
 {
 	ILightControl::LinkSectors(m_light, pOwner);
@@ -150,7 +150,7 @@ void ILightFlickerController::TFlickeringLight::SlayEd_QueryDrawInfo(TArray<TIns
 	}
 }
 
-
+// Exposes the length and type of the phase and, for a strobe, the range of its on and off times.
 void ILightFlickerController::TFlickerPhase::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e29b50
 {
 	pScriptDef->Prop_AddFlt("Phase Duration", fDuration, 0, -1.0e38f, 1.0e38f)->SetHelpText("How long the phase is active before continuing to the next (in seconds).");
@@ -176,7 +176,7 @@ void ILightFlickerController::TFlickerPhase::Prop_Serialize(TScriptDef* pScriptD
 
 
 
-
+// Defaults to a five-second strobe that switches the light every 0.01 to 0.1 seconds.
 ILightFlickerController::TFlickerPhase::TFlickerPhase() // FUNCTION: SHH 0x10e29d40
 	: eType(PHASETYPE_Strobe), fStrobe_LightOnMin(0.01f), fStrobe_LightOnMax(0.1f),
 	  fStrobe_LightOffMin(0.01f), fStrobe_LightOffMax(0.1f), fDuration(5.0f)
@@ -187,13 +187,13 @@ ILightFlickerController::TFlickerPhase::TFlickerPhase() // FUNCTION: SHH 0x10e29
 
 
 
-
+// Starts outside of any phase. By default the light starts on level load and loops.
 ILightFlickerController::TFlickeringLight::TFlickeringLight() // FUNCTION: SHH 0x10e29db0
 	: m_iCurrentPhase(-1), m_fTimeInPhase(0.0f), m_flags(FLAG_TriggerOnStartup | FLAG_Loop),
 	  m_fStrobeInSubphaseTime(0.0f), m_fStrobeSubphaseDuration(0.0f), m_eStrobeSubphase(None)
 {
 }
-
+// Finds the light, remembers its color as full brightness, and starts it if it is set to start by itself.
 void ILightFlickerController::TFlickeringLight::InitInLevel(ILightFlickerController* pOwner) // FUNCTION: SHH 0x10e29ea0
 {
 	m_pOwner = pOwner;
@@ -225,7 +225,7 @@ void ILightFlickerController::TFlickeringLight::InitInLevel(ILightFlickerControl
 	}
 }
 
-
+// Triggers the light and starts its first phase, unless a phase is already running.
 void ILightFlickerController::TFlickeringLight::Trigger() // FUNCTION: SHH 0x10e2a0f0
 {
 	if (m_dPhases.Length() == 0)
@@ -245,8 +245,8 @@ void ILightFlickerController::TFlickeringLight::Trigger() // FUNCTION: SHH 0x10e
 
 
 
-
-
+// Untriggers the light and ends the flicker with the light off. A looping light built into the level does not
+// go off: it returns to the start of its first phase and stays at that brightness.
 void ILightFlickerController::TFlickeringLight::UnTrigger() // FUNCTION: SHH 0x10e2a180
 {
 	if (m_dPhases.Length() == 0)
@@ -259,8 +259,8 @@ void ILightFlickerController::TFlickeringLight::UnTrigger() // FUNCTION: SHH 0x1
 	StartPhase(static_cast<unsigned int>(-1));
 }
 
-
-
+// Starts the given phase and sets the brightness it begins with. Past the last phase it goes back to the first,
+// or turns the light off if it does not loop.
 void ILightFlickerController::TFlickeringLight::StartPhase(unsigned int iPhase) // FUNCTION: SHH 0x10e2a1e0
 {
 
@@ -320,7 +320,7 @@ void ILightFlickerController::TFlickeringLight::StartPhase(unsigned int iPhase) 
 	SetLightIntensity(m_fCurrentIntensity);
 }
 
-
+// Advances the phase. Without looping, a ramp down as the last phase leaves the light fully on, not off.
 void ILightFlickerController::TFlickeringLight::Tick(float fElapsed) // FUNCTION: SHH 0x10e2a370
 {
 	if (m_iCurrentPhase < 0)
@@ -389,7 +389,7 @@ void ILightFlickerController::TFlickeringLight::Tick(float fElapsed) // FUNCTION
 	SetLightIntensity(m_fCurrentIntensity);
 }
 
-
+// Scales the light's original color: 0 turns it dark, 1 gives its full brightness.
 void ILightFlickerController::TFlickeringLight::SetLightIntensity(float fZeroToOne) // FUNCTION: SHH 0x10e2a5a0
 {
 	TRndLight* pRndLight = 0;
@@ -405,7 +405,7 @@ void ILightFlickerController::TFlickeringLight::SetLightIntensity(float fZeroToO
 	}
 }
 
-
+// Exposes the light, whether it starts by itself, whether it loops, and its list of phases.
 void ILightFlickerController::TFlickeringLight::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e2a680
 {
 	pScriptDef->Prop_AddGrp_("Light", m_light, 0, __FILE__, __LINE__)->SetHelpText("The light to control.");
@@ -419,7 +419,7 @@ void ILightFlickerController::TFlickeringLight::Prop_Serialize(TScriptDef* pScri
 
 	pScriptDef->Prop_AddGrpList_("Phases", m_dPhases, 256, 0, __FILE__, __LINE__)->SetHelpText("The flicker phases");
 }
-
+// Exposes the light to control, either one built into the level or a light object.
 void ILightFlickerController::TFlickeringLight::TControlledLightSimple::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e2a7f0
 {
 	TProperty* pProperty = 0; // The original initializes and then overwrites this local.

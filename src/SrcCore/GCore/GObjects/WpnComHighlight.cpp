@@ -16,24 +16,24 @@ TRGBA Invisible(1.0f, 0.0f, 0.0f, 0.0f);
 
 
 
-
-
+// Starts with the glow off. The glowing sub-mesh is called "Glow" unless the XML names another, and lights up
+// when the player is within 370 units.
 TWeaponComponentHighlight::TWeaponComponentHighlight() : m_fFadeDistance(370.0f), m_bWithinFadeDist(false), m_highlightMeshName("Glow"), m_meshIDX(0xffff), m_bOn(false), m_bUseGhosting(true), m_bUseTinting(false), m_bFirstTick(false), m_bLastState(false) // FUNCTION: SHH 0x1045ed60
 {
 }
 
-
+// Nothing to release; the glow mesh belongs to the weapon's model.
 TWeaponComponentHighlight::~TWeaponComponentHighlight() // FUNCTION: SHH 0x1045ee10
 {
 }
 
-
+// Does nothing; the glow mesh is loaded with the weapon's model.
 void TWeaponComponentHighlight::PreCache(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045ee70
 {
 
 }
 
-
+// Sets the fade times to 2.6 seconds and prepares the distance check. Always returns true.
 bool TWeaponComponentHighlight::Init(IWeapon* owner) // FUNCTION: SHH 0x1045ee80
 {
 	m_FadeControl.Init(2.6f, 2.6f);
@@ -41,7 +41,7 @@ bool TWeaponComponentHighlight::Init(IWeapon* owner) // FUNCTION: SHH 0x1045ee80
 	return TWeaponComponentBase::Init(owner);
 }
 
-
+// Finds the glow mesh in the model and hides it, unless the glow is already on.
 void TWeaponComponentHighlight::InitInLevel() // FUNCTION: SHH 0x1045eee0
 {
 	m_fScale = 0.0f;
@@ -57,13 +57,13 @@ void TWeaponComponentHighlight::InitInLevel() // FUNCTION: SHH 0x1045eee0
 	if (!m_bOn) { RemoveHighlight(); }
 }
 
-
+// Reads or writes the name of the sub-mesh that glows.
 void TWeaponComponentHighlight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045ef50
 {
 	f.XML_Attr("MeshName", m_highlightMeshName);
 }
 
-
+// Turns the glow on near the player and off farther away. Skipped while held, worn or invisible.
 void TWeaponComponentHighlight::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1045ef80
 {
 	if (m_bFirstTick || (m_bUseTinting && !m_bOn))
@@ -135,9 +135,9 @@ void TWeaponComponentHighlight::Tick(const TGTickParams& params) // FUNCTION: SH
 
 
 
-
-
-
+// Hides the glow at once when the weapon is equipped, packed, picked up or inspected, or for the glow-off
+// action. The glow-on action shows it at once. The toggle action always means on and leaves the fade to Tick(),
+// and the set-scale action sets its brightness from the float in actionData.
 bool TWeaponComponentHighlight::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045f310
 {
 	switch (actionToFulfill)
@@ -174,9 +174,9 @@ bool TWeaponComponentHighlight::BeginAction(const int actionToFulfill, void* act
 
 
 
-
-
-
+// Ending the glow-on or inspect action shows the glow, while ending the glow-off action hides it again instead
+// of bringing it back. Ending the toggle action lets Tick() turn the glow off, and ending the set-scale action
+// restores full brightness.
 bool TWeaponComponentHighlight::EndAction(const int actionToFinish) // FUNCTION: SHH 0x1045f3f0
 {
 	switch (actionToFinish)
@@ -205,7 +205,7 @@ bool TWeaponComponentHighlight::EndAction(const int actionToFinish) // FUNCTION:
 
 }
 
-
+// Looks up the glow mesh in the weapon's model. If it isn't there, the glow has no effect.
 void TWeaponComponentHighlight::CreateAssets() // FUNCTION: SHH 0x1045f4b0
 {
 	m_meshIDX = 0xffff;
@@ -220,7 +220,7 @@ void TWeaponComponentHighlight::CreateAssets() // FUNCTION: SHH 0x1045f4b0
 }
 
 
-
+// Returns true only when asked if the weapon supports a glow, even if its model has no glow mesh.
 bool TWeaponComponentHighlight::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x1045f580
 {
 	eWeaponQuestions shvQ = questionAsked;
@@ -231,7 +231,7 @@ bool TWeaponComponentHighlight::Question(eWeaponQuestions questionAsked, void* q
 
 	return false;
 }
-
+// Shows the glow mesh at full brightness. bOneTick is not used.
 void TWeaponComponentHighlight::DisplayHighlight(bool bOneTick) // FUNCTION: SHH 0x1045f5b0
 {
 	if (m_meshIDX != 0xffff)
@@ -258,7 +258,7 @@ void TWeaponComponentHighlight::DisplayHighlight(bool bOneTick) // FUNCTION: SHH
 	}
 }
 
-
+// Hides the glow mesh and sets its brightness to 0.
 void TWeaponComponentHighlight::RemoveHighlight() // FUNCTION: SHH 0x1045f730
 {
 	if (m_meshIDX != 0xffff)
@@ -287,9 +287,9 @@ void TWeaponComponentHighlight::RemoveHighlight() // FUNCTION: SHH 0x1045f730
 
 
 
-
-
-
+// Dims the glow mesh by the brightness set for the glow and by the running fade. Does nothing once the glow is
+// off, so a fade-out is not visible: the mesh stays at full brightness until it is hidden. A brightness of
+// exactly 0 isn't applied either.
 void TWeaponComponentHighlight::SetTint() // FUNCTION: SHH 0x1045f8b0
 {
 	if (m_meshIDX != 0xffff)
@@ -326,19 +326,19 @@ void TWeaponComponentHighlight::SetTint() // FUNCTION: SHH 0x1045f8b0
 
 
 
-
+// Starts fading the glow in, from zero to full brightness.
 void TWeaponComponentHighlight::FadeOn() // FUNCTION: SHH 0x1045fb50
 {
 	m_FadeControl.SetOn();
 	m_fFadeScale = 0.0f;
 }
-
+// Starts fading the glow out. SetTint() skips a glow that is off, so the fade itself can't be seen.
 void TWeaponComponentHighlight::FadeOff() // FUNCTION: SHH 0x1045fb80
 {
 	m_FadeControl.SetOff();
 	m_fFadeScale = 1.0f;
 }
-
+// Advances the running fade. Without one, the fade scale is 1 if the glow is on and 0 if it is off.
 void TWeaponComponentHighlight::TickFade(float elapsed) // FUNCTION: SHH 0x1045fbb0
 {
 	if (m_bOn && m_FadeControl.IsOn() && m_FadeControl.IsRunning())

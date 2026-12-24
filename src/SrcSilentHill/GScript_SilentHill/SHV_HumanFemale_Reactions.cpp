@@ -84,8 +84,8 @@
 
 
 
-
-
+// Elle's reactions to light (R2) and medium (R3) hits, one per line for front, back, left and right. She makes
+// a noise that AI characters can hear, is pushed back, and returns to normal behavior at the end.
 short sq_idx_Female_R2_Hit_High_Front;
 SCRIPT_SEQUENCE(seq_Female_R2_Hit_High_Front, char_script_Human, "Female_R2_Hit_High_Front", sq_idx_Female_R2_Hit_High_Front) SCRIPT_SEQUENCE_INIT(seq_Female_R2_Hit_High_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("charElle & notLevelM04")); m_animName = "ELL_R2_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Female_R2_Hit_High_Front) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Front, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(16, 1.0f, false, 0, 0, false); c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Front, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Front, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Front, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Front, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Front, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Front, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_Female_R2_Hit_High_Front, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Female_R2_Hit_High_Front) short sq_idx_Female_R2_Hit_High_Back; // FUNCTION: SHH 0x10bb9ff0 // FUNCTION: SHH 0x10bba040 // FUNCTION: SHH 0x10bba0e0 // FUNCTION: SHH 0x10bba300 // FUNCTION: SHH 0x10bba320 // FUNCTION: SHH 0x10bba370 // FUNCTION: SHH 0x10bba390 // FUNCTION: SHH 0x10bba3b0 // FUNCTION: SHH 0x10bba3d0 // FUNCTION: SHH 0x10bba3f0 // FUNCTION: SHH 0x10bba410 // FUNCTION: SHH 0x10bba430 // FUNCTION: SHH 0x10bba450 // FUNCTION: SHH 0x10bba480
 SCRIPT_SEQUENCE(seq_Female_R2_Hit_High_Back, char_script_Human, "Female_R2_Hit_High_Back", sq_idx_Female_R2_Hit_High_Back) SCRIPT_SEQUENCE_INIT(seq_Female_R2_Hit_High_Back) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("charElle & notLevelM04")); m_animName = "ELL_R2_HighB"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_Female_R2_Hit_High_Back) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Back, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(16, 1.0f, false, 0, 0, false); c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Back, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(3, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Back, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Back, char_script_Human, TFrameRangeCondition condition(11, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_Female_R2_Hit_High_Back, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_Female_R2_Hit_High_Back, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_Female_R2_Hit_High_Back) short sq_idx_Female_R2_Hit_High_Left; // FUNCTION: SHH 0x10bba4b0 // FUNCTION: SHH 0x10bba500 // FUNCTION: SHH 0x10bba5a0 // FUNCTION: SHH 0x10bba7c0 // FUNCTION: SHH 0x10bba7e0 // FUNCTION: SHH 0x10bba830 // FUNCTION: SHH 0x10bba850 // FUNCTION: SHH 0x10bba870 // FUNCTION: SHH 0x10bba890 // FUNCTION: SHH 0x10bba8b0 // FUNCTION: SHH 0x10bba8d0 // FUNCTION: SHH 0x10bba8f0 // FUNCTION: SHH 0x10bba910 // FUNCTION: SHH 0x10bba940
@@ -103,8 +103,8 @@ SCRIPT_SEQUENCE(seq_Female_R3_Hit_High_Right, char_script_Human, "Female_R3_Hit_
 
 
 
-
-
+// Elle's reaction to a heavy hit from the front: she falls on her back and goes on to Female_OnBack_Idle. From
+// frame 35 on she counts as knocked down.
 short sq_idx_Female_R4_Hit_High_Front;
 SCRIPT_SEQUENCE(seq_Female_R4_Hit_High_Front, char_script_Human, "Female_R4_Hit_High_Front", sq_idx_Female_R4_Hit_High_Front) // FUNCTION: SHH 0x10bbbe70
 
@@ -134,8 +134,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_R4_Hit_High_Front, char_script_Human) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_R4_Hit_High_Front)
 
-
-
+// Heavy hit from the front left: Elle falls and goes on to Female_OnBack_Idle. Switches the normal death
+// animation off, since she is already down, and does not switch it on again at the end.
 short sq_idx_Female_R4_Hit_High_Front_Left;
 SCRIPT_SEQUENCE(seq_Female_R4_Hit_High_Front_Left, char_script_Human, "Female_R4_Hit_High_Front_Left", sq_idx_Female_R4_Hit_High_Front_Left) // FUNCTION: SHH 0x10bbc1d0
 
@@ -162,8 +162,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_R4_Hit_High_Front_Left, char_script_Human) // FU
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_R4_Hit_High_Front_Left)
 
-
-
+// Heavy hit from the front right: like the front-left one, except that she counts as knocked face down,
+// although she also ends in Female_OnBack_Idle.
 short sq_idx_Female_R4_Hit_High_Front_Right;
 SCRIPT_SEQUENCE(seq_Female_R4_Hit_High_Front_Right, char_script_Human, "Female_R4_Hit_High_Front_Right", sq_idx_Female_R4_Hit_High_Front_Right) // FUNCTION: SHH 0x10bbc450
 
@@ -191,8 +191,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_R4_Hit_High_Front_Right, char_script_Human) // F
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_R4_Hit_High_Front_Right)
 
 
-
-
+// Elle's reaction to a heavy hit from behind: she falls on her face and goes on to Female_OnFront_Idle. From
+// frame 35 on she counts as knocked face down.
 short sq_idx_Female_R4_Hit_High_Back;
 SCRIPT_SEQUENCE(seq_Female_R4_Hit_High_Back, char_script_Human, "Female_R4_Hit_High_Back", sq_idx_Female_R4_Hit_High_Back) // FUNCTION: SHH 0x10bbc6d0
 
@@ -220,8 +220,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_R4_Hit_High_Back, char_script_Human) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_R4_Hit_High_Back)
 
-
-
+// Heavy hit from behind on the left: Elle goes on to Female_OnFront_Idle, with the normal death animation
+// switched off. During the fall she counts as knocked down, not as face down.
 short sq_idx_Female_R4_Hit_High_Back_Left;
 SCRIPT_SEQUENCE(seq_Female_R4_Hit_High_Back_Left, char_script_Human, "Female_R4_Hit_High_Back_Left", sq_idx_Female_R4_Hit_High_Back_Left) // FUNCTION: SHH 0x10bbca20
 
@@ -248,8 +248,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_R4_Hit_High_Back_Left, char_script_Human) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_R4_Hit_High_Back_Left)
 
-
-
+// Heavy hit from behind on the right: Elle falls on her face and goes on to Female_OnFront_Idle, with the
+// normal death animation switched off.
 short sq_idx_Female_R4_Hit_High_Back_Right;
 SCRIPT_SEQUENCE(seq_Female_R4_Hit_High_Back_Right, char_script_Human, "Female_R4_Hit_High_Back_Right", sq_idx_Female_R4_Hit_High_Back_Right) // FUNCTION: SHH 0x10bbcca0
 
@@ -286,8 +286,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Female_R4_Hit_High_Back_Right)
 
 
 
-
-
+// Elle lies on her back for a moment (65 ticks), then gets up. When she is player-controlled, a button press or
+// the stick gets her up sooner. With no health left she goes to Female_OnBack_Dead.
 short sq_idx_Female_OnBack_Idle;
 SCRIPT_SEQUENCE(seq_Female_OnBack_Idle, char_script_Human, "Female_OnBack_Idle", sq_idx_Female_OnBack_Idle) // FUNCTION: SHH 0x10bbcf20
 
@@ -318,8 +318,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_OnBack_Idle, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_OnBack_Idle)
 
-
-
+// Elle lies on her face for a moment (65 ticks), then gets up; the player can shorten it with a button or the
+// stick. With no health left she goes to Female_OnFront_Dead.
 short sq_idx_Female_OnFront_Idle;
 SCRIPT_SEQUENCE(seq_Female_OnFront_Idle, char_script_Human, "Female_OnFront_Idle", sq_idx_Female_OnFront_Idle) // FUNCTION: SHH 0x10bbd390
 
@@ -355,8 +355,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Female_OnFront_Idle)
 
 
 
-
-
+// Elle lies dead on her back. After about 120 ticks the animation is frozen. The normal death animation stays
+// off while this plays.
 short sq_idx_Female_OnBack_Dead;
 SCRIPT_SEQUENCE(seq_Female_OnBack_Dead, char_script_Human, "Female_OnBack_Dead", sq_idx_Female_OnBack_Dead) // FUNCTION: SHH 0x10bbd800
 
@@ -383,8 +383,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_OnBack_Dead, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_OnBack_Dead)
 
-
-
+// Elle lies dead on her face. After about 120 ticks the animation is frozen. The normal death animation stays
+// off while this plays.
 short sq_idx_Female_OnFront_Dead;
 SCRIPT_SEQUENCE(seq_Female_OnFront_Dead, char_script_Human, "Female_OnFront_Dead", sq_idx_Female_OnFront_Dead) // FUNCTION: SHH 0x10bbdb40
 
@@ -416,8 +416,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Female_OnFront_Dead)
 
 
 
-
-
+// Elle is hit while she lies on her back: plays the end of the heavy front reaction, from frame 40, then gets
+// up quickly.
 short sq_idx_Female_R_OnBack;
 SCRIPT_SEQUENCE(seq_Female_R_OnBack, char_script_Human, "Female_R_OnBack", sq_idx_Female_R_OnBack) // FUNCTION: SHH 0x10bbde80
 
@@ -439,8 +439,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_R_OnBack, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_R_OnBack)
 
-
-
+// Elle is hit while she lies on her face: plays the end of the heavy back reaction, from frame 52, then gets up
+// quickly.
 short sq_idx_Female_R_OnFront;
 SCRIPT_SEQUENCE(seq_Female_R_OnFront, char_script_Human, "Female_R_OnFront", sq_idx_Female_R_OnFront) // FUNCTION: SHH 0x10bbe0b0
 
@@ -467,8 +467,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Female_R_OnFront)
 
 
 
-
-
+// Elle gets up from her back, then returns to normal behavior. From frame 50 on she no longer counts as knocked
+// down.
 short sq_idx_Female_OnBack_GetUp;
 SCRIPT_SEQUENCE(seq_Female_OnBack_GetUp, char_script_Human, "Female_OnBack_GetUp", sq_idx_Female_OnBack_GetUp) // FUNCTION: SHH 0x10bbe2e0
 
@@ -493,8 +493,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_OnBack_GetUp, char_script_Human) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_OnBack_GetUp)
 
-
-
+// Elle gets up from her face, then returns to normal behavior. From frame 50 on she no longer counts as knocked
+// face down.
 short sq_idx_Female_OnFront_GetUp;
 SCRIPT_SEQUENCE(seq_Female_OnFront_GetUp, char_script_Human, "Female_OnFront_GetUp", sq_idx_Female_OnFront_GetUp) // FUNCTION: SHH 0x10bbe5f0
 
@@ -520,8 +520,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_OnFront_GetUp, char_script_Human) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_OnFront_GetUp)
 
 
-
-
+// Gets Elle up from her back at 1.5 times normal speed after a hit on the ground. She does not count as knocked
+// down meanwhile.
 short sq_idx_Female_OnBack_GetUp_Fast;
 SCRIPT_SEQUENCE(seq_Female_OnBack_GetUp_Fast, char_script_Human, "Female_OnBack_GetUp_Fast", sq_idx_Female_OnBack_GetUp_Fast) // FUNCTION: SHH 0x10bbe900
 
@@ -542,8 +542,8 @@ SCRIPT_SEQUENCE_TICK(seq_Female_OnBack_GetUp_Fast, char_script_Human) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Female_OnBack_GetUp_Fast)
 
-
-
+// Gets Elle up from her face at 1.5 times normal speed after a hit on the ground. She does not count as knocked
+// face down meanwhile.
 short sq_idx_Female_OnFront_GetUp_Fast;
 SCRIPT_SEQUENCE(seq_Female_OnFront_GetUp_Fast, char_script_Human, "Female_OnFront_GetUp_Fast", sq_idx_Female_OnFront_GetUp_Fast) // FUNCTION: SHH 0x10bbeb20
 
@@ -571,8 +571,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Female_OnFront_GetUp_Fast)
 
 
 
-
-
+// Cough of Elle on an upper-body layer, over whatever else she does. It borrows Alex's clip for a light hit
+// from behind and keeps the cough timer at 30 ticks as long as it plays.
 short sq_idx_Female_Cough_Layer;
 SCRIPT_SEQUENCE(seq_Female_Cough_Layer, char_script_Human, "Female_Cough_Layer", sq_idx_Female_Cough_Layer) // FUNCTION: SHH 0x10bbed40
 

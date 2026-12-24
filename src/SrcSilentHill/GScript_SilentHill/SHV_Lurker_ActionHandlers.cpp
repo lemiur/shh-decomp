@@ -7,7 +7,7 @@
 #include "../../Slayer/Standard/StdMathTrig.h"
 bool char_script_Lurker::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x109a9fb0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Lurker); switch (action) { default: return parent::CheckActionPreconditions(action, Brain); } }
-
+// Rushes the target, but in water waits for it to come near, walk away or stand still. Also turns and taunts.
 void char_script_Lurker::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x109a9fe0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Lurker);

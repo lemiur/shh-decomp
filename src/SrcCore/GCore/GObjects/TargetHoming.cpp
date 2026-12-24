@@ -37,7 +37,7 @@ TTargetHomer::TTargetHomer(ICharacter* pCharacter) // FUNCTION: SHH 0x106ec560
 
 
 }
-
+// Returns the target's matrix, moved to a character's homing bone or aim point, or else by the offset.
 TMatrix4 TTargetHomer::GetTargetMatrix(IObject* pObject) // FUNCTION: SHH 0x106ec620
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(pObject);
@@ -65,7 +65,7 @@ TMatrix4 TTargetHomer::GetTargetMatrix(IObject* pObject) // FUNCTION: SHH 0x106e
 
 
 }
-
+// Starts homing in on the given target. m_lastPriority is never set, so the priority check is not reliable.
 void TTargetHomer::LockOnTarget(const THoming& homing) // FUNCTION: SHH 0x106ec810
 {
 	ASSERTMSG(homing.m_homeTime < 5.0f, "Dangerous homing time.");
@@ -116,7 +116,7 @@ void TTargetHomer::LockOnTarget(const THoming& homing) // FUNCTION: SHH 0x106ec8
 
 
 }
-
+// Works out the way to go and the angle to turn. Gives up if the target is gone or immune to homing.
 void TTargetHomer::Initialize(float rotationOffset) // FUNCTION: SHH 0x106ecbc0
 {
 	IObject* pObj = TGO::GetObject(m_idTarget, false);
@@ -169,7 +169,7 @@ void TTargetHomer::Initialize(float rotationOffset) // FUNCTION: SHH 0x106ecbc0
 
 
 }
-
+// Moves and turns the character one step, with gravity and velocity suspended and scripted movement cleared.
 void TTargetHomer::ApplyMovement(const TVector& movement, const TVector& facing, const TRotation& rotation) // FUNCTION: SHH 0x106ed1b0
 {
 	const TRotation* pRot = NULL;
@@ -203,13 +203,13 @@ void TTargetHomer::ApplyMovement(const TVector& movement, const TVector& facing,
 
 
 }
-
+// Eases a fraction from 0 to 1 in and out, so that the homing starts and ends smoothly.
 inline float TTargetHomer::SmoothScale(float scale)
 {
 	float sq = scale * scale;
 	return sq * 3.0 - sq * 2.0 * scale;
 }
-
+// Moves and turns the character toward its target. A grapple or a lost, ghosted or immune target ends it.
 void TTargetHomer::Tick(float elapsed) // FUNCTION: SHH 0x106ed350
 {
 	if (m_pMe->pScriptData->m_grappleManager->IsGrappling())

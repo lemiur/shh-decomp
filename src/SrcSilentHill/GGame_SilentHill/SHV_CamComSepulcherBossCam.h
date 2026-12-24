@@ -42,7 +42,7 @@ public:
 
 
 
-
+    // Returns 0x26, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x26; } // override, shv_camcomsepulcherbosscam.h:46 // FUNCTION: SHH 0x10edf390
     virtual void ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage); // override, shv_camcomsepulcherbosscam.cpp:72
 }; // sizeof 0x70

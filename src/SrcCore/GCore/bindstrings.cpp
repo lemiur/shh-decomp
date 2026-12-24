@@ -353,92 +353,92 @@ const char* g_rgpszBindKeys[] =
 
 
 
-
-
+// Returns the names of the input devices, in the order of their numbers. The last entry stands for an invalid
+// device.
 const char** GetInpuDevicesStringArray() // FUNCTION: SHH 0x10108830
 {
 	return g_rgpszInputDevices;
 }
 
-
+// Returns the names of the input commands, indexed by command number. The last one is COMMAND_INVALID.
 const char** GetInpuCommandsStringArray() // FUNCTION: SHH 0x10108840
 {
 	return g_rgpszCommands;
 }
 
-
+// Returns the names of the controller axes, such as "AXIS_X".
 const char** GetBindAxesStringArray() // FUNCTION: SHH 0x10108850
 {
 	return g_rgpszBindAxes;
 }
 
-
+// Returns the names of the controller buttons, such as "BUTTON_0".
 const char** GetBindButtonsStringArray() // FUNCTION: SHH 0x10108860
 {
 	return g_rgpszBindButtons;
 }
 
-
+// Returns the names of the keys, such as "KEY_ESCAPE", indexed by key code. Unused codes are null.
 const char** GetBindKeysStringArray() // FUNCTION: SHH 0x10108870
 {
 	return g_rgpszBindKeys;
 }
 
-
+// Returns the size of the device name array in bytes, not the number of names.
 int GetSizeOfInpuDevicesStringArray() // FUNCTION: SHH 0x10108880
 {
 	return sizeof(g_rgpszInputDevices);
 }
 
-
+// Returns the size of the command name array in bytes, not the number of names.
 int GetSizeOfInpuCommandsStringArray() // FUNCTION: SHH 0x10108890
 {
 	return sizeof(g_rgpszCommands);
 }
 
-
+// Returns the size of the axis name array in bytes, not the number of names.
 int GetSizeOfBindAxesStringArray() // FUNCTION: SHH 0x101088a0
 {
 	return sizeof(g_rgpszBindAxes);
 }
 
-
+// Returns the size of the button name array in bytes, not the number of names.
 int GetSizeOfBindButtonsStringArray() // FUNCTION: SHH 0x101088b0
 {
 	return sizeof(g_rgpszBindButtons);
 }
 
-
+// Returns the size of the key name array in bytes, not the number of names.
 int GetSizeOfBindKeysStringArray() // FUNCTION: SHH 0x101088c0
 {
 	return sizeof(g_rgpszBindKeys);
 }
-
+// Returns the axis names in a readable form, such as "Left X Axis".
 const char** GetBindPrettyAxesStringArray() // FUNCTION: SHH 0x101088d0
 {
 	return g_rgpszBindPrettyAxes;
 }
-
+// Returns the button names in a readable form, such as "Button 0".
 const char** GetBindPrettyButtonsStringArray() // FUNCTION: SHH 0x101088e0
 {
 	return g_rgpszBindPrettyButtons;
 }
-
+// Returns the key names in a readable form, such as "Left Shift". Unused key codes are null.
 const char** GetBindPrettyKeysStringArray() // FUNCTION: SHH 0x101088f0
 {
 	return g_rgpszBindPrettyKeys;
 }
-
+// Returns the size of the readable axis name array in bytes, not the number of names.
 int GetSizeOfBindPrettyAxesStringArray() // FUNCTION: SHH 0x10108900
 {
 	return sizeof(g_rgpszBindPrettyAxes);
 }
-
+// Returns the size of the readable button name array in bytes, not the number of names.
 int GetSizeOfBindPrettyButtonsStringArray() // FUNCTION: SHH 0x10108910
 {
 	return sizeof(g_rgpszBindPrettyButtons);
 }
-
+// Returns the size of the readable key name array in bytes, not the number of names.
 int GetSizeOfBindPrettyKeysStringArray() // FUNCTION: SHH 0x10108920
 {
 	return sizeof(g_rgpszBindPrettyKeys);

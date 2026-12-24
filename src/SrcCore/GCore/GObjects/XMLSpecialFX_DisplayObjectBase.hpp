@@ -5,7 +5,7 @@
 #include "StdAssert.h"
 #include "StdSimple.h"
 #include "StdMathTrig.h"
-
+// Shows one type of special effect. Effects are placed on channels, and the highest channel wins.
 struct IDisplayObject
 {
 	virtual void Init(const TXMLSpecialFX* pInitialState) = 0;
@@ -15,7 +15,7 @@ struct IDisplayObject
 
 
 
-
+	// Does nothing; for effects that use something from the renderer.
 	virtual void Release() {} // FUNCTION: SHH 0x1081aaa0
 	virtual void OnMapUnload() {} // FUNCTION: SHH 0x1081aab0
 	virtual bool IsCurrentTarget(const TXMLSpecialFX* pTestTarget) = 0;
@@ -30,7 +30,7 @@ struct IDisplayObject
 
 
 
-
+// Stands in for an effect type that is not supported, and does nothing.
 struct DisplayObjectNULL : public IDisplayObject
 {
 	virtual void Init(const TXMLSpecialFX* pInitialState) {} // FUNCTION: SHH 0x1081aac0
@@ -45,9 +45,9 @@ struct DisplayObjectNULL : public IDisplayObject
 
 
 
-
-
-
+// Keeps the settings of an effect on eight channels and blends from the current settings to those of the
+// highest channel in use, or to a disabled effect when none is. UpdateEffect() passes the result on while the
+// blending lasts. T is the class with the settings.
 template <class T>
 struct DisplayObjectBase : public IDisplayObject
 {

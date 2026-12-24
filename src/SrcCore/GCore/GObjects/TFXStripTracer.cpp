@@ -15,20 +15,20 @@
 
 
 
-
+// Creates a tracer strip for the given template, which must be a tracer template itself.
 TFXStripInstance* TFXStripTracerTemplate::CreateInstance(TResource<TFXStripTemplate>& pTemplate) const // FUNCTION: SHH 0x107c90f0
 {
 	return new TFXStripTracer(TResource<TFXStripTracerTemplate>(pTemplate.GetResourceBase()));
 }
 
 
-
+// Keeps the template a second time as a tracer template, to reach its end points, width and segment count.
 TFXStripTracer::TFXStripTracer(const TResource<TFXStripTracerTemplate>& pTemplate) : Parent(reinterpret_cast<TResource<TFXStripTemplate>&>(const_cast<TResource<TFXStripTracerTemplate>&>(pTemplate))), m_tracerProps(pTemplate) // FUNCTION: SHH 0x107c9180
 {
 }
 
 
-
+// Attaches the template and lays out the tracer's segments. Returns false if the base class cannot start.
 bool TFXStripTracer::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x107c91c0
 {
 	if (!Parent::Init(pTemplate))
@@ -38,8 +38,8 @@ bool TFXStripTracer::Init(TResource<TFXTemplate>& pTemplate) // FUNCTION: SHH 0x
 
 }
 
-
-
+// Fades each segment out as its lifetime runs down, and calls UnTrigger() while no segment is alive. Expired
+// segments stay in the list, unlike in the base class.
 void TFXStripTracer::UpdateStrip(float elapsed) // FUNCTION: SHH 0x107c91f0
 {
 	bool anyAlive = false;
@@ -58,15 +58,15 @@ void TFXStripTracer::UpdateStrip(float elapsed) // FUNCTION: SHH 0x107c91f0
 	}
 
 }
-
+// Sets the strip's time back to 0 and lays out new segments between the tracer's two end points.
 void TFXStripTracer::Reset() // FUNCTION: SHH 0x107c9370
 {
 	Parent::Reset();
 	ResetTracer();
 }
 
-
-
+// Replaces the segments with white ones, evenly spaced from the start to the end point. Those near the start
+// get a shorter life, so the tracer fades from there to its end. Always returns true.
 bool TFXStripTracer::ResetTracer() // FUNCTION: SHH 0x107c9390
 {
 	while (!m_segList.IsEmpty())

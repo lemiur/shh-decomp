@@ -17,8 +17,8 @@ INSTANCE_IMPLEMENT(IAudioSpace, IEntity) // FUNCTION: SHH 0x104b9730 // FUNCTION
 
 
 
-
-
+// Starts without a reverb preset. The list of presets for the editor holds one empty name until the real ones
+// are known.
 IAudioSpace::IAudioSpace() // FUNCTION: SHH 0x104b97b0
 	: m_ReverbPreset("")
 {
@@ -26,7 +26,7 @@ IAudioSpace::IAudioSpace() // FUNCTION: SHH 0x104b97b0
 	m_dReverbPresets.Clear();
 	m_dReverbPresets.Add(TIDString());
 }
-
+// Shows a reverb icon in the editor. Also fills the list of preset names as soon as there are any.
 void IAudioSpace::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104b9880
 {
 	dList.Add(new TInstRenderDataSprite("reverbsource", 32.0f));
@@ -44,7 +44,7 @@ void IAudioSpace::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNC
 			m_dReverbPresets.Add(TIDString());
 	}
 }
-
+// Exposes the reverb preset, which is chosen from the list of known names.
 void IAudioSpace::Prop_Serialize() // FUNCTION: SHH 0x104b9a70
 {
 	IObject::Prop_Serialize();
@@ -56,7 +56,7 @@ void IAudioSpace::Prop_Serialize() // FUNCTION: SHH 0x104b9a70
 
 
 }
-
+// Makes this object's reverb preset the current one for the game's sound.
 void IAudioSpace::Trigger() // FUNCTION: SHH 0x104b9ad0
 {
 	IEntity::Trigger();

@@ -6,7 +6,7 @@ namespace seq_FL_A_M_PalmsOutHeadNod_namespace { struct seq_FL_A_M_PalmsOutHeadN
 namespace seq_FL_C_S_TiltDownShakeShrug_namespace { struct seq_FL_C_S_TiltDownShakeShrug; }
 
 
-
+// Dialogue idle: Elle leans left. Loops until another sequence replaces it.
 short sq_idx_FL_Idle;
 SCRIPT_SEQUENCE(seq_FL_Idle, char_script_Human, "FL_Idle", sq_idx_FL_Idle) // FUNCTION: SHH 0x10b70100
 
@@ -27,7 +27,7 @@ SCRIPT_SEQUENCE_TICK(seq_FL_Idle, char_script_Human) // FUNCTION: SHH 0x10b702e0
 SCRIPT_SEQUENCE_INSTANCE(seq_FL_Idle)
 
 
-
+// Second version of the left-lean dialogue idle, also looped.
 short sq_idx_FL_IdleVar;
 SCRIPT_SEQUENCE(seq_FL_IdleVar, char_script_Human, "FL_IdleVar", sq_idx_FL_IdleVar) // FUNCTION: SHH 0x10b70310
 
@@ -48,7 +48,7 @@ SCRIPT_SEQUENCE_TICK(seq_FL_IdleVar, char_script_Human) // FUNCTION: SHH 0x10b70
 SCRIPT_SEQUENCE_INSTANCE(seq_FL_IdleVar)
 
 
-
+// Dialogue idle: Elle leans right. Loops until another sequence replaces it.
 short sq_idx_FR_Idle;
 SCRIPT_SEQUENCE(seq_FR_Idle, char_script_Human, "FR_Idle", sq_idx_FR_Idle) // FUNCTION: SHH 0x10b70520
 
@@ -69,7 +69,7 @@ SCRIPT_SEQUENCE_TICK(seq_FR_Idle, char_script_Human) // FUNCTION: SHH 0x10b70700
 SCRIPT_SEQUENCE_INSTANCE(seq_FR_Idle)
 
 
-
+// Second version of the right-lean dialogue idle, also looped.
 short sq_idx_FR_IdleVar;
 SCRIPT_SEQUENCE(seq_FR_IdleVar, char_script_Human, "FR_IdleVar", sq_idx_FR_IdleVar) // FUNCTION: SHH 0x10b70730
 
@@ -90,7 +90,7 @@ SCRIPT_SEQUENCE_TICK(seq_FR_IdleVar, char_script_Human) // FUNCTION: SHH 0x10b70
 SCRIPT_SEQUENCE_INSTANCE(seq_FR_IdleVar)
 
 
-
+// Short shift of Elle's weight from the right lean to the left lean, ending in the left-lean idle.
 short sq_idx_FR_Trans_FL_Short;
 SCRIPT_SEQUENCE(seq_FR_Trans_FL_Short, char_script_Human, "FR_Trans_FL_Short", sq_idx_FR_Trans_FL_Short) // FUNCTION: SHH 0x10b70940
 
@@ -112,7 +112,7 @@ SCRIPT_SEQUENCE_TICK(seq_FR_Trans_FL_Short, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_FR_Trans_FL_Short)
 
 
-
+// Longer version of the shift from the right lean to the left lean, also ending in the left-lean idle.
 short sq_idx_FR_Trans_FL_Long;
 SCRIPT_SEQUENCE(seq_FR_Trans_FL_Long, char_script_Human, "FR_Trans_FL_Long", sq_idx_FR_Trans_FL_Long) // FUNCTION: SHH 0x10b70b90
 
@@ -134,7 +134,7 @@ SCRIPT_SEQUENCE_TICK(seq_FR_Trans_FL_Long, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_FR_Trans_FL_Long)
 
 
-
+// Short shift of Elle's weight from the left lean to the right lean, ending in the right-lean idle.
 short sq_idx_FL_Trans_FR_Short;
 SCRIPT_SEQUENCE(seq_FL_Trans_FR_Short, char_script_Human, "FL_Trans_FR_Short", sq_idx_FL_Trans_FR_Short) // FUNCTION: SHH 0x10b70de0
 
@@ -156,7 +156,7 @@ SCRIPT_SEQUENCE_TICK(seq_FL_Trans_FR_Short, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_FL_Trans_FR_Short)
 
 
-
+// Longer version of the shift from the left lean to the right lean, also ending in the right-lean idle.
 short sq_idx_FL_Trans_FR_Long;
 SCRIPT_SEQUENCE(seq_FL_Trans_FR_Long, char_script_Human, "FL_Trans_FR_Long", sq_idx_FL_Trans_FR_Long) // FUNCTION: SHH 0x10b71030
 
@@ -227,8 +227,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_FL_Trans_FR_Long)
 
 
 
-
-
+// Dialogue gestures for the right lean, one per line. In the names, A, C and B stand for aggressive, casual and
+// regular, M and S for medium and subtle. Each plays its clip once and blends back to the right-lean idle.
 short sq_idx_FR_A_M_PalmsOutHeadShake;
 SCRIPT_SEQUENCE(seq_FR_A_M_PalmsOutHeadShake, char_script_Human, "FR_A_M_PalmsOutHeadShake", sq_idx_FR_A_M_PalmsOutHeadShake) SCRIPT_SEQUENCE_INIT(seq_FR_A_M_PalmsOutHeadShake) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM04")); m_ScriptBinds.Add(TString("levelM06b")); m_animName = "ELL_RLn_Agg_Medm_ShrpPalmsOutHdShke"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_FR_A_M_PalmsOutHeadShake) SCRIPT_SEQUENCE_EVENT(seq_FR_A_M_PalmsOutHeadShake, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FR_A_M_PalmsOutHeadShake, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_FR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_FR_A_M_PalmsOutHeadShake, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_FR_A_M_PalmsOutHeadShake) short sq_idx_FR_A_M_HeadShakeLeanInArmsUp; // FUNCTION: SHH 0x10b71280 // FUNCTION: SHH 0x10b712d0 // FUNCTION: SHH 0x10b713a0 // FUNCTION: SHH 0x10b71400 // FUNCTION: SHH 0x10b71420 // FUNCTION: SHH 0x10b71450
 SCRIPT_SEQUENCE(seq_FR_A_M_HeadShakeLeanInArmsUp, char_script_Human, "FR_A_M_HeadShakeLeanInArmsUp", sq_idx_FR_A_M_HeadShakeLeanInArmsUp) SCRIPT_SEQUENCE_INIT(seq_FR_A_M_HeadShakeLeanInArmsUp) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM04")); m_ScriptBinds.Add(TString("levelM06b")); m_animName = "ELL_RLn_Agg_Medm_HdShkeLnInArmsup"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_FR_A_M_HeadShakeLeanInArmsUp) SCRIPT_SEQUENCE_EVENT(seq_FR_A_M_HeadShakeLeanInArmsUp, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FR_A_M_HeadShakeLeanInArmsUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_FR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_FR_A_M_HeadShakeLeanInArmsUp, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_FR_A_M_HeadShakeLeanInArmsUp) short sq_idx_FR_A_M_PalmsOutHeadNod; // FUNCTION: SHH 0x10b71480 // FUNCTION: SHH 0x10b714d0 // FUNCTION: SHH 0x10b715a0 // FUNCTION: SHH 0x10b71600 // FUNCTION: SHH 0x10b71620 // FUNCTION: SHH 0x10b71650
@@ -277,7 +277,7 @@ SCRIPT_SEQUENCE(seq_FR_C_S_HeadDownHold, char_script_Human, "FR_C_S_HeadDownHold
 SCRIPT_SEQUENCE(seq_FR_C_S_HeadDownShake, char_script_Human, "FR_C_S_HeadDownShake", sq_idx_FR_C_S_HeadDownShake) SCRIPT_SEQUENCE_INIT(seq_FR_C_S_HeadDownShake) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM04")); m_ScriptBinds.Add(TString("levelM06b")); m_animName = "ell_rln_cas_subt_hddwnshke"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_FR_C_S_HeadDownShake) SCRIPT_SEQUENCE_EVENT(seq_FR_C_S_HeadDownShake, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FR_C_S_HeadDownShake, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_FR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_FR_C_S_HeadDownShake, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_FR_C_S_HeadDownShake) // FUNCTION: SHH 0x10b76a80 // FUNCTION: SHH 0x10b76ad0 // FUNCTION: SHH 0x10b76ba0 // FUNCTION: SHH 0x10b76c00 // FUNCTION: SHH 0x10b76c20 // FUNCTION: SHH 0x10b76c50
 
 
-
+// The same kind of dialogue gestures for the left lean; each blends back to the left-lean idle.
 short sq_idx_FL_A_M_PalmsOutHeadShake;
 SCRIPT_SEQUENCE(seq_FL_A_M_PalmsOutHeadShake, char_script_Human, "FL_A_M_PalmsOutHeadShake", sq_idx_FL_A_M_PalmsOutHeadShake) SCRIPT_SEQUENCE_INIT(seq_FL_A_M_PalmsOutHeadShake) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM04")); m_ScriptBinds.Add(TString("levelM06b")); m_animName = "ELL_LLn_Agg_Medm_ShrpPalmsOutHdShke"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_FL_A_M_PalmsOutHeadShake) SCRIPT_SEQUENCE_EVENT(seq_FL_A_M_PalmsOutHeadShake, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FL_A_M_PalmsOutHeadShake, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_FL_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_FL_A_M_PalmsOutHeadShake, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_FL_A_M_PalmsOutHeadShake) short sq_idx_FL_A_M_HeadShakeLeanInArmsUp; // FUNCTION: SHH 0x10b76c80 // FUNCTION: SHH 0x10b76cd0 // FUNCTION: SHH 0x10b76da0 // FUNCTION: SHH 0x10b76e00 // FUNCTION: SHH 0x10b76e20 // FUNCTION: SHH 0x10b76e50
 SCRIPT_SEQUENCE(seq_FL_A_M_HeadShakeLeanInArmsUp, char_script_Human, "FL_A_M_HeadShakeLeanInArmsUp", sq_idx_FL_A_M_HeadShakeLeanInArmsUp) SCRIPT_SEQUENCE_INIT(seq_FL_A_M_HeadShakeLeanInArmsUp) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM04")); m_ScriptBinds.Add(TString("levelM06b")); m_animName = "ELL_LLn_Agg_Medm_HdShkeLnInArmsup"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_FL_A_M_HeadShakeLeanInArmsUp) SCRIPT_SEQUENCE_EVENT(seq_FL_A_M_HeadShakeLeanInArmsUp, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_FL_A_M_HeadShakeLeanInArmsUp, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_FL_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_FL_A_M_HeadShakeLeanInArmsUp, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_FL_A_M_HeadShakeLeanInArmsUp) short sq_idx_FL_A_M_PalmsOutHeadNod; // FUNCTION: SHH 0x10b76e80 // FUNCTION: SHH 0x10b76ed0 // FUNCTION: SHH 0x10b76fa0 // FUNCTION: SHH 0x10b77000 // FUNCTION: SHH 0x10b77020 // FUNCTION: SHH 0x10b77050

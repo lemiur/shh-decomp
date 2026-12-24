@@ -17,17 +17,17 @@ bool TSwarmAttachmentManager::TSwarmBone::IsOccupied() // FUNCTION: SHH 0x10ce90
 	}
 	return true;
 }
-
+// Records which bug sits on this point; 0 frees it.
 void TSwarmAttachmentManager::TSwarmBone::SetOccupant(int occupantID) // FUNCTION: SHH 0x10ce9050
 {
 	m_occupantID = occupantID;
 }
-
+// Starts without an attachment point. The points themselves are shared by all swarm bugs.
 TSwarmAttachmentManager::TSwarmAttachmentManager(int ownerID) // FUNCTION: SHH 0x10ce9070
 	: m_ownerID(ownerID), m_flyingToBone(-1)
 {
 }
-
+// Frees the attachment point if the bug still sits on it. A point that is only claimed stays claimed.
 TSwarmAttachmentManager::~TSwarmAttachmentManager() // FUNCTION: SHH 0x10ce90a0
 {
 	if (!sm_bones.IsEmpty() && m_flyingToBone >= 0 && sm_bones[m_flyingToBone].GetOccupant() == m_ownerID)
@@ -36,7 +36,7 @@ TSwarmAttachmentManager::~TSwarmAttachmentManager() // FUNCTION: SHH 0x10ce90a0
 		sm_bones[m_flyingToBone].SetClaimed(0);
 	}
 }
-
+// Adds a bone to the shared list, sorted by priority. Ignored once the list has been closed.
 void TSwarmAttachmentManager::RegisterAttachment(const char* pBoneName, float priLowerIsHigherPri, short attachSeq, const char* detachSeq) // FUNCTION: SHH 0x10ce9140
 {
 	if (sm_bonesSetup)
@@ -51,12 +51,12 @@ void TSwarmAttachmentManager::RegisterAttachment(const char* pBoneName, float pr
 
 	sm_bones.InsertAtIndex(insertionNdx, TSwarmBone(TIDString(pBoneName), priLowerIsHigherPri, attachSeq, detachSeq));
 }
-
+// Closes the shared list of attachment points, so that later bugs do not add them again.
 void TSwarmAttachmentManager::AllAttachmentsRegistered() // FUNCTION: SHH 0x10ce9260
 {
 	sm_bonesSetup = true;
 }
-
+// Returns true if at least one attachment point is neither occupied nor claimed.
 bool TSwarmAttachmentManager::AreAttachmentPointsAvailable() const // FUNCTION: SHH 0x10ce9280
 {
 	for (int i = 0; i < sm_bones.Length(); ++i)
@@ -88,7 +88,7 @@ bool TSwarmAttachmentManager::IsAnyAttachmentPointOccupied() const // FUNCTION: 
 	}
 	return count > 0;
 }
-
+// Returns true if a living bug has claimed a point. Points claimed by dead or missing bugs are freed.
 bool TSwarmAttachmentManager::IsAnyAttachmentPointClaimed() const // FUNCTION: SHH 0x10ce9410
 {
 	int count = 0;
@@ -184,10 +184,10 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
 
 
-
-
-
-
+// Looks for an attachment point from the given one on, wrapping around at the end: an unclaimed one if
+// available is true, else an occupied one. Returns the start value if there is none. Oddly, the random choice
+// between neighbors of equal priority adds points in the opposite state, so the result can be a claimed or an
+// empty point.
 int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarmAttachPtID) const // FUNCTION: SHH 0x10ce9520
 {
 	int maxIters = sm_bones.Length();
@@ -257,8 +257,8 @@ int TSwarmAttachmentManager::GetNextAttachment(bool available, int startingSwarm
 
 
 
-
-
+// Fixes the bug to the point it was flying to and marks the point as occupied. Returns false if the bug has no
+// point, has not claimed it, or another bug already sits there.
 bool TSwarmAttachmentManager::Attach() // FUNCTION: SHH 0x10ce98f0
 {
 	int bone = m_flyingToBone;
@@ -301,8 +301,8 @@ bool TSwarmAttachmentManager::Attach() // FUNCTION: SHH 0x10ce98f0
 
 
 
-
-
+// Frees an attachment point and ends the flight controller of the bug that claimed it. Also forgets which point
+// this manager's own character was flying to. Returns false for an invalid point.
 bool TSwarmAttachmentManager::DetachBugOnAttachment(int bone) // FUNCTION: SHH 0x10ce9b80
 {
 	if (bone < 0)
@@ -327,8 +327,8 @@ bool TSwarmAttachmentManager::DetachBugOnAttachment(int bone) // FUNCTION: SHH 0
 
 
 
-
-
+// Reserves an attachment point for this bug, or clears the reservation, no matter which bug made it. An invalid
+// point is ignored.
 void TSwarmAttachmentManager::ClaimOrUnClaimBone(bool claim, int bone) // FUNCTION: SHH 0x10ce9cd0
 {
 	ASSERTMSG(bone >= 0 && bone < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::ClaimBone");
@@ -346,8 +346,8 @@ void TSwarmAttachmentManager::ClaimOrUnClaimBone(bool claim, int bone) // FUNCTI
 
 
 
-
-
+// Claims an attachment point on the player and gives the bug a flight controller that takes it there in the
+// given number of seconds. Returns false if the point or the bug does not exist.
 bool TSwarmAttachmentManager::StartFlyingToAttachment(int bone, float travelTimeInSecs) // FUNCTION: SHH 0x10ce9dd0
 {
 	ASSERTMSG(bone >= 0 && bone < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::StartFlyingToAttachment");
@@ -375,8 +375,8 @@ bool TSwarmAttachmentManager::StartFlyingToAttachment(int bone, float travelTime
 
 
 
-
-
+// Sends the bug to a spot near a character at a constant speed instead of in a set time. Unlike a flight to an
+// attachment point, it keeps its collisions and faces the target, not the path.
 void TSwarmAttachmentManager::StartFlyingToCharacter(int targetID, const TVector& offset, float speed) // FUNCTION: SHH 0x10cea060
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
@@ -398,7 +398,7 @@ void TSwarmAttachmentManager::StartFlyingToCharacter(int targetID, const TVector
 
 
 
-
+// Removes the flight controller of a bug that is still alive. A dead one keeps it.
 void TSwarmAttachmentManager::StopFlying() // FUNCTION: SHH 0x10cea230
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
@@ -415,8 +415,8 @@ void TSwarmAttachmentManager::StopFlying() // FUNCTION: SHH 0x10cea230
 
 
 
-
-
+// Changes how the flight path curves near its start or its end. The change eases in, more slowly with a larger
+// blendTime. The bug must be in flight.
 void TSwarmAttachmentManager::SetTangentOffset(bool startTangent, const TVector& value, float blendTime) // FUNCTION: SHH 0x10cea2d0
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
@@ -433,7 +433,7 @@ void TSwarmAttachmentManager::SetTangentOffset(bool startTangent, const TVector&
 	pPhys->SetTangentOffset(startTangent, value, blendTime);
 }
 
-
+// Shifts the start or the end of the flight path. A larger blendTime makes the shift ease in more slowly.
 void TSwarmAttachmentManager::SetOffset(bool start, const TVector& value, float blendTime) // FUNCTION: SHH 0x10cea3a0
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
@@ -450,7 +450,7 @@ void TSwarmAttachmentManager::SetOffset(bool start, const TVector& value, float 
 	pPhys->SetOffset(start, value, blendTime);
 }
 
-
+// Stores whether to turn towards the attachment point or the ground. The value is never used.
 void TSwarmAttachmentManager::SetBlendToAttachment(bool blendToAttachment) // FUNCTION: SHH 0x10cea470
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
@@ -467,7 +467,7 @@ void TSwarmAttachmentManager::SetBlendToAttachment(bool blendToAttachment) // FU
 	pPhys->SetBlendToAttachment(blendToAttachment);
 }
 
-
+// Stores how far to blend the facing. The value is never used.
 void TSwarmAttachmentManager::SetBlendAmount(float amount) // FUNCTION: SHH 0x10cea530
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
@@ -485,7 +485,7 @@ void TSwarmAttachmentManager::SetBlendAmount(float amount) // FUNCTION: SHH 0x10
 }
 
 
-
+// Returns the flight controller's collision flag. Nothing ever sets the flag, so the result is always false.
 bool TSwarmAttachmentManager::MidairCollision() // FUNCTION: SHH 0x10cea5f0
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
@@ -502,7 +502,7 @@ bool TSwarmAttachmentManager::MidairCollision() // FUNCTION: SHH 0x10cea5f0
 	return pPhys->MidairCollision();
 }
 
-
+// Returns how much of the flight is done, from 0 to 1, or -1 if the bug is not flying.
 float TSwarmAttachmentManager::HowMuchFlightIsComplete() const // FUNCTION: SHH 0x10cea6b0
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
@@ -517,7 +517,7 @@ float TSwarmAttachmentManager::HowMuchFlightIsComplete() const // FUNCTION: SHH 
 	return pPhys->HowMuchFlightIsComplete();
 }
 
-
+// Returns true if the bug's eyes have a clear view of the player's bone at this attachment point.
 bool TSwarmAttachmentManager::CanSeeAttachmentPoint(int bone) // FUNCTION: SHH 0x10cea760
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
@@ -544,7 +544,7 @@ bool TSwarmAttachmentManager::CanSeeAttachmentPoint(int bone) // FUNCTION: SHH 0
 
 
 
-
+// Returns the name of the sequence for removing a bug from this point, or 0 for an invalid point.
 const char* TSwarmAttachmentManager::GetDetachSequence(int attachID) const // FUNCTION: SHH 0x10cea9c0
 {
 	ASSERTMSG(attachID >= 0 && attachID < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::GetDetachSequence");
@@ -557,7 +557,7 @@ const char* TSwarmAttachmentManager::GetDetachSequence(int attachID) const // FU
 }
 
 
-
+// Scales how fast a timed flight runs; 1 is normal. A flight at constant speed is not affected.
 void TSwarmAttachmentManager::SetFlightSpeed(float speed0to1) // FUNCTION: SHH 0x10ceaae0
 {
 	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
@@ -574,7 +574,7 @@ void TSwarmAttachmentManager::SetFlightSpeed(float speed0to1) // FUNCTION: SHH 0
 
 	pPhys->SetFlightSpeed(speed0to1);
 }
-
+// Returns the squared distance between the bug and the player, or -1 if either one does not exist.
 float TSwarmAttachmentManager::GetDistanceSqFromPlayer() const // FUNCTION: SHH 0x10ceaba0
 {	ICharacter* pMe = rtti_cast<ICharacter>(TGO::GetObject(m_ownerID, false));
 	ASSERT(pMe);
@@ -591,7 +591,7 @@ float TSwarmAttachmentManager::GetDistanceSqFromPlayer() const // FUNCTION: SHH 
 	return dist.LengthSquared();
 }
 
-
+// Returns the index of the sequence for settling on this point, or 0 for an invalid point.
 short TSwarmAttachmentManager::GetAttachSequence(int attachID) const // FUNCTION: SHH 0x10ceac90
 {
 	ASSERTMSG(attachID >= 0 && attachID < sm_bones.Length(), "invalid bone id in TSwarmAttachmentManager::GetAttachSequence");
@@ -604,7 +604,7 @@ short TSwarmAttachmentManager::GetAttachSequence(int attachID) const // FUNCTION
 }
 
 
-
+// Returns the object ID of the bug that sits on this point, or 0. Asserts if the point is empty.
 int TSwarmAttachmentManager::GetBugOnAttachment(int attachmentID) const // FUNCTION: SHH 0x10ceadc0
 {
 	ASSERTMSG(sm_bones.Length() == 0 || (attachmentID >= 0 && attachmentID < sm_bones.Length()), "invalid bone id in TSwarmAttachmentManager::GetBugOnAttachment");
@@ -617,7 +617,7 @@ int TSwarmAttachmentManager::GetBugOnAttachment(int attachmentID) const // FUNCT
 	return theBone.GetOccupant();
 }
 
-
+// Returns the object ID of the bug that has claimed this point, or 0. The bug may still be on its way.
 int TSwarmAttachmentManager::GetBugOnClaimedAttachment(int attachmentID) const // FUNCTION: SHH 0x10ceaf00
 {
 	ASSERTMSG(sm_bones.Length() == 0 || (attachmentID >= 0 && attachmentID < sm_bones.Length()), "invalid bone id in TSwarmAttachmentManager::GetBugOnAttachment");
@@ -626,14 +626,14 @@ int TSwarmAttachmentManager::GetBugOnClaimedAttachment(int attachmentID) const /
 	TSwarmBone& theBone = sm_bones[attachmentID];
 	return theBone.GetClaimed();
 }
-
+// Returns how many attachment points have been registered.
 int TSwarmAttachmentManager::GetNumAttachmentPoints() const // FUNCTION: SHH 0x10ceb000
 {
 	return sm_bones.Length();
 }
 
 
-
+// Returns true if a bug sits on this point; false for an empty or invalid one.
 bool TSwarmAttachmentManager::IsBugOnAttachment(int attachmentID) const // FUNCTION: SHH 0x10ceb020
 {
 	ASSERTMSG(sm_bones.Length() == 0 || (attachmentID >= 0 && attachmentID < sm_bones.Length()), "invalid bone id in TSwarmAttachmentManager::GetBugOnAttachment");
@@ -642,7 +642,7 @@ bool TSwarmAttachmentManager::IsBugOnAttachment(int attachmentID) const // FUNCT
 	TSwarmBone& theBone = sm_bones[attachmentID];
 	return theBone.IsOccupied();
 }
-
+// Returns true if the character with this object ID sits on any of the points.
 bool TSwarmAttachmentManager::IsCharacterAttached(int characterID) const // FUNCTION: SHH 0x10ceb120
 {
 	bool attached = false;
@@ -664,7 +664,7 @@ bool TSwarmAttachmentManager::IsCharacterAttached(int characterID) const // FUNC
 
 
 // Template and compiler-generated instances in this object:
-
+// Starts a flight to a bone of the target. Turns off the bug's collisions, and nobody can target it.
 TCommit_FlyToTarget::TCommit_FlyToTarget(ICharacter* pCharacter, float travelTime, TIDString boneName, int targetID) // FUNCTION: SHH 0x10ceb180
 	: TCommitCharacterPhysics(pCharacter)
 	, m_travelDist(0.0f)
@@ -698,7 +698,7 @@ TCommit_FlyToTarget::TCommit_FlyToTarget(ICharacter* pCharacter, float travelTim
 	pCharacter->m_worldCollisionRep->Disable();
 	TGO::SetRelativeObjectTickOrder(TGO::GetObject(m_targetID, false), pCharacter);
 }
-
+// Ends the flight: the bug can be targeted and collides again, and it stops moving.
 TCommit_FlyToTarget::~TCommit_FlyToTarget() // FUNCTION: SHH 0x10ceb760
 {
 	pCharacter->m_canBeATarget = true;
@@ -707,7 +707,7 @@ TCommit_FlyToTarget::~TCommit_FlyToTarget() // FUNCTION: SHH 0x10ceb760
 	pCharacter->SetVelocityZero();
 	pCharacter->Phys_SetStickToGround(false);
 }
-
+// Moves the bug along its curved path, or keeps it fixed to the bone after landing. Always returns true.
 bool TCommit_FlyToTarget::Tick(float elapsed) // FUNCTION: SHH 0x10ceb890
 {
 	bool shouldGetDeleted = false;
@@ -843,7 +843,7 @@ bool TCommit_FlyToTarget::Tick(float elapsed) // FUNCTION: SHH 0x10ceb890
 	m_MoveToMtx = newMtx;
 	return !shouldGetDeleted;
 }
-
+// For a flight at constant speed, supplies the movement to the next point on the path.
 void TCommit_FlyToTarget::ApplyAnimationDelta(TVector& translation, float& rotationAngle, float t) // FUNCTION: SHH 0x10cec610
 {
 	if (!m_isAttached && m_useSpeed)
@@ -851,7 +851,7 @@ void TCommit_FlyToTarget::ApplyAnimationDelta(TVector& translation, float& rotat
 		translation = m_MoveToMtx.rl - pCharacter->Mtx_GetPosition();
 	}
 }
-
+// Sets a new bend for the start or the end of the path. A larger blendTime makes it ease in more slowly.
 void TCommit_FlyToTarget::SetTangentOffset(bool startTangent, const TVector& value, float blendTime) // FUNCTION: SHH 0x10cec680
 {
 	if (startTangent)
@@ -865,7 +865,7 @@ void TCommit_FlyToTarget::SetTangentOffset(bool startTangent, const TVector& val
 		m_endTan.SetSmoothTime(blendTime);
 	}
 }
-
+// Sets a new shift for the start or the end of the path. A larger blendTime makes it ease in more slowly.
 void TCommit_FlyToTarget::SetOffset(bool start, const TVector& value, float blendTime) // FUNCTION: SHH 0x10cec700
 {
 	if (start)

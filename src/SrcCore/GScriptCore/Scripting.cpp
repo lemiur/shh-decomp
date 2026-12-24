@@ -11,7 +11,7 @@
 #include "ICameraAnim.h"
 #include "../GCore/GObjects/TPoseBlendViewMapper.h"
 namespace scripting { TSequence* TSequence::m_sequenceList; }
-
+// Adds a path that the animated camera may choose. Does nothing if the camera animation is not valid.
 void TAnimatedCameraPotentialPathSet::AddPotentialPath(const TAnimatedCameraPotentialPath& potentialPath) // FUNCTION: SHH 0x111a50d0
 {
 	if (m_animCamHandle == -1)
@@ -44,7 +44,7 @@ int TSequenceTable::m_numSequences = 0;
 // GLOBAL: SHH 0x11eb36a8
 bool TSequenceTable::m_initted = false;
 
-
+// Builds the table of all sequences, numbers them and initializes each one. Only the first call counts.
 void TSequenceTable::Init() // FUNCTION: SHH 0x111a52e0
 {
 	if (m_initted)
@@ -77,13 +77,13 @@ void TSequenceTable::Cleanup() // FUNCTION: SHH 0x111a53d0
 
 
 
-
-
+// Stores the current frame, cut to a whole number, as the previous one. All callers set the new frame first, so
+// the two never differ by a whole frame.
 void TAnimFrameManager::UpdatePrevFrame() // FUNCTION: SHH 0x111a5400
 {
 	m_prevFrame = static_cast<int>(m_currentFrame);
 }
-
+// Starts playback at currentFrame and blends in over tweenLength seconds. The blend-out is in ticks.
 void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, int defaultTweenOutLength, int currentFrame, float tweenAnimSpeed, bool looping, float speed) // FUNCTION: SHH 0x111a5420 // Retail evaluates the tween-out division left operand first; every MathMax argument spelling tried evaluates m_tps first, and a named local takes the wrong slot.
 {
 
@@ -109,7 +109,7 @@ void TAnimFrameManager::Enter(int endFrame, float duration, float tweenLength, i
 	m_lastFrameEvent = -1;
 }
 
-
+// Moves time on, up to the next event frame or the end. Returns true there and leaves the rest in elapsed.
 bool TAnimFrameManager::Tick(float& elapsed, bool& looped, float speed, int nextEventFrame) // FUNCTION: SHH 0x111a55c0
 {
 	float scaledElapsed = elapsed * speed;
@@ -457,7 +457,7 @@ bool TAnimFrameManager::Tick(float& elapsed, bool& looped, float speed, int next
 
 	return bEventReached;
 }
-
+// Jumps to a time in seconds, without running any events in between.
 void TAnimFrameManager::UpdateTime(float time) // FUNCTION: SHH 0x111a6200
 {
 	m_currentTime = time;
@@ -465,7 +465,7 @@ void TAnimFrameManager::UpdateTime(float time) // FUNCTION: SHH 0x111a6200
 	UpdatePrevFrame();
 }
 
-
+// Copies the position, the blends and the speed of another sequence, but not its length or looping.
 void TAnimFrameManager::CloneExecutionState(const TAnimFrameManager& fm) // FUNCTION: SHH 0x111a6250
 {
 	m_currentTime = fm.m_currentTime;
@@ -482,8 +482,8 @@ void TAnimFrameManager::CloneExecutionState(const TAnimFrameManager& fm) // FUNC
 
 
 
-
-
+// Returns the index of the frame range that is playing at this time in seconds, or -1. A sequence plays its
+// frame ranges one after the other, each with its own part of the animation, and short links in between.
 int TSequence::GetEventBlockAtTime(float seqTime) const // FUNCTION: SHH 0x111a62d0
 {
 	int i = 0;
@@ -497,7 +497,7 @@ int TSequence::GetEventBlockAtTime(float seqTime) const // FUNCTION: SHH 0x111a6
 	}
 	return -1;
 }
-
+// Same as above, for a frame of the sequence. On the last frame of a range, returns that range.
 int TSequence::GetEventBlockAtFrame(int seqFrame) const // FUNCTION: SHH 0x111a6360
 {
 	int i = 0;
@@ -511,7 +511,7 @@ int TSequence::GetEventBlockAtFrame(int seqFrame) const // FUNCTION: SHH 0x111a6
 	}
 	return -1;
 }
-
+// Converts a time in the sequence to a time in the animation. Returns -1 outside all frame ranges.
 float TSequence::GetRemappedAnimationTime(float seqTime) const // FUNCTION: SHH 0x111a63e0 // Verify the frame-range accessor expansions.
 {
 
@@ -532,7 +532,7 @@ float TSequence::GetRemappedAnimationTime(float seqTime) const // FUNCTION: SHH 
 
 }
 
-
+// Converts a frame of the sequence to a frame of the animation. Returns -1 outside all frame ranges.
 float TSequence::GetRemappedAnimationFrame(float seqFrame) const // FUNCTION: SHH 0x111a64c0 // Verify the frame-range accessor expansions.
 {
 
@@ -554,7 +554,7 @@ float TSequence::GetRemappedAnimationFrame(float seqFrame) const // FUNCTION: SH
 
 }
 
-
+// Returns how far a link has blended to the next frame range, from 0 to 1, or -1 outside such a link.
 float TSequence::GetMiniTweenWeight(float seqFrame) const // FUNCTION: SHH 0x111a65b0 // Verify the frame accessor expansions and floating-point temporaries.
 {
 
@@ -574,9 +574,9 @@ float TSequence::GetMiniTweenWeight(float seqFrame) const // FUNCTION: SHH 0x111
 
 }
 
-
-
-
+// Adds the sequence to the list of all sequences. The constructor of a script sequence then sets the name, and
+// its Init() the animation. seqIndex is the script's own variable, which later receives the index of the
+// sequence.
 TSequence::TSequence(short& seqIndex, const TTypeInfoPrim& ownerType) // FUNCTION: SHH 0x111a6670
 	: m_bExcluded(false), m_pPoseViewMap(0), m_bGeneratePoseMap(false), m_pPoseViewSightBoneName(0),
 	m_name(0), m_animName(0), m_speed(1.0f), m_startFrame(0), m_endFrame(-1), m_boneGroup(0),
@@ -592,7 +592,7 @@ TSequence::TSequence(short& seqIndex, const TTypeInfoPrim& ownerType) // FUNCTIO
 	m_next = m_sequenceList;
 	m_sequenceList = this;
 }
-
+// Sets up a frame manager to play this sequence from tick skipTicks, blending in over tweenTicks.
 void TSequence::Trans(TAnimFrameManager& frameManager, int tweenTicks, int skipTicks, int defaultTweenOutLength, float tweenAnimSpeed) // FUNCTION: SHH 0x111a6880
 {
 	ASSERT(m_frameEvents.Length() > 0);
@@ -609,7 +609,7 @@ void TSequence::SortEvents() { // FUNCTION: SHH 0x111a6970 // Verify the VC8 sor
 	std::sort(m_frameEvents.Begin(), m_frameEvents.End(), TSortEvents<TSequenceEvent<TFrameRangeCondition> >());
 }
 
-
+// Asserts that the sequence has a frame list and is longer than 0.
 void TSequence::Validate() // FUNCTION: SHH 0x111a6a20
 {
 
@@ -705,9 +705,9 @@ void TSequence::Validate() // FUNCTION: SHH 0x111a6a20
 
 
 
-
-
-
+// Finds the frame range that is playing at the given time and puts the next whole frame after it in nextFrame.
+// Returns the index of the range, or -1. Exactly at the end of the sequence, both are 0, because it starts
+// again there. bLooping is ignored.
 template <class T>
 inline int FindNextEventTime(int& nextFrame, const TArray<T>& events, float time, bool bLooping)
 {
@@ -891,7 +891,7 @@ inline int FindNextEventTime(int& nextFrame, const TArray<T>& events, float time
 
 
 
-
+// Gives a sequence without a frame list a single range that covers the whole animation.
 void TSequence::InitDefaultEvents() // FUNCTION: SHH 0x111a6be0 // Verify the default frame range construction and argument copy.
 {
 	if (m_frameEvents.Length() == 0)
@@ -903,8 +903,8 @@ void TSequence::InitDefaultEvents() // FUNCTION: SHH 0x111a6be0 // Verify the de
 	}
 }
 
-
-
+// Frees the style data, unless it is on the global heap, and allows the events to be set up again. With Force,
+// all locks on its animations are removed, not only one.
 void TSequence::Cleanup(bool Force) // FUNCTION: SHH 0x111a6c50 // Verify the style teardown against the retail heap guard.
 {
 	m_eventsInitialized = false;
@@ -916,15 +916,15 @@ void TSequence::Cleanup(bool Force) // FUNCTION: SHH 0x111a6c50 // Verify the st
 		m_styleData = 0;
 	}
 }
-
+// Does nothing.
 void TSequence::InitFrameList() // FUNCTION: SHH 0x111a6ce0
 {
 }
 
 
 
-
-
+// Lets the character's event managers run the events of every frame from startFrame to endFrame, in the slot
+// that is being updated.
 void TSequence::RunCharEventManagers(TScriptCharacter* c, int startFrame, int endFrame) // FUNCTION: SHH 0x111a6cf0
 {
 	ASSERT(c->GetCurrentlyEvaluatingSlot() >= 0 && c->GetCurrentlyEvaluatingSlot() < TScriptCharacter::MaxSequences);
@@ -937,7 +937,7 @@ void TSequence::RunCharEventManagers(TScriptCharacter* c, int startFrame, int en
 
 }
 
-
+// Plays the sequence and runs the events it passes. Stops as soon as another sequence starts in the slot.
 void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // FUNCTION: SHH 0x111a6dc0
 {
 	if (GetSequenceDuration() <= 0.0)
@@ -1047,7 +1047,7 @@ void TSequence::Tick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& f
 	InternalTick(c, deltaTime);
 }
 
-
+// Like Tick(), but for the sequence editor: the script code of the sequence itself is not run.
 void TSequence::SequenceEditorTick(TScriptCharacter* c, int sequenceSlot, TAnimFrameManager& frameManager, float& elapsed) // FUNCTION: SHH 0x111a7340
 {
 	if (GetSequenceDuration() <= 0.0)
@@ -1110,7 +1110,7 @@ void TSequence::SequenceEditorTick(TScriptCharacter* c, int sequenceSlot, TAnimF
 	RunCharEventManagers(c, static_cast<int>(tickStartFrame), static_cast<int>(frameManager.GetFrame()));
 }
 
-
+// Returns the first frame range that shows this animation frame, also when it plays backwards, or -1.
 int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // FUNCTION: SHH 0x111a7710
 {
 	int i = 0;
@@ -1136,7 +1136,7 @@ int TSequence::GetEventBlockAtAnimFrame(int animFrame) const // FUNCTION: SHH 0x
 
 	return -1;
 }
-
+// Same as above, for a time in the animation in seconds.
 int TSequence::GetEventBlockAtAnimTime(float animTime) const // FUNCTION: SHH 0x111a77c0
 {
 	int i = 0;
@@ -1163,8 +1163,8 @@ int TSequence::GetEventBlockAtAnimTime(float animTime) const // FUNCTION: SHH 0x
 	return -1;
 }
 
-
-
+// Starts the blend if this frame begins a link to another part of the animation. Also changes the speed at the
+// start of the section with a variable length, and back at its end.
 void TSequence::RunSpecialEvents(int frame, int frameEventIndex, int sequenceSlot, TScriptCharacter* c) // FUNCTION: SHH 0x111a78a0
 {
 	if (frame >= 0 && m_slot == sequenceSlot)
@@ -1202,9 +1202,9 @@ void TSequence::RunSpecialEvents(int frame, int frameEventIndex, int sequenceSlo
 
 
 
-
-
-
+// Runs the script code of a frame range and of all ranges that start on this frame. Links have no code.
+// frameEventIndex then points to the last of these ranges. Does nothing if the sequence was last started in
+// another slot.
 void TSequence::RunFrameEvents(int frame, int& frameEventIndex, int sequenceSlot, TScriptCharacter* c) // FUNCTION: SHH 0x111a7a90
 {
 	if (frame >= 0 && m_slot == sequenceSlot)
@@ -1231,7 +1231,7 @@ void TSequence::RunFrameEvents(int frame, int& frameEventIndex, int sequenceSlot
 }
 
 
-
+// Same as above, but looks up the frame range itself. Does nothing if the frame is outside all ranges.
 void TSequence::RunFrameEvent(int frame, TScriptCharacter* c, int sequenceSlot) // FUNCTION: SHH 0x111a7be0
 {
 	if (m_slot == sequenceSlot)
@@ -1268,19 +1268,19 @@ void TSequence::RunFrameEvent(int frame, TScriptCharacter* c, int sequenceSlot) 
 		}
 	}
 }
-
+// Runs the script code for entering the sequence, leaving it, or reaching its end.
 void TSequence::OnEvent(TScriptCharacter* c, TAnimEventCondition::Type e) // FUNCTION: SHH 0x111a7d90
 {
 	for (int i = 0; i < m_animEvents.Length(); ++i)
 		if (m_animEvents[i].m_condition.m_event == e)
 			m_animEvents[i].Execute(this, c);
 }
-
+// Runs at the end of each update. Does nothing here; the tick block of a script sequence overrides it.
 void TSequence::InternalTick(TScriptCharacter* c, float elapsed) // FUNCTION: SHH 0x111a7e20
 {
 }
 
-
+// Sets the main animation and takes the sequence's last frame and duration from it.
 void TSequence::SetAnim(TResource<HavokAnimationAPI::THavokAnimData> anim) // FUNCTION: SHH 0x111a7e30
 {
 
@@ -1290,7 +1290,7 @@ void TSequence::SetAnim(TResource<HavokAnimationAPI::THavokAnimData> anim) // FU
 	m_startFrame = 0;
 	m_endFrame = TTickTime::TimeToTicks(m_animDuration);
 }
-
+// Creates the style data and loads its animations, unless that has already been done.
 void TSequence::SetupStyle() // FUNCTION: SHH 0x111a7e90
 {
 	if (!m_styleData)
@@ -1308,7 +1308,7 @@ void TSequence::SetupStyle() // FUNCTION: SHH 0x111a7e90
 		m_styleData->InitializeStyle();
 	}
 }
-
+// Records the pose of the sight bone for a grid of pose blends, to find the best blend for a target.
 void TSequence::GeneratePoseMap(ICharacter* pChar) // FUNCTION: SHH 0x111a7fb0
 {
 	int nCountX = m_stylePoseCounts[0] * 4;
@@ -1349,7 +1349,7 @@ void TSequence::GeneratePoseMap(ICharacter* pChar) // FUNCTION: SHH 0x111a7fb0
 
 
 
-
+// Returns how far the whole animation moves the character, relative to where it started.
 void TSequence::GetAnimTranslationDelta(TVector& translation) const // FUNCTION: SHH 0x111a82b0 // Verify the aligned matrix temporary and animation range.
 {
 	TMatrix4 delta;
@@ -1362,9 +1362,9 @@ void TSequence::GetAnimTranslationDelta(TVector& translation) const // FUNCTION:
 
 
 
-
-
-
+// Starts the sequence's animations in a slot of the mesh. All frames are in ticks, and firstFrame must lie
+// between minFrame and maxFrame. If overriddenanim is set, its animations are used instead of the sequence's
+// own.
 void TSequence::PrepareMesh(TGMAnimMeshAHO* mesh, int slot, float tweenTicks, float firstFrame, float minFrame, float maxFrame, bool looping, TStyle* overriddenanim) // FUNCTION: SHH 0x111a8320
 {
 	ASSERTMSG((firstFrame >= minFrame) && (firstFrame <= maxFrame), "The skiptick specified is out of bounds of the animation.");
@@ -1397,13 +1397,13 @@ void TSequence::PrepareMesh(TGMAnimMeshAHO* mesh, int slot, float tweenTicks, fl
 
 }
 
-
+// Attaches script code to entering the sequence, leaving it, or reaching its end.
 void TSequence::AddEvent(int& curSeqFrame, TAnimEventCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a8510 // Verify the inline event construction and array insertion referent.
 {
 	m_animEvents.Add(TSequenceEvent<TAnimEventCondition>(condition, code));
 }
 
-
+// Sets the length in ticks of the link to the next frame range. Without it, a link lasts one tick.
 void TSequence::AddEvent(int& curSeqFrame, TJumpCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a8540 // The original-unit byte and referent check is pending.
 {
 
@@ -1412,7 +1412,7 @@ void TSequence::AddEvent(int& curSeqFrame, TJumpCondition condition, void (*code
 
 }
 
-
+// Marks the section with a variable length. A length above 0 begins it, and 0 or less ends it.
 void TSequence::AddEvent(int& curSeqFrame, TLengthModCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a8560 // The original-unit byte and referent check is pending.
 {
 
@@ -1427,7 +1427,7 @@ void TSequence::AddEvent(int& curSeqFrame, TLengthModCondition condition, void (
 		m_lengthModMin = condition.m_minLength;
 	}
 }
-
+// Appends a frame range, with a link to it from the range before. Negative frames count from the end.
 void TSequence::AddEvent(int& curSeqFrame, TFrameRangeCondition condition, void (*code)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a85b0
 {
 
@@ -1508,13 +1508,13 @@ void TSequence::AddEvent(int& curSeqFrame, TFrameRangeCondition condition, void 
 
 }
 
-
+// Does nothing. A dummy condition stands for no event at all.
 void TSequence::AddEvent(int& curSeqFrame, TDummyCondition, void (*)(TSequence*, TScriptCharacter*)) // FUNCTION: SHH 0x111a8a50
 {
 }
 
 
-
+// Frees the style data of all sequences, except those on the global heap, when a map is unloaded.
 void OnMapUnload() // FUNCTION: SHH 0x111a8a60
 {
 	TSequenceTable::Cleanup();

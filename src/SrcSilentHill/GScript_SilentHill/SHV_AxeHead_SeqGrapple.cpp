@@ -3,7 +3,7 @@
 #include "AutoGenCharSeq.h"
 // flags: /D GCORE_IMPORT
 #include "IWoundManager.h"
-
+// Grabs the player by the throat: starts his matching sequence and a camera, then goes on to the choke hold.
 short sq_idx_AxeHead_Suspend_Grab_GA;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead, "AxeHead_Suspend_Grab_GA", sq_idx_AxeHead_Suspend_Grab_GA) // FUNCTION: SHH 0x10996c40
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Grab_GA) // FUNCTION: SHH 0x10996c90
@@ -25,8 +25,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Grab_GA) // FUNCTION: SHH 0x10996cc0
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Grab_GA, char_script_AxeHead) // FUNCTION: SHH 0x10996ed0
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Grab_GA)
 
-
-
+// Holds the choked player. His own sequence decides what follows: more than 6 button presses free him, fewer
+// lead to the finisher.
 short sq_idx_AxeHead_Suspend_Loop_GA;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Loop_GA, char_script_AxeHead, "AxeHead_Suspend_Loop_GA", sq_idx_AxeHead_Suspend_Loop_GA) // FUNCTION: SHH 0x10996f00
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Loop_GA) // FUNCTION: SHH 0x10996f50
@@ -45,7 +45,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Loop_GA, char_script_AxeHead) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Loop_GA)
 
 
-
+// The player breaks free of the choke hold and kicks the AxeHead, which is wounded and cries out.
 short sq_idx_AxeHead_Suspend_Release_GA;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead, "AxeHead_Suspend_Release_GA", sq_idx_AxeHead_Suspend_Release_GA) // FUNCTION: SHH 0x10997150
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_Release_GA) // FUNCTION: SHH 0x109971a0
@@ -69,8 +69,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_AxeHead_Suspend_Release_GA) // FUNCTION: SHH 0x109971
 SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_Release_GA, char_script_AxeHead) // FUNCTION: SHH 0x10997580
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_Release_GA)
 
-
-
+// First part of the finisher after a lost choke struggle, in which the AxeHead splits the body of the player.
+// The bound around the AxeHead grows meanwhile.
 short sq_idx_AxeHead_Suspend_FinisherA_GA;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_FinisherA_GA, char_script_AxeHead, "AxeHead_Suspend_FinisherA_GA", sq_idx_AxeHead_Suspend_FinisherA_GA) // FUNCTION: SHH 0x109975b0
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_FinisherA_GA) // FUNCTION: SHH 0x10997600
@@ -90,7 +90,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeHead_Suspend_FinisherA_GA, char_script_AxeHead) // F
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeHead_Suspend_FinisherA_GA)
 
 
-
+// Second part of the finisher, while the player lies dead. Ends by returning to the AxeHead's normal states.
 short sq_idx_AxeHead_Suspend_FinisherB_GA;
 SCRIPT_SEQUENCE(seq_AxeHead_Suspend_FinisherB_GA, char_script_AxeHead, "AxeHead_Suspend_FinisherB_GA", sq_idx_AxeHead_Suspend_FinisherB_GA) // FUNCTION: SHH 0x10997830
 SCRIPT_SEQUENCE_INIT(seq_AxeHead_Suspend_FinisherB_GA) // FUNCTION: SHH 0x10997880

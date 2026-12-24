@@ -59,10 +59,10 @@ static inline TEInterface* IEngine()
 
 
 
-
-
-
-
+// Console command "setbind <stream> <command> <device> <device number or ANY> <key, axis or button> [min] [max]
+// [scale]": adds a binding to a command; earlier ones stay. Unlike "addbind", it lets the inventory and stalk
+// commands of the first stream stay on after a short tap. For the device DEVICE_INVALID, the target is not
+// read.
 bool TConsoleCommandSetBind::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10148c20
 {
 	if (dArgs.Length() < 6)
@@ -151,8 +151,8 @@ bool TConsoleCommandSetBind::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 
 
-
-
+// Console command "addbind": adds a binding, with the same arguments as "setbind". Returns false if one of them
+// is invalid or if no device of that type is connected.
 bool TConsoleCommandAddBind::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x10149190
 {
 	if (dArgs.Length() < 6)
@@ -242,8 +242,8 @@ bool TConsoleCommandAddBind::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 
 
-
-
+// Console command "setconfig <device type> <layout> <command> <device> <key, axis or button> [min] [max]
+// [scale]": adds a binding to a stored controller layout. It has no effect until that layout is activated.
 bool TConsoleCommandSetConfig::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x101496f0
 {
 	if (dArgs.Length() < 5)
@@ -309,8 +309,8 @@ bool TConsoleCommandQuit::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 
 
 
-
-
+// Console command "ghost <id or "name"> [-g or -u]": hides an object and stops its collision and ticking, or
+// brings it back with -u. A name must be in quotes.
 bool TConsoleCommandGhost::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10149ae0
 {
 	if (dArguments.Length() < 2)
@@ -377,8 +377,8 @@ bool TConsoleCommandGhost::Execute(const TArray<TString>& dArguments) // FUNCTIO
 
 
 
-
-
+// Console command "tick <id or "name"> [-e or -d]": turns the regular update of an object on, or off with -d. A
+// name must be in quotes.
 bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10149e80
 {
 	if (dArguments.Length() < 2)
@@ -445,8 +445,8 @@ bool TConsoleCommandTick::Execute(const TArray<TString>& dArguments) // FUNCTION
 
 
 
-
-
+// Console command "bugsave <name>": writes the map name and the camera's position and orientation to the file
+// <name>.bug in ../Bugs. Returns true even if that fails.
 bool TConsoleCommandBugsave::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014a210
 {
 	if (dArgs.Length() <= 1)
@@ -481,7 +481,7 @@ bool TConsoleCommandBugsave::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 	return true;
 }
 
-
+// Console command "bugload": prints the camera position saved in a .bug file, but doesn't move the camera.
 bool TConsoleCommandBugload::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014a550
 {
 	if (dArgs.Length() <= 1)
@@ -544,7 +544,7 @@ bool TConsoleCommandBugload::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 	return true;
 }
-
+// Console command "e": (un)triggers or (un)ghosts an object. A name picks the first object NOT called that.
 bool TConsoleCommandEvent::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014abc0
 {
 	if (dArgs.Length() < 3)
@@ -670,7 +670,7 @@ bool TConsoleCommandEvent::Execute(const TArray<TString>& dArgs) // FUNCTION: SH
 	}
 	return true;
 }
-
+// Console command "rumble": records, plays and logs controller rumbles. Needs a player character.
 bool TConsoleCommandRumble::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b360
 {
 	ICharacter* pPlayer = gGame->GetPrimaryCharacter();
@@ -734,8 +734,8 @@ bool TConsoleCommandRumble::Execute(const TArray<TString>& dArgs) // FUNCTION: S
 
 
 
-
-
+// Console command "rumbleScale [scale]": sets the strength of all controller rumble, limited to 0 to 1, and
+// prints it. Without a number, only prints it.
 bool TConsoleCommandRumbleScale::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b760
 {
 	if (dArgs.Length() > 1)
@@ -753,8 +753,8 @@ bool TConsoleCommandRumbleScale::Execute(const TArray<TString>& dArgs) // FUNCTI
 }
 
 
-
-
+// Console command "delete <class>": destroys all objects of a class and of the classes derived from it, after a
+// quarter of a second. The "I" at the start of the class name can be left out.
 bool TConsoleCommandDelete::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014b880
 {
 	if (dArgs.Length() >= 2)
@@ -791,10 +791,10 @@ bool TConsoleCommandDelete::Execute(const TArray<TString>& dArgs) // FUNCTION: S
 	}
 }
 
-
-
-
-
+// Console command "spawn <class> [mesh]", or "s": creates an object 36 units in front of the player, facing
+// him, or of the camera if there is no player. The class is given without its leading "I". The mesh is a number
+// for characters and a file name for mesh objects. An unknown class becomes the character or mesh class with
+// the most similar name. "spawn -h <class>" only lists the class and those derived from it.
 bool TConsoleCommandSpawn::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014bc90
 {
 	if (dArgs.Length() < 2)
@@ -951,7 +951,7 @@ bool TConsoleCommandSpawn::Execute(const TArray<TString>& dArgs) // FUNCTION: SH
 
 }
 
-
+// Console command "condition <text>": shows whether a dialogue condition is true for the player.
 bool TConsoleCommandTestCondition::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014cbd0
 {
 	TString x;
@@ -1000,7 +1000,7 @@ bool TConsoleCommandKillAll::Execute(const TArray<TString>& dArgs) // FUNCTION: 
 
 	return true;
 }
-
+// Prints the names of the files with this extension in a directory, three per line, or that there are none.
 void ShowFiles(const char* directory, const char* extension, const char* desc) // FUNCTION: SHH 0x1014ce50
 {
 	ASSERT(directory);
@@ -1066,7 +1066,7 @@ bool TConsoleCommandReload::Execute(const TArray<TString>& dArgs) // FUNCTION: S
 {
 	return TGO::PlayerDeathReload("");
 }
-
+// Console command "die": kills the player character. Returns false if there is none.
 bool TConsoleCommandDie::Execute(const TArray<TString>&) // FUNCTION: SHH 0x1014d320
 {
 	TEventParams_Die params;
@@ -1156,7 +1156,7 @@ bool TConsoleCommandSay::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 
 
 
 
-
+// Returns the name of a memory group in angle brackets, or "?" for an unknown group.
 static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 {
 	switch (group)
@@ -1177,8 +1177,8 @@ static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 }
 
 
-
-
+// Console command "video": does nothing. With a width and a height, it only prints that switching to that
+// resolution failed.
 bool TConsoleCommandVideo::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014da10
 {
 	bool bShowUsage = false;
@@ -1207,8 +1207,8 @@ bool TConsoleCommandVideo::Execute(const TArray<TString>& dArgs) // FUNCTION: SH
 
 
 
-
-
+// Console command "watch <number>": selects which debug information is drawn for objects, such as health or
+// physics. Without a valid number, it lists the modes and returns false.
 bool TConsoleCommandWatch::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014db10
 {
 	// Counts the watch modes; the original tests each entry twice.
@@ -1296,8 +1296,8 @@ bool TConsoleCommandCutscene::Execute(const TArray<TString>& dArgs) // FUNCTION:
 
 
 
-
-
+// Console command "god [0 or 1]": turns god mode on or off and prints the setting. The printed value is a
+// meaningless number, because the text "on" or "off" is formatted as an integer.
 bool TConsoleCommandGod::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e010
 {
 	if (dArgs.Length() > 1)
@@ -1308,7 +1308,7 @@ bool TConsoleCommandGod::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 
 	return true;
 }
 
-
+// Console command "warp [index]": teleports the player to a warp point. Without an index, lists them.
 bool TConsoleCommandWarp::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e100
 {
 
@@ -1340,7 +1340,7 @@ bool TConsoleCommandWarp::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH
 	return true;
 }
 
-
+// Console command "loginstances": prints and logs the number of objects of each class, sorted by name.
 bool TConsoleCommandLogInstances::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e350
 {
 	TArray<IObject*>* objects = &gGame->m_pManagerObject->QueryObjects();
@@ -1398,8 +1398,8 @@ bool TConsoleCommandLogInstances::Execute(const TArray<TString>& dArgs) // FUNCT
 
 
 
-
-
+// Console command "logCharMem": writes three lists of characters to the log: loaded but ghosted, loaded and
+// active, and not loaded. A character counts as loaded if it has hit capsules. Disabled ones are left out.
 bool TConsoleCommandLogCharMem::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014e960
 {
 	TArray<IObject*> dChar;
@@ -1444,7 +1444,7 @@ bool TConsoleCommandLogCharMem::Execute(const TArray<TString>& dArgs) // FUNCTIO
 
 }
 
-
+// Console command "logobjectmem [class]": counts the objects of a class, or logs the memory of all classes.
 bool TConsoleCommandLogObjectMem::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014f780
 {
 	if (dArgs.Length() >= 2)
@@ -1488,9 +1488,9 @@ bool TConsoleCommandLogObjectMem::Execute(const TArray<TString>& dArgs) // FUNCT
 	return true;
 }
 
-
-
-
+// Console command "logmem": logs the memory used by each group and category. With "physics" or "havok", writes
+// the physics memory statistics to a file. The name of a category or group logs nothing, because the functions
+// for that are empty; an unknown name prints the list of categories.
 bool TConsoleCommandLogMem::Execute(const TArray<TString>& dArgs) // FUNCTION: SHH 0x1014fe60
 {
 	if (dArgs.Length() < 2)
@@ -1598,7 +1598,7 @@ bool TConsoleCommandReportMem::Execute(const TArray<TString>& dArgs) // FUNCTION
 	IStandard->base.pIF->pRes->LogMemoryStats();
 	return true;
 }
-
+// Adds the names of a class and of all classes derived from it, with one leading dot per level of depth.
 static void L_FindScriptDefs(TArray<TString>& dString, TScriptDef* pRoot, int indent) // FUNCTION: SHH 0x10150920 static L_FindScriptDefs
 {
 	if (!pRoot)
@@ -1644,7 +1644,7 @@ bool TConsoleCommandCrash::Execute(const TArray<TString>&) // FUNCTION: SHH 0x10
 
 	return true;
 }
-
+// Console command "trans <sequence> [tween ticks] [skip ticks]": starts a sequence on the player.
 bool TConsoleTrans::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10150a30
 {
 	if (dArguments.Length() < 2)
@@ -1672,8 +1672,8 @@ bool TConsoleTrans::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 
 
 
 
-
-
+// Console command "script <name> [object id]": runs a script on the player, or on the character with this id.
+// Does nothing if there is no such character.
 bool TConsoleCommandExecuteScript::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10150c20
 {
 	if (dArguments.Length() < 2)
@@ -1690,7 +1690,7 @@ bool TConsoleCommandExecuteScript::Execute(const TArray<TString>& dArguments) //
 
 	return true;
 }
-
+// Console command "transtarget": like "trans", for the nearest living character known to the player's AI.
 bool TConsoleTransTarget::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10150d80
 {
 	if (dArguments.Length() < 2)
@@ -1721,8 +1721,8 @@ bool TConsoleTransTarget::Execute(const TArray<TString>& dArguments) // FUNCTION
 	return true;
 }
 
-
-
+// Console command "scripttarget <name>": runs a script on the nearest living character known to the player's
+// AI, whether enemy or friend. Does nothing if there is none.
 bool TConsoleCommandExecuteScriptTarget::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151010
 {
 	if (dArguments.Length() < 2)
@@ -1744,7 +1744,7 @@ bool TConsoleCommandExecuteScriptTarget::Execute(const TArray<TString>& dArgumen
 	return true;
 }
 
-
+// Console command "dismember <hex mask>": sets the player's chosen body parts to 0 hit points. A-F, not a-f.
 bool TConsoleDismember::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x101511a0
 {
 	ICharacter* pPrimaryChar = gGame->GetPrimaryCharacter();
@@ -1818,7 +1818,7 @@ bool TConsoleLogStrings::Execute(const TArray<TString>& dArguments) // FUNCTION:
 	return true;
 }
 
-
+// Console command "profile [timer]": selects the timer to profile. Without a name, prints the current one.
 bool TConsoleProfile::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x101518a0
 {
 	if (dArguments.Length() < 2)
@@ -1846,7 +1846,7 @@ bool TConsoleProfile::Execute(const TArray<TString>& dArguments) // FUNCTION: SH
 
 
 
-
+// Console command "moveto x y z": puts the player at a position in the world. He keeps facing the same way.
 bool TConsoleMoveto::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151a80
 {
 	if (dArguments.Length() < 4)
@@ -1868,7 +1868,7 @@ bool TConsoleMoveto::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH
 	return true;
 }
 
-
+// Console command "face x y z": turns the player to face a direction, not a point. y is ignored.
 bool TConsoleFace::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151c60
 {
 	if (dArguments.Length() < 4)
@@ -1906,7 +1906,7 @@ bool TConsoleFace::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0
 	return true;
 }
 
-
+// Console command "lockstream <stream> [true or false]": adds or removes a command lock on its character.
 bool TConsoleLockStream::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10151f90
 {
 	if (dArguments.Length() < 2)
@@ -1934,9 +1934,9 @@ bool TConsoleLockStream::Execute(const TArray<TString>& dArguments) // FUNCTION:
 
 
 
-
-
-
+// Sets a property of an object from the words of a console command. Works for bool ("t", "f" or a number),
+// integer, float, string and color properties; a color needs exactly three numbers. Returns false if nothing
+// was set.
 bool SetProperty(TProperty* pProperty, IObject* pObject, const TArray<TString>& dValues) // FUNCTION: SHH 0x101520c0
 {
 	if (dValues.Length() == 0)
@@ -1992,9 +1992,9 @@ bool SetProperty(TProperty* pProperty, IObject* pObject, const TArray<TString>& 
 
 
 
-
-
-
+// Console command "setprop [-c] <class> "<property>" <value>": sets a property on all objects of a class, and
+// with -c also on those of derived classes. The property name needs quotes and is case-sensitive. Ghosted
+// objects are included, disabled ones are not.
 bool TConsoleCommandSetProp::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10152340
 {
 	if (dArguments.Length() < 4)
@@ -2081,8 +2081,8 @@ bool TConsoleCommandSetProp::Execute(const TArray<TString>& dArguments) // FUNCT
 
 
 
-
-
+// Console command "trigger <id or "name"> [-u] [-c [cinematic]]": triggers an object, or untriggers it with -u.
+// -c makes it a cinematic trigger; the cinematic's name is only read if another argument follows it.
 bool TConsoleCommandTrigger::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10152a10
 {
 	if (dArguments.Length() < 2)
@@ -2171,8 +2171,8 @@ bool TConsoleCommandMessageBox::Execute(const TArray<TString>& dArguments) // FU
 
 }
 
-
-
+// Console command "playcin <name>": plays a cinematic of this level, through the cutscene that triggers it if
+// there is one. Without a name, lists the cinematics and returns false.
 bool TConsoleCommnadPlaycin::Execute(const TArray<TString>& dArguments) // FUNCTION: SHH 0x10152e80
 {
 	TArray<IStreamedCinematicManager*> dCinematic;
@@ -2251,7 +2251,7 @@ bool TConsoleCommandAnimState::Execute(const TArray<TString>& dArguments) // FUN
 
 
 }
-
+// Console command "funcprofile": only prints that the function profiler is disabled.
 bool TConsoleCommandStartFunctionProfiler::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10153580
 {
 	// The usage string remains in the PC build with the profiler disabled.
@@ -2289,7 +2289,7 @@ bool TConsoleCommandFastCAP::Execute(const TArray<TString>& args) // FUNCTION: S
 
 }
 
-
+// Console command "reloadtable <name>": reloads a cached reaction table from its .csv file.
 bool TConsoleCommandReloadTable::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x101535d0
 {
 	if (args.Length() <= 1)
@@ -2305,7 +2305,7 @@ bool TConsoleCommandReloadTable::Execute(const TArray<TString>& args) // FUNCTIO
 
 	return bResult;
 }
-
+// Console command "reloadweapon <all or name>": reloads the XML data of one weapon or of all weapons.
 bool TConsoleCommandReloadWeapon::Execute(const TArray<TString>& args) // FUNCTION: SHH 0x10153670
 {
 	if (args.Length() <= 1)

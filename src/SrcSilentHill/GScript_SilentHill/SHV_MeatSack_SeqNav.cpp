@@ -9,7 +9,7 @@
 
 
 
-
+// The sack's idle clip, in a loop.
 short sq_idx_MeatSack_Idle;
 SCRIPT_SEQUENCE(seq_MeatSack_Idle, char_script_Meatsack, "MeatSack_Idle", sq_idx_MeatSack_Idle) // FUNCTION: SHH 0x10abf0c0
 SCRIPT_SEQUENCE_INIT(seq_MeatSack_Idle) // FUNCTION: SHH 0x10abf110
@@ -25,7 +25,7 @@ SCRIPT_SEQUENCE_TICK(seq_MeatSack_Idle, char_script_Meatsack) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_MeatSack_Idle)
 
 
-
+// First of the sack's two hit reactions. Returns to the normal state at the end.
 short sq_idx_MeatSack_R1;
 SCRIPT_SEQUENCE(seq_MeatSack_R1, char_script_Meatsack, "MeatSack_R1", sq_idx_MeatSack_R1) // FUNCTION: SHH 0x10abf230
 SCRIPT_SEQUENCE_INIT(seq_MeatSack_R1) // FUNCTION: SHH 0x10abf280
@@ -44,7 +44,7 @@ SCRIPT_SEQUENCE_TICK(seq_MeatSack_R1, char_script_Meatsack) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_MeatSack_R1)
 
 
-
+// Second of the sack's two hit reactions. Returns to the normal state at the end.
 short sq_idx_MeatSack_R2;
 SCRIPT_SEQUENCE(seq_MeatSack_R2, char_script_Meatsack, "MeatSack_R2", sq_idx_MeatSack_R2) // FUNCTION: SHH 0x10abf3f0
 SCRIPT_SEQUENCE_INIT(seq_MeatSack_R2) // FUNCTION: SHH 0x10abf440
@@ -63,7 +63,7 @@ SCRIPT_SEQUENCE_TICK(seq_MeatSack_R2, char_script_Meatsack) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_MeatSack_R2)
 
 
-
+// The sack moves up and down once, when the Sepulcher alerts it. The idle clip then starts at a random tick.
 short sq_idx_MeatSack_Raise;
 SCRIPT_SEQUENCE(seq_MeatSack_Raise, char_script_Meatsack, "MeatSack_Raise", sq_idx_MeatSack_Raise) // FUNCTION: SHH 0x10abf5b0
 SCRIPT_SEQUENCE_INIT(seq_MeatSack_Raise) // FUNCTION: SHH 0x10abf600
@@ -81,7 +81,7 @@ SCRIPT_SEQUENCE_TICK(seq_MeatSack_Raise, char_script_Meatsack) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_MeatSack_Raise)
 
 
-
+// The sack dies: it gets the "Died" wound at the start.
 short sq_idx_MeatSack_Death;
 SCRIPT_SEQUENCE(seq_MeatSack_Death, char_script_Meatsack, "MeatSack_Death", sq_idx_MeatSack_Death) // FUNCTION: SHH 0x10abf790
 SCRIPT_SEQUENCE_INIT(seq_MeatSack_Death) // FUNCTION: SHH 0x10abf7e0

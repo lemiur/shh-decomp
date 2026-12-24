@@ -46,13 +46,13 @@ namespace
 
 
 
-
+// Returns the dot product of two 2D vectors.
 static inline float operator^(const TVector2& a, const TVector2& b) { return b.x * a.x + b.y * a.y; }
 _UI::TCombatWheelNode::TCombatWheelNode() // FUNCTION: SHH 0x10d853a0
 	: m_pWeapon(0), m_pWeaponInfo(0)
 {
 }
-
+// Sets the weapon that belongs in this slot, and the HUD items and controllers that show it.
 void _UI::TCombatWheelNode::Setup(const TString& pickupName, const TIDString& screenItemName, const TIDString& turnOnController, const TIDString& turnOffController, const TIDString& selectController, const TIDString& ammoScreenItemName) // FUNCTION: SHH 0x10d85490
 {
 	m_pickupName = pickupName;
@@ -63,7 +63,7 @@ void _UI::TCombatWheelNode::Setup(const TString& pickupName, const TIDString& sc
 	m_ammoScreenItemName = ammoScreenItemName;
 }
 
-
+// Sets the HUD items and controllers that the slot uses once the weapon is upgraded.
 void _UI::TCombatWheelNode::SetupUpgrade(const TIDString& screenItemName, const TIDString& turnOnController, const TIDString& turnOffController, const TIDString& selectController, const TIDString& ammoScreenItemName) // FUNCTION: SHH 0x10d85500
 {
 	m_upgradedScreenItemName = screenItemName;
@@ -73,7 +73,7 @@ void _UI::TCombatWheelNode::SetupUpgrade(const TIDString& screenItemName, const 
 	m_upgradedAmmoScreenItemName = ammoScreenItemName;
 }
 
-
+// Puts the weapon in the slot: shows its normal or upgraded picture and its ammo.
 void _UI::TCombatWheelNode::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* pWeaponInfo) // FUNCTION: SHH 0x10d85560
 {
 	m_pWeapon = pWeapon;
@@ -96,7 +96,7 @@ void _UI::TCombatWheelNode::SetItem(IWeapon* pWeapon, TWeaponComponentSHVInfo* p
 
 	UpdateAmmoCount();
 }
-
+// Empties the slot and hides both of its pictures.
 void _UI::TCombatWheelNode::Clear() // FUNCTION: SHH 0x10d85700
 {
 	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_screenItemName));
@@ -112,7 +112,7 @@ void _UI::TCombatWheelNode::Clear() // FUNCTION: SHH 0x10d85700
 	m_pWeapon = NULL;
 	m_pWeaponInfo = NULL;
 }
-
+// Highlights the slot, in its normal or upgraded look.
 void _UI::TCombatWheelNode::TurnOn() // FUNCTION: SHH 0x10d85880
 {
 	if (IsUpgraded())
@@ -130,7 +130,7 @@ void _UI::TCombatWheelNode::TurnOn() // FUNCTION: SHH 0x10d85880
 			pController->Trigger(0);
 	}
 }
-
+// Removes the highlight from the slot, in its normal or upgraded look.
 void _UI::TCombatWheelNode::TurnOff() // FUNCTION: SHH 0x10d859e0
 {
 	if (IsUpgraded())
@@ -148,7 +148,7 @@ void _UI::TCombatWheelNode::TurnOff() // FUNCTION: SHH 0x10d859e0
 			pController->Trigger(0);
 	}
 }
-
+// Plays the animation for a chosen slot. No slot has one set up, so nothing is seen.
 void _UI::TCombatWheelNode::Select() // FUNCTION: SHH 0x10d85b40
 {
 	if (IsUpgraded())
@@ -166,7 +166,7 @@ void _UI::TCombatWheelNode::Select() // FUNCTION: SHH 0x10d85b40
 			pController->Trigger(0);
 	}
 }
-
+// Shows the weapon's ammo, in the clip and in reserve. Does nothing for slots without an ammo display.
 void _UI::TCombatWheelNode::UpdateAmmoCount() // FUNCTION: SHH 0x10d85ca0
 {
 
@@ -202,12 +202,12 @@ void _UI::TCombatWheelNode::UpdateAmmoCount() // FUNCTION: SHH 0x10d85ca0
 		}
 	}
 }
-
+// Returns the weapon that the slot's weapon was upgraded to, or 0. The slot must not be empty.
 IInstancePtr<IWeapon> _UI::TCombatWheelNode::GetUpgradedWeapon() const // FUNCTION: SHH 0x10d86060
 {
 	return rtti_cast<IWeapon>(m_pWeapon->m_pUpgrade);
 }
-
+// Returns the texts and inspection view of the upgraded weapon. Only call it for an upgraded slot.
 TWeaponComponentSHVInfo* _UI::TCombatWheelNode::GetUpgradedWeaponInfo() const // FUNCTION: SHH 0x10d860e0
 {
 	IInstancePtr<IWeapon> pUpgradedWeapon = GetUpgradedWeapon();
@@ -217,12 +217,12 @@ TWeaponComponentSHVInfo* _UI::TCombatWheelNode::GetUpgradedWeaponInfo() const //
 
 	return rtti_cast<TWeaponComponentSHVInfo>(dComponentList[0]);
 }
-
+// Returns true if the slot holds a weapon. Only refilling the slots notices weapons gained or lost.
 bool _UI::TCombatWheelNode::IsAvailable() const // FUNCTION: SHH 0x10d86190
 {
 	return m_pWeapon.GetPtr() != 0;
 }
-
+// Returns true if the slot holds a weapon that has been upgraded.
 bool _UI::TCombatWheelNode::IsUpgraded() const // FUNCTION: SHH 0x10d861b0
 {
 	if (m_pWeapon.GetPtr())
@@ -230,7 +230,7 @@ bool _UI::TCombatWheelNode::IsUpgraded() const // FUNCTION: SHH 0x10d861b0
 
 	return false;
 }
-
+// Returns the game's UI script, through which the slot finds its HUD items.
 _UI::TUIScriptInterface* _UI::TCombatWheelNode::GetScriptInterface() const // FUNCTION: SHH 0x10d861f0
 {
 	return static_cast<ISilentHillUIManager*>(ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript();
@@ -243,14 +243,14 @@ _UI::TUIScriptInterface* _UI::TCombatWheelNode::GetScriptInterface() const // FU
 
 
 
-
+// Starts with the wheel closed, nothing selected and no weapons in the slots.
 _UI::TUICombatWheelScript::TUICombatWheelScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d86210
 	: TUISilentHillScript(pMasterScript), m_pInspectItem(0), m_wheelButtonHeldElapsed(0.0f),
 	  m_timeUntilNextDpadPress(0.0f), m_currentSelectedIndex(-1), m_wheelDisabledCounter(0),
 	  m_bWheelActive(false), m_bLockedOn(false)
 {
 }
-
+// Deletes the close-up view of a weapon, if one is still open.
 _UI::TUICombatWheelScript::~TUICombatWheelScript() // FUNCTION: SHH 0x10d862e0
 {
 	if (m_pInspectItem)
@@ -259,13 +259,13 @@ _UI::TUICombatWheelScript::~TUICombatWheelScript() // FUNCTION: SHH 0x10d862e0
 		m_pInspectItem = NULL;
 	}
 }
-
+// Assigns the weapons to their slots, and fills in those that the player already carries.
 void _UI::TUICombatWheelScript::InitInLevel() // FUNCTION: SHH 0x10d863d0
 {
 	SetupNodeList();
 	PopulateNodeList();
 }
-
+// Blocks the wheel, or lifts one block. The blocks are counted, so each needs its own release.
 void _UI::TUICombatWheelScript::DisableWheel(bool bDisable) // FUNCTION: SHH 0x10d863f0
 {
 	if (bDisable)
@@ -277,17 +277,17 @@ void _UI::TUICombatWheelScript::DisableWheel(bool bDisable) // FUNCTION: SHH 0x1
 		Log(TString("UIError: Input Disable Count reduced below 0"));
 
 }
-
+// Returns true while at least one block from DisableWheel is in effect.
 bool _UI::TUICombatWheelScript::IsWheelDisabled() const // FUNCTION: SHH 0x10d864e0
 {
 	return m_wheelDisabledCounter > 0;
 }
-
+// Opens the wheel and keeps it open without the button being held.
 void _UI::TUICombatWheelScript::Activate() // FUNCTION: SHH 0x10d86500
 {
 	TurnOnWheel(true);
 }
-
+// Returns true if the wheel may be used now: on the HUD, with a living player who is free to act.
 bool _UI::TUICombatWheelScript::ShouldWheelTick() const // FUNCTION: SHH 0x10d86520
 {
 	if (!GetSilentHillScriptInterface()->IsHUDActive())
@@ -334,7 +334,7 @@ bool _UI::TUICombatWheelScript::ShouldWheelTick() const // FUNCTION: SHH 0x10d86
 
 	return true;
 }
-
+// Reads the player's input to open, use and close the wheel. Also runs the quick weapon and flashlight buttons.
 void _UI::TUICombatWheelScript::Tick(float elapsed) // FUNCTION: SHH 0x10d86740
 {
 	if (elapsed == 0.0f)
@@ -736,7 +736,7 @@ void _UI::TUICombatWheelScript::Tick(float elapsed) // FUNCTION: SHH 0x10d86740
 
 
 
-
+// Closes the wheel without equipping anything and empties its slots, because the weapons go away with the map.
 void _UI::TUICombatWheelScript::OnMapUnload() // FUNCTION: SHH 0x10d87210
 {
 
@@ -748,7 +748,7 @@ void _UI::TUICombatWheelScript::OnMapUnload() // FUNCTION: SHH 0x10d87210
 	ClearNodeList();
 }
 
-
+// Opens a close-up view of the selected weapon, with its name and description.
 void _UI::TUICombatWheelScript::EnterInspectionMode() // FUNCTION: SHH 0x10d87250
 {
 	m_pInspectItem = new TInspectItem;
@@ -789,7 +789,7 @@ void _UI::TUICombatWheelScript::EnterInspectionMode() // FUNCTION: SHH 0x10d8725
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("InspectionText_TurnOn"));
 	if (pController) pController->Trigger(0);
 }
-
+// Closes the close-up view at once, without waiting for its closing animation, and hides its text.
 void _UI::TUICombatWheelScript::ClearInspectionMode() // FUNCTION: SHH 0x10d876e0
 {
 	if (m_pInspectItem)
@@ -811,7 +811,7 @@ void _UI::TUICombatWheelScript::ClearInspectionMode() // FUNCTION: SHH 0x10d876e
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Shows the selected weapon's name, a "no weapons" text if all slots are empty, or nothing.
 void _UI::TUICombatWheelScript::UpdateCurrentItemTitle() // FUNCTION: SHH 0x10d87840
 {
 	TUITextScreenItem* pTitleScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("CombatWheel_CurrentItem_Title"));
@@ -842,7 +842,7 @@ void _UI::TUICombatWheelScript::UpdateCurrentItemTitle() // FUNCTION: SHH 0x10d8
 		}
 	}
 }
-
+// Shows the wheel's flashlight icon if the player may switch the light, and marks it if the light is on.
 void _UI::TUICombatWheelScript::UpdateFlashlight() // FUNCTION: SHH 0x10d87ac0
 {
 	IAlex* pAlex = rtti_cast<IAlex>(TGO::GetPlayer());
@@ -871,7 +871,7 @@ void _UI::TUICombatWheelScript::UpdateFlashlight() // FUNCTION: SHH 0x10d87ac0
 			pScreenItem->SetVisible(true);
 	}
 }
-
+// Shows the wheel's radio icon if the radio is enabled, and marks it if the radio is on.
 void _UI::TUICombatWheelScript::UpdateRadio() // FUNCTION: SHH 0x10d87c50
 {
 	TUIScreenItem* pScreenItem = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem("CombatWheel_Radio"));
@@ -895,7 +895,7 @@ void _UI::TUICombatWheelScript::UpdateRadio() // FUNCTION: SHH 0x10d87c50
 			pScreenItem->SetVisible(true);
 	}
 }
-
+// Tells the player character's script to switch the flashlight on or off.
 void _UI::TUICombatWheelScript::ToggleFlashlight() // FUNCTION: SHH 0x10d87dd0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -903,7 +903,7 @@ void _UI::TUICombatWheelScript::ToggleFlashlight() // FUNCTION: SHH 0x10d87dd0
 	if (pPlayer)
 		pPlayer->ExecuteScript(TIDStringLiteral("Flashlight_ToggleOnOffState"), 0.0f, 0);
 }
-
+// Switches the radio on or off, and tells the player character's script if the radio is enabled.
 void _UI::TUICombatWheelScript::ToggleRadio() // FUNCTION: SHH 0x10d87e60
 {
 	if (ISilentHillRadio::s_bToggledOn == true) ISilentHillRadio::s_bToggledOn = false; else ISilentHillRadio::s_bToggledOn = true;
@@ -920,7 +920,7 @@ void _UI::TUICombatWheelScript::ToggleRadio() // FUNCTION: SHH 0x10d87e60
 	}
 
 }
-
+// Asks the player character's script whether the player may switch the flashlight right now.
 bool _UI::TUICombatWheelScript::IsFlashlightAvailable() // FUNCTION: SHH 0x10d87f20
 {
 	TSlongMessage lightMessage(0, 0);
@@ -935,7 +935,7 @@ bool _UI::TUICombatWheelScript::IsFlashlightAvailable() // FUNCTION: SHH 0x10d87
 
 	return false;
 }
-
+// Returns the "RadioEnabled" game variable. Warns and returns false if there is no such variable.
 bool _UI::TUICombatWheelScript::IsRadioAvailable() // FUNCTION: SHH 0x10d87fd0
 {
 	TVariableDefinition variableDef;
@@ -948,7 +948,7 @@ bool _UI::TUICombatWheelScript::IsRadioAvailable() // FUNCTION: SHH 0x10d87fd0
 
 	return variableDef.m_bValue;
 }
-
+// Returns the filled slot nearest to this one, or -1. Wraps from the last slot to the first, not back.
 int _UI::TUICombatWheelScript::GetClosestSelectedIndex(int index) const // FUNCTION: SHH 0x10d88190
 {
 	if (m_dNodeList[index].IsAvailable())
@@ -1041,7 +1041,7 @@ int _UI::TUICombatWheelScript::GetSelectedIndex() const // FUNCTION: SHH 0x10d88
 		return (int)(selection + 0.5) % COMBATWHEEL_NUM_NODES;
 	}
 }
-
+// Returns the slot that holds this weapon, or -1 if none does.
 int _UI::TUICombatWheelScript::GetIndexOfWeapon(IInstancePtr<IWeapon> pWeapon) const // FUNCTION: SHH 0x10d88930
 {
 	if (!pWeapon.GetPtr())
@@ -1055,7 +1055,7 @@ int _UI::TUICombatWheelScript::GetIndexOfWeapon(IInstancePtr<IWeapon> pWeapon) c
 
 	return -1;
 }
-
+// Returns how many slots hold a weapon.
 int _UI::TUICombatWheelScript::GetNumberOfActiveNodes() const // FUNCTION: SHH 0x10d88a30
 {
 	int count = 0;
@@ -1069,7 +1069,7 @@ int _UI::TUICombatWheelScript::GetNumberOfActiveNodes() const // FUNCTION: SHH 0
 	return count;
 }
 
-
+// Opens the wheel and pauses the game. With bLockOn, it stays open when the button is released.
 void _UI::TUICombatWheelScript::TurnOnWheel(bool bLockOn) // FUNCTION: SHH 0x10d88a90
 {
 	if (IsWheelActive())
@@ -1096,7 +1096,7 @@ void _UI::TUICombatWheelScript::TurnOnWheel(bool bLockOn) // FUNCTION: SHH 0x10d
 	if (pTurnOnController)
 		pTurnOnController->Trigger(0);
 }
-
+// Closes the wheel and resumes the game. If asked to, equips the selected weapon.
 void _UI::TUICombatWheelScript::TurnOffWheel(bool bEquipSelectedItem) // FUNCTION: SHH 0x10d88b80
 {
 	ClearInspectionMode();
@@ -1124,7 +1124,7 @@ void _UI::TUICombatWheelScript::TurnOffWheel(bool bEquipSelectedItem) // FUNCTIO
 		AnimateSelectedWeapon(m_currentSelectedIndex);
 	}
 }
-
+// Highlights a slot. Ignores -1 and empty slots.
 void _UI::TUICombatWheelScript::TurnOnController(int nodeIndex) // FUNCTION: SHH 0x10d88c80
 {
 	if (nodeIndex < 0 || !m_dNodeList[nodeIndex].IsAvailable())
@@ -1132,7 +1132,7 @@ void _UI::TUICombatWheelScript::TurnOnController(int nodeIndex) // FUNCTION: SHH
 
 	m_dNodeList[nodeIndex].TurnOn();
 }
-
+// Removes the highlight from a slot. Ignores -1 and empty slots.
 void _UI::TUICombatWheelScript::TurnOffController(int nodeIndex) // FUNCTION: SHH 0x10d88cd0
 {
 	if (nodeIndex < 0 || !m_dNodeList[nodeIndex].IsAvailable())
@@ -1140,7 +1140,7 @@ void _UI::TUICombatWheelScript::TurnOffController(int nodeIndex) // FUNCTION: SH
 
 	m_dNodeList[nodeIndex].TurnOff();
 }
-
+// Plays the selection animation of a filled slot. No slot has one set up, so nothing is seen.
 void _UI::TUICombatWheelScript::AnimateSelectedWeapon(int nodeIndex) // FUNCTION: SHH 0x10d88d20
 {
 	if (nodeIndex < 0 || !m_dNodeList[nodeIndex].IsAvailable())
@@ -1153,8 +1153,8 @@ void _UI::TUICombatWheelScript::AnimateSelectedWeapon(int nodeIndex) // FUNCTION
 
 
 
-
-
+// Asks the player character's script to equip the weapon in this slot. bAlreadyEquipped tells whether it was
+// already in the player's hands; for an empty slot it stays unchanged.
 void _UI::TUICombatWheelScript::SendEquipMessageToScript(int nodeIndex, bool& bAlreadyEquipped) // FUNCTION: SHH 0x10d88d70
 {
 	if (nodeIndex < 0 || !m_dNodeList[nodeIndex].IsAvailable())
@@ -1172,7 +1172,7 @@ void _UI::TUICombatWheelScript::SendEquipMessageToScript(int nodeIndex, bool& bA
 	else
 		bAlreadyEquipped = false;
 }
-
+// Equips the next weapon the player has, starting over after the last slot. Not while reloading.
 void _UI::TUICombatWheelScript::IncrementCurrentWeapon() // FUNCTION: SHH 0x10d88ea0
 {
 	ClearNodeList();
@@ -1205,7 +1205,7 @@ void _UI::TUICombatWheelScript::IncrementCurrentWeapon() // FUNCTION: SHH 0x10d8
 	}
 
 }
-
+// Equips the previous weapon the player has, going on from the last slot after the first. Not while reloading.
 void _UI::TUICombatWheelScript::DecrementCurrentWeapon() // FUNCTION: SHH 0x10d89010
 {
 	ClearNodeList();
@@ -1257,7 +1257,7 @@ void _UI::TUICombatWheelScript::SetupNodeList() // FUNCTION: SHH 0x10d89180
 	m_dNodeList[7].SetupUpgrade(TIDStringLiteral("CombatWheel_Rifle_Upgrade_Container"), TIDStringLiteral("CombatWheel_Rifle_Upgrade_TurnOn"), TIDStringLiteral("CombatWheel_Rifle_Upgrade_TurnOff"), TIDStringLiteral(""), TIDStringLiteral("CombatWheel_Rifle_Upgrade_Ammo"));
 	m_dNodeList[6].SetupUpgrade(TIDStringLiteral("CombatWheel_ShotGun_Upgrade_Container"), TIDStringLiteral("CombatWheel_ShotGun_Upgrade_TurnOn"), TIDStringLiteral("CombatWheel_ShotGun_Upgrade_TurnOff"), TIDStringLiteral(""), TIDStringLiteral("CombatWheel_ShotGun_Upgrade_Ammo"));
 }
-
+// Empties all slots and hides their pictures.
 void _UI::TUICombatWheelScript::ClearNodeList() // FUNCTION: SHH 0x10d8a580
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_dNodeList) / sizeof(m_dNodeList[0])); ++i)
@@ -1265,7 +1265,7 @@ void _UI::TUICombatWheelScript::ClearNodeList() // FUNCTION: SHH 0x10d8a580
 		m_dNodeList[i].Clear();
 	}
 }
-
+// Puts the weapons the player carries into their slots, unless "HideAllWeapons" is set.
 void _UI::TUICombatWheelScript::PopulateNodeList() // FUNCTION: SHH 0x10d8a5c0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -1303,12 +1303,12 @@ void _UI::TUICombatWheelScript::PopulateNodeList() // FUNCTION: SHH 0x10d8a5c0
 		m_dNodeList[i].SetItem(pWeapon, pWeaponInfo);
 	}
 }
-
+// Returns the HUD controller that brings the wheel on screen.
 _UI::TUIController* _UI::TUICombatWheelScript::GetWheelTurnOnController() const // FUNCTION: SHH 0x10d8a810
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("CombatWheel_TurnOn"));
 }
-
+// Returns the HUD controller that takes the wheel off the screen.
 _UI::TUIController* _UI::TUICombatWheelScript::GetWheelTurnOffController() const // FUNCTION: SHH 0x10d8a8c0
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("CombatWheel_TurnOff"));

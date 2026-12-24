@@ -102,8 +102,8 @@ void TRndDisplayManager::InitDefaultCameras() // FUNCTION: SHH 0x1114c0e0
 
 
 
-// Loads the built-in textures that are used where no real one is available: a flat normal map, a black cube
-// map, plain black and white, and the water debug texture.
+// Loads five built-in textures. The black cube map and the plain black and white textures stand in where no
+// real one is available. Nothing uses the flat normal map and the water debug texture.
 void TRndDisplayManager::CreateDebugTextures() // FUNCTION: SHH 0x1114c130
 {
 	Mem_PushCategory("debug texture", MEMORYGROUP_RENDERER_SYSTEM);

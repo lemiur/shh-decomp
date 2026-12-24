@@ -19,8 +19,8 @@ public:
 
 
 
-
-
+// Creates a look-at solver for one skeleton. The bone, target and limits in m_LookAtIKData are not set here and
+// must be filled in before the first update.
 THavokIKLookAt::THavokIKLookAt(void* skelInst) : TAnimationCallback(skelInst) // FUNCTION: SHH 0x10f90150
 
 {
@@ -29,14 +29,14 @@ THavokIKLookAt::THavokIKLookAt(void* skelInst) : TAnimationCallback(skelInst) //
 
 
 
-
+// Nothing to release beyond the members.
 THavokIKLookAt::~THavokIKLookAt() // FUNCTION: SHH 0x10f90190
 {
 }
 
-
-
-
+// Turns a bone, and all bones below it, so that its aim axis points at the target, a position in model space. A
+// m_gain below 1 turns it only part of the way. The direction it aims for stays within m_limitAngle of the Z
+// axis of its parent bone.
 void THavokIKLookAt::SolveLookAtIK() // FUNCTION: SHH 0x10f901d0
 {
 	THavokSkeletonInst* pInst = static_cast<THavokSkeletonInst*>(m_SkelInst);
@@ -66,7 +66,7 @@ void THavokIKLookAt::SolveLookAtIK() // FUNCTION: SHH 0x10f901d0
 
 
 
-
+// Turns the bone toward the current target again. The elapsed time is not used.
 void THavokIKLookAt::Update(float Elapsed) // FUNCTION: SHH 0x10f904a0
 {
 	SolveLookAtIK();

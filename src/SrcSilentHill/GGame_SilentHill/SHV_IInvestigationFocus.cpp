@@ -32,8 +32,8 @@ INSTANCE_IMPLEMENT(IInvestigationFocusPoint, IEntity) // FUNCTION: SHH 0x10e5f58
 
 
 
-
-
+// Starts as an inactive "examine" point that belongs to no investigation. It gets its state object from
+// CreateStateMachine.
 IInvestigationFocusPoint::IInvestigationFocusPoint() // FUNCTION: SHH 0x10e5f600
 	: m_input(INPUT_NONE), m_eAction(TYPE_EXAMINE), m_bActive(false), m_bSwitchedStates(false),
 	  m_bPerformingAction(false), m_pInvestigationObject(0), m_pStateMachine(0), m_nDisplayCount(0)
@@ -41,8 +41,8 @@ IInvestigationFocusPoint::IInvestigationFocusPoint() // FUNCTION: SHH 0x10e5f600
 	m_dActionTriggerList.Clear();
 }
 
-
-
+// Exposes the active flag, the objects to trigger and the kind of action, with the settings of each kind. It
+// also links the state objects to this focus point.
 void IInvestigationFocusPoint::Prop_Serialize() // FUNCTION: SHH 0x10e5f7d0
 {
 	IObject::Prop_Serialize();
@@ -85,7 +85,7 @@ void IInvestigationFocusPoint::Prop_Serialize() // FUNCTION: SHH 0x10e5f7d0
 }
 
 
-
+// After loading, picks the state object for the chosen kind of action.
 void IInvestigationFocusPoint::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10e5fa30
 {
 	IObject::Serialize(aArchive);
@@ -93,7 +93,7 @@ void IInvestigationFocusPoint::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x
 	if (aArchive.IsReading())
 		CreateStateMachine();
 }
-
+// Saves or loads the kind of action, the active flag and the state of the action.
 bool IInvestigationFocusPoint::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e5fa70
 {
 	unsigned int startPos = aArchive.Pos();
@@ -134,7 +134,7 @@ bool IInvestigationFocusPoint::SerializePersistentData(TArchive& aArchive) // FU
 
 	return !aArchive.errorMessage;
 }
-
+// Lets the state object of the chosen action draw its links in the editor.
 void IInvestigationFocusPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e5fbc0
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -170,7 +170,7 @@ void IInvestigationFocusPoint::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dL
 		break;
 	}
 }
-
+// Picks the state object that fits the kind of action and puts the focus point to sleep.
 void IInvestigationFocusPoint::CreateStateMachine() // FUNCTION: SHH 0x10e5fd40
 {
 	switch (m_eAction)
@@ -205,7 +205,7 @@ void IInvestigationFocusPoint::CreateStateMachine() // FUNCTION: SHH 0x10e5fd40
 	}
 	Sleep();
 }
-
+// Runs the action, tells the investigation when it has finished and tints the item of the selected point.
 void IInvestigationFocusPoint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e5fe60 // VisualHint_Tint missing inline body in RndRenderable.h:484 (120 bytes frame reserve)
 {
 	if (!m_pInvestigationObject || m_pInvestigationObject != IInvestigation::GetActiveInvestigation())
@@ -440,19 +440,19 @@ void IInvestigationFocusPoint::Tick(const TGTickParams& params) // FUNCTION: SHH
 
 
 
-
+// Makes the focus point tick.
 void IInvestigationFocusPoint::WakeUp() // FUNCTION: SHH 0x10e602e0
 {
 
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 }
-
+// Stops the focus point's ticks.
 void IInvestigationFocusPoint::Sleep() // FUNCTION: SHH 0x10e60300
 {
 
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
-
+// Fires the action triggers and starts the action.
 void IInvestigationFocusPoint::PerformAction() // FUNCTION: SHH 0x10e60320
 {
 	m_bSwitchedStates = false;
@@ -466,7 +466,7 @@ void IInvestigationFocusPoint::PerformAction() // FUNCTION: SHH 0x10e60320
 
 	m_bPerformingAction = true;
 }
-
+// True for a puzzle until it is done, else while the point is active. After a switch of state, false once.
 bool IInvestigationFocusPoint::IsPreformingAction() // FUNCTION: SHH 0x10e60370
 {
 	if (IsPuzzle())
@@ -484,7 +484,7 @@ bool IInvestigationFocusPoint::IsPreformingAction() // FUNCTION: SHH 0x10e60370
 		return IsActive();
 	}
 }
-
+// Returns true if the state object says that its action is done; false without a state object.
 bool IInvestigationFocusPoint::IsActionDone() // FUNCTION: SHH 0x10e603e0
 {
 	bool result = false;
@@ -495,7 +495,7 @@ bool IInvestigationFocusPoint::IsActionDone() // FUNCTION: SHH 0x10e603e0
 	return result;
 }
 
-
+// Marks the action as finished.
 void IInvestigationFocusPoint::CompleteAction() // FUNCTION: SHH 0x10e60420
 {
 	m_bPerformingAction = false;
@@ -508,7 +508,7 @@ bool IInvestigationFocusPoint::CheckForExternalActions() // FUNCTION: SHH 0x10e6
 	return false;
 }
 
-
+// Also activates the focus point, so that it can be selected.
 void IInvestigationFocusPoint::Trigger() // FUNCTION: SHH 0x10e60480
 {
 	Parent::Trigger();
@@ -533,22 +533,22 @@ void IInvestigationFocusPoint::UnGhost() // FUNCTION: SHH 0x10e604e0
 	}
 }
 
-
+// Makes the focus point unavailable to the player.
 void IInvestigationFocusPoint::Deactivate() // FUNCTION: SHH 0x10e60530
 {
 	m_bActive = false;
 }
-
+// Makes the focus point available to the player.
 void IInvestigationFocusPoint::Activate() // FUNCTION: SHH 0x10e60550
 {
 	m_bActive = true;
 }
-
+// Returns true if the player can select this focus point.
 bool IInvestigationFocusPoint::IsActive() // FUNCTION: SHH 0x10e60570
 {
 	return m_bActive;
 }
-
+// Returns true from the start of the action until the focus point has seen its end.
 bool IInvestigationFocusPoint::IsPerformingAction() // FUNCTION: SHH 0x10e60590
 {
 	return m_bPerformingAction;
@@ -559,22 +559,22 @@ void IInvestigationFocusPoint::AttachItem(IInstancePtr<IObject> pItem) // FUNCTI
 		m_pStateMachine->SetObject(pItem);
 }
 
-
+// Returns true if the current action has an item. Needs a state object.
 bool IInvestigationFocusPoint::HasItemAttached() // FUNCTION: SHH 0x10e60620
 {
 	return m_pStateMachine->HasObjectAttached();
 }
-
+// Returns the state object of the current action, or null before one was picked.
 IInvestigationFocusState* IInvestigationFocusPoint::GetState() // FUNCTION: SHH 0x10e60650
 {
 	return m_pStateMachine;
 }
-
+// Stores the player's input for the next tick, which uses it up.
 void IInvestigationFocusPoint::PlayerInput(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e60670
 {
 	m_input = input;
 }
-
+// Interrupts the running action at the next tick.
 void IInvestigationFocusPoint::SystemInput_Interrupt() // FUNCTION: SHH 0x10e60690
 {
 	m_input = INPUT_INTERRUPT;
@@ -590,7 +590,7 @@ void IInvestigationFocusPoint::SendActionTriggers() // FUNCTION: SHH 0x10e606b0
 	}
 }
 
-
+// Returns true for lock digit, book, block slider, wire swap and keypad points.
 bool IInvestigationFocusPoint::IsPuzzle() // FUNCTION: SHH 0x10e60760
 {
 	if (m_eAction == TYPE_PUZZLE_LOCK_DIGIT || m_eAction == TYPE_PUZZLE_BOOK
@@ -602,7 +602,7 @@ bool IInvestigationFocusPoint::IsPuzzle() // FUNCTION: SHH 0x10e60760
 
 
 
-
+// Returns true if the action wants this input for itself. The back button is never taken.
 bool IInvestigationFocusPoint::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e607b0
 {
 
@@ -613,7 +613,7 @@ bool IInvestigationFocusPoint::IsThisInputConsumed(TInvestigationInputEnum input
 
 	return m_pStateMachine->IsThisInputConsumed(input);
 }
-
+// Turns the point into another kind that keeps the item and attach point, then activates it.
 void IInvestigationFocusPoint::ConvertToAction(TIPActionEnum eNewAction, bool bSetForTransitionBack) // FUNCTION: SHH 0x10e607f0
 {
 	IInvestigationFocusState* pNewState = 0;
@@ -736,7 +736,7 @@ void IInvestigationFocusPoint::ConvertToAction(TIPActionEnum eNewAction, bool bS
 
 
 
-
+// Changes only the kind of action. The matching state object is not picked before CreateStateMachine runs.
 void IInvestigationFocusPoint::SetAction(TIPActionEnum action) // FUNCTION: SHH 0x10e60a50
 {
 	m_eAction = action;
@@ -747,7 +747,7 @@ void IInvestigationFocusPoint::HandleTakePlaceSerialize() // FUNCTION: SHH 0x10e
 	m_pStateMachine = &m_PlacementStateMachine;
 	ConvertToAction(TYPE_TAKE, true);
 }
-
+// Sets the delay before the action for every kind of action, so it survives a change of kind.
 void IInvestigationFocusPoint::SetActionDelay(float actionDelay) // FUNCTION: SHH 0x10e60ab0
 {
 	m_InspectStateMachine.SetActionDelay(actionDelay);
@@ -760,7 +760,7 @@ void IInvestigationFocusPoint::SetActionDelay(float actionDelay) // FUNCTION: SH
 	m_puzzleDigitLockStateMachine.SetActionDelay(actionDelay);
 	m_puzzleWireSwapStateMachine.SetActionDelay(actionDelay);
 }
-
+// Sets the exit delay for every kind of action, so it survives a change of kind.
 void IInvestigationFocusPoint::SetExitDelay(float exitDelay) // FUNCTION: SHH 0x10e60c30
 {
 
@@ -775,7 +775,7 @@ void IInvestigationFocusPoint::SetExitDelay(float exitDelay) // FUNCTION: SHH 0x
 	m_puzzleDigitLockStateMachine.SetExitDelay(exitDelay);
 	m_puzzleWireSwapStateMachine.SetExitDelay(exitDelay);
 }
-
+// Asks the action whether the current input should start it.
 bool IInvestigationFocusPoint::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e60db0
 {
 	return m_pStateMachine->DoesThisInputActivateThisFocusPoint();
@@ -783,12 +783,12 @@ bool IInvestigationFocusPoint::DoesThisInputActivateThisFocusPoint() // FUNCTION
 
 
 
-
+// Returns the name of the editor icon, the one for trigger bounds.
 const char* IInvestigationFocusPoint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e60de0
 {
 	return "TriggerBound";
 }
-
+// Adds nothing to the base object's links.
 void IInvestigationFocusPoint::UpdateIDLinks(TIDLinkHash& aIDLinkHash, unsigned int nUpdateTypes) // FUNCTION: SHH 0x10e60df0
 {
 	Parent::UpdateIDLinks(aIDLinkHash, nUpdateTypes);
@@ -803,7 +803,7 @@ void IInvestigationFocusPoint::InitInLevel() // FUNCTION: SHH 0x10e60e10
 	}
 }
 
-
+// Does nothing.
 void IInvestigationFocusPoint::DisplayInvitation() // FUNCTION: SHH 0x10e60e60
 {
 }
@@ -811,7 +811,7 @@ void IInvestigationFocusPoint::DisplayInvitation() // FUNCTION: SHH 0x10e60e60
 
 
 
-
+// Does nothing.
 void IInvestigationFocusPoint::RemoveInvitation() // FUNCTION: SHH 0x10e60e70
 {
 }
@@ -820,7 +820,7 @@ void IInvestigationFocusPoint::RemoveInvitation() // FUNCTION: SHH 0x10e60e70
 
 
 
-
+// Does nothing.
 void IInvestigationFocusPoint::RemoveAllMessages() // FUNCTION: SHH 0x10e60e80
 {
 }

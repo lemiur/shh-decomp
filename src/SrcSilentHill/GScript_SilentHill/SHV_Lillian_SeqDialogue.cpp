@@ -4,8 +4,8 @@
 
 
 
-
-
+// Lillian sits still in her rocking chair, in a loop: the pose between her gestures. The chair, an interactive
+// mesh, plays its own clip in step with her from frame 1.
 short sq_idx_LIL_RockingChair_Idle;
 SCRIPT_SEQUENCE(seq_LIL_RockingChair_Idle, char_script_Lillian, "LIL_RockingChair_Idle", sq_idx_LIL_RockingChair_Idle) // FUNCTION: SHH 0x10933400
 
@@ -30,7 +30,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_LIL_RockingChair_Idle)
 
 
 
-
+// Lillian rocks back and forth in her chair, in a loop. The chair moves along from frame 1.
 short sq_idx_LIL_RockingChair_Rock;
 SCRIPT_SEQUENCE(seq_LIL_RockingChair_Rock, char_script_Lillian, "LIL_RockingChair_Rock", sq_idx_LIL_RockingChair_Rock) // FUNCTION: SHH 0x10933710
 
@@ -55,7 +55,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_LIL_RockingChair_Rock)
 
 
 
-
+// Lillian stops rocking and goes to the still pose in the chair. The chair moves along from frame 1.
 short sq_idx_LIL_Rocking_Trans_Idle;
 SCRIPT_SEQUENCE(seq_LIL_Rocking_Trans_Idle, char_script_Lillian, "LIL_Rocking_Trans_Idle", sq_idx_LIL_Rocking_Trans_Idle) // FUNCTION: SHH 0x10933a20
 
@@ -103,8 +103,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_LIL_Rocking_Trans_Idle)
 
 
 
-
-
+// Gestures of Lillian in the rocking chair, starting with a head bobble. Each clip plays once and returns to
+// the still pose in the chair.
 short sq_idx_LIL_HeadBobble;
 SCRIPT_SEQUENCE(seq_LIL_HeadBobble, char_script_Lillian, "LIL_HeadBobble", sq_idx_LIL_HeadBobble) SCRIPT_SEQUENCE_INIT(seq_LIL_HeadBobble) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM03")); m_ScriptBinds.Add(TString("levelM11")); m_animName = "LIL_HdBble1"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_LIL_HeadBobble) SCRIPT_SEQUENCE_EVENT(seq_LIL_HeadBobble, char_script_Lillian, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_LIL_HeadBobble, char_script_Lillian, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Tween(sq_idx_LIL_RockingChair_Idle, 0, 0, false);) SCRIPT_SEQUENCE_TICK(seq_LIL_HeadBobble, char_script_Lillian) SCRIPT_SEQUENCE_INSTANCE(seq_LIL_HeadBobble) short sq_idx_LIL_HeadBobbleVar; // FUNCTION: SHH 0x10933d70 // FUNCTION: SHH 0x10933dc0 // FUNCTION: SHH 0x10933e90 // FUNCTION: SHH 0x10933ef0 // FUNCTION: SHH 0x10933f10 // FUNCTION: SHH 0x10933f40
 SCRIPT_SEQUENCE(seq_LIL_HeadBobbleVar, char_script_Lillian, "LIL_HeadBobbleVar", sq_idx_LIL_HeadBobbleVar) SCRIPT_SEQUENCE_INIT(seq_LIL_HeadBobbleVar) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM03")); m_ScriptBinds.Add(TString("levelM11")); m_animName = "LIL_HdBble"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_LIL_HeadBobbleVar) SCRIPT_SEQUENCE_EVENT(seq_LIL_HeadBobbleVar, char_script_Lillian, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_LIL_HeadBobbleVar, char_script_Lillian, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Tween(sq_idx_LIL_RockingChair_Idle, 0, 0, false);) SCRIPT_SEQUENCE_TICK(seq_LIL_HeadBobbleVar, char_script_Lillian) SCRIPT_SEQUENCE_INSTANCE(seq_LIL_HeadBobbleVar) short sq_idx_LIL_HeadNod; // FUNCTION: SHH 0x10933f70 // FUNCTION: SHH 0x10933fc0 // FUNCTION: SHH 0x10934090 // FUNCTION: SHH 0x109340f0 // FUNCTION: SHH 0x10934110 // FUNCTION: SHH 0x10934140
@@ -127,7 +127,7 @@ SCRIPT_SEQUENCE(seq_LIL_HeadDownHold, char_script_Lillian, "LIL_HeadDownHold", s
 SCRIPT_SEQUENCE(seq_LIL_HeadDownShake, char_script_Lillian, "LIL_HeadDownShake", sq_idx_LIL_HeadDownShake) SCRIPT_SEQUENCE_INIT(seq_LIL_HeadDownShake) m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("levelM03")); m_ScriptBinds.Add(TString("levelM11")); m_animName = "lil_hddwnshke"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_LIL_HeadDownShake) SCRIPT_SEQUENCE_EVENT(seq_LIL_HeadDownShake, char_script_Lillian, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_LIL_HeadDownShake, char_script_Lillian, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Tween(sq_idx_LIL_RockingChair_Idle, 0, 0, false);) SCRIPT_SEQUENCE_TICK(seq_LIL_HeadDownShake, char_script_Lillian) SCRIPT_SEQUENCE_INSTANCE(seq_LIL_HeadDownShake) // FUNCTION: SHH 0x10936170 // FUNCTION: SHH 0x109361c0 // FUNCTION: SHH 0x10936290 // FUNCTION: SHH 0x109362f0 // FUNCTION: SHH 0x10936310 // FUNCTION: SHH 0x10936340
 
 
-
+// Lillian hangs on the rack, in a loop. Attacks up to power level 99 do no damage to her.
 short sq_idx_Lillian_Crucified_Idle;
 SCRIPT_SEQUENCE(seq_Lillian_Crucified_Idle, char_script_Lillian, "Lillian_Crucified_Idle", sq_idx_Lillian_Crucified_Idle) // FUNCTION: SHH 0x10936370
 

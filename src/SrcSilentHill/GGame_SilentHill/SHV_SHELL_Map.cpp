@@ -38,22 +38,22 @@ namespace
 }
 // GLOBAL: SHH 0x118f9150
 
-
+// Starts with the map screen closed and zoomed out.
 _UI::TUIMapScript::TUIMapScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d99530
 	: TUISilentHillScript(pMasterScript), m_pCurrentMapScreenItem(0), m_bZoomedIn(false), m_bActive(false), m_bRenderedLastFrame(false)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIMapScript::~TUIMapScript() // FUNCTION: SHH 0x10d995c0
 {
 }
 
-
+// Does nothing. The map screen is set up each time it opens.
 void _UI::TUIMapScript::Init() // FUNCTION: SHH 0x10d99640
 {
 }
 
-
+// Closes the map screen when the level is unloaded.
 void _UI::TUIMapScript::OnMapUnload() // FUNCTION: SHH 0x10d99650
 {
 	if (IsActive())
@@ -61,14 +61,14 @@ void _UI::TUIMapScript::OnMapUnload() // FUNCTION: SHH 0x10d99650
 }
 
 
-
+// Opens the map screen, whatever the message says. Always returns true.
 bool _UI::TUIMapScript::Call(TIDString) // FUNCTION: SHH 0x10d99680
 {
 	Activate();
 	return true;
 }
 
-
+// Opens the map screen on the map button if nothing prevents it. While open, runs paging, zoom and panning.
 void _UI::TUIMapScript::Tick(float elapsed) // FUNCTION: SHH 0x10d996e0
 {
 	unsigned char inputStream = static_cast<unsigned char>(GetSilentHillScriptInterface()->GetPlayerInputStream());
@@ -240,7 +240,7 @@ void _UI::TUIMapScript::Tick(float elapsed) // FUNCTION: SHH 0x10d996e0
 	UpdatePlayerArrow(elapsed);
 	UpdateNotationList(elapsed);
 }
-
+// Draws the notes and the player arrow on top of the map, one frame after the map mesh has loaded.
 void _UI::TUIMapScript::Render() // FUNCTION: SHH 0x10d9a500
 {
 	if (!m_pCurrentMapScreenItem)
@@ -274,7 +274,7 @@ void _UI::TUIMapScript::Render() // FUNCTION: SHH 0x10d9a500
 		m_pCurrentMapEntity->GetPlayerArrow()->Render(m_pCurrentMapScreenItem->GetRenderAlpha());
 }
 
-
+// Returns true if the map is drawn without a turn, which means that its markers need a quarter turn.
 bool _UI::TUIMapScript::IsMapHorizontal() const // FUNCTION: SHH 0x10d9a640
 {
 	if (!m_pCurrentMapScreenItem)
@@ -284,17 +284,17 @@ bool _UI::TUIMapScript::IsMapHorizontal() const // FUNCTION: SHH 0x10d9a640
 		return true;
 	return false;
 }
-
+// Forgets the notes that belong to the map shown last.
 void _UI::TUIMapScript::ClearNotationList() // FUNCTION: SHH 0x10d9a690
 {
 	m_dNotationList.Clear();
 }
-
+// Empties the list of maps the player can page through.
 void _UI::TUIMapScript::ClearMapList() // FUNCTION: SHH 0x10d9a6b0
 {
 	m_dMapList.Clear();
 }
-
+// Collects the notes linked to the shown map. There are none for a map that belongs to another level.
 void _UI::TUIMapScript::SetupNotationList() // FUNCTION: SHH 0x10d9a6d0
 {
 	if (!m_pCurrentMapEntity)
@@ -309,7 +309,7 @@ void _UI::TUIMapScript::SetupNotationList() // FUNCTION: SHH 0x10d9a6d0
 			m_dNotationList.Add(rtti_cast<IMapNotation>(dNotationList[i].GetPtr()));
 	}
 }
-
+// Collects every map in the database that the player has unlocked.
 void _UI::TUIMapScript::SetupMapList() // FUNCTION: SHH 0x10d9a7d0
 {
 	TArray<TSilentHillMap> dMapList;
@@ -323,7 +323,7 @@ void _UI::TUIMapScript::SetupMapList() // FUNCTION: SHH 0x10d9a7d0
 		m_dMapList.Add(dMapList[i]);
 	}
 }
-
+// Opens the map screen, zoomed out, on the map of the current area if the player has it.
 void _UI::TUIMapScript::Activate() // FUNCTION: SHH 0x10d9a890
 {
 	TUIController* pController = rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("SwitchToMapScreen"));
@@ -379,7 +379,7 @@ void _UI::TUIMapScript::Deactivate() // FUNCTION: SHH 0x10d9ae10
 		m_pCurrentMapScreenItem->SetVisible(false);
 	m_pCurrentMapScreenItem = NULL;
 }
-
+// Shows the "no maps" text while the player has not unlocked any map.
 void _UI::TUIMapScript::UpdateNoMapsText() // FUNCTION: SHH 0x10d9af10
 {
 	TUITextScreenItem* pTextScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem("NoMapsText"));
@@ -392,7 +392,7 @@ void _UI::TUIMapScript::UpdateNoMapsText() // FUNCTION: SHH 0x10d9af10
 			pTextScreenItem->SetVisible(false);
 	}
 }
-
+// Shows the "no current map" text while no map is selected, because the area has none.
 void _UI::TUIMapScript::UpdateNoCurrentMapText() // FUNCTION: SHH 0x10d9afe0
 {
 	TUITextScreenItem* pTextScreenItem = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem("NoCurrentMapText"));
@@ -405,7 +405,7 @@ void _UI::TUIMapScript::UpdateNoCurrentMapText() // FUNCTION: SHH 0x10d9afe0
 			pTextScreenItem->SetVisible(false);
 	}
 }
-
+// Shows the page arrows when there are at least two maps and the view is not zoomed in.
 void _UI::TUIMapScript::UpdateNavigationArrows() // FUNCTION: SHH 0x10d9b0b0
 {
 	TUIScreenItem* pLeftArrow = rtti_cast<TUIScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem("Map_LeftArrow"));
@@ -425,7 +425,7 @@ void _UI::TUIMapScript::UpdateNavigationArrows() // FUNCTION: SHH 0x10d9b0b0
 		pRightArrow->SetVisible(false);
 	}
 }
-
+// Switches between zoomed in and out. With the mouse, the cursor is hidden while zoomed in.
 void _UI::TUIMapScript::ToggleZoomIn() // FUNCTION: SHH 0x10d9b220
 {
 	if (m_bZoomedIn == true) m_bZoomedIn = false; else m_bZoomedIn = true;
@@ -433,7 +433,7 @@ void _UI::TUIMapScript::ToggleZoomIn() // FUNCTION: SHH 0x10d9b220
 	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
 		if (m_bZoomedIn) IUIManager::Instance()->DisableCursor(); else IUIManager::Instance()->EnableCursor();
 }
-
+// Finds the object in the level that describes the map with this name, or returns NULL if there is none.
 ICurrentMap* _UI::TUIMapScript::FindMapInLevel(const TIDString& mapName) // FUNCTION: SHH 0x10d9b2a0
 {
 	TArray<IObject *> dObjectList;
@@ -452,7 +452,7 @@ ICurrentMap* _UI::TUIMapScript::FindMapInLevel(const TIDString& mapName) // FUNC
 
 	return NULL;
 }
-
+// Shows the selected map at the current zoom, streams it in, and places its notes and the player arrow.
 void _UI::TUIMapScript::UpdateCurrentMap() // FUNCTION: SHH 0x10d9b480
 {
 	if (m_pCurrentMapScreenItem)
@@ -504,17 +504,17 @@ void _UI::TUIMapScript::UpdateCurrentMap() // FUNCTION: SHH 0x10d9b480
 
 	m_pCurrentMapScreenItem->UpdateMesh(0.0f);
 }
-
+// Returns the attachment that marks the upper left corner of the map, or NULL. Needs a map to be shown.
 TGMAttachment* _UI::TUIMapScript::GetUpperLeftCorner() const // FUNCTION: SHH 0x10d9b850
 {
 	return m_pCurrentMapScreenItem->GetAttachment(TIDStringLiteral("ATT_UpperLeftCorner"));
 }
-
+// Returns the attachment that marks the lower right corner of the map, or NULL. Needs a map to be shown.
 TGMAttachment* _UI::TUIMapScript::GetLowerRightCorner() const // FUNCTION: SHH 0x10d9b8e0
 {
 	return m_pCurrentMapScreenItem->GetAttachment(TIDStringLiteral("ATT_LowerRightCorner"));
 }
-
+// Returns the width of the shown map between its corner attachments, or 0 if one is missing.
 float _UI::TUIMapScript::GetMapWidth() const // FUNCTION: SHH 0x10d9b970
 {
 	TGMAttachment* pUpperLeft = GetUpperLeftCorner();
@@ -531,7 +531,7 @@ float _UI::TUIMapScript::GetMapWidth() const // FUNCTION: SHH 0x10d9b970
 
 	return MathAbs(upperLeft.x - lowerRight.x);
 }
-
+// Returns the height of the shown map between its corner attachments, or 0 if one is missing.
 float _UI::TUIMapScript::GetMapHeight() const // FUNCTION: SHH 0x10d9bad0
 {
 	TGMAttachment* pUpperLeft = GetUpperLeftCorner();
@@ -548,7 +548,7 @@ float _UI::TUIMapScript::GetMapHeight() const // FUNCTION: SHH 0x10d9bad0
 
 	return MathAbs(upperLeft.y - lowerRight.y);
 }
-
+// Moves and turns the arrow to match the player. Only the map of the current area has an arrow.
 void _UI::TUIMapScript::UpdatePlayerArrow(float elapsed) // FUNCTION: SHH 0x10d9bc30
 {
 	if (m_pCurrentMapEntity != ICurrentMap::GetCurrentMap())
@@ -570,7 +570,7 @@ void _UI::TUIMapScript::UpdatePlayerArrow(float elapsed) // FUNCTION: SHH 0x10d9
 	m_pCurrentMapEntity->GetPlayerArrow()->SetRotation(rotation);
 	m_pCurrentMapEntity->GetPlayerArrow()->Tick(elapsed);
 }
-
+// Works out where an object belongs on the map. Returns false for a map of another level or without corners.
 bool _UI::TUIMapScript::GetObjectPosition(IInstancePtr<IObject> pObject, TVector& position) // FUNCTION: SHH 0x10d9be20
 {
 	if (!m_pCurrentMapEntity)
@@ -604,7 +604,7 @@ bool _UI::TUIMapScript::GetObjectPosition(IInstancePtr<IObject> pObject, TVector
 	}
 	return true;
 }
-
+// Works out the angle in degrees of an object's marker on the map. Returns false for a map of another level.
 bool _UI::TUIMapScript::GetObjectRotation(IInstancePtr<IObject> pObject, const TVector& initialOrientation, float& rotation) // FUNCTION: SHH 0x10d9c200
 {
 	if (!m_pCurrentMapEntity)
@@ -619,7 +619,7 @@ bool _UI::TUIMapScript::GetObjectRotation(IInstancePtr<IObject> pObject, const T
 
 	return true;
 }
-
+// Selects the next map, wrapping round. Returns false with fewer than two maps or while one is loading.
 bool _UI::TUIMapScript::IncrementCurrentIndex() // FUNCTION: SHH 0x10d9c2b0
 {
 	if (m_dMapList.Length() <= 1)
@@ -643,7 +643,7 @@ bool _UI::TUIMapScript::IncrementCurrentIndex() // FUNCTION: SHH 0x10d9c2b0
 
 	return true;
 }
-
+// Selects the previous map, wrapping round. Returns false with fewer than two maps or while one is loading.
 bool _UI::TUIMapScript::DecrementCurrentIndex() // FUNCTION: SHH 0x10d9c3f0
 {
 	if (m_dMapList.Length() <= 1)
@@ -667,7 +667,7 @@ bool _UI::TUIMapScript::DecrementCurrentIndex() // FUNCTION: SHH 0x10d9c3f0
 
 	return true;
 }
-
+// Puts each note of the shown map at its place on the map mesh and animates it.
 void _UI::TUIMapScript::UpdateNotationList(float elapsed) // FUNCTION: SHH 0x10d9c530
 {
 	for (int i = 0; i < m_dNotationList.Length(); ++i)
@@ -686,7 +686,7 @@ void _UI::TUIMapScript::UpdateNotationList(float elapsed) // FUNCTION: SHH 0x10d
 		m_dNotationList[i]->GetMapNotation()->Tick(elapsed);
 	}
 }
-
+// Returns the pause between two page turns, a quarter of a second.
 float _UI::TUIMapScript::GetTimeCountdown() const // FUNCTION: SHH 0x10d9c7e0
 {
 	return 0.25f;

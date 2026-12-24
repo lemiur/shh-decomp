@@ -10,8 +10,8 @@
 
 
 
-
-
+// Makes room for a grid of nPoseCountX by nPoseCountY poses and remembers whose bone is sampled. The poses are
+// filled in one by one with SampleBonePosition().
 TPoseBlendViewMapper::TPoseBlendViewMapper(ICharacter* pChar, int nBoneId, int nPoseCountX, int nPoseCountY) : m_PoseCountX(nPoseCountX), m_PoseCountY(nPoseCountY), m_pChar(pChar), m_nBoneId(nBoneId) // FUNCTION: SHH 0x10714130
 {
 	int nPoseCount = nPoseCountX * nPoseCountY;
@@ -21,14 +21,14 @@ TPoseBlendViewMapper::TPoseBlendViewMapper(ICharacter* pChar, int nBoneId, int n
 
 
 }
-
+// Stores where the bone is right now, relative to the model, as grid pose (x, y).
 void TPoseBlendViewMapper::SampleBonePosition(int x, int y) // FUNCTION: SHH 0x10714210
 {
 
 	int unk1 = m_PoseCountX * y + x;
 	TAnimationAPI::Skel_GetBoneTransformInModelSpace(m_pMesh->GetSkelInst(), m_nBoneId, m_dPoseViewData[unk1].mMat);
 }
-
+// Finds the pose whose bone points best at the target. x and y are -1 to 1, or lower if no pose faces it.
 void TPoseBlendViewMapper::GetNearestPoseFromTargetWorldPos(float& x, float& y, const TVector& TargetWorldPos) // FUNCTION: SHH 0x10714270
 {
 	int centerIdx_x = (m_PoseCountX - 1) / 2;
@@ -158,7 +158,7 @@ void TPoseBlendViewMapper::GetNearestPoseFromTargetWorldPos(float& x, float& y, 
 	y = fNearestPose_y;
 }
 
-
+// Gets the bone's sampled matrix for a pose, moved to where the character stands now.
 void TPoseBlendViewMapper::GetWorldMtxAtPose(int nPose, TMatrix4& mat) // FUNCTION: SHH 0x10714510
 {
 	TMatrix4 matWorld(m_pChar->Mtx_GetWorld());

@@ -9,7 +9,7 @@
 
 
 
-
+// Standing idle with a pistol in the hand, in a loop.
 short sq_idx_Pistol_Idle;
 SCRIPT_SEQUENCE(seq_Pistol_Idle, char_script_Human, "Pistol_Idle", sq_idx_Pistol_Idle) // FUNCTION: SHH 0x10b55d00
 
@@ -27,8 +27,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_Idle, char_script_Human) // FUNCTION: SHH 0x10b5
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Idle)
 
-
-
+// One look around while standing with a pistol, at a random speed of 0.5 to 0.8, then back to the idle. Uses
+// the clip of the knife.
 short sq_idx_Pistol_Idle_Look;
 SCRIPT_SEQUENCE(seq_Pistol_Idle_Look, char_script_Human, "Pistol_Idle_Look", sq_idx_Pistol_Idle_Look) // FUNCTION: SHH 0x10b55e70
 
@@ -46,8 +46,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_Idle_Look, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Idle_Look)
 
 
-
-
+// Raises the pistol from the idle into the combat stance, turning towards the target, and leads into the stalk
+// movement.
 short sq_idx_Pistol_Idle_ToStalk;
 SCRIPT_SEQUENCE(seq_Pistol_Idle_ToStalk, char_script_Human, "Pistol_Idle_ToStalk", sq_idx_Pistol_Idle_ToStalk) // FUNCTION: SHH 0x10b560f0
 
@@ -67,7 +67,7 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_Idle_ToStalk, char_script_Human) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Idle_ToStalk)
 
 
-
+// Lowers the pistol from the combat stance and leads back to the idle.
 short sq_idx_Pistol_Idle_FromStalk;
 SCRIPT_SEQUENCE(seq_Pistol_Idle_FromStalk, char_script_Human, "Pistol_Idle_FromStalk", sq_idx_Pistol_Idle_FromStalk) // FUNCTION: SHH 0x10b56390
 
@@ -87,8 +87,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_Idle_FromStalk, char_script_Human) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Idle_FromStalk)
 
 
-
-
+// Walking and running with a pistol in the forward half of the movement directions, with the clips of the
+// knife. Also plays the player's breathing sound when running.
 short sq_idx_Pistol_OmniNavF;
 SCRIPT_SEQUENCE(seq_Pistol_OmniNavF, char_script_Human, "Pistol_OmniNavF", sq_idx_Pistol_OmniNavF) // FUNCTION: SHH 0x10b565e0
 
@@ -109,8 +109,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_OmniNavF, char_script_Human) // FUNCTION: SHH 0x
 	c.PlayBreathingSounds();
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_OmniNavF)
 
-
-
+// Walking and running with a pistol in the backward half of the movement directions, with the clips of the
+// knife.
 short sq_idx_Pistol_OmniNavB;
 SCRIPT_SEQUENCE(seq_Pistol_OmniNavB, char_script_Human, "Pistol_OmniNavB", sq_idx_Pistol_OmniNavB) // FUNCTION: SHH 0x10b56770
 
@@ -132,8 +132,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_OmniNavB, char_script_Human) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_OmniNavB)
 
 
-
-
+// Turns left on the spot with a pistol, in a loop, with the clip of the knife. The animation's own movement is
+// off meanwhile.
 short sq_idx_Pistol_TurnL;
 SCRIPT_SEQUENCE(seq_Pistol_TurnL, char_script_Human, "Pistol_TurnL", sq_idx_Pistol_TurnL) // FUNCTION: SHH 0x10b56900
 
@@ -158,8 +158,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_TurnL, char_script_Human) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_TurnL)
 
-
-
+// Turns right on the spot with a pistol, in a loop, with the clip of the knife. The animation's own movement is
+// off meanwhile.
 short sq_idx_Pistol_TurnR;
 SCRIPT_SEQUENCE(seq_Pistol_TurnR, char_script_Human, "Pistol_TurnR", sq_idx_Pistol_TurnR) // FUNCTION: SHH 0x10b56b20
 
@@ -190,8 +190,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_TurnR)
 
 
 
-
-
+// Hits with the pistol or the laser in the hand, as the heavy attack of these weapons. Plays slowed down
+// throughout, and slowest until tick 12; the weapon can hit from tick 35 to 41.
 short sq_idx_Pistol_Whip;
 SCRIPT_SEQUENCE(seq_Pistol_Whip, char_script_Human, "Pistol_Whip", sq_idx_Pistol_Whip) // FUNCTION: SHH 0x10b56d40
 
@@ -236,8 +236,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Whip)
 
 
 
-
-
+// Default movement while aiming, with the pistol clips. Blends between clips for four directions and one for
+// standing still.
 short sq_idx_Pistol_Aim_OmniNav;
 SCRIPT_SEQUENCE(seq_Pistol_Aim_OmniNav, char_script_Human, "Pistol_Aim_OmniNav", sq_idx_Pistol_Aim_OmniNav) // FUNCTION: SHH 0x10b57260
 
@@ -256,7 +256,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Pistol_Aim_OmniNav) // FUNCTION: SHH 0x10b57300
 SCRIPT_SEQUENCE_TICK(seq_Pistol_Aim_OmniNav, char_script_Human) // FUNCTION: SHH 0x10b573c0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Aim_OmniNav)
-
+// Holds the aiming pose of the pistol in an endless, fully committed loop. No script code starts it.
 short sq_idx_Pistol_Idle_Hack;
 SCRIPT_SEQUENCE(seq_Pistol_Idle_Hack, char_script_Human, "Pistol_Idle_Hack", sq_idx_Pistol_Idle_Hack) // FUNCTION: SHH 0x10b573f0
 SCRIPT_SEQUENCE_INIT(seq_Pistol_Idle_Hack) // FUNCTION: SHH 0x10b57440
@@ -269,8 +269,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_Idle_Hack, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Idle_Hack)
 
 
-
-
+// Turns left on the spot while aiming a pistol. Both the movement and the rotation of the animation are off
+// meanwhile.
 short sq_idx_Pistol_Aim_TurnL;
 SCRIPT_SEQUENCE(seq_Pistol_Aim_TurnL, char_script_Human, "Pistol_Aim_TurnL", sq_idx_Pistol_Aim_TurnL) // FUNCTION: SHH 0x10b57560
 
@@ -297,8 +297,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_Aim_TurnL, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Aim_TurnL)
 
-
-
+// Turns right on the spot while aiming a pistol. Both the movement and the rotation of the animation are off
+// meanwhile.
 short sq_idx_Pistol_Aim_TurnR;
 SCRIPT_SEQUENCE(seq_Pistol_Aim_TurnR, char_script_Human, "Pistol_Aim_TurnR", sq_idx_Pistol_Aim_TurnR) // FUNCTION: SHH 0x10b577a0
 
@@ -329,7 +329,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Aim_TurnR)
 
 
 
-
+// Recoil of a pistol shot, added on top of the aiming pose. The pistol plays its own firing animation as well.
 short sq_idx_Pistol_Fire;
 SCRIPT_SEQUENCE(seq_Pistol_Fire, char_script_Human, "Pistol_Fire", sq_idx_Pistol_Fire) // FUNCTION: SHH 0x10b579e0
 
@@ -357,8 +357,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Fire)
 
 
 
-
-
+// Draws the pistol. The item appears in the hand at tick 1, or on exit if that tick was never reached. The
+// scripts always ask for this sequence; other weapons replace it with their own.
 short sq_idx_Pistol_Equip;
 SCRIPT_SEQUENCE(seq_Pistol_Equip, char_script_Human, "Pistol_Equip", sq_idx_Pistol_Equip) // FUNCTION: SHH 0x10b57bc0
 
@@ -376,8 +376,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_Equip, char_script_Human) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Equip)
 
-
-
+// Puts the pistol away; the item leaves the hand at the end. Like the draw, it stands for every weapon and is
+// replaced by theirs.
 short sq_idx_Pistol_Pack;
 SCRIPT_SEQUENCE(seq_Pistol_Pack, char_script_Human, "Pistol_Pack", sq_idx_Pistol_Pack) // FUNCTION: SHH 0x10b57e60
 
@@ -395,8 +395,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_Pack, char_script_Human) // FUNCTION: SHH 0x10b5
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Pack)
 
-
-
+// Reloads the pistol outside the aiming mode. The ammo is only added at tick 50, so an earlier interruption
+// adds none. The other hand is not held to the weapon meanwhile.
 short sq_idx_Pistol_Reload_3rd;
 SCRIPT_SEQUENCE(seq_Pistol_Reload_3rd, char_script_Human, "Pistol_Reload_3rd", sq_idx_Pistol_Reload_3rd) // FUNCTION: SHH 0x10b58040
 
@@ -428,8 +428,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pistol_Reload_3rd, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pistol_Reload_3rd)
 
 
-
-
+// Reloads the pistol while aiming. The ammo is only added at tick 50, so an earlier interruption adds none. On
+// exit, both hands are tied to the weapon again if the character is still aiming.
 short sq_idx_Pistol_Reload_1st;
 SCRIPT_SEQUENCE(seq_Pistol_Reload_1st, char_script_Human, "Pistol_Reload_1st", sq_idx_Pistol_Reload_1st) // FUNCTION: SHH 0x10b583e0
 

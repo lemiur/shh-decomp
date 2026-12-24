@@ -26,7 +26,7 @@ struct TSHVCamComFlashlight : public TCameraControlComponentBase /* +0x0 */, pub
 
 
 
-
+    // Returns 0x27, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x27; } // override, shv_camcomflashlight.h:30 // FUNCTION: SHH 0x10d23b70
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // override, shv_camcomflashlight.cpp:71
 private:

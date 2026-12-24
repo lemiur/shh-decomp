@@ -35,8 +35,8 @@ struct TString;
 
 
 
-
-
+// Stalking as the Feral does it: it circles its enemy, closes in when too far away and backs off when too
+// close.
 struct TAIStateFeralStalk : public TAIStateStalk
 {
 	typedef TAIStateStalk Parent;
@@ -58,7 +58,7 @@ struct TAIStateFeralStalk : public TAIStateStalk
 	virtual TAIStateBase* Clone();
 	float GetMinStalkRadius();
 	void SetMinStalkRadius(float fMinRadius) { m_fMinStalkRadius = fMinRadius; }
-
+	// Reads the inner stalking distance again after the AI database has been reloaded.
 	virtual void NotifyDatabaseRefreshed() { RefreshCustomData(); } // FUNCTION: SHH 0x10df8c80
 
 	virtual void DebugText(TArray<TString>& debugText, TAI* pAI) const;

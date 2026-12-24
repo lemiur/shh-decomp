@@ -2,7 +2,7 @@
 #define SHV_HUMANHEADTRACKING_H
 
 #include "StdMathTrig.h"
-
+// Smoothed head turn of a human character. LastX (sideways) and LastZ (up and down) are the current angles.
 struct HeadTrackingVariables
 {
 	bool Enabled;
@@ -16,7 +16,7 @@ struct HeadTrackingVariables
 	void Init() { Enabled = false; Tracking = false; TrackVertical = true; X_TrackRate = 2.0f; Z_TrackRate = 2.0f; LastX = 0.0f; LastZ = 0.0f; } // FUNCTION: SHH 0x108d2630
 	void Update(float newX, float newZ, bool bInPrecision);
 };
-
+// Moves the head angles toward a direction, at most 2 degrees per call. Can stop at the mirrored angle.
 inline void HeadTrackingVariables::Update(float newX, float newZ, bool bInPrecision) // FUNCTION: SHH 0x10afa4c0
 {
 	float rMaxTrackingRate = bInPrecision ? 1.5f : 2.0f;

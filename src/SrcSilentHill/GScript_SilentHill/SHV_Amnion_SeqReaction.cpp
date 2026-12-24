@@ -11,9 +11,9 @@
 
 
 
-
-
-
+// Head forward: reaction to a hit on the front left leg. At the end, the weapon the target holds decides how
+// much damage is counted against the leg armor; enough of it leads to the big head reaction. In the sequence
+// names, R1 is a light flinch, R2 a leg hit and R3 the big reaction.
 short sq_idx_Amnion_HF_R2_FrontL;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R2_FrontL, char_script_Amnion, "Amnion_HF_R2_FrontL", sq_idx_Amnion_HF_R2_FrontL) // FUNCTION: SHH 0x10ab8410
 
@@ -31,7 +31,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R2_FrontL) // FUNCTION: SHH 0x10ab8490
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R2_FrontL, char_script_Amnion) // FUNCTION: SHH 0x10ab8590
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R2_FrontL)
-
+// Head forward: reaction to a hit on the front right leg, which counts against the leg armor.
 short sq_idx_Amnion_HF_R2_FrontR;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R2_FrontR, char_script_Amnion, "Amnion_HF_R2_FrontR", sq_idx_Amnion_HF_R2_FrontR) // FUNCTION: SHH 0x10ab85c0
 
@@ -49,7 +49,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R2_FrontR) // FUNCTION: SHH 0x10ab8640
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R2_FrontR, char_script_Amnion) // FUNCTION: SHH 0x10ab8740
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R2_FrontR)
-
+// Head forward: reaction to a hit on the back left leg, which counts against the leg armor.
 short sq_idx_Amnion_HF_R2_BackL;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R2_BackL, char_script_Amnion, "Amnion_HF_R2_BackL", sq_idx_Amnion_HF_R2_BackL) // FUNCTION: SHH 0x10ab8770
 
@@ -67,7 +67,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R2_BackL) // FUNCTION: SHH 0x10ab87f0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R2_BackL, char_script_Amnion) // FUNCTION: SHH 0x10ab88f0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R2_BackL)
-
+// Head forward: reaction to a hit on the back right leg, which counts against the leg armor.
 short sq_idx_Amnion_HF_R2_BackR;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R2_BackR, char_script_Amnion, "Amnion_HF_R2_BackR", sq_idx_Amnion_HF_R2_BackR) // FUNCTION: SHH 0x10ab8920
 
@@ -85,7 +85,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R2_BackR) // FUNCTION: SHH 0x10ab89a0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R2_BackR, char_script_Amnion) // FUNCTION: SHH 0x10ab8aa0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R2_BackR)
-
+// Light flinch from a hit to the head, with a head wound effect.
 short sq_idx_Amnion_HF_R1_HeadHit;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R1_HeadHit, char_script_Amnion, "Amnion_HF_R1_HeadHit", sq_idx_Amnion_HF_R1_HeadHit) // FUNCTION: SHH 0x10ab8ad0
 
@@ -106,7 +106,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_HeadHit) // FUNCTION: SHH 0x10ab8b50
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R1_HeadHit, char_script_Amnion) // FUNCTION: SHH 0x10ab8d70
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R1_HeadHit)
-
+// Flinch from a projectile. Three within 4 seconds set bProjImmune, the ARMORED condition, for 3.5 seconds.
 short sq_idx_Amnion_HF_R1_ProjectileHit;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R1_ProjectileHit, char_script_Amnion, "Amnion_HF_R1_ProjectileHit", sq_idx_Amnion_HF_R1_ProjectileHit) // FUNCTION: SHH 0x10ab8da0
 
@@ -131,7 +131,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_ProjectileHit) // FUNCTION: SHH 0x10ab8e
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R1_ProjectileHit, char_script_Amnion) // FUNCTION: SHH 0x10ab8fa0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R1_ProjectileHit)
-
+// Light flinch from a hit to the head from the left, with the matching wound effect.
 short sq_idx_Amnion_HF_R1_HeadHitL;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R1_HeadHitL, char_script_Amnion, "Amnion_HF_R1_HeadHitL", sq_idx_Amnion_HF_R1_HeadHitL) // FUNCTION: SHH 0x10ab8fd0
 
@@ -152,7 +152,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_HeadHitL) // FUNCTION: SHH 0x10ab9050
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R1_HeadHitL, char_script_Amnion) // FUNCTION: SHH 0x10ab9270
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R1_HeadHitL)
-
+// Light flinch from a hit to the head from the right, with the matching wound effect.
 short sq_idx_Amnion_HF_R1_HeadHitR;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R1_HeadHitR, char_script_Amnion, "Amnion_HF_R1_HeadHitR", sq_idx_Amnion_HF_R1_HeadHitR) // FUNCTION: SHH 0x10ab92a0
 
@@ -173,7 +173,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_HeadHitR) // FUNCTION: SHH 0x10ab9320
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R1_HeadHitR, char_script_Amnion) // FUNCTION: SHH 0x10ab9540
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R1_HeadHitR)
-
+// Light flinch that drives the head down, with a head wound effect.
 short sq_idx_Amnion_HF_R1_HeadHitD;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R1_HeadHitD, char_script_Amnion, "Amnion_HF_R1_HeadHitD", sq_idx_Amnion_HF_R1_HeadHitD) // FUNCTION: SHH 0x10ab9570
 
@@ -194,7 +194,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_HeadHitD) // FUNCTION: SHH 0x10ab95f0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R1_HeadHitD, char_script_Amnion) // FUNCTION: SHH 0x10ab9810
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R1_HeadHitD)
-
+// Big head reaction, immune to damage: the leg armor is broken or the health has passed the next mark.
 short sq_idx_Amnion_HF_R3_HeadHit;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R3_HeadHit, char_script_Amnion, "Amnion_HF_R3_HeadHit", sq_idx_Amnion_HF_R3_HeadHit) // FUNCTION: SHH 0x10ab9840
 
@@ -225,7 +225,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R3_HeadHit) // FUNCTION: SHH 0x10ab98c0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R3_HeadHit, char_script_Amnion) // FUNCTION: SHH 0x10ab9ea0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R3_HeadHit)
-
+// Flinch from a hit to the head while the right arm is stuck. Returns to the stuck loop.
 short sq_idx_Amnion_HF_R1_RArmStuckHeadHit;
 SCRIPT_SEQUENCE(seq_Amnion_HF_R1_RArmStuckHeadHit, char_script_Amnion, "Amnion_HF_R1_RArmStuckHeadHit", sq_idx_Amnion_HF_R1_RArmStuckHeadHit) // FUNCTION: SHH 0x10ab9ed0
 
@@ -244,7 +244,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_HF_R1_RArmStuckHeadHit) // FUNCTION: SHH 0x10a
 SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_R1_RArmStuckHeadHit, char_script_Amnion) // FUNCTION: SHH 0x10aba070
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_R1_RArmStuckHeadHit)
-
+// Another way of pulling the stuck right arm free, without dust. Immune to damage meanwhile.
 short sq_idx_Amnion_HF_RArmStuck_Breakout;
 SCRIPT_SEQUENCE(seq_Amnion_HF_RArmStuck_Breakout, char_script_Amnion, "Amnion_HF_RArmStuck_Breakout", sq_idx_Amnion_HF_RArmStuck_Breakout) // FUNCTION: SHH 0x10aba0a0
 
@@ -270,8 +270,8 @@ SCRIPT_SEQUENCE_TICK(seq_Amnion_HF_RArmStuck_Breakout, char_script_Amnion) // FU
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_HF_RArmStuck_Breakout)
 
 
-
-
+// Belly forward: reaction to a hit on the front left leg. The four leg reactions of this form share a counter:
+// every second one leads to the big stomach reaction and allows the two-arm smash.
 short sq_idx_Amnion_BF_R2_FrontL;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R2_FrontL, char_script_Amnion, "Amnion_BF_R2_FrontL", sq_idx_Amnion_BF_R2_FrontL) // FUNCTION: SHH 0x10aba300
 
@@ -300,7 +300,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R2_FrontL) // FUNCTION: SHH 0x10aba390
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R2_FrontL, char_script_Amnion) // FUNCTION: SHH 0x10aba4f0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R2_FrontL)
-
+// Belly forward: reaction to a hit on the front right leg. Every second leg hit leads to the big reaction.
 short sq_idx_Amnion_BF_R2_FrontR;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R2_FrontR, char_script_Amnion, "Amnion_BF_R2_FrontR", sq_idx_Amnion_BF_R2_FrontR) // FUNCTION: SHH 0x10aba520
 
@@ -329,7 +329,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R2_FrontR) // FUNCTION: SHH 0x10aba5b0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R2_FrontR, char_script_Amnion) // FUNCTION: SHH 0x10aba710
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R2_FrontR)
-
+// Belly forward: reaction to a hit on the back left leg. Every second leg hit leads to the big reaction.
 short sq_idx_Amnion_BF_R2_BackL;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R2_BackL, char_script_Amnion, "Amnion_BF_R2_BackL", sq_idx_Amnion_BF_R2_BackL) // FUNCTION: SHH 0x10aba740
 
@@ -358,7 +358,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R2_BackL) // FUNCTION: SHH 0x10aba7d0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R2_BackL, char_script_Amnion) // FUNCTION: SHH 0x10aba930
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R2_BackL)
-
+// Belly forward: reaction to a hit on the back right leg. Every second leg hit leads to the big reaction.
 short sq_idx_Amnion_BF_R2_BackR;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R2_BackR, char_script_Amnion, "Amnion_BF_R2_BackR", sq_idx_Amnion_BF_R2_BackR) // FUNCTION: SHH 0x10aba960
 
@@ -387,7 +387,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R2_BackR) // FUNCTION: SHH 0x10aba9f0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R2_BackR, char_script_Amnion) // FUNCTION: SHH 0x10abab50
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R2_BackR)
-
+// Flinch from a stomach hit. Three in 4 seconds set bProjImmune, the ARMORED condition, for 3.5 seconds.
 short sq_idx_Amnion_BF_R1_StomachHit;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R1_StomachHit, char_script_Amnion, "Amnion_BF_R1_StomachHit", sq_idx_Amnion_BF_R1_StomachHit) // FUNCTION: SHH 0x10abab80
 
@@ -413,7 +413,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_StomachHit) // FUNCTION: SHH 0x10abac10
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R1_StomachHit, char_script_Amnion) // FUNCTION: SHH 0x10abad90
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R1_StomachHit)
-
+// Flinch from a hit to the left side of the stomach. Does not count toward the projectile immunity.
 short sq_idx_Amnion_BF_R1_StomachHitL;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R1_StomachHitL, char_script_Amnion, "Amnion_BF_R1_StomachHitL", sq_idx_Amnion_BF_R1_StomachHitL) // FUNCTION: SHH 0x10abadc0
 
@@ -432,7 +432,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_StomachHitL) // FUNCTION: SHH 0x10abae50
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R1_StomachHitL, char_script_Amnion) // FUNCTION: SHH 0x10abaf60
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R1_StomachHitL)
-
+// Flinch from a hit to the right side of the stomach. Does not count toward the projectile immunity.
 short sq_idx_Amnion_BF_R1_StomachHitR;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R1_StomachHitR, char_script_Amnion, "Amnion_BF_R1_StomachHitR", sq_idx_Amnion_BF_R1_StomachHitR) // FUNCTION: SHH 0x10abaf90
 
@@ -451,7 +451,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_StomachHitR) // FUNCTION: SHH 0x10abb020
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R1_StomachHitR, char_script_Amnion) // FUNCTION: SHH 0x10abb130
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R1_StomachHitR)
-
+// Flinch from a downward hit to the stomach. Does not count toward the projectile immunity.
 short sq_idx_Amnion_BF_R1_StomachHitD;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R1_StomachHitD, char_script_Amnion, "Amnion_BF_R1_StomachHitD", sq_idx_Amnion_BF_R1_StomachHitD) // FUNCTION: SHH 0x10abb160
 
@@ -470,7 +470,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_StomachHitD) // FUNCTION: SHH 0x10abb1f0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R1_StomachHitD, char_script_Amnion) // FUNCTION: SHH 0x10abb300
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R1_StomachHitD)
-
+// Big stomach reaction. Then smashes a target within 240 units, or allows only smashes for up to 10 seconds.
 short sq_idx_Amnion_BF_R3_StomachHit;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R3_StomachHit, char_script_Amnion, "Amnion_BF_R3_StomachHit", sq_idx_Amnion_BF_R3_StomachHit) // FUNCTION: SHH 0x10abb330
 
@@ -505,7 +505,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R3_StomachHit) // FUNCTION: SHH 0x10abb3d0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R3_StomachHit, char_script_Amnion) // FUNCTION: SHH 0x10abb590
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R3_StomachHit)
-
+// Flinch from a stomach hit while both arms are stuck. Returns to the stuck loop.
 short sq_idx_Amnion_BF_R1_TwoArmsStuckStomach;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R1_TwoArmsStuckStomach, char_script_Amnion, "Amnion_BF_R1_TwoArmsStuckStomach", sq_idx_Amnion_BF_R1_TwoArmsStuckStomach) // FUNCTION: SHH 0x10abb5c0
 
@@ -525,7 +525,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_TwoArmsStuckStomach) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R1_TwoArmsStuckStomach, char_script_Amnion) // FUNCTION: SHH 0x10abb770
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R1_TwoArmsStuckStomach)
-
+// Flinch from a downward attack while both arms are stuck. Returns to the stuck loop.
 short sq_idx_Amnion_BF_R1_TwoArmsStuckStomachD;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R1_TwoArmsStuckStomachD, char_script_Amnion, "Amnion_BF_R1_TwoArmsStuckStomachD", sq_idx_Amnion_BF_R1_TwoArmsStuckStomachD) // FUNCTION: SHH 0x10abb7a0
 
@@ -545,7 +545,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_TwoArmsStuckStomachD) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R1_TwoArmsStuckStomachD, char_script_Amnion) // FUNCTION: SHH 0x10abb950
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R1_TwoArmsStuckStomachD)
-
+// Pulls both arms free when the 10 seconds of being stuck are over. Immune to damage meanwhile.
 short sq_idx_Amnion_BF_TwoArmsStuck_Breakout;
 SCRIPT_SEQUENCE(seq_Amnion_BF_TwoArmsStuck_Breakout, char_script_Amnion, "Amnion_BF_TwoArmsStuck_Breakout", sq_idx_Amnion_BF_TwoArmsStuck_Breakout) // FUNCTION: SHH 0x10abb980
 
@@ -574,7 +574,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_TwoArmsStuck_Breakout) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_TwoArmsStuck_Breakout, char_script_Amnion) // FUNCTION: SHH 0x10abbc00
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_TwoArmsStuck_Breakout)
-
+// Falls into the stun at critical health, immune to damage. Makes the player target the Amnion.
 short sq_idx_Amnion_BF_IdleToStun;
 SCRIPT_SEQUENCE(seq_Amnion_BF_IdleToStun, char_script_Amnion, "Amnion_BF_IdleToStun", sq_idx_Amnion_BF_IdleToStun) // FUNCTION: SHH 0x10abbc30
 
@@ -610,7 +610,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_IdleToStun) // FUNCTION: SHH 0x10abbcc0
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_IdleToStun, char_script_Amnion) // FUNCTION: SHH 0x10abbec0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_IdleToStun)
-
+// Flinch from a stomach hit during the stun at critical health. Returns to the stun loop.
 short sq_idx_Amnion_BF_R1_StunnedStomach;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R1_StunnedStomach, char_script_Amnion, "Amnion_BF_R1_StunnedStomach", sq_idx_Amnion_BF_R1_StunnedStomach) // FUNCTION: SHH 0x10abbef0
 
@@ -631,7 +631,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_StunnedStomach) // FUNCTION: SHH 0x10abb
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R1_StunnedStomach, char_script_Amnion) // FUNCTION: SHH 0x10abc0a0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R1_StunnedStomach)
-
+// Flinch from a downward hit during the stun at critical health. Returns to the stun loop.
 short sq_idx_Amnion_BF_R1_StunnedStomachD;
 SCRIPT_SEQUENCE(seq_Amnion_BF_R1_StunnedStomachD, char_script_Amnion, "Amnion_BF_R1_StunnedStomachD", sq_idx_Amnion_BF_R1_StunnedStomachD) // FUNCTION: SHH 0x10abc0d0
 
@@ -652,7 +652,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Amnion_BF_R1_StunnedStomachD) // FUNCTION: SHH 0x10ab
 SCRIPT_SEQUENCE_TICK(seq_Amnion_BF_R1_StunnedStomachD, char_script_Amnion) // FUNCTION: SHH 0x10abc280
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Amnion_BF_R1_StunnedStomachD)
-
+// Answer to the player's finisher: puts the player's weapon away and sends the Amnion's first trigger event.
 short sq_idx_Amnion_DeathSeq;
 SCRIPT_SEQUENCE(seq_Amnion_DeathSeq, char_script_Amnion, "Amnion_DeathSeq", sq_idx_Amnion_DeathSeq) // FUNCTION: SHH 0x10abc2b0
 

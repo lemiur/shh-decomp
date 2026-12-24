@@ -11,7 +11,7 @@
 
 
 
-
+// Joshua walks forward, in a loop.
 short sq_idx_Josh_WalkF;
 SCRIPT_SEQUENCE(seq_Josh_WalkF, char_script_Joshua, "Josh_WalkF", sq_idx_Josh_WalkF) // FUNCTION: SHH 0x10920f30
 
@@ -31,7 +31,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_WalkF, char_script_Joshua) // FUNCTION: SHH 0x1092
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_WalkF)
 
 
-
+// Joshua runs forward, in a loop.
 short sq_idx_Josh_RunF;
 SCRIPT_SEQUENCE(seq_Josh_RunF, char_script_Joshua, "Josh_RunF", sq_idx_Josh_RunF) // FUNCTION: SHH 0x109210b0
 
@@ -51,7 +51,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_RunF, char_script_Joshua) // FUNCTION: SHH 0x10921
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_RunF)
 
 
-
+// Quarter turn to the left. The clip's own movement is switched off while it plays.
 short sq_idx_Josh_TurnL_90;
 SCRIPT_SEQUENCE(seq_Josh_TurnL_90, char_script_Joshua, "Josh_TurnL_90", sq_idx_Josh_TurnL_90) // FUNCTION: SHH 0x10921230
 
@@ -75,7 +75,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_TurnL_90, char_script_Joshua) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_TurnL_90)
 
 
-
+// Quarter turn to the right. The clip's own movement is switched off while it plays.
 short sq_idx_Josh_TurnR_90;
 SCRIPT_SEQUENCE(seq_Josh_TurnR_90, char_script_Joshua, "Josh_TurnR_90", sq_idx_Josh_TurnR_90) // FUNCTION: SHH 0x10921440
 
@@ -99,7 +99,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_TurnR_90, char_script_Joshua) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_TurnR_90)
 
 
-
+// Half turn over the left side. The clip's own movement is switched off while it plays.
 short sq_idx_Josh_TurnL_180;
 SCRIPT_SEQUENCE(seq_Josh_TurnL_180, char_script_Joshua, "Josh_TurnL_180", sq_idx_Josh_TurnL_180) // FUNCTION: SHH 0x10921650
 
@@ -123,7 +123,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_TurnL_180, char_script_Joshua) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_TurnL_180)
 
 
-
+// Half turn over the right side. The clip's own movement is switched off while it plays.
 short sq_idx_Josh_TurnR_180;
 SCRIPT_SEQUENCE(seq_Josh_TurnR_180, char_script_Joshua, "Josh_TurnR_180", sq_idx_Josh_TurnR_180) // FUNCTION: SHH 0x10921860
 
@@ -146,8 +146,8 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_TurnR_180, char_script_Joshua) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_TurnR_180)
 
-
-
+// Half turn to the right that ends in a running pose. It does not start the run itself, and the clip's own
+// movement is switched off while it plays.
 short sq_idx_Josh_TurnR_180_torun;
 SCRIPT_SEQUENCE(seq_Josh_TurnR_180_torun, char_script_Joshua, "Josh_TurnR_180_torun", sq_idx_Josh_TurnR_180_torun) // FUNCTION: SHH 0x10921a70
 
@@ -171,7 +171,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_TurnR_180_torun, char_script_Joshua) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_TurnR_180_torun)
 
 
-
+// Quarter turn to the right out of which Joshua starts to run. Cannot be interrupted by normal moves.
 short sq_idx_Josh_TurnR_90_ToRun;
 SCRIPT_SEQUENCE(seq_Josh_TurnR_90_ToRun, char_script_Joshua, "Josh_TurnR_90_ToRun", sq_idx_Josh_TurnR_90_ToRun) // FUNCTION: SHH 0x10921c80
 
@@ -193,7 +193,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_TurnR_90_ToRun, char_script_Joshua) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_TurnR_90_ToRun)
 
 
-
+// Quarter turn to the left out of which Joshua starts to run. Cannot be interrupted by normal moves.
 short sq_idx_Josh_TurnL_90_ToRun;
 SCRIPT_SEQUENCE(seq_Josh_TurnL_90_ToRun, char_script_Joshua, "Josh_TurnL_90_ToRun", sq_idx_Josh_TurnL_90_ToRun) // FUNCTION: SHH 0x10921e50
 
@@ -215,7 +215,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_TurnL_90_ToRun, char_script_Joshua) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_TurnL_90_ToRun)
 
 
-
+// Joshua stands idle, in a loop. The one-time idle clips below return here.
 short sq_idx_Josh_Idle;
 SCRIPT_SEQUENCE(seq_Josh_Idle, char_script_Joshua, "Josh_Idle", sq_idx_Josh_Idle) // FUNCTION: SHH 0x10922020
 
@@ -234,7 +234,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_Idle, char_script_Joshua) // FUNCTION: SHH 0x10922
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_Idle)
 
 
-
+// Joshua looks around once, then returns to the idle loop.
 short sq_idx_Josh_Idle_Look1;
 SCRIPT_SEQUENCE(seq_Josh_Idle_Look1, char_script_Joshua, "Josh_Idle_Look1", sq_idx_Josh_Idle_Look1) // FUNCTION: SHH 0x10922190
 
@@ -255,7 +255,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_Idle_Look1, char_script_Joshua) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_Idle_Look1)
 
 
-
+// Second way of looking around, then back to the idle loop.
 short sq_idx_Josh_Idle_Look2;
 SCRIPT_SEQUENCE(seq_Josh_Idle_Look2, char_script_Joshua, "Josh_Idle_Look2", sq_idx_Josh_Idle_Look2) // FUNCTION: SHH 0x10922350
 
@@ -276,7 +276,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_Idle_Look2, char_script_Joshua) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_Idle_Look2)
 
 
-
+// Joshua sways from side to side once, then returns to the idle loop.
 short sq_idx_Josh_Idle_Sway;
 SCRIPT_SEQUENCE(seq_Josh_Idle_Sway, char_script_Joshua, "Josh_Idle_Sway", sq_idx_Josh_Idle_Sway) // FUNCTION: SHH 0x10922510
 
@@ -298,7 +298,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_Idle_Sway, char_script_Joshua) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_Idle_Sway)
 
 
-
+// Joshua cowers, in a loop that has no exit of its own.
 short sq_idx_Josh_Cower;
 SCRIPT_SEQUENCE(seq_Josh_Cower, char_script_Joshua, "Josh_Cower", sq_idx_Josh_Cower) // FUNCTION: SHH 0x109226d0
 
@@ -317,7 +317,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_Cower, char_script_Joshua) // FUNCTION: SHH 0x1092
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_Cower)
 
 
-
+// Joshua gets up from cowering and goes to the idle loop.
 short sq_idx_Josh_Cower_To_Idle;
 SCRIPT_SEQUENCE(seq_Josh_Cower_To_Idle, char_script_Joshua, "Josh_Cower_To_Idle", sq_idx_Josh_Cower_To_Idle) // FUNCTION: SHH 0x10922840
 
@@ -337,8 +337,8 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_Cower_To_Idle, char_script_Joshua) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_Cower_To_Idle)
 
-
-
+// Joshua draws on the floor, in a loop that has no exit of its own. Holds the crayon in his hand while it
+// plays.
 short sq_idx_Josh_Drawing;
 SCRIPT_SEQUENCE(seq_Josh_Drawing, char_script_Joshua, "Josh_Drawing", sq_idx_Josh_Drawing) // FUNCTION: SHH 0x10922a00
 
@@ -361,7 +361,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_Drawing, char_script_Joshua) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_Drawing)
 
 
-
+// Joshua stops drawing on the floor, gets up and goes to the idle loop.
 short sq_idx_Josh_Drawing_To_Idle;
 SCRIPT_SEQUENCE(seq_Josh_Drawing_To_Idle, char_script_Joshua, "Josh_Drawing_To_Idle", sq_idx_Josh_Drawing_To_Idle) // FUNCTION: SHH 0x10922c20
 
@@ -380,7 +380,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_Drawing_To_Idle, char_script_Joshua) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_Drawing_To_Idle)
 
 
-
+// First of three gestures with which Joshua beckons somebody to come. Returns to the idle loop.
 short sq_idx_Josh_Beckon1;
 SCRIPT_SEQUENCE(seq_Josh_Beckon1, char_script_Joshua, "Josh_Beckon1", sq_idx_Josh_Beckon1) // FUNCTION: SHH 0x10922de0
 
@@ -399,7 +399,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_Beckon1, char_script_Joshua) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_Beckon1)
 
 
-
+// Second beckoning gesture, then back to the idle loop.
 short sq_idx_Josh_Beckon2;
 SCRIPT_SEQUENCE(seq_Josh_Beckon2, char_script_Joshua, "Josh_Beckon2", sq_idx_Josh_Beckon2) // FUNCTION: SHH 0x10922fa0
 
@@ -419,7 +419,7 @@ SCRIPT_SEQUENCE_TICK(seq_Josh_Beckon2, char_script_Joshua) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Josh_Beckon2)
 
 
-
+// Third beckoning gesture, then back to the idle loop.
 short sq_idx_Josh_Beckon3;
 SCRIPT_SEQUENCE(seq_Josh_Beckon3, char_script_Joshua, "Josh_Beckon3", sq_idx_Josh_Beckon3) // FUNCTION: SHH 0x10923160
 

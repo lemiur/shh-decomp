@@ -119,13 +119,13 @@ void char_script_Nurse::InitScript() // FUNCTION: SHH 0x10a1d9f0
 }
 void char_script_Nurse::InitInLevel() // FUNCTION: SHH 0x10a1e0f0
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Nurse); }
-
+// The nurse adds no effects of its own at the start.
 void char_script_Nurse::StartFX() // FUNCTION: SHH 0x10a1e110
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Nurse); }
-
+// The nurse has no effects of its own to stop.
 void char_script_Nurse::StopFX() // FUNCTION: SHH 0x10a1e130
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Nurse); }
-
+// Relaxes a nurse that sees no target and heard nothing for 5 seconds (15 for the M13 one); light alerts her.
 void char_script_Nurse::TickScript(float elapsed) // FUNCTION: SHH 0x10a1e150
 {
 	parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -354,8 +354,8 @@ void char_script_Nurse::HandleWoundDamageType(bool& bHandled, EAICharClass& atta
 
 
 
-
-
+// Holds the stalk button for the AI and, in the stalk state, moves the nurse left, right, towards or away from
+// the target as the brain wants. Returns false in any other state, where it does not move her.
 bool char_script_Nurse::Stalk_UpdateAIInput(TAIBrain& Brain) // FUNCTION: SHH 0x10a1f3c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);

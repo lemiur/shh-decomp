@@ -13,7 +13,7 @@
 
 
 
-
+// Elle's looped idle while she stands at an interactive mesh. Nothing in the sequence itself leads on.
 short sq_idx_IMS_Female_Idle;
 SCRIPT_SEQUENCE(seq_IMS_Female_Idle, char_script_Human, "IMS_Female_Idle", sq_idx_IMS_Female_Idle) // FUNCTION: SHH 0x10b7fa60
 
@@ -44,8 +44,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Idle)
 
 
 
-
-
+// Elle steps up to the valve and takes hold of it, then the mesh goes on to its "Turn" state. An interruption
+// will rewind the mesh animation. As in all valve sequences here, attacks cannot harm her while it plays.
 short sq_idx_IMS_Female_ValveTurn_In;
 SCRIPT_SEQUENCE(seq_IMS_Female_ValveTurn_In, char_script_Human, "IMS_Female_ValveTurn_In", sq_idx_IMS_Female_ValveTurn_In) // FUNCTION: SHH 0x10b7fbf0
 
@@ -70,8 +70,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_In, char_script_Human) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_In)
 
-
-
+// Elle holds the valve and waits. The light-attack button (command 5) starts the turn. The dodge button
+// (command 6), or 15 seconds of waiting, makes her let go.
 short sq_idx_IMS_Female_ValveTurn_Idle;
 SCRIPT_SEQUENCE(seq_IMS_Female_ValveTurn_Idle, char_script_Human, "IMS_Female_ValveTurn_Idle", sq_idx_IMS_Female_ValveTurn_Idle) // FUNCTION: SHH 0x10b7fe50
 
@@ -105,8 +105,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_Idle, char_script_Human) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_Idle)
 
-
-
+// First part of the valve turn (frames 0 to 130), with the opening sound of the sewer door or the lair gate,
+// depending on the map. Leads to "HandSwitch1".
 short sq_idx_IMS_Female_ValveTurn_Rotate;
 SCRIPT_SEQUENCE(seq_IMS_Female_ValveTurn_Rotate, char_script_Human, "IMS_Female_ValveTurn_Rotate", sq_idx_IMS_Female_ValveTurn_Rotate) // FUNCTION: SHH 0x10b80110
 
@@ -140,8 +140,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_Rotate, char_script_Human) // FUNC
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_Rotate)
 
-
-
+// Elle changes her grip after the first part of the turn (frames 130 to 248 of the same clip). Leads to
+// "Turn2".
 short sq_idx_IMS_Female_ValveTurn_HandSwitch1;
 SCRIPT_SEQUENCE(seq_IMS_Female_ValveTurn_HandSwitch1, char_script_Human, "IMS_Female_ValveTurn_HandSwitch1", sq_idx_IMS_Female_ValveTurn_HandSwitch1) // FUNCTION: SHH 0x10b803f0
 
@@ -166,7 +166,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_HandSwitch1, char_script_Human) //
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_HandSwitch1)
 
-
+// Second part of the valve turn (frames 248 to 380). Leads to the mesh state "HandSwitch2".
 short sq_idx_IMS_Female_ValveTurn_Rotate2;
 SCRIPT_SEQUENCE(seq_IMS_Female_ValveTurn_Rotate2, char_script_Human, "IMS_Female_ValveTurn_Rotate2", sq_idx_IMS_Female_ValveTurn_Rotate2) // FUNCTION: SHH 0x10b80650
 
@@ -191,7 +191,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_Rotate2, char_script_Human) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_Rotate2)
 
-
+// Elle changes her grip a second time (frame 420 to the end of the clip). Leads to the mesh state "Turn3".
 short sq_idx_IMS_Female_ValveTurn_HandSwitch2;
 SCRIPT_SEQUENCE(seq_IMS_Female_ValveTurn_HandSwitch2, char_script_Human, "IMS_Female_ValveTurn_HandSwitch2", sq_idx_IMS_Female_ValveTurn_HandSwitch2) // FUNCTION: SHH 0x10b808b0
 
@@ -216,7 +216,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_HandSwitch2, char_script_Human) //
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_HandSwitch2)
 
-
+// Third part of the valve turn: the first 130 frames again. Leads to the mesh state "HoldOpen".
 short sq_idx_IMS_Female_ValveTurn_Rotate3;
 SCRIPT_SEQUENCE(seq_IMS_Female_ValveTurn_Rotate3, char_script_Human, "IMS_Female_ValveTurn_Rotate3", sq_idx_IMS_Female_ValveTurn_Rotate3) // FUNCTION: SHH 0x10b80b10
 
@@ -245,7 +245,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_Rotate3, char_script_Human) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_Rotate3)
 
-
+// Elle holds the valve open, almost still, for up to 15 seconds. The closing sound plays when she lets go.
 short sq_idx_IMS_Female_ValveTurn_Hold_Open;
 SCRIPT_SEQUENCE(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human, "IMS_Female_ValveTurn_Hold_Open", sq_idx_IMS_Female_ValveTurn_Hold_Open) // FUNCTION: SHH 0x10b80e50
 
@@ -296,7 +296,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_ValveTurn_Hold_Open, char_script_Human) // F
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_Hold_Open)
 
-
+// Elle lets go of the valve: ends the use of the mesh at once and returns to normal behavior.
 short sq_idx_IMS_Female_ValveTurn_Out;
 SCRIPT_SEQUENCE(seq_IMS_Female_ValveTurn_Out, char_script_Human, "IMS_Female_ValveTurn_Out", sq_idx_IMS_Female_ValveTurn_Out) // FUNCTION: SHH 0x10b812c0
 
@@ -354,8 +354,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_ValveTurn_Out)
 
 
 
-
-
+// Elle takes hold of the crank valve, her held item fading out of view, then the mesh goes on to "Turn".
+// Despite the name, this set for Elle needs no button mashing. Attacks cannot harm her during it.
 short sq_idx_ValveTurnMash_In_Female;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_In_Female, char_script_Human, "ValveTurnMash_In_Female", sq_idx_ValveTurnMash_In_Female) // FUNCTION: SHH 0x10b81520
 
@@ -382,8 +382,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_In_Female, char_script_Human) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_In_Female)
 
-
-
+// First turn of the crank, together with the valve's own animation. Plays the opening sound of the sewer door
+// or the lair gate, depending on the type of the mesh. Leads to "Turn2".
 short sq_idx_ValveTurnMash_Rotate_Female;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Rotate_Female, char_script_Human, "ValveTurnMash_Rotate_Female", sq_idx_ValveTurnMash_Rotate_Female) // FUNCTION: SHH 0x10b81770
 
@@ -420,7 +420,7 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Rotate_Female, char_script_Human) // FUNC
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Rotate_Female)
 
 
-
+// Second turn of the crank: the same clip and sounds as the first one. Leads to the mesh state "Turn3".
 short sq_idx_ValveTurnMash_Rotate2_Female;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Rotate2_Female, char_script_Human, "ValveTurnMash_Rotate2_Female", sq_idx_ValveTurnMash_Rotate2_Female) // FUNCTION: SHH 0x10b81c20
 
@@ -451,7 +451,7 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Rotate2_Female, char_script_Human) // FUN
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Rotate2_Female)
 
 
-
+// Third turn of the crank: the same clip and sounds as the first one. Leads to the mesh state "HoldOpen".
 short sq_idx_ValveTurnMash_Rotate3_Female;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Rotate3_Female, char_script_Human, "ValveTurnMash_Rotate3_Female", sq_idx_ValveTurnMash_Rotate3_Female) // FUNCTION: SHH 0x10b820d0
 
@@ -481,8 +481,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Rotate3_Female, char_script_Human) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Rotate3_Female)
 
-
-
+// Elle holds the crank for 15 seconds, in a loop. Then the closing sound plays, the use of the mesh is
+// interrupted and she lets go through ValveTurnMash_Out_Early_Female.
 short sq_idx_ValveTurnMash_Hold_Open_Female;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Hold_Open_Female, char_script_Human, "ValveTurnMash_Hold_Open_Female", sq_idx_ValveTurnMash_Hold_Open_Female) // FUNCTION: SHH 0x10b82580
 
@@ -517,7 +517,7 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Hold_Open_Female, char_script_Human) // F
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Hold_Open_Female)
 
 
-
+// Elle lets go of the crank and returns to normal behavior. Her held item fades back into view.
 short sq_idx_ValveTurnMash_Out_Early_Female;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Out_Early_Female, char_script_Human, "ValveTurnMash_Out_Early_Female", sq_idx_ValveTurnMash_Out_Early_Female) // FUNCTION: SHH 0x10b82a50
 
@@ -551,7 +551,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Out_Early_Female)
 
 
 
-
+// Elle opens a door, left-hand version, then returns to normal behavior. Attacks cannot harm her meanwhile.
 short sq_idx_IMS_Female_Door_OpenLeft;
 SCRIPT_SEQUENCE(seq_IMS_Female_Door_OpenLeft, char_script_Human, "IMS_Female_Door_OpenLeft", sq_idx_IMS_Female_Door_OpenLeft) // FUNCTION: SHH 0x10b82cd0
 
@@ -578,7 +578,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_Door_OpenLeft, char_script_Human) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Door_OpenLeft)
 
 
-
+// Elle opens a door, right-hand version, then returns to normal behavior. Attacks cannot harm her meanwhile.
 short sq_idx_IMS_Female_Door_OpenRight;
 SCRIPT_SEQUENCE(seq_IMS_Female_Door_OpenRight, char_script_Human, "IMS_Female_Door_OpenRight", sq_idx_IMS_Female_Door_OpenRight) // FUNCTION: SHH 0x10b82f30
 
@@ -609,8 +609,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Door_OpenRight)
 
 
 
-
-
+// Elle vaults over a low obstacle (3-foot clip) at 1.35 times normal speed, then returns to normal behavior.
+// Attacks cannot harm her meanwhile.
 short sq_idx_IMS_Female_Vault;
 SCRIPT_SEQUENCE(seq_IMS_Female_Vault, char_script_Human, "IMS_Female_Vault", sq_idx_IMS_Female_Vault) // FUNCTION: SHH 0x10b83190
 
@@ -644,7 +644,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Vault)
 
 
 
-
+// Elle jumps across a gap of six feet, then returns to normal behavior. Attacks cannot harm her meanwhile.
 short sq_idx_IMS_Female_GapJump_SixFeet;
 SCRIPT_SEQUENCE(seq_IMS_Female_GapJump_SixFeet, char_script_Human, "IMS_Female_GapJump_SixFeet", sq_idx_IMS_Female_GapJump_SixFeet) // FUNCTION: SHH 0x10b83410
 
@@ -670,8 +670,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_GapJump_SixFeet, char_script_Human) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_GapJump_SixFeet)
 
-
-
+// Elle jumps across a gap of twelve feet, then returns to normal behavior. It plays the clip of Alex for a
+// successful jump, not one of her own.
 short sq_idx_IMS_Female_GapJump_TwelveFeet;
 SCRIPT_SEQUENCE(seq_IMS_Female_GapJump_TwelveFeet, char_script_Human, "IMS_Female_GapJump_TwelveFeet", sq_idx_IMS_Female_GapJump_TwelveFeet) // FUNCTION: SHH 0x10b83680
 
@@ -703,8 +703,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_GapJump_TwelveFeet)
 
 
 
-
-
+// Elle crouches through a low opening, then returns to normal behavior. The name says four feet, but the clip
+// is the 3-foot one. Attacks cannot harm her meanwhile.
 short sq_idx_IMS_Female_Crouch_FourFeet;
 SCRIPT_SEQUENCE(seq_IMS_Female_Crouch_FourFeet, char_script_Human, "IMS_Female_Crouch_FourFeet", sq_idx_IMS_Female_Crouch_FourFeet) // FUNCTION: SHH 0x10b838f0
 
@@ -738,7 +738,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Crouch_FourFeet)
 
 
 
-
+// Elle climbs up a 4-foot ledge, then returns to normal behavior. Attacks cannot harm her meanwhile.
 short sq_idx_IMS_Female_Ledge_4ftUp;
 SCRIPT_SEQUENCE(seq_IMS_Female_Ledge_4ftUp, char_script_Human, "IMS_Female_Ledge_4ftUp", sq_idx_IMS_Female_Ledge_4ftUp) // FUNCTION: SHH 0x10b83b60
 
@@ -765,7 +765,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_Ledge_4ftUp, char_script_Human) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Ledge_4ftUp)
 
 
-
+// Elle climbs down a 4-foot ledge, then returns to normal behavior. Attacks cannot harm her meanwhile.
 short sq_idx_IMS_Female_Ledge_4ftDown;
 SCRIPT_SEQUENCE(seq_IMS_Female_Ledge_4ftDown, char_script_Human, "IMS_Female_Ledge_4ftDown", sq_idx_IMS_Female_Ledge_4ftDown) // FUNCTION: SHH 0x10b83dd0
 
@@ -794,7 +794,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Ledge_4ftDown)
 
 
 
-
+// Elle climbs up an 8-foot ledge, then returns to normal behavior. Attacks cannot harm her meanwhile.
 short sq_idx_IMS_Female_Ledge_8ftUp;
 SCRIPT_SEQUENCE(seq_IMS_Female_Ledge_8ftUp, char_script_Human, "IMS_Female_Ledge_8ftUp", sq_idx_IMS_Female_Ledge_8ftUp) // FUNCTION: SHH 0x10b84040
 
@@ -821,7 +821,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_Ledge_8ftUp, char_script_Human) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Ledge_8ftUp)
 
 
-
+// Elle climbs down an 8-foot ledge, then returns to normal behavior. Attacks cannot harm her meanwhile.
 short sq_idx_IMS_Female_Ledge_8ftDown;
 SCRIPT_SEQUENCE(seq_IMS_Female_Ledge_8ftDown, char_script_Human, "IMS_Female_Ledge_8ftDown", sq_idx_IMS_Female_Ledge_8ftDown) // FUNCTION: SHH 0x10b842b0
 
@@ -849,7 +849,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Ledge_8ftDown)
 
 
 
-
+// Elle climbs down a 12-foot ledge, then returns to normal behavior. Attacks cannot harm her meanwhile.
 short sq_idx_IMS_Female_Ledge_12ftDown;
 SCRIPT_SEQUENCE(seq_IMS_Female_Ledge_12ftDown, char_script_Human, "IMS_Female_Ledge_12ftDown", sq_idx_IMS_Female_Ledge_12ftDown) // FUNCTION: SHH 0x10b84520
 
@@ -880,8 +880,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Ledge_12ftDown)
 
 
 
-
-
+// Elle climbs up a 12-foot ladder, then returns to normal behavior. The climb speeds up to 1.5 times normal
+// speed by the middle and slows down again toward the end.
 short sq_idx_IMS_Female_Ladder_12ftUp;
 SCRIPT_SEQUENCE(seq_IMS_Female_Ladder_12ftUp, char_script_Human, "IMS_Female_Ladder_12ftUp", sq_idx_IMS_Female_Ladder_12ftUp) // FUNCTION: SHH 0x10b84790
 
@@ -907,8 +907,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_Ladder_12ftUp, char_script_Human) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Ladder_12ftUp)
 
-
-
+// Elle climbs down a 12-foot ladder, then returns to normal behavior. As on the way up, she is fastest in the
+// middle.
 short sq_idx_IMS_Female_Ladder_12ftDown;
 SCRIPT_SEQUENCE(seq_IMS_Female_Ladder_12ftDown, char_script_Human, "IMS_Female_Ladder_12ftDown", sq_idx_IMS_Female_Ladder_12ftDown) // FUNCTION: SHH 0x10b84a10
 
@@ -935,8 +935,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_Ladder_12ftDown, char_script_Human) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Ladder_12ftDown)
 
 
-
-
+// Elle climbs up a 20-foot ladder, then returns to normal behavior. The speed rises to 1.5 times normal by the
+// middle and falls again.
 short sq_idx_IMS_Female_Ladder_20ftUp;
 SCRIPT_SEQUENCE(seq_IMS_Female_Ladder_20ftUp, char_script_Human, "IMS_Female_Ladder_20ftUp", sq_idx_IMS_Female_Ladder_20ftUp) // FUNCTION: SHH 0x10b84c90
 
@@ -962,8 +962,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Female_Ladder_20ftUp, char_script_Human) // FUNCTIO
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Ladder_20ftUp)
 
-
-
+// Elle climbs down a 20-foot ladder, then returns to normal behavior, with the same change of speed as on the
+// way up.
 short sq_idx_IMS_Female_Ladder_20ftDown;
 SCRIPT_SEQUENCE(seq_IMS_Female_Ladder_20ftDown, char_script_Human, "IMS_Female_Ladder_20ftDown", sq_idx_IMS_Female_Ladder_20ftDown) // FUNCTION: SHH 0x10b84f10
 
@@ -995,8 +995,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_Ladder_20ftDown)
 
 
 
-
-
+// Elle squeezes through a narrow gap (short version), then returns to normal behavior. Attacks cannot harm her
+// meanwhile.
 short sq_idx_IMS_Female_SqueezeThrough_Short;
 SCRIPT_SEQUENCE(seq_IMS_Female_SqueezeThrough_Short, char_script_Human, "IMS_Female_SqueezeThrough_Short", sq_idx_IMS_Female_SqueezeThrough_Short) // FUNCTION: SHH 0x10b85190
 
@@ -1046,8 +1046,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Female_SqueezeThrough_Short)
 
 
 
-
-
+// Elle sits in the police car in panic. At the end of the clip the car goes to its "Scared" state, whose own
+// clip leads back here, so the two alternate.
 short sq_idx_IMS_Elle_Car_Panicked;
 SCRIPT_SEQUENCE(seq_IMS_Elle_Car_Panicked, char_script_Human, "IMS_Elle_Car_Panicked", sq_idx_IMS_Elle_Car_Panicked) // FUNCTION: SHH 0x10b85400
 
@@ -1072,7 +1072,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Elle_Car_Panicked, char_script_Human) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Elle_Car_Panicked)
 
 
-
+// Elle sits in the police car, scared. At the end of the clip the car goes to its "Panicked" state.
 short sq_idx_IMS_Elle_Car_Scared;
 SCRIPT_SEQUENCE(seq_IMS_Elle_Car_Scared, char_script_Human, "IMS_Elle_Car_Scared", sq_idx_IMS_Elle_Car_Scared) // FUNCTION: SHH 0x10b85660
 
@@ -1097,7 +1097,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Elle_Car_Scared, char_script_Human) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Elle_Car_Scared)
 
 
-
+// Elle waves from the police car, then goes on to the "Scared" state.
 short sq_idx_IMS_Elle_Car_Wave;
 SCRIPT_SEQUENCE(seq_IMS_Elle_Car_Wave, char_script_Human, "IMS_Elle_Car_Wave", sq_idx_IMS_Elle_Car_Wave) // FUNCTION: SHH 0x10b858c0
 
@@ -1121,8 +1121,8 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Elle_Car_Wave, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Elle_Car_Wave)
 
-
-
+// Elle sits still in the torture chair. First of four clips that follow each other in a circle: idle, thrash,
+// squirm and head shake. The chair's state "Thrash" comes next.
 short sq_idx_IMS_Elle_Chair_Idle;
 SCRIPT_SEQUENCE(seq_IMS_Elle_Chair_Idle, char_script_Human, "IMS_Elle_Chair_Idle", sq_idx_IMS_Elle_Chair_Idle) // FUNCTION: SHH 0x10b85b20
 
@@ -1148,7 +1148,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Elle_Chair_Idle, char_script_Human) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Elle_Chair_Idle)
 
 
-
+// Elle thrashes in the torture chair, then goes on to the state "Squirm".
 short sq_idx_IMS_Elle_Chair_Thrash;
 SCRIPT_SEQUENCE(seq_IMS_Elle_Chair_Thrash, char_script_Human, "IMS_Elle_Chair_Thrash", sq_idx_IMS_Elle_Chair_Thrash) // FUNCTION: SHH 0x10b85d80
 
@@ -1173,7 +1173,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Elle_Chair_Thrash, char_script_Human) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Elle_Chair_Thrash)
 
 
-
+// Elle squirms in the torture chair, then goes on to the state "Headshake".
 short sq_idx_IMS_Elle_Chair_Squirm;
 SCRIPT_SEQUENCE(seq_IMS_Elle_Chair_Squirm, char_script_Human, "IMS_Elle_Chair_Squirm", sq_idx_IMS_Elle_Chair_Squirm) // FUNCTION: SHH 0x10b85fe0
 
@@ -1198,7 +1198,7 @@ SCRIPT_SEQUENCE_TICK(seq_IMS_Elle_Chair_Squirm, char_script_Human) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Elle_Chair_Squirm)
 
 
-
+// Elle shakes her head in the torture chair, then goes back to the state "Idle".
 short sq_idx_IMS_Elle_Chair_HeadShake;
 SCRIPT_SEQUENCE(seq_IMS_Elle_Chair_HeadShake, char_script_Human, "IMS_Elle_Chair_HeadShake", sq_idx_IMS_Elle_Chair_HeadShake) // FUNCTION: SHH 0x10b86240
 

@@ -8,9 +8,9 @@
 
 
 
-
-
-
+// First slash of the three-part combo, with the right forearm. Offers the player a left dodge and resets the
+// count of dodged slashes to three; each hit takes one off. While it attacks, the Asphyxia takes only half the
+// damage of attacks up to power level 5.
 short sq_idx_Asph_SlashL;
 SCRIPT_SEQUENCE(seq_Asph_SlashL, char_script_Asphyxia, "Asph_SlashL", sq_idx_Asph_SlashL) // FUNCTION: SHH 0x10a7cc10
 
@@ -52,8 +52,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_SlashL, char_script_Asphyxia) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_SlashL)
 
-
-
+// Second slash of the combo, with the left forearm. Offers the player a right dodge and can go on to the upward
+// slash.
 short sq_idx_Asph_SlashR;
 SCRIPT_SEQUENCE(seq_Asph_SlashR, char_script_Asphyxia, "Asph_SlashR", sq_idx_Asph_SlashR) // FUNCTION: SHH 0x10a7d350
 
@@ -94,8 +94,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_SlashR, char_script_Asphyxia) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_SlashR)
 
-
-
+// Upward slash that ends the combo. After a hit the Asphyxia steps back. Otherwise it waits in idle, and the
+// more slashes were dodged, the longer it delays the next attack.
 short sq_idx_Asph_SlashUp;
 SCRIPT_SEQUENCE(seq_Asph_SlashUp, char_script_Asphyxia, "Asph_SlashUp", sq_idx_Asph_SlashUp) // FUNCTION: SHH 0x10a7da80
 
@@ -152,7 +152,7 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_SlashUp, char_script_Asphyxia) // FUNCTION: SHH 0x
 	c.tTicksSpentInSeq++;
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_SlashUp)
 
-
+// Tail whip, in slow motion while the tail can hit. Offers the player a backward roll.
 short sq_idx_Asph_TailWhip;
 SCRIPT_SEQUENCE(seq_Asph_TailWhip, char_script_Asphyxia, "Asph_TailWhip", sq_idx_Asph_TailWhip) // FUNCTION: SHH 0x10a7e130
 
@@ -198,8 +198,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_TailWhip, char_script_Asphyxia) // FUNCTION: SHH 0
 	c.tTicksSpentInSeq++;
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_TailWhip)
 
-
-
+// Scream that fires projectiles from the neck in two frames out of three, until the player dodges. A hit leads
+// to the forced walk toward the player, a miss to another taunt.
 short sq_idx_Asph_Scream;
 SCRIPT_SEQUENCE(seq_Asph_Scream, char_script_Asphyxia, "Asph_Scream", sq_idx_Asph_Scream) // FUNCTION: SHH 0x10a7e9a0
 
@@ -274,8 +274,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_Scream, char_script_Asphyxia) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Scream)
 
-
-
+// Overhead smash with both forearms, used after a scream that hit. The clip slows down at the end, and the
+// Asphyxia then takes full damage.
 short sq_idx_Asph_OverheadSmash;
 SCRIPT_SEQUENCE(seq_Asph_OverheadSmash, char_script_Asphyxia, "Asph_OverheadSmash", sq_idx_Asph_OverheadSmash) // FUNCTION: SHH 0x10a7f150
 

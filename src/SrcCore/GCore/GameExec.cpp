@@ -1814,10 +1814,10 @@ void TGame::UniversalInput() // FUNCTION: SHH 0x101c1610
 
 
 
-
-
-
-
+// Runs the debug keyboard shortcuts and updates the debug displays once per frame. Ctrl+Shift with a function
+// key switches parts of the rendering. Alt, Ctrl or Shift with a letter switches cheats and debug drawing, or
+// kills, unghosts or selects characters. Comma and period change the field of view, or the fog scale while left
+// Shift is held.
 void TGame::FrameUpdate_Input(float elapsed, bool isActive) // FUNCTION: SHH 0x101c19d0
 {
 	if (!m_pSelectedPlayer)
@@ -2424,7 +2424,7 @@ void TGame::FrameUpdate_Input(float elapsed, bool isActive) // FUNCTION: SHH 0x1
 
 
 }
-
+// Always returns false: there is no launcher to go back to when a map name is not valid.
 bool BootToLauncher() // FUNCTION: SHH 0x101c6f10 // Verify the PC launcher branch.
 {
 	return false;
@@ -3019,9 +3019,9 @@ unsigned int TGame::ProcessRenderFlags() // FUNCTION: SHH 0x101c8390
 #undef SET_DEBUG_RENDER_MODE
 
 
-
-
-
+// Draws one frame: the game, the UI, the debug windows, the console and the build label. Without drawGame, or
+// while a map change is queued, the game and the UI are left out. Also saves screenshots: F7, Ctrl+Shift+F12
+// for high resolution, and every frame during a capture. bufferSwap has no effect, because EndFrame is empty.
 void TGame::Render(bool drawGame, bool bufferSwap, float elapsed) // FUNCTION: SHH 0x101c8cb0
 {
 	TTimerManager::PushGroup(__FILE__, __LINE__, TIMERCAT_RENDERING);
@@ -3346,7 +3346,7 @@ void TGame::Render(bool drawGame, bool bufferSwap, float elapsed) // FUNCTION: S
 
 	TTimerManager::PopGroup(TIMERCAT_RENDERING);
 }
-
+// Draws a faint build or demo label at the lower right of the screen, unless secretSwitch is set.
 void TGame::RenderWatermark() // FUNCTION: SHH 0x101ca1d0
 {
 
@@ -3410,7 +3410,7 @@ void TGame::RenderWatermark() // FUNCTION: SHH 0x101ca1d0
 
 
 }
-
+// Draws the version and the game's own debug lines on a black box at the lower left of the screen.
 void TGame::RenderVersion() // FUNCTION: SHH 0x101ca4f0
 {
 	char version[256];
@@ -3457,7 +3457,7 @@ void TGame::RenderVersion() // FUNCTION: SHH 0x101ca4f0
 		TRndFont::DrawASCIIString(vPos.x, vPos.y, pLine, VersionColor, 0.5f, 0.5f, -1, -1);
 	}
 }
-
+// Gives the render camera the game camera's transform or, without a valid map, that of a free debug camera.
 void TGame::GetCameraWorldTransform(float elapsed) // FUNCTION: SHH 0x101ca8e0
 {
 	ICameraControlManager* pCameraManager = rtti_cast<ICameraControlManager>(TGO::GetCamera());
@@ -3600,7 +3600,7 @@ ICharacter* TGame::GetPrimaryCharacter() // FUNCTION: SHH 0x101caee0
 	return pPlayer;
 }
 
-
+// Returns the primary character's grapple partner, or else the character nearest to it. Null if there is none.
 ICharacter* TGame::GetSecondaryCharacter() // FUNCTION: SHH 0x101cb090
 {
 	ICharacter* pPrimary = GetPrimaryCharacter();
@@ -3638,7 +3638,7 @@ ICharacter* TGame::GetSelectedPlayer() // FUNCTION: SHH 0x101cb360
 	return rtti_cast<ICharacter>(m_pSelectedPlayer);
 }
 
-
+// Swaps the player between input streams 0 and 1. The nearest character gets stream 1, or none in turn.
 void TGame::ToggleInputStreams() // FUNCTION: SHH 0x101cb380
 {
 	ICharacter* unk1 = GetPrimaryCharacter();
@@ -3660,7 +3660,7 @@ void TGame::ToggleInputStreams() // FUNCTION: SHH 0x101cb380
 	}
 
 }
-
+// Hands control from the player to the nearest character on stream 1, or back. Ignores inputStreamId.
 void TGame::SwapForAIStream(int inputStreamId) // FUNCTION: SHH 0x101cb3e0
 {
 	ICharacter* unk1 = GetPrimaryCharacter();
@@ -3703,8 +3703,8 @@ int TGame::GetPlayerInputStreamBinding() // FUNCTION: SHH 0x101cb440 // Verify t
 
 
 
-
-
+// Returns a pseudo-random number from 0 to 1, both included. The sequence is the same in every run and soon
+// repeats, because only 15 bits are kept from one call to the next.
 float TGame::GetRandomNormalizedFloat() // FUNCTION: SHH 0x101cb480 // Verify the retail function-local seed referent.
 {
 	static int seed = 127;
@@ -3725,8 +3725,8 @@ float TGame::GetRandomNormalizedFloat() // FUNCTION: SHH 0x101cb480 // Verify th
 
 
 
-
-
+// Returns the vertical acceleration due to gravity, which is negative because it points down, or 0 while
+// gravity is switched off.
 float TGame::GetGravity() // FUNCTION: SHH 0x101cb4f0 // Verify the gravity-disabled return.
 {
 	if (!IStandard->base.pIF->pDynamicParams->gravity)
@@ -3734,7 +3734,7 @@ float TGame::GetGravity() // FUNCTION: SHH 0x101cb4f0 // Verify the gravity-disa
 	else
 		return -IStandard->base.pIF->pDynamicParams->magGravity;
 }
-
+// Same, as a vector: straight down along the y axis, or zero while gravity is switched off.
 void TGame::GetGravity(TVector& gravity) // FUNCTION: SHH 0x101cb530 // Verify vector helper expansion.
 {
 	if (!IStandard->base.pIF->pDynamicParams->gravity)
@@ -3783,7 +3783,7 @@ void TGame::RestoreAllPositions() // FUNCTION: SHH 0x101cb6a0
 
 }
 
-
+// Returns the character nearest to the camera that passes the filters, or null. The player never counts.
 ICharacter* TGame::GetNearestCharacterToCamera(bool bGetGhostedOnly, bool bEnemiesOnly, bool bAliveOnly) // FUNCTION: SHH 0x101cb6b0
 {
 	IObject* pCamera = TGO::GetCamera();
@@ -3846,7 +3846,7 @@ void TGame::ForcePlanForNearestCharacterToCamera() // FUNCTION: SHH 0x101cba70
 	}
 }
 
-
+// Kills the character nearest to the camera, or removes it if bDeleteChar is set. Spares allies by default.
 void TGame::KillNearestCharacterToCamera(bool bDeleteChar) // FUNCTION: SHH 0x101cbae0
 {
 	ICharacter* pCharacter = GetNearestCharacterToCamera(false, !IStandard->base.pIF->pDynamicParams->bKillAlliesWhenUsingShiftK, !bDeleteChar);
@@ -3877,9 +3877,9 @@ void TGame::KillNearestCharacterToCamera(bool bDeleteChar) // FUNCTION: SHH 0x10
 
 
 
-
-
-
+// Destroys, after two seconds, every character except the primary one and the one nearest to it. Allies do not
+// count as the nearest unless bKillAlliesWhenUsingShiftK is set, so they are destroyed too. Ghosted characters
+// are left alone.
 void TGame::KillAllButNearestCharacterToPlayer() // FUNCTION: SHH 0x101cbd40
 {
 	ICharacter* pPrimary = GetPrimaryCharacter();
@@ -3935,9 +3935,9 @@ void TGame::KillAllButNearestCharacterToPlayer() // FUNCTION: SHH 0x101cbd40
 
 
 
-
-
-
+// Destroys, after two seconds, every character except the primary one, not only the visible ones. Allies are
+// spared unless bKillAlliesWhenUsingShiftK is set. Ghosted characters are left alone, as are those that were
+// already destroyed by a debug command.
 void TGame::KillAllVisibleCharacters() // FUNCTION: SHH 0x101cc1f0
 {
 	TArray<ICharacter*> dCharacter;
@@ -4019,7 +4019,7 @@ void TGame::UnghostAllCharacters() // FUNCTION: SHH 0x101cc5e0
 		}
 	}
 }
-
+// Switches the AI of all characters off or on again.
 void TGame::ToggleAllAICharsFreeze() // FUNCTION: SHH 0x101cc700 // Verify the dynamic AI flag toggle.
 {
 	IStandard->base.pIF->pDynamicParams->aiDisabled = !IStandard->base.pIF->pDynamicParams->aiDisabled;
@@ -4031,7 +4031,7 @@ void TGame::InterceptWarning(TWarningCategory category, const char* pDesc) // FU
 	if (IStandard->base.pIF->pRes->IsLoadComplete())
 		TGO::UIMessage(pDesc, true, 0.0f, TRGBA(1.0f, 1.0f, 0.0f, 0.0f), false);
 }
-
+// Passes a network log line on to TNetwork::LogToConsole, which is empty, so the line is dropped.
 void TGame::InterceptNetLog(const char* category, const char* pDesc) // FUNCTION: SHH 0x101cc7d0
 {
 	TNetwork::LogToConsole(category, pDesc);
@@ -4071,9 +4071,9 @@ void TGame::UpdateRenderEnabledStatus() // FUNCTION: SHH 0x101cc810
 
 
 
-
-
-
+// One-time setup after the global game object has been created: UI, network, dialogue and map managers, script
+// variables, AI data, singletons and the debug console. In live mode it also starts the debug server on port
+// 35001. Turns cinematics off if the cutScene parameter is not set. Always returns true.
 bool TGame::InitGameInstance() // FUNCTION: SHH 0x101cc970
 {
 	m_pInteractiveMeshManager = TInteractiveMeshManager::GetSingleton();
@@ -4183,7 +4183,7 @@ bool TGame::InitGameInstance() // FUNCTION: SHH 0x101cc970
 	return true;
 }
 
-
+// Returns true if a startup parameter names a loading screen file.
 bool TGame::ShouldUseLoadingScreen() // FUNCTION: SHH 0x101ccfd0 // Verify null static-parameter handling and XML name test.
 {
 	if (IStandard->base.pIF->pStaticParams)
@@ -4211,7 +4211,7 @@ bool TGame::StartLoadingScreenIfEnabled() // FUNCTION: SHH 0x101cd010
 
 	return bUseLoadingScreen;
 }
-
+// Keeps the picture alive during long work: draws the loading log, or plain frames if no loading screen runs.
 void TGame::PumpRendererForSynch(unsigned int nFrames) // FUNCTION: SHH 0x101cd080
 {
 	for (unsigned int unk1 = 0; unk1 < nFrames; unk1++)
@@ -4231,7 +4231,7 @@ void TGame::PumpRendererForSynch(unsigned int nFrames) // FUNCTION: SHH 0x101cd0
 	}
 }
 
-
+// Starts the audio engine, loads the global resources, and then the map from the startup parameters.
 bool TGame::LoadFirstMap() // FUNCTION: SHH 0x101cd0e0
 {
 	TFileName mapOut;
@@ -4440,8 +4440,8 @@ bool TGame::PreCacheEnd() // FUNCTION: SHH 0x101cdbb0
 
 
 
-
-
+// Sets up what stays alive from map to map: the physics world, weather, facial animation, movie subtitles, the
+// singletons, the camera manager and the player's character.
 void TGame::InitPersistentSystems() // FUNCTION: SHH 0x101cdbc0
 {
 	TGameLoadLog::Message("Initializing Persistent Systems...", false, true);
@@ -4499,9 +4499,9 @@ struct TSceneResourceLoadData
 
 
 
-
-
-
+// Loads a map, after unloading the current one if there is one: resources, objects, navigation mesh, render
+// world, physics and special effects. Then initialises all objects and starts the game. An unknown map name
+// reloads the previous map. Returns false if the map's render world cannot be found.
 bool TGame::DoMapLoad(const char* szMapName, TString* pOutputMessage, bool bLog) // FUNCTION: SHH 0x101cdf40
 {
 	IStandard->base.pIF->lpConsole->SetActive(false, false);
@@ -5209,8 +5209,8 @@ bool TGame::PreMapStart(const TStartupParameters& params) // FUNCTION: SHH 0x101
 	return true;
 }
 
-
-
+// Last part of a map load: stops the loading sound, runs a first tick of half a second and tells the singletons
+// that the map has started. Always returns true.
 bool TGame::PostMapStart(const TStartupParameters& params) // FUNCTION: SHH 0x101d0950
 {
 	OutputMemoryStats(true, true, true);
@@ -5319,7 +5319,7 @@ void TGame::AttemptToFreePhysicsMemory() // FUNCTION: SHH 0x101d0c60
 
 
 }
-
+// Registers the console variables, commands and debug windows, then runs the key binding scripts.
 bool TGame::InitDebug() // FUNCTION: SHH 0x101d0d40
 {
 

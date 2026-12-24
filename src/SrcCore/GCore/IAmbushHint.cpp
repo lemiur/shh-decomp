@@ -30,12 +30,12 @@ INSTANCE_IMPLEMENT(IAmbushBound, IInfoBound) // FUNCTION: SHH 0x106bba90 // FUNC
 
 
 
-
+// By default, an object that enters the bound makes the ambushing characters attack.
 IAmbushBound::IAmbushBound() // FUNCTION: SHH 0x106bbb10
 {
 	m_eAmbushEventOnBoundEntry = AMBUSHEVENT_Attack;
 }
-
+// Tells all linked ambush hints which object has touched the bound.
 void IAmbushBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x106bbb80
 {
 	Parent::Event_Touch(params);
@@ -48,13 +48,13 @@ void IAmbushBound::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SH
 	}
 }
 
-
+// Exposes the list of ambush hints that the bound notifies.
 void IAmbushBound::Prop_Serialize() // FUNCTION: SHH 0x106bbc20
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddInstPtrList("Ambush Hints", m_dAmbushHints, 256, 0)->SetHelpText("The ambush hints to notify upon bound entry.");
 }
-
+// Does nothing; not even the base class is called.
 void IAmbushBound::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // FUNCTION: SHH 0x106bbc70
 {
 }
@@ -64,7 +64,7 @@ void IAmbushBound::XML_Serialize(InstanceTemplates::TXMLPropertyTemplate& t) // 
 
 
 
-
+// Draws a green link to each ambush hint in the editor, besides what the base class shows.
 void IAmbushBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x106bbc80
 {
 	for (unsigned int i = 0; i < static_cast<unsigned int>(m_dAmbushHints.Length()); i++)
@@ -78,7 +78,7 @@ void IAmbushBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNC
 
 
 
-
+// Uses the cover icon in the editor.
 const char* IAmbushBound::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106bbe20
 {
 	return "Cover";
@@ -88,7 +88,7 @@ const char* IAmbushBound::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106bbe20
 
 
 
-
+// Sets up an ambush point that characters run to and at which they turn in the hint's direction.
 IAmbushHint::IAmbushHint() // FUNCTION: SHH 0x106bbe30
 {
 	m_bNotYetTriggered = true;
@@ -101,12 +101,12 @@ IAmbushHint::~IAmbushHint() // FUNCTION: SHH 0x106bbe90
 {
 }
 
-
+// Adds no settings to those of a cover hint.
 void IAmbushHint::Prop_Serialize() // FUNCTION: SHH 0x106bbeb0
 {
 	Parent::Prop_Serialize();
 }
-
+// Gives every AI that uses this hint an ambush task against the object, if it is one that the AI attacks.
 void IAmbushHint::NotifyBoundEntered(IObject* pObject, EAIAmbushEventType eEvent) // FUNCTION: SHH 0x106bbed0
 {
 	if (m_dCharactersUsingNode.Length() > 0)
@@ -150,7 +150,7 @@ void IAmbushHint::NotifyBoundEntered(IObject* pObject, EAIAmbushEventType eEvent
 
 
 
-
+// Checks the hint like any cover hint, but always with standard strictness, whatever the caller asked for.
 bool IAmbushHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106bc140
 {
 	bool bIsValid = Parent::IsTacticallyValid(pAI, pRequest, pResponse, TACTICS_Standard);
@@ -161,7 +161,7 @@ bool IAmbushHint::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest,
 }
 
 
-
+// Also clears the AI's ambush task when it leaves the hint.
 void IAmbushHint::HandleDeparture(TAI* pAI) // FUNCTION: SHH 0x106bc180
 {
 	Parent::HandleDeparture(pAI);
@@ -173,7 +173,7 @@ void IAmbushHint::HandleDeparture(TAI* pAI) // FUNCTION: SHH 0x106bc180
 	pAI->GetWorkingMemory()->ClearWMFact(factQuery);
 }
 
-
+// Uses the cover icon in the editor.
 const char* IAmbushHint::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106bc230
 {
 	return "Cover";

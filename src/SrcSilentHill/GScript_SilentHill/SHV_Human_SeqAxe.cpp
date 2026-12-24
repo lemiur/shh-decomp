@@ -23,8 +23,8 @@
 
 
 
-
-
+// Light axe chop at a target on the ground, using the pipe's ground clip. It can do damage from frame 26 to 33;
+// a hit shakes the screen. Returns to normal behaviour when the clip ends.
 short sq_idx_Axe_Ground_QuickChop;
 SCRIPT_SEQUENCE(seq_Axe_Ground_QuickChop, char_script_Human, "Axe_Ground_QuickChop", sq_idx_Axe_Ground_QuickChop) // FUNCTION: SHH 0x10afdac0
 
@@ -67,8 +67,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Ground_QuickChop, char_script_Human) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Ground_QuickChop)
 
-
-
+// Heavy axe chop at a target on the ground. Holding the heavy attack button slows the wind-up and charges the
+// blow. Turns toward the homing target from tick 15 on, unless that is a Swarm.
 short sq_idx_Axe_Ground_QuickChop_Heavy;
 SCRIPT_SEQUENCE(seq_Axe_Ground_QuickChop_Heavy, char_script_Human, "Axe_Ground_QuickChop_Heavy", sq_idx_Axe_Ground_QuickChop_Heavy) // FUNCTION: SHH 0x10afe110
 
@@ -120,8 +120,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Ground_QuickChop_Heavy, char_script_Human) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Ground_QuickChop_Heavy)
 
 
-
-
+// Overhead axe smash at a target on the ground, using the pipe's clip. Raises dust and shakes the screen at
+// frame 40, whether it hits or not. Returns to normal behaviour when the clip ends.
 short sq_idx_Axe_Ground_HardChop;
 SCRIPT_SEQUENCE(seq_Axe_Ground_HardChop, char_script_Human, "Axe_Ground_HardChop", sq_idx_Axe_Ground_HardChop) // FUNCTION: SHH 0x10afe560
 
@@ -169,8 +169,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Ground_HardChop)
 
 
 
-
-
+// Axe chop at the Asphyxia's tail, started by the light and by the heavy attack command. It can do damage from
+// frame 26 to 33; a hit shakes the screen.
 short sq_idx_Axe_Tail_QuickChop;
 SCRIPT_SEQUENCE(seq_Axe_Tail_QuickChop, char_script_Human, "Axe_Tail_QuickChop", sq_idx_Axe_Tail_QuickChop) // FUNCTION: SHH 0x10afeca0
 
@@ -213,8 +213,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Tail_QuickChop, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Tail_QuickChop)
 
-
-
+// Heavy axe chop at the Asphyxia's tail, charged by holding the heavy attack button. Turns toward the homing
+// target from tick 15 on, unless it is a Swarm. The attack code starts Axe_Tail_QuickChop in its place.
 short sq_idx_Axe_Tail_QuickChop_Heavy;
 SCRIPT_SEQUENCE(seq_Axe_Tail_QuickChop_Heavy, char_script_Human, "Axe_Tail_QuickChop_Heavy", sq_idx_Axe_Tail_QuickChop_Heavy) // FUNCTION: SHH 0x10aff2f0
 
@@ -272,9 +272,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Tail_QuickChop_Heavy)
 
 
 
-
-
-
+// First light axe swing, to the left. In a short slow part after the hit (frames 46 to 49) it can lead into
+// Axe_Light_2 or Axe_Heavy_2, if those moves are unlocked, or into a finisher or a dodge. The target may dodge
+// it perfectly from frame 21 to 41.
 short sq_idx_Axe_Light_1;
 SCRIPT_SEQUENCE(seq_Axe_Light_1, char_script_Human, "Axe_Light_1", sq_idx_Axe_Light_1) // FUNCTION: SHH 0x10aff740
 
@@ -335,8 +335,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Light_1, char_script_Human) // FUNCTION: SHH 0x10af
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Light_1)
 
-
-
+// Second light axe swing, to the right. In a short slow part after the hit (frames 60 to 63) it can lead into
+// Axe_Heavy_3, if heavy attacks are unlocked, or into a finisher or a dodge.
 short sq_idx_Axe_Light_2;
 SCRIPT_SEQUENCE(seq_Axe_Light_2, char_script_Human, "Axe_Light_2", sq_idx_Axe_Light_2) // FUNCTION: SHH 0x10afff10
 
@@ -394,8 +394,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Light_2, char_script_Human) // FUNCTION: SHH 0x10b0
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Light_2)
 
 
-
-
+// Heavy axe swing as an opening attack. Holding the heavy attack button slows the wind-up; 50 ticks of it make
+// a charged blow. Turns toward the homing target from tick 15 on, unless that is a Swarm. It has no follow-up.
 short sq_idx_Axe_Heavy_1;
 SCRIPT_SEQUENCE(seq_Axe_Heavy_1, char_script_Human, "Axe_Heavy_1", sq_idx_Axe_Heavy_1) // FUNCTION: SHH 0x10b006f0
 
@@ -456,8 +456,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Heavy_1, char_script_Human) // FUNCTION: SHH 0x10b0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Heavy_1)
 
-
-
+// Heavy axe swing to the left that follows Axe_Light_1. Can be charged by holding the heavy attack button in
+// the wind-up. Turns toward the homing target, unless that is a Swarm.
 short sq_idx_Axe_Heavy_2;
 SCRIPT_SEQUENCE(seq_Axe_Heavy_2, char_script_Human, "Axe_Heavy_2", sq_idx_Axe_Heavy_2) // FUNCTION: SHH 0x10b01050
 
@@ -520,8 +520,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Heavy_2, char_script_Human) // FUNCTION: SHH 0x10b0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Heavy_2)
 
-
-
+// Heavy downward axe swing that ends the combo after Axe_Light_2. Can be charged by holding the heavy attack
+// button early in the clip. Turns toward the homing target, unless that is a Swarm.
 short sq_idx_Axe_Heavy_3;
 SCRIPT_SEQUENCE(seq_Axe_Heavy_3, char_script_Human, "Axe_Heavy_3", sq_idx_Axe_Heavy_3) // FUNCTION: SHH 0x10b016d0
 
@@ -589,8 +589,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Heavy_3)
 
 
 
-
-
+// Ducks under an attack with the axe in hand, and counts as blocking up to frame 16 for Alex. From tick 15 to
+// 45 an attack command can start a counter. Outside the stalk state it ends at frame 40.
 short sq_idx_Axe_Dodge_Duck;
 SCRIPT_SEQUENCE(seq_Axe_Dodge_Duck, char_script_Human, "Axe_Dodge_Duck", sq_idx_Axe_Dodge_Duck) // FUNCTION: SHH 0x10b01d70
 
@@ -632,8 +632,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Dodge_Duck, char_script_Human) // FUNCTION: SHH 0x1
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Dodge_Duck)
 
-
-
+// Dodge that picks its own direction from the stick and the attack: forward is played here, the others pass to
+// Axe_Dodge_Back, Axe_Dodge_Left or Axe_Dodge_Right.
 short sq_idx_Axe_Dodge_Omni;
 SCRIPT_SEQUENCE(seq_Axe_Dodge_Omni, char_script_Human, "Axe_Dodge_Omni", sq_idx_Axe_Dodge_Omni) // FUNCTION: SHH 0x10b02330
 
@@ -719,8 +719,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Dodge_Omni)
 
 
 
-
-
+// Dodges to the left with the axe in hand while turning toward the stalk target. For Alex it counts as blocking
+// up to frame 16, unless Axe_Dodge_Omni chose it. From tick 15 to 45 an attack command can start a counter.
 short sq_idx_Axe_Dodge_Left;
 SCRIPT_SEQUENCE(seq_Axe_Dodge_Left, char_script_Human, "Axe_Dodge_Left", sq_idx_Axe_Dodge_Left) SCRIPT_SEQUENCE_INIT(seq_Axe_Dodge_Left) m_defaultCategory.Set(_sqcat_dodge); m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_leftAttack); m_defaultCategory.Set(_sqcat_fullycommitted); m_ScriptBinds.Add(TString("wpnAxe")); m_ScriptBinds.Add(TString("wpnAxeUpg")); m_animName = "ALX_Pipe_DodgeL"; SCRIPT_SEQUENCE_EVENTS(seq_Axe_Dodge_Left) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.CharEventManager_OverrideSequence("Dodge_Left", 0); c.rDodgeNavAngle = -90.0f; if (c.bAllowBlockingDuckTest && !c.bUsingAutoDodge) { c.CurSequence_SetCategory(_sqcat_block, true, -1); }) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.rDodgeNavAngle = 0.0f; c.bUsingAutoDodge = false; c.Melee_DefenseHandleExit();) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TFrameRangeCondition condition(0, 15, -1), c.Phys_Nudge(-((((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0) ? 1.0f : 0.0f) + 1.0)), 0.0f, (((c.stalkTarget != 0 && c.giCommand_On(7, 0) > 0 && 1) ? 1.0f : 0.0f) + 0.0));) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TFrameRangeCondition condition(16, 16, 0), c.CurSequence_SetCategory(4, false, -1);) SCRIPT_SEQUENCE_EVENT(seq_Axe_Dodge_Left, char_script_Human, TFrameRangeCondition condition(17, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Axe_Dodge_Left, char_script_Human) c.Melee_DefenseOfferAttacks(15, 45, 4); c.Melee_DefenseOfferEarlyExit(-1); c.Melee_DefenseRotateScaled(false); SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Dodge_Left) // FUNCTION: SHH 0x10b02840 // FUNCTION: SHH 0x10b02890 // FUNCTION: SHH 0x10b02970 // FUNCTION: SHH 0x10b02af0 // FUNCTION: SHH 0x10b02b10 // FUNCTION: SHH 0x10b02b80 // FUNCTION: SHH 0x10b02bc0 // FUNCTION: SHH 0x10b02bf0 // FUNCTION: SHH 0x10b02cd0 // FUNCTION: SHH 0x10b02d00 // FUNCTION: SHH 0x10b02d20
 short sq_idx_Axe_Dodge_Right;
@@ -736,8 +736,8 @@ SCRIPT_SEQUENCE(seq_Axe_Dodge_Back, char_script_Human, "Axe_Dodge_Back", sq_idx_
 
 
 
-
-
+// Counterattack with the axe, an upward swing that can do damage from frame 15 to 25. Turns toward the stalk
+// target from tick 10 on.
 short sq_idx_Axe_Counter_Up;
 SCRIPT_SEQUENCE(seq_Axe_Counter_Up, char_script_Human, "Axe_Counter_Up", sq_idx_Axe_Counter_Up) // FUNCTION: SHH 0x10b03c40
 
@@ -775,8 +775,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Counter_Up, char_script_Human) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Counter_Up)
 
-
-
+// Counterattack with the axe, a downward swing that can do damage from frame 18 to 30. Turns toward the stalk
+// target from tick 10 on.
 short sq_idx_Axe_Counter_Down;
 SCRIPT_SEQUENCE(seq_Axe_Counter_Down, char_script_Human, "Axe_Counter_Down", sq_idx_Axe_Counter_Down) // FUNCTION: SHH 0x10b04140
 
@@ -814,8 +814,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Counter_Down, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Counter_Down)
 
-
-
+// Counterattack with the axe, a swing to the left that can do damage from frame 20 to 30. Turns toward the
+// stalk target from tick 10 on.
 short sq_idx_Axe_Counter_Left;
 SCRIPT_SEQUENCE(seq_Axe_Counter_Left, char_script_Human, "Axe_Counter_Left", sq_idx_Axe_Counter_Left) // FUNCTION: SHH 0x10b04640
 
@@ -853,8 +853,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_Counter_Left, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_Counter_Left)
 
-
-
+// Counterattack with the axe, a swing to the right that can do damage from frame 15 to 30. Turns toward the
+// stalk target from tick 10 on.
 short sq_idx_Axe_Counter_Right;
 SCRIPT_SEQUENCE(seq_Axe_Counter_Right, char_script_Human, "Axe_Counter_Right", sq_idx_Axe_Counter_Right) // FUNCTION: SHH 0x10b04b40
 

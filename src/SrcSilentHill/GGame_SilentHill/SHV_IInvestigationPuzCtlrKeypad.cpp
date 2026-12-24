@@ -28,8 +28,8 @@ static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 INSTANCE_IMPLEMENT(IInvestigationPuzzle_Keypad, IInvestigationPuzzleController) // FUNCTION: SHH 0x10e82ef0 // FUNCTION: SHH 0x10e82f00 // FUNCTION: SHH 0x10e82f10 // FUNCTION: SHH 0x10e82f20 // FUNCTION: SHH 0x10e82f30
 
 
-
-
+// Starts with nothing entered and no button pressed, and creates the data that the puzzle file fills. In the
+// editor, also prepares the list of variables to choose from.
 IInvestigationPuzzle_Keypad::IInvestigationPuzzle_Keypad() // FUNCTION: SHH 0x10e82f70
 	: m_textOffset(0.0f, 0.0f, 0.0f), m_textHeightScale(1.0f), m_textWidthScale(1.0f),
 	  m_solutionEntered(""), m_pHighlightedButton(0), m_pButton(0), m_bButtonDown(false), m_timer(0.0f),
@@ -41,13 +41,13 @@ IInvestigationPuzzle_Keypad::IInvestigationPuzzle_Keypad() // FUNCTION: SHH 0x10
 	if (TGO::RunningEditor() && s_dVariableArray.IsEmpty())
 		s_dVariableArray.Add("None");
 }
-
+// Deletes the puzzle data, including the buttons.
 IInvestigationPuzzle_Keypad::~IInvestigationPuzzle_Keypad() // FUNCTION: SHH 0x10e831c0
 {
 	delete m_pXMLData;
 	m_pXMLData = 0;
 }
-
+// Sets the keypad prompt and takes the names of the two code variables out of their "name, type" text.
 bool IInvestigationPuzzle_Keypad::Init() // FUNCTION: SHH 0x10e832c0
 {
 	if (!IInvestigationPuzzleController::Init())
@@ -78,8 +78,8 @@ bool IInvestigationPuzzle_Keypad::Init() // FUNCTION: SHH 0x10e832c0
 	return true;
 }
 
-
-
+// Runs the button press and the delay before success, and draws the entered digits: gray while typing, green
+// for the right code and red for a wrong one.
 void IInvestigationPuzzle_Keypad::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e83660
 {
 	if (m_bSolutionTimerStarted)
@@ -194,8 +194,8 @@ void IInvestigationPuzzle_Keypad::Tick(const TGTickParams& params) // FUNCTION: 
 
 
 
-
-
+// Exposes the position and scale of the digits on the display and the two variables that hold the upper and
+// lower half of the code.
 void IInvestigationPuzzle_Keypad::Prop_Serialize() // FUNCTION: SHH 0x10e841f0
 {
 	TScriptDef* pScriptDef = GetClassScriptDef();
@@ -225,12 +225,12 @@ void IInvestigationPuzzle_Keypad::Prop_Serialize() // FUNCTION: SHH 0x10e841f0
 
 
 
-
+// Returns whether the keypad has been solved. The digits themselves are checked when a button comes back up.
 bool IInvestigationPuzzle_Keypad::TestForSolution() // FUNCTION: SHH 0x10e843d0
 {
 	return m_bSolved;
 }
-
+// Presses a button, lets a waiting button move or remembers the highlighted one. Ignored once solved.
 void IInvestigationPuzzle_Keypad::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e843f0
 {
 	if (m_bSolved)
@@ -258,7 +258,7 @@ void IInvestigationPuzzle_Keypad::PuzzleStateMachineMessage(TPuzzleStateMachineM
 
 
 
-
+// Starts the puzzle, unless it is already solved.
 void IInvestigationPuzzle_Keypad::Start() // FUNCTION: SHH 0x10e844c0
 {
 	if (m_bSolved)
@@ -266,7 +266,7 @@ void IInvestigationPuzzle_Keypad::Start() // FUNCTION: SHH 0x10e844c0
 	Parent::Start();
 }
 
-
+// Puts the buttons and sounds in place, activates the focus points unless solved and aligns the display text.
 void IInvestigationPuzzle_Keypad::InitInLevel() // FUNCTION: SHH 0x10e844f0
 {
 	IInvestigationPuzzleController::InitInLevel();
@@ -311,8 +311,8 @@ void IInvestigationPuzzle_Keypad::InitInLevel() // FUNCTION: SHH 0x10e844f0
 
 
 
-
-
+// Sets the solution to the two code variables, written one after the other. Leading zeros are lost. If one of
+// the variables does not exist, the solution from the puzzle file stays.
 void IInvestigationPuzzle_Keypad::SetSolutionFromVariables() // FUNCTION: SHH 0x10e846e0
 {
 	TVariableDefinition* pUpper = 0;
@@ -337,7 +337,7 @@ void IInvestigationPuzzle_Keypad::SetSolutionFromVariables() // FUNCTION: SHH 0x
 
 
 
-
+// Starts to push in the button at this location. The movement waits for the end of the action delay.
 void IInvestigationPuzzle_Keypad::PressButton(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e84880
 {
 	m_pButton = GetPuzzleControllerData()->GetButton(location);
@@ -352,7 +352,7 @@ void IInvestigationPuzzle_Keypad::PressButton(const TXML2DGridLocation& location
 	m_bMeshMovementPaused = true;
 	m_bInAction = true;
 }
-
+// Enters the button's digit (a negative value clears) and lets it back up. Also checks for cheat codes.
 void IInvestigationPuzzle_Keypad::UnpressButton() // FUNCTION: SHH 0x10e84a60
 {
 	ASSERT(m_pButton);
@@ -435,7 +435,7 @@ void IInvestigationPuzzle_Keypad::UnpressButton() // FUNCTION: SHH 0x10e84a60
 	MoveMesh(m_pButton->m_pMesh, oldLocation, newLocation, GetPuzzleControllerData()->m_buttonPressTime);
 	m_bInAction = false;
 }
-
+// Also draws a box where the digits will appear and collects the variables to choose from in the editor.
 void IInvestigationPuzzle_Keypad::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e85620
 {
 	IInvestigationPuzzleController::SlayEd_QueryDrawInfo(dList);
@@ -523,8 +523,8 @@ void IInvestigationPuzzle_Keypad::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>&
 
 
 
-
-
+// Takes all stick and d-pad directions. Once the keypad is solved it takes only the back button, without acting
+// on it.
 bool IInvestigationPuzzle_Keypad::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e859f0
 {
 	if (m_bSolved)
@@ -551,7 +551,7 @@ bool IInvestigationPuzzle_Keypad::IsThisInputConsumed(TInvestigationInputEnum in
 	}
 	return false;
 }
-
+// Remembers a stick or d-pad direction for ActionStart. Returns false for other inputs and once solved.
 bool IInvestigationPuzzle_Keypad::DoesThisInputCauseAction(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e85a40
 {
 	if (m_bSolved)
@@ -575,7 +575,7 @@ bool IInvestigationPuzzle_Keypad::DoesThisInputCauseAction(TInvestigationInputEn
 	}
 	return false;
 }
-
+// Selects the next button in the pressed direction, skipping the gap at (1, 3), and pauses for 0.1 seconds.
 void IInvestigationPuzzle_Keypad::ActionStart() // FUNCTION: SHH 0x10e85a90
 {
 	IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
@@ -651,7 +651,7 @@ void IInvestigationPuzzle_Keypad::ActionStart() // FUNCTION: SHH 0x10e85a90
 
 
 
-
+// Returns true during the short pause after another button was selected.
 bool IInvestigationPuzzle_Keypad::ActionTick(float elapsed) // FUNCTION: SHH 0x10e85df0
 {
 	if (m_ActionTimer > 0.0)
@@ -661,12 +661,12 @@ bool IInvestigationPuzzle_Keypad::ActionTick(float elapsed) // FUNCTION: SHH 0x1
 	}
 	return false;
 }
-
+// Returns the height of the display text in world units.
 float IInvestigationPuzzle_Keypad::GetTextHeight() // FUNCTION: SHH 0x10e85e40
 {
 	return TGO::GetFontManager()->GetStringHeight(TIDString(GetPuzzleControllerData()->m_fontName)) * m_textHeightScale;
 }
-
+// Returns the width that six digits take on the display, measured with "888888".
 float IInvestigationPuzzle_Keypad::GetTextWidth() // FUNCTION: SHH 0x10e85ee0
 {
 	TString TempSolution("888888");
@@ -677,17 +677,17 @@ float IInvestigationPuzzle_Keypad::GetTextWidth() // FUNCTION: SHH 0x10e85ee0
 	delete[] pBuf;
 	return fWidth;
 }
-
+// Hides only the buttons; the keypad object itself is not ghosted.
 void IInvestigationPuzzle_Keypad::Ghost() // FUNCTION: SHH 0x10e86010
 {
 	GhostButtons(true);
 }
-
+// Shows the buttons again.
 void IInvestigationPuzzle_Keypad::UnGhost() // FUNCTION: SHH 0x10e86030
 {
 	GhostButtons(false);
 }
-
+// Takes the buttons out of the scene (true) or puts them back in (false).
 void IInvestigationPuzzle_Keypad::GhostButtons(bool bHidden) // FUNCTION: SHH 0x10e86050
 {
 	TXMLFocusPointGrid& focusPointGrid = GetPuzzleControllerData()->GetFocusPointGrid();
@@ -711,7 +711,7 @@ void IInvestigationPuzzle_Keypad::GhostButtons(bool bHidden) // FUNCTION: SHH 0x
 		}
 	}
 }
-
+// Returns true if the mouse is over the screen box of the button at this focus point.
 bool IInvestigationPuzzle_Keypad::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e86180
 {
 	TXMLKeypadButton* pButton = 0;
@@ -735,7 +735,7 @@ bool IInvestigationPuzzle_Keypad::IsCursorInBounds(IInvestigationFocusPoint* pFo
 	}
 	return false;
 }
-
+// Reads the timing, fonts, solution, sounds, textures and buttons. Asserts unless there are 11 buttons.
 void TXMLKeypadPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e86500
 {
 	TXMLPuzzleControllerData::XML_Serialize(f);
@@ -760,13 +760,13 @@ void TXMLKeypadPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // 
 }
 
 
-
+// Deletes the buttons along with the base data.
 void TXMLKeypadPuzzleControllerData::Clear() // FUNCTION: SHH 0x10e86770
 {
 	TXMLPuzzleControllerData::Clear();
 	m_buttons.Clear();
 }
-
+// Loads the success, failure and button sounds. Always returns true; a missing sound only gives a warning.
 bool TXMLKeypadPuzzleControllerData::Init() // FUNCTION: SHH 0x10e867a0
 {
 	if (TGO::RunningEngine())
@@ -787,7 +787,7 @@ bool TXMLKeypadPuzzleControllerData::Init() // FUNCTION: SHH 0x10e867a0
 
 
 
-
+// Preloads the button textures and models when the game itself runs.
 void TXMLKeypadPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e86a10
 {
 	if (TGO::RunningEngine())
@@ -805,8 +805,8 @@ void TXMLKeypadPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x10
 
 
 
-
-
+// Loads the fonts, buttons and the normal and highlighted textures in the running game; the editor creates only
+// the base data.
 void TXMLKeypadPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e86bb0
 {
 	if (TGO::RunningEngine())
@@ -885,7 +885,7 @@ void TXMLKeypadPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e86b
 
 
 
-
+// Returns true if every button lies on the keypad's grid and the base data is valid.
 bool TXMLKeypadPuzzleControllerData::ValidatePuzzleData() // FUNCTION: SHH 0x10e87300
 {
 	for (int i = m_buttons.Length() - 1; i >= 0; --i)
@@ -897,8 +897,8 @@ bool TXMLKeypadPuzzleControllerData::ValidatePuzzleData() // FUNCTION: SHH 0x10e
 }
 
 
-
-
+// Gives the highlighted button its own textures, or a red tint if there are none, and all others the normal
+// ones. Works only while this keypad's investigation waits for a choice or an action.
 void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighlighted) // FUNCTION: SHH 0x10e87370
 {
 	if (!IInvestigation::AnInvestigationIsActive())
@@ -938,7 +938,7 @@ void TXMLKeypadPuzzleControllerData::HighlightButtons(TXMLKeypadButton* m_pHighl
 
 
 
-
+// Returns the button at this grid location, or null if there is none.
 TXMLKeypadButton* TXMLKeypadPuzzleControllerData::GetButton(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e87a40
 {
 	for (int i = m_buttons.Length() - 1; i >= 0; --i)
@@ -956,7 +956,7 @@ TXMLKeypadButton* TXMLKeypadPuzzleControllerData::GetButton(const TXML2DGridLoca
 
 
 
-
+// Reads the mesh, the digit, the sound and the grid location of the button.
 void TXMLKeypadButton::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e87ae0
 {
 	f.XML_Attr("MeshName", m_meshName);
@@ -964,7 +964,7 @@ void TXMLKeypadButton::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 
 	f.XML_Attr("SoundName", m_soundName);
 	f.XML_Element("puzzles:Location", m_location, 0, "id");
 }
-
+// Loads the sound of the button when the game itself runs, and warns if that fails.
 void TXMLKeypadButton::Init() // FUNCTION: SHH 0x10e87b50
 {
 	if (TGO::RunningEngine())
@@ -975,7 +975,7 @@ void TXMLKeypadButton::Init() // FUNCTION: SHH 0x10e87b50
 }
 
 
-
+// Preloads the model of the button.
 void TXMLKeypadButton::PreCacheDataFromXML() // FUNCTION: SHH 0x10e87ca0 // Open. Original-path relocation verification is pending.
 {
 	TFileName file(m_meshName, LOWERCASE);
@@ -984,7 +984,7 @@ void TXMLKeypadButton::PreCacheDataFromXML() // FUNCTION: SHH 0x10e87ca0 // Open
 
 
 
-
+// Loads the mesh of the button and adds it to the scene.
 void TXMLKeypadButton::CreateXMLAssets() // FUNCTION: SHH 0x10e87d10
 {
 	m_meshSpec.m_file.Set(m_meshName);
@@ -994,7 +994,7 @@ void TXMLKeypadButton::CreateXMLAssets() // FUNCTION: SHH 0x10e87d10
 }
 
 
-
+// Returns true if the button lies within the 3 by 4 grid of a keypad.
 bool TXMLKeypadButton::ValidateData() // FUNCTION: SHH 0x10e87de0
 {
 	if (!m_location.ValidateData(3, 4))

@@ -8,7 +8,7 @@
 #include "GO.h"
 #include "ICameraAnim.h"
 
-
+// Drops from the ceiling to grab the player, with a dodge prompt from frame 51. A miss leads to DiveFail.
 short sq_idx_BloodBoss_Quad_CeilingGrab_Dive;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss, "BloodBoss_Quad_CeilingGrab_Dive", sq_idx_BloodBoss_Quad_CeilingGrab_Dive) // FUNCTION: SHH 0x1094cb80
 
@@ -84,7 +84,7 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingGrab_Dive, char_script_BloodBoss)
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_CeilingGrab_Dive)
-
+// Lands after a dive that missed its grab, then goes into the stunned loop and the stun state.
 short sq_idx_BloodBoss_Quad_CeilingGrab_DiveFail;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss, "BloodBoss_Quad_CeilingGrab_DiveFail", sq_idx_BloodBoss_Quad_CeilingGrab_DiveFail) // FUNCTION: SHH 0x1094d3e0
 
@@ -125,7 +125,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_DiveFail) // FUNCTION: SHH
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingGrab_DiveFail, char_script_BloodBoss) // FUNCTION: SHH 0x1094d760
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_CeilingGrab_DiveFail)
-
+// Forces the player down, but gives him the lead in the grapple. Ends in Struggle_GA, the button mashing.
 short sq_idx_BloodBoss_Quad_CeilingGrab_GA;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss, "BloodBoss_Quad_CeilingGrab_GA", sq_idx_BloodBoss_Quad_CeilingGrab_GA) // FUNCTION: SHH 0x1094d790
 
@@ -174,7 +174,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_CeilingGrab_GA) // FUNCTION: SHH 0x109
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingGrab_GA, char_script_BloodBoss) // FUNCTION: SHH 0x1094dbf0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_CeilingGrab_GA)
-
+// Struggle that the boss is winning. The clip's end kills the player; mashing turns it into ReverseStruggle.
 short sq_idx_BloodBoss_Quad_Struggle_GA;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss, "BloodBoss_Quad_Struggle_GA", sq_idx_BloodBoss_Quad_Struggle_GA) // FUNCTION: SHH 0x1094dc20
 
@@ -213,7 +213,7 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Struggle_GA, char_script_BloodBoss) // F
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Struggle_GA)
-
+// The player is winning the struggle. The clip's end frees him; slow mashing leads back to Struggle_GA.
 short sq_idx_BloodBoss_Quad_ReverseStruggle_GA;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBoss, "BloodBoss_Quad_ReverseStruggle_GA", sq_idx_BloodBoss_Quad_ReverseStruggle_GA) // FUNCTION: SHH 0x1094dfd0
 
@@ -251,7 +251,7 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ReverseStruggle_GA, char_script_BloodBos
 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_ReverseStruggle_GA)
-
+// The player loses the struggle: plays the boss's part of the kill, with blood at its jaw at frame 11.
 short sq_idx_BloodBoss_Quad_StruggleFail_GA;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss, "BloodBoss_Quad_StruggleFail_GA", sq_idx_BloodBoss_Quad_StruggleFail_GA) // FUNCTION: SHH 0x1094e370
 
@@ -288,7 +288,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StruggleFail_GA) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StruggleFail_GA, char_script_BloodBoss) // FUNCTION: SHH 0x1094e7f0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StruggleFail_GA)
-
+// The player wins the struggle and gets free. The boss is then made to taunt.
 short sq_idx_BloodBoss_Quad_StruggleSucceed_GA;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StruggleSucceed_GA, char_script_BloodBoss, "BloodBoss_Quad_StruggleSucceed_GA", sq_idx_BloodBoss_Quad_StruggleSucceed_GA) // FUNCTION: SHH 0x1094e820
 

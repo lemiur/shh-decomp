@@ -15,8 +15,8 @@
 
 
 
-
-
+// Creates an attachment point for a named bone, but without a base matrix, so GetWorld() returns only the
+// offset. With bMayaTransform, the X axis of a world transform is mirrored.
 TGMAttachment::TGMAttachment(const TIDString& strName, const TIDString& strBone, const TMatrix4& mOffset, bool bMayaTransform) // FUNCTION: SHH 0x10bfde20
 	: m_pmBase(0), m_name(strName), m_fScale(1.0f), m_bone(strBone),
 	  m_hAnim(0), m_BoneIndex(-1), m_bMayaTransform(bMayaTransform), m_bDelete(false)
@@ -31,8 +31,8 @@ TGMAttachment::TGMAttachment(const TIDString& strName, const TIDString& strBone,
 
 
 
-
-
+// Copies the name, bone and offset of another attachment point for use with a different base matrix. The copy
+// has scale 1 and no skeleton yet.
 TGMAttachment::TGMAttachment(TGMAttachment* pAttachment, const TMatrix4* pmBase) // FUNCTION: SHH 0x10bfdf20
 	: m_offsetRot(pAttachment->m_offsetRot), m_offsetPos(pAttachment->m_offsetPos), m_pmBase(pmBase), m_name(pAttachment->m_name), m_fScale(1.0f),
 	  m_bone(pAttachment->m_bone), m_hAnim(0), m_BoneIndex(-1), m_bMayaTransform(pAttachment->m_bMayaTransform), m_bDelete(false)
@@ -42,8 +42,8 @@ TGMAttachment::TGMAttachment(TGMAttachment* pAttachment, const TMatrix4* pmBase)
 
 
 
-
-
+// Creates an attachment point at a fixed offset from a base matrix, without a bone. The matrix is not copied
+// and must outlive the attachment point.
 TGMAttachment::TGMAttachment(const TIDString& strName, const TMatrix4& mOffset, const TMatrix4* pmBase, bool bMayaTransform) // FUNCTION: SHH 0x10bfe010
 	: m_pmBase(pmBase), m_name(strName), m_fScale(1.0f),
 	  m_hAnim(0), m_BoneIndex(-1), m_bMayaTransform(bMayaTransform), m_bDelete(false)
@@ -55,15 +55,15 @@ TGMAttachment::TGMAttachment(const TIDString& strName, const TMatrix4& mOffset, 
 
 
 
-
-
+// Creates an attachment point at an offset from a named bone. Until SetupBone() has found the bone, the offset
+// is relative to the base matrix.
 TGMAttachment::TGMAttachment(const TIDString& name, const TIDString& boneName, const TMatrix4& offset, const TMatrix4* pBase, bool mayaTransform) // FUNCTION: SHH 0x10bfe100
 	: m_pmBase(pBase), m_name(name), m_fScale(1.0f), m_bone(boneName),
 	  m_hAnim(0), m_BoneIndex(-1), m_bMayaTransform(mayaTransform), m_bDelete(false)
 {
 	SetOffset(offset);
 }
-
+// Returns the world transform of the point. If it has a bone, this overwrites the base matrix with the bone's.
 TMatrix4 TGMAttachment::GetWorld() const // FUNCTION: SHH 0x10bfe200
 {
 
@@ -99,7 +99,7 @@ TMatrix4 TGMAttachment::GetWorld() const // FUNCTION: SHH 0x10bfe200
 		return GetOffset();
 	}
 }
-
+// Same as GetWorld(), but uses the bone's transform in model space and never mirrors the X axis.
 TMatrix4 TGMAttachment::GetModelTransform() const // FUNCTION: SHH 0x10bfe450
 {
 	if (m_hAnim && m_BoneIndex != -1)
@@ -121,7 +121,7 @@ TMatrix4 TGMAttachment::GetModelTransform() const // FUNCTION: SHH 0x10bfe450
 
 	return GetOffset();
 }
-
+// Stores the offset as a rotation and a position. Any scale in the matrix is lost.
 void TGMAttachment::SetOffset(const TMatrix4& offset) // FUNCTION: SHH 0x10bfe610
 {
 	m_offsetRot = MQuatFromMatrix(offset);
@@ -135,7 +135,7 @@ TMatrix4 TGMAttachment::GetOffset() const // FUNCTION: SHH 0x10bfe680
 	return offset;
 }
 
-
+// Returns the transform from the attachment point back to its base, without the scale factor.
 TMatrix4 TGMAttachment::GetOffsetInverse() const // FUNCTION: SHH 0x10bfe6e0
 {
 	TMatrix4 inverse;
@@ -144,7 +144,7 @@ TMatrix4 TGMAttachment::GetOffsetInverse() const // FUNCTION: SHH 0x10bfe6e0
 	return inverse;
 }
 
-
+// Finds the bone in a skeleton and copies its transform to the base matrix. No name keeps the old bone.
 void TGMAttachment::SetupBone(void* hAnim, TIDString pBoneName) // FUNCTION: SHH 0x10bfe730
 {
 	if (pBoneName.IsEmpty())

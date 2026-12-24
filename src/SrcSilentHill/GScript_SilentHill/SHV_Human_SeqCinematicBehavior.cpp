@@ -17,7 +17,7 @@
 
 
 
-
+// Plays the first fear reaction once, then returns to normal behaviour.
 short sq_idx_Human_R1_Fear;
 SCRIPT_SEQUENCE(seq_Human_R1_Fear, char_script_Human, "Human_R1_Fear", sq_idx_Human_R1_Fear) // FUNCTION: SHH 0x10b07340
 
@@ -37,7 +37,7 @@ SCRIPT_SEQUENCE_TICK(seq_Human_R1_Fear, char_script_Human) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_R1_Fear)
 
 
-
+// Plays the second fear reaction once, then returns to normal behaviour.
 short sq_idx_Human_R2_Fear;
 SCRIPT_SEQUENCE(seq_Human_R2_Fear, char_script_Human, "Human_R2_Fear", sq_idx_Human_R2_Fear) // FUNCTION: SHH 0x10b07500
 
@@ -57,8 +57,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_R2_Fear, char_script_Human) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_R2_Fear)
 
 
-
-
+// Start of the longest fear reaction, which goes on to Human_R3_Fear_Loop. Order soldiers play it when their
+// "OrderFear" script runs.
 short sq_idx_Human_R3_Fear_In;
 SCRIPT_SEQUENCE(seq_Human_R3_Fear_In, char_script_Human, "Human_R3_Fear_In", sq_idx_Human_R3_Fear_In) // FUNCTION: SHH 0x10b076c0
 
@@ -77,8 +77,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_R3_Fear_In, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_R3_Fear_In)
 
-
-
+// Middle part of the third fear reaction. The tick limit is tested the wrong way round for a hold of 150 ticks,
+// so it goes on to Human_R3_Fear_Out at the first tick.
 short sq_idx_Human_R3_Fear_Loop;
 SCRIPT_SEQUENCE(seq_Human_R3_Fear_Loop, char_script_Human, "Human_R3_Fear_Loop", sq_idx_Human_R3_Fear_Loop) // FUNCTION: SHH 0x10b07880
 
@@ -105,7 +105,7 @@ SCRIPT_SEQUENCE_TICK(seq_Human_R3_Fear_Loop, char_script_Human) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_R3_Fear_Loop)
 
 
-
+// End of the third fear reaction, then back to normal behaviour.
 short sq_idx_Human_R3_Fear_Out;
 SCRIPT_SEQUENCE(seq_Human_R3_Fear_Out, char_script_Human, "Human_R3_Fear_Out", sq_idx_Human_R3_Fear_Out) // FUNCTION: SHH 0x10b07ad0
 
@@ -131,7 +131,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Human_R3_Fear_Out)
 
 
 
-
+// Crouches down in fear, then goes on to Human_Cower_Loop.
 short sq_idx_Human_Cower_In;
 SCRIPT_SEQUENCE(seq_Human_Cower_In, char_script_Human, "Human_Cower_In", sq_idx_Human_Cower_In) // FUNCTION: SHH 0x10b07c90
 
@@ -150,8 +150,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Cower_In, char_script_Human) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Cower_In)
 
-
-
+// Cowering loop. The tick limit is tested the wrong way round for a hold of 150 ticks, so it goes on to
+// Human_Cower_Out at the first tick.
 short sq_idx_Human_Cower_Loop;
 SCRIPT_SEQUENCE(seq_Human_Cower_Loop, char_script_Human, "Human_Cower_Loop", sq_idx_Human_Cower_Loop) // FUNCTION: SHH 0x10b07e50
 
@@ -178,7 +178,7 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Cower_Loop, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Cower_Loop)
 
 
-
+// Gets up from cowering, then returns to normal behaviour.
 short sq_idx_Human_Cower_Out;
 SCRIPT_SEQUENCE(seq_Human_Cower_Out, char_script_Human, "Human_Cower_Out", sq_idx_Human_Cower_Out) // FUNCTION: SHH 0x10b080a0
 
@@ -204,7 +204,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Human_Cower_Out)
 
 
 
-
+// Gesture: points ahead, then returns to normal behaviour.
 short sq_idx_Human_Gesture_PointAhead;
 SCRIPT_SEQUENCE(seq_Human_Gesture_PointAhead, char_script_Human, "Human_Gesture_PointAhead", sq_idx_Human_Gesture_PointAhead) // FUNCTION: SHH 0x10b08260
 
@@ -224,7 +224,7 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Gesture_PointAhead, char_script_Human) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Gesture_PointAhead)
 
 
-
+// Gesture: points down, then returns to normal behaviour.
 short sq_idx_Human_Gesture_PointDown;
 SCRIPT_SEQUENCE(seq_Human_Gesture_PointDown, char_script_Human, "Human_Gesture_PointDown", sq_idx_Human_Gesture_PointDown) // FUNCTION: SHH 0x10b08420
 
@@ -244,7 +244,7 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Gesture_PointDown, char_script_Human) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Gesture_PointDown)
 
 
-
+// Gesture: signals others to halt, then returns to normal behaviour.
 short sq_idx_Human_Gesture_Halt;
 SCRIPT_SEQUENCE(seq_Human_Gesture_Halt, char_script_Human, "Human_Gesture_Halt", sq_idx_Human_Gesture_Halt) // FUNCTION: SHH 0x10b085e0
 
@@ -264,7 +264,7 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Gesture_Halt, char_script_Human) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Gesture_Halt)
 
 
-
+// Gesture: signals others to follow, then returns to normal behaviour.
 short sq_idx_Human_Gesture_Follow;
 SCRIPT_SEQUENCE(seq_Human_Gesture_Follow, char_script_Human, "Human_Gesture_Follow", sq_idx_Human_Gesture_Follow) // FUNCTION: SHH 0x10b087a0
 
@@ -283,8 +283,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Gesture_Follow, char_script_Human) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Gesture_Follow)
 
-
-
+// Pushes a button on a keypad, then returns to normal behaviour. The clip only plays; the push itself triggers
+// nothing here.
 short sq_idx_Alex_Push_Button;
 SCRIPT_SEQUENCE(seq_Alex_Push_Button, char_script_Human, "Alex_Push_Button", sq_idx_Alex_Push_Button) // FUNCTION: SHH 0x10b08960
 
@@ -322,7 +322,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Alex_HeadPain_In) // FUNCTION: SHH 0x10b08c40
 SCRIPT_SEQUENCE_TICK(seq_Alex_HeadPain_In, char_script_Human) // FUNCTION: SHH 0x10b08d50
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_HeadPain_In)
-
+// Recovers from the headache clip of Alex_HeadPain_In, then returns to normal behaviour.
 short sq_idx_Alex_HeadPain_Out;
 SCRIPT_SEQUENCE(seq_Alex_HeadPain_Out, char_script_Human, "Alex_HeadPain_Out", sq_idx_Alex_HeadPain_Out) // FUNCTION: SHH 0x10b08d80
 

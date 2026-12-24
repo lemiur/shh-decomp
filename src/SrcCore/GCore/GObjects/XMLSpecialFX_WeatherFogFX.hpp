@@ -3,11 +3,11 @@
 
 #include "XMLSpecialFXObjects.h"
 #include "../../../Slayer/Engine/eGraphics/Components/rndWeatherFog.h"
-
+// Settings for a type of fog that is never drawn; the particle fog is used instead.
 struct TWeatherFogFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x103674a0
 	static const char* XML_GetName() { return "WeatherFog"; }
-
+	// Starts disabled, with the default settings of the fog.
 	TWeatherFogFX() // FUNCTION: SHH 0x10368190
 		: TXMLSpecialFX(XML_SFX_WEATHER_FOG)
 	{}
@@ -25,7 +25,7 @@ struct TWeatherFogFX : public TXMLSpecialFX /* +0x0 */ {
 }; // sizeof 0xE0
 
 #include "StdMem_Track.h"
-
+// Returns a new copy of the fog settings, which the caller must delete.
 inline TXMLSpecialFX* TWeatherFogFX::CreateCopy() // FUNCTION: SHH 0x103680c0
 {
 	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
@@ -34,7 +34,7 @@ inline TXMLSpecialFX* TWeatherFogFX::CreateCopy() // FUNCTION: SHH 0x103680c0
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
 }
-
+// Transfers all fog settings: movement, wind, density by distance and height, texture scale and color.
 template <class T>
 inline void TWeatherFogFX::Serialize(T& f)
 {
@@ -90,20 +90,20 @@ inline void TWeatherFogFX::Serialize(T& f)
 	f.XML_Attr("ColorG", m_Settings.m_Color.g);
 	f.XML_Attr("ColorR", m_Settings.m_Color.r);
 }
-
+// Transfers the fog settings to or from XML. The color values go from 0 to 255.
 inline void TWeatherFogFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x103674c0
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	Serialize(f);
 }
-
+// Gives the fog settings to the effects editor.
 inline void TWeatherFogFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x103674f0
 {
 	TXMLSpecialFX::Dbg_Serialize(f);
 	Serialize(f);
 }
 
-
+// Blends the fog settings. The fog counts as on while either the old or the new setting is on.
 inline bool TWeatherFogFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10367520
 {
 	if (MixRatio > 1.0)
@@ -156,7 +156,7 @@ inline bool TWeatherFogFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecia
 
 
 
-
+// Copies all fog settings.
 inline TXMLSpecialFX& TWeatherFogFX::operator=(const TXMLSpecialFX& otherEffect) // FUNCTION: SHH 0x10368240
 {
 	AssertType(otherEffect.GetType());

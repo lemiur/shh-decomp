@@ -85,13 +85,13 @@ void char_script_Swarm::InitScript() // FUNCTION: SHH 0x109c4f10
 }
 void char_script_Swarm::InitInLevel() // FUNCTION: SHH 0x109c5140
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Swarm); }
-
+// Adds nothing to the base version. The Swarm has no effects to start here.
 void char_script_Swarm::StartFX() // FUNCTION: SHH 0x109c5160
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Swarm); }
-
+// Adds nothing to the base version. The Swarm has no effects to stop here.
 void char_script_Swarm::StopFX() // FUNCTION: SHH 0x109c5180
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Swarm); }
-
+// Keeps an attached Swarm from being fight owner in a brawl, and asks for a new owner when that changes.
 void char_script_Swarm::TickScript(float elapsed) // FUNCTION: SHH 0x109c51a0
 {
 	parent::TickScript(elapsed);
@@ -304,8 +304,8 @@ void char_script_Swarm::HandleWoundDamageType(bool& bHandled, EAICharClass& atta
 	parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
 
 
-
-
+// Updates the timers, runs the normal state update, and then the Swarm's own per-tick rules. In the first tick
+// it also runs the one-time setup.
 void char_script_Swarm::TickStateManager(float elapsed) // FUNCTION: SHH 0x109c7d50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
@@ -322,7 +322,7 @@ void char_script_Swarm::TickStateManager(float elapsed) // FUNCTION: SHH 0x109c7
 
 
 
-
+// Counts down the delay before the Swarm may attack again, after the base update.
 void char_script_Swarm::UpdateVariables(float elapsed) // FUNCTION: SHH 0x109c7dd0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
@@ -334,8 +334,8 @@ void char_script_Swarm::UpdateVariables(float elapsed) // FUNCTION: SHH 0x109c7d
 }
 
 
-
-
+// Turns off the hit capsule on the spine once, in the first tick. Swarm_Hover turns it on while the Swarm
+// hovers.
 void char_script_Swarm::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x109c7e10
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
@@ -349,8 +349,8 @@ void char_script_Swarm::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0
 }
 
 
-
-
+// Keeps the Swarm from colliding with other characters. Once it is dead it sticks to the ground, and on the
+// ground its movement and gravity are switched off.
 void char_script_Swarm::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x109c7e50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
@@ -366,7 +366,7 @@ void char_script_Swarm::ExecuteConditionalScripts(float elapsed) // FUNCTION: SH
 		}
 	}
 }
-
+// Does nothing; the Swarm does not adjust its bounds.
 void char_script_Swarm::Bounds_Update() // FUNCTION: SHH 0x109c7ee0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);
@@ -377,7 +377,7 @@ void char_script_Swarm::Bounds_Update() // FUNCTION: SHH 0x109c7ee0
 
 
 }
-
+// Keeps a dead Swarm from hitting, being hit or blocking characters, and gives it gravity so that it falls.
 void char_script_Swarm::Swarm_Death_UpdateState() // FUNCTION: SHH 0x109c7f00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Swarm);

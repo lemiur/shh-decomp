@@ -215,7 +215,7 @@ public:
 
 
 
-
+    // Returns the ID by which ICameraControl::FindComponent() finds the aim component.
     virtual int GetComponentId() const { return 0x18; } // override, shv_camcomaim.h:219 // FUNCTION: SHH 0x10cf3f30
     virtual void BlendFinal(bool BlendingIn); // override, shv_camcomaim.cpp:787
     virtual void Trigger(); // override, shv_camcomaim.cpp:533

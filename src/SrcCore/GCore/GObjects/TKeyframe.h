@@ -4,7 +4,7 @@
 #include "StdMathMatrix.h"
 #include "StdMathSpline.h"
 #include "StdString.h"
-
+// One key of a TKeyframe: position, angles in degrees, time, trigger ID and spline shape.
 struct TKeyData
 {
 	TVector m_vPosition;
@@ -31,7 +31,7 @@ struct TKeyData
 		m_nData = aKeyData.m_nData;
 
 	}
-
+	// Resets the key to time 0 at the origin, without rotation, trigger ID or spline settings.
 	void Init() // FUNCTION: SHH 0x1032ad60
 	{
 		m_vPosition.Zero();
@@ -40,7 +40,7 @@ struct TKeyData
 		m_nTriggerID = -1; m_nData = 0;
 	}
 
-
+	// Reads or writes the key. Archives up to version 0x20029 have an extra pivot per key, which is skipped.
 	void Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1032bc00
 	{ aArchive << m_vPosition;
 		aArchive << m_vAngle;
@@ -99,7 +99,7 @@ struct TKeyData
 };
 
 
-
+// Reads or writes one key.
 inline TArchive& operator<<(TArchive& aArchive, TKeyData& aKeyData)
 {
 	aKeyData.Serialize(aArchive);
@@ -128,8 +128,8 @@ inline TArchive& operator<<(TArchive& aArchive, TKeyData& aKeyData)
 
 
 
-
-
+// A track of position and angle keys that can be played forwards, backwards or in a loop. Positions are
+// interpolated linearly or with a spline, angles always linearly.
 struct TKeyframe
 {
 	enum
@@ -146,21 +146,21 @@ struct TKeyframe
 	virtual void SetLoop(bool bLoop);
 	virtual void InsertKey(const TKeyData& aKeyData);
 
-
+	// Adds a key at the playback position with the values the track has there.
 	virtual void InsertKey() { TKeyData aKeyData; GetKeyframeData(aKeyData); InsertKey(aKeyData); } // FUNCTION: SHH 0x1032ad10 // Verify the inline virtual and its PC member layout.
 
 	virtual void Normalize();
 	virtual void AdjustKey(float fTime, float fTimeAdjust, bool bAdjustFollowingKeys);
-
+	// Sets the playback position.
 	virtual void SetKeyframeTime(float fTime) { m_fTime = fTime; } // FUNCTION: SHH 0x1032ae20 // Verify the inline virtual and its PC member layout.
 	virtual float GetKeyframeTime() { return m_fTime; } // FUNCTION: SHH 0x1032ae50 // Verify the inline virtual and its PC member layout.
 	virtual void SetTotalTime(float fTime, bool bCrop);
-
+	// Returns the length of the track.
 	virtual float GetTotalTime() { return m_fTotalTime; } // FUNCTION: SHH 0x1032ae70 // Verify the inline virtual and its PC member layout.
 
 	virtual void RemoveKey(float fTime);
 	virtual void RemoveKey() { RemoveKey(m_fTime); } // FUNCTION: SHH 0x1032ae90 // Verify the inline virtual and its PC member layout.
-
+	// Returns how many keys the track has.
 	virtual int GetKeyframeCount() { return m_aKeyDataList.Length(); } // FUNCTION: SHH 0x1032aec0 // Verify the inline virtual and its PC member layout.
 	virtual float GetKeyframeDataTime(int nIndex) { return m_aKeyDataList.Length() ? m_aKeyDataList[MClamp(0, nIndex, m_aKeyDataList.Length() - 1)].m_fTime : 0.0f; } // FUNCTION: SHH 0x1032aef0
 	virtual TKeyData* GetRefKeyframeData(int index) { return &m_aKeyDataList[index]; } // FUNCTION: SHH 0x1032afb0 // Verify the inline virtual and its PC member layout.
@@ -171,7 +171,7 @@ struct TKeyframe
 
 	virtual void GetKeyframeAnimation(TMatrix4& aMatrix, float fTimeDelta);
 
-
+	// Applies the pose at the playback position to the matrix without advancing.
 	virtual void GetKeyframeAnimation(TMatrix4& aMatrix) { GetKeyframeAnimation(aMatrix, 0.0f); } // FUNCTION: SHH 0x1032b060 // Verify the inline virtual and its PC member layout.
 	virtual void GetKeyframeAnimation(TMatrix4& aMatrix, TKeyData& aKeyData);
 
@@ -209,7 +209,7 @@ protected:
 	TArray<TKeyData> m_aKeyDataList;
 	TKBPosSpline m_aPosSpline;
 };
-
+// An array of pointers to keyframe tracks.
 // FUNCTION: SHH 0x10346040
 // FUNCTION: SHH 0x10346060
 struct TKeyframeList : public TArray<TKeyframe *>

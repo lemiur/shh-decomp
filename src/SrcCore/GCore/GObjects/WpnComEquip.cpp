@@ -27,18 +27,18 @@
 
 
 
-
+// Starts as a left-handed weapon without a grip point; the XML and Init() supply both.
 TWeaponComponentEquip::TWeaponComponentEquip() : m_handedness(0), m_CharacterLocked(false), m_MainHandAttachment(0), m_UseSecondary(false), m_bHeldPositionUpdated(false) // FUNCTION: SHH 0x1045cb90
 {
 }
-
+// Nothing to release; the grip point belongs to the weapon.
 TWeaponComponentEquip::~TWeaponComponentEquip() // FUNCTION: SHH 0x1045cbe0
 {
 }
 
-
-
-
+// The equip action attaches the weapon to its owner: at the cinematic or wear point if one is set, otherwise at
+// the hand or auxiliary point for its handedness. Returns false if the weapon is neither ready nor in its
+// initial state. The update-hold action returns the held position in actionData.
 bool TWeaponComponentEquip::BeginAction(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045cc00
 {
 	if (actionToFulfill == WEAPON_ACTION_EQUIP)
@@ -167,7 +167,7 @@ bool TWeaponComponentEquip::BeginAction(const int actionToFulfill, void* actionD
 	return true;
 }
 
-
+// Marks the weapon as no longer equipped when an equip or pickup action ends. Always returns true.
 bool TWeaponComponentEquip::EndAction(const int actionToFinish) // FUNCTION: SHH 0x1045d920
 {
 	if (actionToFinish == WEAPON_ACTION_EQUIP)
@@ -190,7 +190,7 @@ bool TWeaponComponentEquip::EndAction(const int actionToFinish) // FUNCTION: SHH
 	return true;
 }
 
-
+// Has no effect; it only looks up the weapon and doesn't use it.
 void TWeaponComponentEquip::Event_Bump(const TEventParams_Bump& params, TEventOutput_Bump& output) // FUNCTION: SHH 0x1045d9c0
 {
 	bool inUse = GetInUse();
@@ -199,7 +199,7 @@ void TWeaponComponentEquip::Event_Bump(const TEventParams_Bump& params, TEventOu
 
 }
 
-
+// Returns true only for equipping, even if the weapon can't be equipped at the moment.
 bool TWeaponComponentEquip::HasActionAvailable(const int actionToFulfill, void* actionData) // FUNCTION: SHH 0x1045d9f0
 {
 	if (actionToFulfill == WEAPON_ACTION_EQUIP)
@@ -208,7 +208,7 @@ bool TWeaponComponentEquip::HasActionAvailable(const int actionToFulfill, void* 
 
 }
 
-
+// Sets the weapon's handedness and finds its ATT_PrimaryHand grip point, or adds one. Always returns true.
 bool TWeaponComponentEquip::Init(IWeapon* owner) // FUNCTION: SHH 0x1045da10
 {
 	TWeaponComponentBase::Init(owner);
@@ -232,27 +232,27 @@ bool TWeaponComponentEquip::Init(IWeapon* owner) // FUNCTION: SHH 0x1045da10
 
 
 }
-
+// Does nothing; Init() has already set up the grip point.
 void TWeaponComponentEquip::InitInLevel() // FUNCTION: SHH 0x1045db70
 {
 }
-
+// Answers no questions; always returns false.
 bool TWeaponComponentEquip::Question(eWeaponQuestions questionAsked, void* questionData) // FUNCTION: SHH 0x1045db80
 {
 	return false;
 }
-
+// Always returns true and leaves the handedness and grip point alone.
 bool TWeaponComponentEquip::ReInitialize() // FUNCTION: SHH 0x1045db90
 {
 	return true;
 }
-
+// Always returns true, but doesn't save whether the weapon is equipped.
 bool TWeaponComponentEquip::SerializeSaveGame(TArchive& archive) // FUNCTION: SHH 0x1045dba0
 {
 	return true;
 
 }
-
+// Keeps an equipped weapon in the hand, unless its position was already updated since the last tick.
 void TWeaponComponentEquip::Tick(const TGTickParams& params) // FUNCTION: SHH 0x1045dbb0
 {
 	if (GetInUse() && !m_bHeldPositionUpdated)
@@ -262,7 +262,7 @@ void TWeaponComponentEquip::Tick(const TGTickParams& params) // FUNCTION: SHH 0x
 
 
 }
-
+// Puts the weapon in its owner's left or right hand; any other hand is a fatal error. Unowned, it is dropped.
 TMatrix4 TWeaponComponentEquip::UpdateHeldPosition() // FUNCTION: SHH 0x1045dc00
 {
 	m_bHeldPositionUpdated = true;
@@ -332,12 +332,12 @@ TMatrix4 TWeaponComponentEquip::UpdateHeldPosition() // FUNCTION: SHH 0x1045dc00
 
 
 
-
+// Does nothing; being equipped doesn't depend on the weapon's state.
 void TWeaponComponentEquip::WeaponStateEntering(const eWeaponStates) // FUNCTION: SHH 0x1045e3f0
 {
 }
 
-
+// Has no effect; it only looks up the weapon while equipped and doesn't use it.
 void TWeaponComponentEquip::WeaponStateExiting() // FUNCTION: SHH 0x1045e400
 {
 	bool inUse = GetInUse();
@@ -347,7 +347,7 @@ void TWeaponComponentEquip::WeaponStateExiting() // FUNCTION: SHH 0x1045e400
 
 }
 
-
+// Reads or writes which hand holds the weapon. LockCharacter is loaded too, but never used.
 void TWeaponComponentEquip::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1045e430
 {
 	f.XML_Attr("Handedness", m_handedness);

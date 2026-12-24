@@ -479,8 +479,8 @@ void TRndMaterial_LerpMaskSkin::DetachFromRenderable(TRndRenderable* pRenderable
 
 
 // Applies the object's hints and returns the light counts to use. The material's own mask is bound first, so a
-// mask that a texture hint gave to the last object does not carry over. Also passes on the shadow fade values
-// of the active projectors; a hint's choice of mask channel is overruled.
+// mask that a texture hint gave to the last object does not carry over; a hint's choice of mask channel is
+// overruled. Also passes on the factors that turn the projectors' shadow map depths into distances.
 inline void TRndMaterial_LerpMaskSkin::ProcessVisualHints(TRndRenderable* pRenderable, bool& bUseSunlight, unsigned int& numProjectors, unsigned int& numPerPixels, bool& bUseLightmaps, bool& bLightAsStatic) // FUNCTION: SHH 0x110ae910
 {
 	if (m_pTextures)

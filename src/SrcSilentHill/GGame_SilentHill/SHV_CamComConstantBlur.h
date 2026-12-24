@@ -21,7 +21,7 @@ struct TCamComConstantBlur : public TCameraControlComponentBase /* +0x0 */, publ
     virtual void XML_Serialize(TXMLPropertyFormatter& formatter); // override, shv_camcomconstantblur.cpp:36
 
 
-
+    // Returns 0x14, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x14; } // override, shv_camcomconstantblur.h:25 // FUNCTION: SHH 0x10d22860
     virtual void Init(ICameraControl* pOwner); // override, shv_camcomconstantblur.cpp:44
     virtual void Trigger(); // override, shv_camcomconstantblur.cpp:58

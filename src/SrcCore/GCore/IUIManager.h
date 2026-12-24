@@ -52,7 +52,7 @@ struct TUITextureVertex
 	float U;
 	float V;
 };
-
+// A textured 2D quad, given by its four corners, that IUIManager::RenderTexture() can draw.
 struct TUISimpleRenderParameters
 {
 	void Create(TResource<TRndTexture>, unsigned int, unsigned int, TVector&, float, float, float, bool);
@@ -96,7 +96,7 @@ inline void TUISimpleRenderParameters::Create(TResource<TRndTexture> pTexture, u
 	VertexList[1].U = 0.0f; VertexList[1].V = 1.0f; VertexList[1].color = color; VertexList[1].position.x = upperLeftCorner.x; VertexList[1].position.y = upperLeftCorner.y + height;
 	VertexList[3].U = 1.0f; VertexList[3].V = 1.0f; VertexList[3].color = color; VertexList[3].position.x = upperLeftCorner.x + width; VertexList[3].position.y = upperLeftCorner.y + height;
 }
-
+// A textured quad with its own render list, coordinate system and, for 3D, world matrix.
 struct TUIAdvancedRenderParameters
 {
 	TUITextureVertex VertexList[4];
@@ -106,7 +106,7 @@ struct TUIAdvancedRenderParameters
 	unsigned int CoordinateSystem;
 	unsigned int RenderList;
 };
-
+// Base of everything that an interface XML file defines by name.
 struct TUIElement : public TRTTI
 {
 	TUIElement();
@@ -376,7 +376,7 @@ struct TUIElement : public TRTTI
 private:
 	TIDString m_name;
 };
-
+// A named text color from the screen list file.
 struct TUITextColor : public TUIElement
 {
 	TUITextColor();
@@ -389,7 +389,7 @@ struct TUITextColor : public TUIElement
 private:
 	TColor m_color;
 };
-
+// A named font from the screen list file.
 struct TUIFont : public TUIElement
 {
 	TUIFont();
@@ -401,7 +401,7 @@ struct TUIFont : public TUIElement
 private:
 	TString m_fontName;
 };
-
+// One interface screen, such as the HUD: its items, its controllers and the input focus.
 struct TUIScreen : public TUIElement
 {
 	TUIScreen(TUIScreenList* pScreenList);
@@ -494,7 +494,7 @@ private:
 	TIDString m_triggerOnGainFocus;
 	TUIScreenList* m_pScreenList;
 };
-
+// All screens, fonts and text colors of an interface, and which screens are on display.
 struct TUIScreenList
 {
 	TUIScreenList(IUIManager* pManager);
@@ -583,7 +583,7 @@ private:
 	bool m_bForegroundScreenEnabled;
 	bool m_bBackgroundScreenEnabled;
 };
-
+// Creates the input triggers of an input listener, a kind of controller, while they are read from XML.
 struct TUIInputTriggerSerializer
 {
 	TUIInputTriggerSerializer(TUIScreen* pScreen, IUIManager* pManager);
@@ -592,7 +592,7 @@ private:
 	TUIScreen* m_pScreen;
 	IUIManager* m_pManager;
 };
-
+// Creates screen items below a parent item, or directly on a screen, while they are read from XML.
 struct TUIScreenItemSerializer
 {
 	TUIScreenItemSerializer(TUIScreenItem* pParent, TUIScreen* pScreen, IUIManager* pManager);
@@ -602,7 +602,7 @@ private:
 	TUIScreen* m_pScreen;
 	IUIManager* m_pManager;
 };
-
+// Creates controllers below a parent controller, or directly on a screen, while they are read from XML.
 struct TUIControllerSerializer
 {
 	TUIControllerSerializer(TUIController* pParent, TUIScreen* pScreen, IUIManager* pManager);
@@ -653,7 +653,7 @@ enum UIEventType
 	UIEvent_GameUnpaused = 9,
 	UIEvent_Count = 10
 };
-
+// The camera for the 3D items of the interface.
 struct TUICamera
 {
 	TUICamera();
@@ -664,7 +664,7 @@ struct TUICamera
 private:
 	TRndCamera* m_pCamera;
 };
-
+// Owns the screens, scripts and camera of an interface. The game derives the HUD and the shell menus from it.
 struct IUIManager : public IEntity
 {
 	static IUIManager* Instance() { return m_spInstance; }
@@ -752,7 +752,7 @@ protected:
 
 
 
-
+	// Returns 0, for an interface without scripts. Managers with scripts create their script interface here.
 	virtual TUIScriptInterface* CreateScriptInterface() { return 0; } // FUNCTION: SHH 0x107d5f50
 	void SetScriptInterface(TUIScriptInterface* pScript);
 	void SetXMLFileName(const TString& fileName);
@@ -771,7 +771,7 @@ protected:
 	bool m_bFirstInit;
 	static IUIManager* m_spInstance;
 };
-
+// The loading screen: an interface that a separate thread draws while the game loads.
 struct ILoadingScreenManager : public IUIManager
 {
 	static void LoadingScreen_Start();
@@ -816,7 +816,7 @@ struct TUITextColorSerializer
 private:
 	IUIManager* m_pManager;
 };
-
+// Creates the fonts of a screen list while they are read from XML.
 struct TUIFontSerializer
 {
 	TUIFontSerializer(IUIManager* pManager);
@@ -824,7 +824,7 @@ struct TUIFontSerializer
 private:
 	IUIManager* m_pManager;
 };
-
+// Creates the screens of a list from XML. Not used: TUIScreenList::LoadScreens() creates them itself.
 struct TUIScreenSerializer
 {
 	TUIScreenSerializer(TUIScreenList* pScreenList, IUIManager* pManager);

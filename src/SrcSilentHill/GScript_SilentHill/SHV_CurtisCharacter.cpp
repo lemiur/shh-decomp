@@ -35,7 +35,7 @@
 
 static scripting::TScriptCharacterDefImpl<char_script_Curtis> tmp_cs_Curtis_("Curtis");
 bool char_script_Curtis::m_unDeadStripped;
-
+// Sets up what all Curtis characters share: the human attack and reaction tables, bone groups and face clips.
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Curtis) // FUNCTION: SHH 0x108fc4c0 // FUNCTION: SHH 0x108fc540
 	m_classInfo->m_attackTable.Add("a_Human");
 	m_classInfo->m_reactionTable.Add("r_Human");
@@ -59,16 +59,16 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Curtis) // FUNCTION: SHH 0x108fc4c0 // F
 	RegisterBoneGroup(13, "face_mouth");
 	FacialAnimation_Setup("curtisackers_meshanim_eyeballs", "curtisackers_meshanim_eyebrows", "curtisackers_meshanim_eyes", "curtisackers_meshanim_mouth", "Alex_MeshAnim_Head");
 }
-
+// Adds Curtis's own version of the combat stalking state to the human states.
 void char_script_Curtis::AddStates() // FUNCTION: SHH 0x108fc6e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); parent::AddStates();
 	TScriptState_stalk<char_script_Curtis>* new_state_stalk = new TScriptState_stalk<char_script_Curtis>(this); AddState(new_state_stalk);
 }
-
+// Precaches only what every human character needs.
 void char_script_Curtis::PreCache() // FUNCTION: SHH 0x108fc790
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
-
+// Sets Curtis's 150 health points, critical at 18, and lists his saw and taunt variables for debugging.
 void char_script_Curtis::InitScript() // FUNCTION: SHH 0x108fc7b0
 {
 	parent::InitScript();
@@ -90,23 +90,23 @@ void char_script_Curtis::InitScript() // FUNCTION: SHH 0x108fc7b0
 	c.bLastWatchWasSeparator = false;
 	c.baseGrowingBoundSet = c.GrowingBound_Create(c.CharacterBound_GetRadius() * 3.0, 0.0f, 6, 0.0f);
 }
-
+// Adds nothing to the human level setup.
 void char_script_Curtis::InitInLevel() // FUNCTION: SHH 0x108fc9b0
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
-
+// Does nothing: neither Curtis nor the classes he derives from have effects to start here.
 void char_script_Curtis::StartFX() // FUNCTION: SHH 0x108fc9d0
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
-
+// Does nothing: neither Curtis nor the classes he derives from have effects to stop here.
 void char_script_Curtis::StopFX() // FUNCTION: SHH 0x108fc9f0
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
-
+// Does nothing per tick beyond the human script. Curtis's own updates are in UpdateVariables().
 void char_script_Curtis::TickScript(float elapsed) // FUNCTION: SHH 0x108fca10
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); }
-
+// Tests the condition of a table move as for any human. Curtis has no conditions of his own.
 bool char_script_Curtis::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x108fca40
 { SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
-
+// With the saw in hand and the cooldown over, lets him taunt, but not with the same taunt twice in a row.
 void char_script_Curtis::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x108fca90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
@@ -121,13 +121,13 @@ void char_script_Curtis::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10
 			c.AI_Blend(c.bLightAttack && STICK_IS_ACTIVE(c, true) && c.Control_DetermineStickInput(true, 180.0f, 90.0f), sq_idx_Curt_SawTaunt3, 0, 10, false, 24);
 	}
 }
-
+// Adds no preconditions of his own to those of the human AI actions.
 bool char_script_Curtis::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x108fcd90
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 }
-
+// Steers Curtis when he backs away, seeks a view of the enemy or rushes to a position. Rest as for humans.
 void char_script_Curtis::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x108fcdc0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
@@ -177,16 +177,16 @@ void char_script_Curtis::HandleAction(EAIActionType action, EAIScriptEvent event
 		break;
 	}
 }
-
+// Knows no script commands of his own and passes all of them to the human class.
 bool char_script_Curtis::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x108fcfa0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); return parent::Script_ExecuteScript(ScriptName, __pOptionalData); }
-
+// Leaves the choice of the wound's damage type to the human class, unless it is already handled.
 void char_script_Curtis::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x108fcfd0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); if (!bHandled) parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
-
+// Leaves the wound's effects to the human class, unless they are already handled.
 void char_script_Curtis::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x108fd020
 { SCRIPT_CHARACTER_CONTEXT(char_script_Curtis); if (!bHandled) parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
-
+// Starts with no previous taunt and no cooldown, and marks this human as Curtis for shared code.
 inline void char_script_Curtis::InitLocals() // FUNCTION: SHH 0x108febd0
 {
 	parent::InitLocals();
@@ -195,7 +195,7 @@ inline void char_script_Curtis::InitLocals() // FUNCTION: SHH 0x108febd0
 	sStun = sq_idx_Human_Stunned_Base;
 	bHumanCharIsCurtis = true;
 }
-
+// Runs the state machine for one tick, between Curtis's variable update and his conditional scripts.
 void char_script_Curtis::TickStateManager(float elapsed) // FUNCTION: SHH 0x108fd070
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
@@ -205,7 +205,7 @@ void char_script_Curtis::TickStateManager(float elapsed) // FUNCTION: SHH 0x108f
 		c.ExecuteFirstScriptTick(elapsed);
 	c.ExecuteConditionalScripts(elapsed);
 }
-
+// Stuns Curtis for good once his health is critical, and counts down the time until his next saw taunt.
 void char_script_Curtis::UpdateVariables(float elapsed) // FUNCTION: SHH 0x108fd0f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
@@ -219,7 +219,7 @@ void char_script_Curtis::UpdateVariables(float elapsed) // FUNCTION: SHH 0x108fd
 	if (c.tTauntCooldown > 0)
 		c.tTauntCooldown--;
 }
-
+// Equips Curtis. A Default variant first gets the saw or no weapon, as the player holds, else at random.
 void char_script_Curtis::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x108fd190
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);
@@ -248,7 +248,7 @@ void char_script_Curtis::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 
 	c.IV.SetLoadout(iMeleeWeaponID, iRangedWeaponID, -1, iStartingSlot, true);
 	parent::ExecuteFirstScriptTick(elapsed);
 }
-
+// Adds nothing to the human checks. The branch for a living Curtis is empty.
 void char_script_Curtis::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x108fd5d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Curtis);

@@ -24,9 +24,9 @@ namespace seq_R1_Hit_Mid_Front_Right_namespace { struct seq_R1_Hit_Mid_Front_Rig
 
 
 
-
-
-
+// Stagger from a level 2 hit to the front, with the push of the hit for the first 7 ticks. Plays the same clip
+// as R2_Hit_High_Front_Up. Returns to normal behaviour when the clip ends, unless the character has no health
+// left.
 short sq_idx_R2_Hit_Front;
 SCRIPT_SEQUENCE(seq_R2_Hit_Front, char_script_Human, "R2_Hit_Front", sq_idx_R2_Hit_Front) // FUNCTION: SHH 0x10ba6020
 
@@ -155,8 +155,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_R2_Hit_Front)
 
 
 
-
-
+// Flinch from a level 1 high hit from the front, with the push of the hit for the first 7 ticks. It also gives
+// off a sound that the AI can notice. Returns to normal behaviour when the clip ends.
 short sq_idx_R1_Hit_High_Front;
 SCRIPT_SEQUENCE(seq_R1_Hit_High_Front, char_script_Human, "R1_Hit_High_Front", sq_idx_R1_Hit_High_Front) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_High_Front) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_HighF"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_High_Front) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(16, 1.0f, false, 0, 0, false); c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_High_Front, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_High_Front) short sq_idx_R1_Hit_High_Front_Left; // FUNCTION: SHH 0x10ba6480 // FUNCTION: SHH 0x10ba64d0 // FUNCTION: SHH 0x10ba6510 // FUNCTION: SHH 0x10ba65f0 // FUNCTION: SHH 0x10ba6610 // FUNCTION: SHH 0x10ba6660 // FUNCTION: SHH 0x10ba6680 // FUNCTION: SHH 0x10ba66a0 // FUNCTION: SHH 0x10ba66d0
 SCRIPT_SEQUENCE(seq_R1_Hit_High_Front_Left, char_script_Human, "R1_Hit_High_Front_Left", sq_idx_R1_Hit_High_Front_Left) SCRIPT_SEQUENCE_INIT(seq_R1_Hit_High_Front_Left) m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_R1_HighFL"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Hit_High_Front_Left) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Left, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.AI_NotifySound(16, 1.0f, false, 0, 0, false); c.Phys_EnableMomentumDistance(true, false, 7, 3.0f, 1.0f);) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Left, char_script_Human, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_DisableMomentum();) SCRIPT_SEQUENCE_EVENT(seq_R1_Hit_High_Front_Left, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_TICK(seq_R1_Hit_High_Front_Left, char_script_Human) SCRIPT_SEQUENCE_INSTANCE(seq_R1_Hit_High_Front_Left) short sq_idx_R1_Hit_High_Front_Right; // FUNCTION: SHH 0x10ba6700 // FUNCTION: SHH 0x10ba6750 // FUNCTION: SHH 0x10ba6790 // FUNCTION: SHH 0x10ba6870 // FUNCTION: SHH 0x10ba6890 // FUNCTION: SHH 0x10ba68e0 // FUNCTION: SHH 0x10ba6900 // FUNCTION: SHH 0x10ba6920 // FUNCTION: SHH 0x10ba6950
@@ -208,9 +208,9 @@ SCRIPT_SEQUENCE(seq_R3_Hit_Mid_Right, char_script_Human, "R3_Hit_Mid_Right", sq_
 
 
 
-
-
-
+// Looped reaction to being sawed: faces the attacker and is jolted back a little every 7 ticks. Goes on to
+// R2_Hit_High_Front_Up once the attacker stops attacking or is more than 60 units away. Returns to normal
+// behaviour if no health is left.
 short sq_idx_Human_Saw_React;
 SCRIPT_SEQUENCE(seq_Human_Saw_React, char_script_Human, "Human_Saw_React", sq_idx_Human_Saw_React) // FUNCTION: SHH 0x10bafda0
 
@@ -239,8 +239,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Saw_React, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Saw_React)
 
-
-
+// Long coughing fit once enough of the Smog's smoke has built up. The player gets the struggle prompt, and
+// pressing the button speeds up the slow parts. Immune to smog projectiles meanwhile and for 200 ticks after.
 short sq_idx_Human_Cough_React;
 SCRIPT_SEQUENCE(seq_Human_Cough_React, char_script_Human, "Human_Cough_React", sq_idx_Human_Cough_React) // FUNCTION: SHH 0x10bb0000
 
@@ -297,8 +297,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Cough_React, char_script_Human) // FUNCTION: SHH 
 		c.BlendFromCommittedState(-1, -1);
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Cough_React)
 
-
-
+// Short version of Human_Cough_React: one cough and one slow part that the player can speed up by pressing the
+// prompted button. Immune to smog projectiles meanwhile and for 200 ticks after.
 short sq_idx_Human_Cough_Short;
 SCRIPT_SEQUENCE(seq_Human_Cough_Short, char_script_Human, "Human_Cough_Short", sq_idx_Human_Cough_Short) // FUNCTION: SHH 0x10bb08f0
 
@@ -346,8 +346,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Cough_Short, char_script_Human) // FUNCTION: SHH 
 		c.BlendFromCommittedState(-1, -1);
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Cough_Short)
 
-
-
+// Dazed loop once the stun points are used up. At the start it switches at random to one of three other idle
+// variants or stays. After 200 ticks it regains 10 stun points and recovers, unless the stun is permanent.
 short sq_idx_Human_Stunned_Base;
 SCRIPT_SEQUENCE(seq_Human_Stunned_Base, char_script_Human, "Human_Stunned_Base", sq_idx_Human_Stunned_Base) // FUNCTION: SHH 0x10bb0f30
 
@@ -394,8 +394,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_Base, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Stunned_Base)
 
-
-
+// Second variant of the dazed loop. After 200 ticks it gives back 10 stun points and goes on to a random
+// recovery, unless the stun is permanent.
 short sq_idx_Human_Stunned_2;
 SCRIPT_SEQUENCE(seq_Human_Stunned_2, char_script_Human, "Human_Stunned_2", sq_idx_Human_Stunned_2) // FUNCTION: SHH 0x10bb12c0
 
@@ -433,8 +433,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_2, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Stunned_2)
 
-
-
+// Third variant of the dazed loop. After 200 ticks it gives back 10 stun points and goes on to a random
+// recovery, unless the stun is permanent.
 short sq_idx_Human_Stunned_3;
 SCRIPT_SEQUENCE(seq_Human_Stunned_3, char_script_Human, "Human_Stunned_3", sq_idx_Human_Stunned_3) // FUNCTION: SHH 0x10bb15f0
 
@@ -472,8 +472,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_Stunned_3, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_Stunned_3)
 
-
-
+// Fourth variant of the dazed loop. After 200 ticks it gives back 10 stun points and goes on to a random
+// recovery, unless the stun is permanent.
 short sq_idx_Human_Stunned_4;
 SCRIPT_SEQUENCE(seq_Human_Stunned_4, char_script_Human, "Human_Stunned_4", sq_idx_Human_Stunned_4) // FUNCTION: SHH 0x10bb1920
 
@@ -513,7 +513,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Human_Stunned_4)
 
 
 
-
+// Shakes off the stun with the first recovery clip, then returns to normal behaviour.
 short sq_idx_Human_StunRecover_1;
 SCRIPT_SEQUENCE(seq_Human_StunRecover_1, char_script_Human, "Human_StunRecover_1", sq_idx_Human_StunRecover_1) // FUNCTION: SHH 0x10bb1c50
 
@@ -538,7 +538,7 @@ SCRIPT_SEQUENCE_TICK(seq_Human_StunRecover_1, char_script_Human) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_StunRecover_1)
 
 
-
+// Shakes off the stun with the second recovery clip, then returns to normal behaviour.
 short sq_idx_Human_StunRecover_2;
 SCRIPT_SEQUENCE(seq_Human_StunRecover_2, char_script_Human, "Human_StunRecover_2", sq_idx_Human_StunRecover_2) // FUNCTION: SHH 0x10bb1ed0
 
@@ -562,8 +562,8 @@ SCRIPT_SEQUENCE_TICK(seq_Human_StunRecover_2, char_script_Human) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Human_StunRecover_2)
 
-
-
+// Shakes off the stun with the third recovery clip, then returns to normal behaviour. From frame 51 on, the
+// dodge command with the stick to the left or right starts a dodge roll to that side.
 short sq_idx_Human_StunRecover_3;
 SCRIPT_SEQUENCE(seq_Human_StunRecover_3, char_script_Human, "Human_StunRecover_3", sq_idx_Human_StunRecover_3) // FUNCTION: SHH 0x10bb2150
 
@@ -599,8 +599,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Human_StunRecover_3)
 
 
 
-
-
+// The knife bounces off a wall during any swing but a right attack. The weapon stops doing damage at once;
+// normal behaviour returns when the clip ends.
 short sq_idx_Knife_WallRecoil_R;
 SCRIPT_SEQUENCE(seq_Knife_WallRecoil_R, char_script_Human, "Knife_WallRecoil_R", sq_idx_Knife_WallRecoil_R) // FUNCTION: SHH 0x10bb25e0
 
@@ -621,8 +621,8 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_WallRecoil_R, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_WallRecoil_R)
 
-
-
+// The knife bounces off a wall during a right attack. Same clip as Knife_WallRecoil_R; the weapon stops doing
+// damage at once.
 short sq_idx_Knife_WallRecoil_L;
 SCRIPT_SEQUENCE(seq_Knife_WallRecoil_L, char_script_Human, "Knife_WallRecoil_L", sq_idx_Knife_WallRecoil_L) // FUNCTION: SHH 0x10bb2800
 
@@ -644,8 +644,8 @@ SCRIPT_SEQUENCE_TICK(seq_Knife_WallRecoil_L, char_script_Human) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Knife_WallRecoil_L)
 
 
-
-
+// The pipe bounces off a wall during any swing but a right attack. The weapon stops doing damage at once;
+// normal behaviour returns when the clip ends.
 short sq_idx_Pipe_WallRecoil_R;
 SCRIPT_SEQUENCE(seq_Pipe_WallRecoil_R, char_script_Human, "Pipe_WallRecoil_R", sq_idx_Pipe_WallRecoil_R) // FUNCTION: SHH 0x10bb2a20
 
@@ -668,8 +668,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_WallRecoil_R, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_WallRecoil_R)
 
-
-
+// The pipe bounces off a wall during a right attack. The weapon stops doing damage at once; at the end it
+// blends back to normal behaviour over 20 ticks.
 short sq_idx_Pipe_WallRecoil_L;
 SCRIPT_SEQUENCE(seq_Pipe_WallRecoil_L, char_script_Human, "Pipe_WallRecoil_L", sq_idx_Pipe_WallRecoil_L) // FUNCTION: SHH 0x10bb2ce0
 
@@ -694,8 +694,8 @@ SCRIPT_SEQUENCE_TICK(seq_Pipe_WallRecoil_L, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Pipe_WallRecoil_L)
 
 
-
-
+// The axe bounces off a wall during any swing but a right attack, or during the first light swing. Uses the
+// pipe's clip. The weapon stops doing damage at once.
 short sq_idx_Axe_WallRecoil_R;
 SCRIPT_SEQUENCE(seq_Axe_WallRecoil_R, char_script_Human, "Axe_WallRecoil_R", sq_idx_Axe_WallRecoil_R) // FUNCTION: SHH 0x10bb3000
 
@@ -718,8 +718,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_WallRecoil_R, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_WallRecoil_R)
 
-
-
+// The axe bounces off a wall during a right attack other than the first light swing. Uses the pipe's clip. The
+// weapon stops doing damage at once.
 short sq_idx_Axe_WallRecoil_L;
 SCRIPT_SEQUENCE(seq_Axe_WallRecoil_L, char_script_Human, "Axe_WallRecoil_L", sq_idx_Axe_WallRecoil_L) // FUNCTION: SHH 0x10bb32c0
 
@@ -744,8 +744,8 @@ SCRIPT_SEQUENCE_TICK(seq_Axe_WallRecoil_L, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Axe_WallRecoil_L)
 
 
-
-
+// The saw bounces off a wall during any swing but a right attack. The weapon stops doing damage at once; normal
+// behaviour returns when the clip ends.
 short sq_idx_Saw_WallRecoil_R;
 SCRIPT_SEQUENCE(seq_Saw_WallRecoil_R, char_script_Human, "Saw_WallRecoil_R", sq_idx_Saw_WallRecoil_R) // FUNCTION: SHH 0x10bb35e0
 
@@ -766,8 +766,8 @@ SCRIPT_SEQUENCE_TICK(seq_Saw_WallRecoil_R, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Saw_WallRecoil_R)
 
-
-
+// The saw bounces off a wall during a right attack. Same clip as Saw_WallRecoil_R; the weapon stops doing
+// damage at once.
 short sq_idx_Saw_WallRecoil_L;
 SCRIPT_SEQUENCE(seq_Saw_WallRecoil_L, char_script_Human, "Saw_WallRecoil_L", sq_idx_Saw_WallRecoil_L) // FUNCTION: SHH 0x10bb3800
 
@@ -843,9 +843,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Saw_WallRecoil_L)
 
 
 
-
-
-
+// Blocks a level 1 hit with the knife. The block wears off unless the block command is pressed again, and from
+// tick 30 on another command can end the sequence early. After 2.5 seconds of reactions, Order soldiers with a
+// rifle or pipe and Curtis answer the target's dodge attack with a counter.
 short sq_idx_R1_Block_Knife;
 SCRIPT_SEQUENCE(seq_R1_Block_Knife, char_script_Human, "R1_Block_Knife", sq_idx_R1_Block_Knife) SCRIPT_SEQUENCE_INIT(seq_R1_Block_Knife) m_defaultCategory.Set(_sqcat_block); m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Knife_Block_R1"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R1_Block_Knife) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tBlockTappedRecently = 15;) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.tBlockTappedRecently = 0;) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 15);) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TFrameRangeCondition condition(3, 3, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TFrameRangeCondition condition(4, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R1_Block_Knife, char_script_Human, TFrameRangeCondition condition(11, 20, -1), ) SCRIPT_SEQUENCE_TICK(seq_R1_Block_Knife, char_script_Human) if (1) { c.Melee_DefenseOfferEarlyExit(30); } if ((c.tBlockTappedRecently <= 0)) { c.CurSequence_SetCategory(_sqcat_block, false, -1); if (c.gbCommand_WasOn(6, 15, 0, 2)) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.tBlockTappedRecently = 15; } } if (c.Sequence_GetTick(0) > 10 && c.InReactionForAmountOfTime(2.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { if (c.IsCharacterRifleOrder()) { c.AI_Blend(true, sq_idx_Shotgun_Butt, 0, 10, false, 24); } if (c.IsCharacterPipeOrder()) { c.AI_Blend(true, sq_idx_Pipe_Counter_Down, 10, 10, false, 24); } if (c.GetCharacterClass(0) == 5) { c.Blend(sq_idx_Saw_Counter_Down, 10, 10, false); } } SCRIPT_SEQUENCE_INSTANCE(seq_R1_Block_Knife) short sq_idx_R2_Block_Knife; // FUNCTION: SHH 0x10bb3a20 // FUNCTION: SHH 0x10bb3a70 // FUNCTION: SHH 0x10bb3ac0 // FUNCTION: SHH 0x10bb3d30 // FUNCTION: SHH 0x10bb3d50 // FUNCTION: SHH 0x10bb3d80 // FUNCTION: SHH 0x10bb3db0 // FUNCTION: SHH 0x10bb3de0 // FUNCTION: SHH 0x10bb3e00 // FUNCTION: SHH 0x10bb3e20 // FUNCTION: SHH 0x10bb3e40 // FUNCTION: SHH 0x10bb3e60 // FUNCTION: SHH 0x10bb3e80 // FUNCTION: SHH 0x10bb3ea0 // FUNCTION: SHH 0x10bb3ec0
 SCRIPT_SEQUENCE(seq_R2_Block_Knife, char_script_Human, "R2_Block_Knife", sq_idx_R2_Block_Knife) SCRIPT_SEQUENCE_INIT(seq_R2_Block_Knife) m_defaultCategory.Set(_sqcat_block); m_defaultCategory.Set(_sqcat_reaction); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "ALX_Knife_Block_R2"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_R2_Block_Knife) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Enter), c.tBlockTappedRecently = 15;) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::Exit), c.tBlockTappedRecently = 0;) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, 15);) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TFrameRangeCondition condition(0, 2, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TFrameRangeCondition condition(3, 3, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TLengthModCondition condition(6), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TFrameRangeCondition condition(4, 9, -1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TFrameRangeCondition condition(10, 10, 0), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TLengthModCondition condition(-1), ) SCRIPT_SEQUENCE_EVENT(seq_R2_Block_Knife, char_script_Human, TFrameRangeCondition condition(11, 30, -1), ) SCRIPT_SEQUENCE_TICK(seq_R2_Block_Knife, char_script_Human) if (1) { c.Melee_DefenseOfferEarlyExit(30); } if ((c.tBlockTappedRecently <= 0)) { c.CurSequence_SetCategory(_sqcat_block, false, -1); if (c.gbCommand_WasOn(6, 15, 0, 2)) { c.CurSequence_SetCategory(_sqcat_block, true, -1); c.tBlockTappedRecently = 15; } } if (c.Sequence_GetTick(0) > 10 && c.InReactionForAmountOfTime(2.5f) && c.Target_IsSqCat(_sqcat_dodgeAttack, -1)) { if (c.IsCharacterRifleOrder()) { c.AI_Blend(true, sq_idx_Shotgun_Butt, 0, 10, false, 24); } if (c.IsCharacterPipeOrder()) { c.AI_Blend(true, sq_idx_Pipe_Counter_Down, 10, 10, false, 24); } if (c.GetCharacterClass(0) == 5) { c.Blend(sq_idx_Saw_Counter_Down, 10, 10, false); } } SCRIPT_SEQUENCE_INSTANCE(seq_R2_Block_Knife) short sq_idx_R3_Block_Knife; // FUNCTION: SHH 0x10bb4020 // FUNCTION: SHH 0x10bb4070 // FUNCTION: SHH 0x10bb40c0 // FUNCTION: SHH 0x10bb4330 // FUNCTION: SHH 0x10bb4350 // FUNCTION: SHH 0x10bb4380 // FUNCTION: SHH 0x10bb43b0 // FUNCTION: SHH 0x10bb43e0 // FUNCTION: SHH 0x10bb4400 // FUNCTION: SHH 0x10bb4420 // FUNCTION: SHH 0x10bb4440 // FUNCTION: SHH 0x10bb4460 // FUNCTION: SHH 0x10bb4480 // FUNCTION: SHH 0x10bb44a0 // FUNCTION: SHH 0x10bb44c0

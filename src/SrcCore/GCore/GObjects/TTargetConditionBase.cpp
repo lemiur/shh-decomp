@@ -15,8 +15,8 @@
 
 
 
-
-
+// Draws the name of the condition in green at the top left of the screen while the condition is true.
+// nDebugLine picks the text line.
 void TTargetConditionBase::RenderDebug(int nDebugLine) // FUNCTION: SHH 0x106f0610
 {
 	if (IsConditionGood())
@@ -38,7 +38,7 @@ void TTargetConditionBase::RenderDebug(int nDebugLine) // FUNCTION: SHH 0x106f06
 
 
 
-
+// Makes the condition true once the character has no health left, which leaves it without a target.
 void TTC_CheckPlayerHealth::UpdateCondition(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x106f0730
 {
 	bNotHealthy = pChar->Health_Get() <= 0.0f;
@@ -52,17 +52,17 @@ void TTC_CheckPlayerHealth::UpdateCondition(ICharacter* pChar, float elapsed) //
 
 
 
-
+// Assumes that no cinematic is playing until the next update.
 void TTC_CinematicSelector::Reset() // FUNCTION: SHH 0x106f0770
 {
 	m_bInCinematic = false;
 }
-
+// Checks whether a streamed cinematic is playing.
 void TTC_CinematicSelector::UpdateCondition(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x106f0790
 {
 	m_bInCinematic = IStreamedCinematicManager::IsStreamingCinePlaying() != 0;
 }
-
+// Returns true if a streamed cinematic was playing at the last update.
 bool TTC_CinematicSelector::IsConditionGood() // FUNCTION: SHH 0x106f07b0
 {
 	return m_bInCinematic;
@@ -74,12 +74,12 @@ bool TTC_CinematicSelector::IsConditionGood() // FUNCTION: SHH 0x106f07b0
 
 
 
-
+// Stops blocking until the next update.
 void TTC_AnimStateDisabler::Reset() // FUNCTION: SHH 0x106f07d0
 {
 	m_bAnimStateIsBlockingTargeting = false;
 }
-
+// Blocks targeting during fully committed animations, unless they are idles or idle transitions.
 void TTC_AnimStateDisabler::UpdateCondition(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x106f07f0
 {
 	Reset();
@@ -93,7 +93,7 @@ void TTC_AnimStateDisabler::UpdateCondition(ICharacter* pChar, float elapsed) //
 		m_bAnimStateIsBlockingTargeting = true;
 	}
 }
-
+// Returns true while the current animation blocks targeting.
 bool TTC_AnimStateDisabler::IsConditionGood() // FUNCTION: SHH 0x106f08a0
 {
 	return m_bAnimStateIsBlockingTargeting;
@@ -105,12 +105,12 @@ bool TTC_AnimStateDisabler::IsConditionGood() // FUNCTION: SHH 0x106f08a0
 
 
 
-
+// Drops the target and ends any block.
 void TTC_DialogDirectorControl::Reset() // FUNCTION: SHH 0x106f08c0
 {
 	TurnOff();
 }
-
+// Drops the target when it is ghosted or the dialogue ends (not in a dialogue tree); counts down a block.
 void TTC_DialogDirectorControl::UpdateCondition(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x106f08e0
 {
 	if (!m_bDialogTree && m_pTarget)
@@ -131,7 +131,7 @@ void TTC_DialogDirectorControl::UpdateCondition(ICharacter* pChar, float elapsed
 		}
 	}
 }
-
+// Returns true while a target is set, even if GetTarget() won't return it.
 bool TTC_DialogDirectorControl::IsConditionGood() // FUNCTION: SHH 0x106f09a0
 {
 	if (m_pTarget)
@@ -139,7 +139,7 @@ bool TTC_DialogDirectorControl::IsConditionGood() // FUNCTION: SHH 0x106f09a0
 
 	return false;
 }
-
+// Returns the dialogue target, or 0 while blocked, or if it is out of range, out of view or pChar itself.
 IObject* TTC_DialogDirectorControl::GetTarget(ICharacter* pChar) // FUNCTION: SHH 0x106f09c0
 {
 	if (m_bBlocked || m_pTarget == pChar || !TargetInTrackingRange(pChar, m_pTarget) || !TargetInFOV(pChar, m_pTarget))
@@ -148,22 +148,22 @@ IObject* TTC_DialogDirectorControl::GetTarget(ICharacter* pChar) // FUNCTION: SH
 	return m_pTarget;
 
 }
-
+// Drops the target when another condition takes over.
 void TTC_DialogDirectorControl::ActiveConditionChanged(TTargetConditionBase* pCondition) // FUNCTION: SHH 0x106f0a30
 {
 	if (pCondition != this)
 		Reset();
 
 }
-
+// Draws nothing.
 void TTC_DialogDirectorControl::RenderDebug(int nDebugLine) // FUNCTION: SHH 0x106f0a60
 { }
-
+// Sets the object to look at during the dialogue; 0 turns the condition off.
 void TTC_DialogDirectorControl::TurnOn(IObject* pTarget) // FUNCTION: SHH 0x106f0a70
 {
 	m_pTarget = pTarget;
 }
-
+// Drops the target, ends any block and leaves dialogue tree mode.
 void TTC_DialogDirectorControl::TurnOff() // FUNCTION: SHH 0x106f0a90
 {
 	m_bBlocked = false;
@@ -171,14 +171,14 @@ void TTC_DialogDirectorControl::TurnOff() // FUNCTION: SHH 0x106f0a90
 	m_pTarget = 0;
 	m_bDialogTree = false;
 }
-
+// Blocks or allows looking at the target. A block ends after fTimer seconds, or not at all at 1e38.
 void TTC_DialogDirectorControl::DisableForExpressiveHeadMovement(bool bState, float fTimer) // FUNCTION: SHH 0x106f0ad0
 {
 	m_bBlocked = bState;
 	m_fBlockedTimer = fTimer;
 
 }
-
+// Returns true if the target is within 120 units horizontally and from 20 below to 144 above the player.
 bool TTC_DialogDirectorControl::TargetInTrackingRange(IObject* pPlayer, IObject* pTarget) // FUNCTION: SHH 0x106f0b00
 {
 	if (!pPlayer || !pTarget)
@@ -193,7 +193,7 @@ bool TTC_DialogDirectorControl::TargetInTrackingRange(IObject* pPlayer, IObject*
 
 	return false;
 }
-
+// Returns true if the target is less than 45 degrees left or right of where the player faces.
 bool TTC_DialogDirectorControl::TargetInFOV(IObject* pPlayer, IObject* pTarget) // FUNCTION: SHH 0x106f0c00
 {
 	if (!pPlayer || !pTarget)
@@ -231,7 +231,7 @@ bool TTC_DialogDirectorControl::TargetInFOV(IObject* pPlayer, IObject* pTarget) 
 
 
 
-
+// Forgets who is talking and listening, now and before, and sets the release delay back to 2 seconds.
 void TTC_DialogTalkerListener::Reset() // FUNCTION: SHH 0x106f0de0
 {
 	m_state.Reset();
@@ -242,7 +242,7 @@ void TTC_DialogTalkerListener::Reset() // FUNCTION: SHH 0x106f0de0
 
 
 }
-
+// Works out if the character is talker or listener of the current line, and if it has the other one in view.
 void TTC_DialogTalkerListener::UpdateCondition(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x106f0e30
 {
 	Reset();
@@ -288,7 +288,7 @@ void TTC_DialogTalkerListener::UpdateCondition(ICharacter* pChar, float elapsed)
 		}
 	}
 }
-
+// Draws the condition's name and the character's type during a conversation; the type is green for the talker.
 void TTC_DialogTalkerListener::RenderDebug(int nDebugLine) // FUNCTION: SHH 0x106f10d0
 {
 	bool bDelayed = m_DelayReleaseTarget > 0.0f && m_lastState.m_bInvolvedInConversation;
@@ -318,7 +318,7 @@ void TTC_DialogTalkerListener::RenderDebug(int nDebugLine) // FUNCTION: SHH 0x10
 		TRndFont::DrawASCIIString(fPosX + 15.0, fY + 15.0, pszChar, TColor(color), 1.0f, 1.0f, -1, -1);
 	}
 }
-
+// Returns true if the character takes part in the talk and sees the other one. The 2 second hold never applies.
 bool TTC_DialogTalkerListener::IsConditionGood() // FUNCTION: SHH 0x106f13b0
 {
 	bool bUseLast = m_DelayReleaseTarget > 0.0f && m_lastState.m_bInvolvedInConversation;
@@ -348,7 +348,7 @@ bool TTC_DialogTalkerListener::IsConditionGood() // FUNCTION: SHH 0x106f13b0
 	}
 	return bGood;
 }
-
+// Returns the other speaker. A new one must be in sight unless sticky tracking is on; the current one is kept.
 IObject* TTC_DialogTalkerListener::GetTarget(ICharacter* pChar) // FUNCTION: SHH 0x106f1480
 {
 	TTalkerState* pState = &m_state;
@@ -387,14 +387,14 @@ IObject* TTC_DialogTalkerListener::GetTarget(ICharacter* pChar) // FUNCTION: SHH
 
 	return pBestTarget;
 }
-
+// Restarts the switch timer when another condition takes over.
 void TTC_DialogTalkerListener::ActiveConditionChanged(TTargetConditionBase* pCondition) // FUNCTION: SHH 0x106f15d0
 {
 	if (pCondition != this)
 		ClearTarget();
 }
 
-
+// Picks the talker or, less often, the listener at random. Returns 0 if it is too early to switch.
 IObject* TTC_DialogTalkerListener::RandomSwitchBetweenTalkerAndListener(ICharacter* pChar, float fMaxRange, float fMaxFOV) // FUNCTION: SHH 0x106f15f0
 {
 	float fTalker = pChar->HowWellCanISeeObject(m_state.m_pTalker, fMaxRange, fMaxFOV, false);
@@ -422,19 +422,19 @@ IObject* TTC_DialogTalkerListener::RandomSwitchBetweenTalkerAndListener(ICharact
 	}
 	return pTargetPtr;
 }
-
+// Holds off the next random switch for 0.25 to 0.35 seconds. pTarget is not used.
 void TTC_DialogTalkerListener::SetNewTarget(IObject* pTarget) // FUNCTION: SHH 0x106f1740
 {
 	float fDelay = TGO::Rand(0.1f) + 0.2f;
 	m_SwitchTargetTimer = TGO::GetTotalElapsedGameTime() + fDelay + 0.05f;
 }
-
+// Holds off the next random switch for 0.25 to 0.35 seconds; it doesn't clear any target.
 void TTC_DialogTalkerListener::ClearTarget() // FUNCTION: SHH 0x106f1780
 {
 	float fDelay = TGO::Rand(0.1f) + 0.2f;
 	m_SwitchTargetTimer = TGO::GetTotalElapsedGameTime() + fDelay + 0.05f;
 }
-
+// Returns true if the target is less than 88 degrees left or right of where the character faces.
 bool TTC_DialogTalkerListener::TargetInFOV(IObject* pChar, IObject* pTarget) // FUNCTION: SHH 0x106f17c0
 {
 	if (!pChar || !pTarget)

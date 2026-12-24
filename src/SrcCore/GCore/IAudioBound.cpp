@@ -15,20 +15,20 @@
 
 INSTANCE_IMPLEMENT(IAudioBound, IEntity) // FUNCTION: SHH 0x104b5190 // FUNCTION: SHH 0x104b51a0 // FUNCTION: SHH 0x104b51b0 // FUNCTION: SHH 0x104b51c0 // FUNCTION: SHH 0x104b51d0
 
-
+// Makes this object the owner of the bound. Always succeeds; the base class is not initialized.
 bool IAudioBound::Init() // FUNCTION: SHH 0x104b5210
 {
 	mBound.SetOwner(this);
 	return true;
 }
 
-
+// Sets up the bound in the editor the same way as in the game.
 void IAudioBound::SlayEd_Init() // FUNCTION: SHH 0x104b5230
 {
 	Init();
 }
 
-
+// Shows an audio icon and the shape of the bound in the editor.
 void IAudioBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x104b5250
 {
 	dList.Add(new TInstRenderDataSprite("audio", 32.0f));
@@ -36,7 +36,7 @@ void IAudioBound::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNC
 	IEntity::SlayEd_QueryDrawInfo(dList);
 }
 
-
+// Exposes the shape and the size of the bound.
 void IAudioBound::Prop_Serialize() // FUNCTION: SHH 0x104b5380
 {
 	TScriptDef* pDef = GetClassScriptDef(); mBound.Prop_Serialize(pDef);
@@ -44,7 +44,7 @@ void IAudioBound::Prop_Serialize() // FUNCTION: SHH 0x104b5380
 }
 // }
 
-
+// Starts as a box with sides of 500 units.
 IAudioBound::IAudioBound() // FUNCTION: SHH 0x104b53b0
 {
 	mBound.m_type = TCollisionBound::CB_BOX;
@@ -53,7 +53,7 @@ IAudioBound::IAudioBound() // FUNCTION: SHH 0x104b53b0
 	mBound.m_length = 500.0f;
 }
 
-
+// Draws the outline of the bound in green, as part of the debug display for sounds.
 void IAudioBound::DisplayDebugInfo() // FUNCTION: SHH 0x104b5450
 {
 	switch (mBound.m_type)

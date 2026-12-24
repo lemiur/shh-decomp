@@ -28,22 +28,22 @@
 
 
 
-
+// Nothing to set up beyond the base script.
 _UI::TUICostumeScript::TUICostumeScript(TUISilentHillScriptInterface* pMasterScript) : TUISilentHillScript(pMasterScript) // FUNCTION: SHH 0x10ee2850
 {
 
 }
-
+// Nothing to release beyond the members.
 _UI::TUICostumeScript::~TUICostumeScript() // FUNCTION: SHH 0x10ee2880
 {
 
 }
-
+// Does nothing: the costume script has no data to load.
 void _UI::TUICostumeScript::Init() // FUNCTION: SHH 0x10ee28b0
 {
 
 }
-
+// Tells the costume screen which costumes are unlocked, or picks Alex's costume. False if it is locked.
 bool _UI::TUICostumeScript::Call(TIDString scriptMessage) // FUNCTION: SHH 0x10ee28c0
 {
 	if (scriptMessage == TIDStringLiteral("AreCostumesAvailable"))

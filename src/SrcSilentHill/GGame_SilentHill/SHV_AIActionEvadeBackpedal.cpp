@@ -24,7 +24,7 @@
 
 
 
-
+// Declares that backing away removes the disturbance. There are no preconditions in the world state.
 void TAIActionEvadeBackpedal::InitAction(TAIDB_ActionRecord* pActionRecord) // FUNCTION: SHH 0x10e011c0
 {
 	Parent::InitAction(pActionRecord);
@@ -40,8 +40,8 @@ void TAIActionEvadeBackpedal::InitAction(TAIDB_ActionRecord* pActionRecord) // F
 
 
 
-
-
+// Allows backpedaling only for an AI with a ranged weapon that has no hint, has recently seen its target
+// character, remembers that character as a danger, and has a straight path behind it.
 bool TAIActionEvadeBackpedal::ValidateContextPreconditions(TAI* pAI, TAIWorldState& worldStateGoal, bool bIsPlanning) // FUNCTION: SHH 0x10e011f0
 {
 	if (!Parent::ValidateContextPreconditions(pAI, worldStateGoal, bIsPlanning))
@@ -106,8 +106,8 @@ bool TAIActionEvadeBackpedal::ValidateContextPreconditions(TAI* pAI, TAIWorldSta
 
 
 
-
-
+// Runs backward, away from the target, while still facing it. If a move is already under way, cancels that
+// instead.
 void TAIActionEvadeBackpedal::ActivateAction(TAI* pAI, TAIWorldState& worldState) // FUNCTION: SHH 0x10e01360
 {
 	TAIStateBase* pState = pAI->GetActiveState(STATE_Goto);
@@ -150,7 +150,7 @@ void TAIActionEvadeBackpedal::ActivateAction(TAI* pAI, TAIWorldState& worldState
 
 
 
-
+// Clears the movement urgency and stops facing the target.
 void TAIActionEvadeBackpedal::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10e01490
 {
 	Parent::DeactivateAction(pAI);
@@ -166,7 +166,7 @@ void TAIActionEvadeBackpedal::DeactivateAction(TAI* pAI) // FUNCTION: SHH 0x10e0
 
 
 
-
+// Returns false once the move has failed, the target is gone, or the target no longer counts as a danger.
 bool TAIActionEvadeBackpedal::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e014e0
 {
 	if (StateFailed(pAI, STATE_Goto))
@@ -194,7 +194,7 @@ bool TAIActionEvadeBackpedal::ValidateAction(TAI* pAI) // FUNCTION: SHH 0x10e014
 
 	return true;
 }
-
+// Keeps the destination up to date. Returns false if the way back is blocked or no move is active.
 bool TAIActionEvadeBackpedal::UpdateAction(TAI* pAI, float fElapsed) // FUNCTION: SHH 0x10e01540
 {
 	TVector vBackpedalPos;
@@ -222,7 +222,7 @@ bool TAIActionEvadeBackpedal::UpdateAction(TAI* pAI, float fElapsed) // FUNCTION
 
 
 
-
+// Always returns false: the AI keeps backing away until the action becomes invalid.
 bool TAIActionEvadeBackpedal::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e015e0
 {
 	return false;
@@ -238,7 +238,7 @@ bool TAIActionEvadeBackpedal::IsActionComplete(TAI* pAI) // FUNCTION: SHH 0x10e0
 
 
 
-
+// Returns the point 72 units from the AI in the direction away from its target, raised by 6 units.
 void TAIActionEvadeBackpedal::GetBackpedalPosition(TAI* pAI, TVector& vBehindPos) // FUNCTION: SHH 0x10e015f0
 {
 	TVector vToTargetDir = (pAI->GetBrain()->Get_TargetPosition() - pAI->GetPosition()).Normal();
@@ -254,7 +254,7 @@ void TAIActionEvadeBackpedal::GetBackpedalPosition(TAI* pAI, TVector& vBehindPos
 
 
 
-
+// Writes the action's effects into the current world state, so the disturbance counts as gone.
 void TAIActionEvadeBackpedal::ApplyContextEffect(TAI* pAI, TAIWorldState* pWorldStateCur, TAIWorldState* pWorldStateGoal) // FUNCTION: SHH 0x10e01730
 {
 	ApplyWSEffect(pAI, pWorldStateCur, pWorldStateGoal);
@@ -269,8 +269,8 @@ void TAIActionEvadeBackpedal::ApplyContextEffect(TAI* pAI, TAIWorldState* pWorld
 
 
 
-
-
+// Returns the remembered danger from an enemy character if that enemy is the current target and alive,
+// otherwise null. A danger that fails this test is forgotten.
 TAIWMFact* TAIActionEvadeBackpedal::GetValidDangerFact(TAI* pAI) // FUNCTION: SHH 0x10e01760
 {
 	TAIWMFact factQuery;

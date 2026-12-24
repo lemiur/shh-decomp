@@ -22,22 +22,22 @@
 
 
 
-
+// Starts with the aiming reticule hidden but allowed to appear.
 _UI::TUIReticuleScript::TUIReticuleScript(_UI::TUISilentHillScriptInterface* pMasterScript) : Parent(pMasterScript), m_bActive(false), m_bDisabled(false) // FUNCTION: SHH 0x10dc0250
 {
 
 }
-
+// Nothing to release beyond the members.
 _UI::TUIReticuleScript::~TUIReticuleScript() // FUNCTION: SHH 0x10dc02d0
 {
 
 }
-
+// Returns true while the player is aiming, which means that the "Precision" camera is the main camera.
 bool _UI::TUIReticuleScript::ShouldReticuleBeActive() const // FUNCTION: SHH 0x10dc0350
 {
 	return StrICmp(TGO::GetCameraManager()->GetPrimaryCamera()->GetName(), "Precision") == 0;
 }
-
+// Returns true if the player holds the shotgun, the only weapon with an outer circle around the reticule.
 bool _UI::TUIReticuleScript::ShouldOuterCircleBeActive() const // FUNCTION: SHH 0x10dc0390
 {
 	ICharacterSilentHill* pPlayer = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
@@ -52,7 +52,7 @@ bool _UI::TUIReticuleScript::ShouldOuterCircleBeActive() const // FUNCTION: SHH 
 
 	return !StrICmp("shotgun", pHeldItem->GetName());
 }
-
+// Returns the player's current aiming accuracy, or 1 (perfect) if there is no player.
 float _UI::TUIReticuleScript::GetAccuracy() const // FUNCTION: SHH 0x10dc0410
 {
 	ICharacterSilentHill* unk1 = rtti_cast<ICharacterSilentHill>(TGO::GetPlayer());
@@ -62,13 +62,13 @@ float _UI::TUIReticuleScript::GetAccuracy() const // FUNCTION: SHH 0x10dc0410
 
 
 }
-
+// Looks up the parts of the reticule and sets their sizes and positions.
 void _UI::TUIReticuleScript::Init() // FUNCTION: SHH 0x10dc0450
 {
 	SetupReticulePartList();
 }
 
-
+// Shows the reticule while the player aims, and hides it in cutscenes or when it is disabled.
 void _UI::TUIReticuleScript::Tick(float elapsed) // FUNCTION: SHH 0x10dc0470
 {
 	if (TGO::Cine_IsCutsceneRunning())
@@ -103,7 +103,7 @@ void _UI::TUIReticuleScript::Tick(float elapsed) // FUNCTION: SHH 0x10dc0470
 			Activate();
 	}
 }
-
+// Spreads the parts of the reticule as accuracy drops. They are fully apart at an accuracy of 0.5 or less.
 void _UI::TUIReticuleScript::UpdateReticuleSize() // FUNCTION: SHH 0x10dc0530
 {
 	float accuracy = MClamp(2.0f * (1.0f - GetAccuracy()), 0.0f, 1.0f);
@@ -133,7 +133,7 @@ void _UI::TUIReticuleScript::UpdateReticuleSize() // FUNCTION: SHH 0x10dc0530
 		}
 	}
 }
-
+// Shows the reticule at the size that fits the current accuracy, unless it is showing already.
 void _UI::TUIReticuleScript::Activate() // FUNCTION: SHH 0x10dc07e0
 {
 	if (IsActive())
@@ -148,7 +148,7 @@ void _UI::TUIReticuleScript::Activate() // FUNCTION: SHH 0x10dc07e0
 	TUIController* pController = GetReticuleTurnOnController();
 	if (pController) { pController->Trigger(0); }
 }
-
+// Hides the reticule if it is showing.
 void _UI::TUIReticuleScript::Deactivate() // FUNCTION: SHH 0x10dc0840
 {
 	if (!IsActive())
@@ -161,7 +161,7 @@ void _UI::TUIReticuleScript::Deactivate() // FUNCTION: SHH 0x10dc0840
 	TUIController* pController = GetReticuleTurnOffController();
 	if (pController) { pController->Trigger(0); }
 }
-
+// Gives every part of the reticule this colour.
 void _UI::TUIReticuleScript::SetColor(const TRGBA& color) // FUNCTION: SHH 0x10dc0890
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_dReticuleDataList) / sizeof(m_dReticuleDataList[0])); ++i)
@@ -170,7 +170,7 @@ void _UI::TUIReticuleScript::SetColor(const TRGBA& color) // FUNCTION: SHH 0x10d
 			m_dReticuleDataList[i].pScreenItem->SetColor(TColor(color));
 	}
 }
-
+// Sets the tightest and widest size and position of each of the eight parts, and looks up their HUD items.
 void _UI::TUIReticuleScript::SetupReticulePartList() // FUNCTION: SHH 0x10dc0900
 {
 	m_dReticuleDataList[0].reticulePartName = TIDStringLiteral("Reticule_Outside_Right");
@@ -258,12 +258,12 @@ void _UI::TUIReticuleScript::SetupReticulePartList() // FUNCTION: SHH 0x10dc0900
 		m_dReticuleDataList[i].pScreenItem = rtti_cast<TUIHeavyTextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_dReticuleDataList[i].reticulePartName));
 	}
 }
-
+// Returns the HUD controller that shows the reticule.
 _UI::TUIController* _UI::TUIReticuleScript::GetReticuleTurnOnController() const // FUNCTION: SHH 0x10dc11d0
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("ReticuleActivate"));
 }
-
+// Returns the HUD controller that hides the reticule.
 _UI::TUIController* _UI::TUIReticuleScript::GetReticuleTurnOffController() const // FUNCTION: SHH 0x10dc1280
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("ReticuleDeactivate"));

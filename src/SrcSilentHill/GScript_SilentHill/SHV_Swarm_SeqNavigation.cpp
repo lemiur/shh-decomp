@@ -8,8 +8,8 @@
 
 
 
-
-
+// Standing idle. Each time the animation ends, it is an even chance whether it repeats or changes to
+// Swarm_Idle_Sniff.
 short sq_idx_Swarm_Idle;
 SCRIPT_SEQUENCE(seq_Swarm_Idle, char_script_Swarm, "Swarm_Idle", sq_idx_Swarm_Idle) // FUNCTION: SHH 0x109d67b0
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Idle) // FUNCTION: SHH 0x109d6800
@@ -28,7 +28,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Idle) // FUNCTION: SHH 0x109d6840
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Idle, char_script_Swarm) // FUNCTION: SHH 0x109d6990
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Idle)
 
-
+// Idle in which the Swarm sniffs around once, then goes back to Swarm_Idle.
 short sq_idx_Swarm_Idle_Sniff;
 SCRIPT_SEQUENCE(seq_Swarm_Idle_Sniff, char_script_Swarm, "Swarm_Idle_Sniff", sq_idx_Swarm_Idle_Sniff) // FUNCTION: SHH 0x109d69c0
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Idle_Sniff) // FUNCTION: SHH 0x109d6a10
@@ -50,7 +50,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Idle_Sniff)
 
 
 
-
+// Looping forward walk.
 short sq_idx_Swarm_WalkF;
 SCRIPT_SEQUENCE(seq_Swarm_WalkF, char_script_Swarm, "Swarm_WalkF", sq_idx_Swarm_WalkF) // FUNCTION: SHH 0x109d6b90
 SCRIPT_SEQUENCE_INIT(seq_Swarm_WalkF) // FUNCTION: SHH 0x109d6be0
@@ -64,7 +64,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_WalkF) // FUNCTION: SHH 0x109d6c30
 SCRIPT_SEQUENCE_TICK(seq_Swarm_WalkF, char_script_Swarm) // FUNCTION: SHH 0x109d6cf0
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_WalkF)
 
-
+// Leaps into the air, with gravity off, and goes on to free flight in Swarm_OmniFlyF.
 short sq_idx_Swarm_Leap;
 SCRIPT_SEQUENCE(seq_Swarm_Leap, char_script_Swarm, "Swarm_Leap", sq_idx_Swarm_Leap) // FUNCTION: SHH 0x109d6d20
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Leap) // FUNCTION: SHH 0x109d6d70
@@ -82,7 +82,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Leap) // FUNCTION: SHH 0x109d6db0
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Leap, char_script_Swarm) // FUNCTION: SHH 0x109d6f10
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Leap)
 
-
+// Free flight, drifting mostly downward. Lands after 420 ticks, or when 7 units or less above the ground.
 short sq_idx_Swarm_OmniFlyF;
 SCRIPT_SEQUENCE(seq_Swarm_OmniFlyF, char_script_Swarm, "Swarm_OmniFlyF", sq_idx_Swarm_OmniFlyF) // FUNCTION: SHH 0x109d6f40
 SCRIPT_SEQUENCE_INIT(seq_Swarm_OmniFlyF) // FUNCTION: SHH 0x109d6f90
@@ -119,7 +119,7 @@ SCRIPT_SEQUENCE_TICK(seq_Swarm_OmniFlyF, char_script_Swarm) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_OmniFlyF)
 
-
+// Lands after a flight. Gravity comes back when the sequence ends.
 short sq_idx_Swarm_Land;
 SCRIPT_SEQUENCE(seq_Swarm_Land, char_script_Swarm, "Swarm_Land", sq_idx_Swarm_Land) // FUNCTION: SHH 0x109d72e0
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Land) // FUNCTION: SHH 0x109d7330
@@ -136,7 +136,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Land) // FUNCTION: SHH 0x109d7360
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Land, char_script_Swarm) // FUNCTION: SHH 0x109d74c0
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Land)
 
-
+// Looping fall. The swarm_fall state plays it and decides when it ends.
 short sq_idx_Swarm_Fall;
 SCRIPT_SEQUENCE(seq_Swarm_Fall, char_script_Swarm, "Swarm_Fall", sq_idx_Swarm_Fall) // FUNCTION: SHH 0x109d74f0
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Fall) // FUNCTION: SHH 0x109d7540
@@ -149,7 +149,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_Fall) // FUNCTION: SHH 0x109d7580
 SCRIPT_SEQUENCE_TICK(seq_Swarm_Fall, char_script_Swarm) // FUNCTION: SHH 0x109d7640
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Fall)
 
-
+// Lands on the ground after a longer fall (more than 30 ticks).
 short sq_idx_Swarm_FallLand;
 SCRIPT_SEQUENCE(seq_Swarm_FallLand, char_script_Swarm, "Swarm_FallLand", sq_idx_Swarm_FallLand) // FUNCTION: SHH 0x109d7670
 SCRIPT_SEQUENCE_INIT(seq_Swarm_FallLand) // FUNCTION: SHH 0x109d76c0
@@ -162,7 +162,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_Swarm_FallLand) // FUNCTION: SHH 0x109d76f0
 SCRIPT_SEQUENCE_TICK(seq_Swarm_FallLand, char_script_Swarm) // FUNCTION: SHH 0x109d7800
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_FallLand)
 
-
+// Jumps to the right while turning to its target. At frame 43 an attack command can start the next attack.
 short sq_idx_Swarm_Jump_Right;
 SCRIPT_SEQUENCE(seq_Swarm_Jump_Right, char_script_Swarm, "Swarm_Jump_Right", sq_idx_Swarm_Jump_Right) // FUNCTION: SHH 0x109d7830
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Jump_Right) // FUNCTION: SHH 0x109d7880
@@ -180,7 +180,7 @@ SCRIPT_SEQUENCE_TICK(seq_Swarm_Jump_Right, char_script_Swarm) // FUNCTION: SHH 0
 	c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 0.0f);
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Jump_Right)
 
-
+// Jumps to the left while turning to its target. At frame 43 an attack command can start the next attack.
 short sq_idx_Swarm_Jump_Left;
 SCRIPT_SEQUENCE(seq_Swarm_Jump_Left, char_script_Swarm, "Swarm_Jump_Left", sq_idx_Swarm_Jump_Left) // FUNCTION: SHH 0x109d7b10
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Jump_Left) // FUNCTION: SHH 0x109d7b60
@@ -198,7 +198,7 @@ SCRIPT_SEQUENCE_TICK(seq_Swarm_Jump_Left, char_script_Swarm) // FUNCTION: SHH 0x
 	c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 0.0f);
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Jump_Left)
 
-
+// Scurries to the right while turning to its target.
 short sq_idx_Swarm_Scurry_Right;
 SCRIPT_SEQUENCE(seq_Swarm_Scurry_Right, char_script_Swarm, "Swarm_Scurry_Right", sq_idx_Swarm_Scurry_Right) // FUNCTION: SHH 0x109d7df0
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Scurry_Right) // FUNCTION: SHH 0x109d7e40
@@ -213,7 +213,7 @@ SCRIPT_SEQUENCE_TICK(seq_Swarm_Scurry_Right, char_script_Swarm) // FUNCTION: SHH
 	c.Rotate_FaceTarget(c.stalkTarget, 250.0f, 0, 0.0f);
 SCRIPT_SEQUENCE_INSTANCE(seq_Swarm_Scurry_Right)
 
-
+// Scurries to the left while turning to its target.
 short sq_idx_Swarm_Scurry_Left;
 SCRIPT_SEQUENCE(seq_Swarm_Scurry_Left, char_script_Swarm, "Swarm_Scurry_Left", sq_idx_Swarm_Scurry_Left) // FUNCTION: SHH 0x109d7fd0
 SCRIPT_SEQUENCE_INIT(seq_Swarm_Scurry_Left) // FUNCTION: SHH 0x109d8020

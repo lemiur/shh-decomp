@@ -9,7 +9,7 @@
 
 
 
-
+// Idle loop. Halves the damage of attacks up to power level 5.
 short sq_idx_Asph_Idle;
 SCRIPT_SEQUENCE(seq_Asph_Idle, char_script_Asphyxia, "Asph_Idle", sq_idx_Asph_Idle) // FUNCTION: SHH 0x10a81ec0
 
@@ -44,8 +44,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_Hand_Layer, char_script_Asphyxia) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Hand_Layer)
 
 
-
-
+// Walk forward at three quarters of normal speed. Lets only a fifth of the damage through from attacks up to
+// power level 5.
 short sq_idx_Asph_WalkF;
 SCRIPT_SEQUENCE(seq_Asph_WalkF, char_script_Asphyxia, "Asph_WalkF", sq_idx_Asph_WalkF) // FUNCTION: SHH 0x10a82250
 
@@ -78,7 +78,7 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_WalkF_Head, char_script_Asphyxia) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_WalkF_Head)
 
 
-
+// Walk backward at three quarters of normal speed. Unlike the walk forward, it does not reduce damage.
 short sq_idx_Asph_WalkB;
 SCRIPT_SEQUENCE(seq_Asph_WalkB, char_script_Asphyxia, "Asph_WalkB", sq_idx_Asph_WalkB) // FUNCTION: SHH 0x10a825f0
 
@@ -109,8 +109,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_WalkB_Head, char_script_Asphyxia) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_WalkB_Head)
 
 
-
-
+// Fast, fully committed walk toward the player, from which the AI can start an attack: the slash combo in the
+// melee stage. In the scream stage it is the overhead smash if the scream has hit, or else the grab.
 short sq_idx_Asph_WalkF_Forced;
 SCRIPT_SEQUENCE(seq_Asph_WalkF_Forced, char_script_Asphyxia, "Asph_WalkF_Forced", sq_idx_Asph_WalkF_Forced) // FUNCTION: SHH 0x10a82900
 
@@ -155,8 +155,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_WalkF_Forced, char_script_Asphyxia) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_WalkF_Forced)
 
 
-
-
+// Fully committed walk backward, facing the player. Goes on to the approach taunt (Taunt3) when the clip ends
+// or the target is more than 175 units away.
 short sq_idx_Asph_WalkB_Forced;
 SCRIPT_SEQUENCE(seq_Asph_WalkB_Forced, char_script_Asphyxia, "Asph_WalkB_Forced", sq_idx_Asph_WalkB_Forced) // FUNCTION: SHH 0x10a82c50
 
@@ -181,8 +181,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_WalkB_Forced, char_script_Asphyxia) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_WalkB_Forced)
 
 
-
-
+// Turns left on the spot. The clip itself turns by 90 degrees; a small extra rotation in every frame corrects
+// this to the angle the target was at when the turn started.
 short sq_idx_Asph_TurnL;
 SCRIPT_SEQUENCE(seq_Asph_TurnL, char_script_Asphyxia, "Asph_TurnL", sq_idx_Asph_TurnL) // FUNCTION: SHH 0x10a82e70
 
@@ -211,7 +211,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Asph_TurnL)
 
 
 
-
+// Turns right on the spot, with the same correction toward the target as the left turn.
 short sq_idx_Asph_TurnR;
 SCRIPT_SEQUENCE(seq_Asph_TurnR, char_script_Asphyxia, "Asph_TurnR", sq_idx_Asph_TurnR) // FUNCTION: SHH 0x10a83120
 
@@ -239,8 +239,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_TurnR, char_script_Asphyxia) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_TurnR)
 
 
-
-
+// Coughing taunt, facing the target. The AI can go on to the scream if the target is within 200 units at frame
+// 70; otherwise the fast walk toward the player follows.
 short sq_idx_Asph_Taunt;
 SCRIPT_SEQUENCE(seq_Asph_Taunt, char_script_Asphyxia, "Asph_Taunt", sq_idx_Asph_Taunt) // FUNCTION: SHH 0x10a833d0
 
@@ -279,8 +279,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt, char_script_Asphyxia) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Taunt)
 
 
-
-
+// Second taunt, which follows a pause, a hit, a stun or a struggle that the player has won. At frame 65 the AI
+// can go on to the tail whip.
 short sq_idx_Asph_Taunt2;
 SCRIPT_SEQUENCE(seq_Asph_Taunt2, char_script_Asphyxia, "Asph_Taunt2", sq_idx_Asph_Taunt2) // FUNCTION: SHH 0x10a83a50
 
@@ -311,8 +311,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt2, char_script_Asphyxia) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Taunt2)
 
-
-
+// Approach taunt, facing the target. If the target is within 100 units at frame 70, it can go on to the slash
+// combo, or in the scream stage to the grab. Otherwise the fast walk toward the player follows.
 short sq_idx_Asph_Taunt3;
 SCRIPT_SEQUENCE(seq_Asph_Taunt3, char_script_Asphyxia, "Asph_Taunt3", sq_idx_Asph_Taunt3) // FUNCTION: SHH 0x10a83e20
 
@@ -354,8 +354,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_Taunt3, char_script_Asphyxia) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Taunt3)
 
 
-
-
+// Pause in the idle pose that lasts longer the more slashes of the last combo were dodged, and ends in a taunt.
+// A target behind the Asphyxia or more than 175 units away ends it early.
 short sq_idx_Asph_Idle_Forced;
 SCRIPT_SEQUENCE(seq_Asph_Idle_Forced, char_script_Asphyxia, "Asph_Idle_Forced", sq_idx_Asph_Idle_Forced) // FUNCTION: SHH 0x10a84210
 

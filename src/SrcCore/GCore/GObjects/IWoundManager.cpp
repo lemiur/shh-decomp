@@ -184,7 +184,7 @@ void IWoundManager::TWoundXML::TChunk::OnMapUnload() // FUNCTION: SHH 0x102bed60
 
 
 
-// By default casts one decal, within a spread of 60 degrees and up to 300 units away.
+// By default casts one decal, up to 300 units away. The spread angle of 60 degrees has no effect.
 IWoundManager::TWoundXML::TWorldDecal::TWorldDecal() : m_numDecals(1), m_spreadAngle(60.0f), m_rayLength(300.0f) // FUNCTION: SHH 0x102bed80
 {}
 
@@ -473,8 +473,8 @@ bool IWoundManager::TWoundXML::TSpawnGroup::Init() // FUNCTION: SHH 0x102bf720
 
 
 
-// By default ends effects once and without delay: only those on the same character and bone, and only the first
-// match for each name.
+// By default ends effects once and without delay: only those on the same character and bone, and only the
+// newest match for each name.
 IWoundManager::TWoundXML::TKillGroup::TKillGroup() : m_numRekills(0), m_rekillTime(0.0f), m_rekillTimeVariance(0.0f), m_delayTime(0.0f), m_delayTimeVariance(0.0f), m_numPickRandom(0), m_bAllCharacters(false), m_bAllBones(false), m_bAllMatches(false) // FUNCTION: SHH 0x102c0710
 {}
 
@@ -732,7 +732,7 @@ bool IWoundManager::TWoundXML::TBillboard::Init() // FUNCTION: SHH 0x102c1480
 
 
 
-// By default the decal is projected onto the character, with a field of view of 10 degrees.
+// By default the decal is projected onto the character and covers an area 10 units wide and high.
 IWoundManager::TWoundXML::TCharacterDecal::TCharacterDecal() : m_scale(10.0f), m_idsType(TIDStringLiteral("Projected")), m_destinationRect(0.0f, 0.0f, 1.0f, 1.0f) // FUNCTION: SHH 0x102c1a10
 {}
 

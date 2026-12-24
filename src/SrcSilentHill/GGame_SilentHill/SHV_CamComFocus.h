@@ -22,7 +22,7 @@ struct TCamComFocus : public TCameraControlComponentBase /* +0x0 */, public TCon
     virtual void XML_Serialize(TXMLPropertyFormatter& formatter); // override, shv_camcomfocus.cpp:64
 
 
-
+    // Returns 0x12, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x12; } // override, shv_camcomfocus.h:26 // FUNCTION: SHH 0x10d24d10
     virtual void Init(ICameraControl* pOwner); // override, shv_camcomfocus.cpp:84
     virtual void Trigger(); // override, shv_camcomfocus.cpp:97

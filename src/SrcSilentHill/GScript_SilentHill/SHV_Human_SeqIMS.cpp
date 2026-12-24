@@ -18,8 +18,8 @@ namespace seq_Sentinel_Struggle_Fail_namespace { struct seq_Sentinel_Struggle_Fa
 
 
 
-
-
+// Stands still in the knife idle, fully committed, while the character uses an interactive mesh. Nothing in the
+// sequence itself leads on.
 short sq_idx_IMS_Idle;
 SCRIPT_SEQUENCE(seq_IMS_Idle, char_script_Human, "IMS_Idle", sq_idx_IMS_Idle) // FUNCTION: SHH 0x10b13090
 
@@ -45,8 +45,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_IMS_Idle)
 
 
 
-
-
+// Pulls a lever, with its own camera path. The character is immune to hits until the clip ends, then returns to
+// normal behaviour.
 short sq_idx_Lever_Pull;
 SCRIPT_SEQUENCE(seq_Lever_Pull, char_script_Human, "Lever_Pull", sq_idx_Lever_Pull) // FUNCTION: SHH 0x10b13220
 
@@ -71,8 +71,8 @@ SCRIPT_SEQUENCE_TICK(seq_Lever_Pull, char_script_Human) // FUNCTION: SHH 0x10b13
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Lever_Pull)
 
-
-
+// Pulls the electric lever, immune to hits until the clip ends, then returns to normal behaviour. A random
+// camera path plays, but only if the character's stalk target is Alex.
 short sq_idx_Electric_Lever_Pull;
 SCRIPT_SEQUENCE(seq_Electric_Lever_Pull, char_script_Human, "Electric_Lever_Pull", sq_idx_Electric_Lever_Pull) // FUNCTION: SHH 0x10b13470
 
@@ -97,7 +97,7 @@ SCRIPT_SEQUENCE_TICK(seq_Electric_Lever_Pull, char_script_Human) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Electric_Lever_Pull)
 
-
+// Takes hold of a valve while the held weapon fades out, then asks the valve for its "Turn" state.
 short sq_idx_ValveTurn_In;
 SCRIPT_SEQUENCE(seq_ValveTurn_In, char_script_Human, "ValveTurn_In", sq_idx_ValveTurn_In) // FUNCTION: SHH 0x10b136c0
 
@@ -128,8 +128,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_In, char_script_Human) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_In)
 
-
-
+// Tries to turn a valve that is stuck: the turning clip gets slower and slower up to frame 75. The interaction
+// is then broken off and ValveTurn_Out follows.
 short sq_idx_ValveTurn_Stuck;
 SCRIPT_SEQUENCE(seq_ValveTurn_Stuck, char_script_Human, "ValveTurn_Stuck", sq_idx_ValveTurn_Stuck) // FUNCTION: SHH 0x10b138e0
 
@@ -152,8 +152,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Stuck, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_Stuck)
 
-
-
+// Waits with the hands on the valve. The light attack command starts the turn; the dodge command, or 15 seconds
+// of waiting, lets go through ValveTurn_Out.
 short sq_idx_ValveTurn_Idle;
 SCRIPT_SEQUENCE(seq_ValveTurn_Idle, char_script_Human, "ValveTurn_Idle", sq_idx_ValveTurn_Idle) // FUNCTION: SHH 0x10b13b30
 
@@ -189,8 +189,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Idle, char_script_Human) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_Idle)
 
-
-
+// First part of turning a valve, with the opening sound of the gate in the sewer and lair maps. A "OneRotate"
+// valve is finished after it. Others go on to HandSwitch1, unless the dodge command lets go first.
 short sq_idx_ValveTurn_Rotate;
 SCRIPT_SEQUENCE(seq_ValveTurn_Rotate, char_script_Human, "ValveTurn_Rotate", sq_idx_ValveTurn_Rotate) // FUNCTION: SHH 0x10b13db0
 
@@ -238,8 +238,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Rotate, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_Rotate)
 
-
-
+// Moves the hands around the valve after the first turn, then asks the valve for "Turn2". The dodge command
+// lets go.
 short sq_idx_ValveTurn_HandSwitch1;
 SCRIPT_SEQUENCE(seq_ValveTurn_HandSwitch1, char_script_Human, "ValveTurn_HandSwitch1", sq_idx_ValveTurn_HandSwitch1) // FUNCTION: SHH 0x10b14270
 
@@ -268,7 +268,7 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_HandSwitch1, char_script_Human) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_HandSwitch1)
 
 
-
+// Second part of turning a valve, then on to the second change of hands. The dodge command lets go.
 short sq_idx_ValveTurn_Rotate2;
 SCRIPT_SEQUENCE(seq_ValveTurn_Rotate2, char_script_Human, "ValveTurn_Rotate2", sq_idx_ValveTurn_Rotate2) // FUNCTION: SHH 0x10b144a0
 
@@ -294,8 +294,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Rotate2, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_Rotate2)
 
-
-
+// Moves the hands around the valve after the second turn, then asks the valve for "Turn3". The dodge command
+// lets go.
 short sq_idx_ValveTurn_HandSwitch2;
 SCRIPT_SEQUENCE(seq_ValveTurn_HandSwitch2, char_script_Human, "ValveTurn_HandSwitch2", sq_idx_ValveTurn_HandSwitch2) // FUNCTION: SHH 0x10b14690
 
@@ -324,8 +324,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_HandSwitch2, char_script_Human) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_HandSwitch2)
 
-
-
+// Third and last part of turning a valve; reuses the frames of the first. A "CrankRotate" valve is then held
+// open; from any other the character lets go. The dodge command lets go early.
 short sq_idx_ValveTurn_Rotate3;
 SCRIPT_SEQUENCE(seq_ValveTurn_Rotate3, char_script_Human, "ValveTurn_Rotate3", sq_idx_ValveTurn_Rotate3) // FUNCTION: SHH 0x10b148c0
 
@@ -360,8 +360,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Rotate3, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_Rotate3)
 
-
-
+// Holds the valve open for up to 15 seconds, moving very slowly backward through the turning clip. Lets go
+// through ValveTurn_Out earlier if the valve reaches its "OutNew" state.
 short sq_idx_ValveTurn_Hold_Open;
 SCRIPT_SEQUENCE(seq_ValveTurn_Hold_Open, char_script_Human, "ValveTurn_Hold_Open", sq_idx_ValveTurn_Hold_Open) // FUNCTION: SHH 0x10b14ca0
 
@@ -410,8 +410,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Hold_Open, char_script_Human) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_Hold_Open)
 
-
-
+// Lets go of the valve, ends the interaction and brings the held weapon back. Plays the closing sound of the
+// gate in the sewer and lair maps.
 short sq_idx_ValveTurn_Out;
 SCRIPT_SEQUENCE(seq_ValveTurn_Out, char_script_Human, "ValveTurn_Out", sq_idx_ValveTurn_Out) // FUNCTION: SHH 0x10b150f0
 
@@ -453,8 +453,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_Out, char_script_Human) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_Out)
 
-
-
+// Turns the valve of the nightmare door in one go, with a camera path of its own, then asks the valve for its
+// "OutNew" state.
 short sq_idx_ValveTurn_NightmareDoor;
 SCRIPT_SEQUENCE(seq_ValveTurn_NightmareDoor, char_script_Human, "ValveTurn_NightmareDoor", sq_idx_ValveTurn_NightmareDoor) // FUNCTION: SHH 0x10b154d0
 
@@ -483,8 +483,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurn_NightmareDoor, char_script_Human) // FUNCTION
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurn_NightmareDoor)
 
-
-
+// Takes hold of a crank that is turned by pressing a button repeatedly. The Sheriff, and any user of a
+// "OneRotate" or "NightmareDoor" valve, starts turning at once; others wait in the idle first.
 short sq_idx_ValveTurnMash_In;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_In, char_script_Human, "ValveTurnMash_In", sq_idx_ValveTurnMash_In) // FUNCTION: SHH 0x10b156f0
 
@@ -514,8 +514,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_In, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_In)
 
-
-
+// Waits with the hands on the crank and shows the button prompt. Once the presses add up to two, the turning
+// starts. The dodge command, or 15 seconds of waiting, lets go through ValveTurnMash_Out.
 short sq_idx_ValveTurnMash_Idle;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Idle, char_script_Human, "ValveTurnMash_Idle", sq_idx_ValveTurnMash_Idle) // FUNCTION: SHH 0x10b15b90
 
@@ -583,9 +583,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Idle)
 
 
 
-
-
-
+// First turn of the crank. Repeated presses of the light attack button speed it up; without them it slows to a
+// stop and runs back (ValveTurnMash_RotateReverse). A "OneRotate" valve is finished after it, others go on to
+// the second turn. The dodge command lets go.
 short sq_idx_ValveTurnMash_Rotate;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Rotate, char_script_Human, "ValveTurnMash_Rotate", sq_idx_ValveTurnMash_Rotate) // FUNCTION: SHH 0x10b15e80
 
@@ -623,8 +623,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Rotate, char_script_Human) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Rotate)
 
-
-
+// Second turn of the crank, driven by repeated button presses like the first. Runs back through
+// ValveTurnMash_Rotate2Reverse if they stop, or goes on to the third turn.
 short sq_idx_ValveTurnMash_Rotate2;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Rotate2, char_script_Human, "ValveTurnMash_Rotate2", sq_idx_ValveTurnMash_Rotate2) // FUNCTION: SHH 0x10b16430
 
@@ -654,8 +654,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Rotate2, char_script_Human) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Rotate2)
 
-
-
+// Third turn of the crank, driven by repeated button presses. A "CrankRotate" valve is held open afterwards;
+// from any other the character lets go through ValveTurnMash_Out.
 short sq_idx_ValveTurnMash_Rotate3;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Rotate3, char_script_Human, "ValveTurnMash_Rotate3", sq_idx_ValveTurnMash_Rotate3) // FUNCTION: SHH 0x10b168d0
 
@@ -692,8 +692,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Rotate3, char_script_Human) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Rotate3)
 
-
-
+// The crank runs back through its first turn when the button presses stop. Pressing again slows it and turns it
+// forward; if it gets back to the start, the character lets go through ValveTurnMash_Out_Early.
 short sq_idx_ValveTurnMash_RotateReverse;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_RotateReverse, char_script_Human, "ValveTurnMash_RotateReverse", sq_idx_ValveTurnMash_RotateReverse) // FUNCTION: SHH 0x10b16e90
 
@@ -731,8 +731,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_RotateReverse, char_script_Human) // FUNC
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_RotateReverse)
 
-
-
+// The crank runs back through its second turn, then on into the first (ValveTurnMash_RotateReverse), unless new
+// button presses stop it and turn it forward again.
 short sq_idx_ValveTurnMash_Rotate2Reverse;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Rotate2Reverse, char_script_Human, "ValveTurnMash_Rotate2Reverse", sq_idx_ValveTurnMash_Rotate2Reverse) // FUNCTION: SHH 0x10b174c0
 
@@ -762,8 +762,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Rotate2Reverse, char_script_Human) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Rotate2Reverse)
 
-
-
+// The crank runs back through its third turn, then on into the second (ValveTurnMash_Rotate2Reverse), unless
+// new button presses stop it and turn it forward again.
 short sq_idx_ValveTurnMash_Rotate3Reverse;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Rotate3Reverse, char_script_Human, "ValveTurnMash_Rotate3Reverse", sq_idx_ValveTurnMash_Rotate3Reverse) // FUNCTION: SHH 0x10b17960
 
@@ -793,8 +793,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Rotate3Reverse, char_script_Human) // FUN
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Rotate3Reverse)
 
-
-
+// Holds the fully turned crank for up to 15 seconds, or until the valve reaches its "Out" state. Then breaks
+// off the interaction and lets go through ValveTurnMash_Out_Early.
 short sq_idx_ValveTurnMash_Hold_Open;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Hold_Open, char_script_Human, "ValveTurnMash_Hold_Open", sq_idx_ValveTurnMash_Hold_Open) // FUNCTION: SHH 0x10b17e00
 
@@ -833,7 +833,7 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Hold_Open, char_script_Human) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Hold_Open)
 
 
-
+// Lets go of the crank, ends the interaction and brings the held weapon back. Then returns to normal behaviour.
 short sq_idx_ValveTurnMash_Out;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Out, char_script_Human, "ValveTurnMash_Out", sq_idx_ValveTurnMash_Out) // FUNCTION: SHH 0x10b18190
 
@@ -866,8 +866,8 @@ SCRIPT_SEQUENCE_TICK(seq_ValveTurnMash_Out, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Out)
 
-
-
+// Lets go of the crank after it has run back or was held open. Same clip as ValveTurnMash_Out, but it does not
+// end the interaction itself.
 short sq_idx_ValveTurnMash_Out_Early;
 SCRIPT_SEQUENCE(seq_ValveTurnMash_Out_Early, char_script_Human, "ValveTurnMash_Out_Early", sq_idx_ValveTurnMash_Out_Early) // FUNCTION: SHH 0x10b18500
 
@@ -900,8 +900,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_ValveTurnMash_Out_Early)
 
 
 
-
-
+// Takes hold of a weak wall, with a camera path chosen at random. Then shows the button prompt and waits in the
+// idle.
 short sq_idx_WallTearDown_In;
 SCRIPT_SEQUENCE(seq_WallTearDown_In, char_script_Human, "WallTearDown_In", sq_idx_WallTearDown_In) // FUNCTION: SHH 0x10b18760
 
@@ -926,8 +926,8 @@ SCRIPT_SEQUENCE_TICK(seq_WallTearDown_In, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_WallTearDown_In)
 
-
-
+// Waits with the hands on the weak wall. The light attack command starts a tug; the dodge command, or 15
+// seconds of waiting, lets go.
 short sq_idx_WallTearDown_Idle;
 SCRIPT_SEQUENCE(seq_WallTearDown_Idle, char_script_Human, "WallTearDown_Idle", sq_idx_WallTearDown_Idle) // FUNCTION: SHH 0x10b189a0
 
@@ -967,8 +967,8 @@ SCRIPT_SEQUENCE_TICK(seq_WallTearDown_Idle, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_WallTearDown_Idle)
 
-
-
+// One tug at the weak wall. If the light attack button is pressed again by frame 12 it becomes the struggle,
+// otherwise it falls back to the idle.
 short sq_idx_WallTearDown_Tug;
 SCRIPT_SEQUENCE(seq_WallTearDown_Tug, char_script_Human, "WallTearDown_Tug", sq_idx_WallTearDown_Tug) // FUNCTION: SHH 0x10b18c90
 
@@ -1006,8 +1006,8 @@ SCRIPT_SEQUENCE_TICK(seq_WallTearDown_Tug, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_WallTearDown_Tug)
 
-
-
+// Keeps pulling at the weak wall as long as the light attack button is pressed at least every 15 ticks,
+// otherwise it drops back into the tug. At the end the wall breaks.
 short sq_idx_WallTearDown_Struggle;
 SCRIPT_SEQUENCE(seq_WallTearDown_Struggle, char_script_Human, "WallTearDown_Struggle", sq_idx_WallTearDown_Struggle) // FUNCTION: SHH 0x10b19040
 
@@ -1042,8 +1042,8 @@ SCRIPT_SEQUENCE_TICK(seq_WallTearDown_Struggle, char_script_Human) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_WallTearDown_Struggle)
 
-
-
+// The wall gives way. From here an interruption lets the wall's animation play on to the end instead of
+// rewinding it. Then returns to normal behaviour.
 short sq_idx_WallTearDown_Break;
 SCRIPT_SEQUENCE(seq_WallTearDown_Break, char_script_Human, "WallTearDown_Break", sq_idx_WallTearDown_Break) // FUNCTION: SHH 0x10b19340
 
@@ -1075,7 +1075,7 @@ SCRIPT_SEQUENCE_TICK(seq_WallTearDown_Break, char_script_Human) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_WallTearDown_Break)
 
 
-
+// Lets go of the weak wall without breaking it, takes the button prompt away, and returns to normal behaviour.
 short sq_idx_WallTearDown_Out;
 SCRIPT_SEQUENCE(seq_WallTearDown_Out, char_script_Human, "WallTearDown_Out", sq_idx_WallTearDown_Out) // FUNCTION: SHH 0x10b195d0
 
@@ -1106,8 +1106,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_WallTearDown_Out)
 
 
 
-
-
+// Sets the pipe in place to pry something open, then waits in the idle. An interruption rewinds the mesh from
+// here until the pry succeeds.
 short sq_idx_PipePry_In;
 SCRIPT_SEQUENCE(seq_PipePry_In, char_script_Human, "PipePry_In", sq_idx_PipePry_In) // FUNCTION: SHH 0x10b19810
 
@@ -1131,8 +1131,8 @@ SCRIPT_SEQUENCE_TICK(seq_PipePry_In, char_script_Human) // FUNCTION: SHH 0x10b19
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PipePry_In)
 
-
-
+// Waits with the pipe in place and shows the button prompt. The light attack command starts a tug; the dodge
+// command, or 15 seconds of waiting, lets go.
 short sq_idx_PipePry_Idle;
 SCRIPT_SEQUENCE(seq_PipePry_Idle, char_script_Human, "PipePry_Idle", sq_idx_PipePry_Idle) // FUNCTION: SHH 0x10b19a40
 
@@ -1169,8 +1169,8 @@ SCRIPT_SEQUENCE_TICK(seq_PipePry_Idle, char_script_Human) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PipePry_Idle)
 
-
-
+// One tug at the pipe. If the light attack button is pressed during the first 24 frames it becomes the
+// struggle, otherwise it falls back to the idle.
 short sq_idx_PipePry_Tug;
 SCRIPT_SEQUENCE(seq_PipePry_Tug, char_script_Human, "PipePry_Tug", sq_idx_PipePry_Tug) // FUNCTION: SHH 0x10b19d20
 
@@ -1205,8 +1205,8 @@ SCRIPT_SEQUENCE_TICK(seq_PipePry_Tug, char_script_Human) // FUNCTION: SHH 0x10b1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PipePry_Tug)
 
-
-
+// Keeps prying as long as the light attack button is pressed at least every 15 ticks, otherwise it drops back
+// into the tug. At the end it asks for the "Pry" state.
 short sq_idx_PipePry_Struggle;
 SCRIPT_SEQUENCE(seq_PipePry_Struggle, char_script_Human, "PipePry_Struggle", sq_idx_PipePry_Struggle) // FUNCTION: SHH 0x10b1a0b0
 
@@ -1235,8 +1235,8 @@ SCRIPT_SEQUENCE_TICK(seq_PipePry_Struggle, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_PipePry_Struggle)
 
-
-
+// The pry succeeds, with a camera path of its own. From here an interruption lets the mesh play on to the end.
+// Then returns to normal behaviour.
 short sq_idx_PipePry_Pry;
 SCRIPT_SEQUENCE(seq_PipePry_Pry, char_script_Human, "PipePry_Pry", sq_idx_PipePry_Pry) // FUNCTION: SHH 0x10b1a360
 
@@ -1261,7 +1261,7 @@ SCRIPT_SEQUENCE_TICK(seq_PipePry_Pry, char_script_Human) // FUNCTION: SHH 0x10b1
 SCRIPT_SEQUENCE_INSTANCE(seq_PipePry_Pry)
 
 
-
+// Takes the pipe away without having pried anything open, then returns to normal behaviour.
 short sq_idx_PipePry_Out;
 SCRIPT_SEQUENCE(seq_PipePry_Out, char_script_Human, "PipePry_Out", sq_idx_PipePry_Out) // FUNCTION: SHH 0x10b1a590
 
@@ -1291,8 +1291,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_PipePry_Out)
 
 
 
-
-
+// Stabs into the flesh wall. On a mesh of type "FleshWall" there is blood and a sound at frame 31, then the
+// button prompt and the idle; any other type goes straight on to the "Cut" state.
 short sq_idx_FleshWall_In;
 SCRIPT_SEQUENCE(seq_FleshWall_In, char_script_Human, "FleshWall_In", sq_idx_FleshWall_In) // FUNCTION: SHH 0x10b1a7b0
 
@@ -1338,8 +1338,8 @@ SCRIPT_SEQUENCE_TICK(seq_FleshWall_In, char_script_Human) // FUNCTION: SHH 0x10b
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FleshWall_In)
 
-
-
+// Waits with the blade in the flesh wall. The light attack command starts a tug; the dodge command, or 15
+// seconds of waiting, lets go. A "FleshWall" mesh keeps its idle sound playing.
 short sq_idx_FleshWall_Idle;
 SCRIPT_SEQUENCE(seq_FleshWall_Idle, char_script_Human, "FleshWall_Idle", sq_idx_FleshWall_Idle) // FUNCTION: SHH 0x10b1ad70
 
@@ -1394,8 +1394,8 @@ SCRIPT_SEQUENCE_TICK(seq_FleshWall_Idle, char_script_Human) // FUNCTION: SHH 0x1
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_FleshWall_Idle)
 
-
-
+// One tug at the flesh wall. If the light attack button is pressed during the first 16 frames it becomes the
+// struggle, otherwise it falls back to the idle.
 short sq_idx_FleshWall_Tug;
 SCRIPT_SEQUENCE(seq_FleshWall_Tug, char_script_Human, "FleshWall_Tug", sq_idx_FleshWall_Tug) // FUNCTION: SHH 0x10b1b1c0
 
@@ -1444,8 +1444,8 @@ SCRIPT_SEQUENCE_TICK(seq_FleshWall_Tug, char_script_Human) // FUNCTION: SHH 0x10
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_FleshWall_Tug)
 
-
-
+// Keeps cutting at the flesh wall as long as the light attack button is pressed at least every 15 ticks,
+// otherwise it drops back into the tug. At the end it asks for the "Cut" state.
 short sq_idx_FleshWall_Struggle;
 SCRIPT_SEQUENCE(seq_FleshWall_Struggle, char_script_Human, "FleshWall_Struggle", sq_idx_FleshWall_Struggle) // FUNCTION: SHH 0x10b1b680
 
@@ -1482,8 +1482,8 @@ SCRIPT_SEQUENCE_TICK(seq_FleshWall_Struggle, char_script_Human) // FUNCTION: SHH
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_FleshWall_Struggle)
 
-
-
+// Cuts through the flesh wall while immune to hits, then returns to normal behaviour. On a mesh of type
+// "FleshWall" blood sprays out, and at frame 14 it leaves a mark on the character.
 short sq_idx_FleshWall_Cut;
 SCRIPT_SEQUENCE(seq_FleshWall_Cut, char_script_Human, "FleshWall_Cut", sq_idx_FleshWall_Cut) // FUNCTION: SHH 0x10b1b940
 
@@ -1529,8 +1529,8 @@ SCRIPT_SEQUENCE_TICK(seq_FleshWall_Cut, char_script_Human) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_FleshWall_Cut)
 
-
-
+// Pulls the blade out of the flesh wall without cutting it, then returns to normal behaviour. On a "FleshWall"
+// mesh there is blood at frame 20 and the idle sound stops.
 short sq_idx_FleshWall_Out;
 SCRIPT_SEQUENCE(seq_FleshWall_Out, char_script_Human, "FleshWall_Out", sq_idx_FleshWall_Out) // FUNCTION: SHH 0x10b1bff0
 
@@ -1572,8 +1572,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_FleshWall_Out)
 
 
 
-
-
+// First axe swing at a boarded door, then on to AxeWallSmashIdle1. If broken off before the hit at frame 56 the
+// boards rewind, after it their animation plays on to the end.
 short sq_idx_AxeWallSmash1;
 SCRIPT_SEQUENCE(seq_AxeWallSmash1, char_script_Human, "AxeWallSmash1", sq_idx_AxeWallSmash1) // FUNCTION: SHH 0x10b1c4a0
 
@@ -1603,8 +1603,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeWallSmash1, char_script_Human) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeWallSmash1)
 
-
-
+// Waits for the second swing at the boarded door and shows the "hack" message. The light attack command swings;
+// the dodge command, or 15 seconds of waiting, leaves with the door set to go on from swing 2.
 short sq_idx_AxeWallSmashIdle1;
 SCRIPT_SEQUENCE(seq_AxeWallSmashIdle1, char_script_Human, "AxeWallSmashIdle1", sq_idx_AxeWallSmashIdle1) // FUNCTION: SHH 0x10b1c8b0
 
@@ -1648,8 +1648,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeWallSmashIdle1, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeWallSmashIdle1)
 
-
-
+// Second axe swing at a boarded door, then on to AxeWallSmashIdle2. From frame 61 an interruption no longer
+// rewinds the boards.
 short sq_idx_AxeWallSmash2;
 SCRIPT_SEQUENCE(seq_AxeWallSmash2, char_script_Human, "AxeWallSmash2", sq_idx_AxeWallSmash2) // FUNCTION: SHH 0x10b1ccf0
 
@@ -1678,8 +1678,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeWallSmash2, char_script_Human) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeWallSmash2)
 
-
-
+// Waits for the third swing at the boarded door and shows the "hack" message. The light attack command swings;
+// the dodge command, or 15 seconds of waiting, leaves with the door set to go on from swing 3.
 short sq_idx_AxeWallSmashIdle2;
 SCRIPT_SEQUENCE(seq_AxeWallSmashIdle2, char_script_Human, "AxeWallSmashIdle2", sq_idx_AxeWallSmashIdle2) // FUNCTION: SHH 0x10b1d0f0
 
@@ -1724,8 +1724,8 @@ SCRIPT_SEQUENCE_TICK(seq_AxeWallSmashIdle2, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeWallSmashIdle2)
 
-
-
+// Third and last axe swing at a boarded door, then back to normal behaviour. From frame 61 an interruption no
+// longer rewinds the boards.
 short sq_idx_AxeWallSmash3;
 SCRIPT_SEQUENCE(seq_AxeWallSmash3, char_script_Human, "AxeWallSmash3", sq_idx_AxeWallSmash3) // FUNCTION: SHH 0x10b1d530
 
@@ -1755,7 +1755,7 @@ SCRIPT_SEQUENCE_TICK(seq_AxeWallSmash3, char_script_Human) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_AxeWallSmash3)
 
 
-
+// Plays the boarded door idle once with its camera, then returns to normal behaviour.
 short sq_idx_AxeWallSmashOut;
 SCRIPT_SEQUENCE(seq_AxeWallSmashOut, char_script_Human, "AxeWallSmashOut", sq_idx_AxeWallSmashOut) // FUNCTION: SHH 0x10b1d930
 
@@ -1789,8 +1789,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_AxeWallSmashOut)
 
 
 
-
-
+// Reaches into the hole for the rabbit doll with the held weapon hidden, then goes on to the struggle. The
+// camera path ignores collision.
 short sq_idx_HoleStruggle_In;
 SCRIPT_SEQUENCE(seq_HoleStruggle_In, char_script_Human, "HoleStruggle_In", sq_idx_HoleStruggle_In) // FUNCTION: SHH 0x10b1db50
 
@@ -1821,8 +1821,8 @@ SCRIPT_SEQUENCE_TICK(seq_HoleStruggle_In, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_HoleStruggle_In)
 
-
-
+// Something in the hole holds the arm. The prompt appears at frame 30; from tick 166 on the button must be
+// pressed at least every 15 ticks. One gap leads to the "Fail" state at the end, otherwise "Success" follows.
 short sq_idx_HoleStruggle_Struggle;
 SCRIPT_SEQUENCE(seq_HoleStruggle_Struggle, char_script_Human, "HoleStruggle_Struggle", sq_idx_HoleStruggle_Struggle) // FUNCTION: SHH 0x10b1deb0
 
@@ -1894,8 +1894,8 @@ SCRIPT_SEQUENCE_TICK(seq_HoleStruggle_Struggle, char_script_Human) // FUNCTION: 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_HoleStruggle_Struggle)
 
-
-
+// Pulls the arm out of the hole with the rabbit doll in hand, then returns to normal behaviour. The doll is
+// swapped for the selected weapon when the sequence ends.
 short sq_idx_HoleStruggle_Success;
 SCRIPT_SEQUENCE(seq_HoleStruggle_Success, char_script_Human, "HoleStruggle_Success", sq_idx_HoleStruggle_Success) // FUNCTION: SHH 0x10b1e620
 
@@ -1939,8 +1939,8 @@ SCRIPT_SEQUENCE_TICK(seq_HoleStruggle_Success, char_script_Human) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_HoleStruggle_Success)
 
-
-
+// Loses the struggle at the hole: the right arm is torn off at frame 19 and the character dies at frame 70. The
+// usual death animation is held back.
 short sq_idx_HoleStruggle_Fail;
 SCRIPT_SEQUENCE(seq_HoleStruggle_Fail, char_script_Human, "HoleStruggle_Fail", sq_idx_HoleStruggle_Fail) // FUNCTION: SHH 0x10b1eb40
 
@@ -1988,8 +1988,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_HoleStruggle_Fail)
 
 
 
-
-
+// Reaches into the Sentinel's hole with the held weapon hidden. If the type is "SentinelSolved" it plays a
+// sound and goes on to the "Solved" state, otherwise the struggle follows.
 short sq_idx_Sentinel_Struggle_In;
 SCRIPT_SEQUENCE(seq_Sentinel_Struggle_In, char_script_Human, "Sentinel_Struggle_In", sq_idx_Sentinel_Struggle_In) // FUNCTION: SHH 0x10b1f1d0
 
@@ -2030,8 +2030,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sentinel_Struggle_In, char_script_Human) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sentinel_Struggle_In)
 
-
-
+// Struggle with the Sentinel: more than 7 button presses by frame 100, 14 by 200, 20 by 281 or 25 by the end
+// win it. Each earlier miss costs up to 25 health but never kills; missing the last leads to "Fail".
 short sq_idx_Sentinel_Struggle;
 SCRIPT_SEQUENCE(seq_Sentinel_Struggle, char_script_Human, "Sentinel_Struggle", sq_idx_Sentinel_Struggle) // FUNCTION: SHH 0x10b1f7c0
 
@@ -2135,7 +2135,7 @@ SCRIPT_SEQUENCE_TICK(seq_Sentinel_Struggle, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sentinel_Struggle)
 
 
-
+// Pulls the arm free of the Sentinel, then returns to normal behaviour. The held weapon is hidden meanwhile.
 short sq_idx_Sentinel_Struggle_Success;
 SCRIPT_SEQUENCE(seq_Sentinel_Struggle_Success, char_script_Human, "Sentinel_Struggle_Success", sq_idx_Sentinel_Struggle_Success) // FUNCTION: SHH 0x10b20390
 
@@ -2170,8 +2170,8 @@ SCRIPT_SEQUENCE_TICK(seq_Sentinel_Struggle_Success, char_script_Human) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sentinel_Struggle_Success)
 
-
-
+// Loses the struggle with the Sentinel: the right arm is torn off at frame 19 and the character dies at frame
+// 74, or earlier if the sequence is left before that.
 short sq_idx_Sentinel_Struggle_Fail;
 SCRIPT_SEQUENCE(seq_Sentinel_Struggle_Fail, char_script_Human, "Sentinel_Struggle_Fail", sq_idx_Sentinel_Struggle_Fail) // FUNCTION: SHH 0x10b20760
 
@@ -2216,7 +2216,7 @@ SCRIPT_SEQUENCE_TICK(seq_Sentinel_Struggle_Fail, char_script_Human) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Sentinel_Struggle_Fail)
 
-
+// Activates the Sentinel once it is solved, with the held weapon hidden, then returns to normal behaviour.
 short sq_idx_Sentinel_Solved;
 SCRIPT_SEQUENCE(seq_Sentinel_Solved, char_script_Human, "Sentinel_Solved", sq_idx_Sentinel_Solved) // FUNCTION: SHH 0x10b20e30
 
@@ -2250,8 +2250,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Sentinel_Solved)
 
 
 
-
-
+// Reaches into the hole for the key with the held weapon hidden, then goes on to the struggle. The camera path
+// ignores collision.
 short sq_idx_KeyGrab_In;
 SCRIPT_SEQUENCE(seq_KeyGrab_In, char_script_Human, "KeyGrab_In", sq_idx_KeyGrab_In) // FUNCTION: SHH 0x10b21100
 
@@ -2283,8 +2283,8 @@ SCRIPT_SEQUENCE_TICK(seq_KeyGrab_In, char_script_Human) // FUNCTION: SHH 0x10b21
 
 SCRIPT_SEQUENCE_INSTANCE(seq_KeyGrab_In)
 
-
-
+// Pulls at the key in the hole. No button is asked for and it cannot fail: the "Success" state follows by
+// itself.
 short sq_idx_KeyGrab_Struggle;
 SCRIPT_SEQUENCE(seq_KeyGrab_Struggle, char_script_Human, "KeyGrab_Struggle", sq_idx_KeyGrab_Struggle) // FUNCTION: SHH 0x10b21470
 
@@ -2328,8 +2328,8 @@ SCRIPT_SEQUENCE_TICK(seq_KeyGrab_Struggle, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_KeyGrab_Struggle)
 
-
-
+// Pulls the arm out of the hole with the special key in hand, then returns to normal behaviour. The key is
+// swapped for the selected weapon when the sequence ends.
 short sq_idx_KeyGrab_Finish;
 SCRIPT_SEQUENCE(seq_KeyGrab_Finish, char_script_Human, "KeyGrab_Finish", sq_idx_KeyGrab_Finish) // FUNCTION: SHH 0x10b21860
 
@@ -2375,8 +2375,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_KeyGrab_Finish)
 
 
 
-
-
+// Pushes a heavy object. The character is immune to hits until frame 260; there the interaction is broken off
+// and the object's animation plays on to its end.
 short sq_idx_Push_Object;
 SCRIPT_SEQUENCE(seq_Push_Object, char_script_Human, "Push_Object", sq_idx_Push_Object) // FUNCTION: SHH 0x10b21c80
 
@@ -2405,8 +2405,8 @@ SCRIPT_SEQUENCE_TICK(seq_Push_Object, char_script_Human) // FUNCTION: SHH 0x10b2
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Push_Object)
 
-
-
+// Fear reaction at the metal cage, with its own camera path. The character is immune to hits until the clip
+// ends. At frame 260 the mesh is told that the character has gone to Knife_Idle.
 short sq_idx_MetalCage_FreakOut;
 SCRIPT_SEQUENCE(seq_MetalCage_FreakOut, char_script_Human, "MetalCage_FreakOut", sq_idx_MetalCage_FreakOut) // FUNCTION: SHH 0x10b21fb0
 
@@ -2450,8 +2450,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_MetalCage_FreakOut)
 
 
 
-
-
+// Opens a door on the left; only the first 35 frames of the clip, stretched over 90 ticks. The player is immune
+// to hits meanwhile.
 short sq_idx_Door_LoadingLeft;
 SCRIPT_SEQUENCE(seq_Door_LoadingLeft, char_script_Human, "Door_LoadingLeft", sq_idx_Door_LoadingLeft) // FUNCTION: SHH 0x10b222e0
 
@@ -2483,8 +2483,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_LoadingLeft, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_LoadingLeft)
 
 
-
-
+// Opens a door on the right; only the first 35 frames of the clip, stretched over 90 ticks. The player is
+// immune to hits meanwhile.
 short sq_idx_Door_LoadingRight;
 SCRIPT_SEQUENCE(seq_Door_LoadingRight, char_script_Human, "Door_LoadingRight", sq_idx_Door_LoadingRight) // FUNCTION: SHH 0x10b22580
 
@@ -2519,8 +2519,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Door_LoadingRight)
 
 
 
-
-
+// Opens a door on the left. Another tap of the action button by frame 15, or an AI character in a hurry, turns
+// it into Door_ShoveOpenLeft if the door has the "shovable" profile. The player is immune to hits meanwhile.
 short sq_idx_Door_OpenLeft;
 SCRIPT_SEQUENCE(seq_Door_OpenLeft, char_script_Human, "Door_OpenLeft", sq_idx_Door_OpenLeft) // FUNCTION: SHH 0x10b22820
 
@@ -2574,8 +2574,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_OpenLeft, char_script_Human) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_OpenLeft)
 
-
-
+// Opens a door on the right. Another tap of the action button by frame 15, or an AI character in a hurry, turns
+// it into Door_ShoveOpenRight if the door has the "shovable" profile.
 short sq_idx_Door_OpenRight;
 SCRIPT_SEQUENCE(seq_Door_OpenRight, char_script_Human, "Door_OpenRight", sq_idx_Door_OpenRight) // FUNCTION: SHH 0x10b22cb0
 
@@ -2629,8 +2629,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_OpenRight, char_script_Human) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_OpenRight)
 
-
-
+// Tries a door on the left that does not open, then returns to normal behaviour. The player is immune to hits
+// meanwhile.
 short sq_idx_Door_FailLeft;
 SCRIPT_SEQUENCE(seq_Door_FailLeft, char_script_Human, "Door_FailLeft", sq_idx_Door_FailLeft) // FUNCTION: SHH 0x10b23140
 
@@ -2659,8 +2659,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_FailLeft, char_script_Human) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_FailLeft)
 
-
-
+// Tries a door on the right that does not open, then returns to normal behaviour. The player is immune to hits
+// meanwhile.
 short sq_idx_Door_FailRight;
 SCRIPT_SEQUENCE(seq_Door_FailRight, char_script_Human, "Door_FailRight", sq_idx_Door_FailRight) // FUNCTION: SHH 0x10b233c0
 
@@ -2695,8 +2695,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Door_FailRight)
 
 
 
-
-
+// Pushes open a door on the left; only the first 35 frames of the clip, stretched over 90 ticks. The player is
+// immune to hits meanwhile.
 short sq_idx_Door_LoadingLeft_Push;
 SCRIPT_SEQUENCE(seq_Door_LoadingLeft_Push, char_script_Human, "Door_LoadingLeft_Push", sq_idx_Door_LoadingLeft_Push) // FUNCTION: SHH 0x10b23640
 
@@ -2728,8 +2728,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_LoadingLeft_Push, char_script_Human) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_LoadingLeft_Push)
 
 
-
-
+// Pushes open a door on the right; only the first 35 frames of the clip, stretched over 90 ticks. The player is
+// immune to hits meanwhile.
 short sq_idx_Door_LoadingRight_Push;
 SCRIPT_SEQUENCE(seq_Door_LoadingRight_Push, char_script_Human, "Door_LoadingRight_Push", sq_idx_Door_LoadingRight_Push) // FUNCTION: SHH 0x10b238e0
 
@@ -2760,7 +2760,7 @@ SCRIPT_SEQUENCE_TICK(seq_Door_LoadingRight_Push, char_script_Human) // FUNCTION:
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_LoadingRight_Push)
 
-
+// Pushes open a door on the left. A second action tap, or a running AI, makes it a shove if it is "shovable".
 short sq_idx_Door_OpenLeft_Push;
 SCRIPT_SEQUENCE(seq_Door_OpenLeft_Push, char_script_Human, "Door_OpenLeft_Push", sq_idx_Door_OpenLeft_Push) // FUNCTION: SHH 0x10b23b80
 
@@ -2816,8 +2816,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_OpenLeft_Push, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_OpenLeft_Push)
 
-
-
+// Pushes open a door on the right. A second tap of the action button by frame 15, or an AI character in a
+// hurry, turns it into Door_ShoveOpenRight if the door has the "shovable" profile.
 short sq_idx_Door_OpenRight_Push;
 SCRIPT_SEQUENCE(seq_Door_OpenRight_Push, char_script_Human, "Door_OpenRight_Push", sq_idx_Door_OpenRight_Push) // FUNCTION: SHH 0x10b24080
 
@@ -2872,8 +2872,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_OpenRight_Push, char_script_Human) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_OpenRight_Push)
 
-
-
+// Pushes against a door on the left that does not open, then returns to normal behaviour. The player is immune
+// to hits meanwhile.
 short sq_idx_Door_FailLeft_Push;
 SCRIPT_SEQUENCE(seq_Door_FailLeft_Push, char_script_Human, "Door_FailLeft_Push", sq_idx_Door_FailLeft_Push) // FUNCTION: SHH 0x10b24580
 
@@ -2902,8 +2902,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_FailLeft_Push, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_FailLeft_Push)
 
-
-
+// Pushes against a door on the right that does not open, then returns to normal behaviour. The player is immune
+// to hits meanwhile.
 short sq_idx_Door_FailRight_Push;
 SCRIPT_SEQUENCE(seq_Door_FailRight_Push, char_script_Human, "Door_FailRight_Push", sq_idx_Door_FailRight_Push) // FUNCTION: SHH 0x10b24800
 
@@ -2939,8 +2939,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Door_FailRight_Push)
 
 
 
-
-
+// Shoves a door on the left open. The player is immune to hits meanwhile. From frame 56 on, moving, turning the
+// camera or giving a command such as an attack ends the clip early.
 short sq_idx_Door_ShoveOpenLeft;
 SCRIPT_SEQUENCE(seq_Door_ShoveOpenLeft, char_script_Human, "Door_ShoveOpenLeft", sq_idx_Door_ShoveOpenLeft) // FUNCTION: SHH 0x10b24a80
 
@@ -2973,8 +2973,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_ShoveOpenLeft, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_ShoveOpenLeft)
 
-
-
+// Shoves a door on the right open. The player is immune to hits meanwhile. From frame 36 on, moving, turning
+// the camera or giving a command such as an attack ends the clip early.
 short sq_idx_Door_ShoveOpenRight;
 SCRIPT_SEQUENCE(seq_Door_ShoveOpenRight, char_script_Human, "Door_ShoveOpenRight", sq_idx_Door_ShoveOpenRight) // FUNCTION: SHH 0x10b24e60
 
@@ -3008,8 +3008,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_ShoveOpenRight, char_script_Human) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_ShoveOpenRight)
 
 
-
-
+// Shoves a door on the left that does not give way, then returns to normal behaviour. The player is immune to
+// hits meanwhile.
 short sq_idx_Door_ShoveFailLeft;
 SCRIPT_SEQUENCE(seq_Door_ShoveFailLeft, char_script_Human, "Door_ShoveFailLeft", sq_idx_Door_ShoveFailLeft) // FUNCTION: SHH 0x10b25240
 
@@ -3038,8 +3038,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_ShoveFailLeft, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_ShoveFailLeft)
 
-
-
+// Shoves a door on the right that does not give way, then returns to normal behaviour. The player is immune to
+// hits meanwhile.
 short sq_idx_Door_ShoveFailRight;
 SCRIPT_SEQUENCE(seq_Door_ShoveFailRight, char_script_Human, "Door_ShoveFailRight", sq_idx_Door_ShoveFailRight) // FUNCTION: SHH 0x10b254c0
 
@@ -3069,7 +3069,7 @@ SCRIPT_SEQUENCE_TICK(seq_Door_ShoveFailRight, char_script_Human) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_ShoveFailRight)
 
 
-
+// Opens a door with the dagger, shown through a fixed camera path. The player is immune to hits meanwhile.
 short sq_idx_Door_Open_Dagger;
 SCRIPT_SEQUENCE(seq_Door_Open_Dagger, char_script_Human, "Door_Open_Dagger", sq_idx_Door_Open_Dagger) // FUNCTION: SHH 0x10b25740
 
@@ -3106,7 +3106,7 @@ SCRIPT_SEQUENCE_TICK(seq_Door_Open_Dagger, char_script_Human) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_Open_Dagger)
 
 
-
+// Uses the ceremonial dagger in level M13. Same clip, camera path and immunity as Door_Open_Dagger.
 short sq_idx_Ceremonial_Dagger_M13;
 SCRIPT_SEQUENCE(seq_Ceremonial_Dagger_M13, char_script_Human, "Ceremonial_Dagger_M13", sq_idx_Ceremonial_Dagger_M13) // FUNCTION: SHH 0x10b25ad0
 
@@ -3148,8 +3148,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Ceremonial_Dagger_M13)
 
 
 
-
-
+// Unlocks a door on the left, with the lock sound at frame 41, then returns to normal behaviour. The player is
+// immune to hits meanwhile.
 short sq_idx_Door_UnlockLeft;
 SCRIPT_SEQUENCE(seq_Door_UnlockLeft, char_script_Human, "Door_UnlockLeft", sq_idx_Door_UnlockLeft) // FUNCTION: SHH 0x10b25e60
 
@@ -3181,8 +3181,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_UnlockLeft, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_UnlockLeft)
 
-
-
+// Unlocks a door on the right, with the lock sound at frame 41, then returns to normal behaviour. The player is
+// immune to hits meanwhile.
 short sq_idx_Door_UnlockRight;
 SCRIPT_SEQUENCE(seq_Door_UnlockRight, char_script_Human, "Door_UnlockRight", sq_idx_Door_UnlockRight) // FUNCTION: SHH 0x10b261d0
 
@@ -3216,8 +3216,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Door_UnlockRight)
 
 
 
-
-
+// Checks a door on the right and finds it safe, then returns to normal behaviour. The player is immune to hits
+// meanwhile.
 short sq_idx_Door_CheckRight_Safe;
 SCRIPT_SEQUENCE(seq_Door_CheckRight_Safe, char_script_Human, "Door_CheckRight_Safe", sq_idx_Door_CheckRight_Safe) // FUNCTION: SHH 0x10b26540
 
@@ -3247,8 +3247,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_CheckRight_Safe, char_script_Human) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_CheckRight_Safe)
 
 
-
-
+// Checks a door on the right and finds it unsafe, then returns to normal behaviour. The player is immune to
+// hits meanwhile.
 short sq_idx_Door_CheckRight_Unsafe;
 SCRIPT_SEQUENCE(seq_Door_CheckRight_Unsafe, char_script_Human, "Door_CheckRight_Unsafe", sq_idx_Door_CheckRight_Unsafe) // FUNCTION: SHH 0x10b267c0
 
@@ -3280,8 +3280,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Door_CheckRight_Unsafe)
 
 
 
-
-
+// Takes hold of a door on the right, then goes on to one of the two hold loops at random. The player is immune
+// to hits meanwhile.
 short sq_idx_Door_HoldRight_In;
 SCRIPT_SEQUENCE(seq_Door_HoldRight_In, char_script_Human, "Door_HoldRight_In", sq_idx_Door_HoldRight_In) // FUNCTION: SHH 0x10b26a40
 
@@ -3314,8 +3314,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_HoldRight_In, char_script_Human) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_HoldRight_In)
 
 
-
-
+// First variant of holding the door on the right. Despite the name it plays once, then lets go through the
+// "HoldOut" state.
 short sq_idx_Door_HoldRight_Loop1;
 SCRIPT_SEQUENCE(seq_Door_HoldRight_Loop1, char_script_Human, "Door_HoldRight_Loop1", sq_idx_Door_HoldRight_Loop1) // FUNCTION: SHH 0x10b26ce0
 
@@ -3344,8 +3344,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_HoldRight_Loop1, char_script_Human) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_HoldRight_Loop1)
 
 
-
-
+// Second variant of holding the door on the right. Despite the name it plays once, then lets go through the
+// "HoldOut" state.
 short sq_idx_Door_HoldRight_Loop2;
 SCRIPT_SEQUENCE(seq_Door_HoldRight_Loop2, char_script_Human, "Door_HoldRight_Loop2", sq_idx_Door_HoldRight_Loop2) // FUNCTION: SHH 0x10b26f60
 
@@ -3374,8 +3374,8 @@ SCRIPT_SEQUENCE_TICK(seq_Door_HoldRight_Loop2, char_script_Human) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Door_HoldRight_Loop2)
 
 
-
-
+// Lets go of the door on the right. The door then becomes a closed two-way door, and the character returns to
+// normal behaviour.
 short sq_idx_Door_HoldRight_Out;
 SCRIPT_SEQUENCE(seq_Door_HoldRight_Out, char_script_Human, "Door_HoldRight_Out", sq_idx_Door_HoldRight_Out) // FUNCTION: SHH 0x10b271e0
 
@@ -3582,8 +3582,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Door_HoldRight_Out)
 
 
 
-
-
+// Opens the door to a boss fight, with its own camera path. The flashlight is suspended and the player is
+// immune to hits until the sequence ends.
 short sq_idx_BossDoor_Open;
 SCRIPT_SEQUENCE(seq_BossDoor_Open, char_script_Human, "BossDoor_Open", sq_idx_BossDoor_Open) // FUNCTION: SHH 0x10b27470
 
@@ -3621,9 +3621,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_BossDoor_Open)
 
 
 
-
-
-
+// Vaults over an obstacle three feet high, immune to hits. The left leg can hurt others from frame 19 to 31 and
+// the right leg from 31 to 43. From frame 60 on, moving or giving a command ends the clip early. The camera
+// path is chosen at random.
 short sq_idx_Vault_ThreeFeet;
 SCRIPT_SEQUENCE(seq_Vault_ThreeFeet, char_script_Human, "Vault_ThreeFeet", sq_idx_Vault_ThreeFeet) // FUNCTION: SHH 0x10b27740
 
@@ -3669,8 +3669,8 @@ SCRIPT_SEQUENCE_TICK(seq_Vault_ThreeFeet, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Vault_ThreeFeet)
 
-
-
+// Vaults through a window three feet high. Like Vault_ThreeFeet, but the camera path depends on the present
+// view instead of chance. Immune to hits, and the legs can hurt others on the way.
 short sq_idx_Vault_ThreeFeet_Window;
 SCRIPT_SEQUENCE(seq_Vault_ThreeFeet_Window, char_script_Human, "Vault_ThreeFeet_Window", sq_idx_Vault_ThreeFeet_Window) // FUNCTION: SHH 0x10b27e80
 
@@ -3722,8 +3722,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Vault_ThreeFeet_Window)
 
 
 
-
-
+// Jumps over a gap of six feet, immune to hits. From frame 42 on, moving or giving a command ends the clip
+// early; with the knife or with empty hands it always ends there.
 short sq_idx_GapJump_SixFeet;
 SCRIPT_SEQUENCE(seq_GapJump_SixFeet, char_script_Human, "GapJump_SixFeet", sq_idx_GapJump_SixFeet) // FUNCTION: SHH 0x10b285a0
 
@@ -3759,8 +3759,8 @@ SCRIPT_SEQUENCE_TICK(seq_GapJump_SixFeet, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GapJump_SixFeet)
 
-
-
+// Jumps over a gap of twelve feet and just catches the far edge. Immune to hits. The button prompt appears at
+// frame 135, then the hanging loop of the side in use follows.
 short sq_idx_GapJump_TwelveFeet;
 SCRIPT_SEQUENCE(seq_GapJump_TwelveFeet, char_script_Human, "GapJump_TwelveFeet", sq_idx_GapJump_TwelveFeet) // FUNCTION: SHH 0x10b28ab0
 
@@ -3799,8 +3799,8 @@ SCRIPT_SEQUENCE_TICK(seq_GapJump_TwelveFeet, char_script_Human) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GapJump_TwelveFeet)
 
-
-
+// Hangs from the edge after the long jump until the player climbs up by pressing the prompted button quickly.
+// Each press counts up, a pause of 12 ticks makes the count fall, and nine are needed.
 short sq_idx_GapJump_TwelveFeet_Hang;
 SCRIPT_SEQUENCE(seq_GapJump_TwelveFeet_Hang, char_script_Human, "GapJump_TwelveFeet_Hang", sq_idx_GapJump_TwelveFeet_Hang) // FUNCTION: SHH 0x10b29180
 
@@ -3845,7 +3845,7 @@ SCRIPT_SEQUENCE_TICK(seq_GapJump_TwelveFeet_Hang, char_script_Human) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_GapJump_TwelveFeet_Hang)
 
 
-
+// Climbs up over the edge after hanging from it, immune to hits. Then returns to normal behaviour.
 short sq_idx_GapJump_TwelveFeet_Climb;
 SCRIPT_SEQUENCE(seq_GapJump_TwelveFeet_Climb, char_script_Human, "GapJump_TwelveFeet_Climb", sq_idx_GapJump_TwelveFeet_Climb) // FUNCTION: SHH 0x10b29590
 
@@ -3873,8 +3873,8 @@ SCRIPT_SEQUENCE_TICK(seq_GapJump_TwelveFeet_Climb, char_script_Human) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_GapJump_TwelveFeet_Climb)
 
 
-
-
+// Better version of the twelve-foot jump that lands on the far side without hanging from the edge. Immune to
+// hits until it returns to normal behaviour.
 short sq_idx_GapJump_TwelveFeet_Fast;
 SCRIPT_SEQUENCE(seq_GapJump_TwelveFeet_Fast, char_script_Human, "GapJump_TwelveFeet_Fast", sq_idx_GapJump_TwelveFeet_Fast) // FUNCTION: SHH 0x10b29800
 
@@ -3912,8 +3912,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_GapJump_TwelveFeet_Fast)
 
 
 
-
-
+// Crouches to get through a passage four feet high, immune to hits. The player sees it through a camera path
+// that ignores collision.
 short sq_idx_Crouch_FourFeet;
 SCRIPT_SEQUENCE(seq_Crouch_FourFeet, char_script_Human, "Crouch_FourFeet", sq_idx_Crouch_FourFeet) // FUNCTION: SHH 0x10b29cd0
 
@@ -3986,8 +3986,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Crouch_FourFeet)
 
 
 
-
-
+// Climbs up a ledge four feet high, immune to hits. From frame 72 on, moving or giving a command ends the clip
+// early; with the knife or with empty hands it always ends there.
 short sq_idx_Ledge_4ftUp;
 SCRIPT_SEQUENCE(seq_Ledge_4ftUp, char_script_Human, "Ledge_4ftUp", sq_idx_Ledge_4ftUp) // FUNCTION: SHH 0x10b2a0c0
 
@@ -4021,8 +4021,8 @@ SCRIPT_SEQUENCE_TICK(seq_Ledge_4ftUp, char_script_Human) // FUNCTION: SHH 0x10b2
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Ledge_4ftUp)
 
-
-
+// Climbs down a ledge four feet high, immune to hits, and lands at frame 21. From frame 64 on, moving or giving
+// a command ends the clip early.
 short sq_idx_Ledge_4ftDown;
 SCRIPT_SEQUENCE(seq_Ledge_4ftDown, char_script_Human, "Ledge_4ftDown", sq_idx_Ledge_4ftDown) // FUNCTION: SHH 0x10b2a5d0
 
@@ -4060,8 +4060,8 @@ SCRIPT_SEQUENCE_TICK(seq_Ledge_4ftDown, char_script_Human) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Ledge_4ftDown)
 
 
-
-
+// Climbs up a ledge eight feet high, immune to hits, with a camera path chosen at random. From frame 151 on,
+// moving or giving a command ends the clip early; with the knife or with empty hands it always ends there.
 short sq_idx_Ledge_8ftUp;
 SCRIPT_SEQUENCE(seq_Ledge_8ftUp, char_script_Human, "Ledge_8ftUp", sq_idx_Ledge_8ftUp) // FUNCTION: SHH 0x10b2aad0
 
@@ -4100,7 +4100,7 @@ SCRIPT_SEQUENCE_TICK(seq_Ledge_8ftUp, char_script_Human) // FUNCTION: SHH 0x10b2
 SCRIPT_SEQUENCE_INSTANCE(seq_Ledge_8ftUp)
 
 
-
+// Climbs down a ledge eight feet high, immune to hits, with a camera path chosen at random. Lands at frame 49.
 short sq_idx_Ledge_8ftDown;
 SCRIPT_SEQUENCE(seq_Ledge_8ftDown, char_script_Human, "Ledge_8ftDown", sq_idx_Ledge_8ftDown) // FUNCTION: SHH 0x10b2b030
 
@@ -4133,8 +4133,8 @@ SCRIPT_SEQUENCE_TICK(seq_Ledge_8ftDown, char_script_Human) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Ledge_8ftDown)
 
 
-
-
+// Climbs down a ledge twelve feet high, immune to hits, and lands at frame 147. The player sees it through one
+// of three camera paths that ignore collision.
 short sq_idx_Ledge_12ftDown;
 SCRIPT_SEQUENCE(seq_Ledge_12ftDown, char_script_Human, "Ledge_12ftDown", sq_idx_Ledge_12ftDown) // FUNCTION: SHH 0x10b2b410
 
@@ -4176,7 +4176,7 @@ SCRIPT_SEQUENCE_TICK(seq_Ledge_12ftDown, char_script_Human) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Ledge_12ftDown)
 
 
-
+// Second version of Ledge_12ftDown, with its own clip and camera paths. Lands at frame 133.
 short sq_idx_Ledge_12ftDown_v2;
 SCRIPT_SEQUENCE(seq_Ledge_12ftDown_v2, char_script_Human, "Ledge_12ftDown_v2", sq_idx_Ledge_12ftDown_v2) // FUNCTION: SHH 0x10b2ba70
 
@@ -4223,9 +4223,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Ledge_12ftDown_v2)
 
 
 
-
-
-
+// Climbs up a ladder of twelve feet, immune to hits and with the held weapon hidden. The clip speeds up to one
+// and a half times normal speed at the middle and slows down again toward the end. The camera path is chosen at
+// random.
 short sq_idx_Ladder_12ftUp;
 SCRIPT_SEQUENCE(seq_Ladder_12ftUp, char_script_Human, "Ladder_12ftUp", sq_idx_Ladder_12ftUp) // FUNCTION: SHH 0x10b2c0d0
 
@@ -4259,8 +4259,8 @@ SCRIPT_SEQUENCE_TICK(seq_Ladder_12ftUp, char_script_Human) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Ladder_12ftUp)
 
-
-
+// Climbs down a ladder of twelve feet, immune to hits and with the held weapon hidden. The clip is fastest at
+// the middle. The camera path starts at frame 16.
 short sq_idx_Ladder_12ftDown;
 SCRIPT_SEQUENCE(seq_Ladder_12ftDown, char_script_Human, "Ladder_12ftDown", sq_idx_Ladder_12ftDown) // FUNCTION: SHH 0x10b2c3d0
 
@@ -4308,8 +4308,8 @@ SCRIPT_SEQUENCE_TICK(seq_Ladder_12ftDown, char_script_Human) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_Ladder_12ftDown)
 
 
-
-
+// Climbs up a ladder of twenty feet, immune to hits and with the held weapon hidden. The clip is fastest at the
+// middle, and the camera path is chosen at random.
 short sq_idx_Ladder_20ftUp;
 SCRIPT_SEQUENCE(seq_Ladder_20ftUp, char_script_Human, "Ladder_20ftUp", sq_idx_Ladder_20ftUp) // FUNCTION: SHH 0x10b2ca90
 
@@ -4343,8 +4343,8 @@ SCRIPT_SEQUENCE_TICK(seq_Ladder_20ftUp, char_script_Human) // FUNCTION: SHH 0x10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Ladder_20ftUp)
 
-
-
+// Climbs down a ladder of twenty feet, immune to hits and with the held weapon hidden. The clip is fastest at
+// the middle. The camera path starts at frame 16.
 short sq_idx_Ladder_20ftDown;
 SCRIPT_SEQUENCE(seq_Ladder_20ftDown, char_script_Human, "Ladder_20ftDown", sq_idx_Ladder_20ftDown) // FUNCTION: SHH 0x10b2cd90
 
@@ -4397,8 +4397,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Ladder_20ftDown)
 
 
 
-
-
+// Squeezes through a short narrow passage, with its own camera path. The character is immune to hits until the
+// sequence ends, then returns to normal behaviour.
 short sq_idx_SqueezeThrough_Short;
 SCRIPT_SEQUENCE(seq_SqueezeThrough_Short, char_script_Human, "SqueezeThrough_Short", sq_idx_SqueezeThrough_Short) // FUNCTION: SHH 0x10b2d450
 SCRIPT_SEQUENCE_INIT(seq_SqueezeThrough_Short) // FUNCTION: SHH 0x10b2d4a0
@@ -4428,8 +4428,8 @@ SCRIPT_SEQUENCE_EVENTS(seq_SqueezeThrough_Short) // FUNCTION: SHH 0x10b2d4e0
 SCRIPT_SEQUENCE_TICK(seq_SqueezeThrough_Short, char_script_Human) // FUNCTION: SHH 0x10b2d700
 SCRIPT_SEQUENCE_INSTANCE(seq_SqueezeThrough_Short)
 
-
-
+// Pushes an elevator button, with its own camera path, then returns to normal behaviour. The clip itself
+// triggers nothing.
 short sq_idx_Alex_Button_Press;
 SCRIPT_SEQUENCE(seq_Alex_Button_Press, char_script_Human, "Alex_Button_Press", sq_idx_Alex_Button_Press) // FUNCTION: SHH 0x10b2d730
 
@@ -4452,8 +4452,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Button_Press, char_script_Human) // FUNCTION: SHH 
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Button_Press)
 
-
-
+// Breaks a pane of glass with the knife: the glass goes to its "BreakGlass" state at frame 20. Then returns to
+// normal behaviour.
 short sq_idx_GlassBreak_Knife;
 SCRIPT_SEQUENCE(seq_GlassBreak_Knife, char_script_Human, "GlassBreak_Knife", sq_idx_GlassBreak_Knife) // FUNCTION: SHH 0x10b2d960
 
@@ -4476,8 +4476,8 @@ SCRIPT_SEQUENCE_TICK(seq_GlassBreak_Knife, char_script_Human) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GlassBreak_Knife)
 
-
-
+// Breaks a pane of glass with the pipe: the glass goes to its "BreakGlass" state at frame 20. Then returns to
+// normal behaviour.
 short sq_idx_GlassBreak_Pipe;
 SCRIPT_SEQUENCE(seq_GlassBreak_Pipe, char_script_Human, "GlassBreak_Pipe", sq_idx_GlassBreak_Pipe) // FUNCTION: SHH 0x10b2dc10
 
@@ -4500,8 +4500,8 @@ SCRIPT_SEQUENCE_TICK(seq_GlassBreak_Pipe, char_script_Human) // FUNCTION: SHH 0x
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GlassBreak_Pipe)
 
-
-
+// Breaks a pane of glass with the shotgun: the glass goes to its "BreakGlass" state at frame 20. Then returns
+// to normal behaviour.
 short sq_idx_GlassBreak_Shotgun;
 SCRIPT_SEQUENCE(seq_GlassBreak_Shotgun, char_script_Human, "GlassBreak_Shotgun", sq_idx_GlassBreak_Shotgun) // FUNCTION: SHH 0x10b2dec0
 

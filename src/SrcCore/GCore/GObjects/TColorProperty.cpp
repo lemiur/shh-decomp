@@ -7,12 +7,12 @@
 
 
 
-
+// Starts as opaque white.
 TColorProperty::TColorProperty() // FUNCTION: SHH 0x10322280
 {
 	r = 255; g = 255; b = 255; a = 255;
 }
-
+// Nothing to release beyond the members.
 TColorProperty::~TColorProperty() // FUNCTION: SHH 0x103222c0
 {
 

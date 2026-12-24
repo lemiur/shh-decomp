@@ -5,9 +5,9 @@
 
 
 
-
-
-
+// Carries out the AI's current action. To approach an enemy, the Amnion first turns toward the player and walks
+// forward once no turn is needed; it does nothing while committed to an animation. For melee it may attack from
+// any side. The base class does all other actions.
 void char_script_Amnion::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10a874d0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);

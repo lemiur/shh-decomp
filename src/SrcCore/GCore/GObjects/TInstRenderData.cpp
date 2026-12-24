@@ -1,8 +1,8 @@
 #include "RenderAPI.h"
 #include "TInstRenderData.h"
 
-
-
+// Describes a mesh to draw by its path and name, without loading it. Only the pointer to the texture set suffix
+// is kept, so its text must stay valid.
 TInstRenderDataMesh::TInstRenderDataMesh(const TString& _path, const TString& _name, bool _nobackface, const char* _pTextureSetSuffix) // FUNCTION: SHH 0x103283c0
 	: TInstRenderData(RENDER_DEFAULT)
 {
@@ -53,7 +53,7 @@ TInstRenderDataMesh::TInstRenderDataMesh(const TString& _path, const TString& _n
 
 
 }
-
+// Nothing to release beyond the members.
 TInstRenderDataMesh::~TInstRenderDataMesh() // FUNCTION: SHH 0x103284f0
 {
 }

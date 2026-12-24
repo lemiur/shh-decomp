@@ -34,7 +34,7 @@ private:
 	hkRotation m_rotation;
 	hkVector4 m_translation;
 };
-
+// Copies the rotation and the translation, column by column.
 inline hkTransform::hkTransform(const hkTransform& t) // Havok 5.0 SDK hkTransform.inl
 {
 	const hkVector4 r0 = t.m_rotation.getColumn(0);
@@ -54,7 +54,7 @@ public:
 };
 
 class hkpEntity;
-
+// Is told when a rigid body falls asleep or wakes up.
 class hkpEntityActivationListener
 {
 public:
@@ -135,7 +135,7 @@ public:
 	unsigned int m_type; /* +0x20 */
 	unsigned int m_pad[3]; /* +0x24..+0x2F */
 };
-
+// Decides what may collide, by a table of 32 layers and by system groups (see calcFilterInfo()).
 class hkpGroupFilter : public hkpCollisionFilter
 {
 public:
@@ -165,7 +165,7 @@ public:
 	hkVector4 m_pad256[4]; /* +0xC0..+0xFF */
 	virtual int dummyUnused() { return 0; }
 };
-
+// A shape during collision detection. A child shape points to the body that it is a part of.
 class hkpCdBody
 {
 public:
@@ -302,7 +302,7 @@ enum hkpCollidableQualityType
 	HK_COLLIDABLE_QUALITY_KEYFRAMED_REPORTING = 9,
 	HK_COLLIDABLE_QUALITY_MAX_ID = 10
 };
-
+// A pointer and a 16-bit size, as Havok keeps them for short lists such as the listeners of a body.
 template <class T>
 class hkSmallArray
 {
@@ -396,26 +396,26 @@ public:
 	virtual hkpRigidBody* clone() const;
 	void setQualityType(hkpCollidableQualityType type) { m_collidable.m_objectQualityType = static_cast<unsigned short>(type); }
 };
-
+// Returns the rigid body or phantom that a collidable is part of.
 inline hkpWorldObject* hkGetWorldObject(const hkpCollidable* collidable)
 {
 	return reinterpret_cast<hkpWorldObject*>(collidable->getOwner());
 }
-
+// Returns the rigid body that a collidable is part of, or null for anything else, such as a phantom.
 inline hkpRigidBody* hkGetRigidBody(const hkpCollidable* collidable)
 {
 	if (collidable->getType() == hkpWorldObject::BROAD_PHASE_ENTITY)
 		return static_cast<hkpRigidBody*>(hkGetWorldObject(collidable));
 	return 0;
 }
-
+// A bone of a skeleton: its name, and whether its translation is locked.
 class hkaBone
 {
 public:
 	const char* m_name; /* +0x000 */
 	int m_lockTranslation; /* +0x004 */
 };
-
+// A transform made of translation, rotation and scale, as Havok uses it for the bones of a pose.
 __declspec(align(16)) class hkQsTransform {
 public: // Transform export
 	hkQsTransform() {} hkQsTransform(const hkVector4& translation, const hkQuaternion& rotation) { m_translation = translation; m_rotation.m_vec = rotation.m_vec; m_scale.set(1.0f, 1.0f, 1.0f, 1.0f); } // FUNCTION: SHH 0x10f9a5e0 ??0hkQsTransform@@QAE@ABVhkVector4@@ABVhkQuaternion@@@Z
@@ -433,7 +433,7 @@ public: // Transform export
 	hkQuaternion m_rotation; /* +0x010 */
 	hkVector4 m_scale; /* +0x020 */
 };
-
+// Sets this rotation to a * b, which turns by b first and then by a.
 inline void hkQuaternion::setMul(const hkQuaternion& a, const hkQuaternion& b) // FUNCTION: SHH 0x10f9a480
 {
 	hkVector4 result;
@@ -444,7 +444,7 @@ inline void hkQuaternion::setMul(const hkQuaternion& a, const hkQuaternion& b) /
 	m_vec = result;
 	m_vec(3) = real;
 }
-
+// Sets this transform to a * b, which applies b first. The scale of a does not affect the translation of b.
 inline void hkQsTransform::setMul(const hkQsTransform& a, const hkQsTransform& b) // FUNCTION: SHH 0x10f9a3f0
 {
 	hkVector4 rotatedTranslation;
@@ -477,7 +477,7 @@ protected:
 	hkPadSpu<T*> m_data;
 	int m_debugSize;
 };
-
+// A temporary array on Havok's own stack, which is freed when the buffer goes out of scope.
 template <class T>
 class hkLocalBuffer : public hkFixedArray<T>
 {
@@ -529,7 +529,7 @@ public:
 	hkBool m_active; /* +0x040 */
 };
 class hkpWorldCinfo;
-
+// A ragdoll: its rigid bodies, the constraints between them and the skeleton that they belong to.
 class hkaRagdollInstance : public hkReferencedObject
 {
 public:
@@ -589,22 +589,22 @@ inline TMatrix4 ToSlayerTransform(const hkTransform& tm) { TMatrix4 out; const h
 
 hkVector4 ToHavokVector(const TRotation& rot);
 }
-
+// Returns a value other than 0 if the flag is set for this bone.
 inline int hkaPose::isFlagOn(int boneIdx, signed char flag) const
 {
 	return m_boneFlags[boneIdx] & flag;
 }
-
+// Sets a flag for one bone.
 inline void hkaPose::setFlagOn(int boneIdx, signed char flag) const
 {
 	m_boneFlags[boneIdx] |= flag;
 }
-
+// Clears a flag for one bone.
 inline void hkaPose::setFlagOff(int boneIdx, signed char flag) const
 {
 	m_boneFlags[boneIdx] &= static_cast<signed char>(~flag);
 }
-
+// Returns the bone's transform in model space, and calculates it first if it is out of date.
 inline const hkQsTransform& hkaPose::getBoneModelSpace(int boneIdx) const
 {
 	if (!isFlagOn(boneIdx, F_BONE_MODEL_DIRTY))

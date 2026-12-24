@@ -8,9 +8,9 @@
 
 
 
-
-
-
+// The Lurker waits with its body raised, in a loop. The middle of the clip runs at 70 to 100 percent speed,
+// chosen at random. Like most clips here, it uses the timed events for water (_Water) or for a Lurker without a
+// head (_Headless) when they apply.
 short sq_idx_Lurker_Idle_Raised;
 SCRIPT_SEQUENCE(seq_Lurker_Idle_Raised, char_script_Lurker, "Lurker_Idle_Raised", sq_idx_Lurker_Idle_Raised) // FUNCTION: SHH 0x109b4250
 
@@ -36,7 +36,7 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Idle_Raised, char_script_Lurker) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Idle_Raised)
 
 
-
+// The Lurker lies low, in a loop: its waiting pose while it hides in water.
 short sq_idx_Lurker_Idle_Down;
 SCRIPT_SEQUENCE(seq_Lurker_Idle_Down, char_script_Lurker, "Lurker_Idle_Down", sq_idx_Lurker_Idle_Down) // FUNCTION: SHH 0x109b46e0
 
@@ -78,15 +78,15 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Idle_Down)
 
 
 
-
-
+// Roar with which the Lurker taunts its target or breaks a long wait in the water. Counts as ambient behavior,
+// which keeps the idle state from choosing another clip.
 short sq_idx_Lurker_Roar;
 SCRIPT_SEQUENCE(seq_Lurker_Roar, char_script_Lurker, "Lurker_Roar", sq_idx_Lurker_Roar) SCRIPT_SEQUENCE_INIT(seq_Lurker_Roar) m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "lrk_roar"; SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Roar) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Roar, char_script_Lurker, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Roar, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.bLurkerAmbient = true;) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Roar, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Roar, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bLurkerAmbient = false; c.iTicksSinceLastEmerge = 0;) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Roar, char_script_Lurker, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Lurker_Roar, char_script_Lurker) SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Roar) // FUNCTION: SHH 0x109b4980 // FUNCTION: SHH 0x109b49d0 // FUNCTION: SHH 0x109b4a00 // FUNCTION: SHH 0x109b4ae0 // FUNCTION: SHH 0x109b4b00 // FUNCTION: SHH 0x109b4c10 // FUNCTION: SHH 0x109b4c40 // FUNCTION: SHH 0x109b4c70 // FUNCTION: SHH 0x109b4c90
 
 
 
-
-
+// First crawl clip, in a loop, with a random voice sound at the start. It is marked as in mid-cycle until the
+// end, so that the other crawl clip is not chosen before that.
 short sq_idx_Lurker_Crawl;
 SCRIPT_SEQUENCE(seq_Lurker_Crawl, char_script_Lurker, "Lurker_Crawl", sq_idx_Lurker_Crawl) // FUNCTION: SHH 0x109b4cc0
 
@@ -113,7 +113,7 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Crawl, char_script_Lurker) // FUNCTION: SHH 0x10
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Crawl)
 
 
-
+// Second crawl clip, which works like the first one.
 short sq_idx_Lurker_Crawl_V2;
 SCRIPT_SEQUENCE(seq_Lurker_Crawl_V2, char_script_Lurker, "Lurker_Crawl_V2", sq_idx_Lurker_Crawl_V2) // FUNCTION: SHH 0x109b4ff0
 
@@ -140,7 +140,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Crawl_V2)
 
 
 
-
+// Fast crawl in a low pose, in a loop at 80 percent speed. The Lurker's states use the slither clip instead.
 short sq_idx_Lurker_Scurry;
 SCRIPT_SEQUENCE(seq_Lurker_Scurry, char_script_Lurker, "Lurker_Scurry", sq_idx_Lurker_Scurry) // FUNCTION: SHH 0x109b5320
 
@@ -168,7 +168,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Scurry)
 
 
 
-
+// The Lurker rises from the low pose with a splash, and goes to the raised idle.
 short sq_idx_Lurker_Down_Trans_Raised;
 SCRIPT_SEQUENCE(seq_Lurker_Down_Trans_Raised, char_script_Lurker, "Lurker_Down_Trans_Raised", sq_idx_Lurker_Down_Trans_Raised) // FUNCTION: SHH 0x109b55e0
 
@@ -188,8 +188,8 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Down_Trans_Raised, char_script_Lurker) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Down_Trans_Raised)
 
-
-
+// Meant to lower the Lurker from the raised to the low idle, with a splash. It plays the same clip as the rise,
+// not a reversed one.
 short sq_idx_Lurker_Raised_Trans_Down;
 SCRIPT_SEQUENCE(seq_Lurker_Raised_Trans_Down, char_script_Lurker, "Lurker_Raised_Trans_Down", sq_idx_Lurker_Raised_Trans_Down) // FUNCTION: SHH 0x109b5930
 
@@ -209,7 +209,7 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Raised_Trans_Down, char_script_Lurker) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Raised_Trans_Down)
 
 
-
+// The Lurker stops crawling and goes to the raised idle.
 short sq_idx_Lurker_Crawl_To_Raised;
 SCRIPT_SEQUENCE(seq_Lurker_Crawl_To_Raised, char_script_Lurker, "Lurker_Crawl_To_Raised", sq_idx_Lurker_Crawl_To_Raised) // FUNCTION: SHH 0x109b5c80
 
@@ -230,7 +230,7 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Crawl_To_Raised, char_script_Lurker) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Crawl_To_Raised)
 
 
-
+// The Lurker starts to crawl from the raised idle, and goes on with one of the two crawl clips at random.
 short sq_idx_Lurker_Raised_To_Crawl;
 SCRIPT_SEQUENCE(seq_Lurker_Raised_To_Crawl, char_script_Lurker, "Lurker_Raised_To_Crawl", sq_idx_Lurker_Raised_To_Crawl) // FUNCTION: SHH 0x109b5f60
 
@@ -250,7 +250,7 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Raised_To_Crawl, char_script_Lurker) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Raised_To_Crawl)
 
 
-
+// The Lurker stops slithering, with a splash, and goes to the raised idle.
 short sq_idx_Lurker_Slither_To_Raised;
 SCRIPT_SEQUENCE(seq_Lurker_Slither_To_Raised, char_script_Lurker, "Lurker_Slither_To_Raised", sq_idx_Lurker_Slither_To_Raised) // FUNCTION: SHH 0x109b6240
 
@@ -270,7 +270,7 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Slither_To_Raised, char_script_Lurker) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Slither_To_Raised)
 
-
+// The Lurker starts to slither from the low pose.
 short sq_idx_Lurker_Down_To_Slither;
 SCRIPT_SEQUENCE(seq_Lurker_Down_To_Slither, char_script_Lurker, "Lurker_Down_To_Slither", sq_idx_Lurker_Down_To_Slither) // FUNCTION: SHH 0x109b6560
 
@@ -290,7 +290,7 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Down_To_Slither, char_script_Lurker) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Down_To_Slither)
 
 
-
+// The Lurker starts to slither from the raised idle, with a splash.
 short sq_idx_Lurker_Raised_To_Slither;
 SCRIPT_SEQUENCE(seq_Lurker_Raised_To_Slither, char_script_Lurker, "Lurker_Raised_To_Slither", sq_idx_Lurker_Raised_To_Slither) // FUNCTION: SHH 0x109b6840
 
@@ -311,7 +311,7 @@ SCRIPT_SEQUENCE_TICK(seq_Lurker_Raised_To_Slither, char_script_Lurker) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Raised_To_Slither)
 
 
-
+// Fast slither close to the ground, in a loop, with a random voice sound at the start. Used for running.
 short sq_idx_Lurker_Slither;
 SCRIPT_SEQUENCE(seq_Lurker_Slither, char_script_Lurker, "Lurker_Slither", sq_idx_Lurker_Slither) // FUNCTION: SHH 0x109b6b60
 
@@ -367,9 +367,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Slither)
 
 
 
-
-
-
+// The Lurker climbs out of a car. It gets its initial wounds at the start and has no collision until the clip
+// ends. The three clips below work the same way for leaving or entering a drain; only Lurker_IMS_Drain_Emerge
+// goes on to a slither, the others return to the normal state.
 short sq_idx_Lurker_IMS_Car_Emerge;
 SCRIPT_SEQUENCE(seq_Lurker_IMS_Car_Emerge, char_script_Lurker, "Lurker_IMS_Car_Emerge", sq_idx_Lurker_IMS_Car_Emerge) SCRIPT_SEQUENCE_INIT(seq_Lurker_IMS_Car_Emerge) m_defaultCategory.Set(_sqcat_suspended); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_doNotSetFriction); m_animName = "lrk_ims_car_emerge"; SCRIPT_SEQUENCE_EVENTS(seq_Lurker_IMS_Car_Emerge) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Car_Emerge, char_script_Lurker, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Car_Emerge, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("InitDamage"), TIDStringLiteral("bind_spine1")); c.Phys_TurnOffAllCollisions();) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Car_Emerge, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_RestoreCollisions(); c.IMS_ClearIMS();) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Car_Emerge, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.CurSequence_GetIndex() == sq_idx_Lurker_IMS_Drain_Emerge) { c.Blend(sq_idx_Lurker_IMS_Drain_SlitherOut, 0, 0, false); } else { c.BlendFromCommittedState(-1, -1); }) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Car_Emerge, char_script_Lurker, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Lurker_IMS_Car_Emerge, char_script_Lurker) SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_IMS_Car_Emerge) short sq_idx_Lurker_IMS_Drain_Emerge; // FUNCTION: SHH 0x109b6f00 // FUNCTION: SHH 0x109b6f50 // FUNCTION: SHH 0x109b6f90 // FUNCTION: SHH 0x109b7070 // FUNCTION: SHH 0x109b7090 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x109b7240 // FUNCTION: SHH 0x109b7270 // seqgen: functor statement // FUNCTION: SHH 0x109b72c0 // FUNCTION: SHH 0x109b72e0
 SCRIPT_SEQUENCE(seq_Lurker_IMS_Drain_Emerge, char_script_Lurker, "Lurker_IMS_Drain_Emerge", sq_idx_Lurker_IMS_Drain_Emerge) SCRIPT_SEQUENCE_INIT(seq_Lurker_IMS_Drain_Emerge) m_defaultCategory.Set(_sqcat_suspended); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_doNotSetFriction); m_animName = "lrk_ims_drain_emerge"; SCRIPT_SEQUENCE_EVENTS(seq_Lurker_IMS_Drain_Emerge) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_Emerge, char_script_Lurker, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_Emerge, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("InitDamage"), TIDStringLiteral("bind_spine1")); c.Phys_TurnOffAllCollisions();) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_Emerge, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_RestoreCollisions(); c.IMS_ClearIMS();) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_Emerge, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.CurSequence_GetIndex() == sq_idx_Lurker_IMS_Drain_Emerge) { c.Blend(sq_idx_Lurker_IMS_Drain_SlitherOut, 0, 0, false); } else { c.BlendFromCommittedState(-1, -1); }) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_Emerge, char_script_Lurker, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Lurker_IMS_Drain_Emerge, char_script_Lurker) SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_IMS_Drain_Emerge) short sq_idx_Lurker_IMS_Drain_Emerge_Sloped; // FUNCTION: SHH 0x109b7310 // FUNCTION: SHH 0x109b7360 // FUNCTION: SHH 0x109b73a0 // FUNCTION: SHH 0x109b7480 // FUNCTION: SHH 0x109b74a0 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x109b7650 // FUNCTION: SHH 0x109b7680 // seqgen: functor statement // FUNCTION: SHH 0x109b76d0 // FUNCTION: SHH 0x109b76f0
@@ -377,7 +377,7 @@ SCRIPT_SEQUENCE(seq_Lurker_IMS_Drain_Emerge_Sloped, char_script_Lurker, "Lurker_
 SCRIPT_SEQUENCE(seq_Lurker_IMS_Drain_Exit, char_script_Lurker, "Lurker_IMS_Drain_Exit", sq_idx_Lurker_IMS_Drain_Exit) SCRIPT_SEQUENCE_INIT(seq_Lurker_IMS_Drain_Exit) m_defaultCategory.Set(_sqcat_suspended); m_defaultCategory.Set(_sqcat_fullycommitted); m_defaultCategory.Set(_sqcat_doNotSetFriction); m_animName = "lrk_ims_drain_retreat"; SCRIPT_SEQUENCE_EVENTS(seq_Lurker_IMS_Drain_Exit) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_Exit, char_script_Lurker, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_Exit, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } GetWoundManager()->WoundCharacter(c.GetOwner(), 0x1000, TIDStringLiteral("InitDamage"), TIDStringLiteral("bind_spine1")); c.Phys_TurnOffAllCollisions();) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_Exit, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), c.Phys_RestoreCollisions(); c.IMS_ClearIMS();) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_Exit, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), if (c.CurSequence_GetIndex() == sq_idx_Lurker_IMS_Drain_Emerge) { c.Blend(sq_idx_Lurker_IMS_Drain_SlitherOut, 0, 0, false); } else { c.BlendFromCommittedState(-1, -1); }) SCRIPT_SEQUENCE_EVENT(seq_Lurker_IMS_Drain_Exit, char_script_Lurker, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Lurker_IMS_Drain_Exit, char_script_Lurker) SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_IMS_Drain_Exit) // FUNCTION: SHH 0x109b7b30 // FUNCTION: SHH 0x109b7b80 // FUNCTION: SHH 0x109b7bc0 // FUNCTION: SHH 0x109b7ca0 // FUNCTION: SHH 0x109b7cc0 // seqgen: functor unexpected prologue // FUNCTION: SHH 0x109b7e70 // FUNCTION: SHH 0x109b7ea0 // seqgen: functor statement // FUNCTION: SHH 0x109b7ef0 // FUNCTION: SHH 0x109b7f10
 
 
-
+// Slither that follows when the Lurker has come out of a drain. Plays once and ends in the raised idle.
 short sq_idx_Lurker_IMS_Drain_SlitherOut;
 SCRIPT_SEQUENCE(seq_Lurker_IMS_Drain_SlitherOut, char_script_Lurker, "Lurker_IMS_Drain_SlitherOut", sq_idx_Lurker_IMS_Drain_SlitherOut) // FUNCTION: SHH 0x109b7f40
 
@@ -422,8 +422,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_IMS_Drain_SlitherOut)
 
 
 
-
-
+// Quarter turn to the left with the body raised. The turns below work the same way: no other turn starts while
+// one plays. Those for the low pose use the clips of the raised one.
 short sq_idx_Lurker_Turn_L90_Raised;
 SCRIPT_SEQUENCE(seq_Lurker_Turn_L90_Raised, char_script_Lurker, "Lurker_Turn_L90_Raised", sq_idx_Lurker_Turn_L90_Raised) SCRIPT_SEQUENCE_INIT(seq_Lurker_Turn_L90_Raised) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "lrk_turn_l_raised"; SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Turn_L90_Raised) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Turn_L90_Raised, char_script_Lurker, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Turn_L90_Raised, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.bLurkerTurning = true;) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Turn_L90_Raised, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(0, 0);) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Turn_L90_Raised, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bLurkerTurning = false;) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Turn_L90_Raised, char_script_Lurker, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Lurker_Turn_L90_Raised, char_script_Lurker) SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Turn_L90_Raised) short sq_idx_Lurker_Turn_R90_Raised; // FUNCTION: SHH 0x109b8200 // FUNCTION: SHH 0x109b8250 // FUNCTION: SHH 0x109b8280 // FUNCTION: SHH 0x109b8360 // FUNCTION: SHH 0x109b8380 // FUNCTION: SHH 0x109b8490 // FUNCTION: SHH 0x109b84c0 // FUNCTION: SHH 0x109b84e0 // FUNCTION: SHH 0x109b8500
 SCRIPT_SEQUENCE(seq_Lurker_Turn_R90_Raised, char_script_Lurker, "Lurker_Turn_R90_Raised", sq_idx_Lurker_Turn_R90_Raised) SCRIPT_SEQUENCE_INIT(seq_Lurker_Turn_R90_Raised) m_defaultCategory.Set(_sqcat_notmoving); m_animName = "lrk_turn_r_raised"; SCRIPT_SEQUENCE_EVENTS(seq_Lurker_Turn_R90_Raised) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Turn_R90_Raised, char_script_Lurker, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Turn_R90_Raised, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Enter), const char* seqName = c.CurSequence_Get(0)->GetName(); TString seqNameStr(seqName); if (c.InShallowLiquid()) { seqNameStr += "_Water"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } if (c.bLurkerHeadless) { seqNameStr += "_Headless"; c.CharEventManager_OverrideSequence(seqNameStr.GetBufPtr(), 0); } c.bLurkerTurning = true;) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Turn_R90_Raised, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(0, 0);) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Turn_R90_Raised, char_script_Lurker, TAnimEventCondition condition(TAnimEventCondition::Exit), c.bLurkerTurning = false;) SCRIPT_SEQUENCE_EVENT(seq_Lurker_Turn_R90_Raised, char_script_Lurker, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Lurker_Turn_R90_Raised, char_script_Lurker) SCRIPT_SEQUENCE_INSTANCE(seq_Lurker_Turn_R90_Raised) short sq_idx_Lurker_Turn_L90_Down; // FUNCTION: SHH 0x109b8530 // FUNCTION: SHH 0x109b8580 // FUNCTION: SHH 0x109b85b0 // FUNCTION: SHH 0x109b8690 // FUNCTION: SHH 0x109b86b0 // FUNCTION: SHH 0x109b87c0 // FUNCTION: SHH 0x109b87f0 // FUNCTION: SHH 0x109b8810 // FUNCTION: SHH 0x109b8830

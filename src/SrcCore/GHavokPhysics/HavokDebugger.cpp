@@ -28,7 +28,7 @@ bool SaveWorldSnapshot(const char* filename, bool binary) // FUNCTION: SHH 0x10f
 	hkOstream out(filename);
 	return hkpHavokSnapshot::save(TPhysicsManager::Instance()->GetWorld()->GetHavokWorld(), out.getStreamWriter(), binary, NULL, false);
 }
-
+// Starts the server that lets Havok's Visual Debugger tool watch this world, on port 25001.
 TVisualDebugger::TVisualDebugger(hkpWorld* world) : m_world(world) // FUNCTION: SHH 0x10f87110
 {
 	Mem_PushCategory("Havok_VisualDebugger", MEMORYGROUP_PROGRAMMING);
@@ -119,7 +119,7 @@ void RenderShape(const TMatrix4& tm, const hkpShape* shape, const TRGBA& color, 
 
 
 
-
+// Stops the Visual Debugger server and releases its physics context.
 TVisualDebugger::~TVisualDebugger() // FUNCTION: SHH 0x10f87250
 {
 
@@ -135,17 +135,17 @@ TVisualDebugger::~TVisualDebugger() // FUNCTION: SHH 0x10f87250
 
 }
 
-
+// Does nothing; all the work is done at the end of the frame.
 void TVisualDebugger::BeginFrame() // FUNCTION: SHH 0x10f872a0
 {
 }
 
-
+// Converts metres to inches, the game's unit of length.
 inline float ToSlayerScalar(float meters)
 {
 	return meters * METER_TO_INCH;
 }
-
+// Sends the game camera and the state of the world to the Visual Debugger.
 void TVisualDebugger::EndFrame(float elapsed) // FUNCTION: SHH 0x10f872b0
 {
 	const TMatrix4& camMtx = TGO::GetCamera()->Mtx_GetWorld();
@@ -340,7 +340,7 @@ void RenderShape(const TMatrix4& transform, const hkpShape* shape, const TRGBA& 
 
 }
 
-
+// Draws character bounds, and if switched on defensive capsules and ragdolls, within watchRange.
 void TVisualDebugger::RenderCtrlF1Style() // FUNCTION: SHH 0x10f88720
 {
 	const TMatrix4& cameraMatrix = TGO::GetCamera()->Mtx_GetWorld();
@@ -415,7 +415,7 @@ void TVisualDebugger::RenderCtrlF1Style() // FUNCTION: SHH 0x10f88720
 	}
 }
 
-
+// Draws phantoms (1), fixed (2), moving (4) and MOPP mesh (8) bodies, far to near. 0 draws characters instead.
 void TVisualDebugger::Render(int flags) // FUNCTION: SHH 0x10f88d00
 {
 	if (!flags)
@@ -615,9 +615,9 @@ void TVisualDebugger::Render(int flags) // FUNCTION: SHH 0x10f88d00
 
 
 
-
-
-
+// Draws the open part of the Havok timing tree, one line per node, with its call count and time in
+// milliseconds. The selected node is yellow and marked with '>'. A + or - shows whether a node with children is
+// closed or open. The root itself is not drawn.
 void PrintMonitors(hkMonitorStreamAnalyzer::Node* node, int depth, hkMonitorStreamAnalyzer::Node* activeNode, TVector2& offset, const TRectangle& rect, const TVector2& textExtent, void* hDbgWnd) // FUNCTION: SHH 0x10f89d20
 {
 	if (depth != 0)
@@ -652,7 +652,7 @@ void PrintMonitors(hkMonitorStreamAnalyzer::Node* node, int depth, hkMonitorStre
 		}
 	}
 }
-
+// Enlarges Havok's timing buffer to at least 2 MB on the first call. Always returns true.
 bool CheckMonitorStream() // FUNCTION: SHH 0x10f89f70
 {
 	static bool monitorStreamResized = false;
@@ -681,12 +681,12 @@ bool CheckMonitorStream() // FUNCTION: SHH 0x10f89f70
 
 
 
-
+// Starts without a timing tree. The first draw creates it.
 TConsoleDebugDisplayHavokPerf::TConsoleDebugDisplayHavokPerf() // FUNCTION: SHH 0x10f89fe0
 	: m_statsTree(0), m_activeNode(0)
 {
 }
-
+// Prepares Havok's timing buffer, or hides the window again if the game has not finished a full frame yet.
 void TConsoleDebugDisplayHavokPerf::Show() // FUNCTION: SHH 0x10f8a060
 {
 
@@ -695,13 +695,13 @@ void TConsoleDebugDisplayHavokPerf::Show() // FUNCTION: SHH 0x10f8a060
 
 }
 
-
+// Does nothing. The collected timings are kept while the window is hidden.
 void TConsoleDebugDisplayHavokPerf::Hide() // FUNCTION: SHH 0x10f8a0a0
 {
 }
 
 void PrintMonitors(hkMonitorStreamAnalyzer::Node* node, int depth, hkMonitorStreamAnalyzer::Node* activeNode, TVector2& offset, const TRectangle& rect, const TVector2& textExtent, void* hDbgWnd);
-
+// Draws a smoothed tree of Havok's timings, and lets the arrow keys select, open and close its nodes.
 void TConsoleDebugDisplayHavokPerf::DrawDebugInfo(const TRectangle& rect, const TVector2& textExtent) // FUNCTION: SHH 0x10f8a0b0
 {
 	hkMonitorStreamFrameInfo frameInfo;
@@ -807,7 +807,7 @@ void TConsoleDebugDisplayHavokPerf::DrawDebugInfo(const TRectangle& rect, const 
 
 
 
-
+// Writes Havok's memory statistics to a text file named after the current level.
 void CreateMemorySnapshot() // FUNCTION: SHH 0x10f8a610
 {
 	TString outputName("physicsmem_%s.txt", IStandard->base.pIF->pStaticParams->strLevelName.GetBufPtr());
@@ -815,7 +815,7 @@ void CreateMemorySnapshot() // FUNCTION: SHH 0x10f8a610
 	hkMemory::getInstance().printStatistics(&ostr);
 }
 
-
+// Returns a new debug display that shows Havok's timings.
 TConsoleDebugDisplay* CreatePerformanceDebugDisplay() // FUNCTION: SHH 0x10f8a6c0
 {
 	return new TConsoleDebugDisplayHavokPerf;
@@ -823,7 +823,7 @@ TConsoleDebugDisplay* CreatePerformanceDebugDisplay() // FUNCTION: SHH 0x10f8a6c
 
 // FUNCTION: SHH 0x10f8b900 ??_ETConsoleDebugDisplayHavokPerf@physics@@UAEPAXI@Z
 
-
+// Always returns null, because there is no debug display for Havok's memory.
 TConsoleDebugDisplay* CreateMemoryDebugDisplay() // FUNCTION: SHH 0x10f8a730
 {
 	return 0;
@@ -878,7 +878,7 @@ TConsoleDebugDisplay* CreateMemoryDebugDisplay() // FUNCTION: SHH 0x10f8a730
 
 
 class hkProcessContext;
-
+// Copies the text. A null pointer gives an empty string.
 inline hkString::hkString(const char* s) // FUNCTION: SHH 0x10f8b950
 {
 	if (s)
@@ -892,7 +892,7 @@ inline hkString::hkString(const char* s) // FUNCTION: SHH 0x10f8b950
 		m_string[0] = 0;
 	}
 }
-
+// Nothing to release beyond the members.
 inline hkString::~hkString() // FUNCTION: SHH 0x10f8ba40
 {
 }
@@ -917,7 +917,7 @@ inline hkString::~hkString() // FUNCTION: SHH 0x10f8ba40
 
 // FUNCTION: SHH 0x10f8c870 ?releaseMemory@?$hkArray@PAVhkProcessContext@@@@IAEXXZ
 
-
+// Copies the text of another string.
 inline hkString::hkString(const hkString& other) // FUNCTION: SHH 0x10f8c630
 {
 	setLength(other.getLength());

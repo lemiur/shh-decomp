@@ -51,17 +51,17 @@ INSTANCE_IMPLEMENT(ITip, IEntity) // FUNCTION: SHH 0x10d6afb0 // FUNCTION: SHH 0
 
 
 
-
+// Defaults to a tip that stays up for 10 seconds.
 ITip::ITip() // FUNCTION: SHH 0x10d6b030
 	: m_time(10.0f), m_bFreezesGame(false), m_bDisabledDuringCinematics(true), m_cancelCommand(0)
 {
 }
-
+// Returns the name of the icon that marks the tip in the editor.
 const char* ITip::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10d6b0c0
 {
 	return "tip";
 }
-
+// Exposes the tip's text and time. The freeze, cinematics and cancel settings are stored but have no effect.
 void ITip::Prop_Serialize() // FUNCTION: SHH 0x10d6b0d0
 {
 	Parent::Prop_Serialize();
@@ -71,7 +71,7 @@ void ITip::Prop_Serialize() // FUNCTION: SHH 0x10d6b0d0
 	GetClassScriptDef()->Prop_AddBool("Disabled During Cinematics", m_bDisabledDuringCinematics, 0)->SetHelpText("Should this tip render during cinematics");
 	GetClassScriptDef()->Prop_AddDrp("Cancel Command", reinterpret_cast<unsigned int&>(m_cancelCommand), 0, TIP_COMMANDS, sizeof(TIP_COMMANDS) / sizeof(TIP_COMMANDS[0]) - 1)->SetHelpText("The command that can dismiss the ITip");
 }
-
+// Turns the cancel command from a list index into a command number, or -1 if the name is unknown.
 bool ITip::Init() // FUNCTION: SHH 0x10d6b200
 {
 	if (!Parent::Init())
@@ -82,13 +82,13 @@ bool ITip::Init() // FUNCTION: SHH 0x10d6b200
 
 	return true;
 }
-
+// Shows the tip in white at the bottom of the screen for its set time, or until untriggered if that is 0.
 void ITip::Trigger() // FUNCTION: SHH 0x10d6b260
 {
 	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Queue(m_text, TIDStringLiteral("White"), m_time, 1, 3, false);
 }
 
-
+// Takes the tip off the screen, or out of the queue if it is still waiting.
 void ITip::UnTrigger() // FUNCTION: SHH 0x10d6b320
 {
 	((_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton())->GetSilentHillUIScript()->TextMessage_Remove(m_text);
@@ -96,12 +96,12 @@ void ITip::UnTrigger() // FUNCTION: SHH 0x10d6b320
 
 
 
-
+// Nothing to set up: the serializer has no state of its own.
 _UI::TTipIconSerializer::TTipIconSerializer() // FUNCTION: SHH 0x10d6b360 // Open. Original-path byte verification is pending.
 {
 
 }
-
+// Creates a tip icon and reads its settings. Returns 0 if the XML element is not a tip icon.
 _UI::TTipIcon* _UI::TTipIconSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10d6b370 // Open. Original-path allocator and exception-handler relocation verification is pending.
 {
 	if (StrICmp(name, TTipIcon::XML_GetName()) == 0) { TTipIcon* pIcon = new TTipIcon; pIcon->XML_Serialize(f); return pIcon; }
@@ -112,12 +112,12 @@ _UI::TTipIcon* _UI::TTipIconSerializer::operator()(TXMLPropertyFormatter& f, con
 
 
 
-
+// Starts with no offset and with no spaces reserved in the text.
 _UI::TTipIcon::TTipIcon() // FUNCTION: SHH 0x10d6b410
 	: m_numberOfSpaces(0), m_xOffset(0), m_yOffset(0)
 {
 }
-
+// Unlocks and lets go of the icon's texture.
 _UI::TTipIcon::~TTipIcon() // FUNCTION: SHH 0x10d6b470
 {
 	if (m_pIconTexture.IsPtrValid())
@@ -125,7 +125,7 @@ _UI::TTipIcon::~TTipIcon() // FUNCTION: SHH 0x10d6b470
 
 	m_pIconTexture = TResource<TRndTexture>();
 }
-
+// Reads the icon's texture name, its offset, and how many spaces it takes up in the text.
 void _UI::TTipIcon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d6b530
 {
 	f.XML_Attr("IconFileName", m_IconFileName);
@@ -133,13 +133,13 @@ void _UI::TTipIcon::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1
 	f.XML_Attr("IconYOffset", m_yOffset);
 	f.XML_Attr("NumberOfSpaces", m_numberOfSpaces);
 }
-
+// Loads the icon's texture and locks it in memory.
 void _UI::TTipIcon::Init() // FUNCTION: SHH 0x10d6b590
 {
 	IStandard->base.pIF->pRes->GetResource(m_pIconTexture, m_IconFileName, RESOURCETYPE_TEXTURE);
 	IStandard->base.pIF->Res()->Lock(m_pIconTexture.m_pResBase, 0);
 }
-
+// Loads the icon's texture ahead of time.
 void _UI::TTipIcon::PreCache() // FUNCTION: SHH 0x10d6b650
 {
 	IStandard->base.pIF->pRes->PreCache(m_IconFileName, RESOURCETYPE_TEXTURE, 0);
@@ -147,24 +147,24 @@ void _UI::TTipIcon::PreCache() // FUNCTION: SHH 0x10d6b650
 
 
 
-
+// Nothing to set up beyond the word-wrapped text item.
 _UI::TUITipScreenItem::TUITipScreenItem(TUIScreenItem* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x10d6b6c0
 	: TUIWordWrappedTextScreenItem(pParent, pScreen)
 {
 }
-
+// Deletes the icons placed in the current text and the list of icons that can be used.
 _UI::TUITipScreenItem::~TUITipScreenItem() // FUNCTION: SHH 0x10d6b740
 {
 	ClearImbeddedIcons();
 	ClearAndDelete(m_dTipIcons);
 }
-
+// Reads the text item's settings and the list of icons that its text can use.
 void _UI::TUITipScreenItem::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d6b7e0
 {
 	TUIWordWrappedTextScreenItem::XML_Serialize(f);
 	f.XML_ElementInstanceList(TTipIconSerializer(), m_dTipIcons, INT_MAX);
 }
-
+// Loads the usable icons first, then prepares the text item.
 void _UI::TUITipScreenItem::Init() // FUNCTION: SHH 0x10d6b830
 {
 	for (int i = 0; i < m_dTipIcons.Length(); ++i)
@@ -174,7 +174,7 @@ void _UI::TUITipScreenItem::Init() // FUNCTION: SHH 0x10d6b830
 
 	TUIWordWrappedTextScreenItem::Init();
 }
-
+// Loads the textures of the usable icons ahead of time.
 void _UI::TUITipScreenItem::PreCache() // FUNCTION: SHH 0x10d6b890
 {
 	for (int i = 0; i < m_dTipIcons.Length(); ++i)
@@ -184,18 +184,18 @@ void _UI::TUITipScreenItem::PreCache() // FUNCTION: SHH 0x10d6b890
 
 	TUIScreenItem::PreCache();
 }
-
+// Lays out the current text again, which also chooses its icons anew.
 void _UI::TUITipScreenItem::Reset() // FUNCTION: SHH 0x10d6b8f0
 {
 	SetText(GetTextTag());
 }
-
+// Shows another text. Drops the icons of the old text before the new one is laid out.
 void _UI::TUITipScreenItem::SetText(TIDString textTag) // FUNCTION: SHH 0x10d6b970
 {
 	ClearImbeddedIcons();
 	TUIWordWrappedTextScreenItem::SetText(textTag);
 }
-
+// Places an icon in the text, at the end of what the current line holds so far.
 void _UI::TUITipScreenItem::CreateImbeddedTipIcon(_UI::TTipIcon* pTipIcon, int lineWidth, int currentLine) // FUNCTION: SHH 0x10d6b9e0
 {
 	int xCord = lineWidth + pTipIcon->m_xOffset;
@@ -203,7 +203,7 @@ void _UI::TUITipScreenItem::CreateImbeddedTipIcon(_UI::TTipIcon* pTipIcon, int l
 	TImbeddedTipIcon* pIcon = new TImbeddedTipIcon(xCord, yCord, currentLine, pTipIcon->m_pIconTexture);
 	m_dImbeddedIcons.Add(pIcon);
 }
-
+// Drops the icons that were allocated in the level's memory, along with the text's level data.
 void _UI::TUITipScreenItem::FreeLevelData() // FUNCTION: SHH 0x10d6ba90
 {
 	TUIWordWrappedTextScreenItem::FreeLevelData();
@@ -218,7 +218,7 @@ void _UI::TUITipScreenItem::FreeLevelData() // FUNCTION: SHH 0x10d6ba90
 		}
 	}
 }
-
+// Replaces a command name in angle brackets with its icon, or drops it. Returns true if it moved past the text.
 bool _UI::TUITipScreenItem::OnCharacterEvent(unsigned short* pText, unsigned short pCharacter, int& currentIndex, int& lineWidth, int& lastSpaceIndex, int& totalStringLength, int& currentLine, int& lineStartIndex, bool& bSpaceFound) // FUNCTION: SHH 0x10d6bb30
 {
 	if (pCharacter != '<')
@@ -257,7 +257,7 @@ bool _UI::TUITipScreenItem::OnCharacterEvent(unsigned short* pText, unsigned sho
 
 	return TUIWordWrappedTextScreenItem::OnCharacterEvent(pText, pCharacter, currentIndex, lineWidth, lastSpaceIndex, totalStringLength, currentLine, lineStartIndex, bSpaceFound);
 }
-
+// Draws the text and its icons. Text with icons is laid out again each time, so the icons stay up to date.
 void _UI::TUITipScreenItem::Render() // FUNCTION: SHH 0x10d6bdc0
 {
 	if (IsVisible())
@@ -270,7 +270,7 @@ void _UI::TUITipScreenItem::Render() // FUNCTION: SHH 0x10d6bdc0
 	}
 }
 
-
+// Draws each icon at its place in the text, following the text's justification and line spacing.
 void _UI::TUITipScreenItem::RenderTipIcons() // FUNCTION: SHH 0x10d6be10
 {
 	unsigned int renderFlags = 12;
@@ -312,7 +312,7 @@ void _UI::TUITipScreenItem::RenderTipIcons() // FUNCTION: SHH 0x10d6be10
 		GetScreen()->GetScreenList()->GetManager()->RenderTexture(params);
 	}
 }
-
+// Finds the icon for the two left stick prompts, which are not real commands. Returns false for other names.
 bool GetExtraIconFileNames(const TString& commandString, TString& fileName) // FUNCTION: SHH 0x10d6c400
 {
 	if (commandString == "COMMAND_LEFT_STICK_LEFTRIGHT")
@@ -333,7 +333,7 @@ bool GetExtraIconFileNames(const TString& commandString, TString& fileName) // F
 	}
 	return false;
 }
-
+// Finds the icon for a command name, or 0. With keyboard and mouse, every icon gives way to the PC action icon.
 _UI::TTipIcon* _UI::TUITipScreenItem::GetCorrectTipIcon(unsigned short* pCommand) const // FUNCTION: SHH 0x10d6c4a0
 {
 	TString cmdStr(pCommand);
@@ -361,24 +361,24 @@ _UI::TTipIcon* _UI::TUITipScreenItem::GetCorrectTipIcon(unsigned short* pCommand
 
 
 
-
+// Starts without a command or a target. Both come from the XML.
 _UI::TUIControllerButtonIconChanger::TUIControllerButtonIconChanger(TUIController* pParent, TUIScreen* pScreen) // FUNCTION: SHH 0x10d6c650
 	: TUIController(pParent, pScreen)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIControllerButtonIconChanger::~TUIControllerButtonIconChanger() // FUNCTION: SHH 0x10d6c6c0
 {
 }
 
-
+// Reads which command's icon to show, and the screen item that shows it.
 void _UI::TUIControllerButtonIconChanger::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d6c730
 {
 	TUIController::XML_Serialize(f);
 	f.XML_Attr("Command", m_commandString);
 	f.XML_Attr("TargetScreenItem", m_targetScreenItem);
 }
-
+// Puts the command's button icon on the target screen item, or the PC action icon with keyboard and mouse.
 void _UI::TUIControllerButtonIconChanger::Trigger(_UI::TUIElement* pCaller) // FUNCTION: SHH 0x10d6c780
 {
 	Parent::Trigger(pCaller);

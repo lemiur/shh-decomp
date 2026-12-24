@@ -4,15 +4,15 @@
 #include "XMLSpecialFXObjects.h"
 #include "xmlspecialfx_weatherfxtextures.hpp"
 #include "../../../Slayer/Engine/eGraphics/Components/rndWeatherParticleFog.h"
-
+// Settings for fog made of particles around the camera, and for the cone of light in the fog.
 struct TWeatherParticleFogFX : public TXMLSpecialFX /* +0x0 */ {
 	virtual const char* XML_GetInstName() const { return XML_GetName(); } // FUNCTION: SHH 0x10368f80
 	static const char* XML_GetName() { return "WeatherParticleFog"; }
-
+	// Starts disabled, with the default settings of the particle fog and without a texture.
 	TWeatherParticleFogFX() // FUNCTION: SHH 0x10368ea0
 		: TXMLSpecialFX(XML_SFX_WEATHER_PARTICLEFOG)
 	{}
-
+	// Unlocks the fog texture.
 	virtual ~TWeatherParticleFogFX() // FUNCTION: SHH 0x10369cf0
 	{
 		TWeatherFXTextures::Unlock(m_particleFogTexture, m_textureFilename);
@@ -36,7 +36,7 @@ struct TWeatherParticleFogFX : public TXMLSpecialFX /* +0x0 */ {
 }; // sizeof 0x110
 
 #include "StdMem_Track.h"
-
+// Returns a new copy with its own lock on the fog texture, which the caller must delete.
 inline TXMLSpecialFX* TWeatherParticleFogFX::CreateCopy() // FUNCTION: SHH 0x10369990
 {
 	Mem_PushCategory("XML SFXManager Data", MEMORYGROUP_FX_UI);
@@ -45,7 +45,7 @@ inline TXMLSpecialFX* TWeatherParticleFogFX::CreateCopy() // FUNCTION: SHH 0x103
 	Mem_PopCategory("XML SFXManager Data");
 	return pNewFx;
 }
-
+// Loads the fog texture and keeps it in memory, if one is named.
 inline void TWeatherParticleFogFX::LockResources() // FUNCTION: SHH 0x10369b60
 {
 	if (m_textureFilename.IsEmpty())
@@ -54,19 +54,19 @@ inline void TWeatherParticleFogFX::LockResources() // FUNCTION: SHH 0x10369b60
 	TWeatherFXTextures::Lock(m_particleFogTexture, m_textureFilename);
 	Mem_PopCategory("Weather Textures");
 }
-
+// Loads the fog texture ahead of time, if one is named.
 inline void TWeatherParticleFogFX::PreCacheResources() // FUNCTION: SHH 0x10369c00
 {
 	if (m_textureFilename.IsEmpty())
 		return;
 	TWeatherFXTextures::Precache(m_particleFogTexture, m_textureFilename);
 }
-
+// Lets go of the fog texture.
 inline void TWeatherParticleFogFX::UnlockResources() // FUNCTION: SHH 0x10369c80
 {
 	TWeatherFXTextures::Unlock(m_particleFogTexture, m_textureFilename);
 }
-
+// Transfers the particle settings (area, speed, size, number, fading), the light cone and the texture name.
 template <class T>
 inline void TWeatherParticleFogFX::CommonSerialize(T& f)
 {
@@ -117,13 +117,13 @@ inline void TWeatherParticleFogFX::CommonSerialize(T& f)
 	f.XML_Attr("NearFadeoutDepth", m_farFogParams.m_nearFadeoutDepth);
 	f.XML_Attr("TextureFilename", m_textureFilename);
 }
-
+// Transfers the particle fog settings to or from XML.
 inline void TWeatherParticleFogFX::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10368fa0
 {
 	TXMLSpecialFX::XML_Serialize(f);
 	CommonSerialize(f);
 }
-
+// Gives the settings to the effects editor. A new effect gets its default values back afterwards.
 inline void TWeatherParticleFogFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FUNCTION: SHH 0x10368fd0
 {
 	TXMLSpecialFX::Dbg_Serialize(f);
@@ -161,7 +161,7 @@ inline void TWeatherParticleFogFX::Dbg_Serialize(TDbgXmlPropertyReader& f) // FU
 
 
 
-
+// Copies all fog settings, lets go of the old texture and loads the new one.
 inline TXMLSpecialFX& TWeatherParticleFogFX::operator=(const TXMLSpecialFX& newEffect) // FUNCTION: SHH 0x10369a60
 {
 	AssertType(newEffect.GetType());
@@ -175,7 +175,7 @@ inline TXMLSpecialFX& TWeatherParticleFogFX::operator=(const TXMLSpecialFX& newE
 
 	return *this;
 }
-
+// Blends most of the fog settings, but not the light cone or the wind. The texture changes at the end.
 inline bool TWeatherParticleFogFX::Interpolate(TXMLSpecialFX* pTargetFXState, TXMLSpecialFX* pPrevEntry, float MixRatio) // FUNCTION: SHH 0x10369070
 {
 	if (MixRatio > 1.0)

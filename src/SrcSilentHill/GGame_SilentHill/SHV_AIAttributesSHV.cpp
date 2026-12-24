@@ -21,7 +21,7 @@
 
 
 
-
+// Starts with the default character class.
 TAIAttributesSHV::TAIAttributesSHV() // FUNCTION: SHH 0x10e056f0
 {
 	m_Data.m_eCharClass = CHARCLASS_Default;
@@ -36,7 +36,7 @@ TAIAttributesSHV::TAIAttributesSHV() // FUNCTION: SHH 0x10e056f0
 
 
 
-
+// Returns true if the AI can't join squads or if every squad activity is disabled for it.
 bool TAIAttributesSHV::HasNoActivities() // FUNCTION: SHH 0x10e05830
 {
 
@@ -65,9 +65,9 @@ bool TAIAttributesSHV::HasNoActivities() // FUNCTION: SHH 0x10e05830
 
 
 
-
-
-
+// Takes all settings from a database record. Goals, activities and actions that are not in the AI's sets are
+// disabled, and the stances toward the other character classes are copied. Returns false if the base settings
+// can't be taken over.
 bool TAIAttributesSHV::SynchToAttribRecord(TAIDB_AttributeSetRecord* pRecord) // FUNCTION: SHH 0x10e05890
 {
 	if (!Parent::SynchToAttribRecord(pRecord))
@@ -167,9 +167,9 @@ bool TAIAttributesSHV::SynchToAttribRecord(TAIDB_AttributeSetRecord* pRecord) //
 
 
 
-
-
-
+// Exposes the character class, the goals and activities, the stance toward each character class, the flying
+// option for swarms, and the sight and hearing radius that apply while the player's flashlight is off and the
+// AI is not alert yet.
 void TAIAttributesSHV::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e05ce0
 {
 	Parent::Prop_Serialize(pScriptDef);
@@ -211,18 +211,18 @@ void TAIAttributesSHV::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0
 
 
 
-
+// Exposes whether the goal is disabled for this AI, and the relevance that it uses for the goal.
 void TAIAttributesSHV::TGoalOverrideData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e05fd0
 {
 	pScriptDef->Prop_AddBool("Disabled", bDisabled, 0)->SetHelpText("If TRUE, this goal will not be considered.");
 	pScriptDef->Prop_AddFlt("Relevance", fRelevanceOverride, 0, 0.0f, 1.0e38f)->SetHelpText("Allows overriding of goal relevance for this AI.  Be careful when changing this value as it may impact proper balancing of goals.");
 }
-
+// Exposes whether the activity is disabled for this AI.
 void TAIAttributesSHV::TActivityOverrideData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e06040
 {
 	pScriptDef->Prop_AddBool("Disabled", bDisabled, 0)->SetHelpText("If TRUE, this activity will not be considered.");
 }
-
+// Exposes whether the action is forbidden for this AI.
 void TAIAttributesSHV::TActionOverrideData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e06080
 {
 	pScriptDef->Prop_AddBool("Disabled", bDisabled, 0)->SetHelpText("If TRUE, this action will not be allowed.");

@@ -26,15 +26,15 @@
 
 
 
-
+// Starts looking straight ahead, 50 units from the player, with limits of 90 degrees in every direction.
 TCamComCockpitHat::TCamComCockpitHat() : m_lookLeft(-90.0f), m_lookRight(90.0f), m_lookUp(-90.0f), m_lookDown(90.0f), m_dip(1.0f), m_slideOutWhileLookingDown(0.5f), m_slideInWhileLookingUp(0.5f), m_distAwayFromPlayer(50.0f), m_curLookDeg(0.0f, 0.0f), m_targetLookDeg(0.0f, 0.0f), m_useAltFocusLogic(false), m_curAltFocusVertDeg(0.0f), m_curAltFocusHorzDeg(0.0f), m_smoothHorzVel(0.0f), m_smoothVertVel(0.0f), m_curLookVel(0.0f, 0.0f), m_smoothTime(0.1f) // FUNCTION: SHH 0x10d03d10
 {
 }
-
+// Has nothing to release beyond the base component.
 TCamComCockpitHat::~TCamComCockpitHat() // FUNCTION: SHH 0x10d03e90
 {
 }
-
+// Exposes the look limits, the dip, slide and distance settings, and the alternative focus.
 void TCamComCockpitHat::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d03eb0
 {
 	pScriptDef->Prop_AddFlt("LookLeft", m_lookLeft, (unsigned short)-90, -1.0e38f, 1.0e38f);
@@ -63,8 +63,8 @@ void TCamComCockpitHat::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 
 
 
 
-
-
+// Reads the look limits, the dip, slide and distance settings, the smoothing time, and the alternative focus
+// with its camera positions for a full look to the left and right.
 void TCamComCockpitHat::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCTION: SHH 0x10d040c0
 {
 	formatter.XML_Attr("LookLeft", m_lookLeft);
@@ -99,21 +99,21 @@ void TCamComCockpitHat::XML_Serialize(TXMLPropertyFormatter& formatter) // FUNCT
 
 
 
-
+// Adds nothing to the setup of the base component.
 void TCamComCockpitHat::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10d04200
 {
 	Parent::Init(pOwner);
 }
-
+// Does nothing: the look angles are kept from the last use.
 void TCamComCockpitHat::Trigger() // FUNCTION: SHH 0x10d04220
 {
 }
 
-
+// Does nothing.
 void TCamComCockpitHat::UnTrigger() // FUNCTION: SHH 0x10d04230
 {
 }
-
+// Swings the camera around the player with the look stick, and dips and slides it for a look up or down.
 void TCamComCockpitHat::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d04240
 {
 	m_targetLookDeg.x = (input.m_rotInput.x > 0.0) ? input.m_rotInput.x * m_lookRight : -input.m_rotInput.x * m_lookLeft;
@@ -212,8 +212,8 @@ void TCamComCockpitHat::ModifyCameraData(TCamData& modified, TControlInput& inpu
 
 
 
-
-
+// Adds the look limits, the present and wanted look angles, and the slide, dip, alternative focus and smoothing
+// settings to the debug text.
 void TCamComCockpitHat::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d04c20
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << COCKPIT HAT >>"));

@@ -27,12 +27,12 @@ int ITriggerMonitorHealth::s_MonitorCharacterID = 0;
 
 
 
-
+// Starts without a character. One has to be set in the editor, or Init() fails.
 ITriggerMonitorHealth::ITriggerMonitorHealth() : m_pEnableCharacter(0) // FUNCTION: SHH 0x106d4a50
 {
 
 }
-
+// Returns false, with a warning for the level designer, if no character is set.
 bool ITriggerMonitorHealth::Init() // FUNCTION: SHH 0x106d4a90
 {
 
@@ -45,7 +45,7 @@ bool ITriggerMonitorHealth::Init() // FUNCTION: SHH 0x106d4a90
 
 	return true;
 }
-
+// Stores the ID of the character whose health should be monitored. Nothing in the game reads it.
 void ITriggerMonitorHealth::Trigger() // FUNCTION: SHH 0x106d4b40
 {
 	if (m_pEnableCharacter != 0)
@@ -53,19 +53,19 @@ void ITriggerMonitorHealth::Trigger() // FUNCTION: SHH 0x106d4b40
 		s_MonitorCharacterID = m_pEnableCharacter->GetID();
 	}
 }
-
+// Clears the ID of the monitored character.
 void ITriggerMonitorHealth::UnTrigger() // FUNCTION: SHH 0x106d4ba0
 {
 	s_MonitorCharacterID = 0;
 }
-
+// Exposes the character whose health is monitored.
 void ITriggerMonitorHealth::Prop_Serialize() // FUNCTION: SHH 0x106d4bc0
 {
 	Parent::Prop_Serialize();
 
 	GetClassScriptDef()->Prop_AddInstPtr("Monitor Character", m_pEnableCharacter, 0)->SetHelpText("The character whose health to monitor.");
 }
-
+// Draws a red line in the editor to the monitored character.
 void ITriggerMonitorHealth::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106d4c00
 {
 	Parent::SlayEd_QueryDrawInfo(dList);

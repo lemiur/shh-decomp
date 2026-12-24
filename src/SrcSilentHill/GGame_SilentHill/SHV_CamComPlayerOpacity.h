@@ -21,7 +21,7 @@ struct TCamComPlayerOpacity : public TCameraControlComponentBase /* +0x0 */, pub
     virtual void XML_Serialize(TXMLPropertyFormatter& formatter); // override, shv_camcomplayeropacity.cpp:44
 
 
-
+    // Returns 0x1e, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x1e; } // override, shv_camcomplayeropacity.h:25 // FUNCTION: SHH 0x10d319b0
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime); // override, shv_camcomplayeropacity.cpp:56
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // override, shv_camcomplayeropacity.cpp:78

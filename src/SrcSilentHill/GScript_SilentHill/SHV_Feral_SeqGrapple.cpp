@@ -11,8 +11,8 @@
 
 
 
-
-
+// Pulls the target down by the arm after a leaping bite that connected. At the end it shows the button prompt
+// and goes on to the Feral_ArmMaul_Shake_GA loop. The matching player sequences end in GR.
 short sq_idx_Feral_ArmMaul_Takedown_GA;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Takedown_GA, char_script_Feral, "Feral_ArmMaul_Takedown_GA", sq_idx_Feral_ArmMaul_Takedown_GA) // FUNCTION: SHH 0x1096ac00
 
@@ -50,8 +50,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Takedown_GA, char_script_Feral) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Takedown_GA)
 
-
-
+// Loop of the Feral shaking the target's arm. Three button presses let the target strike back
+// (Feral_ArmMaul_React_GA). Once Alex has 1 health point or less left, the finisher follows.
 short sq_idx_Feral_ArmMaul_Shake_GA;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shake_GA, char_script_Feral, "Feral_ArmMaul_Shake_GA", sq_idx_Feral_ArmMaul_Shake_GA) // FUNCTION: SHH 0x1096b080
 
@@ -86,7 +86,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake_GA, char_script_Feral) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shake_GA)
 
 
-
+// Arm shake that plays only once and always ends in the finisher, whatever the player presses.
 short sq_idx_Feral_ArmMaul_Shake2_GA;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral, "Feral_ArmMaul_Shake2_GA", sq_idx_Feral_ArmMaul_Shake2_GA) // FUNCTION: SHH 0x1096b380
 
@@ -116,8 +116,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Shake2_GA, char_script_Feral) // FUNCTION
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Shake2_GA)
 
-
-
+// First blow against the Feral during the arm maul. At the end, 8 presses throw it off, 3 lead to a second
+// blow, and fewer return to the shaking. If Alex has 1 health point or less left, the finisher starts at once.
 short sq_idx_Feral_ArmMaul_React_GA;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_React_GA, char_script_Feral, "Feral_ArmMaul_React_GA", sq_idx_Feral_ArmMaul_React_GA) // FUNCTION: SHH 0x1096b630
 
@@ -175,8 +175,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React_GA, char_script_Feral) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_React_GA)
 
 
-
-
+// Second blow against the Feral during the arm maul. At the end, 6 presses throw it off, 3 lead to the third
+// blow, and fewer return to the shaking. If Alex has 1 health point or less left, the finisher starts at once.
 short sq_idx_Feral_ArmMaul_React2_GA;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_React2_GA, char_script_Feral, "Feral_ArmMaul_React2_GA", sq_idx_Feral_ArmMaul_React2_GA) // FUNCTION: SHH 0x1096bcd0
 
@@ -232,8 +232,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React2_GA, char_script_Feral) // FUNCTION
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_React2_GA)
 
-
-
+// Third blow against the Feral during the arm maul. It always throws the Feral off, unless Alex is down to 1
+// health point.
 short sq_idx_Feral_ArmMaul_React3_GA;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_React3_GA, char_script_Feral, "Feral_ArmMaul_React3_GA", sq_idx_Feral_ArmMaul_React3_GA) // FUNCTION: SHH 0x1096c290
 
@@ -289,7 +289,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_React3_GA, char_script_Feral) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_React3_GA)
 
 
-
+// The target throws the Feral off after the arm maul. It lets go and gets up through FRL_RightSide_Recovery.
 short sq_idx_Feral_ArmMaul_Knockoff_GA;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Knockoff_GA, char_script_Feral, "Feral_ArmMaul_Knockoff_GA", sq_idx_Feral_ArmMaul_Knockoff_GA) // FUNCTION: SHH 0x1096c900
 
@@ -325,8 +325,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Knockoff_GA, char_script_Feral) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Knockoff_GA)
 
-
-
+// Kills the target at the end of the arm maul. Lets go at frame 61, then goes on to
+// Feral_ArmMaul_Death_Idle_GA.
 short sq_idx_Feral_ArmMaul_Finisher_GA;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral, "Feral_ArmMaul_Finisher_GA", sq_idx_Feral_ArmMaul_Finisher_GA) // FUNCTION: SHH 0x1096cc30
 
@@ -357,8 +357,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_ArmMaul_Finisher_GA, char_script_Feral) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Finisher_GA)
 
-
-
+// Loop of the Feral over the body of its victim after the arm maul, with its own camera and without its combat
+// bound.
 short sq_idx_Feral_ArmMaul_Death_Idle_GA;
 SCRIPT_SEQUENCE(seq_Feral_ArmMaul_Death_Idle_GA, char_script_Feral, "Feral_ArmMaul_Death_Idle_GA", sq_idx_Feral_ArmMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096cf90
 
@@ -389,8 +389,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_ArmMaul_Death_Idle_GA)
 
 
 
-
-
+// Knocks the target onto its back to maul its face. At the end it shows the button prompt and goes on to
+// Feral_FaceMaul_Shake_GA. The test for 8 presses does nothing, as presses are not counted during the takedown.
 short sq_idx_Feral_FaceMaul_Takedown_GA;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral, "Feral_FaceMaul_Takedown_GA", sq_idx_Feral_FaceMaul_Takedown_GA) // FUNCTION: SHH 0x1096d1f0
 
@@ -422,8 +422,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Takedown_GA, char_script_Feral) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Takedown_GA)
 
-
-
+// Loop of the Feral mauling the target's face. Five presses in one loop throw it off, with the target's clip
+// for its weapon. Once Alex has 1 health point or less left, the finisher follows.
 short sq_idx_Feral_FaceMaul_Shake_GA;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Shake_GA, char_script_Feral, "Feral_FaceMaul_Shake_GA", sq_idx_Feral_FaceMaul_Shake_GA) // FUNCTION: SHH 0x1096d490
 
@@ -509,7 +509,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Shake_GA, char_script_Feral) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Shake_GA)
 
 
-
+// The target throws the Feral off after the face maul. The Feral gets up through FRL_RightSide_Recovery.
 short sq_idx_Feral_FaceMaul_Knockoff_GA;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Knockoff_GA, char_script_Feral, "Feral_FaceMaul_Knockoff_GA", sq_idx_Feral_FaceMaul_Knockoff_GA) // FUNCTION: SHH 0x1096daf0
 
@@ -543,8 +543,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Knockoff_GA, char_script_Feral) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Knockoff_GA)
 
-
-
+// Kills the target at the end of the face maul, with the target's clip for its weapon, then goes on to
+// Feral_FaceMaul_Death_Idle_GA.
 short sq_idx_Feral_FaceMaul_Finisher_GA;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Finisher_GA, char_script_Feral, "Feral_FaceMaul_Finisher_GA", sq_idx_Feral_FaceMaul_Finisher_GA) // FUNCTION: SHH 0x1096dde0
 
@@ -592,8 +592,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_FaceMaul_Finisher_GA, char_script_Feral) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Finisher_GA)
 
 
-
-
+// Loop of the Feral over the body of its victim after the face maul, with its own camera and without its combat
+// bound.
 short sq_idx_Feral_FaceMaul_Death_Idle_GA;
 SCRIPT_SEQUENCE(seq_Feral_FaceMaul_Death_Idle_GA, char_script_Feral, "Feral_FaceMaul_Death_Idle_GA", sq_idx_Feral_FaceMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096e1c0
 
@@ -625,8 +625,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Feral_FaceMaul_Death_Idle_GA)
 
 
 
-
-
+// Jumps on the target from behind and pulls it down, then goes on to Feral_Back_Shake_GA. The player cannot
+// shake off a maul from behind with button presses.
 short sq_idx_Feral_Back_Takedown_GA;
 SCRIPT_SEQUENCE(seq_Feral_Back_Takedown_GA, char_script_Feral, "Feral_Back_Takedown_GA", sq_idx_Feral_Back_Takedown_GA) // FUNCTION: SHH 0x1096e420
 
@@ -657,8 +657,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Takedown_GA, char_script_Feral) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Takedown_GA)
 
 
-
-
+// Shakes the target once from behind. The Feral then gets off by itself, or kills Alex if he has 1 health point
+// or less left.
 short sq_idx_Feral_Back_Shake_GA;
 SCRIPT_SEQUENCE(seq_Feral_Back_Shake_GA, char_script_Feral, "Feral_Back_Shake_GA", sq_idx_Feral_Back_Shake_GA) // FUNCTION: SHH 0x1096e770
 
@@ -688,7 +688,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Shake_GA, char_script_Feral) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Shake_GA)
 
 
-
+// The Feral gets off the target's back, lets go and returns to normal behaviour.
 short sq_idx_Feral_Back_Dismount_GA;
 SCRIPT_SEQUENCE(seq_Feral_Back_Dismount_GA, char_script_Feral, "Feral_Back_Dismount_GA", sq_idx_Feral_Back_Dismount_GA) // FUNCTION: SHH 0x1096ea20
 
@@ -718,7 +718,7 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Dismount_GA, char_script_Feral) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Dismount_GA)
 
 
-
+// Kills the target with a maul from behind, then goes on to Feral_BackMaul_Death_Idle_GA.
 short sq_idx_Feral_Back_Finish_GA;
 SCRIPT_SEQUENCE(seq_Feral_Back_Finish_GA, char_script_Feral, "Feral_Back_Finish_GA", sq_idx_Feral_Back_Finish_GA) // FUNCTION: SHH 0x1096ed70
 
@@ -745,8 +745,8 @@ SCRIPT_SEQUENCE_TICK(seq_Feral_Back_Finish_GA, char_script_Feral) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Feral_Back_Finish_GA)
 
-
-
+// Loop of the Feral over the body of its victim after the maul from behind, with its own camera and without its
+// combat bound.
 short sq_idx_Feral_BackMaul_Death_Idle_GA;
 SCRIPT_SEQUENCE(seq_Feral_BackMaul_Death_Idle_GA, char_script_Feral, "Feral_BackMaul_Death_Idle_GA", sq_idx_Feral_BackMaul_Death_Idle_GA) // FUNCTION: SHH 0x1096eff0
 

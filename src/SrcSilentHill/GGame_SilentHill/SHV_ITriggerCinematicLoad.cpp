@@ -8,7 +8,7 @@ ITriggerCinematicLoad::ITriggerCinematicLoad() : m_pTriggerCinematic(0) // FUNCT
 {
 
 }
-
+// Fails if no cinematic is linked, or if the linked one has no place in the loading order.
 bool ITriggerCinematicLoad::Init() // FUNCTION: SHH 0x10ee20b0
 {
 	if (!Parent::Init())
@@ -22,7 +22,7 @@ bool ITriggerCinematicLoad::Init() // FUNCTION: SHH 0x10ee20b0
 
 	return true;
 }
-
+// Exposes the streamed cinematic to load.
 void ITriggerCinematicLoad::Prop_Serialize() // FUNCTION: SHH 0x10ee2130
 {
 	Parent::Prop_Serialize();
@@ -30,7 +30,7 @@ void ITriggerCinematicLoad::Prop_Serialize() // FUNCTION: SHH 0x10ee2130
 	TProperty* pProp = GetClassScriptDef()->Prop_AddInstPtr("Cinematic", m_pTriggerCinematic, 0);
 	pProp->SetHelpText("Attach to a streamed IStreamedCinematicManager (w/ 'CinematicOrder' != 0).  When this ITriggerCinematicLoad is triggered, the attached cinematic will be loaded asynchronously and made ready to play.");
 }
-
+// Starts loading the linked cinematic in the background, so that it is ready to play.
 void ITriggerCinematicLoad::Trigger() // FUNCTION: SHH 0x10ee2180
 {
 	Parent::Trigger();
@@ -41,7 +41,7 @@ void ITriggerCinematicLoad::Trigger() // FUNCTION: SHH 0x10ee2180
 		LoadCinematicAtIndex(cinematicOrder - 1);
 	}
 }
-
+// Loads the cinematic at this place in the loading order. Index 0, the first one, is ignored.
 void ITriggerCinematicLoad::LoadCinematicAtIndex(int index) // FUNCTION: SHH 0x10ee21e0
 {
 	if (index && GetCinematicLoader())

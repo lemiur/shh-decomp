@@ -5,7 +5,7 @@
 namespace seq_AL_C_M_LookDownHold_namespace { struct seq_AL_C_M_LookDownHold; }
 
 
-
+// Dialogue idle: Alex leans left. Loops until another sequence replaces it.
 short sq_idx_AL_Idle;
 SCRIPT_SEQUENCE(seq_AL_Idle, char_script_Alex, "AL_Idle", sq_idx_AL_Idle) // FUNCTION: SHH 0x108dcbf0
 
@@ -22,7 +22,7 @@ SCRIPT_SEQUENCE_TICK(seq_AL_Idle, char_script_Alex) // FUNCTION: SHH 0x108dcd30
 SCRIPT_SEQUENCE_INSTANCE(seq_AL_Idle)
 
 
-
+// Dialogue idle: Alex leans right. Loops until another sequence replaces it.
 short sq_idx_AR_Idle;
 SCRIPT_SEQUENCE(seq_AR_Idle, char_script_Alex, "AR_Idle", sq_idx_AR_Idle) // FUNCTION: SHH 0x108dcd60
 
@@ -40,7 +40,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_AR_Idle)
 
 
 
-
+// Short shift of Alex's weight from the right lean to the left lean, ending in the left-lean idle.
 short sq_idx_AR_Trans_AL_Short;
 SCRIPT_SEQUENCE(seq_AR_Trans_AL_Short, char_script_Alex, "AR_Trans_AL_Short", sq_idx_AR_Trans_AL_Short) // FUNCTION: SHH 0x108dced0
 
@@ -58,7 +58,7 @@ SCRIPT_SEQUENCE_TICK(seq_AR_Trans_AL_Short, char_script_Alex) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_AR_Trans_AL_Short)
 
 
-
+// Longer version of the shift from the right lean to the left lean, also ending in the left-lean idle.
 short sq_idx_AR_Trans_AL_Long;
 SCRIPT_SEQUENCE(seq_AR_Trans_AL_Long, char_script_Alex, "AR_Trans_AL_Long", sq_idx_AR_Trans_AL_Long) // FUNCTION: SHH 0x108dd080
 
@@ -76,7 +76,7 @@ SCRIPT_SEQUENCE_TICK(seq_AR_Trans_AL_Long, char_script_Alex) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_INSTANCE(seq_AR_Trans_AL_Long)
 
 
-
+// Short shift of Alex's weight from the left lean to the right lean, ending in the right-lean idle.
 short sq_idx_AL_Trans_AR_Short;
 SCRIPT_SEQUENCE(seq_AL_Trans_AR_Short, char_script_Alex, "AL_Trans_AR_Short", sq_idx_AL_Trans_AR_Short) // FUNCTION: SHH 0x108dd230
 
@@ -94,7 +94,7 @@ SCRIPT_SEQUENCE_TICK(seq_AL_Trans_AR_Short, char_script_Alex) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_AL_Trans_AR_Short)
 
 
-
+// Longer version of the shift from the left lean to the right lean, also ending in the right-lean idle.
 short sq_idx_AL_Trans_AR_Long;
 SCRIPT_SEQUENCE(seq_AL_Trans_AR_Long, char_script_Alex, "AL_Trans_AR_Long", sq_idx_AL_Trans_AR_Long) // FUNCTION: SHH 0x108dd3e0
 
@@ -153,8 +153,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_AL_Trans_AR_Long)
 
 
 
-
-
+// Dialogue gestures for the right lean, one per line. In the names, A, C and B mean aggressive, casual and
+// regular; M and S mean medium and subtle. Each plays its clip once and blends back to the right-lean idle.
 short sq_idx_AR_A_M_BowShrugPalmsOut;
 SCRIPT_SEQUENCE(seq_AR_A_M_BowShrugPalmsOut, char_script_Alex, "AR_A_M_BowShrugPalmsOut", sq_idx_AR_A_M_BowShrugPalmsOut) SCRIPT_SEQUENCE_INIT(seq_AR_A_M_BowShrugPalmsOut) m_animName = "alx_rln_agg_medm_bowshrgpalmsout"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AR_A_M_BowShrugPalmsOut) SCRIPT_SEQUENCE_EVENT(seq_AR_A_M_BowShrugPalmsOut, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AR_A_M_BowShrugPalmsOut, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_AR_A_M_BowShrugPalmsOut, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_AR_A_M_BowShrugPalmsOut) short sq_idx_AR_A_M_HandsForward; // FUNCTION: SHH 0x108dd590 // FUNCTION: SHH 0x108dd5e0 // FUNCTION: SHH 0x108dd610 // FUNCTION: SHH 0x108dd670 // FUNCTION: SHH 0x108dd690 // FUNCTION: SHH 0x108dd6c0
 SCRIPT_SEQUENCE(seq_AR_A_M_HandsForward, char_script_Alex, "AR_A_M_HandsForward", sq_idx_AR_A_M_HandsForward) SCRIPT_SEQUENCE_INIT(seq_AR_A_M_HandsForward) m_animName = "alx_rln_agg_medm_hndsfwd"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AR_A_M_HandsForward) SCRIPT_SEQUENCE_EVENT(seq_AR_A_M_HandsForward, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AR_A_M_HandsForward, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_AR_A_M_HandsForward, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_AR_A_M_HandsForward) short sq_idx_AR_A_M_PalmsOutHeadShake; // FUNCTION: SHH 0x108dd6f0 // FUNCTION: SHH 0x108dd740 // FUNCTION: SHH 0x108dd770 // FUNCTION: SHH 0x108dd7d0 // FUNCTION: SHH 0x108dd7f0 // FUNCTION: SHH 0x108dd820
@@ -199,8 +199,8 @@ SCRIPT_SEQUENCE(seq_AR_B_S_LeanBackVar, char_script_Alex, "AR_B_S_LeanBackVar", 
 SCRIPT_SEQUENCE(seq_AR_C_S_HeadDownHold, char_script_Alex, "AR_C_S_HeadDownHold", sq_idx_AR_C_S_HeadDownHold) SCRIPT_SEQUENCE_INIT(seq_AR_C_S_HeadDownHold) m_animName = "alx_rln_cas_subt_hddwnhld"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AR_C_S_HeadDownHold) SCRIPT_SEQUENCE_EVENT(seq_AR_C_S_HeadDownHold, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AR_C_S_HeadDownHold, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_AR_C_S_HeadDownHold, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_AR_C_S_HeadDownHold) short sq_idx_AR_C_S_HeadDownShake; // FUNCTION: SHH 0x108e0c90 // FUNCTION: SHH 0x108e0ce0 // FUNCTION: SHH 0x108e0d10 // FUNCTION: SHH 0x108e0d70 // FUNCTION: SHH 0x108e0d90 // FUNCTION: SHH 0x108e0dc0
 SCRIPT_SEQUENCE(seq_AR_C_S_HeadDownShake, char_script_Alex, "AR_C_S_HeadDownShake", sq_idx_AR_C_S_HeadDownShake) SCRIPT_SEQUENCE_INIT(seq_AR_C_S_HeadDownShake) m_animName = "alx_rln_cas_subt_hddwnshke"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AR_C_S_HeadDownShake) SCRIPT_SEQUENCE_EVENT(seq_AR_C_S_HeadDownShake, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AR_C_S_HeadDownShake, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AR_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_AR_C_S_HeadDownShake, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_AR_C_S_HeadDownShake) // FUNCTION: SHH 0x108e0df0 // FUNCTION: SHH 0x108e0e40 // FUNCTION: SHH 0x108e0e70 // FUNCTION: SHH 0x108e0ed0 // FUNCTION: SHH 0x108e0ef0 // FUNCTION: SHH 0x108e0f20
 
-
-
+// The same dialogue gestures for the left lean, except PalmsShrugNod, which only the right lean has. Each
+// blends back to the left-lean idle.
 short sq_idx_AL_A_M_BowShrugPalmsOut;
 SCRIPT_SEQUENCE(seq_AL_A_M_BowShrugPalmsOut, char_script_Alex, "AL_A_M_BowShrugPalmsOut", sq_idx_AL_A_M_BowShrugPalmsOut) SCRIPT_SEQUENCE_INIT(seq_AL_A_M_BowShrugPalmsOut) m_animName = "alx_lln_agg_medm_bowshrgpalmsout"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AL_A_M_BowShrugPalmsOut) SCRIPT_SEQUENCE_EVENT(seq_AL_A_M_BowShrugPalmsOut, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AL_A_M_BowShrugPalmsOut, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AL_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_AL_A_M_BowShrugPalmsOut, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_AL_A_M_BowShrugPalmsOut) short sq_idx_AL_A_M_HandsForward; // FUNCTION: SHH 0x108e0f50 // FUNCTION: SHH 0x108e0fa0 // FUNCTION: SHH 0x108e0fd0 // FUNCTION: SHH 0x108e1030 // FUNCTION: SHH 0x108e1050 // FUNCTION: SHH 0x108e1080
 SCRIPT_SEQUENCE(seq_AL_A_M_HandsForward, char_script_Alex, "AL_A_M_HandsForward", sq_idx_AL_A_M_HandsForward) SCRIPT_SEQUENCE_INIT(seq_AL_A_M_HandsForward) m_animName = "alx_lln_agg_medm_hndsfwd"; m_speed = 1.0f; SCRIPT_SEQUENCE_EVENTS(seq_AL_A_M_HandsForward) SCRIPT_SEQUENCE_EVENT(seq_AL_A_M_HandsForward, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_AL_A_M_HandsForward, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_AL_Idle, 0, 10, false);) SCRIPT_SEQUENCE_TICK(seq_AL_A_M_HandsForward, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_AL_A_M_HandsForward) short sq_idx_AL_A_M_PalmsOutHeadShake; // FUNCTION: SHH 0x108e10b0 // FUNCTION: SHH 0x108e1100 // FUNCTION: SHH 0x108e1130 // FUNCTION: SHH 0x108e1190 // FUNCTION: SHH 0x108e11b0 // FUNCTION: SHH 0x108e11e0
@@ -253,8 +253,8 @@ SCRIPT_SEQUENCE(seq_AL_C_S_HeadDownShake, char_script_Alex, "AL_C_S_HeadDownShak
 
 
 
-
-
+// Alex holds the radio, in a loop; the other radio gestures return here. All the radio sequences are fully
+// committed, which stops Alex from switching to another state on his own.
 short sq_idx_Alex_Radio_Idle;
 SCRIPT_SEQUENCE(seq_Alex_Radio_Idle, char_script_Alex, "Alex_Radio_Idle", sq_idx_Alex_Radio_Idle) // FUNCTION: SHH 0x108e47b0
 
@@ -273,7 +273,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_Idle)
 
 
 
-
+// Alex raises the radio, then goes into the looping radio idle.
 short sq_idx_Alex_Trans_To_Radio;
 SCRIPT_SEQUENCE(seq_Alex_Trans_To_Radio, char_script_Alex, "Alex_Trans_To_Radio", sq_idx_Alex_Trans_To_Radio) // FUNCTION: SHH 0x108e4920
 
@@ -292,7 +292,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Trans_To_Radio, char_script_Alex) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Trans_To_Radio)
 
 
-
+// Alex lowers the radio. At the end his normal behavior picks the next sequence.
 short sq_idx_Alex_Trans_From_Radio;
 SCRIPT_SEQUENCE(seq_Alex_Trans_From_Radio, char_script_Alex, "Alex_Trans_From_Radio", sq_idx_Alex_Trans_From_Radio) // FUNCTION: SHH 0x108e4ae0
 
@@ -312,7 +312,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Trans_From_Radio, char_script_Alex) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Trans_From_Radio)
 
 
-
+// Radio gesture: Alex bobs his head, then returns to the radio idle.
 short sq_idx_Alex_Radio_HeadBobble;
 SCRIPT_SEQUENCE(seq_Alex_Radio_HeadBobble, char_script_Alex, "Alex_Radio_HeadBobble", sq_idx_Alex_Radio_HeadBobble) // FUNCTION: SHH 0x108e4ca0
 
@@ -331,7 +331,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Radio_HeadBobble, char_script_Alex) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_HeadBobble)
 
 
-
+// Radio gesture: Alex shakes his head, then returns to the radio idle.
 short sq_idx_Alex_Radio_HeadShake;
 SCRIPT_SEQUENCE(seq_Alex_Radio_HeadShake, char_script_Alex, "Alex_Radio_HeadShake", sq_idx_Alex_Radio_HeadShake) // FUNCTION: SHH 0x108e4e60
 
@@ -350,7 +350,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Radio_HeadShake, char_script_Alex) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_HeadShake)
 
 
-
+// Radio gesture: Alex tilts and bobs his head, then returns to the radio idle.
 short sq_idx_Alex_Radio_HeadTiltBobble;
 SCRIPT_SEQUENCE(seq_Alex_Radio_HeadTiltBobble, char_script_Alex, "Alex_Radio_HeadTiltBobble", sq_idx_Alex_Radio_HeadTiltBobble) // FUNCTION: SHH 0x108e5020
 
@@ -369,7 +369,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Radio_HeadTiltBobble, char_script_Alex) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_HeadTiltBobble)
 
 
-
+// Variation of the head tilt with a bob while on the radio, ending in the radio idle.
 short sq_idx_Alex_Radio_HeadTiltBobbleVar;
 SCRIPT_SEQUENCE(seq_Alex_Radio_HeadTiltBobbleVar, char_script_Alex, "Alex_Radio_HeadTiltBobbleVar", sq_idx_Alex_Radio_HeadTiltBobbleVar) // FUNCTION: SHH 0x108e51e0
 
@@ -388,7 +388,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Radio_HeadTiltBobbleVar, char_script_Alex) // FUNC
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_HeadTiltBobbleVar)
 
 
-
+// Radio gesture: Alex tilts his head and holds it there, then returns to the radio idle.
 short sq_idx_Alex_Radio_HeadTiltHold;
 SCRIPT_SEQUENCE(seq_Alex_Radio_HeadTiltHold, char_script_Alex, "Alex_Radio_HeadTiltHold", sq_idx_Alex_Radio_HeadTiltHold) // FUNCTION: SHH 0x108e53a0
 
@@ -407,7 +407,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Radio_HeadTiltHold, char_script_Alex) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_HeadTiltHold)
 
 
-
+// Radio gesture: Alex tilts his head to the right and holds it there, then returns to the radio idle.
 short sq_idx_Alex_Radio_HeadTiltR_Hold;
 SCRIPT_SEQUENCE(seq_Alex_Radio_HeadTiltR_Hold, char_script_Alex, "Alex_Radio_HeadTiltR_Hold", sq_idx_Alex_Radio_HeadTiltR_Hold) // FUNCTION: SHH 0x108e5560
 
@@ -426,7 +426,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Radio_HeadTiltR_Hold, char_script_Alex) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_HeadTiltR_Hold)
 
 
-
+// Radio gesture: Alex looks around, then returns to the radio idle.
 short sq_idx_Alex_Radio_LookAround;
 SCRIPT_SEQUENCE(seq_Alex_Radio_LookAround, char_script_Alex, "Alex_Radio_LookAround", sq_idx_Alex_Radio_LookAround) // FUNCTION: SHH 0x108e5720
 
@@ -445,7 +445,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Radio_LookAround, char_script_Alex) // FUNCTION: S
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_LookAround)
 
 
-
+// Radio gesture: Alex looks to the left and shakes his head, then returns to the radio idle.
 short sq_idx_Alex_Radio_LookL_HeadShake;
 SCRIPT_SEQUENCE(seq_Alex_Radio_LookL_HeadShake, char_script_Alex, "Alex_Radio_LookL_HeadShake", sq_idx_Alex_Radio_LookL_HeadShake) // FUNCTION: SHH 0x108e58e0
 
@@ -464,7 +464,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Radio_LookL_HeadShake, char_script_Alex) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_LookL_HeadShake)
 
 
-
+// Radio gesture: a single nod, down and then up, before the radio idle resumes.
 short sq_idx_Alex_Radio_HeadNodDownUp;
 SCRIPT_SEQUENCE(seq_Alex_Radio_HeadNodDownUp, char_script_Alex, "Alex_Radio_HeadNodDownUp", sq_idx_Alex_Radio_HeadNodDownUp) // FUNCTION: SHH 0x108e5aa0
 
@@ -483,7 +483,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Radio_HeadNodDownUp, char_script_Alex) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_HeadNodDownUp)
 
 
-
+// Variation of the single down-up nod while on the radio, ending in the radio idle.
 short sq_idx_Alex_Radio_HeadNodDownUpVar;
 SCRIPT_SEQUENCE(seq_Alex_Radio_HeadNodDownUpVar, char_script_Alex, "Alex_Radio_HeadNodDownUpVar", sq_idx_Alex_Radio_HeadNodDownUpVar) // FUNCTION: SHH 0x108e5c60
 
@@ -502,7 +502,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Radio_HeadNodDownUpVar, char_script_Alex) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_HeadNodDownUpVar)
 
 
-
+// Radio gesture: a single nod, up and then down, before the radio idle resumes.
 short sq_idx_Alex_Radio_HeadNodUpDown;
 SCRIPT_SEQUENCE(seq_Alex_Radio_HeadNodUpDown, char_script_Alex, "Alex_Radio_HeadNodUpDown", sq_idx_Alex_Radio_HeadNodUpDown) // FUNCTION: SHH 0x108e5e20
 
@@ -527,8 +527,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Radio_HeadNodUpDown)
 
 
 
-
-
+// From the right lean, Alex takes out the revolver to show it to someone. The weapon appears in his hand at
+// frame 17, and the clip leads into the display idle.
 short sq_idx_AR_Revolver_Pull_Out;
 SCRIPT_SEQUENCE(seq_AR_Revolver_Pull_Out, char_script_Alex, "AR_Revolver_Pull_Out", sq_idx_AR_Revolver_Pull_Out) // FUNCTION: SHH 0x108e5fe0
 
@@ -549,7 +549,7 @@ SCRIPT_SEQUENCE_TICK(seq_AR_Revolver_Pull_Out, char_script_Alex) // FUNCTION: SH
 SCRIPT_SEQUENCE_INSTANCE(seq_AR_Revolver_Pull_Out)
 
 
-
+// Alex holds out the revolver in the right-lean pose, in a loop, until another sequence replaces it.
 short sq_idx_AR_Revolver_Display_Idle;
 SCRIPT_SEQUENCE(seq_AR_Revolver_Display_Idle, char_script_Alex, "AR_Revolver_Display_Idle", sq_idx_AR_Revolver_Display_Idle) // FUNCTION: SHH 0x108e6290
 
@@ -565,7 +565,7 @@ SCRIPT_SEQUENCE_TICK(seq_AR_Revolver_Display_Idle, char_script_Alex) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_AR_Revolver_Display_Idle)
 
 
-
+// Alex puts the shown revolver away; it leaves his hand at frame 42. Ends in the right-lean idle.
 short sq_idx_AR_Revolver_Put_Away;
 SCRIPT_SEQUENCE(seq_AR_Revolver_Put_Away, char_script_Alex, "AR_Revolver_Put_Away", sq_idx_AR_Revolver_Put_Away) // FUNCTION: SHH 0x108e6400
 
@@ -585,8 +585,8 @@ SCRIPT_SEQUENCE_TICK(seq_AR_Revolver_Put_Away, char_script_Alex) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_AR_Revolver_Put_Away)
 
-
-
+// Alex gets up from the ground after being unconscious, then returns to normal control. Loaded only when the
+// levelM07 script bind applies.
 short sq_idx_Alex_Unconscious_StandUp;
 SCRIPT_SEQUENCE(seq_Alex_Unconscious_StandUp, char_script_Alex, "Alex_Unconscious_StandUp", sq_idx_Alex_Unconscious_StandUp) // FUNCTION: SHH 0x108e66a0
 

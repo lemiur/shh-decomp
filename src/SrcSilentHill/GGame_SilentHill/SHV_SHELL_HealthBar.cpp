@@ -12,21 +12,21 @@
 #include "../../SrcCore/GCore/VariableSystem.h"
 #include "StdMathTrig.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
-
+// Starts with the bar hidden, showing zero health and with no fill graphic chosen.
 _UI::TUIHealthBarScript::TUIHealthBarScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10d8e2d0
 	: TUISilentHillScript(pMasterScript), m_pHealthBarFill(0), m_activeTimeCountdown(0.0f), m_currentHealth(0.0f), m_bActive(false)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIHealthBarScript::~TUIHealthBarScript() // FUNCTION: SHH 0x10d8e380
 {
 }
-
+// Fills in the table of graphics for the eleven bar sizes.
 void _UI::TUIHealthBarScript::Init() // FUNCTION: SHH 0x10d8e400
 {
 	InitHealthBarData();
 }
-
+// Starts the bar at the health carried over from the last map, or at the player's current health if none.
 void _UI::TUIHealthBarScript::InitInLevel() // FUNCTION: SHH 0x10d8e420
 {
 	int savedPlayerHealth = static_cast<int>(IEngine()->pStaticParams->playerHealth);
@@ -41,13 +41,13 @@ void _UI::TUIHealthBarScript::InitInLevel() // FUNCTION: SHH 0x10d8e420
 		m_currentHealth = static_cast<float>(savedPlayerHealth);
 	}
 }
-
+// Hides the bar when the map is unloaded.
 void _UI::TUIHealthBarScript::OnMapUnload() // FUNCTION: SHH 0x10d8e480
 {
 	if (IsActive())
 		Deactivate();
 }
-
+// Moves the bar to the player's health at 30 points a second. A change shows it for 10 seconds, unless silent.
 void _UI::TUIHealthBarScript::Tick(float elapsed) // FUNCTION: SHH 0x10d8e4b0
 {
 	if (!GetSilentHillScriptInterface()->IsHUDActive())
@@ -104,7 +104,7 @@ void _UI::TUIHealthBarScript::Tick(float elapsed) // FUNCTION: SHH 0x10d8e4b0
 		m_pHealthBarFill->SetBaseYCoordinate(360.0f - (bottomWaste * 0.5f) + (((maxV - adjustedPercent) * realHeight) * 0.5f));
 	}
 }
-
+// Shows the bar for at least this many seconds, at the size that matches the health upgrades found.
 void _UI::TUIHealthBarScript::Activate(float activeTime) // FUNCTION: SHH 0x10d8e8b0
 {
 	if (m_activeTimeCountdown < activeTime)
@@ -128,7 +128,7 @@ void _UI::TUIHealthBarScript::Activate(float activeTime) // FUNCTION: SHH 0x10d8
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Hides the bar, unless the weapon wheel or the inventory wheel is open.
 void _UI::TUIHealthBarScript::Deactivate() // FUNCTION: SHH 0x10d8ea90
 {
 	if (!IsActive())
@@ -142,7 +142,7 @@ void _UI::TUIHealthBarScript::Deactivate() // FUNCTION: SHH 0x10d8ea90
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Switches to the bar size for the new number of health upgrades and plays the growth of the previous size.
 void _UI::TUIHealthBarScript::IncreaseMax() // FUNCTION: SHH 0x10d8eb10
 {
 	m_activeBarIndex = GetMaxHealthIncreasesFound();
@@ -155,7 +155,7 @@ void _UI::TUIHealthBarScript::IncreaseMax() // FUNCTION: SHH 0x10d8eb10
 	if (pController)
 		pController->Trigger(0);
 }
-
+// Hides the frame and fill graphics of every bar size.
 void _UI::TUIHealthBarScript::TurnOffAllHealthBars() // FUNCTION: SHH 0x10d8ec80
 {
 	for (int i = 0; i < static_cast<int>(sizeof(m_dHealthBarDataList) / sizeof(m_dHealthBarDataList[0])); ++i)
@@ -172,7 +172,7 @@ void _UI::TUIHealthBarScript::TurnOffAllHealthBars() // FUNCTION: SHH 0x10d8ec80
 			pFill->SetVisible(false);
 	}
 }
-
+// Shows the frame and fill of the current bar size, and applies that size's scale to the fill.
 void _UI::TUIHealthBarScript::TurnOnActiveHealthBar() // FUNCTION: SHH 0x10d8eea0
 {
 	TUIHeavyTextureScreenItem* pTopVeil = rtti_cast<TUIHeavyTextureScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetScreenItem(m_dHealthBarDataList[m_activeBarIndex].topVeilName));
@@ -190,7 +190,7 @@ void _UI::TUIHealthBarScript::TurnOnActiveHealthBar() // FUNCTION: SHH 0x10d8eea
 		pFill->SetWidthScale(m_dHealthBarDataList[m_activeBarIndex].fillWidthScale);
 	}
 }
-
+// Returns the number of maximum-health upgrades found, capped at 10 with a warning, or 0 if it is not set.
 int _UI::TUIHealthBarScript::GetMaxHealthIncreasesFound() const // FUNCTION: SHH 0x10d8f130
 {
 	TVariableDefinition variableDef;
@@ -205,17 +205,17 @@ int _UI::TUIHealthBarScript::GetMaxHealthIncreasesFound() const // FUNCTION: SHH
 	}
 	return 0;
 }
-
+// Returns the HUD controller that brings the health bar onto the screen.
 _UI::TUIController* _UI::TUIHealthBarScript::GetHealthBarActivateController() const // FUNCTION: SHH 0x10d8f2c0
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("HealthBarActivate"));
 }
-
+// Returns the HUD controller that takes the health bar off the screen.
 _UI::TUIController* _UI::TUIHealthBarScript::GetHealthBarDeactivateController() const // FUNCTION: SHH 0x10d8f370
 {
 	return rtti_cast<TUIController>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("HUD"))->GetController("HealthBarDeactivate"));
 }
-
+// Sets frame, fill graphic, scale and unused texture rows for each bar size, from 100 to 200 in steps of 10.
 void _UI::TUIHealthBarScript::InitHealthBarData() // FUNCTION: SHH 0x10d8f420
 {
 	m_dHealthBarDataList[0].topVeilName = TIDStringLiteral("Test_HealthBar_Veil_100_Top");

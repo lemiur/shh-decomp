@@ -67,7 +67,7 @@ void IInvestigationPuzzle_WireSwap::PuzzleStateMachineMessage(TPuzzleStateMachin
 
 
 }
-
+// Deletes the puzzle's XML data and debug information.
 IInvestigationPuzzle_WireSwap::~IInvestigationPuzzle_WireSwap() // FUNCTION: SHH 0x10e8c290
 {
 	delete m_pXMLData;
@@ -78,8 +78,8 @@ IInvestigationPuzzle_WireSwap::~IInvestigationPuzzle_WireSwap() // FUNCTION: SHH
 
 
 
-
-
+// Lays the puzzle out when the level starts: gives every wire a mesh, moves the box, connector, light and
+// switch meshes into place, and lets the player choose only among the upper connectors and the switch.
 void IInvestigationPuzzle_WireSwap::InitInLevel() // FUNCTION: SHH 0x10e8c380
 {
 	IInvestigationPuzzleController::InitInLevel();
@@ -158,8 +158,8 @@ void IInvestigationPuzzle_WireSwap::InitInLevel() // FUNCTION: SHH 0x10e8c380
 	}
 }
 
-
-
+// Picks up the wire at the given upper connector, plugging a loose one into the first free lower connector.
+// Returns false if there is no wire there.
 bool IInvestigationPuzzle_WireSwap::StartMove(const TXML2DGridLocation& from) // FUNCTION: SHH 0x10e8cf80
 {
 	TXMLWirePuzzleWireData* wire = GetPuzzleControllerData()->GetWire(from);
@@ -221,7 +221,7 @@ bool IInvestigationPuzzle_WireSwap::StartMove(const TXML2DGridLocation& from) //
 
 
 
-
+// Stores where the five wires currently end. Nothing in this puzzle reads the stored positions back.
 void IInvestigationPuzzle_WireSwap::GrabSnapshot() // FUNCTION: SHH 0x10e8d550
 {
 	m_Snapshot.Clear();
@@ -326,8 +326,8 @@ bool IInvestigationPuzzle_WireSwap::Swap(const TXML2DGridLocation& from, const T
 
 
 
-
-
+// Ends the current move. For keyboard and mouse it first swaps the held wire to the connector under focus; for
+// a gamepad the swap was already made while selecting. The given location is not used.
 bool IInvestigationPuzzle_WireSwap::Move(const TXML2DGridLocation& to) // FUNCTION: SHH 0x10e8e250
 {
 	if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && m_eMoveState == MOVE_STATE_WAITING_FOR_MOVE)
@@ -348,8 +348,8 @@ bool IInvestigationPuzzle_WireSwap::Move(const TXML2DGridLocation& to) // FUNCTI
 	return true;
 }
 
-
-
+// Steps a wire move on: from picking up to choosing a lower connector, and after placing it back to the upper
+// row. Always returns true.
 bool IInvestigationPuzzle_WireSwap::ProcessMove(float elapsed) // FUNCTION: SHH 0x10e8e320
 {
 	if (!AMeshIsFading())
@@ -404,7 +404,7 @@ bool IInvestigationPuzzle_WireSwap::ProcessMove(float elapsed) // FUNCTION: SHH 
 
 	return true;
 }
-
+// Returns true if the puzzle takes this input in its present state, for example Back while a wire is held.
 bool IInvestigationPuzzle_WireSwap::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e8e5f0
 {
 	switch (input)
@@ -448,7 +448,7 @@ bool IInvestigationPuzzle_WireSwap::IsThisInputConsumed(TInvestigationInputEnum 
 
 	return false;
 }
-
+// Remembers a usable input for ActionStart. Returns false for the inputs that have no effect, such as up.
 bool IInvestigationPuzzle_WireSwap::DoesThisInputCauseAction(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e8e6c0
 {
 	switch (input)
@@ -468,7 +468,7 @@ bool IInvestigationPuzzle_WireSwap::DoesThisInputCauseAction(TInvestigationInput
 
 	return false;
 }
-
+// Carries out the last input: picks up or places a wire, throws the switch, moves the selection or cancels.
 void IInvestigationPuzzle_WireSwap::ActionStart() // FUNCTION: SHH 0x10e8e720
 {
 	switch (m_LastInput)
@@ -528,7 +528,7 @@ void IInvestigationPuzzle_WireSwap::ActionStart() // FUNCTION: SHH 0x10e8e720
 		break;
 	}
 }
-
+// Selects the connector to the left or right, if there is one, and moves a held wire along with it.
 void IInvestigationPuzzle_WireSwap::SelectNextConnector() // FUNCTION: SHH 0x10e8eaa0
 {
 	enum { INVESTIGATION_COMPONENT_ID = 0x24 };
@@ -589,8 +589,8 @@ void IInvestigationPuzzle_WireSwap::SelectNextConnector() // FUNCTION: SHH 0x10e
 
 
 
-
-
+// Goes back to choosing a wire: enables the upper connectors again and selects the one the last move started
+// from. A switch that is on is turned off first. Does nothing without an active focus point.
 void IInvestigationPuzzle_WireSwap::SwitchToUpperConnectors() // FUNCTION: SHH 0x10e8ed40
 {
 	IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
@@ -643,7 +643,7 @@ void IInvestigationPuzzle_WireSwap::SwitchToUpperConnectors() // FUNCTION: SHH 0
 
 
 
-
+// Goes back to the upper connectors if a lower one is still selected while no wire is being moved.
 void IInvestigationPuzzle_WireSwap::ResetCurrentToUpperConnector() // FUNCTION: SHH 0x10e8f150
 {
 	IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
@@ -663,8 +663,8 @@ void IInvestigationPuzzle_WireSwap::ResetCurrentToUpperConnector() // FUNCTION: 
 }
 
 
-
-
+// Updates the help buttons, the wire move, the wire textures and the highlight on the chosen connector or the
+// switch. The player can pick a wire again once the switch is off.
 void IInvestigationPuzzle_WireSwap::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e8f250
 {
 	DisplayActions();
@@ -706,20 +706,20 @@ void IInvestigationPuzzle_WireSwap::Tick(const TGTickParams& params) // FUNCTION
 		IInvestigationPuzzleController::End();
 
 }
-
+// Returns to choosing a wire when the investigation is interrupted. Always returns true.
 bool IInvestigationPuzzle_WireSwap::ProcessInterrupt() // FUNCTION: SHH 0x10e8f5b0
 {
 	SwitchToUpperConnectors();
 	DisplayActions();
 	return true;
 }
-
+// Sends the controller's success triggers and switches its linked focus points on or off.
 void IInvestigationPuzzle_WireSwap::End() // FUNCTION: SHH 0x10e8f5d0
 {
 	Parent::End();
 	SendAllTriggers();
 }
-
+// Returns the result of the last test. Unlike the base class, it does not test the wires again.
 bool IInvestigationPuzzle_WireSwap::IsSolved() // FUNCTION: SHH 0x10e8f600
 {
 	return m_bSolved;
@@ -731,8 +731,8 @@ bool IInvestigationPuzzle_WireSwap::IsSolved() // FUNCTION: SHH 0x10e8f600
 
 
 
-
-
+// Tests the wiring after the switch was thrown. Plays the power or failure sound at the wiring box and sends
+// the matching triggers. Wrong wires give off sparks. Returns true if all wires are right.
 bool IInvestigationPuzzle_WireSwap::TestForSolution() // FUNCTION: SHH 0x10e8f620
 {
 	m_bSolved = GetPuzzleControllerData()->IsSolved();
@@ -756,7 +756,7 @@ bool IInvestigationPuzzle_WireSwap::TestForSolution() // FUNCTION: SHH 0x10e8f62
 
 	return m_bSolved;
 }
-
+// Starts with empty puzzle data and no wire picked up. The controller ticks all the time.
 IInvestigationPuzzle_WireSwap::IInvestigationPuzzle_WireSwap() : m_nDisplayState(0), m_ActionTimer(0.0f), m_pWiringBox(0), m_eMoveState(MOVE_STATE_DISPLAY_INVITE) // FUNCTION: SHH 0x10e8f7a0
 {
 	m_bTickAlways = true;
@@ -829,8 +829,8 @@ IInvestigationPuzzle_WireSwap::IInvestigationPuzzle_WireSwap() : m_nDisplayState
 
 
 
-
-
+// Returns true if the mouse cursor is inside the screen rectangle around the connector at this focus point. A
+// focus point without a connector, such as the switch, gives false.
 bool IInvestigationPuzzle_WireSwap::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e8ff10 // Open. Verify the screen-bounds transform and cursor tests in the original-path build.
 {
 	TXMLWirePuzzleConnectorData* pConnector = 0;
@@ -855,13 +855,13 @@ bool IInvestigationPuzzle_WireSwap::IsCursorInBounds(IInvestigationFocusPoint* p
 	return false;
 }
 
-
+// Reads or writes the name of a wire mesh and the number of columns it spans.
 void TXMLWirePuzzleMeshData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e90290 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
 {
 	f.XML_Attr("MeshName", m_meshName);
 	f.XML_Attr("XDifference", m_xDifference);
 }
-
+// Requests the wire model ahead of time.
 void TXMLWirePuzzleMeshData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e902d0
 {
 	IStandard->base.pIF->pRes->PreCache(m_meshName, RESOURCETYPE_MODEL, 0);
@@ -873,7 +873,7 @@ void TXMLWirePuzzleMeshData::CreateXMLAssets() // FUNCTION: SHH 0x10e90340
 	IStandard->base.pIF->pRes->Lock(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_MODEL, 0);
 
 }
-
+// Does nothing.
 void TXMLWirePuzzleMeshData::Init() // FUNCTION: SHH 0x10e903c0
 {
 }
@@ -882,8 +882,8 @@ void TXMLWirePuzzleMeshData::Init() // FUNCTION: SHH 0x10e903c0
 
 
 
-
-
+// Reads or writes one wire: its texture, whether it is hidden, the connectors it starts and ends at, and the
+// end that solves the puzzle.
 void TXMLWirePuzzleWireData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e903d0 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
 {
 	f.XML_Attr("TextureName", m_textureName);
@@ -892,18 +892,18 @@ void TXMLWirePuzzleWireData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION
 	f.XML_Element("To", m_to, 0, "id");
 	f.XML_Element("Solution", m_solution, 0, "id");
 }
-
+// Requests the wire's texture ahead of time.
 void TXMLWirePuzzleWireData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e90460 // Open. The TFileName temporary layout and resource-manager call evaluation order still differ.
 {
 	TFileName file(m_textureName, LOWERCASE);
 	IStandard->base.pIF->pRes->PreCache(file, RESOURCETYPE_TEXTURE, 0);
 }
-
+// Creates the wire's texture from its asset.
 void TXMLWirePuzzleWireData::CreateXMLAssets() // FUNCTION: SHH 0x10e904d0 // Open. Original-path relocation verification is pending.
 {
 	m_texture = TRndTexture::CreateFromAsset(*m_textureName);
 }
-
+// Deletes the wire's mesh, if it has one.
 void TXMLWirePuzzleWireData::Clear() // FUNCTION: SHH 0x10e90500 // Open. Original-path byte verification is pending.
 {
 	if (m_pMesh)
@@ -917,13 +917,13 @@ void TXMLWirePuzzleWireData::Clear() // FUNCTION: SHH 0x10e90500 // Open. Origin
 
 
 
-
+// Deletes the connector's mesh.
 TXMLWirePuzzleConnectorData::~TXMLWirePuzzleConnectorData() // FUNCTION: SHH 0x10e90550 // Open. Verify the virtual delete and member cleanup in the original-path build.
 {
 	delete m_pMesh;
 	m_pMesh = 0;
 }
-
+// Reads or writes the mesh name of a connector and its place in the grid.
 void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e905f0
 {
 	f.XML_Attr("MeshName", m_meshName);
@@ -931,13 +931,13 @@ void TXMLWirePuzzleConnectorData::XML_Serialize(TXMLPropertyFormatter& f) // FUN
 }
 
 
-
+// Requests the connector's model ahead of time.
 void TXMLWirePuzzleConnectorData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e90640 // Open. Original-path relocation verification is pending.
 {
 	TFileName file(m_meshName, LOWERCASE);
 	IStandard->base.pIF->pRes->PreCache(file, RESOURCETYPE_MODEL, 0);
 }
-
+// Loads the connector's mesh, or leaves the connector without one if the model does not exist.
 void TXMLWirePuzzleConnectorData::CreateXMLAssets() // FUNCTION: SHH 0x10e906b0
 {
 	m_meshSpec.m_file.Set(m_meshName);
@@ -951,7 +951,7 @@ void TXMLWirePuzzleConnectorData::CreateXMLAssets() // FUNCTION: SHH 0x10e906b0
 		m_pMesh = 0;
 	}
 }
-
+// Deletes the connector's mesh, if it has one.
 void TXMLWirePuzzleConnectorData::Clear() // FUNCTION: SHH 0x10e907b0 // Open. Original-path byte verification is pending.
 {
 	if (m_pMesh)
@@ -965,12 +965,12 @@ void TXMLWirePuzzleConnectorData::Clear() // FUNCTION: SHH 0x10e907b0 // Open. O
 
 
 
-
+// Deletes the on and off meshes.
 TXMLWirePuzzleOnOffData::~TXMLWirePuzzleOnOffData() // FUNCTION: SHH 0x10e90800
 {
 	Clear();
 }
-
+// Reads or writes the on and off meshes and textures of a light or the switch, and its grid location.
 void TXMLWirePuzzleOnOffData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e908c0 // Open. Retail and the reconstruction take different XML formatter inline paths or reserve different frame space.
 {
 	f.XML_Attr("OnMeshName", m_meshNameOn);
@@ -986,7 +986,7 @@ void TXMLWirePuzzleOnOffData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e90940
 	IStandard->base.pIF->pRes->PreCache(m_OnTextureName, RESOURCETYPE_TEXTURE, 0);
 	IStandard->base.pIF->pRes->PreCache(m_OffTextureName, RESOURCETYPE_TEXTURE, 0);
 }
-
+// Loads the on and off meshes and locks both textures in memory. Whatever does not exist stays empty.
 void TXMLWirePuzzleOnOffData::CreateXMLAssets() // FUNCTION: SHH 0x10e90a80
 {
 	m_meshSpec_On.m_file.Set(m_meshNameOn);
@@ -1020,7 +1020,7 @@ void TXMLWirePuzzleOnOffData::CreateXMLAssets() // FUNCTION: SHH 0x10e90a80
 	else
 		m_OffTexture = 0;
 }
-
+// Deletes the on and off meshes. The textures are left alone.
 void TXMLWirePuzzleOnOffData::Clear() // FUNCTION: SHH 0x10e90ef0 // Open. Original-path byte verification is pending.
 {
 	if (m_pOnMesh)
@@ -1034,7 +1034,7 @@ void TXMLWirePuzzleOnOffData::Clear() // FUNCTION: SHH 0x10e90ef0 // Open. Origi
 		m_pOffMesh = 0;
 	}
 }
-
+// Reads or writes the wires, connectors, lights, switch, highlight color, sounds and spark effects.
 void TXMLWireSwapPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e90f90
 {
 	TXMLPuzzleControllerData::XML_Serialize(f);
@@ -1057,7 +1057,7 @@ void TXMLWireSwapPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) /
 	if (f.XML_IsReading())
 		ProcessMeshData(meshData);
 }
-
+// Requests all models, textures and spark effects of the puzzle ahead of time.
 void TXMLWireSwapPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e91180
 {
 	for (int i = m_meshData.Length() - 1; i >= 0; --i)
@@ -1081,7 +1081,7 @@ void TXMLWireSwapPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x
 		}
 	}
 }
-
+// Loads the meshes and textures of all puzzle parts. The editor only loads the base class assets.
 void TXMLWireSwapPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e91450
 {
 	if (TGO::RunningEngine())
@@ -1196,8 +1196,8 @@ void TXMLWireSwapPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e9
 
 
 
-
-
+// Prepares the puzzle's sounds, except in the editor. A sound that fails only gives a warning. Always returns
+// true.
 bool TXMLWireSwapPuzzleControllerData::Init() // FUNCTION: SHH 0x10e915e0
 {
 	if (TGO::RunningEngine())
@@ -1331,7 +1331,7 @@ bool TXMLWireSwapPuzzleControllerData::Init() // FUNCTION: SHH 0x10e915e0
 
 
 
-
+// Creates the focus points of the connector grid and an extra one for the switch, which lies outside the grid.
 bool TXMLWireSwapPuzzleControllerData::CreateFocusPoints(IInvestigation* pInvestigationObject) // FUNCTION: SHH 0x10e91e10
 {
 	ASSERT(pInvestigationObject);
@@ -1350,8 +1350,8 @@ bool TXMLWireSwapPuzzleControllerData::CreateFocusPoints(IInvestigation* pInvest
 
 
 
-
-
+// Empties the wire and wire mesh lists and deletes the meshes in use and in the pool. Connectors, lights and
+// the switch are left alone.
 void TXMLWireSwapPuzzleControllerData::Clear() // FUNCTION: SHH 0x10e91f80
 {
 	TXMLPuzzleControllerData::Clear();
@@ -1365,7 +1365,7 @@ void TXMLWireSwapPuzzleControllerData::Clear() // FUNCTION: SHH 0x10e91f80
 	for (int i = m_dMeshPool.Length() - 1; i >= 0; --i)
 		ClearAndDelete(m_dMeshPool[i]);
 }
-
+// Sorts the wire meshes into lists by the number of columns they span. The first list is for loose wires.
 void TXMLWireSwapPuzzleControllerData::ProcessMeshData(const TArray<TXMLWirePuzzleMeshData>& meshData) // FUNCTION: SHH 0x10e92040
 {
 	for (int i = meshData.Length() - 1; i >= 0; --i)
@@ -1376,7 +1376,7 @@ void TXMLWireSwapPuzzleControllerData::ProcessMeshData(const TArray<TXMLWirePuzz
 		m_meshData[adjustedXDiff].Add(meshData[i]);
 	}
 }
-
+// Returns the index of the wire's current mesh among those of the same span, or -1 if it is not found.
 int TXMLWireSwapPuzzleControllerData::GetWireVariation(int wireindex) // FUNCTION: SHH 0x10e92130
 {
 	int xDifference;
@@ -1398,7 +1398,7 @@ int TXMLWireSwapPuzzleControllerData::GetWireVariation(int wireindex) // FUNCTIO
 	}
 	return -1;
 }
-
+// Returns a random wire mesh of the given span, pooled or new, and tries to avoid the excluded one.
 TGMMesh* TXMLWireSwapPuzzleControllerData::GetMesh(int xDifference, int ExcludeVariation, bool bHidden) // FUNCTION: SHH 0x10e922d0
 {
 	m_dMeshPool.SetLength(m_meshData.Length(), TArray<TGMMesh*>());
@@ -1437,7 +1437,7 @@ TGMMesh* TXMLWireSwapPuzzleControllerData::GetMesh(int xDifference, int ExcludeV
 }
 
 
-
+// Puts a wire mesh that is no longer used into the pool for its span, where GetMesh can find it again.
 void TXMLWireSwapPuzzleControllerData::ReleaseMesh(TGMMesh* finishedMesh, int xDifference) // FUNCTION: SHH 0x10e92690
 {
 	int adjustedXDifference = xDifference + 1;
@@ -1520,7 +1520,7 @@ void TXMLWireSwapPuzzleControllerData::ReleaseMesh(TGMMesh* finishedMesh, int xD
 
 
 
-
+// Defaults: a white highlight, no sounds, the switch off and a base switch-on time of 1.9 seconds.
 inline TXMLWireSwapPuzzleControllerData::TXMLWireSwapPuzzleControllerData() // FUNCTION: SHH 0x10e96650
 	: m_meshFadeTime(0.0f)
 	, m_highlightColor(1.0f, 1.0f, 1.0f, 1.0f)
@@ -1686,8 +1686,8 @@ inline TXMLWireSwapPuzzleControllerData::TXMLWireSwapPuzzleControllerData() // F
 
 
 
-
-
+// Gives the transform for a wire's mesh: that of its upper connector, turned half around if the wire ends in a
+// lower-numbered column.
 void TXMLWireSwapPuzzleControllerData::GetMeshLocation(TMatrix4& dst, const TXML2DGridLocation& from, const TXML2DGridLocation& to) // FUNCTION: SHH 0x10e927d0
 {
 	if (to.IsValidLocation())
@@ -1708,7 +1708,7 @@ void TXMLWireSwapPuzzleControllerData::GetMeshLocation(TMatrix4& dst, const TXML
 		dst = m_focusPointGrid.GetFocusPointRef(from)->GetFocusPoint()->Mtx_GetWorld();
 	}
 }
-
+// Returns the wire's position in the wire list, or -1 if it does not belong to this puzzle.
 int TXMLWireSwapPuzzleControllerData::GetWireIndex(TXMLWirePuzzleWireData* pWireData) // FUNCTION: SHH 0x10e92940
 {
 	for (int i = m_wires.Length() - 1; i >= 0; --i)

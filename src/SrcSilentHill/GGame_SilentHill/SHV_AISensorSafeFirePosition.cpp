@@ -23,27 +23,27 @@
 
 
 
-
+// Leaves the members unset. The first update decides whether there is a position.
 TAISensorSafeFirePosition::TAISensorSafeFirePosition() // FUNCTION: SHH 0x10e00200
 {
 
 }
-
+// Has nothing to release beyond the base sensor.
 TAISensorSafeFirePosition::~TAISensorSafeFirePosition() // FUNCTION: SHH 0x10e00220
 {
 
 }
-
+// Adds nothing to the setup of the base sensor.
 void TAISensorSafeFirePosition::InitSensor(EAISensorType eSensorType, TAI* pAI) // FUNCTION: SHH 0x10e00240
 {
 	Parent::InitSensor(eSensorType, pAI);
 }
-
+// Marks the safe firing position as unusable. The coordinates themselves are kept.
 void TAISensorSafeFirePosition::ResetPosition() // FUNCTION: SHH 0x10e00260
 {
 	m_bPositionValid = false;
 }
-
+// Looks in six directions for a spot to sidestep to from which the AI can still safely shoot its target.
 bool TAISensorSafeFirePosition::UpdateSensor() // FUNCTION: SHH 0x10e00280
 {
 	if (!m_pAI->GetBrain()->Get_TargetObject() ||
@@ -112,7 +112,7 @@ bool TAISensorSafeFirePosition::UpdateSensor() // FUNCTION: SHH 0x10e00280
 
 
 }
-
+// Returns true and the spot if the AI may go there, can walk to it, and has a clear and safe shot from it.
 bool TAISensorSafeFirePosition::IsGoodMovement(TAI* pAI, const TVector& vMoveDir, const float fDist, TVector& vGoodDest) // FUNCTION: SHH 0x10e00560
 {
 	TVector vToTarget = pAI->GetBrain()->Get_TargetPosition() - pAI->GetPosition();

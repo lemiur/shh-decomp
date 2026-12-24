@@ -7,8 +7,8 @@
 
 
 
-
-
+// Sets up the flashlight state of Alex: aim point at the origin, no flicker, and on or off as his light already
+// is. There is no switch sound until one is set later.
 void AlexFlashlightVariables::Init(char_script_Alex* pChar) // FUNCTION: SHH 0x10bc02f0
 {
 	pMe = pChar;
@@ -40,7 +40,7 @@ void AlexFlashlightVariables::Init(char_script_Alex* pChar) // FUNCTION: SHH 0x1
 
 
 
-
+// Takes over the current on/off state of Alex's light at the start of a level, and stops any flicker.
 void AlexFlashlightVariables::SetInitialStatus() // FUNCTION: SHH 0x10bc0480
 {
 	HasBeenSetUp = true;
@@ -59,9 +59,9 @@ void AlexFlashlightVariables::SetInitialStatus() // FUNCTION: SHH 0x10bc0480
 
 }
 
-
-
-
+// Switches Alex's flashlight on or off when bFlashlightToggle is true, with a click, and brings the real light
+// in line with the wanted state. Forces it off inside a "Flashlight Disabled" bound; toggling is ignored while
+// player input is blocked.
 void AlexFlashlightVariables::UpdateStatus(bool bFlashlightToggle) // FUNCTION: SHH 0x10bc04b0
 {
 	pMe->Flashlight_EnableDebug(char_script_BaseCharacter::bFlashDisplayed);
@@ -106,7 +106,7 @@ void AlexFlashlightVariables::UpdateStatus(bool bFlashlightToggle) // FUNCTION: 
 
 
 
-
+// Returns true while the flashlight is marked as suspended.
 bool AlexFlashlightVariables::IsInSuspendedState() // FUNCTION: SHH 0x10bc0570
 {
 	return IsSuspended;
@@ -115,9 +115,9 @@ bool AlexFlashlightVariables::IsInSuspendedState() // FUNCTION: SHH 0x10bc0570
 }
 
 
-
-
-
+// Changes what the flashlight aims at: 1 ahead of the camera, 2 precision aim, 3 the combat target, 4 a facing
+// bone. Returns true if the mode changed. State 0 aims at the default spot under the light at once, and is
+// stored as 2. In mode 3 small target movements (5 units or less) are ignored.
 bool AlexFlashlightVariables::UpdateTarget(int iTargetState, TVector& vDefaultTargetLoc) // FUNCTION: SHH 0x10bc0590
 {
 	bool bModeChange = false;
@@ -290,8 +290,8 @@ bool AlexFlashlightVariables::UpdateTarget(int iTargetState, TVector& vDefaultTa
 
 
 
-
-
+// Moves the flashlight's aim point smoothly from the old target to the new one. The caller's vector receives
+// the point for this tick. Returns true while the light is still on its way.
 bool AlexFlashlightVariables::SmoothToTarget(TVector& vIntendedTargetLoc) // FUNCTION: SHH 0x10bc0970
 {
 	TargetLoc = vIntendedTargetLoc;
@@ -360,7 +360,7 @@ bool AlexFlashlightVariables::SmoothToTarget(TVector& vIntendedTargetLoc) // FUN
 
 
 
-
+// Sets the opening angle of Alex's flashlight beam.
 void AlexFlashlightVariables::SetFlashlightFOV(float rFOV) // FUNCTION: SHH 0x10bc0e10
 { pMe->Flashlight_SetFOV(rFOV); }
 
@@ -370,8 +370,8 @@ void AlexFlashlightVariables::SetFlashlightFOV(float rFOV) // FUNCTION: SHH 0x10
 
 
 
-
-
+// During a grapple, chooses whether the flashlight follows the enemy's target bone or Alex's own facing.
+// Ignored outside a grapple.
 void AlexFlashlightVariables::SetGrappleFLTarget(bool bOnTargBone) // FUNCTION: SHH 0x10bc0e30
 {
 	if (pMe->IsInGrapple())

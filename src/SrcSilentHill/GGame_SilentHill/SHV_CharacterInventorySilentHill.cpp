@@ -19,7 +19,7 @@ enum { RND_STATEFLAG_HELD_UNK2000000 = 0x2000000 };
 
 
 
-
+// Creates an empty inventory for the given character.
 TCharacterInventorySilentHill::TCharacterInventorySilentHill(ICharacter* pCharacter) : TCharacterInventory(pCharacter) // FUNCTION: SHH 0x10dd66e0
 {
 
@@ -27,7 +27,7 @@ TCharacterInventorySilentHill::TCharacterInventorySilentHill(ICharacter* pCharac
 
 
 
-
+// Nothing to release beyond what the base inventory releases.
 TCharacterInventorySilentHill::~TCharacterInventorySilentHill() // FUNCTION: SHH 0x10dd6710
 {
 
@@ -35,7 +35,7 @@ TCharacterInventorySilentHill::~TCharacterInventorySilentHill() // FUNCTION: SHH
 
 
 
-
+// Updates the inventory without adding anything to the base behaviour.
 void TCharacterInventorySilentHill::Tick(float Time) // FUNCTION: SHH 0x10dd6730
 {
 	TCharacterInventory::Tick(Time);
@@ -44,7 +44,7 @@ void TCharacterInventorySilentHill::Tick(float Time) // FUNCTION: SHH 0x10dd6730
 
 
 
-
+// Returns true if the item is in the character's hand, just as the base inventory does.
 bool TCharacterInventorySilentHill::IsHeld(IPickup* pPickup) const // FUNCTION: SHH 0x10dd6750
 {
 	return TCharacterInventory::IsHeld(pPickup);
@@ -53,7 +53,7 @@ bool TCharacterInventorySilentHill::IsHeld(IPickup* pPickup) const // FUNCTION: 
 
 
 
-
+// Puts an item into the character's hand and marks its model for motion blur, which is never drawn.
 void TCharacterInventorySilentHill::Equip(IPickup* pPickup, bool bSnapTween, bool UseSecondary) // FUNCTION: SHH 0x10dd6770
 {
 	TCharacterInventory::Equip(pPickup, bSnapTween, UseSecondary);
@@ -65,7 +65,7 @@ void TCharacterInventorySilentHill::Equip(IPickup* pPickup, bool bSnapTween, boo
 
 
 
-
+// Brings an item from the inventory into the hand, just as the base inventory does.
 void TCharacterInventorySilentHill::TakeOut(IPickup* pPickup, bool bInTransition, bool bSuperFast) // FUNCTION: SHH 0x10dd6830
 {
 	TCharacterInventory::TakeOut(pPickup, bInTransition, bSuperFast);
@@ -74,13 +74,13 @@ void TCharacterInventorySilentHill::TakeOut(IPickup* pPickup, bool bInTransition
 
 
 
-
+// Puts the held item away, just as the base inventory does.
 void TCharacterInventorySilentHill::PutAway(IPickup* pPickup, bool bSuperFast, IPickup* pItemWeWillGrab) // FUNCTION: SHH 0x10dd6860
 {
 	TCharacterInventory::PutAway(pPickup, bSuperFast, pItemWeWillGrab);
 }
 
-
+// Takes an item out of the inventory, just as the base inventory does.
 void TCharacterInventorySilentHill::Remove(IPickup* pPickup) // FUNCTION: SHH 0x10dd6890
 {
 	TCharacterInventory::Remove(pPickup);
@@ -88,8 +88,8 @@ void TCharacterInventorySilentHill::Remove(IPickup* pPickup) // FUNCTION: SHH 0x
 
 
 
-
-
+// Drops the item with the given id. Returns false if the character does not carry it. The result is true even
+// if the item may not be dropped and stays.
 bool TCharacterInventorySilentHill::Drop(int EntityId) // FUNCTION: SHH 0x10dd68b0
 {
 	IPickup* pPickup = 0;
@@ -109,8 +109,8 @@ bool TCharacterInventorySilentHill::Drop(int EntityId) // FUNCTION: SHH 0x10dd68
 }
 
 
-
-
+// Drops an item into the world and clears its motion blur mark. Does nothing for an item that cannot be
+// dropped.
 void TCharacterInventorySilentHill::Drop(IPickup* pPickup) // FUNCTION: SHH 0x10dd6900
 {
 	if (!pPickup->CanBeDropped())
@@ -122,9 +122,9 @@ void TCharacterInventorySilentHill::Drop(IPickup* pPickup) // FUNCTION: SHH 0x10
 	}
 }
 
-
-
-
+// Stows an item and clears its motion blur mark. For a weapon that was not in the hand, such as a newly found
+// one, it then runs the script function named in the weapon's settings, except while loading. If the script
+// refuses, the item is dropped again and the result is false; the script can also have the item deleted.
 bool TCharacterInventorySilentHill::Pack(IPickup* pPickup) // FUNCTION: SHH 0x10dd69b0
 {
 	IPickup* pHeldItem = m_pHeldItem;
@@ -174,13 +174,13 @@ bool TCharacterInventorySilentHill::Pack(IPickup* pPickup) // FUNCTION: SHH 0x10
 
 
 
-
+// Stows the held item, or drops it if it can't be stowed and the flag allows that, as the base inventory does.
 void TCharacterInventorySilentHill::PackAll(bool bDropUnPackable) // FUNCTION: SHH 0x10dd6c30
 {
 	TCharacterInventory::PackAll(bDropUnPackable);
 }
 
-
+// Returns true if the held item must go first: it is in the same hand as the new item, or is held in both.
 bool TCharacterInventorySilentHill::IsHeldItem_NeedRemove(IPickup* aboutToEquip) const // FUNCTION: SHH 0x10dd6c50
 {
 	bool doRemoveHeldItem = true;

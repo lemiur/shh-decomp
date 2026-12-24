@@ -20,14 +20,14 @@
 
 
 
-
+// Starts without a ragdoll. Load() creates one if the mesh has the data for it.
 THavokRagdollManager::THavokRagdollManager() : m_pRagdoll(0), m_pMapping(0) // FUNCTION: SHH 0x10894280
 {
 	m_dFrozenBoneNames.Clear();
 
 
 }
-
+// Deletes the ragdoll and its bone mapping.
 THavokRagdollManager::~THavokRagdollManager() // FUNCTION: SHH 0x108942f0
 {
 	delete GetRagdoll();
@@ -36,21 +36,21 @@ THavokRagdollManager::~THavokRagdollManager() // FUNCTION: SHH 0x108942f0
 	m_pRagdoll = 0;
 	m_pMapping = 0;
 }
-
+// Updates the ragdoll, if there is one. This has no effect while the ragdoll is inactive.
 void THavokRagdollManager::Tick(float elapsed, const TMatrix4& modelToWld) // FUNCTION: SHH 0x108943c0
 {
 	if (m_pRagdoll)
 		m_pRagdoll->Tick(elapsed, modelToWld);
 }
 
-
-
+// Creates the ragdoll from the mesh's collision data and maps its bones to the character's skeleton. Without
+// ragdoll data in the mesh, neither is created.
 void THavokRagdollManager::Load(const physics::TMeshCollisionData* pCollisionFileData, hkaSkeleton* pHkSkelChar) // FUNCTION: SHH 0x108943f0
 {
 	LoadRagdoll(pCollisionFileData);
 	LoadRagdollMapping(pHkSkelChar);
 }
-
+// Creates the ragdoll as a copy of the one in the collision data, if there is one. Always returns true.
 bool THavokRagdollManager::LoadRagdoll(const physics::TMeshCollisionData* pCollisionFileData) // FUNCTION: SHH 0x10894420
 {
 
@@ -65,7 +65,7 @@ bool THavokRagdollManager::LoadRagdoll(const physics::TMeshCollisionData* pColli
 
 	return true;
 }
-
+// Creates the mapping between skeleton and ragdoll bones, if there is a ragdoll. Always returns true.
 bool THavokRagdollManager::LoadRagdollMapping(hkaSkeleton* pHkSkelChar) // FUNCTION: SHH 0x108944d0
 {
 
@@ -76,7 +76,7 @@ bool THavokRagdollManager::LoadRagdollMapping(hkaSkeleton* pHkSkelChar) // FUNCT
 
 	return true;
 }
-
+// Returns the offset from the owner to an active ragdoll's first mapped bone after the root, or else zero.
 TVector THavokRagdollManager::GetRenderOffset() // FUNCTION: SHH 0x10894570
 {
 	if (m_pRagdoll && m_pMapping && m_pRagdoll->m_hvkSkel && m_pRagdoll->GetActive())
@@ -97,7 +97,7 @@ TVector THavokRagdollManager::GetRenderOffset() // FUNCTION: SHH 0x10894570
 	}
 	return TVector::ZERO;
 }
-
+// Fixes a ragdoll bone in place, so that physics can't move it. Always returns false, even on success.
 bool THavokRagdollManager::FreezeTranslationOfRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x108946b0
 {
 	if (GetRagdoll())
@@ -107,7 +107,7 @@ bool THavokRagdollManager::FreezeTranslationOfRagdollBone(const TIDString& boneN
 	return false;
 }
 
-
+// Moves a frozen ragdoll bone to a new position and rotation. bUpdateAllRigidBodies is ignored.
 void THavokRagdollManager::SetTranslationOfFrozenRagdollBone(const TIDString& boneName, const TMatrix4& modelToWorld, bool bUpdateAllRigidBodies) // FUNCTION: SHH 0x108946f0
 {
 	if (GetRagdoll())
@@ -115,7 +115,7 @@ void THavokRagdollManager::SetTranslationOfFrozenRagdollBone(const TIDString& bo
 }
 
 
-
+// Lets physics move a frozen ragdoll bone again. Always returns false, even if the bone was found and released.
 bool THavokRagdollManager::UnfreezeTranslationOfRagdollBone(const TIDString& boneName) // FUNCTION: SHH 0x10894730
 {
 	if (GetRagdoll())
@@ -125,7 +125,7 @@ bool THavokRagdollManager::UnfreezeTranslationOfRagdollBone(const TIDString& bon
 	return false;
 }
 
-
+// Lists the names of all ragdoll bones. There must be a ragdoll.
 void THavokRagdollManager::GetRagdollBoneNames(TArray<TIDString>& ragdollBoneNames) // FUNCTION: SHH 0x10894770
 {
 	ragdollBoneNames.Clear();
@@ -134,7 +134,7 @@ void THavokRagdollManager::GetRagdollBoneNames(TArray<TIDString>& ragdollBoneNam
 		ragdollBoneNames.Add(TIDString(GetRagdoll()->GetRagdollBoneName(i)));
 	}
 }
-
+// Returns true only if there is no ragdoll. Contrary to the name, a ragdoll at rest gives false.
 bool THavokRagdollManager::NoRagdollOrAtRest() const // FUNCTION: SHH 0x10894820
 {
 	// Retail tests for absence again before it considers the ragdoll's activity (R36).

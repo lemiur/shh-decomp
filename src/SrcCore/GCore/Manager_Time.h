@@ -5,7 +5,7 @@
 #include "../../Slayer/Standard/StdDynArray.h"
 
 struct TGameStatus;
-
+// Turns real time into game time: time scales, the debug freeze with single steps, and a debug stopwatch.
 struct TManager_Time : public TManager_Base /* +0x0 */ {
 	TManager_Time(TGameStatus* pStatus); // manager_time.cpp:46
 	virtual ~TManager_Time(); // override, manager_time.cpp:72
@@ -51,7 +51,7 @@ protected:
 	int m_holdTicks; /* +0x07C */
 	float m_targetTimeScale; /* +0x080 */
 }; // sizeof 0x88
-
+// Goes back to the time scale before the last push, over nTicks ticks, or to normal speed if none is left.
 inline void TManager_Time::TimeScalePop(int nTicks) // FUNCTION: SHH 0x1021ba30
 {
 	if (isTimeModified)
@@ -82,7 +82,7 @@ inline void TManager_Time::TimeScalePop(int nTicks) // FUNCTION: SHH 0x1021ba30
 		m_scaleDynamicTicks = 0;
 	}
 }
-
+// Moves to a new time scale over nTicks ticks, or at once for 0, and saves the old one for TimeScalePop().
 inline void TManager_Time::TimeScalePush(int nTicks, float scale) // FUNCTION: SHH 0x1021b9a0
 {
 	if (m_timeToPop > 0.0)

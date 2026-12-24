@@ -2,7 +2,7 @@
 #define TMESHINFO_H
 #include "StdAssert.h"
 #include "../../GMesh/GMMeshSpec.h"
-
+// One mesh a character can use, with its low-resolution version, dialogue tag and ragdoll.
 struct TMeshReference {
 	char* m_Description;
 	char* m_pMeshNameHR;
@@ -34,8 +34,8 @@ struct TCharacterInformation {
 
 
 
-
-
+// Fills dst with the descriptions of the character's meshes, followed by a 0, and returns how many there are.
+// The caller must provide enough room.
 inline int TCharacterInformation::Get_StringList(const char** dst)
 {
 	int count = 0;
@@ -44,7 +44,7 @@ inline int TCharacterInformation::Get_StringList(const char** dst)
 	dst[count] = 0;
 	return count;
 }
-
+// Returns the description of the given mesh. The index must be below MAX_MESHES (10).
 inline const char* TCharacterInformation::GetCurrentDescription(int meshIndex) // FUNCTION: SHH 0x105c78d0
 {
 	ASSERTMSG(meshIndex >= 0 && meshIndex < MAX_MESHES, TString("Error - meshIndex not set properly."));
@@ -61,7 +61,7 @@ inline char* TCharacterInformation::Get_MeshName(int index, bool preferLowRes) /
 	}
 	return 0;
 }
-
+// Returns the speaker tag used for the given mesh in dialogue, or 0 if there is no such mesh.
 inline char* TCharacterInformation::Get_DialogueTag(int index)
 {
 	for (int i = 0; m_dMeshData[i].m_Description; i++)
@@ -71,7 +71,7 @@ inline char* TCharacterInformation::Get_DialogueTag(int index)
 	}
 	return 0;
 }
-
+// Returns the ragdoll name of the given mesh, or 0 if there is no such mesh.
 inline char* TCharacterInformation::Get_RagdollName(int index)
 {
 	for (int i = 0; m_dMeshData[i].m_Description; i++)
@@ -81,7 +81,7 @@ inline char* TCharacterInformation::Get_RagdollName(int index)
 	}
 	return 0;
 }
-
+// Points the spec at the given mesh in pPath (low-resolution if wanted and available) and at its ragdoll.
 inline void TCharacterInformation::CreateMeshSpec(TGMMeshSpec& spec, const char* pPath, int identifier, bool lowres) // FUNCTION: SHH 0x1053a970
 {
 	spec.m_file.SetPath(pPath);
@@ -89,7 +89,7 @@ inline void TCharacterInformation::CreateMeshSpec(TGMMeshSpec& spec, const char*
 	spec.m_file.SetFile(Get_MeshName(identifier, lowres));
 	spec.m_ragdollName = Get_RagdollName(identifier);
 }
-
+// Returns the suffix of a texture set, counted from 1, or 0 for index 0.
 inline char* TCharacterInformation::Get_TextureSuffix(int index)
 {
 	return index ? m_textureSet[index - 1] : 0;

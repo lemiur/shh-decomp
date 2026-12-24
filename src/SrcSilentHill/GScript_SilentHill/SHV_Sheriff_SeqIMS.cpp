@@ -7,7 +7,7 @@ short sq_idx_IMS_Sheriff_Chair_Idle;
 
 
 
-
+// Loop of the sheriff sitting in the torture chair.
 SCRIPT_SEQUENCE(seq_IMS_Sheriff_Chair_Idle, char_script_Sheriff, "IMS_Sheriff_Chair_Idle", sq_idx_IMS_Sheriff_Chair_Idle) // FUNCTION: SHH 0x1091f080 ??0seq_IMS_Sheriff_Chair_Idle@seq_IMS_Sheriff_Chair_Idle_namespace@@QAE@XZ
 
 SCRIPT_SEQUENCE_INIT(seq_IMS_Sheriff_Chair_Idle) // FUNCTION: SHH 0x1091f0d0 ?Init@seq_IMS_Sheriff_Chair_Idle@seq_IMS_Sheriff_Chair_Idle_namespace@@UAEXXZ

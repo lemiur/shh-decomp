@@ -5,7 +5,7 @@
 #include "../../SrcCore/GScriptCore/ScriptAPIDefs.h"
 #include "StdMathTrig.h"
 #include "StdTime.h"
-
+// Rib swing at close range. The ribs do damage in frames 38 to 53. Offers the target a dodge to the right.
 short sq_idx_Smog_RibAttack;
 SCRIPT_SEQUENCE(seq_Smog_RibAttack, char_script_Smog, "Smog_RibAttack", sq_idx_Smog_RibAttack) // FUNCTION: SHH 0x109dc8c0
 
@@ -43,8 +43,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_RibAttack, char_script_Smog) // FUNCTION: SHH 0x10
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_RibAttack)
 
-
-
+// Variant of the rib swing with a shorter damage window (frames 43 to 48), after which the animation nearly
+// stops for a few frames. The target is offered a dodge to either side.
 short sq_idx_Smog_RibAttack_Desperation;
 SCRIPT_SEQUENCE(seq_Smog_RibAttack_Desperation, char_script_Smog, "Smog_RibAttack_Desperation", sq_idx_Smog_RibAttack_Desperation) // FUNCTION: SHH 0x109dce40
 
@@ -97,9 +97,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_RibAttack_Desperation)
 
 
 
-
-
-
+// Wind-up of the bellow attack: the Smog breathes in, at double animation speed, and then goes on to
+// Smog_BellowAttack. Its lungs are vulnerable from frame 135 to 244. It turns toward the target only in frames
+// 240 to 242.
 short sq_idx_Smog_BellowAttack_In;
 SCRIPT_SEQUENCE(seq_Smog_BellowAttack_In, char_script_Smog, "Smog_BellowAttack_In", sq_idx_Smog_BellowAttack_In) // FUNCTION: SHH 0x109dd470
 
@@ -140,8 +140,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_BellowAttack_In, char_script_Smog) // FUNCTION: SH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_BellowAttack_In)
 
-
-
+// Main part of the bellow attack: breathes smoke and fires a projectile every third tick at a target in front.
+// Ends with the animation, after 200 ticks, or when the target is stunned or leaves the 160-degree arc.
 short sq_idx_Smog_BellowAttack;
 SCRIPT_SEQUENCE(seq_Smog_BellowAttack, char_script_Smog, "Smog_BellowAttack", sq_idx_Smog_BellowAttack) // FUNCTION: SHH 0x109dda70
 
@@ -203,8 +203,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_BellowAttack, char_script_Smog) // FUNCTION: SHH 0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_BellowAttack)
 
-
-
+// End of the bellow attack. The smoke breath starts again for the first five frames, then stops, and the Smog
+// returns to its normal state.
 short sq_idx_Smog_BellowAttack_Out;
 SCRIPT_SEQUENCE(seq_Smog_BellowAttack_Out, char_script_Smog, "Smog_BellowAttack_Out", sq_idx_Smog_BellowAttack_Out) // FUNCTION: SHH 0x109de120
 
@@ -237,8 +237,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_BellowAttack_Out, char_script_Smog) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_BellowAttack_Out)
 
-
-
+// Pose layer that turns the bellow toward the target, up to 90 degrees to each side. The aim starts straight
+// ahead and follows the target gradually.
 short sq_idx_Smog_BellowAttack_AimBlends;
 SCRIPT_SEQUENCE(seq_Smog_BellowAttack_AimBlends, char_script_Smog, "Smog_BellowAttack_AimBlends", sq_idx_Smog_BellowAttack_AimBlends) // FUNCTION: SHH 0x109de5d0
 
@@ -288,8 +288,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Smog_BellowAttack_AimBlends)
 
 
 
-
-
+// Taunt before the vomit attack; leads into Smog_VomitBlast. The Smog counts as blocking while it plays, and
+// its smoke stays on for the first 200 ticks.
 short sq_idx_Smog_Taunt_Vomit;
 SCRIPT_SEQUENCE(seq_Smog_Taunt_Vomit, char_script_Smog, "Smog_Taunt_Vomit", sq_idx_Smog_Taunt_Vomit) SCRIPT_SEQUENCE_INIT(seq_Smog_Taunt_Vomit) m_defaultCategory.Set(_sqcat_attack); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "Smog_RSaw"; m_speed = 1.4f; SCRIPT_SEQUENCE_EVENTS(seq_Smog_Taunt_Vomit) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Enter), c.CurSequence_SetCategory(_sqcat_block, true, -1); c.tSmokeResidualTimer = 200;) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::Exit), c.CurSequence_SetCategory(4, false, -1);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.Blend(sq_idx_Smog_VomitBlast, 0, 10, false);) SCRIPT_SEQUENCE_EVENT(seq_Smog_Taunt_Vomit, char_script_Smog, TFrameRangeCondition condition(0, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_Smog_Taunt_Vomit, char_script_Smog) SCRIPT_SEQUENCE_INSTANCE(seq_Smog_Taunt_Vomit) // FUNCTION: SHH 0x109dea00 // FUNCTION: SHH 0x109dea50 // FUNCTION: SHH 0x109dea90 // FUNCTION: SHH 0x109deb70 // FUNCTION: SHH 0x109deb90 // FUNCTION: SHH 0x109debd0 // FUNCTION: SHH 0x109dec00 // FUNCTION: SHH 0x109dec30 // FUNCTION: SHH 0x109dec50
 
@@ -317,8 +317,8 @@ SCRIPT_SEQUENCE(seq_Smog_Taunt_Vomit, char_script_Smog, "Smog_Taunt_Vomit", sq_i
 
 
 
-
-
+// Vomit attack that cannot be blocked: turns toward the target for the first frames, then sprays acid from the
+// chest and fires one projectile at frame 43. It uses the rib swing animation.
 short sq_idx_Smog_VomitBlast;
 SCRIPT_SEQUENCE(seq_Smog_VomitBlast, char_script_Smog, "Smog_VomitBlast", sq_idx_Smog_VomitBlast) // FUNCTION: SHH 0x109dec80
 
@@ -350,8 +350,8 @@ SCRIPT_SEQUENCE_TICK(seq_Smog_VomitBlast, char_script_Smog) // FUNCTION: SHH 0x1
 SCRIPT_SEQUENCE_INSTANCE(seq_Smog_VomitBlast)
 
 
-
-
+// Area blast around the Smog. From frame 70 to 110 the legs and ribs do damage with enlarged capsules, and from
+// frame 70 to 101 the lungs are vulnerable. The target can roll back before the blast.
 short sq_idx_Smog_SmokeBurst;
 SCRIPT_SEQUENCE(seq_Smog_SmokeBurst, char_script_Smog, "Smog_SmokeBurst", sq_idx_Smog_SmokeBurst) // FUNCTION: SHH 0x109df340
 

@@ -74,7 +74,7 @@ const char* UI_LANGUAGES[] = { "English", "French", "Italian", "German", "Spanis
 
 
 
-
+// Returns the x position of the quad's left edge.
 float _UI::TUISimpleRenderParameters::GetLeftMostPoint() // FUNCTION: SHH 0x107cb790
 {
 	float fLeft = static_cast<float>(INT_MAX);
@@ -87,7 +87,7 @@ float _UI::TUISimpleRenderParameters::GetLeftMostPoint() // FUNCTION: SHH 0x107c
 
 	return fLeft;
 }
-
+// Returns the x position of the quad's right edge, or 0 if the whole quad is left of 0.
 float _UI::TUISimpleRenderParameters::GetRightMostPoint() // FUNCTION: SHH 0x107cb800
 {
 	float fRight = 0.0f;
@@ -100,7 +100,7 @@ float _UI::TUISimpleRenderParameters::GetRightMostPoint() // FUNCTION: SHH 0x107
 
 	return fRight;
 }
-
+// Returns the y position of the quad's top edge. y grows downwards.
 float _UI::TUISimpleRenderParameters::GetTopMostPoint() // FUNCTION: SHH 0x107cb870
 {
 	float fTop = static_cast<float>(INT_MAX);
@@ -113,7 +113,7 @@ float _UI::TUISimpleRenderParameters::GetTopMostPoint() // FUNCTION: SHH 0x107cb
 
 	return fTop;
 }
-
+// Returns the y position of the quad's bottom edge, or 0 if the whole quad is above 0.
 float _UI::TUISimpleRenderParameters::GetBottomMostPoint() // FUNCTION: SHH 0x107cb8e0
 {
 	float fBottom = 0.0f;
@@ -126,7 +126,7 @@ float _UI::TUISimpleRenderParameters::GetBottomMostPoint() // FUNCTION: SHH 0x10
 
 	return fBottom;
 }
-
+// Returns the width of the box around the quad.
 float _UI::TUISimpleRenderParameters::GetWidth() // FUNCTION: SHH 0x107cb950
 {
 	return MAbs(GetLeftMostPoint() - GetRightMostPoint());
@@ -139,15 +139,15 @@ float _UI::TUISimpleRenderParameters::GetCenterX() // FUNCTION: SHH 0x107cba10
 {
 	return (GetLeftMostPoint() + GetRightMostPoint()) / 2.0f;
 }
-
+// Returns the y position halfway between the top and bottom edges.
 float _UI::TUISimpleRenderParameters::GetCenterY() // FUNCTION: SHH 0x107cba40
 {
 	return (GetTopMostPoint() + GetBottomMostPoint()) / 2.0f;
 }
 
 
-
-
+// Shifts the quad so that its left edge, right edge or center lies at x = 0. Any other justification leaves it
+// where it is.
 void _UI::TUISimpleRenderParameters::JustifyHorizontally(UIJustification eJustification) // FUNCTION: SHH 0x107cba70
 {
 	float x;
@@ -172,7 +172,7 @@ void _UI::TUISimpleRenderParameters::JustifyHorizontally(UIJustification eJustif
 		VertexList[i].position.x -= x;
 	}
 }
-
+// Shifts the quad so that its top (Justify_Left), bottom (Justify_Right) or center lies at y = 0.
 void _UI::TUISimpleRenderParameters::JustifyVertically(UIJustification eJustification) // FUNCTION: SHH 0x107cbb20
 {
 	float y;
@@ -198,7 +198,7 @@ void _UI::TUISimpleRenderParameters::JustifyVertically(UIJustification eJustific
 	}
 }
 
-
+// Turns the quad clockwise about its center. Meant for an upright quad, whose width and height it uses.
 void _UI::TUISimpleRenderParameters::Rotate(int degrees) // FUNCTION: SHH 0x107cbbd0
 {
 	if (degrees == 0)
@@ -227,19 +227,19 @@ void _UI::TUISimpleRenderParameters::Rotate(int degrees) // FUNCTION: SHH 0x107c
 
 
 
-
+// Mirrors the quad left to right by swapping the x positions of its corners.
 void _UI::TUISimpleRenderParameters::InvertHorizontally() // FUNCTION: SHH 0x107cc010
 {
 	std::swap(VertexList[0].position.x, VertexList[2].position.x);
 	std::swap(VertexList[1].position.x, VertexList[3].position.x);
 }
-
+// Mirrors the quad top to bottom by swapping the y positions of its corners.
 void _UI::TUISimpleRenderParameters::InvertVertically() // FUNCTION: SHH 0x107cc090
 {
 	std::swap(VertexList[0].position.y, VertexList[1].position.y);
 	std::swap(VertexList[2].position.y, VertexList[3].position.y);
 }
-
+// Moves the quad by the x and y of renderPosition.
 void _UI::TUISimpleRenderParameters::AdjustRenderPosition(const TVector& renderPosition) // FUNCTION: SHH 0x107cc110
 {
 	for (int i = 0; i < 4; ++i)
@@ -251,12 +251,12 @@ void _UI::TUISimpleRenderParameters::AdjustRenderPosition(const TVector& renderP
 
 
 
-
+// Remembers the manager that will create the text colors.
 _UI::TUITextColorSerializer::TUITextColorSerializer(IUIManager* pManager) // FUNCTION: SHH 0x107cc1a0
 	: m_pManager(pManager)
 {
 }
-
+// Creates and reads the text color for an XML tag. Returns 0 if the tag is not a text color.
 _UI::TUITextColor* _UI::TUITextColorSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc1c0
 {
 	TUIElement* pElement = m_pManager->ConstructCustomElements(f, name, true, 0);
@@ -271,12 +271,12 @@ _UI::TUITextColor* _UI::TUITextColorSerializer::operator()(TXMLPropertyFormatter
 	}
 	return 0;
 }
-
+// Remembers the manager that will create the fonts.
 _UI::TUIFontSerializer::TUIFontSerializer(IUIManager* pManager) // FUNCTION: SHH 0x107cc240
 	: m_pManager(pManager)
 {
 }
-
+// Creates and reads the font for an XML tag. Returns 0 if the tag is not a font.
 _UI::TUIFont* _UI::TUIFontSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc260
 {
 	TUIElement* pElement = m_pManager->ConstructCustomElements(f, name, true, 0);
@@ -291,7 +291,7 @@ _UI::TUIFont* _UI::TUIFontSerializer::operator()(TXMLPropertyFormatter& f, const
 	}
 	return 0;
 }
-
+// Remembers the parent and screen that new controllers will belong to.
 _UI::TUIControllerSerializer::TUIControllerSerializer(TUIController* pParent, TUIScreen* pScreen, IUIManager* pManager) // FUNCTION: SHH 0x107cc2e0
 	: m_pParent(pParent), m_pScreen(pScreen), m_pManager(pManager)
 {
@@ -300,7 +300,7 @@ _UI::TUIControllerSerializer::TUIControllerSerializer(TUIController* pParent, TU
 
 
 
-
+// Creates and reads the controller for an XML tag. Returns 0 if the manager doesn't know the tag.
 _UI::TUIController* _UI::TUIControllerSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc310
 {
 	return m_pManager->ConstructCustomControllers(f, name, m_pParent, m_pScreen, true);
@@ -308,7 +308,7 @@ _UI::TUIController* _UI::TUIControllerSerializer::operator()(TXMLPropertyFormatt
 
 
 
-
+// Remembers the parent and screen that new screen items will belong to.
 _UI::TUIScreenItemSerializer::TUIScreenItemSerializer(TUIScreenItem* pParent, TUIScreen* pScreen, IUIManager* pManager) // FUNCTION: SHH 0x107cc350
 	: m_pParent(pParent), m_pScreen(pScreen), m_pManager(pManager)
 {
@@ -317,7 +317,7 @@ _UI::TUIScreenItemSerializer::TUIScreenItemSerializer(TUIScreenItem* pParent, TU
 
 
 
-
+// Creates and reads the screen item for an XML tag. Returns 0 if the manager doesn't know the tag.
 _UI::TUIScreenItem* _UI::TUIScreenItemSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc380
 {
 	return m_pManager->ConstructCustomScreenItems(f, name, m_pParent, m_pScreen, true);
@@ -325,13 +325,13 @@ _UI::TUIScreenItem* _UI::TUIScreenItemSerializer::operator()(TXMLPropertyFormatt
 
 
 
-
+// Remembers the screen list that new screens will belong to.
 _UI::TUIScreenSerializer::TUIScreenSerializer(TUIScreenList* pScreenList, IUIManager* pManager) // FUNCTION: SHH 0x107cc3c0
 	: m_pScreenList(pScreenList), m_pManager(pManager)
 {
 }
 
-
+// Creates and reads the screen for an XML tag. Returns 0 if the tag is not a screen.
 _UI::TUIScreen* _UI::TUIScreenSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc3f0
 {
 	return m_pManager->ConstructCustomScreens(f, name, m_pScreenList, true);
@@ -339,13 +339,13 @@ _UI::TUIScreen* _UI::TUIScreenSerializer::operator()(TXMLPropertyFormatter& f, c
 
 
 
-
+// Remembers the screen that new input triggers will belong to.
 _UI::TUIInputTriggerSerializer::TUIInputTriggerSerializer(TUIScreen* pScreen, IUIManager* pManager) // FUNCTION: SHH 0x107cc430
 	: m_pScreen(pScreen), m_pManager(pManager)
 {
 }
 
-
+// Creates and reads the input trigger for an XML tag. Returns 0 if the tag is not an input trigger.
 _UI::TUIInputTrigger* _UI::TUIInputTriggerSerializer::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x107cc460
 {
 	TUIElement* pElement = m_pManager->ConstructCustomElements(f, name, true, m_pScreen);
@@ -360,17 +360,17 @@ _UI::TUIInputTrigger* _UI::TUIInputTriggerSerializer::operator()(TXMLPropertyFor
 	}
 	return 0;
 }
-
+// Starts without a name.
 _UI::TUIElement::TUIElement() // FUNCTION: SHH 0x107cc4f0
 {
 }
 
-
+// Nothing to release beyond the name.
 _UI::TUIElement::~TUIElement() // FUNCTION: SHH 0x107cc550
 {
 }
 
-
+// Returns this element if it has the given name, or 0. Classes with children search those too.
 _UI::TUIElement* _UI::TUIElement::Find(const TIDString& name) // FUNCTION: SHH 0x107cc5b0
 {
 	if (name == GetName())
@@ -380,12 +380,12 @@ _UI::TUIElement* _UI::TUIElement::Find(const TIDString& name) // FUNCTION: SHH 0
 
 
 
-
+// Reads the element's name, by which screens and controllers refer to it.
 void _UI::TUIElement::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107cc660 // The formatter call agrees but its inline expansion reserves a different stack frame.
 {
 	f.XML_Attr("Name", m_name);
 }
-
+// Adds the element's name to an option list.
 void _UI::TUIElement::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107cc690
 {
 	aOptionsList.Opt_AddIDString("Name", m_name, 0);
@@ -393,16 +393,16 @@ void _UI::TUIElement::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x
 
 
 
-
+// Starts as white.
 _UI::TUITextColor::TUITextColor() // FUNCTION: SHH 0x107cc6d0
 {
 	m_color = TColor::White();
 }
-
+// Nothing to release beyond the members.
 _UI::TUITextColor::~TUITextColor() // FUNCTION: SHH 0x107cc710
 {
 }
-
+// Reads the name and the four color channels.
 void _UI::TUITextColor::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107cc730 // The formatter calls agree but their inline expansion reserves different stack slots.
 {
 	TUIElement::XML_Serialize(f);
@@ -411,7 +411,7 @@ void _UI::TUITextColor::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH
 	f.XML_Attr("Green", m_color.g);
 	f.XML_Attr("Alpha", m_color.a);
 }
-
+// Adds the name and the color to an option list.
 void _UI::TUITextColor::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107cc7a0
 {
 	TUIElement::GetOptions(aOptionsList);
@@ -420,18 +420,18 @@ void _UI::TUITextColor::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 
 
 
 
-
+// Starts without a font name; XML_Serialize() reads it.
 _UI::TUIFont::TUIFont() // FUNCTION: SHH 0x107cc7f0
 {
 }
 
-
+// Reads the element's name and the font to load ("FileName").
 void _UI::TUIFont::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107cc850 // The formatter call agrees but its inline expansion reserves a different stack frame.
 {
 	TUIElement::XML_Serialize(f);
 	f.XML_Attr("FileName", m_fontName);
 }
-
+// Adds the element's name and the font name to an option list.
 void _UI::TUIFont::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107cc890
 {
 	TUIElement::GetOptions(aOptionsList);
@@ -440,18 +440,18 @@ void _UI::TUIFont::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107
 
 
 
-
+// Starts empty, as part of the given screen list.
 _UI::TUIScreen::TUIScreen(TUIScreenList* pScreenList) // FUNCTION: SHH 0x107cc8e0
 	: m_pScreenList(pScreenList)
 {
 }
-
+// Deletes the screen's controllers and items.
 _UI::TUIScreen::~TUIScreen() // FUNCTION: SHH 0x107cc970
 {
 	ClearAndDelete(m_dControllers);
 	ClearAndDelete(m_dScreenItems);
 }
-
+// Reads the first input focus, the controller to trigger on entry, and the screen's items and controllers.
 void _UI::TUIScreen::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107cca20
 {
 	TUIElement::XML_Serialize(f);
@@ -460,14 +460,14 @@ void _UI::TUIScreen::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x
 	f.XML_ElementInstanceList(TUIScreenItemSerializer(0, this, GetManager()), m_dScreenItems, INT_MAX);
 	f.XML_ElementInstanceList(TUIControllerSerializer(0, this, GetManager()), m_dControllers, INT_MAX);
 }
-
+// Adds the name, the first input focus and the controller to trigger on entry to an option list.
 void _UI::TUIScreen::GetOptions(TOptionsList& aOptionsList) // FUNCTION: SHH 0x107ccae0
 {
 	TUIElement::GetOptions(aOptionsList);
 	aOptionsList.Opt_AddIDString("FirstFocus", m_currentFocus, 0);
 	aOptionsList.Opt_AddIDString("TriggerOnGainFocus", m_triggerOnGainFocus, 0);
 }
-
+// Precaches what the screen's controllers and items use.
 void _UI::TUIScreen::PreCache() // FUNCTION: SHH 0x107ccb50
 {
 	for (int i = 0, nControllers = m_dControllers.Length(); i < nControllers; ++i)
@@ -480,7 +480,7 @@ void _UI::TUIScreen::PreCache() // FUNCTION: SHH 0x107ccb50
 		m_dScreenItems[i]->PreCache();
 	}
 }
-
+// Deletes the controllers and items that live in the level heap; the others free only their level data.
 void _UI::TUIScreen::FreeLevelData() // FUNCTION: SHH 0x107ccc00
 {
 	for (int i = m_dControllers.Length() - 1; i >= 0; i--)
@@ -509,7 +509,7 @@ void _UI::TUIScreen::FreeLevelData() // FUNCTION: SHH 0x107ccc00
 		}
 	}
 }
-
+// Sets up the controllers first, then the items.
 void _UI::TUIScreen::Init() // FUNCTION: SHH 0x107ccda0
 {
 	for (int i = 0, nControllers = m_dControllers.Length(); i < nControllers; ++i)
@@ -522,7 +522,7 @@ void _UI::TUIScreen::Init() // FUNCTION: SHH 0x107ccda0
 		m_dScreenItems[i]->Init();
 	}
 }
-
+// Readies the controllers and items for the level that has just been loaded.
 void _UI::TUIScreen::InitInLevel() // FUNCTION: SHH 0x107cce50
 {
 	for (int i = 0, nControllers = m_dControllers.Length(); i < nControllers; ++i)
@@ -535,7 +535,7 @@ void _UI::TUIScreen::InitInLevel() // FUNCTION: SHH 0x107cce50
 		m_dScreenItems[i]->InitInLevel();
 	}
 }
-
+// Updates the controllers first, then the items.
 void _UI::TUIScreen::Tick(float elapsed) // FUNCTION: SHH 0x107ccf00
 {
 	for (int i = 0, nControllers = m_dControllers.Length(); i < nControllers; ++i)
@@ -548,7 +548,7 @@ void _UI::TUIScreen::Tick(float elapsed) // FUNCTION: SHH 0x107ccf00
 		m_dScreenItems[i]->Tick(elapsed);
 	}
 }
-
+// Draws every item, each followed by its children.
 void _UI::TUIScreen::Render() // FUNCTION: SHH 0x107ccfc0
 {
 	for (int i = 0, nItems = m_dScreenItems.Length(); i < nItems; ++i)
@@ -557,7 +557,7 @@ void _UI::TUIScreen::Render() // FUNCTION: SHH 0x107ccfc0
 		m_dScreenItems[i]->RenderChildren();
 	}
 }
-
+// Finds an item or controller by name, children included. Items are searched first. Returns 0 if absent.
 _UI::TUIElement* _UI::TUIScreen::GetElement(const TIDString& name) const // FUNCTION: SHH 0x107cd040
 {
 	if (name.IsEmpty())
@@ -581,44 +581,44 @@ _UI::TUIElement* _UI::TUIScreen::GetElement(const TIDString& name) const // FUNC
 
 	return 0;
 }
-
+// Finds a controller by name. Returns 0 if there is none, or if the name belongs to a screen item.
 _UI::TUIController* _UI::TUIScreen::GetController(const TIDString& name) const // FUNCTION: SHH 0x107cd140
 {
 	return rtti_cast<TUIController>(GetElement(name));
 }
-
+// Same as the other overload, for a name given as plain text.
 _UI::TUIController* _UI::TUIScreen::GetController(const char* name) const // FUNCTION: SHH 0x107cd170
 {
 	return GetController(TIDStringLiteral(name));
 }
-
+// Finds a screen item by name. Returns 0 if there is none, or if the name belongs to a controller.
 _UI::TUIScreenItem* _UI::TUIScreen::GetScreenItem(const TIDString& name) const // FUNCTION: SHH 0x107cd1e0
 {
 	return rtti_cast<TUIScreenItem>(GetElement(name));
 }
-
+// Same as the other overload, for a name given as plain text.
 _UI::TUIScreenItem* _UI::TUIScreen::GetScreenItem(const char* name) const // FUNCTION: SHH 0x107cd210
 {
 	return GetScreenItem(TIDStringLiteral(name));
 }
-
+// Returns the interface manager that owns the screen list.
 _UI::IUIManager* _UI::TUIScreen::GetManager() const // FUNCTION: SHH 0x107cd280
 {
 	return m_pScreenList->GetManager();
 }
-
+// Sets the focus without telling the old or new listener. Ignores names that are not input listeners.
 void _UI::TUIScreen::SetInputFocus(TIDString newFocusName) // FUNCTION: SHH 0x107cd2a0
 {
 	TUIControllerInputListener* pNewFocus = rtti_cast<TUIControllerInputListener>(GetController(newFocusName));
 	if (pNewFocus)
 		m_currentFocus = pNewFocus->GetName();
 }
-
+// Moves the input focus to the named listener. An unknown name leaves the screen without a focus.
 void _UI::TUIScreen::ChangeInputFocus(TIDString newFocusName, bool bForceRefresh) // FUNCTION: SHH 0x107cd340
 {
 	ChangeInputFocus(rtti_cast<TUIControllerInputListener>(GetController(newFocusName)), bForceRefresh);
 }
-
+// Moves the focus and tells both listeners; 0 clears it. bForceRefresh tells a listener that has it already.
 void _UI::TUIScreen::ChangeInputFocus(_UI::TUIControllerInputListener* pNewFocus, bool bForceRefresh) // FUNCTION: SHH 0x107cd3b0
 {
 	if (pNewFocus && pNewFocus->GetName() == GetCurrentInputFocus())
@@ -647,7 +647,7 @@ void _UI::TUIScreen::ChangeInputFocus(_UI::TUIControllerInputListener* pNewFocus
 
 }
 
-
+// Fires the screen's entry trigger and tells the focused listener that it has the input focus.
 void _UI::TUIScreen::OnEnterScreen() // FUNCTION: SHH 0x107cd620
 {
 	TUIController* pController = GetController(GetTriggerOnGainFocus());
@@ -662,7 +662,7 @@ void _UI::TUIScreen::OnEnterScreen() // FUNCTION: SHH 0x107cd620
 		pInputListener->OnGainedInputFocus();
 	}
 }
-
+// Tells the focused listener that it has lost the input focus. The screen remembers the focus.
 void _UI::TUIScreen::OnLeaveScreen() // FUNCTION: SHH 0x107cd6f0
 {
 	TUIControllerInputListener* pInputListener = rtti_cast<TUIControllerInputListener>(GetController(GetCurrentInputFocus()));
@@ -766,7 +766,7 @@ void _UI::TUIScreen::OnLeaveScreen() // FUNCTION: SHH 0x107cd6f0
 
 
 
-
+// Starts without screens. The foreground and background screens are enabled from the start.
 _UI::TUIScreenList::TUIScreenList(IUIManager* pManager) // FUNCTION: SHH 0x107cd770
 	: m_pManager(0), m_pCurrentScreen(0), m_pForegroundScreen(0), m_pBackgroundScreen(0), m_bForegroundScreenEnabled(true), m_bBackgroundScreenEnabled(true)
 {
@@ -778,7 +778,7 @@ _UI::TUIScreenList::~TUIScreenList() // FUNCTION: SHH 0x107cd880
 	ClearAndDelete(m_dTextColors);
 	ClearAndDelete(m_dFonts);
 }
-
+// Reads the text colors, fonts, screen files and the names of the first, foreground and background screens.
 void _UI::TUIScreenList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x107cd960
 {
 	f.XML_ElementInstanceList(TUITextColorSerializer(GetManager()), m_dTextColors, INT_MAX);
@@ -788,7 +788,7 @@ void _UI::TUIScreenList::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SH
 	f.XML_Attr("ForegroundScreen", m_foregroundScreen);
 	f.XML_Attr("BackgroundScreen", m_backgroundScreen);
 }
-
+// Loads every font in the list through the font manager.
 void _UI::TUIScreenList::InitializeFonts() // FUNCTION: SHH 0x107cda30
 {
 	for (int i = 0; i < m_dFonts.Length(); ++i)
@@ -796,7 +796,7 @@ void _UI::TUIScreenList::InitializeFonts() // FUNCTION: SHH 0x107cda30
 		TGO::GetFontManager()->LoadFont(m_dFonts[i]->GetFontName());
 	}
 }
-
+// Loads the screens from their XML files, once. A screen whose file can't be read is left out.
 void _UI::TUIScreenList::LoadScreens() // FUNCTION: SHH 0x107cda90
 {
 	if (m_dScreenList.IsEmpty())
@@ -823,7 +823,7 @@ void _UI::TUIScreenList::LoadScreens() // FUNCTION: SHH 0x107cda90
 
 
 }
-
+// Precaches the screen files, loads the screens and precaches what they use.
 void _UI::TUIScreenList::PreCache() // FUNCTION: SHH 0x107cdcc0
 {
 	for (int i = 0, maxLength = m_dScreenXMLFileList.Length(); i < maxLength; ++i)
@@ -842,7 +842,7 @@ void _UI::TUIScreenList::PreCache() // FUNCTION: SHH 0x107cdcc0
 	for (int i = 0; i < m_dScreenList.Length(); ++i)
 		m_dScreenList[i]->PreCache();
 }
-
+// Deletes the screens that live in the level heap; the others free only their level data.
 void _UI::TUIScreenList::FreeLevelData() // FUNCTION: SHH 0x107cdf00
 {
 	for (int i = m_dScreenList.Length() - 1; i >= 0; i--)
@@ -858,7 +858,7 @@ void _UI::TUIScreenList::FreeLevelData() // FUNCTION: SHH 0x107cdf00
 		}
 	}
 }
-
+// Loads the fonts and screens, sets up the screens, and finds the foreground and background screens.
 void _UI::TUIScreenList::Init() // FUNCTION: SHH 0x107cdfd0
 {
 	InitializeFonts();
@@ -873,7 +873,7 @@ void _UI::TUIScreenList::Init() // FUNCTION: SHH 0x107cdfd0
 	m_pForegroundScreen = GetScreen(m_foregroundScreen);
 	m_pBackgroundScreen = GetScreen(m_backgroundScreen);
 }
-
+// Readies every screen for the level and switches to the first screen.
 void _UI::TUIScreenList::InitInLevel() // FUNCTION: SHH 0x107ce070
 {
 	int nScreens = m_dScreenList.Length();
@@ -885,7 +885,7 @@ void _UI::TUIScreenList::InitInLevel() // FUNCTION: SHH 0x107ce070
 
 	ChangeCurrentScreen(GetScreen(m_firstScreen));
 }
-
+// Leaves the current screen, so that there is no current screen.
 void _UI::TUIScreenList::Reset() // FUNCTION: SHH 0x107ce0e0
 {
 	if (m_pCurrentScreen) {
@@ -896,8 +896,8 @@ void _UI::TUIScreenList::Reset() // FUNCTION: SHH 0x107ce0e0
 
 
 
-
-
+// Updates the background, current and foreground screens, in that order. The background and foreground screens
+// are skipped when disabled.
 void _UI::TUIScreenList::Tick(float elapsed) // FUNCTION: SHH 0x107ce120
 {
 	if (m_bBackgroundScreenEnabled && m_pBackgroundScreen)
@@ -909,7 +909,7 @@ void _UI::TUIScreenList::Tick(float elapsed) // FUNCTION: SHH 0x107ce120
 	if (m_bForegroundScreenEnabled && m_pForegroundScreen)
 		m_pForegroundScreen->Tick(elapsed);
 }
-
+// Draws the background, current and foreground screens, in that order. There must be a current screen.
 void _UI::TUIScreenList::Render() // FUNCTION: SHH 0x107ce1b0
 {
 	if (m_bBackgroundScreenEnabled && m_pBackgroundScreen)
@@ -920,13 +920,13 @@ void _UI::TUIScreenList::Render() // FUNCTION: SHH 0x107ce1b0
 	if (m_bForegroundScreenEnabled && m_pForegroundScreen)
 		m_pForegroundScreen->Render();
 }
-
+// Switches to the named screen. Logs an error and changes nothing if it doesn't exist.
 void _UI::TUIScreenList::ChangeCurrentScreen(TIDString screenName) // FUNCTION: SHH 0x107ce220
 {
 	TUIScreen* pScreen = GetScreen(screenName);
 	ChangeCurrentScreen(pScreen);
 }
-
+// Switches to pScreen and sends UIEvent_ChangeScreen, unless it is current already. 0 only logs an error.
 void _UI::TUIScreenList::ChangeCurrentScreen(_UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107ce280
 {
 	if (!pScreen)
@@ -949,7 +949,7 @@ void _UI::TUIScreenList::ChangeCurrentScreen(_UI::TUIScreen* pScreen) // FUNCTIO
 
 	m_pManager->HandleEvent(UIEvent_ChangeScreen);
 }
-
+// Finds a screen by name. Returns 0 if there is none.
 _UI::TUIScreen* _UI::TUIScreenList::GetScreen(const TIDString& name) const // FUNCTION: SHH 0x107ce3a0
 {
 
@@ -962,7 +962,7 @@ _UI::TUIScreen* _UI::TUIScreenList::GetScreen(const TIDString& name) const // FU
 
 	return 0;
 }
-
+// Finds a text color by name. Returns 0 if there is none.
 _UI::TUITextColor* _UI::TUIScreenList::GetTextColor(const TIDString& name) const // FUNCTION: SHH 0x107ce4a0
 {
 
@@ -976,7 +976,7 @@ _UI::TUITextColor* _UI::TUIScreenList::GetTextColor(const TIDString& name) const
 	return 0;
 }
 
-
+// Finds an item by name in the current, foreground and background screens, in that order, or returns 0.
 _UI::TUIScreenItem* _UI::TUIScreenList::GetScreenItem(const TIDString& name) const // FUNCTION: SHH 0x107ce5a0
 {
 	TUIScreenItem* pItem = 0;
@@ -1000,8 +1000,8 @@ _UI::TUIScreenItem* _UI::TUIScreenList::GetScreenItem(const TIDString& name) con
 }
 
 
-
-
+// Finds a controller by name in the current, foreground and background screens, in that order, or returns 0.
+// There must be a current screen.
 _UI::TUIController* _UI::TUIScreenList::GetController(const TIDString& name) const // FUNCTION: SHH 0x107ce640
 {
 	TUIController* pController = m_pCurrentScreen->GetController(name);
@@ -1019,7 +1019,7 @@ _UI::TUIController* _UI::TUIScreenList::GetController(const TIDString& name) con
 	return pController;
 }
 
-
+// Triggers the named controller on behalf of pCaller. Logs an error if it doesn't exist.
 void _UI::TUIScreenList::TriggerController(const TIDString& name, _UI::TUIController* pCaller) // FUNCTION: SHH 0x107ce6c0
 {
 	if (name.IsEmpty())
@@ -1041,7 +1041,7 @@ void _UI::TUIScreenList::TriggerController(const TIDString& name, _UI::TUIContro
 
 
 }
-
+// Untriggers the named controller; pCaller is ignored. Logs an error if it doesn't exist.
 void _UI::TUIScreenList::UntriggerController(const TIDString& name, _UI::TUIController* pCaller) // FUNCTION: SHH 0x107ce7c0
 {
 	if (name.IsEmpty())
@@ -1143,7 +1143,7 @@ void _UI::TUIScreenList::UntriggerController(const TIDString& name, _UI::TUICont
 
 
 
-
+// Creates the camera for 3D interface items. It stands at the origin and covers the whole canvas.
 _UI::TUICamera::TUICamera() // FUNCTION: SHH 0x107ce8c0
 {
 	float width, height;
@@ -1160,23 +1160,23 @@ _UI::TUICamera::TUICamera() // FUNCTION: SHH 0x107ce8c0
 
 
 }
-
+// Marks the render camera for deletion.
 _UI::TUICamera::~TUICamera() // FUNCTION: SHH 0x107cea90
 {
 	m_pCamera->MarkForDeletion();
 	m_pCamera = 0;
 }
-
+// Adds the camera to the render list of the 3D interface items.
 void _UI::TUICamera::Tick(float elapsed) // FUNCTION: SHH 0x107ceac0
 {
 	m_pCamera->AddToRenderList(TRndScene::GetDefaultUI3DListID());
 }
-
+// Turns a screen position into a world position at the given depth, or on the near plane.
 void _UI::TUICamera::ProjectScreenToWorld(TVector& outPoint, const TVector2& inPoint, bool clipNearDepth, float depth) // FUNCTION: SHH 0x107ceae0
 {
 	m_pCamera->ProjectScreen2World(outPoint, inPoint, clipNearDepth, depth);
 }
-
+// Turns a world position into a screen position. Returns false if the point is out of view.
 bool _UI::TUICamera::ProjectWorldToScreen(TVector2& outPoint, const TVector& inPoint) // FUNCTION: SHH 0x107ceb10
 {
 	return m_pCamera->ProjectWorld2Screen(outPoint, inPoint, false);
@@ -1192,7 +1192,7 @@ IUIManager* IUIManager::m_spInstance = 0;
 }
 
 
-
+// Starts without screens, scripts or a camera. The manager is enabled from the start.
 _UI::IUIManager::IUIManager() // FUNCTION: SHH 0x107cebc0
 	: m_pScreenList(0), m_pScriptInterface(0), m_pUICamera(0), m_bManagerEnabled(true), m_bXmlFileDirty(false), m_bFirstInit(true)
 {
@@ -1208,7 +1208,7 @@ _UI::IUIManager::IUIManager() // FUNCTION: SHH 0x107cebc0
 
 
 
-
+// Deletes the screens, the script interface and the camera.
 _UI::IUIManager::~IUIManager() // FUNCTION: SHH 0x107ceca0
 {
 	delete m_pScreenList;
@@ -1227,7 +1227,7 @@ void _UI::IUIManager::SetXMLFileName(const TString& fileName) // FUNCTION: SHH 0
 		m_xmlFileName = fileName;
 	}
 }
-
+// Clears the streaming names and deletes the screens and camera that live in the level heap.
 void _UI::IUIManager::CleanupSingleton() // FUNCTION: SHH 0x107cee40
 {
 	m_streamingGroupName = TIDString();
@@ -1258,12 +1258,12 @@ void _UI::IUIManager::CleanupSingleton() // FUNCTION: SHH 0x107cee40
 }
 
 
-
+// Returns the size of the interface's streaming bucket in megabytes.
 int _UI::IUIManager::GetUIStreamingBucketSize() const // FUNCTION: SHH 0x107cefd0
 {
 	return 2;
 }
-
+// Registers the streaming bucket for the interface, once. Without a stream manager its index is -1.
 void _UI::IUIManager::CreateUIStreamingBucket() // FUNCTION: SHH 0x107cefe0
 {
 	if (!m_streamingBucketName.IsEmpty())
@@ -1276,7 +1276,7 @@ void _UI::IUIManager::CreateUIDefaultStreamGroup() // FUNCTION: SHH 0x107cf100
 	m_streamingGroupName = TIDStringLiteral("UIDefaultStreamGroup");
 	m_streamingGroupIndex = IStandard->base.pIF->pStreamMgr == 0 ? -1 : IStandard->base.pIF->pStreamMgr->RegisterStreamGroup(m_streamingGroupName, m_streamingBucketName, 4);
 }
-
+// Creates the camera for 3D interface items, unless there is one already.
 void _UI::IUIManager::CreateUICamera() // FUNCTION: SHH 0x107cf1f0
 {
 	if (!m_pUICamera)
@@ -1286,8 +1286,8 @@ void _UI::IUIManager::CreateUICamera() // FUNCTION: SHH 0x107cf1f0
 	}
 }
 
-
-
+// Turns input for all interface controllers on or off. The calls are counted: input returns only after as many
+// enables as disables.
 void _UI::IUIManager::SetInputEnabled(bool bEnabled) // FUNCTION: SHH 0x107cf2b0
 {
 	TUIControllerInputListener::DisableInput(!bEnabled);
@@ -1309,7 +1309,7 @@ void _UI::IUIManager::PreCache() // FUNCTION: SHH 0x107cf300
 
 	HandleEvent(UIEvent_Precache);
 }
-
+// Loads and sets up the screens, creates the camera and makes this the current interface manager.
 bool _UI::IUIManager::Init() // FUNCTION: SHH 0x107cf350
 {
 	if (!IObject::Init())
@@ -1329,7 +1329,7 @@ bool _UI::IUIManager::Init() // FUNCTION: SHH 0x107cf350
 
 	return true;
 }
-
+// Switches to the first screen, hides the mouse cursor and puts it back in the middle of the screen.
 void _UI::IUIManager::InitInLevel() // FUNCTION: SHH 0x107cf3c0
 {
 	IObject::InitInLevel();
@@ -1341,7 +1341,7 @@ void _UI::IUIManager::InitInLevel() // FUNCTION: SHH 0x107cf3c0
 	DisableCursor();
 	static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->ResetPosition();
 }
-
+// Updates the screens and scripts, unless the HUD is not drawn, the manager is off or no time has passed.
 void _UI::IUIManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107cf410
 {
 	IEntity::Tick(params);
@@ -1411,7 +1411,7 @@ void _UI::IUIManager::Tick(const TGTickParams& params) // FUNCTION: SHH 0x107cf4
 
 	HandleEvent(UIEvent_Tick);
 }
-
+// Draws the screens, unless the HUD or the manager is off or no time has passed.
 void _UI::IUIManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x107cf4c0
 {
 
@@ -1435,7 +1435,7 @@ void _UI::IUIManager::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0
 }
 
 
-
+// Passes an interface event, such as a tick or a screen change, on to the script interface if there is one.
 void _UI::IUIManager::HandleEvent(UIEventType eEventType) // FUNCTION: SHH 0x107cf550
 {
 	if (m_pScriptInterface)
@@ -1461,7 +1461,7 @@ bool _UI::IUIManager::TriggerUIController(TIDString name) // FUNCTION: SHH 0x107
 
 	return false;
 }
-
+// Untriggers the named controller. Returns false if it doesn't exist.
 bool _UI::IUIManager::UnTriggerUIController(TIDString name) // FUNCTION: SHH 0x107cf710
 {
 	TUIController* pController = GetController(name);
@@ -1472,27 +1472,27 @@ bool _UI::IUIManager::UnTriggerUIController(TIDString name) // FUNCTION: SHH 0x1
 	}
 	return false;
 }
-
+// Same as the other overload, for a name given as plain text.
 _UI::TUIScreenItem* _UI::IUIManager::GetScreenItem(const char* name) const // FUNCTION: SHH 0x107cf7b0
 {
 	return GetScreenItem(TIDStringLiteral(name));
 }
-
+// Finds a screen item in the current, foreground or background screen. Returns 0 if there is none.
 _UI::TUIScreenItem* _UI::IUIManager::GetScreenItem(TIDString name) const // FUNCTION: SHH 0x107cf840
 {
 	return m_pScreenList->GetScreenItem(name);
 }
-
+// Same as the other overload, for a name given as plain text.
 _UI::TUIController* _UI::IUIManager::GetController(const char* name) const // FUNCTION: SHH 0x107cf8a0
 {
 	return GetController(TIDStringLiteral(name));
 }
-
+// Finds a controller in the current, foreground or background screen. Returns 0 if there is none.
 _UI::TUIController* _UI::IUIManager::GetController(TIDString name) const // FUNCTION: SHH 0x107cf930
 {
 	return m_pScreenList->GetController(name);
 }
-
+// Precaches the interface's XML file, in binary form when that is enabled and exists.
 void _UI::IUIManager::PreCacheXMLFile() // FUNCTION: SHH 0x107cf990
 {
 	TFileName xmlFilename(m_xmlFileName, LOWERCASE);
@@ -1501,7 +1501,7 @@ void _UI::IUIManager::PreCacheXMLFile() // FUNCTION: SHH 0x107cf990
 	else
 		IStandard->base.pIF->pRes->PreCache(xmlFilename, RESOURCETYPE_XML, 0);
 }
-
+// Rebuilds the screen list if the file name changed or no list is in the global heap. False on failure.
 bool _UI::IUIManager::ParseXMLFile() // FUNCTION: SHH 0x107cfa60
 {
 
@@ -1529,7 +1529,7 @@ bool _UI::IUIManager::ParseXMLFile() // FUNCTION: SHH 0x107cfa60
 
 
 }
-
+// Deletes the old script interface and takes ownership of the new one.
 void _UI::IUIManager::SetScriptInterface(TUIScriptInterface* pScript) // FUNCTION: SHH 0x107cfbc0
 {
 	if (m_pScriptInterface)
@@ -1541,7 +1541,7 @@ void _UI::IUIManager::SetScriptInterface(TUIScriptInterface* pScript) // FUNCTIO
 	m_pScriptInterface = pScript;
 }
 
-
+// Returns the language for the game's language suffix, such as "_FRA", or English if none matches.
 _UI::UILanguage _UI::IUIManager::GetUILanguage() const // FUNCTION: SHH 0x107cfc30
 {
 
@@ -1562,7 +1562,7 @@ _UI::UILanguage _UI::IUIManager::GetUILanguage() const // FUNCTION: SHH 0x107cfc
 	return UILanguage_English;
 }
 
-
+// Returns the platform that game data is being packed for: x360, ps3, or PC for anything else.
 _UI::UIPlatform _UI::IUIManager::GetUIPlatform() const // FUNCTION: SHH 0x107cfd10
 {
 	if (StrICmp(IStandard->base.pIF->pStaticParams->createPakMode.GetBufPtr(), "x360") == 0)
@@ -1581,14 +1581,14 @@ _UI::UIPlatform _UI::IUIManager::GetUIPlatform() const // FUNCTION: SHH 0x107cfd
 
 
 
-
+// Always returns 16:9, whatever the shape of the display.
 _UI::UIAspectRatio _UI::IUIManager::GetUIAspectRatio() const // FUNCTION: SHH 0x107cfd90
 {
 	return UIAspectRatio_16_9;
 }
 
-
-
+// Creates the text color, font or input trigger that an XML tag names, and reads it if bSerialize is set.
+// Returns 0 for any other tag.
 _UI::TUIElement* _UI::IUIManager::ConstructCustomElements(TXMLPropertyFormatter& f, const char* name, bool bSerialize, _UI::TUIScreen* pScreen) // FUNCTION: SHH 0x107cfda0
 {
 	if (StrICmp(name, "TextColor") == 0) { TUITextColor* p = new TUITextColor(); if (bSerialize) p->XML_Serialize(f); return p; }
@@ -1597,7 +1597,7 @@ _UI::TUIElement* _UI::IUIManager::ConstructCustomElements(TXMLPropertyFormatter&
 
 	return 0;
 }
-
+// Creates the controller class for an XML tag, such as "Timer" or "Sound". Returns 0 for an unknown tag.
 _UI::TUIController* _UI::IUIManager::ConstructCustomControllers(TXMLPropertyFormatter& f, const char* name, _UI::TUIController* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // FUNCTION: SHH 0x107cff60
 {
 	if (StrICmp(name, "Controller") == 0) { TUIController* p = new TUIController(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
@@ -1647,14 +1647,14 @@ _UI::TUIController* _UI::IUIManager::ConstructCustomControllers(TXMLPropertyForm
 
 	return 0;
 }
-
+// Creates a screen for the tag "Screen", and reads it if bSerialize is set. Returns 0 for any other tag.
 _UI::TUIScreen* _UI::IUIManager::ConstructCustomScreens(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenList* pScreenList, bool bSerialize) // FUNCTION: SHH 0x107d1cb0
 {
 	if (StrICmp(name, "Screen") == 0) { TUIScreen* pScreen = new TUIScreen(pScreenList); if (bSerialize) pScreen->XML_Serialize(f); return pScreen; }
 
 	return 0;
 }
-
+// Creates the screen item class for an XML tag, such as "Text" or "Mesh". Returns 0 for an unknown tag.
 _UI::TUIScreenItem* _UI::IUIManager::ConstructCustomScreenItems(TXMLPropertyFormatter& f, const char* name, _UI::TUIScreenItem* pParent, _UI::TUIScreen* pScreen, bool bSerialize) // FUNCTION: SHH 0x107d1d70
 {
 	if (StrICmp(name, "ScreenItem") == 0) { TUIScreenItem* p = new TUIScreenItem(pParent, pScreen); if (bSerialize) p->XML_Serialize(f); return p; }
@@ -1670,7 +1670,7 @@ _UI::TUIScreenItem* _UI::IUIManager::ConstructCustomScreenItems(TXMLPropertyForm
 	return 0;
 }
 
-
+// Returns the render list for 2D items, or with bPost3D the one drawn after the 3D items.
 int _UI::IUIManager::Get2DRenderList(bool bPost3D) // FUNCTION: SHH 0x107d22d0
 {
 	if (bPost3D)
@@ -1678,13 +1678,13 @@ int _UI::IUIManager::Get2DRenderList(bool bPost3D) // FUNCTION: SHH 0x107d22d0
 	else
 		return TRndScene::GetDefaultUI2DListID();
 }
-
+// Returns the render list for 3D interface items.
 int _UI::IUIManager::Get3DRenderList() // FUNCTION: SHH 0x107d2300
 {
 	return TRndScene::GetDefaultUI3DListID();
 }
 
-
+// Sets up the interface just before a map starts. Other map events are ignored.
 void _UI::IUIManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x107d2320
 {
 	switch (eEvent)
@@ -1738,7 +1738,7 @@ void _UI::IUIManager::RenderTexture(_UI::TUISimpleRenderParameters& params) // F
 		TRndImm::End();
 	}
 }
-
+// Draws an alpha-blended textured quad, placed by params.Matrix when the coordinates are 3D.
 void _UI::IUIManager::RenderTexture(_UI::TUIAdvancedRenderParameters& params) // FUNCTION: SHH 0x107d25c0
 {
 	if (!params.Texture)
@@ -1791,7 +1791,7 @@ void _UI::IUIManager::EnableCursor() // FUNCTION: SHH 0x107d27d0
 	}
 }
 
-
+// Triggers the "HideCursor" controller and turns the mouse cursor off.
 void _UI::IUIManager::DisableCursor() // FUNCTION: SHH 0x107d29f0
 {
 	GetController(TIDStringLiteral("HideCursor"))->Trigger(0);
@@ -2115,7 +2115,7 @@ _UI::ILoadingScreenManager* _UI::ILoadingScreenManager::m_spInstance = 0;
 TSynchronizationEvent* _UI::ILoadingScreenManager::s_pLoadingThreadSignal = 0;
 TSynchronizationEvent* _UI::ILoadingScreenManager::s_pLoadingThreadSync = 0;
 
-
+// Starts without a loading thread and without screens; LoadingScreen_Init() sets both up.
 _UI::ILoadingScreenManager::ILoadingScreenManager() // FUNCTION: SHH 0x107d2cd0
 	: m_pThread(0), m_bInitialized(false)
 {
@@ -2128,7 +2128,7 @@ _UI::ILoadingScreenManager::~ILoadingScreenManager() // FUNCTION: SHH 0x107d2d10
 	delete s_pLoadingThreadSync;
 	s_pLoadingThreadSync = 0;
 }
-
+// Shows the loading screen. The first call also creates it.
 void _UI::ILoadingScreenManager::LoadingScreen_Start() // FUNCTION: SHH 0x107d2e00
 {
 	if (!m_spInstance)
@@ -2142,7 +2142,7 @@ void _UI::ILoadingScreenManager::LoadingScreen_Start() // FUNCTION: SHH 0x107d2e
 	}
 	m_spInstance->LoadingScreen_Init();
 }
-
+// Takes the loading screen away, if there is one.
 void _UI::ILoadingScreenManager::LoadingScreen_Stop() // FUNCTION: SHH 0x107d2f70
 {
 	if (m_spInstance)
@@ -2150,13 +2150,13 @@ void _UI::ILoadingScreenManager::LoadingScreen_Stop() // FUNCTION: SHH 0x107d2f7
 }
 
 
-
+// Ends the loading thread and deletes the loading screen, if there is one.
 void _UI::ILoadingScreenManager::LoadingScreen_Shutdown() // FUNCTION: SHH 0x107d2fa0
 {
 	if (m_spInstance)
 		m_spInstance->LoadingScreen_Destroy();
 }
-
+// Loads the screens on the first call, goes to the first screen and sets the loading thread to drawing.
 bool _UI::ILoadingScreenManager::LoadingScreen_Init() // FUNCTION: SHH 0x107d2fd0
 {
 	CreateUIStreamingBucket();
@@ -2207,7 +2207,7 @@ bool _UI::ILoadingScreenManager::LoadingScreen_Init() // FUNCTION: SHH 0x107d2fd
 }
 
 
-
+// Updates the loading screen and its scripts. Does nothing when the game is not loading.
 void _UI::ILoadingScreenManager::LoadingScreen_Tick(float elapsed) // FUNCTION: SHH 0x107d3230
 {
 	if (!LoadingScreen_IsGameLoading())
@@ -2236,8 +2236,8 @@ void _UI::ILoadingScreenManager::LoadingScreen_Render() // FUNCTION: SHH 0x107d3
 	TRndDisplayManager::Present();
 }
 
-
-
+// Stops the loading screen: waits until the loading thread has stopped drawing, gives the render device to the
+// calling thread and frees the level data.
 void _UI::ILoadingScreenManager::LoadingScreen_Disable() // FUNCTION: SHH 0x107d32e0
 {
 	if (!m_bGameIsLoading)
@@ -2252,7 +2252,7 @@ void _UI::ILoadingScreenManager::LoadingScreen_Disable() // FUNCTION: SHH 0x107d
 	TRndDeviceManager::SetOwnerThread();
 	CleanupSingleton();
 }
-
+// Cleans up like the base class, then has the script clean up its tips if "LoadingScreen" still exists.
 void _UI::ILoadingScreenManager::CleanupSingleton() // FUNCTION: SHH 0x107d3340
 {
 	IUIManager::CleanupSingleton();
@@ -2261,7 +2261,7 @@ void _UI::ILoadingScreenManager::CleanupSingleton() // FUNCTION: SHH 0x107d3340
 		TriggerScript(TIDStringLiteral("LoadingScreenScript"), TIDStringLiteral("CleanupTips"));
 	}
 }
-
+// Waits for the loading thread to exit, then deletes the loading screen itself.
 void _UI::ILoadingScreenManager::LoadingScreen_Destroy() // FUNCTION: SHH 0x107d34a0
 {
 
@@ -2287,7 +2287,7 @@ void _UI::ILoadingScreenManager::LoadingScreen_Destroy() // FUNCTION: SHH 0x107d
 	delete m_spInstance;
 	m_spInstance = 0;
 }
-
+// Always returns the loading screen's own render list; bPost3D is ignored.
 int _UI::ILoadingScreenManager::Get2DRenderList(bool bPost3D) // FUNCTION: SHH 0x107d35a0
 {
 	return TRndScene::GetLoadingScreenListID();

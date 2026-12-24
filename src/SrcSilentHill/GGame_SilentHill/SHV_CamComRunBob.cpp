@@ -13,16 +13,16 @@
 TCamComRunBob::TCamComRunBob() : m_ctrlSpeed(0.0f), m_period(50.0f), m_amplitude(5.0f), m_cumulative(0.0f) // FUNCTION: SHH 0x10d31a10
 {
 }
-
+// Nothing to release beyond the members.
 TCamComRunBob::~TCamComRunBob() // FUNCTION: SHH 0x10d31a70
 {
 }
-
+// Starts the bobbing from the top of its swing.
 void TCamComRunBob::Trigger() // FUNCTION: SHH 0x10d31a90
 {
 	m_cumulative = 0.0f;
 }
-
+// Reads or writes how long one swing of the bobbing takes, in seconds, and how high it goes.
 void TCamComRunBob::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d31ab0
 {
 	f.XML_Attr("Period", m_period);
@@ -30,7 +30,7 @@ void TCamComRunBob::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x1
 	TCameraControlComponentBase::XML_Serialize(f);
 }
 
-
+// Bobs the camera up and down while the player walks or runs, in proportion to his control speed.
 void TCamComRunBob::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d31af0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());

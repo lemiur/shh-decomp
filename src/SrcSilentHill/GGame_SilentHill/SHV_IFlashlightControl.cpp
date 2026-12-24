@@ -13,11 +13,11 @@ INSTANCE_IMPLEMENT(IFlashlightControl, IEntity) // FUNCTION: SHH 0x10e28750 // F
 
 
 
-
+// Does nothing by default: neither triggering nor untriggering has an action until one is chosen.
 IFlashlightControl::IFlashlightControl() : m_triggerAction(No_Action), m_untriggerAction(No_Action) // FUNCTION: SHH 0x10e287d0
 {
 }
-
+// Lets the level designer choose one flashlight action for Trigger and one for UnTrigger.
 void IFlashlightControl::Prop_Serialize() // FUNCTION: SHH 0x10e28810
 {
 	Parent::Prop_Serialize();
@@ -48,20 +48,20 @@ void IFlashlightControl::Prop_Serialize() // FUNCTION: SHH 0x10e28810
 
 
 }
-
+// Carries out the action chosen for triggering. It works on the player's flashlight.
 void IFlashlightControl::Trigger() // FUNCTION: SHH 0x10e288f0
 {
 	HandleAction(m_triggerAction);
 }
 
-
+// Carries out the action chosen for untriggering, which can differ from the trigger action.
 void IFlashlightControl::UnTrigger() // FUNCTION: SHH 0x10e28910
 {
 	HandleAction(m_untriggerAction);
 }
 
-
-
+// Runs the player's scripts that switch the flashlight on or off and block or restore its input. The save
+// actions remember the current state, in one slot shared by all controls, and Restore switches back to it.
 void IFlashlightControl::HandleAction(IFlashlightControl::E_ACTION eAction) // FUNCTION: SHH 0x10e28930
 {
 	static TIDString s_block = TIDStringLiteral("Flashlight_BlockPlayerInput");

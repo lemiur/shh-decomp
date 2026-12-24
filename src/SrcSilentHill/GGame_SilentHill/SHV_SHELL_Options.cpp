@@ -32,7 +32,7 @@ enum
 	COMMAND_Reload = 9,
 	COMMAND_Invalid = 93
 };
-
+// Maps an options screen command to its game command. Only four are known, all others give 93 (invalid).
 unsigned char ConvertOptionCommandToGameCommand(EOptionsScreenCommandType eType) // FUNCTION: SHH 0x10dab770
 {
 	switch (eType)
@@ -45,16 +45,16 @@ unsigned char ConvertOptionCommandToGameCommand(EOptionsScreenCommandType eType)
 		return COMMAND_Invalid;
 	}
 }
-
+// Nothing to set up. The on/off texts are looked up in Init.
 _UI::TUIOptionToggleScript::TUIOptionToggleScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dab7c0
 	: TUISilentHillScript(pMasterScript)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIOptionToggleScript::~TUIOptionToggleScript() // FUNCTION: SHH 0x10dab7f0
 {
 }
-
+// Looks up the on/off texts for inverted aim, subtitles and vibration on the game options screen.
 void _UI::TUIOptionToggleScript::Init() // FUNCTION: SHH 0x10dab820
 {
 	m_dOptionToggleList[Toggle_InvertedAim] = rtti_cast<TUITextScreenItem>(GetScriptInterface()->GetManager()->GetScreenList()->GetScreen(TIDStringLiteral("GameOptionsScreen"))->GetScreenItem("AimToggle"));
@@ -75,7 +75,7 @@ void _UI::TUIOptionToggleScript::Init() // FUNCTION: SHH 0x10dab820
 
 
 }
-
+// Flips the option named by the message, refreshes all toggles, or lets the user choose a storage device.
 bool _UI::TUIOptionToggleScript::Call(TIDString message) // FUNCTION: SHH 0x10dab9c0
 {
 	if (message == TIDStringLiteral("UpdateToggleList"))
@@ -112,14 +112,14 @@ bool _UI::TUIOptionToggleScript::Call(TIDString message) // FUNCTION: SHH 0x10da
 	}
 	return true;
 }
-
+// Refreshes the on/off texts of inverted aim, subtitles and vibration from the current settings.
 void _UI::TUIOptionToggleScript::UpdateToggleList() // FUNCTION: SHH 0x10dabf50
 {
 	UpdateToggle(Toggle_InvertedAim, IStandard->base.pIF->pDynamicParams->cameraInvertFirstVert);
 	UpdateToggle(Toggle_Subtitles, IStandard->base.pIF->pDynamicParams->subTitles);
 	UpdateToggle(Toggle_Vibration, IStandard->base.pIF->pDynamicParams->rumble);
 }
-
+// Shows "on" or "off" for one option. Logs an error if its text item is missing.
 void _UI::TUIOptionToggleScript::UpdateToggle(_UI::EOptionsScreenToggleType eType, bool bOn) // FUNCTION: SHH 0x10dabfc0
 {
 	if (!m_dOptionToggleList[eType])
@@ -132,7 +132,7 @@ void _UI::TUIOptionToggleScript::UpdateToggle(_UI::EOptionsScreenToggleType eTyp
 	else
 		m_dOptionToggleList[eType]->SetText(TIDStringLiteral("IDS_SHELL_OFF"));
 }
-
+// Flips one option and updates its text. Turning vibration on plays a short rumble as confirmation.
 void _UI::TUIOptionToggleScript::SwitchToggle(_UI::EOptionsScreenToggleType eType) // FUNCTION: SHH 0x10dac150
 {
 	bool bValue;
@@ -190,8 +190,8 @@ void _UI::TUIOptionToggleScript::SwitchToggle(_UI::EOptionsScreenToggleType eTyp
 
 
 
-
-
+// Starts without any slider graphics. They are looked up when the script gets the "UpdateSliderList" message,
+// as the shell and the game show different screens.
 _UI::TUIOptionSliderScript::TUIOptionSliderScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dac290
 	: TUISilentHillScript(pMasterScript)
 {
@@ -202,18 +202,18 @@ _UI::TUIOptionSliderScript::TUIOptionSliderScript(TUISilentHillScriptInterface* 
 		m_dSliderRightArrowList[i] = 0;
 	}
 }
-
+// Nothing to release beyond the members.
 _UI::TUIOptionSliderScript::~TUIOptionSliderScript() // FUNCTION: SHH 0x10dac300
 {
 }
-
+// Does nothing. The sliders are looked up by UpdateSliderList.
 void _UI::TUIOptionSliderScript::Init() // FUNCTION: SHH 0x10dac330
 {
 }
 
 
-
-
+// Moves the slider named by the message one step up or down, or looks up and refreshes all sliders. The new
+// brightness, volume or mouse speed takes effect at once.
 bool _UI::TUIOptionSliderScript::Call(TIDString message) // FUNCTION: SHH 0x10dac340
 {
 	if (message == TIDStringLiteral("UpdateSliderList"))
@@ -283,7 +283,7 @@ bool _UI::TUIOptionSliderScript::Call(TIDString message) // FUNCTION: SHH 0x10da
 
 	return true;
 }
-
+// Lets the player drag a slider with the mouse, starting on its handle or bar, and applies the value at once.
 void _UI::TUIOptionSliderScript::Tick(float elapsed) // FUNCTION: SHH 0x10dad260
 {
 	if (!IStandard->base.pIF->pDynamicParams->inputstream || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
@@ -355,7 +355,7 @@ void _UI::TUIOptionSliderScript::Tick(float elapsed) // FUNCTION: SHH 0x10dad260
 		}
 	}
 }
-
+// Looks up the sliders and their hover controllers for the shell or the game, and places every slider.
 void _UI::TUIOptionSliderScript::UpdateSliderList() // FUNCTION: SHH 0x10dad990
 {	static const char* s_sliderHoverNames[Slider_Count] = { "BrightnessSliderHover", "MusicSliderHover", "VoiceSliderHover", "EffectsSliderHover", "RadioSliderHover", "BrightnessSliderHover", "SensitivitySliderHover" };	static const char* s_sliderBarHoverNames[Slider_Count] = { "BrightnessSliderBarHover", "MusicSliderBarHover", "VoiceSliderBarHover", "EffectsSliderBarHover", "RadioSliderBarHover", "BrightnessSliderBarHover", "SensitivitySliderBarHover" };
 	if (TManager_SilentHill::GameMode() == 0)
@@ -412,7 +412,7 @@ void _UI::TUIOptionSliderScript::UpdateSliderList() // FUNCTION: SHH 0x10dad990
 		UpdateSlider(Slider_ForceBrightness, (float)((IStandard->base.pIF->pDynamicParams->gamma - -1.0) / 1.0));
 	}
 }
-
+// Places the slider's handle for a value from 0 to 1, along a track of 294 pixels that starts at x 221.
 void _UI::TUIOptionSliderScript::UpdateSlider(_UI::EOptionsScreenSliderType eType, float percent) // FUNCTION: SHH 0x10dae5f0
 {
 	percent = MClamp(percent, 0.0, 1.0);
@@ -422,7 +422,7 @@ void _UI::TUIOptionSliderScript::UpdateSlider(_UI::EOptionsScreenSliderType eTyp
 	float xCoordinate = percent * 294.0f + 221.0f;
 	if (m_dOptionSliderList[eType]) m_dOptionSliderList[eType]->SetBaseXCoordinate(xCoordinate);
 }
-
+// Raises a setting by 2 percent of its range, up to the maximum, and moves the slider's handle.
 void _UI::TUIOptionSliderScript::IncrementSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float minValue, float maxValue) // FUNCTION: SHH 0x10dae6b0
 {
 	if (currentValue > maxValue)
@@ -437,7 +437,7 @@ void _UI::TUIOptionSliderScript::IncrementSlider(_UI::EOptionsScreenSliderType e
 
 	UpdateSlider(eType, (currentValue - minValue) / (maxValue - minValue));
 }
-
+// Lowers a setting by 2 percent of its range, down to the minimum, and moves the slider's handle.
 void _UI::TUIOptionSliderScript::DecrementSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float minValue, float maxValue) // FUNCTION: SHH 0x10dae770
 {
 	if (currentValue < minValue)
@@ -452,7 +452,7 @@ void _UI::TUIOptionSliderScript::DecrementSlider(_UI::EOptionsScreenSliderType e
 
 	UpdateSlider(eType, (currentValue - minValue) / (maxValue - minValue));
 }
-
+// Sets a setting from a position on its slider, clamped to the allowed range, and moves the handle.
 void _UI::TUIOptionSliderScript::SetSlider(_UI::EOptionsScreenSliderType eType, float& currentValue, float percent, float minValue, float maxValue) // FUNCTION: SHH 0x10dae830
 {
 	currentValue = minValue + (maxValue - minValue) * percent;
@@ -462,16 +462,16 @@ void _UI::TUIOptionSliderScript::SetSlider(_UI::EOptionsScreenSliderType eType, 
 		currentValue = maxValue;
 	UpdateSlider(eType, (currentValue - minValue) / (maxValue - minValue));
 }
-
+// Starts with no video setting changed. The list of display modes is filled by Init.
 _UI::TUIVideoScript::TUIVideoScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dae8e0
 	: TUISilentHillScript(pMasterScript), m_bSettingsChanged(false)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIVideoScript::~TUIVideoScript() // FUNCTION: SHH 0x10dae950
 {
 }
-
+// Lists the display modes at least 640 pixels wide with their refresh rates, and selects the current one.
 void _UI::TUIVideoScript::Init() // FUNCTION: SHH 0x10dae9c0
 {
 	if (gpD3D)
@@ -507,17 +507,17 @@ void _UI::TUIVideoScript::Init() // FUNCTION: SHH 0x10dae9c0
 	}
 	ResetToCurrentValues();
 }
-
+// Passes a message of the video options screen on to ParseScriptMessage. Always returns true.
 bool _UI::TUIVideoScript::Call(TIDString message) // FUNCTION: SHH 0x10daeb20
 {
 	ParseScriptMessage(message);
 	return true;
 }
-
+// Does nothing. The video options only react to messages.
 void _UI::TUIVideoScript::Tick(float elapsed) // FUNCTION: SHH 0x10daeb90
 {
 }
-
+// Steps through resolution, refresh rate or quality. Accepting new values quits and asks for a restart.
 void _UI::TUIVideoScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10daeba0 (3063/3063, 1 extra 4-byte temp slot at ebp-0xd8 in DecrementResolution)
 {
 	if (scriptMessage == TIDStringLiteral("EnterMenu"))
@@ -599,7 +599,7 @@ void _UI::TUIVideoScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTIO
 		}
 	}
 }
-
+// Selects the resolution, refresh rate and quality now in use, or the first of the list if not found.
 void _UI::TUIVideoScript::ResetToCurrentValues() // FUNCTION: SHH 0x10daf7a0
 {
 	m_resolutionIndex = 0;
@@ -632,7 +632,7 @@ void _UI::TUIVideoScript::ResetToCurrentValues() // FUNCTION: SHH 0x10daf7a0
 	else
 		m_quality = 1;
 }
-
+// Selects the given refresh rate for the new resolution, or its first one if the rate is not available.
 void _UI::TUIVideoScript::SetToPreviousRefresh(unsigned int refreshRate) // FUNCTION: SHH 0x10daf910
 {
 	TScreenMode& mode = m_screenModes[m_resolutionIndex];
@@ -646,7 +646,7 @@ void _UI::TUIVideoScript::SetToPreviousRefresh(unsigned int refreshRate) // FUNC
 		}
 	}
 }
-
+// Writes the chosen resolution, refresh rate and quality (medium or high) on the video options screen.
 void _UI::TUIVideoScript::UpdateText() // FUNCTION: SHH 0x10daf990
 {
 	TScreenMode& curMode = m_screenModes[m_resolutionIndex];
@@ -664,30 +664,30 @@ void _UI::TUIVideoScript::UpdateText() // FUNCTION: SHH 0x10daf990
 	else
 		pScreenItem->SetText(TIDStringLiteral("IDS_SHELL_QUALITY_HIGH"));
 }
-
+// Nothing to set up. The script only switches the mouse cursor on and off.
 _UI::TUICursorScript::TUICursorScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10dafcf0
 	: TUISilentHillScript(pMasterScript)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUICursorScript::~TUICursorScript() // FUNCTION: SHH 0x10dafd20
 {
 }
-
+// Does nothing. The cursor script needs no screen items.
 void _UI::TUICursorScript::Init() // FUNCTION: SHH 0x10dafd50
 {
 }
-
+// Passes a message about the mouse cursor on to ParseScriptMessage. Always returns true.
 bool _UI::TUICursorScript::Call(TIDString message) // FUNCTION: SHH 0x10dafd60
 {
 	ParseScriptMessage(message);
 	return true;
 }
-
+// Does nothing. The cursor script only reacts to messages.
 void _UI::TUICursorScript::Tick(float elapsed) // FUNCTION: SHH 0x10dafdd0
 {
 }
-
+// Turns the mouse cursor on for "EnableCursor" and off for "DisableCursor". Ignores any other message.
 void _UI::TUICursorScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10dafde0
 {
 	if (scriptMessage == TIDStringLiteral("EnableCursor"))
@@ -695,27 +695,27 @@ void _UI::TUICursorScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTI
 	else if (scriptMessage == TIDStringLiteral("DisableCursor"))
 		IUIManager::Instance()->DisableCursor();
 }
-
+// Nothing to set up here. Init clears the state of the key binding screen.
 _UI::TUIControlsScript::TUIControlsScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10daff70
 	: TUISilentHillScript(pMasterScript)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIControlsScript::~TUIControlsScript() // FUNCTION: SHH 0x10daffa0
 {
 }
-
+// Starts without waiting for a new key.
 void _UI::TUIControlsScript::Init() // FUNCTION: SHH 0x10daffd0
 {
 	m_bPolling = false;
 }
-
+// Passes a message of the key binding screens on to ParseScriptMessage. Always returns true.
 bool _UI::TUIControlsScript::Call(TIDString message) // FUNCTION: SHH 0x10dafff0
 {
 	ParseScriptMessage(message);
 	return true;
 }
-
+// Waits for a key, mouse button or gamepad input and binds the chosen command to it. Escape cancels.
 void _UI::TUIControlsScript::Tick(float elapsed) // FUNCTION: SHH 0x10db0060
 {
 	if (m_bPolling)
@@ -756,7 +756,7 @@ void _UI::TUIControlsScript::Tick(float elapsed) // FUNCTION: SHH 0x10db0060
 		}
 	}
 }
-
+// Runs a key binding screen: enter, leave, Escape, and "Bind_" messages that wait for a command's new input.
 void _UI::TUIControlsScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10db0210
 {
 	if (scriptMessage == TIDStringLiteral("EnterMenu"))
@@ -884,7 +884,7 @@ void _UI::TUIControlsScript::ParseScriptMessage(TIDString scriptMessage) // FUNC
 		StartPolling(0x18);
 	}
 }
-
+// Writes the input bound to each command on the screen. The one waiting for new input is shown in green.
 void _UI::TUIControlsScript::UpdateText() // FUNCTION: SHH 0x10db1c30
 {
 	static const TIDString s_bindTextNames[24] = {
@@ -945,7 +945,7 @@ void _UI::TUIControlsScript::UpdateText() // FUNCTION: SHH 0x10db1c30
 		}
 	}
 }
-
+// Starts waiting for the new input of a command, after half a second, with the mouse cursor hidden.
 void _UI::TUIControlsScript::StartPolling(unsigned char command) // FUNCTION: SHH 0x10db21d0
 {
 	if (!m_bPolling)
@@ -957,7 +957,7 @@ void _UI::TUIControlsScript::StartPolling(unsigned char command) // FUNCTION: SH
 		UpdateText();
 	}
 }
-
+// Stops waiting for a new input and brings the mouse cursor back.
 void _UI::TUIControlsScript::StopPolling() // FUNCTION: SHH 0x10db2220
 {
 	if (m_bPolling)
@@ -967,7 +967,7 @@ void _UI::TUIControlsScript::StopPolling() // FUNCTION: SHH 0x10db2220
 		UpdateText();
 	}
 }
-
+// Binds a command to an input. On the gamepad, also rebinds the menu commands that share its button.
 void _UI::TUIControlsScript::RemapCommandWithBinding(unsigned char command, unsigned char device, unsigned char deviceIndex, unsigned char object, unsigned char binding) // FUNCTION: SHH 0x10db2250
 {
 	if (device != 3)
@@ -1035,26 +1035,26 @@ void _UI::TUIControlsScript::RemapCommandWithBinding(unsigned char command, unsi
 		}
 	}
 }
-
+// Nothing to set up for the exit command of the start screen.
 _UI::TUIStartScript::TUIStartScript(TUISilentHillScriptInterface* pMasterScript) // FUNCTION: SHH 0x10db2420
 	: TUISilentHillScript(pMasterScript)
 {
 }
-
+// Nothing to release beyond the members.
 _UI::TUIStartScript::~TUIStartScript() // FUNCTION: SHH 0x10db2450
 {
 }
-
+// Passes a message of the start screen on to ParseScriptMessage. Always returns true.
 bool _UI::TUIStartScript::Call(TIDString message) // FUNCTION: SHH 0x10db2480
 {
 	ParseScriptMessage(message);
 	return true;
 }
-
+// Does nothing. The start screen script only reacts to messages.
 void _UI::TUIStartScript::Tick(float elapsed) // FUNCTION: SHH 0x10db24f0
 {
 }
-
+// Quits the game on the message "ExitGame". Ignores any other message.
 void _UI::TUIStartScript::ParseScriptMessage(TIDString scriptMessage) // FUNCTION: SHH 0x10db2500
 {
 	if (scriptMessage == TIDStringLiteral("ExitGame"))

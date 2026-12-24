@@ -48,7 +48,7 @@ bool TCamComInvestigation::m_bKeepLowerBodyHidden = true;
 
 
 
-
+// Starts switched off, with a field of view of 45. The player's bones are looked up at the first Trigger.
 TCamComInvestigation::TCamComInvestigation() // FUNCTION: SHH 0x10d29500
 	: bStateOn(false), m_fFOVTarget(45.0f), m_bBonesAcquired(false), m_sightbone(-1)
 {
@@ -60,7 +60,7 @@ TCamComInvestigation::~TCamComInvestigation() // FUNCTION: SHH 0x10d29640
 {
 }
 
-
+// Hides the player for the view through his eyes. The first time, it also looks up his bones and meshes.
 void TCamComInvestigation::Trigger() // FUNCTION: SHH 0x10d29730
 {
 	bStateOn = true;
@@ -78,7 +78,7 @@ void TCamComInvestigation::Trigger() // FUNCTION: SHH 0x10d29730
 	HideMeshes();
 }
 
-
+// Shows the player again and gives him back control of the flashlight.
 void TCamComInvestigation::UnTrigger() // FUNCTION: SHH 0x10d29790
 {
 	bStateOn = false;
@@ -87,12 +87,12 @@ void TCamComInvestigation::UnTrigger() // FUNCTION: SHH 0x10d29790
 }
 
 
-
+// Adds no settings of its own to the editor. The bone and mesh names come from XML.
 void TCamComInvestigation::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d297c0
 {
 	TCameraControlComponentBase::Prop_Serialize(pScriptDef);
 }
-
+// Reads or writes the names of the head meshes and of the eye, head and sight bones.
 void TCamComInvestigation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d297e0
 {
 	f.XML_Attr("HeadMesh", m_HeadMeshName);
@@ -106,8 +106,8 @@ void TCamComInvestigation::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 	f.XML_Attr("Sightbone", m_sightboneName);
 }
 
-
-
+// During an investigation, puts the camera at the player's sight bone and points his flashlight along the view.
+// At other times it only sets a field of view of 45.
 void TCamComInvestigation::ModifyCameraData(TCamData& modified, TControlInput& input, bool bFirstTime) // FUNCTION: SHH 0x10d298c0
 {
 	if (bFirstTime)
@@ -146,7 +146,7 @@ void TCamComInvestigation::ModifyCameraData(TCamData& modified, TControlInput& i
 
 
 
-
+// Adds only a heading to the camera's debug text.
 void TCamComInvestigation::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10d29b40
 {
 	dStrings.Add(TColorString(g_colorCyan, "    << INVESTIGATION >>"));
@@ -156,8 +156,8 @@ void TCamComInvestigation::GetDebugStrings(TArray<TColorString>& dStrings) // FU
 
 
 
-
-
+// Reads where the player's sight and head bones are in the world. The sight bone gives the camera its place and
+// direction; without one, the camera is at the world's origin.
 void TCamComInvestigation::GetCharacterThirdEyeLoc() // FUNCTION: SHH 0x10d29bf0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -173,7 +173,7 @@ void TCamComInvestigation::GetCharacterThirdEyeLoc() // FUNCTION: SHH 0x10d29bf0
 	}
 	m_thirdEye = sightTM;
 }
-
+// Looks up the player's eye, sight and head bones by the names from the camera's settings.
 void TCamComInvestigation::GetBoneIndices(IObject* pPlayer) // FUNCTION: SHH 0x10d29cf0
 {
 	m_eyes[0] = TAnimationAPI::Skel_GetBoneIndex(pPlayer->Mesh()->GetSkelInst(), m_eyeLName);
@@ -186,8 +186,8 @@ void TCamComInvestigation::GetBoneIndices(IObject* pPlayer) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Looks up the player's head, hair, eye and mouth meshes by name. A missing mesh gets the index 0xFFFF. Nothing
+// uses the indices.
 void TCamComInvestigation::GetMeshPointers(IObject* pPlayer) // FUNCTION: SHH 0x10d29df0
 {
 	m_HeadMeshIndex = 0xFFFF;
@@ -204,7 +204,7 @@ void TCamComInvestigation::GetMeshPointers(IObject* pPlayer) // FUNCTION: SHH 0x
 
 
 
-
+// Makes the player fully transparent and hides the item in his hand.
 void TCamComInvestigation::HideMeshes() // FUNCTION: SHH 0x10d29f40
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -216,7 +216,7 @@ void TCamComInvestigation::HideMeshes() // FUNCTION: SHH 0x10d29f40
 }
 
 
-
+// Makes the player opaque again and shows the item in his hand.
 void TCamComInvestigation::RestoreMeshes() // FUNCTION: SHH 0x10d29fe0
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -229,7 +229,7 @@ void TCamComInvestigation::RestoreMeshes() // FUNCTION: SHH 0x10d29fe0
 
 
 
-
+// Makes the player and the item in his hand visible again, just as RestoreMeshes does.
 void TCamComInvestigation::ForceCharacterToRestore() // FUNCTION: SHH 0x10d2a080
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -237,13 +237,13 @@ void TCamComInvestigation::ForceCharacterToRestore() // FUNCTION: SHH 0x10d2a080
 	RestoreMeshes();
 }
 
-
+// Returns the position of the player's sight bone, as of the last frame of the investigation.
 const TVector TCamComInvestigation::GetAimSource() // FUNCTION: SHH 0x10d2a0c0
 {
 	return m_thirdEye.GetTranslation();
 }
 
-
+// Returns the point 50 units ahead of the player's sight bone.
 const TVector TCamComInvestigation::GetAimFocus() // FUNCTION: SHH 0x10d2a100
 {
 	TVector vFocus;
@@ -253,12 +253,12 @@ const TVector TCamComInvestigation::GetAimFocus() // FUNCTION: SHH 0x10d2a100
 
 
 
-
+// Sets the field of view for investigations. The filter ratio is ignored.
 void TCamComInvestigation::SetFOV(float fov, float filterRatio) // FUNCTION: SHH 0x10d2a190
 {
 	m_fFOVTarget = fov;
 }
-
+// Ties the flashlight's source and target to the player again, as in normal play.
 void TCamComInvestigation::RestoreFlashlight() // FUNCTION: SHH 0x10d2a1b0
 {
 	char_script_Alex* pAlexScript = static_cast<char_script_Alex*>(static_cast<ICharacter*>(TGO::GetPlayer())->m_script);

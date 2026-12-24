@@ -37,12 +37,12 @@ enum { RADIO_RADIUS = 1200, RADIO_HEIGHT = 72 };
 
 
 INSTANCE_IMPLEMENT(ISilentHillRadioControl, IEntity) // FUNCTION: SHH 0x10dd75c0 // FUNCTION: SHH 0x10dd75d0 // FUNCTION: SHH 0x10dd75e0 // FUNCTION: SHH 0x10dd75f0 // FUNCTION: SHH 0x10dd7600
-
+// Starts without any state of its own.
 ISilentHillRadioControl::ISilentHillRadioControl() // FUNCTION: SHH 0x10dd7640
 {
 
 }
-
+// Sets up the base entity and returns whether that worked.
 bool ISilentHillRadioControl::Init() // FUNCTION: SHH 0x10dd7660
 {
 	if (!Parent::Init())
@@ -50,13 +50,13 @@ bool ISilentHillRadioControl::Init() // FUNCTION: SHH 0x10dd7660
 
 	return true;
 }
-
+// Unghosts the object, so that the player's radio reacts to it as it does to a monster.
 void ISilentHillRadioControl::Trigger() // FUNCTION: SHH 0x10dd7680
 {
 	Parent::Trigger();
 	UnGhost();
 }
-
+// Unghosts the object as well, so untriggering does not silence the radio.
 void ISilentHillRadioControl::UnTrigger() // FUNCTION: SHH 0x10dd76b0
 {
 	Parent::UnTrigger();
@@ -75,7 +75,7 @@ ISilentHillRadio::ISilentHillRadio() : m_countdownUntilNextPoll(0.25f), m_curren
 {
 	managerFlags |= MANAGERFLAG_UNK8 | MANAGERFLAG_SINGLETON;
 }
-
+// Nothing to release beyond the members.
 ISilentHillRadio::~ISilentHillRadio() // FUNCTION: SHH 0x10dd7800
 {
 
@@ -88,7 +88,7 @@ ISilentHillRadio::~ISilentHillRadio() // FUNCTION: SHH 0x10dd7800
 
 
 
-
+// Prepares the looping radio static as a sound without a position. Does this only once, even if called again.
 bool ISilentHillRadio::Init() // FUNCTION: SHH 0x10dd7860
 {
 	if (!Parent::Init())
@@ -104,7 +104,7 @@ bool ISilentHillRadio::Init() // FUNCTION: SHH 0x10dd7860
 	return true;
 
 }
-
+// Every quarter second, fades the static towards the level set by nearby monsters. Silent if switched off.
 void ISilentHillRadio::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10dd7910
 {
 	TScopeTimer timer(__FILE__, __LINE__, "ISilentHillRadio");
@@ -149,7 +149,7 @@ void ISilentHillRadio::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10dd7
 	const float volumeDB = (1.0f - m_currentVolume) * RADIO_MIN_DECIBELS;
 	TSoundAPI::GetSingleton()->SetSoundRPC(m_radioSound.GetSoundHandle(), "static_volume", volumeDB);
 }
-
+// Returns the game variable RadioEnabled, or false with a warning if it is not defined.
 bool ISilentHillRadio::CheckRadioVariable() const // FUNCTION: SHH 0x10dd7c60
 {
 	TVariableDefinition variableDef;
@@ -163,7 +163,7 @@ bool ISilentHillRadio::CheckRadioVariable() const // FUNCTION: SHH 0x10dd7c60
 	return variableDef.m_bValue;
 }
 
-
+// Adds the living monsters near the player to the list: within 1200 units and a height of 72.
 void ISilentHillRadio::GetNearbyNightmareCharacterList(TArray<IInstancePtr<IObject> >& dNightmareCharacterList) const // FUNCTION: SHH 0x10dd7e20
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -185,7 +185,7 @@ void ISilentHillRadio::GetNearbyNightmareCharacterList(TArray<IInstancePtr<IObje
 		dNightmareCharacterList.Add(pObject);
 	}
 }
-
+// Adds the radio control objects near the player to the list. Ghosted ones are left out.
 void ISilentHillRadio::GetNearbyRadioControlList(TArray<IInstancePtr<IObject> >& dRadioControlList) const // FUNCTION: SHH 0x10dd7fd0
 {
 	IObject* pPlayer = TGO::GetPlayer();
@@ -203,7 +203,7 @@ void ISilentHillRadio::GetNearbyRadioControlList(TArray<IInstancePtr<IObject> >&
 		dRadioControlList.Add(pObject);
 	}
 }
-
+// Returns the loudness of the static, 0 to the global radio volume. Closer and more objects make it louder.
 float ISilentHillRadio::GetVolumeIntensity(const TArray<IInstancePtr<IObject> >& dMonsterList) const // FUNCTION: SHH 0x10dd8150
 {
 	IObject* pPlayer = TGO::GetPlayer();

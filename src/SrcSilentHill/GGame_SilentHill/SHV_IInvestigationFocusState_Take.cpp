@@ -11,8 +11,8 @@
 
 
 
-
-
+// Starts with the standard "take" prompt. By default the item goes into the player's hand and the focus point
+// deactivates itself afterwards.
 IInvestigationFocusState_Take::IInvestigationFocusState_Take() // FUNCTION: SHH 0x10e731d0
 	: m_bSwitchToPlaceWhenDone(false), m_bJustLoaded(false), m_bHoldInHand(true), m_pForcePassHighlight(0), m_takeSound(""), m_eState(TAKE_DELAY_ACTION_START)
 {
@@ -22,7 +22,7 @@ IInvestigationFocusState_Take::IInvestigationFocusState_Take() // FUNCTION: SHH 
 	m_bDeactivateSelf = true;
 	m_tidInvitation = TIDStringLiteral("IDS_INVESTIGATION_INVITE_TAKE");
 }
-
+// Loads the take sound. After a load, also shows the item if the point is to turn back into a place point.
 void IInvestigationFocusState_Take::Init() // FUNCTION: SHH 0x10e73300
 {
 	if (TGO::RunningEngine())
@@ -50,7 +50,7 @@ void IInvestigationFocusState_Take::Init() // FUNCTION: SHH 0x10e73300
 		}
 	}
 }
-
+// Exposes the prompt, the item, delays, triggers, highlights, sound and the focus point to select next.
 void IInvestigationFocusState_Take::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e734e0
 {
 	TProperty* pProp = 0;
@@ -128,7 +128,7 @@ void IInvestigationFocusState_Take::Prop_Serialize(TScriptDef* pDef) // FUNCTION
 
 
 
-
+// Also saves or loads the step that was reached and whether the point turns back into a place point.
 bool IInvestigationFocusState_Take::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e73740
 {
 	IInvestigationFocusState::SerializePersistentData(aArchive);
@@ -165,12 +165,12 @@ bool IInvestigationFocusState_Take::SerializePersistentData(TArchive& aArchive) 
 
 	return !aArchive.errorMessage;
 }
-
+// Returns false, so that an interrupt only pauses the action for one tick.
 bool IInvestigationFocusState_Take::ProcessInterrupt() // FUNCTION: SHH 0x10e737f0
 {
 	return false;
 }
-
+// Waits, puts the item into the hand or the inventory, waits again if asked to, and fires the triggers.
 void IInvestigationFocusState_Take::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e73800
 {
 	bool bContinue = true;
@@ -459,15 +459,15 @@ void IInvestigationFocusState_Take::ProcessState(TInvestigationInputEnum input, 
 
 
 
-
-
+// Returns true when no take is running. A point that turns back into a place point never counts as done; it
+// ends by changing its kind.
 bool IInvestigationFocusState_Take::IsDone() // FUNCTION: SHH 0x10e73d70
 {
 	if (m_bSwitchToPlaceWhenDone)
 		return false;
 	return m_eState == TAKE_DELAY_ACTION_START;
 }
-
+// Takes the item off the attachment point that it is fixed to, if there is one.
 void IInvestigationFocusState_Take::Detach() // FUNCTION: SHH 0x10e73da0
 {
 	if (m_pAttachTo.GetPtr() && m_idsAttachPntName != TIDStringLiteral("[not attached]"))
@@ -484,7 +484,7 @@ void IInvestigationFocusState_Take::Detach() // FUNCTION: SHH 0x10e73da0
 		}
 	}
 }
-
+// Selects the next focus point, turns back into a place point if asked to and plays the take sound.
 void IInvestigationFocusState_Take::FinishAction() // FUNCTION: SHH 0x10e73f90
 {
 	if (m_pForcePassHighlight)

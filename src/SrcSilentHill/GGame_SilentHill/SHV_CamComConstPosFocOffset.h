@@ -26,7 +26,7 @@ struct TCamComConstPosFocOffset : public TCameraControlComponentBase /* +0x0 */,
     virtual void XML_Serialize(TXMLPropertyFormatter& f); // override, shv_camcomconstposfocoffset.cpp:24
     virtual void ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime); // override, shv_camcomconstposfocoffset.cpp:60
     virtual void GetDebugStrings(TArray<TColorString>& dStrings); // override, shv_camcomconstposfocoffset.cpp:80
-
+    // Returns 0x23, the id by which the camera code recognises this type of component.
     virtual int GetComponentId() const { return 0x23; } // override, shv_camcomconstposfocoffset.h:30 // FUNCTION: SHH 0x10d23380
     virtual void Trigger(); // override, shv_camcomconstposfocoffset.cpp:53
 protected:

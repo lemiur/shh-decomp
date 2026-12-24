@@ -3,8 +3,8 @@
 
 
 
-
-
+// Alex's pose while he investigates a workbench, held in a loop. The player picks focus points with the right
+// stick.
 short sq_idx_Alex_Investigation_Enter_WorkBench;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_WorkBench, char_script_Alex, "Alex_Investigation_Enter_WorkBench", sq_idx_Alex_Investigation_Enter_WorkBench) // FUNCTION: SHH 0x108f66e0
 
@@ -41,8 +41,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_WorkBench)
 
 
 
-
-
+// Alex's pose for the slider puzzle on the desk. It uses the workbench animations with a narrow 30 degree view,
+// and the right stick picks the focus points.
 short sq_idx_Alex_Investigation_Enter_Desk_Slider_Puzzle;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_Desk_Slider_Puzzle, char_script_Alex, "Alex_Investigation_Enter_Desk_Slider_Puzzle", sq_idx_Alex_Investigation_Enter_Desk_Slider_Puzzle) // FUNCTION: SHH 0x108f6950
 
@@ -80,8 +80,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_Desk_Slider_Puzzle)
 
 
 
-
-
+// Alex's pose for investigating a toilet tub, with a 40 degree view. Unlike most investigation poses it is not
+// marked as looping.
 short sq_idx_Alex_Investigation_Enter_ToiletTub;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_ToiletTub, char_script_Alex, "Alex_Investigation_Enter_ToiletTub", sq_idx_Alex_Investigation_Enter_ToiletTub) // FUNCTION: SHH 0x108f6be0
 
@@ -115,7 +115,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_ToiletTub)
 
 
 
-
+// Alex stands in front of a keypad, with a 30 degree view. The left stick picks the focus points on a grid.
 short sq_idx_Alex_Investigation_Enter_Keypad_Standing;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_Keypad_Standing, char_script_Alex, "Alex_Investigation_Enter_Keypad_Standing", sq_idx_Alex_Investigation_Enter_Keypad_Standing) // FUNCTION: SHH 0x108f6e50
 
@@ -153,8 +153,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_Keypad_Standing)
 
 
 
-
-
+// Alex stands in front of an X-ray viewer. Keeps the camera's field of view and the way of picking focus
+// points.
 short sq_idx_Alex_Investigation_Enter_XRay_Standing;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_XRay_Standing, char_script_Alex, "Alex_Investigation_Enter_XRay_Standing", sq_idx_Alex_Investigation_Enter_XRay_Standing) // FUNCTION: SHH 0x108f70d0
 
@@ -188,7 +188,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_XRay_Standing)
 
 
 
-
+// Alex's pose for the coffin puzzle, with a 45 degree view. The right stick picks the focus points.
 short sq_idx_Alex_Investigation_Enter_CoffinPuzzle;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_CoffinPuzzle, char_script_Alex, "Alex_Investigation_Enter_CoffinPuzzle", sq_idx_Alex_Investigation_Enter_CoffinPuzzle) // FUNCTION: SHH 0x108f7320
 
@@ -224,7 +224,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_CoffinPuzzle)
 
 
 
-
+// Alex's pose in front of a bookshelf, held in a loop. The right stick picks the focus points.
 short sq_idx_Alex_Investigation_Enter_Bookshelf;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_Bookshelf, char_script_Alex, "Alex_Investigation_Enter_Bookshelf", sq_idx_Alex_Investigation_Enter_Bookshelf) // FUNCTION: SHH 0x108f7590
 
@@ -260,8 +260,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_Bookshelf)
 
 
 
-
-
+// Alex looks at the cross he has found, with a wide 80 degree view. It borrows the bookshelf animations, and
+// the left stick picks focus points on a grid.
 short sq_idx_Alex_Investigation_Enter_FoundCross;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_FoundCross, char_script_Alex, "Alex_Investigation_Enter_FoundCross", sq_idx_Alex_Investigation_Enter_FoundCross) // FUNCTION: SHH 0x108f7800
 
@@ -298,8 +298,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_FoundCross)
 
 
 
-
-
+// Alex's pose at the iron curtain, borrowed from the coffin puzzle. The view is a wide 80 degrees and the left
+// stick picks focus points by direction.
 short sq_idx_Alex_Investigation_Enter_IronCurtain;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_IronCurtain, char_script_Alex, "Alex_Investigation_Enter_IronCurtain", sq_idx_Alex_Investigation_Enter_IronCurtain) // FUNCTION: SHH 0x108f7a80
 
@@ -338,8 +338,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_IronCurtain)
 
 
 
-
-
+// Alex's pose at a table, borrowed from the workbench but with fewer blend poses. The view is 30 degrees and
+// the left stick picks focus points on a grid.
 short sq_idx_Alex_Investigation_Enter_Table;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_Table, char_script_Alex, "Alex_Investigation_Enter_Table", sq_idx_Alex_Investigation_Enter_Table) // FUNCTION: SHH 0x108f7d10
 
@@ -378,8 +378,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_Table)
 
 
 
-
-
+// Alex looks at a wall, in the pose of the X-ray viewer but with a wide 80 degree view. The left stick picks
+// focus points by direction.
 short sq_idx_Alex_Investigation_Enter_WallLook;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_WallLook, char_script_Alex, "Alex_Investigation_Enter_WallLook", sq_idx_Alex_Investigation_Enter_WallLook) // FUNCTION: SHH 0x108f7f90
 
@@ -416,8 +416,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_WallLook)
 
 
 
-
-
+// Alex's pose at the bench with the knife. Same animations as the workbench, but it leaves the way of picking
+// focus points as it is.
 short sq_idx_Alex_Investigation_Enter_KnifeBench;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_KnifeBench, char_script_Alex, "Alex_Investigation_Enter_KnifeBench", sq_idx_Alex_Investigation_Enter_KnifeBench) // FUNCTION: SHH 0x108f8220
 
@@ -455,8 +455,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_KnifeBench)
 
 
 
-
-
+// Second pose for the bench with the knife, borrowed from the bookshelf. The view is 60 degrees and the left
+// stick picks focus points by direction.
 short sq_idx_Alex_Investigation_Enter_KnifeBench2;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_KnifeBench2, char_script_Alex, "Alex_Investigation_Enter_KnifeBench2", sq_idx_Alex_Investigation_Enter_KnifeBench2) // FUNCTION: SHH 0x108f8480
 
@@ -493,7 +493,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Investigation_Enter_KnifeBench2)
 
 
 
-
+// Alex's pose at the wheel of fate, borrowed from the bookshelf, with a wide 80 degree view.
 short sq_idx_Alex_Investigation_Enter_WheelOfFate;
 SCRIPT_SEQUENCE(seq_Alex_Investigation_Enter_WheelOfFate, char_script_Alex, "Alex_Investigation_Enter_WheelOfFate", sq_idx_Alex_Investigation_Enter_WheelOfFate) // FUNCTION: SHH 0x108f8700
 

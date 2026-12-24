@@ -7,7 +7,7 @@
 #include "StdDynArray.hpp"
 #include "SHV_SequenceCategories.h"
 #include "GO.h"
-
+// Registers the Amnion script and names its attack, reaction, body and sound tables.
 static scripting::TScriptCharacterDefImpl<char_script_Amnion> tmp_cs_Amnion_("Amnion"); bool char_script_Amnion::m_unDeadStripped; SCRIPT_CHARACTER_CLASS_INFO(char_script_Amnion) // FUNCTION: SHH 0x10a89580 // FUNCTION: SHH 0x10a89600
 	m_classInfo->m_attackTable.Add("a_Amnion");
 	m_classInfo->m_reactionTable.Add("r_Amnion");
@@ -17,7 +17,7 @@ static scripting::TScriptCharacterDefImpl<char_script_Amnion> tmp_cs_Amnion_("Am
 	m_classInfo->m_charType2 = "Amnion";
 	m_classInfo->m_categories.Add("Amnion");
 }
-
+// Gives the Amnion its three states: idle, moving and death.
 void char_script_Amnion::AddStates() // FUNCTION: SHH 0x10a896b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -25,7 +25,7 @@ void char_script_Amnion::AddStates() // FUNCTION: SHH 0x10a896b0
 	TScriptState_amnion_nav<char_script_Amnion>* new_state_amnion_nav = new TScriptState_amnion_nav<char_script_Amnion>(this); AddState(new_state_amnion_nav);
 	TScriptState_nightmare_death<char_script_Amnion>* new_state_nightmare_death = new TScriptState_nightmare_death<char_script_Amnion>(this); AddState(new_state_nightmare_death);
 }
-
+// Defines the hit capsules of the head, body, legs and six arms, each with its hit location.
 void char_script_Amnion::InitCollision() // FUNCTION: SHH 0x10a89880
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -62,7 +62,7 @@ void char_script_Amnion::InitCollision() // FUNCTION: SHH 0x10a89880
 	m_capsule_DrightLeg = DefineCollisionCapsule("DrightLeg", 0x80);
 	m_capsule_DrightUpLeg = DefineCollisionCapsule("DrightUpLeg", 0x80);
 }
-
+// Loads the Amnion's sounds, effects and throw camera in advance.
 void char_script_Amnion::PreCache() // FUNCTION: SHH 0x10a89c00
 {
 	parent::PreCache();
@@ -80,7 +80,7 @@ void char_script_Amnion::PreCache() // FUNCTION: SHH 0x10a89c00
 	c.FX_PreCache(TIDStringLiteral("IDS_FX_AMN_ARMIMPALE_PULLOUT"));
 	c.FX_PreCache(TIDStringLiteral("IDS_FX_AMN_DROOL"));
 }
-
+// Sets the health and replaces the default collision shape with separate ones for its legs and body.
 void char_script_Amnion::InitScript() // FUNCTION: SHH 0x10a89f40
 {
 	parent::InitScript();
@@ -122,7 +122,7 @@ void char_script_Amnion::InitScript() // FUNCTION: SHH 0x10a89f40
 	c.AnimCam_Load("CAM_AMN_BF_Throw");
 	GA_AMN_BFThrow_CAM = c.AnimCam_GetId("CAM_AMN_BF_Throw");
 }
-
+// Starts the fight with a taunt and lets the AI use melee attacks.
 void char_script_Amnion::InitInLevel() // FUNCTION: SHH 0x10a8af10
 {
 	parent::InitInLevel();
@@ -130,19 +130,19 @@ void char_script_Amnion::InitInLevel() // FUNCTION: SHH 0x10a8af10
 	c.Tween(sq_idx_Amnion_HF_Taunt, 0, 0, false);
 	c.AI_GetBrain().Set_CanAttackMelee(true);
 }
-
+// Starts only the effects of the base class; the Amnion adds none here.
 void char_script_Amnion::StartFX() // FUNCTION: SHH 0x10a8af60
 {
 	parent::StartFX();
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
 }
-
+// Stops only the effects of the base class; the Amnion adds none here.
 void char_script_Amnion::StopFX() // FUNCTION: SHH 0x10a8af80
 {
 	parent::StopFX();
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
 }
-
+// Forces a big reaction at set health levels, and changes to the belly-forward form below 350 health.
 void char_script_Amnion::TickScript(float elapsed) // FUNCTION: SHH 0x10a8afa0
 {
 	parent::TickScript(elapsed);
@@ -179,7 +179,7 @@ void char_script_Amnion::TickScript(float elapsed) // FUNCTION: SHH 0x10a8afa0
 		}
 	}
 }
-
+// Tests the Amnion's own move conditions, such as its form, its projectile immunity and low health.
 bool char_script_Amnion::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10a8b170
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -197,7 +197,7 @@ bool char_script_Amnion::IsMoveConditionMet(unsigned int moveCondition, float da
 		pass &= (c.Health_GetPoints() <= 75.0);
 	return pass;
 }
-
+// Turns the AI's button and stick input into the attacks that its current form allows.
 void char_script_Amnion::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10a8b2c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -256,13 +256,13 @@ void char_script_Amnion::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x10
 		}
 	}
 }
-
+// Adds no conditions of its own; the base class decides about every action.
 bool char_script_Amnion::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x10a8b940
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 }
-
+// Runs the Amnion's script events: landed hits, hits taken with stuck arms, laser hits, a tip after a kill.
 bool char_script_Amnion::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10a8b970
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -318,21 +318,21 @@ bool char_script_Amnion::Script_ExecuteScript(const TIDString& ScriptName, void*
 	else
 		return parent::Script_ExecuteScript(ScriptName, __pOptionalData);
 }
-
+// Leaves the choice of damage type to the base class, unless it has already been made.
 void char_script_Amnion::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10a8be00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
 	if (!bHandled)
 		parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Leaves the effects of a wound to the base class, unless they have already been handled.
 void char_script_Amnion::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x10a8be50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
 	if (!bHandled)
 		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Updates the variables before the states run, then the first-tick and conditional scripts.
 void char_script_Amnion::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a8bea0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -342,7 +342,7 @@ void char_script_Amnion::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a8
 		c.ExecuteFirstScriptTick(elapsed);
 	c.ExecuteConditionalScripts(elapsed);
 }
-
+// Stuns the Amnion near death, shows the finisher prompt, and makes it projectile-proof after 3 quick hits.
 void char_script_Amnion::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10a8bf20
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -390,7 +390,7 @@ void char_script_Amnion::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10a8b
 	}
 	c.Stun_Change(1000.0f);
 }
-
+// Makes the Amnion the target of the player as soon as its script runs.
 void char_script_Amnion::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10a8c100
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);
@@ -403,7 +403,7 @@ void char_script_Amnion::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 
 		pPlayer->stalkTarget = c.GetMyID();
 	}
 }
-
+// Lets hits pass through its arms when the player is close without a gun, or during a first-form stun.
 void char_script_Amnion::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10a8c160
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Amnion);

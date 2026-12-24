@@ -53,7 +53,7 @@ void DeleteSequenceStyles(const char* pName) { // FUNCTION: SHH 0x111988c0
 #include "ScriptTimer.h"
 #include "../GCore/GObjects/GCharGrappling.h"
 typedef float Float;
-
+// Registers a script class under its name, so that Construct() can find it.
 scripting::TScriptCharacterDef::TScriptCharacterDef(const char* scriptName) : m_precached(false), m_scriptName(scriptName), m_nextDef(0) // FUNCTION: SHH 0x11198950
 {
 	m_nextDef = m_scriptDefList;
@@ -93,13 +93,13 @@ scripting::TScriptCharacter* scripting::TScriptCharacterDef::Construct(const cha
 bool scripting::TScriptCharacter::s_transed[scripting::TScriptCharacter::MaxSequences];
 // GLOBAL: SHH 0x1190169c
 int scripting::TScriptCharacter::s_currentSlot = -1;
-
+// Creates an object of every registered script class. The caller has to delete them.
 void scripting::TScriptCharacterDef::ConstructAll(TArray<TScriptCharacter*>& dCharacters) // FUNCTION: SHH 0x11198aa0
 {
 	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
 		dCharacters.Add(pDef->Construct());
 }
-
+// Lists the names of all registered script classes.
 void scripting::TScriptCharacterDef::GetAllNames(TArray<const char*>& dCharacterNames) // FUNCTION: SHH 0x11198ae0
 {
 	for (TScriptCharacterDef* pDef = m_scriptDefList; pDef; pDef = pDef->m_nextDef)
@@ -115,7 +115,7 @@ void scripting::TScriptCharacterDef::GetAllNames(TArray<const char*>& dCharacter
 
 
 
-
+// Starts without tables, sounds or bones. Each script class fills in its own.
 scripting::TScriptCharacterInfo::TScriptCharacterInfo() : m_initialized(false), m_bodyTable(0), m_soundTable(0), m_reactionTable(0), m_attackTable(0), m_grappleTable(0), m_soundDir1(0), m_soundDir2(0), m_charType1(0), m_charType2(0), m_refCount(0), m_facialAnims(), m_headbone(0), m_sightbone(0), m_lshoulderbone(0), m_rshoulderbone(0) // FUNCTION: SHH 0x11198b20
 {
 
@@ -125,7 +125,7 @@ scripting::TScriptCharacterInfo::TScriptCharacterInfo() : m_initialized(false), 
 
 }
 
-
+// Nothing to release beyond the members. The strings are not owned.
 scripting::TScriptCharacterInfo::~TScriptCharacterInfo() // FUNCTION: SHH 0x11198c80
 {
 }
@@ -148,7 +148,7 @@ void scripting::TScriptCharacterInfo::Cleanup() // FUNCTION: SHH 0x11198d50
 
 
 
-
+// Starts without an owner, class information or a playing sequence. All sequence slots are empty.
 scripting::TScriptCharacter::TScriptCharacter(scripting::TScriptCharacterDef* scriptDef) // FUNCTION: SHH 0x11198d60
 	: m_scriptData(0)
 	, m_classInfo(0)
@@ -168,7 +168,7 @@ scripting::TScriptCharacter::TScriptCharacter(scripting::TScriptCharacterDef* sc
 	m_watchList.SetAllocLength(100);
 }
 
-
+// Gives up its share of the class information and deletes its states and cached sounds.
 scripting::TScriptCharacter::~TScriptCharacter() // FUNCTION: SHH 0x11198f80
 {
 	if (m_classInfo && m_classInfo->m_refCount)
@@ -184,8 +184,8 @@ scripting::TScriptCharacter::~TScriptCharacter() // FUNCTION: SHH 0x11198f80
 	Cleanup();
 }
 
-
-
+// Connects the script to its character. Sets up the class information and the collision capsules, requests the
+// animations and collects the names of the groups the character belongs to.
 void scripting::TScriptCharacter::Setup(ICharacter* owner) // FUNCTION: SHH 0x11199170
 {
 
@@ -210,7 +210,7 @@ void scripting::TScriptCharacter::Setup(ICharacter* owner) // FUNCTION: SHH 0x11
 	for (int i = 0; i < m_classInfo->m_categories.Length(); i++)
 		m_classifications.Add(m_classInfo->m_categories[i]);
 }
-
+// Initializes all script states. There must be at least one.
 void scripting::TScriptCharacter::InitStates() // FUNCTION: SHH 0x11199340
 {
 	ASSERT(m_states.Length() > 0);
@@ -220,7 +220,7 @@ void scripting::TScriptCharacter::InitStates() // FUNCTION: SHH 0x11199340
 	}
 
 }
-
+// Loads animations, adds the states and picks a default sequence. False if an extra animation is missing.
 bool scripting::TScriptCharacter::Init() // FUNCTION: SHH 0x111993e0
 {
 	if (!LoadAnimations())
@@ -250,7 +250,7 @@ bool scripting::TScriptCharacter::Init() // FUNCTION: SHH 0x111993e0
 
 	return true;
 }
-
+// Deletes the cached sounds that are not on the global heap and empties all sequence slots.
 void scripting::TScriptCharacter::OnMapUnload() // FUNCTION: SHH 0x11199460
 {
 	for (int i = m_dCachedSounds.Length() - 1; i >= 0; i--)
@@ -270,8 +270,8 @@ void scripting::TScriptCharacter::InitInLevel() // FUNCTION: SHH 0x11199530
 		LoadScriptBoundAnimations();
 }
 
-
-
+// Works out, for each sequence that asks for it, which blend of poses looks in which direction. Every such
+// sequence is played for a moment, and the default sequence follows at the end.
 void scripting::TScriptCharacter::InitSequencePoseBlendViewMappers() // FUNCTION: SHH 0x11199560
 {
 	TArray<scripting::TSequence *> mySequences;
@@ -323,16 +323,16 @@ void scripting::TScriptCharacter::Cleanup() // FUNCTION: SHH 0x111998e0
 	m_seqData = 0;
 	ClearAndDelete(m_dCachedSounds);
 }
-
+// Loads the animations again, now including those that depend on the level's script binds.
 bool scripting::TScriptCharacter::LoadScriptBoundAnimations() // FUNCTION: SHH 0x11199950
 {
 	return LoadAnimations();
 }
 
 
-
-
-
+// Loads the animations of all sequences of this script class and sets up their events. On the global heap,
+// sequences with script binds are skipped. Also loads the extra animations of the class. If one of those is
+// missing, aborts with a list of them and returns false.
 bool scripting::TScriptCharacter::LoadAnimations() // FUNCTION: SHH 0x11199970
 {
 
@@ -433,7 +433,7 @@ bool scripting::TScriptCharacter::LoadAnimations() // FUNCTION: SHH 0x11199970
 	return true;
 }
 
-
+// Picks "idle" as the default sequence, or else an idle one that is not fully committed, or else any.
 void scripting::TScriptCharacter::FindDefaultSequence() // FUNCTION: SHH 0x1119a5c0
 {
 	m_defaultSequence = FindSequence("idle");
@@ -463,7 +463,7 @@ int scripting::TScriptCharacter::DefineCollisionCapsule(const char* name, unsign
 	return m_collision.Add(TCollisionDef(TIDStringLiteral(name), zone));
 }
 
-
+// Returns the definition of a collision capsule by name, or null.
 const scripting::TCollisionDef* scripting::TScriptCharacter::FindCollisionDef(const TIDString& name) const // FUNCTION: SHH 0x1119a880
 {
 	for (int i = 0; i < m_collision.Length(); ++i)
@@ -480,8 +480,8 @@ const scripting::TCollisionDef* scripting::TScriptCharacter::FindCollisionDef(co
 
 
 
-
-
+// Adds lock-on settings to a collision capsule that is already defined: a sphere at an offset from it, and the
+// shortest and longest lock time and distance. Returns the index of the new entry.
 int scripting::TScriptCharacter::DefineStickyCapsule(const char* name, float radius, float offset_x, float offset_y, float offset_z, float minTimeToLock, float maxTimeToLock, float minLockDist, float maxLockDist, bool precisionOnly) // FUNCTION: SHH 0x1119a900
 {
 	TStickyCapsule stickyToAdd;
@@ -501,7 +501,7 @@ int scripting::TScriptCharacter::DefineStickyCapsule(const char* name, float rad
 	return m_stickyCaps.Add(stickyToAdd);
 }
 
-
+// Returns the lock-on settings of a collision capsule, or null if it has none.
 const scripting::TStickyCapsule* scripting::TScriptCharacter::FindStickyCapDef(const TIDString& name) const // FUNCTION: SHH 0x1119ab10
 {
 	for (int i = 0; i < m_stickyCaps.Length(); ++i)
@@ -509,7 +509,7 @@ const scripting::TStickyCapsule* scripting::TScriptCharacter::FindStickyCapDef(c
 			return &m_stickyCaps.At(i);
 	return 0;
 }
-
+// Same as FindStickyCapDef(), but the result can be changed.
 scripting::TStickyCapsule* scripting::TScriptCharacter::GetStickyCapDef(const TIDString& name) // FUNCTION: SHH 0x1119ab90
 {
 	for (int i = 0; i < m_stickyCaps.Length(); ++i)
@@ -535,7 +535,7 @@ void scripting::TScriptCharacter::DefineStickyHierarchy(const char* name, unsign
 	hierDef.capIndex = targetIndex; hierDef.direction = direction;
 	pCapDef->m_capHierarchy.Add(hierDef);
 }
-
+// Returns the index of the capsule linked in the given direction, or -1 if there is none.
 int scripting::TStickyCapsule::GetNextCapsule(unsigned int direction) const // FUNCTION: SHH 0x1119acd0
 {
 	for (int i = 0; i < m_capHierarchy.Length(); ++i)
@@ -545,7 +545,7 @@ int scripting::TStickyCapsule::GetNextCapsule(unsigned int direction) const // F
 	}
 	return -1;
 }
-
+// Runs the script and all playing sequences. A follower in a grapple copies the timing of its driver.
 void scripting::TScriptCharacter::Tick(float elapsed) // FUNCTION: SHH 0x1119ad40
 {
 	if (elapsed <= 0.0)
@@ -660,12 +660,12 @@ void scripting::TScriptCharacter::Tick(float elapsed) // FUNCTION: SHH 0x1119ad4
 
 
 
-
-
+// Runs once at the end of the setup, after the states were initialized. Does nothing here; script classes
+// override it.
 void scripting::TScriptCharacter::InitScript() // FUNCTION: SHH 0x1119b330
 {
 }
-
+// Runs on every update before the sequences, with the elapsed seconds. Does nothing here.
 void scripting::TScriptCharacter::TickScript(float elapsed) // FUNCTION: SHH 0x1119b340
 {
 }
@@ -690,13 +690,13 @@ void scripting::TScriptCharacter::TickScript(float elapsed) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Called when an AI action starts, ticks, ends or is interrupted. Does nothing here; script classes override it
+// to act out the action.
 void scripting::TScriptCharacter::HandleAction(EAIActionType eAction, EAIScriptEvent eEvent, float fTimeInAction, float fElapsedFrame, TAIBrain& Brain, bool bInterrupted) // FUNCTION: SHH 0x1119b350
 {
 }
 
-
+// Returns whether the character may start an AI action. Always true here; script classes can refuse.
 bool scripting::TScriptCharacter::CheckActionPreconditions(EAIActionType eAction, TAIBrain& Brain) // FUNCTION: SHH 0x1119b360
 {
 	return true;
@@ -704,8 +704,8 @@ bool scripting::TScriptCharacter::CheckActionPreconditions(EAIActionType eAction
 
 
 
-
-
+// Reacts to a hit in two steps. DetermineWoundDamageType() may change the details of the hit, then
+// HandleWoundDamageType() acts on them. Both do nothing here and are left to the script classes.
 void scripting::TScriptCharacter::HandleWound(EAICharClass attackerCharacterClass, TIDString weaponName, unsigned int hitLocation, TIDString damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int powerLevel) // FUNCTION: SHH 0x1119b370
 {
 	EAICharClass newAttackerCharacterClass = attackerCharacterClass;
@@ -717,32 +717,32 @@ void scripting::TScriptCharacter::HandleWound(EAICharClass attackerCharacterClas
 	DetermineWoundDamageType(bHandled, newAttackerCharacterClass, newWeaponName, newHitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 	HandleWoundDamageType(bHandled, newAttackerCharacterClass, newWeaponName, newHitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// First step of a hit reaction: may change the details of the hit. Does nothing here.
 void scripting::TScriptCharacter::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1119b480
 {
 }
 
-
+// Second step of a hit reaction: acts on the hit. Does nothing here.
 void scripting::TScriptCharacter::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& DamageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1119b490
 {
 }
 
 
-
+// Would make a state current by its index. Does nothing here; the character classes of the game override it.
 void scripting::TScriptCharacter::SetState(int nextState, bool setAnim) // FUNCTION: SHH 0x1119b4a0
 {
 }
-
+// Would switch to the state with this score. Does nothing here either.
 void scripting::TScriptCharacter::SwitchState(int score, bool setAnim) // FUNCTION: SHH 0x1119b4b0
 {
 }
-
+// Plays a sequence by its index, or the one that overrides it for this character.
 bool scripting::TScriptCharacter::ExecuteTransition(short seqIndex, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf) // FUNCTION: SHH 0x1119b4c0
 {
 	TSequence* seq = TSequenceTable::GetSequence(seqIndex); // NOTE: original dead store; the call below takes the mapped sequence instead (R36).
 	return ExecuteTransition(m_mySequences.At(seqIndex).GetSequence(), tweenTicks, skipTicks, slot, defaultTweenOutLength, tweenAnimSpeed, calledFromNetCode, allowTransToSelf);
 }
-
+// Starts a sequence in a slot, blending over tweenTicks. False if it already plays and may not restart.
 bool scripting::TScriptCharacter::ExecuteTransition(scripting::TSequence* seq, int tweenTicks, int skipTicks, int slot, int defaultTweenOutLength, float tweenAnimSpeed, bool calledFromNetCode, bool allowTransToSelf) // FUNCTION: SHH 0x1119b530
 {
 	if (!allowTransToSelf && m_sequences[slot] == seq)
@@ -809,26 +809,26 @@ bool scripting::TScriptCharacter::ExecuteTransition(scripting::TSequence* seq, i
 
 	return true;
 }
-
+// Makes this character play one sequence whenever another one is asked for.
 void scripting::TScriptCharacter::OverrideSequence(short original, short override) // FUNCTION: SHH 0x1119b990
 {
 	m_mySequences.At(original).SetSequence(m_mySequences.At(override).GetSequence());
 	m_mySequences.At(override).SetBaseIndex(original);
 }
-
+// Same as above, and also stores the index of the new sequence in overrideVar.
 void scripting::TScriptCharacter::OverrideSequence(short original, short override, short& overrideVar) // FUNCTION: SHH 0x1119ba00
 {
 	OverrideSequence(original, override);
 	overrideVar = override;
 }
 
-
+// Lets the character play the original sequence again after OverrideSequence().
 void scripting::TScriptCharacter::RestoreOverriddenSequence(short seqIndex) // FUNCTION: SHH 0x1119ba30
 {
 	m_mySequences[seqIndex].SetSequence(TSequenceTable::GetSequence(seqIndex));
 	m_mySequences[seqIndex].SetBaseIndex(-1);
 }
-
+// Gives a sequence other animations, for this character only. Warns if the new one is shorter.
 void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* names) // FUNCTION: SHH 0x1119ba90
 {
 	TStyle* s = new TStyle;
@@ -856,7 +856,7 @@ void scripting::TScriptCharacter::RemapSequence(short seqIndex, const char* name
 
 	m_remappedAnims.At(seqIndex) = s;
 }
-
+// Undoes RemapSequence(): the sequence plays its own animations again. The replacements stay locked.
 void scripting::TScriptCharacter::RestoreRemappedSequence(short seqIndex) // FUNCTION: SHH 0x1119bd40
 {
 	if (m_remappedAnims[seqIndex])
@@ -867,7 +867,7 @@ void scripting::TScriptCharacter::RestoreRemappedSequence(short seqIndex) // FUN
 	}
 
 }
-
+// Returns the sequence's index in the table of all sequences.
 short scripting::TScriptCharacter::GetSeqIndex(scripting::TSequence* seqPtr) const // FUNCTION: SHH 0x1119be00
 {
 	return seqPtr->GetSeqIndex();
@@ -883,8 +883,8 @@ short scripting::TScriptCharacter::GetSeqIndex(scripting::TSequence* seqPtr) con
 
 
 
-
-
+// Returns the index of the sequence that this character plays instead of the given one. Returns -1 if it is not
+// overridden or not loaded.
 short scripting::TScriptCharacter::GetOverriddenSeqIndex(scripting::TSequence* seqPtr) const // FUNCTION: SHH 0x1119be30
 {
 
@@ -951,7 +951,7 @@ short scripting::TScriptCharacter::GetDefaultSeqIndex(scripting::TSequence* seqP
 
 }
 
-
+// Adds a state, which the script then owns, and sorts the states by score, highest first.
 void scripting::TScriptCharacter::AddState(scripting::TScriptState* state) // FUNCTION: SHH 0x1119c080
 {
 	if (m_currentState == -1)
@@ -981,7 +981,7 @@ void scripting::TScriptCharacter::SortStates() { // FUNCTION: SHH 0x1119c0d0
 	std::sort(m_states.Begin(), m_states.End(), TScoreSort());
 }
 
-
+// Collects the sequences of this script class and its base classes, without the excluded ones.
 void scripting::TScriptCharacter::GatherMySequences(TArray<scripting::TSequence *>& sequences) // FUNCTION: SHH 0x1119c170
 {
 	int numSequences = TSequenceTable::GetNumSequences();
@@ -996,7 +996,7 @@ void scripting::TScriptCharacter::GatherMySequences(TArray<scripting::TSequence 
 		}
 	}
 }
-
+// Returns the index of one of this character's sequences by name, or -1.
 int scripting::TScriptCharacter::FindSequenceIndex(const char* seqName) const // FUNCTION: SHH 0x1119c210
 {
 	TSequence* pSeq = FindSequence(seqName);
@@ -1017,7 +1017,7 @@ scripting::TSequence* scripting::TScriptCharacter::FindSequence(const TIDString&
 	}
 	return 0;
 }
-
+// Finds an animation by file name among the sequences and extra animations. Null if there is none.
 TResource<HavokAnimationAPI::THavokAnimData> scripting::TScriptCharacter::FindAnimationByName(const char* name) const // FUNCTION: SHH 0x1119c440
 {
 
@@ -1031,7 +1031,7 @@ TResource<HavokAnimationAPI::THavokAnimData> scripting::TScriptCharacter::FindAn
 
 	return TResource<HavokAnimationAPI::THavokAnimData>();
 }
-
+// Chooses by name which version of a state the character's AI uses.
 void scripting::TScriptCharacter::NameAIState(EAIState eState, TIDString name) // FUNCTION: SHH 0x1119c5a0
 {
 
@@ -1265,8 +1265,8 @@ void scripting::TScriptCharacter::NameAIState(EAIState eState, TIDString name) /
 
 
 
-
-
+// Lists the names of the script class and of the classes it is based on. This is the root, so it adds only
+// "base".
 inline void scripting::TScriptCharacter::GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x1119d6a0
 {
 	names.Add("base");

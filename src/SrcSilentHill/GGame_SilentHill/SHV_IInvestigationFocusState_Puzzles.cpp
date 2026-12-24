@@ -18,7 +18,7 @@
 #include "StdDynArray.hpp"
 #include "../../SrcCore/GMesh/GMMesh.h"
 #include <limits.h>
-
+// Registers the dial with the puzzle controller, loads its sound and, after a load, repeats the last turn.
 void TInvestigationFocusState_PuzzleDigitLock::Init() // FUNCTION: SHH 0x10e6ece0
 {
 	TString mapName;
@@ -134,8 +134,8 @@ void TInvestigationFocusState_PuzzleDigitLock::Init() // FUNCTION: SHH 0x10e6ece
 
 
 
-
-
+// Turns the dial: with the mouse the short way round to the chosen slot, with the stick by one slot in the
+// pressed direction. Without a direction, the action ends at once.
 void TInvestigationFocusState_PuzzleDigitLock::StartState() // FUNCTION: SHH 0x10e6f1a0
 {
 	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
@@ -189,16 +189,16 @@ void TInvestigationFocusState_PuzzleDigitLock::StartState() // FUNCTION: SHH 0x1
 		}
 	}
 }
-
+// Does nothing; the turn has no separate steps.
 void TInvestigationFocusState_PuzzleDigitLock::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e6f3c0
 {
 }
-
+// Does nothing and returns true.
 bool TInvestigationFocusState_PuzzleDigitLock::ProcessInterrupt() // FUNCTION: SHH 0x10e6f3d0
 {
 	return true;
 }
-
+// Advances the turn. An interrupt completes it at once.
 void TInvestigationFocusState_PuzzleDigitLock::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e6f3e0
 {
 	if (input == INPUT_INTERRUPT)
@@ -206,7 +206,7 @@ void TInvestigationFocusState_PuzzleDigitLock::ProcessState(TInvestigationInputE
 	else
 		UpdateLockMechanism(elapsed);
 }
-
+// Exposes the dial object, number of digits, solution, rotation time and axis, triggers and sound.
 void TInvestigationFocusState_PuzzleDigitLock::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e6f420
 {
 	TProperty* pProp = 0;
@@ -242,7 +242,7 @@ void TInvestigationFocusState_PuzzleDigitLock::Prop_Serialize(TScriptDef* pDef) 
 	pProp = pDef->Prop_AddStr("turn Sound", m_turnSound, 0);
 	pProp->SetHelpText("Generic sound triggered with initial movement.");
 }
-
+// Also saves or loads the slot, the rotation and the dial number. Loading makes Init repeat the last turn.
 bool TInvestigationFocusState_PuzzleDigitLock::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e6f660
 {
 	IInvestigationFocusState::SerializePersistentData(aArchive);
@@ -254,21 +254,21 @@ bool TInvestigationFocusState_PuzzleDigitLock::SerializePersistentData(TArchive&
 		m_bUpdateInitialOrientation = true;
 	return aArchive.errorMessage == 0;
 }
-
+// Returns true once the turn has run its full time.
 bool TInvestigationFocusState_PuzzleDigitLock::IsDone() // FUNCTION: SHH 0x10e6f700
 {
 	return unk120 > m_timer;
 }
-
+// Draws nothing, not even the links that other focus points show in the editor.
 void TInvestigationFocusState_PuzzleDigitLock::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e6f740
 {
 }
-
+// Adds nothing to the base class.
 void TInvestigationFocusState_PuzzleDigitLock::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e6f750
 {
 	IInvestigationFocusState::PuzzleControllerMessage(pMessage);
 }
-
+// Remembers and takes stick or d-pad directions along the dial's axis. The action button is always taken.
 bool TInvestigationFocusState_PuzzleDigitLock::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e6f770
 {
 	if (static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) && !static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled())
@@ -307,7 +307,7 @@ bool TInvestigationFocusState_PuzzleDigitLock::IsThisInputConsumed(TInvestigatio
 
 	return false;
 }
-
+// Starts to turn the dial by a number of slots (negative turns back), plays the sound and fires the triggers.
 void TInvestigationFocusState_PuzzleDigitLock::TurnLockMechanism(int nSlots) // FUNCTION: SHH 0x10e6f870
 {
 	SendSuccessTriggers();
@@ -327,7 +327,7 @@ void TInvestigationFocusState_PuzzleDigitLock::TurnLockMechanism(int nSlots) // 
 		m_SndTurn.Play();
 	}
 }
-
+// Advances the turn. At its end, tells the puzzle controller whether the dial shows the right digit.
 void TInvestigationFocusState_PuzzleDigitLock::UpdateLockMechanism(float elapsed) // FUNCTION: SHH 0x10e6fa20
 {
 	if (unk120 <= m_timer)
@@ -469,12 +469,12 @@ static TVector2 s_minuteDiagNormals[12];
 static TVector2 s_clockHourNormals[12];
 static TVector2 s_clockHrEdgeNorms[12];
 static TVector2 s_clockMinuteEdgeNormals[12];
-
+// Dot product of two 2D vectors.
 inline float operator^(const TVector2& a, const TVector2& b)
 {
 	return a.x * b.x + a.y * b.y;
 }
-
+// Prepares the edge and diagonal normals that the mouse tests of the dial and the clock faces need.
 void CalculateBullshitMouseCrap() // FUNCTION: SHH 0x10e6fe00
 {
 	for (int i = 0; i < 8; ++i)
@@ -511,9 +511,9 @@ void CalculateBullshitMouseCrap() // FUNCTION: SHH 0x10e6fe00
 		s_clockHrEdgeNorms[i].Normalize();
 	}
 }
-
+// Rounds a positive number to the nearest integer.
 static inline int RoundToInt(float fValue) { return (int)(fValue + 0.5); } // The original rounding inline; its name is not recorded.
-
+// Finds the slot of the dial that the mouse points at, or checks for a direction. True if the dial can turn.
 bool TInvestigationFocusState_PuzzleDigitLock::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e70540
 {
 	if (!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) ||
@@ -631,7 +631,7 @@ bool TInvestigationFocusState_PuzzleDigitLock::DoesThisInputActivateThisFocusPoi
 	}
 	return false;
 }
-
+// True if the mouse is over the inner dial or hour face. Any mode (focus point index) but 0 is always true.
 bool TInvestigationFocusState_PuzzleDigitLock::IsCursorInBounds(int mode) // FUNCTION: SHH 0x10e70b70
 {
 	if (!s_bMouseCrapCalculated)
@@ -671,11 +671,11 @@ bool TInvestigationFocusState_PuzzleDigitLock::IsCursorInBounds(int mode) // FUN
 		return result;
 	return true;
 }
-
+// Does nothing.
 void TInvestigationFocusState_PuzzleKeyPad::Init() // FUNCTION: SHH 0x10e70d70
 {
 }
-
+// Presses the key at this place of the keypad. If the puzzle controller accepts it, starts the action delay.
 void TInvestigationFocusState_PuzzleKeyPad::StartState() // FUNCTION: SHH 0x10e70d80
 {
 	TPuzzleWireSwapActionMessage message;
@@ -688,16 +688,16 @@ void TInvestigationFocusState_PuzzleKeyPad::StartState() // FUNCTION: SHH 0x10e7
 		m_pFP->GetInvestigationObject()->SetInputLockoutTimer();
 	}
 }
-
+// Does nothing; a key press has no separate steps.
 void TInvestigationFocusState_PuzzleKeyPad::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e70eb0
 {
 }
-
+// Does nothing and returns true.
 bool TInvestigationFocusState_PuzzleKeyPad::ProcessInterrupt() // FUNCTION: SHH 0x10e70ec0
 {
 	return true;
 }
-
+// Counts down the action delay and then tells the puzzle controller, on every tick, that it is over.
 void TInvestigationFocusState_PuzzleKeyPad::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e70ed0
 {
 	ProcessActionDelay(elapsed);
@@ -707,23 +707,23 @@ void TInvestigationFocusState_PuzzleKeyPad::ProcessState(TInvestigationInputEnum
 		m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
 	}
 }
-
+// Adds only the "Keypad Puzzle" heading; the puzzle itself is set up in the puzzle controller.
 void TInvestigationFocusState_PuzzleKeyPad::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e70fb0
 {
 	pDef->Prop_AddFltrGrp_Label("Keypad Puzzle");
 }
-
+// Saves or loads only the base data.
 bool TInvestigationFocusState_PuzzleKeyPad::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e70fe0
 {
 	IInvestigationFocusState::SerializePersistentData(aArchive);
 	return aArchive.errorMessage == 0;
 }
-
+// Returns true unless a key press is still running.
 bool TInvestigationFocusState_PuzzleKeyPad::IsDone() // FUNCTION: SHH 0x10e71010
 {
 	return m_bMoveDone;
 }
-
+// Ends the key press, or makes the puzzle controller test for the solution, when the controller says so.
 void TInvestigationFocusState_PuzzleKeyPad::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e71030
 {
 	IInvestigationFocusState::PuzzleControllerMessage(pMessage);
@@ -734,18 +734,18 @@ void TInvestigationFocusState_PuzzleKeyPad::PuzzleControllerMessage(TPuzzleContr
 	if (pTestSolution)
 		m_pFP->GetInvestigationObject()->GetPuzzleController()->TestForSolution();
 }
-
+// Asks the puzzle controller to highlight the key at this place.
 void TInvestigationFocusState_PuzzleKeyPad::Highlight() // FUNCTION: SHH 0x10e710d0
 {
 	TPuzzleWireSwapHighlightMessage message;
 	message.m_location = GetLocation();
 	m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
 }
-
+// Does nothing.
 void TInvestigationFocusState_PuzzleBlockSlider::Init() // FUNCTION: SHH 0x10e711a0
 {
 }
-
+// Gets ready to move the block without a delay; ProcessState sends the move.
 void TInvestigationFocusState_PuzzleBlockSlider::StartState() // FUNCTION: SHH 0x10e711b0
 {
 	m_fActionDelay = 0.0f;
@@ -753,18 +753,18 @@ void TInvestigationFocusState_PuzzleBlockSlider::StartState() // FUNCTION: SHH 0
 	m_bDone = false;
 	m_bInAction = true;
 }
-
+// Does nothing; a move has no separate steps.
 void TInvestigationFocusState_PuzzleBlockSlider::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e71200
 {
 }
-
+// Sends the puzzle controller an interrupt message, which it ignores. Always returns true.
 bool TInvestigationFocusState_PuzzleBlockSlider::ProcessInterrupt() // FUNCTION: SHH 0x10e71210
 {
 	TPuzzleBlockSliderInteruptStateMachineMessage message;
 	m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
 	return true;
 }
-
+// Asks the puzzle controller once to move the block here by one place in the remembered direction.
 void TInvestigationFocusState_PuzzleBlockSlider::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e712c0
 {
 	ProcessActionDelay(elapsed);
@@ -800,19 +800,19 @@ void TInvestigationFocusState_PuzzleBlockSlider::ProcessState(TInvestigationInpu
 		m_pFP->GetInvestigationObject()->SetInputLockoutTimer();
 	}
 }
-
+// Returns true once the puzzle controller has reported the end of the move, unless an exit delay is set.
 bool TInvestigationFocusState_PuzzleBlockSlider::IsDone() // FUNCTION: SHH 0x10e71530
 {
 	if (m_bDone && m_fExitDelay == 0.0)
 		return true;
 	return false;
 }
-
+// Adds only the "Block Slider" heading; the puzzle itself is set up in the puzzle controller.
 void TInvestigationFocusState_PuzzleBlockSlider::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e71570
 {
 	pDef->Prop_AddFltrGrp_Label("Block Slider");
 }
-
+// Also saves or loads whether the move is finished.
 bool TInvestigationFocusState_PuzzleBlockSlider::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e715a0
 {
 	IInvestigationFocusState::SerializePersistentData(aArchive);
@@ -824,12 +824,12 @@ bool TInvestigationFocusState_PuzzleBlockSlider::SerializePersistentData(TArchiv
 
 
 
-
+// Draws nothing, not even the links that other focus points show in the editor.
 void TInvestigationFocusState_PuzzleBlockSlider::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e715e0
 {
 }
 
-
+// Marks the move as finished when the puzzle controller says that the block has stopped.
 void TInvestigationFocusState_PuzzleBlockSlider::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e715f0
 {
 	IInvestigationFocusState::PuzzleControllerMessage(pMessage);
@@ -839,7 +839,7 @@ void TInvestigationFocusState_PuzzleBlockSlider::PuzzleControllerMessage(TPuzzle
 }
 
 
-
+// Remembers and takes the left stick directions. The action button only clears the remembered direction.
 bool TInvestigationFocusState_PuzzleBlockSlider::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e71630
 {
 	switch (input)
@@ -856,7 +856,7 @@ bool TInvestigationFocusState_PuzzleBlockSlider::IsThisInputConsumed(TInvestigat
 	}
 	return false;
 }
-
+// Returns true if a stick direction is remembered, which means that a block can be moved.
 bool TInvestigationFocusState_PuzzleBlockSlider::DoesThisInputActivateThisFocusPoint() // FUNCTION: SHH 0x10e71680
 {
 	switch (m_eInput)
@@ -872,24 +872,24 @@ bool TInvestigationFocusState_PuzzleBlockSlider::DoesThisInputActivateThisFocusP
 
 
 
-
+// Does nothing.
 void TInvestigationFocusState_PuzzleWirePlacement::Init() // FUNCTION: SHH 0x10e716b0
 {
 }
-
+// Does nothing.
 void TInvestigationFocusState_PuzzleWirePlacement::StartState() // FUNCTION: SHH 0x10e716c0
 {
 }
-
+// Does nothing.
 void TInvestigationFocusState_PuzzleWirePlacement::NextState(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e716d0
 {
 }
-
+// Does nothing and returns true.
 bool TInvestigationFocusState_PuzzleWirePlacement::ProcessInterrupt() // FUNCTION: SHH 0x10e716e0
 {
 	return true;
 }
-
+// Counts down the action delay, then sends a message on every tick that the wire puzzle ignores.
 void TInvestigationFocusState_PuzzleWirePlacement::ProcessState(TInvestigationInputEnum input, float elapsed) // FUNCTION: SHH 0x10e716f0
 {
 	ProcessActionDelay(elapsed);
@@ -899,24 +899,24 @@ void TInvestigationFocusState_PuzzleWirePlacement::ProcessState(TInvestigationIn
 		m_pFP->GetInvestigationObject()->GetPuzzleController()->PuzzleStateMachineMessage(&message);
 	}
 }
-
+// Adds only the "Wire Swap" heading; the puzzle itself is set up in the puzzle controller.
 void TInvestigationFocusState_PuzzleWirePlacement::Prop_Serialize(TScriptDef* pDef) // FUNCTION: SHH 0x10e717d0
 {
 	pDef->Prop_AddFltrGrp_Label("Wire Swap");
 }
-
+// Saves or loads only the base data.
 bool TInvestigationFocusState_PuzzleWirePlacement::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e71800
 {
 	IInvestigationFocusState::SerializePersistentData(aArchive);
 	return aArchive.errorMessage == 0;
 }
 
-
+// Always returns true, because nothing ever marks a wire move as unfinished here.
 bool TInvestigationFocusState_PuzzleWirePlacement::IsDone() // FUNCTION: SHH 0x10e71830
 {
 	return m_bMoveDone;
 }
-
+// Marks the wire move as finished, or tests for the solution and puts the result into the message.
 void TInvestigationFocusState_PuzzleWirePlacement::PuzzleControllerMessage(TPuzzleControllerMessage* pMessage) // FUNCTION: SHH 0x10e71850
 {
 	IInvestigationFocusState::PuzzleControllerMessage(pMessage);
@@ -931,8 +931,8 @@ void TInvestigationFocusState_PuzzleWirePlacement::PuzzleControllerMessage(TPuzz
 
 
 
-
-
+// Tells the puzzle controller that this place is selected. The wire puzzle ignores the message, so nothing is
+// highlighted by it.
 void TInvestigationFocusState_PuzzleWirePlacement::Highlight() // FUNCTION: SHH 0x10e718f0
 {
 	TPuzzleWireSwapHighlightMessage message;

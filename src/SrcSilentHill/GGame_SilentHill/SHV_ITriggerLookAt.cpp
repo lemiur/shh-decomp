@@ -13,12 +13,12 @@
 #include "TInstRenderData.h"
 INSTANCE_IMPLEMENT(ITriggerLookAt, IBound) // FUNCTION: SHH 0x10e39550 // FUNCTION: SHH 0x10e39560 // FUNCTION: SHH 0x10e39570 // FUNCTION: SHH 0x10e39580 // FUNCTION: SHH 0x10e39590
 
-
-
+// Defaults: a character inside the bound looks at once, if the target is within 115 degrees of straight ahead
+// and in clear sight, until he leaves.
 ITriggerLookAt::ITriggerLookAt() : m_fFOV(115.0f), m_fDelayBeforeLook(0.0f), m_fLookDuration(-1.0f), m_bTrackGhosted(false), m_bMustHaveLineOfSight(true), m_nPriority(0), m_pLookAtObject(0), m_pBlurObject(0) // FUNCTION: SHH 0x10e395d0
 {
 }
-
+// Exposes the view angle, timing, line of sight and target options. "Zone Priority" has no effect.
 void ITriggerLookAt::Prop_Serialize() // FUNCTION: SHH 0x10e39680
 {
 	Parent::Prop_Serialize();
@@ -56,7 +56,7 @@ void ITriggerLookAt::Prop_Serialize() // FUNCTION: SHH 0x10e39680
 	pProp = pScriptDef->Prop_AddInstPtr("Blur Object", m_pBlurObject, 0);
 	pProp->SetHelpText("If assigned, the object will motion blur when looked at.");
 }
-
+// Makes a character who enters look at the target, up to 400 units away. Skips a ghosted target unless allowed.
 void ITriggerLookAt::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10e398a0
 {
 	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(params.m_pObject);
@@ -90,7 +90,7 @@ void ITriggerLookAt::Event_Touch(const TEventParams_Touch& params) // FUNCTION: 
 		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 	}
 }
-
+// Makes a character who leaves the bound stop looking at the target.
 void ITriggerLookAt::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x10e39af0
 {
 	ICharacterSilentHill* pCharSHV = rtti_cast<ICharacterSilentHill>(params.m_pObject);
@@ -114,7 +114,7 @@ void ITriggerLookAt::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTI
 		pCharSHV->m_LookAtTracker.RemoveTrackable(TrackingInfo);
 	}
 }
-
+// Draws the view cone and editor links to the look-at object (green) and the blur object (blue).
 void ITriggerLookAt::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e39cd0
 {
 	dList.Add(new TInstRenderDataFOV(m_fFOV, 240.0f, 0.0f));
@@ -131,7 +131,7 @@ void ITriggerLookAt::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // F
 
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Returns the name of the icon that marks the trigger in the editor.
 const char* ITriggerLookAt::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e3a060
 {
 	return "target";
@@ -152,12 +152,12 @@ INSTANCE_IMPLEMENT(ICharHeadTracker, IEntity) // FUNCTION: SHH 0x10e3a070 // FUN
 
 
 
-
-
+// Defaults: looks as soon as triggered, at targets within 400 units, within 115 degrees of straight ahead and
+// in clear sight, until untriggered.
 ICharHeadTracker::ICharHeadTracker() : m_fFOV(115.0f), m_fLookDuration(-1.0f), m_bMustHaveLineOfSight(true), m_nPriority(0), m_fTrackingDistance(400.0f), m_pTracker(0), m_pTracked(0) // FUNCTION: SHH 0x10e3a0f0
 {
 }
-
+// Exposes who looks at whom, the view angle, duration and distance. "Zone Priority" has no effect.
 void ICharHeadTracker::Prop_Serialize() // FUNCTION: SHH 0x10e3a190
 {
 	Parent::Prop_Serialize();
@@ -191,7 +191,7 @@ void ICharHeadTracker::Prop_Serialize() // FUNCTION: SHH 0x10e3a190
 	pProp = pScriptDef->Prop_AddInstPtr("Look At Character", m_pTracked, 0);
 	pProp->SetHelpText("This is the character that will be looked at. [none] means the player character.");
 }
-
+// Makes one character watch another. The player stands in for either one that is not set.
 void ICharHeadTracker::Trigger() // FUNCTION: SHH 0x10e3a380
 {
 	ICharacterSilentHill* pCharSHV = 0;
@@ -223,7 +223,7 @@ void ICharHeadTracker::Trigger() // FUNCTION: SHH 0x10e3a380
 		SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 	}
 }
-
+// Stops the look. By mistake, it stops the player if no target is set, and nobody if only a target is set.
 void ICharHeadTracker::UnTrigger() // FUNCTION: SHH 0x10e3a5e0
 {
 	ICharacterSilentHill* pCharSHV = 0;
@@ -253,7 +253,7 @@ void ICharHeadTracker::UnTrigger() // FUNCTION: SHH 0x10e3a5e0
 		pCharSHV->m_LookAtTracker.RemoveTrackable(TrackingInfo);
 	}
 }
-
+// Draws the view cone and editor links to the character who looks (green) and the one looked at (blue).
 void ICharHeadTracker::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e3a830
 {
 	dList.Add(new TInstRenderDataFOV(m_fFOV, m_fTrackingDistance, 0.0f));
@@ -270,7 +270,7 @@ void ICharHeadTracker::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) //
 
 	Parent::SlayEd_QueryDrawInfo(dList);
 }
-
+// Returns the name of the icon that marks the head tracker in the editor.
 const char* ICharHeadTracker::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e3abe0
 {
 	return "target";

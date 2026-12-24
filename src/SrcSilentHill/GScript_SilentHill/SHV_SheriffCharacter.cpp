@@ -7,7 +7,7 @@ static scripting::TScriptCharacterDefImpl<char_script_Sheriff> tmp_cs_Sheriff_("
 bool char_script_Sheriff::m_unDeadStripped;
 #include "SHV_HumanState_Wade.h"
 #include "SHV_HumanState_Precision.h"
-
+// Names the sheriff's attack, reaction, dodge and sound tables, his bone groups and his face meshes.
 SCRIPT_CHARACTER_CLASS_INFO(char_script_Sheriff) // FUNCTION: SHH 0x109144a0 // FUNCTION: SHH 0x10914520
 
 	m_classInfo->m_attackTable.Add("a_Human");
@@ -47,7 +47,7 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Sheriff) // FUNCTION: SHH 0x109144a0 // 
 	FacialAnimation_SetupHeadTracking("bind_spine3", "bind_head", "", "");
 
 }
-
+// Adds the sheriff's own states, wading and aiming, to those that every human character has.
 void char_script_Sheriff::AddStates() // FUNCTION: SHH 0x109146e0
 {
 
@@ -57,7 +57,7 @@ void char_script_Sheriff::AddStates() // FUNCTION: SHH 0x109146e0
 	TScriptState_precision<char_script_Sheriff>* new_state_precision = new TScriptState_precision<char_script_Sheriff>(this); AddState(new_state_precision);
 
 }
-
+// Preloads nothing beyond what the Human class needs.
 void char_script_Sheriff::PreCache() // FUNCTION: SHH 0x10914830
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
 void char_script_Sheriff::InitScript() // FUNCTION: SHH 0x10914850
@@ -86,7 +86,7 @@ void char_script_Sheriff::InitScript() // FUNCTION: SHH 0x10914850
 
 	c.iCurrentWatch = 5;
 }
-
+// Does nothing beyond the Human setup when the level starts.
 void char_script_Sheriff::InitInLevel() // FUNCTION: SHH 0x109148b0
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
 void char_script_Sheriff::StartFX() // FUNCTION: SHH 0x109148d0
@@ -94,7 +94,7 @@ void char_script_Sheriff::StartFX() // FUNCTION: SHH 0x109148d0
 void char_script_Sheriff::StopFX() // FUNCTION: SHH 0x109148f0
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
 
-
+// Does nothing beyond the parent's tick.
 void char_script_Sheriff::TickScript(float elapsed) // FUNCTION: SHH 0x10914910
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff); }
 bool char_script_Sheriff::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x10914940
@@ -112,7 +112,7 @@ void char_script_Sheriff::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x1
 }
 
 
-
+// Adds no conditions of its own; the Human class decides about every action.
 bool char_script_Sheriff::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x109149c0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
@@ -125,7 +125,7 @@ bool char_script_Sheriff::CheckActionPreconditions(EAIActionType action, TAIBrai
 
 
 }
-
+// Idle: turns to his partner. Move orders: faster in the last 120 units. Follow: slower when that close.
 void char_script_Sheriff::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x109149f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
@@ -200,7 +200,7 @@ void char_script_Sheriff::HandleAction(EAIActionType action, EAIScriptEvent even
 		break;
 	}
 }
-
+// Adds no scripts of its own; every name goes to the Human class.
 bool char_script_Sheriff::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x10914db0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
@@ -224,8 +224,8 @@ void char_script_Sheriff::HandleWoundDamageType(bool& bHandled, EAICharClass& at
 
 
 
-
-
+// Updates the variables, ticks the states and runs the conditional scripts. On the first tick it also runs the
+// one-time script that arms the sheriff.
 void char_script_Sheriff::TickStateManager(float elapsed) // FUNCTION: SHH 0x10914e80
 {
 
@@ -242,7 +242,7 @@ void char_script_Sheriff::TickStateManager(float elapsed) // FUNCTION: SHH 0x109
 
 
 
-
+// Updates the Human variables and adds none of its own.
 void char_script_Sheriff::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10914f00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
@@ -252,9 +252,9 @@ void char_script_Sheriff::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1091
 
 
 
-
-
-
+// Arms the sheriff on the first tick: the "PistolWheeler" variation draws the pistol, "ShotgunWheeler" the
+// shotgun. Any other variation draws nothing and only has weapon ID 2 noted as its ranged weapon. The ammo
+// never runs out.
 void char_script_Sheriff::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10914f30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Sheriff);
@@ -290,7 +290,7 @@ void char_script_Sheriff::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH
 
 
 
-
+// Runs the parent's per-tick script and adds nothing.
 void char_script_Sheriff::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10915150
 {
 
@@ -333,39 +333,39 @@ void char_script_Sheriff::ExecuteConditionalScripts(float elapsed) // FUNCTION: 
 
 // FUNCTION: SHH 0x10916640 ??_Echar_script_Sheriff@@UAEPAXI@Z
 // FUNCTION: SHH 0x109163b0 ?Construct@?$TScriptCharacterDefImpl@Uchar_script_Sheriff@@@scripting@@UAEPAUTScriptCharacter@2@XZ
-
+// Returns the type of the object itself, for type checks at run time.
 inline TTypeInfoPrim char_script_Sheriff::GetTypeInfo() const // FUNCTION: SHH 0x10916470
 {
 	return GetRTTI();
 }
-
+// Returns true if the given type is the sheriff's class or one of its parent classes.
 inline bool char_script_Sheriff::IsTypeOf(TTypeInfoPrim aTypeInfo) const // FUNCTION: SHH 0x109164a0
 {
 	return GetRTTI() == aTypeInfo || Parent::IsTypeOf(aTypeInfo);
 }
-
+// Returns the type of the Human class.
 inline TTypeInfoPrim char_script_Sheriff::GetParentTypeInfo() const // FUNCTION: SHH 0x10916520
 {
 	return Parent::GetRTTI();
 }
-
+// Returns the class name as text.
 inline const char* char_script_Sheriff::GetRTTIName()
 {
 	return "char_script_Sheriff";
 }
-
+// Returns the class name as text, for any object of this class.
 inline const char* char_script_Sheriff::GetTypeName() // FUNCTION: SHH 0x10916550
 {
 	return GetRTTIName();
 }
 
 
-
+// Returns "Sheriff", the name of the script that drives this character.
 inline const char* char_script_Sheriff::GetScriptName() const // FUNCTION: SHH 0x10916570
 {
 	return "Sheriff";
 }
-
+// Appends the names of the scripts the sheriff inherits from to the list, starting with his own.
 inline void char_script_Sheriff::GetHierarchyNames(TArray<const char*>& names) // FUNCTION: SHH 0x10916590
 {
 	names.Add("Sheriff");
@@ -373,7 +373,7 @@ inline void char_script_Sheriff::GetHierarchyNames(TArray<const char*>& names) /
 	names.Add("BaseCharacter");
 	names.Add("base");
 }
-
+// Starts with him not turning to the player when idle without a partner; following someone changes that.
 inline void char_script_Sheriff::InitLocals() // FUNCTION: SHH 0x10916610
 {
 	parent::InitLocals();

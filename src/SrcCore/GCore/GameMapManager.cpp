@@ -86,9 +86,9 @@ static inline TResourceManager* IResource() { return IEngine()->pRes; }
 
 
 
-
-
-
+// Reports memory use to the log, or to a named file. The file variant does not work: its test for a failed open
+// is reversed, so a file that opens stays empty and is not closed, and the report runs only when the open
+// fails.
 void MainReportMemory(const char* pFilename) // FUNCTION: SHH 0x101ed650
 {
 	if (!pFilename)
@@ -128,7 +128,7 @@ void MainReportMemory(const char* pFilename) // FUNCTION: SHH 0x101ed650
 	}
 	s_pFileOut = &fileHandle;
 }
-
+// Writes the level's memory use per category as one row of a CSV file. Works only once per run.
 void MainSummarizeMemory(const char* pFilename) // FUNCTION: SHH 0x101ed960
 {
 	static bool alreadyLogged = false;
@@ -318,7 +318,7 @@ void MainSummarizeMemory(const char* pFilename) // FUNCTION: SHH 0x101ed960
 
 
 
-
+// Starts without samples. Tracking is on only if the "logframerate" startup parameter is set.
 TPerformanceTracker::TPerformanceTracker() // FUNCTION: SHH 0x101ee720
 {
 	enabled = IStandard->base.pIF->pStaticParams->logFramerate;
@@ -335,9 +335,9 @@ TPerformanceTracker::TPerformanceTracker() // FUNCTION: SHH 0x101ee720
 }
 
 
-
-
-
+// Adds a frame time in seconds. About every 0.2 seconds it records a sample with the average frame rate, the
+// number of characters, the timer averages, and the polygon, geometry and light counts. The camera matrix goes
+// to the camera log at the same time.
 void TPerformanceTracker::Frame(float elapsed) // FUNCTION: SHH 0x101ee7f0
 {
 
@@ -473,7 +473,7 @@ void TPerformanceTracker::Frame(float elapsed) // FUNCTION: SHH 0x101ee7f0
 		nFrameTime = 0;
 	}
 }
-
+// Writes all samples to pc_perf_<level>.csv and closes the camera log. Works once, and only if enabled.
 void TPerformanceTracker::LogOutput() // FUNCTION: SHH 0x101ef2c0
 {
 	if (!enabled)
@@ -608,8 +608,8 @@ void TPerformanceTracker::LogOutput() // FUNCTION: SHH 0x101ef2c0
 
 
 
-
-
+// Creates pc_camlog_<level>.cam, the file for the camera matrices, and writes a random id at its start. The
+// performance log gets the same id, so SetCameraFrame can tell whether the two files belong together.
 void TPerformanceTracker::SetCameraOutput() // FUNCTION: SHH 0x101efce0
 {
 
@@ -634,8 +634,8 @@ void TPerformanceTracker::SetCameraOutput() // FUNCTION: SHH 0x101efce0
 	StdFile::Serialize(m_cameraFileHandle, sizeof(m_randomID), &m_randomID);
 }
 
-
-
+// Moves the camera to where it was in the given sample of the level's camera log. The last sample cannot be
+// chosen. A negative number puts the camera back. While performance tracking is on, it only prints a message.
 void TPerformanceTracker::SetCameraFrame(int newFrameNumber) // FUNCTION: SHH 0x101efe50
 {
 	if (enabled)
@@ -777,8 +777,8 @@ TGameMapManager::~TGameMapManager() // FUNCTION: SHH 0x101f0700
 {
 }
 
-
-
+// Adds a loaded level's objects to the game, registers its streaming sectors, binds scripts and preloads the
+// objects. Drops instances that are not objects, and creates level properties if there are none.
 void TGameMapManager::ManageMap_SetInstances(TArray<IInstance *>& dInstance) // FUNCTION: SHH 0x101f07b0
 {
 	int i = dInstance.Length();
@@ -889,9 +889,9 @@ void TGameMapManager::ManageMap_SetInstances(TArray<IInstance *>& dInstance) // 
 
 
 
-
-
-
+// Initializes the level properties, the dialogue database and then every object of the loaded level, with the
+// characters last. An object that fails to initialize is disabled and deleted. Also builds the table that finds
+// a sector by its index.
 void TGameMapManager::ManageMap_Initialize(const TFileName& mapName) // FUNCTION: SHH 0x101f0ed0
 {
 	m_dSectorInfo.Clear();
@@ -1111,7 +1111,7 @@ void TGameMapManager::ManageMap_Initialize(const TFileName& mapName) // FUNCTION
 	m_fJustLoadedMap = true;
 	m_tempInstances.Clear();
 }
-
+// Initializes the current map on every load after the first one, using the map name already stored.
 void TGameMapManager::ManageMap_ReInitialize() // FUNCTION: SHH 0x101f1b80
 {
 	if (!m_pLevelProperties)
@@ -1140,8 +1140,8 @@ void TGameMapManager::ManageMap_ReInitialize() // FUNCTION: SHH 0x101f1b80
 
 
 
-
-
+// Clears an object's id and its links in the object lists, then makes the object manager register its flags
+// again. The object must not be NULL: the test for it does not cover the last call.
 void TGameMapManager::ManageMap_ResetPersistentObject(IObject* pPersistent) // FUNCTION: SHH 0x101f1c00
 {
 	if (pPersistent)
@@ -1156,8 +1156,8 @@ void TGameMapManager::ManageMap_ResetPersistentObject(IObject* pPersistent) // F
 
 
 
-
-
+// Turns physics off and deletes the level properties when a map is unloaded. Also clears the map name, unless a
+// relaunch is pending. Does nothing without a valid map.
 void TGameMapManager::ManageMap_Free() // FUNCTION: SHH 0x101f1c50
 {
 	if (!m_isValid)
@@ -1259,7 +1259,7 @@ bool TGameMapManager::Queue_MainMenu() // FUNCTION: SHH 0x101f2030 // Verify the
 	return true;
 }
 
-
+// Carries out a queued map change or return to the main menu, after writing the enabled debug logs.
 void TGameMapManager::Frame_Finalize(TGame* pGame) // FUNCTION: SHH 0x101f2060
 {
 	static bool firstRun = true;
@@ -1377,7 +1377,7 @@ void TGameMapManager::Frame_Finalize(TGame* pGame) // FUNCTION: SHH 0x101f2060
 
 
 
-
+// Saves the console's window preferences and variables to their configuration files.
 void TGameMapManager::Console_Save() // FUNCTION: SHH 0x101f2700
 {
 	IStandard->base.pIF->lpConsole->SavePreferences();
@@ -1397,9 +1397,9 @@ int TGameMapManager::SortTimer(const TGameMapManager::TLoadTimer* p1, const TGam
 
 
 
-
-
-
+// Logs the characters and mesh objects that took longest to initialize, slowest first, until 95% of the total
+// time is covered. One last line sums up the rest. Times are only recorded with the "logload" startup
+// parameter.
 void TGameMapManager::LogLoad() // FUNCTION: SHH 0x101f2790 // Verify the PC assertion and load-time log referents.
 {
 	m_dLoadTimeMesh.Sort(SortTimer);
@@ -1473,8 +1473,8 @@ inline TGameDecalsXMLPreCacher::TGenericDecalTemplate::~TGenericDecalTemplate() 
 }
 
 
-
-
+// Preloads the materials and impact effects of one GenericDecalTemplate element. Always returns NULL, so the
+// list that is being read gets no entry from it.
 inline TGameDecalsXMLPreCacher::TGenericDecalTemplate* TGameDecalsXMLPreCacher::TGenericDecalTemplateController::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x10203500
 {
 	if (StrICmp(name, TGenericDecalTemplate::XML_GetName()) == 0)
@@ -1501,7 +1501,7 @@ inline TGameDecalsXMLPreCacher::~TGameDecalsXMLPreCacher() // FUNCTION: SHH 0x10
 
 
 
-
+// Preloads the particle effect named by the ExplosionFX attribute, if there is one.
 inline void TProjectilePreCacher::TPrimaryBlast::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10201f70
 {
 	TString explosionFX;
@@ -1614,8 +1614,8 @@ inline void TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFaceProper
 
 
 
-
-
+// Reads one HavokFaceProp element, which preloads its bullet, shotgun, rifle and laser impact effects. Returns
+// a new object that the caller owns, or NULL for any other element.
 inline TSurfacePropsPreCacher::TBasePropertyGroupPreCache::THavokFacePropertyPreCache* TSurfacePropsPreCacher::TBasePropertyGroupPreCache::TBasePropertyControllerPreCache::operator()(TXMLPropertyFormatter& f, const char* name) const // FUNCTION: SHH 0x102001b0
 {
 	if (StrICmp(name, THavokFacePropertyPreCache::XML_GetName()) == 0)
@@ -1653,12 +1653,12 @@ inline TSurfacePropsPreCacher::TBasePropertyGroupPreCache::~TBasePropertyGroupPr
 {
 	ClearAndDelete(tempArray);
 }
-
+// Deletes the property groups that were created while the surface properties were read.
 inline TSurfacePropsPreCacher::~TSurfacePropsPreCacher() // FUNCTION: SHH 0x101f51a0
 {
 	ClearAndDelete(tempArray);
 }
-
+// Returns false if the "disableprecache" startup parameter turns preloading off.
 bool TGameMapManager::IncludePreCacheStep() // FUNCTION: SHH 0x101f2c60
 {
 	if (IStandard->base.pIF->pStaticParams && IStandard->base.pIF->pStaticParams->bDisablePrecache)
@@ -1680,9 +1680,9 @@ bool TGameMapManager::IncludePreCacheStep() // FUNCTION: SHH 0x101f2c60
 
 
 
-
-
-
+// Preloads what a level needs besides its objects: sounds, dialogue, effects, weapons, the navigation mesh,
+// physics data and the render scene. With preloading turned off, it asks only for the render scene. Does
+// nothing in pack mode.
 void TGameMapManager::PreCacheLevelSpecialCases(TString mapName) // FUNCTION: SHH 0x101f2c90
 {
 	if (IStandard->base.pIF->pRes->IsPackMode())
@@ -1748,9 +1748,9 @@ void TGameMapManager::PreCacheLevelSpecialCases(TString mapName) // FUNCTION: SH
 
 
 
-
-
-
+// Preloads what every level needs: global sounds, the player character and his camera, footsteps, weather, and
+// the effects named in the surface, projectile and decal files. Does nothing in pack mode or with preloading
+// turned off.
 void TGameMapManager::PreCacheGlobalSpecialCases() // FUNCTION: SHH 0x101f3150
 {
 	if (IStandard->base.pIF->pRes->IsPackMode())

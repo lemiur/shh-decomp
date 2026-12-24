@@ -28,8 +28,8 @@ INSTANCE_IMPLEMENT(IBossBreakable, IDynamicMesh) // FUNCTION: SHH 0x10e22ea0 // 
 
 
 
-
-
+// Starts unbroken, with no damage threshold and no boss. The child index of -1 means that the main mesh is
+// still showing.
 IBossBreakable::IBossBreakable() // FUNCTION: SHH 0x10e22f20
 	: m_offsetToCenter(0.0f, 0.0f, 0.0f), m_pDestroyedMesh(0), m_triggerWhenHit(0), m_useDestroyedMesh(true), m_dead(false), m_destroyedCollisionInit(false), m_damageThreshold(0.0f), m_childBreakableIndex(-1), m_pBoss(0)
 {
@@ -38,13 +38,13 @@ IBossBreakable::IBossBreakable() // FUNCTION: SHH 0x10e22f20
 	m_myClass = PHYSICS_CLASS_SCENE;
 }
 
-
+// Nothing to release: Object_Remove deletes the meshes.
 IBossBreakable::~IBossBreakable() // FUNCTION: SHH 0x10e230a0
 {
 
 }
 
-
+// Deletes the meshes that are not on display. The one on display is left to the base class.
 void IBossBreakable::Object_Remove() // FUNCTION: SHH 0x10e231b0
 {
 	for (int i = 0; i < m_dChildMeshes.Length(); i++)
@@ -61,7 +61,7 @@ void IBossBreakable::Object_Remove() // FUNCTION: SHH 0x10e231b0
 	IMesh::Object_Remove();
 }
 
-
+// Loads the destroyed mesh, the child meshes and their chunks ahead of time, with attachments and skeletons.
 void IBossBreakable::PreCache() // FUNCTION: SHH 0x10e23280
 {
 	IDynamicMesh::PreCache();
@@ -107,8 +107,8 @@ void IBossBreakable::PreCache() // FUNCTION: SHH 0x10e23280
 }
 
 
-
-
+// Creates the destroyed mesh and the child meshes, which stay hidden until they are needed, and prepares the
+// breakable chunks. Returns false if a mesh can't be loaded.
 bool IBossBreakable::Init() // FUNCTION: SHH 0x10e236f0
 {
 	memory::TScopeMemTracker memTracker("IBossBreakable", MEMORYGROUP_LEVEL_DESIGN);
@@ -168,8 +168,8 @@ bool IBossBreakable::Init() // FUNCTION: SHH 0x10e236f0
 	return true;
 }
 
-
-
+// Builds new collision for a mesh that has just been swapped in. Also sets the velocity to zero in every frame,
+// so that the object stays where it is.
 void IBossBreakable::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e23e90
 {
 	TScopeTimer scopeTimer(__FILE__, __LINE__, "IBossBreakableTick");
@@ -188,8 +188,8 @@ void IBossBreakable::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e23e9
 	SetVelocity(TVector(0.0f, 0.0f, 0.0f));
 }
 
-
-
+// Exposes the damage threshold, the boss, the destroyed mesh, the child meshes with their chunks, and the
+// objects to trigger on damage and on breaking.
 void IBossBreakable::Prop_Serialize() // FUNCTION: SHH 0x10e24000
 {
 	IDynamicMesh::Prop_Serialize();
@@ -206,7 +206,7 @@ void IBossBreakable::Prop_Serialize() // FUNCTION: SHH 0x10e24000
 }
 
 
-
+// Destroys the object at once, without a hit and whatever stage of breaking it has reached.
 void IBossBreakable::Trigger() // FUNCTION: SHH 0x10e24170
 {
 	TGDamage damage = m_breakController.CreateBreakDamage(this, 0);
@@ -227,8 +227,8 @@ void IBossBreakable::Trigger() // FUNCTION: SHH 0x10e24170
 }
 
 
-
-
+// Turns the object into its destroyed mesh and keeps it in the world. Without a destroyed mesh, the object may
+// be removed. Does nothing if it is already destroyed.
 void IBossBreakable::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10e242a0
 {
 	if (m_dead)
@@ -269,7 +269,7 @@ void IBossBreakable::Event_Die(TEventParams_Die& params) // FUNCTION: SHH 0x10e2
 	}
 	IStandard->base.pIF->pRes->EndStreamGroup();
 }
-
+// While enabled, breaks off one stage per strong enough hit. A set boss rules out hits by other attackers.
 void IBossBreakable::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x10e243f0
 {
 	bool ignoreDamage = false;
@@ -377,7 +377,7 @@ void IBossBreakable::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTI
 
 
 
-
+// Offers the object as a target of the type "breakable".
 void IBossBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* triggerer, const TGTargeterTransform& transform) const // FUNCTION: SHH 0x10e24d60
 {
 	IMesh::GetAsTarget(prospect, triggerer, transform);
@@ -386,8 +386,8 @@ void IBossBreakable::GetAsTarget(TGTargetProspect& prospect, const IObject* trig
 
 
 
-
-
+// Asks the streaming system to call this object when its model streams in or out, and when its stream group is
+// loaded, so that the destroyed and child meshes come back too.
 void IBossBreakable::RegisterStreamingMesh() // FUNCTION: SHH 0x10e24d90
 {
 
@@ -452,7 +452,7 @@ void IBossBreakable::StreamGroupLoadCallback(int groupIndex, void* pData) // FUN
 	Mem_PopCategory("Break_BossCallback");
 }
 
-
+// Works out the centre of the mesh once its model has streamed in.
 void IBossBreakable::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10e250f0
 {
 

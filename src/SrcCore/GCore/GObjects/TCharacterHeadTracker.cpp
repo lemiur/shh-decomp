@@ -13,7 +13,7 @@
 bool g_bHackStickyHeadTracking = false;
 int TCharacterHeadTracker::nDebugLine = 0; // GLOBAL: SHH 0x11a9f884
 
-
+// Lists the conditions that choose what to look at, in order of priority. The head bone is not known yet.
 TCharacterHeadTracker::TCharacterHeadTracker() : m_headBoneIndex(-1) // FUNCTION: SHH 0x106ef280
 {
 	m_selector.Reset();
@@ -27,8 +27,8 @@ TCharacterHeadTracker::TCharacterHeadTracker() : m_headBoneIndex(-1) // FUNCTION
 	m_selector.AddCondition(&m_NothingToLookAt);
 }
 
-
-
+// Turns the head towards the target that the conditions choose: another character's head, or the position of
+// any other object. Turns head tracking off if there is no target or no head bone.
 void TCharacterHeadTracker::Update(ICharacter* pChar, float elapsed) // FUNCTION: SHH 0x106ef480
 {
 	UpdateHeadPosition(pChar);
@@ -102,7 +102,7 @@ void TCharacterHeadTracker::Update(ICharacter* pChar, float elapsed) // FUNCTION
 }
 
 
-
+// Stores the world position of the character's head bone, or of its eyes if the bone cannot be found.
 void TCharacterHeadTracker::UpdateHeadPosition(ICharacter* pChar) // FUNCTION: SHH 0x106ef7a0
 {
 
@@ -114,12 +114,12 @@ void TCharacterHeadTracker::UpdateHeadPosition(ICharacter* pChar) // FUNCTION: S
 
 }
 
-
+// Starts the debug text at the top line again. All head trackers share this line counter.
 void TCharacterHeadTracker::RenderSetup() // FUNCTION: SHH 0x106ef840
 {
 	nDebugLine = 0;
 }
-
+// Prints the condition that now decides this character's target, on its own line of the debug text.
 void TCharacterHeadTracker::RenderDebug() // FUNCTION: SHH 0x106ef860
 {
 	m_selector.RenderDebug(nDebugLine);

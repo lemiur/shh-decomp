@@ -5,7 +5,7 @@
 #include "StdMathTrig.h"
 
 
-
+// Runs the nurse's per-frame script: variables, then state machine, first-tick setup and conditional scripts.
 void char_script_Nurse::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a1b760
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -22,7 +22,7 @@ void char_script_Nurse::TickStateManager(float elapsed) // FUNCTION: SHH 0x10a1b
 
 
 
-
+// Adds nothing to the variables that the nightmare base class updates.
 void char_script_Nurse::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10a1b7e0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -33,8 +33,8 @@ void char_script_Nurse::UpdateVariables(float elapsed) // FUNCTION: SHH 0x10a1b7
 
 
 
-
-
+// Puts the nurse's knife in her hand on the first script tick. The request is made twice; the second one is
+// redundant.
 void char_script_Nurse::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x10a1b810
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -48,7 +48,7 @@ void char_script_Nurse::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0
 
 
 
-
+// Adds nothing to the scripts that the nightmare base class runs each tick.
 void char_script_Nurse::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x10a1b870
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -114,8 +114,8 @@ void char_script_Nurse::ExecuteConditionalScripts(float elapsed) // FUNCTION: SH
 
 }
 
-
-
+// About half the time, asks an ally at either side to lunge, unless the target is dodging perfectly. Called at
+// the end of the R1 to R3 reactions to high hits.
 void char_script_Nurse::Random_BuddyTrans() // FUNCTION: SHH 0x10a1b8b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -135,8 +135,8 @@ void char_script_Nurse::Random_BuddyTrans() // FUNCTION: SHH 0x10a1b8b0
 }
 
 
-
-
+// Picks the next forward walk clip. The three clips take turns, and all nurses share the same counter, so
+// nurses that start to walk together get different clips.
 void char_script_Nurse::Nav_SelectWalkSequence(short& sTargetSequence, int& iStartFrame, int& iBlendFrames) // FUNCTION: SHH 0x10a1b960
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -161,8 +161,8 @@ void char_script_Nurse::Nav_SelectWalkSequence(short& sTargetSequence, int& iSta
 
 }
 
-
-
+// Picks one of the three ordinary idle clips (not a frozen pose) at random. The first two start at frame 0 or
+// at one of two later frames, also at random.
 void char_script_Nurse::Nav_SelectIdleSequence(short& sTargetSequence, int& iStartFrame, int& iBlendFrames) // FUNCTION: SHH 0x10a1b9f0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -192,8 +192,8 @@ void char_script_Nurse::Nav_SelectIdleSequence(short& sTargetSequence, int& iSta
 	}
 }
 
-
-
+// Picks one of five clips that calm the nurse down into a frozen pose, and makes that pose her idle. The poses
+// take turns. Returns false, with nothing changed, while she is in a sequence that must finish.
 bool char_script_Nurse::Idle_SelectCooldown(short& sequence, int& iStartFrame, int& iBlendFrames) // FUNCTION: SHH 0x10a1bb00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -251,8 +251,8 @@ bool char_script_Nurse::Idle_SelectCooldown(short& sequence, int& iStartFrame, i
 
 }
 
-
-
+// Gives a nurse her first frozen pose. The five poses take turns among all nurses. Sets only her idle: the
+// output is left unchanged and the result is always true.
 bool char_script_Nurse::Idle_SelectStartupPose(short& sequence) // FUNCTION: SHH 0x10a1bc40
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -331,8 +331,8 @@ bool char_script_Nurse::Idle_SelectStartupPose(short& sequence) // FUNCTION: SHH
 
 
 
-
-
+// Makes a nurse in a frozen pose twitch without leaving the pose. Does nothing while she is in a sequence that
+// must finish. Always returns true.
 bool char_script_Nurse::Idle_SelectTwitch() // FUNCTION: SHH 0x10a1bd70
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -364,8 +364,8 @@ bool char_script_Nurse::Idle_SelectTwitch() // FUNCTION: SHH 0x10a1bd70
 }
 
 
-
-
+// Wakes a nurse from her frozen pose with the matching clip. Does nothing while she is in a sequence that must
+// finish. Always returns true.
 bool char_script_Nurse::Idle_SelectAlert() // FUNCTION: SHH 0x10a1be50
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -429,9 +429,9 @@ bool char_script_Nurse::Idle_SelectAlert() // FUNCTION: SHH 0x10a1be50
 
 
 
-
-
-
+// Moves the nurse while she stalks a target. Does nothing during melee clips or while she uses an interactive
+// mesh, and leaves the stalk clips when the target is more than 45 degrees to one side. The tests for the
+// direction are constants, so she always sidesteps to the left when she moves at all.
 void char_script_Nurse::Stalk_UpdateState() // FUNCTION: SHH 0x10a1bf30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);
@@ -489,8 +489,8 @@ void char_script_Nurse::Stalk_UpdateState() // FUNCTION: SHH 0x10a1bf30
 
 #include "AIBrain.h"
 
-
-
+// Chooses a clip for turning on the spot, a quarter or a half turn, from the target, camera or stick angle.
+// Returns false if no turn is needed, or if she is in a frozen pose and the AI has no destination.
 bool char_script_Nurse::Nurse_Idle_SelectTurnSequence(short& sequence) // FUNCTION: SHH 0x10a1c130
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Nurse);

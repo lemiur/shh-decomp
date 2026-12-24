@@ -80,8 +80,8 @@ INSTANCE_IMPLEMENT(IClothMesh, IMesh) // FUNCTION: SHH 0x10ed9b50 // FUNCTION: S
 
 
 
-
-
+// Starts untriggered, with the cloth enabled. By default, triggering lets go of all attachment points at once
+// and untriggering attaches them again. In the editor, the list of cloth parts starts with "None".
 IClothMesh::IClothMesh() // FUNCTION: SHH 0x10ed9bd0
 	: m_bReleaseVertsRandomly(false), m_bAttachVertsRamdomly(false),
 	  m_releaseTime(0.00001f), m_attachTime(0.0f), m_bTriggered(false), m_pLinkedObject(0),
@@ -101,7 +101,7 @@ IClothMesh::IClothMesh() // FUNCTION: SHH 0x10ed9bd0
 #include "../../Slayer/StdGlobal/EGInterface.h"
 static inline TEInterface* IEngine() { return IStandard->base.pIF; }
 
-
+// Tells every cloth part that the object was triggered. Switches the cloth on if the settings ask for it.
 void IClothMesh::Trigger() // FUNCTION: SHH 0x10ed9d70
 {
 	Parent::Trigger();
@@ -112,7 +112,7 @@ void IClothMesh::Trigger() // FUNCTION: SHH 0x10ed9d70
 
 	}
 }
-
+// Tells every cloth part that the trigger ended. Switches the cloth off if the settings ask for it.
 void IClothMesh::UnTrigger() // FUNCTION: SHH 0x10ed9de0
 {
 	Parent::UnTrigger();
@@ -123,7 +123,7 @@ void IClothMesh::UnTrigger() // FUNCTION: SHH 0x10ed9de0
 
 	}
 }
-
+// Lets each cloth part continue its gradual release or reattachment.
 void IClothMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ed9e50
 {
 	Parent::Tick(params);
@@ -132,7 +132,7 @@ void IClothMesh::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ed9e50
 		m_dClothMeshes[i].Tick(params.elapsed);
 	}
 }
-
+// Exposes the release and attach options, the linked object, the enable options and the cloth part names.
 void IClothMesh::Prop_Serialize() // FUNCTION: SHH 0x10ed9ec0
 {
 	GetClassScriptDef()->Prop_AddBool("Release Random Vertices", m_bReleaseVertsRandomly, 0);
@@ -160,7 +160,7 @@ void IClothMesh::Prop_Serialize() // FUNCTION: SHH 0x10ed9ec0
 		GetClassScriptDef()->Prop_AddStrList("Sub Mesh Names", m_dSubMeshNames, 256, 0);
 	Parent::Prop_Serialize();
 }
-
+// Lets the object tick. With a linked object, it skips the mesh setup and so loads no model of its own.
 bool IClothMesh::Init() // FUNCTION: SHH 0x10eda0e0
 {
 	if (m_pLinkedObject.GetPtr())
@@ -173,12 +173,12 @@ bool IClothMesh::Init() // FUNCTION: SHH 0x10eda0e0
 	SetManagerFlags(MANAGERFLAG_UNK8);
 	return true;
 }
-
+// Returns true if this part of a model is simulated as cloth.
 bool IClothMesh::IsClothMesh(TRndMeshStatic* pRndMesh) // FUNCTION: SHH 0x10eda140
 {
 	return pRndMesh->GetClothMeshInterface() != 0;
 }
-
+// Fills the editor's list of cloth part names from the model file, or with "None" if it has no cloth.
 void IClothMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10eda160
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -202,7 +202,7 @@ void IClothMesh::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTI
 		}
 	}
 }
-
+// Returns the model's first cloth part with this name, or null. Parts that are not cloth are skipped.
 TRndMeshStatic* IClothMesh::FindRndClothMeshByName(const TRndModel* pRndModel, const TString& meshName) // FUNCTION: SHH 0x10eda300
 {
 	for (int i = 0, count = pRndModel->GetNumMeshes(); i < count; ++i)
@@ -213,13 +213,13 @@ TRndMeshStatic* IClothMesh::FindRndClothMeshByName(const TRndModel* pRndModel, c
 	}
 	return 0;
 }
-
+// Deletes the mesh, even one that SetupMeshes() took from the linked object.
 IClothMesh::~IClothMesh() // FUNCTION: SHH 0x10eda440
 {
 	delete m_pMesh;
 	m_pMesh = 0;
 }
-
+// Creates a TClothMesh for each named cloth part, or for all cloth parts of the model if none is named.
 void IClothMesh::SetupMeshes() // FUNCTION: SHH 0x10eda520
 {
 	Parent::SetupMeshes();
@@ -283,12 +283,12 @@ void IClothMesh::DeleteMeshes() // FUNCTION: SHH 0x10edaa80
 }
 
 
-
+// Starts without a parent or a model part. Init() supplies both.
 TClothMesh::TClothMesh() // FUNCTION: SHH 0x10edaaa0
 	: m_pParent(0), m_pRndMesh(0), m_numberOfVerticesReleased(0), m_numberOfVerticesToAlterPerSecond(0.0f)
 {}
 
-
+// Copies everything but the list of released attachment points, which stays empty.
 TClothMesh::TClothMesh(const TClothMesh& other) // FUNCTION: SHH 0x10edaaf0
 {
 	m_pParent = other.m_pParent;
@@ -296,7 +296,7 @@ TClothMesh::TClothMesh(const TClothMesh& other) // FUNCTION: SHH 0x10edaaf0
 	m_numberOfVerticesReleased = other.m_numberOfVerticesReleased;
 	m_numberOfVerticesToAlterPerSecond = other.m_numberOfVerticesToAlterPerSecond;
 }
-
+// Binds to a cloth part of the model and works out how many points to release per second. Returns true.
 bool TClothMesh::Init(const TClothMeshInitInfo& initInfo) // FUNCTION: SHH 0x10edab40
 {
 	m_pRndMesh = initInfo.m_pRndMesh;
@@ -311,8 +311,8 @@ bool TClothMesh::Init(const TClothMeshInitInfo& initInfo) // FUNCTION: SHH 0x10e
 	return true;
 }
 
-
-
+// If the settings allow it, lets go of attachment points in random order while triggered, and attaches them
+// again afterwards. The release time sets the speed of both; the attach time has no effect.
 void TClothMesh::Tick(float elapsed) // FUNCTION: SHH 0x10edac20
 {
 	if ((!m_pParent->Triggered() && m_numberOfVerticesReleased == 0) ||
@@ -401,8 +401,8 @@ void TClothMesh::Tick(float elapsed) // FUNCTION: SHH 0x10edac20
 	}
 }
 
-
-
+// Switches the cloth on if bEnable is set. If points are to be released on trigger, but not randomly, lets go
+// of all of them at once; the random release happens in Tick().
 void TClothMesh::Trigger(bool bEnable) // FUNCTION: SHH 0x10edb020
 {
 	if (bEnable)
@@ -436,7 +436,7 @@ void TClothMesh::Untrigger(bool bDisable) // FUNCTION: SHH 0x10edb100
 	}
 }
 
-
+// Marks all points as attached and asks the cloth to return to its bind pose.
 void TClothMesh::Reset() // FUNCTION: SHH 0x10edb160
 {
 	m_numberOfVerticesReleased = 0;
@@ -448,7 +448,7 @@ void TClothMesh::Reset() // FUNCTION: SHH 0x10edb160
 	ResetVertices();
 }
 
-
+// Returns the number of attachment points that pin the cloth, not the number of vertices in the mesh.
 unsigned int TClothMesh::GetNumberOfVertices() // FUNCTION: SHH 0x10edb1c0
 {
 	ASSERT(IClothMesh::IsClothMesh(m_pRndMesh));

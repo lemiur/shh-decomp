@@ -5,13 +5,13 @@
 #include "StdGlobalResource.h"
 #include "../../../Slayer/StdGlobal/EGInterface.h"
 #include "GO.h"
-
+// Returns the global engine interface.
 static inline TEInterface* IEngine()
 {
 	return IStandard->base.pIF;
 }
 
-
+// Reduces the resource name to the bare file name, exactly as the parent class does.
 void TInstanceProperty_ResourceString::RemapResource(TString& strData) // FUNCTION: SHH 0x10325130
 {
 	Parent::RemapResource(strData);
@@ -52,21 +52,21 @@ void TInstanceProperty_ResourceString::RemapResource(TString& strData) // FUNCTI
 
 
 
-
-
+// Adds the instance types the property accepts; with an empty list it accepts any type. _bKeepID selects how
+// references are compared when an instance is replaced, and must be off for relinking.
 void TInstanceProperty_Instance::SetConstraints(const TArray<TTypeInfoPrim>& _aRuntimeIDList, bool _bKeepID) // FUNCTION: SHH 0x10325150
 {
 	aRuntimeIDList.Add(_aRuntimeIDList);
 	bKeepID = _bKeepID;
 }
-
+// Copies the settings of another instance property, including its accepted types and keep-ID flag.
 void TInstanceProperty_Instance::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 0x10325180
 {
 	Parent::InitProperty(pProperty);
 	const TInstanceProperty_Instance* pInstanceProperty = static_cast<const TInstanceProperty_Instance*>(pProperty);
 	SetConstraints(pInstanceProperty->aRuntimeIDList, pInstanceProperty->bKeepID);
 }
-
+// Also requires the same keep-ID flag and the same accepted types in the same order.
 bool TInstanceProperty_Instance::Equals(const TProperty* pProperty, bool bCompareDesc) const // FUNCTION: SHH 0x103251c0
 {
 
@@ -93,19 +93,19 @@ bool TInstanceProperty_Instance::Equals(const TProperty* pProperty, bool bCompar
 	}
 	return bEqual;
 }
-
+// Reads an instance ID from the text, stores it and resets it if that instance isn't accepted.
 void TInstanceProperty_Instance::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x10325290
 {
 	SetValue(aPropertyDataPtr, IInstancePtr<IInstance>(strValue.ToInt()), nArrayIndex);
 	Constrain(aPropertyDataPtr, nArrayIndex);
 }
-
+// Returns the instance as "name (ID: n)", or "{ Undefined }" when it doesn't exist.
 TString TInstanceProperty_Instance::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x10325320
 {
 	IInstance* pInstance = GetValue(pCurrent, nArrayIndex).GetPtr();
 	return pInstance ? TString("%s (ID: %d)", pInstance->m_instanceName.ToCharPtr(), pInstance->GetID()) : TString("{ Undefined }");
 }
-
+// Lists the script names of the accepted types as "{A + B}", followed by the item limit of a list.
 TString TInstanceProperty_Instance::GetConstraintsString() const // FUNCTION: SHH 0x10325470
 {
 	TString strReturn("{");
@@ -130,7 +130,7 @@ TString TInstanceProperty_Instance::GetConstraintsString() const // FUNCTION: SH
 
 	return strReturn;
 }
-
+// Saves the list as instance IDs without the empty entries, or rebuilds the references from such a list.
 void TInstanceProperty_Instance::SerializeList(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault) // FUNCTION: SHH 0x10325600
 {
 	TArray<IInstancePtr<IInstance> >& aInstanceList = GetList(aPropertyDataPtr);
@@ -158,7 +158,7 @@ void TInstanceProperty_Instance::SerializeList(TArchive& aArchive, void* aProper
 		}
 	}
 }
-
+// Reads or writes one reference as an instance ID. An instance of a type not accepted is saved as -1.
 void TInstanceProperty_Instance::SerializeItem(TArchive& aArchive, void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x103257a0
 {
 	int nID;
@@ -205,9 +205,9 @@ void TInstanceProperty_Instance::SerializeItem(TArchive& aArchive, void* aProper
 
 
 
-
-
-
+// Points each reference at the new instance ID the table holds for its old ID. A reference the table doesn't
+// know is removed from a list, or cleared if the property is a single reference. Only does something for
+// reference type 1 (instances).
 void TInstanceProperty_Instance::UpdateRefLinks(void* const aPropertyDataPtr, THash<unsigned char*>& aRefLinkHash, int nRefType) // FUNCTION: SHH 0x10325950
 {
 	if (nRefType == 1)
@@ -235,7 +235,7 @@ void TInstanceProperty_Instance::UpdateRefLinks(void* const aPropertyDataPtr, TH
 		UpdateRef(aPropertyDataPtr, 0, 0, nRefType);
 	}
 }
-
+// Returns true if the property refers to the instance. With bKeepID it compares a pointer to an ID.
 bool TInstanceProperty_Instance::IsRef(void* const aPropertyDataPtr, unsigned char* nRef, int nRefType) // FUNCTION: SHH 0x10325aa0
 {
 	bool bReturn = false;
@@ -256,7 +256,7 @@ bool TInstanceProperty_Instance::IsRef(void* const aPropertyDataPtr, unsigned ch
 
 	return bReturn;
 }
-
+// Meant to swap one instance for another, but IDs and pointers are mixed up, with bKeepID and without it.
 void TInstanceProperty_Instance::UpdateRef(void* const aPropertyDataPtr, unsigned char* nRefOld, unsigned char* nRefNew, int nRefType) // FUNCTION: SHH 0x10325c40
 {
 	if (nRefType == 1)
@@ -312,8 +312,8 @@ void TInstanceProperty_Instance::UpdateRef(void* const aPropertyDataPtr, unsigne
 }
 
 
-
-
+// Adds the instance of every entry to aRefArray, or 0 for an entry whose instance doesn't exist. Only does
+// something for reference type 1 (instances).
 void TInstanceProperty_Instance::AccumulateRef(void* const aPropertyDataPtr, TArray<unsigned char*>& aRefArray, int nRefType) // FUNCTION: SHH 0x10326000
 {
 	if (nRefType == 1)
@@ -324,7 +324,7 @@ void TInstanceProperty_Instance::AccumulateRef(void* const aPropertyDataPtr, TAr
 		}
 	}
 }
-
+// Resets the reference to none (-1), with a warning, if the instance is missing or its type not accepted.
 void TInstanceProperty_Instance::ConstrainItem(void* aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x103260e0
 {
 	IInstance* pInstance = GetValue(aPropertyDataPtr, nArrayIndex);
@@ -359,19 +359,19 @@ void TInstanceProperty_Instance::ConstrainItem(void* aPropertyDataPtr, short nAr
 
 
 
-
+// Adds the classes the property may be set to.
 void TInstanceProperty_Class::SetConstraints(const TArray<TTypeInfoPrim>& _aRuntimeIDList) // FUNCTION: SHH 0x10326440
 {
 	aRuntimeIDList.Add(_aRuntimeIDList);
 }
-
+// Copies the settings of another class property, including its allowed classes.
 void TInstanceProperty_Class::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 0x10326460
 {
 	Parent::InitProperty(pProperty);
 	const TInstanceProperty_Class* pClassProperty = static_cast<const TInstanceProperty_Class*>(pProperty);
 	SetConstraints(pClassProperty->aRuntimeIDList);
 }
-
+// Looks inverted: true only if the class lists differ in length and this list's entries match the other's.
 bool TInstanceProperty_Class::Equals(const TProperty* pProperty, bool bCompareDesc) const // FUNCTION: SHH 0x103264a0
 {
 
@@ -418,7 +418,7 @@ TString TInstanceProperty_Class::GetString(void* const pCurrent, short nArrayInd
 
 	return TString(pDef ? pDef->m_szScript : "{ Undefined }");
 }
-
+// Lists the script names of the allowed classes as "{A + B}", followed by the item limit of a list.
 TString TInstanceProperty_Class::GetConstraintsString() const // FUNCTION: SHH 0x10326670
 {
 	TString strReturn("{");
@@ -443,7 +443,7 @@ TString TInstanceProperty_Class::GetConstraintsString() const // FUNCTION: SHH 0
 
 	return strReturn;
 }
-
+// Reads or writes the class list. Archives older than version 0xa0041 hold script names instead of types.
 void TInstanceProperty_Class::SerializeList(TArchive& aArchive, TArray<TTypeInfoPrim>& aDataArray) // FUNCTION: SHH 0x10326800
 {
 	if (aArchive.version < 0xa0041)
@@ -484,7 +484,7 @@ void TInstanceProperty_Class::SerializeList(TArchive& aArchive, TArray<TTypeInfo
 		aArchive << aDataArray;
 	}
 }
-
+// Replaces a class that is not in the list by the first one listed, or by none if the list is empty, and warns.
 void TInstanceProperty_Class::ConstrainItemData(void* aPropertyDataPtr, TTypeInfoPrim& aTypeInfo) // FUNCTION: SHH 0x103269d0
 {
 	if (!aRuntimeIDList.IsEmpty())
@@ -522,13 +522,13 @@ void TInstanceProperty_Class::ConstrainItemData(void* aPropertyDataPtr, TTypeInf
 
 
 
-
-
+// Takes the mesh file from the default object. The folder of that file is added to the current path instead of
+// replacing it.
 void TInstanceProperty_Mesh::SetToDefault(void* aPropertyDataPtr, void* aPropertyDataPtrDefault, short nArrayIndex) // FUNCTION: SHH 0x10326c20
 {
 	GetData(aPropertyDataPtr, nArrayIndex).m_file.SetFile(GetValue(aPropertyDataPtrDefault, nArrayIndex));
 }
-
+// Returns the path of the mesh file with its extension, or an empty string for an index outside the list.
 TString TInstanceProperty_Mesh::GetValue(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x10326cb0
 {
 	TString str;
@@ -544,12 +544,12 @@ TString TInstanceProperty_Mesh::GetValue(void* const aPropertyDataPtr, short nAr
 	return str;
 }
 
-
+// Sets the folder and file name of the mesh from a path.
 void TInstanceProperty_Mesh::SetValue(void* aPropertyDataPtr, const TString& strValue, short nArrayIndex) // FUNCTION: SHH 0x10326d80
 {
 	GetData(aPropertyDataPtr, nArrayIndex).m_file.Set(strValue);
 }
-
+// Reads or writes a list of mesh specs and corrects the path of each one it reads.
 void TInstanceProperty_Mesh::SerializeList(TArchive& aArchive, TArray<TGMMeshSpec>& aDataArray) // FUNCTION: SHH 0x10326dc0
 {
 	aArchive << aDataArray;
@@ -562,14 +562,14 @@ void TInstanceProperty_Mesh::SerializeList(TArchive& aArchive, TArray<TGMMeshSpe
 		}
 	}
 }
-
+// Reads or writes one mesh spec and corrects its path after reading.
 void TInstanceProperty_Mesh::SerializeItem(TArchive& aArchive, TGMMeshSpec& aMeshSpec) // FUNCTION: SHH 0x10326e40
 {
 	aArchive << aMeshSpec;
 	if (aArchive.IsReading())
 		RemapMesh(aMeshSpec);
 }
-
+// Replaces the mesh path by the one the resource system has for that file name, if the two differ.
 void TInstanceProperty_Mesh::RemapMesh(TGMMeshSpec& aMeshSpec) // FUNCTION: SHH 0x10326e90
 {
 	if (IEngine()->Res())
@@ -604,7 +604,7 @@ void TInstanceProperty_Mesh::RemapMesh(TGMMeshSpec& aMeshSpec) // FUNCTION: SHH 
 
 
 
-
+// Accepts any mesh and only corrects its path if the resource system knows the file under another one.
 void TInstanceProperty_Mesh::ConstrainItemData(void* aPropertyDataPtr, TGMMeshSpec& aMeshSpec) // FUNCTION: SHH 0x10327260
 {
 	RemapMesh(aMeshSpec);
@@ -613,7 +613,7 @@ void TInstanceProperty_Mesh::ConstrainItemData(void* aPropertyDataPtr, TGMMeshSp
 
 
 
-
+// Returns -1: sounds have no resource manager type.
 int TInstanceProperty_Sound::GetResourceManagerType() // FUNCTION: SHH 0x10327290
 {
 	return -1;
@@ -623,7 +623,7 @@ int TInstanceProperty_Sound::GetResourceManagerType() // FUNCTION: SHH 0x1032729
 
 
 
-
+// Returns -1: music has no resource manager type.
 int TInstanceProperty_Music::GetResourceManagerType() // FUNCTION: SHH 0x103272a0
 {
 	return -1;
@@ -632,25 +632,25 @@ int TInstanceProperty_Music::GetResourceManagerType() // FUNCTION: SHH 0x103272a
 
 
 
-
+// Only warns: a set of path node groups can't be entered as text.
 void TInstanceProperty_PathNodeGroups::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x103272b0
 {
 	Warning(WARNING_LevelDesign, TString("Unable to set property %s because it is a PathNodeGroup", pszDesc));
 }
 
-
+// Returns the value as a hexadecimal number.
 TString TInstanceProperty_PathNodeGroups::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x10327380 // The virtual call and formatted TString result need byte verification.
 {
 	return TString("%X", GetValue(pCurrent, nArrayIndex));
 }
-
+// Does nothing; every value is accepted.
 void TInstanceProperty_PathNodeGroups::ConstrainItemData(void* aPropertyDataPtr, int& nData) // FUNCTION: SHH 0x103273d0
 {
 }
 
 
-
-
+// Returns the modulator attribute at the property: for a list the pointer stored at nArrayIndex, otherwise the
+// field itself. Returns 0 without data or for an index outside the list.
 TFXModAttribute* TInstanceProperty_ModulatorGroup::GetModAttribute(void* const aPropertyDataPtr, short nArrayIndex) const // FUNCTION: SHH 0x103273e0
 {
 	TFXModAttribute* pAttribute = 0;
@@ -677,19 +677,19 @@ TFXModAttribute* TInstanceProperty_ModulatorGroup::GetModAttribute(void* const a
 
 
 
-
+// Sets which type of scene component the property names, for example a light, a portal or a sector.
 void TInstanceProperty_Component::SetConstraints(ESceneComponentType eSceneComponentType) // FUNCTION: SHH 0x10327480
 {
 	m_eSceneComponentType = eSceneComponentType;
 }
-
+// Copies the settings of another component property, including its component type.
 void TInstanceProperty_Component::InitProperty(const TProperty* pProperty) // FUNCTION: SHH 0x103274a0
 {
 	Parent::InitProperty(pProperty);
 	const TInstanceProperty_Component* pComponentProperty = static_cast<const TInstanceProperty_Component*>(pProperty);
 	SetConstraints(pComponentProperty->m_eSceneComponentType);
 }
-
+// Looks inverted: the properties count as equal only if their component types differ.
 bool TInstanceProperty_Component::Equals(const TProperty* pProperty, bool bCompareDesc) const // FUNCTION: SHH 0x103274e0
 {
 
@@ -702,18 +702,18 @@ bool TInstanceProperty_Component::Equals(const TProperty* pProperty, bool bCompa
 	}
 	return bEqual;
 }
-
+// Stores the component name as given; the check that follows accepts any name.
 void TInstanceProperty_Component::SetString(const TString& strValue, void* const aPropertyDataPtr, short nArrayIndex) // FUNCTION: SHH 0x10327530
 {
 	SetValue(aPropertyDataPtr, strValue, nArrayIndex);
 	Constrain(aPropertyDataPtr, nArrayIndex);
 }
-
+// Returns the component name.
 TString TInstanceProperty_Component::GetString(void* const pCurrent, short nArrayIndex) const // FUNCTION: SHH 0x10327580
 {
 	return GetValue(pCurrent, nArrayIndex);
 }
-
+// Returns the component type, for example "{Light}", followed by the item limit of a list.
 TString TInstanceProperty_Component::GetConstraintsString() const // FUNCTION: SHH 0x103275c0
 {
 	TString strReturn("{");
@@ -764,12 +764,12 @@ TString TInstanceProperty_Component::GetConstraintsString() const // FUNCTION: S
 
 
 
-
+// Reads or writes the list of component names.
 void TInstanceProperty_Component::SerializeList(TArchive& aArchive, TArray<TString>& aDataArray) // FUNCTION: SHH 0x10327830
 {
 	aArchive << aDataArray;
 }
-
+// Does nothing; a name is accepted even if no such component exists.
 void TInstanceProperty_Component::ConstrainItemData(void* aPropertyDataPtr, TString& strData) // FUNCTION: SHH 0x10327850
 {
 }

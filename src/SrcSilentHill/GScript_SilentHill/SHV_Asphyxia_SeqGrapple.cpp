@@ -9,8 +9,8 @@
 
 
 
-
-
+// Tries to grab the player with both forearms and offers him a roll to the left. If nothing is caught, the
+// Asphyxia falls down with a splash of blood and takes full damage from then on.
 short sq_idx_Asph_Grab_Attempt;
 SCRIPT_SEQUENCE(seq_Asph_Grab_Attempt, char_script_Asphyxia, "Asph_Grab_Attempt", sq_idx_Asph_Grab_Attempt) // FUNCTION: SHH 0x10a802d0
 
@@ -57,8 +57,8 @@ SCRIPT_SEQUENCE_TICK(seq_Asph_Grab_Attempt, char_script_Asphyxia) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Asph_Grab_Attempt)
 
-
-
+// First part of the grab: holds the player, shows the button prompt and plays the struggle camera. The player's
+// own sequence moves both on to the second part.
 short sq_idx_GA_Asph_Grapple;
 SCRIPT_SEQUENCE(seq_GA_Asph_Grapple, char_script_Asphyxia, "GA_Asph_Grapple", sq_idx_GA_Asph_Grapple) // FUNCTION: SHH 0x10a80c00
 SCRIPT_SEQUENCE_INIT(seq_GA_Asph_Grapple) // FUNCTION: SHH 0x10a80c50
@@ -79,8 +79,8 @@ SCRIPT_SEQUENCE_TICK(seq_GA_Asph_Grapple, char_script_Asphyxia) // FUNCTION: SHH
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_Asph_Grapple)
 
-
-
+// Second part of the grab, with its own camera. When it ends, the player's sequence counts the button presses:
+// more than 7 win the struggle.
 short sq_idx_GA_Asph_GrappleP2;
 SCRIPT_SEQUENCE(seq_GA_Asph_GrappleP2, char_script_Asphyxia, "GA_Asph_GrappleP2", sq_idx_GA_Asph_GrappleP2) // FUNCTION: SHH 0x10a80e30
 SCRIPT_SEQUENCE_INIT(seq_GA_Asph_GrappleP2) // FUNCTION: SHH 0x10a80e80
@@ -107,8 +107,8 @@ SCRIPT_SEQUENCE_TICK(seq_GA_Asph_GrappleP2, char_script_Asphyxia) // FUNCTION: S
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_Asph_GrappleP2)
 
-
-
+// The player has lost the struggle: hides the button prompt, plays the face-hug effect at the jaw, and lets go
+// of the player at the end.
 short sq_idx_GA_Asph_Strug_Lose;
 SCRIPT_SEQUENCE(seq_GA_Asph_Strug_Lose, char_script_Asphyxia, "GA_Asph_Strug_Lose", sq_idx_GA_Asph_Strug_Lose) // FUNCTION: SHH 0x10a81050
 SCRIPT_SEQUENCE_INIT(seq_GA_Asph_Strug_Lose) // FUNCTION: SHH 0x10a810a0
@@ -144,7 +144,7 @@ SCRIPT_SEQUENCE_TICK(seq_GA_Asph_Strug_Lose, char_script_Asphyxia) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_Asph_Strug_Lose)
 
 
-
+// The player has won the struggle: the Asphyxia is wounded in the breast, lets go of him and taunts.
 short sq_idx_GA_Asph_Strug_Win;
 SCRIPT_SEQUENCE(seq_GA_Asph_Strug_Win, char_script_Asphyxia, "GA_Asph_Strug_Win", sq_idx_GA_Asph_Strug_Win) // FUNCTION: SHH 0x10a81530
 SCRIPT_SEQUENCE_INIT(seq_GA_Asph_Strug_Win) // FUNCTION: SHH 0x10a81580

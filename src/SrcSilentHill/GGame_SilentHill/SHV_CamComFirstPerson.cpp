@@ -22,9 +22,9 @@
 #include "../../Slayer/StdGlobal/StdGlobalParams.h"
 #include "../../SrcCore/GCore/MouseCursor.h"
 
-
-
-
+// Turns the player and the view towards what he is looking at: the target of his head tracking, else the spot
+// his lit flashlight points at, else a point 300 units ahead of the current camera. Pitch is limited to 67.5
+// degrees.
 void TSHVCamComFirstPerson::ResetVariables() // FUNCTION: SHH 0x10edce60
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -77,17 +77,17 @@ void TSHVCamComFirstPerson::ResetVariables() // FUNCTION: SHH 0x10edce60
 
 
 
-
+// Starts looking straight ahead, with the player visible and both fade distances at 0.
 TSHVCamComFirstPerson::TSHVCamComFirstPerson() : m_pFadedPickup(0), m_localYaw(0.0f), m_localPitch(0.0f), m_fadeInDistanceSquared(0.0f), m_fadeOutDistanceSquared(0.0f), m_bFadingIn(false), m_bFadingOut(false), m_bFadedOut(false) // FUNCTION: SHH 0x10edd330
 {
 }
 
-
+// Nothing to release beyond the members. It does not make a hidden player visible again.
 TSHVCamComFirstPerson::~TSHVCamComFirstPerson() // FUNCTION: SHH 0x10edd3b0
 {
 }
 
-
+// Reads or writes the fade distances. They have no effect: ModifyCameraData hides the player at any distance.
 void TSHVCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10edd3d0
 {
 	f.XML_Attr("FadeInDistance", m_fadeInDistanceSquared);
@@ -95,14 +95,14 @@ void TSHVCamComFirstPerson::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 	TCameraControlComponentBase::XML_Serialize(f);
 }
 
-
+// Squares both fade distances, so that they can be compared with squared lengths.
 void TSHVCamComFirstPerson::Init(ICameraControl* pOwner) // FUNCTION: SHH 0x10edd410
 {
 	m_fadeInDistanceSquared *= m_fadeInDistanceSquared;
 	m_fadeOutDistanceSquared *= m_fadeOutDistanceSquared;
 	Parent::Init(pOwner);
 }
-
+// Views from the player's eyes; input turns him and pitches the view. Hides him except during cinematics.
 void TSHVCamComFirstPerson::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10edd470
 {
 	ICharacter* pPlayer = rtti_cast<ICharacter>(TGO::GetPlayer());
@@ -221,17 +221,17 @@ void TSHVCamComFirstPerson::ModifyCameraData(TCamData& modified, TControlInput& 
 
 
 
-
+// Nothing to load ahead of time.
 void TSHVCamComFirstPerson::PreCache(ICameraControl* pOwner) // FUNCTION: SHH 0x10eddde0
 {
 }
 
-
+// Adds no settings of its own to the editor.
 void TSHVCamComFirstPerson::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10edddf0
 {
 	Parent::Prop_Serialize(pScriptDef);
 }
-
+// Adds the pitch and yaw in radians to the debug text. The yaw is always 0, since the player turns instead.
 void TSHVCamComFirstPerson::GetDebugStrings(TArray<TColorString>& dStrings) // FUNCTION: SHH 0x10edde10
 {
 	Parent::GetDebugStrings(dStrings);
@@ -242,25 +242,25 @@ void TSHVCamComFirstPerson::Trigger() // FUNCTION: SHH 0x10eddf20
 	ResetVariables();
 }
 
-
+// Asks for the player to be shown again. ModifyCameraData still hides him, so BlendFinal has to show him.
 void TSHVCamComFirstPerson::UnTrigger() // FUNCTION: SHH 0x10eddf40
 {
 	m_bFadingIn = true;
 }
 
-
+// Ignores all messages.
 void TSHVCamComFirstPerson::ReceiveMessage(int MessageId, TScriptMessage* pScriptMessage) // FUNCTION: SHH 0x10eddf60
 {
 }
 
-
+// Turns the player and the view towards his current point of interest again. The reset time is ignored.
 void TSHVCamComFirstPerson::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10eddf70
 {
 	ResetVariables();
 }
 
 
-
+// Shows the player again once the blend to another camera is complete.
 void TSHVCamComFirstPerson::BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10eddf90
 {
 	if (!BlendingIn)
@@ -268,7 +268,7 @@ void TSHVCamComFirstPerson::BlendFinal(bool BlendingIn) // FUNCTION: SHH 0x10edd
 		FadePlayer(false);
 	}
 }
-
+// Hides (true) or shows (false) the player and the item in his hand at once, without a fade.
 void TSHVCamComFirstPerson::FadePlayer(bool bFadeOut) // FUNCTION: SHH 0x10eddfb0
 {
 	if (m_bFadedOut && !bFadeOut)

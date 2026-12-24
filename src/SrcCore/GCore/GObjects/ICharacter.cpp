@@ -2185,7 +2185,7 @@ bool ICharacter::ForceToSequence(const char* pSeqName, float tween, float offset
 	return false;
 }
 
-// Adds the character's class to the script statistics, if those are being collected.
+// Adds the character's class to the list that decides which script-bound sequences the level loads.
 void ICharacter::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x1051b860
 {
 	IObject::Serialize(aArchive);
@@ -4454,7 +4454,7 @@ void ICharacter::DeathBegin(float delayTime) // FUNCTION: SHH 0x10523800
 	m_health.current = 0.0f;
 	m_deathCountdown = delayTime;
 }
-// Kills the character without a death animation. The player dies at once; others are destroyed after a delay.
+// Kills the character. The player dies at once; others are destroyed after a delay, or never if it is -1.
 void ICharacter::InstantKill(IObject* pKilledBy) // FUNCTION: SHH 0x10523840
 {
 	if (m_bInvincible)

@@ -63,7 +63,7 @@ private:
 	bool m_bLooping;
 };
 } // namespace scripting
-
+// TScriptCharacterInfo: the tables, sounds, animations and bones that a script class uses.
 namespace scripting
 {
 struct TScriptCharacterInfo
@@ -137,7 +137,7 @@ private:
 
 namespace scripting
 {
-
+// Registers the script class T under a name and creates its objects.
 template <class T>
 struct TScriptCharacterDefImpl : public TScriptCharacterDef
 {
@@ -273,7 +273,7 @@ struct TAnimEventCondition
 	scripting::TAnimEventCondition::Type m_event;
 };
 } // namespace scripting
-
+// TFrameRangeCondition: a range of animation frames and its place in the sequence.
 namespace scripting
 {
 struct TFrameRangeCondition
@@ -309,7 +309,7 @@ struct TFrameRangeCondition
 	bool m_miniTween;
 	bool m_linker;
 };
-
+// Works out times and speed from the frames. Without a duration, the range plays at normal speed.
 inline void TFrameRangeCondition::SetupBounds() // FUNCTION: SHH 0x111a99d0
 {
 	m_animStart = TTickTime::TicksToTime(m_animStartFrame);
@@ -345,7 +345,7 @@ struct TString;
 namespace scripting
 {
 struct TSequence;
-
+// Script code together with the condition under which a sequence runs it.
 template <class T>
 struct TSequenceEvent
 {
@@ -512,7 +512,7 @@ protected:
 	void AddEvent(int& curSeqFrame, scripting::TFrameRangeCondition, void (*)(scripting::TSequence*, scripting::TScriptCharacter*));
 	void AddEvent(int& curSeqFrame, scripting::TDummyCondition, void (*)(scripting::TSequence*, scripting::TScriptCharacter*));
 };
-
+// Table of all script sequences in the game, in the order of their index.
 struct TSequenceTable
 {
 	static void Init();
@@ -557,7 +557,7 @@ private:
 	int m_score;
 	unsigned int m_StateId;
 };
-
+// Base class of the script states. Gives a state access to its character in the right type.
 template <class T>
 struct TScriptStateImpl : public TScriptState
 {
@@ -620,7 +620,7 @@ enum
 	_sqcat_leftAttack = 44,
 	_sqcat_rightAttack = 45,
 };
-
+// Returns true if the script gave the sequence the category "looped".
 inline bool scripting::TSequence::IsLoopingByDefault() const { return m_defaultCategory.IsSet(_sqcat_looped); }
 
 #define SCRIPT_SEQUENCE(Sequence, Character, Name, Index) \

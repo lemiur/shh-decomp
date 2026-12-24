@@ -48,21 +48,21 @@ const char* g_MapStates[2] = { "Locked", "Unlocked" }; // GLOBAL: SHH 0x118f8bbc
 
 ICurrentMap* ICurrentMap::m_spCurrentMap = 0; // GLOBAL: SHH 0x11dea8e8
 TSilentHillMapDatabase* ISilentHillMapManager::m_pDatabase = 0; // GLOBAL: SHH 0x11dea8ec
-
+// Defaults to normal size, turned 90 degrees about the X axis.
 TMapNotation::TMapNotation() : m_xRotation(90.0f), m_yRotation(0.0f), m_zRotation(0.0f), m_scale(1.0f) // FUNCTION: SHH 0x10d754e0
 {
 }
-
+// Sets the marker's size. A mesh marker reads it in Init, so set it before that.
 void TMapNotation::SetScale(float scale) // FUNCTION: SHH 0x10d75540 // Out-of-line PC setter awaits byte verification.
 {
 	m_scale = scale;
 }
-
+// Creates a marker that shows a text from the string table.
 TMapNotationText::TMapNotationText(const TIDString& notationTextTag) // FUNCTION: SHH 0x10d75560
 {
 	m_notationTextTag = notationTextTag;
 }
-
+// Draws the text at the marker's place on the map, if that is on screen. Ignores the fade value.
 void TMapNotationText::Render(float alphaValue) // FUNCTION: SHH 0x10d755d0
 {
 	_UI::ISilentHillUIManager* pUIManager = (_UI::ISilentHillUIManager*)_UI::ISilentHillUIManager::GetSingleton();
@@ -76,12 +76,12 @@ void TMapNotationText::Render(float alphaValue) // FUNCTION: SHH 0x10d755d0
 		TGO::GetFontManager()->RenderString(renderParams);
 	}
 }
-
+// Creates a marker that shows a model. Init loads the mesh.
 TMapNotationMesh::TMapNotationMesh(const TString& meshFileName) : m_pMesh(0) // FUNCTION: SHH 0x10d757c0 // Filename assignment awaits byte verification.
 {
 	m_meshFileName = meshFileName;
 }
-
+// Deletes the marker's mesh, after removing the visual hints from its model.
 TMapNotationMesh::~TMapNotationMesh() // FUNCTION: SHH 0x10d75840
 {
 	if (m_pMesh)
@@ -91,7 +91,7 @@ TMapNotationMesh::~TMapNotationMesh() // FUNCTION: SHH 0x10d75840
 		m_pMesh = 0;
 	}
 }
-
+// Loads the marker's model ahead of time, and the file that lists its mesh attachments if there is one.
 void TMapNotationMesh::PreCache() // FUNCTION: SHH 0x10d75910
 {
 	IStandard->base.pIF->pRes->PreCache(m_meshFileName, RESOURCETYPE_MODEL, 0);
@@ -102,7 +102,7 @@ void TMapNotationMesh::PreCache() // FUNCTION: SHH 0x10d75910
 	else if (IStandard->base.pIF->pRes->QueryResourceExists(attachmentXMLFile, RESOURCETYPE_GAT))
 		IStandard->base.pIF->pRes->PreCache(attachmentXMLFile, RESOURCETYPE_GAT, 0);
 }
-
+// Loads the marker's model and finds its center. Without the model, the marker stays invisible.
 void TMapNotationMesh::Init() // FUNCTION: SHH 0x10d75a40 // TGMMesh allocation size and the local bounds calculation await byte verification.
 {
 	TGMMeshSpec meshSpec;
@@ -125,7 +125,7 @@ void TMapNotationMesh::Init() // FUNCTION: SHH 0x10d75a40 // TGMMesh allocation 
 		}
 	}
 }
-
+// Places the model on its map position, turned and scaled around its center.
 void TMapNotationMesh::Tick(float elapsed) // FUNCTION: SHH 0x10d75d70
 {
 	if (!m_pMesh)
@@ -140,7 +140,7 @@ void TMapNotationMesh::Tick(float elapsed) // FUNCTION: SHH 0x10d75d70
 	meshWorld.rl = m_renderPosition - meshWorld.rl;
 	m_pMesh->Update_Base(meshWorld, elapsed, m_scale, TVector::ZERO);
 }
-
+// Draws the marker's model, unless the map is more than a quarter faded out.
 void TMapNotationMesh::Render(float alphaValue) // FUNCTION: SHH 0x10d75f80 // The UI render-list accessor and alpha comparison await byte verification.
 {
 	if (!m_pMesh)
@@ -158,7 +158,7 @@ void TMapNotationMesh::Render(float alphaValue) // FUNCTION: SHH 0x10d75f80 // T
 
 
 INSTANCE_IMPLEMENT(IMapCorner, IEntity) // FUNCTION: SHH 0x10d75fe0 // FUNCTION: SHH 0x10d75ff0 // FUNCTION: SHH 0x10d76000 // FUNCTION: SHH 0x10d76010 // FUNCTION: SHH 0x10d76020
-
+// Nothing to set up: only the corner's position in the world matters.
 IMapCorner::IMapCorner() // FUNCTION: SHH 0x10d76060
 {
 }
@@ -168,12 +168,12 @@ IMapCorner::IMapCorner() // FUNCTION: SHH 0x10d76060
 
 
 INSTANCE_IMPLEMENT(IMapPositionOffset, IEntity) // FUNCTION: SHH 0x10d76080 // FUNCTION: SHH 0x10d76090 // FUNCTION: SHH 0x10d760a0 // FUNCTION: SHH 0x10d760b0 // FUNCTION: SHH 0x10d760c0
-
+// Nothing to set up. The offset comes from the level data.
 IMapPositionOffset::IMapPositionOffset() // FUNCTION: SHH 0x10d76100
 {
 }
 
-
+// Exposes the X and Y offset that is added to positions shown on the map.
 void IMapPositionOffset::Prop_Serialize() // FUNCTION: SHH 0x10d76120
 {
 	IObject::Prop_Serialize();
@@ -185,7 +185,7 @@ void IMapPositionOffset::Trigger() // FUNCTION: SHH 0x10d761b0
 	ICurrentMap::GetCurrentMap()->SetCurrentOffset(this);
 }
 
-
+// Stops shifting positions on the current map. There must be a current map.
 void IMapPositionOffset::UnTrigger() // FUNCTION: SHH 0x10d76210
 {
 	ICurrentMap::GetCurrentMap()->ClearCurrentOffset();
@@ -199,7 +199,7 @@ INSTANCE_IMPLEMENT(IMapNotation, IEntity) // FUNCTION: SHH 0x10d76230 // FUNCTIO
 
 
 
-
+// Defaults to a hidden open-door marker of normal size. The marker belongs to no stream group.
 IMapNotation::IMapNotation() : m_pMapNotation(0), m_notationScale(1.0f), m_eNotationType(MapNotation_OpenDoor), m_bGhostAtStartup(true) // FUNCTION: SHH 0x10d762b0
 {
 	m_dontAssignToStreamGroup = true;
@@ -219,7 +219,7 @@ void IMapNotation::Object_Remove() // FUNCTION: SHH 0x10d76410
 
 
 
-
+// Loads the settings and creates the marker: a text if a text tag is set, or else a model.
 void IMapNotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10d76470 // Notation construction and setter call await byte verification.
 {
 	IObject::Serialize(aArchive);
@@ -250,14 +250,14 @@ void IMapNotation::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10d76470 // 
 
 
 
-
+// Saves or loads whether the marker starts out hidden. Always returns true, even if the archive has an error.
 bool IMapNotation::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d765e0
 {
 	IObject::SerializePersistentData(aArchive);
 	aArchive << m_bGhostAtStartup;
 	return true;
 }
-
+// Loads the marker's model ahead of time and detaches the object from its stream group.
 void IMapNotation::PreCache() // FUNCTION: SHH 0x10d76620
 {
 	m_tieToStreamGroup = 0;
@@ -270,7 +270,7 @@ void IMapNotation::PreCache() // FUNCTION: SHH 0x10d76620
 
 
 
-
+// Prepares the marker and hides it if it is set to start hidden. Returns false if the base set-up fails.
 bool IMapNotation::Init() // FUNCTION: SHH 0x10d76690 // Base initialization and notation callbacks await byte verification.
 {
 	m_tieToStreamGroup = static_cast<IStreamGroup*>(0);
@@ -299,7 +299,7 @@ bool IMapNotation::Init() // FUNCTION: SHH 0x10d76690 // Base initialization and
 
 
 
-
+// Exposes the type of marker, its size, the custom model name and the text. A text replaces the model.
 void IMapNotation::Prop_Serialize() // FUNCTION: SHH 0x10d76740 // Notation property declarations await byte verification.
 {
 	IObject::Prop_Serialize();
@@ -313,7 +313,7 @@ void IMapNotation::Prop_Serialize() // FUNCTION: SHH 0x10d76740 // Notation prop
 
 
 
-
+// Draws an arrow along the object's forward axis in the editor, because its rotation shows on the map.
 void IMapNotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10d76830 // The direction marker constructor and render-data vtable await byte verification.
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -321,7 +321,7 @@ void IMapNotation::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUN
 }
 
 
-
+// Gives the model file name for the marker type, or the custom name for a custom marker.
 void IMapNotation::GetNotationFileName(TString& fileName) // FUNCTION: SHH 0x10d76920 // Notation name table relocations await byte verification.
 {
 	if (m_eNotationType == MapNotation_Custom)
@@ -337,7 +337,7 @@ void IMapNotation::GetNotationFileName(TString& fileName) // FUNCTION: SHH 0x10d
 
 
 
-
+// Shows the marker on the map. It will also be visible the next time the level is loaded.
 void IMapNotation::Trigger() // FUNCTION: SHH 0x10d76970
 {
 	UnGhost();
@@ -347,7 +347,7 @@ void IMapNotation::UnTrigger() // FUNCTION: SHH 0x10d769a0
 {
 	Ghost();
 }
-
+// Shows the marker, and remembers this for the next time the level is loaded.
 void IMapNotation::UnGhost() // FUNCTION: SHH 0x10d769c0
 {
 	IObject::UnGhost();
@@ -361,13 +361,13 @@ INSTANCE_IMPLEMENT(ICurrentMap, IEntity) // FUNCTION: SHH 0x10d769e0 // FUNCTION
 
 
 
-
+// Starts without corners, position offset or player arrow, and not as the current map.
 ICurrentMap::ICurrentMap() : m_pMapNotationMesh(0), m_pUpperLeftCorner(0), m_pLowerRightCorner(0), m_pPositionOffset(0), m_bSetAsCurrentMapAtStartup(false) // FUNCTION: SHH 0x10d76a60 // Member initializers await byte verification.
 {
 
 }
 
-
+// Loads the settings and creates the blue arrow that shows the player on the map.
 void ICurrentMap::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10d76b30 // Player-arrow allocation and cleanup await byte verification.
 {
 	IObject::Serialize(aArchive);
@@ -383,7 +383,7 @@ void ICurrentMap::Serialize(TArchive& aArchive) // FUNCTION: SHH 0x10d76b30 // P
 
 
 
-
+// Loads the model of the player's arrow ahead of time.
 void ICurrentMap::PreCache() // FUNCTION: SHH 0x10d76c00
 {
 	m_pMapNotationMesh->PreCache();
@@ -397,8 +397,8 @@ void ICurrentMap::PreCache() // FUNCTION: SHH 0x10d76c00
 
 
 
-
-
+// Prepares the player's arrow, and makes this the current map if it is set to be that at startup. Both corners
+// must be set, and only one map per level may start as the current one.
 bool ICurrentMap::Init() // FUNCTION: SHH 0x10d76c30
 {
 	if (!IObject::Init())
@@ -435,7 +435,7 @@ bool ICurrentMap::Init() // FUNCTION: SHH 0x10d76c30
 
 
 
-
+// Deletes the player's arrow, and leaves the level without a current map if this was it.
 void ICurrentMap::Object_Remove() // FUNCTION: SHH 0x10d76ec0 // Notation mesh deletion and current-map reset await byte verification.
 {
 	IObject::Object_Remove();
@@ -466,18 +466,18 @@ void ICurrentMap::Object_Remove() // FUNCTION: SHH 0x10d76ec0 // Notation mesh d
 
 
 
-
+// Sets the offset that is added to positions before they are shown on this map.
 void ICurrentMap::SetCurrentOffset(IInstancePtr<IMapPositionOffset> pOffset) // FUNCTION: SHH 0x10d76f40
 {
 	m_pPositionOffset = pOffset;
 }
-
+// Goes back to showing positions on this map without an offset.
 void ICurrentMap::ClearCurrentOffset() // FUNCTION: SHH 0x10d76f70
 {
 	m_pPositionOffset = IInstancePtr<IMapPositionOffset>();
 }
 
-
+// Makes this the current map and starts loading its picture.
 void ICurrentMap::Trigger() // FUNCTION: SHH 0x10d76fa0
 {
 	IObject::Trigger();
@@ -493,7 +493,7 @@ void ICurrentMap::Trigger() // FUNCTION: SHH 0x10d76fa0
 
 
 
-
+// Leaves the level without a current map, if this was it.
 void ICurrentMap::UnTrigger() // FUNCTION: SHH 0x10d76fd0
 {
 	IObject::UnTrigger();
@@ -501,7 +501,7 @@ void ICurrentMap::UnTrigger() // FUNCTION: SHH 0x10d76fd0
 		m_spCurrentMap = 0;
 }
 
-
+// Starts streaming in this map's picture on the map screen, if the screen has an item for it.
 void ICurrentMap::StartStreaming() // FUNCTION: SHH 0x10d77000
 {
 	_UI::TUIMeshScreenItem* pItem = rtti_cast<_UI::TUIMeshScreenItem>(static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton())->GetScreenList()->GetScreen(TIDStringLiteral("MapScreen"))->GetScreenItem(GetMapName()));
@@ -513,7 +513,7 @@ void ICurrentMap::StartStreaming() // FUNCTION: SHH 0x10d77000
 	}
 }
 
-
+// Returns the width of the area the map covers: the distance between the corners along the world's X axis.
 float ICurrentMap::GetMapWidth() const // FUNCTION: SHH 0x10d770e0 // Corner vector copies and absolute width await byte verification.
 {
 	TVector upperLeft = m_pUpperLeftCorner->Mtx_GetPosition();
@@ -522,7 +522,7 @@ float ICurrentMap::GetMapWidth() const // FUNCTION: SHH 0x10d770e0 // Corner vec
 }
 
 
-
+// Returns the height of the map on paper: the distance between the corners along the world's Z axis.
 float ICurrentMap::GetMapHeight() const // FUNCTION: SHH 0x10d771f0 // Corner vector copies and absolute height await byte verification.
 {
 	TVector upperLeft = m_pUpperLeftCorner->Mtx_GetPosition();
@@ -530,8 +530,8 @@ float ICurrentMap::GetMapHeight() const // FUNCTION: SHH 0x10d771f0 // Corner ve
 	return MathAbs(upperLeft.z - lowerRight.z);
 }
 
-
-
+// Gives the object's place on the map as fractions of the map's width and height, counted from the upper left
+// corner. An object beyond that corner is mirrored back onto the map.
 void ICurrentMap::GetObjectRatio(IInstancePtr<IObject> pObject, TVector2& ratio) const // FUNCTION: SHH 0x10d77300 // The vector temporaries and inlined absolute values await byte verification.
 {
 	TVector worldPosition(pObject->Mtx_GetPosition());
@@ -558,8 +558,8 @@ void ICurrentMap::GetObjectRatio(IInstancePtr<IObject> pObject, TVector2& ratio)
 
 
 
-
-
+// Gives the angle, from 0 to 360 degrees, between the object's forward direction and a reference direction.
+// Used to turn the arrow and the markers on the map.
 void ICurrentMap::GetObjectRotation(IInstancePtr<IObject> pObject, const TVector& initialOrientation, float& rotation) const // FUNCTION: SHH 0x10d77500
 {
 	TVector objectOrientation = pObject->Mtx_GetWorld().GetRZ();
@@ -581,7 +581,7 @@ void ICurrentMap::GetObjectRotation(IInstancePtr<IObject> pObject, const TVector
 
 
 
-
+// Gives the current position offset, or zero if none is set.
 void ICurrentMap::GetOffset(TVector& offset) const // FUNCTION: SHH 0x10d776d0
 {
 	if (m_pPositionOffset)
@@ -610,12 +610,12 @@ void ICurrentMap::Prop_Serialize() // FUNCTION: SHH 0x10d77760 // Corner and lin
 
 
 
-
+// Copies the list of markers that belong to this map.
 void ICurrentMap::GetLinkedNotations(TArray<IInstancePtr<IObject> >& dNotationList) const // FUNCTION: SHH 0x10d77870
 {
 	dNotationList = m_dLinkedNotations;
 }
-
+// Draws editor links to the two corners (green) and to the linked markers (red).
 void ICurrentMap::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10d77890
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -642,7 +642,7 @@ void ICurrentMap::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNC
 
 
 
-
+// Returns the name of the icon that marks the map object in the editor.
 const char* ICurrentMap::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10d77d10
 {
 	return "current_map";
@@ -652,12 +652,12 @@ const char* ICurrentMap::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10d77d10
 
 INSTANCE_IMPLEMENT(ISilentHillMapEntryTrigger, IEntity) // FUNCTION: SHH 0x10d77d20 // FUNCTION: SHH 0x10d77d30 // FUNCTION: SHH 0x10d77d40 // FUNCTION: SHH 0x10d77d50 // FUNCTION: SHH 0x10d77d60
 
-
+// Defaults to locking the map.
 ISilentHillMapEntryTrigger::ISilentHillMapEntryTrigger() : m_eMapState(MapState_Locked) // FUNCTION: SHH 0x10d77da0
 {
 }
 
-
+// Exposes the map and its new state. The editor offers the map names from the database.
 void ISilentHillMapEntryTrigger::Prop_Serialize() // FUNCTION: SHH 0x10d77e10 // Editor drop-down properties await byte verification.
 {
 	IObject::Prop_Serialize();
@@ -693,7 +693,7 @@ void ISilentHillMapEntryTrigger::Prop_Serialize() // FUNCTION: SHH 0x10d77e10 //
 
 
 
-
+// Locks or unlocks the chosen map in the map database.
 void ISilentHillMapEntryTrigger::Trigger() // FUNCTION: SHH 0x10d77f50
 {
 	static_cast<ISilentHillMapManager*>(ISilentHillMapManager::GetSingleton())->GetDatabase()->SetMapState(m_mapName, m_eMapState);
@@ -704,40 +704,40 @@ void ISilentHillMapEntryTrigger::Trigger() // FUNCTION: SHH 0x10d77f50
 
 
 
-
+// Starts as a locked map, at a depth of 50 on the map screen, or 10 when zoomed in.
 TSilentHillMap::TSilentHillMap() : m_normalMapDepth(50), m_zoomMapDepth(10), m_eMapState(MapState_Locked) // FUNCTION: SHH 0x10d77fa0
 {
 }
 
-
+// Nothing to release beyond the members.
 TSilentHillMap::~TSilentHillMap() // FUNCTION: SHH 0x10d78000
 {
 }
 
-
+// Reads the map's name and its depth on the map screen, both normal and zoomed in.
 void TSilentHillMap::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d78020 // Retail calls the out-of-line XML_Attr instances.
 {
 	f.XML_Attr("Name", m_entryName);
 	f.XML_Attr("NormalMapDepth", m_normalMapDepth);
 	f.XML_Attr("ZoomMapDepth", m_zoomMapDepth);
 }
-
+// Does nothing: a map has no data of its own to load.
 void TSilentHillMap::PreCache() // FUNCTION: SHH 0x10d78070
 {
 }
 
-
+// Does nothing: there is nothing to prepare.
 void TSilentHillMap::Init() // FUNCTION: SHH 0x10d78080
 {
 }
 
-
+// Saves or loads whether the map is unlocked. Returns false if the archive reports an error.
 bool TSilentHillMap::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d78090
 {
 	aArchive << reinterpret_cast<int&>(m_eMapState);
 	return aArchive.errorMessage == 0;
 }
-
+// Does nothing: there is nothing to release.
 void TSilentHillMap::Destroy() // FUNCTION: SHH 0x10d780c0
 {
 }
@@ -745,12 +745,12 @@ void TSilentHillMap::Destroy() // FUNCTION: SHH 0x10d780c0
 
 
 
-
+// Starts empty. The maps come from the XML file.
 TSilentHillMapDatabase::TSilentHillMapDatabase() // FUNCTION: SHH 0x10d780d0
 {
 }
 
-
+// Tells every map to release its data, which currently does nothing.
 TSilentHillMapDatabase::~TSilentHillMapDatabase() // FUNCTION: SHH 0x10d78100
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -758,7 +758,7 @@ TSilentHillMapDatabase::~TSilentHillMapDatabase() // FUNCTION: SHH 0x10d78100
 		m_dEntries[i].Destroy();
 	}
 }
-
+// Locks or unlocks the map with this name.
 void TSilentHillMapDatabase::SetMapState(TIDString entryName, EMapState eState) // FUNCTION: SHH 0x10d78190
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -769,7 +769,7 @@ void TSilentHillMapDatabase::SetMapState(TIDString entryName, EMapState eState) 
 		}
 	}
 }
-
+// Returns whether the map with this name is unlocked. Unknown names count as locked.
 EMapState TSilentHillMapDatabase::GetMapState(TIDString entryName) const // FUNCTION: SHH 0x10d782d0
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -781,17 +781,17 @@ EMapState TSilentHillMapDatabase::GetMapState(TIDString entryName) const // FUNC
 	}
 	return MapState_Locked;
 }
-
+// Copies all maps into the list, the locked ones included.
 void TSilentHillMapDatabase::GetMapList(TArray<TSilentHillMap>& dMapList) // FUNCTION: SHH 0x10d78420
 {
 	dMapList = m_dEntries;
 }
-
+// Reads the list of maps.
 void TSilentHillMapDatabase::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d78440
 {
 	f.XML_ElementList<TSilentHillMap>("Map", m_dEntries, 0x7fffffff);
 }
-
+// Asks every map to load its data ahead of time, which currently does nothing.
 void TSilentHillMapDatabase::PreCache() // FUNCTION: SHH 0x10d78480
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -803,7 +803,7 @@ void TSilentHillMapDatabase::PreCache() // FUNCTION: SHH 0x10d78480
 
 
 
-
+// Asks every map to prepare itself, which currently does nothing.
 void TSilentHillMapDatabase::Init() // FUNCTION: SHH 0x10d784d0
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -815,7 +815,7 @@ void TSilentHillMapDatabase::Init() // FUNCTION: SHH 0x10d784d0
 
 
 
-
+// Saves or loads the state of all maps, in list order. Returns false if the archive reports an error.
 bool TSilentHillMapDatabase::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d78520
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -825,7 +825,7 @@ bool TSilentHillMapDatabase::SerializePersistentData(TArchive& aArchive) // FUNC
 
 	return aArchive.errorMessage == 0;
 }
-
+// Adds the names of all maps to the list.
 void TSilentHillMapDatabase::SlayEd_GetMapNameList(TArray<TIDString>& dMapNameList) // FUNCTION: SHH 0x10d78580
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -833,7 +833,7 @@ void TSilentHillMapDatabase::SlayEd_GetMapNameList(TArray<TIDString>& dMapNameLi
 		dMapNameList.Add(m_dEntries[i].GetMapName());
 	}
 }
-
+// Locks every map again.
 void TSilentHillMapDatabase::Reset() // FUNCTION: SHH 0x10d78620
 {
 	for (int i = 0; i < m_dEntries.Length(); i++)
@@ -848,12 +848,12 @@ INSTANCE_IMPLEMENT(ISilentHillMapManager, IEntity) // FUNCTION: SHH 0x10d78670 /
 
 
 
-
+// Marks the manager as a singleton.
 ISilentHillMapManager::ISilentHillMapManager() // FUNCTION: SHH 0x10d786f0
 {
 	managerFlags |= MANAGERFLAG_SINGLETON;
 }
-
+// Loads MapDatabase.xml ahead of time and reads the map database from it, which locks all maps again.
 void ISilentHillMapManager::PreCache() // FUNCTION: SHH 0x10d78730
 {
 	TFileName xmlFile("MapDatabase.xml", LOWERCASE);
@@ -877,7 +877,7 @@ void ISilentHillMapManager::PreCache() // FUNCTION: SHH 0x10d78730
 
 
 
-
+// Reads the map database if that has not happened yet. Returns false only if the base set-up fails.
 bool ISilentHillMapManager::Init() // FUNCTION: SHH 0x10d78800
 {
 	if (!Parent::Init())
@@ -893,13 +893,13 @@ bool ISilentHillMapManager::Init() // FUNCTION: SHH 0x10d78800
 
 
 
-
+// Locks every map again, if the database is loaded.
 void ISilentHillMapManager::ResetDatabase() // FUNCTION: SHH 0x10d78840
 {
 	if (m_pDatabase) m_pDatabase->Reset();
 }
 
-
+// Saves or loads which maps are unlocked. Reads the database first if needed.
 bool ISilentHillMapManager::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10d78860
 {
 	if (!m_pDatabase)
@@ -907,7 +907,7 @@ bool ISilentHillMapManager::SerializePersistentData(TArchive& aArchive) // FUNCT
 
 	return m_pDatabase->SerializePersistentData(aArchive);
 }
-
+// Adds the names of all maps to the list. The editor reads the database first if needed.
 void ISilentHillMapManager::SlayEd_GetMapNameList(TArray<TIDString>& dMapNameList) // FUNCTION: SHH 0x10d78890
 {
 	if (TGO::RunningEditor() && !m_pDatabase)
@@ -916,13 +916,13 @@ void ISilentHillMapManager::SlayEd_GetMapNameList(TArray<TIDString>& dMapNameLis
 	if (m_pDatabase)
 		m_pDatabase->SlayEd_GetMapNameList(dMapNameList);
 }
-
+// Deletes the map database.
 void ISilentHillMapManager::Object_Remove() // FUNCTION: SHH 0x10d788d0
 {
 	delete m_pDatabase;
 	m_pDatabase = 0;
 }
-
+// Reads the map database again from its XML file. If that fails, m_pDatabase points to deleted memory.
 void ISilentHillMapManager::LoadXMLFile() // FUNCTION: SHH 0x10d78930
 {
 	if (m_pDatabase)
@@ -945,7 +945,7 @@ void ISilentHillMapManager::LoadXMLFile() // FUNCTION: SHH 0x10d78930
 
 INSTANCE_IMPLEMENT(ISilentHillTriggerMapScreen, IEntity) // FUNCTION: SHH 0x10d78b60 // FUNCTION: SHH 0x10d78b70 // FUNCTION: SHH 0x10d78b80 // FUNCTION: SHH 0x10d78b90 // FUNCTION: SHH 0x10d78ba0
 
-
+// Nothing to set up: the trigger has no settings.
 ISilentHillTriggerMapScreen::ISilentHillTriggerMapScreen() // FUNCTION: SHH 0x10d78be0
 {
 }

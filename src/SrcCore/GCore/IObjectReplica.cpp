@@ -14,7 +14,7 @@
 
 
 
-
+// Does nothing and returns 0.
 int IObjectReplica::SendConstruction(int currentTime, int playerId, RakNet::BitStream* outBitStream, bool* includeTimestamp) // FUNCTION: SHH 0x102519c0
 {
 	return 0;

@@ -29,7 +29,7 @@
 
 
 const char* LIGHT_ATTENUATION_TYPE_STRINGS[4] = { "None", "Linear", "Exponential", 0 };
-
+// Defaults for the beam: a white 90 degree spot light that reaches 1440 units and casts shadows.
 TFlashlightProperties::TFlashlightProperties() // FUNCTION: SHH 0x10e4b760
 	: m_nType(1), m_nAttenuation(1), m_fAttenuationPower(1.0f), m_bIsShadowCaster(true), m_rgbColor(1.0f, 1.0f, 1.0f),
 	m_fFOV(90.0f), m_fNearDistance(1.0f), m_fFarDistance(1440.0f), m_fProjectionDepthBias(1.0f), m_bUseCustomTexture(false),
@@ -37,7 +37,7 @@ TFlashlightProperties::TFlashlightProperties() // FUNCTION: SHH 0x10e4b760
 	m_bFlashOnce(false), m_fAspectRatio(1.0f), m_bEnabled(true), m_fZoffset(0.0f)
 {
 }
-
+// Reads or writes the beam's settings. FlickerDistanceRange uses the color range's value by mistake.
 void TFlashlightProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e4b890
 {
 	f.XML_Attr("Enabled", m_bEnabled);
@@ -60,7 +60,7 @@ void TFlashlightProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION:
 	f.XML_Attr("CustomTextureName", m_strCustomTexture);
 	f.XML_Attr("ZOffset", m_fZoffset);
 }
-
+// Defaults for the glow where the beam lands: a white light that reaches 120 units and lights only the player.
 TFlashlightOmniProperties::TFlashlightOmniProperties() // FUNCTION: SHH 0x10e4ba10
 	: m_color(1.0f, 1.0f, 1.0f), m_fov(120.0f), m_nearClip(3.0f), m_farClip(120.0f), m_aspectRatio(1.0f),
 	m_useAttachmentPoint(false), m_bOffsetFromBlocker(true), m_maxDistance(1440.0f), m_minDistance(24.0f),
@@ -69,7 +69,7 @@ TFlashlightOmniProperties::TFlashlightOmniProperties() // FUNCTION: SHH 0x10e4ba
 	m_pOmniLight(0)
 {
 }
-
+// Reads or writes the glow's color, reach, brightness, offset and distance limits.
 void TFlashlightOmniProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e4bb80
 {
 	f.XML_Attr("Enabled", m_bEnabled);
@@ -92,7 +92,7 @@ void TFlashlightOmniProperties::XML_Serialize(TXMLPropertyFormatter& f) // FUNCT
 	f.XML_Attr("EffectsPlayerOnly", m_bPlayerOnly);
 	f.XML_Attr("AlwaysOn", m_bAlwaysOn);
 }
-
+// Adds the glow to the player's model or the scene, or takes it off the model, to match its settings.
 void TFlashlightOmniProperties::SynchronizeOmniRenderState(bool bStateOn) // FUNCTION: SHH 0x10e4bd20
 {
 	bool bTurnOnExclusive = false;
@@ -158,12 +158,12 @@ void TFlashlightOmniProperties::SynchronizeOmniRenderState(bool bStateOn) // FUN
 		m_pOmniLight->AddToRenderList(TRndScene::GetDefaultWorldListID());
 	}
 }
-
+// Stops the glow from lighting the player's model, unless the glow is set to be always on.
 void TFlashlightOmniProperties::RemoveFromRenderLists() // FUNCTION: SHH 0x10e4bf60
 {
 	SynchronizeOmniRenderState(false);
 }
-
+// Starts without lights, which Init creates. A smooth move of the beam's target takes 0.2 seconds.
 TFlashlight::TFlashlight() // FUNCTION: SHH 0x10e4bf80
 	: m_IterpMtx(0.2f), m_partFogHighlightingInterpTime(0.5f), m_partFogHighlighting(true), m_partFogHighlightFactor(1.0f),
 	m_pLight(0), m_pSpotLight(0), m_bInterpTarget(false), m_bExcluded(false), m_TargetingBeamRadius(8.0f),
@@ -174,7 +174,7 @@ TFlashlight::TFlashlight() // FUNCTION: SHH 0x10e4bf80
 	m_dSourceLightEffects.Clear();
 	m_dTargetLightEffects.Clear();
 }
-
+// Hands the three lights to the renderer for deletion.
 TFlashlight::~TFlashlight() // FUNCTION: SHH 0x10e4c1b0
 {
 	if (m_pLight)
@@ -184,13 +184,13 @@ TFlashlight::~TFlashlight() // FUNCTION: SHH 0x10e4c1b0
 	if (m_pSpotLight)
 		m_pSpotLight->MarkForDeletion();
 }
-
+// Reads or writes the settings of the beam ("Projector") and of the glow where it lands ("Omni").
 void TFlashlight::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e4c2d0
 {
 	f.XML_Element("Projector", m_aProjProps, 0, "id");
 	f.XML_Element("Omni", m_omniProp, 0, "id");
 }
-
+// Creates the shadow-casting beam, the glow where it lands and a spot light for particles, once only.
 bool TFlashlight::Init() // FUNCTION: SHH 0x10e4c330
 {
 	if (m_pLight)
@@ -220,19 +220,19 @@ bool TFlashlight::Init() // FUNCTION: SHH 0x10e4c330
 	UpdateProjectorProperties();
 	return true;
 }
-
+// Stops the glow from lighting a model that is about to be destroyed.
 void TFlashlight::HandleModelDestruction(TRndModel* pModel) // FUNCTION: SHH 0x10e4c7b0
 {
 	if (m_omniProp.m_pOmniLight)
 		m_omniProp.m_pOmniLight->RemoveFromRenderable(pModel);
 }
-
+// Stops the glow from lighting the player's model when the map is unloaded.
 void TFlashlight::OnMapUnload() // FUNCTION: SHH 0x10e4c7e0
 {
 	m_omniProp.SynchronizeOmniRenderState(false);
 	m_omniProp.m_bRenderingNow = false;
 }
-
+// Applies the beam's settings again when a level starts. Does nothing before Init has made the lights.
 void TFlashlight::InitInLevel() // FUNCTION: SHH 0x10e4c810
 {
 	if (m_pLight)
@@ -314,9 +314,9 @@ void TFlashlight::InitInLevel() // FUNCTION: SHH 0x10e4c810
 
 
 
-
-
-
+// Moves the flashlight's lights and gives them to the renderer for this frame. The beam is left out while the
+// character who holds it is disabled or hidden. During an investigation the glow and the particle light go off
+// and the highlight in the fog fades out.
 void TFlashlight::RenderAtEndOfFrame() // FUNCTION: SHH 0x10e4c840
 {
 	if (!m_pSpotLight)
@@ -458,12 +458,12 @@ void TFlashlight::RenderAtEndOfFrame() // FUNCTION: SHH 0x10e4c840
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Returns the settings of the glow. After a change, call UpdateOmniProperties.
 TFlashlightOmniProperties* TFlashlight::GetOmniProperties() // FUNCTION: SHH 0x10e4d3a0
 {
 	return &m_omniProp;
 }
-
+// Applies changed settings to the glow, and its color and the beam's reach to the particle light.
 void TFlashlight::UpdateOmniProperties() // FUNCTION: SHH 0x10e4d3c0
 {
 	TRGB color = m_omniProp.m_color * m_omniProp.m_currentBrightness;
@@ -476,29 +476,29 @@ void TFlashlight::UpdateOmniProperties() // FUNCTION: SHH 0x10e4d3c0
 	s_fOverrideRange = (float)(m_aProjProps.m_fFarDistance / 12.0);
 	m_pSpotLight->SetRange(m_aProjProps.m_fFarDistance);
 }
-
+// Forgets all light effects at the flashlight itself, such as its flare. Does not turn them off.
 void TFlashlight::ClearSourceLightEffect() // FUNCTION: SHH 0x10e4d5a0
 {
 	m_dSourceLightEffects.Clear();
 }
-
+// Adds a light effect that sits at the flashlight and goes on and off with it.
 void TFlashlight::AddSourceLightEffect(TLightEffectInfo* pLEInfo) // FUNCTION: SHH 0x10e4d5c0
 {
 	m_dSourceLightEffects.Add(pLEInfo);
 	pLEInfo->Enable(m_bOn);
 }
-
+// Adds a light effect for the end of the beam. It is switched once here; nothing updates it later.
 void TFlashlight::AddTargetLightEffect(TLightEffectInfo* pLEInfo) // FUNCTION: SHH 0x10e4d5f0
 {
 	m_dTargetLightEffects.Add(pLEInfo);
 	pLEInfo->Enable(m_bOn);
 }
-
+// Returns the settings of the beam. After a change, call UpdateProjectorProperties.
 TFlashlightProperties* TFlashlight::GetProperties() // FUNCTION: SHH 0x10e4d620
 {
 	return &m_aProjProps;
 }
-
+// Applies changed settings to the beam, and loads its custom texture if it has one.
 void TFlashlight::UpdateProjectorProperties() // FUNCTION: SHH 0x10e4d640
 {
 	if (!m_pLight)
@@ -527,7 +527,7 @@ void TFlashlight::UpdateProjectorProperties() // FUNCTION: SHH 0x10e4d640
 			Warning((TWarningCategory)6, TString("Failed to load projector light texture: %s", *m_aProjProps.m_strCustomTexture));
 	}
 }
-
+// Lets the beam start at a character's joint, found by name, plus an offset. No joint: his origin.
 void TFlashlight::SetSourceTrackCharacterJoint(ICharacter* pChar, TString& jointname, TVector& jointoffset) // FUNCTION: SHH 0x10e4d9f0
 {
 	if (pChar)
@@ -536,7 +536,7 @@ void TFlashlight::SetSourceTrackCharacterJoint(ICharacter* pChar, TString& joint
 		SetSourceTrackCharacterJoint(pChar, nJointID, jointoffset);
 	}
 }
-
+// Lets the beam start at a character's joint, or at his origin for -1. The beam does not light him.
 void TFlashlight::SetSourceTrackCharacterJoint(ICharacter* pChar, int nJointID, TVector& jointoffset) // FUNCTION: SHH 0x10e4daa0
 {
 	if (pChar)
@@ -553,7 +553,7 @@ void TFlashlight::SetSourceTrackCharacterJoint(ICharacter* pChar, int nJointID, 
 			m_SourceMtx.StoreAsCharacterRelative(mat, pChar);
 	}
 }
-
+// Lets the beam start at a fixed point in the world.
 void TFlashlight::SetSourceTrackWorldPos(TVector& wldpos) // FUNCTION: SHH 0x10e4db40
 {
 	TMatrix4 wldmtx(true);
@@ -563,12 +563,12 @@ void TFlashlight::SetSourceTrackWorldPos(TVector& wldpos) // FUNCTION: SHH 0x10e
 	wldmtx.rl.z = wldpos.z;
 	m_SourceMtx.StoreAsWorldRelative(wldmtx);
 }
-
+// Lets the beam start at a fixed position and rotation in the world.
 void TFlashlight::SetSourceTrackWorldMtx(TMatrix4& wldmtx) // FUNCTION: SHH 0x10e4dba0
 {
 	m_SourceMtx.StoreAsWorldRelative(wldmtx);
 }
-
+// Lets the beam start at an object, plus an offset in the object's axes.
 void TFlashlight::SetSourceTrackObject(IObject* pObj, const TVector& originoffset) // FUNCTION: SHH 0x10e4dbc0
 {
 	if (pObj)
@@ -581,7 +581,7 @@ void TFlashlight::SetSourceTrackObject(IObject* pObj, const TVector& originoffse
 		m_SourceMtx.StoreAsObjectRelative(mtx, pObj);
 	}
 }
-
+// Aims the beam at a character's joint, found by name, plus an offset. No joint: his origin.
 void TFlashlight::SetTargetTrackCharacterJoint(ICharacter* pChar, TString& jointname, TVector& jointoffset) // FUNCTION: SHH 0x10e4dc30
 {
 	if (pChar)
@@ -590,7 +590,7 @@ void TFlashlight::SetTargetTrackCharacterJoint(ICharacter* pChar, TString& joint
 		SetTargetTrackCharacterJoint(pChar, nJointID, jointoffset);
 	}
 }
-
+// Aims the beam at a character's joint, or at his origin for -1. Moves there smoothly if that mode is on.
 void TFlashlight::SetTargetTrackCharacterJoint(ICharacter* pChar, int nJointID, TVector& jointoffset) // FUNCTION: SHH 0x10e4dce0
 {
 	if (pChar)
@@ -626,7 +626,7 @@ void TFlashlight::SetTargetTrackCharacterJoint(ICharacter* pChar, int nJointID, 
 		}
 	}
 }
-
+// Aims the beam at a fixed point in the world. Moves there smoothly if that mode is on.
 void TFlashlight::SetTargetTrackWorldPos(TVector& wldpos) // FUNCTION: SHH 0x10e4def0
 {
 	TMatrix4 mat(true);
@@ -644,7 +644,7 @@ void TFlashlight::SetTargetTrackWorldPos(TVector& wldpos) // FUNCTION: SHH 0x10e
 	else
 		m_TargetMtx.StoreAsWorldRelative(mat);
 }
-
+// Aims the beam at a fixed matrix in the world. Moves there smoothly if that mode is on.
 void TFlashlight::SetTargetTrackWorldMtx(TMatrix4& wldmtx) // FUNCTION: SHH 0x10e4e000
 {
 	if (m_bInterpTarget)
@@ -657,7 +657,7 @@ void TFlashlight::SetTargetTrackWorldMtx(TMatrix4& wldmtx) // FUNCTION: SHH 0x10
 	else
 		m_TargetMtx.StoreAsWorldRelative(wldmtx);
 }
-
+// Aims the beam at a point in front of a character that goes up and down with the camera's pitch.
 void TFlashlight::SetTargetTrackCharRelativeWithCamPitch(ICharacter* pChar, IObject* pCam, TVector& originoffset) // FUNCTION: SHH 0x10e4e0c0
 {
 	if (pChar && pCam)
@@ -678,7 +678,7 @@ void TFlashlight::SetTargetTrackCharRelativeWithCamPitch(ICharacter* pChar, IObj
 			m_TargetMtx.StoreAsCharacterRelativeWithCamPitch(mat, pChar, pCam);
 	}
 }
-
+// Aims the beam at an object, plus an offset. Moves there smoothly if that mode is on.
 void TFlashlight::SetTargetTrackObject(IObject* pObj, const TVector& originoffset) // FUNCTION: SHH 0x10e4e200
 {
 	if (pObj)
@@ -699,7 +699,7 @@ void TFlashlight::SetTargetTrackObject(IObject* pObj, const TVector& originoffse
 			m_TargetMtx.StoreAsObjectRelative(mat, pObj);
 	}
 }
-
+// Keeps the beam from lighting the character who holds it, and lets it light the last holder again.
 void TFlashlight::SetLightExclusion(ICharacter* pNewChar) // FUNCTION: SHH 0x10e4e330
 {
 	bool m_bRemoveOldExclusion = false; // Original quirk: this flag remains unused.
@@ -717,19 +717,19 @@ void TFlashlight::SetLightExclusion(ICharacter* pNewChar) // FUNCTION: SHH 0x10e
 		m_bExcluded = true;
 	}
 }
-
+// Keeps the beam and the particle light from lighting this character.
 void TFlashlight::ExcludeLightsFromCharacter(ICharacter* pChar) // FUNCTION: SHH 0x10e4e3a0
 {
 	pChar->AddLightExclusion(m_pLight);
 	pChar->AddLightExclusion(m_pSpotLight);
 }
-
+// Lets the beam and the particle light light this character again.
 void TFlashlight::RemoveLightExclusionsFromCharacter(ICharacter* pChar) // FUNCTION: SHH 0x10e4e3f0
 {
 	pChar->RemoveLightExclusion(m_pLight);
 	pChar->RemoveLightExclusion(m_pSpotLight);
 }
-
+// Finds what the beam hits. With no hit, or the same object as before, the old contact point is kept.
 void TFlashlight::GetTarget(TVector& vFrom, TVector& vTo) // FUNCTION: SHH 0x10e4e440
 {
 	TCollision Collision;
@@ -766,7 +766,7 @@ void TFlashlight::GetTarget(TVector& vFrom, TVector& vTo) // FUNCTION: SHH 0x10e
 		}
 	}
 }
-
+// Moves all lights to the beam's new position. In cutscenes, the beam follows the joint that holds the light.
 void TFlashlight::UpdateAllLightPositions() // FUNCTION: SHH 0x10e4e720
 {
 	if (TGO::IsGameFrozen() && !TGO::IsFrozenTimeStepped())
@@ -827,12 +827,12 @@ void TFlashlight::UpdateAllLightPositions() // FUNCTION: SHH 0x10e4e720
 	SetPerPixelSpotPosition();
 	SetLightEffectsPositions();
 }
-
+// Ends a smooth move of the beam's target at once, at its goal.
 void TFlashlight::SnapInterpToTarget() // FUNCTION: SHH 0x10e4ec60
 {
 	m_IterpMtx.ElapseToTarget();
 }
-
+// Points the beam from the flashlight to its target, moved along the beam by the Z offset setting.
 void TFlashlight::SetProjectorPosition() // FUNCTION: SHH 0x10e4ec80
 {
 	TVector vDir = m_CurTargetMtx.rl - m_CurSourceMtx.rl;
@@ -842,12 +842,12 @@ void TFlashlight::SetProjectorPosition() // FUNCTION: SHH 0x10e4ec80
 	m_pLight->SetLookAtMatrix(vPos, m_CurTargetMtx.rl);
 	m_pLight->SetFarClip(m_aProjProps.m_fFarDistance);
 }
-
+// Returns the unit vector from the flashlight to the beam's target.
 TVector TFlashlight::GetLightDirection() // FUNCTION: SHH 0x10e4ed40
 {
 	return (m_CurTargetMtx.rl - m_CurSourceMtx.rl).Normal();
 }
-
+// Puts the glow where the beam lands, if that is near enough, or at a fixed offset from the flashlight.
 void TFlashlight::SetOmniPosition() // FUNCTION: SHH 0x10e4ed80
 {
 	TVector vFrom(m_CurSourceMtx.rl);
@@ -882,13 +882,13 @@ void TFlashlight::SetOmniPosition() // FUNCTION: SHH 0x10e4ed80
 		m_omniProp.m_bWithinRange = true;
 	}
 }
-
+// Moves the spot light that lights particles to the start of the beam.
 void TFlashlight::SetPerPixelSpotPosition() // FUNCTION: SHH 0x10e4f190
 {
 	m_pSpotLight->SetPosition(m_CurSourceMtx.rl);
 	m_pSpotLight->SetDirection(m_CurDirection);
 }
-
+// Moves the light effects at the flashlight along with it and turns them to the beam's target.
 void TFlashlight::SetLightEffectsPositions() // FUNCTION: SHH 0x10e4f1d0
 {
 	TLightEffectInfo** ppIter = m_dSourceLightEffects.Begin();
@@ -902,7 +902,7 @@ void TFlashlight::SetLightEffectsPositions() // FUNCTION: SHH 0x10e4f1d0
 		++ppIter;
 	}
 }
-
+// Switches the light effects at the flashlight on or off with it. Any active investigation keeps them off.
 void TFlashlight::UpdateLightEffectsStates() // FUNCTION: SHH 0x10e4f2a0
 {
 	TLightEffectInfo** ppLightEffect = m_dSourceLightEffects.Begin();
@@ -916,7 +916,7 @@ void TFlashlight::UpdateLightEffectsStates() // FUNCTION: SHH 0x10e4f2a0
 		++ppLightEffect;
 	}
 }
-
+// Sets the color of the glow. With random flicker on, dims it by up to 20 percent, new each frame.
 void TFlashlight::TickOmniFlicker() // FUNCTION: SHH 0x10e4f320
 {
 	TRGB color = m_omniProp.m_color * m_omniProp.m_currentBrightness;
@@ -930,7 +930,7 @@ void TFlashlight::TickOmniFlicker() // FUNCTION: SHH 0x10e4f320
 	}
 	m_pSpotLight->SetColor(color);
 }
-
+// Turns smooth moves of the beam's target on or off. A move takes 0.2 seconds.
 void TFlashlight::SetInterpTargetMode(bool val) // FUNCTION: SHH 0x10e4f4e0
 {
 	m_bInterpTarget = val;

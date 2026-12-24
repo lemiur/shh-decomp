@@ -27,8 +27,8 @@ float scripting::TStyle::y_5Anim;
 #include "../GMesh/GMAnimMesh.h"
 #include "StdTime.h"
 
-
-
+// Removes the child styles, so that InitializeStyle() can build them again. With clearrefs, the style also
+// forgets its animations and its type, without unlocking the animations.
 void scripting::TStyle::Reset(bool clearrefs) // FUNCTION: SHH 0x111ad720
 {
 	for (int i = 0; i < m_children.Length(); ++i)
@@ -54,14 +54,14 @@ void scripting::TStyle::Reset(bool clearrefs) // FUNCTION: SHH 0x111ad720
 
 static char missingAnims[1024];
 static int missingAnimCount = 0;
-
+// Adds one name to the list of missing animations.
 void scripting::TStyle::AddMissingAnim(const char* missing) // FUNCTION: SHH 0x111ad7b0
 {
 	TArray<const char*> arrayOfOne;
 	arrayOfOne.Add(missing);
 	AddMissingAnims(arrayOfOne);
 }
-
+// Adds names to the list of missing animations, once each. The list has room for 1024 characters, unchecked.
 void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // FUNCTION: SHH 0x111ad810
 {
 	if (dMissing.Length() == 0)
@@ -91,14 +91,14 @@ void scripting::TStyle::AddMissingAnims(TArray<char const *>& dMissing) // FUNCT
 		}
 	}
 }
-
+// Empties the list of missing animations before a new round of loading.
 void scripting::TStyle::ClearMissingAnims() // FUNCTION: SHH 0x111ad9b0
 {
 	missingAnims[0] = 0;
 	missingAnimCount = 0;
 }
 
-
+// Aborts with the list of all missing animations. Does nothing if none are missing.
 void scripting::TStyle::ReportMissingAnims() // FUNCTION: SHH 0x111ad9d0
 {
 	if (missingAnimCount == 0)
@@ -108,12 +108,12 @@ void scripting::TStyle::ReportMissingAnims() // FUNCTION: SHH 0x111ad9d0
 	message.Append(TString(missingAnims));
 	Abort(message);
 }
-
+// Unlocks the animations. The child styles hold the same animations and unlock them again.
 scripting::TStyle::~TStyle() // FUNCTION: SHH 0x111adac0
 {
 	FreeAnimations(false);
 }
-
+// Unlocks the style's animations and forgets them. With Force, removes all locks on them, not only one.
 void scripting::TStyle::FreeAnimations(bool Force) // FUNCTION: SHH 0x111adb20
 {
 	for (unsigned int i = 0; i < m_animRef.Length(); ++i)
@@ -126,7 +126,7 @@ void scripting::TStyle::FreeAnimations(bool Force) // FUNCTION: SHH 0x111adb20
 	m_animRef.Clear();
 }
 
-
+// Loads and locks the animations named in a list. Missing ones are noted for ReportMissingAnims().
 void scripting::TStyle::LoadAnimations(const char* names) // FUNCTION: SHH 0x111adba0
 {
 	TArray<TString> animNames;
@@ -170,7 +170,7 @@ void scripting::TStyle::LoadAnimations(const char* names) // FUNCTION: SHH 0x111
 	}
 
 }
-
+// Adds an animation to the style. The animation is not locked again.
 void scripting::TStyle::AddAnimRef(const TAnimRef& animref) // FUNCTION: SHH 0x111adec0
 {
 	m_animRef.Add(animref);
@@ -179,8 +179,8 @@ void scripting::TStyle::AddAnimRef(const TAnimRef& animref) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Sets the speed of the style's animations, including those of its child styles. In styles with aim poses, the
+// poses are left out, because they must stand still.
 void scripting::TStyle::SetSpeed(TAnimPlayState* playstate, float speed) // FUNCTION: SHH 0x111adee0
 {
 	if (m_animIndex >= 0)
@@ -203,7 +203,7 @@ void scripting::TStyle::SetSpeed(TAnimPlayState* playstate, float speed) // FUNC
 	}
 
 }
-
+// Makes the animations follow the timing of the slot's first one, or not. Centers and aim poses never do.
 void scripting::TStyle::SetSyncToDriver(TAnimPlayState* playstate, bool sync) // FUNCTION: SHH 0x111adf90
 {
 	if (m_animIndex >= 0)
@@ -238,8 +238,8 @@ void scripting::TStyle::SetSyncToDriver(TAnimPlayState* playstate, bool sync) //
 }
 
 
-
-
+// Returns the length in seconds of the style's first animation. Returns -1 if the style is not playing and has
+// no child styles.
 float scripting::TStyle::GetLength() // FUNCTION: SHH 0x111ae0e0
 {
 	if (m_animIndex >= 0)
@@ -250,8 +250,8 @@ float scripting::TStyle::GetLength() // FUNCTION: SHH 0x111ae0e0
 	return -1.0f;
 }
 
-
-
+// Sets the time in seconds of all animations in the style, limited to the length of each one. A time outside an
+// animation also asserts.
 void scripting::TStyle::SetTime(TAnimPlayState* playstate, float time) // FUNCTION: SHH 0x111ae150
 {
 	if (m_animIndex >= 0)
@@ -267,7 +267,7 @@ void scripting::TStyle::SetTime(TAnimPlayState* playstate, float time) // FUNCTI
 
 }
 
-
+// Returns the current time in seconds of the style's first animation.
 float scripting::TStyle::GetTime(TAnimPlayState* playstate) // FUNCTION: SHH 0x111ae280
 {
 	if (m_animIndex >= 0)
@@ -279,8 +279,8 @@ float scripting::TStyle::GetTime(TAnimPlayState* playstate) // FUNCTION: SHH 0x1
 
 
 
-
-
+// Returns the first of the style's animations. The length test is always true, so a style without animations
+// asserts here instead of asking its children.
 TResource<HavokAnimationAPI::THavokAnimData> scripting::TStyle::GetMainAnimHandle() // FUNCTION: SHH 0x111ae2d0
 {
 	if (m_animRef.Length() >= 0) // NOTE: always true as written; the original tests >= 0.
@@ -294,7 +294,7 @@ TResource<HavokAnimationAPI::THavokAnimData> scripting::TStyle::GetMainAnimHandl
 
 
 
-
+// Splits a list of animation names at commas, spaces and tabs, and appends the names to outnames.
 void scripting::TStyle::GenerateNames(const char* name, TArray<TString>& outnames) // FUNCTION: SHH 0x111ae350
 {
 	TString stringNames(name);
@@ -304,8 +304,8 @@ void scripting::TStyle::GenerateNames(const char* name, TArray<TString>& outname
 
 
 
-
-
+// Splits the style into simpler child styles, each with its share of the animations. Every style needs a fixed
+// number of animations in a fixed order. Does nothing if the children exist already.
 void scripting::TStyle::InitializeStyle() // FUNCTION: SHH 0x111ae3b0
 {
 
@@ -378,7 +378,7 @@ void scripting::TStyle::InitializeStyle() // FUNCTION: SHH 0x111ae3b0
 	m_initialized = true;
 }
 
-
+// Needs two animations: first the one that is added on top, then the base animation.
 void scripting::TStyle::InitializeStyle1AnimAnd1Additive() // FUNCTION: SHH 0x111ae590
 {
 	ASSERT(m_animRef.Length() == 2);
@@ -396,7 +396,7 @@ void scripting::TStyle::InitializeStyle1AnimAnd1Additive() // FUNCTION: SHH 0x11
 
 }
 
-
+// Needs two animations to blend between.
 void scripting::TStyle::InitializeStyle2Anim() // FUNCTION: SHH 0x111ae840
 {
 	ASSERT(m_animRef.Length() == 2);
@@ -410,7 +410,7 @@ void scripting::TStyle::InitializeStyle2Anim() // FUNCTION: SHH 0x111ae840
 		m_children.At(m_children.Length() - 1).InitializeStyle();
 	}
 }
-
+// Needs three animations, in the order center, left, right.
 void scripting::TStyle::InitializeStyle3Anim() // FUNCTION: SHH 0x111ae9f0
 {
 	ASSERT(m_animRef.Length() == 3);
@@ -425,7 +425,7 @@ void scripting::TStyle::InitializeStyle3Anim() // FUNCTION: SHH 0x111ae9f0
 	}
 }
 
-
+// Needs four animations, for the directions 0, 90, 180 and -90 degrees.
 void scripting::TStyle::InitializeStyle4Anim() // FUNCTION: SHH 0x111aeba0
 {
 	ASSERT(m_animRef.Length() == 4);
@@ -440,7 +440,7 @@ void scripting::TStyle::InitializeStyle4Anim() // FUNCTION: SHH 0x111aeba0
 	}
 }
 
-
+// Needs five animations, in the order +y, +x, -y, -x, center.
 void scripting::TStyle::InitializeStyle4AnimAndCenter() // FUNCTION: SHH 0x111aed50
 {
 	ASSERT(m_animRef.Length() == 5);
@@ -455,7 +455,7 @@ void scripting::TStyle::InitializeStyle4AnimAndCenter() // FUNCTION: SHH 0x111ae
 	}
 }
 
-
+// Needs the same five animations as above, but all of them are added on top of other animations.
 void scripting::TStyle::InitializeStyle4AnimAndCenterAdditive() // FUNCTION: SHH 0x111aef00
 {
 	ASSERT(m_animRef.Length() == 5);
@@ -470,7 +470,7 @@ void scripting::TStyle::InitializeStyle4AnimAndCenterAdditive() // FUNCTION: SHH
 	}
 }
 
-
+// Needs a base animation and one whose first frames hold the aim poses, which are added on top.
 void scripting::TStyle::InitializeStyle5Anim() // FUNCTION: SHH 0x111af0b0
 {
 	ASSERT(m_animRef.Length() == 2);
@@ -490,14 +490,14 @@ void scripting::TStyle::InitializeStyle5Anim() // FUNCTION: SHH 0x111af0b0
 	ASSERT(m_children.Length() == 2);
 }
 
-
+// Same as for five animations. Only the number of aim poses can differ.
 void scripting::TStyle::InitializeStyleNAnim() // FUNCTION: SHH 0x111af3a0
 {
 	InitializeStyle5Anim();
 }
 
 
-
+// Needs two sets of four directional animations. The throttle blends between the sets.
 void scripting::TStyle::InitializeStyle8Anim() // FUNCTION: SHH 0x111af3c0
 {
 	ASSERT(m_animRef.Length() == 8);
@@ -516,8 +516,8 @@ void scripting::TStyle::InitializeStyle8Anim() // FUNCTION: SHH 0x111af3c0
 
 }
 
-
-
+// Needs two sets of five animations, each with four directions and a center. The throttle blends between the
+// sets.
 void scripting::TStyle::InitializeStyle8AnimAndCenter() // FUNCTION: SHH 0x111af590
 {
 	ASSERT(m_animRef.Length() == 10);
@@ -536,7 +536,7 @@ void scripting::TStyle::InitializeStyle8AnimAndCenter() // FUNCTION: SHH 0x111af
 }
 
 
-
+// Same as above, but all animations are added on top of other ones.
 void scripting::TStyle::InitializeStyle8AnimAndCenterAdditive() // FUNCTION: SHH 0x111af760
 {
 	ASSERT(m_animRef.Length() == 10);
@@ -555,7 +555,7 @@ void scripting::TStyle::InitializeStyle8AnimAndCenterAdditive() // FUNCTION: SHH
 }
 
 
-
+// Needs the center, left and right animation, followed by the aim poses for each of them in the same order.
 void scripting::TStyle::InitializeStyle15Anim() // FUNCTION: SHH 0x111af930
 {
 	ASSERT(m_animRef.Length() == 6);
@@ -573,7 +573,7 @@ void scripting::TStyle::InitializeStyle15Anim() // FUNCTION: SHH 0x111af930
 }
 
 
-
+// Needs four directional animations, followed by the aim poses for each of them in the same order.
 void scripting::TStyle::InitializeStyle20Anim() // FUNCTION: SHH 0x111afb20
 {
 	ASSERT(m_animRef.Length() == 8);
@@ -590,8 +590,8 @@ void scripting::TStyle::InitializeStyle20Anim() // FUNCTION: SHH 0x111afb20
 
 }
 
-
-
+// Needs four directional animations and a center, followed by the aim poses for each of the five in the same
+// order.
 void scripting::TStyle::InitializeStyle20AnimAndCenter() // FUNCTION: SHH 0x111afd10
 {
 	ASSERT(m_animRef.Length() == 10);
@@ -609,7 +609,7 @@ void scripting::TStyle::InitializeStyle20AnimAndCenter() // FUNCTION: SHH 0x111a
 }
 
 
-
+// Needs two sets of ten animations, each as for the style above. The throttle blends between the sets.
 void scripting::TStyle::InitializeStyle40AnimAndCenter() // FUNCTION: SHH 0x111aff00
 {
 	ASSERT(m_animRef.Length() == 20);
@@ -625,9 +625,9 @@ void scripting::TStyle::InitializeStyle40AnimAndCenter() // FUNCTION: SHH 0x111a
 	}
 }
 
-
-
-
+// Adds the style's animations to a slot that starts to play. UpdateWeight() then sets how they blend. Most
+// styles with several animations play them from start to end and ignore startTime and endTime. tweenTicks and
+// looping have no effect here.
 void scripting::TStyle::InitializeMesh(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b00d0
 {
 	ASSERT(playstate->m_numAnimations < MAX_SLOT_ANIM);
@@ -703,7 +703,7 @@ void scripting::TStyle::InitializeMesh(TAnimPlayState* playstate, float tweenTic
 	ASSERT(playstate->m_numAnimations >= 0);
 }
 
-
+// Adds a single animation and remembers its place in the slot, to change its weight later.
 void scripting::TStyle::InitializeMesh1Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b05a0
 {
 	ASSERT(m_animRef.Length() == 1);
@@ -714,14 +714,14 @@ void scripting::TStyle::InitializeMesh1Anim(TAnimPlayState* playstate, float twe
 	ASSERT(m_animIndex < MAX_SLOT_ANIM);
 }
 
-
+// Same as above, but the animation is added on top of the others.
 void scripting::TStyle::InitializeMesh1Additive(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b06a0
 {
 	InitializeMesh1Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
 	playstate->m_entries[m_animIndex].m_additive = true;
 }
 
-
+// Adds an animation that holds two poses. It stands still, and its pose is added on top of the others.
 void scripting::TStyle::InitializeMesh2Pose(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b06f0
 {
 	InitializeMesh1Anim(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
@@ -729,8 +729,8 @@ void scripting::TStyle::InitializeMesh2Pose(TAnimPlayState* playstate, float twe
 	playstate->m_entries[m_animIndex].m_speed = 0.0f;
 }
 
-
-
+// Adds the additive animation in the given time range and the base animation in full. Nothing calls it:
+// InitializeMesh() uses the version for two animations instead.
 void scripting::TStyle::InitializeMesh1AnimAnd1Additive(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0760
 {
 	ASSERT(m_animRef.Length() == 2);
@@ -744,7 +744,7 @@ void scripting::TStyle::InitializeMesh1AnimAnd1Additive(TAnimPlayState* playstat
 	m_children.At(1).InitializeMesh(playstate, tweenTicks, skipTicks, startTime, endTime, looping);
 }
 
-
+// Adds both animations in full. The second one plays at a speed that makes it as long as the first.
 void scripting::TStyle::InitializeMesh2Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0840
 {
 	ASSERT(m_animRef.Length() == 2);
@@ -767,7 +767,7 @@ void scripting::TStyle::InitializeMesh2Anim(TAnimPlayState* playstate, float twe
 	m_children.At(1).SetSyncToDriver(playstate, true);
 
 }
-
+// Adds the three animations. The left and right ones follow the timing of the center.
 void scripting::TStyle::InitializeMesh3Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b09c0
 {
 	ASSERT(m_animRef.Length() == 3);
@@ -781,7 +781,7 @@ void scripting::TStyle::InitializeMesh3Anim(TAnimPlayState* playstate, float twe
 	ASSERT(m_children.Length() == 3);
 }
 
-
+// Adds the four directional animations in full. The other three follow the timing of the first.
 void scripting::TStyle::InitializeMesh4Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0ad0
 {
 	ASSERT(m_animRef.Length() == 4);
@@ -800,7 +800,7 @@ void scripting::TStyle::InitializeMesh4Anim(TAnimPlayState* playstate, float twe
 	ASSERT(m_children.Length() == 4);
 }
 
-
+// Adds the five animations in full. The directions share one timing, and the center has its own.
 void scripting::TStyle::InitializeMesh4AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0c10
 {
 	ASSERT(m_animRef.Length() == 5);
@@ -822,7 +822,7 @@ void scripting::TStyle::InitializeMesh4AnimAndCenter(TAnimPlayState* playstate, 
 	ASSERT(m_children.Length() == 5);
 }
 
-
+// Adds the base animation and its aim poses, which stand still. UpdateWeight5Anim() picks the pose.
 void scripting::TStyle::InitializeMesh5Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0d50
 {
 
@@ -838,7 +838,7 @@ void scripting::TStyle::InitializeMesh5Anim(TAnimPlayState* playstate, float twe
 
 }
 
-
+// Adds the base animation and its aim poses, which stand still. UpdateWeightNAnim() picks the pose.
 void scripting::TStyle::InitializeMeshNAnim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0e60
 {
 
@@ -855,7 +855,7 @@ void scripting::TStyle::InitializeMeshNAnim(TAnimPlayState* playstate, float twe
 }
 
 
-
+// Adds both sets of four animations in full. The second set follows the timing of the first.
 void scripting::TStyle::InitializeMesh8Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b0f70
 {
 	ASSERT(m_animRef.Length() == 8);
@@ -873,7 +873,7 @@ void scripting::TStyle::InitializeMesh8Anim(TAnimPlayState* playstate, float twe
 }
 
 
-
+// Adds both sets of five animations in full. The directions of the second set follow the timing of the first.
 void scripting::TStyle::InitializeMesh8AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1040
 {
 	ASSERT(m_animRef.Length() == 10);
@@ -891,7 +891,7 @@ void scripting::TStyle::InitializeMesh8AnimAndCenter(TAnimPlayState* playstate, 
 }
 
 
-
+// Adds the three animations with their aim poses. The left and right ones follow the timing of the center.
 void scripting::TStyle::InitializeMesh15Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1110
 {
 	ASSERT(m_animRef.Length() == 6);
@@ -909,8 +909,8 @@ void scripting::TStyle::InitializeMesh15Anim(TAnimPlayState* playstate, float tw
 
 }
 
-
-
+// Adds the four directional animations with their aim poses. The other three directions follow the timing of
+// the first.
 void scripting::TStyle::InitializeMesh20Anim(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1200
 {
 	ASSERT(m_animRef.Length() == 8);
@@ -929,8 +929,8 @@ void scripting::TStyle::InitializeMesh20Anim(TAnimPlayState* playstate, float tw
 
 }
 
-
-
+// Adds the directional animations and the center with their aim poses. The directions share one timing, and the
+// center has its own.
 void scripting::TStyle::InitializeMesh20AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1310
 {
 
@@ -954,8 +954,8 @@ void scripting::TStyle::InitializeMesh20AnimAndCenter(TAnimPlayState* playstate,
 
 }
 
-
-
+// Adds both sets of ten animations. The directions of the second set follow the timing of the first, and its
+// speed makes it equally long.
 void scripting::TStyle::InitializeMesh40AnimAndCenter(TAnimPlayState* playstate, float tweenTicks, float skipTicks, float startTime, float endTime, bool looping) // FUNCTION: SHH 0x111b1420
 {
 
@@ -980,7 +980,7 @@ void scripting::TStyle::InitializeMesh40AnimAndCenter(TAnimPlayState* playstate,
 	m_children.At(1).SetSpeed(playstate, syncLength / mainLength);
 }
 
-
+// Sets the weights from the blend settings, times styleweight. Skips SEQ_STYLE_1ANIM_AND_1ADDITIVE.
 void scripting::TStyle::UpdateWeight(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b15a0
 {
 	switch (m_type)
@@ -1020,7 +1020,7 @@ void scripting::TStyle::UpdateWeight(TAnimPlayState* playstate, float styleweigh
 		break;
 	}
 }
-
+// Gives the style's only animation the whole of styleweight.
 void scripting::TStyle::UpdateWeight1Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b16c0
 {
 	ASSERT(m_animIndex < MAX_SLOT_ANIM);
@@ -1028,18 +1028,18 @@ void scripting::TStyle::UpdateWeight1Anim(TAnimPlayState* playstate, float style
 
 	playstate->m_entries[m_animIndex].m_weight = styleweight;
 }
-
+// Sets the blend between two animations or two sets: 0 is only the first, 1 is only the second.
 void scripting::TStyle::SetParams2Anim(float x) // FUNCTION: SHH 0x111b1750
 {
 	x_2Anim = MClamp(x, 0.0, 1.0);
 }
 
-
+// Meant to set the strength of the added animation, but UpdateWeight() skips that style.
 void scripting::TStyle::SetParams1AnimAnd1Additive(float x) // FUNCTION: SHH 0x111b17c0
 {
 	SetParams2Anim(x);
 }
-
+// Weights the added animation by the blend setting and the base fully. Nothing calls it.
 void scripting::TStyle::UpdateWeight1AnimAnd1Additive(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b17e0
 {
 	ASSERT(m_type == SEQ_STYLE_1ANIM_AND_1ADDITIVE);
@@ -1047,7 +1047,7 @@ void scripting::TStyle::UpdateWeight1AnimAnd1Additive(TAnimPlayState* playstate,
 	m_children[0].UpdateWeight(playstate, x_2Anim);
 	m_children.At(1).UpdateWeight(playstate, 1.0f);
 }
-
+// Shows frame 1 of the pose animation for positive settings, frame 2 for negative. Ignores styleweight.
 void scripting::TStyle::UpdateWeight2Pose(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b1870
 {
 	ASSERT(m_type == SEQ_STYLE_2POSE);
@@ -1068,7 +1068,7 @@ void scripting::TStyle::UpdateWeight2Pose(TAnimPlayState* playstate, float style
 
 
 }
-
+// Splits the weight between the two animations or sets.
 void scripting::TStyle::UpdateWeight2Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b1970
 {
 	ASSERT(m_type == SEQ_STYLE_2ANIM || m_type == SEQ_STYLE_8ANIM || m_type == SEQ_STYLE_8ANIM_AND_CENTER || m_type == SEQ_STYLE_8ANIM_AND_CENTER_ADDITIVE || m_type == SEQ_STYLE_40ANIM_AND_CENTER);
@@ -1081,18 +1081,18 @@ void scripting::TStyle::UpdateWeight2Anim(TAnimPlayState* playstate, float style
 	m_children.At(1).UpdateWeight(playstate, styleweight * x);
 
 }
-
+// Sets the blend of three animations: -1 is left, 0 is the center and 1 is right.
 void scripting::TStyle::SetParams3Anim(float x) // FUNCTION: SHH 0x111b1a60
 {
 	x_3Anim = MClamp(x, -1.0, 1.0);
 }
 
-
+// Picks one of the two poses by the sign of x and sets its strength, from 0 to 1, by the size of x.
 void scripting::TStyle::SetParams2Pose(float x) // FUNCTION: SHH 0x111b1ad0
 {
 	SetParams3Anim(x);
 }
-
+// Splits the weight between the center and either the left or the right animation.
 void scripting::TStyle::UpdateWeight3Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b1af0
 {
 	ASSERT(m_type == SEQ_STYLE_3ANIM || m_type == SEQ_STYLE_15ANIM);
@@ -1121,7 +1121,7 @@ void scripting::TStyle::UpdateWeight3Anim(TAnimPlayState* playstate, float style
 	m_children.At(1).UpdateWeight(playstate, styleweight * weightLeft);
 	m_children.At(2).UpdateWeight(playstate, styleweight * weightRight);
 }
-
+// Sets the direction in degrees, from -180 to 180, for the styles with four directional animations.
 void scripting::TStyle::SetParams4Anim(float angle) // FUNCTION: SHH 0x111b1c50
 {
 	ASSERT(-180.0f <= angle);
@@ -1129,7 +1129,7 @@ void scripting::TStyle::SetParams4Anim(float angle) // FUNCTION: SHH 0x111b1c50
 	angle_4Anim = angle;
 }
 
-
+// Splits the weight between the two directional animations on either side of the current angle.
 void scripting::TStyle::UpdateWeight4Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b1ce0
 {
 	ASSERT(m_type == SEQ_STYLE_4ANIM || m_type == SEQ_STYLE_20ANIM);
@@ -1173,13 +1173,13 @@ void scripting::TStyle::UpdateWeight4Anim(TAnimPlayState* playstate, float style
 	m_children.At(2).UpdateWeight(playstate, styleweight * C);
 	m_children.At(3).UpdateWeight(playstate, styleweight * D);
 }
-
+// Sets a position between the four directions. Both axes go from -1 to 1, with the center at (0, 0).
 void scripting::TStyle::SetParams4AnimAndCenter(float x, float y) // FUNCTION: SHH 0x111b1fb0
 {
 	x_4AnimAndCenter = MClamp(x, -1.0, 1.0);
 	y_4AnimAndCenter = MClamp(y, -1.0, 1.0);
 }
-
+// Weights the directions by the position. The center gets the rest, which can be negative in the corners.
 void scripting::TStyle::UpdateWeight4AnimAndCenter(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b2090
 {
 	ASSERT(m_type == SEQ_STYLE_4ANIM_AND_CENTER || m_type == SEQ_STYLE_20ANIM_AND_CENTER || m_type == SEQ_STYLE_4ANIM_AND_CENTER_ADDITIVE);
@@ -1214,13 +1214,13 @@ void scripting::TStyle::UpdateWeight4AnimAndCenter(TAnimPlayState* playstate, fl
 	m_children.At(4).UpdateWeight(playstate, styleweight * center);
 }
 
-
+// Sets the aim for the styles with aim poses. Both axes go from -1 to 1, with straight ahead at (0, 0).
 void scripting::TStyle::SetParams5Anim(float x, float y) // FUNCTION: SHH 0x111b22b0
 {
 	x_5Anim = MClamp(x, -1.0, 1.0);
 	y_5Anim = MClamp(y, -1.0, 1.0);
 }
-
+// Picks the pose for the aim, from frames 1 to 5 clockwise from the top left. Its weight grows to the edge.
 void scripting::TStyle::UpdateWeight5Anim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b2390
 {
 	ASSERT(m_type == SEQ_STYLE_5ANIM);
@@ -1293,7 +1293,7 @@ void scripting::TStyle::UpdateWeight5Anim(TAnimPlayState* playstate, float style
 	m_children.At(1).UpdateWeight(playstate, styleweight * w);
 	m_children.At(1).SetTime(playstate, t);
 }
-
+// Sets how many aim poses lie on each side of the aim square. Two sides share the pose in their corner.
 void scripting::TStyle::SetNumberOfPoseFrames(int top, int right, int bottom, int left) // FUNCTION: SHH 0x111b2700
 {
 	PosesCounts[0] = top; PosesCounts[1] = right;
@@ -1303,7 +1303,7 @@ void scripting::TStyle::SetParamsNAnim(float x, float y) // FUNCTION: SHH 0x111b
 {
 	SetParams5Anim(x, y);
 }
-
+// Same as UpdateWeight5Anim(), but with the number of poses per side from SetNumberOfPoseFrames().
 void scripting::TStyle::UpdateWeightNAnim(TAnimPlayState* playstate, float styleweight) // FUNCTION: SHH 0x111b2750
 {
 	ASSERT(m_type == SEQ_STYLE_N_ANIM);
@@ -1432,40 +1432,40 @@ void scripting::TStyle::UpdateWeightNAnim(TAnimPlayState* playstate, float style
 
 	m_children.At(1).SetTime(playstate, t);
 }
-
+// Sets the direction in degrees and the blend between the two sets of animations.
 void scripting::TStyle::SetParams8Anim(float angle, float throttle) // FUNCTION: SHH 0x111b2c00
 {
 	SetParams2Anim(throttle);
 	SetParams4Anim(angle);
 }
-
+// Sets the position between the directions and the blend between the two sets of animations.
 void scripting::TStyle::SetParams8AnimAndCenter(float x, float y, float throttle) // FUNCTION: SHH 0x111b2c20
 {
 	SetParams2Anim(throttle);
 	SetParams4AnimAndCenter(x, y);
 }
-
+// Sets the blend between left, center and right, and the aim.
 void scripting::TStyle::SetParams15Anim(float x, float aimX, float aimY) // FUNCTION: SHH 0x111b2c50
 {
 	SetParams3Anim(x);
 	SetParams5Anim(aimX, aimY);
 }
 
-
+// Sets the direction in degrees and the aim.
 void scripting::TStyle::SetParams20Anim(float angle, float x, float y) // FUNCTION: SHH 0x111b2c80
 {
 	SetParams4Anim(angle);
 	SetParams5Anim(x, y);
 }
 
-
+// Sets the position between the directions and the aim.
 void scripting::TStyle::SetParams20AnimAndCenter(float movex, float movey, float aimx, float aimy) // FUNCTION: SHH 0x111b2cb0
 {
 	SetParams4AnimAndCenter(movex, movey);
 	SetParams5Anim(aimx, aimy);
 }
 
-
+// Sets the blend between the two sets of animations, the position between the directions, and the aim.
 void scripting::TStyle::SetParams40AnimAndCenter(float throttle, float movex, float movey, float aimx, float aimy) // FUNCTION: SHH 0x111b2ce0
 {
 	SetParams2Anim(throttle);

@@ -18,12 +18,12 @@
 
 
 
-
+// Starts with no meshes recorded and no mesh open for recording.
 TSequenceUsageTracker::TSequenceUsageTracker() : m_hMesh(false) // FUNCTION: SHH 0x1024f350
 {
 	m_pCurrent = 0;
 }
-
+// Deletes the records of all meshes.
 TSequenceUsageTracker::~TSequenceUsageTracker() // FUNCTION: SHH 0x1024f3c0
 {
 	TArray<TSequenceUsageForMesh*> dData;
@@ -72,7 +72,7 @@ void TSequenceUsageTracker::Mesh_End() // FUNCTION: SHH 0x1024f770
 	m_pCurrent = 0;
 }
 
-
+// Collects the used sequences of each mesh with this script, and whether any of them needs combat animations.
 void TSequenceUsageTracker::GetDataForScript(TArray<THashString<unsigned int, 53>*>& dData, const char* pScriptName, bool& requiresCombat) // FUNCTION: SHH 0x1024f790
 {
 	requiresCombat = false;
@@ -93,7 +93,7 @@ void TSequenceUsageTracker::GetDataForScript(TArray<THashString<unsigned int, 53
 		}
 	}
 }
-
+// Returns the sequences that a character mesh uses, or NULL if nothing was recorded for it.
 THashString<unsigned int, 53>* TSequenceUsageTracker::GetDataForMesh(const TFileName& filename) // FUNCTION: SHH 0x1024f8f0
 {
 	TSequenceUsageForMesh* pMesh = m_hMesh.Find(filename.GetFilePath(KEEP_EXT));
@@ -102,7 +102,7 @@ THashString<unsigned int, 53>* TSequenceUsageTracker::GetDataForMesh(const TFile
 
 	return &pMesh->m_hUsed;
 }
-
+// Lists the script names of all recorded meshes, each name once.
 void TSequenceUsageTracker::GetAllScripts(TArray<const char*>& dScripts) const // FUNCTION: SHH 0x1024f930
 {
 	dScripts.Clear();

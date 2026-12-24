@@ -67,15 +67,15 @@ INSTANCE_IMPLEMENT(IAttackOpportunity, IAIHint) // FUNCTION: SHH 0x106bd520 // F
 
 
 
-
-
+// Starts in the mode for attacking an object, with no object chosen yet, no limit on the range between attacker
+// and enemy, and no visibility checks. Characters run to it.
 IAttackOpportunity::IAttackOpportunity() : m_eMode(MODE_AttackObject), m_usageFlags(USAGE_NoFlags), m_fAttackerRangeToEnemy(FLT_MAX), m_fFOVToEnemy(360.0f), m_fFOVToAttacker(360.0f), m_pAttackObj(0), m_fAttackObjRangeToEnemy(240.0f), m_pAttackerInRegion(0), m_pEnemyInRegion(0), m_vVisibilityPos(0.0f, 0.0f, 0.0f) // FUNCTION: SHH 0x106bd5a0
 {
 	m_eUrgency = MOVEURGENCY_Run;
 
 
 }
-
+// Nothing to release beyond the members.
 IAttackOpportunity::~IAttackOpportunity() // FUNCTION: SHH 0x106bd6b0
 {
 
@@ -88,7 +88,7 @@ IAttackOpportunity::~IAttackOpportunity() // FUNCTION: SHH 0x106bd6b0
 
 
 
-
+// Fails with a warning to the level designer if the mode is to attack an object but none is assigned.
 bool IAttackOpportunity::Init() // FUNCTION: SHH 0x106bd6d0
 {
 	if (!Parent::Init())
@@ -114,8 +114,8 @@ bool IAttackOpportunity::Init() // FUNCTION: SHH 0x106bd6d0
 
 
 
-
-
+// Sets the point from which lines of sight are tested: the center of the object to attack or, without one, 36
+// units above the hint.
 void IAttackOpportunity::InitInLevel() // FUNCTION: SHH 0x106bd7e0
 {
 	Parent::InitInLevel();
@@ -140,10 +140,10 @@ void IAttackOpportunity::InitInLevel() // FUNCTION: SHH 0x106bd7e0
 
 
 
-
-
-
-
+// Returns true if the AI can use this opportunity against its current enemy. Ranges, regions, lines of sight
+// and fields of view are checked as configured, but not again once the AI is on its way to this hint. The field
+// of view tests are faulty: the one for the enemy ignores the configured angle, and the one for the attacker
+// uses it without converting it to radians.
 bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pRequest, THintUsageResponse* pResponse, EAITacticsStrictnessLevel eStrictness) // FUNCTION: SHH 0x106bd8c0
 {
 	unsigned int hTarget = 0;
@@ -275,8 +275,8 @@ bool IAttackOpportunity::IsTacticallyValid(TAI* pAI, const THintUsageRequest* pR
 
 
 
-
-
+// Exposes the mode with the object to attack, the ranges and fields of view, the regions for the attacker and
+// the enemy, and which visibility checks apply.
 void IAttackOpportunity::Prop_Serialize() // FUNCTION: SHH 0x106bdde0
 {
 	Parent::Prop_Serialize();
@@ -311,7 +311,7 @@ void IAttackOpportunity::Prop_Serialize() // FUNCTION: SHH 0x106bdde0
 	GetClassScriptDef()->Prop_AddFlg_End();
 
 }
-
+// Links the hint in the editor to the object to attack, the attacker's region and the enemy's region.
 void IAttackOpportunity::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x106be1b0
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -331,7 +331,7 @@ void IAttackOpportunity::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) 
 		dList.Add(new TInstRenderDataLink(this, m_pEnemyInRegion, TRGB(0.5f, 0.0f, 0.5f), true, 1.0f, false));
 	}
 }
-
+// Uses its own attack opportunity icon in the editor.
 const char* IAttackOpportunity::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x106be600
 {
 	return "ai_attackopportunity";

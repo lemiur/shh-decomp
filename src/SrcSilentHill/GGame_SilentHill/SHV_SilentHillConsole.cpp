@@ -79,7 +79,7 @@ void TConsoleDebugDisplayGrappleCam::DrawDebugInfo(const TRectangle& __formal, c
 			m_selectionIndex = count - 1;
 	}
 }
-
+// Describes one part of a grapple camera move as text. The text is overwritten by the next call.
 const char* TConsoleDebugDisplayGrappleCam::GetBehaviorTypeString(const TCamComGrapple::TBehaviorData& behavior) // FUNCTION: SHH 0x10df5460
 {
 	static TString str;
@@ -104,7 +104,7 @@ const char* TConsoleDebugDisplayGrappleCam::GetBehaviorTypeString(const TCamComG
 	}
 	return *str;
 }
-
+// Lists a camera move's slots and whether it is active, allowed or blocked by the level, as text.
 const char* TConsoleDebugDisplayGrappleCam::GetBehaviorInfoString(const TCamComGrapple::TBehavior& behavior) // FUNCTION: SHH 0x10df5660
 {
 	static TString str;
@@ -127,7 +127,7 @@ const char* TConsoleDebugDisplayGrappleCam::GetBehaviorInfoString(const TCamComG
 		str += TString("Failed collision");
 	return *str;
 }
-
+// Lets the arrow or keypad keys select a camera move in the list and Enter make it the active one.
 void TConsoleDebugDisplayGrappleCam::Tick() // FUNCTION: SHH 0x10df58f0
 {
 	if (IEngine()->Input()->DebugKeyState(0xd0) == 1 || IEngine()->Input()->DebugKeyState(0x50) == 1)

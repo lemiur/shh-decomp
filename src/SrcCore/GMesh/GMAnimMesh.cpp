@@ -22,7 +22,7 @@ TAnimPlayState& TAnimPlayState::operator=(const TAnimPlayState& in) // FUNCTION:
 	}
 	return *this;
 }
-
+// Empties the list of playing animations and gives each entry normal speed and no weight.
 void TAnimPlayState::Reset() // FUNCTION: SHH 0x10bed4e0 // Awaiting byte verification of the resource handle assignment.
 {
 	enum { MaxAnimations = sizeof(m_entries) / sizeof(m_entries[0]) };
@@ -41,7 +41,7 @@ void TAnimPlayState::Reset() // FUNCTION: SHH 0x10bed4e0 // Awaiting byte verifi
 		m_entries[i].m_syncToDriver = false;
 	}
 }
-
+// Ends all fade-outs at once.
 void TAnimFadeOutBuffer::Reset() // FUNCTION: SHH 0x10bed5d0
 {
 	for (int i = 0; i < 32; ++i)
@@ -82,7 +82,7 @@ inline TArray<T>::TArray(int length, const T& initialValueForAllElements) : maxI
 	SetLength(length, initialValueForAllElements);
 }
 
-
+// Returns the entry to use for a new fade-out: the first free one, or else the one with the least effect.
 int TAnimFadeOutBuffer::FindLeastInfluentialIndex() // FUNCTION: SHH 0x10bed650
 {
 	float fLowestInfluence = 1.0e38f;
@@ -108,7 +108,7 @@ int TAnimFadeOutBuffer::FindLeastInfluentialIndex() // FUNCTION: SHH 0x10bed650
 	return lowestIndex;
 }
 
-
+// Returns the fading animation with the most effect on the pose, or -1 when nothing is fading.
 int TAnimFadeOutBuffer::FindMostInfluentialIndex() // FUNCTION: SHH 0x10bed750 // Retail computes both array indices before loading their weights.
 {
 	enum { MaxAnimations = sizeof(m_entries) / sizeof(m_entries[0]) };
@@ -126,7 +126,7 @@ int TAnimFadeOutBuffer::FindMostInfluentialIndex() // FUNCTION: SHH 0x10bed750 /
 	}
 	return selectedIndex;
 }
-
+// Stops the slot's animations and fades, frees its bone masks and leaves it inactive.
 void TAnimSlot::Reset() // FUNCTION: SHH 0x10bed7e0
 {
 	enum { FacialBoneGroupCount = sizeof(m_boneGroupFacial) / sizeof(m_boneGroupFacial[0]) };
@@ -161,7 +161,7 @@ void TAnimSlot::Reset() // FUNCTION: SHH 0x10bed7e0
 	m_active = false;
 	m_tweenInOutWeight = 0.0f;
 }
-
+// Frees the bone masks that are not on the global heap. Without its body mask the slot becomes inactive.
 void TAnimSlot::OnMapUnload() // FUNCTION: SHH 0x10bed920 // Awaiting byte verification through the compile junction.
 {
 	enum { FacialBoneGroupCount = sizeof(m_boneGroupFacial) / sizeof(m_boneGroupFacial[0]) };
@@ -242,7 +242,7 @@ void TAnimSlot::SetFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) 
 	TAnimationAPI::Skel_UpdateBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), m_boneGroup, boneWeights);
 }
 
-
+// Updates the full-body mask: bones that active higher slots animate lose weight to those slots.
 void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& dSlots) // FUNCTION: SHH 0x10beddb0
 {
 	if (m_boneGroupId == -2)
@@ -339,7 +339,7 @@ void TAnimSlot::SetOrUpdateFullBoneGroup(TGMAnimMesh* pMesh, TArray<TAnimSlot>& 
 	TAnimationAPI::Skel_UpdateBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), m_boneGroup, boneWeights);
 }
 
-
+// Limits the slot to one bone group and creates its facial masks. The group cannot be changed later.
 void TAnimSlot::SetPartialBoneGroup(int id, TGMAnimMesh* pMesh) // FUNCTION: SHH 0x10bee630
 {
 	ASSERT(pMesh->m_pBoneGroups.Length() > 0);
@@ -438,9 +438,9 @@ void TAnimSlot::SetPartialBoneGroup(int id, TGMAnimMesh* pMesh) // FUNCTION: SHH
 
 
 
-
-
-
+// Moves the slot's current animations to the fade-out buffer and empties its play state. They fade to zero over
+// fadeLength seconds, and speedmod scales their speed meanwhile. In a full buffer, an animation takes the place
+// of the least visible one, or is dropped if it has no more effect than that one.
 void TAnimSlot::FadeOutPlayingAnims(float fadeLength, float speedmod) // FUNCTION: SHH 0x10bee840
 {
 	float fadeRate = 1.0 / fadeLength;
@@ -467,7 +467,7 @@ void TAnimSlot::FadeOutPlayingAnims(float fadeLength, float speedmod) // FUNCTIO
 	}
 	m_playstate.Reset();
 }
-
+// Creates a full-weight mask for the whole skeleton. The group only has to exist; otherwise returns 0.
 void* TAnimSlot::CreateFullBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMesh) // FUNCTION: SHH 0x10beea90
 {
 	if (boneGroupId >= pMesh->m_pBoneGroups.Length())
@@ -480,7 +480,7 @@ void* TAnimSlot::CreateFullBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMes
 	TArray<float> boneWeights(boneCount, 1.0f);
 	return TAnimationAPI::Skel_DefineBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), boneIndices.Data(), boneWeights.Data());
 }
-
+// Creates a mask for bones 0 to n-1, not for the n bones that the group lists. Returns 0 without the group.
 void* TAnimSlot::CreatePartialBoneGroupHND(int boneGroupId, const TGMAnimMesh* pMesh) // FUNCTION: SHH 0x10beebe0
 {
 	if (boneGroupId >= pMesh->m_pBoneGroups.Length())
@@ -498,7 +498,7 @@ void* TAnimSlot::CreatePartialBoneGroupHND(int boneGroupId, const TGMAnimMesh* p
 	}
 	return TAnimationAPI::Skel_DefineBoneGroup(pMesh->m_pSkeletonState->GetInstanceData(), boneIndices, boneWeights);
 }
-
+// Starts without a skeleton or slots, and with an empty bone group for each possible slot.
 TGMAnimMesh::TGMAnimMesh() // FUNCTION: SHH 0x10beed60
 	: m_updateIK(false)
 	, m_bSkipSkeletonUpdate(false)
@@ -530,14 +530,14 @@ TGMAnimMesh::TGMAnimMesh() // FUNCTION: SHH 0x10beed60
 
 
 
-
+// Deletes the skeleton and frees the bone masks of all slots.
 TGMAnimMesh::~TGMAnimMesh() // FUNCTION: SHH 0x10beef60
 {
 	delete m_pSkeletonState;
 	for (int i = 0; i < m_slots.Length(); ++i)
 		m_slots.At(i).Reset();
 }
-
+// Loads the model, its skeleton and its ragdoll. Fails with a warning if the mesh has no skeleton file.
 bool TGMAnimMesh::Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10bef0c0
 {
 	TFileName fileName;
@@ -567,7 +567,7 @@ bool TGMAnimMesh::Load(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10bef0c0
 	}
 	return false;
 }
-
+// Frees the attachments and bone masks that are not on the global heap, and ends a cutscene animation.
 void TGMAnimMesh::FreeLevelData() // FUNCTION: SHH 0x10bef3f0 // Awaiting byte verification through the compile junction.
 {
 	TGMMesh::FreeLevelData();
@@ -589,14 +589,14 @@ void TGMAnimMesh::FreeLevelData() // FUNCTION: SHH 0x10bef3f0 // Awaiting byte v
 
 
 
-
-
+// Marks the bone matrices as out of date when the model is streamed out. The next update fills them again from
+// the skeleton's current pose.
 void TGMAnimMesh::HandleStreamingUnload() // FUNCTION: SHH 0x10bef470
 {
 	TGMMesh::HandleStreamingUnload();
 	m_validBoneanimState = false;
 }
-
+// Creates the skeleton on the first call and links its bones to the model. The model must be loaded.
 bool TGMAnimMesh::LoadSkeletonModel(const TGMMeshSpec& spec) // FUNCTION: SHH 0x10bef490
 {
 	if (!m_pModel.IsPtrValid())
@@ -634,7 +634,7 @@ bool TGMAnimMesh::LoadSkeletonModel(const TGMMeshSpec& spec) // FUNCTION: SHH 0x
 
 
 
-
+// Tells each attachment point which skeleton to follow, so that it can look up its bone.
 void TGMAnimMesh::BindAttachmentsToSkeleton() // FUNCTION: SHH 0x10bef750
 {
 	if (m_pSkeletonState)
@@ -652,7 +652,7 @@ void TGMAnimMesh::BindAttachmentsToSkeleton() // FUNCTION: SHH 0x10bef750
 
 
 
-
+// Makes sure that an animation slot with this index exists. New slots start inactive.
 void TGMAnimMesh::AllocateSlots(int slot) // FUNCTION: SHH 0x10bef7d0
 {
 	if (slot >= m_slots.Length())
@@ -665,7 +665,7 @@ void TGMAnimMesh::AllocateSlots(int slot) // FUNCTION: SHH 0x10bef7d0
 		}
 	}
 }
-
+// Assigns a named bone group to a slot. The PSD driver slot sets the pose space deformation drivers.
 void TGMAnimMesh::RegisterBoneGroup(int slot, const char* boneGroupName) // FUNCTION: SHH 0x10bef880
 {
 	AllocateSlots(slot);
@@ -1011,17 +1011,17 @@ void TGMAnimMesh::Update_Base(const TMatrix4& modelToWorld, float elapsed, float
 
 
 
-
-
+// Writes the skeleton's current pose, placed in the world by the given matrix, to the bone matrices the model
+// is drawn with. Does nothing if the model or its skeleton is not loaded.
 void TGMAnimMesh::UpdateSkeletonMatrixArray(const TMatrix4& World) // FUNCTION: SHH 0x10bf18d0
 { if (m_pSkeletonState && m_pSkeletonState->GetInstanceData() && m_pModel.IsPtrValid() && m_pModel.IsResourceValid() && m_pModel->GetBoneMatrices() && m_pModel->GetBoneData()) TAnimationAPI::Skel_UpdateMatrixArray(m_pSkeletonState->GetInstanceData(), World, m_pModel->GetBoneMatrices());
 }
-
+// Runs the skeleton callbacks, such as foot IK, right away with a time step of 0.1 seconds.
 void TGMAnimMesh::ForceIKUpdate() // FUNCTION: SHH 0x10bf1a60
 {
 	TAnimationAPI::Skel_ProcessCallbacks(GetSkelInst(), 0.1f);
 }
-
+// Draws debug info when the camera is in range. The "bones" option adds each bone's position and name.
 void TGMAnimMesh::Render_Debug() // FUNCTION: SHH 0x10bf1a90
 {
 
@@ -1084,7 +1084,7 @@ void TGMAnimMesh::Render_Debug() // FUNCTION: SHH 0x10bf1a90
 
 
 }
-
+// Describes what a slot plays and fades out, for the debug display. Returns false if the slot is idle.
 bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animName, float& elapsed, float& duration, TString& slotdetails, TString& fadedetails) // FUNCTION: SHH 0x10bf2440
 {
 	TAnimSlot* slot = &GetSlotState(slotIndex);
@@ -1139,20 +1139,20 @@ bool TGMAnimMesh::QueryDebugState(int slotIndex, float& weight, TString& animNam
 
 	return true;
 }
-
+// Makes a cutscene animation drive the body, frozen at the given time in seconds until the next call.
 void TGMAnimMesh::CinematicMode_SetAnimation(TResource<HavokAnimationAPI::THavokAnimData> anim, float time) // FUNCTION: SHH 0x10bf2910
 {
 	m_cinematicAnim = anim;
 	m_cinematicAnimTime = time;
 }
-
+// Advances the facial animation during a cutscene, when the normal update does not.
 void TGMAnimMesh::CinematicMode_TickFacial(float elapsed) // FUNCTION: SHH 0x10bf2940
 {
 	m_facialAnimation.m_bInCinematic = true;
 	m_facialAnimation.Tick(elapsed);
 	m_facialAnimation.UpdateAnimation();
 }
-
+// Ends the cutscene animation and gives the body back to its animation slots.
 void TGMAnimMesh::CinematicMode_Stop() // FUNCTION: SHH 0x10bf2980
 {
 	m_facialAnimation.m_bInCinematic = false;
@@ -1160,7 +1160,7 @@ void TGMAnimMesh::CinematicMode_Stop() // FUNCTION: SHH 0x10bf2980
 	m_cinematicAnim = 0;
 	m_cinematicAnimTime = 0.0f;
 }
-
+// Returns how many animations the skeleton blends at the moment, or 0 without a skeleton.
 int TGMAnimMesh::GetNumAnimations() const // FUNCTION: SHH 0x10bf29e0
 {
 	TAnimationAPI::TSkeletonState* pState = m_pSkeletonState;
@@ -1170,7 +1170,7 @@ int TGMAnimMesh::GetNumAnimations() const // FUNCTION: SHH 0x10bf29e0
 	}
 	return pState->GetNumAnimation();
 }
-
+// Returns one of the animations the skeleton blends, or null if the index is out of range.
 TResource<HavokAnimationAPI::THavokAnimData> TGMAnimMesh::GetAnimation(int index) const // FUNCTION: SHH 0x10bf2a10
 {
 	if (index < 0 || index >= GetNumAnimations())
@@ -1179,7 +1179,7 @@ TResource<HavokAnimationAPI::THavokAnimData> TGMAnimMesh::GetAnimation(int index
 	}
 	return (*m_pSkeletonState)[index].GetAnimation();
 }
-
+// Returns the time in seconds of one of the blended animations, or 0 if the index is out of range.
 float TGMAnimMesh::GetAnimationTime(int index) const // FUNCTION: SHH 0x10bf2a70
 {
 	if (index < 0 || index >= GetNumAnimations())
@@ -1188,7 +1188,7 @@ float TGMAnimMesh::GetAnimationTime(int index) const // FUNCTION: SHH 0x10bf2a70
 	}
 	return (*m_pSkeletonState)[index].GetTime();
 }
-
+// Starts an animation in a slot at once. Whatever the slot played or faded out is dropped.
 void TGMAnimMesh::InitAnimation(int slot, TResource<HavokAnimationAPI::THavokAnimData> anim, float offsetTicks, float startTime, float endTime, bool looping, float speed) // FUNCTION: SHH 0x10bf2ac0 // Awaiting comparison of the inlined slot accessors.
 {
 	m_validBoneanimState = true;
@@ -1207,7 +1207,7 @@ void TGMAnimMesh::InitAnimation(int slot, TResource<HavokAnimationAPI::THavokAni
 	animSlot.GetPlayState().m_looping = looping;
 	animSlot.m_active = true;
 }
-
+// Adds an animation to a play state and returns its entry index, or -1 if there is no animation.
 int TGMAnimMesh::AddAnimation(TAnimPlayState& playState, TResource<HavokAnimationAPI::THavokAnimData> anim, float weight, float offsetTicks, float startTime, float endTime, float speed) // FUNCTION: SHH 0x10bf2ba0
 {
 	if (anim == 0)
@@ -1221,8 +1221,8 @@ int TGMAnimMesh::AddAnimation(TAnimPlayState& playState, TResource<HavokAnimatio
 	return newindex;
 }
 
-
-
+// Blends from what a slot plays to a new animation over tweenLength ticks. Starts it at once if the length is 0
+// or the slot was idle. A negative end time means the end of the animation.
 void TGMAnimMesh::TweenToAnimation(int slot, TResource<HavokAnimationAPI::THavokAnimData> anim, float tweenLength, float offsetTicks, float startTime, float endTime, bool looping, float speed) // FUNCTION: SHH 0x10bf2c80
 {
 	m_validBoneanimState = true;
@@ -1275,9 +1275,9 @@ void TGMAnimMesh::TweenToAnimation(int slot, TResource<HavokAnimationAPI::THavok
 	}
 }
 
-
-
-
+// Advances a slot's animations and collects their root motion. Entries marked for syncing follow the phase of
+// the first entry instead of their own time. During a cutscene the times stand still and the collected motion
+// is dropped.
 void TGMAnimMesh::UpdatePlayState(TAnimPlayState& playState, float elapsed, float matrixDeltaWeight) // FUNCTION: SHH 0x10bf2f00
 {
 	m_bAnimDirty = true;
@@ -1333,9 +1333,9 @@ void TGMAnimMesh::UpdatePlayState(TAnimPlayState& playState, float elapsed, floa
 }
 
 
-
-
-
+// Lowers the weight of all fading animations, keeps them playing and collects their root motion, scaled by
+// matrixDeltaWeight. While it collects root motion, an animation that loops more than once ends the update
+// before the remaining entries.
 void TGMAnimMesh::UpdateFadeOutBuffer(TAnimFadeOutBuffer& fadeBuffer, float elapsed, float matrixDeltaWeight) // FUNCTION: SHH 0x10bf3320
 {
 
@@ -1532,9 +1532,9 @@ void TGMAnimMesh::UpdateSlotAnimTime(int slot, float ticks, bool isTweening, flo
 
 
 
-
-
-
+// Adds the slot's playing and fading animations to the skeleton's blend list. Their weights are scaled to add
+// up to the slot's own weight, except those of additive animations. Facial tracks are added separately. In a
+// normal slot, playing animations skip the eyes while the character blinks and the mouth while it talks.
 void TAnimSlot::AddAnimReps(TAnimationAPI::TSkeletonState* pState, bool bIsBlinking, bool bIsTalking) // FUNCTION: SHH 0x10bf3cd0
 {
 	float animWeight_src[MAX_SLOT_ANIM];
@@ -1828,7 +1828,7 @@ void TAnimSlot::AddAnimReps(TAnimationAPI::TSkeletonState* pState, bool bIsBlink
 		}
 	}
 }
-
+// Rebuilds the skeleton's blend list from all active slots. The full-body slot always has full weight.
 void TGMAnimMesh::UpdateSkeletonStateAnimReps() // FUNCTION: SHH 0x10bf5480
 {
 	m_pSkeletonState->RemoveAllReps();
@@ -1839,7 +1839,7 @@ void TGMAnimMesh::UpdateSkeletonStateAnimReps() // FUNCTION: SHH 0x10bf5480
 			GetSlotState(i).AddAnimReps(m_pSkeletonState, m_bIsBlinking, m_bIsTalking);
 	}
 }
-
+// Turns the driver bones for pose space deformation so that the Y axis of each points at its target bone.
 void TGMAnimMesh::UpdatePSDDrivers() // FUNCTION: SHH 0x10bf5560
 {
 	TVector NoScaleVec(1.0f, 1.0f, 1.0f);
@@ -1880,11 +1880,11 @@ void TGMAnimMesh::UpdatePSDDrivers() // FUNCTION: SHH 0x10bf5560
 		psdIndex = psdTargetIndex;
 	}
 }
-
+// Does nothing.
 void TGMAnimMesh::UpdateBoneGroupWeights() // FUNCTION: SHH 0x10bf5960
 {
 }
-
+// Returns true if the slot is playing the given animation, or any animation when none is given.
 bool TGMAnimMesh::SecIsPlaying(int slot, TResource<HavokAnimationAPI::THavokAnimData> anim) // FUNCTION: SHH 0x10bf5970
 {
 	if (slot >= m_slots.Length())
@@ -1899,17 +1899,17 @@ bool TGMAnimMesh::SecIsPlaying(int slot, TResource<HavokAnimationAPI::THavokAnim
 	}
 	return false;
 }
-
+// Sets the time in seconds of one animation in a slot. Neither index is checked.
 void TGMAnimMesh::SetAnimTime(int slot, int animslot, float time) // FUNCTION: SHH 0x10bf5a60
 {
 	GetSlotState(slot).GetPlayState().m_entries[animslot].m_time = time;
 }
-
+// Returns the time in seconds of one animation in a slot. Neither index is checked.
 float TGMAnimMesh::GetAnimTime(int slot, int animslot) // FUNCTION: SHH 0x10bf5aa0
 {
 	return GetSlotState(slot).GetPlayState().m_entries[animslot].m_time;
 }
-
+// Returns the root motion collected since the last call and clears it. Cutscenes give no root motion.
 void TGMAnimMesh::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans, const TMatrix4& charMtx, float dt) // FUNCTION: SHH 0x10bf5ae0
 {
 	if (m_cinematicAnim != 0)
@@ -1923,12 +1923,12 @@ void TGMAnimMesh::ComputeAccumulatedMatrixDelta(TQuat& dstRot, TVector& dstTrans
 		TGMMesh::ComputeAccumulatedMatrixDelta(dstRot, dstTrans, charMtx, dt);
 	}
 }
-
+// Sets up the facial animation with one animation name for each part of the face.
 void TGMAnimMesh::FacialAnimation_Setup(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head) // FUNCTION: SHH 0x10bf5bb0
 {
 	m_facialAnimation.Init(this, EyeBalls, EyeBrows, Eyes, Mouth, Head);
 }
-
+// Sets the eye and head bones that head tracking uses. The shoulder bones are looked up but not used.
 void TGMAnimMesh::FacialAnimation_SetupHeadTracking(const char* SightJoint, const char* HeadJoint, const char* LeftShoulderJoint, const char* RightShoulderJoint) // FUNCTION: SHH 0x10bf5bf0
 {
 	int nSightIndex = -1;
@@ -1972,10 +1972,10 @@ void TGMAnimMesh::FacialAnimation_SetupHeadTracking(const char* SightJoint, cons
 
 
 
-
-
-
-
+// Prepares the five facial slots and loads one animation for each. Each animation gets several entries with
+// weight 0, for blending later; their indices are returned through the pointers. Returns false if the mesh has
+// fewer than 14 slots, or at the first empty animation name, which leaves the remaining parts without
+// animations.
 bool TGMAnimMesh::InitFacialAnimation(const char* EyeBalls, const char* EyeBrows, const char* Eyes, const char* Mouth, const char* Head, int* pEyeBallsID, int* pEyeBrowsID, int* pEyesID, int* pMouthID, int* pHeadID, int* pEyeBallsOldID, int* pEyeBrowsOldID, int* pEyesOldID, int* pMouthOldID, int* pHeadOldID, int* pEyeDartID) // FUNCTION: SHH 0x10bf5d10
 {
 	if (m_slots.Length() < 14)
@@ -2115,10 +2115,10 @@ bool TGMAnimMesh::InitFacialAnimation(const char* EyeBalls, const char* EyeBrows
 
 
 
-
-
-
-
+// Shows a facial animation in one of the slots 10 to 13 (eyeballs, eyebrows, eyes, mouth), blended with the
+// previous one. The first frame of the animation takes the rest of the weight. Unless bIsImportant is set, the
+// slot is silenced when the body or cutscene animation has its own facial data; slots 10 to 12 are silent in
+// any cutscene. A fProceduralTween above 0 sets the weight of the whole slot.
 void TGMAnimMesh::PlayFacialAnimation(int slot, int facialAnimId, float time, float weight, int facialAnimOldId, float timeOld, float weightOld, float fProceduralTween, bool bIsImportant) // FUNCTION: SHH 0x10bf67b0
 {
 	if (m_slots.Length() == 0 || slot >= m_slots.Length() || slot < 10 || slot > 13)

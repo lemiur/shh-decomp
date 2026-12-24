@@ -10,36 +10,36 @@
 #include "../../SrcCore/GMesh/GMAnimMeshAHO.h"
 #include "SHV_CharClassNames.h"
 #include "VariableOperationNames.h"
-
+// Starts without a camera move, open to moves for any slot.
 TCamComGrapple::TCamComGrapple() // FUNCTION: SHH 0x10d24d70
 {
 	m_activeBehavior.Reset();
 	m_activeBehavior.m_slotFlags = ~0u;
 	m_executed = true;
 }
-
+// Nothing to release beyond the members.
 TCamComGrapple::~TCamComGrapple() // FUNCTION: SHH 0x10d24e80
 {
 }
-
+// Adds no settings of its own to the editor. Scripts supply the camera moves.
 void TCamComGrapple::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10d24ee0
 {
 	Parent::Prop_Serialize(pScriptDef);
 }
-
+// Stores nothing.
 void TCamComGrapple::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10d24f00
 {
 }
 
-
+// Does nothing: a camera reset does not interrupt the current move.
 void TCamComGrapple::Reset(TCamData& camData, float resetTime) // FUNCTION: SHH 0x10d24f10
 {
 }
-
+// Adds nothing to the camera's debug text.
 void TCamComGrapple::GetDebugStrings(TArray<TColorString>& strings) // FUNCTION: SHH 0x10d24f20
 {
 }
-
+// Finds a bone of a character. Returns -1 if the name is empty or the object is not a character.
 static short GetBoneIndex(int objectId, const TIDString& boneName) // FUNCTION: SHH 0x10d24fb0 static GetBoneIndex
 {
 	if (boneName.IsEmpty())
@@ -84,7 +84,7 @@ static TVector GetBonePosition(int objectId, short index, const TVector& offset)
 	}
 	return TVector(0.0f, 0.0f, 0.0f);
 }
-
+// Describes one part of a camera move without roll. The bone name is looked up at once.
 TCamComGrapple::TBehaviorData::TBehaviorData(TBehaviorType type, int objectId, const TIDString& boneName, const TVector& v) // FUNCTION: SHH 0x10d24f30
 	: m_type(type), m_objectId(objectId), m_vector(v), m_roll(0.0f)
 {
@@ -95,14 +95,14 @@ TCamComGrapple::TBehaviorData::TBehaviorData(TBehaviorType type, int objectId, c
 {
 	m_boneIndex = GetBoneIndex(objectId, boneName);
 }
-
+// Queues a possible camera move that has only one part.
 void TCamComGrapple::AddBehavior(float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags, const TBehaviorData& data1) // FUNCTION: SHH 0x10d250c0
 {
 	TBehaviorData data2;
 	data2.m_type = BEHAVIOR_Undefined;
 	AddBehavior(tweenTime, interpolation, priority, slotFlags, data1, data2);
 }
-
+// Queues a possible camera move of two parts. The first one after a choice was made clears the old ones.
 void TCamComGrapple::AddBehavior(float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags, const TBehaviorData& data1, const TBehaviorData& data2) // FUNCTION: SHH 0x10d25160
 {
 	if (m_executed)
@@ -120,13 +120,13 @@ void TCamComGrapple::AddBehavior(float tweenTime, TINTERPTYPE interpolation, int
 
 	m_behaviors[priority].Add(TBehavior(_data1, _data2, tweenTime, interpolation, slotFlags));
 }
-
+// Queues a move by a fixed offset in world space. The tween time is in seconds.
 void TCamComGrapple::AddTranslateBehavior(const TVector& delta, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d25540
 {
 	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_Translate, 0, TIDString(""), delta));
 }
 
-
+// Queues a move to a character's bone, or to the character itself if the bone name is empty.
 void TCamComGrapple::AddTranslateToBehavior(int objectId, const TIDString& boneName, const TVector& boneOffset, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d255e0
 {
 	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_TranslateTo, objectId, boneName, boneOffset));
@@ -136,7 +136,7 @@ void TCamComGrapple::AddRotateBehavior(const TVector& rotation, float tweenTime,
 	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_Rotate, 0, TIDString(""), rotation));
 }
 
-
+// Queues a turn of the view towards a character's bone, with a roll in radians.
 void TCamComGrapple::AddFocusToBehavior(int objectId, const TIDString& boneName, const TVector& boneOffset, float roll, float tweenTime, TINTERPTYPE interpolation, int priority, unsigned int slotFlags) // FUNCTION: SHH 0x10d256d0
 {
 	AddBehavior(tweenTime, interpolation, priority, slotFlags, TBehaviorData(BEHAVIOR_FocusTo, objectId, boneName, boneOffset, roll));
@@ -209,7 +209,7 @@ bool TCamComGrapple::ExecuteBestBehavior(bool sortByDistance) // FUNCTION: SHH 0
 
 	return true;
 }
-
+// Removes the queued moves of all priorities.
 void TCamComGrapple::ClearBehaviors() // FUNCTION: SHH 0x10d25b10
 {
 	for (int i = 0; i < MaxPriority; ++i)
@@ -222,7 +222,7 @@ void TCamComGrapple::Trigger() // FUNCTION: SHH 0x10d25b50
 
 
 
-
+// Drops the active move and all queued ones, and is open to moves for any slot again.
 void TCamComGrapple::UnTrigger() // FUNCTION: SHH 0x10d25b60
 {
 	m_activeBehavior.Reset();
@@ -230,7 +230,7 @@ void TCamComGrapple::UnTrigger() // FUNCTION: SHH 0x10d25b60
 	ClearBehaviors();
 }
 
-
+// Advances the active move by one frame and applies its parts to the camera's position, focus and roll.
 void TCamComGrapple::ModifyCameraData(TCamData& modified, TControlInput& input, bool firstTime) // FUNCTION: SHH 0x10d25b90
 {
 	m_elapsedTime += TGO::Time_GetModifiedElapsed();
@@ -277,7 +277,7 @@ void TCamComGrapple::ModifyCameraData(TCamData& modified, TControlInput& input, 
 	m_prevPos = modified.m_pos;
 	m_prevFoc = modified.m_foc;
 }
-
+// Moves the camera along a fixed offset from the place where the move started.
 void TCamComGrapple::TickBehaviorTranslate(TCamData& modified, const TBehaviorData& data) // FUNCTION: SHH 0x10d25e00
 {
 	TVector delta = data.m_vector;
@@ -285,7 +285,7 @@ void TCamComGrapple::TickBehaviorTranslate(TCamData& modified, const TBehaviorDa
 		delta *= (m_modifiedTime / m_activeBehavior.m_tweenTime);
 	modified.m_pos = m_camStartMtx.rl + delta;
 }
-
+// Moves the camera to a character's bone, following the bone, and stays on it when the time is up.
 void TCamComGrapple::TickBehaviorTranslateTo(TCamData& modified, const TBehaviorData& data) // FUNCTION: SHH 0x10d25ec0
 {
 	TVector target = GetBonePosition(data.m_objectId, data.m_boneIndex, data.m_vector);
@@ -294,7 +294,7 @@ void TCamComGrapple::TickBehaviorTranslateTo(TCamData& modified, const TBehavior
 		delta *= ((m_modifiedTime - m_lastModifiedTime) / (m_activeBehavior.m_tweenTime - m_lastModifiedTime));
 	modified.m_pos = m_prevPos + delta;
 }
-
+// Moves the camera to a world position that was worked out when the move was queued.
 void TCamComGrapple::TickBehaviorTranslateRelative(TCamData& modified, const TBehaviorData& data) // FUNCTION: SHH 0x10d25fb0
 {
 	TVector target = data.m_vector;
@@ -303,7 +303,7 @@ void TCamComGrapple::TickBehaviorTranslateRelative(TCamData& modified, const TBe
 		delta *= ((m_modifiedTime - m_lastModifiedTime) / (m_activeBehavior.m_tweenTime - m_lastModifiedTime));
 	modified.m_pos = m_prevPos + delta;
 }
-
+// Turns the view by a pitch and yaw from its direction at the start of the move, and rolls it.
 void TCamComGrapple::TickBehaviorRotate(TCamData& modified, const TBehaviorData& data) // FUNCTION: SHH 0x10d260c0
 {
 	float t = 1.0f;
@@ -323,7 +323,7 @@ void TCamComGrapple::TickBehaviorRotate(TCamData& modified, const TBehaviorData&
 	modified.m_foc = TVector(foc4.x, foc4.y, foc4.z);
 	modified.m_roll = data.m_vector.z * t;
 }
-
+// Turns the focus to a character's bone, to arrive when the time is up, and rolls the view.
 void TCamComGrapple::TickBehaviorFocusTo(TCamData& modified, const TBehaviorData& data) // FUNCTION: SHH 0x10d26400
 {
 	float t = 1.0f;
@@ -337,7 +337,7 @@ void TCamComGrapple::TickBehaviorFocusTo(TCamData& modified, const TBehaviorData
 	modified.m_foc = modified.m_foc + delta;
 	modified.m_roll = data.m_roll * t;
 }
-
+// Returns true if a camera of radius 20 can make the move unhindered, or if the move skips collision tests.
 bool TCamComGrapple::TestCollision(const TBehavior& behavior) const // FUNCTION: SHH 0x10d26560
 {
 	if (behavior.m_slotFlags & SLOTFLAG_NoCollision)
@@ -373,7 +373,7 @@ bool TCamComGrapple::TestCollision(const TBehavior& behavior) const // FUNCTION:
 	}
 	return true;
 }
-
+// Sort order for moves: shortest way from the current camera first. Moves that only turn have no defined place.
 int TCamComGrapple::TBehavior::SortDistance(TBehavior** pObject1, TBehavior** pObject2) // FUNCTION: SHH 0x10d26810
 {
 	TMatrix4 camMtx = TGO::GetCamera()->Mtx_GetWorld();

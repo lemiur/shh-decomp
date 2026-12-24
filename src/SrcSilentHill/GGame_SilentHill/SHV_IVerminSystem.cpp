@@ -67,7 +67,7 @@ static inline TResourceManager* IResource()
 
 
 
-
+// Starts out as neither loaded ahead of time nor prepared.
 IVerminManager::TVermin::TMesh::TMesh() // FUNCTION: SHH 0x10ec1830
 : m_bPreChached(false), m_bInited(false)
 {
@@ -87,7 +87,7 @@ void IVerminManager::TVermin::TMesh::XML_Serialize(TXMLPropertyFormatter& f) // 
 	}
 }
 
-
+// Loads the model, its attachment points and its skeleton (if there is one) ahead of time, once per level.
 void IVerminManager::TVermin::TMesh::PreCache() // FUNCTION: SHH 0x10ec1930
 {
 	if (m_bPreChached)
@@ -107,12 +107,12 @@ void IVerminManager::TVermin::TMesh::PreCache() // FUNCTION: SHH 0x10ec1930
 		IStandard->base.pIF->pRes->PreCache(m_meshSpec.m_file.GetFile(REMOVE_EXT), RESOURCETYPE_SKELETON_MODEL, 0);
 }
 
-
+// Lets PreCache load the mesh again for the next level.
 void IVerminManager::TVermin::TMesh::Reset() // FUNCTION: SHH 0x10ec1ad0
 {
 	m_bPreChached = false;
 }
-
+// Only marks the mesh as prepared. Always returns true.
 bool IVerminManager::TVermin::TMesh::Init() // FUNCTION: SHH 0x10ec1af0
 {
 
@@ -142,12 +142,12 @@ bool IVerminManager::TVermin::TMesh::Init() // FUNCTION: SHH 0x10ec1af0
 
 
 
-
+// Defaults: no animation, no movement, and animated at any practical distance from the camera.
 IVerminManager::TVermin::TState::TState() // FUNCTION: SHH 0x10ec1b20
 : m_animationLength(0.0f), m_speed(0.0f), m_repeat(0.0f), m_reset(0.0f), m_pathMultiplier(1.0f), m_animationMultiplier(1.0f), m_animationDistanceSq(1.0e19f), m_time(0.0f), m_frames(0), m_bInited(false), m_bPreCached(false), animationDistance(0.0f)
 {
 }
-
+// Reads the state's mesh, animation, speeds and next states, and works out how long the state lasts.
 void IVerminManager::TVermin::TState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ec1c50 // The XML reads and time calculation leave different temporary slots.
 {
 	f.XML_Attr("Name", m_idsName);
@@ -172,7 +172,7 @@ void IVerminManager::TVermin::TState::XML_Serialize(TXMLPropertyFormatter& f) //
 
 
 
-
+// Loads the state's animation ahead of time, if it has one.
 void IVerminManager::TVermin::TState::PreCache() // FUNCTION: SHH 0x10ec1de0
 {
 	m_bPreCached = true;
@@ -180,13 +180,13 @@ void IVerminManager::TVermin::TState::PreCache() // FUNCTION: SHH 0x10ec1de0
 	if (!m_idsAnimationName.IsEmpty())
 		IResource()->PreCache(m_idsAnimationName, RESOURCETYPE_SKELETON_ANIM, 0);
 }
-
+// Makes the state load its animation again for the next level.
 void IVerminManager::TVermin::TState::Reset() // FUNCTION: SHH 0x10ec1e50
 {
 	m_bPreCached = false;
 	m_bInited = false;
 }
-
+// Loads and locks the state's animation and notes its length. Returns false if the animation is missing.
 bool IVerminManager::TVermin::TState::Init() // FUNCTION: SHH 0x10ec1e70
 {
 	if (m_bInited)
@@ -221,13 +221,13 @@ bool IVerminManager::TVermin::TState::Init() // FUNCTION: SHH 0x10ec1e70
 
 
 
-
+// Defaults to a ground animal with a react radius of 0, which means that nothing scares it.
 IVerminManager::TVermin::TVermin() // FUNCTION: SHH 0x10ec2050
 : m_idleState(0), m_reactState(0), m_AIClass(0), m_reactRadiusSq(0.0f), reactRadius(0.0f)
 {
 }
 
-
+// Reads the type's react radius, special states, movement class (ground or flying), meshes and states.
 void IVerminManager::TVermin::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ec2130 // Verify formatter and ID-string inline expansions.
 {
 	f.XML_Attr("Name", m_idsName);
@@ -253,7 +253,7 @@ void IVerminManager::TVermin::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 }
 
 
-
+// Makes all meshes and states load their data again for the next level.
 void IVerminManager::TVermin::Reset() // FUNCTION: SHH 0x10ec23d0
 {
 	for (unsigned int i = 0, numi = m_dMesh.Length(); i < numi; i++)
@@ -262,7 +262,7 @@ void IVerminManager::TVermin::Reset() // FUNCTION: SHH 0x10ec23d0
 	for (unsigned int i = 0, numi = m_dState.Length(); i < numi; i++)
 		m_dState.At(i).Reset();
 }
-
+// Loads all meshes and animations of this vermin type ahead of time.
 void IVerminManager::TVermin::PreCache() // FUNCTION: SHH 0x10ec2470
 {
 	for (unsigned int i = 0, numi = m_dMesh.Length(); i < numi; i++)
@@ -272,7 +272,7 @@ void IVerminManager::TVermin::PreCache() // FUNCTION: SHH 0x10ec2470
 		m_dState.At(i).PreCache();
 }
 
-
+// Loads the states' animations and finds the idle, react and default states. False if any part fails.
 bool IVerminManager::TVermin::Init() // FUNCTION: SHH 0x10ec2510
 {
 	bool bInited = true;
@@ -303,7 +303,7 @@ bool IVerminManager::TVermin::Init() // FUNCTION: SHH 0x10ec2510
 
 INSTANCE_IMPLEMENT(IVerminManager, IEntity) // FUNCTION: SHH 0x10ec2680 // FUNCTION: SHH 0x10ec2690 // FUNCTION: SHH 0x10ec26a0 // FUNCTION: SHH 0x10ec26b0 // FUNCTION: SHH 0x10ec26c0
 
-
+// Marks the manager as a singleton. The vermin types are read later.
 IVerminManager::IVerminManager() // FUNCTION: SHH 0x10ec2700
 : m_bInited(false)
 {
@@ -311,7 +311,7 @@ IVerminManager::IVerminManager() // FUNCTION: SHH 0x10ec2700
 	managerFlags |= 0x800;
 	m_timerGroup = TIMERCAT_DEBUG;
 }
-
+// Loads VerminSystem.xml ahead of time, in its binary form if that is enabled and exists.
 void IVerminManager::PreCache() // FUNCTION: SHH 0x10ec2790
 {
 	TFileName xmlFile("gameinfo\\VerminSystem.xml", LOWERCASE);
@@ -330,8 +330,8 @@ bool IVerminManager::Init() // FUNCTION: SHH 0x10ec2850
 }
 
 
-
-
+// Reads all vermin types from VerminSystem.xml. A failed read gives a warning and is not tried again, because
+// the manager counts as loaded either way.
 bool IVerminManager::InitXML() // FUNCTION: SHH 0x10ec2890 // The resource-loading and XML-validity branches still differ.
 {
 	m_bInited = true;
@@ -346,14 +346,14 @@ bool IVerminManager::InitXML() // FUNCTION: SHH 0x10ec2890 // The resource-loadi
 
 
 
-
+// Reads or writes the list of vermin types.
 void IVerminManager::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10ec2970
 {
 	f.XML_ElementList("Vermin", m_dVermin, INT_MAX);
 }
 
-
-
+// Returns the vermin type with this name, or 0. Unlike the mesh and state searches, it does not read the XML
+// file first if that has not happened yet.
 IVerminManager::TVermin* IVerminManager::FindVermin(TIDString idsName) // FUNCTION: SHH 0x10ec29b0
 {
 	for (unsigned int i = 0, numi = m_dVermin.Length(); i < numi; i++)
@@ -365,7 +365,7 @@ IVerminManager::TVermin* IVerminManager::FindVermin(TIDString idsName) // FUNCTI
 	return 0;
 }
 
-
+// Returns the vermin type's mesh with this name, or 0. Reads the XML file first if needed.
 IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TVermin* pVermin, TIDString idsName) // FUNCTION: SHH 0x10ec2ae0
 {
 	if (!pVermin)
@@ -383,8 +383,8 @@ IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TVermin* pVermin, TIDSt
 	return 0;
 }
 
-
-
+// Returns the mesh with this name from the vermin type with this name, or 0. Reads the XML file first if
+// needed.
 IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TIDString idsVerminName, TIDString idsMeshName) // FUNCTION: SHH 0x10ec2c70
 {
 	if (!m_bInited)
@@ -407,7 +407,7 @@ IVerminManager::TVermin::TMesh* IVerminManager::FindMesh(TIDString idsVerminName
 	return 0;
 }
 
-
+// Returns the vermin type's state with this name, or 0. Reads the XML file first if needed.
 IVerminManager::TVermin::TState* IVerminManager::FindState(TVermin* pVermin, TIDString idsName) // FUNCTION: SHH 0x10ec2ec0
 {
 	if (!pVermin)
@@ -425,8 +425,8 @@ IVerminManager::TVermin::TState* IVerminManager::FindState(TVermin* pVermin, TID
 	return 0;
 }
 
-
-
+// Returns the state with this name from the vermin type with this name, or 0. Reads the XML file first if
+// needed.
 IVerminManager::TVermin::TState* IVerminManager::FindState(TIDString idsVerminName, TIDString idsStateName) // FUNCTION: SHH 0x10ec3050
 {
 	if (!m_bInited)
@@ -448,7 +448,7 @@ IVerminManager::TVermin::TState* IVerminManager::FindState(TIDString idsVerminNa
 
 	return 0;
 }
-
+// Returns all vermin types. Reads the XML file first if needed.
 TArray<IVerminManager::TVermin>& IVerminManager::GetVermin() // FUNCTION: SHH 0x10ec32a0
 {
 	if (!m_bInited)
@@ -457,14 +457,14 @@ TArray<IVerminManager::TVermin>& IVerminManager::GetVermin() // FUNCTION: SHH 0x
 }
 
 
-
+// Loads the meshes and animations of the named vermin type ahead of time. Ignores unknown names.
 void IVerminManager::PreCacheVerminTemplate(TIDString idsName) // FUNCTION: SHH 0x10ec32d0
 {
 	TVermin* pVermin = FindVermin(idsName);
 	if (pVermin)
 		pVermin->PreCache();
 }
-
+// Prepares the named vermin type for use. Returns false if it is unknown or fails to load.
 bool IVerminManager::InitVerminTemplate(TIDString idsName) // FUNCTION: SHH 0x10ec3350
 {
 	TVermin* pVermin = FindVermin(idsName);
@@ -472,12 +472,12 @@ bool IVerminManager::InitVerminTemplate(TIDString idsName) // FUNCTION: SHH 0x10
 		return pVermin->Init();
 	return false;
 }
-
+// Does nothing: the vermin types stay loaded.
 void IVerminManager::CleanupSingleton() // FUNCTION: SHH 0x10ec33f0
 {
 }
 
-
+// When a map is unloaded, makes every vermin type load its data again for the next map.
 void IVerminManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEvent eEvent, unsigned int flags) // FUNCTION: SHH 0x10ec3400
 {
 	if (eEvent == MAPEVENT_Unload)
@@ -514,11 +514,11 @@ void IVerminManager::Singleton_OnMapEvent(const char* szMapName, IObject::EMapEv
 
 
 
-
+// Starts without a type, state, mesh or path. Init fills them in.
 IVerminSystem::TVermin::TVermin() : m_pVerminSystem(0), m_pXMLVermin(0), m_pXMLState(0), m_pTemplate(0), m_pPathSpline(0), m_pNextBound(0), m_pathTimer(0.0f), m_pMesh(0), m_matWorld(true), m_boundRadius(0.0f), m_realScale(1.0f), m_realInverseScale(1.0f), m_scale(1.0f), m_animTimer(0.0f), m_speed(1.0f), m_state(0), m_rand(0.0f), m_timer(0.0f), m_bReact(false), m_bStayInStateUntilReact(false), m_bSkip(false) // FUNCTION: SHH 0x10ec3460
 {
 }
-
+// Deletes the vermin's meshes and hands its own path splines back to the spline manager.
 IVerminSystem::TVermin::~TVermin() // FUNCTION: SHH 0x10ec3640
 {
 	for (unsigned int i = 0, numi = m_dpMesh.Length(); i < numi; ++i)
@@ -536,7 +536,7 @@ IVerminSystem::TVermin::~TVermin() // FUNCTION: SHH 0x10ec3640
 	}
 	m_dAllocatedSplines.Reset();
 }
-
+// Loads the meshes, picks a random size and speed, and gives the vermin a random path or a spot in a bound.
 bool IVerminSystem::TVermin::Init(IVerminSystem* pVerminSystem, IVerminSystem::TVerminTemplate* pVerminTemplate) // FUNCTION: SHH 0x10ec37f0
 {
 	if (!pVerminSystem || !pVerminTemplate)
@@ -655,8 +655,8 @@ bool IVerminSystem::TVermin::Init(IVerminSystem* pVerminSystem, IVerminSystem::T
 
 
 
-
-
+// Switches to the named state, with its mesh and animation. Returns false, keeping the old state, if the state
+// or its mesh is unknown.
 bool IVerminSystem::TVermin::SetState(TIDString stateName) // FUNCTION: SHH 0x10ec4b60
 {
 	m_timer = 0.0f;
@@ -689,7 +689,7 @@ bool IVerminSystem::TVermin::SetState(TIDString stateName) // FUNCTION: SHH 0x10
 
 	return true;
 }
-
+// Moves the vermin along its path or around its bound, lets it flee, changes its state and draws it if visible.
 void IVerminSystem::TVermin::Tick(float elapsed) // FUNCTION: SHH 0x10ec4da0
 {
 	static bool bUpdateBase = true;
@@ -1114,12 +1114,12 @@ void IVerminSystem::TVermin::GroundReact() // FUNCTION: SHH 0x10ec7a20
 
 
 
-
+// Does nothing: flying vermin have no reaction yet.
 void IVerminSystem::TVermin::FlyingReact() // FUNCTION: SHH 0x10ec82e0
 {
 }
 
-
+// Works out the vermin's bounding radius from its mesh, for the visibility test.
 void IVerminSystem::TVermin::StreamingCallbackLoad() // FUNCTION: SHH 0x10ec82f0
 {
 	TBoundBox box;
@@ -1131,7 +1131,7 @@ void IVerminSystem::TVermin::StreamingCallbackLoad() // FUNCTION: SHH 0x10ec82f0
 
 INSTANCE_IMPLEMENT(IVerminSystem, IEntity) // FUNCTION: SHH 0x10ec8340 // FUNCTION: SHH 0x10ec8350 // FUNCTION: SHH 0x10ec8360 // FUNCTION: SHH 0x10ec8370 // FUNCTION: SHH 0x10ec8380
 
-
+// Starts switched off, so no vermin move until the system is triggered.
 IVerminSystem::IVerminSystem() // FUNCTION: SHH 0x10ec83c0
 : m_bDone(false)
 {
@@ -1139,15 +1139,15 @@ IVerminSystem::IVerminSystem() // FUNCTION: SHH 0x10ec83c0
 	managerFlags &= ~MANAGERFLAG_UNK8;
 	m_timerGroup = TIMERCAT_DEBUG;
 }
-
+// Only the members are released.
 IVerminSystem::~IVerminSystem() // FUNCTION: SHH 0x10ec8480
 {
 }
-
+// Does nothing, not even the base class's editor set-up.
 void IVerminSystem::SlayEd_Init() // FUNCTION: SHH 0x10ec8500
 {
 }
-
+// Draws the editor links of each template, and red links to the system's own "ReactTo" objects.
 void IVerminSystem::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ec8510
 {
 	IEntity::SlayEd_QueryDrawInfo(dList);
@@ -1156,7 +1156,7 @@ void IVerminSystem::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUN
 	for (unsigned int i = 0, numi = m_dpReactTo.Length(); i < numi; ++i)
 		dList.Add(new TInstRenderDataLink(this, m_dpReactTo.At(i), TRGB(1.0f, 0.0f, 0.0f), true, 1.0f, false));
 }
-
+// Returns the name of the icon that marks the vermin system in the editor.
 const char* IVerminSystem::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ec8700
 {
 	return "verminsystem";
@@ -1166,8 +1166,8 @@ const char* IVerminSystem::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10ec870
 
 
 
-
-
+// Asks the editor to refresh what it draws (flag 2 in the result) when a point of a linked spline has moved,
+// and clears the marks that record the moves.
 int IVerminSystem::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x10ec8710
 {
 	bool bDirty = false;
@@ -1190,14 +1190,14 @@ int IVerminSystem::SlayEd_Tick(float fElapsed) // FUNCTION: SHH 0x10ec8710
 		return Parent::SlayEd_Tick(fElapsed) | 2;
 	return Parent::SlayEd_Tick(fElapsed);
 }
-
+// Exposes the vermin templates. The "ReactTo" list here has no effect; the one in each template does.
 void IVerminSystem::Prop_Serialize() // FUNCTION: SHH 0x10ec8820
 {
 	Parent::Prop_Serialize();
 	GetClassScriptDef()->Prop_AddGrpList_("Vermin Templates", m_dVerminTemplate, 16, 0, __FILE__, __LINE__)->SetHelpText("The type of vermin this system controls")->nSlayEdPropType = 2;
 	GetClassScriptDef()->Prop_AddInstPtrList("ReactTo", m_dpReactTo, 64, 0)->SetHelpText("Link to any IObject that the vermin should react to.")->nSlayEdPropType = 2;
 }
-
+// Loads the meshes and animations of every template's vermin type ahead of time.
 void IVerminSystem::PreCache() // FUNCTION: SHH 0x10ec88d0
 {
 	IStandard->base.pIF->pRes->BeginStreamGroup(-1);
@@ -1208,7 +1208,7 @@ void IVerminSystem::PreCache() // FUNCTION: SHH 0x10ec88d0
 
 	IStandard->base.pIF->pRes->EndStreamGroup();
 }
-
+// Creates all vermin. Those with a spawn point stay in their first state until something scares them.
 void IVerminSystem::InitInLevel() // FUNCTION: SHH 0x10ec8950
 {
 	if (!ISplineManager::s_pSplineManager)
@@ -1243,8 +1243,8 @@ void IVerminSystem::InitInLevel() // FUNCTION: SHH 0x10ec8950
 	IStandard->base.pIF->pRes->EndStreamGroup();
 }
 
-
-
+// Updates every vermin, and switches the system off once all of them have reached the end of their path. Can
+// also draw the splines for debugging.
 void IVerminSystem::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ec8cd0
 {
 	Parent::Tick(params);
@@ -1278,7 +1278,7 @@ void IVerminSystem::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10ec8cd0
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Switches the system on. Vermin on a path set off after a random delay, or from a random place on that path.
 void IVerminSystem::Trigger() // FUNCTION: SHH 0x10ec8f70
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
@@ -1302,7 +1302,7 @@ void IVerminSystem::Trigger() // FUNCTION: SHH 0x10ec8f70
 	}
 }
 
-
+// Switches the system off, so that its vermin are no longer updated.
 void IVerminSystem::UnTrigger() // FUNCTION: SHH 0x10ec9070
 {
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
@@ -1319,7 +1319,7 @@ void IVerminSystem::UnTrigger() // FUNCTION: SHH 0x10ec9070
 
 const char* g_verminSplineStart[] = { "Start Spawning", "Start Dispersed", 0 };
 const char* g_vemrinSplineBehavior[] = { "Trigger to Restart", "Trigger to Reverse", "Restart until Untrigger", "Reverse until Untrigger", "Roam", 0 };
-
+// Defaults to one vermin of normal size and speed that repeats its path until untriggered.
 IVerminSystem::TVerminTemplate::TVerminTemplate() // FUNCTION: SHH 0x10ec9090
 : m_splineBehavior(2), m_splineStart(0), m_bStayAtSpawnPointUntilReact(false), m_numVermin(1), m_spawnTime(0.0f), m_minScale(1.0f), m_maxScale(1.0f), m_minSpeed(1.0f), m_maxSpeed(1.0f)
 {
@@ -1345,7 +1345,7 @@ void IVerminSystem::TVerminTemplate::Prop_Serialize(TScriptDef* pScriptDef) // F
 	pScriptDef->Prop_AddFlt("Max Speed", m_maxSpeed, 0, 0.01f, 1e38f)->SetHelpText("The maximum speed scale to randomly apply to each vermin");
 	pScriptDef->Prop_AddInstPtrList("ReactTo", m_dpReactTo, 64, 0)->SetHelpText("Link to any IObject that the vermin should react to.");
 }
-
+// Updates the names and spline IDs. Draws links: splines yellow, bounds cyan, ReactTo red, spawn points black.
 void IVerminSystem::TVerminTemplate::SlayEd_QueryDrawInfo(IVerminSystem* pSystem, TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10ec9590
 {
 	unk000.Clear();
@@ -1399,12 +1399,12 @@ void IVerminSystem::TVerminTemplate::SlayEd_QueryDrawInfo(IVerminSystem* pSystem
 
 
 
-
+// Loads the meshes and animations of this template's vermin type ahead of time.
 void IVerminSystem::TVerminTemplate::PreCache() // FUNCTION: SHH 0x10ec9ef0
 {
 	static_cast<IVerminManager*>(IVerminManager::GetSingleton())->PreCacheVerminTemplate(m_idsVerminName);
 }
-
+// Prepares the vermin type and finds its paths. False if the type fails, or has neither a path nor a bound.
 bool IVerminSystem::TVerminTemplate::InitInLevel() // FUNCTION: SHH 0x10ec9f30
 {
 	if (!static_cast<IVerminManager*>(IVerminManager::GetSingleton())->InitVerminTemplate(m_idsVerminName))
@@ -1424,7 +1424,7 @@ bool IVerminSystem::TVerminTemplate::InitInLevel() // FUNCTION: SHH 0x10ec9f30
 }
 
 
-
+// Fills the list with all of the template's bounds that contain the position.
 void IVerminSystem::TVerminTemplate::InBound(const TVector& position, TArray<IInstancePtr<IBound> >& dpBounds) // FUNCTION: SHH 0x10eca010
 {
 	dpBounds.Clear();
@@ -1434,7 +1434,7 @@ void IVerminSystem::TVerminTemplate::InBound(const TVector& position, TArray<IIn
 			dpBounds.Add(m_dpBounds.At(i));
 	}
 }
-
+// Returns the first of the template's bounds that contains the position, or 0.
 IBound* IVerminSystem::TVerminTemplate::InBound(const TVector& position) // FUNCTION: SHH 0x10eca0c0
 {
 	for (unsigned int i = 0, num = m_dpBounds.Length(); i < num; i++)
@@ -1476,7 +1476,7 @@ void IVerminSystem::RegisterStreamingCallbacks() // FUNCTION: SHH 0x10eca170
 
 
 
-
+// When a vermin model has been streamed in, works out the bounding radius of every vermin in the system.
 void IVerminSystem::StreamingCallbackLoad(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10eca3a0
 {
 	IVerminSystem* pSystem = static_cast<IVerminSystem*>(pThisInstance);

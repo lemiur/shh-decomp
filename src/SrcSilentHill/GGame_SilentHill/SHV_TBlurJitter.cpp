@@ -26,8 +26,8 @@
 
 
 
-
-
+// A highlight that makes an object pulse in a golden tint, such as the objects at a point of an investigation.
+// It also asks for motion blur, but the renderer does not draw any. Starts without an object.
 TBlurJitter::TBlurJitter() // FUNCTION: SHH 0x10df0cf0
 	: m_pIMesh(0), m_pTGMMesh(0), m_OrientationMtx(true), m_bOrientToCamera(true),
 	  m_AxisDepth(2.0f, 2.0f, 2.0f), m_bDoNotTint(false), m_bUseWeaponGlow(false), m_bUseWeaponGlowTint(false)
@@ -38,7 +38,7 @@ void TBlurJitter::Reset() // FUNCTION: SHH 0x10df0da0
 	m_pIMesh = 0;
 	m_pTGMMesh = 0;
 }
-
+// Starts the pulse on the current mesh: 2.6 seconds on, 2.6 seconds off. Can switch on a weapon's own glow.
 void TBlurJitter::Start() // FUNCTION: SHH 0x10df0dc0
 {
 	TGMMesh* pTGMMesh = GetTGMMesh();
@@ -69,7 +69,7 @@ void TBlurJitter::Start() // FUNCTION: SHH 0x10df0dc0
 		}
 	}
 }
-
+// Ends the highlight on one object, then goes back to the object or mesh that was set before.
 void TBlurJitter::Stop(IObject* pIMesh) // FUNCTION: SHH 0x10df0f30
 {
 	IObject* pOldIMesh = m_pIMesh;
@@ -79,7 +79,7 @@ void TBlurJitter::Stop(IObject* pIMesh) // FUNCTION: SHH 0x10df0f30
 	Stop();
 	m_pIMesh = pOldIMesh; m_pTGMMesh = pOldTGMMesh;
 }
-
+// Ends the highlight on one mesh, then goes back to the object or mesh that was set before.
 void TBlurJitter::Stop(TGMMesh* pTGMMesh) // FUNCTION: SHH 0x10df0f80
 {
 	IObject* pOldIMesh = m_pIMesh;
@@ -89,7 +89,7 @@ void TBlurJitter::Stop(TGMMesh* pTGMMesh) // FUNCTION: SHH 0x10df0f80
 	Stop();
 	m_pIMesh = pOldIMesh; m_pTGMMesh = pOldTGMMesh;
 }
-
+// Ends the highlight on the current mesh, along with any weapon glow it switched on, and lets the mesh go.
 void TBlurJitter::Stop() // FUNCTION: SHH 0x10df0fd0
 {
 	if (m_pIMesh)
@@ -116,22 +116,22 @@ void TBlurJitter::Stop() // FUNCTION: SHH 0x10df0fd0
 	m_pIMesh = 0;
 	m_pTGMMesh = 0;
 }
-
+// Returns true if the highlight was given this object.
 bool TBlurJitter::IsManagingMesh(IObject* pIMesh) // FUNCTION: SHH 0x10df1110
 {
 	return m_pIMesh == pIMesh;
 }
-
+// Returns true if the highlight was given this mesh, or an object that uses it.
 bool TBlurJitter::IsManagingMesh(TGMMesh* pTGMMesh) // FUNCTION: SHH 0x10df1130
 {
 	return m_pTGMMesh == pTGMMesh || (m_pIMesh && m_pIMesh->Mesh() == pTGMMesh);
 }
-
+// Returns true if there is a mesh to highlight.
 bool TBlurJitter::IsRunning() // FUNCTION: SHH 0x10df1180
 {
 	return GetTGMMesh() != 0;
 }
-
+// Moves the pulse on and applies the golden tint: faint in the off time, brighter and back in the on time.
 void TBlurJitter::Tick(float fElapsed) // FUNCTION: SHH 0x10df11a0
 {
 	TGMMesh* pTGMMesh = GetTGMMesh();
@@ -208,7 +208,7 @@ void TBlurJitter::Tick(float fElapsed) // FUNCTION: SHH 0x10df11a0
 }
 
 
-
+// Returns the mesh of the object, or the mesh that was given directly if there is no object.
 TGMMesh* TBlurJitter::GetTGMMesh() // FUNCTION: SHH 0x10df1490
 {
 	TGMMesh* pTGMMesh = 0;

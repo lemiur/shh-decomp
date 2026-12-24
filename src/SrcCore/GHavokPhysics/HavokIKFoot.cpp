@@ -12,14 +12,14 @@
 #include "../../Slayer/Tools/HavokTools/BoneGroupFileNames.h"
 using namespace HavokAnimationAPI;
 static const float INCH_TO_METER = 0.0254f;
-
+// Havok's interface through which the foot solver asks for the ground under a foot.
 class hkaRaycastInterface
 {
 public:
 	virtual ~hkaRaycastInterface() {}
 	virtual hkBool castRay(const hkVector4& fromWS, const hkVector4& toWS, float& hitFractionOut, hkVector4& normalWSOut) = 0;
 };
-
+// Havok's solver that bends one leg so that the foot rests on the ground.
 class hkaFootPlacementIkSolver : public hkReferencedObject
 {
 public:
@@ -71,7 +71,7 @@ private:
 }
 
 THavokIKFootRaycastInterface* THavokIKFoot::m_pHavokFootIKRaycastInterface = NULL;
-
+// Looks for ground along a ray given in inches. Hits the level, objects and character blockers only.
 hkBool THavokIKFootRaycastInterface::castRay(const hkVector4& fromWS, const hkVector4& toWS, float& hitFractionOut, hkVector4& normalWSOut) // FUNCTION: SHH 0x10f8d8f0
 {
 	hkpWorldRayCastInput input;
@@ -124,14 +124,14 @@ hkBool THavokIKFootRaycastInterface::castRay(const hkVector4& fromWS, const hkVe
 
 
 
-
-
+// Starts without solvers; the first update creates them. The bones and settings in m_footIKData must be filled
+// in before that.
 THavokIKFoot::THavokIKFoot(void* skelInst) // FUNCTION: SHH 0x10f8dc70
 	: TAnimationCallback(skelInst), m_isOnGround(false), m_VerticalOffset(0.0f),
 	  m_leftSolver(0), m_rightSolver(0), unk7C(0), unk80(0)
 {
 }
-
+// Releases both foot solvers, and the shared ray caster once no other foot solver uses it.
 THavokIKFoot::~THavokIKFoot() // FUNCTION: SHH 0x10f8dcf0
 {
 	if (m_leftSolver)
@@ -164,12 +164,12 @@ THavokIKFoot::~THavokIKFoot() // FUNCTION: SHH 0x10f8dcf0
 		}
 	}
 }
-
+// Places the feet on the ground for the current pose. The elapsed time is not used.
 void THavokIKFoot::Update(float Elapsed) // FUNCTION: SHH 0x10f8de70
 {
 	SolveFootPlacementIK(false);
 }
-
+// Allocates the two foot solvers and shares or creates the ray caster that finds the ground for them.
 void THavokIKFoot::SetupFootIKSolver() // FUNCTION: SHH 0x10f8de90
 {
 	if (m_pHavokFootIKRaycastInterface)
@@ -203,9 +203,9 @@ void THavokIKFoot::SetupFootIKSolver() // FUNCTION: SHH 0x10f8de90
 
 
 
-
-
-
+// Builds the solvers for the left and right leg from m_footIKData and the current skeleton. Old solvers are
+// replaced, which also clears their memory of the last ground height. A m_toeBoneScalar below 1 shortens only
+// the right foot, not the left.
 void THavokIKFoot::CreateFootPlacementIkSolvers() // FUNCTION: SHH 0x10f8e010
 {
 	THavokSkeletonInst* pInst = static_cast<THavokSkeletonInst*>(m_SkelInst);
@@ -319,9 +319,9 @@ void THavokIKFoot::CreateFootPlacementIkSolvers() // FUNCTION: SHH 0x10f8e010
 
 
 
-
-
-
+// Bends both legs so that the feet rest on the ground below them, and sets m_isOnGround if either foot found
+// any. With ResetIK the feet move there at once instead of gradually. The whole body is never raised or
+// lowered, as m_VerticalOffset always ends up as 0.
 void THavokIKFoot::SolveFootPlacementIK(bool ResetIK) // FUNCTION: SHH 0x10f8e880
 {
 	TTimerManager::PushTimer(__FILE__, __LINE__, "HavokFootIK_AnimCB");
@@ -427,7 +427,7 @@ void THavokIKFoot::SolveFootPlacementIK(bool ResetIK) // FUNCTION: SHH 0x10f8e88
 
 	TTimerManager::PopTimer(__FILE__, __LINE__);
 }
-
+// Rebuilds the foot solvers, so that the ground at the old place no longer has an influence.
 void THavokIKFoot::Teleport() // FUNCTION: SHH 0x10f8ecb0
 {
 	CreateFootPlacementIkSolvers();
@@ -464,7 +464,7 @@ THavokSpring::THavokSpring(void* skelInst, TIDString boneName, float springConst
 {
 	m_endBoneIndex = GetBoneIndexFromName(skelInst, boneName);
 }
-
+// Nothing to release beyond the members.
 THavokSpring::~THavokSpring() // FUNCTION: SHH 0x10f8edd0
 {
 }
@@ -474,7 +474,7 @@ int THavokSpring::GetBoneIndexFromName(void* skelInst, TIDString boneName) // FU
 	ASSERT(pInst != NULL);
 	return pInst->GetBoneIndex(boneName);
 }
-
+// Lets the bone swing along one axis when it has moved, in a sine wave that fades out.
 void THavokSpring::Update(float Elapsed) // FUNCTION: SHH 0x10f8eeb0
 {
 	if (Elapsed == 0.0f)

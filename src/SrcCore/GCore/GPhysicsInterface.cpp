@@ -24,15 +24,15 @@
 namespace physics { namespace sim { bool GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocity); } }
 
 
-
+// Returns true if the geometry of the level blocks the line between two points. Objects in the way don't count.
 static bool SimpleSceneRayTrace(const TVector& from, const TVector& to) // FUNCTION: SHH 0x102233b0 static SimpleSceneRayTrace
 {
 	physics::tests::TWorldTraceOutput output;
 	return physics::tests::LineTrace(output, from, to, 1 << PHYSICS_CLASS_SCENE, 0);
 }
 
-
-
+// Gives an object its physics interface, which holds its rigid bodies, phantoms and character proxy. Does
+// nothing if it has one already.
 void physics::InitPhysics(IObject* object, const physics::TObjectParams& params) // FUNCTION: SHH 0x10223190
 {
 	if (!object->m_physicsRep)
@@ -40,7 +40,7 @@ void physics::InitPhysics(IObject* object, const physics::TObjectParams& params)
 		object->m_physicsRep = new TObjectInterface(object, params);
 	}
 }
-
+// Deletes an object's physics interface with all its bodies. Safe to call if it has none.
 void physics::ReleasePhysics(IObject* object) // FUNCTION: SHH 0x10223220
 {
 	delete object->m_physicsRep;
@@ -48,17 +48,17 @@ void physics::ReleasePhysics(IObject* object) // FUNCTION: SHH 0x10223220
 }
 
 
-
+// Creates the physics manager, which must exist before any other physics function is used.
 void physics::system::Init() // FUNCTION: SHH 0x10223280
 {
 	TPhysicsManager::Initialize();
 }
-
+// Deletes the physics manager.
 void physics::system::UnInit() // FUNCTION: SHH 0x10223290
 {
 	TPhysicsManager::Uninitialize();
 }
-
+// Has no effect: the simulation is allowed to run from the start, and nothing ever stops it.
 void physics::system::StartSimulation() // FUNCTION: SHH 0x102232a0
 {
 	TPhysicsManager::Instance()->StartSimulation();
@@ -66,27 +66,27 @@ void physics::system::StartSimulation() // FUNCTION: SHH 0x102232a0
 
 
 
-
+// Loads the collision geometry of a level ahead of time.
 void physics::world::PreCache(const TString& map) // FUNCTION: SHH 0x102232e0
 {
 	TPhysicsManager::Instance()->GetWorld()->PreCache(map);
 }
-
+// Creates the collision for the level geometry and gives the renderer a test for blocked lines of sight.
 void physics::world::Init(const TString& map) // FUNCTION: SHH 0x10223340
 {
 	TPhysicsManager::Instance()->GetWorld()->Init(map);
 	TRndDeviceManager::SetRayTraceCallback(SimpleSceneRayTrace);
 }
 
-
+// Returns the direction and strength of gravity in the physics world.
 TVector physics::world::GetGravity() // FUNCTION: SHH 0x10223400
 {
 	return ToSlayerVector(TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->getGravity());
 }
 
 
-
-
+// Adds a rigid body with the given shape to an object and returns it. The object must have its physics
+// interface; it deletes the body in the end.
 physics::TRigidBody* physics::collision::CreateRigidBody(IObject* object, const physics::TRigidBodyProps& props, const physics::TShape& shape) // FUNCTION: SHH 0x10223470
 {
 	return object->m_physicsRep->CreateRigidBody(props, shape);
@@ -96,7 +96,7 @@ physics::TPhantom* physics::collision::CreatePhantom(IObject* object, const phys
 	return object->m_physicsRep->CreatePhantom(props, shape);
 }
 
-
+// Creates the shape that moves a character through the level. An older one is replaced but not deleted.
 physics::TCharacterProxy* physics::collision::CreateCharacterProxy(IObject* object, const physics::TCharacterProxyProps& props) // FUNCTION: SHH 0x102234b0
 {
 	return object->m_physicsRep->CreateCharacterProxy(props);
@@ -111,16 +111,16 @@ physics::TCharacterProxy* physics::collision::CreateCharacterProxy(IObject* obje
 
 
 
-
-
+// Deletes a rigid body, phantom or character proxy and takes it off its owner. The owner also loses all its
+// ragdoll constraints.
 void physics::collision::DeletePhysicsEntity(physics::TCollisionRep* rep) // FUNCTION: SHH 0x102234d0
 {
 
 	rep->GetOwner()->GetPhysics()->DeleteCollision(rep);
 }
 
-
-
+// Stores whether the bodies of an object may collide with each other. Nothing reads this setting, so it has no
+// effect.
 void physics::sim::AllowInterEntityCollision(IObject* object, bool allow) // FUNCTION: SHH 0x10223500
 {
 	if (!object || !object->m_physicsRep) return;
@@ -136,7 +136,7 @@ void physics::sim::SetPostVelocityDelta(IObject* object, const TRotation& angula
 	if (!object || !object->m_physicsRep) return;
 	object->m_physicsRep->SetPostAngularDelta(angularDelta);
 }
-
+// Pushes each rigid body of the object with the full impulse. Does nothing for an object without physics.
 void physics::sim::ApplyLinearImpulse(IObject* object, const TVector& impulse) { // FUNCTION: SHH 0x102235a0
 	if (!object || !object->m_physicsRep)
 		return;
@@ -144,7 +144,7 @@ void physics::sim::ApplyLinearImpulse(IObject* object, const TVector& impulse) {
 	for (int i = 0; i < rigidBodies.Length(); ++i)
 		rigidBodies[i]->ApplyLinearImpulse(impulse);
 }
-
+// Pushes each rigid body of the object at a point in the world, which can also make it spin.
 void physics::sim::ApplyPointImpulse(IObject* object, const TVector& impulse, const TVector& point) { // FUNCTION: SHH 0x10223610
 	if (!object || !object->m_physicsRep)
 		return;
@@ -152,7 +152,7 @@ void physics::sim::ApplyPointImpulse(IObject* object, const TVector& impulse, co
 	for (int i = 0; i < rigidBodies.Length(); ++i)
 		rigidBodies[i]->ApplyPointImpulse(impulse, point);
 }
-
+// Makes each rigid body of the object spin, as from a sudden twist.
 void physics::sim::ApplyAngularImpulse(IObject* object, const TRotation& impulse) { // FUNCTION: SHH 0x10223690
 	if (!object || !object->m_physicsRep)
 		return;
@@ -160,7 +160,7 @@ void physics::sim::ApplyAngularImpulse(IObject* object, const TRotation& impulse
 	for (int i = 0; i < rigidBodies.Length(); ++i)
 		rigidBodies[i]->ApplyAngularImpulse(impulse);
 }
-
+// Applies a force to each rigid body of the object for the given number of seconds.
 void physics::sim::ApplyForce(IObject* object, float elapsed, const TVector& force) { // FUNCTION: SHH 0x10223700
 	if (!object || !object->m_physicsRep)
 		return;
@@ -168,7 +168,7 @@ void physics::sim::ApplyForce(IObject* object, float elapsed, const TVector& for
 	for (int i = 0; i < rigidBodies.Length(); ++i)
 		rigidBodies[i]->ApplyForce(elapsed, force);
 }
-
+// Applies a force at a point in the world to each rigid body of the object, for the given seconds.
 void physics::sim::ApplyForce(IObject* object, float elapsed, const TVector& force, const TVector& point) { // FUNCTION: SHH 0x10223780
 	if (!object || !object->m_physicsRep)
 		return;
@@ -176,7 +176,7 @@ void physics::sim::ApplyForce(IObject* object, float elapsed, const TVector& for
 	for (int i = 0; i < rigidBodies.Length(); ++i)
 		rigidBodies[i]->ApplyForce(elapsed, force, point);
 }
-
+// Applies a turning force to each rigid body of the object for the given number of seconds.
 void physics::sim::ApplyTorque(IObject* object, float elapsed, const TRotation& torque) { // FUNCTION: SHH 0x10223800
 	if (!object || !object->m_physicsRep)
 		return;
@@ -294,8 +294,8 @@ void physics::sim::StartRagdoll(IObject* object, float elapsed) // FUNCTION: SHH
 
 
 
-
-
+// Gets the current velocity of a character's proxy. Returns false and leaves vVelocity alone if the object has
+// none.
 bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocity) // FUNCTION: SHH 0x102239b0
 {
 	if (pObject->m_physicsRep && pObject->m_physicsRep->GetCharacterProxy())
@@ -310,7 +310,7 @@ bool physics::sim::GetCharacterProxyVelocity(IObject* pObject, TVector& vVelocit
 	return false;
 }
 
-
+// Gets the box around all rigid bodies of an object in the world. Returns false if it has none.
 bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // FUNCTION: SHH 0x10223a40
 {
 	ASSERT(pObj);
@@ -343,7 +343,7 @@ bool physics::helpers::GetObjectAABB(TBoundBox& bound, const IObject* pObj) // F
 	return bValidBound;
 }
 
-
+// Gets the box around the character's movement bounds in local space. Always returns true.
 bool physics::helpers::GetCharacterAABB(TBoundBox& bound, const ICharacter* pCharacter) // FUNCTION: SHH 0x10223cf0
 {
 	ASSERT(pCharacter);
@@ -362,7 +362,7 @@ bool physics::helpers::GetCharacterAABB(TBoundBox& bound, const ICharacter* pCha
 
 
 
-
+// Draws the physics debug view with the given flags.
 void physics::debug::RenderScene(int eRenderFlags) // FUNCTION: SHH 0x10223e20
 {
 	TPhysicsManager::Instance()->RenderDebug(eRenderFlags);

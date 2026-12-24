@@ -1,7 +1,7 @@
 // SHV_Asphyxia_ActionHandlers.cpp
 #include "SHV_AsphyxiaCharacter.h"
 #include "AIBrain.h"
-
+// Walks or turns toward the target to approach or face it; the attack action only walks, mostly backward.
 void char_script_Asphyxia::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x10a798b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Asphyxia);

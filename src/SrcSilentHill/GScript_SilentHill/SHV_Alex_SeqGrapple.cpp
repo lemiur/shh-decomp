@@ -3,7 +3,7 @@
 #include "AutoGenCharSeq.h"
 // flags: /D GCORE_IMPORT
 #include "GO.h"
-
+// Knife finisher on a Feral, with a finisher camera. Alex cannot be hurt until it ends.
 short sq_idx_Alex_Finisher_Feral_Knife_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Feral_Knife_GA, char_script_Alex, "Alex_Finisher_Feral_Knife_GA", sq_idx_Alex_Finisher_Feral_Knife_GA) // FUNCTION: SHH 0x108e8fe0
 
@@ -36,8 +36,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Feral_Knife_GA, char_script_Alex) // FUNC
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Feral_Knife_GA)
 
-
-
+// Pipe finisher on a Feral. Alex grabs his target, cannot be hurt meanwhile, and lets go when the clip ends. A
+// finisher camera plays if Alex is the player.
 short sq_idx_Alex_Finisher_Feral_Pipe_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Feral_Pipe_GA, char_script_Alex, "Alex_Finisher_Feral_Pipe_GA", sq_idx_Alex_Finisher_Feral_Pipe_GA) // FUNCTION: SHH 0x108e9300
 
@@ -72,8 +72,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Feral_Pipe_GA, char_script_Alex) // FUNCT
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Feral_Pipe_GA)
 
-
-
+// Finisher on a Feral with the circular saw, from the left side. It is the only Feral finisher here that does
+// not start a finisher camera.
 short sq_idx_Alex_Finisher_Feral_Saw_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Feral_Saw_GA, char_script_Alex, "Alex_Finisher_Feral_Saw_GA", sq_idx_Alex_Finisher_Feral_Saw_GA) // FUNCTION: SHH 0x108e9700
 
@@ -105,7 +105,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Feral_Saw_GA, char_script_Alex) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Feral_Saw_GA)
 
 
-
+// Axe finisher on a Feral: grabs it, shows the kill through a finisher camera and releases it at the end.
 short sq_idx_Alex_Finisher_Feral_Axe_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Feral_Axe_GA, char_script_Alex, "Alex_Finisher_Feral_Axe_GA", sq_idx_Alex_Finisher_Feral_Axe_GA) // FUNCTION: SHH 0x108e99f0
 
@@ -138,8 +138,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Feral_Axe_GA, char_script_Alex) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Feral_Axe_GA)
 
-
-
+// Pipe finisher on an Axehead. The screen shakes at three impacts, and the last one also throws up dust at
+// Alex's left hand.
 short sq_idx_Alex_Finisher_Axehead_Pipe_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Axehead_Pipe_GA, char_script_Alex, "Alex_Finisher_Axehead_Pipe_GA", sq_idx_Alex_Finisher_Axehead_Pipe_GA) // FUNCTION: SHH 0x108e9d10
 
@@ -190,7 +190,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Axehead_Pipe_GA)
 static bool bGrappleGuard = false;
 short sq_idx_Alex_Finisher_Axehead_Knife_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex, "Alex_Finisher_Axehead_Knife_GA", sq_idx_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x108ea430
-
+// Knife finisher on an Axehead. At frame 85 the Axehead takes the lead in the grapple, once per run.
 SCRIPT_SEQUENCE_INIT(seq_Alex_Finisher_Axehead_Knife_GA) // FUNCTION: SHH 0x108ea480
 	m_ScriptBinds.Add(TString("charAxehead"));
 	m_defaultCategory.Set(_sqcat_attack);
@@ -228,8 +228,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Axehead_Knife_GA, char_script_Alex) // FU
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Axehead_Knife_GA)
 
-
-
+// Axe finisher on an Axehead, with a screen shake at each of two impacts (frames 44 and 197). The animation
+// itself moves Alex.
 short sq_idx_Alex_Finisher_Axehead_Axe_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Axehead_Axe_GA, char_script_Alex, "Alex_Finisher_Axehead_Axe_GA", sq_idx_Alex_Finisher_Axehead_Axe_GA) // FUNCTION: SHH 0x108ea840
 
@@ -279,8 +279,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Axehead_Axe_GA)
 
 
 
-
-
+// Knife finisher on a Nurse. Unlike the other Nurse finishers it makes a melee impact noise at its start and
+// end, which other AI characters can hear. The screen shakes at frames 65 and 104.
 short sq_idx_Alex_Finisher_Nurse_Knife_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Nurse_Knife_GA, char_script_Alex, "Alex_Finisher_Nurse_Knife_GA", sq_idx_Alex_Finisher_Nurse_Knife_GA) // FUNCTION: SHH 0x108eada0
 
@@ -322,7 +322,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Nurse_Knife_GA, char_script_Alex) // FUNC
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Nurse_Knife_GA)
 
 
-
+// Pipe finisher on a Nurse: Alex is protected and holds her through two screen-shaking blows, then lets go.
 short sq_idx_Alex_Finisher_Nurse_Pipe_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Nurse_Pipe_GA, char_script_Alex, "Alex_Finisher_Nurse_Pipe_GA", sq_idx_Alex_Finisher_Nurse_Pipe_GA) // FUNCTION: SHH 0x108eb320
 
@@ -361,7 +361,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Nurse_Pipe_GA, char_script_Alex) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Nurse_Pipe_GA)
 
 
-
+// Axe finisher on a Nurse, with two screen shakes and its own finisher camera.
 short sq_idx_Alex_Finisher_Nurse_Axe_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Nurse_Axe_GA, char_script_Alex, "Alex_Finisher_Nurse_Axe_GA", sq_idx_Alex_Finisher_Nurse_Axe_GA) // FUNCTION: SHH 0x108eb860
 
@@ -399,8 +399,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Nurse_Axe_GA, char_script_Alex) // FUNCTI
 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Nurse_Axe_GA)
 
-
-
+// Finisher on a Nurse with the circular saw. Its camera takes a second to blend out; the other Nurse finishers
+// cut at once.
 short sq_idx_Alex_Finisher_Nurse_Saw_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Nurse_Saw_GA, char_script_Alex, "Alex_Finisher_Nurse_Saw_GA", sq_idx_Alex_Finisher_Nurse_Saw_GA) // FUNCTION: SHH 0x108ebda0
 
@@ -444,8 +444,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Nurse_Saw_GA)
 
 
 
-
-
+// Knife finisher on a Smog. Alex grabs it, cannot be hurt until the end, and returns to normal control after
+// letting go.
 short sq_idx_Alex_Finisher_Smog_Knife_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Smog_Knife_GA, char_script_Alex, "Alex_Finisher_Smog_Knife_GA", sq_idx_Alex_Finisher_Smog_Knife_GA) // FUNCTION: SHH 0x108ec2e0
 
@@ -478,7 +478,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Smog_Knife_GA, char_script_Alex) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Smog_Knife_GA)
 
 
-
+// Pipe finisher on a Smog, shown through its own finisher camera.
 short sq_idx_Alex_Finisher_Smog_Pipe_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Smog_Pipe_GA, char_script_Alex, "Alex_Finisher_Smog_Pipe_GA", sq_idx_Alex_Finisher_Smog_Pipe_GA) // FUNCTION: SHH 0x108ec5f0
 
@@ -511,7 +511,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Smog_Pipe_GA, char_script_Alex) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Smog_Pipe_GA)
 
 
-
+// Axe finisher on a Smog, shown through its own finisher camera.
 short sq_idx_Alex_Finisher_Smog_Axe_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Smog_Axe_GA, char_script_Alex, "Alex_Finisher_Smog_Axe_GA", sq_idx_Alex_Finisher_Smog_Axe_GA) // FUNCTION: SHH 0x108ec900
 
@@ -544,8 +544,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Smog_Axe_GA, char_script_Alex) // FUNCTIO
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Smog_Axe_GA)
 
 
-
-
+// Heavy axe swing that kills the stunned Sepulcher outright as soon as it starts. It also fires the triggers in
+// list 1 of Alex's script events.
 short sq_idx_Alex_Sepulcher_Finisher_Attempt;
 SCRIPT_SEQUENCE(seq_Alex_Sepulcher_Finisher_Attempt, char_script_Alex, "Alex_Sepulcher_Finisher_Attempt", sq_idx_Alex_Sepulcher_Finisher_Attempt) // FUNCTION: SHH 0x108ecc10
 
@@ -574,8 +574,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Sepulcher_Finisher_Attempt, char_script_Alex) // F
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Sepulcher_Finisher_Attempt)
 
 
-
-
+// Start of prying open the stunned blood boss: Alex swaps his weapon for the pipe, remembers the old one, and
+// grabs the boss. The clip slows down near its end and leads into the struggle.
 short sq_idx_Alex_Pipe_BiPry_Into_GA;
 SCRIPT_SEQUENCE(seq_Alex_Pipe_BiPry_Into_GA, char_script_Alex, "Alex_Pipe_BiPry_Into_GA", sq_idx_Alex_Pipe_BiPry_Into_GA) // FUNCTION: SHH 0x108ecef0
 
@@ -612,8 +612,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Pipe_BiPry_Into_GA, char_script_Alex) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Pipe_BiPry_Into_GA)
 
 
-
-
+// Struggle to pry the blood boss open. Until tick 292 the player must press light attack at least 6 times in
+// each second; one second with fewer presses leads to the failure. Reaching the end of the clip is the success.
 short sq_idx_Alex_Pipe_BiPry_Struggle_GA;
 SCRIPT_SEQUENCE(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex, "Alex_Pipe_BiPry_Struggle_GA", sq_idx_Alex_Pipe_BiPry_Struggle_GA) // FUNCTION: SHH 0x108ed3b0
 
@@ -667,8 +667,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Pipe_BiPry_Struggle_GA, char_script_Alex) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Pipe_BiPry_Struggle_GA)
 
 
-
-
+// Alex has pried the blood boss open and backs off, letting go at frame 75. It reuses the clip of the failed
+// attempt. His previous weapon is not given back here, but when the next cinematic stops.
 short sq_idx_Alex_Pipe_BiPry_Suc_GA;
 SCRIPT_SEQUENCE(seq_Alex_Pipe_BiPry_Suc_GA, char_script_Alex, "Alex_Pipe_BiPry_Suc_GA", sq_idx_Alex_Pipe_BiPry_Suc_GA) // FUNCTION: SHH 0x108ed720
 
@@ -695,8 +695,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Pipe_BiPry_Suc_GA, char_script_Alex) // FUNCTION: 
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Pipe_BiPry_Suc_GA)
 
 
-
-
+// The attempt to pry the blood boss open has failed, and the boss recovers some health. When the clip ends,
+// Alex gets his previous weapon back, the camera resets and normal control returns.
 short sq_idx_Alex_Pipe_BiPry_Fail_GA;
 SCRIPT_SEQUENCE(seq_Alex_Pipe_BiPry_Fail_GA, char_script_Alex, "Alex_Pipe_BiPry_Fail_GA", sq_idx_Alex_Pipe_BiPry_Fail_GA) // FUNCTION: SHH 0x108eda80
 
@@ -726,8 +726,8 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Pipe_BiPry_Fail_GA, char_script_Alex) // FUNCTION:
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Pipe_BiPry_Fail_GA)
 
 
-
-
+// Alex stabs the blood boss with the pipe while it is stunned on all fours. He gets his previous weapon back
+// afterwards, unless the boss is dead.
 short sq_idx_Alex_Pipe_QuadStunStab_GA;
 SCRIPT_SEQUENCE(seq_Alex_Pipe_QuadStunStab_GA, char_script_Alex, "Alex_Pipe_QuadStunStab_GA", sq_idx_Alex_Pipe_QuadStunStab_GA) // FUNCTION: SHH 0x108edd70
 
@@ -773,8 +773,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Pipe_QuadStunStab_GA)
 
 
 
-
-
+// Knife finisher on a Needler. Alex starts the matching reaction on the Needler and lets it go at frame 167,
+// before his own clip ends.
 short sq_idx_GA_NDL_Knife_Finish;
 SCRIPT_SEQUENCE(seq_GA_NDL_Knife_Finish, char_script_Alex, "GA_NDL_Knife_Finish", sq_idx_GA_NDL_Knife_Finish) // FUNCTION: SHH 0x108ee0d0
 
@@ -808,7 +808,7 @@ SCRIPT_SEQUENCE_TICK(seq_GA_NDL_Knife_Finish, char_script_Alex) // FUNCTION: SHH
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Knife_Finish)
 
 
-
+// Pipe finisher on a Needler, which plays its matching reaction and is released at frame 145.
 short sq_idx_GA_NDL_Pipe_Finish;
 SCRIPT_SEQUENCE(seq_GA_NDL_Pipe_Finish, char_script_Alex, "GA_NDL_Pipe_Finish", sq_idx_GA_NDL_Pipe_Finish) // FUNCTION: SHH 0x108ee4d0
 
@@ -842,7 +842,7 @@ SCRIPT_SEQUENCE_TICK(seq_GA_NDL_Pipe_Finish, char_script_Alex) // FUNCTION: SHH 
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Pipe_Finish)
 
 
-
+// Axe finisher on a Needler, which plays its matching reaction and is released at frame 127.
 short sq_idx_GA_NDL_Axe_Finish;
 SCRIPT_SEQUENCE(seq_GA_NDL_Axe_Finish, char_script_Alex, "GA_NDL_Axe_Finish", sq_idx_GA_NDL_Axe_Finish) // FUNCTION: SHH 0x108ee8d0
 
@@ -915,9 +915,9 @@ SCRIPT_SEQUENCE_INSTANCE(seq_GA_NDL_Axe_Finish)
 
 
 
-
-
-
+// Finishers on a Siam with the knife, the pipe and the axe, one per line. Each starts the Siam's matching
+// reaction and releases it at a set frame before the clip ends; the finisher camera plays only when Alex is the
+// player.
 short sq_idx_GA_SAM_Knife_Finish;
 SCRIPT_SEQUENCE(seq_GA_SAM_Knife_Finish, char_script_Alex, "GA_SAM_Knife_Finish", sq_idx_GA_SAM_Knife_Finish) SCRIPT_SEQUENCE_INIT(seq_GA_SAM_Knife_Finish) m_ScriptBinds.Add(TString("charSiam")); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "GA_ALX_Knife_SAM_Finisher"; SCRIPT_SEQUENCE_EVENTS(seq_GA_SAM_Knife_Finish) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); c.Grapple_Grab(true, false, false); c.Target_Trans("GR_SAM_Knife_Finish", 0, 0, false, 0, 0.0f, false, 0); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { c.AnimCam_RandomPlay(c.GA_ALX_Knife_SAM_Finisher_CAM, 0.0f, 0.0f, false, ITP_LINEAR, true); }) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.AnimCam_StopFinisherCam();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TFrameRangeCondition condition(0, 238, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TFrameRangeCondition condition(239, 239, 0), c.Grapple_Release();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Knife_Finish, char_script_Alex, TFrameRangeCondition condition(240, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_SAM_Knife_Finish, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_GA_SAM_Knife_Finish) short sq_idx_GA_SAM_Pipe_Finish; // FUNCTION: SHH 0x108eecd0 // FUNCTION: SHH 0x108eed20 // FUNCTION: SHH 0x108eedb0 // FUNCTION: SHH 0x108eef30 // FUNCTION: SHH 0x108eef50 // FUNCTION: SHH 0x108ef000 // FUNCTION: SHH 0x108ef030 // FUNCTION: SHH 0x108ef060 // FUNCTION: SHH 0x108ef080 // FUNCTION: SHH 0x108ef0a0 // FUNCTION: SHH 0x108ef0c0
 SCRIPT_SEQUENCE(seq_GA_SAM_Pipe_Finish, char_script_Alex, "GA_SAM_Pipe_Finish", sq_idx_GA_SAM_Pipe_Finish) SCRIPT_SEQUENCE_INIT(seq_GA_SAM_Pipe_Finish) m_ScriptBinds.Add(TString("charSiam")); m_defaultCategory.Set(_sqcat_grab); m_defaultCategory.Set(_sqcat_fullycommitted); m_animName = "GA_ALX_Pipe_SAM_Finisher"; SCRIPT_SEQUENCE_EVENTS(seq_GA_SAM_Pipe_Finish) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TDummyCondition condition, ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Enter), c.Immunity(100, 0.0f, 0.0f, 0, false, 0x20000000); c.Grapple_Grab(true, false, false); c.Target_Trans("GR_SAM_Pipe_Finish", 0, 0, false, 0, 0.0f, false, 0); if (c.Player_Controlled() && c.GetID() == c.GetPlayerID()) { c.AnimCam_RandomPlay(c.GA_ALX_Pipe_SAM_Finisher_CAM, 0.0f, 0.0f, false, ITP_LINEAR, true); }) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::Exit), c.ClearImmunity(0); c.AnimCam_StopFinisherCam();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TAnimEventCondition condition(TAnimEventCondition::AnimEnd), c.BlendFromCommittedState(-1, -1);) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TFrameRangeCondition condition(0, 265, -1), ) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TFrameRangeCondition condition(266, 266, 0), c.Grapple_Release();) SCRIPT_SEQUENCE_EVENT(seq_GA_SAM_Pipe_Finish, char_script_Alex, TFrameRangeCondition condition(267, -1, -1), ) SCRIPT_SEQUENCE_TICK(seq_GA_SAM_Pipe_Finish, char_script_Alex) SCRIPT_SEQUENCE_INSTANCE(seq_GA_SAM_Pipe_Finish) short sq_idx_GA_SAM_Axe_Finish; // FUNCTION: SHH 0x108ef0f0 // FUNCTION: SHH 0x108ef140 // FUNCTION: SHH 0x108ef1d0 // FUNCTION: SHH 0x108ef350 // FUNCTION: SHH 0x108ef370 // FUNCTION: SHH 0x108ef420 // FUNCTION: SHH 0x108ef450 // FUNCTION: SHH 0x108ef480 // FUNCTION: SHH 0x108ef4a0 // FUNCTION: SHH 0x108ef4c0 // FUNCTION: SHH 0x108ef4e0
@@ -929,8 +929,8 @@ SCRIPT_SEQUENCE(seq_GA_SAM_Axe_Finish, char_script_Alex, "GA_SAM_Axe_Finish", sq
 
 
 
-
-
+// Knife finisher on an Order soldier, also loaded for Curtis in level M14. Alex grabs the target, cannot be
+// hurt until the end, and lets go when the clip is over.
 short sq_idx_Alex_Finisher_Order_Knife_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Order_Knife_GA, char_script_Alex, "Alex_Finisher_Order_Knife_GA", sq_idx_Alex_Finisher_Order_Knife_GA) // FUNCTION: SHH 0x108ef930
 
@@ -964,7 +964,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Knife_GA, char_script_Alex) // FUNC
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Order_Knife_GA)
 
 
-
+// Pipe finisher on an Order soldier, or on Curtis in level M14.
 short sq_idx_Alex_Finisher_Order_Pipe_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Order_Pipe_GA, char_script_Alex, "Alex_Finisher_Order_Pipe_GA", sq_idx_Alex_Finisher_Order_Pipe_GA) // FUNCTION: SHH 0x108efc80
 
@@ -998,7 +998,7 @@ SCRIPT_SEQUENCE_TICK(seq_Alex_Finisher_Order_Pipe_GA, char_script_Alex) // FUNCT
 SCRIPT_SEQUENCE_INSTANCE(seq_Alex_Finisher_Order_Pipe_GA)
 
 
-
+// Axe finisher on an Order soldier, or on Curtis in level M14.
 short sq_idx_Alex_Finisher_Order_Axe_GA;
 SCRIPT_SEQUENCE(seq_Alex_Finisher_Order_Axe_GA, char_script_Alex, "Alex_Finisher_Order_Axe_GA", sq_idx_Alex_Finisher_Order_Axe_GA) // FUNCTION: SHH 0x108effd0
 

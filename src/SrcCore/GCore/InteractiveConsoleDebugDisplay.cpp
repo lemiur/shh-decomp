@@ -193,7 +193,7 @@ static char s_dikToCharShifted[84] =
 	'7', '8', '9', '-', '4', '5', '6', '+', '1', '2', '3', '0', '.'
 };
 
-
+// Appends indent spaces to the end of text.
 void AddIndent(TString& text, int indent) // FUNCTION: SHH 0x10224c50
 {
 	for (int i = 0; i < indent; ++i)
@@ -201,7 +201,7 @@ void AddIndent(TString& text, int indent) // FUNCTION: SHH 0x10224c50
 }
 
 
-
+// Puts indent spaces in front of text.
 void Indent(TString& text, int indent) // FUNCTION: SHH 0x10224c80
 {
 	TString tempText(text);
@@ -215,28 +215,28 @@ void Indent(TString& text, int indent) // FUNCTION: SHH 0x10224c80
 
 
 
-
+// Starts as a part of the display pMaster that no group has taken in yet.
 TI_C_D_D_Base::TI_C_D_D_Base(TInteractiveConsoleDebugDisplay* pMaster) : m_pMaster(pMaster), m_bAllreadyAddedToGroup(false) // FUNCTION: SHH 0x10224d10
 {
 
 }
-
+// Joins the same display as other.
 TI_C_D_D_Base::TI_C_D_D_Base(TI_C_D_D_Base& other) // FUNCTION: SHH 0x10224d50
 {
 	CopyThis(&other);
 }
-
+// Nothing to release beyond the members.
 TI_C_D_D_Base::~TI_C_D_D_Base() // FUNCTION: SHH 0x10224db0
 {
 
 }
-
+// Copies other through the virtual CopyThis(), so that the derived class copies its own members too.
 TI_C_D_D_Base& TI_C_D_D_Base::operator=(TI_C_D_D_Base& other) // FUNCTION: SHH 0x10224dd0
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Takes over the display, and whether the part has already been added to a group.
 void TI_C_D_D_Base::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10224e00
 {
 	TI_C_D_D_Base::SetMasterDisplay(other->GetMasterDisplay());
@@ -246,24 +246,24 @@ void TI_C_D_D_Base::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10224e00
 
 
 
-
+// Starts enabled, without keys or commands. Any one of them will do, and held keys are not slowed down.
 TI_C_D_D_CommandList::TI_C_D_D_CommandList(TInteractiveConsoleDebugDisplay* pMaster) : TI_C_D_D_Base(pMaster), m_bEnabled(true), m_bAndCommands(false), m_commandThrottle(0), m_commandThrottleTimer(0) // FUNCTION: SHH 0x10224e30
 {
 	m_dKeys.Clear();
 	m_dCommands.Clear();
 }
 
-
+// Copies the keys and commands of other. Whether the new list is enabled stays undefined.
 TI_C_D_D_CommandList::TI_C_D_D_CommandList(TI_C_D_D_CommandList& other) : TI_C_D_D_Base(other.m_pMaster) // FUNCTION: SHH 0x10224ee0
 {
 	CopyThis(&other);
 }
-
+// Nothing to release beyond the members.
 TI_C_D_D_CommandList::~TI_C_D_D_CommandList() // FUNCTION: SHH 0x10224f60
 {
 
 }
-
+// True if a key or command was just pressed, or in AND mode all of them. bInputUsed uses up the input.
 bool TI_C_D_D_CommandList::On(bool bInputUsed) // FUNCTION: SHH 0x10224fd0
 {
 	if (HasInputBeenUsed() || (m_dCommands.Length() == 0 && m_dKeys.Length() == 0) || !m_bEnabled)
@@ -308,7 +308,7 @@ bool TI_C_D_D_CommandList::On(bool bInputUsed) // FUNCTION: SHH 0x10224fd0
 	SetInputHasBeenUsed(bResult);
 	return bResult;
 }
-
+// Like On(), for held commands, as often as the throttle allows. Keys count only in their 2nd frame down.
 bool TI_C_D_D_CommandList::Held(bool bInputUsed) // FUNCTION: SHH 0x102252e0
 {
 	if (HasInputBeenUsed() || (m_dCommands.Length() == 0 && m_dKeys.Length() == 0) || !m_bEnabled)
@@ -386,13 +386,13 @@ bool TI_C_D_D_CommandList::Held(bool bInputUsed) // FUNCTION: SHH 0x102252e0
 
 
 
-
+// Copies the keys, the commands and how they combine.
 TI_C_D_D_CommandList& TI_C_D_D_CommandList::operator=(TI_C_D_D_CommandList& other) // FUNCTION: SHH 0x10225670
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the keys, commands, AND mode and hold throttle, but not whether the list is enabled.
 void TI_C_D_D_CommandList::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102256a0
 {
 	TI_C_D_D_Base::CopyThis(other);
@@ -419,29 +419,29 @@ void TI_C_D_D_CommandList::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102
 
 
 
-
+// Starts without excluded keys, so that every printable key counts as text.
 TI_C_D_D_KeyboardInput::TI_C_D_D_KeyboardInput(TInteractiveConsoleDebugDisplay* pMaster) : TI_C_D_D_Base(pMaster) // FUNCTION: SHH 0x102257b0
 {
 	m_dExcludedKeys.Clear();
 }
 
-
+// Copies the excluded keys of other.
 TI_C_D_D_KeyboardInput::TI_C_D_D_KeyboardInput(TI_C_D_D_KeyboardInput& other) : TI_C_D_D_Base(other.m_pMaster) // FUNCTION: SHH 0x10225820
 {
 	CopyThis(&other);
 }
-
+// Copies the display and the excluded keys.
 TI_C_D_D_KeyboardInput& TI_C_D_D_KeyboardInput::operator=(TI_C_D_D_KeyboardInput& other) // FUNCTION: SHH 0x10225890
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Nothing to release beyond the members.
 TI_C_D_D_KeyboardInput::~TI_C_D_D_KeyboardInput() // FUNCTION: SHH 0x102258c0
 {
 
 }
-
+// Replaces the excluded keys by those of other.
 void TI_C_D_D_KeyboardInput::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10225920
 {
 	TI_C_D_D_Base::CopyThis(other);
@@ -522,8 +522,8 @@ bool TI_C_D_D_KeyboardInput::GetInput(TString& input, int inputPlacement, bool b
 
 
 
-
-
+// Makes GetInput() ignore the key that types this character, with or without shift. Only the first key that
+// matches is excluded, so the numeric keypad may still type it.
 void TI_C_D_D_KeyboardInput::ExcludeKey(char key) // FUNCTION: SHH 0x10225dc0
 {
 
@@ -544,29 +544,29 @@ void TI_C_D_D_KeyboardInput::Reset() // FUNCTION: SHH 0x10225e50
 
 
 
-
+// Starts as visible white text that can't have the focus. The text is empty.
 TI_C_D_D_Element::TI_C_D_D_Element(TInteractiveConsoleDebugDisplay* pMaster) : TI_C_D_D_Base(pMaster), m_indent(0), m_bCanHaveFocus(false), m_bFocus(false), 	  m_text(""), m_color(255, 255, 255, 255), m_bDrawFocusPrefix(true), m_bDrawThis(true) // FUNCTION: SHH 0x10225e70
 {
 
 }
 
-
+// Copies other. Whether the new element is visible stays undefined.
 TI_C_D_D_Element::TI_C_D_D_Element(TI_C_D_D_Element& other) : TI_C_D_D_Base(other.m_pMaster) // FUNCTION: SHH 0x10225f30
 {
 	CopyThis(&other);
 }
-
+// Copies the text and the looks of other.
 TI_C_D_D_Element& TI_C_D_D_Element::operator=(TI_C_D_D_Element& other) // FUNCTION: SHH 0x10225fb0
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Nothing to release beyond the members.
 TI_C_D_D_Element::~TI_C_D_D_Element() // FUNCTION: SHH 0x10225fe0
 {
 
 }
-
+// Copies the text, color, indent and focus state, but not the focus prefix or whether the element is visible.
 void TI_C_D_D_Element::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10226050
 {
 	TI_C_D_D_Base::CopyThis(other);
@@ -581,13 +581,13 @@ void TI_C_D_D_Element::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1022605
 	m_bDrawFocusPrefix = otr->m_bDrawFocusPrefix;
 }
 
-
+// Has nothing to set up. Always returns true.
 bool TI_C_D_D_Element::Init() // FUNCTION: SHH 0x10226100
 {
 	return true;
 }
 
-
+// Draws the text on a line of its own, with the focus prefix before it if the element has the focus.
 void TI_C_D_D_Element::Tick() // FUNCTION: SHH 0x10226110
 {
 	if (GetDrawThis())
@@ -603,7 +603,7 @@ void TI_C_D_D_Element::Tick() // FUNCTION: SHH 0x10226110
 		}
 	}
 }
-
+// Widens the indent when the focus prefix would not fit in it.
 void TI_C_D_D_Element::UpdateIndent() // FUNCTION: SHH 0x102262d0
 {
 	if (m_bDrawFocusPrefix)
@@ -611,7 +611,7 @@ void TI_C_D_D_Element::UpdateIndent() // FUNCTION: SHH 0x102262d0
 }
 
 
-
+// Returns 1, or 0 for an element without text. Hidden elements count too.
 int TI_C_D_D_Element::GetNumberOfLines() const // FUNCTION: SHH 0x10226320
 {
 	if (m_text.Length() > 0)
@@ -623,29 +623,29 @@ int TI_C_D_D_Element::GetNumberOfLines() const // FUNCTION: SHH 0x10226320
 
 
 
-
+// Returns the element itself. Groups return the element inside them that has the focus.
 TI_C_D_D_Element* TI_C_D_D_Element::GetFocusElement() // FUNCTION: SHH 0x10226350
 {
 	return this;
 }
-
+// Does nothing: a plain element has no keys.
 void TI_C_D_D_Element::SetStandardKeyboardInput(TI_C_D_D_Element* group) // FUNCTION: SHH 0x10226360
 {
 
 }
-
+// Does nothing: a plain element has no controller commands.
 void TI_C_D_D_Element::SetStandardControllerInput(TI_C_D_D_Element* group) // FUNCTION: SHH 0x10226370
 {
 
 }
-
+// Makes the element white, lets it have the focus and marks the focus with "->".
 void TI_C_D_D_Element::SetStandardPrefixAndColor(TI_C_D_D_Element* group) // FUNCTION: SHH 0x10226380
 {
 	group->SetFocusPrefix(TString("->"));
 	group->SetCanHaveFocus(true);
 	group->SetColor(TColor(255, 255, 255, 255));
 }
-
+// Gives the element the standard looks. A plain element gets no input, whatever bUseController says.
 void TI_C_D_D_Element::SetStandard(TI_C_D_D_Element* group, bool bUseController) // FUNCTION: SHH 0x10226410
 {
 	if (bUseController)
@@ -658,29 +658,29 @@ void TI_C_D_D_Element::SetStandard(TI_C_D_D_Element* group, bool bUseController)
 }
 
 
-
+// Starts a named value that an ElementEdit can show and change. Derived classes know its type.
 TI_C_D_D_Field::TI_C_D_D_Field(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName) : TI_C_D_D_Base(pMaster), m_fieldName(fieldName) // FUNCTION: SHH 0x10226450
 {
 
 }
 
-
+// Copies the name of other.
 TI_C_D_D_Field::TI_C_D_D_Field(TI_C_D_D_Field& other) : TI_C_D_D_Base(other.m_pMaster) // FUNCTION: SHH 0x102264c0
 {
 	CopyThis(&other);
 }
-
+// Copies the name of other; derived classes also copy the value.
 TI_C_D_D_Field& TI_C_D_D_Field::operator=(TI_C_D_D_Field& other) // FUNCTION: SHH 0x10226530
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Nothing to release beyond the name.
 TI_C_D_D_Field::~TI_C_D_D_Field() // FUNCTION: SHH 0x10226560
 {
 
 }
-
+// Copies the field's name.
 void TI_C_D_D_Field::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102265c0
 {
 	TI_C_D_D_Base::CopyThis(other);
@@ -689,7 +689,7 @@ void TI_C_D_D_Field::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102265c0
 	m_fieldName = otr->m_fieldName;
 }
 
-
+// Cuts zeros off the end, but keeps one after a decimal point. Without a point too, so "100" becomes "1".
 void TI_C_D_D_Field::RemoveTrailingZeros(TString& number) // FUNCTION: SHH 0x10226630
 {
 	// Trailing zeros go. After a point, one zero stays, as the original kept it.
@@ -707,12 +707,12 @@ void TI_C_D_D_Field::RemoveTrailingZeros(TString& number) // FUNCTION: SHH 0x102
 
 	number.Remove(i + 1, number.Length() - i - 1);
 }
-
+// Does nothing: a field has no step unless its class adds one.
 void TI_C_D_D_Field::ValueTickUp() // FUNCTION: SHH 0x102266b0
 {
 
 }
-
+// Does nothing, like ValueTickUp().
 void TI_C_D_D_Field::ValueTickDown() // FUNCTION: SHH 0x102266c0
 {
 
@@ -721,29 +721,29 @@ void TI_C_D_D_Field::ValueTickDown() // FUNCTION: SHH 0x102266c0
 
 
 
-
+// Edits the byte variable field in place. valueTick is the step for ValueTickUp() and ValueTickDown().
 TI_C_D_D_FieldByte::TI_C_D_D_FieldByte(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, unsigned char& field, unsigned char valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x102266d0
 {
 
 }
 
-
+// Edits the same byte as other, with the same step.
 TI_C_D_D_FieldByte::TI_C_D_D_FieldByte(TI_C_D_D_FieldByte& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10226710
 {
 	CopyThis(&other);
 }
-
+// Leaves the edited byte as it is.
 TI_C_D_D_FieldByte::~TI_C_D_D_FieldByte() // FUNCTION: SHH 0x10226790
 {
 
 }
-
+// Copies the value of other's byte into the byte that this field edits.
 TI_C_D_D_FieldByte& TI_C_D_D_FieldByte::operator=(TI_C_D_D_FieldByte& other) // FUNCTION: SHH 0x102267b0
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name, the step and the current value; the field stays tied to its own byte.
 void TI_C_D_D_FieldByte::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102267e0
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -752,22 +752,22 @@ void TI_C_D_D_FieldByte::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10226
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Writes the byte as a decimal number.
 void TI_C_D_D_FieldByte::GetFieldToString(TString& fieldValue) const // FUNCTION: SHH 0x10226860
 {
 	fieldValue = TString("%i", m_field);
 }
-
+// Reads a decimal number into the byte. Values outside 0 to 255 wrap around.
 void TI_C_D_D_FieldByte::SetField(const TString& fieldValue) // FUNCTION: SHH 0x102268e0
 {
 	m_field = fieldValue.ToInt();
 }
-
+// Adds one step to the byte, wrapping around past 255.
 void TI_C_D_D_FieldByte::ValueTickUp() // FUNCTION: SHH 0x10226900
 {
 	m_field += m_valueTick;
 }
-
+// Takes one step off the byte, wrapping around below 0.
 void TI_C_D_D_FieldByte::ValueTickDown() // FUNCTION: SHH 0x10226930
 {
 	m_field -= m_valueTick;
@@ -776,28 +776,28 @@ void TI_C_D_D_FieldByte::ValueTickDown() // FUNCTION: SHH 0x10226930
 
 
 
-
+// Edits a single character in place. Characters have no step.
 TI_C_D_D_FieldChar::TI_C_D_D_FieldChar(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, signed char& field) : TI_C_D_D_Field(pMaster, fieldName), m_field(field) // FUNCTION: SHH 0x10226960
 {
 
 }
 
-
+// Edits the same character as other.
 TI_C_D_D_FieldChar::TI_C_D_D_FieldChar(TI_C_D_D_FieldChar& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x102269a0
 {
 	CopyThis(&other);
 }
-
+// Leaves the edited character as it is.
 TI_C_D_D_FieldChar::~TI_C_D_D_FieldChar() // FUNCTION: SHH 0x10226a20
 {
 
 }
-
+// Writes the character itself, not its number.
 void TI_C_D_D_FieldChar::GetFieldToString(TString& fieldValue) const // FUNCTION: SHH 0x10226a40
 {
 	fieldValue.Set("%c", m_field);
 }
-
+// Takes the first character of the text. Empty text changes nothing.
 void TI_C_D_D_FieldChar::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10226a70
 {
 	if (fieldValue.Length() > 0)
@@ -805,13 +805,13 @@ void TI_C_D_D_FieldChar::SetField(const TString& fieldValue) // FUNCTION: SHH 0x
 
 
 }
-
+// Copies the value of other's character into the character that this field edits.
 TI_C_D_D_FieldChar& TI_C_D_D_FieldChar::operator=(TI_C_D_D_FieldChar& other) // FUNCTION: SHH 0x10226aa0
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name and the current character; the field stays tied to its own variable.
 void TI_C_D_D_FieldChar::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10226ad0
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -823,28 +823,28 @@ void TI_C_D_D_FieldChar::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10226
 
 
 
-
+// Edits an unsigned 16-bit variable in place, in steps of valueTick.
 TI_C_D_D_FieldUshort::TI_C_D_D_FieldUshort(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, unsigned short& field, unsigned short valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x10226b40
 {
 
 }
 
-
+// Edits the same unsigned 16-bit variable as other, with the same step.
 TI_C_D_D_FieldUshort::TI_C_D_D_FieldUshort(TI_C_D_D_FieldUshort& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10226b80
 {
 	CopyThis(&other);
 }
-
+// Leaves the edited unsigned 16-bit variable as it is.
 TI_C_D_D_FieldUshort::~TI_C_D_D_FieldUshort() // FUNCTION: SHH 0x10226c00
 {
 
 }
-
+// Writes the unsigned 16-bit value as a decimal number.
 void TI_C_D_D_FieldUshort::GetFieldToString(TString& fieldValue) const // FUNCTION: SHH 0x10226c20
 {
 	fieldValue.Set("%i", m_field);
 }
-
+// Reads a decimal number into the unsigned 16-bit variable. A minus sign is dropped.
 void TI_C_D_D_FieldUshort::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10226c50
 {
 	int value = fieldValue.ToInt();
@@ -869,12 +869,12 @@ void TI_C_D_D_FieldUshort::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Takes one step off the unsigned 16-bit value, wrapping around below 0.
 void TI_C_D_D_FieldUshort::ValueTickDown() // FUNCTION: SHH 0x10226d40
 {
 	m_field -= m_valueTick;
 }
-
+// Adds one step to the unsigned 16-bit value, wrapping around past 65535.
 void TI_C_D_D_FieldUshort::ValueTickUp() // FUNCTION: SHH 0x10226d70
 {
 	m_field += m_valueTick;
@@ -883,13 +883,13 @@ void TI_C_D_D_FieldUshort::ValueTickUp() // FUNCTION: SHH 0x10226d70
 
 
 
-
+// Edits a signed 16-bit variable in place, in steps of valueTick.
 TI_C_D_D_FieldSshort::TI_C_D_D_FieldSshort(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, short& field, short valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x10226da0
 {
 
 }
 
-
+// Edits the same signed 16-bit variable as other, with the same step.
 TI_C_D_D_FieldSshort::TI_C_D_D_FieldSshort(TI_C_D_D_FieldSshort& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10226de0
 {
 	CopyThis(&other);
@@ -898,23 +898,23 @@ void TI_C_D_D_FieldSshort::GetFieldToString(TString& fieldValue) const // FUNCTI
 {
 	fieldValue.Set("%i", m_field);
 }
-
+// Leaves the edited signed 16-bit variable as it is.
 TI_C_D_D_FieldSshort::~TI_C_D_D_FieldSshort() // FUNCTION: SHH 0x10226e90
 {
 
 }
-
+// Reads a decimal number into the signed 16-bit variable, without a range check.
 void TI_C_D_D_FieldSshort::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10226eb0
 {
 	m_field = fieldValue.ToInt();
 }
-
+// Copies the value of other's 16-bit variable into the one that this field edits.
 TI_C_D_D_FieldSshort& TI_C_D_D_FieldSshort::operator=(TI_C_D_D_FieldSshort& other) // FUNCTION: SHH 0x10226ed0
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name, the step and the current signed 16-bit value, but not which variable is edited.
 void TI_C_D_D_FieldSshort::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10226f00
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -923,12 +923,12 @@ void TI_C_D_D_FieldSshort::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Adds one step to the signed 16-bit value.
 void TI_C_D_D_FieldSshort::ValueTickUp() // FUNCTION: SHH 0x10226f80
 {
 	m_field += m_valueTick;
 }
-
+// Takes one step off the signed 16-bit value.
 void TI_C_D_D_FieldSshort::ValueTickDown() // FUNCTION: SHH 0x10226fb0
 {
 	m_field -= m_valueTick;
@@ -937,39 +937,39 @@ void TI_C_D_D_FieldSshort::ValueTickDown() // FUNCTION: SHH 0x10226fb0
 
 
 
-
+// Edits an unsigned long (32-bit) variable in place, in steps of valueTick.
 TI_C_D_D_FieldUlong::TI_C_D_D_FieldUlong(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, unsigned int& field, unsigned int valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x10226fe0
 {
 
 }
 
-
+// Edits the same unsigned long as other, with the same step.
 TI_C_D_D_FieldUlong::TI_C_D_D_FieldUlong(TI_C_D_D_FieldUlong& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10227020
 {
 	CopyThis(&other);
 }
-
+// Leaves the edited unsigned long as it is.
 TI_C_D_D_FieldUlong::~TI_C_D_D_FieldUlong() // FUNCTION: SHH 0x102270a0
 {
 
 }
-
+// Writes the unsigned long as a decimal number.
 void TI_C_D_D_FieldUlong::GetFieldToString(TString& fieldValue) const // FUNCTION: SHH 0x102270c0
 {
 	fieldValue.Set("%u", m_field);
 }
-
+// Reads a decimal number into the unsigned long, by way of a signed int.
 void TI_C_D_D_FieldUlong::SetField(const TString& fieldValue) // FUNCTION: SHH 0x102270f0
 {
 	m_field = fieldValue.ToInt();
 }
-
+// Copies the value of other's unsigned long into the one that this field edits.
 TI_C_D_D_FieldUlong& TI_C_D_D_FieldUlong::operator=(TI_C_D_D_FieldUlong& other) // FUNCTION: SHH 0x10227110
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name, the step and the current unsigned long, but not which variable is edited.
 void TI_C_D_D_FieldUlong::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10227140
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -978,12 +978,12 @@ void TI_C_D_D_FieldUlong::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1022
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Takes one step off the unsigned long, wrapping around below 0.
 void TI_C_D_D_FieldUlong::ValueTickDown() // FUNCTION: SHH 0x102271c0
 {
 	m_field -= m_valueTick;
 }
-
+// Adds one step to the unsigned long.
 void TI_C_D_D_FieldUlong::ValueTickUp() // FUNCTION: SHH 0x102271f0
 {
 	m_field += m_valueTick;
@@ -992,39 +992,39 @@ void TI_C_D_D_FieldUlong::ValueTickUp() // FUNCTION: SHH 0x102271f0
 
 
 
-
+// Edits a signed long (32-bit) variable in place, in steps of valueTick.
 TI_C_D_D_FieldSlong::TI_C_D_D_FieldSlong(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, int& field, int valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x10227220
 {
 
 }
 
-
+// Edits the same signed long as other, with the same step.
 TI_C_D_D_FieldSlong::TI_C_D_D_FieldSlong(TI_C_D_D_FieldSlong& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10227260
 {
 	CopyThis(&other);
 }
-
+// Leaves the edited signed long as it is.
 TI_C_D_D_FieldSlong::~TI_C_D_D_FieldSlong() // FUNCTION: SHH 0x102272e0
 {
 
 }
-
+// Writes the signed long as a decimal number.
 void TI_C_D_D_FieldSlong::GetFieldToString(TString& fieldValue) const // FUNCTION: SHH 0x10227300
 {
 	fieldValue.Set("%i", m_field);
 }
-
+// Reads a decimal number into the signed long.
 void TI_C_D_D_FieldSlong::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10227330
 {
 	m_field = fieldValue.ToInt();
 }
-
+// Copies the value of other's signed long into the one that this field edits.
 TI_C_D_D_FieldSlong& TI_C_D_D_FieldSlong::operator=(TI_C_D_D_FieldSlong& other) // FUNCTION: SHH 0x10227350
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name, the step and the current signed long, but not which variable is edited.
 void TI_C_D_D_FieldSlong::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10227380
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1033,12 +1033,12 @@ void TI_C_D_D_FieldSlong::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1022
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Adds one step to the signed long.
 void TI_C_D_D_FieldSlong::ValueTickUp() // FUNCTION: SHH 0x10227400
 {
 	m_field += m_valueTick;
 }
-
+// Takes one step off the signed long.
 void TI_C_D_D_FieldSlong::ValueTickDown() // FUNCTION: SHH 0x10227430
 {
 	m_field -= m_valueTick;
@@ -1047,39 +1047,39 @@ void TI_C_D_D_FieldSlong::ValueTickDown() // FUNCTION: SHH 0x10227430
 
 
 
-
+// Edits an unsigned int in place, in steps of valueTick. Works just like the unsigned long field.
 TI_C_D_D_FieldUint::TI_C_D_D_FieldUint(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, unsigned int& field, unsigned int valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x10227460
 {
 
 }
 
-
+// Edits the same unsigned int as other, with the same step.
 TI_C_D_D_FieldUint::TI_C_D_D_FieldUint(TI_C_D_D_FieldUint& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x102274a0
 {
 	CopyThis(&other);
 }
-
+// Leaves the edited unsigned int as it is.
 TI_C_D_D_FieldUint::~TI_C_D_D_FieldUint() // FUNCTION: SHH 0x10227520
 {
 
 }
-
+// Writes the unsigned int as a decimal number.
 void TI_C_D_D_FieldUint::GetFieldToString(TString& fieldValue) const // FUNCTION: SHH 0x10227540
 {
 	fieldValue.Set("%u", m_field);
 }
-
+// Reads a decimal number into the unsigned int, by way of a signed int.
 void TI_C_D_D_FieldUint::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10227570
 {
 	m_field = fieldValue.ToInt();
 }
-
+// Copies the value of other's unsigned int into the one that this field edits.
 TI_C_D_D_FieldUint& TI_C_D_D_FieldUint::operator=(TI_C_D_D_FieldUint& other) // FUNCTION: SHH 0x10227590
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name, the step and the current unsigned int, but not which variable is edited.
 void TI_C_D_D_FieldUint::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102275c0
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1088,12 +1088,12 @@ void TI_C_D_D_FieldUint::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10227
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Adds one step to the unsigned int.
 void TI_C_D_D_FieldUint::ValueTickUp() // FUNCTION: SHH 0x10227640
 {
 	m_field += m_valueTick;
 }
-
+// Takes one step off the unsigned int, wrapping around below 0.
 void TI_C_D_D_FieldUint::ValueTickDown() // FUNCTION: SHH 0x10227670
 {
 	m_field -= m_valueTick;
@@ -1102,13 +1102,13 @@ void TI_C_D_D_FieldUint::ValueTickDown() // FUNCTION: SHH 0x10227670
 
 
 
-
+// Edits a signed int in place, in steps of valueTick. Works just like the signed long field.
 TI_C_D_D_FieldSint::TI_C_D_D_FieldSint(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, int& field, int valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x102276a0
 {
 
 }
 
-
+// Edits the same signed int as other, with the same step.
 TI_C_D_D_FieldSint::TI_C_D_D_FieldSint(TI_C_D_D_FieldSint& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x102276e0
 {
 	CopyThis(&other);
@@ -1117,18 +1117,18 @@ void TI_C_D_D_FieldSint::GetFieldToString(TString& fieldValue) const // FUNCTION
 {
 	fieldValue.Set("%i", m_field);
 }
-
+// Reads a decimal number into the signed int.
 void TI_C_D_D_FieldSint::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10227790
 {
 	m_field = fieldValue.ToInt();
 }
-
+// Copies the value of other's signed int into the one that this field edits.
 TI_C_D_D_FieldSint& TI_C_D_D_FieldSint::operator=(TI_C_D_D_FieldSint& other) // FUNCTION: SHH 0x102277b0
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name, the step and the current signed int, but not which variable is edited.
 void TI_C_D_D_FieldSint::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102277e0
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1137,12 +1137,12 @@ void TI_C_D_D_FieldSint::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10227
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Adds one step to the signed int.
 void TI_C_D_D_FieldSint::ValueTickUp() // FUNCTION: SHH 0x10227860
 {
 	m_field += m_valueTick;
 }
-
+// Takes one step off the signed int.
 void TI_C_D_D_FieldSint::ValueTickDown() // FUNCTION: SHH 0x10227890
 {
 	m_field -= m_valueTick;
@@ -1151,34 +1151,34 @@ void TI_C_D_D_FieldSint::ValueTickDown() // FUNCTION: SHH 0x10227890
 
 
 
-
+// Edits an int in place, in steps of valueTick. Works just like the FieldSint class.
 TI_C_D_D_FieldInt::TI_C_D_D_FieldInt(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, int& field, int valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x102278c0
 {
 
 }
 
-
+// Edits the same int as other, with the same step.
 TI_C_D_D_FieldInt::TI_C_D_D_FieldInt(TI_C_D_D_FieldInt& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10227900
 {
 	CopyThis(&other);
 }
-
+// Writes the int as a decimal number.
 void TI_C_D_D_FieldInt::GetFieldToString(TString& fieldValue) const // FUNCTION: SHH 0x10227980
 {
 	fieldValue.Set("%i", m_field);
 }
-
+// Reads a decimal number into the int.
 void TI_C_D_D_FieldInt::SetField(const TString& fieldValue) // FUNCTION: SHH 0x102279b0
 {
 	m_field = fieldValue.ToInt();
 }
-
+// Copies the value of other's int into the one that this field edits.
 TI_C_D_D_FieldInt& TI_C_D_D_FieldInt::operator=(TI_C_D_D_FieldInt& other) // FUNCTION: SHH 0x102279d0
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name, the step and the current int, but not which variable is edited.
 void TI_C_D_D_FieldInt::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10227a00
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1187,12 +1187,12 @@ void TI_C_D_D_FieldInt::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10227a
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Adds one step to the int.
 void TI_C_D_D_FieldInt::ValueTickUp() // FUNCTION: SHH 0x10227a80
 {
 	m_field += m_valueTick;
 }
-
+// Takes one step off the int.
 void TI_C_D_D_FieldInt::ValueTickDown() // FUNCTION: SHH 0x10227ab0
 {
 	m_field -= m_valueTick;
@@ -1201,13 +1201,13 @@ void TI_C_D_D_FieldInt::ValueTickDown() // FUNCTION: SHH 0x10227ab0
 
 
 
-
+// Shows a set of flags. The flags can't be changed through this field.
 TI_C_D_D_FieldTFlags::TI_C_D_D_FieldTFlags(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, unsigned int& field) : TI_C_D_D_Field(pMaster, fieldName), m_field(field) // FUNCTION: SHH 0x10227ae0
 {
 
 }
 
-
+// Shows the same flags as other.
 TI_C_D_D_FieldTFlags::TI_C_D_D_FieldTFlags(TI_C_D_D_FieldTFlags& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10227b20
 {
 	CopyThis(&other);
@@ -1216,18 +1216,18 @@ void TI_C_D_D_FieldTFlags::GetFieldToString(TString& fieldValue) const // FUNCTI
 {
 	fieldValue.Set("%X", m_field);
 }
-
+// Does nothing: flags can't be typed in here.
 void TI_C_D_D_FieldTFlags::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10227bd0
 {
 
 }
-
+// Copies the value of other's flags into the flags that this field shows.
 TI_C_D_D_FieldTFlags& TI_C_D_D_FieldTFlags::operator=(TI_C_D_D_FieldTFlags& other) // FUNCTION: SHH 0x10227be0
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name and the current flags; the field stays tied to its own variable.
 void TI_C_D_D_FieldTFlags::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10227c10
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1239,34 +1239,34 @@ void TI_C_D_D_FieldTFlags::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102
 
 
 
-
+// Shows a pointer. The pointer can't be changed through this field.
 TI_C_D_D_FieldPlong::TI_C_D_D_FieldPlong(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, unsigned char*& field) : TI_C_D_D_Field(pMaster, fieldName), m_field(field) // FUNCTION: SHH 0x10227c80
 {
 
 }
 
-
+// Shows the same pointer as other.
 TI_C_D_D_FieldPlong::TI_C_D_D_FieldPlong(TI_C_D_D_FieldPlong& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10227cc0
 {
 	CopyThis(&other);
 }
-
+// Writes the address as a signed decimal number.
 void TI_C_D_D_FieldPlong::GetFieldToString(TString& fieldValue) const // FUNCTION: SHH 0x10227d40
 {
 	fieldValue.Set("%i", m_field);
 }
-
+// Does nothing: a pointer can't be typed in.
 void TI_C_D_D_FieldPlong::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10227d70
 {
 
 }
-
+// Copies the value of other's pointer into the pointer that this field shows.
 TI_C_D_D_FieldPlong& TI_C_D_D_FieldPlong::operator=(TI_C_D_D_FieldPlong& other) // FUNCTION: SHH 0x10227d80
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name and the current pointer; the field stays tied to its own variable.
 void TI_C_D_D_FieldPlong::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10227db0
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1278,24 +1278,24 @@ void TI_C_D_D_FieldPlong::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1022
 
 
 
-
+// Edits a float in place, in steps of valueTick.
 TI_C_D_D_FieldFloat::TI_C_D_D_FieldFloat(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, float& field, float valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x10227e20
 {
 
 }
 
-
+// Edits the same float as other, with the same step.
 TI_C_D_D_FieldFloat::TI_C_D_D_FieldFloat(TI_C_D_D_FieldFloat& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10227e60
 {
 	CopyThis(&other);
 }
-
+// Writes the float without needless zeros at the end, such as "1.5" or "2.0".
 void TI_C_D_D_FieldFloat::GetFieldToString(TString& fieldValue) const // FUNCTION: SHH 0x10227ee0
 {
 	fieldValue.Set("%f", m_field);
 	RemoveTrailingZeros(fieldValue);
 }
-
+// Reads a number into the float and sets sm_fieldUpdated to show that a value was entered.
 void TI_C_D_D_FieldFloat::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10227f20
 {
 	m_field = fieldValue.ToFloat();
@@ -1307,7 +1307,7 @@ TI_C_D_D_FieldFloat& TI_C_D_D_FieldFloat::operator=(TI_C_D_D_FieldFloat& other) 
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name, the step and the current float, but not which variable is edited.
 void TI_C_D_D_FieldFloat::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10227f80
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1316,12 +1316,12 @@ void TI_C_D_D_FieldFloat::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1022
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Adds one step to the float. Unlike SetField(), this doesn't set sm_fieldUpdated.
 void TI_C_D_D_FieldFloat::ValueTickUp() // FUNCTION: SHH 0x10228000
 {
 	m_field += m_valueTick;
 }
-
+// Takes one step off the float, also without setting sm_fieldUpdated.
 void TI_C_D_D_FieldFloat::ValueTickDown() // FUNCTION: SHH 0x10228030
 {
 	m_field -= m_valueTick;
@@ -1330,13 +1330,13 @@ void TI_C_D_D_FieldFloat::ValueTickDown() // FUNCTION: SHH 0x10228030
 
 
 
-
+// Edits a double in place, but only in steps of valueTick; typed values are ignored.
 TI_C_D_D_FieldDouble::TI_C_D_D_FieldDouble(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, double& field, double valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x10228060
 {
 
 }
 
-
+// Edits the same double as other, with the same step.
 TI_C_D_D_FieldDouble::TI_C_D_D_FieldDouble(TI_C_D_D_FieldDouble& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x102280a0
 {
 	CopyThis(&other);
@@ -1346,18 +1346,18 @@ void TI_C_D_D_FieldDouble::GetFieldToString(TString& fieldValue) const // FUNCTI
 	fieldValue.Set("%G", m_field);
 	RemoveTrailingZeros(fieldValue);
 }
-
+// Does nothing, so a value typed into a double field is lost.
 void TI_C_D_D_FieldDouble::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10228160
 {
 
 }
-
+// Copies the value of other's double into the one that this field edits.
 TI_C_D_D_FieldDouble& TI_C_D_D_FieldDouble::operator=(TI_C_D_D_FieldDouble& other) // FUNCTION: SHH 0x10228170
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name, the step and the current double, but not which variable is edited.
 void TI_C_D_D_FieldDouble::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102281a0
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1366,12 +1366,12 @@ void TI_C_D_D_FieldDouble::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Adds one step to the double.
 void TI_C_D_D_FieldDouble::ValueTickUp() // FUNCTION: SHH 0x10228220
 {
 	m_field += m_valueTick;
 }
-
+// Takes one step off the double.
 void TI_C_D_D_FieldDouble::ValueTickDown() // FUNCTION: SHH 0x10228250
 {
 	m_field -= m_valueTick;
@@ -1380,13 +1380,13 @@ void TI_C_D_D_FieldDouble::ValueTickDown() // FUNCTION: SHH 0x10228250
 
 
 
-
+// Edits a float that is kept between 0 and 1, in steps of valueTick.
 TI_C_D_D_FieldUnit::TI_C_D_D_FieldUnit(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, float& field, float valueTick) : TI_C_D_D_Field(pMaster, fieldName), m_field(field), m_valueTick(valueTick) // FUNCTION: SHH 0x10228280
 {
 
 }
 
-
+// Edits the same 0 to 1 float as other, with the same step.
 TI_C_D_D_FieldUnit::TI_C_D_D_FieldUnit(TI_C_D_D_FieldUnit& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x102282c0
 {
 	CopyThis(&other);
@@ -1396,19 +1396,19 @@ void TI_C_D_D_FieldUnit::GetFieldToString(TString& fieldValue) const // FUNCTION
 	fieldValue.Set("%f", m_field);
 	RemoveTrailingZeros(fieldValue);
 }
-
+// Reads a number into the float and limits it to 0 to 1.
 void TI_C_D_D_FieldUnit::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10228380
 {
 	m_field = fieldValue.ToFloat();
 	m_field = MClamp(m_field, 0.0f, 1.0f);
 }
-
+// Copies the value of other's 0 to 1 float into the one that this field edits.
 TI_C_D_D_FieldUnit& TI_C_D_D_FieldUnit::operator=(TI_C_D_D_FieldUnit& other) // FUNCTION: SHH 0x10228420
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name, the step and the current value, without limiting it to 0 to 1.
 void TI_C_D_D_FieldUnit::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10228450
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1417,13 +1417,13 @@ void TI_C_D_D_FieldUnit::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10228
 	m_field = otr->m_field;
 	m_valueTick = otr->m_valueTick;
 }
-
+// Adds one step, up to 1 at most.
 void TI_C_D_D_FieldUnit::ValueTickUp() // FUNCTION: SHH 0x102284d0
 {
 	m_field += m_valueTick;
 	m_field = MClamp(m_field, 0.0f, 1.0f);
 }
-
+// Takes one step off, down to 0 at least.
 void TI_C_D_D_FieldUnit::ValueTickDown() // FUNCTION: SHH 0x10228580
 {
 	m_field -= m_valueTick;
@@ -1433,18 +1433,18 @@ void TI_C_D_D_FieldUnit::ValueTickDown() // FUNCTION: SHH 0x10228580
 
 
 
-
+// Edits a bool in place, as the text TRUE or FALSE.
 TI_C_D_D_FieldBool::TI_C_D_D_FieldBool(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, bool& field) : TI_C_D_D_Field(pMaster, fieldName), m_field(field) // FUNCTION: SHH 0x10228630
 {
 
 }
 
-
+// Edits the same bool as other.
 TI_C_D_D_FieldBool::TI_C_D_D_FieldBool(TI_C_D_D_FieldBool& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10228670
 {
 	CopyThis(&other);
 }
-
+// Writes TRUE or FALSE.
 void TI_C_D_D_FieldBool::GetFieldToString(TString& fieldValue) const // FUNCTION: SHH 0x102286f0
 {
 	if (m_field)
@@ -1456,7 +1456,7 @@ void TI_C_D_D_FieldBool::GetFieldToString(TString& fieldValue) const // FUNCTION
 }
 
 
-
+// Sets the bool to true if the text starts with t or T, and to false for anything else, empty text included.
 void TI_C_D_D_FieldBool::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10228730
 {
 	if (fieldValue.Length() > 0 && (fieldValue[0] == 't' || fieldValue[0] == 'T'))
@@ -1486,13 +1486,13 @@ void TI_C_D_D_FieldBool::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10228
 
 
 
-
+// Edits a string in place.
 TI_C_D_D_FieldTString::TI_C_D_D_FieldTString(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, TString& field) : TI_C_D_D_Field(pMaster, fieldName), m_field(field) // FUNCTION: SHH 0x10228830
 {
 
 }
 
-
+// Edits the same string as other.
 TI_C_D_D_FieldTString::TI_C_D_D_FieldTString(TI_C_D_D_FieldTString& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10228870
 {
 	CopyThis(&other);
@@ -1508,18 +1508,18 @@ void TI_C_D_D_FieldTString::GetFieldToString(TString& fieldValue) const // FUNCT
 
 
 }
-
+// Replaces the string by the typed text.
 void TI_C_D_D_FieldTString::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10228960
 {
 	m_field = fieldValue;
 }
-
+// Copies other's string into the string that this field edits.
 TI_C_D_D_FieldTString& TI_C_D_D_FieldTString::operator=(TI_C_D_D_FieldTString& other) // FUNCTION: SHH 0x10228980
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name and the current text; the field stays tied to its own string.
 void TI_C_D_D_FieldTString::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102289b0
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1531,13 +1531,13 @@ void TI_C_D_D_FieldTString::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10
 
 
 
-
+// Edits an ID string in place.
 TI_C_D_D_FieldTIDString::TI_C_D_D_FieldTIDString(TInteractiveConsoleDebugDisplay* pMaster, const TString& fieldName, TIDString& field) : TI_C_D_D_Field(pMaster, fieldName), m_field(field) // FUNCTION: SHH 0x10228a20
 {
 
 }
 
-
+// Edits the same ID string as other.
 TI_C_D_D_FieldTIDString::TI_C_D_D_FieldTIDString(TI_C_D_D_FieldTIDString& other) : TI_C_D_D_Field(other.m_pMaster, other.m_fieldName), m_field(other.m_field) // FUNCTION: SHH 0x10228a60
 {
 	CopyThis(&other);
@@ -1553,18 +1553,18 @@ void TI_C_D_D_FieldTIDString::GetFieldToString(TString& fieldValue) const // FUN
 
 
 }
-
+// Turns the typed text into an ID string and stores it.
 void TI_C_D_D_FieldTIDString::SetField(const TString& fieldValue) // FUNCTION: SHH 0x10228b90
 {
 	m_field = TIDString(fieldValue);
 }
-
+// Copies other's ID string into the one that this field edits.
 TI_C_D_D_FieldTIDString& TI_C_D_D_FieldTIDString::operator=(TI_C_D_D_FieldTIDString& other) // FUNCTION: SHH 0x10228c00
 {
 	CopyThis(&other);
 	return *this;
 }
-
+// Copies the name and the current ID; the field stays tied to its own variable.
 void TI_C_D_D_FieldTIDString::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10228c30
 {
 	TI_C_D_D_Field::CopyThis(other);
@@ -1574,7 +1574,7 @@ void TI_C_D_D_FieldTIDString::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x
 }
 
 
-
+// Starts without fields. Backspace is the only key set up; SetStandard() adds the rest.
 TI_C_D_D_ElementEdit::TI_C_D_D_ElementEdit(TInteractiveConsoleDebugDisplay* pMaster)
 	: TI_C_D_D_Element(pMaster), m_bEditing(false), m_startEditCommands(pMaster), m_endEditCommands(pMaster),
 	  m_cancelEditCommands(pMaster), m_upCommands(pMaster), m_downCommands(pMaster),
@@ -1592,18 +1592,18 @@ TI_C_D_D_ElementEdit::TI_C_D_D_ElementEdit(TInteractiveConsoleDebugDisplay* pMas
 
 
 
-
+// Copies the looks, keys and edit state of other, but not its fields.
 TI_C_D_D_ElementEdit::TI_C_D_D_ElementEdit(TI_C_D_D_ElementEdit& other) : TI_C_D_D_Element(other.m_pMaster), m_startEditCommands(other.m_pMaster), m_endEditCommands(other.m_pMaster), m_cancelEditCommands(other.m_pMaster), m_upCommands(other.m_pMaster), m_downCommands(other.m_pMaster), m_inputScrollRightCommands(other.m_pMaster), m_inputScrollLeftCommands(other.m_pMaster), m_selectInputCommands(other.m_pMaster), m_keyboard(other.m_pMaster), m_backspace(other.m_pMaster) // FUNCTION: SHH 0x10228ef0
 {	CopyThis(&other);
 	m_backspace.AddCommand(DIK_BACK);
 }
-
+// Deletes the fields.
 TI_C_D_D_ElementEdit::~TI_C_D_D_ElementEdit() // FUNCTION: SHH 0x102290d0
 {
 	DeleteAllFields();
 }
 
-
+// Starts, edits and ends the text input for the focused field, or moves the focus between the fields.
 void TI_C_D_D_ElementEdit::TickDoInput() // FUNCTION: SHH 0x10229220
 {	ASSERTMSG(!m_bEditing || (m_bFocus && m_bEditing), TErrorString("TI_C_D_D_ElementEdit was editing and now doesn't have focus this should not happen"));
 	ASSERT(!(m_bEditing && GoToNextElement()));
@@ -1786,7 +1786,7 @@ void TI_C_D_D_ElementEdit::TickDoInput() // FUNCTION: SHH 0x10229220
 	ASSERT(!m_bEditing || (m_bFocus && m_bEditing));
 	ASSERT(!(m_bEditing && GoToNextElement()));
 }
-
+// Draws the title and one line per field. While editing, also shows the cursor or the selected text.
 void TI_C_D_D_ElementEdit::TickDrawFields() // FUNCTION: SHH 0x10229d70
 {
 	if (!GetDrawThis())
@@ -1912,7 +1912,7 @@ void TI_C_D_D_ElementEdit::TickDrawFields() // FUNCTION: SHH 0x10229d70
 
 
 
-
+// Handles input and then draws the fields. A hidden element does neither.
 void TI_C_D_D_ElementEdit::Tick() // FUNCTION: SHH 0x1022a700
 {
 	if (!m_bDrawThis)
@@ -1921,7 +1921,7 @@ void TI_C_D_D_ElementEdit::Tick() // FUNCTION: SHH 0x1022a700
 	TickDrawFields();
 
 }
-
+// Deletes the last field with this name. An unknown name changes nothing.
 void TI_C_D_D_ElementEdit::DeleteField(const TString& fieldName) // FUNCTION: SHH 0x1022a740
 {
 	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
@@ -1934,7 +1934,7 @@ void TI_C_D_D_ElementEdit::DeleteField(const TString& fieldName) // FUNCTION: SH
 		}
 	}
 }
-
+// Deletes this field. A field that belongs to another element is left alone.
 void TI_C_D_D_ElementEdit::DeleteField(TI_C_D_D_Field* field) // FUNCTION: SHH 0x1022a830
 {
 	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
@@ -1947,7 +1947,7 @@ void TI_C_D_D_ElementEdit::DeleteField(TI_C_D_D_Field* field) // FUNCTION: SHH 0
 		}
 	}
 }
-
+// Deletes the fields, which belong to this element.
 void TI_C_D_D_ElementEdit::DeleteAllFields() // FUNCTION: SHH 0x1022a8d0
 {
 	for (int i = m_dUserFields.Length() - 1; i >= 0; --i)
@@ -1957,7 +1957,7 @@ void TI_C_D_D_ElementEdit::DeleteAllFields() // FUNCTION: SHH 0x1022a8d0
 	m_dUserFields.Clear();
 }
 
-
+// Gives the element the standard keys and looks. bUseController only adds the keyboard keys ' and ` to them.
 void TI_C_D_D_ElementEdit::SetStandard(TI_C_D_D_ElementEdit* group, bool bUseController) // FUNCTION: SHH 0x1022a950
 {
 	if (bUseController)
@@ -1966,7 +1966,7 @@ void TI_C_D_D_ElementEdit::SetStandard(TI_C_D_D_ElementEdit* group, bool bUseCon
 	SetStandardPrefixAndColor(group);
 
 }
-
+// Sets the standard looks: white text, red while editing, "->" for the focus and "_" as the cursor.
 void TI_C_D_D_ElementEdit::SetStandardPrefixAndColor(TI_C_D_D_ElementEdit* group) // FUNCTION: SHH 0x1022a990
 {
 	group->SetColor(TColor(255, 255, 255, 255));
@@ -1978,13 +1978,13 @@ void TI_C_D_D_ElementEdit::SetStandardPrefixAndColor(TI_C_D_D_ElementEdit* group
 	group->SetCursor(TString("_"));
 }
 
-
+// Means to add controller commands, but really adds two keyboard keys: ' for up and ` for down.
 void TI_C_D_D_ElementEdit::SetStandardControllerInput(TI_C_D_D_ElementEdit* group) // FUNCTION: SHH 0x1022aad0
 {
 	group->AddUpCommand(STANDARD_CONTROLLER_UP);
 	group->AddDownCommand(STANDARD_CONTROLLER_DOWN);
 }
-
+// Sets Enter to start and end editing, Escape to cancel, the arrows to move and shift to select.
 void TI_C_D_D_ElementEdit::SetStandardKeyboardInput(TI_C_D_D_ElementEdit* group) // FUNCTION: SHH 0x1022aaf0
 {
 	group->AddCancelCommand(DIK_ESCAPE);
@@ -1998,13 +1998,13 @@ void TI_C_D_D_ElementEdit::SetStandardKeyboardInput(TI_C_D_D_ElementEdit* group)
 	group->AddSelectInputCommand(DIK_RSHIFT);
 	group->AddSelectInputCommand(DIK_LSHIFT);
 }
-
+// Widens the indent when the focus prefix or the edit prefix would not fit in it.
 void TI_C_D_D_ElementEdit::UpdateIndent() // FUNCTION: SHH 0x1022ab70
 {
 	m_indent = MMax(m_focusPrefix.Length(), m_indent);
 	m_indent = MMax(m_editPrefix.Length(), m_indent);
 }
-
+// Turns the keys for moving and editing on or off. The keys for selecting and deleting stay as they are.
 void TI_C_D_D_ElementEdit::EnableEdit(bool enable) // FUNCTION: SHH 0x1022abf0
 {
 	m_upCommands.SetEnabled(enable);
@@ -2015,7 +2015,7 @@ void TI_C_D_D_ElementEdit::EnableEdit(bool enable) // FUNCTION: SHH 0x1022abf0
 	m_inputScrollRightCommands.SetEnabled(enable);
 	m_inputScrollLeftCommands.SetEnabled(enable);
 }
-
+// Moves the element, its main keys and its fields to another display. Must not happen while editing.
 void TI_C_D_D_ElementEdit::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1022ac60
 {
 	ASSERT(!m_bEditing);
@@ -2029,20 +2029,20 @@ void TI_C_D_D_ElementEdit::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMa
 		m_dUserFields[i]->SetMasterDisplay(pMaster);
 }
 
-
+// Returns the number of fields, plus one if the element has a title.
 int TI_C_D_D_ElementEdit::GetNumberOfLines() const // FUNCTION: SHH 0x1022ad80
 {
 	return m_dUserFields.Length() + TI_C_D_D_Element::GetNumberOfLines();
 }
-
+// Copies the looks and keys of other. The fields of this element are deleted.
 TI_C_D_D_ElementEdit& TI_C_D_D_ElementEdit::operator=(TI_C_D_D_ElementEdit& other) // FUNCTION: SHH 0x1022adb0
 {
 	CopyThis(&other);
 	return *this;
 }
 
-
-
+// Copies the looks, keys and edit state of other. Deletes the fields of this element and does not copy those of
+// other, so the element has none afterwards.
 void TI_C_D_D_ElementEdit::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1022ade0
 {	TI_C_D_D_Element::CopyThis(other);
 	DeleteAllFields();
@@ -2070,7 +2070,7 @@ void TI_C_D_D_ElementEdit::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x102
 }
 
 
-
+// Starts empty, with title as its first line. It can't be collapsed until SetCollapsable() allows it.
 TI_C_D_D_ElementGroup::TI_C_D_D_ElementGroup(TInteractiveConsoleDebugDisplay* pMaster, const TString& title)
 	: TI_C_D_D_Element(pMaster), m_focus(0),
 	  m_upCommands(pMaster), m_downCommands(pMaster), m_collapseCommands(pMaster), m_expandCommands(pMaster),
@@ -2081,19 +2081,19 @@ TI_C_D_D_ElementGroup::TI_C_D_D_ElementGroup(TInteractiveConsoleDebugDisplay* pM
 	m_bCanHaveFocus = true;
 	m_text = title;
 }
-
+// Copies other, and shares its elements instead of copying them.
 TI_C_D_D_ElementGroup::TI_C_D_D_ElementGroup(TI_C_D_D_ElementGroup& other)
 	: TI_C_D_D_Element(other.m_pMaster), m_upCommands(other.m_pMaster), m_downCommands(other.m_pMaster),
 	  m_collapseCommands(other.m_pMaster), m_expandCommands(other.m_pMaster), m_keyboard(other.m_pMaster) // FUNCTION: SHH 0x1022b180
 {
 	CopyThis(&other);
 }
-
+// Deletes the elements.
 TI_C_D_D_ElementGroup::~TI_C_D_D_ElementGroup() // FUNCTION: SHH 0x1022b2a0
 {
 	DeleteAllElements();
 }
-
+// Sets up the elements, from last to first. Returns false as soon as one fails.
 bool TI_C_D_D_ElementGroup::Init() // FUNCTION: SHH 0x1022b390
 {
 	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
@@ -2105,7 +2105,7 @@ bool TI_C_D_D_ElementGroup::Init() // FUNCTION: SHH 0x1022b390
 }
 
 
-
+// Deletes the elements, puts the focus back on the first place and clears the filter text.
 void TI_C_D_D_ElementGroup::DeleteAllElements() // FUNCTION: SHH 0x1022b400
 {
 	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
@@ -2114,7 +2114,7 @@ void TI_C_D_D_ElementGroup::DeleteAllElements() // FUNCTION: SHH 0x1022b400
 	m_focus = 0;
 	m_filterString.Empty();
 }
-
+// If the group is collapsed or empty, draws only its title, handles expanding it and returns true.
 bool TI_C_D_D_ElementGroup::TickCollapsedOrNoElementsInput() // FUNCTION: SHH 0x1022b490
 {
 	if (m_dpElements.Length() == 0 || (m_bCollapsed && m_bCollapsable))
@@ -2168,7 +2168,7 @@ bool TI_C_D_D_ElementGroup::TickCollapsedOrNoElementsInput() // FUNCTION: SHH 0x
 	}
 	return false;
 }
-
+// Draws the title, the filter text and the elements, and passes the group's focus on to one of them.
 void TI_C_D_D_ElementGroup::TickDrawElements() // FUNCTION: SHH 0x1022b820
 {
 	TString prefix;
@@ -2239,8 +2239,8 @@ void TI_C_D_D_ElementGroup::TickDrawElements() // FUNCTION: SHH 0x1022b820
 
 
 
-
-
+// If the group has the focus, collapses it or moves the focus to the next or previous element that can have it.
+// At either end the request stays set on the display, so that the group around this one can move on.
 void TI_C_D_D_ElementGroup::TickDoInput() // FUNCTION: SHH 0x1022baf0
 {
 	if (m_bFocus)
@@ -2319,8 +2319,8 @@ void TI_C_D_D_ElementGroup::TickDoInput() // FUNCTION: SHH 0x1022baf0
 
 
 
-
-
+// Hides the elements that the filter functions reject and shows the others. Typed text goes into the filter
+// text while the group has the focus. With both kinds of filter, the one without text decides.
 void TI_C_D_D_ElementGroup::TickDoFilter() // FUNCTION: SHH 0x1022bf60
 {	if (m_pFilterByStringFunction)
 	{
@@ -2356,7 +2356,7 @@ void TI_C_D_D_ElementGroup::TickDoFilter() // FUNCTION: SHH 0x1022bf60
 		}
 	}
 }
-
+// Draws the group, then handles input and filtering if it is expanded. A hidden group does nothing.
 void TI_C_D_D_ElementGroup::Tick() // FUNCTION: SHH 0x1022c120
 {
 	if (!m_bDrawThis || TickCollapsedOrNoElementsInput())
@@ -2366,7 +2366,7 @@ void TI_C_D_D_ElementGroup::Tick() // FUNCTION: SHH 0x1022c120
 	TickDoInput();
 	TickDoFilter();
 }
-
+// Gives the group the standard keys and looks. bUseController only adds the keyboard keys ' ` ; and L.
 void TI_C_D_D_ElementGroup::SetStandard(TI_C_D_D_ElementGroup* group, bool bUseController) // FUNCTION: SHH 0x1022c180
 {
 	if (bUseController)
@@ -2375,7 +2375,7 @@ void TI_C_D_D_ElementGroup::SetStandard(TI_C_D_D_ElementGroup* group, bool bUseC
 	SetStandardPrefixAndColor(group);
 
 }
-
+// Sets the standard looks: white, "->" for the focus, "-" when expanded, "+" when collapsed.
 void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c1c0
 {
 	group->SetUseFocusPrefixForAll(true);
@@ -2386,7 +2386,7 @@ void TI_C_D_D_ElementGroup::SetStandardPrefixAndColor(TI_C_D_D_ElementGroup* gro
 	group->SetElementIndent(5);
 }
 
-
+// Means to add controller commands, but adds keyboard keys: ' up, ` down, ; expands and L collapses.
 void TI_C_D_D_ElementGroup::SetStandardControllerInput(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c2f0
 {
 	group->AddUpCommand(STANDARD_CONTROLLER_UP);
@@ -2394,7 +2394,7 @@ void TI_C_D_D_ElementGroup::SetStandardControllerInput(TI_C_D_D_ElementGroup* gr
 	group->AddExpandCommand(STANDARD_CONTROLLER_RIGHT);
 	group->AddCollapseCommand(STANDARD_CONTROLLER_LEFT);
 }
-
+// Sets the arrow keys: up and down move the focus, right expands and left collapses.
 void TI_C_D_D_ElementGroup::SetStandardKeyboardInput(TI_C_D_D_ElementGroup* group) // FUNCTION: SHH 0x1022c330
 {
 	group->AddUpCommand(DIK_UP);
@@ -2402,7 +2402,7 @@ void TI_C_D_D_ElementGroup::SetStandardKeyboardInput(TI_C_D_D_ElementGroup* grou
 	group->AddExpandCommand(DIK_RIGHT);
 	group->AddCollapseCommand(DIK_LEFT);
 }
-
+// Widens the indent to fit the prefixes, and passes the indent and focus prefix on to the elements.
 void TI_C_D_D_ElementGroup::UpdateIndent() // FUNCTION: SHH 0x1022c370
 {
 	if (m_bCollapsable)
@@ -2421,7 +2421,7 @@ void TI_C_D_D_ElementGroup::UpdateIndent() // FUNCTION: SHH 0x1022c370
 			m_dpElements[i]->SetFocusPrefix(m_focusPrefix);
 	}
 }
-
+// Moves the group, its keys and its elements to another display.
 void TI_C_D_D_ElementGroup::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1022c4e0
 {
 	m_pMaster = pMaster;
@@ -2433,7 +2433,7 @@ void TI_C_D_D_ElementGroup::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pM
 	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
 		m_dpElements[i]->SetMasterDisplay(pMaster);
 }
-
+// Sets the color of the group and its elements, including those of the groups inside it.
 void TI_C_D_D_ElementGroup::SetColorForAllElement(const TColor& color) // FUNCTION: SHH 0x1022c5d0
 {
 	SetColor(color);
@@ -2446,7 +2446,7 @@ void TI_C_D_D_ElementGroup::SetColorForAllElement(const TColor& color) // FUNCTI
 			m_dpElements[i]->SetColor(color);
 	}
 }
-
+// Sets the focus prefix of the group and of its direct elements.
 void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // FUNCTION: SHH 0x1022c670
 {
 	SetFocusPrefix(focusPrefix);
@@ -2463,20 +2463,20 @@ void TI_C_D_D_ElementGroup::SetFocusPrefixForAll(const TString& focusPrefix) // 
 
 
 
-
+// Returns the number of elements, plus one if there is a title. Lines inside the elements don't count.
 int TI_C_D_D_ElementGroup::GetNumberOfLines() const // FUNCTION: SHH 0x1022c6e0
 {
 	return m_dpElements.Length() + TI_C_D_D_Element::GetNumberOfLines();
 }
-
+// Deletes the elements of this group and shares those of other.
 TI_C_D_D_ElementGroup& TI_C_D_D_ElementGroup::operator=(TI_C_D_D_ElementGroup& other) // FUNCTION: SHH 0x1022c710
 {
 	CopyThis(&other);
 	return *this;
 }
 
-
-
+// Copies the settings of other. The elements are shared, not copied, although both groups delete them in the
+// end. The filter text is not copied.
 void TI_C_D_D_ElementGroup::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x1022c740
 {	TI_C_D_D_Element::CopyThis(other);
 	DeleteAllElements();
@@ -2499,7 +2499,7 @@ void TI_C_D_D_ElementGroup::CopyThis(TI_C_D_D_Base* other) // FUNCTION: SHH 0x10
 	m_pFilterByFunction = otr->m_pFilterByFunction; m_pFilterByStringFunction = otr->m_pFilterByStringFunction;
 	m_keyboard = otr->m_keyboard;
 }
-
+// Returns the element that has the focus, or 0 if the group is collapsed or empty.
 TI_C_D_D_Element* TI_C_D_D_ElementGroup::GetFocusElement() // FUNCTION: SHH 0x1022c8e0
 {
 	if (m_dpElements.Length() > 0 && ((m_bCollapsable && !m_bCollapsed) || !m_bCollapsable))
@@ -2507,7 +2507,7 @@ TI_C_D_D_Element* TI_C_D_D_ElementGroup::GetFocusElement() // FUNCTION: SHH 0x10
 
 	return 0;
 }
-
+// Gives the focus to pElement. Does nothing if it is not in the group.
 void TI_C_D_D_ElementGroup::SetFocusElement(const TI_C_D_D_Element* pElement) // FUNCTION: SHH 0x1022c950
 {
 	for (int i = m_dpElements.Length() - 1; i >= 0; --i)
@@ -2518,17 +2518,17 @@ void TI_C_D_D_ElementGroup::SetFocusElement(const TI_C_D_D_Element* pElement) //
 }
 
 
-
+// Sorts the elements with the given comparison function. The focus stays at the same place in the list.
 void TI_C_D_D_ElementGroup::SortElements(int (*pComparisionFunction)(TI_C_D_D_Element* const*, TI_C_D_D_Element* const*)) // FUNCTION: SHH 0x1022c9b0
 {
 	m_dpElements.Sort(pComparisionFunction);
 }
-
+// Compares two elements by their text, ignoring case, for SortElements().
 int TI_C_D_D_ElementGroup::SortElementsByTextField(TI_C_D_D_Element* const* e1, TI_C_D_D_Element* const* e2) // FUNCTION: SHH 0x1022c9d0
 {
 	return StrICmp(*(*e1)->GetText(), *(*e2)->GetText());
 }
-
+// Returns true if the element's text contains partialString, ignoring case. Used as a filter by text.
 bool TI_C_D_D_ElementGroup::FilterElementsByTextField(TI_C_D_D_Element* pElement, const TString& partialString) // FUNCTION: SHH 0x1022ca10
 {
 	if (pElement->GetText().Length() >= partialString.Length())
@@ -2540,7 +2540,7 @@ bool TI_C_D_D_ElementGroup::FilterElementsByTextField(TI_C_D_D_Element* pElement
 
 
 
-
+// Shows a named bool that a key can switch. The key is added by SetStandard().
 TI_C_D_D_ElementToggle::TI_C_D_D_ElementToggle(TInteractiveConsoleDebugDisplay* pMaster, const TString& name, bool& toggle)
 	: TI_C_D_D_Element(pMaster), m_toggleCommand(pMaster), m_on(toggle), m_bDisplayFieldValue(true) // FUNCTION: SHH 0x1022ca50
 {
@@ -2548,8 +2548,8 @@ TI_C_D_D_ElementToggle::TI_C_D_D_ElementToggle(TInteractiveConsoleDebugDisplay* 
 	m_bCanHaveFocus = true;
 }
 
-
-
+// Draws the name and TRUE or FALSE, and switches the bool when the toggle key is pressed and the element has
+// the focus.
 void TI_C_D_D_ElementToggle::Tick() // FUNCTION: SHH 0x1022cae0
 {	if (!m_bDrawThis)
 		return;
@@ -2577,18 +2577,18 @@ void TI_C_D_D_ElementToggle::SetStandardKeyboardInput(TI_C_D_D_ElementToggle* to
 	toggle->AddToggleCommand(DIK_RETURN);
 	toggle->AddToggleCommand(DIK_NUMPADENTER);
 }
-
+// Means to add a controller command, but really adds the keyboard key 4.
 void TI_C_D_D_ElementToggle::SetStandardControllerInput(TI_C_D_D_ElementToggle* toggle) // FUNCTION: SHH 0x1022ccd0
 {
 	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
 }
-
+// Makes the toggle white and marks the focus with "->".
 void TI_C_D_D_ElementToggle::SetStandardPrefixAndColor(TI_C_D_D_ElementToggle* toggle) // FUNCTION: SHH 0x1022ccf0
 {
 	toggle->SetColor(TColor(255, 255, 255, 255));
 	toggle->SetFocusPrefix(TString("->"));
 }
-
+// Gives the toggle Enter as its key and the standard looks. bUseController only adds the keyboard key 4.
 void TI_C_D_D_ElementToggle::SetStandard(TI_C_D_D_ElementToggle* toggle, bool bUseController) // FUNCTION: SHH 0x1022cd70
 {
 	if (bUseController)
@@ -2598,7 +2598,7 @@ void TI_C_D_D_ElementToggle::SetStandard(TI_C_D_D_ElementToggle* toggle, bool bU
 
 }
 
-
+// Moves the toggle and its key to another display.
 void TI_C_D_D_ElementToggle::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1022cdb0
 {
 	TI_C_D_D_Element::SetMasterDisplay(pMaster);
@@ -2607,7 +2607,7 @@ void TI_C_D_D_ElementToggle::SetMasterDisplay(TInteractiveConsoleDebugDisplay* p
 
 
 
-
+// Shows up to 32 named flags that keys can switch. AddFlag() names them, starting at bit 0.
 TI_C_D_D_ElementToggleFlags::TI_C_D_D_ElementToggleFlags(TInteractiveConsoleDebugDisplay* pMaster, const TString& toggleGroupName, unsigned int& flags)
 	: TI_C_D_D_Element(pMaster), m_toggleCommand(pMaster), m_upCommand(pMaster), m_downCommand(pMaster),
 	  m_flags(flags), m_focus(0), m_flagIndent(0), m_bMutuallyExclusive(false), m_bDisplayFieldValue(true) // FUNCTION: SHH 0x1022cde0
@@ -2615,7 +2615,7 @@ TI_C_D_D_ElementToggleFlags::TI_C_D_D_ElementToggleFlags(TInteractiveConsoleDebu
 	m_bCanHaveFocus = true;
 	m_text = toggleGroupName;
 }
-
+// Draws the flags as TRUE or FALSE, switches the one with the focus and moves the focus between them.
 void TI_C_D_D_ElementToggleFlags::Tick() // FUNCTION: SHH 0x1022ced0
 {
 	if (!m_bDrawThis)
@@ -2693,7 +2693,7 @@ void TI_C_D_D_ElementToggleFlags::Tick() // FUNCTION: SHH 0x1022ced0
 
 
 
-
+// Sets the up and down arrows to choose a flag, and Enter to switch it.
 void TI_C_D_D_ElementToggleFlags::SetStandardKeyboardInput(TI_C_D_D_ElementToggleFlags* toggle) // FUNCTION: SHH 0x1022d380
 {
 	toggle->AddDownCommand(DIK_DOWN);
@@ -2701,21 +2701,21 @@ void TI_C_D_D_ElementToggleFlags::SetStandardKeyboardInput(TI_C_D_D_ElementToggl
 	toggle->AddToggleCommand(DIK_RETURN);
 	toggle->AddToggleCommand(DIK_NUMPADENTER);
 }
-
+// Means to add controller commands, but adds keyboard keys: ' for up, ` for down and 4 to switch a flag.
 void TI_C_D_D_ElementToggleFlags::SetStandardControllerInput(TI_C_D_D_ElementToggleFlags* toggle) // FUNCTION: SHH 0x1022d3c0
 {
 	toggle->AddDownCommand(STANDARD_CONTROLLER_DOWN);
 	toggle->AddUpCommand(STANDARD_CONTROLLER_UP);
 	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
 }
-
+// Makes the flag list white, indents the flags by 5 and marks the focus with "->".
 void TI_C_D_D_ElementToggleFlags::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlags* toggle) // FUNCTION: SHH 0x1022d3f0
 {
 	toggle->SetColor(TColor(255, 255, 255, 255));
 	toggle->SetFlagIndent(5);
 	toggle->SetFocusPrefix(TString("->"));
 }
-
+// Gives the flag list the standard keys and looks. bUseController only adds the keyboard keys ', ` and 4.
 void TI_C_D_D_ElementToggleFlags::SetStandard(TI_C_D_D_ElementToggleFlags* toggle, bool bUseController) // FUNCTION: SHH 0x1022d480
 {
 	if (bUseController)
@@ -2726,7 +2726,7 @@ void TI_C_D_D_ElementToggleFlags::SetStandard(TI_C_D_D_ElementToggleFlags* toggl
 }
 
 
-
+// Moves the flag list and its keys to another display.
 void TI_C_D_D_ElementToggleFlags::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1022d4c0
 {
 	TI_C_D_D_Element::SetMasterDisplay(pMaster);
@@ -2737,7 +2737,7 @@ void TI_C_D_D_ElementToggleFlags::SetMasterDisplay(TInteractiveConsoleDebugDispl
 
 
 
-
+// Shows up to 8 named flags stored in a byte. AddFlag() names them, starting at bit 0.
 TI_C_D_D_ElementToggleFlagsByte::TI_C_D_D_ElementToggleFlagsByte(TInteractiveConsoleDebugDisplay* pMaster, const TString& toggleGroupName, unsigned char& flags)
 	: TI_C_D_D_Element(pMaster), m_toggleCommand(pMaster), m_upCommand(pMaster), m_downCommand(pMaster),
 	  m_flags(flags), m_focus(0), m_flagIndent(0), m_bMutuallyExclusive(false), m_bDisplayFieldValue(true) // FUNCTION: SHH 0x1022d520
@@ -2745,7 +2745,7 @@ TI_C_D_D_ElementToggleFlagsByte::TI_C_D_D_ElementToggleFlagsByte(TInteractiveCon
 	m_bCanHaveFocus = true;
 	m_text = toggleGroupName;
 }
-
+// Draws the byte's flags, switches the one with the focus and moves the focus between them.
 void TI_C_D_D_ElementToggleFlagsByte::Tick() // FUNCTION: SHH 0x1022d610
 {
 	if (!m_bDrawThis)
@@ -2823,7 +2823,7 @@ void TI_C_D_D_ElementToggleFlagsByte::Tick() // FUNCTION: SHH 0x1022d610
 
 
 
-
+// Sets the up and down arrows to choose a flag of the byte, and Enter to switch it.
 void TI_C_D_D_ElementToggleFlagsByte::SetStandardKeyboardInput(TI_C_D_D_ElementToggleFlagsByte* toggle) // FUNCTION: SHH 0x1022dad0
 {
 	toggle->AddDownCommand(DIK_DOWN);
@@ -2831,21 +2831,21 @@ void TI_C_D_D_ElementToggleFlagsByte::SetStandardKeyboardInput(TI_C_D_D_ElementT
 	toggle->AddToggleCommand(DIK_RETURN);
 	toggle->AddToggleCommand(DIK_NUMPADENTER);
 }
-
+// Adds the keyboard keys ', ` and 4, although controller commands are meant.
 void TI_C_D_D_ElementToggleFlagsByte::SetStandardControllerInput(TI_C_D_D_ElementToggleFlagsByte* toggle) // FUNCTION: SHH 0x1022db10
 {
 	toggle->AddDownCommand(STANDARD_CONTROLLER_DOWN);
 	toggle->AddUpCommand(STANDARD_CONTROLLER_UP);
 	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
 }
-
+// Makes the byte's flag list white, indents the flags by 5 and marks the focus with "->".
 void TI_C_D_D_ElementToggleFlagsByte::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleFlagsByte* toggle) // FUNCTION: SHH 0x1022db40
 {
 	toggle->SetColor(TColor(255, 255, 255, 255));
 	toggle->SetFlagIndent(5);
 	toggle->SetFocusPrefix(TString("->"));
 }
-
+// Gives the byte's flags the standard keys and looks. bUseController only adds the keyboard keys ', ` and 4.
 void TI_C_D_D_ElementToggleFlagsByte::SetStandard(TI_C_D_D_ElementToggleFlagsByte* toggle, bool bUseController) // FUNCTION: SHH 0x1022dbd0
 {
 	if (bUseController)
@@ -2856,7 +2856,7 @@ void TI_C_D_D_ElementToggleFlagsByte::SetStandard(TI_C_D_D_ElementToggleFlagsByt
 }
 
 
-
+// Moves the byte's flag list and its keys to another display.
 void TI_C_D_D_ElementToggleFlagsByte::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1022dc10
 {
 	TI_C_D_D_Element::SetMasterDisplay(pMaster);
@@ -2866,8 +2866,8 @@ void TI_C_D_D_ElementToggleFlagsByte::SetMasterDisplay(TInteractiveConsoleDebugD
 }
 
 
-
-
+// Shows the names of an enumeration, one of which can be chosen. enumNames ends with 0; the first name stands
+// for the value enumBase.
 TI_C_D_D_ElementToggleEnum::TI_C_D_D_ElementToggleEnum(TInteractiveConsoleDebugDisplay* pMaster, const TString& toggleGroupName, unsigned int& flags, const char** enumNames, unsigned int enumBase)
 	: TI_C_D_D_Element(pMaster), m_toggleCommand(pMaster), m_upCommand(pMaster), m_downCommand(pMaster),
 	  m_enum(flags), m_enumBase(enumBase), m_enumNames(enumNames), m_focus(0),
@@ -2880,7 +2880,7 @@ TI_C_D_D_ElementToggleEnum::TI_C_D_D_ElementToggleEnum(TInteractiveConsoleDebugD
 	{
 	}
 }
-
+// Draws the names, stores the one with the focus as the value on command, and moves the focus.
 void TI_C_D_D_ElementToggleEnum::Tick() // FUNCTION: SHH 0x1022ddf0
 {
 	if (!m_bDrawThis)
@@ -2950,7 +2950,7 @@ void TI_C_D_D_ElementToggleEnum::Tick() // FUNCTION: SHH 0x1022ddf0
 
 
 
-
+// Sets the up and down arrows to move between the names, and Enter to choose one.
 void TI_C_D_D_ElementToggleEnum::SetStandardKeyboardInput(TI_C_D_D_ElementToggleEnum* toggle) // FUNCTION: SHH 0x1022e270
 {
 	toggle->AddDownCommand(DIK_DOWN);
@@ -2958,14 +2958,14 @@ void TI_C_D_D_ElementToggleEnum::SetStandardKeyboardInput(TI_C_D_D_ElementToggle
 	toggle->AddToggleCommand(DIK_RETURN);
 	toggle->AddToggleCommand(DIK_NUMPADENTER);
 }
-
+// Adds the keyboard keys ', ` and 4 for up, down and choose, although controller commands are meant.
 void TI_C_D_D_ElementToggleEnum::SetStandardControllerInput(TI_C_D_D_ElementToggleEnum* toggle) // FUNCTION: SHH 0x1022e2b0
 {
 	toggle->AddDownCommand(STANDARD_CONTROLLER_DOWN);
 	toggle->AddUpCommand(STANDARD_CONTROLLER_UP);
 	toggle->AddToggleCommand(STANDARD_CONTROLLER_TOGGLE);
 }
-
+// Makes the names white and the current value yellow, and marks the focus with "->".
 void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggleEnum* toggle) // FUNCTION: SHH 0x1022e2e0
 {
 	toggle->SetColor(TColor(255, 255, 255, 255));
@@ -2973,7 +2973,7 @@ void TI_C_D_D_ElementToggleEnum::SetStandardPrefixAndColor(TI_C_D_D_ElementToggl
 	toggle->SetFocusPrefix(TString("->"));
 	toggle->SetSelectedColor(TColor(255, 255, 255, 0));
 }
-
+// Gives the enumeration the standard keys and looks. bUseController only adds the keyboard keys ', ` and 4.
 void TI_C_D_D_ElementToggleEnum::SetStandard(TI_C_D_D_ElementToggleEnum* toggle, bool bUseController) // FUNCTION: SHH 0x1022e390
 {
 	if (bUseController)
@@ -2984,7 +2984,7 @@ void TI_C_D_D_ElementToggleEnum::SetStandard(TI_C_D_D_ElementToggleEnum* toggle,
 }
 
 
-
+// Moves the enumeration and its keys to another display.
 void TI_C_D_D_ElementToggleEnum::SetMasterDisplay(TInteractiveConsoleDebugDisplay* pMaster) // FUNCTION: SHH 0x1022e3d0
 {
 	TI_C_D_D_Element::SetMasterDisplay(pMaster);
@@ -2995,7 +2995,7 @@ void TI_C_D_D_ElementToggleEnum::SetMasterDisplay(TInteractiveConsoleDebugDispla
 
 
 
-
+// Deletes the main group and with it all elements of the display.
 TInteractiveConsoleDebugDisplay::~TInteractiveConsoleDebugDisplay() // FUNCTION: SHH 0x1022e430
 {
 	if (m_pMainGroup)
@@ -3005,7 +3005,7 @@ TInteractiveConsoleDebugDisplay::~TInteractiveConsoleDebugDisplay() // FUNCTION:
 
 
 }
-
+// Creates and sets up the main group. With locked input, also takes the controls away from the player.
 void TInteractiveConsoleDebugDisplay::Show() // FUNCTION: SHH 0x1022e510
 {
 
@@ -3043,7 +3043,7 @@ void TInteractiveConsoleDebugDisplay::Show() // FUNCTION: SHH 0x1022e510
 	}
 }
 
-
+// Gives the controls and the interface back to the player, if Show() took them away.
 void TInteractiveConsoleDebugDisplay::Hide() // FUNCTION: SHH 0x1022e6f0
 {
 
@@ -3057,8 +3057,8 @@ void TInteractiveConsoleDebugDisplay::Hide() // FUNCTION: SHH 0x1022e6f0
 
 
 
-
-
+// Starts without a main group, which Show() creates. The display fits itself to the canvas, doesn't take the
+// controls away from the player and has no controller input.
 TInteractiveConsoleDebugDisplay::TInteractiveConsoleDebugDisplay() : m_pMainGroup(0), m_position(0.0f, 0.0f), m_maxNumberOfLines(54), 	  m_maxLineLength(INT_MAX), m_currentLine(0), m_align(DBGALIGN_LEFT), m_playerInputStream(INPUT_STREAM_COUNT), 	  m_bInited(false), m_bLockInput(false), m_bInputUsed(false), m_startScroll(0), 	  m_bGoToNextElement(false), m_bGoToPreviousElement(false), m_bDrawSameLine(false), 	  m_bIgnoreInput(false), m_bUseControllerInput(false), m_bDrawSecondaryTitle(true), 	  m_bDrawText(true), m_bDynamicResize(true) // FUNCTION: SHH 0x1022e740
 {
 	m_dErrorMessages.Clear();
@@ -3066,7 +3066,7 @@ TInteractiveConsoleDebugDisplay::TInteractiveConsoleDebugDisplay() : m_pMainGrou
 	m_secondaryTitle.m_text.Set(" ");
 }
 
-
+// Adds text to this frame, as a new line or at the end of the last one. Always returns true.
 bool TInteractiveConsoleDebugDisplay::DrawLine(const TString& text, const int indent, const TColor& color, bool bDrawSameLine) // FUNCTION: SHH 0x1022e920
 {
 	TI_C_D_D_LineEntry newEntry;
@@ -3091,7 +3091,7 @@ bool TInteractiveConsoleDebugDisplay::DrawLine(const TString& text, const int in
 	return true;
 }
 
-
+// Makes pMainGroup the root of the display, or creates a standard group if it is 0. Only allowed once.
 void TInteractiveConsoleDebugDisplay::CreateMainGroup(TI_C_D_D_ElementGroup* pMainGroup) // FUNCTION: SHH 0x1022ea30
 {	ASSERTMSG(!m_pMainGroup, TErrorString("Error TInteractiveConsoleDebugDisplay trying to create a main group when one is already created"));
 
@@ -3111,7 +3111,7 @@ void TInteractiveConsoleDebugDisplay::CreateMainGroup(TI_C_D_D_ElementGroup* pMa
 	m_pMainGroup->SetElementIndent(0);
 	m_pMainGroup->DrawTitle(false);
 }
-
+// Listens to the player's input stream, if there is a player. Always returns true.
 bool TInteractiveConsoleDebugDisplay::Init() // FUNCTION: SHH 0x1022ec30
 {
 	m_bInited = true;
@@ -3124,7 +3124,7 @@ bool TInteractiveConsoleDebugDisplay::Init() // FUNCTION: SHH 0x1022ec30
 	}
 	return true;
 }
-
+// Queues a message that is drawn in red for the given number of frames.
 void TInteractiveConsoleDebugDisplay::ErrorMessage(const TString& errorMessage, int numberOfTicks) // FUNCTION: SHH 0x1022ec90
 {
 	TI_C_D_D_ErrorMessage newError;
@@ -3134,7 +3134,7 @@ void TInteractiveConsoleDebugDisplay::ErrorMessage(const TString& errorMessage, 
 	m_dErrorMessages.Add(newError);
 }
 
-
+// Works out how many lines and characters fit on the canvas, unless resizing is turned off.
 void TInteractiveConsoleDebugDisplay::DrawDebugInfoResizeThis(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022ed10
 {	if (!m_bDynamicResize)
 		return;
@@ -3146,7 +3146,7 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoResizeThis(const TRectangle& 
 	m_maxLineLength = Floor((width - m_position.x - 20.0 - 1.0) / textExtent.x) - 1;
 }
 
-
+// Clears the lines and focus requests of the last frame. Ignored input counts as already used.
 void TInteractiveConsoleDebugDisplay::DrawDebugInfoResetParams() // FUNCTION: SHH 0x1022ee30
 {	ASSERT(!m_bDrawSameLine);
 	m_bInputUsed = false || m_bIgnoreInput; // R36: retail tests a constant false ahead of m_bIgnoreInput
@@ -3155,7 +3155,7 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoResetParams() // FUNCTION: SH
 	m_startScroll = 0;
 	m_dLines.Clear();
 }
-
+// Draws the second title and the lines that fit, scrolled so that the focused line stays in view.
 void TInteractiveConsoleDebugDisplay::DrawDebugInfoLines(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022eed0
 {
 	int numberOfLinesPrinted = 0;
@@ -3199,13 +3199,13 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoLines(const TRectangle& recta
 		}
 	}
 }
-
+// Updates the main group, which handles input and adds the lines to draw.
 void TInteractiveConsoleDebugDisplay::DrawDebugInfoTickMainGroup() // FUNCTION: SHH 0x1022f3c0
 {
 	if (m_pMainGroup)
 		m_pMainGroup->Tick();
 }
-
+// Draws the waiting error messages in red and drops those that have been shown long enough.
 void TInteractiveConsoleDebugDisplay::DrawDebugInfoErrorMessages(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022f3f0
 {	if (!m_bDrawText)
 		return;
@@ -3226,7 +3226,7 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfoErrorMessages(const TRectangl
 		}
 	}
 }
-
+// Updates and draws the whole display. Does nothing until there is a main group.
 void TInteractiveConsoleDebugDisplay::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022f5b0
 {
 	if (!m_pMainGroup)
@@ -3238,7 +3238,7 @@ void TInteractiveConsoleDebugDisplay::DrawDebugInfo(const TRectangle& rectangle,
 	DrawDebugInfoErrorMessages(rectangle, textExtent);
 
 }
-
+// Deletes the main group and the lines, and restores the default position and size.
 void TInteractiveConsoleDebugDisplay::Reset() // FUNCTION: SHH 0x1022f630
 {	if (m_pMainGroup)
 	{
@@ -3254,7 +3254,7 @@ void TInteractiveConsoleDebugDisplay::Reset() // FUNCTION: SHH 0x1022f630
 	m_currentLine = 0;
 	m_align = DBGALIGN_LEFT;
 }
-
+// Moves the window without changing its size. It can't go past the left or top edge.
 void TInteractiveConsoleDebugDisplay::SetWindowPosition(const TVector2& windowPosition) // FUNCTION: SHH 0x1022f700
 {	m_position = windowPosition;
 	m_position.x = MMax(m_position.x, 0.0);
@@ -3262,40 +3262,40 @@ void TInteractiveConsoleDebugDisplay::SetWindowPosition(const TVector2& windowPo
 	TConsoleWindow* pWindow = static_cast<TConsoleWindow*>(m_hDbgWnd);
 	pWindow->ResizeWindow((int)m_position.x, (int)m_position.y, (int)pWindow->GetExtent().x, (int)pWindow->GetExtent().y);
 }
-
+// Returns the title of the console window that shows the display.
 const TString& TInteractiveConsoleDebugDisplay::GetDisplayName() // FUNCTION: SHH 0x1022f800
 {
 	TConsoleWindow* pWindow = static_cast<TConsoleWindow*>(m_hDbgWnd);
 	return pWindow->GetDisplayName();
 }
-
+// Changes the title of the console window that shows the display.
 void TInteractiveConsoleDebugDisplay::SetDisplayName(const TString& name) // FUNCTION: SHH 0x1022f820
 {
 	static_cast<TConsoleWindow*>(m_hDbgWnd)->SetDisplayName(name);
 }
-
+// Replaces the second title, the line of text above the elements.
 void TInteractiveConsoleDebugDisplay::AddSecondaryTitle(const TString& secondaryTitle, const TColor& color) // FUNCTION: SHH 0x1022f850
 {
 	m_secondaryTitle.m_text = secondaryTitle;
 	m_secondaryTitle.m_color = color;
 }
-
+// Returns the text of the second title.
 const TString& TInteractiveConsoleDebugDisplay::GetSecondaryTitle() // FUNCTION: SHH 0x1022f880
 {
 	return m_secondaryTitle.m_text;
 }
-
+// Sets the style flags of the console window that shows the display.
 void TInteractiveConsoleDebugDisplay::SetStyle(unsigned int ulStyle) // FUNCTION: SHH 0x1022f8a0
 {
 	TConsoleWindow* pWindow = static_cast<TConsoleWindow*>(m_hDbgWnd);
 	pWindow->SetStyle(ulStyle);
 }
-
+// Gives the focus to the main group or takes it away. There must be a main group.
 void TInteractiveConsoleDebugDisplay::SetFocus(bool bFocus) // FUNCTION: SHH 0x1022f8d0
 {
 	m_pMainGroup->SetFocus(bFocus);
 }
-
+// Lists the bone groups of each skeleton and the bones in them, in groups that can be collapsed.
 void TBoneGroupConsoleDisplay::Show() // FUNCTION: SHH 0x1022f920
 {
 	TInteractiveConsoleDebugDisplay::Show();
@@ -3327,7 +3327,7 @@ void TBoneGroupConsoleDisplay::Show() // FUNCTION: SHH 0x1022f920
 		m_pMainGroup->AddElement(pSkelGroup);
 	}
 }
-
+// Fills the test display with one toggle and five flags, all switched off.
 bool TTestDisplay::Init() // FUNCTION: SHH 0x1022fd50
 {
 	m_flag = false; m_flags = 0;
@@ -3344,7 +3344,7 @@ bool TTestDisplay::Init() // FUNCTION: SHH 0x1022fd50
 	}
 	return true;
 }
-
+// Draws the test display. A changed value has no effect; the checks only give a place for a breakpoint.
 void TTestDisplay::DrawDebugInfo(const TRectangle& rectangle, const TVector2& textExtent) // FUNCTION: SHH 0x1022ff80
 {	bool oldFlag = m_flag; unsigned int oldFlags = m_flags; TInteractiveConsoleDebugDisplay::DrawDebugInfo(rectangle, textExtent);
 	if (oldFlag != m_flag) { int breakHere = 54; breakHere++; } // R36: test display, a place for a breakpoint

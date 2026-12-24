@@ -30,7 +30,7 @@ static int GetPolyDrawnCount(TProfilePoly& poly) // FUNCTION: SHH 0x1020b6d0 sta
 {
 	return 0;
 }
-
+// Returns the name of a memory budget group for display, or "?" for an unknown group.
 static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 {
 	switch (group)
@@ -81,8 +81,8 @@ static inline const char* GetBudgetMemoryGroupName(TMemoryGroup group)
 
 
 
-
-
+// Copies the text, cut off after 255 characters. The caller sets the color, the time and the link to the next
+// message.
 TMessage::TMessage(const char* pMessage) // FUNCTION: SHH 0x1020aa70
 {
 	StrNCpy(message, pMessage, sizeof(message) - 1);
@@ -92,7 +92,7 @@ TMessage::~TMessage() // FUNCTION: SHH 0x1020aaf0
 {
 }
 
-
+// Breaks the text into lines that fit the screen, nine at most plus a note, and returns their number.
 int TMessage::Format() // FUNCTION: SHH 0x1020ab50
 {
 	dDisplay.Clear();
@@ -160,7 +160,7 @@ int TMessage::Format() // FUNCTION: SHH 0x1020ab50
 
 
 
-
+// Starts with no messages, watches, reactions or frame rate history.
 TGameInterface::TGameInterface() // FUNCTION: SHH 0x1020ad80
 {
 	pImmediate = NULL;
@@ -179,12 +179,12 @@ TGameInterface::~TGameInterface() // FUNCTION: SHH 0x1020aeb0
 {
 	Reset();
 }
-
+// Removes all messages, watches and performance warnings when a map is unloaded.
 void TGameInterface::OnMapUnload() // FUNCTION: SHH 0x1020af30
 {
 	Reset();
 }
-
+// Deletes all watches and messages, and forgets the slow timers and the timer spikes.
 void TGameInterface::Reset() // FUNCTION: SHH 0x1020af50
 {
 	while (pWatch)
@@ -231,8 +231,8 @@ void TGameInterface::Reset() // FUNCTION: SHH 0x1020af50
 
 
 
-
-
+// Shows a message for the given time in seconds. While the showNoText setting is on, messages that are not
+// marked as gameplay text are dropped.
 void TGameInterface::Message_Timed(const char* message, float time, const TRGBA& color, bool treatAsGameplay) // FUNCTION: SHH 0x1020b0b0
 {
 	if (gGame && IStandard->base.pIF->pDynamicParams && IStandard->base.pIF->pDynamicParams->showNoText && !treatAsGameplay)
@@ -249,15 +249,15 @@ void TGameInterface::Message_Timed(const char* message, float time, const TRGBA&
 
 
 
-
+// Shows a red warning for 5 seconds. It is dropped while the showNoText setting is on.
 void TGameInterface::Message_Warning(const char* message) // FUNCTION: SHH 0x1020b1d0
 {
 	TRGBA color(1.0f, 1.0f, 0.0f, 0.0f);
 	Message_Timed(message, 5.0f, color, false);
 }
 
-
-
+// Draws a labelled bar at the lower left of the screen; a higher position moves it up. The bar takes its second
+// color at 20% or less. Bars that would leave the top of the screen are skipped.
 void TGameInterface::DrawStatusBar(const char* label, int position, float current, float max, const TStatusBarColorSet& color) // FUNCTION: SHH 0x1020b230
 {
 	float w, h;
@@ -292,7 +292,7 @@ void TGameInterface::DrawStatusBar(const char* label, int position, float curren
 	rect.width = static_cast<float>(static_cast<int>(rect.width * percent));
 	TRnd2DPrim::Rectangle(rect, true, TColor((percent <= 0.2f) ? color.inner[1] : color.inner[0]), true, 0.0f, false, -1);
 }
-
+// Draws the gameplay info text, if enabled, and the debug status lines. Nothing if showNoText is on.
 void TGameInterface::DrawOverlayInfo() // FUNCTION: SHH 0x1020b4c0
 {
 	int nScenePoly;
@@ -434,7 +434,7 @@ void TGameInterface::BeginFrame(float elapsed) // FUNCTION: SHH 0x1020b6e0
 
 
 }
-
+// Draws watches and messages and, if enabled, health bars for up to 3 enemies the player could target.
 void TGameInterface::Render(bool drawHUD) // FUNCTION: SHH 0x1020bbe0
 {
 	if (!IStandard->base.pIF->pDynamicParams->showNoText)
@@ -530,7 +530,7 @@ void TGameInterface::Render(bool drawHUD) // FUNCTION: SHH 0x1020bbe0
 
 
 }
-
+// Stops displaying the watch for an address. Returns false if there is none.
 bool TGameInterface::RemoveWatch(const void* pAddress) // FUNCTION: SHH 0x1020c180
 {
 	TWatch* pCur = pWatch;
@@ -562,8 +562,8 @@ void TGameInterface::AddReaction(const TReactionDesc& desc) // FUNCTION: SHH 0x1
 	}
 }
 
-
-
+// Adds a watch that displays the string, integer or float at an address. The address must stay valid until the
+// watch is removed. Returns false if it is already watched.
 bool TGameInterface::InsertWatch(const void* address, int type, const TString& desc) // FUNCTION: SHH 0x1020c2e0
 {
 	for (TWatch* pCur = pWatch; pCur; pCur = pCur->pNext)
@@ -694,13 +694,13 @@ void TGameInterface::Render_Watches() // FUNCTION: SHH 0x1020ca90
 		pW = pW->pNext;
 	}
 }
-
+// Does nothing.
 void TGameInterface::Render_HUD() // FUNCTION: SHH 0x1020cd80
 {
 	// The PC build's body is empty.
 }
 
-
+// Deletes all messages of a list and leaves the list empty.
 void TGameInterface::DeleteList(TMessage*& pList) // FUNCTION: SHH 0x1020cd90
 {
 	while (pList)
@@ -711,7 +711,7 @@ void TGameInterface::DeleteList(TMessage*& pList) // FUNCTION: SHH 0x1020cd90
 	}
 }
 
-
+// Shows timers that spike above 5 times their average and, below 30 FPS, up to four of the slowest timers.
 void TGameInterface::DrawSpikeWarnings() // FUNCTION: SHH 0x1020ce00
 {
 	int x = 0;
@@ -949,7 +949,7 @@ void TGameInterface::DrawSpikeWarnings() // FUNCTION: SHH 0x1020ce00
 
 }
 
-
+// Adds up the memory of each group and compares it with the budget, but never draws a warning.
 void TGameInterface::DrawBudgetWarnings() // FUNCTION: SHH 0x1020dbe0
 {
 	enum { MaxMemCategoryNum = 256 };
@@ -988,7 +988,7 @@ void TGameInterface::DrawBudgetWarnings() // FUNCTION: SHH 0x1020dbe0
 		}
 	}
 }
-
+// Draws the gameplay info text in white near the top left, broken into lines between words.
 void TGameInterface::DrawOverlay_Gameplay(const char* string, TGameInterface::TOverlay& overlay) // FUNCTION: SHH 0x1020df10
 {
 	float ScreenWidth, ScreenHeight;
@@ -1148,8 +1148,8 @@ void TGameInterface::DrawOverlay_Gameplay(const char* string, TGameInterface::TO
 
 
 
-
-
+// Draws the debug status lines at the right edge: the frame rate, timer spikes, the time scale, the camera
+// mode, and which cheats and debug switches are on. The "left" argument is not used.
 void TGameInterface::DrawOverlay_Misc(bool left, const TRGBA& color, TGameInterface::TOverlay& overlay) // FUNCTION: SHH 0x1020e670
 {
 	if (IStandard->base.pIF->pDynamicParams->drawFPS)
@@ -1240,8 +1240,8 @@ void TGameInterface::DrawOverlay_Misc(bool left, const TRGBA& color, TGameInterf
 
 
 
-
-
+// Draws a line of debug text at the left or right edge of the screen and moves that side's position down for
+// the next line. The drawScreenText setting scales the text, and 0 hides it. Large text is 1.4 times bigger.
 void TGameInterface::DrawOverlay_String(const char* value, const TRGBA& color, bool leftSide, TGameInterface::TOverlay& overlay, int indent, bool large) // FUNCTION: SHH 0x1020ec30
 {
 	float scale = IStandard->base.pIF->pDynamicParams->drawScreenText;

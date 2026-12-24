@@ -12,7 +12,7 @@
 #endif
 
 // FUNCTION: SHH 0x106ef220 ?MAbs@@YAFF@Z
-
+// Rates a target; lower is better. Prefers near, standing enemies and those the player's stick points at.
 float TSortProspectsDefault::Score(TGTargetProspect& pTarg) // FUNCTION: SHH 0x106ee360
 {
 	IObject* pObj = TGO::GetObject(pTarg.id, false);
@@ -100,7 +100,7 @@ float TSortProspectsDefault::Score(TGTargetProspect& pTarg) // FUNCTION: SHH 0x1
 
 	return distScore + angleScore + stateScore;
 }
-
+// Like TSortProspectsDefault, but also prefers targets straight ahead and the current one. Lower is better.
 float TSortProspectsStalk::Score(TGTargetProspect& pTarg) // FUNCTION: SHH 0x106ee920
 {
 	IObject* pObj = TGO::GetObject(pTarg.id, false);

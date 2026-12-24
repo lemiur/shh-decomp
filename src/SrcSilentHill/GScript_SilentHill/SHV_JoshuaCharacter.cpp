@@ -66,14 +66,14 @@ SCRIPT_CHARACTER_CLASS_INFO(char_script_Joshua) // FUNCTION: SHH 0x1091f250 // F
 	m_classInfo->m_categories.Add("HumanMale");
 	m_classInfo->m_categories.Add("HumanChild");
 }
-
+// Gives Joshua only his own idle and navigation states, without those of the human parent.
 void char_script_Joshua::AddStates() // FUNCTION: SHH 0x1091f390
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
 	TScriptState_joshua_idle<char_script_Joshua>* new_state_joshua_idle = new TScriptState_joshua_idle<char_script_Joshua>(this); AddState(new_state_joshua_idle);
 	TScriptState_joshua_nav<char_script_Joshua>* new_state_joshua_nav = new TScriptState_joshua_nav<char_script_Joshua>(this); AddState(new_state_joshua_nav);
 }
-
+// Adds seven capsules to those of the human parent: hips, arms, spine, legs and head.
 void char_script_Joshua::InitCollision() // FUNCTION: SHH 0x1091f4d0
 {
 	parent::InitCollision();
@@ -86,10 +86,10 @@ void char_script_Joshua::InitCollision() // FUNCTION: SHH 0x1091f4d0
 	m_capsule_Dbind_leftleg = DefineCollisionCapsule("Dbind_leftleg", 0x10);
 	m_capsule_Dbind_head = DefineCollisionCapsule("Dbind_head", 0x10);
 }
-
+// Loads nothing in advance beyond what the parent loads.
 void char_script_Joshua::PreCache() // FUNCTION: SHH 0x1091f5a0
 { parent::PreCache(); SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); }
-
+// Sets 150 health points, critical from 10 down, and starts with the slowest walking turn speed.
 void char_script_Joshua::InitScript() // FUNCTION: SHH 0x1091f5c0
 {
 	parent::InitScript();
@@ -99,34 +99,34 @@ void char_script_Joshua::InitScript() // FUNCTION: SHH 0x1091f5c0
 	c.turnSpeed = c.Walk_TurnSpeed_Min;
 	c.iCurrentWatch = 5;
 }
-
+// Only runs the parent's set-up; Joshua adds nothing to it.
 void char_script_Joshua::InitInLevel() // FUNCTION: SHH 0x1091f630
 { parent::InitInLevel(); SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); }
-
+// Starts no effects beyond those of the parent.
 void char_script_Joshua::StartFX() // FUNCTION: SHH 0x1091f650
 { parent::StartFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); }
-
+// Stops no effects beyond those of the parent.
 void char_script_Joshua::StopFX() // FUNCTION: SHH 0x1091f670
 { parent::StopFX(); SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); }
-
+// Only runs the parent's tick.
 void char_script_Joshua::TickScript(float elapsed) // FUNCTION: SHH 0x1091f690
 { parent::TickScript(elapsed); SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); }
-
+// Has no move conditions of its own; returns the parent's result.
 bool char_script_Joshua::IsMoveConditionMet(unsigned int moveCondition, float damage, unsigned int hitLocation, int stun) // FUNCTION: SHH 0x1091f6c0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); bool pass = true;
 	pass &= parent::IsMoveConditionMet(moveCondition, damage, hitLocation, stun); return pass; }
-
+// Offers no moves beyond the attacks and defenses of the human parent.
 void char_script_Joshua::ExecuteCommonMoves(float elapsed) // FUNCTION: SHH 0x1091f710
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); parent::ExecuteCommonMoves(elapsed);
 }
-
+// Has no conditions of its own for any AI action; returns the parent's result.
 bool char_script_Joshua::CheckActionPreconditions(EAIActionType action, TAIBrain& Brain) // FUNCTION: SHH 0x1091f740
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
 	switch (action) { default: return parent::CheckActionPreconditions(action, Brain); }
 }
-
+// Leaves every AI action to the parent, except the invalid one, which does nothing.
 void char_script_Joshua::HandleAction(EAIActionType action, EAIScriptEvent event, float timeInAction, float elapsedFrame, TAIBrain& Brain, bool interrupted) // FUNCTION: SHH 0x1091f770
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
@@ -136,14 +136,14 @@ void char_script_Joshua::HandleAction(EAIActionType action, EAIScriptEvent event
 	default: parent::HandleAction(action, event, timeInAction, elapsedFrame, Brain, interrupted); break;
 	}
 }
-
+// Knows no script names of its own; returns the parent's result.
 bool char_script_Joshua::Script_ExecuteScript(const TIDString& ScriptName, void* __pOptionalData) // FUNCTION: SHH 0x1091f7d0
 { SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); return parent::Script_ExecuteScript(ScriptName, __pOptionalData); }
-
+// Leaves the choice of wound type to the parent, unless it has been handled already.
 void char_script_Joshua::DetermineWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1091f800
 { SCRIPT_CHARACTER_CONTEXT(char_script_Joshua); if (!bHandled)
 	parent::DetermineWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel); }
-
+// Marks every wound as handled, so the parent never gets to react to it.
 void char_script_Joshua::HandleWoundDamageType(bool& bHandled, EAICharClass& attackerCharacterClass, TIDString& weaponName, unsigned int& hitLocation, TIDString& damageType, short boneIndex, const TVector& impactPos, const TVector& impactNormal, int& powerLevel) // FUNCTION: SHH 0x1091f850
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
@@ -151,7 +151,7 @@ void char_script_Joshua::HandleWoundDamageType(bool& bHandled, EAICharClass& att
 	if (!bHandled)
 		parent::HandleWoundDamageType(bHandled, attackerCharacterClass, weaponName, hitLocation, damageType, boneIndex, impactPos, impactNormal, powerLevel);
 }
-
+// Updates the variables, ticks the states, and then runs the first-tick and conditional scripts.
 void char_script_Joshua::TickStateManager(float elapsed) // FUNCTION: SHH 0x1091f8b0
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
@@ -161,7 +161,7 @@ void char_script_Joshua::TickStateManager(float elapsed) // FUNCTION: SHH 0x1091
 		c.ExecuteFirstScriptTick(elapsed);
 	c.ExecuteConditionalScripts(elapsed);
 }
-
+// Notes whether a turn clip plays, and makes Joshua immune to attacks up to power level 99 at every tick.
 void char_script_Joshua::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1091f930
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
@@ -170,7 +170,7 @@ void char_script_Joshua::UpdateVariables(float elapsed) // FUNCTION: SHH 0x1091f
 		|| c.IsCurSequence(sq_idx_Josh_TurnR_180) || c.IsCurSequence(sq_idx_Josh_TurnR_180_torun);
 	c.Immunity(99, 0.0f, 0.0f, 0, false, 0x20000000);
 }
-
+// Chooses the idle, turn, walk and run clips, and sets the run speed limits; the lower one is never read.
 inline void char_script_Joshua::InitLocals() // FUNCTION: SHH 0x10920da0
 {
 	parent::InitLocals();
@@ -187,13 +187,13 @@ inline void char_script_Joshua::InitLocals() // FUNCTION: SHH 0x10920da0
 }
 
 // FUNCTION: SHH 0x10920e90 ??_Gchar_script_Joshua@@UAEPAXI@Z
-
+// Only runs the parent's first-tick step.
 void char_script_Joshua::ExecuteFirstScriptTick(float elapsed) // FUNCTION: SHH 0x1091fa00
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);
 	parent::ExecuteFirstScriptTick(elapsed);
 }
-
+// Only runs the parent's conditional scripts; the branch for a living Joshua is empty.
 void char_script_Joshua::ExecuteConditionalScripts(float elapsed) // FUNCTION: SHH 0x1091fa30
 {
 	SCRIPT_CHARACTER_CONTEXT(char_script_Joshua);

@@ -68,14 +68,14 @@ void TRegistryEdit::SetModuleShortcut(const char* pModulePath, const char* pComm
 	RegSetValueExA(rootKey, 0, 0, REG_SZ, (const BYTE*)pFileType, 20);
 	RegCloseKey(rootKey);
 }
-
+// Returns the full path of the running program's executable file, not only its name.
 void TRegistryEdit::GetModuleName(TString& name) // FUNCTION: SHH 0x10cbf9c0
 {
 	char path[1024];
 	GetModuleFileNameA(0, path, sizeof(path));
 	name.Set("%s", path);
 }
-
+// Returns the path of the Windows system folder.
 void TRegistryEdit::GetSystemName(TString& name) // FUNCTION: SHH 0x10cbfa00
 {
 	char path[1024];

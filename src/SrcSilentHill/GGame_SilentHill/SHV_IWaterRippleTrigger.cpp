@@ -46,7 +46,7 @@ INSTANCE_IMPLEMENT(IWaterRipplePoint, IPoint) // FUNCTION: SHH 0x10e3bc30 // FUN
 
 
 
-
+// Defaults to one drop per second, 10 units wide, rippling 3 times per second.
 IWaterRipplePoint::IWaterRipplePoint() // FUNCTION: SHH 0x10e3bcb0
 {
 	m_width = 10.0f;
@@ -56,7 +56,7 @@ IWaterRipplePoint::IWaterRipplePoint() // FUNCTION: SHH 0x10e3bcb0
 	m_interval = 0.0f;
 	m_rippleFrequency = 3.0f;
 }
-
+// Exposes the width and strength of the ripples, how often a drop falls and how fast it ripples.
 void IWaterRipplePoint::Prop_Serialize() // FUNCTION: SHH 0x10e3bd50
 {
 	IPoint::Prop_Serialize();
@@ -73,19 +73,19 @@ void IWaterRipplePoint::Prop_Serialize() // FUNCTION: SHH 0x10e3bd50
 }
 
 
-
+// Starts the drops. Every running water simulation adds this point's ripples, however far away the point is.
 void IWaterRipplePoint::Trigger() // FUNCTION: SHH 0x10e3be80
 {
 	SetManagerFlags(managerFlags | MANAGERFLAG_UNK8);
 }
-
+// Stops the drops and cuts off the current ripple. Waves already in the water die down by themselves.
 void IWaterRipplePoint::UnTrigger() // FUNCTION: SHH 0x10e3bea0
 {
 	m_period = -1.0f;
 	m_interval = 0.0f;
 	SetManagerFlags(managerFlags & ~MANAGERFLAG_UNK8);
 }
-
+// Starts a new drop whenever the drop interval has passed, and moves the current ripple on until it fades.
 void IWaterRipplePoint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e3bef0
 {
 	m_interval += params.elapsed;
@@ -112,7 +112,7 @@ void IWaterRipplePoint::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e3
 
 
 
-
+// Does nothing: the point itself is never drawn.
 void IWaterRipplePoint::RenderSetup(const TGTickParams& params) // FUNCTION: SHH 0x10e3c020
 {
 }
@@ -120,7 +120,7 @@ void IWaterRipplePoint::RenderSetup(const TGTickParams& params) // FUNCTION: SHH
 
 
 
-
+// Returns the current strength of the ripple, which rises and falls once per drop. Returns 0 between drops.
 float IWaterRipplePoint::GetPower() const // FUNCTION: SHH 0x10e3c030
 {
 	if (m_period < 0.0)
@@ -131,19 +131,19 @@ float IWaterRipplePoint::GetPower() const // FUNCTION: SHH 0x10e3c030
 	float fSin = sin(fPeriod);
 	return m_magnitude * fSin;
 }
-
+// Returns true while a drop is making a ripple.
 bool IWaterRipplePoint::IsDripping() const // FUNCTION: SHH 0x10e3c090
 {
 	return m_period != -1.0;
 }
 
 
-
+// Starts without a particle effect. Init creates it.
 TWaterRippleParticleData::TWaterRippleParticleData() : m_pFXEvent(0) // FUNCTION: SHH 0x10e3c0d0
 {
 }
 
-
+// Hands the splash effect back to the effect manager.
 TWaterRippleParticleData::~TWaterRippleParticleData() // FUNCTION: SHH 0x10e3c130
 {
 	if (m_pFXEvent)
@@ -152,7 +152,7 @@ TWaterRippleParticleData::~TWaterRippleParticleData() // FUNCTION: SHH 0x10e3c13
 		m_pFXEvent = 0;
 	}
 }
-
+// Exposes which character this entry is for, and the particle effect that replaces the normal splash.
 void TWaterRippleParticleData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTION: SHH 0x10e3c1b0
 {
 	TArray<const char*> dCharacterNames;
@@ -161,7 +161,7 @@ void TWaterRippleParticleData::Prop_Serialize(TScriptDef* pScriptDef) // FUNCTIO
 	pScriptDef->Prop_AddDrpIDStr("Particle Effect Key", m_particleEffectName, 0, IFXHandleManager::GetStringTable()->GetIDList())->SetHelpText("This refers to a group with the IDS_FX key in the fx_strings file.")->nSlayEdPropType = 3;
 }
 
-
+// Loads the splash effect ahead of time, if one is set.
 void TWaterRippleParticleData::PreCache() // FUNCTION: SHH 0x10e3c270
 {
 	if (!m_particleEffectName.IsEmpty())
@@ -169,7 +169,7 @@ void TWaterRippleParticleData::PreCache() // FUNCTION: SHH 0x10e3c270
 		IFXHandleManager::PreCacheEffect(m_particleEffectName);
 	}
 }
-
+// Creates the splash effect, if one is set.
 void TWaterRippleParticleData::Init() // FUNCTION: SHH 0x10e3c2c0
 {
 	if (!m_particleEffectName.IsEmpty())
@@ -191,17 +191,17 @@ void TWaterRippleParticleData::Init() // FUNCTION: SHH 0x10e3c2c0
 
 
 
-
+// Defaults to a 128 unit cube of water, with no simulation running yet and all ripple strengths doubled.
 IWaterRippleTrigger::IWaterRippleTrigger() : m_SceneMeshID(-1), m_dimensions(128.0f, 128.0f, 128.0f), m_pProjectileFXEvent(0), m_pCharacterFXEvent(0), m_widthModifier(1.0f), m_frequenceyModifier(10.0f), m_magnitudeModifier(2.0f), m_pProcedureListRenderable(0), m_SimulationIsAllocated(false), m_bActiveWhenStreamedOut(false), m_bRegisteredStreamingMesh(false) // FUNCTION: SHH 0x10e3c320
 {
 	managerFlags |= MANAGERFLAG_UNK40;
 }
-
+// Shuts the water simulation down if it is still running.
 IWaterRippleTrigger::~IWaterRippleTrigger() // FUNCTION: SHH 0x10e3c4f0
 {
 	ShutdownSimulation();
 }
-
+// Loads the splat texture and all splash effects ahead of time.
 void IWaterRippleTrigger::PreCache() // FUNCTION: SHH 0x10e3c5d0
 {
 	IStandard->base.pIF->pRes->PreCache(m_pSplatTexture, TIDStringLiteral("watersplat"), RESOURCETYPE_TEXTURE, 0);
@@ -221,8 +221,8 @@ void IWaterRippleTrigger::PreCache() // FUNCTION: SHH 0x10e3c5d0
 
 
 
-
-
+// Creates the splash effects and the water's collision: a solid box that stops projectiles, and a sensor box
+// that notices characters. Also loads and locks the splat texture.
 bool IWaterRippleTrigger::Init() // FUNCTION: SHH 0x10e3c730
 {
 	if (!ITrigger::Init())
@@ -272,7 +272,7 @@ bool IWaterRippleTrigger::Init() // FUNCTION: SHH 0x10e3c730
 
 
 
-
+// Unlocks the splat texture and releases the two splash effects. The simulation is left to the destructor.
 void IWaterRippleTrigger::Object_Remove() // FUNCTION: SHH 0x10e3ce80
 {
 	IObject::Object_Remove();
@@ -290,9 +290,9 @@ void IWaterRippleTrigger::Object_Remove() // FUNCTION: SHH 0x10e3ce80
 	}
 }
 
-
-
-
+// Starts the water simulation on the linked mesh, which must have a dynamic water material, and turns the
+// water's collision on. If the mesh is not loaded yet, gives a warning; Tick then tries again once and switches
+// the trigger off if that fails too.
 void IWaterRippleTrigger::Trigger() // FUNCTION: SHH 0x10e3cf50
 {
 	if (m_SimulationIsAllocated)
@@ -376,7 +376,7 @@ void IWaterRippleTrigger::Trigger() // FUNCTION: SHH 0x10e3cf50
 
 
 
-
+// Turns the water's collision and simulation off, and stops ticking.
 void IWaterRippleTrigger::UnTrigger() // FUNCTION: SHH 0x10e3d560
 {
 	GetPhysics()->EnableAllCollision(false);
@@ -385,7 +385,7 @@ void IWaterRippleTrigger::UnTrigger() // FUNCTION: SHH 0x10e3d560
 }
 
 
-
+// Detaches the water simulation from the mesh, if there is one.
 void IWaterRippleTrigger::ShutdownSimulation() // FUNCTION: SHH 0x10e3d5a0
 {
 	if (m_SimulationIsAllocated && m_pProcedureListRenderable)
@@ -398,8 +398,8 @@ void IWaterRippleTrigger::ShutdownSimulation() // FUNCTION: SHH 0x10e3d5a0
 
 
 
-
-
+// Turns a hit on the water into a splash: sound, particles and a ripple at the point of impact. Undoes the
+// damage, so the water cannot be destroyed.
 void IWaterRippleTrigger::Event_TakeDamage(TEventParams_TakeDamage& params) // FUNCTION: SHH 0x10e3d5f0
 {
 	params.m_bDestroyObject = false;
@@ -424,7 +424,7 @@ void IWaterRippleTrigger::Event_TakeDamage(TEventParams_TakeDamage& params) // F
 
 
 
-
+// Returns the character's index in the list of characters in the water, or -1 if it is not there.
 int IWaterRippleTrigger::FindCharacter(IInstancePtr<ICharacter> pCharacter) const // FUNCTION: SHH 0x10e3d760
 {
 	for (int i = 0; i < m_dActiveCharacterList.Length(); ++i)
@@ -437,7 +437,7 @@ int IWaterRippleTrigger::FindCharacter(IInstancePtr<ICharacter> pCharacter) cons
 
 
 
-
+// Adds a character who enters the water to the list. Other objects are ignored.
 void IWaterRippleTrigger::Event_Touch(const TEventParams_Touch& params) // FUNCTION: SHH 0x10e3d830
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(params.m_pObject);
@@ -456,7 +456,7 @@ void IWaterRippleTrigger::Event_Touch(const TEventParams_Touch& params) // FUNCT
 
 
 
-
+// Takes a character who leaves the water off the list.
 void IWaterRippleTrigger::Event_UnTouch(const TEventParams_UnTouch& params) // FUNCTION: SHH 0x10e3d970
 {
 	ICharacter* pChar = rtti_cast<ICharacter>(params.m_pObject);
@@ -473,12 +473,12 @@ void IWaterRippleTrigger::Event_UnTouch(const TEventParams_UnTouch& params) // F
 
 
 
-
+// Turns speed and width into a ripple strength: speed squared times width, scaled down and limited to 1.
 float IWaterRippleTrigger::CalculatePower(float velocity, float width) // FUNCTION: SHH 0x10e3da10
 {
 	return MClamp(velocity * velocity * width / 500000.0, -1.0f, 1.0f);
 }
-
+// Returns the splash effect set for this character, or the general character splash effect.
 TFXHandle* IWaterRippleTrigger::GetCharacterFXHandle(IInstancePtr<ICharacter> pCharacter) const // FUNCTION: SHH 0x10e3dab0
 {
 	for (int i = 0; i < m_dParticleEffectList.Length(); ++i)
@@ -489,7 +489,7 @@ TFXHandle* IWaterRippleTrigger::GetCharacterFXHandle(IInstancePtr<ICharacter> pC
 	return m_pCharacterFXEvent;
 }
 
-
+// Splashes at characters who moved more than about 3 units since the last call, and drops deleted ones.
 void IWaterRippleTrigger::UpdateActiveCharacterList() // FUNCTION: SHH 0x10e3dba0
 {
 	for (int i = m_dActiveCharacterList.Length() - 1; i > -1; --i)
@@ -518,9 +518,9 @@ void IWaterRippleTrigger::UpdateActiveCharacterList() // FUNCTION: SHH 0x10e3dba
 
 
 
-
-
-
+// Makes ripples for the characters in the water and for every active ripple point, keeps the reflection plane
+// at the height of the water mesh, and lets the simulation run this frame. If the simulation is not running,
+// tries to start it, and gives up if that fails.
 void IWaterRippleTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e3de60
 {
 	if (!m_SimulationIsAllocated)
@@ -611,7 +611,7 @@ void IWaterRippleTrigger::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10
 
 
 
-
+// Returns the water simulation that is attached to the water mesh, or 0 if none is running.
 TRndTextureProcedure_DynamicWater* IWaterRippleTrigger::GetDynamicWaterProcedure() // FUNCTION: SHH 0x10e3e840
 {
 	TRndTextureProcedureList* pList = TRndTextureProcedureManager::GetTextureProcedureList(GetRenderable(), 0);
@@ -621,7 +621,7 @@ TRndTextureProcedure_DynamicWater* IWaterRippleTrigger::GetDynamicWaterProcedure
 	}
 	return 0;
 }
-
+// Adds a ripple to the simulation, unless it is very weak. Its strength has no other effect on the waves.
 void IWaterRippleTrigger::AddSplat(const TVector& position, const TVector& direction, float width, float magnitude) // FUNCTION: SHH 0x10e3e880
 {
 	static const float MIN_MAGNITUDE = 0.05f;
@@ -652,8 +652,8 @@ void IWaterRippleTrigger::AddSplat(const TVector& position, const TVector& direc
 
 
 
-
-
+// Returns the water's model: that of the "Water Mesh" object, or else the one in the world that contains the
+// "Scene Mesh", which is named as sector:mesh. Null if there is neither.
 TResource<TRndModel> IWaterRippleTrigger::GetModel() // FUNCTION: SHH 0x10e3e9f0
 {
 	if (m_pWaterMesh)
@@ -684,8 +684,8 @@ TResource<TRndModel> IWaterRippleTrigger::GetModel() // FUNCTION: SHH 0x10e3e9f0
 
 
 
-
-
+// Returns the model or world mesh that the simulation is attached to, or 0 if it is not loaded. The first time
+// it finds a streamed mesh, also registers the trigger to hear when that mesh comes and goes.
 TRndRenderable* IWaterRippleTrigger::GetRenderable() // FUNCTION: SHH 0x10e3ecc0
 {
 	TRndRenderable* pRenderable = 0;
@@ -766,7 +766,7 @@ TRndRenderable* IWaterRippleTrigger::GetRenderable() // FUNCTION: SHH 0x10e3ecc0
 
 
 
-
+// Restarts the simulation when the water's mesh is streamed back in, if it was running before.
 void IWaterRippleTrigger::StreamingCallbackActivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10e3f460
 {
 	IWaterRippleTrigger* pRipple = (IWaterRippleTrigger*)pThisInstance;
@@ -780,7 +780,7 @@ void IWaterRippleTrigger::StreamingCallbackActivate(TResource_Base* pMasterResou
 
 
 
-
+// Stops the simulation when the water's mesh is streamed out, and remembers to start it again later.
 void IWaterRippleTrigger::StreamingCallbackDeactivate(TResource_Base* pMasterResource, void* pThisInstance, void* pData) // FUNCTION: SHH 0x10e3f4b0
 {
 	IWaterRippleTrigger* pRipple = (IWaterRippleTrigger*)pThisInstance;
@@ -794,8 +794,8 @@ void IWaterRippleTrigger::StreamingCallbackDeactivate(TResource_Base* pMasterRes
 }
 
 
-
-
+// Exposes the splash sound and effects, the water mesh, the ripple modifiers, the size of the water and the
+// reflection plane that follows it.
 void IWaterRippleTrigger::Prop_Serialize() // FUNCTION: SHH 0x10e3f510
 {
 	ITrigger::Prop_Serialize();
@@ -848,7 +848,7 @@ void IWaterRippleTrigger::Prop_Serialize() // FUNCTION: SHH 0x10e3f510
 
 
 
-
+// Draws the box of water in the editor.
 void IWaterRippleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e3f890
 {
 	ITrigger::SlayEd_QueryDrawInfo(dList);
@@ -857,7 +857,7 @@ void IWaterRippleTrigger::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) 
 	dList.Add(pBox);
 }
 
-
+// Returns the name of the icon that marks the trigger in the editor.
 const char* IWaterRippleTrigger::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e3f9e0
 {
 	return "water_ripple";

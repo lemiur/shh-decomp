@@ -5,7 +5,7 @@
 #include "IWoundManager.h"
 #include "GO.h"
 
-
+// The blood boss grabs Alex and pulls him into the struggle. Stores the time at which the grab ended.
 short sq_idx_BloodBoss_Quad_CeilingGrab_GR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_CeilingGrab_GR, char_script_Alex, "BloodBoss_Quad_CeilingGrab_GR", sq_idx_BloodBoss_Quad_CeilingGrab_GR) // FUNCTION: SHH 0x108f1ff0
 
@@ -33,7 +33,7 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_CeilingGrab_GR, char_script_Alex) // FUN
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_CeilingGrab_GR)
 short sq_idx_BloodBoss_Quad_Struggle_GR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex, "BloodBoss_Quad_Struggle_GR", sq_idx_BloodBoss_Quad_Struggle_GR) // FUNCTION: SHH 0x108f2290
-
+// The boss is on top. The clip speeds up by itself and light attack slows it; its end is Alex's death.
 SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_Struggle_GR) // FUNCTION: SHH 0x108f22e0
 	m_ScriptBinds.Add(TString("charBloodBoss"));
 	m_defaultCategory.Set(_sqcat_reaction);
@@ -85,7 +85,7 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Struggle_GR, char_script_Alex) // FUNCTI
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Struggle_GR)
 short sq_idx_BloodBoss_Quad_ReverseStruggle_GR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex, "BloodBoss_Quad_ReverseStruggle_GR", sq_idx_BloodBoss_Quad_ReverseStruggle_GR) // FUNCTION: SHH 0x108f25f0
-
+// The struggle clip runs backward: light attack speeds it up, and reaching the start frees Alex.
 SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_ReverseStruggle_GR) // FUNCTION: SHH 0x108f2640
 	m_ScriptBinds.Add(TString("charBloodBoss"));
 	m_defaultCategory.Set(_sqcat_reaction);
@@ -136,7 +136,7 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_ReverseStruggle_GR, char_script_Alex) //
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_ReverseStruggle_GR)
 short sq_idx_BloodBoss_Quad_StruggleFail_GR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex, "BloodBoss_Quad_StruggleFail_GR", sq_idx_BloodBoss_Quad_StruggleFail_GR) // FUNCTION: SHH 0x108f2970
-
+// Alex loses the struggle: the boss tears off his head, with a wound to suit his costume, and he dies.
 SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_StruggleFail_GR) // FUNCTION: SHH 0x108f29c0
 	m_ScriptBinds.Add(TString("charBloodBoss"));
 	m_defaultCategory.Set(_sqcat_reaction);
@@ -194,7 +194,7 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StruggleFail_GR, char_script_Alex) // FU
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StruggleFail_GR)
 short sq_idx_BloodBoss_Quad_StruggleSucceed_GR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StruggleSucceed_GR, char_script_Alex, "BloodBoss_Quad_StruggleSucceed_GR", sq_idx_BloodBoss_Quad_StruggleSucceed_GR) // FUNCTION: SHH 0x108f36e0
-
+// Alex wins the struggle, gets away from the blood boss and returns to normal control.
 SCRIPT_SEQUENCE_INIT(seq_BloodBoss_Quad_StruggleSucceed_GR) // FUNCTION: SHH 0x108f3730
 	m_ScriptBinds.Add(TString("charBloodBoss"));
 	m_defaultCategory.Set(_sqcat_reaction);
@@ -215,8 +215,8 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StruggleSucceed_GR, char_script_Alex) //
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StruggleSucceed_GR)
 
-
-
+// First half of the struggle in Asphyxia's grip. Counts presses of the prompted button and goes on to the
+// second half.
 short sq_idx_GR_Asph_Grapple;
 SCRIPT_SEQUENCE(seq_GR_Asph_Grapple, char_script_Alex, "GR_Asph_Grapple", sq_idx_GR_Asph_Grapple) // FUNCTION: SHH 0x108f3950
 
@@ -243,8 +243,8 @@ SCRIPT_SEQUENCE_TICK(seq_GR_Asph_Grapple, char_script_Alex) // FUNCTION: SHH 0x1
 
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_Asph_Grapple)
 
-
-
+// Second half of the Asphyxia struggle, without gravity. More than 7 presses over both halves win; fewer mean
+// death.
 short sq_idx_GR_Asph_GrappleP2;
 SCRIPT_SEQUENCE(seq_GR_Asph_GrappleP2, char_script_Alex, "GR_Asph_GrappleP2", sq_idx_GR_Asph_GrappleP2) // FUNCTION: SHH 0x108f3c30
 
@@ -283,8 +283,8 @@ SCRIPT_SEQUENCE_TICK(seq_GR_Asph_GrappleP2, char_script_Alex) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_Asph_GrappleP2)
 
 
-
-
+// Alex breaks free of Asphyxia. At frame 29 he is released, gravity returns and normal control resumes, before
+// the clip has ended.
 short sq_idx_GR_Asph_Strug_Win;
 SCRIPT_SEQUENCE(seq_GR_Asph_Strug_Win, char_script_Alex, "GR_Asph_Strug_Win", sq_idx_GR_Asph_Strug_Win) // FUNCTION: SHH 0x108f3fb0
 
@@ -319,7 +319,7 @@ SCRIPT_SEQUENCE_TICK(seq_GR_Asph_Strug_Win, char_script_Alex) // FUNCTION: SHH 0
 SCRIPT_SEQUENCE_INSTANCE(seq_GR_Asph_Strug_Win)
 
 
-
+// Asphyxia wins the struggle: Alex's health drops to 1 at frame 30 and he dies when the clip ends.
 short sq_idx_GR_Asph_Strug_Lose;
 SCRIPT_SEQUENCE(seq_GR_Asph_Strug_Lose, char_script_Alex, "GR_Asph_Strug_Lose", sq_idx_GR_Asph_Strug_Lose) // FUNCTION: SHH 0x108f4390
 
@@ -351,8 +351,8 @@ SCRIPT_SEQUENCE_INSTANCE(seq_GR_Asph_Strug_Lose)
 
 
 
-
-
+// The Sepulcher lifts Alex up. After tick 58 the struggle prompt appears and each press of light or heavy
+// attack counts. Leads to the struggle itself.
 short sq_idx_GA_Sepul_GrappleLift;
 SCRIPT_SEQUENCE(seq_GA_Sepul_GrappleLift, char_script_Alex, "GA_Sepul_GrappleLift", sq_idx_GA_Sepul_GrappleLift) // FUNCTION: SHH 0x108f4760
 
@@ -384,8 +384,8 @@ SCRIPT_SEQUENCE_TICK(seq_GA_Sepul_GrappleLift, char_script_Alex) // FUNCTION: SH
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_Sepul_GrappleLift)
 
-
-
+// Struggle in the Sepulcher's grip; the clip plays once. More than 7 presses since the lift free Alex,
+// otherwise he is thrown down.
 short sq_idx_GA_Sepul_GrappleStruggleLoop;
 SCRIPT_SEQUENCE(seq_GA_Sepul_GrappleStruggleLoop, char_script_Alex, "GA_Sepul_GrappleStruggleLoop", sq_idx_GA_Sepul_GrappleStruggleLoop) // FUNCTION: SHH 0x108f4b50
 
@@ -420,8 +420,8 @@ SCRIPT_SEQUENCE_TICK(seq_GA_Sepul_GrappleStruggleLoop, char_script_Alex) // FUNC
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_Sepul_GrappleStruggleLoop)
 
 
-
-
+// The Sepulcher slams Alex to the ground for 25 points of damage. It then lets go, Alex gets up from his back,
+// and the boss camera returns.
 short sq_idx_GA_Sepul_GrappleFinisher;
 SCRIPT_SEQUENCE(seq_GA_Sepul_GrappleFinisher, char_script_Alex, "GA_Sepul_GrappleFinisher", sq_idx_GA_Sepul_GrappleFinisher) // FUNCTION: SHH 0x108f4e70
 
@@ -454,7 +454,7 @@ SCRIPT_SEQUENCE_TICK(seq_GA_Sepul_GrappleFinisher, char_script_Alex) // FUNCTION
 SCRIPT_SEQUENCE_INSTANCE(seq_GA_Sepul_GrappleFinisher)
 
 
-
+// The Sepulcher lets Alex go after a won struggle. Normal control and the boss camera return.
 short sq_idx_GA_Sepul_GrappleRelease;
 SCRIPT_SEQUENCE(seq_GA_Sepul_GrappleRelease, char_script_Alex, "GA_Sepul_GrappleRelease", sq_idx_GA_Sepul_GrappleRelease) // FUNCTION: SHH 0x108f5370
 
@@ -478,7 +478,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_GA_Sepul_GrappleRelease)
 
 
 
-
+// The Amnion throws Alex. He takes 20 points of damage at frame 111 and ends up lying on his front.
 short sq_idx_Amnion_BF_Throw_GR;
 SCRIPT_SEQUENCE(seq_Amnion_BF_Throw_GR, char_script_Alex, "Amnion_BF_Throw_GR", sq_idx_Amnion_BF_Throw_GR) // FUNCTION: SHH 0x108f5590
 

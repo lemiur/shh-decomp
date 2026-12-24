@@ -29,7 +29,7 @@ INSTANCE_IMPLEMENT(IInvestigationPuzzle_BlockSlider, IInvestigationPuzzleControl
 #include "SHV_UIScript.h"
 #include "StdMathBound.h"
 #include "Geometry/rndModel.h"
-
+// Deletes the puzzle data, including the pieces, and the debug display.
 IInvestigationPuzzle_BlockSlider::~IInvestigationPuzzle_BlockSlider() // FUNCTION: SHH 0x10e76850
 {
 	delete m_pXMLData;
@@ -37,14 +37,14 @@ IInvestigationPuzzle_BlockSlider::~IInvestigationPuzzle_BlockSlider() // FUNCTIO
 	delete m_pDebugInfo;
 	m_pDebugInfo = 0;
 }
-
+// Has no settings of its own; everything particular to this puzzle is in its XML file.
 void IInvestigationPuzzle_BlockSlider::Prop_Serialize() // FUNCTION: SHH 0x10e76900
 {
 	Parent::Prop_Serialize();
 }
 
 const unsigned char COMMAND_MOUSE_LEFT_CLICK = 79; // g_rgpszCommands[79]
-
+// Moves the pieces, highlights the selected one and holds the mouse cursor on a piece while it is dragged.
 void IInvestigationPuzzle_BlockSlider::Tick(const TGTickParams& params) // FUNCTION: SHH 0x10e76920
 {
 	IInvestigationPuzzleController::Tick(params);
@@ -67,7 +67,7 @@ void IInvestigationPuzzle_BlockSlider::Tick(const TGTickParams& params) // FUNCT
 	if (!IInvestigation::GetActiveInvestigation())
 		IInvestigationPuzzleController::End();
 }
-
+// Highlights the piece at the selected focus point, or none, as long as this puzzle is the active one.
 void IInvestigationPuzzle_BlockSlider::HighlightPiece(const TGTickParams& params) // FUNCTION: SHH 0x10e76aa0
 {
 	if (!IsThisControllerActive())
@@ -85,7 +85,7 @@ void IInvestigationPuzzle_BlockSlider::HighlightPiece(const TGTickParams& params
 		static_cast<TBlockSliderDebugInfo*>(m_pDebugInfo)->m_highlightLocation.SetInvalidLocation();
 	}
 }
-
+// Removes the help buttons when the puzzle is solved or left. It looks up button texts but shows none.
 void IInvestigationPuzzle_BlockSlider::DisplayActions() // FUNCTION: SHH 0x10e76be0
 {
 	if (m_bSolved)
@@ -129,7 +129,7 @@ void IInvestigationPuzzle_BlockSlider::DisplayActions() // FUNCTION: SHH 0x10e76
 
 
 
-
+// Takes only the right stick, which selects another piece.
 bool IInvestigationPuzzle_BlockSlider::IsThisInputConsumed(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e76d30
 {
 	switch (input)
@@ -143,7 +143,7 @@ bool IInvestigationPuzzle_BlockSlider::IsThisInputConsumed(TInvestigationInputEn
 	return false;
 }
 
-
+// Remembers a right stick direction for ActionStart and returns true; false for any other input.
 bool IInvestigationPuzzle_BlockSlider::DoesThisInputCauseAction(TInvestigationInputEnum input) // FUNCTION: SHH 0x10e76d60
 {
 	switch (input)
@@ -158,7 +158,7 @@ bool IInvestigationPuzzle_BlockSlider::DoesThisInputCauseAction(TInvestigationIn
 	return false;
 }
 
-
+// Selects the next piece in the right stick's direction, else one beside it. Without a selection, takes (1, 1).
 void IInvestigationPuzzle_BlockSlider::ActionStart() // FUNCTION: SHH 0x10e76da0
 {
 	IInvestigationFocusPoint* pFP = m_pInvestigation->GetActiveFocusPoint();
@@ -350,29 +350,29 @@ void IInvestigationPuzzle_BlockSlider::ActionStart() // FUNCTION: SHH 0x10e76da0
 
 
 
-
+// Returns false: selecting another piece is over at once.
 bool IInvestigationPuzzle_BlockSlider::ActionTick(float elapsed) // FUNCTION: SHH 0x10e77bc0
 {
 	return false;
 }
 
-
+// Does nothing and returns true, so the puzzle keeps ticking.
 bool IInvestigationPuzzle_BlockSlider::ProcessInterrupt() // FUNCTION: SHH 0x10e77bd0
 {
 	return true;
 }
-
+// Returns true if every piece that has a solution location is at it.
 bool IInvestigationPuzzle_BlockSlider::TestForSolution() // FUNCTION: SHH 0x10e77be0
 {
 	return GetPuzzleControllerData()->TestForSolution();
 }
-
+// Stops the puzzle and fires everything that is set for its completion.
 void IInvestigationPuzzle_BlockSlider::End() // FUNCTION: SHH 0x10e77c10
 {
 	Parent::End();
 	SendAllTriggers();
 }
-
+// Slides a piece to the next location. If something is in the way, plays the "blocked" sound instead.
 void IInvestigationPuzzle_BlockSlider::PuzzleStateMachineMessage(TPuzzleStateMachineMessage* pMessage) // FUNCTION: SHH 0x10e77c40
 {
 	TPuzzleBlockSliderStateMachineMessage* pMoveMessage = rtti_cast<TPuzzleBlockSliderStateMachineMessage>(pMessage);
@@ -418,7 +418,7 @@ void IInvestigationPuzzle_BlockSlider::PuzzleStateMachineMessage(TPuzzleStateMac
 
 
 
-
+// Adds nothing to what the base puzzle draws in the editor.
 void IInvestigationPuzzle_BlockSlider::SlayEd_QueryDrawInfo(TArray<TInstRenderData *>& dList) // FUNCTION: SHH 0x10e77f70
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -426,8 +426,8 @@ void IInvestigationPuzzle_BlockSlider::SlayEd_QueryDrawInfo(TArray<TInstRenderDa
 }
 
 
-
-
+// Puts the mesh of each piece at the focus point of its location and activates the focus points that the piece
+// covers.
 void IInvestigationPuzzle_BlockSlider::InitInLevel() // FUNCTION: SHH 0x10e77f90
 {
 	IInvestigationPuzzleController::InitInLevel();
@@ -506,7 +506,7 @@ void IInvestigationPuzzle_BlockSlider::InitInLevel() // FUNCTION: SHH 0x10e77f90
 
 
 
-
+// Moves the meshes of the pieces along when the whole puzzle has been moved.
 void IInvestigationPuzzle_BlockSlider::UpdateFPLocations(const TMatrix4& input) // FUNCTION: SHH 0x10e78460
 {
 	for (int i = GetPuzzleControllerData()->m_dPuzzlePieces.Length() - 1; i >= 0; --i)
@@ -523,7 +523,7 @@ void IInvestigationPuzzle_BlockSlider::UpdateFPLocations(const TMatrix4& input) 
 		}
 	}
 }
-
+// Starts to slide a piece and plays the sound. With the mouse, the cursor is locked and follows the piece.
 void IInvestigationPuzzle_BlockSlider::MovePiece(TXMLBlockSliderPiece* pPiece, const TXML2DGridLocation& to) // FUNCTION: SHH 0x10e78690
 {
 	pMovingPiece = pPiece;
@@ -550,7 +550,7 @@ void IInvestigationPuzzle_BlockSlider::MovePiece(TXMLBlockSliderPiece* pPiece, c
 		static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->LockCursor(true);
 	}
 }
-
+// Keeps the cursor on a sliding piece. At the end, moves its focus points along and tests for the solution.
 void IInvestigationPuzzle_BlockSlider::ProcessPieceMovement(float elapsed) // FUNCTION: SHH 0x10e78a60
 {
 	if ((!static_cast<unsigned char>(IStandard->base.pIF->pDynamicParams->inputstream) || static_cast<IMouseCursor*>(IMouseCursor::GetSingleton())->IsCursorEnabled()) && GetPuzzleControllerData()->m_lastPosition.IsValidLocation())
@@ -580,7 +580,7 @@ void IInvestigationPuzzle_BlockSlider::ProcessPieceMovement(float elapsed) // FU
 		GetPuzzleControllerData()->m_lastPosition.SetInvalidLocation();
 	}
 }
-
+// Starts with the puzzle file "CoffinPuzzle", no moving piece and the debug display ready.
 IInvestigationPuzzle_BlockSlider::IInvestigationPuzzle_BlockSlider() : pMovingPiece(0), m_nDisplayState(0) // FUNCTION: SHH 0x10e78ec0
 {
 	m_pXMLData = new TXMLBlockSliderPuzzleControllerData();
@@ -588,11 +588,11 @@ IInvestigationPuzzle_BlockSlider::IInvestigationPuzzle_BlockSlider() : pMovingPi
 	m_pXMLData->SetFocusPointType(TYPE_PUZZLE_BLOCK_SLIDER);
 	m_pDebugInfo = new TBlockSliderDebugInfo(this);
 }
-
+// Does nothing.
 void IInvestigationPuzzle_BlockSlider::SlayEd_Init() // FUNCTION: SHH 0x10e79040
 {
 }
-
+// Returns true if the mouse is over the screen box of the piece at this focus point.
 bool IInvestigationPuzzle_BlockSlider::IsCursorInBounds(IInvestigationFocusPoint* pFocusPoint) // FUNCTION: SHH 0x10e79050
 {
 	TXMLBlockSliderPiece* pPiece = 0;
@@ -616,14 +616,14 @@ bool IInvestigationPuzzle_BlockSlider::IsCursorInBounds(IInvestigationFocusPoint
 	}
 	return false;
 }
-
+// Deletes the mesh of the piece.
 TXMLBlockSliderPiece::~TXMLBlockSliderPiece() // FUNCTION: SHH 0x10e793e0
 {
 	Clear();
 }
 
 static const double DEGREES_TO_RADIANS = 0.017453292f;
-
+// Reads the mesh, shape, start and solution location, description and rotation; angles become radians.
 void TXMLBlockSliderPiece::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e794b0
 {
 	f.XML_Attr("MeshName", m_meshName);
@@ -644,13 +644,13 @@ void TXMLBlockSliderPiece::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: 
 		m_rotationOffset.z = rotationOffset.z * DEGREES_TO_RADIANS;
 	}
 }
-
+// Preloads the model of the piece.
 void TXMLBlockSliderPiece::PreCacheDataFromXML() // FUNCTION: SHH 0x10e79660 // Open. The TFileName temporary layout and resource-manager call evaluation order still differ.
 {
 	TFileName file(m_meshName, LOWERCASE);
 	IStandard->base.pIF->pRes->PreCache(file, RESOURCETYPE_MODEL, 0);
 }
-
+// Loads the mesh, adds it to the scene and works out its rotation from the orientation in the file.
 void TXMLBlockSliderPiece::CreateXMLAssets() // FUNCTION: SHH 0x10e796d0
 {
 	m_shape.CreateXMLAssets();
@@ -690,12 +690,12 @@ void TXMLBlockSliderPiece::CreateXMLAssets() // FUNCTION: SHH 0x10e796d0
 	}
 }
 
-
+// Returns true if the piece starts at a valid location and its shape is valid.
 bool TXMLBlockSliderPiece::ValidateXMLData() // FUNCTION: SHH 0x10e79b20
 {
 	return m_location.IsValidLocation() && m_shape.ValidateXMLData();
 }
-
+// Returns true if the piece, turned as it is, covers this grid location.
 bool TXMLBlockSliderPiece::ThisPieceOccupiesThisPosition(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e79b80
 {
 	TXML2DGridLocation adjustedLocation;
@@ -745,8 +745,8 @@ bool TXMLBlockSliderPiece::ThisPieceOccupiesThisPosition(const TXML2DGridLocatio
 
 
 
-
-
+// Converts "Forward", "Right", "Backward" or "Left" into 0, 90, 180 or 270 degrees, ignoring case. Any other
+// text gives INVALID_ORIENTATION.
 EBlockSliderPieceOrientation TXMLBlockSliderPiece::GetOrientationFromString(const char* orientation) // FUNCTION: SHH 0x10e79cf0 // Open. The original-path check must resolve the file-local orientation string table.
 {
 	for (int i = 0; g_pBlockSliderPieceOrientationStrings[i]; ++i)
@@ -757,8 +757,8 @@ EBlockSliderPieceOrientation TXMLBlockSliderPiece::GetOrientationFromString(cons
 	return INVALID_ORIENTATION;
 }
 
-
-
+// Lists the grid locations that the piece would cover if it stood at the given location. What was in the array
+// is lost.
 void TXMLBlockSliderPiece::GetMyGridLocations(const TXML2DGridLocation& location, TArray<TXML2DGridLocation>& dMyLocations) // FUNCTION: SHH 0x10e79d40
 {
 	dMyLocations.Clear();
@@ -800,7 +800,7 @@ void TXMLBlockSliderPiece::GetMyGridLocations(const TXML2DGridLocation& location
 
 
 
-
+// Returns true if the piece is at its solution location, or if it has none.
 bool TXMLBlockSliderPiece::IsSolved() // FUNCTION: SHH 0x10e79fb0
 {
 	if (m_solution.IsValidLocation())
@@ -809,7 +809,7 @@ bool TXMLBlockSliderPiece::IsSolved() // FUNCTION: SHH 0x10e79fb0
 }
 
 
-
+// Deletes the mesh, if there is one.
 void TXMLBlockSliderPiece::Clear() // FUNCTION: SHH 0x10e7a030 // Open. Original-path byte verification is pending.
 {
 	if (m_pMesh)
@@ -818,7 +818,7 @@ void TXMLBlockSliderPiece::Clear() // FUNCTION: SHH 0x10e7a030 // Open. Original
 		m_pMesh = 0;
 	}
 }
-
+// Lists the middle of each rectangle of the shape as placed at location; without rectangles, every location.
 void TXMLBlockSliderPiece::GetMyMiddleLocations(const TXML2DGridLocation& location, TArray<TXML2DGridLocation>& MyMiddleLocation) // FUNCTION: SHH 0x10e7a090
 {
 	if (m_shape.GetFocusPointBlock().Length())
@@ -860,7 +860,7 @@ struct TRTTI;
 
 
 
-
+// Shows the description of the piece on screen for the time set in the file, if it has a description.
 void TXMLBlockSliderPiece::Display_DescriptionTID() // FUNCTION: SHH 0x10e7a2c0
 {
 	if (m_tidDescription.IsEmpty())
@@ -869,7 +869,7 @@ void TXMLBlockSliderPiece::Display_DescriptionTID() // FUNCTION: SHH 0x10e7a2c0
 	_UI::ISilentHillUIManager* pUIManager = static_cast<_UI::ISilentHillUIManager*>(_UI::ISilentHillUIManager::GetSingleton());
 	pUIManager->TriggerTip(m_tidDescription, m_fDescriptionTime, false, 0x5D);
 }
-
+// Takes the description of the piece off the screen, however often it was put up.
 void TXMLBlockSliderPiece::Remove_DescriptionTID() // FUNCTION: SHH 0x10e7a350
 {
 	if (m_tidDescription.IsEmpty())
@@ -882,8 +882,8 @@ void TXMLBlockSliderPiece::Remove_DescriptionTID() // FUNCTION: SHH 0x10e7a350
 }
 
 
-
-
+// Reads the time a move takes, the pieces, the highlight color and the sounds for a move and for a blocked
+// move.
 void TXMLBlockSliderPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTION: SHH 0x10e7a3e0
 {
 	TXMLPuzzleControllerData::XML_Serialize(f);
@@ -893,7 +893,7 @@ void TXMLBlockSliderPuzzleControllerData::XML_Serialize(TXMLPropertyFormatter& f
 	f.XML_Attr("MovementSound", m_movementSound);
 	f.XML_Attr("BlockedSound", m_blockedSound);
 }
-
+// Preloads the models of all pieces when the game itself runs.
 void TXMLBlockSliderPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH 0x10e7a4a0
 {
 	if (TGO::RunningEngine())
@@ -904,7 +904,7 @@ void TXMLBlockSliderPuzzleControllerData::PreCacheDataFromXML() // FUNCTION: SHH
 		}
 	}
 }
-
+// Loads the piece meshes and the sounds in the running game; the editor creates only the base data.
 void TXMLBlockSliderPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x10e7a500
 {
 	if (TGO::RunningEngine())
@@ -940,8 +940,8 @@ void TXMLBlockSliderPuzzleControllerData::CreateXMLAssets() // FUNCTION: SHH 0x1
 
 
 
-
-
+// Returns true if the base data and all pieces are valid. Only the running game checks this; elsewhere it
+// always returns true.
 bool TXMLBlockSliderPuzzleControllerData::ValidatePuzzleData() // FUNCTION: SHH 0x10e7a780
 {
 	if (TGO::RunningEngine())
@@ -961,8 +961,8 @@ bool TXMLBlockSliderPuzzleControllerData::ValidatePuzzleData() // FUNCTION: SHH 
 
 
 
-
-
+// Returns the piece at "from" if it can move by the step to "to". Returns null if there is no piece, or if it
+// would leave the grid or run into another piece.
 TXMLBlockSliderPiece* TXMLBlockSliderPuzzleControllerData::CanMovePiece(const TXML2DGridLocation& from, const TXML2DGridLocation& to) // FUNCTION: SHH 0x10e7a800
 {
 	TXMLBlockSliderPiece* pPiece = GetPiece(from);
@@ -989,7 +989,7 @@ TXMLBlockSliderPiece* TXMLBlockSliderPuzzleControllerData::CanMovePiece(const TX
 
 
 
-
+// Returns the piece that covers this grid location, or null if it is empty.
 TXMLBlockSliderPiece* TXMLBlockSliderPuzzleControllerData::GetPiece(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e7a9d0
 {
 	for (int i = m_dPuzzlePieces.Length() - 1; i >= 0; --i)
@@ -1001,7 +1001,7 @@ TXMLBlockSliderPiece* TXMLBlockSliderPuzzleControllerData::GetPiece(const TXML2D
 }
 
 
-
+// Returns true if all pieces are solved; pieces without a solution location count as solved.
 bool TXMLBlockSliderPuzzleControllerData::TestForSolution() // FUNCTION: SHH 0x10e7aa50
 {
 	for (int i = m_dPuzzlePieces.Length() - 1; i >= 0; --i)
@@ -1013,7 +1013,7 @@ bool TXMLBlockSliderPuzzleControllerData::TestForSolution() // FUNCTION: SHH 0x1
 }
 
 
-
+// Activates the focus points that the piece covers, so that the player can select it.
 void TXMLBlockSliderPuzzleControllerData::ActivateFocusPoints(TXMLBlockSliderPiece* pPiece) // FUNCTION: SHH 0x10e7aab0
 {
 	TArray<TXML2DGridLocation> dLocations;
@@ -1027,7 +1027,7 @@ void TXMLBlockSliderPuzzleControllerData::ActivateFocusPoints(TXMLBlockSliderPie
 }
 
 
-
+// Deactivates the focus points that the piece covers.
 void TXMLBlockSliderPuzzleControllerData::DeactivateFocusPoints(TXMLBlockSliderPiece* pPiece) // FUNCTION: SHH 0x10e7ab90
 {
 	TArray<TXML2DGridLocation> dLocations;
@@ -1042,7 +1042,7 @@ void TXMLBlockSliderPuzzleControllerData::DeactivateFocusPoints(TXMLBlockSliderP
 
 
 
-
+// Replaces the description on screen with that of the piece at this location.
 void TXMLBlockSliderPuzzleControllerData::DisplayPieceDescription(const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e7ac70
 {
 	RemovePieceDescription();
@@ -1054,7 +1054,7 @@ void TXMLBlockSliderPuzzleControllerData::DisplayPieceDescription(const TXML2DGr
 	}
 }
 
-
+// Takes the description that was shown last off the screen.
 void TXMLBlockSliderPuzzleControllerData::RemovePieceDescription() // FUNCTION: SHH 0x10e7acd0
 {
 	if (m_lastHighlightLocation.IsValidLocation())
@@ -1066,7 +1066,7 @@ void TXMLBlockSliderPuzzleControllerData::RemovePieceDescription() // FUNCTION: 
 		m_lastHighlightLocation.SetInvalidLocation();
 	}
 }
-
+// Makes the piece at this location pulse and shows its description. An empty location ends both.
 void TXMLBlockSliderPuzzleControllerData::TickPieceHighlight(float elapsed, const TXML2DGridLocation& location) // FUNCTION: SHH 0x10e7ad60
 {
 	TXML2DGridLocation pieceOrigin;
@@ -1097,7 +1097,7 @@ void TXMLBlockSliderPuzzleControllerData::TickPieceHighlight(float elapsed, cons
 
 
 
-
+// Deletes the pieces and their meshes along with the base data.
 void TXMLBlockSliderPuzzleControllerData::Clear() // FUNCTION: SHH 0x10e7ae90
 {
 	TXMLPuzzleControllerData::Clear();
@@ -1124,7 +1124,7 @@ void TXMLBlockSliderPuzzleControllerData::Clear() // FUNCTION: SHH 0x10e7ae90
 
 
 #include "../../Slayer/Engine/eGraphics/Helpers/Rnd3DPrim.h"
-
+// Draws a red sphere at the selected location and green spheres at all active focus points.
 void TBlockSliderDebugInfo::DrawDebugInfo() // FUNCTION: SHH 0x10e7af00
 {
 	if (m_highlightLocation.IsValidLocation())

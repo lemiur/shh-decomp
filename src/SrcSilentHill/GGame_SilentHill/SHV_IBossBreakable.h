@@ -28,8 +28,8 @@ struct IBossBreakable : public IDynamicMesh
 	virtual void GetAsTarget(TGTargetProspect& prospect, const IObject* triggerer, const TGTargeterTransform& transform) const;
 
 
-
-
+	// Always returns false; by its name, it tells the level editor (SlayEd) not to manage this object. Nothing
+	// calls it.
 	virtual bool SlayEd_CanBeManaged() { return false; } // FUNCTION: SHH 0x10e25bb0
 	virtual void Trigger();
 	bool IsDead() const { return m_dead; }

@@ -623,8 +623,8 @@ TInternalLinkedMesh TInteractiveLinkedMesh::ToInternalLinkedMesh(IMesh* pIMesh) 
 
 
 
-// Loads the animation in advance, along with the effects and chunks that apply to the mesh's profile. With
-// bForceLoad, those of all profiles are loaded. Only the first call does anything.
+// Loads the animation in advance, along with the effects that apply to the mesh's profile, or those of all
+// profiles with bForceLoad. Chunks are not loaded. Only the first call does anything.
 void TInteractiveLinkedMesh::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10386240
 {
 	if (m_bPreCached)
@@ -823,7 +823,7 @@ void TInteractionFailedSequence::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 	f.XML_Attr("DisableFootIK", m_bDisableFootIK);
 	f.XML_Attr("DisableAllIK", m_bDisableAllIK);
 }
-// Loads in advance the animation, the types that can follow, the linked meshes, effects and chunks.
+// Loads in advance the animation, the types that can follow, the linked meshes and effects, but not the chunks.
 void TInteractionFailedSequence::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x103871d0
 {
 	if (m_bPreCached)
@@ -1135,8 +1135,8 @@ void TInteractiveScriptOverride::XML_Serialize(TXMLPropertyFormatter& f) // FUNC
 
 
 // Loads in advance the animation, the interaction types that can follow a success or a rewind, the failed
-// sequence, the linked meshes, effects and chunks. The mesh briefly takes on each following type while that one
-// is loaded.
+// sequence, the linked meshes and effects. Chunks are not loaded. The mesh briefly takes on each following type
+// while that one is loaded.
 void TInteractiveScriptOverride::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10388ea0
 {
 	if (m_bPreCached)
@@ -1201,8 +1201,8 @@ void TInteractiveScriptOverride::PreCache(IInteractiveMesh* pInteractiveMesh, bo
 
 
 // Gets the animation, and sets up the interaction types that can follow, the failed sequence, linked meshes,
-// sounds, effects and chunks. Returns false if one of them failed, but a missing animation only counts when no
-// other interaction type follows.
+// sounds, effects and chunks. Returns false if one of them failed. A missing type and the failed sequence never
+// count, and a type that is found overwrites the failures before it.
 bool TInteractiveScriptOverride::Init(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x10389220
 {
 	if (m_bInited)
@@ -1434,7 +1434,7 @@ void TInteractiveChangeState::XML_Serialize(TXMLPropertyFormatter& f) // FUNCTIO
 	f.XML_Attr("HighFrame", m_highFrame);
 	f.XML_Attr("ObjectSkip", m_objectSkip);
 }
-// Loads in advance the animation, the type to change to, the effects and chunks, but not the linked meshes.
+// Loads in advance the animation, the type to change to and the effects, but no chunks or linked meshes.
 void TInteractiveChangeState::PreCache(IInteractiveMesh* pInteractiveMesh, bool bForceLoad) // FUNCTION: SHH 0x1038a720
 {
 	if (m_bPreCached)

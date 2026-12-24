@@ -12,12 +12,12 @@ INSTANCE_IMPLEMENT(IToggleAIEnabled, IEntity) // FUNCTION: SHH 0x10e34920 // FUN
 
 
 
-
+// Defaults to the listed characters only, and assumes that every AI starts out enabled.
 IToggleAIEnabled::IToggleAIEnabled() : m_bAllCharacters(false), m_bAllCharactersLastValue(true), m_bToggled(false) // FUNCTION: SHH 0x10e349a0
 {
 
 }
-
+// Exposes the list of characters to toggle, and the option to toggle all characters instead.
 void IToggleAIEnabled::Prop_Serialize() // FUNCTION: SHH 0x10e34a20
 {
 	Parent::Prop_Serialize();
@@ -30,19 +30,19 @@ void IToggleAIEnabled::Prop_Serialize() // FUNCTION: SHH 0x10e34a20
 
 	GetClassScriptDef()->Prop_AddInstPtrList("Characters to Toggle", m_dCharacters, 0x100, 0, dTypes)->SetHelpText("A list of characters to toggle.");
 }
-
+// Switches the AI of the chosen characters off, or back on.
 void IToggleAIEnabled::Trigger() // FUNCTION: SHH 0x10e34b10
 {
 	Parent::Trigger();
 	Toggle();
 }
-
+// Switches the AI of the chosen characters again, just like Trigger. It does not force it on or off.
 void IToggleAIEnabled::UnTrigger() // FUNCTION: SHH 0x10e34b30
 {
 	Parent::UnTrigger();
 	Toggle();
 }
-
+// Toggles the AI again if the saved flag is set. This also flips the flag back to false.
 void IToggleAIEnabled::InitInLevel() // FUNCTION: SHH 0x10e34b50
 {
 	Parent::InitInLevel();
@@ -50,7 +50,7 @@ void IToggleAIEnabled::InitInLevel() // FUNCTION: SHH 0x10e34b50
 		Toggle();
 
 }
-
+// Flips the AI of each listed character, or switches all AIs in the level off or on together.
 void IToggleAIEnabled::Toggle() // FUNCTION: SHH 0x10e34b80
 {
 	m_bToggled = !m_bToggled;
@@ -84,7 +84,7 @@ void IToggleAIEnabled::Toggle() // FUNCTION: SHH 0x10e34b80
 		}
 	}
 }
-
+// Saves or loads whether the toggle is in effect. Returns false if the archive reports an error.
 bool IToggleAIEnabled::SerializePersistentData(TArchive& aArchive) // FUNCTION: SHH 0x10e34cd0
 {
 	if (!Parent::SerializePersistentData(aArchive))
@@ -96,7 +96,7 @@ bool IToggleAIEnabled::SerializePersistentData(TArchive& aArchive) // FUNCTION: 
 
 
 }
-
+// Draws green editor links to the listed characters.
 void IToggleAIEnabled::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // FUNCTION: SHH 0x10e34d20
 {
 	Parent::SlayEd_QueryDrawInfo(dList);
@@ -107,7 +107,7 @@ void IToggleAIEnabled::SlayEd_QueryDrawInfo(TArray<TInstRenderData*>& dList) // 
 			dList.Add(new TInstRenderDataLink(this, pCharacter, TRGB(0.0f, 1.0f, 0.0f), true, 1.0f, false));
 	}
 }
-
+// Returns the name of the icon that marks the toggle in the editor.
 const char* IToggleAIEnabled::SlayEd_QueryDrawSpriteID() // FUNCTION: SHH 0x10e34f00
 {
 	

@@ -14,7 +14,7 @@
 
 
 
-
+// Converts a rotation around an axis to a vector along that axis, with the angle in radians as its length.
 hkVector4 physics::ToHavokVector(const TRotation& rot) // FUNCTION: SHH 0x10fa1190
 {
 	hkVector4 axis(rot.axis.x, rot.axis.y, rot.axis.z, 0.0f);
@@ -25,7 +25,7 @@ hkVector4 physics::ToHavokVector(const TRotation& rot) // FUNCTION: SHH 0x10fa11
 	return axis;
 }
 
-
+// Returns the rigid body that a collidable belongs to, or null if it belongs to something else.
 physics::TRigidBody* physics::GetRigidBody(const hkpCollidable* c) // FUNCTION: SHH 0x10fa12f0
 {
 	hkpRigidBody* rb = hkGetRigidBody(c);
@@ -70,7 +70,7 @@ IObject* physics::GetOwner(hkpCharacterProxy* c) // FUNCTION: SHH 0x10fa1490
 		return reinterpret_cast<TCollisionRep*>(phantom->getUserData())->GetOwner();
 	return 0;
 }
-
+// Adds a body to the physics world without waking it, and tells it so. A body in the world is left alone.
 void physics::AddToWorld(hkpRigidBody* pEntity) // FUNCTION: SHH 0x10fa14e0
 {
 	if (!pEntity->getWorld())
@@ -82,13 +82,13 @@ void physics::AddToWorld(hkpRigidBody* pEntity) // FUNCTION: SHH 0x10fa14e0
 			rb->Event_AddedToWorld();
 	}
 }
-
+// Adds a phantom to the physics world, unless it is already in it.
 void physics::AddToWorld(hkpPhantom* phantom) // FUNCTION: SHH 0x10fa1570
 {
 	if (!phantom->getWorld())
 		TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->addPhantom(phantom);
 }
-
+// Takes a body out of the physics world and tells it so. Does nothing if it is not in the world.
 void physics::RemoveFromWorld(hkpRigidBody* pEntity) // FUNCTION: SHH 0x10fa15e0
 {
 	if (pEntity->getWorld())
@@ -100,7 +100,7 @@ void physics::RemoveFromWorld(hkpRigidBody* pEntity) // FUNCTION: SHH 0x10fa15e0
 			rb->Event_RemovedFromWorld();
 	}
 }
-
+// Takes a phantom out of the physics world, if it is there.
 void physics::RemoveFromWorld(hkpPhantom* phantom) // FUNCTION: SHH 0x10fa1670
 {
 	int index = TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->getPhantoms().indexOf(phantom);
@@ -108,7 +108,7 @@ void physics::RemoveFromWorld(hkpPhantom* phantom) // FUNCTION: SHH 0x10fa1670
 		TPhysicsManager::Instance()->GetWorld()->GetHavokWorld()->removePhantom(phantom);
 }
 
-
+// Returns the last valid key of up to 8 nested shape keys, or -1 if there is none.
 unsigned int physics::GetLastShapeKeyFromHierarchy(const unsigned int* keys) // FUNCTION: SHH 0x10fa1770
 {
 	enum { INVALID_SHAPE_KEY = -1, MAX_SHAPE_KEYS = 8 };

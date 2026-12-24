@@ -13,8 +13,8 @@
 
 
 
-
-
+// Idle loop of the boss in its first form, on two legs. In the sequence names, Bi is the two-legged form and
+// Quad the four-legged form it changes to later.
 short sq_idx_BloodBoss_Bi_Idle;
 SCRIPT_SEQUENCE(seq_BloodBoss_Bi_Idle, char_script_BloodBoss, "BloodBoss_Bi_Idle", sq_idx_BloodBoss_Bi_Idle) // FUNCTION: SHH 0x10950f70
 
@@ -29,7 +29,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_Idle) // FUNCTION: SHH 0x10950ff0
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_Idle, char_script_BloodBoss) // FUNCTION: SHH 0x109510b0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_Idle)
-
+// Quarter turn to the left on two legs, 20 percent faster than normal. The state then picks the next sequence.
 short sq_idx_BloodBoss_Bi_TurnL90;
 SCRIPT_SEQUENCE(seq_BloodBoss_Bi_TurnL90, char_script_BloodBoss, "BloodBoss_Bi_TurnL90", sq_idx_BloodBoss_Bi_TurnL90) // FUNCTION: SHH 0x109510e0
 
@@ -53,7 +53,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TurnL90) // FUNCTION: SHH 0x10951160
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_TurnL90, char_script_BloodBoss) // FUNCTION: SHH 0x109512f0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_TurnL90)
-
+// Quarter turn to the right on two legs, 20 percent faster than normal. The state picks what comes next.
 short sq_idx_BloodBoss_Bi_TurnR90;
 SCRIPT_SEQUENCE(seq_BloodBoss_Bi_TurnR90, char_script_BloodBoss, "BloodBoss_Bi_TurnR90", sq_idx_BloodBoss_Bi_TurnR90) // FUNCTION: SHH 0x10951320
 
@@ -75,7 +75,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TurnR90) // FUNCTION: SHH 0x109513a0
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_TurnR90, char_script_BloodBoss) // FUNCTION: SHH 0x10951530
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_TurnR90)
-
+// Half turn to the left, for a player more than 155 degrees to the left. Half the time it makes a sound.
 short sq_idx_BloodBoss_Bi_TurnL180;
 SCRIPT_SEQUENCE(seq_BloodBoss_Bi_TurnL180, char_script_BloodBoss, "BloodBoss_Bi_TurnL180", sq_idx_BloodBoss_Bi_TurnL180) // FUNCTION: SHH 0x10951560
 
@@ -111,7 +111,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TurnL180) // FUNCTION: SHH 0x109515e0
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_TurnL180, char_script_BloodBoss) // FUNCTION: SHH 0x109518a0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_TurnL180)
-
+// Half turn to the right, for a player more than 155 degrees to the right. Half the time it makes a sound.
 short sq_idx_BloodBoss_Bi_TurnR180;
 SCRIPT_SEQUENCE(seq_BloodBoss_Bi_TurnR180, char_script_BloodBoss, "BloodBoss_Bi_TurnR180", sq_idx_BloodBoss_Bi_TurnR180) // FUNCTION: SHH 0x109518d0
 
@@ -147,7 +147,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TurnR180) // FUNCTION: SHH 0x10951950
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_TurnR180, char_script_BloodBoss) // FUNCTION: SHH 0x10951c10
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_TurnR180)
-
+// First steps out of the two-legged idle, starting on the left. Blends into the start of the walk loop.
 short sq_idx_BloodBoss_Bi_IdleToWalk_L;
 SCRIPT_SEQUENCE(seq_BloodBoss_Bi_IdleToWalk_L, char_script_BloodBoss, "BloodBoss_Bi_IdleToWalk_L", sq_idx_BloodBoss_Bi_IdleToWalk_L) // FUNCTION: SHH 0x10951c40
 
@@ -184,7 +184,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_IdleToWalk_L) // FUNCTION: SHH 0x10951cc
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_IdleToWalk_L, char_script_BloodBoss) // FUNCTION: SHH 0x10951f80
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_IdleToWalk_L)
-
+// First steps out of the two-legged idle, starting on the right. Joins the walk loop at frame 102.
 short sq_idx_BloodBoss_Bi_IdleToWalk_R;
 SCRIPT_SEQUENCE(seq_BloodBoss_Bi_IdleToWalk_R, char_script_BloodBoss, "BloodBoss_Bi_IdleToWalk_R", sq_idx_BloodBoss_Bi_IdleToWalk_R) // FUNCTION: SHH 0x10951fb0
 
@@ -221,7 +221,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_IdleToWalk_R) // FUNCTION: SHH 0x1095203
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_IdleToWalk_R, char_script_BloodBoss) // FUNCTION: SHH 0x109522f0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_IdleToWalk_R)
-
+// Forward walk loop on two legs, 20 percent faster than the clip's normal speed.
 short sq_idx_BloodBoss_Bi_WalkF;
 SCRIPT_SEQUENCE(seq_BloodBoss_Bi_WalkF, char_script_BloodBoss, "BloodBoss_Bi_WalkF", sq_idx_BloodBoss_Bi_WalkF) // FUNCTION: SHH 0x10952320
 
@@ -245,7 +245,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_WalkF)
 
 
 
-
+// Idle loop on the ground in the four-legged form.
 short sq_idx_BloodBoss_Quad_Idle;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_Idle, char_script_BloodBoss, "BloodBoss_Quad_Idle", sq_idx_BloodBoss_Quad_Idle) // FUNCTION: SHH 0x10952510
 
@@ -261,7 +261,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Idle) // FUNCTION: SHH 0x109525a0
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Idle, char_script_BloodBoss) // FUNCTION: SHH 0x10952660
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Idle)
-
+// Four-legged half turn, steered towards the target after tick 25. Ends in one of three random taunts.
 short sq_idx_BloodBoss_Quad_Turn180;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_Turn180, char_script_BloodBoss, "BloodBoss_Quad_Turn180", sq_idx_BloodBoss_Quad_Turn180) // FUNCTION: SHH 0x10952690
 
@@ -300,7 +300,7 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Turn180, char_script_BloodBoss) // FUNCT
 		c.Rotate_TowardsFacing(vFacing, 400.0f, false, false);
 	}
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Turn180)
-
+// Four-legged side step to the left. Alternates with StrafeL_Alt until something else interrupts it.
 short sq_idx_BloodBoss_Quad_StrafeL;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StrafeL, char_script_BloodBoss, "BloodBoss_Quad_StrafeL", sq_idx_BloodBoss_Quad_StrafeL) // FUNCTION: SHH 0x10952910
 
@@ -319,7 +319,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StrafeL) // FUNCTION: SHH 0x10952990
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StrafeL, char_script_BloodBoss) // FUNCTION: SHH 0x10952aa0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StrafeL)
-
+// Four-legged side step to the right. Alternates with StrafeR_Alt until something else interrupts it.
 short sq_idx_BloodBoss_Quad_StrafeR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StrafeR, char_script_BloodBoss, "BloodBoss_Quad_StrafeR", sq_idx_BloodBoss_Quad_StrafeR) // FUNCTION: SHH 0x10952ad0
 
@@ -338,7 +338,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StrafeR) // FUNCTION: SHH 0x10952b50
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StrafeR, char_script_BloodBoss) // FUNCTION: SHH 0x10952c60
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StrafeR)
-
+// Second clip of the four-legged side step to the left. Leads back to StrafeL.
 short sq_idx_BloodBoss_Quad_StrafeL_Alt;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StrafeL_Alt, char_script_BloodBoss, "BloodBoss_Quad_StrafeL_Alt", sq_idx_BloodBoss_Quad_StrafeL_Alt) // FUNCTION: SHH 0x10952c90
 
@@ -357,7 +357,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StrafeL_Alt) // FUNCTION: SHH 0x10952d
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StrafeL_Alt, char_script_BloodBoss) // FUNCTION: SHH 0x10952e20
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StrafeL_Alt)
-
+// Second clip of the four-legged side step to the right. Leads back to StrafeR.
 short sq_idx_BloodBoss_Quad_StrafeR_Alt;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StrafeR_Alt, char_script_BloodBoss, "BloodBoss_Quad_StrafeR_Alt", sq_idx_BloodBoss_Quad_StrafeR_Alt) // FUNCTION: SHH 0x10952e50
 
@@ -376,7 +376,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StrafeR_Alt) // FUNCTION: SHH 0x10952e
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StrafeR_Alt, char_script_BloodBoss) // FUNCTION: SHH 0x10952fe0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StrafeR_Alt)
-
+// Loop of four-legged hops to the left. It is in the attack category although it does not strike.
 short sq_idx_BloodBoss_Quad_StrafeHopL;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StrafeHopL, char_script_BloodBoss, "BloodBoss_Quad_StrafeHopL", sq_idx_BloodBoss_Quad_StrafeHopL) // FUNCTION: SHH 0x10953010
 
@@ -393,7 +393,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StrafeHopL) // FUNCTION: SHH 0x109530b
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StrafeHopL, char_script_BloodBoss) // FUNCTION: SHH 0x10953170
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StrafeHopL)
-
+// Loop of four-legged hops to the right. It is in the attack category although it does not strike.
 short sq_idx_BloodBoss_Quad_StrafeHopR;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_StrafeHopR, char_script_BloodBoss, "BloodBoss_Quad_StrafeHopR", sq_idx_BloodBoss_Quad_StrafeHopR) // FUNCTION: SHH 0x109531a0
 
@@ -410,7 +410,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_StrafeHopR) // FUNCTION: SHH 0x1095324
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_StrafeHopR, char_script_BloodBoss) // FUNCTION: SHH 0x10953300
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_StrafeHopR)
-
+// Single forward hop on four legs. Does not start another sequence at its end.
 short sq_idx_BloodBoss_Quad_HopF;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_HopF, char_script_BloodBoss, "BloodBoss_Quad_HopF", sq_idx_BloodBoss_Quad_HopF) // FUNCTION: SHH 0x10953330
 
@@ -425,7 +425,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_HopF) // FUNCTION: SHH 0x109533b0
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_HopF, char_script_BloodBoss) // FUNCTION: SHH 0x10953470
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_HopF)
-
+// Hops back on four legs, then may head for a wall climb or a side position before picking a new state.
 short sq_idx_BloodBoss_Quad_HopB;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_HopB, char_script_BloodBoss, "BloodBoss_Quad_HopB", sq_idx_BloodBoss_Quad_HopB) // FUNCTION: SHH 0x109534a0
 
@@ -446,7 +446,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_HopB) // FUNCTION: SHH 0x10953540
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_HopB, char_script_BloodBoss) // FUNCTION: SHH 0x10953650
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_HopB)
-
+// Forward walk loop on four legs.
 short sq_idx_BloodBoss_Quad_WalkF;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_WalkF, char_script_BloodBoss, "BloodBoss_Quad_WalkF", sq_idx_BloodBoss_Quad_WalkF) // FUNCTION: SHH 0x10953680
 
@@ -462,7 +462,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_WalkF) // FUNCTION: SHH 0x10953710
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_WalkF, char_script_BloodBoss) // FUNCTION: SHH 0x109537d0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_WalkF)
-
+// First steps from the four-legged idle into the run loop, played at 80 percent of normal speed.
 short sq_idx_BloodBoss_Quad_IdleToRun;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_IdleToRun, char_script_BloodBoss, "BloodBoss_Quad_IdleToRun", sq_idx_BloodBoss_Quad_IdleToRun) // FUNCTION: SHH 0x10953800
 
@@ -486,7 +486,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_IdleToRun) // FUNCTION: SHH 0x10953890
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_IdleToRun, char_script_BloodBoss) // FUNCTION: SHH 0x10953a20
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_IdleToRun)
-
+// Forward run loop on four legs, played at 80 percent of its normal speed.
 short sq_idx_BloodBoss_Quad_RunF;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_RunF, char_script_BloodBoss, "BloodBoss_Quad_RunF", sq_idx_BloodBoss_Quad_RunF) // FUNCTION: SHH 0x10953a50
 
@@ -510,7 +510,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_RunF)
 
 
 
-
+// Idle loop of the four-legged boss while it hangs from the ceiling.
 short sq_idx_BloodBoss_Quad_Ceiling_Idle;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_Ceiling_Idle, char_script_BloodBoss, "BloodBoss_Quad_Ceiling_Idle", sq_idx_BloodBoss_Quad_Ceiling_Idle) // FUNCTION: SHH 0x10953c50
 
@@ -526,7 +526,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_Ceiling_Idle) // FUNCTION: SHH 0x10953
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Ceiling_Idle, char_script_BloodBoss) // FUNCTION: SHH 0x10953da0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Ceiling_Idle)
-
+// First steps from the ceiling idle into the ceiling run. Drips blood from the mouth every 5 ticks.
 short sq_idx_BloodBoss_Quad_Ceiling_IdleToRun;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_Ceiling_IdleToRun, char_script_BloodBoss, "BloodBoss_Quad_Ceiling_IdleToRun", sq_idx_BloodBoss_Quad_Ceiling_IdleToRun) // FUNCTION: SHH 0x10953dd0
 
@@ -555,7 +555,7 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Ceiling_IdleToRun, char_script_BloodBoss
 	}
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Ceiling_IdleToRun)
-
+// Slow run loop along the ceiling. Drips blood from the mouth every 5 ticks.
 short sq_idx_BloodBoss_Quad_Ceiling_RunF;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_Ceiling_RunF, char_script_BloodBoss, "BloodBoss_Quad_Ceiling_RunF", sq_idx_BloodBoss_Quad_Ceiling_RunF) // FUNCTION: SHH 0x10954110
 
@@ -590,8 +590,8 @@ SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_Ceiling_RunF, char_script_BloodBoss) // 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_Ceiling_RunF)
 
 
-
-
+// Two-legged taunt: shakes the screen at frame 49 and spits blood at frame 57, then picks a new state. Although
+// it only taunts, it is in the attack category.
 short sq_idx_BloodBoss_Bi_Taunt;
 SCRIPT_SEQUENCE(seq_BloodBoss_Bi_Taunt, char_script_BloodBoss, "BloodBoss_Bi_Taunt", sq_idx_BloodBoss_Bi_Taunt) // FUNCTION: SHH 0x10954410
 
@@ -616,7 +616,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_Taunt) // FUNCTION: SHH 0x109544a0
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_Taunt, char_script_BloodBoss) // FUNCTION: SHH 0x10954870
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_Taunt)
-
+// The same clip as Bi_Taunt, for when bForceTaunt is set, as after a backhand that hit. Clears the flag.
 short sq_idx_BloodBoss_Bi_TauntAfterKnockDown;
 SCRIPT_SEQUENCE(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss, "BloodBoss_Bi_TauntAfterKnockDown", sq_idx_BloodBoss_Bi_TauntAfterKnockDown) // FUNCTION: SHH 0x109548a0
 
@@ -644,7 +644,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Bi_TauntAfterKnockDown) // FUNCTION: SHH 0x
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Bi_TauntAfterKnockDown, char_script_BloodBoss) // FUNCTION: SHH 0x10954d50
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Bi_TauntAfterKnockDown)
-
+// First four-legged taunt clip. The state then picks the next sequence.
 short sq_idx_BloodBoss_Quad_TauntOne;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_TauntOne, char_script_BloodBoss, "BloodBoss_Quad_TauntOne", sq_idx_BloodBoss_Quad_TauntOne) // FUNCTION: SHH 0x10954d80
 
@@ -663,7 +663,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_TauntOne) // FUNCTION: SHH 0x10954e10
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_TauntOne, char_script_BloodBoss) // FUNCTION: SHH 0x10954f20
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_TauntOne)
-
+// Second four-legged taunt clip. The state then picks the next sequence.
 short sq_idx_BloodBoss_Quad_TauntTwo;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_TauntTwo, char_script_BloodBoss, "BloodBoss_Quad_TauntTwo", sq_idx_BloodBoss_Quad_TauntTwo) // FUNCTION: SHH 0x10954f50
 
@@ -682,7 +682,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_TauntTwo) // FUNCTION: SHH 0x10954fe0
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_TauntTwo, char_script_BloodBoss) // FUNCTION: SHH 0x109550f0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_TauntTwo)
-
+// Third four-legged taunt clip, also the one played for a forced taunt. The state then picks what is next.
 short sq_idx_BloodBoss_Quad_TauntThree;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_TauntThree, char_script_BloodBoss, "BloodBoss_Quad_TauntThree", sq_idx_BloodBoss_Quad_TauntThree) // FUNCTION: SHH 0x10955120
 
@@ -701,7 +701,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_Quad_TauntThree) // FUNCTION: SHH 0x109551b
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_Quad_TauntThree, char_script_BloodBoss) // FUNCTION: SHH 0x109552c0
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_TauntThree)
-
+// Taunt on arrival at the ceiling, with screen shake and spat blood. Blocks the combat camera on exit.
 short sq_idx_BloodBoss_Quad_CeilingTaunt;
 SCRIPT_SEQUENCE(seq_BloodBoss_Quad_CeilingTaunt, char_script_BloodBoss, "BloodBoss_Quad_CeilingTaunt", sq_idx_BloodBoss_Quad_CeilingTaunt) // FUNCTION: SHH 0x109552f0
 
@@ -733,7 +733,7 @@ SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_Quad_CeilingTaunt)
 
 
 
-
+// Looped layer over other sequences in which the heart beats. Starts at the end of a pry with the pipe.
 short sq_idx_BloodBoss_HeartBeat_Layer;
 SCRIPT_SEQUENCE(seq_BloodBoss_HeartBeat_Layer, char_script_BloodBoss, "BloodBoss_HeartBeat_Layer", sq_idx_BloodBoss_HeartBeat_Layer) // FUNCTION: SHH 0x109557e0
 
@@ -747,7 +747,7 @@ SCRIPT_SEQUENCE_EVENTS(seq_BloodBoss_HeartBeat_Layer) // FUNCTION: SHH 0x1095586
 SCRIPT_SEQUENCE_TICK(seq_BloodBoss_HeartBeat_Layer, char_script_BloodBoss) // FUNCTION: SHH 0x10955920
 
 SCRIPT_SEQUENCE_INSTANCE(seq_BloodBoss_HeartBeat_Layer)
-
+// Looped layer over other sequences that shows the heart at rest. It is on from the start of the level.
 short sq_idx_BloodBoss_HeartBeatStop_Layer;
 SCRIPT_SEQUENCE(seq_BloodBoss_HeartBeatStop_Layer, char_script_BloodBoss, "BloodBoss_HeartBeatStop_Layer", sq_idx_BloodBoss_HeartBeatStop_Layer) // FUNCTION: SHH 0x10955950
 
